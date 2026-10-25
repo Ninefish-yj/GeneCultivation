@@ -394,7 +394,9 @@ namespace Code.UI
                     Actor actor = UnitWindowIntegration.GetUnitActor(window);
                     if (actor != null && actor.isAlive())
                         UnitGeneTabPanel.ShowForActor(actor, true);
-                    Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] 渲染完成(点后可看)";
+                    // v0.25.42：不再无条件覆盖诊断——v0.25.40 的"渲染完成(点后可看)"把 EnsureHost
+                    // 的真实状态（rect 数值/异常/克隆体可见性）覆盖掉，内容区空着诊断却报完成，
+                    // 掩盖了真实问题。点击后保留 Render/EnsureHost 产出的诊断（含 rect 量化）。
                 }
                 catch (Exception ex)
                 {

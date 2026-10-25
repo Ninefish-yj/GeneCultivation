@@ -115,8 +115,21 @@ namespace Code.UI
                         " | eH=" + (int)(eRt != null ? eRt.rect.height : -1);
                 }
                 catch { }
+                // v0.25.42：克隆体可见性检查——activeInHierarchy 确认克隆体真的在显示树里，
+                // 容器高度 >0 确认没有塌缩（v0.25.41 容器锚点对齐原版后可能高度为 0 → 内容区空）
+                string visDiag = "?";
+                try
+                {
+                    var eRt2 = _hostedEditor.GetComponent<RectTransform>();
+                    bool eOn = _hostedEditor.gameObject.activeInHierarchy;
+                    bool cOn = container.gameObject.activeInHierarchy;
+                    visDiag = "Eact=" + (eOn ? 1 : 0) + " Con=" + (cOn ? 1 : 0) +
+                        " eH=" + (int)(eRt2 != null ? eRt2.rect.height : -1) +
+                        " cH=" + (int)container.rect.height;
+                }
+                catch { }
                 Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] C=" +
-                    (GenomeEditorSession.CurrentNucleus?.chromosomes.Count ?? 0) + " " + rectDiag;
+                    (GenomeEditorSession.CurrentNucleus?.chromosomes.Count ?? 0) + " " + rectDiag + " | " + visDiag;
                 return true;
             }
             catch (Exception e)
