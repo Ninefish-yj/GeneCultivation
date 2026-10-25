@@ -26,6 +26,7 @@ namespace Code.UI
         private static bool _sourcePrepared = false;
         private static Transform _cloneSource;      // Genetics 页签内含 GeneEditor 的元素根
         private static GeneEditor _hostedEditor;    // 当前宿主实例（克隆体）
+        private static RectTransform _sourceContentRt;  // 原版亚种窗 transform_content（克隆体 rect 的基准坐标系，v0.25.41）
 
         /// <summary>挂载原版 GeneEditor 并绑定会话到目标单位（幂等；失败返回 false）</summary>
         public static bool EnsureHost(Actor actor, RectTransform container)
@@ -64,6 +65,16 @@ namespace Code.UI
                     StripWindowComponents(inst);
                     AlignToContainer(inst);
                     inst.transform.SetParent(container, false);
+                    // v0.25.41：容器坐标系对齐原版亚种 transform_content——克隆体原锚点
+                    // 直接生效（视觉=原版布局），不再"保持原版 rect"却挂错坐标系。
+                    if (_sourceContentRt != null)
+                    {
+                        container.anchorMin = _sourceContentRt.anchorMin;
+                        container.anchorMax = _sourceContentRt.anchorMax;
+                        container.pivot = _sourceContentRt.pivot;
+                        container.sizeDelta = _sourceContentRt.sizeDelta;
+                        container.anchoredPosition = _sourceContentRt.anchoredPosition;
+                    }
                     _hostedEditor = inst.GetComponentInChildren<GeneEditor>(true);
                     if (_hostedEditor == null)
                     {
@@ -93,8 +104,19 @@ namespace Code.UI
                     Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] 激活异常: " + actEx.Message;
                     return false;
                 }
-                Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] 宿主激活 C=" +
-                    (GenomeEditorSession.CurrentNucleus?.chromosomes.Count ?? 0);
+                // v0.25.41：rect 量化诊断——容器/原版源/克隆体锚点坐标一目了然
+                string rectDiag = "rect无";
+                try
+                {
+                    var eRt = _hostedEditor.GetComponent<RectTransform>();
+                    rectDiag = "锚" + container.anchorMin.x.ToString("0.0") + "-" + container.anchorMax.x.ToString("0.0") +
+                        " H=" + (int)container.rect.height + " P=" + (int)container.anchoredPosition.y +
+                        " | srcH=" + (_sourceContentRt != null ? (int)_sourceContentRt.rect.height : -1) +
+                        " | eH=" + (int)(eRt != null ? eRt.rect.height : -1);
+                }
+                catch { }
+                Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] C=" +
+                    (GenomeEditorSession.CurrentNucleus?.chromosomes.Count ?? 0) + " " + rectDiag;
                 return true;
             }
             catch (Exception e)
@@ -125,6 +147,10 @@ namespace Code.UI
                 if (m == null) return;
                 var prefab = m.Invoke(null, new object[] { "subspecies" }) as ScrollWindow;
                 if (prefab == null || prefab.tabs == null) return;
+                // v0.25.41：克隆体原锚点/位置是「相对亚种 transform_content」定义的；
+                // 记录原版内容区 rect，挂载时把我们的容器对齐到同一坐标系（否则位置偏移）。
+                var srcContent = prefab.transform_content as RectTransform;
+                if (srcContent != null) _sourceContentRt = srcContent;
 
                 // 找 Genetics 页签（tab 元素根 = 含 GeneEditor 者）
                 var tabs = prefab.tabs.transform.FindAllRecursive<WindowMetaTab>();
