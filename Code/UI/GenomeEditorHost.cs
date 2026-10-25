@@ -68,25 +68,20 @@ namespace Code.UI
                     inst.transform.SetParent(container, false);
                     // v0.25.41：容器坐标系对齐原版亚种 transform_content——克隆体原锚点
                     // 直接生效（视觉=原版布局），不再"保持原版 rect"却挂错坐标系。
-                    if (_sourceContentRt != null)
-                    {
-                        container.anchorMin = _sourceContentRt.anchorMin;
-                        container.anchorMax = _sourceContentRt.anchorMax;
-                        container.pivot = _sourceContentRt.pivot;
-                        container.sizeDelta = _sourceContentRt.sizeDelta;
-                        container.anchoredPosition = _sourceContentRt.anchoredPosition;
-                    }
-                    // v0.25.43：克隆体 rect 显式恢复原版原值——克隆虽继承源 rect，
-                    // 但挂载/布局刷新可能有隐式改动；锚点/位置/尺寸全量还原到原版，
-                    // 在原版坐标系（容器已对齐 transform_content）下视觉=原版位置。
+                    // v0.25.44：布局回滚到 v0.25.34 渲染基线（顶锚贴齐 + 300px 高）——
+                    // v0.25.41/43 把容器/克隆体对齐到预制体 transform_content 的 rect，
+                    // 但预制体未布局 rect 全 0（srcH=0），套入运行时 → 容器/克隆体塌缩 0 高，
+                    // 内容区必然空白（诊断 H=0 eH=0 证实）。v0.25.34 是唯一渲染成功版本
+                    // （showGenes OK loci=24）= 强制 300px 高度；恢复该基线，容器保持调用方
+                    // BuildContainer 的 stretch+fitter（高度随内容），克隆体顶锚贴齐容器顶部。
                     var instRt = inst.GetComponent<RectTransform>();
-                    if (instRt != null && _sourceElementRt != null)
+                    if (instRt != null)
                     {
-                        instRt.anchorMin = _sourceElementRt.anchorMin;
-                        instRt.anchorMax = _sourceElementRt.anchorMax;
-                        instRt.pivot = _sourceElementRt.pivot;
-                        instRt.sizeDelta = _sourceElementRt.sizeDelta;
-                        instRt.anchoredPosition = _sourceElementRt.anchoredPosition;
+                        instRt.anchorMin = new Vector2(0f, 1f);
+                        instRt.anchorMax = new Vector2(1f, 1f);
+                        instRt.pivot = new Vector2(0.5f, 1f);
+                        instRt.anchoredPosition = Vector2.zero;
+                        instRt.sizeDelta = new Vector2(0f, 300f);   // 渲染基线：宽随容器拉伸，高 300
                     }
                     _hostedEditor = inst.GetComponentInChildren<GeneEditor>(true);
                     if (_hostedEditor == null)
@@ -122,15 +117,9 @@ namespace Code.UI
                 try
                 {
                     var eRt = _hostedEditor.GetComponent<RectTransform>();
-                    rectDiag = "锚" + container.anchorMin.x.ToString("0.0") + "-" + container.anchorMax.x.ToString("0.0") +
-                        " H=" + (int)container.rect.height + " P=" + (int)container.anchoredPosition.y +
-                        " | srcH=" + (_sourceContentRt != null ? (int)_sourceContentRt.rect.height : -1) +
-                        " | eH=" + (int)(eRt != null ? eRt.rect.height : -1);
-                    if (eRt != null && _sourceElementRt != null)
-                    {
-                        rectDiag += " | ePos=" + (int)eRt.anchoredPosition.x + "," + (int)eRt.anchoredPosition.y +
-                            " srcPos=" + (int)_sourceElementRt.anchoredPosition.x + "," + (int)_sourceElementRt.anchoredPosition.y;
-                    }
+                    rectDiag = "cH=" + (int)container.rect.height +
+                        " eH=" + (int)(eRt != null ? eRt.rect.height : -1) +
+                        " ePos=" + (int)(eRt != null ? eRt.anchoredPosition.x : 0) + "," + (int)(eRt != null ? eRt.anchoredPosition.y : 0);
                 }
                 catch { }
                 // v0.25.42：克隆体可见性检查——activeInHierarchy 确认克隆体真的在显示树里，
