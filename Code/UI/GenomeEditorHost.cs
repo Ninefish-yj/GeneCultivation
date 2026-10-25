@@ -81,6 +81,10 @@ namespace Code.UI
                     // 绕过原版全局亚种读取，确保渲染链执行。
                     var loadMethod = HarmonyLib.AccessTools.Method(typeof(GeneEditor), "load");
                     if (loadMethod != null) loadMethod.Invoke(_hostedEditor, null);
+                    // v0.25.36：克隆后强制重建布局——原版 el 内部 VerticalLayoutGroup/ContentSizeFitter
+                    // 的 rect 缓存基于预制体，克隆挂载后未刷新会致标题与位点重叠
+                    var rebuildRt = _hostedEditor.GetComponent<RectTransform>();
+                    if (rebuildRt != null) UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(rebuildRt);
                 }
                 catch (Exception actEx)
                 {
@@ -159,10 +163,10 @@ namespace Code.UI
             foreach (var c in metaBases) UnityEngine.Object.Destroy(c);
         }
 
-        /// <summary>顶锚贴齐容器 + LayoutElement 控高（R1：克隆体顶锚贴齐 + LayoutElement 控高）
-        /// v0.25.35：高度 300→700——24 位点（2 条染色体）实际高度约 600px，300px 会把位点网络
-        /// 压缩溢出、内容整体卡到窗口下部（实测 loci=24 时"卡下面了"）。700 容纳完整位点网络，
-        /// 由容器 ContentSizeFitter 随高度撑开、ScrollWindow 滚动查看。</summary>
+        /// <summary>顶锚贴齐容器 + 内容自适应高度（v0.25.36）
+        /// 之前固定 300/700px 锁高导致：内容超高被截断（下方看不到）、克隆后布局未重建致
+        /// 标题与位点重叠。改为不锁高——克隆体 ContentSizeFitter 按内容撑开（标题+完整位点
+        /// 网络），外层容器跟随高度，ScrollWindow 滚动查看全部；标题贴内容区顶部。</summary>
         private static void AlignToContainer(GameObject inst)
         {
             var rt = inst.GetComponent<RectTransform>();
@@ -171,13 +175,21 @@ namespace Code.UI
                 rt.anchorMin = new Vector2(0f, 1f);
                 rt.anchorMax = new Vector2(1f, 1f);
                 rt.pivot = new Vector2(0.5f, 1f);
-                rt.offsetMin = new Vector2(0f, -700f);   // 高度 700（容纳 2 染色体完整位点网络）
+                rt.offsetMin = new Vector2(0f, 0f);
                 rt.offsetMax = Vector2.zero;
+                rt.sizeDelta = new Vector2(0f, 0f);
             }
+            var csf = inst.GetComponent<ContentSizeFitter>();
+            if (csf == null) csf = inst.AddComponent<ContentSizeFitter>();
+            csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             var le = inst.GetComponent<LayoutElement>();
-            if (le == null) le = inst.AddComponent<LayoutElement>();
-            le.preferredHeight = 700f;
-            le.minHeight = 700f;
+            if (le != null)
+            {
+                le.preferredHeight = 0f;
+                le.minHeight = 0f;
+                le.flexibleHeight = 0f;
+            }
         }
     }
 }
