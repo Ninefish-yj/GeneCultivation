@@ -163,20 +163,12 @@ namespace Code.UI
             rt.offsetMin = Vector2.zero;
             rt.offsetMax = Vector2.zero;
 
+            // v0.25.39：容器只做挂载点——ContentSizeFitter 撑高滚动范围；
+            // 去掉 VerticalLayoutGroup（childControlHeight 会强制控高克隆体，与原版
+            // ScrollRectExtended 布局冲突，是"改高破坏位点渲染"的根源）。
             ContentSizeFitter fitter = go.AddComponent<ContentSizeFitter>();
             fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-            VerticalLayoutGroup layout = go.AddComponent<VerticalLayoutGroup>();
-            layout.childAlignment = TextAnchor.UpperCenter;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = false;
-            layout.spacing = UnitGeneTabLayout.GroupSpacing;
-            layout.padding = new RectOffset(
-                UnitGeneTabLayout.GroupPaddingL, UnitGeneTabLayout.GroupPaddingR,
-                UnitGeneTabLayout.GroupPaddingT, UnitGeneTabLayout.GroupPaddingB);
 
             return rt;
         }

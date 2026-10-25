@@ -163,27 +163,15 @@ namespace Code.UI
             foreach (var c in metaBases) UnityEngine.Object.Destroy(c);
         }
 
-        /// <summary>顶锚贴齐容器 + 原版高度 300 + 布局重建（v0.25.38）
-        /// 实测规律：v0.25.34（300px）渲染成功（showGenes OK loci=24）；改动高度后（700px/
-        /// 自适应）位点网络全部丢失——克隆体内部原版布局对高度变化极敏感，改高触发重排破坏
-        /// 渲染。回滚到 300px 渲染基线，配合 EnsureHost 的 LayoutRebuilder 修复标题/位点重叠，
-        /// 内容超高由 ScrollWindow 滚动查看（原版 ScrollRectExtended 自动算 content 高度）。</summary>
+        /// <summary>挂载对齐（v0.25.39 原版布局对齐）
+        /// 反编译核对：原版 Genetics 页签内容元素直接挂 transform_content，不改造锚点/尺寸，
+        /// 内容高度由 ScrollRectExtended 自行计算（原版不截断机制）。之前强制改克隆体锚点/
+        /// 高度（300/700）触发内部布局重排破坏位点渲染——彻底移除强改，克隆体保持原版 rect，
+        /// 仅强制重建布局（防标题/位点重叠），超高由 ScrollWindow 滚动查看。</summary>
         private static void AlignToContainer(GameObject inst)
         {
             var rt = inst.GetComponent<RectTransform>();
-            if (rt != null)
-            {
-                rt.anchorMin = new Vector2(0f, 1f);
-                rt.anchorMax = new Vector2(1f, 1f);
-                rt.pivot = new Vector2(0.5f, 1f);
-                rt.offsetMin = new Vector2(0f, -300f);   // 原版高度 300（渲染基线）
-                rt.offsetMax = Vector2.zero;
-            }
-            var le = inst.GetComponent<LayoutElement>();
-            if (le == null) le = inst.AddComponent<LayoutElement>();
-            le.preferredHeight = 300f;
-            le.minHeight = 300f;
-            le.flexibleHeight = 0f;
+            if (rt != null) UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(rt);
         }
     }
 }
