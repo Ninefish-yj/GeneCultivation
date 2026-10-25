@@ -163,11 +163,11 @@ namespace Code.UI
             foreach (var c in metaBases) UnityEngine.Object.Destroy(c);
         }
 
-        /// <summary>顶锚贴齐容器 + 固定高度 700 + 布局重建（v0.25.37）
-        /// v0.25.36 的外部 ContentSizeFitter 自适应方案失败：渲染前内容未生成，fitter 算得高度=0
-        /// → 克隆体塌缩 → 位点网络被裁掉（实测面板 35% 以下空白）。改回固定 700px（容纳 2 条
-        /// 染色体完整位点网络），配合 EnsureHost 的 LayoutRebuilder 修复重叠，由外层容器撑开、
-        /// ScrollWindow 滚动查看。</summary>
+        /// <summary>顶锚贴齐容器 + 原版高度 300 + 布局重建（v0.25.38）
+        /// 实测规律：v0.25.34（300px）渲染成功（showGenes OK loci=24）；改动高度后（700px/
+        /// 自适应）位点网络全部丢失——克隆体内部原版布局对高度变化极敏感，改高触发重排破坏
+        /// 渲染。回滚到 300px 渲染基线，配合 EnsureHost 的 LayoutRebuilder 修复标题/位点重叠，
+        /// 内容超高由 ScrollWindow 滚动查看（原版 ScrollRectExtended 自动算 content 高度）。</summary>
         private static void AlignToContainer(GameObject inst)
         {
             var rt = inst.GetComponent<RectTransform>();
@@ -176,15 +176,13 @@ namespace Code.UI
                 rt.anchorMin = new Vector2(0f, 1f);
                 rt.anchorMax = new Vector2(1f, 1f);
                 rt.pivot = new Vector2(0.5f, 1f);
-                rt.offsetMin = new Vector2(0f, -700f);   // 固定高度 700
+                rt.offsetMin = new Vector2(0f, -300f);   // 原版高度 300（渲染基线）
                 rt.offsetMax = Vector2.zero;
             }
-            var csf = inst.GetComponent<ContentSizeFitter>();
-            if (csf != null) UnityEngine.Object.Destroy(csf);
             var le = inst.GetComponent<LayoutElement>();
             if (le == null) le = inst.AddComponent<LayoutElement>();
-            le.preferredHeight = 700f;
-            le.minHeight = 700f;
+            le.preferredHeight = 300f;
+            le.minHeight = 300f;
             le.flexibleHeight = 0f;
         }
     }
