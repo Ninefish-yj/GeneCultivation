@@ -159,7 +159,10 @@ namespace Code.UI
             foreach (var c in metaBases) UnityEngine.Object.Destroy(c);
         }
 
-        /// <summary>顶锚贴齐容器 + LayoutElement 控高（R1：克隆体顶锚贴齐 + LayoutElement 控高）</summary>
+        /// <summary>顶锚贴齐容器 + LayoutElement 控高（R1：克隆体顶锚贴齐 + LayoutElement 控高）
+        /// v0.25.35：高度 300→700——24 位点（2 条染色体）实际高度约 600px，300px 会把位点网络
+        /// 压缩溢出、内容整体卡到窗口下部（实测 loci=24 时"卡下面了"）。700 容纳完整位点网络，
+        /// 由容器 ContentSizeFitter 随高度撑开、ScrollWindow 滚动查看。</summary>
         private static void AlignToContainer(GameObject inst)
         {
             var rt = inst.GetComponent<RectTransform>();
@@ -168,13 +171,13 @@ namespace Code.UI
                 rt.anchorMin = new Vector2(0f, 1f);
                 rt.anchorMax = new Vector2(1f, 1f);
                 rt.pivot = new Vector2(0.5f, 1f);
-                rt.offsetMin = new Vector2(0f, -300f);   // 高度 300（原版 GeneEditor 内容区高度）
+                rt.offsetMin = new Vector2(0f, -700f);   // 高度 700（容纳 2 染色体完整位点网络）
                 rt.offsetMax = Vector2.zero;
             }
             var le = inst.GetComponent<LayoutElement>();
             if (le == null) le = inst.AddComponent<LayoutElement>();
-            le.preferredHeight = 300f;
-            le.minHeight = 300f;
+            le.preferredHeight = 700f;
+            le.minHeight = 700f;
         }
     }
 }
