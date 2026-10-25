@@ -214,53 +214,48 @@ namespace Code.UI
             tabObj.name = TabName;
             // v0.25.24：SetAsLastSibling（最上层渲染，避免被源按钮盖住；v0.25.11 起）
             tabObj.transform.SetAsLastSibling();
-            // v0.25.24（移植 v0.25.12）：强制摆位——按钮行若无布局组件，克隆按钮不会自动排位
-            // （手机页签按钮不可见根因）；用源按钮与兄弟按钮间距推断横/竖排列方向，排到按钮行末尾。
+            // v0.25.40：无条件强制摆位（根除"遗传学与染色体重叠点不到"）——
+            // 上一版仅"无 LayoutGroup"分支推断间距，推断失败（delta≈0/兄弟选错）时克隆体
+            // 叠在源按钮原位，点击被源按钮拦截 → 懒渲染永不触发 → 内容区空白。
+            // 现在：克隆体无条件排到源按钮相邻位置（优先按实际按钮行方向，兜底横排 +1.1 倍宽），
+            // 有布局组件也先硬排再让布局刷新（双保险，绝不与源按钮同位）。
             try
             {
                 var btnParent = tabObj.transform.parent;
                 var layout = btnParent != null
                     ? btnParent.GetComponent<UnityEngine.UI.HorizontalOrVerticalLayoutGroup>()
                     : null;
-                if (layout == null)
+                RectTransform srcRt = source.GetComponent<RectTransform>();
+                RectTransform myRt = tabObj.GetComponent<RectTransform>();
+                if (srcRt != null && myRt != null)
                 {
-                    RectTransform srcRt = source.GetComponent<RectTransform>();
-                    RectTransform myRt = tabObj.GetComponent<RectTransform>();
-                    if (srcRt != null && myRt != null)
+                    // 方向推断：兄弟按钮相对源按钮的位移（横/竖）——推断失败则默认横向
+                    Vector2 dir = new Vector2(srcRt.rect.width * 1.1f, 0f);
+                    RectTransform sibRt = null;
+                    foreach (WindowMetaTab t in scroll.tabs.GetComponentsInChildren<WindowMetaTab>(true))
                     {
-                        RectTransform sibRt = null;
-                        foreach (WindowMetaTab t in scroll.tabs.GetComponentsInChildren<WindowMetaTab>(true))
-                        {
-                            if (t == null || t == source || t.gameObject == tabObj) continue;
-                            if (!t.gameObject.activeSelf) continue;
-                            sibRt = t.GetComponent<RectTransform>();
-                            break;
-                        }
-                        Vector2 offset;
-                        if (sibRt != null)
-                        {
-                            Vector2 delta = sibRt.anchoredPosition - srcRt.anchoredPosition;
-                            if (Mathf.Abs(delta.y) > Mathf.Abs(delta.x))
-                                offset = new Vector2(0f, delta.y);
-                            else
-                                offset = new Vector2(delta.x, 0f);
-                        }
-                        else
-                        {
-                            offset = new Vector2(srcRt.rect.width * 1.05f, 0f);
-                        }
-                        myRt.anchorMin = srcRt.anchorMin;
-                        myRt.anchorMax = srcRt.anchorMax;
-                        myRt.pivot = srcRt.pivot;
-                        myRt.sizeDelta = srcRt.sizeDelta;
-                        myRt.anchoredPosition = srcRt.anchoredPosition + offset;
+                        if (t == null || t == source || t.gameObject == tabObj) continue;
+                        if (!t.gameObject.activeSelf) continue;
+                        sibRt = t.GetComponent<RectTransform>();
+                        break;
                     }
+                    if (sibRt != null)
+                    {
+                        Vector2 delta = sibRt.anchoredPosition - srcRt.anchoredPosition;
+                        if (Mathf.Abs(delta.y) > Mathf.Abs(delta.x))
+                            dir = new Vector2(0f, delta.y);   // 竖向按钮行 → 排下方
+                        else if (Mathf.Abs(delta.x) > 0.5f)
+                            dir = new Vector2(delta.x, 0f);   // 横向按钮行 → 排右侧
+                    }
+                    myRt.anchorMin = srcRt.anchorMin;
+                    myRt.anchorMax = srcRt.anchorMax;
+                    myRt.pivot = srcRt.pivot;
+                    myRt.sizeDelta = srcRt.sizeDelta;
+                    myRt.anchoredPosition = srcRt.anchoredPosition + dir;
                 }
-                else
-                {
-                    // 有布局组件 → 布局接管排序
+                // 有布局组件 → 布局接管排序（强制刷新，避免克隆体滞留原位）
+                if (layout != null)
                     UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(btnParent as RectTransform);
-                }
             }
             catch { }
 
@@ -394,10 +389,12 @@ namespace Code.UI
             {
                 try
                 {
+                    Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] 页签点击→渲染";
                     scroll.tabs.showTab(tab);
                     Actor actor = UnitWindowIntegration.GetUnitActor(window);
                     if (actor != null && actor.isAlive())
                         UnitGeneTabPanel.ShowForActor(actor, true);
+                    Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] 渲染完成(点后可看)";
                 }
                 catch (Exception ex)
                 {
