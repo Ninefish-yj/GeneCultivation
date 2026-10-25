@@ -27,6 +27,7 @@ namespace Code.UI
         private static Transform _cloneSource;      // Genetics 页签内含 GeneEditor 的元素根
         private static GeneEditor _hostedEditor;    // 当前宿主实例（克隆体）
         private static RectTransform _sourceContentRt;  // 原版亚种窗 transform_content（克隆体 rect 的基准坐标系，v0.25.41）
+        private static RectTransform _sourceElementRt;  // 克隆源 el 的原版 rect（锚点/位置/尺寸全量，v0.25.43 位置对齐基准）
 
         /// <summary>挂载原版 GeneEditor 并绑定会话到目标单位（幂等；失败返回 false）</summary>
         public static bool EnsureHost(Actor actor, RectTransform container)
@@ -75,6 +76,18 @@ namespace Code.UI
                         container.sizeDelta = _sourceContentRt.sizeDelta;
                         container.anchoredPosition = _sourceContentRt.anchoredPosition;
                     }
+                    // v0.25.43：克隆体 rect 显式恢复原版原值——克隆虽继承源 rect，
+                    // 但挂载/布局刷新可能有隐式改动；锚点/位置/尺寸全量还原到原版，
+                    // 在原版坐标系（容器已对齐 transform_content）下视觉=原版位置。
+                    var instRt = inst.GetComponent<RectTransform>();
+                    if (instRt != null && _sourceElementRt != null)
+                    {
+                        instRt.anchorMin = _sourceElementRt.anchorMin;
+                        instRt.anchorMax = _sourceElementRt.anchorMax;
+                        instRt.pivot = _sourceElementRt.pivot;
+                        instRt.sizeDelta = _sourceElementRt.sizeDelta;
+                        instRt.anchoredPosition = _sourceElementRt.anchoredPosition;
+                    }
                     _hostedEditor = inst.GetComponentInChildren<GeneEditor>(true);
                     if (_hostedEditor == null)
                     {
@@ -113,6 +126,11 @@ namespace Code.UI
                         " H=" + (int)container.rect.height + " P=" + (int)container.anchoredPosition.y +
                         " | srcH=" + (_sourceContentRt != null ? (int)_sourceContentRt.rect.height : -1) +
                         " | eH=" + (int)(eRt != null ? eRt.rect.height : -1);
+                    if (eRt != null && _sourceElementRt != null)
+                    {
+                        rectDiag += " | ePos=" + (int)eRt.anchoredPosition.x + "," + (int)eRt.anchoredPosition.y +
+                            " srcPos=" + (int)_sourceElementRt.anchoredPosition.x + "," + (int)_sourceElementRt.anchoredPosition.y;
+                    }
                 }
                 catch { }
                 // v0.25.42：克隆体可见性检查——activeInHierarchy 确认克隆体真的在显示树里，
@@ -176,6 +194,7 @@ namespace Code.UI
                         if (el.GetComponentInChildren<GeneEditor>(true) != null)
                         {
                             _cloneSource = el;
+                            _sourceElementRt = el as RectTransform;
                             DSDebug.Verbose("[GeneCultivation][P3] 克隆源就绪: " + el.name);
                             return;
                         }
