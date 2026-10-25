@@ -163,10 +163,11 @@ namespace Code.UI
             foreach (var c in metaBases) UnityEngine.Object.Destroy(c);
         }
 
-        /// <summary>顶锚贴齐容器 + 内容自适应高度（v0.25.36）
-        /// 之前固定 300/700px 锁高导致：内容超高被截断（下方看不到）、克隆后布局未重建致
-        /// 标题与位点重叠。改为不锁高——克隆体 ContentSizeFitter 按内容撑开（标题+完整位点
-        /// 网络），外层容器跟随高度，ScrollWindow 滚动查看全部；标题贴内容区顶部。</summary>
+        /// <summary>顶锚贴齐容器 + 固定高度 700 + 布局重建（v0.25.37）
+        /// v0.25.36 的外部 ContentSizeFitter 自适应方案失败：渲染前内容未生成，fitter 算得高度=0
+        /// → 克隆体塌缩 → 位点网络被裁掉（实测面板 35% 以下空白）。改回固定 700px（容纳 2 条
+        /// 染色体完整位点网络），配合 EnsureHost 的 LayoutRebuilder 修复重叠，由外层容器撑开、
+        /// ScrollWindow 滚动查看。</summary>
         private static void AlignToContainer(GameObject inst)
         {
             var rt = inst.GetComponent<RectTransform>();
@@ -175,21 +176,16 @@ namespace Code.UI
                 rt.anchorMin = new Vector2(0f, 1f);
                 rt.anchorMax = new Vector2(1f, 1f);
                 rt.pivot = new Vector2(0.5f, 1f);
-                rt.offsetMin = new Vector2(0f, 0f);
+                rt.offsetMin = new Vector2(0f, -700f);   // 固定高度 700
                 rt.offsetMax = Vector2.zero;
-                rt.sizeDelta = new Vector2(0f, 0f);
             }
             var csf = inst.GetComponent<ContentSizeFitter>();
-            if (csf == null) csf = inst.AddComponent<ContentSizeFitter>();
-            csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            if (csf != null) UnityEngine.Object.Destroy(csf);
             var le = inst.GetComponent<LayoutElement>();
-            if (le != null)
-            {
-                le.preferredHeight = 0f;
-                le.minHeight = 0f;
-                le.flexibleHeight = 0f;
-            }
+            if (le == null) le = inst.AddComponent<LayoutElement>();
+            le.preferredHeight = 700f;
+            le.minHeight = 700f;
+            le.flexibleHeight = 0f;
         }
     }
 }
