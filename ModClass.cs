@@ -133,6 +133,34 @@ namespace Code
             catch (System.Exception e) { Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] Patch Update 失败: " + e.Message; }
             Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] 显式Patch完成 ok=" + ok + "/14";
 
+            // v0.25.34：Bridge 渲染补丁挂载自检——GetPatchInfo 逐个确认，屏显一次见真伪
+            int bOk = 0;
+            var bTargets = new[] {
+                new object[] { typeof(GeneEditor), "loadGeneButtons" },
+                new object[] { typeof(GeneEditor), "loadChromosomes" },
+                new object[] { typeof(GeneEditor), "chromosomeUpdatedEvent" },
+                new object[] { typeof(GeneEditor), "showGenes" },
+                new object[] { typeof(GeneEditor), "reloadButtons" },
+                new object[] { typeof(GeneEditor), "clickGeneAssetAction" },
+                new object[] { typeof(GeneEditor), "debugRandomizeGenes" },
+                new object[] { typeof(GeneEditor), "debugShuffleGenes" },
+                new object[] { typeof(GeneEditor), "Update" },
+                new object[] { typeof(ScrollWindow), "clickCloseButton" },
+            };
+            foreach (var e in bTargets)
+            {
+                try
+                {
+                    var mi = HarmonyLib.AccessTools.Method((System.Type)e[0], (string)e[1]);
+                    if (mi == null) continue;
+                    var pi = HarmonyLib.Harmony.GetPatchInfo(mi);
+                    if (pi != null && pi.Prefixes != null && pi.Prefixes.Count > 0) bOk++;
+                    else Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] Bridge未挂 " + e[1];
+                }
+                catch { }
+            }
+            Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] Bridge挂载=" + bOk + "/10";
+
             // 2.2 初始化鼠标事件拦截器（Unity UI Overlay Canvas，防止面板点击穿透到游戏）
             UI.MouseOverlayBlocker.EnsureInitialized();
 

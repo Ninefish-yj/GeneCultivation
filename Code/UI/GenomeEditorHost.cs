@@ -76,6 +76,11 @@ namespace Code.UI
                 try
                 {
                     _hostedEditor.gameObject.SetActive(true);   // OnEnable → load() → 我方 Prefix 接管渲染（IsActive=true）
+                    // v0.25.34：被动 OnEnable→load() 不可靠（克隆体激活状态/组件 enabled 差异会导致
+                    // load 不执行、位点不渲染）。激活后主动调用 load()——会话内所有环节 Prefix 接管，
+                    // 绕过原版全局亚种读取，确保渲染链执行。
+                    var loadMethod = HarmonyLib.AccessTools.Method(typeof(GeneEditor), "load");
+                    if (loadMethod != null) loadMethod.Invoke(_hostedEditor, null);
                 }
                 catch (Exception actEx)
                 {
