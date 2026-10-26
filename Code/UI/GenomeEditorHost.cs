@@ -33,6 +33,7 @@ namespace Code.UI
         public static bool EnsureHost(Actor actor, RectTransform container)
         {
             if (actor == null || container == null) return false;
+            Transform cloneRoot = null;
             try
             {
                 // 会话绑定必须先于克隆体激活：克隆体 Instantiate 即激活 → OnEnable → load()。
@@ -65,6 +66,7 @@ namespace Code.UI
                     UnityEngine.Object.Destroy(tmp);   // 帧末销毁；inst 已显式 inactive，脱离后不会激活
                     StripWindowComponents(inst);
                     AlignToContainer(inst);
+                    cloneRoot = inst.transform;
                     inst.transform.SetParent(container, false);
                     // v0.25.41：容器坐标系对齐原版亚种 transform_content——克隆体原锚点
                     // 直接生效（视觉=原版布局），不再"保持原版 rect"却挂错坐标系。
@@ -125,10 +127,58 @@ namespace Code.UI
                     // 绕过原版全局亚种读取，确保渲染链执行。
                     var loadMethod = HarmonyLib.AccessTools.Method(typeof(GeneEditor), "load");
                     if (loadMethod != null) loadMethod.Invoke(_hostedEditor, null);
-                    // v0.25.36：克隆后强制重建布局——原版 el 内部 VerticalLayoutGroup/ContentSizeFitter
-                    // 的 rect 缓存基于预制体，克隆挂载后未刷新会致标题与位点重叠
                     var rebuildRt = _hostedEditor.GetComponent<RectTransform>();
-                    if (rebuildRt != null) UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(rebuildRt);
+                    if (rebuildRt != null)
+                    {
+                        // v0.25.36：克隆后强制重建布局——原版 el 内部 VerticalLayoutGroup/ContentSizeFitter
+                        // 的 rect 缓存基于预制体，克隆挂载后未刷新会致标题与位点重叠
+                        UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(rebuildRt);
+                        // v0.25.47（移植天人武道 EnsureMainPanelsActive + ConfigureForTabPanel）：
+                        // 1) 激活内部结构节点（_transform_chromosomes/_transform_loci/
+                        //    _transform_gene_selector）及父链 + 重置 CanvasGroup（alpha/interactable/
+                        //    raycast）——"showGenes OK 但画面白板"的最可能原因：位点画在未激活的
+                        //    结构节点里，或节点被 CanvasGroup 隐藏。只 SetActive(editor) 不够。
+                        // 2) Canvas.ForceUpdateCanvases() 强制刷新渲染层。
+                        // 3) 内容 preferred 高度 → 容器高度（天人武道 ApplyScrollContentHeight 口径）。
+                        Transform[] anchors =
+                        {
+                            _hostedEditor.transform,
+                            HarmonyLib.AccessTools.Field(typeof(GeneEditor), "_transform_chromosomes")?.GetValue(_hostedEditor) as Transform,
+                            HarmonyLib.AccessTools.Field(typeof(GeneEditor), "_transform_loci")?.GetValue(_hostedEditor) as Transform,
+                            HarmonyLib.AccessTools.Field(typeof(GeneEditor), "_transform_gene_selector")?.GetValue(_hostedEditor) as Transform
+                        };
+                        for (int ai = 0; ai < anchors.Length; ai++)
+                        {
+                            Transform cur = anchors[ai];
+                            while (cur != null)
+                            {
+                                try
+                                {
+                                    cur.gameObject.SetActive(true);
+                                    UnityEngine.CanvasGroup cg = cur.GetComponent<UnityEngine.CanvasGroup>();
+                                    if (cg != null)
+                                    {
+                                        cg.alpha = 1f;
+                                        cg.interactable = true;
+                                        cg.blocksRaycasts = true;
+                                    }
+                                }
+                                catch { }
+                                if (cloneRoot != null && cur == cloneRoot) break;
+                                if (cur.parent == null) break;
+                                cur = cur.parent;
+                            }
+                        }
+                        try { UnityEngine.Canvas.ForceUpdateCanvases(); } catch { }
+                        try
+                        {
+                            float preferred = UnityEngine.UI.LayoutUtility.GetPreferredHeight(rebuildRt);
+                            if (preferred < 220f) preferred = 220f;
+                            if (preferred > 720f) preferred = 720f;
+                            container.sizeDelta = new Vector2(container.sizeDelta.x, preferred + 28f);
+                        }
+                        catch { }
+                    }
                 }
                 catch (Exception actEx)
                 {
