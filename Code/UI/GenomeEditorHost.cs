@@ -189,13 +189,33 @@ namespace Code.UI
                 }
                 // v0.25.41：rect 量化诊断——容器/原版源/克隆体锚点坐标一目了然
 
-                // v0.25.45：不再覆盖渲染链诊断——渲染 Prefix（chrom渲染/showGenes OK）的最后
-                // 设置者胜出，截图直接看到渲染真实状态。仅当渲染链一条都没跑时，兜底提示"渲染未触发"。
+                // v0.25.48：可见性诊断追加到渲染诊断后（不覆盖）——v0.25.47 移植激活节点/
+                // CanvasGroup 后仍白板，说明可见性问题不在激活链；必须拿到克隆体世界坐标判断
+                // 是否渲染到窗口可视区外/被 Canvas 隐藏/在窗口底板之下。渲染链诊断（showGenes OK）
+                // 保留为前缀，可见性数值追加在同一行，截图一次拿到全部信息。
                 string last = Code.Realm.Genome.GenomeBridgeDiag.P3Diag;
                 if (last == null || (!last.Contains("showGenes") && !last.Contains("chrom渲染") && !last.Contains("宿主挂载")))
                 {
-                    Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] 渲染未触发";
+                    last = "[P3] 渲染未触发";
                 }
+                try
+                {
+                    var eRt2 = _hostedEditor.GetComponent<RectTransform>();
+                    var sRt = container.transform.parent as RectTransform;
+                    bool cnvOn = false, cgHid = false;
+                    var cnv = _hostedEditor.GetComponentInParent<Canvas>(true);
+                    if (cnv != null) cnvOn = cnv.enabled;
+                    var cg = _hostedEditor.GetComponentInParent<CanvasGroup>(true);
+                    if (cg != null) cgHid = cg.alpha < 0.05f;
+                    last += " | eW=" + (int)(eRt2 != null ? eRt2.position.y : 0) +
+                        " cW=" + (int)container.position.y +
+                        " sW=" + (sRt != null ? (int)sRt.position.y : -999) +
+                        " cnv=" + (cnvOn ? 1 : 0) + " cgH=" + (cgHid ? 1 : 0) +
+                        " eH=" + (int)(eRt2 != null ? eRt2.rect.height : -1) +
+                        " cH=" + (int)container.rect.height;
+                }
+                catch { }
+                Code.Realm.Genome.GenomeBridgeDiag.P3Diag = last;
                 return true;
             }
             catch (Exception e)
