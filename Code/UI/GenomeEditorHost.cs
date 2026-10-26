@@ -216,6 +216,16 @@ namespace Code.UI
                                 cur = cur.parent;
                             }
                         }
+                        // v0.25.66：重建整个 el 根（外壳 VerticalLayoutGroup/fitter）——
+                        // 只 rebuild _hostedEditor 不够：el 外壳未重排时染色体/选择器被排到
+                        // 不可见位置（用户实测"染色体、基因库都没有"）；重建 el 根后外壳按
+                        // 360 容器重新排布，三个区域归位，位点容器高度（lociH=0）顺带恢复
+                        try
+                        {
+                            if (cloneRoot != null)
+                                UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(cloneRoot as RectTransform);
+                        }
+                        catch { }
                         try { UnityEngine.Canvas.ForceUpdateCanvases(); } catch { }
                         // v0.25.49：移除手动撑高容器——v0.25.47 设置 container.sizeDelta=preferred+28
                         // 撑大滚动内容导致滚动偏移（sW=935 白板根因之一）；容器高度交还

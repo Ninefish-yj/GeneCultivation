@@ -35,10 +35,21 @@ namespace Code.Realm.Genome
 
     public static class GenomeBridge_LoadGeneButtons
     {
-        static bool Prefix()
+        static bool Prefix(GeneEditor __instance)
         {
             if (!GenomeEditorSession.IsActive) return true;
-            GenomeBridgeDiag.P3Diag = "[P3] 基因库按钮跳过";
+            // v0.25.66：恢复基因库按钮生成——原版 loadGeneButtons 遍历
+            // AssetManager.gene_library.list（全球基因库），不依赖亚种选中态，
+            // 单位窗语境安全；之前跳过致基因选择器空白（用户实测"基因库没有"）
+            try
+            {
+                var m = AccessTools.Method(typeof(GeneEditor), "loadGeneButtons");
+                if (m != null) m.Invoke(__instance, null);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[GeneCultivation][P3] loadGeneButtons 恢复失败: " + e.Message);
+            }
             return false;
         }
     }
