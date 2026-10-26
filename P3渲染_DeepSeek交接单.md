@@ -50,7 +50,7 @@
 - `LocusElement.cs`（show/checkSprite/colorChains：底图三色 normal蓝/synergy金/bad红 + 基因按钮 + 扩增特效 + 链条）
 - `ChromosomeElement.cs`（染色体条目：金色=协同满/蓝色=普通图标，点击白/灰高亮）
 - `GeneButton.cs`（基因按钮：培养皿 _petri_bg + 链条 + 锁定背景 + 可拖拽 DraggableLayoutElement）
-- 天人武道参照：`/home/<user>/Doubao/chats/<session>/ref_wudao/TianrenMartialWay1.0.7/Code/UI/ShenZang/TmShenZangGeneEditorHost.cs`（PreferGeneEditorRoot/StripWindowBehaviours/StripMetaWindowElements/StripRaceOnlyBehaviours/StripForeignGeneEditorExtras/AttachCloneToHost）+ `TmShenZangGeneEditorBridge.cs`（ConfigureForTabPanel/ApplyScrollContentHeight：容器高度=克隆体 preferred+28，220-720 夹取）
+- 天人武道参照（云端可读）：**worldbox-decompiled 私人仓库 `05_参考模组_天人/TianrenMartialWay1.0.7/Code/UI/ShenZang/`**（TmShenZangGeneEditorHost.cs：PreferGeneEditorRoot/StripWindowBehaviours/StripMetaWindowElements/StripRaceOnlyBehaviours/StripForeignGeneEditorExtras/AttachCloneToHost；TmShenZangGeneEditorBridge.cs：ConfigureForTabPanel/ApplyScrollContentHeight：容器高度=克隆体 preferred+28，220-720 夹取）。反编译源码全量也在同仓库 `02_原版反编译/`。取用：`git clone https://github.com/Ninefish-yj/worldbox-decompiled.git`（私人仓库，默认分支 main）
 
 ## 五、已建立的稳定机制（保留，不要破坏）
 
