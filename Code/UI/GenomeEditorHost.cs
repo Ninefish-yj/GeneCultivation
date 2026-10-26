@@ -66,6 +66,7 @@ namespace Code.UI
                     UnityEngine.Object.Destroy(tmp);   // 帧末销毁；inst 已显式 inactive，脱离后不会激活
                     StripWindowComponents(inst);
                     StripForeignUI(inst);
+                    StripSubspeciesStats(inst);
                     AlignToContainer(inst);
                     cloneRoot = inst.transform;
                     // v0.25.51：克隆体挂 GeneEditorHost 占位元素（对齐天人武道挂载结构）——
@@ -333,6 +334,23 @@ namespace Code.UI
                     if (n.IndexOf("Background", System.StringComparison.OrdinalIgnoreCase) >= 0)
                         UnityEngine.Object.Destroy(t.gameObject);
                 }
+            }
+            catch { }
+        }
+
+        /// <summary>v0.25.59：剥离克隆体里的亚种统计容器组件——实测 NRE 堆栈
+        /// StatsRowsContainer.OnEnable → showStats → TaxonomyRowsContainer.showTaxonomicRank
+        /// （克隆体带出亚种窗统计区，在单位窗语境读亚种数据空引用；重复 8 次）
+        /// Destroy 组件后激活链 SetActive 不再触发其 OnEnable</summary>
+        private static void StripSubspeciesStats(GameObject inst)
+        {
+            if (inst == null) return;
+            try
+            {
+                var stats = inst.GetComponentsInChildren<StatsRowsContainer>(true);
+                foreach (var c in stats) if (c != null) UnityEngine.Object.Destroy(c);
+                var taxs = inst.GetComponentsInChildren<TaxonomyRowsContainer>(true);
+                foreach (var c in taxs) if (c != null) UnityEngine.Object.Destroy(c);
             }
             catch { }
         }
