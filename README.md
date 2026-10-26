@@ -282,5 +282,6 @@ WorldBox 0.51 + NeoModLoader 原创现代异能模组。**13阶阶位 + 56基因
 - **源码结构**：`Code/` 分层（Core 核心 / Data 数据 / Combat 战斗 / Dimension 维度 / Realm 境界 / UI 界面 / Locales 本地化），追求 SOLID + 单一职责，UI 与业务逻辑分离
 - **战斗表现层**：`Code/Combat/Fx/`（AbilityFx 异能级播放器 / CombatFxDirector 演出 API / CombatFxCore 粒子池 / CombatFxArt 程序化像素）
 - **特效资产**：`GameResources/effects/`（本地特效帧序列，145 单元）；原版特效走 `fx_*` 前缀混合播放
-- **构建**：netstandard2.1，`dotnet build`；打包 zip 顶层 `GeneCultivation`
+- **构建**：netstandard2.1，`dotnet build`；编译引用走仓库内 `refs/`（NML/Unity/Harmony dll，云端 Codespaces 可编译；发布包排除 refs/）
+- **云端开发**：`.devcontainer` 已配（Codespaces 云端 IDE），Cline 配 DeepSeek API 即可在云端改码/编译/提交
 - **License**：见 LICENSE
