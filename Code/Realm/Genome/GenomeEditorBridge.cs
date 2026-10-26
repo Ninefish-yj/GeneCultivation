@@ -342,6 +342,16 @@ namespace Code.Realm.Genome
                 {
                     __instance.genome_counter_text.text = activated + "/" + total;
                 }
+                // v0.25.58：_text_unlocked_genes（原版"可用基因/按钮总数"）同样接管——
+                // 之前拦截原版 reloadButtons 后该文本不再更新，残留预制体旧值（实测 10/10），
+                // 改为模组实时口径（已激活基因/图谱基因总数），与 genome_counter_text 一致
+                try
+                {
+                    var utF = AccessTools.Field(typeof(GeneEditor), "_text_unlocked_genes");
+                    var ut = utF != null ? utF.GetValue(__instance) as UnityEngine.UI.Text : null;
+                    if (ut != null) ut.text = activated + "/" + total;
+                }
+                catch { }
                 return false;
             }
             catch (Exception e)
