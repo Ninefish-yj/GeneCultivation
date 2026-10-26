@@ -184,6 +184,12 @@ namespace Code.Realm.Genome
                         var next = pool.getNext();
                         if (next == null) continue;
                         next.show(i, pChromosome, pGene, pChromosome.getLocusType(i), clickDelegate);
+                        // v0.25.62：补原版 showGenes 漏掉的两个位点回调（对照反编译 GeneEditor.cs）——
+                        // ①addElementUnlockedAction(reloadButtons)：元素解锁时刷新计数（AugmentationButton 基类）
+                        // ②addChromosomeUpdatedEvent(chromosomeUpdatedEvent)：元素内改基因后刷新面板（LocusElement）
+                        // 缺失时"点基因按钮/解锁基因"后计数与面板不更新，与原版交互不一致
+                        try { next.addElementUnlockedAction(__instance.reloadButtons); } catch { }
+                        try { next.addChromosomeUpdatedEvent(__instance.chromosomeUpdatedEvent); } catch { }
                         shown++;
                     }
                     catch (Exception locusEx)
