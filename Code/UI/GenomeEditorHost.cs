@@ -67,6 +67,7 @@ namespace Code.UI
                     StripWindowComponents(inst);
                     StripForeignUI(inst);
                     StripResidualWindowComps(inst);
+                    StripForeignBehaviours(inst);
                     AlignToContainer(inst);
                     cloneRoot = inst.transform;
                     // v0.25.63：克隆体组件审计——激活前一次性输出克隆源路径与克隆体内
@@ -385,6 +386,43 @@ namespace Code.UI
                         if (comps[j] != null) UnityEngine.Object.Destroy(comps[j]);
                 }
                 catch { }
+            }
+        }
+
+        /// <summary>v0.25.64：白名单制通用剥离——静态审计（反编译 GeneEditor 引用链）确定
+        /// 页签必需 WorldBox 组件集 = GeneEditor/ChromosomeElement/LocusElement/GeneButton/
+        /// DraggableLayoutElement 五类，克隆体内其余所有 WorldBox（Assembly-CSharp）组件均为
+        /// 亚种窗残留（PopulationPyramidController/GraphController/StatsRowsContainer/
+        /// MetaListNoItems 等全部属此列），一律 DestroyImmediate 立即删除——激活链 SetActive
+        /// 前已不存在，不再逐个暴露 NRE；Unity 内置组件（Image/Text/Layout/ScrollRect）保留</summary>
+        private static readonly System.Type[] KeepPageTypes = new System.Type[]
+        {
+            typeof(GeneEditor),
+            typeof(ChromosomeElement),
+            typeof(LocusElement),
+            typeof(GeneButton),
+            typeof(DraggableLayoutElement)
+        };
+        private static void StripForeignBehaviours(GameObject inst)
+        {
+            if (inst == null) return;
+            var mbs = inst.GetComponentsInChildren<MonoBehaviour>(true);
+            for (int i = 0; i < mbs.Length; i++)
+            {
+                var mb = mbs[i];
+                if (mb == null) continue;
+                var t = mb.GetType();
+                string asm;
+                try { asm = t.Assembly.GetName().Name ?? ""; }
+                catch { continue; }
+                if (!asm.Equals("Assembly-CSharp", System.StringComparison.Ordinal)) continue;
+                bool keep = false;
+                for (int j = 0; j < KeepPageTypes.Length; j++)
+                {
+                    if (KeepPageTypes[j].IsAssignableFrom(t)) { keep = true; break; }
+                }
+                if (keep) continue;
+                try { UnityEngine.Object.DestroyImmediate(mb); } catch { }
             }
         }
 
