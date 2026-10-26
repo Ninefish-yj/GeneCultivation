@@ -67,7 +67,12 @@ namespace Code.UI
                     StripWindowComponents(inst);
                     AlignToContainer(inst);
                     cloneRoot = inst.transform;
-                    inst.transform.SetParent(container, false);
+                    // v0.25.51：克隆体挂 GeneEditorHost 占位元素（对齐天人武道挂载结构）——
+                    // 占位元素带 LayoutElement（200/360），VLG 按它控高容器，克隆体内部布局
+                    // 不被触碰；找不到占位（老容器/异常路径）回退直挂容器。
+                    Transform hostAnchor = container.Find("GeneEditorHost");
+                    if (hostAnchor == null) hostAnchor = container;
+                    inst.transform.SetParent(hostAnchor, false);
                     // v0.25.41：容器坐标系对齐原版亚种 transform_content——克隆体原锚点
                     // 直接生效（视觉=原版布局），不再"保持原版 rect"却挂错坐标系。
                     // v0.25.44：布局回滚到 v0.25.34 渲染基线（顶锚贴齐 + 300px 高）——
@@ -79,19 +84,21 @@ namespace Code.UI
                     var instRt = inst.GetComponent<RectTransform>();
                     if (instRt != null)
                     {
+                        // v0.25.51：克隆体 rect 对齐天人武道 AttachCloneToHost——顶锚贴齐
+                        // offsetMin(0,-360)/offsetMax=0（高 360，与占位元素 LayoutElement 一致），
+                        // VLG 按 LayoutElement 控占位高度=克隆体高度，容器不再塌缩（cH=0 修复）。
                         instRt.anchorMin = new Vector2(0f, 1f);
                         instRt.anchorMax = new Vector2(1f, 1f);
                         instRt.pivot = new Vector2(0.5f, 1f);
+                        instRt.offsetMin = new Vector2(0f, -360f);
+                        instRt.offsetMax = Vector2.zero;
                         instRt.anchoredPosition = Vector2.zero;
-                        instRt.sizeDelta = new Vector2(0f, 300f);   // 渲染基线：宽随容器拉伸，高 300
-                        // v0.25.50：克隆体加 LayoutElement——v0.25.49 诊断 cH=0 证实容器塌缩：
-                        // 容器靠 ContentSizeFitter 算高度，但克隆体没有 LayoutElement → fitter
-                        // 算出 0 → 容器 0 高 → 克隆体被视口裁剪（白板）。对齐天人武道结构
-                        // （占位元素带 LayoutElement 200/360），fitter 才能算出容器高度=内容高度。
+                        instRt.localScale = Vector3.one;
+                        instRt.localRotation = Quaternion.identity;
                         var le = inst.GetComponent<UnityEngine.UI.LayoutElement>();
                         if (le == null) le = inst.AddComponent<UnityEngine.UI.LayoutElement>();
                         le.minHeight = 200f;
-                        le.preferredHeight = 300f;
+                        le.preferredHeight = 360f;
                         le.flexibleHeight = 0f;
                         le.ignoreLayout = false;
                     }

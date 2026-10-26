@@ -165,12 +165,36 @@ namespace Code.UI
             rt.offsetMin = Vector2.zero;
             rt.offsetMax = Vector2.zero;
 
-            // v0.25.39：容器只做挂载点——ContentSizeFitter 撑高滚动范围；
-            // 去掉 VerticalLayoutGroup（childControlHeight 会强制控高克隆体，与原版
-            // ScrollRectExtended 布局冲突，是"改高破坏位点渲染"的根源）。
+            // v0.25.51：对齐天人武道已验证容器结构（ContentSizeFitter + VerticalLayoutGroup +
+            // GeneEditorHost 占位元素）。克隆体不再直挂容器——挂占位元素下；VLG 只按占位元素
+            // 的 LayoutElement（200/360）控高，不触碰克隆体内部布局——避开 v0.25.35"改克隆体
+            // 高度丢位点"的坑（那次是改克隆体本身 height 导致内部布局重排）。
             ContentSizeFitter fitter = go.AddComponent<ContentSizeFitter>();
             fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            VerticalLayoutGroup layout = go.AddComponent<VerticalLayoutGroup>();
+            layout.childAlignment = TextAnchor.UpperCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            layout.spacing = 4f;
+            layout.padding = new RectOffset(4, 4, 2, 8);
+
+            // GeneEditorHost 占位元素：容器布局的稳定锚点，克隆体挂它下面（EnsureHost 按名找）
+            GameObject host = new GameObject("GeneEditorHost", typeof(RectTransform));
+            host.transform.SetParent(go.transform, false);
+            RectTransform hostRt = host.GetComponent<RectTransform>();
+            hostRt.anchorMin = new Vector2(0f, 1f);
+            hostRt.anchorMax = new Vector2(1f, 1f);
+            hostRt.pivot = new Vector2(0.5f, 1f);
+            hostRt.sizeDelta = new Vector2(0f, 360f);
+            LayoutElement hostLayout = host.AddComponent<LayoutElement>();
+            hostLayout.minHeight = 200f;
+            hostLayout.preferredHeight = 360f;
+            hostLayout.flexibleHeight = 0f;
+            hostLayout.ignoreLayout = false;
 
             return rt;
         }
@@ -190,7 +214,15 @@ namespace Code.UI
                 // 屏幕底部（克隆体 eW=717 随之下移到可视区外=白板）。原版 showTab 的
                 // resetScroll 在渲染前执行（content 高度未撑大），渲染后滚动偏移残留；
                 // 渲染完成后再次 resetScroll，克隆体回到窗口内容区顶部（标题下方）。
-                try { _scrollRef?.resetScroll(); } catch { }
+                // v0.25.51：v0.25.49 实测 sW 仍 935=resetScroll 未生效（可能被 ScrollRectExtended
+                // 布局重算覆盖）；追加 content.anchoredPosition 直接归零兜底。
+                try
+                {
+                    _scrollRef?.resetScroll();
+                    var sc = _scrollRef != null ? _scrollRef.transform_content as RectTransform : null;
+                    if (sc != null) sc.anchoredPosition = Vector2.zero;
+                }
+                catch { }
                 return;
             }
 
