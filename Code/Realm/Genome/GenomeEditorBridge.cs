@@ -159,6 +159,24 @@ namespace Code.Realm.Genome
                     }
                 }
                 GenomeBridgeDiag.P3Diag = "[P3] showGenes OK loci=" + pChromosome.genes.Count + " 画=" + shown;
+                // v0.25.52 诊断：位点内容可见性——池元素激活数/挂载列表容器高度，
+                // 定位"画了但看不见"（克隆体内部布局 vs 容器裁切 vs 元素未激活）
+                try
+                {
+                    var locis = __instance.GetComponentsInChildren<LocusElement>(true);
+                    int act = 0;
+                    foreach (var l in locis) { if (l != null && l.gameObject.activeInHierarchy) act++; }
+                    RectTransform lociRt = null;
+                    var lt = AccessTools.Field(typeof(GeneEditor), "_transform_loci")?.GetValue(__instance) as Transform;
+                    if (lt != null)
+                    {
+                        var sr = lt.GetComponentInChildren<UnityEngine.UI.ScrollRect>(true);
+                        lociRt = sr != null ? (sr.content as RectTransform) : (lt as RectTransform);
+                    }
+                    GenomeBridgeDiag.P3Diag += " | LocusEl=" + locis.Length + " act=" + act +
+                        " lociH=" + (int)(lociRt != null ? lociRt.rect.height : -1);
+                }
+                catch { }
                 // 跳过 _window_subspecies.updateStats()——防亚种窗污染/空引用（§4.2）
                 return false;
             }
