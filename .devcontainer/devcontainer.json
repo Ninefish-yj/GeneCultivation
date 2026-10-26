@@ -1,0 +1,21 @@
+{
+    "name": "GeneCultivation Cloud Dev",
+    "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+    "features": {
+        "ghcr.io/devcontainers/features/dotnet:2": {}
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "saoudrizwan.claude-dev",
+                "ms-dotnettools.csharp",
+                "eamodio.gitlens"
+            ],
+            "settings": {
+                "dotnet.defaultSolution": ""
+            }
+        }
+    },
+    "postCreateCommand": "git config --global core.autocrlf false && git config --global init.defaultBranch main && git config --global pull.rebase false",
+    "remoteUser": "codespace"
+}
