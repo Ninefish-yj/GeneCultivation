@@ -301,15 +301,17 @@ namespace Code.UI
                 if (ScrollWindow.windowLoaded("subspecies"))
                 {
                     var live = ScrollWindow.get("subspecies");
-                    if (live != null)
+                    // v0.25.68：仅当亚种窗处于隐藏缓存态（!activeInHierarchy）才用 live 克隆——
+                    // 显示中强制克隆+clickCloseButton 关窗会干扰窗口状态（用户实测 v0.25.67 闪退）；
+                    // 显示中安全回退预制体路径，克隆后绝不碰亚种窗（无 clickCloseButton）
+                    if (live != null && !live.gameObject.activeInHierarchy)
                     {
                         var livePanel = FindGeneticsPanel(live);
                         if (livePanel != null)
                         {
                             _cloneSource = livePanel;
                             _sourceElementRt = livePanel as RectTransform;
-                            DSDebug.Verbose("[GeneCultivation][P3] 克隆源就绪(live排布): " + livePanel.name);
-                            try { if (live.gameObject.activeInHierarchy) live.clickCloseButton(); } catch { }
+                            DSDebug.Verbose("[GeneCultivation][P3] 克隆源就绪(live隐藏排布): " + livePanel.name);
                             return;
                         }
                     }
