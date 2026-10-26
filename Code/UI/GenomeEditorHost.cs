@@ -69,6 +69,30 @@ namespace Code.UI
                     StripResidualWindowComps(inst);
                     AlignToContainer(inst);
                     cloneRoot = inst.transform;
+                    // v0.25.63：克隆体组件审计——激活前一次性输出克隆源路径与克隆体内
+                    // 全部 MonoBehaviour 类型清单，主动验证"克隆体=原版页签"，不再靠
+                    // NRE 堆栈逐个暴露带出的亚种窗残留
+                    try
+                    {
+                        var srcPath = "null";
+                        if (_cloneSource != null)
+                        {
+                            var cur = _cloneSource; var segs = new System.Collections.Generic.List<string>();
+                            while (cur != null && cur.parent != null) { segs.Add(cur.name); cur = cur.parent; if (segs.Count > 8) break; }
+                            segs.Reverse(); srcPath = string.Join("/", segs.ToArray());
+                        }
+                        var mbs = inst.GetComponentsInChildren<MonoBehaviour>(true);
+                        var cnames = new System.Collections.Generic.List<string>();
+                        foreach (var mb in mbs)
+                        {
+                            if (mb == null) continue;
+                            var sn = mb.GetType().Name;
+                            if (!cnames.Contains(sn)) cnames.Add(sn);
+                        }
+                        DSDebug.Verbose("[GeneCultivation][P3] 克隆源=" + srcPath +
+                            " 组件(" + cnames.Count + ")=" + string.Join("/", cnames.ToArray()));
+                    }
+                    catch { }
                     // v0.25.51：克隆体挂 GeneEditorHost 占位元素（对齐天人武道挂载结构）——
                     // 占位元素带 LayoutElement（200/360），VLG 按它控高容器，克隆体内部布局
                     // 不被触碰；找不到占位（老容器/异常路径）回退直挂容器。
@@ -301,22 +325,15 @@ namespace Code.UI
         private static Transform ResolveGeneContentRoot(Transform editorTransform)
         {
             if (editorTransform == null) return null;
-            Transform t = editorTransform;
-            for (int i = 0; i < 4; i++)
-            {
-                if (t.parent == null) break;
-                Transform p = t.parent;
-                string n = p.name ?? "";
-                if (n.IndexOf("Background", System.StringComparison.OrdinalIgnoreCase) >= 0
-                    || p.GetComponent<ScrollWindow>() != null
-                    || p.GetComponent<SubspeciesWindow>() != null)
-                    break;
-                if (p.childCount >= 2)
-                    t = p;
-                else
-                    break;
-            }
-            return t;
+            // v0.25.63：克隆源收窄到 GeneEditor 本体（页签组件所在 GameObject + 子树）——
+            // 反编译 GeneEditor 字段证明三个区域（_transform_chromosomes/_transform_loci/
+            // _transform_gene_selector）+ 两计数文本 + 两选中框全部是其子物体，
+            // 克隆本体 = 原版 Genetics 页签精确结构。之前爬到"内容根"（childCount>=2 上爬）
+            // 会爬到页签内容容器，把相邻区域组件（PopulationPyramidController 人口金字塔等）
+            // 一起包进克隆体 → 激活时 OnEnable 读亚种态 NRE（实测堆栈逐个暴露）。
+            var ge = editorTransform.GetComponentInParent<GeneEditor>(true);
+            if (ge != null) return ge.transform;
+            return editorTransform;
         }
 
         /// <summary>兜底清理：克隆体残留的背景装饰层（异常路径回退整 el 时防御）</summary>
@@ -353,7 +370,8 @@ namespace Code.UI
             typeof(TaxonomyRowsContainer),
             typeof(MetaListNoItems),
             typeof(BaseEmptyListMono),
-            typeof(GraphController)
+            typeof(GraphController),
+            typeof(PopulationPyramidController)
         };
         private static void StripResidualWindowComps(GameObject inst)
         {
