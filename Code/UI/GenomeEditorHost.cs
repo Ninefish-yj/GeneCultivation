@@ -94,6 +94,19 @@ namespace Code.UI
 
                 try
                 {
+                    // v0.25.45：挂载诊断在渲染前设置——v0.25.42 把 rect/可见性诊断放在渲染后，
+                    // 覆盖了渲染链 Prefix 的"chrom渲染/showGenes OK"诊断，无法判断渲染是否执行。
+                    // 现在提前到渲染前；渲染链 Prefix 最后设置者胜出，截图直接显示渲染真实状态。
+                    try
+                    {
+                        var eRt0 = _hostedEditor.GetComponent<RectTransform>();
+                        Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] 宿主挂载 C=" +
+                            (GenomeEditorSession.CurrentNucleus?.chromosomes.Count ?? 0) +
+                            " cH=" + (int)container.rect.height +
+                            " eH=" + (int)(eRt0 != null ? eRt0.rect.height : -1) +
+                            " Eact=" + (_hostedEditor.gameObject.activeInHierarchy ? 1 : 0);
+                    }
+                    catch { }
                     _hostedEditor.gameObject.SetActive(true);   // OnEnable → load() → 我方 Prefix 接管渲染（IsActive=true）
                     // v0.25.34：被动 OnEnable→load() 不可靠（克隆体激活状态/组件 enabled 差异会导致
                     // load 不执行、位点不渲染）。激活后主动调用 load()——会话内所有环节 Prefix 接管，
@@ -113,30 +126,14 @@ namespace Code.UI
                     return false;
                 }
                 // v0.25.41：rect 量化诊断——容器/原版源/克隆体锚点坐标一目了然
-                string rectDiag = "rect无";
-                try
+
+                // v0.25.45：不再覆盖渲染链诊断——渲染 Prefix（chrom渲染/showGenes OK）的最后
+                // 设置者胜出，截图直接看到渲染真实状态。仅当渲染链一条都没跑时，兜底提示"渲染未触发"。
+                string last = Code.Realm.Genome.GenomeBridgeDiag.P3Diag;
+                if (last == null || (!last.Contains("showGenes") && !last.Contains("chrom渲染") && !last.Contains("宿主挂载")))
                 {
-                    var eRt = _hostedEditor.GetComponent<RectTransform>();
-                    rectDiag = "cH=" + (int)container.rect.height +
-                        " eH=" + (int)(eRt != null ? eRt.rect.height : -1) +
-                        " ePos=" + (int)(eRt != null ? eRt.anchoredPosition.x : 0) + "," + (int)(eRt != null ? eRt.anchoredPosition.y : 0);
+                    Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] 渲染未触发";
                 }
-                catch { }
-                // v0.25.42：克隆体可见性检查——activeInHierarchy 确认克隆体真的在显示树里，
-                // 容器高度 >0 确认没有塌缩（v0.25.41 容器锚点对齐原版后可能高度为 0 → 内容区空）
-                string visDiag = "?";
-                try
-                {
-                    var eRt2 = _hostedEditor.GetComponent<RectTransform>();
-                    bool eOn = _hostedEditor.gameObject.activeInHierarchy;
-                    bool cOn = container.gameObject.activeInHierarchy;
-                    visDiag = "Eact=" + (eOn ? 1 : 0) + " Con=" + (cOn ? 1 : 0) +
-                        " eH=" + (int)(eRt2 != null ? eRt2.rect.height : -1) +
-                        " cH=" + (int)container.rect.height;
-                }
-                catch { }
-                Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] C=" +
-                    (GenomeEditorSession.CurrentNucleus?.chromosomes.Count ?? 0) + " " + rectDiag + " | " + visDiag;
                 return true;
             }
             catch (Exception e)
