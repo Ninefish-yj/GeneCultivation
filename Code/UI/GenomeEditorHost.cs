@@ -65,6 +65,7 @@ namespace Code.UI
                     inst.SetActive(false);
                     UnityEngine.Object.Destroy(tmp);   // 帧末销毁；inst 已显式 inactive，脱离后不会激活
                     StripWindowComponents(inst);
+                    StripForeignUI(inst);
                     AlignToContainer(inst);
                     cloneRoot = inst.transform;
                     // v0.25.51：克隆体挂 GeneEditorHost 占位元素（对齐天人武道挂载结构）——
@@ -273,8 +274,12 @@ namespace Code.UI
                         if (el == null) continue;
                         if (el.GetComponentInChildren<GeneEditor>(true) != null)
                         {
-                            _cloneSource = el;
-                            _sourceElementRt = el as RectTransform;
+                            // v0.25.57：克隆源收窄到"内容根"（对照天人武道 ResolveGeneContentRoot）——
+                            // 从 GeneEditor 向上爬，遇 Background/ScrollWindow/SubspeciesWindow 停，
+                            // childCount>=2 才继续上；避免带出亚种窗背景（蓝色星球）/头像等外层 UI
+                            var contentRoot = ResolveGeneContentRoot(el.transform);
+                            _cloneSource = contentRoot != null ? contentRoot : el;
+                            _sourceElementRt = _cloneSource as RectTransform;
                             DSDebug.Verbose("[GeneCultivation][P3] 克隆源就绪: " + el.name);
                             return;
                         }
@@ -289,6 +294,48 @@ namespace Code.UI
         }
 
         // ---------- 克隆体处理 ----------
+
+        /// <summary>克隆源收窄：从 GeneEditor 向上爬内容根（对照天人武道已验证逻辑）
+        /// 遇 Background/ScrollWindow/SubspeciesWindow 停——内容区之外（亚种窗背景/头像）不进克隆体</summary>
+        private static Transform ResolveGeneContentRoot(Transform editorTransform)
+        {
+            if (editorTransform == null) return null;
+            Transform t = editorTransform;
+            for (int i = 0; i < 4; i++)
+            {
+                if (t.parent == null) break;
+                Transform p = t.parent;
+                string n = p.name ?? "";
+                if (n.IndexOf("Background", System.StringComparison.OrdinalIgnoreCase) >= 0
+                    || p.GetComponent<ScrollWindow>() != null
+                    || p.GetComponent<SubspeciesWindow>() != null)
+                    break;
+                if (p.childCount >= 2)
+                    t = p;
+                else
+                    break;
+            }
+            return t;
+        }
+
+        /// <summary>兜底清理：克隆体残留的背景装饰层（异常路径回退整 el 时防御）</summary>
+        private static void StripForeignUI(GameObject inst)
+        {
+            if (inst == null) return;
+            try
+            {
+                var all = inst.GetComponentsInChildren<Transform>(true);
+                for (int i = 0; i < all.Length; i++)
+                {
+                    var t = all[i];
+                    if (t == null) continue;
+                    string n = t.name ?? "";
+                    if (n.IndexOf("Background", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                        UnityEngine.Object.Destroy(t.gameObject);
+                }
+            }
+            catch { }
+        }
 
         /// <summary>剥离亚种窗专属组件（离开亚种窗会 NRE）；_initialized 禁止重置</summary>
         private static void StripWindowComponents(GameObject inst)
