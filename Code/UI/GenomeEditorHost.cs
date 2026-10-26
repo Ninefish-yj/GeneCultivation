@@ -114,13 +114,15 @@ namespace Code.UI
                     var instRt = inst.GetComponent<RectTransform>();
                     if (instRt != null)
                     {
-                        // v0.25.51：克隆体 rect 对齐天人武道 AttachCloneToHost——顶锚贴齐
-                        // offsetMin(0,-360)/offsetMax=0（高 360，与占位元素 LayoutElement 一致），
-                        // VLG 按 LayoutElement 控占位高度=克隆体高度，容器不再塌缩（cH=0 修复）。
+                        // v0.25.67：克隆体 rect 优先用原版排布高度（live 克隆 rect 有效，
+                        // 保持原版布局数值；自编 360 不是原版布局），fallback（预制体 rect=0）
+                        // 再走 v0.25.51 天人 AttachCloneToHost 的 360 基线。
+                        float srcH = _sourceElementRt != null ? _sourceElementRt.rect.height : 0f;
+                        float layoutH = srcH > 10f ? srcH : 360f;
                         instRt.anchorMin = new Vector2(0f, 1f);
                         instRt.anchorMax = new Vector2(1f, 1f);
                         instRt.pivot = new Vector2(0.5f, 1f);
-                        instRt.offsetMin = new Vector2(0f, -360f);
+                        instRt.offsetMin = new Vector2(0f, -layoutH);
                         instRt.offsetMax = Vector2.zero;
                         instRt.anchoredPosition = Vector2.zero;
                         instRt.localScale = Vector3.one;
@@ -128,7 +130,7 @@ namespace Code.UI
                         var le = inst.GetComponent<UnityEngine.UI.LayoutElement>();
                         if (le == null) le = inst.AddComponent<UnityEngine.UI.LayoutElement>();
                         le.minHeight = 200f;
-                        le.preferredHeight = 360f;
+                        le.preferredHeight = layoutH;
                         le.flexibleHeight = 0f;
                         le.ignoreLayout = false;
                     }
@@ -293,6 +295,25 @@ namespace Code.UI
         {
             try
             {
+                // v0.25.67：优先从已加载的亚种窗（live）克隆——运行时已按原版布局排布，
+                // el rect 为真实原版值；预制体未排布（rect 全 0），之前手动 360 是自编布局
+                // 不是原版。live 不存在时回退预制体（首次进游戏未开过亚种窗场景）。
+                if (ScrollWindow.windowLoaded("subspecies"))
+                {
+                    var live = ScrollWindow.get("subspecies");
+                    if (live != null)
+                    {
+                        var livePanel = FindGeneticsPanel(live);
+                        if (livePanel != null)
+                        {
+                            _cloneSource = livePanel;
+                            _sourceElementRt = livePanel as RectTransform;
+                            DSDebug.Verbose("[GeneCultivation][P3] 克隆源就绪(live排布): " + livePanel.name);
+                            try { if (live.gameObject.activeInHierarchy) live.clickCloseButton(); } catch { }
+                            return;
+                        }
+                    }
+                }
                 // WindowPreloader.getWindowPrefab 是 private static → 反射调用
                 var m = HarmonyLib.AccessTools.Method(typeof(WindowPreloader), "getWindowPrefab");
                 if (m == null) return;
@@ -331,6 +352,32 @@ namespace Code.UI
             {
                 DSDebug.Warning("[GeneCultivation][P3] 克隆源准备失败: " + e.Message);
             }
+        }
+
+        /// <summary>v0.25.67：在窗口（live/prefab 通用）中找 Genetics 页签含 GeneEditor 的
+        /// tab 元素（对齐天人 PreferGeneEditorRoot）</summary>
+        private static Transform FindGeneticsPanel(Component window)
+        {
+            if (window == null) return null;
+            try
+            {
+                var tabs = window.GetComponentsInChildren<WindowMetaTab>(true);
+                for (int i = 0; i < tabs.Length; i++)
+                {
+                    var tab = tabs[i];
+                    if (tab == null || tab.name != "Genetics") continue;
+                    if (tab.tab_elements == null) continue;
+                    for (int j = 0; j < tab.tab_elements.Count; j++)
+                    {
+                        var el = tab.tab_elements[j];
+                        if (el == null) continue;
+                        if (el.GetComponentInChildren<GeneEditor>(true) != null)
+                            return el;
+                    }
+                }
+            }
+            catch { }
+            return null;
         }
 
         // ---------- 克隆体处理 ----------
