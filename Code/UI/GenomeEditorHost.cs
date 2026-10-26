@@ -84,6 +84,16 @@ namespace Code.UI
                         instRt.pivot = new Vector2(0.5f, 1f);
                         instRt.anchoredPosition = Vector2.zero;
                         instRt.sizeDelta = new Vector2(0f, 300f);   // 渲染基线：宽随容器拉伸，高 300
+                        // v0.25.50：克隆体加 LayoutElement——v0.25.49 诊断 cH=0 证实容器塌缩：
+                        // 容器靠 ContentSizeFitter 算高度，但克隆体没有 LayoutElement → fitter
+                        // 算出 0 → 容器 0 高 → 克隆体被视口裁剪（白板）。对齐天人武道结构
+                        // （占位元素带 LayoutElement 200/360），fitter 才能算出容器高度=内容高度。
+                        var le = inst.GetComponent<UnityEngine.UI.LayoutElement>();
+                        if (le == null) le = inst.AddComponent<UnityEngine.UI.LayoutElement>();
+                        le.minHeight = 200f;
+                        le.preferredHeight = 300f;
+                        le.flexibleHeight = 0f;
+                        le.ignoreLayout = false;
                     }
                     _hostedEditor = inst.GetComponentInChildren<GeneEditor>(true);
                     if (_hostedEditor == null)
