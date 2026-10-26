@@ -352,7 +352,8 @@ namespace Code.UI
             typeof(StatsRowsContainer),
             typeof(TaxonomyRowsContainer),
             typeof(MetaListNoItems),
-            typeof(BaseEmptyListMono)
+            typeof(BaseEmptyListMono),
+            typeof(GraphController)
         };
         private static void StripResidualWindowComps(GameObject inst)
         {
