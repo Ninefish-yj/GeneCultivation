@@ -67,7 +67,10 @@ namespace Code.UI
                     StripWindowComponents(inst);
                     StripForeignUI(inst);
                     StripResidualWindowComps(inst);
-                    StripForeignBehaviours(inst);
+                    // v0.25.65：移除白名单通用剥离（v0.25.64）——克隆源恢复 el 后白名单
+                    // 会误删页签布局外壳组件；改用天人精准链（按钮监听清理 + ForcedGeneInput）
+                    StripRaceOnlyBehaviours(inst);
+                    StripForcedGeneInput(inst);
                     AlignToContainer(inst);
                     cloneRoot = inst.transform;
                     // v0.25.63：克隆体组件审计——激活前一次性输出克隆源路径与克隆体内
@@ -300,11 +303,12 @@ namespace Code.UI
                         if (el == null) continue;
                         if (el.GetComponentInChildren<GeneEditor>(true) != null)
                         {
-                            // v0.25.57：克隆源收窄到"内容根"（对照天人武道 ResolveGeneContentRoot）——
-                            // 从 GeneEditor 向上爬，遇 Background/ScrollWindow/SubspeciesWindow 停，
-                            // childCount>=2 才继续上；避免带出亚种窗背景（蓝色星球）/头像等外层 UI
-                            var contentRoot = ResolveGeneContentRoot(el.transform);
-                            _cloneSource = contentRoot != null ? contentRoot : el;
+                            // v0.25.65：克隆源 = 含 GeneEditor 的 el 整体（对齐天人武道 PreferGeneEditorRoot）——
+                            // el 含页签布局外壳（VG/fitter/间距容器）。v0.25.63 收窄到 GeneEditor 本体
+                            // 丢失外壳 → 内部节点直接对 360 容器裸排 → 布局混乱（用户实测）；
+                            // v0.25.57 的"内容根"（向上爬）会爬到 tab 容器带相邻区域（PopulationPyramid）。
+                            // el 本身不带亚种窗背景（Background 在 tab 容器层外），残留由剥离链清。
+                            _cloneSource = el;
                             _sourceElementRt = _cloneSource as RectTransform;
                             DSDebug.Verbose("[GeneCultivation][P3] 克隆源就绪: " + el.name);
                             return;
@@ -387,6 +391,48 @@ namespace Code.UI
                 }
                 catch { }
             }
+        }
+
+        /// <summary>v0.25.65（对齐天人武道 StripRaceOnlyBehaviours）：清理 el 上 random/shuffle/
+        /// debug 按钮的监听——克隆进单位窗后这些按钮无意义且可能触发原版亚种操作</summary>
+        private static void StripRaceOnlyBehaviours(GameObject host)
+        {
+            if (host == null) return;
+            try
+            {
+                UnityEngine.UI.Button[] buttons = host.GetComponentsInChildren<UnityEngine.UI.Button>(true);
+                for (int i = 0; i < buttons.Length; i++)
+                {
+                    UnityEngine.UI.Button b = buttons[i];
+                    if (b == null) continue;
+                    string n = b.gameObject.name ?? "";
+                    if (n.IndexOf("random", StringComparison.OrdinalIgnoreCase) >= 0
+                        || n.IndexOf("shuffle", StringComparison.OrdinalIgnoreCase) >= 0
+                        || n.IndexOf("debug", StringComparison.OrdinalIgnoreCase) >= 0)
+                        b.onClick.RemoveAllListeners();
+                }
+            }
+            catch { }
+        }
+
+        /// <summary>v0.25.65（对齐天人武道 StripForeignGeneEditorExtras）：清除 el 内
+        /// ForcedGeneInput（强制基因输入）残留物体——亚种窗专属，单位窗无意义</summary>
+        private static void StripForcedGeneInput(GameObject host)
+        {
+            if (host == null) return;
+            try
+            {
+                Transform[] all = host.GetComponentsInChildren<Transform>(true);
+                for (int i = 0; i < all.Length; i++)
+                {
+                    Transform t = all[i];
+                    if (t == null) continue;
+                    string n = t.name ?? "";
+                    if (n.IndexOf("ForcedGeneInput", StringComparison.OrdinalIgnoreCase) < 0) continue;
+                    UnityEngine.Object.Destroy(t.gameObject);
+                }
+            }
+            catch { }
         }
 
         /// <summary>v0.25.64：白名单制通用剥离——静态审计（反编译 GeneEditor 引用链）确定
