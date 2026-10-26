@@ -78,6 +78,7 @@ namespace Code.UI
 
         private static RectTransform _container;
         private static Actor _boundActor;
+        private static ScrollWindow _scrollRef;   // v0.25.49：渲染后滚回顶部用
 
         internal static void Ensure(UnitWindow window, WindowMetaTab tab, ScrollWindow scroll)
         {
@@ -85,6 +86,7 @@ namespace Code.UI
             {
                 if (window == null || tab == null || scroll == null) return;
 
+                _scrollRef = scroll;
                 RectTransform scrollContent = scroll.transform_content;
                 if (scrollContent == null) return;
 
@@ -184,6 +186,11 @@ namespace Code.UI
             // 克隆失败/结构异常时回退自绘视图（保底不空屏）
             if (_container != null && GenomeEditorHost.EnsureHost(actor, _container))
             {
+                // v0.25.49：渲染后强制滚回顶部——v0.25.48 诊断 sW=935 证实滚动内容被推到
+                // 屏幕底部（克隆体 eW=717 随之下移到可视区外=白板）。原版 showTab 的
+                // resetScroll 在渲染前执行（content 高度未撑大），渲染后滚动偏移残留；
+                // 渲染完成后再次 resetScroll，克隆体回到窗口内容区顶部（标题下方）。
+                try { _scrollRef?.resetScroll(); } catch { }
                 return;
             }
 

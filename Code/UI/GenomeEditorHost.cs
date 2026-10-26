@@ -170,14 +170,9 @@ namespace Code.UI
                             }
                         }
                         try { UnityEngine.Canvas.ForceUpdateCanvases(); } catch { }
-                        try
-                        {
-                            float preferred = UnityEngine.UI.LayoutUtility.GetPreferredHeight(rebuildRt);
-                            if (preferred < 220f) preferred = 220f;
-                            if (preferred > 720f) preferred = 720f;
-                            container.sizeDelta = new Vector2(container.sizeDelta.x, preferred + 28f);
-                        }
-                        catch { }
+                        // v0.25.49：移除手动撑高容器——v0.25.47 设置 container.sizeDelta=preferred+28
+                        // 撑大滚动内容导致滚动偏移（sW=935 白板根因之一）；容器高度交还
+                        // BuildContainer 的 ContentSizeFitter 自然计算，滚动由 resetScroll 归位。
                     }
                 }
                 catch (Exception actEx)
