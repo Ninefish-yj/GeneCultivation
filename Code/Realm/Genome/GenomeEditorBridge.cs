@@ -74,6 +74,39 @@ namespace Code.Realm.Genome
                     }
                 }
                 GenomeBridgeDiag.P3Diag = "[P3] chrom渲染 C=" + chromosomes.Count;
+                // v0.25.55：染色体列表高度修复——实测 chr=y=0 h=0 s=0（塌缩，同 loci 根因）：
+                // 染色体池元素加 LayoutElement + 强制重建 + 兜底容器高度
+                try
+                {
+                    float chrH = 0f;
+                    var ces = __instance.GetComponentsInChildren<ChromosomeElement>(true);
+                    foreach (var ce in ces)
+                    {
+                        if (ce == null) continue;
+                        var cr = ce.GetComponent<RectTransform>();
+                        if (cr != null && cr.rect.height > 0.1f) { chrH = cr.rect.height; break; }
+                    }
+                    if (chrH <= 0.1f) chrH = 30f;
+                    foreach (var ce in ces)
+                    {
+                        if (ce == null) continue;
+                        var le = ce.GetComponent<UnityEngine.UI.LayoutElement>();
+                        if (le == null) le = ce.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
+                        le.preferredHeight = chrH;
+                        le.flexibleHeight = 0f;
+                        le.ignoreLayout = false;
+                    }
+                    var chrT = AccessTools.Field(typeof(GeneEditor), "_transform_chromosomes")?.GetValue(__instance) as Transform;
+                    var chrRt = chrT as RectTransform;
+                    if (chrRt != null)
+                    {
+                        UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(chrRt);
+                        if (chrRt.rect.height < 1f)
+                            chrRt.sizeDelta = new Vector2(chrRt.sizeDelta.x, chromosomes.Count * chrH);
+                        UnityEngine.Canvas.ForceUpdateCanvases();
+                    }
+                }
+                catch { }
                 if (chromosomes.Count > 0)
                 {
                     try { __instance.clickChromosome(chromosomes[0]); }
@@ -228,6 +261,36 @@ namespace Code.Realm.Genome
                     }
                     GenomeBridgeDiag.P3Diag += " itemH=" + (int)itemH +
                         " lociH2=" + (int)(cRt2 != null ? cRt2.rect.height : -1);
+                }
+                catch { }
+                // v0.25.55：位点格子内容诊断——底图/基因按钮激活数与按钮图标 sprite 空数，
+                // 定位"格子可见但内容空白"；并读染色体容器实时高度 chrH2（染色体修复验证）
+                try
+                {
+                    int bgOn = 0, btnOn = 0, imgNull = 0, imgTot = 0;
+                    var locis3 = __instance.GetComponentsInChildren<LocusElement>(true);
+                    foreach (var l in locis3)
+                    {
+                        if (l == null) continue;
+                        if (l.sprite_background != null && l.sprite_background.gameObject.activeInHierarchy) bgOn++;
+                        var gbF = AccessTools.Field(typeof(LocusElement), "_gene_button");
+                        if (gbF == null) continue;
+                        var gbObj = gbF.GetValue(l);
+                        var gbGo = (gbObj as Component)?.gameObject ?? (gbObj as GameObject);
+                        if (gbGo != null && gbGo.activeInHierarchy)
+                        {
+                            btnOn++;
+                            foreach (var im in gbGo.GetComponentsInChildren<UnityEngine.UI.Image>(true))
+                            {
+                                imgTot++;
+                                if (im.sprite == null) imgNull++;
+                            }
+                        }
+                    }
+                    RectTransform chrRt2 = AccessTools.Field(typeof(GeneEditor), "_transform_chromosomes")?.GetValue(__instance) as RectTransform;
+                    GenomeBridgeDiag.P3Diag += " bgOn=" + bgOn + " btnOn=" + btnOn +
+                        " imgNull=" + imgNull + "/" + imgTot +
+                        " chrH2=" + (int)(chrRt2 != null ? chrRt2.rect.height : -1);
                 }
                 catch { }
                 // 跳过 _window_subspecies.updateStats()——防亚种窗污染/空引用（§4.2）
