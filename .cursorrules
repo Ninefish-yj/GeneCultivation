@@ -1,0 +1,38 @@
+# Cursor 项目规则 — GeneCultivation（基因修炼模组）
+
+> 模型建议：DeepSeek（Cursor 设置 → Models → 配置 DeepSeek API：`https://api.deepseek.com`，模型 `deepseek-chat`）。本文件约束助手行为，与具体模型无关。
+
+## 项目定位
+
+WorldBox 0.51.4 模组「基因修炼 GeneCultivation」（NML 运行时编译，Harmony 补丁）。
+GitHub 仓库：`Ninefish-yj/GeneCultivation`。
+
+## 硬约束（不可违背）
+
+1. **机制/名称/数值必须出自原著设定原文**（用户提供的原著文件），自研内容禁止进入模组。
+2. **被用户否决的系统整个删除**，不合并、不改名、不续命。
+3. **加机制前先出「原著原文 vs 模组实现」对照表**供用户确认。
+4. 新增 UI 参考同类游戏（如诸天神座）、符合大众审美；本地化汉化完整；严格代码/面板残留清理审查。
+
+## 开发工作流（每次改动后）
+
+1. 同步推送到 GitHub（`git push origin main`）。
+2. 同步更新相关 `.md` 文档（README、交接文档、开发文档）。
+3. 按实际改动幅度计算版本号（`mod.json` 与 README 两行同步），不随意跳版本。
+4. 编译验证（`dotnet build -c Debug --nologo -v q`，0 error 才算通过）后打包 zip 交付。
+
+## 技术栈
+
+- C# / .NET（dotnet8 命令行编译）
+- NML 模组框架（源码模组，运行时编译 .cs）
+- Harmony 补丁（ModClass 显式 `harmony.Patch`，不要用 `[HarmonyPatch]` 特性挂 PatchAll）
+- Unity UGUI（GeneEditor 原版 UI 克隆渲染，零自绘）
+- JSON 配置（`mod.json` / `default_config.json`）
+
+## 关键目录
+
+- `Code/` — 模组 C# 源码
+- `Code/UI/` — 单位窗基因页签（UnitGeneTab / UnitGeneTabPanel / GenomeEditorHost）
+- `Code/Realm/Genome/` — 数据/业务/渲染桥接（GenomeData / GenomeEditorBridge 等）
+- `Locales/` — 本地化
+- `README.md` / `CHANGELOG.md` — 文档与更新日志
