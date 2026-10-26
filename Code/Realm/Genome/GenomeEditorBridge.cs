@@ -175,6 +175,17 @@ namespace Code.Realm.Genome
                     }
                     GenomeBridgeDiag.P3Diag += " | LocusEl=" + locis.Length + " act=" + act +
                         " lociH=" + (int)(lociRt != null ? lociRt.rect.height : -1);
+                    // v0.25.53：内部三大区域 rect 诊断——染色体列表/位点列表/基因选择器的
+                    // 锚点Y+高度+sizeDelta，定位"遗传学/染色体底部重叠"（区域锚点冲突）
+                    string Rd(Transform t)
+                    {
+                        var rt = t as RectTransform;
+                        if (rt == null) return "null";
+                        return "y=" + (int)rt.anchoredPosition.y + " h=" + (int)rt.rect.height + " s=" + (int)rt.sizeDelta.y;
+                    }
+                    GenomeBridgeDiag.P3Diag += " | chr=" + Rd(AccessTools.Field(typeof(GeneEditor), "_transform_chromosomes")?.GetValue(__instance) as Transform) +
+                        " loci=" + Rd(AccessTools.Field(typeof(GeneEditor), "_transform_loci")?.GetValue(__instance) as Transform) +
+                        " sel=" + Rd(AccessTools.Field(typeof(GeneEditor), "_transform_gene_selector")?.GetValue(__instance) as Transform);
                 }
                 catch { }
                 // 跳过 _window_subspecies.updateStats()——防亚种窗污染/空引用（§4.2）
