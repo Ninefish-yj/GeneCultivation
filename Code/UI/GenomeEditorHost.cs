@@ -99,12 +99,24 @@ namespace Code.UI
                     // 现在提前到渲染前；渲染链 Prefix 最后设置者胜出，截图直接显示渲染真实状态。
                     try
                     {
+                        // v0.25.46：世界坐标+Canvas 诊断——showGenes OK（渲染已执行）但画面白板
+                        // = 克隆体视觉不可见。打印克隆体/容器/scrollContent 世界坐标（Y 轴）判断
+                        // 是否在窗口可视区内；Canvas/CanvasGroup 判断渲染层是否被禁用/透明。
                         var eRt0 = _hostedEditor.GetComponent<RectTransform>();
-                        Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] 宿主挂载 C=" +
+                        var sRt = container.transform.parent as RectTransform;
+                        bool canvasOn = false, cgHidden = false;
+                        var cnv = _hostedEditor.GetComponentInParent<Canvas>(true);
+                        if (cnv != null) canvasOn = cnv.enabled;
+                        var cg = _hostedEditor.GetComponentInParent<CanvasGroup>(true);
+                        if (cg != null) cgHidden = cg.alpha < 0.05f || !cg.interactable && !cg.blocksRaycasts;
+                        Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] 挂载 C=" +
                             (GenomeEditorSession.CurrentNucleus?.chromosomes.Count ?? 0) +
                             " cH=" + (int)container.rect.height +
                             " eH=" + (int)(eRt0 != null ? eRt0.rect.height : -1) +
-                            " Eact=" + (_hostedEditor.gameObject.activeInHierarchy ? 1 : 0);
+                            " eW=" + (int)(eRt0 != null ? eRt0.position.y : 0) +
+                            " cW=" + (int)container.position.y +
+                            " sW=" + (sRt != null ? (int)sRt.position.y : -999) +
+                            " cnv=" + (canvasOn ? 1 : 0) + " cgH=" + (cgHidden ? 1 : 0);
                     }
                     catch { }
                     _hostedEditor.gameObject.SetActive(true);   // OnEnable → load() → 我方 Prefix 接管渲染（IsActive=true）
