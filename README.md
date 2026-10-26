@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代异能模组。**13阶阶位 + 56基因序列 + 398异能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，异能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.25.51**
+- 当前版本：**v0.25.54**
 
 ---
 
@@ -85,6 +85,14 @@ WorldBox 0.51 + NeoModLoader 原创现代异能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.25.54 — 位点列表高度修复（克隆体内部塌缩根治）
+实测 lociH=0（24 位点元素全激活但容器 0 高被裁切）＝克隆体内部复现 cH=0 根因：池元素无 LayoutElement → 内部 ContentSizeFitter 算 0 高。给全部位点条目加 LayoutElement（条目高探测/兜底 36）+ 强制重建 + content 高度兜底。诊断追加 itemH/lociH2 验证。待实测。
+### v0.25.53 — 内部区域布局诊断
+showGenes 追加 chr/loci/sel（染色体列表/位点列表/基因选择器锚点Y+高+尺寸），定位"遗传学/染色体底部重叠"。
+### v0.25.52 — 位点可见性诊断
+showGenes 追加 LocusEl（位点元素总数）/act（激活数）/lociH（位点列表容器高度），定位"画了但看不见"。
+### v0.25.51 — P3 渲染层结构重构（对齐天人武道已验证架构，代码自写）
+容器加 VerticalLayoutGroup + GeneEditorHost 占位元素（LayoutElement 200/360），克隆体挂占位元素（VLG 只控占位高度，不碰克隆体内部布局）；克隆体 rect 对齐 AttachCloneToHost（顶锚 offsetMin(0,-360)）；resetScroll 后 content.anchoredPosition=0 兜底。cH=0 容器塌缩根治（eH=360 实测生效）。
 
 ### v0.24.0 — P3 渲染接管（基因系统重实现第四阶段）
 - `GenomeEditorSession`：渲染会话（Active 门禁 + 目标单位 + 真实基因组数据源；替换 R2 测试染色体原型）
