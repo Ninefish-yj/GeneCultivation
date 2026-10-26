@@ -295,27 +295,9 @@ namespace Code.UI
         {
             try
             {
-                // v0.25.67：优先从已加载的亚种窗（live）克隆——运行时已按原版布局排布，
-                // el rect 为真实原版值；预制体未排布（rect 全 0），之前手动 360 是自编布局
-                // 不是原版。live 不存在时回退预制体（首次进游戏未开过亚种窗场景）。
-                if (ScrollWindow.windowLoaded("subspecies"))
-                {
-                    var live = ScrollWindow.get("subspecies");
-                    // v0.25.68：仅当亚种窗处于隐藏缓存态（!activeInHierarchy）才用 live 克隆——
-                    // 显示中强制克隆+clickCloseButton 关窗会干扰窗口状态（用户实测 v0.25.67 闪退）；
-                    // 显示中安全回退预制体路径，克隆后绝不碰亚种窗（无 clickCloseButton）
-                    if (live != null && !live.gameObject.activeInHierarchy)
-                    {
-                        var livePanel = FindGeneticsPanel(live);
-                        if (livePanel != null)
-                        {
-                            _cloneSource = livePanel;
-                            _sourceElementRt = livePanel as RectTransform;
-                            DSDebug.Verbose("[GeneCultivation][P3] 克隆源就绪(live隐藏排布): " + livePanel.name);
-                            return;
-                        }
-                    }
-                }
+                // v0.25.69：彻底移除 live 克隆（v0.25.67/68 实测闪退——隐藏缓存克隆也崩，
+                // 克隆运行时排布的 el 带 live 世界引用/已实例池元素，挂载后空引用）——
+                // 回预制体 + el 克隆基线（v0.25.66 稳定不闪）；布局原版化后续另路处理
                 // WindowPreloader.getWindowPrefab 是 private static → 反射调用
                 var m = HarmonyLib.AccessTools.Method(typeof(WindowPreloader), "getWindowPrefab");
                 if (m == null) return;
