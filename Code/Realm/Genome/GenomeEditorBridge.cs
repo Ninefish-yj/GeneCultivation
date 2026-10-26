@@ -291,6 +291,22 @@ namespace Code.Realm.Genome
                     GenomeBridgeDiag.P3Diag += " bgOn=" + bgOn + " btnOn=" + btnOn +
                         " imgNull=" + imgNull + "/" + imgTot +
                         " chrH2=" + (int)(chrRt2 != null ? chrRt2.rect.height : -1);
+                    // v0.25.56：克隆体可见 UI 盘点——列出激活的 Image 元素名，
+                    // 确认"头像/蓝色星球"是原版 Genetics 页签应有元素还是克隆带出的多余 UI
+                    try
+                    {
+                        var allImgs = __instance.GetComponentsInChildren<UnityEngine.UI.Image>(true);
+                        var uiNames = new System.Collections.Generic.List<string>();
+                        foreach (var im in allImgs)
+                        {
+                            if (im == null || !im.gameObject.activeInHierarchy) continue;
+                            if (!uiNames.Contains(im.gameObject.name)) uiNames.Add(im.gameObject.name);
+                            if (uiNames.Count >= 14) break;
+                        }
+                        if (uiNames.Count > 0)
+                            GenomeBridgeDiag.P3Diag += " UI=" + string.Join("/", uiNames.ToArray());
+                    }
+                    catch { }
                 }
                 catch { }
                 // 跳过 _window_subspecies.updateStats()——防亚种窗污染/空引用（§4.2）
