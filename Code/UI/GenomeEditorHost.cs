@@ -66,7 +66,7 @@ namespace Code.UI
                     UnityEngine.Object.Destroy(tmp);   // 帧末销毁；inst 已显式 inactive，脱离后不会激活
                     StripWindowComponents(inst);
                     StripForeignUI(inst);
-                    StripSubspeciesStats(inst);
+                    StripResidualWindowComps(inst);
                     AlignToContainer(inst);
                     cloneRoot = inst.transform;
                     // v0.25.51：克隆体挂 GeneEditorHost 占位元素（对齐天人武道挂载结构）——
@@ -338,21 +338,35 @@ namespace Code.UI
             catch { }
         }
 
-        /// <summary>v0.25.59：剥离克隆体里的亚种统计容器组件——实测 NRE 堆栈
-        /// StatsRowsContainer.OnEnable → showStats → TaxonomyRowsContainer.showTaxonomicRank
-        /// （克隆体带出亚种窗统计区，在单位窗语境读亚种数据空引用；重复 8 次）
-        /// Destroy 组件后激活链 SetActive 不再触发其 OnEnable</summary>
-        private static void StripSubspeciesStats(GameObject inst)
+        /// <summary>v0.25.59-60：统一剥离克隆体里的原版"窗级残留组件"——
+        /// 实测 NRE 堆栈逐个暴露：StatsRowsContainer.OnEnable→showStats→showTaxonomicRank
+        /// （重复8次）→ MetaListNoItems.OnEnable→Cities.hasMetas→get_meta_object（重复3次）。
+        /// 这类组件在克隆体激活（SetActive）时 OnEnable 读亚种/全局态，单位窗语境下空引用。
+        /// 黑名单统一剥（含空态族基类 BaseEmptyListMono 防其他空态组件）；Destroy 组件后
+        /// 激活链不再触发其 OnEnable</summary>
+        private static readonly System.Type[] ResidualWindowTypes = new System.Type[]
+        {
+            typeof(ScrollWindow),
+            typeof(SubspeciesWindow),
+            typeof(WindowMetaElementBase),
+            typeof(StatsRowsContainer),
+            typeof(TaxonomyRowsContainer),
+            typeof(MetaListNoItems),
+            typeof(BaseEmptyListMono)
+        };
+        private static void StripResidualWindowComps(GameObject inst)
         {
             if (inst == null) return;
-            try
+            for (int i = 0; i < ResidualWindowTypes.Length; i++)
             {
-                var stats = inst.GetComponentsInChildren<StatsRowsContainer>(true);
-                foreach (var c in stats) if (c != null) UnityEngine.Object.Destroy(c);
-                var taxs = inst.GetComponentsInChildren<TaxonomyRowsContainer>(true);
-                foreach (var c in taxs) if (c != null) UnityEngine.Object.Destroy(c);
+                try
+                {
+                    var comps = inst.GetComponentsInChildren(ResidualWindowTypes[i], true);
+                    for (int j = 0; j < comps.Length; j++)
+                        if (comps[j] != null) UnityEngine.Object.Destroy(comps[j]);
+                }
+                catch { }
             }
-            catch { }
         }
 
         /// <summary>剥离亚种窗专属组件（离开亚种窗会 NRE）；_initialized 禁止重置</summary>
