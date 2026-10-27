@@ -2,7 +2,7 @@
 
 - 交接对象：Cline / DeepSeek（Codespaces 云端 IDE）
 - 模组：GeneCultivation（WorldBox 0.51.4 + NML，GitHub：**Ninefish-yj/GeneCultivation**，私有仓库）
-- 当前 HEAD：见 git log（v0.25.70 已推送——布局动态高度修复，见"四、五"；v0.25.69 稳定基线，不闪退）
+- 当前 HEAD：35f363e（v0.25.69 稳定基线，不闪退）
 
 ## 〇、当前待解决的核心问题（本轮任务）
 
@@ -43,12 +43,6 @@
 - 对照 `refs` 同款游戏 UI 与天人武道完整实现（路径见下），还原克隆体应保持的原版锚点/尺寸
 - 或：容器尺寸 = 原版页签容器尺寸，克隆体不再手动 360，ForceRebuild 让 VLG 按原参数排
 - 背景图：确认是否为页签背景（原版有则对齐坐标，亚种窗残留则剥离）
-
-## 三·五、布局修复记录（v0.25.70，已实现）
-
-- 根因：克隆体被钉死 360 高（offsetMin(0,-360)+LayoutElement 360）——原版内容高=三区域 VLG 自然排布，360 裁剪/压缩内容 → 观感非原版
-- 修复：渲染链跑完后 `LayoutUtility.GetPreferredHeight(cloneRoot)` → 夹取 220-720 → `克隆体/占位元素高度 = preferred+28`（对齐天人武道 ApplyScrollContentHeight 口径）→ ForceRebuild(container)
-- 待用户实测：布局是否还原原版；若背景图仍错位，下一轮单独处理背景坐标
 
 ## 四、反编译参考（世界盒子 0.51.4 源码）
 

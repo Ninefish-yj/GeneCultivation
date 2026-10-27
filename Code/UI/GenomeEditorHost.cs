@@ -229,37 +229,6 @@ namespace Code.UI
                         }
                         catch { }
                         try { UnityEngine.Canvas.ForceUpdateCanvases(); } catch { }
-                        // v0.25.70：动态高度对齐天人武道 ApplyScrollContentHeight——
-                        // 固定 360 非原版布局（原版内容高=三区域 VLG 自然排布，360 裁剪/压缩
-                        // 内容 → 观感非原版：染色体/位点/选择器挤在 360 里、背景错位）；
-                        // 渲染链跑完后按克隆体 preferred+28 重设克隆体+占位元素高度（夹取 220-720）
-                        try
-                        {
-                            var elRootRt = cloneRoot as RectTransform;
-                            if (elRootRt != null)
-                            {
-                                UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(elRootRt);
-                                float pref = UnityEngine.UI.LayoutUtility.GetPreferredHeight(elRootRt);
-                                if (pref < 220f) pref = 220f;
-                                if (pref > 720f) pref = 720f;
-                                float dynH = pref + 28f;
-                                elRootRt.offsetMin = new Vector2(0f, -dynH);
-                                elRootRt.offsetMax = Vector2.zero;
-                                var leRoot = elRootRt.GetComponent<UnityEngine.UI.LayoutElement>();
-                                if (leRoot == null) leRoot = elRootRt.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
-                                leRoot.preferredHeight = dynH;
-                                leRoot.minHeight = 200f;
-                                Transform hostAnchor2 = container.Find("GeneEditorHost");
-                                if (hostAnchor2 != null)
-                                {
-                                    var leHost = hostAnchor2.GetComponent<UnityEngine.UI.LayoutElement>();
-                                    if (leHost != null) leHost.preferredHeight = dynH;
-                                }
-                                UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(container);
-                            }
-                            UnityEngine.Canvas.ForceUpdateCanvases();
-                        }
-                        catch { }
                         // v0.25.49：移除手动撑高容器——v0.25.47 设置 container.sizeDelta=preferred+28
                         // 撑大滚动内容导致滚动偏移（sW=935 白板根因之一）；容器高度交还
                         // BuildContainer 的 ContentSizeFitter 自然计算，滚动由 resetScroll 归位。
