@@ -12,10 +12,15 @@
                 "eamodio.gitlens"
             ],
             "settings": {
-                "dotnet.defaultSolution": ""
+                "dotnet.defaultSolution": "",
+                "cline.apiProvider": "openai-compatible",
+                "cline.openAiBaseUrl": "https://api.deepseek.com/v1",
+                "cline.openAiModelId": "deepseek-chat",
+                "cline.theme": "default",
+                "cline.autoApprove": false
             }
         }
     },
-    "postCreateCommand": "git config --global core.autocrlf false && git config --global init.defaultBranch main && git config --global pull.rebase false",
+    "postCreateCommand": "git config --global core.autocrlf false && git config --global init.defaultBranch main && git config --global pull.rebase false && (code --install-extension saoudrizwan.claude-dev --force 2>/dev/null || true)",
     "remoteUser": "vscode"
 }
