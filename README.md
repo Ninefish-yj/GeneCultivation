@@ -309,4 +309,5 @@ showGenes 追加 LocusEl（位点元素总数）/act（激活数）/lociH（位�
 - **特效资产**：`GameResources/effects/`（本地特效帧序列，145 单元）；原版特效走 `fx_*` 前缀混合播放
 - **构建**：netstandard2.1，`dotnet build`；编译引用走仓库内 `refs/`（NML/Unity/Harmony dll，云端 Codespaces 可编译；发布包排除 refs/）
 - **云端开发**：`.devcontainer` 已配（Codespaces 云端 IDE），Cline 配 DeepSeek API 即可在云端改码/编译/提交
+- **P3 渲染专项（单位窗基因页签）**：接手前必读 `P3渲染_DeepSeek交接单.md`——含克隆源演进史、已验证死路（live 克隆/运行中改 rect 等，勿走）、布局差异线索、反编译与天人武道参照路径、接手工作流
 - **License**：见 LICENSE
