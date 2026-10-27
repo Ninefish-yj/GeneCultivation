@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代异能模组。**13阶阶位 + 56基因序列 + 398异能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，异能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.25.77**
+- 当前版本：**v0.25.78**
 
 ---
 
@@ -85,6 +85,11 @@ WorldBox 0.51 + NeoModLoader 原创现代异能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.25.78 — 挂载埋点降级为普通日志（不再刷 warning 控制台）
+
+- v0.25.76 的步骤埋点用了 `Debug.LogWarning`，会在游戏内调试控制台以 warning 形式连续刷屏（用户截图 feedback[5..11]）；改为 `Debug.Log`，仍写 `Player.log`、不进 warning 列表
+- `[P3] layout` 布局真值行同样降级为普通日志
+
 ### v0.25.77 — 容器边距对齐原版 Content + 修本地化缺失报错 + 布局真值日志
 
 - 实测确认（v0.25.76 玩家机日志）：`mount step 1…7` 全部走完，**约 127ms**（Instantiate 11ms / Strip 3ms / Activate 2ms / **Load 102ms** / LayoutDirty 9ms），系统事件里 **18:41 之后再无 Application Hang** → 卡死已消失，面板可渲染

@@ -110,7 +110,7 @@ namespace Code.UI
         private static void Step(int n, string what)
         {
             string s = "[P3] mount step " + n + " " + what + " t=" + (int)(UnityEngine.Time.realtimeSinceStartup * 1000f);
-            try { Debug.LogWarning("[GeneCultivation]" + s); } catch { }
+            try { Debug.Log("[GeneCultivation]" + s); } catch { }
             Code.Realm.Genome.GenomeBridgeDiag.P3Diag = s;
         }
 
@@ -135,7 +135,7 @@ namespace Code.UI
                 AppendGrid(sb, " C", "_transform_chromosomes");
                 AppendGrid(sb, " L", "_transform_loci");
                 AppendGrid(sb, " S", "_transform_gene_selector");
-                Debug.LogWarning("[GeneCultivation]" + sb.ToString());
+                Debug.Log("[GeneCultivation]" + sb.ToString());
             }
             catch (Exception e) { Debug.LogWarning("[GeneCultivation][P3] LogLayout 失败: " + e.Message); }
         }
