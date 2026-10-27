@@ -64,6 +64,17 @@ namespace Code.UI
         private static System.Collections.IEnumerator MountRoutine(Actor actor, RectTransform container, long actorId)
         {
             yield return null;
+            // v0.25.79：等页签容器真正激活再挂载。实测（v0.25.77 日志）
+            // el=210x0 / host=232x0 / cont=232x10 / 三区全 0 但 Grid 参数正确：
+            // 内容建出来了，可整棵树在"未激活"状态下没跑过布局（UGUI 只对 active 层级算布局），
+            // 之后即使激活也没人再标脏 → 子项全停在预制体 (0,0)，观感就是"位置全不对"。
+            int waited = 0;
+            while (waited < 30 && (container == null || !container.gameObject.activeInHierarchy))
+            {
+                waited++;
+                yield return null;
+            }
+            yield return null;
             bool ok = false;
             try { ok = MountSync(actor, container); }
             catch (Exception e) { DSDebug.Warning("[GeneCultivation][P3] 挂载协程异常: " + e.Message); }
@@ -73,6 +84,14 @@ namespace Code.UI
                 _failedActorId = -1;
                 yield return null;          // 等布局系统本帧末算完，再读实时尺寸
                 LogLayout(container);       // v0.25.77：一行布局真值写日志，供与原版逐项对齐
+                // v0.25.79：若布局仍没算出来（高度 0），补一次标脏 + 再等一帧复查（只做一次，不循环）
+                var elRt0 = _hostedEditor != null ? _hostedEditor.GetComponent<RectTransform>() : null;
+                if (elRt0 != null && elRt0.rect.height < 1f)
+                {
+                    UnityEngine.UI.LayoutRebuilder.MarkLayoutForRebuild(elRt0);
+                    yield return null;
+                    LogLayout(container);
+                }
                 Step(8, "LayoutLogged");
             }
             else { _failedActorId = actorId; }
@@ -132,12 +151,50 @@ namespace Code.UI
                   .Append(" lociH=").Append(SecH("_transform_loci"))
                   .Append(" selH=").Append(SecH("_transform_gene_selector"))
                   .Append(" G=").Append(Code.Realm.Genome.GenomeBridge_LoadGeneButtons.LastCreated);
+                // v0.25.79：激活状态/布局组开关/子项数——定位"内容在但布局没算"
+                sb.Append(" aEl=").Append(ActiveFlag(elRt))
+                  .Append(" aH=").Append(ActiveFlag(hostRt))
+                  .Append(" aC=").Append(ActiveFlag(container));
+                var vlg = elRt != null ? elRt.GetComponent<UnityEngine.UI.VerticalLayoutGroup>() : null;
+                sb.Append(" vlg=").Append(vlg == null ? "null" : (vlg.enabled ? "on" : "off"));
+                sb.Append(" kids=").Append(ActiveKids(elRt))
+                  .Append(" lociKids=").Append(SecKids("_transform_loci"))
+                  .Append(" selKids=").Append(SecKids("_transform_gene_selector"));
                 AppendGrid(sb, " C", "_transform_chromosomes");
                 AppendGrid(sb, " L", "_transform_loci");
                 AppendGrid(sb, " S", "_transform_gene_selector");
                 Debug.Log("[GeneCultivation]" + sb.ToString());
             }
             catch (Exception e) { Debug.LogWarning("[GeneCultivation][P3] LogLayout 失败: " + e.Message); }
+        }
+
+        /// <summary>v0.25.79：诊断辅助——激活态/活跃子项数</summary>
+        private static string ActiveFlag(RectTransform rt)
+        {
+            if (rt == null) return "null";
+            return (rt.gameObject.activeSelf ? "1" : "0") + "/" + (rt.gameObject.activeInHierarchy ? "1" : "0");
+        }
+
+        private static string ActiveKids(RectTransform rt)
+        {
+            if (rt == null) return "null";
+            int active = 0;
+            for (int i = 0; i < rt.childCount; i++)
+            {
+                var c = rt.GetChild(i);
+                if (c != null && c.gameObject.activeSelf) active++;
+            }
+            return active + "/" + rt.childCount;
+        }
+
+        private static string SecKids(string geneEditorField)
+        {
+            try
+            {
+                var f = HarmonyLib.AccessTools.Field(typeof(GeneEditor), geneEditorField);
+                return ActiveKids(f != null ? f.GetValue(_hostedEditor) as RectTransform : null);
+            }
+            catch { return "err"; }
         }
 
         /// <summary>读某个区上 GridLayoutGroupExtended 的 cellSize/spacing/padding（反射，避免编译耦合）</summary>
