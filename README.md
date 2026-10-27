@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代异能模组。**13阶阶位 + 56基因序列 + 398异能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，异能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.25.71**
+- 当前版本：**v0.25.72**
 
 ---
 
@@ -85,6 +85,12 @@ WorldBox 0.51 + NeoModLoader 原创现代异能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.25.72 — 挂载 rect 契约回归原版（DeepSeek 根因分析指导）
+
+- 根因（DeepSeek 分析）：克隆体被强设 360 高 + LayoutElement——破坏了原版 el 的"stretch 宽度 + 内容自适应高度"契约，内部 VLG 按 360 重排 → 三区域被裁剪/压缩 → 观感非原版
+- 修复：①克隆体 el 改 stretch 全铺满占位元素（不再强设像素/LayoutElement）②占位元素 GeneEditorHost 去掉固定 200/360 ③激活后按内容 preferred+28（夹取 220-720）设占位元素高度——不改克隆体 rect、不 rebuild container（避开 v0.25.70 闪退路径）
+- 背景图：确认原版页签背景在窗口层（非 el 内），克隆体清除残留即正确，不补
+
 ### v0.25.71 — 撤销 v0.25.70 动态高度（实测闪退），回 v0.25.69 稳定布局
 
 - v0.25.70 动态高度（preferred+28 重设克隆体 rect）实测打开基因页签闪退——运行中改克隆体 rect + ForceRebuild(container) 触发布局连锁异常，已整段撤销

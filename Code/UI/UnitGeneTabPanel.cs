@@ -167,8 +167,12 @@ namespace Code.UI
 
             // v0.25.51：对齐天人武道已验证容器结构（ContentSizeFitter + VerticalLayoutGroup +
             // GeneEditorHost 占位元素）。克隆体不再直挂容器——挂占位元素下；VLG 只按占位元素
-            // 的 LayoutElement（200/360）控高，不触碰克隆体内部布局——避开 v0.25.35"改克隆体
-            // 高度丢位点"的坑（那次是改克隆体本身 height 导致内部布局重排）。
+            // 的高度控高，不触碰克隆体内部布局——避开 v0.25.35"改克隆体高度丢位点"的坑。
+            // v0.25.72：占位元素不再配固定 LayoutElement(200/360)——高度由激活链
+            // ApplyScrollContentHeight 按克隆体内容 preferred+28 设置（夹取 220-720），
+            // 全链路自适应：el 宽=占位宽=容器宽，el 高=内部 VLG preferred，占位高=el 高，
+            // 滚动内容高度由容器 fitter 自然跟随——不再强设像素（强设 360 会裁剪/压缩
+            // 三区域，观感非原版）。
             ContentSizeFitter fitter = go.AddComponent<ContentSizeFitter>();
             fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
@@ -189,12 +193,7 @@ namespace Code.UI
             hostRt.anchorMin = new Vector2(0f, 1f);
             hostRt.anchorMax = new Vector2(1f, 1f);
             hostRt.pivot = new Vector2(0.5f, 1f);
-            hostRt.sizeDelta = new Vector2(0f, 360f);
-            LayoutElement hostLayout = host.AddComponent<LayoutElement>();
-            hostLayout.minHeight = 200f;
-            hostLayout.preferredHeight = 360f;
-            hostLayout.flexibleHeight = 0f;
-            hostLayout.ignoreLayout = false;
+            hostRt.sizeDelta = Vector2.zero;
 
             return rt;
         }

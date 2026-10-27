@@ -117,22 +117,19 @@ namespace Code.UI
                         // v0.25.67：克隆体 rect 优先用原版排布高度（live 克隆 rect 有效，
                         // 保持原版布局数值；自编 360 不是原版布局），fallback（预制体 rect=0）
                         // 再走 v0.25.51 天人 AttachCloneToHost 的 360 基线。
-                        float srcH = _sourceElementRt != null ? _sourceElementRt.rect.height : 0f;
-                        float layoutH = srcH > 10f ? srcH : 360f;
-                        instRt.anchorMin = new Vector2(0f, 1f);
-                        instRt.anchorMax = new Vector2(1f, 1f);
-                        instRt.pivot = new Vector2(0.5f, 1f);
-                        instRt.offsetMin = new Vector2(0f, -layoutH);
+                        // v0.25.72：挂载 rect 契约回归原版——el stretch 全铺满占位元素，
+                        // 高度由内容自适应（激活后 ApplyScrollContentHeight 按内容 preferred+28
+                        // 设占位元素高度，夹取 220-720）。不再强设 360/LayoutElement：强设像素
+                        // 覆盖原版 el 自带布局参数（克隆继承），内部 VLG 按 360 重排 → 三区域
+                        // 被裁剪/压缩，观感非原版（用户实测"和原版布局不一样/背景图位置不对"）。
+                        instRt.anchorMin = Vector2.zero;
+                        instRt.anchorMax = Vector2.one;
+                        instRt.pivot = new Vector2(0.5f, 0.5f);
+                        instRt.offsetMin = Vector2.zero;
                         instRt.offsetMax = Vector2.zero;
                         instRt.anchoredPosition = Vector2.zero;
                         instRt.localScale = Vector3.one;
                         instRt.localRotation = Quaternion.identity;
-                        var le = inst.GetComponent<UnityEngine.UI.LayoutElement>();
-                        if (le == null) le = inst.AddComponent<UnityEngine.UI.LayoutElement>();
-                        le.minHeight = 200f;
-                        le.preferredHeight = layoutH;
-                        le.flexibleHeight = 0f;
-                        le.ignoreLayout = false;
                     }
                     _hostedEditor = inst.GetComponentInChildren<GeneEditor>(true);
                     if (_hostedEditor == null)
@@ -229,6 +226,27 @@ namespace Code.UI
                         }
                         catch { }
                         try { UnityEngine.Canvas.ForceUpdateCanvases(); } catch { }
+                        // v0.25.72：布局高度自适应（对齐天人 ApplyScrollContentHeight）——
+                        // 目标改为占位元素 GeneEditorHost（不改克隆体 el rect、不 rebuild
+                        // container——v0.25.70 闪退路径）：el 内容 preferred 夹取 220-720 +28
+                        // 设占位高度，VLG/fitter 链自然传导滚动内容高度；三区域按原版参数
+                        // 自然排布（不再被 360 裁剪压缩，修复"和原版布局不一样"观感）。
+                        try
+                        {
+                            var editorRt72 = _hostedEditor.transform as RectTransform;
+                            Transform hostAnchor72 = container.Find("GeneEditorHost");
+                            var hostRt72 = (hostAnchor72 != null ? hostAnchor72 : container) as RectTransform;
+                            if (hostRt72 != null && editorRt72 != null)
+                            {
+                                UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(editorRt72);
+                                float pref72 = UnityEngine.UI.LayoutUtility.GetPreferredHeight(editorRt72);
+                                if (pref72 < 220f) pref72 = 220f;
+                                if (pref72 > 720f) pref72 = 720f;
+                                hostRt72.sizeDelta = new Vector2(hostRt72.sizeDelta.x, pref72 + 28f);
+                            }
+                            UnityEngine.Canvas.ForceUpdateCanvases();
+                        }
+                        catch { }
                         // v0.25.49：移除手动撑高容器——v0.25.47 设置 container.sizeDelta=preferred+28
                         // 撑大滚动内容导致滚动偏移（sW=935 白板根因之一）；容器高度交还
                         // BuildContainer 的 ContentSizeFitter 自然计算，滚动由 resetScroll 归位。
