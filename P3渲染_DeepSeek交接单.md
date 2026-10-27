@@ -44,6 +44,12 @@
 - 或：容器尺寸 = 原版页签容器尺寸，克隆体不再手动 360，ForceRebuild 让 VLG 按原参数排
 - 背景图：确认是否为页签背景（原版有则对齐坐标，亚种窗残留则剥离）
 
+## 三·五、布局修复记录（v0.25.71 撤销 v0.25.70）
+
+- v0.25.70 动态高度（preferred+28 重设克隆体 rect + ForceRebuild(container)）**实测闪退**——已整段撤销，回 v0.25.69 稳定基线
+- **死路警告**：运行中直接改克隆体 rect 高度 + ForceRebuild(container) 触发布局连锁异常 → 不要再用
+- 下一步安全方向（未验证）：**不动克隆体 rect**，只调整容器/占位元素高度让滚动区显示完整；或布局原版化只在克隆源选择/剥离链上找差异
+
 ## 四、反编译参考（世界盒子 0.51.4 源码）
 
 - `02_хОЯчЙИхПНч╝ЦшпС/GeneEditor.cs`（字段：_transform_chromosomes/_transform_loci/_transform_gene_selector/_text_unlocked_genes/genome_counter_text/selection_locus/selection_gene_asset；loadGeneButtons 遍历 AssetManager.gene_library.list 生成 GeneButton）
