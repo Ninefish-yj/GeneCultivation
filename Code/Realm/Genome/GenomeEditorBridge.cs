@@ -229,50 +229,27 @@ namespace Code.Realm.Genome
                     GenomeBridgeDiag.P3Diag += " lociH2=" + (int)(cRt2 != null ? cRt2.rect.height : -1);
                 }
                 catch { }
-                // v0.25.55：位点格子内容诊断——底图/基因按钮激活数与按钮图标 sprite 空数，
-                // 定位"格子可见但内容空白"；并读染色体容器实时高度 chrH2（染色体修复验证）
+                // v0.25.75：位点内容诊断瘦身——v0.25.55/56 的版本会遍历每个位点里的全部
+                // Image（每个位点 7+ 张）并对整棵 el 做一次 GetComponentsInChildren<Image>
+                // 再拼字符串，单次 showGenes 就多扫上千个对象；页签每次点击都会触发一次
+                // load→showGenes，属于"点了就卡"的放大器。这里只保留两个激活计数。
                 try
                 {
-                    int bgOn = 0, btnOn = 0, imgNull = 0, imgTot = 0;
+                    int bgOn = 0, btnOn = 0;
                     var locis3 = __instance.GetComponentsInChildren<LocusElement>(true);
+                    var gbF = AccessTools.Field(typeof(LocusElement), "_gene_button");
                     foreach (var l in locis3)
                     {
                         if (l == null) continue;
                         if (l.sprite_background != null && l.sprite_background.gameObject.activeInHierarchy) bgOn++;
-                        var gbF = AccessTools.Field(typeof(LocusElement), "_gene_button");
                         if (gbF == null) continue;
                         var gbObj = gbF.GetValue(l);
                         var gbGo = (gbObj as Component)?.gameObject ?? (gbObj as GameObject);
-                        if (gbGo != null && gbGo.activeInHierarchy)
-                        {
-                            btnOn++;
-                            foreach (var im in gbGo.GetComponentsInChildren<UnityEngine.UI.Image>(true))
-                            {
-                                imgTot++;
-                                if (im.sprite == null) imgNull++;
-                            }
-                        }
+                        if (gbGo != null && gbGo.activeInHierarchy) btnOn++;
                     }
                     RectTransform chrRt2 = AccessTools.Field(typeof(GeneEditor), "_transform_chromosomes")?.GetValue(__instance) as RectTransform;
                     GenomeBridgeDiag.P3Diag += " bgOn=" + bgOn + " btnOn=" + btnOn +
-                        " imgNull=" + imgNull + "/" + imgTot +
                         " chrH2=" + (int)(chrRt2 != null ? chrRt2.rect.height : -1);
-                    // v0.25.56：克隆体可见 UI 盘点——列出激活的 Image 元素名，
-                    // 确认"头像/蓝色星球"是原版 Genetics 页签应有元素还是克隆带出的多余 UI
-                    try
-                    {
-                        var allImgs = __instance.GetComponentsInChildren<UnityEngine.UI.Image>(true);
-                        var uiNames = new System.Collections.Generic.List<string>();
-                        foreach (var im in allImgs)
-                        {
-                            if (im == null || !im.gameObject.activeInHierarchy) continue;
-                            if (!uiNames.Contains(im.gameObject.name)) uiNames.Add(im.gameObject.name);
-                            if (uiNames.Count >= 14) break;
-                        }
-                        if (uiNames.Count > 0)
-                            GenomeBridgeDiag.P3Diag += " UI=" + string.Join("/", uiNames.ToArray());
-                    }
-                    catch { }
                 }
                 catch { }
                 // 跳过 _window_subspecies.updateStats()——防亚种窗污染/空引用（§4.2）

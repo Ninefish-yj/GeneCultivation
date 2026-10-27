@@ -1,9 +1,9 @@
-# P3 基因面板渲染 — DeepSeek 交接单（v0.25.74）
+# P3 基因面板渲染 — DeepSeek 交接单（v0.25.75）
 
 - 交接对象：Cline / DeepSeek（Codespaces 云端 IDE / 本机 DSH）
 - 模组：GeneCultivation（WorldBox 0.51.4 + NML，GitHub：**Ninefish-yj/GeneCultivation**，私有仓库）
-- 当前 HEAD：见 `git log -1`（v0.25.74 提交：布局原版化）
-- **本轮结论（v0.25.74）：布局非原版的两个根因已定位并修复**——①容器宽度被算成 0（stretch 锚点 vs Content VLG childControlWidth=false）②`GeneEditorHost` 的 CSF preferred=0（高度链断）。详见「三·六」。
+- 当前 HEAD：见 `git log -1`
+- **本轮结论**：v0.25.74 布局原版化（预制体反解实测契约）；v0.25.75 修复"点基因页签 PC 卡死 / 手机闪退"（幂等挂载 + 协程调度，见「三·七」）
 
 ## 〇、已完成的核心问题（v0.25.74）
 
@@ -98,6 +98,44 @@ env = UnityPy.load(r"...\worldbox_Data\resources.assets")
 - 底板是否贴合位点棋盘（区高恢复后应自动对齐）
 - 诊断行应出现：`[P3] showGenes OK loci=24` + `chr=h≈40 loci=h≈125 sel=…`（数值随染色体位点数变化）
 
+## 三·七、v0.25.75 卡死/闪退根因与修复（点基因页签 → PC 卡死、手机闪退）
+
+### 根因（代码级，不是"布局不对"）
+
+`GenomeEditorHost.EnsureHost` 注释写"幂等"，实现上**每次调用都重跑整条激活段**：
+
+```
+EnsureHost
+  └─ (每次都执行) SetActive(true) → 显式 GeneEditor.load()
+       → ForceRebuildLayoutImmediate(el 根)
+       → ForceRebuildLayoutImmediate(父链)
+       → Canvas.ForceUpdateCanvases()      ← 整块 Canvas 同步重建
+```
+
+而调用链是 **每次单位窗刷新 / 每次页签点击都会进来**：
+`UnitWindow.showStatsRows|showInfo|OnEnable` → `TryRefresh` → `UnitGeneTab.Refresh` → `ShowForActor(render=onTab)` → `Render` → `EnsureHost`；页签点击还有一条 `tab_action → showTab → ShowForActor → Render`。
+
+本层级约 1000+ Graphic（24 位点 × 13 张图 + 90 基因按钮 × 7 张图 + 5 染色体 + 标题/底板），在同一次 UI 事件里被重建多遍 + 强制 Canvas 重建 → **PC 卡死；手机（Redmi K70）原生闪退**。v0.25.70/72 的"闪退"也是这条链的变体（当时是手动算高 + ForceRebuild 叠加）。
+
+### 次因
+
+1. 克隆体 inactive 时 `SetActive(true)` 已触发 `OnEnable→load()`，随后又显式 `load()` → 渲染链跑两遍
+2. `Canvas.ForceUpdateCanvases()` 在 UI 回调栈里强制整块 Canvas 同步重建（既慢又易触发引擎层崩溃）
+3. `showGenes` 的 v0.25.55/56 诊断会遍历每个位点里的全部 Image 再对整棵 el 做 `GetComponentsInChildren<Image>` 并拼字符串
+
+### 修复（v0.25.75）
+
+- `EnsureHost` 拆成「判定 + 调度」：热路径（同单位已挂载且 `activeInHierarchy`）直接 `return true`；`_mounting` 重入保护；`_failedActorId` 缓存失败单位让调用方回退自绘
+- 真正挂载移入**协程** `MountRoutine`：先 `yield return null` **脱离 UI 回调栈**，再 `Instantiate → 剥离 → 挂载 → 激活`（与 v0.25.28「OnEnable 时机克隆=引擎层闪退」同源教训）
+- 只在"对象本来就激活"时才手动 `load()`；删除 `Canvas.ForceUpdateCanvases()`；诊断瘦身为 bgOn/btnOn/chrH2
+- 页签点击/基因按钮入口：**先 `GenomeEditorSession.SetTarget(actor)` 再 `showTab`**——否则 `showTab` 激活 tab_elements 时克隆体 `OnEnable→load` 会因会话未绑走原版路径（读亚种全局态 → NRE）
+- 挂载延迟一帧，无观感影响
+
+### 死路登记（新增）
+
+- **在 `EnsureHost` 里做"每次调用都重跑 load + 全树 ForceRebuild + ForceUpdateCanvases"**（v0.25.34 ~ v0.25.74 一直如此）：这是卡死/闪退主因，任何"每次刷新都重建"的写法都不许再回来
+- 在 UI 事件回调栈内同步 `Instantiate` 大层级（v0.25.1/0.25.20/0.25.28 的历史 NRE/闪退同源）
+
 ## 四、反编译参考（世界盒子 0.51.4 源码）
 
 - `02_хОЯчЙИхПНч╝ЦшпС/GeneEditor.cs`（字段：_transform_chromosomes/_transform_loci/_transform_gene_selector/_text_unlocked_genes/genome_counter_text/selection_locus/selection_gene_asset；loadGeneButtons 遍历 AssetManager.gene_library.list 生成 GeneButton）
@@ -113,6 +151,7 @@ env = UnityPy.load(r"...\worldbox_Data\resources.assets")
 - loadGeneButtons 恢复（v0.25.66）：原版遍历基因库生成选择器按钮，不依赖亚种态
 - el 根 ForceRebuild + 父链 ForceRebuild + Canvas.ForceUpdateCanvases（v0.25.66 / v0.25.74 补父链）
 - 会话门禁 GenomeEditorSession.IsActive；克隆体实例化到 inactive 临时父 → 剥离 → 挂容器 → SetActive(true) → 主动调 load()
+- **幂等挂载（v0.25.75，保留）**：`EnsureHost` 热路径同单位直接返回；挂载走协程（先 yield 一帧脱离 UI 回调栈）；`_mounting` 重入保护；`_failedActorId` 回退自绘；页签点击先 `SetTarget` 再 `showTab`
 - **已撤销（v0.25.74，勿恢复）**：v0.25.54 位点 LayoutElement(36)+手改 content 高；v0.25.55 染色体 LayoutElement(30)+手改 content 高；v0.25.72 克隆体 stretch；v0.25.73 占位 CSF
 
 ## 六、模组硬约束（必须遵守）

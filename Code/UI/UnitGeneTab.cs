@@ -172,6 +172,8 @@ namespace Code.UI
                 }
                 tab.gameObject.SetActive(true);
                 SetTabVisible(tab, true);
+                // v0.25.75：会话先于 showTab 绑定（showTab 激活 tab_elements → 克隆体 OnEnable→load）
+                Code.Realm.Genome.GenomeEditorSession.SetTarget(actor);
                 scroll.tabs.showTab(tab);
                 UnitGeneTabPanel.Ensure(window, tab, scroll);
                 UnitGeneTabPanel.ShowForActor(actor, true);
@@ -390,8 +392,13 @@ namespace Code.UI
                 try
                 {
                     Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] 页签点击→渲染";
-                    scroll.tabs.showTab(tab);
                     Actor actor = UnitWindowIntegration.GetUnitActor(window);
+                    // v0.25.75：会话必须先于 showTab 绑定——showTab 会激活 tab_elements，
+                    // 克隆体 GeneEditor 立刻 OnEnable→load()；会话未绑定时会走原版路径读亚种
+                    // 全局态（NRE）。挂载已改为"幂等 + 协程"，热路径不再替这里兜底。
+                    if (actor != null && actor.isAlive())
+                        Code.Realm.Genome.GenomeEditorSession.SetTarget(actor);
+                    scroll.tabs.showTab(tab);
                     if (actor != null && actor.isAlive())
                         UnitGeneTabPanel.ShowForActor(actor, true);
                     // v0.25.42：不再无条件覆盖诊断——v0.25.40 的"渲染完成(点后可看)"把 EnsureHost

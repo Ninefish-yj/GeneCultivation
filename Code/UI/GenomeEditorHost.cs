@@ -29,11 +29,66 @@ namespace Code.UI
         private static GeneEditor _hostedEditor;    // 当前宿主实例（克隆体）
         private static RectTransform _sourceContentRt;  // 原版亚种窗 transform_content（克隆体 rect 的基准坐标系，v0.25.41）
         private static RectTransform _sourceElementRt;  // 克隆源 el 的原版 rect（锚点/位置/尺寸全量，v0.25.43 位置对齐基准）
+        // v0.25.75：挂载幂等/防重入状态——卡死与闪退的根因是"每次调用都重跑整条渲染链"
+        private static long _mountedActorId = 0L;     // 已完成挂载并渲染的单位 id
+        private static long _failedActorId = -1L;     // 挂载失败的单位 id（该单位回退自绘）
+        private static bool _mounting = false;      // 协程执行中（重入保护）
+        private static MonoBehaviour _runner;       // 协程宿主
 
-        /// <summary>挂载原版 GeneEditor 并绑定会话到目标单位（幂等；失败返回 false）</summary>
+        /// <summary>挂载原版 GeneEditor 并绑定会话到目标单位（幂等；失败返回 false）
+        /// v0.25.75：本方法只做「判定 + 调度」，真正的克隆/剥离/激活/重建放到协程里下一帧执行。
+        /// 原因：页签点击是 Unity UI 事件（Button.onClick → tab_action → showTab → ShowForActor
+        /// → Render → 这里），在该调用栈里同步 Instantiate 并激活上千个 Graphic 的层级 =
+        /// 手机原生闪退 / PC 长时间卡死（v0.25.28 的"OnEnable 时机克隆"同类）。</summary>
         public static bool EnsureHost(Actor actor, RectTransform container)
         {
             if (actor == null || container == null) return false;
+            long actorId = 0L;
+            try { actorId = actor.getID(); } catch { }
+
+            // 热路径（幂等）：同单位、宿主已挂载且可见 → 直接返回，绝不再跑 load/ForceRebuild。
+            // v0.25.75 关键修复：<=v0.25.74 此处的实现每次调用都会重跑整条激活段
+            // （显式 load() + 3 次全树 ForceRebuild + Canvas.ForceUpdateCanvases），
+            // 而窗口刷新/页签点击会让 ShowForActor→Render→EnsureHost 反复进来 → 卡死。
+            if (_hostedEditor != null && _mountedActorId == actorId && _hostedEditor.gameObject.activeInHierarchy)
+                return true;
+            if (_mounting) return true;   // 挂载中：视为已接管（否则调用方每帧回退自绘、反复建行）
+            if (_failedActorId == actorId) return false;   // 该单位已失败 → 调用方回退自绘
+
+            _mounting = true;
+            EnsureRunner().StartCoroutine(MountRoutine(actor, container, actorId));
+            return true;
+        }
+
+        /// <summary>挂载协程：先让出一帧离开 UI 回调栈，再同步挂载（失败标记回退）</summary>
+        private static System.Collections.IEnumerator MountRoutine(Actor actor, RectTransform container, long actorId)
+        {
+            yield return null;
+            bool ok = false;
+            try { ok = MountSync(actor, container); }
+            catch (Exception e) { DSDebug.Warning("[GeneCultivation][P3] 挂载协程异常: " + e.Message); }
+            if (ok) { _mountedActorId = actorId; _failedActorId = -1; }
+            else { _failedActorId = actorId; }
+            _mounting = false;
+        }
+
+        /// <summary>协程宿主（隐藏常驻，只承载 StartCoroutine，不做业务）</summary>
+        private static MonoBehaviour EnsureRunner()
+        {
+            if (_runner != null) return _runner;
+            var go = new GameObject("[GC]MountRunner");
+            UnityEngine.Object.DontDestroyOnLoad(go);
+            _runner = go.AddComponent<MountRunner>();
+            return _runner;
+        }
+
+        /// <summary>协程宿主类型</summary>
+        private class MountRunner : MonoBehaviour { }
+
+        /// <summary>同步挂载主体（仅由协程调用，已脱离 UI 回调栈）</summary>
+        private static bool MountSync(Actor actor, RectTransform container)
+        {
+            if (container == null) return false;
             Transform cloneRoot = null;
             try
             {
@@ -156,12 +211,17 @@ namespace Code.UI
                             " cnv=" + (canvasOn ? 1 : 0) + " cgH=" + (cgHidden ? 1 : 0);
                     }
                     catch { }
+                    // v0.25.75：只在「对象本来就激活」时才手动 load——新建克隆体是 inactive，
+                    // SetActive(true) 会同步触发 OnEnable→load()（原版逻辑）；再手动调一次
+                    // 等于整条渲染链（染色体+24 位点+90 基因按钮）跑两遍，是点击卡顿/闪退来源。
+                    bool wasActive = _hostedEditor.gameObject.activeInHierarchy;
                     _hostedEditor.gameObject.SetActive(true);   // OnEnable → load() → 我方 Prefix 接管渲染（IsActive=true）
-                    // v0.25.34：被动 OnEnable→load() 不可靠（克隆体激活状态/组件 enabled 差异会导致
-                    // load 不执行、位点不渲染）。激活后主动调用 load()——会话内所有环节 Prefix 接管，
-                    // 绕过原版全局亚种读取，确保渲染链执行。
-                    var loadMethod = HarmonyLib.AccessTools.Method(typeof(GeneEditor), "load");
-                    if (loadMethod != null) loadMethod.Invoke(_hostedEditor, null);
+                    if (wasActive)
+                    {
+                        // 已激活但换单位：OnEnable 不会再跑，此处补一次刷新
+                        var loadMethod = HarmonyLib.AccessTools.Method(typeof(GeneEditor), "load");
+                        if (loadMethod != null) loadMethod.Invoke(_hostedEditor, null);
+                    }
                     var rebuildRt = _hostedEditor.GetComponent<RectTransform>();
                     if (rebuildRt != null)
                     {
@@ -222,7 +282,9 @@ namespace Code.UI
                             }
                         }
                         catch { }
-                        try { UnityEngine.Canvas.ForceUpdateCanvases(); } catch { }
+                        // v0.25.75：移除 Canvas.ForceUpdateCanvases()——它会强制整块 Canvas
+                        // 同步重建（本层级 1000+ Graphic），在页签点击/挂载路径上既慢又易触发
+                        // 引擎层崩溃；布局由 ForceRebuild + 布局系统的 EndOfFrame 重建接管。
                         // v0.25.73：移除 v0.25.72 运行中手动算高段（GetPreferredHeight+
                         // 改占位 sizeDelta——v0.25.70/72 实测闪退，运行中动态算高/改尺寸是
                         // 闪退源）。高度自适应改由占位元素 ContentSizeFitter 配置式驱动

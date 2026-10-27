@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代异能模组。**13阶阶位 + 56基因序列 + 398异能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，异能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.25.74**
+- 当前版本：**v0.25.75**
 
 ---
 
@@ -85,6 +85,14 @@ WorldBox 0.51 + NeoModLoader 原创现代异能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.25.75 — 修复"点基因页签 PC 卡死 / 手机闪退"（幂等挂载 + 协程调度）
+
+- **根因**：`GenomeEditorHost.EnsureHost` 注释写着"幂等"，实现上却**每次调用都重跑整条激活段**（显式 `GeneEditor.load()` + 3 次全树 `ForceRebuildLayoutImmediate` + `Canvas.ForceUpdateCanvases`）。单位窗任意一次刷新或页签点击都会经 `ShowForActor → Render → EnsureHost` 进来，于是在同一次 UI 事件里把上千个 Graphic 的层级重建多遍 → **PC 长时间卡死、手机原生闪退**
+- **次因**：①克隆体为 inactive 时 `SetActive(true)` 已触发 `OnEnable→load()`，随后又显式 `load()` → 渲染链（染色体 + 24 位点 + 90 基因按钮）跑两遍；②`Canvas.ForceUpdateCanvases()` 强制整块 Canvas 同步重建（本层级 1000+ Graphic），在 UI 回调栈里既慢又易触发引擎层崩溃；③`showGenes` 诊断每次遍历所有位点里的全部 Image 并拼字符串
+- **修复**：①`EnsureHost` 改为「判定 + 调度」——同单位已挂载且可见直接返回（热路径），`_mounting` 重入保护，`_failedActorId` 缓存失败单位回退自绘；②真正挂载移入协程，**先 `yield return null` 脱离 UI 回调栈**再实例化/剥离/激活（与 v0.25.28「OnEnable 时机克隆闪退」同源）；③只在对象"本来就激活"时才手动 `load()`；④删除 `Canvas.ForceUpdateCanvases`；⑤诊断瘦身（只留 bgOn/btnOn/chrH2）；⑥页签点击时**先绑会话再 `showTab`**（否则克隆体 OnEnable→load 会走原版路径读亚种全局态 NRE）
+- 预期：点基因页签 = 一次原版 `load()` + 轻量滚动归位，不再重复重建；挂载延迟一帧（无观感影响）
+- `dotnet build` 0 error
+
 ### v0.25.74 — 基因面板布局原版化（预制体反解取证，撤销两处 bridge 撑高补丁）
 
 - 取证方式：不只读 C# 反编译——用 UnityPy 直接解 `worldbox_Data/resources.assets`，导出亚种窗 `subspecies` 预制体层级 + 组件字段（脚本类名从 `globalgamemanagers.assets` 的 MonoScript 解析），拿到**原版真实 rect / 布局组参数**

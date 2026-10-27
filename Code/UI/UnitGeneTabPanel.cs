@@ -241,6 +241,8 @@ namespace Code.UI
                 // 布局重算覆盖）；追加 content.anchoredPosition 直接归零兜底。
                 try
                 {
+                    // v0.25.75：清掉可能残留的自绘行（此前某次挂载失败时画过），只留占位元素
+                    ClearFallbackChildren();
                     _scrollRef?.resetScroll();
                     var sc = _scrollRef != null ? _scrollRef.transform_content as RectTransform : null;
                     if (sc != null) sc.anchoredPosition = Vector2.zero;
@@ -366,6 +368,18 @@ namespace Code.UI
             for (int i = _container.childCount - 1; i >= 0; i--)
             {
                 UnityEngine.Object.Destroy(_container.GetChild(i).gameObject);
+            }
+        }
+
+        /// <summary>v0.25.75：只清自绘内容，保留 GeneEditorHost 占位元素（克隆宿主）</summary>
+        private static void ClearFallbackChildren()
+        {
+            if (_container == null) return;
+            for (int i = _container.childCount - 1; i >= 0; i--)
+            {
+                var c = _container.GetChild(i);
+                if (c == null || c.name == "GeneEditorHost") continue;
+                UnityEngine.Object.Destroy(c.gameObject);
             }
         }
 
