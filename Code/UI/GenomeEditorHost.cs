@@ -67,7 +67,14 @@ namespace Code.UI
             bool ok = false;
             try { ok = MountSync(actor, container); }
             catch (Exception e) { DSDebug.Warning("[GeneCultivation][P3] 挂载协程异常: " + e.Message); }
-            if (ok) { _mountedActorId = actorId; _failedActorId = -1; }
+            if (ok)
+            {
+                _mountedActorId = actorId;
+                _failedActorId = -1;
+                yield return null;          // 等布局系统本帧末算完，再读实时尺寸
+                LogLayout(container);       // v0.25.77：一行布局真值写日志，供与原版逐项对齐
+                Step(8, "LayoutLogged");
+            }
             else { _failedActorId = actorId; }
             _mounting = false;
         }
@@ -105,6 +112,57 @@ namespace Code.UI
             string s = "[P3] mount step " + n + " " + what + " t=" + (int)(UnityEngine.Time.realtimeSinceStartup * 1000f);
             try { Debug.LogWarning("[GeneCultivation]" + s); } catch { }
             Code.Realm.Genome.GenomeBridgeDiag.P3Diag = s;
+        }
+
+        /// <summary>v0.25.77：把克隆体实时布局（el/占位/容器尺寸 + 三区高度 + 三个 Grid 的
+        /// cellSize/spacing/padding）打成一行写进 Player.log——用于和原版预制体实测值逐项对齐，
+        /// 不需要截图也能判断"哪里尺寸/间距不对"。</summary>
+        private static void LogLayout(RectTransform container)
+        {
+            try
+            {
+                var elRt = _hostedEditor != null ? _hostedEditor.GetComponent<RectTransform>() : null;
+                var hostRt = elRt != null ? elRt.parent as RectTransform : null;
+                var sb = new System.Text.StringBuilder();
+                sb.Append("[P3] layout");
+                if (elRt != null) sb.Append(" el=").Append((int)elRt.rect.width).Append("x").Append((int)elRt.rect.height);
+                if (hostRt != null) sb.Append(" host=").Append((int)hostRt.rect.width).Append("x").Append((int)hostRt.rect.height);
+                if (container != null) sb.Append(" cont=").Append((int)container.rect.width).Append("x").Append((int)container.rect.height);
+                sb.Append(" chromH=").Append(SecH("_transform_chromosomes"))
+                  .Append(" lociH=").Append(SecH("_transform_loci"))
+                  .Append(" selH=").Append(SecH("_transform_gene_selector"))
+                  .Append(" G=").Append(Code.Realm.Genome.GenomeBridge_LoadGeneButtons.LastCreated);
+                AppendGrid(sb, " C", "_transform_chromosomes");
+                AppendGrid(sb, " L", "_transform_loci");
+                AppendGrid(sb, " S", "_transform_gene_selector");
+                Debug.LogWarning("[GeneCultivation]" + sb.ToString());
+            }
+            catch (Exception e) { Debug.LogWarning("[GeneCultivation][P3] LogLayout 失败: " + e.Message); }
+        }
+
+        /// <summary>读某个区上 GridLayoutGroupExtended 的 cellSize/spacing/padding（反射，避免编译耦合）</summary>
+        private static void AppendGrid(System.Text.StringBuilder sb, string tag, string geneEditorField)
+        {
+            try
+            {
+                var f = HarmonyLib.AccessTools.Field(typeof(GeneEditor), geneEditorField);
+                var t = f != null ? f.GetValue(_hostedEditor) as Transform : null;
+                if (t == null) { sb.Append(tag).Append("=null"); return; }
+                Component grid = null;
+                var comps = t.GetComponents<Component>();
+                for (int i = 0; i < comps.Length; i++)
+                {
+                    if (comps[i] == null) continue;
+                    if (comps[i].GetType().Name == "GridLayoutGroupExtended") { grid = comps[i]; break; }
+                }
+                if (grid == null) { sb.Append(tag).Append("=noGrid"); return; }
+                var ty = grid.GetType();
+                Vector2 cell = (Vector2)(ty.GetProperty("cellSize")?.GetValue(grid, null) ?? Vector2.zero);
+                Vector2 sp = (Vector2)(ty.GetProperty("spacing")?.GetValue(grid, null) ?? Vector2.zero);
+                sb.Append(tag).Append("cell=(").Append(cell.x).Append(",").Append(cell.y)
+                  .Append(")sp=(").Append(sp.x).Append(",").Append(sp.y).Append(")");
+            }
+            catch { sb.Append(tag).Append("=err"); }
         }
 
         /// <summary>同步挂载主体（仅由协程调用，已脱离 UI 回调栈）</summary>

@@ -193,8 +193,11 @@ namespace Code.UI
             layout.childControlHeight = true;
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = false;
-            layout.spacing = 4f;
-            layout.padding = new RectOffset(4, 4, 2, 8);
+            // v0.25.77：容器边距/间距改成**原版 Content 实测值**（padding bottom 10、spacing 2.6）——
+            // 旧值 (4,4,2,8)/4 是给自绘回退行留的边距，会让克隆体整体比原版低 2px、底部少 2px。
+            // 横向不变：容器 232 → 占位 232 → el 210 居中 = 左右各 11px（与原版一致）。
+            layout.spacing = 2.6f;
+            layout.padding = new RectOffset(0, 0, 0, 10);
 
             // GeneEditorHost 占位元素：容器布局的稳定锚点，克隆体挂它下面（EnsureHost 按名找）
             GameObject host = new GameObject("GeneEditorHost", typeof(RectTransform));
@@ -208,7 +211,7 @@ namespace Code.UI
             // v0.25.74：占位元素 = 原版 Content 布局组（反编译 + 预制体实测参数原样复制）：
             //   padding(0,0,0,0) 由容器 padding 负责留白；spacing=2.6（原版 Content）；
             //   childControlWidth=false → 克隆体保持预制体 210 宽并被 UpperCenter 居中
-            //   （原版 Content 232 → el 210，左右各 11px；本容器 padding L/R=4 + (224-210)/2 = 11 同值）；
+            //   （原版 Content 232 → el 210，左右各 11px；本容器 232 → 占位 232 → 同值 11px）；
             //   childControlHeight=true → 向克隆体要 preferred 高（克隆体自带 VLG 提供）。
             VerticalLayoutGroup hostLayout = host.AddComponent<VerticalLayoutGroup>();
             hostLayout.childAlignment = TextAnchor.UpperCenter;

@@ -275,7 +275,23 @@ namespace Code.UI
             if (tip != null)
             {
                 tip.textOnClick = UILocalization.CurrentLanguage == "en" ? "Gene" : UILocalization.Get("unit_gene_tab");
-                tip.textOnClickDescription = UILocalization.CurrentLanguage == "en" ? "Gene cultivation overview" : UILocalization.Get("unit_gene_tab_desc");
+                // v0.25.77：原版 WorldTip/Tooltip 会把该字段当**本地化 key** 去 LocalizedTextManager
+                // 查表；此前直接塞中文句子 → 每次加载语言都在 Player.log 里报
+                // "LocalizedTextManager: missing text: 当前单位的基因修炼总览…"。
+                // 改为注册一个专用 key（值取模组自己的文案），再引用 key。
+                tip.textOnClickDescription = "gc_unit_gene_tab_desc";
+                try
+                {
+                    if (!LocalizedTextManager.stringExists("gc_unit_gene_tab_desc"))
+                    {
+                        LocalizedTextManager.add("gc_unit_gene_tab_desc",
+                            UILocalization.CurrentLanguage == "en"
+                                ? "Gene cultivation overview"
+                                : UILocalization.Get("unit_gene_tab_desc"),
+                            false, "", false);
+                    }
+                }
+                catch { }
                 tip.text_description_2 = string.Empty;
             }
 

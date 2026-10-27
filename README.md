@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代异能模组。**13阶阶位 + 56基因序列 + 398异能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，异能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.25.76**
+- 当前版本：**v0.25.77**
 
 ---
 
@@ -85,6 +85,13 @@ WorldBox 0.51 + NeoModLoader 原创现代异能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.25.77 — 容器边距对齐原版 Content + 修本地化缺失报错 + 布局真值日志
+
+- 实测确认（v0.25.76 玩家机日志）：`mount step 1…7` 全部走完，**约 127ms**（Instantiate 11ms / Strip 3ms / Activate 2ms / **Load 102ms** / LayoutDirty 9ms），系统事件里 **18:41 之后再无 Application Hang** → 卡死已消失，面板可渲染
+- 容器边距改成原版 `Content` 实测值：`padding=(0,0,0,10)`、`spacing=2.6`（旧值 `(4,4,2,8)/4` 会让克隆体整体低 2px、底部少 2px）；横向仍为 232→el 210 居中 = 左右 11px
+- 修 `LocalizedTextManager: missing text: 当前单位的基因修炼总览…`：页签 tooltip 的 `textOnClickDescription` 之前直接塞中文句子（原版把该字段当本地化 key 查表）→ 改为注册专用 key `gc_unit_gene_tab_desc`
+- 新增 `[P3] layout …` 日志（Player.log，一行）：el/占位/容器尺寸 + 三区实时高度 + 三个 Grid 的 cellSize/spacing + 基因按钮数 → 可与原版预制体实测值逐项对数，不必靠截图猜
+
 ### v0.25.76 — 定位"基因库空/面板空白"与卡死风险（逐条建按钮 + 保证 load 执行 + 步骤埋点）
 
 - **实测证据（Player.log）**：`[GeneCultivation][P3] loadGeneButtons 恢复失败: Exception has been thrown by the target of an invocation.` —— 反射调用原版 `loadGeneButtons` 抛异常，原版是"整段失败即全灭"，于是**基因选择器一个按钮都没建出来**（用户长期反馈的"基因库没有"），`init()` 之后的渲染链也受影响
