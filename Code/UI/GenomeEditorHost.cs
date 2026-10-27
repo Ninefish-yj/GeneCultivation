@@ -6,7 +6,8 @@
 //   - 克隆源 = WindowPreloader.getWindowPrefab("subspecies") → Genetics 页签
 //     （WindowMetaTab.gameObject.name=="Genetics"）内含 GeneEditor 的 tab 元素根
 //   - Instantiate 到页签容器 → 剥离 ScrollWindow/SubspeciesWindow/WindowMetaElementBase
-//     （离开亚种窗会 NRE）→ 顶锚贴齐 + LayoutElement 控高 → SetActive(true) 触发 OnEnable→load()
+//     （离开亚种窗会 NRE）→ 保持预制体 rect（210×0，pivot(0,1)）+ 占位元素 VLG 控高
+//     → SetActive(true) 触发 OnEnable→load()
 //   - 禁止重置 _initialized（否则 _dictionary_gene_buttons 重复 Add）
 // 会话：挂载时 GenomeEditorSession.SetTarget(actor)；隐藏时 EndSession（门禁回归：亚种编辑器零污染）
 // 回退：克隆失败时回退自绘视图（UnitGeneTabPanel.Render 保底，不空屏）
@@ -97,37 +98,25 @@ namespace Code.UI
                             " 组件(" + cnames.Count + ")=" + string.Join("/", cnames.ToArray()));
                     }
                     catch { }
-                    // v0.25.51：克隆体挂 GeneEditorHost 占位元素（对齐天人武道挂载结构）——
-                    // 占位元素带 LayoutElement（200/360），VLG 按它控高容器，克隆体内部布局
-                    // 不被触碰；找不到占位（老容器/异常路径）回退直挂容器。
+                    // v0.25.74：克隆体挂 GeneEditorHost 占位元素——占位元素 = 原版 Content 同款
+                    // VerticalLayoutGroup（ctlW=false 居中 / ctlH=true 取 preferred），
+                    // 克隆体保持预制体 rect（210×0），高度由该 VLG 向 el 索取；
+                    // 找不到占位（老容器/异常路径）回退直挂容器（容器 VLG 同样 ctlH=true）。
                     Transform hostAnchor = container.Find("GeneEditorHost");
                     if (hostAnchor == null) hostAnchor = container;
                     inst.transform.SetParent(hostAnchor, false);
-                    // v0.25.41：容器坐标系对齐原版亚种 transform_content——克隆体原锚点
-                    // 直接生效（视觉=原版布局），不再"保持原版 rect"却挂错坐标系。
-                    // v0.25.44：布局回滚到 v0.25.34 渲染基线（顶锚贴齐 + 300px 高）——
-                    // v0.25.41/43 把容器/克隆体对齐到预制体 transform_content 的 rect，
-                    // 但预制体未布局 rect 全 0（srcH=0），套入运行时 → 容器/克隆体塌缩 0 高，
-                    // 内容区必然空白（诊断 H=0 eH=0 证实）。v0.25.34 是唯一渲染成功版本
-                    // （showGenes OK loci=24）= 强制 300px 高度；恢复该基线，容器保持调用方
-                    // BuildContainer 的 stretch+fitter（高度随内容），克隆体顶锚贴齐容器顶部。
+                    // v0.25.74：克隆体 rect 保持预制体原值，不再自编高度（300/360）也不再 stretch。
                     var instRt = inst.GetComponent<RectTransform>();
                     if (instRt != null)
                     {
-                        // v0.25.67：克隆体 rect 优先用原版排布高度（live 克隆 rect 有效，
-                        // 保持原版布局数值；自编 360 不是原版布局），fallback（预制体 rect=0）
-                        // 再走 v0.25.51 天人 AttachCloneToHost 的 360 基线。
-                        // v0.25.72：挂载 rect 契约回归原版——el stretch 全铺满占位元素，
-                        // 高度由内容自适应（激活后 ApplyScrollContentHeight 按内容 preferred+28
-                        // 设占位元素高度，夹取 220-720）。不再强设 360/LayoutElement：强设像素
-                        // 覆盖原版 el 自带布局参数（克隆继承），内部 VLG 按 360 重排 → 三区域
-                        // 被裁剪/压缩，观感非原版（用户实测"和原版布局不一样/背景图位置不对"）。
-                        instRt.anchorMin = Vector2.zero;
-                        instRt.anchorMax = Vector2.one;
-                        instRt.pivot = new Vector2(0.5f, 0.5f);
-                        instRt.offsetMin = Vector2.zero;
-                        instRt.offsetMax = Vector2.zero;
-                        instRt.anchoredPosition = Vector2.zero;
+                        // 挂载契约 = 原版（UnityPy 解 resources.assets 实测）——
+                        // 亚种窗 content_gene_editor 预制体 rect：anchorMin=anchorMax=(0,0)、
+                        // pivot=(0,1)、pos=(0,0)、sizeDelta=(210,0)，高度由父级 Content 的 VLG
+                        // （childControlHeight=true）按 el 自身 VLG 的 preferred 计算。
+                        // 因此这里**不再改 rect**（v0.25.72 的 stretch 会让 el 变 224 宽 + 高原为 0；
+                        // v0.25.51/360 是自编高度）：保持预制体 rect，宽 210 由占位元素的
+                        // VLG(childControlWidth=false) 居中，高由该 VLG 向 el 索取 preferred。
+                        // 只归零缩放/旋转，防克隆残留。
                         instRt.localScale = Vector3.one;
                         instRt.localRotation = Quaternion.identity;
                     }
@@ -222,7 +211,15 @@ namespace Code.UI
                         try
                         {
                             if (cloneRoot != null)
-                                UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(cloneRoot as RectTransform);
+                            {
+                                var rootRt = cloneRoot as RectTransform;
+                                UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(rootRt);
+                                // v0.25.74：高度链路在父级（占位元素 VLG → 容器 VLG → 滚动内容），
+                                // 重建克隆体后必须把父链一起重建，否则 el 的 preferred 高不会传导上去
+                                // （原版 Content 由 ScrollWindow 的 show 回调统一 SetDirty，此处等价补一次）
+                                if (rootRt != null && rootRt.parent is RectTransform parentRt)
+                                    UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(parentRt);
+                            }
                         }
                         catch { }
                         try { UnityEngine.Canvas.ForceUpdateCanvases(); } catch { }
@@ -384,16 +381,19 @@ namespace Code.UI
             return editorTransform;
         }
 
-        /// <summary>兜底清理：克隆体残留的背景装饰层（异常路径回退整 el 时防御）</summary>
+        /// <summary>兜底清理：克隆体残留的窗口级背景（异常路径回退整窗时防御）
+        /// v0.25.74：收紧到**克隆体直接子节点**——原版页签内的棋盘底板叫
+        /// image_group→mask→image（不叫 Background），而 unit 窗内部有大量合法的
+        /// "Background"（血条底、心情条底…）；旧实现按名全树删，一旦克隆源回退到整窗
+        /// 会把区内底板一起删掉（"背景图位置不对"的成因之一）。</summary>
         private static void StripForeignUI(GameObject inst)
         {
             if (inst == null) return;
             try
             {
-                var all = inst.GetComponentsInChildren<Transform>(true);
-                for (int i = 0; i < all.Length; i++)
+                for (int i = inst.transform.childCount - 1; i >= 0; i--)
                 {
-                    var t = all[i];
+                    var t = inst.transform.GetChild(i);
                     if (t == null) continue;
                     string n = t.name ?? "";
                     if (n.IndexOf("Background", System.StringComparison.OrdinalIgnoreCase) >= 0)

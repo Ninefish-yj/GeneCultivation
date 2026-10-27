@@ -1,18 +1,19 @@
-# P3 基因面板渲染 — DeepSeek 交接单（v0.25.69）
+# P3 基因面板渲染 — DeepSeek 交接单（v0.25.74）
 
-- 交接对象：Cline / DeepSeek（Codespaces 云端 IDE）
+- 交接对象：Cline / DeepSeek（Codespaces 云端 IDE / 本机 DSH）
 - 模组：GeneCultivation（WorldBox 0.51.4 + NML，GitHub：**Ninefish-yj/GeneCultivation**，私有仓库）
-- 当前 HEAD：35f363e（v0.25.69 稳定基线，不闪退）
+- 当前 HEAD：见 `git log -1`（v0.25.74 提交：布局原版化）
+- **本轮结论（v0.25.74）：布局非原版的两个根因已定位并修复**——①容器宽度被算成 0（stretch 锚点 vs Content VLG childControlWidth=false）②`GeneEditorHost` 的 CSF preferred=0（高度链断）。详见「三·六」。
 
-## 〇、当前待解决的核心问题（本轮任务）
+## 〇、已完成的核心问题（v0.25.74）
 
-**单位窗基因面板的布局不是原版**。用户实测原话："和原版游戏的布局不一样，背景图位置也不对，染色体，基因库都没有"（v0.25.65 时）；v0.25.69 已恢复基因库按钮与外壳重建，稳定不闪退，但**三区域（染色体列表/位点棋盘/基因选择器）的位置、尺寸、比例仍与原版亚种窗 Genetics 页签不一致**。
+**单位窗基因面板的布局不是原版**（用户实测原话："和原版游戏的布局不一样，背景图位置也不对，染色体，基因库都没有"，v0.25.65）。v0.25.74 已按**预制体反解实测值**回归原版挂载契约。
 
-验收标准：
-1. 打开单位窗基因页签：布局观感 = 原版亚种窗 Genetics 页签（三区域排布/比例/间距一致）
-2. 位点格子内容显示（底图三色 + 基因按钮 + 链条，对照原版 LocusElement.show/checkSprite/colorChains）
-3. 背景图位置正确（或确认其为亚种窗残留应清除）
-4. `dotnet build` 0 error，可打包实测
+验收标准（v0.25.74 处理情况）：
+1. 三区域位置/尺寸/比例 = 原版亚种窗 Genetics 页签 → **已按预制体实测参数实现**（el 210 宽固定居中、高=内容 preferred、三区 Grid 原参数），待实机复核
+2. 位点格子内容（底图三色+基因按钮+链条）→ 走原版 `LocusElement.show/checkSprite/colorChains`，模组不接管；本轮撤销了会覆盖格子尺寸的手工补丁
+3. 背景图 → **结论更正：不是亚种窗残留**，是三个区各自的棋盘底板 `image_group→mask→image`；区高恢复后自然对齐
+4. `dotnet build` → **0 error**（2 条既有无害 warning）
 
 ## 一、关键文件（先读这些）
 
@@ -29,39 +30,73 @@
 | v0.25.63 | GeneEditor 本体 | 丢失页签布局外壳（VG/fitter）→ 布局混乱 |
 | v0.25.65 | el 整体（PreferGeneEditorRoot，同天人） | 布局仍非原版 |
 | v0.25.67-68 | **live 运行时克隆** | **闪退**（运行时排布 el 带 live 世界引用/已实例池元素）——**不要再试** |
-| **v0.25.69（当前）** | **预制体 el 整体 + 剥离链 + loadGeneButtons + el 根 ForceRebuild** | **稳定不闪退，布局非原版** |
+| v0.25.69 | 预制体 el 整体 + 剥离链 + loadGeneButtons + el 根 ForceRebuild | 稳定不闪退，布局非原版 |
+| v0.25.70/72/73 | 预制体 el + 动态算高 / stretch / 占位 CSF | 前两者**闪退**；v0.25.73 高度链断（占位 CSF preferred=0 → el 高 0） |
+| **v0.25.74（当前）** | 预制体 el 整体（克隆源不变） | **布局契约按预制体实测回归**：el 保持 210×0 + 占位元素 = 原版 Content VLG；撤销两处 bridge 手工撑高补丁 |
 
-## 三、布局非原版的已知线索（分析方向）
+## 三、布局非原版的已知线索（历史，已被三·六取代）
 
-1. **预制体 rect 全 0**：亚种窗预制体 el 未经运行时排布，rect 是默认值；v0.25.34-51 曾试"保持原版 rect"→ 塌缩 0 高 → 改手动 offsetMin(0,-360)/offsetMax=0（**自编高度，非原版布局**）
-2. **手动 360 覆盖**：`GenomeEditorHost.cs` 挂载时把克隆体 rect 设为 `anchorMin(0,1) anchorMax(1,1) offsetMin(0,-360) offsetMax=0`（v0.25.51 天人 AttachCloneToHost 基线）——克隆体内部 VLG 按此 360 容器排布 → 与原版页签容器的真实尺寸/比例不同 → 布局观感差异
-3. **容器尺寸不同**：单位窗页签容器 ≠ 原版亚种窗 Genetics 页签容器 → VG 按容器 stretch 变形
-4. **背景图位置不对**：克隆体 el 内可能有页签背景装饰（坐标相对原版容器），挂单位窗后坐标系偏移
-5. **原版布局参数在预制体序列化值里**（VLG spacing/padding/childAlignment、三区域锚点）——克隆体 ForceRebuild 后应按原参数排——若仍乱，说明 ForceRebuild 范围/时机不够，或克隆体根 rect（360）与内部锚点冲突
+1. **预制体 rect 全 0**：预制体 el 未经运行时排布，rect 是**设计值**不是"全 0 的坏值"——el 的 sizeDelta=(210,0) 是**正确**的（宽 210 固定、高由父级布局算）。v0.25.34-51 把它当"坏值"改成手动 360 才是错的
+2. **手动 360 覆盖**：v0.25.51 天人 `AttachCloneToHost` 的 360 是**自编高度**，与亚种窗真实布局无关
+3. **容器尺寸不同**：真因不是"尺寸不同"，而是**容器宽被算成 0**（见三·六根因 1）
+4. **背景图位置不对**：真因是区内底板跟着"区高=0"一起塌（见三·六）
+5. **原版布局参数在预制体序列化值里**：正确——但 C# 反编译看不到，必须解 `resources.assets`（三·六给了方法与全部实测值）
 
-**建议方向**（供参考，以你分析为准）：
-- 对照 `refs` 同款游戏 UI 与天人武道完整实现（路径见下），还原克隆体应保持的原版锚点/尺寸
-- 或：容器尺寸 = 原版页签容器尺寸，克隆体不再手动 360，ForceRebuild 让 VLG 按原参数排
-- 背景图：确认是否为页签背景（原版有则对齐坐标，亚种窗残留则剥离）
-
-## 三·五、布局修复记录（v0.25.73 修复 v0.25.72 闪退，配置式 CSF，不回退）
+## 三·五、布局修复记录（历史：v0.25.70/72/73 三次尝试，均已被 v0.25.74 取代）
 
 - v0.25.72（stretch 契约）实测闪退——运行中 GetPreferredHeight+手动改占位 sizeDelta 是闪退源（v0.25.70 同款）
-- v0.25.73：①占位 GeneEditorHost 加 ContentSizeFitter(verticalFit=PreferredSize)（配置式）②删激活链手动算高段——克隆体内容高经 占位CSF→容器VLG/fitter→滚动内容 全自动传导，无运行中动态算高/改尺寸
-- **死路登记**：运行中 GetPreferredHeight + 改尺寸（v0.25.70/72 两次闪退，勿恢复）；live 克隆（v0.25.67/68）；白名单剥离（v0.25.64）；固定 360 高（观感非原版）
-- 待用户实测：闪退修复 + 布局是否接近原版
+- v0.25.73：①占位 GeneEditorHost 加 ContentSizeFitter(verticalFit=PreferredSize)（配置式）②删激活链手动算高段——**但 CSF 在无 ILayoutElement 的占位节点上 preferred=0 → 高度链断（el 高 0），v0.25.74 已改回原版 Content 同款 VLG**
+- **死路登记**：运行中 GetPreferredHeight + 改尺寸（v0.25.70/72 两次闪退，勿恢复）；live 克隆（v0.25.67/68）；白名单剥离（v0.25.64）；固定 360 高（观感非原版）；**占位元素用 CSF 控高（preferred=0，v0.25.74 登记）**
 
+## 三·六、v0.25.74 布局原版化（预制体反解实测，已成结论）
 
+### 取证方法（C# 反编译看不到布局，必须解资产）
 
-- DeepSeek 根因：克隆体强设 360 高 + LayoutElement(200/360) 破坏原版 el"stretch 宽+内容自适应高"契约 → 内部 VLG 按 360 重排 → 三区域裁剪/压缩 → 观感非原版；背景图本在窗口层，清除即正确
-- 修复（三处）：①克隆体 el stretch（anchor(0,0)-anchor(1,1)-pivot(0.5,0.5)-offset 0，不加强制 LayoutElement）②占位 GeneEditorHost 去固定 LayoutElement（sizeDelta 0）③激活后 GetPreferredHeight(editor)→夹取 220-720+28 设占位元素高度（目标=占位元素，非克隆体 rect、非 container——避开 v0.25.70 闪退路径）
-- 待用户实测：布局是否接近原版；若仍偏差，用诊断行（eW/eH/chromH/lociH/selH 需补打）定位
+```python
+# UnityPy 直接读游戏资产，脚本类名从 globalgamemanagers.assets 的 MonoScript 解析
+env = UnityPy.load(r"...\worldbox_Data\resources.assets")
+# 亚种窗预制体根 GameObject path_id=61594("subspecies")
+#   → Background/Scroll View/Viewport/Content/content_gene_editor(transform path_id=152535)
+# MonoBehaviour 的 typetree 缺失 → 用 raw bytes 手解（脚本头 32B + m_Script 指向
+# globalgamemanagers.assets 的 MonoScript，取其 m_ClassName 定位组件类型，再按字段序解）
+```
 
+### 原版实测契约（世界盒子 0.51.4 预制体序列化值）
 
+| 节点 | rect | 布局组件（实测参数） |
+|---|---|---|
+| `subspecies` 根 | 222×320 | — |
+| `Background` | 240×320 | 亚种窗大背景（在 el 之外，克隆 el 不带） |
+| `Scroll View` | 232×286.2 @y−6.5 | — |
+| `Content`（亚种窗滚动内容） | 232×0，anchor(0,1)-(1,1)，pivot(0,1) | VLG：padding bottom 10，**spacing 2.6**，UpperCenter，**childControlWidth=false，childControlHeight=true**，forceExpandW=false，forceExpandH=true；+ CSF(h=Unconstrained, v=PreferredSize) |
+| **`content_gene_editor`（= 克隆源 el）** | **210×0**，anchor(0,0)-(0,0)，pivot(0,1)，pos(0,0) | VLG：padding bottom 10，**spacing 5**，UpperCenter，childControlWidth=false，childControlHeight=true，forceExpandW=false，forceExpandH=true；+ `GeneEditor` |
+| `tab_title_container_genetics` | 214×0 | 页签标题容器 |
+| `content_stat_icons (1)` | 210×0 | 属性图标行（生命/护甲/…） |
+| `Title Chromosomes` / `content_chromosomes` | 210×0 | **GridLayoutGroupExtended cell=(26,40)**，spacing=(0,0)，UpperCenter；+Image+Mask |
+| `Title Loci` / `content_loci` | 210×0 | **Grid cell=(25,25)**，**spacing=(6,5)**，padding top/bottom=5，UpperCenter；+Image+Mask |
+| `Title Gene Pool` / `content_gene_selector` | 210×0 | **Grid cell=(25,25)**，spacing=(0.8,0)，padding top=2，UpperCenter；+Image+Mask |
+| `Selected Locus` / `Selected Gene Asset` | 30×30 / 25×25 | 选中框（bridge Update 跟随） |
+| `locus` 预制体 | 34×34（localScale 0.8 → 显示 27.2） | dot_* 6×6 @±15；GeneButton 28×28（PetriBG 34×34 + 链条 14.8×40） |
+| 区间底板 | `image_group → mask(-6,-6) → image(210.1×218.6)` | **每区各一块棋盘底板，随区高 stretch —— 不是亚种窗残留** |
 
-- v0.25.70 动态高度（preferred+28 重设克隆体 rect + ForceRebuild(container)）**实测闪退**——已整段撤销，回 v0.25.69 稳定基线
-- **死路警告**：运行中直接改克隆体 rect 高度 + ForceRebuild(container) 触发布局连锁异常 → 不要再用
-- 下一步安全方向（未验证）：**不动克隆体 rect**，只调整容器/占位元素高度让滚动区显示完整；或布局原版化只在克隆源选择/剥离链上找差异
+### 两个根因（此前所有版本都没命中）
+
+1. **容器宽被算成 0**：容器用 stretch 锚点（sizeDelta=0），而父级 `Content` 的 VLG 是 `childControlWidth=false` —— Unity 的布局组在这种模式下会把子项锚点**改写成 (0,1)** 并按 `sizeDelta.x` 定位 → 容器 width=0、克隆体被摆到内容区左边界外（"染色体/基因库都没有"）
+2. **高度链断**：`GeneEditorHost` 挂 CSF(verticalFit=PreferredSize)，但该节点自身没有 ILayoutElement/布局组 → `preferred=0` → 克隆体高 0（v0.25.73 状态）
+
+### v0.25.74 修复（全部静态配置，无运行中算高/改尺寸）
+
+- `UnitGeneTabPanel.BuildContainer`：容器宽度**显式 = 滚动内容宽**（未排版时 232 兜底），anchor(0,1)+pivot(0,1)；`GeneEditorHost` 去 CSF，改挂**原版 Content 同款 VLG**（ctlW=false 让 el 保持 210 居中、ctlH=true 向 el 要 preferred、spacing 2.6）
+- `GenomeEditorHost`：克隆体**恢复预制体 rect**（不 stretch、不 360），只归零缩放/旋转；激活后 `ForceRebuild(cloneRoot)` + `ForceRebuild(父级)`（等价原版 ScrollWindow 的 show 回调 SetDirty）
+- `GenomeEditorBridge`：**撤销 v0.25.54/55** 给 Locus/Chromosome 强加 LayoutElement + 手改 content 高度（会覆盖原版 Grid 的 25×25 / 26×40）
+- `GenomeEditorHost.StripForeignUI`：收紧为只删克隆体**直接子节点**的 `Background`（防误删区内底板）
+- 保留不动：克隆源选择（预制体 el）、剥离链（ScrollWindow/SubspeciesWindow/WindowMetaElementBase/残留窗组件/调试按钮/ForcedGeneInput）、会话门禁、live 克隆禁用、白名单剥离停用
+
+### 待实机复核项
+
+- 三区域是否与亚种窗 Genetics 页签一致（尤其 loci 6 列 × 4 行 = 24）
+- 底板是否贴合位点棋盘（区高恢复后应自动对齐）
+- 诊断行应出现：`[P3] showGenes OK loci=24` + `chr=h≈40 loci=h≈125 sel=…`（数值随染色体位点数变化）
 
 ## 四、反编译参考（世界盒子 0.51.4 源码）
 
@@ -73,11 +108,12 @@
 
 ## 五、已建立的稳定机制（保留，不要破坏）
 
-- 剥离链：StripWindowComponents（ScrollWindow/SubspeciesWindow）→ StripForeignUI（Background）→ StripResidualWindowComps（黑名单：WindowMetaElementBase/StatsRowsContainer/TaxonomyRowsContainer/MetaListNoItems/BaseEmptyListMono/GraphController/PopulationPyramidController）→ StripRaceOnlyBehaviours（random/shuffle/debug 按钮清监听）→ StripForcedGeneInput
+- 剥离链：StripWindowComponents（ScrollWindow/SubspeciesWindow）→ StripForeignUI（**v0.25.74 起只删克隆体直接子节点里的 Background**）→ StripResidualWindowComps（黑名单：WindowMetaElementBase/StatsRowsContainer/TaxonomyRowsContainer/MetaListNoItems/BaseEmptyListMono/GraphController/PopulationPyramidController）→ StripRaceOnlyBehaviours（random/shuffle/debug 按钮清监听）→ StripForcedGeneInput
 - 白名单通用剥离（v0.25.64）**已停用**（克隆源 el 时会误删布局外壳组件）——不要恢复
 - loadGeneButtons 恢复（v0.25.66）：原版遍历基因库生成选择器按钮，不依赖亚种态
-- el 根 ForceRebuild + Canvas.ForceUpdateCanvases（v0.25.66）
+- el 根 ForceRebuild + 父链 ForceRebuild + Canvas.ForceUpdateCanvases（v0.25.66 / v0.25.74 补父链）
 - 会话门禁 GenomeEditorSession.IsActive；克隆体实例化到 inactive 临时父 → 剥离 → 挂容器 → SetActive(true) → 主动调 load()
+- **已撤销（v0.25.74，勿恢复）**：v0.25.54 位点 LayoutElement(36)+手改 content 高；v0.25.55 染色体 LayoutElement(30)+手改 content 高；v0.25.72 克隆体 stretch；v0.25.73 占位 CSF
 
 ## 六、模组硬约束（必须遵守）
 
@@ -87,16 +123,18 @@
 - 版本号按**实际改动幅度**计算（本轮小幅改动按 v0.25.7x 微版本递增，不跳版本）
 - 每次改动：推 GitHub（Ninefish-yj/GeneCultivation）+ 更新 README/交接单 + 打包 zip
 
-## 七、开发环境（Codespaces 已配，可编译）
+## 七、开发环境
 
-- `refs/`：12 个编译依赖 dll 已入私有仓库；csproj HintPath 走 `refs\xxx.dll`
+- `refs/`：12 个编译依赖 dll，**不入库**（`.gitignore` 里 `*.dll` 已排除）——新机器按 csproj HintPath 从游戏目录/旧构建产物补齐：
+  `Assembly-CSharp-Publicized.dll`（公有化 Assembly-CSharp）、`NeoModLoader.dll`、`UnityEngine*.dll`(UnityEngine/CoreModule/UI/UIModule/IMGUIModule/InputLegacyModule/JSONSerializeModule/TextRenderingModule)、`0Harmony.dll`、`Newtonsoft.Json.dll`
 - 编译：`dotnet build GeneCultivation.csproj -c Debug`（**0 error 才算过**；个别 CS0169/CS0414 无害 warning）
 - 发布 zip 排除 refs/；打包：`zip -rq dist/GeneCultivation_vX.Y.Z.zip . -x ".git/*" -x "GeneCultivation.csproj" -x "GeneTonic_Plan.md" -x "refs/*" -x "bin/*" -x "obj/*" -x "dist/*" -x ".devcontainer/*" -x ".gitignore"`
+- 本机（Windows/DSH）注意：git 需 `-c http.sslBackend=openssl`（schannel 取凭据失败）；凭据走 Windows Credential Manager
 
 ## 八、接手工作流
 
-1. `git pull` 拉最新（HEAD 35f363e）
-2. 读本单 + 关键文件（一节）→ 对照反编译（四节）定位布局差异根因
-3. 出「布局差异对照表」（原版 vs 当前）给用户确认
-4. 实现 → `dotnet build` 0 error → 更新版本号/README/交接单 → commit + push
+1. `git pull` 拉最新（以 `git log -1` 为准；v0.25.74 = 布局原版化）
+2. 读本单 + 关键文件（一节）→ 布局问题先看三·六（预制体实测契约，别再靠猜）
+3. 涉及"原版长什么样"的问题：**先解 `resources.assets`**（UnityPy），不要只读 C# 反编译
+4. 出「原版 vs 当前对照表」给用户确认 → 实现 → `dotnet build` 0 error → 更新版本号/README/交接单 → commit + push
 5. 如需打包交付：按七节命令出 zip

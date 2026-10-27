@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代异能模组。**13阶阶位 + 56基因序列 + 398异能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，异能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.25.73**
+- 当前版本：**v0.25.74**
 
 ---
 
@@ -85,6 +85,15 @@ WorldBox 0.51 + NeoModLoader 原创现代异能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.25.74 — 基因面板布局原版化（预制体反解取证，撤销两处 bridge 撑高补丁）
+
+- 取证方式：不只读 C# 反编译——用 UnityPy 直接解 `worldbox_Data/resources.assets`，导出亚种窗 `subspecies` 预制体层级 + 组件字段（脚本类名从 `globalgamemanagers.assets` 的 MonoScript 解析），拿到**原版真实 rect / 布局组参数**
+- 原版实测契约：`Content(232×0, CSF v=Preferred) → content_gene_editor(210×0, pivot(0,1))`；两者布局组同为 `VLG(padding bottom 10, spacing 2.6 / 5, UpperCenter, childControlWidth=false, childControlHeight=true, forceExpandW=false, forceExpandH=true)` —— el 宽固定 210 居中（左右各 11px），高由父级 VLG 向 el 的 VLG 要 preferred
+- 两个根因（此前所有版本都没命中）：①容器用 stretch 锚点（sizeDelta=0），而 Content VLG 的 `childControlWidth=false` 会把子项锚点改写成 (0,1) → 容器宽被算成 0，克隆体被摆到内容区左边界外；②`GeneEditorHost` 用 ContentSizeFitter，但该节点自身没有 ILayoutElement → preferred=0 → 克隆体高 0
+- 修复：①容器宽度显式 = 滚动内容宽（232 兜底），锚点 (0,1)+pivot(0,1) ②`GeneEditorHost` 去掉 CSF，改为**原版 Content 同款 VLG**（ctlW=false 居中 el 210、ctlH=true 要 preferred 高、spacing 2.6）③克隆体恢复预制体 rect（不再 stretch/不再 360，只归零缩放旋转），激活后连父链一起 ForceRebuild ④撤销 v0.25.54/55「给 Locus/Chromosome 强加 LayoutElement + 手改 content 高度」——位点棋盘 Grid(25×25, spacing 6/5) 与染色体 Grid(26×40) 本来就是原版参数，手工补丁会覆盖它们
+- 背景图结论更正：v0.25.72 记的"页签背景在窗口层、清掉即对"**不成立**——三个区各自带 `image_group → mask → image(210.1×218.6)` 的棋盘底板；底板不是残留在 el 外的东西，区高为 0 才会"位置不对"。`StripForeignUI` 收紧为只删克隆体**直接子节点**里的 Background（防误删区内底板）
+- 位点格子内容对齐全原版：底图三色（normal 蓝 / synergy 金 / bad 红）+ 基因按钮（PetriBG 34×34）+ 四向链条（14.8×40）+ LocusDot 6×6 @±15，全部由 `LocusElement.checkSprite/colorChains` 原版逻辑驱动，模组不接管
+
 ### v0.25.73 — 修复 v0.25.72 闪退：手动算高改配置式 CSF 自适应（不回退）
 
 - v0.25.72 实测闪退——运行中 `GetPreferredHeight` + 手动改占位 sizeDelta（v0.25.70 同款路径）仍是闪退源

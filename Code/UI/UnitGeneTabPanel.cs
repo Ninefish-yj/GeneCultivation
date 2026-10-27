@@ -159,21 +159,30 @@ namespace Code.UI
             go.transform.SetParent(scrollContent, false);
 
             RectTransform rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.pivot = new Vector2(0.5f, 1f);
-            rt.offsetMin = Vector2.zero;
-            rt.offsetMax = Vector2.zero;
+            // v0.25.74：容器宽度显式 = 滚动内容宽 —— 原版/单位的 Content 布局组是
+            // VLG(childControlWidth=false, UpperCenter)，它会把子项锚点改写成 (0,1) 并按
+            // sizeDelta.x 定位；此前容器用 stretch 锚点（sizeDelta=0）→ 布局重排后宽度被算成 0，
+            // 克隆体被摆到内容区左边界之外（"染色体/基因库都没有"的另一根因）。
+            // 显式宽度在 ctlW=true 的容器下也无副作用（会被覆盖成同一值）。
+            float contentW = scrollContent.rect.width;
+            if (contentW < 1f) contentW = 232f;   // 未排版/折叠时用亚种窗 Content 宽（预制体实测 232）兜底
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0f, 1f);
+            rt.sizeDelta = new Vector2(contentW, 0f);
+            rt.anchoredPosition = Vector2.zero;
+            rt.localScale = Vector3.one;
 
             // v0.25.51：对齐天人武道已验证容器结构（ContentSizeFitter + VerticalLayoutGroup +
             // GeneEditorHost 占位元素）。克隆体不再直挂容器——挂占位元素下；VLG 只按占位元素
             // 的高度控高，不触碰克隆体内部布局——避开 v0.25.35"改克隆体高度丢位点"的坑。
-            // v0.25.72：占位元素不再配固定 LayoutElement(200/360)——高度由内容自适应，
-            // 不再强设像素（强设 360 会裁剪/压缩三区域，观感非原版）。
-            // v0.25.73：占位元素改为配置式 ContentSizeFitter(verticalFit=PreferredSize)——
-            // 克隆体 el 内容高度自动传导到占位元素（再经容器 VLG/fitter 到滚动内容），
-            // 全程由 Unity 布局系统静态配置驱动，无运行中手动算高/改尺寸（v0.25.70/72
-            // 手动 GetPreferredHeight+改 sizeDelta 实测闪退——死路，勿恢复）。
+            // v0.25.74：占位元素改为**原版 Content 同款 VerticalLayoutGroup**（不再用 CSF）——
+            // UnityPy 解 resources.assets 实测：亚种窗 Content 的布局组 =
+            // VLG(padding bottom 10, spacing 2.6, UpperCenter, childControlWidth=false,
+            // childControlHeight=true, forceExpandWidth=false, forceExpandHeight=true) + CSF(v=Preferred)；
+            // 由它向 tab 元素（content_gene_editor）要 preferred 高。CSF 在占位元素上自身没有
+            // ILayoutElement → preferred=0 → 克隆体高 0（v0.25.73 就是此处断链）。
+            // 改成同款 VLG 后：el 保持预制体 210 宽（ctlW=false 居中），高度=el 自身 VLG preferred。
             ContentSizeFitter fitter = go.AddComponent<ContentSizeFitter>();
             fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
@@ -195,11 +204,20 @@ namespace Code.UI
             hostRt.anchorMax = new Vector2(1f, 1f);
             hostRt.pivot = new Vector2(0.5f, 1f);
             hostRt.sizeDelta = Vector2.zero;
-            // v0.25.73：占位元素自身 CSF——克隆体（stretch 挂占位下）内容高自动传导，
-            // 高度=克隆体 preferred（池元素 LayoutElement 已备，v0.25.54 起不塌缩）
-            ContentSizeFitter hostFitter = host.AddComponent<ContentSizeFitter>();
-            hostFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-            hostFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            // v0.25.74：占位元素 = 原版 Content 布局组（反编译 + 预制体实测参数原样复制）：
+            //   padding(0,0,0,0) 由容器 padding 负责留白；spacing=2.6（原版 Content）；
+            //   childControlWidth=false → 克隆体保持预制体 210 宽并被 UpperCenter 居中
+            //   （原版 Content 232 → el 210，左右各 11px；本容器 padding L/R=4 + (224-210)/2 = 11 同值）；
+            //   childControlHeight=true → 向克隆体要 preferred 高（克隆体自带 VLG 提供）。
+            VerticalLayoutGroup hostLayout = host.AddComponent<VerticalLayoutGroup>();
+            hostLayout.childAlignment = TextAnchor.UpperCenter;
+            hostLayout.childControlWidth = false;
+            hostLayout.childControlHeight = true;
+            hostLayout.childForceExpandWidth = false;
+            hostLayout.childForceExpandHeight = true;
+            hostLayout.spacing = 2.6f;
+            hostLayout.padding = new RectOffset(0, 0, 0, 0);
 
             return rt;
         }

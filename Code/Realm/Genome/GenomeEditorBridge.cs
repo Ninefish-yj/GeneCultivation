@@ -85,39 +85,12 @@ namespace Code.Realm.Genome
                     }
                 }
                 GenomeBridgeDiag.P3Diag = "[P3] chrom渲染 C=" + chromosomes.Count;
-                // v0.25.55：染色体列表高度修复——实测 chr=y=0 h=0 s=0（塌缩，同 loci 根因）：
-                // 染色体池元素加 LayoutElement + 强制重建 + 兜底容器高度
-                try
-                {
-                    float chrH = 0f;
-                    var ces = __instance.GetComponentsInChildren<ChromosomeElement>(true);
-                    foreach (var ce in ces)
-                    {
-                        if (ce == null) continue;
-                        var cr = ce.GetComponent<RectTransform>();
-                        if (cr != null && cr.rect.height > 0.1f) { chrH = cr.rect.height; break; }
-                    }
-                    if (chrH <= 0.1f) chrH = 30f;
-                    foreach (var ce in ces)
-                    {
-                        if (ce == null) continue;
-                        var le = ce.GetComponent<UnityEngine.UI.LayoutElement>();
-                        if (le == null) le = ce.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
-                        le.preferredHeight = chrH;
-                        le.flexibleHeight = 0f;
-                        le.ignoreLayout = false;
-                    }
-                    var chrT = AccessTools.Field(typeof(GeneEditor), "_transform_chromosomes")?.GetValue(__instance) as Transform;
-                    var chrRt = chrT as RectTransform;
-                    if (chrRt != null)
-                    {
-                        UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(chrRt);
-                        if (chrRt.rect.height < 1f)
-                            chrRt.sizeDelta = new Vector2(chrRt.sizeDelta.x, chromosomes.Count * chrH);
-                        UnityEngine.Canvas.ForceUpdateCanvases();
-                    }
-                }
-                catch { }
+                // v0.25.74：撤销 v0.25.55「给 ChromosomeElement 强加 LayoutElement + 手改
+                // content 高度」的补丁。预制体实测：content_chromosomes 自带
+                // GridLayoutGroupExtended(cell=26×40, spacing=0, UpperCenter)，格子尺寸由
+                // Grid 决定，LayoutElement 会与 Grid 冲突；高度也由 Grid 的 preferred 提供，
+                // 只要父链（占位 VLG → 容器 VLG）在算，无需手改。原补丁是为绕开
+                // v0.25.72/73 的 0 高断链而加，属污染（交接单登记为已撤销）。
                 if (chromosomes.Count > 0)
                 {
                     try { __instance.clickChromosome(chromosomes[0]); }
@@ -238,30 +211,14 @@ namespace Code.Realm.Genome
                         " sel=" + Rd(AccessTools.Field(typeof(GeneEditor), "_transform_gene_selector")?.GetValue(__instance) as Transform);
                 }
                 catch { }
-                // v0.25.54：位点列表高度修复——实测 lociH=0（24 元素全激活但容器 0 高被裁切）=
-                // 克隆体内部复现 cH=0 塌缩根因：池元素（LocusElement）无 LayoutElement →
-                // 内部 ContentSizeFitter 算 0 高。给池元素加 LayoutElement（条目高探测或兜底 36）
-                // 撑起内部 fitter + 强制重建 + 兜底设 content 高度。
+                // v0.25.74：撤销 v0.25.54「给 LocusElement 强加 LayoutElement(prefH=36) + 手改
+                // content 高度」的补丁。预制体实测：content_loci 自带
+                // GridLayoutGroupExtended(cell=25×25, spacing=(6,5), padding top/bottom=5,
+                // UpperCenter) —— 格子尺寸/行高/区高全部由 Grid 的 preferred 提供；
+                // 强加 LayoutElement 会与 Grid 冲突（格子被撑到 36），手改 content 高度
+                // 又会覆盖 Grid 的行数计算。原补丁是为绕开 v0.25.72/73 的 0 高断链而加。
                 try
                 {
-                    float itemH = 0f;
-                    var locis2 = __instance.GetComponentsInChildren<LocusElement>(true);
-                    foreach (var l in locis2)
-                    {
-                        if (l == null) continue;
-                        var lr = l.GetComponent<RectTransform>();
-                        if (lr != null && lr.rect.height > 0.1f) { itemH = lr.rect.height; break; }
-                    }
-                    if (itemH <= 0.1f) itemH = 36f;
-                    foreach (var l in locis2)
-                    {
-                        if (l == null) continue;
-                        var le = l.GetComponent<UnityEngine.UI.LayoutElement>();
-                        if (le == null) le = l.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
-                        le.preferredHeight = itemH;
-                        le.flexibleHeight = 0f;
-                        le.ignoreLayout = false;
-                    }
                     RectTransform cRt2 = null;
                     var lt2 = AccessTools.Field(typeof(GeneEditor), "_transform_loci")?.GetValue(__instance) as Transform;
                     if (lt2 != null)
@@ -269,15 +226,7 @@ namespace Code.Realm.Genome
                         var sr2 = lt2.GetComponentInChildren<UnityEngine.UI.ScrollRect>(true);
                         cRt2 = sr2 != null ? (sr2.content as RectTransform) : (lt2 as RectTransform);
                     }
-                    if (cRt2 != null)
-                    {
-                        UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(cRt2);
-                        if (cRt2.rect.height < 1f)
-                            cRt2.sizeDelta = new Vector2(cRt2.sizeDelta.x, pChromosome.genes.Count * itemH);
-                        UnityEngine.Canvas.ForceUpdateCanvases();
-                    }
-                    GenomeBridgeDiag.P3Diag += " itemH=" + (int)itemH +
-                        " lociH2=" + (int)(cRt2 != null ? cRt2.rect.height : -1);
+                    GenomeBridgeDiag.P3Diag += " lociH2=" + (int)(cRt2 != null ? cRt2.rect.height : -1);
                 }
                 catch { }
                 // v0.25.55：位点格子内容诊断——底图/基因按钮激活数与按钮图标 sprite 空数，
