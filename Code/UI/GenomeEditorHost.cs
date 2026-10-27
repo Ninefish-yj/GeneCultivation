@@ -226,27 +226,11 @@ namespace Code.UI
                         }
                         catch { }
                         try { UnityEngine.Canvas.ForceUpdateCanvases(); } catch { }
-                        // v0.25.72：布局高度自适应（对齐天人 ApplyScrollContentHeight）——
-                        // 目标改为占位元素 GeneEditorHost（不改克隆体 el rect、不 rebuild
-                        // container——v0.25.70 闪退路径）：el 内容 preferred 夹取 220-720 +28
-                        // 设占位高度，VLG/fitter 链自然传导滚动内容高度；三区域按原版参数
-                        // 自然排布（不再被 360 裁剪压缩，修复"和原版布局不一样"观感）。
-                        try
-                        {
-                            var editorRt72 = _hostedEditor.transform as RectTransform;
-                            Transform hostAnchor72 = container.Find("GeneEditorHost");
-                            var hostRt72 = (hostAnchor72 != null ? hostAnchor72 : container) as RectTransform;
-                            if (hostRt72 != null && editorRt72 != null)
-                            {
-                                UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(editorRt72);
-                                float pref72 = UnityEngine.UI.LayoutUtility.GetPreferredHeight(editorRt72);
-                                if (pref72 < 220f) pref72 = 220f;
-                                if (pref72 > 720f) pref72 = 720f;
-                                hostRt72.sizeDelta = new Vector2(hostRt72.sizeDelta.x, pref72 + 28f);
-                            }
-                            UnityEngine.Canvas.ForceUpdateCanvases();
-                        }
-                        catch { }
+                        // v0.25.73：移除 v0.25.72 运行中手动算高段（GetPreferredHeight+
+                        // 改占位 sizeDelta——v0.25.70/72 实测闪退，运行中动态算高/改尺寸是
+                        // 闪退源）。高度自适应改由占位元素 ContentSizeFitter 配置式驱动
+                        // （UnitGeneTabPanel.BuildContainer，v0.25.73）：克隆体 el stretch
+                        // 内容高 → 占位 CSF → 容器 VLG/fitter → 滚动内容，全程布局系统自动。
                         // v0.25.49：移除手动撑高容器——v0.25.47 设置 container.sizeDelta=preferred+28
                         // 撑大滚动内容导致滚动偏移（sW=935 白板根因之一）；容器高度交还
                         // BuildContainer 的 ContentSizeFitter 自然计算，滚动由 resetScroll 归位。

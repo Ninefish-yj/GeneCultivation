@@ -44,7 +44,14 @@
 - 或：容器尺寸 = 原版页签容器尺寸，克隆体不再手动 360，ForceRebuild 让 VLG 按原参数排
 - 背景图：确认是否为页签背景（原版有则对齐坐标，亚种窗残留则剥离）
 
-## 三·五、布局修复记录（v0.25.72 挂载 rect 契约回归原版，DeepSeek 分析指导）
+## 三·五、布局修复记录（v0.25.73 修复 v0.25.72 闪退，配置式 CSF，不回退）
+
+- v0.25.72（stretch 契约）实测闪退——运行中 GetPreferredHeight+手动改占位 sizeDelta 是闪退源（v0.25.70 同款）
+- v0.25.73：①占位 GeneEditorHost 加 ContentSizeFitter(verticalFit=PreferredSize)（配置式）②删激活链手动算高段——克隆体内容高经 占位CSF→容器VLG/fitter→滚动内容 全自动传导，无运行中动态算高/改尺寸
+- **死路登记**：运行中 GetPreferredHeight + 改尺寸（v0.25.70/72 两次闪退，勿恢复）；live 克隆（v0.25.67/68）；白名单剥离（v0.25.64）；固定 360 高（观感非原版）
+- 待用户实测：闪退修复 + 布局是否接近原版
+
+
 
 - DeepSeek 根因：克隆体强设 360 高 + LayoutElement(200/360) 破坏原版 el"stretch 宽+内容自适应高"契约 → 内部 VLG 按 360 重排 → 三区域裁剪/压缩 → 观感非原版；背景图本在窗口层，清除即正确
 - 修复（三处）：①克隆体 el stretch（anchor(0,0)-anchor(1,1)-pivot(0.5,0.5)-offset 0，不加强制 LayoutElement）②占位 GeneEditorHost 去固定 LayoutElement（sizeDelta 0）③激活后 GetPreferredHeight(editor)→夹取 220-720+28 设占位元素高度（目标=占位元素，非克隆体 rect、非 container——避开 v0.25.70 闪退路径）

@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代异能模组。**13阶阶位 + 56基因序列 + 398异能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，异能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.25.72**
+- 当前版本：**v0.25.73**
 
 ---
 
@@ -85,6 +85,12 @@ WorldBox 0.51 + NeoModLoader 原创现代异能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.25.73 — 修复 v0.25.72 闪退：手动算高改配置式 CSF 自适应（不回退）
+
+- v0.25.72 实测闪退——运行中 `GetPreferredHeight` + 手动改占位 sizeDelta（v0.25.70 同款路径）仍是闪退源
+- 修复（不回退、保留 stretch 契约）：①占位元素 GeneEditorHost 改为 ContentSizeFitter(verticalFit=PreferredSize) 配置式——克隆体内容高自动传导（占位 CSF → 容器 VLG/fitter → 滚动内容）②删除激活链运行中手动算高段
+- 全程静态配置驱动布局，无运行中动态算高/改尺寸（死路登记：运行中 GetPreferredHeight+改 sizeDelta）
+
 ### v0.25.72 — 挂载 rect 契约回归原版（DeepSeek 根因分析指导）
 
 - 根因（DeepSeek 分析）：克隆体被强设 360 高 + LayoutElement——破坏了原版 el 的"stretch 宽度 + 内容自适应高度"契约，内部 VLG 按 360 重排 → 三区域被裁剪/压缩 → 观感非原版

@@ -168,11 +168,12 @@ namespace Code.UI
             // v0.25.51：对齐天人武道已验证容器结构（ContentSizeFitter + VerticalLayoutGroup +
             // GeneEditorHost 占位元素）。克隆体不再直挂容器——挂占位元素下；VLG 只按占位元素
             // 的高度控高，不触碰克隆体内部布局——避开 v0.25.35"改克隆体高度丢位点"的坑。
-            // v0.25.72：占位元素不再配固定 LayoutElement(200/360)——高度由激活链
-            // ApplyScrollContentHeight 按克隆体内容 preferred+28 设置（夹取 220-720），
-            // 全链路自适应：el 宽=占位宽=容器宽，el 高=内部 VLG preferred，占位高=el 高，
-            // 滚动内容高度由容器 fitter 自然跟随——不再强设像素（强设 360 会裁剪/压缩
-            // 三区域，观感非原版）。
+            // v0.25.72：占位元素不再配固定 LayoutElement(200/360)——高度由内容自适应，
+            // 不再强设像素（强设 360 会裁剪/压缩三区域，观感非原版）。
+            // v0.25.73：占位元素改为配置式 ContentSizeFitter(verticalFit=PreferredSize)——
+            // 克隆体 el 内容高度自动传导到占位元素（再经容器 VLG/fitter 到滚动内容），
+            // 全程由 Unity 布局系统静态配置驱动，无运行中手动算高/改尺寸（v0.25.70/72
+            // 手动 GetPreferredHeight+改 sizeDelta 实测闪退——死路，勿恢复）。
             ContentSizeFitter fitter = go.AddComponent<ContentSizeFitter>();
             fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
@@ -194,6 +195,11 @@ namespace Code.UI
             hostRt.anchorMax = new Vector2(1f, 1f);
             hostRt.pivot = new Vector2(0.5f, 1f);
             hostRt.sizeDelta = Vector2.zero;
+            // v0.25.73：占位元素自身 CSF——克隆体（stretch 挂占位下）内容高自动传导，
+            // 高度=克隆体 preferred（池元素 LayoutElement 已备，v0.25.54 起不塌缩）
+            ContentSizeFitter hostFitter = host.AddComponent<ContentSizeFitter>();
+            hostFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            hostFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             return rt;
         }
