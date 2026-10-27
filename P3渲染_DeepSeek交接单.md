@@ -1,9 +1,9 @@
-# P3 基因面板渲染 — DeepSeek 交接单（v0.25.75）
+# P3 基因面板渲染 — DeepSeek 交接单（v0.25.76）
 
 - 交接对象：Cline / DeepSeek（Codespaces 云端 IDE / 本机 DSH）
 - 模组：GeneCultivation（WorldBox 0.51.4 + NML，GitHub：**Ninefish-yj/GeneCultivation**，私有仓库）
 - 当前 HEAD：见 `git log -1`
-- **本轮结论**：v0.25.74 布局原版化（预制体反解实测契约）；v0.25.75 修复"点基因页签 PC 卡死 / 手机闪退"（幂等挂载 + 协程调度，见「三·七」）
+- **本轮结论**：v0.25.74 布局原版化（预制体反解实测契约）；v0.25.75 幂等挂载+协程（卡死/闪退）；v0.25.76 修复基因库创建异常 + 保证 load 执行 + 步骤埋点
 
 ## 〇、已完成的核心问题（v0.25.74）
 
@@ -135,6 +135,32 @@ EnsureHost
 
 - **在 `EnsureHost` 里做"每次调用都重跑 load + 全树 ForceRebuild + ForceUpdateCanvases"**（v0.25.34 ~ v0.25.74 一直如此）：这是卡死/闪退主因，任何"每次刷新都重建"的写法都不许再回来
 - 在 UI 事件回调栈内同步 `Instantiate` 大层级（v0.25.1/0.25.20/0.25.28 的历史 NRE/闪退同源）
+- 反射调用原版 `loadGeneButtons`（v0.25.66~0.25.75）：会抛 TargetInvocationException 且"整段全灭" → 基因库空白；已改逐条隔离实现
+
+## 三·八、v0.25.76 实测取证与修复（基因库空 / 面板空白的真因）
+
+### 证据链（玩家机 Player.log + 截图）
+
+```
+[GeneCultivation][P3] 渲染会话绑定单位=Mulman 染色体=1 总位点=24
+[GeneCultivation][P3] loadGeneButtons 恢复失败: Exception has been thrown by the target of an invocation.
+```
+截图诊断：`[P3] 渲染未触发 | eW=629 cW=633 sW=803 cnv=1 cgH=0 eH=0 cH=10`
+→ ①`loadGeneButtons` 抛异常（原版整段失败即全灭）= 基因选择器 0 按钮；②`eH=0/cH=10` 说明 `load()` 根本没跑（否则 el 里至少有染色体/位点/按钮 → 高度>0）。
+
+### 修复
+
+1. `loadGeneButtons` 改**逐条隔离**实现（等价原版逻辑）：一条坏不影响其余，失败 id+异常类型进日志
+2. 挂载时**保证 load 执行**：OnEnable 没渲染（诊断无 `chrom渲染`）就显式补一次
+3. `ForceRebuildLayoutImmediate` → `MarkLayoutForRebuild`（避免在 LayoutGroupExtended 的 DOTween/SetDirty 抖动中重入布局 = AppHang 风险）
+4. **步骤埋点**：`[P3] mount step N <step> t=<ms>` 写 Player.log，卡死时能定位断点
+5. 屏显诊断追加 `G=`（按钮数）/ `secC/secL/secS`（三区域高度）
+
+### 排查手册（下次直接照做）
+
+- 看 `%USERPROFILE%\AppData\LocalLow\mkarpenko\WorldBox\Player.log` 里 `[GeneCultivation]` 行：最后一条 `mount step N` = 卡在哪一步
+- 看 `logs\error_*.log`：`FPS: 0` + 无托管栈 = 原生崩溃/挂起；`AppHangB1`（事件查看器）= 主线程死循环
+- 模组自身文件日志（`Application.persistentDataPath/GeneCultivation/debug_log_*.txt`）当前写入被注释，只有 Warning 走 Unity 日志
 
 ## 四、反编译参考（世界盒子 0.51.4 源码）
 

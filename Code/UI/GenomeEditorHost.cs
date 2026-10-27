@@ -85,6 +85,28 @@ namespace Code.UI
         /// <summary>协程宿主类型</summary>
         private class MountRunner : MonoBehaviour { }
 
+        /// <summary>v0.25.76：读 GeneEditor 某区域 Transform 的实时高度（诊断用，-1=取不到）</summary>
+        private static int SecH(string geneEditorField)
+        {
+            try
+            {
+                var f = HarmonyLib.AccessTools.Field(typeof(GeneEditor), geneEditorField);
+                var t = f != null ? f.GetValue(_hostedEditor) as Transform : null;
+                var rt = t as RectTransform;
+                return rt != null ? (int)rt.rect.height : -1;
+            }
+            catch { return -1; }
+        }
+
+        /// <summary>v0.25.76：挂载步骤埋点——写 Debug.LogWarning（进 Player.log），
+        /// 卡死/闪退时也能从日志看出"走到第几步"；同时写屏显诊断。</summary>
+        private static void Step(int n, string what)
+        {
+            string s = "[P3] mount step " + n + " " + what + " t=" + (int)(UnityEngine.Time.realtimeSinceStartup * 1000f);
+            try { Debug.LogWarning("[GeneCultivation]" + s); } catch { }
+            Code.Realm.Genome.GenomeBridgeDiag.P3Diag = s;
+        }
+
         /// <summary>同步挂载主体（仅由协程调用，已脱离 UI 回调栈）</summary>
         private static bool MountSync(Actor actor, RectTransform container)
         {
@@ -96,12 +118,14 @@ namespace Code.UI
                 // 若此时 Session 未绑定（IsActive=false）会走原版 loadChromosomes/showGenes，
                 // 读全局 _meta_object（未选中亚种为 null）/ null _window_subspecies → NRE
                 // （v0.24.9 实机堆栈：GeneEditor.load ← EnsureHost ← 基因按钮，日志 NRE 先于会话绑定）
+                Step(1, "SetTarget");
                 if (!GenomeEditorSession.SetTarget(actor))
                 {
                     Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] SetTarget失败";
                     return false;
                 }
 
+                Step(2, "PrepareCloneSource");
                 if (!_sourcePrepared)
                 {
                     _sourcePrepared = true;
@@ -115,11 +139,13 @@ namespace Code.UI
                     // OnEnable 连锁执行。若直接实例化到容器，WindowMetaElement`2 等组件未剥离
                     // 即触发 OnEnable → 读亚种全局态 NRE（v0.25.1/v0.25.20 实机堆栈）。
                     // 因此：实例化到「非激活」临时父（OnEnable 不触发）→ 剥离 → 挂容器（保持 inactive）→ 由调用方 SetActive(true) 触发。
+                    Step(3, "Instantiate");
                     var tmp = new GameObject("[GC]HostTmp", typeof(RectTransform));
                     tmp.SetActive(false);
                     GameObject inst = UnityEngine.Object.Instantiate(_cloneSource.gameObject, tmp.transform, false);
                     inst.SetActive(false);
                     UnityEngine.Object.Destroy(tmp);   // 帧末销毁；inst 已显式 inactive，脱离后不会激活
+                    Step(4, "Strip");
                     StripWindowComponents(inst);
                     StripForeignUI(inst);
                     StripResidualWindowComps(inst);
@@ -211,23 +237,32 @@ namespace Code.UI
                             " cnv=" + (canvasOn ? 1 : 0) + " cgH=" + (cgHidden ? 1 : 0);
                     }
                     catch { }
-                    // v0.25.75：只在「对象本来就激活」时才手动 load——新建克隆体是 inactive，
-                    // SetActive(true) 会同步触发 OnEnable→load()（原版逻辑）；再手动调一次
-                    // 等于整条渲染链（染色体+24 位点+90 基因按钮）跑两遍，是点击卡顿/闪退来源。
+                    // v0.25.76：不再依赖 OnEnable 是否触发——实测（截图 eH=0 且无 showGenes 诊断）
+                    // 激活时父链若仍未激活，OnEnable 不会跑，load() 就永不执行 → 面板空白。
+                    // 现在：先看 OnEnable 有没有渲染成功（诊断里有 chrom渲染），没有再显式补一次。
+                    // 仍然只在"每次挂载/换单位"时执行一次，不是每次 EnsureHost 都跑（卡死根因已修）。
+                    Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] 挂载中";
+                    Step(5, "Activate");
                     bool wasActive = _hostedEditor.gameObject.activeInHierarchy;
+                    _hostedEditor.enabled = true;
                     _hostedEditor.gameObject.SetActive(true);   // OnEnable → load() → 我方 Prefix 接管渲染（IsActive=true）
-                    if (wasActive)
+                    string afterActivate = Code.Realm.Genome.GenomeBridgeDiag.P3Diag ?? "";
+                    if (wasActive || afterActivate.IndexOf("chrom渲染", StringComparison.Ordinal) < 0)
                     {
-                        // 已激活但换单位：OnEnable 不会再跑，此处补一次刷新
+                        // OnEnable 没跑（或本来已激活）→ 显式补一次，保证渲染链执行
+                        Step(6, "Load");
                         var loadMethod = HarmonyLib.AccessTools.Method(typeof(GeneEditor), "load");
                         if (loadMethod != null) loadMethod.Invoke(_hostedEditor, null);
                     }
+                    Step(7, "LayoutDirty");
                     var rebuildRt = _hostedEditor.GetComponent<RectTransform>();
                     if (rebuildRt != null)
                     {
-                        // v0.25.36：克隆后强制重建布局——原版 el 内部 VerticalLayoutGroup/ContentSizeFitter
-                        // 的 rect 缓存基于预制体，克隆挂载后未刷新会致标题与位点重叠
-                        UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(rebuildRt);
+                        // v0.25.76：改为「标记脏 + 交给布局系统在本帧末重建」。
+                        // 立即重建（ForceRebuildLayoutImmediate）会在 LayoutGroupExtended 的
+                        // DOTween/SetDirty 抖动中重入布局，是卡死（AppHang）的高风险点；
+                        // 标记脏后 Unity 自己的重建只跑一次，等价且安全。
+                        UnityEngine.UI.LayoutRebuilder.MarkLayoutForRebuild(rebuildRt);
                         // v0.25.47（移植天人武道 EnsureMainPanelsActive + ConfigureForTabPanel）：
                         // 1) 激活内部结构节点（_transform_chromosomes/_transform_loci/
                         //    _transform_gene_selector）及父链 + 重置 CanvasGroup（alpha/interactable/
@@ -268,17 +303,17 @@ namespace Code.UI
                         // 只 rebuild _hostedEditor 不够：el 外壳未重排时染色体/选择器被排到
                         // 不可见位置（用户实测"染色体、基因库都没有"）；重建 el 根后外壳按
                         // 360 容器重新排布，三个区域归位，位点容器高度（lociH=0）顺带恢复
+                        // v0.25.76：整棵 el 根 + 父链改「标记脏」——高度链路
+                        // （el → 占位 VLG → 容器 VLG → 滚动内容）由布局系统本帧末一次性重算，
+                        // 不再在挂载栈里做 3 次立即重建（AppHang 高风险点）。
                         try
                         {
                             if (cloneRoot != null)
                             {
                                 var rootRt = cloneRoot as RectTransform;
-                                UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(rootRt);
-                                // v0.25.74：高度链路在父级（占位元素 VLG → 容器 VLG → 滚动内容），
-                                // 重建克隆体后必须把父链一起重建，否则 el 的 preferred 高不会传导上去
-                                // （原版 Content 由 ScrollWindow 的 show 回调统一 SetDirty，此处等价补一次）
+                                UnityEngine.UI.LayoutRebuilder.MarkLayoutForRebuild(rootRt);
                                 if (rootRt != null && rootRt.parent is RectTransform parentRt)
-                                    UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(parentRt);
+                                    UnityEngine.UI.LayoutRebuilder.MarkLayoutForRebuild(parentRt);
                             }
                         }
                         catch { }
@@ -327,7 +362,12 @@ namespace Code.UI
                         " sW=" + (sRt != null ? (int)sRt.position.y : -999) +
                         " cnv=" + (cnvOn ? 1 : 0) + " cgH=" + (cgHid ? 1 : 0) +
                         " eH=" + (int)(eRt2 != null ? eRt2.rect.height : -1) +
-                        " cH=" + (int)container.rect.height;
+                        " cH=" + (int)container.rect.height +
+                        // v0.25.76：基因库按钮数 + 各区块高度，一次截图即可定位"库空/区塌"
+                        " G=" + Code.Realm.Genome.GenomeBridge_LoadGeneButtons.LastCreated +
+                        " secC=" + SecH("_transform_chromosomes") +
+                        " secL=" + SecH("_transform_loci") +
+                        " secS=" + SecH("_transform_gene_selector");
                 }
                 catch { }
                 Code.Realm.Genome.GenomeBridgeDiag.P3Diag = last;

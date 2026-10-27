@@ -29,26 +29,75 @@ namespace Code.Realm.Genome
     }
 
     // ---------- 0. loadGeneButtons ----------
-    // v0.25.32：会话内跳过基因库按钮实例化——原版 load() 里 init() 的 loadGeneButtons 遍历
-    // 基因库实例化按钮，一旦异常会中断整条 load 链（位点渲染不执行，只剩克隆体静态标题）。
-    // 单位基因页签只需要位点网络，基因库按钮区不渲染（与"基因图谱按钮删除"一致）。
+    // v0.25.76：改为**逐条创建 + 单条隔离**的等价实现。
+    // 实测（Player.log）：反射调用原版 loadGeneButtons 抛 TargetInvocationException
+    // （"Exception has been thrown by the target of an invocation."），原版是整段 try 失败即
+    // 全灭 → 基因选择器一个按钮都没有（用户长期反馈的"基因库没有"）。原版逻辑本身没变，
+    // 只是把循环体逐条 try/catch：坏一条不影响其余，且能打出真正的 InnerException。
 
     public static class GenomeBridge_LoadGeneButtons
     {
+        /// <summary>本轮创建的基因按钮数（诊断用）</summary>
+        public static int LastCreated = 0;
+        /// <summary>本轮创建失败的基因 id（诊断用，最多记 3 个）</summary>
+        public static string LastError = "";
+
         static bool Prefix(GeneEditor __instance)
         {
             if (!GenomeEditorSession.IsActive) return true;
-            // v0.25.66：恢复基因库按钮生成——原版 loadGeneButtons 遍历
-            // AssetManager.gene_library.list（全球基因库），不依赖亚种选中态，
-            // 单位窗语境安全；之前跳过致基因选择器空白（用户实测"基因库没有"）
+            LastCreated = 0;
+            LastError = "";
             try
             {
-                var m = AccessTools.Method(typeof(GeneEditor), "loadGeneButtons");
-                if (m != null) m.Invoke(__instance, null);
+                var dict = AccessTools.Field(typeof(GeneEditor), "_dictionary_gene_buttons")
+                    .GetValue(__instance) as System.Collections.Generic.Dictionary<GeneAsset, GeneButton>;
+                var prefabBtn = AccessTools.Field(typeof(GeneEditor), "_prefab_gene_button")
+                    .GetValue(__instance) as GeneButton;
+                var parent = AccessTools.Field(typeof(GeneEditor), "_transform_gene_selector")
+                    .GetValue(__instance) as Transform;
+                if (dict == null || prefabBtn == null || parent == null)
+                {
+                    LastError = "dict/prefab/parent=null";
+                    Debug.LogWarning("[GeneCultivation][P3] loadGeneButtons 前置缺失: dict=" + (dict != null) +
+                        " prefab=" + (prefabBtn != null) + " parent=" + (parent != null));
+                    return false;
+                }
+
+                var lib = AssetManager.gene_library;
+                if (lib == null || lib.list == null) { LastError = "library=null"; return false; }
+
+                int fail = 0;
+                foreach (var item in lib.list)
+                {
+                    if (item == null || item.is_empty) continue;
+                    if (dict.ContainsKey(item)) continue;      // 幂等：重复调用不重复建
+                    try
+                    {
+                        var btn = UnityEngine.Object.Instantiate(prefabBtn, parent);
+                        dict.Add(item, btn);
+                        btn.load(item);                         // 原版：TraitButton.load → sprite/outline
+                        btn.is_editor_button = true;
+                        btn.addElementUnlockedAction(__instance.reloadButtons);
+                        btn.addGeneClickCallback(__instance.clickGeneAssetAction);
+                        var drag = btn.GetComponent<DraggableLayoutElement>();
+                        if (drag != null) drag.enabled = item.isAvailable();
+                        LastCreated++;
+                    }
+                    catch (Exception one)
+                    {
+                        fail++;
+                        if (LastError.Length < 80)
+                            LastError += (LastError.Length > 0 ? "," : "") + item.id + ":" + one.GetType().Name;
+                    }
+                }
+                if (fail > 0)
+                    Debug.LogWarning("[GeneCultivation][P3] loadGeneButtons 单条失败 " + fail +
+                        " 条（已建 " + LastCreated + "）：" + LastError);
             }
             catch (Exception e)
             {
-                Debug.LogWarning("[GeneCultivation][P3] loadGeneButtons 恢复失败: " + e.Message);
+                LastError = e.GetType().Name + ":" + (e.InnerException != null ? e.InnerException.Message : e.Message);
+                Debug.LogWarning("[GeneCultivation][P3] loadGeneButtons 接管失败: " + LastError);
             }
             return false;
         }

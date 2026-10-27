@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代异能模组。**13阶阶位 + 56基因序列 + 398异能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，异能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.25.75**
+- 当前版本：**v0.25.76**
 
 ---
 
@@ -85,6 +85,16 @@ WorldBox 0.51 + NeoModLoader 原创现代异能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.25.76 — 定位"基因库空/面板空白"与卡死风险（逐条建按钮 + 保证 load 执行 + 步骤埋点）
+
+- **实测证据（Player.log）**：`[GeneCultivation][P3] loadGeneButtons 恢复失败: Exception has been thrown by the target of an invocation.` —— 反射调用原版 `loadGeneButtons` 抛异常，原版是"整段失败即全灭"，于是**基因选择器一个按钮都没建出来**（用户长期反馈的"基因库没有"），`init()` 之后的渲染链也受影响
+- 修复①：`loadGeneButtons` 改为**等价逻辑 + 逐条 try/catch 隔离**（遍历 `AssetManager.gene_library.list`，Instantiate → load → 注册回调 → 设拖拽），坏掉一条不影响其余，并把失败的基因 id + 异常类型打进日志
+- 修复②：挂载时**保证 `load()` 执行**——先看 OnEnable 是否已渲染（诊断含 `chrom渲染`），没有再显式补一次；之前依赖 OnEnable，父链未激活时会整段跳过 → 面板空白（截图 `eH=0 cH=10`）
+- 修复③：`ForceRebuildLayoutImmediate` ×3 改为 `LayoutRebuilder.MarkLayoutForRebuild`——立即重建会在 `LayoutGroupExtended` 的 DOTween/SetDirty 抖动中重入布局，是卡死（AppHang）高风险点
+- 修复④：新增**挂载步骤埋点**（`[P3] mount step N …` 写 Player.log）：SetTarget→PrepareSource→Instantiate→Strip→Activate→Load→LayoutDirty，卡死/闪退也能从日志定位断点
+- 修复⑤：屏显诊断追加 `G=`（基因按钮数）与 `secC/secL/secS`（三区域实时高度）
+- `dotnet build` 0 error
+
 ### v0.25.75 — 修复"点基因页签 PC 卡死 / 手机闪退"（幂等挂载 + 协程调度）
 
 - **根因**：`GenomeEditorHost.EnsureHost` 注释写着"幂等"，实现上却**每次调用都重跑整条激活段**（显式 `GeneEditor.load()` + 3 次全树 `ForceRebuildLayoutImmediate` + `Canvas.ForceUpdateCanvases`）。单位窗任意一次刷新或页签点击都会经 `ShowForActor → Render → EnsureHost` 进来，于是在同一次 UI 事件里把上千个 Graphic 的层级重建多遍 → **PC 长时间卡死、手机原生闪退**
