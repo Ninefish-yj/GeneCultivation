@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代异能模组。**13阶阶位 + 56基因序列 + 398异能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，异能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.25.80**
+- 当前版本：**v0.25.82**
 
 ---
 
@@ -85,6 +85,12 @@ WorldBox 0.51 + NeoModLoader 原创现代异能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.25.82 — 并入用户机 v0.25.81 修复（激活 el 根 VLG）+ 布局诊断加深
+
+- 并入 v0.25.81（用户机实测补丁）：克隆体里 el 根 `VerticalLayoutGroup` 处于 disabled → 占位 host 向其索取 preferred 时无 `ILayoutElement` → 0 → 全链塌缩（实测 `el=210×0 / host=232×0 / cont=232×10 / vlg=off`）。激活链补 enable；无 VLG 时挂静态 `LayoutElement` 兜底（不在运行中算/改尺寸）
+- 实测 v0.25.81 进展：`el=210x169 host=232x169 cont=232x179 chromH=lociH=selH=21 G=45 vlg=on kids=10/10` —— 高度链已通，但三区等值为 21（原版应 40 / 125 / ≈310），且 Grid 的 preferred 是 DOTween 渐进值
+- 诊断加深：`[P3] layout` 追加 `vlgFlags=ctl/exp/sp/pad` 与 `kidsH=<子项名>:prefH/rectH`（最多 12 项）；挂载后 0.4s **再读一次**，用于区分"网格 preferred 还在 tween 中"与"真的塌缩"
+
 ### v0.25.80 — 关闭常驻 P3 诊断小字（改由「详细日志」开关控制）
 
 - 屏幕左上角常驻的 `[P3] …` 诊断行（v0.25.22 为手机无日志时定位白板而加）不再无条件显示；改为**仅当 `GeneCultivationConfig.EnableVerboseLog` 开启时显示**，默认关闭 → 正常游玩不遮挡画面

@@ -84,6 +84,11 @@ namespace Code.UI
                 _failedActorId = -1;
                 yield return null;          // 等布局系统本帧末算完，再读实时尺寸
                 LogLayout(container);       // v0.25.77：一行布局真值写日志，供与原版逐项对齐
+                // v0.25.82：GridLayoutGroupExtended 的 preferred 高是 DOTween 渐进到目标值的
+                // （0.075s），挂载后一帧读到的是中间值；等 0.4s 再读一次，区分"没排完"与"真塌"。
+                float t0 = UnityEngine.Time.realtimeSinceStartup;
+                while (UnityEngine.Time.realtimeSinceStartup - t0 < 0.4f) yield return null;
+                LogLayout(container);
                 // v0.25.79：若布局仍没算出来（高度 0），补一次标脏 + 再等一帧复查（只做一次，不循环）
                 var elRt0 = _hostedEditor != null ? _hostedEditor.GetComponent<RectTransform>() : null;
                 if (elRt0 != null && elRt0.rect.height < 1f)
@@ -163,9 +168,50 @@ namespace Code.UI
                 AppendGrid(sb, " C", "_transform_chromosomes");
                 AppendGrid(sb, " L", "_transform_loci");
                 AppendGrid(sb, " S", "_transform_gene_selector");
+                AppendVlgFlags(sb, elRt);
+                AppendElKids(sb, elRt);   // v0.25.82：每个子项 name:prefH/rectH，定位"区高被算成 21"的来源
                 Debug.Log("[GeneCultivation]" + sb.ToString());
             }
             catch (Exception e) { Debug.LogWarning("[GeneCultivation][P3] LogLayout 失败: " + e.Message); }
+        }
+
+        /// <summary>v0.25.82：el 根 VLG 的实参（ctl/exp/spacing/padding）——判断"高度由谁算"</summary>
+        private static void AppendVlgFlags(System.Text.StringBuilder sb, RectTransform elRt)
+        {
+            try
+            {
+                var vlg = elRt != null ? elRt.GetComponent<UnityEngine.UI.VerticalLayoutGroup>() : null;
+                if (vlg == null) { sb.Append(" vlgFlags=null"); return; }
+                var pad = vlg.padding;
+                sb.Append(" vlgFlags=ctl").Append(vlg.childControlWidth ? 1 : 0).Append("/").Append(vlg.childControlHeight ? 1 : 0)
+                  .Append(" exp").Append(vlg.childForceExpandWidth ? 1 : 0).Append("/").Append(vlg.childForceExpandHeight ? 1 : 0)
+                  .Append(" sp=").Append(vlg.spacing.ToString("0.##"))
+                  .Append(" pad=(").Append(pad.left).Append(",").Append(pad.right).Append(",").Append(pad.top).Append(",").Append(pad.bottom).Append(")");
+            }
+            catch { sb.Append(" vlgFlags=err"); }
+        }
+
+        /// <summary>v0.25.82：el 每个活跃子项 name:preferredHeight/rectHeight（最多 12 个）</summary>
+        private static void AppendElKids(System.Text.StringBuilder sb, RectTransform elRt)
+        {
+            try
+            {
+                if (elRt == null) return;
+                sb.Append(" kidsH=");
+                int n = 0;
+                for (int i = 0; i < elRt.childCount && n < 12; i++)
+                {
+                    var c = elRt.GetChild(i) as RectTransform;
+                    if (c == null || !c.gameObject.activeSelf) continue;
+                    if (n > 0) sb.Append(",");
+                    string nm = c.name;
+                    if (nm.Length > 14) nm = nm.Substring(0, 14);
+                    sb.Append(nm).Append(":").Append((int)UnityEngine.UI.LayoutUtility.GetPreferredHeight(c))
+                      .Append("/").Append((int)c.rect.height);
+                    n++;
+                }
+            }
+            catch { sb.Append("kidsH=err"); }
         }
 
         /// <summary>v0.25.79：诊断辅助——激活态/活跃子项数</summary>
@@ -373,6 +419,25 @@ namespace Code.UI
                     var rebuildRt = _hostedEditor.GetComponent<RectTransform>();
                     if (rebuildRt != null)
                     {
+                        // v0.25.81（用户机实测补丁，并入主干）：el 根 VerticalLayoutGroup 在
+                        // 克隆体里处于 disabled → host 的 VLG 向 el 要 preferred 时无 ILayoutElement
+                        // 提供 → 0 → 全链塌缩（el=210×0 / host=232×0 / cont=232×10，vlg=off）。
+                        // 修复：激活时补 enable el 根 VLG（存在且 off）；无 VLG 时挂静态
+                        // LayoutElement 保底（不在运行中算/改尺寸，避开 v0.25.70/72 闪退路径）。
+                        var elRootVlg81 = rebuildRt.GetComponent<UnityEngine.UI.VerticalLayoutGroup>();
+                        if (elRootVlg81 != null)
+                        {
+                            if (!elRootVlg81.enabled) elRootVlg81.enabled = true;
+                            var elRootFitter81 = rebuildRt.GetComponent<UnityEngine.UI.ContentSizeFitter>();
+                            if (elRootFitter81 != null && !elRootFitter81.enabled) elRootFitter81.enabled = true;
+                        }
+                        else
+                        {
+                            var elLe81 = rebuildRt.GetComponent<UnityEngine.UI.LayoutElement>();
+                            if (elLe81 == null) elLe81 = rebuildRt.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
+                            if (elLe81.preferredHeight < 1f) elLe81.preferredHeight = 640f;
+                            if (elLe81.minHeight < 1f) elLe81.minHeight = 320f;
+                        }
                         // v0.25.76：改为「标记脏 + 交给布局系统在本帧末重建」。
                         // 立即重建（ForceRebuildLayoutImmediate）会在 LayoutGroupExtended 的
                         // DOTween/SetDirty 抖动中重入布局，是卡死（AppHang）的高风险点；
