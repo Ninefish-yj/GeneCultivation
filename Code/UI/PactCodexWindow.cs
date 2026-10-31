@@ -95,8 +95,6 @@ namespace Code.UI
 		private void DrawContent()
 		{
 			GUILayout.Space(4f);
-			DSGUIHelper.Title(UILocalization.Get("pact_title"), _fontSize + 2);
-			GUILayout.Space(4f);
 			_scrollPosition = GUILayout.BeginScrollView(_scrollPosition,
 				new GUILayoutOption[] { GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true) });
 			// 前言：序言四幕（起源/混乱/协定/秩序）
