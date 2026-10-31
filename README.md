@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.26**
+- 当前版本：**v0.26.27**
 
 ---
 
@@ -85,6 +85,15 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.27 — 修复称号系统（旧 56 基因 id 表导致称号全空）
+
+- **问题**：`TitleSuffixManager` 的两张词库（`_elementTitleMap` 固定词 / `_elementStemMap` 词干）还是 **56 基因时代**的 id（`gene_muscle_growth` / `gene_life_sublimation` …）。v0.26.0 换成 35 原素基因后 `ElementDef.GetById` 对这些 id 一律返回 `null`，`GetElementTitle` 查不到词就 `return ""` → **8 阶以后也永远没有基因称号**
+- **修复①**：词干表按现役 **35 基因**重建（本质 22 + 本源 1 + 机制 12），zh/en 各 35 条 × 6 词，id 与 `ElementDef` 一一对应（含校验：`ElementDef` 全部 35 个 id 都有词，无多余项）
+- **修复②**：删掉重复的"固定词库"两条分支，统一走 `词干 × 后缀`（后缀池 30 种 → 每基因 6×30 种组合）；词干缺失时回退「基因自身名称 × 后缀」，保证任何现役基因都能出称号
+- **修复③**：主导分组内改为**随机**取一个已解锁基因（旧实现固定取第一个 → 同名号永远是同一个）；原版基因/旧 id 不产出称号
+- 恢复被一并重构掉的常量：`ELEMENT_TITLE_KEY`(=`ds_element_title`)、`TITLE_UNLOCK_TIER`(=8)、`_titleSuffixPool`/`_titleSuffixPoolEn`
+- 行为不变：8 阶起才给称号、已缓存称号终身保留、13 阶且有神名时优先显示神名、`getName()` 动态拼接不改存档
+- `dotnet build` 0 error（仅既有 2 条 CS0169/CS0414 基线 warning）
 ### v0.26.26 — mod.json 简介恢复原著开篇
 
 - 按用户要求，`description` 开头恢复原著开篇原句（之前压长度时被我删掉了）：
