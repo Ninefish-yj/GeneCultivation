@@ -84,8 +84,8 @@ function Do-Push($label) {
 }
 
 # 4) first push attempt
+Build-Check
 if (Do-Push "attempt 1") {
-    Build-Check
     git update-ref refs/remotes/origin/main (git rev-parse HEAD)
     if ($Pause) { Read-Host "Press Enter to exit" }
     exit 0
