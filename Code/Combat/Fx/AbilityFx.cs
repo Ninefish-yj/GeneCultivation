@@ -904,6 +904,14 @@ namespace Code.Combat.Fx
             try
             {
                 Vector2 c = pos + new Vector2(0f, 0.08f * scale);
+                // v0.25.99 战神法阵图案（程序化十二芒星+符文环+火焰纹，替代纯环大场面）
+                var arr = CombatFxCore.Spawn(CombatFxGlyphs.Get("art_glyph_wararray"), c, 1f / 128f, 0.55f, FxLayer.Over, 30);
+                if (arr != null)
+                {
+                    arr.Sized(1.2f * scale, 1.2f * scale);          // 法阵直径≈1.2×单位宽
+                    arr.Spin = 0.8f;                                // 慢自旋
+                    arr.Color(new Color(1f, 1f, 1f, 0.92f), new Color(tint.r, tint.g, tint.b, 0f));
+                }
                 for (int r = 0; r < 2; r++)
                 {
                     var ring = CombatFxCore.Spawn(CombatFxArt.Rings[r % CombatFxArt.Rings.Length],
@@ -941,6 +949,14 @@ namespace Code.Combat.Fx
             try
             {
                 Vector2 c = pos + new Vector2(0f, 0.2f * scale);
+                // v0.25.99 星爆图案（程序化八芒闪电+双环，登神/10 阶+光柱地面盘）
+                var sb = CombatFxCore.Spawn(CombatFxGlyphs.Get("art_glyph_starburst"), pos, 1f / 128f, 0.7f, FxLayer.Over, 29);
+                if (sb != null)
+                {
+                    sb.Sized(2.4f * scale, 2.4f * scale);
+                    sb.Spin = -0.5f;                                // 反向慢旋
+                    sb.Color(new Color(1f, 1f, 1f, 0.95f), new Color(tint.r, tint.g, tint.b, 0f));
+                }
                 var col = CombatFxCore.Spawn(CombatFxArt.HolyLight, c, 1f / 64f, 0.6f, FxLayer.Over, 28);
                 if (col != null)
                 {

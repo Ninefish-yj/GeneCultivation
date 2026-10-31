@@ -25,7 +25,9 @@ namespace Code.Combat.Fx
             if (Cache.TryGetValue(glyphId, out var sp)) return sp;
             var fn = Resolve(glyphId);
             if (fn == null) return null;
-            sp = Make(fn);
+            // v0.25.99 战神级图案用 128px 大图元（12 芒星/符文环等细节在 64px 会糊）
+            bool big = glyphId == "art_glyph_wararray" || glyphId == "art_glyph_starburst" || glyphId == "art_glyph_impactrift";
+            sp = big ? MakeEx(fn, 128) : Make(fn);
             Cache[glyphId] = sp;
             return sp;
         }
@@ -61,6 +63,10 @@ namespace Code.Combat.Fx
                 case "art_glyph_shadow":     return G_Shadow;
                 case "art_glyph_impact":     return G_Impact;
                 case "art_glyph_pulse":      return G_Pulse;
+                // v0.25.99 战神级程序化图案（战斗之神式大场面）
+                case "art_glyph_wararray":   return G_WarArray(128);    // 十二芒星+符文环+火焰纹
+                case "art_glyph_starburst":  return G_StarBurst(128);   // 八芒闪电+双环
+                case "art_glyph_impactrift": return G_ImpactRift(128);  // 爆心+三冲击环+裂纹
                 default:                     return null;
             }
         }
@@ -410,6 +416,129 @@ namespace Code.Combat.Fx
             t = Mathf.Clamp01(t);
             float px = x1 + t * dx, py = y1 + t * dy;
             return Mathf.Clamp01(w + 0.5f - Dist(x, y, px, py));
+        }
+
+        // ---------------------------------------------------------- v0.25.99 战神级图案 --
+
+        private static Sprite MakeEx(Func<int, int, float> alpha, int size)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Bilinear
+            };
+            Color32[] px = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float a = Mathf.Clamp01(alpha(x, y));
+                    px[y * size + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, false);
+            return Sprite.Create(tex, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
+        }
+
+        /// <summary>战神法阵：十二芒星 + 符文环 + 火焰纹（战斗之神主图案，金红染色）。</summary>
+        private static Func<int, int, float> G_WarArray(int size)
+        {
+            float c = size * 0.5f, R = size * 0.5f;
+            return (x, y) =>
+            {
+                float dx = x - c, dy = y - c;
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                if (d > R * 0.94f) return 0f;
+                float theta = Mathf.Atan2(dy, dx);
+                float a = 0f;
+                // 1) 核心实心
+                a = Mathf.Max(a, Mathf.Clamp01(R * 0.16f + 1f - d) * 0.9f);
+                // 2) 十二芒星（12 扇区尖角，中心 0.72R → 边界 0.46R）
+                float sec = theta % (Mathf.PI * 2f / 12f);
+                if (sec > Mathf.PI / 12f) sec -= Mathf.PI * 2f / 12f;
+                if (sec < -Mathf.PI / 12f) sec += Mathf.PI * 2f / 12f;
+                float t12 = Mathf.Abs(sec) / (Mathf.PI / 12f);
+                float rad = R * (0.72f * (1f - 0.36f * t12));
+                if (d <= rad) a = Mathf.Max(a, 0.85f);
+                if (Mathf.Abs(d - rad) < 1.4f) a = Mathf.Max(a, 1f);      // 星缘高亮
+                // 3) 符文环（0.80R 内环 + 0.87R 外环夹 16 符文点）
+                if (Mathf.Abs(d - 0.87f * R) < 1.6f) a = Mathf.Max(a, 0.9f);
+                if (Mathf.Abs(d - 0.80f * R) < 1.2f) a = Mathf.Max(a, 0.7f);
+                float sec16 = theta % (Mathf.PI * 2f / 16f);
+                if (sec16 > Mathf.PI / 16f) sec16 -= Mathf.PI * 2f / 16f;
+                if (sec16 < -Mathf.PI / 16f) sec16 += Mathf.PI * 2f / 16f;
+                float rm = 0.835f * R;
+                float dm = Mathf.Sqrt((d - rm) * (d - rm) + (sec16 * rm) * (sec16 * rm));
+                if (dm < 3.2f) a = Mathf.Max(a, 1f);                      // 符文菱形
+                // 4) 火焰纹（0.30R，8 波正弦扰动波浪环）
+                float wob = 0.30f * R + Mathf.Sin(theta * 8f) * 0.06f * R;
+                if (Mathf.Abs(d - wob) < 1.8f) a = Mathf.Max(a, 0.95f);
+                return a;
+            };
+        }
+
+        /// <summary>星爆：核心 + 八道闪电折线 + 双扩散环 + 光点（登神/10 阶+光柱）。</summary>
+        private static Func<int, int, float> G_StarBurst(int size)
+        {
+            float c = size * 0.5f, R = size * 0.5f;
+            return (x, y) =>
+            {
+                float dx = x - c, dy = y - c;
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                if (d > R * 0.95f) return 0f;
+                float theta = Mathf.Atan2(dy, dx);
+                float a = 0f;
+                a = Mathf.Max(a, Mathf.Clamp01(R * 0.16f + 1f - d) * 1f); // 核心
+                if (Mathf.Abs(d - 0.45f * R) < 1.4f) a = Mathf.Max(a, 0.85f);
+                if (Mathf.Abs(d - 0.62f * R) < 1.2f) a = Mathf.Max(a, 0.65f);
+                for (int i = 0; i < 8; i++)                              // 八道闪电折线
+                {
+                    float a0 = i * Mathf.PI * 2f / 8f + Mathf.PI / 8f;
+                    float mid = R * 0.55f, off = (i % 2 == 0 ? 1f : -1f) * R * 0.09f;
+                    float x1 = c + Mathf.Cos(a0) * R * 0.16f, y1 = c + Mathf.Sin(a0) * R * 0.16f;
+                    float x2 = c + Mathf.Cos(a0) * mid - Mathf.Sin(a0) * off, y2 = c + Mathf.Sin(a0) * mid + Mathf.Cos(a0) * off;
+                    float x3 = c + Mathf.Cos(a0) * R * 0.88f, y3 = c + Mathf.Sin(a0) * R * 0.88f;
+                    a = Mathf.Max(a, SegmentAlpha(x, y, x1, y1, x2, y2, 1.6f) * 0.95f);
+                    a = Mathf.Max(a, SegmentAlpha(x, y, x2, y2, x3, y3, 1.6f) * 0.95f);
+                }
+                for (int i = 0; i < 10; i++)                             // 光点
+                {
+                    float ang = i * 1.3f;
+                    float rr = R * (0.25f + (i % 5) * 0.13f);
+                    if (Dist(x, y, c + Mathf.Cos(ang) * rr, c + Mathf.Sin(ang) * rr) < 1.5f) a = Mathf.Max(a, 1f);
+                }
+                return a;
+            };
+        }
+
+        /// <summary>毁灭冲击：爆心 + 三冲击环（外环缺口锯齿）+ 八条裂纹（真神级掀地）。</summary>
+        private static Func<int, int, float> G_ImpactRift(int size)
+        {
+            float c = size * 0.5f, R = size * 0.5f;
+            return (x, y) =>
+            {
+                float dx = x - c, dy = y - c;
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                if (d > R * 0.97f) return 0f;
+                float theta = Mathf.Atan2(dy, dx);
+                float a = 0f;
+                a = Mathf.Max(a, Mathf.Clamp01(R * 0.12f + 1.5f - d) * 1f); // 爆心
+                if (Mathf.Abs(d - 0.38f * R) < 1.6f) a = Mathf.Max(a, 0.8f);
+                if (Mathf.Abs(d - 0.62f * R) < 1.2f) a = Mathf.Max(a, 0.6f);
+                float sec8 = theta % (Mathf.PI * 2f / 8f);                 // 外环每 45° 域边缘缺口
+                if (sec8 > Mathf.PI / 4f) sec8 -= Mathf.PI * 2f / 8f;
+                if (sec8 < -Mathf.PI / 4f) sec8 += Mathf.PI * 2f / 8f;
+                if (Mathf.Abs(sec8) < Mathf.PI / 4f * 0.72f && Mathf.Abs(d - 0.85f * R) < 2.4f) a = Mathf.Max(a, 0.9f);
+                for (int i = 0; i < 8; i++)                               // 八条裂纹
+                {
+                    float a0 = i * Mathf.PI * 2f / 8f;
+                    float rB = R * (0.62f + (i % 3) * 0.1f);
+                    float x1 = c + Mathf.Cos(a0) * R * 0.12f, y1 = c + Mathf.Sin(a0) * R * 0.12f;
+                    float x2 = c + Mathf.Cos(a0) * rB, y2 = c + Mathf.Sin(a0) * rB;
+                    a = Mathf.Max(a, SegmentAlpha(x, y, x1, y1, x2, y2, 1f) * 0.8f);
+                }
+                return a;
+            };
         }
     }
 }

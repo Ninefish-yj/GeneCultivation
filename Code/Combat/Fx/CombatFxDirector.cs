@@ -491,6 +491,14 @@ namespace Code.Combat.Fx
                 CombatFxCinema.Freeze(0.35f);
                 CombatFxCinema.Dim(0.5f, new Color(0.02f, 0.02f, 0.06f), 0.5f);
                 _ascendVeilTimer = 1.1f;
+                // v0.25.99 登神法阵（程序化十二芒星+符文环+火焰纹，脚底金色展开）
+                var arr = CombatFxCore.Spawn(CombatFxGlyphs.Get("art_glyph_wararray"), pos, 1f / 128f, 1.15f, FxLayer.Cine, 12);
+                if (arr != null)
+                {
+                    arr.Sized(1.4f, 1.4f);
+                    arr.Spin = 0.6f;
+                    arr.Color(gold, new Color(1f, 0.9f, 0.55f, 0f));
+                }
                 // 金色冲击环 ×2（Cine 层：冻结中仍扩张发光）
                 CombatFxCore.Spawn(CombatFxArt.Shocks[2], pos, 0.12f, 0.9f, FxLayer.Cine, 10)
                     .Color(gold, new Color(gold.r, gold.g, gold.b, 0f))

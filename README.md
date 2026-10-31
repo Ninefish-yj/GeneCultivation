@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.25.98**
+- 当前版本：**v0.25.99**
 
 ---
 
@@ -85,6 +85,16 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.25.99 — 战神级程序化特效图案（代码生成，零新增资产）
+
+- **背景**：用户要"战斗之神那种花里胡哨图案"；此前特效只有代码圈圈环（复用原版 Rings 资源）。方案：代码逐像素生成复杂图案（延续 CombatFxGlyphs 程序化图元管线 v0.19.12），不新增贴图资产
+- **新图案生成器**（CombatFxGlyphs 128px 大图元，白底染色，懒生成缓存）：
+  - `art_glyph_wararray` 战神法阵：十二芒星+符文环（16 符文）+火焰纹（8 波正弦波浪）+核心
+  - `art_glyph_starburst` 星爆：八道闪电折线+双扩散环+光点
+  - `art_glyph_impactrift` 毁灭冲击：爆心+三冲击环（外环缺口锯齿）+八裂纹
+- **接入**：7 阶+ 爆裂环阵中心叠战神法阵（自旋 0.8）；10 阶+ 光柱星爆叠星爆图案（反向 0.5）；登神仪式脚底叠金色战神法阵
+- **范围**：CombatFxGlyphs.cs + AbilityFx.cs + CombatFxDirector.cs；dotnet build 0 error 0 warning
+
 ### v0.25.98 — 定身抵抗扩展：眩晕→全部硬控制（冻结/束缚/石化/睡眠）
 
 - **盘点**：模组全部控制类标签最终归到两个原版状态 id——`stunned`（Stun/Knockback/Gravity/Petrify/Sleep/Fear/风雷土）与 `frozen`（Slow/Frost/Frostbite/Entangle/TimeSlow/水）；v0.25.97 只拦了 stunned，**frozen 一系（冻结/束缚/石化/时缓）漏网**
