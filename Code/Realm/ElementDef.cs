@@ -79,7 +79,7 @@ namespace Code
 			new ElementInfo { Id = "gene_ess_summon", NameZh = "召唤", NameEn = "Summon", Symbol = "召唤", DescZh = "ESS-21 召唤：召唤法阵的显现。", DescEn = "ESS-21 Summon: the manifestation of 召唤法阵.", UnlockType = GeneUnlockType.AbilityUses, UnlockParam = 48f, UnlockHintZh = "在超能施放条件下显现", UnlockHintEn = "Manifests under ability usage", EffectType = GeneEffectType.SpecialAbility, EffectValue = 4f, Profile = 0, Period = 21, Group = 0, UseAutoStats = false },
 			new ElementInfo { Id = "gene_ess_fortify", NameZh = "强化", NameEn = "Fortify", Symbol = "强化", DescZh = "ESS-22 强化：装甲符文的显现。", DescEn = "ESS-22 Fortify: the manifestation of 装甲符文.", UnlockType = GeneUnlockType.LowCorruption, UnlockParam = 50f, UnlockHintZh = "在低失控条件下显现", UnlockHintEn = "Manifests under low turbulence", EffectType = GeneEffectType.SpecialAbility, EffectValue = 4f, Profile = 0, Period = 22, Group = 0, UseAutoStats = false },
 			// ===== 本质组顶点：超能基因 α（不可主动获得） =====
-			new ElementInfo { Id = "gene_super_source", NameZh = "超能基因", NameEn = "Superpower Gene", Symbol = "超能基因", DescZh = "SRC-α 超能基因：链顶点 α的显现。", DescEn = "SRC-α Superpower Gene: the manifestation of 链顶点 α.", UnlockType = GeneUnlockType.SourceUnknown, UnlockParam = 60f, UnlockHintZh = "在本源条件下显现", UnlockHintEn = "Manifests under source", EffectType = GeneEffectType.SpecialAbility, EffectValue = 0f, Profile = 0, Period = 23, Group = 0, UseAutoStats = false },
+			new ElementInfo { Id = SuperSourceGeneId, NameZh = "超能基因", NameEn = "Superpower Gene", Symbol = "超能基因", DescZh = "SRC-α 超能基因：链顶点 α的显现。", DescEn = "SRC-α Superpower Gene: the manifestation of 链顶点 α.", UnlockType = GeneUnlockType.SourceUnknown, UnlockParam = 60f, UnlockHintZh = "觉醒定相时显现（本源条件）", UnlockHintEn = "Manifests on awakening (source condition)", EffectType = GeneEffectType.SpecialAbility, EffectValue = 0f, Profile = 0, Period = 23, Group = 0, UseAutoStats = false },
 
 			// ===== 机制基因（12）：决定超能「怎么作用」 =====
 			// 6 档强度（显形→顶点，对应既有 ExpressionLevel 0..5）留给 P3 表达层：
@@ -153,5 +153,7 @@ namespace Code
 		}
 		/// <summary>神创基因 id（v0.26.0：不做旧兼容，仅保留常量供下游解锁判定引用）</summary>
 		public const string DivineGeneId = "gene_divine";
+		/// <summary>超能基因 id（原"超能本源"，SRC-α 链顶点；v0.26.17 起觉醒定相自动解锁）</summary>
+		public const string SuperSourceGeneId = "gene_super_source";
 	}
 }
