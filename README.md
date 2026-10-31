@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.25.87**
+- 当前版本：**v0.25.88**
 
 ---
 
@@ -85,6 +85,13 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.25.88 — 本地化修复：换行符 + 异能残留清零（v0.25.85 补漏）
+
+- **换行符修复**：Locales/cz.json、en.json 中 `\\n`（双反斜杠）改为 `\n`（JSON 转义），游戏内"
+"字面量恢复为真实换行（cz 7 处 / en 8 处，维度空间功能卡等描述不再显示 \\n 字符）
+- **异能残留清零**：Locales 本地化文件补充 v0.25.85 漏掉的替换——cz.json 257 处、en.json 3 处"异能/异能能量/异能者"全部改为"超能/超能能量/超能者"（能量充能、失控消解场、修炼室等游戏内文案统一）；README 历史版本记录中的"异能→超能"说明文字按史实保留
+- **范围**：仅 Locales 两个文件，无标识符/机制/UI 结构改动；JSON 合法性校验通过
+
 ### v0.25.87 — P4 基因编辑器写回（会话内点击基因资产 → 写入当前单位）
 
 - **原版语义对齐**：`clickGeneAssetAction(GeneAsset)` → `_selected_chromosome.setGene(asset, _selected_locus.locus_index)` → `chromosomeUpdatedEvent()`；本版在**会话核型**上执行同一套语义，对象是 `GenomeEditorSession.CurrentNucleus` 的 `Chromosome`，**不碰原版亚种**
