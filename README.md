@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.25.88**
+- 当前版本：**v0.25.89**
 
 ---
 
@@ -85,6 +85,13 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.25.89 — 文字挤压修复：长文本换行 + 高度自适应（显示层）
+
+- **根因**：`DSGUIStylePool.Label` 默认 `wordWrap=false` + 多处固定 `Height(18f/20f)`，长文本（中文/裂隙详情/来源基因行）在窄容器内单行放不下即截断
+- **天地屏障面板（AbilityCodexPanel.DrawTabDisaster）**：8 处条目/标题由固定行高改为 `Label(10, Normal, true)` 换行 + 高度自适应（屏障完整度/年度衰减/裂隙阈值/虚空裂隙/暂无裂隙/裂隙信息/裂隙详情）
+- **原版基因来源面板（VanillaGenePanel）**：来源基因行与"+N more"开启换行；染色体亲和名字列固定 40f→MinWidth(64f)（英文染色体名不再截断）；区块标题开启换行
+- **范围**：仅 UI 显示层两个文件；GUILayout 自动布局不受破坏；dotnet build 0 error
+
 ### v0.25.88 — 本地化修复：换行符 + 异能残留清零（v0.25.85 补漏）
 
 - **换行符修复**：Locales/cz.json、en.json 中 `\\n`（双反斜杠）改为 `\n`（JSON 转义），游戏内"

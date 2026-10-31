@@ -59,7 +59,7 @@ namespace Code.UI
             GUILayout.Space(6f);
 
             GUI.color = new Color(0.6f, 0.9f, 0.85f);
-            GUILayout.Label(en ? "VANILLA GENE -> CHROMOSOME AFFINITY (bridge)" : UILocalization.Get("bridge_section_title"), DSGUIStylePool.Label(10, FontStyle.Bold));
+            GUILayout.Label(en ? "VANILLA GENE -> CHROMOSOME AFFINITY (bridge)" : UILocalization.Get("bridge_section_title"), DSGUIStylePool.Label(10, FontStyle.Bold, true));
             GUI.color = Color.white;
 
             // 8 条染色体亲和微条（cap 8，与桥A缓存上限一致）
@@ -111,13 +111,13 @@ namespace Code.UI
                         tagText = " [" + string.Join("/", tnames) + "]";
                     }
                     GUI.color = new Color(0.65f, 0.9f, 0.7f);
-                    GUILayout.Label(c.GeneId + "  Lv" + c.Level + "  +" + c.Weight.ToString("F1") + tagText, DSGUIStylePool.Label(9));
+                    GUILayout.Label(c.GeneId + "  Lv" + c.Level + "  +" + c.Weight.ToString("F1") + tagText, DSGUIStylePool.Label(9, FontStyle.Normal, true));
                     GUI.color = Color.white;
                 }
                 if (sources.Count > show)
                 {
                     GUI.color = new Color(0.5f, 0.6f, 0.55f);
-                    GUILayout.Label(en ? "+" + (sources.Count - show) + " more" : "+" + (sources.Count - show) + UILocalization.Get("bridge_more"), DSGUIStylePool.Label(8));
+                    GUILayout.Label(en ? "+" + (sources.Count - show) + " more" : "+" + (sources.Count - show) + UILocalization.Get("bridge_more"), DSGUIStylePool.Label(8, FontStyle.Normal, true));
                     GUI.color = Color.white;
                 }
             }
@@ -128,7 +128,7 @@ namespace Code.UI
         {
             GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
             GUI.color = new Color(0.8f, 0.9f, 1f);
-            GUILayout.Label(name, DSGUIStylePool.Label(9), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Width(40f) });
+            GUILayout.Label(name, DSGUIStylePool.Label(9), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.MinWidth(64f) });
             GUI.color = Color.white;
 
             float pct = Mathf.Clamp01(value / cap);

@@ -1365,17 +1365,17 @@ public class AbilityCodexPanel : MonoBehaviour
 		float barrierIntegrity = DisasterManager.GetBarrierIntegrity();
 		float barrierDecayRate = DisasterManager.GetBarrierDecayRate();
 		List<VoidRift> activeRifts = DisasterManager.GetActiveRifts();
-		GUILayout.Label(UILocalization.Get("heaven_barrier"), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(20f) });
-		GUILayout.Label(string.Format(UILocalization.Get("barrier_integrity_fmt"), barrierIntegrity, DisasterManager.GetBarrierStatus()), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(18f) });
+		GUILayout.Label(UILocalization.Get("heaven_barrier"), DSGUIStylePool.Label(12, FontStyle.Bold, true));
+		GUILayout.Label(string.Format(UILocalization.Get("barrier_integrity_fmt"), barrierIntegrity, DisasterManager.GetBarrierStatus()), DSGUIStylePool.Label(10, FontStyle.Normal, true));
 		DrawBar(barrierIntegrity / 100f, (barrierIntegrity >= 60f) ? Color.green : ((barrierIntegrity >= 30f) ? Color.yellow : Color.red));
-		GUILayout.Label(string.Format(UILocalization.Get("annual_decay_fmt"), barrierDecayRate), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(18f) });
-		GUILayout.Label(string.Format(UILocalization.Get("rift_threshold"), DisasterManager.GetRiftSpawnThreshold()), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(18f) });
+		GUILayout.Label(string.Format(UILocalization.Get("annual_decay_fmt"), barrierDecayRate), DSGUIStylePool.Label(10, FontStyle.Normal, true));
+		GUILayout.Label(string.Format(UILocalization.Get("rift_threshold"), DisasterManager.GetRiftSpawnThreshold()), DSGUIStylePool.Label(10, FontStyle.Normal, true));
 		GUILayout.Space(12f);
 		DrawSeparator();
-		GUILayout.Label(string.Format(UILocalization.Get("void_rifts_fmt"), activeRifts.Count), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(20f) });
+		GUILayout.Label(string.Format(UILocalization.Get("void_rifts_fmt"), activeRifts.Count), DSGUIStylePool.Label(10, FontStyle.Normal, true));
 		if (activeRifts.Count == 0)
 		{
-			GUILayout.Label(UILocalization.Get("no_rifts"), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(18f) });
+			GUILayout.Label(UILocalization.Get("no_rifts"), DSGUIStylePool.Label(10, FontStyle.Normal, true));
 		}
 		else
 		{
@@ -1383,7 +1383,7 @@ public class AbilityCodexPanel : MonoBehaviour
 			{
 				GUILayout.BeginVertical(GUI.skin.box, Array.Empty<GUILayoutOption>());
 				GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-				GUILayout.Label(string.Format(UILocalization.Get("rift_info_fmt"), item.Id, item.X, item.Y), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(20f) });
+				GUILayout.Label(string.Format(UILocalization.Get("rift_info_fmt"), item.Id, item.X, item.Y), DSGUIStylePool.Label(10, FontStyle.Normal, true));
 				GUILayout.FlexibleSpace();
 				GUI.color = new Color(0.4f, 0.7f, 1f);
 				if (GUILayout.Button(UILocalization.Get("jump_btn"), (GUILayoutOption[])(object)new GUILayoutOption[2]
@@ -1397,7 +1397,7 @@ public class AbilityCodexPanel : MonoBehaviour
 				}
 				GUI.color = Color.white;
 				GUILayout.EndHorizontal();
-				GUILayout.Label(string.Format(UILocalization.Get("rift_detail_fmt"), item.Power, item.Duration, item.BirthYear), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(20f) });
+				GUILayout.Label(string.Format(UILocalization.Get("rift_detail_fmt"), item.Power, item.Duration, item.BirthYear), DSGUIStylePool.Label(10, FontStyle.Normal, true));
 				float num = Mathf.Clamp01(item.Power / 100f);
 				Rect rect = GUILayoutUtility.GetRect(0f, 6f, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
 				GUI.color = new Color(0.2f, 0.1f, 0.3f);
