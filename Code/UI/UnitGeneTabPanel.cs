@@ -53,12 +53,6 @@ namespace Code.UI
         public const int BoostMaxRows = 14;
         public const int SourceMaxRows = 8;
 
-        // v0.26.6：原素基因库行尺寸（图标 / 标题行 / 效果行 / 描述行）
-        public const float GeneIconSize = 14f;
-        public const float GeneTitleHeight = 16f;
-        public const float GeneLineHeight = 12f;
-        public const float GeneDescHeight = 13f;
-
         public static readonly Color TitleColor = new Color(0.95f, 0.85f, 0.5f);
         public static readonly Color BodyColor = new Color(0.85f, 0.9f, 0.95f);
         public static readonly Color MasteryColor = new Color(0.75f, 0.85f, 0.8f);
@@ -72,9 +66,6 @@ namespace Code.UI
         public static readonly Color HintColor = new Color(0.5f, 0.5f, 0.5f);
         public static readonly Color HintAltColor = new Color(0.5f, 0.55f, 0.5f);
         public static readonly Color DescColor = new Color(0.62f, 0.66f, 0.72f);
-        // 原素配色（本质=金 / 机制=浅蓝；仅区分基因分组）
-        public static readonly Color EssenceColor = new Color(0.95f, 0.85f, 0.5f);
-        public static readonly Color MechanismColor = new Color(0.62f, 0.82f, 1f);
         public static readonly Color DividerColor = new Color(1f, 1f, 1f, 0.12f);
         public static readonly Color BarBackColor = new Color(0.2f, 0.2f, 0.25f, 0.9f);
         public static readonly Color BarFillColor = new Color(0.35f, 0.8f, 0.6f, 0.95f);
@@ -264,8 +255,6 @@ namespace Code.UI
                     if (sc != null) sc.anchoredPosition = Vector2.zero;
                 }
                 catch { }
-                // v0.26.6：原素基因库接在克隆体下方（原「谱系表」并入基因系统）
-                DrawGeneLibrary(en);
                 return;
             }
 
@@ -377,133 +366,6 @@ namespace Code.UI
             {
                 if (bound != null && bound.isAlive()) PrototypeWindow.Show(bound);
             });
-
-            // v0.26.6：原素基因库（原「谱系表」并入基因系统）
-            DrawGeneLibrary(en);
-        }
-
-        // ---------- v0.26.6：原素基因库（谱系表并入基因系统） ----------
-
-        /// <summary>
-        /// 35 原素基因全量展示（编号 / 分组 / 位点 / 效果类型+数值 / 解锁条件 / 描述 / 图标）。
-        /// 纯视图：只读 ElementDef + GeneIconCache，不写任何数值。
-        /// </summary>
-        private static void DrawGeneLibrary(bool en)
-        {
-            MakeDivider(UnitGeneTabLayout.DividerHeight + 2f);
-            MakeText("lib_head", en ? "ESSENCE GENE LIBRARY (35)" : "原素基因库（35）",
-                UnitGeneTabLayout.HeadFont, FontStyle.Bold, UnitGeneTabLayout.TitleColor, TextAnchor.MiddleLeft);
-
-            IReadOnlyList<ElementDef.ElementInfo> all = ElementDef.AllElements;
-            for (int i = 0; i < all.Count; i++) MakeGeneRow(all[i], en);
-        }
-
-        private static void MakeGeneRow(ElementDef.ElementInfo e, bool en)
-        {
-            int number = ElementDef.GetNumber(e);
-            bool essence = e.Group == ElementDef.EssenceGroup;
-            Color groupColor = essence ? UnitGeneTabLayout.EssenceColor : UnitGeneTabLayout.MechanismColor;
-
-            // 行1：图标 + 编号/名称/分组/位点
-            RectTransform row = AddElement<RectTransform>("lib_" + number,
-                UnitGeneTabLayout.GeneTitleHeight, UnitGeneTabLayout.GeneTitleHeight);
-            HorizontalLayoutGroup hlg = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            hlg.childControlWidth = true;
-            hlg.childControlHeight = true;
-            hlg.childForceExpandWidth = false;
-            hlg.childForceExpandHeight = true;   // 图标/标题都撑满标题行高（否则文本高 0 不可见）
-            hlg.childAlignment = TextAnchor.MiddleLeft;
-            hlg.spacing = 4f;
-            hlg.padding = new RectOffset(1, 1, 0, 0);
-
-            // 图标（GameResources/ui/gene_icons/<id>.png）；缺失时 Image 关闭，占位保持缩进对齐
-            GameObject iconGo = new GameObject("i", typeof(RectTransform), typeof(Image));
-            iconGo.transform.SetParent(row, false);
-            Image icon = iconGo.GetComponent<Image>();
-            Sprite sp = GeneIconCache.Get(e.Id);
-            icon.sprite = sp;
-            icon.enabled = sp != null;
-            icon.preserveAspect = true;
-            icon.raycastTarget = false;
-            LayoutElement iconLe = iconGo.AddComponent<LayoutElement>();
-            iconLe.preferredWidth = UnitGeneTabLayout.GeneIconSize;
-            iconLe.preferredHeight = UnitGeneTabLayout.GeneIconSize;
-            iconLe.minWidth = UnitGeneTabLayout.GeneIconSize;
-            iconLe.minHeight = UnitGeneTabLayout.GeneIconSize;
-
-            Text title = CreateText(row, "t",
-                "[" + number + "] " + (en ? e.NameEn : e.NameZh) + " · "
-                    + (essence ? (en ? "Essence" : "本质") : (en ? "Mechanism" : "机制"))
-                    + (en ? " #" : "·位点") + e.Period,
-                UnitGeneTabLayout.BodyFont, TextAnchor.MiddleLeft, groupColor);
-            title.fontStyle = FontStyle.Bold;
-            title.verticalOverflow = VerticalWrapMode.Truncate;
-            LayoutElement titleLe = title.gameObject.AddComponent<LayoutElement>();
-            titleLe.flexibleWidth = 1f;
-
-            // 行2：效果类型 + 数值（机制基因显示 6 档区间）
-            MakeFixedText("lib_e_" + number,
-                (en ? "Effect " : "效果 ") + EffectTypeName(e.EffectType, en) + " " + EffectText(e, en),
-                UnitGeneTabLayout.HintFont, UnitGeneTabLayout.HintAltColor, UnitGeneTabLayout.GeneLineHeight);
-
-            // 行3：解锁条件（类型 + 参数阈值）
-            MakeFixedText("lib_u_" + number,
-                (en ? "Unlock " : "解锁 ") + UnlockTypeName(e.UnlockType, en) + "(" + e.UnlockParam.ToString("0.#") + ")",
-                UnitGeneTabLayout.HintFont, UnitGeneTabLayout.HintAltColor, UnitGeneTabLayout.GeneLineHeight);
-
-            // 行4：描述
-            MakeFixedText("lib_d_" + number, en ? e.DescEn : e.DescZh,
-                UnitGeneTabLayout.HintFont, UnitGeneTabLayout.DescColor, UnitGeneTabLayout.GeneDescHeight);
-        }
-
-        /// <summary>效果数值：有 6 档曲线的机制基因显示区间（+6→16），其余显示单值</summary>
-        private static string EffectText(ElementDef.ElementInfo e, bool en)
-        {
-            if (e.EffectValues != null && e.EffectValues.Length > 0)
-            {
-                float lo = e.EffectValues[0];
-                float hi = e.EffectValues[e.EffectValues.Length - 1];
-                return "+" + lo.ToString("0.#") + (en ? "->" : "→") + hi.ToString("0.#");
-            }
-            return "+" + e.EffectValue.ToString("0.#");
-        }
-
-        /// <summary>效果类型短名（展示用，枚举原样不动）</summary>
-        private static string EffectTypeName(GeneEffectType t, bool en)
-        {
-            if (en) return t.ToString();
-            switch (t)
-            {
-                case GeneEffectType.AttackBonus: return "攻击加成";
-                case GeneEffectType.DefenseBonus: return "防御加成";
-                case GeneEffectType.SpeedBonus: return "速度加成";
-                case GeneEffectType.HealthBonus: return "生命加成";
-                case GeneEffectType.DamageReduction: return "伤害减免";
-                case GeneEffectType.Lifesteal: return "吸取";
-                case GeneEffectType.SpecialAbility: return "特殊能力";
-                default: return t.ToString();
-            }
-        }
-
-        /// <summary>解锁条件短名（展示用）</summary>
-        private static string UnlockTypeName(GeneUnlockType t, bool en)
-        {
-            if (en) return t.ToString();
-            switch (t)
-            {
-                case GeneUnlockType.CombatDefense: return "战斗坚守";
-                case GeneUnlockType.CombatKills: return "战斗击破";
-                case GeneUnlockType.ContinuousCultivation: return "持续修炼";
-                case GeneUnlockType.LowCorruption: return "低失控";
-                case GeneUnlockType.DeepEnlightenment: return "深度觉醒";
-                case GeneUnlockType.Ritual: return "至高仪式";
-                case GeneUnlockType.AbilityUses: return "超能施放";
-                case GeneUnlockType.EnergyThreshold: return "能量阈值";
-                case GeneUnlockType.AgeRequirement: return "岁月淬炼";
-                case GeneUnlockType.DomainMaintain: return "领域维持";
-                case GeneUnlockType.SourceUnknown: return "本源";
-                default: return t.ToString();
-            }
         }
 
         private static void ClearChildren()
@@ -567,22 +429,6 @@ namespace Code.UI
             t.alignment = anchor;
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
             t.verticalOverflow = VerticalWrapMode.Overflow;
-            t.raycastTarget = false;
-            t.text = text;
-            return t;
-        }
-
-        /// <summary>v0.26.6：固定高度文本（超出截断，避免行高塌陷/串行）——基因库明细行用</summary>
-        private static Text MakeFixedText(string childName, string text, int size, Color color, float height)
-        {
-            Text t = AddElement<Text>(childName, height, height);
-            t.font = LocalizedTextManager.current_font;
-            t.fontSize = size;
-            t.fontStyle = FontStyle.Normal;
-            t.color = color;
-            t.alignment = TextAnchor.MiddleLeft;
-            t.horizontalOverflow = HorizontalWrapMode.Wrap;
-            t.verticalOverflow = VerticalWrapMode.Truncate;
             t.raycastTarget = false;
             t.text = text;
             return t;
