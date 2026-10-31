@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.25.92**
+- 当前版本：**v0.25.93**
 
 ---
 
@@ -85,6 +85,13 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.25.93 — 组织名词库再扩充 5 词 + 永久去重
+
+- **core 再增 5 词**（sect_common_prefix_28~32），全部出自原著《超能协定》序言原文：强者（"超能顶点的强者"）/ 百年（"百年、千年、万年"）/ 千载 / 万世 / 力量（"无限增长的力量"）；en：Paragon / Century / Millennium / Eon / Might
+- **core 池 16 → 21**：单核组合 10×21×10=2100，双核组合空间更大
+- **永久去重（实际永不重复）**：①世界加载 `Init` 后，现存全部组织名入去重集合 ②`FoundSect` 创立名（含玩家自定义名）入集合 ③生成器首调时灭门档案名入集合（死灰复燃继承名不复用）——随机生成名避开现存组织/历史灭门组织/已生成名，组合空间 2100+ 远大于单局组织数上限
+- **范围**：Locales/cz.json + en.json 各 5 key + Code/Sect/SectManager.cs；dotnet build 0 error
+
 ### v0.25.92 — 组织名词库扩充（B 部分）：原著《超能协定》序言原文提取 7 词
 
 - **新增 core 词 7 个**（sect_common_prefix_21~27），全部出自原著序言原文：秩序 / 混乱 / 神明 / 协定 / 顶点 / 顽疾 / 基因（cz）；Order / Chaos / Deity / Pact / Apex / Scourge / Gene（en）

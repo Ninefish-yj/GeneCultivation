@@ -51,8 +51,9 @@ namespace Code.Sect
         private static readonly Dictionary<string, SectData> _sects = new Dictionary<string, SectData>();
         // 灭门组织档案（死灰复燃·限时）：组织全灭时留存，窗口期内新组织可概率继承
         private static readonly List<SectArchive> _archives = new List<SectArchive>();
-        private static readonly HashSet<string> _usedSectNames = new HashSet<string>();   // v0.25.91 同局组织名去重
+        private static readonly HashSet<string> _usedSectNames = new HashSet<string>();   // v0.25.91 同局组织名去重；v0.25.93 覆盖现存组织+灭门档案+创立名（实际永不重复）
         private static int _sectNameCounter;
+        private static bool _archiveNamesSeeded;
         /// <summary>灭门档案复燃窗口（年）——窗口期内可死灰复燃，超时永久湮灭</summary>
         public const int SECT_ARCHIVE_WINDOW_YEARS = 50;
         /// <summary>创建组织时继承灭门档案的概率</summary>
@@ -132,6 +133,7 @@ namespace Code.Sect
         {
             _sects.Clear();
             RebuildFromActors();
+            foreach (var kv in _sects) _usedSectNames.Add(kv.Value.Name);   // v0.25.93 现存组织名入去重集合
             DSDebug.Verbose("组织系统初始化完成");
         }
 
@@ -247,11 +249,17 @@ namespace Code.Sect
         /// </summary>
         public static string GenerateRandomSectName()
         {
+            if (!_archiveNamesSeeded)
+            {
+                _archiveNamesSeeded = true;
+                foreach (var a in _archives) _usedSectNames.Add(a.Name);   // v0.25.93 灭门档案名入去重集合（死灰复燃继承名不复用）
+            }
             // 通用名称组件
             string[] commonPrefixes = { UILocalization.Get("sect_common_prefix_1"), UILocalization.Get("sect_common_prefix_2"), UILocalization.Get("sect_common_prefix_3"), UILocalization.Get("sect_common_prefix_4"), UILocalization.Get("sect_common_prefix_5"), UILocalization.Get("sect_common_prefix_6"), UILocalization.Get("sect_common_prefix_7"), UILocalization.Get("sect_common_prefix_8"), UILocalization.Get("sect_common_prefix_9"), UILocalization.Get("sect_common_prefix_10") };
             // v0.25.91：core 去重——prefix_11 与 prefix_18 同词（如 cz"觉醒"/en"Awakening"），仅保留一份
             // v0.25.92：core 扩充 21~27（秩序/混乱/神明/协定/顶点/顽疾/基因）——全部出自原著《超能协定》序言原文
-            string[] commonCores = { UILocalization.Get("sect_common_prefix_11"), UILocalization.Get("sect_common_prefix_12"), UILocalization.Get("sect_common_prefix_13"), UILocalization.Get("sect_common_prefix_14"), UILocalization.Get("sect_common_prefix_15"), UILocalization.Get("sect_common_prefix_16"), UILocalization.Get("sect_common_prefix_17"), UILocalization.Get("sect_common_prefix_19"), UILocalization.Get("sect_common_prefix_20"), UILocalization.Get("sect_common_prefix_21"), UILocalization.Get("sect_common_prefix_22"), UILocalization.Get("sect_common_prefix_23"), UILocalization.Get("sect_common_prefix_24"), UILocalization.Get("sect_common_prefix_25"), UILocalization.Get("sect_common_prefix_26"), UILocalization.Get("sect_common_prefix_27") };
+            // v0.25.93：core 扩充 28~32（强者/百年/千载/万世/力量）——出自原著《超能协定》序言原文
+            string[] commonCores = { UILocalization.Get("sect_common_prefix_11"), UILocalization.Get("sect_common_prefix_12"), UILocalization.Get("sect_common_prefix_13"), UILocalization.Get("sect_common_prefix_14"), UILocalization.Get("sect_common_prefix_15"), UILocalization.Get("sect_common_prefix_16"), UILocalization.Get("sect_common_prefix_17"), UILocalization.Get("sect_common_prefix_19"), UILocalization.Get("sect_common_prefix_20"), UILocalization.Get("sect_common_prefix_21"), UILocalization.Get("sect_common_prefix_22"), UILocalization.Get("sect_common_prefix_23"), UILocalization.Get("sect_common_prefix_24"), UILocalization.Get("sect_common_prefix_25"), UILocalization.Get("sect_common_prefix_26"), UILocalization.Get("sect_common_prefix_27"), UILocalization.Get("sect_common_prefix_28"), UILocalization.Get("sect_common_prefix_29"), UILocalization.Get("sect_common_prefix_30"), UILocalization.Get("sect_common_prefix_31"), UILocalization.Get("sect_common_prefix_32") };
             string[] commonSuffixes = { UILocalization.Get("sect_common_suffix_1"), UILocalization.Get("sect_common_suffix_2"), UILocalization.Get("sect_common_suffix_3"), UILocalization.Get("sect_common_suffix_4"), UILocalization.Get("sect_common_suffix_5"), UILocalization.Get("sect_common_suffix_6"), UILocalization.Get("sect_common_suffix_7"), UILocalization.Get("sect_common_suffix_8"), UILocalization.Get("sect_common_suffix_9"), UILocalization.Get("sect_common_suffix_10") };
 
             // v0.25.91 组合逻辑：15% 短名（前缀+后缀）；长名 30% 双核（前缀+核+核+后缀）、70% 单核（前缀+核+后缀）
@@ -338,6 +346,7 @@ namespace Code.Sect
             if (revive != null) _archives.Remove(revive);
             sect.MemberIds.Add(founder.getID());
             _sects[sectId] = sect;
+            _usedSectNames.Add(sect.Name);   // v0.25.93 创立名（含自定义名）入去重集合
 
             CultivationData.SetSectId(founder, sectId);
             CultivationData.SetSectRank(founder, (int)SectRank.Leader);
