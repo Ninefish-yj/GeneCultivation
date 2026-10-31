@@ -217,3 +217,14 @@ EnsureHost
 3. 涉及"原版长什么样"的问题：**先解 `resources.assets`**（UnityPy），不要只读 C# 反编译
 4. 出「原版 vs 当前对照表」给用户确认 → 实现 → `dotnet build` 0 error → 更新版本号/README/交接单 → commit + push
 5. 如需打包交付：按七节命令出 zip
+
+## 九、《超能协定》机制（v0.25.86，非渲染层，供后续维护查阅）
+
+- 原文依据：「从此超能将分为十三个阶段，再不会有超能者的控制力跟不上无限增长的力量而导致的失控」
+- 力量 `P` = Σ(位点 `LocusSlot.ExprLevel`) × 品质乘区（单位觉醒异能品质档 1~9，`PrototypeEvolution.GetTier`）
+- 阶位桶 = 力量落入 `[Fib(n), Fib(n+1))`（只读派生，不改既有阶位推进链）
+- 门禁：晋升 n 阶需 `C ≥ Fib(n+2)`，1 阶免检；挂在 `GeneBreakthroughSystem.CheckGeneBreakthroughCondition` 唯一入口，既有表达条件保留（叠加）
+- 控制力：`CultivationData` 新增 `ds_pact_control`（0~∞ 不封顶）；年增 `1+0.5·ln(1+C)`（C2）
+- 失衡：缺口 `Fib(当前阶+2) − C`，>1 时按 `缺口×0.5` 调 `EnergyTurbulenceCalculator.AddExternalTurbulence`；失控阈值/惩罚不改
+- 数值出处：Fib 门禁表（2,3,5,8,13,21,34,55,89,144,233,377,610）与 C2 曲线为用户确认项；力量公式字段全部沿用既有（位点/品质档）
+- **死路**：不要为"玩家可达"调大 C2 曲线（原文语境即"顶点少数"）；不要让门禁绕开 `CheckGeneBreakthroughCondition` 另开入口

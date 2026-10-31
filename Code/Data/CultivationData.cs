@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -30,6 +30,7 @@ namespace Code.Data
         private const string K_LAST_YEAR = "ds_last_year";
         private const string K_COOLDOWN_PREFIX = "ds_cd_";
         private const string K_MASTERY = "ds_mastery"; // 能力掌控度 0~100（替代印记系统，符合现代超能体系）
+        private const string K_PACT_CONTROL = "ds_pact_control"; // 超能控制力 0~∞（v0.25.86 《超能协定》门禁口径，不封顶）
         private const string K_GENE_ENERGY_CACHE = "ds_ge_cache"; // 基因能量缓存（年度Tick时计算，战斗时直接读取，减轻性能负担）
         private const string K_LINKAGE_DAMAGE = "ds_link_dmg";   // 基因连锁伤害加成缓存（年度Tick时计算）
         private const string K_LINKAGE_DEFENSE = "ds_link_def";  // 基因连锁防御加成缓存
@@ -766,6 +767,34 @@ namespace Code.Data
         public static void ResetMasteryOnBreakthrough(Actor actor)
         {
             SetMastery(actor, 0f);
+        }
+
+        // ---------- 《超能协定》超能控制力（v0.25.86）----------
+        // 与"能力掌控度"（0~100、突破重置、封顶）不同：控制力是**跨阶位累积、不封顶**的属性，
+        // 门禁口径见 Code.Realm.SuperpowerPact（晋升 n 阶需 C ≥ Fib(n+2)，1 阶免检）。
+
+        /// <summary>获取超能控制力（0~∞，不封顶）</summary>
+        public static float GetPactControl(Actor actor)
+        {
+            if (actor == null || ActorDataAccessor.GetData(actor) == null) return 0f;
+            EnsureCustomDataInitialized(actor);
+            ActorDataAccessor.GetData(actor).custom_data_float.TryGetValue(K_PACT_CONTROL, out float val);
+            return val < 0f ? 0f : val;
+        }
+
+        /// <summary>设置超能控制力（下限 0，不封顶）</summary>
+        public static void SetPactControl(Actor actor, float value)
+        {
+            if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
+            ActorDataAccessor.GetData(actor).custom_data_float[K_PACT_CONTROL] = Mathf.Max(0f, value);
+        }
+
+        /// <summary>增加超能控制力</summary>
+        public static void AddPactControl(Actor actor, float amount)
+        {
+            if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            SetPactControl(actor, GetPactControl(actor) + amount);
         }
 
         // ============================================================

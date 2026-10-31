@@ -28,6 +28,17 @@ namespace Code.Realm
 			if (actor == null || !actor.isAlive()) return false;
 			if (!CultivationData.IsAscended(actor)) return false;
 
+			// 《超能协定》门禁（v0.25.86）：1 阶免检；n≥2 需 超能控制力 ≥ Fib(n+2)。
+			// 原文：「从此超能将分为十三个阶段，再不会有超能者的控制力跟不上无限增长的力量而导致的失控」
+			// 门禁挂在此唯一入口，既有各阶基因表达条件全部保留（本检查为叠加条件）。
+			if (!SuperpowerPact.CheckGate(actor, targetTier))
+			{
+				Code.Core.DSDebug.Verbose("[GeneCultivation] 超能协定门禁未达 " + actor.getName() +
+					" target=" + targetTier + " C=" + SuperpowerPact.GetControl(actor).ToString("F1") +
+					" need=" + SuperpowerPact.GetControlRequirement(targetTier));
+				return false;
+			}
+
 			switch (targetTier)
 			{
 				// === 低境界（1-4阶）：关注单个基因表达层级 ===
