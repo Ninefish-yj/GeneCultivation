@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.8**
+- 当前版本：**v0.26.9**
 
 ---
 
@@ -85,6 +85,13 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.9 — 《超能协定》法典化：独立法典窗口（Shift+P）
+
+- **从图鉴迁出**：`AbilityCodexPanel` 移除「协定」页签——`Tab.Pact` 枚举、`TabNames/TabKeys` 条目、`DrawActiveTabContent`/`DrawLeftInfoPanel` 的 Pact case、`DrawTabPact`/`DrawPactAct` 方法全部删除（7 页签 → 6，零残留）
+- **新增独立法典窗口**：`Code/UI/PactCodexWindow.cs`（ModClass 挂载，Shift+P 开关，可拖动/关闭/滚动，自绘样式与图鉴同源，纯叙事零机制）
+- **内容结构**：标题《超能协定》→ 前言四幕（起源/混乱/协定/秩序，幕名金色 + 原文 + ▸解说）→ 分隔线 → 条款（`pact_article_1..4`：第一条/第二条…金色编号 + 正文）→ 注脚 `pact_note`
+- **本地化**：cz/en 新增 `pact_title`/`pact_articles_title`/`pact_article_1..4`（条款文案沿用已定稿协定叙事词，零新增设定）
+
 ### v0.26.8 — 去掉"链"概念：原版染色体型别承载 + 基因注册进原版基因库
 
 - **承载改为原版染色体型别**（不再有"本质链/机制链"结构）：新增 `GenomeLayout`——本质基因落 `chromosome_medium`（24 位点：位点 1..22 = 22 本质、23 = 超能本源 α、24 = 神创封印位〔虚空〕），机制基因落 `chromosome_small`（18 位点：1..12 = 12 机制，13..18 空置）；位点 = 基因 `Period - 1`
