@@ -74,6 +74,14 @@ namespace Code.Combat.Moves
             else if (hpPct >= 0.012f) level = ImpactLevel.Fluster;                // 轻击：微颤（v0.21.35 0.02→0.012 放宽）
             else return;                                                          // 刮痧不动
 
+            // v0.25.97 击飞抵抗（境界差压制）：强者不被低阶击飞——低阶打出高伤害占比也不再抛离
+            //   （diff>=3 的高阶压制 Launch 保留，那是"高阶打低阶"场景；仅防御者阶位显著高于攻击者时降级）
+            if (level == ImpactLevel.Launch && diff < 3)
+            {
+                if (def >= atk + 2) level = ImpactLevel.Stagger;                                  // 免疫击飞：降为踉跄
+                else if (def >= atk + 1 && UnityEngine.Random.value < 0.5f) level = ImpactLevel.Stagger;  // 半抗：50% 降级
+            }
+
             // 防抖：倍速下 getHit 每帧多次，受击姿态只按真实时间 0.12s 一次触发
             float now = Time.unscaledTime;
             if (_lastHitAt.TryGetValue(victim, out float lastHit) && now - lastHit < HitDebounce) return;

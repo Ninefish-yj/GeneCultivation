@@ -48,6 +48,9 @@ namespace Code.Combat
                 if (__instance != null && CultivationData.IsAscended(__instance))
                     RealmAbilities.AddRage(__instance, 3f);
 
+                // v0.25.97 眩晕抵抗：记录最近攻击者（供 StatusResistPatch 拦截 stunned 时做境界差判定）
+                if (from != null) StatusResistPatch.RecordAttacker(__instance, from);
+
                 // v0.21.11 受击反应（动画语言）：被超能/登神体系攻击命中的单位做身体演出
                 //   （微颤/踉跄/击飞按伤害占比与境界差定档）。仅超能战斗触发——普通单位
                 //   之间的原版伤害不做演出，防止"路人缘"问题（不干扰原版观感）。

@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.25.96**
+- 当前版本：**v0.25.97**
 
 ---
 
@@ -85,6 +85,13 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.25.97 — 眩晕/击飞抵抗（境界差压制）
+
+- **背景**：原著序言无此设定，**用户拍板新增**——强者不应被低阶单位的眩晕/击飞控死（"一个强者竟然会被低阶位的家伙弄死"）
+- **眩晕抵抗**：新增 `StatusResistPatch` 拦截原版 `addStatusEffect("stunned")`，用 getHit 记录的攻击者上下文做境界差判定——目标阶位 ≥ 攻击者+2 → 免疫；+1 → 50% 免疫；同阶/被高阶攻击 → 正常受控
+- **击飞抵抗**：`CombatImpactPose.OnHit` 中 `def ≥ atk+2` → Launch 降级 Stagger（低阶打出高伤害占比也不再抛离强者）；`def ≥ atk+1` → 50% 降级；`diff≥3` 的高阶压制 Launch 保留（那是"高阶打低阶"）
+- **范围**：新增 Code/Combat/StatusResistPatch.cs + AbilityStatusPatch 记录攻击者 + CombatImpactPose 判定；dotnet build 0 error（2 无害 warning）
+
 ### v0.25.96 — 神名词库槽 7~12 质量重写（修正 v0.25.95 批量生成硬伤）
 
 - **问题（v0.25.95 批量生成的缺陷）**：①同域撞词（heal 新旧同名「生息帝君」、data「天机大帝」，跨槽撞词 bulwark 铁壁 / phantom 幻影 / flame 焚天 / impact 崩山 / light 明光 / decay 枯荣 / death 寂灭 等）②现代直白词无神性（力场/场界/意念/念力/算子/符码/藤蔓/草木）③撞宗教·星宿名号（heal 慈航=观音、impact 破军=北斗）④同质化（dream 全带"梦"、curse 全带"咒"）
