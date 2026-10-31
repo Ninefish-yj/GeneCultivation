@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.25.97**
+- 当前版本：**v0.25.98**
 
 ---
 
@@ -85,6 +85,14 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.25.98 — 定身抵抗扩展：眩晕→全部硬控制（冻结/束缚/石化/睡眠）
+
+- **盘点**：模组全部控制类标签最终归到两个原版状态 id——`stunned`（Stun/Knockback/Gravity/Petrify/Sleep/Fear/风雷土）与 `frozen`（Slow/Frost/Frostbite/Entangle/TimeSlow/水）；v0.25.97 只拦了 stunned，**frozen 一系（冻结/束缚/石化/时缓）漏网**
+- **扩展**：`StatusResistPatch` 拦截集合 `stun` → `stun + frozen`，境界差判定不变（目标 ≥ 攻击者+2 免疫 / +1 半抗）
+- **不套用**：伤害/减益类状态（poisoned/burning/diseased/plague/weak/weakened）与纯减速 slow——不致死不控死，保持克制；恐惧 fear 在模组走 stunned 已覆盖
+- **勘误**：修正 AbilityStatusPatch 错误注释"原版无物理击退"（原版 DLL 含 knockback 字段，有击飞行为）
+- **范围**：StatusResistPatch.cs + AbilityStatusPatch.cs 注释；dotnet build 0 error 0 warning
+
 ### v0.25.97 — 眩晕/击飞抵抗（境界差压制）
 
 - **背景**：原著序言无此设定，**用户拍板新增**——强者不应被低阶单位的眩晕/击飞控死（"一个强者竟然会被低阶位的家伙弄死"）

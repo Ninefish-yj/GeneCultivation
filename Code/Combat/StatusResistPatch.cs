@@ -1,5 +1,5 @@
 // ============================================================
-// v0.25.97 眩晕抵抗（境界差压制）
+// v0.25.97~98 定身抵抗（境界差压制）
 // 原著序言无此设定，用户拍板新增：强者不被低阶单位的眩晕控死
 //   —— 目标阶位 ≥ 攻击者阶位+2 → 免疫
 //   —— 目标阶位 ≥ 攻击者阶位+1 → 50% 概率免疫
@@ -24,7 +24,7 @@ namespace Code.Combat
         public AttackerContext(Actor attacker, float time) { Attacker = attacker; Time = time; }
     }
 
-    /// <summary>眩晕抵抗：拦截原版 addStatusEffect，按境界差免疫/半抗 stunned</summary>
+    /// <summary>定身抵抗：拦截原版 addStatusEffect，按境界差免疫/半抗定身类状态（stunned/frozen）</summary>
     [HarmonyPatch(typeof(BaseSimObject), "addStatusEffect")]
     public static class StatusResistPatch
     {
@@ -40,8 +40,11 @@ namespace Code.Combat
         [HarmonyPrefix]
         public static bool Prefix(BaseSimObject __instance, string statusId, float duration, bool addToUI)
         {
-            // 只拦眩晕类状态（stunned / 含 stun 的状态 id）
-            if (statusId == null || statusId.IndexOf("stun", StringComparison.OrdinalIgnoreCase) < 0) return true;
+            // v0.25.98 只拦定身类硬控制（眩晕/冻结/束缚/石化/睡眠等全部归到这俩状态 id）：
+            //   stunned ← Stun/Knockback/Gravity/Petrify/Sleep/Fear/风雷土；frozen ← Slow/Frost/Frostbite/Entangle/TimeSlow/水
+            if (statusId == null ||
+                (statusId.IndexOf("stun", StringComparison.OrdinalIgnoreCase) < 0 &&
+                 statusId.IndexOf("frozen", StringComparison.OrdinalIgnoreCase) < 0)) return true;
             Actor victim = __instance as Actor;
             if (victim == null) return true;
 
