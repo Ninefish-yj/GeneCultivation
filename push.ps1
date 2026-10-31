@@ -10,7 +10,7 @@ param(
     [switch]$Pause
 )
 
-$ErrorActionPreference = 'Continue'
+$env:GC_PUSH_IN_PROGRESS = '1'   # 防 post-commit 钩子递归`r`n$ErrorActionPreference = 'Continue'
 $repo = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $repo
 
