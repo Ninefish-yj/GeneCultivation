@@ -18,6 +18,9 @@
 //   for_generation=true        → 排除在原版随机基因池外（不让模组基因混进原版亚种基因组）
 //   show_in_knowledge_window / can_be_in_book = false（不进原版知识库与图鉴）
 //   show_genepool_nucleobases  = true + generateDNA(稳定种子) → 与原版基因一致的链纹/序列显示
+//   （例外：超能基因 gene_super_source —— v0.26.12 起对齐原版突变基因 mutagenic 的"万能基因"形态：
+//     show_genepool_nucleobases=false → 不显示随机碱基对，改显示锁定/万能序列 "??? ??? ??? ??? ??? ???"；
+//     synergy_sides_always=true → 序列协同四向常开；且不再 generateDNA）
 //
 // 幂等：库内已有该 id 直接跳过；库未就绪（AssetManager 未初始化）则下次调用再试。
 // ============================================================
@@ -98,7 +101,20 @@ namespace Code.Realm.Genome
                     base_stats_meta = new BaseStats()
                 };
                 // 稳定 DNA 序列（同 id 每次一致）：链纹/序列显示与原版基因同观感
-                gene.generateDNA(StableSeed(info.Id));
+                if (info.Id == "gene_super_source")
+                {
+                    // v0.26.12：超能基因（原"超能本源"）与原版突变基因（id=mutagenic，中文名"突变基因"）
+                    // 同为"万能基因"——不生成随机碱基对：show_genepool_nucleobases=false 后
+                    // GeneAsset.getSequence() 走 getLockedSequence()，显示锁定/万能序列
+                    // "??? ??? ??? ??? ??? ???"（与原版 mutagenic 完全一致）；synergy_sides_always=true
+                    // 使序列协同四向常开（原版突变基因特性，编辑器内四向可连）。
+                    gene.show_genepool_nucleobases = false;
+                    gene.synergy_sides_always = true;
+                }
+                else
+                {
+                    gene.generateDNA(StableSeed(info.Id));
+                }
 
                 lib.add(gene);   // add 内部会强制 has_description_1/2 = false，故注册后再置回
                 gene.has_description_1 = true;
