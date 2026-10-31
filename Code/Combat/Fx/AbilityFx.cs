@@ -356,37 +356,38 @@ namespace Code.Combat.Fx
                 Sprite[] glyph = PrototypeFramesFor(def, gIdx);
                 int seed = StableSeed(def.Id);
                 int kind = spec != null ? spec.Kind : 0;
+                // v0.25.83 高品阶分级（冲击环/大场面/尺寸放大共用）
+                int hitTier = Code.Data.CultivationData.GetRealmTier(self);
                 if (glyph != null)
                 {
                     if (kind == 1)
                     {
                         SpawnProjectile(def, self.current_position, pos, scale, tint);
-                        SpawnGlyphBurst(glyph, pos, scale, tint, seed, kind);
+                        SpawnGlyphBurst(glyph, pos, scale, tint, seed, kind, hitTier);
                     }
                     else if (kind == 2)
                     {
                         SpawnField(glyph, pos, scale, tint, seed);
-                        SpawnGlyphBurst(glyph, pos, scale, tint, seed, kind);
+                        SpawnGlyphBurst(glyph, pos, scale, tint, seed, kind, hitTier);
                     }
                     else if (kind == 3)
                     {
                         SpawnSummon(glyph, pos, scale, tint, seed);
-                        SpawnGlyphBurst(glyph, pos, scale, tint, seed, kind);
+                        SpawnGlyphBurst(glyph, pos, scale, tint, seed, kind, hitTier);
                     }
                     else if (kind == 4)
                     {
-                        SpawnGlyphBurst(glyph, pos, scale, tint, seed, kind);
+                        SpawnGlyphBurst(glyph, pos, scale, tint, seed, kind, hitTier);
                         SpawnAttach(glyph, anchor, scale, tint, seed);
                     }
                     else
                     {
-                        SpawnGlyphBurst(glyph, pos, scale, tint, seed, kind);
+                        SpawnGlyphBurst(glyph, pos, scale, tint, seed, kind, hitTier);
                     }
                 }
 
                 // v0.25.83：命中冲击环降频——专属形态已足够辨识，环仅作点缀
                 // （轻击约 45% 出环，7 阶+ 必出保打击感），解决"满屏圈圈"观感。
-                int hitTier = Code.Data.CultivationData.GetRealmTier(self);
                 bool showRing = hitTier >= 7 || UnityEngine.Random.value <= 0.45f;
                 if (showRing)
                 {
@@ -400,6 +401,16 @@ namespace Code.Combat.Fx
                         ring.Color(new Color(tint.r, tint.g, tint.b, 0.85f), new Color(tint.r, tint.g, tint.b, 0f))
                             .Sized(0.59f * scale, 0.23f * scale);
                     }
+                }
+                // v0.25.84 战斗之神级大场面分级：7 阶+ 爆裂环阵 / 10 阶+ 光柱星爆——
+                // 让"战斗之神式"震撼演出在可玩战斗中可见（原 11+/13+ 才触发，普通战斗看不到）
+                if (hitTier >= 10)
+                {
+                    SpawnHeavenBlast(pos, scale, tint, hitTier);
+                }
+                else if (hitTier >= 7)
+                {
+                    SpawnRingBurst(pos, scale, tint, hitTier);
                 }
                 // v0.21.7 高品阶大招电影化（登神 11+ / 真神 13+）：短击停 + 慢动作 + 全屏爆炸波
                 // 纯表现层（HitStop/SlowMo/Shock 扩散环），不碰原版 AI；对应"神级对轰撕裂大地"世界观
@@ -615,7 +626,8 @@ namespace Code.Combat.Fx
                 case "记忆": case "情绪":                              return 12;  // 眼瞳
                 case "召唤": case "猛兽": case "神兽": case "野兽":
                 case "飞禽": case "爬行": case "虫豸": case "动物":
-                case "兽灵": case "巨兽": case "龙裔": case "虫潮":     return 13;  // 爪印
+                case "兽灵": case "巨兽": case "虫潮":     return 13;  // 爪印
+                case "龙裔":                                   return 26;  // v0.25.84 龙影（龙裔专属）
                 case "时间": case "时空": case "空间": case "次元":
                 case "引力": case "速度":                              return 14;  // 沙漏
                 case "睡眠": case "梦境": case "催眠":                 return 15;  // 月牙
@@ -757,7 +769,7 @@ namespace Code.Combat.Fx
         /// 重做为：中心核心闪光（0.14s）+ 8~10 片同形态碎片八方飞散（Vel 径向外抛 +
         /// Spin 高速自旋 + 尺寸收缩 + 专属色淡出）——"异能形态炸开成碎屑"的粒子爆，
         /// 命中处不再存在可辨认的整张图。</summary>
-        private static void SpawnGlyphBurst(Sprite[] glyph, Vector2 pos, float scale, Color tint, int seed, int kind = 0)
+        private static void SpawnGlyphBurst(Sprite[] glyph, Vector2 pos, float scale, Color tint, int seed, int kind = 0, int tier = 0)
         {
             try
             {
@@ -766,6 +778,9 @@ namespace Code.Combat.Fx
                 // 每个异能攻击瞬间形态可辨，不再"20 个火系一个样"
                 float sizeVar = 0.8f + (seed % 4) * 0.175f;   // 4 档：0.8 / 0.975 / 1.15 / 1.325
                 int style = seed % 3;                        // 0=狂放(碎片多) 1=扩散(环大) 2=锐利(线长)
+                // v0.25.84 花里胡哨：演出尺寸随阶位分级放大（1 阶 1.0 → 13 阶 1.65），
+                // 高品阶命中爆明显更大更有压迫感（"战斗之神式大场面"的基础）
+                float tierScale = 1f + Mathf.Min(0.65f, tier * 0.05f);
                 Vector2 center = pos + new Vector2(0f, 0.08f * scale);
                 // ================================================================
                 // v0.21.14 战斗之神式五层命中爆（对齐 Sakuga 打击感层次）：
@@ -776,14 +791,14 @@ namespace Code.Combat.Fx
                 var flash = CombatFxCore.Spawn(CombatFxArt.White, center, 1f / 64f, 0.07f, FxLayer.Top, 40);
                 if (flash != null)
                 {
-                    flash.Sized(0.2f * scale, 0.05f * scale);
+                    flash.Sized(0.2f * scale * tierScale, 0.05f * scale * tierScale);
                     flash.Color(new Color(1f, 1f, 1f, 0.95f), new Color(1f, 1f, 1f, 0f));
                 }
                 // ② Burst 爆星：战斗之神标志性元素（大而短，白→专属色）
                 var burst = CombatFxCore.Spawn(CombatFxArt.Burst, center, 1f / 64f, 0.3f, FxLayer.Over, 38);
                 if (burst != null)
                 {
-                    burst.Sized(0.34f * scale * sizeVar, 0.12f * scale * sizeVar);
+                    burst.Sized(0.34f * scale * sizeVar * tierScale, 0.12f * scale * sizeVar * tierScale);
                     burst.Spin = ((seed % 2 == 0) ? 1f : -1f) * (2.2f + (seed % 3) * 0.4f);
                     burst.Color(new Color(1f, 1f, 1f, 0.95f),
                                 new Color(tint.r, tint.g, tint.b, 0.6f),
@@ -798,7 +813,7 @@ namespace Code.Combat.Fx
                 //       同原版素材级，不是大冰块）。Kind 差异化节奏：
                 //       0 爆发=标准快散 0.4s；2 领域=慢扩 0.55s 且更淡；4 附着=渗入贴体 0.5s 更小。
                 float coreLife = kind == 2 ? 0.55f : (kind == 4 ? 0.5f : 0.4f);
-                float coreW = (kind == 4 ? 0.42f : 0.5f) * scale * sizeVar;
+                float coreW = (kind == 4 ? 0.42f : 0.5f) * scale * sizeVar * tierScale;
                 float coreH = coreW;
                 var core = CombatFxCore.Spawn(glyph, center, 1f / 64f, coreLife, FxLayer.Top, 39);
                 if (core != null)
@@ -808,6 +823,22 @@ namespace Code.Combat.Fx
                     float coreAlpha = kind == 2 ? 0.5f : 0.9f;
                     core.Color(new Color(tint.r, tint.g, tint.b, coreAlpha),
                                new Color(tint.r, tint.g, tint.b, 0f));
+                }
+                // v0.25.84 花哨复合装饰：核心外圈旋转符文环 + 双星芒（对齐战斗之神式复杂图案）
+                var decoRing = CombatFxCore.Spawn(CombatFxArt.RuneRing, center, 1f / 64f, 0.42f, FxLayer.Top, 30);
+                if (decoRing != null)
+                {
+                    decoRing.Sized(0.78f * scale * tierScale, 0.78f * scale * tierScale);
+                    decoRing.Spin = ((seed % 2 == 0) ? 1f : -1f) * (1.6f + (seed % 3) * 0.5f);
+                    decoRing.Color(new Color(1f, 1f, 1f, 0.55f), new Color(tint.r, tint.g, tint.b, 0f));
+                }
+                var decoStar = CombatFxCore.Spawn(CombatFxArt.HitStars[seed % CombatFxArt.HitStars.Length],
+                    center, 1f / 64f, 0.4f, FxLayer.Top, 32);
+                if (decoStar != null)
+                {
+                    decoStar.Sized(0.1f * scale * tierScale, 0.05f * scale * tierScale);
+                    decoStar.Spin = 3f;
+                    decoStar.Color(new Color(1f, 1f, 1f, 0.9f), new Color(tint.r, tint.g, tint.b, 0.5f));
                 }
                 // ④ 小星飞散：HitStars 4~6 颗随机方向（短命点缀，同战斗之神 punch stars）
                 int stars = 4 + (seed % 3);
@@ -867,6 +898,77 @@ namespace Code.Combat.Fx
         /// <summary>全屏爆炸波：大扩散冲击环（登神+大招电影化）。
         /// Shocks[0] 帧宽 64，世界宽 = px×64×size；px 取 1/64 → 宽 = size 世界单位。
         /// 真神 6×scale≈2.6 世界单位、登神 3.6×scale≈1.6，明显大于命中环(0.35)的"掀地"级演出。</summary>
+        /// <summary>v0.25.84 战斗之神级·爆裂环阵（7 阶+）：双环扩散 + 8 星爆 + 速度线雨。</summary>
+        private static void SpawnRingBurst(Vector2 pos, float scale, Color tint, int tier)
+        {
+            try
+            {
+                Vector2 c = pos + new Vector2(0f, 0.08f * scale);
+                for (int r = 0; r < 2; r++)
+                {
+                    var ring = CombatFxCore.Spawn(CombatFxArt.Rings[r % CombatFxArt.Rings.Length],
+                        c, 1f / 64f, 0.45f + r * 0.12f, FxLayer.Over, 29);
+                    if (ring == null) continue;
+                    ring.Sized((0.9f + r * 0.55f) * scale, (0.32f + r * 0.16f) * scale);
+                    ring.Color(new Color(1f, 1f, 1f, 0.8f), new Color(tint.r, tint.g, tint.b, 0f));
+                }
+                for (int i = 0; i < 8; i++)
+                {
+                    float ang = i * Mathf.PI * 2f / 8f + ((StableSeed("rb" + i) % 360) * Mathf.Deg2Rad);
+                    var st = CombatFxCore.Spawn(CombatFxArt.HitStars[i % CombatFxArt.HitStars.Length],
+                        c, 1f / 64f, 0.5f, FxLayer.Top, 40);
+                    if (st == null) continue;
+                    st.Sized(0.07f * scale, 0.03f * scale);
+                    st.Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * (3f + tier * 0.3f), 0f, 2f, 0f);
+                    st.Color(tint);
+                }
+                for (int i = 0; i < 4; i++)
+                {
+                    float ang = ((StableSeed("rl" + i) % 360) * Mathf.Deg2Rad);
+                    var ln = CombatFxCore.Spawn(CombatFxArt.Slash, c, 1f / 64f, 0.25f, FxLayer.Over, 31);
+                    if (ln == null) continue;
+                    ln.Sized(0.5f * scale, 0.02f * scale);
+                    ln.Rot = ang * Mathf.Rad2Deg;
+                    ln.Color(new Color(1f, 1f, 1f, 0.7f), new Color(tint.r, tint.g, tint.b, 0f));
+                }
+            }
+            catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[AbilityFx] RingBurst: " + dsEx.Message); }
+        }
+
+        /// <summary>v0.25.84 战斗之神级·光柱星爆（10 阶+）：冲天光柱 + 全屏环 + 星雨，大场面。</summary>
+        private static void SpawnHeavenBlast(Vector2 pos, float scale, Color tint, int tier)
+        {
+            try
+            {
+                Vector2 c = pos + new Vector2(0f, 0.2f * scale);
+                var col = CombatFxCore.Spawn(CombatFxArt.HolyLight, c, 1f / 64f, 0.6f, FxLayer.Over, 28);
+                if (col != null)
+                {
+                    col.Sized(0.4f * scale, 2.6f * scale * (1f + tier * 0.05f));
+                    col.Color(new Color(1f, 1f, 1f, 0.9f), new Color(tint.r, tint.g, tint.b, 0.55f),
+                              new Color(tint.r, tint.g, tint.b, 0f));
+                }
+                var wring = CombatFxCore.Spawn(CombatFxArt.Rings[0], pos, 1f / 64f, 0.7f, FxLayer.Over, 27);
+                if (wring != null)
+                {
+                    wring.Sized(2.2f * scale, 0.12f * scale);
+                    wring.Color(new Color(1f, 1f, 1f, 0.75f), new Color(tint.r, tint.g, tint.b, 0f));
+                }
+                for (int i = 0; i < 12; i++)
+                {
+                    float ang = i * Mathf.PI * 2f / 12f;
+                    float dist = 0.3f + (i % 4) * 0.16f;
+                    var st = CombatFxCore.Spawn(CombatFxArt.HitStars[i % CombatFxArt.HitStars.Length],
+                        pos + new Vector2(Mathf.Cos(ang) * dist * scale, 0.08f * scale + Mathf.Sin(ang) * dist * scale),
+                        1f / 64f, 0.5f, FxLayer.Top, 40);
+                    if (st == null) continue;
+                    st.Sized(0.05f * scale, 0.025f * scale);
+                    st.Color(new Color(1f, 1f, 1f, 0.9f), new Color(tint.r, tint.g, tint.b, 0.6f));
+                }
+            }
+            catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[AbilityFx] HeavenBlast: " + dsEx.Message); }
+        }
+
         private static void SpawnShockWave(Vector2 pos, float worldWidth, Color tint)
         {
             if (CombatFxArt.Shocks == null || CombatFxArt.Shocks.Length == 0) return;

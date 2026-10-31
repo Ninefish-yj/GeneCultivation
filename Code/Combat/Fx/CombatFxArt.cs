@@ -1316,6 +1316,72 @@ namespace Code.Combat.Fx
         }
 
         /// <summary>主形态分发（按 PrototypeFx 主标签索引）。</summary>
+        /// <summary>v0.25.84 龙影：侧龙头轮廓（吻/颅/颈/下颌）+ 双角 + 鬃毛 + 眼 + 獠牙。</summary>
+        private static float GlyphDragonAt(int x, int y, int w, int h, int seed)
+        {
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float a = 0f;
+            // 侧龙头闭合轮廓
+            a = Mathf.Max(a, SegGlow(x, y, cx - 18f, cy + 4f, cx - 5f, cy - 12f, 4.5f));  // 吻上部
+            a = Mathf.Max(a, SegGlow(x, y, cx - 5f, cy - 12f, cx + 3f, cy - 21f, 4.5f));  // 颅顶
+            a = Mathf.Max(a, SegGlow(x, y, cx + 3f, cy - 21f, cx + 15f, cy + 2f, 4f));    // 后颈
+            a = Mathf.Max(a, SegGlow(x, y, cx + 15f, cy + 2f, cx - 15f, cy + 6f, 3.5f));  // 下颌
+            // 双角后仰
+            a = Mathf.Max(a, SegGlow(x, y, cx - 2f, cy - 19f, cx - 10f, cy - 28f, 2.5f));
+            a = Mathf.Max(a, SegGlow(x, y, cx + 5f, cy - 20f, cx - 3f, cy - 30f, 2.5f));
+            // 鬃毛放射（3~4 根）
+            int mane = 3 + (seed % 2);
+            for (int i = 0; i < mane; i++)
+            {
+                float ex = cx + 18f + i * 4f, ey = cy - 2f - i * 7f;
+                a = Mathf.Max(a, SegGlow(x, y, cx + 13f, cy - 2f, ex, ey, 2.2f));
+            }
+            // 眼（横亮线）与獠牙
+            a = Mathf.Max(a, SegGlow(x, y, cx - 9f, cy - 2f, cx - 5f, cy - 2f, 1.6f));
+            a = Mathf.Max(a, SegGlow(x, y, cx - 13f, cy + 5f, cx - 11f, cy + 12f, 1.8f));
+            return Mathf.Clamp01(a);
+        }
+
+        /// <summary>v0.25.84 花里胡哨装饰层：主形态外围按 seed 叠 芒刺环 / 四角饰 / 星芒边，
+        /// 让专属图元从"单符号"变成"复合华丽图案"（对齐战斗之神式复杂装饰观感）。</summary>
+        private static float DecoLayer(int x, int y, int w, int h, int seed)
+        {
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            int style = seed % 3;
+            float a = 0f;
+            if (style == 0)
+            {
+                // 芒刺环：8 根径向短刃围核心
+                for (int i = 0; i < 8; i++)
+                {
+                    float ang = i * Mathf.PI * 2f / 8f + (seed % 7) * 0.11f;
+                    float bx = cx + Mathf.Cos(ang) * 16f, by = cy + Mathf.Sin(ang) * 16f;
+                    float ex = cx + Mathf.Cos(ang) * 25f, ey = cy + Mathf.Sin(ang) * 25f;
+                    a = Mathf.Max(a, SegGlow(x, y, bx, by, ex, ey, 1.6f));
+                }
+            }
+            else if (style == 1)
+            {
+                // 四角饰：对角线对称短刃（X 形芒）
+                a = Mathf.Max(a, SegGlow(x, y, cx - 24f, cy - 24f, cx - 13f, cy - 13f, 2.2f));
+                a = Mathf.Max(a, SegGlow(x, y, cx + 13f, cy + 13f, cx + 24f, cy + 24f, 2.2f));
+                a = Mathf.Max(a, SegGlow(x, y, cx + 24f, cy - 24f, cx + 13f, cy - 13f, 2.2f));
+                a = Mathf.Max(a, SegGlow(x, y, cx - 13f, cy + 13f, cx - 24f, cy + 24f, 2.2f));
+            }
+            else
+            {
+                // 星芒边：外圈 6 个短亮星点（稀疏）
+                for (int i = 0; i < 6; i++)
+                {
+                    if (Hash(x, y, seed + i * 13, 0.4f) < 0.5f) continue;
+                    float ang = i * Mathf.PI * 2f / 6f;
+                    float px = cx + Mathf.Cos(ang) * 23f, py = cy + Mathf.Sin(ang) * 23f;
+                    a = Mathf.Max(a, SegGlow(x, y, px, py - 2f, px, py + 2f, 1.8f));
+                }
+            }
+            return a;
+        }
+
         private static float GlyphMain(int x, int y, int w, int h, int idx, int seed)
         {
             switch (idx)
@@ -1346,6 +1412,7 @@ namespace Code.Combat.Fx
                 case 23: return GlyphShieldAt(x, y, w, h, seed);      // 护盾/反射/元素抗
                 case 24: return GlyphVineAt(x, y, w, h, seed);        // 自然/藤蔓
                 case 25: return GlyphPrismAt(x, y, w, h, seed);       // 结晶/土
+                case 26: return GlyphDragonAt(x, y, w, h, seed);      // v0.25.84 龙影（龙裔/神兽/巨兽）
                 default: return GlyphStarAt(x, y, w, h, seed);
             }
         }
@@ -1376,6 +1443,8 @@ namespace Code.Combat.Fx
                         float a = GlyphMain(x, y, S, S, mainIdx, idHash);
                         if (subIdx >= 0)
                             a = Mathf.Max(a, GlyphSub(x, y, S, S, subIdx, idHash) * 0.55f);
+                        // v0.25.84 花哨装饰层：主形态外围叠加（弱化 0.5，不喧宾夺主）
+                        a = Mathf.Max(a, DecoLayer(x, y, S, S, idHash) * 0.5f);
                         if (tier >= 7) a = Mathf.Clamp01(a * 1.15f);
                         baseA[y * S + x] = a;
                     }
