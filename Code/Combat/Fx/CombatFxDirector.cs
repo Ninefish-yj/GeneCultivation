@@ -68,10 +68,10 @@ namespace Code.Combat.Fx
                 // v0.18.91：技能释放从单位身体中心爆开（脚底+0.17），原贴脚底/悬头顶
                 pos.y += 0.17f;
                 Color c = TierColor(tier);
-                // 中心光斑（快速收缩；px=0.08×帧宽21→1.68×size，目标 0.8→0.3 世界单位）
+                // 中心光斑（快速收缩；px=0.08×帧宽21→1.68×size，目标 1.6→0.6 世界单位，v0.26.18 ×2）
                 CombatFxCore.Spawn(CombatFxArt.Burst, pos, 0.08f, 0.25f, FxLayer.Over, 30)
-                    .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.1f, 0.06f);
-                // 命中星 2-3 颗（旋转发散；px=0.1×帧宽17→1.7×size，目标 0.5→0.2）
+                    .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.2f, 0.12f);
+                // 命中星 2-3 颗（旋转发散；px=0.1×帧宽17→1.7×size，目标 1.0→0.4，v0.26.18 ×2）
                 int stars = 2 + Mathf.Min(1, tier / 6);
                 for (int i = 0; i < stars; i++)
                 {
@@ -79,10 +79,10 @@ namespace Code.Combat.Fx
                     float spd = UnityEngine.Random.Range(4f, 9f);
                     CombatFxCore.Spawn(CombatFxArt.HitStars[UnityEngine.Random.Range(0, CombatFxArt.HitStars.Length)],
                         pos, 0.1f, 0.4f, FxLayer.Top, 40)
-                        .Color(c).Sized(0.029f, 0.012f)
+                        .Color(c).Sized(0.058f, 0.024f)
                         .Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * spd, 0f, 2f, 0f);
                 }
-                // 火花迸发（数量随境界；px=0.1×帧宽9→0.9×size，目标 0.35→0.15）
+                // 火花迸发（数量随境界；px=0.1×帧宽9→0.9×size，目标 0.7→0.3，v0.26.18 ×2）
                 int sparks = 3 + Mathf.Min(6, tier / 2);
                 for (int i = 0; i < sparks; i++)
                 {
@@ -92,7 +92,7 @@ namespace Code.Combat.Fx
                     CombatFxCore.Spawn(CombatFxArt.Sparks[UnityEngine.Random.Range(0, CombatFxArt.Sparks.Length)],
                         pos, 0.1f, life, FxLayer.Top, 45)
                         .Color(c, new Color(c.r, c.g, c.b, 0f))
-                        .Sized(0.01f, 0.005f)
+                        .Sized(0.02f, 0.01f)
                         .Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * spd, UnityEngine.Random.Range(1f, 3f), 1.5f, 0f);
                 }
                 CombatFxSound.Play(tier >= 6 ? CombatFxSound.Powerup : CombatFxSound.Whoosh, pos);
@@ -135,7 +135,7 @@ namespace Code.Combat.Fx
                 // v0.21.18：跟随浮空高度——人被击飞抛上天，命中火花/星星打在天上（空中连击的"在天上打"）
                 pos.y += 0.17f + Code.Combat.Moves.CombatImpactPose.AirOffsetY(victim);
                 Color c = new Color(1f, 0.9f, 0.55f);
-                // 命中星（低伤害 1 颗，高伤害 2 颗；px=0.1×帧宽17→1.7×size，目标 0.4→0.18）
+                // 命中星（低伤害 1 颗，高伤害 2 颗；px=0.1×帧宽17→1.7×size，目标 0.8→0.36，v0.26.18 ×2）
                 // v0.21.18 空中连击（浮空对拼）时星星 2→3：连击更狠
                 int stars = scale > 0.4f ? 2 : 1;
                 if (Code.Combat.Moves.CombatImpactPose.IsAirborne(victim)) stars = 3;
@@ -143,10 +143,10 @@ namespace Code.Combat.Fx
                 {
                     float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
                     CombatFxCore.Spawn(CombatFxArt.HitStars[stars - 1], pos, 0.1f, 0.3f, FxLayer.Top, 40)
-                        .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.024f, 0.011f)
+                        .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.048f, 0.022f)
                         .Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * 6f, 0f, 2f, 0f);
                 }
-                // 火花（低伤害 1-2 颗，规模线性；px=0.1×帧宽9→0.9×size，目标 0.33→0.15）
+                // 火花（低伤害 1-2 颗，规模线性；px=0.1×帧宽9→0.9×size，目标 0.66→0.3，v0.26.18 ×2）
                 int sparks = 1 + (int)(scale * 6f);
                 for (int i = 0; i < sparks; i++)
                 {
@@ -154,10 +154,10 @@ namespace Code.Combat.Fx
                     float spd = UnityEngine.Random.Range(3f, 6f + scale * 6f);
                     CombatFxCore.Spawn(CombatFxArt.Sparks[UnityEngine.Random.Range(0, CombatFxArt.Sparks.Length)],
                         pos, 0.1f, UnityEngine.Random.Range(0.15f, 0.4f), FxLayer.Top, 45)
-                        .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.01f, 0.005f)
+                        .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.02f, 0.01f)
                         .Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * spd, UnityEngine.Random.Range(1f, 3f), 1.5f, 0f);
                 }
-                // 大伤害追加碎石 + 击停（px=0.09×帧宽11→0.99×size，目标 0.5→0.28）
+                // 大伤害追加碎石 + 击停（px=0.09×帧宽11→0.99×size，目标 1.0→0.56，v0.26.18 ×2）
                 if (damage >= 800f)
                 {
                     for (int i = 0; i < 3 + (int)(scale * 3f); i++)
@@ -166,7 +166,7 @@ namespace Code.Combat.Fx
                         float spd = UnityEngine.Random.Range(2f, 5f);
                         CombatFxCore.Spawn(CombatFxArt.Debris[UnityEngine.Random.Range(0, CombatFxArt.Debris.Length)],
                             pos, 0.09f, UnityEngine.Random.Range(0.25f, 0.5f), FxLayer.Top, 46)
-                            .Color(new Color(0.75f, 0.7f, 0.55f)).Sized(0.05f, 0.028f)
+                            .Color(new Color(0.75f, 0.7f, 0.55f)).Sized(0.1f, 0.056f)
                             .Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * spd, UnityEngine.Random.Range(2f, 5f), 1f, 6f);
                     }
                     CombatFxHitStop.Request(pos, Mathf.Min(0.22f, 0.05f + damage / 40000f));
@@ -437,28 +437,28 @@ namespace Code.Combat.Fx
                 EnsureArt();
                 if (!CanFull(pos)) return;
                 if (radius < 0.5f) radius = 0.5f;
-                // 中心光斑（快速扩散淡出）
+                // 中心光斑（快速扩散淡出；v0.26.18 ×2）
                 CombatFxCore.Spawn(CombatFxArt.Burst, pos, 0.08f, 0.5f, FxLayer.Behind, 3)
                     .Color(new Color(c.r, c.g, c.b, 0.4f), new Color(c.r, c.g, c.b, 0f))
-                    .Sized(0.19f, radius * 0.056f);
-                // 符文环 2 波（旋转扩散）
+                    .Sized(0.38f, radius * 0.112f);
+                // 符文环 2 波（旋转扩散；v0.26.18 环径 ×2 = 范围圈放大 1 倍）
                 for (int w = 0; w < 2; w++)
                 {
                     var ring = CombatFxCore.Spawn(CombatFxArt.RuneRing, pos, 0.09f, 0.65f, FxLayer.Over, 26);
                     if (ring == null) continue;
-                    ring.Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(radius * 0.22f, radius * 0.26f);
+                    ring.Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(radius * 0.44f, radius * 0.52f);
                     ring.Rot = w * 15f;
                     ring.Spin = 30f;
                 }
-                // 圆周 4 根光柱（Blade 竖条，半透明）
+                // 圆周 4 根光柱（Blade 竖条，半透明；v0.26.18 外移+加粗 ×2）
                 for (int i = 0; i < 4; i++)
                 {
                     float a = 45f + i * 90f;
-                    Vector2 bp = pos + new Vector2(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad)) * radius * 0.62f;
+                    Vector2 bp = pos + new Vector2(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad)) * radius * 1.24f;
                     var beam = CombatFxCore.Spawn(CombatFxArt.Blade, bp, 0.08f, 0.7f, FxLayer.Behind, 4);
                     if (beam == null) continue;
                     beam.Color(new Color(c.r, c.g, c.b, 0.32f), new Color(c.r, c.g, c.b, 0f))
-                             .Sized(radius * 0.06f, radius * 0.02f);
+                             .Sized(radius * 0.12f, radius * 0.04f);
                     beam.Rot = a;                                    // Blade 横向 → 旋转成竖/斜光柱
                 }
                 CombatFxSound.Play(CombatFxSound.Powerup, pos);
