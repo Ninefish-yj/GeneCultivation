@@ -1,6 +1,6 @@
 // ============================================================
-// 异能效果引擎（v0.17.0 新增系统）
-// 单一职责：按单位异能（ds_prototype）的主/副标签执行真实战斗效果。
+// 超能效果引擎（v0.17.0 新增系统）
+// 单一职责：按单位超能（ds_prototype）的主/副标签执行真实战斗效果。
 // 由 AbilityStatusPatch（Actor.getHit）调用：
 //   - OnAttack：攻击命中后触发攻击标签（Burn/Slow/Stun/Poison/Chain/Lifesteal/Crit/Heal）
 //   - OnDefend：受击时生效防守标签（Shield/Dodge）
@@ -50,7 +50,7 @@ namespace Code.Realm.Prototype
             }
             catch (System.Exception dsEx)
             {
-                DSDebug.Verbose("[GeneCultivation] 异能攻击效果异常: " + dsEx.Message);
+                DSDebug.Verbose("[GeneCultivation] 超能攻击效果异常: " + dsEx.Message);
             }
         }
 
@@ -88,7 +88,7 @@ namespace Code.Realm.Prototype
                     {
                         damage = 0f;
                         PrototypeFx.PlayDefendFx(defender, dodgeTag);   // v0.18.28 闪避/分身/瞬移特效
-                        DSDebug.Verbose("[GeneCultivation] " + defender.getName() + " 异能闪避！");
+                        DSDebug.Verbose("[GeneCultivation] " + defender.getName() + " 超能闪避！");
                         // 分身：免伤后回敬攻击者伤害（v0.18.24）
                         if (dodgeTag == PrototypeTag.Clone && attacker != null && attacker.isAlive())
                         {
@@ -130,7 +130,7 @@ namespace Code.Realm.Prototype
                     {
                         PrototypeFx.PlayDefendFx(defender, counterTag);   // v0.18.28 磁力/震动/声波反击特效
                         try { DSStatusManager.SafeAddStatusEffect(attacker, "stunned", 2f); }
-                        catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 异能反击附加状态异常: " + dsEx.Message); }
+                        catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 超能反击附加状态异常: " + dsEx.Message); }
                     }
                 }
                 // 元素抗性：受击减伤（v0.18.24，元素/异常攻击抗性）
@@ -185,7 +185,7 @@ namespace Code.Realm.Prototype
             }
             catch (System.Exception dsEx)
             {
-                DSDebug.Verbose("[GeneCultivation] 异能防御效果异常: " + dsEx.Message);
+                DSDebug.Verbose("[GeneCultivation] 超能防御效果异常: " + dsEx.Message);
             }
         }
 
@@ -335,7 +335,7 @@ namespace Code.Realm.Prototype
                     TryAddStatus(attacker, target, "poisoned", tag, 4f, multiplier, 0.06f); // 暗影侵蚀
                     TryLifesteal(attacker, tag, damage);
                     break;
-                // ---- v0.20.0 6 新机制标签（大众认知异能重构）----
+                // ---- v0.20.0 6 新机制标签（大众认知超能重构）----
                 case PrototypeTag.Aura:
                 case PrototypeTag.Buff:
                     TryAddStatus(attacker, attacker, "powerup", tag, 5f, multiplier, 0.05f); // 光环/强化：自身获得力量增益
@@ -350,7 +350,7 @@ namespace Code.Realm.Prototype
                     break;
             }
 
-            // v0.18.28 异能视觉特效：命中目标位置播放原版粒子（35% 出镜率，防每击刷屏）
+            // v0.18.28 超能视觉特效：命中目标位置播放原版粒子（35% 出镜率，防每击刷屏）
             PrototypeFx.PlayAttackFx(attacker, target, tag);
         }
 
@@ -377,7 +377,7 @@ namespace Code.Realm.Prototype
             if (UnityEngine.Random.value < critChance)
             {
                 damage *= 2f;
-                DSDebug.Verbose("[GeneCultivation] " + attacker.getName() + " 异能暴击！伤害×2");
+                DSDebug.Verbose("[GeneCultivation] " + attacker.getName() + " 超能暴击！伤害×2");
             }
         }
 
@@ -412,7 +412,7 @@ namespace Code.Realm.Prototype
                 float newHp = Mathf.Min(maxHp, curHp + amount);
                 data.health = (int)newHp;
             }
-            catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 异能治疗异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 超能治疗异常: " + dsEx.Message); }
         }
 
         /// <summary>
@@ -491,10 +491,10 @@ namespace Code.Realm.Prototype
                     target.getHit(curHp, false, AttackType.Other, attacker,
                         pSkipIfShake: false, pMetallicWeapon: false, pCheckDamageReduction: false);
                     PrototypeFx.PlayAttackFx(attacker, target, tag, force: true);   // v0.18.28 斩杀必现死神特效
-                    DSDebug.Verbose("[GeneCultivation] " + attacker.getName() + " 异能斩杀: " + target.getName());
+                    DSDebug.Verbose("[GeneCultivation] " + attacker.getName() + " 超能斩杀: " + target.getName());
                 }
             }
-            catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 异能致死异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 超能致死异常: " + dsEx.Message); }
         }
 
         /// <summary>治疗他人：攻击概率治愈半径内友军（含自身）（v0.18.24）</summary>
@@ -524,7 +524,7 @@ namespace Code.Realm.Prototype
                         TryHeal(ally, healAmount * 0.5f);
                 }
             }
-            catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 异能治疗友军异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 超能治疗友军异常: " + dsEx.Message); }
         }
 
         /// <summary>反弹：受击概率反弹伤害给攻击者（带递归防护，防双反弹死循环）（v0.18.24）</summary>
@@ -546,11 +546,11 @@ namespace Code.Realm.Prototype
                 {
                     attacker.getHit(reflect, false, AttackType.Other, defender,
                         pSkipIfShake: false, pMetallicWeapon: false, pCheckDamageReduction: true);
-                    DSDebug.Verbose("[GeneCultivation] " + defender.getName() + " 异能反弹: " + attacker.getName());
+                    DSDebug.Verbose("[GeneCultivation] " + defender.getName() + " 超能反弹: " + attacker.getName());
                 }
                 finally { _chainProcessing.Remove(defenderId); }
             }
-            catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 异能反弹异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 超能反弹异常: " + dsEx.Message); }
         }
 
         /// <summary>吸能：攻击概率汲取目标能量并回血（v0.20.0，联动能量系统）</summary>
@@ -574,9 +574,9 @@ namespace Code.Realm.Prototype
                 // 吸能回血
                 float healAmount = damage * def.Strength;
                 if (healAmount > 1f) TryHeal(attacker, healAmount);
-                DSDebug.Verbose("[GeneCultivation] " + attacker.getName() + " 异能吸能: " + target.getName());
+                DSDebug.Verbose("[GeneCultivation] " + attacker.getName() + " 超能吸能: " + target.getName());
             }
-            catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 异能吸能异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 超能吸能异常: " + dsEx.Message); }
         }
 
         /// <summary>反射：受击概率全额反射伤害给攻击者（v0.20.0，护体反伤；比 Thorns 比例更高）</summary>
@@ -598,11 +598,11 @@ namespace Code.Realm.Prototype
                 {
                     attacker.getHit(reflect, false, AttackType.Other, defender,
                         pSkipIfShake: false, pMetallicWeapon: false, pCheckDamageReduction: true);
-                    DSDebug.Verbose("[GeneCultivation] " + defender.getName() + " 异能反射: " + attacker.getName());
+                    DSDebug.Verbose("[GeneCultivation] " + defender.getName() + " 超能反射: " + attacker.getName());
                 }
                 finally { _chainProcessing.Remove(defenderId); }
             }
-            catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 异能反射异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 超能反射异常: " + dsEx.Message); }
         }
 
         /// <summary>净化：清除自身负面状态（原版状态移除，v0.18.24）</summary>
@@ -624,9 +624,9 @@ namespace Code.Realm.Prototype
                     }
                     catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 净化移除状态异常: " + dsEx.Message); }
                 }
-                DSDebug.Verbose("[GeneCultivation] " + actor.getName() + " 异能净化负面状态");
+                DSDebug.Verbose("[GeneCultivation] " + actor.getName() + " 超能净化负面状态");
             }
-            catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 异能净化异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 超能净化异常: " + dsEx.Message); }
         }
     }
 }

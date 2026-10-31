@@ -14,11 +14,11 @@ namespace Code.Realm
     /// </summary>
     public enum GeneUnlockType
     {
-        EnergyThreshold,        // 异能能量达到阈值
+        EnergyThreshold,        // 超能能量达到阈值
         ContinuousCultivation,  // 连续修炼年数
         CombatKills,            // 战斗击杀数
         CombatDefense,          // 战斗承受攻击数
-        AbilityUses,            // 异能使用次数
+        AbilityUses,            // 超能使用次数
         LowCorruption,          // 低失控指数持续年数
         AgeRequirement,         // 年龄要求
         DeepEnlightenment,      // 深度觉醒次数
@@ -116,11 +116,11 @@ namespace Code.Realm
             //  48个基础基因基因图谱
             // 共56个基因（8条染色体×7层表达）
             //  每个基因自带解锁条件与效果配置（ElementDef）
-            //  基因组合可以产生各种异能效果（ElementCombinationSystem）
+            //  基因组合可以产生各种超能效果（ElementCombinationSystem）
             // 
 
             // 
-            //  中心节点：基因觉醒（所有异能的起点）
+            //  中心节点：基因觉醒（所有超能的起点）
             // 
             AddNode(MakeNode("gene_center_awakening", 0, UILocalization.Get("graph_gene_awakening_title"), "Gene Awakening",
                 UILocalization.Get("graph_gene_awakening_desc"), "The dormant ability gene begins to awaken, the origin of all abilities",

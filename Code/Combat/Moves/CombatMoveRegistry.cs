@@ -1,7 +1,7 @@
 // ============================================================
 // 招式注册表（v0.21.0）
 // 所有世界观招式的唯一数据源（单一职责：数据与匹配）。
-// 招式与异能标签的对应关系集中在这里，AI 只问"该用哪招"。
+// 招式与超能标签的对应关系集中在这里，AI 只问"该用哪招"。
 // 名称全部为超神机械师世界观原创（无撞名 Combat Gods 招式）。
 // ============================================================
 using System.Collections.Generic;
@@ -13,7 +13,7 @@ namespace Code.Combat.Moves
     {
         private static readonly List<CombatMove> _all = new List<CombatMove>();
 
-        /// <summary>异能标签 → 最贴合的招式（数据驱动匹配表）。</summary>
+        /// <summary>超能标签 → 最贴合的招式（数据驱动匹配表）。</summary>
         private static readonly Dictionary<string, string> _tagToMove = new Dictionary<string, string>();
 
         /// <summary>全部招式（只读）。</summary>
@@ -159,7 +159,7 @@ namespace Code.Combat.Moves
                 .WithChoreo(PoseVariation.Flow, FxRhythm.Single, HitFeel.Hard));
             CombatMove cmPsychicGrip = Get("mv_psychic_grip");
             if (cmPsychicGrip != null) cmPsychicGrip.IsGrapple = true;
-            // 反震系：防御异能受击时弹开攻击并反伤
+            // 反震系：防御超能受击时弹开攻击并反伤
             Register(new CombatMove("mv_light_reflect", "格挡反击", MoveWeight.Heavy, MoveKind.Buff,
                 MoveTerrain.None, 7, 11f,
                 "正面格挡后立刻反击弹开攻击者——防反实战动作（光明系圣光护体）。", "Light", "Shield", "Buff")
@@ -173,7 +173,7 @@ namespace Code.Combat.Moves
             CombatMove cmGravityWarp = Get("mv_gravity_warp");
             if (cmGravityWarp != null) cmGravityWarp.IsCounter = true;
 
-            // ---- v0.21.35 通用格斗招扩充：现实格斗逻辑（近战系异能选招不再走兜底）----
+            // ---- v0.21.35 通用格斗招扩充：现实格斗逻辑（近战系超能选招不再走兜底）----
             // 挑空/倒地/震慑三态闭环：勾拳挑空→飞踢追击→扫堂腿绊倒→背摔压制。
             // 命名全部为现实格斗术语（刺拳/摆拳/勾拳/扫堂腿/侧踢/回旋踢/肩撞/背摔/头槌/推掌），
             // 与「战斗之神」招式名（BlurDash/CrescentFang 等）无撞名；全程序化零素材。
@@ -261,11 +261,11 @@ namespace Code.Combat.Moves
             // ---- v0.21.36 防御/状态系招式补全：堵住"0命中走兜底"缺口 ----
             // 上轮统计：Poison/Stun/Blessing/Dodge/Invisibility/Sleep/Petrify/Vibration/
             // Mark/ManaDrain/Weakness/ArmorBreak/Clone 主标签无任何招式覆盖，
-            // 对应异能（毒/麻痹/睡眠/石化/幻隐/震/标记/吸能系几十个）选招只能靠副标签或风镰兜底。
+            // 对应超能（毒/麻痹/睡眠/石化/幻隐/震/标记/吸能系几十个）选招只能靠副标签或风镰兜底。
             // 本批用现实武术术语补齐，13 个缺口标签全部有招式可命。
             Register(new CombatMove("mv_poison_palm", "淬毒掌", MoveWeight.Light, MoveKind.Slash,
                 MoveTerrain.None, 2, 3.5f,
-                "掌中蕴毒，中者蚀骨——毒系异能贴身近战（淬毒/破甲/虚弱）。",
+                "掌中蕴毒，中者蚀骨——毒系超能贴身近战（淬毒/破甲/虚弱）。",
                 "Poison", "ArmorBreak", "Weakness")
                 .WithChoreo(PoseVariation.Stealth, FxRhythm.Single, HitFeel.Soft));
             CombatMove cmPoison = Get("mv_poison_palm");
@@ -390,7 +390,7 @@ namespace Code.Combat.Moves
             return null;
         }
 
-        /// <summary>按异能标签选招式：标签命中越多越优先；同级取更重的一招。</summary>
+        /// <summary>按超能标签选招式：标签命中越多越优先；同级取更重的一招。</summary>
         public static CombatMove PickForTags(IEnumerable<PrototypeTag> tags, int tier)
         {
             CombatMove best = null;
@@ -415,7 +415,7 @@ namespace Code.Combat.Moves
             return best;
         }
 
-        /// <summary>按异能 id 选招式（查该异能的标签组合）。</summary>
+        /// <summary>按超能 id 选招式（查该超能的标签组合）。</summary>
         public static CombatMove PickForAbility(PrototypeDef def)
         {
             if (def == null) return null;

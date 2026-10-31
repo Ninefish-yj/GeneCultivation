@@ -95,7 +95,7 @@ namespace Code.Core
         /// <summary>获取真神诞生判词（按主要基因染色体随机选择，每条染色体3套）</summary>
         public static string GetTrueGodBirthDesc(string godName, int elementGroup)
         {
-            // 主要基因染色体：0=力量, 1=敏捷, 2=体质, 3=智力, 4=感知, 5=意志, 6=异能, 7=潜能
+            // 主要基因染色体：0=力量, 1=敏捷, 2=体质, 3=智力, 4=感知, 5=意志, 6=超能, 7=潜能
             string[] groupNames = { "matter", "life", "energy", "force", "time", "spirit", "info", "concept" };
             string groupName = elementGroup >= 0 && elementGroup < groupNames.Length ? groupNames[elementGroup] : "concept";
 

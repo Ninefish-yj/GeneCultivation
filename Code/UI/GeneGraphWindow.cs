@@ -404,7 +404,7 @@ namespace Code.UI
 			//  设定：基因觉醒是修炼的起点，觉醒动作本身不再额外给予基因或随机基因
 			CultivationData.SetAwakened(_selectedActor, true);
 			
-			// 如果还不是异能者，设为1阶觉醒者
+			// 如果还不是超能者，设为1阶觉醒者
 			if (TraitManager.GetCurrentRealmTier(_selectedActor) <= 0)
 			{
 				TraitManager.SetRealmTrait(_selectedActor, 1);
@@ -903,7 +903,7 @@ GUILayout.Label(GetElementEffectText(elem), DSGUIStylePool.Label(10, FontStyle.N
 				new Color(0.8f, 0.8f, 0.4f, 1f),  // 智力 - 黄
 				new Color(0.8f, 0.4f, 0.8f, 1f),  // 感知 - 紫
 				new Color(0.4f, 0.8f, 0.8f, 1f),  // 意志 - 青
-				new Color(0.9f, 0.6f, 0.3f, 1f),  // 异能 - 橙
+				new Color(0.9f, 0.6f, 0.3f, 1f),  // 超能 - 橙
 				new Color(0.6f, 0.6f, 0.6f, 1f),  // 潜能 - 灰
 			};
 			if (group >= 0 && group < groupColors.Length) return groupColors[group];
@@ -912,7 +912,7 @@ GUILayout.Label(GetElementEffectText(elem), DSGUIStylePool.Label(10, FontStyle.N
 
 		private static string GetGroupName(int group)
 		{
-			string[] groupNames = { "力量", "敏捷", "体质", "智力", "感知", "意志", "异能", "潜能" };
+			string[] groupNames = { "力量", "敏捷", "体质", "智力", "感知", "意志", "超能", "潜能" };
 			if (group >= 0 && group < groupNames.Length) return groupNames[group];
 			return "未知";
 		}

@@ -36,7 +36,7 @@ namespace Code.Core
     public static class EnergyTurbulenceCalculator
     {
         // ============================================================
-        //  各阶基础修炼速度（异能能量/年）
+        //  各阶基础修炼速度（超能能量/年）
         // ============================================================
         private static readonly float[] _baseCultivationSpeed =
         {
@@ -51,14 +51,14 @@ namespace Code.Core
         };
 
         // ============================================================
-        //  年度异能能量结算
+        //  年度超能能量结算
         // ============================================================
 
         /// <summary>
-        /// 对单个异能者执行年度异能能量结算。
+        /// 对单个超能者执行年度超能能量结算。
         /// 获取：基础修炼×倍率×地块加成×静坐加成
         /// 消耗：场域维持、真神结界维持
-        /// 禁令2：绝不从击杀/破坏中获取异能能量
+        /// 禁令2：绝不从击杀/破坏中获取超能能量
         /// </summary>
         public static void SettleAnnualQi(Actor actor)
         {
@@ -66,7 +66,7 @@ namespace Code.Core
             int tier = CultivationData.GetRealmTier(actor);
             if (tier <= 0) return;
 
-            // ---- 异能能量获取 ----
+            // ---- 超能能量获取 ----
             float gain = _baseCultivationSpeed[tier] * CultivationConfig.CultivationRateMultiplier;
             {
                 gain *= 1.2f;
@@ -82,14 +82,14 @@ namespace Code.Core
             }
 
             //  动物修炼速度惩罚：非智慧生物在获得高级脑功能区（文明化特质）之前，修炼速度更慢
-            // 现代异能体系特色：动物可以觉醒异能，但没有智慧，修炼效率低
+            // 现代超能体系特色：动物可以觉醒超能，但没有智慧，修炼效率低
             bool isIntelligent = AnnualTickManager.IsHumanoidCivilized(actor); // 智慧生物 = 种族有脑属性或拥有文明化特质
             if (!isIntelligent)
             {
                 gain *= 0.25f; // 动物修炼速度为智慧生物的25%（再减半）
             }
 
-            // 地块异能能量浓度加成（简化：±20%随机波动）
+            // 地块超能能量浓度加成（简化：±20%随机波动）
             float tileBonus = 1f + UnityEngine.Random.Range(-0.2f, 0.3f);
             gain *= tileBonus;
 
@@ -112,7 +112,7 @@ namespace Code.Core
                 gain *= earlyTierBonus[tier];
             }
 
-            // 渡劫(9)：抑制异能能量外泄，等效获取提升
+            // 渡劫(9)：抑制超能能量外泄，等效获取提升
             if (tier >= 9) gain *= 1.2f;
 
             //  境界修炼效率：境界越高，对能量的利用越高效（RealmFeatures 境界特色）
@@ -135,7 +135,7 @@ namespace Code.Core
 //                 gain *= (1f + buildingBoost);
 //             }
 
-            //  组织职位修炼加速：加入异能组织并获得职位身份的单位，修炼速度小幅提升
+            //  组织职位修炼加速：加入超能组织并获得职位身份的单位，修炼速度小幅提升
             //  纵向等级（取最高职位）+ 横向荣誉身份（可叠加），数值温和（2%~10%）
             float sectBoost = GetSectCultivationBoost(actor);
             if (sectBoost > 0f)
@@ -162,7 +162,7 @@ namespace Code.Core
                 }
             } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleAnnualQi 异常: " + dsEx.Message); }
 
-            //  神创基因修炼效率加成：独立百分比乘（每年异能能量获取额外加成）
+            //  神创基因修炼效率加成：独立百分比乘（每年超能能量获取额外加成）
             try
             {
                 float divineCult = Code.Core.GeneEnergyCalculator.GetDivineCultBonus(actor);
@@ -204,7 +204,7 @@ namespace Code.Core
                 }
             } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleAnnualQi 组合共鸣异常: " + dsEx.Message); }
 
-            // ---- 异能能量消耗 ----
+            // ---- 超能能量消耗 ----
             float cost = 0f;
 
             if (CultivationData.IsDomainActive(actor) && tier >= 6)
@@ -227,7 +227,7 @@ namespace Code.Core
             // ---- 结算 ----
             float newQi = Mathf.Max(0f, CultivationData.GetEnergy(actor) + gain - cost);
 
-            // 异能能量上限：当前阶门槛的10倍（奇点+无上限）
+            // 超能能量上限：当前阶门槛的10倍（奇点+无上限）
             if (tier < 12)
             {
                 float qiCap = RealmJudge.GetQiThreshold(tier) * 10f;
@@ -244,7 +244,7 @@ namespace Code.Core
         }
 
         /// <summary>
-        /// 组织职位修炼加成（文档：异能组织机制）。
+        /// 组织职位修炼加成（文档：超能组织机制）。
         /// 纵向等级取最高职位（2%~10%），横向荣誉身份可叠加（3%~8%）。
         /// 数值温和，避免组织加成导致修炼过快。
         /// </summary>
@@ -277,7 +277,7 @@ namespace Code.Core
         // ============================================================
 
         /// <summary>
-        /// 对单个异能者执行年度失控指数结算。
+        /// 对单个超能者执行年度失控指数结算。
         /// 增长：外部事件写入（屠戮/破坏/战乱）
         /// 衰减：世界年度统一批量自然衰减
         /// 压制链条：衡元减缓增速  真神自主消解  奇点停止增长
@@ -445,7 +445,7 @@ namespace Code.Core
         /// <summary>
         /// 记录单位本年度因外部行为产生的失控指数增量。
         /// 由事件系统（击杀回调、地形破坏回调、战争状态）调用写入。
-        /// 注意：这是失控指数增长，不是异能能量增长杀戮绝不产生异能能量（禁令2）。
+        /// 注意：这是失控指数增长，不是超能能量增长杀戮绝不产生超能能量（禁令2）。
         /// </summary>
         public static void AddExternalTurbulence(Actor actor, float amount)
         {

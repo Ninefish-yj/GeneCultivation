@@ -49,7 +49,7 @@ namespace Code
             // 1. 加载全局配置
             LoadCultivationConfig();
 
-            // 2. 注册全部异能Trait（13阶境界 + 4组织 + 20异能，体系和状态改为元数据/状态栏）
+            // 2. 注册全部超能Trait（13阶境界 + 4组织 + 20超能，体系和状态改为元数据/状态栏）
             TraitManager.RegisterAllTraits();
 
 

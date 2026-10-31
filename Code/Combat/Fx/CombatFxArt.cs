@@ -63,7 +63,7 @@ namespace Code.Combat.Fx
         internal static Sprite HolyLight;    // 圣光（光柱光环）
         internal static Sprite ShadowWave;   // 暗影波（暗波扩散）
 
-        // ---- v0.21.6 异能专属图元形态库（每异能独立特效的主/副形态素材）----
+        // ---- v0.21.6 超能专属图元形态库（每超能独立特效的主/副形态素材）----
         internal static Sprite GlyphFlame;        // 火苗（焰尖摆动）
         internal static Sprite GlyphIceCrystal;   // 六角冰晶
         internal static Sprite GlyphBolt;         // Z 闪电
@@ -204,7 +204,7 @@ namespace Code.Combat.Fx
                 ShadowWave   = Make(33, 33, (x, y) => ShadowWaveAt(x, y, 33, 33));
                 // v0.19.19 程序化神形显现（替代原版 unit_anim 素材，81×81 帧沿用 1.5 宽归一化）
                 DivineVision = Make(81, 81, (x, y) => DivineVisionAt(x, y, 81, 81));
-                // ---- v0.21.6 异能专属形态库（64×64，全部按 id 哈希 seed 参数化）----
+                // ---- v0.21.6 超能专属形态库（64×64，全部按 id 哈希 seed 参数化）----
                 GlyphFlame     = Make(64, 64, (x, y) => GlyphFlameAt(x, y, 64, 64, 7));
                 GlyphIceCrystal= Make(64, 64, (x, y) => GlyphIceCrystalAt(x, y, 64, 64, 11));
                 GlyphBolt      = Make(64, 64, (x, y) => GlyphBoltAt(x, y, 64, 64, 13));
@@ -745,7 +745,7 @@ namespace Code.Combat.Fx
         }
 
         // ================================================================
-        // v0.21.6 异能专属形态库：26 个程序化图元，每个异能 = 主形态（MainTag）
+        // v0.21.6 超能专属形态库：26 个程序化图元，每个超能 = 主形态（MainTag）
         // × 副形态（SubTag 点缀）× id 哈希 seed（形变参数）× 专属派生色。
         // 全部 64×64、白膜 alpha（颜色由 AbilityFx.DeriveTint 运行时叠加）。
         // seed 只改变形变细节（尖角数/环数/刃数/弯曲度），不改变大众认知意象。
@@ -1287,12 +1287,12 @@ namespace Code.Combat.Fx
         }
 
         // ================================================================
-        // v0.21.6 异能专属图元组合器：主形态（MainTag）× 副形态（SubTag 点缀）
+        // v0.21.6 超能专属图元组合器：主形态（MainTag）× 副形态（SubTag 点缀）
         // × seed（Id 哈希）× 品质辉光。运行时懒生成 + 调用方缓存（AbilityFx）。
-        // 398 异能每异能独立可辨识；同标签异能靠 seed 形变 + 副形态 + 专属色区分。
+        // 398 超能每超能独立可辨识；同标签超能靠 seed 形变 + 副形态 + 专属色区分。
         // ================================================================
 
-        /// <summary>生成异能专属图元精灵（白膜 alpha，颜色由 AbilityFx.DeriveTint 叠加）。</summary>
+        /// <summary>生成超能专属图元精灵（白膜 alpha，颜色由 AbilityFx.DeriveTint 叠加）。</summary>
         internal static Sprite MakePrototypeGlyph(int idHash, int mainIdx, int subIdx, int tier)
         {
             try
@@ -1303,7 +1303,7 @@ namespace Code.Combat.Fx
                     float a = GlyphMain(x, y, 64, 64, mainIdx, idHash);
                     if (subIdx >= 0)
                         a = Mathf.Max(a, GlyphSub(x, y, 64, 64, subIdx, idHash) * 0.55f);
-                    // 品质辉光：高品阶整体提亮（同异能高品阶更"亮"）
+                    // 品质辉光：高品阶整体提亮（同超能高品阶更"亮"）
                     if (tier >= 7) a = Mathf.Clamp01(a * 1.15f);
                     return a;
                 });
@@ -1427,7 +1427,7 @@ namespace Code.Combat.Fx
         /// <summary>单帧图元 → 形态演化帧序列（v0.21.8，对齐战斗之神"程序化多帧形态动画"）。
         /// 每帧重绘形态：62% 扩散生长 → 峰值(100%, 最亮) → 外扩爆散 → 有序抖动消散
         /// （离中心越远越先碎，残留零星碎片淡出）。不再是"同一张图的几何抖动"。
-        /// seed 定抖动相位 → 398 异能消散节奏各异。零素材成本。</summary>
+        /// seed 定抖动相位 → 398 超能消散节奏各异。零素材成本。</summary>
         internal static Sprite[] MakePrototypeFrames(int idHash, int mainIdx, int subIdx, int tier)
         {
             try
@@ -1505,7 +1505,7 @@ namespace Code.Combat.Fx
             return Sprite.Create(tex, new Rect(0f, 0f, S, S), new Vector2(0.5f, 0.5f), 100f);
         }
 
-        /// <summary>确定性 0..1 哈希（x,y,帧,seed → 抖动阈值，同一异能帧序列可复现）。</summary>
+        /// <summary>确定性 0..1 哈希（x,y,帧,seed → 抖动阈值，同一超能帧序列可复现）。</summary>
         private static float FrameHash(int x, int y, int f, int seed)
         {
             unchecked
@@ -1517,11 +1517,11 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>单帧图元 → 真·帧动画序列（v0.21.6.4 每异能独立帧动画）。
+        /// <summary>单帧图元 → 真·帧动画序列（v0.21.6.4 每超能独立帧动画）。
         /// 用户要求"那就生成这么多特效图"——用代码按像素仿射变换生成 count 帧
-        /// （呼吸缩放 + 摆动平移 + 旋转漂移），等于为每异能生成独立动画帧，
+        /// （呼吸缩放 + 摆动平移 + 旋转漂移），等于为每超能生成独立动画帧，
         /// 零素材成本（不烧 AI 生图额度），CombatFxCore 已支持帧序列播放（Fps 自动 15）。
-        /// seed 决定摆动方向/幅度/相位 → 398 异能动画各不相同。
+        /// seed 决定摆动方向/幅度/相位 → 398 超能动画各不相同。
         /// 帧0=原形，后续帧为环绕原形的"形变呼吸"，命中处播完整 4~6 帧=真动画而非一张图。</summary>
         internal static Sprite[] GlyphFrames(Sprite baseSpr, int count, int seed)
         {

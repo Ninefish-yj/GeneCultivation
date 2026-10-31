@@ -505,7 +505,7 @@ namespace Code.Realm
             return table;
         }
 
-        /// <summary>异能标签 → 神名意象域（v0.18.41：神名与具体异能标签相符；新异能加一行即接入，服务异能系统扩展）</summary>
+        /// <summary>超能标签 → 神名意象域（v0.18.41：神名与具体超能标签相符；新超能加一行即接入，服务超能系统扩展）</summary>
         private static readonly Dictionary<Code.Realm.Prototype.PrototypeTag, int> TagToDivineDomain = new Dictionary<Code.Realm.Prototype.PrototypeTag, int>
         {
             // 冰霜域（frost）：寒冰/霜冻
@@ -612,7 +612,7 @@ namespace Code.Realm
             18  // 7 概念 → 朽灭
         };
 
-        /// <summary>异能标签 → 神名组映射（v0.18.32：神名与异能相符，大众认知；组号 0物质/1生命/2能量/3力场/4时空/5精神/6信息/7概念）</summary>
+        /// <summary>超能标签 → 神名组映射（v0.18.32：神名与超能相符，大众认知；组号 0物质/1生命/2能量/3力场/4时空/5精神/6信息/7概念）</summary>
         private static readonly Dictionary<Code.Realm.Prototype.PrototypeTag, int> TagToDivineGroup = new Dictionary<Code.Realm.Prototype.PrototypeTag, int>
         {
             // ---- 攻击标签 ----
@@ -664,7 +664,7 @@ namespace Code.Realm
             { Code.Realm.Prototype.PrototypeTag.Summon, 5 }     // 召唤 → 精神（万灵/御兽之神，v0.18.99）
         };
 
-        /// <summary>按异能标签选神名组（v0.18.32：神名与异能相符；无异能/无匹配则回退基因染色体）</summary>
+        /// <summary>按超能标签选神名组（v0.18.32：神名与超能相符；无超能/无匹配则回退基因染色体）</summary>
         private static int GetDivineNameGroupByPrototype(Actor god)
         {
             try
@@ -681,7 +681,7 @@ namespace Code.Realm
             return GetDominantElementGroup(god);
         }
 
-        /// <summary>按异能标签选神名意象域（v0.18.41：神名与具体标签相符；无匹配回退基因染色体→默认域）</summary>
+        /// <summary>按超能标签选神名意象域（v0.18.41：神名与具体标签相符；无匹配回退基因染色体→默认域）</summary>
         private static int GetDivineDomainIndexByPrototype(Actor god)
         {
             try
@@ -754,7 +754,7 @@ namespace Code.Realm
         /// 顺序：标签域内6神位 → 同大组借名 → 全域120神位 → 域内随机兜底。
         /// 唯一性按神位整体判定，跨存档由 DivineNameRegistry 保证；旧档单键神名自动纳入占用。
         /// </summary>
-        /// <summary>异能专属神名映射（v0.18.58）：按异能原型ID查固定神名（一一对应，意象随异能本体，品质不参与）</summary>
+        /// <summary>超能专属神名映射（v0.18.58）：按超能原型ID查固定神名（一一对应，意象随超能本体，品质不参与）</summary>
         private static bool GetFixedPrototypeName(Actor god, out string east, out string west)
         {
             east = west = null;
@@ -764,7 +764,7 @@ namespace Code.Realm
                 if (def == null || string.IsNullOrEmpty(def.Id)) return false;
                 string keyE = "god_proto_" + def.Id;
                 string e = UILocalization.Get(keyE);
-                if (string.IsNullOrEmpty(e) || e == keyE) return false; // key 缺失（未登记的新异能）→ 走确定性兜底
+                if (string.IsNullOrEmpty(e) || e == keyE) return false; // key 缺失（未登记的新超能）→ 走确定性兜底
                 string w = UILocalization.Get("god_proto_" + def.Id + "_west");
                 if (string.IsNullOrEmpty(w) || w == "god_proto_" + def.Id + "_west") w = e;
                 east = e; west = w;
@@ -776,7 +776,7 @@ namespace Code.Realm
             }
         }
 
-        /// <summary>确定性套号：基于异能原型ID的稳定哈希（同异能永远同套，跨存档稳定）</summary>
+        /// <summary>确定性套号：基于超能原型ID的稳定哈希（同超能永远同套，跨存档稳定）</summary>
         private static int StableSlotFor(Actor god)
         {
             try
@@ -793,14 +793,14 @@ namespace Code.Realm
             }
         }
 
-        /// <summary>世系中文序号（同异能第N位登神者，东名后缀）</summary>
+        /// <summary>世系中文序号（同超能第N位登神者，东名后缀）</summary>
         private static string GetSuffixCn(int gen)
         {
             string[] s = { "", "·贰", "·叁", "·肆", "·伍", "·陆", "·柒", "·捌", "·玖", "·拾" };
             return gen < s.Length ? s[gen] : "·" + (gen + 1);
         }
 
-        /// <summary>世系罗马序号（同异能第N位登神者，西名后缀）</summary>
+        /// <summary>世系罗马序号（同超能第N位登神者，西名后缀）</summary>
         private static string GetSuffixRoman(int gen)
         {
             string[] s = { "", "·II", "·III", "·IV", "·V", "·VI", "·VII", "·VIII", "·IX", "·X" };
@@ -812,7 +812,7 @@ namespace Code.Realm
             east = west = null;
             try
             {
-                // v0.18.58：异能专属神名——固定映射优先（一一对应）；同异能多单位登神 → 世系后缀（神名仍独属）
+                // v0.18.58：超能专属神名——固定映射优先（一一对应）；同超能多单位登神 → 世系后缀（神名仍独属）
                 if (GetFixedPrototypeName(god, out east, out west))
                 {
                     string baseEast = east, baseWest = west;
@@ -825,7 +825,7 @@ namespace Code.Realm
                     }
                     return true;
                 }
-                // 未登记异能（用户后续新增）：域内确定性套号（ID哈希稳定），不再随机
+                // 未登记超能（用户后续新增）：域内确定性套号（ID哈希稳定），不再随机
                 DivineNameRegistry.EnsureSwept();
                 int domain = GetDivineDomainIndexByPrototype(god);
                 if (TryPickFromDomain(domain, out east, out west, StableSlotFor(god))) return true;
@@ -862,7 +862,7 @@ namespace Code.Realm
         /// 真神诞生统一入口（突破13阶时调用）
         /// 1. 随机获得神名
         /// 2. 用神名创建氏族（真神为首领）
-        /// 3. 自动选择2-4个11阶以下异能者作为神眷，加入氏族
+        /// 3. 自动选择2-4个11阶以下超能者作为神眷，加入氏族
         /// 4. 创建以真神为神明的宗教（氏族+文化模拟）
         /// </summary>
         public static void OnTrueGodAscended(Actor god)
@@ -910,12 +910,12 @@ namespace Code.Realm
                     DSDebug.Warning("[GeneCultivation] 真神氏族创建失败");
                 }
 
-                // 3. 自动选择神眷者（2-4个11阶以下异能者）
+                // 3. 自动选择神眷者（2-4个11阶以下超能者）
                 int blessedCount = SelectAndBlessFollowers(god, clan);
 
                 // 4. 宗教已在11阶登神级时创建（原版ReligionManager），13阶不重复创建
 
-                // 神名组（与神名同一来源：异能标签优先，回退基因染色体），用于选择判词
+                // 神名组（与神名同一来源：超能标签优先，回退基因染色体），用于选择判词
                 int elementGroup = GetDivineNameGroupByPrototype(god);
 
                 // 使用判词系统（按神名组分类，每条染色体3套，简短有力有气势）
@@ -1023,7 +1023,7 @@ namespace Code.Realm
                     if (!string.IsNullOrEmpty(existing)) return existing;
                 }
 
-                // 根据异能标签选神名意象域（v0.18.41：神名与具体异能标签相符，如金刚=护盾→壁垒域；无匹配回退基因染色体→默认域）
+                // 根据超能标签选神名意象域（v0.18.41：神名与具体超能标签相符，如金刚=护盾→壁垒域；无匹配回退基因染色体→默认域）
                 // v0.18.41：神位制——同时授予东方名+西方名（一一对应），全局唯一（跨存档独属）
                 string east, west;
                 if (!PickUniqueDivineNamePair(god, out east, out west) || string.IsNullOrEmpty(east))
@@ -1085,7 +1085,7 @@ namespace Code.Realm
         }
 
         /// <summary>
-        /// 自动选择2-4个11阶以下的异能者作为神眷者，加入真神氏族
+        /// 自动选择2-4个11阶以下的超能者作为神眷者，加入真神氏族
         /// </summary>
         private static int SelectAndBlessFollowers(Actor god, ClanData clan)
         {

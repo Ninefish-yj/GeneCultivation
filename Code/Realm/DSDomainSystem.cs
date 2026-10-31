@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Code.Realm
 {
     /// <summary>
-    /// 异能领域系统：参考天人武道领域对抗设计，改成现代基因异能题材
+    /// 超能领域系统：参考天人武道领域对抗设计，改成现代基因超能题材
     /// </summary>
     public static class DSDomainSystem
     {

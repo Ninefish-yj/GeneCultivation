@@ -12,7 +12,7 @@ using Code.Traits;
 
 namespace Code.Sect
 {
-    /// <summary>组织职位等级（现代异能体系）</summary>
+    /// <summary>组织职位等级（现代超能体系）</summary>
     public enum SectRank
     {
         None = 0,           // 无组织
@@ -29,7 +29,7 @@ namespace Code.Sect
         Founder = 11        // 创始人 - 特殊身份，组织创建者，永久荣誉
     }
 
-    /// <summary>异能组织数据（运行时）</summary>
+    /// <summary>超能组织数据（运行时）</summary>
     public class SectData
     {
         public string Id;
@@ -133,7 +133,7 @@ namespace Code.Sect
             DSDebug.Verbose("组织系统初始化完成");
         }
 
-        /// <summary>从所有单位的异能组织数据重建运行时异能组织列表</summary>
+        /// <summary>从所有单位的超能组织数据重建运行时超能组织列表</summary>
         public static void RebuildFromActors()
         {
             if (World.world == null || World.world.units == null) return;
@@ -237,11 +237,11 @@ namespace Code.Sect
         }
 
         /// <summary>
-        /// 随机生成组织名称（现代异能风格）
+        /// 随机生成组织名称（现代超能风格）
         /// 根据体系不同生成不同风格的名称
         /// </summary>
         /// <summary>
-        /// 随机生成组织名称（现代异能风格）
+        /// 随机生成组织名称（现代超能风格）
         /// </summary>
         public static string GenerateRandomSectName()
         {
@@ -271,7 +271,7 @@ namespace Code.Sect
             int tier = CultivationData.GetRealmTier(founder);
             if (tier < 1)
             {
-                DSDebug.Verbose("创立组织失败：需要1阶以上异能者");
+                DSDebug.Verbose("创立组织失败：需要1阶以上超能者");
                 return null;
             }
             if (!string.IsNullOrEmpty(CultivationData.GetSectId(founder)))
@@ -337,7 +337,7 @@ namespace Code.Sect
             foreach (Actor r in recruits)
                 JoinSect(r, sectId, SectRank.Member);
 
-            DSDebug.Verbose(string.Format("[GeneCultivation] {0} 创立组织 [{1}]（{2}人），异能体系={3}",
+            DSDebug.Verbose(string.Format("[GeneCultivation] {0} 创立组织 [{1}]（{2}人），超能体系={3}",
                 founder.getName(), sectName, sect.MemberIds.Count, ""));
             return sect;
         }
@@ -384,7 +384,7 @@ namespace Code.Sect
         /// <summary>
         /// 组织自动归属（3阶起）：已有有效组织则保留，组织失效则重新加入/创建。
         /// 由境界变化与年度结算调用，让组织系统在游戏内真正运转。
-        /// 3阶（突变者）起异能者开始寻求组织归属，低阶（1-2阶）仍可被组织主动招募。
+        /// 3阶（突变者）起超能者开始寻求组织归属，低阶（1-2阶）仍可被组织主动招募。
         /// </summary>
         public static void EnsureSectMembership(Actor actor)
         {
@@ -483,7 +483,7 @@ namespace Code.Sect
             catch (Exception e) { DSDebug.Warning("组织换届失败: " + e.Message); }
         }
 
-        /// <summary>获取异能组织列表</summary>
+        /// <summary>获取超能组织列表</summary>
         public static List<SectData> GetAllSects()
         {
             return new List<SectData>(_sects.Values);
@@ -548,7 +548,7 @@ namespace Code.Sect
             return (int)(World.world.getCurWorldTime() / 365.0);
         }
 
-        /// <summary>招募无组织的异能者入伙（同体系优先，数量不足时任意体系）</summary>
+        /// <summary>招募无组织的超能者入伙（同体系优先，数量不足时任意体系）</summary>
         private static List<Actor> FindRecruits(Actor founder, int count)
         {
             var result = new List<Actor>();

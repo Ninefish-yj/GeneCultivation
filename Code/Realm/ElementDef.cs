@@ -9,7 +9,7 @@ namespace Code
 	/// 
 	/// 8条染色体（行）= 基因功能分类：
 	///   0力量染色体  1敏捷染色体  2体质染色体  3智力染色体
-	///   4感知染色体  5意志染色体  6异能染色体  7潜能染色体
+	///   4感知染色体  5意志染色体  6超能染色体  7潜能染色体
 	/// 
 	/// 7表达层级（列）= 基因表达深度：
 	///   第1层（基础表达） 第2层（进阶表达） 第3层（掌控表达）
@@ -46,7 +46,7 @@ namespace Code
 		}
 
 		// 56个基础生物学基因（48已知 + 8未知）
-		// 染色体序：0力量 1敏捷 2体质 3智力 4感知 5意志 6异能 7潜能
+		// 染色体序：0力量 1敏捷 2体质 3智力 4感知 5意志 6超能 7潜能
 		private static readonly ElementInfo[] _elements = new ElementInfo[]
 		{
 			// === 第1层：基础表达 ===
@@ -62,8 +62,8 @@ namespace Code
 			new ElementInfo { Id = "gene_visual_receptor", NameZh = "视觉受体", NameEn = "Visual Receptor", Symbol = "视", DescZh = "增强视觉受体灵敏度，提升视觉感知", DescEn = "Enhances visual receptor sensitivity, boosting visual perception", UnlockType = GeneUnlockType.AbilityUses, UnlockParam = 16f, UnlockHintZh = "在视觉训练中激活视觉受体基因", UnlockHintEn = "Activate visual receptor genes through visual training", EffectType = GeneEffectType.SpeedBonus, EffectValue = 4f, Profile = 4, Period = 1, Group = 4 },
 			// 意志染色体
 			new ElementInfo { Id = "gene_mental_focus", NameZh = "精神集中", NameEn = "Mental Focus", Symbol = "集", DescZh = "增强精神集中能力，提升专注度", DescEn = "Enhances mental focus ability, boosting concentration", UnlockType = GeneUnlockType.CombatDefense, UnlockParam = 14f, UnlockHintZh = "在专注训练中激活精神集中基因", UnlockHintEn = "Activate mental focus genes through concentration training", EffectType = GeneEffectType.DamageReduction, EffectValue = 3.5f, Profile = 5, Period = 1, Group = 5 },
-			// 异能染色体
-			new ElementInfo { Id = "gene_ability_perception", NameZh = "异能感知", NameEn = "Ability Perception", Symbol = "异", DescZh = "感知异能能量流动，提升异能操控", DescEn = "Senses ability energy flow, improving ability control", UnlockType = GeneUnlockType.CombatDefense, UnlockParam = 20f, UnlockHintZh = "在异能感知中激活异能感知基因", UnlockHintEn = "Activate ability perception genes through ability sensing", EffectType = GeneEffectType.EnergyMaxBonus, EffectValue = 5f, Profile = 6, Period = 1, Group = 6 },
+			// 超能染色体
+			new ElementInfo { Id = "gene_ability_perception", NameZh = "超能感知", NameEn = "Ability Perception", Symbol = "异", DescZh = "感知超能能量流动，提升超能操控", DescEn = "Senses ability energy flow, improving ability control", UnlockType = GeneUnlockType.CombatDefense, UnlockParam = 20f, UnlockHintZh = "在超能感知中激活超能感知基因", UnlockHintEn = "Activate ability perception genes through ability sensing", EffectType = GeneEffectType.EnergyMaxBonus, EffectValue = 5f, Profile = 6, Period = 1, Group = 6 },
 			// 潜能染色体
 			new ElementInfo { Id = "gene_potential_seal", NameZh = "潜能封印", NameEn = "Potential Seal", Symbol = "潜", DescZh = "控制潜能封印状态，可逐步释放潜能", DescEn = "Controls potential seal state, allowing gradual potential release", UnlockType = GeneUnlockType.CombatDefense, UnlockParam = 22f, UnlockHintZh = "在极限压力下激活潜能封印基因", UnlockHintEn = "Activate potential seal genes under extreme pressure", EffectType = GeneEffectType.SpecialAbility, EffectValue = 5.5f, Profile = 7, Period = 1, Group = 7 },
 
@@ -80,7 +80,7 @@ namespace Code
 			new ElementInfo { Id = "gene_auditory_receptor", NameZh = "听觉受体", NameEn = "Auditory Receptor", Symbol = "听", DescZh = "增强听觉受体灵敏度，提升听觉感知", DescEn = "Enhances auditory receptor sensitivity, boosting auditory perception", UnlockType = GeneUnlockType.AgeRequirement, UnlockParam = 22f, UnlockHintZh = "在听觉训练中激活听觉受体基因", UnlockHintEn = "Activate auditory receptor genes through auditory training", EffectType = GeneEffectType.SpeedBonus, EffectValue = 5f, Profile = 4, Period = 2, Group = 4 },
 			// 意志染色体
 			new ElementInfo { Id = "gene_emotion_control", NameZh = "情绪控制", NameEn = "Emotion Control", Symbol = "情", DescZh = "增强情绪控制能力，提升精神稳定", DescEn = "Enhances emotion control ability, boosting mental stability", UnlockType = GeneUnlockType.CombatKills, UnlockParam = 20f, UnlockHintZh = "在情绪管理中激活情绪控制基因", UnlockHintEn = "Activate emotion control genes through emotion management", EffectType = GeneEffectType.DamageReduction, EffectValue = 4.5f, Profile = 5, Period = 2, Group = 5 },
-			// 异能染色体
+			// 超能染色体
 			new ElementInfo { Id = "gene_energy_absorption", NameZh = "能量吸收", NameEn = "Energy Absorption", Symbol = "吸", DescZh = "增强能量吸收能力，提升能量获取", DescEn = "Enhances energy absorption ability, boosting energy acquisition", UnlockType = GeneUnlockType.AbilityUses, UnlockParam = 26f, UnlockHintZh = "在能量吸收中激活能量吸收基因", UnlockHintEn = "Activate energy absorption genes through energy absorption", EffectType = GeneEffectType.EnergyMaxBonus, EffectValue = 6f, Profile = 6, Period = 2, Group = 6 },
 			// 潜能染色体
 			new ElementInfo { Id = "gene_potential_excitation", NameZh = "潜能激发", NameEn = "Potential Excitation", Symbol = "激", DescZh = "激发沉睡潜能，提升整体素质", DescEn = "Excites dormant potential, boosting overall qualities", UnlockType = GeneUnlockType.CombatKills, UnlockParam = 28f, UnlockHintZh = "在极限状态下激活潜能激发基因", UnlockHintEn = "Activate potential excitation genes in extreme states", EffectType = GeneEffectType.SpecialAbility, EffectValue = 6.5f, Profile = 7, Period = 2, Group = 7 },
@@ -98,7 +98,7 @@ namespace Code
 			new ElementInfo { Id = "gene_olfactory_receptor", NameZh = "嗅觉受体", NameEn = "Olfactory Receptor", Symbol = "嗅", DescZh = "增强嗅觉受体灵敏度，提升嗅觉感知", DescEn = "Enhances olfactory receptor sensitivity, boosting olfactory perception", UnlockType = GeneUnlockType.ContinuousCultivation, UnlockParam = 28f, UnlockHintZh = "在嗅觉训练中激活嗅觉受体基因", UnlockHintEn = "Activate olfactory receptor genes through olfactory training", EffectType = GeneEffectType.SpeedBonus, EffectValue = 6f, Profile = 4, Period = 3, Group = 4 },
 			// 意志染色体
 			new ElementInfo { Id = "gene_stress_tolerance", NameZh = "压力耐受", NameEn = "Stress Tolerance", Symbol = "压", DescZh = "增强压力耐受能力，提升抗压能力", DescEn = "Enhances stress tolerance ability, boosting pressure resistance", UnlockType = GeneUnlockType.ContinuousCultivation, UnlockParam = 26f, UnlockHintZh = "在压力训练中激活压力耐受基因", UnlockHintEn = "Activate stress tolerance genes through stress training", EffectType = GeneEffectType.DamageReduction, EffectValue = 5.5f, Profile = 5, Period = 3, Group = 5 },
-			// 异能染色体
+			// 超能染色体
 			new ElementInfo { Id = "gene_energy_conversion", NameZh = "能量转化", NameEn = "Energy Conversion", Symbol = "转", DescZh = "增强能量转化能力，提升能量利用效率", DescEn = "Enhances energy conversion ability, boosting energy utilization efficiency", UnlockType = GeneUnlockType.ContinuousCultivation, UnlockParam = 32f, UnlockHintZh = "在能量转化中激活能量转化基因", UnlockHintEn = "Activate energy conversion genes through energy conversion", EffectType = GeneEffectType.EnergyMaxBonus, EffectValue = 7f, Profile = 6, Period = 3, Group = 6 },
 			// 潜能染色体
 			new ElementInfo { Id = "gene_limit_break", NameZh = "极限突破", NameEn = "Limit Break", Symbol = "极", DescZh = "突破身体极限，短暂提升全部能力", DescEn = "Breaks body limits, temporarily boosting all abilities", UnlockType = GeneUnlockType.ContinuousCultivation, UnlockParam = 34f, UnlockHintZh = "在极限突破中激活极限突破基因", UnlockHintEn = "Activate limit break genes through limit breaking", EffectType = GeneEffectType.SpecialAbility, EffectValue = 7.5f, Profile = 7, Period = 3, Group = 7 },
@@ -116,8 +116,8 @@ namespace Code
 			new ElementInfo { Id = "gene_tactile_receptor", NameZh = "触觉受体", NameEn = "Tactile Receptor", Symbol = "触", DescZh = "增强触觉受体灵敏度，提升触觉感知", DescEn = "Enhances tactile receptor sensitivity, boosting tactile perception", UnlockType = GeneUnlockType.LowCorruption, UnlockParam = 34f, UnlockHintZh = "在触觉训练中激活触觉受体基因", UnlockHintEn = "Activate tactile receptor genes through tactile training", EffectType = GeneEffectType.SpeedBonus, EffectValue = 7f, Profile = 4, Period = 4, Group = 4 },
 			// 意志染色体
 			new ElementInfo { Id = "gene_pain_tolerance", NameZh = "疼痛耐受", NameEn = "Pain Tolerance", Symbol = "痛", DescZh = "增强疼痛耐受能力，提升战斗持久力", DescEn = "Enhances pain tolerance ability, boosting combat endurance", UnlockType = GeneUnlockType.LowCorruption, UnlockParam = 36f, UnlockHintZh = "在疼痛训练中激活疼痛耐受基因", UnlockHintEn = "Activate pain tolerance genes through pain training", EffectType = GeneEffectType.DamageReduction, EffectValue = 7.5f, Profile = 5, Period = 4, Group = 5 },
-			// 异能染色体
-			new ElementInfo { Id = "gene_energy_condensation", NameZh = "能量凝聚", NameEn = "Energy Condensation", Symbol = "凝", DescZh = "增强能量凝聚能力，提升异能强度", DescEn = "Enhances energy condensation ability, boosting ability intensity", UnlockType = GeneUnlockType.LowCorruption, UnlockParam = 38f, UnlockHintZh = "在能量凝聚中激活能量凝聚基因", UnlockHintEn = "Activate energy condensation genes through energy condensation", EffectType = GeneEffectType.EnergyMaxBonus, EffectValue = 8f, Profile = 6, Period = 4, Group = 6 },
+			// 超能染色体
+			new ElementInfo { Id = "gene_energy_condensation", NameZh = "能量凝聚", NameEn = "Energy Condensation", Symbol = "凝", DescZh = "增强能量凝聚能力，提升超能强度", DescEn = "Enhances energy condensation ability, boosting ability intensity", UnlockType = GeneUnlockType.LowCorruption, UnlockParam = 38f, UnlockHintZh = "在能量凝聚中激活能量凝聚基因", UnlockHintEn = "Activate energy condensation genes through energy condensation", EffectType = GeneEffectType.EnergyMaxBonus, EffectValue = 8f, Profile = 6, Period = 4, Group = 6 },
 			// 潜能染色体
 			new ElementInfo { Id = "gene_cell_dormancy", NameZh = "细胞休眠", NameEn = "Cell Dormancy", Symbol = "眠", DescZh = "控制细胞休眠状态，降低能量消耗", DescEn = "Controls cell dormancy state, reducing energy consumption", UnlockType = GeneUnlockType.LowCorruption, UnlockParam = 40f, UnlockHintZh = "在休眠状态中激活细胞休眠基因", UnlockHintEn = "Activate cell dormancy genes in dormant states", EffectType = GeneEffectType.SpecialAbility, EffectValue = 8.5f, Profile = 7, Period = 4, Group = 7 },
 
@@ -134,8 +134,8 @@ namespace Code
 			new ElementInfo { Id = "gene_gustatory_receptor", NameZh = "味觉受体", NameEn = "Gustatory Receptor", Symbol = "味", DescZh = "增强味觉受体灵敏度，提升味觉感知", DescEn = "Enhances gustatory receptor sensitivity, boosting gustatory perception", UnlockType = GeneUnlockType.DeepEnlightenment, UnlockParam = 40f, UnlockHintZh = "在深度觉醒中激活味觉受体基因", UnlockHintEn = "Activate gustatory receptor genes in deep awakening", EffectType = GeneEffectType.SpeedBonus, EffectValue = 8f, Profile = 4, Period = 5, Group = 4 },
 			// 意志染色体
 			new ElementInfo { Id = "gene_concentration", NameZh = "专注力", NameEn = "Concentration", Symbol = "专", DescZh = "增强专注力，提升精神集中程度", DescEn = "Enhances concentration, boosting mental focus level", UnlockType = GeneUnlockType.DeepEnlightenment, UnlockParam = 44f, UnlockHintZh = "在深度专注中激活专注力基因", UnlockHintEn = "Activate concentration genes through deep concentration", EffectType = GeneEffectType.DamageReduction, EffectValue = 9f, Profile = 5, Period = 5, Group = 5 },
-			// 异能染色体
-			new ElementInfo { Id = "gene_energy_release", NameZh = "能量释放", NameEn = "Energy Release", Symbol = "释", DescZh = "增强能量释放能力，提升异能输出", DescEn = "Enhances energy release ability, boosting ability output", UnlockType = GeneUnlockType.DeepEnlightenment, UnlockParam = 42f, UnlockHintZh = "在能量释放中激活能量释放基因", UnlockHintEn = "Activate energy release genes through energy release", EffectType = GeneEffectType.EnergyMaxBonus, EffectValue = 8.5f, Profile = 6, Period = 5, Group = 6 },
+			// 超能染色体
+			new ElementInfo { Id = "gene_energy_release", NameZh = "能量释放", NameEn = "Energy Release", Symbol = "释", DescZh = "增强能量释放能力，提升超能输出", DescEn = "Enhances energy release ability, boosting ability output", UnlockType = GeneUnlockType.DeepEnlightenment, UnlockParam = 42f, UnlockHintZh = "在能量释放中激活能量释放基因", UnlockHintEn = "Activate energy release genes through energy release", EffectType = GeneEffectType.EnergyMaxBonus, EffectValue = 8.5f, Profile = 6, Period = 5, Group = 6 },
 			// 潜能染色体
 			new ElementInfo { Id = "gene_telomere_repair", NameZh = "端粒修复", NameEn = "Telomere Repair", Symbol = "端", DescZh = "修复染色体端粒，延缓细胞衰老", DescEn = "Repairs chromosome telomeres, delaying cellular aging", UnlockType = GeneUnlockType.DeepEnlightenment, UnlockParam = 46f, UnlockHintZh = "在深度觉醒中激活端粒修复基因", UnlockHintEn = "Activate telomere repair genes in deep awakening", EffectType = GeneEffectType.SpecialAbility, EffectValue = 9.5f, Profile = 7, Period = 5, Group = 7 },
 
@@ -152,7 +152,7 @@ namespace Code
 			new ElementInfo { Id = "gene_proprioception", NameZh = "本体感觉", NameEn = "Proprioception", Symbol = "本", DescZh = "极致提升本体感觉，完美控制身体", DescEn = "Extremely boosts proprioception, perfectly controlling the body", UnlockType = GeneUnlockType.Ritual, UnlockParam = 48f, UnlockHintZh = "通过至高仪式激活本体感觉基因", UnlockHintEn = "Activate proprioception genes through supreme ritual", EffectType = GeneEffectType.SpeedBonus, EffectValue = 10f, NodeType = GeneNodeType.Branch, Profile = 4, Period = 6, Group = 4 },
 			// 意志染色体
 			new ElementInfo { Id = "gene_willpower", NameZh = "意志力", NameEn = "Willpower", Symbol = "意", DescZh = "极致提升意志力，精神不可动摇", DescEn = "Extremely boosts willpower, spirit unshakable", UnlockType = GeneUnlockType.Ritual, UnlockParam = 52f, UnlockHintZh = "通过至高仪式激活意志力基因", UnlockHintEn = "Activate willpower genes through supreme ritual", EffectType = GeneEffectType.CultivationBonus, EffectValue = 11f, NodeType = GeneNodeType.Branch, Profile = 5, Period = 6, Group = 5 },
-			// 异能染色体
+			// 超能染色体
 			new ElementInfo { Id = "gene_energy_manipulation", NameZh = "能量操控", NameEn = "Energy Manipulation", Symbol = "操", DescZh = "极致提升能量操控，进入量子态", DescEn = "Extremely boosts energy manipulation, entering quantum state", UnlockType = GeneUnlockType.Ritual, UnlockParam = 50f, UnlockHintZh = "通过至高仪式激活能量操控基因", UnlockHintEn = "Activate energy manipulation genes through supreme ritual", EffectType = GeneEffectType.EnergyMaxBonus, EffectValue = 10.5f, NodeType = GeneNodeType.Branch, Profile = 6, Period = 6, Group = 6 },
 			// 潜能染色体
 			new ElementInfo { Id = "gene_life_sublimation", NameZh = "生命升华", NameEn = "Life Sublimation", Symbol = "升", DescZh = "生命升华至极致，接近不朽", DescEn = "Life sublimates to the extreme, approaching immortality", UnlockType = GeneUnlockType.Ritual, UnlockParam = 54f, UnlockHintZh = "通过至高仪式激活生命升华基因", UnlockHintEn = "Activate life sublimation genes through supreme ritual", EffectType = GeneEffectType.SpecialAbility, EffectValue = 11.5f, NodeType = GeneNodeType.Branch, Profile = 7, Period = 6, Group = 7 },
@@ -164,7 +164,7 @@ namespace Code
 			new ElementInfo { Id = "gene_intelligence_source", NameZh = "智力本源", NameEn = "Intelligence Source", Symbol = "智", DescZh = "智力系统的本源形态（未知）", DescEn = "Source form of intelligence system (Unknown)", Profile = 3, Period = 7, Group = 3 },
 			new ElementInfo { Id = "gene_perception_source", NameZh = "感知本源", NameEn = "Perception Source", Symbol = "感", DescZh = "感知系统的本源形态（未知）", DescEn = "Source form of perception system (Unknown)", Profile = 4, Period = 7, Group = 4 },
 			new ElementInfo { Id = "gene_will_source", NameZh = "意志本源", NameEn = "Will Source", Symbol = "意", DescZh = "意志系统的本源形态（未知）", DescEn = "Source form of will system (Unknown)", Profile = 5, Period = 7, Group = 5 },
-			new ElementInfo { Id = "gene_ability_source", NameZh = "异能本源", NameEn = "Ability Source", Symbol = "异", DescZh = "异能系统的本源形态（未知）", DescEn = "Source form of ability system (Unknown)", Profile = 6, Period = 7, Group = 6 },
+			new ElementInfo { Id = "gene_ability_source", NameZh = "超能本源", NameEn = "Ability Source", Symbol = "异", DescZh = "超能系统的本源形态（未知）", DescEn = "Source form of ability system (Unknown)", Profile = 6, Period = 7, Group = 6 },
 			new ElementInfo { Id = "gene_potential_source", NameZh = "潜能本源", NameEn = "Potential Source", Symbol = "潜", DescZh = "潜能系统的本源形态（未知）", DescEn = "Source form of potential system (Unknown)", Profile = 7, Period = 7, Group = 7 },
 			GetDivineGeneDefault(), // 第57位神创基因
 		};

@@ -146,7 +146,7 @@ namespace Code.Combat.Moves
             });
         }
 
-        /// <summary>v0.21.28 擒拿拉拽：目标被异能拽向攻击者（藤蔓缠拉/念力抓取）。
+        /// <summary>v0.21.28 擒拿拉拽：目标被超能拽向攻击者（藤蔓缠拉/念力抓取）。
         /// dir=朝向攻击者方向，dist=拉近距离（纯表现位移）。</summary>
         public static void GrabPull(Actor a, Vector2 dir, float dist, float dur = 0.22f)
         {

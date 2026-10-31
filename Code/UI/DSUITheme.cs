@@ -19,7 +19,7 @@ namespace Code.UI
         public static readonly Color HoverBg = new Color(0.23f, 0.24f, 0.29f, 1f);        // 悬停底色  亮蓝灰
 
         // === 体系颜色（柔和）===
-                        public static readonly Color EnergyColor = new Color(0.50f, 0.72f, 0.75f, 1f);       // 异能能量  灰青
+                        public static readonly Color EnergyColor = new Color(0.50f, 0.72f, 0.75f, 1f);       // 超能能量  灰青
 
         // === 文本层（暖白系，替代刺眼金色）===
         public static readonly Color TitleText = new Color(0.95f, 0.93f, 0.88f, 1f);         // 标题文字  米白

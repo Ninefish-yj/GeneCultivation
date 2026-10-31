@@ -26,7 +26,7 @@ namespace Code.UI
 
             try
             {
-                // 加载自定义图标（现代异能风格）
+                // 加载自定义图标（现代超能风格）
                 Sprite tabIcon = TryLoadSprite("ui/ds_tab_icon", "ui/iconBook");
                 Sprite openIcon = TryLoadSprite("ui/ds_open_library", "ui/iconBook");
                 Sprite debugIcon = TryLoadSprite("ui/ds_debug_panel", "ui/iconBook");
@@ -117,7 +117,7 @@ namespace Code.UI
             }
         }
 
-        /// <summary>切换异能图鉴面板显示</summary>
+        /// <summary>切换超能图鉴面板显示</summary>
         private static void TogglePanel()
         {
             if (_panelRef == null) return;

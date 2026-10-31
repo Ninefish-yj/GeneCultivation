@@ -21,7 +21,7 @@ namespace Code.Realm
         public string Description;     // 技能描述（中文）
         public string DescriptionEn;   // 技能描述（英文）
         public float Cooldown;         // 冷却时间（年）
-        public float EnergyCost;       // 异能能量消耗
+        public float EnergyCost;       // 超能能量消耗
         public AbilityType Type;       // 技能类型
 
         /// <summary>获取当前语言的技能名称</summary>
@@ -63,7 +63,7 @@ namespace Code.Realm
             if (_initialized) return;
             _initialized = true;
 
-            // 1阶 觉醒者 - 基础异能冲击
+            // 1阶 觉醒者 - 基础超能冲击
             RegisterAbility(new RealmAbility
             {
                 RequiredTier = 1,
@@ -295,7 +295,7 @@ namespace Code.Realm
             float currentEnergy = CultivationData.GetEnergy(actor);
             if (currentEnergy < actualCost)
             {
-                DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 异能能量不足，无法使用 {ability.Name}（需要{actualCost:F0}）");
+                DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 超能能量不足，无法使用 {ability.Name}（需要{actualCost:F0}）");
                 return false;
             }
 
@@ -331,7 +331,7 @@ namespace Code.Realm
             try { DSSkillEffectManager.PlayEffect(actor, abilityId, target); }
             catch (System.Exception e) { DSDebug.Warning($"技能特效播放失败: {e.Message}"); }
 
-            // 基因图谱战斗进度：记录异能使用次数
+            // 基因图谱战斗进度：记录超能使用次数
             try { CultivationData.AddGeneAbilityUse(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] UseAbility 异常: " + dsEx.Message); }
 
             DSDebug.Verbose($"[GeneCultivation] {actor.getName()}({tier}阶) 使用技能: {ability.Name} (ID={abilityId})");
@@ -449,7 +449,7 @@ namespace Code.Realm
                     }
                     else if (ability.Id == "ds_ability_energy_bolt")
                     {
-                        // 异能冲击：播放帧动画特效 + 范围伤害
+                        // 超能冲击：播放帧动画特效 + 范围伤害
                         try { Code.Realm.DSSkillEffectManager.PlayEffect(actor, ability.Id, null); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ExecuteAbilityEffect 异常: " + dsEx.Message); }
                         
                         // ★ 使用统一AOE伤害管理器（修复：只伤害敌人 + 性能优化）
@@ -784,7 +784,7 @@ namespace Code.Realm
                 if (!actor.hasTrait("fast")) actor.addTrait("fast", false);
 
                 // 场域视觉（v0.18.68 补）：A级场域此前觉醒展开时无任何视觉，只有通知——
-                // 与"开辟专属异能场域"的异能逻辑不符。补播 5 秒跟随场域环 + 原版能量场域。
+                // 与"开辟专属超能场域"的超能逻辑不符。补播 5 秒跟随场域环 + 原版能量场域。
                 try { Code.Realm.DSSkillEffectManager.PlayEffect(actor, "ds_ability_domain_expand", null); }
                 catch (System.Exception dsEx) { DSDebug.Verbose($"场域特效异常: {dsEx.Message}"); }
 

@@ -365,7 +365,7 @@ namespace Code.Dimension
         /// <summary>应用维度空间效果到单个单位</summary>
         private static void ApplyDimensionEffects(Actor actor, DimensionInhabitant inhabitant)
         {
-            // 1. 修炼加成（额外异能能量；空间能量不足时减半；倍率受主宰调控）
+            // 1. 修炼加成（额外超能能量；空间能量不足时减半；倍率受主宰调控）
             float accelRatio = _energyStable ? 1f : 0.5f;
             float bonusQi = CultivationData.GetEnergy(actor) * _cultivationBonus * accelRatio * 0.01f;
             if (bonusQi > 0.1f)

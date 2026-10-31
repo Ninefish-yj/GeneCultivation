@@ -10,7 +10,7 @@
 //    ② 基因能量加成（攻速/射程/速度/伤害/生命/护甲）
 //    ③ 神创基因（divine_* 13项）
 //    ④ 登神协调（ds_boost_* 8键，固定值）
-//    ⑤ 异能共鸣（ds_link_* 连锁百分比）
+//    ⑤ 超能共鸣（ds_link_* 连锁百分比）
 // ============================================================
 
 using System;
@@ -93,7 +93,7 @@ namespace Code.UI
                     }
                 }
 
-                // ⑤ 异能共鸣（连锁百分比）
+                // ⑤ 超能共鸣（连锁百分比）
                 float all = 0f;
                 data.custom_data_float.TryGetValue("ds_link_all", out all);
                 for (int i = 0; i < LinkKeys.Length; i++)
@@ -122,7 +122,7 @@ namespace Code.UI
             lines.Add(new BoostLine { Label = label, Value = "+" + value.ToString("F1"), Active = true });
         }
 
-        /// <summary>绘制加成总览（供基因图谱/异能窗中栏调用）</summary>
+        /// <summary>绘制加成总览（供基因图谱/超能窗中栏调用）</summary>
         public static void Draw(Actor actor)
         {
             if (actor == null) return;

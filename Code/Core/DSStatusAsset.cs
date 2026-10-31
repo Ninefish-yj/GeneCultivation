@@ -21,7 +21,7 @@ namespace Code.Core
 
             try
             {
-                // 1阶 觉醒者 - 异能冲击（伤害型，短暂伤害加成）
+                // 1阶 觉醒者 - 超能冲击（伤害型，短暂伤害加成）
                 RegisterStatus(
                     "ds_ability_energy_bolt",
                     "ui/ability_icons/ds_ability_energy_bolt",
@@ -238,7 +238,7 @@ namespace Code.Core
             {
                 // 场域展开：全属性+100%（攻击+100%）
                 if (actor.hasStatus("ds_ability_domain_expand")) bonus *= 2.0f;
-                // 异能冲击：短暂伤害加成+30%
+                // 超能冲击：短暂伤害加成+30%
                 if (actor.hasStatus("ds_ability_energy_bolt")) bonus *= 1.3f;
                 // 能量风暴：范围伤害加成+50%
                 if (actor.hasStatus("ds_ability_energy_storm")) bonus *= 1.5f;

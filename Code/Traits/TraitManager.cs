@@ -67,7 +67,7 @@ namespace Code.Traits
         public const string STATUS_BREAKTHROUGH_MOMENTUM = "ds_status_breakthrough_momentum";  // 破境之势：挑战上位时的临时战力爆发状态
 
         // ============================================================
-        //  异能组织Trait ID常量（组织身份）
+        //  超能组织Trait ID常量（组织身份）
         // ============================================================
         // 纵向等级身份（7级）
         public const string SECT_LEADER     = "ds_sect_leader";
@@ -107,7 +107,7 @@ namespace Code.Traits
             // 先创建特质分组（参考念力修行体系的ActorTraitGroupAsset）
             RegisterTraitGroups();
 
-            // === 13阶异能境界（基因异能体系，每个名字对应实际机制）===
+            // === 13阶超能境界（基因超能体系，每个名字对应实际机制）===
             RegisterRealmTrait(TIER_1_AWAKENED,     UILocalization.Get(TIER_1_AWAKENED),  UILocalization.Get(TIER_1_AWAKENED + "_desc"), 1);
             RegisterRealmTrait(TIER_2_INITIATE,    UILocalization.Get(TIER_2_INITIATE),  UILocalization.Get(TIER_2_INITIATE + "_desc"), 2);
             RegisterRealmTrait(TIER_3_REFINED,   UILocalization.Get(TIER_3_REFINED),  UILocalization.Get(TIER_3_REFINED + "_desc"), 3);
@@ -123,7 +123,7 @@ namespace Code.Traits
             RegisterRealmTrait(TIER_13_TRUEGOD, UILocalization.Get(TIER_13_TRUEGOD),  UILocalization.Get(TIER_13_TRUEGOD + "_desc"), 13);
 
             
-            // === 异能觉醒标志特质（v0.15.0 重构）===
+            // === 超能觉醒标志特质（v0.15.0 重构）===
             // 觉醒之心 = 基因觉醒的标志，由觉醒流程（RealmJudge.AwakenMortal）在 1 阶觉醒时授予，
             // 不再随 9 阶境界自动发放。数值按 1 阶起点强度收敛（原 9 阶版本 +8000/+80000 等已废弃）。
             var awakenedStats = new BaseStats();
@@ -132,7 +132,7 @@ namespace Code.Traits
             RegisterAwakeningTrait(TIER_AWAKENED_HEART, awakenedStats);
 
             // 基因共鸣数值特质（12阶自动发放版）已废弃（v0.15.0）：
-            // 异能共鸣的正体改为"基因连锁"（GeneLinkageSystem）——同染色体/跨染色体基因共鸣按连锁等级
+            // 超能共鸣的正体改为"基因连锁"（GeneLinkageSystem）——同染色体/跨染色体基因共鸣按连锁等级
             // 真实加成对应属性（GeneEnergyAttributeApplier 应用），不再用数值特质粗暴叠加。
             // 保留注册定义仅为兼容旧存档已持有单位（避免 trait 引用悬空），不再自动授予新单位。
             var resonanceStats = new BaseStats();
@@ -150,7 +150,7 @@ namespace Code.Traits
             // 破境之势已改为原版状态栏系统，不再作为特质
             // RegisterStatusTrait(STATUS_BREAKTHROUGH_MOMENTUM, ...);
 
-            // === 异能状态已改为状态栏系统，不再作为特质 ===
+            // === 超能状态已改为状态栏系统，不再作为特质 ===
             // 限时状态（深度觉醒、能力失控、能量过载、虚空侵蚀等）使用游戏原生 addStatusEffect API
             // 非限时状态（登神化身、维度投影、不朽之躯等）存储在元数据中
             // RegisterStatusTrait(STATUS_DEMONIC_OBSESSION, "能力失控", "...", true);
@@ -164,7 +164,7 @@ namespace Code.Traits
             // RegisterStatusTrait(STATUS_DIVINE_PUNISHMENT, "神罚降临", "...", false);
             // RegisterStatusTrait(STATUS_ENLIGHTENMENT, "深度觉醒", "...", true);
 
-            // === 异能组织特质（11个，纵向7级+横向4同级/荣誉身份）===
+            // === 超能组织特质（11个，纵向7级+横向4同级/荣誉身份）===
             // 纵向等级身份（7级）
             RegisterSectTrait(SECT_LEADER, UILocalization.Get(SECT_LEADER), UILocalization.Get(SECT_LEADER + "_desc"), false);
             RegisterSectTrait(SECT_DEPUTY, UILocalization.Get(SECT_DEPUTY), UILocalization.Get(SECT_DEPUTY + "_desc"), false);
@@ -180,10 +180,10 @@ namespace Code.Traits
             RegisterSectTrait(SECT_GUEST, UILocalization.Get(SECT_GUEST), UILocalization.Get(SECT_GUEST + "_desc"), false);
 
             _registered = true;
-            DSDebug.Verbose("25个异能Trait注册完成（13境界+11组织+1纪元主宰），已创建3个特质分组");
+            DSDebug.Verbose("25个超能Trait注册完成（13境界+11组织+1纪元主宰），已创建3个特质分组");
         }
 
-        /// <summary>创建基因修炼特质分组（境界组+异能体系组）</summary>
+        /// <summary>创建基因修炼特质分组（境界组+超能体系组）</summary>
         private static void RegisterTraitGroups()
         {
             try
@@ -194,7 +194,7 @@ namespace Code.Traits
                 realmGroup.name = "trait_group_ds_realm_group";
                 realmGroup.color = "#00BFFF";
                 AssetManager.trait_groups.add(realmGroup);
-                DSDebug.Verbose("特质分组创建成功: ds_realm_group (异能境界)");
+                DSDebug.Verbose("特质分组创建成功: ds_realm_group (超能境界)");
 
                 // 特殊状态组
                 var statusGroup = new ActorTraitGroupAsset();
@@ -202,15 +202,15 @@ namespace Code.Traits
                 statusGroup.name = "trait_group_ds_status_group";
                 statusGroup.color = "#FF6347";
                 AssetManager.trait_groups.add(statusGroup);
-                DSDebug.Verbose("特质分组创建成功: ds_status_group (异能状态)");
+                DSDebug.Verbose("特质分组创建成功: ds_status_group (超能状态)");
 
-                // 异能组织组
+                // 超能组织组
                 var sectGroup = new ActorTraitGroupAsset();
                 sectGroup.id = "ds_sect_group";
                 sectGroup.name = "trait_group_ds_sect_group";
                 sectGroup.color = "#32CD32";
                 AssetManager.trait_groups.add(sectGroup);
-                DSDebug.Verbose("特质分组创建成功: ds_sect_group (异能组织)");
+                DSDebug.Verbose("特质分组创建成功: ds_sect_group (超能组织)");
 
                 // 觉醒联动组（觉醒之心/基因共鸣——系统级联动特质，不属于阶位）
                 var awakeningGroup = new ActorTraitGroupAsset();
@@ -218,7 +218,7 @@ namespace Code.Traits
                 awakeningGroup.name = "trait_group_ds_awakening_group";
                 awakeningGroup.color = "#FFD700";
                 AssetManager.trait_groups.add(awakeningGroup);
-                DSDebug.Verbose("特质分组创建成功: ds_awakening_group (异能觉醒)");
+                DSDebug.Verbose("特质分组创建成功: ds_awakening_group (超能觉醒)");
 
             }
             catch (System.Exception e)
@@ -410,7 +410,7 @@ namespace Code.Traits
             if (unlockedElements.Count < 12) return false;
             return CultivationData.GetEnlightenmentExp(actor) >= 500000f;
         }
-        /// <summary>注册异能组织特质</summary>
+        /// <summary>注册超能组织特质</summary>
         private static void RegisterSectTrait(string id, string name, string desc, bool canBeRemoved)
         {
             try
@@ -503,7 +503,7 @@ namespace Code.Traits
 
             // 天赋觉醒联动已废弃（v0.15.0）：
             // 觉醒之心改由觉醒流程授予（RealmJudge.AwakenMortal，1阶觉醒即获得）；
-            // 异能共鸣由基因连锁（GeneLinkageSystem）真实机制替代——不再随境界自动发放。
+            // 超能共鸣由基因连锁（GeneLinkageSystem）真实机制替代——不再随境界自动发放。
             // 旧档已持有者不受影响（trait 定义保留），新单位不再自动获得。
         }
 
@@ -560,7 +560,7 @@ namespace Code.Traits
 
         /// <summary>移除全部组织特质（离开组织/组织解散时）</summary>
 
-        /// <summary>获取当前境界阶位（1~13），返回0表示未异能</summary>
+        /// <summary>获取当前境界阶位（1~13），返回0表示未超能</summary>
         public static int GetCurrentRealmTier(Actor actor)
         {
             if (actor == null) return 0;

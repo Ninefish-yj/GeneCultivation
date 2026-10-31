@@ -1,21 +1,21 @@
 // ============================================================
-// 异能树 · 数据与布局层（v0.19.17 径向辐条链式 · 紧凑重排）
+// 超能树 · 数据与布局层（v0.19.17 径向辐条链式 · 紧凑重排）
 // 职责（单一职责）：
-//   1. 从 PrototypeRegistry（异能全量库）构建树节点模型：异能体系 → 大类 → 小类 → 异能
+//   1. 从 PrototypeRegistry（超能全量库）构建树节点模型：超能体系 → 大类 → 小类 → 超能
 //   2. 辐射树布局（参考流放之路天赋树）：
-//      · 根"异能"居中；
+//      · 根"超能"居中；
 //      · 大类按系内小类数加权分配圆周扇区（容纳密度差异，花瓣对称）；
 //      · 小类在其大类扇区内等角距均分（不再按叶数加权，杜绝同系内疏密不均）；
-//      · 异能叶 = 以所属小类为起点、沿辐条短距外延的"径向链"（v0.19.17 替代 v0.19.15 全树3大环）：
-//        高品贴内、低品在外（传承源头向外辐射链接更低品质异能），
+//      · 超能叶 = 以所属小类为起点、沿辐条短距外延的"径向链"（v0.19.17 替代 v0.19.15 全树3大环）：
+//        高品贴内、低品在外（传承源头向外辐射链接更低品质超能），
 //        链内相邻叶半径差=RADIAL_STEP（≥高品直径×1.15 防重叠），
 //        角度微错开成扇面（leafStep=min(2.5°, subSector/叶数)）。
 //        最密小类（黑暗系·暗影11叶）链尾半径≈1506，树整体紧凑——不再把叶子甩到3000+px外。
 //   3. 防重叠：圆形节点，链内靠径向步距（半径差≥直径×1.15），串间靠扇区角距（弧距≥直径×1.15）。
-//   4. 输出可见层包围盒（根+大类+小类，异能叶默认折叠由渲染层展开），供 Fit 聚焦。
+//   4. 输出可见层包围盒（根+大类+小类，超能叶默认折叠由渲染层展开），供 Fit 聚焦。
 // 纯数据，不含任何 GUI 调用（UI 与业务/数据逻辑分离）。
-// 自适应：大类顺序动态枚举（新增大类自动追加扇区），小类/异能增减只改变所属扇区角度，
-//         无需重新设计布局——拓展异能不用改树。
+// 自适应：大类顺序动态枚举（新增大类自动追加扇区），小类/超能增减只改变所属扇区角度，
+//         无需重新设计布局——拓展超能不用改树。
 // ============================================================
 
 using System.Collections.Generic;
@@ -24,25 +24,25 @@ using Code.Realm.Prototype;
 
 namespace Code.UI
 {
-    /// <summary>异能树节点（数据模型）</summary>
+    /// <summary>超能树节点（数据模型）</summary>
     public sealed class ProtoTreeNode
     {
-        public string Id;          // 异能id / 大类名 / 小类名
+        public string Id;          // 超能id / 大类名 / 小类名
         public string Name;        // 显示名
-        public int Level;          // 0=大类 1=小类 2=异能叶子
+        public int Level;          // 0=大类 1=小类 2=超能叶子
         public string ParentId;    // 父节点 Id（连线用）
         public float X, Y;         // 布局坐标（左上角）
         public float W, H;         // 节点尺寸（圆形节点：W=H=直径）
-        public PrototypeDef Def;   // 异能定义（根/大类/小类为 null）
-        public Color Color;        // 节点主色（大类统一色系，异能随大类）
+        public PrototypeDef Def;   // 超能定义（根/大类/小类为 null）
+        public Color Color;        // 节点主色（大类统一色系，超能随大类）
     }
 
-    /// <summary>异能树布局结果（数据模型）</summary>
+    /// <summary>超能树布局结果（数据模型）</summary>
     public sealed class ProtoTreeLayout
     {
         public readonly List<ProtoTreeNode> Nodes = new List<ProtoTreeNode>();
         public readonly List<QualityEdge> QualityEdges = new List<QualityEdge>();   // v0.19.1 品质进化链（低品叶 → 更高品质上级）
-        public Rect Bounds;        // 可见层内容包围盒（根+系+小类，渲染层 Fit 用；异能叶按需展开）
+        public Rect Bounds;        // 可见层内容包围盒（根+系+小类，渲染层 Fit 用；超能叶按需展开）
 
         private Dictionary<string, ProtoTreeNode> _byId;
 
@@ -59,7 +59,7 @@ namespace Code.UI
         }
     }
 
-    /// <summary>品质进化链边（v0.19.1）：LowId（低品质异能）→ HighId（同家族更高品质上级，PrototypeEvolution.GetEvolveTarget）</summary>
+    /// <summary>品质进化链边（v0.19.1）：LowId（低品质超能）→ HighId（同家族更高品质上级，PrototypeEvolution.GetEvolveTarget）</summary>
     public sealed class QualityEdge
     {
         public string LowId;
@@ -67,7 +67,7 @@ namespace Code.UI
     }
 
     /// <summary>
-    /// 异能树辐射布局构建器（单一职责：输入异能全量库 → 输出辐射树布局）
+    /// 超能树辐射布局构建器（单一职责：输入超能全量库 → 输出辐射树布局）
     /// 纯数据计算，无 GUI / 无业务副作用。
     /// </summary>
     public static class ProtoTreeLayoutBuilder
@@ -79,10 +79,10 @@ namespace Code.UI
         // · 大类扇区 = max(小类数×MIN_SUB_SECTOR+6°, 叶占比×360, MIN_CAT_SECTOR) 归一化：
         //   小类多的系（精神系11小类）扇区大，容纳密度差异，整体花瓣对称；
         // · 小类扇区 = 大类扇区 / 小类数（等角距均分，不再按叶数加权——杜绝同系内疏密不均）；
-        // · 异能叶 = 所属小类起点的径向链：高品(tier≥7)贴内、中品(4~6)居中、低品(≤3)在外，
+        // · 超能叶 = 所属小类起点的径向链：高品(tier≥7)贴内、中品(4~6)居中、低品(≤3)在外，
         //   链内角度微错开成扇面（leafStep=min(2.5°, subSector/叶数)），半径逐叶+RADIAL_STEP。
         //   最密小类（黑暗系·暗影11叶）链尾=850+40+11×56=1506，全树最大半径≈1506——紧凑，无长线。
-        public const float NODE_ROOT_D = 100f;    // 根（异能）圆直径
+        public const float NODE_ROOT_D = 100f;    // 根（超能）圆直径
         public const float NODE_CAT_D = 72f;     // 大类圆直径
         public const float NODE_SUB_D = 48f;     // 小类圆直径（v0.19.17 56→48：大类扇区两端让出叶链缓冲后，
                                                 //  最密系精神系11小类 subSector≈3.9°，R=850 弧距57.6px≥48×1.15=55.2 ✓）
@@ -105,14 +105,14 @@ namespace Code.UI
         private const float ARC_SAFETY = 1.15f;  // 弧距安全系数（≥直径×1.15 不重叠）
 
         // 大类固定展示顺序（Categories 字典无序，用顺序数组保证树 UI 稳定；大众认知 9 系）。
-        // 数据中出现的新大类自动追加到末尾，无需改此数组——拓展异能/体系不用重新设计树。
+        // 数据中出现的新大类自动追加到末尾，无需改此数组——拓展超能/体系不用重新设计树。
         private static readonly string[] CategoryOrder =
         {
             "元素系", "自然系", "精神系", "时空系", "光明系", "黑暗系",
             "生命系", "死亡系", "强化系"
         };
 
-        /// <summary>构建全量异能树布局（根居中，大类/小类按异能数占比分配扇区向四周辐射）</summary>
+        /// <summary>构建全量超能树布局（根居中，大类/小类按超能数占比分配扇区向四周辐射）</summary>
         public static ProtoTreeLayout Build()
         {
             var layout = new ProtoTreeLayout();
@@ -125,7 +125,7 @@ namespace Code.UI
             foreach (var kv in registry)
                 if (!cats.Contains(kv.Key)) cats.Add(kv.Key);
 
-            // ---- 阶段1：按系/小类异能数计算扇区角（带最小保底并归一化）----
+            // ---- 阶段1：按系/小类超能数计算扇区角（带最小保底并归一化）----
             int totalLeaves = 0;
             foreach (string cat in cats)
             {
@@ -140,8 +140,8 @@ namespace Code.UI
             }
 
             // 系扇区：raw = max(叶占比×360, 小类数×MIN_SUB_SECTOR+6°, MIN_CAT_SECTOR)，再归一化 Σ=360
-            // （小类数保底保证系内小类铺得开；叶占比保证异能多的系扇区大）
-            var catLeavesList = new List<int>();      // 每系异能数
+            // （小类数保底保证系内小类铺得开；叶占比保证超能多的系扇区大）
+            var catLeavesList = new List<int>();      // 每系超能数
             var catSubCountList = new List<int>();    // 每系小类数
             var catSectorRaw = new List<float>();     // 每系保底后原始扇区
             foreach (string cat in cats)
@@ -166,10 +166,10 @@ namespace Code.UI
             var catSector = new List<float>();        // 归一化后的系扇区
             foreach (float s in catSectorRaw) catSector.Add(s / rawSum * 360f);
 
-            // 根节点（异能）：世界中心（圆形）
+            // 根节点（超能）：世界中心（圆形）
             var root = new ProtoTreeNode
             {
-                Id = ROOT_ID, Name = "异能", Level = -1, ParentId = null,
+                Id = ROOT_ID, Name = "超能", Level = -1, ParentId = null,
                 X = -NODE_ROOT_D / 2f, Y = -NODE_ROOT_D / 2f,
                 W = NODE_ROOT_D, H = NODE_ROOT_D,
                 Color = new Color(0.95f, 0.85f, 0.55f, 1f)
@@ -232,7 +232,7 @@ namespace Code.UI
                     SetRadialPos(subNode, subCenter, RADIUS_SUB);
                     layout.Nodes.Add(subNode);
 
-                    // 异能叶：所属小类起点的径向链（v0.19.17 替代 v0.19.15 全树3大环）
+                    // 超能叶：所属小类起点的径向链（v0.19.17 替代 v0.19.15 全树3大环）
                     // 品质降序排列（高品贴内贴近传承源头、低品在外），链内相邻叶半径差=RADIAL_STEP，
                     // 角度微错开成扇面（leafStep=min(LEAF_ANGLE_STEP, subSector/叶数)），串间不重叠。
                     var subList = subs[subName];
@@ -282,11 +282,11 @@ namespace Code.UI
                 ang += catSec;
             }
 
-            // ---- 阶段2：可见层包围盒（根+系+小类；异能叶折叠不计入，避免全树 Fit 过小）----
+            // ---- 阶段2：可见层包围盒（根+系+小类；超能叶折叠不计入，避免全树 Fit 过小）----
             float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
             foreach (var n in layout.Nodes)
             {
-                if (n.Level == 2) continue;   // 异能叶默认折叠
+                if (n.Level == 2) continue;   // 超能叶默认折叠
                 x0 = Mathf.Min(x0, n.X); y0 = Mathf.Min(y0, n.Y);
                 x1 = Mathf.Max(x1, n.X + n.W); y1 = Mathf.Max(y1, n.Y + n.H);
             }
@@ -305,10 +305,10 @@ namespace Code.UI
             node.Y = cy - node.H / 2f;
         }
 
-        /// <summary>根节点 ID（异能）</summary>
+        /// <summary>根节点 ID（超能）</summary>
         public const string ROOT_ID = "__root__";
 
-        /// <summary>品质色（v0.19.1，网文异能等级制：F灰 → SSS金橙；渲染层异能叶外圈/进化链用）</summary>
+        /// <summary>品质色（v0.19.1，网文超能等级制：F灰 → SSS金橙；渲染层超能叶外圈/进化链用）</summary>
         public static Color GetQualityColor(int tier)
         {
             switch (tier)

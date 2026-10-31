@@ -23,7 +23,7 @@ namespace Code.Core
         public const string STATUS_ERA_DOMINATOR = "ds_era_dominator";          // 真神纪元主宰加成
         public const string STATUS_SKILL_BUFF = "ds_skill_buff";                // 境界技能生效中（通用展示状态）
         public const string STATUS_ENERGY_LIFEFORM = "ds_energy_lifeform";      // 维度能量生命形态
-        // 异能引擎战斗负面：原版无 weakened/slow 状态资产，v0.21.34 已由
+        // 超能引擎战斗负面：原版无 weakened/slow 状态资产，v0.21.34 已由
         // DSStatusRegistry 注册为真状态（状态栏显示 + base_stats 生效）
         public const string STATUS_WEAKENED = "weakened";
         public const string STATUS_SLOW = "slow";

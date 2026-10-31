@@ -12,13 +12,13 @@ namespace Code.Realm
 {
     /// <summary>
     /// 称号和境界后缀管理器
-    /// 自动更新异能者的名称，添加称号和境界后缀
+    /// 自动更新超能者的名称，添加称号和境界后缀
     /// </summary>
     public static class TitleSuffixManager
     {
         // ============================================================
         //  基因称号词库（48基因 × 6词：掌握基因后随机取一个，终身缓存）
-        //  现代异能风格：体现能力特征，不体现高低
+        //  现代超能风格：体现能力特征，不体现高低
         // ============================================================
         private static readonly Dictionary<string, string[]> _elementTitleMap = new Dictionary<string, string[]>
         {
@@ -58,7 +58,7 @@ namespace Code.Realm
             {"gene_concentration", new[]{"注意", "专注", "凝神", "聚精", "会神", "专心"}},
             {"gene_willpower", new[]{"意志", "信念", "决心", "毅力", "坚韧", "执着"}},
             {"gene_empathy", new[]{"共情", "共鸣", "同感", "共感", "连心", "通灵"}},
-            {"gene_ability_perception", new[]{"异能", "超能", "念力", "心灵", "精神", "意识"}},
+            {"gene_ability_perception", new[]{"超能", "超能", "念力", "心灵", "精神", "意识"}},
             {"gene_energy_absorption", new[]{"吸收", "汲取", "虹吸", "吞噬", "掠夺", "吸纳"}},
             {"gene_energy_conversion", new[]{"转化", "转换", "蜕变", "升华", "进化", "变异"}},
             {"gene_energy_condensation", new[]{"凝聚", "压缩", "结晶", "实体", "具象", "显化"}},
@@ -78,7 +78,7 @@ namespace Code.Realm
             {"gene_intelligence_source", new[]{"智力", "智慧", "知识", "理解", "洞察", "启蒙"}},
             {"gene_perception_source", new[]{"感知", "感觉", "觉知", "意识", "认知", "领悟"}},
             {"gene_will_source", new[]{"意志", "信念", "决心", "毅力", "坚韧", "执着"}},
-            {"gene_ability_source", new[]{"异能", "超能", "能力", "潜力", "天赋", "天资"}},
+            {"gene_ability_source", new[]{"超能", "超能", "能力", "潜力", "天赋", "天资"}},
             {"gene_potential_source", new[]{"潜能", "潜力", "天赋", "天资", "资质", "根骨"}},
         };
 
@@ -170,7 +170,7 @@ namespace Code.Realm
             {"gene_mental_focus", new[]{"专注", "凝神", "定力", "入定", "静心"}},
             {"gene_visual_receptor", new[]{"鹰眼", "远视", "夜视", "透视", "神目"}},
             {"gene_synaptic_connection", new[]{"突触", "脑联", "心网", "共联", "智网"}},
-            {"gene_ability_perception", new[]{"异能", "超感", "觉醒", "洞察", "灵觉"}},
+            {"gene_ability_perception", new[]{"超能", "超感", "觉醒", "洞察", "灵觉"}},
             {"gene_potential_seal", new[]{"封印", "禁制", "锁链", "桎梏", "镇封"}},
             {"gene_immune_response", new[]{"免疫", "抗性", "铁躯", "壁垒", "百毒不侵"}},
             {"gene_muscle_fiber", new[]{"快肌", "爆发", "弹跳", "疾速", "冲劲"}},
@@ -218,7 +218,7 @@ namespace Code.Realm
             {"gene_intelligence_source", new[]{"智慧", "睿智", "明悟", "洞察", "启蒙"}},
             {"gene_perception_source", new[]{"感知", "觉知", "领悟", "灵知", "预见"}},
             {"gene_will_source", new[]{"意志", "决心", "信念", "道心", "毅力"}},
-            {"gene_ability_source", new[]{"异能", "天赋", "潜力", "能力", "资质"}},
+            {"gene_ability_source", new[]{"超能", "天赋", "潜力", "能力", "资质"}},
             {"gene_potential_source", new[]{"潜能", "潜力", "根骨", "天资", "资质"}},
         };
 

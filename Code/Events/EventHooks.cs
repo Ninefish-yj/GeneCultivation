@@ -91,7 +91,7 @@ namespace Code.Events
             Code.Realm.DSSkillEffectManager.Init();
             //  重置年度Tick时间追踪（读档/新世界：时间基准归零，防止跨档时间错乱）
             try { Code.ModClass.ResetAnnualTickTracker(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnWorldLoaded 异常: " + dsEx.Message); }
-            //  重置年度结算防重标记 + 重建活跃异能者列表（读档后立刻重建，旧档单位不丢、首年不被防重误跳）
+            //  重置年度结算防重标记 + 重建活跃超能者列表（读档后立刻重建，旧档单位不丢、首年不被防重误跳）
             try { Code.Core.AnnualTickManager.ResetYearTracker(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnWorldLoaded 异常: " + dsEx.Message); }
             //  重置全局统计累计计数器（纯随档，不跨存档）
             try { Code.Core.DSGlobalStats.Reset(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnWorldLoaded 异常: " + dsEx.Message); }
@@ -151,7 +151,7 @@ namespace Code.Events
                     string deadName = deadActor.getName();
                     if (Code.Realm.TrueGodManager.HasSanctuaryRecord(deadName))
                     {
-                        Code.Core.DSNotificationManager.NotifyInfo(deadName + " 陨落，魂归圣所——可在异能图鉴·维度页再次派遣");
+                        Code.Core.DSNotificationManager.NotifyInfo(deadName + " 陨落，魂归圣所——可在超能图鉴·维度页再次派遣");
                     }
                 }
             }
@@ -183,16 +183,16 @@ namespace Code.Events
             Actor attacker = GetPrivateField<Actor>(attackerObj, "a");
             if (attacker == null || !attacker.isAlive()) return;
 
-            // 只有异能者才累积失控指数（凡人也可以累积，但上限低）
+            // 只有超能者才累积失控指数（凡人也可以累积，但上限低）
             // 文档9.2节：屠戮生灵增长失控指数
             float turbGain = TURB_PER_KILL;
 
-            // 高阶异能者击杀低阶单位，失控指数增长更多（杀戮越重，浊气越重）
+            // 高阶超能者击杀低阶单位，失控指数增长更多（杀戮越重，浊气越重）
             int attackerTier = CultivationData.GetRealmTier(attacker);
             int deadTier = CultivationData.GetRealmTier(deadActor);
             if (attackerTier > 0 && deadTier > 0)
             {
-                // 异能者击杀异能者，失控指数增长加倍
+                // 超能者击杀超能者，失控指数增长加倍
                 turbGain *= 2f;
                 // 高阶击杀低阶，额外增长
                 if (attackerTier > deadTier)
@@ -210,13 +210,13 @@ namespace Code.Events
                 turbGain += TURB_PER_MASS_KILL;
             }
 
-            // 基因图谱战斗进度：记录击杀（仅异能者）
+            // 基因图谱战斗进度：记录击杀（仅超能者）
             if (attackerTier > 0)
             {
                 try { CultivationData.AddGeneCombatKill(attacker); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnActorDeath 异常: " + dsEx.Message); }
             }
 
-            //  单位详细统计钩子：总击杀数+1，异能者额外记录异能击杀
+            //  单位详细统计钩子：总击杀数+1，超能者额外记录超能击杀
             try { CultivationData.AddKill(attacker); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnActorDeath 异常: " + dsEx.Message); }
             if (attackerTier > 0)
             {
@@ -254,7 +254,7 @@ namespace Code.Events
                 CultivationData.SetCooldown(actor, "annual_kills", 0);
             }
 
-            // 战乱失控指数：全局击杀超过阈值时，所有异能者增加战乱失控指数
+            // 战乱失控指数：全局击杀超过阈值时，所有超能者增加战乱失控指数
             if (totalKills >= warThreshold)
             {
                 float warTurb = (totalKills - warThreshold) * 0.1f;
@@ -271,7 +271,7 @@ namespace Code.Events
 
                 if (AnnualTickManager.PerformanceDiagnosticsEnabled)
                 {
-                    DSDebug.Verbose(string.Format("[GeneCultivation] 战乱失控指数: 全局击杀{0}，所有异能者+{1:F1}失控指数", totalKills, warTurb));
+                    DSDebug.Verbose(string.Format("[GeneCultivation] 战乱失控指数: 全局击杀{0}，所有超能者+{1:F1}失控指数", totalKills, warTurb));
                 }
             }
 
@@ -281,7 +281,7 @@ namespace Code.Events
 
         /// <summary>
         /// 地形破坏失控指数：检测世界中的灾难事件数量（陨石/龙卷风/地震等），
-        /// 给附近异能者增加失控指数。在年度结算中调用（非逐帧）。
+        /// 给附近超能者增加失控指数。在年度结算中调用（非逐帧）。
         /// </summary>
         private static void ApplyTerrainDestructionTurbulence()
         {
@@ -311,7 +311,7 @@ namespace Code.Events
                     DSDebug.Verbose("地形统计异常: " + e.Message);
             }
 
-            // 地形破坏失控指数：每个灾难事件给全局异能者+0.5失控指数，上限5
+            // 地形破坏失控指数：每个灾难事件给全局超能者+0.5失控指数，上限5
             if (disasterCount >= 2)
             {
                 float terrainTurb = disasterCount * 0.5f;
@@ -328,7 +328,7 @@ namespace Code.Events
 
                 if (AnnualTickManager.PerformanceDiagnosticsEnabled)
                 {
-                    DSDebug.Verbose(string.Format("[GeneCultivation] 地形破坏失控指数: {0}个灾难事件，所有异能者+{1:F1}失控指数", disasterCount, terrainTurb));
+                    DSDebug.Verbose(string.Format("[GeneCultivation] 地形破坏失控指数: {0}个灾难事件，所有超能者+{1:F1}失控指数", disasterCount, terrainTurb));
                 }
             }
         }

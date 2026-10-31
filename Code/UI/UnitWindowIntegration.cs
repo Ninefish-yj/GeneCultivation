@@ -14,7 +14,7 @@ using Code.Realm;
 namespace Code.UI
 {
     /// <summary>
-    /// 在单位窗口显示异能相关信息（Postfix：排在原生行之后，不影响其他模组）
+    /// 在单位窗口显示超能相关信息（Postfix：排在原生行之后，不影响其他模组）
     /// </summary>
     [HarmonyPatch(typeof(UnitWindow), "showStatsRows")]
     public static class UnitWindowIntegration
@@ -70,7 +70,7 @@ namespace Code.UI
             try
             {
                 // v0.18.72：原版 showStatsRows 每次刷新都会调用（切单位/重开窗），
-                // 先清掉上一批自建统计行，避免模组信息（境界/异能/基因…）重复堆积几排
+                // 先清掉上一批自建统计行，避免模组信息（境界/超能/基因…）重复堆积几排
                 try { UnitOwnStatsRows.ClearOwnRows(); } catch { }
 
                 Actor actor = null;
@@ -92,11 +92,11 @@ namespace Code.UI
                     return;
                 }
                 int tier = Data.CultivationData.GetRealmTier(actor);
-                // 行1：异能境界（凡人显示"凡人"）
+                // 行1：超能境界（凡人显示"凡人"）
                 string realmText = BuildRealmText(actor, tier);
                 ShowStatRow(__instance, UILocalization.Get("unit_realm"), realmText,
                     null, MetaType.None, -1L, false, null, null, null, false);
-                // 行1.1：异能（v0.17.0）：觉醒定相的异能名（大众认知名，读 ds_prototype）
+                // 行1.1：超能（v0.17.0）：觉醒定相的超能名（大众认知名，读 ds_prototype）
                 var dsProto = Code.Realm.Prototype.PrototypeRegistry.GetForActor(actor);
                 if (dsProto != null)
                 {
@@ -118,7 +118,7 @@ namespace Code.UI
                     ShowStatRow(__instance, UILocalization.Get("unit_god_name"), godLine,
                         null, MetaType.None, -1L, false, null, null, null, false);
                 }
-                // 行2：异能能量
+                // 行2：超能能量
                 float qi = Data.CultivationData.GetEnergy(actor);
                 float nextThreshold = GetNextRealmThreshold(tier);
                 string qiText = string.Format("{0:F0} / {1:F0}", qi, nextThreshold);
@@ -130,7 +130,7 @@ namespace Code.UI
                 string turbText = string.Format("{0:F1}/100 {1}", turb, turbStatus);
                 ShowStatRow(__instance, UILocalization.Get("unit_turbulence"), turbText,
                     null, MetaType.None, -1L, false, null, null, null, false);
-                // 行3.5：能力掌控度（现代异能体系，替代印记系统）
+                // 行3.5：能力掌控度（现代超能体系，替代印记系统）
                 if (tier < 13)
                 {
                     float mastery = Data.CultivationData.GetMastery(actor);
@@ -188,7 +188,7 @@ namespace Code.UI
                 }
                 // v0.25.24：基因图谱按钮移除——基因页签常驻按钮行，与其他 tab 一致，无需入口按钮
                 // === H-2修复：境界技能释放入口 ===
-                // 仅异能者（tier>0）显示技能释放按钮
+                // 仅超能者（tier>0）显示技能释放按钮
                 // 包裹在try-catch中，防止在非OnGUI方法中调用GUI函数报错
                 if (tier > 0)
                 {
@@ -406,7 +406,7 @@ namespace Code.UI
             }
             catch { return ""; }
         }
-        /// <summary>获取下一境界异能能量门槛（统一调用RealmJudge，避免硬编码不一致）</summary>
+        /// <summary>获取下一境界超能能量门槛（统一调用RealmJudge，避免硬编码不一致）</summary>
         private static float GetNextRealmThreshold(int currentTier)
         {
             if (currentTier >= 13) return 0f; // 已满阶无下一阶门槛
@@ -446,7 +446,7 @@ namespace Code.UI
                 };
                 float contribution = Data.CultivationData.GetSectContribution(actor);
                 string baseText = string.Format(UILocalization.Get("sect_format"), sect.Name, rankName, UILocalization.Get("unit_contribution"), contribution);
-                // 单位面板空间有限，不显示修炼加成（异能图鉴/基因图谱中显示）
+                // 单位面板空间有限，不显示修炼加成（超能图鉴/基因图谱中显示）
                 return baseText;
             }
             catch
@@ -503,7 +503,7 @@ namespace Code.UI
             {
                 Transform background = window.transform.Find("Background");
                 if (background == null) return;
-                // 异能按钮位置（基因按钮 y=84 上方 40 → y=44）
+                // 超能按钮位置（基因按钮 y=84 上方 40 → y=44）
                 float buttonX = 156f;
                 float buttonY = 44f;
                 float buttonSize = 32f;
@@ -542,7 +542,7 @@ namespace Code.UI
                         tipButton.textOnClick = tipText;
                     }
                 }
-                catch (System.Exception e) { DSDebug.Warning("[GeneCultivation] 异能按钮TipButton失败: " + e.Message); }
+                catch (System.Exception e) { DSDebug.Warning("[GeneCultivation] 超能按钮TipButton失败: " + e.Message); }
                 // 添加拖动脚本（与基因按钮一致：可拖动，位置独立保存——键名前缀不同，互不覆盖）
                 try
                 {
@@ -553,13 +553,13 @@ namespace Code.UI
                         dragHandler.DefaultPosition = new Vector2(buttonX, -buttonY);
                     }
                 }
-                catch (System.Exception e) { DSDebug.Warning("[GeneCultivation] 异能按钮拖动脚本失败: " + e.Message); }
+                catch (System.Exception e) { DSDebug.Warning("[GeneCultivation] 超能按钮拖动脚本失败: " + e.Message); }
                 _prototypeButton = buttonObj;
-                DSDebug.Verbose("[GeneCultivation] 单位窗口异能树按钮已创建");
+                DSDebug.Verbose("[GeneCultivation] 单位窗口超能树按钮已创建");
             }
             catch (Exception e)
             {
-                DSDebug.Warning("[GeneCultivation] 创建异能按钮失败: " + e.Message);
+                DSDebug.Warning("[GeneCultivation] 创建超能按钮失败: " + e.Message);
             }
         }
         private static void UpdateButtonVisibility(UnitWindow window)

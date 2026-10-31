@@ -6,7 +6,7 @@
 //    - 染色体亲和条：原版基因 → 8 染色体（桥A 生效缓存）
 //    - 基因属性加成总览：五类来源实时汇总（与 GeneBoostSummary 同口径）
 //    - 原版基因来源：当前染色体的支撑基因明细
-//    - 入口按钮：打开基因图谱/异能树
+//    - 入口按钮：打开基因图谱/超能树
 //
 //  软工检查后重构：
 //    - AddElement/CreateText 工厂消除 6 处创建样板（单一职责）
@@ -357,7 +357,7 @@ namespace Code.UI
 
             MakeDivider(UnitGeneTabLayout.DividerHeight + 2f);
 
-            // v0.25.29：基因图谱按钮移除（用户否决）；异能树保留
+            // v0.25.29：基因图谱按钮移除（用户否决）；超能树保留
             Actor bound = actor;
             MakeButton("btn_proto", en ? "Open Ability Tree" : UILocalization.Get("unit_prototype"), () =>
             {

@@ -1,12 +1,12 @@
 ﻿// ============================================================
-// 全屏异能树窗口 · 树图渲染引擎（v0.18.0 重写）
-// 大众认知异能 = 异能体系 → 12 大类 → 小类 → 异能（196+ 异能叶子）
+// 全屏超能树窗口 · 树图渲染引擎（v0.18.0 重写）
+// 大众认知超能 = 超能体系 → 12 大类 → 小类 → 超能（196+ 超能叶子）
 // 引擎借鉴诸天神座道途树（DaoTuDiagram）：
 //   · 平移（拖动）+ 滚轮缩放（0.08x~2x，以鼠标为中心）
 //   · 滚动网格背景 + 缩放分级渲染（远处只画色块边框 → 拉近显名 → 更近显标签徽章）
-//   · 当前单位异能：金色高亮（节点 + 父链连线）
-//   · 点击节点 → 右下详情卡（异能：主/副标签/效果/亲和条；大类/小类：概览）
-//   · 工具栏：聚焦当前异能 / 重置视图
+//   · 当前单位超能：金色高亮（节点 + 父链连线）
+//   · 点击节点 → 右下详情卡（超能：主/副标签/效果/亲和条；大类/小类：概览）
+//   · 工具栏：聚焦当前超能 / 重置视图
 // 纯展示层，不写任何业务数据。数据与布局由 PrototypeTreeData.cs 提供。
 // 接口兼容：Show/Hide/Toggle/OnGUI 由 AbilityCodexPanel 全局驱动。
 // ============================================================
@@ -44,9 +44,9 @@ namespace Code.UI
         private bool _draging;
         private Vector2 _dragStart;
         private Vector2 _panStart;
-        private string _focusNodeId;   // 点击选中的节点（详情卡；默认=当前异能）
-        private bool _pathMode = true; // 仅路径模式：只显示当前异能所在链路（异能叶→小类→系→根）
-        // v0.18.94 辐射树：当前展开异能叶的小类 id（单展开——每次只看一个小类，杜绝跨组异能叶重叠）
+        private string _focusNodeId;   // 点击选中的节点（详情卡；默认=当前超能）
+        private bool _pathMode = true; // 仅路径模式：只显示当前超能所在链路（超能叶→小类→系→根）
+        // v0.18.94 辐射树：当前展开超能叶的小类 id（单展开——每次只看一个小类，杜绝跨组超能叶重叠）
         private string _expandedSub;
         // 仅路径模式：链上节点紧凑重排（根在下→叶在上，居中堆叠，连线自然变短）
         private string _chainCacheKey;                               // 缓存对应的 activeId
@@ -102,8 +102,8 @@ namespace Code.UI
                     Instance._pauseCaptured = true;
                     Config.paused = true;
                 }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 异能树暂停捕获失败: " + dsEx.Message); }
-                // 默认仅路径模式：直接聚焦当前异能的链路；未觉醒则 Fit 全树
+                catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 超能树暂停捕获失败: " + dsEx.Message); }
+                // 默认仅路径模式：直接聚焦当前超能的链路；未觉醒则 Fit 全树
                 var proto = PrototypeRegistry.GetForActor(Instance._selectedActor);
                 Instance._pathMode = true;
                 if (proto != null) Instance.FocusChain(proto.Id);
@@ -222,7 +222,7 @@ namespace Code.UI
             if (node == null) return;
             float targetZoom = Mathf.Max(_zoom, 0.85f);
             _zoom = Mathf.Clamp(targetZoom, ZOOM_MIN, ZOOM_MAX);
-            // 仅路径模式：当前异能节点按紧凑链坐标居中（避免聚焦到原布局的空白远处）
+            // 仅路径模式：当前超能节点按紧凑链坐标居中（避免聚焦到原布局的空白远处）
             string activeId = GetActiveProtoId();
             Vector2 pos = (_pathMode && !string.IsNullOrEmpty(activeId) && IsOnActiveChain(node, activeId))
                 ? GetChainPos(node, activeId) : new Vector2(node.X, node.Y);
@@ -252,7 +252,7 @@ namespace Code.UI
             }
             catch (System.Exception dsEx)
             {
-                Code.Core.DSDebug.Error("[GeneCultivation] 异能树绘制异常，自动关闭: " + dsEx.Message);
+                Code.Core.DSDebug.Error("[GeneCultivation] 超能树绘制异常，自动关闭: " + dsEx.Message);
                 SafeCloseWithTip();
             }
         }
@@ -266,7 +266,7 @@ namespace Code.UI
                 if (_pauseCaptured) { Config.paused = _wasPaused; _pauseCaptured = false; }
                 _visible = false;
                 _selectedActor = null;
-                try { WorldTip.showNow("异能树绘制异常，已自动关闭。", false, "top", 5f); } catch { }
+                try { WorldTip.showNow("超能树绘制异常，已自动关闭。", false, "top", 5f); } catch { }
             }
             catch { }
         }
@@ -347,7 +347,7 @@ namespace Code.UI
             float bw = 130f;
             float bh = TOOLBAR_H - 12f;
             Rect fitBtn = new Rect(x, y, bw, bh);
-            if (GUI.Button(fitBtn, GetText("proto_focus_btn", "聚焦当前异能"), _buttonStyle))
+            if (GUI.Button(fitBtn, GetText("proto_focus_btn", "聚焦当前超能"), _buttonStyle))
             {
                 var proto = PrototypeRegistry.GetForActor(_selectedActor);
                 if (proto != null) FocusOn(proto.Id);
@@ -379,7 +379,7 @@ namespace Code.UI
 
         private string GetTitleText()
         {
-            string baseTitle = GetText("proto_tree_title", "异能体系");
+            string baseTitle = GetText("proto_tree_title", "超能体系");
             return _selectedActor != null ? _selectedActor.getName() + " · " + baseTitle : baseTitle;
         }
 
@@ -387,7 +387,7 @@ namespace Code.UI
         {
             var proto = PrototypeRegistry.GetForActor(_selectedActor);
             if (proto == null)
-                return GetText("proto_no_prototype", "尚未觉醒异能。觉醒时将根据原版基因定相异能。");
+                return GetText("proto_no_prototype", "尚未觉醒超能。觉醒时将根据原版基因定相超能。");
             string chainInfo = "";
             if (_pathMode && _layout != null)
             {
@@ -428,7 +428,7 @@ namespace Code.UI
             // ---- 网格背景（随 pan 滚动）----
             DrawGrid(area);
 
-            // ---- 连线（父 → 子；当前异能父链金色）----
+            // ---- 连线（父 → 子；当前超能父链金色）----
             DrawEdges(area);
 
             // ---- v0.19.1 品质进化链线（金色传承：低品叶 → 更高品质上级，高品质节点向外辐射链接低品质）----
@@ -442,7 +442,7 @@ namespace Code.UI
             {
                 GUI.color = DSUITheme.SecondaryText;
                 GUI.Label(new Rect(16f, Screen.height - 60f, Screen.width - 32f, 24f),
-                    GetText("proto_awaken_hint", "尚未觉醒异能，觉醒时将根据原版基因定相异能。"), _infoStyle);
+                    GetText("proto_awaken_hint", "尚未觉醒超能，觉醒时将根据原版基因定相超能。"), _infoStyle);
                 GUI.color = Color.white;
             }
         }
@@ -481,7 +481,7 @@ namespace Code.UI
                 return;
             }
 
-            // 左键点击节点 → 选中详情；小类节点（辐射树 v0.18.93）→ 展开/收起异能叶
+            // 左键点击节点 → 选中详情；小类节点（辐射树 v0.18.93）→ 展开/收起超能叶
             if (e.type == EventType.MouseDown && e.button == 0)
             {
                 OnNodeTap(HitTestNode(e.mousePosition));
@@ -566,7 +566,7 @@ namespace Code.UI
             string activeId = GetActiveProtoId();
             foreach (var node in _layout.Nodes)
             {
-                if (!IsNodeVisible(node)) continue;   // v0.18.93：折叠的异能叶不可点
+                if (!IsNodeVisible(node)) continue;   // v0.18.93：折叠的超能叶不可点
                 Rect r = NodeScreenRect(node, activeId);
                 if (r.Contains(screenPos)) return node;
             }
@@ -577,7 +577,7 @@ namespace Code.UI
         // v0.18.93 辐射树 · 展开交互（单一职责：小类展开/收起 + 可见性过滤 + Fit 包围盒）
         // ============================================================
 
-        /// <summary>节点是否可见：根/系/小类恒可见；异能叶仅在其所属小类展开时可见（路径模式链上叶恒显）</summary>
+        /// <summary>节点是否可见：根/系/小类恒可见；超能叶仅在其所属小类展开时可见（路径模式链上叶恒显）</summary>
         private bool IsNodeVisible(ProtoTreeNode node)
         {
             if (node.Level != 2) return true;
@@ -586,7 +586,7 @@ namespace Code.UI
             return node.ParentId == _expandedSub;   // v0.18.94 单展开：同一时刻只看一个小类
         }
 
-        /// <summary>节点点击：小类切换异能叶展开/收起（单展开，展开 Fit 局部、收起 Fit 可见层）；其余节点仅选中详情</summary>
+        /// <summary>节点点击：小类切换超能叶展开/收起（单展开，展开 Fit 局部、收起 Fit 可见层）；其余节点仅选中详情</summary>
         private void OnNodeTap(ProtoTreeNode hit)
         {
             if (hit == null) return;
@@ -606,7 +606,7 @@ namespace Code.UI
             }
         }
 
-        /// <summary>可见层包围盒（根+系+小类+已展开小类的异能叶）</summary>
+        /// <summary>可见层包围盒（根+系+小类+已展开小类的超能叶）</summary>
         private Rect ComputeVisibleBounds()
         {
             if (_layout == null || _layout.Nodes.Count == 0) return _layout != null ? _layout.Bounds : new Rect(0, 0, 1, 1);
@@ -620,7 +620,7 @@ namespace Code.UI
             return Rect.MinMaxRect(x0 - 40f, y0 - 40f, x1 + 40f, y1 + 40f);
         }
 
-        /// <summary>指定小类局部包围盒（小类节点 + 其全部异能叶）</summary>
+        /// <summary>指定小类局部包围盒（小类节点 + 其全部超能叶）</summary>
         private Rect ComputeSubLocalBounds(string subId)
         {
             float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
@@ -633,7 +633,7 @@ namespace Code.UI
             return x0 > 1e9f ? ComputeVisibleBounds() : Rect.MinMaxRect(x0 - 60f, y0 - 60f, x1 + 60f, y1 + 60f);
         }
 
-        /// <summary>当前选中单位已觉醒的异能 Id（无则 null）</summary>
+        /// <summary>当前选中单位已觉醒的超能 Id（无则 null）</summary>
         private string GetActiveProtoId()
         {
             var proto = PrototypeRegistry.GetForActor(_selectedActor);
@@ -666,7 +666,7 @@ namespace Code.UI
 
             foreach (var node in _layout.Nodes)
             {
-                if (!IsNodeVisible(node)) continue;   // v0.18.93：折叠的异能叶不画连线
+                if (!IsNodeVisible(node)) continue;   // v0.18.93：折叠的超能叶不画连线
                 if (string.IsNullOrEmpty(node.ParentId)) continue;   // 根节点无父，不画入线
                 if (_pathMode && !string.IsNullOrEmpty(activeId) && !IsOnActiveChain(node, activeId)) continue;   // 仅路径模式：只画链上入边
                 var parent = _layout.GetNode(node.ParentId);
@@ -682,7 +682,7 @@ namespace Code.UI
                 dir /= len;
                 Vector2 from = fromC + dir * (pr.width * 0.5f);
                 Vector2 to = toC - dir * (nr.width * 0.5f);
-                // 当前异能所在路径高亮发光（双层：晕+实线）
+                // 当前超能所在路径高亮发光（双层：晕+实线）
                 bool activeEdge = IsOnActiveChain(node, activeId);
                 Color c = activeEdge ? DSUITheme.AccentGold : DSUITheme.BorderDark;
                 float t = activeEdge ? 3f : LINE_THICK;
@@ -698,9 +698,9 @@ namespace Code.UI
             }
         }
 
-        /// <summary>v0.19.1 品质进化链线：同家族异能按品质递进串联（低品叶 → 高品上级）。
+        /// <summary>v0.19.1 品质进化链线：同家族超能按品质递进串联（低品叶 → 高品上级）。
         /// 大众认知"进阶/传承"意象=金色；高品端亮、低品端暗，体现品质梯度。
-        /// 仅当链两端异能叶都可见（小类展开）时画，折叠时自动隐藏。</summary>
+        /// 仅当链两端超能叶都可见（小类展开）时画，折叠时自动隐藏。</summary>
         private void DrawQualityEdges(Rect area)
         {
             if (_layout.QualityEdges.Count == 0) return;
@@ -710,7 +710,7 @@ namespace Code.UI
                 var low = _layout.GetNode(edge.LowId);
                 var high = _layout.GetNode(edge.HighId);
                 if (low == null || high == null) continue;
-                if (!IsNodeVisible(low) || !IsNodeVisible(high)) continue;   // 折叠的异能叶不画
+                if (!IsNodeVisible(low) || !IsNodeVisible(high)) continue;   // 折叠的超能叶不画
                 if (_pathMode) continue;   // 仅路径模式：只保留层级链路，避免进化链干扰定位
 
                 Rect lr = NodeScreenRect(low, null);
@@ -736,7 +736,7 @@ namespace Code.UI
         private bool IsOnActiveChain(ProtoTreeNode node, string activeId)
         {
             if (string.IsNullOrEmpty(activeId)) return false;
-            // 从当前异能沿父链向上爬：node 是 activeId 的祖先或自己 → 在链路上
+            // 从当前超能沿父链向上爬：node 是 activeId 的祖先或自己 → 在链路上
             var cur = _layout.GetNode(activeId);
             while (cur != null)
             {
@@ -755,7 +755,7 @@ namespace Code.UI
             _chainMaxW = 0f; _chainMaxH = 0f;
             if (_layout == null || string.IsNullOrEmpty(activeId)) return;
 
-            // 收集链上节点，按 Level 升序（根 Level0 在底部 → 异能叶 Level2 在顶部）
+            // 收集链上节点，按 Level 升序（根 Level0 在底部 → 超能叶 Level2 在顶部）
             var nodes = new List<ProtoTreeNode>();
             foreach (var n in _layout.Nodes)
                 if (IsOnActiveChain(n, activeId)) nodes.Add(n);
@@ -787,7 +787,7 @@ namespace Code.UI
             return ScreenRect(node);
         }
 
-        /// <summary>聚焦当前异能链路（含根，Fit 到链路包围盒）</summary>
+        /// <summary>聚焦当前超能链路（含根，Fit 到链路包围盒）</summary>
         private void FocusChain(string activeId)
         {
             if (_layout == null || string.IsNullOrEmpty(activeId)) return;
@@ -795,7 +795,7 @@ namespace Code.UI
             FitToRect(b);
         }
 
-        /// <summary>当前异能链路的节点包围盒（异能叶→小类→系→根，含边距）；仅路径模式=紧凑链包围盒</summary>
+        /// <summary>当前超能链路的节点包围盒（超能叶→小类→系→根，含边距）；仅路径模式=紧凑链包围盒</summary>
         private Rect GetChainBounds(string activeId)
         {
             if (_pathMode && !string.IsNullOrEmpty(activeId))
@@ -822,14 +822,14 @@ namespace Code.UI
 
             foreach (var node in _layout.Nodes)
             {
-                if (!IsNodeVisible(node)) continue;   // v0.18.93：折叠的异能叶不画
+                if (!IsNodeVisible(node)) continue;   // v0.18.93：折叠的超能叶不画
                 if (_pathMode && !string.IsNullOrEmpty(activeId) && !IsOnActiveChain(node, activeId)) continue;   // 仅路径模式：只画链上节点
                 Rect r = NodeScreenRect(node, activeId);
                 if (r.xMax < -20f || r.yMax < -20f || r.x > area.width + 20f || r.y > area.height + 20f) continue; // 视口裁剪
 
                 bool isActive = node.Id == activeId;
                 bool onActiveChain = !isActive && node.Level != -1 && IsOnActiveChain(node, activeId);
-                // v0.19.1 异能叶外圈按品质色（F灰→SSS金橙，品质分层直观可见）；根/系/小类保持大类色
+                // v0.19.1 超能叶外圈按品质色（F灰→SSS金橙，品质分层直观可见）；根/系/小类保持大类色
                 Color mainColor = isActive ? DSUITheme.AccentGold
                     : (node.Level == 2 && node.Def != null
                         ? ProtoTreeLayoutBuilder.GetQualityColor(PrototypeEvolution.GetTier(node.Def))
@@ -837,7 +837,7 @@ namespace Code.UI
 
                 // ---- v0.18.94 圆形节点：外圈彩环 → 内圆深底 → 居中文字 → (叶)底部标签色点 ----
                 float d = r.width;   // 圆形节点 W=H=直径
-                // 路径发光：当前异能链路的中间节点外扩金晕
+                // 路径发光：当前超能链路的中间节点外扩金晕
                 if (onActiveChain)
                 {
                     GUI.color = new Color(0.95f, 0.85f, 0.55f, 0.28f);
@@ -852,7 +852,7 @@ namespace Code.UI
                 GUI.DrawTexture(new Rect(r.x + (d - inner) * 0.5f, r.y + (d - inner) * 0.5f, inner, inner), _nodeCircleTex);
                 GUI.color = Color.white;
 
-                // 缩放分级：根/系/小类 >=0.10 显名；异能叶 >=0.35 显名；叶标签色点 >=0.45
+                // 缩放分级：根/系/小类 >=0.10 显名；超能叶 >=0.35 显名；叶标签色点 >=0.45
                 bool showName = node.Level == 2 ? _zoom >= 0.35f : _zoom >= 0.10f;
                 if (showName)
                 {
@@ -862,7 +862,7 @@ namespace Code.UI
                     GUI.Label(r, node.Name, nameStyle);   // 居中（样式 MiddleCenter）
                     GUI.color = Color.white;
 
-                    // 异能叶：圆外正下方两个标签色点（主/副，不占圆内空间）
+                    // 超能叶：圆外正下方两个标签色点（主/副，不占圆内空间）
                     if (node.Level == 2 && node.Def != null && _zoom >= 0.45f)
                     {
                         float dot = Mathf.Max(6f, d * 0.24f);
@@ -877,7 +877,7 @@ namespace Code.UI
                     }
                 }
 
-                // 当前异能：右上角金色小圆角标；非激活高品阶异能：右上角金色小星圆点
+                // 当前超能：右上角金色小圆角标；非激活高品阶超能：右上角金色小星圆点
                 if (isActive)
                 {
                     float dot = Mathf.Max(5f, 7f * _zoom);
@@ -907,7 +907,7 @@ namespace Code.UI
             GUI.DrawTexture(card, _cardBgTex);
             DrawBorder(card, DSUITheme.BorderLight);
 
-            // 展示对象：点击选中的节点（无选中 → 当前异能）
+            // 展示对象：点击选中的节点（无选中 → 当前超能）
             ProtoTreeNode shown = null;
             if (!string.IsNullOrEmpty(_focusNodeId)) shown = _layout != null ? _layout.GetNode(_focusNodeId) : null;
             if (shown == null || shown.Def == null)
@@ -920,7 +920,7 @@ namespace Code.UI
             {
                 GUI.color = DSUITheme.SecondaryText;
                 GUI.Label(new Rect(card.x + 14f, card.y + 14f, card.width - 28f, 100f),
-                    GetText("proto_no_prototype", "尚未觉醒异能。觉醒时将根据原版基因定相异能。"), _descStyle);
+                    GetText("proto_no_prototype", "尚未觉醒超能。觉醒时将根据原版基因定相超能。"), _descStyle);
                 GUI.color = Color.white;
                 return;
             }
@@ -931,12 +931,12 @@ namespace Code.UI
 
             if (shown.Def != null)
             {
-                // ---- 异能详情 ----
+                // ---- 超能详情 ----
                 var def = shown.Def;
                 GUI.color = DSUITheme.AccentGold;
                 GUI.Label(new Rect(x, y, w - 210f, 26f), def.NameZh, _detailNameStyle);
                 GUI.color = Color.white;
-                // 品质徽章（异能等级 1凡~9神话；v0.18.61 起高档位≥6才随 zoom 展开显示）
+                // 品质徽章（超能等级 1凡~9神话；v0.18.61 起高档位≥6才随 zoom 展开显示）
                 int tier = PrototypeEvolution.GetTier(def);
                 Color tierColor = tier >= 5 ? new Color(1f, 0.82f, 0.35f, 1f)
                     : tier == 4 ? new Color(0.95f, 0.62f, 0.35f, 1f)
@@ -962,7 +962,7 @@ namespace Code.UI
                     GetText("proto_category_line", "分类：") + def.Category + " → " + def.SubCategory, _infoStyle);
                 GUI.color = Color.white;
 
-                // 来源 · 进化链（God 视角：天生觉醒 vs 后天进阶；进化目标=该异能家族内上级）
+                // 来源 · 进化链（God 视角：天生觉醒 vs 后天进阶；进化目标=该超能家族内上级）
                 y += 24f;
                 var ownProto = PrototypeRegistry.GetForActor(_selectedActor);
                 bool isOwn = ownProto != null && ownProto.Id == def.Id;
@@ -1017,7 +1017,7 @@ namespace Code.UI
                     _tagStyle);
                 GUI.color = Color.white;
 
-                // 原版基因支撑来源（三系统桥接显性层：原版基因 → 标签 → 本异能）
+                // 原版基因支撑来源（三系统桥接显性层：原版基因 → 标签 → 本超能）
                 y += 36f;
                 var feedingKeywords = new System.Collections.Generic.List<string>();
                 var mainGenes = GeneVanillaMapping.GetGenesForTag(def.MainTag);
@@ -1043,10 +1043,10 @@ namespace Code.UI
                 GUI.color = DSUITheme.BodyText;
                 GUI.Label(new Rect(x, y, w, 48f),
                     shown.Level == 0
-                        ? GetText("proto_cat_desc", "大类：") + shown.Name + "，含 " + count + " 个异能。觉醒时可能定相于此系异能。"
+                        ? GetText("proto_cat_desc", "大类：") + shown.Name + "，含 " + count + " 个超能。觉醒时可能定相于此系超能。"
                         : shown.Level == 1
-                            ? GetText("proto_sub_desc", "小类：") + shown.Name + "，含 " + count + " 个异能。"
-                            : GetText("proto_root_desc", "异能体系：13 大类 × 小类 × 数百异能。每个异能由 30 种效果标签组合驱动。"),
+                            ? GetText("proto_sub_desc", "小类：") + shown.Name + "，含 " + count + " 个超能。"
+                            : GetText("proto_root_desc", "超能体系：13 大类 × 小类 × 数百超能。每个超能由 30 种效果标签组合驱动。"),
                     _descStyle);
                 GUI.color = Color.white;
             }
@@ -1058,7 +1058,7 @@ namespace Code.UI
             int count = 0;
             foreach (var n in _layout.Nodes)
             {
-                if (n.Level != 2) continue;   // 异能叶子（Level==2）
+                if (n.Level != 2) continue;   // 超能叶子（Level==2）
                 var cur = n;
                 while (cur != null && cur.Level > node.Level)
                 {
@@ -1215,13 +1215,13 @@ namespace Code.UI
                 case 3: return "智力";
                 case 4: return "感知";
                 case 5: return "意志";
-                case 6: return "异能";
+                case 6: return "超能";
                 case 7: return "潜能";
                 default: return index.ToString();
             }
         }
 
-        /// <summary>异能品质名（汉化优先，兜底业务层默认名；与 PrototypeEvolution.TierName 一致，1F级~9SSS级）</summary>
+        /// <summary>超能品质名（汉化优先，兜底业务层默认名；与 PrototypeEvolution.TierName 一致，1F级~9SSS级）</summary>
         private static string TierNameText(int tier)
         {
             switch (tier)

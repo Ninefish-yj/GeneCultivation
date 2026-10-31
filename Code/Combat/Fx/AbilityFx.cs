@@ -1,7 +1,7 @@
 // ============================================================
-// 异能级特效库（v0.18.66）
+// 超能级特效库（v0.18.66）
 // 全量素材：GameResources/effects/<id>/frame_NN.png（VFX 免费包精筛 100 特效单元）
-// 每个异能 = 标签主体特效（按 主+副标签组合 选池内变体，保证 233 异能组合唯一）
+// 每个超能 = 标签主体特效（按 主+副标签组合 选池内变体，保证 233 超能组合唯一）
 //          + 家族氛围特效（低透明背景层，贴合小类意象）
 // 播放走 CombatFxCore 粒子（自有渲染器，不依赖原版 EffectsLibrary）；
 // 加载失败静默回退（调用方保留原版标签特效兜底）。
@@ -22,7 +22,7 @@ namespace Code.Combat.Fx
 
         private static readonly Dictionary<string, Sprite[]> _cache = new Dictionary<string, Sprite[]>();
 
-        // v0.21.6 每异能独立特效：异能Id → 专属程序化图元（懒生成，首次播放才建，398 上限）
+        // v0.21.6 每超能独立特效：超能Id → 专属程序化图元（懒生成，首次播放才建，398 上限）
         private static readonly Dictionary<string, Sprite[]> _prototypeGlyphs = new Dictionary<string, Sprite[]>();
         private static bool _glyphInited;
 
@@ -159,7 +159,7 @@ namespace Code.Combat.Fx
             // 尺寸基准：px=1/帧宽 → 世界宽恒等于 size（size 即期望世界宽）。
             // 人类 actor_scale≈0.25 → 单位视觉宽≈0.22~0.28 世界单位（v0.18.91 反编译复核；
             // 西幻奥术护盾 0.24 世界单位=罩全身的标准）。
-            // v0.19.4 按异能定位分级（大众认知），v0.19.5 回调防遮挡，v0.19.7 状态泡/命中贴体型：
+            // v0.19.4 按超能定位分级（大众认知），v0.19.5 回调防遮挡，v0.19.7 状态泡/命中贴体型：
             //   护盾≈1.1 倍单位宽罩全身（奥术光膜）· 状态泡≈0.8 倍（小泡贴体）· 单体命中≈1.3 倍 · 图元≈1.5 倍
             //   星座≈2 倍（念力星图）· 大爆≈2.2 倍（波及周围）· 领域/结界/威压≈2.5 倍（笼罩四方但半透明贴地，不遮地图）
             if (id == null) { size = 0.4f; life = 0.6f; return; }
@@ -223,10 +223,10 @@ namespace Code.Combat.Fx
         // v0.21.46 移除 PickTagFx/PickFamilyFx：调用已删除的 Load()，且无调用方。
 
         // ============================================================
-        // v0.18.92 异能专属视觉：44 标签基准色 × 异能 id 稳定哈希派生
-        // 每个异能都有稳定可辨识的专属色调（同标签异能互不撞色），
+        // v0.18.92 超能专属视觉：44 标签基准色 × 超能 id 稳定哈希派生
+        // 每个超能都有稳定可辨识的专属色调（同标签超能互不撞色），
         // 且不破坏大众认知（火系仍是暖色、冰系仍是冷色、毒仍是绿）。
-        // 同一异能每次播放色调一致（哈希稳定，非随机）。
+        // 同一超能每次播放色调一致（哈希稳定，非随机）。
         // ============================================================
 
         internal static Color TagBaseColor(PrototypeTag tag)
@@ -290,8 +290,8 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>异能专属派生色：基准标签色 + 异能 id 稳定哈希（色相 ±12°、明度 ±0.08）。
-        /// 233 个异能各自稳定可辨识；同标签下不同异能互不撞色；不破坏标签大众认知。</summary>
+        /// <summary>超能专属派生色：基准标签色 + 超能 id 稳定哈希（色相 ±12°、明度 ±0.08）。
+        /// 233 个超能各自稳定可辨识；同标签下不同超能互不撞色；不破坏标签大众认知。</summary>
         internal static Color DeriveTint(PrototypeDef def)
         {
             Color c = TagBaseColor(def.MainTag);
@@ -329,7 +329,7 @@ namespace Code.Combat.Fx
         }
 
         // ============================================================
-        // 播放（异能级：投射物飞行/原地爆发 + 家族氛围 + 命中冲击环）
+        // 播放（超能级：投射物飞行/原地爆发 + 家族氛围 + 命中冲击环）
         // attack=true：self=攻击者，other=目标——投射类特效从攻击者飞向目标并命中爆发；
         //             非投射类直接在目标位置爆发 + 扩张冲击环（战斗之神 SpellBurst 思路）。
         // attack=false：self=防守者，特效绑定单位跟随（护盾/再生/祝福环绕演出）。
@@ -345,11 +345,11 @@ namespace Code.Combat.Fx
             if (!force && UnityEngine.Random.value > 0.5f) return;   // 50% 出镜率
 
             float scale = UnitScale(anchor);
-            Color tint = DeriveTint(def);   // v0.18.92 异能专属派生色（基准标签色×异能id哈希）
+            Color tint = DeriveTint(def);   // v0.18.92 超能专属派生色（基准标签色×超能id哈希）
 
             if (attack)
             {
-                // ---- 攻击：v0.21.27 异能级规格分发（每异能专属形态×特效类型）----
+                // ---- 攻击：v0.21.27 超能级规格分发（每超能专属形态×特效类型）----
                 // Kind: 0爆发 1投射 2领域 3召唤 4附着 5强化（攻击时强化也按爆发表现）
                 AbilityFxSpec spec = LookupSpec(def);
                 int gIdx = spec != null ? spec.GlyphIdx : -1;
@@ -397,7 +397,7 @@ namespace Code.Combat.Fx
                     {
                         // v0.18.91：命中冲击环按帧宽归一化（世界宽=px×帧宽×size，px=0.09/帧宽17→1.53×size），
                         // 目标 0.9→0.35 世界单位（≈1.5 倍单位宽扩散），原 1.7 世界单位偏大
-                        // v0.18.92：环色跟随异能专属派生色
+                        // v0.18.92：环色跟随超能专属派生色
                         ring.Color(new Color(tint.r, tint.g, tint.b, 0.85f), new Color(tint.r, tint.g, tint.b, 0f))
                             .Sized(0.59f * scale, 0.23f * scale);
                     }
@@ -426,7 +426,7 @@ namespace Code.Combat.Fx
                     CombatFxCinema.SlowMo(0.55f, 0.14f);
                     SpawnShockWave(pos, scale * 3.6f, tint);
                 }
-                // v0.21.1 地图融合：攻击命中后按异能标签铺贴地持续域 + 分级地形响应
+                // v0.21.1 地图融合：攻击命中后按超能标签铺贴地持续域 + 分级地形响应
                 // （不再"所有特效都只是砸过去"；火→地面起火、冰→地面结霜、雷→劈焦大地、
                 //   登神+真实炸坑/岩浆、超神命中"陆地打没"，复用 DSTerrainDestruction 分级破坏）
                 try { if (def != null) CombatMapFx.OnHit(self, pos, def.MainTag, def.SubTag, def); }
@@ -434,7 +434,7 @@ namespace Code.Combat.Fx
             }
             else
             {
-                // ---- 防守：异能专属程序化护盾环 + Buff 特效（v0.21.27 按异能规格）----
+                // ---- 防守：超能专属程序化护盾环 + Buff 特效（v0.21.27 按超能规格）----
                 AbilityFxSpec spec = LookupSpec(def);
                 int gIdx = spec != null ? spec.GlyphIdx : -1;
                 Sprite[] glyph = PrototypeFramesFor(def, gIdx);
@@ -449,14 +449,14 @@ namespace Code.Combat.Fx
                         g.Spin = ((seed % 2 == 0) ? 1f : -1f) * 0.9f;  // 慢转 51°/s
                         g.Color(new Color(tint.r, tint.g, tint.b, 0.5f), new Color(tint.r, tint.g, tint.b, 0f));
                     }
-                    // v0.21.27 强化/Buff 异能（治愈/护盾/狂化…）防守时上浮专属粒子——语义可辨
+                    // v0.21.27 强化/Buff 超能（治愈/护盾/狂化…）防守时上浮专属粒子——语义可辨
                     if (spec != null && spec.Kind == 5) SpawnBuff(glyph, self, scale, tint, seed);
                 }
             }
 
             // 家族氛围层：v0.21.24 停用（元素系/冰=magic_ice_a、火=vfx_fastfire 等家族素材
-            // 让"好多异能都用大冰块大火焰"——同系异能防守时叠同一个大素材。
-            // 防守观感统一由异能专属图元弱环承担，不再叠家族大素材。）
+            // 让"好多超能都用大冰块大火焰"——同系超能防守时叠同一个大素材。
+            // 防守观感统一由超能专属图元弱环承担，不再叠家族大素材。）
         }
 
         /// <summary>单位体型缩放系数（ActorSize 0-17 / 13，Human=1.0，下限 0.3 防虫级过小）</summary>
@@ -467,21 +467,21 @@ namespace Code.Combat.Fx
         }
 
         // ================================================================
-        // v0.21.6 每异能独立特效核心：异能专属程序化图元
-        // 主形态 = MainTag 意象，副形态 = SubTag 点缀，seed = 异能Id 稳定哈希，
-        // 颜色 = DeriveTint（标签基准色×Id 哈希）。同标签异能靠 seed 形变+副形态+色区分，
-        // 398 异能每异能唯一。懒生成 + 缓存，首次播放才建纹理（非每帧）。
+        // v0.21.6 每超能独立特效核心：超能专属程序化图元
+        // 主形态 = MainTag 意象，副形态 = SubTag 点缀，seed = 超能Id 稳定哈希，
+        // 颜色 = DeriveTint（标签基准色×Id 哈希）。同标签超能靠 seed 形变+副形态+色区分，
+        // 398 超能每超能唯一。懒生成 + 缓存，首次播放才建纹理（非每帧）。
         // ================================================================
 
-        /// <summary>取异能专属图元（懒生成+缓存；失败返回 null 走素材兜底）。</summary>
-        /// <summary>每异能独立帧动画序列（v0.21.6.4）。
+        /// <summary>取超能专属图元（懒生成+缓存；失败返回 null 走素材兜底）。</summary>
+        /// <summary>每超能独立帧动画序列（v0.21.6.4）。
         /// 原单帧图元 → 由 CombatFxArt.GlyphFrames 生成 5 帧真·动画序列
         /// （呼吸缩放+摆动+旋转漂移，seed 定节奏），懒生成 + 512 LRU 缓存。
         /// 命中/投射命中播帧序列（CombatFxCore Fps=15 自动），不再是"一张图"。</summary>
         private static Sprite[] PrototypeFramesFor(PrototypeDef def, int overrideGlyphIdx = -1)
         {
             if (def == null || string.IsNullOrEmpty(def.Id)) return null;
-            // v0.21.27 异能级规格：spec.GlyphIdx 覆盖小类形态（每异能形态可不同）
+            // v0.21.27 超能级规格：spec.GlyphIdx 覆盖小类形态（每超能形态可不同）
             string key = overrideGlyphIdx >= 0 ? def.Id + "#" + overrideGlyphIdx : def.Id;
             if (_prototypeGlyphs.TryGetValue(key, out var cached)) return cached;
             try
@@ -489,14 +489,14 @@ namespace Code.Combat.Fx
                 CombatFxArt.EnsureInit();
                 int seed = StableSeed(def.Id);
                 // v0.21.24 小类语义优先定形态（火衣出火苗/冰封出冰晶/死亡宣告出骨镰），
-                // 小类未命中（抽象小类）回退主标签索引；异能级规格覆盖优先
+                // 小类未命中（抽象小类）回退主标签索引；超能级规格覆盖优先
                 int mainIdx = overrideGlyphIdx >= 0 ? overrideGlyphIdx : SubCategoryGlyphIndex(def.SubCategory);
                 if (overrideGlyphIdx < 0 && mainIdx < 0) mainIdx = TagGlyphIndex(def.MainTag);
                 int subIdx = def.SubTag == def.MainTag ? -1 : TagGlyphIndex(def.SubTag);   // 副标签同主标签不重复叠加
                 // v0.21.8 形态演化帧（生长→峰值→爆散→有序消散），对齐战斗之神程序化多帧形态动画
                 var frames = CombatFxArt.MakePrototypeFrames(seed, mainIdx, subIdx, def.Tier);
                 if (frames == null) return null;
-                if (_prototypeGlyphs.Count > 1024) _prototypeGlyphs.Clear();   // 防膨胀（异能级形态翻倍，1024 清重建）
+                if (_prototypeGlyphs.Count > 1024) _prototypeGlyphs.Clear();   // 防膨胀（超能级形态翻倍，1024 清重建）
                 _prototypeGlyphs[key] = frames;
                 return frames;
             }
@@ -507,7 +507,7 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>查异能级特效规格（v0.21.27）；无则 null → 回退小类/标签形态。</summary>
+        /// <summary>查超能级特效规格（v0.21.27）；无则 null → 回退小类/标签形态。</summary>
         private static AbilityFxSpec LookupSpec(PrototypeDef def)
         {
             if (def == null || string.IsNullOrEmpty(def.Id)) return null;
@@ -516,7 +516,7 @@ namespace Code.Combat.Fx
             return null;
         }
 
-        /// <summary>异能 Id 稳定哈希（与 DeriveTint 同一算法，保证色/形同源）。</summary>
+        /// <summary>超能 Id 稳定哈希（与 DeriveTint 同一算法，保证色/形同源）。</summary>
         internal static int StableSeed(string id)
         {
             unchecked
@@ -638,7 +638,7 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>命中附着（v0.21.27 Kind=4）：命中后目标身上挂异能形态环 1.2s 循环——
+        /// <summary>命中附着（v0.21.27 Kind=4）：命中后目标身上挂超能形态环 1.2s 循环——
         /// 御木缠绕/冰封冻结/诅咒噬魂/狼群吸血等"效果持续"的视觉，不再一闪而过。</summary>
         private static void SpawnAttach(Sprite[] glyph, Actor target, float scale, Color tint, int seed)
         {
@@ -659,8 +659,8 @@ namespace Code.Combat.Fx
             catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[AbilityFx] attach: " + dsEx.Message); }
         }
 
-        /// <summary>贴地领域展开（v0.21.27 Kind=2）：大扩散环 + 异能形态中心 + 二次冲击——
-        /// 领域/结界/火海/雷云/重力场等"区域型"异能的贴地场感（地形响应走 CombatMapFx）。</summary>
+        /// <summary>贴地领域展开（v0.21.27 Kind=2）：大扩散环 + 超能形态中心 + 二次冲击——
+        /// 领域/结界/火海/雷云/重力场等"区域型"超能的贴地场感（地形响应走 CombatMapFx）。</summary>
         private static void SpawnField(Sprite[] glyph, Vector2 pos, float scale, Color tint, int seed)
         {
             try
@@ -743,7 +743,7 @@ namespace Code.Combat.Fx
         }
 
         /// <summary>强化/Buff 特效（v0.21.27 Kind=5 防守）：自身光环 + 上浮专属粒子——
-        /// 治愈/护盾/狂化/再生/净化等增益异能的"能量灌注自身"观感。</summary>
+        /// 治愈/护盾/狂化/再生/净化等增益超能的"能量灌注自身"观感。</summary>
         private static void SpawnBuff(Sprite[] glyph, Actor self, float scale, Color tint, int seed)
         {
             try
@@ -767,15 +767,15 @@ namespace Code.Combat.Fx
         /// <summary>专属图元命中爆（真·粒子爆，非贴图）。
         /// v0.21.6.2 用户验收"这就是贴图"——单帧整图扩散+旋转观感仍是"一张图"，
         /// 重做为：中心核心闪光（0.14s）+ 8~10 片同形态碎片八方飞散（Vel 径向外抛 +
-        /// Spin 高速自旋 + 尺寸收缩 + 专属色淡出）——"异能形态炸开成碎屑"的粒子爆，
+        /// Spin 高速自旋 + 尺寸收缩 + 专属色淡出）——"超能形态炸开成碎屑"的粒子爆，
         /// 命中处不再存在可辨认的整张图。</summary>
         private static void SpawnGlyphBurst(Sprite[] glyph, Vector2 pos, float scale, Color tint, int seed, int kind = 0, int tier = 0)
         {
             try
             {
-                // v0.21.22 异能语义差异化：seed 派生「尺寸系数 + 爆发风格」——
-                // 同标签异能（20 个火系等）命中爆尺寸/密度不同：业火=狂放猛爆、星火=收敛小爆，
-                // 每个异能攻击瞬间形态可辨，不再"20 个火系一个样"
+                // v0.21.22 超能语义差异化：seed 派生「尺寸系数 + 爆发风格」——
+                // 同标签超能（20 个火系等）命中爆尺寸/密度不同：业火=狂放猛爆、星火=收敛小爆，
+                // 每个超能攻击瞬间形态可辨，不再"20 个火系一个样"
                 float sizeVar = 0.8f + (seed % 4) * 0.175f;   // 4 档：0.8 / 0.975 / 1.15 / 1.325
                 int style = seed % 3;                        // 0=狂放(碎片多) 1=扩散(环大) 2=锐利(线长)
                 // v0.25.84 花里胡哨：演出尺寸随阶位分级放大（1 阶 1.0 → 13 阶 1.65），
@@ -784,7 +784,7 @@ namespace Code.Combat.Fx
                 Vector2 center = pos + new Vector2(0f, 0.08f * scale);
                 // ================================================================
                 // v0.21.14 战斗之神式五层命中爆（对齐 Sakuga 打击感层次）：
-                //   白闪冲击帧 → Burst 爆星 → 异能核心 → 小星飞散 → 冲击环 → 碎片+火花+速度线
+                //   白闪冲击帧 → Burst 爆星 → 超能核心 → 小星飞散 → 冲击环 → 碎片+火花+速度线
                 // 零素材、全程序化；观感密度从 3 层升到 7 层，命中瞬间有"爆开"的力度
                 // ================================================================
                 // ① 白闪冲击帧：命中瞬间全白高亮（0.07s，闪点不构成贴图）
@@ -804,12 +804,12 @@ namespace Code.Combat.Fx
                                 new Color(tint.r, tint.g, tint.b, 0.6f),
                                 new Color(tint.r, tint.g, tint.b, 0f));
                 }
-                // ③ 异能核心 · 程序化帧动画（v0.21.29 恢复，多帧演化非贴图）
+                // ③ 超能核心 · 程序化帧动画（v0.21.29 恢复，多帧演化非贴图）
                 //    —— glyph 是多帧数组（5 帧：62%生长→100%峰值→122%爆散→抖动消散），
                 //       CombatFxCore.Spawn(frames) 自动 15fps 逐帧播放 = 真·逐帧动画
                 //       （战斗之神 Art.cs px.ToSprite 同款通道，零素材零额度）。
                 //    —— v0.21.25 移除的是"单帧整图贴 0.45s"（贴图感根源）；多帧动画核心才是
-                //       用户要的"每异能专属帧动画"。尺寸 0.5×scale≈0.45 世界宽（贴合目标体型，
+                //       用户要的"每超能专属帧动画"。尺寸 0.5×scale≈0.45 世界宽（贴合目标体型，
                 //       同原版素材级，不是大冰块）。Kind 差异化节奏：
                 //       0 爆发=标准快散 0.4s；2 领域=慢扩 0.55s 且更淡；4 附着=渗入贴体 0.5s 更小。
                 float coreLife = kind == 2 ? 0.55f : (kind == 4 ? 0.5f : 0.4f);
@@ -859,7 +859,7 @@ namespace Code.Combat.Fx
                     center, 1f / 64f, 0.32f, FxLayer.Over, 30);
                 if (ring != null)
                 {
-                    // v0.21.22 扩散型（style 1）：环向外张更大，同标签异能里"领域感"差异
+                    // v0.21.22 扩散型（style 1）：环向外张更大，同标签超能里"领域感"差异
                     float ringOut = style == 1 ? 1.05f : 0.75f;
                     ring.Sized(0.28f * scale, ringOut * scale);
                     ring.Color(new Color(1f, 1f, 1f, 0.7f), new Color(tint.r, tint.g, tint.b, 0f));
@@ -1045,14 +1045,14 @@ namespace Code.Combat.Fx
 
         /// <summary>投射物：自 from 飞向 to（FaceVel 朝向 + 自旋），飞行 0.4s 恰好到点。
         /// v0.18.69：px=1/帧宽归一化（世界尺寸=Size 参数，不再随素材帧宽漂移）；起点从单位身体中部飞出。
-        /// v0.18.92：投射体颜色跟随异能专属派生色。
+        /// v0.18.92：投射体颜色跟随超能专属派生色。
         /// v0.21.2：飞行 0.26s→0.4s（近战距离也能看清弹道；原太快"瞬移到目标"被当成贴脸炸）。</summary>
         private static void SpawnProjectile(PrototypeDef def, Vector2 from, Vector2 to, float scale, Color tint)
         {
-            // v0.21.9 弹体程序化：不再用素材图（对齐战斗之神纯程序化）。按异能形态生成
+            // v0.21.9 弹体程序化：不再用素材图（对齐战斗之神纯程序化）。按超能形态生成
             // 形态演化帧循环飞行（生长→峰值→爆散 循环 = 弹体脉动飞行），命中处 SpawnGlyphBurst 衔接爆散。
             if (def == null || string.IsNullOrEmpty(def.Id)) return;
-            // v0.21.44 投射物走异能级规格形态（对齐攻击/防守路径）：避免小类火/冰
+            // v0.21.44 投射物走超能级规格形态（对齐攻击/防守路径）：避免小类火/冰
             // 回退到火苗/冰晶整图（0/1）——禁用后火/冰效果走原版状态机制
             AbilityFxSpec spec = LookupSpec(def);
             int gIdx = spec != null ? spec.GlyphIdx : -1;

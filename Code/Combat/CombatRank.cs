@@ -29,7 +29,7 @@ namespace Code.Combat
 
         /// <summary>
         /// 年度结算中调用：回溯血量变化，应用跨阶伤害衰减
-        /// 检测到异能者受到伤害且攻击者阶位较低时，回复衰减部分的血量
+        /// 检测到超能者受到伤害且攻击者阶位较低时，回复衰减部分的血量
         /// </summary>
         public static void ApplyCombatRankProtection(Actor actor)
         {

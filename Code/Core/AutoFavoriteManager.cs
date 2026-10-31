@@ -9,7 +9,7 @@ namespace Code.Core
 {
     /// <summary>
     /// 自动收藏管理器
-    /// 当异能者达到特定境界时自动标记为收藏
+    /// 当超能者达到特定境界时自动标记为收藏
     /// </summary>
     public static class AutoFavoriteManager
     {

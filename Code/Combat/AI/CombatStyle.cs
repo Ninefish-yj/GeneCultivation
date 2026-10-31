@@ -1,6 +1,6 @@
 // ============================================================
-// 异能战斗风格判定（v0.21.23）
-// 单一职责：按异能 MainTag+SubTag 判定攻击距离意图——
+// 超能战斗风格判定（v0.21.23）
+// 单一职责：按超能 MainTag+SubTag 判定攻击距离意图——
 //   投射系（火水风雷暗毒光音命运…）= 远程拉开打
 //   近战系（金血兽狂…）= 贴脸压制
 //   控制系（束缚/减速/定身/恐惧…）= 中距游走
@@ -42,19 +42,19 @@ namespace Code.Combat.AI
             "Sound","Reflect"
         };
 
-        /// <summary>该异能的战斗站位风格。</summary>
+        /// <summary>该超能的战斗站位风格。</summary>
         public static CombatStance StanceOf(PrototypeDef def)
         {
             if (def == null) return CombatStance.Melee;
             string main = def.MainTag.ToString();
             string sub = def.SubTag.ToString();
-            // 控制系优先（缠绕/定身/恐惧类异能需要中距游走放控制）
+            // 控制系优先（缠绕/定身/恐惧类超能需要中距游走放控制）
             if (_controlTags.Contains(main) || _controlTags.Contains(sub)) return CombatStance.Control;
             if (_rangedTags.Contains(main) || _rangedTags.Contains(sub)) return CombatStance.Ranged;
             return CombatStance.Melee;
         }
 
-        /// <summary>该单位的异能风格是否投射/远程（CombatMoveDirector 动作化站位复用）。</summary>
+        /// <summary>该单位的超能风格是否投射/远程（CombatMoveDirector 动作化站位复用）。</summary>
         public static bool IsRanged(Actor by)
         {
             try

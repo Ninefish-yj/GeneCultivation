@@ -11,9 +11,9 @@ namespace Code.Core
     /// <summary>全局统计快照（用于调试面板一次性读取，避免多次遍历）</summary>
     public struct GlobalStatsSnapshot
     {
-        public int TotalAwakened;           // 已觉醒异能者总数（tier>=1）
+        public int TotalAwakened;           // 已觉醒超能者总数（tier>=1）
         public int TotalPopulation;          // 全球存活总人口
-        public float AwakenedRatio;          // 异能者占总人口比例
+        public float AwakenedRatio;          // 超能者占总人口比例
         public int[] TierDistribution;       // 各境界人数 [0..13]
         public Dictionary<string, int> GeneDistribution; // 各基因掌握人数
         public int TotalSects;               // 组织总数
@@ -22,9 +22,9 @@ namespace Code.Core
         public int TotalAwakenings;          // 累计觉醒次数
         public float AverageTurbulence;      // 平均失控指数
         public int TrueGodCount;             // 真神数量
-        public int TotalAbilityUses;         // 累计异能使用次数
+        public int TotalAbilityUses;         // 累计超能使用次数
         public int TotalKills;               // 累计击杀数
-        public int TotalAbilityKills;        // 累计异能击杀数
+        public int TotalAbilityKills;        // 累计超能击杀数
         public int HighestTierReached;       // 历史最高境界
         public int TotalGeneLinkages;       // 全局基因连锁激活总数
                         public int ActiveRifts;              // 当前活跃虚空裂隙数
@@ -33,7 +33,7 @@ namespace Code.Core
 
     /// <summary>
     /// 全局统计管理器
-    /// 统一提供异能体系全局统计查询与累计计数
+    /// 统一提供超能体系全局统计查询与累计计数
     /// </summary>
     public static class DSGlobalStats
     {
@@ -95,7 +95,7 @@ namespace Code.Core
             _counters[COUNTER_AWAKENINGS] = val + 1;
         }
 
-        /// <summary>异能使用计数+1（异能技能使用时调用）</summary>
+        /// <summary>超能使用计数+1（超能技能使用时调用）</summary>
         public static void IncrementAbilityUseCount()
         {
             _counters.TryGetValue(COUNTER_ABILITY_USES, out int val);
@@ -140,7 +140,7 @@ namespace Code.Core
             catch { return 0; }
         }
 
-        /// <summary>累计异能使用次数</summary>
+        /// <summary>累计超能使用次数</summary>
         public static int GetTotalAbilityUses()
         {
             return GetCounter(COUNTER_ABILITY_USES);
@@ -220,7 +220,7 @@ namespace Code.Core
                                 if (ht > snap.HighestTierReached) snap.HighestTierReached = ht;
                             }
 
-                            // 基因分布（所有单位，不限于异能者但实际只有异能者有基因）
+                            // 基因分布（所有单位，不限于超能者但实际只有超能者有基因）
                             var unlocked = CultivationData.GetUnlockedElements(a);
                             if (unlocked != null && unlocked.Count > 0)
                             {

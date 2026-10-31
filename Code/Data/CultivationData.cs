@@ -10,14 +10,14 @@ using Code.Sect;
 namespace Code.Data
 {
     /// <summary>
-    /// 异能数据静态访问层
+    /// 超能数据静态访问层
     /// 所有数据存储于ActorData的custom_data容器，随存档自动持久化
     /// 注意：custom_data key字符串保持不变以兼容存档迁移
     /// </summary>
     public static class CultivationData
     {
         // ===== 数据键常量（C#常量名已现代化，custom_data key字符串保持不变以兼容存档迁移）=====
-        private const string K_ENERGY = "ds_qi";              // 异能能量（原"灵气"，key不变）
+        private const string K_ENERGY = "ds_qi";              // 超能能量（原"灵气"，key不变）
         private const string K_TURB = "ds_turb";
         private const string K_TIER = "ds_tier";
         private const string K_ANCHOR_MIND = "ds_anchor";     // 道心锚点心神锚点（key不变）
@@ -29,7 +29,7 @@ namespace Code.Data
         private const string K_ENLIGHT_DURATION = "ds_enlight_dur"; // 深度觉醒状态持续时间（年）
         private const string K_LAST_YEAR = "ds_last_year";
         private const string K_COOLDOWN_PREFIX = "ds_cd_";
-        private const string K_MASTERY = "ds_mastery"; // 能力掌控度 0~100（替代印记系统，符合现代异能体系）
+        private const string K_MASTERY = "ds_mastery"; // 能力掌控度 0~100（替代印记系统，符合现代超能体系）
         private const string K_GENE_ENERGY_CACHE = "ds_ge_cache"; // 基因能量缓存（年度Tick时计算，战斗时直接读取，减轻性能负担）
         private const string K_LINKAGE_DAMAGE = "ds_link_dmg";   // 基因连锁伤害加成缓存（年度Tick时计算）
         private const string K_LINKAGE_DEFENSE = "ds_link_def";  // 基因连锁防御加成缓存
@@ -363,7 +363,7 @@ namespace Code.Data
         private const string K_GENE_UNLOCKED = "ds_gene_unlocked";      // 已解锁基因节点ID（逗号分隔）
         private const string K_GENE_COMBAT_KILLS = "ds_gene_kills";     // 战斗击杀数
         private const string K_GENE_COMBAT_DEFENSE = "ds_gene_defense"; // 战斗承受攻击数
-        private const string K_GENE_ABILITY_USES = "ds_gene_uses";       // 异能使用次数
+        private const string K_GENE_ABILITY_USES = "ds_gene_uses";       // 超能使用次数
         private const string K_GENE_CONTINUOUS_YEARS = "ds_gene_continuous"; // 连续修炼年数
         private const string K_GENE_LOW_CORR_YEARS = "ds_gene_low_corr"; // 低失控持续年数
         private const string K_GENE_DOMAIN_DAYS = "ds_gene_domain_days";  // 场域维持天数
@@ -417,7 +417,7 @@ namespace Code.Data
         public static void AddGeneAbilityUse(Actor actor)
         {
             SetCustomInt(actor, K_GENE_ABILITY_USES, GetGeneAbilityUses(actor) + 1);
-            //  全局统计钩子：异能使用计数+1
+            //  全局统计钩子：超能使用计数+1
             try { DSGlobalStats.IncrementAbilityUseCount(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] AddGeneAbilityUse 异常: " + dsEx.Message); }
         }
         public static int GetGeneContinuousYears(Actor actor) { return GetCustomInt(actor, K_GENE_CONTINUOUS_YEARS); }
@@ -438,7 +438,7 @@ namespace Code.Data
         private const string K_BREAKTHROUGH_CNT = "ds_stat_break_cnt";  // 突破次数
         private const string K_MAX_TURB = "ds_stat_max_turb";           // 历史失控峰值
         private const string K_KILLS_TOTAL = "ds_stat_kills";           // 总击杀数
-        private const string K_KILLS_ABILITY = "ds_stat_ability_kills"; // 异能击杀数
+        private const string K_KILLS_ABILITY = "ds_stat_ability_kills"; // 超能击杀数
         private const string K_HIGHEST_TIER = "ds_stat_highest_tier";   // 历史最高境界
         private const string K_AWAKEN_YEAR = "ds_stat_awaken_year";     // 觉醒年份
         private const string K_TOTAL_ENERGY = "ds_stat_total_energy";   // 累计获得能量
@@ -483,14 +483,14 @@ namespace Code.Data
             if (current > max) SetCustomFloat(actor, K_MAX_TURB, current);
         }
 
-        /// <summary>总击杀数（含异能击杀和普通击杀）</summary>
+        /// <summary>总击杀数（含超能击杀和普通击杀）</summary>
         public static int GetKillsTotal(Actor actor) { return GetCustomInt(actor, K_KILLS_TOTAL); }
         /// <summary>总击杀数+1（杀戮事件时调用）</summary>
         public static void AddKill(Actor actor) { SetCustomInt(actor, K_KILLS_TOTAL, GetKillsTotal(actor) + 1); }
 
-        /// <summary>异能击杀数</summary>
+        /// <summary>超能击杀数</summary>
         public static int GetAbilityKills(Actor actor) { return GetCustomInt(actor, K_KILLS_ABILITY); }
-        /// <summary>异能击杀数+1（异能者杀戮时调用）</summary>
+        /// <summary>超能击杀数+1（超能者杀戮时调用）</summary>
         public static void AddAbilityKill(Actor actor) { SetCustomInt(actor, K_KILLS_ABILITY, GetAbilityKills(actor) + 1); }
 
         /// <summary>已激活基因连锁数量</summary>
@@ -514,7 +514,7 @@ namespace Code.Data
 
         /// <summary>累计获得能量</summary>
         public static float GetTotalEnergyGained(Actor actor) { return GetCustomFloat(actor, K_TOTAL_ENERGY); }
-        /// <summary>增加累计获得能量（获得异能能量时调用）</summary>
+        /// <summary>增加累计获得能量（获得超能能量时调用）</summary>
         public static void AddTotalEnergyGained(Actor actor, float amount)
         {
             if (amount <= 0f) return;
@@ -725,7 +725,7 @@ namespace Code.Data
             return val;
         }
         // ============================================================
-        //  能力掌控度系统（现代异能体系，替代印记系统）
+        //  能力掌控度系统（现代超能体系，替代印记系统）
         //  存储于custom_data_float，key = "ds_mastery"
         //  0=未掌握，100=完全掌控，达到100才能突破到下一阶
         //  通过使用境界技能和年度修炼提升
@@ -1064,7 +1064,7 @@ namespace Code.Data
             }
         }
 
-        /// <summary>是否为异能者（境界>0）</summary>
+        /// <summary>是否为超能者（境界>0）</summary>
         public static bool IsAscended(Actor actor)
         {
             return GetRealmTier(actor) > 0;
@@ -1073,7 +1073,7 @@ namespace Code.Data
         /// <summary>
         /// 从特质同步数据到CultivationData。
         /// 解决玩家手动赐予特质后，图鉴UI统计不到的问题。
-        /// 检查单位是否有境界特质、体系特质、异能特质，如果有但CultivationData没有数据，自动同步。
+        /// 检查单位是否有境界特质、体系特质、超能特质，如果有但CultivationData没有数据，自动同步。
         /// 同时处理旧ID到新ID的迁移（特质ID从ds_tier_1改为ds_tier_01）。
         /// 返回true表示进行了同步，false表示不需要同步。
         /// </summary>
@@ -1114,10 +1114,10 @@ namespace Code.Data
                 }
             }
 
-            // 2. 检查异能特质（如果有任何异能特质但没有境界，初始化为1阶觉醒者）
+            // 2. 检查超能特质（如果有任何超能特质但没有境界，初始化为1阶觉醒者）
             if (currentTier == 0)
             {
-                // 异能体系特质 + 能力状态特质：玩家通过调试赐予这些特质但未赐予境界特质时，自动初始化1阶
+                // 超能体系特质 + 能力状态特质：玩家通过调试赐予这些特质但未赐予境界特质时，自动初始化1阶
                 string[] abilityTraits = {
                     "ds_status_demonic_obsession",   // 能力失控
                     "ds_status_enlightenment",        // 顿悟/深度觉醒
@@ -1131,24 +1131,24 @@ namespace Code.Data
                 {
                     if (actor.hasTrait(abilityTrait))
                     {
-                        // 有异能特质但没有境界，初始化为1阶觉醒者
+                        // 有超能特质但没有境界，初始化为1阶觉醒者
                         SetRealmTier(actor, 1);
                         currentTier = 1;
                         synced = true;
-                        DSDebug.Verbose($"SyncFromTraits: 单位{actor.getName()}有异能特质{abilityTrait}，初始化为1阶觉醒者");
+                        DSDebug.Verbose($"SyncFromTraits: 单位{actor.getName()}有超能特质{abilityTrait}，初始化为1阶觉醒者");
                         break;
                     }
                 }
             }
 
-            // 4. 如果有境界但异能能量为0，初始化基础异能能量
+            // 4. 如果有境界但超能能量为0，初始化基础超能能量
             if (currentTier > 0 && GetEnergy(actor) <= 0f)
             {
-                // 根据境界设置基础异能能量（1阶=100，每阶递增）
+                // 根据境界设置基础超能能量（1阶=100，每阶递增）
                 float baseQi = 100f * currentTier;
                 SetEnergy(actor, baseQi);
                 synced = true;
-                DSDebug.Verbose($"SyncFromTraits: 单位{actor.getName()}初始化异能能量={baseQi}");
+                DSDebug.Verbose($"SyncFromTraits: 单位{actor.getName()}初始化超能能量={baseQi}");
             }
 
             // 5. 数据完整性检查和恢复

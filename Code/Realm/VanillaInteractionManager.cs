@@ -172,7 +172,7 @@ namespace Code.Realm
             mult += intBonus;
 
             //  初始基因（细胞分裂）的修炼效果
-            // 细胞分裂是一切异能的根源，提供基础修炼速度+10%
+            // 细胞分裂是一切超能的根源，提供基础修炼速度+10%
             if (CultivationData.IsElementUnlocked(actor, "gene_cell_division"))
             {
                 mult += 0.10f;
@@ -203,7 +203,7 @@ namespace Code.Realm
                     case 3: mult += 0.05f; break;  // 智力染色体：稳定但慢+5%
                     case 4: mult += 0.00f; break;  // 感知染色体：平衡+0%
                     case 5: mult += 0.20f; break;  // 意志染色体：智力加成+20%
-                    case 6: mult += 0.10f; break;  // 异能染色体：学习快+10%
+                    case 6: mult += 0.10f; break;  // 超能染色体：学习快+10%
                     case 7: mult -= 0.10f; break;  // 潜能染色体：难以理解-10%
                 }
             }
@@ -253,7 +253,7 @@ namespace Code.Realm
 
         /// <summary>
         /// 根据境界计算寿命加成（年）。
-        /// 高境界异能者寿命更长，通过修改原版年龄上限实现。
+        /// 高境界超能者寿命更长，通过修改原版年龄上限实现。
         /// 注意：不直接改写health，而是通过immortal特质和年龄机制间接影响。
         /// </summary>
         public static float GetLifespanBonus(int tier)
@@ -285,7 +285,7 @@ namespace Code.Realm
 
         /// <summary>
         /// 应用寿命加成到单位（突破成功后调用）。
-        /// 通过反射修改Actor的年龄上限字段，实现高境界异能者寿命更长。
+        /// 通过反射修改Actor的年龄上限字段，实现高境界超能者寿命更长。
         /// 12阶以上授予immortal特质（不朽），不需要修改年龄上限。
         /// </summary>
         public static void ApplyLifespanBonus(Actor actor, int tier)
@@ -357,12 +357,12 @@ namespace Code.Realm
         }
 
         // ============================================================
-        //  原版事件影响异能者失控指数
+        //  原版事件影响超能者失控指数
         // ============================================================
 
         /// <summary>
-        /// 异能者击杀敌人时，降低自身失控指数（宣泄戾气，以战养战）。
-        /// 注意：遵守禁令2，杀戮只产生失控指数，绝不产生异能能量。
+        /// 超能者击杀敌人时，降低自身失控指数（宣泄戾气，以战养战）。
+        /// 注意：遵守禁令2，杀戮只产生失控指数，绝不产生超能能量。
         /// 特殊能力是通过战斗宣泄戾气，降低能量失控风险。
         /// 调用时机：EventHooks.OnDeath中。
         /// </summary>

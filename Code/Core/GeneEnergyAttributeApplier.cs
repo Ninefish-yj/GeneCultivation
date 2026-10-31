@@ -98,7 +98,7 @@ namespace Code.Core
                     stats["health"] = stats["health"] * (1f + divineHp);
                 }
 
-                // 神创基因能量上限加成：独立百分比乘原版 mana（异能能量的容量标识）
+                // 神创基因能量上限加成：独立百分比乘原版 mana（超能能量的容量标识）
                 float divineMaxEn = GeneEnergyCalculator.GetDivineMaxEnBonus(actor);
                 if (divineMaxEn > 0f)
                 {
@@ -141,10 +141,10 @@ namespace Code.Core
                     catch (System.Exception dsEx) { DSDebug.Verbose("[基因能量属性加成器] 协调效应应用失败: " + dsEx.Message); }
                 }
 
-                // 异能共鸣（基因连锁，v0.15.0 落地）：
+                // 超能共鸣（基因连锁，v0.15.0 落地）：
                 // GeneLinkageSystem.ApplyLinkageBonuses 把连锁百分比加成写入 custom_data_float["ds_link_{key}"]，
                 // 这里按 (1+百分比) 乘到合成后的 stats（damage/health/speed/armor/mana）。
-                // 替代已废弃的 12 阶"基因共鸣"数值特质——异能共鸣从此由真实连锁机制驱动。
+                // 替代已废弃的 12 阶"基因共鸣"数值特质——超能共鸣从此由真实连锁机制驱动。
                 try
                 {
                     ActorData data = ActorDataAccessor.GetData(actor);
@@ -167,7 +167,7 @@ namespace Code.Core
                         }
                     }
                 }
-                catch (System.Exception dsEx) { DSDebug.Verbose("[基因能量属性加成器] 异能共鸣应用失败: " + dsEx.Message); }
+                catch (System.Exception dsEx) { DSDebug.Verbose("[基因能量属性加成器] 超能共鸣应用失败: " + dsEx.Message); }
 
                 // 基因个体效果（v0.16.0）：56 个基因各自的 EffectValue × 表达倍率聚合后应用。
                 // AttackBonus→伤害、DefenseBonus→护甲、SpeedBonus→速度、HealthBonus→生命、EnergyMaxBonus→能量上限（各限+50%）。

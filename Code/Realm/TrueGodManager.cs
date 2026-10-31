@@ -33,7 +33,7 @@ namespace Code.Realm
 			public string DivineNameWest; // 神名·西方（与东方一一对应）
 			public List<string> UnlockedElements; // 已解锁基因
 			public List<string> ActiveCombos;     // 已激活组合
-			public float Qi;              // 异能能量
+			public float Qi;              // 超能能量
 			public float Mastery;         // 能力掌控度
 			public float Turbulence;      // 失控指数
 			public float EnlightenmentExp; // 深度觉醒经验
@@ -655,7 +655,7 @@ namespace Code.Realm
 						string west = ReadDivineName(god, "divine_name_west");
 						Code.Realm.RealmMechanics.RestoreSpawnedGodDivineName(god, east, west);
 
-						FinalizeSpawnedGod(god, godData, bornSource); // v0.18.96 境界/异能/觉醒兜底 + 来源标记
+						FinalizeSpawnedGod(god, godData, bornSource); // v0.18.96 境界/超能/觉醒兜底 + 来源标记
 						DSDebug.Verbose($"[TrueGodManager] 真神 {godData.Name} 已整档恢复（移动完成）");
 						return god;
 					}
@@ -666,7 +666,7 @@ namespace Code.Realm
 				god = SpawnTrueGodLegacy(godData);
 				if (god != null && god.isAlive())
 				{
-					FinalizeSpawnedGod(god, godData, bornSource); // v0.18.96 境界/异能/觉醒兜底 + 来源标记
+					FinalizeSpawnedGod(god, godData, bornSource); // v0.18.96 境界/超能/觉醒兜底 + 来源标记
 				}
 				return god;
 			}
@@ -680,7 +680,7 @@ namespace Code.Realm
 		/// <summary>
 		/// 放置收尾（v0.18.96）：
 		/// ①境界兜底恢复（快照境界强制写回——防 custom_data 载入丢失后单位被当凡人重新觉醒/重新突破）；
-		/// ②异能恢复（快照有异能→写回；无→按基因静默定相，不播报，杜绝"播报觉醒但异能不符"）；
+		/// ②超能恢复（快照有超能→写回；无→按基因静默定相，不播报，杜绝"播报觉醒但超能不符"）；
 		/// ③觉醒状态补全（境界≥1 即觉醒者）；
 		/// ④来源标记（sanctuary=圣所派遣/死亡可回归；summon=回归池念诵召回/记录已出池）。
 		/// </summary>
@@ -697,7 +697,7 @@ namespace Code.Realm
 					CultivationData.SetRealmTier(god, wantTier, allowBigJump: true, suppressBirth: true);
 				}
 
-				// 2. 异能恢复：快照有异能→写回（与快照一致）；无→按基因静默定相（不全局播报）
+				// 2. 超能恢复：快照有超能→写回（与快照一致）；无→按基因静默定相（不全局播报）
 				bool hasProto = Code.Realm.Prototype.PrototypeRegistry.HasPrototype(god);
 				try
 				{
@@ -728,12 +728,12 @@ namespace Code.Realm
 					}
 					if (!hasProto && godData.UnlockedElements != null && godData.UnlockedElements.Count > 0)
 					{
-						// 旧记录（无快照异能数据）：按恢复的基因静默定相，与基因一致（不播报）
+						// 旧记录（无快照超能数据）：按恢复的基因静默定相，与基因一致（不播报）
 						Code.Realm.Prototype.GeneAffinityBridge.SyncAffinities(god);
 						Code.Realm.Prototype.GeneAffinityBridge.RollPrototype(god);
 					}
 				}
-				catch (System.Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 放置异能恢复异常: " + ex.Message); }
+				catch (System.Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 放置超能恢复异常: " + ex.Message); }
 
 				// 3. 觉醒状态：境界≥1 即觉醒者（防被当凡人重新觉醒）
 				try { if (!CultivationData.IsAwakened(god)) CultivationData.SetAwakened(god, true); } catch { }

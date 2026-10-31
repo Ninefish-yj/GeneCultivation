@@ -1,7 +1,7 @@
 // ============================================================
 // 地图融合表现层（v0.21.1）
 // 解决"所有特效都只是砸过去、没有和地图玩法融合"：
-// 异能攻击命中后，按异能标签给目标地面"融合形态"——
+// 超能攻击命中后，按超能标签给目标地面"融合形态"——
 //   L0 贴地持续域（视觉，零地形改动）：火=地面起火、冰=地面结霜、雷=劈焦弧光、
 //      毒=毒雾蔓延、暗=暗影领域、引力=旋涡、领域=三环、木=藤蔓铺地、光=圣光地面…
 //   L1 微地形响应（境界≥6）：命中烧焦（add_burned）/ 炸坑（force 1~2）
@@ -41,7 +41,7 @@ namespace Code.Combat.Fx
             int tier = CultivationData.GetRealmTier(by);
 
             // L0：贴地持续域（视觉层，不改地形；任何境界都铺，意象按标签；
-            // v0.21.9 异能级：色=异能派生色、帧节奏=异能 id 哈希——同标签不同异能地面域各异）
+            // v0.21.9 超能级：色=超能派生色、帧节奏=超能 id 哈希——同标签不同超能地面域各异）
             var groundFx = GroundFxFor(mainTag, subTag, def);
             if (groundFx.Item1 >= 0)
                 SpawnGround(groundFx, pos, by, tier, def);
@@ -56,7 +56,7 @@ namespace Code.Combat.Fx
 
             // v0.21.7 大规模地形破坏升级：登神(11+) 普攻即 Heavy（焚山煮海→真实裂地），
             // 真神(13+) 普攻即 Ultimate（"陆地打没"大范围重绘）。
-            // 凡/玄/灵/圣维持 Light 克制尺度（异能普攻不按重击破坏）+ extra +1：
+            // 凡/玄/灵/圣维持 Light 克制尺度（超能普攻不按重击破坏）+ extra +1：
             //   6~8阶烧焦(force1) · 9~10阶炸坑(force2) · 11~12阶岩浆(force3) · 13阶二次降格(force4)
             var dScale = tier >= 13 ? DSTerrainDestruction.DestructionScale.Ultimate
                       : tier >= 11 ? DSTerrainDestruction.DestructionScale.Heavy
@@ -137,7 +137,7 @@ namespace Code.Combat.Fx
                 int sm = AbilityFx.TagGlyphIndex(sub);
                 if (sm != m) s2 = sm;
             }
-            // 异能级：def 存在时用异能专属派生色（标签基准±哈希偏色），否则回落标签基准色
+            // 超能级：def 存在时用超能专属派生色（标签基准±哈希偏色），否则回落标签基准色
             Color tint = def != null ? AbilityFx.DeriveTint(def) : AbilityFx.TagBaseColor(main);
             return (m, s2, tint, spin);
         }
@@ -147,7 +147,7 @@ namespace Code.Combat.Fx
             int mainIdx = fx.Item1, subIdx = fx.Item2;
             Color tint = fx.Item3;
             bool spin = fx.Item4;
-            // 异能级帧节奏：seed=异能 id 哈希（同标签不同异能贴地域生长/爆散方向各异）
+            // 超能级帧节奏：seed=超能 id 哈希（同标签不同超能贴地域生长/爆散方向各异）
             int seed = (def != null && !string.IsNullOrEmpty(def.Id)) ? AbilityFx.StableSeed(def.Id) : (by != null ? (int)(by.getID() * 31 + 17) : 0);
             var frames = CombatFxArt.MakePrototypeFrames(seed, mainIdx, subIdx, Mathf.Max(0, tier));
             if (frames == null || frames.Length == 0) return;
@@ -164,7 +164,7 @@ namespace Code.Combat.Fx
             if (p == null) return;
             p.Loop = true;   // v0.21.9 循环播形态演化帧 = 持续生长-消散的贴地域（不再静态贴图）
             // 地面域：横向铺展（宽 1.6× 期望尺寸，高压到 0.56×——贴地不遮单位；
-            // v0.21.14 微放大 0.45→0.56、提亮 0.55→0.68，让"地图被异能染上颜色"更明显）
+            // v0.21.14 微放大 0.45→0.56、提亮 0.55→0.68，让"地图被超能染上颜色"更明显）
             float s = 0.56f * 1.6f * scale;
             p.Sized(s, s * 0.45f);
             // 半透明贴地淡出（不挡地图；领域级再降透明度），着色跟随标签基准色

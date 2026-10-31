@@ -14,9 +14,9 @@ namespace Code.Realm
     public enum BreakthroughResult
     {
         Success,
-        Fail_Mastery,      // 能力掌控度不足（替代印记，符合现代异能体系）
+        Fail_Mastery,      // 能力掌控度不足（替代印记，符合现代超能体系）
         Fail_GeneGraph,    // 基因图谱未全部解锁（基因图谱晋升系统）
-        Fail_Qi,           // 异能能量不足
+        Fail_Qi,           // 超能能量不足
         Fail_Turbulence,   // 失控指数过高
         Fail_Enlightenment,// 深度觉醒经验不足（高阶）
         Fail_Risk,         // 突破风险失败
@@ -44,7 +44,7 @@ namespace Code.Realm
             return null;
         }
         // ============================================================
-        //  13阶异能能量门槛（对应文档8.1节）
+        //  13阶超能能量门槛（对应文档8.1节）
         // ============================================================
         // v0.19.16 西幻级难度曲线：每阶能量需求4~5倍增长（原2.5~3倍），
         // 13阶超神需50亿（原1000万）；上限=当前阶门槛×10，12阶上限1500亿≥13阶门槛500亿 ✓
@@ -238,7 +238,7 @@ namespace Code.Realm
         {
             public string Name;        // 主宰名字
             public string ActorId;     // 主宰ActorID
-            public float Energy;       // 降世时异能能量（用于实力比较）
+            public float Energy;       // 降世时超能能量（用于实力比较）
             public int ElementCount;   // 掌握基因数
             public long AscendTime;    // 降世时间（世界年）
             public int ElementGroup;   // 觉醒第二基因的染色体（决定纪元效果）
@@ -882,8 +882,8 @@ namespace Code.Realm
         }
 
         /// <summary>
-        /// 凡人觉醒为觉醒异能者。由年度Tick按概率触发。
-        /// 觉醒时随机锁定异能体系（终身不可更换），初始化1阶能力掌控度。
+        /// 凡人觉醒为觉醒超能者。由年度Tick按概率触发。
+        /// 觉醒时随机锁定超能体系（终身不可更换），初始化1阶能力掌控度。
         /// </summary>
         public static bool AwakenMortal(Actor actor)
         {
@@ -899,7 +899,7 @@ namespace Code.Realm
             }
             if (CultivationData.IsAscended(actor))
             {
-                DSDebug.Warning($"[GeneCultivation] AwakenMortal: {actor.getName()}已经是异能者");
+                DSDebug.Warning($"[GeneCultivation] AwakenMortal: {actor.getName()}已经是超能者");
                 return false;
             }
 
@@ -911,7 +911,7 @@ namespace Code.Realm
                 DSDebug.Verbose($"[GeneCultivation] AwakenMortal: 设置境界=1成功");
 
                 CultivationData.SetEnergy(actor, _qiThresholds[1]);
-                DSDebug.Verbose($"[GeneCultivation] AwakenMortal: 设置异能能量={_qiThresholds[1]}成功");
+                DSDebug.Verbose($"[GeneCultivation] AwakenMortal: 设置超能能量={_qiThresholds[1]}成功");
 
                 // 天赋异禀：极低概率（5%）额外随机获得一个基因（觉醒第二基因）
                 // 该基因所属染色体决定超神纪元效果（若此人日后成神）
@@ -920,21 +920,21 @@ namespace Code.Realm
                 TraitManager.SetRealmTrait(actor, 1);
                 DSDebug.Verbose($"[GeneCultivation] AwakenMortal: 设置境界特质成功");
 
-                // 异能体系已由基因系统取代（无独立体系概念与特质）
+                // 超能体系已由基因系统取代（无独立体系概念与特质）
 
-                //  现代异能体系：觉醒时初始化能力掌控度为0
+                //  现代超能体系：觉醒时初始化能力掌控度为0
                 //  替代原来的"掌握1阶全套印记"逻辑
                 //  掌控度通过使用境界技能和年度修炼提升，达到100才能突破
                 CultivationData.SetMastery(actor, 0f);
                 DSDebug.Verbose($"[GeneCultivation] AwakenMortal: 初始化能力掌控度成功");
-                //  设定：基因觉醒必须是修炼的起点，100%获得基因基因（elem_gene，生命染色体第1表达层级，一切异能的根源）
+                //  设定：基因觉醒必须是修炼的起点，100%获得基因基因（elem_gene，生命染色体第1表达层级，一切超能的根源）
                 // 基因系统：觉醒时获得主控基因，后续通过修炼获得更多基因
                 CultivationData.UnlockElement(actor, "gene_cell_division");
                 CultivationData.SetAwakened(actor, true);
 
                 // 三系统联动·觉醒定相（v0.17.0 新增，不影响现有觉醒流程）：
                 // 桥A：读原版基因（亚种 nucleus 染色体，只读）同步染色体亲和/标签亲和 → custom_data
-                // 桥C：按亲和加权分配元素系异能（ds_prototype，终身锁定）；觉醒即通知玩家
+                // 桥C：按亲和加权分配元素系超能（ds_prototype，终身锁定）；觉醒即通知玩家
                 try
                 {
                     Code.Realm.Prototype.GeneAffinityBridge.SyncAffinities(actor);
@@ -945,7 +945,7 @@ namespace Code.Realm
                         if (protoDef != null)
                         {
                             // v0.18.96 觉醒不再全局播报（凡人觉醒不构成世界事件，避免刷屏）
-                            Code.Core.DSDebug.Verbose("[GeneCultivation] " + actor.getName() + " 觉醒异能=" + protoDef.NameZh);
+                            Code.Core.DSDebug.Verbose("[GeneCultivation] " + actor.getName() + " 觉醒超能=" + protoDef.NameZh);
                         }
                     }
                 }
@@ -1046,8 +1046,8 @@ namespace Code.Realm
         // ============================================================
 
         /// <summary>
-        /// 检查是否满足晋升到下一阶的六大条件（现代异能体系）：
-        /// 1. 异能能量达到该阶门槛（指数增长）
+        /// 检查是否满足晋升到下一阶的六大条件（现代超能体系）：
+        /// 1. 超能能量达到该阶门槛（指数增长）
         /// 2. 能力掌控度达到100%（通过使用境界技能和年度修炼提升）
         /// 3. 基因图谱当前境界核心节点全部解锁（分支节点为可选强化）
         /// 4. 失控指数 < 70（失控过高无法稳定突破）
@@ -1106,14 +1106,14 @@ namespace Code.Realm
                 return false;
             }
 
-            // 条件1：异能能量达标
+            // 条件1：超能能量达标
             if (CultivationData.GetEnergy(actor) < _qiThresholds[nextTier])
             {
                 failReason = BreakthroughResult.Fail_Qi;
                 return false;
             }
 
-            // 条件2：能力掌控度达到100（现代异能体系，替代印记）
+            // 条件2：能力掌控度达到100（现代超能体系，替代印记）
             //  通过使用境界技能和年度修炼提升掌控度
             if (!CultivationData.HasCompleteMastery(actor))
             {
@@ -1198,7 +1198,7 @@ namespace Code.Realm
                     case 5: // 意志染色体：需要战斗防御次数达标（意志磨砺）
                         if (CultivationData.GetGeneCombatDefense(actor) < nextTier * 5f) return false;
                         break;
-                    case 6: // 异能染色体：需要基因掌握数量达标
+                    case 6: // 超能染色体：需要基因掌握数量达标
                         if (unlockedElems == null || unlockedElems.Count < nextTier / 2) return false;
                         break;
                     case 7: // 潜能染色体：需要深度觉醒经验达标（潜能领悟）
@@ -1232,7 +1232,7 @@ namespace Code.Realm
             int nextTier = CultivationData.GetRealmTier(actor) + 1;
             int currentTier = nextTier - 1;
 
-            //  突破风险判定（现代异能体系特色）
+            //  突破风险判定（现代超能体系特色）
             // 境界越高，突破风险越大；失控指数越高，失败概率越大
             float riskChance = GetBreakthroughRiskChance(nextTier, CultivationData.GetTurbulence(actor));
 
@@ -1240,7 +1240,7 @@ namespace Code.Realm
             float eraBreakBonus = Code.Core.GeneEnergyCalculator.GetEraBreakthroughBonus();
             if (eraBreakBonus > 0f) riskChance = Mathf.Max(0f, riskChance - eraBreakBonus);
 
-            //  13阶超神级全局影响：全球异能者突破成功率+5%（风险-5%），仅对9阶以下生效（高阶突破不应被真神光环大幅稀释难度）
+            //  13阶超神级全局影响：全球超能者突破成功率+5%（风险-5%），仅对9阶以下生效（高阶突破不应被真神光环大幅稀释难度）
             if (RealmFeatures.HasTrueGodInWorld() && currentTier <= 9)
             {
                 riskChance -= 0.05f;
@@ -1328,21 +1328,21 @@ namespace Code.Realm
             //  原版深度交互：突破成功后授予对应境界的原版特质（strong/fast/smart/blessed等）
             VanillaInteractionManager.GrantVanillaTraitsForRealm(actor, nextTier);
 
-            //  寿命加成：高境界异能者寿命更长（基因优化带来的寿命延长）
+            //  寿命加成：高境界超能者寿命更长（基因优化带来的寿命延长）
             VanillaInteractionManager.ApplyLifespanBonus(actor, nextTier);
 
-            //  现代异能体系：突破后重置能力掌控度为0（开始掌握新境界的能力）
+            //  现代超能体系：突破后重置能力掌控度为0（开始掌握新境界的能力）
             //  替代原来的"自动掌握印记"逻辑
             CultivationData.ResetMasteryOnBreakthrough(actor);
 
             //  境界挂钩状态特质自动授予（关键修复：之前缺少这个互动）
             GrantTierLinkedStatusTraits(actor, nextTier);
 
-            //  境界技能授予：每阶突破掌握对应异能状态（之前技能注册了但无人授予，形同虚设）
+            //  境界技能授予：每阶突破掌握对应超能状态（之前技能注册了但无人授予，形同虚设）
             DSStatusManager.AddTierAbility(actor, nextTier);
 
             //  动物开启智慧：非智慧生物达到3阶（强化者）后自动获得高级脑功能区·文明化特质
-            // 现代异能体系特色：异能可以让动物开启高级脑功能区，变成智慧生物
+            // 现代超能体系特色：超能可以让动物开启高级脑功能区，变成智慧生物
             GrantAnimalIntelligence(actor, nextTier);
 
             //  真神诞生：统一处理（跨存档+立教+纪元+通知）
@@ -1459,9 +1459,9 @@ namespace Code.Realm
         }
 
 
-        /// <summary>动物开启智慧：非智慧生物达到3阶后通过异能获得高级脑功能区（civilized文明化特质）</summary>
+        /// <summary>动物开启智慧：非智慧生物达到3阶后通过超能获得高级脑功能区（civilized文明化特质）</summary>
         /// <remarks>
-        /// 现代异能体系特色：异能可以让动物开启高级脑功能区，变成智慧生物。
+        /// 现代超能体系特色：超能可以让动物开启高级脑功能区，变成智慧生物。
         /// 注意：intelligent/smart/genius 是智力程度特质，不是脑功能区特质；
         /// 真正的高级脑功能区是 civilized（文明化）特质，让非智慧种族能使用工具、建立文明。
         /// </remarks>
@@ -1474,11 +1474,11 @@ namespace Code.Realm
                 // 已经是智慧生物（种族有脑属性或已有civilized特质）
                 if (AnnualTickManager.IsHumanoidCivilized(actor)) return;
 
-                // 3阶（强化者）：异能开启高级脑功能区，获得civilized（文明化）特质
+                // 3阶（强化者）：超能开启高级脑功能区，获得civilized（文明化）特质
                 if (tier >= 3 && !actor.hasTrait("civilized"))
                 {
                     actor.addTrait("civilized", false);
-                    DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 达到{tier}阶，异能开启高级脑功能区，获得文明化特质！");
+                    DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 达到{tier}阶，超能开启高级脑功能区，获得文明化特质！");
                 }
             }
             catch (System.Exception e)
@@ -1489,7 +1489,7 @@ namespace Code.Realm
 
         /// <summary>高境界（8阶+）突破后追加史诗收束记录（已改为合并进主记录描述，本方法已删除）</summary>
 
-        /// <summary>计算突破失败概率（现代异能体系特色）</summary>
+        /// <summary>计算突破失败概率（现代超能体系特色）</summary>
         public static float GetBreakthroughRiskChance(int targetTier, float turbulence)
         {
             // v0.19.16 西幻级突破风险：高阶突破九死一生
@@ -1516,7 +1516,7 @@ namespace Code.Realm
             return Mathf.Clamp(baseRisk + turbulenceBonus + crowdingBonus / 100f, 0f, 0.95f);
         }
 
-        /// <summary>统计世界上存活且境界恰好为指定境界的异能者数量</summary>
+        /// <summary>统计世界上存活且境界恰好为指定境界的超能者数量</summary>
         private static int CountAliveActorsAtTier(int tier)
         {
             if (World.world == null || World.world.units == null) return 0;
@@ -1592,7 +1592,7 @@ namespace Code.Realm
 
         /// <summary>
         /// 深度觉醒突破：无完整能力掌控度时可尝试，阶位越高成功率越低。
-        /// 前置：异能能量达标 + 失控指数<70（能力掌控度条件豁免）。
+        /// 前置：超能能量达标 + 失控指数<70（能力掌控度条件豁免）。
         /// 成功：境界+1，自动提升能力掌控度。失败：失控指数大幅上涨，随机能力掌控度下降。
         /// </summary>
         /// <summary>
@@ -1631,7 +1631,7 @@ namespace Code.Realm
                 return BreakthroughResult.Fail_AscensionLocked;
             }
 
-            // 仍需异能能量达标和失控指数<70
+            // 仍需超能能量达标和失控指数<70
             if (CultivationData.GetEnergy(actor) < _qiThresholds[nextTier]) return BreakthroughResult.Fail_Qi;
             if (CultivationData.GetTurbulence(actor) >= 70f) return BreakthroughResult.Fail_Turbulence;
 
@@ -1811,7 +1811,7 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                     DSStatusManager.AddFoundationDamaged(actor);
                 }
                 
-                // 6. 能量损失（损失一定比例的异能能量）
+                // 6. 能量损失（损失一定比例的超能能量）
                 try
                 {
                     float currentEnergy = CultivationData.GetEnergy(actor);

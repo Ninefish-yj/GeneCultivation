@@ -8,7 +8,7 @@ namespace Code.Core
 {
     /// <summary>
     /// 基因能量统一计算器
-    /// 基因能量 = √(异能能量) × 境界系数 × (1 + 基因加成)
+    /// 基因能量 = √(超能能量) × 境界系数 × (1 + 基因加成)
     /// 所有属性加成均基于基因能量动态计算，不依赖原版固定属性
     /// </summary>
     public static class GeneEnergyCalculator
@@ -87,7 +87,7 @@ namespace Code.Core
                     return 0f;
                 }
 
-                // 基因能量 = √(异能能量) × 境界系数 × (1 + 基因加成) × 纪元乘数
+                // 基因能量 = √(超能能量) × 境界系数 × (1 + 基因加成) × 纪元乘数
                 float sqrtEnergy = Mathf.Sqrt(energy);
                 float tierMult = GetTierMultiplier(tier);
                 float elementBonus = GetElementBonus(actor);
@@ -335,7 +335,7 @@ namespace Code.Core
     public struct GeneEnergyInfo
     {
         public float geneEnergy;          // 基因能量值
-        public float Energy;           // 异能能量
+        public float Energy;           // 超能能量
         public float SqrtEnergy;       // 能量平方根
         public int Tier;               // 境界
         public float TierMultiplier;   // 境界系数

@@ -3,7 +3,7 @@
 //
 //  参考天人武道 MartialNeiliAbsorbPatch：受伤扣血前，有境界者先消耗
 //  修炼资源抵伤（护盾结算之后、真正掉血之前）。
-//  本模组修炼资源为「异能能量」（CultivationData.GetEnergy/SetEnergy）。
+//  本模组修炼资源为「超能能量」（CultivationData.GetEnergy/SetEnergy）。
 //
 //  规则：
 //    防御者无境界（tier<=0）→ 完全放行原版
@@ -20,7 +20,7 @@ using UnityEngine;
 
 namespace Code.Combat
 {
-    /// <summary>能量抵伤：changeHealth 前缀，扣血前消耗异能能量吸收部分伤害</summary>
+    /// <summary>能量抵伤：changeHealth 前缀，扣血前消耗超能能量吸收部分伤害</summary>
     [HarmonyPatch]
     public static class EnergyAbsorbPatch
     {

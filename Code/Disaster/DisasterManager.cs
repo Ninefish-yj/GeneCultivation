@@ -75,20 +75,20 @@ namespace Code.Disaster
             // 2. 应用衰减
             _barrierIntegrity = Mathf.Clamp(_barrierIntegrity - _barrierDecayRate, 0f, 100f);
 
-            // 3. 屏障自然恢复（如果没有高阶异能者失控指数压力）
+            // 3. 屏障自然恢复（如果没有高阶超能者失控指数压力）
             if (_barrierDecayRate < 0.5f && _barrierIntegrity < 100f)
             {
                 _barrierIntegrity = Mathf.Clamp(_barrierIntegrity + 0.3f, 0f, 100f);
             }
 
-            // 3.5 高阶异能者自动修复屏障（8阶+，境界越高修复越多：0.1×(境界-7)/人/年）
+            // 3.5 高阶超能者自动修复屏障（8阶+，境界越高修复越多：0.1×(境界-7)/人/年）
             float activeRepair = CalculateActiveRepair();
             if (activeRepair > 0f && _barrierIntegrity < 100f)
             {
                 _barrierIntegrity = Mathf.Clamp(_barrierIntegrity + activeRepair, 0f, 100f);
             }
 
-            // 3.6 天地狂乱：屏障破碎且衰减无法被压制（自然恢复不触发）时，高阶异能者互相仇恨残杀，直到屏障能增长
+            // 3.6 天地狂乱：屏障破碎且衰减无法被压制（自然恢复不触发）时，高阶超能者互相仇恨残杀，直到屏障能增长
             if (_barrierIntegrity <= 0f && _barrierDecayRate >= 0.5f)
             {
                 ApplyWorldMadness();
@@ -123,7 +123,7 @@ namespace Code.Disaster
             UpdateRifts();
         }
 
-        /// <summary>计算高阶异能者自动修复量（8阶+，境界越高修复越多：0.04×(境界-7)/人/年）</summary>
+        /// <summary>计算高阶超能者自动修复量（8阶+，境界越高修复越多：0.04×(境界-7)/人/年）</summary>
         private static float CalculateActiveRepair()
         {
             float repair = 0f;
@@ -140,14 +140,14 @@ namespace Code.Disaster
         }
 
         /// <summary>
-        /// 天地狂乱：屏障破碎且衰减率≥0.5（自然恢复被压制）时，所有8阶+异能者互相建立仇恨，
+        /// 天地狂乱：屏障破碎且衰减率≥0.5（自然恢复被压制）时，所有8阶+超能者互相建立仇恨，
         /// 失控最高者成为众矢之的（所有人锁定攻击它），由原版AI驱动自相残杀，直到屏障能增长
         /// </summary>
         private static void ApplyWorldMadness()
         {
             if (World.world == null || World.world.units == null) return;
 
-            // 收集存活的8阶+异能者
+            // 收集存活的8阶+超能者
             var highTiers = new List<Actor>();
             var ids = GetActiveCultivatorIds();
             foreach (long id in ids)
@@ -181,7 +181,7 @@ namespace Code.Disaster
                     SetAttackTargetViaReflection(a, primeTarget);
             }
 
-            DSDebug.Warning($"[GeneCultivation] 天地狂乱：{highTiers.Count}名高阶异能者陷入互相仇恨，失控最严重的{primeTarget?.getName()}被全员围杀，直至屏障恢复");
+            DSDebug.Warning($"[GeneCultivation] 天地狂乱：{highTiers.Count}名高阶超能者陷入互相仇恨，失控最严重的{primeTarget?.getName()}被全员围杀，直至屏障恢复");
         }
 
         /// <summary>反射设置攻击目标（attack_target字段运行时非public，避免FieldAccess异常）</summary>
@@ -200,7 +200,7 @@ namespace Code.Disaster
             }
         }
 
-        /// <summary>计算屏障衰减率（基于高阶异能者数量和失控指数）</summary>
+        /// <summary>计算屏障衰减率（基于高阶超能者数量和失控指数）</summary>
         private static void CalculateBarrierDecay()
         {
             float decay = 0f;
@@ -213,7 +213,7 @@ namespace Code.Disaster
                 int tier = CultivationData.GetRealmTier(actor);
                 float turb = CultivationData.GetTurbulence(actor);
 
-                // 高阶异能者对屏障的压力（8阶以上开始有显著影响）
+                // 高阶超能者对屏障的压力（8阶以上开始有显著影响）
                 if (tier >= 8)
                 {
                     decay += (tier - 7) * 0.05f;
@@ -222,7 +222,7 @@ namespace Code.Disaster
                         decay += (turb - 50f) * 0.01f;
                 }
 
-                // 奇点以上异能者如果失控指数失控，大幅削弱屏障
+                // 奇点以上超能者如果失控指数失控，大幅削弱屏障
                 if (tier >= 12 && turb > 70f)
                 {
                     decay += (turb - 70f) * 0.05f;
@@ -390,7 +390,7 @@ namespace Code.Disaster
             }
         }
 
-        /// <summary>裂隙对附近单位造成伤害（所有单位，不仅仅是异能者）</summary>
+        /// <summary>裂隙对附近单位造成伤害（所有单位，不仅仅是超能者）</summary>
         private static void ApplyRiftDamage()
         {
             if (World.world == null || World.world.units == null) return;
@@ -441,7 +441,7 @@ namespace Code.Disaster
                             CultivationData.SetTurbulence(actor, Mathf.Min(100f, currentTurb + 2f));
                         }
 
-                        //  统计钩子：裂隙影响范围内（30格）的异能者记录经历灾变
+                        //  统计钩子：裂隙影响范围内（30格）的超能者记录经历灾变
                         if (tier > 0)
                         {
                             try { CultivationData.AddDisasterSurvived(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ApplyRiftDamage 异常: " + dsEx.Message); }
@@ -452,7 +452,7 @@ namespace Code.Disaster
 
             if (damagedCount > 0 || corruptedCount > 0)
             {
-                DSDebug.Verbose($"[GeneCultivation] 虚空裂隙伤害: 伤害{damagedCount}个单位, 虚空侵蚀{corruptedCount}个异能者");
+                DSDebug.Verbose($"[GeneCultivation] 虚空裂隙伤害: 伤害{damagedCount}个单位, 虚空侵蚀{corruptedCount}个超能者");
             }
 
             // 天地屏障破碎后的全局效果
@@ -530,7 +530,7 @@ namespace Code.Disaster
                 }
 
                 // 3. 全局提示消息
-                DSDebug.Verbose(" 天地屏障已破碎！虚空裂隙大量涌现，全局异能者失控指数暴涨！");
+                DSDebug.Verbose(" 天地屏障已破碎！虚空裂隙大量涌现，全局超能者失控指数暴涨！");
             }
             catch (Exception e)
             {
@@ -578,7 +578,7 @@ namespace Code.Disaster
                 _barrierBrokenApplied = true;
                 TriggerRiftEruption();
 
-                // 全图湮灭伤害：灭世级，高阶异能者按境界减伤
+                // 全图湮灭伤害：灭世级，高阶超能者按境界减伤
                 int casualtyCount = 0;
                 foreach (var actor in World.world.units.units_only_alive)
                 {
@@ -609,7 +609,7 @@ namespace Code.Disaster
             ApplyTurbulenceSurge();
         }
 
-        /// <summary>屏障破碎后所有异能者失控指数暴涨（返回受影响数量）</summary>
+        /// <summary>屏障破碎后所有超能者失控指数暴涨（返回受影响数量）</summary>
         private static int ApplyTurbulenceSurge()
         {
             int affectedCount = 0;
@@ -619,9 +619,9 @@ namespace Code.Disaster
                 int tier = CultivationData.GetRealmTier(actor);
                 if (tier <= 0) continue;
 
-                // 屏障破碎后，所有异能者失控指数增长加速
+                // 屏障破碎后，所有超能者失控指数增长加速
                 float currentTurb = CultivationData.GetTurbulence(actor);
-                float turbGain = 3f * (1f + tier * 0.1f); // 高阶异能者受影响更大
+                float turbGain = 3f * (1f + tier * 0.1f); // 高阶超能者受影响更大
                 CultivationData.SetTurbulence(actor, Mathf.Min(100f, currentTurb + turbGain));
 
                 // 失控指数超过70自动触发能力失控

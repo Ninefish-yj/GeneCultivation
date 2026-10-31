@@ -151,12 +151,12 @@ namespace Code.Combat.Moves
             ApplyFeel(move, targetPos, target, by, visible);
             // v0.21.5 单位本体动作姿态（纯表现不碰 AI）：先让单位"做出动作"再叠特效
             // v0.21.22 动作幅度全面强化（像素游戏 0.2s/0.3格位移根本看不见）+
-            //         按异能派系差异化（投射系=后跳拉开距离、近战系=突进贴脸压制）——
+            //         按超能派系差异化（投射系=后跳拉开距离、近战系=突进贴脸压制）——
             //         纯视觉位移实现"战斗散开"，零 AI 干预、零崩溃风险
             Vector2 dir = targetPos - pos;
             if (dir.sqrMagnitude < 0.0001f) dir = new Vector2(1f, 0f);
             dir.Normalize();
-            bool rangedStyle = IsRangedStyle(by);   // 异能派系 → 攻击距离意图
+            bool rangedStyle = IsRangedStyle(by);   // 超能派系 → 攻击距离意图
             switch (move.Kind)
             {
                 case MoveKind.Lunge:
@@ -408,7 +408,7 @@ namespace Code.Combat.Moves
             }
         }
 
-        // v0.21.23 异能战斗风格判定抽到共享 CombatStyle（投射/近战/控制），此处直接复用，
+        // v0.21.23 超能战斗风格判定抽到共享 CombatStyle（投射/近战/控制），此处直接复用，
         // 消除 CombatMoveDirector 与 CombatStanceAI 两处的重复标签集合
         private static bool IsRangedStyle(Actor by)
         {
@@ -459,7 +459,7 @@ namespace Code.Combat.Moves
             if (tier >= 10) CombatFxHitStop.Request(targetPos, 0.14f);
         }
 
-        /// <summary>召唤演出：为施法者召一只与自身异能同源的灵兽（无则跳过）。</summary>
+        /// <summary>召唤演出：为施法者召一只与自身超能同源的灵兽（无则跳过）。</summary>
         private static void TrySummonFor(Actor by, Vector2 targetPos, int tier)
         {
             try

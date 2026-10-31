@@ -3,7 +3,7 @@
 // 招式 = 动画语言的"词汇"。纯数据类（单一职责：描述招式），
 // 不包含任何执行逻辑——执行交给 CombatMoveDirector。
 //
-// 设计目标：贴合超神机械师世界观与 14 大类异能体系，
+// 设计目标：贴合超神机械师世界观与 14 大类超能体系，
 // 招式的名称/意象/轻重/地形破坏全部自洽，与「战斗之神」
 // 招式名（CrescentFang/HeavenSplitter 等）无撞名、无素材复用。
 // ============================================================
@@ -78,7 +78,7 @@ namespace Code.Combat.Moves
     }
 
     /// <summary>
-    /// 招式定义：一条招式 = 动作类型 + 轻重 + 地形破坏形态 + 适配异能标签集。
+    /// 招式定义：一条招式 = 动作类型 + 轻重 + 地形破坏形态 + 适配超能标签集。
     /// 数据驱动：新增招式只在此处加一行，执行与 AI 均通过注册表读取。
     /// </summary>
     public sealed class CombatMove
@@ -98,7 +98,7 @@ namespace Code.Combat.Moves
         /// <summary>地形破坏形态。</summary>
         public MoveTerrain Terrain;
 
-        /// <summary>适配的异能标签（PrototypeTag 名，用字符串避免硬依赖枚举顺序）。</summary>
+        /// <summary>适配的超能标签（PrototypeTag 名，用字符串避免硬依赖枚举顺序）。</summary>
         public HashSet<string> Tags;
 
         /// <summary>最低境界 tier（低于此不选用）。</summary>
@@ -121,7 +121,7 @@ namespace Code.Combat.Moves
         /// <summary>擒拿技：命中后抓取目标并摔投（藤蔓擒拿/念力擒拿/引力牵引）。</summary>
         public bool IsGrapple;
 
-        /// <summary>反震技：防御系异能受击时概率弹开攻击者并反伤（圣光反震/引力扭曲）。</summary>
+        /// <summary>反震技：防御系超能受击时概率弹开攻击者并反伤（圣光反震/引力扭曲）。</summary>
         public bool IsCounter;
 
         // ================= v0.21.41 单招编排（Choreo）=================

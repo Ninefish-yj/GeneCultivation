@@ -1,7 +1,7 @@
 // ============================================================
 // 原版基因映射知识库（v0.18.2 新增，从 GeneAffinityBridge 抽出）
 //
-//  单一职责：原版基因 id 的知识（关键词→染色体分组、关键词→异能标签、
+//  单一职责：原版基因 id 的知识（关键词→染色体分组、关键词→超能标签、
 //  等级提取、单位原版基因采集）。无副作用、无缓存写入。
 //
 //  三系统桥接共用此知识：
@@ -29,10 +29,10 @@ namespace Code.Realm.Prototype
         public const int CHR_INTELLECT = 3;   // 智力
         public const int CHR_PERCEPTION = 4;  // 感知
         public const int CHR_WILL = 5;        // 意志
-        public const int CHR_ABILITY = 6;     // 异能（原版无直接映射，保留槽位）
+        public const int CHR_ABILITY = 6;     // 超能（原版无直接映射，保留槽位）
         public const int CHR_POTENTIAL = 7;   // 潜能
 
-        public static readonly string[] ChromosomeNames = { "力量", "敏捷", "体质", "智力", "感知", "意志", "异能", "潜能" };
+        public static readonly string[] ChromosomeNames = { "力量", "敏捷", "体质", "智力", "感知", "意志", "超能", "潜能" };
 
         private static readonly Dictionary<string, int> _vanillaToChromosome = new Dictionary<string, int>
         {
@@ -56,7 +56,7 @@ namespace Code.Realm.Prototype
             { "stewardship", CHR_POTENTIAL }
         };
 
-        // 原版基因关键词 → 标签亲和（桥C：天生异能亲和）
+        // 原版基因关键词 → 标签亲和（桥C：天生超能亲和）
         private static readonly Dictionary<string, List<PrototypeTag>> _vanillaToTags = new Dictionary<string, List<PrototypeTag>>
         {
             { "damage",  new List<PrototypeTag> { PrototypeTag.Burn, PrototypeTag.Crit, PrototypeTag.Chain } },
@@ -146,7 +146,7 @@ namespace Code.Realm.Prototype
             return null;
         }
 
-        /// <summary>标签 → 支撑该标签的原版基因关键词列表（反向映射，供异能详情展示"来源"）</summary>
+        /// <summary>标签 → 支撑该标签的原版基因关键词列表（反向映射，供超能详情展示"来源"）</summary>
         public static List<string> GetGenesForTag(PrototypeTag tag)
         {
             var result = new List<string>();

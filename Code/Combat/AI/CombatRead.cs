@@ -7,7 +7,7 @@
 //      （真实伤害 getHit + 击退）——拆完就反打。
 //   3) 打断蓄势（Interrupt）：敌方蓄大招窗口内，附近敌对方冲上去打断
 //      （小额伤害 + 施法者失衡）——大招不是无代价的。
-// 克制原则：不碰原版 AI 状态机；仅异能战斗触发（不干扰原版观感）；
+// 克制原则：不碰原版 AI 状态机；仅超能战斗触发（不干扰原版观感）；
 //   每单位冷却防刷屏；全部 try-catch；不新增任何素材。
 // 挂载：AbilityStatusPatch.GetHit_Prefix / CombatMoveDirector.Charge /
 //       CombatBrain.Tick（见对应调用点）。
@@ -156,7 +156,7 @@ namespace Code.Combat.AI
 
         // ------------------------------------------------ 门禁 --
 
-        /// <summary>异能战斗门禁：双方任一为觉醒者或原型单位才读招（不干扰原版观感）。</summary>
+        /// <summary>超能战斗门禁：双方任一为觉醒者或原型单位才读招（不干扰原版观感）。</summary>
         public static bool IsGeneBattle(Actor a, Actor b)
         {
             if (a == null || b == null) return false;

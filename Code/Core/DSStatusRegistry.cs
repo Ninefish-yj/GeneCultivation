@@ -7,7 +7,7 @@
 //   · DSStatusAsset.Init() —— 权威注册器（17 个：境界技能 ds_ability_* + 修炼/维度状态），
 //     v0.21.34 已改为直连注册（原反射路径在部分环境取不到类型，从未真正注册）。
 //   · 本注册器 —— 补丁层：补 DSStatusAsset 未覆盖的战斗负面 weakened/slow
-//     （原版无此状态资产，异能引擎 Aging/Weakness/ArmorBreak 标签依赖它们）。
+//     （原版无此状态资产，超能引擎 Aging/Weakness/ArmorBreak 标签依赖它们）。
 // 幂等：两处注册均先 get(id) 判重；EnsureRegistered 进程内只执行一次。
 // 纯注册层：不实现业务逻辑；各状态数值由 base_stats 原版属性与模组机制承担。
 // ============================================================
@@ -31,7 +31,7 @@ namespace Code.Core
                 DSStatusAsset.Init();
                 if (AssetManager.status == null) return;
 
-                // 补丁：异能引擎战斗负面（原版无 weakened/slow 状态资产）
+                // 补丁：超能引擎战斗负面（原版无 weakened/slow 状态资产）
                 if (AssetManager.status.get(DSStatusManager.STATUS_WEAKENED) == null)
                 {
                     AssetManager.status.add(Make(DSStatusManager.STATUS_WEAKENED, "ui/Icons/iconSlowness",

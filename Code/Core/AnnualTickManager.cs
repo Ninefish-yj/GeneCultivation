@@ -20,7 +20,7 @@ namespace Code.Core
                 // 全局年度结算标记（每年只执行一次全局结算：战乱失控指数、灾变、维度投影、持久化）
         private static int _globalSettledYear = -1;
 
-        // 活跃异能者ID列表（运行时缓存，读档时重建）
+        // 活跃超能者ID列表（运行时缓存，读档时重建）
         private static readonly List<long> _activeCultivatorIds = new List<long>();
 
         // 性能统计
@@ -29,10 +29,10 @@ namespace Code.Core
         public static bool PerformanceDiagnosticsEnabled = false;
 
         // ============================================================
-        //  活跃异能者列表维护
+        //  活跃超能者列表维护
         // ============================================================
 
-        /// <summary>注册异能者到活跃列表（凡人觉醒、玩家手动授予时调用）</summary>
+        /// <summary>注册超能者到活跃列表（凡人觉醒、玩家手动授予时调用）</summary>
         public static void RegisterCultivator(Actor actor)
         {
             if (actor == null) return;
@@ -44,8 +44,8 @@ namespace Code.Core
         }
 
         /// <summary>
-        /// 重建活跃异能者列表（读档、新世界加载后调用）。
-        /// 遍历全部存活单位一次（加载时级别，非逐帧），找出异能者。
+        /// 重建活跃超能者列表（读档、新世界加载后调用）。
+        /// 遍历全部存活单位一次（加载时级别，非逐帧），找出超能者。
         /// 同时从特质同步数据，解决玩家手动赐予特质后统计不到的问题。
         /// </summary>
         public static void RebuildActiveList()
@@ -67,7 +67,7 @@ namespace Code.Core
                     }
                 }
 
-                // 然后检查是否为异能者（动物也可以觉醒异能，达到3阶后获得高级脑功能区·文明化）
+                // 然后检查是否为超能者（动物也可以觉醒超能，达到3阶后获得高级脑功能区·文明化）
                 // 资格过滤：船/树/石/建筑等非生物单位即使有旧数据也不进入修炼结算
                 if (CultivationData.IsAscended(actor) && Code.Realm.RealmJudge.CanAwaken(actor))
                 {
@@ -77,11 +77,11 @@ namespace Code.Core
 
             if (syncedCount > 0)
             {
-                DSDebug.Verbose($"RebuildActiveList: 从特质同步了{syncedCount}个单位，活跃异能者={_activeCultivatorIds.Count}");
+                DSDebug.Verbose($"RebuildActiveList: 从特质同步了{syncedCount}个单位，活跃超能者={_activeCultivatorIds.Count}");
             }
         }
 
-        /// <summary>获取活跃异能者数量</summary>
+        /// <summary>获取活跃超能者数量</summary>
         public static int GetActiveCultivatorCount()
         {
             return _activeCultivatorIds.Count;
@@ -90,7 +90,7 @@ namespace Code.Core
         private static float _lastRebuildTime = 0f;
         private const float REBUILD_COOLDOWN = 5f; // 5秒冷却，避免频繁重建
 
-        /// <summary>获取活跃异能者ID列表（如果列表为空，自动重建）</summary>
+        /// <summary>获取活跃超能者ID列表（如果列表为空，自动重建）</summary>
         public static List<long> GetActiveCultivatorIds()
         {
             // 保护机制：如果列表为空，可能是世界加载时RebuildActiveList失败了
@@ -156,9 +156,9 @@ namespace Code.Core
 
             if (ageNow <= ageLast) return false; // 年龄未增长，不结算
 
-            // 全局年度结算（每年只执行一次：凡人觉醒、活跃异能者修炼/突破、灾变、维度投影；内部按世界年防重）
-            // 注意：不再执行单位级结算，因为全局结算已对所有活跃异能者执行SettleSingleCultivator
-            // 之前的重复结算导致每个异能者每年被结算两次，能量积累速度是预期的两倍
+            // 全局年度结算（每年只执行一次：凡人觉醒、活跃超能者修炼/突破、灾变、维度投影；内部按世界年防重）
+            // 注意：不再执行单位级结算，因为全局结算已对所有活跃超能者执行SettleSingleCultivator
+            // 之前的重复结算导致每个超能者每年被结算两次，能量积累速度是预期的两倍
             ExecuteGlobalAnnualSettlement();
 
             // 更新该单位的上一次结算年份（用于调试和追踪）
@@ -185,7 +185,7 @@ namespace Code.Core
         public static void ForceAnnualSettlement()
         {
             ExecuteGlobalAnnualSettlement(true);
-            // 对所有活跃异能者强制结算一次
+            // 对所有活跃超能者强制结算一次
             var snapshot = new List<long>(_activeCultivatorIds);
             foreach (long id in snapshot)
             {
@@ -204,7 +204,7 @@ namespace Code.Core
         /// <summary>
         /// 公共入口：触发一次全局年度结算（由AnnualTickDriver全局时间驱动调用）。
         /// 不遍历单位，仅执行全局结算（凡人觉醒抽样、灾变、维度投影、持久化）。
-        /// 单位级结算在AwakenMortals和活跃异能者列表中处理。
+        /// 单位级结算在AwakenMortals和活跃超能者列表中处理。
         /// </summary>
         public static void TriggerGlobalAnnualSettlement()
         {
@@ -240,11 +240,11 @@ namespace Code.Core
                 // 步骤1：凡人觉醒（全局抽样，不遍历全部单位）
                 AwakenMortals();
 
-                // 步骤1.5：异能进阶（年度自动事件，极低概率，境界+年限门槛）
+                // 步骤1.5：超能进阶（年度自动事件，极低概率，境界+年限门槛）
                 try { Code.Realm.Prototype.PrototypeEvolution.AnnualSweep(); }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 异能进阶年度扫描异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 超能进阶年度扫描异常: " + dsEx.Message); }
 
-                // 步骤2：活跃异能者年度结算（修炼异能能量、失控指数、突破）
+                // 步骤2：活跃超能者年度结算（修炼超能能量、失控指数、突破）
                 var snapshot = new List<long>(_activeCultivatorIds);
                 int settledCount = 0;
                 List<string> prototypeBackfilled = null;
@@ -258,8 +258,8 @@ namespace Code.Core
                         // 兜底：组织自动归属 + 自动收藏（突破未触发时年度补齐）
                         try { Code.Sect.SectManager.EnsureSectMembership(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ExecuteGlobalAnnualSettlement 异常: " + dsEx.Message); }
                         try { Code.Core.AutoFavoriteManager.CheckAndAutoFavorite(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ExecuteGlobalAnnualSettlement 异常: " + dsEx.Message); }
-                        // 异能定相补齐（v0.17.1）：旧档/存量已觉醒单位补发异能（新觉醒单位在觉醒时已定相）
-                        // 三系统联动入口：原版基因 → 染色体/标签亲和 → 元素异能（终身锁定）
+                        // 超能定相补齐（v0.17.1）：旧档/存量已觉醒单位补发超能（新觉醒单位在觉醒时已定相）
+                        // 三系统联动入口：原版基因 → 染色体/标签亲和 → 元素超能（终身锁定）
                         try
                         {
                             if (!Code.Realm.Prototype.PrototypeRegistry.HasPrototype(actor))
@@ -277,22 +277,22 @@ namespace Code.Core
                                 }
                             }
                         }
-                        catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 异能定相补齐异常: " + dsEx.Message); }
+                        catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 超能定相补齐异常: " + dsEx.Message); }
                         ExecuteUnitAnnualSettlement(actor);
                         settledCount++;
                     }
                 }
-                DSDebug.Verbose($"活跃异能者年度结算: {settledCount}人");
+                DSDebug.Verbose($"活跃超能者年度结算: {settledCount}人");
 
-                // 异能补发通知（v0.17.1）：首次补发才通知，限流——≤3条逐条，更多则汇总一条（防刷屏）
+                // 超能补发通知（v0.17.1）：首次补发才通知，限流——≤3条逐条，更多则汇总一条（防刷屏）
                 // v0.18.96 不再全局播报（存量补齐属系统静默维护，避免刷屏）
                 if (prototypeBackfilled != null && prototypeBackfilled.Count > 0)
                 {
                     try
                     {
-                        Code.Core.DSDebug.Verbose("[GeneCultivation] 异能定相补齐: " + string.Join("、", prototypeBackfilled.ToArray()));
+                        Code.Core.DSDebug.Verbose("[GeneCultivation] 超能定相补齐: " + string.Join("、", prototypeBackfilled.ToArray()));
                     }
-                    catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 异能补发通知异常: " + dsEx.Message); }
+                    catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 超能补发通知异常: " + dsEx.Message); }
                 }
 
                 // 步骤9：灾变系统年度结算（天地屏障、虚空裂隙）
@@ -307,7 +307,7 @@ namespace Code.Core
                 if (Code.Core.GeneCultivationConfig.EnableRealmEvents) Realm.RealmEvents.OnAnnualTick();
 //                 if (Code.Core.GeneCultivationConfig.EnableRealmBuildings) Realm.RealmBuildings.OnAnnualTick();
 
-                // 步骤10.55：领域系统年度脉冲（对所有活跃异能者触发领域效果）
+                // 步骤10.55：领域系统年度脉冲（对所有活跃超能者触发领域效果）
                 try
                 {
                     foreach (long id in _activeCultivatorIds)
@@ -329,10 +329,10 @@ namespace Code.Core
 
                 // 步骤10.6：历史系统已简化（参考西幻世界实现），消息直接调用message.add()，不需要刷新队列
 
-                // 步骤10.8：自动创办组织（高阶无组织异能者有概率自行组建组织）
+                // 步骤10.8：自动创办组织（高阶无组织超能者有概率自行组建组织）
                 AutoFoundSects();
 
-                DSDebug.Verbose($"===== 全局年度结算完成，活跃异能者={_activeCultivatorIds.Count} =====");
+                DSDebug.Verbose($"===== 全局年度结算完成，活跃超能者={_activeCultivatorIds.Count} =====");
             }
             catch (Exception e)
             {
@@ -382,7 +382,7 @@ namespace Code.Core
             }
         }
 
-        /// <summary>单位年度结算（每个单位年龄增长时调用：异能者结算异能能量/失控指数/进阶，凡人检查觉醒）</summary>
+        /// <summary>单位年度结算（每个单位年龄增长时调用：超能者结算超能能量/失控指数/进阶，凡人检查觉醒）</summary>
         private static void ExecuteUnitAnnualSettlement(Actor actor)
         {
             if (actor == null || !actor.isAlive()) return;
@@ -391,7 +391,7 @@ namespace Code.Core
             {
                 if (CultivationData.IsAscended(actor))
                 {
-                    // 异能者：执行异能能量/失控指数/深度觉醒/进阶/境界跌落/失控惩罚
+                    // 超能者：执行超能能量/失控指数/深度觉醒/进阶/境界跌落/失控惩罚
                     SettleSingleCultivator(actor);
                 }
                 else
@@ -406,7 +406,7 @@ namespace Code.Core
             }
         }
 
-        /// <summary>对单个异能者执行步骤2~7的完整结算</summary>
+        /// <summary>对单个超能者执行步骤2~7的完整结算</summary>
         private static void SettleSingleCultivator(Actor actor)
         {
             // 神创基因旧存档适配：10阶以上单位自动解锁神创基因
@@ -426,7 +426,7 @@ namespace Code.Core
 
             if (Code.Core.GeneCultivationConfig.EnableAutoCultivation)
             {
-                // 步骤2：异能能量结算
+                // 步骤2：超能能量结算
                 EnergyTurbulenceCalculator.SettleAnnualQi(actor);
 
                 // 步骤2.1：更新基因能量缓存（年度Tick时计算，战斗时直接读取，减轻性能负担）
@@ -437,7 +437,7 @@ namespace Code.Core
                 // 注：GE 攻速/射程/速度加成已改由 Actor.updateStats Postfix 应用（stats 每次重建自动带上），
                 // 不在年度结算重复调用，避免双倍叠加（GeneEnergyAttributeApplier.ApplyAttributes）
 
-                //  13阶超神级全局影响：全球异能者能量恢复+20%
+                //  13阶超神级全局影响：全球超能者能量恢复+20%
                 try
                 {
                     if (Realm.RealmFeatures.HasTrueGodInWorld())
@@ -492,7 +492,7 @@ namespace Code.Core
                 {
                     if (CultivationData.IsInDimensionSpace(actor))
                     {
-                        // 修炼加速：额外获得100%异能能量
+                        // 修炼加速：额外获得100%超能能量
                         float currentQi = CultivationData.GetEnergy(actor);
                         float spaceBonus = currentQi * 1.0f;
                         if (spaceBonus > 1f)
@@ -517,7 +517,7 @@ namespace Code.Core
                 // 步骤4：深度觉醒经验积累
                 EnergyTurbulenceCalculator.SettleEnlightenment(actor);
 
-                // 步骤4.5：能力掌控度提升（现代异能体系，替代印记系统）
+                // 步骤4.5：能力掌控度提升（现代超能体系，替代印记系统）
                 //  掌控度通过年度修炼自动提升，达到100才能突破
                 SettleAnnualMastery(actor);
 
@@ -563,7 +563,7 @@ namespace Code.Core
             catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleSingleCultivator 组织贡献异常: " + dsEx.Message); }
         }
 
-        /// <summary>年度能力掌控度提升（现代异能体系，替代印记系统）</summary>
+        /// <summary>年度能力掌控度提升（现代超能体系，替代印记系统）</summary>
         private static void SettleAnnualMastery(Actor actor)
         {
             if (actor == null || !CultivationData.IsAscended(actor)) return;
@@ -785,7 +785,7 @@ namespace Code.Core
                     }
                     break;
 
-                case "gene_energy_supply": // 能量供给（异能染色体顶点）：解锁至少20个基因
+                case "gene_energy_supply": // 能量供给（超能染色体顶点）：解锁至少20个基因
                     if (unlocked.Count < 20) return false;
                     break;
 
@@ -889,7 +889,7 @@ namespace Code.Core
                                 {
                                     try { Code.Core.DSStatusManager.RemoveStatus(actor, ability.Id); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleStatusDurations 异常: " + dsEx.Message); }
                                 }
-                                DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 异能能量不足，{activeAbilities.Count}个技能状态效果提前消散");
+                                DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 超能能量不足，{activeAbilities.Count}个技能状态效果提前消散");
                             }
                         }
                     }
@@ -951,7 +951,7 @@ namespace Code.Core
 
             int checkedCount = 0;
             int awakenedCount = 0;
-            int maxCheckPerYear = 2000; // 每年最多检查2000个凡人，让更多异能者产生
+            int maxCheckPerYear = 2000; // 每年最多检查2000个凡人，让更多超能者产生
             int totalUnits = 0;
             int errorCount = 0;
 
@@ -976,7 +976,7 @@ namespace Code.Core
                         // v0.18.96 圣所派遣单位：即使境界意外丢失也不当凡人重新觉醒（防"放置登神被播报觉醒"）
                         if (Code.Realm.TrueGodManager.IsSanctuaryBorn(actor)) continue;
 
-                        // 动物也可以觉醒异能（现代异能体系特色），达到3阶后自动获得高级脑功能区·文明化
+                        // 动物也可以觉醒超能（现代超能体系特色），达到3阶后自动获得高级脑功能区·文明化
                         if (actor.isAnimal() && !Code.Core.GeneCultivationConfig.EnableAnimalAwakening) continue;
                         checkedCount++;
 
@@ -1028,7 +1028,7 @@ namespace Code.Core
             int minAge = isIntelligent ? 18 : 1;
             if (age < minAge) return;
 
-            // 动物觉醒概率更低（没有智慧，难以觉醒异能）
+            // 动物觉醒概率更低（没有智慧，难以觉醒超能）
             float awakenChance = CultivationConfig.MortalAwakenChance * Mathf.Clamp(age / 30f, 0.5f, 2f);
             if (!isIntelligent) awakenChance *= 0.3f; // 动物觉醒概率为智慧生物的30%
 
@@ -1043,7 +1043,7 @@ namespace Code.Core
 
         /// <summary>
         /// 自动创立组织（年度Tick调用）
-        /// 高阶无组织异能者有概率自动创立组织，不需要玩家手动操作
+        /// 高阶无组织超能者有概率自动创立组织，不需要玩家手动操作
         /// </summary>
         private static void AutoFoundSects()
         {
@@ -1063,7 +1063,7 @@ namespace Code.Core
                     int tier = CultivationData.GetRealmTier(actor);
                     string sectId = CultivationData.GetSectId(actor);
 
-                    // 只有3阶以上、无组织的异能者才可能自动创立组织
+                    // 只有3阶以上、无组织的超能者才可能自动创立组织
                     if (tier < 3 || !string.IsNullOrEmpty(sectId)) continue;
 
                     // 创立概率：境界越高概率越大
@@ -1129,8 +1129,8 @@ namespace Code.Core
         /// <remarks>
         /// 判定标准（严格接轨原版游戏）：
         /// 1. 种族 brain 属性为 true（原版智慧种族：人类/精灵/矮人/兽人等）
-        /// 2. 拥有 civilized（文明化）特质（非智慧种族通过异能/进化开智后）
-        /// 注意：动物天生不是智慧生物，必须通过异能觉醒达到3阶后获得 civilized 特质才能修炼
+        /// 2. 拥有 civilized（文明化）特质（非智慧种族通过超能/进化开智后）
+        /// 注意：动物天生不是智慧生物，必须通过超能觉醒达到3阶后获得 civilized 特质才能修炼
         /// </remarks>
         public static bool IsHumanoidCivilized(Actor actor)
         {
@@ -1158,7 +1158,7 @@ namespace Code.Core
             }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] IsHumanoidCivilized 异常: " + dsEx.Message); }
 
-            // 判断标准2：civilized（文明化）特质非智慧种族通过异能或进化开智后获得
+            // 判断标准2：civilized（文明化）特质非智慧种族通过超能或进化开智后获得
             if (actor.hasTrait("civilized"))
                 return true;
 
@@ -1166,7 +1166,7 @@ namespace Code.Core
         }
 
         /// <summary>
-        /// 获取全局修行统计快照（用于异能图鉴面板）。
+        /// 获取全局修行统计快照（用于超能图鉴面板）。
         /// 面板读取快照，不实时全图遍历。
         /// </summary>
         public static CultivationStats GetStatsSnapshot()

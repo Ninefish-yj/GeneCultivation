@@ -1,9 +1,9 @@
 // ============================================================
-// 异能辨识光晕（v0.21.19）
+// 超能辨识光晕（v0.21.19）
 // 解决"战斗挤在一起根本分不清谁是谁"：
-// 给视野内的异能觉醒单位挂一枚跟随光晕（按 MainTag 形态 + 异能专属色），
-// 一眼认出该单位的异能类型/派系——火系=火苗光环、冰系=冰晶光环、雷系=雷光…，
-// 同时兼作"异能单位 vs 原版单位"的视觉区分（路人一眼看出这是异能战斗）。
+// 给视野内的超能觉醒单位挂一枚跟随光晕（按 MainTag 形态 + 超能专属色），
+// 一眼认出该单位的超能类型/派系——火系=火苗光环、冰系=冰晶光环、雷系=雷光…，
+// 同时兼作"超能单位 vs 原版单位"的视觉区分（路人一眼看出这是超能战斗）。
 //
 // 纯表现层：不改原版行为树/移动/伤害；复用 CombatFxCore 跟随机制
 // （FollowActor 绑定单位、单位死亡自动回收，零手动清理）。
@@ -21,7 +21,7 @@ namespace Code.Combat.Fx
         private static readonly Dictionary<Actor, bool> _attached = new Dictionary<Actor, bool>();
         private const int MaxAuras = 128;
 
-        /// <summary>给异能单位挂辨识光晕（幂等：已挂跳过；无异能跳过；非活体跳过）</summary>
+        /// <summary>给超能单位挂辨识光晕（幂等：已挂跳过；无超能跳过；非活体跳过）</summary>
         public static void EnsureAura(Actor actor, PrototypeDef def)
         {
             if (actor == null || !actor.isAlive()) return;
@@ -32,7 +32,7 @@ namespace Code.Combat.Fx
 
             try
             {
-                // 形态 = 主标签形态（与命中爆/贴地域同视觉语言），色 = 异能专属派生色
+                // 形态 = 主标签形态（与命中爆/贴地域同视觉语言），色 = 超能专属派生色
                 int glyph = AbilityFx.TagGlyphIndex(def.MainTag);
                 int seed = AbilityFx.StableSeed(def.Id);
                 var frames = CombatFxArt.MakePrototypeFrames(seed, glyph, -1, 0);

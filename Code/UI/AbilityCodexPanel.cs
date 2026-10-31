@@ -179,7 +179,7 @@ public class AbilityCodexPanel : MonoBehaviour
 			}
 			_wasVisible = _visible;
 		}
-		// 如果维度空间窗口可见，跳过异能图鉴面板的绘制，避免上下两层重叠
+		// 如果维度空间窗口可见，跳过超能图鉴面板的绘制，避免上下两层重叠
 		if (Code.UI.DimensionRealmWindow.IsVisible())
 		{
 			// 仍然绘制基因图谱窗口和维度空间窗口
@@ -275,10 +275,10 @@ public class AbilityCodexPanel : MonoBehaviour
 			}
 		}
 
-		// 绘制基因图谱窗口（独立于异能图鉴面板）
+		// 绘制基因图谱窗口（独立于超能图鉴面板）
 		GeneGraphWindow.Instance.OnGUI();
 
-		// 绘制异能树窗口（v0.17.2：三系统联动的异能可视化展示）
+		// 绘制超能树窗口（v0.17.2：三系统联动的超能可视化展示）
 		try { PrototypeWindow.Instance.OnGUI(); } catch { }
 	}
 
@@ -711,7 +711,7 @@ public class AbilityCodexPanel : MonoBehaviour
 	}
 
 	// ============ 基因序列表（谱系表） ============
-	private static readonly string[] _periodicGroupZh = new string[] { "力量", "敏捷", "体质", "智力", "感知", "意志", "异能", "潜能" };
+	private static readonly string[] _periodicGroupZh = new string[] { "力量", "敏捷", "体质", "智力", "感知", "意志", "超能", "潜能" };
 	private static readonly string[] _periodicGroupEn = new string[] { "Strength", "Agility", "Constitution", "Intelligence", "Perception", "Will", "Ability", "Potential" };
 	private int _selectedPeriodicNumber = 3; // 默认选中基因
 
@@ -1165,7 +1165,7 @@ public class AbilityCodexPanel : MonoBehaviour
 // 				}
 // 				else
 // 				{
-// 					GUILayout.Label("（没有3阶以上异能者作为建造者）", (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(18f) });
+// 					GUILayout.Label("（没有3阶以上超能者作为建造者）", (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(18f) });
 // 				}
 			}
 		}

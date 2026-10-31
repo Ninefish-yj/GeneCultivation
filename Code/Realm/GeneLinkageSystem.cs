@@ -46,7 +46,7 @@ namespace Code
 		}
 
 		// 染色体名称
-		private static readonly string[] ChromosomeNamesZh = { "力量", "敏捷", "体质", "智力", "感知", "意志", "异能", "潜能" };
+		private static readonly string[] ChromosomeNamesZh = { "力量", "敏捷", "体质", "智力", "感知", "意志", "超能", "潜能" };
 		private static readonly string[] ChromosomeNamesEn = { "Strength", "Agility", "Constitution", "Intelligence", "Perception", "Will", "Ability", "Potential" };
 
 		// 染色体对应的主效果类型
@@ -57,7 +57,7 @@ namespace Code
 			LinkageEffectType.CultivationBonus, // 智力 -> 修炼
 			LinkageEffectType.SpeedBonus,       // 感知 -> 速度
 			LinkageEffectType.DefenseBonus,     // 意志 -> 防御
-			LinkageEffectType.EnergyBonus,      // 异能 -> 能量
+			LinkageEffectType.EnergyBonus,      // 超能 -> 能量
 			LinkageEffectType.SpecialAbility,   // 潜能 -> 特殊能力
 		};
 

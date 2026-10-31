@@ -19,7 +19,7 @@ namespace Code.Realm
             DSDebug.Verbose("[VanillaIntegration] 原版系统联动桥接初始化完成");
         }
 
-        // === 宗教联动：10阶以上异能者自动创建宗教 ===
+        // === 宗教联动：10阶以上超能者自动创建宗教 ===
         public static void TryCreateReligion(Actor actor)
         {
             try

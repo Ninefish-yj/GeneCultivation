@@ -2,13 +2,13 @@
 // 基因亲和桥（v0.17.0 新增系统）——三系统联动的桥接层
 //
 //  原版基因 ──桥A──▶ 我的基因（觉醒定相：染色体亲和决定初始基因构成）
-//  原版基因 ──桥C──▶ 我的异能（天生亲和：标签亲和决定异能权重与触发强度）
+//  原版基因 ──桥C──▶ 我的超能（天生亲和：标签亲和决定超能权重与触发强度）
 //
 // 设计约束（用户确认）：
 //  1. 现有三系统内部零改动，本文件是唯一新增桥接层
 //  2. 原版基因只读不写（规避"原版基因强兼崩溃"教训——仅遍历 nucleus.chromosomes 读 GeneAsset.id）
 //  3. 亲和度缓存到 custom_data_float（ds_affinity_* / ds_tagaff_*），与现有 ds_* 模式一致
-//  4. 单一职责：读原版基因 → 算亲和 → 写缓存；消费方（觉醒/异能引擎）自行读取
+//  4. 单一职责：读原版基因 → 算亲和 → 写缓存；消费方（觉醒/超能引擎）自行读取
 // ============================================================
 
 using System.Collections.Generic;
@@ -21,7 +21,7 @@ namespace Code.Realm.Prototype
     public static class GeneAffinityBridge
     {
         // custom_data 键
-        public const string KEY_PROTOTYPE = "ds_prototype";          // 异能ID（string）
+        public const string KEY_PROTOTYPE = "ds_prototype";          // 超能ID（string）
         public const string KEY_AFFINITY_PREFIX = "ds_affinity_";    // 染色体亲和（float，0-7）
         public const string KEY_TAGAFF_PREFIX = "ds_tagaff_";        // 标签亲和（float，按标签名）
 
@@ -31,7 +31,7 @@ namespace Code.Realm.Prototype
         /// 桥A + 桥C 核心：同步亲和度。
         /// 遍历原版基因一次，同时计算：
         ///   - 染色体亲和（ds_affinity_{0-7}）：觉醒时决定初始解锁基因的染色体倾向
-        ///   - 标签亲和（ds_tagaff_{tag}）：异能触发概率/强度的天生加成
+        ///   - 标签亲和（ds_tagaff_{tag}）：超能触发概率/强度的天生加成
         /// 仅在觉醒（或显式调用）时执行，亲和度缓存持久化于 custom_data。
         /// </summary>
         public static void SyncAffinities(Actor actor)
@@ -114,9 +114,9 @@ namespace Code.Realm.Prototype
         }
 
         /// <summary>
-        /// 觉醒定相（桥A 消费方）：按亲和度加权分配元素系异能。
-        /// 权重 = 基础1 + 染色体亲和[异能偏好]×1 + 标签亲和(主标签+副标签)×0.5
-        /// 已有异能不覆盖（终身锁定）。
+        /// 觉醒定相（桥A 消费方）：按亲和度加权分配元素系超能。
+        /// 权重 = 基础1 + 染色体亲和[超能偏好]×1 + 标签亲和(主标签+副标签)×0.5
+        /// 已有超能不覆盖（终身锁定）。
         /// </summary>
         public static string RollPrototype(Actor actor)
         {
@@ -125,7 +125,7 @@ namespace Code.Realm.Prototype
             if (data == null) return null;
             CultivationData.EnsureCustomDataInitialized(actor);
 
-            // 已有异能：终身锁定不更换
+            // 已有超能：终身锁定不更换
             if (data.custom_data_string != null &&
                 data.custom_data_string.TryGetValue(KEY_PROTOTYPE, out string existing) &&
                 !string.IsNullOrEmpty(existing))
@@ -166,14 +166,14 @@ namespace Code.Realm.Prototype
                         string chosenId = candidates[i].Id;
                         data.custom_data_string[KEY_PROTOTYPE] = chosenId;
                         PrototypeEvolution.RecordAwakened(actor);   // 记录来源=天生觉醒 + 觉醒年份（God 视角区分进阶）
-                        DSDebug.Verbose("[GeneCultivation] 觉醒定相: " + actor.getName() + " 觉醒异能=" + candidates[i].NameZh + "(" + chosenId + ")");
+                        DSDebug.Verbose("[GeneCultivation] 觉醒定相: " + actor.getName() + " 觉醒超能=" + candidates[i].NameZh + "(" + chosenId + ")");
                         return chosenId;
                     }
                 }
             }
             catch (System.Exception dsEx)
             {
-                DSDebug.Warning("[GeneCultivation] GeneAffinityBridge 异能分配异常: " + dsEx.Message);
+                DSDebug.Warning("[GeneCultivation] GeneAffinityBridge 超能分配异常: " + dsEx.Message);
             }
             return null;
         }

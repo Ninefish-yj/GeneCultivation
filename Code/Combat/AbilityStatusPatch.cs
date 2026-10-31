@@ -48,8 +48,8 @@ namespace Code.Combat
                 if (__instance != null && CultivationData.IsAscended(__instance))
                     RealmAbilities.AddRage(__instance, 3f);
 
-                // v0.21.11 受击反应（动画语言）：被异能/登神体系攻击命中的单位做身体演出
-                //   （微颤/踉跄/击飞按伤害占比与境界差定档）。仅异能战斗触发——普通单位
+                // v0.21.11 受击反应（动画语言）：被超能/登神体系攻击命中的单位做身体演出
+                //   （微颤/踉跄/击飞按伤害占比与境界差定档）。仅超能战斗触发——普通单位
                 //   之间的原版伤害不做演出，防止"路人缘"问题（不干扰原版观感）。
                 if (from != null && __instance != null &&
                     (CultivationData.IsAscended(from) || Code.Realm.Prototype.PrototypeRegistry.HasPrototype(from)) &&
@@ -94,7 +94,7 @@ namespace Code.Combat
                 }
 
                 // 2) 反震：受击方最近用过反震技（圣光反震/引力扭曲）→ 概率弹开攻击者并反伤
-                //    （世界观：护体异能受击时反震——金刚护体弹开刀兵、引力扭曲弹回来袭之势）
+                //    （世界观：护体超能受击时反震——金刚护体弹开刀兵、引力扭曲弹回来袭之势）
                 if (from != null && from.isAlive())
                 {
                     try
@@ -198,9 +198,9 @@ namespace Code.Combat
                     }
                     catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 潜能暴走应用失败: " + dsEx.Message); }
 
-                    // 异能攻击标签（v0.17.0）：灼烧/减速/麻痹/毒蚀/溅射/吸血/暴击/治疗（读 ds_prototype 异能标签）
+                    // 超能攻击标签（v0.17.0）：灼烧/减速/麻痹/毒蚀/溅射/吸血/暴击/治疗（读 ds_prototype 超能标签）
                     try { Code.Realm.Prototype.PrototypeEffectEngine.OnAttack(from, __instance, ref damage); }
-                    catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 异能攻击效果失败: " + dsEx.Message); }
+                    catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 超能攻击效果失败: " + dsEx.Message); }
 
                     // v0.18.70 雷法电链：攻击者含 Chain（溅射连锁）标签 → 命中处放射电弧（溅射视觉）
                     try
@@ -236,9 +236,9 @@ namespace Code.Combat
                     }
                     catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 基因减伤应用失败: " + dsEx.Message); }
 
-                    // 异能防守标签（v0.17.0/0.18.0）：护盾减伤 / 闪避免伤 / 祝福再生回血 / 磁力震动声波反击（读 ds_prototype 异能标签）
+                    // 超能防守标签（v0.17.0/0.18.0）：护盾减伤 / 闪避免伤 / 祝福再生回血 / 磁力震动声波反击（读 ds_prototype 超能标签）
                     try { Code.Realm.Prototype.PrototypeEffectEngine.OnDefend(__instance, from, ref damage); }
-                    catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 异能防守效果失败: " + dsEx.Message); }
+                    catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 超能防守效果失败: " + dsEx.Message); }
                 }
 
                 // 神创基因暴击率：独立判定（默认0=不暴击）
@@ -311,7 +311,7 @@ namespace Code.Combat
 
                 // 抗击退锁定（v0.18.80）：能量/登神单位攻击命中 → 目标短定身 0.3s。
                 // 原版无物理击退（knockback 字段未应用），"打飞"实为目标受伤后位移/逃跑导致仇恨断；
-                // 轻定身让目标站桩挨打不远离，仇恨稳定（已有 stunned 状态时不覆盖，避免顶掉击退异能标签 2.5s）
+                // 轻定身让目标站桩挨打不远离，仇恨稳定（已有 stunned 状态时不覆盖，避免顶掉击退超能标签 2.5s）
                 if (from != null && __instance != null && __instance.isAlive())
                 {
                     bool isLockAttacker = Code.Combat.VirtualWeaponSystem.HasVirtualEnergyWeapon(from)

@@ -1,9 +1,9 @@
 ﻿// ============================================================
-// 异能注册表（v0.18.0 全量架构）
-// 大众认知异能 = 大类（元素系/自然系/精神系…）→ 小类（火/水/风…）→ 异能（火焰操控…）
-// 底层机制 = 30 个效果标签组合（PrototypeTags），一次实现、全异能复用。
+// 超能注册表（v0.18.0 全量架构）
+// 大众认知超能 = 大类（元素系/自然系/精神系…）→ 小类（火/水/风…）→ 超能（火焰操控…）
+// 底层机制 = 30 个效果标签组合（PrototypeTags），一次实现、全超能复用。
 // 数据按大类拆分在 PrototypeData_*.cs（单一职责：每文件一类数据），本文件负责聚合。
-// 旧档兼容：v0.17.0 的 10 个异能 id（fire/water/…）原样保留。
+// 旧档兼容：v0.17.0 的 10 个超能 id（fire/water/…）原样保留。
 // ============================================================
 
 using System.Collections.Generic;
@@ -11,17 +11,17 @@ using System;
 
 namespace Code.Realm.Prototype
 {
-    /// <summary>异能定义（数据驱动）</summary>
+    /// <summary>超能定义（数据驱动）</summary>
     public sealed class PrototypeDef
     {
-        public string Id;                // 异能ID（写入 custom_data_string["ds_prototype"]，全局唯一）
+        public string Id;                // 超能ID（写入 custom_data_string["ds_prototype"]，全局唯一）
         public string NameZh;            // 中文名（大众认知名）
         public string DescZh;            // 效果描述（真实机制：由标签组合表达的实战效果）
         public string Category;          // 大类（元素系/自然系/精神系/时空系/光明系/黑暗系/生命系/死亡系/强化系/星辰系/血族系/神话系）
         public string SubCategory;       // 小类（火/水/风…按大类内细分）
         public PrototypeTag MainTag;     // 主标签（觉醒时优先表现）
         public PrototypeTag SubTag;      // 副标签
-        public int ChromosomePreference; // 染色体偏好（0力量1敏捷2体质3智力4感知5意志6异能7潜能）——桥A觉醒定相的加权依据
+        public int ChromosomePreference; // 染色体偏好（0力量1敏捷2体质3智力4感知5意志6超能7潜能）——桥A觉醒定相的加权依据
         public int Tier;                 // 品质档位（1炼气~9渡劫，v0.18.61 显式档位；进化链=同家族内下一更高档）
 
         public PrototypeDef(string id, string nameZh, string descZh, string category, string subCategory,
@@ -36,18 +36,18 @@ namespace Code.Realm.Prototype
     }
 
     /// <summary>
-    /// 异能注册表（单一职责：聚合全部异能数据 + 提供查询）
+    /// 超能注册表（单一职责：聚合全部超能数据 + 提供查询）
     /// 数据源：PrototypeData_*.cs 12 个大类文件。
     /// </summary>
     public static class PrototypeRegistry
     {
-        /// <summary>全部异能（聚合，觉醒定相/树 UI 都从这里取）</summary>
+        /// <summary>全部超能（聚合，觉醒定相/树 UI 都从这里取）</summary>
         public static readonly List<PrototypeDef> All = new List<PrototypeDef>();
 
-        /// <summary>兼容别名：旧代码引用的 Elements = 全量异能</summary>
+        /// <summary>兼容别名：旧代码引用的 Elements = 全量超能</summary>
         public static IList<PrototypeDef> Elements => All;
 
-        /// <summary>分类索引：大类 → 小类 → 异能列表（供异能树层级浏览）</summary>
+        /// <summary>分类索引：大类 → 小类 → 超能列表（供超能树层级浏览）</summary>
         public static readonly Dictionary<string, Dictionary<string, List<PrototypeDef>>> Categories =
             new Dictionary<string, Dictionary<string, List<PrototypeDef>>>();
 
@@ -99,7 +99,7 @@ namespace Code.Realm.Prototype
             }
         }
 
-        /// <summary>按异能ID取定义（不存在返回 null）</summary>
+        /// <summary>按超能ID取定义（不存在返回 null）</summary>
         public static PrototypeDef Get(string id)
         {
             if (string.IsNullOrEmpty(id)) return null;
@@ -107,7 +107,7 @@ namespace Code.Realm.Prototype
             return def;
         }
 
-        /// <summary>单位当前异能定义（读取 custom_data 中的 ds_prototype，无则 null）</summary>
+        /// <summary>单位当前超能定义（读取 custom_data 中的 ds_prototype，无则 null）</summary>
         public static PrototypeDef GetForActor(Actor actor)
         {
             if (actor == null) return null;
@@ -118,7 +118,7 @@ namespace Code.Realm.Prototype
             return null;
         }
 
-        /// <summary>单位是否已定相异能（补发判定用）</summary>
+        /// <summary>单位是否已定相超能（补发判定用）</summary>
         public static bool HasPrototype(Actor actor)
         {
             if (actor == null) return false;
@@ -133,7 +133,7 @@ namespace Code.Realm.Prototype
             return new List<string>(Categories.Keys);
         }
 
-        /// <summary>按大类取全部异能（树 UI 展开用）</summary>
+        /// <summary>按大类取全部超能（树 UI 展开用）</summary>
         public static List<PrototypeDef> GetByCategory(string category)
         {
             var result = new List<PrototypeDef>();

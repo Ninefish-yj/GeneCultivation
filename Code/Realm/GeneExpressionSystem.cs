@@ -216,10 +216,10 @@ namespace Code.Realm
 				float totalBonus = 0f;
 				foreach (var geneId in unlockedGenes)
 				{
-					// 只有体质染色体和异能染色体的基因影响治疗
+					// 只有体质染色体和超能染色体的基因影响治疗
 					var gene = ElementDef.GetById(geneId);
 					if (gene == null) continue;
-					if (gene.Group != 2 && gene.Group != 6) continue; // 2=体质，6=异能
+					if (gene.Group != 2 && gene.Group != 6) continue; // 2=体质，6=超能
 					
 					int exprLevel = GenomeEffects.GetExpressionLevel(actor, geneId);
 					float[] levelBonus = { 0f, 0.01f, 0.02f, 0.04f, 0.06f, 0.10f };

@@ -22,7 +22,7 @@ namespace Code.UI
         // 基因按钮保持默认前缀 "DS_GeneButton"（兼容旧存档已保存的位置）
         public string PrefsPrefix = "DS_GeneButton";
 
-        // 默认位置（实例化：基因按钮 156,-84；异能按钮 156,-44）
+        // 默认位置（实例化：基因按钮 156,-84；超能按钮 156,-44）
         public Vector2 DefaultPosition = new Vector2(156f, -84f);
 
         private void Awake()

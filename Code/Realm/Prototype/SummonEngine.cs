@@ -1,9 +1,9 @@
 // ============================================================
 // 召唤引擎（v0.18.99 召唤体系）
-// 单一职责：召唤物生成 + 生命周期管理（与异能数据/效果引擎解耦）。
+// 单一职责：召唤物生成 + 生命周期管理（与超能数据/效果引擎解耦）。
 // 效果入口：PrototypeEffectEngine.TryApplyAttackTag → SummonEngine.TrySummon；
 // 帧驱动：CombatFxFramePatch.Postfix → SummonEngine.Tick（与演出层同节奏）。
-// 实现：按异能小类映射原版生物 asset（wolf/bear/bee/crab/ghost），
+// 实现：按超能小类映射原版生物 asset（wolf/bear/bee/crab/ghost），
 //       在目标相邻格生成野生单位并 addAggro 当前目标，短暂作战后消散，
 //       防世界污染与存档膨胀（召唤物不写任何模组数据）。
 // ============================================================
@@ -29,7 +29,7 @@ namespace Code.Realm.Prototype
 
         private static readonly List<SummonedUnit> _active = new List<SummonedUnit>();
 
-        /// <summary>召唤异能小类 → 原版生物 asset id（大众认知映射：兽灵/虫潮/亡灵/幻影/巨兽/龙裔/元素/圣灵）</summary>
+        /// <summary>召唤超能小类 → 原版生物 asset id（大众认知映射：兽灵/虫潮/亡灵/幻影/巨兽/龙裔/元素/圣灵）</summary>
         private static string PickAsset(string subCategory)
         {
             if (string.IsNullOrEmpty(subCategory)) return "wolf";

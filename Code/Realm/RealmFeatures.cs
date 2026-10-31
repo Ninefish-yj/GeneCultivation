@@ -145,7 +145,7 @@ namespace Code.Realm
                         break;
 
                     case 2:
-                        // E级：异能能量自动恢复 + 基因感知（附近异能者影响修炼）
+                        // E级：超能能量自动恢复 + 基因感知（附近超能者影响修炼）
                         ApplyQiRegeneration(actor, 50f);
                         ApplyBasicRegeneration(actor, 0.08f);
                         ApplyElementPerception(actor);
@@ -273,7 +273,7 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
             catch { /* 忽略自愈失败 */ }
         }
 
-        /// <summary>异能能量自动恢复</summary>
+        /// <summary>超能能量自动恢复</summary>
         private static void ApplyQiRegeneration(Actor actor, float amount)
         {
             try
@@ -411,8 +411,8 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
 
         /// <summary>
         /// 2阶 共振者：基因感知
-        /// 可感知附近10格内的其他异能者和基因浓度，附近异能者越多修炼效率越高。
-        /// 实现：统计附近10格内异能者数量，每个提供+5%能量恢复（上限+30%）。
+        /// 可感知附近10格内的其他超能者和基因浓度，附近超能者越多修炼效率越高。
+        /// 实现：统计附近10格内超能者数量，每个提供+5%能量恢复（上限+30%）。
         /// </summary>
         private static void ApplyElementPerception(Actor actor)
         {
@@ -428,7 +428,7 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
                     {
                         CultivationData.SetEnergy(actor, currentQi + extra);
                     }
-                    DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 基因感知：附近{nearbyCount}个异能者，能量恢复+{bonus * 100:F0}%");
+                    DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 基因感知：附近{nearbyCount}个超能者，能量恢复+{bonus * 100:F0}%");
                 }
             }
             catch { /* 忽略基因感知失败 */ }
@@ -436,7 +436,7 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
 
         /// <summary>
         /// 3阶 强化者：肉身强化
-        /// 物理攻击附带异能能量伤害（+15%伤害），移动速度+10%。
+        /// 物理攻击附带超能能量伤害（+15%伤害），移动速度+10%。
         /// 实现：每年检查并维持strong/fast特质，战斗伤害加成在AbilityStatusPatch中体现。
         /// </summary>
         private static void ApplyBodyStrengthening(Actor actor)
@@ -628,7 +628,7 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
 
         /// <summary>
         /// 10阶 使徒级：空间感知 + 维度跳跃
-        /// 可感知全图异能者位置（标记状态，UI可查询）。
+        /// 可感知全图超能者位置（标记状态，UI可查询）。
         /// 15%概率闪避攻击（通过evasive特质体现）。
         /// </summary>
         private static void ApplySpatialPerception(Actor actor)
@@ -640,7 +640,7 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
                 {
                     try { actor.addTrait("evasive", false); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ApplySpatialPerception 异常: " + dsEx.Message); }
                 }
-                // 标记空间感知（供UI/调试面板显示全图异能者位置）
+                // 标记空间感知（供UI/调试面板显示全图超能者位置）
                 CultivationData.SetCooldown(actor, "spatial_awareness", 1);
             }
             catch { /* 忽略空间感知失败 */ }
@@ -748,9 +748,9 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
         /// <summary>
         /// 13阶 超神级：全局影响被动
         /// 标记真神存在状态，供全局系统读取：
-        /// - 全球异能者突破成功率+10%（RealmJudge读取）
+        /// - 全球超能者突破成功率+10%（RealmJudge读取）
         /// - 全球灾变发生概率-20%（DisasterManager读取）
-        /// - 全球异能者能量恢复+20%（AnnualTickManager读取）
+        /// - 全球超能者能量恢复+20%（AnnualTickManager读取）
         /// </summary>
         private static void ApplyTrueGodGlobalPassive(Actor actor)
         {
@@ -772,7 +772,7 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
 
         /// <summary>
         /// 检查当前世界是否存在12阶真神级级（供全局系统读取）。
-        /// 遍历活跃异能者列表，不逐帧全图遍历。
+        /// 遍历活跃超能者列表，不逐帧全图遍历。
         /// </summary>
         public static bool HasTrueGodInWorld()
         {
@@ -814,7 +814,7 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
         }
 
         /// <summary>
-        /// 统计指定半径内的异能者数量（不含自身）。
+        /// 统计指定半径内的超能者数量（不含自身）。
         /// </summary>
         public static int CountNearbyCultivators(Actor actor, float radius)
         {
@@ -945,7 +945,7 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
             return 0f;
         }
 
-        /// <summary>获取境界修炼效率倍率（影响异能能量增长速度）</summary>
+        /// <summary>获取境界修炼效率倍率（影响超能能量增长速度）</summary>
         public static float GetRealmCultivationEfficiency(int tier)
         {
             switch (tier)

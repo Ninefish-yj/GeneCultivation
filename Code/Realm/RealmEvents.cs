@@ -261,7 +261,7 @@ namespace Code.Realm
             switch (evt.Id)
             {
                 case "ds_event_sanctuary_global":
-                    // 超神级降临：所有异能者获得短暂增益
+                    // 超神级降临：所有超能者获得短暂增益
                     foreach (var unit in World.world.units.units_only_alive)
                     {
                         if (unit == null || !unit.isAlive()) continue;
@@ -274,11 +274,11 @@ namespace Code.Realm
                             affectedCount++;
                         }
                     }
-                    DSDebug.Verbose($"[GeneCultivation]  超神级降临全局效果：{affectedCount}个异能者获得能量洗礼");
+                    DSDebug.Verbose($"[GeneCultivation]  超神级降临全局效果：{affectedCount}个超能者获得能量洗礼");
                     break;
 
                 case "ds_event_gene_tribulation":
-                    // 维度风暴：全局异能者受到风暴余波
+                    // 维度风暴：全局超能者受到风暴余波
                     foreach (var unit in World.world.units.units_only_alive)
                     {
                         if (unit == null || !unit.isAlive()) continue;
@@ -289,11 +289,11 @@ namespace Code.Realm
                             affectedCount++;
                         }
                     }
-                    DSDebug.Verbose($"[GeneCultivation]  维度风暴全局效果：{affectedCount}个异能者受到风暴余波");
+                    DSDebug.Verbose($"[GeneCultivation]  维度风暴全局效果：{affectedCount}个超能者受到风暴余波");
                     break;
 
                 case "ds_event_zhenshen":
-                    // 真神降世：全局异能者获得大量能量奖励
+                    // 真神降世：全局超能者获得大量能量奖励
                     foreach (var unit in World.world.units.units_only_alive)
                     {
                         if (unit == null || !unit.isAlive()) continue;
@@ -306,7 +306,7 @@ namespace Code.Realm
                             affectedCount++;
                         }
                     }
-                    DSDebug.Verbose($"[GeneCultivation]  真神降世全局效果：{affectedCount}个异能者获得能量恩赐！");
+                    DSDebug.Verbose($"[GeneCultivation]  真神降世全局效果：{affectedCount}个超能者获得能量恩赐！");
                     break;
             }
         }

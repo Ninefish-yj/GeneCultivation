@@ -1,9 +1,9 @@
 ﻿// ============================================================
-// 异能进阶（v0.18.22 新增系统）——异能的"宝可梦式进化"（与境界/阶位系统相互独立）
+// 超能进阶（v0.18.22 新增系统）——超能的"宝可梦式进化"（与境界/阶位系统相互独立）
 //
 // 设计（用户确认）：
-//  1. 独立进化链：同一"系→子类"家族内的异能按品质（1F级/2E级/3D级/4C级/5B级/6A级/7S级/8SS级/9SSS级）
-//     从低到高排布；每个异能唯一上级 = 家族内第一个严格更高品质的异能（固定链、宝可梦式）
+//  1. 独立进化链：同一"系→子类"家族内的超能按品质（1F级/2E级/3D级/4C级/5B级/6A级/7S级/8SS级/9SSS级）
+//     从低到高排布；每个超能唯一上级 = 家族内第一个严格更高品质的超能（固定链、宝可梦式）
 //  2. 年度自动事件触发：境界达标 + 觉醒年限达标 + 低概率（难度极高，品质越高越难）
 //  3. 天生高品：觉醒抽签稀有度加权（SSS级极低），God 可从 UI 区分"觉醒"与"进阶"来源
 // 单一职责：品质推导 / 进化链查询 / 觉醒来源记录 / 年度进阶判定 / 年度扫描
@@ -24,7 +24,7 @@ namespace Code.Realm.Prototype
 
         public const int TIER_MAX = 9;
 
-        /// <summary>异能品质：显式档位优先（PrototypeDef.Tier，1凡~9神话）；缺省时回退同家族注册顺序线性分档（旧数据兼容）</summary>
+        /// <summary>超能品质：显式档位优先（PrototypeDef.Tier，1凡~9神话）；缺省时回退同家族注册顺序线性分档（旧数据兼容）</summary>
         public static int GetTier(PrototypeDef def)
         {
             if (def == null) return 1;
@@ -46,7 +46,7 @@ namespace Code.Realm.Prototype
             return 1;
         }
 
-        /// <summary>进化目标（唯一上级）：同家族内第一个严格更高品质的异能；SSS级/家族顶点 → null</summary>
+        /// <summary>进化目标（唯一上级）：同家族内第一个严格更高品质的超能；SSS级/家族顶点 → null</summary>
         public static PrototypeDef GetEvolveTarget(PrototypeDef def)
         {
             if (def == null) return null;
@@ -118,7 +118,7 @@ namespace Code.Realm.Prototype
 
             int targetTier = GetTier(target);
 
-            // 1) 境界门槛（异能进化需要对应境界支撑；仅作门槛，与境界系统本身相互独立）
+            // 1) 境界门槛（超能进化需要对应境界支撑；仅作门槛，与境界系统本身相互独立）
             int realmTier = Code.Data.CultivationData.GetRealmTier(actor);
             int realmNeed = 99;
             switch (targetTier)
@@ -134,7 +134,7 @@ namespace Code.Realm.Prototype
             }
             if (realmTier < realmNeed) return false;
 
-            // 2) 觉醒年限门槛（异能需要时间沉淀，防止觉醒即连跳）
+            // 2) 觉醒年限门槛（超能需要时间沉淀，防止觉醒即连跳）
             int year = GetWorldYear();
             int awakenYear = GetAwakenYear(actor);
             if (awakenYear <= 0) awakenYear = year;   // 旧档无记录：按当年觉醒计（不白送年限）
@@ -168,25 +168,25 @@ namespace Code.Realm.Prototype
             }
             if (UnityEngine.Random.value > chance) return false;
 
-            // 成功：写新异能 + 来源=进阶 + 次数
+            // 成功：写新超能 + 来源=进阶 + 次数
             var data = Code.Data.ActorDataAccessor.GetData(actor);
             if (data == null) return false;
             if (data.custom_data_string == null) data.custom_data_string = new CustomDataContainer<string>();
             data.custom_data_string[GeneAffinityBridge.KEY_PROTOTYPE] = target.Id;
             data.custom_data_string[KEY_ORIGIN] = "evolved";
             data.custom_data_string[KEY_EVOLVE_COUNT] = (GetEvolveCount(actor) + 1).ToString();
-            Code.Core.DSDebug.Verbose("[GeneCultivation] 异能进化: " + actor.getName() + " " + proto.NameZh +
+            Code.Core.DSDebug.Verbose("[GeneCultivation] 超能进化: " + actor.getName() + " " + proto.NameZh +
                 " → " + target.NameZh + "（" + TierName(targetTier) + "），来源=进阶×" + GetEvolveCount(actor));
             return true;
         }
 
-        /// <summary>年度扫描（AnnualTickManager 每年代调）：抽样遍历有异能单位做进阶判定</summary>
+        /// <summary>年度扫描（AnnualTickManager 每年代调）：抽样遍历有超能单位做进阶判定</summary>
         public static void AnnualSweep()
         {
             if (World.world == null || World.world.units == null) return;
-            if (!Code.Core.GeneCultivationConfig.EnableAutoAwakening) return;   // 与觉醒同开关（异能事件统一控制）
+            if (!Code.Core.GeneCultivationConfig.EnableAutoAwakening) return;   // 与觉醒同开关（超能事件统一控制）
             int checkedCount = 0;
-            const int maxCheckPerYear = 2000;   // 抽样上限（防全图遍历卡顿；异能者本就稀少）
+            const int maxCheckPerYear = 2000;   // 抽样上限（防全图遍历卡顿；超能者本就稀少）
             try
             {
                 foreach (var actor in World.world.units.units_only_alive)
@@ -195,10 +195,10 @@ namespace Code.Realm.Prototype
                     if (!PrototypeRegistry.HasPrototype(actor)) continue;
                     if (++checkedCount > maxCheckPerYear) break;
                     try { TryEvolve(actor); }
-                    catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 异能进化处理异常: " + dsEx.Message); }
+                    catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 超能进化处理异常: " + dsEx.Message); }
                 }
             }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 异能进化遍历异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 超能进化遍历异常: " + dsEx.Message); }
         }
 
         /// <summary>当前世界年（1年=60s 游戏时间，与年度结算同源）</summary>
@@ -209,7 +209,7 @@ namespace Code.Realm.Prototype
             catch { return 0; }
         }
 
-        /// <summary>品质名（UI 展示默认名；汉化由 UI 侧按语言覆盖，1F级~9SSS级，网文异能等级制）</summary>
+        /// <summary>品质名（UI 展示默认名；汉化由 UI 侧按语言覆盖，1F级~9SSS级，网文超能等级制）</summary>
         public static string TierName(int tier)
         {
             switch (tier)

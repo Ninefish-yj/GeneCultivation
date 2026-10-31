@@ -1,8 +1,8 @@
 // ============================================================
-// 异能特效层（v0.21.46 全程序化版）
-// 攻击/防守触发均路由到 AbilityFx.PlayAbilityFx（每异能专属程序化图元）。
+// 超能特效层（v0.21.46 全程序化版）
+// 攻击/防守触发均路由到 AbilityFx.PlayAbilityFx（每超能专属程序化图元）。
 // v0.21.46 移除原版 fx_* 兜底路径（GetAttackFx/GetDefendFx/PlayAt）——
-// 异能单位必有 PrototypeDef，原版兜底永远不可达，且含 EffectsLibrary.spawn 原版图。
+// 超能单位必有 PrototypeDef，原版兜底永远不可达，且含 EffectsLibrary.spawn 原版图。
 // 纯展示层，不写任何业务数据。
 // ============================================================
 
@@ -13,10 +13,10 @@ namespace Code.Realm.Prototype
 {
     public static class PrototypeFx
     {
-        /// <summary>异能特效总开关（默认开；卡顿时可关）</summary>
+        /// <summary>超能特效总开关（默认开；卡顿时可关）</summary>
         public static bool Enabled = true;
 
-        /// <summary>攻击触发：异能级专属程序化特效（目标位置双层演出）+ 突进拖影</summary>
+        /// <summary>攻击触发：超能级专属程序化特效（目标位置双层演出）+ 突进拖影</summary>
         public static void PlayAttackFx(Actor attacker, Actor target, PrototypeTag tag, bool force = false)
         {
             if (!Enabled || attacker == null) return;
@@ -40,7 +40,7 @@ namespace Code.Realm.Prototype
             }
         }
 
-        /// <summary>防守触发：异能级专属程序化特效（自身位置）</summary>
+        /// <summary>防守触发：超能级专属程序化特效（自身位置）</summary>
         public static void PlayDefendFx(Actor defender, PrototypeTag tag, float chance = 0.6f)
         {
             if (!Enabled || defender == null) return;

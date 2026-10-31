@@ -46,7 +46,7 @@ namespace Code.UI
 
         /// <summary>
         /// 中栏详情区：8 条染色体亲和进度 + 当前分组(染色体)的来源基因明细。
-        /// 亲和读生效缓存（与觉醒定相/异能权重同源）。
+        /// 亲和读生效缓存（与觉醒定相/超能权重同源）。
         /// </summary>
         public static void DrawRealmBridgeSection(Actor actor, int group)
         {

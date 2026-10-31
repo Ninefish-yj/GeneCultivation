@@ -1,14 +1,14 @@
 // ============================================================
-// 异能级特效规格表（v0.21.27）——每异能专属特效定义
+// 超能级特效规格表（v0.21.27）——每超能专属特效定义
 // 数据驱动：id → { 形态索引(45库), 特效类型, 尺寸系数 }
 // 特效类型 Kind: 0=命中爆发 1=投射飞行 2=贴地领域 3=召唤漩涡 4=命中附着 5=强化/Buff
-// 生成：语义规则（名称/描述）+ 招牌异能人工精调；AbilityFx 查表优先，miss 回退小类形态
+// 生成：语义规则（名称/描述）+ 招牌超能人工精调；AbilityFx 查表优先，miss 回退小类形态
 // ============================================================
 using System.Collections.Generic;
 
 namespace Code.Combat.Fx
 {
-    /// <summary>单个异能的专属特效规格。</summary>
+    /// <summary>单个超能的专属特效规格。</summary>
     public sealed class AbilityFxSpec
     {
         public readonly int GlyphIdx;    // 形态库索引（CombatFxArt.GlyphMain 0~44）
@@ -20,7 +20,7 @@ namespace Code.Combat.Fx
         }
     }
 
-    /// <summary>全量异能规格表（数据驱动，AbilityFx 查表优先）。</summary>
+    /// <summary>全量超能规格表（数据驱动，AbilityFx 查表优先）。</summary>
     internal static class AbilityFxSpecs
     {
         internal static readonly Dictionary<string, AbilityFxSpec> All = new Dictionary<string, AbilityFxSpec>
