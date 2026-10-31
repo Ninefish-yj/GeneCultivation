@@ -2418,5 +2418,12 @@
   "config_EnableGeneEditorDebug": "基因编辑器调试",
   "config_EnableGeneEditorDebug_desc": "开启后亚种编辑器基因页签渲染示例基因组预览渲染管线（只读不写回）；单位窗基因页签不受影响",
   "EnableGeneEditorDebug": "基因编辑器调试",
-  "EnableGeneEditorDebug_desc": "开启后亚种编辑器基因页签渲染示例基因组预览渲染管线（只读不写回）"
+  "EnableGeneEditorDebug_desc": "开启后亚种编辑器基因页签渲染示例基因组预览渲染管线（只读不写回）",
+  "sect_common_prefix_21": "秩序",
+  "sect_common_prefix_22": "混乱",
+  "sect_common_prefix_23": "神明",
+  "sect_common_prefix_24": "协定",
+  "sect_common_prefix_25": "顶点",
+  "sect_common_prefix_26": "顽疾",
+  "sect_common_prefix_27": "基因"
 }

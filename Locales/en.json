@@ -2418,5 +2418,12 @@
   "config_EnableGeneEditorDebug": "Gene Editor Debug",
   "config_EnableGeneEditorDebug_desc": "When enabled, the subspecies editor gene tab renders a sample genome to preview the render pipeline (read-only). The unit window gene tab is unaffected.",
   "EnableGeneEditorDebug": "Gene Editor Debug",
-  "EnableGeneEditorDebug_desc": "When enabled, the subspecies editor gene tab renders a sample genome to preview the render pipeline (read-only)."
+  "EnableGeneEditorDebug_desc": "When enabled, the subspecies editor gene tab renders a sample genome to preview the render pipeline (read-only).",
+  "sect_common_prefix_21": "Order",
+  "sect_common_prefix_22": "Chaos",
+  "sect_common_prefix_23": "Deity",
+  "sect_common_prefix_24": "Pact",
+  "sect_common_prefix_25": "Apex",
+  "sect_common_prefix_26": "Scourge",
+  "sect_common_prefix_27": "Gene"
 }
