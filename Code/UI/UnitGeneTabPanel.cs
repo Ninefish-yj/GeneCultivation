@@ -415,7 +415,7 @@ namespace Code.UI
             hlg.childControlWidth = true;
             hlg.childControlHeight = true;
             hlg.childForceExpandWidth = false;
-            hlg.childForceExpandHeight = false;
+            hlg.childForceExpandHeight = true;   // 图标/标题都撑满标题行高（否则文本高 0 不可见）
             hlg.childAlignment = TextAnchor.MiddleLeft;
             hlg.spacing = 4f;
             hlg.padding = new RectOffset(1, 1, 0, 0);
