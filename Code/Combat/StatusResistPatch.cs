@@ -25,7 +25,10 @@ namespace Code.Combat
     }
 
     /// <summary>定身抵抗：拦截原版 addStatusEffect，按境界差免疫/半抗定身类状态（stunned/frozen）</summary>
-    [HarmonyPatch(typeof(BaseSimObject), "addStatusEffect")]
+    /// <remarks>v0.26.4：BaseSimObject.addStatusEffect 有 (string,float,bool) 与 (StatusAsset,float,bool)
+    /// 两个重载，只写方法名会让 Harmony 报 "Ambiguous match" 并**整类补丁失败**（游戏日志实证）。
+    /// 这里显式指定参数类型，锁定 string 重载。</remarks>
+    [HarmonyPatch(typeof(BaseSimObject), "addStatusEffect", new[] { typeof(string), typeof(float), typeof(bool) })]
     public static class StatusResistPatch
     {
         private static readonly Dictionary<Actor, AttackerContext> _lastAttacker = new Dictionary<Actor, AttackerContext>();

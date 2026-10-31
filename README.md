@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.3**
+- 当前版本：**v0.26.4**
 
 ---
 
@@ -85,6 +85,12 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.4 — 修 Harmony 补丁歧义（StatusResistPatch 整类失效）
+
+- **日志实证**：`Player.log` 里 `Ambiguous match for HarmonyMethod[(class=BaseSimObject, methodname=addStatusEffect ...)]` + `PatchClassProcessor.ReportException` —— 原版 `addStatusEffect` 有 `(string,float,bool)` 与 `(StatusAsset,float,bool)` 两个重载，只写方法名导致 Harmony 无法确定目标，**整个 `StatusResistPatch` 未生效**（境界差定身抵抗形同不存在）
+- **修复**：`[HarmonyPatch(typeof(BaseSimObject), "addStatusEffect", new[] { typeof(string), typeof(float), typeof(bool) })]` 显式锁定 string 重载
+- 行为不变（仍是原有规则：目标阶 ≥ 攻击者+2 免疫 / +1 时 50% 免疫 / 其余原版），只是补丁终于能挂上
+- `dotnet build` 0 error
 ### v0.26.3 — 35 个原素基因图标接入
 
 - 仓库已有 `GameResources/ui/gene_icons/` 的 **35 张 128×128 PNG**（按 gene id 命名），此前**代码零引用**；本版接线
