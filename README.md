@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.25.94**
+- 当前版本：**v0.25.95**
 
 ---
 
@@ -85,6 +85,14 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.25.95 — 神名词库扩充：20 域 × 6 → 12 神位（+240 名）
+
+- **背景**：神名词库 20 域 × 6 神位（东 120 + 西 120），跨存档占用制（神名永久独属），但每域仅 6 个意象词，长期多档会耗尽/风格单一
+- **扩充**：每域新增 6 神位（槽 7~12）= 东 120 + 西 120 新名（cz+en 各 240 key），延续各域意象与道教尊号模板（大帝/真君/帝君/星君/正神/元君）
+- **新增意象示例**：frost 凛冬/冰封/霜天/寒霜/冰河/寒晶；space 寰宇/次元/星穹/宇空/界域/天涯；data 天机/灵算/数海/算子/符码/智核；death 冥渊/亡魂/寂灭/永殁/死域/亡潮
+- **代码**：RealmMechanics.BuildDomainNameTable 与 TryPickFromDomain 槽数 6 → 12（读取/配位同步扩）
+- **范围**：Locales/cz.json + en.json 各 240 key + Code/Realm/RealmMechanics.cs；dotnet build 0 error
+
 ### v0.25.94 — 组织名词库扩充 18 词（按原著《超能协定》序言风格授权新造）
 
 - **新增 core 词 18 个**（sect_common_prefix_33~50）：法则/混沌/终焉/天机/归墟/玄黄/太虚/权柄/守望/审判/宿命/纪元/浩劫/永夜/登神/仲裁/因果/星轨（cz）；Law/Primordial/Doom/Providence/Abyss/Cosmos/Void/Scepter/Vigil/Judgment/Destiny/Era/Cataclysm/Umbra/Ascension/Arbiter/Karma/Orbit（en）

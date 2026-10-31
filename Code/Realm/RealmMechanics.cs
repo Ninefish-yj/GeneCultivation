@@ -478,10 +478,10 @@ namespace Code.Realm
             "mind", "dream", "phantom", "soul", "data", "curse", "decay", "death"
         };
 
-        /// <summary>东方神名词库（20域×6神位，键 god_domain_{域}_{序号}；UILocalization 动态读，改 Locales 即生效）</summary>
+        /// <summary>东方神名词库（20域×12神位，键 god_domain_{域}_{序号}；UILocalization 动态读，改 Locales 即生效）</summary>
         private static readonly string[][] DivineNamesByDomain = BuildDomainNameTable(false);
 
-        /// <summary>西方神名词库（20域×6神位，与东方一一对应，键 god_domain_{域}_{序号}_west）</summary>
+        /// <summary>西方神名词库（20域×12神位，与东方一一对应，键 god_domain_{域}_{序号}_west）</summary>
         private static readonly string[][] DivineNamesByDomainWest = BuildDomainNameTable(true);
 
         /// <summary>构建域词库表（域×神位）；风格键缺失时回退另一风格同名神位（v0.18.41）</summary>
@@ -490,8 +490,8 @@ namespace Code.Realm
             string[][] table = new string[DivineDomains.Length][];
             for (int d = 0; d < DivineDomains.Length; d++)
             {
-                table[d] = new string[6];
-                for (int i = 0; i < 6; i++)
+                table[d] = new string[12];
+                for (int i = 0; i < 12; i++)
                 {
                     string key = "god_domain_" + DivineDomains[d] + "_" + (i + 1) + (west ? "_west" : "");
                     table[d][i] = UILocalization.Get(key);
@@ -709,7 +709,7 @@ namespace Code.Realm
             int start = preferredSlot >= 0 ? preferredSlot : 0;
             string[] eastPool = DivineNamesByDomain[domain];
             string[] westPool = DivineNamesByDomainWest[domain];
-            for (int k = 0; k < 6; k++)
+            for (int k = 0; k < 12; k++)
             {
                 int slot = (start + k) % 6;
                 string e = eastPool[slot];
