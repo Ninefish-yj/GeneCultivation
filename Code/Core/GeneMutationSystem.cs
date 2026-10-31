@@ -19,6 +19,9 @@ namespace Code.Core
 	/// </summary>
 	public static class GeneMutationSystem
 	{
+		/// <summary>v0.26.23：突变给「原版基因」而不是原素基因的概率（用户定稿：基因组是混合体）</summary>
+		public const float VanillaGeneChance = 0.25f;
+
 		/// <summary>
 		/// 突破境界时的基因突变
 		/// 大概率发生，消耗能量
@@ -233,26 +236,34 @@ namespace Code.Core
 			var allElements = ElementDef.AllElements;
 			if (allElements == null || allElements.Count == 0) return null;
 
+			// v0.26.23（用户定稿）：基因组是「原素基因 + 原版基因」混合体——
+			// 突变有 VanillaGeneChance 概率直接给一个原版基因（damage_1 / armor_2 …），
+			// 原版基因只占位、提供原版观感，数值仍由原版亚种自身基因组管
+			if (UnityEngine.Random.value < VanillaGeneChance)
+			{
+				string vanillaId = SelectRandomVanillaGene(actor, unlockedElements);
+				if (!string.IsNullOrEmpty(vanillaId)) return vanillaId;
+			}
+
 			// 收集未解锁的基因
+			// v0.26.23：Period 在 v0.26.0 之后 = 染色体内位点序（1..23），不再是"表达层级"，
+			// 旧的 Period>=7 / Period>tier+1 两道门槛会把 7 号位之后的基因永久锁死，已删除
 			List<ElementDef.ElementInfo> availableGenes = new List<ElementDef.ElementInfo>();
 			foreach (var elem in allElements)
 			{
 				if (elem == null) continue;
 				if (unlockedElements.Contains(elem.Id)) continue;
-				if (elem.Period >= 7) continue; // 本源表达层无法通过突变获得
-				// 境界限制：高表达层级的基因需要高境界才能突变
-				if (elem.Period > tier + 1) continue;
 				availableGenes.Add(elem);
 			}
 
 			if (availableGenes.Count == 0) return null;
 
-			// 按表达层级加权随机选择：层级越低，权重越高
+			// 按位点序轻度加权：靠前的位点略容易被选中（越靠后越"深"）
 			List<float> weights = new List<float>();
 			float totalWeight = 0f;
 			foreach (var gene in availableGenes)
 			{
-				float weight = Mathf.Pow(0.7f, gene.Period - 1); // 第1层权重1，第2层0.7，第3层0.49...
+				float weight = 1f / (1f + 0.12f * Mathf.Max(0, gene.Period - 1));
 				weights.Add(weight);
 				totalWeight += weight;
 			}
@@ -270,6 +281,38 @@ namespace Code.Core
 			}
 
 			return availableGenes[availableGenes.Count - 1].Id;
+		}
+
+		/// <summary>
+		/// v0.26.23：从原版基因库里随机挑一个"可用且未拥有"的原版基因 id（damage_2 / armor_1 …）。
+		/// 只收普通数值基因（排除 empty / bad / temp / 已拥有的），失败返回 null 由调用方回退原素基因。
+		/// </summary>
+		private static string SelectRandomVanillaGene(Actor actor, List<string> unlocked)
+		{
+			try
+			{
+				var lib = AssetManager.gene_library;
+				if (lib == null || lib.list == null) return null;
+
+				var candidates = new List<string>();
+				foreach (var gene in lib.list)
+				{
+					if (gene == null) continue;
+					if (gene.is_empty || gene.is_bad || gene.for_generation) continue;
+					if (!gene.is_stat_gene) continue;
+					if (string.IsNullOrEmpty(gene.id)) continue;
+					if (ElementDef.GetById(gene.id) != null) continue;          // 只挑原版基因
+					if (unlocked != null && unlocked.Contains(gene.id)) continue;
+					candidates.Add(gene.id);
+				}
+				if (candidates.Count == 0) return null;
+				return candidates[UnityEngine.Random.Range(0, candidates.Count)];
+			}
+			catch (System.Exception e)
+			{
+				DSDebug.Verbose("[基因突变] 原版基因挑选失败: " + e.Message);
+				return null;
+			}
 		}
 
 		/// <summary>

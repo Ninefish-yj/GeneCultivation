@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 // 基因亲和桥（v0.17.0 新增系统）——三系统联动的桥接层
 //
 //  原版基因 ──桥A──▶ 我的基因（觉醒定相：染色体亲和决定初始基因构成）
@@ -148,6 +148,9 @@ namespace Code.Realm.Prototype
                     w += GetChromosomeAffinity(actor, def.ChromosomePreference) * 1f;
                     w += GetTagAffinity(actor, def.MainTag) * 0.5f;
                     w += GetTagAffinity(actor, def.SubTag) * 0.25f;
+                    // v0.26.23（用户定稿）：基因 → 超能觉醒倾向——
+                    // 已拥有该超能的本质/机制原素基因，觉醒倾向显著加权（本质 ×2.2 / 机制 ×1.6，可叠乘）
+                    w *= GeneAffinityWeight(actor, def);
                     // 稀有度加权（v0.18.22）：品质越高越难天生觉醒（化神约 1.5%）
                     w *= PrototypeEvolution.GetRarityWeight(PrototypeEvolution.GetTier(def));
                     weights[i] = w;
@@ -166,6 +169,8 @@ namespace Code.Realm.Prototype
                         string chosenId = candidates[i].Id;
                         data.custom_data_string[KEY_PROTOTYPE] = chosenId;
                         PrototypeEvolution.RecordAwakened(actor);   // 记录来源=天生觉醒 + 觉醒年份（God 视角区分进阶）
+                        // v0.26.23（用户定稿）：觉醒的超能反过来影响基因——直接给出该超能的本质 + 机制原素基因
+                        UnlockGenesOfPrototype(actor, candidates[i]);
                         DSDebug.Verbose("[GeneCultivation] 觉醒定相: " + actor.getName() + " 觉醒超能=" + candidates[i].NameZh + "(" + chosenId + ")");
                         return chosenId;
                     }
@@ -176,6 +181,48 @@ namespace Code.Realm.Prototype
                 DSDebug.Warning("[GeneCultivation] GeneAffinityBridge 超能分配异常: " + dsEx.Message);
             }
             return null;
+        }
+
+        // ---------- v0.26.23：基因 ↔ 超能 双向影响 ----------
+
+        /// <summary>已拥有该超能的本质/机制原素基因时给觉醒权重加成（本质 ×2.2 / 机制 ×1.6，可叠乘）</summary>
+        private static float GeneAffinityWeight(Actor actor, PrototypeDef def)
+        {
+            float mul = 1f;
+            try
+            {
+                if (!string.IsNullOrEmpty(def.EssGeneId) && CultivationData.IsElementUnlocked(actor, def.EssGeneId))
+                    mul *= 2.2f;
+                if (!string.IsNullOrEmpty(def.MechGeneId) && CultivationData.IsElementUnlocked(actor, def.MechGeneId))
+                    mul *= 1.6f;
+            }
+            catch { }
+            return mul;
+        }
+
+        /// <summary>觉醒该超能后，把它的本质 + 机制原素基因记到该单位身上（若尚未拥有）</summary>
+        private static void UnlockGenesOfPrototype(Actor actor, PrototypeDef def)
+        {
+            try
+            {
+                if (def == null || actor == null) return;
+                if (!string.IsNullOrEmpty(def.EssGeneId) && ElementDef.GetById(def.EssGeneId) != null &&
+                    CultivationData.UnlockElement(actor, def.EssGeneId))
+                {
+                    DSDebug.Verbose("[GeneCultivation] 觉醒反哺基因: " + actor.getName() + " +" + def.EssGeneId);
+                }
+                if (!string.IsNullOrEmpty(def.MechGeneId) && ElementDef.GetById(def.MechGeneId) != null &&
+                    CultivationData.UnlockElement(actor, def.MechGeneId))
+                {
+                    DSDebug.Verbose("[GeneCultivation] 觉醒反哺基因: " + actor.getName() + " +" + def.MechGeneId);
+                }
+                // 立刻尝试入位点（有位点就挂上，没位点留待年度填点）
+                try { Code.Realm.Genome.GenomeMutation.SyncAfterMutation(actor); } catch { }
+            }
+            catch (System.Exception e)
+            {
+                DSDebug.Verbose("[GeneCultivation] 觉醒反哺基因失败: " + e.Message);
+            }
         }
     }
 }

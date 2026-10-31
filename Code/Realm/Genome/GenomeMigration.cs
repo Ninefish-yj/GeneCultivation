@@ -83,7 +83,7 @@ namespace Code.Realm.Genome
                                       " 写入版本=" + GenomeData.CURRENT_VERSION);
         }
 
-        /// <summary>落位：优先规范位点（Period-1），被占则取本组第一个空位</summary>
+        /// <summary>落位（v0.26.23：位点随机，不再按 Period 固定槽位）——在承载条空位里等概率抽一个</summary>
         private static void PlaceGene(Actor actor, GenomeChromosome carrier, ElementDef.ElementInfo info,
                                       string geneId, Dictionary<string, int> oldLevels)
         {
@@ -92,20 +92,19 @@ namespace Code.Realm.Genome
             // v0.26.21：旧位点若存的是 0（沉默），迁移成默认表达层级——0 会让加成乘率为 0
             if (level <= 0) level = GenomeDef.DefaultMountExpressionLevel;
 
-            int canonical = GenomeLayout.CanonicalLocusOf(info);
-            if (canonical >= 0 && canonical < carrier.Loci.Count && carrier.Loci[canonical].IsEmpty)
-            {
-                carrier.Loci[canonical] = new LocusSlot(geneId, level);
-                return;
-            }
+            var free = new List<int>();
             for (int i = 0; i < carrier.Loci.Count; i++)
             {
-                if (!carrier.Loci[i].IsEmpty) continue;
-                carrier.Loci[i] = new LocusSlot(geneId, level);
+                if (carrier.Loci[i].IsEmpty) free.Add(i);
+            }
+            if (free.Count == 0)
+            {
+                // 本组位点已满 → 丢弃（不无限扩容，保持原版染色体容量）
+                Code.Core.DSDebug.Warning("[Genome] 承载位点已满，基因未落位: " + geneId);
                 return;
             }
-            // 本组位点已满（22/12 上限）→ 丢弃（不做无限扩容，保持原版染色体容量）
-            Code.Core.DSDebug.Warning("[Genome] 承载位点已满，基因未落位: " + geneId);
+            int index = free[UnityEngine.Random.Range(0, free.Count)];
+            carrier.Loci[index] = new LocusSlot(geneId, level);
         }
 
         /// <summary>

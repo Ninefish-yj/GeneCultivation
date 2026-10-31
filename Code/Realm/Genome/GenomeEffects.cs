@@ -162,7 +162,7 @@ namespace Code.Realm.Genome
             int group = info != null ? info.Group : ElementDef.EssenceGroup;
             var carrier = GenomeLayout.FindCarrier(chromosomes, GenomeLayout.TypeCodeOfGroup(group));
 
-            if (carrier != null && TryPlaceOn(carrier, info, geneId))
+            if (carrier != null && TryPlaceOn(carrier, geneId))
             {
                 GenomeData.SaveChromosomes(actor, chromosomes);
                 return true;
@@ -171,34 +171,31 @@ namespace Code.Realm.Genome
             // 本组承载条缺失或已满：退回任意染色体空位（保底不丢基因）
             foreach (var c in chromosomes)
             {
-                if (c == null || !TryPlaceOn(c, null, geneId)) continue;
+                if (c == null || !TryPlaceOn(c, geneId)) continue;
                 GenomeData.SaveChromosomes(actor, chromosomes);
                 return true;
             }
             return false;
         }
 
-        /// <summary>在指定染色体上落位：规范位点 → 第一个空位</summary>
-        private static bool TryPlaceOn(GenomeChromosome chromosome, ElementDef.ElementInfo info, string geneId)
+        /// <summary>
+        /// 在指定染色体上落位（v0.26.23 用户定稿：**位点随机**——不再"哪个基因固定进哪个位置"）。
+        /// 在空位里等概率抽一个；原版基因（info=null）同样走这条路。
+        /// </summary>
+        private static bool TryPlaceOn(GenomeChromosome chromosome, string geneId)
         {
             if (chromosome == null || chromosome.Loci == null || chromosome.Loci.Count == 0) return false;
 
-            if (info != null)
-            {
-                int canonical = GenomeLayout.CanonicalLocusOf(info);
-                if (canonical >= 0 && canonical < chromosome.Loci.Count && chromosome.Loci[canonical].IsEmpty)
-                {
-                    chromosome.Loci[canonical] = new LocusSlot(geneId, GenomeDef.DefaultMountExpressionLevel);
-                    return true;
-                }
-            }
+            var free = new List<int>();
             for (int i = 0; i < chromosome.Loci.Count; i++)
             {
-                if (!chromosome.Loci[i].IsEmpty) continue;
-                chromosome.Loci[i] = new LocusSlot(geneId, GenomeDef.DefaultMountExpressionLevel);
-                return true;
+                if (chromosome.Loci[i].IsEmpty) free.Add(i);
             }
-            return false;
+            if (free.Count == 0) return false;
+
+            int index = free[UnityEngine.Random.Range(0, free.Count)];
+            chromosome.Loci[index] = new LocusSlot(geneId, GenomeDef.DefaultMountExpressionLevel);
+            return true;
         }
 
         /// <summary>基因是否已在位点（挂载完成）</summary>
