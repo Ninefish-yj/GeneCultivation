@@ -235,7 +235,7 @@
   "debug_export_header": "========== GeneCultivation · Global Stats Export ==========",
   "event_truegod_descend": "True God Descends",
   "trait_ds_sect_elder": "Commander",
-  "ability_periodic_desc": "Gene Sequence Table (Open-Ended): Row=Chromosome (Strength/Agility/Constitution/Intelligence/Perception/Will/Ability/Potential) · Column=Expression Level (Basic→Advanced→Master→Super→Rule→Supreme) · No. = Level x 8 + Chromosome + 1 · Column 7 = Unknown (49-56), reserved for future expansion · Genes obtained through random mutation, no fixed awakening origin",
+  "ability_periodic_desc": "Two chains of essence: Chain A · Essence (Fire/Water/Wind... WHAT an ability is — 22 + Source α) · Chain B · Mechanism (Strike/Splash/Burn... HOW it works — 12). Every ability = 1 essence + 1 mechanism. No. 1-24 = Chain A, 25-36 = Chain B (24 = sealed divine slot). Genes are obtained through random mutation.",
   "trait_ds_sect_founder": "Founder",
   "gene_type_age": "Age",
   "ability_space_tear_desc": "Tear space, deal massive damage to enemies in range, and create brief void rifts.",

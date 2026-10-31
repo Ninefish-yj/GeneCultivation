@@ -709,20 +709,161 @@ public class AbilityCodexPanel : MonoBehaviour
 
 	private void DrawTabAbilityCodex()
 	{
+		// v0.26.0：旧 8×7 谱系表已删除（不做旧兼容）；改为「35 原素基因」两条链平铺 + 选中详情
 		DSGUIHelper.Title(UILocalization.Get("ability_codex_title"), _currentFontSize + 2);
 		DSGUIHelper.Separator();
-		DSGUIHelper.ColoredLabel(UILocalization.Get("ability_periodic_desc"), DSUITheme.SecondaryText, _currentFontSize - 2, (FontStyle)2);
+		DSGUIHelper.ColoredLabel(UILocalization.Get("ability_periodic_desc"), DSUITheme.SecondaryText, _currentFontSize - 2, FontStyle.Italic);
 		GUILayout.Space(6f);
-		_genericScroll = GUILayout.BeginScrollView(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[2] { GUILayout.ExpandWidth(true), GUILayout.Height(ContentHeight - 168f) });
-		DrawPeriodicGrid();
+		_genericScroll = GUILayout.BeginScrollView(_genericScroll, new GUILayoutOption[] { GUILayout.ExpandWidth(true), GUILayout.Height(ContentHeight - 168f) });
+		DrawGeneChain(ElementDef.ChainEssence);
+		GUILayout.Space(12f);
+		DrawGeneChain(ElementDef.ChainMechanism);
+		GUILayout.Space(8f);
 		GUILayout.EndScrollView();
-		DrawPeriodicDetail();
+		DrawGeneDetail();
 	}
 
-	// ============ 基因序列表（谱系表） ============
-	private static readonly string[] _periodicGroupZh = new string[] { "力量", "敏捷", "体质", "智力", "感知", "意志", "超能", "潜能" };
-	private static readonly string[] _periodicGroupEn = new string[] { "Strength", "Agility", "Constitution", "Intelligence", "Perception", "Will", "Ability", "Potential" };
-	private int _selectedPeriodicNumber = 3; // 默认选中基因
+	// ============ 35 原素基因（2 条链平铺，v0.26.0） ============
+	private int _selectedPeriodicNumber = 1;   // v0.26.0：选中基因序数（链A 1..24 / 链B 25..36）
+
+	private static readonly string[] _chainTitlesZh = new string[] { "链A · 本质原素（决定超能「是什么」）", "链B · 机制原素（决定超能「怎么作用」）" };
+	private static readonly string[] _chainTitlesEn = new string[] { "Chain A · Essence (WHAT an ability is)", "Chain B · Mechanism (HOW an ability works)" };
+
+	/// <summary>画一条链：标题 + 位点格（链A 24 位、链B 12 位；神创位 24 留空显示为封印）</summary>
+	private void DrawGeneChain(int group)
+	{
+		bool en = UILocalization.CurrentLanguage == "en";
+		int slots = group == ElementDef.ChainEssence ? ElementDef.ChainEssenceSlots : ElementDef.ChainMechanismSlots;
+		int perRow = 6;
+		float cellW = Mathf.Max(96f, ((_windowRect).width - 96f) / perRow);
+		float cellH = 46f;
+
+		GUI.color = group == ElementDef.ChainEssence ? DSUITheme.AccentGold : new Color(0.62f, 0.82f, 1f);
+		GUILayout.Label(en ? _chainTitlesEn[group] : _chainTitlesZh[group], DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold));
+		GUI.color = Color.white;
+		GUILayout.Space(4f);
+
+		for (int i = 1; i <= slots; i++)
+		{
+			if ((i - 1) % perRow == 0) GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
+			var elem = ElementDef.GetByGroupPeriod(group, i);
+			DrawGeneCell(elem, group, i, cellW, cellH, en);
+			if (i % perRow == 0 || i == slots) GUILayout.EndHorizontal();
+		}
+	}
+
+	/// <summary>单个位点格：编码 + 名称（未定义位点=封印）</summary>
+	private void DrawGeneCell(ElementDef.ElementInfo e, int group, int slot, float cellW, float cellH, bool en)
+	{
+		int number = group == ElementDef.ChainEssence ? slot : ElementDef.ChainEssenceSlots + slot;
+		bool selected = _selectedPeriodicNumber == number;
+		bool sealedSlot = e == null;
+
+		Color bg = sealedSlot ? new Color(0.16f, 0.14f, 0.14f, 1f)
+				 : selected ? new Color(0.45f, 0.38f, 0.20f, 1f)
+				 : new Color(0.22f, 0.20f, 0.28f, 1f);
+		Rect r = GUILayoutUtility.GetRect(cellW, cellH);
+		Color prev = GUI.color;
+		GUI.color = bg;
+		GUI.DrawTexture(r, Texture2D.whiteTexture);
+		GUI.color = prev;
+		if (selected)
+		{
+			GUI.color = DSUITheme.AccentGold;
+			GUI.DrawTexture(new Rect(r.x, r.y, r.width, 2f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.x, r.yMax - 2f, r.width, 2f), Texture2D.whiteTexture);
+			GUI.color = Color.white;
+		}
+
+		GUI.color = sealedSlot ? new Color(0.55f, 0.5f, 0.5f) : new Color(0.75f, 0.78f, 0.85f);
+		GUI.Label(new Rect(r.x + 4f, r.y + 1f, 60f, 12f), number.ToString(), DSGUIStylePool.Label(8, FontStyle.Normal, false, TextAnchor.UpperLeft));
+		GUI.color = Color.white;
+
+		string label = sealedSlot ? (en ? "SEALED" : "封印") : (en ? e.NameEn : e.NameZh);
+		if (label.Length > 6) label = label.Substring(0, 6);
+		GUI.color = sealedSlot ? new Color(0.6f, 0.55f, 0.55f) : Color.white;
+		GUI.Label(new Rect(r.x + 2f, r.y + 13f, cellW - 4f, cellH - 15f), label, DSGUIStylePool.Label(11, FontStyle.Bold, true, TextAnchor.MiddleCenter));
+		GUI.color = Color.white;
+
+		if (!sealedSlot && GUI.Button(r, "", GUIStyle.none)) _selectedPeriodicNumber = number;
+	}
+
+	/// <summary>选中基因详情（链/位点/名称/描述/效果/解锁条件）</summary>
+	private void DrawGeneDetail()
+	{
+		bool en = UILocalization.CurrentLanguage == "en";
+		ElementDef.ElementInfo e = FindElementByNumber(_selectedPeriodicNumber);
+		if (_periodicDetailStyle == null)
+		{
+			_periodicDetailStyle = new GUIStyle(GUI.skin.box);
+			_periodicDetailStyle.padding = new RectOffset(10, 10, 6, 6);
+		}
+		GUILayout.BeginVertical(_periodicDetailStyle, new GUILayoutOption[] { GUILayout.MinHeight(110f) });
+		if (e == null)
+		{
+			DSGUIHelper.ColoredLabel(en ? "Select an essence gene above" : "请在上方选择一个原素基因", DSUITheme.SecondaryText, _currentFontSize - 1, FontStyle.Normal);
+			GUILayout.EndVertical();
+			return;
+		}
+		int number = ElementDef.GetNumber(e);
+		bool isEssence = e.Group == ElementDef.ChainEssence;
+		GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
+		GUI.color = isEssence ? DSUITheme.AccentGold : new Color(0.62f, 0.82f, 1f);
+		GUILayout.Label("[" + number + "] " + e.Symbol, DSGUIStylePool.Label(24, FontStyle.Bold, false, TextAnchor.MiddleCenter), new GUILayoutOption[] { GUILayout.Width(90f) });
+		GUI.color = Color.white;
+		GUILayout.BeginVertical(Array.Empty<GUILayoutOption>());
+		GUILayout.Label(e.NameZh + " / " + e.NameEn, DSGUIStylePool.Label(15, FontStyle.Bold));
+		GUI.color = new Color(0.75f, 0.78f, 0.85f);
+		GUILayout.Label((isEssence ? (en ? "Chain A · Essence  #" : "链A · 本质  #") : (en ? "Chain B · Mechanism  #" : "链B · 机制  #")) + e.Period
+			+ "   ·   " + EffectTypeName(e.EffectType, en) + " +" + e.EffectValue.ToString("0.#")
+			+ "   ·   " + UnlockTypeName(e.UnlockType, en), DSGUIStylePool.Label(11));
+		GUI.color = Color.white;
+		GUILayout.EndVertical();
+		GUILayout.EndHorizontal();
+		GUILayout.Space(4f);
+		GUI.color = new Color(0.9f, 0.9f, 0.9f);
+		GUILayout.Label(en ? e.DescEn : e.DescZh, DSGUIStylePool.Label(11, FontStyle.Normal, true));
+		GUI.color = Color.white;
+		GUILayout.EndVertical();
+	}
+
+	/// <summary>效果类型中文/英文短名（仅展示用，枚举原样不动）</summary>
+	private static string EffectTypeName(GeneEffectType t, bool en)
+	{
+		if (en) return t.ToString();
+		switch (t)
+		{
+			case GeneEffectType.AttackBonus: return "攻击加成";
+			case GeneEffectType.DefenseBonus: return "防御加成";
+			case GeneEffectType.SpeedBonus: return "速度加成";
+			case GeneEffectType.HealthBonus: return "生命加成";
+			case GeneEffectType.DamageReduction: return "伤害减免";
+			case GeneEffectType.Lifesteal: return "吸取";
+			case GeneEffectType.SpecialAbility: return "特殊能力";
+			default: return t.ToString();
+		}
+	}
+
+	/// <summary>解锁条件类型短名（仅展示用）</summary>
+	private static string UnlockTypeName(GeneUnlockType t, bool en)
+	{
+		if (en) return t.ToString();
+		switch (t)
+		{
+			case GeneUnlockType.CombatDefense: return "战斗坚守";
+			case GeneUnlockType.CombatKills: return "战斗击破";
+			case GeneUnlockType.ContinuousCultivation: return "持续修炼";
+			case GeneUnlockType.LowCorruption: return "低失控";
+			case GeneUnlockType.DeepEnlightenment: return "深度觉醒";
+			case GeneUnlockType.Ritual: return "至高仪式";
+			case GeneUnlockType.AbilityUses: return "超能施放";
+			case GeneUnlockType.EnergyThreshold: return "能量阈值";
+			case GeneUnlockType.AgeRequirement: return "岁月淬炼";
+			case GeneUnlockType.DomainMaintain: return "领域维持";
+			case GeneUnlockType.SourceUnknown: return "本源";
+			default: return t.ToString();
+		}
+	}
 
 	private ElementDef.ElementInfo FindElementByNumber(int number)
 	{
@@ -731,156 +872,6 @@ public class AbilityCodexPanel : MonoBehaviour
 			if (ElementDef.GetNumber(elem) == number) return elem;
 		}
 		return null;
-	}
-
-	private void DrawPeriodicGrid()
-	{
-		bool en = UILocalization.CurrentLanguage == "en";
-		string[] groupNames = en ? _periodicGroupEn : _periodicGroupZh;
-		// 谱系表页无左栏：列宽按内容区实际宽度计算（族名列56 + 左右边距40）
-			float cellW = Mathf.Max(80f, ((_windowRect).width - 64f - 40f) / 7f);
-			float cellH = 52f;
-		GUIStyle headerS = DSGUIStylePool.Label(10, FontStyle.Bold, false, TextAnchor.MiddleCenter);
-		// 表头行（与数据行同用 GetRect 机制，保证列对齐，不被布局扩展错位）
-		GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-		GUILayout.Label("", (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Width(64f) });
-		for (int p = 1; p <= 7; p++)
-		{
-			string[] periodNames = en ? new string[] { "Basic", "Advanced", "Master", "Super", "Rule", "Supreme", "Origin" } : new string[] { "基础表达", "进阶表达", "掌控表达", "超常表达", "规则表达", "至高表达", "本源表达" };
-				string ph = periodNames[p - 1];
-				if (p == 7) ph = en ? "Unknown" : "未知";
-			GUI.color = (p == 7) ? new Color(0.85f, 0.5f, 0.5f) : new Color(0.7f, 0.8f, 0.9f);
-			Rect hr = GUILayoutUtility.GetRect(cellW, 20f);
-			GUI.Label(hr, ph, headerS);
-			GUI.color = Color.white;
-		}
-		GUILayout.EndHorizontal();
-		GUILayout.Space(2f);
-		for (int g = 0; g < 8; g++)
-		{
-			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-			GUIStyle gs = DSGUIStylePool.Label(11, FontStyle.Bold, true, TextAnchor.MiddleCenter);
-			GUI.color = (g >= 4) ? new Color(0.7f, 0.55f, 0.95f) : new Color(0.55f, 0.8f, 1f);
-			GUILayout.Label(groupNames[g], gs, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Width(64f) });
-			GUI.color = Color.white;
-			for (int p = 1; p <= 7; p++)
-			{
-				int number = (p - 1) * 8 + g + 1;
-				DrawPeriodicCell(number, p, cellW, cellH);
-			}
-			GUILayout.EndHorizontal();
-			GUILayout.Space(3f);
-		}
-
-		// 神创基因横条
-		GUILayout.Space(4f);
-		Rect divineRect = GUILayoutUtility.GetRect(cellW * 7f, 30f);
-		bool divineSel = _selectedPeriodicNumber == 57;
-		GUI.color = divineSel ? new Color(0.6f, 0.5f, 0.2f, 1f) : new Color(0.2f, 0.18f, 0.1f, 0.9f);
-		GUI.DrawTexture(divineRect, Texture2D.whiteTexture);
-		GUI.color = Color.white;
-		GUI.color = divineSel ? new Color(1f, 0.95f, 0.6f) : new Color(0.95f, 0.85f, 0.5f);
-		GUI.Label(new Rect(divineRect.x, divineRect.y, divineRect.width, divineRect.height), "✦ 神创基因（可自定义） ✦", DSGUIStylePool.Label(11, FontStyle.Bold, false, TextAnchor.MiddleCenter));
-		GUI.color = Color.white;
-		if (GUI.Button(divineRect, "", GUIStyle.none)) _selectedPeriodicNumber = 57;
-	}
-
-	private void DrawPeriodicCell(int number, int period, float cellW, float cellH)
-	{
-		bool en = UILocalization.CurrentLanguage == "en";
-			bool known = period <= 6;
-		ElementDef.ElementInfo e = known ? FindElementByNumber(number) : null;
-		bool selected = _selectedPeriodicNumber == number;
-		Color bg;
-		if (!known) bg = new Color(0.20f, 0.17f, 0.17f, 1f);
-		else if (selected) bg = new Color(0.45f, 0.38f, 0.20f, 1f);
-		else if (e != null) bg = new Color(0.22f, 0.20f, 0.28f, 1f);
-		else bg = new Color(0.15f, 0.20f, 0.28f, 1f);
-		Rect r = GUILayoutUtility.GetRect(cellW, cellH);
-		Color prev = GUI.color;
-		GUI.color = bg;
-		GUI.DrawTexture(r, Texture2D.whiteTexture);
-		GUI.color = prev;
-		GUI.color = known ? new Color(0.75f, 0.78f, 0.85f) : new Color(0.7f, 0.5f, 0.5f);
-		GUI.Label(new Rect(r.x + 3f, r.y + 1f, 20f, 11f), number.ToString(), DSGUIStylePool.Label(8, FontStyle.Normal, false, TextAnchor.UpperLeft));
-		GUI.color = Color.white;
-		GUI.color = known ? Color.white : new Color(0.6f, 0.55f, 0.55f);
-			string displayName = e != null ? (en ? e.NameEn : e.NameZh) : "?";
-			if (displayName.Length > 4) displayName = displayName.Substring(0, 4);
-			GUI.Label(new Rect(r.x + 2f, r.y + 12f, cellW - 4f, cellH - 14f), displayName, DSGUIStylePool.Label(10, FontStyle.Bold, true, TextAnchor.MiddleCenter));
-		GUI.color = Color.white;
-		if (GUI.Button(r, "", GUIStyle.none)) _selectedPeriodicNumber = number;
-	}
-
-	private void DrawPeriodicDetail()
-	{
-		ElementDef.ElementInfo e = FindElementByNumber(_selectedPeriodicNumber);
-		bool en = UILocalization.CurrentLanguage == "en";
-		if (_periodicDetailStyle == null)
-		{
-			_periodicDetailStyle = new GUIStyle(GUI.skin.box);
-			_periodicDetailStyle.padding = new RectOffset(10, 10, 6, 6);
-		}
-		GUILayout.BeginVertical(_periodicDetailStyle, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.MinHeight(110f) });
-		GUILayout.FlexibleSpace(); // 详情内容整体下移
-		if (e == null)
-		{
-			if (_selectedPeriodicNumber == 57)
-			{
-				GUI.color = new Color(0.95f, 0.85f, 0.5f);
-				GUILayout.Label(UILocalization.Get("divine_gene_title"), DSGUIStylePool.Label(16, FontStyle.Bold));
-				GUI.color = Color.white;
-				GUI.color = new Color(0.7f, 0.7f, 0.7f);
-				GUILayout.Label(UILocalization.Get("divine_gene_desc"), DSGUIStylePool.Label(10));
-				GUI.color = Color.white;
-			}
-			else
-			{
-				GUILayout.Label(_selectedPeriodicNumber > 56 ? "57+" : _selectedPeriodicNumber.ToString(), DSGUIStylePool.Label(14, FontStyle.Bold));
-				GUI.color = new Color(0.7f, 0.7f, 0.7f);
-				GUILayout.Label(en ? "Unknown element reserved for future periods." : UILocalization.Get("codex_reserved"), DSGUIStylePool.Label(11, FontStyle.Normal, true));
-				GUI.color = Color.white;
-			}
-		}
-		else
-		{
-			bool known = _selectedPeriodicNumber <= 48;
-			string[] groupNames = en ? _periodicGroupEn : _periodicGroupZh;
-			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-			GUI.color = known ? new Color(1f, 0.85f, 0.5f) : new Color(0.7f, 0.6f, 0.6f);
-			GUILayout.Label("[" + _selectedPeriodicNumber + "] " + e.Symbol, DSGUIStylePool.Label(24, FontStyle.Bold, false, TextAnchor.MiddleCenter), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Width(90f) });
-			GUI.color = Color.white;
-			GUILayout.BeginVertical(Array.Empty<GUILayoutOption>());
-			GUILayout.Label(e.NameZh + " / " + e.NameEn, DSGUIStylePool.Label(15, FontStyle.Bold));
-			GUI.color = new Color(0.75f, 0.78f, 0.85f);
-			GUILayout.Label(en ? ("Chromosome: " + groupNames[e.Group] + "  ·  Level: " + e.Period) : ("染色体: " + (_selectedPeriodicNumber == 57 ? "神明" : groupNames[e.Group]) + "  ·  表达层级: " + e.Period), DSGUIStylePool.Label(11));
-			GUI.color = Color.white;
-			GUILayout.EndVertical();
-			GUILayout.FlexibleSpace();
-			if (!known)
-			{
-				GUI.color = new Color(0.9f, 0.55f, 0.55f);
-				GUILayout.Label(en ? "UNKNOWN" : UILocalization.Get("codex_unknown"), DSGUIStylePool.Label(12, FontStyle.Bold));
-			}
-			else
-			{
-				GUI.color = new Color(0.6f, 0.8f, 1f);
-				GUILayout.Label(en ? "KNOWN" : UILocalization.Get("codex_known"), DSGUIStylePool.Label(12, FontStyle.Bold));
-			}
-			GUI.color = Color.white;
-			GUILayout.EndHorizontal();
-			GUI.color = new Color(0.9f, 0.9f, 0.9f);
-			GUILayout.Label(en ? e.DescEn : e.DescZh, DSGUIStylePool.Label(11, FontStyle.Normal, true));
-			GUI.color = Color.white;
-			// 基因突变系统：不再显示任务解锁条件，基因通过随机突变获得
-			if (!known)
-			{
-				GUI.color = new Color(0.7f, 0.6f, 0.6f);
-				GUILayout.Label(UILocalization.Get("gene_not_unlocked_hint"), DSGUIStylePool.Label(10, FontStyle.Normal, true));
-				GUI.color = Color.white;
-			}
-		}
-		GUILayout.EndVertical();
 	}
 
 	/// <summary>
