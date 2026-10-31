@@ -51,6 +51,8 @@ namespace Code.Sect
         private static readonly Dictionary<string, SectData> _sects = new Dictionary<string, SectData>();
         // 灭门组织档案（死灰复燃·限时）：组织全灭时留存，窗口期内新组织可概率继承
         private static readonly List<SectArchive> _archives = new List<SectArchive>();
+        private static readonly HashSet<string> _usedSectNames = new HashSet<string>();   // v0.25.91 同局组织名去重
+        private static int _sectNameCounter;
         /// <summary>灭门档案复燃窗口（年）——窗口期内可死灰复燃，超时永久湮灭</summary>
         public const int SECT_ARCHIVE_WINDOW_YEARS = 50;
         /// <summary>创建组织时继承灭门档案的概率</summary>
@@ -247,21 +249,35 @@ namespace Code.Sect
         {
             // 通用名称组件
             string[] commonPrefixes = { UILocalization.Get("sect_common_prefix_1"), UILocalization.Get("sect_common_prefix_2"), UILocalization.Get("sect_common_prefix_3"), UILocalization.Get("sect_common_prefix_4"), UILocalization.Get("sect_common_prefix_5"), UILocalization.Get("sect_common_prefix_6"), UILocalization.Get("sect_common_prefix_7"), UILocalization.Get("sect_common_prefix_8"), UILocalization.Get("sect_common_prefix_9"), UILocalization.Get("sect_common_prefix_10") };
-            string[] commonCores = { UILocalization.Get("sect_common_prefix_11"), UILocalization.Get("sect_common_prefix_12"), UILocalization.Get("sect_common_prefix_13"), UILocalization.Get("sect_common_prefix_14"), UILocalization.Get("sect_common_prefix_15"), UILocalization.Get("sect_common_prefix_16"), UILocalization.Get("sect_common_prefix_17"), UILocalization.Get("sect_common_prefix_18"), UILocalization.Get("sect_common_prefix_19"), UILocalization.Get("sect_common_prefix_20") };
+            // v0.25.91：core 去重——prefix_11 与 prefix_18 同词（如 cz"觉醒"/en"Awakening"），仅保留一份
+            string[] commonCores = { UILocalization.Get("sect_common_prefix_11"), UILocalization.Get("sect_common_prefix_12"), UILocalization.Get("sect_common_prefix_13"), UILocalization.Get("sect_common_prefix_14"), UILocalization.Get("sect_common_prefix_15"), UILocalization.Get("sect_common_prefix_16"), UILocalization.Get("sect_common_prefix_17"), UILocalization.Get("sect_common_prefix_19"), UILocalization.Get("sect_common_prefix_20") };
             string[] commonSuffixes = { UILocalization.Get("sect_common_suffix_1"), UILocalization.Get("sect_common_suffix_2"), UILocalization.Get("sect_common_suffix_3"), UILocalization.Get("sect_common_suffix_4"), UILocalization.Get("sect_common_suffix_5"), UILocalization.Get("sect_common_suffix_6"), UILocalization.Get("sect_common_suffix_7"), UILocalization.Get("sect_common_suffix_8"), UILocalization.Get("sect_common_suffix_9"), UILocalization.Get("sect_common_suffix_10") };
 
-            // 随机组合：前缀 + 核心 + 后缀
-            string prefix = commonPrefixes[UnityEngine.Random.Range(0, commonPrefixes.Length)];
-            string core = commonCores[UnityEngine.Random.Range(0, commonCores.Length)];
-            string suffix = commonSuffixes[UnityEngine.Random.Range(0, commonSuffixes.Length)];
-
-            // 有30%概率只用前缀+后缀（更简洁）
-            if (UnityEngine.Random.value < 0.3f)
+            // v0.25.91 组合逻辑：15% 短名（前缀+后缀）；长名 30% 双核（前缀+核+核+后缀）、70% 单核（前缀+核+后缀）
+            // 同局去重：最多重试 8 次，命中未用名即返回；极端重复下追加序号保底
+            for (int attempt = 0; attempt < 8; attempt++)
             {
-                return prefix + suffix;
+                string prefix = commonPrefixes[UnityEngine.Random.Range(0, commonPrefixes.Length)];
+                string suffix = commonSuffixes[UnityEngine.Random.Range(0, commonSuffixes.Length)];
+                string name;
+                if (UnityEngine.Random.value < 0.15f)
+                {
+                    name = prefix + suffix;
+                }
+                else if (UnityEngine.Random.value < 0.3f)
+                {
+                    string c1 = commonCores[UnityEngine.Random.Range(0, commonCores.Length)];
+                    string c2;
+                    do { c2 = commonCores[UnityEngine.Random.Range(0, commonCores.Length)]; } while (c2 == c1);
+                    name = prefix + c1 + c2 + suffix;
+                }
+                else
+                {
+                    name = prefix + commonCores[UnityEngine.Random.Range(0, commonCores.Length)] + suffix;
+                }
+                if (_usedSectNames.Add(name)) return name;
             }
-
-            return prefix + core + suffix;
+            return "超能" + (++_sectNameCounter) + "组织";
         }
 
         /// <summary>创立组织</summary>

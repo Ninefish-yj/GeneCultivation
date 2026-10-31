@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.25.90**
+- 当前版本：**v0.25.91**
 
 ---
 
@@ -85,6 +85,12 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.25.91 — 组织名词库组合逻辑改造（A 部分，词表待原著素材扩充）
+
+- **背景**：组织名生成"永远那几个名字"——根因：①core 词表重复（prefix_11/18 同词"觉醒"）②30% 短名分支仅 10×10=100 种组合，一局几十个组织高频复用 ③无同局去重
+- **组合逻辑改造（SectManager.GenerateRandomSectName）**：core 去重（9 词）；短名概率 30%→15%；长名新增 30% 双核组合（前缀+核+核+后缀）；同局去重（static HashSet，最多重试 8 次，极端重复追加序号保底）
+- **范围**：仅 Code/Sect/SectManager.cs；词表未动（扩充需原著原文，待用户提供素材后 v0.25.92 补 B 部分）；dotnet build 0 error
+
 ### v0.25.90 — 维度空间窗口关闭键位置修复（× 由右下角回右上角）
 
 - **根因**：`DrawBottomPanel` 中关闭键 `GUI.Button(new Rect(Screen.width - 86f, y + 2f, ...))` 复用了底部面板的 y（`Screen.height - BOTTOM_PANEL_HEIGHT`），× 被画到右下角；x 用右缘 `Screen.width-86` 表明意图是右上角
