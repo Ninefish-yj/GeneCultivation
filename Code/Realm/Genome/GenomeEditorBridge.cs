@@ -354,15 +354,75 @@ namespace Code.Realm.Genome
         }
     }
 
-    // ---------- 5. clickGeneAssetAction ----------
+    // ---------- 5. clickGeneAssetAction（v0.25.87 P4：会话内写回） ----------
 
     public static class GenomeBridge_ClickGeneAsset
     {
-        static bool Prefix()
+        /// <summary>
+        /// 会话内点击基因资产 → 写入**会话核型**（当前单位），绝不写原版亚种。
+        /// 原版语义：clickGeneAssetAction(GeneAsset) →
+        ///   `_selected_chromosome.setGene(asset, _selected_locus.locus_index)` → chromosomeUpdatedEvent()
+        /// 会话对应：同样的 setGene 写在 CurrentNucleus 的 Chromosome 上；刷新走已被接管的
+        /// chromosomeUpdatedEvent（setDirty+recalculate+showGenes+loadChromosomes，不触亚种事件）。
+        /// 持久化：即时 GenomeData.SaveChromosomes（重载后编辑保留，不依赖会话正常结束）。
+        /// </summary>
+        static bool Prefix(GeneEditor __instance, GeneAsset pGeneAsset)
         {
-            // 会话激活时阻止原版写入亚种；点击写入位点 P4 细化（挂载由修炼填点驱动）
-            if (!GenomeEditorSession.IsActive) return true;
-            return false;
+            if (!GenomeEditorSession.IsActive) return true;      // 非会话：原版行为
+            try
+            {
+                if (__instance == null || pGeneAsset == null) return false;
+
+                // _selected_locus / _selected_chromosome 是原版 private 字段（公有化前 private），
+                // 与 GenomeBridge_ChromosomeUpdated 同款 AccessTools 读取。
+                var locus = AccessTools.Field(typeof(GeneEditor), "_selected_locus")
+                    .GetValue(__instance) as LocusElement;
+                var chrom = AccessTools.Field(typeof(GeneEditor), "_selected_chromosome")
+                    .GetValue(__instance) as Chromosome;
+
+                // 未选位点/染色体：原版 clickGeneAssetAction 同样不做任何事 → 放行（无副作用）
+                if (locus == null || chrom == null) return true;
+                // 基因不可用：原版同样无操作 → 放行（同时避免进入 premium 弹窗分支）
+                if (!pGeneAsset.isAvailable()) return true;
+
+                int locusIndex = locus.locus_index;
+                if (locusIndex < 0) return true;
+
+                // ① 写入会话核型（与原版 setGene 同语义，只是对象是会话染色体）
+                chrom.setGene(pGeneAsset, locusIndex);
+
+                // ② 会话内刷新（Prefix 已接管，不调用亚种 genesChangedEvent/eventGMO）
+                try { __instance.chromosomeUpdatedEvent(); }
+                catch (Exception rEx) { Debug.LogWarning("[GeneCultivation][P4] 会话刷新失败: " + rEx.Message); }
+
+                // ③ 即时落盘：会话染色体序号 → GenomeChromosome.Loci[位点].GeneId
+                try
+                {
+                    var nucleus = GenomeEditorSession.CurrentNucleus;
+                    var actor = GenomeEditorSession.TargetActor;
+                    int chromIndex = nucleus != null ? nucleus.chromosomes.IndexOf(chrom) : -1;
+                    if (actor != null && chromIndex >= 0)
+                        PersistLocusEdit(actor, chromIndex, locusIndex, pGeneAsset.id);
+                }
+                catch (Exception pEx) { Debug.LogWarning("[GeneCultivation][P4] 写回落盘失败: " + pEx.Message); }
+
+                return false;   // 拦截：绝不落到原版亚种写入路径
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[GeneCultivation][P4] clickGeneAsset 接管失败: " + e.Message);
+                return false;   // 会话内仍拦截，防污染亚种
+            }
+        }
+
+        /// <summary>会话编辑 → 单位基因组：原位改 GeneId（保留 ExprLevel），写既有存档键</summary>
+        private static void PersistLocusEdit(Actor actor, int chromIndex, int locusIndex, string geneId)
+        {
+            var list = GenomeData.GetChromosomes(actor);
+            if (list == null || chromIndex < 0 || chromIndex >= list.Count) return;
+            list[chromIndex].SetLocusGene(locusIndex, geneId);
+            GenomeData.SaveChromosomes(actor, list);
+            GenomeBridgeDiag.P3Diag = "[P4] 写回 chrom=" + chromIndex + " locus=" + locusIndex + " gene=" + geneId;
         }
     }
 

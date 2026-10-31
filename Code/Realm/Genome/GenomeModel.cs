@@ -70,6 +70,20 @@ namespace Code.Realm.Genome
         public bool IsVoid(int index) => VoidIndices.Contains(index);
 
         /// <summary>
+        /// v0.25.87（P4）：原位设置某位点的基因 id（会话编辑写回用）。
+        /// 保留该位点既有 ExprLevel；越界忽略；空 id 视为空位点（ExprLevel 归 0）。
+        /// 注意 LocusSlot 是 struct，必须整体回写列表。
+        /// </summary>
+        public void SetLocusGene(int locusIndex, string geneId)
+        {
+            if (Loci == null || locusIndex < 0 || locusIndex >= Loci.Count) return;
+            var slot = Loci[locusIndex];
+            slot.GeneId = geneId ?? "";
+            if (string.IsNullOrEmpty(slot.GeneId)) slot.ExprLevel = 0;
+            Loci[locusIndex] = slot;
+        }
+
+        /// <summary>
         /// 转为原版 Chromosome（P0 定稿 A 路渲染转换）。
         /// 空位点用原版 empty 基因 + void 索引；已填位点按 id 映射原版库代理基因。
         /// </summary>

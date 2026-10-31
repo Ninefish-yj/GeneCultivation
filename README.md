@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.25.86**
+- 当前版本：**v0.25.87**
 
 ---
 
@@ -85,6 +85,15 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.25.87 — P4 基因编辑器写回（会话内点击基因资产 → 写入当前单位）
+
+- **原版语义对齐**：`clickGeneAssetAction(GeneAsset)` → `_selected_chromosome.setGene(asset, _selected_locus.locus_index)` → `chromosomeUpdatedEvent()`；本版在**会话核型**上执行同一套语义，对象是 `GenomeEditorSession.CurrentNucleus` 的 `Chromosome`，**不碰原版亚种**
+- **拦截**：`GenomeBridge_ClickGeneAsset.Prefix` 会话内全程 `return false`；刷新复用已被接管的 `chromosomeUpdatedEvent`（`setDirty+recalculate+showGenes+loadChromosomes`，**不调用亚种 genesChangedEvent/eventGMO**，防污染 gate 原样保留）
+- **字段读取**：`_selected_locus` / `_selected_chromosome` 为原版 private 字段，用 `AccessTools.Field(...).GetValue(__instance)`（与 `ChromosomeUpdated` 同款）
+- **持久化（即时落盘）**：`GenomeData.GetChromosomes` → `GenomeChromosome.SetLocusGene(位点, geneId)`（新增，原位改 `GeneId` 并保留该位点 `ExprLevel`）→ `GenomeData.SaveChromosomes`，重载后编辑保留
+- **边界**：非会话 / 未选位点 / 基因不可用 → `return true`（原版在这些情况下同样 no-op，行为不变；也不会进入 premium 弹窗分支）
+- 只改 `GenomeEditorBridge.cs` + `GenomeModel.cs`；**不动基因面板 UI 结构、P3 渲染链、会话类**；`dotnet build` 0 error
+
 ### v0.25.86 —《超能协定》机制落地（方案 A：力量 / 超能控制力 / 斐波那契晋升门禁）
 
 > 原文：「从此超能将分为十三个阶段，再不会有超能者的控制力跟不上无限增长的力量而导致的失控」「由数十位超能顶点的强者共同制定，对根植于基因深处的第三条超能链作出了限制」
