@@ -1,31 +1,32 @@
 ﻿# ============================================================
 # GeneCultivation 一键推送（无需 AI 参与）
-#   用法：双击 push.cmd，或 pwsh -File push.ps1 [-SkipBuild] [-Message "msg"]
-#   行为：读取本机凭据 → fetch → 远端有新提交则 rebase（不覆盖他人）→
-#         dotnet build（默认 0 error 才推）→ push main
-#   说明：token 只在本进程内使用，不打印、不落盘
+#   用法：双击 push.cmd，或 pwsh -File push.ps1 [-SkipBuild] [-Message "msg"] [-Pause]
+#   行为：commit（如有改动）→ push → 被拒则 fetch+rebase（不覆盖他人）→ build 校验 → 再 push
+#   说明：token 仅在本进程内存中使用，不打印、不落盘
 # ============================================================
 param(
     [switch]$SkipBuild,
-    [string]$Message = ""
+    [string]$Message = "",
+    [switch]$Pause
 )
 
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Continue'
 $repo = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $repo
 
-function Fail($msg) { Write-Host "[FAIL] $msg" -ForegroundColor Red; if ($Pause) { Read-Host "按回车退出" }; exit 1 }
-function Info($msg) { Write-Host "[ .. ] $msg" -ForegroundColor Cyan }
-function Ok($msg)   { Write-Host "[ OK ] $msg" -ForegroundColor Green }
+function Info($m) { Write-Host "[ .. ] $m" -ForegroundColor Cyan }
+function Ok($m)   { Write-Host "[ OK ] $m" -ForegroundColor Green }
+function Warn($m) { Write-Host "[WARN] $m" -ForegroundColor Yellow }
+function Die($m)  { Write-Host "[FAIL] $m" -ForegroundColor Red; if ($Pause) { Read-Host "Press Enter to exit" }; exit 1 }
 
-# ---------- 1. 连通性 ----------
+# 1) connectivity
 if (-not (Test-NetConnection -ComputerName github.com -Port 443 -InformationLevel Quiet -ErrorAction SilentlyContinue)) {
-    Fail "github.com:443 unreachable (network blocked). Turn on proxy/VPN and retry."
+    Die "github.com:443 unreachable (open proxy/VPN and retry)"
 }
 
-# ---------- 2. 取凭据（Windows Credential Manager） ----------
+# 2) credential from Windows Credential Manager
 if (-not ("CredMan" -as [type])) {
-    Add-Type -TypeDefinition @'
+    $cs = @'
 using System;
 using System.Runtime.InteropServices;
 public class CredMan {
@@ -43,60 +44,69 @@ public class CredMan {
   }
 }
 '@
+    Add-Type -TypeDefinition $cs
 }
 $cred = [CredMan]::Get("git:https://github.com")
-if (-not $cred) { Fail "No GitHub credential found in Windows Credential Manager (target: git:https://github.com)." }
+if (-not $cred) { Die "no GitHub credential in Credential Manager (git:https://github.com)" }
 $tok = ($cred -split '\|', 2)[1]
 $url = "https://github.com/Ninefish-yj/GeneCultivation.git"
+function Mask($s) { return ($s -replace [regex]::Escape($tok), '***') }
 
-# ---------- 3. 有未提交改动则先提交 ----------
+# 3) commit local changes
 $dirty = git status --porcelain
 if ($dirty) {
-    if (-not $Message) { $Message = "chore: auto-commit before push" }
-    Info "Committing local changes: $Message"
-    git add -A
+    if (-not $Message) { $Message = "chore: auto commit (push.ps1)" }
+    Info "commit local changes: $Message"
+    git add -A | Out-Null
     git -c user.name=Ninefish-yj -c user.email=ninefish@users.noreply.github.com commit -m $Message | Out-Null
+    Ok "committed"
 }
 
-# ---------- 4. fetch（强制更新远端引用，避免本地跟踪分支过期） ----------
-Info "Fetching origin/main ..."
-$fetchOut = git -c http.sslBackend=openssl fetch --force $url "+refs/heads/main:refs/remotes/origin/main" 2>&1
-if ($LASTEXITCODE -ne 0) { Fail ("fetch failed: " + ($fetchOut | Select-Object -Last 1)) }
-$local  = git rev-parse HEAD
-$remote = git rev-parse origin/main
-Ok "local=$($local.Substring(0,7)) remote=$($remote.Substring(0,7))"
-
-# ---------- 5. 远端有他人提交 → rebase（不 force、不覆盖） ----------
-if ($local -ne $remote) {
-    $behind = git rev-list --count "$local..$remote"
-    if ([int]$behind -gt 0) {
-        Info "Remote is ahead by $behind commit(s); rebasing local work on top ..."
-        git -c user.name=Ninefish-yj -c user.email=ninefish@users.noreply.github.com rebase origin/main
-        if ($LASTEXITCODE -ne 0) {
-            Fail "rebase conflict. Resolve manually, then 'git rebase --continue', then run this script again."
-        }
-        Ok "rebase done"
-    }
-}
-
-# ---------- 6. 编译校验（0 error 才推） ----------
-if (-not $SkipBuild) {
+function Build-Check {
+    if ($SkipBuild) { Warn "build check skipped (-SkipBuild)"; return }
     Info "dotnet build ..."
-    $buildOut = dotnet build (Join-Path $repo "GeneCultivation.csproj") -c Debug 2>&1
-    $errs = ($buildOut | Select-String -Pattern "error CS" | Measure-Object).Count
-    if ($errs -gt 0) {
-        $buildOut | Select-String -Pattern "error CS" | Select-Object -First 5 | ForEach-Object { Write-Host $_ -ForegroundColor Red }
-        Fail "$errs compile error(s); push aborted."
+    $out = dotnet build (Join-Path $repo "GeneCultivation.csproj") -c Debug 2>&1
+    $errs = @($out | Select-String -Pattern "error CS")
+    if ($errs.Count -gt 0) {
+        $errs | Select-Object -First 5 | ForEach-Object { Write-Host $_ -ForegroundColor Red }
+        Die "$($errs.Count) compile error(s); push aborted"
     }
     Ok "build 0 error"
 }
 
-# ---------- 7. push ----------
-Info "Pushing main ..."
-$pushOut = git -c http.sslBackend=openssl push $url main:main 2>&1
-if ($LASTEXITCODE -ne 0) {
-    Fail ("push failed: " + (($pushOut | Select-Object -Last 1) -replace [regex]::Escape($tok), '***'))
+function Do-Push($label) {
+    Info "push main ($label) ..."
+    $out = git -c http.sslBackend=openssl push $url main:main 2>&1
+    $code = $LASTEXITCODE
+    if ($code -eq 0) { Ok ("pushed " + (git rev-parse --short HEAD)); return $true }
+    Warn ((Mask ($out -join "`n")) -split "`n" | Select-Object -Last 1)
+    return $false
 }
-git update-ref refs/remotes/origin/main (git rev-parse HEAD)
-Ok ("pushed " + (git rev-parse --short HEAD) + "  ->  main")
-if ($Pause) { Read-Host "按回车退出" }
+
+# 4) first push attempt
+if (Do-Push "attempt 1") {
+    Build-Check
+    git update-ref refs/remotes/origin/main (git rev-parse HEAD)
+    if ($Pause) { Read-Host "Press Enter to exit" }
+    exit 0
+}
+
+# 5) rejected -> fetch + rebase + build + push
+Info "remote advanced; fetch + rebase (no overwrite) ..."
+$f = git -c http.sslBackend=openssl fetch --force $url "+refs/heads/main:refs/remotes/origin/main" 2>&1
+if ($LASTEXITCODE -ne 0) {
+    Die ("fetch failed: " + (((Mask ($f -join "`n")) -split "`n") | Select-Object -Last 1))
+}
+Ok ("remote=" + (git rev-parse --short origin/main) + " local=" + (git rev-parse --short HEAD))
+git -c user.name=Ninefish-yj -c user.email=ninefish@users.noreply.github.com rebase origin/main 2>&1 | Out-Null
+if ($LASTEXITCODE -ne 0) {
+    Die "rebase conflict: resolve manually, 'git rebase --continue', then run this script again"
+}
+Ok "rebase done"
+Build-Check
+if (Do-Push "attempt 2 (after rebase)") {
+    git update-ref refs/remotes/origin/main (git rev-parse HEAD)
+    if ($Pause) { Read-Host "Press Enter to exit" }
+    exit 0
+}
+Die "push failed (network or permission)"
