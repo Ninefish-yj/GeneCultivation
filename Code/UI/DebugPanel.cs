@@ -421,8 +421,10 @@ namespace Code.UI
             }
             if (GUILayout.Button(UILocalization.Get("debug_actor_unlock_truth"), GUILayout.Height(26)))
             {
-                CultivationData.UnlockElement(actor, "gene_life_sublimation");
-                SetStatus("Truth unlocked");
+                // v0.26.9：旧 gene_life_sublimation 已于 v0.26.0 作废（GetById 返回 null），
+                // 改解锁现役「超能本源 α」——否则按钮只是往 ds_elem_unlocked 里塞一个死 id
+                CultivationData.UnlockElement(actor, "gene_super_source");
+                SetStatus(UILocalization.CurrentLanguage == "en" ? "Source gene unlocked" : "本源基因已解锁");
             }
             if (GUILayout.Button(UILocalization.Get("debug_actor_export"), GUILayout.Height(26)))
             {
@@ -762,7 +764,6 @@ namespace Code.UI
                 if (all == null) return 0;
                 foreach (var el in all)
                 {
-                    if (el.Id == "gene_cell_division") continue; // 基因=觉醒起点，不手动解锁
                     if (!CultivationData.IsElementUnlocked(actor, el.Id))
                     {
                         CultivationData.UnlockElement(actor, el.Id);

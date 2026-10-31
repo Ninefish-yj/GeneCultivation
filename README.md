@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.19**
+- 当前版本：**v0.26.20**
 
 ---
 
@@ -85,6 +85,13 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.20 — 修位点 tooltip 越界崩溃（ArgumentOutOfRangeException 刷屏）+ 调试面板死 id
+
+- **现场**（`logs/error_2026_11_01_05_42_08.log`）：鼠标移到基因页签的位点/空位点上，每帧刷 `ArgumentOutOfRangeException: Index was out of range`；栈 `Chromosome.getNotConnectedText` ← `getSynergyTooltipText` ← `TooltipLibrary.showGeneDNASequence`
+- **根因**（原版 `Chromosome.cs:718`）：`getNotConnectedText(char)` 里 `name = getFullNucleobaseName(pChar)`，非 A/C/G/T 时原版返回空串 → `(pTime + pChar*100) * 8 % 0` = `NaN` → `(int)NaN` 变越界下标 → `StringBuilder[index]='?'` 抛异常。原版 `empty / bad / temp` 等非核酸基因从不生成 DNA 码（`regenerateBasicDNACodesWithLifeSeed` 跳过 `show_genepool_nucleobases=false`），而模组染色体空位点正是 `empty` 基因
+- **修复**：新增 `GeneTooltipSafetyPatch`（Harmony Prefix）——只拦"非 A/C/G/T"的调用，返回原版同款灰字 `<color=#444444>???????</color>`；合法基因一律放行，观感与数值零改动；形参名 `pChar/pTime` 与原版严格一致（避免 v0.26.4 的 IL Compile Error 事故）
+- **调试面板**：`解锁真理` 按钮里的 `gene_life_sublimation` 是 v0.26.0 已作废的旧 id（`GetById` 返回 null，只是往存档塞死 id）→ 改为解锁现役「超能本源 α」`gene_super_source`；`解锁全部基因` 里残留的 `gene_cell_division` 跳过分支一并删除
+- `dotnet build` 0 error（仅既有 2 条 CS0169/CS0414 基线 warning）
 ### v0.26.19 — 特效图元复杂化（对齐原著复合图案）
 - 新增符文装饰层（RuneDecoAt：符点环+放射符线 / 内切六芒符纹 / 复合符文环三种纹路）
 - 全部 26 个超能技能图元（GlyphMain）叠加符文装饰层 → 单形状升级为"元素符号+符文纹路"复合图案，对齐原著意象（烈焰符文球/冰晶棱镜/圣光十字/领域光圈等）

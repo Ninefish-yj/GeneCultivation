@@ -1,4 +1,4 @@
-﻿{
+{
   "turb_warning": "失控警告",
   "ability_telekinesis": "念动力",
   "realm_abilities_title": "阶位专属技能",
@@ -2738,7 +2738,7 @@
   "gene_ess_fortify_name": "强化",
   "gene_ess_fortify_desc": "ESS-22 强化：装甲符文的显现。",
   "gene_super_source_name": "超能基因",
-  "gene_super_source_desc": "SRC-α 超能基因：链顶点 α的显现。",
+  "gene_super_source_desc": "SRC-α 超能基因：本源 α的显现。",
   "gene_mech_strike_name": "击",
   "gene_mech_strike_desc": "MCH-01 击：交叉疾刃的显现。",
   "gene_mech_chain_name": "溅",
