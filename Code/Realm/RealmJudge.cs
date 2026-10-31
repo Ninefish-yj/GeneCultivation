@@ -951,6 +951,13 @@ namespace Code.Realm
                 }
                 catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 觉醒定相异常: " + dsEx.Message); }
 
+                // v0.26.17 超能基因（SRC-α 超能基因）：觉醒定相 = 本源条件显现，1 阶觉醒即自动解锁
+                try
+                {
+                    CultivationData.UnlockGene(actor, ElementDef.SuperSourceGeneId);
+                }
+                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 超能基因觉醒解锁异常: " + dsEx.Message); }
+
                 // 觉醒之心：基因觉醒的标志特质（v0.15.0 起由觉醒流程授予，不再随 9 阶境界自动发放）
                 try
                 {
