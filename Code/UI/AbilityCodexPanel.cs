@@ -827,7 +827,17 @@ public class AbilityCodexPanel : MonoBehaviour
 		GUI.color = new Color(0.9f, 0.9f, 0.9f);
 		GUILayout.Label(en ? e.DescEn : e.DescZh, DSGUIStylePool.Label(11, FontStyle.Normal, true));
 		GUI.color = Color.white;
-		// v0.26.1：组合查询 —— 该原素基因能组合出哪些超能（本质→多超能 / 机制→多超能）
+		// v0.26.2（P3）：机制基因显示 6 档强度曲线（显形→顶点）
+		if (ElementDef.HasTierCurve(e))
+		{
+			var cb = new System.Text.StringBuilder(en ? "Tiers (ExpressionLevel 0-5): " : "六档强度（表达层级 0-5）：");
+			for (int lv = 0; lv < e.EffectValues.Length; lv++)
+			{
+				if (lv > 0) cb.Append(" → ");
+				cb.Append(e.EffectValues[lv].ToString("0.#"));
+			}
+			DSGUIHelper.ColoredLabel(cb.ToString(), DSUITheme.SecondaryText, _currentFontSize - 2, FontStyle.Normal);
+		}		// v0.26.1：组合查询 —— 该原素基因能组合出哪些超能（本质→多超能 / 机制→多超能）
 		DrawComboLine(e, en);
 		GUILayout.EndVertical();
 	}

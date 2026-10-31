@@ -258,7 +258,10 @@ namespace Code.Realm
 					if (info == null || info.EffectType != type) continue;
 					int exprLevel = GenomeEffects.GetExpressionLevel(actor, geneId);
 					if (exprLevel < 0 || exprLevel >= EffectMultipliers.Length) exprLevel = 1;
-					total += info.EffectValue * EffectMultipliers[exprLevel];
+					// v0.26.2（P3）：机制基因按 6 档曲线直接取该档强度；本质基因仍走「基础值×层级系数」
+					total += ElementDef.HasTierCurve(info)
+						? ElementDef.GetEffectValueAt(info, exprLevel)
+						: info.EffectValue * EffectMultipliers[exprLevel];
 				}
 				return Mathf.Min(cap, total);
 			}

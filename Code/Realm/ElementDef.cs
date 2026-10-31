@@ -36,6 +36,8 @@ namespace Code
 			public string UnlockHintEn;
 			public GeneEffectType EffectType;
 			public float EffectValue;
+			/// <summary>v0.26.2：6 档强度曲线（显形→顶点，对应 ExpressionLevel 0..5）；仅机制基因填写，null=用 EffectValue×层级系数</summary>
+			public float[] EffectValues;
 			public GeneNodeType NodeType = GeneNodeType.Main;
 			public int Profile;   // v0.26.0：35 原素基因不再用 8 分类，保留字段供旧代码/神创基因兼容
 			public int Period;    // 链内位点序（链A 1..24 / 链B 1..12）
@@ -80,18 +82,18 @@ namespace Code
 			// ===== 链B 机制链（12）：决定超能「怎么作用」 =====
 			// 6 档强度（显形→顶点，对应既有 ExpressionLevel 0..5）留给 P3 表达层：
 			//   击 = 6/8/10/12/14/16；其余 11 个机制 = 5/6.5/8/9.5/11/12.5（此处 EffectValue 存第 1 档基准值）
-			new ElementInfo { Id = "gene_mech_strike", NameZh = "击", NameEn = "Strike", Symbol = "击", DescZh = "MCH-01 击：交叉疾刃的显现。", DescEn = "MCH-01 Strike: the manifestation of 交叉疾刃.", UnlockType = GeneUnlockType.CombatKills, UnlockParam = 6f, UnlockHintZh = "在战斗击破条件下显现", UnlockHintEn = "Manifests under combat kills", EffectType = GeneEffectType.AttackBonus, EffectValue = 6f, Profile = 0, Period = 1, Group = 1, UseAutoStats = false },
-			new ElementInfo { Id = "gene_mech_chain", NameZh = "溅", NameEn = "Splash", Symbol = "溅", DescZh = "MCH-02 溅：扩散波纹的显现。", DescEn = "MCH-02 Splash: the manifestation of 扩散波纹.", UnlockType = GeneUnlockType.CombatDefense, UnlockParam = 8f, UnlockHintZh = "在战斗坚守条件下显现", UnlockHintEn = "Manifests under combat defense", EffectType = GeneEffectType.AttackBonus, EffectValue = 5f, Profile = 0, Period = 2, Group = 1, UseAutoStats = false },
-			new ElementInfo { Id = "gene_mech_burn", NameZh = "灼", NameEn = "Burn", Symbol = "灼", DescZh = "MCH-03 灼：燃烧符文的显现。", DescEn = "MCH-03 Burn: the manifestation of 燃烧符文.", UnlockType = GeneUnlockType.LowCorruption, UnlockParam = 10f, UnlockHintZh = "在低失控条件下显现", UnlockHintEn = "Manifests under low turbulence", EffectType = GeneEffectType.AttackBonus, EffectValue = 5f, Profile = 0, Period = 3, Group = 1, UseAutoStats = false },
-			new ElementInfo { Id = "gene_mech_erode", NameZh = "蚀", NameEn = "Erode", Symbol = "蚀", DescZh = "MCH-04 蚀：腐蚀之爪的显现。", DescEn = "MCH-04 Erode: the manifestation of 腐蚀之爪.", UnlockType = GeneUnlockType.ContinuousCultivation, UnlockParam = 12f, UnlockHintZh = "在持续修炼条件下显现", UnlockHintEn = "Manifests under continuous cultivation", EffectType = GeneEffectType.DamageReduction, EffectValue = 5f, Profile = 0, Period = 4, Group = 1, UseAutoStats = false },
-			new ElementInfo { Id = "gene_mech_control", NameZh = "控", NameEn = "Control", Symbol = "控", DescZh = "MCH-05 控：锁链符文的显现。", DescEn = "MCH-05 Control: the manifestation of 锁链符文.", UnlockType = GeneUnlockType.AgeRequirement, UnlockParam = 14f, UnlockHintZh = "在岁月淬炼条件下显现", UnlockHintEn = "Manifests under age requirement", EffectType = GeneEffectType.SpecialAbility, EffectValue = 5f, Profile = 0, Period = 5, Group = 1, UseAutoStats = false },
-			new ElementInfo { Id = "gene_mech_guard", NameZh = "御", NameEn = "Guard", Symbol = "御", DescZh = "MCH-06 御：重盾甲片的显现。", DescEn = "MCH-06 Guard: the manifestation of 重盾甲片.", UnlockType = GeneUnlockType.CombatDefense, UnlockParam = 16f, UnlockHintZh = "在战斗坚守条件下显现", UnlockHintEn = "Manifests under combat defense", EffectType = GeneEffectType.DefenseBonus, EffectValue = 5f, Profile = 0, Period = 6, Group = 1, UseAutoStats = false },
-			new ElementInfo { Id = "gene_mech_evade", NameZh = "避", NameEn = "Evade", Symbol = "避", DescZh = "MCH-07 避：残影遁形的显现。", DescEn = "MCH-07 Evade: the manifestation of 残影遁形.", UnlockType = GeneUnlockType.AbilityUses, UnlockParam = 18f, UnlockHintZh = "在超能施放条件下显现", UnlockHintEn = "Manifests under ability usage", EffectType = GeneEffectType.SpeedBonus, EffectValue = 5f, Profile = 0, Period = 7, Group = 1, UseAutoStats = false },
-			new ElementInfo { Id = "gene_mech_heal", NameZh = "愈", NameEn = "Heal", Symbol = "愈", DescZh = "MCH-08 愈：治愈光核的显现。", DescEn = "MCH-08 Heal: the manifestation of 治愈光核.", UnlockType = GeneUnlockType.EnergyThreshold, UnlockParam = 20f, UnlockHintZh = "在能量阈值条件下显现", UnlockHintEn = "Manifests under energy threshold", EffectType = GeneEffectType.HealthBonus, EffectValue = 5f, Profile = 0, Period = 8, Group = 1, UseAutoStats = false },
-			new ElementInfo { Id = "gene_mech_reflect", NameZh = "反", NameEn = "Reflect", Symbol = "反", DescZh = "MCH-09 反：镜面反弹的显现。", DescEn = "MCH-09 Reflect: the manifestation of 镜面反弹.", UnlockType = GeneUnlockType.Ritual, UnlockParam = 22f, UnlockHintZh = "在至高仪式条件下显现", UnlockHintEn = "Manifests under supreme ritual", EffectType = GeneEffectType.DamageReduction, EffectValue = 5f, Profile = 0, Period = 9, Group = 1, UseAutoStats = false },
-			new ElementInfo { Id = "gene_mech_drain", NameZh = "摄", NameEn = "Drain", Symbol = "摄", DescZh = "MCH-10 摄：汲取漩涡的显现。", DescEn = "MCH-10 Drain: the manifestation of 汲取漩涡.", UnlockType = GeneUnlockType.CombatKills, UnlockParam = 24f, UnlockHintZh = "在战斗击破条件下显现", UnlockHintEn = "Manifests under combat kills", EffectType = GeneEffectType.Lifesteal, EffectValue = 5f, Profile = 0, Period = 10, Group = 1, UseAutoStats = false },
-			new ElementInfo { Id = "gene_mech_summon", NameZh = "召", NameEn = "Summon", Symbol = "召", DescZh = "MCH-11 召：召唤之环的显现。", DescEn = "MCH-11 Summon: the manifestation of 召唤之环.", UnlockType = GeneUnlockType.DeepEnlightenment, UnlockParam = 26f, UnlockHintZh = "在深度觉醒条件下显现", UnlockHintEn = "Manifests under deep enlightenment", EffectType = GeneEffectType.SpecialAbility, EffectValue = 5f, Profile = 0, Period = 11, Group = 1, UseAutoStats = false },
-			new ElementInfo { Id = "gene_mech_domain", NameZh = "域", NameEn = "Domain", Symbol = "域", DescZh = "MCH-12 域：领域光圈的显现。", DescEn = "MCH-12 Domain: the manifestation of 领域光圈.", UnlockType = GeneUnlockType.DomainMaintain, UnlockParam = 28f, UnlockHintZh = "在领域维持条件下显现", UnlockHintEn = "Manifests under domain maintenance", EffectType = GeneEffectType.SpecialAbility, EffectValue = 5f, Profile = 0, Period = 12, Group = 1, UseAutoStats = false },
+			new ElementInfo { Id = "gene_mech_strike", NameZh = "击", NameEn = "Strike", Symbol = "击", DescZh = "MCH-01 击：交叉疾刃的显现。", DescEn = "MCH-01 Strike: the manifestation of 交叉疾刃.", UnlockType = GeneUnlockType.CombatKills, UnlockParam = 6f, UnlockHintZh = "在战斗击破条件下显现", UnlockHintEn = "Manifests under combat kills", EffectType = GeneEffectType.AttackBonus, EffectValue = 6f, Profile = 0, Period = 1, Group = 1, UseAutoStats = false, EffectValues = new float[] { 6f, 8f, 10f, 12f, 14f, 16f } },
+			new ElementInfo { Id = "gene_mech_chain", NameZh = "溅", NameEn = "Splash", Symbol = "溅", DescZh = "MCH-02 溅：扩散波纹的显现。", DescEn = "MCH-02 Splash: the manifestation of 扩散波纹.", UnlockType = GeneUnlockType.CombatDefense, UnlockParam = 8f, UnlockHintZh = "在战斗坚守条件下显现", UnlockHintEn = "Manifests under combat defense", EffectType = GeneEffectType.AttackBonus, EffectValue = 5f, Profile = 0, Period = 2, Group = 1, UseAutoStats = false, EffectValues = new float[] { 5f, 6.5f, 8f, 9.5f, 11f, 12.5f } },
+			new ElementInfo { Id = "gene_mech_burn", NameZh = "灼", NameEn = "Burn", Symbol = "灼", DescZh = "MCH-03 灼：燃烧符文的显现。", DescEn = "MCH-03 Burn: the manifestation of 燃烧符文.", UnlockType = GeneUnlockType.LowCorruption, UnlockParam = 10f, UnlockHintZh = "在低失控条件下显现", UnlockHintEn = "Manifests under low turbulence", EffectType = GeneEffectType.AttackBonus, EffectValue = 5f, Profile = 0, Period = 3, Group = 1, UseAutoStats = false, EffectValues = new float[] { 5f, 6.5f, 8f, 9.5f, 11f, 12.5f } },
+			new ElementInfo { Id = "gene_mech_erode", NameZh = "蚀", NameEn = "Erode", Symbol = "蚀", DescZh = "MCH-04 蚀：腐蚀之爪的显现。", DescEn = "MCH-04 Erode: the manifestation of 腐蚀之爪.", UnlockType = GeneUnlockType.ContinuousCultivation, UnlockParam = 12f, UnlockHintZh = "在持续修炼条件下显现", UnlockHintEn = "Manifests under continuous cultivation", EffectType = GeneEffectType.DamageReduction, EffectValue = 5f, Profile = 0, Period = 4, Group = 1, UseAutoStats = false, EffectValues = new float[] { 5f, 6.5f, 8f, 9.5f, 11f, 12.5f } },
+			new ElementInfo { Id = "gene_mech_control", NameZh = "控", NameEn = "Control", Symbol = "控", DescZh = "MCH-05 控：锁链符文的显现。", DescEn = "MCH-05 Control: the manifestation of 锁链符文.", UnlockType = GeneUnlockType.AgeRequirement, UnlockParam = 14f, UnlockHintZh = "在岁月淬炼条件下显现", UnlockHintEn = "Manifests under age requirement", EffectType = GeneEffectType.SpecialAbility, EffectValue = 5f, Profile = 0, Period = 5, Group = 1, UseAutoStats = false, EffectValues = new float[] { 5f, 6.5f, 8f, 9.5f, 11f, 12.5f } },
+			new ElementInfo { Id = "gene_mech_guard", NameZh = "御", NameEn = "Guard", Symbol = "御", DescZh = "MCH-06 御：重盾甲片的显现。", DescEn = "MCH-06 Guard: the manifestation of 重盾甲片.", UnlockType = GeneUnlockType.CombatDefense, UnlockParam = 16f, UnlockHintZh = "在战斗坚守条件下显现", UnlockHintEn = "Manifests under combat defense", EffectType = GeneEffectType.DefenseBonus, EffectValue = 5f, Profile = 0, Period = 6, Group = 1, UseAutoStats = false, EffectValues = new float[] { 5f, 6.5f, 8f, 9.5f, 11f, 12.5f } },
+			new ElementInfo { Id = "gene_mech_evade", NameZh = "避", NameEn = "Evade", Symbol = "避", DescZh = "MCH-07 避：残影遁形的显现。", DescEn = "MCH-07 Evade: the manifestation of 残影遁形.", UnlockType = GeneUnlockType.AbilityUses, UnlockParam = 18f, UnlockHintZh = "在超能施放条件下显现", UnlockHintEn = "Manifests under ability usage", EffectType = GeneEffectType.SpeedBonus, EffectValue = 5f, Profile = 0, Period = 7, Group = 1, UseAutoStats = false, EffectValues = new float[] { 5f, 6.5f, 8f, 9.5f, 11f, 12.5f } },
+			new ElementInfo { Id = "gene_mech_heal", NameZh = "愈", NameEn = "Heal", Symbol = "愈", DescZh = "MCH-08 愈：治愈光核的显现。", DescEn = "MCH-08 Heal: the manifestation of 治愈光核.", UnlockType = GeneUnlockType.EnergyThreshold, UnlockParam = 20f, UnlockHintZh = "在能量阈值条件下显现", UnlockHintEn = "Manifests under energy threshold", EffectType = GeneEffectType.HealthBonus, EffectValue = 5f, Profile = 0, Period = 8, Group = 1, UseAutoStats = false, EffectValues = new float[] { 5f, 6.5f, 8f, 9.5f, 11f, 12.5f } },
+			new ElementInfo { Id = "gene_mech_reflect", NameZh = "反", NameEn = "Reflect", Symbol = "反", DescZh = "MCH-09 反：镜面反弹的显现。", DescEn = "MCH-09 Reflect: the manifestation of 镜面反弹.", UnlockType = GeneUnlockType.Ritual, UnlockParam = 22f, UnlockHintZh = "在至高仪式条件下显现", UnlockHintEn = "Manifests under supreme ritual", EffectType = GeneEffectType.DamageReduction, EffectValue = 5f, Profile = 0, Period = 9, Group = 1, UseAutoStats = false, EffectValues = new float[] { 5f, 6.5f, 8f, 9.5f, 11f, 12.5f } },
+			new ElementInfo { Id = "gene_mech_drain", NameZh = "摄", NameEn = "Drain", Symbol = "摄", DescZh = "MCH-10 摄：汲取漩涡的显现。", DescEn = "MCH-10 Drain: the manifestation of 汲取漩涡.", UnlockType = GeneUnlockType.CombatKills, UnlockParam = 24f, UnlockHintZh = "在战斗击破条件下显现", UnlockHintEn = "Manifests under combat kills", EffectType = GeneEffectType.Lifesteal, EffectValue = 5f, Profile = 0, Period = 10, Group = 1, UseAutoStats = false, EffectValues = new float[] { 5f, 6.5f, 8f, 9.5f, 11f, 12.5f } },
+			new ElementInfo { Id = "gene_mech_summon", NameZh = "召", NameEn = "Summon", Symbol = "召", DescZh = "MCH-11 召：召唤之环的显现。", DescEn = "MCH-11 Summon: the manifestation of 召唤之环.", UnlockType = GeneUnlockType.DeepEnlightenment, UnlockParam = 26f, UnlockHintZh = "在深度觉醒条件下显现", UnlockHintEn = "Manifests under deep enlightenment", EffectType = GeneEffectType.SpecialAbility, EffectValue = 5f, Profile = 0, Period = 11, Group = 1, UseAutoStats = false, EffectValues = new float[] { 5f, 6.5f, 8f, 9.5f, 11f, 12.5f } },
+			new ElementInfo { Id = "gene_mech_domain", NameZh = "域", NameEn = "Domain", Symbol = "域", DescZh = "MCH-12 域：领域光圈的显现。", DescEn = "MCH-12 Domain: the manifestation of 领域光圈.", UnlockType = GeneUnlockType.DomainMaintain, UnlockParam = 28f, UnlockHintZh = "在领域维持条件下显现", UnlockHintEn = "Manifests under domain maintenance", EffectType = GeneEffectType.SpecialAbility, EffectValue = 5f, Profile = 0, Period = 12, Group = 1, UseAutoStats = false, EffectValues = new float[] { 5f, 6.5f, 8f, 9.5f, 11f, 12.5f } },
 		};
 
 		/// <summary>全部基因（数组顺序 = 链A 1..23 → 链B 1..12）</summary>
@@ -128,6 +130,25 @@ namespace Code
 			return null;
 		}
 
+		/// <summary>v0.26.2（P3）：按表达层级取基因效果值。机制基因有 6 档曲线（0..5=显形→顶点），直接取该档；其余返回基础 EffectValue。</summary>
+		public static float GetEffectValueAt(ElementInfo pGene, int pExprLevel)
+		{
+			if (pGene == null) return 0f;
+			if (pGene.EffectValues != null && pGene.EffectValues.Length > 0)
+			{
+				int lv = pExprLevel;
+				if (lv < 0) lv = 0;
+				if (lv >= pGene.EffectValues.Length) lv = pGene.EffectValues.Length - 1;
+				return pGene.EffectValues[lv];
+			}
+			return pGene.EffectValue;
+		}
+
+		/// <summary>是否有 6 档曲线（机制基因）</summary>
+		public static bool HasTierCurve(ElementInfo pGene)
+		{
+			return pGene != null && pGene.EffectValues != null && pGene.EffectValues.Length > 0;
+		}
 		/// <summary>神创基因 id（v0.26.0：不做旧兼容，仅保留常量供下游解锁判定引用）</summary>
 		public const string DivineGeneId = "gene_divine";
 	}
