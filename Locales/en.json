@@ -1,4 +1,4 @@
-{
+﻿{
   "turb_warning": "Corruption Warning",
   "ability_telekinesis": "Telekinesis",
   "realm_abilities_title": "Realm Exclusive Abilities",
@@ -2737,8 +2737,8 @@
   "gene_ess_summon_desc": "ESS-21 Summon: the manifestation of 召唤法阵.",
   "gene_ess_fortify_name": "Fortify",
   "gene_ess_fortify_desc": "ESS-22 Fortify: the manifestation of 装甲符文.",
-  "gene_super_source_name": "Superpower Source",
-  "gene_super_source_desc": "SRC-α Superpower Source: the manifestation of 链顶点 α.",
+  "gene_super_source_name": "Superpower Gene",
+  "gene_super_source_desc": "SRC-α Superpower Gene: the manifestation of 链顶点 α.",
   "gene_mech_strike_name": "Strike",
   "gene_mech_strike_desc": "MCH-01 Strike: the manifestation of 交叉疾刃.",
   "gene_mech_chain_name": "Splash",
