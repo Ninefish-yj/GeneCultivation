@@ -197,10 +197,8 @@ namespace Code.UI
 
             if (atk + def + spd + hp + enMax <= 0.0005f)
             {
-                string none = en ? "Gene dormant" : UILocalization.Get("boost_none");
-                _rows[0].text = none;
-                _rows[1].text = "";
-                _rows[2].text = "";
+                // v0.26.25（用户定稿）：空态文案整段去掉——没有加成就把这块收起来，不再显示任何占位字
+                Hide();
                 return;
             }
 

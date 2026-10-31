@@ -309,13 +309,14 @@ namespace Code.UI
             // 基因属性加成总览
             MakeText("boost_head", en ? "GENE BOOST SUMMARY (live)" : UILocalization.Get("boost_title"),
                 UnitGeneTabLayout.HeadFont, FontStyle.Bold, UnitGeneTabLayout.TitleColor, TextAnchor.MiddleLeft);
+
+            // v0.26.25（用户定稿）：删掉「暂无生效的基因加成（先觉醒修炼）」空态，
+            // 改为**常驻**题记三行——无论有没有数值加成，这一段永远在
+            MakeParagraph("gene_epigraph", UILocalization.Get("gene_epigraph"),
+                UnitGeneTabLayout.HintFont, FontStyle.Italic, UnitGeneTabLayout.DescColor, 3);
+
             var boosts = GeneBoostSummary.Summarize(actor);
-            if (boosts.Count == 0)
-            {
-                MakeText("boost_none", en ? "No active gene boosts (awaken first)" : UILocalization.Get("boost_none"),
-                    UnitGeneTabLayout.BodyFont, FontStyle.Normal, UnitGeneTabLayout.HintColor, TextAnchor.MiddleLeft);
-            }
-            else
+            if (boosts.Count > 0)
             {
                 int show = Mathf.Min(UnitGeneTabLayout.BoostMaxRows, boosts.Count);
                 for (int i = 0; i < show; i++)
@@ -400,6 +401,18 @@ namespace Code.UI
             le.preferredHeight = preferredHeight;
             le.minHeight = minHeight;
             return go.AddComponent<T>();
+        }
+
+        /// <summary>v0.26.25：多行段落（按行数给 LayoutElement 高度，避免 overflow 压到下一行）</summary>
+        private static void MakeParagraph(string childName, string text, int size, FontStyle style, Color color, int lines)
+        {
+            Text t = MakeText(childName, text, size, style, color, TextAnchor.MiddleLeft);
+            if (t == null) return;
+            LayoutElement le = t.GetComponent<LayoutElement>();
+            if (le == null) return;
+            float h = size * 1.6f * Mathf.Max(1, lines);
+            le.preferredHeight = h;
+            le.minHeight = h;
         }
 
         /// <summary>创建文本（挂指定父级，无 LayoutElement）——供行内文本复用</summary>

@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.24**
+- 当前版本：**v0.26.25**
 
 ---
 
@@ -85,6 +85,16 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.25 — 基因页签空态文案换成常驻题记
+
+- **删掉**「暂无生效的基因加成（先觉醒修炼）」这一整段空态（用户定稿：不要这个占位）
+- **改为常驻题记**（`gene_epigraph`，cz/en 双份）——无论有没有数值加成，基因页签「基因属性加成总览」标题下永远显示三行：
+  > 与生俱来的无限力量，
+  > 被《超能协定》桎梏的十三阶秩序，
+  > 基因！仿佛一场深埋血脉的顽疾，永远渴望无限生长
+- 有加成时，题记下面照旧列加成行（行为不变）
+- 头像旁小面板：无加成时不再显示 `Gene dormant` 占位，整块直接收起（与上面同口径）
+- `dotnet build` 0 error（仅既有 2 条 CS0169/CS0414 基线 warning）
 ### v0.26.24 — mod.json 对齐 NML 真实 schema（无效键/超长简介/无效 tags）
 
 - **无效键（已删）**：`homepage`、`repository`、`requirements` —— NML `NeoModLoader.api.ModDeclare` 里没有这三个键；仓库地址字段名是 **`RepoUrl`**（`[JsonProperty("RepoUrl")]`），`requirements` 整个节点不存在（`gameVersion` 从未被校验）
