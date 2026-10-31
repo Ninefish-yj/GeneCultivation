@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.23**
+- 当前版本：**v0.26.24**
 
 ---
 
@@ -85,6 +85,14 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.24 — mod.json 对齐 NML 真实 schema（无效键/超长简介/无效 tags）
+
+- **无效键（已删）**：`homepage`、`repository`、`requirements` —— NML `NeoModLoader.api.ModDeclare` 里没有这三个键；仓库地址字段名是 **`RepoUrl`**（`[JsonProperty("RepoUrl")]`），`requirements` 整个节点不存在（`gameVersion` 从未被校验）
+- **大小写按 schema 写齐**：`Dependencies` / `OptionalDependencies`（原来是小写；Newtonsoft 默认忽略大小写仍能绑，但按声明写避免将来换解析器踩坑）
+- **简介从 654 字压到 186 字 / 4 行**：`GetDisplayDesc()` 原样返回 `description`，模组列表/详情会整段铺开——原 9 行简介把列表项撑得很长；细节已留在 README
+- **tags 修正**：NML 的 `Tags` 只有两个消费方——AI 声明徽章（`ModListing.get_AIContent` 只认 `ai-made` / `ai-assisted` / `human authored`）和创意工坊上传分类；原来 7 个中文自造词（超能/觉醒/基因…）在本地筛选与上传窗口里**没有对应按钮**，等于装饰 → 改为 `["ai-assisted"]`（按实际 AI 参与度，若不符可改 `ai-made` 或留空）
+- **保留**：`name` / `author` / `version` / `GUID`（`GeneIconCache` 靠 GUID 找模组根目录）/ `targetGameBuild`（仅 NCMS 兼容层用，非兼容门槛）/ `iconPath`
+- 仅数据文件改动，`dotnet build` 0 error
 ### v0.26.23 — 位点随机 + 原版基因混入 + 基因↔超能双向影响
 
 - **位点随机（用户定稿）**：基因落位不再"哪个基因固定进哪个位置"——`GenomeEffects.TryPlaceOn` / `GenomeMigration.PlaceGene` 改为在承载染色体的**空位里等概率抽一个**（本质仍进中型条、机制仍进小型条，只是槽位随机）
