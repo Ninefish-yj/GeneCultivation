@@ -384,19 +384,25 @@ namespace Code.Combat.Fx
                     }
                 }
 
-                // 命中冲击环（扩张淡出，贴合目标体型，细环不遮视野）
-                var ring = CombatFxCore.Spawn(CombatFxArt.Rings[0], pos, 0.09f, 0.35f, FxLayer.Top, 30);
-                if (ring != null)
+                // v0.25.83：命中冲击环降频——专属形态已足够辨识，环仅作点缀
+                // （轻击约 45% 出环，7 阶+ 必出保打击感），解决"满屏圈圈"观感。
+                int hitTier = Code.Data.CultivationData.GetRealmTier(self);
+                bool showRing = hitTier >= 7 || UnityEngine.Random.value <= 0.45f;
+                if (showRing)
                 {
-                    // v0.18.91：命中冲击环按帧宽归一化（世界宽=px×帧宽×size，px=0.09/帧宽17→1.53×size），
-                    // 目标 0.9→0.35 世界单位（≈1.5 倍单位宽扩散），原 1.7 世界单位偏大
-                    // v0.18.92：环色跟随异能专属派生色
-                    ring.Color(new Color(tint.r, tint.g, tint.b, 0.85f), new Color(tint.r, tint.g, tint.b, 0f))
-                        .Sized(0.59f * scale, 0.23f * scale);
+                    // 命中冲击环（扩张淡出，贴合目标体型，细环不遮视野）
+                    var ring = CombatFxCore.Spawn(CombatFxArt.Rings[0], pos, 0.09f, 0.35f, FxLayer.Top, 30);
+                    if (ring != null)
+                    {
+                        // v0.18.91：命中冲击环按帧宽归一化（世界宽=px×帧宽×size，px=0.09/帧宽17→1.53×size），
+                        // 目标 0.9→0.35 世界单位（≈1.5 倍单位宽扩散），原 1.7 世界单位偏大
+                        // v0.18.92：环色跟随异能专属派生色
+                        ring.Color(new Color(tint.r, tint.g, tint.b, 0.85f), new Color(tint.r, tint.g, tint.b, 0f))
+                            .Sized(0.59f * scale, 0.23f * scale);
+                    }
                 }
                 // v0.21.7 高品阶大招电影化（登神 11+ / 真神 13+）：短击停 + 慢动作 + 全屏爆炸波
                 // 纯表现层（HitStop/SlowMo/Shock 扩散环），不碰原版 AI；对应"神级对轰撕裂大地"世界观
-                int hitTier = Code.Data.CultivationData.GetRealmTier(self);
                 if (hitTier >= 13)
                 {
                     CombatFxHitStop.Request(pos, 0.08f);                      // 真神命中：更长击停

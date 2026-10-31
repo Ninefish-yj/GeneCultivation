@@ -501,6 +501,9 @@ namespace Code.Combat
             return count;
         }
 
+        private static float _lastQuakeReal;       // v0.25.83 震屏间隔门禁（真实时间）
+        private static float _lastQuakeIntensity; // v0.25.83 间隔内已震强度（更强才替换）
+
         /// <summary>相机震动（Quake）：按破坏力分级，只有进入镜头附近才震。</summary>
         public static void Quake(int force, Vector2 at)
         {
@@ -514,6 +517,19 @@ namespace Code.Combat
                     sp.y < -200f || sp.y > Screen.height + 200f) return;
                 float intensity = 0.1f + force * 0.14f;      // 0.1→0.66，重击才明显
                 float duration = 0.14f + force * 0.18f;      // 0.14→0.86s
+                // v0.25.83：0.45s 间隔门禁——群战/连招/多次地形破坏不再连续震屏；
+                // 间隔内仅当新震动更强才替换（保留重击震感，过滤小震刷屏）。
+                float now = UnityEngine.Time.realtimeSinceStartup;
+                if (now - _lastQuakeReal < 0.45f)
+                {
+                    if (intensity <= _lastQuakeIntensity) return;
+                    _lastQuakeIntensity = intensity;
+                    _lastQuakeReal = now;
+                    World.world.startShake(duration, 0.04f, intensity);
+                    return;
+                }
+                _lastQuakeReal = now;
+                _lastQuakeIntensity = intensity;
                 World.world.startShake(duration, 0.04f, intensity);
             }
             catch (Exception e)
