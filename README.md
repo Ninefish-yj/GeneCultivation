@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.13**
+- 当前版本：**v0.26.14**
 
 ---
 
@@ -85,6 +85,9 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.14 — 基因图标透明底替换 + 法典窗口去重
+- 35 张基因图标全部背景移除（透明底 PNG），替换 `GameResources/ui/gene_icons/` 原图（原素基因库区块删除后，图标仍被原版基因编辑器候选列表使用）
+- 修复《超能协定》法典窗口（Shift+P）标题栏与内容区重复显示"超能协定"的问题：删除内容区顶部重复标题，仅保留窗口标题栏
 ### v0.26.13 — 删除「原素基因库（35）」区块
 - 删除单位窗基因页签内整个「原素基因库（35）」区块（标题 + 35 行图标/编号/分组/位点/效果/解锁/描述明细）：移除两处 `DrawGeneLibrary` 调用与 `DrawGeneLibrary`/`MakeGeneRow`/`EffectText`/`EffectTypeName`/`UnlockTypeName`/`MakeFixedText` 方法及专用布局常量/配色（`GeneIconSize` 等、`EssenceColor`/`MechanismColor`），无死代码残留
 - 该区块为 v0.26.6「谱系表并入基因系统」的续命残留，按用户否决整删（被否决系统整体删除，不合并/不改名/不续命）
