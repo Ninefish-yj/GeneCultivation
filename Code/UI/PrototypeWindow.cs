@@ -936,16 +936,12 @@ namespace Code.UI
                 GUI.color = DSUITheme.AccentGold;
                 GUI.Label(new Rect(x, y, w - 210f, 26f), def.NameZh, _detailNameStyle);
                 GUI.color = Color.white;
-                // 品质徽章（超能等级 1凡~9神话；v0.18.61 起高档位≥6才随 zoom 展开显示）
+                // 品质徽章（超能等级 1凡~9神话；v0.25.100：9 档分色+深底白字，修复高品亮金底糊字）
                 int tier = PrototypeEvolution.GetTier(def);
-                Color tierColor = tier >= 5 ? new Color(1f, 0.82f, 0.35f, 1f)
-                    : tier == 4 ? new Color(0.95f, 0.62f, 0.35f, 1f)
-                    : tier == 3 ? new Color(0.68f, 0.50f, 0.90f, 1f)
-                    : tier == 2 ? new Color(0.50f, 0.75f, 0.90f, 1f)
-                    : new Color(0.55f, 0.55f, 0.60f, 1f);
+                Color tierColor = GetTierBadgeColor(tier);
                 GUI.color = tierColor;
                 GUI.DrawTexture(new Rect(x + w - 210f, y, 56f, 22f), _badgeRoundedTex != null ? _badgeRoundedTex : Texture2D.whiteTexture);
-                GUI.color = DSUITheme.TitleText;
+                GUI.color = Color.white;
                 GUI.Label(new Rect(x + w - 210f, y, 56f, 22f), TierNameText(tier), _badgeStyle);
                 GUI.color = Color.white;
                 DrawTagBadge(new Rect(x + w - 150f, y, 66f, 22f), def.MainTag, 1f);
@@ -1097,12 +1093,29 @@ namespace Code.UI
             GUI.color = Color.white;
         }
 
+        /// <summary>品质徽章底色：9 档分色 + 深色化（白字高对比；v0.25.100 取代高品统一亮金）</summary>
+        private static Color GetTierBadgeColor(int tier)
+        {
+            switch (tier)
+            {
+                case 9: return new Color(0.78f, 0.38f, 0.58f, 1f);   // SSS 神话 玫红紫
+                case 8: return new Color(0.80f, 0.46f, 0.34f, 1f);   // SS  红金
+                case 7: return new Color(0.78f, 0.62f, 0.26f, 1f);   // S   深金
+                case 6: return new Color(0.62f, 0.48f, 0.24f, 1f);   // A   暗金
+                case 5: return new Color(0.34f, 0.58f, 0.60f, 1f);   // B   青金
+                case 4: return new Color(0.50f, 0.42f, 0.70f, 1f);   // C   紫
+                case 3: return new Color(0.36f, 0.56f, 0.46f, 1f);   // D   绿
+                case 2: return new Color(0.38f, 0.50f, 0.74f, 1f);   // E   蓝
+                default: return new Color(0.42f, 0.42f, 0.46f, 1f);  // F   灰
+            }
+        }
+
         private void DrawTagBadge(Rect rect, PrototypeTag tag, float zoom)
         {
             if (rect.width < 8f || rect.height < 6f) return;
-            GUI.color = GetTagColor(tag) * new Color(0.55f, 0.55f, 0.55f, 1f);
+            GUI.color = GetTagColor(tag) * new Color(0.45f, 0.45f, 0.45f, 1f);
             GUI.DrawTexture(rect, _badgeRoundedTex != null ? _badgeRoundedTex : Texture2D.whiteTexture);
-            GUI.color = DSUITheme.TitleText;
+            GUI.color = Color.white;
             int fs = Mathf.Clamp(Mathf.RoundToInt(10 * Mathf.Max(0.8f, zoom)), 8, 12);
             GUIStyle st = _badgeStyles != null ? _badgeStyles[fs - 8] : _badgeStyle;
             GUI.Label(rect, PrototypeTags.GetName(tag), st);
