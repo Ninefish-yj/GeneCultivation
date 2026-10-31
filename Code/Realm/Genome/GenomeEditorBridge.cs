@@ -47,6 +47,9 @@ namespace Code.Realm.Genome
             if (!GenomeEditorSession.IsActive) return true;
             LastCreated = 0;
             LastError = "";
+            // v0.26.7：35 原素基因先注册进原版基因库——选择器按钮按库内条目创建，
+            // 注册后候选列表直接出现模组基因（可点选/可拖拽/带图标）
+            GeneLibraryRegistrar.EnsureRegistered();
             try
             {
                 var dict = AccessTools.Field(typeof(GeneEditor), "_dictionary_gene_buttons")

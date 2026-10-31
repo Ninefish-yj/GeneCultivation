@@ -3,9 +3,9 @@
 // 模组: 基因修炼 (GeneCultivation)
 // 职责: 基因（超能原素）定义 —— v0.26.0 重构：56 平铺能力 → 35 原素基因
 //
-// 结构（用户定稿：拆 2 条染色体 24+12）：
-//   链A「本质链」24 位点：22 本质原素 + 1 超能本源(链顶点 α) + 1 神创位(旧 gene_divine 见 Legacy)
-//   链B「机制链」12 位点：12 机制原素
+// 承载（v0.26.7 用户定稿：不设"链"结构，直接落原版染色体型别）：
+//   中型染色体 chromosome_medium（24 位点）：22 本质基因 + 1 超能本源 α + 1 神创封印位
+//   小型染色体 chromosome_small（18 位点）：12 机制基因（余 6 位点空置）
 //   组合：每个超能 = 1 本质 + 1 机制（22×12=264 组合；S3 允许同组合多超能，398 条靠 Tier/家族区分）
 //   id 段：gene_ess_* / gene_mech_* / gene_super_source（v0.26.0 不做旧兼容：旧 gene_* 一律作废）
 //
@@ -18,7 +18,7 @@ using Code.Realm;
 
 namespace Code
 {
-	/// <summary>基因（超能原素）定义表 —— v0.26.0：35 原素基因 / 2 条链</summary>
+	/// <summary>基因（超能原素）定义表 —— v0.26.0：35 原素基因（本质 22 + 本源 1 + 机制 12）</summary>
 	public static class ElementDef
 	{
 		/// <summary>基因序列信息（字段与 v0.25.x 完全一致，保证下游零改动）</summary>
@@ -40,20 +40,22 @@ namespace Code
 			public float[] EffectValues;
 			public GeneNodeType NodeType = GeneNodeType.Main;
 			public int Profile;   // v0.26.0：35 原素基因不再用 8 分类，保留字段供旧代码/神创基因兼容
-			public int Period;    // 链内位点序（链A 1..24 / 链B 1..12）
-			public int Group;     // v0.26.0：0=本质链(A) 1=机制链(B)
+			public int Period;    // 染色体内位点序（本质 1..23 / 机制 1..12）
+			public int Group;     // v0.26.7：0=本质基因 1=机制基因（本质→中型染色体 / 机制→小型染色体）
 			public bool UseAutoStats = false;
 		}
 
-		/// <summary>链A = 本质链（22 本质 + 本源），链B = 机制链（12 机制）</summary>
-		public const int ChainEssence = 0;
-		public const int ChainMechanism = 1;
-		public const int ChainEssenceSlots = 24;
-		public const int ChainMechanismSlots = 12;
+		/// <summary>本质组（0）= 中型染色体承载，机制组（1）= 小型染色体承载</summary>
+		public const int EssenceGroup = 0;
+		public const int MechanismGroup = 1;
+		/// <summary>中型染色体位点数（原版 chromosome_medium）</summary>
+		public const int EssenceLociCount = 24;
+		/// <summary>小型染色体位点数（原版 chromosome_small）</summary>
+		public const int MechanismLociCount = 18;
 
 		private static readonly ElementInfo[] _elements = new ElementInfo[]
 		{
-			// ===== 链A 本质链（22）：决定超能「是什么」 =====
+			// ===== 本质基因（22）：决定超能「是什么」 =====
 			new ElementInfo { Id = "gene_ess_fire", NameZh = "火", NameEn = "Fire", Symbol = "火", DescZh = "ESS-01 火：烈焰符文球的显现。", DescEn = "ESS-01 Fire: the manifestation of 烈焰符文球.", UnlockType = GeneUnlockType.CombatDefense, UnlockParam = 8f, UnlockHintZh = "在战斗坚守条件下显现", UnlockHintEn = "Manifests under combat defense", EffectType = GeneEffectType.SpecialAbility, EffectValue = 4f, Profile = 0, Period = 1, Group = 0, UseAutoStats = false },
 			new ElementInfo { Id = "gene_ess_water", NameZh = "水", NameEn = "Water", Symbol = "水", DescZh = "ESS-02 水：水滴波纹环的显现。", DescEn = "ESS-02 Water: the manifestation of 水滴波纹环.", UnlockType = GeneUnlockType.EnergyThreshold, UnlockParam = 10f, UnlockHintZh = "在能量阈值条件下显现", UnlockHintEn = "Manifests under energy threshold", EffectType = GeneEffectType.SpecialAbility, EffectValue = 4f, Profile = 0, Period = 2, Group = 0, UseAutoStats = false },
 			new ElementInfo { Id = "gene_ess_wind", NameZh = "风", NameEn = "Wind", Symbol = "风", DescZh = "ESS-03 风：风翼流光的显现。", DescEn = "ESS-03 Wind: the manifestation of 风翼流光.", UnlockType = GeneUnlockType.AbilityUses, UnlockParam = 12f, UnlockHintZh = "在超能施放条件下显现", UnlockHintEn = "Manifests under ability usage", EffectType = GeneEffectType.SpecialAbility, EffectValue = 4f, Profile = 0, Period = 3, Group = 0, UseAutoStats = false },
@@ -76,10 +78,10 @@ namespace Code
 			new ElementInfo { Id = "gene_ess_fate", NameZh = "命运", NameEn = "Fate", Symbol = "命运", DescZh = "ESS-20 命运：命运之线球的显现。", DescEn = "ESS-20 Fate: the manifestation of 命运之线球.", UnlockType = GeneUnlockType.DomainMaintain, UnlockParam = 46f, UnlockHintZh = "在领域维持条件下显现", UnlockHintEn = "Manifests under domain maintenance", EffectType = GeneEffectType.SpecialAbility, EffectValue = 4f, Profile = 0, Period = 20, Group = 0, UseAutoStats = false },
 			new ElementInfo { Id = "gene_ess_summon", NameZh = "召唤", NameEn = "Summon", Symbol = "召唤", DescZh = "ESS-21 召唤：召唤法阵的显现。", DescEn = "ESS-21 Summon: the manifestation of 召唤法阵.", UnlockType = GeneUnlockType.AbilityUses, UnlockParam = 48f, UnlockHintZh = "在超能施放条件下显现", UnlockHintEn = "Manifests under ability usage", EffectType = GeneEffectType.SpecialAbility, EffectValue = 4f, Profile = 0, Period = 21, Group = 0, UseAutoStats = false },
 			new ElementInfo { Id = "gene_ess_fortify", NameZh = "强化", NameEn = "Fortify", Symbol = "强化", DescZh = "ESS-22 强化：装甲符文的显现。", DescEn = "ESS-22 Fortify: the manifestation of 装甲符文.", UnlockType = GeneUnlockType.LowCorruption, UnlockParam = 50f, UnlockHintZh = "在低失控条件下显现", UnlockHintEn = "Manifests under low turbulence", EffectType = GeneEffectType.SpecialAbility, EffectValue = 4f, Profile = 0, Period = 22, Group = 0, UseAutoStats = false },
-			// ===== 链A 顶点：超能本源 α（不可主动获得） =====
+			// ===== 本质组顶点：超能本源 α（不可主动获得） =====
 			new ElementInfo { Id = "gene_super_source", NameZh = "超能本源", NameEn = "Superpower Source", Symbol = "超能本源", DescZh = "SRC-α 超能本源：链顶点 α的显现。", DescEn = "SRC-α Superpower Source: the manifestation of 链顶点 α.", UnlockType = GeneUnlockType.SourceUnknown, UnlockParam = 60f, UnlockHintZh = "在本源条件下显现", UnlockHintEn = "Manifests under source", EffectType = GeneEffectType.SpecialAbility, EffectValue = 0f, Profile = 0, Period = 23, Group = 0, UseAutoStats = false },
 
-			// ===== 链B 机制链（12）：决定超能「怎么作用」 =====
+			// ===== 机制基因（12）：决定超能「怎么作用」 =====
 			// 6 档强度（显形→顶点，对应既有 ExpressionLevel 0..5）留给 P3 表达层：
 			//   击 = 6/8/10/12/14/16；其余 11 个机制 = 5/6.5/8/9.5/11/12.5（此处 EffectValue 存第 1 档基准值）
 			new ElementInfo { Id = "gene_mech_strike", NameZh = "击", NameEn = "Strike", Symbol = "击", DescZh = "MCH-01 击：交叉疾刃的显现。", DescEn = "MCH-01 Strike: the manifestation of 交叉疾刃.", UnlockType = GeneUnlockType.CombatKills, UnlockParam = 6f, UnlockHintZh = "在战斗击破条件下显现", UnlockHintEn = "Manifests under combat kills", EffectType = GeneEffectType.AttackBonus, EffectValue = 6f, Profile = 0, Period = 1, Group = 1, UseAutoStats = false, EffectValues = new float[] { 6f, 8f, 10f, 12f, 14f, 16f } },
@@ -96,17 +98,17 @@ namespace Code
 			new ElementInfo { Id = "gene_mech_domain", NameZh = "域", NameEn = "Domain", Symbol = "域", DescZh = "MCH-12 域：领域光圈的显现。", DescEn = "MCH-12 Domain: the manifestation of 领域光圈.", UnlockType = GeneUnlockType.DomainMaintain, UnlockParam = 28f, UnlockHintZh = "在领域维持条件下显现", UnlockHintEn = "Manifests under domain maintenance", EffectType = GeneEffectType.SpecialAbility, EffectValue = 5f, Profile = 0, Period = 12, Group = 1, UseAutoStats = false, EffectValues = new float[] { 5f, 6.5f, 8f, 9.5f, 11f, 12.5f } },
 		};
 
-		/// <summary>全部基因（数组顺序 = 链A 1..23 → 链B 1..12）</summary>
+		/// <summary>全部基因（数组顺序 = 本质 1..23 → 机制 1..12）</summary>
 		public static IReadOnlyList<ElementInfo> AllElements => _elements;
 
 		/// <summary>基因总数（35）</summary>
 		public static int Count => _elements.Length;
 
-		/// <summary>基因序数：链A 1..24，链B 25..36（链A 末位 24 = 神创位）</summary>
+		/// <summary>基因序数：本质 1..24，机制 25..36（本质末位 24 = 神创封印位）</summary>
 		public static int GetNumber(ElementInfo elem)
 		{
 			if (elem == null) return 0;
-			return elem.Group == ChainEssence ? elem.Period : ChainEssenceSlots + elem.Period;
+			return elem.Group == EssenceGroup ? elem.Period : EssenceLociCount + elem.Period;
 		}
 
 		/// <summary>按 id 取基因：先查 35 原素基因，再回退旧表（v0.25.x 旧档 id 不报空）</summary>

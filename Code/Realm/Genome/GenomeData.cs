@@ -20,8 +20,9 @@ namespace Code.Realm.Genome
         public const string GC_GENOME = "gc_genome";
         public const string GC_GENOME_META = "gc_genome_meta";
         public const string GC_GENOME_VERSION = "gc_genome_version";
-        /// <summary>迁移版本：1=初始（仅 ds_gene_unlocked 源，v0.22.0）；2=业务源+图谱源合并（v0.22.1，version=1 触发重迁）</summary>
-        public const string CURRENT_VERSION = "2";
+        /// <summary>迁移版本：1=初始（仅 ds_gene_unlocked 源，v0.22.0）；2=业务源+图谱源合并（v0.22.1）；
+        /// 3=v0.26.7 原版染色体型别承载（本质→medium 24 位点 / 机制→small 18 位点，旧 12 位点布局重建）</summary>
+        public const string CURRENT_VERSION = "3";
 
         /// <summary>惰性初始化：无版本标记则迁移旧档；已初始化直接返回（幂等）</summary>
         public static void EnsureInitialized(Actor actor)

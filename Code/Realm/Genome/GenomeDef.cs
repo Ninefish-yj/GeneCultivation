@@ -1,11 +1,12 @@
 // ============================================================
 // 文件: GenomeDef.cs
 // 模组: 基因修炼 (GeneCultivation)
-// 职责: P1 数据层配置表——染色体规格 / 解锁节奏 / 编码上限
+// 职责: P1 数据层配置表——染色体型别 / 编码上限 / 表达层级范围
 // 数值来源（硬约束：不发明新数值，全部出自设计文档/原版/现有体系）：
 //   - 染色体类型 b/m/s：原版 chromosome_big/medium/small（§4.2 P0 定稿，只引用原版类型）
 //   - 位点列数 6：原版惯例（§4.1，Chromosome.cs _columns = amount_loci / 6）
-//   - 解锁节奏：§4.4 设计表（1-4阶=1条 / 5-8阶=2条 / 9-12阶=3条 / 13阶=4条本源染色体）
+//   - 承载（v0.26.7）：固定 2 条原版染色体（本质→medium 24 位点 / 机制→small 18 位点），见 GenomeLayout；
+//     旧"按境界解锁染色体条数"的扩容节奏已废弃（不再新开染色体）
 //   - 编码上限：§5.2（位点 ≤64、条数 ≤8）
 //   - 表达层级 0-5：现有 GeneExpressionSystem（沉默/低/中/高/过/突变）
 // 填点阈值：按 §4.3 属 P2（GenomeCultivationProgress 接入，按境界配置表，不做固定 2.2）
@@ -33,21 +34,6 @@ namespace Code.Realm.Genome
             foreach (var kv in VanillaChromosomeType)
                 if (kv.Value == vanillaType) return kv.Key;
             return "m";
-        }
-
-        /// <summary>
-        /// 境界 → 可解锁染色体条数（§4.4 设计表，与 13 阶对应）：
-        ///   1-4 阶（单基因表达阶段）→ 1 条
-        ///   5-8 阶（染色体整体表达）→ 2 条
-        ///   9-12 阶（多染色体协同）→ 3 条
-        ///   13 阶（极致表达）→ 4 条（本源染色体）
-        /// </summary>
-        public static int GetUnlockCountForTier(int tier)
-        {
-            if (tier >= 13) return 4;
-            if (tier >= 9) return 3;
-            if (tier >= 5) return 2;
-            return 1;
         }
 
         /// <summary>编码健壮性上限（§5.2）：单条染色体位点数上限</summary>

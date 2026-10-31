@@ -291,6 +291,9 @@ namespace Code
             
             // 修剪溢出的高阶单位（两者结合方案：超过软上限时杀掉最弱小的）
             Realm.RealmJudge.TrimTierOverflow();
+            // v0.26.7：35 原素基因注册进原版基因库（此时 AssetManager 已初始化；
+            // 读档时若亚种核里出现过模组基因 id，也能在库内查到，避免 null 基因）
+            try { Code.Realm.Genome.GeneLibraryRegistrar.EnsureRegistered(); } catch { }
             DSDebug.Verbose("[基因修炼] 世界加载完成");
         }
 

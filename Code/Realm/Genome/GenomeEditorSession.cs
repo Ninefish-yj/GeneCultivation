@@ -108,22 +108,27 @@ namespace Code.Realm.Genome
                       (CurrentNucleus != null ? CurrentNucleus.chromosomes.Count : 0));
         }
 
-        /// <summary>调试示例基因组：1 条 medium 染色体，位点填真实模组基因 id（代理渲染）</summary>
+        /// <summary>调试示例基因组：按规范布局（本质 medium / 机制 small）填前若干个真实模组基因</summary>
         private static Nucleus BuildDebugNucleus()
         {
             var nucleus = new Nucleus();
-            var chrom = new GenomeChromosome("m");
             var all = ElementDef.AllElements;
-            int fill = Math.Min(6, all != null ? all.Count : 0);
-            for (int i = 0; i < 12; i++)
+            if (all == null) return nucleus;
+
+            var essence = GenomeLayout.CreateChromosome(ElementDef.EssenceGroup);
+            var mechanism = GenomeLayout.CreateChromosome(ElementDef.MechanismGroup);
+            foreach (var info in all)
             {
-                if (i < fill && all != null && i < all.Count)
-                    chrom.Loci.Add(new LocusSlot(all[i].Id, (i % 3) + 1));
-                else
-                    chrom.Loci.Add(LocusSlot.Empty());
+                var carrier = info.Group == ElementDef.EssenceGroup ? essence : mechanism;
+                int idx = GenomeLayout.CanonicalLocusOf(info);
+                if (idx < 0 || idx >= carrier.Loci.Count || !carrier.Loci[idx].IsEmpty) continue;
+                carrier.Loci[idx] = new LocusSlot(info.Id, (idx % 3) + 1);
             }
-            var vc = chrom.ToVanillaChromosome();
-            if (vc != null) nucleus.addChromosome(vc);
+
+            var vc1 = essence.ToVanillaChromosome();
+            if (vc1 != null) nucleus.addChromosome(vc1);
+            var vc2 = mechanism.ToVanillaChromosome();
+            if (vc2 != null) nucleus.addChromosome(vc2);
             return nucleus;
         }
 

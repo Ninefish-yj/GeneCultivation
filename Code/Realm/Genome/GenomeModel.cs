@@ -137,6 +137,8 @@ namespace Code.Realm.Genome
             if (string.IsNullOrEmpty(geneId)) return null;
             try
             {
+                // v0.26.7：先确保原素基因已注册——注册后同 id 直查命中真正的模组基因（图标/名称正确）
+                GeneLibraryRegistrar.EnsureRegistered();
                 var lib = AssetManager.gene_library;
                 if (lib == null || lib.list == null) return null;
 

@@ -7,8 +7,8 @@
 //   - 进度：存 actor.data 浮点键 gc_fill_progress（§4.3 定稿）
 //   - 阈值：填满 1 格 = 当前境界年修炼产出 × 基准年数 × (1 + 0.2 × 已填格数)
 //     ——"一个更比一个难"（用户确认）：同一条染色体内逐格递增难度
-//   - 挂载：取下一个待挂基因（激活未入位点）→ 软分桶入位点（GenomeEffects.TryMountGene）
-//   - 开新染色体：当前染色体位点全满 + 境界允许（§4.4 解锁节奏）→ 默认 medium 新染色体
+//   - 挂载：取下一个待挂基因（激活未入位点）→ 按分组落到对应原版染色体（GenomeEffects.TryMountGene）
+//   - 承载（v0.26.7）：固定 2 条原版染色体（本质 medium 24 位点 / 机制 small 18 位点），不再新开染色体
 // 校准注记：基准年数 3、递增率 0.2 为默认参数（代码常量，标注可校准，不写死进规约）
 // ============================================================
 
@@ -76,36 +76,14 @@ namespace Code.Realm.Genome
             SaveProgress(actor, progress);
         }
 
-        /// <summary>挂载下一个待挂基因；位点满且境界允许则开新染色体后继续</summary>
+        /// <summary>挂载下一个待挂基因（承载固定 2 条原版染色体，位点不足见 GenomeLayout）</summary>
         private static bool MountNextPending(Actor actor)
         {
             var pending = GenomeEffects.GetPendingGeneIds(actor);
             if (pending.Count == 0) return false;
 
             string geneId = pending[0];
-            if (GenomeEffects.TryMountGene(actor, geneId)) return true;
-
-            // 位点满：境界允许则开新染色体（§4.4 解锁节奏）
-            if (!GenomeEffects.HasFreeLocus(actor))
-            {
-                int current = GenomeEffects.GetChromosomeCount(actor);
-                int tier = CultivationData.GetRealmTier(actor);
-                if (current >= GenomeDef.MaxChromosomeCount) return false;
-                if (current >= GenomeDef.GetUnlockCountForTier(tier)) return false;   // 境界未允许
-                if (!AddNewChromosome(actor)) return false;
-                return GenomeEffects.TryMountGene(actor, geneId);
-            }
-            return false;
-        }
-
-        private static bool AddNewChromosome(Actor actor)
-        {
-            var chromosomes = GenomeData.GetChromosomes(actor);
-            var next = new GenomeChromosome("m");   // 新染色体默认 medium（P0 已验证 12 位点）
-            for (int i = 0; i < 12; i++) next.Loci.Add(LocusSlot.Empty());
-            chromosomes.Add(next);
-            GenomeData.SaveChromosomes(actor, chromosomes);
-            return true;
+            return GenomeEffects.TryMountGene(actor, geneId);
         }
 
         private static void SaveProgress(Actor actor, float value)

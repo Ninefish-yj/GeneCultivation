@@ -7,7 +7,8 @@
 //     → 突破判定/效果聚合语义与迁移前完全一致（关卡：同单位同境界同结果）
 //   - 表达层级：位点优先（LocusSlot.ExprLevel，迁移时搬入），回退旧键（待挂基因）
 //   - 写入：双写（位点更新 + 旧键），旧 API 调用方兼容垫片（P4 退役前不删旧键）
-//   - 挂载：软分桶（位点索引 → 目标 Group：i*8/12；同组桶优先，兜底任意空位点）
+//   - 落位（v0.26.7）：本质基因 → chromosome_medium、机制基因 → chromosome_small，
+//     位点 = 基因 Period - 1（原版染色体型别承载，不设"链"结构，见 GenomeLayout）
 // ============================================================
 
 using System.Collections.Generic;
@@ -141,18 +142,11 @@ namespace Code.Realm.Genome
             return result;
         }
 
-        // ---------- 软分桶挂载（P2 对照表确认：按 Group 分桶挂载，位点自由排布） ----------
-
-        /// <summary>位点索引 → 目标 Group（8 组均分映射 12 位点：i*8/12 → 0,0,1,1,2,3,3,4,5,5,6,7）</summary>
-        public static int TargetGroupForIndex(int index, int lociCount)
-        {
-            if (lociCount <= 0) return 0;
-            return System.Math.Min(7, index * 8 / lociCount);
-        }
+        // ---------- 落位（v0.26.7：按基因分组落到对应原版染色体，位点=Period） ----------
 
         /// <summary>
-        /// 软分桶挂载：把 geneId 挂到第一条有该 Group 桶/空位的染色体。
-        /// 优先落位本 Group 桶（位点目标 Group == 基因 Group），桶满兜底任意空位点。
+        /// 落位：本质基因进 medium 条、机制基因进 small 条，优先规范位点（Period-1），
+        /// 该位点被占则取本组下一个空位；本组满则退回另一条的空位（不再新开染色体）。
         /// </summary>
         public static bool TryMountGene(Actor actor, string geneId)
         {
@@ -161,36 +155,46 @@ namespace Code.Realm.Genome
             if (chromosomes == null || chromosomes.Count == 0) return false;
 
             var info = ElementDef.GetById(geneId);
-            int group = info != null ? info.Group : 0;
+            int group = info != null ? info.Group : ElementDef.EssenceGroup;
+            var carrier = GenomeLayout.FindCarrier(chromosomes, GenomeLayout.TypeCodeOfGroup(group));
 
-            bool saved = false;
+            if (carrier != null && TryPlaceOn(carrier, info, geneId))
+            {
+                GenomeData.SaveChromosomes(actor, chromosomes);
+                return true;
+            }
+
+            // 本组承载条缺失或已满：退回任意染色体空位（保底不丢基因）
             foreach (var c in chromosomes)
             {
-                if (c == null || c.Loci == null) continue;
-                int lociCount = c.Loci.Count;
-                // 1) 本 Group 桶第一个空位点
-                for (int i = 0; i < lociCount; i++)
-                {
-                    if (c.Loci[i].IsEmpty && TargetGroupForIndex(i, lociCount) == group)
-                    {
-                        c.Loci[i] = new LocusSlot(geneId, 0);
-                        saved = true; break;
-                    }
-                }
-                if (saved) break;
-                // 2) 兜底任意空位点
-                for (int i = 0; i < lociCount; i++)
-                {
-                    if (c.Loci[i].IsEmpty)
-                    {
-                        c.Loci[i] = new LocusSlot(geneId, 0);
-                        saved = true; break;
-                    }
-                }
-                if (saved) break;
+                if (c == null || !TryPlaceOn(c, null, geneId)) continue;
+                GenomeData.SaveChromosomes(actor, chromosomes);
+                return true;
             }
-            if (saved) GenomeData.SaveChromosomes(actor, chromosomes);
-            return saved;
+            return false;
+        }
+
+        /// <summary>在指定染色体上落位：规范位点 → 第一个空位</summary>
+        private static bool TryPlaceOn(GenomeChromosome chromosome, ElementDef.ElementInfo info, string geneId)
+        {
+            if (chromosome == null || chromosome.Loci == null || chromosome.Loci.Count == 0) return false;
+
+            if (info != null)
+            {
+                int canonical = GenomeLayout.CanonicalLocusOf(info);
+                if (canonical >= 0 && canonical < chromosome.Loci.Count && chromosome.Loci[canonical].IsEmpty)
+                {
+                    chromosome.Loci[canonical] = new LocusSlot(geneId, 0);
+                    return true;
+                }
+            }
+            for (int i = 0; i < chromosome.Loci.Count; i++)
+            {
+                if (!chromosome.Loci[i].IsEmpty) continue;
+                chromosome.Loci[i] = new LocusSlot(geneId, 0);
+                return true;
+            }
+            return false;
         }
 
         /// <summary>基因是否已在位点（挂载完成）</summary>

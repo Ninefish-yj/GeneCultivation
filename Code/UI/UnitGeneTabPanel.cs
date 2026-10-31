@@ -72,7 +72,7 @@ namespace Code.UI
         public static readonly Color HintColor = new Color(0.5f, 0.5f, 0.5f);
         public static readonly Color HintAltColor = new Color(0.5f, 0.55f, 0.5f);
         public static readonly Color DescColor = new Color(0.62f, 0.66f, 0.72f);
-        // 基因链配色（与原谱系表一致：本质=金、机制=浅蓝）
+        // 原素配色（本质=金 / 机制=浅蓝；仅区分基因分组）
         public static readonly Color EssenceColor = new Color(0.95f, 0.85f, 0.5f);
         public static readonly Color MechanismColor = new Color(0.62f, 0.82f, 1f);
         public static readonly Color DividerColor = new Color(1f, 1f, 1f, 0.12f);
@@ -192,7 +192,7 @@ namespace Code.UI
             // VLG(padding bottom 10, spacing 2.6, UpperCenter, childControlWidth=false,
             // childControlHeight=true, forceExpandWidth=false, forceExpandHeight=true) + CSF(v=Preferred)；
             // 由它向 tab 元素（content_gene_editor）要 preferred 高。CSF 在占位元素上自身没有
-            // ILayoutElement → preferred=0 → 克隆体高 0（v0.25.73 就是此处断链）。
+            // ILayoutElement → preferred=0 → 克隆体高 0（v0.25.73 克隆体高 0 的根因）。
             // 改成同款 VLG 后：el 保持预制体 210 宽（ctlW=false 居中），高度=el 自身 VLG preferred。
             ContentSizeFitter fitter = go.AddComponent<ContentSizeFitter>();
             fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
@@ -385,7 +385,7 @@ namespace Code.UI
         // ---------- v0.26.6：原素基因库（谱系表并入基因系统） ----------
 
         /// <summary>
-        /// 35 原素基因全量展示（编号 / 链 / 位点 / 效果类型+数值 / 解锁条件 / 描述 / 图标）。
+        /// 35 原素基因全量展示（编号 / 分组 / 位点 / 效果类型+数值 / 解锁条件 / 描述 / 图标）。
         /// 纯视图：只读 ElementDef + GeneIconCache，不写任何数值。
         /// </summary>
         private static void DrawGeneLibrary(bool en)
@@ -394,8 +394,8 @@ namespace Code.UI
             MakeText("lib_head", en ? "ESSENCE GENE LIBRARY (35)" : "原素基因库（35）",
                 UnitGeneTabLayout.HeadFont, FontStyle.Bold, UnitGeneTabLayout.TitleColor, TextAnchor.MiddleLeft);
             MakeText("lib_hint", en
-                    ? "Chain A · Essence (WHAT) · Chain B · Mechanism (HOW)"
-                    : "链A 本质（决定超能是什么）· 链B 机制（决定怎么作用）",
+                    ? "Essence 22 + Source 1 (medium chromosome) · Mechanism 12 (small chromosome)"
+                    : "本质 22 + 本源 1（中型染色体）· 机制 12（小型染色体）",
                 UnitGeneTabLayout.HintFont, FontStyle.Normal, UnitGeneTabLayout.HintColor, TextAnchor.MiddleLeft);
 
             IReadOnlyList<ElementDef.ElementInfo> all = ElementDef.AllElements;
@@ -405,10 +405,10 @@ namespace Code.UI
         private static void MakeGeneRow(ElementDef.ElementInfo e, bool en)
         {
             int number = ElementDef.GetNumber(e);
-            bool essence = e.Group == ElementDef.ChainEssence;
-            Color chainColor = essence ? UnitGeneTabLayout.EssenceColor : UnitGeneTabLayout.MechanismColor;
+            bool essence = e.Group == ElementDef.EssenceGroup;
+            Color groupColor = essence ? UnitGeneTabLayout.EssenceColor : UnitGeneTabLayout.MechanismColor;
 
-            // 行1：图标 + 编号/名称/链/位点
+            // 行1：图标 + 编号/名称/分组/位点
             RectTransform row = AddElement<RectTransform>("lib_" + number,
                 UnitGeneTabLayout.GeneTitleHeight, UnitGeneTabLayout.GeneTitleHeight);
             HorizontalLayoutGroup hlg = row.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -437,9 +437,9 @@ namespace Code.UI
 
             Text title = CreateText(row, "t",
                 "[" + number + "] " + (en ? e.NameEn : e.NameZh) + " · "
-                    + (essence ? (en ? "Chain A" : "本质链") : (en ? "Chain B" : "机制链"))
+                    + (essence ? (en ? "Essence" : "本质") : (en ? "Mechanism" : "机制"))
                     + (en ? " #" : "·位点") + e.Period,
-                UnitGeneTabLayout.BodyFont, TextAnchor.MiddleLeft, chainColor);
+                UnitGeneTabLayout.BodyFont, TextAnchor.MiddleLeft, groupColor);
             title.fontStyle = FontStyle.Bold;
             title.verticalOverflow = VerticalWrapMode.Truncate;
             LayoutElement titleLe = title.gameObject.AddComponent<LayoutElement>();
