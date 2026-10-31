@@ -25,6 +25,7 @@ namespace Code
     {
         private static DebugPanel _debugPanel;
         private static AbilityCodexPanel _divinePanel;
+        private static Code.UI.PactCodexWindow _pactCodexPanel;
         private static AnnualTickDriver _tickDriver;
         private static Harmony _harmony;
 
@@ -181,6 +182,11 @@ namespace Code
             GameObject divineObj = new GameObject("[GeneCultivation] DivineLibrary");
             UnityEngine.Object.DontDestroyOnLoad(divineObj);
             _divinePanel = divineObj.AddComponent<AbilityCodexPanel>();
+
+            // 4.0.0 启动《超能协定》法典窗口（Shift+P切换显示，独立于图鉴；v0.26.8 从图鉴第2页签迁出）
+            GameObject pactObj = new GameObject("[GeneCultivation] PactCodex");
+            UnityEngine.Object.DontDestroyOnLoad(pactObj);
+            _pactCodexPanel = pactObj.AddComponent<Code.UI.PactCodexWindow>();
 
             // 4.0.1 基因图谱弹窗已移除（v0.25.29：用户否决，页签路径取代）
 
@@ -339,5 +345,6 @@ namespace Code
         }
     }
 }
+
 
 
