@@ -199,12 +199,12 @@ namespace Code.Realm
                 position.x += actor.is_looking_left ? -3f : 3f;
             }
 
-            // 领域展开：范围技能（Scale≥2）释放时加符文法阵演出
+            // 领域展开：范围技能（Scale≥2）释放时加符文法阵演出（v0.26.18 半径 ×2 = 范围圈放大 1 倍）
             try
             {
                 if (config.Scale >= 2f)
                 {
-                    CombatFxDirector.DomainCircle(position, config.Scale,
+                    CombatFxDirector.DomainCircle(position, config.Scale * 2f,
                         new Color(0.55f, 0.62f, 1f));
                 }
             }
@@ -247,9 +247,9 @@ namespace Code.Realm
                 p.Fps = 1f / config.FrameInterval;
                 p.Loop = config.Loop;
 
-                // 尺寸：config.Scale = 期望世界宽
+                // 尺寸：config.Scale = 期望世界宽；v0.26.18 放大 1 倍（×2）
                 float aspect = sprites[0].rect.height / Mathf.Max(0.0001f, sprites[0].rect.width);
-                p.Sized(config.Scale, config.Scale * aspect);
+                p.Sized(config.Scale * 2f, config.Scale * 2f * aspect);
 
                 // 专属色 + 透明度分级（大范围更透明）
                 string tintKey = config.AnimationPath.StartsWith("skill/")
