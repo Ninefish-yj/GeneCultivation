@@ -28,37 +28,72 @@ namespace Code.UI
 
         private static RectTransform _panel;
         private static Text[] _rows = new Text[3];
+        /// <summary>v0.26.22：只有单位窗的「基因」页签处于激活态时才显示（用户要求：别的位置不要露）</summary>
+        private static bool _tabActive;
 
         [HarmonyLib.HarmonyPostfix]
         public static void Postfix(UnitWindow __instance)
         {
             try
             {
-                Actor actor = UnitWindowIntegration.GetUnitActor(__instance);
-                if (actor == null || !actor.isAlive() || Data.CultivationData.GetRealmTier(actor) <= 0)
+                if (!_tabActive)
                 {
                     Hide();
                     return;
                 }
-                var avatar = GetAvatar(__instance);
-                if (avatar == null)
-                {
-                    Hide();
-                    return;
-                }
-                EnsurePanel(avatar.transform);
-                if (_panel == null)
-                {
-                    Hide();
-                    return;
-                }
-                _panel.gameObject.SetActive(true);
-                Refresh(actor);
+                Show(__instance);
             }
             catch (Exception e)
             {
                 DSDebug.Warning("[GeneCultivation] 头像加成面板异常: " + e.Message);
             }
+        }
+
+        /// <summary>
+        /// 页签激活态同步（由 UnitGeneTab.Refresh 调用）：只有「基因」页签激活才显示。
+        /// 换单位/切页签/关窗都会走到这里，保证面板不会在其它页签残留。
+        /// </summary>
+        public static void SetTabActive(UnitWindow window, bool active)
+        {
+            _tabActive = active;
+            try
+            {
+                if (!active)
+                {
+                    Hide();
+                    return;
+                }
+                Show(window);
+            }
+            catch (Exception e)
+            {
+                DSDebug.Warning("[GeneCultivation] 头像加成面板页签同步异常: " + e.Message);
+            }
+        }
+
+        /// <summary>建/复用面板并刷新三行（调用方负责页签门禁）</summary>
+        private static void Show(UnitWindow window)
+        {
+            Actor actor = UnitWindowIntegration.GetUnitActor(window);
+            if (actor == null || !actor.isAlive() || Data.CultivationData.GetRealmTier(actor) <= 0)
+            {
+                Hide();
+                return;
+            }
+            var avatar = GetAvatar(window);
+            if (avatar == null)
+            {
+                Hide();
+                return;
+            }
+            EnsurePanel(avatar.transform);
+            if (_panel == null)
+            {
+                Hide();
+                return;
+            }
+            _panel.gameObject.SetActive(true);
+            Refresh(actor);
         }
 
         /// <summary>反射取原版头像元素（UiUnitAvatarElement，私有字段）</summary>
@@ -182,6 +217,27 @@ namespace Code.UI
         private static void Hide()
         {
             if (_panel != null) _panel.gameObject.SetActive(false);
+        }
+    }
+
+    /// <summary>
+    /// v0.26.22：页签切换钩子——切到别的页签立刻收起头像加成面板。
+    /// 只靠 showStatsRows/Refresh 无法感知"切走页签"（它们只在开窗/换单位时触发）。
+    /// </summary>
+    [HarmonyLib.HarmonyPatch(typeof(WindowMetaTabButtonsContainer), "startTabAction")]
+    public static class UnitAvatarBoostPanelTabSyncPatch
+    {
+        [HarmonyLib.HarmonyPostfix]
+        public static void Postfix(WindowMetaTabButtonsContainer __instance, WindowMetaTab pTab)
+        {
+            try
+            {
+                if (__instance == null) return;
+                var window = __instance.GetComponentInParent<UnitWindow>();
+                if (window == null) return;
+                UnitAvatarBoostPanel.SetTabActive(window, pTab != null && pTab.name == UnitGeneTab.TabName);
+            }
+            catch { }
         }
     }
 }

@@ -77,6 +77,7 @@ namespace Code.UI
                     // 预期分支：窗口未完成页签初始化——静默
                     Code.Core.DSDebug.Verbose("[GeneCultivation][UnitGeneTab] scroll 或 tabs 未就绪，隐藏页签");
                     Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] scroll/tabs未就绪";
+                    UnitAvatarBoostPanel.SetTabActive(window, false);
                     UnitGeneTabPanel.Hide();
                     return;
                 }
@@ -85,6 +86,7 @@ namespace Code.UI
                 {
                     Code.Core.DSDebug.Verbose("[GeneCultivation][UnitGeneTab] 无存活单位（ShouldShowEntry=false），隐藏页签");
                     Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] ShouldShowEntry=false";
+                    UnitAvatarBoostPanel.SetTabActive(window, false);
                     HideTab(scroll);
                     return;
                 }
@@ -95,6 +97,7 @@ namespace Code.UI
                     // 预期分支：无可克隆页签源（原版 UI 结构异常）——静默
                     Code.Core.DSDebug.Verbose("[GeneCultivation][UnitGeneTab] EnsureTab 返回 null（无可克隆页签源），静默");
                     Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] EnsureTab=null(无克隆源)";
+                    UnitAvatarBoostPanel.SetTabActive(window, false);
                     return;
                 }
                 Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] 页签就绪 onTab=" + (scroll.tabs.isActiveTab(tab) ? "Y" : "N");
@@ -105,6 +108,8 @@ namespace Code.UI
                 tab.gameObject.SetActive(true);
                 SetTabVisible(tab, true);
                 bool onTab = scroll.tabs.isActiveTab(tab);
+                // v0.26.22：头像旁加成面板只在「基因」页签显示（其它页签/换单位一律收起）
+                UnitAvatarBoostPanel.SetTabActive(window, onTab);
                 UnitGeneTabPanel.Ensure(window, tab, scroll);
                 // 懒渲染：仅当前激活页签是"基因"时才重建内容
                 UnitGeneTabPanel.ShowForActor(UnitWindowIntegration.GetUnitActor(window), onTab);

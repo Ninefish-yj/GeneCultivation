@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.21**
+- 当前版本：**v0.26.22**
 
 ---
 
@@ -85,6 +85,14 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.22 — 头像旁基因加成面板只在「基因」页签显示
+
+- **问题（用户指出）**：单位窗口头像右侧的三行基因加成小面板（v0.26.16）在**任何页签**都显示，位置不对
+- **修复**：面板增加页签门禁 `UnitAvatarBoostPanel.SetTabActive(window, active)`
+  - `UnitGeneTab.Refresh` 算出 `scroll.tabs.isActiveTab(基因页签)` 后同步给面板；没有 scroll/tabs、无存活单位、页签创建失败等早退分支一律先收起
+  - 新增 `WindowMetaTabButtonsContainer.startTabAction` 的 Postfix（`UnitAvatarBoostPanelTabSyncPatch`）——**切走页签立刻收起**（`showStatsRows/Refresh` 只在开窗/换单位时触发，感知不到切换）
+  - 面板默认 `_tabActive = false`：打开单位窗时不再先闪一下
+- `dotnet build` 0 error（仅既有 2 条 CS0169/CS0414 基线 warning）
 ### v0.26.21 — 修「基因落位即零加成」（表达层级默认 0=沉默 ×0）
 
 - **现象**：单位已经有基因、甚至已经进了染色体位点，属性加成面板仍然全空；容易误判成"基因没接加成"
