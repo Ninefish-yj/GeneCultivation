@@ -584,8 +584,16 @@ namespace Code.Combat.Fx
             return (min <= 1.5f || d <= 2.2f) ? 1f : 0f;
         }
 
-        /// <summary>符文法阵环：粗环 + 圆周 12 刻度（领域展开）。</summary>
+        /// <summary>符文法阵环：粗环 + 圆周 12 刻度（领域展开）。
+        /// v0.26.19 叠加复合符文环装饰层（双环+对角符线+中心光点），法阵质感更复杂。</summary>
         private static float RuneRingAt(int x, int y, int w, int h)
+        {
+            float baseA = RuneRingBaseAt(x, y, w, h);
+            // seed=98 → 风格2（复合符文环）：外粗环 + 内细环 + 对角符线 + 中心光点
+            return Mathf.Clamp01(baseA + RuneDecoAt(x, y, w, h, 98) * 0.55f);
+        }
+
+        private static float RuneRingBaseAt(int x, int y, int w, int h)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
             float dx = x - cx, dy = y - cy;
@@ -1383,6 +1391,78 @@ namespace Code.Combat.Fx
         }
 
         private static float GlyphMain(int x, int y, int w, int h, int idx, int seed)
+        {
+            float baseA = GlyphMainBase(x, y, w, h, idx, seed);
+            // v0.26.19 复合纹样：元素主符号 + 符文装饰层
+            // 对齐原著意象（烈焰符文球/冰晶棱镜/圣光十字/领域光圈等"元素+符文"复合图案），
+            // 使超能技能特效从单形状升级为符文复合图案；白色 alpha 叠加，颜色由粒子 Grad 控制。
+            return Mathf.Clamp01(baseA + RuneDecoAt(x, y, w, h, seed ^ (idx * 37)) * 0.5f);
+        }
+
+        /// <summary>符文装饰层（v0.26.19）：按 seed 分流 3 种符文纹路——
+        /// 风格0 符点环+放射符线 / 风格1 内切六芒符纹+外细环 / 风格2 复合符文环（双环+对角符线+中心光点）。</summary>
+        private static float RuneDecoAt(int x, int y, int w, int h, int seed)
+        {
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float dx = x - cx, dy = y - cy;
+            float dist = Mathf.Sqrt(dx * dx + dy * dy);
+            float r = (w - 1) * 0.5f;
+            int style = Mathf.Abs(seed) % 3;
+            float a = 0f;
+            if (style == 0)
+            {
+                // 符点环：圆周 8 符点 + 4 向放射符线（能量型：火/雷/光/暗）
+                float ringR = r * 0.84f;
+                if (Mathf.Abs(dist - ringR) < 1.6f)
+                {
+                    float ang = Mathf.Atan2(dy, dx);
+                    float step = Mathf.PI * 2f / 8f;
+                    float k = ang / step;
+                    float kf = k - Mathf.Floor(k);
+                    float edge = 1f - Mathf.Abs(dist - ringR) / 1.6f;
+                    if (Mathf.Min(kf, 1f - kf) * step < 0.22f) a = Mathf.Max(a, edge);
+                    else a = Mathf.Max(a, edge * 0.35f);
+                }
+                for (int i = 0; i < 4; i++)
+                {
+                    float ang = i * Mathf.PI / 2f + 0.35f;
+                    float ex = cx + Mathf.Cos(ang) * r * 0.9f, ey = cy + Mathf.Sin(ang) * r * 0.9f;
+                    a = Mathf.Max(a, SegGlow(x, y, cx, cy, ex, ey, 1.1f) * 0.5f);
+                }
+            }
+            else if (style == 1)
+            {
+                // 内切符纹：外细环 + 六芒星线（晶型：冰/土/金/水晶）
+                if (Mathf.Abs(dist - r * 0.86f) < 1.2f)
+                    a = Mathf.Max(a, 1f - Mathf.Abs(dist - r * 0.86f) / 1.2f);
+                float R = r * 0.6f;
+                for (int i = 0; i < 3; i++)
+                {
+                    float ang = i * Mathf.PI * 2f / 3f + 0.1f;
+                    float ex1 = cx + Mathf.Cos(ang) * R, ey1 = cy + Mathf.Sin(ang) * R;
+                    float ex2 = cx + Mathf.Cos(ang + Mathf.PI) * R, ey2 = cy + Mathf.Sin(ang + Mathf.PI) * R;
+                    a = Mathf.Max(a, SegGlow(x, y, ex1, ey1, ex2, ey2, 1.0f) * 0.45f);
+                }
+            }
+            else
+            {
+                // 复合符文环：双环 + 对角符线 + 中心光点（领域/法阵/时空型）
+                if (Mathf.Abs(dist - r * 0.8f) < 1.3f)
+                    a = Mathf.Max(a, 1f - Mathf.Abs(dist - r * 0.8f) / 1.3f);
+                if (Mathf.Abs(dist - r * 0.48f) < 1.0f)
+                    a = Mathf.Max(a, (1f - Mathf.Abs(dist - r * 0.48f) / 1.0f) * 0.5f);
+                for (int i = 0; i < 4; i++)
+                {
+                    float ang = i * Mathf.PI / 2f + Mathf.PI / 4f;
+                    float ex = cx + Mathf.Cos(ang) * r * 0.8f, ey = cy + Mathf.Sin(ang) * r * 0.8f;
+                    a = Mathf.Max(a, SegGlow(x, y, cx, cy, ex, ey, 0.9f) * 0.4f);
+                }
+                if (dist < 2.5f) a = Mathf.Max(a, 0.5f);
+            }
+            return Mathf.Clamp01(a);
+        }
+
+        private static float GlyphMainBase(int x, int y, int w, int h, int idx, int seed)
         {
             switch (idx)
             {
