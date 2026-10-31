@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代异能模组。**13阶阶位 + 56基因序列 + 398异能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，异能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.25.80**
+- 当前版本：**v0.25.81**
 
 ---
 
@@ -85,7 +85,17 @@ WorldBox 0.51 + NeoModLoader 原创现代异能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
-### v0.25.80 — 关闭常驻 P3 诊断小字（改由「详细日志」开关控制）
+### v0.25.81 — 修复高度塌缩断链：enable el 根 VLG + LE 兜底（布局原版化关键修复）
+
+- **根因（实测 el=210×0 host=232×0 cont=232×10、chromH/lociH/selH=0、vlg=off、Grid 参数全对）**：
+  原版预制体 el 根 VerticalLayoutGroup 序列化为 **disabled**（反编译 GeneEditor 无 enable 调用），
+  占位 host 的 VLG(childControlHeight=true) 向 el 要 preferred 时无 ILayoutElement 提供 → 0 → 全链塌缩
+- v0.25.73-80 连续依赖"el 自带 VLG 提供 preferred"——**假设错误**，高度恒 0
+- 修复：激活链补 **enable el 根 VLG**（存在且 off）→ el 作为 LayoutGroup 按原版参数汇总三区
+  提供 preferred → host→容器→滚动内容全链传导（高度自适应）；el 根无 VLG 时挂**静态 LayoutElement**
+  保底（preferred 640/min 320，不运行中算/改尺寸，避开 v0.25.70/72 闪退路径）
+- 0 error；待用户实测：三区是否恢复显示、观感是否接近原版
+
 
 - 屏幕左上角常驻的 `[P3] …` 诊断行（v0.25.22 为手机无日志时定位白板而加）不再无条件显示；改为**仅当 `GeneCultivationConfig.EnableVerboseLog` 开启时显示**，默认关闭 → 正常游玩不遮挡画面
 - 排查 UGUI 布局/闪退时，在 NML 设置里打开「详细日志」即可复现该行（日志侧 `[P3] mount step` / `[P3] layout` 不受影响，始终写 `Player.log`）

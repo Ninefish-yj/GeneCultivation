@@ -373,6 +373,30 @@ namespace Code.UI
                     var rebuildRt = _hostedEditor.GetComponent<RectTransform>();
                     if (rebuildRt != null)
                     {
+                        // v0.25.81：修复高度塌缩（实测 el=210×0 host=232×0 cont=232×10、
+                        // chromH/lociH/selH=0、vlg=off、Grid 参数全对）——断链根因：
+                        // 原版预制体 el 根 VerticalLayoutGroup 序列化为 disabled（反编译
+                        // GeneEditor 无 enable 调用），占位 host 的 VLG(childControlHeight=true)
+                        // 向 el 要 preferred 时无 ILayoutElement 提供 → 0 → 全链塌缩
+                        // （v0.25.73-80 连续依赖"el 自带 VLG 提供 preferred"，假设错误）。
+                        // 修复：激活链补 enable el 根 VLG（存在且 off）→ el 作为 LayoutGroup
+                        // 按原版 VLG 参数汇总三区提供 preferred → host→容器→滚动内容全链传导，
+                        // 高度自适应；el 根无 VLG 时挂静态 LayoutElement 保底（不运行中算/
+                        // 改尺寸，避开 v0.25.70/72 闪退路径）。
+                        var elRootVlg81 = rebuildRt.GetComponent<UnityEngine.UI.VerticalLayoutGroup>();
+                        if (elRootVlg81 != null)
+                        {
+                            if (!elRootVlg81.enabled) elRootVlg81.enabled = true;
+                            var elRootFitter81 = rebuildRt.GetComponent<UnityEngine.UI.ContentSizeFitter>();
+                            if (elRootFitter81 != null && !elRootFitter81.enabled) elRootFitter81.enabled = true;
+                        }
+                        else
+                        {
+                            var elLe81 = rebuildRt.GetComponent<UnityEngine.UI.LayoutElement>();
+                            if (elLe81 == null) elLe81 = rebuildRt.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
+                            if (elLe81.preferredHeight < 1f) elLe81.preferredHeight = 640f;
+                            if (elLe81.minHeight < 1f) elLe81.minHeight = 320f;
+                        }
                         // v0.25.76：改为「标记脏 + 交给布局系统在本帧末重建」。
                         // 立即重建（ForceRebuildLayoutImmediate）会在 LayoutGroupExtended 的
                         // DOTween/SetDirty 抖动中重入布局，是卡死（AppHang）的高风险点；
