@@ -42,7 +42,21 @@
 4. **背景图位置不对**：真因是区内底板跟着"区高=0"一起塌（见三·六）
 5. **原版布局参数在预制体序列化值里**：正确——但 C# 反编译看不到，必须解 `resources.assets`（三·六给了方法与全部实测值）
 
-## 三·五、布局修复记录（历史：v0.25.70/72/73 三次尝试，均已被 v0.25.74 取代）
+## 三·五、布局修复记录（v0.25.81 断链修复：enable el 根 VLG，布局原版化关键一步）
+
+- **v0.25.74-80（Harness/接手开发者批）**：协程化防卡死（幂等门禁+让帧）、MarkLayoutForRebuild 替代立即重建、
+  LogLayout 布局真值诊断（el/host/cont/三区/Grid cellSize）、克隆体保持原版预制体 rect（210×0，UnityPy 实测）、
+  等容器激活再挂载、关闭常驻诊断小字——均为合理改进，已并入主线
+- **v0.25.81 断链根因（实测铁证）**：`el=210×0 host=232×0 cont=232×10 chromH/lociH/selH=0 vlg=off G=45
+  lociKids=25/25 selKids=46/46 Ccell/Lcell/Scell 全对`——原版预制体 el 根 VLG **序列化为 disabled**（反编译
+  GeneEditor 无 enable 调用）→ host VLG(childControlHeight=true) 要 el preferred 时无 ILayoutElement → 0 → 全链塌缩
+- **v0.25.73-80 共同错误假设**："el 自带 VLG 提供 preferred"——el VLG 实际 off，连续 7 版高度恒 0
+- **v0.25.81 修复**：激活链 enable el 根 VLG（存在且 off）+ el 根 CSF 同步 enable；无 VLG 时挂静态
+  LayoutElement(preferred 640/min 320) 保底——不运行中算/改尺寸（避开 v0.25.70/72 闪退路径）
+- **死路登记更新**："依赖 el VLG 提供 preferred 而不 enable"（v0.25.73-80 塌缩根因，已修）；其余死路不变
+- 待实测：三区高度恢复 + 观感对照原版（染色体/位点/基因库上下排居中）
+
+
 
 - v0.25.72（stretch 契约）实测闪退——运行中 GetPreferredHeight+手动改占位 sizeDelta 是闪退源（v0.25.70 同款）
 - v0.25.73：①占位 GeneEditorHost 加 ContentSizeFitter(verticalFit=PreferredSize)（配置式）②删激活链手动算高段——**但 CSF 在无 ILayoutElement 的占位节点上 preferred=0 → 高度链断（el 高 0），v0.25.74 已改回原版 Content 同款 VLG**
