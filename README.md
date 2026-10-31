@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.6**
+- 当前版本：**v0.26.7**
 
 ---
 
@@ -85,6 +85,8 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.7 — 重写《超能协定》叙事文案
+- pact_act_1~4 与 pact_note 的「▸」解说行去除开发口吻（术语解释「品质与标签 = 基因链在个体上的显现形态」），改为玩家向叙事收尾；收尾句仅重组原著序言原词（根植于基因深处/无限增长/限制/秩序/十三个阶段），未引入新设定；pact_act_3 保留「基因链」措辞（用户定稿）；cz/en 同步
 ### v0.26.6 — 删除独立「谱系表」，35 原素基因并入基因系统
 
 - **删除**：`AbilityCodexPanel` 的「谱系表」页签整体移除——`Tab.AbilityCodex` 枚举值、`TabNames/TabKeys` 条目、`DrawTabAbilityCodex/DrawGeneChain/DrawGeneCell/DrawGeneDetail/DrawComboLine/EffectTypeName/UnlockTypeName/FindElementByNumber` 全部删除（-246 行）；`_selectedPeriodicNumber`、`_comboCache`、`_chainTitlesZh/En`、`_periodicDetailStyle` 一并清理，无死代码残留；分组栏因不再需要"全宽页签"分支，改为恒定「左信息栏 + 右内容区」
@@ -577,3 +579,4 @@ showGenes 追加 LocusEl（位点元素总数）/act（激活数）/lociH（位�
 - **云端开发**：`.devcontainer` 已配（Codespaces 云端 IDE），Cline 配 DeepSeek API 即可在云端改码/编译/提交
 - **P3 渲染专项（单位窗基因页签）**：接手前必读 `P3渲染_DeepSeek交接单.md`——含克隆源演进史、已验证死路（live 克隆/运行中改 rect 等，勿走）、布局差异线索、反编译与天人武道参照路径、接手工作流
 - **License**：见 LICENSE
+
