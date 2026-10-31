@@ -90,7 +90,7 @@ namespace Code.Events
                         Code.Combat.VirtualWeaponSystem.Init();
             Code.Realm.DSSkillEffectManager.Init();
             //  重置年度Tick时间追踪（读档/新世界：时间基准归零，防止跨档时间错乱）
-            try { Code.ModClass.ResetAnnualTickTracker(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnWorldLoaded 异常: " + dsEx.Message); }
+            //  （v0.26.19：移除过时的 Code.ModClass.ResetAnnualTickTracker 死调用，由下方 ResetYearTracker 统一重置）
             //  重置年度结算防重标记 + 重建活跃超能者列表（读档后立刻重建，旧档单位不丢、首年不被防重误跳）
             try { Code.Core.AnnualTickManager.ResetYearTracker(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnWorldLoaded 异常: " + dsEx.Message); }
             //  重置全局统计累计计数器（纯随档，不跨存档）
