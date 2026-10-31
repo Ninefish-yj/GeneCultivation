@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.2**
+- 当前版本：**v0.26.3**
 
 ---
 
@@ -85,6 +85,13 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.3 — 35 个原素基因图标接入
+
+- 仓库已有 `GameResources/ui/gene_icons/` 的 **35 张 128×128 PNG**（按 gene id 命名），此前**代码零引用**；本版接线
+- 新增 `Code/UI/GeneIconCache.cs`：按 geneId 缓存图标，加载策略 ①`Resources.Load<Sprite>("ui/gene_icons/<id>")`（NML 资源补丁挂载）②按 `mod.json` 的 GUID 在 mods 目录定位模组根目录后读文件（用 NML 自带 `NCMS.Utils.Sprites.LoadSprite`，Point 过滤）③失败返回 null 并由 UI 退回单字符号
+- 谱系表格子：有图标则在格内居中绘制（ScaleToFit，不拉伸变形）；详情面板顶部展示 48×48 图标
+- 目录扫描只在首次访问执行一次并缓存；找不到时写 Verbose 日志（`gene icon root` 诊断串）
+- `dotnet build` 0 error
 ### v0.26.2 — P3：机制基因 6 档强度接入表达层级
 
 - **`ElementInfo` 增 `EffectValues`（6 档数组）**：仅 12 个机制基因填写 —— 击 = 6/8/10/12/14/16，其余 11 个 = 5/6.5/8/9.5/11/12.5（显形→顶点，对应既有 `ExpressionLevel` 0..5；**枚举未改**）

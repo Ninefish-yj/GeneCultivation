@@ -782,6 +782,14 @@ public class AbilityCodexPanel : MonoBehaviour
 		GUI.Label(new Rect(r.x + 4f, r.y + 1f, 60f, 12f), number.ToString(), DSGUIStylePool.Label(8, FontStyle.Normal, false, TextAnchor.UpperLeft));
 		GUI.color = Color.white;
 
+		// v0.26.3：优先画基因图标（GameResources/ui/gene_icons/<id>.png），拿不到退回文字
+		Sprite icon = sealedSlot ? null : GeneIconCache.Get(e.Id);
+		if (icon != null)
+		{
+			float pad = 3f;
+			float side = cellH - pad * 2f - 12f;
+			GUI.DrawTexture(new Rect(r.x + (r.width - side) * 0.5f, r.y + 12f, side, side), icon.texture, ScaleMode.ScaleToFit, true);
+		}
 		string label = sealedSlot ? (en ? "SEALED" : "封印") : (en ? e.NameEn : e.NameZh);
 		if (label.Length > 6) label = label.Substring(0, 6);
 		GUI.color = sealedSlot ? new Color(0.6f, 0.55f, 0.55f) : Color.white;
@@ -809,6 +817,14 @@ public class AbilityCodexPanel : MonoBehaviour
 			return;
 		}
 		int number = ElementDef.GetNumber(e);
+		// v0.26.3：详情顶部展示基因图标（48×48），无图标时仅显示符号
+		Sprite detailIcon = GeneIconCache.Get(e.Id);
+		if (detailIcon != null)
+		{
+			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
+			GUILayout.Label(detailIcon.texture, new GUILayoutOption[] { GUILayout.Width(48f), GUILayout.Height(48f) });
+			GUILayout.EndHorizontal();
+		}
 		bool isEssence = e.Group == ElementDef.ChainEssence;
 		GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 		GUI.color = isEssence ? DSUITheme.AccentGold : new Color(0.62f, 0.82f, 1f);

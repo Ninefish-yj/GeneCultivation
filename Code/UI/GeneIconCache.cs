@@ -1,0 +1,130 @@
+// ============================================================
+// 文件: GeneIconCache.cs
+// 模组: 基因修炼 (GeneCultivation)
+// 职责: v0.26.3 —— 35 原素基因图标加载（GameResources/ui/gene_icons/<geneId>.png）
+//
+// 加载策略（按序尝试，结果缓存）：
+//   ① NML 若把模组 GameResources 挂进 Resources：Resources.Load<Sprite>("ui/gene_icons/<id>")
+//   ② 文件路径：在 mods 目录下按 mod.json 的 GUID 找到本模组目录，读 GameResources/ui/gene_icons/<id>.png
+//      （用 NML 自带 NCMS.Utils.Sprites.LoadSprite，Point 过滤，最近邻缩放不糊）
+//   ③ 都失败 → 返回 null（调用方退回显示基因单字符号）
+// 只在首次访问时做目录扫描；之后全部命中缓存。
+// ============================================================
+
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+namespace Code.UI
+{
+    /// <summary>基因图标缓存（按 geneId）</summary>
+    public static class GeneIconCache
+    {
+        private const string RelDir = "ui/gene_icons";
+        private const string ModGuid = "GeneCultivation";
+
+        private static readonly Dictionary<string, Sprite> _cache = new Dictionary<string, Sprite>();
+        private static string _modRoot;          // 命中的模组根目录（null=未找到；""=已尝试过但失败）
+        private static bool _rootSearched;
+
+        /// <summary>取基因图标（可能为 null）</summary>
+        public static Sprite Get(string pGeneId)
+        {
+            if (string.IsNullOrEmpty(pGeneId)) return null;
+            Sprite cached;
+            if (_cache.TryGetValue(pGeneId, out cached)) return cached;
+
+            Sprite sp = Load(pGeneId);
+            _cache[pGeneId] = sp;
+            return sp;
+        }
+
+        /// <summary>诊断串（图鉴/日志用）：图标根目录是否找到</summary>
+        public static string Diagnose()
+        {
+            string root = FindModRoot();
+            return string.IsNullOrEmpty(root) ? "iconRoot=NOT_FOUND" : ("iconRoot=" + root);
+        }
+
+        private static Sprite Load(string pGeneId)
+        {
+            string rel = RelDir + "/" + pGeneId;
+
+            // ① Resources（NML 资源补丁挂载的情况）
+            try
+            {
+                var sp = Resources.Load<Sprite>(rel);
+                if (sp != null) return sp;
+            }
+            catch { }
+
+            // ② 文件路径
+            try
+            {
+                string root = FindModRoot();
+                if (string.IsNullOrEmpty(root)) return null;
+                string file = Path.Combine(root, "GameResources", RelDir.Replace('/', Path.DirectorySeparatorChar), pGeneId + ".png");
+                if (!File.Exists(file)) return null;
+                return NCMS.Utils.Sprites.LoadSprite(file);
+            }
+            catch (System.Exception e)
+            {
+                Code.Core.DSDebug.Verbose("[GeneCultivation] 基因图标加载失败 " + pGeneId + ": " + e.Message);
+                return null;
+            }
+        }
+
+        /// <summary>在 mods 目录里按 mod.json 的 GUID 找本模组根目录（只扫一次）</summary>
+        private static string FindModRoot()
+        {
+            if (_rootSearched) return _modRoot;
+            _rootSearched = true;
+            try
+            {
+                foreach (var dir in CandidateModDirs())
+                {
+                    if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) continue;
+                    foreach (var sub in Directory.GetDirectories(dir))
+                    {
+                        try
+                        {
+                            string manifest = Path.Combine(sub, "mod.json");
+                            if (!File.Exists(manifest)) continue;
+                            string text = File.ReadAllText(manifest);
+                            if (text.IndexOf("\"" + ModGuid + "\"", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                            {
+                                _modRoot = sub;
+                                Code.Core.DSDebug.Verbose("[GeneCultivation] 基因图标根目录: " + sub);
+                                return _modRoot;
+                            }
+                        }
+                        catch { }
+                    }
+                }
+            }
+            catch { }
+            Code.Core.DSDebug.Verbose("[GeneCultivation] 基因图标根目录未找到（退回符号显示）");
+            return _modRoot;
+        }
+
+        private static List<string> CandidateModDirs()
+        {
+            var list = new List<string>();
+            try { list.Add(NeoModLoader.constants.Paths.NativeModsPath); } catch { }
+            try { list.Add(NeoModLoader.constants.Paths.NMLModPath); } catch { }
+            try
+            {
+                string data = Application.dataPath;                 // .../worldbox_Data
+                if (!string.IsNullOrEmpty(data))
+                    list.Add(Path.Combine(Path.GetDirectoryName(data), "mods"));
+            }
+            catch { }
+            try { list.Add(Path.Combine(Application.persistentDataPath, "mods")); } catch { }
+            return list;
+        }
+        private static string SafeGet(System.Func<string> pFunc)
+        {
+            try { return pFunc(); } catch { return null; }
+        }
+    }
+}
