@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.25.89**
+- 当前版本：**v0.25.90**
 
 ---
 
@@ -85,6 +85,12 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.25.90 — 维度空间窗口关闭键位置修复（× 由右下角回右上角）
+
+- **根因**：`DrawBottomPanel` 中关闭键 `GUI.Button(new Rect(Screen.width - 86f, y + 2f, ...))` 复用了底部面板的 y（`Screen.height - BOTTOM_PANEL_HEIGHT`），× 被画到右下角；x 用右缘 `Screen.width-86` 表明意图是右上角
+- **修复**：y 固定为顶部 `12f`，× 回到窗口右上角
+- **范围**：仅 DimensionRealmWindow.cs 一行；dotnet build 0 error
+
 ### v0.25.89 — 文字挤压修复：长文本换行 + 高度自适应（显示层）
 
 - **根因**：`DSGUIStylePool.Label` 默认 `wordWrap=false` + 多处固定 `Height(18f/20f)`，长文本（中文/裂隙详情/来源基因行）在窄容器内单行放不下即截断

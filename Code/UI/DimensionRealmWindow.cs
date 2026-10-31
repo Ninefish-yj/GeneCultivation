@@ -765,7 +765,7 @@ namespace Code.UI
                     hover = { background = _buttonHoverTex }
                 };
             }
-            if (GUI.Button(new Rect(Screen.width - 86f, y + 2f, 44f, 38f), "×", _closeBtnStyle))
+            if (GUI.Button(new Rect(Screen.width - 86f, 12f, 44f, 38f), "×", _closeBtnStyle))
             {
                 Hide();
             }
