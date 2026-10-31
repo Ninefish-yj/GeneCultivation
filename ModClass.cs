@@ -56,7 +56,12 @@ namespace Code
             // 2.1 创建Harmony实例，Patch所有带[HarmonyPatch]特性的类
             //     包括：ActorUpdateAgePatch（年度Tick驱动）、UnitWindowIntegration（单位窗口境界行）
             _harmony = new Harmony("GeneCultivation");
-            _harmony.PatchAll();
+            try { _harmony.PatchAll(); }
+            catch (System.Exception patchEx)
+            {
+                // v0.26.5：单个补丁类失败不得拖垮整个模组（NML 会因 OnLoad 抛异常把模组整体禁用）
+                Code.Core.DSDebug.Warning("[GeneCultivation] PatchAll 异常（已跳过，模组继续加载）: " + patchEx.Message);
+            }
             Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] PatchAll完成";
 
             // v0.25.31：显式挂载单位窗页签补丁（特性 PatchAll 曾静默跳过 → 页签 Postfix 不触发）。

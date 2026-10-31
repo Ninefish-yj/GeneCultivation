@@ -41,13 +41,13 @@ namespace Code.Combat
         }
 
         [HarmonyPrefix]
-        public static bool Prefix(BaseSimObject __instance, string statusId, float duration, bool addToUI)
+        public static bool Prefix(BaseSimObject __instance, string pID, float pOverrideTimer, bool pColorEffect)
         {
             // v0.25.98 只拦定身类硬控制（眩晕/冻结/束缚/石化/睡眠等全部归到这俩状态 id）：
             //   stunned ← Stun/Knockback/Gravity/Petrify/Sleep/Fear/风雷土；frozen ← Slow/Frost/Frostbite/Entangle/TimeSlow/水
-            if (statusId == null ||
-                (statusId.IndexOf("stun", StringComparison.OrdinalIgnoreCase) < 0 &&
-                 statusId.IndexOf("frozen", StringComparison.OrdinalIgnoreCase) < 0)) return true;
+            if (pID == null ||
+                (pID.IndexOf("stun", StringComparison.OrdinalIgnoreCase) < 0 &&
+                 pID.IndexOf("frozen", StringComparison.OrdinalIgnoreCase) < 0)) return true;
             Actor victim = __instance as Actor;
             if (victim == null) return true;
 

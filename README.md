@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.4**
+- 当前版本：**v0.26.5**
 
 ---
 
@@ -85,6 +85,12 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.5 — 修 v0.26.4 引入的补丁编译错误（模组被 NML 禁用）+ PatchAll 容错
+
+- **事故**：v0.26.4 给 `StatusResistPatch` 显式指定了 `(string,float,bool)` 重载，但 Prefix 形参仍叫 `statusId/duration/addToUI`，与原版形参 `pID/pOverrideTimer/pColorEffect` 不匹配 → Harmony 抛 **IL Compile Error**，异常从 `OnModLoad` 冒泡，**NML 把「基因修炼」整体禁用**（`error_2026_11_01_01_36_37.log` 实证）
+- **修复①**：Prefix 形参改为原版一致的名字 `pID / pOverrideTimer / pColorEffect`，补丁可正常编译挂载
+- **修复②（防复发）**：`ModClass.OnModLoad` 里 `_harmony.PatchAll()` 包 try/catch —— 今后**任何单个补丁类失败都只记 Warning，不再拖垮整个模组**
+- 规则不变（境外阶 +2 免疫 / +1 半抗 / 其余原版）；`dotnet build` 0 error
 ### v0.26.4 — 修 Harmony 补丁歧义（StatusResistPatch 整类失效）
 
 - **日志实证**：`Player.log` 里 `Ambiguous match for HarmonyMethod[(class=BaseSimObject, methodname=addStatusEffect ...)]` + `PatchClassProcessor.ReportException` —— 原版 `addStatusEffect` 有 `(string,float,bool)` 与 `(StatusAsset,float,bool)` 两个重载，只写方法名导致 Harmony 无法确定目标，**整个 `StatusResistPatch` 未生效**（境界差定身抵抗形同不存在）
