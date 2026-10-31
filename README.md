@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.9**
+- 当前版本：**v0.26.10**
 
 ---
 
@@ -85,6 +85,11 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.10 — 修正：《超能协定》法典窗口移除「条款」区
+
+- 按用户确认删除条款区（`pact_article_1..4` / `pact_articles_title`，其文案与前言四幕重复）；法典窗口定稿为：标题《超能协定》→ 前言四幕（起源/混乱/协定/秩序）→ 注脚 `pact_note`（与 v0.26.7 图鉴页签原排版一致）
+- `PactCodexWindow` 删除 `DrawArticle` 方法；cz/en 同步删除 5 个条款键（保留 `pact_title`）
+
 ### v0.26.9 — 《超能协定》法典化：独立法典窗口（Shift+P）
 
 - **从图鉴迁出**：`AbilityCodexPanel` 移除「协定」页签——`Tab.Pact` 枚举、`TabNames/TabKeys` 条目、`DrawActiveTabContent`/`DrawLeftInfoPanel` 的 Pact case、`DrawTabPact`/`DrawPactAct` 方法全部删除（7 页签 → 6，零残留）
@@ -595,4 +600,3 @@ showGenes 追加 LocusEl（位点元素总数）/act（激活数）/lociH（位�
 - **云端开发**：`.devcontainer` 已配（Codespaces 云端 IDE），Cline 配 DeepSeek API 即可在云端改码/编译/提交
 - **P3 渲染专项（单位窗基因页签）**：接手前必读 `P3渲染_DeepSeek交接单.md`——含克隆源演进史、已验证死路（live 克隆/运行中改 rect 等，勿走）、布局差异线索、反编译与天人武道参照路径、接手工作流
 - **License**：见 LICENSE
-
