@@ -260,6 +260,12 @@ namespace Code.Core
                         try { Code.Core.AutoFavoriteManager.CheckAndAutoFavorite(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ExecuteGlobalAnnualSettlement 异常: " + dsEx.Message); }
                         // 超能定相补齐（v0.17.1）：旧档/存量已觉醒单位补发超能（新觉醒单位在觉醒时已定相）
                         // 三系统联动入口：原版基因 → 染色体/标签亲和 → 元素超能（终身锁定）
+                        // v0.26.17 存量超能者补解锁超能基因（觉醒定相=本源显现；旧档已觉醒但从未获得超能基因）
+                        try
+                        {
+                            CultivationData.UnlockGene(actor, ElementDef.SuperSourceGeneId);
+                        }
+                        catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 超能基因存量补解锁异常: " + dsEx.Message); }
                         try
                         {
                             if (!Code.Realm.Prototype.PrototypeRegistry.HasPrototype(actor))
