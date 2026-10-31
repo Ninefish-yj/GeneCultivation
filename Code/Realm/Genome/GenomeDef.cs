@@ -49,6 +49,11 @@ namespace Code.Realm.Genome
         public const int MinExpressionLevel = 0;
         public const int MaxExpressionLevel = 5;
 
+        /// <summary>v0.26.21：落位默认表达层级 = 1（低表达 ×0.25）。
+        /// 不能给 0——0 是"沉默"、效果乘率 0，会让"基因进了位点"反而变成零加成
+        /// （GenomeEffects.GetExpressionLevel 位点优先，会绕过旧键的默认 1）</summary>
+        public const int DefaultMountExpressionLevel = 1;
+
         /// <summary>元数据键（§4.1）：解锁条数 / 填点进度 / 位阶种子，格式 "{unlocked};{progress};{seed}"</summary>
         public const string MetaSeparator = ";";
     }

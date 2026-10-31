@@ -50,15 +50,19 @@ namespace Code.Realm.Genome
             return result;
         }
 
-        /// <summary>表达层级：位点优先，回退旧键（待挂基因）</summary>
+        /// <summary>
+        /// 表达层级：位点优先，回退旧键（待挂基因）；**位点为 0（沉默/历史数据）时也回退旧键**。
+        /// v0.26.21：位点 0 会让效果乘率变 0（0.25→0），"基因有位点却零加成"的根因；
+        /// 旧键未设置时 GetGeneExpressionLevel 默认 1（低表达），回归 P2 之前的口径。
+        /// </summary>
         public static int GetExpressionLevel(Actor actor, string geneId)
         {
             if (actor == null || string.IsNullOrEmpty(geneId)) return 0;
 
             int slotLevel = FindSlotExpression(actor, geneId);
-            if (slotLevel >= 0) return slotLevel;
+            if (slotLevel > 0) return slotLevel;
 
-            return CultivationData.GetGeneExpressionLevel(actor, geneId);   // 待挂基因读旧键
+            return CultivationData.GetGeneExpressionLevel(actor, geneId);   // 未落位 / 位点沉默 → 旧键
         }
 
         /// <summary>设置表达层级：双写（位点更新 + 旧键）</summary>
@@ -184,14 +188,14 @@ namespace Code.Realm.Genome
                 int canonical = GenomeLayout.CanonicalLocusOf(info);
                 if (canonical >= 0 && canonical < chromosome.Loci.Count && chromosome.Loci[canonical].IsEmpty)
                 {
-                    chromosome.Loci[canonical] = new LocusSlot(geneId, 0);
+                    chromosome.Loci[canonical] = new LocusSlot(geneId, GenomeDef.DefaultMountExpressionLevel);
                     return true;
                 }
             }
             for (int i = 0; i < chromosome.Loci.Count; i++)
             {
                 if (!chromosome.Loci[i].IsEmpty) continue;
-                chromosome.Loci[i] = new LocusSlot(geneId, 0);
+                chromosome.Loci[i] = new LocusSlot(geneId, GenomeDef.DefaultMountExpressionLevel);
                 return true;
             }
             return false;

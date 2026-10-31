@@ -89,6 +89,8 @@ namespace Code.Realm.Genome
         {
             int level;
             if (!oldLevels.TryGetValue(geneId, out level)) level = CultivationData.GetGeneExpressionLevel(actor, geneId);
+            // v0.26.21：旧位点若存的是 0（沉默），迁移成默认表达层级——0 会让加成乘率为 0
+            if (level <= 0) level = GenomeDef.DefaultMountExpressionLevel;
 
             int canonical = GenomeLayout.CanonicalLocusOf(info);
             if (canonical >= 0 && canonical < carrier.Loci.Count && carrier.Loci[canonical].IsEmpty)

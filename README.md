@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.20**
+- 当前版本：**v0.26.21**
 
 ---
 
@@ -85,6 +85,15 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.21 — 修「基因落位即零加成」（表达层级默认 0=沉默 ×0）
+
+- **现象**：单位已经有基因、甚至已经进了染色体位点，属性加成面板仍然全空；容易误判成"基因没接加成"
+- **根因**：`GenomeEffects.TryMountGene` 落位时写 `LocusSlot(geneId, 0)`；而 `GenomeEffects.GetExpressionLevel` 是"位点优先"，读到 0 就返回 0（沉默），绕过了旧键 `GetGeneExpressionLevel` 的默认值 1（低表达）。效果乘率表 `EffectMultipliers = {0, 0.25, 0.5, 1, 1.5, 2}` → 乘 0 = 零加成
+- **修复①**：新增 `GenomeDef.DefaultMountExpressionLevel = 1`，落位/迁移一律写 1（低表达 ×0.25），不再写 0
+- **修复②**：`GenomeEffects.GetExpressionLevel` 改为"位点 >0 才用位点，否则回退旧键"——**已存旧档里位点为 0 的基因立刻恢复加成**，不需要重置存档
+- **修复③**：`GenomeMigration.PlaceGene` 把旧位点的 0 抬到默认 1
+- 说明：注册进原版库的 35 个 `GeneAsset` 的 `base_stats` 是空的（有意，避免与原版数值管线双算）；数值加成走模组自己的 `GeneExpressionSystem` → `GeneEnergyAttributeApplier`（攻/防/速/血/能量上限，各限 +50%）。22 个本质基因的 `EffectType` 是 `SpecialAbility`（濒死暴走 +10%/个，上限 +50%），本来就不进这 5 类数值
+- `dotnet build` 0 error（仅既有 2 条 CS0169/CS0414 基线 warning）
 ### v0.26.20 — 修位点 tooltip 越界崩溃（ArgumentOutOfRangeException 刷屏）+ 调试面板死 id
 
 - **现场**（`logs/error_2026_11_01_05_42_08.log`）：鼠标移到基因页签的位点/空位点上，每帧刷 `ArgumentOutOfRangeException: Index was out of range`；栈 `Chromosome.getNotConnectedText` ← `getSynergyTooltipText` ← `TooltipLibrary.showGeneDNASequence`
