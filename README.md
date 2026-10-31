@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.25.93**
+- 当前版本：**v0.25.94**
 
 ---
 
@@ -85,6 +85,13 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.25.94 — 组织名词库扩充 18 词（按原著《超能协定》序言风格授权新造）
+
+- **新增 core 词 18 个**（sect_common_prefix_33~50）：法则/混沌/终焉/天机/归墟/玄黄/太虚/权柄/守望/审判/宿命/纪元/浩劫/永夜/登神/仲裁/因果/星轨（cz）；Law/Primordial/Doom/Providence/Abyss/Cosmos/Void/Scepter/Vigil/Judgment/Destiny/Era/Cataclysm/Umbra/Ascension/Arbiter/Karma/Orbit（en）
+- **来源**：用户授权按原著序言风格新造（秩序/混乱/神明/顶点/超能概念化文风）；其中 天机/归墟/玄黄/太虚 取自模组既有神名设定意象（数据→天机、黑洞→归墟、引力→玄黄、次元→太虚，设计说明书 v0.18.42）
+- **core 池 21 → 39**：单核组合 10×39×10=3900，双核组合大幅扩增；永久去重（v0.25.93）继续生效
+- **范围**：Locales/cz.json + en.json 各 18 key + Code/Sect/SectManager.cs；dotnet build 0 error
+
 ### v0.25.93 — 组织名词库再扩充 5 词 + 永久去重
 
 - **core 再增 5 词**（sect_common_prefix_28~32），全部出自原著《超能协定》序言原文：强者（"超能顶点的强者"）/ 百年（"百年、千年、万年"）/ 千载 / 万世 / 力量（"无限增长的力量"）；en：Paragon / Century / Millennium / Eon / Might
