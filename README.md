@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.12**
+- 当前版本：**v0.26.13**
 
 ---
 
@@ -85,6 +85,10 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.13 — 删除「原素基因库（35）」区块
+- 删除单位窗基因页签内整个「原素基因库（35）」区块（标题 + 35 行图标/编号/分组/位点/效果/解锁/描述明细）：移除两处 `DrawGeneLibrary` 调用与 `DrawGeneLibrary`/`MakeGeneRow`/`EffectText`/`EffectTypeName`/`UnlockTypeName`/`MakeFixedText` 方法及专用布局常量/配色（`GeneIconSize` 等、`EssenceColor`/`MechanismColor`），无死代码残留
+- 该区块为 v0.26.6「谱系表并入基因系统」的续命残留，按用户否决整删（被否决系统整体删除，不合并/不改名/不续命）
+- 模组 35 基因仍注册在原版基因库（原版基因编辑器候选列表可直接点选），不依赖该自定义区块
 ### v0.26.12 — 超能本源改名"超能基因" + 碱基对改万能序列
 - **改名**：`gene_super_source`（原"超能本源"）→ **超能基因 / Superpower Gene**（`ElementDef` NameZh/NameEn/Symbol/Desc、cz/en `gene_super_source_name/_desc`、`GenomeLayout` 注释、README 特性总览与方案文档同步）
 - **碱基对改万能**：超能基因注册进原版基因库时对齐原版**突变基因**（id=`mutagenic`，中文名"突变基因"）的"万能基因"形态——`show_genepool_nucleobases=false`：不再显示随机 ACGT 碱基对，改显示锁定/万能序列 `??? ??? ??? ??? ??? ???`（与原版突变基因完全一致）；`synergy_sides_always=true`：序列协同四向常开；并跳过 `generateDNA` 随机链纹
