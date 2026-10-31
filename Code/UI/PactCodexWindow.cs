@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Code.UI
 {
 	/// <summary>
-	/// v0.26.8：《超能协定》法典窗口（独立于超能图鉴）。
-	/// Shift+P 开关；内容 = 标题 + 前言四幕（pact_act_1..4）+ 条款（pact_article_1..4）+ 注脚（pact_note）。
+	/// v0.26.10：《超能协定》法典窗口（独立于超能图鉴）。
+	/// Shift+P 开关；内容 = 标题 + 前言四幕（pact_act_1..4）+ 注脚（pact_note）。
 	/// 纯叙事展示：不读不写任何数值/判定，文案全部来自 Locales。
 	/// </summary>
 	public class PactCodexWindow : MonoBehaviour
@@ -107,15 +107,6 @@ namespace Code.UI
 			}
 			DSGUIHelper.Separator();
 			GUILayout.Space(6f);
-			// 条款
-			DSGUIHelper.ColoredLabel(UILocalization.Get("pact_articles_title"), DSUITheme.AccentGold, _fontSize, FontStyle.Bold);
-			GUILayout.Space(6f);
-			for (int a = 1; a <= 4; a++)
-			{
-				DrawArticle(a);
-				GUILayout.Space(4f);
-			}
-			GUILayout.Space(8f);
 			DSGUIHelper.ColoredLabel(UILocalization.Get("pact_note"), DSUITheme.SecondaryText, _fontSize - 1, FontStyle.Normal);
 			GUILayout.Space(12f);
 			GUILayout.EndScrollView();
@@ -144,27 +135,6 @@ namespace Code.UI
 					_fontSize - 1, isNote ? FontStyle.Italic : FontStyle.Normal);
 				GUILayout.Space(2f);
 			}
-		}
-
-		/// <summary>协定条款一行：编号（金色）+ 正文</summary>
-		private void DrawArticle(int articleIndex)
-		{
-			string text = UILocalization.Get("pact_article_" + articleIndex);
-			if (string.IsNullOrEmpty(text))
-			{
-				return;
-			}
-			bool en = UILocalization.CurrentLanguage == "en";
-			string[] cnNums = new string[] { "第一条", "第二条", "第三条", "第四条" };
-			string[] enNums = new string[] { "Article I", "Article II", "Article III", "Article IV" };
-			string num = (en ? enNums : cnNums)[articleIndex - 1];
-			int oldSize = GUI.skin.label.fontSize;
-			bool oldRich = GUI.skin.label.richText;
-			GUI.skin.label.fontSize = _fontSize;
-			GUI.skin.label.richText = true;
-			GUILayout.Label("<color=#E8C96A>" + num + "</color>　" + text, Array.Empty<GUILayoutOption>());
-			GUI.skin.label.fontSize = oldSize;
-			GUI.skin.label.richText = oldRich;
 		}
 	}
 }
