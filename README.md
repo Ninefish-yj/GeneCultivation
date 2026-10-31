@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.25.101**
+- 当前版本：**v0.25.102**
 
 ---
 
@@ -85,6 +85,16 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.25.102 — 超能协定叙事落地（序言入口 + 基因链统一表述）
+
+- **机制零改动**：不动 13 阶 / 控制力 `ds_pact_control` / 力量 P / 失控管线 / 品质数值；本版只有 UI 文案、页签、注释
+- **新增「协定」页签**（图鉴面板第 2 位，`realm_codex` 之后）：`tab_pact` + 序言四幕 `pact_act_1..4`（起源/混乱/协定/秩序，每幕＝幕名＋原著原文＋一行解说）＋页脚 `pact_note`；第三幕按用户要求写作「**基因链**」，不出现"第三条超能链"
+- **谱系表标题**：`ability_codex_title` 由「谱系表」改为「**谱系表·基因链的显现**」（`en`：Genealogy · Manifestations of the Gene Chain）；周期表绘制/点击详情逻辑一行未改
+- **觉醒/特质/图鉴文案改"基因链"表述**（全部正面语，数值原样保留）：`trait_ds_tier_01_awakened_desc` / `graph_awakening_desc1` / `judge_first_awakened_desc` / `judge_true_god_ultimate_desc`（保留 {0}{1}{2} 占位）/ `feature_tier_3` / `feature_tier_10`
+- **注释同步**：`SuperpowerPact.cs` 原文引用「…对根植于基因深处的**基因链**作出了限制」
+- 改动文件：`AbilityCodexPanel.cs`（枚举/TabNames/TabKeys/分派/DrawTabPact+DrawPactAct/左栏一句）、`Locales/cz.json`、`Locales/en.json`、`SuperpowerPact.cs`（1 行注释）、`README.md`、`mod.json`
+- `dotnet build` 0 error；2 条既有 warning（`AbilityFx._glyphInited` CS0169、`VirtualWeaponSystem._projectileErrorLogged` CS0414）为 v0.25.101 基线遗留，本版未新增
+
 ### v0.25.101 — 超能系族归位 + 效果差异化（398 条整理）
 
 - **背景**：用户反馈 398 条超能"怪怪的没有认知中的感觉"——盘出三大问题：①命名风格混搭 ②效果同质化（398 条=51 标签排列组合打转）③系族碎片化（14 系 78 子类）

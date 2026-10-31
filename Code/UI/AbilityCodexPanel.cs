@@ -19,6 +19,7 @@ public class AbilityCodexPanel : MonoBehaviour
 	private enum Tab
 	{
 		RealmCodex,
+		Pact,          // v0.25.102：协定（序言入口，第 2 位；仅叙事展示，零机制）
 		AbilityCodex,
 		Cultivators,
 		Stats,
@@ -94,9 +95,10 @@ public class AbilityCodexPanel : MonoBehaviour
 
 	private Vector2 _dragStartWindowPos;
 
-	private static readonly string[] TabNames = new string[7]
+	private static readonly string[] TabNames = new string[8]
 	{
 		UILocalization.Get("tab_realm_codex"),
+		UILocalization.Get("tab_pact"),
 		UILocalization.Get("tab_ability_codex"),
 		UILocalization.Get("tab_cultivators"),
 		UILocalization.Get("tab_stats"),
@@ -105,7 +107,7 @@ public class AbilityCodexPanel : MonoBehaviour
 		UILocalization.Get("tab_dimension")
 	};
 
-	private static readonly string[] TabKeys = new string[7] { "tab_realm_codex", "tab_ability_codex", "tab_cultivators", "tab_stats", "tab_sect", "tab_disaster", "tab_dimension" };
+	private static readonly string[] TabKeys = new string[8] { "tab_realm_codex", "tab_pact", "tab_ability_codex", "tab_cultivators", "tab_stats", "tab_sect", "tab_disaster", "tab_dimension" };
 
 	private float ContentHeight => Mathf.Max(200f, (_windowRect).height - 130f);
 
@@ -412,6 +414,9 @@ public class AbilityCodexPanel : MonoBehaviour
 		case Tab.RealmCodex:
 			DrawTabRealmCodex();
 			break;
+		case Tab.Pact:
+			DrawTabPact();
+			break;
 		case Tab.AbilityCodex:
 			DrawTabAbilityCodex();
 			break;
@@ -520,6 +525,10 @@ public class AbilityCodexPanel : MonoBehaviour
 			break;
 		case Tab.Disaster:
 			DSGUIHelper.ColoredLabel(UILocalization.CurrentLanguage == "en" ? "Records of world-threatening disasters" : UILocalization.Get("codex_world_threat"), DSUITheme.BodyText, _currentFontSize - 1, (FontStyle)0);
+			break;
+		case Tab.Pact:
+            // v0.25.102：左栏只放一句基调，四幕正文在右栏 DrawTabPact
+			DSGUIHelper.ColoredLabel(UILocalization.Get("pact_note"), DSUITheme.BodyText, _currentFontSize - 1, (FontStyle)0);
 			break;
 		case Tab.Divine:
 			DSGUIHelper.ColoredLabel(UILocalization.CurrentLanguage == "en" ? "The final layers of the path to godhood" : UILocalization.Get("codex_singularity_final"), DSUITheme.BodyText, _currentFontSize - 1, (FontStyle)0);
@@ -872,6 +881,49 @@ public class AbilityCodexPanel : MonoBehaviour
 			}
 		}
 		GUILayout.EndVertical();
+	}
+
+	/// <summary>
+	/// v0.25.102：「协定」页——《超能协定》序言四幕（起源/混乱/协定/秩序）。
+	/// 纯叙事：不读不写任何数值/判定，文案全部来自 Locales（pact_act_1..4 / pact_note）。
+	/// 每幕文案格式：第一行=幕名，其余行=原著原文 + 解说（解说行以 ▸ 开头）。
+	/// </summary>
+	private void DrawTabPact()
+	{
+		float contentH = ContentHeight - 8f;
+		_genericScroll = GUILayout.BeginScrollView(_genericScroll, new GUILayoutOption[] { GUILayout.ExpandWidth(true), GUILayout.Height(contentH) });
+		GUILayout.Space(4f);
+		DSGUIHelper.Title(UILocalization.Get("tab_pact"), _currentFontSize + 2);
+		GUILayout.Space(SpacingSmall);
+		for (int act = 1; act <= 4; act++)
+		{
+			DrawPactAct(act);
+			GUILayout.Space(SpacingMedium);
+		}
+		DSGUIHelper.Separator();
+		GUILayout.Space(SpacingSmall);
+		DSGUIHelper.ColoredLabel(UILocalization.Get("pact_note"), DSUITheme.SecondaryText, _currentFontSize - 1, FontStyle.Normal);
+		GUILayout.Space(SpacingLarge);
+		GUILayout.EndScrollView();
+	}
+
+	/// <summary>序言一幕：幕名（金色小标题）+ 原文/解说段落</summary>
+	private void DrawPactAct(int pActIndex)
+	{
+		string raw = UILocalization.Get("pact_act_" + pActIndex);
+		if (string.IsNullOrEmpty(raw)) return;
+		string[] lines = raw.Split('\n');
+		DSGUIHelper.ColoredLabel(lines[0].Trim(), DSUITheme.AccentGold, _currentFontSize, FontStyle.Bold);
+		GUILayout.Space(4f);
+		for (int i = 1; i < lines.Length; i++)
+		{
+			string line = lines[i];
+			if (string.IsNullOrEmpty(line)) continue;
+			bool isNote = line.StartsWith("▸");
+			DSGUIHelper.ColoredLabel(line, isNote ? DSUITheme.SecondaryText : DSUITheme.BodyText,
+				_currentFontSize - 1, isNote ? FontStyle.Italic : FontStyle.Normal);
+			GUILayout.Space(2f);
+		}
 	}
 
 	private void DrawTabCultivators()
