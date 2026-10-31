@@ -393,10 +393,6 @@ namespace Code.UI
             MakeDivider(UnitGeneTabLayout.DividerHeight + 2f);
             MakeText("lib_head", en ? "ESSENCE GENE LIBRARY (35)" : "原素基因库（35）",
                 UnitGeneTabLayout.HeadFont, FontStyle.Bold, UnitGeneTabLayout.TitleColor, TextAnchor.MiddleLeft);
-            MakeText("lib_hint", en
-                    ? "Essence 22 + Source 1 (medium chromosome) · Mechanism 12 (small chromosome)"
-                    : "本质 22 + 本源 1（中型染色体）· 机制 12（小型染色体）",
-                UnitGeneTabLayout.HintFont, FontStyle.Normal, UnitGeneTabLayout.HintColor, TextAnchor.MiddleLeft);
 
             IReadOnlyList<ElementDef.ElementInfo> all = ElementDef.AllElements;
             for (int i = 0; i < all.Count; i++) MakeGeneRow(all[i], en);
