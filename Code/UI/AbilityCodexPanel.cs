@@ -724,7 +724,10 @@ public class AbilityCodexPanel : MonoBehaviour
 	}
 
 	// ============ 35 原素基因（2 条链平铺，v0.26.0） ============
-	private int _selectedPeriodicNumber = 1;   // v0.26.0：选中基因序数（链A 1..24 / 链B 25..36）
+	private int _selectedPeriodicNumber = 1;
+
+	// v0.26.1：组合查询缓存（基因 id → 关联超能列表，避免 OnGUI 每帧全表扫描）
+	private readonly Dictionary<string, List<Code.Realm.Prototype.PrototypeDef>> _comboCache = new Dictionary<string, List<Code.Realm.Prototype.PrototypeDef>>();   // v0.26.0：选中基因序数（链A 1..24 / 链B 25..36）
 
 	private static readonly string[] _chainTitlesZh = new string[] { "链A · 本质原素（决定超能「是什么」）", "链B · 机制原素（决定超能「怎么作用」）" };
 	private static readonly string[] _chainTitlesEn = new string[] { "Chain A · Essence (WHAT an ability is)", "Chain B · Mechanism (HOW an ability works)" };
@@ -824,7 +827,35 @@ public class AbilityCodexPanel : MonoBehaviour
 		GUI.color = new Color(0.9f, 0.9f, 0.9f);
 		GUILayout.Label(en ? e.DescEn : e.DescZh, DSGUIStylePool.Label(11, FontStyle.Normal, true));
 		GUI.color = Color.white;
+		// v0.26.1：组合查询 —— 该原素基因能组合出哪些超能（本质→多超能 / 机制→多超能）
+		DrawComboLine(e, en);
 		GUILayout.EndVertical();
+	}
+
+	/// <summary>v0.26.1：组合行（列出该原素参与组合的超能数量与前几个名字；结果按基因 id 缓存）</summary>
+	private void DrawComboLine(ElementDef.ElementInfo e, bool en)
+	{
+		List<Code.Realm.Prototype.PrototypeDef> list;
+		if (!_comboCache.TryGetValue(e.Id, out list))
+		{
+			list = e.Group == ElementDef.ChainEssence
+				? Code.Realm.Prototype.GeneComboBus.AbilitiesOfEssence(e.Id)
+				: Code.Realm.Prototype.GeneComboBus.AbilitiesOfMechanism(e.Id);
+			_comboCache[e.Id] = list;
+		}
+		if (list == null || list.Count == 0) return;
+		GUILayout.Space(3f);
+		DSGUIHelper.ColoredLabel((en ? "Abilities combining this gene: " : "由此原素组合出的超能：") + list.Count
+			+ (en ? "" : " 个"), DSUITheme.SecondaryText, _currentFontSize - 2, FontStyle.Normal);
+		int show = Mathf.Min(6, list.Count);
+		var sb = new System.Text.StringBuilder();
+		for (int i = 0; i < show; i++)
+		{
+			if (i > 0) sb.Append(" / ");
+			sb.Append(list[i].NameZh);
+		}
+		if (list.Count > show) sb.Append(en ? " ..." : " …");
+		GUILayout.Label(sb.ToString(), DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true));
 	}
 
 	/// <summary>效果类型中文/英文短名（仅展示用，枚举原样不动）</summary>
