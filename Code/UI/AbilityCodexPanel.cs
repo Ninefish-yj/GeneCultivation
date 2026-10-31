@@ -20,7 +20,6 @@ public class AbilityCodexPanel : MonoBehaviour
 	{
 		RealmCodex,
 		Pact,          // v0.25.102：协定（序言入口，第 2 位；仅叙事展示，零机制）
-		AbilityCodex,
 		Cultivators,
 		Stats,
 		Sect,
@@ -85,8 +84,6 @@ public class AbilityCodexPanel : MonoBehaviour
 
 
 	private int _currentFontSize;
-	// 样式懒加载缓存（指南铁律：OnGUI 内禁止每帧 new GUIStyle）
-	private GUIStyle _periodicDetailStyle;
 
 	// 自绘窗口拖动状态（基因图谱同款）
 	private bool _isDragging;
@@ -95,11 +92,10 @@ public class AbilityCodexPanel : MonoBehaviour
 
 	private Vector2 _dragStartWindowPos;
 
-	private static readonly string[] TabNames = new string[8]
+	private static readonly string[] TabNames = new string[7]
 	{
 		UILocalization.Get("tab_realm_codex"),
 		UILocalization.Get("tab_pact"),
-		UILocalization.Get("tab_ability_codex"),
 		UILocalization.Get("tab_cultivators"),
 		UILocalization.Get("tab_stats"),
 		UILocalization.Get("tab_sect"),
@@ -107,7 +103,7 @@ public class AbilityCodexPanel : MonoBehaviour
 		UILocalization.Get("tab_dimension")
 	};
 
-	private static readonly string[] TabKeys = new string[8] { "tab_realm_codex", "tab_pact", "tab_ability_codex", "tab_cultivators", "tab_stats", "tab_sect", "tab_disaster", "tab_dimension" };
+	private static readonly string[] TabKeys = new string[7] { "tab_realm_codex", "tab_pact", "tab_cultivators", "tab_stats", "tab_sect", "tab_disaster", "tab_dimension" };
 
 	private float ContentHeight => Mathf.Max(200f, (_windowRect).height - 130f);
 
@@ -299,21 +295,14 @@ public class AbilityCodexPanel : MonoBehaviour
 			GUILayout.BeginVertical(Array.Empty<GUILayoutOption>());
 			DrawTabBar();
 			GUILayout.Space(SpacingSmall);
-			if (_currentTab != Tab.AbilityCodex)
-			{
-				// 图谱式：左侧信息栏 + 右侧内容区（谱系表需要全宽，不走此分支）
-				GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-				DrawLeftInfoPanel();
-				GUILayout.Space(SpacingSmall);
-				GUILayout.BeginVertical((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
-				DrawActiveTabContent();
-				GUILayout.EndVertical();
-				GUILayout.EndHorizontal();
-			}
-			else
-			{
-				DrawActiveTabContent();
-			}
+			// 图谱式：左侧信息栏 + 右侧内容区
+			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
+			DrawLeftInfoPanel();
+			GUILayout.Space(SpacingSmall);
+			GUILayout.BeginVertical((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
+			DrawActiveTabContent();
+			GUILayout.EndVertical();
+			GUILayout.EndHorizontal();
 			GUILayout.EndVertical();
 		}
 
@@ -373,13 +362,13 @@ public class AbilityCodexPanel : MonoBehaviour
 			bool isActive = (_currentTab == (Tab)i);
 			Rect tabRect = GUILayoutUtility.GetRect(tabW, tabHeight);
 
-			// 背景：实心色块（与谱系表格子同款技术）
+			// 背景：实心色块（分段卡）
 			Color tabBg = isActive ? new Color(0.31f, 0.29f, 0.23f, 1f) : new Color(0.15f, 0.16f, 0.20f, 1f);
 			GUI.color = tabBg;
 			GUI.DrawTexture(tabRect, Texture2D.whiteTexture);
 			GUI.color = Color.white;
 
-			// 选中：金色描边（顶部+底部细线，同谱系表选中金框风格）
+			// 选中：金色描边（顶部+底部细线）
 			if (isActive)
 			{
 				GUI.color = DSUITheme.AccentGold;
@@ -416,9 +405,6 @@ public class AbilityCodexPanel : MonoBehaviour
 			break;
 		case Tab.Pact:
 			DrawTabPact();
-			break;
-		case Tab.AbilityCodex:
-			DrawTabAbilityCodex();
 			break;
 		case Tab.Cultivators:
 			DrawTabCultivators();
@@ -705,230 +691,6 @@ public class AbilityCodexPanel : MonoBehaviour
 		}
 		catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] GetBaseStatValue 异常: " + dsEx.Message); }
 		return 0f;
-	}
-
-	private void DrawTabAbilityCodex()
-	{
-		// v0.26.0：旧 8×7 谱系表已删除（不做旧兼容）；改为「35 原素基因」两条链平铺 + 选中详情
-		DSGUIHelper.Title(UILocalization.Get("ability_codex_title"), _currentFontSize + 2);
-		DSGUIHelper.Separator();
-		DSGUIHelper.ColoredLabel(UILocalization.Get("ability_periodic_desc"), DSUITheme.SecondaryText, _currentFontSize - 2, FontStyle.Italic);
-		GUILayout.Space(6f);
-		_genericScroll = GUILayout.BeginScrollView(_genericScroll, new GUILayoutOption[] { GUILayout.ExpandWidth(true), GUILayout.Height(ContentHeight - 168f) });
-		DrawGeneChain(ElementDef.ChainEssence);
-		GUILayout.Space(12f);
-		DrawGeneChain(ElementDef.ChainMechanism);
-		GUILayout.Space(8f);
-		GUILayout.EndScrollView();
-		DrawGeneDetail();
-	}
-
-	// ============ 35 原素基因（2 条链平铺，v0.26.0） ============
-	private int _selectedPeriodicNumber = 1;
-
-	// v0.26.1：组合查询缓存（基因 id → 关联超能列表，避免 OnGUI 每帧全表扫描）
-	private readonly Dictionary<string, List<Code.Realm.Prototype.PrototypeDef>> _comboCache = new Dictionary<string, List<Code.Realm.Prototype.PrototypeDef>>();   // v0.26.0：选中基因序数（链A 1..24 / 链B 25..36）
-
-	private static readonly string[] _chainTitlesZh = new string[] { "链A · 本质原素（决定超能「是什么」）", "链B · 机制原素（决定超能「怎么作用」）" };
-	private static readonly string[] _chainTitlesEn = new string[] { "Chain A · Essence (WHAT an ability is)", "Chain B · Mechanism (HOW an ability works)" };
-
-	/// <summary>画一条链：标题 + 位点格（链A 24 位、链B 12 位；神创位 24 留空显示为封印）</summary>
-	private void DrawGeneChain(int group)
-	{
-		bool en = UILocalization.CurrentLanguage == "en";
-		int slots = group == ElementDef.ChainEssence ? ElementDef.ChainEssenceSlots : ElementDef.ChainMechanismSlots;
-		int perRow = 6;
-		float cellW = Mathf.Max(96f, ((_windowRect).width - 96f) / perRow);
-		float cellH = 46f;
-
-		GUI.color = group == ElementDef.ChainEssence ? DSUITheme.AccentGold : new Color(0.62f, 0.82f, 1f);
-		GUILayout.Label(en ? _chainTitlesEn[group] : _chainTitlesZh[group], DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold));
-		GUI.color = Color.white;
-		GUILayout.Space(4f);
-
-		for (int i = 1; i <= slots; i++)
-		{
-			if ((i - 1) % perRow == 0) GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-			var elem = ElementDef.GetByGroupPeriod(group, i);
-			DrawGeneCell(elem, group, i, cellW, cellH, en);
-			if (i % perRow == 0 || i == slots) GUILayout.EndHorizontal();
-		}
-	}
-
-	/// <summary>单个位点格：编码 + 名称（未定义位点=封印）</summary>
-	private void DrawGeneCell(ElementDef.ElementInfo e, int group, int slot, float cellW, float cellH, bool en)
-	{
-		int number = group == ElementDef.ChainEssence ? slot : ElementDef.ChainEssenceSlots + slot;
-		bool selected = _selectedPeriodicNumber == number;
-		bool sealedSlot = e == null;
-
-		Color bg = sealedSlot ? new Color(0.16f, 0.14f, 0.14f, 1f)
-				 : selected ? new Color(0.45f, 0.38f, 0.20f, 1f)
-				 : new Color(0.22f, 0.20f, 0.28f, 1f);
-		Rect r = GUILayoutUtility.GetRect(cellW, cellH);
-		Color prev = GUI.color;
-		GUI.color = bg;
-		GUI.DrawTexture(r, Texture2D.whiteTexture);
-		GUI.color = prev;
-		if (selected)
-		{
-			GUI.color = DSUITheme.AccentGold;
-			GUI.DrawTexture(new Rect(r.x, r.y, r.width, 2f), Texture2D.whiteTexture);
-			GUI.DrawTexture(new Rect(r.x, r.yMax - 2f, r.width, 2f), Texture2D.whiteTexture);
-			GUI.color = Color.white;
-		}
-
-		GUI.color = sealedSlot ? new Color(0.55f, 0.5f, 0.5f) : new Color(0.75f, 0.78f, 0.85f);
-		GUI.Label(new Rect(r.x + 4f, r.y + 1f, 60f, 12f), number.ToString(), DSGUIStylePool.Label(8, FontStyle.Normal, false, TextAnchor.UpperLeft));
-		GUI.color = Color.white;
-
-		// v0.26.3：优先画基因图标（GameResources/ui/gene_icons/<id>.png），拿不到退回文字
-		Sprite icon = sealedSlot ? null : GeneIconCache.Get(e.Id);
-		if (icon != null)
-		{
-			float pad = 3f;
-			float side = cellH - pad * 2f - 12f;
-			GUI.DrawTexture(new Rect(r.x + (r.width - side) * 0.5f, r.y + 12f, side, side), icon.texture, ScaleMode.ScaleToFit, true);
-		}
-		string label = sealedSlot ? (en ? "SEALED" : "封印") : (en ? e.NameEn : e.NameZh);
-		if (label.Length > 6) label = label.Substring(0, 6);
-		GUI.color = sealedSlot ? new Color(0.6f, 0.55f, 0.55f) : Color.white;
-		GUI.Label(new Rect(r.x + 2f, r.y + 13f, cellW - 4f, cellH - 15f), label, DSGUIStylePool.Label(11, FontStyle.Bold, true, TextAnchor.MiddleCenter));
-		GUI.color = Color.white;
-
-		if (!sealedSlot && GUI.Button(r, "", GUIStyle.none)) _selectedPeriodicNumber = number;
-	}
-
-	/// <summary>选中基因详情（链/位点/名称/描述/效果/解锁条件）</summary>
-	private void DrawGeneDetail()
-	{
-		bool en = UILocalization.CurrentLanguage == "en";
-		ElementDef.ElementInfo e = FindElementByNumber(_selectedPeriodicNumber);
-		if (_periodicDetailStyle == null)
-		{
-			_periodicDetailStyle = new GUIStyle(GUI.skin.box);
-			_periodicDetailStyle.padding = new RectOffset(10, 10, 6, 6);
-		}
-		GUILayout.BeginVertical(_periodicDetailStyle, new GUILayoutOption[] { GUILayout.MinHeight(110f) });
-		if (e == null)
-		{
-			DSGUIHelper.ColoredLabel(en ? "Select an essence gene above" : "请在上方选择一个原素基因", DSUITheme.SecondaryText, _currentFontSize - 1, FontStyle.Normal);
-			GUILayout.EndVertical();
-			return;
-		}
-		int number = ElementDef.GetNumber(e);
-		// v0.26.3：详情顶部展示基因图标（48×48），无图标时仅显示符号
-		Sprite detailIcon = GeneIconCache.Get(e.Id);
-		if (detailIcon != null)
-		{
-			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-			GUILayout.Label(detailIcon.texture, new GUILayoutOption[] { GUILayout.Width(48f), GUILayout.Height(48f) });
-			GUILayout.EndHorizontal();
-		}
-		bool isEssence = e.Group == ElementDef.ChainEssence;
-		GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-		GUI.color = isEssence ? DSUITheme.AccentGold : new Color(0.62f, 0.82f, 1f);
-		GUILayout.Label("[" + number + "] " + e.Symbol, DSGUIStylePool.Label(24, FontStyle.Bold, false, TextAnchor.MiddleCenter), new GUILayoutOption[] { GUILayout.Width(90f) });
-		GUI.color = Color.white;
-		GUILayout.BeginVertical(Array.Empty<GUILayoutOption>());
-		GUILayout.Label(e.NameZh + " / " + e.NameEn, DSGUIStylePool.Label(15, FontStyle.Bold));
-		GUI.color = new Color(0.75f, 0.78f, 0.85f);
-		GUILayout.Label((isEssence ? (en ? "Chain A · Essence  #" : "链A · 本质  #") : (en ? "Chain B · Mechanism  #" : "链B · 机制  #")) + e.Period
-			+ "   ·   " + EffectTypeName(e.EffectType, en) + " +" + e.EffectValue.ToString("0.#")
-			+ "   ·   " + UnlockTypeName(e.UnlockType, en), DSGUIStylePool.Label(11));
-		GUI.color = Color.white;
-		GUILayout.EndVertical();
-		GUILayout.EndHorizontal();
-		GUILayout.Space(4f);
-		GUI.color = new Color(0.9f, 0.9f, 0.9f);
-		GUILayout.Label(en ? e.DescEn : e.DescZh, DSGUIStylePool.Label(11, FontStyle.Normal, true));
-		GUI.color = Color.white;
-		// v0.26.2（P3）：机制基因显示 6 档强度曲线（显形→顶点）
-		if (ElementDef.HasTierCurve(e))
-		{
-			var cb = new System.Text.StringBuilder(en ? "Tiers (ExpressionLevel 0-5): " : "六档强度（表达层级 0-5）：");
-			for (int lv = 0; lv < e.EffectValues.Length; lv++)
-			{
-				if (lv > 0) cb.Append(" → ");
-				cb.Append(e.EffectValues[lv].ToString("0.#"));
-			}
-			DSGUIHelper.ColoredLabel(cb.ToString(), DSUITheme.SecondaryText, _currentFontSize - 2, FontStyle.Normal);
-		}		// v0.26.1：组合查询 —— 该原素基因能组合出哪些超能（本质→多超能 / 机制→多超能）
-		DrawComboLine(e, en);
-		GUILayout.EndVertical();
-	}
-
-	/// <summary>v0.26.1：组合行（列出该原素参与组合的超能数量与前几个名字；结果按基因 id 缓存）</summary>
-	private void DrawComboLine(ElementDef.ElementInfo e, bool en)
-	{
-		List<Code.Realm.Prototype.PrototypeDef> list;
-		if (!_comboCache.TryGetValue(e.Id, out list))
-		{
-			list = e.Group == ElementDef.ChainEssence
-				? Code.Realm.Prototype.GeneComboBus.AbilitiesOfEssence(e.Id)
-				: Code.Realm.Prototype.GeneComboBus.AbilitiesOfMechanism(e.Id);
-			_comboCache[e.Id] = list;
-		}
-		if (list == null || list.Count == 0) return;
-		GUILayout.Space(3f);
-		DSGUIHelper.ColoredLabel((en ? "Abilities combining this gene: " : "由此原素组合出的超能：") + list.Count
-			+ (en ? "" : " 个"), DSUITheme.SecondaryText, _currentFontSize - 2, FontStyle.Normal);
-		int show = Mathf.Min(6, list.Count);
-		var sb = new System.Text.StringBuilder();
-		for (int i = 0; i < show; i++)
-		{
-			if (i > 0) sb.Append(" / ");
-			sb.Append(list[i].NameZh);
-		}
-		if (list.Count > show) sb.Append(en ? " ..." : " …");
-		GUILayout.Label(sb.ToString(), DSGUIStylePool.Label(_currentFontSize - 1, FontStyle.Normal, true));
-	}
-
-	/// <summary>效果类型中文/英文短名（仅展示用，枚举原样不动）</summary>
-	private static string EffectTypeName(GeneEffectType t, bool en)
-	{
-		if (en) return t.ToString();
-		switch (t)
-		{
-			case GeneEffectType.AttackBonus: return "攻击加成";
-			case GeneEffectType.DefenseBonus: return "防御加成";
-			case GeneEffectType.SpeedBonus: return "速度加成";
-			case GeneEffectType.HealthBonus: return "生命加成";
-			case GeneEffectType.DamageReduction: return "伤害减免";
-			case GeneEffectType.Lifesteal: return "吸取";
-			case GeneEffectType.SpecialAbility: return "特殊能力";
-			default: return t.ToString();
-		}
-	}
-
-	/// <summary>解锁条件类型短名（仅展示用）</summary>
-	private static string UnlockTypeName(GeneUnlockType t, bool en)
-	{
-		if (en) return t.ToString();
-		switch (t)
-		{
-			case GeneUnlockType.CombatDefense: return "战斗坚守";
-			case GeneUnlockType.CombatKills: return "战斗击破";
-			case GeneUnlockType.ContinuousCultivation: return "持续修炼";
-			case GeneUnlockType.LowCorruption: return "低失控";
-			case GeneUnlockType.DeepEnlightenment: return "深度觉醒";
-			case GeneUnlockType.Ritual: return "至高仪式";
-			case GeneUnlockType.AbilityUses: return "超能施放";
-			case GeneUnlockType.EnergyThreshold: return "能量阈值";
-			case GeneUnlockType.AgeRequirement: return "岁月淬炼";
-			case GeneUnlockType.DomainMaintain: return "领域维持";
-			case GeneUnlockType.SourceUnknown: return "本源";
-			default: return t.ToString();
-		}
-	}
-
-	private ElementDef.ElementInfo FindElementByNumber(int number)
-	{
-		foreach (var elem in ElementDef.AllElements)
-		{
-			if (ElementDef.GetNumber(elem) == number) return elem;
-		}
-		return null;
 	}
 
 	/// <summary>

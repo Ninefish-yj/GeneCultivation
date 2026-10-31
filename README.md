@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.5**
+- 当前版本：**v0.26.6**
 
 ---
 
@@ -11,7 +11,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 
 ### 阶位与修炼
 - **13阶阶位**：F级 → E级 → D级 → C级 → B级 → A级 → S级 → 称号级 → 天灾级 → 使徒级 → 登神级 → 真神级 → 超神级
-- **基因觉醒**：凡人觉醒为超能者（1阶）即获"觉醒之心"；基因图谱 56 基因真实生效（攻击/防御/速度/生命/能量/修炼/失控/冷却/减伤/暴击/吸血/治疗/特殊能力）
+- **基因觉醒**：凡人觉醒为超能者（1阶）即获"觉醒之心"；**35 原素基因**（本质 22 + 本源 1 + 机制 12）真实生效，超能 = 1 本质 × 1 机制组合；查看入口在单位窗「基因」页签的原素基因库
 - **表达层级**：沉默0% / 低25% / 中50% / 高100% / 过150% / 突变200%——表达层级决定基因效果强度
 - **境界压制**：高阶对低阶即时真伤 + 伤害减免；**能量抵伤**：受伤先耗超能能量
 - **纪元**：登神切换超神纪元（协调效应基因属性翻倍、植被生长加成、神圣粒子）
@@ -85,6 +85,13 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.6 — 删除独立「谱系表」，35 原素基因并入基因系统
+
+- **删除**：`AbilityCodexPanel` 的「谱系表」页签整体移除——`Tab.AbilityCodex` 枚举值、`TabNames/TabKeys` 条目、`DrawTabAbilityCodex/DrawGeneChain/DrawGeneCell/DrawGeneDetail/DrawComboLine/EffectTypeName/UnlockTypeName/FindElementByNumber` 全部删除（-246 行）；`_selectedPeriodicNumber`、`_comboCache`、`_chainTitlesZh/En`、`_periodicDetailStyle` 一并清理，无死代码残留；分组栏因不再需要"全宽页签"分支，改为恒定「左信息栏 + 右内容区」
+- **本地化清理**：`tab_ability_codex`、`ability_codex_title`、`ability_periodic_desc` 三个键在 `cz.json`/`en.json` 同步删除（各 -3 行，其余键零改动）
+- **并入**：单位窗基因页签（染色体编辑器所在处）新增「原素基因库（35）」区段，接在克隆基因编辑器下方——每个基因三行：①图标（`GeneIconCache`）+ `[编号] 名称 · 链·位点`（本质=金 / 机制=浅蓝）②`效果 类型 +数值 · 解锁 条件(参数)`（机制基因数值显示 6 档区间 `+6→16`）③描述；字段全量覆盖编号/链/位点/效果/解锁/描述/图标
+- 克隆体挂载失败走自绘兜底时，基因库同样追加在末尾（不空屏、不丢入口）
+- `dotnet build` 0 error（仅既有 2 条 CS0169/CS0414 基线 warning）
 ### v0.26.5 — 修 v0.26.4 引入的补丁编译错误（模组被 NML 禁用）+ PatchAll 容错
 
 - **事故**：v0.26.4 给 `StatusResistPatch` 显式指定了 `(string,float,bool)` 重载，但 Prefix 形参仍叫 `statusId/duration/addToUI`，与原版形参 `pID/pOverrideTimer/pColorEffect` 不匹配 → Harmony 抛 **IL Compile Error**，异常从 `OnModLoad` 冒泡，**NML 把「基因修炼」整体禁用**（`error_2026_11_01_01_36_37.log` 实证）

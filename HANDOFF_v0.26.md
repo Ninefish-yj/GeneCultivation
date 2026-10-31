@@ -1,7 +1,7 @@
 # HANDOFF — 基因修炼 v0.26（给新会话，先读这一页就够）
 
 ## 0. 一句话现状
-v0.26 基因重构（56 平铺 → 35 原素基因 / 2 链 24+12 / 组合总线 / 6 档强度 / 图标）已完成并推送；**待实机验证 v0.26.5**（修的是 v0.26.4 导致的"模组被 NML 禁用"）。
+v0.26 基因重构（56 平铺 → 35 原素基因 / 2 链 24+12 / 组合总线 / 6 档强度 / 图标）已完成并推送；v0.26.6 已删除独立「谱系表」页签，35 基因查看并入单位窗基因页签（染色体编辑器下方「原素基因库」）。**待实机验证 v0.26.6**（含 v0.26.5 的"模组被 NML 禁用"修复）。
 
 ## 1. 坐标
 - 工作副本：`_repo/`（git，`Ninefish-yj/GeneCultivation`，main）
@@ -19,9 +19,10 @@ v0.26 基因重构（56 平铺 → 35 原素基因 / 2 链 24+12 / 组合总线 
 | 0.26.3 | `GeneIconCache`：35 图标（`GameResources/ui/gene_icons/<id>.png`）双策略加载（Resources→文件路径），谱系表格内 + 详情 48×48 |
 | 0.26.4 | 修 `StatusResistPatch` 补丁歧义（addStatusEffect 双重重载）→ **引入新 bug** |
 | 0.26.5 | 修 0.26.4：Prefix 形参必须与原版 `pID/pOverrideTimer/pColorEffect` 同名；`PatchAll` 加 try/catch 防单补丁拖垮模组 |
+| 0.26.6 | **删独立谱系表**（`AbilityCodexPanel` 的 `Tab.AbilityCodex` + 7 个绘制方法 + 3 个本地化键，-246 行，零残留）；35 基因改为并入单位窗基因页签：克隆编辑器下方「原素基因库（35）」三行/基因（图标+`[编号] 名称·链·位点` / 效果+解锁 / 描述） |
 
 ## 3. 待办 / 待验证
-1. **装 v0.26.5 实测**：日志不要出现 `has been disabled` / `IL Compile Error`；应出现 `[GeneCultivation] 基因图标根目录: …`
+1. **装 v0.26.6 实测**：日志不要出现 `has been disabled` / `IL Compile Error`；应出现 `[GeneCultivation] 基因图标根目录: …`；Shift+L 面板已无「谱系表」页签（7 个页签）
 2. 若图标未加载：按日志改为扫描实际安装路径（当前扫 NML mods 目录 + `<game>/mods` + `persistentDataPath/mods`）
 3. 机制 6 档强度是否在战斗中有可感跃升（沉默→突变）
 4. `StatusResistPatch` 首次真正生效：境外阶 +2 免疫 / +1 半抗，强度需实测
