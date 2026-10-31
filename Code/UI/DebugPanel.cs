@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -68,18 +68,23 @@ namespace Code.UI
                 _wasVisible = _visible;
             }
 
-            // v0.25.22：P3 渲染诊断常驻小字（屏幕左下角；手机无日志，开窗即见定位白板）
+            // v0.25.22：P3 渲染诊断小字。
+            // v0.25.80：改为**只在「详细日志」开启时显示**（默认关 → 屏幕左上角不再常驻）；
+            // 排查 UGUI 布局/闪退时在 NML 设置里打开 EnableVerboseLog 即可复现。
             try
             {
-                string p3 = Code.Realm.Genome.GenomeBridgeDiag.P3Diag;
-                if (!string.IsNullOrEmpty(p3))
+                if (GeneCultivationConfig.EnableVerboseLog)
                 {
-                    var oldColor = GUI.color;
-                    GUI.color = new Color(1f, 0.85f, 0.3f);
-                    // v0.25.29：字号加大+屏幕左上角，截图必见
-                    var st = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold };
-                    GUI.Label(new Rect(16f, 60f, 900f, 40f), p3, st);
-                    GUI.color = oldColor;
+                    string p3 = Code.Realm.Genome.GenomeBridgeDiag.P3Diag;
+                    if (!string.IsNullOrEmpty(p3))
+                    {
+                        var oldColor = GUI.color;
+                        GUI.color = new Color(1f, 0.85f, 0.3f);
+                        // v0.25.29：字号加大+屏幕左上角，截图必见
+                        var st = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold };
+                        GUI.Label(new Rect(16f, 60f, 900f, 40f), p3, st);
+                        GUI.color = oldColor;
+                    }
                 }
             }
             catch { }

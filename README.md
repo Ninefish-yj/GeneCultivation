@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代异能模组。**13阶阶位 + 56基因序列 + 398异能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，异能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.25.78**
+- 当前版本：**v0.25.80**
 
 ---
 
@@ -85,6 +85,17 @@ WorldBox 0.51 + NeoModLoader 原创现代异能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.25.80 — 关闭常驻 P3 诊断小字（改由「详细日志」开关控制）
+
+- 屏幕左上角常驻的 `[P3] …` 诊断行（v0.25.22 为手机无日志时定位白板而加）不再无条件显示；改为**仅当 `GeneCultivationConfig.EnableVerboseLog` 开启时显示**，默认关闭 → 正常游玩不遮挡画面
+- 排查 UGUI 布局/闪退时，在 NML 设置里打开「详细日志」即可复现该行（日志侧 `[P3] mount step` / `[P3] layout` 不受影响，始终写 `Player.log`）
+
+### v0.25.79 — 布局真值定位：内容已建但布局从未计算
+
+- 实测日志（v0.25.77）：`el=210x0 host=232x0 cont=232x10 chromH/lociH/selH=0 G=45` 且三区 Grid 参数与原版一致 → 内容建出来了，但整棵树在未激活层级下从未跑过布局，子项全停在预制体 (0,0)（"位置全不对"的真因）
+- 修复：挂载改为**等页签容器真正 active 后**再执行；布局仍为 0 时补一次 `MarkLayoutForRebuild` 并隔帧复查
+- `[P3] layout` 追加 `aEl/aH/aC`（激活态）、`vlg=on/off`、`kids/lociKids/selKids`（活跃子项数）
+
 ### v0.25.78 — 挂载埋点降级为普通日志（不再刷 warning 控制台）
 
 - v0.25.76 的步骤埋点用了 `Debug.LogWarning`，会在游戏内调试控制台以 warning 形式连续刷屏（用户截图 feedback[5..11]）；改为 `Debug.Log`，仍写 `Player.log`、不进 warning 列表
