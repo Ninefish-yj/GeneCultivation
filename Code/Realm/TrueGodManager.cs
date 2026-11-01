@@ -1203,20 +1203,21 @@ namespace Code.Realm
 					catch { }
 				}
 
-				World.world.units.loadObject(data);
+				// v0.26.75：loadObject 会返回新对象——直接拿它，别再去 units_only_alive 里找（那边可能还没登记）
+				Actor restored = World.world.units.loadObject(data);
 
-				Actor restored = GetActorById(data.id);
+				if (restored == null) restored = GetActorById(data.id);
+				if (restored != null && !restored.isAlive())
+				{
+					// 对象池取出的实例 _alive 可能是 false（未走 revive）——只重置默认位，不改 data
+					try { restored.revive(); } catch (Exception) { }
+					try { World.world.units.somethingChanged(); } catch (Exception) { }
+					DSDebug.Verbose($"[真神恢复] {godData.Name} 载入后处于死亡态，已强制复活（revive）");
+				}
 				if (restored == null || !restored.isAlive())
 				{
-					_lastRestoreError = "loadObject 之后取不到存活单位（快照数据不被接受）";
-					// v0.26.65：注入失败就把残留对象清掉，避免世界里留一个 0 阶"半成品"随后自己觉醒/突破
+					_lastRestoreError = "loadObject 返回 null 或对象无法恢复为存活状态";
 					try { if (restored != null) World.world.units.removeObject(restored); } catch (Exception) { }
-					try
-					{
-						var any = GetActorById(data.id);
-						if (any != null) World.world.units.removeObject(any);
-					}
-					catch (Exception) { }
 					return null;
 				}
 				try

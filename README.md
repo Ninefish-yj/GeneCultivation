@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.74**
+- 当前版本：**v0.26.75**
 
 ---
 
@@ -85,6 +85,20 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.75 — 修「loadObject 之后取不到存活单位」（整档恢复一直失败的真正原因）
+
+- **日志**：`整档恢复失败（loadObject 之后取不到存活单位（快照数据不被接受））` —— 快照其实没错，是**取对象的方式**错了
+- **根因**：`SystemManager.loadObject` 的实现是 `getNextObject() → loadData(data) → addObject()`：
+  1. 对象从**池子**里取，池实例的 `_alive` 默认是 **false**（只有走 `revive()`/`setDefaultValues` 才会置 true）
+  2. `addObject` 之前它还没进 `units_only_alive`
+  3. 而我们的 `GetActorById` 是**扫 `units_only_alive`** → 必然找不到 → 判定"恢复失败" → 删掉刚注入的对象 → 退回降级重建
+  这就是"每次都变成另一个单位"的最终原因
+- **修法**
+  1. `Actor restored = World.world.units.loadObject(data);`——**直接用返回值**，不再二次查找
+  2. 若 `!restored.isAlive()` → `restored.revive()`（只重置 `exists/_alive` 等默认位，**不动 data**）+ `units.somethingChanged()`，并打日志 `载入后处于死亡态，已强制复活`
+  3. 只有 `loadObject` 真返回 null 或复活失败才降级，错误信息改为 `loadObject 返回 null 或对象无法恢复为存活状态`
+- 预期效果：有快照的记录**走整档恢复**（同一个单位），日志会出现 `已整档恢复（移动完成）` 而不是 `回退业务字段重建`
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.74 — 修列表重复行 + 名册不再自动删记录（无上限累积）
 
 **一、为什么同一个人出现两次**
