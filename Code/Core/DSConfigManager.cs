@@ -48,6 +48,9 @@ namespace Code.Core
         // === 黑色方碑效果（开关：4阶突破时调用原版方碑进化）===
         public static bool EnableMonolithEffect = true;
 
+        // === 异能组织（宗门）系统总闸（v0.26.28：模组设置里可整块关闭）===
+        public static bool EnableSectSystem = true;
+
         // === UI设置 ===
 
         // === 修炼参数（滑块）===
@@ -70,6 +73,17 @@ namespace Code.Core
         public static void EnableTitleSuffixCallBack(bool newValue)
         {
             EnableTitleSuffix = newValue;
+        }
+
+        /// <summary>异能组织系统开关回调（v0.26.28）：关掉时清空运行时组织，不再自动创立/招募/结算</summary>
+        public static void EnableSectSystemCallBack(bool newValue)
+        {
+            EnableSectSystem = newValue;
+            if (!newValue)
+            {
+                try { Code.Sect.SectManager.ClearRuntime(); } catch { }
+            }
+            try { DSDebug.Verbose("[GeneCultivation] 异能组织系统: " + (newValue ? "开" : "关")); } catch { }
         }
 
         // === 自动收藏回调（按境界分开）===

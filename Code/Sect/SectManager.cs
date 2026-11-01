@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 
 using System;
 using Code.Core;
@@ -58,6 +58,20 @@ namespace Code.Sect
         public const int SECT_ARCHIVE_WINDOW_YEARS = 50;
         /// <summary>创建组织时继承灭门档案的概率</summary>
         public const float SECT_REVIVE_CHANCE = 0.3f;
+
+        /// <summary>
+        /// v0.26.28：异能组织系统总闸（模组设置 EnableSectSystem）。
+        /// 关闭时：不再自动创立/招募/结算/清理，UI 侧同时隐藏「宗门」页签与单位窗组织行；
+        /// 存档里的组织数据保留（重新打开开关后 Init 会从单位数据重建）。
+        /// </summary>
+        public static bool Enabled => Code.Core.GeneCultivationConfig.EnableSectSystem;
+
+        /// <summary>清空运行时组织（关闭开关时调用；不写存档）</summary>
+        public static void ClearRuntime()
+        {
+            _sects.Clear();
+            DSDebug.Verbose("[GeneCultivation] 异能组织运行时已清空（开关关闭）");
+        }
 
         /// <summary>设置档案列表（读档时调用）</summary>
         public static void SetArchives(List<SectArchive> list)
@@ -131,6 +145,7 @@ namespace Code.Sect
         /// <summary>初始化组织系统（世界加载时调用，从单位数据重建组织）</summary>
         public static void Init()
         {
+            if (!Enabled) { _sects.Clear(); return; }
             _sects.Clear();
             RebuildFromActors();
             foreach (var kv in _sects) _usedSectNames.Add(kv.Value.Name);   // v0.25.93 现存组织名入去重集合
@@ -140,6 +155,7 @@ namespace Code.Sect
         /// <summary>从所有单位的超能组织数据重建运行时超能组织列表</summary>
         public static void RebuildFromActors()
         {
+            if (!Enabled) { _sects.Clear(); return; }
             if (World.world == null || World.world.units == null) return;
             _sects.Clear();
 
@@ -293,6 +309,7 @@ namespace Code.Sect
         /// <summary>创立组织</summary>
         public static SectData FoundSect(Actor founder, string sectName)
         {
+            if (!Enabled) return null;
             if (founder == null) return null;
             int tier = CultivationData.GetRealmTier(founder);
             if (tier < 1)
@@ -372,6 +389,7 @@ namespace Code.Sect
         /// <summary>加入组织</summary>
         public static bool JoinSect(Actor actor, string sectId, SectRank rank = SectRank.Probationary)
         {
+            if (!Enabled) return false;
             if (actor == null || string.IsNullOrEmpty(sectId)) return false;
             if (!_sects.ContainsKey(sectId)) return false;
             if (!string.IsNullOrEmpty(CultivationData.GetSectId(actor))) return false;
@@ -415,6 +433,7 @@ namespace Code.Sect
         /// </summary>
         public static void EnsureSectMembership(Actor actor)
         {
+            if (!Enabled) return;
             if (actor == null || World.world == null) return;
             try
             {
@@ -463,6 +482,7 @@ namespace Code.Sect
         /// </summary>
         public static void OnLeaderDied(Actor deadLeader)
         {
+            if (!Enabled) return;
             if (deadLeader == null) return;
             try
             {
@@ -546,6 +566,7 @@ namespace Code.Sect
         /// <summary>组织贡献：按职位的年度累积量（组织贡献榜/单位窗口显示）</summary>
         public static float GetAnnualContribution(int rank)
         {
+            if (!Enabled) return 0f;
             switch (rank)
             {
                 case 1: return 5f;    // 见习
@@ -608,6 +629,7 @@ namespace Code.Sect
         /// <summary>清理无任何存活成员的空组织（年度结算调用，防"没人组织"残留）</summary>
         public static void CleanupEmptySects()
         {
+            if (!Enabled) return;
             var dead = new List<string>();
             foreach (var kv in _sects)
             {

@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -111,7 +111,7 @@ namespace Code.Core
         /// <summary>组织总数</summary>
         public static int GetTotalSects()
         {
-            try { return Sect.SectManager.GetAllSects().Count; }
+            try { return Code.Core.GeneCultivationConfig.EnableSectSystem ? Sect.SectManager.GetAllSects().Count : 0; }
             catch { return 0; }
         }
 

@@ -103,6 +103,34 @@ public class AbilityCodexPanel : MonoBehaviour
 
 	private static readonly string[] TabKeys = new string[6] { "tab_realm_codex", "tab_cultivators", "tab_stats", "tab_sect", "tab_disaster", "tab_dimension" };
 
+	// v0.26.28：页签可按模组设置隐藏（异能组织关闭 → 隐藏「宗门」页签）
+	private static bool IsTabVisible(Tab tab)
+	{
+		return tab != Tab.Sect || Code.Core.GeneCultivationConfig.EnableSectSystem;
+	}
+
+	private static int VisibleTabCount()
+	{
+		int n = 0;
+		foreach (Tab t in Enum.GetValues(typeof(Tab)))
+		{
+			if (IsTabVisible(t)) n++;
+		}
+		return n;
+	}
+
+	private static Tab VisibleTabAt(int index)
+	{
+		int n = 0;
+		foreach (Tab t in Enum.GetValues(typeof(Tab)))
+		{
+			if (!IsTabVisible(t)) continue;
+			if (n == index) return t;
+			n++;
+		}
+		return Tab.RealmCodex;
+	}
+
 	private float ContentHeight => Mathf.Max(200f, (_windowRect).height - 130f);
 
 	private float SpacingSmall => Mathf.Max(6f, (float)_currentFontSize * 0.4f);
@@ -348,7 +376,9 @@ public class AbilityCodexPanel : MonoBehaviour
 	private void DrawTabBar()
 	{
 		// 页签栏：实心分段卡（基因图谱风格） 选中=金褐提亮+金色描边，未选中=深蓝灰卡
-		int tabCount = TabNames.Length;
+		// v0.26.28：按模组设置过滤页签（异能组织关闭时隐藏「宗门」页签）
+		if (!IsTabVisible(_currentTab)) _currentTab = Tab.RealmCodex;
+		int tabCount = VisibleTabCount();
 		int tabHeight = _currentFontSize + 14;
 		float space = 2f;
 		float totalW = _windowRect.width - 68f; // 预留语言切换按钮(50+2)
@@ -357,7 +387,8 @@ public class AbilityCodexPanel : MonoBehaviour
 		GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 		for (int i = 0; i < tabCount; i++)
 		{
-			bool isActive = (_currentTab == (Tab)i);
+			Tab tabId = VisibleTabAt(i);
+			bool isActive = (_currentTab == tabId);
 			Rect tabRect = GUILayoutUtility.GetRect(tabW, tabHeight);
 
 			// 背景：实心色块（分段卡）
@@ -378,13 +409,13 @@ public class AbilityCodexPanel : MonoBehaviour
 			// 文字（样式来自池，颜色用 GUI.color）
 			GUIStyle ts = DSGUIStylePool.Label(_currentFontSize, isActive ? FontStyle.Bold : FontStyle.Normal, false, TextAnchor.MiddleCenter);
 			GUI.color = isActive ? DSUITheme.TitleText : DSUITheme.BodyText;
-			GUI.Label(tabRect, UILocalization.Get(TabKeys[i]), ts);
+			GUI.Label(tabRect, UILocalization.Get(TabKeys[(int)tabId]), ts);
 			GUI.color = Color.white;
 
 			// 点击检测（左键按下即切换）
 			if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && tabRect.Contains(Event.current.mousePosition))
 			{
-				_currentTab = (Tab)i;
+				_currentTab = tabId;
 				_genericScroll = Vector2.zero;
 				Event.current.Use();
 			}
@@ -408,6 +439,7 @@ public class AbilityCodexPanel : MonoBehaviour
 			DrawTabStats();
 			break;
 		case Tab.Sect:
+			if (!IsTabVisible(Tab.Sect)) break;   // v0.26.28：组织系统关闭时不绘制
 			DrawTabSect();
 			break;
 		case Tab.Disaster:
@@ -502,6 +534,7 @@ public class AbilityCodexPanel : MonoBehaviour
 			DSGUIHelper.ColoredLabel(UILocalization.CurrentLanguage == "en" ? "Global statistics of civilizations and cultivation" : UILocalization.Get("codex_global_stats"), DSUITheme.BodyText, _currentFontSize - 1, (FontStyle)0);
 			break;
 		case Tab.Sect:
+			if (!IsTabVisible(Tab.Sect)) break;   // v0.26.28：组织系统关闭时不绘制左栏
 			DSGUIHelper.ColoredLabel(UILocalization.CurrentLanguage == "en" ? "Factions and camps across the map" : UILocalization.Get("codex_factions"), DSUITheme.BodyText, _currentFontSize - 1, (FontStyle)0);
 			break;
 		case Tab.Disaster:

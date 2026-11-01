@@ -1057,6 +1057,7 @@ namespace Code.Core
         /// </summary>
         private static void AutoFoundSects()
         {
+            // v0.26.28：异能组织系统关闭时不做任何自动创立/招募
             try
             {
                 int foundedCount = 0;

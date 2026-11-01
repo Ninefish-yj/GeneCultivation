@@ -103,6 +103,12 @@
       "Callback": "GeneCultivationConfig:EnableMonolithEffectCallBack"
     },
     {
+      "Id": "EnableSectSystem",
+      "Type": "SWITCH",
+      "BoolVal": true,
+      "Callback": "GeneCultivationConfig:EnableSectSystemCallBack"
+    },
+    {
       "Id": "CultivationRateMultiplier",
       "Type": "SLIDER",
       "FloatVal": 3.0,

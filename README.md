@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.27**
+- 当前版本：**v0.26.28**
 
 ---
 
@@ -85,6 +85,19 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.28 — 异能组织（宗门）系统加总开关，可在模组设置里关闭
+
+- 新增配置项 **`EnableSectSystem`**（`default_config.json` 里是 SWITCH，默认**开**）：NML 模组设置面板里勾选关闭即整块停用异能组织
+- 关闭后的行为：
+  - `SectManager.Init/RebuildFromActors/FoundSect/JoinSect/EnsureSectMembership/OnLeaderDied/CleanupEmptySects` 全部短路（不再自动创立、招募、换届、清理）
+  - `AnnualTickManager.AutoFoundSects` 直接返回（三阶以上无组织者不再按概率自建）
+  - `GetAnnualContribution` 返回 0（组织贡献加成不再结算）
+  - 超能图鉴面板**隐藏「宗门」页签**（页签栏按可见页签重建，当前页签被隐藏时自动回到「境界图鉴」）；左栏对应文案也跳过
+  - 单位窗不再显示「所属组织/职位/贡献」行
+  - 全局统计里的组织计数按 0 计
+- 存档不写坏**: 关掉开关只清运行时组织（`ClearRuntime`），存档里的组织字段保留；重新打开开关 → 世界加载时 `Init` 会从单位数据重建
+- 回调写法沿用现有 `GeneCultivationConfig:*CallBack` 约定（`EnableSectSystemCallBack`）
+- `dotnet build` 0 error（仅既有 2 条 CS0169/CS0414 基线 warning）
 ### v0.26.27 — 修复称号系统（旧 56 基因 id 表导致称号全空）
 
 - **问题**：`TitleSuffixManager` 的两张词库（`_elementTitleMap` 固定词 / `_elementStemMap` 词干）还是 **56 基因时代**的 id（`gene_muscle_growth` / `gene_life_sublimation` …）。v0.26.0 换成 35 原素基因后 `ElementDef.GetById` 对这些 id 一律返回 `null`，`GetElementTitle` 查不到词就 `return ""` → **8 阶以后也永远没有基因称号**

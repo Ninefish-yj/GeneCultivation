@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 using System;
 using Code.UI;
 using System.Collections.Generic;
@@ -422,6 +422,7 @@ namespace Code.UI
         /// <summary>构建组织信息文本（所属组织 + 职位 + 贡献）</summary>
         private static string BuildSectText(Actor actor)
         {
+            // v0.26.28：异能组织系统关闭时单位窗不显示组织行
             try
             {
                 string sectId = Data.CultivationData.GetSectId(actor);
