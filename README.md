@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.57**
+- 当前版本：**v0.26.58**
 
 ---
 
@@ -85,6 +85,18 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.58 — 修 `missing text: god_proto_na_plant_05`（补齐全部超能专属神名）
+
+- **日志**：`error[0]: LocalizedTextManager: missing text: god_proto_na_plant_05`（整个日志只此一条，无堆栈、无崩溃）
+- **原因**：登神时 `RealmMechanics.GetFixedPrototypeName` 会按超能原型 id 查 `god_proto_<id>` / `god_proto_<id>_west` 两张神名表；`na_plant_05`（荆棘缠绕）以及另外 **164 个**原型的键从未登记 → `LocalizedTextManager.getText` 对缺键直接报 `missing text`
+  - 功能上没坏：代码有 `e == keyE` 判定，缺键会走确定性兜底；但每次分配给该超能的单位登神都会刷一条错误日志
+- **修法**：按现有键风格**生成缺失的 165 对神名**（东名 + 西名），cz / en 各 330 条
+  - 东名：`原型名 + 神位后缀`（真君/天王/正神/仙尊/圣君/元君/神君/帝君，按 id 稳定哈希选，重名自动换位）
+  - 西名：`id 词元 TitleCase + God/Lord/Sovereign/Arbiter/Warden/Deity/…`（去掉 beast_/na_/st_ 等家族前缀），重名换神位词
+  - 例：`na_plant_05` → 荆棘缠绕元君 / Plant Lord；`beast_tiger_roar` → 虎啸帝君 / Tiger-Roar God
+- **覆盖校验**：398 个原型 → cz/en **各 0 缺键**；两文件 JSON 解析通过
+- 顺带清掉生成时误产生的 1 条格式错误（`"…_west" :…"`）与 1 条残留数字名
+- `dotnet build`：**0 警告 / 0 错误**
 ### v0.26.57 — 跨存档身份改用 UID（不再以名字为键）+ 名字被外部污染的自动清洗
 
 **为什么要改**：之前跨存档（圣所/回归池/神名占用）全部以「名字」为键。名字会变——称号前缀、境界后缀、其他模组改名、同名单位，全都会让身份漂移。这就是"放出来不是原来那个角色 / 神名登记失败"的根子。
