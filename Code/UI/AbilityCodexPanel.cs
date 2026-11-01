@@ -223,7 +223,7 @@ public class AbilityCodexPanel : MonoBehaviour
 			// === 图谱式自绘窗口（布局仍为流式）===
 			// v0.26.41：标题栏高度按标题实际换行高度给（大字不再被 30px 裁掉）
 			GUIStyle titleStyle = DSGUIStylePool.Label(16, FontStyle.Bold);
-			float titleTextH = Code.UI.DSUIText.Height(UILocalization.Get("panel_title"), titleStyle, _windowRect.width - 80f);
+			float titleTextH = Code.UI.DSUIText.Height(UILocalization.Get("panel_title"), titleStyle, _windowRect.width - 60f);   // v0.26.44：量高宽度与绘制宽度保持一致
 			float titleBarH = Mathf.Max(30f, titleTextH + 14f);
 			Rect titleRect = new Rect(_windowRect.x, _windowRect.y, _windowRect.width, titleBarH);
 			Rect closeRect = new Rect(_windowRect.xMax - Mathf.Max(44f, titleBarH + 14f), _windowRect.y + 1f, Mathf.Max(40f, titleBarH - 4f), titleBarH - 2f);
@@ -241,7 +241,7 @@ public class AbilityCodexPanel : MonoBehaviour
 			GUI.DrawTexture(_windowRect, DSUITheme.WindowBgTexture);
 			GUI.DrawTexture(titleRect, DSUITheme.TitleBarBgTexture);
 			GUI.color = DSUITheme.TitleText;
-			Code.UI.DSUIText.Draw(new Rect(titleRect.x + 12f, titleRect.y + 7f, titleRect.width - 60f - titleBarH, titleTextH), UILocalization.Get("panel_title"), titleStyle);
+			Code.UI.DSUIText.Draw(new Rect(titleRect.x + 12f, titleRect.y + 7f, titleRect.width - 60f, titleTextH), UILocalization.Get("panel_title"), titleStyle);
 			GUI.color = Color.white;
 			GUI.color = new Color(0.9f, 0.3f, 0.3f);
 			if (GUI.Button(closeRect, "×", DSGUIStylePool.Button(18, FontStyle.Bold)))

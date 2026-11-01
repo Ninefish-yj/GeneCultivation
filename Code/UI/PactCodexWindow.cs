@@ -60,14 +60,18 @@ namespace Code.UI
 				current.Use();
 			}
 			GUI.DrawTexture(_windowRect, DSUITheme.WindowBgTexture);
-			Rect titleRect = new Rect(_windowRect.x, _windowRect.y, _windowRect.width, TitleBarH);
+			// v0.26.44：标题栏高度按标题实测换行高算（大字不再被固定 30px 裁掉）
+			GUIStyle pactTitleStyle = DSGUIStylePool.Label(16, FontStyle.Bold);
+			float pactTitleH = Code.UI.DSUIText.Height(UILocalization.Get("pact_title"), pactTitleStyle, _windowRect.width - 60f);   // 量高/绘制同宽
+			float pactBarH = Mathf.Max(TitleBarH, pactTitleH + 14f);
+			Rect titleRect = new Rect(_windowRect.x, _windowRect.y, _windowRect.width, pactBarH);
 			GUI.DrawTexture(titleRect, DSUITheme.TitleBarBgTexture);
 			GUI.color = DSUITheme.TitleText;
-			Code.UI.DSUIText.Draw(new Rect(titleRect.x + 12f, titleRect.y + 7f, titleRect.width - 60f, 22f),
-				UILocalization.Get("pact_title"), DSGUIStylePool.Label(16, FontStyle.Bold));
+			Code.UI.DSUIText.Draw(new Rect(titleRect.x + 12f, titleRect.y + 7f, titleRect.width - 60f, pactTitleH),
+				UILocalization.Get("pact_title"), pactTitleStyle);
 			GUI.color = Color.white;
 			GUI.color = new Color(0.9f, 0.3f, 0.3f);
-			Rect closeRect = new Rect(_windowRect.xMax - CloseBtnW - 4f, _windowRect.y + 1f, CloseBtnW, CloseBtnH);
+			Rect closeRect = new Rect(_windowRect.xMax - CloseBtnW - 4f, _windowRect.y + 1f, CloseBtnW, Mathf.Max(CloseBtnH, pactBarH - 2f));
 			if (GUI.Button(closeRect, "×", DSGUIStylePool.Button(18, FontStyle.Bold)))
 			{
 				_visible = false;
@@ -75,7 +79,7 @@ namespace Code.UI
 				Event.current.Use();
 			}
 			GUI.color = Color.white;
-			Rect contentRect = new Rect(_windowRect.x, _windowRect.y + TitleBarH, _windowRect.width, _windowRect.height - TitleBarH);
+			Rect contentRect = new Rect(_windowRect.x, _windowRect.y + pactBarH, _windowRect.width, _windowRect.height - pactBarH);
 			GUILayout.BeginArea(contentRect);
 			using (DSGUISkinInjector.Inject(_fontSize))
 			{

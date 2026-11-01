@@ -54,9 +54,6 @@ namespace Code.UI
         private Texture2D _starTex;
 
         // 样式懒加载缓存（指南铁律：OnGUI 内禁止每帧 new GUIStyle；带纹理/透明背景的必须窗口级缓存，禁止共享池）
-        private GUIStyle _executeBtnStyle;
-        private GUIStyle _toggleInBtnStyle;
-        private GUIStyle _toggleOutBtnStyle;
         private GUIStyle _closeBtnStyle;
         private GUIStyle _spaceBoundStyle;
         #endregion
@@ -394,8 +391,11 @@ namespace Code.UI
         private void DrawLeftFlow(float pWidth)
         {
             GUILayout.BeginVertical(GUILayout.Width(pWidth), GUILayout.ExpandHeight(true));
-            GUILayout.Box(UILocalization.Get("dimension_overview"),
+            // v0.26.44：GUILayout.Box 不按换行算高会裁标题，这里用「框 + 可换行 Label」
+            GUILayout.BeginVertical(GUI.skin.box, GUILayout.ExpandWidth(true));
+            GUILayout.Label(UILocalization.Get("dimension_overview"),
                 DSGUIStylePool.Label(16, FontStyle.Bold, true, TextAnchor.MiddleCenter), GUILayout.ExpandWidth(true));
+            GUILayout.EndVertical();
 
             GUILayout.Label(string.Format(UILocalization.Get("dim_window_level"), DimensionRealmManager.GetRealmLevel()),
                 DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
@@ -466,8 +466,10 @@ namespace Code.UI
         private void DrawRightFlow(float pWidth)
         {
             GUILayout.BeginVertical(GUILayout.Width(pWidth), GUILayout.ExpandHeight(true));
-            GUILayout.Box(UILocalization.Get("dimension_functions"),
+            GUILayout.BeginVertical(GUI.skin.box, GUILayout.ExpandWidth(true));
+            GUILayout.Label(UILocalization.Get("dimension_functions"),
                 DSGUIStylePool.Label(16, FontStyle.Bold, true, TextAnchor.MiddleCenter), GUILayout.ExpandWidth(true));
+            GUILayout.EndVertical();
 
             _rightScrollPosition = GUILayout.BeginScrollView(_rightScrollPosition, GUI.skin.box,
                 GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
