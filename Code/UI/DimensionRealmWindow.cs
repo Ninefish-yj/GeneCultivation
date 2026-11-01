@@ -53,11 +53,27 @@ namespace Code.UI
         private Texture2D _inhabitantBgTex;
         private Texture2D _selectedInhabitantBgTex;
         private Texture2D _starTex;
+        // v0.26.88：像素小人统一着色纹理（窗口级缓存，杜绝每帧 new Texture2D）
+        private Texture2D _unitWhiteTex;
+        // v0.26.89：星图相机平移/缩放（PC：滚轮缩放+空白拖拽平移；手机：双指捏合+单指拖拽）
+        private float _camZoom = 1f;
+        private Vector2 _camPan = Vector2.zero;
+        private float _prevPinchDist = 0f;
+        private bool _canvasDraging = false;
+        private Vector2 _dragStart;
+        private Vector2 _panStart;
+        private Rect _lastCanvasRect;
 
         // 样式懒加载缓存（指南铁律：OnGUI 内禁止每帧 new GUIStyle；带纹理/透明背景的必须窗口级缓存，禁止共享池）
         private GUIStyle _closeBtnStyle;
         private float _closeStyleScale = -1f;   // v0.26.48：按钮字号对应的字体倍率
         private GUIStyle _spaceBoundStyle;
+        // v0.26.84：功能按钮深色样式（缓存按字号，防每帧 new）；点击反馈状态
+        private GUIStyle _funcBtnStyle;
+        private float _funcBtnScale = -1f;
+        private int _lastActionStamp = 0;
+        private float _lastActionTime = -99f;
+        private string _lastActionText = "";
         #endregion
 
         #region 静态方法
@@ -301,7 +317,9 @@ namespace Code.UI
                         hover = { background = _buttonHoverTex }
                     };
                 }
-                float closeBtn = Mathf.Max(38f, Code.Core.GeneCultivationConfig.ScaleFont(20) + 16f);
+                float closeBtn = IsPortrait
+                    ? Mathf.Max(48f, Code.Core.GeneCultivationConfig.ScaleFont(20) + 18f)   // v0.26.87：竖屏触控加大
+                    : Mathf.Max(38f, Code.Core.GeneCultivationConfig.ScaleFont(20) + 16f);
                 GUI.color = new Color(0.9f, 0.3f, 0.3f);
                 if (GUI.Button(new Rect(Screen.width - closeBtn - 12f, 10f, closeBtn, closeBtn), "×", _closeBtnStyle)) { Hide(); }
                 GUI.color = Color.white;
@@ -379,18 +397,66 @@ namespace Code.UI
         /// <summary>绘制像素小人</summary>
         #region 流式面板（v0.26.43：内容层零绝对坐标）
 
+        /// <summary>竖屏（高显著大于宽）：手机竖持/窄屏窗口</summary>
+        private static bool IsPortrait => Screen.height > Screen.width * 1.15f;
+
         /// <summary>整窗流式：左栏 / 中央画布 / 右栏 横排，底部状态栏；只有星图背景与关闭按钮是绝对坐标</summary>
         private void DrawFlowUI()
         {
-            float sideW = Mathf.Clamp(Screen.width * 0.22f, 240f, 340f);
+            // v0.26.84：功能按钮深色样式按当前字号重建（放大后按钮文字不挤压、点击区域同步变大）
+            float fontScale = Code.Core.GeneCultivationConfig.UiFontScale;
+            if (_funcBtnStyle == null || Mathf.Abs(_funcBtnScale - fontScale) > 0.001f)
+            {
+                _funcBtnScale = fontScale;
+                _funcBtnStyle = new GUIStyle(GUI.skin.button)
+                {
+                    fontSize = Code.Core.GeneCultivationConfig.ScaleFont(13),
+                    fontStyle = FontStyle.Bold,
+                    alignment = TextAnchor.MiddleCenter,
+                    normal = { textColor = Color.white, background = _buttonBgTex },
+                    hover = { textColor = Color.white, background = _buttonHoverTex }
+                };
+            }
+
+            // v0.26.87：竖屏手机布局——三栏横排会让中央星图被挤压，改为「上：左栏信息+中央星图 / 下：功能卡全宽」两段式
+            if (IsPortrait)
+            {
+                DrawPortraitFlow();
+                return;
+            }
+
+            // v0.26.83：侧栏宽度跟随字体倍率——放大字号时右栏更宽，功能卡文字少断行、不贴边（fontScale 复用上方 v0.26.84 声明，避免 CS0128 重复定义）
+            float sideW = Mathf.Clamp(Screen.width * (0.22f + 0.03f * (fontScale - 1f)), 300f, 480f);
 
             GUILayout.BeginArea(new Rect(8f, 8f, Screen.width - 16f, Screen.height - 16f));
             GUILayout.BeginVertical();
             GUILayout.BeginHorizontal();
             DrawLeftFlow(sideW);
-            DrawCenterFlow();
+            // v0.26.91：中央固定宽——GetRect(ExpandWidth) 会把右栏挤成 0 宽（折叠），必须显式给宽
+            float centerW = Mathf.Max(200f, Screen.width - 16f - sideW * 2f - 12f);
+            DrawCenterFlow(centerW);
             DrawRightFlow(sideW);
             GUILayout.EndHorizontal();
+            GUILayout.Space(6f);
+            DrawBottomFlow();
+            GUILayout.EndVertical();
+            GUILayout.EndArea();
+        }
+
+        /// <summary>竖屏两段式布局：上区固定高（左栏信息 + 中央星图），下区功能卡全宽纵向滚动，底部状态栏</summary>
+        private void DrawPortraitFlow()
+        {
+            float topH = Mathf.Max(180f, (Screen.height - 16f) * 0.52f);
+            float leftW = Mathf.Clamp(Screen.width * 0.30f, 200f, 300f);
+
+            GUILayout.BeginArea(new Rect(8f, 8f, Screen.width - 16f, Screen.height - 16f));
+            GUILayout.BeginVertical();
+            GUILayout.BeginHorizontal(GUILayout.Height(topH));
+            DrawLeftFlow(leftW);
+            DrawCenterFlow();
+            GUILayout.EndHorizontal();
+            GUILayout.Space(6f);
+            DrawRightFlow(Screen.width - 16f);
             GUILayout.Space(6f);
             DrawBottomFlow();
             GUILayout.EndVertical();
@@ -433,18 +499,34 @@ namespace Code.UI
 					bool rowSelected = _selectedActor != null && _selectedActor.getID() == actor.getID();
 					GUI.color = rowSelected ? new Color(1f, 1f, 0.6f) : new Color(0.85f, 0.92f, 1f);
 					string row = Code.Realm.TitleSuffixManager.GetBaseName(actor) + "  |  " + string.Format(UILocalization.Get("dim_window_eligible_info"), CultivationData.GetRealmTier(actor));
-					if (GUILayout.Button(row, DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true)))
+					// v0.26.87：竖屏触控行高与进入按钮加大
+					float rowH = IsPortrait
+					    ? Mathf.Max(44f, Code.Core.GeneCultivationConfig.ScaleFont(13) + 16f)
+					    : Code.Core.GeneCultivationConfig.ScaleFont(13) + 10f;
+					float enterW = IsPortrait
+					    ? Mathf.Max(64f, Code.Core.GeneCultivationConfig.ScaleFont(48))
+					    : Code.Core.GeneCultivationConfig.ScaleFont(48);
+					if (GUILayout.Button(row, DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true),
+						GUILayout.Height(rowH)))
 					{
 						_selectedActor = actor;
 						_selectedInhabitantId = -1;
 					}
 					GUI.color = Color.white;
-					// v0.26.73：每行直接「进入」——不用先去底部按按钮
-					if (GUILayout.Button(UILocalization.Get("dim_window_enter_row"), DSGUIStylePool.Label(12, FontStyle.Bold, true, TextAnchor.MiddleCenter), GUILayout.Width(56f), GUILayout.ExpandWidth(false)))
+					// v0.26.73：每行直接「进入」——不用先去底部按按钮（v0.26.84：深色按钮样式 + 宽度随字号，放大后文字不溢出；点击提示）
+					if (GUILayout.Button(UILocalization.Get("dim_window_enter_row"), _funcBtnStyle,
+						GUILayout.Width(enterW),
+						GUILayout.Height(rowH), GUILayout.ExpandWidth(false)))
 					{
 						_selectedActor = actor;
 						_selectedInhabitantId = -1;
-						try { DimensionRealmManager.ToggleDimension(actor); } catch (Exception) { }
+						try { DimensionRealmManager.ToggleDimension(actor); }
+						catch (Exception) { }
+						_lastActionStamp++;
+						_lastActionTime = Time.time;
+						_lastActionText = Code.Realm.TitleSuffixManager.GetBaseName(actor);
+						try { Code.Core.DSNotificationManager.NotifyInfo(UILocalization.Get("dim_window_enter_done") + "「" + Code.Realm.TitleSuffixManager.GetBaseName(actor) + "」"); }
+						catch (Exception) { }
 					}
 					GUILayout.EndHorizontal();
                 }
@@ -472,11 +554,21 @@ namespace Code.UI
             GUILayout.EndVertical();
         }
 
-        /// <summary>中央：空间画布到流式布局里取一块矩形，单位仍按空间坐标画（画布保留坐标，但不是屏幕绝对坐标）</summary>
-        private void DrawCenterFlow()
+        /// <summary>中央：空间画布到流式布局里取一块矩形，单位仍按空间坐标画（画布保留坐标，但不是屏幕绝对坐标）。
+        /// v0.26.91：横屏三栏里 GetRect(ExpandWidth) 会抢光横向剩余空间、把右栏功能卡挤成 0 宽（折叠），
+        /// 故横屏传入固定宽度；竖屏两段式无右栏冲突，仍自适应</summary>
+        private void DrawCenterFlow(float pWidth = -1f)
         {
             GUILayout.BeginVertical(GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
-            Rect canvas = GUILayoutUtility.GetRect(10f, 10f, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+            Rect canvas;
+            if (pWidth > 0f)
+            {
+                canvas = GUILayoutUtility.GetRect(10f, 10f, GUILayout.Width(pWidth), GUILayout.ExpandHeight(true));
+            }
+            else
+            {
+                canvas = GUILayoutUtility.GetRect(10f, 10f, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+            }
             DrawSpaceCanvas(canvas);
             GUILayout.EndVertical();
         }
@@ -507,26 +599,26 @@ namespace Code.UI
             GUILayout.Space(4f);
             DrawFunctionCardFlow(UILocalization.Get("dim_window_upgrade"),
                 string.Format(UILocalization.Get("dim_window_upgrade_desc"), DimensionRealmManager.GetRealmLevel()), false,
-                () => { if (_selectedActor != null) { DimensionRealmManager.UpgradeRealm(_selectedActor); } });
+                () => { if (_selectedActor != null) { DimensionRealmManager.UpgradeRealm(_selectedActor); } }, true);
 
             DrawFunctionCardFlow(UILocalization.Get("dim_window_charge"),
                 string.Format(UILocalization.Get("dim_window_charge_desc"),
                     _selectedActor != null ? CultivationData.GetEnergy(_selectedActor).ToString("F0") : "0"), false,
-                () => { if (_selectedActor != null) { DimensionRealmManager.ChargeEnergy(_selectedActor); } });
+                () => { if (_selectedActor != null) { DimensionRealmManager.ChargeEnergy(_selectedActor); } }, true);
 
             int tier = _selectedActor != null ? CultivationData.GetRealmTier(_selectedActor) : 0;
             if (tier >= 13)
             {
                 DrawFunctionCardFlow(UILocalization.Get("dim_window_create_life"),
                     UILocalization.Get("dim_window_create_life_desc"), false,
-                    () => { if (_selectedActor != null) { DimensionRealmManager.CreateEnergyLifeform(_selectedActor); } });
+                    () => { if (_selectedActor != null) { DimensionRealmManager.CreateEnergyLifeform(_selectedActor); } }, true);
             }
 
             if (_selectedActor != null && !DimensionRealmManager.IsOwner(_selectedActor))
             {
                 DrawFunctionCardFlow(UILocalization.Get("dim_window_ban_inhabitant"),
                     UILocalization.Get("dim_window_ban_inhabitant_desc"), false,
-                    () => { if (_selectedActor != null) { DimensionRealmManager.BanSelectedInhabitant(_selectedActor.getID()); } });
+                    () => { if (_selectedActor != null) { DimensionRealmManager.BanSelectedInhabitant(_selectedActor.getID()); } }, true);
             }
 
             DrawFunctionCardFlow(UILocalization.Get("dim_window_bonus_tune"),
@@ -537,12 +629,15 @@ namespace Code.UI
             GUILayout.EndVertical();
         }
 
-        /// <summary>流式功能卡：标题 + 说明 + 激活标记 + 执行按钮，高度随文字自动增长</summary>
-        private void DrawFunctionCardFlow(string pTitle, string pDesc, bool pIsActive, Action pOnClick, bool pPassive = false)
+        /// <summary>流式功能卡：标题 + 说明 + 激活标记 + 执行按钮，高度随文字自动增长（v0.26.83：卡片内加间距，放大字号后文字不贴边）</summary>
+        private void DrawFunctionCardFlow(string pTitle, string pDesc, bool pIsActive, Action pOnClick, bool pPassive = false, bool pNeedSelection = false)
         {
             GUILayout.BeginVertical(GUI.skin.box, GUILayout.ExpandWidth(true));
+            GUILayout.Space(2f);
             GUILayout.Label(pTitle, DSGUIStylePool.Label(14, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
+            GUILayout.Space(3f);
             GUILayout.Label(pDesc, DSGUIStylePool.Label(12, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+            GUILayout.Space(3f);
             if (pIsActive)
             {
                 GUI.color = new Color(0.5f, 1f, 0.6f);
@@ -560,14 +655,35 @@ namespace Code.UI
             }
             else if (pOnClick != null)
             {
-                if (GUILayout.Button(UILocalization.Get("dim_window_execute"),
-                    DSGUIStylePool.Label(13, FontStyle.Bold, true, TextAnchor.MiddleCenter), GUILayout.ExpandWidth(true)))
+                // v0.26.84：深色按钮样式 + 固定行高，放大后文字居中不挤压；点击有明确反馈（✓ 已执行 + 顶部提示）
+                bool justExecuted = _lastActionStamp > 0 && (Time.time - _lastActionTime) < 1.6f;
+                string btnText = justExecuted ? UILocalization.Get("dim_window_executed") : UILocalization.Get("dim_window_execute");
+                // v0.26.87：竖屏触控按钮行高加大（≥44px 手指友好），横屏保持原样
+                float funcBtnH = IsPortrait
+                    ? Mathf.Max(44f, Code.Core.GeneCultivationConfig.ScaleFont(26))
+                    : Code.Core.GeneCultivationConfig.ScaleFont(26);
+                if (GUILayout.Button(btnText, _funcBtnStyle,
+                    GUILayout.Height(funcBtnH), GUILayout.ExpandWidth(true)))
                 {
-                    try { pOnClick(); }
-                    catch (Exception ex) { Code.Core.DSDebug.Warning("[维度空间] 功能执行异常: " + ex.Message); }
+                    // v0.26.84：需要选中单位的卡，未选中时明确提示，避免"点了没反应"
+                    if (pNeedSelection && _selectedActor == null)
+                    {
+                        try { Code.Core.DSNotificationManager.NotifyInfo(UILocalization.Get("dim_window_need_select")); }
+                        catch (Exception) { }
+                    }
+                    else
+                    {
+                        try { pOnClick(); }
+                        catch (Exception ex) { Code.Core.DSDebug.Warning("[维度空间] 功能执行异常: " + ex.Message); }
+                        _lastActionStamp++;
+                        _lastActionTime = Time.time;
+                        _lastActionText = pTitle;
+                        try { Code.Core.DSNotificationManager.NotifyInfo(UILocalization.Get("dim_window_action_done") + "「" + pTitle + "」"); }
+                        catch (Exception) { }
+                    }
                 }
             }
-            GUILayout.Space(4f);
+            GUILayout.Space(5f);
             GUILayout.EndVertical();
         }
 
@@ -603,24 +719,39 @@ namespace Code.UI
                 : (_selectedActor != null ? UILocalization.Get("dim_window_enter_space") : UILocalization.Get("dim_window_please_select"));
             if (inDimension || _selectedActor != null)
             {
-                if (GUILayout.Button(btnText, DSGUIStylePool.Button(15, FontStyle.Bold),
-                    GUILayout.Width(220f), GUILayout.ExpandHeight(false)))
+                // v0.26.84：宽度按字号放大（7字按钮5倍字号约525px，留padding余量），行高固定，文字不挤压
+                // v0.26.87：竖屏触控——高度 ≥46px、宽度不超半屏，手指友好
+                float mainBtnH = IsPortrait
+                    ? Mathf.Max(46f, Code.Core.GeneCultivationConfig.ScaleFont(30))
+                    : Code.Core.GeneCultivationConfig.ScaleFont(30);
+                float mainBtnW = IsPortrait
+                    ? Mathf.Clamp(Code.Core.GeneCultivationConfig.ScaleFont(160), 160f, Screen.width * 0.5f)
+                    : Code.Core.GeneCultivationConfig.ScaleFont(160);
+                if (GUILayout.Button(btnText, _funcBtnStyle,
+                    GUILayout.Width(mainBtnW),
+                    GUILayout.Height(mainBtnH), GUILayout.ExpandHeight(false)))
                 {
                     DimensionRealmManager.ToggleDimension(_selectedActor);
+                    _lastActionStamp++;
+                    _lastActionTime = Time.time;
+                    _lastActionText = btnText;
+                    try { Code.Core.DSNotificationManager.NotifyInfo(UILocalization.Get("dim_window_toggle_done") + btnText); }
+                    catch (Exception) { }
                 }
             }
             else
             {
                 GUI.color = new Color(0.5f, 0.55f, 0.65f);
                 GUILayout.Label(btnText, DSGUIStylePool.Label(15, FontStyle.Bold, true, TextAnchor.MiddleCenter),
-                    GUILayout.Width(220f));
+                    GUILayout.Width(Code.Core.GeneCultivationConfig.ScaleFont(110)));
                 GUI.color = Color.white;
             }
             GUILayout.EndHorizontal();
             GUILayout.EndVertical();
         }
 
-        /// <summary>空间画布：单位按空间坐标映射到给定矩形（矩形由流式布局给出）</summary>
+        /// <summary>空间画布：单位按空间坐标映射到给定矩形（矩形由流式布局给出）；
+        /// v0.26.89：相机平移/缩放——PC 滚轮缩放+空白处拖拽平移，手机双指捏合+单指拖拽；单位点击改手动命中，与拖拽手势不冲突</summary>
         private void DrawSpaceCanvas(Rect pCanvas)
         {
             if (_spaceBoundStyle == null)
@@ -628,36 +759,170 @@ namespace Code.UI
                 _spaceBoundStyle = new GUIStyle(GUI.skin.box);
                 _spaceBoundStyle.normal.background = null;
             }
+
+            _lastCanvasRect = pCanvas;
+            // Repaint 帧轮询一次滚轮/触摸（避免 Layout 与事件帧重复应用）；触摸期间 IMGUI 鼠标事件不处理
+            if (Event.current.type == EventType.Repaint) HandleCanvasPolledInput(pCanvas);
+            if (Input.touchCount == 0) HandleCanvasMouse(Event.current, pCanvas);
+
             GUI.Box(pCanvas, "", _spaceBoundStyle);
 
             float realmSize = Mathf.Max(1f, DimensionRealmManager.GetRealmSize());
             foreach (var inhabitant in DimensionRealmManager.GetAllInhabitants())
             {
-                float screenX = pCanvas.x + (inhabitant.X / realmSize) * pCanvas.width;
-                float screenY = pCanvas.y + (inhabitant.Y / realmSize) * pCanvas.height;
-                float unitSize = 20f + inhabitant.RealmTier * 1.5f;
+                Rect unitRect = CanvasUnitRect(inhabitant, pCanvas, realmSize);
+                float screenX = unitRect.center.x;
+                float screenY = unitRect.y;
+                float unitSize = unitRect.width;
                 Color unitColor = GetTierColor(inhabitant.RealmTier);
                 if (inhabitant.IsOwner) unitColor = new Color(1f, 0.85f, 0.3f);
 
                 DrawPixelUnit(screenX, screenY, unitSize, unitColor, inhabitant.IsOwner);
 
                 GUI.color = Color.white;
-                GUI.Label(new Rect(screenX - 60f, screenY + unitSize + 2f, 120f, 20f), inhabitant.ActorName,
-                    DSGUIStylePool.Label(11, FontStyle.Normal, false, TextAnchor.MiddleCenter));
-                if (GUI.Button(new Rect(screenX - unitSize / 2f, screenY - unitSize / 2f, unitSize, unitSize + 20f), "", GUIStyle.none))
-                {
-                    _selectedInhabitantId = inhabitant.ActorId;
-                    _selectedActor = SystemManagerExtensions.FindActorById(inhabitant.ActorId);
-                }
+                // v0.26.87：竖屏中央区更窄——标签宽度收窄、触控热区加大
+                float labelW = IsPortrait ? 96f : 120f;
+                GUI.Label(new Rect(screenX - labelW / 2f, screenY + unitSize + 2f, labelW, 20f), inhabitant.ActorName,
+                    DSGUIStylePool.Label(IsPortrait ? 10 : 11, FontStyle.Normal, false, TextAnchor.MiddleCenter));
             }
 
             if (DimensionRealmManager.GetInhabitantCount() == 0)
             {
                 GUI.color = new Color(0.7f, 0.8f, 0.9f);
-                GUI.Label(new Rect(pCanvas.x, pCanvas.y + pCanvas.height / 2f - 30f, pCanvas.width, 60f),
-                    UILocalization.Get("dim_window_no_units"),
-                    DSGUIStylePool.Label(16, FontStyle.Normal, true, TextAnchor.MiddleCenter));
+                // v0.26.91：空态提示按实际换行高度给高——原先固定 60px 会把长句裁成碎片（折叠）
+                string hint = UILocalization.Get("dim_window_no_units");
+                GUIStyle hintStyle = DSGUIStylePool.Label(14, FontStyle.Normal, true, TextAnchor.MiddleCenter);
+                float hintH = Mathf.Max(90f, DSUIText.Height(hint, hintStyle, pCanvas.width - 40f));
+                GUI.Label(new Rect(pCanvas.x + 20f, pCanvas.y + pCanvas.height / 2f - hintH / 2f, pCanvas.width - 40f, hintH), hint, hintStyle);
                 GUI.color = Color.white;
+            }
+        }
+
+        /// <summary>单位在画布上的矩形（相机映射）：等比缩放 + 平移</summary>
+        private Rect CanvasUnitRect(DimensionInhabitant inhabitant, Rect pCanvas, float realmSize)
+        {
+            float scale = Mathf.Min(pCanvas.width, pCanvas.height) * _camZoom / realmSize;
+            float cx = pCanvas.x + pCanvas.width * 0.5f + _camPan.x;
+            float cy = pCanvas.y + pCanvas.height * 0.5f + _camPan.y;
+            float px = cx + (inhabitant.X - realmSize * 0.5f) * scale;
+            float py = cy + (inhabitant.Y - realmSize * 0.5f) * scale;
+            float unitSize = (20f + inhabitant.RealmTier * 1.5f) * Mathf.Clamp(_camZoom, 0.5f, 2.5f);
+            return new Rect(px - unitSize / 2f, py - unitSize / 2f, unitSize, unitSize + 20f);
+        }
+
+        /// <summary>命中检测：返回命中的单位 id（-1 = 未命中）</summary>
+        private long HitTestCanvasUnit(Vector2 p)
+        {
+            float realmSize = Mathf.Max(1f, DimensionRealmManager.GetRealmSize());
+            foreach (var inhabitant in DimensionRealmManager.GetAllInhabitants())
+            {
+                Rect r = CanvasUnitRect(inhabitant, _lastCanvasRect, realmSize);
+                if (r.Contains(p)) return inhabitant.ActorId;
+            }
+            return -1;
+        }
+
+        private void SelectCanvasUnit(long actorId)
+        {
+            if (actorId < 0) return;
+            _selectedInhabitantId = actorId;
+            _selectedActor = SystemManagerExtensions.FindActorById(actorId);
+        }
+
+        /// <summary>PC 鼠标：空白处左键/中键/右键拖拽平移；左键点单位 → 选中（不与拖拽冲突）</summary>
+        private void HandleCanvasMouse(Event e, Rect area)
+        {
+            if (e == null || !area.Contains(e.mousePosition)) return;
+
+            if (e.type == EventType.MouseDown && (e.button == 2 || e.button == 1 || (e.button == 0 && HitTestCanvasUnit(e.mousePosition) < 0)))
+            {
+                _canvasDraging = true;
+                _dragStart = e.mousePosition;
+                _panStart = _camPan;
+                e.Use();
+                return;
+            }
+            if (e.type == EventType.MouseDrag && _canvasDraging)
+            {
+                _camPan = _panStart + (e.mousePosition - _dragStart);
+                e.Use();
+                return;
+            }
+            if (e.type == EventType.MouseUp && _canvasDraging)
+            {
+                _canvasDraging = false;
+                e.Use();
+                return;
+            }
+            if (e.type == EventType.MouseDown && e.button == 0)
+            {
+                long hit = HitTestCanvasUnit(e.mousePosition);
+                if (hit >= 0) { SelectCanvasUnit(hit); e.Use(); }
+            }
+        }
+
+        /// <summary>轮询输入（Repaint 帧一次）：PC 滚轮缩放 + 手机双指捏合缩放 + 单指拖拽平移。
+        /// 同原型谱：IMGUI ScrollWheel 事件在全屏自绘画布不可靠，改用 Input.mouseScrollDelta 轮询</summary>
+        private void HandleCanvasPolledInput(Rect area)
+        {
+            // ---- PC 滚轮缩放（以鼠标为中心）----
+            float wheel = Input.mouseScrollDelta.y;
+            if (Mathf.Abs(wheel) > 0.0001f)
+            {
+                Vector2 mouse = new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y); // → GUI 坐标
+                if (area.Contains(mouse)) ApplyCanvasZoomAt(mouse, wheel > 0f ? 1.15f : 1f / 1.15f);
+            }
+
+            // ---- 手机触摸 ----
+            if (Input.touchCount >= 2)
+            {
+                Touch t0 = Input.GetTouch(0), t1 = Input.GetTouch(1);
+                Vector2 mid = (t0.position + t1.position) * 0.5f;
+                mid.y = Screen.height - mid.y; // → GUI 坐标
+                if (area.Contains(mid))
+                {
+                    float d = Vector2.Distance(t0.position, t1.position);
+                    if (_prevPinchDist > 0f && Mathf.Abs(d - _prevPinchDist) > 1f)
+                    {
+                        ApplyCanvasZoomAt(mid, d / _prevPinchDist);
+                    }
+                    _prevPinchDist = d;
+                }
+                else _prevPinchDist = 0f;
+            }
+            else if (Input.touchCount == 1)
+            {
+                _prevPinchDist = 0f;
+                Touch t0 = Input.GetTouch(0);
+                Vector2 p = t0.position;
+                p.y = Screen.height - p.y; // → GUI 坐标
+                if (!area.Contains(p)) return;
+                if (t0.phase == TouchPhase.Began)
+                {
+                    long hit = HitTestCanvasUnit(p);
+                    if (hit >= 0) { SelectCanvasUnit(hit); _canvasDraging = false; }
+                    else { _canvasDraging = true; _dragStart = p; _panStart = _camPan; }
+                }
+                else if (t0.phase == TouchPhase.Moved && _canvasDraging)
+                {
+                    _camPan = _panStart + (p - _dragStart);
+                }
+                else if (t0.phase == TouchPhase.Ended || t0.phase == TouchPhase.Canceled)
+                {
+                    _canvasDraging = false;
+                }
+            }
+            else _prevPinchDist = 0f;
+        }
+
+        /// <summary>以锚点（GUI 屏幕坐标）为中心的缩放</summary>
+        private void ApplyCanvasZoomAt(Vector2 anchor, float factor)
+        {
+            float before = _camZoom;
+            _camZoom = Mathf.Clamp(_camZoom * factor, 0.4f, 6f);
+            if (Mathf.Abs(_camZoom - before) > 0.0001f)
+            {
+                _camPan = anchor + (_camPan - anchor) * (_camZoom / before);
             }
         }
 
@@ -665,25 +930,31 @@ namespace Code.UI
 
         private void DrawPixelUnit(float x, float y, float size, Color color, bool isOwner)
         {
+            // v0.26.88：修复每帧每单位 new Texture2D 的 GPU 纹理泄漏（空间内单位多时显存耗尽 → EGL_BAD_ALLOC → FPS 跌到 2）
+            // 改为：窗口级缓存 1 个白色纹理 + GUI.color 着色，每帧零纹理创建
+            if (_unitWhiteTex == null) _unitWhiteTex = CreateSolidTex(Color.white);
+
             // 简单的像素风格小人：头部 + 身体
             float headSize = size * 0.4f;
             float bodyWidth = size * 0.6f;
             float bodyHeight = size * 0.5f;
 
+            Color originalColor = GUI.color;
             // 头部
-            Texture2D headTex = CreateSolidTex(color);
-            GUI.DrawTexture(new Rect(x - headSize / 2f, y - size / 2f, headSize, headSize), headTex);
+            GUI.color = color;
+            GUI.DrawTexture(new Rect(x - headSize / 2f, y - size / 2f, headSize, headSize), _unitWhiteTex);
 
             // 身体
-            Texture2D bodyTex = CreateSolidTex(new Color(color.r * 0.8f, color.g * 0.8f, color.b * 0.8f, 1f));
-            GUI.DrawTexture(new Rect(x - bodyWidth / 2f, y - size / 2f + headSize, bodyWidth, bodyHeight), bodyTex);
+            GUI.color = new Color(color.r * 0.8f, color.g * 0.8f, color.b * 0.8f, 1f);
+            GUI.DrawTexture(new Rect(x - bodyWidth / 2f, y - size / 2f + headSize, bodyWidth, bodyHeight), _unitWhiteTex);
 
             // 如果是主人，绘制光环
             if (isOwner)
             {
-                Texture2D haloTex = CreateSolidTex(new Color(1f, 0.85f, 0.3f, 0.5f));
-                GUI.DrawTexture(new Rect(x - size / 2f - 4f, y - size / 2f - 4f, size + 8f, size + 8f), haloTex);
+                GUI.color = new Color(1f, 0.85f, 0.3f, 0.5f);
+                GUI.DrawTexture(new Rect(x - size / 2f - 4f, y - size / 2f - 4f, size + 8f, size + 8f), _unitWhiteTex);
             }
+            GUI.color = originalColor;
         }
 
         /// <summary>根据境界获取颜色</summary>

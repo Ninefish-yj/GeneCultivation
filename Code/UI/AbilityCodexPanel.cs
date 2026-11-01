@@ -196,8 +196,7 @@ public class AbilityCodexPanel : MonoBehaviour
 		// 如果维度空间窗口可见，跳过超能图鉴面板的绘制，避免上下两层重叠
 		if (Code.UI.DimensionRealmWindow.IsVisible())
 		{
-			// 仍然绘制基因图谱窗口和维度空间窗口
-			GeneGraphWindow.Instance.OnGUI();
+			// v0.26.90：基因图谱窗口已删除（用户否决，孤儿窗口）
 			try { Code.UI.DimensionRealmWindow.Instance.OnGUI(); } catch { }
 			return;
 		}
@@ -295,10 +294,7 @@ public class AbilityCodexPanel : MonoBehaviour
 			}
 		}
 
-		// 绘制基因图谱窗口（独立于超能图鉴面板）
-		GeneGraphWindow.Instance.OnGUI();
-
-		// 绘制超能树窗口（v0.17.2：三系统联动的超能可视化展示）
+		// 绘制超能树窗口（v0.17.2：三系统联动的超能可视化展示；v0.26.90：基因图谱窗口已删除）
 		try { PrototypeWindow.Instance.OnGUI(); } catch { }
 	}
 

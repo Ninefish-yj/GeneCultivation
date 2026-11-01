@@ -1345,7 +1345,7 @@ namespace Code.Realm
 				try
 				{
 					string subTitle = null;
-					if (CultivationData.GetRealmTier(god) >= 13) subTitle = Code.Realm.RealmMechanics.GetStoredDivineName(god);
+					if (CultivationData.GetRealmTier(god) >= 13) subTitle = Code.Realm.RealmMechanics.GetLocalizedDivineName(god);
 					if (string.IsNullOrEmpty(subTitle)) subTitle = Code.Realm.TitleSuffixManager.GetElementTitle(god);
 					if (!string.IsNullOrEmpty(subTitle))
 					{

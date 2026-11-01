@@ -293,7 +293,7 @@ namespace Code.UI
                 bool isEnglish = UILocalization.CurrentLanguage == "en";
                 List<string> nodeTexts = new List<string>();
                 int unlockedCount = 0;
-                // 表达层级符号与颜色（与GeneGraphWindow层级体系一致：0沉默 1低 2中 3高 4过表达 5突变）
+                // 表达层级符号与颜色（与基因图谱层级体系一致：0沉默 1低 2中 3高 4过表达 5突变）
                 string[] levelSymbols = { "", "+", "++", "+++", "\u2605", "\u25C6" };
                 string[] levelColors = { "#808080", "#99CC99", "#66CC66", "#33CC33", "#CC9933", "#E64D4D" };
                 foreach (var node in nodes)

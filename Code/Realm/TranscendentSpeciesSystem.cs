@@ -213,7 +213,7 @@ namespace Code.Realm
                 string subspeciesTitle = null;
                 if (transTier >= 13)
                 {
-                    try { subspeciesTitle = Code.Realm.RealmMechanics.GetStoredDivineName(actor); } catch (Exception) { }
+                    try { subspeciesTitle = Code.Realm.RealmMechanics.GetLocalizedDivineName(actor); } catch (Exception) { }
                 }
                 if (string.IsNullOrEmpty(subspeciesTitle))
                 {

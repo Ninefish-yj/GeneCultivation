@@ -141,7 +141,7 @@ namespace Code.Realm
             }
         }
 
-        /// <summary>展示称号：真神（13阶且有神名）直接用神名，其余用基因称号（v0.18.31 神名系统与单位一致）</summary>
+        /// <summary>展示称号：真神（13阶且有神名）直接用神名（v0.26.83 按游戏语言单显），其余用基因称号（v0.18.31 神名系统与单位一致）</summary>
         public static string GetDisplayTitle(Actor actor)
         {
             if (actor == null) return "";
@@ -150,7 +150,7 @@ namespace Code.Realm
                 int tier = CultivationData.GetRealmTier(actor);
                 if (tier >= 13)
                 {
-                    string divineName = Code.Realm.RealmMechanics.GetStoredDivineName(actor);
+                    string divineName = Code.Realm.RealmMechanics.GetLocalizedDivineName(actor);
                     if (!string.IsNullOrEmpty(divineName)) return divineName;
                 }
                 return GetElementTitle(actor);

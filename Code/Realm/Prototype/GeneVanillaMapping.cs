@@ -22,7 +22,7 @@ namespace Code.Realm.Prototype
     /// </summary>
     public static class GeneVanillaMapping
     {
-        // 染色体分组常量（与 GeneGraphWindow.GetGroupName 的 8 色数组一致）
+        // 染色体分组常量（与基因图谱 8 色分组一致）
         public const int CHR_STRENGTH = 0;    // 力量
         public const int CHR_AGILITY = 1;     // 敏捷
         public const int CHR_CONSTITUTION = 2;// 体质

@@ -362,11 +362,14 @@ namespace Code.UI
             MakeDivider(UnitGeneTabLayout.DividerHeight + 2f);
 
             // v0.25.29：基因图谱按钮移除（用户否决）；超能树保留
+            // v0.26.90：超能树入口按钮加图标（iconGeneGraph，基因图谱删除后复用该图）
             Actor bound = actor;
+            Sprite protoIcon = null;
+            try { protoIcon = GeneIconCache.GetUiIcon("ui/iconGeneGraph"); } catch { }
             MakeButton("btn_proto", en ? "Open Ability Tree" : UILocalization.Get("unit_prototype"), () =>
             {
                 if (bound != null && bound.isAlive()) PrototypeWindow.Show(bound);
-            });
+            }, protoIcon);
         }
 
         private static void ClearChildren()
@@ -525,7 +528,8 @@ namespace Code.UI
             valueLe.minWidth = UnitGeneTabLayout.BoostValueWidthMin;
         }
 
-        private static void MakeButton(string childName, string label, UnityEngine.Events.UnityAction onClick)
+        /// <summary>生成按钮；pIcon 非空时在按钮左侧显示图标（v0.26.90：超能树入口图）</summary>
+        private static void MakeButton(string childName, string label, UnityEngine.Events.UnityAction onClick, Sprite pIcon = null)
         {
             GameObject go = AddElement<RectTransform>(childName, UnitGeneTabLayout.ButtonHeight, UnitGeneTabLayout.ButtonHeightMin).gameObject;
             Image img = go.AddComponent<Image>();
@@ -536,12 +540,40 @@ namespace Code.UI
             btn.targetGraphic = img;
             btn.onClick.AddListener(onClick);
 
+            if (pIcon != null)
+            {
+                HorizontalLayoutGroup hlg = go.AddComponent<HorizontalLayoutGroup>();
+                hlg.childControlWidth = true;
+                hlg.childControlHeight = true;
+                hlg.childForceExpandWidth = false;
+                hlg.childForceExpandHeight = true;
+                hlg.spacing = 6f;
+                hlg.padding = new RectOffset(6, 6, 0, 0);
+
+                GameObject iconGo = new GameObject("icon", typeof(RectTransform), typeof(Image));
+                iconGo.transform.SetParent(go.transform, false);
+                Image iconImg = iconGo.GetComponent<Image>();
+                iconImg.sprite = pIcon;
+                iconImg.raycastTarget = false;
+                float iconSize = Mathf.Max(20f, UnitGeneTabLayout.ButtonHeight * 0.62f);
+                LayoutElement iconLe = iconGo.AddComponent<LayoutElement>();
+                iconLe.preferredWidth = iconSize;
+                iconLe.minWidth = iconSize;
+                iconLe.preferredHeight = iconSize;
+                iconLe.minHeight = iconSize;
+            }
+
             Text t = CreateText(go.transform, "label", label, UnitGeneTabLayout.BodyFont, TextAnchor.MiddleCenter, UnitGeneTabLayout.ButtonTextColor);
             RectTransform tRt = t.GetComponent<RectTransform>();
             tRt.anchorMin = Vector2.zero;
             tRt.anchorMax = Vector2.one;
             tRt.offsetMin = Vector2.zero;
             tRt.offsetMax = Vector2.zero;
+            if (pIcon != null)
+            {
+                LayoutElement tLe = t.gameObject.AddComponent<LayoutElement>();
+                tLe.flexibleWidth = 1f;
+            }
         }
     }
 }

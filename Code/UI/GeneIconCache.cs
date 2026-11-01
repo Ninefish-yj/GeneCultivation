@@ -46,6 +46,32 @@ namespace Code.UI
             return string.IsNullOrEmpty(root) ? "iconRoot=NOT_FOUND" : ("iconRoot=" + root);
         }
 
+        /// <summary>通用 UI 图标加载（v0.26.90：超能树入口按钮等 UI 图标的统一入口）。
+        /// 传相对 GameResources 的路径，如 "ui/iconGeneGraph"；加载策略同基因图标（Resources → 文件路径），失败返回 null</summary>
+        public static Sprite GetUiIcon(string pRel)
+        {
+            if (string.IsNullOrEmpty(pRel)) return null;
+            try
+            {
+                var sp = Resources.Load<Sprite>(pRel);
+                if (sp != null) return sp;
+            }
+            catch { }
+            try
+            {
+                string root = FindModRoot();
+                if (string.IsNullOrEmpty(root)) return null;
+                string file = Path.Combine(root, "GameResources", pRel.Replace('/', Path.DirectorySeparatorChar) + ".png");
+                if (!File.Exists(file)) return null;
+                return NCMS.Utils.Sprites.LoadSprite(file);
+            }
+            catch (System.Exception e)
+            {
+                Code.Core.DSDebug.Verbose("[GeneCultivation] UI图标加载失败 " + pRel + ": " + e.Message);
+                return null;
+            }
+        }
+
         private static Sprite Load(string pGeneId)
         {
             string rel = RelDir + "/" + pGeneId;

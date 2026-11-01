@@ -387,6 +387,26 @@ namespace Code.Realm
             catch { return ""; }
         }
 
+        /// <summary>读取单位已存神名的本地化单名（v0.26.83：文本/称号场景按游戏语言只显示一侧——中文显示东名、英文显示西名；面板双名显示仍用 GetStoredDivineName）</summary>
+        public static string GetLocalizedDivineName(Actor actor)
+        {
+            try
+            {
+                if (actor == null) return "";
+                var data = ActorDataAccessor.GetData(actor);
+                if (data == null || data.custom_data_string == null) return "";
+                string east, west;
+                data.custom_data_string.TryGetValue("divine_name", out east);
+                data.custom_data_string.TryGetValue("divine_name_west", out west);
+                bool en = Code.UI.UILocalization.CurrentLanguage == "en";
+                string preferred = en ? west : east;
+                string fallback = en ? east : west;
+                if (!string.IsNullOrEmpty(preferred)) return preferred;
+                return fallback ?? "";
+            }
+            catch { return ""; }
+        }
+
         /// <summary>读取单位已存神名的完整对（东名+西名，供展示与兼容；无则空串）（v0.18.41）</summary>
         public static void GetStoredDivineNamePair(Actor actor, out string east, out string west)
         {
@@ -889,7 +909,7 @@ namespace Code.Realm
                 {
                     string eastFull, westFull;
                     GetStoredDivineNamePair(god, out eastFull, out westFull);
-                    string fullName = !string.IsNullOrEmpty(westFull) ? eastFull + " · " + westFull : eastFull;
+                    string fullName = GetLocalizedDivineName(god);
                     DSEventManager.RecordEvent(
                         DSEventType.Divine,
                         UILocalization.Get("judge_true_god_name_title"),
