@@ -105,7 +105,7 @@ namespace Code.Dimension
                 try { CultivationData.SyncFromTraits(actor); } catch (Exception) { }
 
                 int tier = CultivationData.GetRealmTier(actor);
-                if (tier < 12)
+                if (tier < 11)
                 {
                     DSNotificationManager.NotifyInfo(UILocalization.Get("dim_cannot_enter"));
                     return false;
@@ -120,7 +120,7 @@ namespace Code.Dimension
                 // 星图/空间内列表即刻可见，不再等年度结算/地图重建）
                 DimensionRealmManager.MarkInhabitant(actor);
 
-                // 收集随行单位 = 主地图上所有已登记的空间居民（12阶+存活）
+                // 收集随行单位 = 主地图上所有已登记的空间居民（11阶+存活）
                 var travelers = CollectTravelers();
                 if (travelers.Count == 0)
                 {
@@ -641,7 +641,7 @@ namespace Code.Dimension
         }
 
         // ========== 辅助 ==========
-        /// <summary>收集主地图上所有已登记的空间居民（12阶+存活，且 IsInDimensionSpace=true）</summary>
+        /// <summary>收集主地图上所有已登记的空间居民（11阶+存活，且 IsInDimensionSpace=true）</summary>
         private static List<Actor> CollectTravelers()
         {
             var result = new List<Actor>();

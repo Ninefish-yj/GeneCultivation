@@ -24,7 +24,7 @@ namespace Code.Dimension
 
     /// <summary>
     /// 宏观维度空间管理器
-    /// 管理共享的维度空间，所有12阶以上单位可进入
+    /// 管理共享的维度空间，所有11阶以上单位可进入
     /// </summary>
     public static class DimensionRealmManager
     {
@@ -106,7 +106,7 @@ namespace Code.Dimension
             }
         }
 
-        /// <summary>获取所有可进入维度空间但尚未进入的单位（12阶以上存活单位）</summary>
+        /// <summary>获取所有可进入维度空间但尚未进入的单位（11阶以上存活单位）</summary>
         public static List<Actor> GetEligibleActors()
         {
             var result = new List<Actor>();
@@ -118,7 +118,7 @@ namespace Code.Dimension
                     if (actor == null || !actor.isAlive()) continue;
                     if (CultivationData.IsInDimensionSpace(actor)) continue;
                     int tier = CultivationData.GetRealmTier(actor);
-                    if (tier >= 12) result.Add(actor);
+                    if (tier >= 11) result.Add(actor);
                 }
             }
             catch (Exception e)
@@ -150,7 +150,7 @@ namespace Code.Dimension
             {
                 try { CultivationData.SyncFromTraits(actor); } catch (Exception) { }
                 int tier = CultivationData.GetRealmTier(actor);
-                if (tier < 12) return false;
+                if (tier < 11) return false;
                 if (_bannedIds.Contains(actor.getID())) return false;
                 if (CultivationData.IsInDimensionSpace(actor)) return false;
 
@@ -171,6 +171,8 @@ namespace Code.Dimension
                     _realmLevel = 2;
                     _realmSize = 200;
                 }
+                // v0.26.95：登记即入居民索引——否则自动登记的 12+ 单位在主世界隐形（看不见/选不中/放不出）
+                AddInhabitant(actor);
                 return true;
             }
             catch (Exception e)
@@ -235,10 +237,10 @@ namespace Code.Dimension
         {
             if (!_initialized) Init();
 
-            // 世界级守卫：不在维度空间地图时不结算空间效果（主地图居民列表为空，能量经济暂停）
+            // 世界级守卫：不在维度空间地图时不结算空间效果（能量经济暂停）
+            // v0.26.95：主世界不再清空居民索引——否则自动登记/随行的空间单位在主世界隐形（看不见、选不中、放不出）。
             if (!DimensionWorldManager.IsInDimensionWorld)
             {
-                _inhabitants.Clear();
                 return;
             }
 
@@ -288,7 +290,7 @@ namespace Code.Dimension
         {
             try
             {
-                // 1. 排斥：空间居民中非12阶单位 → 取消登记
+                // 1. 排斥：空间居民中非11阶单位 → 取消登记
                 var inhabitantsCopy = new List<DimensionInhabitant>(_inhabitants);
                 foreach (var inhabitant in inhabitantsCopy)
                 {
@@ -296,15 +298,15 @@ namespace Code.Dimension
                     if (actor == null || !actor.isAlive()) continue;
 
                     int tier = CultivationData.GetRealmTier(actor);
-                    if (tier < 12)
+                    if (tier < 11)
                     {
-                        // 非12阶单位在维度空间里 → 取消登记（世界级：切回主世界后不再随行）
-                        DSDebug.Verbose($"[维度空间] 非12阶单位 {actor.getName()} 被维度空间排斥");
+                        // 非11阶单位在维度空间里 → 取消登记（世界级：切回主世界后不再随行）
+                        DSDebug.Verbose($"[维度空间] 非11阶单位 {actor.getName()} 被维度空间排斥");
                         UnregisterInhabitant(actor);
                     }
                 }
 
-                // 2. 登记：遍历所有存活单位，12阶以上修炼中的自动登记为空间居民（不切图）
+                // 2. 登记：遍历所有存活单位，11阶以上修炼中的自动登记为空间居民（不切图）
                 if (World.world.units == null || World.world.units.units_only_alive == null) return;
 
                 foreach (Actor actor in World.world.units.units_only_alive)
@@ -315,7 +317,7 @@ namespace Code.Dimension
                     if (CultivationData.IsInDimensionSpace(actor)) continue;
 
                     int tier = CultivationData.GetRealmTier(actor);
-                    if (tier < 12) continue;
+                    if (tier < 11) continue;
 
                     // 修炼中 → 自动登记（进入空间时随行）
                     bool shouldRegister = false;

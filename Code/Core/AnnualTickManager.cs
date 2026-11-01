@@ -473,13 +473,13 @@ namespace Code.Core
                     int tier = CultivationData.GetRealmTier(actor);
                     bool isInDimension = CultivationData.IsInDimensionSpace(actor);
 
-                    // 12阶以上自动登记为空间居民（v0.13.0 世界级：登记不切图，进入空间时随行）
-                    if (tier >= 12 && !isInDimension)
+                    // 11阶以上自动登记为空间居民（v0.13.0 世界级：登记不切图，进入空间时随行）
+                    if (tier >= 11 && !isInDimension)
                     {
                         Code.Dimension.DimensionRealmManager.RegisterAsInhabitant(actor);
                     }
-                    // 非12阶单位已登记 → 取消登记
-                    else if (tier < 12 && isInDimension)
+                    // 非11阶单位已登记 → 取消登记
+                    else if (tier < 11 && isInDimension)
                     {
                         Code.Dimension.DimensionRealmManager.UnregisterInhabitant(actor);
                         // 扣血惩罚
@@ -490,7 +490,7 @@ namespace Code.Core
                             actor.data.health = (int)(currentHp * 0.9f); // 扣10%血
                         }
                         catch { }
-                        DSDebug.Verbose($"[GeneCultivation] 非12阶单位 {actor.name} 被排斥出维度空间，扣10%血");
+                        DSDebug.Verbose($"[GeneCultivation] 非11阶单位 {actor.name} 被排斥出维度空间，扣10%血");
                     }
                 }
                 catch (Exception e)
