@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.54**
+- 当前版本：**v0.26.55**
 
 ---
 
@@ -85,6 +85,19 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.55 — 修「自动存档 NRE（Subspecies.save）」+ 神名回收
+
+- **崩溃**：`NullReferenceException at BaseSystemData.checkInit() ← BaseSystemData.save() ← Subspecies.save() ← CoreSystemManager.save ← SavedMap.create ← AutoSaveManager.autoSave`
+  - 原因：快照恢复把 `SubspeciesData` 注回世界时，若 JSON 往返产生**损坏的自定义数据容器**（`CustomDataContainer.dict` 为 null），原版 `save()` 依次调用 `checkInt/checkLong/…` 就会在 `dict.Count` 上 NRE；另外 `species_id` 在当前世界不存在的亚种会建成"空亚种"，同样炸在存档
+- **修法**
+  1. 新增 `TrueGodManager.RepairSnapshotData(obj)`：反射检查所有 `custom_data_*`，容器内部 `dict == null` 就整体置 `null`（原版把 null 容器当"无自定义数据"处理）
+     - 在 `RestoreFullSnapshot` 里对 `ActorData / SubspeciesData / LanguageData / CultureData / ClanData` 全部先修一遍
+  2. 亚种合法性校验：`species_id` 为空或在 `AssetManager.actor_library` 查不到 → **跳过亚种恢复**（打 Warning），改用记录种族
+  3. 新增 `TrueGodManager.RepairBrokenWorldObjects()`，挂在 `ModClass.OnWorldLoaded`：读档后扫描所有亚种，把 `data == null` / 种族不存在 / 容器损坏的对象**直接移除**——已经坏掉的存档也能救，不再每次自动存档崩
+- **神名登记失败**（日志：`东方神名 … 登记失败（可能已被其他单位占用）`）
+  - 原因：注册表里那条占用记录的 `OwnerId/OwnerName` 属于旧档里早已不存在的单位，`Claim` 认为"属于别人"直接拒绝，于是放置回来的神没有神名
+  - 修法：`DivineNameRegistry.Claim` 增加**回收**分支——原占用者在当前世界已不存在（按 id 和名字都找不到）时，把神名改登记给当前单位并打 Verbose 日志
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.54 — 「13 阶放置后从 0 阶重新突破、什么都是新的」修复
 
 - **现象**：放置一位保存的超神级，出来的是"同一个名字的新人"——境界从 0 开始，随后按 0 阶重新突破，基因/超能/特质全部重新生成

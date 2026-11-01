@@ -300,6 +300,9 @@ namespace Code
             // v0.26.7：35 原素基因注册进原版基因库（此时 AssetManager 已初始化；
             // 读档时若亚种核里出现过模组基因 id，也能在库内查到，避免 null 基因）
             try { Code.Realm.Genome.GeneLibraryRegistrar.EnsureRegistered(); } catch { }
+            // v0.26.55：清理损坏亚种（data 为空 / 种族不存在 / 自定义数据容器损坏）——
+            // 这类对象会让原版自动存档在 BaseSystemData.checkInit 里 NRE，必须读档后立刻剔除
+            try { Code.Realm.TrueGodManager.RepairBrokenWorldObjects(); } catch { }
             DSDebug.Verbose("[基因修炼] 世界加载完成");
         }
 

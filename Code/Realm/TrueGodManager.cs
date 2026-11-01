@@ -102,6 +102,70 @@ namespace Code.Realm
 		}
 
 		/// <summary>
+		/// v0.26.55：修快照里可能损坏的自定义数据容器。
+		/// 原版 BaseSystemData.save() 会对每个 custom_data_* 调 checkInt/checkLong/...，
+		/// 一旦容器的内部 dict 为 null 就 NRE（自动存档崩溃的直接原因）。
+		/// 这里把坏容器整体置 null——原版对 null 容器按"无自定义数据"处理。
+		/// </summary>
+		private static void RepairSnapshotData(object pData)
+		{
+			if (pData == null) return;
+			try
+			{
+				var type = pData.GetType();
+				foreach (var f in type.GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic))
+				{
+					if (!f.Name.StartsWith("custom_data_")) continue;
+					object container = f.GetValue(pData);
+					if (container == null) continue;
+					var dictField = container.GetType().GetField("dict", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+					if (dictField == null) continue;
+					if (dictField.GetValue(container) == null)
+					{
+						f.SetValue(pData, null);
+					}
+				}
+			}
+			catch (Exception) { }
+		}
+
+		/// <summary>
+		/// v0.26.55：读档后清理"损坏的亚种"——data 为 null / species_id 在当前世界不存在 / 自定义数据容器损坏。
+		/// 这类对象会让原版自动存档在 BaseSystemData.checkInit 里 NRE，必须移除。
+		/// </summary>
+		public static void RepairBrokenWorldObjects()
+		{
+			try
+			{
+				if (World.world == null || World.world.subspecies == null) return;
+				var broken = new System.Collections.Generic.List<Subspecies>();
+				foreach (var sub in World.world.subspecies)
+				{
+					if (sub == null || sub.data == null) { broken.Add(sub); continue; }
+					RepairSnapshotData(sub.data);
+					try
+					{
+						if (string.IsNullOrEmpty(sub.data.species_id) || AssetManager.actor_library.get(sub.data.species_id) == null)
+							broken.Add(sub);
+					}
+					catch (Exception) { }
+				}
+				int removed = 0;
+				foreach (var b in broken)
+				{
+					try { if (b != null) { World.world.subspecies.removeObject(b); removed++; } } catch (Exception) { }
+				}
+				if (removed > 0)
+				{
+					DSDebug.Warning($"[GeneCultivation] 已清理 {removed} 个损坏亚种（防止自动存档 NRE）");
+				}
+			}
+			catch (Exception e)
+			{
+				DSDebug.Verbose("[GeneCultivation] 亚种清理跳过: " + e.Message);
+			}
+		}
+		/// <summary>
 		/// 全局真神数据文件路径
 		/// 存储在data子目录，与日志目录分开，避免清理日志时误删
 		/// </summary>
@@ -877,6 +941,27 @@ namespace Code.Realm
 				var clanData = DeepCopy(godData.ClanSnapshot);
 				var data = DeepCopy(godData.ActorSnapshot);
 				if (data == null) return null;
+
+				// v0.26.55：快照 JSON 往返可能产生损坏的 custom_data 容器（内部 dict 为 null）→ 原版存档会 NRE，先修
+				RepairSnapshotData(data);
+				RepairSnapshotData(subspeciesData);
+				RepairSnapshotData(languageData);
+				RepairSnapshotData(cultureData);
+				RepairSnapshotData(clanData);
+
+				// 亚种合法性校验：species_id 在当前世界不存在 → 加载进去会得到"空亚种"，存档直接 NRE
+				if (subspeciesData != null)
+				{
+					try
+					{
+						if (string.IsNullOrEmpty(subspeciesData.species_id) || AssetManager.actor_library.get(subspeciesData.species_id) == null)
+						{
+							DSDebug.Warning($"[真神恢复] {godData.Name} 的亚种种族 {subspeciesData.species_id} 在当前世界不存在，跳过亚种恢复");
+							subspeciesData = null;
+						}
+					}
+					catch (Exception) { subspeciesData = null; }
+				}
 
 				// 关联数据重建（沿用原版 loadObject 载入；id 全部换新，避免与目标存档冲突）
 				var ms = Code.Core.DSReflectionHelper.GetMapStats();

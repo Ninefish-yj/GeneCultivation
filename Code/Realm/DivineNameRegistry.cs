@@ -122,6 +122,26 @@ namespace Code.Realm
 		/// 将神名登记给该单位。幂等：同一单位（同名+同ID）重复登记返回 true；
 		/// 神名已被其他单位占用时返回 false（绝不覆盖他人神名）。
 		/// </summary>
+		/// <summary>v0.26.55：占用者是否还在当前世界（按 id 或名字；世界对象不可用时视为不在）</summary>
+		private static bool IsOwnerPresentInWorld(DivineNameEntry pEntry)
+		{
+			try
+			{
+				if (pEntry == null) return false;
+				if (World.world == null || World.world.units == null) return false;
+				var units = World.world.units.units_only_alive;
+				if (units == null) return false;
+				for (int i = 0; i < units.Count; i++)
+				{
+					var a = units[i];
+					if (a == null || !a.isAlive()) continue;
+					if (pEntry.OwnerId != 0 && a.getID() == pEntry.OwnerId) return true;
+					if (!string.IsNullOrEmpty(pEntry.OwnerName) && a.getName() == pEntry.OwnerName) return true;
+				}
+			}
+			catch (Exception) { }
+			return false;
+		}
 		public static bool Claim(string name, Actor god)
 		{
 			if (string.IsNullOrEmpty(name) || god == null) return false;
@@ -134,6 +154,21 @@ namespace Code.Realm
 					// v0.18.51：同角色跨存档复刻也放行（圣所放置=同一角色，单位ID会变但名称一致，神名继续独属于该角色）
 					if (existing.OwnerId == ReadActorId(god) || existing.OwnerName == god.getName())
 					{
+						return true;
+					}
+					// v0.26.55：原占用者已不在本世界（旧档/已移除的残留记录）→ 允许回收给同一角色，
+					// 否则圣所放置回来的神永远拿不到自己的神名（日志里"登记失败（可能已被其他单位占用）"）
+					if (!IsOwnerPresentInWorld(existing))
+					{
+						_data.Names[name] = new DivineNameEntry
+						{
+							OwnerName = god.getName(),
+							OwnerId = ReadActorId(god),
+							WorldName = World.world?.name ?? "Unknown",
+							TakenAt = DateTime.Now.Ticks
+						};
+						Save();
+						Code.Core.DSDebug.Verbose($"[GeneCultivation] 神名 {name} 原占用者不在当前世界，已回收给 {god.getName()}");
 						return true;
 					}
 					return false; // 神名属于其他单位，不覆盖
