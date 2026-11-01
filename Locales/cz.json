@@ -2764,5 +2764,14 @@
   "gene_mech_domain_name": "域",
   "gene_mech_domain_desc": "MCH-12 域：领域光圈的显现。",
   "gene_epigraph": "与生俱来的无限力量，\n被《超能协定》桎梏的十三阶秩序，\n基因！仿佛一场深埋血脉的顽疾，永远渴望无限生长",
-  "debug_awaken_cap": "觉醒占比上限"
+  "debug_awaken_cap": "觉醒占比上限",
+  "EnableSectSystem": "启用异能组织系统",
+  "EnableSectSystem_desc": "异能组织（宗门）总开关：关闭后不再自动创立/招募/换届，并隐藏宗门页签与单位窗组织行",
+  "EnableSectSystem Description": "异能组织（宗门）总开关：关闭后不再自动创立/招募/换届，并隐藏宗门页签与单位窗组织行",
+  "UiFontScale": "界面字体倍率",
+  "UiFontScale_desc": "模组自绘界面的字体倍率（1.0~10.0 倍，默认 1.0）",
+  "UiFontScale Description": "模组自绘界面的字体倍率（1.0~10.0 倍，默认 1.0）",
+  "MaxAwakenedRatio": "觉醒者占比上限",
+  "MaxAwakenedRatio_desc": "觉醒者占可修炼人口的比例上限，达到后停止自动觉醒，人口增长后再按比例补充（0 = 不限制）",
+  "MaxAwakenedRatio Description": "觉醒者占可修炼人口的比例上限，达到后停止自动觉醒，人口增长后再按比例补充（0 = 不限制）"
 }

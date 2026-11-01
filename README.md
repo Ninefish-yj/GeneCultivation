@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.31**
+- 当前版本：**v0.26.32**
 
 ---
 
@@ -85,6 +85,15 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.32 — 补配置项本地化（修 missing text）+ 字体倍率上限提到 10×
+
+- **修 `LocalizedTextManager: missing text:` 三条**：`EnableSectSystem` / `UiFontScale` / `UiFontScale Description` —— NML 配置面板按 `Id` 取名字、按 `Id Description` 取说明，新增配置项必须补键。已按现有约定补齐 **3 个设置 ×（`Id` / `Id_desc` / `Id Description`）×（cz/en）**，共 18 条：
+  - `EnableSectSystem` 启用异能组织系统
+  - `UiFontScale` 界面字体倍率
+  - `MaxAwakenedRatio` 觉醒者占比上限
+- 顺手做了一次**全量比对**：`default_config.json` 里 25 个 Id 与 cz/en 两套本地化逐一对齐，无遗漏
+- **字体倍率上限 5× → 10×**（按用户要求）：`default_config.json` 的 `MaxVal` 改 10.0；`UiFontScaleCallBack`、`ScaleFont`、`ModClass.LoadCultivationConfig` 三处钳制统一为 `1..10`
+- `dotnet build` 0 error（仅既有 2 条 CS0169/CS0414 基线 warning）
 ### v0.26.31 — 凡人觉醒改为「人口占比软上限」（MaxAwakenedRatio，默认 10%）
 
 - **问题**：觉醒概率是"每单位每年 1%"且复利累积，600 人世界跑 40 年就有约 1/3 是异能者（管理员实测 200/600），单靠调概率治不了

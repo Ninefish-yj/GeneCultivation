@@ -2764,5 +2764,14 @@
   "gene_mech_domain_name": "Domain",
   "gene_mech_domain_desc": "MCH-12 Domain: the manifestation of 领域光圈.",
   "gene_epigraph": "Innate, boundless power,\nshackled by the Covenant into thirteen orders.\nGenes! A plague buried deep in the blood - forever craving endless growth",
-  "debug_awaken_cap": "Awaken Cap"
+  "debug_awaken_cap": "Awaken Cap",
+  "EnableSectSystem": "Enable Sect System",
+  "EnableSectSystem_desc": "Master switch for the esper organization (sect) system: no auto founding/recruiting/succession, sect tab and unit-window sect row hidden",
+  "EnableSectSystem Description": "Master switch for the esper organization (sect) system: no auto founding/recruiting/succession, sect tab and unit-window sect row hidden",
+  "UiFontScale": "UI Font Scale",
+  "UiFontScale_desc": "Font scale for mod-drawn UI (1.0-10.0x, default 1.0)",
+  "UiFontScale Description": "Font scale for mod-drawn UI (1.0-10.0x, default 1.0)",
+  "MaxAwakenedRatio": "Awakened Ratio Cap",
+  "MaxAwakenedRatio_desc": "Cap on awakened share of the cultivable population; auto-awakening stops at the cap and resumes as population grows (0 = unlimited)",
+  "MaxAwakenedRatio Description": "Cap on awakened share of the cultivable population; auto-awakening stops at the cap and resumes as population grows (0 = unlimited)"
 }

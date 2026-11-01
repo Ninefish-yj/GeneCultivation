@@ -95,14 +95,14 @@ namespace Code.Core
         /// <summary>字体倍率回调（v0.26.29）</summary>
         public static void UiFontScaleCallBack(float newValue)
         {
-            UiFontScale = Mathf.Clamp(newValue, 1f, 5f);
+            UiFontScale = Mathf.Clamp(newValue, 1f, 10f);
         }
 
-        /// <summary>把逻辑字号按倍率放大（钳 1~5 倍；结果至少 6，避免缩成不可读）</summary>
+        /// <summary>把逻辑字号按倍率放大（钳 1~10 倍；结果至少 6，避免缩成不可读）</summary>
         public static int ScaleFont(int fontSize)
         {
             if (fontSize <= 0) return fontSize;
-            float scale = Mathf.Clamp(UiFontScale, 1f, 5f);
+            float scale = Mathf.Clamp(UiFontScale, 1f, 10f);
             if (scale <= 1.001f) return fontSize;
             return Mathf.Max(6, Mathf.RoundToInt(fontSize * scale));
         }

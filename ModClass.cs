@@ -321,11 +321,11 @@ namespace Code
                     CultivationConfig.CultivationRateMultiplier = Mathf.Clamp(rate, 0.1f, 100f);
                 }
 
-                // 界面字体倍率（v0.26.29，范围限制：1-5）
+                // 界面字体倍率（v0.26.29，范围限制：1-10）
                 var fontItem = defaultSection["UiFontScale"];
                 if (fontItem != null && float.TryParse(fontItem.GetValue() as string, out float fontScale))
                 {
-                    GeneCultivationConfig.UiFontScale = Mathf.Clamp(fontScale, 1f, 5f);
+                    GeneCultivationConfig.UiFontScale = Mathf.Clamp(fontScale, 1f, 10f);
                 }
 
                 // 失控指数衰减速率（范围限制：0.01-10）
