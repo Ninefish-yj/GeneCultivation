@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -362,6 +362,21 @@ namespace Code.Realm
         }
 
                         /// <summary>执行技能效果</summary>
+        /// <summary>
+        /// v0.26.62：技能 AOE 伤害半径（单一来源）。
+        /// 地形破坏半径 = 该值 × 3（下限 8 格），保证"范围随技能走"，不会出现伤害 12 格、地形碎 152 格。
+        /// </summary>
+        private static float GetAbilityDamageRadius(string pAbilityId)
+        {
+            switch (pAbilityId)
+            {
+                case "ds_ability_energy_bolt": return 1.5f;          // 单点弹丸
+                case "ds_ability_energy_storm": return 8f;           // 能量风暴
+                case "ds_ability_divine_punishment": return 12f;     // 神罚
+                case "ds_ability_dimensional_strike": return 24f;    // 维度打击
+                default: return 15f;                                 // 其他伤害型
+            }
+        }
         private static void ExecuteAbilityEffect(Actor actor, RealmAbility ability, Actor target)
         {
             if (World.world == null || World.world.units == null) return;
@@ -440,7 +455,7 @@ namespace Code.Realm
                         int stormDamaged = Code.Combat.DSAoEDamageManager.ApplyAreaDamage(
                             attacker: actor,
                             centerPosition: stormPos,
-                            radius: 8f,
+                            radius: GetAbilityDamageRadius(ability.Id),
                             baseDamage: damage * 1.2f,
                             damageType: 1,
                             distanceDecay: true,
@@ -456,7 +471,7 @@ namespace Code.Realm
                         // v0.21.15 能量弹=单点弹丸：伤害范围 5f→1.5f，与特效 0.35 小弹丸语义匹配
                         int damaged = Code.Combat.DSAoEDamageManager.ApplyAreaDamageAtCaster(
                             attacker: actor,
-                            radius: 1.5f,
+                            radius: GetAbilityDamageRadius(ability.Id),
                             baseDamage: damage,
                             damageType: 1,
                             distanceDecay: true,
@@ -472,7 +487,7 @@ namespace Code.Realm
                         int punished = Code.Combat.DSAoEDamageManager.ApplyAreaDamage(
                             attacker: actor,
                             centerPosition: actor.current_position,
-                            radius: 12f,
+                            radius: GetAbilityDamageRadius(ability.Id),
                             baseDamage: damage * 2.0f,
                             damageType: 1,
                             distanceDecay: true,
@@ -488,7 +503,7 @@ namespace Code.Realm
                         int stricken = Code.Combat.DSAoEDamageManager.ApplyAreaDamage(
                             attacker: actor,
                             centerPosition: actor.current_position,
-                            radius: 24f,
+                            radius: GetAbilityDamageRadius(ability.Id),
                             baseDamage: damage * 1.5f,
                             damageType: 1,
                             distanceDecay: true,
@@ -500,7 +515,7 @@ namespace Code.Realm
                         // 其他Damage类型技能：范围伤害（使用统一AOE管理器）
                         int damaged = Code.Combat.DSAoEDamageManager.ApplyAreaDamageAtCaster(
                             attacker: actor,
-                            radius: 15f,
+                            radius: GetAbilityDamageRadius(ability.Id),
                             baseDamage: damage,
                             damageType: 0,  // 物理伤害
                             distanceDecay: true,
@@ -728,10 +743,13 @@ namespace Code.Realm
                             // 破坏概率：函数式上升（v0.18.88 上调：6阶59% → 10阶75% → 13阶87%；中心地块由DSTerrainDestruction保证必破）
                             float terrainChance = 0.35f + tier * 0.04f;
                             
-                            // 破坏半径：统一指数公式（v0.18.88 上调：5.5×1.33^tier → 6阶≈26格 → 10阶≈72格 → 13阶≈152格）
-                            // 上限=地图短边55%（防全图破坏与性能问题）
+                            // v0.26.62：地形破坏半径与**技能伤害半径绑定**——
+                            //     terrainRadius = max(伤害半径 × 3, 8)
+                            // 旧实现按境界指数（5.5×1.33^tier，13阶≈152 格），导致"神罚伤害只有 12 格、地却碎 152 格"
+                            // 的安全区外全被削平；现在大招才大破坏（维度打击 24×3=72），普通弹 1.5×3→下限 8 格。
+                            // 仍保留地图短边 55% 的硬上限（防全图破坏与性能问题）。
                             float maxRadius = Mathf.Min(MapBox.width, MapBox.height) * 0.55f;
-                            float terrainRadius = Mathf.Min(5.5f * Mathf.Pow(1.33f, tier), maxRadius);
+                            float terrainRadius = Mathf.Min(Mathf.Max(GetAbilityDamageRadius(ability.Id) * 3f, 8f), maxRadius);
                             
                             int destroyed = Code.Combat.DSTerrainDestruction.DestroyTerrain(
                                 center: actor.current_position,
