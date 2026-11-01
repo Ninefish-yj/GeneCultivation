@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.62**
+- 当前版本：**v0.26.63**
 
 ---
 
@@ -85,6 +85,16 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.63 — 叙事文案去掉「跨存档」这类系统术语
+
+- 截图里那句 `「Climael」之名加冕于 …，此名独属于他，跨存档唯一。` 读起来像在叙事里塞了系统名词，突兀
+- 改动（只改叙事/描述，不改 UI 标签与配置说明）：
+  - `judge_true_god_name_desc`(cz)：`…此名独属于他，跨存档唯一。` → `…此名独属于他，万世不易。`
+  - `judge_true_god_name_desc`(en)：`unique across saves` → `no other shall ever bear it.`
+  - `feature_tier_13` / `Divine_13_desc`(cz)：`跨存档存在` → `其名不随世逝`
+  - `feature_tier_13` / `Divine_13_desc` / `trait_ds_tier_13_truegod_desc` / `ds_tier_13_truegod_desc` / `trait_ds_tier_13_truegod_info`(en)：`cross-save existence` 与 `[Cross-save interconnection + …]` 括号标签 → `The name outlives the world.`
+- 保留「跨存档」的地方都是**功能说明**，不是叙事：`圣所（跨存档）` / `神系回归池（跨存档）` / 回归池机制提示 / `ReincarnationPoolScale` 说明
+- `dotnet build` + cz/en JSON 解析校验通过
 ### v0.26.62 — 地形破坏半径与技能伤害半径绑定
 
 - **问题**：伤害半径是按技能写死的（能量弹 1.5 / 风暴 8 / 神罚 12 / 维度打击 24），地形破坏半径却按境界指数（`5.5×1.33^tier`，13 阶≈**152 格**）→ 神罚只伤到身边 12 格，地形却碎掉 152 格
