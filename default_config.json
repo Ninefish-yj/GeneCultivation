@@ -141,6 +141,14 @@
       "Callback": "GeneCultivationConfig:MaxAwakenedRatioCallBack"
     },
     {
+      "Id": "ReincarnationPoolScale",
+      "Type": "SLIDER",
+      "FloatVal": 4.0,
+      "MinFloatVal": 1.0,
+      "MaxFloatVal": 12.0,
+      "Callback": "GeneCultivationConfig:ReincarnationPoolScaleCallBack"
+    },
+    {
       "Id": "TurbulenceDecayRate",
       "Type": "SLIDER",
       "FloatVal": 5.0,

@@ -482,10 +482,24 @@ namespace Code.Realm
 		//      ④ 升级迁移：单位升入更高段位时，从低段位池移除（每单位占一席）
 		// ============================================================
 
-		/// <summary>回归池段位容量（对应世界登神/真神/超神名额）</summary>
-		private const int CAP_REINCARNATION_T13 = 3;
-		private const int CAP_REINCARNATION_T12 = 7;
-		private const int CAP_REINCARNATION_T11 = 16;
+		/// <summary>
+		/// v0.26.61：回归池容量**放大到世界名额的数倍**——池子是"历代名将陈列馆"，
+		/// 世界名额（13阶≤3 / 12阶≤7）只约束"同时在世"，不该约束"历代能留几个"。
+		/// 世界名额挑战机制不受影响（在 `RealmJudge.EnsureTierSlot`）。
+		/// 旧值：T13=3 / T12=7 / T11=16（与世界名额相同）
+		/// </summary>
+		/// <summary>v0.26.61：池容量 = 世界名额 × 倍率（默认 4）→ T13 12 / T12 28，历代超神都能轮换</summary>
+		private static int CapReincarnation(int pTier)
+		{
+			int worldCap = Realm.RealmJudge.GetTierCap(pTier);
+			if (worldCap == int.MaxValue) worldCap = 64;
+			float scale = Code.Core.GeneCultivationConfig.ReincarnationPoolScale;
+			return Mathf.Clamp(Mathf.RoundToInt(worldCap * Mathf.Max(1f, scale)), 1, 512);
+		}
+
+		private static int CAP_REINCARNATION_T13 => CapReincarnation(13);
+		private static int CAP_REINCARNATION_T12 => CapReincarnation(12);
+		private static int CAP_REINCARNATION_T11 => CapReincarnation(11);
 
 		/// <summary>
 		/// <summary>
@@ -723,6 +737,12 @@ namespace Code.Realm
 		}
 
 		/// <summary>获取回归池全部单位（UI 展示用）</summary>
+		/// <summary>v0.26.61：回归池各段位容量（UI 展示用）</summary>
+		public static string GetReincarnationCapsText()
+		{
+			return "T13≤" + CAP_REINCARNATION_T13 + " / T12≤" + CAP_REINCARNATION_T12;
+		}
+
 		public static List<TrueGodData> GetReincarnations()
 		{
 			lock (_lock)

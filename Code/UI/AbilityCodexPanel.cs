@@ -1485,7 +1485,7 @@ public class AbilityCodexPanel : MonoBehaviour
 		// v0.18.85 神系回归池（跨存档神名记忆）子区块：展示池内单位，可召回/删除
 		// （删除圣所单位时已联动清理回归池同名记录，此处提供独立管理入口）
 		List<Code.Realm.TrueGodManager.TrueGodData> reinList = Code.Realm.TrueGodManager.GetReincarnations();
-		DSGUIHelper.ColoredLabel(string.Format(UILocalization.Get("pantheon_reincarnation_fmt"), reinList?.Count ?? 0), DSUITheme.AccentGold, _currentFontSize, (FontStyle)0);
+		DSGUIHelper.ColoredLabel(string.Format(UILocalization.Get("pantheon_reincarnation_fmt"), reinList?.Count ?? 0) + "  " + Code.Realm.TrueGodManager.GetReincarnationCapsText(), DSUITheme.AccentGold, _currentFontSize, (FontStyle)0);
 		if (reinList != null && reinList.Count > 0)
 		{
 			GUILayout.BeginVertical((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
