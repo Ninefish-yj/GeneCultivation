@@ -1007,65 +1007,6 @@ public class AbilityCodexPanel : MonoBehaviour
 		GUILayout.Label(string.Format(UILocalization.Get("global_counts_fmt"), SectManager.GetAllSects().Count, DisasterManager.GetRiftCount(), Code.Dimension.DimensionRealmManager.GetInhabitantCount()), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		GUILayout.Label(string.Format(UILocalization.Get("barrier_status_fmt"), DisasterManager.GetBarrierIntegrity(), DisasterManager.GetBarrierStatus()), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 
-		// === 分隔线 + 境界建筑建造区 ===
-		GUILayout.Space(SpacingMedium);
-		DrawSeparator();
-		GUILayout.Label("\U0001f3d7\ufe0f 境界建筑", DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold), GUILayout.ExpandWidth(true));
-
-		try
-		{
-// 			if (Code.Core.GeneCultivationConfig.EnableRealmBuildings && World.world != null && World.world.units != null)
-			{
-				Actor bestBuilder = null;
-				float bestEnergy = 0f;
-				foreach (var u in World.world.units.units_only_alive)
-				{
-					if (u == null || !u.isAlive()) continue;
-					int tier = Code.Data.CultivationData.GetRealmTier(u);
-					if (tier < 3) continue;
-					float energy = Code.Data.CultivationData.GetEnergy(u);
-					if (energy > bestEnergy) { bestEnergy = energy; bestBuilder = u; }
-				}
-
-// 				if (bestBuilder != null)
-// 				{
-// 					int builderTier = Code.Data.CultivationData.GetRealmTier(bestBuilder);
-// 					GUILayout.Label(string.Format("建造者: {0} (T{1}, 能量{2:F0})", bestBuilder.getName(), builderTier, bestEnergy), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
-// 
-// // 					var buildings = Code.Realm.RealmBuildings.GetBuildingsForTier(builderTier);
-// 					if (buildings != null && buildings.Count > 0)
-// 					{
-// 						foreach (var bld in buildings)
-// 						{
-// 							bool canBuild = bestEnergy >= bld.BuildCost;
-// 							string btnLabel = string.Format("{0} ({1}{2})", bld.Name, bld.BuildCost, UILocalization.Get("skill_energy_unit"));
-// 							GUI.enabled = canBuild;
-// 							if (GUILayout.Button(btnLabel, GUILayout.Height(Mathf.Max(22, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))))
-// 							{
-// 								float bx = bestBuilder.current_position.x;
-// 								float by = bestBuilder.current_position.y;
-// // 								bool success = Code.Realm.RealmBuildings.BuildBuilding(bestBuilder, bld.Id, bx, by);
-// 								if (success) DSDebug.Verbose($"[神力栏] {bestBuilder.getName()} 建造了: {bld.Name}");
-// 							}
-// 							GUI.enabled = true;
-// 						}
-// 					}
-// 					else
-// 					{
-// 						GUILayout.Label("（当前境界无可建建筑）", DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
-// 					}
-// 				}
-// 				else
-// 				{
-// 					GUILayout.Label("（没有3阶以上超能者作为建造者）", DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
-// 				}
-			}
-		}
-		catch (Exception bldEx)
-		{
-			DSDebug.Verbose($"[神力栏] 建筑区渲染跳过: {bldEx.Message}");
-		}
-
 		GUILayout.EndScrollView();
 	}
 
