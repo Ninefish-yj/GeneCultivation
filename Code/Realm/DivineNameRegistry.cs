@@ -17,6 +17,69 @@ namespace Code.Realm
 	/// </summary>
 	public static class DivineNameRegistry
 	{
+		/// <summary>
+		/// v0.26.59：释放某个角色占用的神名（删除跨存档记录时调用）。
+		/// 只释放"占用者就是该角色"的条目（UID 优先，其次名字），不会误删同名他人。
+		/// </summary>
+		public static int ReleaseByOwner(string ownerUid, string ownerName)
+		{
+			if (string.IsNullOrEmpty(ownerUid) && string.IsNullOrEmpty(ownerName)) return 0;
+			EnsureLoaded();
+			int released = 0;
+			lock (_lock)
+			{
+				var toRemove = new List<string>();
+				foreach (var kv in _data.Names)
+				{
+					var e = kv.Value;
+					if (e == null) continue;
+					bool same = (!string.IsNullOrEmpty(ownerUid) && e.OwnerUid == ownerUid)
+						|| (string.IsNullOrEmpty(e.OwnerUid) && !string.IsNullOrEmpty(ownerName) && e.OwnerName == ownerName);
+					if (same) toRemove.Add(kv.Key);
+				}
+				foreach (var k in toRemove) { _data.Names.Remove(k); released++; }
+				if (released > 0)
+				{
+					_data.TotalTaken = _data.Names.Count;
+					Save();
+				}
+			}
+			if (released > 0)
+				Code.Core.DSDebug.Verbose($"[GeneCultivation] 已释放神名占用 {released} 条（记录删除）");
+			return released;
+		}
+
+		/// <summary>
+		/// v0.26.59：清理孤儿神名——占用者既不在当前世界、也不在任何跨存档记录里 → 释放。
+		/// predicate(uid, name) 返回 true 表示"该角色仍然存在（世界或跨存档记录）"，保留占用。
+		/// </summary>
+		public static int ReleaseOrphans(System.Func<string, string, bool> stillExists)
+		{
+			if (stillExists == null) return 0;
+			EnsureLoaded();
+			int released = 0;
+			lock (_lock)
+			{
+				var toRemove = new List<string>();
+				foreach (var kv in _data.Names)
+				{
+					var e = kv.Value;
+					if (e == null) continue;
+					bool alive = false;
+					try { alive = stillExists(e.OwnerUid, e.OwnerName); } catch (Exception) { alive = true; }
+					if (!alive) toRemove.Add(kv.Key);
+				}
+				foreach (var k in toRemove) { _data.Names.Remove(k); released++; }
+				if (released > 0)
+				{
+					_data.TotalTaken = _data.Names.Count;
+					Save();
+				}
+			}
+			if (released > 0)
+				Code.Core.DSDebug.Warning($"[GeneCultivation] 已清理 {released} 条孤儿神名（占用者已不存在于世界与跨存档记录）");
+			return released;
+		}
 		/// <summary>神名占用记录</summary>
 		[Serializable]
 		public class DivineNameEntry

@@ -1429,8 +1429,9 @@ public class AbilityCodexPanel : MonoBehaviour
 		DSGUIHelper.ColoredLabel(UILocalization.Get("dimension_opened"), DSUITheme.AccentGold, _currentFontSize, (FontStyle)0);
 
 		// 圣所（真神名单）展示面板唯一归属，调试面板已移除重复
-		DSGUIHelper.ColoredLabel("圣所（跨存档）", DSUITheme.AccentGold, _currentFontSize, (FontStyle)0);
 		List<Code.Realm.TrueGodManager.TrueGodData> godsList = Code.Realm.TrueGodManager.GetAllTrueGods();
+		DSGUIHelper.ColoredLabel(string.Format(UILocalization.Get("pantheon_sanctuary_fmt"), godsList?.Count ?? 0), DSUITheme.AccentGold, _currentFontSize, (FontStyle)0);
+		DSGUIHelper.ColoredLabel(UILocalization.Get("pantheon_sanctuary_hint"), DSUITheme.SecondaryText, _currentFontSize - 2, (FontStyle)0);
 		int pantheonRowH = _currentFontSize + 6;
 		if (godsList != null && godsList.Count > 0)
 		{
@@ -1483,8 +1484,8 @@ public class AbilityCodexPanel : MonoBehaviour
 
 		// v0.18.85 神系回归池（跨存档神名记忆）子区块：展示池内单位，可召回/删除
 		// （删除圣所单位时已联动清理回归池同名记录，此处提供独立管理入口）
-		DSGUIHelper.ColoredLabel("神系回归池（跨存档）", DSUITheme.AccentGold, _currentFontSize, (FontStyle)0);
 		List<Code.Realm.TrueGodManager.TrueGodData> reinList = Code.Realm.TrueGodManager.GetReincarnations();
+		DSGUIHelper.ColoredLabel(string.Format(UILocalization.Get("pantheon_reincarnation_fmt"), reinList?.Count ?? 0), DSUITheme.AccentGold, _currentFontSize, (FontStyle)0);
 		if (reinList != null && reinList.Count > 0)
 		{
 			GUILayout.BeginVertical((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });

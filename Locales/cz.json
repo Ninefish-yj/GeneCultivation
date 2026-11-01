@@ -3108,4 +3108,7 @@
   "god_proto_sm_light_01_west": "Sm-Light God",
   "god_proto_sm_shadow_01": "影魔帝君",
   "god_proto_sm_shadow_01_west": "Sm-Shadow God",
+  "pantheon_sanctuary_fmt": "圣所（跨存档）：{0} 位",
+  "pantheon_reincarnation_fmt": "神系回归池（跨存档）：{0} 位",
+  "pantheon_sanctuary_hint": "跨存档只认这两处记录：12~13 阶突破瞬间自动进「回归池」；13 阶可手动移入「圣所」。不在记录里的单位不参与跨存档。"
 }

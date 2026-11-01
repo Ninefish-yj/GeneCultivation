@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.58**
+- 当前版本：**v0.26.59**
 
 ---
 
@@ -85,6 +85,27 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.59 — 跨存档可见性说明 + 神名占用清理（删记录/孤儿自动释放）
+
+**一、"单位不在圣所怎么跨存档"** —— 跨存档只有两条记录来源（现在 UI 里直接写明）
+
+| 记录 | 何时产生 | 单位是否离开世界 |
+|---|---|---|
+| **神系回归池** `Reincarnations` | 12~13 阶**突破瞬间**自动快照（`AutoEnshrineGod`，容量 T13≤3 / T12≤7，满员顶最老） | 否，仍在当前世界 |
+| **圣所** `TrueGods` | 13 阶**手动**移入（`MoveGodToSanctuary`） | 是，从原世界移除 |
+
+不在两处记录里的单位**不参与跨存档**——之前这一点在 UI 里看不出来，导致"圣所是空的 → 以为没救"。
+- 现在两个区块标题都带数量：`圣所（跨存档）：N 位` / `神系回归池（跨存档）：N 位`
+- 圣所下方固定显示一行机制说明（`pantheon_sanctuary_hint`，cz/en）：跨存档只认这两处，12~13 阶自动进回归池，13 阶可手动移入圣所
+
+**二、神名占用清理**（原来删记录不释放名字，永不回收）
+
+- 新增 `DivineNameRegistry.ReleaseByOwner(uid, name)`：按 **UID 优先**释放某个角色占用的神名（不会误删同名他人）
+- `DeleteTrueGod` / `DeleteReincarnation` 删除记录时**同步释放**该角色的神名 —— 否则删了记录名字仍被占，重新登神永远 `登记失败`
+- 新增 `DivineNameRegistry.ReleaseOrphans(stillExists)` + `TrueGodManager.ReleaseOrphanDivineNames()`，挂 `OnWorldLoaded`：
+  - 占用者既**不在当前世界**、也**不在圣所/回归池任一记录**里 → 判定为彻底消亡，释放神名
+  - 只释放孤儿，仍在场（世界或记录里）的名字一律保留；日志：`已清理 N 条孤儿神名`
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.58 — 修 `missing text: god_proto_na_plant_05`（补齐全部超能专属神名）
 
 - **日志**：`error[0]: LocalizedTextManager: missing text: god_proto_na_plant_05`（整个日志只此一条，无堆栈、无崩溃）

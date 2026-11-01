@@ -427,6 +427,48 @@ namespace Code.Realm
 					_globalData.Reincarnations.Remove(rein);
 				}
 				SaveGlobalData();
+				// v0.26.59：记录删除 → 同步释放该角色占用的神名（否则名字永久被占，重新登神会登记失败）
+				try { DivineNameRegistry.ReleaseByOwner(god?.ActorUid, name); } catch (Exception) { }
+			}
+		}
+
+		/// <summary>
+		/// v0.26.59：清理孤儿神名——占用者既不在世界、也不在圣所/回归池记录里 → 释放。
+		/// 挂读档与世界初始化时调用（轻量：只扫注册表 + 两次池内查找）。
+		/// </summary>
+		public static int ReleaseOrphanDivineNames()
+		{
+			try
+			{
+				if (!_initialized) Init();
+				return DivineNameRegistry.ReleaseOrphans((uid, ownerName) =>
+				{
+					try
+					{
+						// ① 世界里还在（UID 优先，退回名字）
+						if (World.world?.units != null && World.world.units.units_only_alive != null)
+						{
+							foreach (var a in World.world.units.units_only_alive)
+							{
+								if (a == null || !a.isAlive()) continue;
+								if (!string.IsNullOrEmpty(uid) && UnitIdentity.GetUid(a) == uid) return true;
+								if (string.IsNullOrEmpty(uid) && !string.IsNullOrEmpty(ownerName) && a.getName() == ownerName) return true;
+							}
+						}
+						// ② 圣所 / 回归池里还有记录（跨存档身份仍存在）
+						bool inPool = _globalData.TrueGods.Any(g => (!string.IsNullOrEmpty(uid) && g.ActorUid == uid)
+							|| (string.IsNullOrEmpty(uid) && g.Name == ownerName))
+							|| _globalData.Reincarnations.Any(g => (!string.IsNullOrEmpty(uid) && g.ActorUid == uid)
+							|| (string.IsNullOrEmpty(uid) && g.Name == ownerName));
+						return inPool;
+					}
+					catch (Exception) { return true; }
+				});
+			}
+			catch (Exception e)
+			{
+				DSDebug.Verbose("[GeneCultivation] 孤儿神名清理跳过: " + e.Message);
+				return 0;
 			}
 		}
 
@@ -701,6 +743,8 @@ namespace Code.Realm
 				{
 					_globalData.Reincarnations.Remove(god);
 					SaveGlobalData();
+					// v0.26.59：记录删除 → 释放该角色占用的神名
+					try { DivineNameRegistry.ReleaseByOwner(god.ActorUid, name); } catch (Exception) { }
 				}
 			}
 		}
