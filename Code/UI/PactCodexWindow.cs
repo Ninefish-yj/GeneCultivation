@@ -13,6 +13,7 @@ namespace Code.UI
 		private bool _visible;
 		private Rect _windowRect = new Rect(60f, 60f, 620f, 560f);
 		private Vector2 _scrollPosition = Vector2.zero;
+		private Rect _contentScreenRect;   // v0.26.95：内容区屏幕坐标（触控滚动判定）
 		private bool _isDragging;
 		private Vector2 _dragStartMouse;
 		private Vector2 _dragStartWindowPos;
@@ -80,6 +81,7 @@ namespace Code.UI
 			}
 			GUI.color = Color.white;
 			Rect contentRect = new Rect(_windowRect.x, _windowRect.y + pactBarH, _windowRect.width, _windowRect.height - pactBarH);
+			_contentScreenRect = contentRect;   // v0.26.95：触控滚动判定区域
 			GUILayout.BeginArea(contentRect);
 			using (DSGUISkinInjector.Inject(_fontSize))
 			{
@@ -99,8 +101,8 @@ namespace Code.UI
 		private void DrawContent()
 		{
 			GUILayout.Space(4f);
-			_scrollPosition = GUILayout.BeginScrollView(_scrollPosition,
-				new GUILayoutOption[] { GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true) });
+			_scrollPosition = DSTouchScroll.Handle(GUILayout.BeginScrollView(_scrollPosition,
+				new GUILayoutOption[] { GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true) }), _contentScreenRect);
 			// 前言：序言四幕（起源/混乱/协定/秩序）
 			for (int act = 1; act <= 4; act++)
 			{

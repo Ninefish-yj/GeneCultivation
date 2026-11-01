@@ -949,7 +949,8 @@ namespace Code.UI
             // 卡内滚动区：内容按字体倍率给足高度，滚动条负责其余
             Rect inner = new Rect(card.x + 8f, card.y + 8f, card.width - 16f, card.height - 16f);
             float contentH = Mathf.Max(inner.height, 260f * Mathf.Max(1f, Code.Core.GeneCultivationConfig.UiFontScale));
-            _detailScroll = GUI.BeginScrollView(inner, _detailScroll, new Rect(0f, 0f, inner.width - 16f, contentH));
+            // v0.26.95：触控滚动（GUI 版 BeginScrollView，inner 即屏幕坐标视口）
+            _detailScroll = DSTouchScroll.Handle(GUI.BeginScrollView(inner, _detailScroll, new Rect(0f, 0f, inner.width - 16f, contentH)), inner);
 
             // 展示对象：点击选中的节点（无选中 → 当前超能）
             ProtoTreeNode shown = null;

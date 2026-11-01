@@ -138,6 +138,7 @@ public class AbilityCodexPanel : MonoBehaviour
 	private float _titleBarH = 30f;
 	private float _tabH = 30f;
 	private Vector2 _leftScroll = Vector2.zero;
+	private Rect _contentScreenRect;   // v0.26.95：内容区屏幕坐标（触控滚动判定）
 	private float ContentHeight => Mathf.Max(120f, (_windowRect).height - _titleBarH - _tabH - SpacingSmall * 2f - 18f);
 
 	private float SpacingSmall => Mathf.Max(6f, (float)_currentFontSize * 0.4f);
@@ -238,6 +239,7 @@ public class AbilityCodexPanel : MonoBehaviour
 			}
 			GUI.color = Color.white;
 			Rect contentRect = new Rect(_windowRect.x, _windowRect.y + titleBarH, _windowRect.width, _windowRect.height - titleBarH);
+			_contentScreenRect = contentRect;   // v0.26.95：触控滚动判定区域
 			GUILayout.BeginArea(contentRect);
 			DrawWindowContent();
 			GUILayout.EndArea();
@@ -480,8 +482,8 @@ public class AbilityCodexPanel : MonoBehaviour
 	{
 		GUILayout.BeginVertical((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Width(LeftPanelWidth) });
 		// v0.26.46：左栏内容可能超出可见高度（大字），包一层滚动，不再被 Area 裁掉
-		_leftScroll = GUILayout.BeginScrollView(_leftScroll,
-			(GUILayoutOption[])(object)new GUILayoutOption[2] { GUILayout.Width(LeftPanelWidth), GUILayout.Height(ContentHeight) });
+		_leftScroll = DSTouchScroll.Handle(GUILayout.BeginScrollView(_leftScroll,
+			(GUILayoutOption[])(object)new GUILayoutOption[2] { GUILayout.Width(LeftPanelWidth), GUILayout.Height(ContentHeight) }), _contentScreenRect);
 		GUILayout.BeginVertical("box", (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
 		DSGUIHelper.Title(UILocalization.Get(TabKeys[(int)_currentTab]), _currentFontSize + 1);
 		DSGUIHelper.Separator();
@@ -578,7 +580,7 @@ public class AbilityCodexPanel : MonoBehaviour
 		GUILayout.Space(4f);
 		// 图谱式：上部卡片网格（全宽2列大卡片）+ 底部详情条
 		float gridHeight = ContentHeight - 24f; // 卡片区全高（详情已移入左栏）
-		_genericScroll = GUILayout.BeginScrollView(_genericScroll, new GUILayoutOption[] { GUILayout.ExpandWidth(true), GUILayout.Height(gridHeight) });
+		_genericScroll = DSTouchScroll.Handle(GUILayout.BeginScrollView(_genericScroll, new GUILayoutOption[] { GUILayout.ExpandWidth(true), GUILayout.Height(gridHeight) }), _contentScreenRect);
 		int num = 2;
 		for (int i = 0; i < 13; i += num)
 		{
@@ -753,7 +755,7 @@ public class AbilityCodexPanel : MonoBehaviour
 	{
 		DSGUIHelper.Title(UILocalization.Get("cultivator_list"), _currentFontSize + 2);
 		DSGUIHelper.Separator();
-		_genericScroll = GUILayout.BeginScrollView(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) });
+		_genericScroll = DSTouchScroll.Handle(GUILayout.BeginScrollView(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), _contentScreenRect);
 		List<long> activeIds = GetActiveIds();
 		int count = activeIds.Count;
 		int num2 = 0;
@@ -921,7 +923,7 @@ public class AbilityCodexPanel : MonoBehaviour
 
 	private void DrawTabStats()
 	{
-		_genericScroll = GUILayout.BeginScrollView(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) });
+		_genericScroll = DSTouchScroll.Handle(GUILayout.BeginScrollView(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), _contentScreenRect);
 		CultivationStats statsSnapshot = AnnualTickManager.GetStatsSnapshot();
 		int num = _currentFontSize + 8;
 		int num2 = _currentFontSize + 10;
@@ -992,7 +994,7 @@ public class AbilityCodexPanel : MonoBehaviour
 
 	private void DrawTabSect()
 	{
-		_genericScroll = GUILayout.BeginScrollView(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) });
+		_genericScroll = DSTouchScroll.Handle(GUILayout.BeginScrollView(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), _contentScreenRect);
 		List<SectData> allSects = SectManager.GetAllSects();
 		int num = _currentFontSize + 6;
 		int num2 = _currentFontSize + 8;
@@ -1169,7 +1171,7 @@ public class AbilityCodexPanel : MonoBehaviour
 
 	private void DrawTabDisaster()
 	{
-		_genericScroll = GUILayout.BeginScrollView(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) });
+		_genericScroll = DSTouchScroll.Handle(GUILayout.BeginScrollView(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), _contentScreenRect);
 		float barrierIntegrity = DisasterManager.GetBarrierIntegrity();
 		float barrierDecayRate = DisasterManager.GetBarrierDecayRate();
 		List<VoidRift> activeRifts = DisasterManager.GetActiveRifts();
@@ -1356,7 +1358,7 @@ public class AbilityCodexPanel : MonoBehaviour
 	{
 		// v0.18.95 滚动修复：维度页此前是唯一未包 ScrollView 的页签（内容超窗截断、手机无法滚轮/触屏滑动），
 		// 与其它页签统一包 BeginScrollView（共享 _genericScroll，支持滚轮与触屏拖动）
-		_genericScroll = GUILayout.BeginScrollView(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) });
+		_genericScroll = DSTouchScroll.Handle(GUILayout.BeginScrollView(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), _contentScreenRect);
 		DSGUIHelper.Title(UILocalization.Get("dimension_title"), _currentFontSize + 2);
 		DSGUIHelper.Separator();
 		int num = 0;

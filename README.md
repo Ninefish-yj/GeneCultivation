@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.94**
+- 当前版本：**v0.26.95**
 
 ---
 
@@ -86,6 +86,16 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 
 ## 四、版本记录
 
+
+### v0.26.95 — 全自定义 UI 触控滚动（通用工具 DSTouchScroll）
+
+- **新增通用触控滚动工具 `Code/UI/DSTouchScroll.cs`**：单指在滚动区内拖动即滚动（1:1 跟手、Repaint 阶段单次累加、拦截 MouseDrag 防双滚），点按不影响按钮
+- **其余四个带滚动的自定义 UI 全部接入**：
+  - 基因法典 AbilityCodexPanel：左栏 + 6 处页签正文滚动区
+  - 契约法典 PactCodexWindow：正文滚动区
+  - 原型谱 PrototypeWindow：右下详情卡滚动区（GUI.BeginScrollView 版）
+  - 调试面板 DebugPanel：主滚动区 + 单位列表滚动区
+- 至此模组全部自定义 UI（含维度空间窗口 v0.26.94）均支持手机触控滚动
 
 ### v0.26.94 — 触控滚动重构（左栏+右栏）
 

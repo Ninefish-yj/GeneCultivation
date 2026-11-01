@@ -137,7 +137,8 @@ namespace Code.UI
             DrawTabBar();
             GUILayout.Space(10f);
 
-            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.ExpandHeight(true));
+            _scroll = DSTouchScroll.Handle(GUILayout.BeginScrollView(_scroll, GUILayout.ExpandHeight(true)),
+                new Rect(_windowRect.x + 4f, _windowRect.y + 24f, _windowRect.width - 8f, _windowRect.height - 32f));   // v0.26.95：触控滚动（窗口内容区）
 
             switch (_currentTab)
             {
@@ -307,7 +308,8 @@ namespace Code.UI
             if (_actorListCache.Count > 0)
             {
                 GUILayout.BeginVertical(GUI.skin.box);
-                _actorListScroll = GUILayout.BeginScrollView(_actorListScroll, GUILayout.Height(180f), GUILayout.ExpandHeight(false));   // v0.26.40：固定高度，不被下方详情挤塌（否则选完一个单位就选不了别人）
+                _actorListScroll = DSTouchScroll.Handle(GUILayout.BeginScrollView(_actorListScroll, GUILayout.Height(180f), GUILayout.ExpandHeight(false)),
+                    new Rect(_windowRect.x + 4f, _windowRect.y + 24f, _windowRect.width - 8f, _windowRect.height - 32f));   // v0.26.95：触控滚动
                 for (int i = 0; i < _actorListCache.Count; i++)
                 {
                     Actor a = _actorListCache[i];
