@@ -221,8 +221,12 @@ public class AbilityCodexPanel : MonoBehaviour
 			bool flag = current != null && (_windowRect).Contains(current.mousePosition);
 			MouseOverlayBlocker.UpdateBlockArea(_windowRect, flag); // 仅鼠标在窗口内时阻挡 UGUI（离开窗口立即放行地图操作）
 			// === 图谱式自绘窗口（布局仍为流式）===
-			Rect titleRect = new Rect(_windowRect.x, _windowRect.y, _windowRect.width, 30f);
-			Rect closeRect = new Rect(_windowRect.xMax - 44f, _windowRect.y + 1f, 40f, 30f);
+			// v0.26.41：标题栏高度按标题实际换行高度给（大字不再被 30px 裁掉）
+			GUIStyle titleStyle = DSGUIStylePool.Label(16, FontStyle.Bold);
+			float titleTextH = Code.UI.DSUIText.Height(UILocalization.Get("panel_title"), titleStyle, _windowRect.width - 80f);
+			float titleBarH = Mathf.Max(30f, titleTextH + 14f);
+			Rect titleRect = new Rect(_windowRect.x, _windowRect.y, _windowRect.width, titleBarH);
+			Rect closeRect = new Rect(_windowRect.xMax - Mathf.Max(44f, titleBarH + 14f), _windowRect.y + 1f, Mathf.Max(40f, titleBarH - 4f), titleBarH - 2f);
 			// 拖动：MouseDrag/MouseUp 在绘制前处理（不影响控件）
 			if (current != null && current.type == EventType.MouseDrag && _isDragging)
 			{
@@ -237,7 +241,7 @@ public class AbilityCodexPanel : MonoBehaviour
 			GUI.DrawTexture(_windowRect, DSUITheme.WindowBgTexture);
 			GUI.DrawTexture(titleRect, DSUITheme.TitleBarBgTexture);
 			GUI.color = DSUITheme.TitleText;
-			Code.UI.DSUIText.Draw(new Rect(titleRect.x + 12f, titleRect.y + 7f, titleRect.width - 60f, 22f), UILocalization.Get("panel_title"), DSGUIStylePool.Label(16, FontStyle.Bold));
+			Code.UI.DSUIText.Draw(new Rect(titleRect.x + 12f, titleRect.y + 7f, titleRect.width - 60f - titleBarH, titleTextH), UILocalization.Get("panel_title"), titleStyle);
 			GUI.color = Color.white;
 			GUI.color = new Color(0.9f, 0.3f, 0.3f);
 			if (GUI.Button(closeRect, "×", DSGUIStylePool.Button(18, FontStyle.Bold)))
@@ -246,7 +250,7 @@ public class AbilityCodexPanel : MonoBehaviour
 				Event.current.Use();
 			}
 			GUI.color = Color.white;
-			Rect contentRect = new Rect(_windowRect.x, _windowRect.y + 30f, _windowRect.width, _windowRect.height - 30f);
+			Rect contentRect = new Rect(_windowRect.x, _windowRect.y + titleBarH, _windowRect.width, _windowRect.height - titleBarH);
 			GUILayout.BeginArea(contentRect);
 			DrawWindowContent();
 			GUILayout.EndArea();
@@ -385,10 +389,19 @@ public class AbilityCodexPanel : MonoBehaviour
 		int tabCount = VisibleTabCount();
 		// v0.26.36：字号放大时页签高度按"实际显示字号"给（面板本身不缩放），并允许换行
 		int shownFont = Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize);
-		int tabHeight = shownFont == _currentFontSize ? _currentFontSize + 14 : Mathf.RoundToInt(shownFont * 2f) + 8;
 		float space = 2f;
 		float totalW = _windowRect.width - 68f; // 预留语言切换按钮(50+2)
 		float tabW = (totalW - (tabCount - 1) * space) / tabCount;
+		// v0.26.41：页签高度按这批页签文字的实测换行高给（不再估 2 行）
+		GUIStyle tabStyleProbe = DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold, true, TextAnchor.MiddleCenter);
+		float tabLabelMaxH = 0f;
+		for (int ti = 0; ti < VisibleTabCount(); ti++)
+		{
+			string tn = UILocalization.Get(TabKeys[(int)VisibleTabAt(ti)]);
+			tabLabelMaxH = Mathf.Max(tabLabelMaxH, Code.UI.DSUIText.Height(tn, tabStyleProbe, tabW - 6f));
+		}
+		int tabHeight = Mathf.RoundToInt(Mathf.Max(_currentFontSize + 14f, tabLabelMaxH + 8f));
+
 
 		GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 		for (int i = 0; i < tabCount; i++)
@@ -614,7 +627,15 @@ public class AbilityCodexPanel : MonoBehaviour
 		bool flag = _selectedRealmTier == tier;
 		bool flag2 = tier <= GetUnlockedRealmCount();
 		float num = Mathf.Min(290f, ((_windowRect).width - 246f - 40f) / 2f); // 卡片宽（2列大卡片）
-		float num2 = 110f;
+		// v0.26.41：卡片高度按「阶位名 + 阶数」的实测换行高算（大字不再把卡片撑爆/裁掉）
+		GUIStyle cardBadgeStyle = DSGUIStylePool.Label(18, FontStyle.Bold, false, TextAnchor.MiddleCenter);
+		GUIStyle cardNameStyle = DSGUIStylePool.Label(16, FontStyle.Bold, false, TextAnchor.MiddleLeft);
+		GUIStyle cardSubStyle = DSGUIStylePool.Label(12, FontStyle.Normal, false, TextAnchor.MiddleLeft);
+		string cardSubText = string.Format(UILocalization.Get("realm_tier_fmt"), tier);
+		float cardBadge = Mathf.Max(44f, Code.UI.DSUIText.Height(tier.ToString(), cardBadgeStyle, 300f) + 10f);
+		float cardNameH = Code.UI.DSUIText.Height(tierName, cardNameStyle, num - cardBadge - 24f);
+		float cardSubH = Code.UI.DSUIText.Height(cardSubText, cardSubStyle, num - cardBadge - 24f);
+		float num2 = Mathf.Max(110f, 32f + Mathf.Max(cardBadge, cardNameH + 4f + cardSubH) + 14f);
 		Color backgroundColor = GUI.backgroundColor;
 		if (flag)
 		{
@@ -631,21 +652,21 @@ public class AbilityCodexPanel : MonoBehaviour
 		Rect rect = GUILayoutUtility.GetRect(num, num2);
 		GUI.Box(rect, "");
 		GUI.backgroundColor = backgroundColor;
-		Rect val = new Rect((rect).x + 12f, (rect).y + 32f, 44f, 44f);
+		Rect val = new Rect((rect).x + 12f, (rect).y + 32f, cardBadge, cardBadge);
 		GUI.DrawTexture(val, (Texture)(object)DSUITheme.GetTierGradientTexture(tier));
 		GUI.color = Color.white;
 		Rect val2 = val;
 		string text = tier.ToString();
 		GUI.color = Color.white;
-		GUI.Label(val2, text, DSGUIStylePool.Label(18, (FontStyle)1, false, (TextAnchor)4));
+		GUI.Label(val2, text, cardBadgeStyle);
 		GUI.color = Color.white;
-		Rect val4 = new Rect((rect).x + 68f, (rect).y + 32f, num - 78f, 28f);
+		Rect val4 = new Rect((rect).x + 12f + cardBadge + 12f, (rect).y + 32f, num - cardBadge - 34f, cardNameH);
 		GUI.color = (Color)(flag2 ? tierColor : new Color(0.5f, 0.5f, 0.5f));
-		GUI.Label(val4, tierName, DSGUIStylePool.Label(16, (FontStyle)1, false, (TextAnchor)3));
+		GUI.Label(val4, tierName, cardNameStyle);
 		GUI.color = Color.white;
-		Rect val5 = new Rect((rect).x + 68f, (rect).y + 66f, num - 78f, 24f);
+		Rect val5 = new Rect((rect).x + 12f + cardBadge + 12f, (rect).y + 32f + cardNameH + 4f, num - cardBadge - 34f, cardSubH);
 		GUI.color = new Color(0.6f, 0.6f, 0.6f);
-		GUI.Label(val5, string.Format(UILocalization.Get("realm_tier_fmt"), tier), DSGUIStylePool.Label(12, FontStyle.Normal, false, (TextAnchor)3));
+		GUI.Label(val5, cardSubText, cardSubStyle);
 		GUI.color = Color.white;
 		if ((int)Event.current.type == 0 && (rect).Contains(Event.current.mousePosition))
 		{

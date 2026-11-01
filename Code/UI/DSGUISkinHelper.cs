@@ -97,7 +97,7 @@ namespace Code.UI
         {
             Color originalColor = GUI.color;
             GUI.color = DSUITheme.TitleText; // 柔和米白
-            GUILayout.Label(text, DSGUIStylePool.Label(fontSize, FontStyle.Bold, false, TextAnchor.MiddleCenter), GUILayout.ExpandWidth(true));
+            GUILayout.Label(text, DSGUIStylePool.Label(fontSize, FontStyle.Bold, true, TextAnchor.MiddleCenter), GUILayout.ExpandWidth(true));   // v0.26.41：标题允许换行，窄栏大字不再横向裁切
             GUI.color = originalColor;
         }
 
