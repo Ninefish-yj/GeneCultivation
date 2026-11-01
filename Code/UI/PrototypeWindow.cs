@@ -33,6 +33,12 @@ namespace Code.UI
         private const float ZOOM_MIN = 0.08f;
         private const float ZOOM_MAX = 2f;
         private const float LINE_THICK = 2f;
+
+    // v0.26.42：整窗等比缩放（同维度空间）——布局用 VW/VH 逻辑屏幕，绘制用 GUI.matrix 放大
+    private static float Zoom => Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, 5f);
+    private static float VW => Screen.width / Zoom;
+    private static float VH => Screen.height / Zoom;
+    private static Rect ScreenRectPixels => new Rect(0f, 0f, Screen.width, Screen.height);
         #endregion
 
         #region 实例变量
@@ -204,16 +210,16 @@ namespace Code.UI
         /// <summary>把世界矩形缩放到可视区域（自适应缩放上限 1x）</summary>
         private void FitToRect(Rect worldRect)
         {
-            float areaW = Screen.width - 24f;
-            float areaH = Screen.height - TITLE_HEIGHT - TOOLBAR_H - 80f;
+            float areaW = VW - 24f;
+            float areaH = VH - TITLE_HEIGHT - TOOLBAR_H - 80f;
             if (worldRect.width < 1f || worldRect.height < 1f || areaW < 10f || areaH < 10f) return;
             float zx = areaW / worldRect.width;
             float zy = areaH / worldRect.height;
             _zoom = Mathf.Clamp(Mathf.Min(zx, zy), 0.02f, 1f);   // Fit 场景放宽下限（274 节点大树可完整显示）
             float cx = worldRect.center.x * _zoom;
             float cy = worldRect.center.y * _zoom;
-            _pan.x = Screen.width / 2f - cx;
-            _pan.y = (TITLE_HEIGHT + TOOLBAR_H + Screen.height) / 2f - cy;
+            _pan.x = VW / 2f - cx;
+            _pan.y = (TITLE_HEIGHT + TOOLBAR_H + VH) / 2f - cy;
         }
 
         /// <summary>聚焦某节点（该节点居中 + 放大到可读）</summary>
@@ -229,8 +235,8 @@ namespace Code.UI
                 ? GetChainPos(node, activeId) : new Vector2(node.X, node.Y);
             float cx = (pos.x + node.W / 2f) * _zoom;
             float cy = (pos.y + node.H / 2f) * _zoom;
-            _pan.x = Screen.width / 2f - cx;
-            _pan.y = (TITLE_HEIGHT + TOOLBAR_H + Screen.height) / 2f - cy;
+            _pan.x = VW / 2f - cx;
+            _pan.y = (TITLE_HEIGHT + TOOLBAR_H + VH) / 2f - cy;
         }
 
         /// <summary>链上节点的紧凑坐标（惰性构建缓存）</summary>
@@ -247,6 +253,15 @@ namespace Code.UI
         {
             if (!_visible) return;
             // 整窗异常隔离（指南 3.3/7.3）：绘制异常 → 自动关窗 + 撤遮罩 + 顶部提示，绝不每帧刷屏
+            // v0.26.42：整窗等比缩放（窗内文字不叠加字号倍率，布局按 VW/VH 逻辑坐标）
+            float zoomNow = Zoom;
+            Matrix4x4 oldMatrix = GUI.matrix;
+            bool oldSuppress = DSGUIStylePool.SuppressFontScale;
+            if (zoomNow > 1.001f)
+            {
+                DSGUIStylePool.SuppressFontScale = true;
+                GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(zoomNow, zoomNow, 1f));
+            }
             try
             {
                 DoOnGUI();
@@ -255,6 +270,11 @@ namespace Code.UI
             {
                 Code.Core.DSDebug.Error("[GeneCultivation] 超能树绘制异常，自动关闭: " + dsEx.Message);
                 SafeCloseWithTip();
+            }
+            finally
+            {
+                GUI.matrix = oldMatrix;
+                DSGUIStylePool.SuppressFontScale = oldSuppress;
             }
         }
 
@@ -282,7 +302,7 @@ namespace Code.UI
 
             InitTextures();
             InitStyles();
-            _fullScreenRect = new Rect(0f, 0f, Screen.width, Screen.height);
+            _fullScreenRect = new Rect(0f, 0f, VW, VH);
 
             Event e = Event.current;
 
@@ -301,14 +321,14 @@ namespace Code.UI
             GUI.DrawTexture(_fullScreenRect, _bgTex);
 
             // 标题条
-            Rect titleRect = new Rect(0f, 0f, Screen.width, TITLE_HEIGHT);
+            Rect titleRect = new Rect(0f, 0f, VW, TITLE_HEIGHT);
             GUI.DrawTexture(titleRect, _titleBgTex);
             GUI.color = DSUITheme.TitleText;
-            Code.UI.DSUIText.Draw(new Rect(16f, 12f, Screen.width - 160f, 32f), GetTitleText(), _titleStyle);
+            Code.UI.DSUIText.Draw(new Rect(16f, 12f, VW - 160f, 32f), GetTitleText(), _titleStyle);
             GUI.color = Color.white;
 
             // 关闭按钮
-            Rect closeRect = new Rect(Screen.width - 88f, 10f, 44f, 38f);
+            Rect closeRect = new Rect(VW - 88f, 10f, 44f, 38f);
             GUI.color = new Color(0.9f, 0.3f, 0.3f);
             if (GUI.Button(closeRect, "×", _closeBtnStyle))
             {
@@ -324,7 +344,7 @@ namespace Code.UI
             DrawToolbar();
 
             // 树区（网格 + 连线 + 节点 + 交互）
-            Rect treeArea = new Rect(0f, TITLE_HEIGHT, Screen.width, Screen.height - TITLE_HEIGHT);
+            Rect treeArea = new Rect(0f, TITLE_HEIGHT, VW, VH - TITLE_HEIGHT);
             DrawTreeArea(e, treeArea);
 
             // 右下详情卡
@@ -332,13 +352,13 @@ namespace Code.UI
 
             // 底部状态栏
             GUI.color = DSUITheme.SecondaryText;
-            Code.UI.DSUIText.Draw(new Rect(16f, Screen.height - 30f, Screen.width - 32f, 24f),
+            Code.UI.DSUIText.Draw(new Rect(16f, VH - 30f, VW - 32f, 24f),
                 GetBottomStatus(), _infoStyle);
             GUI.color = Color.white;
 
             // 全屏遮挡
-            MouseOverlayBlocker.UpdateBlockArea(_fullScreenRect, true);
-            InputBlocker.ReportWindowRect(_fullScreenRect);
+            MouseOverlayBlocker.UpdateBlockArea(ScreenRectPixels, true);
+            InputBlocker.ReportWindowRect(ScreenRectPixels);
         }
 
         private void DrawToolbar()
@@ -372,7 +392,7 @@ namespace Code.UI
                 else ResetView();
             }
             x += bw + 8f;
-            Rect zoomHint = new Rect(x + 6f, y + 4f, Screen.width - x - 100f, bh);
+            Rect zoomHint = new Rect(x + 6f, y + 4f, VW - x - 100f, bh);
             GUI.color = DSUITheme.SecondaryText;
             GUI.Label(zoomHint, GetText("proto_zoom_hint", "拖动平移 · 滚轮/双指缩放 · 点击节点看详情"), _infoStyle);
             GUI.color = Color.white;
@@ -442,7 +462,7 @@ namespace Code.UI
             if (PrototypeRegistry.GetForActor(_selectedActor) == null)
             {
                 GUI.color = DSUITheme.SecondaryText;
-                Code.UI.DSUIText.Draw(new Rect(16f, Screen.height - 60f, Screen.width - 32f, 24f),
+                Code.UI.DSUIText.Draw(new Rect(16f, VH - 60f, VW - 32f, 24f),
                     GetText("proto_awaken_hint", "尚未觉醒超能，觉醒时将根据原版基因定相超能。"), _infoStyle);
                 GUI.color = Color.white;
             }
@@ -499,7 +519,7 @@ namespace Code.UI
             float wheel = Input.mouseScrollDelta.y;
             if (Mathf.Abs(wheel) > 0.0001f)
             {
-                Vector2 mouse = new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y); // → GUI 坐标
+                Vector2 mouse = new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y) / Zoom; // → 逻辑 GUI 坐标（整窗缩放后需除以 Zoom）
                 if (area.Contains(mouse))
                 {
                     ApplyZoomAt(mouse, wheel > 0f ? 1.15f : 1f / 1.15f);
@@ -512,7 +532,7 @@ namespace Code.UI
                 // 双指捏合缩放（以两指中点为中心）
                 Touch t0 = Input.GetTouch(0), t1 = Input.GetTouch(1);
                 Vector2 mid = (t0.position + t1.position) * 0.5f;
-                mid.y = Screen.height - mid.y; // → GUI 坐标
+                mid.y = VH - mid.y; // → GUI 坐标
                 if (area.Contains(mid))
                 {
                     float d = Vector2.Distance(t0.position, t1.position);
@@ -530,7 +550,7 @@ namespace Code.UI
                 _prevPinchDist = 0f;
                 Touch t0 = Input.GetTouch(0);
                 Vector2 p = t0.position;
-                p.y = Screen.height - p.y; // → GUI 坐标
+                p.y = VH - p.y; // → GUI 坐标
                 if (!area.Contains(p)) return;
                 if (t0.phase == TouchPhase.Began)
                 {
@@ -900,8 +920,8 @@ namespace Code.UI
         #region 详情卡
         private void DrawDetailCard()
         {
-            float W = Screen.width;
-            float H = Screen.height;
+            float W = VW;
+            float H = VH;
             float cardW = Mathf.Min(430f, W * 0.34f);
             float cardH = Mathf.Min(310f, H * 0.36f);
             Rect card = new Rect(W - cardW - 16f, H - cardH - 40f, cardW, cardH);

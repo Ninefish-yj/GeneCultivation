@@ -15,6 +15,9 @@ namespace Code.UI
     {
         private static readonly Dictionary<string, GUIStyle> _labelPool = new Dictionary<string, GUIStyle>();
         private static readonly Dictionary<string, GUIStyle> _buttonPool = new Dictionary<string, GUIStyle>();
+
+        /// <summary>v0.26.42：整窗用 GUI.matrix 缩放时置 true——文字不再叠加字号倍率（避免二次放大）</summary>
+        public static bool SuppressFontScale;
         private static GUIStyle _box;
         private static bool _boxCached;
 
@@ -22,7 +25,7 @@ namespace Code.UI
             bool wordWrap = true, TextAnchor alignment = TextAnchor.UpperLeft)
         {
             // v0.26.29：模组设置里的字体倍率（1.0~5.0×），按倍率后的字号做缓存键
-            fontSize = Code.Core.GeneCultivationConfig.ScaleFont(fontSize);
+            if (!SuppressFontScale) fontSize = Code.Core.GeneCultivationConfig.ScaleFont(fontSize);
             string key = fontSize + "|" + (int)fontStyle + "|" + (wordWrap ? 1 : 0) + "|" + (int)alignment;
             GUIStyle style;
             if (!_labelPool.TryGetValue(key, out style))
@@ -41,7 +44,7 @@ namespace Code.UI
 
         public static GUIStyle Button(int fontSize, FontStyle fontStyle = FontStyle.Normal)
         {
-            fontSize = Code.Core.GeneCultivationConfig.ScaleFont(fontSize);
+            if (!SuppressFontScale) fontSize = Code.Core.GeneCultivationConfig.ScaleFont(fontSize);
             string key = fontSize + "|" + (int)fontStyle;
             GUIStyle style;
             if (!_buttonPool.TryGetValue(key, out style))

@@ -26,6 +26,12 @@ namespace Code.UI
         private static float LEFT_PANEL_WIDTH => 280f;
         private static float RIGHT_PANEL_WIDTH => 280f;
         private static float BOTTOM_PANEL_HEIGHT => 60f;
+
+        // v0.26.42：整窗等比缩放——字体倍率把整个维度空间当作"放大镜"缩放，
+        // 布局按 VW/VH（逻辑屏幕）计算，GUI.matrix 统一放大；窗内文字关闭字号倍率避免二次放大。
+        private static float Zoom => Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, 5f);
+        private static float VW => Screen.width / Zoom;
+        private static float VH => Screen.height / Zoom;
         private static float BUTTON_HEIGHT => 36f;
         private static float BUTTON_SPACING => 8f;
         #endregion
@@ -281,6 +287,15 @@ namespace Code.UI
                 return;
             }
 
+            // v0.26.42：整窗等比缩放（配合 VW/VH 逻辑坐标），窗内文字不做字号倍率，避免二次放大
+            float zoomNow = Zoom;
+            Matrix4x4 oldMatrix = GUI.matrix;
+            bool oldSuppress = DSGUIStylePool.SuppressFontScale;
+            if (zoomNow > 1.001f)
+            {
+                DSGUIStylePool.SuppressFontScale = true;
+                GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(zoomNow, zoomNow, 1f));
+            }
             try
             {
                 // 更新星星动画时间
@@ -302,11 +317,17 @@ namespace Code.UI
                 DrawInhabitantsInSpace();
 
                 // 上报全屏窗口矩形给InputBlocker（拦截点选/滚轮/拖动/右键穿透）
+                // 上报给 InputBlocker 的必须是屏幕像素（不受 GUI.matrix 影响），这里是"逻辑坐标/缩放"的反算
                 InputBlocker.ReportWindowRect(new Rect(0f, 0f, Screen.width, Screen.height));
             }
             catch (System.Exception e)
             {
                 Code.Core.DSDebug.Warning("[维度空间] OnGUI异常: " + e.Message);
+            }
+            finally
+            {
+                GUI.matrix = oldMatrix;
+                DSGUIStylePool.SuppressFontScale = oldSuppress;
             }
         }
 
@@ -316,8 +337,8 @@ namespace Code.UI
             if (_cosmosBgTex == null) return;
 
             // 平铺背景
-            int tileX = Mathf.CeilToInt(Screen.width / 512f);
-            int tileY = Mathf.CeilToInt(Screen.height / 512f);
+            int tileX = Mathf.CeilToInt(VW / 512f);
+            int tileY = Mathf.CeilToInt(VH / 512f);
             for (int y = 0; y < tileY; y++)
             {
                 for (int x = 0; x < tileX; x++)
@@ -340,8 +361,8 @@ namespace Code.UI
             Color originalColor = GUI.color;
             for (int i = 0; i < starCount; i++)
             {
-                float x = rand.Next(0, Screen.width);
-                float y = rand.Next(0, Screen.height);
+                float x = rand.Next(0, (int)VW);
+                float y = rand.Next(0, (int)VH);
                 float phase = (float)rand.NextDouble() * Mathf.PI * 2;
                 float brightness = 0.5f + 0.5f * Mathf.Sin(_starAnimationTime * 2f + phase);
                 int size = rand.Next(2, 5);
@@ -359,7 +380,7 @@ namespace Code.UI
             float x = 10f;
             float y = 10f;
             float width = LEFT_PANEL_WIDTH;
-            float height = Screen.height - BOTTOM_PANEL_HEIGHT - 30f;
+            float height = VH - BOTTOM_PANEL_HEIGHT - 30f;
 
             // 面板背景
             GUI.DrawTexture(new Rect(x, y, width, height), _panelBgTex);
@@ -512,10 +533,10 @@ namespace Code.UI
         #region 右侧面板
         private void DrawRightPanel()
         {
-            float x = Screen.width - RIGHT_PANEL_WIDTH - 30f;
+            float x = VW - RIGHT_PANEL_WIDTH - 30f;
             float y = 10f;
             float width = RIGHT_PANEL_WIDTH;
-            float height = Screen.height - BOTTOM_PANEL_HEIGHT - 30f;
+            float height = VH - BOTTOM_PANEL_HEIGHT - 30f;
 
             // 面板背景
             GUI.DrawTexture(new Rect(x, y, width, height), _panelBgTex);
@@ -661,8 +682,8 @@ namespace Code.UI
         private void DrawBottomPanel()
         {
             float x = 10f;
-            float y = Screen.height - BOTTOM_PANEL_HEIGHT - 10f;
-            float width = Screen.width - 20f;
+            float y = VH - BOTTOM_PANEL_HEIGHT - 10f;
+            float width = VW - 20f;
             float height = BOTTOM_PANEL_HEIGHT;
 
             // 面板背景
@@ -700,7 +721,7 @@ namespace Code.UI
 
             // 进入/退出按钮
             float btnWidth = 200f;
-            float btnX = Screen.width - btnWidth - 30f;
+            float btnX = VW - btnWidth - 30f;
             float btnY = y + (height - BUTTON_HEIGHT) / 2f;
 
             bool hasSelection = _selectedActor != null;
@@ -773,7 +794,7 @@ namespace Code.UI
                     hover = { background = _buttonHoverTex }
                 };
             }
-            if (GUI.Button(new Rect(Screen.width - 86f, 12f, 44f, 38f), "×", _closeBtnStyle))
+            if (GUI.Button(new Rect(VW - 86f, 12f, 44f, 38f), "×", _closeBtnStyle))
             {
                 Hide();
             }
@@ -786,8 +807,8 @@ namespace Code.UI
             // 中间区域范围
             float centerX = LEFT_PANEL_WIDTH + 30f;
             float centerY = 60f;
-            float centerWidth = Screen.width - LEFT_PANEL_WIDTH - RIGHT_PANEL_WIDTH - 60f;
-            float centerHeight = Screen.height - BOTTOM_PANEL_HEIGHT - 100f;
+            float centerWidth = VW - LEFT_PANEL_WIDTH - RIGHT_PANEL_WIDTH - 60f;
+            float centerHeight = VH - BOTTOM_PANEL_HEIGHT - 100f;
 
             // 绘制空间边界（透明 box：窗口级缓存，禁止共享池污染）
             if (_spaceBoundStyle == null)
