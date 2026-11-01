@@ -199,25 +199,39 @@ namespace Code.Realm
                 position.x += actor.is_looking_left ? -3f : 3f;
             }
 
+            // v0.26.80：特效尺寸跟**实际作用范围**挂钩——用技能 AOE 半径推导视觉直径，
+            // 不再用写死的 config.Scale（会出现"伤害打 24 格、特效只有 2 格"的观感脱节）
+            float fxScale = config.Scale;
+            try
+            {
+                float aoeRadius = Code.Realm.RealmAbilities.GetAbilityDamageRadius(abilityId);
+                if (aoeRadius > 1.6f)
+                {
+                    // 世界单位≈地块：视觉直径取半径的 0.9 倍，下限不低于原设计、上限 14 防糊屏
+                    fxScale = Mathf.Clamp(aoeRadius * 0.9f, config.Scale, 14f);
+                }
+            }
+            catch (System.Exception) { }
             // 领域展开：范围技能（Scale≥2）释放时加符文法阵演出（v0.26.18 半径 ×2 = 范围圈放大 1 倍）
             try
             {
-                if (config.Scale >= 2f)
+                if (fxScale >= 2f)
                 {
-                    CombatFxDirector.DomainCircle(position, config.Scale * 2f,
+                    CombatFxDirector.DomainCircle(position, fxScale * 2f,
                         new Color(0.55f, 0.62f, 1f));
                 }
             }
             catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 领域法阵演出失败: " + dsEx.Message); }
 
-            PlayEffectAtPosition(position, config, actor, target);
+            PlayEffectAtPosition(position, config, actor, target, fxScale);
         }
 
         /// <summary>在指定位置播放特效（全程序化：CombatFxCore.Spawn + CombatFxArt 帧）</summary>
         private static void PlayEffectAtPosition(Vector2 position, SkillEffectConfig config,
-            Actor caster = null, Actor target = null)
+            Actor caster = null, Actor target = null, float fxScale = 0f)
         {
             if (config == null || string.IsNullOrEmpty(config.AnimationPath)) return;
+            if (fxScale <= 0.01f) fxScale = config.Scale;   // 其他调用方不传时按原设计尺寸
 
             try
             {
@@ -232,7 +246,7 @@ namespace Code.Realm
                 Vector2 spawnPos = position;
                 if (!config.FollowActor)
                 {
-                    float lift = config.Scale >= 5f ? 0.06f : 0.17f;
+                    float lift = fxScale >= 5f ? 0.06f : 0.17f;
                     spawnPos.y += lift;
                 }
 
@@ -249,14 +263,14 @@ namespace Code.Realm
 
                 // 尺寸：config.Scale = 期望世界宽；v0.26.18 放大 1 倍（×2）
                 float aspect = sprites[0].rect.height / Mathf.Max(0.0001f, sprites[0].rect.width);
-                p.Sized(config.Scale * 2f, config.Scale * 2f * aspect);
+                p.Sized(fxScale * 2f, fxScale * 2f * aspect);
 
                 // 专属色 + 透明度分级（大范围更透明）
                 string tintKey = config.AnimationPath.StartsWith("skill/")
                     ? config.AnimationPath.Substring("skill/".Length) : config.AnimationPath;
                 Color tint = Color.white;
                 if (_proceduralFx.TryGetValue(tintKey, out var tintFx)) tint = tintFx.Tint;
-                tint.a = config.Scale >= 5f ? 0.35f : 0.5f;
+                tint.a = fxScale >= 5f ? 0.35f : 0.5f;
                 p.Color(tint);
 
                 // 跟随施法者

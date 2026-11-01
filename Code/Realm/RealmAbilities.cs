@@ -366,7 +366,7 @@ namespace Code.Realm
         /// v0.26.62：技能 AOE 伤害半径（单一来源）。
         /// 地形破坏半径 = 该值 × 3（下限 8 格），保证"范围随技能走"，不会出现伤害 12 格、地形碎 152 格。
         /// </summary>
-        private static float GetAbilityDamageRadius(string pAbilityId)
+        public static float GetAbilityDamageRadius(string pAbilityId)   // v0.26.80：特效尺寸也用它，公开
         {
             switch (pAbilityId)
             {

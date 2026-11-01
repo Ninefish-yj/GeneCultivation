@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.79**
+- 当前版本：**v0.26.80**
 
 ---
 
@@ -85,6 +85,28 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.80 — 技能特效尺寸对齐实际作用范围
+
+- **问题**：技能特效尺寸用的是每种技能写死的 `config.Scale`，与 AOE 半径无关 → 会出现"维度打击伤害 24 格、特效只有 2 格"的脱节
+- **改法**（`DSSkillEffectManager.PlayEffect`）
+  ```csharp
+  float fxScale = config.Scale;
+  float aoeRadius = RealmAbilities.GetAbilityDamageRadius(abilityId);   // 1.5 / 8 / 12 / 24 / 15
+  if (aoeRadius > 1.6f)
+      fxScale = Mathf.Clamp(aoeRadius * 0.9f, config.Scale, 14f);
+  ```
+  - `GetAbilityDamageRadius` 改为 public（与伤害/地形破坏共用同一来源）
+  - 视觉直径（`Sized`）、领域法阵半径（`DomainCircle`）、贴地高度与透明度分级全部改用 `fxScale`
+  - 下限不低于原设计尺寸（小技能不会变小），上限 14 世界单位（防糊屏）
+- 效果对照
+  | 技能 | AOE 半径 | 旧特效尺寸 | 新特效尺寸 |
+  |---|---|---|---|
+  | 能量弹 | 1.5 | 原设计 | 原设计（不放大） |
+  | 能量风暴 | 8 | 原设计 | ≈7.2 |
+  | 神罚 | 12 | 原设计 | ≈10.8 |
+  | 维度打击 | 24 | 原设计 | **14（封顶）** |
+- 其他调用方不传 `fxScale` 时仍按原 `config.Scale`，不影响非技能特效
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.79 — 亚种名只用「称号/神名」，不掺本名、不混东西名
 
 - **按需求修正**：v0.26.77 把亚种名退回**本名**（`Meow Meooww之裔`）是错的——亚种名应当是**称号/神名**
