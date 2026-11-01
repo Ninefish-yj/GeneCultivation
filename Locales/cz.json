@@ -3113,5 +3113,7 @@
   "pantheon_sanctuary_hint": "跨存档只认这两处记录：12~13 阶突破瞬间自动进「回归池」；13 阶可手动移入「圣所」。世界内的名额挑战（13阶≤3 / 12阶≤7 / 11阶≤16，满员挑战上位）与这里的池容量是两套机制；池满时只顶掉最早入池的快照，不影响挑战。",
   "ReincarnationPoolScale": "回归池容量倍率",
   "ReincarnationPoolScale_desc": "跨存档回归池容量 = 世界名额 × 该倍率（默认 4：13阶池12 / 12阶池28）。只影响能留几代名将，不影响世界内名额挑战。",
-  "ReincarnationPoolScale Description": "跨存档回归池容量 = 世界名额 × 该倍率（默认 4：13阶池12 / 12阶池28）。只影响能留几代名将，不影响世界内名额挑战。"
+  "ReincarnationPoolScale Description": "跨存档回归池容量 = 世界名额 × 该倍率（默认 4：13阶池12 / 12阶池28）。只影响能留几代名将，不影响世界内名额挑战。",
+  "codex_rebackfill_pool": "补录世界内 12~13 阶到回归池（修复）",
+  "codex_rebackfill_done": "已补录 {0} 个单位到跨存档回归池"
 }

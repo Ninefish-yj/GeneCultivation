@@ -1420,6 +1420,28 @@ public class AbilityCodexPanel : MonoBehaviour
 				GUILayout.EndHorizontal();
 			}
 		}
+		// v0.26.67：一键补录——把世界内现役 12~13 阶补进跨存档回归池（修复历史数据丢失/未入池）
+		if (GUILayout.Button(UILocalization.Get("codex_rebackfill_pool"),
+			DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold, true, TextAnchor.MiddleCenter), GUILayout.ExpandWidth(true)))
+		{
+			int backfilled = 0;
+			try
+			{
+				if (World.world?.units?.units_only_alive != null)
+				{
+					foreach (var a in World.world.units.units_only_alive)
+					{
+						if (a == null || !a.isAlive()) continue;
+						if (CultivationData.GetRealmTier(a) < 12) continue;
+						Code.Realm.TrueGodManager.AutoEnshrineGod(a);
+						backfilled++;
+					}
+				}
+			}
+			catch (System.Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 补录入池异常: " + ex.Message); }
+			Code.Core.DSNotificationManager.NotifyInfo(string.Format(UILocalization.Get("codex_rebackfill_done"), backfilled));
+		}
+
 		if (!hasActiveGods)
 		{
 			GUILayout.Label(UILocalization.Get("codex_no_true_god"), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
