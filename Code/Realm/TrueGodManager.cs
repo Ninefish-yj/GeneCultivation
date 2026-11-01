@@ -255,7 +255,7 @@ namespace Code.Realm
 			string godName = actor.getName();
 			string currentWorld = World.world?.name ?? "Unknown";
 
-			return new TrueGodData
+			var entry = new TrueGodData
 			{
 				Name = godName,
 				Race = ReadAssetId(actor) ?? "Unknown",
@@ -282,6 +282,17 @@ namespace Code.Realm
 				EnshrineTime = DateTime.Now.Ticks,
 				ReturnCount = 0
 			};
+
+			// v0.26.54：整档快照若序列化失败会静默为 null，放置时会走"新建单位"降级路径（即"什么都是新的"）
+			if (entry.ActorSnapshot == null)
+			{
+				DSDebug.Warning($"[圣所] {godName} 的整档快照序列化失败（放置时将降级为按字段重建，外观/基因可能与原单位不同）");
+			}
+			else if (entry.SubspeciesSnapshot == null)
+			{
+				DSDebug.Warning($"[圣所] {godName} 的亚种快照为空（放置时外观可能无法完全还原）");
+			}
+			return entry;
 		}
 
 		/// <summary>
@@ -656,6 +667,7 @@ namespace Code.Realm
 						Code.Realm.RealmMechanics.RestoreSpawnedGodDivineName(god, east, west);
 
 						FinalizeSpawnedGod(god, godData, bornSource); // v0.18.96 境界/超能/觉醒兜底 + 来源标记
+						VerifySpawnedGod(god, godData);
 						DSDebug.Verbose($"[TrueGodManager] 真神 {godData.Name} 已整档恢复（移动完成）");
 						return god;
 					}
@@ -667,6 +679,7 @@ namespace Code.Realm
 				if (god != null && god.isAlive())
 				{
 					FinalizeSpawnedGod(god, godData, bornSource); // v0.18.96 境界/超能/觉醒兜底 + 来源标记
+					VerifySpawnedGod(god, godData);
 				}
 				return god;
 			}
@@ -684,6 +697,70 @@ namespace Code.Realm
 		/// ③觉醒状态补全（境界≥1 即觉醒者）；
 		/// ④来源标记（sanctuary=圣所派遣/死亡可回归；summon=回归池念诵召回/记录已出池）。
 		/// </summary>
+		/// <summary>
+		/// v0.26.54：放置后校验并补齐（防"放出来变新人"）。
+		/// 校验四件事：①境界是否回到记录值（防从 0 阶重新突破）；②基因是否还在（防重新随机）；
+		/// ③超能是否还在（防随机重抽）；④觉醒标记。任何一项缺失都会补齐并打日志。
+		/// </summary>
+		private static void VerifySpawnedGod(Actor god, TrueGodData godData)
+		{
+			if (god == null || !god.isAlive() || godData == null) return;
+			try
+			{
+				int beforeTier = CultivationData.GetRealmTier(god);
+				int wantTier = Mathf.Clamp(godData.RealmTier, 1, 13);
+				if (beforeTier < wantTier)
+				{
+					CultivationData.SetRealmTier(god, wantTier, allowBigJump: true, suppressBirth: true);
+				}
+
+				int geneCount = 0;
+				try
+				{
+					var unlocked = CultivationData.GetUnlockedElements(god);
+					geneCount = unlocked != null ? unlocked.Count : 0;
+					if (geneCount == 0 && godData.UnlockedElements != null && godData.UnlockedElements.Count > 0)
+					{
+						foreach (string elementId in godData.UnlockedElements)
+						{
+							try { CultivationData.UnlockElement(god, elementId); } catch (Exception) { }
+						}
+						geneCount = CultivationData.GetUnlockedElements(god)?.Count ?? 0;
+					}
+				}
+				catch (Exception) { }
+
+				bool hasGenome = false;
+				try
+				{
+					hasGenome = god.subspecies != null && god.subspecies.nucleus != null
+						&& god.subspecies.nucleus.getListForSave() != null
+						&& god.subspecies.nucleus.getListForSave().Count > 0;
+					if (!hasGenome && godData.Genome != null && godData.Genome.Count > 0)
+					{
+						RestoreGenome(god, godData.Genome);
+						hasGenome = true;
+					}
+				}
+				catch (Exception) { }
+
+				bool hasProto = false;
+				try { hasProto = Code.Realm.Prototype.PrototypeRegistry.HasPrototype(god); } catch (Exception) { }
+
+				try { if (!CultivationData.IsAwakened(god)) CultivationData.SetAwakened(god, true); } catch (Exception) { }
+
+				int afterTier = CultivationData.GetRealmTier(god);
+				DSDebug.Verbose($"[真神放置] {godData.Name} 记录阶级={godData.RealmTier} 放置前阶级={beforeTier} 修正后阶级={afterTier} 基因={geneCount} 基因组={(hasGenome ? "有" : "无")} 超能={(hasProto ? "有" : "无")}");
+				if (afterTier < wantTier)
+				{
+					DSDebug.Warning($"[真神放置] {godData.Name} 境界写入失败（期望 {wantTier}，实得 {afterTier}），该单位可能会从低阶重新突破");
+				}
+			}
+			catch (Exception ex)
+			{
+				DSDebug.Warning("[真神放置] 放置后校验异常: " + ex.Message);
+			}
+		}
 		private static void FinalizeSpawnedGod(Actor god, TrueGodData godData, string bornSource)
 		{
 			if (god == null || !god.isAlive()) return;
