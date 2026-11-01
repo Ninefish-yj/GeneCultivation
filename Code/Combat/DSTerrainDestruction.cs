@@ -327,7 +327,7 @@ namespace Code.Combat
                     case TerrainDestructionType.DivinePunishment:
                         // 神罚：额外加热
                         try { World.world.heat.addTile(tile, 10); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
-                        // v0.19.6 超神神罚：陆地打没 + 高概率岩浆化（战斗之神把陆地打出岩浆）
+                        // v0.19.6 超神神罚：陆地打没 + 高概率岩浆化（打出岩浆）
                         // v0.19.14：降格前校验
                         if (CanDecrease(tile))
                         {
@@ -360,8 +360,8 @@ namespace Code.Combat
         }
 
         // ============================================================
-        // v0.21.0 战斗之神级破坏增强（分级力度 + 圆形岩浆坑 + 直线裂缝 + 脚下保护）
-        // 设计参考「战斗之神」Ruin 的机制思路（境界×招式轻重→破坏力分级，
+        // v0.21.0 顶级破坏增强（分级力度 + 圆形岩浆坑 + 直线裂缝 + 脚下保护）
+        // 破坏力分级机制思路（境界×招式轻重→破坏力分级，
         // 重击才炸坑、终极才出岩浆），API 组合/参数/流程均为本项目原创。
         // ============================================================
 

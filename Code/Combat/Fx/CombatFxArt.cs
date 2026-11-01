@@ -1351,7 +1351,7 @@ namespace Code.Combat.Fx
         }
 
         /// <summary>v0.25.84 花里胡哨装饰层：主形态外围按 seed 叠 芒刺环 / 四角饰 / 星芒边，
-        /// 让专属图元从"单符号"变成"复合华丽图案"（对齐战斗之神式复杂装饰观感）。</summary>
+        /// 让专属图元从"单符号"变成"复合华丽图案"（复杂装饰观感）。</summary>
         private static float DecoLayer(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
@@ -1504,7 +1504,7 @@ namespace Code.Combat.Fx
             return GlyphMain(x, y, w, h, idx, seed + 31);
         }
 
-        /// <summary>单帧图元 → 形态演化帧序列（v0.21.8，对齐战斗之神"程序化多帧形态动画"）。
+        /// <summary>单帧图元 → 形态演化帧序列（v0.21.8，程序化多帧形态动画）。
         /// 每帧重绘形态：62% 扩散生长 → 峰值(100%, 最亮) → 外扩爆散 → 有序抖动消散
         /// （离中心越远越先碎，残留零星碎片淡出）。不再是"同一张图的几何抖动"。
         /// seed 定抖动相位 → 398 超能消散节奏各异。零素材成本。</summary>

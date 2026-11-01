@@ -1,6 +1,6 @@
 // ============================================================
 // 受击反应·身体演出层（v0.21.11）
-// 动画语言补全（对标"战斗之神受击编排"的观感，机制原创）：
+// 动画语言补全（对标"高级战斗受击编排"的观感，机制原创）：
 //   被超能招式/重击命中的单位做出"非原版"身体反应——
 //     Fluster 微颤（轻击吃招，小位移抖身）
 //     Stagger 踉跄（重击受创，沿攻击方向退步+顿挫）
@@ -17,7 +17,7 @@ using Code.Combat.Moves;
 
 namespace Code.Combat.Moves
 {
-    /// <summary>受击反应档位（世界观原创命名，非战斗之神 Hurt 体系）。</summary>
+    /// <summary>受击反应档位（世界观原创命名，非 Hurt 体系）。</summary>
     public enum ImpactLevel
     {
         None = 0,
@@ -47,7 +47,7 @@ namespace Code.Combat.Moves
     {
         private static readonly Dictionary<Actor, ImpactState> _impacts = new Dictionary<Actor, ImpactState>();
         /// <summary>受击防抖：同一受击者最近一次触发时刻（真实时间），防倍速/群战高频打飞乱姿态。
-        /// v0.21.35 0.12s→0.07s：命中反应更密——"每刀都有反应"是战斗之神感的节奏来源之一。</summary>
+        /// v0.21.35 0.12s→0.07s：命中反应更密——"每刀都有反应"是爽快节奏来源之一。</summary>
         private static readonly Dictionary<Actor, float> _lastHitAt = new Dictionary<Actor, float>();
         private const float HitDebounce = 0.07f;
 

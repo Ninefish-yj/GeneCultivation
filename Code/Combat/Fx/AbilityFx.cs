@@ -331,7 +331,7 @@ namespace Code.Combat.Fx
         // ============================================================
         // 播放（超能级：投射物飞行/原地爆发 + 家族氛围 + 命中冲击环）
         // attack=true：self=攻击者，other=目标——投射类特效从攻击者飞向目标并命中爆发；
-        //             非投射类直接在目标位置爆发 + 扩张冲击环（战斗之神 SpellBurst 思路）。
+        //             非投射类直接在目标位置爆发 + 扩张冲击环。
         // attack=false：self=防守者，特效绑定单位跟随（护盾/再生/祝福环绕演出）。
         // 全部尺寸按目标单位体型缩放（actor_size/13，Human=1.0）。
         // ============================================================
@@ -407,8 +407,8 @@ namespace Code.Combat.Fx
                             .Sized(0.59f * scale, 0.23f * scale);
                     }
                 }
-                // v0.25.84 战斗之神级大场面分级：7 阶+ 爆裂环阵 / 10 阶+ 光柱星爆——
-                // 让"战斗之神式"震撼演出在可玩战斗中可见（原 11+/13+ 才触发，普通战斗看不到）
+                // v0.25.84 顶级大场面分级：7 阶+ 爆裂环阵 / 10 阶+ 光柱星爆——
+                // 让"大场面式"震撼演出在可玩战斗中可见（原 11+/13+ 才触发，普通战斗看不到）
                 if (hitTier >= 10)
                 {
                     SpawnHeavenBlast(pos, scaleArea, tint, hitTier);
@@ -498,7 +498,7 @@ namespace Code.Combat.Fx
                 int mainIdx = overrideGlyphIdx >= 0 ? overrideGlyphIdx : SubCategoryGlyphIndex(def.SubCategory);
                 if (overrideGlyphIdx < 0 && mainIdx < 0) mainIdx = TagGlyphIndex(def.MainTag);
                 int subIdx = def.SubTag == def.MainTag ? -1 : TagGlyphIndex(def.SubTag);   // 副标签同主标签不重复叠加
-                // v0.21.8 形态演化帧（生长→峰值→爆散→有序消散），对齐战斗之神程序化多帧形态动画
+                // v0.21.8 形态演化帧（生长→峰值→爆散→有序消散），程序化多帧形态动画
                 var frames = CombatFxArt.MakePrototypeFrames(seed, mainIdx, subIdx, def.Tier);
                 if (frames == null) return null;
                 if (_prototypeGlyphs.Count > 1024) _prototypeGlyphs.Clear();   // 防膨胀（超能级形态翻倍，1024 清重建）
@@ -784,11 +784,11 @@ namespace Code.Combat.Fx
                 float sizeVar = 0.8f + (seed % 4) * 0.175f;   // 4 档：0.8 / 0.975 / 1.15 / 1.325
                 int style = seed % 3;                        // 0=狂放(碎片多) 1=扩散(环大) 2=锐利(线长)
                 // v0.25.84 花里胡哨：演出尺寸随阶位分级放大（1 阶 1.0 → 13 阶 1.65），
-                // 高品阶命中爆明显更大更有压迫感（"战斗之神式大场面"的基础）
+                // 高品阶命中爆明显更大更有压迫感（"大场面"的基础）
                 float tierScale = 1f + Mathf.Min(0.65f, tier * 0.05f);
                 Vector2 center = pos + new Vector2(0f, 0.08f * scale);
                 // ================================================================
-                // v0.21.14 战斗之神式五层命中爆（对齐 Sakuga 打击感层次）：
+                // v0.21.14 五层命中爆（打击感层次）：
                 //   白闪冲击帧 → Burst 爆星 → 超能核心 → 小星飞散 → 冲击环 → 碎片+火花+速度线
                 // 零素材、全程序化；观感密度从 3 层升到 7 层，命中瞬间有"爆开"的力度
                 // ================================================================
@@ -799,7 +799,7 @@ namespace Code.Combat.Fx
                     flash.Sized(0.2f * scale * tierScale, 0.05f * scale * tierScale);
                     flash.Color(new Color(1f, 1f, 1f, 0.95f), new Color(1f, 1f, 1f, 0f));
                 }
-                // ② Burst 爆星：战斗之神标志性元素（大而短，白→专属色）
+                // ② Burst 爆星：标志性爆星元素（大而短，白→专属色）
                 var burst = CombatFxCore.Spawn(CombatFxArt.Burst, center, 1f / 64f, 0.3f, FxLayer.Over, 38);
                 if (burst != null)
                 {
@@ -812,7 +812,7 @@ namespace Code.Combat.Fx
                 // ③ 超能核心 · 程序化帧动画（v0.21.29 恢复，多帧演化非贴图）
                 //    —— glyph 是多帧数组（5 帧：62%生长→100%峰值→122%爆散→抖动消散），
                 //       CombatFxCore.Spawn(frames) 自动 15fps 逐帧播放 = 真·逐帧动画
-                //       （战斗之神 Art.cs px.ToSprite 同款通道，零素材零额度）。
+                //       （px.ToSprite 通道，零素材零额度）。
                 //    —— v0.21.25 移除的是"单帧整图贴 0.45s"（贴图感根源）；多帧动画核心才是
                 //       用户要的"每超能专属帧动画"。尺寸 0.5×scale≈0.45 世界宽（贴合目标体型，
                 //       同原版素材级，不是大冰块）。Kind 差异化节奏：
@@ -829,7 +829,7 @@ namespace Code.Combat.Fx
                     core.Color(new Color(tint.r, tint.g, tint.b, coreAlpha),
                                new Color(tint.r, tint.g, tint.b, 0f));
                 }
-                // v0.25.84 花哨复合装饰：核心外圈旋转符文环 + 双星芒（对齐战斗之神式复杂图案）
+                // v0.25.84 花哨复合装饰：核心外圈旋转符文环 + 双星芒（复杂图案）
                 var decoRing = CombatFxCore.Spawn(CombatFxArt.RuneRing, center, 1f / 64f, 0.42f, FxLayer.Top, 30);
                 if (decoRing != null)
                 {
@@ -845,7 +845,7 @@ namespace Code.Combat.Fx
                     decoStar.Spin = 3f;
                     decoStar.Color(new Color(1f, 1f, 1f, 0.9f), new Color(tint.r, tint.g, tint.b, 0.5f));
                 }
-                // ④ 小星飞散：HitStars 4~6 颗随机方向（短命点缀，同战斗之神 punch stars）
+                // ④ 小星飞散：HitStars 4~6 颗随机方向（短命点缀）
                 int stars = 4 + (seed % 3);
                 for (int i = 0; i < stars; i++)
                 {
@@ -903,7 +903,7 @@ namespace Code.Combat.Fx
         /// <summary>全屏爆炸波：大扩散冲击环（登神+大招电影化）。
         /// Shocks[0] 帧宽 64，世界宽 = px×64×size；px 取 1/64 → 宽 = size 世界单位。
         /// 真神 6×scale≈2.6 世界单位、登神 3.6×scale≈1.6，明显大于命中环(0.35)的"掀地"级演出。</summary>
-        /// <summary>v0.25.84 战斗之神级·爆裂环阵（7 阶+）：双环扩散 + 8 星爆 + 速度线雨。</summary>
+        /// <summary>v0.25.84 顶级·爆裂环阵（7 阶+）：双环扩散 + 8 星爆 + 速度线雨。</summary>
         private static void SpawnRingBurst(Vector2 pos, float scale, Color tint, int tier)
         {
             try
@@ -948,7 +948,7 @@ namespace Code.Combat.Fx
             catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[AbilityFx] RingBurst: " + dsEx.Message); }
         }
 
-        /// <summary>v0.25.84 战斗之神级·光柱星爆（10 阶+）：冲天光柱 + 全屏环 + 星雨，大场面。</summary>
+        /// <summary>v0.25.84 顶级·光柱星爆（10 阶+）：冲天光柱 + 全屏环 + 星雨，大场面。</summary>
         private static void SpawnHeavenBlast(Vector2 pos, float scale, Color tint, int tier)
         {
             try
@@ -1070,7 +1070,7 @@ namespace Code.Combat.Fx
         /// v0.21.2：飞行 0.26s→0.4s（近战距离也能看清弹道；原太快"瞬移到目标"被当成贴脸炸）。</summary>
         private static void SpawnProjectile(PrototypeDef def, Vector2 from, Vector2 to, float scale, Color tint)
         {
-            // v0.21.9 弹体程序化：不再用素材图（对齐战斗之神纯程序化）。按超能形态生成
+            // v0.21.9 弹体程序化：不再用素材图（纯程序化）。按超能形态生成
             // 形态演化帧循环飞行（生长→峰值→爆散 循环 = 弹体脉动飞行），命中处 SpawnGlyphBurst 衔接爆散。
             if (def == null || string.IsNullOrEmpty(def.Id)) return;
             // v0.21.44 投射物走超能级规格形态（对齐攻击/防守路径）：避免小类火/冰

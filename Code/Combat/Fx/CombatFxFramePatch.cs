@@ -4,7 +4,7 @@
 //   Prefix  —— 击停/冻结/慢动作空帧时返回 false，跳过世界模拟
 //   Postfix —— 每帧驱动演出链（HitStop 倒计时、Cinema 计时、
 //              粒子更新、导演定时器），并懒清理已销毁世界
-// 参考「战斗之神」的 SakugaMod.SimulationPatch 设计。
+// 拦截世界模拟以驱动演出链（击停/冻结/慢动作）。
 // ============================================================
 using System;
 using HarmonyLib;

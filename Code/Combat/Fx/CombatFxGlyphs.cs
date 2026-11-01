@@ -63,7 +63,7 @@ namespace Code.Combat.Fx
                 case "art_glyph_shadow":     return G_Shadow;
                 case "art_glyph_impact":     return G_Impact;
                 case "art_glyph_pulse":      return G_Pulse;
-                // v0.25.99 战神级程序化图案（战斗之神式大场面）
+                // v0.25.99 战神级程序化图案（华丽大场面）
                 case "art_glyph_wararray":   return G_WarArray(128);    // 十二芒星+符文环+火焰纹
                 case "art_glyph_starburst":  return G_StarBurst(128);   // 八芒闪电+双环
                 case "art_glyph_impactrift": return G_ImpactRift(128);  // 爆心+三冲击环+裂纹
@@ -440,7 +440,7 @@ namespace Code.Combat.Fx
             return Sprite.Create(tex, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
         }
 
-        /// <summary>战神法阵：十二芒星 + 符文环 + 火焰纹（战斗之神主图案，金红染色）。</summary>
+        /// <summary>战神法阵：十二芒星 + 符文环 + 火焰纹（华丽主图案，金红染色）。</summary>
         private static Func<int, int, float> G_WarArray(int size)
         {
             float c = size * 0.5f, R = size * 0.5f;
