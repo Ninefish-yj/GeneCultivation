@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.28**
+- 当前版本：**v0.26.29**
 
 ---
 
@@ -85,6 +85,16 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.29 — 模组设置新增「界面字体倍率」滑块（1.0~5.0×）
+
+- `default_config.json` 新增 SLIDER **`UiFontScale`**：`MinVal 1.0 / MaxVal 5.0 / Step 0.1 / 默认 1.0`，回调 `GeneCultivationConfig:UiFontScaleCallBack`（钳 1~5）；`ModClass.LoadCultivationConfig` 同步读取，模组启动即生效
+- 缩放落在**样式池**这一层，所以所有自绘 IMGUI 界面一次性吃到倍率，不用逐个窗口改字号：
+  - `DSGUIStylePool.Label/Button` 入口先 `ScaleFont(size)`，缓存键用缩放后的字号（改倍率即重建样式，不会残留旧号）
+  - `DSGUISkinInjector`（皮肤注入路径）同样按倍率放大，走 `GUI.skin` 默认样式的控件一起变大
+  - `ScaleFont`：`1×` 直接返回原值（零开销）；其余按倍率四舍五入，最小 6
+- 影响范围：超能图鉴面板（境界图鉴/修士/统计/宗门/灾变/维度）、维度的、调试面板、超能树等所有模组自绘窗口
+- **未动**单位窗基因页签那套 UGUI 文本（`UnitGeneTabPanel` 用的是固定像素行高，直接放大会让你上次调好的布局溢出）——需要的话我下一版单独做「UGUI 行高按倍率联动」
+- `dotnet build` 0 error（仅既有 2 条 CS0169/CS0414 基线 warning）
 ### v0.26.28 — 异能组织（宗门）系统加总开关，可在模组设置里关闭
 
 - 新增配置项 **`EnableSectSystem`**（`default_config.json` 里是 SWITCH，默认**开**）：NML 模组设置面板里勾选关闭即整块停用异能组织

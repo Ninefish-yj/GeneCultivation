@@ -109,6 +109,15 @@
       "Callback": "GeneCultivationConfig:EnableSectSystemCallBack"
     },
     {
+      "Id": "UiFontScale",
+      "Type": "SLIDER",
+      "FloatVal": 1.0,
+      "MinVal": 1.0,
+      "MaxVal": 5.0,
+      "Step": 0.1,
+      "Callback": "GeneCultivationConfig:UiFontScaleCallBack"
+    },
+    {
       "Id": "CultivationRateMultiplier",
       "Type": "SLIDER",
       "FloatVal": 3.0,

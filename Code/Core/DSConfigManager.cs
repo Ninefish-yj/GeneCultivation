@@ -48,6 +48,9 @@ namespace Code.Core
         // === 黑色方碑效果（开关：4阶突破时调用原版方碑进化）===
         public static bool EnableMonolithEffect = true;
 
+        // === UI 字体倍率（v0.26.29：模组设置滑块 1.0~5.0×，作用于模组自绘 IMGUI 界面）===
+        public static float UiFontScale = 1f;
+
         // === 异能组织（宗门）系统总闸（v0.26.28：模组设置里可整块关闭）===
         public static bool EnableSectSystem = true;
 
@@ -84,6 +87,21 @@ namespace Code.Core
                 try { Code.Sect.SectManager.ClearRuntime(); } catch { }
             }
             try { DSDebug.Verbose("[GeneCultivation] 异能组织系统: " + (newValue ? "开" : "关")); } catch { }
+        }
+
+        /// <summary>字体倍率回调（v0.26.29）</summary>
+        public static void UiFontScaleCallBack(float newValue)
+        {
+            UiFontScale = Mathf.Clamp(newValue, 1f, 5f);
+        }
+
+        /// <summary>把逻辑字号按倍率放大（钳 1~5 倍；结果至少 6，避免缩成不可读）</summary>
+        public static int ScaleFont(int fontSize)
+        {
+            if (fontSize <= 0) return fontSize;
+            float scale = Mathf.Clamp(UiFontScale, 1f, 5f);
+            if (scale <= 1.001f) return fontSize;
+            return Mathf.Max(6, Mathf.RoundToInt(fontSize * scale));
         }
 
         // === 自动收藏回调（按境界分开）===

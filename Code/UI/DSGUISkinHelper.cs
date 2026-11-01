@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 
 using System.Collections.Generic;
 using UnityEngine;
@@ -21,6 +21,8 @@ namespace Code.UI
         public static GUIStyle Label(int fontSize, FontStyle fontStyle = FontStyle.Normal,
             bool wordWrap = false, TextAnchor alignment = TextAnchor.UpperLeft)
         {
+            // v0.26.29：模组设置里的字体倍率（1.0~5.0×），按倍率后的字号做缓存键
+            fontSize = Code.Core.GeneCultivationConfig.ScaleFont(fontSize);
             string key = fontSize + "|" + (int)fontStyle + "|" + (wordWrap ? 1 : 0) + "|" + (int)alignment;
             GUIStyle style;
             if (!_labelPool.TryGetValue(key, out style))
@@ -39,6 +41,7 @@ namespace Code.UI
 
         public static GUIStyle Button(int fontSize, FontStyle fontStyle = FontStyle.Normal)
         {
+            fontSize = Code.Core.GeneCultivationConfig.ScaleFont(fontSize);
             string key = fontSize + "|" + (int)fontStyle;
             GUIStyle style;
             if (!_buttonPool.TryGetValue(key, out style))
@@ -124,6 +127,8 @@ namespace Code.UI
 
         private DSGUISkinInjector(int fontSize)
         {
+            // v0.26.29：皮肤注入同样吃字体倍率
+            fontSize = Code.Core.GeneCultivationConfig.ScaleFont(fontSize);
             _originalFontSize = GUI.skin.label.fontSize;
             _originalLabelStyle = new GUIStyle(GUI.skin.label);
             _originalButtonStyle = new GUIStyle(GUI.skin.button);
