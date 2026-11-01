@@ -522,20 +522,6 @@ namespace Code.Realm
 		/// 世界名额挑战机制不受影响（在 `RealmJudge.EnsureTierSlot`）。
 		/// 旧值：T13=3 / T12=7 / T11=16（与世界名额相同）
 		/// </summary>
-		/// <summary>v0.26.61：池容量 = 世界名额 × 倍率（默认 4）→ T13 12 / T12 28，历代超神都能轮换</summary>
-		private static int CapReincarnation(int pTier)
-		{
-			int worldCap = Realm.RealmJudge.GetTierCap(pTier);
-			if (worldCap == int.MaxValue) worldCap = 64;
-			float scale = Code.Core.GeneCultivationConfig.ReincarnationPoolScale;
-			return Mathf.Clamp(Mathf.RoundToInt(worldCap * Mathf.Max(1f, scale)), 1, 512);
-		}
-
-		private static int CAP_REINCARNATION_T13 => CapReincarnation(13);
-		private static int CAP_REINCARNATION_T12 => CapReincarnation(12);
-		private static int CAP_REINCARNATION_T11 => CapReincarnation(11);
-
-		/// <summary>
 		/// <summary>
 		/// 自动入池（突破回调调用）：真神级及以上（12-13阶）单位突破瞬间复制快照入回归池。
 		/// v0.18.98 登神级（11阶）不再入池：登神仍是"人间巅峰"的凡躯极限，不具备跨存档神格；
@@ -552,7 +538,7 @@ namespace Code.Realm
 			try
 			{
 				TrueGodData godData = BuildTrueGodData(actor);
-				int cap = tier == 13 ? CAP_REINCARNATION_T13 : (tier == 12 ? CAP_REINCARNATION_T12 : CAP_REINCARNATION_T11);
+
 
 				lock (_lock)
 				{
@@ -563,19 +549,17 @@ namespace Code.Realm
 					var existing = pool.FirstOrDefault(g => g.Name == godData.Name && g.OriginWorld == godData.OriginWorld);
 					if (existing != null) pool.Remove(existing);
 
-					// ② 满员顶替：同段位按入池时间最老者移除（席位轮换——不会永远是同一个单位）
-					var sameTier = pool.Where(g => g.RealmTier == tier).ToList();
-					if (sameTier.Count >= cap)
-					{
-						var oldest = sameTier.OrderBy(g => g.EnshrineTime).FirstOrDefault();
-						if (oldest != null) pool.Remove(oldest);
-					}
-
+					// v0.26.74：名册**不再因满员移除记录**（原来是顶掉最早入池的那位，等于悄悄删档）
+					// 现在是无上限累积；超过 500 条只打告警，不删任何记录
 					pool.Add(godData);
 					SaveGlobalData();
 				}
 
-				DSDebug.Verbose($"[GeneCultivation] 神系回归池：{godData.Name} 突破至{GetTierName(tier)}自动入池（席位 {GetTierPoolCount(tier)}/{cap}）");
+				DSDebug.Verbose($"[GeneCultivation] 神系回归池：{godData.Name} 突破至{GetTierName(tier)}自动入池（当前共 {_globalData.Reincarnations.Count} 条）");
+				if (_globalData.Reincarnations.Count > 500)
+				{
+					DSDebug.Warning($"[圣所] 回归池记录已达 {_globalData.Reincarnations.Count} 条，建议手动清理旧记录（不会自动删除）");
+				}
 			}
 			catch (Exception e)
 			{
@@ -802,13 +786,6 @@ namespace Code.Realm
 		}
 
 		/// <summary>获取回归池全部单位（UI 展示用）</summary>
-		/// <summary>v0.26.61：回归池各段位容量（UI 展示用）</summary>
-		public static string GetReincarnationCapsText()
-		{
-			return "T12≤" + CAP_REINCARNATION_T12;
-		}
-
-		/// <summary>
 		/// v0.26.72：读档迁移——回归池里若残留超神级（13 阶）记录，搬到圣所（两池不重叠，也不丢数据）。
 		/// 旧版本 AutoEnshrineGod 会把 12/13 阶都塞进回归池，造成"同一角色两池都有"。
 		/// </summary>

@@ -63,8 +63,6 @@ namespace Code.Core
         /// <summary>v0.26.31：觉醒者占「可修炼人口」的软上限（0.10 = 10%）；达到即停止自动觉醒，人口增长后再按比例补。0 = 不限制</summary>
         public static float MaxAwakenedRatio = 0.10f;
 
-        /// <summary>v0.26.61：回归池容量倍率（池容量 = 世界名额 × 该值；13阶名额3 → 默认4 即池12）</summary>
-        public static float ReincarnationPoolScale = 4f;
         public static float TurbulenceDecayRate = 5.0f;
 
         // === 调试设置 ===
@@ -214,11 +212,6 @@ namespace Code.Core
             MaxAwakenedRatio = Mathf.Clamp(newValue, 0f, 1f);
         }
 
-        /// <summary>回归池容量倍率回调（v0.26.61）</summary>
-        public static void ReincarnationPoolScaleCallBack(float newValue)
-        {
-            ReincarnationPoolScale = Mathf.Clamp(newValue, 1f, 12f);
-        }
 
         public static void TurbulenceDecayRateCallBack(float newValue)
         {

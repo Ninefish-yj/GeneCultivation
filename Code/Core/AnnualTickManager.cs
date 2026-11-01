@@ -50,6 +50,7 @@ namespace Code.Core
         /// </summary>
         public static void RebuildActiveList()
         {
+            var seen = new HashSet<long>();
             _activeCultivatorIds.Clear();
             if (World.world == null || World.world.units == null) return;
 
@@ -71,7 +72,10 @@ namespace Code.Core
                 // 资格过滤：船/树/石/建筑等非生物单位即使有旧数据也不进入修炼结算
                 if (CultivationData.IsAscended(actor) && Code.Realm.RealmJudge.CanAwaken(actor))
                 {
+                if (seen.Add(actor.getID()))
+                {
                     _activeCultivatorIds.Add(actor.getID());
+                }
                 }
             }
 

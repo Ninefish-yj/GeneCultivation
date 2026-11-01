@@ -1395,11 +1395,12 @@ public class AbilityCodexPanel : MonoBehaviour
 		DSGUIHelper.ColoredLabel("当前世界真神级", DSUITheme.AccentGold, _currentFontSize, (FontStyle)0);
 		int rowH = _currentFontSize + 6;
 		bool hasActiveGods = false;
+		var seenGodIds = new HashSet<long>();   // v0.26.74：同一条记录/同一个单位只渲染一次（防列表重复行）
 		GUILayout.BeginVertical((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
 		foreach (long activeId in GetActiveIds())
 		{
 			Actor god = FindActor(activeId);
-			if (god != null && CultivationData.GetRealmTier(god) >= 13)
+			if (god != null && CultivationData.GetRealmTier(god) >= 13 && seenGodIds.Add(god.getID()))
 			{
 				hasActiveGods = true;
 				int godTier = CultivationData.GetRealmTier(god);
