@@ -1349,7 +1349,7 @@ namespace Code.Realm
 					if (string.IsNullOrEmpty(subTitle)) subTitle = Code.Realm.TitleSuffixManager.GetElementTitle(god);
 					if (!string.IsNullOrEmpty(subTitle))
 					{
-						sp.name = string.Format(UI.UILocalization.Get("species_descendant"), subTitle);
+						Code.Data.SystemManagerExtensions.SetName(sp, string.Format(UI.UILocalization.Get("species_descendant"), subTitle));
 					}
 				}
 				catch (Exception) { }

@@ -411,7 +411,7 @@ namespace Code.Realm
                         string clean = StripOurDecorations(data.name, actor);
                         if (!string.IsNullOrEmpty(clean) && clean != data.name)
                         {
-                            data.name = clean;
+                            Code.Data.SystemManagerExtensions.SetName(data, clean);
                             fixedCount++;
                         }
                     }
@@ -461,7 +461,7 @@ namespace Code.Realm
                     string rebuilt = clean + suffix;
                     if (rebuilt != sub.data.name)
                     {
-                        try { sub.name = rebuilt; fixedCount++; } catch (Exception) { }
+                        try { Code.Data.SystemManagerExtensions.SetName(sub, rebuilt); fixedCount++; } catch (Exception) { }
                     }
                 }
                 if (fixedCount > 0)

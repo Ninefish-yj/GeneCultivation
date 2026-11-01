@@ -292,7 +292,13 @@ namespace Code.Realm
                 // 导致新亚种保留 generateName 生成的默认名（人类="Homo Sapiensum"），面板亚种名"看起来没变"。
                 try
                 {
-                    newSpecies.name = subspeciesName;
+                    // name 是属性(set_name)：跨程序集直接赋值访问 internal/protected setter 会抛 MethodAccessException，
+                    // 改用反射取 setter 调用（此前找 name 字段/单参 setName 失败，set_name 才是属性 setter）
+                    var nameSetter = AccessTools.Property(newSpecies.GetType(), "name")?.GetSetMethod(true);
+                    if (nameSetter != null)
+                        nameSetter.Invoke(newSpecies, new object[] { subspeciesName });
+                    else
+                        newSpecies.name = subspeciesName; // 兜底（正常不可达）
                 }
                 catch (Exception nameEx)
                 {
