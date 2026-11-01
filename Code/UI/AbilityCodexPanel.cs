@@ -131,20 +131,28 @@ public class AbilityCodexPanel : MonoBehaviour
 		return Tab.RealmCodex;
 	}
 
-	private float ContentHeight => Mathf.Max(200f, (_windowRect).height - 130f);
+	// v0.26.33：界面布局随「界面字体倍率」一起放大（文字由 DSGUIStylePool 缩放，这里统一缩放固定像素）
+	private static float LayoutScale => Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, 10f);
 
-	private float SpacingSmall => Mathf.Max(6f, (float)_currentFontSize * 0.4f);
+	/// <summary>把逻辑像素按倍率放大</summary>
+	private static float U(float logical) => logical * LayoutScale;
 
-	private float SpacingMedium => Mathf.Max(10f, (float)_currentFontSize * 0.7f);
+	/// <summary>左信息栏宽度（按倍率放大，但不超过窗口宽度的 45%，避免高倍率时把内容区挤没）</summary>
+	private float LeftPanelWidth => Mathf.Min(U(246f), Mathf.Max(U(160f), (_windowRect).width * 0.45f));
+	private float ContentHeight => Mathf.Max(U(200f), (_windowRect).height - U(130f));
 
-	private float SpacingLarge => Mathf.Max(14f, (float)_currentFontSize);
+	private float SpacingSmall => Mathf.Max(U(6f), (float)_currentFontSize * 0.4f * LayoutScale);
+
+	private float SpacingMedium => Mathf.Max(U(10f), (float)_currentFontSize * 0.7f * LayoutScale);
+
+	private float SpacingLarge => Mathf.Max(U(14f), (float)_currentFontSize * LayoutScale);
 
 	private void Awake()
 	{
 		if (_sizeLoaded)
 		{
-			(_windowRect).width = Mathf.Max(_savedWidth, 600f);
-			(_windowRect).height = Mathf.Max(_savedHeight, 500f);
+			(_windowRect).width = Mathf.Min(Mathf.Max(_savedWidth, U(MIN_WINDOW_W)), Screen.width - U(40f));
+			(_windowRect).height = Mathf.Min(Mathf.Max(_savedHeight, U(MIN_WINDOW_H)), Screen.height - U(40f));
 		}
 	}
 
@@ -218,8 +226,8 @@ public class AbilityCodexPanel : MonoBehaviour
 			bool flag = current != null && (_windowRect).Contains(current.mousePosition);
 			MouseOverlayBlocker.UpdateBlockArea(_windowRect, flag); // 仅鼠标在窗口内时阻挡 UGUI（离开窗口立即放行地图操作）
 			// === 图谱式自绘窗口（布局仍为流式）===
-			Rect titleRect = new Rect(_windowRect.x, _windowRect.y, _windowRect.width, 30f);
-			Rect closeRect = new Rect(_windowRect.xMax - 44f, _windowRect.y + 1f, 40f, 30f);
+			Rect titleRect = new Rect(_windowRect.x, _windowRect.y, _windowRect.width, U(30f));
+			Rect closeRect = new Rect(_windowRect.xMax - U(44f), _windowRect.y + 1f, U(40f), U(30f));
 			// 拖动：MouseDrag/MouseUp 在绘制前处理（不影响控件）
 			if (current != null && current.type == EventType.MouseDrag && _isDragging)
 			{
@@ -243,13 +251,13 @@ public class AbilityCodexPanel : MonoBehaviour
 				Event.current.Use();
 			}
 			GUI.color = Color.white;
-			Rect contentRect = new Rect(_windowRect.x, _windowRect.y + 30f, _windowRect.width, _windowRect.height - 30f);
+			Rect contentRect = new Rect(_windowRect.x, _windowRect.y + U(30f), _windowRect.width, _windowRect.height - U(30f));
 			GUILayout.BeginArea(contentRect);
 			DrawWindowContent();
 			GUILayout.EndArea();
 			// 拖动启动检测：放在所有控件绘制之后，控件优先处理点击；
 			// 若事件未被控件消费（仍为MouseDown）且鼠标在窗口空白区域（非关闭按钮/非调整手柄），则启动拖动
-			Rect resizeHandle = new Rect(_windowRect.xMax - 22f, _windowRect.yMax - 22f, 20f, 20f);
+			Rect resizeHandle = new Rect(_windowRect.xMax - U(22f), _windowRect.yMax - U(22f), U(20f), U(20f));
 			if (current != null && current.type == EventType.MouseDown && current.button == 0
 			    && _windowRect.Contains(current.mousePosition)
 			    && !closeRect.Contains(current.mousePosition)
@@ -336,7 +344,7 @@ public class AbilityCodexPanel : MonoBehaviour
 
 	private void DrawResizeHandle()
 	{
-			Rect val = new Rect((_windowRect).x + (_windowRect).width - 22f, (_windowRect).y + (_windowRect).height - 22f, 20f, 20f); // 屏幕坐标（Area 外调用）
+			Rect val = new Rect((_windowRect).x + (_windowRect).width - U(22f), (_windowRect).y + (_windowRect).height - U(22f), U(20f), U(20f)); // 屏幕坐标（Area 外调用）
 		Color color = GUI.color;
 		GUI.color = new Color(0.3f, 0.4f, 0.6f, 0.3f);
 		GUI.DrawTexture(new Rect((val).x, (val).y, (val).width, (val).height), (Texture)(object)Texture2D.whiteTexture);
@@ -357,10 +365,10 @@ public class AbilityCodexPanel : MonoBehaviour
 		else if ((int)current.type == 3 && _isResizing)
 		{
 			// 修复：窗口宽高 = 起点宽高 + 鼠标相对增量（原实现把鼠标绝对坐标当宽高  窗口被拉至鼠标位置，巨大窗口盖住地图并被InputBlocker拦截）
-			float maxW = Mathf.Max(600f, Screen.width - (_windowRect).x - 20f);
-			float maxH = Mathf.Max(500f, Screen.height - (_windowRect).y - 20f);
-			(_windowRect).width = Mathf.Clamp(_resizeStartSize.x + (current.mousePosition.x - _resizeStartMouse.x), 600f, maxW);
-			(_windowRect).height = Mathf.Clamp(_resizeStartSize.y + (current.mousePosition.y - _resizeStartMouse.y), 500f, maxH);
+			float maxW = Mathf.Max(U(MIN_WINDOW_W), Screen.width - (_windowRect).x - U(20f));
+			float maxH = Mathf.Max(U(MIN_WINDOW_H), Screen.height - (_windowRect).y - U(20f));
+			(_windowRect).width = Mathf.Clamp(_resizeStartSize.x + (current.mousePosition.x - _resizeStartMouse.x), U(MIN_WINDOW_W), maxW);
+			(_windowRect).height = Mathf.Clamp(_resizeStartSize.y + (current.mousePosition.y - _resizeStartMouse.y), U(MIN_WINDOW_H), maxH);
 			current.Use();
 		}
 		else if ((int)current.type == 1 && _isResizing)
@@ -379,9 +387,9 @@ public class AbilityCodexPanel : MonoBehaviour
 		// v0.26.28：按模组设置过滤页签（异能组织关闭时隐藏「宗门」页签）
 		if (!IsTabVisible(_currentTab)) _currentTab = Tab.RealmCodex;
 		int tabCount = VisibleTabCount();
-		int tabHeight = _currentFontSize + 14;
-		float space = 2f;
-		float totalW = _windowRect.width - 68f; // 预留语言切换按钮(50+2)
+		int tabHeight = Mathf.RoundToInt(U(_currentFontSize + 14));
+		float space = U(2f);
+		float totalW = _windowRect.width - U(68f); // 预留语言切换按钮(50+2)
 		float tabW = (totalW - (tabCount - 1) * space) / tabCount;
 
 		GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
@@ -458,8 +466,8 @@ public class AbilityCodexPanel : MonoBehaviour
 
 	private void DrawLeftInfoPanel()
 	{
-		GUILayout.BeginVertical((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Width(246f) });
-		GUILayout.BeginVertical("box", (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Width(246f) });
+		GUILayout.BeginVertical((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Width(LeftPanelWidth) });
+		GUILayout.BeginVertical("box", (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Width(LeftPanelWidth) });
 		DSGUIHelper.Title(UILocalization.Get(TabKeys[(int)_currentTab]), _currentFontSize + 1);
 		DSGUIHelper.Separator();
 		switch (_currentTab)
@@ -1593,7 +1601,10 @@ public class AbilityCodexPanel : MonoBehaviour
 	{
 		_visible = false;
 		_wasVisible = false;
-		_windowRect = new Rect(20f, 20f, 850f, 700f);
+		// v0.26.33：初始窗口按字体倍率放大（并限制在屏幕内），避免 10× 时页签名挤成一坨
+		float w0 = Mathf.Min(U(DEFAULT_W), Screen.width - U(40f));
+		float h0 = Mathf.Min(U(DEFAULT_H), Screen.height - U(40f));
+		_windowRect = new Rect(U(20f), U(20f), Mathf.Max(U(MIN_WINDOW_W), w0), Mathf.Max(U(MIN_WINDOW_H), h0));
 		_isResizing = false;
 		_currentTab = Tab.RealmCodex;
 		_listScroll = Vector2.zero;

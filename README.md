@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.32**
+- 当前版本：**v0.26.33**
 
 ---
 
@@ -85,6 +85,17 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.33 — 超能图鉴面板布局随「界面字体倍率」联动（1~10×）
+
+- 上一版只放大**文字**，固定像素的容器没动 → 高倍率下页签名挤成一坨、标题栏被字撑爆。本版把 `AbilityCodexPanel` 的布局像素统一走 `U(逻辑值) = 逻辑值 × 倍率`：
+  - 页签栏：`tabHeight / space / 预留语言按钮宽` 全部按倍率
+  - 左信息栏：`LeftPanelWidth = min(246×倍率, 窗口宽 ×45%)`（下限 160×倍率）——高倍率时自动让位给内容区
+  - 内容高度：`ContentHeight = max(200×倍率, 窗口高 − 130×倍率)`
+  - 行距：`SpacingSmall/Medium/Large` 的基准值一并乘倍率
+  - 窗口外框：标题栏 30、关闭按钮 44/40、内容区偏移 30、右下缩放手柄 22/20、最小尺寸 600×500、可拖拽上限的边距，全部按倍率
+  - 初始窗口：`850×700 × 倍率`，并限制在屏幕内（`Screen − 40×倍率`）；`Awake` 恢复上次尺寸时同样套用新的最小尺寸钳制
+- 效果：滑块拉到 10× 时窗口/页签/标题栏/行距一起变大，文字和容器不再互相挤压；屏幕装不下时窗口自动收到屏幕内，内容区仍可滚动
+- `dotnet build` 0 error（仅既有 2 条 CS0169/CS0414 基线 warning）
 ### v0.26.32 — 补配置项本地化（修 missing text）+ 字体倍率上限提到 10×
 
 - **修 `LocalizedTextManager: missing text:` 三条**：`EnableSectSystem` / `UiFontScale` / `UiFontScale Description` —— NML 配置面板按 `Id` 取名字、按 `Id Description` 取说明，新增配置项必须补键。已按现有约定补齐 **3 个设置 ×（`Id` / `Id_desc` / `Id Description`）×（cz/en）**，共 18 条：
