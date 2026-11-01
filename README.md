@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.44**
+- 当前版本：**v0.26.45**
 
 ---
 
@@ -85,6 +85,19 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.45 — 批次 2：超能树外壳流式化（画布保留坐标，文字零裁切）
+
+- **撤掉整窗 `GUI.matrix` 缩放**（v0.26.42 的临时方案）：字体恢复锐利，`Zoom/VW/VH/SuppressFontScale` 全部移除，`Input.mousePosition` 不再除 zoom
+- **标题条**：高度 = `max(56, 标题实测换行高 + 18)`；标题按 `Screen.width - 170` 量高并绘制；关闭按钮尺寸随标题条高
+- **工具栏**：新增 `DrawToolbar(top)` + `DrawToolbarButton(...)`
+  - 按钮宽度 = `CalcSize(文字).x + 24`（钳 110~260），一行放不下自动换行
+  - 行高 = `max(32, 按钮文字实测高 + 10)`
+  - 操作提示（拖动/滚轮/点击）改为按钮下方整行 `DSUIText.Draw`，自动换行而不是挤在剩余宽度里
+  - 返回工具栏底边 y
+- **底部状态栏**：高度 = `max(28, 实测高 + 8)`；树区 = 工具栏底 → 状态栏顶之间，随窗口自适应
+- **详情卡**：`DrawDetailCard(treeArea)` —— 卡片贴树区右下，宽 `min(430, 屏宽×34%)`、高 `min(360, 树区高-32)`；**卡内加 `GUI.BeginScrollView`**，内容高度按 `260 × 字体倍率` 给足，超出可滚动；卡内文本坐标改为滚动区局部坐标（`x=6, y=6, w=inner.width-20`），"尚未觉醒"分支也先 `EndScrollView` 再 return
+- **保留画布**：节点晶格 / 连线 / 网格仍按屏幕坐标绘制（`DrawTreeArea` 只是拿到的矩形变小了），这是图，不是排版
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.44 — 标题截断：面板标题改可换行 Label、窗口标题栏量算宽度对齐
 
 - **维度空间**：左右栏标题原来是 `GUILayout.Box(text, labelStyle)`——Box 不按换行算高，大字时标题被裁。改成「`BeginVertical(box)` + 可换行 `GUILayout.Label`」，标题高度由文字实测

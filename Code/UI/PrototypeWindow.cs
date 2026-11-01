@@ -34,15 +34,12 @@ namespace Code.UI
         private const float ZOOM_MAX = 2f;
         private const float LINE_THICK = 2f;
 
-    // v0.26.42：整窗等比缩放（同维度空间）——布局用 VW/VH 逻辑屏幕，绘制用 GUI.matrix 放大
-    private static float Zoom => Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, 5f);
-    private static float VW => Screen.width / Zoom;
-    private static float VH => Screen.height / Zoom;
     private static Rect ScreenRectPixels => new Rect(0f, 0f, Screen.width, Screen.height);
         #endregion
 
         #region 实例变量
         private Rect _fullScreenRect;
+        private Vector2 _detailScroll;   // v0.26.45：详情卡内容滚动位置（大字时内容可滚动）
         private bool _visible;
         private Actor _selectedActor;
         private ProtoTreeLayout _layout;
@@ -210,16 +207,16 @@ namespace Code.UI
         /// <summary>把世界矩形缩放到可视区域（自适应缩放上限 1x）</summary>
         private void FitToRect(Rect worldRect)
         {
-            float areaW = VW - 24f;
-            float areaH = VH - TITLE_HEIGHT - TOOLBAR_H - 80f;
+            float areaW = Screen.width - 24f;
+            float areaH = Screen.height - TITLE_HEIGHT - TOOLBAR_H - 80f;
             if (worldRect.width < 1f || worldRect.height < 1f || areaW < 10f || areaH < 10f) return;
             float zx = areaW / worldRect.width;
             float zy = areaH / worldRect.height;
             _zoom = Mathf.Clamp(Mathf.Min(zx, zy), 0.02f, 1f);   // Fit 场景放宽下限（274 节点大树可完整显示）
             float cx = worldRect.center.x * _zoom;
             float cy = worldRect.center.y * _zoom;
-            _pan.x = VW / 2f - cx;
-            _pan.y = (TITLE_HEIGHT + TOOLBAR_H + VH) / 2f - cy;
+            _pan.x = Screen.width / 2f - cx;
+            _pan.y = (TITLE_HEIGHT + TOOLBAR_H + Screen.height) / 2f - cy;
         }
 
         /// <summary>聚焦某节点（该节点居中 + 放大到可读）</summary>
@@ -235,8 +232,8 @@ namespace Code.UI
                 ? GetChainPos(node, activeId) : new Vector2(node.X, node.Y);
             float cx = (pos.x + node.W / 2f) * _zoom;
             float cy = (pos.y + node.H / 2f) * _zoom;
-            _pan.x = VW / 2f - cx;
-            _pan.y = (TITLE_HEIGHT + TOOLBAR_H + VH) / 2f - cy;
+            _pan.x = Screen.width / 2f - cx;
+            _pan.y = (TITLE_HEIGHT + TOOLBAR_H + Screen.height) / 2f - cy;
         }
 
         /// <summary>链上节点的紧凑坐标（惰性构建缓存）</summary>
@@ -253,15 +250,6 @@ namespace Code.UI
         {
             if (!_visible) return;
             // 整窗异常隔离（指南 3.3/7.3）：绘制异常 → 自动关窗 + 撤遮罩 + 顶部提示，绝不每帧刷屏
-            // v0.26.42：整窗等比缩放（窗内文字不叠加字号倍率，布局按 VW/VH 逻辑坐标）
-            float zoomNow = Zoom;
-            Matrix4x4 oldMatrix = GUI.matrix;
-            bool oldSuppress = DSGUIStylePool.SuppressFontScale;
-            if (zoomNow > 1.001f)
-            {
-                DSGUIStylePool.SuppressFontScale = true;
-                GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(zoomNow, zoomNow, 1f));
-            }
             try
             {
                 DoOnGUI();
@@ -271,11 +259,7 @@ namespace Code.UI
                 Code.Core.DSDebug.Error("[GeneCultivation] 超能树绘制异常，自动关闭: " + dsEx.Message);
                 SafeCloseWithTip();
             }
-            finally
-            {
-                GUI.matrix = oldMatrix;
-                DSGUIStylePool.SuppressFontScale = oldSuppress;
-            }
+
         }
 
         /// <summary>异常安全关窗：撤遮罩 + 恢复暂停 + 顶部提示</summary>
@@ -302,7 +286,7 @@ namespace Code.UI
 
             InitTextures();
             InitStyles();
-            _fullScreenRect = new Rect(0f, 0f, VW, VH);
+            _fullScreenRect = new Rect(0f, 0f, Screen.width, Screen.height);
 
             Event e = Event.current;
 
@@ -320,15 +304,18 @@ namespace Code.UI
             // 全屏背景
             GUI.DrawTexture(_fullScreenRect, _bgTex);
 
-            // 标题条
-            Rect titleRect = new Rect(0f, 0f, VW, TITLE_HEIGHT);
-            GUI.DrawTexture(titleRect, _titleBgTex);
+            // v0.26.45：标题条/工具栏/底部状态栏高度全部按文字实测，树区（画布）自动让位
+            string titleText = GetTitleText();
+            float titleTextH = Code.UI.DSUIText.Height(titleText, _titleStyle, Screen.width - 170f);
+            float titleBarH = Mathf.Max(TITLE_HEIGHT, titleTextH + 18f);
+            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, titleBarH), _titleBgTex);
             GUI.color = DSUITheme.TitleText;
-            Code.UI.DSUIText.Draw(new Rect(16f, 12f, VW - 160f, 32f), GetTitleText(), _titleStyle);
+            Code.UI.DSUIText.Draw(new Rect(16f, 10f, Screen.width - 170f, titleTextH), titleText, _titleStyle);
             GUI.color = Color.white;
 
-            // 关闭按钮
-            Rect closeRect = new Rect(VW - 88f, 10f, 44f, 38f);
+            // 关闭按钮（贴右上，尺寸跟标题条高）
+            float closeW = Mathf.Max(44f, titleBarH - 16f);
+            Rect closeRect = new Rect(Screen.width - closeW - 16f, (titleBarH - closeW) / 2f, closeW, closeW);
             GUI.color = new Color(0.9f, 0.3f, 0.3f);
             if (GUI.Button(closeRect, "×", _closeBtnStyle))
             {
@@ -340,62 +327,84 @@ namespace Code.UI
             }
             GUI.color = Color.white;
 
-            // 工具栏（聚焦当前 / 重置视图）
-            DrawToolbar();
+            // 工具栏（返回底边 y）
+            float toolbarBottom = DrawToolbar(titleBarH);
 
-            // 树区（网格 + 连线 + 节点 + 交互）
-            Rect treeArea = new Rect(0f, TITLE_HEIGHT, VW, VH - TITLE_HEIGHT);
+            // 底部状态栏（高度按文字实测）
+            string statusText = GetBottomStatus();
+            float statusTextH = Code.UI.DSUIText.Height(statusText, _infoStyle, Screen.width - 32f);
+            float statusH = Mathf.Max(28f, statusTextH + 8f);
+            GUI.color = DSUITheme.SecondaryText;
+            Code.UI.DSUIText.Draw(new Rect(16f, Screen.height - statusH + 4f, Screen.width - 32f, statusTextH), statusText, _infoStyle);
+            GUI.color = Color.white;
+
+            // 树区（画布）：夹在工具栏与状态栏之间
+            float treeTop = toolbarBottom;
+            float treeH = Mathf.Max(120f, Screen.height - treeTop - statusH);
+            Rect treeArea = new Rect(0f, treeTop, Screen.width, treeH);
             DrawTreeArea(e, treeArea);
 
-            // 右下详情卡
-            DrawDetailCard();
-
-            // 底部状态栏
-            GUI.color = DSUITheme.SecondaryText;
-            Code.UI.DSUIText.Draw(new Rect(16f, VH - 30f, VW - 32f, 24f),
-                GetBottomStatus(), _infoStyle);
-            GUI.color = Color.white;
+            // 右下详情卡（内容可滚动）
+            DrawDetailCard(treeArea);
 
             // 全屏遮挡
             MouseOverlayBlocker.UpdateBlockArea(ScreenRectPixels, true);
             InputBlocker.ReportWindowRect(ScreenRectPixels);
         }
 
-        private void DrawToolbar()
+        /// <summary>工具栏（v0.26.45）：按钮宽按文字实测，超出屏宽自动换行，返回工具栏底边 y</summary>
+        private float DrawToolbar(float pTop)
         {
+            float rowY = pTop + 6f;
+            float rowH = Mathf.Max(TOOLBAR_H - 12f, Code.UI.DSUIText.Height(GetText("proto_reset_btn", "重置视图"), _buttonStyle, 400f) + 10f);
             float x = 16f;
-            float y = TITLE_HEIGHT + 6f;
-            float bw = 130f;
-            float bh = TOOLBAR_H - 12f;
-            Rect fitBtn = new Rect(x, y, bw, bh);
-            if (GUI.Button(fitBtn, GetText("proto_focus_btn", "聚焦当前超能"), _buttonStyle))
+            float maxW = Screen.width - 16f;
+
+            // 聚焦当前
+            x = DrawToolbarButton(x, rowY, rowH, maxW, GetText("proto_focus_btn", "聚焦当前超能"), () =>
             {
                 var proto = PrototypeRegistry.GetForActor(_selectedActor);
                 if (proto != null) FocusOn(proto.Id);
                 else ResetView();
-            }
-            x += bw + 8f;
-            Rect resetBtn = new Rect(x, y, bw, bh);
-            if (GUI.Button(resetBtn, GetText("proto_reset_btn", "重置视图"), _buttonStyle)) ResetView();
-            x += bw + 8f;
-            // 仅路径 / 显示全部 切换
-            var activeProto = PrototypeRegistry.GetForActor(_selectedActor);
-            Rect pathBtn = new Rect(x, y, bw, bh);
-            if (GUI.Button(pathBtn, _pathMode ? GetText("proto_show_all_btn", "显示全部") : GetText("proto_path_btn", "仅显路径"), _buttonStyle))
+            }, ref rowY);
+
+            x = DrawToolbarButton(x, rowY, rowH, maxW, GetText("proto_reset_btn", "重置视图"), () => ResetView(), ref rowY);
+
+            string pathLabel = _pathMode ? GetText("proto_show_all_btn", "显示全部") : GetText("proto_path_btn", "仅显路径");
+            x = DrawToolbarButton(x, rowY, rowH, maxW, pathLabel, () =>
             {
                 _pathMode = !_pathMode;
+                var activeProto = PrototypeRegistry.GetForActor(_selectedActor);
                 if (_pathMode)
                 {
                     if (activeProto != null) FocusChain(activeProto.Id);
                     else ResetView();
                 }
                 else ResetView();
-            }
-            x += bw + 8f;
-            Rect zoomHint = new Rect(x + 6f, y + 4f, VW - x - 100f, bh);
+            }, ref rowY);
+
+            // 操作提示：换行显示在按钮下方
+            string hint = GetText("proto_zoom_hint", "拖动平移 · 滚轮/双指缩放 · 点击节点看详情");
+            float hintH = Code.UI.DSUIText.Height(hint, _infoStyle, Screen.width - 32f);
             GUI.color = DSUITheme.SecondaryText;
-            GUI.Label(zoomHint, GetText("proto_zoom_hint", "拖动平移 · 滚轮/双指缩放 · 点击节点看详情"), _infoStyle);
+            Code.UI.DSUIText.Draw(new Rect(16f, rowY + rowH + 2f, Screen.width - 32f, hintH), hint, _infoStyle);
             GUI.color = Color.white;
+            return rowY + rowH + 4f + hintH + 4f;
+        }
+
+        /// <summary>单个工具栏按钮：宽=文字实测+padding，超出右边界自动换行；返回下一个 x</summary>
+        private float DrawToolbarButton(float pX, float pRowY, float pRowH, float pMaxW, string pLabel, Action pOnClick, ref float pRowYRef)
+        {
+            GUIStyle btnStyle = _buttonStyle ?? DSGUIStylePool.Button(14, FontStyle.Bold);
+            float textW = btnStyle.CalcSize(new GUIContent(pLabel)).x + 24f;
+            float bw = Mathf.Clamp(textW, 110f, 260f);
+            if (pX + bw > pMaxW && pX > 16f)
+            {
+                pRowYRef += pRowH + 6f;
+                pX = 16f;
+            }
+            if (GUI.Button(new Rect(pX, pRowY, bw, pRowH), pLabel, btnStyle)) pOnClick?.Invoke();
+            return pX + bw + 8f;
         }
 
         private string GetTitleText()
@@ -462,7 +471,7 @@ namespace Code.UI
             if (PrototypeRegistry.GetForActor(_selectedActor) == null)
             {
                 GUI.color = DSUITheme.SecondaryText;
-                Code.UI.DSUIText.Draw(new Rect(16f, VH - 60f, VW - 32f, 24f),
+                Code.UI.DSUIText.Draw(new Rect(16f, Screen.height - 60f, Screen.width - 32f, 24f),
                     GetText("proto_awaken_hint", "尚未觉醒超能，觉醒时将根据原版基因定相超能。"), _infoStyle);
                 GUI.color = Color.white;
             }
@@ -519,7 +528,7 @@ namespace Code.UI
             float wheel = Input.mouseScrollDelta.y;
             if (Mathf.Abs(wheel) > 0.0001f)
             {
-                Vector2 mouse = new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y) / Zoom; // → 逻辑 GUI 坐标（整窗缩放后需除以 Zoom）
+                Vector2 mouse = new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y); // → GUI 坐标
                 if (area.Contains(mouse))
                 {
                     ApplyZoomAt(mouse, wheel > 0f ? 1.15f : 1f / 1.15f);
@@ -532,7 +541,7 @@ namespace Code.UI
                 // 双指捏合缩放（以两指中点为中心）
                 Touch t0 = Input.GetTouch(0), t1 = Input.GetTouch(1);
                 Vector2 mid = (t0.position + t1.position) * 0.5f;
-                mid.y = VH - mid.y; // → GUI 坐标
+                mid.y = Screen.height - mid.y; // → GUI 坐标
                 if (area.Contains(mid))
                 {
                     float d = Vector2.Distance(t0.position, t1.position);
@@ -550,7 +559,7 @@ namespace Code.UI
                 _prevPinchDist = 0f;
                 Touch t0 = Input.GetTouch(0);
                 Vector2 p = t0.position;
-                p.y = VH - p.y; // → GUI 坐标
+                p.y = Screen.height - p.y; // → GUI 坐标
                 if (!area.Contains(p)) return;
                 if (t0.phase == TouchPhase.Began)
                 {
@@ -918,15 +927,19 @@ namespace Code.UI
         #endregion
 
         #region 详情卡
-        private void DrawDetailCard()
+        /// <summary>右下详情卡（v0.26.45）：内容可滚动、按文字实测高度顺序排版；卡体在树区内贴右下</summary>
+        private void DrawDetailCard(Rect pTreeArea)
         {
-            float W = VW;
-            float H = VH;
-            float cardW = Mathf.Min(430f, W * 0.34f);
-            float cardH = Mathf.Min(310f, H * 0.36f);
-            Rect card = new Rect(W - cardW - 16f, H - cardH - 40f, cardW, cardH);
+            float cardW = Mathf.Min(430f, Screen.width * 0.34f);
+            float cardH = Mathf.Min(360f, Mathf.Max(200f, pTreeArea.height - 32f));
+            Rect card = new Rect(Screen.width - cardW - 16f, pTreeArea.yMax - cardH - 16f, cardW, cardH);
             GUI.DrawTexture(card, _cardBgTex);
             DrawBorder(card, DSUITheme.BorderLight);
+
+            // 卡内滚动区：内容按字体倍率给足高度，滚动条负责其余
+            Rect inner = new Rect(card.x + 8f, card.y + 8f, card.width - 16f, card.height - 16f);
+            float contentH = Mathf.Max(inner.height, 260f * Mathf.Max(1f, Code.Core.GeneCultivationConfig.UiFontScale));
+            _detailScroll = GUI.BeginScrollView(inner, _detailScroll, new Rect(0f, 0f, inner.width - 16f, contentH));
 
             // 展示对象：点击选中的节点（无选中 → 当前超能）
             ProtoTreeNode shown = null;
@@ -940,15 +953,17 @@ namespace Code.UI
             if (shown == null)
             {
                 GUI.color = DSUITheme.SecondaryText;
-                Code.UI.DSUIText.Draw(new Rect(card.x + 14f, card.y + 14f, card.width - 28f, 100f),
-                    GetText("proto_no_prototype", "尚未觉醒超能。觉醒时将根据原版基因定相超能。"), _descStyle);
+                string noProto = GetText("proto_no_prototype", "尚未觉醒超能。觉醒时将根据原版基因定相超能。");
+                Code.UI.DSUIText.Draw(new Rect(6f, 6f, inner.width - 20f,
+                    Code.UI.DSUIText.Height(noProto, _descStyle, inner.width - 20f)), noProto, _descStyle);
                 GUI.color = Color.white;
+                GUI.EndScrollView();
                 return;
             }
 
-            float x = card.x + 14f;
-            float y = card.y + 12f;
-            float w = card.width - 28f;
+            float x = 6f;
+            float y = 6f;
+            float w = inner.width - 20f;
 
             if (shown.Def != null)
             {
@@ -1066,6 +1081,7 @@ namespace Code.UI
                     _descStyle);
                 GUI.color = Color.white;
             }
+            GUI.EndScrollView();
         }
 
         private int CountDescendants(ProtoTreeNode node)
