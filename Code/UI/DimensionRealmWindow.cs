@@ -39,6 +39,7 @@ namespace Code.UI
         private long _selectedInhabitantId = -1;
         private Vector2 _leftScrollPosition;
         private Vector2 _rightScrollPosition;
+        private Rect _rightScrollRect;   // v0.26.93：功能卡滚动区可视区域（触屏手动滚动判定）
 
         // 像素宇宙背景
         private Texture2D _cosmosBgTex;
@@ -397,12 +398,34 @@ namespace Code.UI
         /// <summary>绘制像素小人</summary>
         #region 流式面板（v0.26.43：内容层零绝对坐标）
 
-        /// <summary>竖屏（高显著大于宽）：手机竖持/窄屏窗口</summary>
-        private static bool IsPortrait => Screen.height > Screen.width * 1.15f;
+        /// <summary>竖屏（高显著大于宽）：手机竖持/窄屏窗口。
+        /// v0.26.93：阈值 1.15→1.05——窄竖屏（如 730x1080，ratio≈0.68）此前被判成横屏三栏，
+        /// 右栏功能卡超高且触屏拖不动；放宽后窄竖屏必走「上星图/下功能卡」两段式</summary>
+        private static bool IsPortrait => Screen.height > Screen.width * 1.05f;
+
+        /// <summary>v0.26.93：手机触控滚动——IMGUI ScrollView 靠鼠标拖动事件滚动，触屏上拖动会失效；
+        /// 手动接管：单指在右栏/下区功能卡滚动区内拖动时直接调滚动位置，并拦截 MouseDrag 防双滚</summary>
+        private void HandleTouchScrollForRight()
+        {
+            if (Input.touchCount != 1) return;
+            Touch t = Input.GetTouch(0);
+            if (t.phase != TouchPhase.Moved && t.phase != TouchPhase.Stationary) return;
+            // 转窗口局部坐标（BeginArea 起点 (8,8)）
+            Vector2 local = new Vector2(t.position.x - 8f, Screen.height - t.position.y - 8f);
+            if (!_rightScrollRect.Contains(local)) return;
+            // 拦截鼠标拖动事件：ScrollView 原生触屏拖动失效场景下手动接管，避免双滚
+            if (Event.current.type == EventType.MouseDrag) Event.current.Use();
+            // 屏幕坐标：手指上滑 deltaPosition.y<0 → -= 负 → 滚动位置增大 → 内容上移看下方 ✓
+            _rightScrollPosition.y -= t.deltaPosition.y;
+            if (_rightScrollPosition.y < 0f) _rightScrollPosition.y = 0f;
+        }
 
         /// <summary>整窗流式：左栏 / 中央画布 / 右栏 横排，底部状态栏；只有星图背景与关闭按钮是绝对坐标</summary>
         private void DrawFlowUI()
         {
+            // v0.26.93：功能卡滚动区触屏拖动（先于所有绘制，保证 ScrollView 收不到 MouseDrag）
+            HandleTouchScrollForRight();
+
             // v0.26.84：功能按钮深色样式按当前字号重建（放大后按钮文字不挤压、点击区域同步变大）
             float fontScale = Code.Core.GeneCultivationConfig.UiFontScale;
             if (_funcBtnStyle == null || Mathf.Abs(_funcBtnScale - fontScale) > 0.001f)
@@ -604,6 +627,8 @@ namespace Code.UI
 
             _rightScrollPosition = GUILayout.BeginScrollView(_rightScrollPosition, GUI.skin.box,
                 GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+            // v0.26.93：记录滚动区可视区域（窗口局部坐标），供触屏手动滚动判定
+            _rightScrollRect = GUILayoutUtility.GetLastRect();
 
             DrawFunctionCardFlow(UILocalization.Get("dimension_cultivation_room"),
                 UILocalization.Get("dim_window_cultivation_buff"),
