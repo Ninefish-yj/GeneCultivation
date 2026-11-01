@@ -1451,7 +1451,7 @@ public class AbilityCodexPanel : MonoBehaviour
 					foreach (var a in World.world.units.units_only_alive)
 					{
 						if (a == null || !a.isAlive()) continue;
-						if (CultivationData.GetRealmTier(a) < 12) continue;
+						if (CultivationData.GetRealmTier(a) != 12) continue;   // v0.26.72：回归池只收真神（12 阶）
 						Code.Realm.TrueGodManager.AutoEnshrineGod(a);
 						backfilled++;
 					}

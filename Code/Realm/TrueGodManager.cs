@@ -546,7 +546,8 @@ namespace Code.Realm
 		{
 			if (actor == null || !actor.isAlive() || World.world == null) return;
 			int tier = CultivationData.GetRealmTier(actor);
-			if (tier < 12 || tier > 13) return; // v0.18.98 登神级（11阶）不跨存档
+			// v0.26.72：回归池**只收真神（12 阶）**——超神（13 阶）的跨存档归属「圣所」，两池不再重叠
+			if (tier != 12) return;
 
 			try
 			{
@@ -804,9 +805,41 @@ namespace Code.Realm
 		/// <summary>v0.26.61：回归池各段位容量（UI 展示用）</summary>
 		public static string GetReincarnationCapsText()
 		{
-			return "T13≤" + CAP_REINCARNATION_T13 + " / T12≤" + CAP_REINCARNATION_T12;
+			return "T12≤" + CAP_REINCARNATION_T12;
 		}
 
+		/// <summary>
+		/// v0.26.72：读档迁移——回归池里若残留超神级（13 阶）记录，搬到圣所（两池不重叠，也不丢数据）。
+		/// 旧版本 AutoEnshrineGod 会把 12/13 阶都塞进回归池，造成"同一角色两池都有"。
+		/// </summary>
+		public static int MigrateOvergodRecordsToSanctuary()
+		{
+			int moved = 0;
+			try
+			{
+				lock (_lock)
+				{
+					if (!_initialized) Init();
+					var overgods = _globalData.Reincarnations.Where(g => g != null && g.RealmTier >= 13).ToList();
+					foreach (var g in overgods)
+					{
+						_globalData.Reincarnations.Remove(g);
+						bool dup = _globalData.TrueGods.Any(x => (g.ActorUid != null && x.ActorUid == g.ActorUid)
+							|| x.Name == g.Name);
+						if (!dup) _globalData.TrueGods.Add(g);
+						moved++;
+					}
+					if (moved > 0)
+					{
+						_globalData.TotalTrueGods = _globalData.TrueGods.Count;
+						SaveGlobalData();
+						DSDebug.Warning($"[圣所] 已把回归池中 {moved} 条超神级记录迁入圣所（两池不再重叠）");
+					}
+				}
+			}
+			catch (Exception e) { DSDebug.Verbose("[圣所] 超神记录迁移跳过: " + e.Message); }
+			return moved;
+		}
 		public static List<TrueGodData> GetReincarnations()
 		{
 			lock (_lock)

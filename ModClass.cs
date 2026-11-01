@@ -307,6 +307,8 @@ namespace Code
             try { Code.Realm.TitleSuffixManager.SanitizeStoredNames(); } catch { }
             // v0.26.59：清理孤儿神名（占用者已不在世界、也不在圣所/回归池记录里 → 释放，名字可重新分配）
             try { Code.Realm.TrueGodManager.ReleaseOrphanDivineNames(); } catch { }
+            // v0.26.72：回归池只放真神；历史遗留的超神记录迁到圣所
+            try { Code.Realm.TrueGodManager.MigrateOvergodRecordsToSanctuary(); } catch { }
             DSDebug.Verbose("[基因修炼] 世界加载完成");
         }
 
