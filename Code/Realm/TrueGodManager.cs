@@ -922,7 +922,7 @@ namespace Code.Realm
 				int wantTier = Mathf.Clamp(godData.RealmTier, 1, 13);
 				if (beforeTier < wantTier)
 				{
-					CultivationData.SetRealmTier(god, wantTier, allowBigJump: true, suppressBirth: true);
+					CultivationData.RestoreRealmTierQuiet(god, wantTier);   // v0.26.71：静默恢复，不跑突破链
 				}
 
 				int geneCount = 0;
@@ -985,7 +985,7 @@ namespace Code.Realm
 				int wantTier = (godData.RealmTier >= 1 && godData.RealmTier <= 13) ? godData.RealmTier : 11;
 				if (tier < wantTier)
 				{
-					CultivationData.SetRealmTier(god, wantTier, allowBigJump: true, suppressBirth: true);
+					CultivationData.RestoreRealmTierQuiet(god, wantTier);   // v0.26.71：静默恢复，不跑突破链
 				}
 
 				// 2. 超能恢复：快照有超能→写回（与快照一致）；无→按基因静默定相（不全局播报）
@@ -1281,14 +1281,14 @@ namespace Code.Realm
 				// allowBigJump 跳过跳阶限制（放置=直接恢复，不是从 0 突破）；
 				// suppressBirth 跳过完整诞生链（切纪元/弹通知/重复存档在 OnGUI 点击帧内执行易原生崩溃）
 				int restoreTier = (godData.RealmTier >= 11 && godData.RealmTier <= 13) ? godData.RealmTier : 11;
-				CultivationData.SetRealmTier(god, restoreTier, allowBigJump: true, suppressBirth: true);
+				CultivationData.RestoreRealmTierQuiet(god, restoreTier);   // v0.26.71：静默恢复，不跑突破链
 				// v0.26.65：写完立刻校验——写不进去就会从 0 阶重新走突破流程（不是同一单位的观感根源之一）
 				{
 					int wroteTier = CultivationData.GetRealmTier(god);
 					if (wroteTier < restoreTier)
 					{
 						DSDebug.Error($"[TrueGodManager] {godData.Name} 降级重建时境界写入失败（期望 {restoreTier}，实得 {wroteTier}）——该单位会从低阶重新突破");
-						CultivationData.SetRealmTier(god, restoreTier, allowBigJump: true, suppressBirth: true);
+						CultivationData.RestoreRealmTierQuiet(god, restoreTier);   // v0.26.71：静默恢复，不跑突破链
 					}
 				}
 				CultivationData.SetEnergy(god, godData.Qi);

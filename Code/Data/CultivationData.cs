@@ -322,6 +322,33 @@ namespace Code.Data
                 catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SetRealmTier 阶位特性异常: " + dsEx.Message); }
             }
         }
+        /// <summary>
+        /// v0.26.71：**静默**写入境界——只改数据，不触发任何突破链。
+        /// 用于跨存档放置/存档恢复：`SetRealmTier` 会连带跑
+        ///   ①12阶以上自动入池 ②突破统计与跳阶播报 ③4阶黑色方碑进化（重造亚种+基因优化）
+        ///   ④11阶种族升华（脱离种族/完美生命） ⑤阶位特性应用
+        /// 这些会让"放回来的单位"变成另一个角色，所以恢复场景必须走这条静默路径。
+        /// </summary>
+        public static void RestoreRealmTierQuiet(Actor actor, int tier)
+        {
+            try
+            {
+                if (actor == null) return;
+                var data = GetDataOnce(actor);
+                if (data == null) return;
+                EnsureCustomDataInitialized(actor);
+                if (data.custom_data_int == null) return;
+                int clamped = Mathf.Clamp(tier, 0, 13);
+                data.custom_data_int[K_TIER] = clamped;
+                if (clamped >= 1) SetAwakened(actor, true);
+                try { Code.Realm.TitleSuffixManager.UpdateTitleSuffix(actor); } catch (Exception) { }
+                try { Code.Realm.RealmJudge.MarkTierCacheDirty(); } catch (Exception) { }
+            }
+            catch (Exception e)
+            {
+                Code.Core.DSDebug.Warning("[GeneCultivation] RestoreRealmTierQuiet 异常: " + e.Message);
+            }
+        }
         public static float GetAnchorMind(Actor actor)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return 0f;

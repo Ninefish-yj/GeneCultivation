@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.70**
+- 当前版本：**v0.26.71**
 
 ---
 
@@ -85,6 +85,22 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.71 — 放置单位不再"重新突破一遍"（境界改静默写入）
+
+- **为什么之前会重跑突破**：放置时用 `CultivationData.SetRealmTier(…, suppressBirth: true)`，`suppressBirth` 只跳过"诞生链/通知"，但同一函数里还有一整套**突破后处理**：
+  1. 12 阶以上 → 自动 `AutoEnshrineGod` 入池
+  2. `AddBreakthrough` / 跳阶记录 / `OnSkipTierPioneer` 跳阶播报 / 突破计数
+  3. **4 阶起 `ApplyMonolithEvolution`（黑色方碑：重造亚种 + 基因优化）**
+  4. **10 阶起 `ApplyTranscendence`（脱离种族 + 完美生命）**
+  5. `ApplyRealmFeaturesForTier` 阶位特性
+  → 一个 0 阶空壳被直接设成 13 阶，就会依次跑完方碑进化 + 种族升华，**外观、亚种、基因全部重做**，"原来的单位"自然没了
+- **修法**：新增 `CultivationData.RestoreRealmTierQuiet(actor, tier)`
+  - 只写 `K_TIER`（境界）+ 补觉醒标记 + 刷新称号 + 标记计数缓存脏
+  - **不**入池、**不**记突破、**不**方碑进化、**不**种族升华、**不**应用阶位特性
+- 放置链 4 处全部改走静默路径：`VerifySpawnedGod` 两处、`SpawnTrueGodLegacy` 的正写与校验重写
+- 结果：放回来的单位保持记录的种族/基因/年龄/神名，不会因为"被设成 13 阶"而重造一遍
+- 说明：若记录本身没有整档快照（v0.18.52 前的旧记录），外观仍只能按字段近似（日志会写明 `没有整档快照 → 只能降级重建`），但**不会再触发方碑/升华那套重做流程**
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.70 — 叙事/纪事一律用「本名」，不再把神名与境界后缀串进去
 
 - **截图问题**：`「血咒天君 · Blood-Curse Celestial」之名加冕于 血咒天君 · Blood-Curse Celestial - …`
