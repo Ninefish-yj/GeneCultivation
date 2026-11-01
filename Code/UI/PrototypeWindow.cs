@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 // 全屏超能树窗口 · 树图渲染引擎（v0.18.0 重写）
 // 大众认知超能 = 超能体系 → 12 大类 → 小类 → 超能（196+ 超能叶子）
 // 引擎借鉴诸天神座道途树（DaoTuDiagram）：
@@ -27,8 +27,12 @@ namespace Code.UI
         #endregion
 
         #region 常量
-        private const float TITLE_HEIGHT = 56f;
-        private const float TOOLBAR_H = 44f;
+        // v0.26.34: title/toolbar scale with UiFontScale (node lattice keeps its own zoom)
+        private static float LayoutScale => Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, 10f);
+        private static float U(float logical) => logical * LayoutScale;
+
+        private static float TITLE_HEIGHT => U(56f);
+        private static float TOOLBAR_H => U(44f);
         private const float ZOOM_MIN = 0.08f;
         private const float ZOOM_MAX = 2f;
         private const float LINE_THICK = 2f;

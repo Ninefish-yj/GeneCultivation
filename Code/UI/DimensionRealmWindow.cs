@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -22,11 +22,15 @@ namespace Code.UI
         #endregion
 
         #region 常量
-        private const float LEFT_PANEL_WIDTH = 280f;
-        private const float RIGHT_PANEL_WIDTH = 280f;
-        private const float BOTTOM_PANEL_HEIGHT = 60f;
-        private const float BUTTON_HEIGHT = 36f;
-        private const float BUTTON_SPACING = 8f;
+        // v0.26.34: layout scales with UiFontScale (text is scaled by DSGUIStylePool)
+        private static float LayoutScale => Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, 10f);
+        private static float U(float logical) => logical * LayoutScale;
+
+        private static float LEFT_PANEL_WIDTH => U(280f);
+        private static float RIGHT_PANEL_WIDTH => U(280f);
+        private static float BOTTOM_PANEL_HEIGHT => U(60f);
+        private static float BUTTON_HEIGHT => U(36f);
+        private static float BUTTON_SPACING => U(8f);
         #endregion
 
         #region 实例变量
