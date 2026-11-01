@@ -337,7 +337,7 @@ namespace Code
                         item.SetFloatRange(min, max);
                         if (stale) item.SetValue(def, false);
                     };
-                    fixRange("UiFontScale", 1f, 10f, 1f);
+                    fixRange("UiFontScale", 1f, 5f, 1f);
                     fixRange("CultivationRateMultiplier", 0.5f, 10f, 3f);
                     fixRange("MortalAwakenChance", 0.001f, 0.1f, 0.01f);
                     fixRange("TurbulenceDecayRate", 0f, 50f, 5f);
@@ -348,11 +348,11 @@ namespace Code
                 {
                     DSDebug.Warning("[基因修炼] 配置滑块范围校准失败: " + fx.Message);
                 }
-                // 界面字体倍率（v0.26.29，范围限制：1-10）
+                // 界面字体倍率（v0.26.29，范围限制：1-5）
                 var fontItem = defaultSection["UiFontScale"];
                 if (fontItem != null && float.TryParse(fontItem.GetValue() as string, out float fontScale))
                 {
-                    GeneCultivationConfig.UiFontScale = Mathf.Clamp(fontScale, 1f, 10f);
+                    GeneCultivationConfig.UiFontScale = Mathf.Clamp(fontScale, 1f, 5f);
                 }
 
                 // 失控指数衰减速率（范围限制：0.01-10）

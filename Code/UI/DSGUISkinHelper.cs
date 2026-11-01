@@ -19,7 +19,7 @@ namespace Code.UI
         private static bool _boxCached;
 
         public static GUIStyle Label(int fontSize, FontStyle fontStyle = FontStyle.Normal,
-            bool wordWrap = false, TextAnchor alignment = TextAnchor.UpperLeft)
+            bool wordWrap = true, TextAnchor alignment = TextAnchor.UpperLeft)
         {
             // v0.26.29：模组设置里的字体倍率（1.0~5.0×），按倍率后的字号做缓存键
             fontSize = Code.Core.GeneCultivationConfig.ScaleFont(fontSize);

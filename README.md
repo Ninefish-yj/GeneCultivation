@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.35**
+- 当前版本：**v0.26.36**
 
 ---
 
@@ -85,6 +85,16 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.36 — 字体倍率固定上限 5×；面板不再跟着缩放，改成文字换行 + 自动让位
+
+- **上限回落到 5×**：`UiFontScale` 的 `MaxFloatVal` 10 → 5；`UiFontScaleCallBack` / `ScaleFont` / `ModClass.LoadCultivationConfig` / 启动校准 `fixRange("UiFontScale",1,5,1)` 四处钳制统一 `1..5`
+- **面板不再随倍率缩放**（用户定稿）：撤回 v0.26.33/34 的几何放大——`AbilityCodexPanel`（页签栏/左栏/内容高/行距/窗口外框/初始尺寸）、`DebugPanel`（84 处 `GUILayout.Height/Width/Space`）、`DimensionRealmWindow`（面板/按钮常量）、`PrototypeWindow`（标题/工具条）全部还原为固定像素；`LeftPanelWidth` 回到固定 246
+- **文字换行 + 内容自动让位**：
+  - `DSGUIStylePool.Label` 默认 `wordWrap = true` → 固定宽度列里文字自动换行，不再被裁
+  - 调试面板的行高由 `GUILayout.Height` 改为 **`GUILayout.MinHeight`**（84 处）→ 行随换行后的文字变高，后面的行被自然下推
+  - 超能图鉴页签栏：页签高度改为**按实际显示字号**给（`ScaleFont(字号)`；`5×` 时按两行高度 `2×字号+8`），页签文字允许换行
+- 效果：拉高倍率只放大文字，窗口/面板尺寸不变，超长文案换行并把后续内容挤到下方或空出位置
+- `dotnet build` 0 error（仅既有 2 条 CS0169/CS0414 基线 warning）
 ### v0.26.35 — 修「所有滑块最高只有 1」：用错 NML 字段名 + 用户缓存锁死
 
 - **根因（两层）**：
