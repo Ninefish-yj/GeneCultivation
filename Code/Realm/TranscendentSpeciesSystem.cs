@@ -207,10 +207,27 @@ namespace Code.Realm
                 }
 
                 //  脱离原种族：为登神级创建独立亚种（避免多个登神级共享原种族亚种对象导致种族名反复覆盖）
-                string elementTitle = Code.Realm.TitleSuffixManager.GetElementTitle(actor);
-                string baseName = !string.IsNullOrEmpty(elementTitle) ? elementTitle : actor.getName();
-                string subspeciesName = string.Format(UILocalization.Get("species_descendant"), baseName);
-                DetachSubspecies(actor, subspeciesName);
+                // v0.26.79：亚种名只用「称号/神名」，**不混用、不掺本名**：
+                //   13 阶（超神）→ 东方神名；其余（登神级起）→ 基因称号；两者都空则不改名（保留原版生成名）
+                int transTier = CultivationData.GetRealmTier(actor);
+                string subspeciesTitle = null;
+                if (transTier >= 13)
+                {
+                    try { subspeciesTitle = Code.Realm.RealmMechanics.GetStoredDivineName(actor); } catch (Exception) { }
+                }
+                if (string.IsNullOrEmpty(subspeciesTitle))
+                {
+                    subspeciesTitle = Code.Realm.TitleSuffixManager.GetElementTitle(actor);
+                }
+                if (!string.IsNullOrEmpty(subspeciesTitle))
+                {
+                    string subspeciesName = string.Format(UILocalization.Get("species_descendant"), subspeciesTitle);
+                    DetachSubspecies(actor, subspeciesName);
+                }
+                else
+                {
+                    DSDebug.Verbose($"[GeneCultivation] {Code.Realm.TitleSuffixManager.GetBaseName(actor)} 无称号/神名，亚种名保持原版生成");
+                }
 
                 //  基因序列协调效应：扫描单位基因/特质属性，写入翻倍增量（由 GeneEnergyAttributeApplier 真正应用）
                 string geneticBoost = ScanAndApplyGeneticBoost(actor);
@@ -222,7 +239,7 @@ namespace Code.Realm
                 }
                 catch (System.Exception dsFxEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 登神升华演出失败: " + dsFxEx.Message); }
 
-                DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 突破登神级！脱离原种族成为独立种族（亚种名：{subspeciesName}），授予【完美生命】基因特质（突变分类、不可去除）。基因序列协调效应：{geneticBoost}");
+                DSDebug.Verbose($"[GeneCultivation] {Code.Realm.TitleSuffixManager.GetBaseName(actor)} 突破登神级！脱离原种族成为独立种族（称号：{subspeciesTitle ?? "无"}），授予【完美生命】基因特质（突变分类、不可去除）。基因序列协调效应：{geneticBoost}");
             }
             catch (Exception e)
             {

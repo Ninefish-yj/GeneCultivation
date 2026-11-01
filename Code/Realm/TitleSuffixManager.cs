@@ -431,10 +431,20 @@ namespace Code.Realm
                 {
                     if (sub?.data?.name == null) continue;
                     string raw = sub.data.name;
-                    // 先剥掉尾部的"之裔"，再剥装饰，最后补回
                     string suffix = "";
                     if (raw.EndsWith("之裔")) { suffix = "之裔"; raw = raw.Substring(0, raw.Length - 2); }
-                    string clean = StripOurDecorations(raw);
+                    string clean = null;
+                    // v0.26.79：亚种名应当只含「称号/神名」——旧脏名形如
+                    // "东方神名 · 西方神名 - 本名-超神级"，取 " - " 之前那段作为称号保留
+                    int sep = raw.IndexOf(" - ");
+                    if (sep > 0)
+                    {
+                        string titlePart = raw.Substring(0, sep).Trim();
+                        int dot = titlePart.IndexOf(" · ");
+                        if (dot > 0) titlePart = titlePart.Substring(0, dot).Trim();   // 东西神名混用 → 只留东方名
+                        clean = titlePart;
+                    }
+                    if (string.IsNullOrEmpty(clean)) clean = StripOurDecorations(raw);
                     if (string.IsNullOrEmpty(clean)) continue;
                     string rebuilt = clean + suffix;
                     if (rebuilt != sub.data.name)

@@ -1341,6 +1341,18 @@ namespace Code.Realm
 				// 创建专属亚种承载基因（登神单位基因是单位独有，不能写入共享亚种）
 				Subspecies sp = World.world.subspecies.newSpecies(god.asset, god.current_tile);
 				if (sp == null || sp.nucleus == null) return;
+				// v0.26.79：放置时新建的亚种也用「称号/神名」命名（13阶=东方神名，其余=基因称号；空则保留原版名）
+				try
+				{
+					string subTitle = null;
+					if (CultivationData.GetRealmTier(god) >= 13) subTitle = Code.Realm.RealmMechanics.GetStoredDivineName(god);
+					if (string.IsNullOrEmpty(subTitle)) subTitle = Code.Realm.TitleSuffixManager.GetElementTitle(god);
+					if (!string.IsNullOrEmpty(subTitle))
+					{
+						sp.name = string.Format(UI.UILocalization.Get("species_descendant"), subTitle);
+					}
+				}
+				catch (Exception) { }
 
 				// 清空默认染色体，按快照逐条重建（Chromosome public 构造 + genes 公开列表 + Nucleus.addChromosome/setDirty）
 				sp.nucleus.reset();
