@@ -312,7 +312,7 @@ namespace Code.UI
                     StripResidualWindowComps(inst);
                     // v0.25.65：移除白名单通用剥离（v0.25.64）——克隆源恢复 el 后白名单
                     // 会误删页签布局外壳组件；改用天人精准链（按钮监听清理 + ForcedGeneInput）
-                    StripRaceOnlyBehaviours(inst);
+                    ClearRandomShuffleDebugListeners(inst);
                     StripForcedGeneInput(inst);
                     AlignToContainer(inst);
                     cloneRoot = inst.transform;
@@ -443,13 +443,13 @@ namespace Code.UI
                         // DOTween/SetDirty 抖动中重入布局，是卡死（AppHang）的高风险点；
                         // 标记脏后 Unity 自己的重建只跑一次，等价且安全。
                         UnityEngine.UI.LayoutRebuilder.MarkLayoutForRebuild(rebuildRt);
-                        // v0.25.47（移植天人武道 EnsureMainPanelsActive + ConfigureForTabPanel）：
+                        // v0.25.47：完整激活原版 GeneEditor 渲染链（结构节点/父链/CanvasGroup）：
                         // 1) 激活内部结构节点（_transform_chromosomes/_transform_loci/
                         //    _transform_gene_selector）及父链 + 重置 CanvasGroup（alpha/interactable/
                         //    raycast）——"showGenes OK 但画面白板"的最可能原因：位点画在未激活的
                         //    结构节点里，或节点被 CanvasGroup 隐藏。只 SetActive(editor) 不够。
                         // 2) Canvas.ForceUpdateCanvases() 强制刷新渲染层。
-                        // 3) 内容 preferred 高度 → 容器高度（天人武道 ApplyScrollContentHeight 口径）。
+                        // 3) 内容 preferred 高度 → 容器高度。
                         Transform[] anchors =
                         {
                             _hostedEditor.transform,
@@ -599,7 +599,7 @@ namespace Code.UI
                         if (el == null) continue;
                         if (el.GetComponentInChildren<GeneEditor>(true) != null)
                         {
-                            // v0.25.65：克隆源 = 含 GeneEditor 的 el 整体（对齐天人武道 PreferGeneEditorRoot）——
+                            // v0.25.65：克隆源 = 含 GeneEditor 的 el 整体——
                             // el 含页签布局外壳（VG/fitter/间距容器）。v0.25.63 收窄到 GeneEditor 本体
                             // 丢失外壳 → 内部节点直接对 360 容器裸排 → 布局混乱（用户实测）；
                             // v0.25.57 的"内容根"（向上爬）会爬到 tab 容器带相邻区域（PopulationPyramid）。
@@ -647,7 +647,7 @@ namespace Code.UI
 
         // ---------- 克隆体处理 ----------
 
-        /// <summary>克隆源收窄：从 GeneEditor 向上爬内容根（对照天人武道已验证逻辑）
+        /// <summary>克隆源收窄：从 GeneEditor 向上爬内容根
         /// 遇 Background/ScrollWindow/SubspeciesWindow 停——内容区之外（亚种窗背景/头像）不进克隆体</summary>
         private static Transform ResolveGeneContentRoot(Transform editorTransform)
         {
@@ -718,9 +718,9 @@ namespace Code.UI
             }
         }
 
-        /// <summary>v0.25.65（对齐天人武道 StripRaceOnlyBehaviours）：清理 el 上 random/shuffle/
-        /// debug 按钮的监听——克隆进单位窗后这些按钮无意义且可能触发原版亚种操作</summary>
-        private static void StripRaceOnlyBehaviours(GameObject host)
+        /// <summary>v0.25.65：清理克隆体 el 上 random/shuffle/debug 按钮的监听——
+        /// 克隆进单位窗后这些按钮无意义且可能触发原版亚种操作</summary>
+        private static void ClearRandomShuffleDebugListeners(GameObject host)
         {
             if (host == null) return;
             try
@@ -740,7 +740,7 @@ namespace Code.UI
             catch { }
         }
 
-        /// <summary>v0.25.65（对齐天人武道 StripForeignGeneEditorExtras）：清除 el 内
+        /// <summary>v0.25.65：清除 el 内
         /// ForcedGeneInput（强制基因输入）残留物体——亚种窗专属，单位窗无意义</summary>
         private static void StripForcedGeneInput(GameObject host)
         {

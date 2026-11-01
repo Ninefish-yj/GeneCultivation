@@ -1,7 +1,7 @@
 // ============================================================
 // 境界压制（即时版，v0.18.3 新增）——三系统桥接"战斗实感"B
 //
-//  参考天人武道 MartialRealmSuppressionPatches：getHit 当场结算跨境界压制，
+//  实现：getHit 当场结算跨境界压制，
 //  取代"年度回溯补血"的延迟式实现（玩家感受不到位格鸿沟）。
 //
 //  规则（数值与 CombatRank.GetDamageReduction 对齐，避免两套口径）：
@@ -34,7 +34,7 @@ namespace Code.Combat
             return ResolveGetHit7() ?? ResolveGetHit5();
         }
 
-        // 与天人武道同款签名解析：优先 7 参 getHit（0.51.x），回退 5 参
+        // 签名解析：优先 7 参 getHit（0.51.x），回退 5 参
         private static MethodBase ResolveGetHit7()
         {
             return AccessTools.Method(typeof(Actor), "getHit", new[]

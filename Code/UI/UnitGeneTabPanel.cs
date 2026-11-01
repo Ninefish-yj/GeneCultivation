@@ -175,7 +175,7 @@ namespace Code.UI
             rt.anchoredPosition = Vector2.zero;
             rt.localScale = Vector3.one;
 
-            // v0.25.51：对齐天人武道已验证容器结构（ContentSizeFitter + VerticalLayoutGroup +
+            // v0.25.51：已验证容器结构（ContentSizeFitter + VerticalLayoutGroup +
             // GeneEditorHost 占位元素）。克隆体不再直挂容器——挂占位元素下；VLG 只按占位元素
             // 的高度控高，不触碰克隆体内部布局——避开 v0.25.35"改克隆体高度丢位点"的坑。
             // v0.25.74：占位元素改为**原版 Content 同款 VerticalLayoutGroup**（不再用 CSF）——

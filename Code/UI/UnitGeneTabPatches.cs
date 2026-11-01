@@ -43,7 +43,7 @@ namespace Code.UI
             try { UnitOwnStatsRows.ClearOwnRows(); } catch { } // v0.18.67: 清理模组自建统计行（原版只清 stats_rows）
         }
 
-        /// <summary>同帧同单位去重刷新（与天人武道同款防抖）</summary>
+        /// <summary>同帧同单位去重刷新（防抖）</summary>
         private static void TryRefresh(UnitWindow window)
         {
             try

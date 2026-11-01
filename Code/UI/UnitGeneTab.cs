@@ -1,7 +1,7 @@
 // ============================================================
 // 单位窗·基因页签（v0.18.5 重构）——原版交互深度扩展
 //
-//  参考天人武道 TmShenZangEntryButton/TmShenZangTabPanel：
+//  借原版单位窗页签机制：
 //    - 克隆原版单位窗现有页签按钮（族谱/装备/特质优先），改名插入
 //    - 替换 tab_action 指向自己的内容容器（挂 scroll.transform_content）
 //    - 反射注册进 WindowMetaTabButtonsContainer._tabs 私有列表
@@ -44,8 +44,8 @@ namespace Code.UI
 
         /// <summary>
         /// scroll_window 声明在基类 TabbedWindow（protected）。typeof(UnitWindow).GetField
-        /// 不沿继承链返回非 public 字段（会得 null），必须沿继承链逐级找（天人武道直接
-        /// 访问 window.scroll_window 依赖同程序集可见性，模组必须反射基类字段）。
+        /// 不沿继承链返回非 public 字段（会得 null），必须沿继承链逐级找；
+        /// scroll_window 是 TabbedWindow 的 protected 字段，跨程序集访问必须反射基类。
         /// </summary>
         private static FieldInfo FindScrollWindowField()
         {
@@ -301,7 +301,7 @@ namespace Code.UI
             }
 
             ApplyWorldTip(newTab);
-            ApplyIcon(newTab);
+            ApplyGeneTabIcon(newTab);
             RegisterTab(scroll.tabs, newTab);
             return newTab;
         }
@@ -448,7 +448,7 @@ namespace Code.UI
         {
             if (tab == null || scroll == null) return;
             ResetTabAction(tab, scroll, window);
-            ApplyIcon(tab);
+            ApplyGeneTabIcon(tab);
             RegisterTab(scroll.tabs, tab);
         }
 
@@ -472,7 +472,7 @@ namespace Code.UI
                         if (img == null || img.gameObject == tab.gameObject) continue;
                         if (img.sprite != null && img.sprite.name != null
                             && img.sprite.name.IndexOf("tab_button", StringComparison.OrdinalIgnoreCase) >= 0)
-                            continue; // 跳过页签底板，改子图标（与天人武道 ApplyIcon 同规则）
+                            continue; // 跳过页签底板，改子图标
                         _geneTabIcon = img.sprite;
                         return;
                     }
@@ -483,7 +483,7 @@ namespace Code.UI
         }
 
         /// <summary>把克隆页签的子图标换成原版 Genetics 图标（基因主题语义正确）</summary>
-        private static void ApplyIcon(WindowMetaTab tab)
+        private static void ApplyGeneTabIcon(WindowMetaTab tab)
         {
             if (tab == null) return;
             PrepareGeneTabIcon();

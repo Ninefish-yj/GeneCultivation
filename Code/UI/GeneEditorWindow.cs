@@ -2,7 +2,7 @@
 // 文件: GeneEditorWindow.cs
 // 模组: 基因修炼 (GeneCultivation)
 // 职责: P3 渲染接管——单位基因系统窗口（原版 ScrollWindow 克隆，v0.24.8）
-//  创建方式（对照天人武道 LegacyWindowSuppressor 的原版窗口机制）：
+//  创建方式（借原版窗口机制）：
 //    克隆原版「亚种编辑器」ScrollWindow 预制体 → 实例化到 CanvasMain.transformWindows
 //    → 剥离 SubspeciesWindow 组件（离开亚种上下文防 NRE）→ 隐藏非 Genetics 页签
 //    → 窗口只剩基因系统（原版观感、原版标题栏/关闭/拖动）。
