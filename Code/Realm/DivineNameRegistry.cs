@@ -23,6 +23,7 @@ namespace Code.Realm
 		{
 			public string OwnerName;   // 占用单位名称
 			public int OwnerId;        // 占用单位ID（ActorData.id）
+			public string OwnerUid;    // v0.26.57：占用单位的跨存档 UID（优先于名字/临时 id）
 			public string WorldName;   // 占用时所在世界
 			public long TakenAt;       // 占用时间（Ticks）
 		}
@@ -136,6 +137,7 @@ namespace Code.Realm
 					var a = units[i];
 					if (a == null || !a.isAlive()) continue;
 					if (pEntry.OwnerId != 0 && a.getID() == pEntry.OwnerId) return true;
+					if (!string.IsNullOrEmpty(pEntry.OwnerUid) && Code.Realm.UnitIdentity.GetUid(a) == pEntry.OwnerUid) return true;
 					if (!string.IsNullOrEmpty(pEntry.OwnerName) && a.getName() == pEntry.OwnerName) return true;
 				}
 			}
@@ -152,7 +154,10 @@ namespace Code.Realm
 				{
 					// 同一单位重复登记：幂等放行（读档后单位重新触发登神流程）
 					// v0.18.51：同角色跨存档复刻也放行（圣所放置=同一角色，单位ID会变但名称一致，神名继续独属于该角色）
-					if (existing.OwnerId == ReadActorId(god) || existing.OwnerName == god.getName())
+					string myUid = Code.Realm.UnitIdentity.GetUid(god);
+					if ((!string.IsNullOrEmpty(myUid) && existing.OwnerUid == myUid)
+					    || existing.OwnerId == ReadActorId(god)
+					    || existing.OwnerName == god.getName())
 					{
 						return true;
 					}
@@ -164,6 +169,7 @@ namespace Code.Realm
 						{
 							OwnerName = god.getName(),
 							OwnerId = ReadActorId(god),
+							OwnerUid = Code.Realm.UnitIdentity.EnsureUid(god),
 							WorldName = World.world?.name ?? "Unknown",
 							TakenAt = DateTime.Now.Ticks
 						};
@@ -177,6 +183,7 @@ namespace Code.Realm
 				{
 					OwnerName = god.getName(),
 					OwnerId = ReadActorId(god),
+					OwnerUid = Code.Realm.UnitIdentity.EnsureUid(god),
 					WorldName = World.world?.name ?? "Unknown",
 					TakenAt = DateTime.Now.Ticks
 				};

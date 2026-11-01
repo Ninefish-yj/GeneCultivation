@@ -303,6 +303,8 @@ namespace Code
             // v0.26.55：清理损坏亚种（data 为空 / 种族不存在 / 自定义数据容器损坏）——
             // 这类对象会让原版自动存档在 BaseSystemData.checkInit 里 NRE，必须读档后立刻剔除
             try { Code.Realm.TrueGodManager.RepairBrokenWorldObjects(); } catch { }
+            // v0.26.57：清洗被外部模组写进存档的"展示名"（称号/境界后缀），只保留本名
+            try { Code.Realm.TitleSuffixManager.SanitizeStoredNames(); } catch { }
             DSDebug.Verbose("[基因修炼] 世界加载完成");
         }
 

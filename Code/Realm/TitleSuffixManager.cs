@@ -173,8 +173,9 @@ namespace Code.Realm
                 int tier = CultivationData.GetRealmTier(actor);
                 if (tier <= 0) return baseName; // 未觉醒不添加后缀
 
-                // 展示称号（真神=神名，其余=基因称号）
-                string geneTitle = GetDisplayTitle(actor);
+                // 展示称号（真神=神名，其余=基因称号）；v0.26.57：与境界后缀共用同一个开关——
+                // 与其他模组读名字的冲突无解时，用户可以把装饰整体关掉（存档里本来就只存本名）
+                string geneTitle = Code.Core.GeneCultivationConfig.EnableTitleSuffix ? GetDisplayTitle(actor) : "";
                 // 境界后缀
                 string realmSuffix = Code.Core.GeneCultivationConfig.EnableTitleSuffix ? GetRealmSuffix(tier) : "";
 
@@ -373,6 +374,48 @@ namespace Code.Realm
             return StripOurDecorations(fullName);
         }
 
+        /// <summary>
+        /// v0.26.57：读档后清洗"被外部写进存档的展示名"。
+        /// 场景：其他模组读 getName() 拿到的是展示名（"称号 - 本名-境界名"），若它把该字符串
+        /// setName 写进存档，名字就会被污染并逐次叠加。这里一次性把存档名剥回本名。
+        /// 直接改 ActorData.name（不走 setName，避免递归与额外副作用）。
+        /// </summary>
+        public static int SanitizeStoredNames()
+        {
+            int fixedCount = 0;
+            try
+            {
+                if (World.world?.units == null) return 0;
+                var units = World.world.units.units_only_alive;
+                if (units == null) return 0;
+                for (int i = 0; i < units.Count; i++)
+                {
+                    var actor = units[i];
+                    if (actor == null || !actor.isAlive()) continue;
+                    try
+                    {
+                        var data = ActorDataAccessor.GetData(actor);
+                        if (data?.name == null) continue;
+                        string clean = StripOurDecorations(data.name, actor);
+                        if (!string.IsNullOrEmpty(clean) && clean != data.name)
+                        {
+                            data.name = clean;
+                            fixedCount++;
+                        }
+                    }
+                    catch (Exception) { }
+                }
+                if (fixedCount > 0)
+                {
+                    DSDebug.Warning($"[GeneCultivation] 已清洗 {fixedCount} 个被写入存档的展示名（剥回本名）");
+                }
+            }
+            catch (Exception e)
+            {
+                DSDebug.Verbose("[GeneCultivation] 名字清洗跳过: " + e.Message);
+            }
+            return fixedCount;
+        }
         /// <summary>取单位纯本名（剥掉称号/境界装饰；供列表/统计等需要本名的展示使用，不改存档）（v0.18.57）</summary>
         public static string GetBaseName(Actor actor)
         {

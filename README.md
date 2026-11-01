@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.56**
+- 当前版本：**v0.26.57**
 
 ---
 
@@ -85,6 +85,24 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.57 — 跨存档身份改用 UID（不再以名字为键）+ 名字被外部污染的自动清洗
+
+**为什么要改**：之前跨存档（圣所/回归池/神名占用）全部以「名字」为键。名字会变——称号前缀、境界后缀、其他模组改名、同名单位，全都会让身份漂移。这就是"放出来不是原来那个角色 / 神名登记失败"的根子。
+
+**一、真正的跨存档身份：`ds_uid`**
+- 新增 `Code/Realm/UnitIdentity.cs`：UID 存在 `custom_data_string["ds_uid"]`，**不参与任何展示**，随整档快照/存档一起走
+  - `GetUid` / `EnsureUid` / `SetUid`
+- `TrueGodData.ActorUid`：入圣所/入回归池时记录；放置时 `VerifySpawnedGod` 把 UID 写回新身体 → 身份延续
+- 圣所去重：同 UID 视为同一角色（名字变了也不再生成重复记录）
+- `DivineNameRegistry.DivineNameEntry.OwnerUid`：`Claim` **先比 UID**，再退回 ActorId/名字；回收判定同样认 UID（原占用人只要 UID 还在世界，就不回收）
+- 记录真神名改用 `TitleSuffixManager.GetBaseName(actor)`——只记本名，不记展示装饰
+
+**二、其他模组读 `getName()` 拿到装饰的问题**
+- 我们这边**永远不持久化装饰**（v0.26.56 已修）；但别的模组若把 `getName()` 结果写回存档，名字就会被污染并逐次叠加
+- 新增 `TitleSuffixManager.SanitizeStoredNames()`，挂 `OnWorldLoaded`：读档时把所有单位存档名按"该单位当前称号"精确剥回本名，日志给 `已清洗 N 个被写入存档的展示名`
+- 顺手把**称号前缀**也纳入 `EnableTitleSuffix` 开关（原来只关后缀）：与其他模组彻底冲突时，用户关掉开关即可让名字完全干净（存档本来就是本名）
+
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.56 — 称号/神名重复叠加修复（神名被当名字再拼一次称号）
 
 **回答机制问题**：称号与神名都是**动态展示层**，不写进存档名

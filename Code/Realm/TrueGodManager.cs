@@ -57,6 +57,9 @@ namespace Code.Realm
 
 			// v0.18.96 本世界留痕：念诵降临过的世界名列表（旧存档缺省 null = 无降临记录）
 			public List<string> SummonedWorlds;
+
+			// v0.26.57：跨存档稳定身份（custom_data_string["ds_uid"]）。名字会被称号/改名影响，UID 不会
+			public string ActorUid;
 		}
 
 		/// <summary>
@@ -286,7 +289,11 @@ namespace Code.Realm
 					if (!_initialized) Init();
 
 					// 按名称+起源世界复合键去重（同名不同世界的真神允许共存）
-					var existing = _globalData.TrueGods.FirstOrDefault(g => g.Name == godData.Name && g.OriginWorld == godData.OriginWorld);
+					// v0.26.57：同 UID 视为同一角色（名字可能已被称号/改名影响）
+					var existing = (!string.IsNullOrEmpty(godData.ActorUid)
+						? _globalData.TrueGods.FirstOrDefault(g => g.ActorUid == godData.ActorUid)
+						: null)
+						?? _globalData.TrueGods.FirstOrDefault(g => g.Name == godData.Name && g.OriginWorld == godData.OriginWorld);
 					if (existing != null)
 					{
 						_globalData.TrueGods.Remove(existing);
@@ -316,12 +323,13 @@ namespace Code.Realm
 		private static TrueGodData BuildTrueGodData(Actor actor)
 		{
 			actor.prepareForSave();
-			string godName = actor.getName();
+			string godName = TitleSuffixManager.GetBaseName(actor);   // v0.26.57：只记本名，不记展示装饰
 			string currentWorld = World.world?.name ?? "Unknown";
 
 			var entry = new TrueGodData
 			{
 				Name = godName,
+				ActorUid = UnitIdentity.EnsureUid(actor),   // v0.26.57：记录稳定身份
 				Race = ReadAssetId(actor) ?? "Unknown",
 				RealmTier = CultivationData.GetRealmTier(actor),
 				DivineName = ReadDivineName(actor, "divine_name"),
@@ -812,6 +820,9 @@ namespace Code.Realm
 				try { hasProto = Code.Realm.Prototype.PrototypeRegistry.HasPrototype(god); } catch (Exception) { }
 
 				try { if (!CultivationData.IsAwakened(god)) CultivationData.SetAwakened(god, true); } catch (Exception) { }
+
+				// v0.26.57：把记录的 UID 写回放置出来的单位（身份延续，名字怎么变都不影响）
+				if (!string.IsNullOrEmpty(godData.ActorUid)) UnitIdentity.SetUid(god, godData.ActorUid);
 
 				int afterTier = CultivationData.GetRealmTier(god);
 				DSDebug.Verbose($"[真神放置] {godData.Name} 记录阶级={godData.RealmTier} 放置前阶级={beforeTier} 修正后阶级={afterTier} 基因={geneCount} 基因组={(hasGenome ? "有" : "无")} 超能={(hasProto ? "有" : "无")}");
