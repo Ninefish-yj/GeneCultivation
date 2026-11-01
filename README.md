@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.77**
+- 当前版本：**v0.26.78**
 
 ---
 
@@ -85,6 +85,16 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.78 — 日志去噪：不再 `[GeneCultivation] [GeneCultivation]`，状态诊断降级
+
+- **截图问题**：`[GeneCultivation] [GeneCultivation] 状态可能未生效(id无效或延迟生效): stunned@镇宇天王 · 镇宇之神 - Meow Meoow-超神级`
+- 两个毛病：
+  1. **前缀重复**：`DSDebug` 自己在消息前加 `[GeneCultivation] `，而消息文本里也手写了 `[GeneCultivation] ` → 双份
+  2. **用了展示名**：`actor.getName()` 带神名与境界后缀，日志里一长串；且 `addStatusEffect` 的回读常延迟一帧，这条 Warning 属于**误报刷屏**
+- 修法
+  1. `DSDebug` 新增 `Prefix(message)`：消息已带 `[GeneCultivation]` 前缀就不再重复（`Log/Warning/Error` 三路统一）
+  2. 状态诊断改用 `TitleSuffixManager.GetBaseName(actor)`，并**从 Warning 降为 Verbose**（默认不显示，需要时开详细日志）
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.77 — 修亚种名被展示名污染（「神名 - 本名-超神级之裔」）
 
 - **截图问题**：`选定的亚种：镇宇天王 · 镇宇之神 - Meow Meooww-超神级之裔`

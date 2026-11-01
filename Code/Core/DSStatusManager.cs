@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 
 using UnityEngine;
 using Code.Data;
@@ -60,7 +60,8 @@ namespace Code.Core
                 bool applied = false;
                 try { applied = actor.hasStatus(statusId); } catch { }
                 if (!applied)
-                    DSDebug.Warning($"[GeneCultivation] 状态可能未生效(id无效或延迟生效): {statusId}@{actor.getName()}");
+                    // v0.26.78：用本名（getName 是展示名）+ 降为 Verbose——addStatusEffect 的回读可能延迟一帧，不该刷 Warning
+                    DSDebug.Verbose($"状态可能未生效(id无效或延迟生效): {statusId}@{Code.Realm.TitleSuffixManager.GetBaseName(actor)}");
             }
             catch (System.Exception e)
             {

@@ -122,11 +122,18 @@ namespace Code.Core
         }
 
         /// <summary>输出详细调试日志（仅在GeneCultivationConfig.EnableVerboseLog=true时输出）</summary>
+        /// <summary>v0.26.78：消息里已经自带 [GeneCultivation] 前缀时不再重复加，避免 "[GeneCultivation] [GeneCultivation] …"</summary>
+        private static string Prefix(string message)
+        {
+            if (string.IsNullOrEmpty(message)) return "[GeneCultivation] ";
+            return message.StartsWith("[GeneCultivation]") ? "" : "[GeneCultivation] ";
+        }
+
         public static void Verbose(string message)
         {
             if (GeneCultivationConfig.EnableVerboseLog)
             {
-                Debug.Log("[GeneCultivation] " + message);
+                Debug.Log(Prefix(message) + message);
                 // WriteToFile("VERBOSE", message);
             }
         }
@@ -136,14 +143,14 @@ namespace Code.Core
         /// <summary>输出警告日志（始终输出）</summary>
         public static void Warning(string message)
         {
-            Debug.LogWarning("[GeneCultivation] " + message);
+            Debug.LogWarning(Prefix(message) + message);
             // WriteToFile("WARNING", message);
         }
 
         /// <summary>输出错误日志（始终输出）</summary>
         public static void Error(string message)
         {
-            Debug.LogError("[GeneCultivation] " + message);
+            Debug.LogError(Prefix(message) + message);
             // WriteToFile("ERROR", message);
         }
 
