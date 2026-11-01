@@ -304,7 +304,7 @@ namespace Code.UI
             Rect titleRect = new Rect(0f, 0f, Screen.width, TITLE_HEIGHT);
             GUI.DrawTexture(titleRect, _titleBgTex);
             GUI.color = DSUITheme.TitleText;
-            GUI.Label(new Rect(16f, 12f, Screen.width - 160f, 32f), GetTitleText(), _titleStyle);
+            Code.UI.DSUIText.Draw(new Rect(16f, 12f, Screen.width - 160f, 32f), GetTitleText(), _titleStyle);
             GUI.color = Color.white;
 
             // 关闭按钮
@@ -332,7 +332,7 @@ namespace Code.UI
 
             // 底部状态栏
             GUI.color = DSUITheme.SecondaryText;
-            GUI.Label(new Rect(16f, Screen.height - 30f, Screen.width - 32f, 24f),
+            Code.UI.DSUIText.Draw(new Rect(16f, Screen.height - 30f, Screen.width - 32f, 24f),
                 GetBottomStatus(), _infoStyle);
             GUI.color = Color.white;
 
@@ -442,7 +442,7 @@ namespace Code.UI
             if (PrototypeRegistry.GetForActor(_selectedActor) == null)
             {
                 GUI.color = DSUITheme.SecondaryText;
-                GUI.Label(new Rect(16f, Screen.height - 60f, Screen.width - 32f, 24f),
+                Code.UI.DSUIText.Draw(new Rect(16f, Screen.height - 60f, Screen.width - 32f, 24f),
                     GetText("proto_awaken_hint", "尚未觉醒超能，觉醒时将根据原版基因定相超能。"), _infoStyle);
                 GUI.color = Color.white;
             }
@@ -943,20 +943,19 @@ namespace Code.UI
                 GUI.color = tierColor;
                 GUI.DrawTexture(new Rect(x + w - 210f, y, 56f, 22f), _badgeRoundedTex != null ? _badgeRoundedTex : Texture2D.whiteTexture);
                 GUI.color = Color.white;
-                GUI.Label(new Rect(x + w - 210f, y, 56f, 22f), TierNameText(tier), _badgeStyle);
+                Code.UI.DSUIText.Draw(new Rect(x + w - 210f, y, 56f, 22f), TierNameText(tier), _badgeStyle);
                 GUI.color = Color.white;
                 DrawTagBadge(new Rect(x + w - 150f, y, 66f, 22f), def.MainTag, 1f);
                 DrawTagBadge(new Rect(x + w - 78f, y, 66f, 22f), def.SubTag, 1f);
 
                 y += 30f;
                 GUI.color = DSUITheme.BodyText;
-                Code.UI.DSUIText.Draw(new Rect(x, y, w, 48f), def.DescZh, _descStyle);
+                y += Code.UI.DSUIText.Draw(new Rect(x, y, w, 48f), def.DescZh, _descStyle) + 8f;
                 GUI.color = Color.white;
 
-                y += 56f;
                 GUI.color = DSUITheme.SecondaryText;
-                GUI.Label(new Rect(x, y, w, 22f),
-                    GetText("proto_category_line", "分类：") + def.Category + " → " + def.SubCategory, _infoStyle);
+                y += Code.UI.DSUIText.Draw(new Rect(x, y, w, 22f),
+                    GetText("proto_category_line", "分类：") + def.Category + " → " + def.SubCategory, _infoStyle) + 6f;
                 GUI.color = Color.white;
 
                 // 来源 · 进化链（God 视角：天生觉醒 vs 后天进阶；进化目标=该超能家族内上级）
@@ -970,7 +969,7 @@ namespace Code.UI
                         ? GetText("proto_origin_evolved", "进阶×{0}").Replace("{0}", PrototypeEvolution.GetEvolveCount(_selectedActor).ToString())
                         : GetText("proto_origin_awakened", "觉醒");
                     GUI.color = evolved ? new Color(0.72f, 0.60f, 1f, 1f) : new Color(0.55f, 0.80f, 1f, 1f);
-                    GUI.Label(new Rect(x, y, 100f, 22f), GetText("proto_origin_label", "来源: ") + originText, _infoStyle);
+                    Code.UI.DSUIText.Draw(new Rect(x, y, 100f, 22f), GetText("proto_origin_label", "来源: ") + originText, _infoStyle);
                     GUI.color = Color.white;
                 }
                 var evolveTarget = PrototypeEvolution.GetEvolveTarget(def);
@@ -981,7 +980,7 @@ namespace Code.UI
                 else
                     evoText = GetText("proto_evolve_peak", "已达{0}顶点").Replace("{0}", TierNameText(tier));
                 GUI.color = new Color(0.95f, 0.70f, 0.45f, 1f);
-                GUI.Label(new Rect(x + (isOwn ? 102f : 0f), y, w - (isOwn ? 102f : 0f), 22f), evoText, _infoStyle);
+                Code.UI.DSUIText.Draw(new Rect(x + (isOwn ? 102f : 0f), y, w - (isOwn ? 102f : 0f), 22f), evoText, _infoStyle);
                 GUI.color = Color.white;
 
                 // 亲和数值（三桥联动证据：原版基因 → 染色体/标签亲和）
@@ -990,7 +989,7 @@ namespace Code.UI
                 float subAff = GeneAffinityBridge.GetTagAffinity(_selectedActor, def.SubTag);
                 float chromoAff = GeneAffinityBridge.GetChromosomeAffinity(_selectedActor, def.ChromosomePreference);
                 GUI.color = DSUITheme.SecondaryText;
-                GUI.Label(new Rect(x, y, w, 22f),
+                Code.UI.DSUIText.Draw(new Rect(x, y, w, 22f),
                     GetText("proto_affinity_line",
                         "标签亲和  {0} {1:F1} / {2} {3:F1}   染色体 {4} {5:F1}")
                     .Replace("{0}", PrototypeTags.GetName(def.MainTag)).Replace("{1:F1}", mainAff.ToString("F1"))
@@ -1009,7 +1008,7 @@ namespace Code.UI
                 float fill = Mathf.Clamp01(chromoAff / 8f) * barW;
                 GUI.DrawTexture(new Rect(x, y, fill, barH), Texture2D.whiteTexture);
                 GUI.color = DSUITheme.SecondaryText;
-                GUI.Label(new Rect(x, y + 14f, w, 18f),
+                Code.UI.DSUIText.Draw(new Rect(x, y + 14f, w, 18f),
                     GetChromosomeName(def.ChromosomePreference) + GetText("proto_chromo_line", "染色体亲和 ") + chromoAff.ToString("F1") + "/8",
                     _tagStyle);
                 GUI.color = Color.white;
@@ -1025,7 +1024,7 @@ namespace Code.UI
                 {
                     string sourceText = GetText("proto_sources_line", "原版基因支撑: ") + string.Join(" / ", feedingKeywords.ToArray());
                     GUI.color = new Color(0.6f, 0.9f, 0.75f);
-                    GUI.Label(new Rect(x, y, w, 18f), sourceText, _tagStyle);
+                    Code.UI.DSUIText.Draw(new Rect(x, y, w, 18f), sourceText, _tagStyle);
                     GUI.color = Color.white;
                 }
             }

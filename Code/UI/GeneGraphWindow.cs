@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Code.Core;
 using System.Collections.Generic;
 using Code.UI;
@@ -212,7 +212,7 @@ namespace Code.UI
 			// 标题栏
 			GUI.DrawTexture(titleRect, _titleBgTex);
 			GUI.color = DSUITheme.TitleText;
-			GUI.Label(new Rect(titleRect.x + 12, titleRect.y + 8, titleRect.width - 60, 24),
+			Code.UI.DSUIText.Draw(new Rect(titleRect.x + 12, titleRect.y + 8, titleRect.width - 60, 24),
 				GetTitleText(), DSGUIStylePool.Label(15, FontStyle.Bold));
 			GUI.color = Color.white;
 
@@ -554,18 +554,18 @@ namespace Code.UI
 				}
 
 				GUI.color = isUnlocked ? categoryColor : new Color(categoryColor.r * 0.4f, categoryColor.g * 0.4f, categoryColor.b * 0.4f, 0.6f);
-				GUI.Label(new Rect(elementRect.x + 6, elementRect.y + 6, 32, 32), elem.Symbol, DSGUIStylePool.Label(20, FontStyle.Bold, false, TextAnchor.MiddleCenter));
+				Code.UI.DSUIText.Draw(new Rect(elementRect.x + 6, elementRect.y + 6, 32, 32), elem.Symbol, DSGUIStylePool.Label(20, FontStyle.Bold, false, TextAnchor.MiddleCenter));
 				GUI.color = Color.white;
 
 				GUI.color = isUnlocked ? Color.white : new Color(0.6f, 0.6f, 0.6f, 0.8f);
 				string nameText = elem.NameZh + " / " + elem.NameEn;
 				if (nameText.Length > 16) nameText = nameText.Substring(0, 16) + "...";
-				GUI.Label(new Rect(elementRect.x + 42, elementRect.y + 4, elementRect.width - 100, 18), nameText, DSGUIStylePool.Label(11, FontStyle.Bold));
+				Code.UI.DSUIText.Draw(new Rect(elementRect.x + 42, elementRect.y + 4, elementRect.width - 100, 18), nameText, DSGUIStylePool.Label(11, FontStyle.Bold));
 
 				string desc = UILocalization.CurrentLanguage == "en" ? elem.DescEn : elem.DescZh;
 				if (desc.Length > 30) desc = desc.Substring(0, 30) + "...";
 				GUI.color = isUnlocked ? new Color(0.8f, 0.8f, 0.8f) : new Color(0.5f, 0.5f, 0.5f, 0.7f);
-				GUI.Label(new Rect(elementRect.x + 42, elementRect.y + 22, elementRect.width - 100, 16), desc, DSGUIStylePool.Label(9));
+				Code.UI.DSUIText.Draw(new Rect(elementRect.x + 42, elementRect.y + 22, elementRect.width - 100, 16), desc, DSGUIStylePool.Label(9));
 				GUI.color = Color.white;
 
 				Rect statusRect = new Rect(elementRect.xMax - 55, elementRect.y + 12, 50, 18);

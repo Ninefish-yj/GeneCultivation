@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.37**
+- 当前版本：**v0.26.38**
 
 ---
 
@@ -85,6 +85,16 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.38 — 全部绝对坐标文字改为实测高度（含游标下推）
+
+- **全量替换**：`AbilityCodexPanel` / `PrototypeWindow` / `DimensionRealmWindow` / `DebugPanel` / `GeneGraphWindow` 里所有 `GUI.Label(new Rect(...))` 改为 `Code.UI.DSUIText.Draw(...)`（2 + 10 + 23 + 1 + 4 = 40 处）——任何绝对坐标文本都会按实测换行高度绘制，**不再出现裁字**
+- **游标下推**（后续内容真的会被挤下去，而不是叠上来）：
+  - 维度空间·左栏信息 5 行：`contentY += Draw(...) + 4f` 逐行推进
+  - 维度空间·两侧单位列表：每行按 `max(52, 5 + 名称实测高 + 4 + 副标题实测高 + 8)` 定行高，`listY += 行高 + 6f`；滚动内容高度估算同步按字体倍率放大（`rowEst = 58 × 倍率`）
+  - 超能树·详情卡：描述行与「分类」行改为 `y += Draw(...) + 8f / + 6f`，其后的来源/进化/亲和等行自动顺延
+  - 超能图鉴 tooltip：高度 = 实测换行高 + 10
+- `DSUIText.Height` 内部临时开启 `wordWrap` 量高再还原，不影响共享样式
+- `dotnet build` 0 error（仅既有 2 条 CS0169/CS0414 基线 warning）
 ### v0.26.37 — 绝对坐标文字改成"先量后画"（换行不再被裁，卡片自己长高）
 
 - **新增** `Code/UI/DSUIText.cs`：`Height(text, style, width)` 量出该宽度下换行后的真实高度；`Draw(rect, text, style)` 按实测高度绘制并返回占用高度——绝对坐标布局也能"自动空出位置"

@@ -237,7 +237,7 @@ public class AbilityCodexPanel : MonoBehaviour
 			GUI.DrawTexture(_windowRect, DSUITheme.WindowBgTexture);
 			GUI.DrawTexture(titleRect, DSUITheme.TitleBarBgTexture);
 			GUI.color = DSUITheme.TitleText;
-			GUI.Label(new Rect(titleRect.x + 12f, titleRect.y + 7f, titleRect.width - 60f, 22f), UILocalization.Get("panel_title"), DSGUIStylePool.Label(16, FontStyle.Bold));
+			Code.UI.DSUIText.Draw(new Rect(titleRect.x + 12f, titleRect.y + 7f, titleRect.width - 60f, 22f), UILocalization.Get("panel_title"), DSGUIStylePool.Label(16, FontStyle.Bold));
 			GUI.color = Color.white;
 			GUI.color = new Color(0.9f, 0.3f, 0.3f);
 			if (GUI.Button(closeRect, "×", DSGUIStylePool.Button(18, FontStyle.Bold)))
@@ -291,7 +291,7 @@ public class AbilityCodexPanel : MonoBehaviour
 				GUI.DrawTexture(new Rect(num5, num6, 1f, num4), (Texture)(object)Texture2D.whiteTexture);
 				GUI.DrawTexture(new Rect(num5 + num3 - 1f, num6, 1f, num4), (Texture)(object)Texture2D.whiteTexture);
 				GUI.color = DSUITheme.BodyText;
-				GUI.Label(new Rect(num5 + 8f, num6 + 5f, num3 - 16f, num4 - 10f), tooltip);
+				Code.UI.DSUIText.Draw(new Rect(num5 + 8f, num6 + 5f, num3 - 16f, num4 - 10f), tooltip, GUI.skin.label);
 				GUI.color = Color.white;
 			}
 			DrawResizeHandle();
