@@ -134,7 +134,11 @@ public class AbilityCodexPanel : MonoBehaviour
 	/// <summary>把逻辑像素按倍率放大</summary>
 
 	private float LeftPanelWidth => 246f;
-	private float ContentHeight => Mathf.Max(200f, (_windowRect).height - 130f);
+	// v0.26.46：标题栏/页签栏实际占高（内容区高度按它反算，避免超出 Area 被裁）
+	private float _titleBarH = 30f;
+	private float _tabH = 30f;
+	private Vector2 _leftScroll = Vector2.zero;
+	private float ContentHeight => Mathf.Max(120f, (_windowRect).height - _titleBarH - _tabH - SpacingSmall * 2f - 18f);
 
 	private float SpacingSmall => Mathf.Max(6f, (float)_currentFontSize * 0.4f);
 
@@ -225,6 +229,7 @@ public class AbilityCodexPanel : MonoBehaviour
 			GUIStyle titleStyle = DSGUIStylePool.Label(16, FontStyle.Bold);
 			float titleTextH = Code.UI.DSUIText.Height(UILocalization.Get("panel_title"), titleStyle, _windowRect.width - 60f);   // v0.26.44：量高宽度与绘制宽度保持一致
 			float titleBarH = Mathf.Max(30f, titleTextH + 14f);
+			_titleBarH = titleBarH;
 			Rect titleRect = new Rect(_windowRect.x, _windowRect.y, _windowRect.width, titleBarH);
 			Rect closeRect = new Rect(_windowRect.xMax - Mathf.Max(44f, titleBarH + 14f), _windowRect.y + 1f, Mathf.Max(40f, titleBarH - 4f), titleBarH - 2f);
 			// 拖动：MouseDrag/MouseUp 在绘制前处理（不影响控件）
@@ -401,6 +406,7 @@ public class AbilityCodexPanel : MonoBehaviour
 			tabLabelMaxH = Mathf.Max(tabLabelMaxH, Code.UI.DSUIText.Height(tn, tabStyleProbe, tabW - 6f));
 		}
 		int tabHeight = Mathf.RoundToInt(Mathf.Max(_currentFontSize + 14f, tabLabelMaxH + 8f));
+		_tabH = tabHeight;
 
 
 		GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
@@ -434,8 +440,12 @@ public class AbilityCodexPanel : MonoBehaviour
 			// 点击检测（左键按下即切换）
 			if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && tabRect.Contains(Event.current.mousePosition))
 			{
-				_currentTab = tabId;
-				_genericScroll = Vector2.zero;
+				if (_currentTab != tabId)
+				{
+					_currentTab = tabId;
+					_genericScroll = Vector2.zero;   // v0.26.46：切页签重置滚动，避免顶部文字被上一次滚动位置截掉
+					_leftScroll = Vector2.zero;
+				}
 				Event.current.Use();
 			}
 
@@ -478,7 +488,10 @@ public class AbilityCodexPanel : MonoBehaviour
 	private void DrawLeftInfoPanel()
 	{
 		GUILayout.BeginVertical((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Width(LeftPanelWidth) });
-		GUILayout.BeginVertical("box", (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Width(LeftPanelWidth) });
+		// v0.26.46：左栏内容可能超出可见高度（大字），包一层滚动，不再被 Area 裁掉
+		_leftScroll = GUILayout.BeginScrollView(_leftScroll,
+			(GUILayoutOption[])(object)new GUILayoutOption[2] { GUILayout.Width(LeftPanelWidth), GUILayout.Height(ContentHeight) });
+		GUILayout.BeginVertical("box", (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
 		DSGUIHelper.Title(UILocalization.Get(TabKeys[(int)_currentTab]), _currentFontSize + 1);
 		DSGUIHelper.Separator();
 		switch (_currentTab)
@@ -564,6 +577,7 @@ public class AbilityCodexPanel : MonoBehaviour
 			break;
 		}
 		GUILayout.EndVertical();
+		GUILayout.EndScrollView();
 		GUILayout.EndVertical();
 	}
 
