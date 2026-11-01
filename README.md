@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.52**
+- 当前版本：**v0.26.53**
 
 ---
 
@@ -85,6 +85,23 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.53 — 清掉「境界建筑」残留 + 修 13 阶放置「不是原来那个角色」
+
+**一、境界建筑残留清理**
+- `AbilityCodexPanel.OnUpdate`：删掉「建筑放置模式处理」整段（其中只有一行 `getMousePos()` 还有效，其余全被注释）、删掉「旧境界建筑王国迁移」注释
+- `AbilityCodexPanel.OnGUI`：删掉注释掉的 `BuildPlacementMode.OnGUI()`
+- `AnnualTickManager`：删掉注释掉的 `RealmBuildings.OnAnnualTick()`
+- `AbilityCodexPowerTab`：删掉整段注释掉的 `ToggleBuildMode()`（21 行）
+- 确认全仓已无 `BuildPlacementMode` / `RealmBuildings` 引用（对应文件此前已删）
+
+**二、13 阶跨存档放置「出来的不是原来那个角色」**
+- 定位到 `TrueGodManager.RestoreFullSnapshot`：放置时把当年那份 `ActorData` 直接 `units.loadObject(data)` 注入新世界，但 `ActorData` 里一堆 **长 id 引用**（army / plot / religion / family / lover / best_friend / civ_kingdom / city / subspecies）都是**原存档的 id**；`loadObject` 会拿这些 id 去**新世界**里查表 → 查到的是别的对象（或查不到就退回默认外观）→ 于是"人是对的存档数据，长相/归属却变了"
+- 修复：
+  1. 注入前把所有**跨存档外来引用**一律重置为 `-1`（军队/阵列/宗教/家族/情人/挚友/王国），城只在"新世界里确实存在"时才保留
+  2. **亚种快照缺失**时（老记录/快照损坏）旧 `subspecies` id 会解析成新世界的另一个亚种 → 清空并回退到记录里的种族 `Race`；若 `asset_id` 在当前世界不存在也回退
+  3. 注入后打一条 Verbose：`快照种族=… 亚种快照=… → 实得种族=… 亚种=… 皮肤=…`，可判断到底哪一步掉的数据
+- 若仍出现"不是原来那个角色"，把日志里那几行 `[真神恢复]` 发我：能区分是「快照本身没有亚种数据（老记录）」还是「种族/亚种 id 在新世界不存在」
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.52 — 统计页签移除「🏗️ 境界建筑」区块
 
 - 该区块实际是**空壳**：标题下面整段建造逻辑早就被注释掉，只剩一次 O(全图单位) 的"找最强建造者"遍历，遍历结果也没被使用（每次打开统计页签都在白跑一遍）

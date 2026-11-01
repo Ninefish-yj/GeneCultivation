@@ -311,7 +311,6 @@ namespace Code.Core
                 Realm.RealmAbilities.OnAnnualTick();
                 Realm.RealmMechanics.OnAnnualTick(); // 基因化身回收 + 神眷清理
                 if (Code.Core.GeneCultivationConfig.EnableRealmEvents) Realm.RealmEvents.OnAnnualTick();
-//                 if (Code.Core.GeneCultivationConfig.EnableRealmBuildings) Realm.RealmBuildings.OnAnnualTick();
 
                 // 步骤10.55：领域系统年度脉冲（对所有活跃超能者触发领域效果）
                 try

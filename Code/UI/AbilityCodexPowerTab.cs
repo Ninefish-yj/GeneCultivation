@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 
 using System.Collections.Generic;
 using Code.Core;
@@ -185,27 +185,6 @@ namespace Code.UI
             }
         }
 
-        /// <summary>切换维度空间面板显示（不需要选中单位，直接打开宏观维度空间）</summary>
-        // /// <summary>切换建筑放置模式</summary>
-        // private static void ToggleBuildMode()
-        // {
-        //     if (BuildPlacementMode.IsActive)
-        //     {
-        //         BuildPlacementMode.Stop();
-        //     }
-        //     else
-        //     {
-        //         Actor selected = null;
-        //         var field = typeof(World).GetField("selected_actor", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
-        //         if (field != null) selected = field.GetValue(World.world) as Actor;
-        //         if (selected == null || !selected.isAlive())
-        //         {
-        //             DSDebug.Warning("[GeneCultivation] 请先选中一个单位");
-        //             return;
-        //         }
-        //         BuildPlacementMode.Start(selected);
-        //     }
-        // }
 
         private static void ToggleDimensionSpace()
         {

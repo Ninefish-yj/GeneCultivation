@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using System.Collections.Generic;
@@ -841,9 +841,57 @@ namespace Code.Realm
 				data.transportID = -1;
 				data.x = tile.pos.x;
 				data.y = tile.pos.y;
+
+				// v0.26.53：跨存档外来引用一律清空——旧 id 在新世界里可能指向别的对象（阵列/宗教/家族/情人/军队），
+				// 这是"放置出来的不是原来那个角色"（换脸/换种族/挂到别人名下）的主要来源之一
+				data.army = -1;
+				data.plot = -1;
+				data.religion = -1;
+				data.family = -1;
+				data.lover = -1;
+				data.best_friend_id = -1;
+				data.civ_kingdom_id = -1;
+
+				// v0.26.53：亚种快照缺失时，旧 subspecies id 在新世界会解析成"别的亚种"（外观完全变人）→ 清掉并回退到记录种族
+				if (subspeciesData == null)
+				{
+					data.subspecies = -1;
+					try
+					{
+						if (!string.IsNullOrEmpty(godData.Race) && AssetManager.actor_library.get(godData.Race) != null)
+							data.asset_id = godData.Race;
+					}
+					catch { }
+					DSDebug.Warning($"[真神恢复] {godData.Name} 缺少亚种快照，已清空外来亚种引用并回退种族 {data.asset_id}");
+				}
+				else if (!string.IsNullOrEmpty(data.asset_id))
+				{
+					try
+					{
+						if (AssetManager.actor_library.get(data.asset_id) == null)
+						{
+							DSDebug.Warning($"[真神恢复] {godData.Name} 的种族 {data.asset_id} 在当前世界不存在，回退 {godData.Race}");
+							if (!string.IsNullOrEmpty(godData.Race) && AssetManager.actor_library.get(godData.Race) != null)
+								data.asset_id = godData.Race;
+						}
+					}
+					catch { }
+				}
+
 				World.world.units.loadObject(data);
 
-				return GetActorById(data.id);
+				Actor restored = GetActorById(data.id);
+				try
+				{
+					if (restored != null)
+					{
+						string gotAsset = ReadAssetId(restored) ?? "?";
+						string gotSub = restored.subspecies != null ? (restored.subspecies.data?.species_id ?? "?") : "none";
+						DSDebug.Verbose($"[真神恢复] {godData.Name} 快照种族={data.asset_id} 亚种快照={(subspeciesData != null ? (subspeciesData.species_id ?? "?") : "null")} → 实得种族={gotAsset} 亚种={gotSub} 皮肤={restored.subspecies?.data?.skin_id ?? -1}");
+					}
+				}
+				catch { }
+				return restored;
 			}
 			catch (Exception e)
 			{

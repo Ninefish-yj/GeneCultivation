@@ -169,20 +169,6 @@ public class AbilityCodexPanel : MonoBehaviour
 		// 维度空间快捷键检测（Shift+B，原在ModClass.Update中但BasicMod非MonoBehaviour不执行）
 		try { Code.UI.DimensionRealmWindow.CheckHotkey(); } catch { }
 
-		// 建筑放置模式处理
-		try
-		{
-// 			Code.UI.BuildPlacementMode.HandleKey();
-// 			if (Code.UI.BuildPlacementMode.IsActive && Input.GetMouseButtonDown(0))
-			{
-				Vector2 mousePos = World.world.getMousePos();
-// 				Code.UI.BuildPlacementMode.HandleMouseClick(new Vector3(mousePos.x, 0, mousePos.y));
-			}
-		}
-		catch { }
-
-		// 旧境界建筑王国一次性迁移（读档后首次tick执行，消除小地图图标渲染空引用）
-// 		try { Code.Realm.RealmBuildings.MigrateLegacyBuildingKingdoms(); } catch { }
 		if (_statusTimer > 0f)
 		{
 			_statusTimer -= Time.deltaTime;
@@ -195,9 +181,6 @@ public class AbilityCodexPanel : MonoBehaviour
 
 	private void OnGUI()
 	{
-		// 建筑放置模式OnGUI
-// 		try { Code.UI.BuildPlacementMode.OnGUI(); } catch { }
-
 		if (_visible != _wasVisible)
 		{
 			if (_visible)
