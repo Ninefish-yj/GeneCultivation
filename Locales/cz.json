@@ -2763,5 +2763,6 @@
   "gene_mech_summon_desc": "MCH-11 召：召唤之环的显现。",
   "gene_mech_domain_name": "域",
   "gene_mech_domain_desc": "MCH-12 域：领域光圈的显现。",
-  "gene_epigraph": "与生俱来的无限力量，\n被《超能协定》桎梏的十三阶秩序，\n基因！仿佛一场深埋血脉的顽疾，永远渴望无限生长"
+  "gene_epigraph": "与生俱来的无限力量，\n被《超能协定》桎梏的十三阶秩序，\n基因！仿佛一场深埋血脉的顽疾，永远渴望无限生长",
+  "debug_awaken_cap": "觉醒占比上限"
 }

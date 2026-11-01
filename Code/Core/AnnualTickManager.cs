@@ -959,6 +959,15 @@ namespace Code.Core
                 return;
             }
 
+            // v0.26.31：人口占比软上限——觉醒者达到 MaxAwakenedRatio 就停止自动觉醒，人口增长后再按比例补
+            int capTotal, capAwakened;
+            CountCultivablePopulation(out capTotal, out capAwakened);
+            if (AwakenCapReached(capTotal, capAwakened))
+            {
+                DSDebug.Verbose("[GeneCultivation] 觉醒人口到达上限（" + capAwakened + "/" + capTotal +                     "，上限 " + (Code.Core.GeneCultivationConfig.MaxAwakenedRatio * 100f).ToString("F0") + "%），本年度跳过凡人觉醒");
+                return;
+            }
+
             int checkedCount = 0;
             int awakenedCount = 0;
             int maxCheckPerYear = 2000; // 每年最多检查2000个凡人，让更多超能者产生
@@ -997,7 +1006,9 @@ namespace Code.Core
                             {
                                 RegisterCultivator(actor);
                                 awakenedCount++;
+                                capAwakened++;   // v0.26.31：随觉醒推进实时判断占比，避免单年冲过上限
                             }
+                            if (AwakenCapReached(capTotal, capAwakened)) break;   // 达标即止（本年度不再觉醒）
                         }
                     }
                     catch (Exception e)
@@ -1019,6 +1030,44 @@ namespace Code.Core
             DSDebug.Verbose($"凡人觉醒结算: 总单位={totalUnits}, 抽样检查={checkedCount}, 觉醒成功={awakenedCount}, 错误={errorCount}, 觉醒概率={CultivationConfig.MortalAwakenChance}");
         }
 
+        /// <summary>v0.26.31：统计"可修炼人口"与其中已觉醒者（觉醒占比软上限的分子/分母）</summary>
+        private static void CountCultivablePopulation(out int total, out int awakened)
+        {
+            total = 0;
+            awakened = 0;
+            try
+            {
+                var aliveUnits = (World.world != null && World.world.units != null) ? World.world.units.units_only_alive : null;
+                if (aliveUnits == null) return;
+                foreach (var actor in aliveUnits)
+                {
+                    if (actor == null || !actor.isAlive()) continue;
+                    if (!IsCultivableUnit(actor)) continue;
+                    total++;
+                    if (CultivationData.IsAscended(actor)) awakened++;
+                }
+            }
+            catch (Exception e)
+            {
+                DSDebug.Verbose("[GeneCultivation] 觉醒人口统计失败: " + e.Message);
+            }
+        }
+
+        /// <summary>与 RealmJudge.CanAwaken 同口径（不看境界）：智人；或开启动物觉醒时的动物</summary>
+        private static bool IsCultivableUnit(Actor actor)
+        {
+            if (actor.isSapient()) return true;
+            if (actor.isAnimal()) return Code.Core.GeneCultivationConfig.EnableAnimalAwakening;
+            return false;
+        }
+
+        /// <summary>v0.26.31：是否已达觉醒人口占比上限（MaxAwakenedRatio ≤ 0 视为不限制）</summary>
+        private static bool AwakenCapReached(int total, int awakened)
+        {
+            float cap = Code.Core.GeneCultivationConfig.MaxAwakenedRatio;
+            if (cap <= 0f || total <= 0) return false;
+            return (float)awakened / total >= cap;
+        }
         /// <summary>单个凡人觉醒检查（年龄增长时调用，补漏全局抽样）</summary>
         private static void TryAwakenSingleMortal(Actor actor)
         {
@@ -1026,6 +1075,11 @@ namespace Code.Core
             if (CultivationData.IsAscended(actor)) return;
             // v0.18.96 圣所派遣单位：即使境界意外丢失也不当凡人重新觉醒
             if (Code.Realm.TrueGodManager.IsSanctuaryBorn(actor)) return;
+
+            // v0.26.31：与全局抽样同一口径的占比门禁（补漏路径也不能突破上限）
+            int capTotal, capAwakened;
+            CountCultivablePopulation(out capTotal, out capAwakened);
+            if (AwakenCapReached(capTotal, capAwakened)) return;
 
             // 检查是否是智慧生物（有种族脑属性或高级脑功能区·文明化特质）
             bool isIntelligent = IsHumanoidCivilized(actor);

@@ -136,6 +136,15 @@
       "Callback": "GeneCultivationConfig:MortalAwakenChanceCallBack"
     },
     {
+      "Id": "MaxAwakenedRatio",
+      "Type": "SLIDER",
+      "FloatVal": 0.1,
+      "MinVal": 0.0,
+      "MaxVal": 1.0,
+      "Step": 0.01,
+      "Callback": "GeneCultivationConfig:MaxAwakenedRatioCallBack"
+    },
+    {
       "Id": "TurbulenceDecayRate",
       "Type": "SLIDER",
       "FloatVal": 5.0,

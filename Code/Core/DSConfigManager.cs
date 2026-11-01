@@ -59,6 +59,9 @@ namespace Code.Core
         // === 修炼参数（滑块）===
         public static float CultivationRateMultiplier = 3.0f;
         public static float MortalAwakenChance = 0.01f;
+
+        /// <summary>v0.26.31：觉醒者占「可修炼人口」的软上限（0.10 = 10%）；达到即停止自动觉醒，人口增长后再按比例补。0 = 不限制</summary>
+        public static float MaxAwakenedRatio = 0.10f;
         public static float TurbulenceDecayRate = 5.0f;
 
         // === 调试设置 ===
@@ -200,6 +203,12 @@ namespace Code.Core
         public static void MortalAwakenChanceCallBack(float newValue)
         {
             MortalAwakenChance = newValue;
+        }
+
+        /// <summary>觉醒人口占比上限回调（v0.26.31）</summary>
+        public static void MaxAwakenedRatioCallBack(float newValue)
+        {
+            MaxAwakenedRatio = Mathf.Clamp(newValue, 0f, 1f);
         }
 
         public static void TurbulenceDecayRateCallBack(float newValue)
