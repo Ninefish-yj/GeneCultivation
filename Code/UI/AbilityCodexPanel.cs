@@ -947,8 +947,8 @@ public class AbilityCodexPanel : MonoBehaviour
 		int num = _currentFontSize + 8;
 		int num2 = _currentFontSize + 10;
 		float num3 = Mathf.Clamp(((_windowRect).width - 246f) * 0.4f, 180f, 380f);
-		GUILayout.Label(string.Format(UILocalization.Get("stats_summary_fmt"), statsSnapshot.TotalCultivators, statsSnapshot.AverageTurbulence), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)num) });
-		GUILayout.Label(string.Format(UILocalization.Get("last_settlement_fmt"), AnnualTickManager.LastSettledCount, AnnualTickManager.LastSettleDurationMs), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)num) });
+		GUILayout.Label(string.Format(UILocalization.Get("stats_summary_fmt"), statsSnapshot.TotalCultivators, statsSnapshot.AverageTurbulence), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+		GUILayout.Label(string.Format(UILocalization.Get("last_settlement_fmt"), AnnualTickManager.LastSettledCount, AnnualTickManager.LastSettleDurationMs), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		if (World.world != null)
 		{
 			float num4 = (float)World.world.getCurWorldTime();
@@ -958,11 +958,11 @@ public class AbilityCodexPanel : MonoBehaviour
 			{
 				num6 = 12;
 			}
-			GUILayout.Label(string.Format(UILocalization.Get("current_year_fmt"), num5, num6), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)num) });
+			GUILayout.Label(string.Format(UILocalization.Get("current_year_fmt"), num5, num6), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		}
 		GUILayout.Space(SpacingMedium);
 		DrawSeparator();
-		GUILayout.Label(UILocalization.Get("realm_distribution"), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)num) });
+		GUILayout.Label(UILocalization.Get("realm_distribution"), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		int[] tierDist = GetTierDist();
 		string[] array = new string[13]
 		{
@@ -992,24 +992,20 @@ public class AbilityCodexPanel : MonoBehaviour
 		for (int j = 0; j < 13; j++)
 		{
 			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-			GUILayout.Label($"{j + 1,2}. {array[j]}: {tierDist[j]}", (GUILayoutOption[])(object)new GUILayoutOption[2]
-			{
-				GUILayout.Width(num3),
-				GUILayout.Height((float)num2)
-			});
+			GUILayout.Label($"{j + 1,2}. {array[j]}: {tierDist[j]}", DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 			GUI.color = DSUITheme.GetTierColor(j + 1);
 			GUILayout.Box("", (GUILayoutOption[])(object)new GUILayoutOption[2]
 			{
 				GUILayout.Width((float)tierDist[j] / (float)num7 * num8),
-				GUILayout.Height((float)(num2 - 6))
+				GUILayout.Height(Mathf.Max(8f, (float)(num2 - 6)))
 			});
 			GUI.color = Color.white;
 			GUILayout.EndHorizontal();
 		}
 		GUILayout.Space(SpacingMedium);
 		DrawSeparator();
-		GUILayout.Label(string.Format(UILocalization.Get("global_counts_fmt"), SectManager.GetAllSects().Count, DisasterManager.GetRiftCount(), Code.Dimension.DimensionRealmManager.GetInhabitantCount()), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)num) });
-		GUILayout.Label(string.Format(UILocalization.Get("barrier_status_fmt"), DisasterManager.GetBarrierIntegrity(), DisasterManager.GetBarrierStatus()), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)num) });
+		GUILayout.Label(string.Format(UILocalization.Get("global_counts_fmt"), SectManager.GetAllSects().Count, DisasterManager.GetRiftCount(), Code.Dimension.DimensionRealmManager.GetInhabitantCount()), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+		GUILayout.Label(string.Format(UILocalization.Get("barrier_status_fmt"), DisasterManager.GetBarrierIntegrity(), DisasterManager.GetBarrierStatus()), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 
 		// === 分隔线 + 境界建筑建造区 ===
 		GUILayout.Space(SpacingMedium);
@@ -1081,7 +1077,7 @@ public class AbilityCodexPanel : MonoBehaviour
 		int num = _currentFontSize + 6;
 		int num2 = _currentFontSize + 8;
 		float num3 = Mathf.Clamp(((_windowRect).width - 246f) * 0.25f, 100f, 200f);
-		GUILayout.Label(string.Format(UILocalization.Get("sect_total_fmt"), allSects.Count), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)num) });
+		GUILayout.Label(string.Format(UILocalization.Get("sect_total_fmt"), allSects.Count), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		int num4 = 0;
 		foreach (SectData item in allSects)
 		{
@@ -1092,18 +1088,18 @@ public class AbilityCodexPanel : MonoBehaviour
 		GUILayout.EndHorizontal();
 		GUILayout.Space(SpacingMedium);
 		DrawSeparator();
-		GUILayout.Label("\ud83c\udfdb\ufe0f " + UILocalization.Get("found_sect_title"), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)num) });
+		GUILayout.Label("\ud83c\udfdb\ufe0f " + UILocalization.Get("found_sect_title"), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 		_newSectName = GUILayout.TextField(_newSectName, (GUILayoutOption[])(object)new GUILayoutOption[2]
 		{
 			GUILayout.Width(num3),
-			GUILayout.Height((float)num2)
+			GUILayout.Height(Mathf.Max((float)num2, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 10f))
 		});
 		GUI.color = new Color(0.6f, 0.8f, 1f);
 		if (GUILayout.Button(UILocalization.Get("random_name"), (GUILayoutOption[])(object)new GUILayoutOption[2]
 		{
 			GUILayout.Width(80f),
-			GUILayout.Height((float)num2)
+			GUILayout.Height(Mathf.Max((float)num2, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 10f))
 		}))
 		{
 			_newSectName = SectManager.GenerateRandomSectName();
@@ -1113,7 +1109,7 @@ public class AbilityCodexPanel : MonoBehaviour
 		if (GUILayout.Button(UILocalization.Get("random_found"), (GUILayoutOption[])(object)new GUILayoutOption[2]
 		{
 			GUILayout.Width(100f),
-			GUILayout.Height((float)num2)
+			GUILayout.Height(Mathf.Max((float)num2, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 10f))
 		}))
 		{
 			List<Actor> list = new List<Actor>();
@@ -1147,10 +1143,10 @@ public class AbilityCodexPanel : MonoBehaviour
 		GUILayout.EndHorizontal();
 		GUILayout.Space(SpacingMedium);
 		DrawSeparator();
-		GUILayout.Label(string.Format("\ud83c\udfdb\ufe0f {0} ({1})", UILocalization.Get("sect_list"), allSects.Count), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)num) });
+		GUILayout.Label(string.Format("\ud83c\udfdb\ufe0f {0} ({1})", UILocalization.Get("sect_list"), allSects.Count), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		if (allSects.Count == 0)
 		{
-			GUILayout.Label(UILocalization.Get("no_sect_hint"), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)num) });
+			GUILayout.Label(UILocalization.Get("no_sect_hint"), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		}
 		foreach (SectData item2 in allSects)
 		{
@@ -1168,11 +1164,7 @@ public class AbilityCodexPanel : MonoBehaviour
 			GUILayout.EndHorizontal();
 			Actor val4 = FindActor(item2.MasterId);
 			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-			GUILayout.Label(UILocalization.Get("sect_leader"), (GUILayoutOption[])(object)new GUILayoutOption[2]
-			{
-				GUILayout.Width(50f),
-				GUILayout.Height((float)num)
-			});
+			GUILayout.Label(UILocalization.Get("sect_leader"), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.MinWidth(64f));
 			if (val4 != null)
 			{
 				GUI.color = new Color(0.4f, 0.8f, 1f);
@@ -1184,7 +1176,7 @@ public class AbilityCodexPanel : MonoBehaviour
 			}
 			else
 			{
-				GUILayout.Label(UILocalization.Get("none_label"), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)num) });
+				GUILayout.Label(UILocalization.Get("none_label"), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 			}
 			GUILayout.FlexibleSpace();
 			if (!string.IsNullOrEmpty(item2.AncestorName))
@@ -1193,19 +1185,19 @@ public class AbilityCodexPanel : MonoBehaviour
 				string founderBaseName = Code.Realm.TitleSuffixManager.ExtractBaseName(item2.AncestorName);
 				string founderTierName = (item2.AncestorTier > 0) ? UILocalization.GetTierName(item2.AncestorTier) : "";
 				string founderDisplay = string.IsNullOrEmpty(founderTierName) ? founderBaseName : string.Format("{0}（{1}）", founderBaseName, founderTierName);
-				GUILayout.Label(string.Format(UILocalization.Get("sect_founder"), founderDisplay), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)num) });
+				GUILayout.Label(string.Format(UILocalization.Get("sect_founder"), founderDisplay), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 			}
 			else
 			{
 				// 传承断裂：创始人名已失传，显示世界观标记（含断裂次数）
-				GUILayout.Label(string.Format(UILocalization.Get("sect_founder_lost"), Mathf.Max(1, item2.Breaks)), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)num) });
+				GUILayout.Label(string.Format(UILocalization.Get("sect_founder_lost"), Mathf.Max(1, item2.Breaks)), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 			}
-			GUILayout.Label(string.Format(UILocalization.Get("sect_founded"), item2.FoundingYear), (GUILayoutOption[])(object)new GUILayoutOption[2] { GUILayout.Width(95f), GUILayout.Height((float)num) });
-			GUILayout.Label(string.Format(UILocalization.Get("sect_heritage"), item2.HeritageGen), (GUILayoutOption[])(object)new GUILayoutOption[2] { GUILayout.Width(95f), GUILayout.Height((float)num) });
+			GUILayout.Label(string.Format(UILocalization.Get("sect_founded"), item2.FoundingYear), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+			GUILayout.Label(string.Format(UILocalization.Get("sect_heritage"), item2.HeritageGen), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 			GUILayout.EndHorizontal();
 			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-			GUILayout.Label(string.Format(UILocalization.Get("sect_members"), item2.MemberIds.Count), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)num) });
-			GUILayout.Label(string.Format(UILocalization.Get("sect_contribution"), item2.TotalContribution), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)num) });
+			GUILayout.Label(string.Format(UILocalization.Get("sect_members"), item2.MemberIds.Count), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+			GUILayout.Label(string.Format(UILocalization.Get("sect_contribution"), item2.TotalContribution), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 			GUILayout.EndHorizontal();
 			// 展开详情：创始人完整称号（含称号）+ 成员列表
 			if (_selectedSectId == item2.Id)
@@ -1215,10 +1207,10 @@ public class AbilityCodexPanel : MonoBehaviour
 				// 创始人完整称号（含称号，列表中不显示的在这里显示）
 				if (!string.IsNullOrEmpty(item2.AncestorName))
 				{
-					GUILayout.Label(string.Format(UILocalization.Get("sect_founder_full"), item2.AncestorName), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)num) });
+					GUILayout.Label(string.Format(UILocalization.Get("sect_founder_full"), item2.AncestorName), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 				}
 				// 成员列表
-				GUILayout.Label(UILocalization.Get("sect_member_list"), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)num) });
+				GUILayout.Label(UILocalization.Get("sect_member_list"), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 				foreach (long memberId in item2.MemberIds)
 				{
 					Actor member = FindActor(memberId);

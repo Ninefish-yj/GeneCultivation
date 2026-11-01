@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.48**
+- 当前版本：**v0.26.49**
 
 ---
 
@@ -85,6 +85,16 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.49 — 统计 / 组织页签内容不再截断（去掉固定宽高标签）
+
+- **现象**：统计页签的「阶位分布」13 行、组织页签的「领袖 / 创建年 / 传承代」在放大字号后被横向+纵向裁掉
+- **原因**：这些标签用的是 `GUILayout.Width(固定) + GUILayout.Height(_currentFontSize + 常量)`，宽高都是"按小字号"算死的
+- **修法**：
+  - 统计页：`stats_summary_fmt` / `last_settlement_fmt` / `current_year_fmt` / `realm_distribution` / `global_counts_fmt` / `barrier_status_fmt` 与 13 行阶位分布，全部改为「样式池可换行样式 + `ExpandWidth(true)`」，高度自动
+  - 阶位分布的彩色柱子保留宽度（按占比），高度保底 `max(8, num2-6)`
+  - 组织页：领袖标签改 `MinWidth(64)` + 换行；创建年 / 传承代两列改 `ExpandWidth(true)` 均分
+  - 组织页的输入框与按钮：高度从 `_currentFontSize + 10` 改为 `max(原值, ScaleFont(字号) + 10)`，大字下按钮不再压字
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.48 — 文字跟随字体倍率补齐 + 页签不再被截断
 
 - **页签文字截断根因**：页签字号 = `字号 × 倍率`，5× 时每个页签只放得下 1~2 个字，被挤成 3~4 行，而栏高按实测给也会把窗口顶掉一半
