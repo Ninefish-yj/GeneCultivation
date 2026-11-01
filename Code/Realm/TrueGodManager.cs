@@ -110,6 +110,9 @@ namespace Code.Realm
 		/// 一旦容器的内部 dict 为 null 就 NRE（自动存档崩溃的直接原因）。
 		/// 这里把坏容器整体置 null——原版对 null 容器按"无自定义数据"处理。
 		/// </summary>
+		/// <summary>v0.26.65：最近一次整档恢复失败的原因（放在日志/提示里，方便定位）</summary>
+		private static string _lastRestoreError;
+
 		private static void RepairSnapshotData(object pData)
 		{
 			if (pData == null) return;
@@ -875,10 +878,14 @@ namespace Code.Realm
 						DSDebug.Verbose($"[TrueGodManager] 真神 {godData.Name} 已整档恢复（移动完成）");
 						return god;
 					}
-					DSDebug.Warning("[TrueGodManager] 整档恢复失败，回退业务字段重建");
+					DSDebug.Warning($"[TrueGodManager] 整档恢复失败（{_lastRestoreError ?? "快照恢复返回 null 或单位已死亡"}），回退业务字段重建——这是「放出来不是同一个单位」的根源：降级路径会用 spawnNewUnit 新造身体，外观/基因按字段近似还原");
 				}
 
 				// 旧记录降级：业务字段重建（登神亚种基因+境界+特质+神名）
+				if (godData.ActorSnapshot == null)
+				{
+					DSDebug.Warning($"[TrueGodManager] {godData.Name} 没有整档快照（v0.18.52 之前的旧记录）→ 只能降级重建：新身体，外观不会与原单位一致");
+				}
 				god = SpawnTrueGodLegacy(godData);
 				if (god != null && god.isAlive())
 				{
@@ -1086,7 +1093,7 @@ namespace Code.Realm
 				var cultureData = DeepCopy(godData.CultureSnapshot);
 				var clanData = DeepCopy(godData.ClanSnapshot);
 				var data = DeepCopy(godData.ActorSnapshot);
-				if (data == null) return null;
+				if (data == null) { _lastRestoreError = "ActorData 反序列化为 null"; return null; }
 
 				// v0.26.55：快照 JSON 往返可能产生损坏的 custom_data 容器（内部 dict 为 null）→ 原版存档会 NRE，先修
 				RepairSnapshotData(data);
@@ -1143,7 +1150,7 @@ namespace Code.Realm
 				// 单位本体：换新id、落到生成点、注入世界
 				data.id = ms.getNextId("unit");
 				WorldTile tile = FindSpawnTile();
-				if (tile == null) return null;
+				if (tile == null) { _lastRestoreError = "找不到可生成地块"; return null; }
 				if (World.world.cities.get(data.cityID) == null) data.cityID = -1;
 				data.homeBuildingID = -1;
 				data.transportID = -1;
@@ -1189,6 +1196,19 @@ namespace Code.Realm
 				World.world.units.loadObject(data);
 
 				Actor restored = GetActorById(data.id);
+				if (restored == null || !restored.isAlive())
+				{
+					_lastRestoreError = "loadObject 之后取不到存活单位（快照数据不被接受）";
+					// v0.26.65：注入失败就把残留对象清掉，避免世界里留一个 0 阶"半成品"随后自己觉醒/突破
+					try { if (restored != null) World.world.units.removeObject(restored); } catch (Exception) { }
+					try
+					{
+						var any = GetActorById(data.id);
+						if (any != null) World.world.units.removeObject(any);
+					}
+					catch (Exception) { }
+					return null;
+				}
 				try
 				{
 					if (restored != null)
@@ -1203,7 +1223,8 @@ namespace Code.Realm
 			}
 			catch (Exception e)
 			{
-				DSDebug.Warning($"[TrueGodManager] 整档恢复异常: {e.Message}");
+				_lastRestoreError = e.GetType().Name + ": " + e.Message;
+				DSDebug.Warning($"[TrueGodManager] 整档恢复异常: {_lastRestoreError}");
 				return null;
 			}
 		}
@@ -1243,7 +1264,7 @@ namespace Code.Realm
 
 				// 2. 找生成位置（非液体地面 tile）
 				WorldTile tile = FindSpawnTile();
-				if (tile == null) return null;
+				if (tile == null) { _lastRestoreError = "找不到可生成地块"; return null; }
 
 				// 3. 按原种族生成单位（pMiracleSpawn=true 奇迹生成、pAdultAge=true 成年体）
 				Actor god = World.world.units.spawnNewUnit(assetId, tile, false, true, 6f, null, false, true);
@@ -1261,6 +1282,15 @@ namespace Code.Realm
 				// suppressBirth 跳过完整诞生链（切纪元/弹通知/重复存档在 OnGUI 点击帧内执行易原生崩溃）
 				int restoreTier = (godData.RealmTier >= 11 && godData.RealmTier <= 13) ? godData.RealmTier : 11;
 				CultivationData.SetRealmTier(god, restoreTier, allowBigJump: true, suppressBirth: true);
+				// v0.26.65：写完立刻校验——写不进去就会从 0 阶重新走突破流程（不是同一单位的观感根源之一）
+				{
+					int wroteTier = CultivationData.GetRealmTier(god);
+					if (wroteTier < restoreTier)
+					{
+						DSDebug.Error($"[TrueGodManager] {godData.Name} 降级重建时境界写入失败（期望 {restoreTier}，实得 {wroteTier}）——该单位会从低阶重新突破");
+						CultivationData.SetRealmTier(god, restoreTier, allowBigJump: true, suppressBirth: true);
+					}
+				}
 				CultivationData.SetEnergy(god, godData.Qi);
 				CultivationData.SetMastery(god, godData.Mastery);
 				CultivationData.SetTurbulence(god, godData.Turbulence);
