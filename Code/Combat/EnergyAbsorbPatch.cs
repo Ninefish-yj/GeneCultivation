@@ -31,6 +31,11 @@ namespace Code.Combat
         public const float ENERGY_COST_STEP = 0.08f;    // 每阶降 0.08
         public const float MIN_ENERGY_COST = 0.5f;      // 能耗下限（1点能量抵2伤害）
 
+        // Harmony 动态方法运行时无法直接访问 BaseSimObject.a（internal 字段，publicized 引用只编译期可见），
+        // 直接读会抛 FieldAccessException；改用反射读取并缓存 FieldInfo，避免热路径重复反射。
+        private static readonly FieldInfo _instanceActorField =
+            AccessTools.Field(typeof(BaseSimObject), "a");
+
         public static bool Prepare()
         {
             return AccessTools.Method(typeof(Actor), "changeHealth", new[] { typeof(int) }) != null
@@ -52,7 +57,7 @@ namespace Code.Combat
                 // 只拦扣血方向；护盾/无敌等先于本补丁已结算
                 if (pValue >= 0) return;
                 if (__instance == null || !__instance.isActor()) return;
-                Actor actor = __instance.a;
+                Actor actor = (Actor)_instanceActorField.GetValue(__instance);
                 if (actor == null || !actor.isAlive()) return;
                 if (!Code.Core.DSConfigManager.EnableEnergyAbsorb) return;
 
