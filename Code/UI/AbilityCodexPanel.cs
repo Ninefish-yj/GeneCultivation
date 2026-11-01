@@ -866,7 +866,7 @@ public class AbilityCodexPanel : MonoBehaviour
 		bool richText = GUI.skin.label.richText;
 		GUI.skin.label.fontSize = _currentFontSize;
 		GUI.skin.label.richText = true;
-		GUILayout.Label(text, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Width(40f) });
+		GUILayout.Label(text, DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.MinWidth(40f), GUILayout.ExpandWidth(true));
 		GUI.skin.label.fontSize = fontSize;
 		GUI.skin.label.richText = richText;
 		GUI.color = tierColor;
@@ -1010,7 +1010,7 @@ public class AbilityCodexPanel : MonoBehaviour
 		// === 分隔线 + 境界建筑建造区 ===
 		GUILayout.Space(SpacingMedium);
 		DrawSeparator();
-		GUILayout.Label("\U0001f3d7\ufe0f 境界建筑", DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold));
+		GUILayout.Label("\U0001f3d7\ufe0f 境界建筑", DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold), GUILayout.ExpandWidth(true));
 
 		try
 		{
@@ -1030,7 +1030,7 @@ public class AbilityCodexPanel : MonoBehaviour
 // 				if (bestBuilder != null)
 // 				{
 // 					int builderTier = Code.Data.CultivationData.GetRealmTier(bestBuilder);
-// 					GUILayout.Label(string.Format("建造者: {0} (T{1}, 能量{2:F0})", bestBuilder.getName(), builderTier, bestEnergy), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(20f) });
+// 					GUILayout.Label(string.Format("建造者: {0} (T{1}, 能量{2:F0})", bestBuilder.getName(), builderTier, bestEnergy), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 // 
 // // 					var buildings = Code.Realm.RealmBuildings.GetBuildingsForTier(builderTier);
 // 					if (buildings != null && buildings.Count > 0)
@@ -1040,7 +1040,7 @@ public class AbilityCodexPanel : MonoBehaviour
 // 							bool canBuild = bestEnergy >= bld.BuildCost;
 // 							string btnLabel = string.Format("{0} ({1}{2})", bld.Name, bld.BuildCost, UILocalization.Get("skill_energy_unit"));
 // 							GUI.enabled = canBuild;
-// 							if (GUILayout.Button(btnLabel, GUILayout.Height(22)))
+// 							if (GUILayout.Button(btnLabel, GUILayout.Height(Mathf.Max(22, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))))
 // 							{
 // 								float bx = bestBuilder.current_position.x;
 // 								float by = bestBuilder.current_position.y;
@@ -1052,12 +1052,12 @@ public class AbilityCodexPanel : MonoBehaviour
 // 					}
 // 					else
 // 					{
-// 						GUILayout.Label("（当前境界无可建建筑）", (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(18f) });
+// 						GUILayout.Label("（当前境界无可建建筑）", DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 // 					}
 // 				}
 // 				else
 // 				{
-// 					GUILayout.Label("（没有3阶以上超能者作为建造者）", (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(18f) });
+// 					GUILayout.Label("（没有3阶以上超能者作为建造者）", DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 // 				}
 			}
 		}
@@ -1155,7 +1155,7 @@ public class AbilityCodexPanel : MonoBehaviour
 			// 组织名可点击：点击展开/收起组织详情（含创始人完整称号）
 			bool isExpanded = _selectedSectId == item2.Id;
 			GUI.color = isExpanded ? new Color(0.4f, 0.8f, 1f) : Color.white;
-			if (GUILayout.Button("\ud83c\udfdb\ufe0f <b>" + item2.Name + "</b>" + (isExpanded ? " ▲" : " ▼"), GUI.skin.label, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)(num + 4)) }))
+			if (GUILayout.Button("\ud83c\udfdb\ufe0f <b>" + item2.Name + "</b>" + (isExpanded ? " ▲" : " ▼"), GUI.skin.label, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(Mathf.Max((float)(num + 4), Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f)) }))
 			{
 				_selectedSectId = isExpanded ? null : item2.Id;
 			}
@@ -1164,11 +1164,11 @@ public class AbilityCodexPanel : MonoBehaviour
 			GUILayout.EndHorizontal();
 			Actor val4 = FindActor(item2.MasterId);
 			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-			GUILayout.Label(UILocalization.Get("sect_leader"), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.MinWidth(64f));
+			GUILayout.Label(UILocalization.Get("sect_leader"), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 			if (val4 != null)
 			{
 				GUI.color = new Color(0.4f, 0.8f, 1f);
-				if (GUILayout.Button(val4.getName(), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)(num - 2)) }))
+				if (GUILayout.Button(val4.getName(), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(Mathf.Max((float)(num - 2), Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f)) }))
 				{
 					ActionLibrary.openUnitWindow(val4);
 				}
@@ -1233,7 +1233,7 @@ public class AbilityCodexPanel : MonoBehaviour
 							_ => UILocalization.Get("sect_rank_member")
 						};
 						GUI.color = new Color(0.4f, 0.8f, 1f);
-						if (GUILayout.Button("  " + member.getName() + "（" + memberRankName + "）", GUI.skin.label, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)(num - 2)) }))
+						if (GUILayout.Button("  " + member.getName() + "（" + memberRankName + "）", GUI.skin.label, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(Mathf.Max((float)(num - 2), Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f)) }))
 						{
 							ActionLibrary.openUnitWindow(member);
 						}
@@ -1253,17 +1253,17 @@ public class AbilityCodexPanel : MonoBehaviour
 		float barrierIntegrity = DisasterManager.GetBarrierIntegrity();
 		float barrierDecayRate = DisasterManager.GetBarrierDecayRate();
 		List<VoidRift> activeRifts = DisasterManager.GetActiveRifts();
-		GUILayout.Label(UILocalization.Get("heaven_barrier"), DSGUIStylePool.Label(12, FontStyle.Bold, true));
-		GUILayout.Label(string.Format(UILocalization.Get("barrier_integrity_fmt"), barrierIntegrity, DisasterManager.GetBarrierStatus()), DSGUIStylePool.Label(10, FontStyle.Normal, true));
+		GUILayout.Label(UILocalization.Get("heaven_barrier"), DSGUIStylePool.Label(12, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
+		GUILayout.Label(string.Format(UILocalization.Get("barrier_integrity_fmt"), barrierIntegrity, DisasterManager.GetBarrierStatus()), DSGUIStylePool.Label(10, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		DrawBar(barrierIntegrity / 100f, (barrierIntegrity >= 60f) ? Color.green : ((barrierIntegrity >= 30f) ? Color.yellow : Color.red));
-		GUILayout.Label(string.Format(UILocalization.Get("annual_decay_fmt"), barrierDecayRate), DSGUIStylePool.Label(10, FontStyle.Normal, true));
-		GUILayout.Label(string.Format(UILocalization.Get("rift_threshold"), DisasterManager.GetRiftSpawnThreshold()), DSGUIStylePool.Label(10, FontStyle.Normal, true));
+		GUILayout.Label(string.Format(UILocalization.Get("annual_decay_fmt"), barrierDecayRate), DSGUIStylePool.Label(10, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+		GUILayout.Label(string.Format(UILocalization.Get("rift_threshold"), DisasterManager.GetRiftSpawnThreshold()), DSGUIStylePool.Label(10, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		GUILayout.Space(12f);
 		DrawSeparator();
-		GUILayout.Label(string.Format(UILocalization.Get("void_rifts_fmt"), activeRifts.Count), DSGUIStylePool.Label(10, FontStyle.Normal, true));
+		GUILayout.Label(string.Format(UILocalization.Get("void_rifts_fmt"), activeRifts.Count), DSGUIStylePool.Label(10, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		if (activeRifts.Count == 0)
 		{
-			GUILayout.Label(UILocalization.Get("no_rifts"), DSGUIStylePool.Label(10, FontStyle.Normal, true));
+			GUILayout.Label(UILocalization.Get("no_rifts"), DSGUIStylePool.Label(10, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		}
 		else
 		{
@@ -1271,13 +1271,13 @@ public class AbilityCodexPanel : MonoBehaviour
 			{
 				GUILayout.BeginVertical(GUI.skin.box, Array.Empty<GUILayoutOption>());
 				GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-				GUILayout.Label(string.Format(UILocalization.Get("rift_info_fmt"), item.Id, item.X, item.Y), DSGUIStylePool.Label(10, FontStyle.Normal, true));
+				GUILayout.Label(string.Format(UILocalization.Get("rift_info_fmt"), item.Id, item.X, item.Y), DSGUIStylePool.Label(10, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 				GUILayout.FlexibleSpace();
 				GUI.color = new Color(0.4f, 0.7f, 1f);
 				if (GUILayout.Button(UILocalization.Get("jump_btn"), (GUILayoutOption[])(object)new GUILayoutOption[2]
 				{
 					GUILayout.Width(70f),
-					GUILayout.Height(20f)
+					GUILayout.Height(Mathf.Max(20f, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))
 				}))
 				{
 					JumpToPosition(item.X, item.Y);
@@ -1285,7 +1285,7 @@ public class AbilityCodexPanel : MonoBehaviour
 				}
 				GUI.color = Color.white;
 				GUILayout.EndHorizontal();
-				GUILayout.Label(string.Format(UILocalization.Get("rift_detail_fmt"), item.Power, item.Duration, item.BirthYear), DSGUIStylePool.Label(10, FontStyle.Normal, true));
+				GUILayout.Label(string.Format(UILocalization.Get("rift_detail_fmt"), item.Power, item.Duration, item.BirthYear), DSGUIStylePool.Label(10, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 				float num = Mathf.Clamp01(item.Power / 100f);
 				Rect rect = GUILayoutUtility.GetRect(0f, 6f, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
 				GUI.color = new Color(0.2f, 0.1f, 0.3f);
@@ -1300,10 +1300,10 @@ public class AbilityCodexPanel : MonoBehaviour
 		GUILayout.Space(12f);
 		DrawSeparator();
 		GUIStyle disasterS = DSGUIStylePool.Label(12, FontStyle.Normal, true);
-		GUILayout.Label(UILocalization.Get("disaster_1"), disasterS);
-		GUILayout.Label(UILocalization.Get("disaster_2"), disasterS);
-		GUILayout.Label(UILocalization.Get("disaster_3"), disasterS);
-		GUILayout.Label(UILocalization.Get("disaster_4"), disasterS);
+		GUILayout.Label(UILocalization.Get("disaster_1"), disasterS, GUILayout.ExpandWidth(true));
+		GUILayout.Label(UILocalization.Get("disaster_2"), disasterS, GUILayout.ExpandWidth(true));
+		GUILayout.Label(UILocalization.Get("disaster_3"), disasterS, GUILayout.ExpandWidth(true));
+		GUILayout.Label(UILocalization.Get("disaster_4"), disasterS, GUILayout.ExpandWidth(true));
 		GUILayout.EndScrollView();
 	}
 
@@ -1460,9 +1460,9 @@ public class AbilityCodexPanel : MonoBehaviour
 		GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 		GUI.color = DSUITheme.AccentGold;
 		// v0.18.55 修复计数错位：num2=13阶超神级 → ascended_count(超神级)；num=12阶真神级 → truegod_count(真神级)
-		GUILayout.Label(string.Format(UILocalization.Get("ascended_count"), num2), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
+		GUILayout.Label(string.Format(UILocalization.Get("ascended_count"), num2), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true), GUILayout.ExpandWidth(true));
 		GUI.color = new Color(1f, 0.85f, 0.4f);
-		GUILayout.Label(string.Format(UILocalization.Get("truegod_count"), num), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
+		GUILayout.Label(string.Format(UILocalization.Get("truegod_count"), num), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true), GUILayout.ExpandWidth(true));
 		GUI.color = Color.white;
 		GUILayout.EndHorizontal();
 		GUILayout.Space(SpacingMedium);
@@ -1486,19 +1486,19 @@ public class AbilityCodexPanel : MonoBehaviour
 				{
 					GUILayout.BeginHorizontal((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)rowH) });
 					GUI.color = DSUITheme.AccentGold;
-					GUILayout.Label(displayTitle, GUILayout.Width(220));
+					GUILayout.Label(displayTitle, DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.MinWidth(220), GUILayout.ExpandWidth(true));
 					GUI.color = Color.white;
 					GUILayout.EndHorizontal();
 				}
 				GUILayout.BeginHorizontal((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)rowH) });
 				string baseName = Code.Realm.TitleSuffixManager.GetBaseName(god);
-				GUILayout.Label(string.Format(UILocalization.Get("codex_true_god_row"), baseName, god.getAge(), UILocalization.Get("Divine_" + godTier + "_name")), GUILayout.Width(220));
+				GUILayout.Label(string.Format(UILocalization.Get("codex_true_god_row"), baseName, god.getAge(), UILocalization.Get("Divine_" + godTier + "_name")), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.MinWidth(220), GUILayout.ExpandWidth(true));
 				GUILayout.EndHorizontal();
 			}
 		}
 		if (!hasActiveGods)
 		{
-			GUILayout.Label(UILocalization.Get("codex_no_true_god"), GUILayout.Height((float)rowH));
+			GUILayout.Label(UILocalization.Get("codex_no_true_god"), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		}
 		GUILayout.EndVertical();
 		GUILayout.Space(SpacingMedium);
@@ -1514,8 +1514,8 @@ public class AbilityCodexPanel : MonoBehaviour
 			foreach (Code.Realm.TrueGodManager.TrueGodData g in godsList)
 			{
 				GUILayout.BeginHorizontal((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)pantheonRowH) });
-				GUILayout.Label(string.Format("{0}  |  T{1}  |  {2}" + UILocalization.Get("codex_years"), g.Name, g.RealmTier, g.YearsLived), GUILayout.Width(200));
-				if (GUILayout.Button(UILocalization.Get("codex_spawn"), GUILayout.Width(60), GUILayout.Height(pantheonRowH)))
+				GUILayout.Label(string.Format("{0}  |  T{1}  |  {2}" + UILocalization.Get("codex_years"), g.Name, g.RealmTier, g.YearsLived), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.MinWidth(200), GUILayout.ExpandWidth(true));
+				if (GUILayout.Button(UILocalization.Get("codex_spawn"), GUILayout.Width(60), GUILayout.Height(Mathf.Max(pantheonRowH, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))))
 				{
 					try
 					{
@@ -1544,7 +1544,7 @@ public class AbilityCodexPanel : MonoBehaviour
 						Code.Core.DSDebug.Warning("[GeneCultivation] 圣所放置真神异常: " + dsSpawnEx.Message);
 					}
 				}
-				if (GUILayout.Button(UILocalization.Get("codex_delete"), GUILayout.Width(60), GUILayout.Height(pantheonRowH)))
+				if (GUILayout.Button(UILocalization.Get("codex_delete"), GUILayout.Width(60), GUILayout.Height(Mathf.Max(pantheonRowH, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))))
 				{
 					Code.Realm.TrueGodManager.DeleteTrueGod(g.Name, g.OriginWorld);
 				}
@@ -1554,7 +1554,7 @@ public class AbilityCodexPanel : MonoBehaviour
 		}
 		else
 		{
-			GUILayout.Label(UILocalization.Get("none_label"), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)pantheonRowH) });
+			GUILayout.Label(UILocalization.Get("none_label"), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		}
 
 		// v0.18.85 神系回归池（跨存档神名记忆）子区块：展示池内单位，可召回/删除
@@ -1568,8 +1568,8 @@ public class AbilityCodexPanel : MonoBehaviour
 			{
 				GUILayout.BeginHorizontal((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)pantheonRowH) });
 				string reinTierName = g.RealmTier >= 13 ? "超神" : (g.RealmTier == 12 ? "真神" : "登神");
-				GUILayout.Label(string.Format("{0}  |  {1}  |  T{2}", g.Name, reinTierName, g.RealmTier), GUILayout.Width(200));
-				if (GUILayout.Button(UILocalization.Get("codex_spawn"), GUILayout.Width(60), GUILayout.Height(pantheonRowH)))
+				GUILayout.Label(string.Format("{0}  |  {1}  |  T{2}", g.Name, reinTierName, g.RealmTier), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.MinWidth(200), GUILayout.ExpandWidth(true));
+				if (GUILayout.Button(UILocalization.Get("codex_spawn"), GUILayout.Width(60), GUILayout.Height(Mathf.Max(pantheonRowH, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))))
 				{
 					try
 					{
@@ -1598,7 +1598,7 @@ public class AbilityCodexPanel : MonoBehaviour
 						Code.Core.DSDebug.Warning("[GeneCultivation] 回归池召回异常: " + reinEx.Message);
 					}
 				}
-				if (GUILayout.Button(UILocalization.Get("codex_delete"), GUILayout.Width(60), GUILayout.Height(pantheonRowH)))
+				if (GUILayout.Button(UILocalization.Get("codex_delete"), GUILayout.Width(60), GUILayout.Height(Mathf.Max(pantheonRowH, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))))
 				{
 					Code.Realm.TrueGodManager.DeleteReincarnation(g.Name, g.OriginWorld);
 				}
@@ -1608,7 +1608,7 @@ public class AbilityCodexPanel : MonoBehaviour
 		}
 		else
 		{
-			GUILayout.Label(UILocalization.Get("none_label"), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)pantheonRowH) });
+			GUILayout.Label(UILocalization.Get("none_label"), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		}
 		GUILayout.EndScrollView();
 	}
