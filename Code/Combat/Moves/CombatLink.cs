@@ -16,7 +16,7 @@ using Code.Data;
 
 namespace Code.Combat.Moves
 {
-    /// <summary>失衡状态（世界观原创命名，非 Hurt/Launch 体系）。</summary>
+    /// <summary>失衡状态（世界观原创命名）。</summary>
     public enum LinkState
     {
         None = 0,      // 无
