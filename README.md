@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.65**
+- 当前版本：**v0.26.66**
 
 ---
 
@@ -85,6 +85,17 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.66 — 修「超神诞生处理失败：Index must be … argument list」+ 纪事丢失
+
+- **报错**：`[GeneCultivation] 超神诞生处理失败: Index (zero based) must be greater than or equal to zero and less than the size of the argument list.`
+- **原因**：`judge_true_god_ultimate_desc` 文案里残留旧设计占位符 **`{1}{2}`**，而 `HandleTrueGodBirth` 只传了 1 个参数（单位名）→ `string.Format` 抛 `FormatException`
+- **连带后果**：异常发生在 `NotifyMajor` 那行，**同一 try 里后面的 `DSEventManager.RecordEvent` 被跳过** → 「超神诞生」这条纪事根本没写进列表，看起来就是“出现这条警告后列表里的条目消失”
+- **修法**
+  1. 文案修正：`…极限。法则之下，全球超能者…`（cz）/ `…limits. Beneath the law, …`（en），占位符只剩 `{0}`
+  2. 新增 `UILocalization.Format(key, args)`：**占位符不匹配不再抛异常**，退回原文并打 Warning（`[本地化] 占位符不匹配: key`）
+  3. `HandleTrueGodBirth` 的通知与纪事**各自独立 try**，任一失败只记 Warning，不再互相吞掉
+- **全量审计**：脚本扫描全仓 `string.Format(UILocalization.Get("K"), …)` 与 cz/en 文案的占位符数量 → **两边均 0 处不匹配**
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.65 — 放置"不是同一个单位 / 又走一遍突破"：定位原因 + 兜底
 
 - **为什么会变成另一个单位**：放置只有两条路

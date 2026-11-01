@@ -35,6 +35,29 @@ namespace Code.UI
         }
 
         /// <summary>
+        /// v0.26.66：安全格式化——文案里的占位符数量与实参不匹配时（如缺 {1}{2}）不抛异常，
+        /// 退回未格式化的原文并打一条 Verbose，避免"一条文案错误打断整条逻辑链"。
+        /// </summary>
+        public static string Format(string key, params object[] args)
+        {
+            string raw = Get(key);
+            if (string.IsNullOrEmpty(raw)) return raw;
+            try
+            {
+                return string.Format(raw, args);
+            }
+            catch (FormatException)
+            {
+                Code.Core.DSDebug.Warning($"[本地化] 占位符不匹配: {key}（原文: {raw}）");
+                return raw;
+            }
+            catch (Exception e)
+            {
+                Code.Core.DSDebug.Verbose($"[本地化] Format 异常 {key}: {e.Message}");
+                return raw;
+            }
+        }
+        /// <summary>
         /// 获取境界名称
         /// </summary>
         public static string GetTierName(int tier)

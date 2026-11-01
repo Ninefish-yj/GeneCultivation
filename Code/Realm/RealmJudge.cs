@@ -685,15 +685,24 @@ namespace Code.Realm
                 // 对接原版时代系统：突破超神级时自动切换到超神纪元
                 Code.Realm.EraBridge.OnTranscendenceBreakthrough(13);
 
-                // 突破通知
-                DSNotificationManager.NotifyMajor(UILocalization.Get("judge_true_god_ultimate"),
-                    string.Format(UILocalization.Get("judge_true_god_ultimate_desc"), actor.getName()));
-                DSEventManager.RecordEvent(
-                    DSEventType.Divine,
-                    UILocalization.Get("judge_true_god_birth_title"),
-                    string.Format(UILocalization.Get("judge_true_god_birth_desc"), actor.getName()),
-                    actor.getName(),
-                    ActorDataAccessor.GetData(actor).id, 13, actor);
+                // 突破通知（v0.26.66：通知与纪事各自 try——一条文案出错不该吃掉纪事记录）
+                try
+                {
+                    DSNotificationManager.NotifyMajor(UILocalization.Get("judge_true_god_ultimate"),
+                        UILocalization.Format("judge_true_god_ultimate_desc", actor.getName()));
+                }
+                catch (Exception noticeEx) { DSDebug.Warning("[超神诞生] 通知失败: " + noticeEx.Message); }
+
+                try
+                {
+                    DSEventManager.RecordEvent(
+                        DSEventType.Divine,
+                        UILocalization.Get("judge_true_god_birth_title"),
+                        UILocalization.Format("judge_true_god_birth_desc", actor.getName()),
+                        actor.getName(),
+                        ActorDataAccessor.GetData(actor).id, 13, actor);
+                }
+                catch (Exception recEx) { DSDebug.Warning("[超神诞生] 纪事记录失败: " + recEx.Message); }
             }
             catch (Exception e)
             {

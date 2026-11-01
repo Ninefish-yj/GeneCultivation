@@ -15,7 +15,7 @@
   "gene_unlocked": " 已解锁",
   "breakthrough_forbidden": "突破被禁止（失控指数过高）",
   "graph_attr_energy_max": "能量上限+{0}%",
-  "judge_true_god_ultimate_desc": "{0} 的基因序列完成终极跃迁，基因的显现抵达顶点，超能之力贯通全身，超越凡俗生命的极限。{1}{2}之下，全球超能者的基因随之共振，进化之路豁然开朗。",
+  "judge_true_god_ultimate_desc": "{0} 的基因序列完成终极跃迁，基因的显现抵达顶点，超能之力贯通全身，超越凡俗生命的极限。法则之下，全球超能者的基因随之共振，进化之路豁然开朗。",
   "divine_blessing_revoke": "{0} 断开了与 {1} 的基因共鸣链接，神眷增益消退，基因序列回归常态。",
   "trait_desc_tier_1": "感知环境能量，可引导超能能量与护盾",
   "dimension_inhabitants": "【空间内单位】({0})",
