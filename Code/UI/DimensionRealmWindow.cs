@@ -34,6 +34,7 @@ namespace Code.UI
 
         #region 实例变量
         private bool _visible;
+        private float _lastOnGuiErrorTime = -10f;   // v0.26.76：异常日志节流
         private Actor _selectedActor;
         private long _selectedInhabitantId = -1;
         private Vector2 _leftScrollPosition;
@@ -312,7 +313,12 @@ namespace Code.UI
             }
             catch (System.Exception e)
             {
-                Code.Core.DSDebug.Warning("[维度空间] OnGUI异常: " + e.Message);
+                // v0.26.76：带堆栈打一条（5 秒节流），定位具体空引用位置
+                if (Time.realtimeSinceStartup - _lastOnGuiErrorTime > 5f)
+                {
+                    _lastOnGuiErrorTime = Time.realtimeSinceStartup;
+                    Code.Core.DSDebug.Warning("[维度空间] OnGUI异常: " + e.Message + "\n" + e.StackTrace);
+                }
             }
         }
 
@@ -487,20 +493,18 @@ namespace Code.UI
             _rightScrollPosition = GUILayout.BeginScrollView(_rightScrollPosition, GUI.skin.box,
                 GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
 
-            GUILayout.Label(UILocalization.Get("dim_window_group_passive"), DSGUIStylePool.Label(13, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
             DrawFunctionCardFlow(UILocalization.Get("dimension_cultivation_room"),
                 UILocalization.Get("dim_window_cultivation_buff"),
-                _selectedActor != null && DimensionRealmManager.IsInDimension(_selectedActor), null, true);
+                _selectedActor != null && DimensionRealmManager.IsInDimension(_selectedActor), null);
 
             DrawFunctionCardFlow(UILocalization.Get("dim_window_turbulence_field"),
                 UILocalization.Get("dim_window_turbulence_desc"),
-                _selectedActor != null && DimensionRealmManager.IsInDimension(_selectedActor), null, true);
+                _selectedActor != null && DimensionRealmManager.IsInDimension(_selectedActor), null);
 
             DrawFunctionCardFlow(UILocalization.Get("dim_window_divine_scan"),
-                UILocalization.Get("dim_window_divine_scan_desc"), true, null, true);
+                UILocalization.Get("dim_window_divine_scan_desc"), true, null);
 
             GUILayout.Space(4f);
-            GUILayout.Label(UILocalization.Get("dim_window_group_actions"), DSGUIStylePool.Label(13, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
             DrawFunctionCardFlow(UILocalization.Get("dim_window_upgrade"),
                 string.Format(UILocalization.Get("dim_window_upgrade_desc"), DimensionRealmManager.GetRealmLevel()), false,
                 () => { if (_selectedActor != null) { DimensionRealmManager.UpgradeRealm(_selectedActor); } });
