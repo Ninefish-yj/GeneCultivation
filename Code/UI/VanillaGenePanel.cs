@@ -146,7 +146,7 @@ namespace Code.UI
             GUI.color = Color.white;
 
             GUI.color = new Color(0.85f, 0.9f, 0.95f);
-            GUILayout.Label(value.ToString("F1"), DSGUIStylePool.Label(9), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Width(36f) });
+            GUILayout.Label(value.ToString("F1"), DSGUIStylePool.Label(9, FontStyle.Normal, true), (GUILayoutOption[])(object)new GUILayoutOption[2] { GUILayout.MinWidth(36f), GUILayout.ExpandWidth(true) });
             GUI.color = Color.white;
             GUILayout.EndHorizontal();
         }

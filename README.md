@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.50**
+- 当前版本：**v0.26.51**
 
 ---
 
@@ -85,6 +85,14 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.51 — 剩余固定宽高标签清理（调试面板 / 基因加成 / 原版基因面板 / 基因图窗口）
+
+- **调试面板**（5 处）：`GUILayout.Width(120/80/40/160) + MinHeight(18/20)` → 池样式（可换行）+ `MinWidth(原值) + ExpandWidth(true)`，高度自动
+- **`GeneBoostSummary` / `VanillaGenePanel`**：数值列 `Width(70/36)` → `MinWidth + ExpandWidth`，并给样式补 `wordWrap = true`
+- **`UnitWindowIntegration`**：`GUILayout.Label(unit_abilities, Height(20))` → 池样式 + `ExpandWidth`，高度自动
+- **`GeneGraphWindow`**（14 处，当前无入口的旧窗口，一并统一口径）：`Width(70/50/…)` → `MinWidth + ExpandWidth`、`Height(36)` → `MinWidth(120)`，样式统一 `Label(字号, 样式, true[, 对齐])`
+- 现在全仓「标签类 `GUILayout.Label`」上**不再有固定 Width/Height**；固定尺寸只保留在按钮（行高已按 `ScaleFont` 兜底）、柱状图与分隔线上
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.50 — 图鉴全页签固定宽高清扫（48 个标签 + 按钮行高）
 
 - 用脚本按「顶层参数」解析并重写了 `AbilityCodexPanel` 里 **48 个** `GUILayout.Label(...)`

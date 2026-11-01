@@ -484,12 +484,12 @@ namespace Code.UI
                 if (snap.TierDistribution[t] == 0) continue;
                 float pct = snap.TotalAwakened > 0 ? (float)snap.TierDistribution[t] / snap.TotalAwakened * 100f : 0f;
                 GUILayout.BeginHorizontal();
-                GUILayout.Label(t + " " + UILocalization.GetTierName(t), GUILayout.Width(120f), GUILayout.MinHeight(18f));
+                GUILayout.Label(t + " " + UILocalization.GetTierName(t), DSGUIStylePool.Label(11, FontStyle.Normal, true), GUILayout.MinWidth(120f), GUILayout.ExpandWidth(true));
                 float barWidth = (float)snap.TierDistribution[t] / maxTierCount * 180f;
                 GUI.color = new Color(0.4f, 0.7f, 1f);
                 GUILayout.Box("", GUILayout.Width(Mathf.Max(barWidth, 4f)), GUILayout.MinHeight(14f));
                 GUI.color = Color.white;
-                GUILayout.Label(string.Format("{0} ({1:F1}%)", snap.TierDistribution[t], pct), GUILayout.Width(80f), GUILayout.MinHeight(18f));
+                GUILayout.Label(string.Format("{0} ({1:F1}%)", snap.TierDistribution[t], pct), DSGUIStylePool.Label(11, FontStyle.Normal, true), GUILayout.MinWidth(80f), GUILayout.ExpandWidth(true));
                 GUILayout.EndHorizontal();
             }
 
@@ -516,12 +516,12 @@ namespace Code.UI
                     var elemInfo = ElementDef.GetById(kv.Key);
                     string elemName = elemInfo != null ? elemInfo.NameZh : kv.Key;
                     GUILayout.BeginHorizontal();
-                    GUILayout.Label(elemName, GUILayout.Width(80f), GUILayout.MinHeight(18f));
+                    GUILayout.Label(elemName, DSGUIStylePool.Label(11, FontStyle.Normal, true), GUILayout.MinWidth(80f), GUILayout.ExpandWidth(true));
                     float barWidth = (float)kv.Value / maxElemCount * 180f;
                     GUI.color = new Color(0.6f, 0.8f, 1f);
                     GUILayout.Box("", GUILayout.Width(Mathf.Max(barWidth, 4f)), GUILayout.MinHeight(14f));
                     GUI.color = Color.white;
-                    GUILayout.Label(kv.Value.ToString(), GUILayout.Width(40f), GUILayout.MinHeight(18f));
+                    GUILayout.Label(kv.Value.ToString(), DSGUIStylePool.Label(11, FontStyle.Normal, true), GUILayout.MinWidth(40f), GUILayout.ExpandWidth(true));
                     GUILayout.EndHorizontal();
                 }
             }
@@ -797,7 +797,7 @@ namespace Code.UI
         private void DrawStatusRow(string label, string value, Color valueColor)
         {
             GUILayout.BeginHorizontal();
-            GUILayout.Label(label, GUILayout.Width(160f), GUILayout.MinHeight(20f));
+            GUILayout.Label(label, DSGUIStylePool.Label(11, FontStyle.Normal, true), GUILayout.MinWidth(160f), GUILayout.ExpandWidth(true));
             GUI.color = valueColor;
             GUILayout.Label(value, GUILayout.MinHeight(20f));
             GUI.color = Color.white;

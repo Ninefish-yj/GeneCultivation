@@ -200,7 +200,7 @@ namespace Code.UI
                             if (abilities != null && abilities.Count > 0)
                             {
                                 GUILayout.Space(6);
-                                GUILayout.Label(UILocalization.Get("unit_abilities") + ":", GUILayout.Height(20));
+                                GUILayout.Label(UILocalization.Get("unit_abilities") + ":", DSGUIStylePool.Label(11, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
                                 foreach (var ab in abilities)
                                 {
                                     bool onCooldown = Code.Realm.RealmAbilities.IsOnCooldown(actor, ab.Id);

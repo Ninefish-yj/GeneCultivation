@@ -340,7 +340,7 @@ namespace Code.UI
 			if (isAwakened)
 			{
 				GUI.color = DSUITheme.SuccessGreen;
-				GUILayout.Label(UILocalization.Get("graph_gene_awakened"), DSGUIStylePool.Label(13, FontStyle.Bold, false, TextAnchor.MiddleCenter), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(36f) });
+				GUILayout.Label(UILocalization.Get("graph_gene_awakened"), DSGUIStylePool.Label(13, FontStyle.Bold, true, TextAnchor.MiddleCenter), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.MinWidth(120f) });
 				GUI.color = Color.white;
 			}
 			else
@@ -627,67 +627,67 @@ namespace Code.UI
 				}
 
 				GUILayout.BeginHorizontal();
-				GUILayout.Label(UILocalization.Get("divine_attr_atk"), GUILayout.Width(70f));
+				GUILayout.Label(UILocalization.Get("divine_attr_atk"), DSGUIStylePool.Label(11, FontStyle.Normal, true), GUILayout.MinWidth(70f), GUILayout.ExpandWidth(true));
 				_divineAtkText = GUILayout.TextField(_divineAtkText, GUILayout.ExpandWidth(true));
 				GUILayout.EndHorizontal();
 				GUILayout.Space(5f);
 				GUILayout.BeginHorizontal();
-				GUILayout.Label(UILocalization.Get("divine_attr_def"), GUILayout.Width(70f));
+				GUILayout.Label(UILocalization.Get("divine_attr_def"), DSGUIStylePool.Label(11, FontStyle.Normal, true), GUILayout.MinWidth(70f), GUILayout.ExpandWidth(true));
 				_divineDefText = GUILayout.TextField(_divineDefText, GUILayout.ExpandWidth(true));
 				GUILayout.EndHorizontal();
 				GUILayout.Space(5f);
 				GUILayout.BeginHorizontal();
-				GUILayout.Label(UILocalization.Get("divine_attr_spd"), GUILayout.Width(70f));
+				GUILayout.Label(UILocalization.Get("divine_attr_spd"), DSGUIStylePool.Label(11, FontStyle.Normal, true), GUILayout.MinWidth(70f), GUILayout.ExpandWidth(true));
 				_divineSpdText = GUILayout.TextField(_divineSpdText, GUILayout.ExpandWidth(true));
 				GUILayout.EndHorizontal();
 				GUILayout.Space(5f);
 				GUILayout.BeginHorizontal();
-				GUILayout.Label(UILocalization.Get("divine_attr_hp"), GUILayout.Width(70f));
+				GUILayout.Label(UILocalization.Get("divine_attr_hp"), DSGUIStylePool.Label(11, FontStyle.Normal, true), GUILayout.MinWidth(70f), GUILayout.ExpandWidth(true));
 				_divineHpText = GUILayout.TextField(_divineHpText, GUILayout.ExpandWidth(true));
 				GUILayout.EndHorizontal();
 				GUILayout.Space(5f);
 				GUILayout.BeginHorizontal();
-				GUILayout.Label(UILocalization.Get("divine_attr_maxen"), GUILayout.Width(70f));
+				GUILayout.Label(UILocalization.Get("divine_attr_maxen"), DSGUIStylePool.Label(11, FontStyle.Normal, true), GUILayout.MinWidth(70f), GUILayout.ExpandWidth(true));
 				_divineMaxEnText = GUILayout.TextField(_divineMaxEnText, GUILayout.ExpandWidth(true));
 				GUILayout.EndHorizontal();
 				GUILayout.Space(5f);
 				GUILayout.BeginHorizontal();
-				GUILayout.Label(UILocalization.Get("divine_attr_enrec"), GUILayout.Width(70f));
+				GUILayout.Label(UILocalization.Get("divine_attr_enrec"), DSGUIStylePool.Label(11, FontStyle.Normal, true), GUILayout.MinWidth(70f), GUILayout.ExpandWidth(true));
 				_divineEnRecText = GUILayout.TextField(_divineEnRecText, GUILayout.ExpandWidth(true));
 				GUILayout.EndHorizontal();
 				GUILayout.Space(5f);
 				GUILayout.BeginHorizontal();
-				GUILayout.Label(UILocalization.Get("divine_attr_cult"), GUILayout.Width(70f));
+				GUILayout.Label(UILocalization.Get("divine_attr_cult"), DSGUIStylePool.Label(11, FontStyle.Normal, true), GUILayout.MinWidth(70f), GUILayout.ExpandWidth(true));
 				_divineCultText = GUILayout.TextField(_divineCultText, GUILayout.ExpandWidth(true));
 				GUILayout.EndHorizontal();
 				GUILayout.Space(5f);
 				GUILayout.BeginHorizontal();
-				GUILayout.Label(UILocalization.Get("divine_attr_stab"), GUILayout.Width(70f));
+				GUILayout.Label(UILocalization.Get("divine_attr_stab"), DSGUIStylePool.Label(11, FontStyle.Normal, true), GUILayout.MinWidth(70f), GUILayout.ExpandWidth(true));
 				_divineStabText = GUILayout.TextField(_divineStabText, GUILayout.ExpandWidth(true));
 				GUILayout.EndHorizontal();
 				GUILayout.Space(5f);
 				GUILayout.BeginHorizontal();
-				GUILayout.Label(UILocalization.Get("divine_attr_cd"), GUILayout.Width(70f));
+				GUILayout.Label(UILocalization.Get("divine_attr_cd"), DSGUIStylePool.Label(11, FontStyle.Normal, true), GUILayout.MinWidth(70f), GUILayout.ExpandWidth(true));
 				_divineCdText = GUILayout.TextField(_divineCdText, GUILayout.ExpandWidth(true));
 				GUILayout.EndHorizontal();
 				GUILayout.Space(5f);
 				GUILayout.BeginHorizontal();
-				GUILayout.Label(UILocalization.Get("divine_attr_dmgred"), GUILayout.Width(70f));
+				GUILayout.Label(UILocalization.Get("divine_attr_dmgred"), DSGUIStylePool.Label(11, FontStyle.Normal, true), GUILayout.MinWidth(70f), GUILayout.ExpandWidth(true));
 				_divineDmgRedText = GUILayout.TextField(_divineDmgRedText, GUILayout.ExpandWidth(true));
 				GUILayout.EndHorizontal();
 				GUILayout.Space(5f);
 				GUILayout.BeginHorizontal();
-				GUILayout.Label(UILocalization.Get("divine_attr_crit"), GUILayout.Width(70f));
+				GUILayout.Label(UILocalization.Get("divine_attr_crit"), DSGUIStylePool.Label(11, FontStyle.Normal, true), GUILayout.MinWidth(70f), GUILayout.ExpandWidth(true));
 				_divineCritText = GUILayout.TextField(_divineCritText, GUILayout.ExpandWidth(true));
 				GUILayout.EndHorizontal();
 				GUILayout.Space(5f);
 				GUILayout.BeginHorizontal();
-				GUILayout.Label(UILocalization.Get("divine_attr_lifesteal"), GUILayout.Width(70f));
+				GUILayout.Label(UILocalization.Get("divine_attr_lifesteal"), DSGUIStylePool.Label(11, FontStyle.Normal, true), GUILayout.MinWidth(70f), GUILayout.ExpandWidth(true));
 				_divineLifestealText = GUILayout.TextField(_divineLifestealText, GUILayout.ExpandWidth(true));
 				GUILayout.EndHorizontal();
 				GUILayout.Space(5f);
 				GUILayout.BeginHorizontal();
-				GUILayout.Label(UILocalization.Get("divine_attr_heal"), GUILayout.Width(70f));
+				GUILayout.Label(UILocalization.Get("divine_attr_heal"), DSGUIStylePool.Label(11, FontStyle.Normal, true), GUILayout.MinWidth(70f), GUILayout.ExpandWidth(true));
 				_divineHealText = GUILayout.TextField(_divineHealText, GUILayout.ExpandWidth(true));
 				GUILayout.EndHorizontal();
 				GUILayout.Space(15f);
@@ -711,7 +711,7 @@ namespace Code.UI
 
 			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 			GUI.color = categoryColor;
-			GUILayout.Label(elem.Symbol, DSGUIStylePool.Label(32, FontStyle.Bold, false, TextAnchor.MiddleCenter), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Width(50f) });
+			GUILayout.Label(elem.Symbol, DSGUIStylePool.Label(32, FontStyle.Bold, true, TextAnchor.MiddleCenter), (GUILayoutOption[])(object)new GUILayoutOption[2] { GUILayout.MinWidth(50f), GUILayout.ExpandWidth(true) });
 			GUI.color = Color.white;
 			GUILayout.BeginVertical(Array.Empty<GUILayoutOption>());
 			GUILayout.Label(elem.NameZh + " / " + elem.NameEn, DSGUIStylePool.Label(14, FontStyle.Bold));
