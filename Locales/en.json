@@ -2773,5 +2773,9 @@
   "UiFontScale Description": "Font scale for mod-drawn UI (1.0-10.0x, default 1.0)",
   "MaxAwakenedRatio": "Awakened Ratio Cap",
   "MaxAwakenedRatio_desc": "Cap on awakened share of the cultivable population; auto-awakening stops at the cap and resumes as population grows (0 = unlimited)",
-  "MaxAwakenedRatio Description": "Cap on awakened share of the cultivable population; auto-awakening stops at the cap and resumes as population grows (0 = unlimited)"
+  "MaxAwakenedRatio Description": "Cap on awakened share of the cultivable population; auto-awakening stops at the cap and resumes as population grows (0 = unlimited)",
+  "dim_window_ban_inhabitant": "Ban Inhabitant",
+  "dim_window_ban_inhabitant_desc": "Expel the selected inhabitant from the realm and block re-entry (overlord only).",
+  "dim_window_bonus_tune": "Cultivation Bonus",
+  "dim_window_bonus_tune_desc": "Current bonus {0:F1}x (click to cycle 0.5-3x, overlord only)."
 }

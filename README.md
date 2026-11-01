@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.42**
+- 当前版本：**v0.26.43**
 
 ---
 
@@ -85,6 +85,17 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.43 — 维度空间全流式重写（内容层零绝对坐标）
+
+- **改法**：撤掉 v0.26.42 的整窗 `GUI.matrix` 缩放（文字锐利），把左栏/右栏/底栏/中央全部改成 `GUILayout`：
+  - `DrawFlowUI`：整窗 `BeginArea` → 横排「左栏 `Clamp(屏宽×22%, 240~340)` / 中央画布 / 右栏同宽」→ 下方底部状态栏
+  - 左栏 `DrawLeftFlow`：空间信息 4 行（`GUILayout.Label` 自动换行）+ 可进入单位 / 空间内单位两个列表（`BeginScrollView`，行是 `GUILayout.Button`，选中即改 `_selectedActor`）
+  - 右栏 `DrawRightFlow`：8 张功能卡改为 `DrawFunctionCardFlow`（标题 + 说明 + 激活标记 + 「执行」按钮，卡片高度=文字实测，纵向滚动）
+  - 底栏 `DrawBottomFlow`：选中信息/提示 + 进入/退出按钮（`220` 宽，禁用态显示灰字），不再横向挤压
+  - 中央 `DrawCenterFlow`：`GUILayoutUtility.GetRect` 取一块矩形 → `DrawSpaceCanvas(rect)` 画像素单位（**画布坐标相对该矩形**，不是屏幕绝对坐标）
+- **保留绝对坐标的只剩三处**：星图背景（铺满屏）、右上关闭按钮（窗口外框）、鼠标跟随 tooltip（本轮窗口无）
+- 新增本地化 `dim_window_ban_inhabitant(_desc)` / `dim_window_bonus_tune(_desc)`（cz/en），原来这两张卡是硬编码中文
+- 文件从 902 行降到 673 行；`dotnet build` **0 warning / 0 error**
 ### v0.26.42 — 维度空间 / 超能树改为「整窗等比缩放」（根治固定像素面板裁字）
 
 - **背景**：这两个窗口是**绝对坐标全屏布局**（标题条 40、底栏 60、功能卡 85、左侧 280…），文字倍率上去后到处是固定像素容器，逐个改成实测高度改不完，还会引出对不齐

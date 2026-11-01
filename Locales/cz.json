@@ -2773,5 +2773,9 @@
   "UiFontScale Description": "模组自绘界面的字体倍率（1.0~10.0 倍，默认 1.0）",
   "MaxAwakenedRatio": "觉醒者占比上限",
   "MaxAwakenedRatio_desc": "觉醒者占可修炼人口的比例上限，达到后停止自动觉醒，人口增长后再按比例补充（0 = 不限制）",
-  "MaxAwakenedRatio Description": "觉醒者占可修炼人口的比例上限，达到后停止自动觉醒，人口增长后再按比例补充（0 = 不限制）"
+  "MaxAwakenedRatio Description": "觉醒者占可修炼人口的比例上限，达到后停止自动觉醒，人口增长后再按比例补充（0 = 不限制）",
+  "dim_window_ban_inhabitant": "封禁居民",
+  "dim_window_ban_inhabitant_desc": "将选中居民逐出维度空间并禁止其再次进入（主宰权限）",
+  "dim_window_bonus_tune": "修炼倍率调控",
+  "dim_window_bonus_tune_desc": "当前加速 {0:F1} 倍（点击循环 0.5~3 倍，主宰权限）"
 }

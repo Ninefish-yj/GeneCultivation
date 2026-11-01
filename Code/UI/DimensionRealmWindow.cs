@@ -26,12 +26,8 @@ namespace Code.UI
         private static float LEFT_PANEL_WIDTH => 280f;
         private static float RIGHT_PANEL_WIDTH => 280f;
         private static float BOTTOM_PANEL_HEIGHT => 60f;
-
-        // v0.26.42：整窗等比缩放——字体倍率把整个维度空间当作"放大镜"缩放，
-        // 布局按 VW/VH（逻辑屏幕）计算，GUI.matrix 统一放大；窗内文字关闭字号倍率避免二次放大。
-        private static float Zoom => Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, 5f);
-        private static float VW => Screen.width / Zoom;
-        private static float VH => Screen.height / Zoom;
+        
+        
         private static float BUTTON_HEIGHT => 36f;
         private static float BUTTON_SPACING => 8f;
         #endregion
@@ -287,47 +283,35 @@ namespace Code.UI
                 return;
             }
 
-            // v0.26.42：整窗等比缩放（配合 VW/VH 逻辑坐标），窗内文字不做字号倍率，避免二次放大
-            float zoomNow = Zoom;
-            Matrix4x4 oldMatrix = GUI.matrix;
-            bool oldSuppress = DSGUIStylePool.SuppressFontScale;
-            if (zoomNow > 1.001f)
-            {
-                DSGUIStylePool.SuppressFontScale = true;
-                GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(zoomNow, zoomNow, 1f));
-            }
             try
             {
-                // 更新星星动画时间
+                // 背景画布（星图）：唯一保留绝对坐标的部分——它铺满整屏，不是排版
                 _starAnimationTime += Time.deltaTime;
-
-                // 全屏背景：像素宇宙空间
                 DrawCosmosBackground();
 
-                // 左侧面板：空间概览 + 单位列表
-                DrawLeftPanel();
+                // 右上关闭按钮（窗口外框，绝对坐标）
+                if (_closeBtnStyle == null)
+                {
+                    _closeBtnStyle = new GUIStyle(GUI.skin.button)
+                    {
+                        fontSize = 20,
+                        fontStyle = FontStyle.Bold,
+                        normal = { textColor = Color.white, background = _buttonBgTex },
+                        hover = { background = _buttonHoverTex }
+                    };
+                }
+                GUI.color = new Color(0.9f, 0.3f, 0.3f);
+                if (GUI.Button(new Rect(Screen.width - 54f, 10f, 44f, 38f), "×", _closeBtnStyle)) { Hide(); }
+                GUI.color = Color.white;
 
-                // 右侧面板：空间功能
-                DrawRightPanel();
+                // v0.26.43：内容层全部流式布局（零绝对坐标）
+                DrawFlowUI();
 
-                // 底部面板：进入/退出按钮
-                DrawBottomPanel();
-
-                // 中间区域：空间内单位显示
-                DrawInhabitantsInSpace();
-
-                // 上报全屏窗口矩形给InputBlocker（拦截点选/滚轮/拖动/右键穿透）
-                // 上报给 InputBlocker 的必须是屏幕像素（不受 GUI.matrix 影响），这里是"逻辑坐标/缩放"的反算
                 InputBlocker.ReportWindowRect(new Rect(0f, 0f, Screen.width, Screen.height));
             }
             catch (System.Exception e)
             {
                 Code.Core.DSDebug.Warning("[维度空间] OnGUI异常: " + e.Message);
-            }
-            finally
-            {
-                GUI.matrix = oldMatrix;
-                DSGUIStylePool.SuppressFontScale = oldSuppress;
             }
         }
 
@@ -337,8 +321,8 @@ namespace Code.UI
             if (_cosmosBgTex == null) return;
 
             // 平铺背景
-            int tileX = Mathf.CeilToInt(VW / 512f);
-            int tileY = Mathf.CeilToInt(VH / 512f);
+            int tileX = Mathf.CeilToInt(Screen.width / 512f);
+            int tileY = Mathf.CeilToInt(Screen.height / 512f);
             for (int y = 0; y < tileY; y++)
             {
                 for (int x = 0; x < tileX; x++)
@@ -361,8 +345,8 @@ namespace Code.UI
             Color originalColor = GUI.color;
             for (int i = 0; i < starCount; i++)
             {
-                float x = rand.Next(0, (int)VW);
-                float y = rand.Next(0, (int)VH);
+                float x = rand.Next(0, (int)Screen.width);
+                float y = rand.Next(0, (int)Screen.height);
                 float phase = (float)rand.NextDouble() * Mathf.PI * 2;
                 float brightness = 0.5f + 0.5f * Mathf.Sin(_starAnimationTime * 2f + phase);
                 int size = rand.Next(2, 5);
@@ -375,473 +359,261 @@ namespace Code.UI
         #endregion
 
         #region 左侧面板
-        private void DrawLeftPanel()
+        #endregion
+
+        #region 右侧面板
+        #endregion
+
+        #region 底部面板
+        #endregion
+
+        #region 中间区域：空间内单位显示
+
+        /// <summary>绘制像素小人</summary>
+        #region 流式面板（v0.26.43：内容层零绝对坐标）
+
+        /// <summary>整窗流式：左栏 / 中央画布 / 右栏 横排，底部状态栏；只有星图背景与关闭按钮是绝对坐标</summary>
+        private void DrawFlowUI()
         {
-            float x = 10f;
-            float y = 10f;
-            float width = LEFT_PANEL_WIDTH;
-            float height = VH - BOTTOM_PANEL_HEIGHT - 30f;
+            float sideW = Mathf.Clamp(Screen.width * 0.22f, 240f, 340f);
 
-            // 面板背景
-            GUI.DrawTexture(new Rect(x, y, width, height), _panelBgTex);
+            GUILayout.BeginArea(new Rect(8f, 8f, Screen.width - 16f, Screen.height - 16f));
+            GUILayout.BeginVertical();
+            GUILayout.BeginHorizontal();
+            DrawLeftFlow(sideW);
+            DrawCenterFlow();
+            DrawRightFlow(sideW);
+            GUILayout.EndHorizontal();
+            GUILayout.Space(6f);
+            DrawBottomFlow();
+            GUILayout.EndVertical();
+            GUILayout.EndArea();
+        }
 
-            // 标题
-            GUI.DrawTexture(new Rect(x, y, width, 40f), _titleBgTex);
-            GUI.color = new Color(0.7f, 0.85f, 1f);
-            Code.UI.DSUIText.Draw(new Rect(x + 15, y, width - 30, 40f), UILocalization.Get("dimension_overview"),
-                DSGUIStylePool.Label(16, FontStyle.Bold, false, TextAnchor.MiddleLeft));
-            GUI.color = Color.white;
+        /// <summary>左栏：空间信息 + 可进入/空间内单位列表（纵向滚动）</summary>
+        private void DrawLeftFlow(float pWidth)
+        {
+            GUILayout.BeginVertical(GUILayout.Width(pWidth), GUILayout.ExpandHeight(true));
+            GUILayout.Box(UILocalization.Get("dimension_overview"),
+                DSGUIStylePool.Label(16, FontStyle.Bold, true, TextAnchor.MiddleCenter), GUILayout.ExpandWidth(true));
 
-            float contentY = y + 55f;
-            float contentX = x + 15f;
-            float contentWidth = width - 30f;
-
-            // 空间信息（v0.26.38：每行按实测换行高度推进，高倍率下自动往下让位）
-            GUI.color = Color.white;
-            contentY += Code.UI.DSUIText.Draw(new Rect(contentX, contentY, contentWidth, 22f),
-                string.Format(UILocalization.Get("dim_window_level"), DimensionRealmManager.GetRealmLevel()),
-                DSGUIStylePool.Label(13)) + 4f;
-
-            GUI.color = new Color(0.7f, 0.9f, 1f);
-            contentY += Code.UI.DSUIText.Draw(new Rect(contentX, contentY, contentWidth, 22f),
-                string.Format(UILocalization.Get("dim_window_energy"), DimensionRealmManager.GetRealmEnergy()),
-                DSGUIStylePool.Label(13)) + 4f;
-            GUI.color = Color.white;
-
-            contentY += Code.UI.DSUIText.Draw(new Rect(contentX, contentY, contentWidth, 22f),
-                string.Format(UILocalization.Get("dim_window_size"), DimensionRealmManager.GetRealmSize()),
-                DSGUIStylePool.Label(13)) + 4f;
-
+            GUILayout.Label(string.Format(UILocalization.Get("dim_window_level"), DimensionRealmManager.GetRealmLevel()),
+                DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+            GUILayout.Label(string.Format(UILocalization.Get("dim_window_energy"), DimensionRealmManager.GetRealmEnergy()),
+                DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+            GUILayout.Label(string.Format(UILocalization.Get("dim_window_size"), DimensionRealmManager.GetRealmSize()),
+                DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
             string ownerName = DimensionRealmManager.GetOwnerName();
-            GUI.color = new Color(1f, 0.85f, 0.5f);
-            contentY += Code.UI.DSUIText.Draw(new Rect(contentX, contentY, contentWidth, 22f),
-                string.Format(UILocalization.Get("dim_window_owner"), (string.IsNullOrEmpty(ownerName) ? UILocalization.Get("dim_window_owner_none") : ownerName)),
-                DSGUIStylePool.Label(13)) + 6f;
-            GUI.color = Color.white;
+            GUILayout.Label(string.Format(UILocalization.Get("dim_window_owner"),
+                string.IsNullOrEmpty(ownerName) ? UILocalization.Get("dim_window_owner_none") : ownerName),
+                DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+            GUILayout.Space(6f);
 
-            // 单位列表标题
-            GUI.color = new Color(0.8f, 0.9f, 1f);
-            contentY += Code.UI.DSUIText.Draw(new Rect(contentX, contentY, contentWidth, 22f),
-                string.Format(UILocalization.Get("dim_window_inhabitants"), DimensionRealmManager.GetInhabitantCount()),
-                DSGUIStylePool.Label(14, FontStyle.Bold)) + 4f;
-            GUI.color = Color.white;
+            _leftScrollPosition = GUILayout.BeginScrollView(_leftScrollPosition, GUI.skin.box,
+                GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
 
-            // 滚动区域：可进入单位 + 空间内单位
-            Rect scrollRect = new Rect(contentX, contentY, contentWidth, height - (contentY - y) - 15f);
             var eligibleActors = DimensionRealmManager.GetEligibleActors();
-            // v0.26.38：滚动内容高度按字体倍率放大估算（行高实际由文字实测决定）
-            float rowEst = 58f * Mathf.Max(1f, Code.Core.GeneCultivationConfig.UiFontScale);
-            float listHeight = (eligibleActors.Count > 0 ? 30f + eligibleActors.Count * rowEst : 0f)
-                             + (DimensionRealmManager.GetInhabitantCount() > 0 ? 30f + DimensionRealmManager.GetInhabitantCount() * rowEst : 0f)
-                             + 20f;
-            _leftScrollPosition = GUI.BeginScrollView(scrollRect, _leftScrollPosition,
-                new Rect(0, 0, contentWidth - 20f, listHeight));
-
-            float listY = 0f;
-
-            // 可进入单位列表
             if (eligibleActors.Count > 0)
             {
-                GUI.color = new Color(0.6f, 0.9f, 0.7f);
-                listY += Code.UI.DSUIText.Draw(new Rect(0f, listY, contentWidth - 20f, 22f),
-                    string.Format(UILocalization.Get("dim_window_eligible"), eligibleActors.Count),
-                    DSGUIStylePool.Label(12, FontStyle.Bold)) + 6f;
-                GUI.color = Color.white;
-
+                GUILayout.Label(string.Format(UILocalization.Get("dim_window_eligible"), eligibleActors.Count),
+                    DSGUIStylePool.Label(13, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
                 foreach (var actor in eligibleActors)
                 {
-                    bool isSelected = (_selectedActor != null && _selectedActor.getID() == actor.getID());
-                    Texture2D bgTex = isSelected ? _selectedInhabitantBgTex : _inhabitantBgTex;
-
-                    string nameText = actor.getName();
-                    int tier = CultivationData.GetRealmTier(actor);
-                    string infoText = string.Format(UILocalization.Get("dim_window_eligible_info"), tier);
-                    GUIStyle nameStyle = DSGUIStylePool.Label(13, FontStyle.Bold);
-                    GUIStyle infoStyle = DSGUIStylePool.Label(11);
-                    float nameH = Code.UI.DSUIText.Height(nameText, nameStyle, contentWidth - 40f);
-                    float infoH = Code.UI.DSUIText.Height(infoText, infoStyle, contentWidth - 40f);
-                    float rowH = Mathf.Max(52f, 5f + nameH + 4f + infoH + 8f);
-
-                    GUI.DrawTexture(new Rect(0, listY, contentWidth - 20f, rowH), bgTex);
-
-                    GUI.color = isSelected ? Color.white : new Color(0.85f, 0.9f, 1f);
-                    GUI.Label(new Rect(10f, listY + 5f, contentWidth - 40f, nameH), nameText, nameStyle);
-                    GUI.color = Color.white;
-
-                    GUI.color = new Color(0.6f, 0.85f, 0.7f);
-                    GUI.Label(new Rect(10f, listY + 5f + nameH + 4f, contentWidth - 40f, infoH), infoText, infoStyle);
-                    GUI.color = Color.white;
-
-                    if (GUI.Button(new Rect(0, listY, contentWidth - 20f, rowH), "", GUIStyle.none))
+                    bool selected = _selectedActor != null && _selectedActor.getID() == actor.getID();
+                    GUI.color = selected ? new Color(1f, 1f, 0.6f) : new Color(0.85f, 0.92f, 1f);
+                    string row = actor.getName() + "  |  " + string.Format(UILocalization.Get("dim_window_eligible_info"), CultivationData.GetRealmTier(actor));
+                    if (GUILayout.Button(row, DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true)))
                     {
                         _selectedActor = actor;
                         _selectedInhabitantId = -1;
                     }
-
-                    listY += rowH + 6f;
+                    GUI.color = Color.white;
                 }
             }
 
-            // 空间内单位列表
             if (DimensionRealmManager.GetInhabitantCount() > 0)
             {
-                GUI.color = new Color(0.7f, 0.85f, 1f);
-                listY += Code.UI.DSUIText.Draw(new Rect(0f, listY, contentWidth - 20f, 22f),
-                    UILocalization.Get("dim_window_in_space_label"),
-                    DSGUIStylePool.Label(12, FontStyle.Bold)) + 6f;
-                GUI.color = Color.white;
-
+                GUILayout.Space(6f);
+                GUILayout.Label(UILocalization.Get("dim_window_in_space_label"),
+                    DSGUIStylePool.Label(13, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
                 foreach (var inhabitant in DimensionRealmManager.GetAllInhabitants())
                 {
-                    bool isSelected = (inhabitant.ActorId == _selectedInhabitantId);
-                    Texture2D bgTex = isSelected ? _selectedInhabitantBgTex : _inhabitantBgTex;
-
-                    string nameText = inhabitant.ActorName;
-                    if (inhabitant.IsOwner) nameText += " ";
-                    string infoText = string.Format(UILocalization.Get("dim_window_inhabitant_info"), inhabitant.RealmTier, inhabitant.Energy);
-                    GUIStyle nameStyle = DSGUIStylePool.Label(13, FontStyle.Bold);
-                    GUIStyle infoStyle = DSGUIStylePool.Label(11);
-                    float nameH = Code.UI.DSUIText.Height(nameText, nameStyle, contentWidth - 40f);
-                    float infoH = Code.UI.DSUIText.Height(infoText, infoStyle, contentWidth - 40f);
-                    float rowH = Mathf.Max(52f, 5f + nameH + 4f + infoH + 8f);
-
-                    GUI.DrawTexture(new Rect(0, listY, contentWidth - 20f, rowH), bgTex);
-
-                    GUI.color = isSelected ? Color.white : new Color(0.85f, 0.9f, 1f);
-                    GUI.Label(new Rect(10f, listY + 5f, contentWidth - 40f, nameH), nameText, nameStyle);
-                    GUI.color = Color.white;
-
-                    GUI.color = new Color(0.7f, 0.75f, 0.85f);
-                    GUI.Label(new Rect(10f, listY + 5f + nameH + 4f, contentWidth - 40f, infoH), infoText, infoStyle);
-                    GUI.color = Color.white;
-
-                    if (GUI.Button(new Rect(0, listY, contentWidth - 20f, rowH), "", GUIStyle.none))
+                    bool selected = inhabitant.ActorId == _selectedInhabitantId;
+                    GUI.color = selected ? new Color(1f, 1f, 0.6f) : new Color(0.9f, 0.9f, 0.9f);
+                    string row = inhabitant.ActorName + "  |  " + string.Format(UILocalization.Get("dim_window_inhabitant_info"), inhabitant.RealmTier, inhabitant.Energy);
+                    if (GUILayout.Button(row, DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true)))
                     {
                         _selectedInhabitantId = inhabitant.ActorId;
                         _selectedActor = SystemManagerExtensions.FindActorById(inhabitant.ActorId);
                     }
-
-                    listY += rowH + 6f;
+                    GUI.color = Color.white;
                 }
             }
-
-            GUI.EndScrollView();
-            GUI.EndScrollView();
+            GUILayout.EndScrollView();
+            GUILayout.EndVertical();
         }
-        #endregion
 
-        #region 右侧面板
-        private void DrawRightPanel()
+        /// <summary>中央：空间画布到流式布局里取一块矩形，单位仍按空间坐标画（画布保留坐标，但不是屏幕绝对坐标）</summary>
+        private void DrawCenterFlow()
         {
-            float x = VW - RIGHT_PANEL_WIDTH - 30f;
-            float y = 10f;
-            float width = RIGHT_PANEL_WIDTH;
-            float height = VH - BOTTOM_PANEL_HEIGHT - 30f;
+            GUILayout.BeginVertical(GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+            Rect canvas = GUILayoutUtility.GetRect(10f, 10f, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+            DrawSpaceCanvas(canvas);
+            GUILayout.EndVertical();
+        }
 
-            // 面板背景
-            GUI.DrawTexture(new Rect(x, y, width, height), _panelBgTex);
+        /// <summary>右栏：空间功能卡（纵向滚动，卡片高度由文字决定）</summary>
+        private void DrawRightFlow(float pWidth)
+        {
+            GUILayout.BeginVertical(GUILayout.Width(pWidth), GUILayout.ExpandHeight(true));
+            GUILayout.Box(UILocalization.Get("dimension_functions"),
+                DSGUIStylePool.Label(16, FontStyle.Bold, true, TextAnchor.MiddleCenter), GUILayout.ExpandWidth(true));
 
-            // 标题
-            GUI.DrawTexture(new Rect(x, y, width, 40f), _titleBgTex);
-            GUI.color = new Color(0.7f, 0.85f, 1f);
-            Code.UI.DSUIText.Draw(new Rect(x + 15, y, width - 30, 40f), UILocalization.Get("dimension_functions"),
-                DSGUIStylePool.Label(16, FontStyle.Bold, false, TextAnchor.MiddleLeft));
-            GUI.color = Color.white;
+            _rightScrollPosition = GUILayout.BeginScrollView(_rightScrollPosition, GUI.skin.box,
+                GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
 
-            float contentY = y + 55f;
-            float contentX = x + 15f;
-            float contentWidth = width - 30f;
-
-            // 滚动区域
-            Rect scrollRect = new Rect(contentX, contentY, contentWidth, height - (contentY - y) - 15f);
-            _rightScrollPosition = GUI.BeginScrollView(scrollRect, _rightScrollPosition,
-                new Rect(0, 0, contentWidth - 20f, 760f));
-
-            float funcY = 0f;
-
-            // 功能1：修炼室
-            funcY = DrawFunctionCard(0f, funcY, contentWidth - 20f,
-                UILocalization.Get("dimension_cultivation_room"),
+            DrawFunctionCardFlow(UILocalization.Get("dimension_cultivation_room"),
                 UILocalization.Get("dim_window_cultivation_buff"),
-                _selectedActor != null && DimensionRealmManager.IsInDimension(_selectedActor),
-                null);
+                _selectedActor != null && DimensionRealmManager.IsInDimension(_selectedActor), null);
 
-            // 功能2：失控消解场
-            funcY = DrawFunctionCard(0f, funcY, contentWidth - 20f,
-                UILocalization.Get("dim_window_turbulence_field"),
+            DrawFunctionCardFlow(UILocalization.Get("dim_window_turbulence_field"),
                 UILocalization.Get("dim_window_turbulence_desc"),
-                _selectedActor != null && DimensionRealmManager.IsInDimension(_selectedActor),
-                null);
+                _selectedActor != null && DimensionRealmManager.IsInDimension(_selectedActor), null);
 
-            // 功能3：神识扫描
-            funcY = DrawFunctionCard(0f, funcY, contentWidth - 20f,
-                UILocalization.Get("dim_window_divine_scan"),
-                UILocalization.Get("dim_window_divine_scan_desc"),
-                true,
-                null);
+            DrawFunctionCardFlow(UILocalization.Get("dim_window_divine_scan"),
+                UILocalization.Get("dim_window_divine_scan_desc"), true, null);
 
-            // 功能4：空间升级
-            funcY = DrawFunctionCard(0f, funcY, contentWidth - 20f,
-                UILocalization.Get("dim_window_upgrade"),
-                string.Format(UILocalization.Get("dim_window_upgrade_desc"), DimensionRealmManager.GetRealmLevel()),
-                false,
-                () => { if (_selectedActor != null) DimensionRealmManager.UpgradeRealm(_selectedActor); });
+            DrawFunctionCardFlow(UILocalization.Get("dim_window_upgrade"),
+                string.Format(UILocalization.Get("dim_window_upgrade_desc"), DimensionRealmManager.GetRealmLevel()), false,
+                () => { if (_selectedActor != null) { DimensionRealmManager.UpgradeRealm(_selectedActor); } });
 
-            // 功能5：能量充能
-            funcY = DrawFunctionCard(0f, funcY, contentWidth - 20f,
-                UILocalization.Get("dim_window_charge"),
-                string.Format(UILocalization.Get("dim_window_charge_desc"), (_selectedActor != null ? CultivationData.GetEnergy(_selectedActor).ToString("F0") : "0")),
-                false,
-                () => { if (_selectedActor != null) DimensionRealmManager.ChargeEnergy(_selectedActor); });
+            DrawFunctionCardFlow(UILocalization.Get("dim_window_charge"),
+                string.Format(UILocalization.Get("dim_window_charge_desc"),
+                    _selectedActor != null ? CultivationData.GetEnergy(_selectedActor).ToString("F0") : "0"), false,
+                () => { if (_selectedActor != null) { DimensionRealmManager.ChargeEnergy(_selectedActor); } });
 
-            // 功能6：创造能量生命体（仅13阶超神级）
             int tier = _selectedActor != null ? CultivationData.GetRealmTier(_selectedActor) : 0;
             if (tier >= 13)
             {
-                funcY = DrawFunctionCard(0f, funcY, contentWidth - 20f,
-                    UILocalization.Get("dim_window_create_life"),
-                    UILocalization.Get("dim_window_create_life_desc"),
-                    false,
-                    () => { if (_selectedActor != null) DimensionRealmManager.CreateEnergyLifeform(_selectedActor); });
+                DrawFunctionCardFlow(UILocalization.Get("dim_window_create_life"),
+                    UILocalization.Get("dim_window_create_life_desc"), false,
+                    () => { if (_selectedActor != null) { DimensionRealmManager.CreateEnergyLifeform(_selectedActor); } });
             }
 
-            // 功能7：封禁居民（主宰权限，作用于选中的非主宰居民）
             if (_selectedActor != null && !DimensionRealmManager.IsOwner(_selectedActor))
             {
-                funcY = DrawFunctionCard(0f, funcY, contentWidth - 20f,
-                    "封禁居民",
-                    "将选中居民逐出维度空间并禁止其再次进入（主宰权限）",
-                    false,
-                    () => { if (_selectedActor != null) DimensionRealmManager.BanSelectedInhabitant(_selectedActor.getID()); });
+                DrawFunctionCardFlow(UILocalization.Get("dim_window_ban_inhabitant"),
+                    UILocalization.Get("dim_window_ban_inhabitant_desc"), false,
+                    () => { if (_selectedActor != null) { DimensionRealmManager.BanSelectedInhabitant(_selectedActor.getID()); } });
             }
 
-            // 功能8：修炼倍率调控（主宰权限，循环档位）
-            funcY = DrawFunctionCard(0f, funcY, contentWidth - 20f,
-                "修炼倍率调控",
-                string.Format("当前加速 {0:F1} 倍（点击循环 0.5~3 倍，主宰权限）", DimensionRealmManager.GetCultivationBonus()),
-                false,
+            DrawFunctionCardFlow(UILocalization.Get("dim_window_bonus_tune"),
+                string.Format(UILocalization.Get("dim_window_bonus_tune_desc"), DimensionRealmManager.GetCultivationBonus()), false,
                 () => { DimensionRealmManager.CycleCultivationBonus(); });
 
-            GUI.EndScrollView();
+            GUILayout.EndScrollView();
+            GUILayout.EndVertical();
         }
 
-        private float DrawFunctionCard(float x, float y, float width, string title, string desc, bool isActive, Action onClick)
+        /// <summary>流式功能卡：标题 + 说明 + 激活标记 + 执行按钮，高度随文字自动增长</summary>
+        private void DrawFunctionCardFlow(string pTitle, string pDesc, bool pIsActive, Action pOnClick)
         {
-            // v0.26.37：卡片高度按标题/描述的实际换行高度算（字体倍率放大后卡片自己变高，不再裁字）
-            GUIStyle titleStyle = DSGUIStylePool.Label(13, FontStyle.Bold);
-            GUIStyle descStyle = DSGUIStylePool.Label(11, FontStyle.Normal, true);
-            float titleH = Code.UI.DSUIText.Height(title, titleStyle, width - 20f);
-            float descH = Code.UI.DSUIText.Height(desc, descStyle, width - 120f);
-            float cardHeight = Mathf.Max(85f, 8f + titleH + 6f + descH + 10f);
-            float spacing = 10f;
-
-            // 卡片背景
-            Texture2D cardBg = isActive ? _activeButtonTex : _inhabitantBgTex;
-            GUI.DrawTexture(new Rect(x, y, width, cardHeight), cardBg);
-
-            // 标题
-            GUI.color = isActive ? new Color(0.7f, 1f, 0.8f) : new Color(0.8f, 0.9f, 1f);
-            Code.UI.DSUIText.Draw(new Rect(x + 10f, y + 8f, width - 20f, titleH), title, titleStyle);
-            GUI.color = Color.white;
-
-            // 描述
-            GUI.color = new Color(0.7f, 0.75f, 0.85f);
-            Code.UI.DSUIText.Draw(new Rect(x + 10f, y + 8f + titleH + 6f, width - 120f, descH), desc, descStyle);
-            GUI.color = Color.white;
-
-            // 按钮（如果有点击事件）
-            if (onClick != null)
+            GUILayout.BeginVertical(GUI.skin.box, GUILayout.ExpandWidth(true));
+            GUILayout.Label(pTitle, DSGUIStylePool.Label(14, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
+            GUILayout.Label(pDesc, DSGUIStylePool.Label(12, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+            if (pIsActive)
             {
-                if (_executeBtnStyle == null)
-                {
-                    _executeBtnStyle = new GUIStyle(GUI.skin.button)
-                    {
-                        fontSize = 12,
-                        normal = { textColor = Color.white, background = _buttonBgTex },
-                        hover = { background = _buttonHoverTex }
-                    };
-                }
-                if (GUI.Button(new Rect(x + width - 100f, y + 28f, 90f, 30f), UILocalization.Get("dim_window_execute"), _executeBtnStyle))
-                {
-                    onClick?.Invoke();
-                }
-            }
-            else if (isActive)
-            {
-                GUI.color = new Color(0.6f, 1f, 0.7f);
-                Code.UI.DSUIText.Draw(new Rect(x + width - 100f, y + 28f, 90f, 30f), UILocalization.Get("dim_window_activated"),
-                    DSGUIStylePool.Label(12, FontStyle.Bold, false, TextAnchor.MiddleCenter));
+                GUI.color = new Color(0.5f, 1f, 0.6f);
+                GUILayout.Label(UILocalization.Get("dim_window_activated"),
+                    DSGUIStylePool.Label(12, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
                 GUI.color = Color.white;
             }
-
-            return y + cardHeight + spacing;
+            if (pOnClick != null)
+            {
+                if (GUILayout.Button(UILocalization.Get("dim_window_execute"),
+                    DSGUIStylePool.Label(13, FontStyle.Bold, true, TextAnchor.MiddleCenter), GUILayout.ExpandWidth(true)))
+                {
+                    try { pOnClick(); }
+                    catch (Exception ex) { Code.Core.DSDebug.Warning("[维度空间] 功能执行异常: " + ex.Message); }
+                }
+            }
+            GUILayout.Space(4f);
+            GUILayout.EndVertical();
         }
-        #endregion
 
-        #region 底部面板
-        private void DrawBottomPanel()
+        /// <summary>底部状态栏：选中单位信息 + 进入/退出按钮（流式，不挤压）</summary>
+        private void DrawBottomFlow()
         {
-            float x = 10f;
-            float y = VH - BOTTOM_PANEL_HEIGHT - 10f;
-            float width = VW - 20f;
-            float height = BOTTOM_PANEL_HEIGHT;
-
-            // 面板背景
-            GUI.DrawTexture(new Rect(x, y, width, height), _panelBgTex);
-
-            // 当前选中单位信息
+            GUILayout.BeginVertical(GUI.skin.box, GUILayout.ExpandWidth(true));
+            GUILayout.BeginHorizontal();
+            GUILayout.BeginVertical(GUILayout.ExpandWidth(true));
             if (_selectedActor != null)
             {
-                GUI.color = Color.white;
-                Code.UI.DSUIText.Draw(new Rect(x + 20f, y + 10f, 300f, 20f),
-                    string.Format(UILocalization.Get("dim_window_current_unit"), _selectedActor.getName(), CultivationData.GetRealmTier(_selectedActor)),
-                    DSGUIStylePool.Label(14, FontStyle.Bold));
-                GUI.color = Color.white;
-
+                GUILayout.Label(string.Format(UILocalization.Get("dim_window_current_unit"),
+                    _selectedActor.getName(), CultivationData.GetRealmTier(_selectedActor)),
+                    DSGUIStylePool.Label(14, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
                 bool inSpace = DimensionRealmManager.IsInDimension(_selectedActor);
                 GUI.color = inSpace ? new Color(0.6f, 1f, 0.7f) : new Color(0.8f, 0.8f, 0.8f);
-                Code.UI.DSUIText.Draw(new Rect(x + 20f, y + 32f, 300f, 18f),
-                    inSpace ? UILocalization.Get("dim_window_status_in_space") : UILocalization.Get("dim_window_status_in_world"),
-                    DSGUIStylePool.Label(12));
+                GUILayout.Label(inSpace ? UILocalization.Get("dim_window_status_in_space") : UILocalization.Get("dim_window_status_in_world"),
+                    DSGUIStylePool.Label(12, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
                 GUI.color = Color.white;
             }
             else
             {
-                GUI.color = new Color(0.8f, 0.85f, 0.95f);
-                Code.UI.DSUIText.Draw(new Rect(x + 20f, y + 10f, 400f, 20f),
-                    UILocalization.Get("dim_window_no_selection"),
-                    DSGUIStylePool.Label(14, FontStyle.Bold));
-                GUI.color = Color.white;
-                GUI.color = new Color(0.6f, 0.65f, 0.75f);
-                Code.UI.DSUIText.Draw(new Rect(x + 20f, y + 32f, 400f, 18f),
-                    UILocalization.Get("dim_window_hint"),
-                    DSGUIStylePool.Label(12));
-                GUI.color = Color.white;
+                GUILayout.Label(UILocalization.Get("dim_window_no_selection"),
+                    DSGUIStylePool.Label(14, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
+                GUILayout.Label(UILocalization.Get("dim_window_hint"),
+                    DSGUIStylePool.Label(12, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
             }
+            GUILayout.EndVertical();
 
-            // 进入/退出按钮
-            float btnWidth = 200f;
-            float btnX = VW - btnWidth - 30f;
-            float btnY = y + (height - BUTTON_HEIGHT) / 2f;
-
-            bool hasSelection = _selectedActor != null;
-            // v0.13.0 世界级：按钮状态=当前是否处于维度空间地图（返回主世界）
             bool inDimension = DimensionWorldManager.IsInDimensionWorld;
-            string btnText;
-            Texture2D btnTex;
-            if (inDimension)
+            string btnText = inDimension
+                ? UILocalization.Get("dim_window_exit_space")
+                : (_selectedActor != null ? UILocalization.Get("dim_window_enter_space") : UILocalization.Get("dim_window_please_select"));
+            if (inDimension || _selectedActor != null)
             {
-                // 在空间地图：无需选中单位，一键返回主世界
-                btnText = UILocalization.Get("dim_window_exit_space");
-                btnTex = _activeButtonTex;
-            }
-            else if (hasSelection)
-            {
-                btnText = UILocalization.Get("dim_window_enter_space");
-                btnTex = _buttonBgTex;
-            }
-            else
-            {
-                btnText = UILocalization.Get("dim_window_please_select");
-                btnTex = _buttonBgTex;
-            }
-
-            if (inDimension || hasSelection)
-            {
-                // 按钮纹理随状态切换：样式懒加载（带纹理，禁止共享池）
-                if (_toggleInBtnStyle == null)
+                if (GUILayout.Button(btnText, DSGUIStylePool.Button(15, FontStyle.Bold),
+                    GUILayout.Width(220f), GUILayout.ExpandHeight(false)))
                 {
-                    _toggleInBtnStyle = new GUIStyle(GUI.skin.button)
-                    {
-                        fontSize = 15,
-                        fontStyle = FontStyle.Bold,
-                        normal = { textColor = Color.white, background = _buttonBgTex },
-                        hover = { background = _buttonHoverTex }
-                    };
-                    _toggleOutBtnStyle = new GUIStyle(GUI.skin.button)
-                    {
-                        fontSize = 15,
-                        fontStyle = FontStyle.Bold,
-                        normal = { textColor = Color.white, background = _activeButtonTex },
-                        hover = { background = _buttonHoverTex }
-                    };
-                }
-                GUIStyle toggleStyle = inDimension ? _toggleOutBtnStyle : _toggleInBtnStyle;
-                if (GUI.Button(new Rect(btnX, btnY, btnWidth, BUTTON_HEIGHT), btnText, toggleStyle))
-                {
-                    // 世界级切换：空间地图 → 返回主世界；主地图 → 进入维度空间
                     DimensionRealmManager.ToggleDimension(_selectedActor);
                 }
             }
             else
             {
-                // 禁用状态显示
-                GUI.DrawTexture(new Rect(btnX, btnY, btnWidth, BUTTON_HEIGHT), _buttonBgTex);
                 GUI.color = new Color(0.5f, 0.55f, 0.65f);
-                Code.UI.DSUIText.Draw(new Rect(btnX, btnY, btnWidth, BUTTON_HEIGHT), btnText,
-                    DSGUIStylePool.Label(15, FontStyle.Bold, false, TextAnchor.MiddleCenter));
+                GUILayout.Label(btnText, DSGUIStylePool.Label(15, FontStyle.Bold, true, TextAnchor.MiddleCenter),
+                    GUILayout.Width(220f));
                 GUI.color = Color.white;
             }
-
-            // 关闭按钮
-            if (_closeBtnStyle == null)
-            {
-                _closeBtnStyle = new GUIStyle(GUI.skin.button)
-                {
-                    fontSize = 20,
-                    fontStyle = FontStyle.Bold,
-                    normal = { textColor = Color.white, background = _buttonBgTex },
-                    hover = { background = _buttonHoverTex }
-                };
-            }
-            if (GUI.Button(new Rect(VW - 86f, 12f, 44f, 38f), "×", _closeBtnStyle))
-            {
-                Hide();
-            }
+            GUILayout.EndHorizontal();
+            GUILayout.EndVertical();
         }
-        #endregion
 
-        #region 中间区域：空间内单位显示
-        private void DrawInhabitantsInSpace()
+        /// <summary>空间画布：单位按空间坐标映射到给定矩形（矩形由流式布局给出）</summary>
+        private void DrawSpaceCanvas(Rect pCanvas)
         {
-            // 中间区域范围
-            float centerX = LEFT_PANEL_WIDTH + 30f;
-            float centerY = 60f;
-            float centerWidth = VW - LEFT_PANEL_WIDTH - RIGHT_PANEL_WIDTH - 60f;
-            float centerHeight = VH - BOTTOM_PANEL_HEIGHT - 100f;
-
-            // 绘制空间边界（透明 box：窗口级缓存，禁止共享池污染）
             if (_spaceBoundStyle == null)
             {
                 _spaceBoundStyle = new GUIStyle(GUI.skin.box);
                 _spaceBoundStyle.normal.background = null;
             }
-            GUI.Box(new Rect(centerX, centerY, centerWidth, centerHeight), "", _spaceBoundStyle);
+            GUI.Box(pCanvas, "", _spaceBoundStyle);
 
-            // 绘制空间内的单位（像素小人）
+            float realmSize = Mathf.Max(1f, DimensionRealmManager.GetRealmSize());
             foreach (var inhabitant in DimensionRealmManager.GetAllInhabitants())
             {
-                // 将空间坐标映射到屏幕坐标
-                float screenX = centerX + (inhabitant.X / DimensionRealmManager.GetRealmSize()) * centerWidth;
-                float screenY = centerY + (inhabitant.Y / DimensionRealmManager.GetRealmSize()) * centerHeight;
-
-                // 单位大小根据境界
+                float screenX = pCanvas.x + (inhabitant.X / realmSize) * pCanvas.width;
+                float screenY = pCanvas.y + (inhabitant.Y / realmSize) * pCanvas.height;
                 float unitSize = 20f + inhabitant.RealmTier * 1.5f;
-
-                // 单位颜色根据境界
                 Color unitColor = GetTierColor(inhabitant.RealmTier);
-                if (inhabitant.IsOwner) unitColor = new Color(1f, 0.85f, 0.3f);  // 主人金色
+                if (inhabitant.IsOwner) unitColor = new Color(1f, 0.85f, 0.3f);
 
-                // 绘制像素小人（简单的像素风格）
                 DrawPixelUnit(screenX, screenY, unitSize, unitColor, inhabitant.IsOwner);
 
-                // 单位名字
                 GUI.color = Color.white;
-                Code.UI.DSUIText.Draw(new Rect(screenX - 50f, screenY + unitSize + 2f, 100f, 18f), inhabitant.ActorName,
+                GUI.Label(new Rect(screenX - 60f, screenY + unitSize + 2f, 120f, 20f), inhabitant.ActorName,
                     DSGUIStylePool.Label(11, FontStyle.Normal, false, TextAnchor.MiddleCenter));
-                GUI.color = Color.white;
-
-                // 点击选中
                 if (GUI.Button(new Rect(screenX - unitSize / 2f, screenY - unitSize / 2f, unitSize, unitSize + 20f), "", GUIStyle.none))
                 {
                     _selectedInhabitantId = inhabitant.ActorId;
@@ -849,18 +621,18 @@ namespace Code.UI
                 }
             }
 
-            // 如果空间内没有单位，显示提示
             if (DimensionRealmManager.GetInhabitantCount() == 0)
             {
                 GUI.color = new Color(0.7f, 0.8f, 0.9f);
-                Code.UI.DSUIText.Draw(new Rect(centerX, centerY + centerHeight / 2f - 20f, centerWidth, 40f),
+                GUI.Label(new Rect(pCanvas.x, pCanvas.y + pCanvas.height / 2f - 30f, pCanvas.width, 60f),
                     UILocalization.Get("dim_window_no_units"),
-                    DSGUIStylePool.Label(16, FontStyle.Normal, false, TextAnchor.MiddleCenter));
+                    DSGUIStylePool.Label(16, FontStyle.Normal, true, TextAnchor.MiddleCenter));
                 GUI.color = Color.white;
             }
         }
 
-        /// <summary>绘制像素小人</summary>
+        #endregion
+
         private void DrawPixelUnit(float x, float y, float size, Color color, bool isOwner)
         {
             // 简单的像素风格小人：头部 + 身体
@@ -897,6 +669,5 @@ namespace Code.UI
         #endregion
     }
 }
-
 
 
