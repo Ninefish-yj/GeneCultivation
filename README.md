@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.76**
+- 当前版本：**v0.26.77**
 
 ---
 
@@ -85,6 +85,23 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.77 — 修亚种名被展示名污染（「神名 - 本名-超神级之裔」）
+
+- **截图问题**：`选定的亚种：镇宇天王 · 镇宇之神 - Meow Meooww-超神级之裔`
+  来源 `TranscendentSpeciesSystem.ApplyTranscendence`：
+  ```
+  string baseName = !string.IsNullOrEmpty(elementTitle) ? elementTitle : actor.getName();   // ← 展示名！
+  string subspeciesName = string.Format("{0}之裔", baseName);
+  ```
+  `actor.getName()` 是展示名（`神名 - 本名-境界`），拼上「之裔」就成了脏名字
+- **修法**
+  1. 亚种名改用**本名**：`TitleSuffixManager.GetBaseName(actor)`
+  2. 新增 `TitleSuffixManager.SanitizeSubspeciesNames()`，挂 `OnWorldLoaded`：
+     - 剥掉尾部「之裔」→ 用 `StripOurDecorations` 去掉称号/境界装饰 → 再把「之裔」补回
+     - 例：`镇宇天王 · 镇宇之神 - Meow Meooww-超神级之裔` → `Meow Meooww之裔`
+     - 日志：`已清洗 N 个亚种名（去掉写入的称号/境界装饰）`
+- 已有存档里的脏亚种名下次读档会自动修正（不用手动改）
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.76 — 修维度空间面板"功能全没了"（回退分层 + 空引用保护 + 堆栈日志）
 
 - **现象**：打开维度空间后右栏只剩标题和一行分组字样，功能卡、底栏全消失，日志每帧刷 `[维度空间] OnGUI异常: Object reference not set…`（异常把后续绘制全打断，且 IMGUI 布局组失衡）

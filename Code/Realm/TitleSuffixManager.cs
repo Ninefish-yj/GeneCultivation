@@ -416,6 +416,40 @@ namespace Code.Realm
             }
             return fixedCount;
         }
+        /// <summary>
+        /// v0.26.77：清洗**亚种名**里被写入的展示装饰。
+        /// 旧版用 actor.getName()（展示名）拼「XX之裔」，会得到
+        /// "神名 - 本名-超神级之裔" 这种脏名字；这里统一剥回纯本名再拼。
+        /// </summary>
+        public static int SanitizeSubspeciesNames()
+        {
+            int fixedCount = 0;
+            try
+            {
+                if (World.world?.subspecies == null) return 0;
+                foreach (var sub in World.world.subspecies)
+                {
+                    if (sub?.data?.name == null) continue;
+                    string raw = sub.data.name;
+                    // 先剥掉尾部的"之裔"，再剥装饰，最后补回
+                    string suffix = "";
+                    if (raw.EndsWith("之裔")) { suffix = "之裔"; raw = raw.Substring(0, raw.Length - 2); }
+                    string clean = StripOurDecorations(raw);
+                    if (string.IsNullOrEmpty(clean)) continue;
+                    string rebuilt = clean + suffix;
+                    if (rebuilt != sub.data.name)
+                    {
+                        try { sub.name = rebuilt; fixedCount++; } catch (Exception) { }
+                    }
+                }
+                if (fixedCount > 0)
+                {
+                    DSDebug.Warning($"[GeneCultivation] 已清洗 {fixedCount} 个亚种名（去掉写入的称号/境界装饰）");
+                }
+            }
+            catch (Exception e) { DSDebug.Verbose("[GeneCultivation] 亚种名清洗跳过: " + e.Message); }
+            return fixedCount;
+        }
         /// <summary>取单位纯本名（剥掉称号/境界装饰；供列表/统计等需要本名的展示使用，不改存档）（v0.18.57）</summary>
         public static string GetBaseName(Actor actor)
         {

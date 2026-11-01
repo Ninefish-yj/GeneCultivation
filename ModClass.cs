@@ -305,6 +305,8 @@ namespace Code
             try { Code.Realm.TrueGodManager.RepairBrokenWorldObjects(); } catch { }
             // v0.26.57：清洗被外部模组写进存档的"展示名"（称号/境界后缀），只保留本名
             try { Code.Realm.TitleSuffixManager.SanitizeStoredNames(); } catch { }
+            // v0.26.77：清洗亚种名（旧版用展示名拼「之裔」会污染种族名）
+            try { Code.Realm.TitleSuffixManager.SanitizeSubspeciesNames(); } catch { }
             // v0.26.59：清理孤儿神名（占用者已不在世界、也不在圣所/回归池记录里 → 释放，名字可重新分配）
             try { Code.Realm.TrueGodManager.ReleaseOrphanDivineNames(); } catch { }
             // v0.26.72：回归池只放真神；历史遗留的超神记录迁到圣所
