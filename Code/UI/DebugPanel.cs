@@ -307,7 +307,7 @@ namespace Code.UI
             if (_actorListCache.Count > 0)
             {
                 GUILayout.BeginVertical(GUI.skin.box);
-                _actorListScroll = GUILayout.BeginScrollView(_actorListScroll, GUILayout.MaxHeight(180));
+                _actorListScroll = GUILayout.BeginScrollView(_actorListScroll, GUILayout.Height(180f), GUILayout.ExpandHeight(false));   // v0.26.40：固定高度，不被下方详情挤塌（否则选完一个单位就选不了别人）
                 for (int i = 0; i < _actorListCache.Count; i++)
                 {
                     Actor a = _actorListCache[i];
