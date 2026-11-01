@@ -283,7 +283,7 @@ namespace Code.UI
             if (gameSelected != null)
             {
                 GUILayout.BeginHorizontal();
-                DrawStatusRow(UILocalization.Get("debug_actor_sel"), gameSelected.getName() + " (ID:" + gameSelected.id + ")", Color.cyan);
+                DrawStatusRow(UILocalization.Get("debug_actor_sel"), Code.Realm.TitleSuffixManager.GetBaseName(gameSelected) + " (ID:" + gameSelected.id + ")", Color.cyan);
                 if (GUILayout.Button(UILocalization.Get("debug_actor_take"), GUILayout.Width(60f), GUILayout.MinHeight(22f)))
                 {
                     _debugActor = gameSelected;
@@ -315,7 +315,7 @@ namespace Code.UI
                     int tier = CultivationData.GetRealmTier(a);
                     string tierName = tier > 0 ? UILocalization.GetTierName(tier) : "-";
                     GUI.color = (a == _debugActor) ? new Color(0.4f, 0.7f, 1f) : new Color(0.8f, 0.8f, 0.8f);
-                    if (GUILayout.Button(string.Format("{0}  |  {1}  |  {2:F0}", a.getName(), tierName, CultivationData.GetEnergy(a)), GUILayout.MinHeight(22f)))
+                    if (GUILayout.Button(string.Format("{0}  |  {1}  |  {2:F0}", Code.Realm.TitleSuffixManager.GetBaseName(a), tierName, CultivationData.GetEnergy(a)), GUILayout.MinHeight(22f)))
                     {
                         _debugActor = a;
                         SetStatus(a.getName());
@@ -859,7 +859,7 @@ namespace Code.UI
             try
             {
                 StringBuilder sb = new StringBuilder();
-                sb.AppendLine(string.Format(UILocalization.Get("debug_raw_data_header"), actor.getName(), actor.id));
+                sb.AppendLine(string.Format(UILocalization.Get("debug_raw_data_header"), Code.Realm.TitleSuffixManager.GetBaseName(actor), actor.id));
                 sb.AppendLine(string.Format(UILocalization.Get("debug_raw_tier"), CultivationData.GetRealmTier(actor)));
                 sb.AppendLine(string.Format(UILocalization.Get("debug_raw_energy"), CultivationData.GetEnergy(actor)));
                 sb.AppendLine(string.Format(UILocalization.Get("debug_raw_turbulence"), CultivationData.GetTurbulence(actor)));

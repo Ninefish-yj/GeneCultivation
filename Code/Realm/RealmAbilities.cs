@@ -951,14 +951,14 @@ namespace Code.Realm
                 }
 
                 // 全局通知（宏大叙事风格）
-                DSNotificationManager.NotifyMajor(UILocalization.Get("ability_truegod_storm_name"), string.Format(UILocalization.Get("ability_truegod_storm_desc"), actor.getName()));
+                DSNotificationManager.NotifyMajor(UILocalization.Get("ability_truegod_storm_name"), string.Format(UILocalization.Get("ability_truegod_storm_desc"), Code.Realm.TitleSuffixManager.GetBaseName(actor)));
 
                 // 历史记录（个人史诗风格）
                 DSEventManager.RecordEvent(
                     DSEventType.Divine,
                     UILocalization.Get("ability_divine_punishment_name"),
-                    string.Format(UILocalization.Get("ability_divine_punishment_desc"), actor.getName()),
-                    actor.getName(),
+                    string.Format(UILocalization.Get("ability_divine_punishment_desc"), Code.Realm.TitleSuffixManager.GetBaseName(actor)),
+                    Code.Realm.TitleSuffixManager.GetBaseName(actor),
                     ActorDataAccessor.GetData(actor).id, 0, actor);
             }
             catch (Exception e)

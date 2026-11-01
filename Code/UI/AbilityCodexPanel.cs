@@ -1055,7 +1055,7 @@ public class AbilityCodexPanel : MonoBehaviour
 				Actor val2 = list[UnityEngine.Random.Range(0, list.Count)];
 				string text = (string.IsNullOrEmpty(_newSectName) || _newSectName == UILocalization.Get("new_sect_name")) ? SectManager.GenerateRandomSectName() : _newSectName;
 				SectData sectData = SectManager.FoundSect(val2, text);
-				SetStatus((sectData != null) ? string.Format(UILocalization.Get("sect_founded_by"), val2.getName(), text) : UILocalization.Get("found_fail"));
+				SetStatus((sectData != null) ? string.Format(UILocalization.Get("sect_founded_by"), Code.Realm.TitleSuffixManager.GetBaseName(val2), text) : UILocalization.Get("found_fail"));
 				_newSectName = "";
 			}
 			else
@@ -1157,7 +1157,7 @@ public class AbilityCodexPanel : MonoBehaviour
 							_ => UILocalization.Get("sect_rank_member")
 						};
 						GUI.color = new Color(0.4f, 0.8f, 1f);
-						if (GUILayout.Button("  " + member.getName() + "（" + memberRankName + "）", GUI.skin.label, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(Mathf.Max((float)(num - 2), Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f)) }))
+						if (GUILayout.Button("  " + Code.Realm.TitleSuffixManager.GetBaseName(member) + "（" + memberRankName + "）", GUI.skin.label, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(Mathf.Max((float)(num - 2), Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f)) }))
 						{
 							ActionLibrary.openUnitWindow(member);
 						}

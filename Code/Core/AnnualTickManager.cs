@@ -1159,7 +1159,7 @@ namespace Code.Core
                                 DSEventType.Faction,
                                 string.Format(UILocalization.Get("sect_founded_notify"), TitleSuffixManager.ExtractBaseName(actor.getName()), tier, sectName),
                                 "",
-                                actor.getName(),
+                                Code.Realm.TitleSuffixManager.GetBaseName(actor),
                                 actor.getID(), 0, actor);
                         }
                     }

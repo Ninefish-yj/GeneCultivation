@@ -180,7 +180,7 @@ namespace Code.Realm
                         DSEventType.Breakthrough,
                         DSEventTexts.GetSkipPioneerHistoryDesc(actorName, tier, tierName, fromTier),
                         formattedSkipEpilogue,
-                        actor.getName(),
+                        Code.Realm.TitleSuffixManager.GetBaseName(actor),
                         ActorDataAccessor.GetData(actor).id, tier, actor, true);
 
                     // 播放突破音乐（如果安装了God's Gramophone模组）
@@ -213,7 +213,7 @@ namespace Code.Realm
                         DSEventType.Breakthrough,
                         skipHistoryTitle,
                         skipHistoryDesc,
-                        actor.getName(),
+                        Code.Realm.TitleSuffixManager.GetBaseName(actor),
                         ActorDataAccessor.GetData(actor).id, tier, actor, true);
 
                     DSDebug.Verbose($"[GeneCultivation] {actorName} 跳阶突破：{fromTier}阶 -> {tier}阶{tierName}");
@@ -596,7 +596,7 @@ namespace Code.Realm
                 try
                 {
                     Code.Core.DSNotificationManager.NotifyMajor(UILocalization.Get("judge_challenge_failed_title"),
-                        string.Format(UILocalization.Get("judge_challenge_failed_desc"), actor.getName(), _currentDominator.Name));
+                        string.Format(UILocalization.Get("judge_challenge_failed_desc"), Code.Realm.TitleSuffixManager.GetBaseName(actor), _currentDominator.Name));
                 }
                 catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ExileChallenger 异常: " + dsEx.Message); }
             }
@@ -689,7 +689,7 @@ namespace Code.Realm
                 try
                 {
                     DSNotificationManager.NotifyMajor(UILocalization.Get("judge_true_god_ultimate"),
-                        UILocalization.Format("judge_true_god_ultimate_desc", actor.getName()));
+                        UILocalization.Format("judge_true_god_ultimate_desc", Code.Realm.TitleSuffixManager.GetBaseName(actor)));
                 }
                 catch (Exception noticeEx) { DSDebug.Warning("[超神诞生] 通知失败: " + noticeEx.Message); }
 
@@ -698,8 +698,8 @@ namespace Code.Realm
                     DSEventManager.RecordEvent(
                         DSEventType.Divine,
                         UILocalization.Get("judge_true_god_birth_title"),
-                        UILocalization.Format("judge_true_god_birth_desc", actor.getName()),
-                        actor.getName(),
+                        UILocalization.Format("judge_true_god_birth_desc", Code.Realm.TitleSuffixManager.GetBaseName(actor)),
+                        Code.Realm.TitleSuffixManager.GetBaseName(actor),
                         ActorDataAccessor.GetData(actor).id, 13, actor);
                 }
                 catch (Exception recEx) { DSDebug.Warning("[超神诞生] 纪事记录失败: " + recEx.Message); }
@@ -1038,7 +1038,7 @@ namespace Code.Realm
                             DSEventType.Breakthrough,
                             DSEventTexts.GetPioneerHistoryTitle(actorName, 1),
                             DSEventTexts.GetPioneerHistoryDesc(actorName, 1, tierName),
-                            actor.getName(),
+                            Code.Realm.TitleSuffixManager.GetBaseName(actor),
                             ActorDataAccessor.GetData(actor).id, 1, actor);
                         DSDebug.Verbose("[GeneCultivation] " + actorName + " 成为世界首位觉醒者！");
                     }
@@ -1381,7 +1381,7 @@ namespace Code.Realm
                         DSEventType.Breakthrough,
                         DSEventTexts.GetPioneerHistoryTitle(TitleSuffixManager.ExtractBaseName(actor.getName()), nextTier),
                         DSEventTexts.GetPioneerHistoryDesc(TitleSuffixManager.ExtractBaseName(actor.getName()), nextTier, tierName),
-                        actor.getName(),
+                        Code.Realm.TitleSuffixManager.GetBaseName(actor),
                         ActorDataAccessor.GetData(actor).id, nextTier, actor, true); // suppressNotification：已手动弹过短通知，避免RecordEvent用历史标题补发长中央大字
                     // 播放突破音乐（如果安装了God's Gramophone模组）
                 }
@@ -1410,7 +1410,7 @@ namespace Code.Realm
                         DSEventType.Breakthrough,
                         historyTitle,
                         historyDesc,
-                        actor.getName(),
+                        Code.Realm.TitleSuffixManager.GetBaseName(actor),
                         ActorDataAccessor.GetData(actor).id, nextTier, actor, true); // suppressNotification：已手动弹过短通知，避免RecordEvent用合并长标题补发中央大字
                 }
                 // 8阶以下的普通突破不做全局通知和历史记录
@@ -1464,7 +1464,7 @@ namespace Code.Realm
                         DSEventType.Warning,
                         string.Format(UILocalization.Get("judge_demote_title"), actorName, targetTier, tierName),
                         string.Format(UILocalization.Get("judge_demote_desc"), actorName, targetTier, tierName),
-                        actor.getName(), ActorDataAccessor.GetData(actor).id, targetTier, actor, true);
+                        actorName, ActorDataAccessor.GetData(actor).id, targetTier, actor, true);
                 }
                 catch (Exception e) { DSDebug.Warning($"[GeneCultivation] DemoteActor 事件记录异常: {e.Message}"); }
             }
@@ -1740,7 +1740,7 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                             DSEventType.Breakthrough,
                             DSEventTexts.GetPioneerHistoryTitle(actorName, nextTier),
                             DSEventTexts.GetPioneerHistoryDesc(actorName, nextTier, tierName),
-                            actor.getName(),
+                            Code.Realm.TitleSuffixManager.GetBaseName(actor),
                             ActorDataAccessor.GetData(actor).id, nextTier, actor, true);
                     }
                     else if (nextTier >= 8)
@@ -1764,7 +1764,7 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                             DSEventType.Breakthrough,
                             historyTitle,
                             historyDesc,
-                            actor.getName(),
+                            Code.Realm.TitleSuffixManager.GetBaseName(actor),
                             ActorDataAccessor.GetData(actor).id, nextTier, actor, true);
                     }
                 }
@@ -1861,9 +1861,9 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                                 // 基因崩溃记录：标题=崩溃描述（含单位名），描述=收束语（合并，不再独立青色记录）
                                 Code.Core.DSEventManager.RecordEvent(
                                     Code.Core.DSEventType.Disaster,
-                                    string.Format(UILocalization.Get("judge_gene_collapse_desc"), actor.getName(), nextTier),
+                                    string.Format(UILocalization.Get("judge_gene_collapse_desc"), Code.Realm.TitleSuffixManager.GetBaseName(actor), nextTier),
                                     UILocalization.Get("gene_collapse_epilogue"),
-                                    actor.getName(),
+                                    Code.Realm.TitleSuffixManager.GetBaseName(actor),
                                     Code.Data.ActorDataAccessor.GetData(actor) != null ? Code.Data.ActorDataAccessor.GetData(actor).id : 0L,
                                     nextTier, actor);
                             }

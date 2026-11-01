@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -102,7 +102,7 @@ namespace Code.Realm
                 _activeAvatars.Add(record);
 
                 // 通知
-                DSNotificationManager.NotifyInfo(string.Format(UILocalization.Get("realm_element_manifest"), owner.getName(), elementName));
+                DSNotificationManager.NotifyInfo(string.Format(UILocalization.Get("realm_element_manifest"), Code.Realm.TitleSuffixManager.GetBaseName(owner), elementName));
                 DSDebug.Verbose($"[GeneCultivation] {owner.getName()} 召唤基因化身【{elementName}】成功，化身ID={avatar.getID()}");
                 return true;
             }
@@ -343,12 +343,12 @@ namespace Code.Realm
                 _divineBlessings.Add(record);
 
                 // 全局通知 + 历史记录（宏大叙事+个人史诗风格）
-                DSNotificationManager.NotifyMajor(UILocalization.Get("divine_blessing_link_title"), string.Format(UILocalization.Get("realm_divine_blessing_link"), god.getName(), target.getName()));
+                DSNotificationManager.NotifyMajor(UILocalization.Get("divine_blessing_link_title"), string.Format(UILocalization.Get("realm_divine_blessing_link"), Code.Realm.TitleSuffixManager.GetBaseName(god), Code.Realm.TitleSuffixManager.GetBaseName(target)));
                 DSEventManager.RecordEvent(
                     DSEventType.Divine,
                     UILocalization.Get("divine_blessing_grant_title"),
-                    string.Format(UILocalization.Get("realm_divine_blessing_grant"), god.getName(), target.getName()),
-                    target.getName(),
+                    string.Format(UILocalization.Get("realm_divine_blessing_grant"), Code.Realm.TitleSuffixManager.GetBaseName(god), Code.Realm.TitleSuffixManager.GetBaseName(target)),
+                    Code.Realm.TitleSuffixManager.GetBaseName(target),
                     target.getID(), 0, target);
 
                 DSDebug.Verbose($"[GeneCultivation] {god.getName()} 赐予 {target.getName()} 神眷！");
@@ -893,8 +893,8 @@ namespace Code.Realm
                     DSEventManager.RecordEvent(
                         DSEventType.Divine,
                         UILocalization.Get("judge_true_god_name_title"),
-                        string.Format(UILocalization.Get("judge_true_god_name_desc"), fullName, god.getName()),
-                        god.getName(),
+                        string.Format(UILocalization.Get("judge_true_god_name_desc"), fullName, Code.Realm.TitleSuffixManager.GetBaseName(god)),
+                        Code.Realm.TitleSuffixManager.GetBaseName(god),
                         god.getID(),
                         13, god);
                 }
@@ -928,7 +928,7 @@ namespace Code.Realm
                     DSEventType.Divine,
                     DSEventTexts.GetTrueGodBirthTitle(),
                     birthDesc + string.Format(UILocalization.Get("realm_true_god_birth2"), divineName, blessedCount),
-                    god.getName(),
+                    Code.Realm.TitleSuffixManager.GetBaseName(god),
                     god.getID(),
                     13
                 );

@@ -185,7 +185,7 @@ namespace Code.Dimension
                 try { DimensionRealmManager.RebuildInhabitants(); } catch (Exception) { }
 
                 DSNotificationManager.NotifyMajor(UILocalization.Get("dim_enter"),
-                    string.Format(UILocalization.Get("dim_enter_macro"), actor.getName()));
+                    string.Format(UILocalization.Get("dim_enter_macro"), Code.Realm.TitleSuffixManager.GetBaseName(actor)));
                 DSDebug.Warning($"[GeneCultivation] 维度空间已开启（世界切换）：{travelers.Count} 名空间居民随行");
                 return true;
             }

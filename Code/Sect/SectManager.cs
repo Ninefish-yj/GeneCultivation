@@ -208,7 +208,7 @@ namespace Code.Sect
                 {
                     string n = CultivationData.GetSectName(heir);
                     if (!string.IsNullOrEmpty(n) && !n.StartsWith("sect_")) sect.Name = n;
-                    else sect.Name = heir.getName() + UILocalization.Get("sect_common_suffix_1");
+                    else sect.Name = Code.Realm.TitleSuffixManager.GetBaseName(heir) + UILocalization.Get("sect_common_suffix_1");
                 }
                 if (sect.FoundingYear <= 0) sect.FoundingYear = GetCurrentYear();
                 // 创始人名优先从任意成员恢复（不只看临时首领），并写回临时首领保证下次读档仍在

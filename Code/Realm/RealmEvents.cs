@@ -193,7 +193,7 @@ namespace Code.Realm
             if (evt.Type == RealmEventType.WorldAnomaly)
             {
                 // 世界异象：描述包含触发者名字
-                eventDesc = string.Format("{0}引发了{1}。{2}", actor.getName(), evt.Name, evt.Description);
+                eventDesc = string.Format("{0}引发了{1}。{2}", Code.Realm.TitleSuffixManager.GetBaseName(actor), evt.Name, evt.Description);
             }
             else
             {
@@ -211,7 +211,7 @@ namespace Code.Realm
                 evt.IsGlobal ? DSEventType.Divine : DSEventType.Breakthrough,
                 eventTitle,
                 eventDesc,
-                actor.getName(),
+                Code.Realm.TitleSuffixManager.GetBaseName(actor),
                 ActorDataAccessor.GetData(actor).id, evt.RequiredTier, actor);
 
             // 规则反噬伤害
@@ -225,8 +225,8 @@ namespace Code.Realm
                     DSEventManager.RecordEvent(
                         DSEventType.Warning,
                         UILocalization.Get("event_gene_collapse"),
-                        string.Format(UILocalization.Get("event_backfire"), actor.getName(), evt.Name),
-                        actor.getName(),
+                        string.Format(UILocalization.Get("event_backfire"), Code.Realm.TitleSuffixManager.GetBaseName(actor), evt.Name),
+                        Code.Realm.TitleSuffixManager.GetBaseName(actor),
                         ActorDataAccessor.GetData(actor).id, 0, actor);
                     return;
                 }

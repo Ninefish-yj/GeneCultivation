@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 
 using System;
 using System.Linq;
@@ -458,10 +458,10 @@ namespace Code.Dimension
             catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] CreateEnergyLifeform 异常: " + dsEx.Message); }
 
             DSNotificationManager.NotifyMajor(UILocalization.Get("dim_life_born"),
-                string.Format(UILocalization.Get("dim_life_born_macro"), actor.getName()));
+                string.Format(UILocalization.Get("dim_life_born_macro"), Code.Realm.TitleSuffixManager.GetBaseName(actor)));
 
             DSHistoryManager.LogEvent("divine", UILocalization.Get("dim_life_born"),
-                string.Format(UILocalization.Get("dim_life_born_simple"), actor.getName()), actor.getName());
+                string.Format(UILocalization.Get("dim_life_born_simple"), Code.Realm.TitleSuffixManager.GetBaseName(actor)), Code.Realm.TitleSuffixManager.GetBaseName(actor));
 
             return true;
         }
@@ -513,7 +513,7 @@ namespace Code.Dimension
             if (CultivationData.IsInDimensionSpace(target)) UnregisterInhabitant(target);
             _bannedIds.Add(target.getID());
             DSNotificationManager.NotifyMajor("维度空间·封禁",
-                string.Format("{0} 已被空间主宰封禁，驱逐出维度空间。", target.getName()));
+                string.Format("{0} 已被空间主宰封禁，驱逐出维度空间。", Code.Realm.TitleSuffixManager.GetBaseName(target)));
             DSDebug.Warning("[GeneCultivation] 主宰封禁: " + target.getName());
             return true;
         }
@@ -555,7 +555,7 @@ namespace Code.Dimension
             if (CultivationData.IsInDimensionSpace(target)) UnregisterInhabitant(target);
             _bannedIds.Add(targetId);
             DSNotificationManager.NotifyMajor("维度空间·封禁",
-                string.Format("{0} 已被空间主宰封禁，驱逐出维度空间。", target.getName()));
+                string.Format("{0} 已被空间主宰封禁，驱逐出维度空间。", Code.Realm.TitleSuffixManager.GetBaseName(target)));
             DSDebug.Warning("[GeneCultivation] 主宰封禁(UI): " + target.getName());
             return true;
         }

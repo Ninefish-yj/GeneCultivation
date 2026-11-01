@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.69**
+- 当前版本：**v0.26.70**
 
 ---
 
@@ -85,6 +85,16 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.70 — 叙事/纪事一律用「本名」，不再把神名与境界后缀串进去
+
+- **截图问题**：`「血咒天君 · Blood-Curse Celestial」之名加冕于 血咒天君 · Blood-Curse Celestial - …`
+  原因是文案参数传的是 `actor.getName()`，而它是**展示名**（神名 + " - " + 本名 + "-境界"）。加冕文里再出现一次神名，就成了自我叠加
+- **修法**：所有"把名字拼进句子"的地方改用 `TitleSuffixManager.GetBaseName(actor)`（剥掉称号/神名/境界后缀，只留本名）
+  - 脚本扫描 `Notify` / `RecordEvent` / `string.Format` / `UILocalization.Get|Format` 里的 `X.getName()` —— **25 处**替换
+  - `DSEventManager.RecordEvent(..., actorName, ...)` 的"单位名"字段 —— **16 处**替换（列表/纪事里不再出现装饰名）
+  - 手改剩余：神名加冕事件、挑战上位、纪元事件、背火事件、维度生命体诞生、念诵神名、超神诞生通知、基因崩解、原型窗标题、图鉴成员按钮
+- 纪事与通知现在统一形态：`「神名」之名加冕于 本名，法则铭记此名…`
+- `dotnet build`：**2 警告（基线）/ 0 错误**；终检脚本确认 `RecordEvent` 内已无裸 `getName()`
 ### v0.26.69 — 「移入圣所」入口补齐（原来根本找不到）
 
 - **原来的入口只有一个，而且被条件挡住**：`UnitWindowIntegration` 把「移入圣所」按钮放在 `if (abilities.Count > 0)` 里 —— 13 阶单位如果当前没有可显示技能，按钮就不会出现，玩家自然找不到

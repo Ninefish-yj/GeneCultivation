@@ -420,7 +420,7 @@ namespace Code.UI
         private string GetTitleText()
         {
             string baseTitle = GetText("proto_tree_title", "超能体系");
-            return _selectedActor != null ? _selectedActor.getName() + " · " + baseTitle : baseTitle;
+            return _selectedActor != null ? Code.Realm.TitleSuffixManager.GetBaseName(_selectedActor) + " · " + baseTitle : baseTitle;
         }
 
         private string GetBottomStatus()
@@ -440,7 +440,7 @@ namespace Code.UI
             string originInfo = PrototypeEvolution.IsEvolved(_selectedActor)
                 ? " · " + GetText("proto_origin_evolved", "进阶×{0}").Replace("{0}", PrototypeEvolution.GetEvolveCount(_selectedActor).ToString())
                 : " · " + GetText("proto_origin_awakened", "觉醒");
-            return _selectedActor.getName() + " · " + proto.NameZh +
+            return Code.Realm.TitleSuffixManager.GetBaseName(_selectedActor) + " · " + proto.NameZh +
                    "（" + PrototypeTags.GetName(proto.MainTag) + " / " + PrototypeTags.GetName(proto.SubTag) + "）" + originInfo + " · " +
                    GetText("proto_total", "共") + " " + (_layout != null ? _layout.Nodes.Count.ToString() : "0") + " " + GetText("proto_nodes", "节点") + chainInfo;
         }

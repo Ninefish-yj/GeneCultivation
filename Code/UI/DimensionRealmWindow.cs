@@ -425,7 +425,7 @@ namespace Code.UI
                 {
                     bool selected = _selectedActor != null && _selectedActor.getID() == actor.getID();
                     GUI.color = selected ? new Color(1f, 1f, 0.6f) : new Color(0.85f, 0.92f, 1f);
-                    string row = actor.getName() + "  |  " + string.Format(UILocalization.Get("dim_window_eligible_info"), CultivationData.GetRealmTier(actor));
+                    string row = Code.Realm.TitleSuffixManager.GetBaseName(actor) + "  |  " + string.Format(UILocalization.Get("dim_window_eligible_info"), CultivationData.GetRealmTier(actor));
                     if (GUILayout.Button(row, DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true)))
                     {
                         _selectedActor = actor;
