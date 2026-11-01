@@ -321,6 +321,33 @@ namespace Code
                     CultivationConfig.CultivationRateMultiplier = Mathf.Clamp(rate, 0.1f, 100f);
                 }
 
+                // v0.26.35：修复历史遗留的滑块范围
+                // 旧 default_config.json 用了 NML 不认的 MinVal/MaxVal/Step 三个键，NML 只会读
+                // MinFloatVal/MaxFloatVal，于是所有滑块都按默认 0..1 建出来（UiFontScale 最高只有 1），
+                // 而且 NML 会把这套 0..1 范围写进用户缓存 mods_config/GENECULTIVATION.config，
+                // 缓存优先级高于 default_config.json —— 只改默认值对老存档/老配置不生效。
+                // 这里在启动时按代码口径重设范围；若检测到旧范围（max<=1）则把数值恢复成本档默认。
+                try
+                {
+                    System.Action<string, float, float, float> fixRange = (id, min, max, def) =>
+                    {
+                        var item = defaultSection[id];
+                        if (item == null) return;
+                        bool stale = item.MaxFloatVal <= 1f && max > 1f;
+                        item.SetFloatRange(min, max);
+                        if (stale) item.SetValue(def, false);
+                    };
+                    fixRange("UiFontScale", 1f, 10f, 1f);
+                    fixRange("CultivationRateMultiplier", 0.5f, 10f, 3f);
+                    fixRange("MortalAwakenChance", 0.001f, 0.1f, 0.01f);
+                    fixRange("TurbulenceDecayRate", 0f, 50f, 5f);
+                    fixRange("MaxAwakenedRatio", 0f, 1f, 0.1f);
+                    DSDebug.Verbose("[基因修炼] 配置滑块范围已按代码口径校准（修旧缓存 0..1 问题）");
+                }
+                catch (System.Exception fx)
+                {
+                    DSDebug.Warning("[基因修炼] 配置滑块范围校准失败: " + fx.Message);
+                }
                 // 界面字体倍率（v0.26.29，范围限制：1-10）
                 var fontItem = defaultSection["UiFontScale"];
                 if (fontItem != null && float.TryParse(fontItem.GetValue() as string, out float fontScale))

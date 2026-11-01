@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.34**
+- 当前版本：**v0.26.35**
 
 ---
 
@@ -85,6 +85,16 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.35 — 修「所有滑块最高只有 1」：用错 NML 字段名 + 用户缓存锁死
+
+- **根因（两层）**：
+  1. `default_config.json` 里滑块写的是 `MinVal / MaxVal / Step`，但 NML `NeoModLoader.api.ModConfigItem` 只认 **`MinFloatVal` / `MaxFloatVal`**（没有 Step 字段）；`MinVal/MaxVal` 被忽略 → 滑块按默认 `0..1` 建出来，所以 `UiFontScale` 最高只能拖到 1
+  2. NML 会把这套 `0..1` 范围**写进用户缓存** `mods_config/GENECULTIVATION.config`，而缓存优先级高于 `default_config.json` → **只改默认值对已有安装不生效**
+- **修复①（数据）**：5 个滑块全部改用 `MinFloatVal/MaxFloatVal`、删掉无效的 `Step`：
+  - `UiFontScale` 1.0~10.0 / `CultivationRateMultiplier` 0.5~10.0 / `MortalAwakenChance` 0.001~0.1 / `TurbulenceDecayRate` 0~50 / `MaxAwakenedRatio` 0~1.0
+- **修复②（运行时校准）**：`ModClass.LoadCultivationConfig` 启动时用 `ModConfigItem.SetFloatRange(min,max)` 把缓存里的范围改回正确值；检测到"旧范围 max ≤ 1"时把数值恢复成默认（`UiFontScale`=1、`CultivationRateMultiplier`=3、`MortalAwakenChance`=0.01、`TurbulenceDecayRate`=5、`MaxAwakenedRatio`=0.1）——**不需要玩家删配置文件**
+- **顺带修掉的隐藏问题**：`CultivationRateMultiplier` 之前实际被压在 1.0（默认 3.0 被 0..1 截断），修炼速度一直偏慢；本版起恢复为 3.0
+- `dotnet build` 0 error（仅既有 2 条 CS0169/CS0414 基线 warning）
 ### v0.26.34 — 调试面板 / 维度空间 / 超能树布局也随字体倍率联动
 
 - **调试面板（`DebugPanel`）**：全部 `GUILayout.Height/Width/Space` 字面量统一走 `U()`（55 / 6 / 21 处），窗口初始尺寸 `520×500` 也按倍率（`U(520)×U(500)`）；文字仍由样式池缩放 → 高倍率下行高与字高一致，不再压行

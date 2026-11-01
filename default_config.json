@@ -112,45 +112,40 @@
       "Id": "UiFontScale",
       "Type": "SLIDER",
       "FloatVal": 1.0,
-      "MinVal": 1.0,
-      "MaxVal": 10.0,
-      "Step": 0.1,
+      "MinFloatVal": 1.0,
+      "MaxFloatVal": 10.0,
       "Callback": "GeneCultivationConfig:UiFontScaleCallBack"
     },
     {
       "Id": "CultivationRateMultiplier",
       "Type": "SLIDER",
       "FloatVal": 3.0,
-      "MinVal": 0.5,
-      "MaxVal": 10.0,
-      "Step": 0.5,
+      "MinFloatVal": 0.5,
+      "MaxFloatVal": 10.0,
       "Callback": "GeneCultivationConfig:CultivationRateMultiplierCallBack"
     },
     {
       "Id": "MortalAwakenChance",
       "Type": "SLIDER",
       "FloatVal": 0.01,
-      "MinVal": 0.001,
-      "MaxVal": 0.1,
-      "Step": 0.005,
+      "MinFloatVal": 0.001,
+      "MaxFloatVal": 0.1,
       "Callback": "GeneCultivationConfig:MortalAwakenChanceCallBack"
     },
     {
       "Id": "MaxAwakenedRatio",
       "Type": "SLIDER",
       "FloatVal": 0.1,
-      "MinVal": 0.0,
-      "MaxVal": 1.0,
-      "Step": 0.01,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 1.0,
       "Callback": "GeneCultivationConfig:MaxAwakenedRatioCallBack"
     },
     {
       "Id": "TurbulenceDecayRate",
       "Type": "SLIDER",
       "FloatVal": 5.0,
-      "MinVal": 0.0,
-      "MaxVal": 50.0,
-      "Step": 1.0,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 50.0,
       "Callback": "GeneCultivationConfig:TurbulenceDecayRateCallBack"
     },
     {
