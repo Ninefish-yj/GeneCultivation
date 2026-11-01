@@ -1445,7 +1445,7 @@ public class AbilityCodexPanel : MonoBehaviour
 					try
 					{
 						// v0.18.95 防重复：世界已有同名存活单位 → 取消放置（记录保留，由玩家手动删除）
-						if (Code.Realm.TrueGodManager.IsNamePresentInWorld(g.Name))
+						if (Code.Realm.TrueGodManager.IsGodPresentInWorld(g))
 						{
 							Code.Core.DSNotificationManager.NotifyInfo("世界中已存在「" + g.Name + "」，已取消放置（防止重复单位）");
 						}
@@ -1499,7 +1499,7 @@ public class AbilityCodexPanel : MonoBehaviour
 					try
 					{
 						// v0.18.95 防重复：世界已有同名存活单位 → 取消召回（记录保留，由玩家手动删除）
-						if (Code.Realm.TrueGodManager.IsNamePresentInWorld(g.Name))
+						if (Code.Realm.TrueGodManager.IsGodPresentInWorld(g))
 						{
 							Code.Core.DSNotificationManager.NotifyInfo("世界中已存在「" + g.Name + "」，已取消召回（防止重复单位）");
 						}

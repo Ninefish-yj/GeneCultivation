@@ -243,6 +243,32 @@ namespace Code.Realm
 			catch (Exception e)
 			{
 				DSDebug.Error($"[GeneCultivation] 加载真神全局数据失败: {e.Message}");
+				// v0.26.64：绝不静默清空——先把坏文件挪开保留，再尽力宽松抢救一次；
+				// 之前这里直接 new 空列表，随后任何一次保存都会把圣所/回归池覆盖成空文件
+				try
+				{
+					if (File.Exists(GlobalDataPath))
+					{
+						string backup = GlobalDataPath + ".corrupt-" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
+						File.Copy(GlobalDataPath, backup, true);
+						DSDebug.Error($"[GeneCultivation] 损坏数据已备份到 {backup}");
+						try
+						{
+							var lenient = new JsonSerializerSettings { Error = (s, args) => { args.ErrorContext.Handled = true; }, MissingMemberHandling = MissingMemberHandling.Ignore };
+							var salvaged = JsonConvert.DeserializeObject<TrueGodGlobalData>(File.ReadAllText(backup), lenient);
+							if (salvaged != null)
+							{
+								if (salvaged.TrueGods == null) salvaged.TrueGods = new List<TrueGodData>();
+								if (salvaged.Reincarnations == null) salvaged.Reincarnations = new List<TrueGodData>();
+								_globalData = salvaged;
+								DSDebug.Warning($"[GeneCultivation] 宽松解析抢救出 圣所 {_globalData.TrueGods.Count} 位 / 回归池 {_globalData.Reincarnations.Count} 条");
+								return;
+							}
+						}
+						catch (Exception leanEx) { DSDebug.Error("[GeneCultivation] 宽松解析失败: " + leanEx.Message); }
+					}
+				}
+				catch (Exception) { }
 				_globalData = new TrueGodGlobalData();
 			}
 		}
@@ -256,7 +282,12 @@ namespace Code.Realm
 			{
 				_globalData.LastUpdateTime = DateTime.Now.Ticks;
 				string json = JsonConvert.SerializeObject(_globalData, Formatting.Indented);
-				File.WriteAllText(GlobalDataPath, json);
+				// v0.26.64：先写临时文件再替换——避免写到一半崩溃把 truegods.json 截断成空文件（=圣所被清空）
+				string tmp = GlobalDataPath + ".tmp";
+				File.WriteAllText(tmp, json);
+				if (File.Exists(GlobalDataPath)) File.Delete(GlobalDataPath);
+				File.Move(tmp, GlobalDataPath);
+				DSDebug.Verbose($"[圣所] 存档写入：圣所 {_globalData.TrueGods.Count} 位 / 回归池 {_globalData.Reincarnations.Count} 条");
 			}
 			catch (Exception e)
 			{
@@ -564,6 +595,31 @@ namespace Code.Realm
 		/// 原版收藏夹（遍历 World.world.units 无去重）随之重复显示。
 		/// 语义：单位名即角色身份标识——同名存活单位已存在时，不再重复生成。
 		/// </summary>
+		/// <summary>
+		/// v0.26.64：该记录的角色是否已在当前世界（UID 优先，退回本名）。
+		/// 放置/召唤入口统一用它判重，避免"世界里已有同名单位还能再放一个"。
+		/// </summary>
+		public static bool IsGodPresentInWorld(TrueGodData god)
+		{
+			if (god == null) return false;
+			try
+			{
+				if (!string.IsNullOrEmpty(god.ActorUid) && World.world?.units != null)
+				{
+					var alive = World.world.units.units_only_alive;
+					if (alive != null)
+					{
+						foreach (var a in alive)
+						{
+							if (a == null || !a.isAlive()) continue;
+							if (UnitIdentity.GetUid(a) == god.ActorUid) return true;
+						}
+					}
+				}
+			}
+			catch (Exception) { }
+			return IsNamePresentInWorld(god.Name);
+		}
 		public static bool IsNamePresentInWorld(string name)
 		{
 			if (string.IsNullOrEmpty(name) || World.world == null) return false;
@@ -574,7 +630,12 @@ namespace Code.Realm
 				foreach (var actor in alive)
 				{
 					if (actor == null || !actor.isAlive()) continue;
-					if (actor.getName() == name) return true;
+					// v0.26.64：必须比较**本名**——getName() 返回的是展示名（"称号 - 本名-超神级"），
+					// 与记录里的本名永远不相等，导致"世界里已有同名单位"检测形同虚设、可以无限重复放置
+					string shown = actor.getName();
+					if (shown == name) return true;
+					string baseName = TitleSuffixManager.GetBaseName(actor);
+					if (!string.IsNullOrEmpty(baseName) && baseName == name) return true;
 				}
 			}
 			catch (Exception e)
@@ -787,6 +848,13 @@ namespace Code.Realm
 		{
 			if (godData == null || World.world == null) return null;
 
+			// v0.26.64：兜底判重——同名/同 UID 已在世界则拒绝生成（UI 之外的其他调用路径也受保护）
+			if (IsGodPresentInWorld(godData))
+			{
+				DSDebug.Warning($"[圣所] {godData.Name} 已在当前世界存活，拒绝重复放置");
+				return null;
+			}
+
 			try
 			{
 				Actor god = null;
@@ -983,7 +1051,10 @@ namespace Code.Realm
 			try
 			{
 				lock (_lock) { if (!_initialized) Init(); }
-				return _globalData.TrueGods.Any(g => g.Name == name);
+				// v0.26.64：兼容传入展示名（带称号/境界后缀）——先用本名剥一次再比
+				string baseName = Code.Realm.TitleSuffixManager.StripOurDecorations(name);
+				if (string.IsNullOrEmpty(baseName)) baseName = name;
+				return _globalData.TrueGods.Any(g => g.Name == name || g.Name == baseName);
 			}
 			catch (Exception) { return false; }
 		}

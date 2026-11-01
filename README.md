@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.63**
+- 当前版本：**v0.26.64**
 
 ---
 
@@ -85,6 +85,25 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.64 — 修「世界已有该单位还能再放」+「放置后圣所被清空」
+
+**一、为什么世界里有同名单位还能继续放**
+- `IsNamePresentInWorld` 拿 `actor.getName()` 跟记录里的 `Name` 比。而 `getName()` 返回的是**展示名**（`称号 - 本名-超神级`，v0.26.56 起更严格），跟本名永远不相等 → 判重形同虚设
+- 修复：
+  1. `IsNamePresentInWorld` 同时比 `getName()` 与 `TitleSuffixManager.GetBaseName(actor)`（本名）
+  2. 新增 `IsGodPresentInWorld(TrueGodData)`：**UID 优先**，退回本名
+  3. `SpawnTrueGod` 开头兜底判重——UI 之外的其他调用路径也放不出第二个
+  4. 图鉴里「放置/召回」两处判重都改用 UID 版；`HasSanctuaryRecord` 也兼容传入展示名
+
+**二、为什么放完圣所就空了**
+- 两个可疑点都堵上：
+  1. **保存不是原子的**：`File.WriteAllText` 直写 `truegods.json`，写到一半崩溃/被杀 → 文件截断 → 下次读失败
+  2. **读失败会静默清空**：`LoadGlobalData` 的 catch 里直接 `new TrueGodGlobalData()`，之后任何一次保存（放置/召回/入池）都会把**空列表覆盖回去** → 圣所与回归池全没
+- 修复：
+  - 保存改**临时文件 + 替换**（`.tmp` → 目标），并打日志：`[圣所] 存档写入：圣所 N 位 / 回归池 M 条`
+  - 读失败时**先备份** `truegods.json.corrupt-时间戳`，再用 `ErrorContext.Handled` 宽松解析抢救，能救多少救多少（日志会写 `宽松解析抢救出 …`），只有彻底救不了才置空
+- 另外说明：从「神系回归池」放置是**回归即出池**设计（成功后备注原记录删除是正常的席位轮换），圣所记录放置后仍保留；两者现在都带数量显示，便于区分
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.63 — 叙事文案去掉「跨存档」这类系统术语
 
 - 截图里那句 `「Climael」之名加冕于 …，此名独属于他，跨存档唯一。` 读起来像在叙事里塞了系统名词，突兀
