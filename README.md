@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.55**
+- 当前版本：**v0.26.56**
 
 ---
 
@@ -85,6 +85,24 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.56 — 称号/神名重复叠加修复（神名被当名字再拼一次称号）
+
+**回答机制问题**：称号与神名都是**动态展示层**，不写进存档名
+
+| 项 | 存储位置 | 生成/变化 |
+|---|---|---|
+| 神名 | `custom_data_string["divine_name"]` / `["divine_name_west"]` + 跨存档注册表 | 13 阶登神时按超能标签意象域生成，**跨存档唯一、终身不变** |
+| 基因称号 | `custom_data_string["ds_element_title"]`（`ELEMENT_TITLE_KEY`） | 8 阶起按主导基因分组**随机**取词干+后缀，**首次生成后缓存、终身保留** |
+| 展示名 | 不落盘 | `getName()` Postfix 动态拼：`称号（13阶=神名） - 本名-境界名`；`setName()` Prefix 先剥装饰再存本名 |
+
+**风险确实存在**：`getName()` 返回的是展示名。一旦有人把展示名再 `setName()` 回存档（原版逻辑、其他模组、我们自己的旧代码都可能），旧剥离逻辑只认「开头 ≤10 字符且不含空格的称号」——遇到含空格/较长的神名（如 `Vine-Binder God`、`缚藤正神` 的后缀组合）**剥不掉**，下次展示再拼一次 → `神名 - 神名 - 本名-超神级`，越叠越长。
+
+**修复**
+1. 新增 `StripOurDecorations(name, actor)`：用**该单位当前展示称号**精确匹配前缀，循环剥（最多 6 层，兼容已被叠加的旧档名字），再退回旧的启发式剥离
+2. `GetDisplayName` 改用 actor 版剥离；并加重复保护——若本名本身等于称号或以 `称号 - ` 开头，就不再前置
+3. `setName` Prefix 在实例是 `Actor` 时走 actor 版，保证存档里永远只落本名
+
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.55 — 修「自动存档 NRE（Subspecies.save）」+ 神名回收
 
 - **崩溃**：`NullReferenceException at BaseSystemData.checkInit() ← BaseSystemData.save() ← Subspecies.save() ← CoreSystemManager.save ← SavedMap.create ← AutoSaveManager.autoSave`

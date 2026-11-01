@@ -166,8 +166,8 @@ namespace Code.Realm
             if (data == null) return "";
             try
             {
-                // 存档里的本名（旧存档可能带旧后缀，先剥掉）
-                string baseName = StripOurDecorations(data.name);
+                // 存档里的本名（旧存档可能带旧后缀/旧称号前缀，按当前称号精确剥离）
+                string baseName = StripOurDecorations(data.name, actor);
                 if (string.IsNullOrEmpty(baseName)) baseName = data.name;
 
                 int tier = CultivationData.GetRealmTier(actor);
@@ -180,7 +180,10 @@ namespace Code.Realm
 
                 // 组合展示名：基因称号 - 本名-境界后缀
                 string result = baseName;
-                if (!string.IsNullOrEmpty(geneTitle)) result = geneTitle + " - " + result;
+                // v0.26.56：本名本身已经等于称号（例如旧档把神名写成了名字）时不再重复前置
+                bool titleAlreadyInName = !string.IsNullOrEmpty(geneTitle) &&
+                    (baseName == geneTitle || baseName.StartsWith(geneTitle + " - ", StringComparison.Ordinal));
+                if (!string.IsNullOrEmpty(geneTitle) && !titleAlreadyInName) result = geneTitle + " - " + result;
                 if (!string.IsNullOrEmpty(realmSuffix)) result = result + "-" + realmSuffix;
                 return result;
             }
@@ -328,6 +331,40 @@ namespace Code.Realm
             return result;
         }
 
+        /// <summary>
+        /// v0.26.56：按"该单位当前的展示称号"精确剥掉名字里残留的称号前缀。
+        /// 场景：getName() 返回的是展示名（"神名 - 本名-超限级"），一旦被外部 setName 写回存档，
+        /// 旧逻辑只认"≤10 字符且不含空格的称号"，遇到含空格/较长的神名（如 Vine-Binder God）剥不掉，
+        /// 下次展示再拼一次就变成"神名 - 神名 - 本名"，越叠越长。
+        /// </summary>
+        public static string StripOurDecorations(string name, Actor actor)
+        {
+            string result = StripOurDecorations(name);
+            if (actor == null || string.IsNullOrEmpty(result)) return result;
+            try
+            {
+                string title = GetDisplayTitle(actor);
+                if (string.IsNullOrEmpty(title)) return result;
+                // 反复剥：兼容已经被叠加过的旧名字
+                for (int guard = 0; guard < 6; guard++)
+                {
+                    string trimmed = result.TrimStart();
+                    if (trimmed.StartsWith(title + " - ", StringComparison.Ordinal))
+                    {
+                        result = trimmed.Substring(title.Length + 3).Trim();
+                        continue;
+                    }
+                    if (trimmed.StartsWith(title + "-", StringComparison.Ordinal))
+                    {
+                        result = trimmed.Substring(title.Length + 1).Trim();
+                        continue;
+                    }
+                    break;
+                }
+            }
+            catch { }
+            return result;
+        }
         /// <summary>从名称中提取基础名称（兼容旧存档，保留用于迁移）</summary>
         public static string ExtractBaseName(string fullName)
         {
@@ -391,7 +428,9 @@ namespace Code.Realm
             _updating = true;
             try
             {
-                pName = TitleSuffixManager.StripOurDecorations(pName);
+                pName = (__instance is Actor asActor)
+                    ? TitleSuffixManager.StripOurDecorations(pName, asActor)   // v0.26.56：按该单位当前称号精确剥离
+                    : TitleSuffixManager.StripOurDecorations(pName);
             }
             catch { }
             finally { _updating = false; }
