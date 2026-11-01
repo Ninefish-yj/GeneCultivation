@@ -3110,5 +3110,5 @@
   "god_proto_sm_shadow_01_west": "Sm-Shadow God",
   "pantheon_sanctuary_fmt": "Sanctuary (cross-save): {0}",
   "pantheon_reincarnation_fmt": "Reincarnation Pool (cross-save): {0}",
-  "pantheon_sanctuary_hint": "Cross-save only tracks these two lists: T12-T13 breakthrough auto-adds to the Reincarnation Pool; T13 can be moved into the Sanctuary manually. Units not in either list are not cross-save."
+  "pantheon_sanctuary_hint": "Cross-save only tracks these two lists: T12-T13 breakthrough auto-adds to the Reincarnation Pool; T13 can be moved into the Sanctuary manually. World tier caps (T13<=3 / T12<=7 / T11<=16, challenge to take a slot when full) are a separate mechanic from pool capacity; when the pool is full only the oldest snapshot is dropped, challenge is unaffected."
 }
