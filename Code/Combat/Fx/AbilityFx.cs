@@ -345,6 +345,11 @@ namespace Code.Combat.Fx
             if (!force && UnityEngine.Random.value > 0.5f) return;   // 50% 出镜率
 
             float scale = UnitScale(anchor);
+            // v0.26.81：超能特效尺寸跟随境界「作用范围」放大——低阶小而精、高阶大而压迫；
+            // 上限 1.8 倍（再大就遮视野）；命中爆本身已有自己的 tierScale，避免二次放大
+            int fxTier = Code.Data.CultivationData.GetRealmTier(self);
+            float rangeScale = Mathf.Clamp(1f + (fxTier - 1) * 0.06f, 1f, 1.8f);
+            float scaleArea = scale * rangeScale;
             Color tint = DeriveTint(def);   // v0.18.92 超能专属派生色（基准标签色×超能id哈希）
 
             if (attack)
@@ -362,23 +367,23 @@ namespace Code.Combat.Fx
                 {
                     if (kind == 1)
                     {
-                        SpawnProjectile(def, self.current_position, pos, scale, tint);
+                        SpawnProjectile(def, self.current_position, pos, scaleArea, tint);
                         SpawnGlyphBurst(glyph, pos, scale, tint, seed, kind, hitTier);
                     }
                     else if (kind == 2)
                     {
-                        SpawnField(glyph, pos, scale, tint, seed);
+                        SpawnField(glyph, pos, scaleArea, tint, seed);
                         SpawnGlyphBurst(glyph, pos, scale, tint, seed, kind, hitTier);
                     }
                     else if (kind == 3)
                     {
-                        SpawnSummon(glyph, pos, scale, tint, seed);
+                        SpawnSummon(glyph, pos, scaleArea, tint, seed);
                         SpawnGlyphBurst(glyph, pos, scale, tint, seed, kind, hitTier);
                     }
                     else if (kind == 4)
                     {
                         SpawnGlyphBurst(glyph, pos, scale, tint, seed, kind, hitTier);
-                        SpawnAttach(glyph, anchor, scale, tint, seed);
+                        SpawnAttach(glyph, anchor, scaleArea, tint, seed);
                     }
                     else
                     {
@@ -406,11 +411,11 @@ namespace Code.Combat.Fx
                 // 让"战斗之神式"震撼演出在可玩战斗中可见（原 11+/13+ 才触发，普通战斗看不到）
                 if (hitTier >= 10)
                 {
-                    SpawnHeavenBlast(pos, scale, tint, hitTier);
+                    SpawnHeavenBlast(pos, scaleArea, tint, hitTier);
                 }
                 else if (hitTier >= 7)
                 {
-                    SpawnRingBurst(pos, scale, tint, hitTier);
+                    SpawnRingBurst(pos, scaleArea, tint, hitTier);
                 }
                 // v0.21.7 高品阶大招电影化（登神 11+ / 真神 13+）：短击停 + 慢动作 + 全屏爆炸波
                 // 纯表现层（HitStop/SlowMo/Shock 扩散环），不碰原版 AI；对应"神级对轰撕裂大地"世界观
@@ -418,13 +423,13 @@ namespace Code.Combat.Fx
                 {
                     CombatFxHitStop.Request(pos, 0.08f);                      // 真神命中：更长击停
                     CombatFxCinema.SlowMo(0.4f, 0.22f);                       // 慢动作 0.4×
-                    SpawnShockWave(pos, scale * 6f, tint);                    // 全屏爆炸波（掀地级）
+                    SpawnShockWave(pos, scaleArea * 6f, tint);                    // 全屏爆炸波（掀地级）
                 }
                 else if (hitTier >= 11)
                 {
                     CombatFxHitStop.Request(pos, 0.05f);
                     CombatFxCinema.SlowMo(0.55f, 0.14f);
-                    SpawnShockWave(pos, scale * 3.6f, tint);
+                    SpawnShockWave(pos, scaleArea * 3.6f, tint);
                 }
                 // v0.21.1 地图融合：攻击命中后按超能标签铺贴地持续域 + 分级地形响应
                 // （不再"所有特效都只是砸过去"；火→地面起火、冰→地面结霜、雷→劈焦大地、
