@@ -1418,6 +1418,25 @@ public class AbilityCodexPanel : MonoBehaviour
 				string baseName = Code.Realm.TitleSuffixManager.GetBaseName(god);
 				GUILayout.Label(string.Format(UILocalization.Get("codex_true_god_row"), baseName, god.getAge(), UILocalization.Get("Divine_" + godTier + "_name")), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.MinWidth(220), GUILayout.ExpandWidth(true));
 				GUILayout.EndHorizontal();
+				// v0.26.69：每行一个「移入圣所」——原来只有单位窗口里有，且被"有技能才显示"的条件挡住
+				GUILayout.BeginHorizontal();
+				if (GUILayout.Button(UILocalization.Get("unit_move_to_sanctuary"), DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold, true, TextAnchor.MiddleCenter), GUILayout.ExpandWidth(true)))
+				{
+					try
+					{
+						var movedGod = Code.Realm.TrueGodManager.MoveGodToSanctuary(god);
+						if (movedGod != null)
+						{
+							Code.Core.DSNotificationManager.NotifyInfo(UILocalization.Get("unit_move_to_sanctuary_ok"));
+						}
+						else
+						{
+							Code.Core.DSNotificationManager.NotifyInfo(UILocalization.Get("unit_move_to_sanctuary_fail"));
+						}
+					}
+					catch (System.Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 移入圣所异常: " + ex.Message); }
+				}
+				GUILayout.EndHorizontal();
 			}
 		}
 		// v0.26.67：一键补录——把世界内现役 12~13 阶补进跨存档回归池（修复历史数据丢失/未入池）

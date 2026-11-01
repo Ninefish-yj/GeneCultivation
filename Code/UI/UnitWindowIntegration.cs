@@ -229,7 +229,7 @@ namespace Code.UI
                         DSDebug.Verbose("[单位窗口] 技能GUI渲染跳过: " + guiEx.Message);
                     }
                 }
-                // v0.18.52 移动语义：超神级（13阶）单位可「移入圣所」——全量数据快照+离开当前世界（跨存档移动）
+                // v0.26.69：超神级「移入圣所」入口改到技能段之外——没有技能列表的 13 阶单位也能看到（之前藏 inside abilities 判断里）
                 if (tier >= 13)
                 {
                     try
@@ -237,13 +237,12 @@ namespace Code.UI
                         if (Event.current != null)
                         {
                             GUILayout.Space(6);
-                            if (GUILayout.Button(UILocalization.Get("unit_move_to_sanctuary"), GUILayout.Height(26)))
+                            if (GUILayout.Button(UILocalization.Get("unit_move_to_sanctuary"), DSGUIStylePool.Label(12, FontStyle.Bold, true, TextAnchor.MiddleCenter), GUILayout.ExpandWidth(true)))
                             {
                                 Code.Realm.TrueGodManager.TrueGodData moved = Code.Realm.TrueGodManager.MoveGodToSanctuary(actor);
                                 if (moved != null)
                                 {
                                     Code.Core.DSNotificationManager.NotifyInfo(Code.UI.UILocalization.Get("unit_move_to_sanctuary_ok"));
-                                    DSDebug.Verbose(string.Format("[GeneCultivation] {0} 已移入圣所（离开当前世界）", actor.getName()));
                                 }
                                 else
                                 {
