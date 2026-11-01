@@ -3115,5 +3115,10 @@
   "ReincarnationPoolScale_desc": "跨存档回归池容量 = 世界名额 × 该倍率（默认 4：13阶池12 / 12阶池28）。只影响能留几代名将，不影响世界内名额挑战。",
   "ReincarnationPoolScale Description": "跨存档回归池容量 = 世界名额 × 该倍率（默认 4：13阶池12 / 12阶池28）。只影响能留几代名将，不影响世界内名额挑战。",
   "codex_rebackfill_pool": "把当前世界的真神（12 阶）记入回归池",
-  "codex_rebackfill_done": "已记入回归池：{0} 位"
+  "codex_rebackfill_done": "已记入回归池：{0} 位",
+  "dim_window_group_passive": "常驻效果（进入空间即生效）",
+  "dim_window_group_actions": "可执行操作",
+  "dim_window_passive_on": "常驻 · 已生效",
+  "dim_window_passive_off": "常驻 · 未生效（需选中空间内单位）",
+  "dim_window_enter_row": "进入"
 }

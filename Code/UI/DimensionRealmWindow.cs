@@ -423,15 +423,24 @@ namespace Code.UI
                     DSGUIStylePool.Label(13, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
                 foreach (var actor in eligibleActors)
                 {
-                    bool selected = _selectedActor != null && _selectedActor.getID() == actor.getID();
-                    GUI.color = selected ? new Color(1f, 1f, 0.6f) : new Color(0.85f, 0.92f, 1f);
-                    string row = Code.Realm.TitleSuffixManager.GetBaseName(actor) + "  |  " + string.Format(UILocalization.Get("dim_window_eligible_info"), CultivationData.GetRealmTier(actor));
-                    if (GUILayout.Button(row, DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true)))
-                    {
-                        _selectedActor = actor;
-                        _selectedInhabitantId = -1;
-                    }
-                    GUI.color = Color.white;
+					GUILayout.BeginHorizontal();
+					bool rowSelected = _selectedActor != null && _selectedActor.getID() == actor.getID();
+					GUI.color = rowSelected ? new Color(1f, 1f, 0.6f) : new Color(0.85f, 0.92f, 1f);
+					string row = Code.Realm.TitleSuffixManager.GetBaseName(actor) + "  |  " + string.Format(UILocalization.Get("dim_window_eligible_info"), CultivationData.GetRealmTier(actor));
+					if (GUILayout.Button(row, DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true)))
+					{
+						_selectedActor = actor;
+						_selectedInhabitantId = -1;
+					}
+					GUI.color = Color.white;
+					// v0.26.73：每行直接「进入」——不用先去底部按按钮
+					if (GUILayout.Button(UILocalization.Get("dim_window_enter_row"), DSGUIStylePool.Label(12, FontStyle.Bold, true, TextAnchor.MiddleCenter), GUILayout.Width(56f), GUILayout.ExpandWidth(false)))
+					{
+						_selectedActor = actor;
+						_selectedInhabitantId = -1;
+						try { DimensionRealmManager.ToggleDimension(actor); } catch (Exception) { }
+					}
+					GUILayout.EndHorizontal();
                 }
             }
 
@@ -478,17 +487,20 @@ namespace Code.UI
             _rightScrollPosition = GUILayout.BeginScrollView(_rightScrollPosition, GUI.skin.box,
                 GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
 
+            GUILayout.Label(UILocalization.Get("dim_window_group_passive"), DSGUIStylePool.Label(13, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
             DrawFunctionCardFlow(UILocalization.Get("dimension_cultivation_room"),
                 UILocalization.Get("dim_window_cultivation_buff"),
-                _selectedActor != null && DimensionRealmManager.IsInDimension(_selectedActor), null);
+                _selectedActor != null && DimensionRealmManager.IsInDimension(_selectedActor), null, true);
 
             DrawFunctionCardFlow(UILocalization.Get("dim_window_turbulence_field"),
                 UILocalization.Get("dim_window_turbulence_desc"),
-                _selectedActor != null && DimensionRealmManager.IsInDimension(_selectedActor), null);
+                _selectedActor != null && DimensionRealmManager.IsInDimension(_selectedActor), null, true);
 
             DrawFunctionCardFlow(UILocalization.Get("dim_window_divine_scan"),
-                UILocalization.Get("dim_window_divine_scan_desc"), true, null);
+                UILocalization.Get("dim_window_divine_scan_desc"), true, null, true);
 
+            GUILayout.Space(4f);
+            GUILayout.Label(UILocalization.Get("dim_window_group_actions"), DSGUIStylePool.Label(13, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
             DrawFunctionCardFlow(UILocalization.Get("dim_window_upgrade"),
                 string.Format(UILocalization.Get("dim_window_upgrade_desc"), DimensionRealmManager.GetRealmLevel()), false,
                 () => { if (_selectedActor != null) { DimensionRealmManager.UpgradeRealm(_selectedActor); } });
@@ -522,7 +534,7 @@ namespace Code.UI
         }
 
         /// <summary>流式功能卡：标题 + 说明 + 激活标记 + 执行按钮，高度随文字自动增长</summary>
-        private void DrawFunctionCardFlow(string pTitle, string pDesc, bool pIsActive, Action pOnClick)
+        private void DrawFunctionCardFlow(string pTitle, string pDesc, bool pIsActive, Action pOnClick, bool pPassive = false)
         {
             GUILayout.BeginVertical(GUI.skin.box, GUILayout.ExpandWidth(true));
             GUILayout.Label(pTitle, DSGUIStylePool.Label(14, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
@@ -534,7 +546,15 @@ namespace Code.UI
                     DSGUIStylePool.Label(12, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
                 GUI.color = Color.white;
             }
-            if (pOnClick != null)
+            if (pPassive)
+            {
+                // v0.26.73：常驻效果卡——只显示生效状态，不给"执行"按钮，避免看不出它是被动的
+                GUI.color = pIsActive ? new Color(0.55f, 1f, 0.65f) : new Color(0.7f, 0.7f, 0.7f);
+                GUILayout.Label(pIsActive ? UILocalization.Get("dim_window_passive_on") : UILocalization.Get("dim_window_passive_off"),
+                    DSGUIStylePool.Label(12, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
+                GUI.color = Color.white;
+            }
+            else if (pOnClick != null)
             {
                 if (GUILayout.Button(UILocalization.Get("dim_window_execute"),
                     DSGUIStylePool.Label(13, FontStyle.Bold, true, TextAnchor.MiddleCenter), GUILayout.ExpandWidth(true)))

@@ -3115,5 +3115,10 @@
   "ReincarnationPoolScale_desc": "Cross-save pool size = world cap x this scale (default 4: T13 pool 12 / T12 pool 28). Only affects how many past champions are kept, not world tier challenges.",
   "ReincarnationPoolScale Description": "Cross-save pool size = world cap x this scale (default 4: T13 pool 12 / T12 pool 28). Only affects how many past champions are kept, not world tier challenges.",
   "codex_rebackfill_pool": "Record current True Gods (T12) into the pool",
-  "codex_rebackfill_done": "Recorded into the pool: {0}"
+  "codex_rebackfill_done": "Recorded into the pool: {0}",
+  "dim_window_group_passive": "Passive effects (active while inside the realm)",
+  "dim_window_group_actions": "Actions",
+  "dim_window_passive_on": "Passive - active",
+  "dim_window_passive_off": "Passive - inactive (select an inhabitant first)",
+  "dim_window_enter_row": "Enter"
 }

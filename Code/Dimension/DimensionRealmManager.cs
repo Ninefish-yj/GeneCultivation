@@ -147,7 +147,7 @@ namespace Code.Dimension
                 if (_ownerId == -1 && tier >= 13)
                 {
                     _ownerId = actor.getID();
-                    _ownerName = actor.getName();
+                    _ownerName = Code.Realm.TitleSuffixManager.GetBaseName(actor);   // v0.26.73：只记本名
                     _realmLevel = 2;
                     _realmSize = 200;
                 }
