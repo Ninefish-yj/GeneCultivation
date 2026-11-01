@@ -89,7 +89,7 @@ namespace Code.UI
 			}
 			GUILayout.EndArea();
 			if (current != null && current.type == EventType.MouseDown && current.button == 0
-			    && _windowRect.Contains(current.mousePosition) && !closeRect.Contains(current.mousePosition))
+			    && titleRect.Contains(current.mousePosition) && !closeRect.Contains(current.mousePosition))
 			{
 				_isDragging = true;
 				_dragStartMouse = current.mousePosition;

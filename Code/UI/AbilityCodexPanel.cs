@@ -247,9 +247,8 @@ public class AbilityCodexPanel : MonoBehaviour
 			// 若事件未被控件消费（仍为MouseDown）且鼠标在窗口空白区域（非关闭按钮/非调整手柄），则启动拖动
 			Rect resizeHandle = new Rect(_windowRect.xMax - 22f, _windowRect.yMax - 22f, 20f, 20f);
 			if (current != null && current.type == EventType.MouseDown && current.button == 0
-			    && _windowRect.Contains(current.mousePosition)
-			    && !closeRect.Contains(current.mousePosition)
-			    && !resizeHandle.Contains(current.mousePosition))
+			    && titleRect.Contains(current.mousePosition)
+			    && !closeRect.Contains(current.mousePosition))
 			{
 				_isDragging = true;
 				_dragStartMouse = current.mousePosition;
