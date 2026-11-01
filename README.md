@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.36**
+- 当前版本：**v0.26.37**
 
 ---
 
@@ -85,6 +85,14 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.37 — 绝对坐标文字改成"先量后画"（换行不再被裁，卡片自己长高）
+
+- **新增** `Code/UI/DSUIText.cs`：`Height(text, style, width)` 量出该宽度下换行后的真实高度；`Draw(rect, text, style)` 按实测高度绘制并返回占用高度——绝对坐标布局也能"自动空出位置"
+- **超能图鉴 tooltip**：提示框高度从 `CalcSize().y + 8` 改为 `DSUIText.Height(tooltip, 宽度-16) + 10`，5× 下长提示换行后框跟着变高，不再裁字
+- **维度空间·功能卡**：卡片高度从固定 `85` 改为 `max(85, 8 + 标题实测高 + 6 + 描述实测高 + 10)`；卡片的返回值本来就是 `y + cardHeight + spacing`，所以列表会自然把后续卡片下推
+- **超能树**：5 处绝对坐标长文本改为 `DSUIText.Draw`（"尚未觉醒超能"提示、超能名、超能描述、节点名、大类/小类/体系说明），换行后各自占足高度
+- 文字换行仍走 `DSGUIStylePool` 的 `wordWrap = true` 默认值；本版只解决"高度写死导致裁字"
+- `dotnet build` 0 error（仅既有 2 条 CS0169/CS0414 基线 warning）
 ### v0.26.36 — 字体倍率固定上限 5×；面板不再跟着缩放，改成文字换行 + 自动让位
 
 - **上限回落到 5×**：`UiFontScale` 的 `MaxFloatVal` 10 → 5；`UiFontScaleCallBack` / `ScaleFont` / `ModClass.LoadCultivationConfig` / 启动校准 `fixRange("UiFontScale",1,5,1)` 四处钳制统一 `1..5`

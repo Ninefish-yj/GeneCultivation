@@ -602,7 +602,12 @@ namespace Code.UI
 
         private float DrawFunctionCard(float x, float y, float width, string title, string desc, bool isActive, Action onClick)
         {
-            float cardHeight = 85f;
+            // v0.26.37：卡片高度按标题/描述的实际换行高度算（字体倍率放大后卡片自己变高，不再裁字）
+            GUIStyle titleStyle = DSGUIStylePool.Label(13, FontStyle.Bold);
+            GUIStyle descStyle = DSGUIStylePool.Label(11, FontStyle.Normal, true);
+            float titleH = Code.UI.DSUIText.Height(title, titleStyle, width - 20f);
+            float descH = Code.UI.DSUIText.Height(desc, descStyle, width - 120f);
+            float cardHeight = Mathf.Max(85f, 8f + titleH + 6f + descH + 10f);
             float spacing = 10f;
 
             // 卡片背景
@@ -611,14 +616,12 @@ namespace Code.UI
 
             // 标题
             GUI.color = isActive ? new Color(0.7f, 1f, 0.8f) : new Color(0.8f, 0.9f, 1f);
-            GUI.Label(new Rect(x + 10f, y + 8f, width - 20f, 22f), title,
-                DSGUIStylePool.Label(13, FontStyle.Bold));
+            GUI.Label(new Rect(x + 10f, y + 8f, width - 20f, titleH), title, titleStyle);
             GUI.color = Color.white;
 
             // 描述
             GUI.color = new Color(0.7f, 0.75f, 0.85f);
-            GUI.Label(new Rect(x + 10f, y + 30f, width - 120f, 50f), desc,
-                DSGUIStylePool.Label(11, FontStyle.Normal, true));
+            GUI.Label(new Rect(x + 10f, y + 8f + titleH + 6f, width - 120f, descH), desc, descStyle);
             GUI.color = Color.white;
 
             // 按钮（如果有点击事件）

@@ -920,7 +920,7 @@ namespace Code.UI
             if (shown == null)
             {
                 GUI.color = DSUITheme.SecondaryText;
-                GUI.Label(new Rect(card.x + 14f, card.y + 14f, card.width - 28f, 100f),
+                Code.UI.DSUIText.Draw(new Rect(card.x + 14f, card.y + 14f, card.width - 28f, 100f),
                     GetText("proto_no_prototype", "尚未觉醒超能。觉醒时将根据原版基因定相超能。"), _descStyle);
                 GUI.color = Color.white;
                 return;
@@ -935,7 +935,7 @@ namespace Code.UI
                 // ---- 超能详情 ----
                 var def = shown.Def;
                 GUI.color = DSUITheme.AccentGold;
-                GUI.Label(new Rect(x, y, w - 210f, 26f), def.NameZh, _detailNameStyle);
+                Code.UI.DSUIText.Draw(new Rect(x, y, w - 210f, 26f), def.NameZh, _detailNameStyle);
                 GUI.color = Color.white;
                 // 品质徽章（超能等级 1凡~9神话；v0.25.100：9 档分色+深底白字，修复高品亮金底糊字）
                 int tier = PrototypeEvolution.GetTier(def);
@@ -950,7 +950,7 @@ namespace Code.UI
 
                 y += 30f;
                 GUI.color = DSUITheme.BodyText;
-                GUI.Label(new Rect(x, y, w, 48f), def.DescZh, _descStyle);
+                Code.UI.DSUIText.Draw(new Rect(x, y, w, 48f), def.DescZh, _descStyle);
                 GUI.color = Color.white;
 
                 y += 56f;
@@ -1033,12 +1033,12 @@ namespace Code.UI
             {
                 // ---- 大类/小类/根 概览 ----
                 GUI.color = DSUITheme.AccentCyan;
-                GUI.Label(new Rect(x, y, w, 26f), shown.Name, _detailNameStyle);
+                Code.UI.DSUIText.Draw(new Rect(x, y, w, 26f), shown.Name, _detailNameStyle);
                 GUI.color = Color.white;
                 y += 32f;
                 int count = CountDescendants(shown);
                 GUI.color = DSUITheme.BodyText;
-                GUI.Label(new Rect(x, y, w, 48f),
+                Code.UI.DSUIText.Draw(new Rect(x, y, w, 48f),
                     shown.Level == 0
                         ? GetText("proto_cat_desc", "大类：") + shown.Name + "，含 " + count + " 个超能。觉醒时可能定相于此系超能。"
                         : shown.Level == 1

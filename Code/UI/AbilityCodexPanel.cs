@@ -271,7 +271,8 @@ public class AbilityCodexPanel : MonoBehaviour
 				GUIContent val = new GUIContent(tooltip);
 				Vector2 val2 = GUI.skin.label.CalcSize(val);
 				float num3 = Mathf.Min(val2.x + 16f, (_windowRect).width - 20f);
-				float num4 = val2.y + 8f;
+				// v0.26.37：按实测换行高度算提示框高度（字体倍率放大后不再裁字）
+				float num4 = Code.UI.DSUIText.Height(tooltip, GUI.skin.label, num3 - 16f) + 10f;
 				float num5 = mousePosition.x + 12f;
 				float num6 = mousePosition.y + 12f;
 				if (num5 + num3 > (_windowRect).width - 5f)
@@ -290,7 +291,7 @@ public class AbilityCodexPanel : MonoBehaviour
 				GUI.DrawTexture(new Rect(num5, num6, 1f, num4), (Texture)(object)Texture2D.whiteTexture);
 				GUI.DrawTexture(new Rect(num5 + num3 - 1f, num6, 1f, num4), (Texture)(object)Texture2D.whiteTexture);
 				GUI.color = DSUITheme.BodyText;
-				GUI.Label(new Rect(num5 + 8f, num6 + 4f, num3 - 16f, num4 - 8f), tooltip);
+				GUI.Label(new Rect(num5 + 8f, num6 + 5f, num3 - 16f, num4 - 10f), tooltip);
 				GUI.color = Color.white;
 			}
 			DrawResizeHandle();
