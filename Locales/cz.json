@@ -3124,5 +3124,7 @@
   "LavaCoolYears": "岩浆冷却年限",
   "LavaCoolYears_desc": "地形破坏打出的岩浆，多少年后自然冷却回陆地（0 = 不冷却）",
   "LavaCoolYears Description": "地形破坏打出的岩浆，多少年后自然冷却回陆地（0 = 不冷却）",
-  "dim_window_need_select": "请先在左侧选中单位"
+  "dim_window_need_select": "请先在左侧选中单位",
+  "dim_window_remove_inhabitant": "移出空间",
+  "dim_window_remove_done": "已移出："
 }

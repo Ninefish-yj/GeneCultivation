@@ -116,14 +116,16 @@ namespace Code.Dimension
                     return false;
                 }
 
-                // 标记进入者为空间居民
-                CultivationData.SetInDimensionSpace(actor, true);
+                // v0.26.92：立即登记进入者为空间居民（写存档标记 + 进居民列表，
+                // 星图/空间内列表即刻可见，不再等年度结算/地图重建）
+                DimensionRealmManager.MarkInhabitant(actor);
 
                 // 收集随行单位 = 主地图上所有已登记的空间居民（12阶+存活）
                 var travelers = CollectTravelers();
                 if (travelers.Count == 0)
                 {
-                    CultivationData.SetInDimensionSpace(actor, false);
+                    // v0.26.92：同步清理居民列表（MarkInhabitant 已登记，失败需回滚）
+                    DimensionRealmManager.UnregisterInhabitant(actor);
                     DSNotificationManager.NotifyInfo("维度空间进入失败：没有可随行的空间居民。");
                     return false;
                 }
@@ -138,7 +140,8 @@ namespace Code.Dimension
                 bool backed = SaveWorldTo(MainBackupDir);
                 if (!backed)
                 {
-                    CultivationData.SetInDimensionSpace(actor, false);
+                    // v0.26.92：同步清理居民列表（MarkInhabitant 已登记，失败需回滚）
+                    DimensionRealmManager.UnregisterInhabitant(actor);
                     DSNotificationManager.NotifyInfo("维度空间进入失败：主世界备份失败，已取消切换。");
                     return false;
                 }

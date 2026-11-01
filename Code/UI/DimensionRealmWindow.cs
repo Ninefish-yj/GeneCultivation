@@ -542,12 +542,32 @@ namespace Code.UI
                     bool selected = inhabitant.ActorId == _selectedInhabitantId;
                     GUI.color = selected ? new Color(1f, 1f, 0.6f) : new Color(0.9f, 0.9f, 0.9f);
                     string row = inhabitant.ActorName + "  |  " + string.Format(UILocalization.Get("dim_window_inhabitant_info"), inhabitant.RealmTier, inhabitant.Energy);
+                    // v0.26.92：行 = 选中按钮 + 右侧「移出空间」小按钮（UnregisterInhabitant 不扣血）
+                    GUILayout.BeginHorizontal();
                     if (GUILayout.Button(row, DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true)))
                     {
                         _selectedInhabitantId = inhabitant.ActorId;
                         _selectedActor = SystemManagerExtensions.FindActorById(inhabitant.ActorId);
                     }
+                    GUI.color = new Color(0.85f, 0.55f, 0.55f);
+                    if (GUILayout.Button(UILocalization.Get("dim_window_remove_inhabitant"),
+                        DSGUIStylePool.Label(12, FontStyle.Normal, true),
+                        GUILayout.Width(Mathf.Max(58f, Code.Core.GeneCultivationConfig.ScaleFont(58))),
+                        GUILayout.Height(Mathf.Max(30f, Code.Core.GeneCultivationConfig.ScaleFont(30)))))
+                    {
+                        Actor target = SystemManagerExtensions.FindActorById(inhabitant.ActorId);
+                        if (target != null && DimensionRealmManager.UnregisterInhabitant(target))
+                        {
+                            if (_selectedInhabitantId == inhabitant.ActorId) { _selectedInhabitantId = -1; _selectedActor = null; }
+                            _lastActionStamp++;
+                            _lastActionTime = Time.time;
+                            _lastActionText = UILocalization.Get("dim_window_remove_inhabitant");
+                            try { Code.Core.DSNotificationManager.NotifyInfo(UILocalization.Get("dim_window_remove_done") + inhabitant.ActorName); }
+                            catch (Exception) { }
+                        }
+                    }
                     GUI.color = Color.white;
+                    GUILayout.EndHorizontal();
                 }
             }
             GUILayout.EndScrollView();

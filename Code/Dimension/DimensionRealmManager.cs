@@ -62,12 +62,14 @@ namespace Code.Dimension
             DSDebug.Verbose("[维度空间] 宏观维度空间系统初始化完成");
         }
 
-        /// <summary>从单位数据重建空间居民列表（仅维度空间地图运行时收集化身；主地图清空）</summary>
+        /// <summary>从单位数据重建空间居民列表（空间地图运行时按地图实况刷新；主世界保留最近快照，供查看与移出）</summary>
         public static void RebuildInhabitants()
         {
-            _inhabitants.Clear();
-            // 世界级：不在维度空间地图时，空间居民列表为空（主地图无"在空间内"单位）
+            // v0.26.92：主世界视角不清空列表——之前 `!IsInDimensionWorld → Clear+return` 导致
+            // 放进空间的单位在主世界打开窗口时永远空态（"看不见、放不出"）。现改为：
+            // 空间地图时按地图实况重建刷新；主世界时保留最近快照。
             if (!DimensionWorldManager.IsInDimensionWorld) return;
+            _inhabitants.Clear();
             try
             {
                 if (World.world == null || World.world.units == null) return;
@@ -83,6 +85,24 @@ namespace Code.Dimension
             catch (Exception e)
             {
                 DSDebug.Warning("[维度空间] 重建居民列表失败: " + e.Message);
+            }
+        }
+
+        /// <summary>立即登记空间居民（v0.26.92：世界切换进入时调用——写入存档标记 + 进居民列表，
+        /// 星图/空间内列表即刻可见，不再等年度结算）</summary>
+        public static bool MarkInhabitant(Actor actor)
+        {
+            if (actor == null || !actor.isAlive()) return false;
+            try
+            {
+                CultivationData.SetInDimensionSpace(actor, true);
+                AddInhabitant(actor);
+                return true;
+            }
+            catch (Exception e)
+            {
+                DSDebug.Warning("[GeneCultivation] 立即登记空间居民失败: " + e.Message);
+                return false;
             }
         }
 

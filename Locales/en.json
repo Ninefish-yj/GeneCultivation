@@ -3124,5 +3124,7 @@
   "LavaCoolYears": "Lava cooling years",
   "LavaCoolYears_desc": "Years before lava created by terrain destruction cools back into land (0 = never)",
   "LavaCoolYears Description": "Years before lava created by terrain destruction cools back into land (0 = never)",
-  "dim_window_need_select": "Select a unit on the left first"
+  "dim_window_need_select": "Select a unit on the left first",
+  "dim_window_remove_inhabitant": "Remove from Space",
+  "dim_window_remove_done": "Removed: "
 }
