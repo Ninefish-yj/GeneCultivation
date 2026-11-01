@@ -397,15 +397,27 @@ public class AbilityCodexPanel : MonoBehaviour
 		float space = 2f;
 		float totalW = _windowRect.width - 68f; // 预留语言切换按钮(50+2)
 		float tabW = (totalW - (tabCount - 1) * space) / tabCount;
-		// v0.26.41：页签高度按这批页签文字的实测换行高给（不再估 2 行）
-		GUIStyle tabStyleProbe = DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold, true, TextAnchor.MiddleCenter);
+		// v0.26.48：页签字号自动收缩到「最多两行」——否则 5× 时每个页签被挤成 1 字 1 行、还被栏高裁掉
+		float labelW = Mathf.Max(24f, tabW - 12f);
+		int tabFont = _currentFontSize;
 		float tabLabelMaxH = 0f;
-		for (int ti = 0; ti < VisibleTabCount(); ti++)
+		GUIStyle tabStyleProbe = null;
+		while (true)
 		{
-			string tn = UILocalization.Get(TabKeys[(int)VisibleTabAt(ti)]);
-			tabLabelMaxH = Mathf.Max(tabLabelMaxH, Code.UI.DSUIText.Height(tn, tabStyleProbe, tabW - 6f));
+			GUIStyle probe = DSGUIStylePool.Label(tabFont, FontStyle.Bold, true, TextAnchor.MiddleCenter);
+			float lineH = probe.lineHeight > 1f ? probe.lineHeight : DSGUIStylePool.Label(tabFont, FontStyle.Bold, true).fontSize;
+			float maxH = 0f;
+			for (int ti = 0; ti < VisibleTabCount(); ti++)
+			{
+				string tn = UILocalization.Get(TabKeys[(int)VisibleTabAt(ti)]);
+				maxH = Mathf.Max(maxH, Code.UI.DSUIText.Height(tn, probe, labelW));
+			}
+			tabStyleProbe = probe;
+			tabLabelMaxH = maxH;
+			if (maxH <= lineH * 2.05f || tabFont <= 8) break;   // 两行以内（或已到最小字号）就停
+			tabFont--;
 		}
-		int tabHeight = Mathf.RoundToInt(Mathf.Max(_currentFontSize + 14f, tabLabelMaxH + 8f));
+		int tabHeight = Mathf.RoundToInt(Mathf.Max(_currentFontSize + 14f, tabLabelMaxH + 12f));
 		_tabH = tabHeight;
 
 
@@ -432,7 +444,7 @@ public class AbilityCodexPanel : MonoBehaviour
 			}
 
 			// 文字（样式来自池，颜色用 GUI.color）
-			GUIStyle ts = DSGUIStylePool.Label(_currentFontSize, isActive ? FontStyle.Bold : FontStyle.Normal, true, TextAnchor.MiddleCenter);
+			GUIStyle ts = DSGUIStylePool.Label(tabFont, isActive ? FontStyle.Bold : FontStyle.Normal, true, TextAnchor.MiddleCenter);
 			GUI.color = isActive ? DSUITheme.TitleText : DSUITheme.BodyText;
 			GUI.Label(tabRect, UILocalization.Get(TabKeys[(int)tabId]), ts);
 			GUI.color = Color.white;
@@ -1321,15 +1333,12 @@ public class AbilityCodexPanel : MonoBehaviour
 
 	private void DrawInfoRow(string label, string value, string valueColor = "#E8D080", int fontSize = 0)
 	{
+		// v0.26.48：走样式池（跟随字体倍率），高度由文字实测决定，不再写死 num+8
 		int num = ((fontSize > 0) ? fontSize : _currentFontSize);
 		string text = "<color=#8A8490>" + label + ":</color> <color=" + valueColor + ">" + value + "</color>";
-		int fontSize2 = GUI.skin.label.fontSize;
-		bool richText = GUI.skin.label.richText;
-		GUI.skin.label.fontSize = num;
-		GUI.skin.label.richText = true;
-		GUILayout.Label(text, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)(num + 8)) });
-		GUI.skin.label.fontSize = fontSize2;
-		GUI.skin.label.richText = richText;
+		GUIStyle st = Code.UI.DSGUIStylePool.Label(num, FontStyle.Normal, true);
+		st.richText = true;
+		GUILayout.Label(text, st, GUILayout.ExpandWidth(true));
 	}
 
 	private void DrawBar(float ratio, Color color)

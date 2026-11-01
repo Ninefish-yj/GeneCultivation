@@ -55,6 +55,7 @@ namespace Code.UI
 
         // 样式懒加载缓存（指南铁律：OnGUI 内禁止每帧 new GUIStyle；带纹理/透明背景的必须窗口级缓存，禁止共享池）
         private GUIStyle _closeBtnStyle;
+        private float _closeStyleScale = -1f;   // v0.26.48：按钮字号对应的字体倍率
         private GUIStyle _spaceBoundStyle;
         #endregion
 
@@ -286,19 +287,22 @@ namespace Code.UI
                 _starAnimationTime += Time.deltaTime;
                 DrawCosmosBackground();
 
-                // 右上关闭按钮（窗口外框，绝对坐标）
-                if (_closeBtnStyle == null)
+                // 右上关闭按钮（窗口外框，绝对坐标）；字号与尺寸跟随字体倍率
+                float closeScale = Code.Core.GeneCultivationConfig.UiFontScale;
+                if (_closeBtnStyle == null || Mathf.Abs(_closeStyleScale - closeScale) > 0.001f)
                 {
+                    _closeStyleScale = closeScale;
                     _closeBtnStyle = new GUIStyle(GUI.skin.button)
                     {
-                        fontSize = 20,
+                        fontSize = Code.Core.GeneCultivationConfig.ScaleFont(20),
                         fontStyle = FontStyle.Bold,
                         normal = { textColor = Color.white, background = _buttonBgTex },
                         hover = { background = _buttonHoverTex }
                     };
                 }
+                float closeBtn = Mathf.Max(38f, Code.Core.GeneCultivationConfig.ScaleFont(20) + 16f);
                 GUI.color = new Color(0.9f, 0.3f, 0.3f);
-                if (GUI.Button(new Rect(Screen.width - 54f, 10f, 44f, 38f), "×", _closeBtnStyle)) { Hide(); }
+                if (GUI.Button(new Rect(Screen.width - closeBtn - 12f, 10f, closeBtn, closeBtn), "×", _closeBtnStyle)) { Hide(); }
                 GUI.color = Color.white;
 
                 // v0.26.43：内容层全部流式布局（零绝对坐标）

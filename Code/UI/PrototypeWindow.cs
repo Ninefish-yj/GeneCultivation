@@ -39,7 +39,8 @@ namespace Code.UI
 
         #region 实例变量
         private Rect _fullScreenRect;
-        private Vector2 _detailScroll;   // v0.26.45：详情卡内容滚动位置（大字时内容可滚动）
+        private Vector2 _detailScroll;
+        private float _styleScale = -1f;   // v0.26.48：当前样式对应的字体倍率   // v0.26.45：详情卡内容滚动位置（大字时内容可滚动）
         private bool _visible;
         private Actor _selectedActor;
         private ProtoTreeLayout _layout;
@@ -162,24 +163,33 @@ namespace Code.UI
 
         private void InitStyles()
         {
-            if (_titleStyle == null) _titleStyle = new GUIStyle(GUI.skin.label) { fontSize = 16, fontStyle = FontStyle.Bold };
-            if (_rootStyle == null) _rootStyle = new GUIStyle(GUI.skin.label) { fontSize = 20, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-            if (_nodeStyle == null) _nodeStyle = new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-            if (_subStyle == null) _subStyle = new GUIStyle(GUI.skin.label) { fontSize = 13, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-            if (_leafStyle == null) _leafStyle = new GUIStyle(GUI.skin.label) { fontSize = 12, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-            if (_tagStyle == null) _tagStyle = new GUIStyle(GUI.skin.label) { fontSize = 10, alignment = TextAnchor.MiddleCenter };
-            if (_descStyle == null) _descStyle = new GUIStyle(GUI.skin.label) { fontSize = 12, wordWrap = true };
-            if (_infoStyle == null) _infoStyle = new GUIStyle(GUI.skin.label) { fontSize = 11 };
-            if (_buttonStyle == null) _buttonStyle = new GUIStyle(GUI.skin.button) { fontSize = 12, fontStyle = FontStyle.Bold };
-            if (_closeBtnStyle == null) _closeBtnStyle = new GUIStyle(GUI.skin.button) { fontSize = 18, fontStyle = FontStyle.Bold };
-            if (_detailNameStyle == null) _detailNameStyle = new GUIStyle(GUI.skin.label) { fontSize = 16, fontStyle = FontStyle.Bold };
+            // v0.26.48：本窗口样式全部按「界面字体倍率」生成；倍率变化时整体重建（否则超能树文字不随滑块变化）
+            float styleScale = Code.Core.GeneCultivationConfig.UiFontScale;
+            if (Mathf.Abs(_styleScale - styleScale) > 0.001f)
+            {
+                _styleScale = styleScale;
+                _titleStyle = null; _rootStyle = null; _nodeStyle = null; _subStyle = null; _leafStyle = null;
+                _tagStyle = null; _descStyle = null; _infoStyle = null; _buttonStyle = null; _closeBtnStyle = null;
+                _detailNameStyle = null; _badgeStyle = null; _badgeStyles = null;
+            }
+            System.Func<int, int> S = n => Code.Core.GeneCultivationConfig.ScaleFont(n);
+            if (_titleStyle == null) _titleStyle = new GUIStyle(GUI.skin.label) { fontSize = S(16), fontStyle = FontStyle.Bold };            if (_rootStyle == null) _rootStyle = new GUIStyle(GUI.skin.label) { fontSize = S(20), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            if (_nodeStyle == null) _nodeStyle = new GUIStyle(GUI.skin.label) { fontSize = S(15), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            if (_subStyle == null) _subStyle = new GUIStyle(GUI.skin.label) { fontSize = S(13), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            if (_leafStyle == null) _leafStyle = new GUIStyle(GUI.skin.label) { fontSize = S(12), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            if (_tagStyle == null) _tagStyle = new GUIStyle(GUI.skin.label) { fontSize = S(10), alignment = TextAnchor.MiddleCenter };
+            if (_descStyle == null) _descStyle = new GUIStyle(GUI.skin.label) { fontSize = S(12), wordWrap = true };
+            if (_infoStyle == null) _infoStyle = new GUIStyle(GUI.skin.label) { fontSize = S(11), wordWrap = true };
+            if (_buttonStyle == null) _buttonStyle = new GUIStyle(GUI.skin.button) { fontSize = S(12), fontStyle = FontStyle.Bold };
+            if (_closeBtnStyle == null) _closeBtnStyle = new GUIStyle(GUI.skin.button) { fontSize = S(18), fontStyle = FontStyle.Bold };
+            if (_detailNameStyle == null) _detailNameStyle = new GUIStyle(GUI.skin.label) { fontSize = S(16), fontStyle = FontStyle.Bold, wordWrap = true };
             if (_badgeStyle == null)
             {
                 _badgeStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter };
                 _badgeStyles = new GUIStyle[5];
                 for (int bi = 0; bi < _badgeStyles.Length; bi++)
                 {
-                    _badgeStyles[bi] = new GUIStyle(_badgeStyle) { fontSize = 8 + bi };
+                    _badgeStyles[bi] = new GUIStyle(_badgeStyle) { fontSize = S(8 + bi) };
                 }
             }
         }

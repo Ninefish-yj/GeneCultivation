@@ -422,7 +422,7 @@ namespace Code.UI
             go.transform.SetParent(parent, false);
             Text t = go.AddComponent<Text>();
             t.font = LocalizedTextManager.current_font;
-            t.fontSize = size;
+            t.fontSize = Code.Core.GeneCultivationConfig.ScaleFont(size);   // v0.26.48：单位窗基因页签跟随界面字体倍率
             t.color = color;
             t.alignment = anchor;
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -436,7 +436,7 @@ namespace Code.UI
         {
             Text t = AddElement<Text>(childName, size + 8f, size + 6f);
             t.font = LocalizedTextManager.current_font;
-            t.fontSize = size;
+            t.fontSize = Code.Core.GeneCultivationConfig.ScaleFont(size);   // v0.26.48：跟随界面字体倍率
             t.fontStyle = style;
             t.color = color;
             t.alignment = anchor;

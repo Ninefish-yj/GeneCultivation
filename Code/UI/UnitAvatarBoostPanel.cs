@@ -169,7 +169,7 @@ namespace Code.UI
 
             Text t = go.GetComponent<Text>();
             t.font = LocalizedTextManager.current_font;
-            t.fontSize = 9;
+            t.fontSize = Code.Core.GeneCultivationConfig.ScaleFont(9);   // v0.26.48：跟随界面字体倍率
             t.color = new Color(0.82f, 0.87f, 0.92f);
             t.alignment = TextAnchor.MiddleLeft;
             t.horizontalOverflow = HorizontalWrapMode.Overflow;

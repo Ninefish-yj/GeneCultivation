@@ -81,7 +81,7 @@ namespace Code.UI
                         var oldColor = GUI.color;
                         GUI.color = new Color(1f, 0.85f, 0.3f);
                         // v0.25.29：字号加大+屏幕左上角，截图必见
-                        var st = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold };
+                        var st = new GUIStyle(GUI.skin.label) { fontSize = Code.Core.GeneCultivationConfig.ScaleFont(22), fontStyle = FontStyle.Bold };   // v0.26.48：跟随字体倍率
                         Code.UI.DSUIText.Draw(new Rect(16f, 60f, 900f, 40f), p3, st);
                         GUI.color = oldColor;
                     }
