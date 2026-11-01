@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.38**
+- 当前版本：**v0.26.39**
 
 ---
 
@@ -85,6 +85,11 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ---
 
 ## 四、版本记录
+### v0.26.39 — 补齐最后一处绝对坐标文字（协定窗口标题）
+
+- `PactCodexWindow` 标题的 `GUI.Label(new Rect(...))` 也改为 `DSUIText.Draw`（v0.26.38 全量替换时该文件是后来并入的，漏了一处）
+- 至此全仓 `GUI.Label(new Rect(...))` 只剩两类**有意保留**的用法：`DSUIText` 自身实现内部、以及维度空间列表行里"高度已由实测值给定"的 4 处
+- `dotnet build` 0 error（仅既有 2 条 CS0169/CS0414 基线 warning）
 ### v0.26.38 — 全部绝对坐标文字改为实测高度（含游标下推）
 
 - **全量替换**：`AbilityCodexPanel` / `PrototypeWindow` / `DimensionRealmWindow` / `DebugPanel` / `GeneGraphWindow` 里所有 `GUI.Label(new Rect(...))` 改为 `Code.UI.DSUIText.Draw(...)`（2 + 10 + 23 + 1 + 4 = 40 处）——任何绝对坐标文本都会按实测换行高度绘制，**不再出现裁字**

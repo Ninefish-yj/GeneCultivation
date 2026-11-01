@@ -63,7 +63,7 @@ namespace Code.UI
 			Rect titleRect = new Rect(_windowRect.x, _windowRect.y, _windowRect.width, TitleBarH);
 			GUI.DrawTexture(titleRect, DSUITheme.TitleBarBgTexture);
 			GUI.color = DSUITheme.TitleText;
-			GUI.Label(new Rect(titleRect.x + 12f, titleRect.y + 7f, titleRect.width - 60f, 22f),
+			Code.UI.DSUIText.Draw(new Rect(titleRect.x + 12f, titleRect.y + 7f, titleRect.width - 60f, 22f),
 				UILocalization.Get("pact_title"), DSGUIStylePool.Label(16, FontStyle.Bold));
 			GUI.color = Color.white;
 			GUI.color = new Color(0.9f, 0.3f, 0.3f);
