@@ -141,6 +141,14 @@
       "Callback": "GeneCultivationConfig:MaxAwakenedRatioCallBack"
     },
     {
+      "Id": "LavaCoolYears",
+      "Type": "SLIDER",
+      "FloatVal": 2.0,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 20.0,
+      "Callback": "GeneCultivationConfig:LavaCoolYearsCallBack"
+    },
+    {
       "Id": "TurbulenceDecayRate",
       "Type": "SLIDER",
       "FloatVal": 5.0,

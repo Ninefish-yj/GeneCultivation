@@ -243,6 +243,8 @@ namespace Code.Core
 
                 // 步骤1：凡人觉醒（全局抽样，不遍历全部单位）
                 AwakenMortals();
+                // v0.26.82：自家岩浆的自然冷却（否则打完架满图岩浆永远不消）
+                try { Code.Combat.DSTerrainDestruction.CoolOldLava(); } catch (System.Exception) { }
 
                 // 步骤1.5：超能进阶（年度自动事件，极低概率，境界+年限门槛）
                 try { Code.Realm.Prototype.PrototypeEvolution.AnnualSweep(); }

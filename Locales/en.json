@@ -3117,5 +3117,8 @@
   "dim_window_group_actions": "Actions",
   "dim_window_passive_on": "Passive - active",
   "dim_window_passive_off": "Passive - inactive (select an inhabitant first)",
-  "dim_window_enter_row": "Enter"
+  "dim_window_enter_row": "Enter",
+  "LavaCoolYears": "Lava cooling years",
+  "LavaCoolYears_desc": "Years before lava created by terrain destruction cools back into land (0 = never)",
+  "LavaCoolYears Description": "Years before lava created by terrain destruction cools back into land (0 = never)"
 }

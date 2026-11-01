@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -320,7 +320,7 @@ namespace Code.Combat
                         // 维度打击：部分地块涌出岩浆（v0.19.6 真神级"打出岩浆"观感；v0.19.14 排除液体与渲染死区）
                         if (tile != null && IsTileRenderSafe(tile) && !tile.Type.liquid && UnityEngine.Random.value < 0.4f)
                         {
-                            try { LavaHelper.addLava(tile); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 岩浆化失败: " + ex.Message); }
+                            try { LavaHelper.addLava(tile); RegisterOurLava(tile); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 岩浆化失败: " + ex.Message); }
                         }
                         break;
 
@@ -336,7 +336,7 @@ namespace Code.Combat
                         }
                         if (tile != null && IsTileRenderSafe(tile) && !tile.Type.liquid && UnityEngine.Random.value < 0.55f)
                         {
-                            try { LavaHelper.addLava(tile); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 岩浆化失败: " + ex.Message); }
+                            try { LavaHelper.addLava(tile); RegisterOurLava(tile); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 岩浆化失败: " + ex.Message); }
                         }
                         break;
 
@@ -345,7 +345,7 @@ namespace Code.Combat
                         // v0.19.14：排除液体与渲染死区
                         if (IsTileRenderSafe(tile) && !tile.Type.liquid && UnityEngine.Random.value < 0.3f)
                         {
-                            try { LavaHelper.addLava(tile); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 岩浆化失败: " + ex.Message); }
+                            try { LavaHelper.addLava(tile); RegisterOurLava(tile); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 岩浆化失败: " + ex.Message); }
                         }
                         break;
                 }
@@ -417,6 +417,59 @@ namespace Code.Combat
         }
 
         /// <summary>岩浆解锁门槛：11 阶（登神）起才岩浆化——9-10 圣体地裂但不动地火，符合世界观。</summary>
+        // ============================================================
+        // v0.26.82：我们打出来的岩浆登记 + 自然冷却
+        // 问题：地形破坏把大片陆地变岩浆，战后没人修，世界变成岩浆海；
+        // 处理：记录我们自己造的岩浆地块，N 年后自动冷却回陆地（可配 0 = 不冷却）
+        // ============================================================
+        private struct LavaRecord { public int X; public int Y; public double Time; }
+        private static readonly System.Collections.Generic.List<LavaRecord> _ourLava = new System.Collections.Generic.List<LavaRecord>();
+
+        /// <summary>登记一块"我们造的岩浆"（供自然冷却回收）</summary>
+        private static void RegisterOurLava(WorldTile pTile)
+        {
+            try
+            {
+                if (pTile == null || World.world == null) return;
+                _ourLava.Add(new LavaRecord { X = pTile.pos.x, Y = pTile.pos.y, Time = World.world.getCurWorldTime() });
+                if (_ourLava.Count > 4000) _ourLava.RemoveRange(0, 1000);   // 防无限增长
+            }
+            catch (Exception) { }
+        }
+
+        /// <summary>年度冷却：把超过年限的自家岩浆冷却回陆地。年限来自配置 LavaCoolYears（0 = 不冷却）</summary>
+        public static int CoolOldLava()
+        {
+            int cooled = 0;
+            try
+            {
+                if (World.world == null || _ourLava.Count == 0) return 0;
+                float years = Code.Core.GeneCultivationConfig.LavaCoolYears;
+                if (years <= 0f) return 0;
+                double now = World.world.getCurWorldTime();
+                double limit = years * 60.0;   // 1 年 = 60 秒游戏时间
+                for (int i = _ourLava.Count - 1; i >= 0; i--)
+                {
+                    var rec = _ourLava[i];
+                    if (now - rec.Time < limit) continue;
+                    _ourLava.RemoveAt(i);
+                    try
+                    {
+                        var tile = World.world.GetTileSimple(rec.X, rec.Y);
+                        if (tile == null) continue;
+                        if (tile.Type != null && !tile.Type.liquid) continue;   // 已被别的机制改过就不动
+                        try { LavaHelper.coolDownLava(tile); } catch (Exception) { }
+                        try { LavaHelper.removeLava(tile); } catch (Exception) { }
+                        cooled++;
+                    }
+                    catch (Exception) { }
+                }
+                if (cooled > 0) Code.Core.DSDebug.Verbose($"[地形冷却] 已冷却 {cooled} 块岩浆（年限 {years:F0} 年）");
+            }
+            catch (Exception e) { Code.Core.DSDebug.Verbose("[地形冷却] 跳过: " + e.Message); }
+            return cooled;
+        }
+
         private static bool MagmaUnlocked(int tier) { return tier >= 11; }
 
         /// <summary>

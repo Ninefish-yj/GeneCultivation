@@ -360,6 +360,18 @@ namespace Code.Realm
                         result = trimmed.Substring(title.Length + 1).Trim();
                         continue;
                     }
+                    // v0.26.82：兼容"只写了称号的一部分"的脏名（如 神名东段 + · + 别的模组加的境界名）：
+                    // 例 title="镇宇天王 · 镇宇之神"、name="镇宇天王 · 静念境" → 剥掉首段"镇宇天王 · " 只剩"静念境"
+                    int segSep = title.IndexOf(" · ", StringComparison.Ordinal);
+                    if (segSep > 0)
+                    {
+                        string firstSeg = title.Substring(0, segSep);
+                        if (trimmed.StartsWith(firstSeg + " · ", StringComparison.Ordinal))
+                        {
+                            result = trimmed.Substring(firstSeg.Length + 3).Trim();
+                            continue;
+                        }
+                    }
                     break;
                 }
             }

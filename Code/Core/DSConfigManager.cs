@@ -63,6 +63,9 @@ namespace Code.Core
         /// <summary>v0.26.31：觉醒者占「可修炼人口」的软上限（0.10 = 10%）；达到即停止自动觉醒，人口增长后再按比例补。0 = 不限制</summary>
         public static float MaxAwakenedRatio = 0.10f;
 
+        /// <summary>v0.26.82：我们打出的岩浆多少年后自然冷却回陆地（0 = 不冷却）</summary>
+        public static float LavaCoolYears = 2f;
+
         public static float TurbulenceDecayRate = 5.0f;
 
         // === 调试设置 ===
@@ -210,6 +213,12 @@ namespace Code.Core
         public static void MaxAwakenedRatioCallBack(float newValue)
         {
             MaxAwakenedRatio = Mathf.Clamp(newValue, 0f, 1f);
+        }
+
+        /// <summary>岩浆冷却年限回调（v0.26.82）</summary>
+        public static void LavaCoolYearsCallBack(float newValue)
+        {
+            LavaCoolYears = Mathf.Clamp(newValue, 0f, 20f);
         }
 
 

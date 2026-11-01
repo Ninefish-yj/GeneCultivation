@@ -3117,5 +3117,8 @@
   "dim_window_group_actions": "可执行操作",
   "dim_window_passive_on": "常驻 · 已生效",
   "dim_window_passive_off": "常驻 · 未生效（需选中空间内单位）",
-  "dim_window_enter_row": "进入"
+  "dim_window_enter_row": "进入",
+  "LavaCoolYears": "岩浆冷却年限",
+  "LavaCoolYears_desc": "地形破坏打出的岩浆，多少年后自然冷却回陆地（0 = 不冷却）",
+  "LavaCoolYears Description": "地形破坏打出的岩浆，多少年后自然冷却回陆地（0 = 不冷却）"
 }
