@@ -79,6 +79,18 @@
       "Callback": "GeneCultivationConfig:EnableDisasterSystemCallBack"
     },
     {
+      "Id": "EnableRealmSuppression",
+      "Type": "SWITCH",
+      "BoolVal": true,
+      "Callback": "GeneCultivationConfig:EnableRealmSuppressionCallBack"
+    },
+    {
+      "Id": "EnableEnergyAbsorb",
+      "Type": "SWITCH",
+      "BoolVal": true,
+      "Callback": "GeneCultivationConfig:EnableEnergyAbsorbCallBack"
+    },
+    {
       "Id": "EnableVoidRifts",
       "Type": "SWITCH",
       "BoolVal": true,

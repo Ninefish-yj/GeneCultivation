@@ -226,6 +226,18 @@ namespace Code.Core
         }
 
         /// <summary>岩浆冷却年限回调（v0.26.82）</summary>
+        /// <summary>v0.27.10：境界压制开关</summary>
+        public static void EnableRealmSuppressionCallBack(bool newValue)
+        {
+            EnableRealmSuppression = newValue;
+        }
+
+        /// <summary>v0.27.10：能量吸收开关</summary>
+        public static void EnableEnergyAbsorbCallBack(bool newValue)
+        {
+            EnableEnergyAbsorb = newValue;
+        }
+
         public static void LavaCoolYearsCallBack(float newValue)
         {
             LavaCoolYears = Mathf.Clamp(newValue, 0f, 20f);

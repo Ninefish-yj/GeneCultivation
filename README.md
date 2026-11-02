@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.27.9**
+- 当前版本：**v0.27.10**
 
 ---
 
@@ -195,6 +195,13 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.27.10 — 配置与文档一致性收尾
+
+- default_config.json：补上代码里存在但缺 UI 的两项——EnableRealmSuppression（位阶压制）、EnableEnergyAbsorb（能量抵伤），共 **30 项**
+- DSConfigManager 补两个回调；cz/en 各补 2 组中文名+说明
+- 审计结论：mod.json 与 README.md 版本同步到 v0.27.10；default_config.json 结构校验通过（SWITCH/SLIDER 字段齐全）
+- dotnet build：0 错误
+
 ### v0.27.9 — 修「进入」按钮没接线/无反馈
 
 - 原来点「进入」调 ToggleDimension：若单位已被标记为空间内会走「移出」分支（看起来点了没反应）
