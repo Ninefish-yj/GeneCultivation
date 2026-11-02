@@ -863,7 +863,7 @@ namespace Code.Realm
         {
             if (World.world == null || actor == null || !actor.isAlive()) return;
             var center = actor.current_position;
-            var r = new System.Random((int)(actor.data.id % int.MaxValue) + tier * 131);
+            var r = new System.Random((int)(actor.getID() % int.MaxValue) + tier * 131);
             try
             {
                 // 陨石雨（登神起）：火形态下落爆散

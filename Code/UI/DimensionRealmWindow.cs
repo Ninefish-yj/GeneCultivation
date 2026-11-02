@@ -551,6 +551,8 @@ namespace Code.UI
             _leftScrollPosition = GUILayout.BeginScrollView(_leftScrollPosition, GUI.skin.box,
                 GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
 
+            try
+            {
             var eligibleActors = DimensionRealmManager.GetEligibleActors();
             if (eligibleActors.Count > 0)
             {
@@ -633,7 +635,12 @@ namespace Code.UI
                     GUILayout.EndHorizontal();
                 }
             }
-            GUILayout.EndScrollView();
+            }
+            catch (Exception ex) { Code.Core.DSDebug.Verbose("[维度空间] 左栏绘制异常: " + ex.Message); }
+            finally
+            {
+                GUILayout.EndScrollView();   // v0.26.101：异常也配对收尾，避免 GUIClips 失衡
+            }
             GUILayout.EndVertical();
         }
 
@@ -668,6 +675,8 @@ namespace Code.UI
             _rightScrollPosition = GUILayout.BeginScrollView(_rightScrollPosition, GUI.skin.box,
                 GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
 
+            try
+            {
             DrawFunctionCardFlow(UILocalization.Get("dimension_cultivation_room"),
                 UILocalization.Get("dim_window_cultivation_buff"),
                 _selectedActor != null && DimensionRealmManager.IsInDimension(_selectedActor), null);
@@ -708,7 +717,12 @@ namespace Code.UI
                 string.Format(UILocalization.Get("dim_window_bonus_tune_desc"), DimensionRealmManager.GetCultivationBonus()), false,
                 () => { DimensionRealmManager.CycleCultivationBonus(); });
 
-            GUILayout.EndScrollView();
+            }
+            catch (Exception ex) { Code.Core.DSDebug.Verbose("[维度空间] 右栏绘制异常: " + ex.Message); }
+            finally
+            {
+                GUILayout.EndScrollView();   // v0.26.101：异常也配对收尾，避免 GUIClips 失衡
+            }
             GUILayout.EndVertical();
         }
 

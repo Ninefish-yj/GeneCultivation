@@ -486,8 +486,8 @@ namespace Code.Core
                         // 扣血惩罚：当前血量存在 actor.data.health（int类型）
                         try
                         {
-                            int currentHp = (int)actor.data.health;
-                            actor.data.health = (int)(currentHp * 0.9f); // 扣10%血
+                            var hpData = Code.Data.ActorDataAccessor.GetData(actor);
+                            if (hpData != null) hpData.health = (int)(hpData.health * 0.9f);
                         }
                         catch { }
                         DSDebug.Verbose($"[GeneCultivation] 非11阶单位 {actor.name} 被排斥出维度空间，扣10%血");

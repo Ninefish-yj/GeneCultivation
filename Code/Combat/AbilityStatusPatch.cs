@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 
 using System;
 using System.Reflection;
@@ -193,7 +193,7 @@ namespace Code.Combat
                         {
                             specialGenes += 1;
                         }
-                        if (specialGenes > 0 && from.data.health < from.getMaxHealth() * 0.3f)
+                        var fromHpData = ActorDataAccessor.GetData(from);
                         {
                             float berserk = Mathf.Min(0.5f, specialGenes * 0.10f);
                             damage *= (1f + berserk);

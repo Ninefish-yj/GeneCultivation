@@ -48,7 +48,7 @@ namespace Code.Combat
 
         private static string SaveFile => Path.Combine(SaveRoot, "offhand.json");
 
-        private static string Key(Actor actor) => MapBox.current_world_seed_id + "_" + actor.data.id;
+        private static string Key(Actor actor) => MapBox.current_world_seed_id + "_" + actor.getID();
 
         /// <summary>
         /// 世界一致性检查：种子变化时清空内存并重新加载存档（惰性）。
@@ -255,7 +255,7 @@ namespace Code.Combat
                 HashSet<long> aliveIds = new HashSet<long>();
                 foreach (var unit in World.world.units)
                 {
-                    if (unit != null && unit.isAlive()) aliveIds.Add(unit.data.id);
+                    if (unit != null && unit.isAlive()) aliveIds.Add(unit.getID());
                 }
                 bool changed = false;
                 List<string> staleKeys = null;

@@ -195,6 +195,18 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.26.101 — 在 v0.26.100 基础上补 `actor.data` 直读崩溃 + GUIClips 兜底
+
+- 已先 `fetch` 到最新 `b209764`（v0.26.100：stats 反射读取 + 维度世界切换 NRE 防御），本版只补它没覆盖的部分
+- **`FieldAccessException: Field 'Actor:data' is inaccessible`**（来自 `GetHit_Prefix` 调用链）
+  - `AbilityStatusPatch` 受击"濒死特殊基因"判定仍直接读 `from.data.health` → 改 `ActorDataAccessor.GetData(from)`
+  - `AnnualTickManager` 维度排斥扣血：`actor.data.health` → 访问器
+  - `OffhandWeaponSystem`：`actor.data.id` / `unit.data.id` → `getID()`
+  - `RealmAbilities` 随机种子：`actor.data.id` → `getID()`
+- **`GUI Error: You are pushing more GUIClips than you are popping`（86 条刷屏 + FPS 掉到 8）**
+  - 维度空间左右栏的 `BeginScrollView` 仍无异常保护 → 改成 `try / catch / finally`，**无论是否异常都执行 `EndScrollView`**
+  - 异常只打 Verbose，不再破坏 GUI 状态
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.83 — 神名文本场景按语言单显 + 维度空间面板放大不挤压
 
 **一、神名显示规则（文本单名 / 面板双名）**
