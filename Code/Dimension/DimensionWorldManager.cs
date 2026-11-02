@@ -573,24 +573,26 @@ namespace Code.Dimension
 
             try
             {
-                // 防御：境界同步（同 EnterDimension 原逻辑）
-                try { CultivationData.SyncFromTraits(actor); } catch (Exception) { }
-
-                int tier = CultivationData.GetRealmTier(actor);
-                if (tier < 11)
+                // v0.26.131：没选单位（actor==null）时跳过境界/封禁校验——维度空间是一张可参观的地图
+                if (actor != null)
                 {
-                    DSNotificationManager.NotifyInfo(UILocalization.Get("dim_cannot_enter"));
-                    return false;
-                }
-                if (DimensionRealmManager.IsBanned(actor.getID()))
-                {
-                    DSNotificationManager.NotifyInfo("维度空间拒绝进入：该单位已被空间主宰封禁");
-                    return false;
+                    try { CultivationData.SyncFromTraits(actor); } catch (Exception) { }
+                    int tier = CultivationData.GetRealmTier(actor);
+                    if (tier < 11)
+                    {
+                        DSNotificationManager.NotifyInfo(UILocalization.Get("dim_cannot_enter"));
+                        return false;
+                    }
+                    if (DimensionRealmManager.IsBanned(actor.getID()))
+                    {
+                        DSNotificationManager.NotifyInfo("维度空间拒绝进入：该单位已被空间主宰封禁");
+                        return false;
+                    }
                 }
 
                 // v0.26.92：立即登记进入者为空间居民（写存档标记 + 进居民列表，
                 // 星图/空间内列表即刻可见，不再等年度结算/地图重建）
-                DimensionRealmManager.MarkInhabitant(actor);
+                DimensionRealmManager.MarkInhabitant(actor);   // MarkInhabitant 自带 null 判空（v0.26.131）
 
                 // 收集随行单位 = 主地图上所有已登记的空间居民（11阶+存活）
                 var travelers = CollectTravelers();
