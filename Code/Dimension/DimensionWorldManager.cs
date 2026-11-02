@@ -432,6 +432,17 @@ namespace Code.Dimension
                     try { CultivationData.SetInDimensionSpace(mainUnit, false); } catch (Exception) { }
                     written++;
                 }
+                int missing = 0;
+                foreach (var kv in snapshots)
+                {
+                    Actor mainUnit2 = FindActorById(kv.Key);
+                    if (mainUnit2 == null || !mainUnit2.isAlive()) missing++;
+                }
+                if (missing > 0)
+                {
+                    // v0.26.119：空间里有、主世界备份里没有 → 这些单位回来了也找不到本体（"被吞"）
+                    DSDebug.Warning($"[维度空间] 有 {missing} 名空间居民在主世界备份里找不到本体，已跳过回写（可在日志里查 id）");
+                }
                 DSDebug.Verbose($"[维度空间] 主世界单位回写完成：{written} 名");
 
                 // ⑤ 状态恢复

@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.118**
+- 当前版本：**v0.26.119**
 
 ---
 
@@ -195,6 +195,24 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.26.119 — 修维度空间两个实bug：底部状态栏 NRE + 新单位"被吞"
+
+**① `DrawBottomFlow` 里 `Actor.getName()` 空引用**
+- 栈：`DimensionRealmWindow.DrawBottomFlow → DrawFlowUI → OnGUI`，`Actor.DMD<Actor::getName>`
+- 原因：世界切换后 `_selectedActor` 指向的 Unity 对象已被销毁（`data == null`），`getName()` 直接 NRE
+- 修法：新增 `IsActorUsable()`（判 `ActorDataAccessor.GetData != null` 且 `isAlive()`），`OnGUI` 入口校验，
+  失效就清空选中；底部状态栏自然回到「未选中」文案
+
+**② 新单位塞进维度空间后"被吞掉"**
+- 根因：**已经在空间视角里**再点某单位的「进入」，原代码调 `ToggleDimension`；
+  而 `ToggleDimension` 在空间视角下走的是 `ExitDimension`（返回主世界）——
+  于是玩家被弹回主世界，而刚登记的单位只存在于空间地图，主世界备份里没有对应本体 → 看起来被吞
+- 修法：已在空间视角时改为 `MarkInhabitant(actor)`（只登记为居民，不切世界）；
+  只有主世界视角才走 `ToggleDimension`（进空间）
+- 附带诊断：`ReturnToMainWorld` 回写时统计"空间里有、主世界备份里找不到"的数量并打 Warning，
+  以后再出现同类丢失能直接在日志里看到
+
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.118 — 维度空间数据改为**跟随游戏存档**（放进主存档目录）
 
 - **按需求改**：之前维度空间存在模组自己的目录（`GeneCultivation/Dim/dim_<key>/`），

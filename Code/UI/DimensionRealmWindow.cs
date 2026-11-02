@@ -289,6 +289,8 @@ namespace Code.UI
         public void OnGUI()
         {
             Code.UI.DSUIScroll.CloseAll();   // v0.26.115：清掉上一帧异常残留的滚动裁剪
+            // v0.26.119：世界切换后旧 Actor 引用可能已被销毁（getName 会 NRE）——失效就清空选中
+            if (_selectedActor != null && !IsActorUsable(_selectedActor)) _selectedActor = null;
             if (!_visible) return;
 
             // Android返回键(=Esc)关闭全屏界面
@@ -587,7 +589,20 @@ namespace Code.UI
 					{
 						_selectedActor = actor;
 						_selectedInhabitantId = -1;
-						try { DimensionRealmManager.ToggleDimension(actor); }
+						// v0.26.119：**已在空间视角里**点「进入」时只登记为居民，不再切世界——
+						// 原来这里调 ToggleDimension 会把玩家送回主世界，新登记的单位与主世界对不上，
+						// 表现就是"塞进空间的单位被吞掉"
+						try
+						{
+							if (Code.Dimension.DimensionWorldManager.IsInDimensionWorld)
+							{
+								Code.Dimension.DimensionRealmManager.MarkInhabitant(actor);
+							}
+							else
+							{
+								DimensionRealmManager.ToggleDimension(actor);
+							}
+						}
 						catch (Exception) { }
 						_lastActionStamp++;
 						_lastActionTime = Time.time;
@@ -784,6 +799,18 @@ namespace Code.UI
             }
             GUILayout.Space(5f);
             GUILayout.EndVertical();
+        }
+
+        /// <summary>v0.26.119：Actor 是否仍可用（世界切换后 Unity 对象可能已销毁，getName 会 NRE）</summary>
+        private static bool IsActorUsable(Actor pActor)
+        {
+            try
+            {
+                if (pActor == null) return false;
+                if (Code.Data.ActorDataAccessor.GetData(pActor) == null) return false;
+                return pActor.isAlive();
+            }
+            catch (Exception) { return false; }
         }
 
         /// <summary>底部状态栏：选中单位信息 + 进入/退出按钮（流式，不挤压）</summary>
