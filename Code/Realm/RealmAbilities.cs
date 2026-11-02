@@ -63,7 +63,7 @@ namespace Code.Realm
             if (_initialized) return;
             _initialized = true;
 
-            // 1阶 觉醒者 - 基础超能冲击
+            // 1阶 超能者 - 基础超能冲击
             RegisterAbility(new RealmAbility
             {
                 RequiredTier = 1,

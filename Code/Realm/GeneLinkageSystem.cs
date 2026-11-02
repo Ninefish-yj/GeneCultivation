@@ -63,7 +63,7 @@ namespace Code
 
 		// 同染色体连锁等级配置
 		private static readonly (int MinGenes, string SuffixZh, string SuffixEn, float Bonus, int Tier)[] ChromosomeLinkageLevels = {
-			(2, "觉醒者", "Awakened", 0.05f, 1),
+			(2, "超能者", "Superpowered", 0.05f, 1),
 			(4, "掌控者", "Master", 0.15f, 2),
 			(6, "主宰者", "Dominator", 0.30f, 3),
 			(7, "本源觉醒", "Source Awakening", 0.50f, 4),

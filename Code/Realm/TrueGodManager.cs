@@ -1060,7 +1060,7 @@ namespace Code.Realm
 		/// 放置收尾（v0.18.96）：
 		/// ①境界兜底恢复（快照境界强制写回——防 custom_data 载入丢失后单位被当凡人重新觉醒/重新突破）；
 		/// ②超能恢复（快照有超能→写回；无→按基因静默定相，不播报，杜绝"播报觉醒但超能不符"）；
-		/// ③觉醒状态补全（境界≥1 即觉醒者）；
+		/// ③觉醒状态补全（境界≥1 即超能者）；
 		/// ④来源标记（sanctuary=圣所派遣/死亡可回归；summon=回归池念诵召回/记录已出池）。
 		/// </summary>
 		/// <summary>
@@ -1181,7 +1181,7 @@ namespace Code.Realm
 				}
 				catch (System.Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 放置超能恢复异常: " + ex.Message); }
 
-				// 3. 觉醒状态：境界≥1 即觉醒者（防被当凡人重新觉醒）
+				// 3. 觉醒状态：境界≥1 即超能者（防被当凡人重新觉醒）
 				try { if (!CultivationData.IsAwakened(god)) CultivationData.SetAwakened(god, true); } catch { }
 
 				// 4. 来源标记（sanctuary=圣所派遣/死亡可回归；summon=回归池召回/记录已出池）

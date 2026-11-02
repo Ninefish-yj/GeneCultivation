@@ -1024,7 +1024,7 @@ namespace Code.Realm
                 }
                 catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] AwakenMortal 异常: " + dsEx.Message); }
 
-                //  先驱者记录：第一个觉醒者（1阶）也要记录
+                //  先驱者记录：第一个超能者（1阶）也要记录
                 try
                 {
                     bool isFirstAwakened = CheckAndRecordPioneer(actor, 1);
@@ -1040,12 +1040,12 @@ namespace Code.Realm
                             DSEventTexts.GetPioneerHistoryDesc(actorName, 1, tierName),
                             Code.Realm.TitleSuffixManager.GetBaseName(actor),
                             ActorDataAccessor.GetData(actor).id, 1, actor);
-                        DSDebug.Verbose("[GeneCultivation] " + actorName + " 成为世界首位觉醒者！");
+                        DSDebug.Verbose("[GeneCultivation] " + actorName + " 成为世界首位超能者！");
                     }
                 }
                 catch (Exception e)
                 {
-                    DSDebug.Warning("首位觉醒者记录失败: " + e.Message);
+                    DSDebug.Warning("首位超能者记录失败: " + e.Message);
                 }
 
                 return true;

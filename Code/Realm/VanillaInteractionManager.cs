@@ -57,7 +57,7 @@ namespace Code.Realm
         private static readonly Dictionary<int, string[]> _realmVanillaTraits = new Dictionary<int, string[]>
         {
             // 1-4阶：基础属性提升
-            { 1, new string[] { } },                                    // 觉醒者：无原版特质（刚入门）
+            { 1, new string[] { } },                                    // 超能者：无原版特质（刚入门）
             { 2, new string[] { V_FAST } },                             // 共振者：攻速提升
             { 3, new string[] { V_FAST, V_SMART } },                   // 强化者：攻速+聪明
             { 4, new string[] { V_FAST, V_SMART, V_STRONG } },         // 突变者：攻速+聪明+强壮
@@ -264,7 +264,7 @@ namespace Code.Realm
             // 参考设计文档：突变者延缓衰老，真神级不朽
             float[] lifespanBonus = {
                 0,      // 0阶：凡人
-                5,      // 1阶：觉醒者 +5年
+                5,      // 1阶：超能者 +5年
                 10,     // 2阶：共振者 +10年
                 20,     // 3阶：强化者 +20年
                 50,     // 4阶：突变者 +50年（延缓衰老）

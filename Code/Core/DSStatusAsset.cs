@@ -21,7 +21,7 @@ namespace Code.Core
 
             try
             {
-                // 1阶 觉醒者 - 超能冲击（伤害型，短暂伤害加成）
+                // 1阶 超能者 - 超能冲击（伤害型，短暂伤害加成）
                 RegisterStatus(
                     "ds_ability_energy_bolt",
                     "ui/ability_icons/ds_ability_energy_bolt",

@@ -61,7 +61,7 @@ namespace Code.Core
         public static float CultivationRateMultiplier = 3.0f;
         public static float MortalAwakenChance = 0.01f;
 
-        /// <summary>v0.26.31：觉醒者占「可修炼人口」的软上限（0.10 = 10%）；达到即停止自动觉醒，人口增长后再按比例补。0 = 不限制</summary>
+        /// <summary>v0.26.31：超能者占「可修炼人口」的软上限（0.10 = 10%）；达到即停止自动觉醒，人口增长后再按比例补。0 = 不限制</summary>
         public static float MaxAwakenedRatio = 0.10f;
 
         /// <summary>v0.26.82：我们打出的岩浆多少年后自然冷却回陆地（0 = 不冷却）</summary>

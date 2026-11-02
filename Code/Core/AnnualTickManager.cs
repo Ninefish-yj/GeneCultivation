@@ -1017,7 +1017,7 @@ namespace Code.Core
                 return;
             }
 
-            // v0.26.31：人口占比软上限——觉醒者达到 MaxAwakenedRatio 就停止自动觉醒，人口增长后再按比例补
+            // v0.26.31：人口占比软上限——超能者达到 MaxAwakenedRatio 就停止自动觉醒，人口增长后再按比例补
             int capTotal, capAwakened;
             CountCultivablePopulation(out capTotal, out capAwakened);
             if (AwakenCapReached(capTotal, capAwakened))
@@ -1167,7 +1167,7 @@ namespace Code.Core
             }
         }
 
-        /// <summary>v0.26.31：统计"可修炼人口"与其中已觉醒者（觉醒占比软上限的分子/分母）</summary>
+        /// <summary>v0.26.31：统计"可修炼人口"与其中已超能者（觉醒占比软上限的分子/分母）</summary>
         private static void CountCultivablePopulation(out int total, out int awakened)
         {
             total = 0;

@@ -1,7 +1,7 @@
 // ============================================================
 // 战斗叙事层（Combat Narrative，v0.21.43）
 // 把超能战斗从"单招堆叠"变成"有起承转合的一场戏"：
-//   ① 觉醒对峙（AwakeningStandoff）：高阶觉醒者单挑三幕演出
+//   ① 对峙（Standoff）：高阶超能者单挑三幕演出
 //      （幕一·对峙暗场 → 幕二·气势碰撞 → 幕三·残血终结）
 //   ② 绝境爆发（LastStand）：残血反扑的怒吼演出（击退围攻）
 //   ③ 斩杀终幕（KillFinale）：击杀强敌的电影化收尾
@@ -23,7 +23,7 @@ namespace Code.Combat.Fx
     public static class CombatNarrative
     {
         // ---- 情境门槛（数值可调）----
-        private const float DuelMinTier = 9f;      // 圣体+ 才触发觉醒对峙
+        private const float DuelMinTier = 9f;      // 圣体+ 才触发对峙
         private const float DuelMaxDist = 3.5f;    // 格
         private const float DuelCooldown = 30f;
         private const float LastStandHpPct = 0.18f;   // 残血线
@@ -48,16 +48,16 @@ namespace Code.Combat.Fx
             if (!CombatRead.IsGeneBattle(attacker, victim)) return;   // 门禁：不干扰原版观感
             float now = Time.unscaledTime;
             Cleanup(now);
-            try { TryAwakeningStandoff(attacker, victim, now); } catch (System.Exception e) { Log(e); }
+            try { TryStandoff(attacker, victim, now); } catch (System.Exception e) { Log(e); }
             try { TryLastStand(victim, now); }                       catch (System.Exception e) { Log(e); }
             try { TryKillFinale(attacker, victim, damage, now); }     catch (System.Exception e) { Log(e); }
             try { TryGuardianRescue(victim, now); }                   catch (System.Exception e) { Log(e); }
         }
 
-        // ------------------------------------------------ ① 觉醒对峙 --
+        // ------------------------------------------------ ① 对峙 --
 
-        /// <summary>高阶觉醒者单挑：三幕演出（对峙 → 气势碰撞 → 残血终结）。</summary>
-        private static void TryAwakeningStandoff(Actor attacker, Actor victim, float now)
+        /// <summary>高阶超能者单挑：三幕演出（对峙 → 气势碰撞 → 残血终结）。</summary>
+        private static void TryStandoff(Actor attacker, Actor victim, float now)
         {
             if (_duelActive || now < _duelEnd) return;
             if (CultivationData.GetRealmTier(attacker) < DuelMinTier) return;
@@ -103,7 +103,7 @@ namespace Code.Combat.Fx
 
         // ------------------------------------------------ ② 绝境爆发 --
 
-        /// <summary>残血觉醒者反扑：怒吼冲击环 + 击退围攻者 + 红色聚焦。</summary>
+        /// <summary>残血超能者反扑：怒吼冲击环 + 击退围攻者 + 红色聚焦。</summary>
         private static void TryLastStand(Actor victim, float now)
         {
             if (victim.getHealth() > victim.getMaxHealth() * LastStandHpPct) return;
@@ -156,7 +156,7 @@ namespace Code.Combat.Fx
 
         // ------------------------------------------------ ④ 援护救援 --
 
-        /// <summary>友方觉醒者残血被 ≥2 敌人包围：附近觉醒者疾冲救援。</summary>
+        /// <summary>友方超能者残血被 ≥2 敌人包围：附近超能者疾冲救援。</summary>
         private static void TryGuardianRescue(Actor victim, float now)
         {
             if (victim.getHealth() > victim.getMaxHealth() * RescueHpPct) return;

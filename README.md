@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.27.24**
+- 当前版本：**v0.27.25**
 
 ---
 
@@ -195,6 +195,13 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.27.25 — 术语回归原著：觉醒者→超能者、觉醒对峙→对峙
+
+- **用户要求**：模组自研称呼"觉醒者""觉醒对峙"回归原著术语——**觉醒者一律改称"超能者"**、**觉醒对峙演出改称"对峙"**
+- **改动**：①运行时名称 `GeneLinkageSystem` 染色体连锁 2 基因后缀：cz"觉醒者"→"超能者"、en"Awakened"→"Superpowered"；②配置词条 `MaxAwakenedRatio`（cz/en）："觉醒者/awakened"→"超能者/superpowered"；③代码注释/世界观文案 20 个文件"觉醒者"→"超能者"；④演出命名"觉醒对峙（AwakeningStandoff）"→"对峙（Standoff）"，函数 `TryAwakeningStandoff`→`TryStandoff`（演出内容不变：聚焦光环→冲击波→终结爆三幕）
+- **不动**：1 阶阶位名"觉醒"（tier 名）、"觉醒"过程词（凡人觉醒/自动觉醒）、en 其他 "Awakened" 词条（基因名/称号前缀等）、"本源觉醒"连锁名
+- 校验：觉醒者/觉醒对峙/AwakeningStandoff 零残留、20 文件括号平衡、cz/en JSON 合法
+
 ### v0.27.24 — 手机放置/生成单位闪退防御：特效帧序列全局缓存（GPU 内存风暴）
 
 - **问题**（用户实测：手机一放单位就闪退，无日志）：放置超能单位后 `CombatBrain` 会给它挂常驻外表特效，之后战斗的命中/贴地/状态附着特效也持续触发——这些路径都调用 `CombatFxArt.MakePrototypeFrames` **每次重新生成 5 帧 128×128 native 纹理**（v0.27.13 分辨率从 64→128 翻倍后更重）。手机 GPU 内存被快速推高 → `EGL_BAD_ALLOC` → 原生闪退（与历史 v0.26.88 显存泄漏闪退同因）
@@ -1363,14 +1370,14 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - **修 `LocalizedTextManager: missing text:` 三条**：`EnableSectSystem` / `UiFontScale` / `UiFontScale Description` —— NML 配置面板按 `Id` 取名字、按 `Id Description` 取说明，新增配置项必须补键。已按现有约定补齐 **3 个设置 ×（`Id` / `Id_desc` / `Id Description`）×（cz/en）**，共 18 条：
   - `EnableSectSystem` 启用异能组织系统
   - `UiFontScale` 界面字体倍率
-  - `MaxAwakenedRatio` 觉醒者占比上限
+  - `MaxAwakenedRatio` 超能者占比上限
 - 顺手做了一次**全量比对**：`default_config.json` 里 25 个 Id 与 cz/en 两套本地化逐一对齐，无遗漏
 - **字体倍率上限 5× → 10×**（按用户要求）：`default_config.json` 的 `MaxVal` 改 10.0；`UiFontScaleCallBack`、`ScaleFont`、`ModClass.LoadCultivationConfig` 三处钳制统一为 `1..10`
 - `dotnet build` 0 error（仅既有 2 条 CS0169/CS0414 基线 warning）
 ### v0.26.31 — 凡人觉醒改为「人口占比软上限」（MaxAwakenedRatio，默认 10%）
 
 - **问题**：觉醒概率是"每单位每年 1%"且复利累积，600 人世界跑 40 年就有约 1/3 是异能者（管理员实测 200/600），单靠调概率治不了
-- **新增配置** `MaxAwakenedRatio`（`default_config.json` SLIDER：0.00~1.00，步进 0.01，默认 **0.10**，`0` = 不限制）：**觉醒者占「可修炼人口」的比例达到上限就停止自动觉醒**
+- **新增配置** `MaxAwakenedRatio`（`default_config.json` SLIDER：0.00~1.00，步进 0.01，默认 **0.10**，`0` = 不限制）：**超能者占「可修炼人口」的比例达到上限就停止自动觉醒**
 - **实现**：
   - `AnnualTickManager.CountCultivablePopulation`：分母 = 可修炼单位（智人；开启了动物觉醒时含动物），分子 = 其中 `IsAscended` 者
   - `AwakenMortals`：年首先判占比，达标整年跳过；循环里每成功觉醒一人就**实时重判**，达标立即 `break`（单年也不会冲过上限）

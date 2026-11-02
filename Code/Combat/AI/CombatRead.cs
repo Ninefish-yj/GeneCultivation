@@ -156,7 +156,7 @@ namespace Code.Combat.AI
 
         // ------------------------------------------------ 门禁 --
 
-        /// <summary>超能战斗门禁：双方任一为觉醒者或原型单位才读招（不干扰原版观感）。</summary>
+        /// <summary>超能战斗门禁：双方任一为超能者或原型单位才读招（不干扰原版观感）。</summary>
         public static bool IsGeneBattle(Actor a, Actor b)
         {
             if (a == null || b == null) return false;

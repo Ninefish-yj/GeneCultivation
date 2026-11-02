@@ -380,7 +380,7 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
         // ============================================================
 
         /// <summary>
-        /// 1阶 觉醒者：基因共鸣
+        /// 1阶 超能者：基因共鸣
         /// 觉醒时有概率触发基因共鸣能量上限临时+20%持续1年。
         /// 实现：每年10%概率触发，触发后能量恢复量额外+20%（等效上限提升）。
         /// </summary>
@@ -901,7 +901,7 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
         {
             switch (tier)
             {
-                case 1: return 1.0f;    // 觉醒者：基础
+                case 1: return 1.0f;    // 超能者：基础
                 case 2: return 1.1f;    // E级：+10%
                 case 3: return 1.25f;   // D级：+25%
                 case 4: return 1.5f;    // C级：+50%

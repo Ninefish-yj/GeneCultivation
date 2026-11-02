@@ -1181,7 +1181,7 @@ namespace Code.Data
                 }
             }
 
-            // 2. 检查超能特质（如果有任何超能特质但没有境界，初始化为1阶觉醒者）
+            // 2. 检查超能特质（如果有任何超能特质但没有境界，初始化为1阶超能者）
             if (currentTier == 0)
             {
                 // 超能体系特质 + 能力状态特质：玩家通过调试赐予这些特质但未赐予境界特质时，自动初始化1阶
@@ -1198,11 +1198,11 @@ namespace Code.Data
                 {
                     if (actor.hasTrait(abilityTrait))
                     {
-                        // 有超能特质但没有境界，初始化为1阶觉醒者
+                        // 有超能特质但没有境界，初始化为1阶超能者
                         SetRealmTier(actor, 1);
                         currentTier = 1;
                         synced = true;
-                        DSDebug.Verbose($"SyncFromTraits: 单位{actor.getName()}有超能特质{abilityTrait}，初始化为1阶觉醒者");
+                        DSDebug.Verbose($"SyncFromTraits: 单位{actor.getName()}有超能特质{abilityTrait}，初始化为1阶超能者");
                         break;
                     }
                 }

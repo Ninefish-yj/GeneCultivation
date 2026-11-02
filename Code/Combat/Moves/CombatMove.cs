@@ -110,7 +110,7 @@ namespace Code.Combat.Moves
         public string Desc;
 
         // ================= v0.21.28 觉醒衔击 =================
-        // 世界观：觉醒者战斗本能——每次得手都是下一次攻击的起点。
+        // 世界观：超能者战斗本能——每次得手都是下一次攻击的起点。
         /// <summary>命中后把目标送入的失衡状态（腾空/失衡倒地/震慑），None=不送入。</summary>
         public LinkState LinkOut;
 

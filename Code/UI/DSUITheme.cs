@@ -46,7 +46,7 @@ namespace Code.UI
         {
             switch (tier)
             {
-                case 1: return new Color(0.55f, 0.70f, 0.90f);      // 觉醒者  柔雾蓝
+                case 1: return new Color(0.55f, 0.70f, 0.90f);      // 超能者  柔雾蓝
                 case 2: return new Color(0.50f, 0.74f, 0.88f);      // 共振者  灰青
                 case 3: return new Color(0.50f, 0.76f, 0.70f);      // 强化者  青绿
                 case 4: return new Color(0.56f, 0.78f, 0.60f);      // 突变者  柔绿

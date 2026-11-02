@@ -19,7 +19,7 @@ namespace Code.Core
         private static readonly float[] _tierMultipliers =
         {
             0f,      // 0阶（未觉醒）
-            1f,      // 1阶 觉醒者
+            1f,      // 1阶 超能者
             1.5f,    // 2阶 共振者
             2f,      // 3阶 强化者
             3f,      // 4阶 突变者
