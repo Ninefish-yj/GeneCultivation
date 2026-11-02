@@ -1089,8 +1089,12 @@ namespace Code.Core
             DSDebug.Verbose($"凡人觉醒结算: 总单位={totalUnits}, 抽样检查={checkedCount}, 觉醒成功={awakenedCount}, 错误={errorCount}, 觉醒概率={CultivationConfig.MortalAwakenChance}");
         }
 
-        /// <summary>v0.27.13 觉醒瞬间炸裂演出：金色光柱 + 双扩散环 + 冲击波 + 星芒爆闪。
-        /// 纯表现层（失败静默），全部复用程序化图元（零素材成本）。</summary>
+        /// <summary>v0.27.13b 觉醒瞬间大场面演出（群友反馈"就几个圈和光柱不够花哨"后重做）：
+        /// ①地面四层法阵旋转展开（24芒星+12符文+六芒星+核心三环）
+        /// ②头顶双层符文环光柱反旋冲天（正反 Spin 双实例）
+        /// ③金色上升粒子流（5 颗沿随机 X 漂移）
+        /// ④双扩散环 + 冲击波 + 星芒爆闪。
+        /// 纯表现层（失败静默），全程序化图元零素材成本。</summary>
         private static void TryPlayAwakenBurst(Actor actor)
         {
             try
@@ -1101,37 +1105,61 @@ namespace Code.Core
                 if (sc <= 0f) sc = 1f;
                 var pos = actor.current_position + new Vector2(0f, sc * 0.45f);
                 var gold = new Color(1f, 0.86f, 0.42f);
-                var goldFade = new Color(1f, 0.92f, 0.62f, 0.18f);
+                var goldFade = new Color(1f, 0.92f, 0.62f, 0.15f);
                 var whiteFade = new Color(1f, 1f, 1f, 0f);
 
-                // 1) 头顶金色光柱（符文环竖立拉长 + 快转，冲天气势）
-                var pillar = CombatFxCore.Spawn(CombatFxArt.RuneRing, pos + new Vector2(0f, sc * 0.8f), 1f, 0.9f, FxLayer.Top, 25);
-                if (pillar != null)
+                // 1) 地面四层法阵（旋转展开，1.6s 大场面）
+                var sigil = CombatFxCore.Spawn(CombatFxArt.AwakenSigil, pos, 1f, 1.6f, FxLayer.Ground, 15);
+                if (sigil != null)
                 {
-                    pillar.Sized(sc * 1.4f, sc * 2.4f);
-                    pillar.Color(gold, goldFade);
-                    pillar.Spin = 120f;
-                    pillar.VZ = 0.35f;
+                    sigil.Sized(sc * 0.5f, sc * 3.8f);
+                    sigil.Color(gold, goldFade);
+                    sigil.Spin = 45f;
                 }
 
-                // 2) 双扩散环（快扩，觉醒波动向外推）
-                var rings = CombatFxCore.Spawn(CombatFxArt.Rings, pos, 1f, 0.7f, FxLayer.Top, 20);
+                // 2) 头顶光柱：双层符文环正反旋（外环正向快转 + 内环反向）
+                var pillarA = CombatFxCore.Spawn(CombatFxArt.AwakenPillar, pos + new Vector2(0f, sc * 0.8f), 1f, 1.1f, FxLayer.Top, 25);
+                if (pillarA != null)
+                {
+                    pillarA.Sized(sc * 1.5f, sc * 2.6f);
+                    pillarA.Color(gold, goldFade);
+                    pillarA.Spin = 85f;
+                    pillarA.VZ = 0.35f;
+                }
+                var pillarB = CombatFxCore.Spawn(CombatFxArt.AwakenPillar, pos + new Vector2(0f, sc * 0.8f), 1f, 1.3f, FxLayer.Top, 24);
+                if (pillarB != null)
+                {
+                    pillarB.Sized(sc * 1.2f, sc * 2.2f);
+                    pillarB.Color(goldFade, goldFade);
+                    pillarB.Spin = -60f;
+                }
+
+                // 3) 金色上升粒子流（5 颗，随机 X 漂移 + 上抛）
+                for (int i = 0; i < 5; i++)
+                {
+                    var sp = CombatFxCore.Spawn(CombatFxArt.Sparks, pos + new Vector2((i - 2) * sc * 0.12f, 0f), 1f, 0.8f + i * 0.1f, FxLayer.Top, 28);
+                    if (sp == null) continue;
+                    sp.Sized(sc * 0.18f, sc * 0.06f);
+                    sp.Color(gold, goldFade);
+                    sp.Vel = new Vector2((i % 2 == 0 ? -1f : 1f) * sc * (0.2f + i * 0.05f), sc * (1.5f + i * 0.3f));
+                }
+
+                // 4) 双扩散环 + 冲击波
+                var rings = CombatFxCore.Spawn(CombatFxArt.Rings, pos, 1f, 0.9f, FxLayer.Top, 20);
                 if (rings != null)
                 {
-                    rings.Sized(sc * 0.6f, sc * 2.8f);
+                    rings.Sized(sc * 0.6f, sc * 3.0f);
                     rings.Color(gold, goldFade);
                 }
-
-                // 3) 冲击波（外圈白闪，爆开瞬间）
-                var shock = CombatFxCore.Spawn(CombatFxArt.Shocks, pos, 1f, 0.85f, FxLayer.Top, 18);
+                var shock = CombatFxCore.Spawn(CombatFxArt.Shocks, pos, 1f, 1.0f, FxLayer.Top, 18);
                 if (shock != null)
                 {
-                    shock.Sized(sc * 0.8f, sc * 3.4f);
+                    shock.Sized(sc * 0.8f, sc * 3.8f);
                     shock.Color(new Color(1f, 1f, 1f, 0.85f), whiteFade);
                 }
 
-                // 4) 星芒爆闪（头顶聚焦点）
-                var star = CombatFxCore.Spawn(CombatFxArt.HitStars, pos + new Vector2(0f, sc * 0.8f), 1f, 0.6f, FxLayer.Top, 30);
+                // 5) 星芒爆闪（头顶聚焦点）
+                var star = CombatFxCore.Spawn(CombatFxArt.HitStars, pos + new Vector2(0f, sc * 0.8f), 1f, 0.7f, FxLayer.Top, 30);
                 if (star != null)
                 {
                     star.Sized(sc * 1.0f, sc * 1.8f);
