@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.112**
+- 当前版本：**v0.26.113**
 
 ---
 
@@ -195,6 +195,16 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.26.113 — 配置项本地化补齐（28 项全部有中文名 + 说明）
+
+- 审计方式：用 `default_config.json` 的 `Id` 列表逐项比对 `Locales/cz.json`，检查
+  `Id`（名字）与 `Id Description`（说明）两个键
+- 结果：**28 项中 27 项齐全，缺 `EnableUnitAura`**（v0.26.103 加"常驻浮光"开关时只补了 en，cz 漏了）
+- 补齐
+  - `EnableUnitAura` = `常驻浮光（超能单位外表光晕）`
+  - `EnableUnitAura Description` = `视野内 11 阶+ 超能单位走路时按超能派生色挂一圈半透明光晕（火系橙/冰系蓝/雷系紫…），一眼区分超能单位与普通单位；性能可控，不想要可关`
+- 现在设置界面里 **28 项全部是中文标题 + 中文说明**
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.112 — 年度结算摊还改「时间预算」，延迟可控
 
 - **问题**：v0.26.111 用"每帧固定个数"（80/40/15）消费队列 → 单位多时延迟偏大：
