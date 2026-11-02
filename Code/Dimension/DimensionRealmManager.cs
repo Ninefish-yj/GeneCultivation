@@ -40,6 +40,9 @@ namespace Code.Dimension
         private static string _ownerName = "";
         private static bool _energyStable = true;   // 空间能量是否足以维持（影响修炼加速）
         private static readonly HashSet<long> _bannedIds = new HashSet<long>();  // 被主宰封禁的单位
+        // v0.26.120：**空间成员**（去空间才随行）。退出主世界时清的是"当前在空间"标记，
+        // 成员身份保留，否则再进空间时 CollectTravelers 找不到人 → 单位像是被吞了
+        private static readonly HashSet<long> _memberIds = new HashSet<long>();
         private static float _cultivationBonus = CULTIVATION_BONUS;  // 主宰调控的修炼倍率（0.5~3）
 
         // 常量
@@ -64,6 +67,7 @@ namespace Code.Dimension
             public long OwnerId;
             public string OwnerName;
             public List<long> Banned;
+            public List<long> Members;   // v0.26.120：空间成员（随存档）
             public float Bonus;
         }
 
@@ -86,6 +90,8 @@ namespace Code.Dimension
                 _cultivationBonus = Mathf.Clamp(meta.Bonus <= 0f ? CULTIVATION_BONUS : meta.Bonus, 0.5f, 3f);
                 _bannedIds.Clear();
                 if (meta.Banned != null) foreach (long id in meta.Banned) _bannedIds.Add(id);
+                _memberIds.Clear();
+                if (meta.Members != null) foreach (long id in meta.Members) _memberIds.Add(id);
                 DSDebug.Verbose($"[维度空间] 元数据已载入: Lv.{_realmLevel} 能量 {_realmEnergy:F0} 主人 {_ownerName}");
             }
             catch (Exception e) { DSDebug.Verbose("[维度空间] 元数据载入跳过: " + e.Message); }
@@ -107,6 +113,7 @@ namespace Code.Dimension
                     OwnerId = _ownerId,
                     OwnerName = _ownerName,
                     Banned = new List<long>(_bannedIds),
+                    Members = new List<long>(_memberIds),
                     Bonus = _cultivationBonus
                 };
                 File.WriteAllText(path, Newtonsoft.Json.JsonConvert.SerializeObject(meta, Newtonsoft.Json.Formatting.Indented));
@@ -155,6 +162,21 @@ namespace Code.Dimension
             }
         }
 
+        /// <summary>v0.26.120：是否空间成员（成员身份跨进出保留）</summary>
+        public static bool IsMember(long pActorId) => _memberIds.Contains(pActorId);
+
+        /// <summary>v0.26.120：全部成员 id 快照</summary>
+        public static List<long> GetMemberIds() => new List<long>(_memberIds);
+
+        /// <summary>v0.26.120：加入成员</summary>
+        public static void AddMember(long pActorId)
+        {
+            if (pActorId <= 0) return;
+            _memberIds.Add(pActorId);
+        }
+
+        /// <summary>v0.26.120：移出成员</summary>
+        public static void RemoveMember(long pActorId) => _memberIds.Remove(pActorId);
         /// <summary>立即登记空间居民（v0.26.92：世界切换进入时调用——写入存档标记 + 进居民列表，
         /// 星图/空间内列表即刻可见，不再等年度结算）</summary>
         public static bool MarkInhabitant(Actor actor)

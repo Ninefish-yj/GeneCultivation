@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.119**
+- 当前版本：**v0.26.120**
 
 ---
 
@@ -195,6 +195,29 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.26.120 — 修"进空间的单位消失"：主存档路径不再被备份目录顶掉 + 空间成员身份持久化
+
+**① 真凶：`_originalSavePath` 被改成备份目录**
+- 进空间流程：`SaveWorldTo(MainBackupDir)` 会把 `SaveManager.currentSavePath` 改成**备份目录**；
+  加载备份时又改一次
+- 而 `OnWorldLoaded` 会调 `RefreshSaveKey()` → 那时读到的 `currentSavePath` 是备份目录 →
+  `_originalSavePath` 被写成备份目录 → 退出后"主存档"指向备份目录
+- 后果：之后的存档写进备份目录，**真正的存档不再更新**；再读档就是旧世界 → 单位"被吞了"
+- 修法：`RefreshSaveKey()` 增加 `IsInternalPath()` 守卫——备份目录/空间目录/模组数据目录
+  一律不参与推算，直接 return
+
+**② 退出后成员身份丢失（再进空间没人随行）**
+- 原来退出主世界时把 `IsInDimensionSpace` 标记清掉，再进空间时 `CollectTravelers` 只认标记 → 空
+- 修法：新增**空间成员集合** `_memberIds`（`AddMember/RemoveMember/IsMember/GetMemberIds`）
+  · `MarkInhabitant` / `RegisterAsInhabitant` → 加入成员
+  · `UnregisterInhabitant`（移出空间）→ 取消成员
+  · 随 `meta.json` 持久化（`Members`），跟随存档
+  · `CollectTravelers` 改为「已在空间标记 **或** 是成员」→ 退出再进依然全员随行
+
+**③ 诊断**
+- 化身重建数量 < 随行数量时打 Warning（能看出是"没进空间"还是"空间里没显形"）
+
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.119 — 修维度空间两个实bug：底部状态栏 NRE + 新单位"被吞"
 
 **① `DrawBottomFlow` 里 `Actor.getName()` 空引用**

@@ -92,6 +92,13 @@ namespace Code.Dimension
         {
             string path = "";
             try { path = SaveManager.currentSavePath ?? ""; } catch (Exception) { }
+
+            // v0.26.120：**绝不能用模组内部目录推主存档标识**——
+            // 进空间时 SaveWorldTo(MainBackupDir) 会把 currentSavePath 改成备份目录，
+            // 加载备份时再改一次；若此时按 currentSavePath 算 key，_originalSavePath 会被改成备份目录，
+            // 退出后"主存档"指向备份 → 之后的存档写进备份目录、真正的存档不再更新 → 单位像是被吞了。
+            if (IsInternalPath(path)) return false;
+
             if (IsInDimensionWorld)
             {
                 // 空间地图的 currentSavePath 是 SpaceDir，不能用它推 key
@@ -108,6 +115,22 @@ namespace Code.Dimension
             // v0.26.118：主存档路径变化后，把模组目录里的旧空间地图并入主存档目录
             MigrateSpaceIntoMainSave();
             return changed;
+        }
+
+        /// <summary>v0.26.120：是否是模组内部目录（备份/空间/模组数据根）——这类路径不能当主存档</summary>
+        private static bool IsInternalPath(string pPath)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(pPath)) return false;
+                string full = Path.GetFullPath(pPath);
+                if (full.StartsWith(Path.GetFullPath(SaveRoot), StringComparison.OrdinalIgnoreCase)) return true;
+                if (full.IndexOf("GeneCultivationDim", StringComparison.OrdinalIgnoreCase) >= 0) return true;
+                if (!string.IsNullOrEmpty(MainBackupDir)
+                    && full.StartsWith(Path.GetFullPath(MainBackupDir), StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            catch (Exception) { }
+            return false;
         }
 
         /// <summary>
@@ -359,6 +382,10 @@ namespace Code.Dimension
                         }
                     }
                     DSDebug.Verbose($"[维度空间] 空间化身重建完成，新建 {spawned} 个");
+                    if (spawned < travelers.Count)
+                    {
+                        DSDebug.Warning($"[维度空间] 有 {travelers.Count - spawned} 名随行单位化身重建失败（空间地图里看不到，退出后会随主世界备份回来）");
+                    }
                 }
 
                 // ④ 状态切换
@@ -852,7 +879,8 @@ namespace Code.Dimension
                     if (a == null || !a.isAlive()) continue;
                     try
                     {
-                        if (CultivationData.IsInDimensionSpace(a)) result.Add(a);
+                        // v0.26.120：成员身份也算随行（退出主世界时只清"当前在空间"标记，成员保留）
+                        if (CultivationData.IsInDimensionSpace(a) || DimensionRealmManager.IsMember(a.getID())) result.Add(a);
                     }
                     catch (Exception) { }
                 }
