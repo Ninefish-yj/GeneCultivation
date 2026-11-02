@@ -564,6 +564,49 @@ namespace Code.UI
 
             try
             {
+            if (DimensionRealmManager.GetInhabitantCount() > 0)
+            {
+                GUILayout.Space(6f);
+                GUILayout.Label(UILocalization.Get("dim_window_in_space_label"),
+                    DSGUIStylePool.Label(13, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
+                foreach (var inhabitant in DimensionRealmManager.GetAllInhabitants())
+                {
+                    bool selected = inhabitant.ActorId == _selectedInhabitantId;
+                    GUI.color = selected ? new Color(1f, 1f, 0.6f) : new Color(0.9f, 0.9f, 0.9f);
+                    string row = inhabitant.ActorName + "  |  " + string.Format(UILocalization.Get("dim_window_inhabitant_info"), inhabitant.RealmTier, inhabitant.Energy);
+                    // v0.26.92：行 = 选中按钮 + 右侧「移出空间」小按钮（UnregisterInhabitant 不扣血）
+                    GUILayout.BeginHorizontal();
+            // v0.27.5：侧栏窄，名字过长会挤爆按钮——超过 14 字截断
+            string rowShort = row.Length > 28 ? row.Substring(0, 28) + "…" : row;
+            if (GUILayout.Button(rowShort, DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true)))
+            {
+                        _selectedInhabitantId = inhabitant.ActorId;
+                        _selectedActor = SystemManagerExtensions.FindActorById(inhabitant.ActorId);
+                    }
+                    GUI.color = new Color(0.85f, 0.55f, 0.55f);
+                    string _rmKey = "rm_" + inhabitant.ActorId;
+            if (GUILayout.Button(Mark(_rmKey, UILocalization.Get("dim_window_remove_inhabitant")),
+                        DSGUIStylePool.Label(12, FontStyle.Normal, true),
+                        GUILayout.Width(Mathf.Max(58f, Code.Core.GeneCultivationConfig.ScaleFont(58))),
+                        GUILayout.Height(Mathf.Max(30f, Code.Core.GeneCultivationConfig.ScaleFont(30)))))
+                    {
+                        Actor target = SystemManagerExtensions.FindActorById(inhabitant.ActorId);
+                        if (target != null && DimensionRealmManager.UnregisterInhabitant(target))
+                        {
+                            if (_selectedInhabitantId == inhabitant.ActorId) { _selectedInhabitantId = -1; _selectedActor = null; }
+                            _lastActionStamp++;
+                            _lastActionTime = Time.time;
+                            _lastActionText = UILocalization.Get("dim_window_remove_inhabitant");
+                        Pulse(_rmKey);
+                            try { Code.Core.DSNotificationManager.NotifyInfo(UILocalization.Get("dim_window_remove_done") + inhabitant.ActorName); }
+                            catch (Exception) { }
+                        }
+                    }
+                    GUI.color = Color.white;
+                    GUILayout.EndHorizontal();
+                }
+            }
+
             var eligibleActors = DimensionRealmManager.GetEligibleActors();
             if (eligibleActors.Count > 0)
             {
@@ -611,49 +654,7 @@ namespace Code.UI
 					}
 					GUILayout.EndHorizontal();
                 }
-            }
-
-            if (DimensionRealmManager.GetInhabitantCount() > 0)
-            {
-                GUILayout.Space(6f);
-                GUILayout.Label(UILocalization.Get("dim_window_in_space_label"),
-                    DSGUIStylePool.Label(13, FontStyle.Bold, true), GUILayout.ExpandWidth(true));
-                foreach (var inhabitant in DimensionRealmManager.GetAllInhabitants())
-                {
-                    bool selected = inhabitant.ActorId == _selectedInhabitantId;
-                    GUI.color = selected ? new Color(1f, 1f, 0.6f) : new Color(0.9f, 0.9f, 0.9f);
-                    string row = inhabitant.ActorName + "  |  " + string.Format(UILocalization.Get("dim_window_inhabitant_info"), inhabitant.RealmTier, inhabitant.Energy);
-                    // v0.26.92：行 = 选中按钮 + 右侧「移出空间」小按钮（UnregisterInhabitant 不扣血）
-                    GUILayout.BeginHorizontal();
-            // v0.27.5：侧栏窄，名字过长会挤爆按钮——超过 14 字截断
-            string rowShort = row.Length > 28 ? row.Substring(0, 28) + "…" : row;
-            if (GUILayout.Button(rowShort, DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true)))
-            {
-                        _selectedInhabitantId = inhabitant.ActorId;
-                        _selectedActor = SystemManagerExtensions.FindActorById(inhabitant.ActorId);
-                    }
-                    GUI.color = new Color(0.85f, 0.55f, 0.55f);
-                    string _rmKey = "rm_" + inhabitant.ActorId;
-            if (GUILayout.Button(Mark(_rmKey, UILocalization.Get("dim_window_remove_inhabitant")),
-                        DSGUIStylePool.Label(12, FontStyle.Normal, true),
-                        GUILayout.Width(Mathf.Max(58f, Code.Core.GeneCultivationConfig.ScaleFont(58))),
-                        GUILayout.Height(Mathf.Max(30f, Code.Core.GeneCultivationConfig.ScaleFont(30)))))
-                    {
-                        Actor target = SystemManagerExtensions.FindActorById(inhabitant.ActorId);
-                        if (target != null && DimensionRealmManager.UnregisterInhabitant(target))
-                        {
-                            if (_selectedInhabitantId == inhabitant.ActorId) { _selectedInhabitantId = -1; _selectedActor = null; }
-                            _lastActionStamp++;
-                            _lastActionTime = Time.time;
-                            _lastActionText = UILocalization.Get("dim_window_remove_inhabitant");
-                        Pulse(_rmKey);
-                            try { Code.Core.DSNotificationManager.NotifyInfo(UILocalization.Get("dim_window_remove_done") + inhabitant.ActorName); }
-                            catch (Exception) { }
-                        }
-                    }
-                    GUI.color = Color.white;
-                    GUILayout.EndHorizontal();
-                }
+ 
             }
             }
             catch (Exception ex) { Code.UI.DSUIScroll.CloseAll(); Code.Core.DSDebug.Verbose("[维度空间] 左栏绘制异常: " + ex.Message); }
@@ -670,6 +671,12 @@ namespace Code.UI
         private void DrawCenterFlow(float pWidth = -1f)
         {
             GUILayout.BeginVertical(GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+            // v0.27.18 中央栏头：横屏星图加「空间内单位」标题（大众阅读——区域必须有标题，一眼知道中间是什么）
+            GUILayout.BeginVertical(GUI.skin.box, GUILayout.ExpandWidth(true));
+            GUILayout.Label(UILocalization.Get("dim_window_in_space_label"),
+                DSGUIStylePool.Label(16, FontStyle.Bold, true, TextAnchor.MiddleCenter), GUILayout.ExpandWidth(true));
+            GUILayout.EndVertical();
+            GUILayout.Space(4f);
             Rect canvas;
             if (pWidth > 0f)
             {
