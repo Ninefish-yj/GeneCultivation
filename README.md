@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.27.21**
+- 当前版本：**v0.27.22**
 
 ---
 
@@ -195,6 +195,13 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.27.22 — 维度空间"点进入不进入"修复 + 删除重复入口按钮（关键 bug）
+
+- **修复"点一次进入单位不会进入"**（用户实测）：v0.27.0 移除世界切换后，`ToggleDimension` 仍指向废弃的世界切换入口 `EnterDimension→TryEnterDimensionWorld`——该入口已改为提示占位直接 `return false`，**不登记任何单位**，点击后只弹"已派遣进入维度空间"通知假装成功，实际空间一直空、左列表单位一直可进入。修复：`ToggleDimension` 改接成员登记——不在空间→`RegisterAsInhabitant`（登记+入星图），已在空间→`UnregisterInhabitant`（移出）
+- **删除底部重复按钮**：底部「纳入维度空间/移出空间」按钮与左栏列表行内【进入/移出空间】按钮功能完全重复（同一单位两处入口，多此一举）。操作统一走左栏行内按钮，底部只保留当前单位信息+状态+播报
+- **清理死代码**：删除被否决的世界切换残留 `EnterDimension`/`ExitDimension`/`TryEnterDimensionWorld`/`ReturnToMainWorld`（v0.27.0 已否决、无任何调用方），删除无引用词条 `dim_window_please_select`/`dim_window_add_inhabitant`（cz/en 各 3147→3145 键）
+- 校验：三文件括号配对平衡、废弃符号零残留；dotnet build：0 错误（本机无法编 dll，采用括号配对+残留 grep 校验）
+
 ### v0.27.21 — 星图名字标签彻底去裁剪（移除宽度上限 + 空态提示位置兜底）
 
 - **名字标签移除 240px 宽度上限**（用户实测 v0.27.20 仍裁剪——元凶就是宽度上限）：标签宽度 = 名字实际宽度 + 8px，只受画布宽约束（画布宽-8 兜底），单行显示，**名字永远完整不裁剪**；密集叠字由避让兜底（隐藏后出现的非选中名字），选中/主人名字总是完整显示

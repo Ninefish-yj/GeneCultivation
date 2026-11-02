@@ -217,20 +217,6 @@ namespace Code.Dimension
             return result;
         }
 
-        /// <summary>单位进入维度空间（v0.13.0：世界切换——真独立地图，所有已登记空间居民随行）</summary>
-        public static bool EnterDimension(Actor actor)
-        {
-            // 世界切换入口：备份主世界 → 加载/生成维度空间地图 → 化身重建
-            return DimensionWorldManager.TryEnterDimensionWorld(actor);
-        }
-
-        /// <summary>单位退出维度空间（v0.13.0：世界切换——返回主世界，修炼成果写回）</summary>
-        public static bool ExitDimension(Actor actor)
-        {
-            // 世界级返回：保存空间地图 → 加载主世界备份 → 数据回写
-            return DimensionWorldManager.ReturnToMainWorld();
-        }
-
         /// <summary>登记空间居民（世界级自动登记，不切图；进入空间时随行）</summary>
         public static bool RegisterAsInhabitant(Actor actor)
         {
@@ -288,14 +274,15 @@ namespace Code.Dimension
             }
         }
 
-        /// <summary>切换维度空间状态（v0.13.0：世界级——主地图进入 / 空间地图返回）</summary>
+        /// <summary>切换维度空间成员身份（v0.27.22：世界切换已移除——入口改接成员登记，不在空间→登记，已在空间→移出）</summary>
         public static bool ToggleDimension(Actor actor)
         {
             if (actor == null) return false;
-            if (DimensionWorldManager.IsInDimensionWorld)
-                return ExitDimension(actor);      // 已在空间地图 → 返回主世界
-            else
-                return EnterDimension(actor);     // 在主地图 → 进入维度空间
+            // v0.27.22 修复：原实现走 EnterDimension→TryEnterDimensionWorld（v0.27.0 后为废弃占位，
+            // 直接 return false 不登记任何单位），表现就是"点进入/纳入没反应、空间一直空、左列表单位一直可进入"。
+            if (IsInDimension(actor))
+                return UnregisterInhabitant(actor);
+            return RegisterAsInhabitant(actor);
         }
 
         /// <summary>添加空间居民</summary>

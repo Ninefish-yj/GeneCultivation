@@ -875,37 +875,8 @@ namespace Code.UI
                 }
             }
             catch (Exception) { }
-            // v0.27.0：世界切换已移除——按钮改为「纳为空间成员 / 移出空间」+「关闭」
-            bool selectedInside = _selectedActor != null && DimensionRealmManager.IsInDimension(_selectedActor);
-            string btnText = _selectedActor == null
-                ? UILocalization.Get("dim_window_please_select")
-                : (selectedInside ? UILocalization.Get("dim_window_remove_inhabitant") : UILocalization.Get("dim_window_add_inhabitant"));
-            float mainBtnH = IsPortrait
-                ? Mathf.Max(46f, Code.Core.GeneCultivationConfig.ScaleFont(30))
-                : Code.Core.GeneCultivationConfig.ScaleFont(30);
-            float mainBtnW = IsPortrait
-                ? Mathf.Clamp(Code.Core.GeneCultivationConfig.ScaleFont(160), 160f, Screen.width * 0.5f)
-                : Code.Core.GeneCultivationConfig.ScaleFont(160);
-            if (_selectedActor != null && IsActorUsable(_selectedActor))
-            {
-                if (GUILayout.Button(Mark(btnText, btnText), _funcBtnStyle, GUILayout.Width(mainBtnW), GUILayout.Height(mainBtnH), GUILayout.ExpandHeight(false)))
-                {
-                    Actor target = _selectedInhabitantId > 0 ? SystemManagerExtensions.FindActorById(_selectedInhabitantId) : null;
-                    if (target == null || !IsActorUsable(target)) target = _selectedActor;
-                    if (target != null) DimensionRealmManager.ToggleDimension(target);
-                    Pulse(btnText);
-                    _lastActionStamp++;
-                    _lastActionTime = Time.time;
-                    _lastActionText = btnText;
-                    try { Code.Core.DSNotificationManager.NotifyInfo(btnText + "：「" + Code.Realm.TitleSuffixManager.GetBaseName(_selectedActor) + "」"); } catch (Exception) { }
-                }
-            }
-            else
-            {
-                GUI.color = new Color(0.5f, 0.55f, 0.65f);
-                GUILayout.Label(btnText, DSGUIStylePool.Label(15, FontStyle.Bold, true, TextAnchor.MiddleCenter), GUILayout.Width(Code.Core.GeneCultivationConfig.ScaleFont(160)));
-                GUI.color = Color.white;
-            }
+            // v0.27.22：底部重复按钮已删除——「纳入维度空间/移出空间」与左栏行内【进入/移出空间】按钮完全重复，
+            // 操作统一走左栏列表行内按钮（选中单位即选中该行，行内按钮就在旁边）；底部只保留信息 + 播报
             GUILayout.EndVertical();
         }
 

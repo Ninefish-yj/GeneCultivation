@@ -54,18 +54,6 @@ namespace Code.Dimension
         public static void TickPendingSave(float pDeltaTime) { }
 
         /// <summary>世界切换已移除：不再切地图</summary>
-        public static bool TryEnterDimensionWorld(Actor pActor)
-        {
-            try
-            {
-                Code.Core.DSNotificationManager.NotifyInfo("维度空间不再切换地图：在左侧列表把单位纳入空间即可");
-            }
-            catch (Exception) { }
-            return false;
-        }
-
-        public static bool ReturnToMainWorld() => false;
-
         /// <summary>造陆技能用地皮：遍历 tile 库挑一块非液体陆地（沼泽优先）</summary>
         public static TileType ResolveLandTileForAbility()
         {
