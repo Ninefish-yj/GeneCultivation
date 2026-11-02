@@ -58,6 +58,7 @@ namespace Code.UI
 
         private void OnGUI()
         {
+            Code.UI.DSUIScroll.CloseAll();   // v0.26.115：清掉上一帧异常残留的滚动裁剪
             // 只在可见状态变化时调用RequestBlock/ReleaseBlock，避免计数混乱
             if (_visible != _wasVisible)
             {
@@ -137,7 +138,7 @@ namespace Code.UI
             DrawTabBar();
             GUILayout.Space(10f);
 
-            _scroll = DSTouchScroll.Handle(GUILayout.BeginScrollView(_scroll, GUILayout.ExpandHeight(true)),
+            _scroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_scroll, GUILayout.ExpandHeight(true)),
                 new Rect(_windowRect.x + 4f, _windowRect.y + 24f, _windowRect.width - 8f, _windowRect.height - 32f));   // v0.26.95：触控滚动（窗口内容区）
 
             switch (_currentTab)
@@ -148,7 +149,7 @@ namespace Code.UI
                 case Tab.GlobalData: DrawGlobalData(); break;
                             }
 
-            GUILayout.EndScrollView();
+            Code.UI.DSUIScroll.End();
 
             if (!string.IsNullOrEmpty(_statusMessage))
             {
@@ -308,7 +309,7 @@ namespace Code.UI
             if (_actorListCache.Count > 0)
             {
                 GUILayout.BeginVertical(GUI.skin.box);
-                _actorListScroll = DSTouchScroll.Handle(GUILayout.BeginScrollView(_actorListScroll, GUILayout.Height(180f), GUILayout.ExpandHeight(false)),
+                _actorListScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_actorListScroll, GUILayout.Height(180f), GUILayout.ExpandHeight(false)),
                     new Rect(_windowRect.x + 4f, _windowRect.y + 24f, _windowRect.width - 8f, _windowRect.height - 32f));   // v0.26.95：触控滚动
                 for (int i = 0; i < _actorListCache.Count; i++)
                 {
@@ -324,7 +325,7 @@ namespace Code.UI
                     }
                     GUI.color = Color.white;
                 }
-                GUILayout.EndScrollView();
+                Code.UI.DSUIScroll.End();
                 GUILayout.EndVertical();
             }
 

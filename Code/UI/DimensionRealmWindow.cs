@@ -288,6 +288,7 @@ namespace Code.UI
         #region 主绘制
         public void OnGUI()
         {
+            Code.UI.DSUIScroll.CloseAll();   // v0.26.115：清掉上一帧异常残留的滚动裁剪
             if (!_visible) return;
 
             // Android返回键(=Esc)关闭全屏界面
@@ -331,6 +332,7 @@ namespace Code.UI
             }
             catch (System.Exception e)
             {
+                Code.UI.DSUIScroll.CloseAll();   // v0.26.115：异常时兜底关掉已开滚动，避免 GUIClip 失衡
                 // v0.26.76：带堆栈打一条（5 秒节流），定位具体空引用位置
                 if (Time.realtimeSinceStartup - _lastOnGuiErrorTime > 5f)
                 {
@@ -548,7 +550,7 @@ namespace Code.UI
                 DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
             GUILayout.Space(6f);
 
-            _leftScrollPosition = GUILayout.BeginScrollView(_leftScrollPosition, GUI.skin.box,
+            _leftScrollPosition = Code.UI.DSUIScroll.Begin(_leftScrollPosition, GUI.skin.box,
                 GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
 
             try
@@ -636,10 +638,10 @@ namespace Code.UI
                 }
             }
             }
-            catch (Exception ex) { Code.Core.DSDebug.Verbose("[维度空间] 左栏绘制异常: " + ex.Message); }
+            catch (Exception ex) { Code.UI.DSUIScroll.CloseAll(); Code.Core.DSDebug.Verbose("[维度空间] 左栏绘制异常: " + ex.Message); }
             finally
             {
-                GUILayout.EndScrollView();   // v0.26.101：异常也配对收尾，避免 GUIClips 失衡
+                Code.UI.DSUIScroll.End();   // v0.26.101：异常也配对收尾，避免 GUIClips 失衡
             }
             GUILayout.EndVertical();
         }
@@ -672,7 +674,7 @@ namespace Code.UI
                 DSGUIStylePool.Label(16, FontStyle.Bold, true, TextAnchor.MiddleCenter), GUILayout.ExpandWidth(true));
             GUILayout.EndVertical();
 
-            _rightScrollPosition = GUILayout.BeginScrollView(_rightScrollPosition, GUI.skin.box,
+            _rightScrollPosition = Code.UI.DSUIScroll.Begin(_rightScrollPosition, GUI.skin.box,
                 GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
 
             try
@@ -718,10 +720,10 @@ namespace Code.UI
                 () => { DimensionRealmManager.CycleCultivationBonus(); });
 
             }
-            catch (Exception ex) { Code.Core.DSDebug.Verbose("[维度空间] 右栏绘制异常: " + ex.Message); }
+            catch (Exception ex) { Code.UI.DSUIScroll.CloseAll(); Code.Core.DSDebug.Verbose("[维度空间] 右栏绘制异常: " + ex.Message); }
             finally
             {
-                GUILayout.EndScrollView();   // v0.26.101：异常也配对收尾，避免 GUIClips 失衡
+                Code.UI.DSUIScroll.End();   // v0.26.101：异常也配对收尾，避免 GUIClips 失衡
             }
             GUILayout.EndVertical();
         }

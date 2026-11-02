@@ -182,6 +182,7 @@ public class AbilityCodexPanel : MonoBehaviour
 
 	private void OnGUI()
 	{
+            Code.UI.DSUIScroll.CloseAll();   // v0.26.115：清掉上一帧异常残留的滚动裁剪
 		if (_visible != _wasVisible)
 		{
 			if (_visible)
@@ -241,8 +242,18 @@ public class AbilityCodexPanel : MonoBehaviour
 			Rect contentRect = new Rect(_windowRect.x, _windowRect.y + titleBarH, _windowRect.width, _windowRect.height - titleBarH);
 			_contentScreenRect = contentRect;   // v0.26.95：触控滚动判定区域
 			GUILayout.BeginArea(contentRect);
-			DrawWindowContent();
-			GUILayout.EndArea();
+			// v0.26.115：内容绘制异常隔离——异常时先关掉所有已开的滚动裁剪，
+			// 再关 Area（两者都 try，避免"pushing more GUIClips than popping"每帧刷屏）
+			try
+			{
+				DrawWindowContent();
+			}
+			catch (Exception ex)
+			{
+				Code.UI.DSUIScroll.CloseAll();
+				Code.Core.DSDebug.Warning("[GeneCultivation] 图鉴内容绘制异常: " + ex.Message);
+			}
+			try { GUILayout.EndArea(); } catch (Exception) { }
 			// 拖动启动检测：放在所有控件绘制之后，控件优先处理点击；
 			// 若事件未被控件消费（仍为MouseDown）且鼠标在窗口空白区域（非关闭按钮/非调整手柄），则启动拖动
 			Rect resizeHandle = new Rect(_windowRect.xMax - 22f, _windowRect.yMax - 22f, 20f, 20f);
@@ -481,7 +492,7 @@ public class AbilityCodexPanel : MonoBehaviour
 	{
 		GUILayout.BeginVertical((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Width(LeftPanelWidth) });
 		// v0.26.46：左栏内容可能超出可见高度（大字），包一层滚动，不再被 Area 裁掉
-		_leftScroll = DSTouchScroll.Handle(GUILayout.BeginScrollView(_leftScroll,
+		_leftScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_leftScroll,
 			(GUILayoutOption[])(object)new GUILayoutOption[2] { GUILayout.Width(LeftPanelWidth), GUILayout.Height(ContentHeight) }), _contentScreenRect);
 		GUILayout.BeginVertical("box", (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
 		DSGUIHelper.Title(UILocalization.Get(TabKeys[(int)_currentTab]), _currentFontSize + 1);
@@ -569,7 +580,7 @@ public class AbilityCodexPanel : MonoBehaviour
 			break;
 		}
 		GUILayout.EndVertical();
-		GUILayout.EndScrollView();
+		Code.UI.DSUIScroll.End();
 		GUILayout.EndVertical();
 	}
 
@@ -579,7 +590,7 @@ public class AbilityCodexPanel : MonoBehaviour
 		GUILayout.Space(4f);
 		// 图谱式：上部卡片网格（全宽2列大卡片）+ 底部详情条
 		float gridHeight = ContentHeight - 24f; // 卡片区全高（详情已移入左栏）
-		_genericScroll = DSTouchScroll.Handle(GUILayout.BeginScrollView(_genericScroll, new GUILayoutOption[] { GUILayout.ExpandWidth(true), GUILayout.Height(gridHeight) }), _contentScreenRect);
+		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, new GUILayoutOption[] { GUILayout.ExpandWidth(true), GUILayout.Height(gridHeight) }), _contentScreenRect);
 		int num = 2;
 		for (int i = 0; i < 13; i += num)
 		{
@@ -596,7 +607,7 @@ public class AbilityCodexPanel : MonoBehaviour
 			GUILayout.EndHorizontal();
 			GUILayout.Space(16f);
 		}
-		GUILayout.EndScrollView();
+		Code.UI.DSUIScroll.End();
 
 	}
 
@@ -754,7 +765,7 @@ public class AbilityCodexPanel : MonoBehaviour
 	{
 		DSGUIHelper.Title(UILocalization.Get("cultivator_list"), _currentFontSize + 2);
 		DSGUIHelper.Separator();
-		_genericScroll = DSTouchScroll.Handle(GUILayout.BeginScrollView(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), _contentScreenRect);
+		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), _contentScreenRect);
 		List<long> activeIds = GetActiveIds();
 		int count = activeIds.Count;
 		int num2 = 0;
@@ -803,7 +814,7 @@ public class AbilityCodexPanel : MonoBehaviour
 		{
 			DSGUIHelper.ColoredLabel(en ? "No cultivators yet." : UILocalization.Get("codex_no_awakened"), DSUITheme.SecondaryText, _currentFontSize - 1, (FontStyle)0);
 		}
-		GUILayout.EndScrollView();
+		Code.UI.DSUIScroll.End();
 	}
 
 	private float CalculatePower(Actor actor, int tier)
@@ -922,7 +933,7 @@ public class AbilityCodexPanel : MonoBehaviour
 
 	private void DrawTabStats()
 	{
-		_genericScroll = DSTouchScroll.Handle(GUILayout.BeginScrollView(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), _contentScreenRect);
+		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), _contentScreenRect);
 		CultivationStats statsSnapshot = AnnualTickManager.GetStatsSnapshot();
 		int num = _currentFontSize + 8;
 		int num2 = _currentFontSize + 10;
@@ -987,13 +998,13 @@ public class AbilityCodexPanel : MonoBehaviour
 		GUILayout.Label(string.Format(UILocalization.Get("global_counts_fmt"), SectManager.GetAllSects().Count, DisasterManager.GetRiftCount(), Code.Dimension.DimensionRealmManager.GetInhabitantCount()), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		GUILayout.Label(string.Format(UILocalization.Get("barrier_status_fmt"), DisasterManager.GetBarrierIntegrity(), DisasterManager.GetBarrierStatus()), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 
-		GUILayout.EndScrollView();
+		Code.UI.DSUIScroll.End();
 	}
 
 
 	private void DrawTabSect()
 	{
-		_genericScroll = DSTouchScroll.Handle(GUILayout.BeginScrollView(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), _contentScreenRect);
+		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), _contentScreenRect);
 		List<SectData> allSects = SectManager.GetAllSects();
 		int num = _currentFontSize + 6;
 		int num2 = _currentFontSize + 8;
@@ -1165,12 +1176,12 @@ public class AbilityCodexPanel : MonoBehaviour
 			GUILayout.Space(12f);
 			GUILayout.EndVertical();
 		}
-			GUILayout.EndScrollView();
+			Code.UI.DSUIScroll.End();
 		}
 
 	private void DrawTabDisaster()
 	{
-		_genericScroll = DSTouchScroll.Handle(GUILayout.BeginScrollView(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), _contentScreenRect);
+		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), _contentScreenRect);
 		float barrierIntegrity = DisasterManager.GetBarrierIntegrity();
 		float barrierDecayRate = DisasterManager.GetBarrierDecayRate();
 		List<VoidRift> activeRifts = DisasterManager.GetActiveRifts();
@@ -1225,7 +1236,7 @@ public class AbilityCodexPanel : MonoBehaviour
 		GUILayout.Label(UILocalization.Get("disaster_2"), disasterS, GUILayout.ExpandWidth(true));
 		GUILayout.Label(UILocalization.Get("disaster_3"), disasterS, GUILayout.ExpandWidth(true));
 		GUILayout.Label(UILocalization.Get("disaster_4"), disasterS, GUILayout.ExpandWidth(true));
-		GUILayout.EndScrollView();
+		Code.UI.DSUIScroll.End();
 	}
 
 	private bool TipButton(string textKey, string tipKey, params GUILayoutOption[] options)
@@ -1357,7 +1368,7 @@ public class AbilityCodexPanel : MonoBehaviour
 	{
 		// v0.18.95 滚动修复：维度页此前是唯一未包 ScrollView 的页签（内容超窗截断、手机无法滚轮/触屏滑动），
 		// 与其它页签统一包 BeginScrollView（共享 _genericScroll，支持滚轮与触屏拖动）
-		_genericScroll = DSTouchScroll.Handle(GUILayout.BeginScrollView(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), _contentScreenRect);
+		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), _contentScreenRect);
 		DSGUIHelper.Title(UILocalization.Get("dimension_title"), _currentFontSize + 2);
 		DSGUIHelper.Separator();
 		int num = 0;
@@ -1573,7 +1584,7 @@ public class AbilityCodexPanel : MonoBehaviour
 		{
 			GUILayout.Label(UILocalization.Get("none_label"), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		}
-		GUILayout.EndScrollView();
+		Code.UI.DSUIScroll.End();
 	}
 
 	private int[] GetTierDist()

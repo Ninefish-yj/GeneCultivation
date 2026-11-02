@@ -258,6 +258,7 @@ namespace Code.UI
         #region OnGUI
         public void OnGUI()
         {
+            Code.UI.DSUIScroll.CloseAll();   // v0.26.115：清掉上一帧异常残留的滚动裁剪
             if (!_visible) return;
             // 整窗异常隔离（指南 3.3/7.3）：绘制异常 → 自动关窗 + 撤遮罩 + 顶部提示，绝不每帧刷屏
             try
@@ -266,6 +267,7 @@ namespace Code.UI
             }
             catch (System.Exception dsEx)
             {
+                Code.UI.DSUIScroll.CloseAll();   // v0.26.115：异常时兜底关掉已开滚动
                 Code.Core.DSDebug.Error("[GeneCultivation] 超能树绘制异常，自动关闭: " + dsEx.Message);
                 SafeCloseWithTip();
             }
@@ -950,7 +952,7 @@ namespace Code.UI
             Rect inner = new Rect(card.x + 8f, card.y + 8f, card.width - 16f, card.height - 16f);
             float contentH = Mathf.Max(inner.height, 260f * Mathf.Max(1f, Code.Core.GeneCultivationConfig.UiFontScale));
             // v0.26.95：触控滚动（GUI 版 BeginScrollView，inner 即屏幕坐标视口）
-            _detailScroll = DSTouchScroll.Handle(GUI.BeginScrollView(inner, _detailScroll, new Rect(0f, 0f, inner.width - 16f, contentH)), inner);
+            _detailScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.BeginGui(inner, _detailScroll, new Rect(0f, 0f, inner.width - 16f, contentH)), inner);
 
             // 展示对象：点击选中的节点（无选中 → 当前超能）
             ProtoTreeNode shown = null;
@@ -968,7 +970,7 @@ namespace Code.UI
                 Code.UI.DSUIText.Draw(new Rect(6f, 6f, inner.width - 20f,
                     Code.UI.DSUIText.Height(noProto, _descStyle, inner.width - 20f)), noProto, _descStyle);
                 GUI.color = Color.white;
-                GUI.EndScrollView();
+                Code.UI.DSUIScroll.End();
                 return;
             }
 
@@ -1092,7 +1094,7 @@ namespace Code.UI
                     _descStyle);
                 GUI.color = Color.white;
             }
-            GUI.EndScrollView();
+            Code.UI.DSUIScroll.End();
         }
 
         private int CountDescendants(ProtoTreeNode node)

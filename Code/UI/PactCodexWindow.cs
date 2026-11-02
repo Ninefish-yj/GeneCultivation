@@ -45,6 +45,7 @@ namespace Code.UI
 
 		private void OnGUI()
 		{
+            Code.UI.DSUIScroll.CloseAll();   // v0.26.115：清掉上一帧异常残留的滚动裁剪
 			if (!_visible)
 			{
 				return;
@@ -83,11 +84,20 @@ namespace Code.UI
 			Rect contentRect = new Rect(_windowRect.x, _windowRect.y + pactBarH, _windowRect.width, _windowRect.height - pactBarH);
 			_contentScreenRect = contentRect;   // v0.26.95：触控滚动判定区域
 			GUILayout.BeginArea(contentRect);
+			// v0.26.115：内容绘制异常隔离（同图鉴），异常时先关滚动再关 Area
+			try
+			{
 			using (DSGUISkinInjector.Inject(_fontSize))
 			{
 				DrawContent();
 			}
-			GUILayout.EndArea();
+			}
+			catch (Exception ex)
+			{
+				Code.UI.DSUIScroll.CloseAll();
+				Code.Core.DSDebug.Warning("[GeneCultivation] 协定图鉴绘制异常: " + ex.Message);
+			}
+			try { GUILayout.EndArea(); } catch (Exception) { }
 			if (current != null && current.type == EventType.MouseDown && current.button == 0
 			    && titleRect.Contains(current.mousePosition) && !closeRect.Contains(current.mousePosition))
 			{
@@ -101,7 +111,7 @@ namespace Code.UI
 		private void DrawContent()
 		{
 			GUILayout.Space(4f);
-			_scrollPosition = DSTouchScroll.Handle(GUILayout.BeginScrollView(_scrollPosition,
+			_scrollPosition = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_scrollPosition,
 				new GUILayoutOption[] { GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true) }), _contentScreenRect);
 			// 前言：序言四幕（起源/混乱/协定/秩序）
 			for (int act = 1; act <= 4; act++)
@@ -113,7 +123,7 @@ namespace Code.UI
 			GUILayout.Space(6f);
 			DSGUIHelper.ColoredLabel(UILocalization.Get("pact_note"), DSUITheme.SecondaryText, _fontSize - 1, FontStyle.Normal);
 			GUILayout.Space(12f);
-			GUILayout.EndScrollView();
+			Code.UI.DSUIScroll.End();
 		}
 
 		/// <summary>序言一幕：幕名（金色小标题）+ 原文/解说段落（▸ 行斜体灰）</summary>

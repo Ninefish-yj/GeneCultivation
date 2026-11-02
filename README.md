@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.114**
+- 当前版本：**v0.26.115**
 
 ---
 
@@ -195,6 +195,21 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.26.115 — 修 `GUIClips` 失衡：滚动裁剪统一走守卫 + 内容绘制异常隔离
+
+- **日志**：`GUI Error: You are pushing more GUIClips than you are popping. Make sure they are balanced.`
+- **根因**：IMGUI 的 `BeginScrollView` 会压入一个裁剪区；任何窗口在 Begin 与 End 之间抛异常，End 被跳过，
+  裁剪区就永久失衡 → Unity **每帧报一次**，且后续布局组一起乱（面板只剩标题/空白）
+- **修法**
+  1. 新增 `Code.UI.DSUIScroll` 守卫：`Begin/BeginGui/End` 统一计数（GUILayout 版与 GUI 立即模式版都支持），
+     `CloseAll()` 一次性关掉本帧仍开着的所有滚动
+  2. 全部窗口的滚动调用改为走守卫：
+     · `AbilityCodexPanel` 7 对 · `DimensionRealmWindow` 2 对 · `DebugPanel` 2 对 · `PactCodexWindow` 1 对 · `PrototypeWindow` 1 对（`GUI.BeginScrollView`）
+  3. **入口清残留**：五个窗口的 `OnGUI` 第一行调用 `DSUIScroll.CloseAll()`
+  4. **异常隔离**：图鉴/协定图鉴/维度空间的内容绘制包 `try/catch`，catch 里先 `CloseAll()` 再打日志；
+     `EndArea` 也用 `try` 包住（Area 与裁剪必须都平衡）
+- 效果：即使某个面板某帧真抛异常，也只是这一帧少画内容，**不再每帧刷 GUIClips 错误**
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.114 — 修「配置文件无效」：`"Type": "TOGGLE"` 不是 NML 支持的配置类型
 
 - **日志**
