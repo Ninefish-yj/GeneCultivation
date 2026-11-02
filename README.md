@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.105**
+- 当前版本：**v0.26.107**
 
 ---
 
@@ -195,6 +195,17 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.26.107 — 超神（13 阶）突破时**自动移入圣所**（可配置）
+
+- **需求**：圣所之前只能手动移入，突破到超神的单位不会自动进去
+- **实现**
+  1. 新增 `TrueGodManager.AutoMoveToSanctuary(actor)`：全量快照 → 记入圣所 → `removeByMetamorphosis` 离开当前世界（与手动「移入圣所」同一套逻辑）
+  2. 挂在 `RealmJudge.HandleTrueGodBirth`（13 阶诞生处理末尾），通知：`超神入圣所「X」成就超神，其名已记入圣所…`
+  3. 跳过条件：已在圣所（同 `ds_uid`）/ 在维度空间中 / 放置恢复期间（`_autoSanctuaryInProgress` 重入保护）/ 配置关闭
+  4. 新配置 **`AutoSanctuaryOnOvergod`**（开关，默认 **开**）：关掉则恢复「手动移入」
+- **注意**：开启时超神会**离开当前世界**（这才是「移入圣所」的语义）；不想让它消失就关掉这个开关
+- `dotnet build`：**0 警告 / 0 错误**
+
 ### v0.26.105 — 维度空间「功能卡不能点」修复（动作卡被当成常驻卡）
 
 - **现象**（截图）：选中单位后，`空间升级 / 能量充能 / 创造能量生命体 / 封禁居民` 卡片下方没有「执行」按钮，而是显示

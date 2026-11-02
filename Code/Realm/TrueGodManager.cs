@@ -303,6 +303,61 @@ namespace Code.Realm
 		/// 移入后原存档不再存在该单位；数据（ActorData 全量+亚种/氏族/文化/语言）完整保留，可在任意存档放置。
 		/// 仅超神级（13阶）单位可移入。
 		/// </summary>
+		// v0.26.106：自动移入圣所的重入保护（放置/恢复期间不能再次触发，否则会互相递归）
+		private static bool _autoSanctuaryInProgress;
+
+		/// <summary>
+		/// v0.26.106：超神（13 阶）诞生时**自动移入圣所**——快照 + 离开当前世界。
+		/// 由 RealmJudge.HandleTrueGodBirth 调用；可用配置 `AutoSanctuaryOnOvergod` 关闭。
+		/// 跳过条件：已在圣所记录里 / 在维度空间中 / 放置恢复期间 / 关闭配置。
+		/// </summary>
+		public static bool AutoMoveToSanctuary(Actor actor)
+		{
+			if (actor == null || !actor.isAlive() || World.world == null) return false;
+			if (_autoSanctuaryInProgress) return false;
+			if (!Code.Core.GeneCultivationConfig.AutoSanctuaryOnOvergod) return false;
+			if (CultivationData.GetRealmTier(actor) < 13) return false;
+			if (CultivationData.IsInDimensionSpace(actor)) return false;
+
+			string uid = UnitIdentity.GetUid(actor);
+			lock (_lock)
+			{
+				if (!_initialized) Init();
+				if (!string.IsNullOrEmpty(uid) && _globalData.TrueGods.Any(g => g != null && g.ActorUid == uid)) return false;
+			}
+
+			_autoSanctuaryInProgress = true;
+			try
+			{
+				string baseName = Code.Realm.TitleSuffixManager.GetBaseName(actor);
+				TrueGodData rec = MoveGodToSanctuary(actor);
+				if (rec == null) return false;
+				try
+				{
+					Code.Core.DSNotificationManager.NotifyMajor(
+						Code.UI.UILocalization.Get("sanctuary_auto_title"),
+						Code.UI.UILocalization.Format("sanctuary_auto_desc", baseName));
+				}
+				catch (Exception) { }
+				DSDebug.Verbose($"[圣所] {baseName} 成就超神，已自动移入圣所（可在任意存档放置）");
+				return true;
+			}
+			catch (Exception e)
+			{
+				DSDebug.Warning("[圣所] 自动移入失败: " + e.Message);
+				return false;
+			}
+			finally
+			{
+				_autoSanctuaryInProgress = false;
+			}
+		}
+
+		/// <summary>放置/恢复期间置位，避免自动移入逻辑在注入过程中再次触发</summary>
+		public static void SetAutoSanctuarySuspended(bool pSuspended)
+		{
+			_autoSanctuaryInProgress = pSuspended;
+		}
 		public static TrueGodData MoveGodToSanctuary(Actor actor)
 		{
 			if (actor == null || !actor.isAlive() || World.world == null) return null;
@@ -868,6 +923,9 @@ namespace Code.Realm
 				return null;
 			}
 
+			// v0.26.106：放置期间暂停"自动移入圣所"，避免注入过程中再次触发快照/移除
+			bool prevSuspended = _autoSanctuaryInProgress;
+			_autoSanctuaryInProgress = true;
 			try
 			{
 				Actor god = null;
@@ -902,11 +960,13 @@ namespace Code.Realm
 					FinalizeSpawnedGod(god, godData, bornSource); // v0.18.96 境界/超能/觉醒兜底 + 来源标记
 					VerifySpawnedGod(god, godData);
 				}
+				_autoSanctuaryInProgress = prevSuspended;   // v0.26.106：恢复自动移入状态
 				return god;
 			}
 			catch (Exception e)
 			{
 				DSDebug.Warning($"[TrueGodManager] 生成真神失败: {e.Message}");
+				_autoSanctuaryInProgress = prevSuspended;
 				return null;
 			}
 		}

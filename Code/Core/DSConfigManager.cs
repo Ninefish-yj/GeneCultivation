@@ -67,6 +67,9 @@ namespace Code.Core
         /// <summary>v0.26.82：我们打出的岩浆多少年后自然冷却回陆地（0 = 不冷却）</summary>
         public static float LavaCoolYears = 2f;
 
+        /// <summary>v0.26.106：超神（13 阶）诞生时自动移入圣所（关闭则需手动移入）</summary>
+        public static bool AutoSanctuaryOnOvergod = true;
+
         public static float TurbulenceDecayRate = 5.0f;
 
         // === 调试设置 ===
@@ -227,6 +230,12 @@ namespace Code.Core
         {
             LavaCoolYears = Mathf.Clamp(newValue, 0f, 20f);
         }
+
+        /// <summary>自动移入圣所开关回调（v0.26.106）</summary>
+        public static void AutoSanctuaryOnOvergodCallBack(bool newValue)
+{
+            AutoSanctuaryOnOvergod = newValue;
+}
 
 
         public static void TurbulenceDecayRateCallBack(float newValue)

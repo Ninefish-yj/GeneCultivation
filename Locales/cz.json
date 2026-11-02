@@ -3126,5 +3126,10 @@
   "LavaCoolYears Description": "地形破坏打出的岩浆，多少年后自然冷却回陆地（0 = 不冷却）",
   "dim_window_need_select": "请先在左侧选中单位",
   "dim_window_remove_inhabitant": "移出空间",
-  "dim_window_remove_done": "已移出："
+  "dim_window_remove_done": "已移出：",
+  "AutoSanctuaryOnOvergod": "超神自动移入圣所",
+  "AutoSanctuaryOnOvergod_desc": "单位突破到超神级（13 阶）时自动记入圣所并离开当前世界；关闭则需手动点「移入圣所」",
+  "AutoSanctuaryOnOvergod Description": "单位突破到超神级（13 阶）时自动记入圣所并离开当前世界；关闭则需手动点「移入圣所」",
+  "sanctuary_auto_title": "超神入圣所",
+  "sanctuary_auto_desc": "「{0}」成就超神，其名已记入圣所，可在任意存档中重新降临。"
 }

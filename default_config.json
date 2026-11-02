@@ -155,6 +155,12 @@
       "Callback": "GeneCultivationConfig:LavaCoolYearsCallBack"
     },
     {
+      "Id": "AutoSanctuaryOnOvergod",
+      "Type": "TOGGLE",
+      "BoolVal": true,
+      "Callback": "GeneCultivationConfig:AutoSanctuaryOnOvergodCallBack"
+    },
+    {
       "Id": "TurbulenceDecayRate",
       "Type": "SLIDER",
       "FloatVal": 5.0,

@@ -3128,5 +3128,10 @@
   "LavaCoolYears Description": "Years before lava created by terrain destruction cools back into land (0 = never)",
   "dim_window_need_select": "Select a unit on the left first",
   "dim_window_remove_inhabitant": "Remove from Space",
-  "dim_window_remove_done": "Removed: "
+  "dim_window_remove_done": "Removed: ",
+  "AutoSanctuaryOnOvergod": "Auto-move Overgods to Sanctuary",
+  "AutoSanctuaryOnOvergod_desc": "When a unit reaches Overgod (T13), automatically record it into the Sanctuary and remove it from the current world. Disable to move manually.",
+  "AutoSanctuaryOnOvergod Description": "When a unit reaches Overgod (T13), automatically record it into the Sanctuary and remove it from the current world. Disable to move manually.",
+  "sanctuary_auto_title": "Overgod Entered Sanctuary",
+  "sanctuary_auto_desc": "「{0}」 has ascended to Overgod. Its name is now recorded in the Sanctuary and can be summoned in any save."
 }
