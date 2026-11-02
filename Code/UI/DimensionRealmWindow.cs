@@ -948,8 +948,11 @@ namespace Code.UI
                 GUIStyle _nameStyle = DSGUIStylePool.Label(IsPortrait ? 10 : 11,
                     FontStyle.Normal, false, TextAnchor.MiddleCenter);
                 Vector2 _ts = _nameStyle.CalcSize(new GUIContent(inhabitant.ActorName));
-                float _maxW = Mathf.Max(40f, pCanvas.width - 16f);
-                float _labelW = Mathf.Clamp(_ts.x + 8f, 40f, IsPortrait ? Mathf.Min(150f, _maxW) : Mathf.Min(240f, _maxW));
+                // v0.27.21：**去掉宽度上限（原 240px 会裁长名字/放大字号）**——标签宽 = 名字实际宽 + 8，
+                // 只受画布宽约束（画布宽-8 兜底），单行 wordWrap=false，显示出来的名字永远完整不裁剪；
+                // 密集叠字交给避让（隐藏后出现的非选中名字），选中/主人名字总是完整显示
+                float _maxW = Mathf.Max(40f, pCanvas.width - 8f);
+                float _labelW = Mathf.Clamp(_ts.x + 8f, 40f, _maxW);
                 float _labelH = Mathf.Max(20f, _ts.y + 6f);
                 float _lx = Mathf.Clamp(screenX - _labelW / 2f, pCanvas.x + 2f, pCanvas.x + pCanvas.width - _labelW - 2f);
                 Rect _labelRect = new Rect(_lx, screenY + unitSize + 2f, _labelW, _labelH);
@@ -973,7 +976,9 @@ namespace Code.UI
                 GUIStyle hintStyle = DSGUIStylePool.Label(14, FontStyle.Normal, true, TextAnchor.MiddleCenter);
                 float hintH = Mathf.Max(90f, DSUIText.Height(hint, hintStyle, pCanvas.width - 40f));
                 // v0.27.19：空态提示位置——从画布正中心改到上部约 1/3 处（紧挨栏头下方、不悬在中间大片空白，视觉衔接紧凑）
-                float hintY = pCanvas.y + pCanvas.height * 0.30f - hintH / 2f;
+                // v0.27.21：位置 clamp 兜底——放大倍率下提示文字变高，防止上半截被挤出画布外（裁剪）
+                float hintY = Mathf.Clamp(pCanvas.y + pCanvas.height * 0.30f - hintH / 2f,
+                    pCanvas.y + 8f, pCanvas.y + pCanvas.height - hintH - 8f);
                 GUI.Label(new Rect(pCanvas.x + 20f, hintY, pCanvas.width - 40f, hintH), hint, hintStyle);
                 GUI.color = Color.white;
             }
