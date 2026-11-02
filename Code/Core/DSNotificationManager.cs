@@ -12,6 +12,38 @@ namespace Code.Core
     public static class DSNotificationManager
     {
         // 节流控制
+        // v0.27.2：最近播报环形缓冲——全屏 UI（如维度空间）盖住地图时也能在面板里回看
+        private static readonly System.Collections.Generic.List<string> _recent = new System.Collections.Generic.List<string>();
+        private static readonly System.Collections.Generic.List<float> _recentTime = new System.Collections.Generic.List<float>();
+
+        /// <summary>记录一条播报（内部用）</summary>
+        private static void Remember(string pText)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(pText)) return;
+                _recent.Add(pText);
+                _recentTime.Add(UnityEngine.Time.unscaledTime);
+                while (_recent.Count > 8) { _recent.RemoveAt(0); _recentTime.RemoveAt(0); }
+            }
+            catch (System.Exception) { }
+        }
+
+        /// <summary>取最近 n 条仍在有效期内的播报（默认 60 秒）</summary>
+        public static System.Collections.Generic.List<string> GetRecent(int pCount, float pMaxAge = 60f)
+        {
+            var list = new System.Collections.Generic.List<string>();
+            try
+            {
+                for (int i = _recent.Count - 1; i >= 0 && list.Count < pCount; i--)
+                {
+                    if (UnityEngine.Time.unscaledTime - _recentTime[i] > pMaxAge) break;
+                    list.Add(_recent[i]);
+                }
+            }
+            catch (System.Exception) { }
+            return list;
+        }
         private static float _lastMajorNotifyTime = -100f;
         private static float _lastInfoNotifyTime = -100f;
         private static float _lastWarningNotifyTime = -100f;
@@ -45,6 +77,7 @@ namespace Code.Core
         /// </summary>
         public static void NotifyMajor(string title, string description)
         {
+            Remember(title + "：" + description);
             try
             {
                 // 检查全局通知开关
@@ -68,6 +101,7 @@ namespace Code.Core
         /// </summary>
         public static void NotifyInfo(string message)
         {
+            Remember(message);
             try
             {
                 // 检查全局通知开关
@@ -89,6 +123,7 @@ namespace Code.Core
         /// </summary>
         public static void NotifyWarning(string message)
         {
+            Remember("[警告] " + message);
             try
             {
                 // 检查全局通知开关（警告通知不受开关限制，总是显示）

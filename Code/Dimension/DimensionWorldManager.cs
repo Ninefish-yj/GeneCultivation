@@ -58,7 +58,7 @@ namespace Code.Dimension
         {
             try
             {
-                Code.Core.DSNotificationManager.NotifyInfo("维度空间已改为原地增益：用「移入维度空间」把单位纳为空间成员即可");
+                Code.Core.DSNotificationManager.NotifyInfo("维度空间不再切换地图：在左侧列表把单位纳入空间即可");
             }
             catch (Exception) { }
             return false;

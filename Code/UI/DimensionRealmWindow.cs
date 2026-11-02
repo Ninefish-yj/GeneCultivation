@@ -848,6 +848,21 @@ namespace Code.UI
             }
             GUILayout.EndVertical();
 
+            // v0.27.2：面板盖住地图时也看得到播报——显示最近 3 条
+            try
+            {
+                var recent = Code.Core.DSNotificationManager.GetRecent(3, 45f);
+                if (recent != null && recent.Count > 0)
+                {
+                    GUI.color = new Color(0.95f, 0.9f, 0.6f);
+                    foreach (string line in recent)
+                    {
+                        GUILayout.Label(line, DSGUIStylePool.Label(12, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+                    }
+                    GUI.color = Color.white;
+                }
+            }
+            catch (Exception) { }
             // v0.27.0：世界切换已移除——按钮改为「纳为空间成员 / 移出空间」+「关闭」
             bool selectedInside = _selectedActor != null && DimensionRealmManager.IsInDimension(_selectedActor);
             string btnText = _selectedActor == null
