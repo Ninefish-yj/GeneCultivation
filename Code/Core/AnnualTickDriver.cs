@@ -105,6 +105,9 @@ namespace Code.Core
             LastSettleTime = _lastSettleTime;
             TickInitialized = _initialized;
 
+            // v0.26.111：性能自适应监视器（每秒统计帧率，自动 Full/Balanced/Minimal 升降档）
+            try { PerfGovernor.Tick(); } catch (Exception) { }
+
             // 世界未加载时不处理
             if (World.world == null) return;
 
@@ -158,6 +161,16 @@ namespace Code.Core
 			}
 
 			// 每600帧输出一次调试信息（仅在详细日志模式下）
+			// v0.26.111：年度单位结算分帧消费（预算由 PerfGovernor 给，1000+ 单位不再卡一帧）
+			try
+			{
+				if (AnnualTickManager.HasPendingUnitWork)
+				{
+					AnnualTickManager.FlushUnitSettlement(PerfGovernor.ProcessBudget);
+				}
+			}
+			catch (Exception) { }
+
 			_debugFrameCounter++;
 			if (_debugFrameCounter % DEBUG_INTERVAL == 0)
 			{

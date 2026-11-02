@@ -338,6 +338,8 @@ namespace Code.Combat.Fx
         public static void PlayAbilityFx(Actor self, Actor other, PrototypeDef def, bool attack, bool force = false)
         {
             if (!Enabled || def == null || self == null) return;
+            // v0.26.111：表现层可降级——帧率低时按 PerfGovernor 档位少播/不播（数据层不受影响）
+            if (!force && !Code.Core.PerfGovernor.SpawnHitVfx) return;
             if (!attack && !self.isAlive()) return;
             Actor anchor = attack ? (other != null && other.isAlive() ? other : self) : self;
             Vector2 pos = anchor.current_position;

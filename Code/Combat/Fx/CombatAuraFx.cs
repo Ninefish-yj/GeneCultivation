@@ -26,6 +26,8 @@ namespace Code.Combat.Fx
         {
             if (actor == null || !actor.isAlive()) return;
             if (def == null) return;
+            // v0.26.111：常驻光环是最贵的表现层，帧率低（Minimal 档）时直接不挂
+            if (!Code.Core.PerfGovernor.ShowUnitAura) return;
             if (_attached.ContainsKey(actor)) return;
             if (_attached.Count >= MaxAuras) return;
             if (World.world == null || World.world.isPaused()) return;

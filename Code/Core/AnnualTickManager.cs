@@ -250,67 +250,15 @@ namespace Code.Core
                 try { Code.Realm.Prototype.PrototypeEvolution.AnnualSweep(); }
                 catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 超能进阶年度扫描异常: " + dsEx.Message); }
 
-                // 步骤2：活跃超能者年度结算（修炼超能能量、失控指数、突破）
+                // 步骤2：活跃超能者年度结算——v0.26.111 改为**分帧摊还**：
+                // 这里只入队，真正的单位结算由 AnnualTickDriver 每帧按 PerfGovernor 预算消费，
+                // 1000+ 单位不再一帧干完（原来会卡一整帧）
                 var snapshot = new List<long>(_activeCultivatorIds);
-                int settledCount = 0;
-                List<string> prototypeBackfilled = null;
                 // v0.26.110：组织清理原来在"每单位"循环里 → O(N×组织数)，提到循环外每年一次
                 try { Code.Sect.SectManager.CleanupEmptySects(); } catch (Exception) { }
                 // v0.26.110：兜底类维护（组织归属/自动收藏/定相补齐）按人口降频——大世界每 3 年做一次
                 bool runBackfill = snapshot.Count < 200 || (year % 3 == 0);
-                foreach (long id in snapshot)
-                {
-                    Actor actor = FindActorById(id);
-                    if (actor != null && actor.isAlive() && CultivationData.IsAscended(actor))
-                    {
-                        if (runBackfill)
-                        {
-                        // 兜底：组织自动归属 + 自动收藏（突破未触发时年度补齐）
-                        try { Code.Sect.SectManager.EnsureSectMembership(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ExecuteGlobalAnnualSettlement 异常: " + dsEx.Message); }
-                        try { Code.Core.AutoFavoriteManager.CheckAndAutoFavorite(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ExecuteGlobalAnnualSettlement 异常: " + dsEx.Message); }
-                        // 超能定相补齐（v0.17.1）：旧档/存量已觉醒单位补发超能（新觉醒单位在觉醒时已定相）
-                        // 三系统联动入口：原版基因 → 染色体/标签亲和 → 元素超能（终身锁定）
-                        // v0.26.17 存量超能者补解锁超能基因（觉醒定相=本源显现；旧档已觉醒但从未获得超能基因）
-                        try
-                        {
-                            CultivationData.UnlockGene(actor, ElementDef.SuperSourceGeneId);
-                        }
-                        catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 超能基因存量补解锁异常: " + dsEx.Message); }
-                        try
-                        {
-                            if (!Code.Realm.Prototype.PrototypeRegistry.HasPrototype(actor))
-                            {
-                                Code.Realm.Prototype.GeneAffinityBridge.SyncAffinities(actor);
-                                string newProto = Code.Realm.Prototype.GeneAffinityBridge.RollPrototype(actor);
-                                if (!string.IsNullOrEmpty(newProto))
-                                {
-                                    var protoDef = Code.Realm.Prototype.PrototypeRegistry.Get(newProto);
-                                    if (protoDef != null)
-                                    {
-                                        if (prototypeBackfilled == null) prototypeBackfilled = new List<string>();
-                                        prototypeBackfilled.Add(actor.getName() + "·" + protoDef.NameZh);
-                                    }
-                                }
-                            }
-                        }
-                        catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 超能定相补齐异常: " + dsEx.Message); }
-                        }   // v0.26.110：runBackfill 结束（大世界每 3 年才做一次兜底维护）
-                        ExecuteUnitAnnualSettlement(actor);
-                        settledCount++;
-                    }
-                }
-                DSDebug.Verbose($"活跃超能者年度结算: {settledCount}人");
-
-                // 超能补发通知（v0.17.1）：首次补发才通知，限流——≤3条逐条，更多则汇总一条（防刷屏）
-                // v0.18.96 不再全局播报（存量补齐属系统静默维护，避免刷屏）
-                if (prototypeBackfilled != null && prototypeBackfilled.Count > 0)
-                {
-                    try
-                    {
-                        Code.Core.DSDebug.Verbose("[GeneCultivation] 超能定相补齐: " + string.Join("、", prototypeBackfilled.ToArray()));
-                    }
-                    catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 超能补发通知异常: " + dsEx.Message); }
-                }
+                EnqueueUnitSettlement(snapshot, runBackfill);
 
                 // 步骤9：灾变系统年度结算（天地屏障、虚空裂隙）
                 if (Code.Core.GeneCultivationConfig.EnableDisasterSystem) Disaster.DisasterManager.OnAnnualTick();
@@ -395,6 +343,81 @@ namespace Code.Core
                 {
                     DSDebug.Warning($"纪元更迭通知失败: {e.Message}");
                 }
+            }
+        }
+
+        // ============================================================
+        // v0.26.111：年度单位结算分帧摊还（按《性能优化架构》模板）
+        // 全局步骤立即执行（组织/灾变/维度/境界事件等），单位级结算入队，
+        // 由 AnnualTickDriver 每帧按 PerfGovernor.ProcessBudget 消费——
+        // 1000+ 单位不会再把一帧卡死，高倍速只是队列消费更快。
+        // ============================================================
+        private static readonly Queue<long> _pendingUnitSettle = new Queue<long>();
+        private static bool _pendingBackfill;
+        private static int _pendingBackfilled;
+
+        public static bool HasPendingUnitWork => _pendingUnitSettle.Count > 0;
+        public static int PendingUnitCount => _pendingUnitSettle.Count;
+
+        /// <summary>把这一年的单位结算入队（分帧消费）</summary>
+        public static void EnqueueUnitSettlement(List<long> pIds, bool pRunBackfill)
+        {
+            if (pIds == null || pIds.Count == 0) return;
+            if (_pendingUnitSettle.Count > 20000)
+            {
+                _pendingUnitSettle.Clear();
+                DSDebug.Warning("[GeneCultivation] 年度结算队列积压过多，已丢弃本轮（防卡死）");
+            }
+            _pendingBackfill = pRunBackfill;
+            for (int i = 0; i < pIds.Count; i++) _pendingUnitSettle.Enqueue(pIds[i]);
+        }
+
+        /// <summary>每帧消费一批（预算由 PerfGovernor 给出）</summary>
+        public static void FlushUnitSettlement(int pBudget)
+        {
+            int budget = Math.Max(1, pBudget);
+            int done = 0;
+            while (done < budget && _pendingUnitSettle.Count > 0)
+            {
+                long id = _pendingUnitSettle.Dequeue();
+                done++;
+                try
+                {
+                    Actor actor = FindActorById(id);
+                    if (actor == null || !actor.isAlive() || !CultivationData.IsAscended(actor)) continue;
+
+                    if (_pendingBackfill)
+                    {
+                        try { Code.Sect.SectManager.EnsureSectMembership(actor); } catch (Exception) { }
+                        try { Code.Core.AutoFavoriteManager.CheckAndAutoFavorite(actor); } catch (Exception) { }
+                        try { CultivationData.UnlockGene(actor, ElementDef.SuperSourceGeneId); } catch (Exception) { }
+                        try
+                        {
+                            if (!Code.Realm.Prototype.PrototypeRegistry.HasPrototype(actor))
+                            {
+                                Code.Realm.Prototype.GeneAffinityBridge.SyncAffinities(actor);
+                                string newProto = Code.Realm.Prototype.GeneAffinityBridge.RollPrototype(actor);
+                                if (!string.IsNullOrEmpty(newProto)) _pendingBackfilled++;
+                            }
+                        }
+                        catch (Exception) { }
+                    }
+
+                    ExecuteUnitAnnualSettlement(actor);
+                }
+                catch (Exception e)
+                {
+                    DSDebug.Verbose("[年度结算] 分帧单位结算异常: " + e.Message);
+                }
+            }
+            if (!HasPendingUnitWork)
+            {
+                if (_pendingBackfilled > 0)
+                {
+                    DSDebug.Verbose($"[GeneCultivation] 超能定相补齐: {_pendingBackfilled} 个");
+                    _pendingBackfilled = 0;
+                }
+                _pendingBackfill = false;
             }
         }
 

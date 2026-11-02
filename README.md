@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.110**
+- 当前版本：**v0.26.111**
 
 ---
 
@@ -195,6 +195,30 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.26.111 — 按《性能优化架构模板》落地：PerfGovernor + 年度结算分帧摊还
+
+对照模板逐条落地：
+
+**① 性能自适应三档（新增 `Code/Core/PerfGovernor.cs`）**
+- 每秒统计一次 `unscaledDeltaTime` 帧率（不吃倍速/暂停）
+- `Full`（默认）/`Balanced`（<25fps 降档）/`Minimal`（<15fps 再降），恢复 45/55fps 自动升档
+- 对外暴露：`ProcessBudget`（80/40/15）、`ShowUnitAura`、`SpawnHitVfx`、`SpawnAreaVfx`
+- **不写死"多少人砍什么"**——强机稳定 60fps 就一直 Full
+
+**② 分帧摊还（年度结算不再一帧干完）**
+- `AnnualTickManager` 新增队列：`EnqueueUnitSettlement` / `FlushUnitSettlement(budget)` / `HasPendingUnitWork`
+- `ExecuteGlobalAnnualSettlement` 的**单位级结算改为入队**，全局步骤（组织清理/灾变/维度/境界事件）仍立即执行
+- `AnnualTickDriver.Update` 每帧消费 `PerfGovernor.ProcessBudget` 个（80/40/15），1000+ 单位摊到多帧
+- 队列积压 >20000 直接丢弃并告警（防切档卡死）
+
+**③ 表现层可丢弃**
+- `AbilityFx.PlayAbilityFx`：`!PerfGovernor.SpawnHitVfx` 直接 return（Balanced 档 50% 降采样）
+- `CombatAuraFx.EnsureAura`：Minimal 档不再挂常驻光晕（最贵的表现层）
+
+**④ 墙钟节流**：沿用 `Time.realtimeSinceStartup`（等价 `unscaledTime`），年度结算 0.25s/生命恢复 0.5s 起
+**⑤ 反射缓存**：`ActorDataAccessor` / `SimObjectAccess` 已静态缓存 FieldInfo（v0.26.103/109）
+
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.110 — 千人卡顿：干掉年度结算里的 O(N²)，高倍速不再堆补算
 
 - **找到的真凶**（按影响排序）
