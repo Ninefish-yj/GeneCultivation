@@ -79,6 +79,43 @@ namespace Code.Dimension
             }
         }
 
+        /// <summary>
+        /// v0.26.123：模板比当前 space 新（玩家刚画好/替换了模板）→ 自动重装。
+        /// 旧 space 会改名为 space.bak-<时间戳>，不直接删（防误覆盖玩家正在用的维度地图）。
+        /// </summary>
+        private static bool TemplateIsNewerThanSpace()
+        {
+            try
+            {
+                string tpl = TemplateDir;
+                if (string.IsNullOrEmpty(tpl)) return false;
+                string tplMap = Path.Combine(tpl, "map.wbox");
+                string spaceMap = Path.Combine(SpaceDir, "map.wbox");
+                if (!File.Exists(tplMap) || !File.Exists(spaceMap)) return false;
+                return File.GetLastWriteTimeUtc(tplMap) > File.GetLastWriteTimeUtc(spaceMap).AddSeconds(2);
+            }
+            catch (Exception) { return false; }
+        }
+
+        /// <summary>把旧 space 改名备份，然后重装模板</summary>
+        private static bool ReinstallTemplateOverSpace()
+        {
+            try
+            {
+                if (Directory.Exists(SpaceDir))
+                {
+                    string bak = SpaceDir + ".bak-" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
+                    Directory.Move(SpaceDir, bak);
+                    DSDebug.Warning("[维度空间] 旧空间地图已备份: " + bak);
+                }
+                return TryInstallTemplateToSpace();
+            }
+            catch (Exception e)
+            {
+                DSDebug.Warning("[维度空间] 模板重装失败: " + e.Message);
+                return false;
+            }
+        }
         /// <summary>把模板目录拷成 space（不存在则 false）</summary>
         private static bool TryInstallTemplateToSpace()
         {
@@ -419,6 +456,14 @@ namespace Code.Dimension
                 bool spaceExists = HasSave(SpaceDir);
                 // v0.26.122：没有空间存档时先尝试装载"预制维度地图模板"（固定设计地图，不随机生成）
                 if (!spaceExists) spaceExists = TryInstallTemplateToSpace();
+                // v0.26.123：玩家替换了模板（模板 map.wbox 更新）→ 自动重装，旧 space 备份
+                else if (TemplateIsNewerThanSpace())
+                {
+                    if (ReinstallTemplateOverSpace())
+                    {
+                        spaceExists = HasSave(SpaceDir);
+                    }
+                }
                 if (spaceExists)
                 {
                     LoadWorldFrom(SpaceDir);

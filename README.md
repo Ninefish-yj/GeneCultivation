@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.122**
+- 当前版本：**v0.26.123**
 
 ---
 
@@ -195,6 +195,24 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.26.123 — 维度地图模板：支持放自定义地图 + 改模板自动重装（方案 B）
+
+- **目录**：`模组目录/WorldTemplates/dim/`（新增，随包附带 `README.txt` 说明）
+- **放什么**：一张 WorldBox 存档的三件套
+  ```
+  WorldTemplates/dim/map.meta      （必需）
+  WorldTemplates/dim/map.wbox
+  WorldTemplates/dim/preview.png   （可选）
+  WorldTemplates/dim/preview_small.png
+  ```
+- **生效规则**
+  1. 该存档还没有空间地图 → 直接用模板（不再随机生成）
+  2. 模板比现有空间地图**新**（`map.wbox` 修改时间更晚）→ 自动重装模板，
+     旧地图自动备份为 `space.bak-<yyyyMMdd_HHmmss>`（不直接删，防误覆盖）
+  3. 想恢复随机生成 → 删掉/改名模板里的 `map.meta`
+- **README.txt** 写清了：怎么从游戏存档里取出三件套、地图设计建议（虚空底 + 中央浮空平台 + 外围 4~6 星台、
+  别放城市与野生单位、尺寸建议 ≤200）
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.122 — 维度空间改「预制固定地图」（照《凡人修仙传》仙界做法）+ 按钮反馈只亮一个
 
 **① 维度地图改成随包固定的设计地图**
