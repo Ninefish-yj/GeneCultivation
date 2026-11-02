@@ -222,8 +222,12 @@ namespace Code.Dimension
                 foreach (Actor a in EnumerateAliveActors())
                 {
                     if (a == null || !a.isAlive()) continue;
-                    if (!CultivationData.IsInDimensionSpace(a)) continue;
-                    snapshots[a.getID()] = ReadCustomData(a);
+                    try
+                    {
+                        if (!CultivationData.IsInDimensionSpace(a)) continue;
+                        snapshots[a.getID()] = ReadCustomData(a);
+                    }
+                    catch { /* 跳过半销毁单位，不中断整个返回主世界流程 */ }
                 }
 
                 // ③ 加载主世界备份

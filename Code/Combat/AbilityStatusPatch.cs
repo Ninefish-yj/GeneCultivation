@@ -35,8 +35,8 @@ namespace Code.Combat
                 
                 // 用ActorDataAccessor访问data字段（避免直接访问private字段导致FieldAccessException）
                 var actorData = ActorDataAccessor.GetData(__instance);
-                // 用反射访问stats字段（避免直接访问private字段导致FieldAccessException）
-                var stats = __instance.stats;
+                // stats 是 BaseSimObject 的 internal readonly 字段（运行时跨程序集直接访问抛 FieldAccessException），反射读取
+                var stats = AccessTools.Field(typeof(BaseSimObject), "stats")?.GetValue(__instance);
                 if (actorData == null || stats == null)
                     return;
 

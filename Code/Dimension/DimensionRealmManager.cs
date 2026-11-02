@@ -619,7 +619,9 @@ namespace Code.Dimension
         public static bool IsInDimension(Actor actor)
         {
             if (actor == null) return false;
-            return CultivationData.IsInDimensionSpace(actor);
+            // 世界切换中 actor 可能半销毁，IsInDimensionSpace 内部读字段 NRE——包 try 兜底
+            try { return CultivationData.IsInDimensionSpace(actor); }
+            catch { return false; }
         }
 
         // ============================================================
