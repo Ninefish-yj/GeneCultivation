@@ -156,7 +156,7 @@
     },
     {
       "Id": "AutoSanctuaryOnOvergod",
-      "Type": "TOGGLE",
+      "Type": "SWITCH",
       "BoolVal": true,
       "Callback": "GeneCultivationConfig:AutoSanctuaryOnOvergodCallBack"
     },

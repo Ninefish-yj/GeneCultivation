@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.113**
+- 当前版本：**v0.26.114**
 
 ---
 
@@ -195,6 +195,18 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.26.114 — 修「配置文件无效」：`"Type": "TOGGLE"` 不是 NML 支持的配置类型
+
+- **日志**
+  `NML: ModConfig file ...\基因修炼\default_config.json is empty or in invalid format!`
+  `[GeneCultivation] [基因修炼] 配置加载失败: The given key 'ConfigGeneCultivation' was not present in the dictionary.`
+- **根因**：v0.26.106 加「超神自动移入圣所」开关时把类型写成了 `"TOGGLE"`，
+  而 NML 只认 **`SWITCH` / `SLIDER` / TEXT / BUTTON / SELECT** —— 遇到未知类型整份 JSON 解析失败，
+  于是 NML 的配置字典里根本没有 `ConfigGeneCultivation`，设置界面因此空掉/回落到默认
+- **修法**：改成 `"Type": "SWITCH"`（`BoolVal: true` 不变）
+- **结构校验**（脚本跑过，28/28 通过）：类型全部合法；`SWITCH` 必有 `BoolVal`；`SLIDER` 必有 `FloatVal/MinFloatVal/MaxFloatVal` 且无旧的 `MinVal/MaxVal`
+- 现有缓存 `mods_config/GENECULTIVATION.config` 会被 NML 按新结构重写，不影响玩家已调的值
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.113 — 配置项本地化补齐（28 项全部有中文名 + 说明）
 
 - 审计方式：用 `default_config.json` 的 `Id` 列表逐项比对 `Locales/cz.json`，检查
