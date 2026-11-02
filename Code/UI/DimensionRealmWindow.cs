@@ -940,14 +940,17 @@ namespace Code.UI
                 DrawPixelUnit(screenX, screenY, unitSize, unitColor, inhabitant.IsOwner);
 
                 GUI.color = Color.white;
-                // v0.27.19：名字标签大众化——①字号跟随字体倍率（原固定 10/11 号，手机放大字体后星图名字不跟着大，观感像"小字贴图"）
-                // ②宽度按名字实际长度自适应（短名窄标签，减少互相叠字）③水平 clamp 进画布不溢出边缘
-                // ④密集避让：与已显示标签重叠时隐藏本名字（小人颜色仍可区分；选中单位名字总是显示）
-                GUIStyle _nameStyle = DSGUIStylePool.Label(Code.Core.GeneCultivationConfig.ScaleFont(IsPortrait ? 10 : 11),
+                // v0.27.19 名字标签大众化 + v0.27.20 防折叠修正：
+                // ①字号跟随字体倍率——DSGUIStylePool.Label 内部已 ScaleFont，**禁止外层再 ScaleFont（双重缩放会字号爆炸）**
+                // ②宽度按名字实际长度自适应（短名窄标签，减少叠字）③水平 clamp 进画布不溢出
+                // ④密集避让：重叠时隐藏后出现的名字（选中单位与主人名字总是显示）
+                // ⑤wordWrap=false 强制单行：长名字在宽度上限内放不下时自然截断，**不会折行被高度裁掉**（"放大折叠"）
+                GUIStyle _nameStyle = DSGUIStylePool.Label(IsPortrait ? 10 : 11,
                     FontStyle.Normal, false, TextAnchor.MiddleCenter);
                 Vector2 _ts = _nameStyle.CalcSize(new GUIContent(inhabitant.ActorName));
-                float _labelW = Mathf.Clamp(_ts.x + 8f, 40f, IsPortrait ? 150f : 240f);
-                float _labelH = Mathf.Max(20f, _ts.y + 4f);
+                float _maxW = Mathf.Max(40f, pCanvas.width - 16f);
+                float _labelW = Mathf.Clamp(_ts.x + 8f, 40f, IsPortrait ? Mathf.Min(150f, _maxW) : Mathf.Min(240f, _maxW));
+                float _labelH = Mathf.Max(20f, _ts.y + 6f);
                 float _lx = Mathf.Clamp(screenX - _labelW / 2f, pCanvas.x + 2f, pCanvas.x + pCanvas.width - _labelW - 2f);
                 Rect _labelRect = new Rect(_lx, screenY + unitSize + 2f, _labelW, _labelH);
                 bool _showName = true;
