@@ -62,7 +62,7 @@ namespace Code.Combat
                 if (!Code.Core.DSConfigManager.EnableRealmSuppression) return true;
 
                 Actor defender = __instance;
-                Actor attacker = pAttacker != null && pAttacker.isActor() ? pAttacker.a : null;
+                Actor attacker = Code.Data.SimObjectAccess.GetActor(pAttacker);   // v0.26.104：BaseSimObject.a 是 internal，走反射
                 if (attacker == null) return true;
 
                 int defTier = CultivationData.GetRealmTier(defender);

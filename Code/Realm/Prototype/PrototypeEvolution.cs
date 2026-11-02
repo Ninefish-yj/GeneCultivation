@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 // 超能进阶（v0.18.22 新增系统）——超能的"宝可梦式进化"（与境界/阶位系统相互独立）
 //
 // 设计（用户确认）：
@@ -77,23 +77,28 @@ namespace Code.Realm.Prototype
         }
 
         // ---- 来源记录（God 视角区分：天生觉醒 vs 后天进阶）----
+        // v0.26.104：`Actor.data` 在运行时是不可见字段，直接访问会抛
+        // FieldAccessException（日志：超能树绘制异常 → 自动关闭），统一走 ActorDataAccessor
         public static bool IsEvolved(Actor actor)
         {
-            if (actor == null || actor.data == null || actor.data.custom_data_string == null) return false;
-            return actor.data.custom_data_string.TryGetValue(KEY_ORIGIN, out string o) && o == "evolved";
+            var evData = Code.Data.ActorDataAccessor.GetData(actor);
+            if (evData == null || evData.custom_data_string == null) return false;
+            return evData.custom_data_string.TryGetValue(KEY_ORIGIN, out string o) && o == "evolved";
         }
 
         public static int GetEvolveCount(Actor actor)
         {
-            if (actor == null || actor.data == null || actor.data.custom_data_string == null) return 0;
-            if (actor.data.custom_data_string.TryGetValue(KEY_EVOLVE_COUNT, out string v) && int.TryParse(v, out int c)) return c;
+            var evData = Code.Data.ActorDataAccessor.GetData(actor);
+            if (evData == null || evData.custom_data_string == null) return 0;
+            if (evData.custom_data_string.TryGetValue(KEY_EVOLVE_COUNT, out string v) && int.TryParse(v, out int c)) return c;
             return 0;
         }
 
         public static int GetAwakenYear(Actor actor)
         {
-            if (actor == null || actor.data == null || actor.data.custom_data_string == null) return 0;
-            if (actor.data.custom_data_string.TryGetValue(KEY_AWAKEN_YEAR, out string v) && int.TryParse(v, out int y)) return y;
+            var evData = Code.Data.ActorDataAccessor.GetData(actor);
+            if (evData == null || evData.custom_data_string == null) return 0;
+            if (evData.custom_data_string.TryGetValue(KEY_AWAKEN_YEAR, out string v) && int.TryParse(v, out int y)) return y;
             return 0;
         }
 

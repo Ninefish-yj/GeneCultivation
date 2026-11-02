@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.95**
+- 当前版本：**v0.26.104**
 
 ---
 
@@ -195,6 +195,22 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.26.104 — 修 `Field 'BaseSimObject:a' inaccessible`（受击压制/副手攻击）+ 超能树不再自动关闭
+
+- **日志（error_2026_11_02_08_47_19）**
+  - `19x FieldAccessException: Field 'BaseSimObject:a' is inaccessible from method RealmSuppressionPatch.Prefix`
+  - `2x [GeneCultivation] 超能树绘制异常，已自动关闭: Field 'Actor:data' is inaccessible from method PrototypeEvolution.IsEvolved`
+- **根因**：编译引用 publicized 程序集，运行时的游戏程序集里 `BaseSimObject.a`（internal `Actor`）与 `Actor.data` 都不可见 → 每次挨打 / 每次绘制超能树都抛异常；超能树连抛两次就**自禁用**
+- **修法**
+  1. 新增 `Code.Data.SimObjectAccess.GetActor(BaseSimObject)`：缓存反射 `BaseSimObject.a`，`is Actor` 快路径优先
+  2. `RealmSuppressionPatch`（境界压制判定）、`OffhandAttackHook`（副手攻击者）改用它
+  3. `PrototypeEvolution.IsEvolved / GetEvolveCount / GetAwakenYear` 全部改走 `ActorDataAccessor`
+- **顺带回答"圣所存不存超能"**：存。`TrueGodData` 里有
+  `ActorSnapshot = DeepCopy(actor.getData())`（含 `custom_data_string`：`KEY_PROTOTYPE` 超能身份 / 基因标签 / 境界 / 神名 / `ds_uid`）、
+  `SubspeciesSnapshot`、`Genome`（染色体）、`Traits`、`UnlockedElements`、`ActiveCombos`；
+  放置时整档 `loadObject` 注入，超能身份随 `custom_data` 一起回来
+- `dotnet build`：**2 警告（基线）/ 0 错误**
+
 ### v0.26.102 — 千人规模卡顿：年度结算/生命恢复改自适应节流
 
 - **现象**：1000 单位左右每隔几秒卡一下；锁帧和防卡死模组都压不住

@@ -30,7 +30,7 @@ namespace Code.Combat
             {
                 // AttackData 是 struct，不能与 null 比较（CS0019），以 initiator 判空
                 if (pData.initiator == null || pData.initiator.a == null) return;
-                Actor attacker = pData.initiator.a;
+                Actor attacker = Code.Data.SimObjectAccess.GetActor(pData.initiator);
                 if (!attacker.isAlive()) return;
                 if (pData.target == null) return;
                 OffhandWeaponSystem.TryFireOffhand(attacker, pData.target);
@@ -53,7 +53,7 @@ namespace Code.Combat
             {
                 // AttackData 是 struct，不能与 null 比较（CS0019），以 initiator 判空
                 if (pData.initiator == null || pData.initiator.a == null) return;
-                Actor attacker = pData.initiator.a;
+                Actor attacker = Code.Data.SimObjectAccess.GetActor(pData.initiator);
                 if (!attacker.isAlive()) return;
                 if (pData.target == null) return;
                 OffhandWeaponSystem.TryFireOffhand(attacker, pData.target);
