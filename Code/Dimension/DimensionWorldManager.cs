@@ -38,7 +38,29 @@ namespace Code.Dimension
         private static string SaveKey => string.IsNullOrEmpty(_saveKey) ? "default" : _saveKey;
         private static string SaveDir => Path.Combine(SaveRoot, "dim_" + SaveKey);
         private static string MainBackupDir => Path.Combine(SaveDir, "main_backup");
-        private static string SpaceDir => Path.Combine(SaveDir, "space");
+
+        // v0.26.118：维度空间地图**放进主存档目录**，真正"跟随游戏存档"——
+        //   <主存档目录>/GeneCultivationDim/space/     维度空间地图（复制/移动/云同步存档时会一起走）
+        //   <主存档目录>/GeneCultivationDim/meta.json  维度元数据
+        // 主世界备份仍留在模组目录（它是进空间期间的临时交换文件，不该跟着存档走），
+        // 未存盘的世界（路径为空）退回旧方案 dim_<key>/space。
+        private static string SaveDirOnDisk
+        {
+            get
+            {
+                try
+                {
+                    if (!string.IsNullOrEmpty(_originalSavePath) && Directory.Exists(_originalSavePath))
+                    {
+                        return Path.Combine(_originalSavePath, "GeneCultivationDim");
+                    }
+                }
+                catch (Exception) { }
+                return SaveDir;
+            }
+        }
+
+        private static string SpaceDir => Path.Combine(SaveDirOnDisk, "space");
         private static string StateFile => Path.Combine(SaveDir, "state.txt");
         /// <summary>维度元数据文件（等级/能量/主人/封禁/倍率），随主存档（v0.26.108）</summary>
         public static string MetaFilePath => Path.Combine(SaveDir, "meta.json");
@@ -83,7 +105,38 @@ namespace Code.Dimension
             bool changed = key != _saveKey;
             _saveKey = key;
             if (!string.IsNullOrEmpty(path) && !IsInDimensionWorld) _originalSavePath = path;
+            // v0.26.118：主存档路径变化后，把模组目录里的旧空间地图并入主存档目录
+            MigrateSpaceIntoMainSave();
             return changed;
+        }
+
+        /// <summary>
+        /// v0.26.118：把旧的「模组目录里的空间地图」搬进主存档目录（一次性），
+        /// 让维度空间真正跟随游戏存档（复制/移动/云同步存档时一起走）。
+        /// </summary>
+        private static void MigrateSpaceIntoMainSave()
+        {
+            try
+            {
+                string legacySpace = Path.Combine(SaveDir, "space");
+                string targetSpace = SpaceDir;
+                if (string.Equals(legacySpace, targetSpace, StringComparison.OrdinalIgnoreCase)) return;
+                if (!Directory.Exists(legacySpace) || Directory.Exists(targetSpace)) return;
+
+                string parent = Path.GetDirectoryName(targetSpace);
+                if (!string.IsNullOrEmpty(parent) && !Directory.Exists(parent)) Directory.CreateDirectory(parent);
+                Directory.Move(legacySpace, targetSpace);
+
+                string legacyMeta = Path.Combine(SaveDir, "meta.json");
+                string targetMeta = Path.Combine(SaveDirOnDisk, "meta.json");
+                if (File.Exists(legacyMeta) && !File.Exists(targetMeta)) File.Move(legacyMeta, targetMeta);
+
+                DSDebug.Verbose("[维度空间] 空间地图已并入主存档目录: " + targetSpace);
+            }
+            catch (Exception e)
+            {
+                DSDebug.Verbose("[维度空间] 空间地图并入主存档跳过: " + e.Message);
+            }
         }
 
         /// <summary>未存盘世界的稳定标识（种子 + 世界名）</summary>
@@ -109,7 +162,11 @@ namespace Code.Dimension
                 string text =
                     "本目录是《基因修炼》模组「维度空间」的存档数据（全部与主存档隔离，不动玩家原存档）。\r\n" +
                     "\r\n" +
-                    "dim_<存档标识>/           一个主存档对应一个目录（存档标识来自存档文件名；未存盘的世界用 世界种子+世界名）\r\n" +
+                    "<主存档目录>/GeneCultivationDim/   维度空间数据（**跟着游戏存档走**：复制/移动/云同步存档时会一起走）\r\n" +
+                    "  space/                  维度空间地图（一份独立小存档）\r\n" +
+                    "  meta.json               维度等级/能量/大小/主人/封禁名单/修炼倍率\r\n" +
+                    "（未存盘的世界暂存到模组目录 Dim/dim_<世界标识>/）\r\n" +
+                    "dim_<世界标识>/           仅用于未存盘世界 + 主世界临时备份\r\n" +
                     "  space/                  维度空间地图（进空间时切换到这张图，等于一份独立小存档）\r\n" +
                     "  main_backup/            进入空间前对主世界做的备份（返回主世界时从这里恢复）\r\n" +
                     "  state.txt               是否处于空间视角（1/0）\r\n" +

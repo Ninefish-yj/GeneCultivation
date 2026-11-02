@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.117**
+- 当前版本：**v0.26.118**
 
 ---
 
@@ -195,6 +195,24 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.26.118 — 维度空间数据改为**跟随游戏存档**（放进主存档目录）
+
+- **按需求改**：之前维度空间存在模组自己的目录（`GeneCultivation/Dim/dim_<key>/`），
+  玩家复制/移动/云同步存档时它**不会跟着走**——等于"数据在存档外"
+- **新布局**：空间地图与元数据放进主存档目录
+  ```
+  <主存档目录>/GeneCultivationDim/
+    space/          维度空间地图（一份独立小存档）
+    meta.json       维度等级/能量/大小/主人/封禁/倍率
+  ```
+  主存档目录 = `SaveManager.currentSavePath`（就是含 `map.wbox / map.meta` 的那个文件夹）
+- **自动迁移**：首次进入时把旧的 `Dim/dim_<key>/space` 整个搬进主存档目录（`MigrateSpaceIntoMainSave`）
+- **仍留在模组目录的两样**：
+  · `main_backup/`（进空间期间的主世界临时备份，不该跟着存档走）
+  · `state.txt`（是否处于空间视角）
+  · 未存盘世界（`currentSavePath` 为空）仍走 `Dim/dim_<世界种子>_<世界名>/`
+- `Dim/README.txt` 文案同步更新
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.117 — 维度空间目录按"世界"隔离（未存盘世界不再共用一个 dim_default）+ 目录自带说明
 
 - **发现**：`%USERPROFILE%\AppData\LocalLow\mkarpenko\WorldBox\GeneCultivation\Dim\dim_default\`
