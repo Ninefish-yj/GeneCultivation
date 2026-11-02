@@ -254,13 +254,17 @@ namespace Code.Core
                 var snapshot = new List<long>(_activeCultivatorIds);
                 int settledCount = 0;
                 List<string> prototypeBackfilled = null;
+                // v0.26.110：组织清理原来在"每单位"循环里 → O(N×组织数)，提到循环外每年一次
+                try { Code.Sect.SectManager.CleanupEmptySects(); } catch (Exception) { }
+                // v0.26.110：兜底类维护（组织归属/自动收藏/定相补齐）按人口降频——大世界每 3 年做一次
+                bool runBackfill = snapshot.Count < 200 || (year % 3 == 0);
                 foreach (long id in snapshot)
                 {
                     Actor actor = FindActorById(id);
                     if (actor != null && actor.isAlive() && CultivationData.IsAscended(actor))
                     {
-                        // 清理无存活成员的空组织（防"没人组织"残留）
-                        try { Code.Sect.SectManager.CleanupEmptySects(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ExecuteGlobalAnnualSettlement 异常: " + dsEx.Message); }
+                        if (runBackfill)
+                        {
                         // 兜底：组织自动归属 + 自动收藏（突破未触发时年度补齐）
                         try { Code.Sect.SectManager.EnsureSectMembership(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ExecuteGlobalAnnualSettlement 异常: " + dsEx.Message); }
                         try { Code.Core.AutoFavoriteManager.CheckAndAutoFavorite(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ExecuteGlobalAnnualSettlement 异常: " + dsEx.Message); }
@@ -290,6 +294,7 @@ namespace Code.Core
                             }
                         }
                         catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 超能定相补齐异常: " + dsEx.Message); }
+                        }   // v0.26.110：runBackfill 结束（大世界每 3 年才做一次兜底维护）
                         ExecuteUnitAnnualSettlement(actor);
                         settledCount++;
                     }

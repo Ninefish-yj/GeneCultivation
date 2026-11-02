@@ -175,6 +175,15 @@ namespace Code.Core
 				// v0.26.102：单次补算年数按活跃超能者规模收敛（原来最多一次补 50 年，大世界会直接卡一帧）
 				int activeCount = AnnualTickManager.GetActiveCultivatorIds() != null ? AnnualTickManager.GetActiveCultivatorIds().Count : 0;
 				int maxYearsPerSettle = activeCount > 600 ? 1 : (activeCount > 200 ? 2 : 5);
+				// v0.26.110：上次结算超过 12ms 就硬压到 1 年——"切高倍速瞬间"不会再把多轮结算挤进同一帧
+				if (_lastSettleCost > 0.012f) maxYearsPerSettle = 1;
+				// v0.26.110：积压超过 20 年直接丢弃（高倍速/切档时会瞬间堆出几十上百年，补算只会连续卡死）
+				double backlogYears = (_accumulatedTime - _lastSettleTime) / SECONDS_PER_YEAR;
+				if (backlogYears > 20.0)
+				{
+					_lastSettleTime = _accumulatedTime - SECONDS_PER_YEAR;
+					DSDebug.Verbose($"[年度结算] 积压 {backlogYears:F0} 年过多，已丢弃补算（防止高倍速卡死）");
+				}
 				yearsToSettle = Mathf.Clamp(yearsToSettle, 0, maxYearsPerSettle);
 
 	            if (yearsToSettle > 0)

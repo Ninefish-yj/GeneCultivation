@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 
 using System;
 using UnityEngine;
@@ -774,7 +774,20 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
         /// 检查当前世界是否存在12阶真神级级（供全局系统读取）。
         /// 遍历活跃超能者列表，不逐帧全图遍历。
         /// </summary>
+        // v0.26.110：真神存在检测加 1 秒缓存——原来每次调用都遍历全部活跃超能者，
+        // 年度结算里每单位调一次 → O(N²)（千人规模直接卡顿）
+        private static bool _trueGodCacheValue;
+        private static float _trueGodCacheTime = -999f;
+
         public static bool HasTrueGodInWorld()
+        {
+            if (UnityEngine.Time.realtimeSinceStartup - _trueGodCacheTime < 1f) return _trueGodCacheValue;
+            _trueGodCacheTime = UnityEngine.Time.realtimeSinceStartup;
+            _trueGodCacheValue = ComputeHasTrueGodInWorld();
+            return _trueGodCacheValue;
+        }
+
+        private static bool ComputeHasTrueGodInWorld()
         {
             try
             {

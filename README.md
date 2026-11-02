@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.109**
+- 当前版本：**v0.26.110**
 
 ---
 
@@ -195,6 +195,21 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.26.110 — 千人卡顿：干掉年度结算里的 O(N²)，高倍速不再堆补算
+
+- **找到的真凶**（按影响排序）
+  1. `RealmFeatures.HasTrueGodInWorld()` **每次调用都遍历全部活跃超能者**，而年度结算里**每个单位调一次** → 300 个超能者就是 9 万次扫描，一年结算直接卡一帧
+  2. `SectManager.CleanupEmptySects()` 写在"每单位"循环里 → O(单位数 × 组织数)
+  3. 高倍速/切档时 `accumulatedTime` 跳变，积压几十上百年 → 连续多轮全量结算 = **切高倍速直接卡死**
+- **改法**
+  1. `HasTrueGodInWorld` 加 **1 秒缓存**（`_trueGodCacheTime/_trueGodCacheValue`），把 N² 变 O(N/秒)
+  2. `CleanupEmptySects` 提到循环外，每年一次
+  3. 兜底类维护（组织归属/自动收藏/超能定相补齐）按人口降频：`<200 人每年`、`≥200 人每 3 年`
+  4. 年度驱动新增两道闸：
+     - 上次结算 **>12ms → 单次最多补 1 年**
+     - 积压 **>20 年 → 直接丢弃补算**（日志 `积压 N 年过多，已丢弃补算`），保证切倍速不卡死
+- **说明**：1000 单位本身对原版 AI 就重（切到 20x 以上帧率必然掉）；本版保证的是"不再出现周期性顿卡/切档卡死"
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.109 — 修 `OffhandMeleeFireHook` 里的 `BaseSimObject:a` 崩溃（副手补射连带打断攻击链）
 
 - **日志**：`FieldAccessException: Field 'BaseSimObject:a' is inaccessible from method 'Code.Combat.OffhandMeleeFireHook:Postfix (AttackData)'`
