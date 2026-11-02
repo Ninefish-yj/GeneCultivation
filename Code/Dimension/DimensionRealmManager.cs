@@ -599,6 +599,8 @@ namespace Code.Dimension
         public static bool GetRealmEnergyStable() { return _energyStable; }
 
         public static float GetCultivationBonus() { return _cultivationBonus; }
+        /// <summary>v0.26.125：空间内修炼总倍率（主宰倍率 × 等级收益），UI 只显示这一个数</summary>
+        public static float GetTotalCultivationMultiplier() => _cultivationBonus * (1f + Mathf.Max(0, _realmLevel - 1) * 0.2f);
 
         public static bool IsBanned(long actorId) { return _bannedIds.Contains(actorId); }
 

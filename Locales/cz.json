@@ -3137,5 +3137,8 @@
   "sanctuary_death_title": "超神陨落，魂归圣所",
   "sanctuary_death_desc": "「{0}」陨落，其名已记入圣所，可在任意存档中再次降临。",
   "pool_death_title": "真神陨落，魂归神系",
-  "pool_death_desc": "「{0}」陨落，其名已记入神系回归池，可在念诵神名时归来。"
+  "pool_death_desc": "「{0}」陨落，其名已记入神系回归池，可在念诵神名时归来。",
+  "dim_window_cultivation_buff_v2": "空间等级 Lv.{0} · 修炼倍率 ×{1}\n（主宰倍率与等级收益已合并，不再额外叠加）",
+  "dim_window_turbulence_desc_v2": "空间内失控指数按年度结算消解（已并入年度结算，不重复扣减）",
+  "dim_window_biome": "维度群系：奇点沼泽"
 }

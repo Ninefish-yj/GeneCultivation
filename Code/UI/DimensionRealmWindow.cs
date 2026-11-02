@@ -545,6 +545,7 @@ namespace Code.UI
             GUILayout.Label(string.Format(UILocalization.Get("dim_window_energy"), DimensionRealmManager.GetRealmEnergy()),
                 DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
             GUILayout.Label(string.Format(UILocalization.Get("dim_window_size"), DimensionRealmManager.GetRealmSize()),
+            GUILayout.Label(UILocalization.Get("dim_window_biome"), DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true));  // v0.26.125
                 DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
             string ownerName = DimensionRealmManager.GetOwnerName();
             GUILayout.Label(string.Format(UILocalization.Get("dim_window_owner"),
@@ -697,6 +698,7 @@ namespace Code.UI
             DrawFunctionCardFlow(UILocalization.Get("dimension_cultivation_room"),
                 UILocalization.Get("dim_window_cultivation_buff"),
                 _selectedActor != null && DimensionRealmManager.IsInDimension(_selectedActor), null);
+            // v0.26.125：修炼加成合并为单一来源（主宰倍率 × 等级收益），卡片只显示这一个总倍率
 
             DrawFunctionCardFlow(UILocalization.Get("dim_window_turbulence_field"),
                 UILocalization.Get("dim_window_turbulence_desc"),
