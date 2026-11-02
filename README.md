@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.120**
+- 当前版本：**v0.26.121**
 
 ---
 
@@ -195,6 +195,19 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.26.121 — 超神/真神**死亡时自动入圣所/回归池**（之前只在突破时自动）
+
+- **问题**：`AutoMoveToSanctuary` 只挂在"突破到 13 阶"那一刻；如果 13 阶超神是**被打死**的，
+  圣所里没有记录 → 死了就真没了，"魂归圣所再归来"走不通
+- **实现**：新增 `TrueGodManager.EnshrineOnDeath(deadActor)`，挂在 `EventHooks.OnActorDeath`
+  （死亡回调里 data 仍完整，快照可用）
+  · **13 阶超神陨落** → 全量快照写入圣所（不删任何东西，单位本来就死了），通知
+    `超神陨落，魂归圣所「X」陨落，其名已记入圣所，可在任意存档中再次降临。`
+  · **12 阶真神陨落** → 写入神系回归池，通知 `真神陨落，魂归神系`
+  · 已是圣所派遣实例 / 已有同 `ds_uid` 记录 → 只提示"魂归圣所（记录仍在，可再次放置）"，不重复快照
+- 说明：死亡入圣所**不需要**开启 `AutoSanctuaryOnOvergod`（那个开关只管"突破即移出世界"，死亡记录不会把单位从世界拿走，因为它已经死了）
+- 新增 cz/en 文案 4 对
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.120 — 修"进空间的单位消失"：主存档路径不再被备份目录顶掉 + 空间成员身份持久化
 
 **① 真凶：`_originalSavePath` 被改成备份目录**

@@ -358,6 +358,91 @@ namespace Code.Realm
 		{
 			_autoSanctuaryInProgress = pSuspended;
 		}
+		/// <summary>
+		/// v0.26.121：**死亡自动入圣所/回归池**。
+		/// 13 阶超神陨落 → 记入圣所（不删任何东西，单位本来就死了；之后可从圣所放置归来）；
+		/// 12 阶真神陨落 → 记入神系回归池。
+		/// 由 EventHooks.OnActorDeath 调用（此时 data 仍完整，快照可用）。
+		/// </summary>
+		public static void EnshrineOnDeath(Actor deadActor)
+		{
+			try
+			{
+				if (deadActor == null || World.world == null) return;
+				int tier = CultivationData.GetRealmTier(deadActor);
+				if (tier < 12) return;
+
+				string uid = UnitIdentity.GetUid(deadActor);
+				string baseName = Code.Realm.TitleSuffixManager.GetBaseName(deadActor);
+
+				// 圣所派遣出来的实例：记录本来就存在，只提示"魂归圣所"，不再重复快照
+				if (IsSanctuaryBorn(deadActor) || (!string.IsNullOrEmpty(uid) && HasRecordByUid(uid)))
+				{
+					try
+					{
+						Code.Core.DSNotificationManager.NotifyInfo(baseName + " 陨落，魂归圣所（记录仍在，可再次放置）");
+					}
+					catch (Exception) { }
+					return;
+				}
+
+				TrueGodData godData = BuildTrueGodData(deadActor);
+				if (godData == null) return;
+
+				lock (_lock)
+				{
+					if (!_initialized) Init();
+					if (tier >= 13)
+					{
+						var pool = _globalData.TrueGods;
+						var existing = (pool.FirstOrDefault(g => g != null && g.ActorUid == godData.ActorUid)
+							?? pool.FirstOrDefault(g => g != null && g.Name == godData.Name && g.OriginWorld == godData.OriginWorld));
+						if (existing != null) pool.Remove(existing);
+						pool.Add(godData);
+						_globalData.TotalTrueGods = pool.Count;
+						SaveGlobalData();
+					}
+					else
+					{
+						var pool = _globalData.Reincarnations;
+						var existing = (pool.FirstOrDefault(g => g != null && g.ActorUid == godData.ActorUid)
+							?? pool.FirstOrDefault(g => g != null && g.Name == godData.Name && g.OriginWorld == godData.OriginWorld));
+						if (existing != null) pool.Remove(existing);
+						pool.Add(godData);
+						SaveGlobalData();
+					}
+				}
+
+				try
+				{
+					Code.Core.DSNotificationManager.NotifyMajor(
+						Code.UI.UILocalization.Get(tier >= 13 ? "sanctuary_death_title" : "pool_death_title"),
+						Code.UI.UILocalization.Format(tier >= 13 ? "sanctuary_death_desc" : "pool_death_desc", baseName));
+				}
+				catch (Exception) { }
+
+				DSDebug.Verbose($"[圣所] {baseName}（{tier} 阶）陨落，已自动记入{(tier >= 13 ? "圣所" : "回归池")}");
+			}
+			catch (Exception e)
+			{
+				DSDebug.Warning("[圣所] 死亡自动记录失败: " + e.Message);
+			}
+		}
+
+		/// <summary>v0.26.121：是否已有同 UID 的圣所记录</summary>
+		private static bool HasRecordByUid(string pUid)
+		{
+			try
+			{
+				if (string.IsNullOrEmpty(pUid)) return false;
+				lock (_lock)
+				{
+					if (!_initialized) Init();
+					return _globalData.TrueGods.Any(g => g != null && g.ActorUid == pUid);
+				}
+			}
+			catch (Exception) { return false; }
+		}
 		public static TrueGodData MoveGodToSanctuary(Actor actor)
 		{
 			if (actor == null || !actor.isAlive() || World.world == null) return null;

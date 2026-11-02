@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -142,6 +142,9 @@ namespace Code.Events
         private static void OnActorDeath(Actor deadActor)
         {
             if (deadActor == null) return;
+        // v0.26.121：超神/真神陨落 → 自动记入圣所/回归池（此时 data 仍完整）
+        try { Code.Realm.TrueGodManager.EnshrineOnDeath(deadActor); }
+        catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 死亡自动入圣所异常: " + dsEx.Message); }
 
             // v0.18.96 圣所派遣单位死亡：魂归圣所（圣所记录保留，可再次派遣；同名查重防重复实例）
             try

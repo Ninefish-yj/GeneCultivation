@@ -3133,5 +3133,9 @@
   "AutoSanctuaryOnOvergod_desc": "When a unit reaches Overgod (T13), automatically record it into the Sanctuary and remove it from the current world. Disable to move manually.",
   "AutoSanctuaryOnOvergod Description": "When a unit reaches Overgod (T13), automatically record it into the Sanctuary and remove it from the current world. Disable to move manually.",
   "sanctuary_auto_title": "Overgod Entered Sanctuary",
-  "sanctuary_auto_desc": "「{0}」 has ascended to Overgod. Its name is now recorded in the Sanctuary and can be summoned in any save."
+  "sanctuary_auto_desc": "「{0}」 has ascended to Overgod. Its name is now recorded in the Sanctuary and can be summoned in any save.",
+  "sanctuary_death_title": "Overgod has fallen — soul returned to Sanctuary",
+  "sanctuary_death_desc": "「{0}」 has fallen. Its name is now recorded in the Sanctuary and can be summoned in any save.",
+  "pool_death_title": "True God has fallen — soul returned to the Pantheon",
+  "pool_death_desc": "「{0}」 has fallen. Its name is recorded in the reincarnation pool and may answer when its name is chanted."
 }
