@@ -139,7 +139,22 @@ public class AbilityCodexPanel : MonoBehaviour
 	private float _tabH = 30f;
 	private Vector2 _leftScroll = Vector2.zero;
 	private Rect _contentScreenRect;   // v0.26.95：内容区屏幕坐标（触控滚动判定）
+	private float _tabBarBottom;        // v0.27.17：页签行底部（局部 y），滚动判定从页签下开始
 	private float ContentHeight => Mathf.Max(120f, (_windowRect).height - _titleBarH - _tabH - SpacingSmall * 2f - 18f);
+
+	/// <summary>v0.27.17：左栏滚动判定区域（屏幕坐标）——只滚左栏，不再误触正文。</summary>
+	private Rect LeftScrollArea()
+	{
+		return new Rect(_contentScreenRect.x, _contentScreenRect.y + _tabBarBottom,
+			LeftPanelWidth, Mathf.Max(50f, _contentScreenRect.height - _tabBarBottom));
+	}
+
+	/// <summary>v0.27.17：页签正文滚动判定区域（屏幕坐标）——左栏右侧，与左栏互不干扰。</summary>
+	private Rect GenericScrollArea()
+	{
+		return new Rect(_contentScreenRect.x + LeftPanelWidth, _contentScreenRect.y + _tabBarBottom,
+			Mathf.Max(50f, _contentScreenRect.width - LeftPanelWidth), Mathf.Max(50f, _contentScreenRect.height - _tabBarBottom));
+	}
 
 	private float SpacingSmall => Mathf.Max(6f, (float)_currentFontSize * 0.4f);
 
@@ -324,6 +339,8 @@ public class AbilityCodexPanel : MonoBehaviour
 		{
 			GUILayout.BeginVertical(Array.Empty<GUILayoutOption>());
 			DrawTabBar();
+			// v0.27.17：记录页签行底部，滚动判定区域从页签下开始（避免拖页签误滚）
+			_tabBarBottom = GUILayoutUtility.GetLastRect().yMax;
 			GUILayout.Space(SpacingSmall);
 			// 图谱式：左侧信息栏 + 右侧内容区
 			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
@@ -493,7 +510,7 @@ public class AbilityCodexPanel : MonoBehaviour
 		GUILayout.BeginVertical((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Width(LeftPanelWidth) });
 		// v0.26.46：左栏内容可能超出可见高度（大字），包一层滚动，不再被 Area 裁掉
 		_leftScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_leftScroll,
-			(GUILayoutOption[])(object)new GUILayoutOption[2] { GUILayout.Width(LeftPanelWidth), GUILayout.Height(ContentHeight) }), _contentScreenRect);
+			(GUILayoutOption[])(object)new GUILayoutOption[2] { GUILayout.Width(LeftPanelWidth), GUILayout.Height(ContentHeight) }), LeftScrollArea());
 		GUILayout.BeginVertical("box", (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
 		DSGUIHelper.Title(UILocalization.Get(TabKeys[(int)_currentTab]), _currentFontSize + 1);
 		DSGUIHelper.Separator();
@@ -590,7 +607,7 @@ public class AbilityCodexPanel : MonoBehaviour
 		GUILayout.Space(4f);
 		// 图谱式：上部卡片网格（全宽2列大卡片）+ 底部详情条
 		float gridHeight = ContentHeight - 24f; // 卡片区全高（详情已移入左栏）
-		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, new GUILayoutOption[] { GUILayout.ExpandWidth(true), GUILayout.Height(gridHeight) }), _contentScreenRect);
+		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, new GUILayoutOption[] { GUILayout.ExpandWidth(true), GUILayout.Height(gridHeight) }), GenericScrollArea());
 		int num = 2;
 		for (int i = 0; i < 13; i += num)
 		{
@@ -765,7 +782,7 @@ public class AbilityCodexPanel : MonoBehaviour
 	{
 		DSGUIHelper.Title(UILocalization.Get("cultivator_list"), _currentFontSize + 2);
 		DSGUIHelper.Separator();
-		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), _contentScreenRect);
+		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), GenericScrollArea());
 		List<long> activeIds = GetActiveIds();
 		int count = activeIds.Count;
 		int num2 = 0;
@@ -933,7 +950,7 @@ public class AbilityCodexPanel : MonoBehaviour
 
 	private void DrawTabStats()
 	{
-		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), _contentScreenRect);
+		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), GenericScrollArea());
 		CultivationStats statsSnapshot = AnnualTickManager.GetStatsSnapshot();
 		int num = _currentFontSize + 8;
 		int num2 = _currentFontSize + 10;
@@ -1004,7 +1021,7 @@ public class AbilityCodexPanel : MonoBehaviour
 
 	private void DrawTabSect()
 	{
-		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), _contentScreenRect);
+		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), GenericScrollArea());
 		List<SectData> allSects = SectManager.GetAllSects();
 		int num = _currentFontSize + 6;
 		int num2 = _currentFontSize + 8;
@@ -1181,7 +1198,7 @@ public class AbilityCodexPanel : MonoBehaviour
 
 	private void DrawTabDisaster()
 	{
-		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), _contentScreenRect);
+		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), GenericScrollArea());
 		float barrierIntegrity = DisasterManager.GetBarrierIntegrity();
 		float barrierDecayRate = DisasterManager.GetBarrierDecayRate();
 		List<VoidRift> activeRifts = DisasterManager.GetActiveRifts();
@@ -1368,7 +1385,7 @@ public class AbilityCodexPanel : MonoBehaviour
 	{
 		// v0.18.95 滚动修复：维度页此前是唯一未包 ScrollView 的页签（内容超窗截断、手机无法滚轮/触屏滑动），
 		// 与其它页签统一包 BeginScrollView（共享 _genericScroll，支持滚轮与触屏拖动）
-		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), _contentScreenRect);
+		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), GenericScrollArea());
 		DSGUIHelper.Title(UILocalization.Get("dimension_title"), _currentFontSize + 2);
 		DSGUIHelper.Separator();
 		int num = 0;

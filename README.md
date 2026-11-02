@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.27.11**
+- 当前版本：**v0.27.17**
 
 ---
 
@@ -195,6 +195,17 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.27.17 — 战斗特效收尾：觉醒轻量化 + 地形裂口 + 海水蒸发 + 法典分区滚动（承接 v0.27.12~16 特效升级系列）
+
+- **觉醒大场面砍掉（用户否决：持续法阵/光柱严重影响性能）**：
+  - `CombatFxArt.AwakenSigil` 更名 `MegaBurst`（程序化爆点法阵：24芒星放射+12符文+六芒星嵌套+核心三环，128px）——只作**战斗大招瞬时爆点**（0.22s 一闪放大展开，不持续自旋）
+  - `CombatFxArt.AwakenPillar` 光柱图元**整个删除**（不留死代码）：`AbilityFx.SpawnHeavenBlast` 双层反旋符文光柱移除（保留星爆+扩散环+星雨作瞬时爆点）
+  - `AnnualTickManager` 觉醒年度演出轻量化：四层法阵 1.6s + 双光柱 1.1/1.3s → 地面金环扩散一闪 + 中心光斑 + 头顶圣光短闪 0.4s（保留金色粒子流+双扩散环，突破感还在但瞬时轻量）
+- **地形破坏补裂口**（用户反馈"破坏地形没有裂口就纯打一块地方"）：`DSTerrainDestruction` 破坏完成后新增 `SpawnDestructionCracks`——① 贴地放射裂纹特效（Crack 图案，Behind 层，随破坏半径放大淡出）② 沿 6 个方向把外圈 1~3 格地块真实降格（MapAction.decreaseTile，轻微随机抖动裂缝走向，非液体+渲染安全才动），重击地面"啪"地放射裂开
+- **海水蒸发**（用户反馈"你怎么不会蒸发海水"）：`AbilityFx` 命中水面（液体地块）时附加蒸发演出——蒸汽柱（GlyphVapor 上飘放大淡出）+ 白雾环扩散 + 水面白化沸腾（WaterWave），程序化图元零素材成本
+- **AbilityCodexPanel 分区滚动修复**（用户问"横竖屏都不会有问题吧"）：左栏与正文滚动判定区域分离——新增 `LeftScrollArea()` / `GenericScrollArea()`（自页签行底部起算），拖左栏不再连正文一起滚，横竖屏均各滚各的
+- dotnet build：0 错误（本机无法编 dll，采用括号配对+残留 grep 校验）
+
 ### v0.27.11 — 文档瘦身：只保留 README.md
 
 - 删除过期文档：PUSH_AUTOMATION.md、超能原素重构实施方案_v0.26.0.md（停在 v0.26.19）

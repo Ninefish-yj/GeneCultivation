@@ -112,6 +112,8 @@ namespace Code.Combat
                 if (destroyedCount > 0)
                 {
                     try { World.world.resetRedrawTimer(); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+                    // v0.27.17 地形裂口（用户反馈"破坏地形没有裂口就纯打一块地方"）：贴地放射裂纹特效 + 真实降格裂缝
+                    SpawnDestructionCracks(center, radius);
                 }
             }
             catch (Exception e)
@@ -120,6 +122,44 @@ namespace Code.Combat
             }
 
             return destroyedCount;
+        }
+
+        /// <summary>v0.27.17 地形裂口：破坏后中心贴地放射裂纹特效 + 沿 6 方向把外圈地块降格形成真实裂缝。
+        /// 效果：重击地面"啪"地放射裂开，不再是纯打一块地方；程序化图案零素材成本。</summary>
+        private static void SpawnDestructionCracks(Vector2 center, float radius)
+        {
+            try
+            {
+                // ① 视觉裂口：贴地放射裂纹（Behind 层），大小随破坏半径
+                var crack = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.Crack, center, 0.09f, 0.6f, Code.Combat.Fx.FxLayer.Behind, 2);
+                if (crack != null)
+                {
+                    var c = new Color(0.96f, 0.84f, 0.58f);
+                    crack.Sized(Mathf.Max(0.12f, radius * 0.5f), Mathf.Max(0.06f, radius * 0.3f));
+                    crack.Color(c, new Color(c.r, c.g, c.b, 0f));
+                }
+
+                // ② 真实裂缝：沿 6 个方向把 1~2 格外圈地块降格（地面裂开下陷），非液体+渲染安全才动
+                int crackLen = Mathf.Clamp(Mathf.RoundToInt(radius * 0.35f), 1, 3);
+                if (crackLen <= 0) return;
+                var rnd = new System.Random((int)(center.x * 131 + center.y * 17));
+                for (int di = 0; di < 6; di++)
+                {
+                    float ang = di * Mathf.PI / 3f + (float)(rnd.NextDouble() - 0.5) * 0.15f;   // 轻微随机抖动，天然裂缝感
+                    for (int len = 1; len <= crackLen; len++)
+                    {
+                        int cx = (int)Mathf.Round(center.x + Mathf.Cos(ang) * len);
+                        int cy = (int)Mathf.Round(center.y + Mathf.Sin(ang) * len);
+                        if (cx < 0 || cy < 0 || cx >= MapBox.width || cy >= MapBox.height) continue;
+                        string key = cx + "_" + cy;
+                        if (_recentlyDestroyed.Contains(key)) continue;
+                        WorldTile t = World.world.GetTileSimple(cx, cy);
+                        if (t == null || !IsTileRenderSafe(t) || (t.Type != null && t.Type.liquid)) continue;
+                        try { MapAction.decreaseTile(t, false, "flash"); _recentlyDestroyed.Add(key); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 裂纹失败: " + ex.Message); }
+                    }
+                }
+            }
+            catch (Exception ex) { Code.Core.DSDebug.Verbose("[GeneCultivation] SpawnDestructionCracks: " + ex.Message); }
         }
 
         /// <summary>

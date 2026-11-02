@@ -42,11 +42,10 @@ namespace Code.Combat.Fx
         /// <summary>符文法阵环（领域展开）。</summary>
         internal static Sprite RuneRing;
 
-        // ---- v0.27.13b 觉醒大场面（群友反馈"就几个圈和光柱不够花哨"后重做）----
-        /// <summary>觉醒法阵（128px 四层复合：24芒星放射+12符文符点+六芒星嵌套+核心三环星芒）。</summary>
-        internal static Sprite AwakenSigil;
-        /// <summary>觉醒光柱环（128px 双层符文环反旋+螺旋符线+中心光柱）。</summary>
-        internal static Sprite AwakenPillar;
+        // ---- v0.27.17 程序化爆点法阵（原觉醒大场面法阵 → 战斗大招瞬时爆点用；
+        // 觉醒时刻已轻量化，不再使用持续法阵/光柱演出）----
+        /// <summary>爆点法阵（128px 四层复合：24芒星放射+12符文符点+六芒星嵌套+核心三环星芒），瞬时爆点。</summary>
+        internal static Sprite MegaBurst;
 
         // ---- v0.18.74 中式特效重生成（替换 soul_* 人形动画等不符世界观素材）----
         /// <summary>魂焰（魂灵之火：外焰内芯，灵魂/生命/死亡系）。</summary>
@@ -238,8 +237,7 @@ namespace Code.Combat.Fx
                 GlyphVine      = Make(64, 64, (x, y) => GlyphVineAt(x, y, 64, 64, 107));
                 GlyphPrism     = Make(64, 64, (x, y) => GlyphPrismAt(x, y, 64, 64, 109));
                 // ---- v0.27.13b 觉醒大场面（128px 高细节法阵/光柱，替代简单圆环）----
-                AwakenSigil  = Make(128, 128, (x, y) => AwakenSigilAt(x, y, 128, 128));
-                AwakenPillar = Make(128, 128, (x, y) => AwakenPillarAt(x, y, 128, 128));
+                MegaBurst = Make(128, 128, (x, y) => MegaBurstAt(x, y, 128, 128));
             }
             catch (Exception e)
             {
@@ -633,7 +631,7 @@ namespace Code.Combat.Fx
 
         /// <summary>觉醒法阵（128px 四层复合）：外圈 24 芒星放射 + 芒尖短刺、中圈 12 符文符点连弧、
         /// 内层六芒星双向嵌套、核心三同心细环 + 十字星芒。极坐标对称合成，粒子 Spin 旋转动画。</summary>
-        private static float AwakenSigilAt(int x, int y, int w, int h)
+        private static float MegaBurstAt(int x, int y, int w, int h)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
             float dx = x - cx, dy = y - cy;
@@ -711,62 +709,6 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>觉醒光柱环（128px）：外 12 刻度符文环 + 内 8 刻度细环（相位偏移、双环反旋视觉）
-        /// + 四向螺旋符线 + 中心竖光柱（上下渐隐）。粒子双实例正反向 Spin 实现反旋。</summary>
-        private static float AwakenPillarAt(int x, int y, int w, int h)
-        {
-            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
-            float dx = x - cx, dy = y - cy;
-            float d = Mathf.Sqrt(dx * dx + dy * dy);
-            float r = (w - 1) * 0.5f;
-            float a = 0f;
-
-            // 外环：12 刻度符文环
-            float ring1 = r * 0.86f;
-            if (Mathf.Abs(d - ring1) < 2.2f)
-            {
-                float ang = Mathf.Atan2(dy, dx);
-                float step = Mathf.PI * 2f / 12f;
-                float k = ang / step; float kf = k - Mathf.Floor(k);
-                float spread = Mathf.Min(kf, 1f - kf) * step;
-                float edge = 1f - Mathf.Abs(d - ring1) / 2.2f;
-                if (spread < step * 0.22f) a = Mathf.Max(a, edge * 0.95f);
-                else a = Mathf.Max(a, edge * 0.38f);
-            }
-
-            // 内环：8 刻度细符文环（相位偏移 π/8，反旋感）
-            float ring2 = r * 0.58f;
-            if (Mathf.Abs(d - ring2) < 1.6f)
-            {
-                float ang = Mathf.Atan2(dy, dx) + Mathf.PI / 8f;
-                float step = Mathf.PI * 2f / 8f;
-                float k = ang / step; float kf = k - Mathf.Floor(k);
-                float spread = Mathf.Min(kf, 1f - kf) * step;
-                float edge = 1f - Mathf.Abs(d - ring2) / 1.6f;
-                if (spread < step * 0.28f) a = Mathf.Max(a, edge * 0.90f);
-                else a = Mathf.Max(a, edge * 0.22f);
-            }
-
-            // 四向螺旋符线（内环→外环斜刺）
-            for (int i = 0; i < 4; i++)
-            {
-                float ang0 = i * Mathf.PI / 2f + Mathf.PI / 4f;
-                float bx = cx + Mathf.Cos(ang0) * r * 0.58f, by = cy + Mathf.Sin(ang0) * r * 0.58f;
-                float ex = cx + Mathf.Cos(ang0) * r * 0.86f, ey = cy + Mathf.Sin(ang0) * r * 0.86f;
-                a = Mathf.Max(a, SegGlow(x, y, bx, by, ex, ey, 1.4f));
-            }
-
-            // 中心竖光柱（上下渐隐）
-            float dh = Mathf.Abs(dx) / (w * 0.5f);
-            float dv = Mathf.Abs(dy) / (h * 0.5f);
-            if (dh < 0.22f && dv < 0.98f)
-            {
-                float v = (1f - dv * 0.7f) * (1f - dh / 0.22f * 0.6f);
-                a = Mathf.Max(a, v * 0.85f);
-            }
-
-            return Mathf.Clamp01(a);
-        }
 
         // ---- v0.18.74 中式重生成图元函数 ----
 

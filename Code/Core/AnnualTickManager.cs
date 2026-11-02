@@ -1108,30 +1108,25 @@ namespace Code.Core
                 var goldFade = new Color(1f, 0.92f, 0.62f, 0.15f);
                 var whiteFade = new Color(1f, 1f, 1f, 0f);
 
-                // 1) 地面四层法阵（旋转展开，1.6s 大场面）
-                var sigil = CombatFxCore.Spawn(CombatFxArt.AwakenSigil, pos, 1f, 1.6f, FxLayer.Ground, 15);
-                if (sigil != null)
+                // v0.27.17 觉醒轻量化（用户否决"觉醒大场面"：四层法阵 1.6s + 双层反旋光柱 1.1/1.3s 持续演出性能重）。
+                // 觉醒时刻保留"突破感"但瞬时轻量：地面金环扩散一闪 + 中心光斑 + 头顶圣光短闪
+                var gring = CombatFxCore.Spawn(CombatFxArt.Rings, pos, 1f, 0.45f, FxLayer.Ground, 15);
+                if (gring != null)
                 {
-                    sigil.Sized(sc * 0.5f, sc * 3.8f);
-                    sigil.Color(gold, goldFade);
-                    sigil.Spin = 45f;
+                    gring.Sized(sc * 0.6f, sc * 2.6f);              // 金环贴地扩散（瞬时，不持续）
+                    gring.Color(gold, goldFade);
                 }
-
-                // 2) 头顶光柱：双层符文环正反旋（外环正向快转 + 内环反向）
-                var pillarA = CombatFxCore.Spawn(CombatFxArt.AwakenPillar, pos + new Vector2(0f, sc * 0.8f), 1f, 1.1f, FxLayer.Top, 25);
-                if (pillarA != null)
+                var gburst = CombatFxCore.Spawn(CombatFxArt.Burst, pos, 1f, 0.3f, FxLayer.Ground, 14);
+                if (gburst != null)
                 {
-                    pillarA.Sized(sc * 1.5f, sc * 2.6f);
-                    pillarA.Color(gold, goldFade);
-                    pillarA.Spin = 85f;
-                    pillarA.VZ = 0.35f;
+                    gburst.Sized(sc * 0.4f, sc * 1.2f);             // 中心光斑一闪
+                    gburst.Color(gold, goldFade);
                 }
-                var pillarB = CombatFxCore.Spawn(CombatFxArt.AwakenPillar, pos + new Vector2(0f, sc * 0.8f), 1f, 1.3f, FxLayer.Top, 24);
-                if (pillarB != null)
+                var halo = CombatFxCore.Spawn(CombatFxArt.HolyLight, pos + new Vector2(0f, sc * 0.8f), 1f, 0.4f, FxLayer.Top, 25);
+                if (halo != null)
                 {
-                    pillarB.Sized(sc * 1.2f, sc * 2.2f);
-                    pillarB.Color(goldFade, goldFade);
-                    pillarB.Spin = -60f;
+                    halo.Sized(sc * 0.8f, sc * 1.6f);               // 头顶圣光短闪（单层，不反旋）
+                    halo.Color(gold, goldFade);
                 }
 
                 // 3) 金色上升粒子流（5 颗，随机 X 漂移 + 上抛）

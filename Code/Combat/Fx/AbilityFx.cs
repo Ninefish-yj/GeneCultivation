@@ -354,6 +354,18 @@ namespace Code.Combat.Fx
             float scaleArea = scale * rangeScale;
             Color tint = DeriveTint(def);   // v0.18.92 超能专属派生色（基准标签色×超能id哈希）
 
+            // v0.27.17 海水蒸发（用户反馈"你怎么不会蒸发海水"）：命中水面（液体地块）时附加蒸发演出
+            // ——蒸汽腾起 + 白雾环 + 水面白化沸腾，程序化图元零素材成本
+            try
+            {
+                WorldTile gTile = World.world.GetTileSimple((int)pos.x, (int)pos.y);
+                if (gTile != null && gTile.Type != null && gTile.Type.liquid)
+                {
+                    SpawnWaterEvaporate(pos, scale, tint);
+                }
+            }
+            catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[AbilityFx] liquid: " + dsEx.Message); }
+
             if (attack)
             {
                 // ---- 攻击：v0.21.27 超能级规格分发（每超能专属形态×特效类型）----
@@ -919,13 +931,13 @@ namespace Code.Combat.Fx
             try
             {
                 Vector2 c = pos + new Vector2(0f, 0.08f * scale);
-                // v0.27.16 法阵升级：旧战神法阵（12芒星）→ 觉醒级四层法阵（24芒星放射+12符文+六芒星嵌套+核心三环），
-                // 128px 高细节，7 阶+ 战斗打出"法阵展开"级大场面
-                var arr = CombatFxCore.Spawn(CombatFxArt.AwakenSigil, c, 1f / 128f, 0.6f, FxLayer.Over, 30);
+                // v0.27.17 程序化爆点法阵：瞬时展开（0.22s 一闪，Sized 放大），替代 v0.27.16 觉醒级持续法阵（性能重）；
+                // 觉醒时刻已轻量化，此复杂四层图案仅作战斗大招瞬时爆点（大场面爆点程序化特效）
+                var arr = CombatFxCore.Spawn(CombatFxArt.MegaBurst, c, 1f / 128f, 0.22f, FxLayer.Over, 30);
                 if (arr != null)
                 {
-                    arr.Sized(1.35f * scale, 1.35f * scale);          // 法阵直径≈1.35×单位宽
-                    arr.Spin = 1.2f;                                // 慢自旋
+                    arr.Sized(1.5f * scale, 1.5f * scale);          // 爆点法阵直径≈1.5×单位宽（瞬时放大展开）
+                    arr.Spin = 0f;                                  // 瞬时不持续自旋（省性能）
                     arr.Color(new Color(1f, 1f, 1f, 0.95f), new Color(tint.r, tint.g, tint.b, 0f));
                 }
                 for (int r = 0; r < 2; r++)
@@ -973,24 +985,8 @@ namespace Code.Combat.Fx
                     sb.Spin = -0.5f;                                // 反向慢旋
                     sb.Color(new Color(1f, 1f, 1f, 0.95f), new Color(tint.r, tint.g, tint.b, 0f));
                 }
-                // v0.27.16 光柱升级：单层 HolyLight → 双层反旋符文光柱（AwakenPillar 外环正向+内环反向），
-                // 10 阶+ 战斗打出"符文柱冲天"级压迫感
-                var plA = CombatFxCore.Spawn(CombatFxArt.AwakenPillar, c, 1f / 128f, 0.7f, FxLayer.Over, 28);
-                if (plA != null)
-                {
-                    plA.Sized(0.5f * scale, 2.8f * scale * (1f + tier * 0.05f));
-                    plA.Spin = 60f;
-                    plA.Color(new Color(1f, 1f, 1f, 0.9f), new Color(tint.r, tint.g, tint.b, 0.4f),
-                              new Color(tint.r, tint.g, tint.b, 0f));
-                }
-                var plB = CombatFxCore.Spawn(CombatFxArt.AwakenPillar, c, 1f / 128f, 0.85f, FxLayer.Over, 27);
-                if (plB != null)
-                {
-                    plB.Sized(0.42f * scale, 2.4f * scale * (1f + tier * 0.05f));
-                    plB.Spin = -48f;
-                    plB.Color(new Color(1f, 1f, 1f, 0.5f), new Color(tint.r, tint.g, tint.b, 0.2f),
-                              new Color(tint.r, tint.g, tint.b, 0f));
-                }
+                // v0.27.17 光柱演出删除：v0.27.16 双层反旋符文光柱属"觉醒级持续大场面"，性能重且用户否决；
+                // 保留星爆+扩散环+星雨作为瞬时爆点（大场面爆点程序化特效）
                 var wring = CombatFxCore.Spawn(CombatFxArt.Rings[0], pos, 1f / 64f, 0.7f, FxLayer.Over, 27);
                 if (wring != null)
                 {
@@ -1026,6 +1022,38 @@ namespace Code.Combat.Fx
         }
 
         /// <summary>火花点缀：4 片热感粒子，径向四散 + 收缩淡出（与碎片错开时长，叠加密度）。</summary>
+        /// <summary>v0.27.17 海水蒸发：命中水面时蒸汽腾起 + 白雾环扩散 + 水面白化沸腾。
+        /// 参考同类游戏"高温命中水面蒸发"表现；沿用 GlyphVapor 蒸汽团 / Rings 白环 / WaterWave 水波图元。</summary>
+        private static void SpawnWaterEvaporate(Vector2 pos, float scale, Color tint)
+        {
+            try
+            {
+                // 蒸汽柱：雾团上飘并放大淡出
+                var steam = CombatFxCore.Spawn(CombatFxArt.GlyphVapor, pos, 1f / 64f, 0.9f, FxLayer.Top, 25);
+                if (steam != null)
+                {
+                    steam.Sized(scale * 0.5f, scale * 1.6f);
+                    steam.Vel = new Vector2(0f, scale * 0.6f);
+                    steam.Color(new Color(0.9f, 0.95f, 1f, 0.85f), new Color(0.9f, 0.95f, 1f, 0f));
+                }
+                // 白雾环：贴水扩散
+                var mist = CombatFxCore.Spawn(CombatFxArt.Rings[0], pos, 1f / 64f, 0.6f, FxLayer.Over, 26);
+                if (mist != null)
+                {
+                    mist.Sized(scale * 0.3f, scale * 0.7f);
+                    mist.Color(new Color(0.9f, 0.95f, 1f, 0.6f), new Color(0.9f, 0.95f, 1f, 0f));
+                }
+                // 水面白化：水波沸腾
+                var boil = CombatFxCore.Spawn(CombatFxArt.WaterWave, pos, 1f / 64f, 0.5f, FxLayer.Over, 24);
+                if (boil != null)
+                {
+                    boil.Sized(scale * 0.4f, scale * 0.9f);
+                    boil.Color(new Color(1f, 1f, 1f, 0.7f), new Color(1f, 1f, 1f, 0f));
+                }
+            }
+            catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[AbilityFx] WaterEvaporate: " + dsEx.Message); }
+        }
+
         private static void SpawnHitSparks(Vector2 pos, float scale, Color tint, int seed)
         {
             if (CombatFxArt.Sparks == null || CombatFxArt.Sparks.Length == 0) return;
