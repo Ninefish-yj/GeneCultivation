@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.27.10**
+- 当前版本：**v0.27.11**
 
 ---
 
@@ -195,6 +195,12 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.27.11 — 文档瘦身：只保留 README.md
+
+- 删除过期文档：PUSH_AUTOMATION.md、超能原素重构实施方案_v0.26.0.md（停在 v0.26.19）
+- 打包清单同步移除这些 md（发布包只带 README.md），避免投稿/分享时附上过期说明
+- dotnet build：0 错误
+
 ### v0.27.10 — 配置与文档一致性收尾
 
 - default_config.json：补上代码里存在但缺 UI 的两项——EnableRealmSuppression（位阶压制）、EnableEnergyAbsorb（能量抵伤），共 **30 项**
