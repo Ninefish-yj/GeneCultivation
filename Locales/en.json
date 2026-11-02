@@ -1517,6 +1517,8 @@
   "gene_cultivation_config_enable_verbose_log Description": "Output detailed debug logs (impacts performance)",
   "EnableMonolithEffect": "Monolith Effect",
   "EnableMonolithEffect Description": "On high-tier breakthrough, invoke the vanilla monolith evolution: gene optimization plus a new subspecies",
+  "EnableUnitAura": "常驻浮光（超能单位外表光晕）",
+  "EnableUnitAura Description": "视野内 11 阶+ 超能单位走路时按超能派生色挂一圈半透明光晕（火系橙/冰系蓝/雷系紫…），一眼区分超能单位与普通单位；性能可控，不想要可关",
   "EnableGlobalNotifications": "Global Notifications",
   "EnableGlobalNotifications Description": "Toggle screen notifications for breakthroughs, disasters, and god events",
   "enableglobalnotifications": "Global Notifications",
