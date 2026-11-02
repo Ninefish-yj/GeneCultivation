@@ -38,6 +38,7 @@ namespace Code.UI
         private Actor _selectedActor;
         private long _selectedInhabitantId = -1;
         private Vector2 _leftScrollPosition;
+        private Vector2 _portraitScroll;   // v0.27.8：竖屏整列滚动
         private Vector2 _rightScrollPosition;
 
         // 像素宇宙背景
@@ -513,25 +514,25 @@ namespace Code.UI
         /// <summary>竖屏两段式布局：上区固定高（左栏信息 + 中央星图），下区功能卡全宽纵向滚动，底部状态栏</summary>
         private void DrawPortraitFlow()
         {
-            // v0.27.1：手机竖屏改为**纵向三段**——信息(30%) → 星图(35%) → 功能(35%) → 底栏
+            // v0.27.8：竖屏/窄屏改成**单一整列列表**——概览 + 可进入 + 空间内 + 功能卡，
+            // 去掉星图画布和底部状态栏（用户要求"就整个列表，下面那个东西不要了"）
             float total = Screen.height - 16f;
-            float infoH = Mathf.Clamp(total * 0.30f, 150f, total * 0.40f);
 
             GUILayout.BeginArea(new Rect(8f, 8f, Screen.width - 16f, total));
             GUILayout.BeginVertical();
-            GUILayout.BeginVertical(GUILayout.Height(infoH));
-            DrawLeftFlow(Screen.width - 16f);
-            GUILayout.EndVertical();
-            GUILayout.Space(4f);
-            GUILayout.BeginVertical(GUILayout.ExpandHeight(true));
-            DrawCenterFlow();
-            GUILayout.EndVertical();
-            GUILayout.Space(4f);
-            GUILayout.BeginVertical(GUILayout.Height(Mathf.Max(160f, total * 0.34f)));
-            DrawRightFlow(Screen.width - 16f);
-            GUILayout.EndVertical();
-            GUILayout.Space(4f);
-            DrawBottomFlow();
+            _portraitScroll = Code.UI.DSUIScroll.Begin(_portraitScroll, GUI.skin.box,
+                GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+            try
+            {
+                DrawLeftFlow(Screen.width - 16f);
+                GUILayout.Space(6f);
+                DrawRightFlow(Screen.width - 16f);
+            }
+            catch (Exception e) { Code.Core.DSDebug.Verbose("[维度空间] 竖屏列表绘制异常: " + e.Message); }
+            finally
+            {
+                Code.UI.DSUIScroll.End();
+            }
             GUILayout.EndVertical();
             GUILayout.EndArea();
         }
