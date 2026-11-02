@@ -13,6 +13,7 @@ namespace Code.Core
     {
         // === 称号和境界后缀 ===
         public static bool EnableTitleSuffix = true;
+        public static bool EnableUnitAura = true;   // v0.26.101：常驻浮光（11阶+超能单位视野内派生色光晕）
 
         // === 自动收藏（按具体境界分开，删除笼统的"高境界/突破"和组织收藏）===
         public static bool AutoFavoriteTier8 = false;   // 8阶干涉者以上
@@ -83,6 +84,12 @@ namespace Code.Core
         public static void EnableTitleSuffixCallBack(bool newValue)
         {
             EnableTitleSuffix = newValue;
+        }
+
+        /// <summary>常驻浮光开关回调（v0.26.101）：关掉后不再给视野内 11 阶+ 超能单位挂光晕</summary>
+        public static void EnableUnitAuraCallBack(bool newValue)
+        {
+            EnableUnitAura = newValue;
         }
 
         /// <summary>异能组织系统开关回调（v0.26.28）：关掉时清空运行时组织，不再自动创立/招募/结算</summary>

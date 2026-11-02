@@ -40,6 +40,7 @@ namespace Code.Combat.AI
                 if (now - _lastDecision < DecisionInterval) return;
                 _lastDecision = now;
                 RunDecisions();
+                EnsureAmbientAuras();
             }
             catch (Exception e)
             {
@@ -65,13 +66,43 @@ namespace Code.Combat.AI
                 if (unit == null || !unit.isAlive()) continue;
                 if (CultivationData.GetRealmTier(unit) < MinFightTier) continue;
                 if (!PrototypeRegistry.HasPrototype(unit)) continue;
-                // v0.21.19 超能辨识光晕：视野内超能单位一眼区分（火=火环、冰=冰环…），
-                // 兼作"这是超能战斗"的视觉标识；已挂单位幂等跳过
-                Code.Combat.Fx.CombatAuraFx.EnsureAura(unit, PrototypeRegistry.GetForActor(unit));
                 DecideFor(unit);
             }
             Code.Combat.Fx.CombatAuraFx.Prune();   // 清理已死单位记录（粒子由跟随机制自动回收）
             CombatStanceAI.Prune();                // 清理已死单位的走位冷却记录
+        }
+
+        /// <summary>常驻浮光（v0.26.101）：给视野内 11 阶+ 超能单位挂辨识光晕。
+        /// 与战斗 AI 解耦——走路/和平时期也按超能派生色显示，一眼区分超能单位与普通单位；
+        /// 已挂单位幂等跳过，128 上限防膨胀，可由设置"常驻浮光"开关关闭。</summary>
+        private static void EnsureAmbientAuras()
+        {
+            if (!Code.Core.GeneCultivationConfig.EnableUnitAura) return;
+            try
+            {
+                Camera cam = Camera.main;
+                if (cam == null) return;
+                WorldTile centerTile = World.world.GetTileSimple(
+                    (int)cam.transform.position.x, (int)cam.transform.position.y);
+                if (centerTile == null) return;
+                var units = Finder.getUnitsFromChunk(centerTile, 24, 60f, false);
+                if (units == null) return;
+
+                int budget = 0;
+                foreach (Actor unit in units)
+                {
+                    if (++budget > 80) break;                    // 每拍最多看 80 个单位
+                    if (unit == null || !unit.isAlive()) continue;
+                    if (CultivationData.GetRealmTier(unit) < 11) continue;   // 仅 11 阶+
+                    if (!PrototypeRegistry.HasPrototype(unit)) continue;
+                    Code.Combat.Fx.CombatAuraFx.EnsureAura(unit, PrototypeRegistry.GetForActor(unit));
+                }
+                Code.Combat.Fx.CombatAuraFx.Prune();
+            }
+            catch (Exception e)
+            {
+                Code.Core.DSDebug.Verbose("[EnsureAmbientAuras] " + e.Message);
+            }
         }
 
         private static void DecideFor(Actor self)
