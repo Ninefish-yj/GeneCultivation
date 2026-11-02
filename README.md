@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.27.3**
+- 当前版本：**v0.27.4**
 
 ---
 
@@ -195,6 +195,13 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.27.4 — 造陆改成按秒静默处理
+
+- 新增 RealmAbilities.TickLandReshape()：每秒扫一遍活跃超能者，11 阶+ 且脚下是液体/坑（或在维度空间内）→ 静默调用造陆
+- 由 AnnualTickDriver 每帧驱动（内部 1 秒墙钟节流），年度结算里的重复调用已移除
+- 无提示、无演出、不入技能栏（保持隐藏效果）
+- dotnet build：0 错误
+
 ### v0.27.3 — 造陆改为隐藏效果（无提示、无演出、不入技能栏）
 
 - 去掉「抬升 N 格陆地」播报

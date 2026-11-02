@@ -394,6 +394,42 @@ namespace Code.Realm
         /// v0.26.127：造陆——把以 actor 为中心 radius 格内的液体/岩浆/坑抬成陆地。
         /// 只在"创造类"概念下生效（11 阶起，能量由技能系统扣除）。
         /// </summary>
+        private static float _lastReshapeTick;
+        /// <summary>
+        /// v0.27.4：造陆改为**按秒静默处理**——每 1 秒扫一遍高阶单位，站在液体/坑上就静默抬成陆地。
+        /// 只做 tier>=11 且脚下是液体/坑的判定，成本极低。
+        /// </summary>
+        public static void TickLandReshape()
+        {
+            try
+            {
+                if (World.world == null) return;
+                float now = UnityEngine.Time.unscaledTime;
+                if (now - _lastReshapeTick < 1f) return;
+                _lastReshapeTick = now;
+
+                var ids = AnnualTickManager.GetActiveCultivatorIds();
+                if (ids == null) return;
+                for (int i = 0; i < ids.Count; i++)
+                {
+                    try
+                    {
+                        Actor a = SystemManagerExtensions.FindActorById(ids[i]);
+                        if (a == null || !a.isAlive()) continue;
+                        if (CultivationData.GetRealmTier(a) < 11) continue;
+                        var tile = World.world.GetTileSimple((int)a.current_position.x, (int)a.current_position.y);
+                        if (tile == null || tile.Type == null) continue;
+                        bool liquid = tile.Type.liquid;
+                        bool pit = tile.Type.id != null && tile.Type.id.Contains("pit");
+                        bool inDim = Code.Dimension.DimensionRealmManager.IsInDimension(a);
+                        if (!liquid && !pit && !inDim) continue;
+                        UseAbility(a, "ds_ability_reshape_land");
+                    }
+                    catch (Exception) { }
+                }
+            }
+            catch (Exception e) { Code.Core.DSDebug.Verbose("[造陆] 秒级处理失败: " + e.Message); }
+        }
         private static void ReshapeLand(Actor actor)
         {
             try

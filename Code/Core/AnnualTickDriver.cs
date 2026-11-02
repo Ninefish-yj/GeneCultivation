@@ -161,6 +161,9 @@ namespace Code.Core
 			}
 
 			// 每600帧输出一次调试信息（仅在详细日志模式下）
+			// v0.27.4：造陆按秒静默处理（低阶/干燥地面直接跳过）
+			try { RealmAbilities.TickLandReshape(); } catch (Exception) { }
+
 			// v0.26.111：年度单位结算分帧消费（预算由 PerfGovernor 给，1000+ 单位不再卡一帧）
 			try
 			{

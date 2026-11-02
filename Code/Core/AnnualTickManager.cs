@@ -468,7 +468,7 @@ namespace Code.Core
                         if (tile != null && tile.Type != null && tile.Type.liquid) needLand = true;
                     }
                     catch (Exception) { }
-                    if (needLand) Code.Realm.RealmAbilities.UseAbility(actor, "ds_ability_reshape_land");
+                    // v0.27.4：改由 TickLandReshape 每秒处理，这里不再重复
                 }
             }
             catch (Exception) { }
