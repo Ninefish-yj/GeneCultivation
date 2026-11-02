@@ -65,7 +65,7 @@ namespace Code.Dimension
         /// 模板就是一个存档目录（map.meta + map.wbox + preview），放在 模组目录/WorldTemplates/dim/。
         /// 第一次进空间时把模板拷成该存档的 space/，之后所有存档看到的都是同一张设计好的地图。
         /// </summary>
-        private const string TEMPLATE_VERSION = "3";   // v0.26.127：模板格式/地形版本，变了就重生成
+        private const string TEMPLATE_VERSION = "4";   // v0.26.127：模板格式/地形版本，变了就重生成
 
         private static string TemplateDir
         {
@@ -172,6 +172,14 @@ namespace Code.Dimension
         /// v0.26.127：不靠猜 id——遍历 tile 库按属性挑：
         /// 陆地 = 非液体且 id 含 swamp/soil；虚空 = 非液体且 id 含 void/space/cosmos/goo，退回 mountains
         /// </summary>
+        /// <summary>v0.26.128：椭圆星云区域判定</summary>
+        private static bool InBlob(float x, float y, float bx, float by, float rx, float ry)
+        {
+            float nx = (x - bx) / Mathf.Max(1f, rx);
+            float ny = (y - by) / Mathf.Max(1f, ry);
+            return nx * nx + ny * ny <= 1f;
+        }
+
         private static TileType ResolveByProperties(string[] pPreferKeys, string[] pFallbackIds, bool pAvoidLiquid = true)
         {
             try
@@ -221,6 +229,8 @@ namespace Code.Dimension
                 // v0.26.126: 边界外不是水，而是虚空地形（非液体）
                 var voidLow = ResolveByProperties(new[] { "void", "space", "cosmos", "goo" }, new[] { "mountains", "soil_high" });
                 var voidHigh = ResolveByProperties(new[] { "void_high", "void", "hills" }, new[] { "mountains", "soil_high" });
+                var starTile = ResolveByProperties(new[] { "summit", "sand", "snow" }, new[] { "sand", "soil_high" });
+                var nebulaTile = ResolveByProperties(new[] { "swamp" }, new[] { "grey_goo", "mountains" });
                 if (voidHigh == null) voidHigh = voidLow;
 
                 for (int y = 0; y < h; y++)
@@ -233,6 +243,26 @@ namespace Code.Dimension
                         {
                             if (tile.top_type != null) MapAction.removeGreens(tile);
                             float d2 = (x - cx) * (x - cx) + (y - cy) * (y - cy);
+                            // v0.26.128：把原来 UI 的星空背景搬进地图——虚空底 + 星点 + 星云
+                            if (d2 > islandR * islandR)
+                            {
+                                var pick = voidLow;
+                                // 星点：极稀疏的亮点（用雪顶/沙这类亮色地皮）
+                                int hsh = (x * 73856093) ^ (y * 19349663);
+                                if ((hsh & 0x3FF) == 0 && starTile != null) pick = starTile;
+                                else
+                                {
+                                    // 星云：三团椭圆区域，内部随机点缀
+                                    if (InBlob(x, y, cx * 0.55f, cy * 0.7f, w * 0.10f, h * 0.09f)
+                                        || InBlob(x, y, cx * 1.45f, cy * 0.6f, w * 0.09f, h * 0.08f)
+                                        || InBlob(x, y, cx * 1.1f, cy * 1.5f, w * 0.12f, h * 0.10f))
+                                    {
+                                        if (((hsh >> 3) & 0x3) == 0 && nebulaTile != null) pick = nebulaTile;
+                                    }
+                                }
+                                MapAction.terraformMain(tile, pick, true);
+                                continue;
+                            }
                             if (d2 > islandR * islandR)
                             {
                                 bool vHigh = ((x * 7 + y * 13) % 9 == 0);
