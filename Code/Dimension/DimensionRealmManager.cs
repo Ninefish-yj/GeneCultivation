@@ -304,9 +304,21 @@ namespace Code.Dimension
             long id = actor.getID();
             if (_inhabitants.Exists(i => i.ActorId == id)) return;
 
-            // 随机分配在维度空间中的位置
-            float x = UnityEngine.Random.Range(10f, _realmSize - 10f);
-            float y = UnityEngine.Random.Range(10f, _realmSize - 10f);
+            // v0.27.7：位置按主世界坐标等比映射（与大地图方位一致），同 id 微抖动防叠字
+            float x, y;
+            try
+            {
+                float wx = Mathf.Max(1f, MapBox.width);
+                float wy = Mathf.Max(1f, MapBox.height);
+                float jitter = (actor.getID() % 7) - 3;
+                x = Mathf.Clamp(actor.current_position.x / wx * _realmSize + jitter, 6f, _realmSize - 6f);
+                y = Mathf.Clamp(actor.current_position.y / wy * _realmSize + jitter, 6f, _realmSize - 6f);
+            }
+            catch (Exception)
+            {
+                x = UnityEngine.Random.Range(10f, _realmSize - 10f);
+                y = UnityEngine.Random.Range(10f, _realmSize - 10f);
+            }
 
             var inhabitant = new DimensionInhabitant
             {
