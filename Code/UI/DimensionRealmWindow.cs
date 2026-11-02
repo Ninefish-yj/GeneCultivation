@@ -545,8 +545,8 @@ namespace Code.UI
             GUILayout.Label(string.Format(UILocalization.Get("dim_window_energy"), DimensionRealmManager.GetRealmEnergy()),
                 DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
             GUILayout.Label(string.Format(UILocalization.Get("dim_window_size"), DimensionRealmManager.GetRealmSize()),
-            GUILayout.Label(UILocalization.Get("dim_window_biome"), DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true));  // v0.26.125
                 DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+            GUILayout.Label(UILocalization.Get("dim_window_biome"), DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true));  // v0.26.125
             string ownerName = DimensionRealmManager.GetOwnerName();
             GUILayout.Label(string.Format(UILocalization.Get("dim_window_owner"),
                 string.IsNullOrEmpty(ownerName) ? UILocalization.Get("dim_window_owner_none") : ownerName),

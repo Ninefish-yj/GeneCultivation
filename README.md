@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.125**
+- 当前版本：**v0.26.126**
 
 ---
 
@@ -195,6 +195,14 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.26.126 — 维度地图边界改「虚空」+ 修 v0.26.125 编译
+
+- 原版地图边界外是蓝色海水；维度空间不再用水：岛屿半径外统一换成非液体「虚空」地形
+  （按优先级找 void/space/cosmos/grey_goo，找不到退回 mountains，绝不退回水）
+- 岛屿半径 = min(w,h)×0.30；中央 0.18 为高地沼泽浮空平台，外圈深水点缀保留
+- 修复 v0.26.125 概览区「维度群系：奇点沼泽」插入位置错误导致的编译失败
+- dotnet build：0 错误
+
 ### v0.26.125 — 维度空间功能收口（去重叠）+ 面板标注群系
 
 - 修炼加成**只留一个来源**：主宰倍率 × 空间等级收益（1+0.2×(Lv-1)），删除「修炼室 +100%」独立叠加

@@ -144,6 +144,22 @@ namespace Code.Dimension
         /// 新生成的空间地图会把整张图地形统一成 swamp_low / swamp_high（原版 swamp 群系地形），
         /// 清掉原生单位与植被，保留中央一块落脚地 → 一眼就能认出"这是维度空间，不是主世界"。
         /// </summary>
+        /// <summary>v0.26.126: 按优先级取第一个存在的 tile（虚空观感，优先非液体）</summary>
+        private static TileType ResolveFirstTile(string[] pIds)
+        {
+            try
+            {
+                foreach (string id in pIds)
+                {
+                    var tt = AssetManager.tiles.get(id);
+                    if (tt != null) return tt;
+                }
+                var fallback = AssetManager.tiles.get("mountains");
+                return fallback ?? AssetManager.tiles.get("soil_high");
+            }
+            catch (Exception) { return null; }
+        }
+
         private static void ApplySingularitySwamp()
         {
             try
@@ -167,7 +183,13 @@ namespace Code.Dimension
                 int w = MapBox.width;
                 int h = MapBox.height;
                 float cx = w * 0.5f, cy = h * 0.5f;
+                float islandR = Mathf.Min(w, h) * 0.30f;
                 float centerR = Mathf.Min(w, h) * 0.18f;
+
+                // v0.26.126: 边界外不是水，而是虚空地形（非液体）
+                var voidLow = ResolveFirstTile(new[] { "void", "void_low", "space", "cosmos", "grey_goo", "mountains" });
+                var voidHigh = ResolveFirstTile(new[] { "void_high", "void", "space_high", "hills" });
+                if (voidHigh == null) voidHigh = voidLow;
 
                 for (int y = 0; y < h; y++)
                 {
@@ -178,11 +200,19 @@ namespace Code.Dimension
                         try
                         {
                             if (tile.top_type != null) MapAction.removeGreens(tile);
-                            // 中央浮空平台用高地沼泽，其余用低地沼泽（哈希取模做自然纹理）
-                            bool isCenter = (x - cx) * (x - cx) + (y - cy) * (y - cy) <= centerR * centerR;
-                            bool useHigh = isCenter || ((x * 7 + y * 13) % 11 == 0);
-                            var target = useHigh && swampHigh != null ? swampHigh : swampLow;
-                            MapAction.terraformMain(tile, target, true);
+                            float d2 = (x - cx) * (x - cx) + (y - cy) * (y - cy);
+                            if (d2 > islandR * islandR)
+                            {
+                                bool vHigh = ((x * 7 + y * 13) % 9 == 0);
+                                MapAction.terraformMain(tile, vHigh && voidHigh != null ? voidHigh : voidLow, true);
+                            }
+                            else
+                            {
+                                bool isCenter = d2 <= centerR * centerR;
+                                bool useHigh = isCenter || ((x * 7 + y * 13) % 11 == 0);
+                                var target = useHigh && swampHigh != null ? swampHigh : swampLow;
+                                MapAction.terraformMain(tile, target, true);
+                            }
                         }
                         catch (Exception) { }
                     }
