@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.128**
+- 当前版本：**v0.26.129**
 
 ---
 
@@ -195,6 +195,13 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.26.129 — 造陆技能接上触发 + 技能列表升阶不消失
+
+- 之前 造陆·奇点重塑 只注册了、从不触发：自动释放只处理战斗 Damage 型，Utility 永远轮不到
+- 现在：11 阶+ 在**年度结算**里主动造陆——站在水面/岩浆上，或身处维度空间时自动施展（有冷却与能量消耗）
+- 单位窗口技能列表过滤条件 RequiredTier == tier → <= tier：升到 12/13 阶后 11 阶技能不再消失
+- dotnet build：0 错误
+
 ### v0.26.128 — 维度地图改成「星空」：把原 UI 背景搬进地图
 
 - 虚空底 + 星点 + 三团星云（椭圆区域），中央仍是奇点沼泽浮空平台

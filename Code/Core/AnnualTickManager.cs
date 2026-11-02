@@ -456,6 +456,22 @@ namespace Code.Core
             // v0.26.116：11 阶+ 年度兜底——保持飞行、清掉溺水/燃烧状态
             try { Code.Realm.HighTierFlight.EnsureFlying(actor); } catch (Exception) { }
             try { Code.Realm.HighTierFlight.ClearEnvironmentStatuses(actor); } catch (Exception) { }
+            // v0.26.129：11 阶+ 年度主动造陆（站在水/岩浆上，或身处维度空间时）
+            try
+            {
+                if (Code.Data.CultivationData.GetRealmTier(actor) >= 11)
+                {
+                    bool needLand = Code.Dimension.DimensionRealmManager.IsInDimension(actor);
+                    try
+                    {
+                        var tile = World.world != null ? World.world.GetTileSimple((int)actor.current_position.x, (int)actor.current_position.y) : null;
+                        if (tile != null && tile.Type != null && tile.Type.liquid) needLand = true;
+                    }
+                    catch (Exception) { }
+                    if (needLand) Code.Realm.RealmAbilities.UseAbility(actor, "ds_ability_reshape_land");
+                }
+            }
+            catch (Exception) { }
             // 神创基因旧存档适配：10阶以上单位自动解锁神创基因
             try
             {
