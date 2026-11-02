@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -42,6 +42,11 @@ namespace Code.Core
         private static double _lastRegenReal = 0f;    // 上次生命恢复的真实时间
         private const double SETTLE_REAL_INTERVAL = 0.25; // 年度结算每真实0.25秒最多一次
         private const double REGEN_REAL_INTERVAL = 0.5;   // 生命恢复每真实0.5秒最多一次
+        // v0.26.102：自适应节流——按上次结算实际耗时动态拉长冷却（1000+ 单位时避免每隔几秒卡一下）
+        private static float _lastSettleCost;
+        private static float _lastRegenCost;
+        private static float _nextSettleAllowed;
+        private static float _nextRegenAllowed;
 
         // 挑战战斗期间暂停生命恢复（否则回血比伤害快，杀不死）
         public static bool _challengeDuelActive = false;
@@ -139,11 +144,16 @@ namespace Code.Core
 		if (!_challengeDuelActive)
 		{
 			_regenAccumulator += timeDiff;
-			if (_regenAccumulator >= REGEN_INTERVAL && Time.realtimeSinceStartup - _lastRegenReal >= REGEN_REAL_INTERVAL)
+			if (_regenAccumulator >= REGEN_INTERVAL && Time.realtimeSinceStartup - _lastRegenReal >= REGEN_REAL_INTERVAL
+				&& Time.realtimeSinceStartup >= _nextRegenAllowed)   // v0.26.102：上次恢复太慢就拉长间隔
 			{
 				_regenAccumulator -= REGEN_INTERVAL;
 				_lastRegenReal = Time.realtimeSinceStartup;
+				float _regenStart = Time.realtimeSinceStartup;   // v0.26.102：计时用
 				try { ApplyContinuousRegeneration(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] Anonymous 异常: " + dsEx.Message); }
+				// v0.26.102：单次恢复耗时超过 8ms 就把下次间隔拉长（1s 起，最慢 4s），避免千人规模每 0.5s 卡一次
+				_lastRegenCost = Mathf.Max(0.001f, Time.realtimeSinceStartup - _regenStart);
+				_nextRegenAllowed = Time.realtimeSinceStartup + Mathf.Clamp((float)REGEN_REAL_INTERVAL + _lastRegenCost * 20f, (float)REGEN_REAL_INTERVAL, 4f);
 			}
 			}
 
@@ -156,11 +166,16 @@ namespace Code.Core
 
 			// 年度结算：真实时间节流（每真实0.25秒最多一次），单次最多补50年防单帧卡顿
 			// 高倍速（x2000）下游戏时间快速前进，真实节流保证结算稳定跟随而不逐帧爆炸
-			if (Time.realtimeSinceStartup - _lastSettleReal >= SETTLE_REAL_INTERVAL)
+			if (Time.realtimeSinceStartup - _lastSettleReal >= SETTLE_REAL_INTERVAL
+				&& Time.realtimeSinceStartup >= _nextSettleAllowed)   // v0.26.102：上次结算太慢就拉长冷却
 			{
 				_lastSettleReal = Time.realtimeSinceStartup;
+				float _lastSettleStart = Time.realtimeSinceStartup;   // v0.26.102：计时用
 				int yearsToSettle = Mathf.FloorToInt((float)((_accumulatedTime - _lastSettleTime) / SECONDS_PER_YEAR));
-				yearsToSettle = Mathf.Clamp(yearsToSettle, 0, 50);
+				// v0.26.102：单次补算年数按活跃超能者规模收敛（原来最多一次补 50 年，大世界会直接卡一帧）
+				int activeCount = AnnualTickManager.GetActiveCultivatorIds() != null ? AnnualTickManager.GetActiveCultivatorIds().Count : 0;
+				int maxYearsPerSettle = activeCount > 600 ? 1 : (activeCount > 200 ? 2 : 5);
+				yearsToSettle = Mathf.Clamp(yearsToSettle, 0, maxYearsPerSettle);
 
 	            if (yearsToSettle > 0)
 	            {
@@ -171,6 +186,9 @@ namespace Code.Core
 	                }
 	                DSDebug.Verbose($"AnnualTickDriver全局年度Tick触发: {yearsToSettle}年, 累计时间={_accumulatedTime:F1}天");
 	            }
+				// v0.26.102：按实际耗时自调冷却（结算越慢，下次间隔越长，最小 0.25s、最大 3s）
+				_lastSettleCost = Mathf.Max(0.001f, (float)(Time.realtimeSinceStartup - _lastSettleStart));
+				_nextSettleAllowed = (float)Time.realtimeSinceStartup + Mathf.Clamp(_lastSettleCost * 4f, 0.25f, 3f);
 			}
         }
 
@@ -190,7 +208,9 @@ namespace Code.Core
             var activeIds = AnnualTickManager.GetActiveCultivatorIds();
             if (activeIds == null || activeIds.Count == 0) return;
 
-            int healedCount = 0;
+			int healedCount = 0;
+			// v0.26.102：纪元加成是全局值，循环外只取一次（原来每个单位都取一遍）
+			float eraLifeRegenBonusHoisted = GeneEnergyCalculator.GetEraLifeRegenBonus();
             foreach (long id in activeIds)
             {
                 try
@@ -207,11 +227,10 @@ namespace Code.Core
                     // GE生命恢复加成（基于基因能量，上限+50%）
                     float geLifeRegenBonus = GeneEnergyCalculator.GetLifeRegenBonus(actor);
                     // 纪元生命恢复加成（直接读取纪元效果，如生命纪元+25%）
-                    float eraLifeRegenBonus = GeneEnergyCalculator.GetEraLifeRegenBonus();
                     // 神创基因治疗加成：独立百分比乘（影响持续生命恢复）
-                    float divineHeal = GeneEnergyCalculator.GetDivineHealBonus(actor);
+				float divineHeal = GeneEnergyCalculator.GetDivineHealBonus(actor);
                     // 总恢复速度 = 基础速度 × (1 + GE加成 + 纪元加成 + 神创治疗加成)
-                    float totalRegenRate = regenRate * (1f + geLifeRegenBonus + eraLifeRegenBonus + divineHeal);
+                    float totalRegenRate = regenRate * (1f + geLifeRegenBonus + eraLifeRegenBonusHoisted + divineHeal);
 
                     // 使用标准方法获取当前血量和最大血量
                     // 注意：当前血量存储在 actor.data.health（int类型），不是 actor.hp 字段
