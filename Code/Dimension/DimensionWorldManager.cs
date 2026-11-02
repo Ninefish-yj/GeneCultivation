@@ -27,9 +27,88 @@ namespace Code.Dimension
         // v0.18.84 统一目录：并入主模组 GeneCultivation/Dim（旧 GenCultivationDim 自动迁移）
         private static string SaveRoot => Path.Combine(Application.persistentDataPath, "GeneCultivation", "Dim");
         private static string OldSaveRoot => Path.Combine(Application.persistentDataPath, "GenCultivationDim");
-        private static string MainBackupDir => Path.Combine(SaveRoot, "main_backup");
-        private static string SpaceDir => Path.Combine(SaveRoot, "dim_space");
-        private static string StateFile => Path.Combine(SaveRoot, "dim_state.txt");
+
+        // v0.26.108：维度空间**随主存档隔离**——原来 dim_space / main_backup / state 是全局共享，
+        // 换主存档仍会读到同一份维度空间（等于"跨存档"），与世界切换语义冲突。
+        // 现在按主存档路径派生一个 key，各自一套目录：
+        //   GeneCultivation/Dim/dim_<saveKey>/space      维度空间地图
+        //   GeneCultivation/Dim/dim_<saveKey>/main_backup 主世界备份
+        //   GeneCultivation/Dim/dim_<saveKey>/state.txt  是否处于空间
+        private static string _saveKey = "default";
+        private static string SaveKey => string.IsNullOrEmpty(_saveKey) ? "default" : _saveKey;
+        private static string SaveDir => Path.Combine(SaveRoot, "dim_" + SaveKey);
+        private static string MainBackupDir => Path.Combine(SaveDir, "main_backup");
+        private static string SpaceDir => Path.Combine(SaveDir, "space");
+        private static string StateFile => Path.Combine(SaveDir, "state.txt");
+        /// <summary>维度元数据文件（等级/能量/主人/封禁/倍率），随主存档（v0.26.108）</summary>
+        public static string MetaFilePath => Path.Combine(SaveDir, "meta.json");
+
+        /// <summary>主存档路径 → 目录 key（只保留安全字符，稳定可复现）</summary>
+        private static string ComputeSaveKey(string pSavePath)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(pSavePath)) return "default";
+                string name = Path.GetFileName(pSavePath.TrimEnd('\\', '/'));
+                if (string.IsNullOrEmpty(name)) name = pSavePath;
+                var sb = new System.Text.StringBuilder();
+                foreach (char c in name)
+                {
+                    if (char.IsLetterOrDigit(c) || c == '_' || c == '-') sb.Append(c);
+                    else sb.Append('_');
+                }
+                string key = sb.ToString().Trim('_');
+                if (string.IsNullOrEmpty(key)) key = "default";
+                if (key.Length > 40) key = key.Substring(0, 40);
+                return key;
+            }
+            catch (Exception) { return "default"; }
+        }
+
+        /// <summary>按当前主存档刷新目录 key（世界加载/切换主存档时调用），返回是否发生变更</summary>
+        public static bool RefreshSaveKey()
+        {
+            string path = "";
+            try { path = SaveManager.currentSavePath ?? ""; } catch (Exception) { }
+            if (IsInDimensionWorld)
+            {
+                // 空间地图的 currentSavePath 是 SpaceDir，不能用它推 key
+                path = _originalSavePath;
+            }
+            string key = ComputeSaveKey(path);
+            bool changed = key != _saveKey;
+            _saveKey = key;
+            if (!string.IsNullOrEmpty(path) && !IsInDimensionWorld) _originalSavePath = path;
+            return changed;
+        }
+
+        /// <summary>把历史共享目录（dim_space / main_backup / dim_state.txt）迁移到当前主存档的子目录</summary>
+        private static void MigrateLegacySharedDir()
+        {
+            try
+            {
+                string legacySpace = Path.Combine(SaveRoot, "dim_space");
+                string legacyBackup = Path.Combine(SaveRoot, "main_backup");
+                string legacyState = Path.Combine(SaveRoot, "dim_state.txt");
+                if (!Directory.Exists(SaveDir)) Directory.CreateDirectory(SaveDir);
+
+                if (Directory.Exists(legacySpace) && !Directory.Exists(SpaceDir))
+                {
+                    Directory.Move(legacySpace, SpaceDir);
+                    DSDebug.Verbose("[维度空间] 旧共享空间存档已并入当前主存档: " + SpaceDir);
+                }
+                if (Directory.Exists(legacyBackup) && !Directory.Exists(MainBackupDir))
+                {
+                    Directory.Move(legacyBackup, MainBackupDir);
+                }
+                if (File.Exists(legacyState) && !File.Exists(StateFile))
+                {
+                    File.Copy(legacyState, StateFile, true);
+                    File.Delete(legacyState);
+                }
+            }
+            catch (Exception e) { DSDebug.Verbose("[维度空间] 旧目录迁移跳过: " + e.Message); }
+        }
 
         private static bool _initialized = false;
 
@@ -77,6 +156,10 @@ namespace Code.Dimension
                     _originalSavePath = SaveManager.currentSavePath ?? "";
                 }
                 catch (Exception) { _originalSavePath = ""; }
+                // v0.26.108：按主存档派生目录 key，并把旧的共享目录并入当前主存档
+                RefreshSaveKey();
+                MigrateLegacySharedDir();
+                try { if (!Directory.Exists(SaveDir)) Directory.CreateDirectory(SaveDir); } catch (Exception) { }
                 _initialized = true;
                 DSDebug.Verbose("[维度空间] 多世界切换系统初始化完成: " + SaveRoot);
             }
@@ -180,6 +263,7 @@ namespace Code.Dimension
                 }
 
                 // ④ 状态切换
+                try { DimensionRealmManager.SaveMetaToDisk(); } catch (Exception) { }   // v0.26.108：进空间前落盘
                 IsInDimensionWorld = true;
                 try { SaveManager.currentSavePath = SpaceDir; } catch (Exception) { }
                 WriteState(true);
@@ -209,6 +293,7 @@ namespace Code.Dimension
 
             try
             {
+                try { DimensionRealmManager.SaveMetaToDisk(); } catch (Exception) { }   // v0.26.108：离开前落盘元数据
                 // ① 保存空间地图（化身与空间数据持久化，供下次进入）
                 bool saved = SaveWorldTo(SpaceDir);
                 if (!saved)

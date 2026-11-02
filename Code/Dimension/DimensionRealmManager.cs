@@ -1,6 +1,7 @@
 // ============================================================
 
 using System;
+using System.IO;
 using System.Linq;
 using System.Collections.Generic;
 using Code.UI;
@@ -50,6 +51,68 @@ namespace Code.Dimension
         private const float ENERGY_ACCEL_COST = 50f;      // 修炼加速每人每年消耗
         private const float ENERGY_OWNER_BONUS = 500f;    // 主宰每年额外注入
 
+        // ============================================================
+        // v0.26.108：维度空间元数据（等级/能量/主人/封禁/倍率）随主存档持久化
+        // 以前只存在内存，重开游戏空间等级会掉回 1；现在写 <主存档>/dim_<key>/meta.json
+        // ============================================================
+        [Serializable]
+        private class RealmMeta
+        {
+            public int Level;
+            public float Energy;
+            public int Size;
+            public long OwnerId;
+            public string OwnerName;
+            public List<long> Banned;
+            public float Bonus;
+        }
+
+
+        /// <summary>读取当前主存档的维度元数据（文件不存在返回 null）</summary>
+        public static void LoadMetaFromDisk()
+        {
+            try
+            {
+                string path = DimensionWorldManager.MetaFilePath;
+                if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
+                string json = File.ReadAllText(path);
+                var meta = Newtonsoft.Json.JsonConvert.DeserializeObject<RealmMeta>(json);
+                if (meta == null) return;
+                _realmLevel = Mathf.Max(1, meta.Level);
+                _realmEnergy = Mathf.Max(0f, meta.Energy);
+                _realmSize = meta.Size > 0 ? meta.Size : _realmSize;
+                _ownerId = meta.OwnerId;
+                _ownerName = meta.OwnerName ?? "";
+                _cultivationBonus = Mathf.Clamp(meta.Bonus <= 0f ? CULTIVATION_BONUS : meta.Bonus, 0.5f, 3f);
+                _bannedIds.Clear();
+                if (meta.Banned != null) foreach (long id in meta.Banned) _bannedIds.Add(id);
+                DSDebug.Verbose($"[维度空间] 元数据已载入: Lv.{_realmLevel} 能量 {_realmEnergy:F0} 主人 {_ownerName}");
+            }
+            catch (Exception e) { DSDebug.Verbose("[维度空间] 元数据载入跳过: " + e.Message); }
+        }
+
+        /// <summary>把当前维度元数据写到当前主存档目录</summary>
+        public static void SaveMetaToDisk()
+        {
+            try
+            {
+                string path = DimensionWorldManager.MetaFilePath;
+                if (string.IsNullOrEmpty(path)) return;
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                var meta = new RealmMeta
+                {
+                    Level = _realmLevel,
+                    Energy = _realmEnergy,
+                    Size = _realmSize,
+                    OwnerId = _ownerId,
+                    OwnerName = _ownerName,
+                    Banned = new List<long>(_bannedIds),
+                    Bonus = _cultivationBonus
+                };
+                File.WriteAllText(path, Newtonsoft.Json.JsonConvert.SerializeObject(meta, Newtonsoft.Json.Formatting.Indented));
+            }
+            catch (Exception e) { DSDebug.Verbose("[维度空间] 元数据保存跳过: " + e.Message); }
+        }
         /// <summary>初始化维度空间</summary>
         public static void Init()
         {

@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.107**
+- 当前版本：**v0.26.108**
 
 ---
 
@@ -195,6 +195,20 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.26.108 — 维度空间的目录改回「随主存档」，不再全局共享
+
+- **问题**：维度空间是"世界切换"（主世界 ↔ 空间地图），本质属于当前存档；但存储布局是全局共享的：
+  `GeneCultivation/Dim/dim_space`、`Dim/main_backup`、`Dim/dim_state.txt` 只有一份 → 换主存档仍会读到同一份空间，
+  等于"维度空间跨存档"，与世界切换语义冲突；而且等级/能量/主人只存在内存，重开游戏掉回 Lv.1
+- **改法**
+  1. 目录按主存档派生 key（`SaveManager.currentSavePath` 清洗成安全名）隔离：
+     `Dim/dim_<saveKey>/space`、`dim_<saveKey>/main_backup`、`dim_<saveKey>/state.txt`、`dim_<saveKey>/meta.json`
+  2. `RefreshSaveKey()` 挂在 `OnWorldLoaded`：换主存档自动切到对应子目录；处于空间视角时用记录的原始存档路径推算
+  3. **旧数据迁移**：首次运行时若发现旧的 `dim_space / main_backup / dim_state.txt`，整目录并入当前主存档（`MigrateLegacySharedDir`）
+  4. 新增 `meta.json` 持久化维度元数据（等级/能量/大小/主人 id+名/封禁名单/修炼倍率），进空间与离开空间各落盘一次；`DimensionRealmManager.Init` 读回
+- 结果：A 存档的维度空间与 B 存档**互不可见**；同一存档重开游戏等级/能量/封禁不再丢失
+- `dotnet build`：**2 警告（基线）/ 0 错误**
+
 ### v0.26.107 — 超神（13 阶）突破时**自动移入圣所**（可配置）
 
 - **需求**：圣所之前只能手动移入，突破到超神的单位不会自动进去

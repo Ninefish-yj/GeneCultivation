@@ -287,6 +287,8 @@ namespace Code
             // 重置纪元（每个新世界从第1纪元开始）
             Realm.RealmJudge.ResetEras();
             SectManager.Init();
+        // v0.26.108：维度空间目录随主存档——换主存档时切到对应子目录（并迁移旧共享目录）
+        try { Code.Dimension.DimensionWorldManager.RefreshSaveKey(); } catch { }
             DisasterManager.Init();
             Code.Dimension.DimensionRealmManager.Init();
             // 读档后重建维度居民列表（Init的_initialized防重会跳过，必须显式重建，
