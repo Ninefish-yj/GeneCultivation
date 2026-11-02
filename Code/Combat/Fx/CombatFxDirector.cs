@@ -277,6 +277,102 @@ namespace Code.Combat.Fx
             }
         }
 
+        // ----------------------------------------- 残影/速度线（v0.27.26 借鉴战斗之神）--
+
+        /// <summary>取单位当前渲染精灵（自定义渲染/预制体单位返回 null 静默跳过）。</summary>
+        private static Sprite UnitSprite(Actor a)
+        {
+            try
+            {
+                if (a == null || a.asset == null) return null;
+                if (a.asset.ignore_generic_render || a.asset.has_avatar_prefab) return null;
+                Sprite s = a.hasColoredSprite() ? a.getLastColoredSprite() : null;
+                if (s == null) s = a.calculateMainSprite();
+                return s;
+            }
+            catch { return null; }
+        }
+
+        /// <summary>单位剪影残影（借鉴战斗之神 Ghost/Afterimage）：单位当前精灵做半透明淡出幻影。
+        /// 与 DashStrike 的光点拖影不同——这是"单位本体形状"的残影，突进/闪现最出效果。</summary>
+        public static void Afterimage(Actor a, Vector2 pos, float alpha, float life, Color tint)
+        {
+            try
+            {
+                if (a == null || a.asset == null) return;
+                if (!CanFull(pos)) return;
+                EnsureArt();
+                Sprite s = UnitSprite(a);
+                if (s == null) return;
+                float ppu = s.pixelsPerUnit > 1f ? s.pixelsPerUnit : 100f;
+                float px = 1f / ppu;
+                float scale = Mathf.Max(0.3f, (float)a.asset.actor_size / 13f);   // 与 AbilityFx 同口径
+                pos.y += 0.17f;                                                     // 身体中心对齐
+                var p = CombatFxCore.Spawn(s, pos, px, life, FxLayer.Behind, 3);
+                if (p == null) return;
+                p.Color(new Color(tint.r, tint.g, tint.b, alpha), new Color(tint.r, tint.g, tint.b, 0f));
+                p.Sized(scale, scale);
+            }
+            catch (Exception e)
+            {
+                Code.Core.DSDebug.Verbose("[CombatFx] Afterimage: " + e.Message);
+            }
+        }
+
+        /// <summary>位移残影链：沿路径撒 count 个残影（近实远虚），突进/闪现类招式的"掠过感"。</summary>
+        public static void AfterimageTrail(Actor a, Vector2 from, Vector2 to, int count, float alpha, Color tint)
+        {
+            try
+            {
+                if (a == null || count <= 0) return;
+                float dist = Vector2.Distance(from, to);
+                if (dist < 0.35f) return;
+                int n = Mathf.Min(count, 5);
+                for (int i = 0; i < n; i++)
+                {
+                    float t = 1f - (float)i / n;
+                    Vector2 p = Vector2.Lerp(from, to, t);
+                    Afterimage(a, p, alpha * (0.22f + 0.78f * t), 0.3f + 0.18f * t, tint);
+                }
+            }
+            catch (Exception e)
+            {
+                Code.Core.DSDebug.Verbose("[CombatFx] AfterimageTrail: " + e.Message);
+            }
+        }
+
+        /// <summary>速度线（借鉴战斗之神 CineKit.SpeedLines）：沿打击方向拉出细长光线并反向掠动，冲击速度感。
+        /// White 1×1 拉伸 + YRatio 压扁成细条，Rot 定向，Moving 反向制造"高速掠过"。</summary>
+        public static void SpeedLines(Vector2 center, Vector2 dir, int n, float life, Color c)
+        {
+            try
+            {
+                if (n <= 0) return;
+                if (!CanFull(center)) return;
+                EnsureArt();
+                Vector2 d = dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector2.right;
+                Vector2 side = new Vector2(-d.y, d.x);
+                float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg - 90f;
+                int count = Mathf.Min(n, 10);
+                for (int i = 0; i < count; i++)
+                {
+                    float off = ((i / (float)count) - 0.5f) * 0.5f;   // 垂直方向散布（世界单位）
+                    Vector2 p0 = center + side * off - d * UnityEngine.Random.Range(0f, 0.45f);
+                    var ln = CombatFxCore.Spawn(CombatFxArt.White, p0, 1f, life * UnityEngine.Random.Range(0.7f, 1.1f), FxLayer.Over, 4);
+                    if (ln == null) continue;
+                    ln.Color(c, new Color(c.r, c.g, c.b, 0f));
+                    ln.Sized(0.55f + UnityEngine.Random.Range(0f, 0.3f), 0.1f);   // X 长度 0.55~0.85 世界单位
+                    ln.YRatio = 0.16f;                                             // Y 压扁成细条
+                    ln.Rot = ang;
+                    ln.Moving(-d * (6f + UnityEngine.Random.Range(0f, 3f)), 0f, 2.5f, 0f);  // 朝反向掠过
+                }
+            }
+            catch (Exception e)
+            {
+                Code.Core.DSDebug.Verbose("[CombatFx] SpeedLines: " + e.Message);
+            }
+        }
+
         // ----------------------------------------------------- 御剑剑气斩（v0.18.70）--
 
         /// <summary>
