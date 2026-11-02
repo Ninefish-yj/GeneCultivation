@@ -3140,5 +3140,6 @@
   "pool_death_desc": "「{0}」 has fallen. Its name is recorded in the reincarnation pool and may answer when its name is chanted.",
   "dim_window_cultivation_buff_v2": "Realm level Lv.{0} - cultivation x{1} (ruler multiplier and level bonus merged)",
   "dim_window_turbulence_desc_v2": "Turbulence decays during the annual settlement (already merged, no double decay)",
-  "dim_window_biome": "Dimension biome: Singularity Swamp"
+  "dim_window_biome": "Dimension biome: Singularity Swamp",
+  "dim_window_add_inhabitant": "Add to Dimension"
 }

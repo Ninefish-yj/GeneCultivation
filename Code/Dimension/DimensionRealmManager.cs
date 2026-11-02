@@ -138,7 +138,7 @@ namespace Code.Dimension
             // v0.26.92：主世界视角不清空列表——之前 `!IsInDimensionWorld → Clear+return` 导致
             // 放进空间的单位在主世界打开窗口时永远空态（"看不见、放不出"）。现改为：
             // 空间地图时按地图实况重建刷新；主世界时保留最近快照。
-            if (!DimensionWorldManager.IsInDimensionWorld) return;
+            // v0.27.0：世界切换已移除——主世界内按"空间成员"重建列表
             _inhabitants.Clear();
             try
             {

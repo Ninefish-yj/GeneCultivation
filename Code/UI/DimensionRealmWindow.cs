@@ -593,18 +593,8 @@ namespace Code.UI
 						// v0.26.119：**已在空间视角里**点「进入」时只登记为居民，不再切世界——
 						// 原来这里调 ToggleDimension 会把玩家送回主世界，新登记的单位与主世界对不上，
 						// 表现就是"塞进空间的单位被吞掉"
-						try
-						{
-							if (Code.Dimension.DimensionWorldManager.IsInDimensionWorld)
-							{
-								Code.Dimension.DimensionRealmManager.MarkInhabitant(actor);
-							}
-							else
-							{
-								DimensionRealmManager.ToggleDimension(actor);
-							}
-						}
-						catch (Exception) { }
+						// v0.27.0：世界切换已移除——这里只切换"空间成员"身份
+						try { DimensionRealmManager.ToggleDimension(actor); } catch (Exception) { }
 						_lastActionStamp++;
 						_lastActionTime = Time.time;
 						_lastActionText = Code.Realm.TitleSuffixManager.GetBaseName(actor);
@@ -842,44 +832,34 @@ namespace Code.UI
             }
             GUILayout.EndVertical();
 
-            bool inDimension = DimensionWorldManager.IsInDimensionWorld;
-            // v0.26.105：按钮文案按"选中单位是否已在空间内"决定——原来只看"是否在维度世界视角"，
-            // 已放进空间的单位还会显示「进入维度空间」，点下去等于再次切换，状态与文案对不上
+            // v0.27.0：世界切换已移除——按钮改为「纳为空间成员 / 移出空间」+「关闭」
             bool selectedInside = _selectedActor != null && DimensionRealmManager.IsInDimension(_selectedActor);
-            string btnText = inDimension
-                ? UILocalization.Get("dim_window_exit_space")
-                : UILocalization.Get("dim_window_enter_space");   // v0.26.130：不在空间地图就永远是「进入维度空间」
-            if (true)   // v0.26.127：没选单位也能进/出维度空间（空地图可参观）
+            string btnText = _selectedActor == null
+                ? UILocalization.Get("dim_window_please_select")
+                : (selectedInside ? UILocalization.Get("dim_window_remove_inhabitant") : UILocalization.Get("dim_window_add_inhabitant"));
+            float mainBtnH = IsPortrait
+                ? Mathf.Max(46f, Code.Core.GeneCultivationConfig.ScaleFont(30))
+                : Code.Core.GeneCultivationConfig.ScaleFont(30);
+            float mainBtnW = IsPortrait
+                ? Mathf.Clamp(Code.Core.GeneCultivationConfig.ScaleFont(160), 160f, Screen.width * 0.5f)
+                : Code.Core.GeneCultivationConfig.ScaleFont(160);
+            if (_selectedActor != null && IsActorUsable(_selectedActor))
             {
-                // v0.26.84：宽度按字号放大（7字按钮5倍字号约525px，留padding余量），行高固定，文字不挤压
-                // v0.26.87：竖屏触控——高度 ≥46px、宽度不超半屏，手指友好
-                float mainBtnH = IsPortrait
-                    ? Mathf.Max(46f, Code.Core.GeneCultivationConfig.ScaleFont(30))
-                    : Code.Core.GeneCultivationConfig.ScaleFont(30);
-                float mainBtnW = IsPortrait
-                    ? Mathf.Clamp(Code.Core.GeneCultivationConfig.ScaleFont(160), 160f, Screen.width * 0.5f)
-                    : Code.Core.GeneCultivationConfig.ScaleFont(160);
-                if (GUILayout.Button(btnText, _funcBtnStyle,
-                    GUILayout.Width(mainBtnW),
-                    GUILayout.Height(mainBtnH), GUILayout.ExpandHeight(false)))
+                if (GUILayout.Button(btnText, _funcBtnStyle, GUILayout.Width(mainBtnW), GUILayout.Height(mainBtnH), GUILayout.ExpandHeight(false)))
                 {
-                    if (_selectedActor != null) DimensionRealmManager.ToggleDimension(_selectedActor);
-                else Code.Dimension.DimensionWorldManager.TryEnterDimensionWorld(null);
+                    DimensionRealmManager.ToggleDimension(_selectedActor);
                     _lastActionStamp++;
                     _lastActionTime = Time.time;
                     _lastActionText = btnText;
-                    try { Code.Core.DSNotificationManager.NotifyInfo(UILocalization.Get("dim_window_toggle_done") + btnText); }
-                    catch (Exception) { }
+                    try { Code.Core.DSNotificationManager.NotifyInfo(btnText + "：「" + Code.Realm.TitleSuffixManager.GetBaseName(_selectedActor) + "」"); } catch (Exception) { }
                 }
             }
             else
             {
                 GUI.color = new Color(0.5f, 0.55f, 0.65f);
-                GUILayout.Label(btnText, DSGUIStylePool.Label(15, FontStyle.Bold, true, TextAnchor.MiddleCenter),
-                    GUILayout.Width(Code.Core.GeneCultivationConfig.ScaleFont(110)));
+                GUILayout.Label(btnText, DSGUIStylePool.Label(15, FontStyle.Bold, true, TextAnchor.MiddleCenter), GUILayout.Width(Code.Core.GeneCultivationConfig.ScaleFont(160)));
                 GUI.color = Color.white;
             }
-            GUILayout.EndHorizontal();
             GUILayout.EndVertical();
         }
 

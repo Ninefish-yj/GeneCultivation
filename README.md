@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.131**
+- 当前版本：**v0.27.0**
 
 ---
 
@@ -195,6 +195,15 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.27.0 — 移除维度空间「世界切换」，改回原地位面增益（清理残留）
+
+- **删除**：双地图切换、主世界备份、空间地图生成/模板（WorldTemplates/）、化身重建、星空/奇点沼泽地形处理、space/ 目录依赖、延迟存档钩子
+- DimensionWorldManager 缩成兼容壳：IsInDimensionWorld 恒 false、进入/返回接口只提示不再切图、只保留造陆技能用地皮解析
+- 维度空间回到「位面增益场」：MarkInhabitant 登记为**空间成员**即享受增益（修炼倍率、失控消解、能量经济）
+- 面板底部按钮重新设计：**「纳为空间成员」/「移出空间」**（当前选中单位），没选中时灰色提示；不再有进入/退出地图
+- per-row「进入」按钮同样改为切换成员身份
+- dotnet build：0 错误
+
 ### v0.26.131 — 没选单位时不再弹「需要真神级以上」
 
 - 之前空进入被境界门槛拦住：ctor==null → GetRealmTier 返回 0 → 弹「无法进入」
