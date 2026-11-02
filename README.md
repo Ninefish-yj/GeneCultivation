@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.27.5**
+- 当前版本：**v0.27.6**
 
 ---
 
@@ -195,6 +195,12 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.27.6 — 「移出」也改成一次点击
+
+- 空间内单位列表：**点行即移出**（原来只选中，还要再点「移出空间」）
+- 移出后自动清空选中、给 ✓ 反馈与顶部提示；右侧「移出空间」小按钮保留
+- dotnet build：0 错误
+
 ### v0.27.5 — 维度面板布局修整 + 行点击一次生效
 
 - 窄屏（Screen.width < 980）与竖屏一律走**纵向三段**，不再三栏互相挤压
