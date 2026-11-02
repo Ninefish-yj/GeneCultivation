@@ -76,10 +76,14 @@ namespace Code.Dimension
                 foreach (Actor actor in World.world.units.units_only_alive)
                 {
                     if (actor == null || !actor.isAlive()) continue;
-                    if (CultivationData.IsInDimensionSpace(actor))
+                    try
                     {
-                        AddInhabitant(actor);
+                        if (CultivationData.IsInDimensionSpace(actor))
+                        {
+                            AddInhabitant(actor);
+                        }
                     }
+                    catch { /* 跳过世界切换中半销毁的单位，不中断整个重建 */ }
                 }
             }
             catch (Exception e)
@@ -515,7 +519,9 @@ namespace Code.Dimension
 
         public static bool IsOwner(Actor actor)
         {
-            return actor != null && actor.getID() == _ownerId;
+            // 世界切换/卸载中 actor 可能非空但内部 data 已销毁，getID() 会 NRE——包 try 兜底，不中断 UI 绘制
+            try { return actor != null && actor.getID() == _ownerId; }
+            catch { return false; }
         }
 
         /// <summary>主宰封禁单位（逐出空间并禁止再入）</summary>
