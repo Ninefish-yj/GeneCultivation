@@ -513,23 +513,28 @@ namespace Code.UI
         /// <summary>竖屏两段式布局：上区固定高（左栏信息 + 中央星图），下区功能卡全宽纵向滚动，底部状态栏</summary>
         private void DrawPortraitFlow()
         {
-            float topH = Mathf.Max(180f, (Screen.height - 16f) * 0.52f);
-            float leftW = Mathf.Clamp(Screen.width * 0.30f, 200f, 300f);
+            // v0.27.1：手机竖屏改为**纵向三段**——信息(30%) → 星图(35%) → 功能(35%) → 底栏
+            float total = Screen.height - 16f;
+            float infoH = Mathf.Clamp(total * 0.30f, 150f, total * 0.40f);
 
-            GUILayout.BeginArea(new Rect(8f, 8f, Screen.width - 16f, Screen.height - 16f));
+            GUILayout.BeginArea(new Rect(8f, 8f, Screen.width - 16f, total));
             GUILayout.BeginVertical();
-            GUILayout.BeginHorizontal(GUILayout.Height(topH));
-            DrawLeftFlow(leftW);
+            GUILayout.BeginVertical(GUILayout.Height(infoH));
+            DrawLeftFlow(Screen.width - 16f);
+            GUILayout.EndVertical();
+            GUILayout.Space(4f);
+            GUILayout.BeginVertical(GUILayout.ExpandHeight(true));
             DrawCenterFlow();
-            GUILayout.EndHorizontal();
-            GUILayout.Space(6f);
+            GUILayout.EndVertical();
+            GUILayout.Space(4f);
+            GUILayout.BeginVertical(GUILayout.Height(Mathf.Max(160f, total * 0.34f)));
             DrawRightFlow(Screen.width - 16f);
-            GUILayout.Space(6f);
+            GUILayout.EndVertical();
+            GUILayout.Space(4f);
             DrawBottomFlow();
             GUILayout.EndVertical();
             GUILayout.EndArea();
         }
-
         /// <summary>左栏：空间信息 + 可进入/空间内单位列表（纵向滚动）</summary>
         private void DrawLeftFlow(float pWidth)
         {
@@ -584,7 +589,8 @@ namespace Code.UI
 					}
 					GUI.color = Color.white;
 					// v0.26.73：每行直接「进入」——不用先去底部按按钮（v0.26.84：深色按钮样式 + 宽度随字号，放大后文字不溢出；点击提示）
-					if (GUILayout.Button(UILocalization.Get("dim_window_enter_row"), _funcBtnStyle,
+					string _enKey = "en_" + actor.getID();
+					if (GUILayout.Button(Mark(_enKey, UILocalization.Get("dim_window_enter_row")), _funcBtnStyle,
 						GUILayout.Width(enterW),
 						GUILayout.Height(rowH), GUILayout.ExpandWidth(false)))
 					{
@@ -598,6 +604,7 @@ namespace Code.UI
 						_lastActionStamp++;
 						_lastActionTime = Time.time;
 						_lastActionText = Code.Realm.TitleSuffixManager.GetBaseName(actor);
+						Pulse(_enKey);
 						try { Code.Core.DSNotificationManager.NotifyInfo(UILocalization.Get("dim_window_enter_done") + "「" + Code.Realm.TitleSuffixManager.GetBaseName(actor) + "」"); }
 						catch (Exception) { }
 					}
@@ -623,7 +630,8 @@ namespace Code.UI
                         _selectedActor = SystemManagerExtensions.FindActorById(inhabitant.ActorId);
                     }
                     GUI.color = new Color(0.85f, 0.55f, 0.55f);
-                    if (GUILayout.Button(UILocalization.Get("dim_window_remove_inhabitant"),
+                    string _rmKey = "rm_" + inhabitant.ActorId;
+            if (GUILayout.Button(Mark(_rmKey, UILocalization.Get("dim_window_remove_inhabitant")),
                         DSGUIStylePool.Label(12, FontStyle.Normal, true),
                         GUILayout.Width(Mathf.Max(58f, Code.Core.GeneCultivationConfig.ScaleFont(58))),
                         GUILayout.Height(Mathf.Max(30f, Code.Core.GeneCultivationConfig.ScaleFont(30)))))
@@ -635,6 +643,7 @@ namespace Code.UI
                             _lastActionStamp++;
                             _lastActionTime = Time.time;
                             _lastActionText = UILocalization.Get("dim_window_remove_inhabitant");
+                        Pulse(_rmKey);
                             try { Code.Core.DSNotificationManager.NotifyInfo(UILocalization.Get("dim_window_remove_done") + inhabitant.ActorName); }
                             catch (Exception) { }
                         }
@@ -794,6 +803,13 @@ namespace Code.UI
             GUILayout.EndVertical();
         }
 
+        private static string _fbKey = "";
+        private static float _fbTime = -99f;
+        /// <summary>v0.27.1：按钮即时反馈（点过 1.2 秒内在按钮上显示 ✓）</summary>
+        private static void Pulse(string pKey) { _fbKey = pKey; _fbTime = Time.time; }
+        private static bool Fresh(string pKey) { return _fbKey == pKey && Time.time - _fbTime < 1.2f; }
+        private static string Mark(string pKey, string pText) { return Fresh(pKey) ? "✓ " + pText : pText; }
+
         /// <summary>v0.26.119：Actor 是否仍可用（世界切换后 Unity 对象可能已销毁，getName 会 NRE）</summary>
         private static bool IsActorUsable(Actor pActor)
         {
@@ -845,9 +861,12 @@ namespace Code.UI
                 : Code.Core.GeneCultivationConfig.ScaleFont(160);
             if (_selectedActor != null && IsActorUsable(_selectedActor))
             {
-                if (GUILayout.Button(btnText, _funcBtnStyle, GUILayout.Width(mainBtnW), GUILayout.Height(mainBtnH), GUILayout.ExpandHeight(false)))
+                if (GUILayout.Button(Mark(btnText, btnText), _funcBtnStyle, GUILayout.Width(mainBtnW), GUILayout.Height(mainBtnH), GUILayout.ExpandHeight(false)))
                 {
-                    DimensionRealmManager.ToggleDimension(_selectedActor);
+                    Actor target = _selectedInhabitantId > 0 ? SystemManagerExtensions.FindActorById(_selectedInhabitantId) : null;
+                    if (target == null || !IsActorUsable(target)) target = _selectedActor;
+                    if (target != null) DimensionRealmManager.ToggleDimension(target);
+                    Pulse(btnText);
                     _lastActionStamp++;
                     _lastActionTime = Time.time;
                     _lastActionText = btnText;
@@ -929,8 +948,10 @@ namespace Code.UI
             float realmSize = Mathf.Max(1f, DimensionRealmManager.GetRealmSize());
             foreach (var inhabitant in DimensionRealmManager.GetAllInhabitants())
             {
-                Rect r = CanvasUnitRect(inhabitant, _lastCanvasRect, realmSize);
-                if (r.Contains(p)) return inhabitant.ActorId;
+                    // v0.27.1：手机点选加吸附——命中矩形外扩 12px，取最近的单位
+                    Rect r = CanvasUnitRect(inhabitant, _lastCanvasRect, realmSize);
+                    Rect rBig = new Rect(r.x - 12f, r.y - 12f, r.width + 24f, r.height + 24f);
+                    if (rBig.Contains(p)) return inhabitant.ActorId;
             }
             return -1;
         }

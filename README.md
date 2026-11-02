@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.27.0**
+- 当前版本：**v0.27.1**
 
 ---
 
@@ -195,6 +195,14 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.27.1 — 手机适配（竖屏纵向三段）+ 按钮即时反馈 + 修重复「移出空间」
+
+- 竖屏不再「左信息+中星图」横排挤压：改为**纵向三段** 信息(30%) → 星图(35%) → 功能(34%) → 底栏，全宽
+- 画布点选加 **12px 吸附**（手指点偏也能选中最近单位）
+- 新增按钮反馈助手 Pulse/Fresh/Mark：点过的按钮 1.2 秒内显示 ✓ ，底栏与行内按钮都生效
+- 重复「移出空间」：底栏按钮改为**按 _selectedInhabitantId 找目标**（原来用 _selectedActor，列表重建后引用失效 → 点了没反应），与行内按钮走同一条 ToggleDimension/Unregister 路径
+- dotnet build：0 错误
+
 ### v0.27.0 — 移除维度空间「世界切换」，改回原地位面增益（清理残留）
 
 - **删除**：双地图切换、主世界备份、空间地图生成/模板（WorldTemplates/）、化身重建、星空/奇点沼泽地形处理、space/ 目录依赖、延迟存档钩子
