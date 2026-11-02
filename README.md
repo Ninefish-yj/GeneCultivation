@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.104**
+- 当前版本：**v0.26.105**
 
 ---
 
@@ -195,6 +195,18 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.26.105 — 维度空间「功能卡不能点」修复（动作卡被当成常驻卡）
+
+- **现象**（截图）：选中单位后，`空间升级 / 能量充能 / 创造能量生命体 / 封禁居民` 卡片下方没有「执行」按钮，而是显示
+  `常驻 · 未生效（需选中空间内单位）`；只有「修炼倍率调控」能点
+- **根因**：`DrawFunctionCardFlow(title, desc, isActive, onClick, pPassive, pNeedSelection)` 合并后，
+  这四张**动作卡**的调用把第 5 个参数写成了 `true`（本意是"需要选中"），于是被渲染成常驻卡分支，按钮永远不出现
+- **修法**
+  1. 四张动作卡改为 `false, true`：`pPassive=false`（渲染执行按钮）+ `pNeedSelection=true`（未选中时给提示）
+  2. 底部主按钮文案按"选中单位是否已在空间内"决定：已在空间内显示「移出空间」，不再错误地显示「进入维度空间」
+- 现在选中单位后：升级 / 充能 / 创造生命 / 封禁 都有可点按钮，点了未选中会给提示
+- `dotnet build`：**2 警告（基线）/ 0 错误**
+
 ### v0.26.104 — 修 `Field 'BaseSimObject:a' inaccessible`（受击压制/副手攻击）+ 超能树不再自动关闭
 
 - **日志（error_2026_11_02_08_47_19）**

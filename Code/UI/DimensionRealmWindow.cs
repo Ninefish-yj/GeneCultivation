@@ -691,26 +691,26 @@ namespace Code.UI
             GUILayout.Space(4f);
             DrawFunctionCardFlow(UILocalization.Get("dim_window_upgrade"),
                 string.Format(UILocalization.Get("dim_window_upgrade_desc"), DimensionRealmManager.GetRealmLevel()), false,
-                () => { if (_selectedActor != null) { DimensionRealmManager.UpgradeRealm(_selectedActor); } }, true);
+                () => { if (_selectedActor != null) { DimensionRealmManager.UpgradeRealm(_selectedActor); } }, false, true);
 
             DrawFunctionCardFlow(UILocalization.Get("dim_window_charge"),
                 string.Format(UILocalization.Get("dim_window_charge_desc"),
                     _selectedActor != null ? CultivationData.GetEnergy(_selectedActor).ToString("F0") : "0"), false,
-                () => { if (_selectedActor != null) { DimensionRealmManager.ChargeEnergy(_selectedActor); } }, true);
+                () => { if (_selectedActor != null) { DimensionRealmManager.ChargeEnergy(_selectedActor); } }, false, true);
 
             int tier = _selectedActor != null ? CultivationData.GetRealmTier(_selectedActor) : 0;
             if (tier >= 13)
             {
                 DrawFunctionCardFlow(UILocalization.Get("dim_window_create_life"),
                     UILocalization.Get("dim_window_create_life_desc"), false,
-                    () => { if (_selectedActor != null) { DimensionRealmManager.CreateEnergyLifeform(_selectedActor); } }, true);
+                    () => { if (_selectedActor != null) { DimensionRealmManager.CreateEnergyLifeform(_selectedActor); } }, false, true);
             }
 
             if (_selectedActor != null && !DimensionRealmManager.IsOwner(_selectedActor))
             {
                 DrawFunctionCardFlow(UILocalization.Get("dim_window_ban_inhabitant"),
                     UILocalization.Get("dim_window_ban_inhabitant_desc"), false,
-                    () => { if (_selectedActor != null) { DimensionRealmManager.BanSelectedInhabitant(_selectedActor.getID()); } }, true);
+                    () => { if (_selectedActor != null) { DimensionRealmManager.BanSelectedInhabitant(_selectedActor.getID()); } }, false, true);
             }
 
             DrawFunctionCardFlow(UILocalization.Get("dim_window_bonus_tune"),
@@ -811,9 +811,14 @@ namespace Code.UI
             GUILayout.EndVertical();
 
             bool inDimension = DimensionWorldManager.IsInDimensionWorld;
+            // v0.26.105：按钮文案按"选中单位是否已在空间内"决定——原来只看"是否在维度世界视角"，
+            // 已放进空间的单位还会显示「进入维度空间」，点下去等于再次切换，状态与文案对不上
+            bool selectedInside = _selectedActor != null && DimensionRealmManager.IsInDimension(_selectedActor);
             string btnText = inDimension
                 ? UILocalization.Get("dim_window_exit_space")
-                : (_selectedActor != null ? UILocalization.Get("dim_window_enter_space") : UILocalization.Get("dim_window_please_select"));
+                : (selectedInside
+                    ? UILocalization.Get("dim_window_remove_inhabitant")
+                    : (_selectedActor != null ? UILocalization.Get("dim_window_enter_space") : UILocalization.Get("dim_window_please_select")));
             if (inDimension || _selectedActor != null)
             {
                 // v0.26.84：宽度按字号放大（7字按钮5倍字号约525px，留padding余量），行高固定，文字不挤压
