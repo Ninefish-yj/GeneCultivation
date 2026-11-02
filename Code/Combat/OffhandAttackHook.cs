@@ -29,9 +29,9 @@ namespace Code.Combat
             try
             {
                 // AttackData 是 struct，不能与 null 比较（CS0019），以 initiator 判空
-                if (pData.initiator == null || pData.initiator.a == null) return;
+                // v0.26.109：不要再读 initiator.a（internal 字段，运行时会抛 FieldAccessException），统一走 SimObjectAccess
                 Actor attacker = Code.Data.SimObjectAccess.GetActor(pData.initiator);
-                if (!attacker.isAlive()) return;
+                if (attacker == null || !attacker.isAlive()) return;
                 if (pData.target == null) return;
                 OffhandWeaponSystem.TryFireOffhand(attacker, pData.target);
             }
@@ -52,9 +52,9 @@ namespace Code.Combat
             try
             {
                 // AttackData 是 struct，不能与 null 比较（CS0019），以 initiator 判空
-                if (pData.initiator == null || pData.initiator.a == null) return;
+                // v0.26.109：不要再读 initiator.a（internal 字段，运行时会抛 FieldAccessException），统一走 SimObjectAccess
                 Actor attacker = Code.Data.SimObjectAccess.GetActor(pData.initiator);
-                if (!attacker.isAlive()) return;
+                if (attacker == null || !attacker.isAlive()) return;
                 if (pData.target == null) return;
                 OffhandWeaponSystem.TryFireOffhand(attacker, pData.target);
             }

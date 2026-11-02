@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.108**
+- 当前版本：**v0.26.109**
 
 ---
 
@@ -195,6 +195,15 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.26.109 — 修 `OffhandMeleeFireHook` 里的 `BaseSimObject:a` 崩溃（副手补射连带打断攻击链）
+
+- **日志**：`FieldAccessException: Field 'BaseSimObject:a' is inaccessible from method 'Code.Combat.OffhandMeleeFireHook:Postfix (AttackData)'`
+  栈：`Actor.tryToAttack → checkCurrentEnemyTarget → … → OffhandMeleeFireHook.Postfix`
+- **根因**：两个副手补射 hook 在调用反射辅助之前，仍然先写了 `pData.initiator.a == null` 这句判断；
+  而 `BaseSimObject.a` 在运行时是 internal 字段 → 一进 Postfix 就抛异常，攻击链被打断（等于每次近战/远程攻击都报错）
+- **修法**：两个 hook 一律只走 `SimObjectAccess.GetActor(pData.initiator)`，取到之后再判 `attacker == null`，
+  不再触碰 `.a`；全仓再扫一遍 `initiator/target/pAttacker` 的 `.a/.stats/.data` 直读，已无残留
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.108 — 维度空间的目录改回「随主存档」，不再全局共享
 
 - **问题**：维度空间是"世界切换"（主世界 ↔ 空间地图），本质属于当前存档；但存储布局是全局共享的：
