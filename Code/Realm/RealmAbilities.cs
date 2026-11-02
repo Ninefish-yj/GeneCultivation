@@ -175,7 +175,20 @@ namespace Code.Realm
                 Type = AbilityType.Ultimate
             });
 
-            DSDebug.Verbose("境界专属技能初始化完成，共" + _abilitiesById.Count + "个技能");
+                // v0.26.127：主动造陆——创造类超能概念（11 阶起）
+            RegisterAbility(new RealmAbility
+            {
+                RequiredTier = 11,
+                Id = "ds_ability_reshape_land",
+                Name = "造陆·奇点重塑",
+                NameEn = "Land Reshape",
+                Description = "以超能重塑脚下土地：把周围的水面与岩浆抬成陆地（消耗超能能量）",
+                DescriptionEn = "Reshape land around you: raise water and lava into solid ground at the cost of esper energy.",
+                Cooldown = 40f,
+                EnergyCost = 400f,
+                Type = AbilityType.Utility
+            });
+        DSDebug.Verbose("境界专属技能初始化完成，共" + _abilitiesById.Count + "个技能");
         }
 
         private static void RegisterAbility(RealmAbility ability)
@@ -376,6 +389,47 @@ namespace Code.Realm
                 case "ds_ability_dimensional_strike": return 24f;    // 维度打击
                 default: return 15f;                                 // 其他伤害型
             }
+        }
+        /// <summary>
+        /// v0.26.127：造陆——把以 actor 为中心 radius 格内的液体/岩浆/坑抬成陆地。
+        /// 只在"创造类"概念下生效（11 阶起，能量由技能系统扣除）。
+        /// </summary>
+        private static void ReshapeLand(Actor actor)
+        {
+            try
+            {
+                if (actor == null || World.world == null) return;
+                TileType land = Code.Dimension.DimensionWorldManager.ResolveLandTileForAbility();
+                if (land == null) return;
+                int cx = (int)actor.current_position.x;
+                int cy = (int)actor.current_position.y;
+                int radius = 4;
+                int changed = 0;
+                for (int dy = -radius; dy <= radius; dy++)
+                {
+                    for (int dx = -radius; dx <= radius; dx++)
+                    {
+                        if (dx * dx + dy * dy > radius * radius) continue;
+                        WorldTile tile = World.world.GetTileSimple(cx + dx, cy + dy);
+                        if (tile == null) continue;
+                        try
+                        {
+                            bool liquidish = tile.Type != null && tile.Type.liquid;
+                            bool tooLow = tile.Type != null && tile.Type.id != null && tile.Type.id.Contains("pit");
+                            if (!liquidish && !tooLow) continue;
+                            MapAction.terraformMain(tile, land, true);
+                            if (tile.top_type != null) MapAction.removeGreens(tile);
+                            changed++;
+                        }
+                        catch (Exception) { }
+                    }
+                }
+                if (changed > 0)
+                {
+                    try { Code.Core.DSNotificationManager.NotifyInfo($"造陆·奇点重塑：抬升 {changed} 格陆地"); } catch (Exception) { }
+                }
+            }
+            catch (Exception e) { Code.Core.DSDebug.Verbose("[造陆] 失败: " + e.Message); }
         }
         private static void ExecuteAbilityEffect(Actor actor, RealmAbility ability, Actor target)
         {
@@ -586,6 +640,12 @@ namespace Code.Realm
                     break;
 
                 case AbilityType.Utility:
+                // v0.26.127：造陆主动技能
+                if (ability.Id == "ds_ability_reshape_land")
+                {
+                    ReshapeLand(actor);
+                    break;
+                }
                     // 功能型（汲取能量，使用空间分区查询 + 敌友判断）
                     float drained = 0f;
                     try

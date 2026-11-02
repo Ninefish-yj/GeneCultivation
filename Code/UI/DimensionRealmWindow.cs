@@ -851,7 +851,7 @@ namespace Code.UI
                 : (selectedInside
                     ? UILocalization.Get("dim_window_remove_inhabitant")
                     : (_selectedActor != null ? UILocalization.Get("dim_window_enter_space") : UILocalization.Get("dim_window_please_select")));
-            if (inDimension || _selectedActor != null)
+            if (true)   // v0.26.127：没选单位也能进/出维度空间（空地图可参观）
             {
                 // v0.26.84：宽度按字号放大（7字按钮5倍字号约525px，留padding余量），行高固定，文字不挤压
                 // v0.26.87：竖屏触控——高度 ≥46px、宽度不超半屏，手指友好
@@ -865,7 +865,8 @@ namespace Code.UI
                     GUILayout.Width(mainBtnW),
                     GUILayout.Height(mainBtnH), GUILayout.ExpandHeight(false)))
                 {
-                    DimensionRealmManager.ToggleDimension(_selectedActor);
+                    if (_selectedActor != null) DimensionRealmManager.ToggleDimension(_selectedActor);
+                else Code.Dimension.DimensionWorldManager.TryEnterDimensionWorld(null);
                     _lastActionStamp++;
                     _lastActionTime = Time.time;
                     _lastActionText = btnText;

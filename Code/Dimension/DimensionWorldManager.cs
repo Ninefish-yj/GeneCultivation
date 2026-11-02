@@ -65,6 +65,8 @@ namespace Code.Dimension
         /// 模板就是一个存档目录（map.meta + map.wbox + preview），放在 模组目录/WorldTemplates/dim/。
         /// 第一次进空间时把模板拷成该存档的 space/，之后所有存档看到的都是同一张设计好的地图。
         /// </summary>
+        private const string TEMPLATE_VERSION = "3";   // v0.26.127：模板格式/地形版本，变了就重生成
+
         private static string TemplateDir
         {
             get
@@ -123,6 +125,7 @@ namespace Code.Dimension
             {
                 string tpl = TemplateDir;
                 if (string.IsNullOrEmpty(tpl) || !HasSave(tpl)) return false;
+                try { string vp = Path.Combine(tpl, "template.version"); if (!File.Exists(vp) || File.ReadAllText(vp).Trim() != TEMPLATE_VERSION) { DSDebug.Warning("[维度空间] 模板版本过旧，忽略并重新生成"); return false; } } catch (Exception) { return false; }
                 if (HasSave(SpaceDir)) return false;
                 if (!Directory.Exists(SpaceDir)) Directory.CreateDirectory(SpaceDir);
                 foreach (string f in Directory.GetFiles(tpl))
@@ -144,8 +147,14 @@ namespace Code.Dimension
         /// 新生成的空间地图会把整张图地形统一成 swamp_low / swamp_high（原版 swamp 群系地形），
         /// 清掉原生单位与植被，保留中央一块落脚地 → 一眼就能认出"这是维度空间，不是主世界"。
         /// </summary>
+        /// <summary>v0.26.127：给"造陆"技能用——返回一块陆地地皮</summary>
+        public static TileType ResolveLandTileForAbility() => ResolveByProperties(new[] { "swamp" }, new[] { "soil_low", "soil_high", "sand" });
+
         /// <summary>v0.26.126: 按优先级取第一个存在的 tile（虚空观感，优先非液体）</summary>
-        private static TileType ResolveFirstTile(string[] pIds)
+        private static TileType ResolveFirstTile(string[] pIds) => ResolveByIds(pIds);
+
+        /// <summary>按 id 顺序取第一个存在的 tile（找不到返回 null）</summary>
+        private static TileType ResolveByIds(string[] pIds)
         {
             try
             {
@@ -154,10 +163,32 @@ namespace Code.Dimension
                     var tt = AssetManager.tiles.get(id);
                     if (tt != null) return tt;
                 }
-                var fallback = AssetManager.tiles.get("mountains");
-                return fallback ?? AssetManager.tiles.get("soil_high");
             }
-            catch (Exception) { return null; }
+            catch (Exception) { }
+            return null;
+        }
+
+        /// <summary>
+        /// v0.26.127：不靠猜 id——遍历 tile 库按属性挑：
+        /// 陆地 = 非液体且 id 含 swamp/soil；虚空 = 非液体且 id 含 void/space/cosmos/goo，退回 mountains
+        /// </summary>
+        private static TileType ResolveByProperties(string[] pPreferKeys, string[] pFallbackIds, bool pAvoidLiquid = true)
+        {
+            try
+            {
+                foreach (TileType tt in AssetManager.tiles.list)
+                {
+                    if (tt == null) continue;
+                    string id = tt.id ?? "";
+                    if (pAvoidLiquid && tt.liquid) continue;
+                    foreach (string k in pPreferKeys)
+                    {
+                        if (id.IndexOf(k, StringComparison.OrdinalIgnoreCase) >= 0) return tt;
+                    }
+                }
+            }
+            catch (Exception) { }
+            return ResolveByIds(pFallbackIds);
         }
 
         private static void ApplySingularitySwamp()
@@ -165,9 +196,10 @@ namespace Code.Dimension
             try
             {
                 if (World.world == null) return;
-                var swampLow = AssetManager.tiles.get("swamp_low");
-                var swampHigh = AssetManager.tiles.get("swamp_high");
-                if (swampLow == null) { DSDebug.Warning("[维度空间] 找不到 swamp_low，跳过单一群系处理"); return; }
+                var swampLow = ResolveByProperties(new[] { "swamp" }, new[] { "swamp_low", "soil_low" });
+                var swampHigh = ResolveByProperties(new[] { "swamp_high", "swamp" }, new[] { "swamp_high", "soil_high" });
+                if (swampLow == null) { DSDebug.Warning("[维度空间] 找不到沼泽地皮，退回普通陆地"); swampLow = ResolveByProperties(new[] { "soil" }, new[] { "soil_low", "sand" }); }
+                if (swampLow == null) return;
 
                 // 清掉原生单位（生成的新世界会带动物/文明）
                 try
@@ -187,8 +219,8 @@ namespace Code.Dimension
                 float centerR = Mathf.Min(w, h) * 0.18f;
 
                 // v0.26.126: 边界外不是水，而是虚空地形（非液体）
-                var voidLow = ResolveFirstTile(new[] { "void", "void_low", "space", "cosmos", "grey_goo", "mountains" });
-                var voidHigh = ResolveFirstTile(new[] { "void_high", "void", "space_high", "hills" });
+                var voidLow = ResolveByProperties(new[] { "void", "space", "cosmos", "goo" }, new[] { "mountains", "soil_high" });
+                var voidHigh = ResolveByProperties(new[] { "void_high", "void", "hills" }, new[] { "mountains", "soil_high" });
                 if (voidHigh == null) voidHigh = voidLow;
 
                 for (int y = 0; y < h; y++)
@@ -259,6 +291,7 @@ namespace Code.Dimension
                         File.Copy(f, Path.Combine(tpl, name), true);
                     }
                 }
+                try { File.WriteAllText(Path.Combine(tpl, "template.version"), TEMPLATE_VERSION); } catch (Exception) { }
                 DSDebug.Warning("[维度空间] 已把当前维度地图导出为模板（后续存档复用同一张）: " + tpl);
             }
             catch (Exception e) { DSDebug.Verbose("[维度空间] 模板导出跳过: " + e.Message); }
@@ -498,7 +531,8 @@ namespace Code.Dimension
         /// <summary>单位进入维度空间（主地图 → 维度空间地图，所有已登记的空间居民随行）</summary>
         public static bool TryEnterDimensionWorld(Actor actor)
         {
-            if (actor == null || !actor.isAlive()) return false;
+            // v0.26.127：允许无单位进入（维度空间本身就是一张可参观的地图）
+            if (actor != null && !actor.isAlive()) return false;
             Init();
 
             if (IsInDimensionWorld)
