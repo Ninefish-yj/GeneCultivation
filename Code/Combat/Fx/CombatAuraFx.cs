@@ -1,14 +1,14 @@
 // ============================================================
-// 超能辨识光晕（v0.21.19）
-// 解决"战斗挤在一起根本分不清谁是谁"：
-// 给视野内的超能觉醒单位挂一枚跟随光晕（按 MainTag 形态 + 超能专属色），
-// 一眼认出该单位的超能类型/派系——火系=火苗光环、冰系=冰晶光环、雷系=雷光…，
-// 同时兼作"超能单位 vs 原版单位"的视觉区分（路人一眼看出这是超能战斗）。
-//
-// 纯表现层：不改原版行为树/移动/伤害；复用 CombatFxCore 跟随机制
-// （FollowActor 绑定单位、单位死亡自动回收，零手动清理）。
-// 性能：只对视野内单位挂（CombatBrain chunk 扫描复用），单单位一个粒子，
-// 已挂单位跳过（Dictionary 防重复），128 上限防膨胀。
+// 超能外表特效（v0.27.15 重做）
+// 群友（LV69 管理员）反馈"能不能给小人搞一个战斗之神的外表特效啊？
+// 就是那种浮光色，区分一下"——光调头顶光环没意义，要的是"外表特效"：
+// 给视野内的超能觉醒单位挂一套"战斗之神式"常驻外表：
+//  ① 全身浮光膜：覆盖全身的超能形态光膜（帧动画脉动 + 缓转 = 流光感），
+//     颜色 = 超能专属派生色 → 一眼区分派系；
+//  ② 脚下光环：Ground 层反旋细环，站立场辨识；
+//  ③ 头顶星芒：上飘小星点，浮光上涌感。
+// 仍 FollowActor 绑定单位、死亡自动回收；每单位 3 粒子 × 128 上限 = 384 << MaxLive 1500，
+// PerfGovernor 门禁（Minimal 档不挂）控流。纯表现层零素材。
 // ============================================================
 using System.Collections.Generic;
 using UnityEngine;
@@ -21,12 +21,12 @@ namespace Code.Combat.Fx
         private static readonly Dictionary<Actor, bool> _attached = new Dictionary<Actor, bool>();
         private const int MaxAuras = 128;
 
-        /// <summary>给超能单位挂辨识光晕（幂等：已挂跳过；无超能跳过；非活体跳过）</summary>
+        /// <summary>给超能单位挂外表特效（幂等：已挂跳过；无超能跳过；非活体跳过）</summary>
         public static void EnsureAura(Actor actor, PrototypeDef def)
         {
             if (actor == null || !actor.isAlive()) return;
             if (def == null) return;
-            // v0.26.111：常驻光环是最贵的表现层，帧率低（Minimal 档）时直接不挂
+            // v0.26.111：常驻外表特效是最贵的表现层，帧率低（Minimal 档）时直接不挂
             if (!Code.Core.PerfGovernor.ShowUnitAura) return;
             if (_attached.ContainsKey(actor)) return;
             if (_attached.Count >= MaxAuras) return;
@@ -45,22 +45,47 @@ namespace Code.Combat.Fx
                 float px = 1f / frameW;
                 float scale = AbilityFx.UnitScale(actor);
                 Color tint = AbilityFx.DeriveTint(def);
+                var pos = actor.current_position;
 
-                var p = CombatFxCore.Spawn(frames,
-                    actor.current_position + new Vector2(0f, 0.55f * scale),
-                    px, 9999f, FxLayer.Top, 20);
-                if (p == null) return;
-                p.Loop = true;                       // 光晕持续脉动
-                p.FollowActor = actor;               // 跟随单位，死亡自动回收
-                p.FollowOffset = new Vector2(0f, 0.55f * scale);   // 头顶光晕
-                // v0.27.13 炸裂升级：尺寸 0.22→0.32（大 45%），透明度 0.35/0.12→0.55/0.20（更亮更醒目），
-                // 配合 128px 高细节图案（符文环/星芒不再糊），群友反馈"就一圈光圈/没特效"的直接对策。
-                // 仍单粒子 + PerfGovernor 门禁 + 128 上限，性能开销不变。
-                float s = 0.32f * scale;
-                p.Sized(s, s * 0.9f);
-                p.Color(new Color(tint.r, tint.g, tint.b, 0.55f),
-                        new Color(tint.r, tint.g, tint.b, 0.20f));  // 亮而不挡视野
-                p.Spin = 28f;                         // 快转强化"标识感"
+                // 1) 全身浮光膜（战斗之神式外表：覆盖全身的流动光膜，超能专属色）
+                var film = CombatFxCore.Spawn(frames, pos, px, 9999f, FxLayer.Top, 15);
+                if (film != null)
+                {
+                    film.Loop = true;                       // 帧动画持续脉动
+                    film.FollowActor = actor;               // 贴身体跟随，死亡自动回收
+                    film.FollowOffset = Vector2.zero;
+                    film.Sized(scale * 1.2f, scale * 1.2f); // 覆盖全身
+                    film.Color(new Color(tint.r, tint.g, tint.b, 0.20f),
+                               new Color(tint.r, tint.g, tint.b, 0.05f));  // 低透明浮光，不挡视野
+                    film.Spin = 15f;                        // 缓转 = 光在全身流动
+                }
+
+                // 2) 脚下光环（Ground 层反旋细环，站立场辨识）
+                var ring = CombatFxCore.Spawn(frames, pos, px, 9999f, FxLayer.Ground, 12);
+                if (ring != null)
+                {
+                    ring.Loop = true;
+                    ring.FollowActor = actor;
+                    ring.FollowOffset = new Vector2(0f, 0.08f * scale);
+                    ring.Sized(scale * 0.75f, scale * 0.75f);
+                    ring.Color(new Color(tint.r, tint.g, tint.b, 0.30f),
+                               new Color(tint.r, tint.g, tint.b, 0.08f));
+                    ring.Spin = -20f;                       // 与膜反旋，双层动感
+                }
+
+                // 3) 头顶星芒（上飘小光点，浮光上涌）
+                var star = CombatFxCore.Spawn(CombatFxArt.Glint, pos + new Vector2(0f, 0.9f * scale), px, 9999f, FxLayer.Top, 22);
+                if (star != null)
+                {
+                    star.Loop = true;
+                    star.FollowActor = actor;
+                    star.FollowOffset = new Vector2(0f, 0.9f * scale);
+                    star.Sized(scale * 0.16f, scale * 0.16f);
+                    star.Color(new Color(1f, 1f, 1f, 0.45f),
+                               new Color(tint.r, tint.g, tint.b, 0.10f));
+                    star.VZ = 0.25f;                        // 缓慢上涌
+                    star.Drag = 0.4f;
+                }
 
                 _attached[actor] = true;
             }
