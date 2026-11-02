@@ -655,7 +655,9 @@ namespace Code.Dimension
                         if (t == null || !t.isAlive()) continue;
                         if (FindActorById(t.getID()) == null)
                         {
-                            if (SpawnTraveler(t)) spawned++;
+                            bool ok = SpawnTraveler(t);
+                            if (!ok) { try { ok = SpawnTravelerAtRandom(t); } catch (Exception) { } }   // v0.26.130：失败重试一次随机落点
+                            if (ok) spawned++;
                         }
                     }
                     DSDebug.Verbose($"[维度空间] 空间化身重建完成，新建 {spawned} 个");
@@ -953,6 +955,31 @@ namespace Code.Dimension
 
         // ========== 单位随行：化身重建 + custom_data 全量复制 ==========
         /// <summary>重建化身：按原种族(assetId)生成，反射还原原 id，复制全部 custom_data</summary>
+        /// <summary>v0.26.130：随机落点重试（原 SPAWN 位置可能被虚空/液体占住）</summary>
+        private static bool SpawnTravelerAtRandom(Actor source)
+        {
+            try
+            {
+                if (source == null || World.world == null) return false;
+                string assetId = GetAssetId(source);
+                if (string.IsNullOrEmpty(assetId)) return false;
+                for (int i = 0; i < 8; i++)
+                {
+                    int x = UnityEngine.Random.Range(2, MapBox.width - 2);
+                    int y = UnityEngine.Random.Range(2, MapBox.height - 2);
+                    var tile = World.world.GetTileSimple(x, y);
+                    if (tile == null || (tile.Type != null && tile.Type.liquid)) continue;
+                    Actor avatar = World.world.units.spawnNewUnit(assetId, tile, false, true, 6f, null, false, true);
+                    if (avatar == null || !avatar.isAlive()) continue;
+                    TrySetActorId(avatar, source.getID());
+                    CopyCustomData(source, avatar);
+                    return true;
+                }
+            }
+            catch (Exception) { }
+            return false;
+        }
+
         private static bool SpawnTraveler(Actor source)
         {
             try
@@ -1223,6 +1250,28 @@ namespace Code.Dimension
         }
 
         /// <summary>读取空间状态标记</summary>
+        /// <summary>
+        /// v0.26.130：世界加载后校准状态——以 currentSavePath 是否等于 SpaceDir 为准，
+        /// 避免上次崩溃/异常退出留下 IsInDimensionWorld=true，导致按钮永远显示「退出维度空间」而进不去。
+        /// </summary>
+        public static void EnsureStateMatchesWorld()
+        {
+            try
+            {
+                string cur = "";
+                try { cur = SaveManager.currentSavePath ?? ""; } catch (Exception) { }
+                bool inSpace = !string.IsNullOrEmpty(cur)
+                    && string.Equals(Path.GetFullPath(cur), Path.GetFullPath(SpaceDir), StringComparison.OrdinalIgnoreCase);
+                if (IsInDimensionWorld != inSpace)
+                {
+                    DSDebug.Warning($"[维度空间] 状态校准：IsInDimensionWorld {IsInDimensionWorld} → {inSpace}");
+                    IsInDimensionWorld = inSpace;
+                }
+                WriteState(inSpace);
+                if (!inSpace && string.IsNullOrEmpty(_originalSavePath) && !string.IsNullOrEmpty(cur)) _originalSavePath = cur;
+            }
+            catch (Exception e) { DSDebug.Verbose("[维度空间] 状态校准跳过: " + e.Message); }
+        }
         public static bool ReadState()
         {
             try

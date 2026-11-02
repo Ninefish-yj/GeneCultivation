@@ -289,6 +289,7 @@ namespace Code
             SectManager.Init();
         // v0.26.108：维度空间目录随主存档——换主存档时切到对应子目录（并迁移旧共享目录）
         try { Code.Dimension.DimensionWorldManager.RefreshSaveKey(); } catch { }
+        try { Code.Dimension.DimensionWorldManager.EnsureStateMatchesWorld(); } catch { }   // v0.26.130：校准"是否在空间"
             DisasterManager.Init();
             Code.Dimension.DimensionRealmManager.Init();
             // 读档后重建维度居民列表（Init的_initialized防重会跳过，必须显式重建，

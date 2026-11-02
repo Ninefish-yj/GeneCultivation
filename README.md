@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.129**
+- 当前版本：**v0.26.130**
 
 ---
 
@@ -195,6 +195,13 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.26.130 — 修「只有退出、没有进入」+ 化身重建失败重试
+
+- **入口消失的根因**：底部按钮文案依赖 IsInDimensionWorld，而该标记只存在内存/状态文件里；上次异常退出后残留 true，OnWorldLoaded 又没校准 → 永远显示「退出维度空间」
+- 修法：新增 EnsureStateMatchesWorld()（挂在世界加载）——以 currentSavePath 是否等于 space/ 为准校准标记，并同步写 state.txt`n- 按钮文案简化为：不在空间地图 = 「进入维度空间」（不需要先选单位），在空间地图 = 「退出维度空间」
+- 化身重建失败：新增随机落点重试 SpawnTravelerAtRandom（原落点可能被虚空/液体占住）
+- dotnet build：0 错误
+
 ### v0.26.129 — 造陆技能接上触发 + 技能列表升阶不消失
 
 - 之前 造陆·奇点重塑 只注册了、从不触发：自动释放只处理战斗 Damage 型，Utility 永远轮不到

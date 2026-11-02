@@ -848,9 +848,7 @@ namespace Code.UI
             bool selectedInside = _selectedActor != null && DimensionRealmManager.IsInDimension(_selectedActor);
             string btnText = inDimension
                 ? UILocalization.Get("dim_window_exit_space")
-                : (selectedInside
-                    ? UILocalization.Get("dim_window_remove_inhabitant")
-                    : (_selectedActor != null ? UILocalization.Get("dim_window_enter_space") : UILocalization.Get("dim_window_please_select")));
+                : UILocalization.Get("dim_window_enter_space");   // v0.26.130：不在空间地图就永远是「进入维度空间」
             if (true)   // v0.26.127：没选单位也能进/出维度空间（空地图可参观）
             {
                 // v0.26.84：宽度按字号放大（7字按钮5倍字号约525px，留padding余量），行高固定，文字不挤压
