@@ -139,6 +139,78 @@ namespace Code.Dimension
             }
         }
 
+        /// <summary>
+        /// v0.26.124：维度空间固定为**单一群系：奇点沼泽**。
+        /// 新生成的空间地图会把整张图地形统一成 swamp_low / swamp_high（原版 swamp 群系地形），
+        /// 清掉原生单位与植被，保留中央一块落脚地 → 一眼就能认出"这是维度空间，不是主世界"。
+        /// </summary>
+        private static void ApplySingularitySwamp()
+        {
+            try
+            {
+                if (World.world == null) return;
+                var swampLow = AssetManager.tiles.get("swamp_low");
+                var swampHigh = AssetManager.tiles.get("swamp_high");
+                if (swampLow == null) { DSDebug.Warning("[维度空间] 找不到 swamp_low，跳过单一群系处理"); return; }
+
+                // 清掉原生单位（生成的新世界会带动物/文明）
+                try
+                {
+                    var alive = new List<Actor>(World.world.units.units_only_alive);
+                    foreach (Actor u in alive)
+                    {
+                        try { if (u != null) World.world.units.removeObject(u); } catch (Exception) { }
+                    }
+                }
+                catch (Exception) { }
+
+                int w = MapBox.width;
+                int h = MapBox.height;
+                float cx = w * 0.5f, cy = h * 0.5f;
+                float centerR = Mathf.Min(w, h) * 0.18f;
+
+                for (int y = 0; y < h; y++)
+                {
+                    for (int x = 0; x < w; x++)
+                    {
+                        WorldTile tile = World.world.GetTileSimple(x, y);
+                        if (tile == null) continue;
+                        try
+                        {
+                            if (tile.top_type != null) MapAction.removeGreens(tile);
+                            // 中央浮空平台用高地沼泽，其余用低地沼泽（哈希取模做自然纹理）
+                            bool isCenter = (x - cx) * (x - cx) + (y - cy) * (y - cy) <= centerR * centerR;
+                            bool useHigh = isCenter || ((x * 7 + y * 13) % 11 == 0);
+                            var target = useHigh && swampHigh != null ? swampHigh : swampLow;
+                            MapAction.terraformMain(tile, target, true);
+                        }
+                        catch (Exception) { }
+                    }
+                }
+
+                // 中央再叠一层"祭坛"色块（高地沼泽 + 少量深水点缀），强化"浮空平台"观感
+                try
+                {
+                    for (int i = 0; i < 24; i++)
+                    {
+                        float ang = i * Mathf.PI * 2f / 24f;
+                        int px = Mathf.RoundToInt(cx + Mathf.Cos(ang) * centerR * 1.35f);
+                        int py = Mathf.RoundToInt(cy + Mathf.Sin(ang) * centerR * 1.35f);
+                        WorldTile ring = World.world.GetTileSimple(px, py);
+                        if (ring == null) continue;
+                        var deep = AssetManager.tiles.get("deep_ocean");
+                        if (deep != null) MapAction.terraformMain(ring, deep, true);
+                    }
+                }
+                catch (Exception) { }
+
+                DSDebug.Warning("[维度空间] 已把维度地图统一为「奇点沼泽」单群系");
+            }
+            catch (Exception e)
+            {
+                DSDebug.Warning("[维度空间] 奇点沼泽处理失败: " + e.Message);
+            }
+        }
         /// <summary>首次生成后把这张地图存成模板，之后所有存档共用同一张（不再随机）</summary>
         private static void TryExportSpaceAsTemplate()
         {
@@ -708,6 +780,8 @@ namespace Code.Dimension
                 // 生成未完成（SmoothLoader 动作队列非空）→ 等待；超时 6s 兜底强制存档
                 if (SmoothLoaderBusy() && Time.unscaledTime - _pendingSince < 6f) return;
 
+            // v0.26.124：单一群系「奇点沼泽」——生成完成后先改造地形再存档
+            ApplySingularitySwamp();
                 SaveManager.saveWorldToDirectory(SpaceDir, true, false);
                 _spaceSaved = true;
                 _pendingSpaceSave = false;
