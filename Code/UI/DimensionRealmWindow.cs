@@ -770,9 +770,10 @@ namespace Code.UI
             else if (pOnClick != null)
             {
                 // v0.26.84：深色按钮样式 + 固定行高，放大后文字居中不挤压；点击有明确反馈（✓ 已执行 + 顶部提示）
-                bool justExecuted = _lastActionStamp > 0 && (Time.time - _lastActionTime) < 1.6f;
-                string btnText = justExecuted ? UILocalization.Get("dim_window_executed") : UILocalization.Get("dim_window_execute");
-                // v0.26.87：竖屏触控按钮行高加大（≥44px 手指友好），横屏保持原样
+            // v0.26.122：**只高亮刚点的那一张卡**——之前用全局时间戳，点一个按钮所有卡一起变成"已执行"
+            bool justExecuted = _lastActionStamp > 0 && _lastActionTime > 0f
+                && string.Equals(_lastActionText, pTitle) && (Time.time - _lastActionTime) < 1.6f;
+            string btnText = justExecuted ? UILocalization.Get("dim_window_executed") : UILocalization.Get("dim_window_execute");
                 float funcBtnH = IsPortrait
                     ? Mathf.Max(44f, Code.Core.GeneCultivationConfig.ScaleFont(26))
                     : Code.Core.GeneCultivationConfig.ScaleFont(26);

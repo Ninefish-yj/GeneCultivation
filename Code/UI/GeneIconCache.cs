@@ -100,6 +100,9 @@ namespace Code.UI
             }
         }
 
+        /// <summary>v0.26.122：对外暴露模组根目录（维度空间模板目录要用）</summary>
+        public static string GetModRoot() => FindModRoot();
+
         /// <summary>在 mods 目录里按 mod.json 的 GUID 找本模组根目录（只扫一次）</summary>
         private static string FindModRoot()
         {

@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.121**
+- 当前版本：**v0.26.122**
 
 ---
 
@@ -195,6 +195,24 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.26.122 — 维度空间改「预制固定地图」（照《凡人修仙传》仙界做法）+ 按钮反馈只亮一个
+
+**① 维度地图改成随包固定的设计地图**
+- 参考你给的《凡人修仙传》三界设计：仙界/灵界不是随机生成，而是**随模组预制世界存档**
+  （`WorldTemplates/realm_xian/` 里就是 `map.meta + map.wbox + preview.png`）
+- 本模组照做：
+  - 新增模板目录 `模组目录/WorldTemplates/dim/`
+  - 进空间时若该存档还没有空间地图 → **优先装载模板**（`TryInstallTemplateToSpace`），否则才生成
+  - 首次生成的空间地图会**自动导出为模板**（`TryExportSpaceAsTemplate`）→ 之后所有存档看到的是同一张地图（不再每次随机）
+- 因此"为什么两个世界切换"仍是世界切换，但现在**另一个世界是一张固定设计地图**，不再像"主世界复制"
+- 想换地图：把一张 WorldBox 存档的三个文件（map.meta / map.wbox / preview*.png）放进
+  `模组目录/WorldTemplates/dim/`，再删掉各存档的 `GeneCultivationDim/space/` 即可
+
+**② 点一个按钮所有按钮一起"已执行"**
+- 原因：`justExecuted` 用的是**全局**时间戳，任何按钮点完 1.6 秒内的所有卡都命中
+- 修法：加 `_lastActionText == pTitle` 判定，只高亮**刚点的那一张卡**
+
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.121 — 超神/真神**死亡时自动入圣所/回归池**（之前只在突破时自动）
 
 - **问题**：`AutoMoveToSanctuary` 只挂在"突破到 13 阶"那一刻；如果 13 阶超神是**被打死**的，

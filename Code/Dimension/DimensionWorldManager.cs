@@ -60,6 +60,70 @@ namespace Code.Dimension
             }
         }
 
+        /// <summary>
+        /// v0.26.122：**预制维度地图模板**（照《凡人修仙传》仙界做法：随包带一张固定地图）。
+        /// 模板就是一个存档目录（map.meta + map.wbox + preview），放在 模组目录/WorldTemplates/dim/。
+        /// 第一次进空间时把模板拷成该存档的 space/，之后所有存档看到的都是同一张设计好的地图。
+        /// </summary>
+        private static string TemplateDir
+        {
+            get
+            {
+                try
+                {
+                    string root = Code.UI.GeneIconCache.GetModRoot();
+                    if (string.IsNullOrEmpty(root)) return "";
+                    return Path.Combine(root, "WorldTemplates", "dim");
+                }
+                catch (Exception) { return ""; }
+            }
+        }
+
+        /// <summary>把模板目录拷成 space（不存在则 false）</summary>
+        private static bool TryInstallTemplateToSpace()
+        {
+            try
+            {
+                string tpl = TemplateDir;
+                if (string.IsNullOrEmpty(tpl) || !HasSave(tpl)) return false;
+                if (HasSave(SpaceDir)) return false;
+                if (!Directory.Exists(SpaceDir)) Directory.CreateDirectory(SpaceDir);
+                foreach (string f in Directory.GetFiles(tpl))
+                {
+                    File.Copy(f, Path.Combine(SpaceDir, Path.GetFileName(f)), true);
+                }
+                DSDebug.Warning("[维度空间] 已从预制模板装载维度地图: " + tpl);
+                return true;
+            }
+            catch (Exception e)
+            {
+                DSDebug.Verbose("[维度空间] 模板装载跳过: " + e.Message);
+                return false;
+            }
+        }
+
+        /// <summary>首次生成后把这张地图存成模板，之后所有存档共用同一张（不再随机）</summary>
+        private static void TryExportSpaceAsTemplate()
+        {
+            try
+            {
+                string tpl = TemplateDir;
+                if (string.IsNullOrEmpty(tpl)) return;
+                if (HasSave(tpl)) return;
+                if (!HasSave(SpaceDir)) return;
+                if (!Directory.Exists(tpl)) Directory.CreateDirectory(tpl);
+                foreach (string f in Directory.GetFiles(SpaceDir))
+                {
+                    string name = Path.GetFileName(f);
+                    if (name.StartsWith("map", StringComparison.OrdinalIgnoreCase) || name.StartsWith("preview", StringComparison.OrdinalIgnoreCase))
+                    {
+                        File.Copy(f, Path.Combine(tpl, name), true);
+                    }
+                }
+                DSDebug.Warning("[维度空间] 已把当前维度地图导出为模板（后续存档复用同一张）: " + tpl);
+            }
+            catch (Exception e) { DSDebug.Verbose("[维度空间] 模板导出跳过: " + e.Message); }
+        }
         private static string SpaceDir => Path.Combine(SaveDirOnDisk, "space");
         private static string StateFile => Path.Combine(SaveDir, "state.txt");
         /// <summary>维度元数据文件（等级/能量/主人/封禁/倍率），随主存档（v0.26.108）</summary>
@@ -353,6 +417,8 @@ namespace Code.Dimension
 
                 // ② 切换地图：有空间存档则加载，否则生成新空间地图
                 bool spaceExists = HasSave(SpaceDir);
+                // v0.26.122：没有空间存档时先尝试装载"预制维度地图模板"（固定设计地图，不随机生成）
+                if (!spaceExists) spaceExists = TryInstallTemplateToSpace();
                 if (spaceExists)
                 {
                     LoadWorldFrom(SpaceDir);
@@ -601,6 +667,8 @@ namespace Code.Dimension
                 _spaceSaved = true;
                 _pendingSpaceSave = false;
                 DSDebug.Verbose("[维度空间] 维度空间地图生成完成，延迟存档成功");
+            // v0.26.122：首次生成的空间地图导出为模板，之后所有存档复用同一张（固定设计地图）
+            TryExportSpaceAsTemplate();
 
                 // 地图就绪后重建随行化身（延迟缓存）
                 if (_pendingTravelers != null && _pendingTravelers.Count > 0)
