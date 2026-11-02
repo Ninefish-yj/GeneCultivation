@@ -64,6 +64,8 @@ namespace Code.UI
         private Vector2 _dragStart;
         private Vector2 _panStart;
         private Rect _lastCanvasRect;
+        // v0.27.19：星图名字标签密集避让——已显示标签矩形（每帧 Clear 复用，避免每帧 new List）
+        private readonly List<Rect> _nameLabelRects = new List<Rect>();
 
         // 样式懒加载缓存（指南铁律：OnGUI 内禁止每帧 new GUIStyle；带纹理/透明背景的必须窗口级缓存，禁止共享池）
         private GUIStyle _closeBtnStyle;
@@ -923,6 +925,7 @@ namespace Code.UI
             if (Input.touchCount == 0) HandleCanvasMouse(Event.current, pCanvas);
 
             GUI.Box(pCanvas, "", _spaceBoundStyle);
+            _nameLabelRects.Clear();
 
             float realmSize = Mathf.Max(1f, DimensionRealmManager.GetRealmSize());
             foreach (var inhabitant in DimensionRealmManager.GetAllInhabitants())
@@ -937,10 +940,26 @@ namespace Code.UI
                 DrawPixelUnit(screenX, screenY, unitSize, unitColor, inhabitant.IsOwner);
 
                 GUI.color = Color.white;
-                // v0.26.87：竖屏中央区更窄——标签宽度收窄、触控热区加大
-                float labelW = IsPortrait ? 96f : 120f;
-                GUI.Label(new Rect(screenX - labelW / 2f, screenY + unitSize + 2f, labelW, 20f), inhabitant.ActorName,
-                    DSGUIStylePool.Label(IsPortrait ? 10 : 11, FontStyle.Normal, false, TextAnchor.MiddleCenter));
+                // v0.27.19：名字标签大众化——①字号跟随字体倍率（原固定 10/11 号，手机放大字体后星图名字不跟着大，观感像"小字贴图"）
+                // ②宽度按名字实际长度自适应（短名窄标签，减少互相叠字）③水平 clamp 进画布不溢出边缘
+                // ④密集避让：与已显示标签重叠时隐藏本名字（小人颜色仍可区分；选中单位名字总是显示）
+                GUIStyle _nameStyle = DSGUIStylePool.Label(Code.Core.GeneCultivationConfig.ScaleFont(IsPortrait ? 10 : 11),
+                    FontStyle.Normal, false, TextAnchor.MiddleCenter);
+                Vector2 _ts = _nameStyle.CalcSize(new GUIContent(inhabitant.ActorName));
+                float _labelW = Mathf.Clamp(_ts.x + 8f, 40f, IsPortrait ? 150f : 240f);
+                float _labelH = Mathf.Max(20f, _ts.y + 4f);
+                float _lx = Mathf.Clamp(screenX - _labelW / 2f, pCanvas.x + 2f, pCanvas.x + pCanvas.width - _labelW - 2f);
+                Rect _labelRect = new Rect(_lx, screenY + unitSize + 2f, _labelW, _labelH);
+                bool _showName = true;
+                if (!inhabitant.IsOwner && _selectedInhabitantId > 0 && _selectedInhabitantId != inhabitant.ActorId)
+                {
+                    foreach (var _r in _nameLabelRects) { if (_labelRect.Overlaps(_r)) { _showName = false; break; } }
+                }
+                if (_showName)
+                {
+                    GUI.Label(_labelRect, inhabitant.ActorName, _nameStyle);
+                    _nameLabelRects.Add(_labelRect);
+                }
             }
 
             if (DimensionRealmManager.GetInhabitantCount() == 0)
@@ -950,7 +969,9 @@ namespace Code.UI
                 string hint = UILocalization.Get("dim_window_no_units");
                 GUIStyle hintStyle = DSGUIStylePool.Label(14, FontStyle.Normal, true, TextAnchor.MiddleCenter);
                 float hintH = Mathf.Max(90f, DSUIText.Height(hint, hintStyle, pCanvas.width - 40f));
-                GUI.Label(new Rect(pCanvas.x + 20f, pCanvas.y + pCanvas.height / 2f - hintH / 2f, pCanvas.width - 40f, hintH), hint, hintStyle);
+                // v0.27.19：空态提示位置——从画布正中心改到上部约 1/3 处（紧挨栏头下方、不悬在中间大片空白，视觉衔接紧凑）
+                float hintY = pCanvas.y + pCanvas.height * 0.30f - hintH / 2f;
+                GUI.Label(new Rect(pCanvas.x + 20f, hintY, pCanvas.width - 40f, hintH), hint, hintStyle);
                 GUI.color = Color.white;
             }
         }
