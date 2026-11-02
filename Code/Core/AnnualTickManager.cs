@@ -372,13 +372,18 @@ namespace Code.Core
             for (int i = 0; i < pIds.Count; i++) _pendingUnitSettle.Enqueue(pIds[i]);
         }
 
-        /// <summary>每帧消费一批（预算由 PerfGovernor 给出）</summary>
-        public static void FlushUnitSettlement(int pBudget)
+        /// <summary>
+        /// 每帧消费一批。v0.26.112：改为**时间预算**（默认 2ms/帧，档位越低越小）而不是固定个数——
+        /// 慢机器上单位结算更贵时也不会超预算；快机器/队列积压时能一口气追平，延迟更低。
+        /// </summary>
+        public static void FlushUnitSettlement(float pMsBudget, int pHardCap = 400)
         {
-            int budget = Math.Max(1, pBudget);
+            if (_pendingUnitSettle.Count == 0) return;
+            float deadline = UnityEngine.Time.realtimeSinceStartup + Mathf.Max(0.2f, pMsBudget) * 0.001f;
             int done = 0;
-            while (done < budget && _pendingUnitSettle.Count > 0)
+            while (done < pHardCap && _pendingUnitSettle.Count > 0)
             {
+                if (done > 0 && UnityEngine.Time.realtimeSinceStartup >= deadline) break;
                 long id = _pendingUnitSettle.Dequeue();
                 done++;
                 try

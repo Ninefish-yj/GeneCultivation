@@ -29,6 +29,10 @@ namespace Code.Core
         public static int ProcessBudget =>
             Current == Tier.Full ? 80 : Current == Tier.Balanced ? 40 : 15;
 
+        /// <summary>每帧计算层时间预算（毫秒）——比"固定个数"更稳：单位越贵处理越少</summary>
+        public static float ProcessBudgetMs =>
+            Current == Tier.Full ? 2.0f : Current == Tier.Balanced ? 1.0f : 0.5f;
+
         /// <summary>常驻光环类表现（人越多越贵）</summary>
         public static bool ShowUnitAura => Current != Tier.Minimal;
 

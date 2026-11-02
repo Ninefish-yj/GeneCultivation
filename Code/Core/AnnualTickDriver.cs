@@ -166,7 +166,12 @@ namespace Code.Core
 			{
 				if (AnnualTickManager.HasPendingUnitWork)
 				{
-					AnnualTickManager.FlushUnitSettlement(PerfGovernor.ProcessBudget);
+					// v0.26.112：时间预算（2/1/0.5ms）；积压时放大预算尽快追平，降低"结算延迟"
+					float msBudget = PerfGovernor.ProcessBudgetMs;
+					int pending = AnnualTickManager.PendingUnitCount;
+					if (pending > 600) msBudget *= 2f;
+					if (pending > 2000) msBudget *= 2f;
+					AnnualTickManager.FlushUnitSettlement(msBudget);
 				}
 			}
 			catch (Exception) { }
