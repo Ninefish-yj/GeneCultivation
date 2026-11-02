@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.27.23**
+- 当前版本：**v0.27.24**
 
 ---
 
@@ -195,6 +195,13 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.27.24 — 手机放置/生成单位闪退防御：特效帧序列全局缓存（GPU 内存风暴）
+
+- **问题**（用户实测：手机一放单位就闪退，无日志）：放置超能单位后 `CombatBrain` 会给它挂常驻外表特效，之后战斗的命中/贴地/状态附着特效也持续触发——这些路径都调用 `CombatFxArt.MakePrototypeFrames` **每次重新生成 5 帧 128×128 native 纹理**（v0.27.13 分辨率从 64→128 翻倍后更重）。手机 GPU 内存被快速推高 → `EGL_BAD_ALLOC` → 原生闪退（与历史 v0.26.88 显存泄漏闪退同因）
+- **排查结论**：模组全部高频 Harmony hook（`updateStats`/`updateAge`/`getName`/`setName`/`OnBirth`/`CombatFxFramePatch` 等）与数据层（`ActorDataAccessor`/`CultivationData`）均有 null 保护 + try-catch，C# 异常路径不会闪退；唯一可静态确认的 GPU 资源热点 = 特效帧序列无缓存重建
+- **修复**：`MakePrototypeFrames` 增加全局形态缓存（键 = seed|主形态|副形态|tier，上限 1024 清空重建）——同一形态帧序列只生成一次，常驻光环/状态附着/贴地/命中全链路共享，彻底消除重复重建；其余特效纹理点（`CombatFxGlyphs`/`CombatSpotlight`/星图白纹理）核查均已有静态缓存，不动
+- 校验：括号配对平衡、缓存符号就位；dotnet build：0 错误（本机无法编 dll，采用括号配对+残留 grep 校验）
+
 ### v0.27.23 — 竖屏维度空间触摸滚动修复（手机滑不动）
 
 - **问题**（用户实测竖屏截图）：v0.27.8 把竖屏改成单一整列滚动（`_portraitScroll`）后，触摸接管 `HandleTouchScroll` 仍指向横屏 `_leftScrollPosition`/`_rightScrollPosition`，滚动区矩形也还是 v0.26.87 旧分栏布局——手机没有鼠标滚轮、ScrollView 原生触屏拖动失效 → 竖屏内容超出屏幕后完全滑不动

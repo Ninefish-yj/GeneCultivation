@@ -5,6 +5,7 @@
 // 全部白色生成，颜色由粒子的 Grad 渐变控制；alpha 由图元函数给出。
 // ============================================================
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Code.Combat.Fx
@@ -1598,11 +1599,20 @@ namespace Code.Combat.Fx
         /// 每帧重绘形态：62% 扩散生长 → 峰值(100%, 最亮) → 外扩爆散 → 有序抖动消散
         /// （离中心越远越先碎，残留零星碎片淡出）。不再是"同一张图的几何抖动"。
         /// seed 定抖动相位 → 398 超能消散节奏各异。零素材成本。</summary>
+        // ---- v0.27.24 闪退防御：帧序列全局缓存（seed|主形态|副形态|tier 键）----
+        // 放置超能单位（CombatBrain 挂常驻 Aura）、战斗命中/贴地/状态特效每次触发都会调
+        // MakePrototypeFrames 重建 5 帧 128×128 native 纹理；v0.27.13 分辨率翻倍（64→128）后，
+        // 频繁重建在手机端造成 GPU native 内存风暴 → EGL_BAD_ALLOC → 闪退（历史 v0.26.88 同因）。
+        // 同一形态键只生成一次，Aura/Status/贴地/命中全链路共享帧序列；上限 1024 清空重建防膨胀。
+        private static readonly Dictionary<string, Sprite[]> _prototypeFrameCache = new Dictionary<string, Sprite[]>();
+
         internal static Sprite[] MakePrototypeFrames(int idHash, int mainIdx, int subIdx, int tier)
         {
             try
             {
                 EnsureInit();
+                string cacheKey = idHash + "|" + mainIdx + "|" + subIdx + "|" + tier;
+                if (_prototypeFrameCache.TryGetValue(cacheKey, out var cached)) return cached;
                 // v0.27.13 炸裂升级：64→128 分辨率翻倍，符文/星芒/裂纹细节不再糊（图案函数全部按 w/h 参数化，零硬编码）
                 const int S = 128;
                 // 1) 基准 alpha 场（含副形态叠加 + 品质辉光，与单帧 MakePrototypeGlyph 同源）
@@ -1635,6 +1645,8 @@ namespace Code.Combat.Fx
                     float jitter = k >= 0.5f ? (k - 0.5f) * 2f : 0f;         // 消散期抖动强度 0→1
                     result[f] = EvolveFrame(baseA, S, scale, alphaMul, jitter, idHash, f);
                 }
+                if (_prototypeFrameCache.Count > 1024) _prototypeFrameCache.Clear(); // 防膨胀，重建（同 AbilityFx 策略）
+                _prototypeFrameCache[cacheKey] = result;
                 return result;
             }
             catch (Exception e)
