@@ -500,7 +500,7 @@ namespace Code.UI
             GUILayout.BeginHorizontal();
             DrawLeftFlow(sideW);
             // v0.26.91：中央固定宽——GetRect(ExpandWidth) 会把右栏挤成 0 宽（折叠），必须显式给宽
-            float centerW = Mathf.Max(200f, Screen.width - 16f - sideW * 2f - 12f);
+            float centerW = Mathf.Max(240f, Screen.width - 16f - sideW * 2f - 12f);
             DrawCenterFlow(centerW);
             DrawRightFlow(sideW);
             GUILayout.EndHorizontal();
@@ -624,8 +624,10 @@ namespace Code.UI
                     string row = inhabitant.ActorName + "  |  " + string.Format(UILocalization.Get("dim_window_inhabitant_info"), inhabitant.RealmTier, inhabitant.Energy);
                     // v0.26.92：行 = 选中按钮 + 右侧「移出空间」小按钮（UnregisterInhabitant 不扣血）
                     GUILayout.BeginHorizontal();
-                    if (GUILayout.Button(row, DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true)))
-                    {
+            // v0.27.5：侧栏窄，名字过长会挤爆按钮——超过 14 字截断
+            string rowShort = row.Length > 28 ? row.Substring(0, 28) + "…" : row;
+            if (GUILayout.Button(rowShort, DSGUIStylePool.Label(13, FontStyle.Normal, true), GUILayout.ExpandWidth(true)))
+            {
                         _selectedInhabitantId = inhabitant.ActorId;
                         _selectedActor = SystemManagerExtensions.FindActorById(inhabitant.ActorId);
                     }
@@ -851,7 +853,7 @@ namespace Code.UI
             // v0.27.2：面板盖住地图时也看得到播报——显示最近 3 条
             try
             {
-                var recent = Code.Core.DSNotificationManager.GetRecent(3, 45f);
+                var recent = Code.Core.DSNotificationManager.GetRecent(1, 30f);   // v0.27.5：底栏只留 1 条，避免溢出
                 if (recent != null && recent.Count > 0)
                 {
                     GUI.color = new Color(0.95f, 0.9f, 0.6f);
