@@ -12,6 +12,7 @@ using UnityEngine;
 using HarmonyLib;
 using Code.Dimension;
 using Code.Sect;
+using Code.Combat.Fx;
 
 namespace Code.Core
 {
@@ -1064,6 +1065,7 @@ namespace Code.Core
                                 RegisterCultivator(actor);
                                 awakenedCount++;
                                 capAwakened++;   // v0.26.31：随觉醒推进实时判断占比，避免单年冲过上限
+                                TryPlayAwakenBurst(actor);   // v0.27.13 觉醒瞬间炸裂演出
                             }
                             if (AwakenCapReached(capTotal, capAwakened)) break;   // 达标即止（本年度不再觉醒）
                         }
@@ -1085,6 +1087,61 @@ namespace Code.Core
 
             // 详细调试日志（仅在调试模式下输出）
             DSDebug.Verbose($"凡人觉醒结算: 总单位={totalUnits}, 抽样检查={checkedCount}, 觉醒成功={awakenedCount}, 错误={errorCount}, 觉醒概率={CultivationConfig.MortalAwakenChance}");
+        }
+
+        /// <summary>v0.27.13 觉醒瞬间炸裂演出：金色光柱 + 双扩散环 + 冲击波 + 星芒爆闪。
+        /// 纯表现层（失败静默），全部复用程序化图元（零素材成本）。</summary>
+        private static void TryPlayAwakenBurst(Actor actor)
+        {
+            try
+            {
+                if (actor == null || !actor.isAlive()) return;
+                if (World.world == null || World.world.isPaused()) return;
+                float sc = AbilityFx.UnitScale(actor);
+                if (sc <= 0f) sc = 1f;
+                var pos = actor.current_position + new Vector2(0f, sc * 0.45f);
+                var gold = new Color(1f, 0.86f, 0.42f);
+                var goldFade = new Color(1f, 0.92f, 0.62f, 0.18f);
+                var whiteFade = new Color(1f, 1f, 1f, 0f);
+
+                // 1) 头顶金色光柱（符文环竖立拉长 + 快转，冲天气势）
+                var pillar = CombatFxCore.Spawn(CombatFxArt.RuneRing, pos + new Vector2(0f, sc * 0.8f), 1f, 0.9f, FxLayer.Top, 25);
+                if (pillar != null)
+                {
+                    pillar.Sized(sc * 1.4f, sc * 2.4f);
+                    pillar.Color(gold, goldFade);
+                    pillar.Spin = 120f;
+                    pillar.VZ = 0.35f;
+                }
+
+                // 2) 双扩散环（快扩，觉醒波动向外推）
+                var rings = CombatFxCore.Spawn(CombatFxArt.Rings, pos, 1f, 0.7f, FxLayer.Top, 20);
+                if (rings != null)
+                {
+                    rings.Sized(sc * 0.6f, sc * 2.8f);
+                    rings.Color(gold, goldFade);
+                }
+
+                // 3) 冲击波（外圈白闪，爆开瞬间）
+                var shock = CombatFxCore.Spawn(CombatFxArt.Shocks, pos, 1f, 0.85f, FxLayer.Top, 18);
+                if (shock != null)
+                {
+                    shock.Sized(sc * 0.8f, sc * 3.4f);
+                    shock.Color(new Color(1f, 1f, 1f, 0.85f), whiteFade);
+                }
+
+                // 4) 星芒爆闪（头顶聚焦点）
+                var star = CombatFxCore.Spawn(CombatFxArt.HitStars, pos + new Vector2(0f, sc * 0.8f), 1f, 0.6f, FxLayer.Top, 30);
+                if (star != null)
+                {
+                    star.Sized(sc * 1.0f, sc * 1.8f);
+                    star.Color(gold, goldFade);
+                }
+            }
+            catch (Exception dsEx)
+            {
+                DSDebug.Verbose("[AnnualTickManager] AwakenBurst: " + dsEx.Message);
+            }
         }
 
         /// <summary>v0.26.31：统计"可修炼人口"与其中已觉醒者（觉醒占比软上限的分子/分母）</summary>
@@ -1158,6 +1215,7 @@ namespace Code.Core
                 if (RealmJudge.AwakenMortal(actor))
                 {
                     RegisterCultivator(actor);
+                    TryPlayAwakenBurst(actor);   // v0.27.13 觉醒瞬间炸裂演出
                 }
             }
         }

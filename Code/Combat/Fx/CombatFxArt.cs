@@ -1513,7 +1513,8 @@ namespace Code.Combat.Fx
             try
             {
                 EnsureInit();
-                const int S = 64;
+                // v0.27.13 炸裂升级：64→128 分辨率翻倍，符文/星芒/裂纹细节不再糊（图案函数全部按 w/h 参数化，零硬编码）
+                const int S = 128;
                 // 1) 基准 alpha 场（含副形态叠加 + 品质辉光，与单帧 MakePrototypeGlyph 同源）
                 float[] baseA = new float[S * S];
                 for (int y = 0; y < S; y++)

@@ -53,12 +53,14 @@ namespace Code.Combat.Fx
                 p.Loop = true;                       // 光晕持续脉动
                 p.FollowActor = actor;               // 跟随单位，死亡自动回收
                 p.FollowOffset = new Vector2(0f, 0.55f * scale);   // 头顶光晕
-                // 尺寸：0.22×体型（原版 buff 光环同级别，不遮单位本体）
-                float s = 0.22f * scale;
+                // v0.27.13 炸裂升级：尺寸 0.22→0.32（大 45%），透明度 0.35/0.12→0.55/0.20（更亮更醒目），
+                // 配合 128px 高细节图案（符文环/星芒不再糊），群友反馈"就一圈光圈/没特效"的直接对策。
+                // 仍单粒子 + PerfGovernor 门禁 + 128 上限，性能开销不变。
+                float s = 0.32f * scale;
                 p.Sized(s, s * 0.9f);
-                p.Color(new Color(tint.r, tint.g, tint.b, 0.35f),
-                        new Color(tint.r, tint.g, tint.b, 0.12f));  // 半透明，不挡视野
-                p.Spin = 20f;                         // 缓转，增加"标识感"
+                p.Color(new Color(tint.r, tint.g, tint.b, 0.55f),
+                        new Color(tint.r, tint.g, tint.b, 0.20f));  // 亮而不挡视野
+                p.Spin = 28f;                         // 快转强化"标识感"
 
                 _attached[actor] = true;
             }
