@@ -75,13 +75,54 @@ namespace Code.Dimension
                 // 空间地图的 currentSavePath 是 SpaceDir，不能用它推 key
                 path = _originalSavePath;
             }
-            string key = ComputeSaveKey(path);
+            // v0.26.117：新世界还没存过盘时 currentSavePath 为空 → 原来一律落到 dim_default，
+            // 多个未存盘世界会共用同一份维度空间。这里用「世界种子 + 世界名」兜底，保证一世界一目录。
+            string key = string.IsNullOrEmpty(path)
+                ? ComputeSaveKey(BuildWorldFallbackKey())
+                : ComputeSaveKey(path);
             bool changed = key != _saveKey;
             _saveKey = key;
             if (!string.IsNullOrEmpty(path) && !IsInDimensionWorld) _originalSavePath = path;
             return changed;
         }
 
+        /// <summary>未存盘世界的稳定标识（种子 + 世界名）</summary>
+        private static string BuildWorldFallbackKey()
+        {
+            try
+            {
+                int seed = MapBox.current_world_seed_id;
+                string worldName = "";
+                try { worldName = World.world != null ? World.world.name : ""; } catch (Exception) { }
+                return "world_" + seed + "_" + (worldName ?? "");
+            }
+            catch (Exception) { return "default"; }
+        }
+
+        /// <summary>v0.26.117：在 Dim 目录写一份人类可读说明（各子目录干什么、能不能删）</summary>
+        private static void WriteFolderReadme()
+        {
+            try
+            {
+                string path = Path.Combine(SaveRoot, "README.txt");
+                if (File.Exists(path)) return;
+                string text =
+                    "本目录是《基因修炼》模组「维度空间」的存档数据（全部与主存档隔离，不动玩家原存档）。\r\n" +
+                    "\r\n" +
+                    "dim_<存档标识>/           一个主存档对应一个目录（存档标识来自存档文件名；未存盘的世界用 世界种子+世界名）\r\n" +
+                    "  space/                  维度空间地图（进空间时切换到这张图，等于一份独立小存档）\r\n" +
+                    "  main_backup/            进入空间前对主世界做的备份（返回主世界时从这里恢复）\r\n" +
+                    "  state.txt               是否处于空间视角（1/0）\r\n" +
+                    "  meta.json               维度等级/能量/大小/主人/封禁名单/修炼倍率\r\n" +
+                    "\r\n" +
+                    "删除规则：\r\n" +
+                    "  · 想重置某个存档的维度空间 → 删掉对应的 dim_<存档标识> 整个目录（主世界不受影响）\r\n" +
+                    "  · 正在维度空间里时不要在游戏运行中删（会丢空间里的单位状态）\r\n" +
+                    "  · 其余文件请勿手改，格式损坏会被模组自动备份为 .corrupt-<时间戳>\r\n";
+                File.WriteAllText(path, text, new System.Text.UTF8Encoding(false));
+            }
+            catch (Exception) { }
+        }
         /// <summary>把历史共享目录（dim_space / main_backup / dim_state.txt）迁移到当前主存档的子目录</summary>
         private static void MigrateLegacySharedDir()
         {
@@ -159,6 +200,7 @@ namespace Code.Dimension
                 // v0.26.108：按主存档派生目录 key，并把旧的共享目录并入当前主存档
                 RefreshSaveKey();
                 MigrateLegacySharedDir();
+                WriteFolderReadme();   // v0.26.117：给玩家看的目录说明
                 try { if (!Directory.Exists(SaveDir)) Directory.CreateDirectory(SaveDir); } catch (Exception) { }
                 _initialized = true;
                 DSDebug.Verbose("[维度空间] 多世界切换系统初始化完成: " + SaveRoot);

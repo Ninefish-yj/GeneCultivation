@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.116**
+- 当前版本：**v0.26.117**
 
 ---
 
@@ -195,6 +195,20 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.26.117 — 维度空间目录按"世界"隔离（未存盘世界不再共用一个 dim_default）+ 目录自带说明
+
+- **发现**：`%USERPROFILE%\AppData\LocalLow\mkarpenko\WorldBox\GeneCultivation\Dim\dim_default\`
+  —— 所有**还没存过盘**的世界都落到了同一个 `dim_default`，因为 `SaveManager.currentSavePath` 在存档前是空的
+- **修法**：`RefreshSaveKey()` 增加兜底——路径为空时用 **世界种子 + 世界名** 生成 key（`world_<seed>_<name>`），
+  保证"一个世界一个目录"，存盘后仍然按存档文件名走
+- **附带**：`Dim/README.txt`（首次初始化生成）给玩家说明各子目录用途与删除规则：
+  ```
+  dim_<存档标识>/space        维度空间地图（独立小存档）
+  dim_<存档标识>/main_backup  进空间前的主世界备份
+  dim_<存档标识>/state.txt    是否处于空间视角
+  dim_<存档标识>/meta.json    等级/能量/大小/主人/封禁/倍率
+  ```
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.116 — 11 阶+（登神级起）会飞 + 免疫溺水/岩浆/燃烧
 
 - **问题**：高阶位单位不会飞，在水里会溺水、站岩浆上照样掉血
