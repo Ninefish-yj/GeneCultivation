@@ -689,6 +689,14 @@ namespace Code.Combat.Fx
                     ring.Sized(0.3f * scale, 1.3f * scale);
                     ring.Color(new Color(tint.r, tint.g, tint.b, 0.6f), new Color(tint.r, tint.g, tint.b, 0f));
                 }
+                // v0.27.16 领域法阵外层：反旋符文环（与主扩散环反旋，双层领域感）
+                var deco = CombatFxCore.Spawn(CombatFxArt.RuneRing, center, 1f / 64f, 0.9f, FxLayer.Over, 26);
+                if (deco != null)
+                {
+                    deco.Sized(1.1f * scale, 1.1f * scale);
+                    deco.Spin = -0.5f;
+                    deco.Color(new Color(1f, 1f, 1f, 0.42f), new Color(tint.r, tint.g, tint.b, 0f));
+                }
                 // 贴地星点（区域内能量涌动）
                 for (int i = 0; i < 5; i++)
                 {
@@ -911,13 +919,14 @@ namespace Code.Combat.Fx
             try
             {
                 Vector2 c = pos + new Vector2(0f, 0.08f * scale);
-                // v0.25.99 战神法阵图案（程序化十二芒星+符文环+火焰纹，替代纯环大场面）
-                var arr = CombatFxCore.Spawn(CombatFxGlyphs.Get("art_glyph_wararray"), c, 1f / 128f, 0.55f, FxLayer.Over, 30);
+                // v0.27.16 法阵升级：旧战神法阵（12芒星）→ 觉醒级四层法阵（24芒星放射+12符文+六芒星嵌套+核心三环），
+                // 128px 高细节，7 阶+ 战斗打出"法阵展开"级大场面
+                var arr = CombatFxCore.Spawn(CombatFxArt.AwakenSigil, c, 1f / 128f, 0.6f, FxLayer.Over, 30);
                 if (arr != null)
                 {
-                    arr.Sized(1.2f * scale, 1.2f * scale);          // 法阵直径≈1.2×单位宽
-                    arr.Spin = 0.8f;                                // 慢自旋
-                    arr.Color(new Color(1f, 1f, 1f, 0.92f), new Color(tint.r, tint.g, tint.b, 0f));
+                    arr.Sized(1.35f * scale, 1.35f * scale);          // 法阵直径≈1.35×单位宽
+                    arr.Spin = 1.2f;                                // 慢自旋
+                    arr.Color(new Color(1f, 1f, 1f, 0.95f), new Color(tint.r, tint.g, tint.b, 0f));
                 }
                 for (int r = 0; r < 2; r++)
                 {
@@ -964,11 +973,22 @@ namespace Code.Combat.Fx
                     sb.Spin = -0.5f;                                // 反向慢旋
                     sb.Color(new Color(1f, 1f, 1f, 0.95f), new Color(tint.r, tint.g, tint.b, 0f));
                 }
-                var col = CombatFxCore.Spawn(CombatFxArt.HolyLight, c, 1f / 64f, 0.6f, FxLayer.Over, 28);
-                if (col != null)
+                // v0.27.16 光柱升级：单层 HolyLight → 双层反旋符文光柱（AwakenPillar 外环正向+内环反向），
+                // 10 阶+ 战斗打出"符文柱冲天"级压迫感
+                var plA = CombatFxCore.Spawn(CombatFxArt.AwakenPillar, c, 1f / 128f, 0.7f, FxLayer.Over, 28);
+                if (plA != null)
                 {
-                    col.Sized(0.4f * scale, 2.6f * scale * (1f + tier * 0.05f));
-                    col.Color(new Color(1f, 1f, 1f, 0.9f), new Color(tint.r, tint.g, tint.b, 0.55f),
+                    plA.Sized(0.5f * scale, 2.8f * scale * (1f + tier * 0.05f));
+                    plA.Spin = 60f;
+                    plA.Color(new Color(1f, 1f, 1f, 0.9f), new Color(tint.r, tint.g, tint.b, 0.4f),
+                              new Color(tint.r, tint.g, tint.b, 0f));
+                }
+                var plB = CombatFxCore.Spawn(CombatFxArt.AwakenPillar, c, 1f / 128f, 0.85f, FxLayer.Over, 27);
+                if (plB != null)
+                {
+                    plB.Sized(0.42f * scale, 2.4f * scale * (1f + tier * 0.05f));
+                    plB.Spin = -48f;
+                    plB.Color(new Color(1f, 1f, 1f, 0.5f), new Color(tint.r, tint.g, tint.b, 0.2f),
                               new Color(tint.r, tint.g, tint.b, 0f));
                 }
                 var wring = CombatFxCore.Spawn(CombatFxArt.Rings[0], pos, 1f / 64f, 0.7f, FxLayer.Over, 27);
