@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.26.115**
+- 当前版本：**v0.26.116**
 
 ---
 
@@ -195,6 +195,18 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.26.116 — 11 阶+（登神级起）会飞 + 免疫溺水/岩浆/燃烧
+
+- **问题**：高阶位单位不会飞，在水里会溺水、站岩浆上照样掉血
+- **实现**（新增 `Code/Realm/HighTierFlight.cs`，门槛 `FLIGHT_MIN_TIER = 11`）
+  1. **飞行**：反射调用原版 `Actor.setFlying(true)`（原版行为 `BehActorSetFlying` 就是这么做的，方法缓存一次）
+     - 突破到 11 阶瞬间调用（`ApplyRealmFeaturesForTier`）
+     - 年度结算再兜底一次（防止读档/落地后复位）
+  2. **环境免疫**：溺水/岩浆/燃烧在原版都是"无来源伤害"（`pAttacker == null`），
+     在已有 `GetHit_Prefix` 里加一条：11 阶+ 且无来源 → `pDamage = 0`
+  3. **状态清理**：年度兜底把 `drowning / burning / on_fire / burned / lava` 状态用 `finishStatusEffect` 清掉
+- 说明：这属于"境界福利"，与圣所/回归池无关；低阶单位行为不变
+- `dotnet build`：**2 警告（基线）/ 0 错误**
 ### v0.26.115 — 修 `GUIClips` 失衡：滚动裁剪统一走守卫 + 内容绘制异常隔离
 
 - **日志**：`GUI Error: You are pushing more GUIClips than you are popping. Make sure they are balanced.`

@@ -43,6 +43,13 @@ namespace Code.Combat
                 float damage = pDamage;
                 Actor from = pAttacker as Actor;
 
+                // v0.26.116：11 阶+ 免疫"无来源环境伤害"（溺水/岩浆/燃烧）——原版这些伤害的 attacker 为 null
+                if (from == null && Code.Realm.HighTierFlight.ImmuneToEnvironment(__instance))
+                {
+                    pDamage = 0f;
+                    return;
+                }
+
                 if (from != null && CultivationData.IsAscended(from))
                     RealmAbilities.AddRage(from, 5f);
                 if (__instance != null && CultivationData.IsAscended(__instance))

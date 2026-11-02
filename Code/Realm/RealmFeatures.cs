@@ -134,6 +134,8 @@ namespace Code.Realm
         /// <summary>按单个阶位执行境界机制（每年结算只调当前阶位；突破跳阶时从1补跑到目标阶位）</summary>
         public static void ApplyRealmFeaturesForTier(Actor actor, int tier)
         {
+            // v0.26.116：11 阶+ 立刻起飞（不用等年度结算）
+            if (tier >= 11) { try { HighTierFlight.EnsureFlying(actor); } catch (Exception) { } }
             try
             {
                 switch (tier)

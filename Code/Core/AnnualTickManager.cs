@@ -453,6 +453,9 @@ namespace Code.Core
         /// <summary>对单个超能者执行步骤2~7的完整结算</summary>
         private static void SettleSingleCultivator(Actor actor)
         {
+            // v0.26.116：11 阶+ 年度兜底——保持飞行、清掉溺水/燃烧状态
+            try { Code.Realm.HighTierFlight.EnsureFlying(actor); } catch (Exception) { }
+            try { Code.Realm.HighTierFlight.ClearEnvironmentStatuses(actor); } catch (Exception) { }
             // 神创基因旧存档适配：10阶以上单位自动解锁神创基因
             try
             {
