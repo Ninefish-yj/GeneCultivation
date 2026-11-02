@@ -426,7 +426,7 @@ namespace Code.Realm
                 }
                 if (changed > 0)
                 {
-                    try { Code.Core.DSNotificationManager.NotifyInfo($"造陆·奇点重塑：抬升 {changed} 格陆地"); } catch (Exception) { }
+                    // v0.27.3：造陆是隐藏效果，不播报
                 }
             }
             catch (Exception e) { Code.Core.DSDebug.Verbose("[造陆] 失败: " + e.Message); }

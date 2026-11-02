@@ -339,7 +339,8 @@ namespace Code.UI
                 foreach (var ab in abilities)
                 {
                     // 只显示当前境界的技能
-                    if (ab.RequiredTier > tier) continue;   // v0.26.129：显示已解锁的全部技能（原来是 == 才显示，升阶后消失）
+                    if (ab.RequiredTier > tier) continue;
+                if (ab.Id == "ds_ability_reshape_land") continue;   // v0.27.3：隐藏效果，不列在技能栏   // v0.26.129：显示已解锁的全部技能（原来是 == 才显示，升阶后消失）
                     bool onCooldown = Code.Realm.RealmAbilities.IsOnCooldown(actor, ab.Id);
                     string status = onCooldown ? "(" + UILocalization.Get("skill_cooldown") + ")" : "(" + UILocalization.Get("skill_ready") + ")";
                     abilityNames.Add(ab.GetName() + status);
