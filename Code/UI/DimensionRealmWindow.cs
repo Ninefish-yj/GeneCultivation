@@ -418,6 +418,21 @@ namespace Code.UI
             Touch t = Input.GetTouch(0);
             if (t.phase != TouchPhase.Moved && t.phase != TouchPhase.Stationary) return;
             Vector2 local = new Vector2(t.position.x, Screen.height - t.position.y); // GUI 屏幕坐标（y 向下）
+
+            // v0.27.23：竖屏单一整列滚动修复——v0.27.8 竖屏改成 _portraitScroll 整列滚动后，
+            // 触摸接管仍指向横屏 _leftScrollPosition/_rightScrollPosition（旧矩形也还是 v0.26.87 分栏布局），
+            // 手机没有鼠标滚轮、ScrollView 原生触屏拖动失效 → 竖屏内容溢出完全滑不动。竖屏统一接管整列。
+            if (IsPortrait)
+            {
+                Rect pArea = new Rect(8f, 8f, Screen.width - 16f, Screen.height - 16f);
+                if (!pArea.Contains(local)) return;
+                if (Event.current.type == EventType.MouseDrag) Event.current.Use();
+                if (Event.current.type != EventType.Repaint) return;
+                _portraitScroll.y -= t.deltaPosition.y;
+                if (_portraitScroll.y < 0f) _portraitScroll.y = 0f;
+                return;
+            }
+
             Rect l = LeftScrollArea();
             Rect r = RightScrollArea();
             bool inLeft = l.Contains(local);
@@ -443,25 +458,16 @@ namespace Code.UI
         /// <summary>左栏滚动区（窗口屏幕坐标）：横屏=侧栏宽，竖屏=30% 宽；顶部 8px、底部留状态栏</summary>
         private Rect LeftScrollArea()
         {
+            // v0.27.23：删竖屏分支——竖屏已由 _portraitScroll 整列接管触摸，此矩形仅供横屏左栏使用
             float fontScale = Code.Core.GeneCultivationConfig.UiFontScale;
-            float leftW = IsPortrait
-                ? Mathf.Clamp(Screen.width * 0.30f, 200f, 300f)
-                : Mathf.Clamp(Screen.width * (0.22f + 0.03f * (fontScale - 1f)), 300f, 480f);
-            float availH = IsPortrait
-                ? Mathf.Max(180f, (Screen.height - 16f) * 0.52f)
-                : Screen.height - 16f;
-            return new Rect(8f, 8f, leftW, Mathf.Max(100f, availH - 8f - 60f));
+            float leftW = Mathf.Clamp(Screen.width * (0.22f + 0.03f * (fontScale - 1f)), 300f, 480f);
+            return new Rect(8f, 8f, leftW, Mathf.Max(100f, Screen.height - 16f - 60f));
         }
 
         /// <summary>右栏/下区滚动区（窗口屏幕坐标）：横屏=右侧栏；竖屏=上区以下全宽，底部留状态栏</summary>
         private Rect RightScrollArea()
         {
-            if (IsPortrait)
-            {
-                float topH = Mathf.Max(180f, (Screen.height - 16f) * 0.52f);
-                return new Rect(8f, 8f + topH + 6f, Screen.width - 16f,
-                    Mathf.Max(100f, Screen.height - 16f - topH - 6f - 60f));
-            }
+            // v0.27.23：删竖屏分支——竖屏已由 _portraitScroll 整列接管触摸，此矩形仅供横屏右栏使用
             float fontScale = Code.Core.GeneCultivationConfig.UiFontScale;
             float sideW = Mathf.Clamp(Screen.width * (0.22f + 0.03f * (fontScale - 1f)), 300f, 480f);
             return new Rect(Screen.width - 8f - sideW, 8f, sideW, Mathf.Max(100f, Screen.height - 16f - 60f));

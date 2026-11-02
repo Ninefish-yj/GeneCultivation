@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.27.22**
+- 当前版本：**v0.27.23**
 
 ---
 
@@ -195,6 +195,12 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.27.23 — 竖屏维度空间触摸滚动修复（手机滑不动）
+
+- **问题**（用户实测竖屏截图）：v0.27.8 把竖屏改成单一整列滚动（`_portraitScroll`）后，触摸接管 `HandleTouchScroll` 仍指向横屏 `_leftScrollPosition`/`_rightScrollPosition`，滚动区矩形也还是 v0.26.87 旧分栏布局——手机没有鼠标滚轮、ScrollView 原生触屏拖动失效 → 竖屏内容超出屏幕后完全滑不动
+- **修复**：`HandleTouchScroll` 增加竖屏分支——竖屏时手指在整列区域（屏宽-16 × 屏高-16）内拖动即滚动 `_portraitScroll`（上滑看下方，与横屏同逻辑）；同时删除 `LeftScrollArea`/`RightScrollArea` 的竖屏死分支（只留横屏）
+- 校验：括号配对平衡、竖屏旧矩形零残留；dotnet build：0 错误（本机无法编 dll，采用括号配对+残留 grep 校验）
+
 ### v0.27.22 — 维度空间"点进入不进入"修复 + 删除重复入口按钮（关键 bug）
 
 - **修复"点一次进入单位不会进入"**（用户实测）：v0.27.0 移除世界切换后，`ToggleDimension` 仍指向废弃的世界切换入口 `EnterDimension→TryEnterDimensionWorld`——该入口已改为提示占位直接 `return false`，**不登记任何单位**，点击后只弹"已派遣进入维度空间"通知假装成功，实际空间一直空、左列表单位一直可进入。修复：`ToggleDimension` 改接成员登记——不在空间→`RegisterAsInhabitant`（登记+入星图），已在空间→`UnregisterInhabitant`（移出）
