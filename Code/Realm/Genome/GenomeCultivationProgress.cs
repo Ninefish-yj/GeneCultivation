@@ -89,7 +89,8 @@ namespace Code.Realm.Genome
         private static void SaveProgress(Actor actor, float value)
         {
             var data = ActorDataAccessor.GetData(actor);
-            if (data == null || data.custom_data_float == null) return;
+            if (data == null) return;
+            if (data.custom_data_float == null) data.custom_data_float = new CustomDataContainer<float>();
             data.custom_data_float[GC_FILL_PROGRESS] = value;
         }
 

@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -1577,6 +1577,7 @@ namespace Code.Realm
                 // 11阶登神级：登神化身标记存储在元数据中（境界特质已有属性加成）
                 if (tier >= 11)
                 {
+            Code.Data.CultivationData.EnsureCustomDataInitialized(actor);
                     ActorDataAccessor.GetData(actor).custom_data_string["ds_sanctuary_avatar"] = "true";
                     DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 达到{tier}阶，登神化身标记");
                 }
@@ -1584,6 +1585,7 @@ namespace Code.Realm
                 // 12阶真神级：维度投影标记存储在元数据中（境界特质已有属性加成）
                 if (tier >= 12)
                 {
+            Code.Data.CultivationData.EnsureCustomDataInitialized(actor);
                     ActorDataAccessor.GetData(actor).custom_data_string["ds_divine_projection"] = "true";
                     DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 达到{tier}阶，维度投影标记");
                 }

@@ -138,7 +138,8 @@ namespace Code
 			{
 				if (actor == null || result == null || result.Count == 0) return;
 				ActorData data = ActorDataAccessor.GetData(actor);
-				if (data == null || data.custom_data_float == null) return;
+				if (data == null) return;
+				if (data.custom_data_float == null) data.custom_data_float = new CustomDataContainer<float>();
 
 				// 按效果类型聚合百分比（同类型多连锁相加；如多条 SpeedBonus 累加）
 				var agg = new Dictionary<LinkageEffectType, float>();

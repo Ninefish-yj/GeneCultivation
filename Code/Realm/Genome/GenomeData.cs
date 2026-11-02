@@ -54,7 +54,8 @@ namespace Code.Realm.Genome
         {
             if (actor == null) return;
             var data = ActorDataAccessor.GetData(actor);
-            if (data == null || data.custom_data_string == null) return;
+            if (data == null) return;
+            if (data.custom_data_string == null) data.custom_data_string = new CustomDataContainer<string>();
             data.custom_data_string[GC_GENOME] = GenomeCodec.EncodeNucleus(chromosomes);
         }
 
@@ -73,7 +74,8 @@ namespace Code.Realm.Genome
         {
             if (actor == null) return;
             var data = ActorDataAccessor.GetData(actor);
-            if (data == null || data.custom_data_string == null) return;
+            if (data == null) return;
+            if (data.custom_data_string == null) data.custom_data_string = new CustomDataContainer<string>();
             data.custom_data_string[GC_GENOME_META] = GenomeCodec.EncodeMeta(meta);
         }
 

@@ -48,7 +48,12 @@ namespace Code.Data
             catch (System.Exception) { return "Actor#" + actor.getID(); }
         }
 
-        /// <summary>确保custom_data容器被初始化（关键修复：某些单位的custom_data_*可能为null）</summary>
+        /// <summary>
+        /// 写入前确保custom_data容器存在（null 才 new，对齐原版 BaseSystemData.setInt 语义）。
+        /// 读取路径禁止调用：容器 null 即"无数据"（原版契约），提前 new 空容器会
+        /// ①打破 removeInt 判空保护 ②被原版 checkInt 判定为空后 Dispose（dict 置 null），
+        /// 读档后容器残留而 dict=null → AI 每帧 removeInt NRE（地图保存崩溃）。
+        /// </summary>
         public static void EnsureCustomDataInitialized(Actor actor)
         {
             if (actor == null) return;
@@ -105,7 +110,6 @@ namespace Code.Data
         {
             var data = GetDataOnce(actor);
             if (data == null) return 0f;
-            EnsureCustomDataInitialized(actor);
             if (data.custom_data_float == null) return 0f;
             data.custom_data_float.TryGetValue(K_ENERGY, out float val);
             return val;
@@ -132,7 +136,6 @@ namespace Code.Data
         {
             var data = GetDataOnce(actor);
             if (data == null) return 0f;
-            EnsureCustomDataInitialized(actor);
             if (data.custom_data_float == null) return 0f;
             data.custom_data_float.TryGetValue(K_GENE_ENERGY_CACHE, out float val);
             return val;
@@ -153,7 +156,6 @@ namespace Code.Data
         {
             var data = GetDataOnce(actor);
             if (data == null) return -1f;
-            EnsureCustomDataInitialized(actor);
             if (data.custom_data_float == null) return -1f;
             if (data.custom_data_float.TryGetValue(K_LINKAGE_DAMAGE, out float val)) return val;
             return -1f;
@@ -172,7 +174,6 @@ namespace Code.Data
         {
             var data = GetDataOnce(actor);
             if (data == null) return -1f;
-            EnsureCustomDataInitialized(actor);
             if (data.custom_data_float == null) return -1f;
             if (data.custom_data_float.TryGetValue(K_LINKAGE_DEFENSE, out float val)) return val;
             return -1f;
@@ -199,7 +200,6 @@ namespace Code.Data
         {
             var data = GetDataOnce(actor);
             if (data == null) return 0f;
-            EnsureCustomDataInitialized(actor);
             if (data.custom_data_float == null) return 0f;
             data.custom_data_float.TryGetValue(K_TURB, out float val);
             return val;
@@ -217,7 +217,6 @@ namespace Code.Data
         {
             var data = GetDataOnce(actor);
             if (data == null) return 0;
-            EnsureCustomDataInitialized(actor);
             if (data.custom_data_int == null) return 0;
             data.custom_data_int.TryGetValue(K_TIER, out int val);
             return val;
@@ -364,6 +363,7 @@ namespace Code.Data
         public static void SetEnlightenmentExp(Actor actor, float value)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
             ActorDataAccessor.GetData(actor).custom_data_float[K_ENLIGHTENMENT_EXP] = Mathf.Max(0f, value);
         }
 
@@ -377,6 +377,7 @@ namespace Code.Data
         public static void SetEnlightenmentDuration(Actor actor, float value)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
             ActorDataAccessor.GetData(actor).custom_data_float[K_ENLIGHT_DURATION] = Mathf.Max(0f, value);
         }
         public static bool IsEnlightenmentActive(Actor actor)
@@ -403,7 +404,6 @@ namespace Code.Data
         public static List<string> GetUnlockedGenes(Actor actor)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return new List<string>();
-            EnsureCustomDataInitialized(actor);
             if (ActorDataAccessor.GetData(actor).custom_data_string == null) return new List<string>();
             ActorDataAccessor.GetData(actor).custom_data_string.TryGetValue(K_GENE_UNLOCKED, out string val);
             if (string.IsNullOrEmpty(val)) return new List<string>();
@@ -579,7 +579,6 @@ namespace Code.Data
 
             var data = GetDataOnce(actor);
             if (data == null) return _emptyGeneList;
-            EnsureCustomDataInitialized(actor);
             if (data.custom_data_string == null) return _emptyGeneList;
 
             var result = new List<string>();
@@ -633,7 +632,6 @@ namespace Code.Data
         public static bool IsAwakened(Actor actor)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return false;
-            EnsureCustomDataInitialized(actor);
             return GetCustomInt(actor, K_AWAKENED) > 0;
         }
 
@@ -650,7 +648,6 @@ namespace Code.Data
         {
             var result = new List<string>();
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return result;
-            EnsureCustomDataInitialized(actor);
             if (ActorDataAccessor.GetData(actor).custom_data_string == null) return result;
             if (ActorDataAccessor.GetData(actor).custom_data_string.TryGetValue(K_ACTIVE_COMBOS, out string val) && !string.IsNullOrEmpty(val))
             {
@@ -683,7 +680,6 @@ namespace Code.Data
         private static int GetCustomInt(Actor actor, string key)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return 0;
-            EnsureCustomDataInitialized(actor);
             if (ActorDataAccessor.GetData(actor).custom_data_int == null) return 0;
             ActorDataAccessor.GetData(actor).custom_data_int.TryGetValue(key, out int val);
             return val;
@@ -700,7 +696,6 @@ namespace Code.Data
         private static float GetCustomFloat(Actor actor, string key, float def = 0f)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return def;
-            EnsureCustomDataInitialized(actor);
             if (ActorDataAccessor.GetData(actor).custom_data_float == null) return def;
             ActorDataAccessor.GetData(actor).custom_data_float.TryGetValue(key, out float val);
             return val;
@@ -716,7 +711,8 @@ namespace Code.Data
         public static void SetLastSettledYear(Actor actor, int value)
         {
             var data = actor == null ? null : ActorDataAccessor.GetData(actor);
-            if (data == null || data.custom_data_int == null) return;
+            if (data == null) return;
+            EnsureCustomDataInitialized(actor);
             data.custom_data_int[K_LAST_YEAR] = value;
         }
 
@@ -763,7 +759,6 @@ namespace Code.Data
         public static float GetMastery(Actor actor)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return 0f;
-            EnsureCustomDataInitialized(actor);
             ActorDataAccessor.GetData(actor).custom_data_float.TryGetValue(K_MASTERY, out float val);
             return val;
         }
@@ -804,7 +799,6 @@ namespace Code.Data
         public static float GetPactControl(Actor actor)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return 0f;
-            EnsureCustomDataInitialized(actor);
             ActorDataAccessor.GetData(actor).custom_data_float.TryGetValue(K_PACT_CONTROL, out float val);
             return val < 0f ? 0f : val;
         }
@@ -837,6 +831,7 @@ namespace Code.Data
         public static void SetCooldown(Actor actor, string key, int value)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
             ActorDataAccessor.GetData(actor).custom_data_int[K_COOLDOWN_PREFIX + key] = Mathf.Max(0, value);
         }
         public static void DecrementCooldown(Actor actor, string key)
@@ -870,6 +865,7 @@ namespace Code.Data
         public static void SetSectId(Actor actor, string v)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
             ActorDataAccessor.GetData(actor).custom_data_string[K_SECT_ID] = v ?? "";
         }
         public static int GetSectRank(Actor actor)
@@ -881,6 +877,7 @@ namespace Code.Data
         public static void SetSectRank(Actor actor, int v)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
             ActorDataAccessor.GetData(actor).custom_data_int[K_SECT_RANK] = v;
         }
         public static float GetSectContribution(Actor actor)
@@ -892,6 +889,7 @@ namespace Code.Data
         public static void SetSectContribution(Actor actor, float v)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
             ActorDataAccessor.GetData(actor).custom_data_float[K_SECT_CONTRIB] = v;
         }
         /// <summary>累加组织贡献（年度职位贡献 + 突破奖励）</summary>
@@ -909,12 +907,14 @@ namespace Code.Data
         public static void SetHeritageGen(Actor actor, int v)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
             ActorDataAccessor.GetData(actor).custom_data_int[K_HERITAGE_GEN] = v;
         }
 
         public static void SetMasterId(Actor actor, string v)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
             ActorDataAccessor.GetData(actor).custom_data_string[K_MASTER_ID] = v ?? "";
         }
 
@@ -928,6 +928,7 @@ namespace Code.Data
         public static void SetSectName(Actor actor, string v)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
             ActorDataAccessor.GetData(actor).custom_data_string[K_SECT_NAME] = v ?? "";
         }
         public static int GetSectFoundedYear(Actor actor)
@@ -939,6 +940,7 @@ namespace Code.Data
         public static void SetSectFoundedYear(Actor actor, int v)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
             ActorDataAccessor.GetData(actor).custom_data_int[K_SECT_FOUNDED] = v;
         }
         public static string GetSectAncestorName(Actor actor)
@@ -950,6 +952,7 @@ namespace Code.Data
         public static void SetSectAncestorName(Actor actor, string v)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
             ActorDataAccessor.GetData(actor).custom_data_string[K_SECT_ANCESTOR] = v ?? "";
         }
         public static int GetSectBreaks(Actor actor)
@@ -961,6 +964,7 @@ namespace Code.Data
         public static void SetSectBreaks(Actor actor, int v)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
             ActorDataAccessor.GetData(actor).custom_data_int[K_SECT_BREAKS] = v;
         }
         public static int GetSectBreakYear(Actor actor)
@@ -972,6 +976,7 @@ namespace Code.Data
         public static void SetSectBreakYear(Actor actor, int v)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
             ActorDataAccessor.GetData(actor).custom_data_int[K_SECT_BREAK_YEAR] = v;
         }
 
@@ -1005,6 +1010,7 @@ namespace Code.Data
         public static void SetInDimensionSpace(Actor actor, bool v)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
             ActorDataAccessor.GetData(actor).custom_data_bool[K_DIM_SPACE_ACTIVE] = v;
         }
 
@@ -1018,6 +1024,7 @@ namespace Code.Data
         public static void SetDimensionSpaceEnergy(Actor actor, float v)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
             ActorDataAccessor.GetData(actor).custom_data_float[K_DIM_SPACE_ENERGY] = v;
         }
 
@@ -1031,6 +1038,7 @@ namespace Code.Data
         public static void SetDimensionSpaceLevel(Actor actor, int v)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
             ActorDataAccessor.GetData(actor).custom_data_float[K_DIM_SPACE_LEVEL] = (float)v;
         }
 
@@ -1044,6 +1052,7 @@ namespace Code.Data
         public static void SetDimensionSpaceSize(Actor actor, int v)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
             ActorDataAccessor.GetData(actor).custom_data_float[K_DIM_SPACE_SIZE] = (float)v;
         }
         // ============================================================
@@ -1061,6 +1070,7 @@ namespace Code.Data
         public static void SetLastHp(Actor actor, float v)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
             ActorDataAccessor.GetData(actor).custom_data_float[K_LAST_HP] = v;
         }
         public static float GetDamageReduction(Actor actor)
@@ -1072,6 +1082,7 @@ namespace Code.Data
         public static void SetDamageReduction(Actor actor, float v)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
             ActorDataAccessor.GetData(actor).custom_data_float[K_DAMAGE_REDUCE] = v;
         }
 
