@@ -323,6 +323,9 @@ public class AbilityCodexPanel : MonoBehaviour
 
 		// 绘制超能树窗口（v0.17.2：三系统联动的超能可视化展示；v0.26.90：基因图谱窗口已删除）
 		try { PrototypeWindow.Instance.OnGUI(); } catch { }
+
+		// 绘制排行榜独立窗口（v0.27.41：神力栏按钮打开，可拖可关，不与法典面板互斥）
+		try { Code.UI.CultivationRankWindow.Instance.OnGUI(); } catch { }
 	}
 
 	private void DrawWindowContent()
@@ -806,146 +809,8 @@ public class AbilityCodexPanel : MonoBehaviour
 
 		DrawInfoRow(UILocalization.Get("avg_turbulence"), $"{num3:F1}", (num3 >= 70f) ? "#FF6060" : ((num3 >= 50f) ? "#FFD060" : "#80FF80"));
 		GUILayout.Space(10f);
-		bool en = UILocalization.CurrentLanguage == "en";
-		// ===== 前十排行榜（按战力降序） =====
-		List<KeyValuePair<long, float>> ranked = new List<KeyValuePair<long, float>>();
-		foreach (long item2 in activeIds)
-		{
-			Actor val2 = FindActor(item2);
-			if (val2 != null)
-			{
-				ranked.Add(new KeyValuePair<long, float>(item2, CalculatePower(val2, CultivationData.GetRealmTier(val2))));
-			}
-		}
-		ranked.Sort((KeyValuePair<long, float> a, KeyValuePair<long, float> b) => b.Value.CompareTo(a.Value));
-		int show = Mathf.Min(10, ranked.Count);
-		for (int i = 0; i < show; i++)
-		{
-			Actor val3 = FindActor(ranked[i].Key);
-			if (val3 != null)
-			{
-				DrawCultivatorCard(val3, ranked[i].Key, i + 1, ranked[i].Value);
-			}
-		}
-		if (show == 0)
-		{
-			DSGUIHelper.ColoredLabel(en ? "No cultivators yet." : UILocalization.Get("codex_no_awakened"), DSUITheme.SecondaryText, _currentFontSize - 1, (FontStyle)0);
-		}
+		// v0.27.41：前十排行榜已抽出为独立窗口（神力栏「排行榜」按钮），此处只保留修者总览
 		Code.UI.DSUIScroll.End();
-	}
-
-	private float CalculatePower(Actor actor, int tier)
-	{
-		float num = (float)tier * 1000f;
-		float qi = CultivationData.GetEnergy(actor);
-		float num2 = qi * 1f;
-		int num3 = 0;
-		float num4 = (float)num3 * 200f;
-		float turbulence = CultivationData.GetTurbulence(actor);
-		float num5 = turbulence * 5f;
-		float num6 = num + num2 + num4 - num5;
-		return Mathf.Max(0f, num6);
-	}
-
-	private void DrawCultivatorCard(Actor actor, long id, int rank = 0, float power = 0f)
-	{
-		bool en = UILocalization.CurrentLanguage == "en";
-		int realmTier = CultivationData.GetRealmTier(actor);
-		float qi = CultivationData.GetEnergy(actor);
-		float turbulence = CultivationData.GetTurbulence(actor);
-		float qiThreshold = RealmJudge.GetQiThreshold(realmTier + 1);
-		bool flag = _selectedActorId == id;
-		Color tierColor = DSUITheme.GetTierColor(realmTier);
-		Color backgroundColor = GUI.backgroundColor;
-		GUI.backgroundColor = (flag ? DSUITheme.CardBgActive : DSUITheme.CardBg);
-		GUILayout.BeginVertical((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
-		GUI.backgroundColor = backgroundColor;
-		GUILayout.Space(12f);
-		GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-		string arg = rank switch
-		{
-			3 => "#CD7F32", 
-			2 => "#C0C0C0", 
-			1 => "#FFD700", 
-			_ => "#8A8490", 
-		};
-		string text = ((rank > 0) ? $"<color={arg}>#{rank}</color>  " : "");
-		int fontSize = GUI.skin.label.fontSize;
-		bool richText = GUI.skin.label.richText;
-		GUI.skin.label.fontSize = _currentFontSize;
-		GUI.skin.label.richText = true;
-		GUILayout.Label(text, DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.MinWidth(40f), GUILayout.ExpandWidth(true));
-		GUI.skin.label.fontSize = fontSize;
-		GUI.skin.label.richText = richText;
-		GUI.color = tierColor;
-		GUILayout.Box("", (GUILayoutOption[])(object)new GUILayoutOption[2]
-		{
-			GUILayout.Width(4f),
-			GUILayout.Height((float)(_currentFontSize + 8))
-		});
-		GUI.color = Color.white;
-		GUILayout.Space(12f);
-		DSGUIHelper.ColoredLabel(actor.getName(), flag ? DSUITheme.AccentGold : DSUITheme.BodyText, _currentFontSize, (FontStyle)1);
-		GUILayout.FlexibleSpace();
-		if (power > 0f)
-		{
-			DSGUIHelper.ColoredLabel((en ? "Power " : UILocalization.Get("codex_power")) + power.ToString("F0"), new Color(1f, 0.9f, 0.55f), _currentFontSize - 1, (FontStyle)1);
-			GUILayout.Space(12f);
-		}
-		DSGUIHelper.ColoredLabel(string.Format(UILocalization.Get("realm_tier_fmt"), realmTier), tierColor, _currentFontSize - 1, (FontStyle)1);
-		GUILayout.Space(12f);
-		GUILayout.EndHorizontal();
-		GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-		GUILayout.Space(12f);
-		DSGUIHelper.ColoredLabel(GetTierName(realmTier), DSUITheme.SecondaryText, _currentFontSize - 2, (FontStyle)0);
-		GUILayout.Space(12f);
-		GUILayout.EndHorizontal();
-		GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-		GUILayout.Space(12f);
-		DSGUIHelper.ColoredLabel(UILocalization.Get("qi"), DSUITheme.SecondaryText, _currentFontSize - 3, (FontStyle)0, GUILayout.Width(50f));
-		Rect rect = GUILayoutUtility.GetRect(0f, 6f, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
-		GUI.color = DSUITheme.PanelBg;
-		GUI.DrawTexture(rect, (Texture)(object)Texture2D.whiteTexture);
-		float num = Mathf.Clamp01(qi / Mathf.Max(1f, qiThreshold));
-		GUI.color = DSUITheme.EnergyColor;
-		GUI.DrawTexture(new Rect((rect).x, (rect).y, (rect).width * num, (rect).height), (Texture)(object)Texture2D.whiteTexture);
-		GUI.color = Color.white;
-		GUILayout.Space(12f);
-		GUILayout.EndHorizontal();
-		GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-		GUILayout.Space(12f);
-		DSGUIHelper.ColoredLabel(UILocalization.Get("turbulence"), DSUITheme.SecondaryText, _currentFontSize - 3, (FontStyle)0, GUILayout.Width(50f));
-		Rect rect2 = GUILayoutUtility.GetRect(0f, 6f, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
-		GUI.color = DSUITheme.PanelBg;
-		GUI.DrawTexture(rect2, (Texture)(object)Texture2D.whiteTexture);
-		float num2 = Mathf.Clamp01(turbulence / 100f);
-		GUI.color = ((turbulence >= 70f) ? Color.red : ((turbulence >= 50f) ? Color.yellow : Color.green));
-		GUI.DrawTexture(new Rect((rect2).x, (rect2).y, (rect2).width * num2, (rect2).height), (Texture)(object)Texture2D.whiteTexture);
-		GUI.color = Color.white;
-		GUILayout.Space(12f);
-		GUILayout.EndHorizontal();
-		GUILayout.Space(12f);
-		GUILayout.EndVertical();
-		Rect lastRect = GUILayoutUtility.GetLastRect();
-		Event current = Event.current;
-		if ((int)current.type == 0 && (lastRect).Contains(current.mousePosition) && current.button == 0)
-		{
-			_selectedActorId = id;
-			try
-			{
-				// 打开原游戏单位面板（使用ActionLibrary.openUnitWindow，这是WorldBox官方API）
-				if (actor != null && actor.isAlive())
-				{
-					ActionLibrary.openUnitWindow(actor);
-				}
-			}
-			catch (Exception ex)
-			{
-				DSDebug.Warning("[GeneCultivation] 打开单位面板失败: " + ex.Message);
-			}
-			current.Use();
-		}
-		GUILayout.Space(12f);
 	}
 
 	private void DrawTabStats()

@@ -3139,5 +3139,8 @@
   "EnableEnergyAbsorb": "启用能量抵伤",
   "EnableEnergyAbsorb Description": "受击时消耗超能能量抵消部分伤害",
   "debug_break_barrier": "屏障破碎测试",
-  "debug_status_barrier_broken": "已触发天地屏障破碎！屏幕破碎+裂隙爆发+全图湮灭"
+  "debug_status_barrier_broken": "已触发天地屏障破碎！屏幕破碎+裂隙爆发+全图湮灭",
+  "rank_window_title": "超能排行榜",
+  "rank_window_subtitle": "前十修者 · 按战力降序",
+  "ds_open_rank": "排行榜"
 }

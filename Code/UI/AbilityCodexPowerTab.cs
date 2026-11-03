@@ -31,6 +31,7 @@ namespace Code.UI
                 Sprite openIcon = TryLoadSprite("ui/ds_open_library", "ui/iconBook");
                 Sprite debugIcon = TryLoadSprite("ui/ds_debug_panel", "ui/iconBook");
                 Sprite dimSpaceIcon = TryLoadSprite("ui/ds_dimension_space", "ui/iconBook");
+                Sprite rankIcon = TryLoadSprite("ui/ds_rank_icon", "ui/iconBook");
 
                 // NML封装API创建tab（第2、3参数是本地化key，不是直接文字）
                 // 第5参数为tooltip底部灰字本地化key（不传会使用默认hotkey_tip_tab_other，显示"热键: [Tab]"误导玩家）
@@ -83,6 +84,16 @@ namespace Code.UI
                 SetPowerButtonTooltip(dimSpaceBtn, UILocalization.Get("tab_open_dimension"), "Open Dimension Space [Shift+B]");
                 _tab.AddPowerButton("tools", dimSpaceBtn);
                 DSDebug.Verbose("添加维度空间按钮成功");
+
+                // 排行榜按钮（v0.27.41：从法典「修者」页签抽出，独立窗口）
+                PowerButton rankBtn = PowerButtonCreator.CreateSimpleButton(
+                    "ds_open_rank",
+                    () => ToggleRankWindow(),
+                    rankIcon
+                );
+                SetPowerButtonTooltip(rankBtn, UILocalization.Get("ds_open_rank"), "Open Superpower Leaderboard");
+                _tab.AddPowerButton("tools", rankBtn);
+                DSDebug.Verbose("添加排行榜按钮成功");
 
                 // 建筑放置按钮（已删除建筑系统）
                 // try
@@ -162,6 +173,18 @@ namespace Code.UI
             catch (System.Exception e)
             {
                 DSDebug.Verbose("设置PowerButton悬停提示失败: " + e.Message);
+            }
+        }
+
+        private static void ToggleRankWindow()
+        {
+            try
+            {
+                Code.UI.CultivationRankWindow.Toggle();
+            }
+            catch (System.Exception e)
+            {
+                DSDebug.Warning("[GeneCultivation] 切换排行榜窗口异常: " + e.Message);
             }
         }
 
