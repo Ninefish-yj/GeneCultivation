@@ -137,6 +137,17 @@ public class AbilityCodexPanel : MonoBehaviour
 	// v0.26.46：标题栏/页签栏实际占高（内容区高度按它反算，避免超出 Area 被裁）
 	private float _titleBarH = 30f;
 	private float _tabH = 30f;
+
+	// v0.27.43：书册化外观色板（现实法典书籍 + 原版世界盒子木色系）
+	private static readonly Color BookCoverBg = new Color(0.15f, 0.09f, 0.06f, 1f);    // 封皮深棕
+	private static readonly Color BookWood = new Color(0.27f, 0.18f, 0.11f, 1f);       // 木面板中棕
+	private static readonly Color BookWoodDark = new Color(0.20f, 0.13f, 0.08f, 1f);   // 封皮加深（标题栏）
+	private static readonly Color BookGold = new Color(0.92f, 0.78f, 0.45f, 1f);       // 烫金
+	private static readonly Color BookGoldDim = new Color(0.62f, 0.47f, 0.22f, 1f);    // 暗金装饰线
+	private static readonly Color BookInk = new Color(0.24f, 0.16f, 0.09f, 1f);        // 墨棕（羊皮纸上的文字）
+	private static readonly Color BookParchment = new Color(0.84f, 0.77f, 0.62f, 1f);  // 羊皮纸（选中章）
+	private static readonly string[] BookChapterNum = new string[6] { "壹", "贰", "叁", "肆", "伍", "陆" };
+
 	private Vector2 _leftScroll = Vector2.zero;
 	private Rect _contentScreenRect;   // v0.26.95：内容区屏幕坐标（触控滚动判定）
 	private float _tabBarBottom;        // v0.27.17：页签行底部（局部 y），滚动判定从页签下开始
@@ -224,7 +235,7 @@ public class AbilityCodexPanel : MonoBehaviour
 			bool flag = current != null && (_windowRect).Contains(current.mousePosition);
 			MouseOverlayBlocker.UpdateBlockArea(_windowRect, flag); // 仅鼠标在窗口内时阻挡 UGUI（离开窗口立即放行地图操作）
 			// === 图谱式自绘窗口（布局仍为流式）===
-			// v0.26.41：标题栏高度按标题实际换行高度给（大字不再被 30px 裁掉）
+			// v0.27.43：书册化外观——现实法典书籍形态 + 原版世界盒子木色系（封皮深棕/烫金书名/羊皮纸目录章/木纹书页）
 			GUIStyle titleStyle = DSGUIStylePool.Label(16, FontStyle.Bold);
 			float titleTextH = Code.UI.DSUIText.Height(UILocalization.Get("panel_title"), titleStyle, _windowRect.width - 60f);   // v0.26.44：量高宽度与绘制宽度保持一致
 			float titleBarH = Mathf.Max(30f, titleTextH + 14f);
@@ -242,9 +253,20 @@ public class AbilityCodexPanel : MonoBehaviour
 				_isDragging = false;
 				current.Use();
 			}
-			GUI.DrawTexture(_windowRect, DSUITheme.WindowBgTexture);
-			GUI.DrawTexture(titleRect, DSUITheme.TitleBarBgTexture);
-			GUI.color = DSUITheme.TitleText;
+			// v0.27.43：书册化外观——封皮深棕底 + 四边烫金双线（现实法典书封）
+			GUI.color = BookCoverBg;
+			GUI.DrawTexture(_windowRect, Texture2D.whiteTexture);
+			GUI.color = BookGoldDim;
+			GUI.DrawTexture(new Rect(_windowRect.x + 4f, _windowRect.y + 4f, _windowRect.width - 8f, 2f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(_windowRect.x + 4f, _windowRect.yMax - 6f, _windowRect.width - 8f, 2f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(_windowRect.x + 4f, _windowRect.y + 4f, 2f, _windowRect.height - 8f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(_windowRect.xMax - 6f, _windowRect.y + 4f, 2f, _windowRect.height - 8f), Texture2D.whiteTexture);
+			GUI.color = Color.white;
+			// 标题栏 = 封皮加深木纹 + 烫金书名 + 书脊金线
+			GUI.color = BookWoodDark;
+			GUI.DrawTexture(titleRect, Texture2D.whiteTexture);
+			GUI.color = BookGold;
+			GUI.DrawTexture(new Rect(titleRect.x + 4f, titleRect.yMax - 2f, titleRect.width - 8f, 2f), Texture2D.whiteTexture);
 			Code.UI.DSUIText.Draw(new Rect(titleRect.x + 12f, titleRect.y + 7f, titleRect.width - 60f, titleTextH), UILocalization.Get("panel_title"), titleStyle);
 			GUI.color = Color.white;
 			GUI.color = new Color(0.9f, 0.3f, 0.3f);
@@ -256,6 +278,15 @@ public class AbilityCodexPanel : MonoBehaviour
 			GUI.color = Color.white;
 			Rect contentRect = new Rect(_windowRect.x, _windowRect.y + titleBarH, _windowRect.width, _windowRect.height - titleBarH);
 			_contentScreenRect = contentRect;   // v0.26.95：触控滚动判定区域
+			// v0.27.43：书页 = 木面板中棕底 + 内侧烫金细框（目录章/正文行文于其上）
+			GUI.color = BookWood;
+			GUI.DrawTexture(contentRect, Texture2D.whiteTexture);
+			GUI.color = BookGoldDim;
+			GUI.DrawTexture(new Rect(contentRect.x + 1f, contentRect.y, contentRect.width - 2f, 1f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(contentRect.x + 1f, contentRect.yMax - 1f, contentRect.width - 2f, 1f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(contentRect.x, contentRect.y + 1f, 1f, contentRect.height - 2f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(contentRect.xMax - 1f, contentRect.y + 1f, 1f, contentRect.height - 2f), Texture2D.whiteTexture);
+			GUI.color = Color.white;
 			GUILayout.BeginArea(contentRect);
 			// v0.26.115：内容绘制异常隔离——异常时先关掉所有已开的滚动裁剪，
 			// 再关 Area（两者都 try，避免"pushing more GUIClips than popping"每帧刷屏）
@@ -399,7 +430,7 @@ public class AbilityCodexPanel : MonoBehaviour
 
 	private void DrawTabBar()
 	{
-		// 页签栏：实心分段卡（基因图谱风格） 选中=金褐提亮+金色描边，未选中=深蓝灰卡
+		// 页签栏：目录章分段卡（法典书风格） 选中=羊皮纸+墨棕字+烫金描边，未选中=木面板章卡
 		// v0.26.28：按模组设置过滤页签（异能组织关闭时隐藏「宗门」页签）
 		if (!IsTabVisible(_currentTab)) _currentTab = Tab.RealmCodex;
 		int tabCount = VisibleTabCount();
@@ -420,7 +451,8 @@ public class AbilityCodexPanel : MonoBehaviour
 			float maxH = 0f;
 			for (int ti = 0; ti < VisibleTabCount(); ti++)
 			{
-				string tn = UILocalization.Get(TabKeys[(int)VisibleTabAt(ti)]);
+				Tab vtab = VisibleTabAt(ti);
+				string tn = BookChapterNum[(int)vtab] + "·" + UILocalization.Get(TabKeys[(int)vtab]);
 				maxH = Mathf.Max(maxH, Code.UI.DSUIText.Height(tn, probe, labelW));
 			}
 			tabStyleProbe = probe;
@@ -439,25 +471,25 @@ public class AbilityCodexPanel : MonoBehaviour
 			bool isActive = (_currentTab == tabId);
 			Rect tabRect = GUILayoutUtility.GetRect(tabW, tabHeight);
 
-			// 背景：实心色块（分段卡）
-			Color tabBg = isActive ? new Color(0.31f, 0.29f, 0.23f, 1f) : new Color(0.15f, 0.16f, 0.20f, 1f);
+			// v0.27.43：目录章样式——未选中=木面板章卡，选中=羊皮纸章卡（墨棕字+烫金描边）
+			Color tabBg = isActive ? BookParchment : BookWood;
 			GUI.color = tabBg;
 			GUI.DrawTexture(tabRect, Texture2D.whiteTexture);
 			GUI.color = Color.white;
 
-			// 选中：金色描边（顶部+底部细线）
+			// 选中：烫金描边（顶部+底部细线，法典书目录章感）
 			if (isActive)
 			{
-				GUI.color = DSUITheme.AccentGold;
+				GUI.color = BookGold;
 				GUI.DrawTexture(new Rect(tabRect.x, tabRect.y, tabRect.width, 2f), Texture2D.whiteTexture);
 				GUI.DrawTexture(new Rect(tabRect.x, tabRect.yMax - 2f, tabRect.width, 2f), Texture2D.whiteTexture);
 				GUI.color = Color.white;
 			}
 
-			// 文字（样式来自池，颜色用 GUI.color）
+			// 文字：章节序（壹贰叁...）+ 章名；选中=墨棕，未选中=米白
 			GUIStyle ts = DSGUIStylePool.Label(tabFont, isActive ? FontStyle.Bold : FontStyle.Normal, true, TextAnchor.MiddleCenter);
-			GUI.color = isActive ? DSUITheme.TitleText : DSUITheme.BodyText;
-			GUI.Label(tabRect, UILocalization.Get(TabKeys[(int)tabId]), ts);
+			GUI.color = isActive ? BookInk : DSUITheme.BodyText;
+			GUI.Label(tabRect, BookChapterNum[(int)tabId] + "·" + UILocalization.Get(TabKeys[(int)tabId]), ts);
 			GUI.color = Color.white;
 
 			// 点击检测（左键按下即切换）
