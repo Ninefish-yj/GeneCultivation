@@ -5,7 +5,11 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 56 gene sequences + 398 superpowers + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.27.62**
+- 当前版本：**v0.27.63**
+
+### v0.27.63（2026-11-03）
+
+- **README 新增「支持作者」区块**：仓库根目录收录赞赏码 `qr_support.png`（阿鱼要吃书），中文区置于文末「开发者」之后、英文区对应段落前，便于 GitHub 渲染与分发页打赏入口。
 
 ### v0.27.62（2026-11-03）
 
@@ -2296,3 +2300,11 @@ showGenes 追加 LocusEl（位点元素总数）/act（激活数）/lociH（位�
 - **License**：见 LICENSE
 
 **EN** — **Source layout**: `Code/` is layered (Core / Data / Combat / Dimension / Realm / UI / Locales), SOLID + single responsibility, UI separated from business logic. **Combat presentation layer**: `Code/Combat/Fx/` (AbilityFx per-superpower player / CombatFxDirector effect API / CombatFxCore particle pool / CombatFxArt procedural pixels). **Effect assets**: `GameResources/effects/` (145 local effect frame sequences); vanilla effects play via `fx_*`-prefixed mixed playback. **Build**: netstandard2.1, `dotnet build`; compile references use the in-repo `refs/` (NML / Unity / Harmony dlls, buildable in cloud Codespaces; release packages exclude `refs/`). **Cloud dev**: `.devcontainer` configured (Codespaces cloud IDE); pair Cline with a DeepSeek API to edit / compile / commit in the cloud. **P3 rendering (unit-window gene tab)**: read `P3渲染_DeepSeek交接单.md` first — clone-source evolution history, verified dead ends (live cloning / runtime rect changes etc., don't retry), layout-diff clues, decompiled reference paths, and the handover workflow. **License**: see LICENSE
+
+## 支持作者 / Support the Author
+
+如果这个模组给你带来了乐趣，欢迎扫码支持作者，谢谢！  
+If this mod brings you joy, feel free to scan the QR code to support the author. Thank you!
+
+![支持作者](qr_support.png)
+
