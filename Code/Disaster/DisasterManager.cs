@@ -653,12 +653,69 @@ namespace Code.Disaster
                     DSDebug.Verbose($"[GeneCultivation] 天地屏障破碎：全图{eruptionCount}处虚空能量爆发！");
                 }
 
+                // 2.5 v0.27.33 屏幕破碎：全屏裂纹（屏障像玻璃一样碎裂）+ 中心白紫爆点，Cine 层最上
+                PlayScreenCrack();
+
                 // 3. 全局提示消息
                 DSDebug.Verbose(" 天地屏障已破碎！虚空裂隙大量涌现，全局超能者失控指数暴涨！");
             }
             catch (Exception e)
             {
                 DSDebug.Warning($"[GeneCultivation] ApplyBarrierBrokenVisualEffect异常: {e.Message}");
+            }
+        }
+
+        /// <summary>v0.27.33 屏幕破碎：天地屏障像玻璃一样碎裂——全屏交叉裂纹 + 中心白紫爆点（Cine 层最上层）。</summary>
+        private static void PlayScreenCrack()
+        {
+            try
+            {
+                if (Camera.main == null || World.world == null) return;
+                if (Code.Combat.Fx.CombatFxArt.Crack == null)
+                {
+                    Code.Combat.Fx.CombatFxArt.EnsureInit();
+                    if (Code.Combat.Fx.CombatFxArt.Crack == null) return;
+                }
+
+                float viewH = Camera.main.orthographicSize * 2f;                 // 视口高（世界单位）
+                float viewW = viewH * Camera.main.aspect;                         // 视口宽
+                Vector2 camCenter;
+                try
+                {
+                    Vector3 c = Camera.main.ScreenToWorldPoint(new Vector3(Screen.width * 0.5f, Screen.height * 0.5f, 10f));
+                    camCenter = new Vector2(c.x, c.y);
+                }
+                catch (System.Exception) { camCenter = new Vector2(MapBox.width * 0.5f, MapBox.height * 0.5f); }
+
+                Color crackWhite = new Color(0.92f, 0.9f, 1f, 0.95f);   // 屏障碎光（冷白）
+                Color crackViolet = new Color(0.5f, 0.2f, 0.85f, 0.85f); // 裂纹紫
+
+                // 主裂纹（覆盖全屏）+ 次裂纹（旋转 60°/120° 交叉，玻璃碎裂感）
+                for (int i = 0; i < 3; i++)
+                {
+                    var crack = Code.Combat.Fx.CombatFxCore.Spawn(new[] { Code.Combat.Fx.CombatFxArt.Crack },
+                        camCenter, 1f / 41f, 0.5f, Code.Combat.Fx.FxLayer.Cine, 30010 + i);
+                    if (crack != null)
+                    {
+                        crack.Sized(viewW * 1.15f, viewH * 1.15f);
+                        crack.Rot = i * 60f;
+                        crack.Color(crackWhite, crackViolet, new Color(0.3f, 0.1f, 0.5f, 0f));
+                        crack.Spin = 0f;
+                    }
+                }
+
+                // 中心爆点：屏障碎开瞬间的白紫闪光
+                var burst = Code.Combat.Fx.CombatFxCore.Spawn(new[] { Code.Combat.Fx.CombatFxArt.MegaBurst },
+                    camCenter, 1f / 128f, 0.35f, Code.Combat.Fx.FxLayer.Cine, 30020);
+                if (burst != null)
+                {
+                    burst.Sized(viewW * 0.35f, viewW * 0.35f);
+                    burst.Color(new Color(1f, 1f, 1f, 0.95f), crackWhite, crackViolet, new Color(0.3f, 0.1f, 0.5f, 0f));
+                }
+            }
+            catch (Exception e)
+            {
+                DSDebug.Warning($"[GeneCultivation] PlayScreenCrack异常: {e.Message}");
             }
         }
 
