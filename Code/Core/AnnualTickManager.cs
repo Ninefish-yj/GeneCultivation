@@ -1065,7 +1065,7 @@ namespace Code.Core
                                 RegisterCultivator(actor);
                                 awakenedCount++;
                                 capAwakened++;   // v0.26.31：随觉醒推进实时判断占比，避免单年冲过上限
-                                TryPlayAwakenBurst(actor);   // v0.27.13 觉醒瞬间炸裂演出
+                                // v0.27.53 觉醒演出由 RealmJudge.AwakenMortal 内部统一播放（收敛版），不再叠加年度炸裂演出
                             }
                             if (AwakenCapReached(capTotal, capAwakened)) break;   // 达标即止（本年度不再觉醒）
                         }
@@ -1089,83 +1089,8 @@ namespace Code.Core
             DSDebug.Verbose($"凡人觉醒结算: 总单位={totalUnits}, 抽样检查={checkedCount}, 觉醒成功={awakenedCount}, 错误={errorCount}, 觉醒概率={CultivationConfig.MortalAwakenChance}");
         }
 
-        /// <summary>v0.27.13b 觉醒瞬间大场面演出（群友反馈"就几个圈和光柱不够花哨"后重做）：
-        /// ①地面四层法阵旋转展开（24芒星+12符文+六芒星+核心三环）
-        /// ②头顶双层符文环光柱反旋冲天（正反 Spin 双实例）
-        /// ③金色上升粒子流（5 颗沿随机 X 漂移）
-        /// ④双扩散环 + 冲击波 + 星芒爆闪。
-        /// 纯表现层（失败静默），全程序化图元零素材成本。</summary>
-        private static void TryPlayAwakenBurst(Actor actor)
-        {
-            try
-            {
-                if (actor == null || !actor.isAlive()) return;
-                if (World.world == null || World.world.isPaused()) return;
-                float sc = AbilityFx.UnitScale(actor);
-                if (sc <= 0f) sc = 1f;
-                var pos = actor.current_position + new Vector2(0f, sc * 0.45f);
-                var gold = new Color(1f, 0.86f, 0.42f);
-                var goldFade = new Color(1f, 0.92f, 0.62f, 0.15f);
-                var whiteFade = new Color(1f, 1f, 1f, 0f);
-
-                // v0.27.17 觉醒轻量化（用户否决"觉醒大场面"：四层法阵 1.6s + 双层反旋光柱 1.1/1.3s 持续演出性能重）。
-                // 觉醒时刻保留"突破感"但瞬时轻量：地面金环扩散一闪 + 中心光斑 + 头顶圣光短闪
-                var gring = CombatFxCore.Spawn(CombatFxArt.Rings, pos, 1f, 0.45f, FxLayer.Ground, 15);
-                if (gring != null)
-                {
-                    gring.Sized(sc * 0.6f, sc * 2.6f);              // 金环贴地扩散（瞬时，不持续）
-                    gring.Color(gold, goldFade);
-                }
-                var gburst = CombatFxCore.Spawn(CombatFxArt.Burst, pos, 1f, 0.3f, FxLayer.Ground, 14);
-                if (gburst != null)
-                {
-                    gburst.Sized(sc * 0.4f, sc * 1.2f);             // 中心光斑一闪
-                    gburst.Color(gold, goldFade);
-                }
-                var halo = CombatFxCore.Spawn(CombatFxArt.HolyLight, pos + new Vector2(0f, sc * 0.8f), 1f, 0.4f, FxLayer.Top, 25);
-                if (halo != null)
-                {
-                    halo.Sized(sc * 0.8f, sc * 1.6f);               // 头顶圣光短闪（单层，不反旋）
-                    halo.Color(gold, goldFade);
-                }
-
-                // 3) 金色上升粒子流（5 颗，随机 X 漂移 + 上抛）
-                for (int i = 0; i < 5; i++)
-                {
-                    var sp = CombatFxCore.Spawn(CombatFxArt.Sparks, pos + new Vector2((i - 2) * sc * 0.12f, 0f), 1f, 0.8f + i * 0.1f, FxLayer.Top, 28);
-                    if (sp == null) continue;
-                    sp.Sized(sc * 0.18f, sc * 0.06f);
-                    sp.Color(gold, goldFade);
-                    sp.Vel = new Vector2((i % 2 == 0 ? -1f : 1f) * sc * (0.2f + i * 0.05f), sc * (1.5f + i * 0.3f));
-                }
-
-                // 4) 双扩散环 + 冲击波
-                var rings = CombatFxCore.Spawn(CombatFxArt.Rings, pos, 1f, 0.9f, FxLayer.Top, 20);
-                if (rings != null)
-                {
-                    rings.Sized(sc * 0.6f, sc * 3.0f);
-                    rings.Color(gold, goldFade);
-                }
-                var shock = CombatFxCore.Spawn(CombatFxArt.Shocks, pos, 1f, 1.0f, FxLayer.Top, 18);
-                if (shock != null)
-                {
-                    shock.Sized(sc * 0.8f, sc * 3.8f);
-                    shock.Color(new Color(1f, 1f, 1f, 0.85f), whiteFade);
-                }
-
-                // 5) 星芒爆闪（头顶聚焦点）
-                var star = CombatFxCore.Spawn(CombatFxArt.HitStars, pos + new Vector2(0f, sc * 0.8f), 1f, 0.7f, FxLayer.Top, 30);
-                if (star != null)
-                {
-                    star.Sized(sc * 1.0f, sc * 1.8f);
-                    star.Color(gold, goldFade);
-                }
-            }
-            catch (Exception dsEx)
-            {
-                DSDebug.Verbose("[AnnualTickManager] AwakenBurst: " + dsEx.Message);
-            }
-        }
+        // v0.27.53 已删除 TryPlayAwakenBurst（Px=1f 巨型金环/冲击波覆盖整屏，用户多次否决"觉醒大场面"）；
+        // 觉醒演出统一走 RealmJudge.AwakenMortal 内部的 PlayBreakthroughAscension(tier=1) 收敛特效（基因双螺旋）。
 
         /// <summary>v0.26.31：统计"可修炼人口"与其中已超能者（觉醒占比软上限的分子/分母）</summary>
         private static void CountCultivablePopulation(out int total, out int awakened)
@@ -1238,7 +1163,7 @@ namespace Code.Core
                 if (RealmJudge.AwakenMortal(actor))
                 {
                     RegisterCultivator(actor);
-                    TryPlayAwakenBurst(actor);   // v0.27.13 觉醒瞬间炸裂演出
+                    // v0.27.53 觉醒演出由 RealmJudge.AwakenMortal 内部统一播放（收敛版），不再叠加年度炸裂演出
                 }
             }
         }

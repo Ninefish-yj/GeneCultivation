@@ -5,7 +5,12 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 56 gene sequences + 398 superpowers + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.27.52**
+- 当前版本：**v0.27.53**
+
+### v0.27.53（2026-11-03）
+- **修复"觉醒大金圈覆盖整屏"根因**：年度结算批量觉醒在 `RealmJudge.AwakenMortal` 之外**额外**叠加了 v0.27.13 的"觉醒炸裂演出"（`TryPlayAwakenBurst`，Px=1f → 金环 44 单位 / 冲击波 217 单位，覆盖大片陆海）。该演出已在 v0.27.17 被用户否决过但仅砍层数未砍尺寸
+- 删除 `TryPlayAwakenBurst` 全部调用与方法：觉醒演出统一走 `RealmJudge.AwakenMortal` 内部的收敛特效（v0.27.52 基因双螺旋，宽≈0.5 单位）
+- 年度觉醒、单只补漏觉醒均只播放一次小演出，不再叠加巨型演出
 
 ### v0.27.52（2026-11-03）
 - **觉醒（1阶）特效彻底去圈**：弃用复合法阵/符文环（游戏像素下芒星细刺糊化，观感仍是"大金圈"）——改为**基因双螺旋光带**（程序化 DNA 双链+碱基对横档+端点光点）从脚下升到胸口 + 3 颗基因星点，宽≈0.5 单位、总高≈0.6 单位，非圆、贴身、收敛
