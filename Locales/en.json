@@ -3147,5 +3147,8 @@
   "rank_sort_tier": "Realm",
   "rank_sort_stable": "Steadfast",
   "rank_total_fmt": "Ranked cultivators: {0}",
-  "ds_open_pact": "Superpower Pact"
+  "ds_open_pact": "Superpower Pact",
+  "pact_toc_title": "Contents",
+  "pact_cover_sub": "Preface",
+  "pact_page_cover": "Cover"
 }
