@@ -182,12 +182,17 @@ namespace Code.UI
 
                 int show = Mathf.Min(10, ranked.Count);
                 float rowW = contentRect.width - 20f;
+                // v0.27.54 进度条基准：降序榜取第一名、最稳固榜取全榜最大失控（进度条语义=相对该榜最大值的占比）
+                float maxMetric = ranked.Count > 0
+                    ? (_sortMode == 2 ? ranked[ranked.Count - 1].Value : ranked[0].Value)
+                    : 1f;
+                if (maxMetric <= 0f) maxMetric = 1f;
                 for (int i = 0; i < show; i++)
                 {
                     Actor actor = FindActor(ranked[i].Key);
                     if (actor != null)
                     {
-                        DrawRankRow(actor, ranked[i].Key, i + 1, ranked[i].Value, rowW);
+                        DrawRankRow(actor, ranked[i].Key, i + 1, ranked[i].Value, rowW, maxMetric);
                     }
                 }
                 if (show == 0)
@@ -285,8 +290,9 @@ namespace Code.UI
             return Mathf.Max(0f, num + qi - turbulence * 5f);
         }
 
-        /// <summary>v0.27.51：圆角卡片行——前三名专属彩色圆徽章+描边高亮（第1名加皇冠），4~10 名紧凑圆角卡，右侧数值徽章</summary>
-        private void DrawRankRow(Actor actor, long id, int rank, float metric, float rowW)
+        /// <summary>v0.27.54 风云融合：圆角卡片行——前三名专属彩色圆徽章+描边高亮（第1名加皇冠），4~10 名紧凑圆角卡，
+        /// 右侧数值徽章 + 底部战力进度条（风云排行榜标志视觉，相对榜首归一占比）+ 第二行状态胶囊。</summary>
+        private void DrawRankRow(Actor actor, long id, int rank, float metric, float rowW, float maxMetric)
         {
             bool en = UILocalization.CurrentLanguage == "en";
             int realmTier = CultivationData.GetRealmTier(actor);
@@ -296,7 +302,7 @@ namespace Code.UI
             Color tierColor = DSUITheme.GetTierColor(realmTier);
             bool top3 = rank <= 3;
 
-            float rowH = top3 ? 66f : 46f;
+            float rowH = top3 ? 74f : 52f;   // v0.27.54 加高容纳底部战力进度条
             float padL = 10f, padR = 10f;
             Rect rowRect = GUILayoutUtility.GetRect(rowW, rowH, GUILayout.Width(rowW), GUILayout.Height(rowH));
 
@@ -368,27 +374,35 @@ namespace Code.UI
             GUI.color = Color.white;
 
             // ===== 第二行：境界色条 + 境界名 + 能量/失控次信息 =====
-            float y2 = rowRect.y + (top3 ? 51f : 35f);
+            float y2 = rowRect.y + (top3 ? 45f : 30f);   // v0.27.54 给底部进度条留位
             GUI.color = tierColor;
             GUI.DrawTexture(new Rect(rowRect.x + padL + 2f, y2 + 3f, top3 ? 8f : 6f, top3 ? 10f : 8f), Texture2D.whiteTexture);
             GUI.color = Color.white;
             GUIStyle tierStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Normal);
             GUI.color = tierColor;
-            GUI.Label(new Rect(rowRect.x + padL + 16f, y2, rowW * 0.40f, 18f), UILocalization.GetTierName(realmTier), tierStyle);
+            GUI.Label(new Rect(rowRect.x + padL + 16f, y2, rowW * 0.40f, 16f), UILocalization.GetTierName(realmTier), tierStyle);
             GUI.color = Color.white;
 
+            // v0.27.54 风云融合：第二行副信息改为"状态胶囊"（风云排行榜趋势胶囊同款形态：圆角小底+白字）
             string sub = _sortMode == 0
-                ? (en ? "Energy " : UILocalization.Get("qi")) + qi.ToString("F0") + "  ·  " + (en ? "Corr. " : UILocalization.Get("turbulence")) + turbulence.ToString("F0")
+                ? (en ? "Energy " : UILocalization.Get("qi")) + qi.ToString("F0") + " · " + (en ? "Corr. " : UILocalization.Get("turbulence")) + turbulence.ToString("F0")
                 : _sortMode == 1
                     ? (en ? "Power " : UILocalization.Get("codex_power")) + CalculatePower(actor, realmTier).ToString("F0")
-                    : "";
+                    : (en ? "Turbulence " : UILocalization.Get("turbulence")) + turbulence.ToString("F0");
             if (!string.IsNullOrEmpty(sub))
             {
-                GUIStyle subStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Normal);
+                GUIStyle subStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Bold, true, TextAnchor.MiddleCenter);
                 Vector2 subSize = subStyle.CalcSize(new GUIContent(sub));
-                Rect subRect = new Rect(rowRect.xMax - padR - subSize.x, y2, subSize.x, 18f);
-                GUI.color = DSUITheme.SecondaryText;
-                GUI.Label(subRect, sub, subStyle);
+                float capH = 16f;
+                Rect capRect = new Rect(rowRect.xMax - padR - subSize.x - 12f, y2, subSize.x + 12f, capH);
+                Color capFill = _sortMode == 2
+                    ? (turbulence >= 70f ? new Color(0.72f, 0.24f, 0.22f, 0.92f)
+                        : turbulence >= 50f ? new Color(0.70f, 0.48f, 0.15f, 0.92f)
+                        : new Color(0.22f, 0.52f, 0.34f, 0.92f))
+                    : new Color(0.16f, 0.20f, 0.26f, 0.92f);
+                DrawRoundRect(capRect, capH / 2f, capFill, new Color(0f, 0f, 0f, 0.40f), 1f);
+                GUI.color = Color.white;
+                GUI.Label(capRect, sub, subStyle);
                 GUI.color = Color.white;
             }
 
@@ -410,6 +424,21 @@ namespace Code.UI
                 }
                 current.Use();
             }
+
+            // v0.27.54 风云融合：底部战力进度条（风云排行榜标志视觉——相对榜首归一占比，细圆角条不遮内容）
+            float ratio = maxMetric > 0f ? Mathf.Clamp(metric / maxMetric, 0.04f, 1f) : 0f;
+            float barH = 4f;
+            Rect barRect = new Rect(rowRect.x + padL + 2f, rowRect.yMax - barH - 2f, rowW - padL - padR - 4f, barH);
+            Color barFill = _sortMode == 0
+                ? new Color(0.86f, 0.66f, 0.16f, 0.9f)
+                : _sortMode == 1
+                    ? new Color(tierColor.r, tierColor.g, tierColor.b, 0.9f)
+                    : (turbulence >= 70f ? new Color(0.72f, 0.24f, 0.22f, 0.9f)
+                        : turbulence >= 50f ? new Color(0.70f, 0.48f, 0.15f, 0.9f)
+                        : new Color(0.22f, 0.52f, 0.34f, 0.9f));
+            DrawRoundRect(barRect, 2f, new Color(0.05f, 0.05f, 0.08f, 0.85f), new Color(0f, 0f, 0f, 0f), 0f);
+            Rect fillRect = new Rect(barRect.x, barRect.y, Mathf.Max(6f, barRect.width * ratio), barH);
+            DrawRoundRect(fillRect, 2f, barFill, new Color(0f, 0f, 0f, 0f), 0f);
 
             GUILayout.Space(6f);
         }

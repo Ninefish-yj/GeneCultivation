@@ -5,7 +5,13 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 56 gene sequences + 398 superpowers + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.27.53**
+- 当前版本：**v0.27.54**
+
+### v0.27.54（2026-11-03）
+- **排行榜 UI 风云融合**（参考《风云排行榜》模组 UI 重设计，保留 v0.27.51 前三徽章/皇冠/数值徽章）
+- **新增底部战力进度条**：每行底部细圆角条，按该榜第一名归一占比填充（战力榜=金色、境界榜=境界色、最稳固榜=失控红/橙/绿）——风云排行榜标志视觉
+- **副信息改状态胶囊**：第二行能量/失控信息改为圆角小胶囊+白字（失控红/橙/绿、其他深蓝灰），风云趋势胶囊同款形态；无历史排名数据，胶囊只用真实状态，不做假趋势
+- 行高加高（前三 74 / 普通 52）容纳进度条，其余交互保留（页签切换/触屏滚动/点行开面板）
 
 ### v0.27.53（2026-11-03）
 - **修复"觉醒大金圈覆盖整屏"根因**：年度结算批量觉醒在 `RealmJudge.AwakenMortal` 之外**额外**叠加了 v0.27.13 的"觉醒炸裂演出"（`TryPlayAwakenBurst`，Px=1f → 金环 44 单位 / 冲击波 217 单位，覆盖大片陆海）。该演出已在 v0.27.17 被用户否决过但仅砍层数未砍尺寸
