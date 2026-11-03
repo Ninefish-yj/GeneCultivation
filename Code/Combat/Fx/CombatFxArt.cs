@@ -47,6 +47,7 @@ namespace Code.Combat.Fx
         // 觉醒时刻已轻量化，不再使用持续法阵/光柱演出）----
         /// <summary>爆点法阵（128px 四层复合：24芒星放射+12符文符点+六芒星嵌套+核心三环星芒），瞬时爆点。</summary>
         internal static Sprite MegaBurst;
+        internal static Sprite GeneHelix;   // v0.27.52 基因双螺旋（觉醒/低阶贴身图案，非圆）
 
         // ---- v0.18.74 中式特效重生成（替换 soul_* 人形动画等不符世界观素材）----
         /// <summary>魂焰（魂灵之火：外焰内芯，灵魂/生命/死亡系）。</summary>
@@ -121,6 +122,7 @@ namespace Code.Combat.Fx
                 case "art_windarc":   return WindArc;
                 case "art_woodvine":  return WoodVine;
                 case "art_rune":      return RuneRing;
+                case "art_genehelix": return GeneHelix;
                 case "art_glint":     return Glint;
                 case "art_burst":     return Burst;
                 case "art_zap":       return Zap;
@@ -239,6 +241,8 @@ namespace Code.Combat.Fx
                 GlyphPrism     = Make(64, 64, (x, y) => GlyphPrismAt(x, y, 64, 64, 109));
                 // ---- v0.27.13b 觉醒大场面（128px 高细节法阵/光柱，替代简单圆环）----
                 MegaBurst = Make(128, 128, (x, y) => MegaBurstAt(x, y, 128, 128));
+                // v0.27.52 基因双螺旋（128×128，DNA 双链+碱基对+端点光点，竖立贴身图案）
+                GeneHelix = Make(128, 128, (x, y) => GeneHelixAt(x, y, 128, 128));
             }
             catch (Exception e)
             {
@@ -706,6 +710,42 @@ namespace Code.Combat.Fx
             if (d < r * 0.13f) a = Mathf.Max(a, 1f - d / Mathf.Max(1f, r * 0.13f));
             a = Mathf.Max(a, SegGlow(x, y, cx - r * 0.28f, cy, cx + r * 0.28f, cy, 1.1f));
             a = Mathf.Max(a, SegGlow(x, y, cx, cy - r * 0.28f, cx, cy + r * 0.28f, 1.1f));
+
+            return Mathf.Clamp01(a);
+        }
+
+        /// <summary>v0.27.52 基因双螺旋：两股正弦光带 + 峰值碱基对横档 + 顶底端点光点（DNA 意象，非圆）</summary>
+        private static float GeneHelixAt(int x, int y, int w, int h)
+        {
+            float cy = (h - 1) * 0.5f;
+            float t = h > 1 ? y / (float)(h - 1) : 0f;
+            float theta = t * 6.2831853f * 3f; // 3 个周期
+            float amp = w * 0.17f;
+            float x1 = cy + Mathf.Sin(theta) * amp;
+            float x2 = cy - Mathf.Sin(theta) * amp;
+            float a = 0f;
+
+            // 两股主链（线宽 ~2.2px，中心最亮）
+            float d1 = Mathf.Abs(x - x1);
+            float d2 = Mathf.Abs(x - x2);
+            if (d1 <= 2.2f) a = Mathf.Max(a, Mathf.Clamp01(1f - (d1 - 0.6f) / 1.6f));
+            if (d2 <= 2.2f) a = Mathf.Max(a, Mathf.Clamp01(1f - (d2 - 0.6f) / 1.6f));
+
+            // 碱基对横档：两股间距最大处（|sin|≈1）连接
+            float phase = Mathf.Abs(Mathf.Sin(theta));
+            if (phase > 0.80f)
+            {
+                float lo = Mathf.Min(x1, x2), hi = Mathf.Max(x1, x2);
+                if (x >= lo && x <= hi) a = Mathf.Max(a, 0.42f);
+            }
+
+            // 顶/底端点光点
+            float rEnd = w * 0.045f;
+            float topY = h * 0.04f, botY = h * 0.96f;
+            float dTop = Mathf.Sqrt((x - cy) * (x - cy) + (y - topY) * (y - topY));
+            float dBot = Mathf.Sqrt((x - cy) * (x - cy) + (y - botY) * (y - botY));
+            if (dTop < rEnd) a = Mathf.Max(a, 1f - dTop / rEnd);
+            if (dBot < rEnd) a = Mathf.Max(a, 1f - dBot / rEnd);
 
             return Mathf.Clamp01(a);
         }
