@@ -20,7 +20,7 @@ namespace Code.UI
 		private bool _isDragging;
 		private Vector2 _dragStartMouse;
 		private Vector2 _dragStartWindowPos;
-		private int _fontSize = 14;
+		private int _fontSize = 15;   // v0.27.47：正文 15px 保证纸页上清晰可读
 		private const float TitleBarH = 30f;
 		private const float CloseBtnW = 40f;
 		private const float CloseBtnH = 30f;
@@ -205,8 +205,8 @@ namespace Code.UI
 
 			if (_pageIndex == PageCover)
 			{
-				DrawParchmentPage(leftPage, -1);   // 左页空白衬页
-				DrawCoverPage(rightPage);           // 封面独占右页
+				// v0.27.47：封面屏 = 跨双页大封面（书封面，无空白衬页）
+				DrawCoverPage(new Rect(pageArea.x, pageArea.y, pageArea.width, pageArea.height));
 			}
 			else
 			{
@@ -236,7 +236,7 @@ namespace Code.UI
 			GUI.color = Color.white;
 		}
 
-		/// <summary>羊皮纸纸页 + 按页码绘内容；pageIndex=-1 为空白衬页</summary>
+		/// <summary>羊皮纸纸页 + 按页码绘内容</summary>
 		private void DrawParchmentPage(Rect r, int pageIndex)
 		{
 			GUI.color = BookPaper;
@@ -247,12 +247,7 @@ namespace Code.UI
 			GUI.DrawTexture(new Rect(r.x, r.y, 1f, r.height), Texture2D.whiteTexture);
 			GUI.DrawTexture(new Rect(r.xMax - 1f, r.y, 1f, r.height), Texture2D.whiteTexture);
 			GUI.color = Color.white;
-			if (pageIndex < 0)
-			{
-				DrawCenteredMark(r);
-				return;
-			}
-			GUILayout.BeginArea(new Rect(r.x + 14f, r.y + 12f, r.width - 28f, r.height - 24f));
+			GUILayout.BeginArea(new Rect(r.x + 16f, r.y + 16f, r.width - 32f, r.height - 32f));
 			switch (pageIndex)
 			{
 				case PageToc: DrawTocPage(); break;
@@ -266,31 +261,39 @@ namespace Code.UI
 			GUILayout.EndArea();
 		}
 
-		/// <summary>目录页：章节索引（点击跳页）</summary>
+		/// <summary>v0.27.47：目录页（书卷式索引：章名 + 点线 + 页码，纯排版不设按钮，循箭头翻阅）</summary>
 		private void DrawTocPage()
 		{
-			GUILayout.Space(6f);
+			GUILayout.Space(8f);
 			GUIStyle tocTitle = DSGUIStylePool.Label(_fontSize + 2, FontStyle.Bold);
 			GUILayout.Label(UILocalization.Get("pact_toc_title"), tocTitle);
-			GUILayout.Space(10f);
-			DrawGoldRule();
 			GUILayout.Space(12f);
-			string[] tocKeys = { "pact_act_1", "pact_act_2", "pact_act_3", "pact_act_4", "pact_note" };
-			int[] tocTargets = { PageAct1, PageAct2, PageAct3, PageAct4, PageAct4 };   // 封底与秩序同屏
-			GUIStyle itemStyle = DSGUIStylePool.Button(_fontSize, FontStyle.Normal);
+			DrawGoldRule();
+			GUILayout.Space(18f);
+			string[] tocKeys = { "pact_act_1", "pact_act_2", "pact_act_3", "pact_act_4" };
+			int[] tocPages = { 2, 3, 4, 5 };
+			GUIStyle nameStyle = DSGUIStylePool.Label(_fontSize, FontStyle.Bold);
+			GUIStyle dotStyle = DSGUIStylePool.Label(_fontSize - 3, FontStyle.Normal, true, TextAnchor.MiddleRight);
+			GUIStyle noStyle = DSGUIStylePool.Label(_fontSize - 1, FontStyle.Bold, true, TextAnchor.MiddleRight);
 			for (int i = 0; i < tocKeys.Length; i++)
 			{
 				string raw = UILocalization.Get(tocKeys[i]);
 				string name = string.IsNullOrEmpty(raw) ? tocKeys[i] : raw.Split('\n')[0].Trim();
-				if (GUILayout.Button(name, itemStyle, GUILayout.Height(30f)))
-				{
-					_pageIndex = tocTargets[i];
-				}
-				GUILayout.Space(6f);
+				GUILayout.BeginHorizontal();
+				GUILayout.Label(name, nameStyle);
+				GUILayout.FlexibleSpace();
+				GUI.color = BookGoldDim;
+				GUILayout.Label("· · · · · · · · · ·", dotStyle);
+				GUI.color = Color.white;
+				GUILayout.Label("  " + tocPages[i], noStyle);
+				GUILayout.EndHorizontal();
+				GUILayout.Space(16f);
 			}
+			GUILayout.Space(14f);
+			DrawGoldRule();
 		}
 
-		/// <summary>正文页：幕名（烫金章题）+ 金线 + 墨字正文（▸ 注释行斜体墨灰）</summary>
+		/// <summary>正文页：幕名（烫金章题）+ 金线 + 墨字正文（▸ 注释行斜体墨灰），行距疏朗</summary>
 		private void DrawActPage(int pActIndex)
 		{
 			string raw = UILocalization.Get("pact_act_" + pActIndex);
@@ -299,73 +302,68 @@ namespace Code.UI
 				return;
 			}
 			string[] lines = raw.Split('\n');
-			GUILayout.Space(6f);
+			GUILayout.Space(8f);
 			GUIStyle actTitle = DSGUIStylePool.Label(_fontSize + 2, FontStyle.Bold);
 			GUILayout.Label(lines[0].Trim(), actTitle);
-			GUILayout.Space(8f);
-			DrawGoldRule();
 			GUILayout.Space(10f);
+			DrawGoldRule();
+			GUILayout.Space(14f);
 			for (int i = 1; i < lines.Length; i++)
 			{
 				string line = lines[i];
 				if (string.IsNullOrEmpty(line))
 				{
+					GUILayout.Space(8f);
 					continue;
 				}
 				bool isNote = line.StartsWith("▸");
 				DSGUIHelper.ColoredLabel(line, isNote ? BookInkNote : BookInk,
 					_fontSize, isNote ? FontStyle.Italic : FontStyle.Normal);
-				GUILayout.Space(3f);
+				GUILayout.Space(6f);
 			}
 		}
 
-		/// <summary>封底页：注脚（墨字斜体）+ 底部装饰</summary>
+		/// <summary>v0.27.47：封底页（版权页式：菱形 + 注脚居中斜体）</summary>
 		private void DrawNotePage()
 		{
-			GUILayout.Space(6f);
-			GUIStyle noteTitle = DSGUIStylePool.Label(_fontSize + 2, FontStyle.Bold);
-			GUILayout.Label(UILocalization.Get("pact_note").Split('\n')[0].Trim(), noteTitle);
-			GUILayout.Space(8f);
-			DrawGoldRule();
-			GUILayout.Space(10f);
-			string raw = UILocalization.Get("pact_note");
-			string[] lines = raw.Split('\n');
-			for (int i = 1; i < lines.Length; i++)
-			{
-				if (!string.IsNullOrEmpty(lines[i]))
-				{
-					DSGUIHelper.ColoredLabel(lines[i], BookInkNote, _fontSize, FontStyle.Italic);
-					GUILayout.Space(3f);
-				}
-			}
-			GUILayout.Space(20f);
-			// 预留：赞助支持位（v0.27.47 接入后在此渲染二维码）
 			GUILayout.FlexibleSpace();
-			GUIStyle markStyle = DSGUIStylePool.Label(_fontSize, FontStyle.Normal, true, TextAnchor.MiddleCenter);
+			GUIStyle markStyle = DSGUIStylePool.Label(16, FontStyle.Bold, true, TextAnchor.MiddleCenter);
+			GUI.color = BookGold;
 			GUILayout.Label("◆", markStyle);
+			GUILayout.Space(16f);
+			GUIStyle noteStyle = DSGUIStylePool.Label(_fontSize, FontStyle.Italic, true, TextAnchor.MiddleCenter);
+			GUI.color = BookInk;
+			GUILayout.Label(UILocalization.Get("pact_note"), noteStyle);
+			GUI.color = Color.white;
+			GUILayout.Space(16f);
+			GUIStyle mark2Style = DSGUIStylePool.Label(14, FontStyle.Normal, true, TextAnchor.MiddleCenter);
+			GUI.color = BookGoldDim;
+			GUILayout.Label("◆ ◆ ◆", mark2Style);
+			GUI.color = Color.white;
+			GUILayout.FlexibleSpace();
 		}
 
-		/// <summary>封面页：深棕封皮 + 烫金双线框 + 大书名 + 副题</summary>
+		/// <summary>v0.27.47：封面页（跨双页大封面：封皮 + 烫金双线框 + 大书名 + 副题 + 装饰）</summary>
 		private void DrawCoverPage(Rect r)
 		{
 			GUI.color = BookCoverBg;
 			GUI.DrawTexture(r, Texture2D.whiteTexture);
 			GUI.color = BookGoldDim;
-			GUI.DrawTexture(new Rect(r.x + 6f, r.y + 6f, r.width - 12f, 2f), Texture2D.whiteTexture);
-			GUI.DrawTexture(new Rect(r.x + 6f, r.yMax - 8f, r.width - 12f, 2f), Texture2D.whiteTexture);
-			GUI.DrawTexture(new Rect(r.x + 6f, r.y + 6f, 2f, r.height - 12f), Texture2D.whiteTexture);
-			GUI.DrawTexture(new Rect(r.xMax - 8f, r.y + 6f, 2f, r.height - 12f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.x + 8f, r.y + 8f, r.width - 16f, 2f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.x + 8f, r.yMax - 10f, r.width - 16f, 2f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.x + 8f, r.y + 8f, 2f, r.height - 16f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.xMax - 10f, r.y + 8f, 2f, r.height - 16f), Texture2D.whiteTexture);
 			GUI.color = BookGold;
-			GUI.DrawTexture(new Rect(r.x + 10f, r.y + 10f, r.width - 20f, 1f), Texture2D.whiteTexture);
-			GUI.DrawTexture(new Rect(r.x + 10f, r.yMax - 12f, r.width - 20f, 1f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.x + 14f, r.y + 14f, r.width - 28f, 1f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.x + 14f, r.yMax - 16f, r.width - 28f, 1f), Texture2D.whiteTexture);
 			GUI.color = Color.white;
 			GUILayout.BeginArea(new Rect(r.x, r.y, r.width, r.height));
-			GUILayout.Space(40f);
-			GUIStyle titleStyle = DSGUIStylePool.Label(24, FontStyle.Bold, true, TextAnchor.MiddleCenter);
+			GUILayout.FlexibleSpace();
+			GUIStyle titleStyle = DSGUIStylePool.Label(26, FontStyle.Bold, true, TextAnchor.MiddleCenter);
 			GUI.color = BookGold;
 			GUILayout.Label(UILocalization.Get("pact_title"), titleStyle);
 			GUI.color = Color.white;
-			GUILayout.Space(6f);
+			GUILayout.Space(8f);
 			GUIStyle subStyle = DSGUIStylePool.Label(_fontSize, FontStyle.Normal, true, TextAnchor.MiddleCenter);
 			GUI.color = BookGoldDim;
 			GUILayout.Label(UILocalization.Get("pact_cover_sub"), subStyle);
@@ -375,17 +373,8 @@ namespace Code.UI
 			GUI.color = BookGold;
 			GUILayout.Label("◆ ◆ ◆", markStyle);
 			GUI.color = Color.white;
-			GUILayout.Space(30f);
+			GUILayout.Space(40f);
 			GUILayout.EndArea();
-		}
-
-		/// <summary>空白衬页：羊皮纸 + 居中菱形装饰</summary>
-		private void DrawCenteredMark(Rect r)
-		{
-			GUIStyle markStyle = DSGUIStylePool.Label(16, FontStyle.Bold, true, TextAnchor.MiddleCenter);
-			GUI.color = BookGoldDim;
-			GUI.Label(new Rect(r.x, r.y + r.height * 0.4f, r.width, 40f), "◆", markStyle);
-			GUI.color = Color.white;
 		}
 
 		/// <summary>金线装饰（— — — 章题下分隔线）</summary>
