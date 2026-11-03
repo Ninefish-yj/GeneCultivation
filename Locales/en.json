@@ -3143,5 +3143,7 @@
   "EnableRealmSuppression": "Realm suppression",
   "EnableRealmSuppression Description": "Higher realms suppress lower ones (damage reduction). Disable for pure stat combat.",
   "EnableEnergyAbsorb": "Energy damage absorption",
-  "EnableEnergyAbsorb Description": "Spend esper energy to absorb part of incoming damage."
+  "EnableEnergyAbsorb Description": "Spend esper energy to absorb part of incoming damage.",
+  "debug_break_barrier": "Break Barrier Test",
+  "debug_status_barrier_broken": "Barrier broken triggered! Screen crack + rift eruption + global annihilate"
 }

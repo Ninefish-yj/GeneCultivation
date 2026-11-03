@@ -262,13 +262,25 @@ namespace Code.UI
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(UILocalization.Get("debug_gen_rift"), GUILayout.MinHeight(26f)))
             {
-                Disaster.DisasterManager.SpawnDebugRift(100f, 100f);
+                // v0.27.35 随机坐标（不再硬编码100,100，小地图避免边缘生成）
+                float rx = UnityEngine.Random.Range(5f, Mathf.Max(6f, MapBox.width - 5f));
+                float ry = UnityEngine.Random.Range(5f, Mathf.Max(6f, MapBox.height - 5f));
+                Disaster.DisasterManager.SpawnDebugRift(rx, ry);
                 SetStatus(UILocalization.Get("debug_status_rift_spawned"));
             }
             if (GUILayout.Button(UILocalization.Get("debug_repair_barrier"), GUILayout.MinHeight(26f)))
             {
                 Disaster.DisasterManager.ForceRepairBarrier(100f);
                 SetStatus(UILocalization.Get("debug_status_barrier_repaired"));
+            }
+            GUILayout.EndHorizontal();
+
+            // v0.27.35 一键破碎测试：屏障归零+立即触发完整破碎链（屏幕破碎+裂隙爆发+全图湮灭）
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button(UILocalization.Get("debug_break_barrier"), GUILayout.MinHeight(26f)))
+            {
+                Disaster.DisasterManager.ForceBreakBarrier();
+                SetStatus(UILocalization.Get("debug_status_barrier_broken"));
             }
             GUILayout.EndHorizontal();
         }

@@ -926,6 +926,24 @@ namespace Code.Disaster
 
         public static float GetBarrierIntegrity() { return _barrierIntegrity; }
         public static void SetBarrierIntegrity(float value) { _barrierIntegrity = Mathf.Clamp(value, 0f, 100f); }
+
+        /// <summary>v0.27.35 一键测试：屏障归零并立即触发完整破碎链（裂隙爆发+湮灭+失控暴涨+屏幕破碎），可反复测试。</summary>
+        public static void ForceBreakBarrier()
+        {
+            if (World.world == null) return;
+            _barrierIntegrity = 0f;
+            _barrierBrokenApplied = false;   // 允许重放首碎特效
+            try
+            {
+                ApplyBarrierBrokenEffect();       // 首碎：裂隙爆发+全图湮灭+失控暴涨+全局通知
+            }
+            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ForceBreakBarrier效果异常: " + dsEx.Message); }
+            try
+            {
+                ApplyBarrierBrokenVisualEffect(); // 屏幕破碎+强震屏+全图虚空爆发
+            }
+            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ForceBreakBarrier视觉异常: " + dsEx.Message); }
+        }
         public static bool IsBarrierBrokenApplied() { return _barrierBrokenApplied; }
         public static void SetBarrierBrokenApplied(bool value) { _barrierBrokenApplied = value; }
         public static float GetBarrierDecayRate() { return _barrierDecayRate; }
