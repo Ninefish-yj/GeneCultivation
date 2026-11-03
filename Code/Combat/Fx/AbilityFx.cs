@@ -378,6 +378,7 @@ namespace Code.Combat.Fx
                 int hitTier = Code.Data.CultivationData.GetRealmTier(self);
                 if (glyph != null)
                 {
+                    try { Code.Combat.Fx.ElementTraceFx.OnHit(self, pos, hitTier); } catch (Exception) { }   // v0.28.0 元素纹路+残留
                     if (kind == 1)
                     {
                         SpawnProjectile(def, self.current_position, pos, scaleArea, tint);

@@ -5,8 +5,19 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 56 gene sequences + 398 superpowers + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.27.66**
+- 当前版本：**v0.28.0**
 
+### v0.28.0（2026-11-03）— 表现层路线切换：基因原素 + 慢速余韵
+
+- **目标**：战斗表现从通用战斗演出，换成只有本模组才有的视觉语言，功能一项不减。
+- 新增 `Code/Combat/Fx/ElementTraceFx.cs`
+  - **元素调色板**：按单位已解锁的原素基因取主色/副色（火/冰/雷/木/土/金/水/风/光/暗/空间/灵/血/机 共 14 系），无原素单位用中性色
+  - **血脉纹路**：命中不再画通用星爆，改画**分叉折线**（主链 + 双斜枝，随境界 3~7 条），像基因链向外扩散；复用现有图元，不新增贴图
+  - **元素残留**：命中后地面留一圈同色残留（1.4 秒淡出）+ 缓慢上浮的元素微尘（带左右漂移），把余韵落在场景里
+- **世界冻结改为慢速余韵**：`CombatFxHitStop` 不再整帧跳过模拟，改为**交替跳帧（半速）**；`CombatFxCinema` 的独占电影化仍优先
+- 接入点：技能释放（SpellBurst）、超能命中（AbilityFx）、地面重击（复用元素残留）
+- 功能不减：原有粒子/冲击环/音效/击停冷却全部保留，只把形状与配色换成原素语言
+- dotnet build：0 错误
 ### v0.27.66（2026-11-03）
 
 - **代码相似度治理**（对外部模组做 4 行 shingle + Jaccard 检测，注释剥离）：
