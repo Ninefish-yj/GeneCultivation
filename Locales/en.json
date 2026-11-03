@@ -3142,5 +3142,9 @@
   "debug_status_barrier_broken": "Barrier broken triggered! Screen crack + rift eruption + global annihilate",
   "rank_window_title": "Superpower Leaderboard",
   "rank_window_subtitle": "Top 10 cultivators · by power",
-  "ds_open_rank": "Leaderboard"
+  "ds_open_rank": "Leaderboard",
+  "rank_sort_power": "Power",
+  "rank_sort_tier": "Realm",
+  "rank_sort_stable": "Steadfast",
+  "rank_total_fmt": "Ranked cultivators: {0}"
 }

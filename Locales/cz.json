@@ -3142,5 +3142,9 @@
   "debug_status_barrier_broken": "已触发天地屏障破碎！屏幕破碎+裂隙爆发+全图湮灭",
   "rank_window_title": "超能排行榜",
   "rank_window_subtitle": "前十修者 · 按战力降序",
-  "ds_open_rank": "排行榜"
+  "ds_open_rank": "排行榜",
+  "rank_sort_power": "综合战力",
+  "rank_sort_tier": "境界榜",
+  "rank_sort_stable": "最稳固",
+  "rank_total_fmt": "上榜修者：{0} 名"
 }
