@@ -42,9 +42,6 @@ namespace Code.Combat
 
         private static bool _initialized = false;
 
-        // 投射物错误是否已输出（避免刷屏）
-        private static bool _projectileErrorLogged = false;
-
         /// <summary>
         /// 初始化虚拟武器系统
         /// 伤害加成已合并到AbilityStatusPatch中处理，这里只初始化攻击特效

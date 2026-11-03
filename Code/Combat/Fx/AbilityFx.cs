@@ -24,7 +24,6 @@ namespace Code.Combat.Fx
 
         // v0.21.6 每超能独立特效：超能Id → 专属程序化图元（懒生成，首次播放才建，398 上限）
         private static readonly Dictionary<string, Sprite[]> _prototypeGlyphs = new Dictionary<string, Sprite[]>();
-        private static bool _glyphInited;
 
         // 主标签 → 特效池（多个变体；按副标签哈希取用，保证 (主,副) 组合唯一）
         private static readonly Dictionary<PrototypeTag, string[]> _tagPool = new Dictionary<PrototypeTag, string[]>();
