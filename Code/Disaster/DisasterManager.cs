@@ -117,10 +117,62 @@ namespace Code.Disaster
 
                 // 6. 裂隙伤害（对附近单位）
                 ApplyRiftDamage();
+
+                // v0.27.32 裂隙存活期间持续虚空涌动：每年脉冲重放虚空演出（裂缝深处虚空翻涌）
+                ApplyRiftPulse();
             }
 
             // 5. 更新现有裂隙（移到if外面，确保即使关闭了虚空裂隙功能，已有的裂隙也会被更新和移除）
             UpdateRifts();
+        }
+
+        /// <summary>v0.27.32 虚空涌动脉冲：存活裂隙每年在裂缝处重放虚空旋涡+紫黑能量喷涌（深不见底的虚空感）。</summary>
+        private static void ApplyRiftPulse()
+        {
+            if (World.world == null) return;
+            int year = GetCurrentYear();
+            for (int i = 0; i < _rifts.Count; i++)
+            {
+                VoidRift rift = _rifts[i];
+                if (rift == null || !rift.IsActive) continue;
+                if (year < rift.NextPulseTime) continue;
+                rift.NextPulseTime = year + 1;   // 每年脉冲一次
+
+                Vector2 pos = new Vector2(rift.X, rift.Y);
+                float scale = Mathf.Clamp(rift.Power / 60f, 0.4f, 1.6f);
+
+                // 虚空旋涡：纯黑核心+紫边（吞噬感），自转升腾
+                var vortexFrames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames((int)(rift.X * 17 + rift.Y * 31) + 7, 15, 8, 5);
+                if (vortexFrames != null && vortexFrames.Length > 0)
+                {
+                    float fw = vortexFrames[0].rect.width; if (fw <= 0f) fw = 64f;
+                    var vortex = Code.Combat.Fx.CombatFxCore.Spawn(vortexFrames,
+                        pos + new Vector2(0f, 0.15f), 1f / fw, 1.6f,
+                        Code.Combat.Fx.FxLayer.Over, 8);
+                    if (vortex != null)
+                    {
+                        vortex.Sized(scale * 1.6f, scale * 2.6f);
+                        vortex.Spin = 260f;
+                        vortex.Color(new Color(0.05f, 0f, 0.1f, 0.95f), new Color(0.35f, 0.1f, 0.55f, 0.6f), new Color(0f, 0f, 0f, 0f));
+                        vortex.Fps = 12f;
+                    }
+                }
+
+                // 紫黑能量喷涌：从裂缝口向上涌（黑+紫，虚空噬灭感）
+                for (int k = 0; k < 3; k++)
+                {
+                    var plume = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.SoulFlame,
+                        pos + new Vector2((UnityEngine.Random.value - 0.5f) * scale, 0f),
+                        1f / 31f, 1.1f, Code.Combat.Fx.FxLayer.Over, 10);
+                    if (plume != null)
+                    {
+                        plume.Sized(scale * 0.5f, scale * 0.15f);
+                        plume.Moving(new Vector2((UnityEngine.Random.value - 0.5f) * 1.2f, 2.2f * scale), 0f, 0.6f, 0f);
+                        plume.Color(new Color(0.25f, 0.05f, 0.4f, 0.85f), new Color(0.05f, 0f, 0.1f, 0f));
+                        plume.Spin = (UnityEngine.Random.value - 0.5f) * 120f;
+                    }
+                }
+            }
         }
 
         /// <summary>计算高阶超能者自动修复量（8阶+，境界越高修复越多：0.04×(境界-7)/人/年）</summary>
@@ -310,6 +362,11 @@ namespace Code.Disaster
             // v0.27.31 真正的空间裂隙：落点地形撕裂成裂隙/深坑（消散后自动恢复）
             try { FillRiftTerrain(rift); }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 裂隙地形撕裂异常: " + dsEx.Message); }
+
+            // v0.27.32 生成瞬间虚空涌动（裂隙深处虚空立刻翻涌，此后每年脉冲）
+            rift.NextPulseTime = GetCurrentYear();
+            try { ApplyRiftPulse(); }
+            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 裂隙虚空涌动异常: " + dsEx.Message); }
 
             DSDebug.Verbose(string.Format("[GeneCultivation] 虚空裂隙生成! 位置=({0:F0},{1:F0}) 强度={2:F1} 屏障={3:F1}%",
                 x, y, rift.Power, _barrierIntegrity));
@@ -516,19 +573,22 @@ namespace Code.Disaster
             }
         }
 
-        /// <summary>解析裂隙地形：遍历 tile 库，canyon 优先、pit 兜底；找不到返回 null（退回纯粒子演出）。</summary>
+        /// <summary>解析裂隙地形：遍历 tile 库，void（虚空地块）优先、canyon 次之、pit 兜底；找不到返回 null（退回纯粒子演出）。</summary>
         private static TileType ResolveRiftTile()
         {
             try
             {
+                TileType canyon = null;
                 TileType fallback = null;
                 foreach (TileType tt in AssetManager.tiles.list)
                 {
                     if (tt == null) continue;
                     string id = tt.id ?? "";
-                    if (id.IndexOf("canyon", StringComparison.OrdinalIgnoreCase) >= 0) return tt;
+                    if (id.IndexOf("void", StringComparison.OrdinalIgnoreCase) >= 0) return tt;   // 裂隙后面是虚空
+                    if (canyon == null && id.IndexOf("canyon", StringComparison.OrdinalIgnoreCase) >= 0) canyon = tt;
                     if (fallback == null && id.IndexOf("pit", StringComparison.OrdinalIgnoreCase) >= 0) fallback = tt;
                 }
+                if (canyon != null) return canyon;
                 return fallback;
             }
             catch (Exception) { return null; }
@@ -779,6 +839,11 @@ namespace Code.Disaster
             // v0.27.31 真正的空间裂隙：落点地形撕裂成裂隙/深坑（消散后自动恢复）
             try { FillRiftTerrain(rift); }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 空间撕裂地形异常: " + dsEx.Message); }
+
+            // v0.27.32 生成瞬间虚空涌动
+            rift.NextPulseTime = GetCurrentYear();
+            try { ApplyRiftPulse(); }
+            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 空间撕裂虚空涌动异常: " + dsEx.Message); }
 
             DSDebug.Verbose($"[GeneCultivation] 虚空裂隙生成(技能触发)! 位置=({x:F0},{y:F0}) 强度={rift.Power:F1}");
         }
