@@ -70,6 +70,7 @@ namespace Code.Combat.AI
             }
             Code.Combat.Fx.CombatAuraFx.Prune();   // 清理已死单位记录（粒子由跟随机制自动回收）
             CombatStanceAI.Prune();                // 清理已死单位的走位冷却记录
+            Code.Realm.HighTierFlight.PruneCombatFlags();   // v0.27.28 清理已死单位的飞行战斗标志
         }
 
         /// <summary>常驻浮光（v0.26.101）：给视野内 11 阶+ 超能单位挂辨识光晕。
@@ -108,6 +109,8 @@ namespace Code.Combat.AI
         private static void DecideFor(Actor self)
         {
             Actor enemy = FindBestEnemy(self, out int enemyCount);
+            // v0.27.28 高阶飞行落地：战斗中有敌人→落地战斗，脱离战斗→重新御空（仅 11 阶+ 有意义）
+            try { if (CultivationData.GetRealmTier(self) >= 11) Code.Realm.HighTierFlight.SetCombatFlag(self, enemy != null); } catch { }
             if (enemy == null) return;
 
             // v0.21.23 真走位：先按超能风格调整站位（投射拉开/近战贴脸/控制游走），再出招

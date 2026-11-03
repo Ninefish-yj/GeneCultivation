@@ -15,6 +15,7 @@
 using System.Reflection;
 using HarmonyLib;
 using Code.Data;
+using System.Collections.Generic;
 
 namespace Code.Realm
 {
@@ -25,6 +26,45 @@ namespace Code.Realm
 
         /// <summary>御空悬浮高度（世界单位，原版飞鸟量级）。</summary>
         public const float HOVER_HEIGHT = 0.45f;
+
+        /// <summary>战斗落地的飞行单位缓存（0.4s 一拍由 CombatBrain 写入）。</summary>
+        private static readonly Dictionary<Actor, bool> _combat = new Dictionary<Actor, bool>();
+        private const int MaxCombatFlags = 256;
+
+        /// <summary>记录单位是否处于战斗（CombatBrain 决策周期写入；战斗中落地、脱离后重新御空）。</summary>
+        public static void SetCombatFlag(Actor a, bool inCombat)
+        {
+            try
+            {
+                if (a == null) return;
+                if (inCombat) _combat[a] = true;
+                else _combat.Remove(a);
+                if (_combat.Count > MaxCombatFlags)
+                {
+                    var dead = new List<Actor>();
+                    foreach (var k in _combat.Keys)
+                        if (k == null || !k.isAlive()) dead.Add(k);
+                    for (int i = 0; i < dead.Count; i++) _combat.Remove(dead[i]);
+                }
+            }
+            catch { }
+        }
+
+        /// <summary>是否处于战斗（飞行单位战斗中落地打，脱离后重新御空）。</summary>
+        public static bool InCombat(Actor a)
+        {
+            return a != null && _combat.ContainsKey(a);
+        }
+
+        /// <summary>清掉已死亡单位记录（防字典膨胀）。</summary>
+        public static void PruneCombatFlags()
+        {
+            if (_combat.Count <= 0) return;
+            var dead = new List<Actor>();
+            foreach (var k in _combat.Keys)
+                if (k == null || !k.isAlive()) dead.Add(k);
+            for (int i = 0; i < dead.Count; i++) _combat.Remove(dead[i]);
+        }
 
         /// <summary>反射取单位当前飞行悬浮高度（原版 position_height 运行时可能私有，走反射最稳）。</summary>
         public static float GetFlyHeight(Actor a)
@@ -97,8 +137,9 @@ namespace Code.Realm
     }
 
     /// <summary>
-    /// 飞行维持（v0.27.27，借鉴战斗之神 PerformerFallPatch）：
+    /// 飞行维持（v0.27.27 → v0.27.28 战斗落地）：
     /// 11 阶+ 存活单位每帧跳过原版重力（updateFall）→ 御空不落地；
+    /// **战斗中（CombatBrain 记录）→ 放行重力落地战斗，脱离战斗后重新御空**；
     /// 低频（1s）反射维持 setFlying 状态位 + position_height 悬浮高度。
     /// 纯表现不碰 AI：不修改移动/寻路/攻击数据，原版行为树照旧。
     /// </summary>
@@ -115,6 +156,7 @@ namespace Code.Realm
             {
                 if (__instance == null || !__instance.isAlive()) return true; // 死亡正常下落
                 if (CultivationData.GetRealmTier(__instance) < HighTierFlight.FLIGHT_MIN_TIER) return true;
+                if (HighTierFlight.InCombat(__instance)) return true;         // v0.27.28 战斗中落地战斗（重力接管）
                 float now = UnityEngine.Time.unscaledTime;
                 if (now - _lastMaintain > 1f)
                 {

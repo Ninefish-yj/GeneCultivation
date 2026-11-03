@@ -87,6 +87,42 @@ namespace Code.Combat.Fx
                     star.Drag = 0.4f;
                 }
 
+                // 4) 背后常驻法阵（v0.27.28：11 阶+ 高阶专属，登神法阵+外环反旋，境界分色——"炸裂"标识）
+                int tier = Code.Data.CultivationData.GetRealmTier(actor);
+                if (tier >= 11)
+                {
+                    Color tierColor = tier >= 13
+                        ? new Color(0.85f, 0.65f, 1f)    // 13 阶超神：紫金
+                        : tier >= 12
+                            ? new Color(0.70f, 0.90f, 1f) // 12 阶真神：苍蓝
+                            : new Color(1f, 0.85f, 0.30f); // 11 阶登神：金
+                    var war = Code.Combat.Fx.CombatFxGlyphs.Get("art_glyph_wararray"); // 十二芒星+符文环+火焰纹
+                    if (war != null)
+                    {
+                        float warScale = scale * 2.2f;    // 法阵比单位大 2.2 倍
+                        var arr = CombatFxCore.Spawn(war, pos, 1f / 128f, 9999f, FxLayer.Behind, 6);
+                        if (arr != null)
+                        {
+                            arr.Loop = true;
+                            arr.FollowActor = actor;
+                            arr.FollowOffset = new Vector2(0f, 0.1f * scale);
+                            arr.Sized(warScale, warScale);
+                            arr.Color(tierColor, new Color(tierColor.r, tierColor.g, tierColor.b, 0.15f));
+                            arr.Spin = 12f;                        // 缓转
+                        }
+                        var outer = CombatFxCore.Spawn(CombatFxArt.Rings[2], pos, 0.12f, 9999f, FxLayer.Ground, 10);
+                        if (outer != null)
+                        {
+                            outer.Loop = true;
+                            outer.FollowActor = actor;
+                            outer.FollowOffset = new Vector2(0f, 0.1f * scale);
+                            outer.Sized(warScale * 1.25f, warScale * 1.25f);
+                            outer.Color(tierColor, new Color(tierColor.r, tierColor.g, tierColor.b, 0f));
+                            outer.Spin = -22f;                     // 反旋
+                        }
+                    }
+                }
+
                 _attached[actor] = true;
             }
             catch (System.Exception dsEx)
