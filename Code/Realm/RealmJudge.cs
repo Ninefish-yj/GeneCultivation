@@ -1973,7 +1973,8 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
             _tierCacheDirty = true;
         }
 
-        /// <summary>v0.27.36 大境界突破升级动画：按境界名/定义分五级演出（光柱升腾+星屑+场域环/冲击波+震屏+慢动作）。</summary>
+        /// <summary>v0.27.36 大境界突破升级动画：按境界名/定义分五级演出（光柱升腾+星屑+场域环/冲击波+震屏+慢动作）。
+        /// v0.27.50 觉醒（1阶）收敛：改为贴身初醒微光（小型复合法阵瞬爆+中央微光+2星屑），2-3阶小光柱+脚下符文法阵——4阶以下不过度。</summary>
         public static void PlayBreakthroughAscension(Actor actor, int tier)
         {
             try
@@ -1982,12 +1983,21 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                 if (World.world == null || !MapBox.isRenderGameplay()) return;
 
                 Vector2 pos = actor.current_position;
+
+                // v0.27.50 觉醒（1阶）：贴身初醒微光——不复用冲天光柱（凡人初醒不应有天地异象）
+                if (tier == 1)
+                {
+                    PlayAwakeningGlimmer(pos);
+                    return;
+                }
+
                 float scale;
                 Color pillar;
                 bool domain = false, shock = false, shake = false;
+                bool sigil = false; // v0.27.50 2-3阶：脚下小型符文法阵（复杂图案）
 
                 // 五级境界演出（贴合境界名与定义）
-                if (tier <= 3)      { scale = 0.8f;  pillar = new Color(1f, 0.9f, 0.5f); }                 // 1-3 初醒·基因觉醒/E级/D级：细金柱
+                if (tier <= 3)      { scale = 0.55f; pillar = new Color(1f, 0.9f, 0.5f); sigil = true; }   // 2-3 入门·E级/D级：小光柱+脚下符文法阵（1阶觉醒走 PlayAwakeningGlimmer）
                 else if (tier <= 6) { scale = 1.0f;  pillar = new Color(0.55f, 0.8f, 1f); domain = true; }  // 4-6 蜕变·基因突变/B级/场域：蓝柱+场域环
                 else if (tier <= 9) { scale = 1.25f; pillar = new Color(1f, 0.95f, 0.7f); shock = true; }   // 7-9 升华·具象/加冕/天灾：金白大柱+冲击波
                 else if (tier <= 12){ scale = 1.5f;  pillar = new Color(0.75f, 0.7f, 1f); shock = true; shake = true; } // 10-12 权能·使徒/登神/不朽：紫金柱+震屏慢动作
@@ -2042,6 +2052,20 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                     }
                 }
 
+                // v0.27.50 2-3阶：脚下小型符文法阵（RuneRing 复杂图案，旋转收束）
+                if (sigil)
+                {
+                    var sig = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.RuneRing,
+                        pos + new Vector2(0f, 0.05f), 0.013f, 0.55f, Code.Combat.Fx.FxLayer.Over, 10);
+                    if (sig != null)
+                    {
+                        sig.Sized(0.9f, 1.5f);
+                        sig.Spin = 90f;
+                        sig.Fps = 12f;
+                        sig.Color(pillar, new Color(pillar.r, pillar.g, pillar.b, 0.12f), new Color(0f, 0f, 0f, 0f));
+                    }
+                }
+
                 // 场域扩散环（4-6阶：基因突变/场域定义 → 蓝色场域环）
                 if (domain)
                 {
@@ -2073,6 +2097,53 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
             catch (System.Exception ascEx)
             {
                 Code.Core.DSDebug.Warning("[GeneCultivation] 突破升级动画异常: " + ascEx.Message);
+            }
+        }
+
+        /// <summary>v0.27.50 觉醒初醒微光（1阶）：小型复合法阵瞬爆+中央微光+2星屑贴身升起——收敛、不过度，贴合"凡人初醒踏入修行"。</summary>
+        private static void PlayAwakeningGlimmer(Vector2 pos)
+        {
+            try
+            {
+                // 脚下小型复合法阵（MegaBurst 128px：24芒星放射+12符文符点+六芒星嵌套+核心三环星芒，瞬时爆点消散）
+                var sig = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.MegaBurst,
+                    pos + new Vector2(0f, 0.05f), 0.007f, 0.38f, Code.Combat.Fx.FxLayer.Over, 10);
+                if (sig != null)
+                {
+                    sig.Sized(0.9f, 1.3f); // 直径≈0.81→1.17 世界单位（角色1.5-2倍，贴身法阵）
+                    sig.Spin = (UnityEngine.Random.value - 0.5f) * 120f;
+                    sig.Fps = 20f;
+                    sig.Color(new Color(1f, 0.92f, 0.55f, 0.9f), new Color(1f, 0.9f, 0.5f, 0.15f), new Color(0f, 0f, 0f, 0f));
+                }
+
+                // 中央初醒微光（Burst 软点，贴身亮起）
+                var core = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.Burst,
+                    pos + new Vector2(0f, 0.35f), 0.02f, 0.5f, Code.Combat.Fx.FxLayer.Over, 11);
+                if (core != null)
+                {
+                    core.Sized(0.5f, 1.0f); // 宽≈0.21→0.42 世界单位（贴身亮光）
+                    core.Color(new Color(1f, 1f, 1f, 0.95f), new Color(1f, 0.9f, 0.5f, 0f));
+                    core.Fps = 12f;
+                }
+
+                // 2颗星屑贴身上升（短距离，不冲天）
+                for (int i = 0; i < 2; i++)
+                {
+                    var sp = Code.Combat.Fx.CombatFxCore.Spawn(
+                        Code.Combat.Fx.CombatFxArt.Sparks[UnityEngine.Random.Range(0, Code.Combat.Fx.CombatFxArt.Sparks.Length)],
+                        pos + new Vector2((UnityEngine.Random.value - 0.5f) * 0.35f, 0.1f),
+                        0.03f, UnityEngine.Random.Range(0.5f, 0.8f), Code.Combat.Fx.FxLayer.Over, 12);
+                    if (sp != null)
+                    {
+                        sp.Sized(0.6f, 0.3f);
+                        sp.Moving(new Vector2((UnityEngine.Random.value - 0.5f) * 0.4f, UnityEngine.Random.Range(0.7f, 1.1f)), 0f, 0.6f, 0f);
+                        sp.Color(new Color(1f, 0.9f, 0.5f), new Color(1f, 0.85f, 0.4f, 0f));
+                    }
+                }
+            }
+            catch (System.Exception glEx)
+            {
+                Code.Core.DSDebug.Warning("[GeneCultivation] 觉醒初醒微光异常: " + glEx.Message);
             }
         }
     }

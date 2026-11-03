@@ -5,7 +5,12 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 56 gene sequences + 398 superpowers + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.27.49**
+- 当前版本：**v0.27.50**
+
+### v0.27.50（2026-11-03）
+- **觉醒（1阶）特效收敛**：凡人初醒不再冲天金柱——改为**贴身初醒微光**（脚下小型复合法阵瞬爆：24芒星/12符文/六芒星/核心三环星芒 + 中央贴身微光 + 2颗星屑短距升起，总视觉高度≈角色1.5~2倍），贴合"只是踏入修行"的现实逻辑
+- **2-3阶突破收敛**：光柱 scale 0.8→0.55（小光柱），脚下新增旋转符文法阵（复杂图案），4阶以下不过度
+- 4-6（蓝柱+场域环）/7-9（金白大柱+冲击波）/10-12（紫金柱+震屏）/13（白金光柱+双重冲击波）演出分级保持不变
 
 ### v0.27.49（2026-11-03）
 - **mod.json 双语化**：模组名与简介中英双语直写（`基因修炼（Gene Cultivation）`），GUID/UID 不变，英文玩家可见英文模组名与英文简介；工坊简介同步双语
