@@ -1996,12 +1996,12 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                 bool domain = false, shock = false, shake = false;
                 bool sigil = false; // v0.27.52 2-3阶：基因双螺旋光带（非圆图案）
 
-                // 五级境界演出（贴合境界名与定义）
-                if (tier <= 3)      { scale = 0.55f; pillar = new Color(1f, 0.9f, 0.5f); sigil = true; }   // 2-3 入门·E级/D级：小光柱+脚下符文法阵（1阶觉醒走 PlayAwakeningGlimmer）
-                else if (tier <= 6) { scale = 1.0f;  pillar = new Color(0.55f, 0.8f, 1f); domain = true; }  // 4-6 蜕变·基因突变/B级/场域：蓝柱+场域环
-                else if (tier <= 9) { scale = 1.25f; pillar = new Color(1f, 0.95f, 0.7f); shock = true; }   // 7-9 升华·具象/加冕/天灾：金白大柱+冲击波
-                else if (tier <= 12){ scale = 1.5f;  pillar = new Color(0.75f, 0.7f, 1f); shock = true; shake = true; } // 10-12 权能·使徒/登神/不朽：紫金柱+震屏慢动作
-                else                { scale = 1.9f;  pillar = new Color(1f, 0.85f, 0.25f); shock = true; shake = true; } // 13 超神降世：白金光柱+天地级
+                // 五级境界演出（贴合境界名与定义；v0.27.58 整体缩小两倍）
+                if (tier <= 3)      { scale = 0.275f; pillar = new Color(1f, 0.9f, 0.5f); sigil = true; }   // 2-3 入门·E级/D级：小光柱+脚下符文法阵（1阶觉醒走 PlayAwakeningGlimmer）
+                else if (tier <= 6) { scale = 0.5f;   pillar = new Color(0.55f, 0.8f, 1f); domain = true; }  // 4-6 蜕变·基因突变/B级/场域：蓝柱+场域环
+                else if (tier <= 9) { scale = 0.625f; pillar = new Color(1f, 0.95f, 0.7f); shock = true; }   // 7-9 升华·具象/加冕/天灾：金白大柱+冲击波
+                else if (tier <= 12){ scale = 0.75f;  pillar = new Color(0.75f, 0.7f, 1f); shock = true; shake = true; } // 10-12 权能·使徒/登神/不朽：紫金柱+震屏慢动作
+                else                { scale = 0.95f; pillar = new Color(1f, 0.85f, 0.25f); shock = true; shake = true; } // 13 超神降世：白金光柱+天地级
 
                 // 中央白核光柱（Burst 竖直拉伸，光柱核心）
                 var core = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.Burst,
@@ -2059,8 +2059,8 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                         pos + new Vector2(0f, 0.06f), 0.004f, 0.55f, Code.Combat.Fx.FxLayer.Over, 10);
                     if (sig != null)
                     {
-                        sig.Sized(1.0f, 1.35f);
-                        sig.Moving(new Vector2(0f, 0.45f), 0f, 0.8f, 0f);
+                        sig.Sized(0.5f, 0.675f); // v0.27.58 缩小两倍
+                        sig.Moving(new Vector2(0f, 0.225f), 0f, 0.8f, 0f); // v0.27.58 上升距离同步减半
                         sig.Spin = 0f;
                         sig.Fps = 13f;
                         sig.Color(new Color(1f, 0.92f, 0.55f, 0.9f), new Color(1f, 0.88f, 0.5f, 0.2f), new Color(0f, 0f, 0f, 0f));
@@ -2111,8 +2111,8 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                     pos + new Vector2(0f, 0.06f), 0.004f, 0.55f, Code.Combat.Fx.FxLayer.Over, 10);
                 if (helix != null)
                 {
-                    helix.Sized(0.85f, 1.1f); // 宽≈0.44→0.56 单位（贴身，远小于角色身宽）
-                    helix.Moving(new Vector2(0f, 0.32f), 0f, 0.75f, 0f); // 脚下升到胸口高度
+                    helix.Sized(0.425f, 0.55f); // v0.27.58 缩小两倍（宽≈0.22→0.28 单位，贴身）
+                    helix.Moving(new Vector2(0f, 0.16f), 0f, 0.75f, 0f); // v0.27.58 上升距离同步减半
                     helix.Spin = 0f;
                     helix.Fps = 15f;
                     helix.Color(new Color(1f, 0.93f, 0.6f, 0.95f), new Color(1f, 0.88f, 0.5f, 0.25f), new Color(0f, 0f, 0f, 0f));
@@ -2127,8 +2127,8 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                         0.03f, UnityEngine.Random.Range(0.5f, 0.8f), Code.Combat.Fx.FxLayer.Over, 12);
                     if (sp != null)
                     {
-                        sp.Sized(0.6f, 0.3f);
-                        sp.Moving(new Vector2((UnityEngine.Random.value - 0.5f) * 0.3f, UnityEngine.Random.Range(0.55f, 0.9f)), 0f, 0.6f, 0f);
+                        sp.Sized(0.3f, 0.15f); // v0.27.58 缩小两倍
+                        sp.Moving(new Vector2((UnityEngine.Random.value - 0.5f) * 0.3f, UnityEngine.Random.Range(0.275f, 0.45f)), 0f, 0.6f, 0f); // v0.27.58 上升距离同步减半
                         sp.Color(new Color(1f, 0.9f, 0.5f), new Color(1f, 0.85f, 0.4f, 0f));
                     }
                 }

@@ -5,7 +5,11 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 56 gene sequences + 398 superpowers + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.27.57**
+- 当前版本：**v0.27.58**
+
+### v0.27.58（2026-11-03）
+- **新增线条星图元**（程序化，非实体星芒）：`CombatFxArt.LineStars` 四档线框星——五芒星（一笔画星线）/ 六芒星（大卫之星两三角叠加）/ 八芒星 / 十二芒星，全部由线段勾勒内部镂空，白膜生成颜色走渲染器；新增 `art_linestar` 分发
+- **觉醒/突破演出整体缩小两倍**：1 阶初醒微光（双螺旋宽 0.85→0.425、上升距离 0.32→0.16）与 2-13 阶五级演出（各档 scale 减半：0.55/1.0/1.25/1.5/1.9 → 0.275/0.5/0.625/0.75/0.95；2-3 阶双螺旋宽 1.0→0.5）——低境界演出不再铺满屏幕
 
 ### v0.27.57（2026-11-03）
 - **《超能协定》法典窗口改横长书形**：初始尺寸 620×560（近方）→ **780×540**（摊开的书 1.44:1）

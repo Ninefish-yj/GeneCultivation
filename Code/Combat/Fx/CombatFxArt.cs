@@ -102,6 +102,10 @@ namespace Code.Combat.Fx
         /// <summary>神形显现（v0.19.19 程序化，替代原版 unit_anim 素材，81×81 帧沿用宽归一化）。</summary>
         internal static Sprite DivineVision;
 
+        // ---- v0.27.58 线条星（非实体星芒：五芒/六芒/多芒，全部由线段勾勒，内部镂空）----
+        /// <summary>线条星数组：[0]=五芒星线框、[1]=六芒星（大卫之星）线框、[2]=八芒星线框、[3]=十二芒星线框。</summary>
+        internal static Sprite[] LineStars;
+
         private static bool _ready;
 
         /// <summary>幂等初始化：任意消费方调用均安全，仅首次真正生成。</summary>
@@ -123,6 +127,7 @@ namespace Code.Combat.Fx
                 case "art_woodvine":  return WoodVine;
                 case "art_rune":      return RuneRing;
                 case "art_genehelix": return GeneHelix;
+                case "art_linestar":  return LineStars.Length > 0 ? LineStars[0] : null;   // v0.27.58 线条星（默认五芒线框）
                 case "art_glint":     return Glint;
                 case "art_burst":     return Burst;
                 case "art_zap":       return Zap;
@@ -243,6 +248,14 @@ namespace Code.Combat.Fx
                 MegaBurst = Make(128, 128, (x, y) => MegaBurstAt(x, y, 128, 128));
                 // v0.27.52 基因双螺旋（128×128，DNA 双链+碱基对+端点光点，竖立贴身图案）
                 GeneHelix = Make(128, 128, (x, y) => GeneHelixAt(x, y, 128, 128));
+                // v0.27.58 线条星（非实体星芒：五芒/六芒/八芒/十二芒，线段勾勒内部镂空）
+                LineStars = new[]
+                {
+                    Make(33, 33, (x, y) => LineStarAt(x, y, 33, 33, 5, 2, 14f)),  // 五芒星（跳 2 连线=一笔画五角星线）
+                    Make(33, 33, (x, y) => LineStarAt(x, y, 33, 33, 6, 2, 14f)),  // 六芒星（两正三角叠加=大卫之星）
+                    Make(41, 41, (x, y) => LineStarAt(x, y, 41, 41, 8, 3, 17f)),  // 八芒星（跳 3 连线=八角星线）
+                    Make(49, 49, (x, y) => LineStarAt(x, y, 49, 49, 12, 5, 21f)) // 十二芒星（跳 5 连线=密芒星线）
+                };
             }
             catch (Exception e)
             {
@@ -747,6 +760,23 @@ namespace Code.Combat.Fx
             if (dTop < rEnd) a = Mathf.Max(a, 1f - dTop / rEnd);
             if (dBot < rEnd) a = Mathf.Max(a, 1f - dBot / rEnd);
 
+            return Mathf.Clamp01(a);
+        }
+
+        /// <summary>v0.27.58 线条星（非实体星芒）：N 顶点圆周均布，每步跳 step 个顶点连线段——
+        /// step=2 即一笔画星形线（五芒/六芒/多芒均适用），内部镂空，仅线段有 alpha（SegGlow 线宽 1.8px）。</summary>
+        private static float LineStarAt(int x, int y, int w, int h, int pts, int step, float r)
+        {
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float a = 0f;
+            for (int i = 0; i < pts; i++)
+            {
+                float ang1 = i * Mathf.PI * 2f / pts - Mathf.PI / 2f;          // 起点（尖角朝上）
+                float ang2 = (i + step) * Mathf.PI * 2f / pts - Mathf.PI / 2f;  // 终点（隔 step 顶点）
+                float x1 = cx + Mathf.Cos(ang1) * r, y1 = cy + Mathf.Sin(ang1) * r;
+                float x2 = cx + Mathf.Cos(ang2) * r, y2 = cy + Mathf.Sin(ang2) * r;
+                a = Mathf.Max(a, SegGlow(x, y, x1, y1, x2, y2, 1.8f));
+            }
             return Mathf.Clamp01(a);
         }
 
