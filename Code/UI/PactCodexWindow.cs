@@ -33,8 +33,9 @@ namespace Code.UI
 		private const int PageAct3 = 4;     // 协定
 		private const int PageAct4 = 5;     // 秩序
 		private const int PageBack = 6;     // 封底（注脚）
-		private const int MaxPage = 6;
-		private int _pageIndex;             // 当前展开左页号：0=封面屏；1,3,5=双页左页
+		private const int PageSupport = 7;  // 支持作者（赞赏码，跨双页全幅）
+		private const int MaxPage = 7;
+		private int _pageIndex;             // 当前展开左页号：0=封面屏；1,3,5,7=双页左页
 		private float _touchStartX = -1f;   // 触屏横滑翻页起点（-1 表示未按下）
 
 		// v0.27.45+46：法典书册外观色板（现实法典书籍 + 帕秋莉羊皮纸 + 原版世界盒子木色系）
@@ -181,7 +182,7 @@ namespace Code.UI
 			}
 			else
 			{
-				_pageIndex = Mathf.Clamp(_pageIndex + dir * 2, 0, PageAct4);
+				_pageIndex = Mathf.Clamp(_pageIndex + dir * 2, 0, PageSupport);
 			}
 		}
 
@@ -208,6 +209,11 @@ namespace Code.UI
 				// v0.27.47：封面屏 = 跨双页大封面（书封面，无空白衬页）
 				DrawCoverPage(new Rect(pageArea.x, pageArea.y, pageArea.width, pageArea.height));
 			}
+			else if (_pageIndex == PageSupport)
+			{
+				// v0.27.64：支持作者页 = 跨双页全幅（羊皮纸底 + 赞赏码 + 致谢）
+				DrawSupportPage(new Rect(pageArea.x, pageArea.y, pageArea.width, pageArea.height));
+			}
 			else
 			{
 				DrawParchmentPage(leftPage, _pageIndex);
@@ -218,7 +224,7 @@ namespace Code.UI
 			Rect barRect = new Rect(pageArea.x, contentRect.yMax - barH - 6f, pageArea.width, barH);
 			GUIStyle navStyle = DSGUIStylePool.Button(_fontSize, FontStyle.Bold);
 			bool canPrev = _pageIndex != PageCover;
-			bool canNext = _pageIndex < PageAct4;
+			bool canNext = _pageIndex < PageSupport;
 			using (new GUIEnabledScope(canPrev))
 			{
 				if (GUI.Button(new Rect(barRect.x, barRect.y, 60f, barRect.height), "◀", navStyle)) TurnPage(-1);
@@ -379,6 +385,56 @@ namespace Code.UI
 			GUILayout.Label("◆ ◆ ◆", markStyle);
 			GUI.color = Color.white;
 			GUILayout.Space(40f);
+			GUILayout.EndArea();
+		}
+
+		/// <summary>v0.27.64：支持作者页（跨双页全幅：羊皮纸底 + 赞赏码 + 致谢文案）</summary>
+		private void DrawSupportPage(Rect r)
+		{
+			GUI.color = BookPaper;
+			GUI.DrawTexture(r, Texture2D.whiteTexture);
+			GUI.color = BookPaperEdge;
+			GUI.DrawTexture(new Rect(r.x, r.y, r.width, 1f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.x, r.yMax - 1f, r.width, 1f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.x, r.y, 1f, r.height), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.xMax - 1f, r.y, 1f, r.height), Texture2D.whiteTexture);
+			GUI.color = Color.white;
+
+			GUILayout.BeginArea(new Rect(r.x + 24f, r.y + 20f, r.width - 48f, r.height - 40f));
+			GUILayout.FlexibleSpace();
+			GUIStyle titleStyle = DSGUIStylePool.Label(_fontSize + 2, FontStyle.Bold, true, TextAnchor.MiddleCenter);
+			GUI.color = BookInk;
+			GUILayout.Label(UILocalization.Get("pact_support_title"), titleStyle);
+			GUI.color = Color.white;
+			GUILayout.Space(10f);
+			DrawGoldRule();
+			GUILayout.Space(16f);
+
+			// 赞赏码（GameResources/ui/qr_support.png，文件加载 + 缓存；缺失时优雅留白）
+			Sprite qr = GeneIconCache.GetUiIcon("ui/qr_support");
+			if (qr != null && qr.texture != null)
+			{
+				float qrMax = Mathf.Min(r.width - 96f, r.height * 0.52f);
+				float side = Mathf.Min(qrMax, qr.texture.width);
+				float qh = side * (qr.texture.height / (float)Mathf.Max(1, qr.texture.width));
+				Rect qrRect = GUILayoutUtility.GetRect(side, qh, GUILayout.Width(side), GUILayout.Height(qh));
+				GUI.DrawTexture(qrRect, qr.texture);
+				GUILayout.Space(14f);
+			}
+			else
+			{
+				GUILayout.Space(40f);
+				GUIStyle missingStyle = DSGUIStylePool.Label(_fontSize - 1, FontStyle.Italic, true, TextAnchor.MiddleCenter);
+				GUI.color = BookInkNote;
+				GUILayout.Label("qr_support.png", missingStyle);
+				GUI.color = Color.white;
+				GUILayout.Space(14f);
+			}
+			GUIStyle noteStyle = DSGUIStylePool.Label(_fontSize, FontStyle.Italic, true, TextAnchor.MiddleCenter);
+			GUI.color = BookInkNote;
+			GUILayout.Label(UILocalization.Get("pact_support_note"), noteStyle);
+			GUI.color = Color.white;
+			GUILayout.FlexibleSpace();
 			GUILayout.EndArea();
 		}
 
