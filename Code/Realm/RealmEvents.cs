@@ -8,6 +8,7 @@ using Code.Core;
 using Code.Data;
 using Code.Traits;
 using Code.UI;
+using Code.Combat.Fx;
 
 namespace Code.Realm
 {
@@ -245,11 +246,158 @@ namespace Code.Realm
                 ApplyGlobalEventEffect(actor, evt);
             }
 
+            // v0.27.30 天地异象（自然现象）：登神降临/维度风暴/真神降世引发陨石坠海填陆——
+            // 天降火焰陨石砸向海面 → 撞击爆点 → 岩浆翻涌 → 冷却成陆地（11 阶=1 颗 / 12 阶=3 颗 / 13 阶=陨石雨）
+            if (evt.IsGlobal && evt.RequiredTier >= 11)
+            {
+                try { SpawnLandfallPhenomenon(actor, evt.RequiredTier); }
+                catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[天地异象] " + dsEx.Message); }
+            }
+
             // 特殊事件效果
             ApplySpecialEventEffect(actor, evt);
 
             // 添加到活跃事件列表
             _activeEvents.Add(evt);
+        }
+
+        // ==================== v0.27.30 天地异象：陨石坠海填陆（自然现象演出） ====================
+
+        /// <summary>晋升突破引发天降陨石（纯表现 + 地形改造，不伤害单位；落点优先海面）。</summary>
+        private static void SpawnLandfallPhenomenon(Actor actor, int tier)
+        {
+            if (World.world == null || actor == null) return;
+            int count = tier >= 13 ? 6 : tier >= 12 ? 3 : 1;   // 13 超神=陨石雨 / 12 真神=3 连陨 / 11 登神=单陨
+            Vector2 basePos = actor.current_position;
+            for (int i = 0; i < count; i++)
+            {
+                Vector2 target = FindSeaFallTarget(basePos, tier);
+                CombatFxDirector.Schedule(i * 0.4f, () => LandfallMeteor(target));
+            }
+        }
+
+        /// <summary>在晋升者周围找海面落点（半径 8~26 格，10 次随机尝试），找不到退回晋升者位置。</summary>
+        private static Vector2 FindSeaFallTarget(Vector2 basePos, int tier)
+        {
+            try
+            {
+                int maxR = tier >= 13 ? 26 : tier >= 12 ? 20 : 14;
+                for (int attempt = 0; attempt < 10; attempt++)
+                {
+                    float ang = UnityEngine.Random.value * Mathf.PI * 2f;
+                    float r = 8f + UnityEngine.Random.value * (maxR - 8f);
+                    Vector2 p = basePos + new Vector2(Mathf.Cos(ang) * r, Mathf.Sin(ang) * r);
+                    WorldTile t = World.world.GetTileSimple((int)p.x, (int)p.y);
+                    if (t != null && t.Type != null && t.Type.liquid) return p;   // 优先砸海面
+                }
+            }
+            catch (System.Exception) { }
+            return basePos;
+        }
+
+        /// <summary>单颗陨石：高空火焰球坠落（拖尾）→ 撞击爆点（冲击波+慢动作+震屏）→ 岩浆翻涌 → 填海造陆。</summary>
+        private static void LandfallMeteor(Vector2 target)
+        {
+            try
+            {
+                CombatFxArt.EnsureInit();
+                if (CombatFxArt.Burst == null || CombatFxArt.Shocks == null || CombatFxArt.Rings == null) return;
+                if (World.world == null || World.world.GetTileSimple((int)target.x, (int)target.y) == null) return;
+
+                Vector2 start = new Vector2(target.x, target.y + 7f);   // 高空起点
+                float dur = 0.45f;
+                Vector2 vel = (target - start) / dur;
+                Color fire0 = new Color(1f, 0.55f, 0.15f);   // 橙黄
+                Color fire1 = new Color(1f, 0.25f, 0.05f);   // 炽红
+                Color fire2 = new Color(0.9f, 0.1f, 0.02f);  // 暗红
+
+                // 陨石本体：高亮燃烧球（Burst 图元 + 火焰渐变，高速下坠带重力加速）
+                var meteor = CombatFxCore.Spawn(new[] { CombatFxArt.Burst }, start, 1f / 21f, dur + 0.25f, FxLayer.Top, 40);
+                if (meteor != null)
+                {
+                    meteor.Sized(1.1f, 0.55f);                                  // 坠落中略缩
+                    meteor.Moving(vel, 0f, 0f, 9.8f);                           // 重力加速下坠
+                    meteor.Color(fire0, fire1, fire2);
+                    meteor.Spin = 220f;                                          // 高速自旋
+                }
+
+                // 火焰拖尾：多颗小型火焰粒子沿轨迹（SoulFlame 火苗）
+                for (int k = 0; k < 5; k++)
+                {
+                    var trail = CombatFxCore.Spawn(new[] { CombatFxArt.SoulFlame }, start + new Vector2(
+                        (UnityEngine.Random.value - 0.5f) * 0.4f,
+                        (UnityEngine.Random.value - 0.5f) * 0.4f), 1f / 32f, dur + 0.15f, FxLayer.Top, 30);
+                    if (trail != null)
+                    {
+                        trail.Sized(0.5f - k * 0.07f, 0.12f);
+                        trail.Moving(vel + new Vector2((UnityEngine.Random.value - 0.5f) * 1.5f, 0f), 0f, 0.3f, 6f);
+                        trail.Color(fire0, fire1, fire2, new Color(0.5f, 0f, 0f, 0f));
+                    }
+                }
+
+                // 撞击：0.45s 后落点爆点 + 填海造陆
+                CombatFxDirector.Schedule(dur, () =>
+                {
+                    try { LandfallImpact(target); }
+                    catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[陨石撞击] " + dsEx.Message); }
+                });
+            }
+            catch (System.Exception dsEx)
+            {
+                Code.Core.DSDebug.Verbose("[陨石坠落] " + dsEx.Message);
+            }
+        }
+
+        /// <summary>陨石撞击瞬间：冲击波 + 火光爆点 + 岩浆翻涌 + 填海造陆（大场面）。</summary>
+        private static void LandfallImpact(Vector2 target)
+        {
+            try
+            {
+                if (World.world == null || World.world.GetTileSimple((int)target.x, (int)target.y) == null) return;
+                Color fire1 = new Color(1f, 0.25f, 0.05f);
+                Color fire2 = new Color(0.9f, 0.1f, 0.02f);
+
+                // 大场面：冲击波 + 慢动作 + 震屏
+                Code.Realm.RealmAbilities.BigSceneFxAt(target, 10f);
+
+                // 撞击爆点：冲击环 + 火光大爆 + 碎石
+                var ring = CombatFxCore.Spawn(CombatFxArt.Shocks, target, 1f / 64f, 0.55f, FxLayer.Top, 50);
+                if (ring != null)
+                {
+                    ring.Sized(0.8f, 5.5f);
+                    ring.Color(fire1, fire2, new Color(0.3f, 0f, 0f, 0f));
+                    ring.Spin = 15f;
+                }
+                var boom = CombatFxCore.Spawn(new[] { CombatFxArt.MegaBurst }, target, 1f / 128f, 0.4f, FxLayer.Top, 45);
+                if (boom != null)
+                {
+                    boom.Sized(0.6f, 3.2f);
+                    boom.Color(new Color(1f, 0.9f, 0.6f), fire1, fire2);
+                }
+                var debris = CombatFxCore.Spawn(CombatFxArt.Debris, target, 1f / 16f, 0.6f, FxLayer.Top, 42);
+                if (debris != null)
+                {
+                    debris.Sized(0.4f, 0.05f);
+                    debris.Moving(new Vector2((UnityEngine.Random.value - 0.5f) * 8f, 3.5f), 0f, 1.5f, 9.8f);
+                    debris.Color(fire1, fire2);
+                }
+
+                // 岩浆翻涌（落点 1.4s 火苗铺地）
+                var lava = CombatFxCore.Spawn(new[] { CombatFxArt.GlyphFlame }, target, 1f / 16f, 1.4f, FxLayer.Ground, 12);
+                if (lava != null)
+                {
+                    lava.Sized(1.8f, 2.4f);
+                    lava.Color(fire1, new Color(0.6f, 0.05f, 0f, 0f));
+                    lava.Spin = 8f;
+                }
+
+                // 填海造陆：落点 6 格内液体/坑抬成陆地（火山冷却成新地）
+                Code.Realm.RealmAbilities.ReshapeLandAt(target, 6);
+            }
+            catch (System.Exception dsEx)
+            {
+                Code.Core.DSDebug.Verbose("[陨石撞击] " + dsEx.Message);
+            }
         }
 
         /// <summary>全局事件效果</summary>

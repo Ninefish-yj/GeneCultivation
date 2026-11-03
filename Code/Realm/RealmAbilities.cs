@@ -203,9 +203,15 @@ namespace Code.Realm
         /// <summary>v0.27.29 大场面演出辅助：冲击波 + 慢动作 + 震屏（反射调原版 startShake，纯表现，失败静默）。</summary>
         private static void BigSceneFx(Actor actor, float shockRadius)
         {
+            if (actor == null) return;
+            BigSceneFxAt(actor.current_position, shockRadius);
+        }
+
+        /// <summary>v0.27.30 任意坐标版大场面：冲击波 + 慢动作 + 震屏（供天地异象/自然现象演出复用）。</summary>
+        public static void BigSceneFxAt(Vector2 pos, float shockRadius)
+        {
             try
             {
-                var pos = actor.current_position;
                 Code.Combat.Fx.CombatFxDirector.Shockwave(pos, shockRadius);
                 Code.Combat.Fx.CombatFxCinema.SlowMo(0.35f, 0.28f);
             }
@@ -452,14 +458,20 @@ namespace Code.Realm
         }
         private static void ReshapeLand(Actor actor)
         {
+            if (actor == null || World.world == null) return;
+            ReshapeLandAt(actor.current_position, 4);
+        }
+
+        /// <summary>v0.27.30 任意坐标版造陆：把 pos 周围 radius 格内的液体/岩浆/坑抬成陆地（天地异象/陨石落点复用）。</summary>
+        public static void ReshapeLandAt(Vector2 pos, int radius)
+        {
             try
             {
-                if (actor == null || World.world == null) return;
+                if (World.world == null) return;
                 TileType land = Code.Dimension.DimensionWorldManager.ResolveLandTileForAbility();
                 if (land == null) return;
-                int cx = (int)actor.current_position.x;
-                int cy = (int)actor.current_position.y;
-                int radius = 4;
+                int cx = (int)pos.x;
+                int cy = (int)pos.y;
                 int changed = 0;
                 for (int dy = -radius; dy <= radius; dy++)
                 {
