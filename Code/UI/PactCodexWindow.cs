@@ -43,10 +43,10 @@ namespace Code.UI
 		private static readonly Color BookWoodDark = new Color(0.20f, 0.13f, 0.08f, 1f);   // 封皮加深（标题栏/书脊）
 		private static readonly Color BookGold = new Color(0.92f, 0.78f, 0.45f, 1f);       // 烫金
 		private static readonly Color BookGoldDim = new Color(0.62f, 0.47f, 0.22f, 1f);    // 暗金装饰线
-		private static readonly Color BookPaper = new Color(0.90f, 0.85f, 0.72f, 1f);      // 羊皮纸纸页
-		private static readonly Color BookPaperEdge = new Color(0.72f, 0.63f, 0.47f, 1f);  // 纸页边缘
-		private static readonly Color BookInk = new Color(0.16f, 0.12f, 0.08f, 1f);        // 墨字
-		private static readonly Color BookInkNote = new Color(0.34f, 0.27f, 0.18f, 1f);    // 注释行墨灰
+		private static readonly Color BookPaper = new Color(0.83f, 0.77f, 0.63f, 1f);      // 羊皮纸纸页（旧书纸色，暗一档不刺眼）
+		private static readonly Color BookPaperEdge = new Color(0.60f, 0.51f, 0.37f, 1f);  // 纸页边缘
+		private static readonly Color BookInk = new Color(0.24f, 0.17f, 0.10f, 1f);        // 墨字（深棕墨，柔和清晰）
+		private static readonly Color BookInkNote = new Color(0.38f, 0.30f, 0.20f, 1f);    // 注释行墨棕
 
 		private void Awake()
 		{
@@ -261,12 +261,14 @@ namespace Code.UI
 			GUILayout.EndArea();
 		}
 
-		/// <summary>v0.27.47：目录页（书卷式索引：章名 + 点线 + 页码，纯排版不设按钮，循箭头翻阅）</summary>
+		/// <summary>v0.27.48：目录页（书卷式索引：章名 + 点线 + 页码，纸页文字全用深棕墨色）</summary>
 		private void DrawTocPage()
 		{
 			GUILayout.Space(8f);
 			GUIStyle tocTitle = DSGUIStylePool.Label(_fontSize + 2, FontStyle.Bold);
+			GUI.color = BookInk;
 			GUILayout.Label(UILocalization.Get("pact_toc_title"), tocTitle);
+			GUI.color = Color.white;
 			GUILayout.Space(12f);
 			DrawGoldRule();
 			GUILayout.Space(18f);
@@ -280,12 +282,13 @@ namespace Code.UI
 				string raw = UILocalization.Get(tocKeys[i]);
 				string name = string.IsNullOrEmpty(raw) ? tocKeys[i] : raw.Split('\n')[0].Trim();
 				GUILayout.BeginHorizontal();
+				GUI.color = BookInk;
 				GUILayout.Label(name, nameStyle);
+				GUI.color = BookInkNote;
 				GUILayout.FlexibleSpace();
-				GUI.color = BookGoldDim;
 				GUILayout.Label("· · · · · · · · · ·", dotStyle);
-				GUI.color = Color.white;
 				GUILayout.Label("  " + tocPages[i], noStyle);
+				GUI.color = Color.white;
 				GUILayout.EndHorizontal();
 				GUILayout.Space(16f);
 			}
@@ -293,7 +296,7 @@ namespace Code.UI
 			DrawGoldRule();
 		}
 
-		/// <summary>正文页：幕名（烫金章题）+ 金线 + 墨字正文（▸ 注释行斜体墨灰），行距疏朗</summary>
+		/// <summary>正文页：幕名（深棕墨章题）+ 金线 + 墨字正文（▸ 注释行斜体墨棕），行距疏朗</summary>
 		private void DrawActPage(int pActIndex)
 		{
 			string raw = UILocalization.Get("pact_act_" + pActIndex);
@@ -304,7 +307,9 @@ namespace Code.UI
 			string[] lines = raw.Split('\n');
 			GUILayout.Space(8f);
 			GUIStyle actTitle = DSGUIStylePool.Label(_fontSize + 2, FontStyle.Bold);
+			GUI.color = BookInk;
 			GUILayout.Label(lines[0].Trim(), actTitle);
+			GUI.color = Color.white;
 			GUILayout.Space(10f);
 			DrawGoldRule();
 			GUILayout.Space(14f);
@@ -328,7 +333,7 @@ namespace Code.UI
 		{
 			GUILayout.FlexibleSpace();
 			GUIStyle markStyle = DSGUIStylePool.Label(16, FontStyle.Bold, true, TextAnchor.MiddleCenter);
-			GUI.color = BookGold;
+			GUI.color = BookInk;
 			GUILayout.Label("◆", markStyle);
 			GUILayout.Space(16f);
 			GUIStyle noteStyle = DSGUIStylePool.Label(_fontSize, FontStyle.Italic, true, TextAnchor.MiddleCenter);
@@ -337,7 +342,7 @@ namespace Code.UI
 			GUI.color = Color.white;
 			GUILayout.Space(16f);
 			GUIStyle mark2Style = DSGUIStylePool.Label(14, FontStyle.Normal, true, TextAnchor.MiddleCenter);
-			GUI.color = BookGoldDim;
+			GUI.color = BookInkNote;
 			GUILayout.Label("◆ ◆ ◆", mark2Style);
 			GUI.color = Color.white;
 			GUILayout.FlexibleSpace();
@@ -377,11 +382,11 @@ namespace Code.UI
 			GUILayout.EndArea();
 		}
 
-		/// <summary>金线装饰（— — — 章题下分隔线）</summary>
+		/// <summary>装饰线（— — — 章题下分隔线，纸页上用深棕墨色保持柔和统一）</summary>
 		private void DrawGoldRule()
 		{
 			GUIStyle ruleStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Normal, true, TextAnchor.MiddleCenter);
-			GUI.color = BookGoldDim;
+			GUI.color = BookInkNote;
 			GUILayout.Label("— — — — — — —", ruleStyle);
 			GUI.color = Color.white;
 		}
