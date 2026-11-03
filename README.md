@@ -5,7 +5,12 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 56 gene sequences + 398 superpowers + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.27.60**
+- 当前版本：**v0.27.61**
+
+### v0.27.61（2026-11-03）
+
+- **排行榜战力口径统一**：超能排行榜「综合战力」页签由估算口径（阶位×1000 + 能量 − 失控×5）改为**战斗战力**（`CombatPowerCalculator.Calculate`，与单位面板战力行同源，开方压缩防属性膨胀）；境界榜副信息与同值兜底排序同步切换，三页签显示口径与单位窗口一致。
+- **删除图鉴「超能者」页签**：排行榜已独立为窗口（神力栏「排行榜」按钮，v0.27.41），图鉴 6 页签 → 5 页签（阶位图鉴 / 统计 / 组织 / 灾变 / 维度）；「总超能者 / 平均失控指数」由统计页签既有口径覆盖，无信息损失；同步清理页签死代码与本地化死键（tab_cultivators / cultivator_list / total_cultivators / select_cultivator / avg_turbulence）。
 
 ### v0.27.60（2026-11-03）
 

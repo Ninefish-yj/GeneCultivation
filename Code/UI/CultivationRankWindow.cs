@@ -7,6 +7,7 @@
 // ============================================================
 
 using System.Collections.Generic;
+using Code.Combat;
 using Code.Core;
 using Code.Data;
 using Code.Realm;
@@ -198,7 +199,7 @@ namespace Code.UI
                     Actor aa = FindActor(a.Key);
                     Actor bb = FindActor(b.Key);
                     if (aa == null || bb == null) return 0;
-                    return CalculatePower(bb, CultivationData.GetRealmTier(bb)).CompareTo(CalculatePower(aa, CultivationData.GetRealmTier(aa)));
+                    return CombatPowerCalculator.Calculate(bb).CompareTo(CombatPowerCalculator.Calculate(aa));
                 });
 
                 int show = Mathf.Min(10, ranked.Count);
@@ -298,18 +299,11 @@ namespace Code.UI
                 case 2: // 最稳固榜：失控越低越稳
                     return CultivationData.GetTurbulence(actor);
                 default: // 综合战力
-                    return CalculatePower(actor, CultivationData.GetRealmTier(actor));
+                    return CombatPowerCalculator.Calculate(actor);
             }
         }
 
-        /// <summary>战力估算：境界基础 + 能量 + 失控惩罚（与法典面板口径一致）</summary>
-        private static float CalculatePower(Actor actor, int tier)
-        {
-            float num = tier * 1000f;
-            float qi = CultivationData.GetEnergy(actor);
-            float turbulence = CultivationData.GetTurbulence(actor);
-            return Mathf.Max(0f, num + qi - turbulence * 5f);
-        }
+        /// <summary>v0.27.61：综合战力改用战斗战力（与单位窗口径一致，开方压缩防膨胀）。</summary>
 
         /// <summary>v0.27.54 风云融合：圆角卡片行——前三名专属彩色圆徽章+描边高亮（第1名加皇冠），4~10 名紧凑圆角卡，
         /// 右侧数值徽章 + 底部战力进度条（风云排行榜标志视觉，相对榜首归一占比）+ 第二行状态胶囊。</summary>
@@ -372,7 +366,7 @@ namespace Code.UI
             {
                 1 => UILocalization.GetTierName(realmTier) + " · " + string.Format(UILocalization.Get("realm_tier_fmt"), realmTier),
                 2 => UILocalization.Get("turbulence") + " " + turbulence.ToString("F0"),
-                _ => (en ? "Power " : UILocalization.Get("codex_power")) + CalculatePower(actor, realmTier).ToString("F0"),
+                _ => (en ? "Power " : UILocalization.Get("codex_power")) + CombatPowerCalculator.Calculate(actor).ToString("F0"),
             };
             GUIStyle ms = DSGUIStylePool.Label(_fontSize - 1, FontStyle.Bold, true, TextAnchor.MiddleCenter);
             Vector2 msSize = ms.CalcSize(new GUIContent(metricText));
@@ -408,7 +402,7 @@ namespace Code.UI
             string sub = _sortMode == 0
                 ? (en ? "Energy " : UILocalization.Get("qi")) + qi.ToString("F0") + " · " + (en ? "Corr. " : UILocalization.Get("turbulence")) + turbulence.ToString("F0")
                 : _sortMode == 1
-                    ? (en ? "Power " : UILocalization.Get("codex_power")) + CalculatePower(actor, realmTier).ToString("F0")
+                    ? (en ? "Power " : UILocalization.Get("codex_power")) + CombatPowerCalculator.Calculate(actor).ToString("F0")
                     : (en ? "Turbulence " : UILocalization.Get("turbulence")) + turbulence.ToString("F0");
             if (!string.IsNullOrEmpty(sub))
             {

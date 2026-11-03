@@ -19,7 +19,6 @@ public class AbilityCodexPanel : MonoBehaviour
 	private enum Tab
 	{
 		RealmCodex,
-		Cultivators,
 		Stats,
 		Sect,
 		Disaster,
@@ -63,7 +62,6 @@ public class AbilityCodexPanel : MonoBehaviour
 
 	private Vector2 _detailScroll;
 
-	private long _selectedActorId;
 
 	private Vector2 _genericScroll;
 
@@ -91,17 +89,16 @@ public class AbilityCodexPanel : MonoBehaviour
 
 	private Vector2 _dragStartWindowPos;
 
-	private static readonly string[] TabNames = new string[6]
+	private static readonly string[] TabNames = new string[5]
 	{
 		UILocalization.Get("tab_realm_codex"),
-		UILocalization.Get("tab_cultivators"),
 		UILocalization.Get("tab_stats"),
 		UILocalization.Get("tab_sect"),
 		UILocalization.Get("tab_disaster"),
 		UILocalization.Get("tab_dimension")
 	};
 
-	private static readonly string[] TabKeys = new string[6] { "tab_realm_codex", "tab_cultivators", "tab_stats", "tab_sect", "tab_disaster", "tab_dimension" };
+	private static readonly string[] TabKeys = new string[5] { "tab_realm_codex", "tab_stats", "tab_sect", "tab_disaster", "tab_dimension" };
 
 	// v0.26.28：页签可按模组设置隐藏（异能组织关闭 → 隐藏「宗门」页签）
 	private static bool IsTabVisible(Tab tab)
@@ -484,9 +481,6 @@ public class AbilityCodexPanel : MonoBehaviour
 		case Tab.RealmCodex:
 			DrawTabRealmCodex();
 			break;
-		case Tab.Cultivators:
-			DrawTabCultivators();
-			break;
 		case Tab.Stats:
 			DrawTabStats();
 			break;
@@ -551,37 +545,6 @@ public class AbilityCodexPanel : MonoBehaviour
 					GUILayout.Space(6f);
 					DSGUIHelper.ColoredLabel(realmStatsText, new Color(0.75f, 0.85f, 1f, 1f), _currentFontSize - 2, (FontStyle)0);
 				}
-			}
-			break;
-		}
-		case Tab.Cultivators:
-		{
-			if (_selectedActorId >= 0)
-			{
-				Actor viewActor = FindActor(_selectedActorId);
-				if (viewActor != null)
-				{
-					int realmTier = CultivationData.GetRealmTier(viewActor);
-					DSGUIHelper.ColoredLabel(viewActor.getName(), DSUITheme.AccentGold, _currentFontSize, (FontStyle)0);
-					GUILayout.Space(4f);
-					DrawInfoRow(UILocalization.CurrentLanguage == "en" ? "Realm" : UILocalization.Get("codex_tier"), GetTierName(realmTier), "#FFD700");
-					DrawInfoRow(UILocalization.CurrentLanguage == "en" ? "Turbulence" : UILocalization.Get("codex_turbulence"), CultivationData.GetTurbulence(viewActor).ToString("F1"), "#FF6060");
-					DrawInfoRow(UILocalization.CurrentLanguage == "en" ? "Energy" : UILocalization.Get("codex_energy"), CultivationData.GetEnergy(viewActor).ToString("F0"), "#7AB8FF");
-					string rankName = SectManager.GetRankName(CultivationData.GetSectRank(viewActor));
-					if (!string.IsNullOrEmpty(rankName))
-					{
-						float cultBoost = Code.Core.EnergyTurbulenceCalculator.GetSectCultivationBoost(viewActor);
-						if (cultBoost > 0f)
-						{
-							rankName += string.Format(UILocalization.Get("sect_cult_boost"), Mathf.RoundToInt(cultBoost * 100f));
-						}
-						DrawInfoRow(UILocalization.CurrentLanguage == "en" ? "Sect" : UILocalization.Get("unit_sect"), rankName, "#FFD37A");
-					}
-				}
-			}
-			else
-			{
-				DSGUIHelper.ColoredLabel(UILocalization.Get("select_cultivator"), DSUITheme.SecondaryText, _currentFontSize - 1, (FontStyle)0);
 			}
 			break;
 		}
@@ -779,38 +742,6 @@ public class AbilityCodexPanel : MonoBehaviour
 		}
 		catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] GetBaseStatValue 异常: " + dsEx.Message); }
 		return 0f;
-	}
-
-	private void DrawTabCultivators()
-	{
-		DSGUIHelper.Title(UILocalization.Get("cultivator_list"), _currentFontSize + 2);
-		DSGUIHelper.Separator();
-		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(ContentHeight) }), GenericScrollArea());
-		List<long> activeIds = GetActiveIds();
-		int count = activeIds.Count;
-		int num2 = 0;
-		float num3 = 0f;
-		foreach (long item in activeIds)
-		{
-			Actor val = FindActor(item);
-			if (val != null)
-			{
-								{
-					num2++;
-				}
-				num3 += CultivationData.GetTurbulence(val);
-			}
-		}
-		if (count > 0)
-		{
-			num3 /= (float)count;
-		}
-		DrawInfoRow(UILocalization.Get("total_cultivators"), count.ToString(), "#FFD700");
-
-		DrawInfoRow(UILocalization.Get("avg_turbulence"), $"{num3:F1}", (num3 >= 70f) ? "#FF6060" : ((num3 >= 50f) ? "#FFD060" : "#80FF80"));
-		GUILayout.Space(10f);
-		// v0.27.41：前十排行榜已抽出为独立窗口（神力栏「排行榜」按钮），此处只保留修者总览
-		Code.UI.DSUIScroll.End();
 	}
 
 	private void DrawTabStats()
@@ -1498,7 +1429,6 @@ public class AbilityCodexPanel : MonoBehaviour
 		_currentTab = Tab.RealmCodex;
 		_listScroll = Vector2.zero;
 		_detailScroll = Vector2.zero;
-		_selectedActorId = -1L;
 		_genericScroll = Vector2.zero;
 		_selectedRealmTier = -1;
 		_newSectName = UILocalization.Get("new_sect_name");
