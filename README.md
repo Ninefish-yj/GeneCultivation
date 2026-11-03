@@ -3,7 +3,7 @@
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.27.26**
+- 当前版本：**v0.27.27**
 
 ---
 
@@ -195,6 +195,17 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - 新增本地化键：`dim_window_executed / dim_window_action_done / dim_window_enter_done / dim_window_toggle_done / dim_window_need_select`（中英双语）
 
 ---
+### v0.27.27 — 高阶飞行修复 + 空中演出（借鉴《战斗之神》PerformerFallPatch）
+
+- **用户反馈**：11 阶+ 飞行单位"只会飞"——没有飞行 AI 行为；且飞行代码有问题
+- **根因定位**：原版"飞行"由行为树节点（BehActorSetFlying）驱动；普通单位资产 setFlying(true) 后没有行为树维持，仍被重力（updateFall）拉回地面，只有晋升瞬间/年 tick 兜底 → 标记飞行但贴地、飞着飞着掉地
+- **修复（`HighTierFlight` 增强）**：
+  - 新增 `FlightFallPatch`（Harmony `Actor.updateFall` Prefix）：11 阶+ 存活单位跳过原版重力下落 → **御空不落地**（借鉴战斗之神 PerformerFallPatch，纯表现不碰 AI，行为树照旧）
+  - 1s 低频维持 `setFlying` 状态位 + 反射写 `position_height` 悬浮高度 0.45f（原版飞鸟量级）
+  - 死亡单位不拦截（尸体正常落地）
+- **空中演出到位（`CombatMoveDirector.Execute`）**：招式演出基准提到滞空高度——残影/剑弧/速度线/冲击波/领域都在飞行高度执行，不再贴地（攻击者与目标各自按自身飞行高度）
+- 验证：gc_compile 真编译 0 错误
+
 ### v0.27.26 — 招式演出链增强：残影/速度线/分场景演出（借鉴《战斗之神》）
 
 - **用户要求**：借鉴《战斗之神》补上模组缺的三件套——①单位剪影残影（Ghost/Afterimage）②速度线（SpeedLines）③招式演出链按使用场景分派

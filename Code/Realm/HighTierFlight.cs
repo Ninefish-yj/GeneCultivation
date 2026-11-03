@@ -1,14 +1,19 @@
 // ============================================================
-// 高阶位特权：飞行 + 环境免疫（v0.26.116）
-// 问题：11 阶（登神级）以上仍然不会飞，会溺水、会被岩浆烧。
-// 做法：
-//   · 飞行：反射调用原版 Actor.setFlying(true)（公开行为里就是这么做的）
+// 高阶位特权：飞行 + 环境免疫（v0.26.116 → v0.27.27 强化）
+// 问题（v0.27.27 定位）：原版"飞行"由行为树节点（BehActorSetFlying）驱动——
+//   普通单位资产 setFlying(true) 后没有行为树维持，单位仍被重力（updateFall）拉回地面，
+//   只有晋升瞬间/年 tick 兜底 → "标记了飞行但实际贴地/飞着飞着掉地"。
+// 做法（借鉴战斗之神 PerformerFallPatch 思路，纯表现不碰 AI）：
+//   · Actor.updateFall Prefix：11 阶+ 存活单位跳过重力下落（御空不落地）
+//   · position_height 维持：反射写悬浮高度 0.45f（原版飞鸟量级，1s 一拍）
+//   · setFlying 低频保持（1s 一拍），维持原版"飞行单位"状态位
 //   · 岩浆/火焰/溺水：原版这些伤害走 getHit 且 attacker 为 null，
 //     在 GetHit_Prefix 里把 11 阶+ 的"无来源伤害"直接归零
 //   · 年度兜底：重新置飞 + 清 drowning / burning 状态
 // ============================================================
 
 using System.Reflection;
+using HarmonyLib;
 using Code.Data;
 
 namespace Code.Realm
@@ -17,6 +22,23 @@ namespace Code.Realm
     {
         /// <summary>多少阶起获得飞行 + 环境免疫</summary>
         public const int FLIGHT_MIN_TIER = 11;
+
+        /// <summary>御空悬浮高度（世界单位，原版飞鸟量级）。</summary>
+        public const float HOVER_HEIGHT = 0.45f;
+
+        /// <summary>反射取单位当前飞行悬浮高度（原版 position_height 运行时可能私有，走反射最稳）。</summary>
+        public static float GetFlyHeight(Actor a)
+        {
+            try
+            {
+                if (a == null) return 0f;
+                var f = AccessTools.Field(typeof(Actor), "position_height");
+                if (f == null) return 0f;
+                object v = f.GetValue(a);
+                return v is float h ? h : 0f;
+            }
+            catch { return 0f; }
+        }
 
         private static MethodInfo _setFlying;
         private static bool _setFlyingSearched;
@@ -71,6 +93,47 @@ namespace Code.Realm
                     && CultivationData.GetRealmTier(pDefender) >= FLIGHT_MIN_TIER;
             }
             catch (System.Exception) { return false; }
+        }
+    }
+
+    /// <summary>
+    /// 飞行维持（v0.27.27，借鉴战斗之神 PerformerFallPatch）：
+    /// 11 阶+ 存活单位每帧跳过原版重力（updateFall）→ 御空不落地；
+    /// 低频（1s）反射维持 setFlying 状态位 + position_height 悬浮高度。
+    /// 纯表现不碰 AI：不修改移动/寻路/攻击数据，原版行为树照旧。
+    /// </summary>
+    [HarmonyPatch(typeof(Actor), "updateFall")]
+    public static class FlightFallPatch
+    {
+        private static float _lastMaintain = -999f;
+
+        [HarmonyPrefix]
+        [HarmonyPriority(Priority.First)]
+        public static bool Prefix(Actor __instance)
+        {
+            try
+            {
+                if (__instance == null || !__instance.isAlive()) return true; // 死亡正常下落
+                if (CultivationData.GetRealmTier(__instance) < HighTierFlight.FLIGHT_MIN_TIER) return true;
+                float now = UnityEngine.Time.unscaledTime;
+                if (now - _lastMaintain > 1f)
+                {
+                    _lastMaintain = now;
+                    try
+                    {
+                        HighTierFlight.EnsureFlying(__instance);
+                        float cur = HighTierFlight.GetFlyHeight(__instance);
+                        if (cur < HighTierFlight.HOVER_HEIGHT - 0.05f)
+                        {
+                            var f = HarmonyLib.AccessTools.Field(typeof(Actor), "position_height");
+                            if (f != null) f.SetValue(__instance, HighTierFlight.HOVER_HEIGHT);
+                        }
+                    }
+                    catch (System.Exception) { }
+                }
+                return false; // 跳过原版重力下落 → 御空悬浮
+            }
+            catch { return true; }
         }
     }
 }

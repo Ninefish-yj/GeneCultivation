@@ -101,6 +101,15 @@ namespace Code.Combat.Moves
             {
                 if (move == null || by == null || !by.isAlive()) return;
                 int tier = CultivationData.GetRealmTier(by);
+                // v0.27.27 飞行单位空中演出：演出基准提到滞空高度——
+                //   残影/剑弧/速度线/冲击波/领域都在飞行高度执行，不再贴地
+                try
+                {
+                    if (by.isFlying() && by.position_height > 0.02f) pos.y += by.position_height;
+                    if (target != null && target.isAlive() && target.isFlying() && target.position_height > 0.02f)
+                        targetPos.y += target.position_height;
+                }
+                catch (System.Exception) { }
                 // v0.21.28 记录最近招式（衔击伤害放大/反震归属查询）
                 if (move.Id != null) _lastMove[by] = move;
                 // 蓄势：中心光斑（不同轻重不同强度）
