@@ -1,6 +1,8 @@
-# 基因修炼 (GeneCultivation)
+# 基因修炼（Gene Cultivation）
 
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
+
+An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 56 gene sequences + 398 superpowers + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
 - 当前版本：**v0.27.49**
@@ -134,37 +136,47 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 ### v0.27.47（2026-11-03）
 ---
 
-## 一、特性总览（v0.24.1）
+## 一、特性总览 / Feature Overview（v0.24.1+）
 
-### 阶位与修炼
+### 阶位与修炼 / Realms & Cultivation
 - **13阶阶位**：F级 → E级 → D级 → C级 → B级 → A级 → S级 → 称号级 → 天灾级 → 使徒级 → 登神级 → 真神级 → 超神级
 - **基因觉醒**：凡人觉醒为超能者（1阶）即获"觉醒之心"；**35 超能基因**（本质 22 + 超能基因 1 + 机制 12）真实生效，超能 = 1 本质 × 1 机制组合；承载在原版染色体上（本质→中型 24 位点 / 机制→小型 18 位点），原版基因编辑器候选列表可直接点选
 - **表达层级**：沉默0% / 低25% / 中50% / 高100% / 过150% / 突变200%——表达层级决定基因效果强度
 - **境界压制**：高阶对低阶即时真伤 + 伤害减免；**能量抵伤**：受伤先耗超能能量
 - **纪元**：登神切换超神纪元（协调效应基因属性翻倍、植被生长加成、神圣粒子）
 
-### 超能系统（v0.17+ 重构，v0.20 全量扩编）
+**EN** — **13 realms**: F → E → D → C → B → A → S → Title → Disaster → Apostle → Godhood(11) → True God(12) → Overgod(13). **Gene awakening**: mortals awaken as espers (tier 1) with an "Awakening Heart"; **35 superpower genes** (22 essences + 1 superpower + 12 mechanisms) really take effect — a superpower is 1 essence × 1 mechanism, carried on vanilla chromosomes (essence → medium 24 slots / mechanism → small 18 slots), selectable in the vanilla gene editor. **Expression levels**: Silent 0% / Low 25% / Medium 50% / High 100% / Over 150% / Mutant 200% — decides gene effect strength. **Realm suppression**: higher realms deal instant true damage + damage reduction to lower ones; **energy absorption**: incoming damage first consumes esper energy. **Era**: godhood switches to the Overgod Era (coordination gene attributes doubled, plant growth bonus, holy particles).
+
+### 超能系统 / Superpower System（v0.17+ 重构，v0.20 全量扩编）
 - **398 超能全量库**：14 大类（元素/强化/精神/时空/生命/死亡/暗影/光明/机械/自然/声音/混沌/血神/兽化），每超能有名有表现，同组合标签零重复
 - **50 标签引擎**：超能按标签组合驱动真实战斗机制（灼烧/冻结/暴击/吸血/诅咒/恐惧/连锁/斩杀/护盾/闪避/传送/再生/光环/标记/吸能/领域……）
 - **9 档品质**：F级 → E级 → D级 → C级 → B级 → A级 → S级 → SS级 → SSS级（字母等级制，网文超能感）；品质是超能品阶，不改变超能本体
 - **原版基因桥接**：原版基因按亲和映射超能标签（觉醒定相/天生亲和）
 
-### 神名系统（v0.18.4x 定型）
+**EN** — **398-superpower library**: 14 major categories (element / empower / mind / spacetime / life / death / shadow / light / machine / nature / sound / chaos / blood god / beast), each superpower named with its own feel, zero duplicate tag combos. **50-tag engine**: superpowers drive real combat mechanics by tag combos (burn / freeze / crit / lifesteal / curse / fear / chain / execute / shield / dodge / blink / regen / aura / mark / siphon / domain …). **9 quality tiers**: F → E → D → C → B → A → S → SS → SSS — quality is the superpower's rank, not its identity. **Vanilla gene bridge**: vanilla genes map to superpower tags by affinity (awakening fixation / innate affinity).
+
+### 神名系统 / Divine Name System（v0.18.4x）
 - **神名与超能一一对应**：196+ 超能原型各有专属神名（意象随超能本体，品质不参与选词）
 - **20 意象域 × 神位制**：东西方双风格成对授予（东方道教尊号 / 西方领域神称号），同语言双显
 - **神名独属单位**：跨存档唯一注册表，同超能第二个登神者取世系后缀（·贰 / ·III）
 - 登神文案/加冕记录/维度 tab 神名展示全链路一致
 
-### 圣所 · 跨存档移动仓（v0.18.52）
+**EN** — Divine names map 1:1 to superpowers: each of 196+ superpower archetypes has its own exclusive divine name (imagery follows the superpower itself; quality does not affect word choice). **20 imagery domains × deity-rank system**: Eastern/Western dual styles granted in pairs (Taoist honorifics / Western domain titles), shown in both languages. **Divine names are unit-exclusive**: a cross-save unique registry — a second god of the same superpower receives a lineage suffix (·贰 / ·III). Godhood text, coronation records and dimension-tab name display stay consistent end to end.
+
+### 圣所 · 跨存档移动仓 / Sanctuary（v0.18.52）
 - 圣所放置 = 真·复刻：整档快照（基因序列 + 特质 + 亚种/氏族/文化/语言），放置后移出原世界
 - 从存档 A 移动到存档 B，原存档不再保留该单位；跨存档神名唯一性保证
 
-### 维度空间（v0.13 世界级改造）
+**EN** — Placing a unit in the Sanctuary = true replication: a full save snapshot (gene sequences + traits + subspecies / clan / culture / language); after placement the unit is removed from the original world. Moving from save A to save B — the original save no longer keeps the unit; cross-save divine-name uniqueness is guaranteed.
+
+### 维度空间 / Dimension Space（v0.13）
 - 真·独立地图：世界切换、空间居民化身按原种族重建
 - 能量经济闭环（产出/维持/消耗/衰退）、随机事件（潮汐/裂缝/入侵）、主宰权限（封禁/倍率调控）
 - 真隐藏：无敌+不可见+AI 暂停
 
-### 战斗体系（v0.18.47+ 演出层，v0.21 大场面补全）
+**EN** — True independent map: world switching; space inhabitants rebuilt as their original races. **Energy economy loop** (produce / maintain / consume / decay), **random events** (tides / rifts / invasions), **overlord permissions** (ban / multiplier control). True hiding: invincible + invisible + AI paused.
+
+### 战斗体系 / Combat System（v0.18.47+ 演出层，v0.21 大场面补全）
 - **每超能独立特效（v0.21.6）**：删除 58 个原版通用光效映射（不再“什么超能都是紫光蓝光”），26 形态程序化图元库（火苗/冰晶/Z闪电/风刃/血滴/骨镰/心/眼瞳/沙漏/月牙/盾/藤蔓等）按 超能主标签×副标签×Id 哈希 seed×专属派生色 生成 398 个互不相同的专属特效图元，投射物命中爆/防守印记全部接入
 - **特效尺寸对齐原版（v0.21.4）**：投射物按原版比例（魔法弹=0.8×施法特效）从 0.45 修正到 0.34；状态附着按原版系数（1.0×单位渲染，=护盾 0.28 罩全身级别）从 0.45 修正到 0.26——不再出现"投射物比命中特效还大、附着比原版大 80%"的走样
 - **状态附着效果 + 地表真冻结（v0.21.3）**：命中状态效果不再"砸一下"就完——燃烧/冻结/中毒会持续附着在单位身上（燃烧复用原版 fx_status_burning_t 火焰帧动画循环跟随、冻结复用原版 fx_status_frozen_t 定身贴图、中毒补我方毒雾）；冰系命中水面走原版真冻结 API（tile.freeze 按 freeze_to_id 换冰面，温度回升自动解冻）；状态类效果改走原版自带状态图，不再自造重复图
@@ -179,20 +191,28 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 - **特效尺寸标定（v0.21.31）**：招式演出层全部尺寸重标（渲染世界宽=px×100×size），爆炸掀地 2~4 世界单位、粒子火花 0.05~0.1 世界单位，消灭"大冰块/大火焰"式整体放大；冲击环/领域保持影响范围级
 - **超能认知校准（持续）**：398 超能名称与效果按大众认知逐条核对中，部分超能效果可能存在出入，正在逐条修正（v0.21.27 起超能级规格驱动，持续校准）
 
+**EN** — **Per-superpower unique VFX**: 58 vanilla generic light mappings removed; a 26-form procedural glyph library generates 398 distinct exclusive effect glyphs by main tag × sub tag × ID hash seed × derived colors; projectile impacts and defense marks all wired in. **Vanilla-scaled VFX sizes**: projectile and attached effects calibrated to vanilla ratios (no more "projectile bigger than the impact, attachment 80% oversize"). **Status attach + true water freezing**: burn / freeze / poison persist on units; ice hitting water uses the vanilla real-freeze API (auto thaw on warm-up). **Terrain response by realm**: 6+ tiers scorch, 9+ craters, 11+ godhood magma, 13+ overgod erases land (fire punches through to magma; others crater). **Full superpower VFX**: 398 exclusive effects (local assets + vanilla fx_* mixed) — attack = projectile flight + impact burst + expanding shock ring, defense = bound follower. **Move-set performances (original VFX)**: true dash, DashStrike trails / afterimages / impact ring, flying-sword slash, ground slam, lightning chain, domain expansion. **Hit performances**: impact sparks + star burst (damage > 20, 0.12s cooldown), big-damage debris + hit-stop. **Cinematic**: slow motion / freeze / full-screen dark veil; procedural god silhouette on godhood. **Superpower knowledge calibration (ongoing)**: all 398 names/effects are being checked one by one against common perception and corrected (spec-driven since v0.21.27).
+
 ---
 
-## 二、安装
+## 二、安装 / Installation
 
 > **本模组为 NML 源码模组**（`ModClass : BasicMod<ModClass>`，NML 运行时编译 `.cs` 源码），交付包为源码包（含 `ModClass.cs` + `Code/` 全源码，**不含 DLL**）。请勿使用 DLL 结构包（DLL 模组与源码模组加载路径不同，会导致加载失败）。
+
+> **This is an NML source mod** (`ModClass : BasicMod<ModClass>` — NML compiles the `.cs` sources at runtime); the package is a source package (contains `ModClass.cs` + full `Code/` sources, **no DLL**). Do not use DLL-structured packages — DLL mods and source mods load through different paths and will fail to load.
 
 1. 下载最新源码包 `GeneCultivation_vX.Y.Z_src.zip`
 2. 解压到 WorldBox 模组目录：`<游戏目录>/Mods/`（zip 顶层文件夹 `GeneCultivation` 与 mod.json GUID 一致）
 3. 从 Steam 启动 WorldBox 0.51（0.51.2+），NeoModLoader 自动编译加载
 4. 手机端更新需**先删除旧模组文件夹**再解压新包（避免新旧源码混存）
 
-## 三、配置（游戏内 设置 → 模组配置）
+**EN** — 1. Download the latest source package `GeneCultivation_vX.Y.Z_src.zip`. 2. Extract to the WorldBox mods folder: `<game dir>/Mods/` (the zip's top-level folder `GeneCultivation` matches the mod.json GUID). 3. Launch WorldBox 0.51 (0.51.2+) from Steam; NeoModLoader compiles and loads it automatically. 4. On mobile, **delete the old mod folder first** before extracting the new package (avoid mixing old and new sources).
 
-| 配置项 | 默认 | 说明 |
+## 三、配置 / Configuration（游戏内 设置 → 模组配置 / In-game: Settings → Mod Config）
+
+> 全部开关均为游戏内模组配置（设置 → 模组配置）。 / All toggles below are in-game mod config (Settings → Mod Config), defaults as listed.
+
+| 配置项 / Option | 默认 / Default | 说明 / Description |
 |---|---|---|
 | EnableTitleSuffix | 开 | 阶位称号后缀 |
 | AutoFavoriteTier8~13 | 按档 | 各阶位单位自动收藏 |
@@ -211,7 +231,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 
 ---
 
-## 四、版本记录
+## 四、版本记录 / Changelog
 
 
 ### v0.26.95 — 全自定义 UI 触控滚动（通用工具 DSTouchScroll）
@@ -2204,7 +2224,7 @@ showGenes 追加 LocusEl（位点元素总数）/act（激活数）/lociH（位�
 
 ---
 
-## 五、开发者
+## 五、开发者 / For Developers
 
 - **源码结构**：`Code/` 分层（Core 核心 / Data 数据 / Combat 战斗 / Dimension 维度 / Realm 境界 / UI 界面 / Locales 本地化），追求 SOLID + 单一职责，UI 与业务逻辑分离
 - **战斗表现层**：`Code/Combat/Fx/`（AbilityFx 超能级播放器 / CombatFxDirector 演出 API / CombatFxCore 粒子池 / CombatFxArt 程序化像素）
@@ -2213,3 +2233,5 @@ showGenes 追加 LocusEl（位点元素总数）/act（激活数）/lociH（位�
 - **云端开发**：`.devcontainer` 已配（Codespaces 云端 IDE），Cline 配 DeepSeek API 即可在云端改码/编译/提交
 - **P3 渲染专项（单位窗基因页签）**：接手前必读 `P3渲染_DeepSeek交接单.md`——含克隆源演进史、已验证死路（live 克隆/运行中改 rect 等，勿走）、布局差异线索、反编译参照路径、接手工作流
 - **License**：见 LICENSE
+
+**EN** — **Source layout**: `Code/` is layered (Core / Data / Combat / Dimension / Realm / UI / Locales), SOLID + single responsibility, UI separated from business logic. **Combat presentation layer**: `Code/Combat/Fx/` (AbilityFx per-superpower player / CombatFxDirector effect API / CombatFxCore particle pool / CombatFxArt procedural pixels). **Effect assets**: `GameResources/effects/` (145 local effect frame sequences); vanilla effects play via `fx_*`-prefixed mixed playback. **Build**: netstandard2.1, `dotnet build`; compile references use the in-repo `refs/` (NML / Unity / Harmony dlls, buildable in cloud Codespaces; release packages exclude `refs/`). **Cloud dev**: `.devcontainer` configured (Codespaces cloud IDE); pair Cline with a DeepSeek API to edit / compile / commit in the cloud. **P3 rendering (unit-window gene tab)**: read `P3渲染_DeepSeek交接单.md` first — clone-source evolution history, verified dead ends (live cloning / runtime rect changes etc., don't retry), layout-diff clues, decompiled reference paths, and the handover workflow. **License**: see LICENSE
