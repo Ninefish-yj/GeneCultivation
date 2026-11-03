@@ -200,6 +200,26 @@ namespace Code.Realm
             _abilitiesById[ability.Id] = ability;
         }
 
+        /// <summary>v0.27.29 大场面演出辅助：冲击波 + 慢动作 + 震屏（反射调原版 startShake，纯表现，失败静默）。</summary>
+        private static void BigSceneFx(Actor actor, float shockRadius)
+        {
+            try
+            {
+                var pos = actor.current_position;
+                Code.Combat.Fx.CombatFxDirector.Shockwave(pos, shockRadius);
+                Code.Combat.Fx.CombatFxCinema.SlowMo(0.35f, 0.28f);
+            }
+            catch (System.Exception) { }
+            try
+            {
+                var m = typeof(World).GetMethod("startShake",
+                    System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance,
+                    null, new[] { typeof(float), typeof(float), typeof(float), typeof(bool), typeof(bool) }, null);
+                if (m != null) m.Invoke(World.world, new object[] { 0.55f, 0.02f, 9f, true, true });
+            }
+            catch (System.Exception) { }
+        }
+
         /// <summary>获取指定境界可使用的所有技能</summary>
         public static List<RealmAbility> GetAbilitiesForTier(int tier)
         {
@@ -572,6 +592,7 @@ namespace Code.Realm
                     {
                         // 神罚：DSSkillEffectManager 已播程序化天雷圣光特效，此处仅大范围AOE伤害
                         // v0.21.46 移除原版陨石灾难(Meteorite.spawnMeteoriteDisaster) + 原版闪电 fx_lightning_*
+                        BigSceneFx(actor, 16f);   // v0.27.29 神罚大场面：冲击波+慢动作+震屏
 
                         // 大范围AOE伤害
                         int punished = Code.Combat.DSAoEDamageManager.ApplyAreaDamage(
@@ -588,6 +609,7 @@ namespace Code.Realm
                     {
                         // 维度打击：DSSkillEffectManager 已播程序化棱晶雷光特效，此处仅中范围AOE伤害
                         // v0.21.46 移除原版地震灾难(spawnSmallEarthquake)
+                        BigSceneFx(actor, 22f);   // v0.27.29 维度打击大场面：冲击波+慢动作+震屏
 
                         // 中范围AOE伤害
                         int stricken = Code.Combat.DSAoEDamageManager.ApplyAreaDamage(

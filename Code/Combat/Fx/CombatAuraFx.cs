@@ -21,11 +21,12 @@ namespace Code.Combat.Fx
         private static readonly Dictionary<Actor, bool> _attached = new Dictionary<Actor, bool>();
         private const int MaxAuras = 128;
 
-        /// <summary>给超能单位挂外表特效（幂等：已挂跳过；无超能跳过；非活体跳过）</summary>
+        /// <summary>给超能单位挂外表特效（幂等：已挂跳过；无超能跳过；非活体跳过）。
+        /// v0.27.29：def 可为 null（修炼流高阶单位）——无超能原型时只挂背后法阵（境界色），
+        /// 超能原型单位挂全套（浮光膜/脚下环/头顶星芒/流派色法阵）。</summary>
         public static void EnsureAura(Actor actor, PrototypeDef def)
         {
             if (actor == null || !actor.isAlive()) return;
-            if (def == null) return;
             // v0.26.111：常驻外表特效是最贵的表现层，帧率低（Minimal 档）时直接不挂
             if (!Code.Core.PerfGovernor.ShowUnitAura) return;
             if (_attached.ContainsKey(actor)) return;
@@ -34,6 +35,14 @@ namespace Code.Combat.Fx
 
             try
             {
+                if (def == null)
+                {
+                    // ---- 修炼流高阶（无超能原型）：只挂背后境界色法阵 ----
+                    SpawnBackArray(actor, actor.current_position, 1f);
+                    _attached[actor] = true;
+                    return;
+                }
+
                 // 形态 = 主标签形态（与命中爆/贴地域同视觉语言），色 = 超能专属派生色
                 int glyph = AbilityFx.TagGlyphIndex(def.MainTag);
                 int seed = AbilityFx.StableSeed(def.Id);
@@ -87,47 +96,56 @@ namespace Code.Combat.Fx
                     star.Drag = 0.4f;
                 }
 
-                // 4) 背后常驻法阵（v0.27.28：11 阶+ 高阶专属，登神法阵+外环反旋，境界分色——"炸裂"标识）
-                int tier = Code.Data.CultivationData.GetRealmTier(actor);
-                if (tier >= 11)
-                {
-                    Color tierColor = tier >= 13
-                        ? new Color(0.85f, 0.65f, 1f)    // 13 阶超神：紫金
-                        : tier >= 12
-                            ? new Color(0.70f, 0.90f, 1f) // 12 阶真神：苍蓝
-                            : new Color(1f, 0.85f, 0.30f); // 11 阶登神：金
-                    var war = Code.Combat.Fx.CombatFxGlyphs.Get("art_glyph_wararray"); // 十二芒星+符文环+火焰纹
-                    if (war != null)
-                    {
-                        float warScale = scale * 2.2f;    // 法阵比单位大 2.2 倍
-                        var arr = CombatFxCore.Spawn(war, pos, 1f / 128f, 9999f, FxLayer.Behind, 6);
-                        if (arr != null)
-                        {
-                            arr.Loop = true;
-                            arr.FollowActor = actor;
-                            arr.FollowOffset = new Vector2(0f, 0.1f * scale);
-                            arr.Sized(warScale, warScale);
-                            arr.Color(tierColor, new Color(tierColor.r, tierColor.g, tierColor.b, 0.15f));
-                            arr.Spin = 12f;                        // 缓转
-                        }
-                        var outer = CombatFxCore.Spawn(CombatFxArt.Rings[2], pos, 0.12f, 9999f, FxLayer.Ground, 10);
-                        if (outer != null)
-                        {
-                            outer.Loop = true;
-                            outer.FollowActor = actor;
-                            outer.FollowOffset = new Vector2(0f, 0.1f * scale);
-                            outer.Sized(warScale * 1.25f, warScale * 1.25f);
-                            outer.Color(tierColor, new Color(tierColor.r, tierColor.g, tierColor.b, 0f));
-                            outer.Spin = -22f;                     // 反旋
-                        }
-                    }
-                }
+                // 4) 背后常驻法阵（v0.27.28/29：11 阶+ 专属；超能流=流派派生色，修炼流=境界色）
+                SpawnBackArray(actor, pos, scale, tint);
 
                 _attached[actor] = true;
             }
             catch (System.Exception dsEx)
             {
                 Code.Core.DSDebug.Verbose("[CombatAuraFx] " + dsEx.Message);
+            }
+        }
+
+        /// <summary>背后常驻法阵（11 阶+ 专属）：登神法阵（十二芒星+符文环+火焰纹）Behind 层缓转 + 外环反旋，
+        /// 比单位大 2.2 倍。颜色 = colorOverride（超能派生色）或境界色（11 金/12 苍蓝/13 超神紫金）。</summary>
+        private static void SpawnBackArray(Actor actor, Vector2 pos, float scale, Color? colorOverride = null)
+        {
+            try
+            {
+                int tier = Code.Data.CultivationData.GetRealmTier(actor);
+                if (tier < 11) return;
+                Color c = colorOverride.HasValue ? colorOverride.Value :
+                    tier >= 13 ? new Color(0.85f, 0.65f, 1f)
+                    : tier >= 12 ? new Color(0.70f, 0.90f, 1f)
+                    : new Color(1f, 0.85f, 0.30f);
+                var war = Code.Combat.Fx.CombatFxGlyphs.Get("art_glyph_wararray");
+                if (war == null) return;
+                float warScale = scale * 2.2f;    // 法阵比单位大 2.2 倍
+                var arr = CombatFxCore.Spawn(war, pos, 1f / 128f, 9999f, FxLayer.Behind, 6);
+                if (arr != null)
+                {
+                    arr.Loop = true;
+                    arr.FollowActor = actor;
+                    arr.FollowOffset = new Vector2(0f, 0.1f * scale);
+                    arr.Sized(warScale, warScale);
+                    arr.Color(c, new Color(c.r, c.g, c.b, 0.15f));
+                    arr.Spin = 12f;                        // 缓转
+                }
+                var outer = CombatFxCore.Spawn(CombatFxArt.Rings[2], pos, 0.12f, 9999f, FxLayer.Ground, 10);
+                if (outer != null)
+                {
+                    outer.Loop = true;
+                    outer.FollowActor = actor;
+                    outer.FollowOffset = new Vector2(0f, 0.1f * scale);
+                    outer.Sized(warScale * 1.25f, warScale * 1.25f);
+                    outer.Color(c, new Color(c.r, c.g, c.b, 0f));
+                    outer.Spin = -22f;                     // 反旋
+                }
+            }
+            catch (System.Exception dsEx)
+            {
+                Code.Core.DSDebug.Verbose("[CombatAuraFx] SpawnBackArray: " + dsEx.Message);
             }
         }
 

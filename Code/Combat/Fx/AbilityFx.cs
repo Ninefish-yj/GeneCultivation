@@ -405,6 +405,25 @@ namespace Code.Combat.Fx
                     }
                 }
 
+                // v0.27.29 超能流派印记：命中脚下短暂浮现专属形态印记（每超能形态唯一，派生色，
+                // 与浮光膜同源但铺在地面、随命中一闪——超能单位区别于修炼流的独特标识）
+                try
+                {
+                    if (glyph != null && glyph.Length > 0)
+                    {
+                        float iw = glyph[0].rect.width;
+                        float ipx = iw > 0f ? 1f / iw : 1f / 128f;
+                        var imprint = CombatFxCore.Spawn(glyph, pos, ipx, 0.9f, FxLayer.Ground, 9);
+                        if (imprint != null)
+                        {
+                            imprint.Sized(scaleArea * 1.6f, scaleArea * 1.6f);
+                            imprint.Color(tint, new Color(tint.r, tint.g, tint.b, 0f));
+                            imprint.Spin = 25f;                     // 印记成形旋转
+                        }
+                    }
+                }
+                catch (System.Exception dsExImprint) { Code.Core.DSDebug.Verbose("[AbilityFx] 流派印记: " + dsExImprint.Message); }
+
                 // v0.25.83：命中冲击环降频——专属形态已足够辨识，环仅作点缀
                 // （轻击约 45% 出环，7 阶+ 必出保打击感），解决"满屏圈圈"观感。
                 bool showRing = hitTier >= 7 || UnityEngine.Random.value <= 0.45f;

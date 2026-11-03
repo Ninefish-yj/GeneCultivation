@@ -390,10 +390,12 @@ namespace Code.Combat.Moves
             return null;
         }
 
-        /// <summary>按超能标签选招式：标签命中越多越优先；同级取更重的一招。</summary>
+        /// <summary>按超能标签选招式：标签命中越多越优先；同级随机轮换。
+        /// v0.27.29：最高命中组内随机选（不再恒取"最重"）——同一单位战斗会在多个同标签招式间
+        /// 变招，50 招全活起来；冷却按招式 Id 独立计时，轮换天然错开不刷屏。</summary>
         public static CombatMove PickForTags(IEnumerable<PrototypeTag> tags, int tier)
         {
-            CombatMove best = null;
+            var candidates = new System.Collections.Generic.List<CombatMove>();
             int bestHits = 0;
             foreach (var m in _all)
             {
@@ -405,14 +407,11 @@ namespace Code.Combat.Moves
                     if (m.Tags.Contains(tn)) hits++;
                 }
                 if (hits == 0) continue;
-                if (best == null || hits > bestHits ||
-                    (hits == bestHits && (int)m.Weight > (int)best.Weight))
-                {
-                    best = m;
-                    bestHits = hits;
-                }
+                if (hits > bestHits) { bestHits = hits; candidates.Clear(); candidates.Add(m); }
+                else if (hits == bestHits) candidates.Add(m);
             }
-            return best;
+            if (candidates.Count == 0) return null;
+            return candidates[UnityEngine.Random.Range(0, candidates.Count)];
         }
 
         /// <summary>按超能 id 选招式（查该超能的标签组合）。</summary>

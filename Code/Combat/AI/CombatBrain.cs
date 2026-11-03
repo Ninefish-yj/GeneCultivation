@@ -65,7 +65,9 @@ namespace Code.Combat.AI
                 if (++budget > 80) break;                    // 每拍最多看 80 个单位
                 if (unit == null || !unit.isAlive()) continue;
                 if (CultivationData.GetRealmTier(unit) < MinFightTier) continue;
-                if (!PrototypeRegistry.HasPrototype(unit)) continue;
+                // v0.27.29 放开修炼流高阶：11 阶+ 无超能原型的登神/真神/超神单位也进招式系统
+                //   （此前只有超能觉醒单位能出招，修炼流 13 阶只靠境界大招，观感"就两个效果"）
+                if (!PrototypeRegistry.HasPrototype(unit) && CultivationData.GetRealmTier(unit) < 11) continue;
                 DecideFor(unit);
             }
             Code.Combat.Fx.CombatAuraFx.Prune();   // 清理已死单位记录（粒子由跟随机制自动回收）
@@ -95,8 +97,7 @@ namespace Code.Combat.AI
                     if (++budget > 80) break;                    // 每拍最多看 80 个单位
                     if (unit == null || !unit.isAlive()) continue;
                     if (CultivationData.GetRealmTier(unit) < 11) continue;   // 仅 11 阶+
-                    if (!PrototypeRegistry.HasPrototype(unit)) continue;
-                    Code.Combat.Fx.CombatAuraFx.EnsureAura(unit, PrototypeRegistry.GetForActor(unit));
+                    Code.Combat.Fx.CombatAuraFx.EnsureAura(unit, PrototypeRegistry.GetForActor(unit));  // 无原型修炼流=境界色法阵
                 }
                 Code.Combat.Fx.CombatAuraFx.Prune();
             }
