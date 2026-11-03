@@ -106,6 +106,28 @@ namespace Code.Combat.Fx
         /// <summary>线条星数组：[0]=五芒星线框、[1]=六芒星（大卫之星）线框、[2]=八芒星线框、[3]=十二芒星线框。</summary>
         internal static Sprite[] LineStars;
 
+        // ---- v0.27.59 漫画动漫特效图元库（日漫式爆发/速度线/冲击/烟云/闪电/斩击/网点）----
+        /// <summary>速度线（2 档：8 根稀疏 / 16 根密集，冲刺/爆发背景放射线）。</summary>
+        internal static Sprite[] MangaSpeedLines;
+        /// <summary>集中线（焦点放射细线簇，震惊/领域/天威降临背景）。</summary>
+        internal static Sprite MangaFocusLines;
+        /// <summary>爆裂星芒（白核 + 细长锯齿长芒，爆炸/暴击/大招核心）。</summary>
+        internal static Sprite MangaBurstStar;
+        /// <summary>漫画冲击环（粗环 + 环外放射短线簇，震荡波/威压）。</summary>
+        internal static Sprite MangaImpactRing;
+        /// <summary>漫画烟云（3-blob 爆炸云 + 内部高光点，爆裂余烬/碰撞烟）。</summary>
+        internal static Sprite MangaCloud;
+        /// <summary>卡通闪电（粗锯齿主折线 + 双分支，雷击/天劫）。</summary>
+        internal static Sprite ToonBolt;
+        /// <summary>漫画斩击（大月牙弧带 + 尾部速度线，刀光/剑气）。</summary>
+        internal static Sprite MangaSlash;
+        /// <summary>网点渐变（漫画阴影网点，领域/幻境/封印背景）。</summary>
+        internal static Sprite Halftone;
+        /// <summary>冲刺星（超细长多芒星，位移/瞬步残影）。</summary>
+        internal static Sprite SpeedStar;
+        /// <summary>拟声框（锯齿星形冲击边框，大招定格/效果音）。</summary>
+        internal static Sprite ImpactFrame;
+
         private static bool _ready;
 
         /// <summary>幂等初始化：任意消费方调用均安全，仅首次真正生成。</summary>
@@ -128,6 +150,17 @@ namespace Code.Combat.Fx
                 case "art_rune":      return RuneRing;
                 case "art_genehelix": return GeneHelix;
                 case "art_linestar":  return LineStars.Length > 0 ? LineStars[0] : null;   // v0.27.58 线条星（默认五芒线框）
+                // v0.27.59 漫画动漫特效图元库分发
+                case "art_speedline": return MangaSpeedLines.Length > 0 ? MangaSpeedLines[0] : null;
+                case "art_focus":     return MangaFocusLines;
+                case "art_burststar": return MangaBurstStar;
+                case "art_impact":    return MangaImpactRing;
+                case "art_cloud":     return MangaCloud;
+                case "art_toonbolt":  return ToonBolt;
+                case "art_mangaslash": return MangaSlash;
+                case "art_halftone":  return Halftone;
+                case "art_speedstar": return SpeedStar;
+                case "art_frame":     return ImpactFrame;
                 case "art_glint":     return Glint;
                 case "art_burst":     return Burst;
                 case "art_zap":       return Zap;
@@ -192,8 +225,8 @@ namespace Code.Combat.Fx
                     Make(41, 41, (x, y) => Ring(x, y, 41, 41, 20.0f, 0.58f, 0.9f)),
                     Make(57, 57, (x, y) => Ring(x, y, 57, 57, 28.0f, 0.62f, 0.9f))
                 };
-                Glint = Make(9, 9, (x, y) => Cross(x, y, 9, 9));
-                Burst = Make(21, 21, (x, y) => SoftDot(x, y, 21, 21, 9.5f));
+                Glint = Make(9, 9, (x, y) => MangaGlintAt(x, y, 9, 9));          // v0.27.59 漫画四角闪光
+                Burst = Make(21, 21, (x, y) => MiniBurstAt(x, y, 21, 21));       // v0.27.59 漫画小爆星（白核+8芒）
                 White = Make(1, 1, (x, y) => 1f);
                 // v0.18.70 战斗动作图元
                 Slash = Make(33, 33, (x, y) => SlashAt(x, y, 33, 33));
@@ -256,6 +289,21 @@ namespace Code.Combat.Fx
                     Make(41, 41, (x, y) => LineStarAt(x, y, 41, 41, 8, 3, 17f)),  // 八芒星（跳 3 连线=八角星线）
                     Make(49, 49, (x, y) => LineStarAt(x, y, 49, 49, 12, 5, 21f)) // 十二芒星（跳 5 连线=密芒星线）
                 };
+                // v0.27.59 漫画动漫特效图元库（日漫式爆发/速度线/冲击/烟云/闪电/斩击/网点）
+                MangaSpeedLines = new[]
+                {
+                    Make(64, 64, (x, y) => MangaSpeedLinesAt(x, y, 64, 64, 8)),
+                    Make(64, 64, (x, y) => MangaSpeedLinesAt(x, y, 64, 64, 16))
+                };
+                MangaFocusLines = Make(96, 96, (x, y) => MangaFocusLinesAt(x, y, 96, 96));
+                MangaBurstStar = Make(128, 128, (x, y) => MangaBurstStarAt(x, y, 128, 128));
+                MangaImpactRing = Make(96, 96, (x, y) => MangaImpactRingAt(x, y, 96, 96));
+                MangaCloud = Make(96, 96, (x, y) => MangaCloudAt(x, y, 96, 96));
+                ToonBolt = Make(128, 128, (x, y) => ToonBoltAt(x, y, 128, 128));
+                MangaSlash = Make(96, 96, (x, y) => MangaSlashAt(x, y, 96, 96));
+                Halftone = Make(64, 64, (x, y) => HalftoneAt(x, y, 64, 64));
+                SpeedStar = Make(64, 64, (x, y) => SpeedStarAt(x, y, 64, 64));
+                ImpactFrame = Make(128, 128, (x, y) => ImpactFrameAt(x, y, 128, 128));
             }
             catch (Exception e)
             {
@@ -352,6 +400,53 @@ namespace Code.Combat.Fx
             if (dist < lo) return dist - (lo - 1f);
             if (dist > hi - 1f) return hi - dist;
             return 1f;
+        }
+
+        /// <summary>v0.27.59 漫画小爆星（命中/爆点通用）：白核硬边 + 8 根细短芒，
+        /// 替代原纯软圆 SoftDot，命中反馈带漫画爆裂感（21×21 小尺寸）。</summary>
+        private static float MiniBurstAt(int x, int y, int w, int h)
+        {
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float dx = x - cx, dy = y - cy;
+            float dist = Mathf.Sqrt(dx * dx + dy * dy);
+            float R = (w - 1) * 0.5f;
+            float a = 0f;
+            if (dist < R * 0.42f) return 1f;                            // 白核硬边
+            if (dist > R * 0.95f) return 0f;
+            float ang = Mathf.Atan2(dy, dx);
+            const int n = 8;
+            for (int i = 0; i < n; i++)
+            {
+                float a0 = i * Mathf.PI * 2f / n;
+                float da = Mathf.Abs(AngDelta(ang, a0));
+                float halfW = 0.055f;
+                if (da > halfW) continue;
+                a = Mathf.Max(a, (1f - da / halfW) * 0.9f);
+            }
+            return Mathf.Clamp01(a);
+        }
+
+        /// <summary>v0.27.59 漫画四角闪光（Glint 替换）：十字长芒更细更尖 + 中心硬核，
+        /// 替代原 Cross 短十字，爆点/高光瞬间带漫画星闪感。</summary>
+        private static float MangaGlintAt(int x, int y, int w, int h)
+        {
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float dx = x - cx, dy = y - cy;
+            float dist = Mathf.Sqrt(dx * dx + dy * dy);
+            float R = (w - 1) * 0.5f;
+            float a = 0f;
+            if (dist < R * 0.28f) return 1f;
+            if (dist > R * 0.96f) return 0f;
+            float ang = Mathf.Atan2(dy, dx);
+            for (int i = 0; i < 4; i++)
+            {
+                float a0 = i * Mathf.PI / 2f + Mathf.PI / 4f;   // 45° 斜向十字（星闪感）
+                float da = Mathf.Abs(AngDelta(ang, a0));
+                float halfW = 0.045f;
+                if (da > halfW) continue;
+                a = Mathf.Max(a, (1f - da / halfW) * (1f - dist / R));
+            }
+            return Mathf.Clamp01(a);
         }
 
         /// <summary>奥术光膜护盾（v0.19.5，西幻奥术护盾观感）：
@@ -776,6 +871,302 @@ namespace Code.Combat.Fx
                 float x1 = cx + Mathf.Cos(ang1) * r, y1 = cy + Mathf.Sin(ang1) * r;
                 float x2 = cx + Mathf.Cos(ang2) * r, y2 = cy + Mathf.Sin(ang2) * r;
                 a = Mathf.Max(a, SegGlow(x, y, x1, y1, x2, y2, 1.8f));
+            }
+            return Mathf.Clamp01(a);
+        }
+
+        // ================================================================
+        // v0.27.59 漫画动漫特效图元库：日漫式程序化图元
+        // （速度线/集中线/爆裂星芒/冲击环/烟云/卡通闪电/斩击/网点/冲刺星/拟声框）
+        // 全部白膜 alpha 生成，颜色由粒子 Grad 统一染；Sized 由调用方控制。
+        // ================================================================
+
+        /// <summary>确定性随机 0~1（图元内部 hash 抖动用，输入不依赖像素坐标）。</summary>
+        private static float Rand01(int a, int seed)
+        {
+            float h = Mathf.Sin(a * 12.9898f + seed * 78.233f) * 43758.5453f;
+            h = h - Mathf.Floor(h);
+            return h;
+        }
+
+        /// <summary>角度差取 [-π, π]。</summary>
+        private static float AngDelta(float ang, float baseAng)
+        {
+            float d = ang - baseAng;
+            while (d > Mathf.PI) d -= Mathf.PI * 2f;
+            while (d < -Mathf.PI) d += Mathf.PI * 2f;
+            return d;
+        }
+
+        /// <summary>速度线（冲刺/爆发背景）：从中心向外放射的短线簇，每根线径向长度与宽度
+        /// 由 hash 抖动（n=8 稀疏 / n=16 密集），中段最强、首尾渐隐，漫画冲刺感。</summary>
+        private static float MangaSpeedLinesAt(int x, int y, int w, int h, int n)
+        {
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float dx = x - cx, dy = y - cy;
+            float dist = Mathf.Sqrt(dx * dx + dy * dy);
+            float R = (w - 1) * 0.5f;
+            if (dist < R * 0.12f || dist > R) return 0f;
+            float ang = Mathf.Atan2(dy, dx);
+            float step = Mathf.PI * 2f / n;
+            float a = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float a0 = i * step + Rand01(i, 7) * step * 0.4f;   // 每根线角向微抖动
+                float da = Mathf.Abs(AngDelta(ang, a0));
+                float halfW = 0.05f + Rand01(i, 11) * 0.06f;        // 线宽 0.05~0.11 rad
+                if (da > halfW) continue;
+                float r0 = R * (0.16f + Rand01(i, 3) * 0.10f);      // 起始半径
+                float r1 = R * (0.42f + Rand01(i, 5) * 0.30f);      // 结束半径（长短不一）
+                if (dist < r0 || dist > r1) continue;
+                // 中段强、两端渐隐
+                float fade = Mathf.Min(1f, (dist - r0) / (R * 0.05f)) * Mathf.Min(1f, (r1 - dist) / (R * 0.05f));
+                a = Mathf.Max(a, (1f - da / halfW) * fade);
+            }
+            return Mathf.Clamp01(a);
+        }
+
+        /// <summary>集中线（震惊/领域/天威背景）：24 根从中心向外延伸到边缘的细放射线，
+        /// 中心留出核心空区，线细而密，构成"一切向焦点汇聚"的漫画压迫感。</summary>
+        private static float MangaFocusLinesAt(int x, int y, int w, int h)
+        {
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float dx = x - cx, dy = y - cy;
+            float dist = Mathf.Sqrt(dx * dx + dy * dy);
+            float R = (w - 1) * 0.5f;
+            if (dist < R * 0.14f || dist > R * 0.96f) return 0f;
+            float ang = Mathf.Atan2(dy, dx);
+            const int n = 24;
+            float step = Mathf.PI * 2f / n;
+            float a = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float a0 = i * step;
+                float da = Mathf.Abs(AngDelta(ang, a0));
+                if (da > 0.028f) continue;                              // 细线
+                a = Mathf.Max(a, 1f - da / 0.028f);
+            }
+            return Mathf.Clamp01(a);
+        }
+
+        /// <summary>爆裂星芒（爆炸/暴击/大招核心）：白核（硬边亮心）+ 16 根细长锯齿长芒
+        /// （每根芒根部宽尖端细、边缘正弦抖动=手绘锯齿感）+ 8 根交错短芒，日漫爆炸符号。</summary>
+        private static float MangaBurstStarAt(int x, int y, int w, int h)
+        {
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float dx = x - cx, dy = y - cy;
+            float dist = Mathf.Sqrt(dx * dx + dy * dy);
+            float R = (w - 1) * 0.5f;
+            // 白核
+            float a = 0f;
+            if (dist < R * 0.16f) a = 1f;
+            else if (dist < R * 0.20f) a = Mathf.Max(a, 1f - (dist - R * 0.16f) / (R * 0.04f));
+            if (dist < R * 0.10f) return 1f;
+            float ang = Mathf.Atan2(dy, dx);
+            // 长芒 16 根：锯齿边缘（径向正弦抖动）
+            for (int i = 0; i < 16; i++)
+            {
+                float a0 = i * Mathf.PI * 2f / 16f;
+                float da = Mathf.Abs(AngDelta(ang, a0));
+                float wobble = 0.72f + 0.28f * Mathf.Sin(dist * 0.55f + i * 1.7f);  // 锯齿边
+                float halfW = 0.030f * wobble + 0.012f * (1f - dist / R);            // 根部宽尖端细
+                if (da > halfW) continue;
+                if (dist < R * 0.16f || dist > R * 0.92f) continue;
+                float edge = (1f - da / halfW) * Mathf.Min(1f, (R * 0.92f - dist) / (R * 0.08f));
+                a = Mathf.Max(a, edge);
+            }
+            // 交错短芒 8 根（半长，加层）
+            for (int i = 0; i < 8; i++)
+            {
+                float a0 = (i + 0.5f) * Mathf.PI * 2f / 8f;
+                float da = Mathf.Abs(AngDelta(ang, a0));
+                float halfW = 0.022f;
+                if (da > halfW) continue;
+                if (dist < R * 0.16f || dist > R * 0.55f) continue;
+                a = Mathf.Max(a, (1f - da / halfW) * 0.8f);
+            }
+            return Mathf.Clamp01(a);
+        }
+
+        /// <summary>漫画冲击环（震荡波/威压）：粗高亮圆环 + 环外 24 根放射短线簇
+        /// （线长 hash 抖动），环与线构成"咚！"式冲击波符号。</summary>
+        private static float MangaImpactRingAt(int x, int y, int w, int h)
+        {
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float dx = x - cx, dy = y - cy;
+            float dist = Mathf.Sqrt(dx * dx + dy * dy);
+            float R = (w - 1) * 0.5f;
+            float a = 0f;
+            // 粗环
+            float rLo = R * 0.44f, rHi = R * 0.52f;
+            if (dist >= rLo && dist <= rHi)
+                a = Mathf.Max(a, Mathf.Min(1f, Mathf.Min(dist - rLo, rHi - dist) * 3f));
+            // 环外放射短线 24 根
+            float ang = Mathf.Atan2(dy, dx);
+            const int n = 24;
+            float step = Mathf.PI * 2f / n;
+            for (int i = 0; i < n; i++)
+            {
+                float a0 = i * step;
+                float da = Mathf.Abs(AngDelta(ang, a0));
+                float halfW = 0.05f;
+                if (da > halfW) continue;
+                float r0 = R * 0.52f;
+                float r1 = R * (0.58f + Rand01(i, 13) * 0.22f);
+                if (dist < r0 || dist > r1) continue;
+                a = Mathf.Max(a, (1f - da / halfW) * 0.85f);
+            }
+            return Mathf.Clamp01(a);
+        }
+
+        /// <summary>漫画烟云（爆裂余烬/碰撞烟）：三团 blob 软边圆叠加（左大右小上中），
+        /// 中心高光小核，圆团边缘 hash 碎点，日漫爆炸云符号。</summary>
+        private static float MangaCloudAt(int x, int y, int w, int h)
+        {
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float R = (w - 1) * 0.5f;
+            // 三个 blob：中心/左/右（半径递减）
+            float[,] blobs =
+            {
+                { cx - R * 0.30f, cy + R * 0.06f, R * 0.46f },
+                { cx + R * 0.26f, cy - R * 0.02f, R * 0.38f },
+                { cx + R * 0.02f, cy - R * 0.24f, R * 0.34f }
+            };
+            float a = 0f;
+            for (int b = 0; b < 3; b++)
+            {
+                float bdx = x - blobs[b, 0], bdy = y - blobs[b, 1];
+                float d = Mathf.Sqrt(bdx * bdx + bdy * bdy);
+                float r = blobs[b, 2];
+                if (d < r)
+                    a = Mathf.Max(a, 1f - d / r);
+            }
+            // 中心高光核
+            float cdx = x - cx, cdy = y - cy;
+            float cd = Mathf.Sqrt(cdx * cdx + cdy * cdy);
+            if (cd < R * 0.12f) a = Mathf.Max(a, 1f);
+            else if (cd < R * 0.20f) a = Mathf.Max(a, 1f - (cd - R * 0.12f) / (R * 0.08f));
+            return Mathf.Clamp01(a);
+        }
+
+        /// <summary>卡通闪电（雷击/天劫）：主 Z 字形粗折线（5 折）+ 双分支细叉，
+        /// 线宽 2.6px 亮白，末端渐隐，比原 ThunderBolt 更粗更漫画。</summary>
+        private static float ToonBoltAt(int x, int y, int w, int h)
+        {
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float a = 0f;
+            // 主折线（竖贯画面，锯齿走向）
+            float[,] segs =
+            {
+                { cx - 6f, cy - Rf(w) * 0.78f, cx + 16f, cy - Rf(w) * 0.30f },
+                { cx + 16f, cy - Rf(w) * 0.30f, cx - 20f, cy + Rf(w) * 0.12f },
+                { cx - 20f, cy + Rf(w) * 0.12f, cx + 14f, cy + Rf(w) * 0.50f },
+                { cx + 14f, cy + Rf(w) * 0.50f, cx - 4f, cy + Rf(w) * 0.80f }
+            };
+            for (int i = 0; i < 4; i++)
+                a = Mathf.Max(a, SegGlow(x, y, segs[i, 0], segs[i, 1], segs[i, 2], segs[i, 3], 2.6f));
+            // 分支小叉
+            a = Mathf.Max(a, SegGlow(x, y, cx + 16f, cy - Rf(w) * 0.30f, cx + 40f, cy - Rf(w) * 0.52f, 1.6f) * 0.8f);
+            a = Mathf.Max(a, SegGlow(x, y, cx - 20f, cy + Rf(w) * 0.12f, cx - 42f, cy + Rf(w) * 0.02f, 1.6f) * 0.8f);
+            return Mathf.Clamp01(a);
+        }
+
+        /// <summary>最大半径辅助。</summary>
+        private static float Rf(int w) { return (w - 1) * 0.5f; }
+
+        /// <summary>漫画斩击（刀光/剑气）：粗月牙弧带（内亮外软）+ 尾部 4 根速度短线，
+        /// 弧带角度 80°，开口向右，符合右手斩击方向。</summary>
+        private static float MangaSlashAt(int x, int y, int w, int h)
+        {
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float dx = x - cx, dy = y - cy;
+            float dist = Mathf.Sqrt(dx * dx + dy * dy);
+            float R = (w - 1) * 0.5f;
+            float ang = Mathf.Atan2(dy, dx);
+            float a = 0f;
+            // 月牙弧带：角度 [20°, 100°]（右下开口），径向 [0.40R, 0.62R]，内亮外软
+            float aLo = 20f * Mathf.Deg2Rad, aHi = 100f * Mathf.Deg2Rad;
+            if (ang >= aLo && ang <= aHi)
+            {
+                float rLo = R * 0.40f, rHi = R * 0.62f;
+                if (dist >= rLo && dist <= rHi)
+                {
+                    float core = Mathf.Min(1f, (rHi - dist) / (R * 0.10f));   // 内侧亮
+                    float arcFade = Mathf.Min(1f, (ang - aLo) / (R * 0.02f)) * Mathf.Min(1f, (aHi - ang) / (R * 0.02f));
+                    a = Mathf.Max(a, core * arcFade);
+                }
+            }
+            // 尾部速度线（月牙右端开口处向后延伸，3 根短斜线）
+            for (int i = 0; i < 3; i++)
+            {
+                float sy = cy + R * 0.30f - i * R * 0.16f;
+                float sx = cx + R * 0.58f + i * R * 0.06f;
+                a = Mathf.Max(a, SegGlow(x, y, sx, sy, sx + R * (0.16f + i * 0.06f), sy, 1.4f) * 0.7f);
+            }
+            return Mathf.Clamp01(a);
+        }
+
+        /// <summary>网点渐变（漫画阴影/领域/幻境背景）：规则圆点阵列，点径从中心向外渐大，
+        /// 形成漫画网点阴影的"渐变密度"质感（纯白 alpha，颜色由渲染器染）。</summary>
+        private static float HalftoneAt(int x, int y, int w, int h)
+        {
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float dx = x - cx, dy = y - cy;
+            float dist = Mathf.Sqrt(dx * dx + dy * dy);
+            float R = (w - 1) * 0.5f;
+            // 网格点（cell=6px）
+            const float cell = 6f;
+            float gx = (Mathf.Floor(x / cell) + 0.5f) * cell;
+            float gy = (Mathf.Floor(y / cell) + 0.5f) * cell;
+            float pdx = x - gx, pdy = y - gy;
+            float pd = Mathf.Sqrt(pdx * pdx + pdy * pdy);
+            // 点半径：中心 0.9 → 边缘 2.4（向外渐大=阴影渐浓）
+            float pr = 0.9f + (dist / R) * 1.5f;
+            if (pd < pr) return Mathf.Clamp01(1f - pd / pr);
+            return 0f;
+        }
+
+        /// <summary>冲刺星（位移/瞬步残影）：12 根超细长芒（比爆裂星更细更长，尖端如针）
+        /// + 中心亮核，动漫冲刺拖尾符号。</summary>
+        private static float SpeedStarAt(int x, int y, int w, int h)
+        {
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float dx = x - cx, dy = y - cy;
+            float dist = Mathf.Sqrt(dx * dx + dy * dy);
+            float R = (w - 1) * 0.5f;
+            float a = 0f;
+            if (dist < R * 0.10f) return 1f;
+            if (dist > R * 0.94f) return 0f;
+            float ang = Mathf.Atan2(dy, dx);
+            const int n = 12;
+            for (int i = 0; i < n; i++)
+            {
+                float a0 = i * Mathf.PI * 2f / n;
+                float da = Mathf.Abs(AngDelta(ang, a0));
+                float halfW = 0.016f + 0.006f * (1f - dist / R);   // 细如针
+                if (da > halfW) continue;
+                a = Mathf.Max(a, 1f - da / halfW);
+            }
+            return Mathf.Clamp01(a);
+        }
+
+        /// <summary>拟声框（大招定格/效果音框）：12 角锯齿星形外框（内径 0.70R / 外径 0.94R 交替，
+        /// 线段描边 2.2px），中心大空区留白，日漫"轰/咚/爆"冲击边框符号。</summary>
+        private static float ImpactFrameAt(int x, int y, int w, int h)
+        {
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float R = (w - 1) * 0.5f;
+            const int n = 12;
+            float a = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float ang1 = i * Mathf.PI * 2f / n - Mathf.PI / 2f;
+                float ang2 = (i + 1) * Mathf.PI * 2f / n - Mathf.PI / 2f;
+                float r1 = (i % 2 == 0) ? R * 0.70f : R * 0.94f;   // 内外径交替=锯齿
+                float r2 = ((i + 1) % 2 == 0) ? R * 0.70f : R * 0.94f;
+                float x1 = cx + Mathf.Cos(ang1) * r1, y1 = cy + Mathf.Sin(ang1) * r1;
+                float x2 = cx + Mathf.Cos(ang2) * r2, y2 = cy + Mathf.Sin(ang2) * r2;
+                a = Mathf.Max(a, SegGlow(x, y, x1, y1, x2, y2, 2.2f));
             }
             return Mathf.Clamp01(a);
         }
