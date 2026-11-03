@@ -1,7 +1,8 @@
 // ============================================================
-// 超能排行榜独立窗口（v0.27.42 主流排行榜设计 + 世界盒子风格适配）
+// 超能排行榜独立窗口（v0.27.51 参考「心动榜」优化案例重新设计）
 // 从法典「修者」页签抽出，作为神力栏独立按钮入口
-// 设计：顶部排行页签（综合战力/境界/最稳固）+ 前三名金银铜大徽章高亮行 + 4~10 名紧凑行
+// 设计：顶部排行页签（综合战力/境界/最稳固）+ 前三名专属彩色圆徽章（金/银/铜）+ 第1名皇冠装饰
+//       + 圆角卡片行（前三描边高亮/4~10 紧凑圆角卡）+ 右侧数值徽章
 // 样式沿用世界盒子风格（DSUITheme 深蓝灰卡/金褐强调/境界色条），可拖动/关闭/触屏滚动
 // ============================================================
 
@@ -31,6 +32,13 @@ namespace Code.UI
 
         // v0.27.42：排行页签 0=综合战力 1=境界 2=最稳固（失控最低）
         private int _sortMode = 0;
+
+        // v0.27.51：圆角矩形纹理缓存（按 宽x高x半径 键，窗口尺寸变化才重建）；皇冠/圆徽章模板
+        private static readonly Dictionary<System.ValueTuple<int, int, int>, Texture2D> _rrCache =
+            new Dictionary<System.ValueTuple<int, int, int>, Texture2D>();
+        private static Texture2D _circleTex;
+        private static Texture2D _crownTex;
+        public static Texture2D CrownTexture => _crownTex ?? (_crownTex = MakeCrown());
 
         private const float MIN_WINDOW_W = 360f;
         private const float MIN_WINDOW_H = 320f;
@@ -173,12 +181,13 @@ namespace Code.UI
                 });
 
                 int show = Mathf.Min(10, ranked.Count);
+                float rowW = contentRect.width - 20f;
                 for (int i = 0; i < show; i++)
                 {
                     Actor actor = FindActor(ranked[i].Key);
                     if (actor != null)
                     {
-                        DrawRankRow(actor, ranked[i].Key, i + 1, ranked[i].Value);
+                        DrawRankRow(actor, ranked[i].Key, i + 1, ranked[i].Value, rowW);
                     }
                 }
                 if (show == 0)
@@ -276,8 +285,8 @@ namespace Code.UI
             return Mathf.Max(0f, num + qi - turbulence * 5f);
         }
 
-        /// <summary>v0.27.42：主流排行榜行式——前三名金银铜大徽章高亮，4~10 名紧凑行</summary>
-        private void DrawRankRow(Actor actor, long id, int rank, float metric)
+        /// <summary>v0.27.51：圆角卡片行——前三名专属彩色圆徽章+描边高亮（第1名加皇冠），4~10 名紧凑圆角卡，右侧数值徽章</summary>
+        private void DrawRankRow(Actor actor, long id, int rank, float metric, float rowW)
         {
             bool en = UILocalization.CurrentLanguage == "en";
             int realmTier = CultivationData.GetRealmTier(actor);
@@ -287,79 +296,105 @@ namespace Code.UI
             Color tierColor = DSUITheme.GetTierColor(realmTier);
             bool top3 = rank <= 3;
 
-            // 前三：金褐高亮卡片；4~10：普通卡片
-            Color bgColor = GUI.backgroundColor;
-            GUI.backgroundColor = selected ? DSUITheme.CardBgActive : (top3 ? new Color(0.24f, 0.22f, 0.17f, 1f) : DSUITheme.CardBg);
-            GUILayout.BeginVertical(GUILayout.ExpandWidth(true));
-            GUI.backgroundColor = bgColor;
+            float rowH = top3 ? 66f : 46f;
+            float padL = 10f, padR = 10f;
+            Rect rowRect = GUILayoutUtility.GetRect(rowW, rowH, GUILayout.Width(rowW), GUILayout.Height(rowH));
 
-            GUILayout.Space(top3 ? 10f : 6f);
-            GUILayout.BeginHorizontal();
-            GUILayout.Space(8f);
+            // 圆角卡片：外描边层 + 内底色层（前三名次专属配色描边，普通行深灰底细描边）
+            Color border = selected
+                ? DSUITheme.AccentGold
+                : top3
+                    ? (rank == 1 ? new Color(0.86f, 0.66f, 0.16f, 0.95f)
+                        : rank == 2 ? new Color(0.72f, 0.73f, 0.78f, 0.95f)
+                        : new Color(0.75f, 0.52f, 0.32f, 0.95f))
+                    : new Color(0.10f, 0.10f, 0.14f, 0.75f);
+            Color fill = selected
+                ? DSUITheme.CardBgActive
+                : top3
+                    ? (rank == 1 ? new Color(0.31f, 0.27f, 0.15f, 1f)
+                        : rank == 2 ? new Color(0.27f, 0.28f, 0.33f, 1f)
+                        : new Color(0.29f, 0.25f, 0.20f, 1f))
+                    : DSUITheme.CardBg;
+            DrawRoundRect(rowRect, top3 ? 10f : 7f, fill, border, top3 ? 2f : 1f);
 
-            // 名次徽章：金/银/铜/灰 方角徽章，内嵌 #N（世界盒子风格色块）
-            DrawRankBadge(rank, top3);
+            // ===== 第一行：名次圆徽章 + 名字（第1名戴皇冠）+ 右侧数值徽章 =====
+            float badgeSize = top3 ? 42f : 26f;
+            float y1 = rowRect.y + (top3 ? 6f : 5f);
+            Rect badgeRect = new Rect(rowRect.x + padL, y1, badgeSize, badgeSize);
+            DrawRankBadge(badgeRect, rank, top3);
 
-            GUILayout.Space(10f);
-
-            // 名字（前三加粗加色）
+            float textX = badgeRect.xMax + (top3 ? 10f : 8f);
+            float metricW = top3 ? 120f : 100f;
+            float textW = rowW - padL - padR - badgeSize - 8f - metricW;
+            if (textW < 60f) textW = 60f;
             GUIStyle nameStyle = DSGUIStylePool.Label(top3 ? _fontSize + 1 : _fontSize, FontStyle.Bold);
-            GUI.color = selected ? DSUITheme.AccentGold : (top3 ? DSUITheme.TitleText : DSUITheme.BodyText);
-            GUILayout.Label(actor.getName(), nameStyle, GUILayout.MinWidth(60f), GUILayout.ExpandWidth(true));
+            GUI.color = selected ? DSUITheme.AccentGold : (top3 ? new Color(1f, 0.97f, 0.88f, 1f) : DSUITheme.BodyText);
+            GUI.Label(new Rect(textX, y1 - 2f, textW, 22f), actor.getName(), nameStyle);
             GUI.color = Color.white;
 
-            // 榜单维度数值（右对齐）
+            // 第 1 名：名字右上方皇冠装饰（参考图前三专属头饰）
+            if (rank == 1 && CrownTexture != null)
+            {
+                GUI.color = new Color(1f, 0.85f, 0.25f, 1f);
+                GUI.DrawTexture(new Rect(textX + 4f, y1 - 15f, 28f, 22f), CrownTexture);
+                GUI.color = Color.white;
+            }
+
+            // 榜单维度数值（右侧圆角徽章，参考图数值徽章样式）
             string metricText = _sortMode switch
             {
                 1 => UILocalization.GetTierName(realmTier) + " · " + string.Format(UILocalization.Get("realm_tier_fmt"), realmTier),
                 2 => UILocalization.Get("turbulence") + " " + turbulence.ToString("F0"),
                 _ => (en ? "Power " : UILocalization.Get("codex_power")) + CalculatePower(actor, realmTier).ToString("F0"),
             };
+            GUIStyle ms = DSGUIStylePool.Label(_fontSize - 1, FontStyle.Bold, true, TextAnchor.MiddleCenter);
+            Vector2 msSize = ms.CalcSize(new GUIContent(metricText));
+            float badgeW = Mathf.Max(metricW * 0.72f, msSize.x + 18f);
+            float badgeH = top3 ? 26f : 21f;
+            Rect metricRect = new Rect(rowRect.xMax - padR - badgeW, y1 + (badgeSize - badgeH) / 2f, badgeW, badgeH);
+            Color metricFill = _sortMode == 2
+                ? (turbulence >= 70f ? new Color(0.72f, 0.24f, 0.22f, 0.88f)
+                    : turbulence >= 50f ? new Color(0.70f, 0.48f, 0.15f, 0.88f)
+                    : new Color(0.22f, 0.52f, 0.34f, 0.88f))
+                : new Color(0.58f, 0.44f, 0.11f, 0.92f);
             Color metricColor = _sortMode == 2
-                ? (turbulence >= 70f ? DSUITheme.DangerRed : (turbulence >= 50f ? DSUITheme.WarningOrange : DSUITheme.SuccessGreen))
-                : new Color(1f, 0.9f, 0.55f);
-            DSGUIHelper.ColoredLabel(metricText, metricColor, _fontSize - 1, FontStyle.Bold);
-            GUILayout.Space(8f);
-            GUILayout.EndHorizontal();
+                ? (turbulence >= 70f ? new Color(1f, 0.9f, 0.9f, 1f)
+                    : turbulence >= 50f ? new Color(1f, 0.95f, 0.82f, 1f)
+                    : new Color(1f, 1f, 1f, 1f))
+                : new Color(1f, 0.97f, 0.86f, 1f);
+            DrawRoundRect(metricRect, 5f, metricFill, new Color(0f, 0f, 0f, 0.35f), 1f);
+            GUI.color = metricColor;
+            GUI.Label(metricRect, metricText, ms);
+            GUI.color = Color.white;
 
-            // 第二行：境界色条 + 境界名（前三显示，紧凑行也保留——世界盒子信息密度风格）
-            GUILayout.BeginHorizontal();
-            GUILayout.Space(8f + 34f + 10f);
+            // ===== 第二行：境界色条 + 境界名 + 能量/失控次信息 =====
+            float y2 = rowRect.y + (top3 ? 51f : 35f);
+            GUI.color = tierColor;
+            GUI.DrawTexture(new Rect(rowRect.x + padL + 2f, y2 + 3f, top3 ? 8f : 6f, top3 ? 10f : 8f), Texture2D.whiteTexture);
+            GUI.color = Color.white;
             GUIStyle tierStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Normal);
             GUI.color = tierColor;
-            GUILayout.Label(UILocalization.GetTierName(realmTier), tierStyle);
+            GUI.Label(new Rect(rowRect.x + padL + 16f, y2, rowW * 0.40f, 18f), UILocalization.GetTierName(realmTier), tierStyle);
             GUI.color = Color.white;
-            GUILayout.FlexibleSpace();
-            if (_sortMode == 0)
-            {
-                DSGUIHelper.ColoredLabel((en ? "Energy " : UILocalization.Get("qi")) + qi.ToString("F0"), DSUITheme.SecondaryText, _fontSize - 2, FontStyle.Normal);
-                GUILayout.Space(8f);
-                DSGUIHelper.ColoredLabel((en ? "Corr. " : UILocalization.Get("turbulence")) + turbulence.ToString("F0"), turbulence >= 70f ? DSUITheme.DangerRed : DSUITheme.SecondaryText, _fontSize - 2, FontStyle.Normal);
-                GUILayout.Space(8f);
-            }
-            else if (_sortMode == 1)
-            {
-                DSGUIHelper.ColoredLabel((en ? "Power " : UILocalization.Get("codex_power")) + CalculatePower(actor, realmTier).ToString("F0"), DSUITheme.SecondaryText, _fontSize - 2, FontStyle.Normal);
-                GUILayout.Space(8f);
-            }
-            GUILayout.EndHorizontal();
 
-            GUILayout.Space(top3 ? 8f : 5f);
-            GUILayout.EndVertical();
-
-            // 行分隔线（4~10 名之间；前三后留白更大气）
-            if (!top3)
+            string sub = _sortMode == 0
+                ? (en ? "Energy " : UILocalization.Get("qi")) + qi.ToString("F0") + "  ·  " + (en ? "Corr. " : UILocalization.Get("turbulence")) + turbulence.ToString("F0")
+                : _sortMode == 1
+                    ? (en ? "Power " : UILocalization.Get("codex_power")) + CalculatePower(actor, realmTier).ToString("F0")
+                    : "";
+            if (!string.IsNullOrEmpty(sub))
             {
-                Rect sepRect = GUILayoutUtility.GetLastRect();
-                GUI.color = DSUITheme.Separator;
-                GUI.DrawTexture(new Rect(sepRect.x + 8f, sepRect.yMax, sepRect.width - 16f, 1f), Texture2D.whiteTexture);
+                GUIStyle subStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Normal);
+                Vector2 subSize = subStyle.CalcSize(new GUIContent(sub));
+                Rect subRect = new Rect(rowRect.xMax - padR - subSize.x, y2, subSize.x, 18f);
+                GUI.color = DSUITheme.SecondaryText;
+                GUI.Label(subRect, sub, subStyle);
                 GUI.color = Color.white;
             }
 
             // 点击整行打开单位面板
-            Rect lastRect = GUILayoutUtility.GetLastRect();
             Event current = Event.current;
-            if (current != null && current.type == EventType.MouseDown && lastRect.Contains(current.mousePosition) && current.button == 0)
+            if (current != null && current.type == EventType.MouseDown && rowRect.Contains(current.mousePosition) && current.button == 0)
             {
                 _selectedActorId = id;
                 try
@@ -375,27 +410,36 @@ namespace Code.UI
                 }
                 current.Use();
             }
+
+            GUILayout.Space(6f);
         }
 
-        /// <summary>方角名次徽章（世界盒子像素风格色块）</summary>
-        private void DrawRankBadge(int rank, bool top3)
+        /// <summary>v0.27.51：圆形名次徽章（金/银/铜专属彩徽 + 黑色描边 + 高光），4~10 名灰色小圆徽</summary>
+        private void DrawRankBadge(Rect badgeRect, int rank, bool top3)
         {
-            Color badgeColor = rank switch
+            Color c = rank switch
             {
-                1 => new Color(0.86f, 0.66f, 0.16f, 1f),   // 金
-                2 => new Color(0.72f, 0.73f, 0.78f, 1f),   // 银
-                3 => new Color(0.75f, 0.52f, 0.32f, 1f),   // 铜
-                _ => new Color(0.36f, 0.38f, 0.42f, 1f),   // 灰
+                1 => new Color(0.86f, 0.66f, 0.16f, 1f),
+                2 => new Color(0.70f, 0.72f, 0.78f, 1f),
+                3 => new Color(0.72f, 0.50f, 0.32f, 1f),
+                _ => new Color(0.28f, 0.31f, 0.36f, 1f),
             };
-            float badgeW = top3 ? 40f : 32f;
-            float badgeH = top3 ? 40f : 28f;
-            Rect badgeRect = GUILayoutUtility.GetRect(badgeW, badgeH, GUILayout.Width(badgeW), GUILayout.Height(badgeH));
-            GUI.color = badgeColor;
-            GUI.DrawTexture(badgeRect, Texture2D.whiteTexture);
-            GUI.color = Color.white;
-            GUIStyle badgeStyle = DSGUIStylePool.Label(top3 ? _fontSize + 1 : _fontSize - 1, FontStyle.Bold, true, TextAnchor.MiddleCenter);
-            GUI.color = new Color(1f, 0.98f, 0.92f, 1f);
-            GUI.Label(badgeRect, "#" + rank, badgeStyle);
+            // 外黑描边 + 内彩底（圆）
+            DrawCircle(badgeRect, new Color(0f, 0f, 0f, 0.45f));
+            Rect inner = new Rect(badgeRect.x + 2f, badgeRect.y + 2f, badgeRect.width - 4f, badgeRect.height - 4f);
+            DrawCircle(inner, c);
+            // 顶部弧形高光（参考图徽章立体感）
+            if (top3)
+            {
+                float hw = badgeRect.width * 0.56f;
+                Rect gloss = new Rect(badgeRect.x + (badgeRect.width - hw) / 2f, badgeRect.y + 3f, hw, badgeRect.height * 0.28f);
+                GUI.color = new Color(1f, 1f, 1f, 0.28f);
+                GUI.DrawTexture(gloss, CircleTexture);
+                GUI.color = Color.white;
+            }
+            GUIStyle bs = DSGUIStylePool.Label(top3 ? _fontSize + 1 : _fontSize - 1, FontStyle.Bold, true, TextAnchor.MiddleCenter);
+            GUI.color = new Color(1f, 0.99f, 0.94f, 1f);
+            GUI.Label(badgeRect, "#" + rank, bs);
             GUI.color = Color.white;
         }
 
@@ -409,6 +453,107 @@ namespace Code.UI
         private static Actor FindActor(long id)
         {
             return SystemManagerExtensions.FindActorById(id);
+        }
+
+        // ===== v0.27.51 程序化纹理工具（圆角矩形缓存 / 圆形模板 / 皇冠装饰） =====
+        public static Texture2D CircleTexture => _circleTex ?? (_circleTex = MakeRoundRect(64, 64, 32f));
+
+        private static Texture2D GetRoundRect(int w, int h, int r)
+        {
+            var key = new System.ValueTuple<int, int, int>(w, h, r);
+            Texture2D t;
+            if (!_rrCache.TryGetValue(key, out t) || t == null)
+            {
+                t = MakeRoundRect(w, h, r);
+                _rrCache[key] = t;
+            }
+            return t;
+        }
+
+        private void DrawRoundRect(Rect rect, float radius, Color fill, Color border, float borderW)
+        {
+            int w = Mathf.Max(4, (int)rect.width);
+            int h = Mathf.Max(4, (int)rect.height);
+            int r = Mathf.Max(1, (int)Mathf.Min(radius, Mathf.Min(w, h) * 0.5f));
+            // 描边层（外）
+            GUI.color = border;
+            GUI.DrawTexture(rect, GetRoundRect(w, h, r));
+            // 底色层（内缩 borderW）
+            float inset = Mathf.Max(1f, borderW);
+            int iw = Mathf.Max(4, (int)(w - inset * 2f));
+            int ih = Mathf.Max(4, (int)(h - inset * 2f));
+            int ir = Mathf.Max(1, (int)(r - inset));
+            GUI.color = fill;
+            GUI.DrawTexture(new Rect(rect.x + inset, rect.y + inset, rect.width - inset * 2f, rect.height - inset * 2f),
+                GetRoundRect(iw, ih, ir));
+            GUI.color = Color.white;
+        }
+
+        private void DrawCircle(Rect rect, Color c)
+        {
+            GUI.color = c;
+            GUI.DrawTexture(rect, CircleTexture);
+            GUI.color = Color.white;
+        }
+
+        private static Texture2D MakeRoundRect(int w, int h, float radius)
+        {
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            Color[] px = new Color[w * h];
+            float rr = Mathf.Min(radius, Mathf.Min(w, h) * 0.5f);
+            float xr = w - rr - 1f, yr = h - rr - 1f;
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    float a = 1f;
+                    if (x < rr && y < rr) a = rr - Mathf.Sqrt((rr - x) * (rr - x) + (rr - y) * (rr - y));
+                    else if (x > xr && y < rr) a = rr - Mathf.Sqrt((x - xr) * (x - xr) + (rr - y) * (rr - y));
+                    else if (x < rr && y > yr) a = rr - Mathf.Sqrt((rr - x) * (rr - x) + (y - yr) * (y - yr));
+                    else if (x > xr && y > yr) a = rr - Mathf.Sqrt((x - xr) * (x - xr) + (y - yr) * (y - yr));
+                    px[y * w + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(a + 0.5f));
+                }
+            }
+            tex.SetPixels(px);
+            tex.Apply();
+            tex.wrapMode = TextureWrapMode.Clamp;
+            return tex;
+        }
+
+        private static Texture2D MakeCrown()
+        {
+            int w = 32, h = 26;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            Color[] px = new Color[w * h];
+            Color gold = new Color(1f, 0.85f, 0.30f, 1f);
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    float fx = x + 0.5f, fy = y + 0.5f;
+                    bool inside = PointInTri(fx, fy, 7f, 3f, 1f, 17f, 13f, 17f)
+                        || PointInTri(fx, fy, 16f, 0f, 10f, 17f, 22f, 17f)
+                        || PointInTri(fx, fy, 25f, 3f, 19f, 17f, 31f, 17f)
+                        || (y >= 18 && y <= 25)
+                        || (x >= 0 && x <= 3 && y >= 12 && y <= 17)
+                        || (x >= 28 && x <= 31 && y >= 12 && y <= 17);
+                    px[y * w + x] = inside ? gold : new Color(0f, 0f, 0f, 0f);
+                }
+            }
+            tex.SetPixels(px);
+            tex.Apply();
+            tex.wrapMode = TextureWrapMode.Clamp;
+            return tex;
+        }
+
+        private static bool PointInTri(float px, float py, float ax, float ay, float bx, float by, float cx, float cy)
+        {
+            float d1 = (px - bx) * (ay - by) - (ax - bx) * (py - by);
+            float d2 = (px - cx) * (by - cy) - (bx - cx) * (py - cy);
+            float d3 = (px - ax) * (cy - ay) - (cx - ax) * (py - ay);
+            bool hasNeg = (d1 < 0f) || (d2 < 0f) || (d3 < 0f);
+            bool hasPos = (d1 > 0f) || (d2 > 0f) || (d3 > 0f);
+            return !(hasNeg && hasPos);
         }
     }
 }
