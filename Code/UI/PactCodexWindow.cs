@@ -15,7 +15,7 @@ namespace Code.UI
 		private static PactCodexWindow _instance;
 		public static PactCodexWindow Instance => _instance;
 		private bool _visible;
-		private Rect _windowRect = new Rect(60f, 60f, 620f, 560f);
+		private Rect _windowRect = new Rect(60f, 60f, 780f, 540f);   // v0.27.57：横长书形（摊开的书 1.44:1），双页/翻页/触屏横滑全部自适应
 		private Rect _contentScreenRect;   // v0.26.95：内容区屏幕坐标（触屏滑动翻页判定）
 		private bool _isDragging;
 		private Vector2 _dragStartMouse;
