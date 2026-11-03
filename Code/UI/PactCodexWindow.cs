@@ -24,6 +24,13 @@ namespace Code.UI
 		private const float CloseBtnW = 40f;
 		private const float CloseBtnH = 30f;
 
+		// v0.27.45：书册化外观色板（现实法典书籍 + 原版世界盒子木色系）
+		private static readonly Color BookCoverBg = new Color(0.15f, 0.09f, 0.06f, 1f);    // 封皮深棕
+		private static readonly Color BookWood = new Color(0.27f, 0.18f, 0.11f, 1f);       // 木面板中棕
+		private static readonly Color BookWoodDark = new Color(0.20f, 0.13f, 0.08f, 1f);   // 封皮加深（标题栏）
+		private static readonly Color BookGold = new Color(0.92f, 0.78f, 0.45f, 1f);       // 烫金
+		private static readonly Color BookGoldDim = new Color(0.62f, 0.47f, 0.22f, 1f);    // 暗金装饰线
+
 		private void Awake()
 		{
 			_instance = this;
@@ -69,14 +76,25 @@ namespace Code.UI
 				_isDragging = false;
 				current.Use();
 			}
-			GUI.DrawTexture(_windowRect, DSUITheme.WindowBgTexture);
+			// v0.27.45：书册化外观——封皮深棕底 + 四边烫金双线书封框（现实法典书籍）
+			GUI.color = BookCoverBg;
+			GUI.DrawTexture(_windowRect, Texture2D.whiteTexture);
+			GUI.color = BookGoldDim;
+			GUI.DrawTexture(new Rect(_windowRect.x + 4f, _windowRect.y + 4f, _windowRect.width - 8f, 2f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(_windowRect.x + 4f, _windowRect.yMax - 6f, _windowRect.width - 8f, 2f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(_windowRect.x + 4f, _windowRect.y + 4f, 2f, _windowRect.height - 8f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(_windowRect.xMax - 6f, _windowRect.y + 4f, 2f, _windowRect.height - 8f), Texture2D.whiteTexture);
+			GUI.color = Color.white;
 			// v0.26.44：标题栏高度按标题实测换行高算（大字不再被固定 30px 裁掉）
 			GUIStyle pactTitleStyle = DSGUIStylePool.Label(16, FontStyle.Bold);
 			float pactTitleH = Code.UI.DSUIText.Height(UILocalization.Get("pact_title"), pactTitleStyle, _windowRect.width - 60f);   // 量高/绘制同宽
 			float pactBarH = Mathf.Max(TitleBarH, pactTitleH + 14f);
 			Rect titleRect = new Rect(_windowRect.x, _windowRect.y, _windowRect.width, pactBarH);
-			GUI.DrawTexture(titleRect, DSUITheme.TitleBarBgTexture);
-			GUI.color = DSUITheme.TitleText;
+			// 标题栏 = 封皮加深木纹 + 烫金书名《超能协定》 + 书脊金线
+			GUI.color = BookWoodDark;
+			GUI.DrawTexture(titleRect, Texture2D.whiteTexture);
+			GUI.color = BookGold;
+			GUI.DrawTexture(new Rect(titleRect.x + 4f, titleRect.yMax - 2f, titleRect.width - 8f, 2f), Texture2D.whiteTexture);
 			Code.UI.DSUIText.Draw(new Rect(titleRect.x + 12f, titleRect.y + 7f, titleRect.width - 60f, pactTitleH),
 				UILocalization.Get("pact_title"), pactTitleStyle);
 			GUI.color = Color.white;
@@ -91,6 +109,15 @@ namespace Code.UI
 			GUI.color = Color.white;
 			Rect contentRect = new Rect(_windowRect.x, _windowRect.y + pactBarH, _windowRect.width, _windowRect.height - pactBarH);
 			_contentScreenRect = contentRect;   // v0.26.95：触控滚动判定区域
+			// v0.27.45：书页 = 木面板中棕底 + 内侧烫金细框
+			GUI.color = BookWood;
+			GUI.DrawTexture(contentRect, Texture2D.whiteTexture);
+			GUI.color = BookGoldDim;
+			GUI.DrawTexture(new Rect(contentRect.x + 1f, contentRect.y, contentRect.width - 2f, 1f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(contentRect.x + 1f, contentRect.yMax - 1f, contentRect.width - 2f, 1f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(contentRect.x, contentRect.y + 1f, 1f, contentRect.height - 2f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(contentRect.xMax - 1f, contentRect.y + 1f, 1f, contentRect.height - 2f), Texture2D.whiteTexture);
+			GUI.color = Color.white;
 			GUILayout.BeginArea(contentRect);
 			// v0.26.115：内容绘制异常隔离（同图鉴），异常时先关滚动再关 Area
 			try
@@ -143,7 +170,8 @@ namespace Code.UI
 				return;
 			}
 			string[] lines = raw.Split('\n');
-			DSGUIHelper.ColoredLabel(lines[0].Trim(), DSUITheme.AccentGold, _fontSize, FontStyle.Bold);
+			// v0.27.45：幕名用烫金（法典书章题），正文暖白、▸ 注释行斜体灰
+			DSGUIHelper.ColoredLabel(lines[0].Trim(), BookGold, _fontSize, FontStyle.Bold);
 			GUILayout.Space(4f);
 			for (int i = 1; i < lines.Length; i++)
 			{
