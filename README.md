@@ -5,7 +5,11 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 56 gene sequences + 398 superpowers + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.27.54**
+- 当前版本：**v0.27.55**
+
+### v0.27.55（2026-11-03）
+- **排行榜窗口专属边框**（主流排行榜面板 + 世界盒子风格，不碰全局主题）：黄铜金描边 + 四角金色铆钉 + 标题栏下金色分隔线 + 金色标题
+- 边框叠加在窗口外扩 2px，不覆盖内容；保留 v0.27.54 进度条/状态胶囊与全部交互
 
 ### v0.27.54（2026-11-03）
 - **排行榜 UI 风云融合**（参考《风云排行榜》模组 UI 重设计，保留 v0.27.51 前三徽章/皇冠/数值徽章）

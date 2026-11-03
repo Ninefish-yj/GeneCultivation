@@ -103,7 +103,28 @@ namespace Code.UI
 
             GUI.DrawTexture(_windowRect, DSUITheme.WindowBgTexture);
             GUI.DrawTexture(titleRect, DSUITheme.TitleBarBgTexture);
-            GUI.color = DSUITheme.TitleText;
+
+            // ===== v0.27.55 排行榜专属边框（主流排行榜面板 + 世界盒子风格：黄铜金描边 + 四角铆钉 + 标题金色分隔线） =====
+            Color wbGold = new Color(0.82f, 0.66f, 0.36f, 1f);
+            const float wb = 2f;
+            GUI.color = wbGold;
+            GUI.DrawTexture(new Rect(_windowRect.x - wb, _windowRect.y - wb, _windowRect.width + wb * 2f, wb), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(_windowRect.x - wb, _windowRect.yMax, _windowRect.width + wb * 2f, wb), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(_windowRect.x - wb, _windowRect.y, wb, _windowRect.height), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(_windowRect.xMax, _windowRect.y, wb, _windowRect.height), Texture2D.whiteTexture);
+            // 四角铆钉（世界盒子木框铆钉感）
+            float riv = 6f;
+            GUI.color = new Color(0.93f, 0.79f, 0.45f, 1f);
+            GUI.DrawTexture(new Rect(_windowRect.x - wb - 1f, _windowRect.y - wb - 1f, riv, riv), CircleTexture);
+            GUI.DrawTexture(new Rect(_windowRect.xMax - riv + wb + 1f, _windowRect.y - wb - 1f, riv, riv), CircleTexture);
+            GUI.DrawTexture(new Rect(_windowRect.x - wb - 1f, _windowRect.yMax - riv + wb + 1f, riv, riv), CircleTexture);
+            GUI.DrawTexture(new Rect(_windowRect.xMax - riv + wb + 1f, _windowRect.yMax - riv + wb + 1f, riv, riv), CircleTexture);
+            // 标题栏下金色分隔线（分割标题区与榜单内容）
+            GUI.color = new Color(0.82f, 0.66f, 0.36f, 0.55f);
+            GUI.DrawTexture(new Rect(_windowRect.x - wb, _windowRect.y + titleBarH, _windowRect.width + wb * 2f, 2f), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+
+            GUI.color = new Color(0.98f, 0.84f, 0.39f, 1f);   // v0.27.55 标题金色（世界盒子风）
             Code.UI.DSUIText.Draw(new Rect(titleRect.x + 12f, titleRect.y + 6f, titleRect.width - 60f, titleTextH), title, titleStyle);
             GUI.color = Color.white;
             GUI.color = new Color(0.9f, 0.3f, 0.3f);
