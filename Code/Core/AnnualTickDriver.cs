@@ -111,6 +111,9 @@ namespace Code.Core
             // 世界未加载时不处理
             if (World.world == null) return;
 
+            // v0.27.34 裂隙虚空持续涌动（特效持续=裂隙持续，世界暂停不重放）
+            try { Code.Disaster.DisasterManager.TickRiftPulse(); } catch (Exception) { }
+
 			// 使用游戏世界时间驱动（接轨游戏速度与暂停：加速时快进、暂停时停走）
 			// 世界切换/读档时 getCurWorldTime 可能回退，检测到回退则重置基准、不触发结算
 			double worldTime = (double)World.world.getCurWorldTime();

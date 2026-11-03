@@ -30,6 +30,7 @@ namespace Code.Disaster
         public int Duration;      // 持续年数
         public bool IsActive;
         public bool VisualApplied; // 视觉效果是否已应用
+        public float VisualScale = 1f; // v0.27.34 裂隙视觉尺寸（随机大小）
         public int NextPulseTime; // 下次脉冲时间（年）
         public List<RiftModifiedTile> ModifiedTiles = new List<RiftModifiedTile>(); // 被修改的地块记录
     }
@@ -117,61 +118,74 @@ namespace Code.Disaster
 
                 // 6. 裂隙伤害（对附近单位）
                 ApplyRiftDamage();
-
-                // v0.27.32 裂隙存活期间持续虚空涌动：每年脉冲重放虚空演出（裂缝深处虚空翻涌）
-                ApplyRiftPulse();
             }
 
             // 5. 更新现有裂隙（移到if外面，确保即使关闭了虚空裂隙功能，已有的裂隙也会被更新和移除）
             UpdateRifts();
         }
 
-        /// <summary>v0.27.32 虚空涌动脉冲：存活裂隙每年在裂缝处重放虚空旋涡+紫黑能量喷涌（深不见底的虚空感）。</summary>
-        private static void ApplyRiftPulse()
+        /// <summary>v0.27.34 虚空涌动脉冲：对单个裂隙重放虚空旋涡+紫黑能量喷涌（随机大小，持续到裂隙消散）。</summary>
+        private static void PlayRiftVoid(VoidRift rift)
         {
-            if (World.world == null) return;
-            int year = GetCurrentYear();
-            for (int i = 0; i < _rifts.Count; i++)
+            if (rift == null || World.world == null) return;
+            if (Code.Combat.Fx.CombatFxArt.MakePrototypeFrames == null) return;
+            Vector2 pos = new Vector2(rift.X, rift.Y);
+            float scale = Mathf.Max(0.8f, rift.VisualScale) * UnityEngine.Random.Range(0.9f, 1.25f);   // 随机大小+每次抖动
+
+            // 虚空旋涡：纯黑核心+紫边（吞噬感），自转升腾，持续重放
+            var vortexFrames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames((int)(rift.X * 17 + rift.Y * 31) + 7, 15, 8, 5);
+            if (vortexFrames != null && vortexFrames.Length > 0)
             {
-                VoidRift rift = _rifts[i];
-                if (rift == null || !rift.IsActive) continue;
-                if (year < rift.NextPulseTime) continue;
-                rift.NextPulseTime = year + 1;   // 每年脉冲一次
-
-                Vector2 pos = new Vector2(rift.X, rift.Y);
-                float scale = Mathf.Clamp(rift.Power / 60f, 0.4f, 1.6f);
-
-                // 虚空旋涡：纯黑核心+紫边（吞噬感），自转升腾
-                var vortexFrames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames((int)(rift.X * 17 + rift.Y * 31) + 7, 15, 8, 5);
-                if (vortexFrames != null && vortexFrames.Length > 0)
+                float fw = vortexFrames[0].rect.width; if (fw <= 0f) fw = 64f;
+                var vortex = Code.Combat.Fx.CombatFxCore.Spawn(vortexFrames,
+                    pos + new Vector2(0f, 0.15f), 1f / fw, 1.5f,
+                    Code.Combat.Fx.FxLayer.Over, 8);
+                if (vortex != null)
                 {
-                    float fw = vortexFrames[0].rect.width; if (fw <= 0f) fw = 64f;
-                    var vortex = Code.Combat.Fx.CombatFxCore.Spawn(vortexFrames,
-                        pos + new Vector2(0f, 0.15f), 1f / fw, 1.6f,
-                        Code.Combat.Fx.FxLayer.Over, 8);
-                    if (vortex != null)
-                    {
-                        vortex.Sized(scale * 1.6f, scale * 2.6f);
-                        vortex.Spin = 260f;
-                        vortex.Color(new Color(0.05f, 0f, 0.1f, 0.95f), new Color(0.35f, 0.1f, 0.55f, 0.6f), new Color(0f, 0f, 0f, 0f));
-                        vortex.Fps = 12f;
-                    }
+                    vortex.Sized(scale * 2.2f, scale * 3.6f);
+                    vortex.Spin = 260f;
+                    vortex.Color(new Color(0.05f, 0f, 0.1f, 0.95f), new Color(0.35f, 0.1f, 0.55f, 0.6f), new Color(0f, 0f, 0f, 0f));
+                    vortex.Fps = 12f;
                 }
+            }
 
-                // 紫黑能量喷涌：从裂缝口向上涌（黑+紫，虚空噬灭感）
-                for (int k = 0; k < 3; k++)
+            // 紫黑能量喷涌：从裂缝口向上涌（黑+紫，虚空噬灭感）
+            for (int k = 0; k < 4; k++)
+            {
+                var plume = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.SoulFlame,
+                    pos + new Vector2((UnityEngine.Random.value - 0.5f) * scale, 0f),
+                    1f / 31f, 1.5f, Code.Combat.Fx.FxLayer.Over, 10);
+                if (plume != null)
                 {
-                    var plume = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.SoulFlame,
-                        pos + new Vector2((UnityEngine.Random.value - 0.5f) * scale, 0f),
-                        1f / 31f, 1.1f, Code.Combat.Fx.FxLayer.Over, 10);
-                    if (plume != null)
-                    {
-                        plume.Sized(scale * 0.5f, scale * 0.15f);
-                        plume.Moving(new Vector2((UnityEngine.Random.value - 0.5f) * 1.2f, 2.2f * scale), 0f, 0.6f, 0f);
-                        plume.Color(new Color(0.25f, 0.05f, 0.4f, 0.85f), new Color(0.05f, 0f, 0.1f, 0f));
-                        plume.Spin = (UnityEngine.Random.value - 0.5f) * 120f;
-                    }
+                    plume.Sized(scale * 0.55f, scale * 0.16f);
+                    plume.Moving(new Vector2((UnityEngine.Random.value - 0.5f) * 1.4f, 2.6f * scale), 0f, 0.6f, 0f);
+                    plume.Color(new Color(0.25f, 0.05f, 0.4f, 0.85f), new Color(0.05f, 0f, 0.1f, 0f));
+                    plume.Spin = (UnityEngine.Random.value - 0.5f) * 120f;
                 }
+            }
+        }
+
+        /// <summary>v0.27.34 持续虚空涌动：每 1.2s 对所有存活裂隙重放虚空演出（特效持续=裂隙持续，世界暂停不重放）。</summary>
+        private static float _lastPulseTick = 0f;
+        public static void TickRiftPulse()
+        {
+            try
+            {
+                if (World.world == null || World.world.isPaused()) return;
+                if (_rifts == null || _rifts.Count == 0) return;
+                float now = UnityEngine.Time.unscaledTime;
+                if (now - _lastPulseTick < 1.2f) return;
+                _lastPulseTick = now;
+                for (int i = 0; i < _rifts.Count; i++)
+                {
+                    VoidRift rift = _rifts[i];
+                    if (rift == null || !rift.IsActive) continue;
+                    PlayRiftVoid(rift);
+                }
+            }
+            catch (System.Exception dsEx)
+            {
+                Code.Core.DSDebug.Verbose("[虚空涌动] " + dsEx.Message);
             }
         }
 
@@ -349,7 +363,8 @@ namespace Code.Disaster
                 Power = UnityEngine.Random.Range(10f, 30f) * (1f + (100f - _barrierIntegrity) / 100f),
                 BirthYear = GetCurrentYear(),
                 Duration = UnityEngine.Random.Range(3, 10),
-                IsActive = true
+                IsActive = true,
+                VisualScale = UnityEngine.Random.Range(0.9f, 2.6f)   // v0.27.34 随机大小（大裂隙/小裂隙）
             };
             _rifts.Add(rift);
 
@@ -363,13 +378,12 @@ namespace Code.Disaster
             try { FillRiftTerrain(rift); }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 裂隙地形撕裂异常: " + dsEx.Message); }
 
-            // v0.27.32 生成瞬间虚空涌动（裂隙深处虚空立刻翻涌，此后每年脉冲）
-            rift.NextPulseTime = GetCurrentYear();
-            try { ApplyRiftPulse(); }
+            // v0.27.34 生成瞬间虚空涌动（此后由 TickRiftPulse 每秒持续重放，特效持续=裂隙持续）
+            try { PlayRiftVoid(rift); }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 裂隙虚空涌动异常: " + dsEx.Message); }
 
-            DSDebug.Verbose(string.Format("[GeneCultivation] 虚空裂隙生成! 位置=({0:F0},{1:F0}) 强度={2:F1} 屏障={3:F1}%",
-                x, y, rift.Power, _barrierIntegrity));
+            DSDebug.Verbose(string.Format("[GeneCultivation] 虚空裂隙生成! 位置=({0:F0},{1:F0}) 强度={2:F1} 尺寸={3:F2} 屏障={4:F1}%",
+                x, y, rift.Power, rift.VisualScale, _barrierIntegrity));
         }
 
         /// <summary>更新现有裂隙（过期移除，恢复被修改的地块）</summary>
@@ -541,7 +555,8 @@ namespace Code.Disaster
 
                 int cx = (int)rift.X;
                 int cy = (int)rift.Y;
-                int radius = Mathf.Clamp((int)(rift.Power / 20f), 1, 3);
+                // v0.27.34 随机大小：撕裂半径随裂隙尺寸随机（2~6 格），不再都是小坑
+                int radius = Mathf.Clamp((int)(rift.Power / 15f * Mathf.Max(0.8f, rift.VisualScale)), 2, 6);
                 int changed = 0;
                 for (int dy = -radius; dy <= radius; dy++)
                 {
@@ -886,7 +901,8 @@ namespace Code.Disaster
                 Power = UnityEngine.Random.Range(20f, 50f),
                 BirthYear = GetCurrentYear(),
                 Duration = UnityEngine.Random.Range(5, 15),
-                IsActive = true
+                IsActive = true,
+                VisualScale = UnityEngine.Random.Range(0.9f, 2.6f)   // v0.27.34 随机大小
             };
             _rifts.Add(rift);
 
@@ -897,12 +913,11 @@ namespace Code.Disaster
             try { FillRiftTerrain(rift); }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 空间撕裂地形异常: " + dsEx.Message); }
 
-            // v0.27.32 生成瞬间虚空涌动
-            rift.NextPulseTime = GetCurrentYear();
-            try { ApplyRiftPulse(); }
+            // v0.27.34 生成瞬间虚空涌动（此后由 TickRiftPulse 每秒持续重放）
+            try { PlayRiftVoid(rift); }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 空间撕裂虚空涌动异常: " + dsEx.Message); }
 
-            DSDebug.Verbose($"[GeneCultivation] 虚空裂隙生成(技能触发)! 位置=({x:F0},{y:F0}) 强度={rift.Power:F1}");
+            DSDebug.Verbose($"[GeneCultivation] 虚空裂隙生成(技能触发)! 位置=({x:F0},{y:F0}) 强度={rift.Power:F1} 尺寸={rift.VisualScale:F2}");
         }
 
         // ============================================================
