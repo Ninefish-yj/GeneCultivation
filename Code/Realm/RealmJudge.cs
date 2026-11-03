@@ -1048,6 +1048,9 @@ namespace Code.Realm
                     DSDebug.Warning("首位超能者记录失败: " + e.Message);
                 }
 
+                // v0.27.36 觉醒升级动画：基因觉醒（1阶初醒金柱）
+                PlayBreakthroughAscension(actor, 1);
+
                 return true;
             }
             catch (Exception e)
@@ -1425,6 +1428,8 @@ namespace Code.Realm
             //   覆盖正常突破、调试设阶等所有境界变化路径，避免重复调用
 
             DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 成功突破到{nextTier}阶 {UILocalization.GetTierName(nextTier)}！");
+            // v0.27.36 大境界突破升级动画（按境界名五级演出）
+            PlayBreakthroughAscension(actor, nextTier);
             return BreakthroughResult.Success;
         }
 
@@ -1966,6 +1971,109 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
         public static void MarkTierCacheDirty()
         {
             _tierCacheDirty = true;
+        }
+
+        /// <summary>v0.27.36 大境界突破升级动画：按境界名/定义分五级演出（光柱升腾+星屑+场域环/冲击波+震屏+慢动作）。</summary>
+        public static void PlayBreakthroughAscension(Actor actor, int tier)
+        {
+            try
+            {
+                if (actor == null || !actor.isAlive()) return;
+                if (World.world == null || !MapBox.isRenderGameplay()) return;
+
+                Vector2 pos = actor.current_position;
+                float scale;
+                Color pillar;
+                bool domain = false, shock = false, shake = false;
+
+                // 五级境界演出（贴合境界名与定义）
+                if (tier <= 3)      { scale = 0.8f;  pillar = new Color(1f, 0.9f, 0.5f); }                 // 1-3 初醒·基因觉醒/E级/D级：细金柱
+                else if (tier <= 6) { scale = 1.0f;  pillar = new Color(0.55f, 0.8f, 1f); domain = true; }  // 4-6 蜕变·基因突变/B级/场域：蓝柱+场域环
+                else if (tier <= 9) { scale = 1.25f; pillar = new Color(1f, 0.95f, 0.7f); shock = true; }   // 7-9 升华·具象/加冕/天灾：金白大柱+冲击波
+                else if (tier <= 12){ scale = 1.5f;  pillar = new Color(0.75f, 0.7f, 1f); shock = true; shake = true; } // 10-12 权能·使徒/登神/不朽：紫金柱+震屏慢动作
+                else                { scale = 1.9f;  pillar = new Color(1f, 0.85f, 0.25f); shock = true; shake = true; } // 13 超神降世：白金光柱+天地级
+
+                // 中央白核光柱（Burst 竖直拉伸，光柱核心）
+                var core = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.Burst,
+                    pos + new Vector2(0f, 0.2f), 0.08f, 0.55f, Code.Combat.Fx.FxLayer.Over, 11);
+                if (core != null)
+                {
+                    core.Sized(0.18f * scale, 1.5f * scale);
+                    core.Color(new Color(1f, 1f, 1f, 0.95f), pillar, new Color(0f, 0f, 0f, 0f));
+                    core.Spin = (UnityEngine.Random.value - 0.5f) * 40f;
+                    core.Fps = 10f;
+                }
+
+                // 主光柱：火焰升腾（SoulFlame 竖长上升）
+                var pillarP = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.SoulFlame,
+                    pos + new Vector2(0f, 0.3f), 1f / 31f, 1.4f, Code.Combat.Fx.FxLayer.Over, 9);
+                if (pillarP != null)
+                {
+                    pillarP.Sized(0.5f * scale, 2.8f * scale);
+                    pillarP.Moving(new Vector2(0f, 1.6f * scale), 0.5f, 0.9f, 0f);
+                    pillarP.Color(pillar, new Color(pillar.r, pillar.g, pillar.b, 0.35f), new Color(0f, 0f, 0f, 0f));
+                    pillarP.Spin = (UnityEngine.Random.value - 0.5f) * 60f;
+                }
+
+                // 外层光雾（更大更淡，光柱轮廓）
+                var halo = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.SoulFlame,
+                    pos + new Vector2(0f, 0.4f), 1f / 31f, 1.2f, Code.Combat.Fx.FxLayer.Over, 8);
+                if (halo != null)
+                {
+                    halo.Sized(1.0f * scale, 3.2f * scale);
+                    halo.Moving(new Vector2(0f, 0.8f * scale), 0.4f, 0.9f, 0f);
+                    halo.Color(new Color(pillar.r, pillar.g, pillar.b, 0.5f), new Color(pillar.r, pillar.g, pillar.b, 0.12f), new Color(0f, 0f, 0f, 0f));
+                    halo.Spin = (UnityEngine.Random.value - 0.5f) * 30f;
+                }
+
+                // 星屑（上升粒子，数量随境界）
+                int sparks = 4 + Mathf.Min(6, tier / 2);
+                for (int i = 0; i < sparks; i++)
+                {
+                    var sp = Code.Combat.Fx.CombatFxCore.Spawn(
+                        Code.Combat.Fx.CombatFxArt.Sparks[UnityEngine.Random.Range(0, Code.Combat.Fx.CombatFxArt.Sparks.Length)],
+                        pos + new Vector2((UnityEngine.Random.value - 0.5f) * scale, 0.1f),
+                        0.1f, UnityEngine.Random.Range(0.6f, 1.1f), Code.Combat.Fx.FxLayer.Over, 12);
+                    if (sp != null)
+                    {
+                        sp.Sized(0.03f * scale, 0.015f * scale);
+                        sp.Moving(new Vector2((UnityEngine.Random.value - 0.5f) * 1.5f, UnityEngine.Random.Range(2.5f, 5f) * scale), 0f, 0.6f, 0f);
+                        sp.Color(pillar, new Color(pillar.r, pillar.g, pillar.b, 0f));
+                    }
+                }
+
+                // 场域扩散环（4-6阶：基因突变/场域定义 → 蓝色场域环）
+                if (domain)
+                {
+                    Code.Combat.Fx.CombatFxDirector.DomainCircle(pos, 1.2f * scale, pillar);
+                }
+
+                // 冲击波（7阶+：能量具象/加冕称号/天灾降临 → 大地冲击）
+                if (shock)
+                {
+                    Code.Combat.Fx.CombatFxDirector.Shockwave(pos, 1.6f * scale);
+                }
+
+                // 震屏+慢动作（10阶+：使徒进化/登神圣化/真神不朽/超神降世 → 天地异象级）
+                if (shake)
+                {
+                    Code.Realm.RealmAbilities.BigSceneFxAt(pos, 1.8f * scale);
+                }
+
+                // 13阶超神降世：二次冲击波错开（天地级威压）
+                if (tier >= 13)
+                {
+                    Code.Combat.Fx.CombatFxDirector.Schedule(0.18f, () =>
+                    {
+                        if (World.world == null) return;
+                        Code.Combat.Fx.CombatFxDirector.Shockwave(pos, 2.2f * scale);
+                    });
+                }
+            }
+            catch (System.Exception ascEx)
+            {
+                Code.Core.DSDebug.Warning("[GeneCultivation] 突破升级动画异常: " + ascEx.Message);
+            }
         }
     }
 }
