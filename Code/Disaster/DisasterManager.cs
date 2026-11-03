@@ -307,6 +307,10 @@ namespace Code.Disaster
             // 应用裂隙视觉效果
             ApplyRiftVisualEffect(rift);
 
+            // v0.27.31 真正的空间裂隙：落点地形撕裂成裂隙/深坑（消散后自动恢复）
+            try { FillRiftTerrain(rift); }
+            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 裂隙地形撕裂异常: " + dsEx.Message); }
+
             DSDebug.Verbose(string.Format("[GeneCultivation] 虚空裂隙生成! 位置=({0:F0},{1:F0}) 强度={2:F1} 屏障={3:F1}%",
                 x, y, rift.Power, _barrierIntegrity));
         }
@@ -466,11 +470,71 @@ namespace Code.Disaster
         //  视觉效果系统
         // ============================================================
 
-        /// <summary>应用裂隙视觉效果（修改周围地块）</summary>
         /// <summary>
-        /// 应用裂隙视觉效果（以裂隙坐标为中心的环形扩散 + 持续脉冲）
-        /// 修复：之前只在一个点播放一次，玩家容易错过；现在实现多层环形扩散+持续脉冲
+        /// v0.27.31 真正的空间裂隙：裂隙落点地形真的裂开（优先原版 canyon/裂隙地形，兜底 pit 深坑），
+        /// 记录 ModifiedTiles 供裂隙消散后自动恢复。
         /// </summary>
+        private static void FillRiftTerrain(VoidRift rift)
+        {
+            try
+            {
+                if (rift == null || World.world == null) return;
+                TileType riftTile = ResolveRiftTile();
+                if (riftTile == null) return;
+
+                int cx = (int)rift.X;
+                int cy = (int)rift.Y;
+                int radius = Mathf.Clamp((int)(rift.Power / 20f), 1, 3);
+                int changed = 0;
+                for (int dy = -radius; dy <= radius; dy++)
+                {
+                    for (int dx = -radius; dx <= radius; dx++)
+                    {
+                        if (dx * dx + dy * dy > radius * radius) continue;
+                        WorldTile tile = World.world.GetTileSimple(cx + dx, cy + dy);
+                        if (tile == null || tile.Type == null) continue;
+                        try
+                        {
+                            object original = tile.Type;   // 存原始地形引用，消散时反射还原
+                            if (original == riftTile) continue;
+                            MapAction.terraformMain(tile, riftTile, true);
+                            if (tile.top_type != null) MapAction.removeGreens(tile);
+                            rift.ModifiedTiles.Add(new RiftModifiedTile { X = cx + dx, Y = cy + dy, OriginalType = original });
+                            changed++;
+                        }
+                        catch (System.Exception) { }
+                    }
+                }
+                if (changed > 0)
+                {
+                    DSDebug.Verbose($"[GeneCultivation] 虚空裂隙#{rift.Id} 撕裂地形 {changed} 格（半径{radius}，裂隙地形={riftTile.id}）");
+                }
+            }
+            catch (Exception e)
+            {
+                DSDebug.Warning($"[GeneCultivation] FillRiftTerrain异常: {e.Message}");
+            }
+        }
+
+        /// <summary>解析裂隙地形：遍历 tile 库，canyon 优先、pit 兜底；找不到返回 null（退回纯粒子演出）。</summary>
+        private static TileType ResolveRiftTile()
+        {
+            try
+            {
+                TileType fallback = null;
+                foreach (TileType tt in AssetManager.tiles.list)
+                {
+                    if (tt == null) continue;
+                    string id = tt.id ?? "";
+                    if (id.IndexOf("canyon", StringComparison.OrdinalIgnoreCase) >= 0) return tt;
+                    if (fallback == null && id.IndexOf("pit", StringComparison.OrdinalIgnoreCase) >= 0) fallback = tt;
+                }
+                return fallback;
+            }
+            catch (Exception) { return null; }
+        }
+
+        /// <summary>应用裂隙视觉效果（以裂隙坐标为中心的环形扩散 + 持续脉冲）</summary>
         private static void ApplyRiftVisualEffect(VoidRift rift)
         {
             if (rift == null) return;
@@ -711,6 +775,10 @@ namespace Code.Disaster
 
             // 应用裂隙视觉效果（修复：调试面板生成裂隙时也播放特效）
             ApplyRiftVisualEffect(rift);
+
+            // v0.27.31 真正的空间裂隙：落点地形撕裂成裂隙/深坑（消散后自动恢复）
+            try { FillRiftTerrain(rift); }
+            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 空间撕裂地形异常: " + dsEx.Message); }
 
             DSDebug.Verbose($"[GeneCultivation] 虚空裂隙生成(技能触发)! 位置=({x:F0},{y:F0}) 强度={rift.Power:F1}");
         }

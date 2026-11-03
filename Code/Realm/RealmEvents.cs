@@ -465,8 +465,27 @@ namespace Code.Realm
             switch (evt.Id)
             {
                 case "ds_event_space_tear":
-                    // 空间撕裂：在单位位置生成虚空裂隙
+                    // 空间撕裂：在单位位置生成虚空裂隙（v0.27.31 裂隙真的撕裂地形）
                     Disaster.DisasterManager.SpawnDebugRift(actor.current_position.x, actor.current_position.y);
+
+                    // v0.27.31 撕裂演出：裂纹蔓延 + 小震屏（空间真的被撕开）
+                    try
+                    {
+                        CombatFxArt.EnsureInit();
+                        if (CombatFxArt.Crack != null && World.world != null)
+                        {
+                            var crack = CombatFxCore.Spawn(new[] { CombatFxArt.Crack },
+                                actor.current_position, 1f / 41f, 1.2f, FxLayer.Top, 40);
+                            if (crack != null)
+                            {
+                                crack.Sized(1.2f, 4.5f);
+                                crack.Color(new Color(0.5f, 0.15f, 0.8f, 0.9f), new Color(0.2f, 0f, 0.4f, 0f));
+                                crack.Spin = 22f;
+                            }
+                        }
+                        Code.Realm.RealmAbilities.BigSceneFxAt(actor.current_position, 7f);
+                    }
+                    catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[空间撕裂演出] " + dsEx.Message); }
                     break;
 
                 case "ds_event_law_tribulation":
