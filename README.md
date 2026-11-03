@@ -5,8 +5,15 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 56 gene sequences + 398 superpowers + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.0**
+- 当前版本：**v0.28.1**
 
+### v0.28.1（2026-11-03）— 清理"世界切换"残留引用
+
+- 删除 `CombatFxFramePatch` 里对 `DimensionWorldManager.TickPendingSave` 的遗留调用（该函数已空实现）
+- 删除 `DimensionRealmManager.OnAnnualTick` 里 `if (!IsInDimensionWorld) return;` 死守卫——注释说"不在空间地图不结算"，但世界切换已移除、该值恒 false，会让**维度增益永远不生效**
+- 注释措辞同步：不再出现"世界切换/空间地图"这类已不存在的概念
+- 说明：本模组**没有**任何玩家可见的切世界功能；仅"读档/新世界"时世界会重建，属引擎行为
+- dotnet build：0 错误
 ### v0.28.0（2026-11-03）— 表现层路线切换：基因原素 + 慢速余韵
 
 - **目标**：战斗表现从通用战斗演出，换成只有本模组才有的视觉语言，功能一项不减。

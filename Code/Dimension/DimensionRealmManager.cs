@@ -327,11 +327,7 @@ namespace Code.Dimension
 
             // 世界级守卫：不在维度空间地图时不结算空间效果（能量经济暂停）
             // v0.26.95：主世界不再清空居民索引——否则自动登记/随行的空间单位在主世界隐形（看不见、选不中、放不出）。
-            if (!DimensionWorldManager.IsInDimensionWorld)
-            {
-                return;
-            }
-
+            // v0.28.1：世界切换已移除，这段守卫恒 false 会让年度结算直接返回——删除
             try
             {
                 // 清理已死亡或已退出的居民
