@@ -5,7 +5,13 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 56 gene sequences + 398 superpowers + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.27.59**
+- 当前版本：**v0.27.60**
+
+### v0.27.60（2026-11-03）
+
+- 漫画动漫特效图元库第二批（7 个）：漫画火焰（多层锯齿焰舌+内芯白炽）/ 冰晶碎裂（六角主晶+放射碎晶棱刺）/ 漫画烟圈（击飞"砰"爆散烟）/ 全屏速度线（64 根放射细线，瞬移与超高速背景）/ 拳路爆星（直线冲击轨迹+前端爆裂星）/ 碎裂纹（中心星形白核+放射裂纹与碎片）/ 光束核心（纵向高能光柱+白核+锯齿光翼）。
+- 核心动作图元漫画化（签名不变、全部消费方自动生效）：月牙剑弧改亮芯+外晕双层弧带并追加斩击尾迹速度线；锯齿闪电改亮芯+外晕双层并追加中段分支叉；地面放射裂纹追加末梢分叉毛刺与星形裂核。
+- 招式演出接入：横扫剑弧改用漫画斩击（MangaSlash 主弧+旧弧补层+速度线尾流）；震地重击叠加漫画碎裂纹与爆裂星芒；雷法电链点缀卡通闪电主雷；领域展开追加漫画集中线背景。
 
 ### v0.27.59（2026-11-03）
 - **漫画动漫特效图元库第一批**（日漫式程序化图元，全部逐像素生成+白膜染色）：速度线 2 档（8/16 根放射短线簇）、集中线（24 根聚焦放射细线）、爆裂星芒（白核+16 锯齿长芒+8 交错短芒）、漫画冲击环（粗环+24 放射短线）、漫画烟云（3-blob 爆炸云+高光核）、卡通闪电（粗锯齿折线+双分支）、漫画斩击（月牙弧带+速度线尾）、网点渐变（漫画阴影网点）、冲刺星（12 超细长芒）、拟声框（12 角锯齿冲击边框）

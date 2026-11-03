@@ -397,15 +397,31 @@ namespace Code.Combat.Fx
                 mid.y += 0.17f;
                 Color c = new Color(0.82f, 0.93f, 1f);              // 剑气寒光
                 float baseAng = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
-                // 横扫剑弧：3 段叠扫（大→小，旋转扫过 + 淡出；px=0.08×帧宽33→2.64×size，目标 1.0→0.4）
-                for (int i = 0; i < 3; i++)
+                // v0.27.60 漫画斩击：主弧用 MangaSlash（粗月牙+尾部速度线），2 段叠扫（大→小）
+                for (int i = 0; i < 2; i++)
                 {
-                    float t = i / 3f;
-                    var arc = CombatFxCore.Spawn(CombatFxArt.Slash, mid, 0.08f, 0.3f - t * 0.1f, FxLayer.Over, 32);
+                    float t = i / 2f;
+                    var arc = CombatFxCore.Spawn(CombatFxArt.MangaSlash, mid, 0.08f, 0.3f - t * 0.1f, FxLayer.Over, 32);
                     if (arc == null) continue;
                     arc.Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.13f, 0.05f);
                     arc.Rot = baseAng - 90f + (t - 0.5f) * 70f;     // 弧面朝向目标，从一侧扫向另一侧
                     arc.Spin = (1f - t) * 55f;
+                }
+                // 旧版 Slash 补第 3 段细弧（保留厚度感）
+                var arc3 = CombatFxCore.Spawn(CombatFxArt.Slash, mid, 0.08f, 0.2f, FxLayer.Over, 32);
+                if (arc3 != null)
+                {
+                    arc3.Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.13f, 0.05f);
+                    arc3.Rot = baseAng - 90f + 35f;
+                    arc3.Spin = 25f;
+                }
+                // v0.27.60 漫画速度线（斩击轨迹尾流，贴斩击方向）
+                var sl = CombatFxCore.Spawn(CombatFxArt.MangaSpeedLines[1], mid, 0.07f, 0.25f, FxLayer.Behind, 4);
+                if (sl != null)
+                {
+                    sl.Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.10f, 0.16f);
+                    sl.Rot = baseAng + 90f;
+                    sl.Spin = 20f;
                 }
                 // 剑气飞射：2 道 Blade 朝目标（从身体中上部飞出）
                 Vector2 origin = from + new Vector2(0f, 0.17f);
@@ -448,6 +464,12 @@ namespace Code.Combat.Fx
                 // 地面裂纹（贴地 Behind 层，淡出）
                 CombatFxCore.Spawn(CombatFxArt.Crack, targetPos, 0.09f, 0.7f, FxLayer.Behind, 2)
                     .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.089f, 0.056f);
+                // v0.27.60 漫画碎裂纹（护甲碎裂感，贴地）
+                CombatFxCore.Spawn(CombatFxArt.MangaShatter, targetPos, 0.09f, 0.6f, FxLayer.Behind, 3)
+                    .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.06f, 0.10f);
+                // v0.27.60 漫画爆裂星芒（重击核心）
+                CombatFxCore.Spawn(CombatFxArt.MangaBurstStar, targetPos, 0.09f, 0.4f, FxLayer.Over, 29)
+                    .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.14f, 0.14f);
                 // 粗冲击波环（扩张淡出）
                 CombatFxCore.Spawn(CombatFxArt.Shocks[2], targetPos, 0.09f, 0.55f, FxLayer.Over, 30)
                     .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.12f, 0.26f);
@@ -500,6 +522,13 @@ namespace Code.Combat.Fx
                     SpawnZap(pos, mid, c);
                     SpawnZap(mid, pos + dir * len, c);
                 }
+                // v0.27.60 卡通闪电主雷（粗锯齿+分支，垂直劈落点缀）
+                var bolt = CombatFxCore.Spawn(CombatFxArt.ToonBolt, pos, 0.09f, 0.25f, FxLayer.Over, 37);
+                if (bolt != null)
+                {
+                    bolt.Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.10f, 0.22f);
+                    bolt.Rot = UnityEngine.Random.Range(0f, 360f);
+                }
                 CombatFxSound.Play(CombatFxSound.HitMetal, pos);
             }
             catch (Exception e)
@@ -537,6 +566,10 @@ namespace Code.Combat.Fx
                 CombatFxCore.Spawn(CombatFxArt.Burst, pos, 0.08f, 0.5f, FxLayer.Behind, 3)
                     .Color(new Color(c.r, c.g, c.b, 0.4f), new Color(c.r, c.g, c.b, 0f))
                     .Sized(0.38f, radius * 0.112f);
+                // v0.27.60 漫画集中线背景（领域威压放射线，淡）
+                CombatFxCore.Spawn(CombatFxArt.MangaFocusLines, pos, 0.08f, 0.5f, FxLayer.Behind, 4)
+                    .Color(new Color(c.r, c.g, c.b, 0.25f), new Color(c.r, c.g, c.b, 0f))
+                    .Sized(radius * 0.5f, radius * 0.6f);
                 // 符文环 2 波（旋转扩散；v0.26.18 环径 ×2 = 范围圈放大 1 倍）
                 for (int w = 0; w < 2; w++)
                 {
