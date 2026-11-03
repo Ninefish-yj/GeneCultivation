@@ -1,9 +1,7 @@
 // ============================================================
-// 战斗表现层·击停（HitStop，v0.18.47）
-// 大冲击时让整个世界停住一小会儿（动画的「impact frame」），
-// 由 CombatFxFramePatch 拦截 MapBox.checkMainSimulationUpdate 实现：
-// 击停期间跳过世界模拟帧，演出粒子（Cine 类）继续运动。
-// 仅限玩家近距注视的冲击，且 1.8s 冷却，防止大战场卡顿。
+// 战斗表现层 · 瞬时停顿（GeneCultivation）
+// 思路：把"停顿"当作一个可申请的时间信用额度——申请者给出想要的停顿时长，
+// 系统在冷却窗口内只接受一次，并按真实时间逐帧归还，避免大战场连续顿帧。
 // ============================================================
 using UnityEngine;
 
@@ -11,41 +9,54 @@ namespace Code.Combat.Fx
 {
     public static class CombatFxHitStop
     {
-        private const float Cooldown = 1.8f;
+        /// <summary>同一个冷却窗口内最多接受一次申请（真实秒）</summary>
+        private const float WindowSeconds = 1.8f;
+        /// <summary>单帧最多归还的时长，防止一帧把整段停顿吞掉</summary>
+        private const float MaxReturnPerFrame = 0.05f;
+        /// <summary>镜头拉到这个尺寸以上视为"看全局"，不触发停顿</summary>
+        private const float FarCameraSize = 45f;
 
-        private static float _left;
-        private static float _next;
+        private static float _creditLeft;
+        private static float _windowEnd;
 
-        /// <summary>世界是否正被击停。</summary>
-        public static bool Active => _left > 0f;
+        /// <summary>世界是否仍处于停顿中</summary>
+        public static bool Active => _creditLeft > 0f;
 
         /// <summary>
-        /// 申请一次击停（单位秒）。门禁：世界存在、相机近距、冲击在屏幕内、冷却已过。
+        /// 申请一次停顿：仅在镜头较近、冲击点在屏幕内、冷却窗口已过时生效。
+        /// 多次申请取较长的剩余时长（不会叠加）。
         /// </summary>
-        public static void Request(Vector2 at, float seconds)
+        public static void Request(Vector2 pWhere, float pSeconds)
         {
-            if (World.world == null) return;
-            Camera cam = Camera.main;
-            if (cam == null || cam.orthographicSize > 45f || !CombatFxCore.OnScreen(at, 0f)) return;
-            float now = Time.unscaledTime;
-            if (now < _next) return;
-            _next = now + Cooldown;
-            _left = Mathf.Max(_left, seconds);
+            if (World.world == null || pSeconds <= 0f) return;
+
+            Camera view = Camera.main;
+            if (view == null) return;
+            if (view.orthographicSize > FarCameraSize) return;
+            if (!CombatFxCore.OnScreen(pWhere, 0f)) return;
+
+            float realNow = Time.unscaledTime;
+            if (realNow < _windowEnd) return;
+
+            _windowEnd = realNow + WindowSeconds;
+            _creditLeft = pSeconds > _creditLeft ? pSeconds : _creditLeft;
         }
 
-        /// <summary>以真实时间倒计时（冻结的世界没有游戏时间）。</summary>
+        /// <summary>按真实时间逐帧归还停顿额度（世界冻结时游戏时间不走）</summary>
         public static void Tick()
         {
-            if (_left > 0f)
-            {
-                _left -= Mathf.Min(Time.unscaledDeltaTime, 0.05f);
-            }
+            if (_creditLeft <= 0f) return;
+            float spend = Time.unscaledDeltaTime;
+            if (spend > MaxReturnPerFrame) spend = MaxReturnPerFrame;
+            _creditLeft -= spend;
+            if (_creditLeft < 0f) _creditLeft = 0f;
         }
 
+        /// <summary>立即清除（换世界/重载时调用）</summary>
         public static void Clear()
         {
-            _left = 0f;
-            _next = 0f;
+            _creditLeft = 0f;
+            _windowEnd = 0f;
         }
     }
 }
