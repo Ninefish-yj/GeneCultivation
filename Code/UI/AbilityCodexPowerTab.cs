@@ -32,6 +32,7 @@ namespace Code.UI
                 Sprite debugIcon = TryLoadSprite("ui/ds_debug_panel", "ui/iconBook");
                 Sprite dimSpaceIcon = TryLoadSprite("ui/ds_dimension_space", "ui/iconBook");
                 Sprite rankIcon = TryLoadSprite("ui/ds_rank_icon", "ui/iconBook");
+                Sprite pactIcon = TryLoadSprite("ui/ds_codex_icon", "ui/iconBook");
 
                 // NML封装API创建tab（第2、3参数是本地化key，不是直接文字）
                 // 第5参数为tooltip底部灰字本地化key（不传会使用默认hotkey_tip_tab_other，显示"热键: [Tab]"误导玩家）
@@ -94,6 +95,16 @@ namespace Code.UI
                 SetPowerButtonTooltip(rankBtn, UILocalization.Get("ds_open_rank"), "Open Superpower Leaderboard");
                 _tab.AddPowerButton("tools", rankBtn);
                 DSDebug.Verbose("添加排行榜按钮成功");
+
+                // 《超能协定》法典按钮（v0.27.44：独立于超能图鉴，Shift+P 同款切换；法典书图标）
+                PowerButton pactBtn = PowerButtonCreator.CreateSimpleButton(
+                    "ds_open_pact",
+                    () => TogglePactWindow(),
+                    pactIcon
+                );
+                SetPowerButtonTooltip(pactBtn, UILocalization.Get("ds_open_pact"), "Open Superpower Pact [Shift+P]");
+                _tab.AddPowerButton("tools", pactBtn);
+                DSDebug.Verbose("添加超能协定按钮成功");
 
                 // 建筑放置按钮（已删除建筑系统）
                 // try
@@ -185,6 +196,19 @@ namespace Code.UI
             catch (System.Exception e)
             {
                 DSDebug.Warning("[GeneCultivation] 切换排行榜窗口异常: " + e.Message);
+            }
+        }
+
+        /// <summary>切换《超能协定》法典窗口（v0.27.44，与 Shift+P 同入口）</summary>
+        private static void TogglePactWindow()
+        {
+            try
+            {
+                Code.UI.PactCodexWindow.Toggle();
+            }
+            catch (System.Exception e)
+            {
+                DSDebug.Warning("[GeneCultivation] 切换超能协定窗口异常: " + e.Message);
             }
         }
 

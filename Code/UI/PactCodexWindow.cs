@@ -10,6 +10,8 @@ namespace Code.UI
 	/// </summary>
 	public class PactCodexWindow : MonoBehaviour
 	{
+		private static PactCodexWindow _instance;
+		public static PactCodexWindow Instance => _instance;
 		private bool _visible;
 		private Rect _windowRect = new Rect(60f, 60f, 620f, 560f);
 		private Vector2 _scrollPosition = Vector2.zero;
@@ -22,6 +24,20 @@ namespace Code.UI
 		private const float CloseBtnW = 40f;
 		private const float CloseBtnH = 30f;
 
+		private void Awake()
+		{
+			_instance = this;
+		}
+
+		/// <summary>v0.27.44：神力栏按钮入口——与 Shift+P 共用同一切换逻辑</summary>
+		public static void Toggle()
+		{
+			if (Instance == null) return;
+			Instance._visible = !Instance._visible;
+			if (Instance._visible) MouseOverlayBlocker.RequestBlock();
+			else MouseOverlayBlocker.ReleaseBlock();
+		}
+
 		private void Update()
 		{
 			if (Input.GetKeyDown(KeyCode.Escape) && _visible)
@@ -31,15 +47,7 @@ namespace Code.UI
 			// Shift+P：切换《超能协定》法典窗口（独立入口，不占图鉴页签）
 			if ((Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) && Input.GetKeyDown(KeyCode.P))
 			{
-				_visible = !_visible;
-				if (_visible)
-				{
-					MouseOverlayBlocker.RequestBlock();
-				}
-				else
-				{
-					MouseOverlayBlocker.ReleaseBlock();
-				}
+				Toggle();
 			}
 		}
 

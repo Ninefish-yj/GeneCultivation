@@ -3146,5 +3146,6 @@
   "rank_sort_power": "综合战力",
   "rank_sort_tier": "境界榜",
   "rank_sort_stable": "最稳固",
-  "rank_total_fmt": "上榜修者：{0} 名"
+  "rank_total_fmt": "上榜修者：{0} 名",
+  "ds_open_pact": "超能协定"
 }
