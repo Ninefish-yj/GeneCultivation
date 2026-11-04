@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 56 gene sequences + 398 superpowers + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.7**
+- 当前版本：**v0.28.8**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,16 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.8（2026-11-04）— 特质与数据系统对接：给「登神」特质立刻突破
+
+**问题**：境界等级存在 `custom_data`，而 `ds_tier_*` 只是展示用特质。`SyncFromTraits` 只在**年度结算 / 读档 / 变身**时调用，玩家用调试面板或编辑器手动加「登神」特质，数据层不会更新 → 表现就是"给了特质但没突破"。
+
+**修复**（新增 `Code/Patches/TraitSyncPatches.cs`）
+- Harmony 补丁拦截 `Actor.addTrait(string, bool)`：只要加的 trait 以 `ds_tier_` 开头，**立刻** `CultivationData.SyncFromTraits(actor)` → 数据层升到对应阶、突破演出/通知/神名一并走正常流程
+- 同时拦截 `Actor.removeTrait(string)`：移除高阶特质时只刷新数据，**不回退等级**（避免误删特质导致掉阶丢能量）
+- 年度结算里的同步保留（幂等，不会重复突破）
+
+- dotnet build：0 错误
 ### v0.28.7（2026-11-04）— 赞赏码居中
 
 - 《超能协定》支持作者页的赞赏码原来用 `GUILayoutUtility.GetRect(side, ...)` 分配，宽度=图片宽 → **靠左**，整页看起来偏移
