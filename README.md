@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.35**
+- 当前版本：**v0.28.36**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,27 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.36（2026-11-04）— 招式 → 图元编排表（不再各处零散生成）
+
+**新增 `Code/Combat/Fx/FxChoreography.cs`**：七种"形式"，每种一条固定时序，全部走 `FxEase` 淡入淡出。
+
+| 形式 | 时序（示意） |
+|---|---|
+| **Light** 轻击 | 命中星淡入淡出 → 2 粒火花 → 小环扩散（0.3s） |
+| **Heavy** 重击 | 逐帧爆星 → 逐帧大环 → 4~10 块碎屑（带重力回落）→ 尘团（0.7s） |
+| **Lunge** 突进 | 逐帧刀光 → 速度线 → 4 粒尾迹 → 命中环（0.5s） |
+| **Slash** 斩击 | 双段逐帧弧（角度扫过 + 自旋）→ 漫画尾流（0.45s） |
+| **Ranged** 远程 | 起点喷发 → 小环 → 3 粒上浮光点（0.4s） |
+| **Domain** 领域 | 网点底纹 → 双层环 → 6~14 粒环上光点（1.2s） |
+| **Ultimate** 大招 | 白闪 + 集中线 → 逐帧爆星 → 大环 → 延迟 0.12s 碎片风暴 → 6~14 团爆星（1.4s） |
+
+**接线改动**
+- `HitImpact`：删掉原来的"命中星/火花/碎石/尘土"四段散点，改为 `Play(Heavy 或 Light)`
+- `DashStrike`：删掉"拖影点/残影/命中环"三段，改为 `Play(Lunge)` + 保留空气刃
+- 两者保留原有的冲击帧、击停、音效、本体位移
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.35（2026-11-04）— 常驻特效跟随单位真实数据 + 关键特效改为逐帧动画
 
 **① 常驻特效不再"挂上去就不管了"**

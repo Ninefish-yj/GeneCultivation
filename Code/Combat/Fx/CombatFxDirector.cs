@@ -166,29 +166,8 @@ namespace Code.Combat.Fx
                 // v0.21.18：跟随浮空高度——人被击飞抛上天，命中火花/星星打在天上（空中连击的"在天上打"）
                 pos.y += 0.17f + Code.Combat.Moves.CombatImpactPose.AirOffsetY(victim);
                 Color c = new Color(1f, 0.9f, 0.55f);
-                // 命中星（低伤害 1 颗，高伤害 2 颗；px=0.1×帧宽17→1.7×size，目标 0.8→0.36，v0.26.18 ×2）
-                // v0.21.18 空中连击（浮空对拼）时星星 2→3：连击更狠
-                int stars = scale > 0.4f ? 2 : 1;
-                if (Code.Combat.Moves.CombatImpactPose.IsAirborne(victim)) stars = 3;
-                for (int i = 0; i < stars; i++)
-                {
-                    float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
-                    CombatFxCore.Spawn(CombatFxArt.HitStars[stars - 1], pos, 0.1f, 0.3f, FxLayer.Top, 40)
-                        .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.048f, 0.022f)
-                        .Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * 6f, 0f, 2f, 0f);
-                }
-                // 火花（低伤害 1-2 颗，规模线性；px=0.1×帧宽9→0.9×size，目标 0.66→0.3，v0.26.18 ×2）
-                int sparks = 1 + (int)(scale * 6f);
-                for (int i = 0; i < sparks; i++)
-                {
-                    float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
-                    float spd = UnityEngine.Random.Range(3f, 6f + scale * 6f);
-                    CombatFxCore.Spawn(CombatFxArt.Sparks[UnityEngine.Random.Range(0, CombatFxArt.Sparks.Length)],
-                        pos, 0.1f, UnityEngine.Random.Range(0.15f, 0.4f), FxLayer.Top, 45)
-                        .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.02f, 0.01f)
-                        .Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * spd, UnityEngine.Random.Range(1f, 3f), 1.5f, 0f);
-                }
-                // 大伤害追加碎石 + 击停（px=0.09×帧宽11→0.99×size，目标 1.0→0.56，v0.26.18 ×2）
+                // v0.28.36：命中改走编排表（轻击/重击两套时序，全部淡入淡出）
+                FxChoreography.Play(damage >= 800f ? FxForm.Heavy : FxForm.Light, pos, c, Code.Data.CultivationData.GetRealmTier(victim));
                 // v0.28.25：漫画/动画分镜——冲击帧（白闪 + 单位白剪影）+ 保持帧后再炸
                 try
                 {
@@ -294,33 +273,12 @@ namespace Code.Combat.Fx
                 from.y += 0.17f;
                 targetPos.y += 0.17f;
                 Color c = new Color(1f, 0.95f, 0.75f);
-                // 冲刺拖影：沿直线撒光点（快速掠过感；px=0.08×帧宽17→1.36×size，目标 0.4→0.15）
-                Vector2 dir = targetPos - from;
-                float dist = dir.magnitude;
-                if (dist < 0.5f) dist = 1f;
-                dir /= dist;
-                int dots = 5 + (int)Mathf.Min(4f, dist * 0.5f);
-                for (int i = 0; i < dots; i++)
-                {
-                    float t = (float)i / dots;
-                    Vector2 p = Vector2.Lerp(from, targetPos, t);
-                    CombatFxCore.Spawn(CombatFxArt.HitStars[0], p, 0.08f, 0.28f, FxLayer.Over, 30)
-                        .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.29f, 0.12f);
-                }
-                // 攻击者残影（身后淡出 ghost ×2；px=0.07×帧宽21→1.47×size，目标 0.8→0.4）
-                for (int i = 0; i < 2; i++)
-                {
-                    Vector2 gpos = from - dir * (0.4f + i * 0.35f);
-                    CombatFxCore.Spawn(CombatFxArt.Burst, gpos, 0.07f, 0.35f - i * 0.1f, FxLayer.Behind, 4)
-                        .Color(new Color(c.r, c.g, c.b, 0.28f), new Color(c.r, c.g, c.b, 0f))
-                        .Sized(0.077f - i * 0.016f, 0.03f);
-                }
-                // 目标命中环（扩张淡出；px=0.09×帧宽17→1.53×size，目标 1.0→0.4）
-                CombatFxCore.Spawn(CombatFxArt.Rings[0], targetPos, 0.09f, 0.35f, FxLayer.Top, 30)
-                    .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.072f, 0.029f);
+                // v0.28.36：突进改走编排表（刀光 + 速度线 + 尾迹 + 命中环）
+                FxChoreography.Play(FxForm.Lunge, targetPos, c, Code.Data.CultivationData.GetRealmTier(attacker));
+                try { CombatFxManga.Swoosh(from, targetPos, c); } catch (System.Exception) { }
                 CombatFxSound.Play(CombatFxSound.Whoosh, targetPos);
                 // 真突进：攻击者本体朝目标前冲（视觉偏移，AI 无感）
-                ActorDash(attacker, targetPos - from, Mathf.Min(0.55f, dist * 0.35f));
+                ActorDash(attacker, targetPos - from, Mathf.Min(0.55f, (targetPos - from).magnitude * 0.35f));
             }
             catch (Exception e)
             {

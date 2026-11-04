@@ -55,6 +55,27 @@ namespace Code.Combat.Fx
             return p;
         }
 
+        // ---- v0.28.36：多帧（逐帧动画）图元的同名重载 ----
+        public static CombatFxParticle SpawnEased(Sprite[] pFrames, Vector2 pPos, float pPx, float pLife,
+            FxLayer pLayer, int pOrder, Color pColor, float pSizeFrom, float pSizeTo, float pHold = 0.45f)
+        {
+            var p = CombatFxCore.Spawn(pFrames, pPos, pPx, pLife, pLayer, pOrder);
+            if (p == null) return null;
+            Color clear = new Color(pColor.r, pColor.g, pColor.b, 0f);
+            Color mid = new Color(pColor.r, pColor.g, pColor.b, pColor.a);
+            Color hi = new Color(Mathf.Min(1f, pColor.r * 0.35f + 0.65f),
+                                 Mathf.Min(1f, pColor.g * 0.35f + 0.65f),
+                                 Mathf.Min(1f, pColor.b * 0.35f + 0.65f), pColor.a);
+            p.Color(clear, mid, hi, mid, clear);
+            p.Sized(pSizeFrom, pSizeTo);
+            return p;
+        }
+
+        public static CombatFxParticle Ring(Sprite[] pFrames, Vector2 pPos, float pPx, float pLife,
+            FxLayer pLayer, int pOrder, Color pColor, float pSizeFrom, float pSizeTo)
+        {
+            return SpawnEased(pFrames, pPos, pPx, pLife, pLayer, pOrder, pColor, pSizeFrom, pSizeTo, 0.25f);
+        }
         /// <summary>环状扩散（透明度与尺寸同时缓动，避免"啪"地出现一圈）</summary>
         public static CombatFxParticle Ring(Sprite pSprite, Vector2 pPos, float pPx, float pLife,
             FxLayer pLayer, int pOrder, Color pColor, float pSizeFrom, float pSizeTo)
