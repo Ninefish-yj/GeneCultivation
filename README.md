@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.26**
+- 当前版本：**v0.28.27**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,19 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.27（2026-11-04）— 法阵改线稿：细环 + 刻度 + 六芒星，不再是实心色带
+
+**原因**：`RuneRingBaseAt` 用「半径 0.82r~0.94r 的整圈色带」画环（0.55 不透明度），法阵放大到十几格后这条带子约 1.7 格宽 → 看起来是一圈**实心厚环**，内部也没有真正的线稿图案。
+
+**改法**（`RuneRingAt` 重写为纯线稿）
+1. **外细环**（≈1px 线宽）+ **内细环**
+2. 两道环之间画 **12 条短刻度**（只有细线，没有底色）
+3. 内部 **六芒星**：正、反两个等边三角形，用 `SegGlow` 画细线
+4. 核心：**双细环 + 中心一点**
+5. 全部不做填充，`RuneRingBaseAt` 直接复用线稿版本（保持旧调用兼容）
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.26（2026-11-04）— 把「画好却从没上场」的动漫图元全部接进战斗
 
 **问题诊断**：图库里其实已有 17 个漫画/动画专用图元，但 **10 个从未被引用**（死的），所以观感一直是通用粒子：

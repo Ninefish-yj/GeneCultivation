@@ -776,40 +776,54 @@ namespace Code.Combat.Fx
 
         /// <summary>符文法阵环：粗环 + 圆周 12 刻度（领域展开）。
         /// v0.26.19 叠加复合符文环装饰层（双环+对角符线+中心光点），法阵质感更复杂。</summary>
+        /// <summary>v0.28.27：符文法阵改为**线稿**——细环 + 12 刻度 + 六芒星 + 核心双环，内部不再有实心色带</summary>
         private static float RuneRingAt(int x, int y, int w, int h)
-        {
-            float baseA = RuneRingBaseAt(x, y, w, h);
-            // seed=98 → 风格2（复合符文环）：外粗环 + 内细环 + 对角符线 + 中心光点
-            return Mathf.Clamp01(baseA + RuneDecoAt(x, y, w, h, 98) * 0.55f);
-        }
-
-        private static float RuneRingBaseAt(int x, int y, int w, int h)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
             float dx = x - cx, dy = y - cy;
-            float dist = Mathf.Sqrt(dx * dx + dy * dy);
-            float r = (w - 1) * 0.5f * 0.88f;
-            float lo = r * 0.82f, hi = r * 0.94f;
-            if (dist >= lo - 1f && dist <= hi)
+            float d = Mathf.Sqrt(dx * dx + dy * dy);
+            float r = (w - 1) * 0.5f;
+            float a = 0f;
+
+            // 1) 外细环（1px 线，不是色带）
+            a = Mathf.Max(a, 1f - Mathf.Abs(d - r * 0.92f) / 0.95f);
+            // 2) 内细环
+            a = Mathf.Max(a, (1f - Mathf.Abs(d - r * 0.70f) / 0.85f) * 0.85f);
+            // 3) 环间 12 刻度（细短刺，只画在两道环之间）
+            if (d > r * 0.70f && d < r * 0.92f)
             {
-                float alpha = 1f;
-                if (dist < lo) alpha = dist - (lo - 1f);
-                if (dist > hi - 1f) alpha = hi - dist;
-                if (alpha > 0f)
+                float ang = Mathf.Atan2(dy, dx);
+                float step = Mathf.PI * 2f / 12f;
+                float kf = ang / step - Mathf.Floor(ang / step);
+                float spread = Mathf.Min(kf, 1f - kf) * step * r;
+                if (spread < 0.9f) a = Mathf.Max(a, 0.95f);
+            }
+            // 4) 六芒星（正反两个三角形，细线）
+            float R = r * 0.56f;
+            for (int tri = 0; tri < 2; tri++)
+            {
+                float off = tri == 0 ? 0f : Mathf.PI / 3f;
+                for (int i = 0; i < 3; i++)
                 {
-                    float a = Mathf.Atan2(dy, dx);
-                    // 12 刻度：环上凸起短条
-                    float step = Mathf.PI * 2f / 12f;
-                    float k = a / step;
-                    float kf = k - Mathf.Floor(k);
-                    float spread = Mathf.Min(kf, 1f - kf) * step;
-                    if (spread < 0.14f) return alpha;
-                    return alpha * 0.55f;   // 环体略暗，刻度亮
+                    float a1 = off + i * Mathf.PI * 2f / 3f;
+                    float a2 = off + (i + 1) * Mathf.PI * 2f / 3f;
+                    float x1 = cx + Mathf.Cos(a1) * R, y1 = cy + Mathf.Sin(a1) * R;
+                    float x2 = cx + Mathf.Cos(a2) * R, y2 = cy + Mathf.Sin(a2) * R;
+                    a = Mathf.Max(a, SegGlow(x, y, x1, y1, x2, y2, 0.85f) * 0.9f);
                 }
             }
-            return 0f;
+            // 5) 核心双细环 + 一点中心
+            a = Mathf.Max(a, (1f - Mathf.Abs(d - r * 0.20f) / 0.75f) * 0.8f);
+            a = Mathf.Max(a, (1f - Mathf.Abs(d - r * 0.12f) / 0.7f) * 0.7f);
+            if (d < r * 0.05f) a = Mathf.Max(a, 0.9f);
+            return Mathf.Clamp01(a);
         }
 
+        /// <summary>兼容旧调用：基础环 = 上面的线稿环（不再有实心色带）</summary>
+        private static float RuneRingBaseAt(int x, int y, int w, int h)
+        {
+            return RuneRingAt(x, y, w, h);
+        }
         // ---- v0.27.13b 觉醒大场面图案函数（四层复合法阵 + 双层反旋光柱环）----
 
         /// <summary>觉醒法阵（128px 四层复合）：外圈 24 芒星放射 + 芒尖短刺、中圈 12 符文符点连弧、
