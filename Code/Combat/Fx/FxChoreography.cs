@@ -61,7 +61,7 @@ namespace Code.Combat.Fx
         private static void PlayHeavy(Vector2 pos, Color c, int tier)
         {
             CombatFxManga.HitStar(pos, c, tier, 2000f);                      // 逐帧爆星（形状在变）
-            FxEase.Ring(CombatFxArt.AnimRing, pos, 0.1f, 0.5f, FxLayer.Ground, 64, c, 0.3f, 2.6f);
+            FxEase.Ring(CombatFxArt.AnimRing, pos, 0.1f, 0.5f, FxLayer.Ground, 64, c, 0.4f, 1.8f);
             for (int i = 0; i < 4 + Mathf.Min(6, tier); i++)
             {
                 float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
@@ -96,7 +96,7 @@ namespace Code.Combat.Fx
             for (int i = 0; i < 2; i++)
             {
                 var arc = FxEase.SpawnEased(CombatFxArt.AnimSlash, pos + new Vector2(0f, 0.05f * i),
-                    0.1f, 0.24f - i * 0.04f, FxLayer.Over, 48 - i, c, 0.6f - i * 0.1f, 1.3f, 0.3f);
+                    0.1f, 0.24f - i * 0.04f, FxLayer.Over, 48 - i, c, 0.7f - i * 0.1f, 1.15f, 0.3f);
                 if (arc != null) { arc.Rot = -90f + (i - 0.5f) * 50f; arc.Spin = (1 - i) * 40f; }
             }
             var tail = FxEase.SpawnEased(CombatFxArt.MangaSpeedLines[1], pos, 0.07f, 0.26f, FxLayer.Behind, 4,
@@ -121,7 +121,7 @@ namespace Code.Combat.Fx
         private static void PlayDomain(Vector2 pos, Color c, int tier)
         {
             CombatFxManga.HalftoneFloor(pos, c, 2.2f + tier * 0.08f);
-            FxEase.Ring(CombatFxArt.Rings[2], pos, 0.09f, 0.9f, FxLayer.Ground, 12, c, 0.4f, 3.2f);
+            FxEase.Ring(CombatFxArt.Rings[2], pos, 0.09f, 0.9f, FxLayer.Ground, 12, c, 0.5f, 2.4f);
             FxEase.Ring(CombatFxArt.Rings[1], pos, 0.09f, 0.7f, FxLayer.Ground, 13, Color.white, 0.2f, 1.8f);
             int motes = 6 + Mathf.Min(8, tier);
             for (int i = 0; i < motes; i++)
@@ -138,7 +138,7 @@ namespace Code.Combat.Fx
         {
             CombatFxManga.PanelFlash(pos, c, tier);
             CombatFxManga.HitStar(pos, c, tier, 4000f);
-            FxEase.Ring(CombatFxArt.AnimRing, pos, 0.1f, 0.8f, FxLayer.Ground, 60, c, 0.5f, 5.5f);
+            FxEase.Ring(CombatFxArt.AnimRing, pos, 0.1f, 0.8f, FxLayer.Ground, 60, c, 0.6f, 3.2f);
             CombatFxDirector.Schedule(0.12f, () => ShardStormFx.Play(pos, c, tier));
             for (int i = 0; i < 6 + Mathf.Min(8, tier); i++)
             {

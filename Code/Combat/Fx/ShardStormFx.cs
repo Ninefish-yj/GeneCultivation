@@ -117,7 +117,7 @@ namespace Code.Combat.Fx
                     Vector2 start = center + dir * radius;
 
                     var sh = CombatFxCore.Spawn(Shards[UnityEngine.Random.Range(0, Shards.Length)],
-                        start, 0.1f, 0.55f + UnityEngine.Random.Range(0f, 0.2f), FxLayer.Top, 88);
+                        start, 1f / 24f, 0.55f + UnityEngine.Random.Range(0f, 0.2f), FxLayer.Top, 88);
                     if (sh == null) continue;
                     sh.Rot = ang * Mathf.Rad2Deg + UnityEngine.Random.Range(-20f, 20f);
                     sh.Spin = UnityEngine.Random.Range(-160f, 160f);
@@ -146,7 +146,7 @@ namespace Code.Combat.Fx
                         {
                             float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
                             Vector2 dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
-                            var p = CombatFxCore.Spawn(Shards[1], center, 0.1f, 0.5f, FxLayer.Top, 90);
+                            var p = CombatFxCore.Spawn(Shards[1], center, 1f / 10f, 0.5f, FxLayer.Top, 90);
                             if (p == null) continue;
                             p.Rot = ang * Mathf.Rad2Deg;
                             p.Color(new Color(1f, 1f, 1f, 0.9f), new Color(c.r, c.g, c.b, 0f))

@@ -13,11 +13,24 @@ namespace Code.Combat.Fx
 {
     public static class FxEase
     {
+        /// <summary>v0.28.41：按贴图像素宽反推 Px，使 Sized 参数 = 世界格数（修复"96px 贴图 + px=0.1 = 放大 9.6 倍"的粗大问题）</summary>
+        private static float PxFor(Sprite pSprite)
+        {
+            if (pSprite == null) return 0.1f;
+            float w = pSprite.rect.width;
+            return w > 1f ? 1f / w : 0.1f;
+        }
+
+        private static float PxFor(Sprite[] pFrames)
+        {
+            if (pFrames == null || pFrames.Length == 0) return 0.1f;
+            return PxFor(pFrames[0]);
+        }
         /// <summary>三段式渐变：0→1→0（淡入保持淡出），尺寸从 from 缓动到 to</summary>
         public static CombatFxParticle SpawnEased(Sprite pSprite, Vector2 pPos, float pPx, float pLife,
             FxLayer pLayer, int pOrder, Color pColor, float pSizeFrom, float pSizeTo, float pHold = 0.45f)
         {
-            var p = CombatFxCore.Spawn(pSprite, pPos, pPx, pLife, pLayer, pOrder);
+            var p = CombatFxCore.Spawn(pSprite, pPos, PxFor(pSprite), pLife, pLayer, pOrder);
             if (p == null) return null;
             float peak = Mathf.Clamp01(pHold);
             Color clear = new Color(pColor.r, pColor.g, pColor.b, 0f);
@@ -35,7 +48,7 @@ namespace Code.Combat.Fx
         public static CombatFxParticle SpawnFadeIn(Sprite pSprite, Vector2 pPos, float pPx, float pLife,
             FxLayer pLayer, int pOrder, Color pColor, float pSizeFrom, float pSizeTo)
         {
-            var p = CombatFxCore.Spawn(pSprite, pPos, pPx, pLife, pLayer, pOrder);
+            var p = CombatFxCore.Spawn(pSprite, pPos, PxFor(pSprite), pLife, pLayer, pOrder);
             if (p == null) return null;
             Color clear = new Color(pColor.r, pColor.g, pColor.b, 0f);
             p.Color(clear, pColor, pColor, clear);
@@ -47,7 +60,7 @@ namespace Code.Combat.Fx
         public static CombatFxParticle SpawnFadeOut(Sprite pSprite, Vector2 pPos, float pPx, float pLife,
             FxLayer pLayer, int pOrder, Color pColor, float pSizeFrom, float pSizeTo)
         {
-            var p = CombatFxCore.Spawn(pSprite, pPos, pPx, pLife, pLayer, pOrder);
+            var p = CombatFxCore.Spawn(pSprite, pPos, PxFor(pSprite), pLife, pLayer, pOrder);
             if (p == null) return null;
             Color clear = new Color(pColor.r, pColor.g, pColor.b, 0f);
             p.Color(pColor, clear);
@@ -59,7 +72,7 @@ namespace Code.Combat.Fx
         public static CombatFxParticle SpawnEased(Sprite[] pFrames, Vector2 pPos, float pPx, float pLife,
             FxLayer pLayer, int pOrder, Color pColor, float pSizeFrom, float pSizeTo, float pHold = 0.45f)
         {
-            var p = CombatFxCore.Spawn(pFrames, pPos, pPx, pLife, pLayer, pOrder);
+            var p = CombatFxCore.Spawn(pFrames, pPos, PxFor(pFrames), pLife, pLayer, pOrder);
             if (p == null) return null;
             Color clear = new Color(pColor.r, pColor.g, pColor.b, 0f);
             Color mid = new Color(pColor.r, pColor.g, pColor.b, pColor.a);

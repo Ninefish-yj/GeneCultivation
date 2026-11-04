@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.40**
+- 当前版本：**v0.28.41**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,32 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.41（2026-11-04）— 修"特效突然变粗（变大）"
+
+**根因**：`CombatFxCore` 的尺寸算法是
+```
+世界尺寸 = 贴图像素宽 × Px × Size
+```
+新增的逐帧图元是 **96px**（旧图元只有 17~33px），但调用处仍沿用 `Px = 0.1`：
+- 96 × 0.1 × 0.9 ≈ **8.6 格**（一颗命中星比单位还大）
+- 旧图元 17 × 0.1 × 0.048 ≈ 0.08 格
+
+也就是说"不是设计变粗了，是新贴图配了旧 Px"。
+
+**修复**
+1. `FxEase` 新增 `PxFor(sprite)`：**Px = 1 / 贴图宽**，从此 `Sized` 参数 = **世界格数**（直观、不会因换贴图尺寸而失控）
+2. `CombatFxManga` 的逐帧爆星/刀光/环改为 `1/96f`
+3. `ShardStormFx` 碎片改为按各自贴图宽（`1/24`、`1/10`）
+4. 尺寸重新按"格"标定：
+   | 效果 | 之前 | 现在 |
+   |---|---|---|
+   | 重击爆星 | 8.6 格 | **2.0 格** |
+   | 斩击刀光 | 4.6 格 | **1.4 格** |
+   | 重击冲击环 | ~25 格 | **1.8 格** |
+   | 大招大环 | ~53 格 | **3.2 格** |
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.40（2026-11-04）— 法阵按花纹分境界 + 身体边缘泛光 + 清理未用图标
 
 **① 常驻法阵改为「花纹」区分境界（颜色会被原素色覆盖，花纹不会）**

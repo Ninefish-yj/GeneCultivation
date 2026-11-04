@@ -30,12 +30,12 @@ namespace Code.Combat.Fx
                 // v0.28.35：优先用逐帧动画爆星（形状随时间变化，不再是一张静态图）
                 Sprite[] anim = CombatFxArt.AnimBurst;
                 var p = anim != null && anim.Length > 0
-                    ? CombatFxCore.Spawn(anim, pos, 0.1f, heavy ? 0.30f : 0.22f, FxLayer.Top, 96)
+                    ? CombatFxCore.Spawn(anim, pos, 1f / 96f, heavy ? 0.42f : 0.30f, FxLayer.Top, 96)
                     : CombatFxCore.Spawn(heavy ? CombatFxArt.MangaBurstStar : CombatFxArt.MangaPunchStar, pos, 0.1f, heavy ? 0.22f : 0.16f, FxLayer.Top, 96);
                 if (p == null) return;
                 p.Spin = UnityEngine.Random.Range(-40f, 40f);
                 p.Color(new Color(1f, 1f, 1f, 0.95f), new Color(c.r, c.g, c.b, 0f));
-                p.Sized(heavy ? 0.9f + t * 0.05f : 0.55f + t * 0.03f, heavy ? 1.9f + t * 0.09f : 1.2f);
+                p.Sized(heavy ? 1.1f + t * 0.05f : 0.7f + t * 0.03f, heavy ? 2.0f + t * 0.08f : 1.2f);
             }
             catch (System.Exception) { }
         }
@@ -49,13 +49,13 @@ namespace Code.Combat.Fx
                 int t = Mathf.Clamp(tier, 1, 13);
                 Sprite[] anim2 = CombatFxArt.AnimSlash;
                 var p = anim2 != null && anim2.Length > 0
-                    ? CombatFxCore.Spawn(anim2, pos, 0.1f, 0.26f, FxLayer.Top, 95)
+                    ? CombatFxCore.Spawn(anim2, pos, 1f / 96f, 0.28f, FxLayer.Top, 95)
                     : CombatFxCore.Spawn(CombatFxArt.MangaSlash, pos, 0.1f, 0.2f, FxLayer.Top, 95);
                 if (p == null) return;
                 p.Rot = angleDeg + UnityEngine.Random.Range(-6f, 6f);
                 p.Spin = UnityEngine.Random.Range(-30f, 30f);
                 p.Color(new Color(1f, 1f, 1f, 0.9f), new Color(c.r, c.g, c.b, 0f));
-                p.Sized(0.5f + t * 0.03f, 1.5f + t * 0.08f);
+                p.Sized(0.6f + t * 0.03f, 1.4f + t * 0.06f);
             }
             catch (System.Exception) { }
         }
@@ -183,7 +183,7 @@ namespace Code.Combat.Fx
                         .Sized(0.5f, 3.4f + t * 0.25f);
                 Sprite[] anim3 = CombatFxArt.AnimRing;
                 var ring2 = anim3 != null && anim3.Length > 0
-                    ? CombatFxCore.Spawn(anim3, pos, 0.1f, 0.55f, FxLayer.Ground, 68)
+                    ? CombatFxCore.Spawn(anim3, pos, 1f / 96f, 0.55f, FxLayer.Ground, 68)
                     : CombatFxCore.Spawn(CombatFxArt.Rings[UnityEngine.Random.Range(0, CombatFxArt.Rings.Length)],
                         pos, 0.1f, 0.6f, FxLayer.Ground, 68);
                 if (ring2 != null)
