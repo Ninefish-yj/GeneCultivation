@@ -169,18 +169,28 @@ namespace Code.Realm
         {
             var data = ActorDataAccessor.GetData(actor);
             if (data == null) return "";
-            string label;
-            if (data.custom_data_string.TryGetValue(REALM_LABEL_KEY, out label) && !string.IsNullOrEmpty(label))
-                return label;
-            int tier = CultivationData.GetRealmTier(actor);
-            if (tier <= 0) return "";
-            // v0.28.51：字段里存"阶位数字"，显示时按当前语言实时渲染（切语言不会残留旧文字）
-            label = UILocalization.GetTierName(tier);
-            data.custom_data_string[REALM_LABEL_KEY] = tier.ToString();
-            return label ?? "";
+                // v0.28.55：字段可能被旧版本写成纯数字（"1"）→ 必须本地化成"F级"，不能原样显示
+                string raw;
+                int tier = CultivationData.GetRealmTier(actor);
+                if (data.custom_data_string.TryGetValue(REALM_LABEL_KEY, out raw) && !string.IsNullOrEmpty(raw))
+                {
+                    int parsed;
+                    if (int.TryParse(raw, out parsed) && parsed >= 1 && parsed <= 13)
+                        return UILocalization.GetTierName(parsed) ?? "";
+                    for (int t = 1; t <= 13; t++)
+                    {
+                        if (UILocalization.GetTierName(t) == raw) return raw;   // 已是正确文字
+                    }
+                    // 既不是数字也不是合法境界名 → 丢弃并重写
+                    data.custom_data_string[REALM_LABEL_KEY] = tier > 0 ? tier.ToString() : "";
+                }
+                if (tier <= 0) return "";
+                data.custom_data_string[REALM_LABEL_KEY] = tier.ToString();
+                return UILocalization.GetTierName(tier) ?? "";
+            }
+            catch { return ""; }
         }
-        catch { return ""; }
-    }
+
 
     /// <summary>v0.28.50：写入境界标签（升阶/降阶时调用，与称号同一种存储方式）</summary>
     public static void StoreRealmLabel(Actor actor, int tier)
@@ -613,7 +623,6 @@ namespace Code.Realm
         }
     }
 }
-
 
 
 

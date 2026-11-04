@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.54**
+- 当前版本：**v0.28.55**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,21 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.55（2026-11-05）— 修名字里出现「1 - 本名」
+
+**真因**：v0.28.50/51 把境界标签以**纯数字**写进存档（`ds_realm_label = "1"`），
+而当时读取逻辑是"有值就原样返回"→ 显示成 `1`；
+配合 v0.28.49-53 的"前置标签"排版，就成了 `1 - Pluee`（本名 Pluee）。
+
+**修复**
+1. `GetStoredRealmLabel` 增加**本地化解析**：
+   - 纯数字 → `UILocalization.GetTierName(n)`（1 → F级）
+   - 已是合法境界名 → 原样返回
+   - 既不是数字也不是境界名 → **丢弃并重写**为当前阶位数字
+2. 排版已在 v0.28.54 回退为 `称号 - 本名-境界名`，本版本只管修掉脏数据导致的怪显示
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.54（2026-11-05）— 回退称号/境界的排版（我擅自改的，已还原）
 
 **问题**：v0.28.49 我把境界从"后缀"改成"前置标签"（`称号 · 境界 - 本名`），这是我的自作主张，和原来的显示完全不一样；v0.28.51 又把称号改成按种子重建，导致**同一个单位显示出一个和存档里不一样的称号**。
