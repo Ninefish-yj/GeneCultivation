@@ -23,3 +23,9 @@ VFXSource/
 
 # 发布产物（本地保留，不入库）
 dist/
+
+# 临时发布脚本/日志（勿入库）
+push_tmp.ps1
+push.log
+.token
+.mkz.py
