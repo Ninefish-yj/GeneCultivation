@@ -149,6 +149,7 @@ namespace Code.Combat.Fx
         internal static Sprite[] AnimBurst;
         internal static Sprite[] AnimSlash;
         internal static Sprite[] AnimRing;
+        internal static Sprite BodyGlow;   // v0.28.40：单位身体边缘泛光（仿高级武器泛光，自绘）
         internal static Sprite CustomCircle;
 
         private static bool _ready;
@@ -347,6 +348,7 @@ namespace Code.Combat.Fx
                 AnimBurst = BuildAnimBurst();
                 AnimSlash = BuildAnimSlash();
                 AnimRing = BuildAnimRing();
+                BodyGlow = Make(96, 96, (x, y) => BodyGlowAt(x, y, 96, 96));
                 // 若玩家放了 GameResources/ui/fx_circle.png，则整张法阵直接用该图（质量等同美术图）
                 try { CustomCircle = Code.UI.GeneIconCache.GetUiIcon("ui/fx_circle"); } catch (System.Exception) { CustomCircle = null; }
             }
@@ -862,6 +864,16 @@ namespace Code.Combat.Fx
         private static float RuneRingBaseAt(int x, int y, int w, int h)
         {
             return RuneRingAt(x, y, w, h);
+        }
+        /// <summary>v0.28.40：身体泛光——沿身体轮廓的柔光环带（中间亮、内外双衰减）</summary>
+        private static float BodyGlowAt(int x, int y, int w, int h)
+        {
+            float c = (w - 1) * 0.5f, R = (w - 1) * 0.5f;
+            float dx = x - c, dy = y - c;
+            float d = Mathf.Sqrt(dx * dx + dy * dy) / R;
+            float band = Mathf.Abs(d - 0.82f);
+            float a = Mathf.Clamp01(1f - band / 0.16f);
+            return a * a;   // 二次衰减 = 柔光
         }
         // ---- v0.28.35 逐帧动画图元（每帧形状不同，播放时是"动画"而非静止贴图） ----
         private static Sprite[] BuildAnimBurst()

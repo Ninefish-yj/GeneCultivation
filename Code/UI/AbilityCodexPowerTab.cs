@@ -33,7 +33,7 @@ namespace Code.UI
             // v0.28.15：调试面板改用原版游戏的设置图标（ui/icons/iconOptions），加载失败才回退自制图标
             Sprite debugIcon = null;
             try { debugIcon = SpriteTextureLoader.getSprite("ui/icons/iconOptions"); } catch (System.Exception) { }
-            if (debugIcon == null) debugIcon = TryLoadSprite("ui/ds_debug_panel", "ui/iconBook");
+            if (debugIcon == null) debugIcon = TryLoadSprite("ui/iconBook");   // v0.28.40：不再依赖已删除的自制图标
                 Sprite dimSpaceIcon = TryLoadSprite("ui/ds_dimension_space", "ui/iconBook");
                 Sprite rankIcon = TryLoadSprite("ui/ds_rank_icon", "ui/iconBook");
                 Sprite pactIcon = TryLoadSprite("ui/ds_codex_icon", "ui/iconBook");

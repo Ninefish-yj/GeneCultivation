@@ -174,7 +174,11 @@ namespace Code.Combat.Fx
                     tier >= 13 ? new Color(0.85f, 0.65f, 1f)
                     : tier >= 12 ? new Color(0.70f, 0.90f, 1f)
                     : new Color(1f, 0.85f, 0.30f);
-                var war = Code.Combat.Fx.CombatFxGlyphs.Get("art_glyph_wararray");
+                // v0.28.40：法阵按"花纹"区分境界（颜色可能被原素色覆盖，花纹不会）
+                string glyphId = tier >= 13 ? "art_glyph_wararray_13"
+                    : tier >= 12 ? "art_glyph_wararray_12"
+                    : "art_glyph_wararray";
+                var war = Code.Combat.Fx.CombatFxGlyphs.Get(glyphId);
                 if (war == null) return;
                 float warScale = scale * (strength >= 1.5f ? 2.2f : 1.4f);   // v0.28.2：弱档 1.4×，标准 2.2×
                 var arr = CombatFxCore.Spawn(war, pos, 1f / 128f, 9999f, FxLayer.Behind, 6);
@@ -188,6 +192,24 @@ namespace Code.Combat.Fx
                     arr.Spin = 12f;                        // 缓转
                     Track(actor, arr);
                 }
+                // v0.28.40：身体边缘泛光（自绘柔光环带，贴单位轮廓；不抄任何外部素材）
+                try
+                {
+                    var glow = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.BodyGlow,
+                        pos, 1f / 96f, 9999f, Code.Combat.Fx.FxLayer.Over, 14);
+                    if (glow != null)
+                    {
+                        glow.Loop = true;
+                        glow.FollowActor = actor;
+                        glow.FollowOffset = new Vector2(0f, 0.17f * scale);
+                        float gs = Mathf.Max(0.5f, scale * 1.15f);
+                        glow.Sized(gs, gs);
+                        glow.Color(new Color(c.r, c.g, c.b, 0.30f), new Color(c.r, c.g, c.b, 0.12f));
+                        glow.Spin = 6f;
+                        Track(actor, glow);
+                    }
+                }
+                catch (System.Exception) { }
                 // v0.28.33：删除常驻法阵的外层圆环（只保留符文阵本体）
             }
             catch (System.Exception dsEx)

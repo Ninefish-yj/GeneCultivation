@@ -64,7 +64,9 @@ namespace Code.Combat.Fx
                 case "art_glyph_impact":     return G_Impact;
                 case "art_glyph_pulse":      return G_Pulse;
                 // v0.25.99 战神级程序化图案（华丽大场面）
-                case "art_glyph_wararray":   return G_WarArray(128);    // 十二芒星+符文环+火焰纹
+                case "art_glyph_wararray":   return G_WarArray(128);    // 11 阶：十二芒星+内环+16 符文点
+                case "art_glyph_wararray_12": return G_WarArray2(128);  // 12 阶：双环+六芒星+符文带
+                case "art_glyph_wararray_13": return G_WarArray3(128);  // 13 阶：十六芒+三环+辐条+核心菱
                 case "art_glyph_starburst":  return G_StarBurst(128);   // 八芒闪电+双环
                 case "art_glyph_impactrift": return G_ImpactRift(128);  // 爆心+三冲击环+裂纹
                 default:                     return null;
@@ -476,6 +478,83 @@ namespace Code.Combat.Fx
             };
         }
 
+        /// <summary>v0.28.40：12 阶法阵——双环 + 六芒星 + 18 段符文带（花纹与 11 阶明显不同）</summary>
+        private static Func<int, int, float> G_WarArray2(int size)
+        {
+            float c = size * 0.5f, R = size * 0.5f;
+            return (x, y) =>
+            {
+                float dx = x - c, dy = y - c;
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                if (d > R * 0.95f) return 0f;
+                float th = Mathf.Atan2(dy, dx);
+                float a = 0f;
+                // 双外环
+                if (Mathf.Abs(d - 0.90f * R) < 1.3f) a = Mathf.Max(a, 0.95f);
+                if (Mathf.Abs(d - 0.84f * R) < 1.0f) a = Mathf.Max(a, 0.70f);
+                // 18 段符文带（长短交替）
+                float seg = Mathf.PI * 2f / 18f;
+                float k = (th + Mathf.PI) / seg;
+                int idx = Mathf.FloorToInt(k);
+                float kf = k - idx;
+                if (d > 0.72f * R && d < 0.84f * R)
+                {
+                    float half = (idx % 3 == 0) ? 0.42f : 0.24f;
+                    if (Mathf.Abs(kf - 0.5f) < half) a = Mathf.Max(a, 0.85f);
+                }
+                // 六芒星（正反三角，细线）
+                float R6 = 0.52f * R;
+                for (int tri = 0; tri < 2; tri++)
+                {
+                    float off = tri == 0 ? 0f : Mathf.PI / 3f;
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float a1 = off + i * Mathf.PI * 2f / 3f, a2 = off + (i + 1) * Mathf.PI * 2f / 3f;
+                        float x1 = c + Mathf.Cos(a1) * R6, y1 = c + Mathf.Sin(a1) * R6;
+                        float x2 = c + Mathf.Cos(a2) * R6, y2 = c + Mathf.Sin(a2) * R6;
+                        a = Mathf.Max(a, SegmentAlpha(x, y, x1, y1, x2, y2, 1.0f));
+                    }
+                }
+                // 核心细环
+                if (Mathf.Abs(d - 0.16f * R) < 1.0f) a = Mathf.Max(a, 0.8f);
+                return a;
+            };
+        }
+
+        /// <summary>v0.28.40：13 阶法阵——十六芒 + 三环 + 12 条辐条 + 核心菱（最华丽的一档）</summary>
+        private static Func<int, int, float> G_WarArray3(int size)
+        {
+            float c = size * 0.5f, R = size * 0.5f;
+            return (x, y) =>
+            {
+                float dx = x - c, dy = y - c;
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                if (d > R * 0.96f) return 0f;
+                float th = Mathf.Atan2(dy, dx);
+                float a = 0f;
+                // 三环
+                if (Mathf.Abs(d - 0.93f * R) < 1.4f) a = Mathf.Max(a, 1f);
+                if (Mathf.Abs(d - 0.86f * R) < 1.0f) a = Mathf.Max(a, 0.75f);
+                if (Mathf.Abs(d - 0.74f * R) < 1.0f) a = Mathf.Max(a, 0.60f);
+                // 16 芒（尖角放射，0.30R~0.74R）
+                float step16 = Mathf.PI * 2f / 16f;
+                float k16 = (th + Mathf.PI) / step16;
+                float f16 = Mathf.Abs(k16 - Mathf.Floor(k16) - 0.5f) * 2f;    // 0 中心 → 1 边
+                float rayR = Mathf.Lerp(0.74f, 0.44f, f16) * R;
+                if (d <= rayR) a = Mathf.Max(a, 0.55f);
+                if (Mathf.Abs(d - rayR) < 1.2f) a = Mathf.Max(a, 0.95f);
+                // 12 条辐条（环外短刺）
+                float step12 = Mathf.PI * 2f / 12f;
+                float k12 = (th + Mathf.PI) / step12;
+                float f12 = Mathf.Abs(k12 - Mathf.Floor(k12) - 0.5f) * 2f;
+                if (d > 0.74f * R && d < 0.93f * R && f12 > 0.86f) a = Mathf.Max(a, 0.9f);
+                // 核心菱形
+                float diamond = Mathf.Abs(dx) + Mathf.Abs(dy);
+                if (Mathf.Abs(diamond - 0.13f * R) < 1.2f) a = Mathf.Max(a, 0.95f);
+                if (d < 0.022f * R) a = Mathf.Max(a, 1f);
+                return a;
+            };
+        }
         /// <summary>星爆：核心 + 八道闪电折线 + 双扩散环 + 光点（登神/10 阶+光柱）。</summary>
         private static Func<int, int, float> G_StarBurst(int size)
         {

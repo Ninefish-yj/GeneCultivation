@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.39**
+- 当前版本：**v0.28.40**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,29 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.40（2026-11-04）— 法阵按花纹分境界 + 身体边缘泛光 + 清理未用图标
+
+**① 常驻法阵改为「花纹」区分境界（颜色会被原素色覆盖，花纹不会）**
+| 阶 | 花纹 |
+|---|---|
+| 11 | 十二芒星 + 单环 + 16 个符文菱形（原版） |
+| 12 | **双外环 + 18 段长短交替符文带 + 六芒星（正反三角）+ 核心细环** |
+| 13 | **三环 + 十六芒尖 + 12 条环外辐条 + 核心菱形** |
+
+- `CombatAuraFx` 按阶取 `art_glyph_wararray / _12 / _13`
+- 颜色仍走原素优先，但三阶的**结构完全不同**，一眼能分出来
+
+**② 单位身体边缘泛光（自绘，不抄任何外部效果）**
+- 新增 `CombatFxArt.BodyGlow`：96px 柔光环带（`|d-0.82|` 二次衰减），中亮内外渐隐
+- 11 阶以上常驻挂载：`FollowActor` 贴身体、尺寸 = 体型×1.15、透明度 0.30→0.12、慢速自旋
+- 语义就是"高级武器的泛光"移植到身体轮廓上
+
+**③ 清理未使用图标**
+- 删除 `GameResources/ui/ds_debug_panel.png`（19.6KB）并移除代码回退引用（调试面板已改用原版设置图标）
+- 其余 8 张 UI 图均仍被引用，保留
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.39（2026-11-04）— 特效质感（明暗+颗粒）与"顺着特效"的地形破坏
 
 **① 质感：不再是纯白平面**
