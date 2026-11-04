@@ -78,8 +78,18 @@ namespace Code.UI
 
 		private void OnGUI()
 		{
-        // v0.28.3：字号跟随「界面字号」设置（原来固定 15px，忽略 UiFontScale）
-        _fontSize = Mathf.Clamp(Code.Core.GeneCultivationConfig.ScaleFont(15), 12, 52);
+            Code.UI.DSUIScroll.CloseAll();   // v0.26.115：清掉上一帧异常残留的滚动裁剪
+            // v0.28.10：窗口按字号等比放大（保持 780:540 书页比例），字号再受页宽约束
+            {
+                float bs = Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, 2.2f);
+                float wantW = Mathf.Min(780f * bs, Screen.width - 40f);
+                float wantH = wantW * (540f / 780f);
+                if (wantH > Screen.height - 60f) { wantH = Screen.height - 60f; wantW = wantH * (780f / 540f); }
+                _windowRect.width = wantW;
+                _windowRect.height = wantH;
+                float pageW = (_windowRect.width - 20f) * 0.5f - 41f;
+                _fontSize = Mathf.Clamp(Code.Core.GeneCultivationConfig.ScaleFont(15), 12, Mathf.Max(12, Mathf.FloorToInt(pageW / 17f)));
+            }
 			if (!_visible)
 			{
 				return;
@@ -88,10 +98,6 @@ namespace Code.UI
 			if (current != null && current.type == EventType.MouseDrag && _isDragging)
 			{
 				_windowRect.position = _dragStartWindowPos + (current.mousePosition - _dragStartMouse);
-			// v0.28.5：书页尺寸随字号放大（放在窗口尺寸计算处，不影响内容区布局）
-			float bookScale = Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, 2.2f);
-			_windowRect.width = Mathf.Min(Mathf.Max(_windowRect.width, 780f * bookScale), Screen.width - 40f);
-			_windowRect.height = Mathf.Min(Mathf.Max(_windowRect.height, 540f * Mathf.Min(bookScale, 1.35f)), Screen.height - 60f);
 				current.Use();
 			}
 			else if (current != null && current.type == EventType.MouseUp && _isDragging)
