@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.25**
+- 当前版本：**v0.28.26**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,25 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.26（2026-11-04）— 把「画好却从没上场」的动漫图元全部接进战斗
+
+**问题诊断**：图库里其实已有 17 个漫画/动画专用图元，但 **10 个从未被引用**（死的），所以观感一直是通用粒子：
+`MangaSlash / MangaPunchStar / MangaBurstStar / MangaFlame / MangaIceBurst / ToonBolt / MangaShatter / MangaBeam / MangaRingSpeed / SpeedStar / MangaPoof / Halftone`
+
+**接线（`CombatFxManga` 新增 7 个入口）**
+| 入口 | 用到的图元 | 出现位置 |
+|---|---|---|
+| `HitStar` | 拳击星 → 爆星（重击/11 阶以上） | 每次伤害命中 |
+| `Slash` | **新月刀光**（角度对齐攻击方向） | 斩击 |
+| `ElementBurst` | 火→火焰、冰→冰爆、雷→电弧 | 技能释放（按原素选） |
+| `Beam` | 竖长光柱 + 速度环 | 12 阶以上技能 |
+| `Shatter` | 碎裂冲击 | 地形破坏/冲击波 |
+| `HalftoneFloor` | 网点底纹 | 冲击波地面 |
+| `Poof` | 团状烟 + 速度星 | 闪现/位移 |
+
+- 修正：`HitImpact` 里 `else if` 被误拆成两段导致编译失败，已合并
+- dotnet build：0 错误（一次）
+
 ### v0.28.25（2026-11-04）— 动画「冲击帧」与「smear 拖影」
 
 - **ImpactFrame（冲击帧）**：命中瞬间生成 **白闪 + 命中者纯白剪影**（0.06~0.08 秒），随后才放粒子——动画里「定格一瞬」的关键

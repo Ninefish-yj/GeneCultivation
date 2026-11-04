@@ -85,6 +85,13 @@ namespace Code.Combat.Fx
                 // v0.18.91：技能释放从单位身体中心爆开（脚底+0.17），原贴脚底/悬头顶
                 pos.y += 0.17f;
                 Color c = TierColor(tier);
+                // v0.28.26：按原素选动漫图元（火→火焰、冰→冰爆、雷→电弧），高阶追加光束
+                try
+                {
+                    CombatFxManga.ElementBurst(pos, c, tier, null);
+                    if (tier >= 12) CombatFxManga.Beam(pos, c, tier);
+                }
+                catch (System.Exception) { }
                 // v0.28.24：漫画分镜语法——高阶/大伤害叠"白闪 + 集中线 + 强调记号"
                 try
                 {
@@ -197,6 +204,8 @@ namespace Code.Combat.Fx
                     {
                         ImpactFrame(victim, pos, vTier);
                     }
+                    // v0.28.26：接上"画好但从没上场"的动漫图元（拳击星/爆星）
+                    CombatFxManga.HitStar(pos, c, vTier, damage);
                 }
                 catch (System.Exception) { }
                 if (damage >= 800f)
@@ -225,6 +234,8 @@ namespace Code.Combat.Fx
         /// <summary>地形破坏冲击波：地面细环 + 粗冲击环 + 碎石扬起 + 重音效；大范围追加击停。</summary>
         public static void Shockwave(Vector2 pos, float radius)
         {
+            // v0.28.26：碎裂图元 + 网点底纹（重击/地形破坏的分镜感）
+            try { CombatFxManga.Shatter(pos, new Color(0.95f, 0.9f, 0.8f), radius); CombatFxManga.HalftoneFloor(pos, new Color(0.9f, 0.85f, 0.7f), radius); } catch (System.Exception) { }
             try
             {
                 EnsureArt();
@@ -482,6 +493,14 @@ namespace Code.Combat.Fx
         /// </summary>
         public static void SlashArc(Actor attacker, Vector2 targetPos)
         {
+            // v0.28.26：真·新月刀光图元（MangaSlash），角度对齐攻击方向
+            try
+            {
+                Vector2 _sd = targetPos - AnchorOf(attacker, attacker.current_position);
+                if (_sd.sqrMagnitude > 0.0001f)
+                    CombatFxManga.Slash(targetPos, Mathf.Atan2(_sd.y, _sd.x) * Mathf.Rad2Deg, TierColor(Code.Data.CultivationData.GetRealmTier(attacker)), Code.Data.CultivationData.GetRealmTier(attacker));
+            }
+            catch (System.Exception) { }
             try
             {
                 EnsureArt();

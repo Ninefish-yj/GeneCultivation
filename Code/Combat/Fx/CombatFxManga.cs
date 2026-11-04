@@ -14,6 +14,132 @@ namespace Code.Combat.Fx
 {
     public static class CombatFxManga
     {
+        // ---- v0.28.26：把图库里"画好但从没上场"的动漫图元接进战斗 ----
+        // 这些图元（MangaSlash / MangaPunchStar / MangaFlame / MangaIceBurst / ToonBolt /
+        // MangaShatter / MangaBeam / MangaRingSpeed / SpeedStar / MangaPoof / Halftone）
+        // 之前 10/17 是从未被引用的死资源，所以观感一直像"通用粒子"。
+
+        /// <summary>命中主图元：拳击星 / 爆星（按伤害与境界抬升）</summary>
+        public static void HitStar(Vector2 pos, Color c, int tier, float damage)
+        {
+            try
+            {
+                if (!CombatFxCore.OnScreen(pos, 0.6f)) return;
+                int t = Mathf.Clamp(tier, 1, 13);
+                bool heavy = damage >= 1200f || t >= 11;
+                Sprite sprite = heavy ? CombatFxArt.MangaBurstStar : CombatFxArt.MangaPunchStar;
+                var p = CombatFxCore.Spawn(sprite, pos, 0.1f, heavy ? 0.22f : 0.16f, FxLayer.Top, 96);
+                if (p == null) return;
+                p.Spin = UnityEngine.Random.Range(-40f, 40f);
+                p.Color(new Color(1f, 1f, 1f, 0.95f), new Color(c.r, c.g, c.b, 0f));
+                p.Sized(heavy ? 0.9f + t * 0.05f : 0.55f + t * 0.03f, heavy ? 1.9f + t * 0.09f : 1.2f);
+            }
+            catch (System.Exception) { }
+        }
+
+        /// <summary>斩击：真正的新月刀光图元（MangaSlash），替代通用 Slash</summary>
+        public static void Slash(Vector2 pos, float angleDeg, Color c, int tier)
+        {
+            try
+            {
+                if (!CombatFxCore.OnScreen(pos, 0.8f)) return;
+                int t = Mathf.Clamp(tier, 1, 13);
+                var p = CombatFxCore.Spawn(CombatFxArt.MangaSlash, pos, 0.1f, 0.2f, FxLayer.Top, 95);
+                if (p == null) return;
+                p.Rot = angleDeg + UnityEngine.Random.Range(-6f, 6f);
+                p.Spin = UnityEngine.Random.Range(-30f, 30f);
+                p.Color(new Color(1f, 1f, 1f, 0.9f), new Color(c.r, c.g, c.b, 0f));
+                p.Sized(0.5f + t * 0.03f, 1.5f + t * 0.08f);
+            }
+            catch (System.Exception) { }
+        }
+
+        /// <summary>按原素选图元：火→MangaFlame、冰→MangaIceBurst、雷→ToonBolt，其它→爆星</summary>
+        public static void ElementBurst(Vector2 pos, Color c, int tier, string elementId)
+        {
+            try
+            {
+                if (!CombatFxCore.OnScreen(pos, 0.8f)) return;
+                int t = Mathf.Clamp(tier, 1, 13);
+                Sprite sprite = CombatFxArt.MangaPunchStar;
+                string id = elementId == null ? string.Empty : elementId.ToLowerInvariant();
+                if (id.Contains("fire") || id.Contains("flame") || id.Contains("lava")) sprite = CombatFxArt.MangaFlame;
+                else if (id.Contains("ice") || id.Contains("frost") || id.Contains("water")) sprite = CombatFxArt.MangaIceBurst;
+                else if (id.Contains("thunder") || id.Contains("lightning") || id.Contains("zap")) sprite = CombatFxArt.ToonBolt;
+
+                var p = CombatFxCore.Spawn(sprite, pos, 0.09f, 0.26f, FxLayer.Over, 86);
+                if (p == null) return;
+                p.Spin = UnityEngine.Random.Range(-60f, 60f);
+                p.Color(new Color(1f, 1f, 1f, 0.85f), new Color(c.r, c.g, c.b, 0f));
+                p.Sized(0.8f + t * 0.04f, 2.0f + t * 0.1f);
+            }
+            catch (System.Exception) { }
+        }
+
+        /// <summary>地形/重击碎裂：MangaShatter（碎片状冲击）</summary>
+        public static void Shatter(Vector2 pos, Color c, float radius)
+        {
+            try
+            {
+                if (!CombatFxCore.OnScreen(pos, 1f)) return;
+                var p = CombatFxCore.Spawn(CombatFxArt.MangaShatter, pos, 0.1f, 0.34f, FxLayer.Ground, 60);
+                if (p == null) return;
+                p.Spin = UnityEngine.Random.Range(-90f, 90f);
+                p.Color(new Color(c.r, c.g, c.b, 0.9f), new Color(c.r, c.g, c.b, 0f));
+                p.Sized(0.6f, Mathf.Clamp(radius * 0.55f, 1.2f, 7f));
+            }
+            catch (System.Exception) { }
+        }
+
+        /// <summary>高阶光束：MangaBeam（竖长光柱，登神/远程）</summary>
+        public static void Beam(Vector2 pos, Color c, int tier)
+        {
+            try
+            {
+                if (!CombatFxCore.OnScreen(pos, 1f)) return;
+                int t = Mathf.Clamp(tier, 1, 13);
+                var p = CombatFxCore.Spawn(CombatFxArt.MangaBeam, pos, 0.1f, 0.3f, FxLayer.Top, 92);
+                if (p == null) return;
+                p.Color(new Color(1f, 1f, 1f, 0.9f), new Color(c.r, c.g, c.b, 0f));
+                p.Sized(0.7f + t * 0.04f, 2.4f + t * 0.12f);
+                var ring = CombatFxCore.Spawn(CombatFxArt.MangaRingSpeed, pos, 0.1f, 0.26f, FxLayer.Ground, 62);
+                if (ring != null)
+                    ring.Color(new Color(c.r, c.g, c.b, 0.8f), new Color(c.r, c.g, c.b, 0f)).Sized(1.2f, 4.5f + t * 0.2f);
+            }
+            catch (System.Exception) { }
+        }
+
+        /// <summary>闪现/位移消失：MangaPoof（团状烟）+ SpeedStar（速度星）</summary>
+        public static void Poof(Vector2 pos, Color c)
+        {
+            try
+            {
+                if (!CombatFxCore.OnScreen(pos, 0.8f)) return;
+                var p = CombatFxCore.Spawn(CombatFxArt.MangaPoof, pos, 0.12f, 0.28f, FxLayer.Behind, 34);
+                if (p != null)
+                    p.Color(new Color(1f, 1f, 1f, 0.7f), new Color(c.r, c.g, c.b, 0f)).Sized(0.8f, 1.8f);
+                var s = CombatFxCore.Spawn(CombatFxArt.SpeedStar, pos, 0.1f, 0.24f, FxLayer.Top, 36);
+                if (s != null)
+                    s.Color(new Color(1f, 1f, 1f, 0.9f), new Color(c.r, c.g, c.b, 0f)).Sized(0.5f, 0.05f);
+            }
+            catch (System.Exception) { }
+        }
+
+        /// <summary>领域/结界底纹：Halftone（网点）代替纯色环</summary>
+        public static void HalftoneFloor(Vector2 pos, Color c, float radius)
+        {
+            try
+            {
+                if (!CombatFxCore.OnScreen(pos, 1f)) return;
+                var p = CombatFxCore.Spawn(CombatFxArt.Halftone, pos, 0.1f, 0.9f, FxLayer.Ground, 20);
+                if (p == null) return;
+                p.Spin = 12f;
+                p.Color(new Color(c.r, c.g, c.b, 0.5f), new Color(c.r, c.g, c.b, 0f));
+                p.Sized(0.3f, Mathf.Clamp(radius * 0.5f, 1.2f, 6f));
+            }
+            catch (System.Exception) { }
+        }
+
         /// <summary>漫画式冲击：白闪 + 集中线 + 双层环（只在高伤害/高阶触发）</summary>
         public static void PanelFlash(Vector2 pos, Color c, int tier)
         {
