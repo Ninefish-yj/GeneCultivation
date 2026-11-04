@@ -23,6 +23,8 @@ namespace Code.Realm
         private const string ELEMENT_TITLE_KEY = "ds_element_title";
     // v0.28.50：境界标签像称号一样"存起来"（存档里只存本名 + 标签字段，展示时再拼）
     private const string REALM_LABEL_KEY = "ds_realm_label";
+    // v0.28.51：称号存"种子"（基因 id|词干下标|后缀下标），文字按语言实时渲染
+    private const string ELEMENT_TITLE_SEED_KEY = "ds_element_title_seed";
 
         // 前缀称号（基因称号）解锁门槛：高境界（8阶起）
         public const int TITLE_UNLOCK_TIER = 8;
@@ -172,8 +174,9 @@ namespace Code.Realm
                 return label;
             int tier = CultivationData.GetRealmTier(actor);
             if (tier <= 0) return "";
+            // v0.28.51：字段里存"阶位数字"，显示时按当前语言实时渲染（切语言不会残留旧文字）
             label = UILocalization.GetTierName(tier);
-            data.custom_data_string[REALM_LABEL_KEY] = label ?? "";
+            data.custom_data_string[REALM_LABEL_KEY] = tier.ToString();
             return label ?? "";
         }
         catch { return ""; }
@@ -186,7 +189,8 @@ namespace Code.Realm
         {
             var data = ActorDataAccessor.GetData(actor);
             if (data == null) return;
-            data.custom_data_string[REALM_LABEL_KEY] = tier <= 0 ? "" : (UILocalization.GetTierName(tier) ?? "");
+            // v0.28.51：只存数字（语义），文字在展示时本地化渲染
+            data.custom_data_string[REALM_LABEL_KEY] = tier <= 0 ? "" : tier.ToString();
         }
         catch { }
     }
@@ -242,7 +246,34 @@ namespace Code.Realm
             catch { return false; }
         }
 
-        public static string GetElementTitle(Actor actor)
+        /// <summary>v0.28.51：按种子渲染称号（当前语言）</summary>
+    private static string RenderTitleFromSeed(string pSeed)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(pSeed)) return null;
+            string[] parts = pSeed.Split('|');
+            if (parts.Length < 3) return null;
+            string geneId = parts[0];
+            int stemIdx, sufIdx;
+            if (!int.TryParse(parts[1], out stemIdx) || !int.TryParse(parts[2], out sufIdx)) return null;
+
+            bool en = UILocalization.CurrentLanguage == "en";
+            var stemMap = en ? _elementStemMapEn : _elementStemMap;
+            string[] stems;
+            if (!stemMap.TryGetValue(geneId, out stems) || stems == null || stems.Length == 0)
+            {
+                var info = ElementDef.GetById(geneId);
+                if (info == null) return null;
+                stems = new[] { en ? info.NameEn : info.NameZh };
+            }
+            var suffixPool = en ? _titleSuffixPoolEn : _titleSuffixPool;
+            if (stems.Length == 0 || suffixPool.Length == 0) return null;
+            return stems[stemIdx % stems.Length] + suffixPool[sufIdx % suffixPool.Length];
+        }
+        catch { return null; }
+    }
+    public static string GetElementTitle(Actor actor)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return "";
             try
@@ -250,11 +281,20 @@ namespace Code.Realm
                 // 即使有缓存，也要检查是否满足8阶解锁条件（防止旧缓存的称号在8阶前显示）
                 if (!HasElementTitleUnlocked(actor)) return "";
 
+                // v0.28.51：先看 seed（语言无关），再退回旧文本缓存（老存档）
+                string seedCached;
+                if (ActorDataAccessor.GetData(actor).custom_data_string != null &&
+                    ActorDataAccessor.GetData(actor).custom_data_string.TryGetValue(ELEMENT_TITLE_SEED_KEY, out seedCached) &&
+                    !string.IsNullOrEmpty(seedCached))
+                {
+                    string rendered = RenderTitleFromSeed(seedCached);
+                    if (!string.IsNullOrEmpty(rendered)) return rendered;
+                }
                 if (ActorDataAccessor.GetData(actor).custom_data_string != null &&
                     ActorDataAccessor.GetData(actor).custom_data_string.TryGetValue(ELEMENT_TITLE_KEY, out string cached) &&
                     !string.IsNullOrEmpty(cached))
                 {
-                    return cached; // 已获得的名号终身保留（旧存档强者不受影响）
+                    return cached; // 旧存档：已获得的名号终身保留
                 }
 
                 //  前缀称号解锁门槛：高境界（8阶干涉者）才拥有名号
@@ -303,8 +343,11 @@ namespace Code.Realm
                 }
 
                 var suffixPool = en ? _titleSuffixPoolEn : _titleSuffixPool;
-                string title = stems[UnityEngine.Random.Range(0, stems.Length)]
-                             + suffixPool[UnityEngine.Random.Range(0, suffixPool.Length)];
+                int stemIdx = UnityEngine.Random.Range(0, stems.Length);
+                int sufIdx = UnityEngine.Random.Range(0, suffixPool.Length);
+                string title = stems[stemIdx] + suffixPool[sufIdx];
+                // v0.28.51：存种子（基因|词干|后缀），文字仅作旧版兼容
+                try { ActorDataAccessor.GetData(actor).custom_data_string[ELEMENT_TITLE_SEED_KEY] = chosenId + "|" + stemIdx + "|" + sufIdx; } catch { }
                 SetElementTitle(actor, title);
                 return title;
             }

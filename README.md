@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.50**
+- 当前版本：**v0.28.51**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,24 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.51（2026-11-04）— 称号/境界改为「存种子 + 动态渲染」
+
+**你说的"动态储存"是对的，之前是静态存文字，有两个毛病**
+1. 切语言后，名字里还是旧语言的称号（存档存的是渲染后的文字）
+2. 称号文字定死，词库调整/修正后老单位永远用旧文字
+
+**改法：存语义，不存文字**
+| 项 | 存档字段 | 存什么 | 展示 |
+|---|---|---|---|
+| 称号 | `ds_element_title_seed`（新） | `基因id|词干下标|后缀下标` | 每次按**当前语言**重建 |
+| 称号（旧档） | `ds_element_title` | 旧文字 | 没有 seed 时兜底显示；下次生成时补写 seed |
+| 境界 | `ds_realm_label` | **阶位数字**（不再是文字） | `GetTierName(数字)` 实时渲染 |
+
+- 意味着：切中↔英、改名、改词库，**名字里的称号/境界会立刻跟着变**
+- 神名（13 阶）本来就是动态取的，不变
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.50（2026-11-04）— 境界改为「存储字段」，与称号同一种保存方式
 
 **之前的做法**：境界只是从 `K_TIER` 数字每次实时算成文字（`GetTierName(tier)`），没有独立存储；一改阶位文字就跟着变，也无法单独记录/查询。
