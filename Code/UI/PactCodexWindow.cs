@@ -210,21 +210,20 @@ namespace Code.UI
 		private void DrawBookContent(Rect contentRect)
 		{
 			float barH = 36f;
-			Rect pageArea = new Rect(contentRect.x + 10f, contentRect.y + 10f,
-				contentRect.width - 20f, contentRect.height - 10f - barH - 4f);
+			// v0.28.19：封面屏整屏都是书皮（无外圈留白/木衬）
+			bool isCover = _pageIndex == PageCover;
+			Rect pageArea = isCover
+				? new Rect(contentRect.x, contentRect.y, contentRect.width, contentRect.height - barH - 2f)
+				: new Rect(contentRect.x + 10f, contentRect.y + 10f, contentRect.width - 20f, contentRect.height - 10f - barH - 4f);
 			float spineX = pageArea.x + pageArea.width / 2f;
 			Rect leftPage = new Rect(pageArea.x, pageArea.y, pageArea.width / 2f - 9f, pageArea.height);
 			Rect rightPage = new Rect(spineX + 9f, pageArea.y, pageArea.width / 2f - 9f, pageArea.height);
 
 
-			// v0.28.13：封面 = 合上的一本书（单本居中，窄而高）；翻页后才摊开成双页
-			if (_pageIndex == PageCover)
+			// v0.28.19：封面 = 整屏书皮（只保留封皮内的金框/饰角/书名）
+			if (isCover)
 			{
-				float bookW = Mathf.Min(pageArea.height * 0.72f, pageArea.width * 0.62f);
-				float bookH = Mathf.Min(pageArea.height, bookW / 0.72f);
-				// v0.28.18：合上的书铺满整屏（只留 4px 边），不再是一本小书浮在木框里
-				Rect closed = new Rect(pageArea.x + 4f, pageArea.y + 4f, pageArea.width - 8f, pageArea.height - 8f);
-				DrawClosedBook(closed);
+				DrawCoverFull(pageArea);
 			}
 			else if (_pageIndex == PageSupport)
 			{
@@ -280,8 +279,8 @@ namespace Code.UI
 			}
 			GUIStyle pageNoStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Normal, true, TextAnchor.MiddleCenter);
 			GUI.color = BookGold;
-			string pageLabel = _pageIndex == PageCover
-				? UILocalization.Get("pact_page_cover")
+			string pageLabel = isCover
+				? ""   // v0.28.19：封面屏不显示"封面"字样
 				: _pageIndex + " – " + Mathf.Min(_pageIndex + 1, MaxPage);
 			GUI.Label(new Rect(barRect.x + 60f, barRect.y, barRect.width - 120f, barRect.height), pageLabel, pageNoStyle);
 			GUI.color = Color.white;
@@ -463,6 +462,51 @@ namespace Code.UI
 			GUIStyle mark = DSGUIStylePool.Label(Mathf.Max(12, _fontSize - 2), FontStyle.Bold, true, TextAnchor.MiddleCenter);
 			GUI.color = BookGold;
 			GUILayout.Label("◆", mark);
+			GUI.color = Color.white;
+			GUILayout.Space(10f);
+			GUILayout.EndArea();
+		}
+
+		/// <summary>v0.28.19：整屏书皮——只有封皮设计本身（金框双线 + 四角饰角 + 书名/序言/徽记）</summary>
+		private void DrawCoverFull(Rect r)
+		{
+			GUI.color = BookCoverBg;
+			GUI.DrawTexture(r, Texture2D.whiteTexture);
+			float inset = Mathf.Max(12f, r.width * 0.035f);
+			GUI.color = BookGoldDim;
+			GUI.DrawTexture(new Rect(r.x + inset, r.y + inset, r.width - inset * 2f, 1.5f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.x + inset, r.yMax - inset, r.width - inset * 2f, 1.5f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.x + inset, r.y + inset, 1.5f, r.height - inset * 2f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.xMax - inset, r.y + inset, 1.5f, r.height - inset * 2f), Texture2D.whiteTexture);
+			float in2 = inset + 8f;
+			GUI.color = BookGold;
+			GUI.DrawTexture(new Rect(r.x + in2, r.y + in2, r.width - in2 * 2f, 1.5f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.x + in2, r.yMax - in2, r.width - in2 * 2f, 1.5f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.x + in2, r.y + in2, 1.5f, r.height - in2 * 2f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.xMax - in2, r.y + in2, 1.5f, r.height - in2 * 2f), Texture2D.whiteTexture);
+			float corner = Mathf.Max(8f, r.width * 0.022f);
+			Vector2[] cps = new Vector2[] { new Vector2(r.x + inset, r.y + inset), new Vector2(r.xMax - inset - corner, r.y + inset), new Vector2(r.x + inset, r.yMax - inset - corner), new Vector2(r.xMax - inset - corner, r.yMax - inset - corner) };
+			for (int ci = 0; ci < cps.Length; ci++)
+			{
+				GUI.DrawTexture(new Rect(cps[ci].x, cps[ci].y, corner, 2.5f), Texture2D.whiteTexture);
+				GUI.DrawTexture(new Rect(cps[ci].x, cps[ci].y, 2.5f, corner), Texture2D.whiteTexture);
+			}
+			GUI.color = Color.white;
+			GUILayout.BeginArea(new Rect(r.x + inset + 18f, r.y + inset + 18f, r.width - (inset + 18f) * 2f, r.height - (inset + 18f) * 2f));
+			GUILayout.FlexibleSpace();
+			GUIStyle title = DSGUIStylePool.Label(Mathf.Max(22, _fontSize + 12), FontStyle.Bold, true, TextAnchor.MiddleCenter);
+			GUI.color = BookGold;
+			GUILayout.Label(UILocalization.Get("pact_title"), title);
+			GUI.color = Color.white;
+			GUILayout.Space(10f);
+			GUIStyle sub = DSGUIStylePool.Label(_fontSize + 1, FontStyle.Normal, true, TextAnchor.MiddleCenter);
+			GUI.color = BookGoldDim;
+			GUILayout.Label(UILocalization.Get("pact_cover_sub"), sub);
+			GUI.color = Color.white;
+			GUILayout.FlexibleSpace();
+			GUIStyle mk = DSGUIStylePool.Label(Mathf.Max(14, _fontSize), FontStyle.Bold, true, TextAnchor.MiddleCenter);
+			GUI.color = BookGold;
+			GUILayout.Label("◆", mk);
 			GUI.color = Color.white;
 			GUILayout.Space(10f);
 			GUILayout.EndArea();
