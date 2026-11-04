@@ -28,7 +28,8 @@ namespace Code.UI
             {
                 // 加载自定义图标（现代超能风格）
                 Sprite tabIcon = TryLoadSprite("ui/ds_tab_icon", "ui/iconBook");
-                Sprite openIcon = TryLoadSprite("ui/ds_open_library", "ui/iconBook");
+                // v0.28.16：超能图鉴按钮改用基因图谱图标（iconGeneGraph）
+            Sprite openIcon = TryLoadSprite("ui/iconGeneGraph", "ui/ds_open_library", "ui/iconBook");
             // v0.28.15：调试面板改用原版游戏的设置图标（ui/icons/iconOptions），加载失败才回退自制图标
             Sprite debugIcon = null;
             try { debugIcon = SpriteTextureLoader.getSprite("ui/icons/iconOptions"); } catch (System.Exception) { }
