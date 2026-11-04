@@ -85,6 +85,14 @@ namespace Code.Combat.Fx
                 // v0.18.91：技能释放从单位身体中心爆开（脚底+0.17），原贴脚底/悬头顶
                 pos.y += 0.17f;
                 Color c = TierColor(tier);
+                // v0.28.24：漫画分镜语法——高阶/大伤害叠"白闪 + 集中线 + 强调记号"
+                try
+                {
+                    if (tier >= 9) CombatFxManga.Emphasis(pos, c, tier);
+                    if (tier >= 11) CombatFxManga.PanelFlash(pos, c, tier);
+                    CombatFxManga.Sparkle(pos, c, tier);
+                }
+                catch (System.Exception) { }
             // v0.28.0：基因原素路线——纹路 + 元素残留
                 // 中心光斑（快速收缩；px=0.08×帧宽21→1.68×size，目标 1.6→0.6 世界单位，v0.26.18 ×2）
                 CombatFxCore.Spawn(CombatFxArt.Burst, pos, 0.08f, 0.25f, FxLayer.Over, 30)
@@ -251,6 +259,7 @@ namespace Code.Combat.Fx
         /// </summary>
         public static void DashStrike(Actor attacker, Vector2 targetPos)
         {
+            try { CombatFxManga.Swoosh(AnchorOf(attacker, attacker.current_position), targetPos, TierColor(CultivationData.GetRealmTier(attacker))); } catch (System.Exception) { }
             try
             {
                 EnsureArt();

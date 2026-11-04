@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.23**
+- 当前版本：**v0.28.24**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,28 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.24（2026-11-04）— 漫画/动画分镜语法：白闪·集中线·强调记号·キラ·空气刃
+
+对标漫画分镜与动画作画的四种"语法"，全部程序化、无新贴图：
+
+**① `PanelFlash`（漫画式冲击）**
+- 命中点一帧级**白闪**（0.07s）+ 一圈**放射集中线**（8~18 条，随境界增加，拉长淡出）+ **双层冲击环**（内层快、外层慢）
+- 触发：11 阶以上技能/重击
+
+**② `Emphasis`（拟声词块）**
+- 锯齿主笔（`Zap`）+ 横切刃光（`Slash`）+ 星芒点，叠出漫画拟音区那种"シャ/ギャ"的强调形状（不依赖字体）
+- 触发：9 阶以上
+
+**③ `Sparkle`（キラ）**
+- 施法前在单位周围生成 3~7 颗缓慢上浮的星芒，带自旋与缩放衰减——动画里的"蓄力发光"
+
+**④ `Swoosh`（空气刃）**
+- 冲刺/位移时沿运动方向拉长的白色刃状拖尾，数量按位移距离自动 2~8 条
+
+接入点：`SpellBurst`（白闪/强调/星芒）、`DashStrike`（空气刃）；其余招式后续按需挂。
+
+`release.sh` 已默认跳过编译（省时省 token）。
+
 ### v0.28.23（2026-11-04）— 飞行单位出手/命中特效抬到滞空高度
 
 - 之前飞行单位的剑弧、残影、技能爆点、弹道起点都用 `current_position`（地面坐标），单位本体被渲染在 `position_height` 高度 → 看起来"从虚空出手"
