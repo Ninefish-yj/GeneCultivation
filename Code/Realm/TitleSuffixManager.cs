@@ -179,14 +179,15 @@ namespace Code.Realm
                 // 境界后缀
                 string realmSuffix = Code.Core.GeneCultivationConfig.EnableTitleSuffix ? GetRealmSuffix(tier) : "";
 
-                // 组合展示名：基因称号 - 本名-境界后缀
-                string result = baseName;
-                // v0.26.56：本名本身已经等于称号（例如旧档把神名写成了名字）时不再重复前置
+                // v0.28.49：境界与称号统一为"前置标签"，格式：[称号 · 境界] - 本名
+                // （原来是"本名-境界后缀"，容易被别的模组把境界当成名字的一部分）
+                System.Collections.Generic.List<string> tags = new System.Collections.Generic.List<string>(2);
                 bool titleAlreadyInName = !string.IsNullOrEmpty(geneTitle) &&
                     (baseName == geneTitle || baseName.StartsWith(geneTitle + " - ", StringComparison.Ordinal));
-                if (!string.IsNullOrEmpty(geneTitle) && !titleAlreadyInName) result = geneTitle + " - " + result;
-                if (!string.IsNullOrEmpty(realmSuffix)) result = result + "-" + realmSuffix;
-                return result;
+                if (!string.IsNullOrEmpty(geneTitle) && !titleAlreadyInName) tags.Add(geneTitle);
+                if (!string.IsNullOrEmpty(realmSuffix)) tags.Add(realmSuffix);
+                if (tags.Count == 0) return baseName;
+                return string.Join(" · ", tags.ToArray()) + " - " + baseName;
             }
             catch { return data.name; }
         }
@@ -318,12 +319,19 @@ namespace Code.Realm
                 }
             }
 
-            // 2. 剥掉开头的"基因称号 - "（称号不含空格且长度≤10）
-            int sepIndex = result.IndexOf(" - ");
+            // 2. 剥掉开头的标签前缀（v0.28.49：可能是"称号 · 境界"或单个标签）
+            int sepIndex = result.IndexOf(" - ", StringComparison.Ordinal);
             if (sepIndex > 0 && sepIndex < result.Length - 3)
             {
                 string prefix = result.Substring(0, sepIndex);
-                if (!string.IsNullOrEmpty(prefix) && prefix.Length <= 10 && !prefix.Contains(" "))
+                bool isTierTag = false;
+                for (int t = 1; t <= 13; t++)
+                {
+                    string tierName = UILocalization.GetTierName(t);
+                    if (string.IsNullOrEmpty(tierName)) continue;
+                    if (prefix == tierName || prefix.EndsWith(" · " + tierName, StringComparison.Ordinal)) { isTierTag = true; break; }
+                }
+                if (!string.IsNullOrEmpty(prefix) && (isTierTag || (prefix.Length <= 20 && !prefix.Contains(" - "))))
                 {
                     result = result.Substring(sepIndex + 3).Trim();
                 }

@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.48**
+- 当前版本：**v0.28.49**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,23 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.49（2026-11-04）— 境界改成「和称号一样的前置标签」
+
+**显示格式**
+| 之前 | 现在 |
+|---|---|
+| `神名 - 本名-超神级`（境界挂在名字尾巴上） | `神名 · 超神级 - 本名`（称号与境界都是前置标签） |
+| 无称号：`本名-真神级` | 无称号：`真神级 - 本名` |
+
+理由：后缀写在名字里时，别的模组读 `getName()` 会把"超神级"当成名字的一部分（之前多次被外部模组污染就是这个原因）。
+
+**兼容处理**
+- `StripOurDecorations` 增加新格式识别：剥掉 `[称号 · 境界] - ` 前缀（含仅境界标签的情况）
+- 旧后缀格式（`本名-境界名`）仍会先被剥离，老存档不会叠加
+- 开关仍是同一个「启用称号/境界装饰」，关掉后展示名回到纯本名
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.48（2026-11-04）— 13 阶 13 种地面法阵（结构完全不同）
 
 **问题**：之前地面法阵是"同一张图按阶缩放"，看起来当然一样。
