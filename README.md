@@ -1,11 +1,11 @@
 # 基因修炼（Gene Cultivation）
 
-WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因序列 + 398超能 + 9档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
+WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素基因（22 本质 × 13 机制）+ 398 超能 + 14 大系 + 9 档品质 + 神名系统 + 圣所跨存档 + 维度空间 + 大场面战斗体系**，超能能量/失控指数/基因图谱驱动沙盒自主演化，至高者可跨存档互通。
 
-An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 56 gene sequences + 398 superpowers + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
+An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.11**
+- 当前版本：**v0.28.12**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,11 +32,36 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
-### v0.28.11（2026-11-04）— 神力栏按钮图标风格统一
+### v0.28.12（2026-11-04）— mod.json / README 描述与实物对齐
 
-- 统一神力栏 5 个按钮图标为《超能协定》法典图标同款复古风格（深棕底+金色饰条+金色菱形徽记，像素质感，128×128）
-- 更新：神力栏 tab 本体、超能图鉴（打开书+金色DNA）、调试面板（金色齿轮）、维度空间（金色菱形晶核）、排行榜（金色奖杯）
-- 新增排行榜按钮专属图标 `ds_rank_icon.png`（此前缺失，回退到通用书图标）
+- **修正过时数字**：README 开头的「56 基因序列」是超能原素重构（v0.26.0）之前的旧说法，实际为 **35 原素基因 = 22 本质 + 13 机制**；同时补齐「14 大系」「9 档品质」
+- **mod.json 描述重写**（中英双语），按当前实物列出 9 条卖点：
+  1. 398 超能 · 14 大系 · 品质 F~SSS 共 9 档
+  2. 35 原素基因（22 本质 × 13 机制）承载原版染色体，与原版基因混合遗传
+  3. 13 阶位阶压制 + 能量抵伤 + 登神神名与加冕记录
+  4. 跨存档圣所 + 神系回归池（超神陨落自动归位）
+  5. **维度增益空间**（纳入即生效，不切地图）——替换旧的「独立维度空间」表述
+  6. 标签化专属战斗演出 + 高境界地形破坏
+  7. 全程序化特效、七层打击感
+  8. 11 阶起飞行、免疫溺水与岩浆、静默抬升脚下水面岩浆为陆地
+  9. 界面字号缩放 + 手机竖屏布局
+- 版本号统一到 **0.28.12**（README 当前版本行 / mod.json）
+- dotnet build：0 错误
+### v0.28.11（2026-11-04）— mod.json / README 描述与实物对齐
+
+- **修正过时数字**：README 开头的「56 基因序列」是超能原素重构（v0.26.0）之前的旧说法，实际为 **35 原素基因 = 22 本质 + 13 机制**；同时补齐「14 大系」「9 档品质」
+- **mod.json 描述重写**（中英双语），按当前实物列出 9 条卖点：
+  1. 398 超能 · 14 大系 · 品质 F~SSS 共 9 档
+  2. 35 原素基因（22 本质 × 13 机制）承载原版染色体，与原版基因混合遗传
+  3. 13 阶位阶压制 + 能量抵伤 + 登神神名与加冕记录
+  4. 跨存档圣所 + 神系回归池（超神陨落自动归位）
+  5. **维度增益空间**（纳入即生效，不切地图）——替换旧的「独立维度空间」表述
+  6. 标签化专属战斗演出 + 高境界地形破坏
+  7. 全程序化特效、七层打击感
+  8. 11 阶起飞行、免疫溺水与岩浆、静默抬升脚下水面岩浆为陆地
+  9. 界面字号缩放 + 手机竖屏布局
+- 版本号统一到 **0.28.11**（README 当前版本行 / mod.json）
+- dotnet build：0 错误
 ### v0.28.10（2026-11-04）— 修复《超能协定》截断
 
 - **根因**：v0.28.5 把"窗口随字号放大"的代码写进了**拖拽分支**（`if (MouseDrag)` 里），正常打开时根本不执行；而 v0.28.3 又让正文字号 `ScaleFont(15)` 变大 → 780×540 的书页装不下放大后的字 → 每页文字被截断
@@ -45,7 +70,6 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
   - 正文字号再受**单页可用宽**约束：`_fontSize ≤ pageW / 17`，避免大字塞爆页面
   - 恢复被 v0.28.3 误删的 `DSUIScroll.CloseAll()` 调用
 - dotnet build：0 错误
-
 ### v0.28.9（2026-11-04）— 修复排行榜页签被裁 / 表头压内容
 
 - **页签被裁**：页签行用 `_windowRect.width - 16f` 算总宽，但实际绘制区是内容区（更窄），第三个页签「最稳固」被切掉 → 改为按内容区宽度 `_windowRect.width - 32f` 均分
