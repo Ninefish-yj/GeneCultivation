@@ -564,6 +564,11 @@ namespace Code.Combat.Fx
                 EnsureArt();
                 if (!CanFull(pos)) return;
                 if (radius < 0.5f) radius = 0.5f;
+            // v0.28.2：法阵强度（0=关 1=弱 2=标准）；弱档整体缩小 + 更淡，且视觉半径封顶 14 格防糊屏
+            float circleStrength = Code.Core.GeneCultivationConfig.MagicCircleStrength;
+            if (circleStrength <= 0.01f) return;
+            if (radius > 14f) radius = 14f;
+            float alpha = circleStrength >= 1.5f ? 1f : 0.55f;
                 // 中心光斑（快速扩散淡出；v0.26.18 ×2）
                 CombatFxCore.Spawn(CombatFxArt.Burst, pos, 0.08f, 0.5f, FxLayer.Behind, 3)
                     .Color(new Color(c.r, c.g, c.b, 0.4f), new Color(c.r, c.g, c.b, 0f))
@@ -577,11 +582,26 @@ namespace Code.Combat.Fx
                 {
                     var ring = CombatFxCore.Spawn(CombatFxArt.RuneRing, pos, 0.09f, 0.65f, FxLayer.Over, 26);
                     if (ring == null) continue;
-                    ring.Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(radius * 0.44f, radius * 0.52f);
+                    ring.Color(new Color(c.r, c.g, c.b, 0.55f * alpha), new Color(c.r, c.g, c.b, 0f))
+                    .Sized(radius * (circleStrength >= 1.5f ? 0.44f : 0.36f), radius * (circleStrength >= 1.5f ? 0.52f : 0.42f));
                     ring.Rot = w * 15f;
                     ring.Spin = 30f;
                 }
-                // 圆周 4 根光柱（Blade 竖条，半透明；v0.26.18 外移+加粗 ×2）
+                // v0.28.2 环上粒子：把"实心大圆"改成"细环 + 沿环流动的粒子"，减少挡视野
+            int ringMotes = circleStrength >= 1.5f ? 12 : 8;
+            for (int i = 0; i < ringMotes; i++)
+            {
+                float a = (Mathf.PI * 2f / ringMotes) * i;
+                Vector2 start = pos + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius * 0.45f;
+                Vector2 tangent = new Vector2(-Mathf.Sin(a), Mathf.Cos(a));
+                var mote = CombatFxCore.Spawn(CombatFxArt.Sparks[UnityEngine.Random.Range(0, CombatFxArt.Sparks.Length)],
+                    start, 0.1f, 0.5f + UnityEngine.Random.Range(0f, 0.2f), FxLayer.Over, 28);
+                if (mote == null) continue;
+                mote.Color(new Color(c.r, c.g, c.b, 0.85f), new Color(c.r, c.g, c.b, 0f))
+                    .Sized(0.05f * alpha, 0.02f)
+                    .Moving(tangent * (2.2f + radius * 0.12f), 0f, 2.5f, 0f);
+            }
+            // 圆周 4 根光柱（Blade 竖条，半透明；v0.26.18 外移+加粗 ×2）
                 for (int i = 0; i < 4; i++)
                 {
                     float a = 45f + i * 90f;

@@ -5,8 +5,27 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 56 gene sequences + 398 superpowers + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.1**
+- 当前版本：**v0.28.2**
 
+### v0.28.2（2026-11-04）— 法阵瘦身：细环 + 环上粒子 + 强度设置
+
+**问题**：11 阶+ 常驻法阵是体型 2.2 倍、多个高阶同屏就是一圈圈叠在画面中心；领域/AOE 的法阵半径最大到 24 格，打架时挡观赏性。
+
+**改动**
+1. 新增配置 **法阵强度**（`MagicCircleStrength`，0=关闭 / 1=弱（默认）/ 2=标准）
+2. 常驻法阵（11 阶+ 背后那个）：
+   - 默认缩小到 **体型 1.4 倍**（原来 2.2 倍），透明度 0.15 → **0.09**
+   - 外环缩放 1.25 → 1.05
+   - 强度设 0 时整块不生成
+3. `DomainCircle`（领域/招式/技能 AOE）：
+   - **视觉半径封顶 14 格**（伤害范围不变，只是不再一个大圆盖满屏）
+   - 弱档下符文环缩到 0.36–0.42，光柱变细变淡
+   - 新增 **环上粒子**：8（弱）/12（标准）颗沿圆周切向流动的微光，替代"厚环"的压迫感
+4. 新增 cz/en 文案：`法阵强度` / `0=关闭 1=弱（推荐）2=标准；越强越挡战斗视野`
+
+**注意**：以上只改"看起来多大/多亮"，不改任何伤害、范围、判定。
+
+- dotnet build：0 错误
 ### v0.28.1（2026-11-03）— 清理"世界切换"残留引用
 
 - 删除 `CombatFxFramePatch` 里对 `DimensionWorldManager.TickPendingSave` 的遗留调用（该函数已空实现）

@@ -67,6 +67,9 @@ namespace Code.Core
         /// <summary>v0.26.82：我们打出的岩浆多少年后自然冷却回陆地（0 = 不冷却）</summary>
         public static float LavaCoolYears = 2f;
 
+        /// <summary>v0.28.2：法阵强度 0=关闭 1=弱（默认）2=标准</summary>
+        public static float MagicCircleStrength = 1f;
+
         /// <summary>v0.26.106：超神（13 阶）诞生时自动移入圣所（关闭则需手动移入）</summary>
         public static bool AutoSanctuaryOnOvergod = true;
 
@@ -236,6 +239,12 @@ namespace Code.Core
         public static void EnableEnergyAbsorbCallBack(bool newValue)
         {
             EnableEnergyAbsorb = newValue;
+        }
+
+        /// <summary>法阵强度回调（v0.28.2）</summary>
+        public static void MagicCircleStrengthCallBack(float newValue)
+        {
+            MagicCircleStrength = Mathf.Clamp(newValue, 0f, 2f);
         }
 
         public static void LavaCoolYearsCallBack(float newValue)

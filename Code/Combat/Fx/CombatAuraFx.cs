@@ -114,14 +114,15 @@ namespace Code.Combat.Fx
             try
             {
                 int tier = Code.Data.CultivationData.GetRealmTier(actor);
-                if (tier < 11) return;
+                float strength = Code.Core.GeneCultivationConfig.MagicCircleStrength;   // v0.28.2
+                if (tier < 11 || strength <= 0.01f) return;
                 Color c = colorOverride.HasValue ? colorOverride.Value :
                     tier >= 13 ? new Color(0.85f, 0.65f, 1f)
                     : tier >= 12 ? new Color(0.70f, 0.90f, 1f)
                     : new Color(1f, 0.85f, 0.30f);
                 var war = Code.Combat.Fx.CombatFxGlyphs.Get("art_glyph_wararray");
                 if (war == null) return;
-                float warScale = scale * 2.2f;    // 法阵比单位大 2.2 倍
+                float warScale = scale * (strength >= 1.5f ? 2.2f : 1.4f);   // v0.28.2：弱档 1.4×，标准 2.2×
                 var arr = CombatFxCore.Spawn(war, pos, 1f / 128f, 9999f, FxLayer.Behind, 6);
                 if (arr != null)
                 {
@@ -129,7 +130,7 @@ namespace Code.Combat.Fx
                     arr.FollowActor = actor;
                     arr.FollowOffset = new Vector2(0f, 0.1f * scale);
                     arr.Sized(warScale, warScale);
-                    arr.Color(c, new Color(c.r, c.g, c.b, 0.15f));
+                    arr.Color(c, new Color(c.r, c.g, c.b, strength >= 1.5f ? 0.15f : 0.09f));   // v0.28.2：弱档更淡
                     arr.Spin = 12f;                        // 缓转
                 }
                 var outer = CombatFxCore.Spawn(CombatFxArt.Rings[2], pos, 0.12f, 9999f, FxLayer.Ground, 10);
@@ -138,7 +139,7 @@ namespace Code.Combat.Fx
                     outer.Loop = true;
                     outer.FollowActor = actor;
                     outer.FollowOffset = new Vector2(0f, 0.1f * scale);
-                    outer.Sized(warScale * 1.25f, warScale * 1.25f);
+                    outer.Sized(warScale * (strength >= 1.5f ? 1.25f : 1.05f), warScale * (strength >= 1.5f ? 1.25f : 1.05f));
                     outer.Color(c, new Color(c.r, c.g, c.b, 0f));
                     outer.Spin = -22f;                     // 反旋
                 }

@@ -3147,5 +3147,7 @@
   "pact_cover_sub": "Preface",
   "pact_page_cover": "Cover",
   "pact_support_title": "Thank You for Your Support",
-  "pact_support_note": "If this mod brings you joy, feel free to scan the QR code to support the author. Thank you!"
+  "pact_support_note": "If this mod brings you joy, feel free to scan the QR code to support the author. Thank you!",
+  "MagicCircleStrength": "Magic circle intensity",
+  "MagicCircleStrength Description": "0=off 1=weak (recommended) 2=standard; higher blocks more combat view."
 }

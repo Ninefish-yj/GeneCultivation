@@ -3147,5 +3147,7 @@
   "pact_cover_sub": "序言",
   "pact_page_cover": "封面",
   "pact_support_title": "感谢支持",
-  "pact_support_note": "如果这个模组给你带来了乐趣，欢迎扫码支持作者，谢谢！"
+  "pact_support_note": "如果这个模组给你带来了乐趣，欢迎扫码支持作者，谢谢！",
+  "MagicCircleStrength": "法阵强度",
+  "MagicCircleStrength Description": "0=关闭 1=弱（推荐）2=标准；越强越挡战斗视野"
 }

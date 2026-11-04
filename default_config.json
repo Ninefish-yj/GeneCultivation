@@ -167,6 +167,14 @@
       "Callback": "GeneCultivationConfig:LavaCoolYearsCallBack"
     },
     {
+      "Id": "MagicCircleStrength",
+      "Type": "SLIDER",
+      "FloatVal": 1.0,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 2.0,
+      "Callback": "GeneCultivationConfig:MagicCircleStrengthCallBack"
+    },
+    {
       "Id": "AutoSanctuaryOnOvergod",
       "Type": "SWITCH",
       "BoolVal": true,
