@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.27**
+- 当前版本：**v0.28.28**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,13 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.28（2026-11-04）— 补 `pact_back_title`（封底页标题）
+
+- 日志 `LocalizedTextManager: missing text: pact_back_title`：《超能协定》封底页标题键在中英文表里都缺
+- 已补：cz「封底」/ en「Back Cover」
+- 顺带全量扫描：**585 个** `UILocalization.Get` 静态键，缺失数 **0**
+- dotnet build：未改代码，未编译
+
 ### v0.28.27（2026-11-04）— 法阵改线稿：细环 + 刻度 + 六芒星，不再是实心色带
 
 **原因**：`RuneRingBaseAt` 用「半径 0.82r~0.94r 的整圈色带」画环（0.55 不透明度），法阵放大到十几格后这条带子约 1.7 格宽 → 看起来是一圈**实心厚环**，内部也没有真正的线稿图案。
