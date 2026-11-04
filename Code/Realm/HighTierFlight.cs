@@ -89,6 +89,18 @@ namespace Code.Realm
             try
             {
                 if (pActor == null || !pActor.isAlive()) return;
+                // v0.28.6：不要"永远在飞"——着火/站在液体/在维度空间外无战斗时解除飞行，让单位能落地、入水去灭火
+                bool shouldLand = false;
+                try
+                {
+                    if (pActor.hasStatus("burning") || pActor.hasStatus("on_fire")) shouldLand = true;
+                    if (World.world != null)
+                    {
+                        var t = World.world.GetTileSimple((int)pActor.current_position.x, (int)pActor.current_position.y);
+                        if (t != null && t.Type != null && t.Type.liquid) shouldLand = true;
+                    }
+                }
+                catch (System.Exception) { }
                 if (CultivationData.GetRealmTier(pActor) < FLIGHT_MIN_TIER) return;
                 if (!_setFlyingSearched)
                 {
@@ -97,7 +109,7 @@ namespace Code.Realm
                         BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
                 }
                 if (_setFlying == null) return;
-                _setFlying.Invoke(pActor, new object[] { true });
+                _setFlying.Invoke(pActor, new object[] { !shouldLand });   // v0.28.6：需要落地时解除飞行
             }
             catch (System.Exception e)
             {

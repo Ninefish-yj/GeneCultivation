@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 56 gene sequences + 398 superpowers + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.5**
+- 当前版本：**v0.28.6**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,23 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.6（2026-11-04）— 回退三处表现层改动：特效多样性、命中时机、飞行
+
+**① 打架特效都一样、没有打击感**
+- 原因：v0.28.0 我在 `AbilityFx` 与 `SpellBurst` 里**无条件**调用 `ElementTraceFx.OnHit`，导致每次命中都盖一层"元素纹路 + 地面残留"，把所有超能各自的专属演出压成同一个观感
+- 修复：撤掉这两处无条件钩子，恢复"每个超能按自己的形态/配色演出"（新增模块保留，但不再覆盖）
+
+**② 朝这边打，那边被攻击**
+- 原因：v0.28.0 把击停从"整帧冻结"改成"交替跳帧（半速）"，动画比伤害判定慢半拍，看起来像打错了目标
+- 修复：恢复整帧冻结 `Skipped = CombatFxHitStop.Active || CombatFxCinema.SkipFrame()`
+
+**③ 永远在飞、着火无法入水**
+- 原因：`EnsureFlying` 每年强制 `setFlying(true)`，且飞行状态不会自行解除
+- 修复：
+  - 取消年度强制起飞（只在突破时设置）
+  - `EnsureFlying` 增加"该落地"判定：**着火/站在液体上**时改为 `setFlying(false)`，单位可落地、可入水灭火
+
+- dotnet build：0 错误
 ### v0.28.5（2026-11-04）— 修复《超能协定》被 v0.28.3 破坏的布局
 
 - **原因**：v0.28.3 给超能协定加字号缩放时，把 `GUILayout.BeginArea(contentRect);` 这一行**替换成了缩放代码**，导致整本书的内容被画到屏幕原点、双页/翻页/目录全部错位（`EndArea` 还在，进一步错位）

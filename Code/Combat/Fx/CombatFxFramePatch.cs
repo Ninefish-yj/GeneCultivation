@@ -26,7 +26,7 @@ namespace Code.Combat.Fx
             try
             {
                 // v0.28.0：不再"世界冻结"，改成**交替跳帧**的慢速余韵（跳一半 = 半速），保留电影化独占
-                Skipped = CombatFxCinema.SkipFrame() || (CombatFxHitStop.Active && (Time.frameCount % 2 == 0));
+                Skipped = CombatFxHitStop.Active || CombatFxCinema.SkipFrame();   // v0.28.6：恢复整帧冻结（交替跳帧会让动画与伤害错位）
                 return !Skipped;
             }
             catch

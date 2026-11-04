@@ -68,7 +68,6 @@ namespace Code.Combat.Fx
                 // v0.18.91：技能释放从单位身体中心爆开（脚底+0.17），原贴脚底/悬头顶
                 pos.y += 0.17f;
                 Color c = TierColor(tier);
-            try { ElementTraceFx.OnHit(actor, pos, tier); } catch (Exception) { }
             // v0.28.0：基因原素路线——纹路 + 元素残留
                 // 中心光斑（快速收缩；px=0.08×帧宽21→1.68×size，目标 1.6→0.6 世界单位，v0.26.18 ×2）
                 CombatFxCore.Spawn(CombatFxArt.Burst, pos, 0.08f, 0.25f, FxLayer.Over, 30)

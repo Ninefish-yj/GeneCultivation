@@ -455,7 +455,7 @@ namespace Code.Core
         private static void SettleSingleCultivator(Actor actor)
         {
             // v0.26.116：11 阶+ 年度兜底——保持飞行、清掉溺水/燃烧状态
-            try { Code.Realm.HighTierFlight.EnsureFlying(actor); } catch (Exception) { }
+            // v0.28.6：不再每年强制起飞（会造成"永远在飞"）；飞行只在突破时设置
             try { Code.Realm.HighTierFlight.ClearEnvironmentStatuses(actor); } catch (Exception) { }
             // v0.26.129：11 阶+ 年度主动造陆（站在水/岩浆上，或身处维度空间时）
             try
