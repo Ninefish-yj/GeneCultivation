@@ -184,6 +184,21 @@ namespace Code.Combat.Fx
                         .Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * spd, UnityEngine.Random.Range(1f, 3f), 1.5f, 0f);
                 }
                 // 大伤害追加碎石 + 击停（px=0.09×帧宽11→0.99×size，目标 1.0→0.56，v0.26.18 ×2）
+                // v0.28.25：漫画/动画分镜——冲击帧（白闪 + 单位白剪影）+ 保持帧后再炸
+                try
+                {
+                    int vTier = Code.Data.CultivationData.GetRealmTier(victim);
+                    if (damage >= 2500f || vTier >= 11)
+                    {
+                        ImpactFrame(victim, pos, vTier);
+                        CombatFxManga.PanelFlash(pos, c, vTier);
+                    }
+                    else if (damage >= 600f)
+                    {
+                        ImpactFrame(victim, pos, vTier);
+                    }
+                }
+                catch (System.Exception) { }
                 if (damage >= 800f)
                 {
                     for (int i = 0; i < 3 + (int)(scale * 3f); i++)
@@ -259,7 +274,7 @@ namespace Code.Combat.Fx
         /// </summary>
         public static void DashStrike(Actor attacker, Vector2 targetPos)
         {
-            try { CombatFxManga.Swoosh(AnchorOf(attacker, attacker.current_position), targetPos, TierColor(CultivationData.GetRealmTier(attacker))); } catch (System.Exception) { }
+            try { CombatFxManga.Swoosh(AnchorOf(attacker, attacker.current_position), targetPos, TierColor(Code.Data.CultivationData.GetRealmTier(attacker))); } catch (System.Exception) { }
             try
             {
                 EnsureArt();
@@ -318,6 +333,64 @@ namespace Code.Combat.Fx
                 return s;
             }
             catch { return null; }
+        }
+
+        /// <summary>v0.28.25：动画"冲击帧"——全屏感白闪 + 命中者白色剪影，1~2 帧后消失（漫画分镜的定格）</summary>
+        public static void ImpactFrame(Actor a, Vector2 pos, int tier)
+        {
+            try
+            {
+                if (!CanFull(pos)) return;
+                EnsureArt();
+                int t = Mathf.Clamp(tier, 1, 13);
+                // 1) 白闪（盖住命中点，短促）
+                var flash = CombatFxCore.Spawn(CombatFxArt.White, pos, 0.5f, 0.06f, FxLayer.Top, 99);
+                if (flash != null)
+                    flash.Color(new Color(1f, 1f, 1f, 0.55f), new Color(1f, 1f, 1f, 0f))
+                        .Sized(5f + t * 0.35f, 9f + t * 0.5f);
+                // 2) 单位白剪影（反色冲击帧的灵魂）
+                Sprite s = UnitSprite(a);
+                if (s != null && a != null && a.asset != null)
+                {
+                    float ppu = s.pixelsPerUnit > 1f ? s.pixelsPerUnit : 100f;
+                    float scale = Mathf.Max(0.3f, (float)a.asset.actor_size / 13f);
+                    var sil = CombatFxCore.Spawn(s, pos + new Vector2(0f, 0.17f), 1f / ppu, 0.08f, FxLayer.Top, 98);
+                    if (sil != null)
+                    {
+                        sil.Color(Color.white, new Color(1f, 1f, 1f, 0f));
+                        sil.Sized(scale * 1.15f, scale * 0.95f);
+                    }
+                }
+            }
+            catch (Exception) { }
+        }
+
+        /// <summary>v0.28.25：动画"smear 拖影"——位移路线上叠 2~3 个沿运动方向倾斜的本体残影</summary>
+        public static void Smear(Actor a, Vector2 from, Vector2 to, Color tint)
+        {
+            try
+            {
+                if (a == null || a.asset == null) return;
+                Vector2 d = to - from;
+                if (d.sqrMagnitude < 0.04f) return;
+                float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg - 90f;
+                Sprite s = UnitSprite(a);
+                if (s == null) return;
+                float ppu = s.pixelsPerUnit > 1f ? s.pixelsPerUnit : 100f;
+                float scale = Mathf.Max(0.3f, (float)a.asset.actor_size / 13f);
+                for (int i = 0; i < 3; i++)
+                {
+                    float k = 1f - i * 0.3f;
+                    Vector2 p = Vector2.Lerp(from, to, k);
+                    if (!CanFull(p)) continue;
+                    var p2 = CombatFxCore.Spawn(s, p + new Vector2(0f, 0.17f), 1f / ppu, 0.14f + 0.05f * i, FxLayer.Behind, 2);
+                    if (p2 == null) continue;
+                    p2.Rot = ang;
+                    p2.Color(new Color(tint.r, tint.g, tint.b, 0.45f * k), new Color(tint.r, tint.g, tint.b, 0f));
+                    p2.Sized(scale * (1f + 0.1f * i), scale * (0.85f));
+                }
+            }
+            catch (Exception) { }
         }
 
         /// <summary>单位剪影残影（借鉴战斗之神 Ghost/Afterimage）：单位当前精灵做半透明淡出幻影。

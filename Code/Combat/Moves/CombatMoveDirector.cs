@@ -180,6 +180,8 @@ namespace Code.Combat.Moves
                     {
                         // v0.27.26 演出链·突进：位移残影链 + 冲刺速度线（贴脸掠过的"残影+速度感"）
                         CombatFxDirector.AfterimageTrail(by, pos, targetPos, tier >= 6 ? 4 : 2, 0.55f, TierColor(tier));
+                        // v0.28.25：动画式 smear 拖影（沿运动方向倾斜的本体残影）
+                        try { CombatFxDirector.Smear(by, pos, targetPos, TierColor(tier)); } catch (Exception) { }
                         CombatFxDirector.SpeedLines(targetPos - dir * 0.4f, dir, tier >= 6 ? 8 : 4, 0.35f, TierColor(tier));
                         CombatFxDirector.DashStrike(by, targetPos);
                         RhythmExtra(move, () => CombatFxDirector.DashStrike(by, targetPos), pos, targetPos, by, tier);

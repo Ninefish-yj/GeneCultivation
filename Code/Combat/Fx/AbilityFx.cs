@@ -327,20 +327,6 @@ namespace Code.Combat.Fx
             catch (Exception) { return null; }
         }
 
-        // ============================================================
-        // 播放（超能级：投射物飞行/原地爆发 + 家族氛围 + 命中冲击环）
-        // attack=true：self=攻击者，other=目标——投射类特效从攻击者飞向目标并命中爆发；
-        //             非投射类直接在目标位置爆发 + 扩张冲击环。
-        // attack=false：self=防守者，特效绑定单位跟随（护盾/再生/祝福环绕演出）。
-        // 全部尺寸按目标单位体型缩放（actor_size/13，Human=1.0）。
-        // ============================================================
-        public static void PlayAbilityFx(Actor self, Actor other, PrototypeDef def, bool attack, bool force = false)
-        {
-            if (!Enabled || def == null || self == null) return;
-            // v0.26.111：表现层可降级——帧率低时按 PerfGovernor 档位少播/不播（数据层不受影响）
-            if (!force && !Code.Core.PerfGovernor.SpawnHitVfx) return;
-            if (!attack && !self.isAlive()) return;
-            Actor anchor = attack ? (other != null && other.isAlive() ? other : self) : self;
         /// <summary>v0.28.23：超能出手锚点——飞行单位抬到滞空高度，避免特效落在脚下地面</summary>
         private static Vector2 FlyAnchor(Actor a)
         {
@@ -358,6 +344,20 @@ namespace Code.Combat.Fx
             catch (System.Exception) { return Vector2.zero; }
         }
 
+        // ============================================================
+        // 播放（超能级：投射物飞行/原地爆发 + 家族氛围 + 命中冲击环）
+        // attack=true：self=攻击者，other=目标——投射类特效从攻击者飞向目标并命中爆发；
+        //             非投射类直接在目标位置爆发 + 扩张冲击环。
+        // attack=false：self=防守者，特效绑定单位跟随（护盾/再生/祝福环绕演出）。
+        // 全部尺寸按目标单位体型缩放（actor_size/13，Human=1.0）。
+        // ============================================================
+        public static void PlayAbilityFx(Actor self, Actor other, PrototypeDef def, bool attack, bool force = false)
+        {
+            if (!Enabled || def == null || self == null) return;
+            // v0.26.111：表现层可降级——帧率低时按 PerfGovernor 档位少播/不播（数据层不受影响）
+            if (!force && !Code.Core.PerfGovernor.SpawnHitVfx) return;
+            if (!attack && !self.isAlive()) return;
+            Actor anchor = attack ? (other != null && other.isAlive() ? other : self) : self;
             Vector2 pos = FlyAnchor(anchor);
             if (World.world == null || World.world.GetTileSimple((int)pos.x, (int)pos.y) == null) return;
             if (!force && UnityEngine.Random.value > 0.5f) return;   // 50% 出镜率
