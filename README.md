@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.21**
+- 当前版本：**v0.28.22**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,12 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.22（2026-11-04）— 修维度空间自动登记 NRE + 补 1~7 阶飞升结语文案
+
+- **崩溃**：日志 `[维度空间] 自动登记/排斥逻辑失败: Object reference not set`——`AutoEnterExitLogic` 在 `World.world/units/列表` 为空（世界卸载、切档瞬间）时直接遍历；现逐层判空，并对**每个单位单独 try/catch**，半销毁单位不再拖垮整轮登记
+- **缺文本**：`missing text: Divine_4_epilogue`——1~7 阶只有 `_name/_desc/_breakthrough`，缺飞升结语；已补齐 `Divine_1..7_epilogue`（中英各 7 条）
+- dotnet build：0 错误
+
 ### v0.28.21（2026-11-04）— 排行榜 / 超能协定 缩放不再截断
 
 **排行榜**

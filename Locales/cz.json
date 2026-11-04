@@ -3149,5 +3149,12 @@
   "pact_support_title": "感谢支持",
   "pact_support_note": "如果这个模组给你带来了乐趣，欢迎扫码支持作者，谢谢！",
   "MagicCircleStrength": "法阵强度",
-  "MagicCircleStrength Description": "0=关闭 1=弱（推荐）2=标准；越强越挡战斗视野"
+  "MagicCircleStrength Description": "0=关闭 1=弱（推荐）2=标准；越强越挡战斗视野",
+  "Divine_1_epilogue": "初觉醒者第一次看清自己的血脉，路还很长。",
+  "Divine_2_epilogue": "入门者开始懂得节律，力量不再是偶然。",
+  "Divine_3_epilogue": "精炼者把杂质炼去，锋芒初显。",
+  "Divine_4_epilogue": "蜕变者褪去旧壳，第一次感到“超能”是自己的。",
+  "Divine_5_epilogue": "掌控者不再被力量拖着走，而是牵着它走。",
+  "Divine_6_epilogue": "领域者让周身自成一方天地。",
+  "Divine_7_epilogue": "具现者把想象按进现实，质地分明。"
 }

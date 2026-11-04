@@ -3149,5 +3149,12 @@
   "pact_support_title": "Thank You for Your Support",
   "pact_support_note": "If this mod brings you joy, feel free to scan the QR code to support the author. Thank you!",
   "MagicCircleStrength": "Magic circle intensity",
-  "MagicCircleStrength Description": "0=off 1=weak (recommended) 2=standard; higher blocks more combat view."
+  "MagicCircleStrength Description": "0=off 1=weak (recommended) 2=standard; higher blocks more combat view.",
+  "Divine_1_epilogue": "The first awakening reveals the bloodline; the road is long.",
+  "Divine_2_epilogue": "The initiate learns rhythm; power is no longer accident.",
+  "Divine_3_epilogue": "The refiner burns away dross; the edge shows.",
+  "Divine_4_epilogue": "The transformed sheds the old shell and owns the power.",
+  "Divine_5_epilogue": "The controller leads the power instead of being dragged.",
+  "Divine_6_epilogue": "The domain-bearer carries a world around them.",
+  "Divine_7_epilogue": "The materializer presses imagination into matter."
 }

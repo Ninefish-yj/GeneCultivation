@@ -391,26 +391,32 @@ namespace Code.Dimension
                 }
 
                 // 2. 登记：遍历所有存活单位，11阶以上修炼中的自动登记为空间居民（不切图）
-                if (World.world.units == null || World.world.units.units_only_alive == null) return;
+                // v0.28.22：World.world / units 可能为 null（世界卸载、切档瞬间），逐项判空并对每个单位单独兜底
+                if (World.world == null || World.world.units == null) return;
+                var alive = World.world.units.units_only_alive;
+                if (alive == null) return;
 
-                foreach (Actor actor in World.world.units.units_only_alive)
+                for (int i = 0; i < alive.Count; i++)
                 {
-                    if (actor == null || !actor.isAlive()) continue;
-
-                    // 已经是空间居民，跳过
-                    if (CultivationData.IsInDimensionSpace(actor)) continue;
-
-                    int tier = CultivationData.GetRealmTier(actor);
-                    if (tier < 11) continue;
-
-                    // 修炼中 → 自动登记（进入空间时随行）
-                    bool shouldRegister = false;
-                    try { if (actor.hasTrait("ds_cultivating")) shouldRegister = true; } catch { }
-
-                    if (shouldRegister)
+                    Actor actor = null;
+                    try { actor = alive[i]; } catch (Exception) { continue; }
+                    if (actor == null) continue;
+                    try
                     {
-                        RegisterAsInhabitant(actor);
+                        if (!actor.isAlive()) continue;
+                        // 已经是空间居民，跳过
+                        if (CultivationData.IsInDimensionSpace(actor)) continue;
+
+                        int tier = CultivationData.GetRealmTier(actor);
+                        if (tier < 11) continue;
+
+                        // 修炼中 → 自动登记（进入空间时随行）
+                        bool shouldRegister = false;
+                        try { if (actor.hasTrait("ds_cultivating")) shouldRegister = true; } catch (Exception) { }
+
+                        if (shouldRegister) RegisterAsInhabitant(actor);
                     }
+                    catch (Exception) { }   // 单个单位半销毁时不影响其它单位
                 }
             }
             catch (Exception e)
