@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.32**
+- 当前版本：**v0.28.33**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,12 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.33（2026-11-04）— 常驻法阵彻底去掉外层圆环
+
+- `CombatAuraFx.SpawnBackArray` 里还有一层"外环"：`CombatFxArt.Rings[2]`（跟随单位、反向旋转、尺寸 1.05~1.25 倍）——这就是你仍看到的那圈
+- 已整段删除，只保留符文阵本体（`art_glyph_wararray`，且其 0.87R 外环在 v0.28.31 也已去掉）
+- dotnet build：0 错误（一次）
+
 ### v0.28.32（2026-11-04）— 原创「碎片风暴」效果
 
 **能力**：做到了视频里那类"群刃环绕 → 汇聚 → 爆散"的三段式结构，但**兵器换成碎片**。

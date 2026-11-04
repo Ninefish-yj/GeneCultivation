@@ -133,16 +133,7 @@ namespace Code.Combat.Fx
                     arr.Color(c, new Color(c.r, c.g, c.b, strength >= 1.5f ? 0.15f : 0.09f));   // v0.28.2：弱档更淡
                     arr.Spin = 12f;                        // 缓转
                 }
-                var outer = CombatFxCore.Spawn(CombatFxArt.Rings[2], pos, 0.12f, 9999f, FxLayer.Ground, 10);
-                if (outer != null)
-                {
-                    outer.Loop = true;
-                    outer.FollowActor = actor;
-                    outer.FollowOffset = new Vector2(0f, 0.1f * scale);
-                    outer.Sized(warScale * (strength >= 1.5f ? 1.25f : 1.05f), warScale * (strength >= 1.5f ? 1.25f : 1.05f));
-                    outer.Color(c, new Color(c.r, c.g, c.b, 0f));
-                    outer.Spin = -22f;                     // 反旋
-                }
+                // v0.28.33：删除常驻法阵的外层圆环（只保留符文阵本体）
             }
             catch (System.Exception dsEx)
             {
