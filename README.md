@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.28**
+- 当前版本：**v0.28.29**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,21 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.29（2026-11-04）— 高精度神圣法阵（256px 线稿）+ 外部贴图直插
+
+**目标**：向参考图（金色符环 + 八剑芒 + 闪电 + 核心菱光）靠拢。
+
+- 新增 `DivineCircleAt`（**256px 纯线稿生成**），分层结构：
+  1. 外双环 + 内双环（1.35px 细线）
+  2. **12 个方形符格**，每格内有 2~3 笔符纹（按格子索引固定，不闪烁）
+  3. **八剑芒**：0.30r~0.66r 的细长菱形，带中脊高光与横挡剑柄
+  4. 内**六芒星**（正反三角）
+  5. **3 条闪电折线**（坐标哈希稳定，不抖动）
+  6. 核心**菱光 + 中心亮点**
+- `DomainCircle` 改为**三层叠加**：外圈缓转、中层反旋、外层轴向拉伸，透明度分层（0.85 / 0.32 / 0.32）；并加 5 道环外金色电弧（`ToonBolt`）
+- **可直接贴图**：把参考图另存为 `GameResources/ui/fx_circle.png`，代码会自动改用该图（256px 归一化），效果即等于美术图本身
+- dotnet build：0 错误（一次）
+
 ### v0.28.28（2026-11-04）— 补 `pact_back_title`（封底页标题）
 
 - 日志 `LocalizedTextManager: missing text: pact_back_title`：《超能协定》封底页标题键在中英文表里都缺

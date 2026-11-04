@@ -143,6 +143,9 @@ namespace Code.Combat.Fx
         internal static Sprite MangaShatter;
         /// <summary>光束核心（纵向高能光柱 + 白核 + 两侧锯齿光翼，元气弹/光束大招）。</summary>
         internal static Sprite MangaBeam;
+        // v0.28.29：高精度神圣法阵（256px 线稿）+ 可选外部贴图（ui/fx_circle.png 优先）
+        internal static Sprite DivineCircle;
+        internal static Sprite CustomCircle;
 
         private static bool _ready;
 
@@ -336,6 +339,9 @@ namespace Code.Combat.Fx
                 MangaPunchStar = Make(96, 96, (x, y) => MangaPunchStarAt(x, y, 96, 96));
                 MangaShatter = Make(96, 96, (x, y) => MangaShatterAt(x, y, 96, 96));
                 MangaBeam = Make(64, 96, (x, y) => MangaBeamAt(x, y, 64, 96));
+                DivineCircle = Make(256, 256, (x, y) => DivineCircleAt(x, y, 256, 256));
+                // 若玩家放了 GameResources/ui/fx_circle.png，则整张法阵直接用该图（质量等同美术图）
+                try { CustomCircle = Code.UI.GeneIconCache.GetUiIcon("ui/fx_circle"); } catch (System.Exception) { CustomCircle = null; }
             }
             catch (Exception e)
             {
@@ -823,6 +829,107 @@ namespace Code.Combat.Fx
         private static float RuneRingBaseAt(int x, int y, int w, int h)
         {
             return RuneRingAt(x, y, w, h);
+        }
+        /// <summary>v0.28.29：高精度神圣法阵（256px 纯线稿）——外双符环 + 12 符格 + 八剑芒 + 内六芒星 + 闪电弧 + 核心菱光。
+        /// 结构全部按参考图的层次：环→符→剑→星→电→核，无实心填充。</summary>
+        private static float DivineCircleAt(int x, int y, int w, int h)
+        {
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float dx = x - cx, dy = y - cy;
+            float d = Mathf.Sqrt(dx * dx + dy * dy);
+            float r = (w - 1) * 0.5f;
+            float ang = Mathf.Atan2(dy, dx);
+            float lineW = 1.35f;
+            float a = 0f;
+
+            // 1) 外环 + 次外环（双线）
+            a = Mathf.Max(a, 1f - Mathf.Abs(d - r * 0.96f) / lineW);
+            a = Mathf.Max(a, (1f - Mathf.Abs(d - r * 0.90f) / (lineW * 0.85f)) * 0.9f);
+            // 2) 内环 + 内次环
+            a = Mathf.Max(a, (1f - Mathf.Abs(d - r * 0.72f) / lineW) * 0.95f);
+            a = Mathf.Max(a, (1f - Mathf.Abs(d - r * 0.66f) / (lineW * 0.8f)) * 0.8f);
+
+            // 3) 符格带（0.72r~0.90r）：12 个方框符，框内随机小笔画
+            if (d > r * 0.72f && d < r * 0.90f)
+            {
+                float step = Mathf.PI * 2f / 12f;
+                float k = (ang + Mathf.PI) / step;
+                int idx = Mathf.FloorToInt(k);
+                float kf = k - idx;
+                float mid = 0.5f;
+                float boxHalf = 0.20f;
+                if (Mathf.Abs(kf - mid) < boxHalf)
+                {
+                    float rad = (d - r * 0.72f) / (r * 0.18f);          // 0..1
+                    bool box = Mathf.Abs(kf - mid) > boxHalf - 0.035f || rad < 0.06f || rad > 0.94f;
+                    if (box) a = Mathf.Max(a, 0.9f);
+                    else
+                    {
+                        // 符内笔画：每格用 idx 决定 3 笔画中的两条
+                        int s1 = idx % 3, s2 = (idx + 1) % 3;
+                        bool stroke = false;
+                        if (s1 == 0) stroke |= Mathf.Abs(rad - 0.45f) < 0.06f;
+                        if (s1 == 1) stroke |= Mathf.Abs(rad - 0.65f) < 0.06f;
+                        if (s1 == 2) stroke |= Mathf.Abs(kf - mid) < 0.02f;
+                        if (s2 == 0) stroke |= Mathf.Abs(rad - 0.30f) < 0.05f && Mathf.Abs(kf - mid) > 0.07f;
+                        if (s2 == 1) stroke |= Mathf.Abs(rad - 0.78f) < 0.05f && Mathf.Abs(kf - mid) > 0.07f;
+                        if (s2 == 2) stroke |= Mathf.Abs(kf - mid - 0.09f) < 0.018f;
+                        if (stroke) a = Mathf.Max(a, 0.72f);
+                    }
+                }
+            }
+
+            // 4) 八剑芒（0.30r~0.66r 的细长菱形，带中脊线）
+            for (int i = 0; i < 8; i++)
+            {
+                float ba = Mathf.PI * 2f / 8f * i + Mathf.PI / 8f;
+                float ux = Mathf.Cos(ba), uy = Mathf.Sin(ba);
+                float along = dx * ux + dy * uy;              // 沿剑轴
+                float perp = Mathf.Abs(dx * -uy + dy * ux);   // 垂直剑轴
+                if (along < r * 0.16f || along > r * 0.68f) continue;
+                float t = (along - r * 0.16f) / (r * 0.52f);   // 0 根部 → 1 剑尖
+                float halfW = r * (0.055f * (1f - t) * (1f - t) + 0.004f);
+                if (perp < halfW) a = Mathf.Max(a, 0.95f);
+                if (perp < 0.55f && t > 0.05f) a = Mathf.Max(a, 1f);   // 中脊高光
+                // 剑柄横挡
+                if (Mathf.Abs(along - r * 0.19f) < 0.9f && perp < halfW * 3.2f) a = Mathf.Max(a, 0.9f);
+            }
+
+            // 5) 内六芒星（两枚三角，细线）
+            float R6 = r * 0.34f;
+            for (int tri = 0; tri < 2; tri++)
+            {
+                float off = tri == 0 ? Mathf.PI / 2f : Mathf.PI / 2f + Mathf.PI / 3f;
+                for (int i = 0; i < 3; i++)
+                {
+                    float a1 = off + i * Mathf.PI * 2f / 3f, a2 = off + (i + 1) * Mathf.PI * 2f / 3f;
+                    a = Mathf.Max(a, SegGlow(x, y, cx + Mathf.Cos(a1) * R6, cy + Mathf.Sin(a1) * R6,
+                                                   cx + Mathf.Cos(a2) * R6, cy + Mathf.Sin(a2) * R6, 0.9f) * 0.85f);
+                }
+            }
+
+            // 6) 闪电弧（环内随机折线，按坐标哈希稳定）
+            int seed = (x * 73856093) ^ (y * 19349663);
+            for (int arc = 0; arc < 3; arc++)
+            {
+                float baseAng = (arc * 2.1f) + (Mathf.Abs(seed) % 100) * 0.01f;
+                float prevX = cx + Mathf.Cos(baseAng) * r * 0.30f, prevY = cy + Mathf.Sin(baseAng) * r * 0.30f;
+                for (int seg = 1; seg <= 5; seg++)
+                {
+                    float rr = r * (0.30f + seg * 0.075f);
+                    float jitter = ((Mathf.Abs(seed >> (seg * 3)) % 100) / 100f - 0.5f) * 0.22f;
+                    float aa = baseAng + jitter;
+                    float nx2 = cx + Mathf.Cos(aa) * rr, ny2 = cy + Mathf.Sin(aa) * rr;
+                    a = Mathf.Max(a, SegGlow(x, y, prevX, prevY, nx2, ny2, 0.75f) * 0.8f);
+                    prevX = nx2; prevY = ny2;
+                }
+            }
+
+            // 7) 核心菱光 + 中心一点
+            float diamond = Mathf.Abs(dx) + Mathf.Abs(dy);
+            a = Mathf.Max(a, (1f - Mathf.Abs(diamond - r * 0.10f) / 1.2f) * 0.95f);
+            if (d < r * 0.028f) a = Mathf.Max(a, 1f);
+            return Mathf.Clamp01(a);
         }
         // ---- v0.27.13b 觉醒大场面图案函数（四层复合法阵 + 双层反旋光柱环）----
 

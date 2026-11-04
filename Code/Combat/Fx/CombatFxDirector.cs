@@ -694,15 +694,29 @@ namespace Code.Combat.Fx
                 CombatFxCore.Spawn(CombatFxArt.MangaFocusLines, pos, 0.08f, 0.5f, FxLayer.Behind, 4)
                     .Color(new Color(c.r, c.g, c.b, 0.25f), new Color(c.r, c.g, c.b, 0f))
                     .Sized(radius * 0.5f, radius * 0.6f);
-                // 符文环 2 波（旋转扩散；v0.26.18 环径 ×2 = 范围圈放大 1 倍）
-                for (int w = 0; w < 2; w++)
+                // v0.28.29：三层叠加法阵（外圈缓转 + 内层反旋 + 轴向拉伸），优先用外部贴图 ui/fx_circle.png
+                Sprite circleSprite = CombatFxArt.CustomCircle != null ? CombatFxArt.CustomCircle : CombatFxArt.DivineCircle;
+                float baseScale = radius * (circleStrength >= 1.5f ? 0.95f : 0.78f);
+                for (int layer = 0; layer < 3; layer++)
                 {
-                    var ring = CombatFxCore.Spawn(CombatFxArt.RuneRing, pos, 0.09f, 0.65f, FxLayer.Over, 26);
+                    var ring = CombatFxCore.Spawn(circleSprite, pos, 1f / 256f, 0.95f, layer == 0 ? FxLayer.Over : FxLayer.Ground, 26 - layer);
                     if (ring == null) continue;
-                    ring.Color(new Color(c.r, c.g, c.b, 0.55f * alpha), new Color(c.r, c.g, c.b, 0f))
-                    .Sized(radius * (circleStrength >= 1.5f ? 0.44f : 0.36f), radius * (circleStrength >= 1.5f ? 0.52f : 0.42f));
-                    ring.Rot = w * 15f;
-                    ring.Spin = 30f;
+                    float la = (layer == 0 ? 0.85f : 0.32f) * alpha;
+                    ring.Color(new Color(c.r, c.g, c.b, la), new Color(c.r, c.g, c.b, 0f));
+                    ring.Sized(baseScale * (1f + layer * 0.12f), baseScale * (1f + layer * 0.12f) * (1f - layer * 0.18f));
+                    ring.Rot = layer * 12f;
+                    ring.Spin = (layer == 1 ? -18f : 22f);
+                }
+                // 环外金色电弧（参考图效果）
+                for (int i = 0; i < 5; i++)
+                {
+                    float aa = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+                    Vector2 bp2 = pos + new Vector2(Mathf.Cos(aa), Mathf.Sin(aa)) * baseScale * 0.42f;
+                    var bolt = CombatFxCore.Spawn(CombatFxArt.ToonBolt, bp2, 0.09f, 0.26f, FxLayer.Top, 80);
+                    if (bolt == null) continue;
+                    bolt.Rot = aa * Mathf.Rad2Deg;
+                    bolt.Color(new Color(1f, 0.95f, 0.7f, 0.9f), new Color(c.r, c.g, c.b, 0f));
+                    bolt.Sized(baseScale * 0.30f, baseScale * 0.42f);
                 }
                 // v0.28.2 环上粒子：把"实心大圆"改成"细环 + 沿环流动的粒子"，减少挡视野
             int ringMotes = circleStrength >= 1.5f ? 12 : 8;
