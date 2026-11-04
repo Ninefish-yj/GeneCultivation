@@ -5,9 +5,34 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 56 gene sequences + 398 superpowers + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.3**
+- 当前版本：**v0.28.4**
 
-### v0.28.3（2026-11-04）— 排行榜 / 超能协定等面板补上字号缩放与尺寸自适应
+## 版权与素材来源（License & Credits）
+
+### 代码
+- 本模组源码以 **MIT** 许可发布，见仓库根目录 `LICENSE`。
+- 运行时依赖（Harmony / Newtonsoft.Json / UnityEngine）由 WorldBox 与 NeoModLoader 提供，**本模组不打包、不分发任何第三方 DLL、字体或音频文件**。
+- 鸣谢与版权：本仓库所有提交者共同持有代码版权；第三方 PR 的版权归其作者，合入即视为同意以 MIT 分发。
+
+### 美术素材
+本模组**不使用任何第三方素材包**，也不包含 WorldBox 原版美术资源，所有图形来源如下：
+
+| 目录 | 内容 | 来源 |
+|---|---|---|
+| `GameResources/trait` | 44 张特质图标 | 自制 / AI 生成后手工修整 |
+| `GameResources/ui/gene_icons` | 35 张原素基因图标（128×128） | 自制 / AI 生成后手工修整 |
+| `GameResources/ui/ability_icons` | 14 张技能图标 | 自制 |
+| `GameResources/ui/*.png` | 面板/页签/书本等 UI 图 | 自制 |
+| `GameResources/otherAssets` | 时代图标与背景 | 自制 / AI 生成 |
+| 特效 | 全部运行期程序化生成（`CombatFxArt` / `CombatFxGlyph` / `ElementTrace`） | **零贴图**，不依赖任何素材包 |
+
+### 文本
+- 神名、境界名、叙事文案均为本模组原创撰写；引用《诗经》《周易》等公有领域典故的部分不受版权限制。
+- 不包含其他模组的文本、数值表或配置。
+
+### 支持作者
+- 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+## v0.28.3（2026-11-04）— 排行榜 / 超能协定等面板补上字号缩放与尺寸自适应
 
 **问题**：维度空间与图鉴跟随「界面字号」设置，但排行榜、超能协定、调试面板、单位窗口、基因加成摘要仍是**写死 px 字号**，放大字号后文字不变、内容还被裁。
 
