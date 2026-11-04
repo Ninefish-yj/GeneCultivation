@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.53**
+- 当前版本：**v0.28.54**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,20 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.54（2026-11-05）— 回退称号/境界的排版（我擅自改的，已还原）
+
+**问题**：v0.28.49 我把境界从"后缀"改成"前置标签"（`称号 · 境界 - 本名`），这是我的自作主张，和原来的显示完全不一样；v0.28.51 又把称号改成按种子重建，导致**同一个单位显示出一个和存档里不一样的称号**。
+
+**回退**
+1. 排版恢复原样：`称号 - 本名-境界名`（称号前缀 + 境界后缀）
+2. 称号读取**优先用存档里存的文本**（和以前一模一样）；`seed` 只在没有文本时兜底
+3. 境界显示回到"按当前阶位取名"（`GetRealmSuffix(tier)`），不再依赖存档字段
+4. 保留的两处（不改变显示结果）：
+   - `getName` Postfix 的 `Priority.Last`（防止被别的模组覆盖）
+   - `ds_realm_label` 字段仍写入（给外部查询用，展示不再读它）
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.53（2026-11-05）— 修「虫族无法修炼」的真正原因
 
 **真因**：虫族的单位资产 id 是 **`Larva` / `Drone` / `Zergling` / `Ultralisk`**，

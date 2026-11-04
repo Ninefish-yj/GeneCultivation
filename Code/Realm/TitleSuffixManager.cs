@@ -214,17 +214,16 @@ namespace Code.Realm
                 string geneTitle = Code.Core.GeneCultivationConfig.EnableTitleSuffix ? GetDisplayTitle(actor) : "";
                 // 境界后缀
                 // v0.28.50：境界标签从存档字段读（与称号一致），不再每次从阶位重算
-            string realmSuffix = Code.Core.GeneCultivationConfig.EnableTitleSuffix ? GetStoredRealmLabel(actor) : "";
+                // v0.28.54：回退为"按阶位实时取名"（存储字段仅保留给外部查询，展示不再依赖它）
+                string realmSuffix = Code.Core.GeneCultivationConfig.EnableTitleSuffix ? GetRealmSuffix(tier) : "";
 
-                // v0.28.49：境界与称号统一为"前置标签"，格式：[称号 · 境界] - 本名
-                // （原来是"本名-境界后缀"，容易被别的模组把境界当成名字的一部分）
-                System.Collections.Generic.List<string> tags = new System.Collections.Generic.List<string>(2);
+                // v0.28.54：恢复原有排版——称号在前缀、境界在后缀（v0.28.49 的"前置标签"是我擅自改的，已回退）
+                string result = baseName;
                 bool titleAlreadyInName = !string.IsNullOrEmpty(geneTitle) &&
                     (baseName == geneTitle || baseName.StartsWith(geneTitle + " - ", StringComparison.Ordinal));
-                if (!string.IsNullOrEmpty(geneTitle) && !titleAlreadyInName) tags.Add(geneTitle);
-                if (!string.IsNullOrEmpty(realmSuffix)) tags.Add(realmSuffix);
-                if (tags.Count == 0) return baseName;
-                return string.Join(" · ", tags.ToArray()) + " - " + baseName;
+                if (!string.IsNullOrEmpty(geneTitle) && !titleAlreadyInName) result = geneTitle + " - " + result;
+                if (!string.IsNullOrEmpty(realmSuffix)) result = result + "-" + realmSuffix;
+                return result;
             }
             catch { return data.name; }
         }
@@ -281,22 +280,14 @@ namespace Code.Realm
                 // 即使有缓存，也要检查是否满足8阶解锁条件（防止旧缓存的称号在8阶前显示）
                 if (!HasElementTitleUnlocked(actor)) return "";
 
-                // v0.28.51：先看 seed（语言无关），再退回旧文本缓存（老存档）
-                string seedCached;
+                // v0.28.54：优先用存档里的称号文本（与以前完全一致）；seed 仅作为无文本时的重建兜底
+                string titleCached;
                 if (ActorDataAccessor.GetData(actor).custom_data_string != null &&
-                    ActorDataAccessor.GetData(actor).custom_data_string.TryGetValue(ELEMENT_TITLE_SEED_KEY, out seedCached) &&
-                    !string.IsNullOrEmpty(seedCached))
+                    ActorDataAccessor.GetData(actor).custom_data_string.TryGetValue(ELEMENT_TITLE_KEY, out titleCached) &&
+                    !string.IsNullOrEmpty(titleCached))
                 {
-                    string rendered = RenderTitleFromSeed(seedCached);
-                    if (!string.IsNullOrEmpty(rendered)) return rendered;
+                    return titleCached;
                 }
-                if (ActorDataAccessor.GetData(actor).custom_data_string != null &&
-                    ActorDataAccessor.GetData(actor).custom_data_string.TryGetValue(ELEMENT_TITLE_KEY, out string cached) &&
-                    !string.IsNullOrEmpty(cached))
-                {
-                    return cached; // 旧存档：已获得的名号终身保留
-                }
-
                 //  前缀称号解锁门槛：高境界（8阶干涉者）才拥有名号
                 if (!HasElementTitleUnlocked(actor)) return "";
 
