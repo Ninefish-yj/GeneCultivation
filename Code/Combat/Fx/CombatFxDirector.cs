@@ -87,7 +87,11 @@ namespace Code.Combat.Fx
                 // v0.28.26：按原素选动漫图元（火→火焰、冰→冰爆、雷→电弧），高阶追加光束                // v0.28.26：按原素选动漫图元（火→火焰、冰→冰爆、雷→电弧），高阶追加光束
                 try
                 {
-                    CombatFxManga.ElementBurst(pos, c, tier, ElementTraceFx.ElementId(actor));
+                    string elId = ElementTraceFx.ElementId(actor);
+                    // v0.28.38：地面先铺该原素的"血脉纹路"（纯线稿，Ground 层，不叠火焰）
+                    try { ElementSigilFx.Show(pos, elId, c, tier, 1.0f); } catch (System.Exception) { }
+                    // 元素爆点缩到主体内，避免遮挡
+                    CombatFxManga.ElementBurst(pos, c, tier, elId);
                     if (tier >= 12) CombatFxManga.Beam(pos, c, tier);
                 }
                 catch (System.Exception) { }
@@ -170,6 +174,10 @@ namespace Code.Combat.Fx
                 Color c = ElementTraceFx.ColorFor(victim, new Color(1f, 0.9f, 0.55f));
                 // v0.28.36：命中改走编排表（轻击/重击两套时序，全部淡入淡出）
                 FxChoreography.Play(damage >= 800f ? FxForm.Heavy : FxForm.Light, pos, c, Code.Data.CultivationData.GetRealmTier(victim));
+                if (damage >= 800f)
+                {
+                    try { ElementSigilFx.Show(pos, ElementTraceFx.ElementId(victim), c, Code.Data.CultivationData.GetRealmTier(victim), 0.7f); } catch (System.Exception) { }
+                }
                 // v0.28.25：漫画/动画分镜——冲击帧（白闪 + 单位白剪影）+ 保持帧后再炸
                 try
                 {

@@ -73,11 +73,12 @@ namespace Code.Combat.Fx
                 else if (id.Contains("ice") || id.Contains("frost") || id.Contains("water")) sprite = CombatFxArt.MangaIceBurst;
                 else if (id.Contains("thunder") || id.Contains("lightning") || id.Contains("zap")) sprite = CombatFxArt.ToonBolt;
 
-                var p = CombatFxCore.Spawn(sprite, pos, 0.09f, 0.26f, FxLayer.Over, 86);
+                // v0.28.38：元素爆点缩小并挪到底层，避免火焰图元糊住主体与地面法阵
+                var p = CombatFxCore.Spawn(sprite, pos, 0.09f, 0.24f, FxLayer.Behind, 60);
                 if (p == null) return;
                 p.Spin = UnityEngine.Random.Range(-60f, 60f);
-                p.Color(new Color(1f, 1f, 1f, 0.85f), new Color(c.r, c.g, c.b, 0f));
-                p.Sized(0.8f + t * 0.04f, 2.0f + t * 0.1f);
+                p.Color(new Color(c.r, c.g, c.b, 0.55f), new Color(c.r, c.g, c.b, 0f));
+                p.Sized(0.45f + t * 0.02f, 1.05f + t * 0.05f);
             }
             catch (System.Exception) { }
         }

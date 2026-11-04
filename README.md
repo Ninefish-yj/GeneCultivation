@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.37**
+- 当前版本：**v0.28.38**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,36 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.38（2026-11-04）— 原素血脉纹路（地面线稿）+ 元素爆点不再遮画面
+
+**① 新增 `ElementSigilFx`：14 系地面纹路（纯线稿，Ground 层）**
+| 原素 | 纹路 |
+|---|---|
+| 火 | 六向放射裂纹 + 内环 |
+| 冰 | 六角雪花 + 内六边形 |
+| 雷 | 四向折线雷纹 |
+| 木 | 双螺旋藤蔓 |
+| 土 | 方格网 + 外环 |
+| 金 | 刃形十字（锯齿分段） |
+| 水 | 三重波纹（正弦扰动） |
+| 风 | 四重弧线束 |
+| 光 | 12 向放射芒 + 内环 |
+| 暗 | 三枚逆月牙 |
+| 空间 | 同心轨 + 核心点 |
+| 灵 | 双螺旋 |
+| 血 | 五向脉络 + 滴状端点 |
+| 机 | 16 齿齿轮 + 内环 |
+
+- 128px 距离场线稿，运行时生成并缓存，**不含任何火焰/粒子**
+- 只在 **Ground 层**淡入淡出（`FxEase.SpawnFadeIn`），不遮挡单位与上层特效
+- 挂接：技能释放（1.0s）、大伤害受击（0.7s，留下受击者所属原素的纹路）
+
+**② 火焰不再糊住画面**
+- `ElementBurst` 的元素贴图（火/冰/雷）从 `Over 层 0.85 透明度 2.0 尺寸` → **`Behind 层 0.55 透明度 1.05 尺寸`**
+- 结果：地面法阵、单位本体、命中爆点都能看见，元素只作为"背景色块"
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.37（2026-11-04）— 回到「基因原素」路线（此前名存实亡）
 
 **审计结论（改之前）**：`ElementTraceFx` 全项目只剩 **1 处**引用（还被用来算缓存指纹），战斗配色全是写死的金黄/寒蓝/土黄；v0.28.6 回退无条件元素钩子时，把元素路线一起废掉了。
