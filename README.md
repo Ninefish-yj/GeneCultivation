@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.45**
+- 当前版本：**v0.28.46**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,27 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.46（2026-11-04）— 虫族换种族后的贴图/体型重建
+
+**问题**：`setAsset` 只换资产注册，游戏里"脏标记"不会自动全部重置，可能出现
+- 贴图还是旧种族（或隐形）
+- 体型停留在旧种族（小虫子顶着雷兽图，或雷兽缩成幼虫大小）
+
+**修复**（`ZergEvolution.TryEvolve` 内，顺序固定）
+```csharp
+pActor.setAsset(target);           // 换种族
+pActor.setStatsDirty();            // 属性重算
+pActor.clearGraphicsFully();       // v0.28.46 新增：清精灵 + 清颜色缓存 + 丢动画容器/帧数据
+pActor.setActorScale(target.base_stats["scale"]);  // v0.28.46 新增：体型跟新种族
+pActor.updatePos();                // 立即刷新坐标/阴影
+pActor.data.name = 原名字;          // 名字继承
+CultivationData.SetRealmTier(...); // 修炼数据对齐
+```
+- `clearGraphicsFully()` 会把 `dirty_sprite_main` 置位，**下一个渲染帧**由引擎自动重新加载动画容器与新种族贴图，无需我们手动拼装
+- 体型用新种族 `base_stats["scale"]`，与引擎 `create()` 里的口径一致
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.45（2026-11-04）— 虫族阶位 ↔ 种族映射（修行进化，名字继承）
 
 **规则（适配，不是合并）**

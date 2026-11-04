@@ -73,6 +73,13 @@ namespace Code.Compat
                 try { pActor.setStatsDirty(); } catch (System.Exception) { }
                 try { pActor.clearSprites(); } catch (System.Exception) { }   // 让贴图按新种族重建
 
+                // v0.28.46：全量重建图形——清精灵 + 清颜色缓存 + 丢动画容器/帧数据；
+                // 下一个渲染帧会因 dirty_sprite_main 自动重新加载动画容器与新种族贴图
+                try { pActor.clearGraphicsFully(); } catch (System.Exception) { }
+                // 体型也跟着新种族走（幼虫 0.35 → 雷兽 1.6），否则会出现"小虫子顶着雷兽贴图"
+                try { pActor.setActorScale(target.base_stats["scale"]); } catch (System.Exception) { }
+                try { pActor.updatePos(); } catch (System.Exception) { }
+
                 try
                 {
                     if (!string.IsNullOrEmpty(keepName)) pActor.data.name = keepName;   // 名字必须继承
