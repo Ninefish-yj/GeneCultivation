@@ -5,8 +5,24 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 56 gene sequences + 398 superpowers + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.2**
+- 当前版本：**v0.28.3**
 
+### v0.28.3（2026-11-04）— 排行榜 / 超能协定等面板补上字号缩放与尺寸自适应
+
+**问题**：维度空间与图鉴跟随「界面字号」设置，但排行榜、超能协定、调试面板、单位窗口、基因加成摘要仍是**写死 px 字号**，放大字号后文字不变、内容还被裁。
+
+**改动**
+1. 排行榜（`CultivationRankWindow`）
+   - 字号 = 自动基准 × 用户字号倍率（原来自动基准直接当最终字号）
+   - 窗口最小尺寸随倍率放大（宽 ×倍率、高 ×min(倍率,1.6)），并夹在屏幕内
+2. 超能协定（`PactCodexWindow`）
+   - 正文基准 15px → `ScaleFont(15)`，夹在 12~52
+   - 书页尺寸随倍率放大（宽 ×倍率、高 ×min(倍率,1.35)），夹在屏幕内
+3. 调试面板 / 单位窗口 / 基因加成摘要：内部 `DSGUIStylePool.Label(固定px)` 全部改为 `ScaleFont(固定px)`
+
+**结果**：所有面板的字号现在统一跟随一个设置，不再出现"这个大那个小"。
+
+- dotnet build：0 错误
 ### v0.28.2（2026-11-04）— 法阵瘦身：细环 + 环上粒子 + 强度设置
 
 **问题**：11 阶+ 常驻法阵是体型 2.2 倍、多个高阶同屏就是一圈圈叠在画面中心；领域/AOE 的法阵半径最大到 24 格，打架时挡观赏性。

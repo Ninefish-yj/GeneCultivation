@@ -78,7 +78,8 @@ namespace Code.UI
 
 		private void OnGUI()
 		{
-            Code.UI.DSUIScroll.CloseAll();   // v0.26.115：清掉上一帧异常残留的滚动裁剪
+        // v0.28.3：字号跟随「界面字号」设置（原来固定 15px，忽略 UiFontScale）
+        _fontSize = Mathf.Clamp(Code.Core.GeneCultivationConfig.ScaleFont(15), 12, 52);
 			if (!_visible)
 			{
 				return;
@@ -147,7 +148,10 @@ namespace Code.UI
 			GUI.color = BookWood;
 			GUI.DrawTexture(contentRect, Texture2D.whiteTexture);
 			GUI.color = Color.white;
-			GUILayout.BeginArea(contentRect);
+        // v0.28.3：书页尺寸随字号放大，避免放大字号后文字溢出书页
+        float bookScale = Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, 2.2f);
+        _windowRect.width = Mathf.Min(Mathf.Max(_windowRect.width, 780f * bookScale), Screen.width - 40f);
+        _windowRect.height = Mathf.Min(Mathf.Max(_windowRect.height, 540f * Mathf.Min(bookScale, 1.35f)), Screen.height - 60f);
 			// v0.26.115：内容绘制异常隔离（同图鉴），异常时先关 Area
 			try
 			{

@@ -200,7 +200,7 @@ namespace Code.UI
                             if (abilities != null && abilities.Count > 0)
                             {
                                 GUILayout.Space(6);
-                                GUILayout.Label(UILocalization.Get("unit_abilities") + ":", DSGUIStylePool.Label(11, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
+                                GUILayout.Label(UILocalization.Get("unit_abilities") + ":", DSGUIStylePool.Label(Code.Core.GeneCultivationConfig.ScaleFont(11), FontStyle.Normal, true), GUILayout.ExpandWidth(true));
                                 foreach (var ab in abilities)
                                 {
                                     bool onCooldown = Code.Realm.RealmAbilities.IsOnCooldown(actor, ab.Id);
@@ -237,7 +237,7 @@ namespace Code.UI
                         if (Event.current != null)
                         {
                             GUILayout.Space(6);
-                            if (GUILayout.Button(UILocalization.Get("unit_move_to_sanctuary"), DSGUIStylePool.Label(12, FontStyle.Bold, true, TextAnchor.MiddleCenter), GUILayout.ExpandWidth(true)))
+                            if (GUILayout.Button(UILocalization.Get("unit_move_to_sanctuary"), DSGUIStylePool.Label(Code.Core.GeneCultivationConfig.ScaleFont(12), FontStyle.Bold, true, TextAnchor.MiddleCenter), GUILayout.ExpandWidth(true)))
                             {
                                 Code.Realm.TrueGodManager.TrueGodData moved = Code.Realm.TrueGodManager.MoveGodToSanctuary(actor);
                                 if (moved != null)

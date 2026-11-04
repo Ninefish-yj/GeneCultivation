@@ -73,9 +73,10 @@ namespace Code.UI
             Event current = Event.current;
             bool hovered = current != null && _windowRect.Contains(current.mousePosition);
             MouseOverlayBlocker.UpdateBlockArea(_windowRect, hovered);
-
-            _windowRect.width = Mathf.Min(Mathf.Max(_windowRect.width, MIN_WINDOW_W), Screen.width - 40f);
-            _windowRect.height = Mathf.Min(Mathf.Max(_windowRect.height, MIN_WINDOW_H), Screen.height - 40f);
+            // v0.28.3：窗口最小尺寸随字号放大（否则放大字号后内容被裁）
+            float ws = Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, 5f);
+            _windowRect.width = Mathf.Min(Mathf.Max(_windowRect.width, MIN_WINDOW_W * ws), Screen.width - 40f);
+            _windowRect.height = Mathf.Min(Mathf.Max(_windowRect.height, MIN_WINDOW_H * Mathf.Min(ws, 1.6f)), Screen.height - 60f);
 
             // 标题栏
             GUIStyle titleStyle = DSGUIStylePool.Label(15, FontStyle.Bold);
@@ -165,7 +166,9 @@ namespace Code.UI
                 _lastRescanTime = Time.realtimeSinceStartup;
                 AnnualTickManager.RebuildActiveList();
             }
-            _fontSize = Mathf.Clamp(Mathf.FloorToInt(Mathf.Min(contentRect.width / 55f, contentRect.height / 42f)), 11, 18);
+        // v0.28.3：字号跟随「界面字号」设置（原来只按窗口大小自动算，忽略 UiFontScale）
+        int baseFont = Mathf.Clamp(Mathf.FloorToInt(Mathf.Min(contentRect.width / 55f, contentRect.height / 42f)), 11, 18);
+        _fontSize = Mathf.Clamp(Code.Core.GeneCultivationConfig.ScaleFont(baseFont), 11, 52);
 
             using (DSGUISkinInjector.Inject(_fontSize))
             {
