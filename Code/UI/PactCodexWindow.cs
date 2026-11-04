@@ -21,6 +21,10 @@ namespace Code.UI
 		private Vector2 _dragStartMouse;
 		private Vector2 _dragStartWindowPos;
 		private int _fontSize = 15;   // v0.27.47：正文 15px 保证纸页上清晰可读
+		// v0.28.17：翻页动画（纸张掠过）
+		private float _turnStart = -99f;
+		private int _turnDir = 1;
+		private const float TurnDuration = 0.26f;
 		private const float TitleBarH = 30f;
 		private const float CloseBtnW = 40f;
 		private const float CloseBtnH = 30f;
@@ -240,6 +244,29 @@ namespace Code.UI
 				DrawParchmentPage(leftPage, _pageIndex);
 				DrawParchmentPage(rightPage, _pageIndex + 1);
 			}
+			// v0.28.17：翻页动画——纸张从一侧掠过（带阴影），内页才有
+			{
+				float k = (Time.unscaledTime - _turnStart) / TurnDuration;
+				if (k >= 0f && k < 1f && _pageIndex != PageCover)
+				{
+					float e = 1f - (1f - k) * (1f - k);   // 缓出
+					float w = Mathf.Lerp(pageArea.width * 0.5f, 2f, e);
+					float x = _turnDir > 0
+						? Mathf.Lerp(spineX - w * 0.02f, spineX + pageArea.width * 0.5f, e)
+						: Mathf.Lerp(spineX - pageArea.width * 0.5f, spineX + w * 0.02f, e);
+					Rect flip = new Rect(x, pageArea.y, Mathf.Max(2f, w), pageArea.height);
+					// 阴影侧
+					GUI.color = new Color(0f, 0f, 0f, 0.22f * (1f - e));
+					GUI.DrawTexture(new Rect(flip.x + (_turnDir > 0 ? flip.width : -8f), pageArea.y, 8f, pageArea.height), Texture2D.whiteTexture);
+					// 翻起的纸面
+					GUI.color = new Color(BookPaper.r, BookPaper.g, BookPaper.b, 0.95f);
+					GUI.DrawTexture(flip, Texture2D.whiteTexture);
+					GUI.color = new Color(BookPaperEdge.r, BookPaperEdge.g, BookPaperEdge.b, 0.9f);
+					GUI.DrawTexture(new Rect(_turnDir > 0 ? flip.xMax - 2f : flip.x, pageArea.y, 2f, pageArea.height), Texture2D.whiteTexture);
+					GUI.color = Color.white;
+				}
+			}
+
 			// 翻页按钮条（◀ 页码 ▶，帕秋莉式底部导航）
 			Rect barRect = new Rect(pageArea.x, contentRect.yMax - barH - 6f, pageArea.width, barH);
 			GUIStyle navStyle = DSGUIStylePool.Button(_fontSize, FontStyle.Bold);
@@ -402,6 +429,27 @@ namespace Code.UI
 
 			// 封面文字（居中，竖排感：书名 → 副题 → 徽记）
 			Rect inner = new Rect(r.x + spine + 14f, r.y + 14f, r.width - spine - 34f, r.height - 40f);
+			// v0.28.17：皮革封面质感——内框双线 + 四角饰角（纯程序化，无贴图）
+			float inset = Mathf.Max(10f, r.width * 0.035f);
+			GUI.color = BookGoldDim;
+			GUI.DrawTexture(new Rect(r.x + spine + inset, r.y + inset, r.width - spine - inset * 2f, 1.5f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.x + spine + inset, r.yMax - inset - 10f, r.width - spine - inset * 2f, 1.5f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.x + spine + inset, r.y + inset, 1.5f, r.height - inset * 2f - 10f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.xMax - inset - 6f, r.y + inset, 1.5f, r.height - inset * 2f - 10f), Texture2D.whiteTexture);
+			GUI.color = BookGold;
+			float corner = Mathf.Max(6f, r.width * 0.02f);
+			Vector2[] cps = new Vector2[] {
+				new Vector2(r.x + spine + inset, r.y + inset),
+				new Vector2(r.xMax - inset - 12f, r.y + inset),
+				new Vector2(r.x + spine + inset, r.yMax - inset - 12f),
+				new Vector2(r.xMax - inset - 12f, r.yMax - inset - 12f) };
+			for (int ci = 0; ci < cps.Length; ci++)
+			{
+				GUI.DrawTexture(new Rect(cps[ci].x, cps[ci].y, corner, 2f), Texture2D.whiteTexture);
+				GUI.DrawTexture(new Rect(cps[ci].x, cps[ci].y, 2f, corner), Texture2D.whiteTexture);
+			}
+			GUI.color = Color.white;
+
 			GUILayout.BeginArea(inner);
 			GUILayout.FlexibleSpace();
 			GUIStyle title = DSGUIStylePool.Label(Mathf.Max(18, _fontSize + 8), FontStyle.Bold, true, TextAnchor.MiddleCenter);
