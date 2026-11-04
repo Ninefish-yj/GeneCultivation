@@ -88,6 +88,10 @@ namespace Code.UI
 			if (current != null && current.type == EventType.MouseDrag && _isDragging)
 			{
 				_windowRect.position = _dragStartWindowPos + (current.mousePosition - _dragStartMouse);
+			// v0.28.5：书页尺寸随字号放大（放在窗口尺寸计算处，不影响内容区布局）
+			float bookScale = Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, 2.2f);
+			_windowRect.width = Mathf.Min(Mathf.Max(_windowRect.width, 780f * bookScale), Screen.width - 40f);
+			_windowRect.height = Mathf.Min(Mathf.Max(_windowRect.height, 540f * Mathf.Min(bookScale, 1.35f)), Screen.height - 60f);
 				current.Use();
 			}
 			else if (current != null && current.type == EventType.MouseUp && _isDragging)
@@ -148,10 +152,8 @@ namespace Code.UI
 			GUI.color = BookWood;
 			GUI.DrawTexture(contentRect, Texture2D.whiteTexture);
 			GUI.color = Color.white;
-        // v0.28.3：书页尺寸随字号放大，避免放大字号后文字溢出书页
-        float bookScale = Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, 2.2f);
-        _windowRect.width = Mathf.Min(Mathf.Max(_windowRect.width, 780f * bookScale), Screen.width - 40f);
-        _windowRect.height = Mathf.Min(Mathf.Max(_windowRect.height, 540f * Mathf.Min(bookScale, 1.35f)), Screen.height - 60f);
+			// v0.28.5：恢复被 v0.28.3 误删的 GUILayout.BeginArea（当时把它替换成了缩放代码）
+			GUILayout.BeginArea(contentRect);
 			// v0.26.115：内容绘制异常隔离（同图鉴），异常时先关 Area
 			try
 			{

@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 56 gene sequences + 398 superpowers + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.4**
+- 当前版本：**v0.28.5**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,12 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.5（2026-11-04）— 修复《超能协定》被 v0.28.3 破坏的布局
+
+- **原因**：v0.28.3 给超能协定加字号缩放时，把 `GUILayout.BeginArea(contentRect);` 这一行**替换成了缩放代码**，导致整本书的内容被画到屏幕原点、双页/翻页/目录全部错位（`EndArea` 还在，进一步错位）
+- **修复**：恢复 `GUILayout.BeginArea(contentRect);`，把"书页尺寸随字号放大"的代码移到窗口尺寸计算处（`OnGUI` 开头），不再影响内容区
+- 保留 v0.28.3 的有效部分：正文 `ScaleFont(15)`（12~52）、窗口尺寸随倍率放大并夹在屏幕内
+- dotnet build：0 错误
 ### v0.28.4（2026-11-04）— 版权与素材来源声明
 
 - README 新增「版权与素材来源」章节：代码 MIT、素材逐目录声明来源（自制 / AI 生成后修整）、特效零贴图全程序化、不含原版游戏美术与其他模组素材、赞赏码为作者本人且纯自愿
