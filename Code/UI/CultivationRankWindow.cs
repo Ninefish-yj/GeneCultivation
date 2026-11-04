@@ -168,7 +168,9 @@ namespace Code.UI
             }
         // v0.28.3：字号跟随「界面字号」设置（原来只按窗口大小自动算，忽略 UiFontScale）
         int baseFont = Mathf.Clamp(Mathf.FloorToInt(Mathf.Min(contentRect.width / 55f, contentRect.height / 42f)), 11, 18);
-        _fontSize = Mathf.Clamp(Code.Core.GeneCultivationConfig.ScaleFont(baseFont), 11, 52);
+        // v0.28.9：字号上限再受窗口宽度约束（3 个页签不能被字挤爆）
+        int widthCap = Mathf.Max(11, Mathf.FloorToInt((contentRect.width - 24f) / 9f));
+        _fontSize = Mathf.Clamp(Code.Core.GeneCultivationConfig.ScaleFont(baseFont), 11, Mathf.Min(52, widthCap));
 
             using (DSGUISkinInjector.Inject(_fontSize))
             {
@@ -177,8 +179,8 @@ namespace Code.UI
                 DrawSortTabs();
                 GUILayout.Space(6f);
                 _scroll = DSTouchScroll.Handle(
-                    Code.UI.DSUIScroll.Begin(_scroll, GUILayout.Height(Mathf.Max(120f, contentRect.height - 58f))),
-                    new Rect(contentRect.x, contentRect.y + 58f, contentRect.width, Mathf.Max(80f, contentRect.height - 58f)));
+                    Code.UI.DSUIScroll.Begin(_scroll, GUILayout.Height(Mathf.Max(100f, contentRect.height - (_fontSize + 10f) - (_fontSize + 16f) - 24f))),
+                    new Rect(contentRect.x, contentRect.y + (_fontSize + 10f) + 10f, contentRect.width, Mathf.Max(80f, contentRect.height - (_fontSize + 10f) - (_fontSize + 16f) - 24f)));
 
                 List<long> activeIds = GetActiveIds();
                 bool en = UILocalization.CurrentLanguage == "en";
@@ -249,7 +251,7 @@ namespace Code.UI
             string[] keys = new string[] { "rank_sort_power", "rank_sort_tier", "rank_sort_stable" };
             int count = keys.Length;
             float space = 2f;
-            float totalW = _windowRect.width - 16f;
+            float totalW = Mathf.Max(120f, _windowRect.width - 32f);   // v0.28.9：按内容区宽度算，避免最后页签被裁
             float tabW = (totalW - (count - 1) * space) / count;
             float tabHeight = Mathf.Max(24f, _fontSize + 10f);
 

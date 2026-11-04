@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 56 gene sequences + 398 superpowers + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.8**
+- 当前版本：**v0.28.9**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,12 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.9（2026-11-04）— 修复排行榜页签被裁 / 表头压内容
+
+- **页签被裁**：页签行用 `_windowRect.width - 16f` 算总宽，但实际绘制区是内容区（更窄），第三个页签「最稳固」被切掉 → 改为按内容区宽度 `_windowRect.width - 32f` 均分
+- **表头压内容**：滚动区高度写死 `contentRect.height - 58f`，字号放大后页签变高，内容顶部被压住 → 改为动态让位：页签高 `_fontSize + 10`、汇总行 `_fontSize + 16`
+- **字号上限**：新增宽度约束 `widthCap = (内容宽 - 24) / 9`，3 个页签不会因为字号过大挤爆
+- dotnet build：0 错误
 ### v0.28.8（2026-11-04）— 特质与数据系统对接：给「登神」特质立刻突破
 
 **问题**：境界等级存在 `custom_data`，而 `ds_tier_*` 只是展示用特质。`SyncFromTraits` 只在**年度结算 / 读档 / 变身**时调用，玩家用调试面板或编辑器手动加「登神」特质，数据层不会更新 → 表现就是"给了特质但没突破"。
