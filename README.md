@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.44**
+- 当前版本：**v0.28.45**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,40 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.45（2026-11-04）— 虫族阶位 ↔ 种族映射（修行进化，名字继承）
+
+**规则（适配，不是合并）**
+- 每个阶位对应一批虫族单位，突破时用**原版 `setAsset` 原地换种族**——名字、年龄、我方修炼数据全部保留
+- 原模组的换种族会生成新单位 → 名字丢失；这里改为不换对象，从根上避免
+
+**阶位 → 种族**
+| 阶 | 候选单位 |
+|---|---|
+| 1 | Larva / Drone / Changeling |
+| 2 | Zergling / Broodling |
+| 3 | Baneling / Locust |
+| 4 | Roach / Infested_Animal |
+| 5 | Hydralisk |
+| 6 | Lurker / Infestor |
+| 7 | Mutalisk / Corruptor |
+| 8 | Ravager / SwarmHost |
+| 9 | ExMutalisk / Infested_Terran |
+| 10 | Queen / Overlord / Overseer |
+| 11 | BroodLord |
+| 12 | Ultralisk |
+| 13 | 装甲虫 / 终极虫 / Ultralisk |
+
+- 解析时同时尝试 `Larva` 与 `zerg_Larva` 两种 id 写法，任一方存在即可用
+- **觉醒**：按当前种族反推初始阶位（幼虫从 1 阶、雷兽直接 12 阶），不会"雷兽从 1 阶重新练"
+- **突破**：`RealmJudge` 两处成功点调用 `ZergEvolution.TryEvolve(actor, nextTier)`
+- 名字：换种族后强制写回原名字并提示"「名字」进化为 X（N 阶）"
+
+**边界（保证不算合并）**
+- 只调用 `AssetManager.actor_library.get` / `Actor.setAsset` / `clearSprites` 这类 public API
+- 不修改虫族模组的代码、资源、配置、决策（`zerg_try_cultivate` 等一律不碰）
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.44（2026-11-04）— 适配「虫族[重构]」模组
 
 **兼容判定**（不硬依赖、不改对方任何资源）
