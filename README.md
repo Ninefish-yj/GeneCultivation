@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.31**
+- 当前版本：**v0.28.32**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,24 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.32（2026-11-04）— 原创「碎片风暴」效果
+
+**能力**：做到了视频里那类"群刃环绕 → 汇聚 → 爆散"的三段式结构，但**兵器换成碎片**。
+
+**原创实现（零第三方代码/素材）**
+- 新增 `Code/Combat/Fx/ShardStormFx.cs`
+- 程序化生成 4 种碎片图元：**三角棱片 / 长针 / 碎块 / 弯刃**（多边形判定 + 棱边高光，全部运行时算）
+- 演出三段：
+  1. **环状悬停**：10~20 枚碎片沿圆周分布，各自随机自旋
+  2. **螺旋汇聚**：切向初速 + 强向心速度 + 阻力，碎片螺旋收紧到中心
+  3. **命中爆散**：0.42s 后中心触发爆星 + 碎裂 + 长针向外飞散
+- 数量与尺寸随境界上涨（10+tier ~ 20）
+- 接入：**12 阶以上**技能释放自动叠一层
+
+> 说明：没有参考它的代码，只按"环绕→汇聚→爆散"这种通用演出节奏自行实现；图元、参数、时序都是本项目的。
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.31（2026-11-04）— 程序化圆角/柔光 UI + 常驻法阵去掉最外圈
 
 **① 新增 `Code/UI/DSUIRoundArt.cs`（零素材）**

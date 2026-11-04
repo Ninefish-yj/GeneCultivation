@@ -81,7 +81,9 @@ namespace Code.Combat.Fx
                 // v0.18.91：技能释放从单位身体中心爆开（脚底+0.17），原贴脚底/悬头顶
                 pos.y += 0.17f;
                 Color c = TierColor(tier);
-                // v0.28.26：按原素选动漫图元（火→火焰、冰→冰爆、雷→电弧），高阶追加光束
+                // v0.28.32：12 阶以上叠"碎片风暴"（原创碎片图元 + 三段式汇聚）
+                try { if (tier >= 12) ShardStormFx.Play(pos, c, tier); } catch (System.Exception) { }
+                // v0.28.26：按原素选动漫图元（火→火焰、冰→冰爆、雷→电弧），高阶追加光束                // v0.28.26：按原素选动漫图元（火→火焰、冰→冰爆、雷→电弧），高阶追加光束
                 try
                 {
                     CombatFxManga.ElementBurst(pos, c, tier, null);
