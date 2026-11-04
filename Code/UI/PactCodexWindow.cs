@@ -297,6 +297,10 @@ namespace Code.UI
 			GUI.DrawTexture(new Rect(r.x, r.y, 1f, r.height), Texture2D.whiteTexture);
 			GUI.DrawTexture(new Rect(r.xMax - 1f, r.y, 1f, r.height), Texture2D.whiteTexture);
 			GUI.color = Color.white;
+			// v0.28.21：先量后画——内容超高的页面自动缩小字号，保证整页放得下（不再截断）
+			int savedFont = _fontSize;
+			try { _fontSize = FitFontForPage(pageIndex, r.width - 32f, r.height - 40f); }
+			catch (System.Exception) { _fontSize = savedFont; }
 			GUILayout.BeginArea(new Rect(r.x + 16f, r.y + 16f, r.width - 32f, r.height - 32f));
 			switch (pageIndex)
 			{
@@ -309,6 +313,33 @@ namespace Code.UI
 				default: break;
 			}
 			GUILayout.EndArea();
+			_fontSize = savedFont;   // v0.28.21：页面测量用的临时字号用完还原
+		}
+
+		/// <summary>v0.28.21：按页内容实测高度反推能放下的最大字号（只缩不放，最低 9）</summary>
+		private int FitFontForPage(int pageIndex, float width, float height)
+		{
+			int baseFont = _fontSize;
+			string text = null;
+			if (pageIndex >= PageAct1 && pageIndex <= PageAct4) text = UILocalization.Get("pact_act_" + (pageIndex - 1));
+			else if (pageIndex == PageToc) text = UILocalization.Get("pact_toc_title");
+			else if (pageIndex == PageBack) text = UILocalization.Get("pact_back_title");
+			if (string.IsNullOrEmpty(text)) return baseFont;
+
+			for (int f = baseFont; f >= 9; f--)
+			{
+				GUIStyle st = DSGUIStylePool.Label(f, FontStyle.Normal);
+				float total = 0f;
+				string[] lines = text.Split((char)10);
+				for (int i = 0; i < lines.Length; i++)
+				{
+					if (string.IsNullOrEmpty(lines[i])) { total += f * 0.6f; continue; }
+					total += DSUIText.Height(lines[i], st, width) + f * 0.35f;
+				}
+				total += f * 5f;   // 标题/金线/间距余量
+				if (total <= height) return f;
+			}
+			return 9;
 		}
 
 		/// <summary>v0.27.48：目录页（书卷式索引：章名 + 点线 + 页码，纸页文字全用深棕墨色）</summary>

@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.20**
+- 当前版本：**v0.28.21**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,17 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.21（2026-11-04）— 排行榜 / 超能协定 缩放不再截断
+
+**排行榜**
+- 字号上限改为按「页签实际需要」计算：`tabW / 最长标签字数`，三个页签等分窗口宽度时文字一定放得下（原来是固定除以 9，字号大时第三个页签被切）
+
+**超能协定**
+- 新增 `FitFontForPage()`：绘制每页前**先量后画**，把该页所有行的实测换行高度累加，若超过页面可用高度就逐步缩小字号（最低 9），保证整页文字都放得下
+- 页码/目录/正文/封底统一走这套；绘制结束自动还原字号，不影响其它页面
+
+- dotnet build：0 错误
+
 ### v0.28.20（2026-11-04）— 一键发布脚本
 
 - 新增 `release.sh`：`./release.sh <版本> <changelog 文件>` 一条命令完成 版本号→编译校验→提交→推送（含 fetch/rebase 重试）→打包 zip

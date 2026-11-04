@@ -168,8 +168,17 @@ namespace Code.UI
             }
         // v0.28.3：字号跟随「界面字号」设置（原来只按窗口大小自动算，忽略 UiFontScale）
         int baseFont = Mathf.Clamp(Mathf.FloorToInt(Mathf.Min(contentRect.width / 55f, contentRect.height / 42f)), 11, 18);
-        // v0.28.9：字号上限再受窗口宽度约束（3 个页签不能被字挤爆）
-        int widthCap = Mathf.Max(11, Mathf.FloorToInt((contentRect.width - 24f) / 9f));
+        // v0.28.21：字号上限按"页签文字实际需要"算——3 个页签等分宽度，最长标签必须放得下
+        float tabW = (contentRect.width - 24f) / 3f;
+        int maxLabel = 0;
+        try
+        {
+            maxLabel = Mathf.Max(
+                UILocalization.Get("rank_sort_power").Length,
+                Mathf.Max(UILocalization.Get("rank_sort_tier").Length, UILocalization.Get("rank_sort_stable").Length));
+        }
+        catch (System.Exception) { maxLabel = 4; }
+        int widthCap = Mathf.Max(11, Mathf.FloorToInt(tabW / Mathf.Max(1f, maxLabel * 1.06f)));
         _fontSize = Mathf.Clamp(Code.Core.GeneCultivationConfig.ScaleFont(baseFont), 11, Mathf.Min(52, widthCap));
 
             using (DSGUISkinInjector.Inject(_fontSize))
