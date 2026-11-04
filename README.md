@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.36**
+- 当前版本：**v0.28.37**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,26 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.37（2026-11-04）— 回到「基因原素」路线（此前名存实亡）
+
+**审计结论（改之前）**：`ElementTraceFx` 全项目只剩 **1 处**引用（还被用来算缓存指纹），战斗配色全是写死的金黄/寒蓝/土黄；v0.28.6 回退无条件元素钩子时，把元素路线一起废掉了。
+
+**现在的取色规则**
+| 演出 | 颜色来源 |
+|---|---|
+| 技能释放 `SpellBurst` | `ColorFor(actor)` → 原素主色；无原素才回退境界色 |
+| 技能形态 `ElementBurst` | 传入 `ElementId(actor)`：火→火焰、冰→冰爆、雷→电弧 |
+| 突进 `DashStrike` / 空气刃 | 攻击者原素色 |
+| 剑气斩 `SlashArc` / 刀光 | 攻击者原素色 |
+| 受击火花 `HitImpact` | **受击者**原素色（挨打时溅出他所属元素的色） |
+| 常驻法阵 | 原素色优先，无原素用境界色 |
+
+- 新增 `ElementTraceFx.ElementId(actor)` / `ColorFor(actor, fallback)`
+- 14 系调色板仍沿用：火橙/冰青/雷紫/木绿/土褐/金白/水蓝/风青白/光金/暗紫/空间靛/灵青/血赤/机械灰蓝
+- 无关卡门禁：只是颜色与形态，不影响伤害
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.36（2026-11-04）— 招式 → 图元编排表（不再各处零散生成）
 
 **新增 `Code/Combat/Fx/FxChoreography.cs`**：七种"形式"，每种一条固定时序，全部走 `FxEase` 淡入淡出。

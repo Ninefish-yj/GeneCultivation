@@ -39,6 +39,36 @@ namespace Code.Combat.Fx
         private static readonly Color Fallback = new Color(0.80f, 0.85f, 1.00f);
         private static Sprite[] _veinFrames;
 
+        /// <summary>v0.28.37：取单位首个原素 id（小写，如 "fire"/"ice"），没有则 null</summary>
+        public static string ElementId(Actor pActor)
+        {
+            try
+            {
+                if (pActor == null) return null;
+                var els = CultivationData.GetUnlockedElements(pActor);
+                if (els == null || els.Count == 0) return null;
+                for (int i = 0; i < els.Count; i++)
+                {
+                    if (string.IsNullOrEmpty(els[i])) continue;
+                    string id = els[i].ToLowerInvariant();
+                    foreach (var kv in _palette)
+                    {
+                        if (id.IndexOf(kv.Key, System.StringComparison.Ordinal) >= 0) return kv.Key;
+                    }
+                }
+            }
+            catch (System.Exception) { }
+            return null;
+        }
+
+        /// <summary>v0.28.37：演出取色——有原素用原素主色，没有才回退（境界色）</summary>
+        public static Color ColorFor(Actor pActor, Color pFallback)
+        {
+            string id = ElementId(pActor);
+            if (id == null) return pFallback;
+            Palette pal;
+            return _palette.TryGetValue(id, out pal) ? pal.Main : pFallback;
+        }
         /// <summary>单位当前的主色（读原素基因；没有则用中性色）</summary>
         public static Color Primary(Actor pActor)
         {

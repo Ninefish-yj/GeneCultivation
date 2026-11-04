@@ -80,13 +80,14 @@ namespace Code.Combat.Fx
                 if (!CanFull(pos)) return;
                 // v0.18.91：技能释放从单位身体中心爆开（脚底+0.17），原贴脚底/悬头顶
                 pos.y += 0.17f;
-                Color c = TierColor(tier);
+                // v0.28.37：技能演出回归"基因原素"路线——有原素就用原素主色
+                Color c = ElementTraceFx.ColorFor(actor, TierColor(tier));
                 // v0.28.32：12 阶以上叠"碎片风暴"（原创碎片图元 + 三段式汇聚）
                 try { if (tier >= 12) ShardStormFx.Play(pos, c, tier); } catch (System.Exception) { }
                 // v0.28.26：按原素选动漫图元（火→火焰、冰→冰爆、雷→电弧），高阶追加光束                // v0.28.26：按原素选动漫图元（火→火焰、冰→冰爆、雷→电弧），高阶追加光束
                 try
                 {
-                    CombatFxManga.ElementBurst(pos, c, tier, null);
+                    CombatFxManga.ElementBurst(pos, c, tier, ElementTraceFx.ElementId(actor));
                     if (tier >= 12) CombatFxManga.Beam(pos, c, tier);
                 }
                 catch (System.Exception) { }
@@ -165,7 +166,8 @@ namespace Code.Combat.Fx
                 // v0.18.91：受击演出对准单位身体中心（大众认知：伤害作用在身体上）
                 // v0.21.18：跟随浮空高度——人被击飞抛上天，命中火花/星星打在天上（空中连击的"在天上打"）
                 pos.y += 0.17f + Code.Combat.Moves.CombatImpactPose.AirOffsetY(victim);
-                Color c = new Color(1f, 0.9f, 0.55f);
+                // v0.28.37：受击火花跟随受击者原素色
+                Color c = ElementTraceFx.ColorFor(victim, new Color(1f, 0.9f, 0.55f));
                 // v0.28.36：命中改走编排表（轻击/重击两套时序，全部淡入淡出）
                 FxChoreography.Play(damage >= 800f ? FxForm.Heavy : FxForm.Light, pos, c, Code.Data.CultivationData.GetRealmTier(victim));
                 // v0.28.25：漫画/动画分镜——冲击帧（白闪 + 单位白剪影）+ 保持帧后再炸
@@ -262,7 +264,7 @@ namespace Code.Combat.Fx
         /// </summary>
         public static void DashStrike(Actor attacker, Vector2 targetPos)
         {
-            try { CombatFxManga.Swoosh(AnchorOf(attacker, attacker.current_position), targetPos, TierColor(Code.Data.CultivationData.GetRealmTier(attacker))); } catch (System.Exception) { }
+            try { CombatFxManga.Swoosh(AnchorOf(attacker, attacker.current_position), targetPos, ElementTraceFx.ColorFor(attacker, TierColor(Code.Data.CultivationData.GetRealmTier(attacker)))); } catch (System.Exception) { }
             try
             {
                 EnsureArt();
@@ -272,7 +274,8 @@ namespace Code.Combat.Fx
                 // v0.18.91：演出高度对准身体中心（脚底+0.17），拖影/残影/命中环不再贴地或悬头顶
                 from.y += 0.17f;
                 targetPos.y += 0.17f;
-                Color c = new Color(1f, 0.95f, 0.75f);
+                // v0.28.37：突进取攻击者原素色
+                Color c = ElementTraceFx.ColorFor(attacker, new Color(1f, 0.95f, 0.75f));
                 // v0.28.36：突进改走编排表（刀光 + 速度线 + 尾迹 + 命中环）
                 FxChoreography.Play(FxForm.Lunge, targetPos, c, Code.Data.CultivationData.GetRealmTier(attacker));
                 try { CombatFxManga.Swoosh(from, targetPos, c); } catch (System.Exception) { }
@@ -454,7 +457,7 @@ namespace Code.Combat.Fx
             {
                 Vector2 _sd = targetPos - AnchorOf(attacker, attacker.current_position);
                 if (_sd.sqrMagnitude > 0.0001f)
-                    CombatFxManga.Slash(targetPos, Mathf.Atan2(_sd.y, _sd.x) * Mathf.Rad2Deg, TierColor(Code.Data.CultivationData.GetRealmTier(attacker)), Code.Data.CultivationData.GetRealmTier(attacker));
+                    CombatFxManga.Slash(targetPos, Mathf.Atan2(_sd.y, _sd.x) * Mathf.Rad2Deg, ElementTraceFx.ColorFor(attacker, TierColor(Code.Data.CultivationData.GetRealmTier(attacker))), Code.Data.CultivationData.GetRealmTier(attacker));
             }
             catch (System.Exception) { }
             try
@@ -470,7 +473,8 @@ namespace Code.Combat.Fx
                 Vector2 mid = (from + targetPos) * 0.5f;
                 // v0.18.91：剑弧/剑气对准身体中心高度（脚底+0.17），不再悬在头顶
                 mid.y += 0.17f;
-                Color c = new Color(0.82f, 0.93f, 1f);              // 剑气寒光
+                // v0.28.37：剑气取攻击者原素色（冰=青、火=橙、雷=紫）
+                Color c = ElementTraceFx.ColorFor(attacker, new Color(0.82f, 0.93f, 1f));
                 float baseAng = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
                 // v0.27.60 漫画斩击：主弧用 MangaSlash（粗月牙+尾部速度线），2 段叠扫（大→小）
                 for (int i = 0; i < 2; i++)
