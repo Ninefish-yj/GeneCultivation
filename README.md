@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.42**
+- 当前版本：**v0.28.43**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,25 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.43（2026-11-04）— 四阶四套专属流程（不再是同一套缩放）
+
+`FxChoreography` 重写为**按阶位段分派**：Band0 = 1-3 / Band1 = 4-7 / Band2 = 8-10 / Band3 = 11-13，每种形式在各档是**不同的组合**：
+
+| 形式 | 1-3 阶 | 4-7 阶 | 8-10 阶 | 11-13 阶 |
+|---|---|---|---|---|
+| **轻击** | 1 爆点 + 2 火花 | + 小环 | + 强调记号 | + **白闪/集中线** |
+| **重击** | 爆点 + 3 碎屑 | + 环 + 火花 | + 碎裂 + **网点** | + 白闪 + **光束** |
+| **突进** | 单刀光 | + 速度线 + 环 | + 火花 | + **空气刃 + 爆点** |
+| **斩击** | 1 段弧 | 2 段弧 + 尾流 | + 网点 | 3 段弧 + **碎裂** |
+| **远程** | 起点喷发 | + 环 | + 上浮光点 | + **光束** |
+| **领域** | 网点 + 单环 + 4 点 | + 白环 + 7 点 | 10 点 | + **光束** + 13 点 |
+| **大招** | 爆点 + 环 + 碎屑 | 爆星 + 大环 + 碎片风暴 | + 白闪 + 碎裂 + 网点 | **全套 + 光束 + 强调记号** |
+
+- 所有尺寸仍乘 `_k = 0.85 + 阶×0.03`
+- 总时长维持：轻击 ~0.3s、重击 ~0.6s、大招 ~1.2s
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.42（2026-11-04）— 特效按阶位/原素分化 + 破坏边缘撕裂
 
 **① 阶位缩放（不再"什么阶位同一个特效"）**
