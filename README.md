@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.49**
+- 当前版本：**v0.28.50**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,25 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.50（2026-11-04）— 境界改为「存储字段」，与称号同一种保存方式
+
+**之前的做法**：境界只是从 `K_TIER` 数字每次实时算成文字（`GetTierName(tier)`），没有独立存储；一改阶位文字就跟着变，也无法单独记录/查询。
+
+**现在**（和 `ds_element_title` 完全一致的机制）
+- 新增存档字段 `ds_realm_label`（`custom_data_string`，与称号同表）
+- `CultivationData.SetRealmTier` 是唯一入口，阶位一变就写入：
+  `StoreRealmLabel(actor, tier)` → 存当前境界名（0 阶存空串）
+- 展示时 `GetStoredRealmLabel(actor)` **优先读存储值**，缺失才按阶位补写（老存档自愈）
+- 名字依旧只存本名；境界/称号都是"标签字段 + 展示时拼接"
+
+| 项 | 存储位置 | 展示 |
+|---|---|---|
+| 本名 | `data.name` | 原样 |
+| 称号/神名 | `ds_element_title` | 前缀标签 |
+| **境界** | **`ds_realm_label`**（新） | 前缀标签 |
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.49（2026-11-04）— 境界改成「和称号一样的前置标签」
 
 **显示格式**

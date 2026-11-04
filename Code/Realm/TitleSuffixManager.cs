@@ -21,6 +21,8 @@ namespace Code.Realm
         //  v0.26.27：词干表按 35 原素基因重建（旧 56 基因 id 已全部作废，称号曾整体失效）
         // ============================================================
         private const string ELEMENT_TITLE_KEY = "ds_element_title";
+    // v0.28.50：境界标签像称号一样"存起来"（存档里只存本名 + 标签字段，展示时再拼）
+    private const string REALM_LABEL_KEY = "ds_realm_label";
 
         // 前缀称号（基因称号）解锁门槛：高境界（8阶起）
         public const int TITLE_UNLOCK_TIER = 8;
@@ -158,7 +160,37 @@ namespace Code.Realm
             catch { return GetElementTitle(actor); }
         }
 
-        /// <summary>获取带后缀的展示名（供 getName() Postfix 调用，不修改存档）</summary>
+        /// <summary>v0.28.50：读取已存储的境界标签（没有则按当前阶位生成并写回）</summary>
+    public static string GetStoredRealmLabel(Actor actor)
+    {
+        try
+        {
+            var data = ActorDataAccessor.GetData(actor);
+            if (data == null) return "";
+            string label;
+            if (data.custom_data_string.TryGetValue(REALM_LABEL_KEY, out label) && !string.IsNullOrEmpty(label))
+                return label;
+            int tier = CultivationData.GetRealmTier(actor);
+            if (tier <= 0) return "";
+            label = UILocalization.GetTierName(tier);
+            data.custom_data_string[REALM_LABEL_KEY] = label ?? "";
+            return label ?? "";
+        }
+        catch { return ""; }
+    }
+
+    /// <summary>v0.28.50：写入境界标签（升阶/降阶时调用，与称号同一种存储方式）</summary>
+    public static void StoreRealmLabel(Actor actor, int tier)
+    {
+        try
+        {
+            var data = ActorDataAccessor.GetData(actor);
+            if (data == null) return;
+            data.custom_data_string[REALM_LABEL_KEY] = tier <= 0 ? "" : (UILocalization.GetTierName(tier) ?? "");
+        }
+        catch { }
+    }
+    /// <summary>获取带后缀的展示名（供 getName() Postfix 调用，不修改存档）</summary>
         public static string GetDisplayName(Actor actor)
         {
             if (actor == null) return "";
@@ -177,7 +209,8 @@ namespace Code.Realm
                 // 与其他模组读名字的冲突无解时，用户可以把装饰整体关掉（存档里本来就只存本名）
                 string geneTitle = Code.Core.GeneCultivationConfig.EnableTitleSuffix ? GetDisplayTitle(actor) : "";
                 // 境界后缀
-                string realmSuffix = Code.Core.GeneCultivationConfig.EnableTitleSuffix ? GetRealmSuffix(tier) : "";
+                // v0.28.50：境界标签从存档字段读（与称号一致），不再每次从阶位重算
+            string realmSuffix = Code.Core.GeneCultivationConfig.EnableTitleSuffix ? GetStoredRealmLabel(actor) : "";
 
                 // v0.28.49：境界与称号统一为"前置标签"，格式：[称号 · 境界] - 本名
                 // （原来是"本名-境界后缀"，容易被别的模组把境界当成名字的一部分）
