@@ -292,7 +292,9 @@ namespace Code.Combat
             dist = d.magnitude;
             // v0.28.42：边缘哈希抖动——让破坏轮廓像"撕裂"，不是规整几何
             int hsh = ((x * 73856093) ^ (y * 19349663)) & 255;
-            float jitter = 1f + (hsh / 255f - 0.5f) * 0.22f;   // ±11%
+            int hsh2 = ((x * 83492791) ^ (y * 19349663)) & 63;
+            // v0.28.47：两层噪声（粗 ±11% + 细 ±4%），破坏轮廓更像自然崩裂
+            float jitter = 1f + (hsh / 255f - 0.5f) * 0.22f + (hsh2 / 63f - 0.5f) * 0.08f;
             if (radius <= 0f) return false;
             switch (shape)
             {
@@ -319,8 +321,10 @@ namespace Code.Combat
                         float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
                         float seg = 360f / 8f;
                         float off = Mathf.Repeat(ang + seg * 0.5f, seg) - seg * 0.5f;
-                        float widthDeg = Mathf.Lerp(16f, 7f, dist / radius);
-                        return Mathf.Abs(off) <= widthDeg;
+                        // v0.28.47：辐条内宽外窄 + 角度抖动（尖端散开）
+                        float widthDeg = Mathf.Lerp(18f, 5f, dist / radius) * jitter;
+                        float wobble = (hsh2 - 31) * 0.06f;
+                        return Mathf.Abs(off + wobble) <= widthDeg;
                     }
                 default:
                     return dist <= radius * jitter;

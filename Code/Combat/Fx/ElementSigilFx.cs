@@ -239,12 +239,33 @@ namespace Code.Combat.Fx
             }
         }
 
+        /// <summary>v0.28.47：无原素时的阶位纹路（1~13 各不同）</summary>
+        private static string TierSigilId(int pTier)
+        {
+            switch (Mathf.Clamp(pTier, 1, 13))
+            {
+                case 1: return "space";
+                case 2: return "wind";
+                case 3: return "earth";
+                case 4: return "water";
+                case 5: return "wood";
+                case 6: return "ice";
+                case 7: return "metal";
+                case 8: return "thunder";
+                case 9: return "spirit";
+                case 10: return "dark";
+                case 11: return "light";
+                case 12: return "machine";
+                default: return "blood";
+            }
+        }
         /// <summary>在地面淡入一圈原素血脉纹路（不叠火焰，不挡其它特效）</summary>
         public static void Show(Vector2 pPos, string pElement, Color pColor, int pTier, float pLife = 0.9f)
         {
             try
             {
-                if (string.IsNullOrEmpty(pElement)) return;
+                // v0.28.47：允许无原素——按阶位取不同纹路（13 阶 13 种底纹）
+                if (string.IsNullOrEmpty(pElement)) pElement = TierSigilId(pTier);
                 if (!CombatFxCore.OnScreen(pPos, 0.8f)) return;
                 Sprite sp = Get(pElement);
                 if (sp == null) return;

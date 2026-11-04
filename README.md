@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.46**
+- 当前版本：**v0.28.47**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,30 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.47（2026-11-04）— 13 阶 13 套专属配方 + 特效/地形细化
+
+**① 13 阶 13 套（`TierProfile[13]`）**
+每阶一张"演出配方"，字段：尺寸倍率 / 数量 / 环层数 / 白闪 / 光束 / 碎裂 / 网点 / 强调记号 / 碎片风暴 / 地面纹路。
+
+| 阶段 | 配方特征 |
+|---|---|
+| 1-3 | 1 层环、2~3 粒、无白闪；2 阶起加地面纹路 |
+| 4-7 | 1~2 层环、4~7 粒、强调记号；6 阶起加网点 |
+| 8-10 | 2~3 层环、8~10 粒、碎裂 + 网点；10 阶加白闪 |
+| 11-13 | 3 层环、11~14 粒、白闪 + 光束；12 阶加碎片风暴；13 阶全叠（含强调记号） |
+
+- 7 种招式形式 × 13 阶配方 = **每阶每种招式的组合都不同**
+- 尺寸统一乘配方 `Scale`（0.85 → 1.38）
+
+**② 地面纹路也按阶位走**
+- `ElementSigilFx.Show(..., null, ...)` 时按阶位取纹路：1 空间 / 2 风 / 3 土 / 4 水 / 5 木 / 6 冰 / 7 金 / 8 雷 / 9 灵 / 10 暗 / 11 光 / 12 机械 / 13 血
+
+**③ 地形破坏细化**
+- 抖动升级为**两层噪声**：粗 ±11%（大裂口）+ 细 ±4%（碎边）
+- 辐条：**内宽外窄**（18° → 5°）+ 角度抖动（尖端散开），不再是等宽直线
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.46（2026-11-04）— 虫族换种族后的贴图/体型重建
 
 **问题**：`setAsset` 只换资产注册，游戏里"脏标记"不会自动全部重置，可能出现
