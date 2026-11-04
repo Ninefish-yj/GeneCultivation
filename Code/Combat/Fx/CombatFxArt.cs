@@ -145,6 +145,10 @@ namespace Code.Combat.Fx
         internal static Sprite MangaBeam;
         // v0.28.29：高精度神圣法阵（256px 线稿）+ 可选外部贴图（ui/fx_circle.png 优先）
         internal static Sprite DivineCircle;
+        // v0.28.35：逐帧动画图元（形状随时间变化，不再是静态贴图）
+        internal static Sprite[] AnimBurst;
+        internal static Sprite[] AnimSlash;
+        internal static Sprite[] AnimRing;
         internal static Sprite CustomCircle;
 
         private static bool _ready;
@@ -340,6 +344,9 @@ namespace Code.Combat.Fx
                 MangaShatter = Make(96, 96, (x, y) => MangaShatterAt(x, y, 96, 96));
                 MangaBeam = Make(64, 96, (x, y) => MangaBeamAt(x, y, 64, 96));
                 DivineCircle = Make(256, 256, (x, y) => DivineCircleAt(x, y, 256, 256));
+                AnimBurst = BuildAnimBurst();
+                AnimSlash = BuildAnimSlash();
+                AnimRing = BuildAnimRing();
                 // 若玩家放了 GameResources/ui/fx_circle.png，则整张法阵直接用该图（质量等同美术图）
                 try { CustomCircle = Code.UI.GeneIconCache.GetUiIcon("ui/fx_circle"); } catch (System.Exception) { CustomCircle = null; }
             }
@@ -829,6 +836,84 @@ namespace Code.Combat.Fx
         private static float RuneRingBaseAt(int x, int y, int w, int h)
         {
             return RuneRingAt(x, y, w, h);
+        }
+        // ---- v0.28.35 逐帧动画图元（每帧形状不同，播放时是"动画"而非静止贴图） ----
+        private static Sprite[] BuildAnimBurst()
+        {
+            const int N = 6, S = 96;
+            var arr = new Sprite[N];
+            for (int f = 0; f < N; f++)
+            {
+                float k = f / (float)(N - 1);            // 0→1 展开
+                float core = Mathf.Lerp(0.10f, 0.03f, k); // 核心缩小
+                float pts = Mathf.Lerp(0.30f, 0.95f, k);  // 星芒外扩
+                float thin = Mathf.Lerp(0.22f, 0.05f, k); // 芒尖变细
+                arr[f] = Make(S, S, (x, y) =>
+                {
+                    float c = (S - 1) * 0.5f, R = (S - 1) * 0.5f;
+                    float dx = x - c, dy = y - c;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy) / R;
+                    float a = 0f;
+                    if (d < core) a = 1f;
+                    float ang = Mathf.Atan2(dy, dx);
+                    float sec = Mathf.PI * 2f / 8f;
+                    float kk = Mathf.Abs(ang % sec); if (kk > sec * 0.5f) kk = sec - kk;
+                    float halfAng = sec * thin * (1f - d / Mathf.Max(0.01f, pts));
+                    if (d < pts && kk < Mathf.Max(0.02f, halfAng) * d) a = Mathf.Max(a, Mathf.Lerp(1f, 0.35f, d / pts));
+                    return a;
+                });
+            }
+            return arr;
+        }
+
+        private static Sprite[] BuildAnimSlash()
+        {
+            const int N = 5, S = 96;
+            var arr = new Sprite[N];
+            for (int f = 0; f < N; f++)
+            {
+                float k = f / (float)(N - 1);
+                float span = Mathf.Lerp(0.55f, 1.15f, k);   // 弧长
+                float thick = Mathf.Lerp(0.16f, 0.03f, k);  // 变薄
+                float offset = Mathf.Lerp(-0.25f, 0.25f, k);
+                arr[f] = Make(S, S, (x, y) =>
+                {
+                    float c = (S - 1) * 0.5f, R = (S - 1) * 0.5f;
+                    float dx = (x - c) / R, dy = (y - c) / R;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    float ang = Mathf.Atan2(dy, dx);
+                    float arc = Mathf.Abs(Mathf.DeltaAngle(ang * Mathf.Rad2Deg, offset * 180f)) * Mathf.Deg2Rad;
+                    if (arc > span) return 0f;
+                    float band = Mathf.Abs(d - 0.62f);
+                    if (band > thick) return 0f;
+                    float fade = 1f - Mathf.Clamp01(arc / span);
+                    return Mathf.Clamp01((1f - band / thick) * fade * 1.2f);
+                });
+            }
+            return arr;
+        }
+
+        private static Sprite[] BuildAnimRing()
+        {
+            const int N = 5, S = 96;
+            var arr = new Sprite[N];
+            for (int f = 0; f < N; f++)
+            {
+                float k = f / (float)(N - 1);
+                float radius = Mathf.Lerp(0.15f, 0.92f, k);
+                float thick = Mathf.Lerp(0.10f, 0.02f, k);
+                float alpha = Mathf.Lerp(1f, 0.25f, k);
+                arr[f] = Make(S, S, (x, y) =>
+                {
+                    float c = (S - 1) * 0.5f, R = (S - 1) * 0.5f;
+                    float dx = (x - c) / R, dy = (y - c) / R;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    float band = Mathf.Abs(d - radius);
+                    if (band > thick) return 0f;
+                    return Mathf.Clamp01(1f - band / thick) * alpha;
+                });
+            }
+            return arr;
         }
         /// <summary>v0.28.29：高精度神圣法阵（256px 纯线稿）——外双符环 + 12 符格 + 八剑芒 + 内六芒星 + 闪电弧 + 核心菱光。
         /// 结构全部按参考图的层次：环→符→剑→星→电→核，无实心填充。</summary>

@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.34**
+- 当前版本：**v0.28.35**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,25 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.35（2026-11-04）— 常驻特效跟随单位真实数据 + 关键特效改为逐帧动画
+
+**① 常驻特效不再"挂上去就不管了"**
+- 之前 `CombatAuraFx` 用 `_attached[actor]=true` 一次性缓存，之后升阶/降阶/换元素都不重建，颜色和大小永远是初次挂载时的
+- 现在记录**状态指纹**：`阶数 | 法阵强度 | 元素色`（`AuraKey`）。每次 `EnsureAura` 比对：
+  - 指纹一致 → 跳过（保持零开销）
+  - 指纹变化 → `KillAura` 回收该单位全部常驻粒子（`Kill()`）后重建
+- 所有常驻粒子（全身浮光膜/脚下光环/头顶星芒/背后法阵）都登记到 `_auraParts`，可整组回收
+- 死亡单位同时清理三张表，不泄漏
+
+**② 关键特效从"静态贴图"变成"逐帧动画"**
+- 新增三组程序化**多帧**图元（每帧形状不同，`Fps=15` 自动播放）：
+  - `AnimBurst`（6 帧）：核心缩小 + 八芒外扩 + 芒尖变细
+  - `AnimSlash`（5 帧）：弧长延伸 + 厚度变薄 + 角度扫过
+  - `AnimRing`（5 帧）：半径外扩 + 环带变薄 + 透明度衰减
+- `CombatFxManga.HitStar / Slash / PanelFlash` 已改用这些逐帧图元（回退到单帧图元）
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.34（2026-11-04）— 四档境界突破演出 + 全面平滑过渡
 
 **① 平滑过渡（解决"直接贴图啪地出现"）**

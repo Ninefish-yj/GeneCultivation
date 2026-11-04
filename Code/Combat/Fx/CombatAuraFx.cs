@@ -19,6 +19,9 @@ namespace Code.Combat.Fx
     public static class CombatAuraFx
     {
         private static readonly Dictionary<Actor, bool> _attached = new Dictionary<Actor, bool>();
+        // v0.28.35：记录生成时的状态（阶数+强度档+元素色），变了就重建——常驻特效要跟随单位真实信息
+        private static readonly Dictionary<Actor, string> _auraKey = new Dictionary<Actor, string>();
+        private static readonly Dictionary<Actor, List<CombatFxParticle>> _auraParts = new Dictionary<Actor, List<CombatFxParticle>>();
         private const int MaxAuras = 128;
 
         /// <summary>给超能单位挂外表特效（幂等：已挂跳过；无超能跳过；非活体跳过）。
@@ -29,7 +32,14 @@ namespace Code.Combat.Fx
             if (actor == null || !actor.isAlive()) return;
             // v0.26.111：常驻外表特效是最贵的表现层，帧率低（Minimal 档）时直接不挂
             if (!Code.Core.PerfGovernor.ShowUnitAura) return;
-            if (_attached.ContainsKey(actor)) return;
+            // v0.28.35：已挂载但状态变了（升阶/降阶/元素变化/法阵强度改动）→ 回收旧粒子后重建
+            if (_attached.ContainsKey(actor))
+            {
+                string want = AuraKey(actor);
+                string had;
+                if (_auraKey.TryGetValue(actor, out had) && had == want) return;
+                KillAura(actor);
+            }
             if (_attached.Count >= MaxAuras) return;
             if (World.world == null || World.world.isPaused()) return;
 
@@ -40,6 +50,7 @@ namespace Code.Combat.Fx
                     // ---- 修炼流高阶（无超能原型）：只挂背后境界色法阵 ----
                     SpawnBackArray(actor, actor.current_position, 1f);
                     _attached[actor] = true;
+                _auraKey[actor] = AuraKey(actor);
                     return;
                 }
 
@@ -67,6 +78,7 @@ namespace Code.Combat.Fx
                     film.Color(new Color(tint.r, tint.g, tint.b, 0.20f),
                                new Color(tint.r, tint.g, tint.b, 0.05f));  // 低透明浮光，不挡视野
                     film.Spin = 15f;                        // 缓转 = 光在全身流动
+                    Track(actor, film);
                 }
 
                 // 2) 脚下光环（Ground 层反旋细环，站立场辨识）
@@ -80,6 +92,7 @@ namespace Code.Combat.Fx
                     ring.Color(new Color(tint.r, tint.g, tint.b, 0.30f),
                                new Color(tint.r, tint.g, tint.b, 0.08f));
                     ring.Spin = -20f;                       // 与膜反旋，双层动感
+                    Track(actor, ring);
                 }
 
                 // 3) 头顶星芒（上飘小光点，浮光上涌）
@@ -94,12 +107,14 @@ namespace Code.Combat.Fx
                                new Color(tint.r, tint.g, tint.b, 0.10f));
                     star.VZ = 0.25f;                        // 缓慢上涌
                     star.Drag = 0.4f;
+                    Track(actor, star);
                 }
 
                 // 4) 背后常驻法阵（v0.27.28/29：11 阶+ 专属；超能流=流派派生色，修炼流=境界色）
                 SpawnBackArray(actor, pos, scale, tint);
 
                 _attached[actor] = true;
+                _auraKey[actor] = AuraKey(actor);
             }
             catch (System.Exception dsEx)
             {
@@ -107,6 +122,45 @@ namespace Code.Combat.Fx
             }
         }
 
+        /// <summary>v0.28.35：常驻粒子的状态指纹（阶数 / 法阵强度 / 元素色）</summary>
+        private static string AuraKey(Actor a)
+        {
+            try
+            {
+                int tier = Code.Data.CultivationData.GetRealmTier(a);
+                int st = Mathf.RoundToInt(Code.Core.GeneCultivationConfig.MagicCircleStrength * 10f);
+                Color el = Code.Combat.Fx.ElementTraceFx.Primary(a);
+                return tier + "|" + st + "|" + Mathf.RoundToInt(el.r * 9f) + Mathf.RoundToInt(el.g * 9f) + Mathf.RoundToInt(el.b * 9f);
+            }
+            catch (System.Exception) { return "x"; }
+        }
+
+        /// <summary>回收该单位的全部常驻粒子</summary>
+        private static void KillAura(Actor a)
+        {
+            try
+            {
+                List<CombatFxParticle> list;
+                if (_auraParts.TryGetValue(a, out list) && list != null)
+                {
+                    for (int i = 0; i < list.Count; i++) { try { if (list[i] != null) list[i].Kill(); } catch (System.Exception) { } }
+                    list.Clear();
+                }
+                _auraParts.Remove(a);
+                _attached.Remove(a);
+                _auraKey.Remove(a);
+            }
+            catch (System.Exception) { }
+        }
+
+        /// <summary>生成并登记常驻粒子（便于状态变化时回收）</summary>
+        private static void Track(Actor a, CombatFxParticle p)
+        {
+            if (a == null || p == null) return;
+            List<CombatFxParticle> list;
+            if (!_auraParts.TryGetValue(a, out list)) { list = new List<CombatFxParticle>(); _auraParts[a] = list; }
+            list.Add(p);
+        }
         /// <summary>背后常驻法阵（11 阶+ 专属）：登神法阵（十二芒星+符文环+火焰纹）Behind 层缓转 + 外环反旋，
         /// 比单位大 2.2 倍。颜色 = colorOverride（超能派生色）或境界色（11 金/12 苍蓝/13 超神紫金）。</summary>
         private static void SpawnBackArray(Actor actor, Vector2 pos, float scale, Color? colorOverride = null)
@@ -132,6 +186,7 @@ namespace Code.Combat.Fx
                     arr.Sized(warScale, warScale);
                     arr.Color(c, new Color(c.r, c.g, c.b, strength >= 1.5f ? 0.15f : 0.09f));   // v0.28.2：弱档更淡
                     arr.Spin = 12f;                        // 缓转
+                    Track(actor, arr);
                 }
                 // v0.28.33：删除常驻法阵的外层圆环（只保留符文阵本体）
             }
