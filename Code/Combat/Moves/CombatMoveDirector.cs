@@ -247,8 +247,8 @@ namespace Code.Combat.Moves
                     {
                         // v0.27.26 演出链·领域：上升速度线（领域展开的张力）+ 领域环
                         CombatFxDirector.SpeedLines(targetPos, Vector2.up, tier >= 6 ? 6 : 3, 0.4f, TierColor(tier));
-                        CombatFxDirector.DomainCircle(targetPos, r, TierColor(tier));
-                        RhythmExtra(move, () => CombatFxDirector.DomainCircle(targetPos, r, TierColor(tier)), pos, targetPos, by, tier);
+                        CombatFxDirector.DomainCircle(targetPos, r, TierColor(tier), tier);
+                        RhythmExtra(move, () => CombatFxDirector.DomainCircle(targetPos, r, TierColor(tier), tier), pos, targetPos, by, tier);
                     }
                     break;
                 case MoveKind.Blast:
@@ -287,7 +287,7 @@ namespace Code.Combat.Moves
                     {
                         // v0.27.26 演出链·召唤：施法者剪影一闪（"降临"感）+ 召唤光圈
                         CombatFxDirector.Afterimage(by, pos, 0.5f, 0.4f, TierColor(tier));
-                        CombatFxDirector.DomainCircle(targetPos, 1.6f, TierColor(tier));
+                        CombatFxDirector.DomainCircle(targetPos, 1.6f, TierColor(tier), tier);
                     }
                     break;
                 case MoveKind.Heal:

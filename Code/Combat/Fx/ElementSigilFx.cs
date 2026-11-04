@@ -1,12 +1,7 @@
 // ============================================================
-// 基因原素 · 地面血脉纹路（v0.28.38）
-// 每个原素一组"线稿花纹"，只画在地面层（Ground），不叠火焰/粒子，
-// 避免挡住战斗主体与其它特效。
-//   火=裂纹分叉  冰=六角雪花  雷=折线雷纹  木=藤蔓螺旋
-//   土=方格网    金=刃形十字  水=三重波纹  风=弧线束
-//   光=放射芒    暗=月牙链    空间=同心轨    灵=双螺旋
-//   血=滴状脉络  机=齿轮齿
-// 全部运行时程序化生成，无外部素材。
+// 地面纹路（v0.28.48：13 阶 13 种不同结构 + 14 元素纹路）
+// 组成方式：由"环/多边形/星形/辐条/符文带/螺旋"六种motif组合，
+// 每阶的组合与线数都不同，不是同一张图缩放。
 // ============================================================
 
 using System.Collections.Generic;
@@ -16,21 +11,198 @@ namespace Code.Combat.Fx
 {
     public static class ElementSigilFx
     {
-        private const int Size = 128;
+        private const int Size = 160;
         private static readonly Dictionary<string, Sprite> _cache = new Dictionary<string, Sprite>();
 
-        private static Sprite Get(string pElement)
+        private static Sprite Get(string pKey)
         {
-            if (string.IsNullOrEmpty(pElement)) return null;
+            if (string.IsNullOrEmpty(pKey)) return null;
             Sprite sp;
-            if (_cache.TryGetValue(pElement, out sp)) return sp;
-            sp = Build(pElement);
-            _cache[pElement] = sp;
+            if (_cache.TryGetValue(pKey, out sp)) return sp;
+            sp = Build(pKey);
+            _cache[pKey] = sp;
             return sp;
         }
 
-        private static Sprite Build(string pElement)
+        // ---------- motif ----------
+        private static float Ring(float d, float r, float w) { return Mathf.Clamp01(1f - Mathf.Abs(d - r) / w); }
+
+        private static float Polygon(float ang, float d, float r, int sides, float rot, float w)
         {
+            float seg = Mathf.PI * 2f / sides;
+            float a = Mathf.Repeat(ang + rot, seg) - seg * 0.5f;
+            float apothem = r * Mathf.Cos(seg * 0.5f);
+            float dist = d * Mathf.Cos(a);           // 到边的投影距离
+            return Mathf.Clamp01(1f - Mathf.Abs(dist - apothem) / w);
+        }
+
+        private static float Star(float ang, float d, float rOut, float rIn, int pts, float w)
+        {
+            float seg = Mathf.PI * 2f / pts;
+            float k = Mathf.Repeat(ang, seg) / seg;
+            float edge = Mathf.Lerp(rOut, rIn, Mathf.Abs(k - 0.5f) * 2f);
+            return Mathf.Clamp01(1f - Mathf.Abs(d - edge) / w);
+        }
+
+        private static float Spokes(float ang, float d, int n, float rIn, float rOut, float w)
+        {
+            if (d < rIn || d > rOut) return 0f;
+            float seg = Mathf.PI * 2f / n;
+            float k = Mathf.Repeat(ang, seg) / seg;
+            float lateral = Mathf.Abs(k - 0.5f) * seg * d;   // 到辐条中心线距离
+            return Mathf.Clamp01(1f - lateral / w);
+        }
+
+        private static float RuneBand(float ang, float d, float rIn, float rOut, int cells, float w)
+        {
+            if (d < rIn || d > rOut) return 0f;
+            float seg = Mathf.PI * 2f / cells;
+            float k = Mathf.Repeat(ang, seg) / seg;
+            float edge = Mathf.Min(k, 1f - k) * seg * d;
+            if (edge < w) return 1f;                          // 格子竖边
+            float radial = Mathf.Clamp01(1f - Mathf.Min(d - rIn, rOut - d) / w);
+            return radial * 0.65f;                            // 带体淡线
+        }
+
+        private static float Spiral(float ang, float d, float turns, float w)
+        {
+            float want = Mathf.Repeat(d * turns * Mathf.PI * 2f, Mathf.PI * 2f);
+            float diff = Mathf.Abs(Mathf.DeltaAngle(ang * Mathf.Rad2Deg, want * Mathf.Rad2Deg)) * Mathf.Deg2Rad;
+            return Mathf.Clamp01(1f - diff / (w / Mathf.Max(0.1f, d)));
+        }
+
+        // ---------- 每阶组合 ----------
+        private static float TierAlpha(int tier, float ang, float d)
+        {
+            float w = 0.016f;
+            float a = 0f;
+            switch (tier)
+            {
+                case 1:  // 单环 + 4 短辐
+                    a = Mathf.Max(a, Ring(d, 0.52f, w));
+                    a = Mathf.Max(a, Spokes(ang, d, 4, 0.30f, 0.52f, 1.6f));
+                    break;
+                case 2:  // 双环
+                    a = Mathf.Max(a, Ring(d, 0.60f, w));
+                    a = Mathf.Max(a, Ring(d, 0.38f, w) * 0.8f);
+                    break;
+                case 3:  // 三角 + 外环
+                    a = Mathf.Max(a, Polygon(ang, d, 0.46f, 3, 0f, w));
+                    a = Mathf.Max(a, Ring(d, 0.70f, w) * 0.9f);
+                    break;
+                case 4:  // 方形 + 内环
+                    a = Mathf.Max(a, Polygon(ang, d, 0.48f, 4, Mathf.PI * 0.25f, w));
+                    a = Mathf.Max(a, Ring(d, 0.28f, w) * 0.8f);
+                    break;
+                case 5:  // 五边 + 外环
+                    a = Mathf.Max(a, Polygon(ang, d, 0.50f, 5, 0f, w));
+                    a = Mathf.Max(a, Ring(d, 0.72f, w) * 0.9f);
+                    break;
+                case 6:  // 六边 + 6 辐
+                    a = Mathf.Max(a, Polygon(ang, d, 0.52f, 6, 0f, w));
+                    a = Mathf.Max(a, Spokes(ang, d, 6, 0.52f, 0.74f, 1.4f) * 0.85f);
+                    break;
+                case 7:  // 六芒星
+                    a = Mathf.Max(a, Star(ang, d, 0.62f, 0.30f, 6, w));
+                    a = Mathf.Max(a, Ring(d, 0.76f, w) * 0.8f);
+                    break;
+                case 8:  // 八边 + 8 辐 + 环
+                    a = Mathf.Max(a, Polygon(ang, d, 0.44f, 8, 0f, w));
+                    a = Mathf.Max(a, Spokes(ang, d, 8, 0.44f, 0.72f, 1.3f));
+                    a = Mathf.Max(a, Ring(d, 0.78f, w) * 0.8f);
+                    break;
+                case 9:  // 八角星 + 环
+                    a = Mathf.Max(a, Star(ang, d, 0.66f, 0.34f, 8, w));
+                    a = Mathf.Max(a, Ring(d, 0.40f, w) * 0.75f);
+                    break;
+                case 10: // 12 辐轮 + 符文带
+                    a = Mathf.Max(a, Spokes(ang, d, 12, 0.26f, 0.70f, 1.2f));
+                    a = Mathf.Max(a, RuneBand(ang, d, 0.74f, 0.88f, 12, w));
+                    break;
+                case 11: // 16 辐 + 双环
+                    a = Mathf.Max(a, Spokes(ang, d, 16, 0.30f, 0.70f, 1.1f));
+                    a = Mathf.Max(a, Ring(d, 0.74f, w));
+                    a = Mathf.Max(a, Ring(d, 0.46f, w) * 0.8f);
+                    break;
+                case 12: // 六芒 + 18 符文带 + 外环
+                    a = Mathf.Max(a, Star(ang, d, 0.54f, 0.26f, 6, w));
+                    a = Mathf.Max(a, RuneBand(ang, d, 0.66f, 0.80f, 18, w));
+                    a = Mathf.Max(a, Ring(d, 0.88f, w) * 0.85f);
+                    break;
+                default: // 13：八芒 + 24 辐 + 三环 + 24 符文带
+                    a = Mathf.Max(a, Star(ang, d, 0.50f, 0.22f, 8, w));
+                    a = Mathf.Max(a, Spokes(ang, d, 24, 0.50f, 0.68f, 1.0f) * 0.9f);
+                    a = Mathf.Max(a, RuneBand(ang, d, 0.70f, 0.84f, 24, w));
+                    a = Mathf.Max(a, Ring(d, 0.90f, w));
+                    a = Mathf.Max(a, Ring(d, 0.34f, w) * 0.7f);
+                    break;
+            }
+            return Mathf.Clamp01(a);
+        }
+
+        // ---------- 元素纹路（保留原有 14 系识别） ----------
+        private static float ElementAlpha(string id, float ang, float d)
+        {
+            float w = 0.016f;
+            float a = 0f;
+            switch (id)
+            {
+                case "fire":
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float da = Mathf.Abs(Mathf.DeltaAngle(ang * Mathf.Rad2Deg, (i * 60f + 11f))) * Mathf.Deg2Rad;
+                        if (da < w * 3f && d < 0.92f) a = Mathf.Max(a, 1f - d * 0.4f);
+                    }
+                    return a;
+                case "ice":
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float da = Mathf.Abs(Mathf.DeltaAngle(ang * Mathf.Rad2Deg, i * 60f)) * Mathf.Deg2Rad;
+                        if (da < w * 2.4f && d < 0.9f) a = Mathf.Max(a, 0.9f);
+                    }
+                    return Mathf.Max(a, Ring(d, 0.72f, w) * 0.8f);
+                case "thunder":
+                    return Mathf.Max(Spokes(ang, d, 4, 0.15f, 0.86f, 2.2f), Ring(d, 0.8f, w) * 0.7f);
+                case "wood":
+                    return Mathf.Max(Spiral(ang, d, 3.2f, 0.10f) * 0.9f, Ring(d, 0.9f, w) * 0.6f);
+                case "earth":
+                    return Mathf.Max(Polygon(ang, d, 0.62f, 4, 0f, w * 1.4f) * 0.9f, Ring(d, 0.88f, w) * 0.7f);
+                case "metal":
+                    return Mathf.Max(Spokes(ang, d, 4, 0.2f, 0.82f, 1.8f), Ring(d, 0.6f, w) * 0.8f);
+                case "water":
+                    for (int i = 0; i < 3; i++) a = Mathf.Max(a, Ring(d, 0.35f + i * 0.24f + 0.03f * Mathf.Sin(ang * 6f), w * 1.6f) * (1f - i * 0.2f));
+                    return a;
+                case "wind":
+                    for (int i = 0; i < 4; i++) a = Mathf.Max(a, Ring(d, 0.30f + i * 0.18f + 0.04f * Mathf.Sin(ang * 5f + i), w * 1.5f));
+                    return a;
+                case "light":
+                    return Mathf.Max(Spokes(ang, d, 12, 0.25f, 0.92f, 1.2f), Ring(d, 0.25f, w) * 0.8f);
+                case "dark":
+                    return Mathf.Max(Star(ang, d, 0.55f, 0.30f, 3, w), Ring(d, 0.85f, w) * 0.6f);
+                case "space":
+                    return Mathf.Max(Mathf.Max(Ring(d, 0.9f, w), Ring(d, 0.62f, w * 0.9f)), Ring(d, 0.34f, w * 0.8f));
+                case "spirit":
+                    return Spiral(ang, d, 2.6f, 0.10f);
+                case "blood":
+                    for (int i = 0; i < 5; i++)
+                    {
+                        float da = Mathf.Abs(Mathf.DeltaAngle(ang * Mathf.Rad2Deg, i * 72f + 18f)) * Mathf.Deg2Rad;
+                        if (da < w * 2.2f && d < 0.78f) a = Mathf.Max(a, 1f - d * 0.5f);
+                    }
+                    return a;
+                case "machine":
+                    return Mathf.Max(RuneBand(ang, d, 0.78f, 0.90f, 16, w), Ring(d, 0.66f, w) * 0.8f);
+                default:
+                    return Ring(d, 0.85f, w * 1.5f) * 0.7f;
+            }
+        }
+
+        private static Sprite Build(string pKey)
+        {
+            bool tierKey = pKey.Length > 1 && pKey[0] == 't' && char.IsDigit(pKey[1]);
+            int tier = 1;
+            if (tierKey) int.TryParse(pKey.Substring(1), out tier);
+
             var tex = new Texture2D(Size, Size, TextureFormat.RGBA32, false)
             {
                 filterMode = FilterMode.Bilinear,
@@ -38,12 +210,16 @@ namespace Code.Combat.Fx
                 hideFlags = HideFlags.HideAndDontSave
             };
             var px = new Color32[Size * Size];
+            float c = (Size - 1) * 0.5f, R = c * 0.96f;
             for (int y = 0; y < Size; y++)
             {
                 for (int x = 0; x < Size; x++)
                 {
-                    float a = Mathf.Clamp01(Alpha(pElement, x, y));
-                    px[y * Size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+                    float dx = x - c, dy = y - c;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy) / R;
+                    float ang = Mathf.Atan2(dy, dx);
+                    float al = d > 1f ? 0f : (tierKey ? TierAlpha(tier, ang, d) : ElementAlpha(pKey, ang, d));
+                    px[y * Size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(Mathf.Clamp01(al) * 255f));
                 }
             }
             tex.SetPixels32(px);
@@ -51,229 +227,20 @@ namespace Code.Combat.Fx
             return Sprite.Create(tex, new Rect(0, 0, Size, Size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
         }
 
-        private static float Alpha(string id, int x, int y)
-        {
-            const float C = (Size - 1) * 0.5f;
-            const float R = (Size - 1) * 0.5f * 0.94f;
-            float dx = x - C, dy = y - C;
-            float d = Mathf.Sqrt(dx * dx + dy * dy) / R;
-            float ang = Mathf.Atan2(dy, dx);
-            float w = 0.012f;   // 线宽（归一化）
-
-            switch (id)
-            {
-                case "fire":
-                    {
-                        // 放射裂纹 + 分叉
-                        float a = 0f;
-                        for (int i = 0; i < 6; i++)
-                        {
-                            float ba = i * Mathf.PI * 2f / 6f + 0.2f;
-                            float da = Mathf.Abs(Mathf.DeltaAngle(ang * Mathf.Rad2Deg, ba * Mathf.Rad2Deg)) * Mathf.Deg2Rad;
-                            if (da < w * 3f && d < 0.92f) a = Mathf.Max(a, 1f - d * 0.4f);
-                        }
-                        if (Mathf.Abs(d - 0.55f) < w) a = Mathf.Max(a, 0.7f);
-                        return a;
-                    }
-                case "ice":
-                    {
-                        // 六角雪花 + 内六边形
-                        float a = 0f;
-                        for (int i = 0; i < 6; i++)
-                        {
-                            float ba = i * Mathf.PI / 3f;
-                            float da = Mathf.Abs(Mathf.DeltaAngle(ang * Mathf.Rad2Deg, ba * Mathf.Rad2Deg)) * Mathf.Deg2Rad;
-                            if (da < w * 2.4f && d < 0.9f) a = Mathf.Max(a, 0.9f);
-                        }
-                        if (Mathf.Abs(d - 0.72f) < w) a = Mathf.Max(a, 0.8f);
-                        return a;
-                    }
-                case "thunder":
-                    {
-                        float a = 0f;
-                        for (int i = 0; i < 4; i++)
-                        {
-                            float ba = i * Mathf.PI * 0.5f + 0.4f;
-                            float da = Mathf.Abs(Mathf.DeltaAngle(ang * Mathf.Rad2Deg, ba * Mathf.Rad2Deg)) * Mathf.Deg2Rad;
-                            if (da < w * 4f && d < 0.88f) a = Mathf.Max(a, Mathf.Abs(Mathf.Sin(d * 22f)) > 0.6f ? 1f : 0.25f);
-                        }
-                        if (Mathf.Abs(d - 0.80f) < w) a = Mathf.Max(a, 0.7f);
-                        return a;
-                    }
-                case "wood":
-                    {
-                        // 双螺旋藤蔓
-                        float a = 0f;
-                        for (int s = 0; s < 2; s++)
-                        {
-                            if (d < 0.9f)
-                            {
-                                float expected = (d * 6.2f + s * Mathf.PI) % (Mathf.PI * 2f);
-                                float da = Mathf.Abs(Mathf.DeltaAngle(ang * Mathf.Rad2Deg, expected * Mathf.Rad2Deg)) * Mathf.Deg2Rad;
-                                if (da < w * 3f) a = Mathf.Max(a, 0.9f);
-                            }
-                        }
-                        if (Mathf.Abs(d - 0.9f) < w) a = Mathf.Max(a, 0.6f);
-                        return a;
-                    }
-                case "earth":
-                    {
-                        float a = 0f;
-                        float gx = Mathf.Repeat(dx / R, 0.25f), gy = Mathf.Repeat(dy / R, 0.25f);
-                        if (Mathf.Abs(gx) < w * 1.4f || Mathf.Abs(gy) < w * 1.4f) a = 0.7f;
-                        if (Mathf.Abs(d - 0.88f) < w) a = Mathf.Max(a, 0.8f);
-                        return a;
-                    }
-                case "metal":
-                    {
-                        float a = 0f;
-                        for (int i = 0; i < 4; i++)
-                        {
-                            float ba = i * Mathf.PI * 0.5f;
-                            float da = Mathf.Abs(Mathf.DeltaAngle(ang * Mathf.Rad2Deg, ba * Mathf.Rad2Deg)) * Mathf.Deg2Rad;
-                            if (da < w * 2f && d < 0.85f) a = Mathf.Max(a, Mathf.Abs(Mathf.Sin(d * 9f)) > 0.5f ? 1f : 0.3f);
-                        }
-                        if (Mathf.Abs(d - 0.6f) < w) a = Mathf.Max(a, 0.8f);
-                        return a;
-                    }
-                case "water":
-                    {
-                        float a = 0f;
-                        for (int i = 0; i < 3; i++)
-                        {
-                            float rr = 0.35f + i * 0.24f;
-                            if (Mathf.Abs(d - rr - 0.03f * Mathf.Sin(ang * 6f)) < w * 1.6f) a = 1f - i * 0.22f;
-                        }
-                        return a;
-                    }
-                case "wind":
-                    {
-                        float a = 0f;
-                        for (int i = 0; i < 4; i++)
-                        {
-                            float rr = 0.3f + i * 0.18f;
-                            float wob = rr + 0.04f * Mathf.Sin(ang * 5f + i);
-                            if (Mathf.Abs(d - wob) < w * 1.5f && Mathf.Abs(Mathf.Sin(ang * 2f)) > 0.15f) a = 0.9f;
-                        }
-                        return a;
-                    }
-                case "light":
-                    {
-                        float a = 0f;
-                        for (int i = 0; i < 12; i++)
-                        {
-                            float ba = i * Mathf.PI / 6f;
-                            float da = Mathf.Abs(Mathf.DeltaAngle(ang * Mathf.Rad2Deg, ba * Mathf.Rad2Deg)) * Mathf.Deg2Rad;
-                            if (da < w * 1.8f && d > 0.25f && d < 0.92f) a = Mathf.Max(a, 1f);
-                        }
-                        if (Mathf.Abs(d - 0.25f) < w) a = Mathf.Max(a, 0.9f);
-                        return a;
-                    }
-                case "dark":
-                    {
-                        // 逆月牙链
-                        float a = 0f;
-                        for (int i = 0; i < 3; i++)
-                        {
-                            float ba = i * Mathf.PI * 2f / 3f;
-                            float cx = C + Mathf.Cos(ba) * R * 0.5f, cy = C + Mathf.Sin(ba) * R * 0.5f;
-                            float dcx = x - cx, dcy = y - cy;
-                            float dd = Mathf.Sqrt(dcx * dcx + dcy * dcy) / (R * 0.26f);
-                            if (Mathf.Abs(dd - 1f) < 0.12f && dcx * Mathf.Cos(ba) + dcy * Mathf.Sin(ba) < 0f) a = 0.9f;
-                        }
-                        return a;
-                    }
-                case "space":
-                    {
-                        float a = 0f;
-                        if (Mathf.Abs(d - 0.9f) < w) a = 0.9f;
-                        if (Mathf.Abs(d - 0.62f) < w * 0.9f) a = 0.75f;
-                        if (Mathf.Abs(d - 0.34f) < w * 0.8f) a = 0.6f;
-                        if (d < w * 2f) a = 1f;
-                        return a;
-                    }
-                case "spirit":
-                    {
-                        float a = 0f;
-                        for (int s = 0; s < 2; s++)
-                        {
-                            float expected = (d * 5.2f + s * Mathf.PI) % (Mathf.PI * 2f);
-                            float da = Mathf.Abs(Mathf.DeltaAngle(ang * Mathf.Rad2Deg, expected * Mathf.Rad2Deg)) * Mathf.Deg2Rad;
-                            if (da < w * 2.6f && d < 0.85f) a = 0.85f;
-                        }
-                        return a;
-                    }
-                case "blood":
-                    {
-                        float a = 0f;
-                        for (int i = 0; i < 5; i++)
-                        {
-                            float ba = i * Mathf.PI * 2f / 5f + 0.3f;
-                            float da = Mathf.Abs(Mathf.DeltaAngle(ang * Mathf.Rad2Deg, ba * Mathf.Rad2Deg)) * Mathf.Deg2Rad;
-                            if (da < w * 2.2f && d < 0.75f) a = Mathf.Max(a, 1f - d * 0.6f);
-                            // 滴状端点
-                            float ex = C + Mathf.Cos(ba) * R * 0.75f, ey = C + Mathf.Sin(ba) * R * 0.75f;
-                            float dex = x - ex, dey = y - ey;
-                            if (Mathf.Sqrt(dex * dex + dey * dey) < R * 0.045f) a = 1f;
-                        }
-                        return a;
-                    }
-                case "machine":
-                    {
-                        // 齿轮齿
-                        float a = 0f;
-                        float teeth = 16f;
-                        float k = (ang + Mathf.PI) / (Mathf.PI * 2f) * teeth;
-                        float kf = k - Mathf.Floor(k);
-                        float outer = 0.86f + (kf < 0.5f ? 0.05f : 0f);
-                        if (Mathf.Abs(d - outer) < w * 1.6f) a = 0.95f;
-                        if (Mathf.Abs(d - 0.66f) < w) a = 0.8f;
-                        if (d < w * 2f) a = 1f;
-                        return a;
-                    }
-                default:
-                    {
-                        if (Mathf.Abs(d - 0.85f) < w * 1.5f) return 0.7f;
-                        return 0f;
-                    }
-            }
-        }
-
-        /// <summary>v0.28.47：无原素时的阶位纹路（1~13 各不同）</summary>
-        private static string TierSigilId(int pTier)
-        {
-            switch (Mathf.Clamp(pTier, 1, 13))
-            {
-                case 1: return "space";
-                case 2: return "wind";
-                case 3: return "earth";
-                case 4: return "water";
-                case 5: return "wood";
-                case 6: return "ice";
-                case 7: return "metal";
-                case 8: return "thunder";
-                case 9: return "spirit";
-                case 10: return "dark";
-                case 11: return "light";
-                case 12: return "machine";
-                default: return "blood";
-            }
-        }
-        /// <summary>在地面淡入一圈原素血脉纹路（不叠火焰，不挡其它特效）</summary>
+        /// <summary>在地面淡入纹路；pElement 为空时按阶位取 13 种之一</summary>
         public static void Show(Vector2 pPos, string pElement, Color pColor, int pTier, float pLife = 0.9f)
         {
             try
             {
-                // v0.28.47：允许无原素——按阶位取不同纹路（13 阶 13 种底纹）
-                if (string.IsNullOrEmpty(pElement)) pElement = TierSigilId(pTier);
                 if (!CombatFxCore.OnScreen(pPos, 0.8f)) return;
-                Sprite sp = Get(pElement);
+                string key = string.IsNullOrEmpty(pElement) ? ("t" + Mathf.Clamp(pTier, 1, 13)) : pElement;
+                Sprite sp = Get(key);
                 if (sp == null) return;
                 int t = Mathf.Clamp(pTier, 1, 13);
-                float scale = 1.8f + t * 0.10f;
+                float scale = 1.5f + t * 0.10f;
                 var p = FxEase.SpawnFadeIn(sp, pPos, 1f / Size, pLife, FxLayer.Ground, 8,
                     new Color(pColor.r, pColor.g, pColor.b, 0.55f), scale * 0.92f, scale);
-                if (p != null) p.Spin = 6f;
+                if (p != null) p.Spin = 4f + t;
             }
             catch (System.Exception) { }
         }

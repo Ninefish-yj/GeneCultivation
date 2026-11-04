@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.47**
+- 当前版本：**v0.28.48**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,34 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.48（2026-11-04）— 13 阶 13 种地面法阵（结构完全不同）
+
+**问题**：之前地面法阵是"同一张图按阶缩放"，看起来当然一样。
+
+**改法**：`ElementSigilFx` 重写为 **motif 组合器**——由 `环 / 多边形 / 星形 / 辐条 / 符文带 / 螺旋` 六种基本笔画拼出纹路，每阶用不同组合：
+
+| 阶 | 结构 |
+|---|---|
+| 1 | 单环 + 4 短辐 |
+| 2 | 双同心环 |
+| 3 | 三角形 + 外环 |
+| 4 | 方形 + 内环 |
+| 5 | 五边形 + 外环 |
+| 6 | 六边形 + 6 条外辐 |
+| 7 | 六芒星 + 外环 |
+| 8 | 八边形 + 8 条辐 + 外环 |
+| 9 | 八角星 + 内环 |
+| 10 | 12 辐轮 + 12 格符文带 |
+| 11 | 16 辐 + 双环 |
+| 12 | 六芒 + 18 格符文带 + 外环 |
+| 13 | 八芒 + 24 辐 + 三层环 + 24 格符文带 |
+
+- 纹理尺寸提升到 160px，线宽更细，放大不糊
+- 元素纹路（火/冰/雷/木…14 系）保留，原素优先；无原素时按阶位取上表
+- `DomainCircle` 也接阶位：≤5 阶两层细环、6-9 阶三层、10+ 三层 + 地面纹路
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.47（2026-11-04）— 13 阶 13 套专属配方 + 特效/地形细化
 
 **① 13 阶 13 套（`TierProfile[13]`）**

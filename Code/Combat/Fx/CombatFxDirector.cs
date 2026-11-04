@@ -659,7 +659,7 @@ namespace Code.Combat.Fx
         /// 领域展开：符文法阵环（旋转扩散 2 波）+ 圆周 4 根光柱（Blade 竖条，半透明）
         /// + 中心光斑。范围技能释放时调用，尺寸=影响范围（半透明不挡视野）。
         /// </summary>
-        public static void DomainCircle(Vector2 pos, float radius, Color c)
+        public static void DomainCircle(Vector2 pos, float radius, Color c, int pTier = 0)
         {
             try
             {
@@ -682,7 +682,13 @@ namespace Code.Combat.Fx
                 // v0.28.29：三层叠加法阵（外圈缓转 + 内层反旋 + 轴向拉伸），优先用外部贴图 ui/fx_circle.png
                 Sprite circleSprite = CombatFxArt.CustomCircle != null ? CombatFxArt.CustomCircle : CombatFxArt.DivineCircle;
                 float baseScale = radius * (circleStrength >= 1.5f ? 0.95f : 0.78f);
-                for (int layer = 0; layer < 3; layer++)
+                // v0.28.48：法阵层数/形态按阶位（低阶只有细环，高阶才叠到三层 + 地面纹路）
+                int layers = pTier <= 5 ? 2 : 3;
+                if (pTier > 0)
+                {
+                    try { ElementSigilFx.Show(pos, null, c, pTier, 1.1f); } catch (System.Exception) { }
+                }
+                for (int layer = 0; layer < layers; layer++)
                 {
                     var ring = CombatFxCore.Spawn(circleSprite, pos, 1f / 256f, 0.95f, layer == 0 ? FxLayer.Over : FxLayer.Ground, 26 - layer);
                     if (ring == null) continue;
