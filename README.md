@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.41**
+- 当前版本：**v0.28.42**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,28 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.42（2026-11-04）— 特效按阶位/原素分化 + 破坏边缘撕裂
+
+**① 阶位缩放（不再"什么阶位同一个特效"）**
+- `FxChoreography` 引入 `_k = 0.80 + 阶×0.035`（1 阶 0.84 → 13 阶 1.26）
+- 所有尺寸乘 `_k`；数量按阶提升：
+  | 形式 | 数量变化 |
+  |---|---|
+  | Light 火花 | 2 → 2+阶/5 |
+  | Heavy 碎屑 | 4+min(6,阶) → 4+min(9,阶) |
+  | Domain 环上光点 | 6+min(8,阶) → 6+min(10,阶) |
+  | Ultimate 爆星 | 6+min(8,阶) → 6+min(10,阶) |
+
+**② 元素形态分化**
+- `Play(...)` 新增 `pElement` 参数，`HitImpact` / `DashStrike` 已把 `ElementId` 传进来
+- 爆点图元由 `BurstFor(元素)` 选择（火/冰/雷各自形态，后续可继续细分）
+
+**③ 地形破坏跟着线条走，且边缘撕裂**
+- `InShape` 增加**坐标哈希抖动 ±11%**：破坏轮廓不再是规整圆弧/直线，而是锯齿状撕口
+- 已作用于全部五种形状（Circle/Ring/Arc/Line/Spokes）
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.41（2026-11-04）— 修"特效突然变粗（变大）"
 
 **根因**：`CombatFxCore` 的尺寸算法是

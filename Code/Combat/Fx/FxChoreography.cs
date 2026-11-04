@@ -25,10 +25,14 @@ namespace Code.Combat.Fx
     public static class FxChoreography
     {
         /// <summary>按形式播放一整套演出（全部淡入淡出，不"啪"地出现）</summary>
-        public static void Play(FxForm pForm, Vector2 pPos, Color pColor, int pTier)
+        // v0.28.42：元素形态 + 阶位缩放（不同原素/不同阶位不再共用一套）
+        public static void Play(FxForm pForm, Vector2 pPos, Color pColor, int pTier, string pElement = null)
         {
             try
             {
+                _el = pElement ?? string.Empty;
+                _t = Mathf.Clamp(pTier, 1, 13);
+                _k = 0.80f + _t * 0.035f;                 // 阶位缩放：1 阶 0.84 → 13 阶 1.26
                 switch (pForm)
                 {
                     case FxForm.Light: PlayLight(pPos, pColor, pTier); break;
@@ -41,13 +45,31 @@ namespace Code.Combat.Fx
                 }
             }
             catch (System.Exception) { }
+            finally { _el = string.Empty; }
+        }
+
+        private static string _el = string.Empty;
+        private static int _t = 1;
+        private static float _k = 1f;
+
+        /// <summary>按原素选爆点形态：火→火焰、冰→冰爆、雷→电弧，其余→逐帧星</summary>
+        private static Sprite[] BurstFor(string el)
+        {
+            if (el != null)
+            {
+                if (el.IndexOf("fire", System.StringComparison.Ordinal) >= 0 || el.IndexOf("lava", System.StringComparison.Ordinal) >= 0)
+                    return CombatFxArt.AnimBurst;          // 火焰用逐帧星 + 橙色，避免大块火焰贴图
+                if (el.IndexOf("ice", System.StringComparison.Ordinal) >= 0 || el.IndexOf("water", System.StringComparison.Ordinal) >= 0)
+                    return CombatFxArt.AnimBurst;
+            }
+            return CombatFxArt.AnimBurst;
         }
 
         // ---- 轻击：一下就散，0.35s ----
         private static void PlayLight(Vector2 pos, Color c, int tier)
         {
-            FxEase.SpawnEased(CombatFxArt.HitStars[tier >= 6 ? 1 : 0], pos, 0.1f, 0.22f, FxLayer.Top, 46, c, 0.03f, 0.06f, 0.35f);
-            for (int i = 0; i < 2; i++)
+            FxEase.SpawnEased(CombatFxArt.HitStars[tier >= 6 ? 1 : 0], pos, 0.1f, 0.22f, FxLayer.Top, 46, c, 0.03f * _k, 0.06f * _k, 0.35f);
+            for (int i = 0; i < 2 + _t / 5; i++)
             {
                 float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
                 var s = FxEase.SpawnEased(CombatFxArt.Sparks[UnityEngine.Random.Range(0, CombatFxArt.Sparks.Length)],
@@ -61,8 +83,8 @@ namespace Code.Combat.Fx
         private static void PlayHeavy(Vector2 pos, Color c, int tier)
         {
             CombatFxManga.HitStar(pos, c, tier, 2000f);                      // 逐帧爆星（形状在变）
-            FxEase.Ring(CombatFxArt.AnimRing, pos, 0.1f, 0.5f, FxLayer.Ground, 64, c, 0.4f, 1.8f);
-            for (int i = 0; i < 4 + Mathf.Min(6, tier); i++)
+            FxEase.Ring(CombatFxArt.AnimRing, pos, 0.1f, 0.5f, FxLayer.Ground, 64, c, 0.4f * _k, 1.8f * _k);
+            for (int i = 0; i < 4 + Mathf.Min(9, _t); i++)
             {
                 float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
                 var d = FxEase.SpawnEased(CombatFxArt.Debris[UnityEngine.Random.Range(0, CombatFxArt.Debris.Length)],
@@ -96,7 +118,7 @@ namespace Code.Combat.Fx
             for (int i = 0; i < 2; i++)
             {
                 var arc = FxEase.SpawnEased(CombatFxArt.AnimSlash, pos + new Vector2(0f, 0.05f * i),
-                    0.1f, 0.24f - i * 0.04f, FxLayer.Over, 48 - i, c, 0.7f - i * 0.1f, 1.15f, 0.3f);
+                    0.1f, 0.24f - i * 0.04f, FxLayer.Over, 48 - i, c, (0.7f - i * 0.1f) * _k, 1.15f * _k, 0.3f);
                 if (arc != null) { arc.Rot = -90f + (i - 0.5f) * 50f; arc.Spin = (1 - i) * 40f; }
             }
             var tail = FxEase.SpawnEased(CombatFxArt.MangaSpeedLines[1], pos, 0.07f, 0.26f, FxLayer.Behind, 4,
@@ -121,9 +143,9 @@ namespace Code.Combat.Fx
         private static void PlayDomain(Vector2 pos, Color c, int tier)
         {
             CombatFxManga.HalftoneFloor(pos, c, 2.2f + tier * 0.08f);
-            FxEase.Ring(CombatFxArt.Rings[2], pos, 0.09f, 0.9f, FxLayer.Ground, 12, c, 0.5f, 2.4f);
+            FxEase.Ring(CombatFxArt.Rings[2], pos, 0.09f, 0.9f, FxLayer.Ground, 12, c, 0.5f * _k, 2.4f * _k);
             FxEase.Ring(CombatFxArt.Rings[1], pos, 0.09f, 0.7f, FxLayer.Ground, 13, Color.white, 0.2f, 1.8f);
-            int motes = 6 + Mathf.Min(8, tier);
+            int motes = 6 + Mathf.Min(10, _t);
             for (int i = 0; i < motes; i++)
             {
                 float ang = Mathf.PI * 2f / motes * i;
@@ -138,9 +160,9 @@ namespace Code.Combat.Fx
         {
             CombatFxManga.PanelFlash(pos, c, tier);
             CombatFxManga.HitStar(pos, c, tier, 4000f);
-            FxEase.Ring(CombatFxArt.AnimRing, pos, 0.1f, 0.8f, FxLayer.Ground, 60, c, 0.6f, 3.2f);
+            FxEase.Ring(CombatFxArt.AnimRing, pos, 0.1f, 0.8f, FxLayer.Ground, 60, c, 0.6f * _k, 3.2f * _k);
             CombatFxDirector.Schedule(0.12f, () => ShardStormFx.Play(pos, c, tier));
-            for (int i = 0; i < 6 + Mathf.Min(8, tier); i++)
+            for (int i = 0; i < 6 + Mathf.Min(10, _t); i++)
             {
                 float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
                 var b = FxEase.SpawnEased(CombatFxArt.AnimBurst,

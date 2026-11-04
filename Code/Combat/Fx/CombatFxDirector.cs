@@ -173,7 +173,7 @@ namespace Code.Combat.Fx
                 // v0.28.37：受击火花跟随受击者原素色
                 Color c = ElementTraceFx.ColorFor(victim, new Color(1f, 0.9f, 0.55f));
                 // v0.28.36：命中改走编排表（轻击/重击两套时序，全部淡入淡出）
-                FxChoreography.Play(damage >= 800f ? FxForm.Heavy : FxForm.Light, pos, c, Code.Data.CultivationData.GetRealmTier(victim));
+                FxChoreography.Play(damage >= 800f ? FxForm.Heavy : FxForm.Light, pos, c, Code.Data.CultivationData.GetRealmTier(victim), ElementTraceFx.ElementId(victim));
                 if (damage >= 800f)
                 {
                     try { ElementSigilFx.Show(pos, ElementTraceFx.ElementId(victim), c, Code.Data.CultivationData.GetRealmTier(victim), 0.7f); } catch (System.Exception) { }
@@ -285,7 +285,7 @@ namespace Code.Combat.Fx
                 // v0.28.37：突进取攻击者原素色
                 Color c = ElementTraceFx.ColorFor(attacker, new Color(1f, 0.95f, 0.75f));
                 // v0.28.36：突进改走编排表（刀光 + 速度线 + 尾迹 + 命中环）
-                FxChoreography.Play(FxForm.Lunge, targetPos, c, Code.Data.CultivationData.GetRealmTier(attacker));
+                FxChoreography.Play(FxForm.Lunge, targetPos, c, Code.Data.CultivationData.GetRealmTier(attacker), ElementTraceFx.ElementId(attacker));
                 try { CombatFxManga.Swoosh(from, targetPos, c); } catch (System.Exception) { }
                 CombatFxSound.Play(CombatFxSound.Whoosh, targetPos);
                 // v0.28.39：突进沿途直线破坏（顺着冲刺方向撕开一条）

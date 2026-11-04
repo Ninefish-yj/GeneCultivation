@@ -290,28 +290,31 @@ namespace Code.Combat
             Vector2 p = new Vector2(x, y);
             Vector2 d = p - center;
             dist = d.magnitude;
+            // v0.28.42：边缘哈希抖动——让破坏轮廓像"撕裂"，不是规整几何
+            int hsh = ((x * 73856093) ^ (y * 19349663)) & 255;
+            float jitter = 1f + (hsh / 255f - 0.5f) * 0.22f;   // ±11%
             if (radius <= 0f) return false;
             switch (shape)
             {
                 case DestructionShape.Ring:
-                    return dist <= radius && dist >= radius * 0.62f;
+                    return dist <= radius * jitter && dist >= radius * 0.62f * jitter;
                 case DestructionShape.Line:
                     {
                         float ang = angleDeg * Mathf.Deg2Rad;
                         Vector2 axis = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
                         float along = Vector2.Dot(d, axis);
                         float perp = Mathf.Abs(d.x * -axis.y + d.y * axis.x);
-                        return Mathf.Abs(along) <= radius && perp <= Mathf.Max(1.2f, radius * 0.16f);
+                        return Mathf.Abs(along) <= radius * jitter && perp <= Mathf.Max(1.2f, radius * 0.16f) * jitter;
                     }
                 case DestructionShape.Arc:
                     {
-                        if (dist > radius || dist < radius * 0.55f) return false;
+                        if (dist > radius * jitter || dist < radius * 0.55f) return false;
                         float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
                         return Mathf.Abs(Mathf.DeltaAngle(ang, angleDeg)) <= 55f;
                     }
                 case DestructionShape.Spokes:
                     {
-                        if (dist > radius) return false;
+                        if (dist > radius * jitter) return false;
                         if (dist < radius * 0.18f) return true;
                         float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
                         float seg = 360f / 8f;
@@ -320,7 +323,7 @@ namespace Code.Combat
                         return Mathf.Abs(off) <= widthDeg;
                     }
                 default:
-                    return dist <= radius;
+                    return dist <= radius * jitter;
             }
         }
         private static bool ApplyDestructionToTile(
