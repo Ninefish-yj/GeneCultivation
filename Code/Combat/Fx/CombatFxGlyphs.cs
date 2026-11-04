@@ -461,8 +461,7 @@ namespace Code.Combat.Fx
                 float rad = R * (0.72f * (1f - 0.36f * t12));
                 if (d <= rad) a = Mathf.Max(a, 0.85f);
                 if (Mathf.Abs(d - rad) < 1.4f) a = Mathf.Max(a, 1f);      // 星缘高亮
-                // 3) 符文环（0.80R 内环 + 0.87R 外环夹 16 符文点）
-                if (Mathf.Abs(d - 0.87f * R) < 1.6f) a = Mathf.Max(a, 0.9f);
+                // 3) 符文点（v0.28.31：去掉最外层 0.87R 圆环，只留内环 + 16 符文菱形）
                 if (Mathf.Abs(d - 0.80f * R) < 1.2f) a = Mathf.Max(a, 0.7f);
                 float sec16 = theta % (Mathf.PI * 2f / 16f);
                 if (sec16 > Mathf.PI / 16f) sec16 -= Mathf.PI * 2f / 16f;

@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.30**
+- 当前版本：**v0.28.31**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,19 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.31（2026-11-04）— 程序化圆角/柔光 UI + 常驻法阵去掉最外圈
+
+**① 新增 `Code/UI/DSUIRoundArt.cs`（零素材）**
+- 距离场生成 5 张 64px 贴图：圆角实心 / 圆角描边 / 柔和阴影 / 径向发光 / 竖向渐变
+- 提供 `DrawRound`（**九宫格**绘制，拉伸不变形）、`DrawShadow`、`DrawGlow`、`DrawGradient`
+- 首次调用生成并缓存，之后零分配；只用 `GUI.DrawTextureWithTexCoords`，IMGUI 通用
+
+**② 单位常驻法则去最外圈**
+- `CombatFxGlyphs.G_WarArray`：删除 0.87R 的外层圆环，只保留 0.80R 内环 + 16 个符文菱形
+- 效果：常驻法阵不再有一圈"外框"，视觉更收在单位身后
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.30（2026-11-04）— 修「攻击从虚空发出」：锚点对齐引擎的精灵坐标
 
 **真因**（对比反编译 `Actor.updatePos()`）：
