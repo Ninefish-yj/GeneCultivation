@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.29**
+- 当前版本：**v0.28.30**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,23 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.30（2026-11-04）— 修「攻击从虚空发出」：锚点对齐引擎的精灵坐标
+
+**真因**（对比反编译 `Actor.updatePos()`）：
+```
+精灵可见位置 = current_position + move_jump_offset（+ shake_offset）
+              y 再 += position_height
+```
+我们此前所有特效只用 `current_position`，于是**跳跃、冲刺、击飞、浮空时的位移全部丢失**——单位被画在别处，特效留在原地。v0.28.23 只补了飞行高度，所以看起来"没修"。
+
+**修复**
+- `CombatFxDirector.AnchorOf()` 与 `AbilityFx.FlyAnchor()` 统一改为：
+  `current_position + move_jump_offset`，`y += position_height`
+- 覆盖所有接入点：技能释放、斩击弧、冲刺打击、命中爆点、超能弹道、领域中心、冲击波
+- 不再依赖 `isFlying()` 判断（`position_height` 已涵盖飞行/击飞/跳跃）
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.29（2026-11-04）— 高精度神圣法阵（256px 线稿）+ 外部贴图直插
 
 **目标**：向参考图（金色符环 + 八剑芒 + 闪电 + 核心菱光）靠拢。

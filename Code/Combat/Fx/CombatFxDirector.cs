@@ -65,12 +65,8 @@ namespace Code.Combat.Fx
             try
             {
                 if (a == null) return fallback;
-                Vector2 p = a.current_position;
-                if (a.isFlying())
-                {
-                    float h = Code.Realm.HighTierFlight.GetFlyHeight(a);
-                    if (h > 0.02f) p.y += h;
-                }
+                Vector2 p = a.current_position + a.move_jump_offset;   // v0.28.30 对齐原版 updatePos
+                p.y += a.position_height;
                 return p;
             }
             catch (System.Exception) { return fallback; }
