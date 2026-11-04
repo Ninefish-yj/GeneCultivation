@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -1331,6 +1331,8 @@ namespace Code.Realm
 
             // 突破成功
             CultivationData.SetRealmTier(actor, nextTier);
+                // v0.28.34：突破成功 → 四档晋升演出（纯视觉，不改数据）
+                try { Code.Combat.Fx.CombatFxDirector.BreakthroughCeremony(actor, nextTier); } catch (System.Exception) { }
             TraitManager.SetRealmTrait(actor, nextTier);
             // 立即应用境界特性：补全从1阶到新阶位的所有机制（跳阶突破不遗漏中间阶位）
             RealmFeatures.ApplyAllRealmFeaturesUpTo(actor, nextTier);
@@ -1719,6 +1721,8 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
             {
                 // 成功
                 CultivationData.SetRealmTier(actor, nextTier);
+                // v0.28.34：突破成功 → 四档晋升演出（纯视觉，不改数据）
+                try { Code.Combat.Fx.CombatFxDirector.BreakthroughCeremony(actor, nextTier); } catch (System.Exception) { }
                 TraitManager.SetRealmTrait(actor, nextTier);
                 // 立即应用境界特性：补全从1阶到新阶位的所有机制
                 RealmFeatures.ApplyAllRealmFeaturesUpTo(actor, nextTier);

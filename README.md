@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.33**
+- 当前版本：**v0.28.34**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,28 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.34（2026-11-04）— 四档境界突破演出 + 全面平滑过渡
+
+**① 平滑过渡（解决"直接贴图啪地出现"）**
+新增 `Code/Combat/Fx/FxEase.cs`：
+- `SpawnEased`：透明 → 本色 → 高光 → 本色 → 透明（**5 段渐变**），尺寸同步缓动
+- `SpawnFadeIn`：法阵/光柱这类"长出来"的效果，淡入后保持再淡出
+- `SpawnFadeOut` / `Ring`：环状扩散专用（透明度和尺寸同时缓动）
+- 所有方法只是包装 `CombatFxCore.Spawn`，不改其签名
+
+**② 突破演出 `BreakthroughCeremony(actor, newTier)`**（按方案文档四档）
+| 档 | 阶 | 内容 | 时长 |
+|---|---|---|---|
+| 微醒 | 1-3 | 脚小白环淡入 + 3 粒上浮星点 + 轻音效 | 0.6s |
+| 觉醒 | 4-7 | 慢动作 0.6× + 符文阵淡入旋转 + 蓝光柱 + 冲击环 + 8 向星芒 + 基因双螺旋上浮 | 1.2s |
+| 蜕变 | 8-10 | 慢动作 0.4× + 暗幕 + 碎片风暴 + 地面龟裂 + 冻结 0.2s + 漫画爆裂 + 双层法阵 + 半调网点 | 2.0s |
+| 升华 | 11-13 | 沿用登神演出；12 阶加碎片风暴 + 天雷；13 阶再烧黑脚下 3 格 | 3.0s |
+
+- 挂接点：`RealmJudge` 两处"突破成功"之后（普通突破 + 概率突破）
+- 不弹任何横幅/文字；不改数据；异常全包
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.33（2026-11-04）— 常驻法阵彻底去掉外层圆环
 
 - `CombatAuraFx.SpawnBackArray` 里还有一层"外环"：`CombatFxArt.Rings[2]`（跟随单位、反向旋转、尺寸 1.05~1.25 倍）——这就是你仍看到的那圈
