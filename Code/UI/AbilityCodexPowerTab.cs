@@ -29,7 +29,10 @@ namespace Code.UI
                 // 加载自定义图标（现代超能风格）
                 Sprite tabIcon = TryLoadSprite("ui/ds_tab_icon", "ui/iconBook");
                 Sprite openIcon = TryLoadSprite("ui/ds_open_library", "ui/iconBook");
-                Sprite debugIcon = TryLoadSprite("ui/ds_debug_panel", "ui/iconBook");
+            // v0.28.15：调试面板改用原版游戏的设置图标（ui/icons/iconOptions），加载失败才回退自制图标
+            Sprite debugIcon = null;
+            try { debugIcon = SpriteTextureLoader.getSprite("ui/icons/iconOptions"); } catch (System.Exception) { }
+            if (debugIcon == null) debugIcon = TryLoadSprite("ui/ds_debug_panel", "ui/iconBook");
                 Sprite dimSpaceIcon = TryLoadSprite("ui/ds_dimension_space", "ui/iconBook");
                 Sprite rankIcon = TryLoadSprite("ui/ds_rank_icon", "ui/iconBook");
                 Sprite pactIcon = TryLoadSprite("ui/ds_codex_icon", "ui/iconBook");
