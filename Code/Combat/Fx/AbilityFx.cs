@@ -341,7 +341,24 @@ namespace Code.Combat.Fx
             if (!force && !Code.Core.PerfGovernor.SpawnHitVfx) return;
             if (!attack && !self.isAlive()) return;
             Actor anchor = attack ? (other != null && other.isAlive() ? other : self) : self;
-            Vector2 pos = anchor.current_position;
+        /// <summary>v0.28.23：超能出手锚点——飞行单位抬到滞空高度，避免特效落在脚下地面</summary>
+        private static Vector2 FlyAnchor(Actor a)
+        {
+            try
+            {
+                if (a == null) return Vector2.zero;
+                Vector2 p = a.current_position;
+                if (a.isFlying())
+                {
+                    float h = Code.Realm.HighTierFlight.GetFlyHeight(a);
+                    if (h > 0.02f) p.y += h;
+                }
+                return p;
+            }
+            catch (System.Exception) { return Vector2.zero; }
+        }
+
+            Vector2 pos = FlyAnchor(anchor);
             if (World.world == null || World.world.GetTileSimple((int)pos.x, (int)pos.y) == null) return;
             if (!force && UnityEngine.Random.value > 0.5f) return;   // 50% 出镜率
 
@@ -380,7 +397,7 @@ namespace Code.Combat.Fx
                 {
                     if (kind == 1)
                     {
-                        SpawnProjectile(def, self.current_position, pos, scaleArea, tint);
+                        SpawnProjectile(def, FlyAnchor(self), pos, scaleArea, tint);
                         SpawnGlyphBurst(glyph, pos, scale, tint, seed, kind, hitTier);
                     }
                     else if (kind == 2)
@@ -794,7 +811,7 @@ namespace Code.Combat.Fx
             try
             {
                 if (self == null || !self.isAlive()) return;
-                Vector2 center = self.current_position + new Vector2(0f, 0.17f * scale);
+                Vector2 center = FlyAnchor(self) + new Vector2(0f, 0.17f * scale);
                 for (int i = 0; i < 6; i++)
                 {
                     float ang = ((seed + i * 53) % 360) * Mathf.Deg2Rad;

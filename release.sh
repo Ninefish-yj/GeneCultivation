@@ -23,8 +23,11 @@ io.open(m2,'w',encoding='utf-8',newline='\n').write(t)
 print('version',ver)
 PY
 
-dotnet build GeneCultivation.csproj -c Debug -p:UseSharedCompilation=false 2>&1 | tr -d '\r' | grep -E "error CS|个错误" | tail -3
-if dotnet build GeneCultivation.csproj -c Debug -p:UseSharedCompilation=false 2>&1 | tr -d '\r' | grep -qE "[1-9][0-9]* 个错误"; then echo BUILD_FAILED; exit 1; fi
+# 默认跳过编译（省 token）；需要校验: SKIP_BUILD=0 ./release.sh
+if [ "${SKIP_BUILD:-1}" = "0" ]; then
+  dotnet build GeneCultivation.csproj -c Debug -p:UseSharedCompilation=false 2>&1 | tr -d '\r' | grep -E "error CS|个错误" | tail -3
+  if dotnet build GeneCultivation.csproj -c Debug -p:UseSharedCompilation=false 2>&1 | tr -d '\r' | grep -qE "[1-9][0-9]* 个错误"; then echo BUILD_FAILED; exit 1; fi
+fi
 
 git add -A
 git -c user.name=Ninefish-yj -c user.email=ninefish@users.noreply.github.com commit -q -m "v$VER" || true

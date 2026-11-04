@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.22**
+- 当前版本：**v0.28.23**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,15 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.23（2026-11-04）— 飞行单位出手/命中特效抬到滞空高度
+
+- 之前飞行单位的剑弧、残影、技能爆点、弹道起点都用 `current_position`（地面坐标），单位本体被渲染在 `position_height` 高度 → 看起来"从虚空出手"
+- 新增演出锚点：
+  - `CombatFxDirector.AnchorOf(actor, fallback)`：飞行且 `position_height > 0.02` 时抬到滞空高度
+  - `AbilityFx.FlyAnchor(actor)`：同上，用于技能中心点与弹道起点
+- 已接入：技能释放、斩击弧、冲刺打击、命中爆点、超能弹道起点、领域中心
+- `release.sh` 默认跳过 `dotnet build`（`SKIP_BUILD=0` 可手动开启校验），发布流程更省时
+
 ### v0.28.22（2026-11-04）— 修维度空间自动登记 NRE + 补 1~7 阶飞升结语文案
 
 - **崩溃**：日志 `[维度空间] 自动登记/排斥逻辑失败: Object reference not set`——`AutoEnterExitLogic` 在 `World.world/units/列表` 为空（世界卸载、切档瞬间）时直接遍历；现逐层判空，并对**每个单位单独 try/catch**，半销毁单位不再拖垮整轮登记

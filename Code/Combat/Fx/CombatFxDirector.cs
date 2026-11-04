@@ -59,6 +59,23 @@ namespace Code.Combat.Fx
         // ----------------------------------------------------- 技能释放 --
 
         /// <summary>技能释放演出：中心光斑 + 命中星 + 火花迸发 + 音效；高境界追加轻击停。</summary>
+        /// <summary>v0.28.23：单位演出锚点——飞行时抬到 position_height，避免特效贴地（虚空出手观感）</summary>
+        private static Vector2 AnchorOf(Actor a, Vector2 fallback)
+        {
+            try
+            {
+                if (a == null) return fallback;
+                Vector2 p = a.current_position;
+                if (a.isFlying())
+                {
+                    float h = Code.Realm.HighTierFlight.GetFlyHeight(a);
+                    if (h > 0.02f) p.y += h;
+                }
+                return p;
+            }
+            catch (System.Exception) { return fallback; }
+        }
+
         public static void SpellBurst(Actor actor, Vector2 pos, int tier)
         {
             try
@@ -122,7 +139,7 @@ namespace Code.Combat.Fx
             {
                 EnsureArt();
                 if (victim == null || !victim.isAlive()) return;
-                Vector2 pos = victim.current_position;
+                Vector2 pos = AnchorOf(victim, victim.current_position);
                 if (!CanFull(pos)) return;
                 if (damage < 20f) return;  // 低阈值：普通伤害也有受击火花
                 // 频率冷却：防普攻每帧刷屏
@@ -238,7 +255,7 @@ namespace Code.Combat.Fx
             {
                 EnsureArt();
                 if (attacker == null) return;
-                Vector2 from = attacker.current_position;
+                Vector2 from = AnchorOf(attacker, attacker.current_position);
                 if (!CanFull(targetPos) || !CanFull(from)) return;
                 // v0.18.91：演出高度对准身体中心（脚底+0.17），拖影/残影/命中环不再贴地或悬头顶
                 from.y += 0.17f;
@@ -387,7 +404,7 @@ namespace Code.Combat.Fx
             {
                 EnsureArt();
                 if (attacker == null) return;
-                Vector2 from = attacker.current_position;
+                Vector2 from = AnchorOf(attacker, attacker.current_position);
                 if (!CanFull(targetPos) || !CanFull(from)) return;
                 Vector2 dir = targetPos - from;
                 float dist = dir.magnitude;
@@ -506,7 +523,7 @@ namespace Code.Combat.Fx
             {
                 EnsureArt();
                 if (victim == null || !victim.isAlive()) return;
-                Vector2 pos = victim.current_position;
+                Vector2 pos = AnchorOf(victim, victim.current_position);
                 if (!CanFull(pos)) return;
                 // v0.18.91：电弧从身体中心放射（脚底+0.17），原贴脚底弧光被地面截断
                 pos.y += 0.17f;
@@ -631,7 +648,7 @@ namespace Code.Combat.Fx
             {
                 EnsureArt();
                 if (actor == null) return;
-                Vector2 pos = actor.current_position;
+                Vector2 pos = AnchorOf(actor, actor.current_position);
                 if (!CanFull(pos)) return;
                 // v0.18.91：登神演出从身体中心展开（脚底+0.17），神形从身体上方 0.3 浮现而非头顶 0.8
                 pos.y += 0.17f;
