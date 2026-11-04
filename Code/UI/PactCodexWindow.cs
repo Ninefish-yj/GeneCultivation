@@ -158,9 +158,13 @@ namespace Code.UI
 					current.Use();
 				}
 			}
-			// v0.27.45：书页区 = 木面板底（书内衬）
-			GUI.color = BookWood;
-			GUI.DrawTexture(contentRect, Texture2D.whiteTexture);
+			// v0.28.18：封面屏不画木衬——整屏就是那本书，不再有"书外面的框"
+			if (_pageIndex != PageCover)
+			{
+				GUI.color = BookWood;
+				GUI.DrawTexture(contentRect, Texture2D.whiteTexture);
+				GUI.color = Color.white;
+			}
 			GUI.color = Color.white;
 			// v0.28.5：恢复被 v0.28.3 误删的 GUILayout.BeginArea（当时把它替换成了缩放代码）
 			GUILayout.BeginArea(contentRect);
@@ -212,20 +216,14 @@ namespace Code.UI
 			Rect leftPage = new Rect(pageArea.x, pageArea.y, pageArea.width / 2f - 9f, pageArea.height);
 			Rect rightPage = new Rect(spineX + 9f, pageArea.y, pageArea.width / 2f - 9f, pageArea.height);
 
-			// 书脊（中间暗木条 + 两侧暗金线）
-			GUI.color = BookWoodDark;
-			GUI.DrawTexture(new Rect(spineX - 2f, pageArea.y, 4f, pageArea.height), Texture2D.whiteTexture);
-			GUI.color = BookGoldDim;
-			GUI.DrawTexture(new Rect(spineX - 4f, pageArea.y, 1f, pageArea.height), Texture2D.whiteTexture);
-			GUI.DrawTexture(new Rect(spineX + 3f, pageArea.y, 1f, pageArea.height), Texture2D.whiteTexture);
-			GUI.color = Color.white;
 
 			// v0.28.13：封面 = 合上的一本书（单本居中，窄而高）；翻页后才摊开成双页
 			if (_pageIndex == PageCover)
 			{
 				float bookW = Mathf.Min(pageArea.height * 0.72f, pageArea.width * 0.62f);
 				float bookH = Mathf.Min(pageArea.height, bookW / 0.72f);
-				Rect closed = new Rect(pageArea.x + (pageArea.width - bookW) * 0.5f, pageArea.y + (pageArea.height - bookH) * 0.5f, bookW, bookH);
+				// v0.28.18：合上的书铺满整屏（只留 4px 边），不再是一本小书浮在木框里
+				Rect closed = new Rect(pageArea.x + 4f, pageArea.y + 4f, pageArea.width - 8f, pageArea.height - 8f);
 				DrawClosedBook(closed);
 			}
 			else if (_pageIndex == PageSupport)

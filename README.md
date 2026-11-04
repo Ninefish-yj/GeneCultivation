@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.17**
+- 当前版本：**v0.28.18**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,14 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.18（2026-11-04）— 封面屏只剩"一本书"
+
+- 之前封面屏有三层东西：**木衬底（整屏棕色）→ 中线书脊 → 中间一本小书**，看起来像"书外面还有别的框"
+- 现在：
+  - 封面屏**不画木衬底**，整屏就是书的封皮
+  - **去掉外层中线书脊**（书脊只在摊开的双页上画）
+  - 合上的书**铺满整屏**（只留 4px 边），不再是一本小书浮在框里
+- dotnet build：0 错误
 ### v0.28.17（2026-11-04）— 《超能协定》更像"一本纯粹的书"
 
 - **翻页动画**：翻页时一张纸从一侧掠过（缓出 + 侧边阴影 + 纸边描线，0.26 秒），不再"瞬间换页"
