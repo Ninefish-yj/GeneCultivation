@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.12**
+- 当前版本：**v0.28.13**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,12 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.13（2026-11-04）— 《超能协定》封面改为「合上的一本书」
+
+- 封面屏不再是跨双页大封面，而是**合上的精装书**：单本居中、窄而高（宽 ≈ 页高 × 0.72），书脊在左（深木色 + 压印金线）、右侧与底部露出书页厚度、封皮金色描边
+- 翻页后（第 1 页起）才摊开为**双页书**，书脊移到中线
+- 文字仍为「书名 → 副题 → 徽记」居中排布；导航栏、页码、横滑翻页逻辑不变
+- dotnet build：0 错误
 ### v0.28.12（2026-11-04）— mod.json / README 描述与实物对齐
 
 - **修正过时数字**：README 开头的「56 基因序列」是超能原素重构（v0.26.0）之前的旧说法，实际为 **35 原素基因 = 22 本质 + 13 机制**；同时补齐「14 大系」「9 档品质」

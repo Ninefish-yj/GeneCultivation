@@ -216,22 +216,30 @@ namespace Code.UI
 			GUI.DrawTexture(new Rect(spineX + 3f, pageArea.y, 1f, pageArea.height), Texture2D.whiteTexture);
 			GUI.color = Color.white;
 
+			// v0.28.13：封面 = 合上的一本书（单本居中，窄而高）；翻页后才摊开成双页
 			if (_pageIndex == PageCover)
 			{
-				// v0.27.47：封面屏 = 跨双页大封面（书封面，无空白衬页）
-				DrawCoverPage(new Rect(pageArea.x, pageArea.y, pageArea.width, pageArea.height));
+				float bookW = Mathf.Min(pageArea.height * 0.72f, pageArea.width * 0.62f);
+				float bookH = Mathf.Min(pageArea.height, bookW / 0.72f);
+				Rect closed = new Rect(pageArea.x + (pageArea.width - bookW) * 0.5f, pageArea.y + (pageArea.height - bookH) * 0.5f, bookW, bookH);
+				DrawClosedBook(closed);
 			}
 			else if (_pageIndex == PageSupport)
 			{
-				// v0.27.64：支持作者页 = 跨双页全幅（羊皮纸底 + 赞赏码 + 致谢）
 				DrawSupportPage(new Rect(pageArea.x, pageArea.y, pageArea.width, pageArea.height));
 			}
 			else
 			{
+				// 内页：书脊（中间暗木条 + 两侧暗金线）
+				GUI.color = BookWoodDark;
+				GUI.DrawTexture(new Rect(spineX - 2f, pageArea.y, 4f, pageArea.height), Texture2D.whiteTexture);
+				GUI.color = BookGoldDim;
+				GUI.DrawTexture(new Rect(spineX - 4f, pageArea.y, 1f, pageArea.height), Texture2D.whiteTexture);
+				GUI.DrawTexture(new Rect(spineX + 3f, pageArea.y, 1f, pageArea.height), Texture2D.whiteTexture);
+				GUI.color = Color.white;
 				DrawParchmentPage(leftPage, _pageIndex);
 				DrawParchmentPage(rightPage, _pageIndex + 1);
 			}
-
 			// 翻页按钮条（◀ 页码 ▶，帕秋莉式底部导航）
 			Rect barRect = new Rect(pageArea.x, contentRect.yMax - barH - 6f, pageArea.width, barH);
 			GUIStyle navStyle = DSGUIStylePool.Button(_fontSize, FontStyle.Bold);
@@ -367,6 +375,53 @@ namespace Code.UI
 		}
 
 		/// <summary>v0.27.47：封面页（跨双页大封面：封皮 + 烫金双线框 + 大书名 + 副题 + 装饰）</summary>
+/// <summary>v0.28.13：合上的一本书（封面屏专用）——书脊在左、封皮暗木、右/下露书页厚度</summary>
+		private void DrawClosedBook(Rect r)
+		{
+			float spine = Mathf.Max(12f, r.width * 0.06f);
+			// 书页厚度（右侧与底部露出的纸边）
+			GUI.color = BookPaperEdge;
+			GUI.DrawTexture(new Rect(r.x + spine + 2f, r.y + 5f, r.width - spine, r.height - 4f), Texture2D.whiteTexture);
+			GUI.color = BookPaper;
+			GUI.DrawTexture(new Rect(r.x + spine + 5f, r.y + 8f, r.width - spine - 8f, r.height - 8f), Texture2D.whiteTexture);
+			// 封皮
+			GUI.color = BookCoverBg;
+			GUI.DrawTexture(new Rect(r.x, r.y, r.width - 6f, r.height - 8f), Texture2D.whiteTexture);
+			// 书脊（左侧深色竖条 + 两道压印金线）
+			GUI.color = BookWoodDark;
+			GUI.DrawTexture(new Rect(r.x, r.y, spine, r.height - 8f), Texture2D.whiteTexture);
+			GUI.color = BookGoldDim;
+			GUI.DrawTexture(new Rect(r.x + spine - 3f, r.y + 6f, 1.5f, r.height - 20f), Texture2D.whiteTexture);
+			// 封皮金色描边
+			GUI.color = BookGold;
+			GUI.DrawTexture(new Rect(r.x + spine + 8f, r.y + 8f, r.width - spine - 20f, 1.5f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.x + spine + 8f, r.yMax - 18f, r.width - spine - 20f, 1.5f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.x + spine + 8f, r.y + 8f, 1.5f, r.height - 26f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.xMax - 14f, r.y + 8f, 1.5f, r.height - 26f), Texture2D.whiteTexture);
+			GUI.color = Color.white;
+
+			// 封面文字（居中，竖排感：书名 → 副题 → 徽记）
+			Rect inner = new Rect(r.x + spine + 14f, r.y + 14f, r.width - spine - 34f, r.height - 40f);
+			GUILayout.BeginArea(inner);
+			GUILayout.FlexibleSpace();
+			GUIStyle title = DSGUIStylePool.Label(Mathf.Max(18, _fontSize + 8), FontStyle.Bold, true, TextAnchor.MiddleCenter);
+			GUI.color = BookGold;
+			GUILayout.Label(UILocalization.Get("pact_title"), title);
+			GUI.color = Color.white;
+			GUILayout.Space(6f);
+			GUIStyle sub = DSGUIStylePool.Label(_fontSize, FontStyle.Normal, true, TextAnchor.MiddleCenter);
+			GUI.color = BookGoldDim;
+			GUILayout.Label(UILocalization.Get("pact_cover_sub"), sub);
+			GUI.color = Color.white;
+			GUILayout.FlexibleSpace();
+			GUIStyle mark = DSGUIStylePool.Label(Mathf.Max(12, _fontSize - 2), FontStyle.Bold, true, TextAnchor.MiddleCenter);
+			GUI.color = BookGold;
+			GUILayout.Label("◆", mark);
+			GUI.color = Color.white;
+			GUILayout.Space(10f);
+			GUILayout.EndArea();
+		}
+
 		private void DrawCoverPage(Rect r)
 		{
 			GUI.color = BookCoverBg;
