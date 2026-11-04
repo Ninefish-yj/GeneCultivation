@@ -1,7 +1,12 @@
 // ============================================================
 // 兼容层 · 虫族[重构]（Zerg，作者 456Kingo8）
-// v0.28.44：让虫族单位能参与修炼体系（不硬依赖、不修改对方资源）
+// v0.28.53：修正识别方式
+//   虫族单位的资产 id 是 "Larva"/"Drone"/"Zergling"…（不是 zerg_ 前缀），
+//   原实现用它做前缀判断 → 永远识别不到 → 虫子无法修炼。
+//   现改为：资产 id 白名单 + kingdom_id_wild == "Zerg" + 特质含「异虫」三重判定。
 // ============================================================
+
+using System.Collections.Generic;
 
 namespace Code.Compat
 {
@@ -9,6 +14,18 @@ namespace Code.Compat
     {
         private static int _present = -1;
 
+        // 虫族单位资产 id（来自对方 SZ.cs 的常量值，不含前缀）
+        private static readonly HashSet<string> _ids = new HashSet<string>
+        {
+            "Larva", "Drone", "Queen", "Overlord", "Overseer", "Changeling",
+            "Zergling", "Baneling", "Roach", "Ravager", "Hydralisk", "Infestor",
+            "Infected_Humans", "Infested_Terran", "Infested_Unit", "Infested_Animal",
+            "Ultralisk", "SwarmHost", "Locust", "Lurker", "Mutalisk", "ExMutalisk",
+            "Corruptor", "BroodLord", "Broodling", "Viper", "Leviathan",
+            "SuperLeviathan", "Scourge", "BileSwarm"
+        };
+
+        /// <summary>虫族模组是否已加载（判断其核心单位资产是否存在）</summary>
         public static bool Present
         {
             get
@@ -17,8 +34,9 @@ namespace Code.Compat
                 bool ok = false;
                 try
                 {
-                    ok = AssetManager.actor_library.get("zerg_armored_unit") != null
-                      || AssetManager.actor_library.get("zerg_ultar_unit") != null;
+                    ok = AssetManager.actor_library.get("Zergling") != null
+                      || AssetManager.actor_library.get("Larva") != null
+                      || AssetManager.actor_library.get("zerg_armored_unit") != null;
                 }
                 catch (System.Exception) { ok = false; }
                 _present = ok ? 1 : 0;
@@ -26,23 +44,49 @@ namespace Code.Compat
             }
         }
 
+        /// <summary>是否虫族单位（资产 id 白名单 / 野生王国 Zerg / 自带「异虫」特质）</summary>
         public static bool IsZerg(Actor pActor)
         {
             try
             {
-                if (pActor == null || pActor.asset == null || pActor.asset.id == null) return false;
-                return pActor.asset.id.StartsWith("zerg_", System.StringComparison.Ordinal);
+                if (pActor == null || pActor.asset == null) return false;
+                string id = pActor.asset.id;
+                if (!string.IsNullOrEmpty(id))
+                {
+                    if (_ids.Contains(id)) return true;
+                    if (id.StartsWith("zerg_", System.StringComparison.Ordinal)) return true;
+                    // v0.28.53：兼容命名空间化 id（如 "Zerg.Larva" / "zerg_Larva"）
+                    foreach (string known in _ids)
+                    {
+                        if (id.EndsWith(known, System.StringComparison.Ordinal)) return true;
+                    }
+                }
+                try
+                {
+                    if (pActor.asset.kingdom_id_wild == "Zerg") return true;
+                }
+                catch (System.Exception) { }
+                try
+                {
+                    if (pActor.asset.traits != null && pActor.asset.traits.Contains("异虫")) return true;
+                }
+                catch (System.Exception) { }
             }
-            catch (System.Exception) { return false; }
+            catch (System.Exception) { }
+            return false;
         }
 
+        /// <summary>虫族是否可觉醒（配置开关 + 模组存在）</summary>
         public static bool AllowAwaken(Actor pActor)
         {
             if (!Present) return false;
             if (!IsZerg(pActor)) return false;
-            return Code.Core.GeneCultivationConfig.EnableZergAwakening;
+            bool allow = Code.Core.GeneCultivationConfig.EnableZergAwakening;
+            try { if (allow) Code.Core.DSDebug.Verbose("[虫族适配] 放行觉醒：" + (pActor.asset != null ? pActor.asset.id : "?")); } catch (System.Exception) { }
+            return allow;
         }
 
+        /// <summary>虫族没有原素基因时的默认元素（血系）</summary>
         public static string DefaultElement(Actor pActor)
         {
             return IsZerg(pActor) ? "blood" : null;

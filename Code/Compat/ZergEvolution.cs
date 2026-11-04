@@ -24,10 +24,10 @@ namespace Code.Compat
             new[] { "Mutalisk", "Corruptor" },                         // 7
             new[] { "Ravager", "SwarmHost" },                          // 8
             new[] { "ExMutalisk", "Infested_Terran" },                 // 9
-            new[] { "Queen", "Overlord", "Overseer" },                 // 10
-            new[] { "BroodLord" },                                     // 11
-            new[] { "Ultralisk" },                                     // 12
-            new[] { "zerg_armored_unit", "zerg_ultar_unit", "Ultralisk" } // 13
+            new[] { "Queen", "Overlord", "Overseer", "BileSwarm" },      // 10
+            new[] { "BroodLord", "Viper" },                              // 11
+            new[] { "Ultralisk", "Scourge" },                            // 12
+            new[] { "SuperLeviathan", "Leviathan", "Ultralisk" }          // 13
         };
 
         private static ActorAsset Resolve(int pTier)

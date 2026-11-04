@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.52**
+- 当前版本：**v0.28.53**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,25 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.53（2026-11-05）— 修「虫族无法修炼」的真正原因
+
+**真因**：虫族的单位资产 id 是 **`Larva` / `Drone` / `Zergling` / `Ultralisk`**，
+而 v0.28.44 的识别写的是 `id.StartsWith("zerg_")` → **永远为 false**：
+- `ZergCompat.Present` 查 `zerg_armored_unit` → 不存在 → 直接判定"没装虫族"
+- `IsZerg` 前缀判断 → 所有虫族都识别不到
+- 于是 `CanAwaken` 放行逻辑一次都没生效
+
+**修复**
+1. `Present`：改查 `Zergling` / `Larva` 这类**真实单位资产**
+2. `IsZerg`：三重判定
+   - 资产 id 白名单（30 个虫族单位，含 `Infested_*`/`Scorched` 等）
+   - id 以已知名字**结尾**（兼容 `Zerg.Larva` 这类命名空间化写法）
+   - `asset.kingdom_id_wild == "Zerg"` 或特质含「异虫」
+3. `AllowAwaken` 放行时打 Verbose 日志（便于排查是否真的走到）
+4. 阶位表补齐新版单位：10 阶加 `BileSwarm`、11 阶加 `Viper`、12 阶加 `Scourge`、13 阶用 `SuperLeviathan/Leviathan`
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.52（2026-11-05）— 防外部模组覆盖称号/境界 + 修特效与原素错配
 
 **① 别的模组会不会覆盖我们的标签？**
