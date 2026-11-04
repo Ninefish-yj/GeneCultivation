@@ -423,7 +423,9 @@ namespace Code.UI
 				float qrMax = Mathf.Min(r.width - 96f, r.height * 0.52f);
 				float side = Mathf.Min(qrMax, qr.texture.width);
 				float qh = side * (qr.texture.height / (float)Mathf.Max(1, qr.texture.width));
-				Rect qrRect = GUILayoutUtility.GetRect(side, qh, GUILayout.Width(side), GUILayout.Height(qh));
+				// v0.28.7：赞赏码水平居中（原来靠左，整页看着偏）
+				Rect slot = GUILayoutUtility.GetRect(side, qh, GUILayout.Width(r.width - 48f), GUILayout.Height(qh));
+				Rect qrRect = new Rect(slot.x + (slot.width - side) * 0.5f, slot.y, side, qh);
 				GUI.DrawTexture(qrRect, qr.texture);
 				GUILayout.Space(14f);
 			}
