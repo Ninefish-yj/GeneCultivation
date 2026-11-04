@@ -585,7 +585,8 @@ namespace Code.Realm
         private static bool _updating;
 
         /// <summary>getName Postfix：显示时动态添加称号和境界后缀（不修改存档）</summary>
-        [HarmonyPostfix, HarmonyPatch(typeof(Actor), nameof(Actor.getName))]
+        // v0.28.52：Priority.Last —— 在其它模组的 getName 改写之后再补我们的标签，避免被覆盖
+        [HarmonyPostfix, HarmonyPatch(typeof(Actor), nameof(Actor.getName)), HarmonyPriority(Priority.Last)]
         static void GetNamePostfix(Actor __instance, ref string __result)
         {
             if (_updating) return; // 防递归

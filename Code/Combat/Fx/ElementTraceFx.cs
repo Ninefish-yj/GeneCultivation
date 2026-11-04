@@ -39,23 +39,67 @@ namespace Code.Combat.Fx
         private static readonly Color Fallback = new Color(0.80f, 0.85f, 1.00f);
         private static Sprite[] _veinFrames;
 
-        /// <summary>v0.28.37：取单位首个原素 id（小写，如 "fire"/"ice"），没有则 null</summary>
-        public static string ElementId(Actor pActor)
+        /// <summary>v0.28.52：别名表——同一意象的不同 id 写法归到调色板键</summary>
+        private static readonly Dictionary<string, string> _alias = new Dictionary<string, string>
+        {
+            { "frost", "ice" }, { "snow", "ice" }, { "lava", "fire" }, { "flame", "fire" },
+            { "holy", "light" }, { "sacred", "light" }, { "shadow", "dark" }, { "void", "space" },
+            { "soul", "spirit" }, { "ghost", "spirit" }, { "beast", "wood" }, { "plant", "wood" },
+            { "storm", "thunder" }, { "machine", "machine" }, { "metal", "metal" }
+        };
+
+        /// <summary>v0.28.52：**主导原素**——按解锁原素里出现最多的那一系取（不再"第一个匹配到就算"）
+        /// 解决"单位用着不匹配自己的特效"：多原素单位以前可能因为遍历顺序拿到冰/雷等不合适的那一个。</summary>
+        public static string PrimaryElement(Actor pActor)
         {
             try
             {
                 if (pActor == null) return null;
                 var els = CultivationData.GetUnlockedElements(pActor);
-                if (els == null || els.Count == 0) return Code.Compat.ZergCompat.DefaultElement(pActor);   // v0.28.44 虫族兜底
+                if (els == null || els.Count == 0) return Code.Compat.ZergCompat.DefaultElement(pActor);
+
+                var counts = new Dictionary<string, int>();
+                string first = null;
                 for (int i = 0; i < els.Count; i++)
                 {
                     if (string.IsNullOrEmpty(els[i])) continue;
-                    string id = els[i].ToLowerInvariant();
+                    string raw = els[i].ToLowerInvariant();
+                    string key = null;
                     foreach (var kv in _palette)
                     {
-                        if (id.IndexOf(kv.Key, System.StringComparison.Ordinal) >= 0) return kv.Key;
+                        if (raw.IndexOf(kv.Key, System.StringComparison.Ordinal) >= 0) { key = kv.Key; break; }
                     }
+                    if (key == null)
+                    {
+                        foreach (var kv in _alias)
+                        {
+                            if (raw.IndexOf(kv.Key, System.StringComparison.Ordinal) >= 0) { key = kv.Value; break; }
+                        }
+                    }
+                    if (key == null) continue;
+                    if (first == null) first = key;
+                    int c;
+                    counts.TryGetValue(key, out c);
+                    counts[key] = c + 1;
                 }
+
+                string best = first;
+                int bestCount = -1;
+                foreach (var kv in counts)
+                {
+                    if (kv.Value > bestCount) { bestCount = kv.Value; best = kv.Key; }
+                }
+                return best;
+            }
+            catch (System.Exception) { return null; }
+        }
+        /// <summary>v0.28.37：取单位首个原素 id（小写，如 "fire"/"ice"），没有则 null</summary>
+        public static string ElementId(Actor pActor)
+        {
+            try
+            {
+                    // v0.28.52：统一走主导原素（原来"第一个匹配"导致多原素单位特效错配）
+                return PrimaryElement(pActor);
             }
             catch (System.Exception) { }
             return null;
@@ -64,7 +108,7 @@ namespace Code.Combat.Fx
         /// <summary>v0.28.37：演出取色——有原素用原素主色，没有才回退（境界色）</summary>
         public static Color ColorFor(Actor pActor, Color pFallback)
         {
-            string id = ElementId(pActor);
+            string id = PrimaryElement(pActor);   // v0.28.52：与形态同源
             if (id == null) return pFallback;
             Palette pal;
             return _palette.TryGetValue(id, out pal) ? pal.Main : pFallback;

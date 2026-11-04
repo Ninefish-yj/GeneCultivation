@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.51**
+- 当前版本：**v0.28.52**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,24 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.52（2026-11-05）— 防外部模组覆盖称号/境界 + 修特效与原素错配
+
+**① 别的模组会不会覆盖我们的标签？**
+- `getName` 是 Harmony **Postfix**，多个模组都在它上面追加；执行顺序由 `HarmonyPriority` 决定
+- 之前我们没设优先级 → 可能在别人之后执行，别人的结果把我们的标签冲掉
+- 现在给我们的 Postfix 标 **`Priority.Last`**：在其它模组改写之后再补标签，我们一定落地
+- 另外 `StripOurDecorations` + "存种子/存数字" 的组合保证了：即使外部把展示名写回存档，下次显示也会剥干净再重建，不会叠加
+
+**② 单位用了不匹配自己的特效**
+- 根因：`ElementId` 取的是"**第一个匹配到的**原素"；多原素单位（例如同时有冰与雷）会随机拿到其中之一 → 特效形态与主修不符
+- 现在改为 **`PrimaryElement`（主导原素）**：
+  - 统计该单位所有已解锁原素的系别出现次数，**取最多的那一系**
+  - 同票时取最先出现的一系，保证稳定不闪烁
+  - 新增别名表：`frost/snow→ice`、`lava/flame→fire`、`holy→light`、`shadow→dark`、`void→space`、`soul→spirit`、`beast/plant→wood`、`storm→thunder`
+- 取色 `ColorFor` 与形态 `ElementBurst` 现在**同源**（都走 PrimaryElement），不会出现"冰色火焰"
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.51（2026-11-04）— 称号/境界改为「存种子 + 动态渲染」
 
 **你说的"动态储存"是对的，之前是静态存文字，有两个毛病**
