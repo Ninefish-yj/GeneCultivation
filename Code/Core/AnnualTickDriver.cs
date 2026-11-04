@@ -164,6 +164,9 @@ namespace Code.Core
 			}
 
 			// 每600帧输出一次调试信息（仅在详细日志模式下）
+			// v0.28.14：活跃超能者列表增量轮转（每帧一段，约 1 秒一圈）
+			try { AnnualTickManager.TickActiveListSlice(); } catch (Exception) { }
+
 			// v0.27.4：造陆按秒静默处理（低阶/干燥地面直接跳过）
 			try { RealmAbilities.TickLandReshape(); } catch (Exception) { }
 

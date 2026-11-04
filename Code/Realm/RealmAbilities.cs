@@ -425,6 +425,9 @@ namespace Code.Realm
         /// v0.27.4：造陆改为**按秒静默处理**——每 1 秒扫一遍高阶单位，站在液体/坑上就静默抬成陆地。
         /// 只做 tier>=11 且脚下是液体/坑的判定，成本极低。
         /// </summary>
+        private static int _reshapeCursor;   // v0.28.14：游标切片，避免每秒遍历全部超能者
+        private const int ReshapeSliceSize = 200;
+
         public static void TickLandReshape()
         {
             try
@@ -435,8 +438,12 @@ namespace Code.Realm
                 _lastReshapeTick = now;
 
                 var ids = AnnualTickManager.GetActiveCultivatorIds();
-                if (ids == null) return;
-                for (int i = 0; i < ids.Count; i++)
+                if (ids == null || ids.Count == 0) return;
+                // v0.28.14：游标切片——每次最多 200 个，从上次位置继续，千单位时单帧成本恒定
+                int total = ids.Count;
+                if (_reshapeCursor >= total) _reshapeCursor = 0;
+                int end = Mathf.Min(total, _reshapeCursor + ReshapeSliceSize);
+                for (int i = _reshapeCursor; i < end; i++)
                 {
                     try
                     {
@@ -453,6 +460,7 @@ namespace Code.Realm
                     }
                     catch (Exception) { }
                 }
+                _reshapeCursor = end;
             }
             catch (Exception e) { Code.Core.DSDebug.Verbose("[造陆] 秒级处理失败: " + e.Message); }
         }

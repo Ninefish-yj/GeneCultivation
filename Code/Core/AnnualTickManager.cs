@@ -49,42 +49,78 @@ namespace Code.Core
         /// 遍历全部存活单位一次（加载时级别，非逐帧），找出超能者。
         /// 同时从特质同步数据，解决玩家手动赐予特质后统计不到的问题。
         /// </summary>
+        private static readonly HashSet<long> _activeCultivatorSet = new HashSet<long>();
+        // v0.28.14：增量轮转刷新——每帧只处理 ONE_SLICE 个单位，约 1 秒轮完一圈，避免千单位时单帧长卡
+        private const int ONE_SLICE = 128;
+        private static int _rebuildCursor;
+        private static readonly HashSet<long> _rebuildSeen = new HashSet<long>();
+
+        /// <summary>全量重建（对外接口保留：切世界/读档时用）</summary>
         public static void RebuildActiveList()
         {
-            var seen = new HashSet<long>();
+            _activeCultivatorSet.Clear();
             _activeCultivatorIds.Clear();
+            _rebuildSeen.Clear();
+            _rebuildCursor = 0;
             if (World.world == null || World.world.units == null) return;
 
             int syncedCount = 0;
             foreach (var actor in World.world.units.units_only_alive)
             {
                 if (actor == null) continue;
-
-                // 先从特质同步数据（手动赐予特质的单位会被初始化）
-                if (CultivationData.HasAnyModTrait(actor))
-                {
-                    if (CultivationData.SyncFromTraits(actor))
-                    {
-                        syncedCount++;
-                    }
-                }
-
-                // 然后检查是否为超能者（动物也可以觉醒超能，达到3阶后获得高级脑功能区·文明化）
-                // 资格过滤：船/树/石/建筑等非生物单位即使有旧数据也不进入修炼结算
+                if (CultivationData.HasAnyModTrait(actor) && CultivationData.SyncFromTraits(actor)) syncedCount++;
                 if (CultivationData.IsAscended(actor) && Code.Realm.RealmJudge.CanAwaken(actor))
                 {
-                if (seen.Add(actor.getID()))
-                {
-                    _activeCultivatorIds.Add(actor.getID());
+                    long id = actor.getID();
+                    if (_rebuildSeen.Add(id) && _activeCultivatorSet.Add(id)) _activeCultivatorIds.Add(id);
                 }
-                }
+            }
+            if (syncedCount > 0) DSDebug.Verbose($"RebuildActiveList: 从特质同步了{syncedCount}个单位，活跃超能者={_activeCultivatorIds.Count}");
+        }
+
+        /// <summary>增量轮转（v0.28.14）：本帧只遍历一段，结果写入影子集合，整圈结束后一次替换</summary>
+        public static void TickActiveListSlice()
+        {
+            if (World.world == null || World.world.units == null) return;
+            var list = World.world.units.units_only_alive;
+            int total = list.Count;
+            if (total == 0) { return; }
+
+            // 新一圈开始：清影子集合
+            if (_rebuildCursor == 0)
+            {
+                _rebuildSeen.Clear();
+                _rebuildNext.Clear();
             }
 
-            if (syncedCount > 0)
+            int end = Mathf.Min(total, _rebuildCursor + ONE_SLICE);
+            for (int i = _rebuildCursor; i < end; i++)
             {
-                DSDebug.Verbose($"RebuildActiveList: 从特质同步了{syncedCount}个单位，活跃超能者={_activeCultivatorIds.Count}");
+                var actor = list[i];
+                if (actor == null) continue;
+                if (CultivationData.HasAnyModTrait(actor)) CultivationData.SyncFromTraits(actor);
+                if (CultivationData.IsAscended(actor) && Code.Realm.RealmJudge.CanAwaken(actor))
+                {
+                    long id = actor.getID();
+                    if (_rebuildSeen.Add(id)) _rebuildNext.Add(id);
+                }
+            }
+            _rebuildCursor = end;
+
+            // 一圈结束：替换为影子集合内容
+            if (_rebuildCursor >= total)
+            {
+                _rebuildCursor = 0;
+                _activeCultivatorSet.Clear();
+                _activeCultivatorIds.Clear();
+                foreach (long id in _rebuildNext)
+                {
+                    if (_activeCultivatorSet.Add(id)) _activeCultivatorIds.Add(id);
+                }
             }
         }
+
+        private static readonly List<long> _rebuildNext = new List<long>();
 
         /// <summary>获取活跃超能者数量</summary>
         public static int GetActiveCultivatorCount()

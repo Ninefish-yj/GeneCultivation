@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.13**
+- 当前版本：**v0.28.14**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,20 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.14（2026-11-04）— 两处性能改造：增量轮转 + 游标切片
+
+**① 活跃超能者列表改为增量轮转刷新**（`AnnualTickManager`）
+- 原来 `RebuildActiveList` 一次遍历全部存活单位（1000+ 时单帧明显卡顿），排行榜每秒还调一次
+- 现在拆成两条路径：
+  - `RebuildActiveList()` 全量版保留（读档/切世界用）
+  - `TickActiveListSlice()` 增量版：每帧处理 **128 个**单位，结果写影子集合，**一圈走完才整体替换**（约 1 秒一圈），单帧成本恒定
+- `AnnualTickDriver` 每帧推进；排行榜窗口不再自己全量重建
+
+**② 造陆改为游标切片**（`RealmAbilities.TickLandReshape`）
+- 原来每秒遍历全部活跃超能者；现在每次最多处理 **200 个**，从 `_reshapeCursor` 继续，下个 tick 接着走
+- 保留 1 秒节流；单次成本从 O(全部) 降为 O(200)
+
+- dotnet build：0 错误
 ### v0.28.13（2026-11-04）— 《超能协定》封面改为「合上的一本书」
 
 - 封面屏不再是跨双页大封面，而是**合上的精装书**：单本居中、窄而高（宽 ≈ 页高 × 0.72），书脊在左（深木色 + 压印金线）、右侧与底部露出书页厚度、封皮金色描边

@@ -164,7 +164,7 @@ namespace Code.UI
             if (Time.realtimeSinceStartup - _lastRescanTime > 1f)
             {
                 _lastRescanTime = Time.realtimeSinceStartup;
-                AnnualTickManager.RebuildActiveList();
+                // v0.28.14：改为增量轮转由 AnnualTickDriver 推进，这里不再全量重建（千单位时会卡一帧）
             }
         // v0.28.3：字号跟随「界面字号」设置（原来只按窗口大小自动算，忽略 UiFontScale）
         int baseFont = Mathf.Clamp(Mathf.FloorToInt(Mathf.Min(contentRect.width / 55f, contentRect.height / 42f)), 11, 18);
