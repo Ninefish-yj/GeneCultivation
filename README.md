@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.38**
+- 当前版本：**v0.28.39**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,26 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.39（2026-11-04）— 特效质感（明暗+颗粒）与"顺着特效"的地形破坏
+
+**① 质感：不再是纯白平面**
+- 新增 `MakeShaded`：逐像素生成 **RGB 明暗**（核心亮 → 边缘暗）并叠 **±8% 哈希颗粒**
+- 逐帧爆星 `AnimBurst` 已改用该生成器（核心亮、芒尖暗、表面有颗粒）
+- 效果：染色后像"有厚度的材质"，而不是一张纯色透明图
+
+**② 地形破坏按特效形状走**
+- `DSTerrainDestruction.DestroyTerrain(...)` 新增 `DestructionShape shape, float angleDeg`：
+  - `Circle` 圆 / `Ring` 环带 / `Arc` 扇形 / `Line` 直线 / `Spokes` 8 条辐条
+- 接线：
+  | 特效 | 破坏形状 |
+  |---|---|
+  | 剑气斩 `SlashArc`（≥5 阶） | **Arc**，角度=斩击方向，半径 2.2+0.12×阶 |
+  | 突进 `DashStrike`（≥7 阶） | **Line**，沿冲刺方向撕开一条 |
+  | 碎片风暴 `ShardStorm`（≥9 阶） | **Spokes**，8 条放射辐条 |
+  | 原有爆炸 / 13 阶烧地 | Circle（不变） |
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.38（2026-11-04）— 原素血脉纹路（地面线稿）+ 元素爆点不再遮画面
 
 **① 新增 `ElementSigilFx`：14 系地面纹路（纯线稿，Ground 层）**

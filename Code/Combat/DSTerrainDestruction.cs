@@ -26,6 +26,16 @@ namespace Code.Combat
     /// 地形破坏系统（重制版）
     /// 使用原版游戏的 TerraformOptions 和 MapAction API
     /// </summary>
+    /// <summary>v0.28.39：破坏形状——让地形破坏顺着特效走，而不是永远一个圆</summary>
+    public enum DestructionShape
+    {
+        Circle,   // 圆形（爆炸）
+        Ring,     // 环带（领域/冲击波）
+        Arc,      // 扇形弧（斩击）
+        Line,     // 直线（突进/光束）
+        Spokes    // 放射辐条（碎片风暴）
+    }
+
     public static class DSTerrainDestruction
     {
         // 地形破坏的冷却时间（避免频繁破坏同一区域）
@@ -50,7 +60,9 @@ namespace Code.Combat
             float radius,
             float destructionChance,
             TerrainDestructionType destructionType = TerrainDestructionType.Generic,
-            Actor caster = null)
+            Actor caster = null,
+            DestructionShape shape = DestructionShape.Circle,
+            float angleDeg = 0f)
         {
             if (World.world == null || radius <= 0f || destructionChance <= 0f) return 0;
 
@@ -83,12 +95,12 @@ namespace Code.Combat
                 {
                     for (int y = minY; y <= maxY; y++)
                     {
-                        // 距离检查（圆形范围）
-                        float dist = Vector2.Distance(center, new Vector2(x, y));
-                        if (dist > radius) continue;
+                        // v0.28.39：形状判定（圆/环/扇形/直线/辐条）
+                        float dist;
+                        if (!InShape(center, x, y, radius, shape, angleDeg, out dist)) continue;
 
-                        // 概率检查（v0.18.46：中心地块必破，边缘线性递减至 chance×0.5——修复旧版中心也只有50%概率导致"破坏太弱"）
-                        float adjustedChance = Mathf.Lerp(1f, destructionChance * 0.5f, dist / radius);
+                        // 概率检查（中心地块必破，边缘线性递减）
+                        float adjustedChance = Mathf.Lerp(1f, destructionChance * 0.5f, Mathf.Clamp01(dist / radius));
                         if (random.NextDouble() > adjustedChance) continue;
 
                         // 冷却检查
@@ -272,6 +284,45 @@ namespace Code.Combat
         /// <summary>
         /// 对单个地块应用破坏效果
         /// </summary>
+        /// <summary>v0.28.39：形状命中判定（返回 dist 用于概率衰减）</summary>
+        private static bool InShape(Vector2 center, int x, int y, float radius, DestructionShape shape, float angleDeg, out float dist)
+        {
+            Vector2 p = new Vector2(x, y);
+            Vector2 d = p - center;
+            dist = d.magnitude;
+            if (radius <= 0f) return false;
+            switch (shape)
+            {
+                case DestructionShape.Ring:
+                    return dist <= radius && dist >= radius * 0.62f;
+                case DestructionShape.Line:
+                    {
+                        float ang = angleDeg * Mathf.Deg2Rad;
+                        Vector2 axis = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+                        float along = Vector2.Dot(d, axis);
+                        float perp = Mathf.Abs(d.x * -axis.y + d.y * axis.x);
+                        return Mathf.Abs(along) <= radius && perp <= Mathf.Max(1.2f, radius * 0.16f);
+                    }
+                case DestructionShape.Arc:
+                    {
+                        if (dist > radius || dist < radius * 0.55f) return false;
+                        float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
+                        return Mathf.Abs(Mathf.DeltaAngle(ang, angleDeg)) <= 55f;
+                    }
+                case DestructionShape.Spokes:
+                    {
+                        if (dist > radius) return false;
+                        if (dist < radius * 0.18f) return true;
+                        float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
+                        float seg = 360f / 8f;
+                        float off = Mathf.Repeat(ang + seg * 0.5f, seg) - seg * 0.5f;
+                        float widthDeg = Mathf.Lerp(16f, 7f, dist / radius);
+                        return Mathf.Abs(off) <= widthDeg;
+                    }
+                default:
+                    return dist <= radius;
+            }
+        }
         private static bool ApplyDestructionToTile(
             WorldTile tile,
             TerrainDestructionType destructionType,

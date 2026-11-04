@@ -127,6 +127,14 @@ namespace Code.Combat.Fx
                       .Moving(dir * (3.2f + t * 0.1f) - dir * (7f + t * 0.35f), 0f, 2.2f, 0f);
                 }
 
+                // v0.28.39：地形破坏跟着碎片——8 条放射辐条，而不是一个圆
+                try
+                {
+                    if (t >= 9) Code.Combat.DSTerrainDestruction.DestroyTerrain(center, radius * 1.15f, 0.3f,
+                        Code.Combat.TerrainDestructionType.Generic, null, Code.Combat.DestructionShape.Spokes);
+                }
+                catch (System.Exception) { }
+
                 // 汇聚完成的中心爆散（延迟 0.42s，与粒子到点时间对齐）
                 CombatFxDirector.Schedule(0.42f, () =>
                 {

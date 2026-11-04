@@ -288,6 +288,15 @@ namespace Code.Combat.Fx
                 FxChoreography.Play(FxForm.Lunge, targetPos, c, Code.Data.CultivationData.GetRealmTier(attacker));
                 try { CombatFxManga.Swoosh(from, targetPos, c); } catch (System.Exception) { }
                 CombatFxSound.Play(CombatFxSound.Whoosh, targetPos);
+                // v0.28.39：突进沿途直线破坏（顺着冲刺方向撕开一条）
+                try
+                {
+                    int dt = Code.Data.CultivationData.GetRealmTier(attacker);
+                    if (dt >= 7) Code.Combat.DSTerrainDestruction.DestroyTerrain(targetPos, Mathf.Max(1.6f, (targetPos - from).magnitude * 0.6f), 0.25f,
+                        Code.Combat.TerrainDestructionType.Generic, attacker, Code.Combat.DestructionShape.Line,
+                        Mathf.Atan2((targetPos - from).y, (targetPos - from).x) * Mathf.Rad2Deg);
+                }
+                catch (System.Exception) { }
                 // 真突进：攻击者本体朝目标前冲（视觉偏移，AI 无感）
                 ActorDash(attacker, targetPos - from, Mathf.Min(0.55f, (targetPos - from).magnitude * 0.35f));
             }
@@ -525,6 +534,14 @@ namespace Code.Combat.Fx
                     blade.Rot = Mathf.Atan2(bDir.y, bDir.x) * Mathf.Rad2Deg - 90f;
                 }
                 CombatFxSound.Play(CombatFxSound.Whoosh, mid);
+                // v0.28.39：地形破坏顺着刀光——扇形弧，不再是一个圆
+                try
+                {
+                    int st = Code.Data.CultivationData.GetRealmTier(attacker);
+                    if (st >= 5) Code.Combat.DSTerrainDestruction.DestroyTerrain(mid, 2.2f + st * 0.12f, 0.22f,
+                        Code.Combat.TerrainDestructionType.Generic, attacker, Code.Combat.DestructionShape.Arc, baseAng);
+                }
+                catch (System.Exception) { }
             }
             catch (Exception e)
             {

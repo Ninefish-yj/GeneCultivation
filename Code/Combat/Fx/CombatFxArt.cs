@@ -356,6 +356,32 @@ namespace Code.Combat.Fx
             }
         }
 
+        /// <summary>v0.28.39：带明暗的精灵——核心亮、边缘压暗、叠少量颗粒噪声，避免"纯白平面"的塑料感</summary>
+        private static Sprite MakeShaded(int w, int h, System.Func<int, int, float> pAlpha, System.Func<int, int, float> pShade)
+        {
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            var px = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    float a = Mathf.Clamp01(pAlpha(x, y));
+                    if (a <= 0f) { px[y * w + x] = new Color32(255, 255, 255, 0); continue; }
+                    float s = Mathf.Clamp01(pShade(x, y));
+                    int noise = ((x * 73856093) ^ (y * 19349663)) & 15;      // 0~15
+                    float grain = 1f - noise / 15f * 0.08f;                    // ±8% 颗粒
+                    byte v = (byte)Mathf.RoundToInt(Mathf.Clamp01(s * grain) * 255f);
+                    px[y * w + x] = new Color32(v, v, v, (byte)Mathf.RoundToInt(a * 255f));
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, false);
+            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+        }
         /// <summary>按像素 alpha 生成精灵：PPU 固定 100（世界尺寸 = 像素×px 由粒子的 Px 缩放实现）。</summary>
         private static Sprite Make(int w, int h, Func<int, int, float> alpha)
         {
@@ -848,7 +874,7 @@ namespace Code.Combat.Fx
                 float core = Mathf.Lerp(0.10f, 0.03f, k); // 核心缩小
                 float pts = Mathf.Lerp(0.30f, 0.95f, k);  // 星芒外扩
                 float thin = Mathf.Lerp(0.22f, 0.05f, k); // 芒尖变细
-                arr[f] = Make(S, S, (x, y) =>
+                arr[f] = MakeShaded(S, S, (x, y) =>
                 {
                     float c = (S - 1) * 0.5f, R = (S - 1) * 0.5f;
                     float dx = x - c, dy = y - c;
@@ -861,6 +887,11 @@ namespace Code.Combat.Fx
                     float halfAng = sec * thin * (1f - d / Mathf.Max(0.01f, pts));
                     if (d < pts && kk < Mathf.Max(0.02f, halfAng) * d) a = Mathf.Max(a, Mathf.Lerp(1f, 0.35f, d / pts));
                     return a;
+                }, (x, y) =>
+                {
+                    float c2 = (S - 1) * 0.5f, R2 = (S - 1) * 0.5f;
+                    float dd = Mathf.Sqrt((x - c2) * (x - c2) + (y - c2) * (y - c2)) / R2;
+                    return Mathf.Lerp(1f, 0.45f, Mathf.Clamp01(dd));   // 核心亮 → 边缘暗
                 });
             }
             return arr;
