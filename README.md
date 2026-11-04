@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13阶阶位 + 56基因
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 56 gene sequences + 398 superpowers + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.10**
+- 当前版本：**v0.28.11**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,11 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.11（2026-11-04）— 神力栏按钮图标风格统一
+
+- 统一神力栏 5 个按钮图标为《超能协定》法典图标同款复古风格（深棕底+金色饰条+金色菱形徽记，像素质感，128×128）
+- 更新：神力栏 tab 本体、超能图鉴（打开书+金色DNA）、调试面板（金色齿轮）、维度空间（金色菱形晶核）、排行榜（金色奖杯）
+- 新增排行榜按钮专属图标 `ds_rank_icon.png`（此前缺失，回退到通用书图标）
 ### v0.28.10（2026-11-04）— 修复《超能协定》截断
 
 - **根因**：v0.28.5 把"窗口随字号放大"的代码写进了**拖拽分支**（`if (MouseDrag)` 里），正常打开时根本不执行；而 v0.28.3 又让正文字号 `ScaleFont(15)` 变大 → 780×540 的书页装不下放大后的字 → 每页文字被截断
@@ -40,6 +45,7 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
   - 正文字号再受**单页可用宽**约束：`_fontSize ≤ pageW / 17`，避免大字塞爆页面
   - 恢复被 v0.28.3 误删的 `DSUIScroll.CloseAll()` 调用
 - dotnet build：0 错误
+
 ### v0.28.9（2026-11-04）— 修复排行榜页签被裁 / 表头压内容
 
 - **页签被裁**：页签行用 `_windowRect.width - 16f` 算总宽，但实际绘制区是内容区（更窄），第三个页签「最稳固」被切掉 → 改为按内容区宽度 `_windowRect.width - 32f` 均分
