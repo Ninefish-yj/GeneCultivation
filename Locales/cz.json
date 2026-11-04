@@ -3157,5 +3157,7 @@
   "Divine_5_epilogue": "掌控者不再被力量拖着走，而是牵着它走。",
   "Divine_6_epilogue": "领域者让周身自成一方天地。",
   "Divine_7_epilogue": "具现者把想象按进现实，质地分明。",
-  "pact_back_title": "封底"
+  "pact_back_title": "封底",
+  "EnableZergAwakening": "允许虫族觉醒修炼",
+  "EnableZergAwakening Description": "检测到「虫族」模组时，其单位可觉醒为本模组的修炼者（关闭则完全不干涉虫族）"
 }

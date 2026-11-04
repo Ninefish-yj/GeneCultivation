@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.43**
+- 当前版本：**v0.28.44**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,26 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.44（2026-11-04）— 适配「虫族[重构]」模组
+
+**兼容判定**（不硬依赖、不改对方任何资源）
+- 新增 `Code/Compat/ZergCompat.cs`：
+  - `Present`：检测 `zerg_armored_unit` / `zerg_ultar_unit` 资产是否存在
+  - `IsZerg(actor)`：按 `asset.id` 前缀 `zerg_` 判断
+  - `AllowAwaken(actor)`：模组存在 + 是虫族 + 配置开关
+
+**接入点**
+1. `RealmJudge.CanAwaken`：虫族单位原先走 `isSapient/isAnimal` 两个分支都不满足 → 永远不能觉醒；现在放行（受开关控制）
+2. `ElementTraceFx.ElementId`：虫族没有原素基因时兜底为 **blood（血系）**，让它们的特效配色/形态有归属
+3. 新增配置项 **「允许虫族觉醒修炼」**（默认开，位于 mod 设置），关闭后完全不干涉虫族
+4. cz/en 各补 1 组文案；配置项总数 32
+
+**没做的事（说明）**
+- 不读取虫族的 `zerg_try_cultivate` 决策逻辑，也不改它的进化/变异系统
+- 不修改虫族单位属性、不注入特质；只是让它们"能被本模组判定为可修炼"
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.43（2026-11-04）— 四阶四套专属流程（不再是同一套缩放）
 
 `FxChoreography` 重写为**按阶位段分派**：Band0 = 1-3 / Band1 = 4-7 / Band2 = 8-10 / Band3 = 11-13，每种形式在各档是**不同的组合**：

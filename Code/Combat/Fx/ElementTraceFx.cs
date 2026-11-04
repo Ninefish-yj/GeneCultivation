@@ -46,7 +46,7 @@ namespace Code.Combat.Fx
             {
                 if (pActor == null) return null;
                 var els = CultivationData.GetUnlockedElements(pActor);
-                if (els == null || els.Count == 0) return null;
+                if (els == null || els.Count == 0) return Code.Compat.ZergCompat.DefaultElement(pActor);   // v0.28.44 虫族兜底
                 for (int i = 0; i < els.Count; i++)
                 {
                     if (string.IsNullOrEmpty(els[i])) continue;

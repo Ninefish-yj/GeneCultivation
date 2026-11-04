@@ -3157,5 +3157,7 @@
   "Divine_5_epilogue": "The controller leads the power instead of being dragged.",
   "Divine_6_epilogue": "The domain-bearer carries a world around them.",
   "Divine_7_epilogue": "The materializer presses imagination into matter.",
-  "pact_back_title": "Back Cover"
+  "pact_back_title": "Back Cover",
+  "EnableZergAwakening": "Allow Zerg awakening",
+  "EnableZergAwakening Description": "When the Zerg mod is loaded, its units may awaken as cultivators. Disable to leave the Zerg mod untouched."
 }

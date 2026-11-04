@@ -199,6 +199,12 @@
       "Type": "SWITCH",
       "BoolVal": false,
       "Callback": "GeneCultivationConfig:EnableGeneEditorDebugCallBack"
+    },
+    {
+      "Id": "EnableZergAwakening",
+      "Type": "SWITCH",
+      "BoolVal": true,
+      "Callback": "GeneCultivationConfig:EnableZergAwakeningCallBack"
     }
   ]
 }

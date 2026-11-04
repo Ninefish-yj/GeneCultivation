@@ -887,6 +887,8 @@ namespace Code.Realm
             if (actor == null || !actor.isAlive()) return false;
             if (actor.isSapient()) return true; // 智慧生物（人类/精灵/矮人等文明种族）
             if (actor.isAnimal()) return Code.Core.GeneCultivationConfig.EnableAnimalAwakening; // 动物受配置控制
+            // v0.28.44：虫族（Zerg 模组）单位视为可修炼生物，受独立开关控制
+            if (Code.Compat.ZergCompat.AllowAwaken(actor)) return true;
             return false; // 船/树/石/建筑等非生物单位
         }
 
