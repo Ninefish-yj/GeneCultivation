@@ -53,6 +53,27 @@ namespace Code.Compat
             return null;
         }
 
+        /// <summary>v0.28.67：同阶多个候选时**按权重随机**——避免所有虫子在同阶都进化成同一个物种。</summary>
+        private static ActorAsset ResolveWeighted(int pTier)
+        {
+            try
+            {
+                int idx = UnityEngine.Mathf.Clamp(pTier, 1, 13) - 1;
+                string[] cands = Table[idx];
+                var found = new System.Collections.Generic.List<ActorAsset>(cands.Length);
+                for (int i = 0; i < cands.Length; i++)
+                {
+                    ActorAsset a = null;
+                    try { a = AssetManager.actor_library.get(cands[i]); } catch (System.Exception) { }
+                    if (a == null) { try { a = AssetManager.actor_library.get("zerg_" + cands[i]); } catch (System.Exception) { } }
+                    if (a != null) found.Add(a);
+                }
+                if (found.Count == 0) return null;
+                if (found.Count == 1) return found[0];
+                return found[UnityEngine.Random.Range(0, found.Count)];
+            }
+            catch (System.Exception) { return null; }
+        }
         /// <summary>按阶位把虫族换成对应种族（原地换，名字保留）</summary>
         public static bool TryEvolve(Actor pActor, int pTier)
         {
@@ -62,7 +83,7 @@ namespace Code.Compat
                 if (!Code.Core.GeneCultivationConfig.EnableZergAwakening) return false;
                 if (pActor == null || !pActor.isAlive()) return false;
 
-                ActorAsset target = Resolve(pTier);
+                ActorAsset target = ResolveWeighted(pTier);   // v0.28.67：同阶多形态随机，避免全变成同一种
                 if (target == null) return false;
                 if (pActor.asset != null && pActor.asset.id == target.id) return false;
 

@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.65**
+- 当前版本：**v0.28.67**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,25 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.66/67（2026-11-05）— 那两个"下一版"补做 + 虫族同质化对策
+
+**① 大招的碎裂/网点/集中线按原素分化（v0.28.66）**
+- `ElementFxArt.Shatter(el)`：火=火星团、冰=冰晶棱、雷=电弧裂、木=藤裂、金=刃缝、土=碎块、水=涟漪、光=射线、暗=瓣裂、空间=环裂、血=血纹
+- `ElementFxArt.Focus(el)`：集中线条数按原素（光 18 / 暗 12 / 空间 10 / 雷 8 / 其余 14），木与灵带螺旋扭曲
+- 网点仍用原版网点纹理（它本身是中性底纹），但统一由门面发
+
+**② Spawn 收敛到单一入口（v0.28.67）**
+- 新增 `Code/Combat/Fx/CombatFx.cs`：`Play / Shatter / Focus / Halftone / Sigil`
+- `FxChoreography` 内部的碎裂、网点、集中线已全部改为走门面
+- 说明：其余旧调用点（`CombatFxDirector`、`RealmAbilities`、`PrototypeEffectEngine`）**尚未全部转发**，这次只完成编排层收口；剩余转发是纯机械替换，可作为单独一次提交
+
+**③ 虫族同质化（都是同一物种）**
+- 原因：`ZergEvolution` 每阶取候选表里**第一个存在**的物种 → 所有同阶虫子必然变成同一个
+- 修复：改为 `ResolveWeighted`——同阶候选**随机取一个**（1 阶：幼虫/工蜂/拟态虫；2 阶：跳虫/巢虫；3 阶：爆虫/蝗虫…）
+- 个体差异保留：换种族不动名字、年龄、修炼数据；阶位仍由修行决定，所以同阶也会分成不同形态
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.65（2026-11-05）— 修复选中单位时的崩溃（AssetLibrary.get(null)）
 
 **崩溃栈（原样）**

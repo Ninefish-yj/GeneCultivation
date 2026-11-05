@@ -132,6 +132,90 @@ namespace Code.Combat.Fx
                 return Mathf.Clamp01(1f - Mathf.Abs(d - r) / 0.075f);
             });
         }
+        private static readonly Dictionary<string, Sprite> _shatters = new Dictionary<string, Sprite>();
+        private static readonly Dictionary<string, Sprite> _focus = new Dictionary<string, Sprite>();
+
+        /// <summary>v0.28.66：原素专属碎裂（火=火星团、冰=冰晶、雷=电弧裂、木=藤裂…）</summary>
+        public static Sprite Shatter(string pElement)
+        {
+            string key = string.IsNullOrEmpty(pElement) ? "default" : pElement;
+            Sprite sp;
+            if (_shatters.TryGetValue(key, out sp)) return sp;
+            sp = BuildShatter(key);
+            _shatters[key] = sp;
+            return sp;
+        }
+
+        /// <summary>v0.28.66：原素专属集中线（条数与走向随原素）</summary>
+        public static Sprite Focus(string pElement)
+        {
+            string key = string.IsNullOrEmpty(pElement) ? "default" : pElement;
+            Sprite sp;
+            if (_focus.TryGetValue(key, out sp)) return sp;
+            sp = BuildFocus(key);
+            _focus[key] = sp;
+            return sp;
+        }
+
+        private static Sprite BuildShatter(string el)
+        {
+            const int W = 128;
+            return Make(W, W, (x, y) =>
+            {
+                float c = (W - 1) * 0.5f;
+                float nx = (x - c) / c, ny = (y - c) / c;
+                float d = Mathf.Sqrt(nx * nx + ny * ny);
+                float ang = Mathf.Atan2(ny, nx);
+                if (d > 0.95f) return 0f;
+                switch (el)
+                {
+                    case "ice":
+                        return (Mathf.Abs(Mathf.Cos(ang * 3f)) > 0.9f && d > 0.2f) ? 0.95f : (d < 0.2f ? 0.8f : 0f);
+                    case "thunder":
+                        return (Mathf.Abs(Mathf.Sin(ang * 3f + d * 9f)) > 0.86f) ? 0.9f : 0f;
+                    case "fire":
+                        return (Mathf.Repeat(ang * 5f + d * 7f, 1f) < 0.35f && d > 0.15f) ? 0.85f : (d < 0.18f ? 1f : 0f);
+                    case "wood":
+                        return (Mathf.Abs(Mathf.Sin(ang * 2f + d * 5f)) > 0.75f && d > 0.1f) ? 0.85f : 0f;
+                    case "metal":
+                        return (Mathf.Abs(Mathf.Cos(ang * 4f)) > 0.93f && d > 0.18f) ? 0.95f : 0f;
+                    case "earth":
+                        return (Mathf.Repeat(ang * 6f, 1f) < 0.5f && d < 0.8f && d > 0.25f) ? 0.8f : 0f;
+                    case "water":
+                        return (Mathf.Abs(d - 0.55f) < 0.06f || Mathf.Abs(d - 0.75f) < 0.04f) ? 0.8f : 0f;
+                    case "light":
+                        return (Mathf.Abs(Mathf.Sin(ang * 6f)) > 0.9f && d > 0.15f) ? 0.95f : 0f;
+                    case "dark":
+                        return (d > 0.25f && Mathf.Repeat(ang * 3f, 1f) < 0.4f) ? 0.85f : 0f;
+                    case "space":
+                        return (Mathf.Abs(d - 0.5f) < 0.03f || Mathf.Abs(d - 0.82f) < 0.03f) ? 0.9f : 0f;
+                    case "blood":
+                        return (d > 0.2f && Mathf.Repeat(ang * 4f + 0.3f, 1f) < 0.45f) ? 0.85f : 0f;
+                    default:
+                        return (Mathf.Abs(Mathf.Sin(ang * 4f)) > 0.85f && d > 0.2f) ? 0.85f : (d < 0.15f ? 0.7f : 0f);
+                }
+            });
+        }
+
+        private static Sprite BuildFocus(string el)
+        {
+            const int W = 256, H = 256;
+            int lines = el == "light" ? 18 : el == "thunder" ? 8 : el == "space" ? 10 : el == "dark" ? 12 : 14;
+            float twist = el == "wood" || el == "spirit" ? 0.35f : 0f;
+            return Make(W, H, (x, y) =>
+            {
+                float c = (W - 1) * 0.5f;
+                float nx = (x - c) / c, ny = (y - c) / c;
+                float d = Mathf.Sqrt(nx * nx + ny * ny);
+                float ang = Mathf.Atan2(ny, nx);
+                float seg = Mathf.PI * 2f / lines;
+                float off = Mathf.Abs(Mathf.Repeat(ang + seg * 0.5f, seg) - seg * 0.5f) * d;
+                float w = 0.02f + twist * 0.02f * Mathf.Sin(d * 6f);
+                float lane = Mathf.Clamp01(1f - off / Mathf.Max(0.005f, w));
+                float fade = Mathf.Clamp01((1f - d) * 1.6f) * Mathf.Clamp01((d - 0.12f) * 4f);
+                return lane * fade;
+            });
+        }
         private static Sprite BuildSpark(string el, int frame)
         {
             float jitter = frame * 0.7f;
