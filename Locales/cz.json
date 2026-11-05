@@ -3159,5 +3159,6 @@
   "event_gene_tribulation": "基因天劫",
   "event_gene_tribulation_desc": "体内基因链同时崩解重组的瞬间，天雷自云层垂落，劫火沿着血脉一路烧到指尖。",
   "fire_proof": "防火适应",
-  "freeze_proof": "防冻适应"
+  "freeze_proof": "防冻适应",
+  "EnableGeneEditorDebug Description": "打开基因编辑器的调试信息（染色体/位点/按钮挂载与布局日志），排错时用，正常游玩保持关闭"
 }

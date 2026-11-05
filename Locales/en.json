@@ -3159,5 +3159,6 @@
   "event_gene_tribulation": "Gene Tribulation",
   "event_gene_tribulation_desc": "The gene chains break and reknit at once; thunder falls from the clouds and tribulation fire follows the bloodline to the fingertips.",
   "fire_proof": "Fire Adapted",
-  "freeze_proof": "Frost Adapted"
+  "freeze_proof": "Frost Adapted",
+  "EnableGeneEditorDebug Description": "Verbose gene-editor diagnostics (chromosome/locus/button mounting and layout logs). Use while troubleshooting; keep off for normal play."
 }

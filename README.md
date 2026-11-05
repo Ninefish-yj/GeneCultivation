@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.83**
+- 当前版本：**v0.28.84**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,22 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.84（2026-11-05）— 补全配置项本地化
+
+**问题**：日志 `LocalizedTextManager: missing text: EnableGeneEditorDebug Description`
+
+**审计结果**（32 个配置项 × 名称 + 描述 = 64 条）
+- 唯一缺失：`EnableGeneEditorDebug Description`
+- 其余 63 条中英均已存在
+
+**已补**
+| 语言 | 文案 |
+|---|---|
+| cz | 打开基因编辑器的调试信息（染色体/位点/按钮挂载与布局日志），排错时用，正常游玩保持关闭 |
+| en | Verbose gene-editor diagnostics (chromosome/locus/button mounting and layout logs). Use while troubleshooting; keep off for normal play. |
+
+- 复核：`cz` 与 `en` 均 0 缺失（脚本按 `default_config.json` 的 Id 逐条比对名称与描述）
+
 ### v0.28.83（2026-11-05）— 换种族后的体型兜底（截图 actor_scale=0.1）
 
 **截图信息**
