@@ -215,7 +215,8 @@ namespace Code.Realm
                 int tier = Code.Data.CultivationData.GetRealmTier(__instance);
                 if (tier < HighTierFlight.FLIGHT_MIN_TIER) return;
                 if (HighTierFlight.InCombat(__instance)) return;   // 战斗中落地
-                __result = true;
+                // v0.30.8：不再伪造"悬浮"——悬浮只改贴图高度，会造成贴图与实体错位
+                __result = false;
             }
             catch (System.Exception) { }
         }

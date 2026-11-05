@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.30.7**
+- 当前版本：**v0.30.8**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,31 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.30.8（2026-11-05）— 取消伪悬浮：贴图与实体不再错位
+
+**为什么又错位**
+v0.30.6 我让 11 阶+ 单位 `isHovering()` 返回 true，想复用原版悬浮浮沉。
+但原版悬浮的做法是**每帧改 `move_jump_offset.y`**：
+```csharp
+public void updateHover(float dt)   // 在 hovering_min / hovering_max 之间浮沉，写 move_jump_offset.y
+```
+而 `move_jump_offset` 只参与**贴图坐标**（`current_position + move_jump_offset`），
+不参与实体的逻辑位置 —— 所以表现就是"贴图飘起来、脚下的实体还在原地"。
+
+**本版**
+- `ActorHoverPatch` 不再返回 true（伪造悬浮取消）
+- 删除维持浮空的 `move_jump_offset.y` 写入
+- 保留 `setFlying(true)` 带来的**玩法效果**（可越过水面/岩浆、不淹死）
+- 视觉上不再抬升，所以**贴图与实体必然同步**
+
+**取舍说明**
+`move_jump_offset` / `position_height` 都是"只动贴图"的通道，
+任何用它来表现"持续飞行"的方案，都会在视觉上出现错位。
+要既"看起来在飞"又"实体同步"，只能靠**贴图本身**（比如给飞行单位换一张带翅膀/阴影的图），
+这需要一个专门的飞行贴图资源，而不是改高度。
+
+- dotnet build：0 错误（一次）
+
 ### v0.30.7（2026-11-05）— 去掉网点底纹，收敛放射线
 
 **你截图里那片"灰色圆点阵"**
