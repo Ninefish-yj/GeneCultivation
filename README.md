@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.29.1**
+- 当前版本：**v0.29.2**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,33 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.29.2（2026-11-05）— 所有图元统一换成"带明暗"的精细化版本
+
+**之前的问题**
+`MakeShaded`（核心高光 + 内描边 + 边缘透光 + 颗粒）只用在 `AnimBurst` 上，
+其余图元（`AnimSlash` / `AnimRing` / `MangaShatter` / `MegaBurst` / `Glint` / `BodyGlow` / 符文 / 裂纹…）
+全是**纯白剪影** —— 这就是你说"精细化图元没被使用"的实情。
+
+**本版改动**
+`CombatFxArt.Make()` 本体改为带明暗的绘制，所有经由它生成的图元一次性升级：
+
+| 层 | 做法 |
+|---|---|
+| 中心高光 | 亮度 `1.32 → 0.94` 随半径衰减 |
+| 内描边 | alpha≈0.55 的窄带提亮 0.5，形成轮廓线 |
+| 边缘透光 | 外沿偏冷（B 通道抬升 0.14） |
+| 细颗粒 | ±2.5% 亮度噪点，打散纯色块 |
+
+同时统一：
+- `FilterMode.Point`（像素风放大不糊）
+- `TextureWrapMode.Clamp` + `HideAndDontSave`（不参与资源打包/泄漏）
+- 全透明像素直接跳过（减少无谓写入）
+
+**效果**：所有招式图元现在都有"厚薄/受光"的区别，不再是同一张白剪影缩放；
+配合 v0.29.1 的 48px 火星与 Point 过滤，观感应从"糊的大粒子"变成"锐利的小图元"。
+
+- dotnet build：0 错误（一次）
+
 ### v0.29.1（2026-11-05）— 粒子不再"小图放大"，并压低光污染
 
 **你看到的问题**
