@@ -260,6 +260,8 @@ namespace Code.Combat.Fx
             p.Spin = 0f;
             p.FaceVel = false;
             p.Snap = false;
+            // v0.29.0：安装了 Worldfall（3D）时，屏幕层特效会糊住 3D 画面 → 直接降级为世界层
+            if (layer == FxLayer.Cine && Code.Compat.WorldfallCompat.SkipScreenFx) layer = FxLayer.Over;
             p.Cine = layer == FxLayer.Cine;
             p.MaxTiles = layer == FxLayer.Ground ? 12f : (layer == FxLayer.Cine ? 80f : (layer == FxLayer.Behind ? 16f : 20f));
             p.Px = px;
@@ -326,6 +328,8 @@ namespace Code.Combat.Fx
             p.Spin = 0f;
             p.FaceVel = false;
             p.Snap = false;
+            // v0.29.0：安装了 Worldfall（3D）时，屏幕层特效会糊住 3D 画面 → 直接降级为世界层
+            if (layer == FxLayer.Cine && Code.Compat.WorldfallCompat.SkipScreenFx) layer = FxLayer.Over;
             p.Cine = layer == FxLayer.Cine;
             p.MaxTiles = layer == FxLayer.Ground ? 12f : (layer == FxLayer.Cine ? 80f : (layer == FxLayer.Behind ? 16f : 20f));
             p.Px = px;

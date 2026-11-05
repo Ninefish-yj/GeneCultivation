@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.99**
+- 当前版本：**v0.29.0**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,29 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.29.0（2026-11-05）— 评估并接入 Worldfall（3D 第一人称模组）兼容
+
+**先给结论（读文件后的事实）**
+- `S3COND2_WORLDFALL` = **闭源 DLL**（`Assemblies/Worldfall.dll`），没有公开的模组 API
+- 它自己实现 3D 相机、附身（G）、第一人称操作，以及一套**自己的法术**（`Abilities.Spells.cs`：Teleport、Call Lightning、Summon Tornado…）
+- 因此：**我们的 2D 精灵粒子（火星/爆点/环/法阵/负片白闪/位移残影）无法被渲染进它的 3D 世界** —— 那是两套渲染管线，且对方未开放接口
+
+**能做且已做的：表现降级 + 世界状态直通**
+1. 自动检测（按程序集名，不硬依赖），检测到即进入降级
+2. **屏幕层（Cine）特效降级为世界层**：白闪、全屏裂纹在 3D 里会糊住画面，现在自动改成普通世界层
+3. **世界状态类效果在 3D 里依然有效**（这些不依赖我们的精灵）：
+   - 地形破坏 / 造陆（改的是地块数据）
+   - 原版天灾闪电（`MapBox.spawnLightningBig/Medium`，Worldfall 自己也在用原版特效）
+   - 单位数值、特质、境界、技能冷却与伤害
+4. 命中/突破/技能演出仍会播一层**原版特效**（`EffectsLibrary.spawnAt`）——这是 3D 下唯一可靠的可见通道
+
+**做不到的（需要对方开放 API 才能做）**
+- 我们的自定义粒子/法阵/地面 decal 在 3D 视角下显示
+- 我们的姿态位移（`move_jump_offset`）与 3D 相机高度联动
+- 让它的"附身视角"读到我们的境界色/原素色
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.99（2026-11-05）— 方案 B 第二层：12 大类 × 13 阶 本命技能表（156 条）+ AI 施放
 
 **新增 `PrototypeSkillTable`**
