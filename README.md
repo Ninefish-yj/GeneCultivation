@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.30.2**
+- 当前版本：**v0.30.3**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,41 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.30.3（2026-11-05）— 版本核对与简介重写（只写已实现的东西）
+
+**逐条核对（12 项，全部 OK）**
+| 项 | 代码位置 | 状态 |
+|---|---|---|
+| 12 大类 × 13 阶本命技（156 条） | `PrototypeSkillTable.cs` | ✅ |
+| 法阵图案 m1~m9 | `ElementSigilFx.cs` | ✅ |
+| 陨石造陆 | `CombatFx.MeteorFill` | ✅ |
+| 按原素借原版天灾 | `CombatFx.VanillaDisasterByElement` | ✅ |
+| 数值定义表（特效/破坏/伤害同源） | `CombatBalance.cs` | ✅ |
+| 飞行沿用原版悬浮语义 | `HighTierFlight.cs` | ✅ |
+| 常驻法阵自愈补挂 | `CombatAuraFx.EnsureForAllHighTier` | ✅ |
+| 超能×阶位演出签名 | `PrototypeFxProfile.cs` | ✅ |
+| 16 小类二级图元 | `PrototypeVariantArt.cs` | ✅ |
+| 虫族四条进化支线 | `ZergEvolution.cs` | ✅ |
+| 12/13 阶可摧毁建筑 | `DSTerrainDestruction.cs` | ✅ |
+| 推送脚本走 SSH（无 token） | `push.ps1` / `release.sh` | ✅ |
+
+**版本号**
+- 上次真实功能版本：`0.30.2`
+- 本次为**文档/简介校正**，按语义化版本递增为 **0.30.3**
+- `mod.json` 的 `version` 与 `description`（简介）已同步重写；README 当前版本行同步
+
+**简介改动要点（去掉了不准确/未落地的说法）**
+- 明确"12 大类 × 13 阶 = 156 条本命技"，而不是模糊的"数百技能"
+- 明确"9 种场域纹章、6 阶解锁、按阶轮换"
+- 明确"地形破坏按纹理遮罩 + 连通化""12/13 阶可摧毁建筑"
+- 明确"陨石造陆"只挂在 13 阶维度打击
+- 明确"飞行沿用原版悬浮语义"
+- 明确"虫族四支线、保留名字、虫母不换种族"
+- 明确"推送脚本走 SSH，无 token"
+- 不再出现"七层打击感"这类无法核对的表述
+
+- 本次仅文档与 `mod.json` 元数据，无代码改动，未重新编译
+
 ### v0.30.2（2026-11-05）— 停止"自我轰炸"：天灾与本命技必须打在敌人身上
 
 **你遇到的两个现象**
