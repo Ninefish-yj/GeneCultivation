@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.30.8**
+- 当前版本：**v0.30.9**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,31 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.30.9（2026-11-05）— 彻底移除"贴图抬升"通道（偏移的真正来源）
+
+**错位来源**
+`move_jump_offset` 与 `position_height` 都**只影响贴图坐标**：
+```csharp
+// updatePos: cur_transform_position = current_position + move_jump_offset; y += position_height
+```
+实体的逻辑位置仍是 `current_position`。
+所以任何"靠抬高贴图来表达飞行"的做法，必然出现"贴图飘、实体在原地"。
+
+**上版漏删**
+v0.30.8 我只把 `isHovering()` 改成 false，但**维持浮空的 `move_jump_offset.y = hovering_min` 那段还在**，
+飞行单位仍在被抬高 —— 这版把那整块删除。
+
+**现在的飞行实现（只保留玩法，不影响位置）**
+- `setFlying(true)`：越过水面/岩浆、不淹死、不受地形阻挡
+- 跳过重力（`updateFall` 前缀）
+- **不写 `move_jump_offset` / `position_height`** → 贴图与实体必然同步
+
+**取舍**
+如果要"视觉上真的离地"，只能换贴图（带翅膀/底部阴影），不能靠改高度 ——
+改高度一定错位。需要的话我可以给 11 阶+ 单位做一张"御空"变体贴图。
+
+- dotnet build：0 错误（一次）
+
 ### v0.30.8（2026-11-05）— 取消伪悬浮：贴图与实体不再错位
 
 **为什么又错位**

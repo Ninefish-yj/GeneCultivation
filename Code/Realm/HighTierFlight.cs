@@ -177,14 +177,6 @@ namespace Code.Realm
                     {
                         HighTierFlight.EnsureFlying(__instance);
                         HighTierFlight.EnsureFlying(__instance);
-                        // v0.30.0：按原版悬浮特质语义——用 move_jump_offset.y 维持浮空（position_height 与悬浮无关，还会让特效锚点错位）
-                        try
-                        {
-                            float hoverMin = (__instance.asset != null) ? __instance.asset.hovering_min : 0.45f;
-                            if (hoverMin <= 0.01f) hoverMin = 0.45f;
-                            if (__instance.move_jump_offset.y < hoverMin) __instance.move_jump_offset.y = hoverMin;
-                        }
-                        catch (System.Exception) { }
                     }
                     catch (System.Exception) { }
                 }
