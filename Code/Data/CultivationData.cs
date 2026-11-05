@@ -373,6 +373,14 @@ namespace Code.Data
             d0.custom_data_float.TryGetValue(K_ANCHOR_MIND, out float val);
             return val;
         }
+        /// <summary>v0.32.3：突破到下一阶所需的深度觉醒经验（与 RealmJudge 判定同源，避免 UI 显示旧数值）</summary>
+        public static float EnlightenmentNeedFor(int pNextTier)
+        {
+            if (pNextTier >= 12) return 300000f;
+            if (pNextTier >= 10) return 80000f;
+            if (pNextTier >= 8) return 20000f;
+            return 0f;
+        }
         public static float GetEnlightenmentExp(Actor actor)
         {
             if (actor == null) return 0f;

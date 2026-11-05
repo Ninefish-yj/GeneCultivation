@@ -176,8 +176,10 @@ namespace Code.UI
                 if (tier > 0 && tier < 13)
                 {
                     float enlightExp = Data.CultivationData.GetEnlightenmentExp(actor);
-                    float enlightNeeded = 500f * (tier + 1);
-                    string enlightText = string.Format("{0:F0} / {1:F0}", enlightExp, enlightNeeded);
+                    float enlightNeeded = Data.CultivationData.EnlightenmentNeedFor(tier + 1);   // v0.32.3：用真实突破门槛
+                    string enlightText = enlightNeeded <= 0f
+                ? string.Format("{0:F0}", enlightExp)
+                : string.Format("{0:F0} / {1:F0}", enlightExp, enlightNeeded);
                     ShowStatRow(__instance, UILocalization.Get("unit_enlightenment_exp"), enlightText,
                         null, MetaType.None, -1L, false, null, null, null, false);
                 }
