@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.96**
+- 当前版本：**v0.28.97**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,26 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.97（2026-11-05）— 攻击"在天上"的真因：后撤/分离带了竖直分量
+
+**你的描述是对的**：不是特效锚点问题，是**单位被推到了空中**——
+`SkirmishPulse` 和 `StepSeparation` 用的是 `normalize(目标位置 − 自身位置)`，
+当两人**纵向错开**时（一上一下），推力就带上了 Y 分量：
+
+```csharp
+Vector2 push = d.normalized * strength;   // d 含 y → 单位被顶起来
+```
+
+`move_jump_offset.y` 直接决定贴图高度，所以表现就是"角色在天上挥击、脚下却还是地面"。
+
+**修复**
+1. `SkirmishPulse`：方向改为**只取 X**（`new Vector2(±dir.x, 0f)`）
+2. `StepSeparation`：推挤方向同样**只取 X**，再归一化
+
+现在无论是交手的后撤还是互相挤开，**都只在水平方向**，不会再把单位抬离地面。
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.95/96（2026-11-05）— 尺寸上限按图层放宽 + 空间裂缝放大 + 接上没被调用的特效
 
 **① 特效太小 / 被截断**

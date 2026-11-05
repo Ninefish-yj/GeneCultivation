@@ -56,8 +56,11 @@ namespace Code.Combat
                 if (dir.sqrMagnitude < 0.0001f) dir = Vector2.up;
                 dir.Normalize();
 
-                AddImpulse(pAttacker, -dir * pStrength * 1.2f, 0.28f);   // 攻方后撤多一点（收招）
-                AddImpulse(pVictim, dir * pStrength * 0.8f, 0.28f);      // 受击方被顶开
+                // v0.28.97：只做**水平**后撤——竖直分量会把单位"抬到天上"（就是你看到的空中攻击）
+                Vector2 backDir = new Vector2(-dir.x, 0f);
+                Vector2 pushDir = new Vector2(dir.x, 0f);
+                AddImpulse(pAttacker, backDir * pStrength * 1.2f, 0.28f);
+                AddImpulse(pVictim, pushDir * pStrength * 0.8f, 0.28f);
             }
             catch (System.Exception) { }
         }
@@ -168,7 +171,10 @@ namespace Code.Combat
                         float need = minDist;
                         if (dist >= need) continue;
 
-                        Vector2 push = d.normalized * ((need - dist) * 0.5f) * 0.35f;
+                        // v0.28.97：分离同样只走水平方向，避免把单位顶到空中
+                        Vector2 push = new Vector2(d.x, 0f);
+                        if (push.sqrMagnitude > 0.0001f) push.Normalize();
+                        push *= ((need - dist) * 0.5f) * 0.35f;
                         Vector2 na, nb;
                         _pending.TryGetValue(a, out na); _pending[a] = na + push;
                         _pending.TryGetValue(b, out nb); _pending[b] = nb - push;
