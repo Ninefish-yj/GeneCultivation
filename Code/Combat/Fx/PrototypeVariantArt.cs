@@ -28,7 +28,7 @@ namespace Code.Combat.Fx
 
         private static Sprite Build(string sub, int tier)
         {
-            const int S = 96;
+            const int S = 128;   // v0.30.4：提高分辨率，避免放大后成块
             string s = sub ?? "";
             int spokes = 6 + (tier % 4) * 2;      // 阶位改变辐条数 → 同小类不同阶也不同
             return Make(S, S, (x, y) =>
@@ -79,7 +79,7 @@ namespace Code.Combat.Fx
         {
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
             {
-                filterMode = FilterMode.Point,
+                filterMode = FilterMode.Bilinear,
                 wrapMode = TextureWrapMode.Clamp,
                 hideFlags = HideFlags.HideAndDontSave
             };

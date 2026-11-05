@@ -44,7 +44,7 @@ namespace Code.Combat.Fx
         {
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
             {
-                filterMode = FilterMode.Point,   // v0.29.1：像素风用 Point，放大不糊
+                filterMode = FilterMode.Bilinear,   // v0.30.4：Point 放大成大色块，改平滑
                 wrapMode = TextureWrapMode.Clamp,
                 hideFlags = HideFlags.HideAndDontSave
             };

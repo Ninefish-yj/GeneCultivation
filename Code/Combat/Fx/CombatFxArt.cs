@@ -391,7 +391,7 @@ namespace Code.Combat.Fx
         {
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
             {
-                filterMode = FilterMode.Point,
+                filterMode = FilterMode.Bilinear,   // v0.30.4：Point 会把图元放大成马赛克块，改回双线性
                 wrapMode = TextureWrapMode.Clamp,
                 hideFlags = HideFlags.HideAndDontSave
             };

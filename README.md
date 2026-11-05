@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.30.3**
+- 当前版本：**v0.30.4**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,33 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.30.4（2026-11-05）— "很粗的像素图元"就是我们的程序化图元被 Point 过滤放大
+
+**那是什么**
+它们不是外部素材，而是我们自己生成的特效贴图：
+| 来源 | 尺寸 | 用途 |
+|---|---|---|
+| `CombatFxArt.Make` | 32~128px | 爆点/刀光/环/裂纹/星芒等**几乎所有招式图元** |
+| `ElementFxArt` | 48px | 原素火星 |
+| `PrototypeVariantArt` | 96px | 16 小类"第二层"图元 |
+| `ElementSigilFx` | 160px | 场域纹章 |
+
+**为什么"粗"**
+我在 v0.29.1/0.29.2 为了"放大不糊"把过滤改成了 **`FilterMode.Point`（最近邻）**。
+像素风在 1:1 时锐利，但这些图元实际被画到 **1~3 格**（放大约 10 倍），
+最近邻就变成**大色块/马赛克**，看起来就是"很粗的像素图元"。
+
+**本版修复**
+1. `CombatFxArt.Make`：`Point → Bilinear`
+2. `ElementFxArt`：`Point → Bilinear`
+3. `PrototypeVariantArt`：`96px → 128px` + `Bilinear`
+4. `ElementSigilFx`：本来就是 Bilinear 160px，不动
+
+现在放大后是平滑边缘而不是色块；如果反而觉得"糊"，说明需要提高分辨率而不是改回 Point ——
+那是下一步（把 32~96px 的图元统一提到 128~192px 再放大）。
+
+- dotnet build：0 错误（一次）
+
 ### v0.30.3（2026-11-05）— 版本核对与简介重写（只写已实现的东西）
 
 **逐条核对（12 项，全部 OK）**
