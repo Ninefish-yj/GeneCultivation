@@ -3160,5 +3160,7 @@
   "event_gene_tribulation_desc": "The gene chains break and reknit at once; thunder falls from the clouds and tribulation fire follows the bloodline to the fingertips.",
   "fire_proof": "Fire Adapted",
   "freeze_proof": "Frost Adapted",
-  "EnableGeneEditorDebug Description": "Verbose gene-editor diagnostics (chromosome/locus/button mounting and layout logs). Use while troubleshooting; keep off for normal play."
+  "EnableGeneEditorDebug Description": "Verbose gene-editor diagnostics (chromosome/locus/button mounting and layout logs). Use while troubleshooting; keep off for normal play.",
+  "EnableRichFx": "Rich effects",
+  "EnableRichFx Description": "On: layered extra sprites (hit star, sparkles, larger size cap). Off: better performance."
 }

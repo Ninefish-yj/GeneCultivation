@@ -70,8 +70,14 @@ namespace Code.Core
         /// <summary>v0.28.2：法阵强度 0=关闭 1=弱（默认）2=标准</summary>
         public static float MagicCircleStrength = 1f;
 
+        /// <summary>v0.28.86：丰富特效模式（多层叠加 + 更大尺寸上限），关掉更省性能</summary>
+        public static bool EnableRichFx = true;
+
         /// <summary>v0.28.62：范围/单体伤害是否误伤同阵营（默认关）</summary>
         public static bool EnableFriendlyFire = false;
+
+        /// <summary>v0.28.86：丰富特效开关回调</summary>
+        public static void EnableRichFxCallBack(bool newValue) { EnableRichFx = newValue; }
 
         /// <summary>v0.28.44：虫族（Zerg 模组单位）是否允许觉醒修炼</summary>
         public static bool EnableZergAwakening = true;

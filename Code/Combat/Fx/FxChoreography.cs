@@ -134,6 +134,12 @@ namespace Code.Combat.Fx
 
         private static void Accents(Vector2 pos, Color c)
         {
+            // v0.28.86：丰富模式——补回多层漫画图元（命中星 + 闪光点）
+            if (Code.Core.GeneCultivationConfig.EnableRichFx && _p.Layers >= 2)
+            {
+                try { CombatFxManga.HitStar(pos, c, _tier, 300f + _tier * 120f); } catch (System.Exception) { }
+                try { CombatFxManga.Sparkle(pos, c, _tier); } catch (System.Exception) { }
+            }
             if (_p.Emphasis) CombatFxManga.Emphasis(pos, c, _tier);
             if (_p.Halftone) CombatFx.Halftone(pos, c, S(1.2f));
             if (_p.Shatter) CombatFx.Shatter(pos, c, _tier, _el, S(1.8f));   // v0.28.67：原素碎裂

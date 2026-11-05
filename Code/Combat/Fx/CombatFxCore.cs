@@ -132,7 +132,8 @@ namespace Code.Combat.Fx
     public static class CombatFxCore
     {
         /// <summary>v0.28.60：单个特效粒子的世界直径上限（格）</summary>
-        public const float MaxWorldTiles = 5f;
+        /// <summary>v0.28.86：单粒子世界直径上限（格）——丰富模式 8 格，普通模式 5 格</summary>
+        public static float MaxWorldTiles => Code.Core.GeneCultivationConfig.EnableRichFx ? 8f : 5f;
         private const int MaxLive = 1500;
 
         private static readonly List<CombatFxParticle> _live = new List<CombatFxParticle>();

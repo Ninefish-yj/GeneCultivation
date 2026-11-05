@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.85**
+- 当前版本：**v0.28.86**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,31 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.86（2026-11-05）— 回答"复杂特效是不是没了"：是，被我精简掉了一部分，现已可选恢复
+
+**如实说明：这几版我确实削弱了表现层次**
+| 版本 | 我做了什么 | 代价 |
+|---|---|---|
+| v0.28.58 | 通用火星/爆点 → 原素专属（32px 程序化形状） | 形状更贴原素，但比原来的漫画图元**简单** |
+| v0.28.68 | 按职能过滤：治疗/护盾/召唤/位移不再放爆点/碎裂/白闪 | 这些能力**明显变素** |
+| v0.28.72 | 场域纹路 6 阶才开 | 低阶**没有地面纹路** |
+| v0.28.77/82 | 半径/尺寸统一下调（破坏 40%、按定义表） | 视觉**规模变小** |
+| 全程 | `MaxWorldTiles` 硬上限 5 格 | 大特效被**压小** |
+
+**本版新增「丰富特效模式」（默认开）**
+- `EnableRichFx = true` 时：
+  1. 尺寸上限 **5 → 8 格**（大特效不再被压扁）
+  2. 2 层以上配方**补回漫画层**：命中星 + 闪光点（此前被我删掉的）
+- 关掉则回到"省性能"的表现
+- 配置面板可见「丰富特效模式」，中英文均已补
+
+**没有恢复的部分（需要你确认要不要）**
+1. 治疗/护盾/召唤/位移的"攻击式爆点"——我仍认为不该出现（那是设定问题）
+2. 通用漫画图元（MangaBurst/Slash/Shatter）作为主图元——现在主图元走原素专属，但碎裂纹理仍偏程序化
+3. 场域 6 阶门槛——按你之前要求保留
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.85（2026-11-05）— 寿命加成改用原版真正的字段
 
 **之前为什么一直"未找到年龄字段"**

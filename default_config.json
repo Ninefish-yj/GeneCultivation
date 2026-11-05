@@ -205,6 +205,12 @@
       "Type": "SWITCH",
       "BoolVal": true,
       "Callback": "GeneCultivationConfig:EnableZergAwakeningCallBack"
+    },
+    {
+      "Id": "EnableRichFx",
+      "Type": "SWITCH",
+      "BoolVal": true,
+      "Callback": "GeneCultivationConfig:EnableRichFxCallBack"
     }
   ]
 }
