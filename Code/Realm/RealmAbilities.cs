@@ -925,7 +925,7 @@ namespace Code.Realm
 
                             // 仍保留地图短边 55% 的硬上限（防全图破坏与性能问题）。
                             float maxRadius = Mathf.Min(MapBox.width, MapBox.height) * 0.55f;
-                            float terrainRadius = Mathf.Min(Mathf.Max(GetAbilityDamageRadius(ability.Id) * 1.4f, 2f), maxRadius);   // v0.28.77：不再 ×3
+                            float terrainRadius = Mathf.Min(Code.Combat.CombatBalance.Of(tier).TerrainRadius, maxRadius);   // v0.28.82：按定义表
             // v0.28.64：低/中阶也有小范围破坏（下限 2 格），不再"低阶完全没有"
             terrainRadius = Mathf.Clamp(terrainRadius, 2f, maxRadius);
             terrainChance = Mathf.Max(terrainChance, 0.25f);

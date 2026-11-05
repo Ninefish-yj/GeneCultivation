@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.81**
+- 当前版本：**v0.28.82**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,38 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.82（2026-11-05）— 数值统一由定义表决定 + 单位碰撞分离
+
+**① 特效尺寸 / 破坏半径 / 伤害半径：同一张定义表**
+新增 `Code/Combat/CombatBalance.cs`：
+
+| 阶 | 特效倍率 | 伤害半径（格） | 破坏半径（格） |
+|---|---|---|---|
+| 1 | 0.85 | 1.65 | 1.32 |
+| 3 | 0.93 | 2.55 | 2.04 |
+| 5 | 1.02 | 3.45 | 2.76 |
+| 7 | 1.10 | 4.35 | 3.48 |
+| 9 | 1.18 | 5.25 | 4.20 |
+| 11 | 1.27 | 6.15 | 4.92 |
+| 13 | 1.35 | 7.05 | 5.64 |
+
+- 公式：`伤害半径 = 1.2 + 0.45×阶`，`破坏半径 = 伤害半径 × 0.8`，`特效倍率 = 0.85 → 1.35`
+- 接入点：
+  - `CombatFx.ApplyTerrain` → 用定义表 `TerrainRadius`
+  - `RealmAbilities` 技能破坏半径 → 用定义表 `TerrainRadius`
+  - `FxChoreography.S()` → 再乘定义表 `FxScale`
+- 以后调平衡只改 `CombatBalance.Tiers` 一处，不会再三处不一致
+
+**② 单位碰撞分离（战斗贴身 + 起飞）**
+新增 `CombatBalance.StepSeparation`（5Hz，最多 96 个单位）：
+
+- 只在**至少一方处于战斗状态**（有攻击目标或正在打）时生效
+- 重叠阈值 `0.55` 格；**任一方飞行时阈值 ×1.6**
+- 推开方式是**改 `move_jump_offset`**（引擎自带的视觉位移量），不瞬移、不破坏寻路
+- 双方向各推一半，推力衰减累积 → 观感是"挤开"而不是"弹飞"
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.81（2026-11-05）— 修「完全没有特效图」
 
 **根因**

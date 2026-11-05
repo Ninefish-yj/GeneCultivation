@@ -84,7 +84,7 @@ namespace Code.Combat.Fx
         }
 
         // ---------- 积木 ----------
-        private static float S(float v) { return v * _p.Scale; }
+        private static float S(float v) { return v * _p.Scale * (Code.Combat.CombatBalance.Of(_tier).FxScale / 1f); }   // v0.28.82：乘定义表倍率
 
         private static void Ring(Vector2 pos, Color c, float from, float to, float life)
         {

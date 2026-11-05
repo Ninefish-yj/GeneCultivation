@@ -153,8 +153,8 @@ namespace Code.Combat.Fx
                 if (UnityEngine.Random.value < 0.4f) return;
                 DSTerrainDestruction.TerrainCooldown[cellKey] = nowT;
                 // 逐阶半径（格）：1 阶只有焦痕，13 阶才有大坑
-                float[] radiusByTier = { 0.9f, 1.0f, 1.2f, 1.4f, 1.6f, 1.9f, 2.2f, 2.6f, 3.0f, 3.6f, 4.2f, 5.0f, 6.0f };   // v0.28.77：整体收 40%，不再拆房子
-                float radius = radiusByTier[t - 1] * Mathf.Max(0.5f, pScale);
+                // v0.28.82：半径与特效尺寸统一来自 CombatBalance 定义表
+                float radius = CombatBalance.Of(t).TerrainRadius * Mathf.Max(0.5f, pScale);
                 float chance = 0.30f + t * 0.035f;
                 Sprite mask = ElementFxArt.Burst(pElement ?? "");
                 if (mask != null)
