@@ -86,6 +86,8 @@ namespace Code.Combat.Fx
                 pos.y += 0.17f;
                 // v0.28.37：技能演出回归"基因原素"路线——有原素就用原素主色
                 Color c = ElementTraceFx.ColorFor(actor, TierColor(tier));
+        // v0.28.98：再叠一层"该超能专属"的签名演出
+        try { CombatFx.PlayForPrototype(actor, pos, tier, TierColor(tier)); } catch (System.Exception) { }
                 // v0.28.32：12 阶以上叠"碎片风暴"（原创碎片图元 + 三段式汇聚）
                 try { if (tier >= 12) ShardStormFx.Play(pos, c, tier); } catch (System.Exception) { }
                 // v0.28.26：按原素选动漫图元（火→火焰、冰→冰爆、雷→电弧），高阶追加光束                // v0.28.26：按原素选动漫图元（火→火焰、冰→冰爆、雷→电弧），高阶追加光束

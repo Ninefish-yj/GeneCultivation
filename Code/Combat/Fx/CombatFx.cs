@@ -221,6 +221,19 @@ namespace Code.Combat.Fx
             }
             catch (System.Exception) { }
         }
+        /// <summary>v0.28.98：按"超能身份 × 阶位"播一套签名演出（方案 B 的表现层）。
+        /// 不同超能即使同阶同原素，形态/纹路/规模也不同。</summary>
+        public static void PlayForPrototype(Actor pActor, Vector2 pPos, int pTier, Color pFallback)
+        {
+            try
+            {
+                var prof = PrototypeFxProfileTable.For(pActor, pTier);
+                Color c = ElementTraceFx.ColorFor(pActor, pFallback);
+                Play(prof.Form, pPos, c, pTier, prof.Element);
+                if (pTier >= DomainUnlockTier) SigilDomain(pPos, prof.Motif, c, pTier, 1.3f + pTier * 0.22f, 1.2f);
+            }
+            catch (System.Exception) { }
+        }
         /// <summary>原素碎裂（替代共用 MangaShatter）</summary>
         public static void Shatter(Vector2 pPos, Color pColor, int pTier, string pElement, float pRadius)
         {

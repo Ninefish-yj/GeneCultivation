@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.97**
+- 当前版本：**v0.28.98**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,40 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.98（2026-11-05）— 方案 B 第一层：超能 × 阶位 的专属演出
+
+**为什么不是"直接生成 5174 个技能"**
+5174 个技能条目会撑爆技能栏与存档，且 AI 选择也没有意义。
+方案 B 真正要的是"**每个职业每一阶位看起来都不一样**"——这一层用**演出签名**实现，不新增技能资产。
+
+**新增 `PrototypeFxProfileTable.For(actor, tier)`**
+按超能的 `Category / SubCategory` 决定形态语言，再按阶位收敛规模：
+
+| 大类 | 形态 | 元素 | 场域纹路 |
+|---|---|---|---|
+| 元素系 | Ranged | 由小类决定（火/冰/雷/水/风/土/木/金） | m3 |
+| 自然系 | Domain | wood | m3 |
+| 精神系 | Ranged | spirit | m2 |
+| 时空系 | Domain | space | m2 |
+| 光明系 | Ultimate | light | m1 |
+| 黑暗系 | Ultimate | dark | m1 |
+| 生命系 | Light | wood | m3 |
+| 死亡系 | Heavy | blood | m2 |
+| 强化/戍卫 | Lunge | metal | m3 |
+| 星辰/机关 | Ranged | machine | m2 |
+| 血族系 | Heavy | blood | m1 |
+| 神话系 | Ultimate | spirit | m1 |
+
+阶位收敛：≤3 阶把 Ultimate 降为 Heavy、Light 保持克制；≤6 阶 Ultimate 降为 Domain；规模 `0.9 + 0.03×阶`。
+
+**接线**：`SpellBurst` 在原有演出之外再叠一层 `PlayForPrototype`（形态 + 原素 + 场域纹路全按超能身份），
+同阶不同超能现在会明显不同。
+
+**顺手接上未调用项**
+- `CombatAuraFx.Prune()`：此前只有 `CombatBrain` 调用，现在帧循环也会清理（防止光环表泄漏）
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.97（2026-11-05）— 攻击"在天上"的真因：后撤/分离带了竖直分量
 
 **你的描述是对的**：不是特效锚点问题，是**单位被推到了空中**——
