@@ -1,7 +1,7 @@
 {
   "turb_warning": "失控警告",
   "ability_telekinesis": "念動力",
-  "realm_abilities_title": "階位專屬技能",
+  "realm_abilities_title": "階位專屬神通",
   "god_name_info_4": "萬象之神",
   "trait_ds_sect_elite_desc": "超能組織資深成員，經驗豐富能力較強，可查閱完整組織能力圖譜，戰鬥+修煉大幅提升。",
   "stats_total_combos": "基因組合啟用總數",
@@ -174,7 +174,7 @@
   "god_birth_matter_1": "凡軀化金石，一念定乾坤。",
   "skip_pioneer_history_desc": "{0}自 {1} 階躍升至 {2} 階，{3}",
   "skip_breakthrough_history_desc": "基因連鎖突變，自 {0} 階 {1} 躍升，潛能爆發。",
-  "skip_breakthrough_label": "跳階位",
+  "skip_breakthrough_label": "跳階突破",
   "heaven_barrier": "天地屏障",
   "judge_break_space_tear": "空間撕裂",
   "god_name_life_10": "生機之神",
