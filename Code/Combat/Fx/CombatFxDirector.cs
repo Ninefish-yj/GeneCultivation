@@ -781,38 +781,74 @@ namespace Code.Combat.Fx
         // 境界突破演出（v0.28.34，按《晋升演出复刻方案》四档实现）
         // 红线：不弹横幅、不用贴图直接"啪"出现（全部走 FxEase 的淡入淡出）
         // ============================================================
+        /// <summary>v0.30.5：突破演出按阶位给出**有含义**的表现（不再是一套放大缩小）：
+        /// 1-2 初醒：小火花 + 一次轻微闪光
+        /// 3-4 成式：双环 + 上升粒子
+        /// 5-6 驭场：地面纹章 + 冲击环
+        /// 7-8 固形：碎裂 + 网点（形体定型）
+        /// 9-10 破界：三环 + 集中线 + 中等爆炸
+        /// 11 登神：光柱 + 双环 + 大爆炸
+        /// 12 真神：+ 碎片风暴 + 雷击
+        /// 13 超神：全套 + 压暗 + 震屏 + 天灾</summary>
         public static void BreakthroughCeremony(Actor actor, int newTier)
         {
             try
             {
-            if (actor == null || newTier < 1) return;
-            Vector2 pos = AnchorOf(actor, actor.current_position);
-            Color c = TierColor(newTier);
-            // v0.29.4：晋升演出改成"必现"组合——原版大特效 + 我们自己的编排 + 闪白/震屏
-            try { Code.Combat.Fx.CombatFx.VanillaBase(pos, c, Mathf.Max(6, newTier), null); } catch (System.Exception) { }
-            try { EffectsLibrary.spawnAt(newTier >= 11 ? "fx_plasma_ball_explosion" : "fx_cast_top_blue", new Vector3(pos.x, pos.y, 0f), newTier >= 11 ? 1.1f : 0.8f); } catch (System.Exception) { }
-            try { CombatFx.Play(FxForm.Ultimate, pos, c, newTier, null); } catch (System.Exception) { }
-            try { CombatFxCinema.Dim(0.45f, Color.white, 0.25f); CombatFxCinema.Undim(0.5f); } catch (System.Exception) { }
-            try { World.world.startShake(0.25f, 0.05f, 0.35f); } catch (System.Exception) { }
-            EnsureArt();
-                pos.y += 0.17f;
-                if (newTier >= 11)
-                {
-                    AscensionCeremony(actor);
-                    if (newTier >= 12) Schedule(0.6f, () => ShardStormFx.Play(pos, c, newTier));
-                    if (newTier >= 12) Schedule(0.9f, () =>
-                    {
-                        var bolt = FxEase.SpawnEased(CombatFxArt.ThunderBolt, pos + new Vector2(0f, 2.5f),
-                            0.02f, 0.7f, FxLayer.Cine, 25, Color.white, 0.3f, 3.0f, 0.2f);
-                        if (bolt != null) bolt.Rot = 180f;
-                    });
-                    if (newTier >= 13) Schedule(1.2f, () => { try { Code.Combat.DSTerrainDestruction.DestroyTerrain(pos, 3f, 0.35f, Code.Combat.TerrainDestructionType.DivinePunishment, actor); } catch (System.Exception) { } });
-                    return;
-                }
+                if (actor == null || newTier < 1) return;
+                int t = Mathf.Clamp(newTier, 1, 13);
+                Vector2 pos = AnchorOf(actor, actor.current_position) + new Vector2(0f, 0.17f);
+                Color c = TierColor(t);
+                EnsureArt();
 
-                if (newTier <= 3) MicroAwaken(pos, c);
-                else if (newTier <= 7) AwakenCeremony(pos, c);
-                else TransformCeremony(pos, c, newTier);
+                // ① 保证可见的原版层（按阶位放大）
+                try
+                {
+                    string fx = t >= 11 ? "fx_plasma_ball_explosion"
+                              : t >= 7 ? "fx_fireball_explosion"
+                              : "fx_cast_top_blue";
+                    float sc = t >= 11 ? 1.1f : (t >= 7 ? 0.75f : 0.5f);
+                    EffectsLibrary.spawnAt(fx, new Vector3(pos.x, pos.y, 0f), sc);
+                }
+                catch (System.Exception) { }
+
+                // ② 自家编排层（Top 层，一定显示）
+                try
+                {
+                    FxForm form = t <= 2 ? FxForm.Light
+                                : t <= 4 ? FxForm.Ranged
+                                : t <= 6 ? FxForm.Domain
+                                : t <= 8 ? FxForm.Heavy
+                                : t <= 10 ? FxForm.Slash
+                                : FxForm.Ultimate;
+                    CombatFx.Play(form, pos, c, t, null);
+                }
+                catch (System.Exception) { }
+
+                // ③ 阶位专属"语义层"
+                try
+                {
+                    if (t >= 5) ElementSigilFx.ShowDomain(pos, null, c, t, 1.2f + t * 0.18f, 1.3f);   // 驭场/固形起：地面纹章
+                    if (t >= 7) CombatFx.Shatter(pos, c, t, null, 1.4f + t * 0.1f);                     // 固形：形体碎裂重组
+                    if (t >= 9) CombatFx.Focus(pos, c, t, null, 1.8f);                                  // 破界：集中线
+                    if (t >= 11) FxEase.SpawnEased(CombatFxArt.ThunderBolt, pos + new Vector2(0f, 2.2f), 0.02f, 0.7f, FxLayer.Top, 60, Color.white, 0.3f, 2.6f, 0.2f);
+                    if (t >= 12) ShardStormFx.Play(pos, c, t);                                          // 真神：碎片风暴
+                    if (t >= 13)
+                    {
+                        CombatFxCinema.Dim(0.45f, Color.white, 0.25f); CombatFxCinema.Undim(0.5f);        // 超神：压暗
+                        try { World.world.startShake(0.25f, 0.05f, 0.35f); } catch (System.Exception) { }
+                        try { CombatFx.VanillaDisasterByElement(pos, t, null, actor); } catch (System.Exception) { }
+                    }
+                }
+                catch (System.Exception) { }
+
+                // ④ 旧的分档演出保留（补细节，不依赖它显示）
+                try
+                {
+                    if (t <= 3) MicroAwaken(pos, c);
+                    else if (t <= 7) AwakenCeremony(pos, c);
+                    else TransformCeremony(pos, c, t);
+                }
+                catch (System.Exception) { }
             }
             catch (Exception e)
             {
@@ -820,7 +856,6 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>档1：微醒（1-3 阶）0.6s，克制</summary>
         private static void MicroAwaken(Vector2 pos, Color c)
         {
             FxEase.Ring(CombatFxArt.Rings[0], pos, 0.08f, 0.5f, FxLayer.Cine, 5, c, 0.1f, 0.5f);

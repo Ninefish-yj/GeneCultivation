@@ -64,11 +64,11 @@ namespace Code.Combat.Fx
                 case "art_glyph_impact":     return G_Impact;
                 case "art_glyph_pulse":      return G_Pulse;
                 // v0.25.99 战神级程序化图案（华丽大场面）
-                case "art_glyph_wararray":   return G_WarArray(128);    // 11 阶：十二芒星+内环+16 符文点
-                case "art_glyph_wararray_12": return G_WarArray2(128);  // 12 阶：双环+六芒星+符文带
-                case "art_glyph_wararray_13": return G_WarArray3(128);  // 13 阶：十六芒+三环+辐条+核心菱
-                case "art_glyph_starburst":  return G_StarBurst(128);   // 八芒闪电+双环
-                case "art_glyph_impactrift": return G_ImpactRift(128);  // 爆心+三冲击环+裂纹
+                case "art_glyph_wararray":   return G_WarArray(SIZE);    // 11 阶：十二芒星+内环+16 符文点
+                case "art_glyph_wararray_12": return G_WarArray2(SIZE);  // 12 阶：双环+六芒星+符文带
+                case "art_glyph_wararray_13": return G_WarArray3(SIZE);  // 13 阶：十六芒+三环+辐条+核心菱
+                case "art_glyph_starburst":  return G_StarBurst(SIZE);   // 八芒闪电+双环
+                case "art_glyph_impactrift": return G_ImpactRift(SIZE);  // 爆心+三冲击环+裂纹
                 default:                     return null;
             }
         }

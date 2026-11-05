@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.30.4**
+- 当前版本：**v0.30.5**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,38 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.30.5（2026-11-05）— 突破演出按阶位给含义 + 修 12/13 阶常驻法阵空白
+
+**① 12/13 阶法阵为什么是坏的**
+`CombatFxGlyphs` 的贴图常量是 `SIZE = 64`，但调用生成器时传的是 **128**：
+```csharp
+return G_WarArray2(128);   // R = 64，而贴图只有 64px → 图形几乎全在边界外
+```
+11 阶之所以"看起来还行"，是它的几何刚好有中心元素；
+12/13 阶的环/符文带全在 `0.72~0.90 × R` 上，直接落到贴图外 → **空白法阵**。
+
+修复：全部生成器改为 `G_*(SIZE)`，12/13 阶法阵恢复正常。
+
+**② 突破演出改成"每阶有含义"**
+| 阶 | 含义 | 表现 |
+|---|---|---|
+| 1-2 | 初醒 | 小火花 + 轻微闪光 |
+| 3-4 | 成式 | 双环 + 上升粒子 |
+| 5-6 | 驭场 | **地面纹章** + 冲击环 |
+| 7-8 | 固形 | **碎裂 + 网点**（形体定型） |
+| 9-10 | 破界 | 三环 + **集中线** + 中等爆炸 |
+| 11 | 登神 | **光柱** + 双环 + 大爆炸 |
+| 12 | 真神 | + **碎片风暴** + 雷击 |
+| 13 | 超神 | 全套 + **压暗 + 震屏 + 天灾** |
+
+实现上分四层，任意一层可见就成立：
+1. 原版特效（按阶位换 `cast_top_blue` / `fireball_explosion` / `plasma_ball_explosion`，尺度随阶位）
+2. 自家编排（`CombatFx.Play`，按阶位选 Light/Ranged/Domain/Heavy/Slash/Ultimate）
+3. 阶位语义层（纹章 ≥5、碎裂 ≥7、集中线 ≥9、雷柱 ≥11、碎片风暴 ≥12、压暗/震屏/天灾 =13）
+4. 旧的三档细节演出（MicroAwaken / AwakenCeremony / TransformCeremony）继续补细节
+
+- dotnet build：0 错误（一次）
+
 ### v0.30.4（2026-11-05）— "很粗的像素图元"就是我们的程序化图元被 Point 过滤放大
 
 **那是什么**
