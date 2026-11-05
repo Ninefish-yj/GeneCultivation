@@ -179,6 +179,31 @@ namespace Code.Combat.Fx
             }
             catch (System.Exception) { }
         }
+        /// <summary>v0.28.88：陨石造陆（"陨石填海"）——原版陨石只会砸出坑/烧焦，**不会造陆**；
+        /// 这里先复用原版陨石的伤害与火焰，再把冲击圈的液体/深坑抬成陆地，
+        /// 于是观感是"一块陆地被砸出来"。</summary>
+        public static void MeteorFill(Vector2 pPos, int pTier, Actor pCaster)
+        {
+            try
+            {
+                if (World.world == null) return;
+                WorldTile tile = World.world.GetTileSimple((int)pPos.x, (int)pPos.y);
+                if (tile == null) return;
+
+                // ① 原版陨石冲击（坑 + 火 + 烟）
+                try
+                {
+                    TerraformOptions opt = AssetManager.terraform.get("meteorite");
+                    if (opt != null) MapAction.damageWorld(tile, 3 + pTier / 3, opt, pCaster);
+                }
+                catch (System.Exception) { }
+
+                // ② 把冲击圈抬成陆地（这就是"造陆"的部分）
+                int radius = Mathf.Clamp(3 + pTier / 2, 4, 12);
+                Code.Realm.RealmAbilities.ReshapeLandAt(pPos, radius);
+            }
+            catch (System.Exception) { }
+        }
         /// <summary>原素碎裂（替代共用 MangaShatter）</summary>
         public static void Shatter(Vector2 pPos, Color pColor, int pTier, string pElement, float pRadius)
         {

@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.87**
+- 当前版本：**v0.28.88**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,32 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.88（2026-11-05）— 陨石本身不造陆，但可以"砸出陆地"
+
+**先回答：原版陨石砸地不会造陆**
+反编译依据：
+```csharp
+// Meteorite.explode()
+MapAction.damageWorld(tile, _radius, AssetManager.terraform.get(terraform_asset), _owner);
+// terraform_asset = "meteorite"（clone 自 grenade：damage=1000, explode_strength=1）
+```
+`damageWorld → applyTileDamage` 做的事是：
+- `add_burned`：**非液体**地块被烧焦
+- `add_heat` / `set_fire`：升温、起火
+- `explode_tile`：进一步把地块**打低成坑**
+- 液体地块**跳过燃烧**，但也不会变成陆地
+
+结论：**陨石只会破坏与烧焦，不产陆；落水只会变成浅坑/热区。**
+
+**本版补了一个真正"陨石造陆"的机制**
+`CombatFx.MeteorFill(pos, tier, caster)`：
+1. 先用原版陨石的 `TerraformOptions`（`AssetManager.terraform.get("meteorite")`）打一发冲击（坑 + 火 + 烟）
+2. 立刻把冲击圈内的**液体/深坑**地形抬成陆地（复用 `ReshapeLandAt`，半径 `3 + 阶/2`，4~12 格）
+
+观感 = **一块陆地被砸出来**（陨石填海）；破坏与造陆同源、同半径。
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.87（2026-11-05）— 大范围造陆 + 改名 + 借用原版天灾
 
 **① 造陆之前为什么"没成功"**
