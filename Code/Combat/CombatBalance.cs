@@ -50,7 +50,7 @@ namespace Code.Combat
         {
             try
             {
-                if (pAttacker == null || pVictim == null) return;
+                if (pAttacker == null || pVictim == null || pAttacker == pVictim) return;   // v0.28.94：不打自己
                 if (pAttacker.isFlying() || pVictim.isFlying()) return;
                 Vector2 dir = pVictim.current_position - pAttacker.current_position;
                 if (dir.sqrMagnitude < 0.0001f) dir = Vector2.up;

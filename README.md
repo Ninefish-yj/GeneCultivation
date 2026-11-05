@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.93**
+- 当前版本：**v0.28.94**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,28 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.94（2026-11-05）— 特效飘空 / 突破动画不可见 / 自己把自己击飞
+
+**① 攻击特效在天上**
+`AnchorOf` 直接加了 `position_height`。对**飞行单位**这个值是"离地高度"，可能很大 → 特效被抬到半空。
+修复：把 `position_height` 钳在 **-0.5 ~ 1.2 格**，其余照旧。
+
+**② 突破动画没有**
+`BreakthroughCeremony` 确实还在（`MicroAwaken` / `AwakenCeremony` / `TransformCeremony` 三档都保留），
+但它只播自家粒子——**自家粒子在你这套排序层下不可见**，所以看起来"被删了"。
+修复：突破演出开头先播一层**原版特效**（`CombatFx.VanillaBase`），保证任何情况下都有可见的爆点/闪光。
+
+**③ 自己把自己击飞**
+`SkirmishPulse` 之前没判"攻击者==受击者"。当 `attack_target` 指回自己（自伤/反击链）时，
+就会给自己加后撤位移 → 自我击飞。现在 `pAttacker == pVictim` 直接返回。
+
+**④ 死代码**
+确实不少（我这几版留下了一批只写不读的字段/分支，例如 `EffectsBack` 相关降级分支、
+`EnableRichFx` 的两套路径、`DestroyTerrain` 的旧几何形状分支等）。
+要清理需要一次**专门的静态扫描 + 逐条删除 + 编译验证**，我不夹带在修复里，避免又引入新问题。
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.93（2026-11-05）— 常驻法阵消失的真因：驱动调用链根本没接上
 
 **根因**

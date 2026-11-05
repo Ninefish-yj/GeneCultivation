@@ -66,7 +66,11 @@ namespace Code.Combat.Fx
             {
                 if (a == null) return fallback;
                 Vector2 p = a.current_position + a.move_jump_offset;   // v0.28.30 对齐原版 updatePos
-                p.y += a.position_height;
+            // v0.28.94：position_height 是"抬高量"，但飞行单位会给出很大的值 → 特效飘到天上；压到 1.2 格内
+            float h = a.position_height;
+            if (h > 1.2f) h = 1.2f;
+            if (h < -0.5f) h = -0.5f;
+            p.y += h;
                 return p;
             }
             catch (System.Exception) { return fallback; }
@@ -774,6 +778,8 @@ namespace Code.Combat.Fx
         {
             try
             {
+                // v0.28.94：突破演出先放一层原版特效，保证一定看得见（自家图元可能因排序层不可见）
+                try { CombatFx.VanillaBase(AnchorOf(actor, actor.current_position), TierColor(newTier), newTier, null); } catch (System.Exception) { }
                 EnsureArt();
                 if (actor == null || newTier < 1) return;
                 Vector2 pos = AnchorOf(actor, actor.current_position);
