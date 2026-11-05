@@ -88,7 +88,7 @@ namespace Code.Combat.Fx
 
         private static void Ring(Vector2 pos, Color c, float from, float to, float life)
         {
-            FxEase.Ring(CombatFxArt.AnimRing, pos, 0f, life, FxLayer.Ground, 60, c, S(from), S(to));
+            FxEase.Ring(ElementFxArt.Ring(_el), pos, 0f, life, FxLayer.Ground, 60, c, S(from), S(to));   // v0.28.63：原素专属环
         }
 
         private static void Rings(Vector2 pos, Color c, float from, float to)
@@ -96,7 +96,7 @@ namespace Code.Combat.Fx
             for (int i = 0; i < _p.Layers; i++)
             {
                 float k = 1f - i * 0.22f;
-                FxEase.Ring(CombatFxArt.AnimRing, pos, 0f, 0.5f + i * 0.12f, i == 0 ? FxLayer.Ground : FxLayer.Over,
+                    FxEase.Ring(ElementFxArt.Ring(_el), pos, 0f, 0.5f + i * 0.12f, i == 0 ? FxLayer.Ground : FxLayer.Over,
                     60 - i, c, S(from) * k, S(to) * k);
             }
         }

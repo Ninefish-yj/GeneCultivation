@@ -86,6 +86,52 @@ namespace Code.Combat.Fx
         }
 
         // ---- 火星：不同原素不同轮廓 ----
+        private static readonly Dictionary<string, Sprite> _rings = new Dictionary<string, Sprite>();
+
+        /// <summary>v0.28.63：原素专属环形（边缘按原素起伏：火锯齿、冰六边、雷折线、木螺旋…）</summary>
+        public static Sprite Ring(string pElement)
+        {
+            string key = string.IsNullOrEmpty(pElement) ? "default" : pElement;
+            Sprite sp;
+            if (_rings.TryGetValue(key, out sp)) return sp;
+            sp = BuildRing(key);
+            _rings[key] = sp;
+            return sp;
+        }
+
+        private static Sprite BuildRing(string el)
+        {
+            const int R = 96;
+            return Make(R, R, (x, y) =>
+            {
+                float c = (R - 1) * 0.5f;
+                float nx = (x - c) / c, ny = (y - c) / c;
+                float d = Mathf.Sqrt(nx * nx + ny * ny);
+                float ang = Mathf.Atan2(ny, nx);
+                float baseR = 0.74f;
+                float wobble;
+                switch (el)
+                {
+                    case "fire": wobble = 0.05f * Mathf.Sin(ang * 9f + d * 12f); break;      // 火：锯齿起伏
+                    case "ice": wobble = 0.05f * Mathf.Cos(ang * 6f); break;                 // 冰：六角
+                    case "thunder": wobble = 0.07f * Mathf.Sign(Mathf.Sin(ang * 4f)); break; // 雷：折线
+                    case "wood": wobble = 0.05f * Mathf.Sin(ang * 2f + d * 8f); break;       // 木：螺旋
+                    case "earth": wobble = 0.045f * Mathf.Cos(ang * 4f); break;              // 土：方形
+                    case "metal": wobble = 0.05f * Mathf.Cos(ang * 8f); break;               // 金：八棱
+                    case "water": wobble = 0.045f * Mathf.Sin(ang * 3f + d * 6f); break;     // 水：波纹
+                    case "wind": wobble = 0.06f * Mathf.Sin(ang * 2f); break;                // 风：双弧
+                    case "light": wobble = 0f; break;                                        // 光：正圆
+                    case "dark": wobble = 0.05f * Mathf.Sin(ang * 3f); break;                // 暗：三瓣
+                    case "space": wobble = 0.04f * Mathf.Cos(ang * 12f); break;              // 空间：刻度
+                    case "spirit": wobble = 0.05f * Mathf.Sin(ang * 5f + d * 10f); break;    // 灵：缠绕
+                    case "blood": wobble = 0.05f * Mathf.Sin(ang * 4f + 1.2f); break;        // 血：四瓣
+                    case "machine": wobble = 0.045f * Mathf.Sign(Mathf.Sin(ang * 8f)); break;// 机械：齿
+                    default: wobble = 0.03f * Mathf.Sin(ang * 6f); break;
+                }
+                float r = baseR + wobble;
+                return Mathf.Clamp01(1f - Mathf.Abs(d - r) / 0.075f);
+            });
+        }
         private static Sprite BuildSpark(string el, int frame)
         {
             float jitter = frame * 0.7f;

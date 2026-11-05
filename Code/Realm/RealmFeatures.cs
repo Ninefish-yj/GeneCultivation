@@ -1014,6 +1014,8 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
         {
             if (actor == null || !actor.isAlive()) return;
             if (actor.isSapient() || !actor.isAnimal()) return;   // 智慧种族无需开智
+            // v0.28.63：虫族保持虫群社会（不授予文明化，避免被并入普通王国而"社会结构被覆盖"）
+            if (Code.Compat.ZergCompat.IsZerg(actor)) return;
             if (actor.hasTrait("civilized")) return;              // 已开智（幂等）
             try
             {

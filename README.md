@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.62**
+- 当前版本：**v0.28.63**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,26 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.63（2026-11-05）— 虫族社会不被覆盖 + 英文补全 + 环形状按原素
+
+**① 虫族的社会群系为什么会被覆盖**
+- 根因：`TryCivilizeAnimal` 在非智慧生物 3 阶时授予原版 `civilized`（高级脑功能区·文明化）
+- 虫族一旦"文明化"就会被并入普通王国，虫群/菌毯那套社会行为就没了
+- 修复：`TryCivilizeAnimal` 对虫族直接返回（`ZergCompat.IsZerg`），**虫族永远保持虫群社会**
+- 反推：普通种族与虫族的敌对关系由各自王国判定，本模组未改动 → **普通种族可以正常攻击/反推虫族**（觉醒也不再改变其阵营）
+
+**② 汉化/英化补齐**
+- `cz.json` / `en.json` 各删除 4 行**大小写重复键**（`EnableGlobalNotifications` vs `enableglobalnotifications` 等，会导致配置读取歧义）
+- `en.json` 里 44 条仍是中文的条目已完成翻译，剩 2 条为语言自指（`lang_cz = 中文`、`lang_button = 中/EN`，属正常）
+- 全量校验：586 个 `UILocalization.Get` 键在中英两套里均存在
+
+**③ 同质化：环形也按原素走**
+- 新增 `ElementFxArt.Ring(el)`：环边缘按原素起伏
+  - 火=锯齿、冰=六角、雷=折线、木/灵=螺旋、土=方形、金=八棱、水/风=波纹、暗=三瓣、空间=刻度、血=四瓣、机械=齿、光=正圆
+- `FxChoreography` 的单环与多层环全部改用 `ElementFxArt.Ring(_el)`
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.62（2026-11-05）— 友伤判定统一 + 破坏质感（焦黑塌陷 + 熔岩辉光）
 
 **① 友伤判断：之前是"部分可用"，现在统一**
