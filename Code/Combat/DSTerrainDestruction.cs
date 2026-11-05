@@ -41,6 +41,9 @@ namespace Code.Combat
         // 地形破坏的冷却时间（避免频繁破坏同一区域）
         private static HashSet<string> _recentlyDestroyed = new HashSet<string>();
         private static float _lastCleanupTime = 0f;
+        // v0.28.76：遮罩像素缓存 + 位置冷却（避免每击 GetPixels32 拖垮帧率与粒子预算）
+        public static readonly Dictionary<Texture2D, Color32[]> MaskPixelCache = new Dictionary<Texture2D, Color32[]>();
+        public static readonly Dictionary<int, float> TerrainCooldown = new Dictionary<int, float>();
 
         // ============================================================
         // 公共接口
@@ -156,7 +159,7 @@ namespace Code.Combat
                 Texture2D tex = mask.texture;
                 int w = tex.width, h = tex.height;
                 Color32[] px = null;
-                try { px = tex.GetPixels32(); } catch (System.Exception) { px = null; }
+                if (!MaskPixelCache.TryGetValue(tex, out px)) { try { px = tex.GetPixels32(); } catch (System.Exception) { px = null; } if (px != null) MaskPixelCache[tex] = px; }
                 if (px == null || px.Length < w * h)
                     return DestroyTerrain(center, radius, destructionChance, destructionType, caster);
 

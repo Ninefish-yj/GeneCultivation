@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.75**
+- 当前版本：**v0.28.76**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,25 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.76（2026-11-05）— 修"特效像消失了"（性能拖垮粒子预算）
+
+**推断的因果链**
+1. v0.28.72 起我让**每次命中**都触发遮罩地形破坏
+2. 遮罩破坏内部每次调用 `Texture2D.GetPixels32()` —— 96×96 = 9216 像素，战斗一密集就是每帧上千次
+3. 帧率被拖下去后，`CombatFxCore` 的粒子预算来不及回收 → 新特效**根本发不出来** → 观感就是"特效消失了"
+
+**修复**
+1. **遮罩像素缓存**：`MaskPixelCache`（按 Texture2D 缓存 `Color32[]`，只取一次）
+2. **位置冷却**：同一格 **1.5 秒**内只破坏一次（`TerrainCooldown`）
+3. **额外跳过**：40% 概率直接不做（破坏感仍在，开销大幅下降）
+4. 两者都在 `CombatFx.ApplyTerrain` 入口，命中路径不再无脑打穿地形
+
+**如果装后仍然看不到特效**，请把 `Player.log` 里这两类行发我：
+- `缺少 EffectsBack 排序层，地表特效降级到 Objects(-40)` → 说明走的是降级层，需要调整偏移
+- 任何 `[GeneCultivation] ... 异常` → 说明某条特效路径在抛异常被静默吞掉
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.75（2026-11-05）— 修「给登神特质却不突破」
 
 **为什么之前失效**

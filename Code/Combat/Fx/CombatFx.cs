@@ -145,6 +145,13 @@ namespace Code.Combat.Fx
             try
             {
                 int t = Mathf.Clamp(pTier, 1, 13);
+                // v0.28.76：节流——同一格 1.5s 内只破坏一次，且 40% 概率直接跳过（否则每击都算遮罩会拖垮粒子预算）
+                int cellKey = Mathf.RoundToInt(pPos.x) * 73856093 ^ Mathf.RoundToInt(pPos.y) * 19349663;
+                float nowT = Time.realtimeSinceStartup;
+                float lastT;
+                if (DSTerrainDestruction.TerrainCooldown.TryGetValue(cellKey, out lastT) && nowT - lastT < 1.5f) return;
+                if (UnityEngine.Random.value < 0.4f) return;
+                DSTerrainDestruction.TerrainCooldown[cellKey] = nowT;
                 // 逐阶半径（格）：1 阶只有焦痕，13 阶才有大坑
                 float[] radiusByTier = { 1.1f, 1.3f, 1.5f, 1.8f, 2.1f, 2.6f, 3.1f, 3.7f, 4.3f, 5.4f, 6.4f, 7.8f, 9.6f };
                 float radius = radiusByTier[t - 1] * Mathf.Max(0.5f, pScale);
