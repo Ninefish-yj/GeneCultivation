@@ -190,13 +190,29 @@ namespace Code.Combat.Fx
             Shader sprite = Shader.Find("Sprites/Default");
             _normal = sprite != null ? new Material(sprite) : null;
             // v0.28.70：先取 Objects，再取特效层；EffectsBack 不存在时降级到 Objects(-40)，避免落到默认层（在地形之下 → 看不见）
+            // v0.30.1：以"世界地图渲染层"为基准——地形就在这一层，用超高 order 才能压在地形之上
+            int worldLayer = -1;
+            try
+            {
+                if (World.world != null)
+                {
+                    var wr = World.world.GetComponent<SpriteRenderer>();
+                    if (wr != null) worldLayer = wr.sortingLayerID;
+                }
+            }
+            catch (System.Exception) { }
             _layerUnits = Layer("Objects");
+            if (_layerUnits < 0) _layerUnits = worldLayer;
             if (_layerUnits < 0) _layerUnits = 0;
             // v0.30.0：按反编译可用的排序层（Objects / MapOverlay）取层；EffectsBack 在本工程不存在
-            _layerGround = Layer("MapOverlay");
-            if (_layerGround < 0) _layerGround = Layer("EffectsBack");
+            _layerGround = worldLayer >= 0 ? worldLayer : Layer("MapOverlay");
             if (_layerGround < 0) { _layerGround = _layerUnits; _groundFallback = true; }
-            _layerTop = Layer("EffectsTop");
+            _layerTop = worldLayer >= 0 ? worldLayer : Layer("EffectsTop");
+            try
+            {
+                Code.Core.DSDebug.Warning("[FX层] world=" + worldLayer + " ground=" + _layerGround + " units=" + _layerUnits + " top=" + _layerTop + " fallback=" + _groundFallback);
+            }
+            catch (System.Exception) { }
             if (_layerTop < 0) _layerTop = _layerUnits;
         }
 
@@ -282,7 +298,7 @@ namespace Code.Combat.Fx
                 case FxLayer.Ground:
                     p.R.sortingLayerID = _layerGround;
                     // v0.29.9：降级层用 +8（地形按 Y 排的 order 通常远大于 -40，会把法阵盖住）
-                    p.R.sortingOrder = order;   // MapOverlay 层本身就在地形之上
+                    p.R.sortingOrder = 30000 + order;   // 压在世界地图之上（地形同层）
                     break;
                 case FxLayer.Behind:
                     p.R.sortingLayerID = _layerUnits;
@@ -294,7 +310,7 @@ namespace Code.Combat.Fx
                     break;
                 case FxLayer.Top:
                     p.R.sortingLayerID = _layerTop;
-                    p.R.sortingOrder = 50 + order;
+                    p.R.sortingOrder = 30010 + order;
                     break;
                 default: // Cine：压过一切（含暗幕）
                     p.R.sortingLayerID = _layerTop;
@@ -353,7 +369,7 @@ namespace Code.Combat.Fx
                 case FxLayer.Ground:
                     p.R.sortingLayerID = _layerGround;
                     // v0.29.9：降级层用 +8（地形按 Y 排的 order 通常远大于 -40，会把法阵盖住）
-                    p.R.sortingOrder = order;   // MapOverlay 层本身就在地形之上
+                    p.R.sortingOrder = 30000 + order;   // 压在世界地图之上（地形同层）
                     break;
                 case FxLayer.Behind:
                     p.R.sortingLayerID = _layerUnits;
@@ -365,7 +381,7 @@ namespace Code.Combat.Fx
                     break;
                 case FxLayer.Top:
                     p.R.sortingLayerID = _layerTop;
-                    p.R.sortingOrder = 50 + order;
+                    p.R.sortingOrder = 30010 + order;
                     break;
                 default:
                     p.R.sortingLayerID = _layerTop;

@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.30.0**
+- 当前版本：**v0.30.1**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,27 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.30.1（2026-11-05）— 法阵层级：改用"世界地图渲染层"作基准
+
+**为什么只有深海能看到**
+深海区域**地形像素基本不绘制**，所以哪怕特效画在地形之下也能露出来；
+陆地上则被地形像素盖住 —— 说明我们的"地面层"其实排在地图之下。
+
+反编译里地图的排序层是运行时取的：
+```csharp
+// MapLayer.create()
+sprRnd.sortingLayerName = World.world.GetComponent<SpriteRenderer>().sortingLayerName;
+```
+
+**修复**
+- 启动时读取 `World.world` 的 `SpriteRenderer.sortingLayerID` 作为基准层（`worldLayer`）
+- 地面特效：**worldLayer + order 30000**（同一层但排在地图所有像素之上）
+- Top 特效：worldLayer + **30010**
+- 单位层仍用 `Objects`（`worldLayer` 取不到时兜底）
+- 启动打印一行诊断：`[FX层] world=… ground=… units=… top=… fallback=…`
+
+- dotnet build：0 错误（一次）
+
 ### v0.30.0（2026-11-05）— 飞行改用原版悬浮语义 / 取消击退 / 层级按反编译修正
 
 **① 飞行（对照反编译 `Actor.isHovering()`）**
