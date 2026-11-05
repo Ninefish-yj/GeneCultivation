@@ -1162,7 +1162,7 @@ namespace Code.Realm
 
             // 条件4：高阶突破需要深度觉醒经验（8阶以上）
             // v0.19.16 西幻级难度：8阶5万、10阶20万、12阶100万（原5千/3万/20万）
-            if (nextTier >= 8 && CultivationData.GetEnlightenmentExp(actor) < 50000f)
+            if (nextTier >= 8 && CultivationData.GetEnlightenmentExp(actor) < 20000f)   // v0.32.2：5万→2万
             {
                 failReason = BreakthroughResult.Fail_Enlightenment;
                 return false;
@@ -1170,13 +1170,13 @@ namespace Code.Realm
 
             //  条件5：高境界突破门槛增加（10阶以上）
             // 10阶以上：深度觉醒>=200000
-            if (nextTier >= 10 && CultivationData.GetEnlightenmentExp(actor) < 200000f)
+            if (nextTier >= 10 && CultivationData.GetEnlightenmentExp(actor) < 80000f)   // v0.32.2：20万→8万
             {
                 failReason = BreakthroughResult.Fail_Enlightenment;
                 return false;
             }
             // 12阶以上：深度觉醒>=1000000
-            if (nextTier >= 12 && CultivationData.GetEnlightenmentExp(actor) < 1000000f)
+            if (nextTier >= 12 && CultivationData.GetEnlightenmentExp(actor) < 300000f)   // v0.32.2：100万→30万
             {
                 failReason = BreakthroughResult.Fail_Enlightenment;
                 return false;

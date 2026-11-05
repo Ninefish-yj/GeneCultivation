@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 using HarmonyLib;
 //   [禁令4] 不逐帧遍历  所有操作均为事件驱动/年度Tick调用
 //   [禁令1] 不覆写原生底层  仅注册新ActorTrait，操作原生immortal特质
@@ -408,7 +408,7 @@ namespace Code.Traits
             // 条件3：至少拥有12个基因（基因觉醒达到一定程度）
             if (CultivationData.GetTurbulence(actor) >= 50f) return false;
             if (unlockedElements.Count < 12) return false;
-            return CultivationData.GetEnlightenmentExp(actor) >= 500000f;
+            return CultivationData.GetEnlightenmentExp(actor) >= 400000f;   // v0.32.2：50万→40万
         }
         /// <summary>注册超能组织特质</summary>
         private static void RegisterSectTrait(string id, string name, string desc, bool canBeRemoved)

@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -398,7 +398,7 @@ namespace Code.Core
         {
             if (actor == null || !actor.isAlive()) return;
             int tier = CultivationData.GetRealmTier(actor);
-            if (tier <= 0 || tier >= 13) return;
+            if (tier <= 0) return;   // v0.32.2：13 阶也允许继续积累（SSS 品质与记录需要）
 
             float currentExp = CultivationData.GetEnlightenmentExp(actor);
 
@@ -435,7 +435,7 @@ namespace Code.Core
             if (currentExp < 5000f) return 0.8f;    // 成长期：80%
             if (currentExp < 10000f) return 0.6f;   // 深入期：60%
             if (currentExp < 20000f) return 0.4f;   // 瓶颈期：40%
-            return 0.2f;                               // 超越期：20%
+            return 0.35f;                              // v0.32.2（方案B）：概率下限 20% → 35%
         }
 
         // ============================================================
