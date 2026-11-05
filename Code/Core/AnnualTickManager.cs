@@ -307,6 +307,7 @@ namespace Code.Core
                 Realm.RealmAbilities.OnAnnualTick();
                 Realm.RealmMechanics.OnAnnualTick(); // 基因化身回收 + 神眷清理
                 if (Code.Core.GeneCultivationConfig.EnableRealmEvents) Realm.RealmEvents.OnAnnualTick();
+                Realm.TitleSuffixManager.OnAnnualTick(); // v0.33.7：阶位之王年度结算
 
                 // 步骤10.55：领域系统年度脉冲（对所有活跃超能者触发领域效果）
                 try

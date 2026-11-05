@@ -131,6 +131,9 @@ namespace Code.Realm
         private const string SECT_TITLE_SECT_KEY = "ds_sect_title_sect";
         private const string BASE_NAME_KEY = "ds_base_name";
 
+        // v0.33.7：阶位之王标记（每年结算时，1-11阶每阶战力第一自动获得）
+        private const string RANK_KING_KEY = "ds_rank_king_tier";
+
         // ============================================================
         //  公共API
         // ============================================================
@@ -153,19 +156,130 @@ namespace Code.Realm
             }
         }
 
-        /// <summary>展示称号：真神（13阶且有神名）直接用神名（v0.26.83 按游戏语言单显），其余用基因称号（v0.18.31 神名系统与单位一致）</summary>
+        // v0.33.7：阶位之王系统——年度结算时，1-11阶每阶战力第一自动获得"X级之王"称号
+        private static readonly int[] RANK_KING_TIERS = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 };
+
+        /// <summary>年度结算：更新阶位之王标记（1-11阶每阶战力第一）</summary>
+        public static void OnAnnualTick()
+        {
+            try
+            {
+                // 1. 取所有活跃修者 ID（复用 AnnualTickManager 的列表）
+                var field = typeof(Code.Core.AnnualTickManager).GetField("_activeCultivatorIds",
+                    System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+                var activeIds = field != null ? (field.GetValue(null) as List<long>) ?? new List<long>() : new List<long>();
+
+                // 2. 按阶位分组，找每阶战力最高
+                Dictionary<int, long> kingByTier = new Dictionary<int, long>();
+                Dictionary<int, float> powerByTier = new Dictionary<int, float>();
+
+                foreach (long id in activeIds)
+                {
+                    Actor actor = SystemManagerExtensions.FindActorById(id);
+                    if (actor == null) continue;
+                    int tier = CultivationData.GetRealmTier(actor);
+                    if (tier < 1 || tier > 11) continue; // 只处理 1-11 阶（12/13 已有神名）
+                    float power = Code.Combat.CombatPowerCalculator.Calculate(actor);
+
+                    if (!powerByTier.ContainsKey(tier) || power > powerByTier[tier])
+                    {
+                        powerByTier[tier] = power;
+                        kingByTier[tier] = id;
+                    }
+                }
+
+                // 3. 清除旧的阶位之王标记（遍历所有活跃单位，删掉不是国王的旧标记）
+                foreach (long id in activeIds)
+                {
+                    Actor actor = SystemManagerExtensions.FindActorById(id);
+                    if (actor == null) continue;
+                    var data = ActorDataAccessor.GetData(actor);
+                    if (data == null || data.custom_data_string == null) continue;
+                    if (data.custom_data_string.ContainsKey(RANK_KING_KEY))
+                    {
+                        // 检查这个单位是不是新国王
+                        bool isKing = false;
+                        foreach (var kv in kingByTier)
+                        {
+                            if (kv.Value == id) { isKing = true; break; }
+                        }
+                        if (!isKing)
+                        {
+                            data.custom_data_string.Remove(RANK_KING_KEY);
+                        }
+                    }
+                }
+
+                // 4. 给新国王打标记
+                foreach (var kv in kingByTier)
+                {
+                    Actor actor = SystemManagerExtensions.FindActorById(kv.Value);
+                    if (actor == null) continue;
+                    var data = ActorDataAccessor.GetData(actor);
+                    if (data == null) continue;
+                    data.custom_data_string[RANK_KING_KEY] = kv.Key.ToString();
+                }
+
+                DSDebug.Verbose($"[RankKing] 年度结算完成，{kingByTier.Count} 个阶位之王已更新");
+            }
+            catch (System.Exception e)
+            {
+                DSDebug.Warning($"[RankKing] 年度结算失败: {e.Message}");
+            }
+        }
+
+        /// <summary>获取单位的阶位之王称号（如果有）</summary>
+        public static string GetRankKingTitle(Actor actor)
+        {
+            if (actor == null) return "";
+            try
+            {
+                var data = ActorDataAccessor.GetData(actor);
+                if (data == null || data.custom_data_string == null) return "";
+                string tierStr;
+                if (!data.custom_data_string.TryGetValue(RANK_KING_KEY, out tierStr) || string.IsNullOrEmpty(tierStr))
+                    return "";
+                int tier;
+                if (!int.TryParse(tierStr, out tier)) return "";
+                if (tier < 1 || tier > 11) return "";
+
+                // 用阶位名 + "之王"
+                string tierName = UILocalization.GetTierName(tier);
+                bool en = UILocalization.CurrentLanguage == "en";
+                return en ? $"{tierName} King" : $"{tierName}之王";
+            }
+            catch { return ""; }
+        }
+
+        /// <summary>展示称号：真神（13阶且有神名）直接用神名（v0.26.83 按游戏语言单显），其余用基因称号（v0.18.31 神名系统与单位一致）。v0.33.7：阶位之王称号前置。</summary>
         public static string GetDisplayTitle(Actor actor)
         {
             if (actor == null) return "";
             try
             {
+                string baseTitle;
                 int tier = CultivationData.GetRealmTier(actor);
                 if (tier >= 13)
                 {
                     string divineName = Code.Realm.RealmMechanics.GetLocalizedDivineName(actor);
-                    if (!string.IsNullOrEmpty(divineName)) return divineName;
+                    if (!string.IsNullOrEmpty(divineName)) baseTitle = divineName;
+                    else baseTitle = GetElementTitle(actor);
                 }
-                return GetElementTitle(actor);
+                else
+                {
+                    baseTitle = GetElementTitle(actor);
+                }
+
+                // v0.33.7：阶位之王称号前置（1-11阶每阶战力第一）
+                string rankKing = GetRankKingTitle(actor);
+                if (!string.IsNullOrEmpty(rankKing))
+                {
+                    bool en = UILocalization.CurrentLanguage == "en";
+                    string sep = en ? " · " : "·";
+                    return string.IsNullOrEmpty(baseTitle) ? rankKing : $"{rankKing}{sep}{baseTitle}";
+                }
+
+                return baseTitle;
             }
             catch { return GetElementTitle(actor); }
         }
