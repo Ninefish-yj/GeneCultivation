@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.98**
+- 当前版本：**v0.28.99**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,38 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.99（2026-11-05）— 方案 B 第二层：12 大类 × 13 阶 本命技能表（156 条）+ AI 施放
+
+**新增 `PrototypeSkillTable`**
+- **156 条技能**（12 大类 × 13 阶），程序化生成，不手写
+- 每条包含：`Id / 中文名 / 英文名 / 描述 / 阶位 / 大类 / 形态 / 原素 / 场域纹路`
+- 命名：`元素系·初启` … `神话系·超神`（英文 `Elemental · Awakening` … `Myth · Transcend`）
+- 具体超能（398 个）**继承所属大类的技能**，演出签名再由 `PrototypeFxProfileTable` 按小类细分
+
+**形态分配**
+| 大类 | 形态 | 原素 | 纹路 |
+|---|---|---|---|
+| 元素系 | Ranged | fire | m3 |
+| 自然系 | Domain | wood | m3 |
+| 精神系 | Ranged | spirit | m2 |
+| 时空系 | Domain | space | m2 |
+| 光明/黑暗 | Ultimate | light/dark | m1 |
+| 生命系 | Light | wood | m3 |
+| 死亡系 | Heavy | blood | m2 |
+| 强化系 | Lunge | metal | m3 |
+| 星辰系 | Ranged | machine | m2 |
+| 血族系 | Heavy | blood | m1 |
+| 神话系 | Ultimate | spirit | m1 |
+
+- ≤3 阶：Domain 降为 Light；≤6 阶：Ultimate 降为 Domain
+
+**AI 施放**
+- `CombatBrain.Tick` 每 0.5s 调一次 `TryCastAll`
+- 只对**处于战斗状态**的单位施放；每个单位独立冷却 `max(2.5s, 7 - 0.3×阶)`
+- 一次施放包含：形态演出 + 6 阶以上场域纹路 + 逐阶地形改动 + 范围伤害（半径取 `CombatBalance`，伤害取 8% 最大生命，随距离衰减、不伤友军）
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.98（2026-11-05）— 方案 B 第一层：超能 × 阶位 的专属演出
 
 **为什么不是"直接生成 5174 个技能"**
