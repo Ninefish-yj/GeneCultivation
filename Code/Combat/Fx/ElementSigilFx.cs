@@ -227,6 +227,22 @@ namespace Code.Combat.Fx
             return Sprite.Create(tex, new Rect(0, 0, Size, Size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
         }
 
+        /// <summary>v0.28.69：**场域法阵**——大小由调用方给（跟随领域半径），不再固定。
+        /// 图案按原素优先，其次阶位；同一原素在场域里使用放大版本，避免"小圆点"。</summary>
+        public static void ShowDomain(Vector2 pPos, string pElement, Color pColor, int pTier, float pRadius, float pLife = 1.4f)
+        {
+            try
+            {
+                if (!CombatFxCore.OnScreen(pPos, pRadius + 1f)) return;
+                Sprite sp = Get(string.IsNullOrEmpty(pElement) ? ("t" + Mathf.Clamp(pTier, 1, 13)) : pElement);
+                if (sp == null) return;
+                float diameter = Mathf.Clamp(pRadius * 2f, 2.5f, 40f);   // 与领域半径同尺度
+                var p = FxEase.SpawnFadeIn(sp, pPos, 1f / Size, pLife, FxLayer.Ground, 8,
+                    new Color(pColor.r, pColor.g, pColor.b, 0.5f), diameter * 0.85f, diameter);
+                if (p != null) p.Spin = 3f + pTier * 0.8f;
+            }
+            catch (System.Exception) { }
+        }
         /// <summary>在地面淡入纹路；pElement 为空时按阶位取 13 种之一</summary>
         public static void Show(Vector2 pPos, string pElement, Color pColor, int pTier, float pLife = 0.9f)
         {

@@ -66,7 +66,7 @@ namespace Code.Combat.Fx
                     case Role.Domain:
                         {
                             // 地面纹路 + 缓升粒子；禁止集中线/碎裂
-                            Sigil(pPos, pElement, pColor, pTier, 1.1f);
+                            SigilDomain(pPos, pElement, pColor, pTier, 1.2f + pTier * 0.25f, 1.4f);   // v0.28.69：场域法阵按半径铺开
                             int n = 4 + pTier;
                             for (int i = 0; i < n; i++)
                             {
@@ -130,6 +130,12 @@ namespace Code.Combat.Fx
         public static void Halftone(Vector2 pPos, Color pColor, float pRadius)
         {
             try { CombatFxManga.HalftoneFloor(pPos, pColor, pRadius); } catch (System.Exception) { }
+        }
+
+        /// <summary>场域法阵（半径可控）</summary>
+        public static void SigilDomain(Vector2 pPos, string pElement, Color pColor, int pTier, float pRadius, float pLife = 1.4f)
+        {
+            try { ElementSigilFx.ShowDomain(pPos, pElement, pColor, pTier, pRadius, pLife); } catch (System.Exception) { }
         }
 
         /// <summary>地面纹路</summary>

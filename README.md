@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.68**
+- 当前版本：**v0.28.69**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,43 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.69（2026-11-05）— 虫族实力重排 + 光束/白闪细化 + 法阵改场域
+
+**① 虫族阶位按实测数值重排（原来凭印象，确实错了）**
+从模组源码读到的真实数值（health/damage）：
+
+| 单位 | hp | dmg | 旧阶 | **新阶** |
+|---|---|---|---|---|
+| 幼虫 / 拟态虫 | 60 | 0 | 1 | 1 |
+| 工蜂 / 巢虫 | 100 | 5 | 2 | 2 |
+| 跳虫 / 蝗虫 | 120 | 15 | 2 | **3** |
+| 爆虫 / 爆炸蚊 | 85 | 自爆 | 3 | **4** |
+| 蟑螂 / 感染者 / 暴虐虫 | 360 | 18 | 4 | **5** |
+| 异龙 / 虫群宿主 / 飞蛇 | 240 | 25 | 7 | **6** |
+| 破坏者 / 王虫 / 眼虫 | 360 | 25 | 8 | **7** |
+| 虫后 | 480 | 20 | 10 | **8** |
+| 精英异龙 / 潜伏者 / 腐化者 | 300+ | 35 | 9 | **9** |
+| 雷兽 | 1600 | 85 | 12 | **10** |
+| 巢虫领主 / 利维坦 / 凯瑞甘利维坦 | — | — | — | 11 / 12 / 13 |
+
+**② 光束（Beam）**
+- 之前：单层 0.7+ 粗白柱 → 你说"粗"是对的
+- 现在：**细芯（0.22→0.42）+ 半透明外柱（0.42→1.5）**，颜色改为原素色而不是纯白
+- 效果层面：它本身是**纯视觉**（不产生伤害）；真正的"命中"由能力伤害与 `Line` 形状地形破坏承担。若你希望光束**自带伤害**（沿一条线穿过去打所有单位），这需要改伤害逻辑，我可以单独做
+
+**③ 白闪（PanelFlash）**
+- 之前：α 0.85、尺寸 2.4+0.18×阶，整屏发白盖住人物
+- 现在：**α 0.42、尺寸 1.6+0.10×阶**，只做一帧提亮，不再糊画面
+
+**④ 蓝色/绿色法阵 → 场域特效**
+- 新增 `ElementSigilFx.ShowDomain(pos, element, color, tier, **radius**, life)`：
+  - **直径 = 领域半径 × 2**（2.5~40 格自适应），不再固定大小
+  - 缓慢旋转（3 + 0.8×阶 度/秒）
+- `CombatFx.SigilDomain(...)` 成为唯一入口，**领域/召唤职能**改用它
+- 图案仍按原素优先（火/冰/雷/木…14 系），无原素时按阶位 13 种
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.68（2026-11-05）— 按能力职能过滤特效 + 编排层收口
 
 **① 特效场景与模组设定不一致（核心改动）**

@@ -105,17 +105,22 @@ namespace Code.Combat.Fx
             {
                 if (!CombatFxCore.OnScreen(pos, 1f)) return;
                 int t = Mathf.Clamp(tier, 1, 13);
+                // v0.28.69：光束细化——细芯 + 半透明外柱（原来 0.7+ 太粗）
+                var core = CombatFxCore.Spawn(CombatFxArt.MangaBeam, pos, 0.1f, 0.22f, FxLayer.Behind, 94);
+                if (core != null)
+                {
+                    core.Color(new Color(1f, 1f, 1f, 0.95f), new Color(c.r, c.g, c.b, 0f));
+                    core.Sized(0.22f + t * 0.012f, 0.6f + t * 0.03f);
+                }
                 var p = CombatFxCore.Spawn(CombatFxArt.MangaBeam, pos, 0.1f, 0.3f, FxLayer.Behind, 92);
-                if (p == null) return;
-                p.Color(new Color(1f, 1f, 1f, 0.9f), new Color(c.r, c.g, c.b, 0f));
-                p.Sized(0.7f + t * 0.04f, 2.4f + t * 0.12f);
-                var ring = CombatFxCore.Spawn(CombatFxArt.MangaRingSpeed, pos, 0.1f, 0.26f, FxLayer.Ground, 62);
-                if (ring != null)
-                    ring.Color(new Color(c.r, c.g, c.b, 0.8f), new Color(c.r, c.g, c.b, 0f)).Sized(1.2f, 4.5f + t * 0.2f);
+                if (p != null)
+                {
+                    p.Color(new Color(c.r, c.g, c.b, 0.5f), new Color(c.r, c.g, c.b, 0f));
+                    p.Sized(0.42f + t * 0.025f, 1.5f + t * 0.08f);
+                }
             }
             catch (System.Exception) { }
         }
-
         /// <summary>闪现/位移消失：MangaPoof（团状烟）+ SpeedStar（速度星）</summary>
         public static void Poof(Vector2 pos, Color c)
         {
@@ -157,8 +162,8 @@ namespace Code.Combat.Fx
 
                 // 1) 白闪：一帧级短白，盖住命中点（夸张的"戛"感）
                 CombatFxCore.Spawn(CombatFxArt.White, pos, 0.5f, 0.07f, FxLayer.Cine, 90)
-                    .Color(new Color(1f, 1f, 1f, 0.85f), new Color(1f, 1f, 1f, 0f))
-                    .Sized(2.4f + t * 0.18f, 1.2f + t * 0.1f);
+                .Color(new Color(1f, 1f, 1f, 0.42f), new Color(1f, 1f, 1f, 0f))   // v0.28.69：白闪减淡
+                .Sized(1.6f + t * 0.10f, 0.9f + t * 0.06f);
 
                 // 2) 集中线：一圈放射短线，快速拉长淡出（漫画速度线）
                 int rays = 6 + Mathf.Min(6, t);   // v0.28.57：减少集中线数量

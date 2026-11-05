@@ -15,19 +15,19 @@ namespace Code.Compat
         // 阶位 → 候选单位 id（按顺序取第一个存在的；含无前缀与 zerg_ 前缀两种写法）
         private static readonly string[][] Table =
         {
-            new[] { "Larva", "Drone", "Changeling" },                  // 1
-            new[] { "Zergling", "Broodling" },                         // 2
-            new[] { "Baneling", "Locust" },                            // 3
-            new[] { "Roach", "Infested_Animal" },                      // 4
-            new[] { "Hydralisk" },                                     // 5
-            new[] { "Lurker", "Infestor" },                            // 6
-            new[] { "Mutalisk", "Corruptor" },                         // 7
-            new[] { "Ravager", "SwarmHost" },                          // 8
-            new[] { "ExMutalisk", "Infested_Terran" },                 // 9
-            new[] { "Queen", "Overlord", "Overseer", "BileSwarm" },      // 10
-            new[] { "BroodLord", "Viper" },                              // 11
-            new[] { "Ultralisk", "Scourge" },                            // 12
-            new[] { "SuperLeviathan", "Leviathan", "Ultralisk" }          // 13
+            new[] { "Larva", "Changeling" },              // 1  hp60/dmg0      幼虫 拟态虫
+            new[] { "Drone", "Broodling" },               // 2  hp100/dmg5     工蜂 巢虫
+            new[] { "Zergling", "Locust" },               // 3  hp120/dmg15    跳虫 蝗虫
+            new[] { "Baneling", "Scourge", "Infested_Animal" }, // 4 hp85/自爆   爆虫 爆炸蚊
+            new[] { "Roach", "Infestor", "BileSwarm" },   // 5  hp360/dmg18    蟑螂 感染者 暴虐虫
+            new[] { "Mutalisk", "SwarmHost", "Viper" },   // 6  hp240/dmg25    异龙 虫群宿主 飞蛇
+            new[] { "Ravager", "Overlord", "Overseer" },  // 7  hp360/dmg25    破坏者 王虫 眼虫
+            new[] { "Queen", "Infested_Terran" },         // 8  hp480/dmg20    虫后
+            new[] { "ExMutalisk", "Lurker", "Corruptor" },// 9  hp300+/dmg35   精英异龙 潜伏者 腐化者
+            new[] { "Ultralisk" },                        // 10 hp1600/dmg85   雷兽
+            new[] { "BroodLord" },                        // 11
+            new[] { "Leviathan" },                        // 12
+            new[] { "SuperLeviathan" }                    // 13
         };
 
         private static ActorAsset Resolve(int pTier)
