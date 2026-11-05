@@ -134,7 +134,12 @@ namespace Code.Realm
             try
             {
                 if (pActor == null || !pActor.isAlive()) return;
-                if (!(pActor.has_attack_target || pActor.isFighting())) return;
+                // v0.30.2：必须有**真实敌对目标**才出手，且打在目标身上（此前对自身位置放范围技 → 自伤/入水被炸）
+                Actor tgt2 = pActor.attack_target as Actor;
+                if (tgt2 == null || !tgt2.isAlive() || tgt2 == pActor) return;
+                bool hostile2 = false;
+                try { hostile2 = pActor.kingdom != null && tgt2.kingdom != null && pActor.kingdom.isEnemy(tgt2.kingdom); } catch (System.Exception) { }
+                if (!hostile2) return;
                 float next;
                 if (_nextCast.TryGetValue(pActor, out next) && pNow < next) return;
 
@@ -144,15 +149,15 @@ namespace Code.Realm
                 // 冷却：随阶位缩短（13 阶更连贯），但保底 2.5 秒
                 _nextCast[pActor] = pNow + Mathf.Max(2.5f, 7f - s.Tier * 0.3f);
 
-                Vector2 pos = pActor.current_position + new Vector2(0f, 0.35f);
+                Vector2 pos = tgt2.current_position + new Vector2(0f, 0.35f);   // v0.30.2：特效与伤害落在目标身上
                 Color c = Code.Combat.Fx.ElementTraceFx.ColorFor(pActor, Color.white);
                 Code.Combat.Fx.CombatFx.Play(s.Form, pos, c, s.Tier, s.Element);
                 if (s.Tier >= 6) Code.Combat.Fx.CombatFx.SigilDomain(pos, s.Motif, c, s.Tier, 1.2f + s.Tier * 0.2f, 1.2f);
-                Code.Combat.Fx.CombatFx.ApplyTerrain(pActor.current_position, s.Tier, s.Element, pActor, 0.9f);
+                Code.Combat.Fx.CombatFx.ApplyTerrain(tgt2.current_position, s.Tier, s.Element, pActor, 0.9f);
 
                 var def = Code.Combat.CombatBalance.Of(s.Tier);
                 Code.Combat.DSAoEDamageManager.ApplyAreaDamage(
-                    pActor, pActor.current_position, def.DamageRadius,
+                    pActor, tgt2.current_position, def.DamageRadius,
                     Mathf.Max(8f, (float)System.Math.Round(pActor.getMaxHealth() * 0.08f)),
                     0, true, false);
             }

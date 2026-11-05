@@ -177,15 +177,26 @@ namespace Code.Combat.Fx
             try
             {
                 if (World.world == null) return;
-                WorldTile tile = World.world.GetTileSimple((int)pPos.x, (int)pPos.y);
+                // v0.30.2：天灾**必须落在目标身上**，绝不落在施法者脚下（否则就是"自己砸自己"）
+                Vector2 at = pPos;
+                Actor atk = pCaster;
+                if (atk != null)
+                {
+                    Actor tgt = atk.attack_target as Actor;
+                    if (tgt == null || !tgt.isAlive()) return;        // 没有真实目标就不放天灾
+                    bool hostile = atk.kingdom != null && tgt.kingdom != null && atk.kingdom.isEnemy(tgt.kingdom);
+                    if (!hostile) return;                              // 只对敌对目标放
+                    at = tgt.current_position;
+                }
+                WorldTile tile = World.world.GetTileSimple((int)at.x, (int)at.y);
                 if (tile == null) return;
                 string el = pElement ?? "";
                 if (el == "fire" || el == "earth" || el == "metal")
                 {
-                    Meteorite.spawnMeteoriteDisaster(tile, pCaster);   // 原版陨石（真实天灾）
+                    Meteorite.spawnMeteoriteDisaster(tile, null);      // 不传施法者：避免伤害归属与自我命中
                     return;
                 }
-                VanillaDisaster(pPos, pTier, el);
+                VanillaDisaster(at, pTier, el);
             }
             catch (System.Exception) { }
         }

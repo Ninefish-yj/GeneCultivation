@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.30.1**
+- 当前版本：**v0.30.2**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,28 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.30.2（2026-11-05）— 停止"自我轰炸"：天灾与本命技必须打在敌人身上
+
+**你遇到的两个现象**
+1. 一入水就被陨石/闪电炸
+2. 时不时"拿东西砸自己"
+
+**原因**：这两处都把"施法位置"当成了"自身脚下"：
+- `VanillaDisasterByElement`：11 阶+ 终极技按原素放天灾，落点用的是**传进来的坐标**；AI 自己施放时传的就是自己位置 → 陨石砸自己
+- `PrototypeSkillTable.TryCast`：判定条件只有"有攻击目标 **或** 正在战斗"，就把范围技+地形改动放在 `pActor.current_position`
+  → 入水时被鱼咬一下就"在战斗中"，于是对着自己脚下放陨石/闪电
+
+**修复**
+| 位置 | 现在 |
+|---|---|
+| `VanillaDisasterByElement` | 必须有**真实敌对目标**（`attack_target` 且 `kingdom.isEnemy`），落点改成**目标坐标**；没有目标直接 return |
+| 原版陨石 | `spawnMeteoriteDisaster(tile, null)` —— **不传施法者**，避免伤害归属/自我命中 |
+| `PrototypeSkillTable.TryCast` | 同样必须有真实敌对目标；特效、地形改动、范围伤害全部以**目标坐标**为中心 |
+
+所以现在：入水被鱼咬不会触发天灾；天灾只会落在正在交战的敌人身上。
+
+- dotnet build：0 错误（一次）
+
 ### v0.30.1（2026-11-05）— 法阵层级：改用"世界地图渲染层"作基准
 
 **为什么只有深海能看到**
