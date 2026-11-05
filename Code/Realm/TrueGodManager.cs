@@ -380,7 +380,7 @@ namespace Code.Realm
 				{
 					try
 					{
-						Code.Core.DSNotificationManager.NotifyInfo(baseName + " 陨落，魂归圣所（记录仍在，可再次放置）");
+						Code.Core.DSNotificationManager.NotifyInfo(baseName + " 陨落，魂归圣所——日后仍可再度降临");
 					}
 					catch (Exception) { }
 					return;

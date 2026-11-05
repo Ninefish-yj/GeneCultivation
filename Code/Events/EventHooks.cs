@@ -154,7 +154,7 @@ namespace Code.Events
                     string deadName = deadActor.getName();
                     if (Code.Realm.TrueGodManager.HasSanctuaryRecord(deadName))
                     {
-                        Code.Core.DSNotificationManager.NotifyInfo(deadName + " 陨落，魂归圣所——可在超能图鉴·维度页再次派遣");
+                        Code.Core.DSNotificationManager.NotifyInfo(deadName + " 陨落，魂归圣所——日后仍可再度降临");
                     }
                 }
             }

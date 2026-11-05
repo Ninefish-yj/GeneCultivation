@@ -94,7 +94,7 @@ namespace Code.Compat
                 {
                     // v0.28.56：只有第一只进化播报，其余静默（避免全局刷屏）
                     if (ZergCompat.TryConsumeFirstAnnounce())
-                        Code.Core.DSNotificationManager.NotifyInfo("「" + (keepName ?? "虫族") + "」进化为 " + target.id + "（" + pTier + " 阶）");
+                        Code.Core.DSNotificationManager.NotifyInfo("「" + (keepName ?? "虫族") + "」在修行中蜕变成了新的虫族形态（" + pTier + " 阶）");
                     else
                         Code.Core.DSDebug.Verbose("[虫族适配] " + (keepName ?? "?") + " → " + target.id + "（" + pTier + " 阶，静默）");
                 }

@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.58**
+- 当前版本：**v0.28.59**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,30 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.59（2026-11-05）— 全局播报文案清理
+
+逐条检查了所有 `NotifyInfo / NotifyMajor / NotifyWarning`，修掉三类问题：
+
+**① 暴露内部英文 id**
+| 之前 | 现在 |
+|---|---|
+| 「X」进化为 **Larva**（1 阶） | 「X」在修行中蜕变成了**新的虫族形态**（1 阶） |
+
+**② 括号里的"开发语/防呆说明"**
+| 之前 | 现在 |
+|---|---|
+| 世界中已存在「X」，已取消放置（防止重复单位） | 「X」已在世间行走，无需重复降临 |
+| 已派遣「X」降临当前世界（圣所记录保留，陨落后可再次派遣） | 「X」自圣所降临世间 |
+| 世界中已存在「X」，已取消召回（防止重复单位） | 「X」已在世间，无需再召回 |
+
+**③ 指路式文案（描述已不存在的 UI 路径）**
+| 之前 | 现在 |
+|---|---|
+| X 陨落，魂归圣所——可在**超能图鉴·维度页**再次派遣 | X 陨落，魂归圣所——日后仍可再度降临 |
+| X 陨落，魂归圣所（记录仍在，可再次放置） | X 陨落，魂归圣所——日后仍可再度降临 |
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.58（2026-11-05）— 去除「通用特效」：火星/爆点按原素专属
 
 **问题**：所有招式都在用同一套通用件（`Sparks[]` / `HitStars[]` / `AnimBurst`），所以不同原素、不同招式看起来一样。

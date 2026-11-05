@@ -1310,7 +1310,7 @@ public class AbilityCodexPanel : MonoBehaviour
 						// v0.18.95 防重复：世界已有同名存活单位 → 取消放置（记录保留，由玩家手动删除）
 						if (Code.Realm.TrueGodManager.IsGodPresentInWorld(g))
 						{
-							Code.Core.DSNotificationManager.NotifyInfo("世界中已存在「" + g.Name + "」，已取消放置（防止重复单位）");
+							Code.Core.DSNotificationManager.NotifyInfo("「" + g.Name + "」已在世间行走，无需重复降临");
 						}
 						else
 						{
@@ -1319,7 +1319,7 @@ public class AbilityCodexPanel : MonoBehaviour
 							if (dsPlaced != null && dsPlaced.isAlive())
 							{
 								// v0.18.96 派遣语义：圣所记录保留（杀一次不会没；同名查重保证同时只有一份在世，战死后可再次派遣）
-								Code.Core.DSNotificationManager.NotifyInfo("已派遣「" + dsGod.Name + "」降临当前世界（圣所记录保留，陨落后可再次派遣）");
+								Code.Core.DSNotificationManager.NotifyInfo("「" + dsGod.Name + "」自圣所降临世间");
 							}
 							else
 							{
@@ -1363,7 +1363,7 @@ public class AbilityCodexPanel : MonoBehaviour
 						// v0.18.95 防重复：世界已有同名存活单位 → 取消召回（记录保留，由玩家手动删除）
 						if (Code.Realm.TrueGodManager.IsGodPresentInWorld(g))
 						{
-							Code.Core.DSNotificationManager.NotifyInfo("世界中已存在「" + g.Name + "」，已取消召回（防止重复单位）");
+							Code.Core.DSNotificationManager.NotifyInfo("「" + g.Name + "」已在世间，无需再召回");
 						}
 						else
 						{
