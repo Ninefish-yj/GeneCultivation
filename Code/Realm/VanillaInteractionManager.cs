@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -287,70 +287,35 @@ namespace Code.Realm
         /// 应用寿命加成到单位（突破成功后调用）。
         /// 通过反射修改Actor的年龄上限字段，实现高境界超能者寿命更长。
         /// 12阶以上授予immortal特质（不朽），不需要修改年龄上限。
+        /// <summary>
+        /// v0.28.85：寿命加成改为**直接提升原版寿命上限**。
+        /// 反编译依据：
+        ///   Actor.getAgeRatio() = getAge() / stats["lifespan"]
+        ///   Actor.getAge()      = Date.getYearsSince(base.created_time) + data.age_overgrowth
+        /// 也就是说"能活多久"就是 stats["lifespan"]，不存在 max_age / death_age 之类的字段
+        /// （旧实现靠反射碰字段名，所以一直打印"未找到年龄字段"）。
         /// </summary>
         public static void ApplyLifespanBonus(Actor actor, int tier)
         {
             if (actor == null || tier < 1) return;
-            if (tier >= 12) return; // 12阶以上已有immortal特质
+            if (tier >= 12) return;   // 12 阶以上由 immortal 特质接管
 
             float bonusYears = GetLifespanBonus(tier);
             if (bonusYears <= 0f) return;
 
             try
             {
-                // 尝试通过反射查找并修改年龄上限字段
-                string[] ageFieldNames = { "max_age", "age_max", "lifespan", "max_lifespan", "life_expectancy", "kill_age", "maxAge", "age", "years_lived", "death_age", "age_death" };
-                bool applied = false;
-
-                // 调试：打印所有float/int字段名，找年龄相关的
-                if (!applied)
+                float after;
+                if (Code.Data.SimObjectAccess.TryAddStat(actor, "lifespan", bonusYears, out after))
                 {
-                    var fields = actor.GetType().GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
-                    DSDebug.Verbose($"[GeneCultivation] Actor所有字段:");
-                    foreach (var field in fields)
-                    {
-                        if (field.FieldType == typeof(float) || field.FieldType == typeof(int))
-                        {
-                            object val = field.GetValue(actor);
-                            DSDebug.Verbose($"  {field.Name} ({field.FieldType.Name}) = {val}");
-                        }
-                    }
+                    DSDebug.Verbose("[GeneCultivation] " + actor.getName() + " 寿命上限 +" + bonusYears.ToString("F0") + "年（现为 " + after.ToString("F0") + " 年）");
                 }
-
-                foreach (string fieldName in ageFieldNames)
+                else
                 {
-                    try
-                    {
-                        var field = actor.GetType().GetField(fieldName,
-                            BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
-                        if (field != null)
-                        {
-                            object currentValue = field.GetValue(actor);
-                            if (currentValue is float)
-                            {
-                                field.SetValue(actor, (float)currentValue + bonusYears);
-                                applied = true;
-                                DSDebug.Verbose("[GeneCultivation] " + actor.getName() + " 寿命加成 +" + bonusYears.ToString("F0") + "年（字段:" + fieldName + "）");
-                                break;
-                            }
-                            else if (currentValue is int)
-                            {
-                                field.SetValue(actor, (int)currentValue + (int)bonusYears);
-                                applied = true;
-                                DSDebug.Verbose("[GeneCultivation] " + actor.getName() + " 寿命加成 +" + bonusYears.ToString("F0") + "年（字段:" + fieldName + "）");
-                                break;
-                            }
-                        }
-                    }
-                    catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] ApplyLifespanBonus 异常: " + dsEx.Message); }
-                }
-
-                if (!applied)
-                {
-                    DSDebug.Verbose("[GeneCultivation] " + actor.getName() + " 寿命加成未找到年龄字段，跳过（" + bonusYears.ToString("F0") + "年）");
+                    DSDebug.Warning("[GeneCultivation] " + actor.getName() + " 寿命上限写入失败（stats 不可访问）");
                 }
             }
-            catch (Exception e)
+            catch (System.Exception e)
             {
                 DSDebug.Warning("[GeneCultivation] 应用寿命加成失败: " + e.Message);
             }

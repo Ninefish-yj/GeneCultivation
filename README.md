@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.84**
+- 当前版本：**v0.28.85**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,36 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.85（2026-11-05）— 寿命加成改用原版真正的字段
+
+**之前为什么一直"未找到年龄字段"**
+旧实现是拿一堆猜的字段名去反射（`max_age` / `death_age` / `kill_age` / `age` …），
+而原版根本不是这么存的，所以永远匹配不到，只打印"跳过（50年）"。
+
+**反编译查到的真实机制**
+```csharp
+// Actor.cs
+public int getAge()      => data.getAge();
+public float getAgeRatio() { float num = stats["lifespan"]; return getAge() / num; }
+
+// ActorData.cs
+public int getAge() => Date.getYearsSince(base.created_time) + age_overgrowth;
+```
+- **能活多久 = `stats["lifespan"]`**（不是任何 age 字段）
+- 实际年龄 = 创建时间推算 + 过度生长值，**不能直接改**
+
+**修复**
+1. `SimObjectAccess.TryAddStat(obj, "lifespan", delta, out after)`：反射读写 `stats` 索引器
+   （`BaseSimObject.stats` 是 internal，必须反射）
+2. `ApplyLifespanBonus` 改为：
+   ```csharp
+   SimObjectAccess.TryAddStat(actor, "lifespan", bonusYears, out after);
+   ```
+3. 删掉那段"打印 Actor 全部 float/int 字段"的调试输出（它就是你截图里那屏字段的来源）
+4. 失败时明确打 `寿命上限写入失败（stats 不可访问）`，不再静默跳过
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.84（2026-11-05）— 补全配置项本地化
 
 **问题**：日志 `LocalizedTextManager: missing text: EnableGeneEditorDebug Description`
