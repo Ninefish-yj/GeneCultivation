@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.55**
+- 当前版本：**v0.28.56**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,21 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.56（2026-11-05）— 修单位窗口 NRE + 虫族播报只留第一只
+
+**① 单位窗口集成异常（Object reference not set）**
+- `UnitWindowIntegration.Postfix` 之前只判断 `actor == null`；虫族等外部单位在**换种族/销毁瞬间** `actor.asset` 或 `custom_data` 可能为空 → 后续读字段直接 NRE
+- 现在入口加了守卫：`actor == null || actor.asset == null || data == null` 直接返回
+- `ShowStatRow` 也加守卫：`window == null || label 为空` 直接跳过（任何外部单位缺字段都不会再抛）
+
+**② 虫族播报刷屏**
+- 之前**每一次**虫族进化都 `NotifyInfo`（「X」进化为 Y）
+- 现在只有**第一只**进化的虫族播报，其余降为 Verbose 日志：
+  `ZergCompat.TryConsumeFirstAnnounce()`（换世界自动重置）
+- 凡人觉醒本来就不播报（v0.18.96 起），所以现在虫族也不会因觉醒刷屏
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.55（2026-11-05）— 修名字里出现「1 - 本名」
 
 **真因**：v0.28.50/51 把境界标签以**纯数字**写进存档（`ds_realm_label = "1"`），

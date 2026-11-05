@@ -76,6 +76,22 @@ namespace Code.Compat
             return false;
         }
 
+        private static bool _firstAnnounced;
+        private static object _worldRef;
+
+        /// <summary>v0.28.56：只有"第一只进化/觉醒的虫族"做全局播报，之后静默（避免刷屏）</summary>
+        public static bool TryConsumeFirstAnnounce()
+        {
+            try
+            {
+                object cur = World.world;
+                if (!ReferenceEquals(_worldRef, cur)) { _worldRef = cur; _firstAnnounced = false; }
+            }
+            catch (System.Exception) { }
+            if (_firstAnnounced) return false;
+            _firstAnnounced = true;
+            return true;
+        }
         /// <summary>虫族是否可觉醒（配置开关 + 模组存在）</summary>
         public static bool AllowAwaken(Actor pActor)
         {

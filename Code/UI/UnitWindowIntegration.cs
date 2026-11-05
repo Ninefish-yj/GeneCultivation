@@ -88,6 +88,8 @@ namespace Code.UI
                 catch { }
                 if (actor == null) actor = GetUnitActor(__instance);
                 if (actor == null || !actor.isAlive())
+            // v0.28.56：虫族等外部单位的 asset 可能为 null（被模组销毁/换种族瞬间）→ 直接跳过，不抛 NRE
+            if (actor == null || actor.asset == null || ActorDataAccessor.GetData(actor) == null) return;
                 {
                     return;
                 }
@@ -272,6 +274,8 @@ namespace Code.UI
         /// </summary>
         private static void ShowStatRow(UnitWindow window, string label, object value, string value2, MetaType meta, long id, bool hasTooltip, string tipName, string tipDesc, TooltipDataGetter getter, bool showIfDefault)
         {
+            // v0.28.56：窗口/标签为空直接跳过（外部单位缺字段时不再抛 NRE）
+            if (window == null || string.IsNullOrEmpty(label)) return;
             try
             {
                 UnitOwnStatsRows.AddRow(window, label, value == null ? "" : value.ToString());
