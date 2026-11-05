@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.77**
+- 当前版本：**v0.28.78**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,31 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.78（2026-11-05）— 截图里的 fire_proof / freeze_proof 来源说明 + 补本地化
+
+**来源：不是本模组**
+- 这两个是**虫族模组**的适应特质：
+  - `ZergActor.cs` 里直接写死：`traits = { "异虫建筑", "fire_proof", "freeze_proof", ... }`
+  - 还在多处 `actor.addTrait("fire_proof")`（212 / 255 / 374 行等）
+  - `AdaptationLibrary.cs` 又注册了 id 为 `fire_proof` / `freeze_proof` 的适应类
+- 本模组代码里**没有**任何 `fire_proof/freeze_proof` 的写入（已全量检索确认）
+- 那串竖排文字是这些特质在 UI 里未本地化时**回退显示原始 id** 的结果
+
+**本版处理**
+- `cz.json` / `en.json` 各补两条可读名称：
+  - `fire_proof` → 防火适应 / Fire Adapted
+  - `freeze_proof` → 防冻适应 / Frost Adapted
+- 这样即使对方模组重复叠加，界面也不会再显示成一串下划线英文
+
+**"正常效果调用是不是被禁了"**
+- 没有。最近改动只有三处会"少做事"，都可逆：
+  1. `EnableFriendlyFire`（默认关）→ 同阵营不吃满额伤害
+  2. `ApplyTerrain` 节流（同格 1.5s / 40% 跳过）→ 只影响地形破坏频率
+  3. `MaxWorldTiles = 5` → 单粒子最大 5 格
+- 特效编排 `CombatFx.Play` 本身没有禁用分支
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.77（2026-11-05）— 保护建筑与资源 + 破坏/伤害范围收紧
 
 **① 默认不破坏建筑与资源**
