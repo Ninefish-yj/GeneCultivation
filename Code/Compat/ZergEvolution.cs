@@ -165,7 +165,16 @@ namespace Code.Compat
                 // 下一个渲染帧会因 dirty_sprite_main 自动重新加载动画容器与新种族贴图
                 try { pActor.clearGraphicsFully(); } catch (System.Exception) { }
                 // 体型也跟着新种族走（幼虫 0.35 → 雷兽 1.6），否则会出现"小虫子顶着雷兽贴图"
-                try { pActor.setActorScale(target.base_stats["scale"]); } catch (System.Exception) { }
+                // v0.28.79：按 create() 的口径设体型，否则贴图与实体错位
+                try
+                {
+                    float baseScale = target.base_stats["scale"];
+                    pActor.setActorScale(baseScale * 0.6f);
+                    if (target.finish_scale_on_creation) pActor.setActorScale(baseScale);
+                }
+                catch (System.Exception) { }
+                // 飞行/地面形态必须同步（异龙、王虫等），否则贴图高度与实体位置不一致
+                try { pActor.setFlying(target.flying); } catch (System.Exception) { }
                 try { pActor.updatePos(); } catch (System.Exception) { }
 
                 try

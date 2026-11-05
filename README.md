@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.78**
+- 当前版本：**v0.28.79**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,29 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.79（2026-11-05）— 修"单位实体与贴图偏移"（换种族后的体型/飞行状态）
+
+**原因**
+`ZergEvolution.TryEvolve` 用 `setAsset` 换种族后，我只补了 `setActorScale(base_stats["scale"])`，
+但引擎 `create()` 的真实口径是：
+
+```csharp
+_flying = asset.flying;                       // ① 飞行状态
+setActorScale(asset.base_stats["scale"] * 0.6f);   // ② 先 0.6 倍
+if (asset.finish_scale_on_creation) { target_scale = scale; finishScale(); }  // ③ 再放大
+```
+
+我只照做了一半，于是：
+- **体型不对**（直接给满 scale，与引擎的 0.6 起步口径不一致）→ 贴图重心偏移
+- **飞行状态没同步**（异龙/王虫变成地面判定）→ 贴图高度与实体位置对不上
+
+**修复**
+1. 体型改为引擎口径：`scale × 0.6`，`finish_scale_on_creation` 时再 `setActorScale(scale)`
+2. 新增 `pActor.setFlying(target.flying)` 同步飞行/地面形态
+3. 保留原有的 `clearGraphicsFully()` + `updatePos()`
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.78（2026-11-05）— 截图里的 fire_proof / freeze_proof 来源说明 + 补本地化
 
 **来源：不是本模组**
