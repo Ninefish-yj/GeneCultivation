@@ -1,11 +1,11 @@
-# 基因修炼 / Gene Cultivation
+# 基因修炼（Gene Cultivation）
 
 WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶境界 · 35 原素基因 · 398 超能（14 大系）· 9 档品质 · 神名与加冕 · 跨存档圣所 · 维度增益空间 · 程序化战斗演出**。
 
 An original modern-superpower mod for WorldBox 0.51 + NeoModLoader.
 
 - 仓库 / Repo：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本 / Version：**v0.32.0**
+- 当前版本 / Version：**v0.32.1**
 - 目标游戏 / Target：WorldBox 0.51（build 725）+ NeoModLoader 1.2.x
 
 ---
@@ -140,6 +140,10 @@ Locales/         cz.json / en.json
 ## 五、近期更新 / Recent Changelog
 
 > 完整历史见 `git log`（v0.1.0 起 400+ 条）
+
+### v0.32.1（2026-11-05）— 名称与作者统一
+- 模组名：**基因修炼（Gene Cultivation）**
+- 作者：**阿鱼要吃书**（与投稿信息一致）
 
 ### v0.32.0（2026-11-05）— 文档与简介重写
 - README 从 3383 行 / 403 条版本记录压缩为"总览 + 配置 + 开发 + 近期更新"
