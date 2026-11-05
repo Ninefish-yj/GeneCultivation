@@ -3162,5 +3162,7 @@
   "freeze_proof": "Frost Adapted",
   "EnableGeneEditorDebug Description": "Verbose gene-editor diagnostics (chromosome/locus/button mounting and layout logs). Use while troubleshooting; keep off for normal play.",
   "EnableRichFx": "Rich effects",
-  "EnableRichFx Description": "On: layered extra sprites (hit star, sparkles, larger size cap). Off: better performance."
+  "EnableRichFx Description": "On: layered extra sprites (hit star, sparkles, larger size cap). Off: better performance.",
+  "DifficultyScale": "Difficulty scale",
+  "DifficultyScale Description": "0.5 easy / 1.0 normal / 3.0 brutal: scales deep-enlightenment gain, breakthrough exp requirements, and the gene count needed for ascension (10 / 12 / 20)."
 }

@@ -59,6 +59,8 @@ namespace Code.Core
 
         // === 修炼参数（滑块）===
         public static float CultivationRateMultiplier = 3.0f;
+        /// <summary>v0.33.0：难度倍率（0.5 简单 ~ 3.0 极难；影响深度觉醒速度、突破门槛、成神基因数）</summary>
+        public static float DifficultyScale = 1.0f;
         public static float MortalAwakenChance = 0.01f;
 
         /// <summary>v0.26.31：超能者占「可修炼人口」的软上限（0.10 = 10%）；达到即停止自动觉醒，人口增长后再按比例补。0 = 不限制</summary>
@@ -224,6 +226,11 @@ namespace Code.Core
         // === UI设置回调 ===
 
         // === 修炼参数回调 ===
+        public static void DifficultyScaleCallBack(float newValue)
+        {
+            DifficultyScale = Mathf.Clamp(newValue, 0.5f, 3.0f);
+        }
+
         public static void CultivationRateMultiplierCallBack(float newValue)
         {
             CultivationRateMultiplier = newValue;

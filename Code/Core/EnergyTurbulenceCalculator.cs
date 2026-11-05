@@ -408,7 +408,7 @@ namespace Code.Core
 
             // 深度觉醒经验持续积累
             // v0.32.5（方案B）：成长随阶位平方增长
-            float gain = CultivationConfig.EnlightenmentGainBase * tier * tier;
+            float gain = CultivationConfig.EnlightenmentGainBase * tier * tier / Mathf.Max(0.5f, Code.Core.GeneCultivationConfig.DifficultyScale);   // v0.33.0：难度越高越慢
             float newExp = currentExp + gain;
             CultivationData.SetEnlightenmentExp(actor, newExp);
 

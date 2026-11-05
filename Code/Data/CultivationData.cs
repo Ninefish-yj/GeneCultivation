@@ -376,9 +376,10 @@ namespace Code.Data
         /// <summary>v0.32.3：突破到下一阶所需的深度觉醒经验（与 RealmJudge 判定同源，避免 UI 显示旧数值）</summary>
         public static float EnlightenmentNeedFor(int pNextTier)
         {
-            if (pNextTier >= 12) return 300000f;
-            if (pNextTier >= 10) return 80000f;
-            if (pNextTier >= 8) return 20000f;
+            float d = Mathf.Clamp(Code.Core.GeneCultivationConfig.DifficultyScale, 0.5f, 3.0f);   // v0.33.0：难度直接缩放到门槛
+            if (pNextTier >= 12) return 300000f * d;
+            if (pNextTier >= 10) return 80000f * d;
+            if (pNextTier >= 8) return 20000f * d;
             return 0f;
         }
         public static float GetEnlightenmentExp(Actor actor)

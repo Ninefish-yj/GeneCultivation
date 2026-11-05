@@ -211,6 +211,14 @@
       "Type": "SWITCH",
       "BoolVal": true,
       "Callback": "GeneCultivationConfig:EnableRichFxCallBack"
+    },
+    {
+      "Id": "DifficultyScale",
+      "Type": "SLIDER",
+      "FloatVal": 1.0,
+      "MinFloatVal": 0.5,
+      "MaxFloatVal": 3.0,
+      "Callback": "GeneCultivationConfig:DifficultyScaleCallBack"
     }
   ]
 }

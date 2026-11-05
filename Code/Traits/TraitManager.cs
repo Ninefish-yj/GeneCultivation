@@ -407,8 +407,9 @@ namespace Code.Traits
             // 条件2：失控指数 < 50（成神需要稳定的精神状态）
             // 条件3：至少拥有12个基因（基因觉醒达到一定程度）
             if (CultivationData.GetTurbulence(actor) >= 50f) return false;
-            if (unlockedElements.Count < 12) return false;
-            return CultivationData.GetEnlightenmentExp(actor) >= 400000f;   // v0.32.2：50万→40万
+            int geneNeed = 12 + Mathf.RoundToInt((Mathf.Clamp(Code.Core.GeneCultivationConfig.DifficultyScale, 0.5f, 3.0f) - 1f) * 4f);   // v0.33.0：简单 10 / 默认 12 / 极难 20
+            if (unlockedElements.Count < geneNeed) return false;
+            return CultivationData.GetEnlightenmentExp(actor) >= 400000f * Mathf.Clamp(Code.Core.GeneCultivationConfig.DifficultyScale, 0.5f, 3.0f);   // v0.33.0：难度缩放
         }
         /// <summary>注册超能组织特质</summary>
         private static void RegisterSectTrait(string id, string name, string desc, bool canBeRemoved)
