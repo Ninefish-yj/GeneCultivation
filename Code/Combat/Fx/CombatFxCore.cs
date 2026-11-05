@@ -279,7 +279,8 @@ namespace Code.Combat.Fx
             {
                 case FxLayer.Ground:
                     p.R.sortingLayerID = _layerGround;
-                    p.R.sortingOrder = order;
+                    // v0.29.9：降级层用 +8（地形按 Y 排的 order 通常远大于 -40，会把法阵盖住）
+                    p.R.sortingOrder = (_groundFallback ? 8 : 0) + order;
                     break;
                 case FxLayer.Behind:
                     p.R.sortingLayerID = _layerUnits;
@@ -349,7 +350,8 @@ namespace Code.Combat.Fx
             {
                 case FxLayer.Ground:
                     p.R.sortingLayerID = _layerGround;
-                    p.R.sortingOrder = order;
+                    // v0.29.9：降级层用 +8（地形按 Y 排的 order 通常远大于 -40，会把法阵盖住）
+                    p.R.sortingOrder = (_groundFallback ? 8 : 0) + order;
                     break;
                 case FxLayer.Behind:
                     p.R.sortingLayerID = _layerUnits;

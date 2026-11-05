@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.29.8**
+- 当前版本：**v0.29.9**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,23 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.29.9（2026-11-05）— 常驻法阵被地形覆盖：层级修正
+
+**原因**
+- 本工程没有 `EffectsBack` 排序层，地表特效降级到 `Objects` 并用 **-40** 的排序号
+- 而地形是按 Y 坐标排的，order 通常远大于 -40 → **地形画在法阵之上**，法阵被埋
+
+**修复**
+| 对象 | 之前 | 现在 |
+|---|---|---|
+| 地表层（降级） | `Objects` + **-40** | `Objects` + **+8** |
+| 常驻法阵（符文阵本体） | `Behind` + order 6 | **`Top` + order 2**（不透明度 0.22/0.14） |
+| 身体泛光 | `Over` + 14 | 不变 |
+
+常驻法阵走 `Top` 层是**妥协但确定可见**的做法：它画在所有地形与单位之上，再用低不透明度（0.14~0.22）让它读起来像"贴着地面的光阵"，而不是贴纸盖脸。
+
+- dotnet build：0 错误（一次）
+
 ### v0.29.8（2026-11-05）— 推送脚本改为 SSH（不再使用 token）
 
 **改了哪两个脚本**

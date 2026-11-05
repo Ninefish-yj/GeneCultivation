@@ -208,14 +208,14 @@ namespace Code.Combat.Fx
                 var war = Code.Combat.Fx.CombatFxGlyphs.Get(glyphId);
             if (war == null) return false;
                 float warScale = scale * (strength >= 1.5f ? 2.2f : 1.4f);   // v0.28.2：弱档 1.4×，标准 2.2×
-                var arr = CombatFxCore.Spawn(war, pos, 1f / 128f, 9999f, FxLayer.Behind, 6);
+                var arr = CombatFxCore.Spawn(war, pos, 1f / 128f, 9999f, FxLayer.Top, 2);   // v0.29.9：地形会盖住地表层，常驻法阵改走 Top（保证可见）
                 if (arr != null)
                 {
                     arr.Loop = true;
                     arr.FollowActor = actor;
                     arr.FollowOffset = new Vector2(0f, 0.1f * scale);
                     arr.Sized(warScale, warScale);
-                    arr.Color(c, new Color(c.r, c.g, c.b, strength >= 1.5f ? 0.15f : 0.09f));   // v0.28.2：弱档更淡
+                    arr.Color(c, new Color(c.r, c.g, c.b, strength >= 1.5f ? 0.22f : 0.14f));   // v0.29.9：Top 层略降不透明度
                     arr.Spin = 12f;                        // 缓转
                     Track(actor, arr);
                 }
