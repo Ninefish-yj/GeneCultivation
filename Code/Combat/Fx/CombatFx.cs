@@ -166,6 +166,26 @@ namespace Code.Combat.Fx
             }
             catch (System.Exception) { }
         }
+        /// <summary>v0.29.5：按原素借用不同原版天灾——火→陨石（真实 Meteorite），雷/光→闪电，土→陨石，风/水→闪电（近似）
+        /// 天灾本身会改地形/点燃/伤害，属于"世界状态"，在 2D 与 3D 视角都有效。</summary>
+        public static void VanillaDisasterByElement(Vector2 pPos, int pTier, string pElement, Actor pCaster)
+        {
+            try
+            {
+                if (World.world == null) return;
+                WorldTile tile = World.world.GetTileSimple((int)pPos.x, (int)pPos.y);
+                if (tile == null) return;
+                string el = pElement ?? "";
+                if (el == "fire" || el == "earth" || el == "metal")
+                {
+                    Meteorite.spawnMeteoriteDisaster(tile, pCaster);   // 原版陨石（真实天灾）
+                    return;
+                }
+                VanillaDisaster(pPos, pTier, el);
+            }
+            catch (System.Exception) { }
+        }
+
         /// <summary>v0.28.87：借用原版天灾做演出（目前接闪电；雷系/11 阶+ 的终极技调用）</summary>
         public static void VanillaDisaster(Vector2 pPos, int pTier, string pElement)
         {
@@ -232,6 +252,28 @@ namespace Code.Combat.Fx
                 Color c = ElementTraceFx.ColorFor(pActor, pFallback);
                 Play(prof.Form, pPos, c, pTier, prof.Element);
                 if (pTier >= DomainUnlockTier) SigilDomain(pPos, prof.Motif, c, pTier, 1.3f + pTier * 0.22f, 1.2f);
+
+                // v0.29.5：小类二级图元——同大类的火/冰/雷…各有独立第二层形状
+                try
+                {
+                    string sub = null;
+                    var def = Code.Realm.Prototype.PrototypeRegistry.GetForActor(pActor);
+                    if (def != null) sub = def.SubCategory;
+                    var v = PrototypeVariantArt.Variant(sub, pTier);
+                    if (v != null)
+                    {
+                        var vp = CombatFxCore.Spawn(v, pPos, 1f / 96f, 0.5f, FxLayer.Over, 46);
+                        if (vp != null)
+                        {
+                            float s = 1.0f + pTier * 0.06f;
+                            vp.Sized(s * 0.75f, s * 1.15f);
+                            vp.Color(new Color(c.r, c.g, c.b, 0.75f), new Color(c.r, c.g, c.b, 0f));
+                            vp.Rot = UnityEngine.Random.Range(0f, 360f);
+                            vp.Spin = UnityEngine.Random.Range(-30f, 30f);
+                        }
+                    }
+                }
+                catch (System.Exception) { }
             }
             catch (System.Exception) { }
         }

@@ -138,6 +138,8 @@ namespace Code.Combat.Fx
         public static float MaxWorldTiles => Code.Core.GeneCultivationConfig.EnableRichFx ? 8f : 5f;
         private const int MaxLive = 1500;
 
+        /// <summary>同屏粒子上限（超过后只保留 55% 的新增）</summary>
+        public static int BrightnessBudget = 220;
         private static readonly List<CombatFxParticle> _live = new List<CombatFxParticle>();
         private static readonly Stack<CombatFxParticle> _free = new Stack<CombatFxParticle>();
         private static Transform _root;
@@ -262,6 +264,8 @@ namespace Code.Combat.Fx
             p.Snap = false;
             // v0.29.0：安装了 Worldfall（3D）时，屏幕层特效会糊住 3D 画面 → 直接降级为世界层
             if (layer == FxLayer.Cine && Code.Compat.WorldfallCompat.SkipScreenFx) layer = FxLayer.Over;
+            // v0.29.5：亮度预算——同屏粒子过多时按概率丢弃新增（降低光污染，不牺牲关键演出）
+            if (_live.Count > BrightnessBudget && UnityEngine.Random.value > 0.45f) return null;
             p.Cine = layer == FxLayer.Cine;
             p.MaxTiles = layer == FxLayer.Ground ? 12f : (layer == FxLayer.Cine ? 80f : (layer == FxLayer.Behind ? 16f : 20f));
             p.Px = px;
@@ -330,6 +334,8 @@ namespace Code.Combat.Fx
             p.Snap = false;
             // v0.29.0：安装了 Worldfall（3D）时，屏幕层特效会糊住 3D 画面 → 直接降级为世界层
             if (layer == FxLayer.Cine && Code.Compat.WorldfallCompat.SkipScreenFx) layer = FxLayer.Over;
+            // v0.29.5：亮度预算——同屏粒子过多时按概率丢弃新增（降低光污染，不牺牲关键演出）
+            if (_live.Count > BrightnessBudget && UnityEngine.Random.value > 0.45f) return null;
             p.Cine = layer == FxLayer.Cine;
             p.MaxTiles = layer == FxLayer.Ground ? 12f : (layer == FxLayer.Cine ? 80f : (layer == FxLayer.Behind ? 16f : 20f));
             p.Px = px;

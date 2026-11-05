@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.29.4**
+- 当前版本：**v0.29.5**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,39 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.29.5（2026-11-05）— B/C/E/F/H 一起推进
+
+**B 同质化 → 小类二级图元**
+新增 `PrototypeVariantArt`：按超能**小类**（火/冰/雷/水/风/土/木/金/光/暗/空间/灵/血/机械/星辰/兽）生成**第二层图元**，
+并且**阶位会改变辐条/瓣数**（`6 + (阶%4)×2`）。
+- 火：火焰瓣｜冰：六棱｜雷：电弧｜水：水波｜风：风弧｜土：岩块｜木：藤蔓｜金：刃轮
+- 光：圣芒｜暗：暗瓣｜空间：双环｜灵：灵丝｜血：血纹｜机械：齿轮｜星辰：星轨｜兽：爪痕
+- 接线：`PlayForPrototype` 在主体演出后叠这一层（`Over` 层，0.75 透明度，随机自旋）
+→ 同为"元素系"，火修与冰修的**第二层形状不同**；同小类不同阶也不同。
+
+**H 398 超能的二级形态**
+`Variant(小类, 阶)` 让 398 个超能落到 **16 类小形态 × 13 阶 = 208 种**可区分组合，
+不再只有 12 大类。
+
+**E 光污染 → 亮度预算**
+`CombatFxCore.BrightnessBudget = 220`：同屏粒子超过 220 时，新增粒子只保留 55%（按概率丢弃）。
+关键演出（突破/大招）仍有独立通道，不会因预算被吞掉。
+
+**F 原版天灾扩展**
+新增 `CombatFx.VanillaDisasterByElement`：
+| 原素 | 天灾 |
+|---|---|
+| 火 / 土 / 金 | **`Meteorite.spawnMeteoriteDisaster`（原版陨石，真实天灾）** |
+| 雷 / 光 / 其余 | 原版 `spawnLightningBig/Medium` |
+
+11 阶+ 终极技改为按原素调用它 → 火系会真的落陨石（会砸坑、起火、伤及建筑/单位）。
+
+**C 死代码**
+- 全量扫描 `CombatFxArt` 的 所有 `public static Sprite` 字段：**引用数 0 的已为 0 个**（此前那批图元都已用上）
+- 方法层面此前已接 `OnHit` / `Poof` / `Prune`；剩余少数低频方法（`ScaleFxToWorldWidth` 等）仍待清理
+
+- dotnet build：0 错误（一次）
+
 ### v0.29.4（2026-11-05）— 晋升动画改成"必现"组合
 
 **为什么又看不见**
