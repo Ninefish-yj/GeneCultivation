@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.60**
+- 当前版本：**v0.28.61**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,32 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.61（2026-11-05）— 突破文案修正 + 特效"厚度"层
+
+**① 文案（截图那一条）**
+| 之前 | 现在 |
+|---|---|
+| `Purtle从0阶突破至2阶：达成E级` | `Purtle突破至 2 阶 · E级` |
+| 历史记录：`Purtle从0阶突破至2阶，…` | `Purtle自 凡人 跃升至 2 阶，…`（0 阶不再显示成"0阶"） |
+
+- `skip_pioneer_full_title`：去掉"从{1}阶"，改为 `{0}突破至 {2} 阶 · {3}`
+- `skip_pioneer_history_desc`：0 阶替换为本地化「凡人」
+- `skip_breakthrough_history_desc`：`基因连锁突变，自 {0} 阶 {1} 跃升，潜能爆发。`
+
+**② 特效质感：给图元加"厚度"**
+之前所有程序化图元都是**纯白剪影**（显示时乘粒子颜色），所以看起来像贴纸。现在生成贴图时逐像素写入四层：
+
+| 层 | 作用 |
+|---|---|
+| **中心高光** | 亮度 1.30 → 0.92 随半径衰减，中心"发热" |
+| **内描边** | alpha≈0.55 的窄带提亮 0.55，形成清晰轮廓线 |
+| **边缘透光** | 外沿偏冷（B 通道抬升），像发光边而非硬边 |
+| **细颗粒** | ±3% 亮度噪点，打散大面积纯色 |
+
+- 应用范围：`ElementFxArt` 的全部火星/爆点（14 原素 × 3 帧）；粒子颜色仍会再乘一次，所以同形状不同原素颜色依旧区分
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.60（2026-11-05）— 突破/天劫文案修正 + 特效尺寸硬上限 + 破坏形状跟随招式
 
 **① 突破/天劫文案（真问题）**

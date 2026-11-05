@@ -73,7 +73,8 @@ namespace Code.Core
         public static string GetSkipPioneerHistoryDesc(string actorName, int tier, string tierName, int fromTier)
         {
             // 格式：{单位名}从{fromTier}阶擢升至{tier}阶，{突破标题}
-            return string.Format(UILocalization.Get("skip_pioneer_history_desc"), actorName, fromTier, tier, GetBreakthroughTitle(tier));
+            string fromLabel = fromTier <= 0 ? UILocalization.Get("mortal") : (fromTier + " 阶");
+            return string.Format(UILocalization.Get("skip_pioneer_history_desc"), actorName, fromLabel, tier, GetBreakthroughTitle(tier));
         }
 
         // ============================================================

@@ -38,6 +38,8 @@ namespace Code.Combat.Fx
             return sp;
         }
 
+        /// <summary>v0.28.61：带"厚度"的图元绘制——中心高光、内描边、边缘冷透光，
+        /// 用来摆脱"纯白剪影贴图"的平面感（着色由粒子 color 再乘，所以这里给亮度层次即可）。</summary>
         private static Sprite Make(int w, int h, System.Func<int, int, float> pAlpha)
         {
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
@@ -47,12 +49,35 @@ namespace Code.Combat.Fx
                 hideFlags = HideFlags.HideAndDontSave
             };
             var px = new Color32[w * h];
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float maxR = Mathf.Min(cx, cy);
+            int grainSeed = (w * 31 + h * 17) & 255;
             for (int y = 0; y < h; y++)
             {
                 for (int x = 0; x < w; x++)
                 {
                     float a = Mathf.Clamp01(pAlpha(x, y));
-                    px[y * w + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+                    if (a <= 0.001f) { px[y * w + x] = new Color32(255, 255, 255, 0); continue; }
+
+                    // 距离归一（0=中心 1=边缘）
+                    float dx = (x - cx) / Mathf.Max(1f, maxR);
+                    float dy = (y - cy) / Mathf.Max(1f, maxR);
+                    float r = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy));
+
+                    // ① 中心高光：越靠中心越亮
+                    float core = Mathf.Lerp(1.30f, 0.92f, r);
+                    // ② 内描边：a 处于"半透边缘"的窄带提亮，形成轮廓线
+                    float rim = Mathf.Clamp01(1f - Mathf.Abs(a - 0.55f) / 0.18f) * 0.55f;
+                    // ③ 边缘透光：外沿略偏冷（蓝白），模拟发光边
+                    float edge = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, r)) * 0.12f;
+                    // ④ 细颗粒：避免大面积纯色像色块
+                    float grain = ((x * 13 + y * 7 + grainSeed) & 7) / 7f - 0.5f;
+
+                    float lum = Mathf.Clamp(core + rim + edge + grain * 0.06f, 0.75f, 1.45f);
+                    byte R = (byte)Mathf.Clamp(255f * lum, 0f, 255f);
+                    byte G = (byte)Mathf.Clamp(255f * (lum - edge * 0.6f), 0f, 255f);
+                    byte B = (byte)Mathf.Clamp(255f * (lum + edge), 0f, 255f);
+                    px[y * w + x] = new Color32(R, G, B, (byte)Mathf.RoundToInt(a * 255f));
                 }
             }
             tex.SetPixels32(px);
