@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.29.6**
+- 当前版本：**v0.29.7**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,35 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.29.7（2026-11-05）— 常驻法阵看不见的真因：登记了但没挂上
+
+**对比"最初实现"和现在**
+最早的版本（`63660f7`）每次都是**现场生成粒子**：
+
+```csharp
+var arr = CombatFxCore.Spawn(war, pos, 1f/128f, 9999f, FxLayer.Behind, 6);
+arr.FollowActor = actor;  arr.Sized(scale * 2.2f, ...);
+```
+
+现在的问题不在生成逻辑，而在**登记逻辑**：
+
+```csharp
+SpawnBackArray(actor, ...);   // 可能返回失败（预算/生成异常）
+_attached[actor] = true;      // ← 无论成功与否都标记"已挂载"
+```
+
+一旦第一次失败（v0.29.5 引入的亮度预算会按概率丢弃粒子），
+这个单位就被永久标记为"已挂载" → 之后再也不会重试 → **看不见**。
+
+**修复三处**
+1. `SpawnBackArray` 改为 `bool`：只有真的 `Spawn` 成功且 `Track` 到粒子才返回 `true`
+2. `EnsureAura` 只有成功时才写 `_attached / _auraKey`
+3. `EnsureForAllHighTier`（1.5 秒一轮）新增**活性检查**：已登记但 `_auraParts` 里没有存活粒子 → `KillAura` 后立刻补挂
+
+这样即使被预算丢弃、世界重建、粒子被回收，也会在 1.5 秒内自动恢复。
+
+- dotnet build：0 错误（一次）
+
 ### v0.29.6（2026-11-05）— 新增 6 个法阵图案 + 12/13 阶可摧毁建筑
 
 **① 法阵图案：从 3 个扩到 9 个**

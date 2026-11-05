@@ -190,13 +190,13 @@ namespace Code.Combat.Fx
         }
         /// <summary>背后常驻法阵（11 阶+ 专属）：登神法阵（十二芒星+符文环+火焰纹）Behind 层缓转 + 外环反旋，
         /// 比单位大 2.2 倍。颜色 = colorOverride（超能派生色）或境界色（11 金/12 苍蓝/13 超神紫金）。</summary>
-        private static void SpawnBackArray(Actor actor, Vector2 pos, float scale, Color? colorOverride = null)
+        private static bool SpawnBackArray(Actor actor, Vector2 pos, float scale, Color? colorOverride = null)
         {
             try
             {
                 int tier = Code.Data.CultivationData.GetRealmTier(actor);
                 float strength = Code.Core.GeneCultivationConfig.MagicCircleStrength;   // v0.28.2
-                if (tier < 11 || strength <= 0.01f) return;
+            if (tier < 11 || strength <= 0.01f) return false;
                 Color c = colorOverride.HasValue ? colorOverride.Value :
                     tier >= 13 ? new Color(0.85f, 0.65f, 1f)
                     : tier >= 12 ? new Color(0.70f, 0.90f, 1f)
@@ -206,7 +206,7 @@ namespace Code.Combat.Fx
                     : tier >= 12 ? "art_glyph_wararray_12"
                     : "art_glyph_wararray";
                 var war = Code.Combat.Fx.CombatFxGlyphs.Get(glyphId);
-                if (war == null) return;
+            if (war == null) return false;
                 float warScale = scale * (strength >= 1.5f ? 2.2f : 1.4f);   // v0.28.2：弱档 1.4×，标准 2.2×
                 var arr = CombatFxCore.Spawn(war, pos, 1f / 128f, 9999f, FxLayer.Behind, 6);
                 if (arr != null)
@@ -238,10 +238,12 @@ namespace Code.Combat.Fx
                 }
                 catch (System.Exception) { }
                 // v0.28.33：删除常驻法阵的外层圆环（只保留符文阵本体）
+                return true;   // v0.29.7：告诉调用方"确实挂上了"
             }
             catch (System.Exception dsEx)
             {
                 Code.Core.DSDebug.Verbose("[CombatAuraFx] SpawnBackArray: " + dsEx.Message);
+                return false;
             }
         }
 
