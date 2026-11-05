@@ -106,29 +106,11 @@ namespace Code.UI
             GUI.DrawTexture(_windowRect, DSUITheme.WindowBgTexture);
             GUI.DrawTexture(titleRect, DSUITheme.TitleBarBgTexture);
 
-            // ===== v0.27.55 排行榜专属边框（主流排行榜面板 + 世界盒子风格：黄铜金描边 + 四角铆钉 + 标题金色分隔线） =====
-            Color wbGold = new Color(0.82f, 0.66f, 0.36f, 1f);
-            const float wb = 2f;
-            GUI.color = wbGold;
-            GUI.DrawTexture(new Rect(_windowRect.x - wb, _windowRect.y - wb, _windowRect.width + wb * 2f, wb), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(_windowRect.x - wb, _windowRect.yMax, _windowRect.width + wb * 2f, wb), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(_windowRect.x - wb, _windowRect.y, wb, _windowRect.height), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(_windowRect.xMax, _windowRect.y, wb, _windowRect.height), Texture2D.whiteTexture);
-            // 四角铆钉（世界盒子木框铆钉感）
-            float riv = 6f;
-            GUI.color = new Color(0.93f, 0.79f, 0.45f, 1f);
-            GUI.DrawTexture(new Rect(_windowRect.x - wb - 1f, _windowRect.y - wb - 1f, riv, riv), CircleTexture);
-            GUI.DrawTexture(new Rect(_windowRect.xMax - riv + wb + 1f, _windowRect.y - wb - 1f, riv, riv), CircleTexture);
-            GUI.DrawTexture(new Rect(_windowRect.x - wb - 1f, _windowRect.yMax - riv + wb + 1f, riv, riv), CircleTexture);
-            GUI.DrawTexture(new Rect(_windowRect.xMax - riv + wb + 1f, _windowRect.yMax - riv + wb + 1f, riv, riv), CircleTexture);
-            // 标题栏下金色分隔线（分割标题区与榜单内容）
-            GUI.color = new Color(0.82f, 0.66f, 0.36f, 0.55f);
-            GUI.DrawTexture(new Rect(_windowRect.x - wb, _windowRect.y + titleBarH, _windowRect.width + wb * 2f, 2f), Texture2D.whiteTexture);
-            GUI.color = Color.white;
+            // v0.33.8：去掉自定义黄铜金描边/铆钉，改用原版游戏简洁样式
+            // （原版 WorldBox 窗口就是干净的深色面板，没有装饰边框）
 
-            GUI.color = new Color(0.98f, 0.84f, 0.39f, 1f);   // v0.27.55 标题金色（世界盒子风）
-            Code.UI.DSUIText.Draw(new Rect(titleRect.x + 12f, titleRect.y + 6f, titleRect.width - 60f, titleTextH), title, titleStyle);
             GUI.color = Color.white;
+            Code.UI.DSUIText.Draw(new Rect(titleRect.x + 12f, titleRect.y + 6f, titleRect.width - 60f, titleTextH), title, titleStyle);
             GUI.color = new Color(0.9f, 0.3f, 0.3f);
             if (GUI.Button(closeRect, "×", DSGUIStylePool.Button(18, FontStyle.Bold)))
             {
@@ -319,106 +301,56 @@ namespace Code.UI
 
         /// <summary>v0.27.61：综合战力改用战斗战力（与单位窗口径一致，开方压缩防膨胀）。</summary>
 
-        /// <summary>v0.27.54 风云融合：圆角卡片行——前三名专属彩色圆徽章+描边高亮（第1名加皇冠），4~10 名紧凑圆角卡，
-        /// 右侧数值徽章 + 底部战力进度条（风云排行榜标志视觉，相对榜首归一占比）+ 第二行状态胶囊。</summary>
+        /// <summary>v0.33.8：改为原版游戏简洁列表行（单行，无圆角卡片/皇冠/进度条/状态胶囊）</summary>
         private void DrawRankRow(Actor actor, long id, int rank, float metric, float rowW, float maxMetric)
         {
             bool en = UILocalization.CurrentLanguage == "en";
             int realmTier = CultivationData.GetRealmTier(actor);
-            float qi = CultivationData.GetEnergy(actor);
-            float turbulence = CultivationData.GetTurbulence(actor);
             bool selected = _selectedActorId == id;
-            Color tierColor = DSUITheme.GetTierColor(realmTier);
-            bool top3 = rank <= 3;
 
-            float rowH = top3 ? 74f : 52f;   // v0.27.54 加高容纳底部战力进度条
-            float padL = 10f, padR = 10f;
+            float rowH = 24f;   // 单行高度，原版风格紧凑
             Rect rowRect = GUILayoutUtility.GetRect(rowW, rowH, GUILayout.Width(rowW), GUILayout.Height(rowH));
 
-            // 圆角卡片：外描边层 + 内底色层（前三名次专属配色描边，普通行深灰底细描边）
-            Color border = selected
-                ? DSUITheme.AccentGold
-                : top3
-                    ? (rank == 1 ? new Color(0.86f, 0.66f, 0.16f, 0.95f)
-                        : rank == 2 ? new Color(0.72f, 0.73f, 0.78f, 0.95f)
-                        : new Color(0.75f, 0.52f, 0.32f, 0.95f))
-                    : new Color(0.10f, 0.10f, 0.14f, 0.75f);
-            Color fill = selected
-                ? DSUITheme.CardBgActive
-                : top3
-                    ? (rank == 1 ? new Color(0.31f, 0.27f, 0.15f, 1f)
-                        : rank == 2 ? new Color(0.27f, 0.28f, 0.33f, 1f)
-                        : new Color(0.29f, 0.25f, 0.20f, 1f))
-                    : DSUITheme.CardBg;
-            DrawRoundRect(rowRect, top3 ? 10f : 7f, fill, border, top3 ? 2f : 1f);
-
-            // ===== 第一行：名次圆徽章 + 名字（第1名戴皇冠）+ 右侧数值徽章 =====
-            float badgeSize = top3 ? 42f : 26f;
-            float y1 = rowRect.y + (top3 ? 6f : 5f);
-            Rect badgeRect = new Rect(rowRect.x + padL, y1, badgeSize, badgeSize);
-            DrawRankBadge(badgeRect, rank, top3);
-
-            float textX = badgeRect.xMax + (top3 ? 10f : 8f);
-            float metricW = top3 ? 120f : 100f;
-            float textW = rowW - padL - padR - badgeSize - 8f - metricW;
-            if (textW < 60f) textW = 60f;
-            GUIStyle nameStyle = DSGUIStylePool.Label(top3 ? _fontSize + 1 : _fontSize, FontStyle.Bold);
-            GUI.color = selected ? DSUITheme.AccentGold : (top3 ? new Color(1f, 0.97f, 0.88f, 1f) : DSUITheme.BodyText);
-            GUI.Label(new Rect(textX, y1 - 2f, textW, 22f), actor.getName(), nameStyle);
+            // 背景：普通行深灰，选中行高亮
+            Color bg = selected ? new Color(0.25f, 0.25f, 0.30f, 1f) : new Color(0.15f, 0.15f, 0.18f, 0.6f);
+            GUI.color = bg;
+            GUI.DrawTexture(rowRect, Texture2D.whiteTexture);
             GUI.color = Color.white;
 
-            // 第 1 名：名字右上方皇冠装饰（参考图前三专属头饰）
-            if (rank == 1 && CrownTexture != null)
+            // 点击选中
+            if (Event.current.type == EventType.MouseDown && rowRect.Contains(Event.current.mousePosition))
             {
-                GUI.color = new Color(1f, 0.85f, 0.25f, 1f);
-                GUI.DrawTexture(new Rect(textX + 4f, y1 - 15f, 28f, 22f), CrownTexture);
-                GUI.color = Color.white;
+                _selectedActorId = id;
+                Event.current.Use();
             }
 
-            // 榜单维度数值（右侧圆角徽章，参考图数值徽章样式）
+            float padL = 8f, padR = 8f;
+
+            // 左边：排名数字（前三名金色，普通白色）
+            GUIStyle rankStyle = DSGUIStylePool.Label(_fontSize, FontStyle.Bold);
+            GUI.color = rank <= 3 ? new Color(1f, 0.84f, 0.3f, 1f) : DSUITheme.BodyText;
+            GUI.Label(new Rect(rowRect.x + padL, rowRect.y, 28f, rowH), rank.ToString(), rankStyle);
+            GUI.color = Color.white;
+
+            // 中间：单位名（带称号后缀）
+            GUIStyle nameStyle = DSGUIStylePool.Label(_fontSize, FontStyle.Normal);
+            GUI.color = DSUITheme.BodyText;
+            string displayName = actor.getName();
+            GUI.Label(new Rect(rowRect.x + padL + 32f, rowRect.y, rowW * 0.55f, rowH), displayName, nameStyle);
+            GUI.color = Color.white;
+
+            // 右边：数值
             string metricText = _sortMode switch
             {
-                1 => UILocalization.GetTierName(realmTier) + " · " + string.Format(UILocalization.Get("realm_tier_fmt"), realmTier),
-                2 => UILocalization.Get("turbulence") + " " + turbulence.ToString("F0"),
-                _ => (en ? "Power " : UILocalization.Get("codex_power")) + CombatPowerCalculator.Calculate(actor).ToString("F0"),
+                1 => UILocalization.GetTierName(realmTier),
+                2 => CultivationData.GetTurbulence(actor).ToString("F0"),
+                _ => CombatPowerCalculator.Calculate(actor).ToString("F0"),
             };
-            GUIStyle ms = DSGUIStylePool.Label(_fontSize - 1, FontStyle.Bold, true, TextAnchor.MiddleCenter);
-            Vector2 msSize = ms.CalcSize(new GUIContent(metricText));
-            float badgeW = Mathf.Max(metricW * 0.72f, msSize.x + 18f);
-            float badgeH = top3 ? 26f : 21f;
-            Rect metricRect = new Rect(rowRect.xMax - padR - badgeW, y1 + (badgeSize - badgeH) / 2f, badgeW, badgeH);
-            Color metricFill = _sortMode == 2
-                ? (turbulence >= 70f ? new Color(0.72f, 0.24f, 0.22f, 0.88f)
-                    : turbulence >= 50f ? new Color(0.70f, 0.48f, 0.15f, 0.88f)
-                    : new Color(0.22f, 0.52f, 0.34f, 0.88f))
-                : new Color(0.58f, 0.44f, 0.11f, 0.92f);
-            Color metricColor = _sortMode == 2
-                ? (turbulence >= 70f ? new Color(1f, 0.9f, 0.9f, 1f)
-                    : turbulence >= 50f ? new Color(1f, 0.95f, 0.82f, 1f)
-                    : new Color(1f, 1f, 1f, 1f))
-                : new Color(1f, 0.97f, 0.86f, 1f);
-            DrawRoundRect(metricRect, 5f, metricFill, new Color(0f, 0f, 0f, 0.35f), 1f);
-            GUI.color = metricColor;
-            GUI.Label(metricRect, metricText, ms);
+            GUIStyle ms = DSGUIStylePool.Label(_fontSize, FontStyle.Normal, true, TextAnchor.MiddleRight);
+            GUI.color = DSUITheme.BodyText;
+            GUI.Label(new Rect(rowRect.xMax - padR - 80f, rowRect.y, 80f, rowH), metricText, ms);
             GUI.color = Color.white;
-
-            // ===== 第二行：境界色条 + 境界名 + 能量/失控次信息 =====
-            float y2 = rowRect.y + (top3 ? 45f : 30f);   // v0.27.54 给底部进度条留位
-            GUI.color = tierColor;
-            GUI.DrawTexture(new Rect(rowRect.x + padL + 2f, y2 + 3f, top3 ? 8f : 6f, top3 ? 10f : 8f), Texture2D.whiteTexture);
-            GUI.color = Color.white;
-            GUIStyle tierStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Normal);
-            GUI.color = tierColor;
-            GUI.Label(new Rect(rowRect.x + padL + 16f, y2, rowW * 0.40f, 16f), UILocalization.GetTierName(realmTier), tierStyle);
-            GUI.color = Color.white;
-
-            // v0.27.54 风云融合：第二行副信息改为"状态胶囊"（风云排行榜趋势胶囊同款形态：圆角小底+白字）
-            string sub = _sortMode == 0
-                ? (en ? "Energy " : UILocalization.Get("qi")) + qi.ToString("F0") + " · " + (en ? "Corr. " : UILocalization.Get("turbulence")) + turbulence.ToString("F0")
-                : _sortMode == 1
-                    ? (en ? "Power " : UILocalization.Get("codex_power")) + CombatPowerCalculator.Calculate(actor).ToString("F0")
-                    : (en ? "Turbulence " : UILocalization.Get("turbulence")) + turbulence.ToString("F0");
-            if (!string.IsNullOrEmpty(sub))
+        }
             {
                 GUIStyle subStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Bold, true, TextAnchor.MiddleCenter);
                 Vector2 subSize = subStyle.CalcSize(new GUIContent(sub));
@@ -454,22 +386,7 @@ namespace Code.UI
                 current.Use();
             }
 
-            // v0.27.54 风云融合：底部战力进度条（风云排行榜标志视觉——相对榜首归一占比，细圆角条不遮内容）
-            float ratio = maxMetric > 0f ? Mathf.Clamp(metric / maxMetric, 0.04f, 1f) : 0f;
-            float barH = 4f;
-            Rect barRect = new Rect(rowRect.x + padL + 2f, rowRect.yMax - barH - 2f, rowW - padL - padR - 4f, barH);
-            Color barFill = _sortMode == 0
-                ? new Color(0.86f, 0.66f, 0.16f, 0.9f)
-                : _sortMode == 1
-                    ? new Color(tierColor.r, tierColor.g, tierColor.b, 0.9f)
-                    : (turbulence >= 70f ? new Color(0.72f, 0.24f, 0.22f, 0.9f)
-                        : turbulence >= 50f ? new Color(0.70f, 0.48f, 0.15f, 0.9f)
-                        : new Color(0.22f, 0.52f, 0.34f, 0.9f));
-            DrawRoundRect(barRect, 2f, new Color(0.05f, 0.05f, 0.08f, 0.85f), new Color(0f, 0f, 0f, 0f), 0f);
-            Rect fillRect = new Rect(barRect.x, barRect.y, Mathf.Max(6f, barRect.width * ratio), barH);
-            DrawRoundRect(fillRect, 2f, barFill, new Color(0f, 0f, 0f, 0f), 0f);
-
-            GUILayout.Space(6f);
+            GUILayout.Space(2f);
         }
 
         /// <summary>v0.27.51：圆形名次徽章（金/银/铜专属彩徽 + 黑色描边 + 高光），4~10 名灰色小圆徽</summary>
