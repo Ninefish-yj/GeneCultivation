@@ -27,6 +27,33 @@ namespace Code.Combat.Fx
         /// <summary>给超能单位挂外表特效（幂等：已挂跳过；无超能跳过；非活体跳过）。
         /// v0.27.29：def 可为 null（修炼流高阶单位）——无超能原型时只挂背后法阵（境界色），
         /// 超能原型单位挂全套（浮光膜/脚下环/头顶星芒/流派色法阵）。</summary>
+        private static float _nextSweep;
+
+        /// <summary>v0.28.93：自愈式补挂——每 1.5 秒扫一遍存活单位，11 阶+ 没有法阵的立刻补上。
+        /// 之前只靠 CombatBrain 的路径触发，任何一次调用链断掉就"连登神都没有法阵"。</summary>
+        public static void EnsureForAllHighTier(float pNow)
+        {
+            try
+            {
+                if (pNow < _nextSweep) return;
+                _nextSweep = pNow + 1.5f;
+                if (World.world == null || World.world.units == null) return;
+                var alive = World.world.units.units_only_alive;
+                if (alive == null) return;
+
+                int guard = 0;
+                foreach (var a in alive)
+                {
+                    if (guard++ > 400) break;                 // 单次上限，避免大世界卡顿
+                    if (a == null || !a.isAlive()) continue;
+                    int tier = Code.Data.CultivationData.GetRealmTier(a);
+                    if (tier < 11) continue;
+                    if (_attached != null && _attached.ContainsKey(a)) continue;
+                    EnsureAura(a, null);
+                }
+            }
+            catch (System.Exception) { }
+        }
         public static void EnsureAura(Actor actor, PrototypeDef def)
         {
             if (actor == null || !actor.isAlive()) return;

@@ -56,6 +56,10 @@ namespace Code.Combat.Fx
                     : Mathf.Min(elapsed, 0.05f) * CombatFxCinema.Rate;
                 CombatFxCore.Update(dt, CombatFxCinema.Dt);
                 CombatFxDirector.Tick();
+                // v0.28.93：碰撞分离 / 交手节奏 / 常驻法阵自愈，都挂在这里驱动（此前调用链缺失）
+                try { Code.Combat.CombatBalance.StepSkirmish(dt); } catch (System.Exception) { }
+                try { Code.Combat.CombatBalance.StepSeparation(UnityEngine.Time.realtimeSinceStartup); } catch (System.Exception) { }
+                try { Code.Combat.Fx.CombatAuraFx.EnsureForAllHighTier(UnityEngine.Time.realtimeSinceStartup); } catch (System.Exception) { }
                 Code.Combat.Moves.CombatMovePose.Tick(dt);      // v0.21.5 招式动作姿态衰减
                 Code.Combat.Moves.CombatImpactPose.Tick(dt);    // v0.21.11 受击反应姿态衰减
                 Code.Realm.Prototype.SummonEngine.Tick(dt);   // v0.18.99 召唤物生命周期（与演出同节奏）

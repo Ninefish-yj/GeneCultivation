@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.92**
+- 当前版本：**v0.28.93**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,36 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.93（2026-11-05）— 常驻法阵消失的真因：驱动调用链根本没接上
+
+**根因**
+我前几版加的"碰撞分离 / 交手节奏"是写在**另一个路径**里的，而 `CombatFxFramePatch` 的帧循环只有：
+
+```csharp
+CombatFxCore.Update(dt, ...);
+CombatFxDirector.Tick();
+CombatMovePose.Tick(dt);
+...
+```
+
+**没有** `StepSeparation`、没有 `StepSkirmish`、也没有常驻法阵的补挂调用。
+也就是说：分离与后撤位移**从未被驱动**（写了但没跑），而常驻法阵只靠 `CombatBrain` 里那条路径触发——一旦那条路径在某些情况下不成立（例如原型为 null、或该单位没被战斗 AI 纳入），就"连登神都没有法阵"。
+
+**修复**
+在帧循环里补上三行驱动：
+```csharp
+try { CombatBalance.StepSkirmish(dt); } catch {}
+try { CombatBalance.StepSeparation(Time.realtimeSinceStartup); } catch {}
+try { CombatAuraFx.EnsureForAllHighTier(Time.realtimeSinceStartup); } catch {}
+```
+
+**同时新增自愈式法阵补挂** `CombatAuraFx.EnsureForAllHighTier`
+- 每 1.5 秒扫一遍存活单位，单次最多 400 个单位
+- **11 阶以上**且当前未挂法阵的，直接补挂
+- 不再依赖 `CombatBrain` 是否把该单位纳入决策
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.92（2026-11-05）— 交手节奏：贴近 → 挥击 → 弹开 → 再贴近
 
 **之前为什么没有"来回"**
