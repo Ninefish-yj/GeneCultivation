@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.88**
+- 当前版本：**v0.28.89**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,21 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.89（2026-11-05）— 陨石造陆接入维度打击（13 阶）
+
+**接入点**：`ds_ability_dimensional_strike`（13 阶·维度打击）
+
+施放时在落点（施法者位置）执行 `CombatFx.MeteorFill`：
+1. 先用原版陨石的 `TerraformOptions` 打一发冲击 → 坑 + 火 + 烟
+2. 立刻把冲击圈（半径 `3 + 阶/2`，13 阶约 9 格）内的**液体/深坑**抬成陆地
+
+所以 13 阶的维度打击现在是"先砸穿、再把砸出来的坑抬成可居陆地"——破坏与造陆同一落点、同一半径。
+
+**顺手修正**
+- 我前两次插入时括号位置错了（编译失败），已清理；最终调用点位于 `else if` 分支内部，参数用 `actor.current_position`
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.88（2026-11-05）— 陨石本身不造陆，但可以"砸出陆地"
 
 **先回答：原版陨石砸地不会造陆**

@@ -663,8 +663,9 @@ namespace Code.Realm
                         Code.Core.DSDebug.Verbose($"[GeneCultivation] {ability.Name} 神罚，命中{punished}个敌人");
                     }
                     else if (ability.Id == "ds_ability_dimensional_strike")
-                    {
-                        // 维度打击：DSSkillEffectManager 已播程序化棱晶雷光特效，此处仅中范围AOE伤害
+                {
+                    // v0.28.89：维度打击落点 = 陨石造陆（先砸坑，再把坑抬成陆地）
+                    try { Code.Combat.Fx.CombatFx.MeteorFill(actor.current_position, CultivationData.GetRealmTier(actor), actor); } catch (System.Exception) { }
                         // v0.21.46 移除原版地震灾难(spawnSmallEarthquake)
                         BigSceneFx(actor, 22f);   // v0.27.29 维度打击大场面：冲击波+慢动作+震屏
 
