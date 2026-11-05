@@ -29,15 +29,19 @@ namespace Code.Realm
         // 前缀称号（基因称号）解锁门槛：高境界（8阶起）
         public const int TITLE_UNLOCK_TIER = 8;
 
-        /// <summary>称号后缀池：词干 × 后缀组合（中文 30 种 / 英文 30 种）</summary>
+        /// <summary>称号后缀池：词干 × 后缀组合（中文 40 种 / 英文 40 种）。严肃史诗为主，掺少量古典狂狷之士调剂。</summary>
         private static readonly string[] _titleSuffixPool = new[]
         {
-            "宗师", "尊者", "大能", "行者", "掌控者", "超能者", "先驱者", "引路人", "守夜人", "百晓生", "弄潮儿", "独行侠", "先知", "传人", "奇人", "神", "仙", "圣", "王", "皇", "帝", "尊", "灵", "魔", "侠", "手", "眼", "心", "魂", "祖"
+            "宗师", "尊者", "大能", "行者", "掌控者", "超能者", "先驱者", "引路人", "守夜人", "百晓生", "弄潮儿", "独行侠", "先知", "传人", "奇人", "神", "仙", "圣", "王", "皇", "帝", "尊", "灵", "魔", "侠", "手", "眼", "心", "魂", "祖",
+            // v0.33.5：非严肃称号（古典狂狷之士，与史诗基调不违和）
+            "怪客", "逸士", "散人", "狂徒", "醉客", "痴人", "隐士", "游侠", "浪子", "狂生"
         };
 
         private static readonly string[] _titleSuffixPoolEn = new[]
         {
-            "Grandmaster", "Sage", "Powerhouse", "Walker", "Controller", "Awakened", "Pioneer", "Guide", "Nightwatch", "Knower", "Riser", "LoneWolf", "Seer", "Heir", "Prodigy", "God", "Immortal", "Saint", "King", "Emperor", "Sovereign", "Venerable", "Spirit", "Demon", "Hero", "Hand", "Eye", "Heart", "Soul", "Ancestor"
+            "Grandmaster", "Sage", "Powerhouse", "Walker", "Controller", "Awakened", "Pioneer", "Guide", "Nightwatch", "Knower", "Riser", "LoneWolf", "Seer", "Heir", "Prodigy", "God", "Immortal", "Saint", "King", "Emperor", "Sovereign", "Venerable", "Spirit", "Demon", "Hero", "Hand", "Eye", "Heart", "Soul", "Ancestor",
+            // v0.33.5: non-serious titles (eccentric wanderers, epic tone preserved)
+            "Oddity", "Hermit", "Wanderer", "Madman", "Drunkard", "Fool", "Recluse", "Ranger", "Rogue", "Zealot"
         };
         // v0.26.27：称号词干表按现役 35 原素基因重建（本质 22 + 本源 1 + 机制 12）。
         // 旧表是 56 基因时代的 id（gene_muscle_growth 等），v0.26.0 后 GetById 一律返回 null，
