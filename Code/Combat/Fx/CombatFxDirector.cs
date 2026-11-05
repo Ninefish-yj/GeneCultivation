@@ -89,7 +89,7 @@ namespace Code.Combat.Fx
                 {
                     string elId = ElementTraceFx.ElementId(actor);
                     // v0.28.38：地面先铺该原素的"血脉纹路"（纯线稿，Ground 层，不叠火焰）
-                    try { ElementSigilFx.Show(pos, elId, c, tier, 1.0f); } catch (System.Exception) { }
+                    try { if (tier >= CombatFx.DomainUnlockTier) ElementSigilFx.Show(pos, elId, c, tier, 1.0f); } catch (System.Exception) { }   // v0.28.80：场域 6 阶才开
                     // 元素爆点缩到主体内，避免遮挡
                     CombatFxManga.ElementBurst(pos, c, tier, elId);
                     if (tier >= 12) CombatFxManga.Beam(pos, c, tier);

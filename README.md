@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.79**
+- 当前版本：**v0.28.80**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,32 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.80（2026-11-05）— 统一"什么阶位有什么特效"
+
+**之前的实情（回答"特效是什么阶位有的"）**
+- 没有全局最低阶门槛：**1 阶起就有**命中特效（爆点 + 火星）
+- 各层按阶位解锁，但 `SpellBurst` 里的地面纹路**漏了门槛**：1 阶放技能也会铺纹路
+
+**现在统一后的表**
+
+| 阶 | 命中/技能会出现的层 |
+|---|---|
+| 1 | 爆点 + 火星（1 层环） |
+| 2 | + 地面纹路（元素） |
+| 3 | + 强调记号 |
+| 5 | 环加到 2 层 |
+| **6** | + 网点底纹；**场域法阵（6 阶解锁）** |
+| **8** | + 碎裂 |
+| **10** | + 白闪 + 集中线 |
+| **11** | + 光束 |
+| **12** | + 碎片风暴 |
+| **13** | 全叠（含 24 辐/24 符文带场域） |
+
+- 地形破坏：**1 阶就有**（0.9 格焦痕），随阶位递增到 13 阶 6.0 格
+- 本版修复：`SpellBurst` 的地面纹路补上 `tier >= 6` 门槛，与"场域 6 阶才开"一致
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.79（2026-11-05）— 修"单位实体与贴图偏移"（换种族后的体型/飞行状态）
 
 **原因**
