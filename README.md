@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.86**
+- 当前版本：**v0.28.87**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,33 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.87（2026-11-05）— 大范围造陆 + 改名 + 借用原版天灾
+
+**① 造陆之前为什么"没成功"**
+- 判据只认 `liquid` 与含 "pit" 的地块，且**半径固定 4 格**，一次只把脚下一小圈水坑填平
+- 你在海边/深海放技能时，深水（`ocean`/`deep`）**不在判据里** → 完全不变
+
+**现在的实现**
+- 判据扩到 `liquid` / `pit` / `ocean` / `deep`
+- **半径随阶位**：11 阶 8 格、12 阶 11 格、13 阶 14 格（不是固定 4）
+- 逐格 `MapAction.terraformMain(tile, land, true)` + 清植被
+- 成功后铺一圈地面纹路（`SigilDomain`，土色），不再静默
+- 冷却 40 → **30 年**、消耗 400 → **300**，便于连续造陆
+
+**② 改名**
+| 之前 | 现在 |
+|---|---|
+| 造陆·奇点重塑 / Land Reshape | **辟壤·沧海成陆 / Terraforming: Sea into Land** |
+| 描述含"水面与岩浆" | 描述明确"海面、深坑与岩浆"，并写明 8~14 格范围 |
+
+**③ 借用原版天灾做演出**
+- 新增 `CombatFx.VanillaDisaster(pos, tier, element)`
+  - 雷/光系，或 11 阶+ 的终极技：调用原版 `MapBox.spawnLightningBig/Medium`
+  - 12 阶+ 用 Big（0.9 强度），11 阶用 Medium
+- 终极技在碎片风暴后 0.15s 追加一次天灾闪电 → 不再是"纯贴图"
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.86（2026-11-05）— 回答"复杂特效是不是没了"：是，被我精简掉了一部分，现已可选恢复
 
 **如实说明：这几版我确实削弱了表现层次**

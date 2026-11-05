@@ -180,12 +180,12 @@ namespace Code.Realm
             {
                 RequiredTier = 11,
                 Id = "ds_ability_reshape_land",
-                Name = "造陆·奇点重塑",
-                NameEn = "Land Reshape",
-                Description = "以超能重塑脚下土地：把周围的水面与岩浆抬成陆地（消耗超能能量）",
-                DescriptionEn = "Reshape land around you: raise water and lava into solid ground at the cost of esper energy.",
-                Cooldown = 40f,
-                EnergyCost = 400f,
+                Name = "辟壤·沧海成陆",
+                NameEn = "Terraforming: Sea into Land",
+                Description = "以超能重塑大地：把周围的海面、深坑与岩浆抬成可居陆地，范围随境界扩大（11 阶约 8 格，13 阶约 14 格）",
+                DescriptionEn = "Reshape the land: raise sea, pits and lava around you into solid ground. Radius grows with tier (about 8 tiles at tier 11, 14 at tier 13).",
+                Cooldown = 30f,
+                EnergyCost = 300f,
                 Type = AbilityType.Utility
             });
         DSDebug.Verbose("境界专属技能初始化完成，共" + _abilitiesById.Count + "个技能");
@@ -471,6 +471,8 @@ namespace Code.Realm
         }
 
         /// <summary>v0.27.30 任意坐标版造陆：把 pos 周围 radius 格内的液体/岩浆/坑抬成陆地（天地异象/陨石落点复用）。</summary>
+        /// <summary>v0.28.87：大范围造陆——半径按阶位给（不再是固定 4 格的小水坑），
+        /// 逐格把液体/深坑 terraform 成陆地，先铺水面再压土，避免"只改了一格"的观感。</summary>
         public static void ReshapeLandAt(Vector2 pos, int radius)
         {
             try
@@ -478,8 +480,7 @@ namespace Code.Realm
                 if (World.world == null) return;
                 TileType land = Code.Dimension.DimensionWorldManager.ResolveLandTileForAbility();
                 if (land == null) return;
-                int cx = (int)pos.x;
-                int cy = (int)pos.y;
+                int cx = (int)pos.x, cy = (int)pos.y;
                 int changed = 0;
                 for (int dy = -radius; dy <= radius; dy++)
                 {
@@ -487,11 +488,11 @@ namespace Code.Realm
                     {
                         if (dx * dx + dy * dy > radius * radius) continue;
                         WorldTile tile = World.world.GetTileSimple(cx + dx, cy + dy);
-                        if (tile == null) continue;
+                        if (tile == null || tile.Type == null) continue;
                         try
                         {
-                            bool liquidish = tile.Type != null && tile.Type.liquid;
-                            bool tooLow = tile.Type != null && tile.Type.id != null && tile.Type.id.Contains("pit");
+                            bool liquidish = tile.Type.liquid;
+                            bool tooLow = tile.Type.id != null && (tile.Type.id.Contains("pit") || tile.Type.id.Contains("ocean") || tile.Type.id.Contains("deep"));
                             if (!liquidish && !tooLow) continue;
                             MapAction.terraformMain(tile, land, true);
                             if (tile.top_type != null) MapAction.removeGreens(tile);
@@ -500,9 +501,10 @@ namespace Code.Realm
                         catch (Exception) { }
                     }
                 }
-                if (changed > 0)
+                if (changed > 0 && Code.Core.GeneCultivationConfig.EnableRichFx)
                 {
-                    // v0.27.3：造陆是隐藏效果，不播报
+                    // 大面积成陆的演出：地面纹路 + 缓升尘光（不播报）
+                    try { Code.Combat.Fx.CombatFx.SigilDomain(pos, "earth", new Color(0.85f, 0.72f, 0.45f), 12, radius * 1.1f, 1.6f); } catch (Exception) { }
                 }
             }
             catch (Exception e) { Code.Core.DSDebug.Verbose("[造陆] 失败: " + e.Message); }

@@ -164,6 +164,21 @@ namespace Code.Combat.Fx
             }
             catch (System.Exception) { }
         }
+        /// <summary>v0.28.87：借用原版天灾做演出（目前接闪电；雷系/11 阶+ 的终极技调用）</summary>
+        public static void VanillaDisaster(Vector2 pPos, int pTier, string pElement)
+        {
+            try
+            {
+                if (World.world == null) return;
+                bool thunder = pElement == "thunder" || pElement == "light";
+                if (!thunder && pTier < 11) return;   // 非雷系只在 11 阶+ 借用
+                WorldTile tile = World.world.GetTileSimple((int)pPos.x, (int)pPos.y);
+                if (tile == null) return;
+                if (pTier >= 12) MapBox.spawnLightningBig(tile, 0.9f);
+                else MapBox.spawnLightningMedium(tile, 0.7f);
+            }
+            catch (System.Exception) { }
+        }
         /// <summary>原素碎裂（替代共用 MangaShatter）</summary>
         public static void Shatter(Vector2 pPos, Color pColor, int pTier, string pElement, float pRadius)
         {
