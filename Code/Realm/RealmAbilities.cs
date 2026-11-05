@@ -517,7 +517,23 @@ namespace Code.Realm
             // 战斗表现层（v0.18.47）：技能释放演出——中心光斑/命中星/火花/音效，高境界追加轻击停
             try
             {
-                Code.Combat.Fx.CombatFxDirector.SpellBurst(actor, actor.current_position, tier);
+                // v0.28.68：按能力职能分派特效（治疗/护盾/召唤/领域/位移不再放爆炸）
+                Code.Combat.Fx.CombatFx.Role fxRole = Code.Combat.Fx.CombatFx.Role.Attack;
+                try
+                {
+                    string fid = ability.Id ?? "";
+                    if (fid.Contains("heal") || fid.Contains("regen") || fid.Contains("restore")) fxRole = Code.Combat.Fx.CombatFx.Role.Heal;
+                    else if (fid.Contains("buff") || fid.Contains("boost") || fid.Contains("haste") || fid.Contains("enchant")) fxRole = Code.Combat.Fx.CombatFx.Role.Buff;
+                    else if (fid.Contains("shield") || fid.Contains("guard") || fid.Contains("barrier") || fid.Contains("armor")) fxRole = Code.Combat.Fx.CombatFx.Role.Shield;
+                    else if (fid.Contains("summon") || fid.Contains("call") || fid.Contains("spawn")) fxRole = Code.Combat.Fx.CombatFx.Role.Summon;
+                    else if (fid.Contains("domain") || fid.Contains("field") || fid.Contains("aura")) fxRole = Code.Combat.Fx.CombatFx.Role.Domain;
+                    else if (fid.Contains("dash") || fid.Contains("blink") || fid.Contains("teleport") || fid.Contains("step")) fxRole = Code.Combat.Fx.CombatFx.Role.Mobility;
+                }
+                catch (System.Exception) { }
+                if (fxRole == Code.Combat.Fx.CombatFx.Role.Attack)
+                    Code.Combat.Fx.CombatFxDirector.SpellBurst(actor, actor.current_position, tier);
+                else
+                    Code.Combat.Fx.CombatFx.PlayForRole(fxRole, actor.current_position, Code.Combat.Fx.ElementTraceFx.ColorFor(actor, Color.white), tier, Code.Combat.Fx.ElementTraceFx.PrimaryElement(actor));
             }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 技能释放演出失败: " + dsEx.Message); }
 

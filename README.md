@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.67**
+- 当前版本：**v0.28.68**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,31 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.68（2026-11-05）— 按能力职能过滤特效 + 编排层收口
+
+**① 特效场景与模组设定不一致（核心改动）**
+新增 `CombatFx.Role` 与 `CombatFx.PlayForRole`，按**能力职能**决定允许出现什么：
+
+| 职能 | 允许 | 禁止 |
+|---|---|---|
+| **攻击** | 爆点 / 环 / 碎裂 / 集中线 / 白闪 | — |
+| **治疗** | 柔光上升 + 低频环 | 碎裂、白闪、集中线 |
+| **增益** | 同治疗（色彩按原素） | 同上 |
+| **护盾** | 双环波纹护壳（`Behind` 层） | 爆点、碎裂 |
+| **召唤** | 地面纹路 + 缓升粒子 | 集中线、碎裂、白闪 |
+| **领域** | 同上（半径更大） | 同上 |
+| **位移** | 集中线 + 小环 | 爆点、碎裂 |
+
+- `RealmAbilities` 在施法演出处按 `ability.Id` 关键字判定职能（heal/regen/restore、buff/haste/enchant、shield/guard/barrier、summon/call、domain/field/aura、dash/blink/teleport）
+- 非攻击职能**不再调用** `SpellBurst`（那套是大招编排），改走 `PlayForRole`
+
+**② 编排层收口（旧调用改转发）**
+- `CombatFxDirector` 与 `CombatMoveDirector` 里所有 `FxChoreography.Play(...)` 已替换为 `CombatFx.Play(...)`
+- 现在对外只有 `CombatFx.Play / PlayForRole / Shatter / Focus / Halftone / Sigil` 六个入口
+- 仍未转发的只有 `PrototypeEffectEngine` 与 `CombatFxManga` 内部的底层 `Spawn`（它们是图元层，不是编排层，后续再收）
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.66/67（2026-11-05）— 那两个"下一版"补做 + 虫族同质化对策
 
 **① 大招的碎裂/网点/集中线按原素分化（v0.28.66）**

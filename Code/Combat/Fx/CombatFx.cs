@@ -17,6 +17,87 @@ namespace Code.Combat.Fx
             FxChoreography.Play(pForm, pPos, pColor, pTier, pElement);
         }
 
+        /// <summary>能力职能（v0.28.68）：决定"这套特效该不该出现"</summary>
+        public enum Role { Attack, Heal, Buff, Shield, Summon, Domain, Mobility }
+
+        /// <summary>按职能分派特效——治疗/护盾/召唤/位移不再放爆炸、碎裂、白闪</summary>
+        public static void PlayForRole(Role pRole, Vector2 pPos, Color pColor, int pTier, string pElement)
+        {
+            try
+            {
+                switch (pRole)
+                {
+                    case Role.Heal:
+                    case Role.Buff:
+                        {
+                            // 柔光上升 + 低频环，无碎裂无白闪
+                            var ring = CombatFxCore.Spawn(ElementFxArt.Ring(pElement), pPos, 1f / 96f, 0.7f, FxLayer.Ground, 30);
+                            if (ring != null)
+                            {
+                                ring.Sized(0.6f, 1.4f);
+                                ring.Color(new Color(pColor.r, pColor.g, pColor.b, 0.55f), new Color(pColor.r, pColor.g, pColor.b, 0f));
+                            }
+                            int n = 3 + pTier / 2;
+                            for (int i = 0; i < n; i++)
+                            {
+                                float ox = UnityEngine.Random.Range(-0.8f, 0.8f);
+                                var m = CombatFxCore.Spawn(ElementFxArt.Sparks(pElement)[i % 3],
+                                    pPos + new Vector2(ox, -0.2f), 1f / 32f, 0.9f, FxLayer.Top, 18);
+                                if (m == null) continue;
+                                m.Sized(0.16f, 0.05f);
+                                m.Color(new Color(pColor.r, pColor.g, pColor.b, 0.85f), new Color(pColor.r, pColor.g, pColor.b, 0f));
+                                m.Moving(new Vector2(0f, 1.1f), 0f, 1.2f, 0f);
+                            }
+                            break;
+                        }
+                    case Role.Shield:
+                        {
+                            // 波纹护壳：只允许环，不允许爆点
+                            for (int i = 0; i < 2; i++)
+                            {
+                                var r = CombatFxCore.Spawn(ElementFxArt.Ring(pElement), pPos, 1f / 96f, 0.5f + i * 0.15f, FxLayer.Behind, 24 - i);
+                                if (r == null) continue;
+                                r.Sized(0.8f + i * 0.3f, 1.2f + i * 0.4f);
+                                r.Color(new Color(pColor.r, pColor.g, pColor.b, 0.5f), new Color(pColor.r, pColor.g, pColor.b, 0f));
+                            }
+                            break;
+                        }
+                    case Role.Summon:
+                    case Role.Domain:
+                        {
+                            // 地面纹路 + 缓升粒子；禁止集中线/碎裂
+                            Sigil(pPos, pElement, pColor, pTier, 1.1f);
+                            int n = 4 + pTier;
+                            for (int i = 0; i < n; i++)
+                            {
+                                float ang = Mathf.PI * 2f / n * i;
+                                Vector2 sp = pPos + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * (1.2f + pTier * 0.05f);
+                                var m = CombatFxCore.Spawn(ElementFxArt.Sparks(pElement)[i % 3], sp, 1f / 32f, 0.85f, FxLayer.Over, 16);
+                                if (m == null) continue;
+                                m.Sized(0.14f, 0.04f);
+                                m.Color(new Color(pColor.r, pColor.g, pColor.b, 0.8f), new Color(pColor.r, pColor.g, pColor.b, 0f));
+                                m.Moving(new Vector2(0f, 0.8f), 0f, 1f, 0f);
+                            }
+                            break;
+                        }
+                    case Role.Mobility:
+                        {
+                            Focus(pPos, pColor, pTier, pElement, 1.2f);
+                            var dashRing = CombatFxCore.Spawn(ElementFxArt.Ring(pElement), pPos, 1f / 96f, 0.3f, FxLayer.Ground, 22);
+                            if (dashRing != null)
+                            {
+                                dashRing.Sized(0.5f, 0.9f);
+                                dashRing.Color(new Color(pColor.r, pColor.g, pColor.b, 0.4f), new Color(pColor.r, pColor.g, pColor.b, 0f));
+                            }
+                            break;
+                        }
+                    default:
+                        Play(FxForm.Heavy, pPos, pColor, pTier, pElement);
+                        break;
+                }
+            }
+            catch (System.Exception) { }
+        }
         /// <summary>原素碎裂（替代共用 MangaShatter）</summary>
         public static void Shatter(Vector2 pPos, Color pColor, int pTier, string pElement, float pRadius)
         {
