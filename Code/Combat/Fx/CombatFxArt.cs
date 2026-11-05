@@ -419,7 +419,8 @@ namespace Code.Combat.Fx
             }
             tex.SetPixels32(px);
             tex.Apply(false, false);
-            return Sprite.Create(tex, new Rect(0f, 0f, w, h), new Vector2(0.5f, 0.5f), 100f);
+            // v0.29.3：必须用 FullRect —— Tight 网格会裁剪透明边，配合旋转就出现"只剩四分之一"的残缺图元
+            return Sprite.Create(tex, new Rect(0f, 0f, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
         }
 
         // ---------------------------------------------------------- 图元 --
@@ -2732,7 +2733,7 @@ namespace Code.Combat.Fx
             }
             tex.SetPixels32(px);
             tex.Apply(false, false);
-            return Sprite.Create(tex, new Rect(0f, 0f, S, S), new Vector2(0.5f, 0.5f), 100f);
+            return Sprite.Create(tex, new Rect(0f, 0f, S, S), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
         }
 
         /// <summary>确定性 0..1 哈希（x,y,帧,seed → 抖动阈值，同一超能帧序列可复现）。</summary>
@@ -2804,7 +2805,7 @@ namespace Code.Combat.Fx
             }
             dst.SetPixels32(px);
             dst.Apply(false, false);
-            return Sprite.Create(dst, new Rect(0f, 0f, w, h), new Vector2(0.5f, 0.5f), 100f);
+            return Sprite.Create(dst, new Rect(0f, 0f, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
         }
     }
 }

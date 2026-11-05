@@ -180,7 +180,7 @@ namespace Code.Combat.Fx
                 }
             }
             tex.Apply();
-            return Sprite.Create(tex, new Rect(0, 0, s, s), new Vector2(0.5f, 0.5f), 100f);
+            return Sprite.Create(tex, new Rect(0, 0, s, s), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
         }
 
         /// <summary>头顶菱形标记：16px（static 生成一次并缓存）。</summary>
@@ -201,7 +201,7 @@ namespace Code.Combat.Fx
                 }
             }
             tex.Apply();
-            return Sprite.Create(tex, new Rect(0, 0, s, s), new Vector2(0.5f, 0.5f), 100f);
+            return Sprite.Create(tex, new Rect(0, 0, s, s), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
         }
     }
 }

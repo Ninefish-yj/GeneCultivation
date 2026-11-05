@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.29.2**
+- 当前版本：**v0.29.3**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,27 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.29.3（2026-11-05）— 修"图元只剩四分之一"
+
+**根因**
+`Sprite.Create(tex, rect, pivot, 100f)` **没指定网格类型**，Unity 默认用 `SpriteMeshType.Tight`：
+Tight 会按不透明像素生成网格并**裁掉透明边**，pivot 又仍按整张矩形计算 ——
+对带旋转的圆弧/裂纹/星形，就表现为"只剩一角/四分之一"。
+
+**修复**
+所有生成贴图的地方统一显式指定 **`SpriteMeshType.FullRect`**：
+
+| 文件 | 处理 |
+|---|---|
+| `CombatFxArt.cs` | 4 处全部 FullRect |
+| `CombatFxGlyphs.cs` | 2 处 |
+| `CombatSpotlight.cs` | 2 处 |
+| `ElementFxArt.cs` / `ElementSigilFx.cs` | 早已是 FullRect |
+
+这样透明边保留、pivot 居中、旋转不再缺角。
+
+- dotnet build：0 错误（一次）
+
 ### v0.29.2（2026-11-05）— 所有图元统一换成"带明暗"的精细化版本
 
 **之前的问题**

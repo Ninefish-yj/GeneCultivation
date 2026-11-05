@@ -91,7 +91,7 @@ namespace Code.Combat.Fx
             }
             tex.SetPixels32(px);
             tex.Apply(false, false);
-            return Sprite.Create(tex, new Rect(0f, 0f, SIZE, SIZE), new Vector2(0.5f, 0.5f), 100f);
+            return Sprite.Create(tex, new Rect(0f, 0f, SIZE, SIZE), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
         }
 
         // ---------------------------------------------------------- 基元 --
@@ -439,7 +439,7 @@ namespace Code.Combat.Fx
             }
             tex.SetPixels32(px);
             tex.Apply(false, false);
-            return Sprite.Create(tex, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f);
+            return Sprite.Create(tex, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
         }
 
         /// <summary>战神法阵：十二芒星 + 符文环 + 火焰纹（华丽主图案，金红染色）。</summary>
