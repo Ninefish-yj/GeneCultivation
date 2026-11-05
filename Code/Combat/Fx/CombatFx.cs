@@ -84,6 +84,7 @@ namespace Code.Combat.Fx
                     case Role.Mobility:
                         {
                             Focus(pPos, pColor, pTier, pElement, 1.2f);
+                            try { CombatFxManga.Poof(pPos, pColor); } catch (System.Exception) { }   // v0.28.96：接上原本没被调用的 Poof
                             var dashRing = CombatFxCore.Spawn(ElementFxArt.Ring(pElement), pPos, 1f / 96f, 0.3f, FxLayer.Ground, 22);
                             if (dashRing != null)
                             {

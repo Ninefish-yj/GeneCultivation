@@ -142,7 +142,7 @@ namespace Code.Disaster
                     Code.Combat.Fx.FxLayer.Over, 8);
                 if (vortex != null)
                 {
-                    vortex.Sized(scale * 2.2f, scale * 3.6f);
+                    vortex.Sized(scale * 4.6f, scale * 7.4f);   // v0.28.95：空间裂缝放大（之前太小看不见）
                     vortex.Spin = 260f;
                     vortex.Color(new Color(0.05f, 0f, 0.1f, 0.95f), new Color(0.35f, 0.1f, 0.55f, 0.6f), new Color(0f, 0f, 0f, 0f));
                     vortex.Fps = 12f;
@@ -157,7 +157,7 @@ namespace Code.Disaster
                     1f / 31f, 1.5f, Code.Combat.Fx.FxLayer.Over, 10);
                 if (plume != null)
                 {
-                    plume.Sized(scale * 0.55f, scale * 0.16f);
+                    plume.Sized(scale * 1.2f, scale * 0.35f);
                     plume.Moving(new Vector2((UnityEngine.Random.value - 0.5f) * 1.4f, 2.6f * scale), 0f, 0.6f, 0f);
                     plume.Color(new Color(0.25f, 0.05f, 0.4f, 0.85f), new Color(0.05f, 0f, 0.1f, 0f));
                     plume.Spin = (UnityEngine.Random.value - 0.5f) * 120f;

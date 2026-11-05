@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.94**
+- 当前版本：**v0.28.96**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,33 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.95/96（2026-11-05）— 尺寸上限按图层放宽 + 空间裂缝放大 + 接上没被调用的特效
+
+**① 特效太小 / 被截断**
+根因是我 v0.28.60 加的**全局尺寸钳制**：`MaxWorldTiles = 5`（丰富模式 8）对**所有图层**一视同仁。
+- 空间裂缝、屏幕级特效本来要 10~40 格 → 被压到 5~8 格，看起来"又小又被截断"
+- 修复：改为**按图层给上限**，并且可以被单个粒子覆盖
+  | 图层 | 上限 |
+  |---|---|
+  | Ground | 12 格 |
+  | Behind | 16 格 |
+  | Over / Top | 20 格 |
+  | Cine（屏幕级） | **80 格** |
+
+**② 空间裂缝太小**
+`DisasterManager` 里裂缝漩涡 `Sized(scale*2.2, scale*3.6)` → 改为 **`scale*4.6 ~ scale*7.4`**（放大一倍多），
+喷涌柱 `0.55→1.2`。配合新上限，虚空裂缝现在有"撕开"的存在感。
+
+**③ 死代码：你指出的几个确实没被调用，已接上**
+| 未被调用的实现 | 现在挂到哪 |
+|---|---|
+| `ElementTraceFx.OnHit`（原素溅射/拖影，**0 处调用**） | `HitImpact` 命中时同时触发 |
+| `CombatFxManga.Poof`（位移烟团，**仅定义**） | `PlayForRole(Mobility)` 位移演出 |
+
+其余统计：`Shatter`/`Sparkle`/`Emphasis`/`ImpactFrame`/`SpeedLines`/`Afterimage`/`Swoosh`/`VanillaDisaster`/`MeteorFill`/`ShowDomain` 均已有调用点。
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.94（2026-11-05）— 特效飘空 / 突破动画不可见 / 自己把自己击飞
 
 **① 攻击特效在天上**

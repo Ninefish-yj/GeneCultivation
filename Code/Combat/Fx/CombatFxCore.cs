@@ -68,6 +68,8 @@ namespace Code.Combat.Fx
         public Actor FollowActor;
         public Vector2 FollowOffset;
         public float Px = 0.1f;
+        /// <summary>v0.28.95：该粒子允许的最大世界直径（格）；-1 按图层默认（地表12/单位层16/顶层20/电影层80）</summary>
+        public float MaxTiles = -1f;
         internal bool Alive;
 
         internal readonly Sprite[] One = new Sprite[1];
@@ -259,6 +261,7 @@ namespace Code.Combat.Fx
             p.FaceVel = false;
             p.Snap = false;
             p.Cine = layer == FxLayer.Cine;
+            p.MaxTiles = layer == FxLayer.Ground ? 12f : (layer == FxLayer.Cine ? 80f : (layer == FxLayer.Behind ? 16f : 20f));
             p.Px = px;
             p.Alive = true;
             // v0.18.72：素材宽高比（取首帧像素 rect，无需 bounds 开销）
@@ -324,6 +327,7 @@ namespace Code.Combat.Fx
             p.FaceVel = false;
             p.Snap = false;
             p.Cine = layer == FxLayer.Cine;
+            p.MaxTiles = layer == FxLayer.Ground ? 12f : (layer == FxLayer.Cine ? 80f : (layer == FxLayer.Behind ? 16f : 20f));
             p.Px = px;
             p.Alive = true;
             // v0.18.72：素材宽高比（取 sprite 像素 rect，无需 bounds 开销）
@@ -476,7 +480,8 @@ namespace Code.Combat.Fx
                 // v0.28.60：单个粒子世界直径上限（默认 5 格）——防止任何图元因 px 误设被放大成整屏贴图
                 float texW = 100f;
                 if (p.Frames != null && p.Frames.Length > 0 && p.Frames[0] != null) texW = Mathf.Max(1f, p.Frames[0].rect.width);
-                float maxSx = (MaxWorldTiles * 100f) / texW;
+                float cap = p.MaxTiles > 0f ? p.MaxTiles : MaxWorldTiles;
+                float maxSx = (cap * 100f) / texW;
                 if (sx > maxSx) sx = maxSx;
                 p.Tr.localScale = new Vector3(sx, sx * (p.YRatio / Mathf.Max(0.0001f, p.Aspect)), 1f);
                 if (p.FaceVel && p.Vel.sqrMagnitude > 0.0001f)

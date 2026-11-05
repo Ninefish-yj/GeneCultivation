@@ -182,7 +182,12 @@ namespace Code.Combat.Fx
                 try
                 {
                     Actor atk = victim != null ? victim.attack_target as Actor : null;
-                    if (atk != null && atk != victim) Code.Combat.CombatBalance.SkirmishPulse(atk, victim, damage >= 800f ? 0.6f : 0.4f);
+                    if (atk != null && atk != victim)
+                    {
+                        Code.Combat.CombatBalance.SkirmishPulse(atk, victim, damage >= 800f ? 0.6f : 0.4f);
+                        // v0.28.96：接上一直没被调用的 ElementTraceFx.OnHit（原素溅射/拖影）
+                        try { ElementTraceFx.OnHit(atk, pos, Code.Data.CultivationData.GetRealmTier(atk)); } catch (System.Exception) { }
+                    }
                 }
                 catch (System.Exception) { }
                 // v0.28.72：每次命中都留下与纹理一致的地形改动（逐阶半径）
