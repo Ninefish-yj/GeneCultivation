@@ -1,7 +1,7 @@
 {
     "name":  "基因修炼（Gene Cultivation）",
     "author":  "阿鱼要吃书",
-    "version": "0.28.73",
+    "version": "0.28.74",
     "GUID":  "GeneCultivation",
     "description":  "在这片诸神俯瞰的古老大陆上，血脉深处沉睡着远古的伟力。凡人中有人于命运之日觉醒，掌握各异超能——元素、精神、时空、血肉、机械、命运……超能由血脉亲和决定，随进化而升华，终而登神。\n①398 超能 · 14 大系，觉醒看基因亲和，品质 F~SSS 共 9 档；②35 原素基因（22 本质 × 13 机制）承载在原版染色体，与原版基因混合遗传\n③13 阶位阶压制 + 能量抵伤 + 登神神名与加冕记录；④跨存档圣所 + 神系回归池（超神陨落自动归位）；⑤维度增益空间（纳入即生效，不切地图）\n⑥标签化专属战斗演出 + 高境界地形破坏；⑦全程序化特效、七层打击感\n⑧11 阶起可飞行、免疫溺水与岩浆，并静默抬升脚下的水与岩浆为陆地；⑨界面字号缩放与手机竖屏布局\n\nOn this ancient continent beneath the gaze of the gods, ancient power slumbers deep within the bloodline. Some mortals awaken on the Day of Fate, mastering superpowers of every kind — elements, mind, spacetime, flesh, machinery, destiny... Power follows blood affinity, ascends with evolution, and finally reaches godhood.\n1) 398 superpowers across 14 families, awakening by gene affinity, 9 quality tiers F~SSS; 2) 35 element genes (22 essence × 13 mechanism) carried on vanilla chromosomes and inherited alongside vanilla genes;\n3) 13 realms with realm suppression, energy damage absorption, divine names and coronation records; 4) cross-save Sanctuary plus a god-regression pool (overgods return automatically on death); 5) a dimension buff zone (join to benefit, no map switching);\n6) tag-based exclusive combat performances and high-realm terrain destruction; 7) fully procedural effects with seven layers of impact;\n8) from realm 11 on: flight, immunity to drowning and lava, and silent terraforming of water/lava underfoot into land; 9) UI font scaling and portrait phone layout.",
     "RepoUrl":  "https://github.com/Ninefish-yj/GeneCultivation",

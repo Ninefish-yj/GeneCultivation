@@ -13,25 +13,92 @@ namespace Code.Compat
     public static class ZergEvolution
     {
         // 阶位 → 候选单位 id（按顺序取第一个存在的；含无前缀与 zerg_ 前缀两种写法）
-        private static readonly string[][] Table =
+        // v0.28.74：三条进化支线（虫群 / 巨兽 / 空裔）+ 辅助线，同一阶有多条去向
+        // 虫母（Queen）不在链上——她天生自带族群，只自己修炼
+        private static readonly string[][] SwarmLine =
         {
-            new[] { "Larva", "Changeling" },                    // 1  hp60/dmg0
-            new[] { "Drone", "Broodling" },                     // 2  hp100/dmg5
-            new[] { "Zergling", "Locust" },                     // 3  hp120/dmg15
-            new[] { "Baneling", "Scourge", "Infested_Animal" }, // 4  hp85/自爆
-            new[] { "Roach", "Infestor", "BileSwarm" },         // 5  hp360/dmg18
-            new[] { "Mutalisk", "SwarmHost", "Viper" },         // 6  hp240/dmg25
-            new[] { "Ravager", "Overlord", "Overseer" },        // 7  hp360/dmg25
-            new[] { "Queen", "Infested_Terran" },               // 8  hp480/dmg20  ← 只有野生虫后从这条链来
-            new[] { "ExMutalisk", "Lurker", "Corruptor" },      // 9  hp300+/dmg35
-            new[] { "Ultralisk" }                               // 10 hp1600/dmg85（11+ 必须自己修炼，不再换种族）
+            new[] { "Larva", "Changeling" },              // 1
+            new[] { "Zergling", "Broodling" },            // 2
+            new[] { "Baneling", "Scourge" },              // 3
+            new[] { "Locust", "Infested_Animal" },        // 4
+            new[] { "BileSwarm" },                        // 5
+            new[] { "Infested_Terran" },                  // 6
+            new[] { "BroodLord" },                        // 7
+            new[] { "BroodLord" },                        // 8（封顶，后续靠修炼）
+            new[] { "BroodLord" },                        // 9
+            new[] { "BroodLord" }                         // 10
+        };
+        private static readonly string[][] BruteLine =
+        {
+            new[] { "Larva" },                            // 1
+            new[] { "Drone" },                            // 2
+            new[] { "Roach" },                            // 3
+            new[] { "Ravager" },                          // 4
+            new[] { "Roach" },                            // 5
+            new[] { "Ultralisk" },                        // 6
+            new[] { "Ultralisk" },                        // 7
+            new[] { "Ultralisk" },                        // 8
+            new[] { "Ultralisk" },                        // 9
+            new[] { "Ultralisk" }                         // 10
+        };
+        private static readonly string[][] AirLine =
+        {
+            new[] { "Larva" },                            // 1
+            new[] { "Drone" },                            // 2
+            new[] { "Mutalisk" },                         // 3
+            new[] { "Corruptor" },                        // 4
+            new[] { "ExMutalisk" },                       // 5
+            new[] { "Viper" },                            // 6
+            new[] { "Overseer" },                         // 7
+            new[] { "Overlord" },                         // 8
+            new[] { "Leviathan" },                        // 9
+            new[] { "Leviathan" }                         // 10
+        };
+        private static readonly string[][] SupportLine =
+        {
+            new[] { "Larva" },                            // 1
+            new[] { "Drone" },                            // 2
+            new[] { "Locust" },                           // 3
+            new[] { "Infestor" },                         // 4
+            new[] { "SwarmHost" },                        // 5
+            new[] { "Infestor" },                         // 6
+            new[] { "SwarmHost" },                        // 7
+            new[] { "Viper" },                            // 8
+            new[] { "Viper" },                            // 9
+            new[] { "Viper" }                             // 10
         };
 
-        private static ActorAsset Resolve(int pTier)
+        /// <summary>当前物种属于哪条支线（0 虫群 / 1 巨兽 / 2 空裔 / 3 辅助）</summary>
+        private static int LineageOf(Actor pActor)
         {
-            if (pTier > Table.Length) return null;   // v0.28.71：11 阶以上必须自己修炼，不再换种族
-            int idx = UnityEngine.Mathf.Clamp(pTier, 1, Table.Length) - 1;
-            string[] cands = Table[idx];
+            try
+            {
+                string id = pActor != null && pActor.asset != null ? pActor.asset.id : "";
+                if (string.IsNullOrEmpty(id)) return 0;
+                if (id.Contains("Ultralisk") || id.Contains("Ravager") || id.Contains("Roach")) return 1;
+                if (id.Contains("Mutalisk") || id.Contains("Corruptor") || id.Contains("Viper") || id.Contains("Overlord") || id.Contains("Overseer") || id.Contains("Leviathan")) return 2;
+                if (id.Contains("Infestor") || id.Contains("SwarmHost") || id.Contains("Drone")) return 3;
+            }
+            catch (System.Exception) { }
+            return 0;
+        }
+
+        private static string[][] LineOf(int pLineage)
+        {
+            switch (pLineage)
+            {
+                case 1: return BruteLine;
+                case 2: return AirLine;
+                case 3: return SupportLine;
+                default: return SwarmLine;
+            }
+        }
+
+        private static ActorAsset Resolve(int pTier, Actor actor)
+        {
+            if (pTier > 10) return null;   // v0.28.74：11 阶以上必须自己修炼
+            int idx = UnityEngine.Mathf.Clamp(pTier, 1, 10) - 1;
+            string[] cands = LineOf(LineageOf(actor))[idx];
             for (int i = 0; i < cands.Length; i++)
             {
                 string id = cands[i];
@@ -52,12 +119,12 @@ namespace Code.Compat
         }
 
         /// <summary>v0.28.67：同阶多个候选时**按权重随机**——避免所有虫子在同阶都进化成同一个物种。</summary>
-        private static ActorAsset ResolveWeighted(int pTier)
+        private static ActorAsset ResolveWeighted(int pTier, Actor pActor)
         {
             try
             {
                 int idx = UnityEngine.Mathf.Clamp(pTier, 1, 13) - 1;
-                string[] cands = Table[idx];
+                string[] cands = LineOf(LineageOf(pActor))[idx];
                 var found = new System.Collections.Generic.List<ActorAsset>(cands.Length);
                 for (int i = 0; i < cands.Length; i++)
                 {
@@ -81,7 +148,7 @@ namespace Code.Compat
                 if (!Code.Core.GeneCultivationConfig.EnableZergAwakening) return false;
                 if (pActor == null || !pActor.isAlive()) return false;
 
-                ActorAsset target = ResolveWeighted(pTier);   // v0.28.67：同阶多形态随机，避免全变成同一种
+                ActorAsset target = ResolveWeighted(pTier, pActor);   // v0.28.74：按支线演化，同阶多去向
                 if (target == null) return false;
                 if (pActor.asset != null && pActor.asset.id == target.id) return false;
                 // v0.28.71：虫母自带族群、天生不换种族——她只自己修炼
@@ -136,12 +203,15 @@ namespace Code.Compat
             {
                 if (!ZergCompat.IsZerg(pActor) || pActor.asset == null) return 1;
                 string id = pActor.asset.id;
-                for (int t = Table.Length; t >= 1; t--)
+                // v0.28.74：按四条支线反查当前物种所在阶位
+                for (int ln = 0; ln < 4; ln++)
                 {
-                    string[] cands = Table[t - 1];
-                    for (int i = 0; i < cands.Length; i++)
+                    string[][] line = LineOf(ln);
+                    for (int t = UnityEngine.Mathf.Min(10, line.Length); t >= 1; t--)
                     {
-                        if (id == cands[i] || id == "zerg_" + cands[i]) return t;
+                        string[] cands0 = line[t - 1];
+                        for (int i0 = 0; i0 < cands0.Length; i0++)
+                            if (id == cands0[i0] || id == "zerg_" + cands0[i0]) return t;
                     }
                 }
             }

@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.73**
+- 当前版本：**v0.28.74**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,35 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.74（2026-11-05）— 虫族改为多条进化支线（去虫母、抗同质化）
+
+**① 虫母彻底移出进化链**
+- 四条支线里都没有 `Queen`
+- 另外保留硬保护：当前物种是 `Queen` 时**永不换种族**（她天生自带族群，只自己修炼）
+
+**② 从"一条链"改成"四条支线"，同阶多去向**
+
+| 阶 | 虫群线 | 巨兽线 | 空裔线 | 辅助线 |
+|---|---|---|---|---|
+| 1 | 幼虫 / 拟态虫 | 幼虫 | 幼虫 | 幼虫 |
+| 2 | 跳虫 / 巢虫 | 工蜂 | 工蜂 | 工蜂 |
+| 3 | 爆虫 / 爆炸蚊 | 蟑螂 | 异龙 | 蝗虫 |
+| 4 | 蝗虫 / 被感染动物 | 破坏者 | 腐化者 | 感染者 |
+| 5 | 暴虐虫 | 蟑螂 | 精英异龙 | 虫群宿主 |
+| 6 | 被感染人类 | 雷兽 | 飞蛇 | 感染者 |
+| 7 | 巢虫领主 | 雷兽 | 眼虫 | 虫群宿主 |
+| 8 | 巢虫领主 | 雷兽 | 王虫 | 飞蛇 |
+| 9 | 巢虫领主 | 雷兽 | 利维坦 | 飞蛇 |
+| 10 | 巢虫领主 | 雷兽 | 利维坦 | 飞蛇 |
+
+**机制**
+- `LineageOf(actor)`：按当前物种判定所属支线（含 Ultralisk/Ravager/Roach → 巨兽；Mutalisk/Corruptor/Viper/Overlord/Overseer/Leviathan → 空裔；Infestor/SwarmHost/Drone → 辅助；其余 → 虫群）
+- 进化时**沿自身支线**走 → 同一起点的虫子会分化成"虫海 / 巨兽 / 空军 / 辅助"四种截然不同的路线
+- 同阶若该支线有多个候选，仍随机取（保留个体差异）
+- **10 阶封顶**，11 阶以上必须靠自己修炼
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.73（2026-11-05）— 地形破坏连通化
 
 **问题**：遮罩破坏是"逐格按概率掷骰"，结果就是**碎点状**，边缘到处是洞，看起来不像"地被炸开一片"。
