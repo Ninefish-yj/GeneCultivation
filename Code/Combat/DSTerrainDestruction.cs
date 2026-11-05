@@ -74,6 +74,7 @@ namespace Code.Combat
             }
 
             int destroyedCount = 0;
+            var hitTiles = new System.Collections.Generic.List<Vector2>(64);
             System.Random random = new System.Random();
 
             try
@@ -116,6 +117,8 @@ namespace Code.Combat
                         {
                             _recentlyDestroyed.Add(tileKey);
                             destroyedCount++;
+                            // v0.28.57：记录实际破坏点，供逐格裂纹 decal 使用
+                            if (hitTiles.Count < 96) hitTiles.Add(new Vector2(x, y));
                         }
                     }
                 }
@@ -125,7 +128,7 @@ namespace Code.Combat
                 {
                     try { World.world.resetRedrawTimer(); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
                     // v0.27.17 地形裂口（用户反馈"破坏地形没有裂口就纯打一块地方"）：贴地放射裂纹特效 + 真实降格裂缝
-                    SpawnDestructionCracks(center, radius);
+                    SpawnDestructionDecals(center, radius, hitTiles);   // v0.28.57：逐格贴地裂纹（跟随破坏形状）
                 }
             }
             catch (Exception e)
@@ -138,26 +141,53 @@ namespace Code.Combat
 
         /// <summary>v0.27.17 地形裂口：破坏后中心贴地放射裂纹特效 + 沿 6 方向把外圈地块降格形成真实裂缝。
         /// 效果：重击地面"啪"地放射裂开，不再是纯打一块地方；程序化图案零素材成本。</summary>
-        private static void SpawnDestructionCracks(Vector2 center, float radius)
+        /// <summary>v0.28.57：逐格贴地裂纹——按"实际被破坏的格子"铺 decal，
+        /// 所以图案一定跟着特效/破坏形状走；尺寸 = 1 格，不再出现整屏蜘蛛网。</summary>
+        private static void SpawnDestructionDecals(Vector2 center, float radius, System.Collections.Generic.List<Vector2> tiles)
         {
             try
             {
-                // ① 视觉裂口：贴地放射裂纹（Behind 层），大小随破坏半径
-                var crack = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.Crack, center, 0.09f, 0.6f, Code.Combat.Fx.FxLayer.Behind, 2);
-                if (crack != null)
+                if (tiles == null || tiles.Count == 0) return;
+                var rnd = new System.Random((int)(center.x * 131 + center.y * 17));
+                int step = Mathf.Max(1, tiles.Count / 40);   // 最多 40 个 decal，控制粒子数
+                for (int i = 0; i < tiles.Count; i += step)
                 {
-                    var c = new Color(0.96f, 0.84f, 0.58f);
-                    crack.Sized(Mathf.Max(0.12f, radius * 0.5f), Mathf.Max(0.06f, radius * 0.3f));
-                    crack.Color(c, new Color(c.r, c.g, c.b, 0f));
+                    Vector2 p = tiles[i];
+                    WorldTile t = World.world != null ? World.world.GetTileSimple((int)p.x, (int)p.y) : null;
+                    string typeId = (t != null && t.Type != null) ? t.Type.id : "";
+
+                    // 裂纹本体：按距中心比例决定深浅（越中心越深），颜色取自地块
+                    float k = Mathf.Clamp01(1f - Vector2.Distance(center, p) / Mathf.Max(0.5f, radius));
+                    Color crackCol = new Color(0.16f, 0.13f, 0.11f, 0.45f + 0.35f * k);
+                    var crack = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.Crack, p,
+                        1f / 96f, 0.55f + 0.25f * k, Code.Combat.Fx.FxLayer.Ground, 6);
+                    if (crack != null)
+                    {
+                        crack.Rot = rnd.Next(0, 360);
+                        crack.Sized(0.85f + 0.25f * k, 0.85f + 0.25f * k);   // 1 格大小
+                        crack.Color(crackCol, new Color(crackCol.r, crackCol.g, crackCol.b, 0f));
+                    }
+
+                    // 熔岩/燃烧地块：加暖色余烬，与地面融合
+                    bool molten = typeId.Contains("lava") || typeId.Contains("magma") || typeId.Contains("fire");
+                    if (molten)
+                    {
+                        var ember = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.Sparks[rnd.Next(0, 3)], p,
+                            1f / 32f, 0.6f, Code.Combat.Fx.FxLayer.Top, 30);
+                        if (ember != null)
+                        {
+                            ember.Sized(0.22f, 0.05f);
+                            ember.Color(new Color(1f, 0.62f, 0.18f, 0.9f), new Color(1f, 0.25f, 0.05f, 0f));
+                            ember.Moving(new Vector2(0f, 0.5f), 0f, 1.2f, 0f);
+                        }
+                    }
                 }
 
-                // ② 真实裂缝：沿 6 个方向把 1~2 格外圈地块降格（地面裂开下陷），非液体+渲染安全才动
-                int crackLen = Mathf.Clamp(Mathf.RoundToInt(radius * 0.35f), 1, 3);
-                if (crackLen <= 0) return;
-                var rnd = new System.Random((int)(center.x * 131 + center.y * 17));
-                for (int di = 0; di < 6; di++)
+                // 真实下陷裂纹：3 方向、长度 ≤2（原来 6 方向×3 太长太乱）
+                int crackLen = Mathf.Clamp(Mathf.RoundToInt(radius * 0.25f), 1, 2);
+                for (int di = 0; di < 3; di++)
                 {
-                    float ang = di * Mathf.PI / 3f + (float)(rnd.NextDouble() - 0.5) * 0.15f;   // 轻微随机抖动，天然裂缝感
+                    float ang = di * Mathf.PI * 2f / 3f + (float)(rnd.NextDouble() - 0.5) * 0.2f;
                     for (int len = 1; len <= crackLen; len++)
                     {
                         int cx = (int)Mathf.Round(center.x + Mathf.Cos(ang) * len);
@@ -165,15 +195,14 @@ namespace Code.Combat
                         if (cx < 0 || cy < 0 || cx >= MapBox.width || cy >= MapBox.height) continue;
                         string key = cx + "_" + cy;
                         if (_recentlyDestroyed.Contains(key)) continue;
-                        WorldTile t = World.world.GetTileSimple(cx, cy);
-                        if (t == null || !IsTileRenderSafe(t) || (t.Type != null && t.Type.liquid)) continue;
-                        try { MapAction.decreaseTile(t, false, "flash"); _recentlyDestroyed.Add(key); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 裂纹失败: " + ex.Message); }
+                        WorldTile tt = World.world.GetTileSimple(cx, cy);
+                        if (tt == null || !IsTileRenderSafe(tt) || (tt.Type != null && tt.Type.liquid)) continue;
+                        try { MapAction.decreaseTile(tt, false, "flash"); _recentlyDestroyed.Add(key); } catch (System.Exception) { }
                     }
                 }
             }
-            catch (Exception ex) { Code.Core.DSDebug.Verbose("[GeneCultivation] SpawnDestructionCracks: " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[GeneCultivation] SpawnDestructionDecals: " + ex.Message); }
         }
-
         /// <summary>
         /// 在施法者周围破坏地形（便捷方法）
         /// </summary>

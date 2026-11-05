@@ -161,7 +161,7 @@ namespace Code.Combat.Fx
                     .Sized(2.4f + t * 0.18f, 1.2f + t * 0.1f);
 
                 // 2) 集中线：一圈放射短线，快速拉长淡出（漫画速度线）
-                int rays = 8 + Mathf.Min(10, t);
+                int rays = 6 + Mathf.Min(6, t);   // v0.28.57：减少集中线数量
                 for (int i = 0; i < rays; i++)
                 {
                     float a = (Mathf.PI * 2f / rays) * i + UnityEngine.Random.Range(-0.08f, 0.08f);
@@ -171,7 +171,7 @@ namespace Code.Combat.Fx
                     if (line == null) continue;
                     line.Rot = a * Mathf.Rad2Deg - 90f;
                     line.Color(new Color(c.r, c.g, c.b, 0.9f), new Color(c.r, c.g, c.b, 0f))
-                        .Sized(0.05f, 1.6f + t * 0.08f)
+                        .Sized(0.05f, 0.9f + t * 0.04f)   // v0.28.57：线长收短
                         .Moving(dir * (7f + t * 0.6f), 0f, 9f, 0f);
                 }
 

@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.56**
+- 当前版本：**v0.28.57**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,26 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.57（2026-11-05）— 修「整屏蜘蛛网」+ 地形破坏跟随形状、贴地融合
+
+**① 那圈超大通用线条是什么**
+`SpawnDestructionCracks` 里把 `CombatFxArt.Crack`（96px）用 `px=0.09` + `Sized(radius*0.5)` 放大，
+半径 3 格时实际尺寸 ≈ **13 格**——就是你截图里那张巨网。
+
+**② 改成逐格贴地裂纹（跟随破坏形状）**
+- `DestroyTerrain` 现在记录**实际被破坏的每个格子**（最多 96 个）
+- 新 `SpawnDestructionDecals` 按这些格子铺 decal：
+  - 每格 1 张 `Crack`，尺寸 **≈1 格**，按距中心深度决定透明度（越中心越深）
+  - 颜色用**暗褐裂纹色**而不是奶油色，压在地面层（Ground）
+  - **熔岩/燃烧地块**额外生成暖色余烬（上浮 + 淡出），和地面融合
+- 真实下陷裂纹从「6 方向 × 3 格」缩到「3 方向 × ≤2 格」
+
+**③ 尺寸再收**
+- 地面纹路 `scale`：`1.5 + 0.1×阶` → **`1.0 + 0.05×阶`**（13 阶约 1.65 格）
+- 集中线：`8 + min(10,阶)` → **`6 + min(6,阶)`**，线长 `1.6 + 0.08×阶` → **`0.9 + 0.04×阶`**
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.56（2026-11-05）— 修单位窗口 NRE + 虫族播报只留第一只
 
 **① 单位窗口集成异常（Object reference not set）**

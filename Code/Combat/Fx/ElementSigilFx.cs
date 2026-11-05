@@ -237,7 +237,7 @@ namespace Code.Combat.Fx
                 Sprite sp = Get(key);
                 if (sp == null) return;
                 int t = Mathf.Clamp(pTier, 1, 13);
-                float scale = 1.5f + t * 0.10f;
+                float scale = 1.0f + t * 0.05f;   // v0.28.57：收小，最多约 1.65 格
                 var p = FxEase.SpawnFadeIn(sp, pPos, 1f / Size, pLife, FxLayer.Ground, 8,
                     new Color(pColor.r, pColor.g, pColor.b, 0.55f), scale * 0.92f, scale);
                 if (p != null) p.Spin = 4f + t;
