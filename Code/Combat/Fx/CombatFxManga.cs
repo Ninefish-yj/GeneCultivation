@@ -105,7 +105,7 @@ namespace Code.Combat.Fx
             {
                 if (!CombatFxCore.OnScreen(pos, 1f)) return;
                 int t = Mathf.Clamp(tier, 1, 13);
-                var p = CombatFxCore.Spawn(CombatFxArt.MangaBeam, pos, 0.1f, 0.3f, FxLayer.Top, 92);
+                var p = CombatFxCore.Spawn(CombatFxArt.MangaBeam, pos, 0.1f, 0.3f, FxLayer.Behind, 92);
                 if (p == null) return;
                 p.Color(new Color(1f, 1f, 1f, 0.9f), new Color(c.r, c.g, c.b, 0f));
                 p.Sized(0.7f + t * 0.04f, 2.4f + t * 0.12f);
@@ -156,7 +156,7 @@ namespace Code.Combat.Fx
                 int t = Mathf.Clamp(tier, 1, 13);
 
                 // 1) 白闪：一帧级短白，盖住命中点（夸张的"戛"感）
-                CombatFxCore.Spawn(CombatFxArt.White, pos, 0.5f, 0.07f, FxLayer.Top, 90)
+                CombatFxCore.Spawn(CombatFxArt.White, pos, 0.5f, 0.07f, FxLayer.Cine, 90)
                     .Color(new Color(1f, 1f, 1f, 0.85f), new Color(1f, 1f, 1f, 0f))
                     .Sized(2.4f + t * 0.18f, 1.2f + t * 0.1f);
 

@@ -887,11 +887,13 @@ namespace Code.Realm
                             
                             // v0.26.62：地形破坏半径与**技能伤害半径绑定**——
                             //     terrainRadius = max(伤害半径 × 3, 8)
-                            // 旧实现按境界指数（5.5×1.33^tier，13阶≈152 格），导致"神罚伤害只有 12 格、地却碎 152 格"
-                            // 的安全区外全被削平；现在大招才大破坏（维度打击 24×3=72），普通弹 1.5×3→下限 8 格。
+
                             // 仍保留地图短边 55% 的硬上限（防全图破坏与性能问题）。
                             float maxRadius = Mathf.Min(MapBox.width, MapBox.height) * 0.55f;
                             float terrainRadius = Mathf.Min(Mathf.Max(GetAbilityDamageRadius(ability.Id) * 3f, 8f), maxRadius);
+            // v0.28.64：低/中阶也有小范围破坏（下限 2 格），不再"低阶完全没有"
+            terrainRadius = Mathf.Clamp(terrainRadius, 2f, maxRadius);
+            terrainChance = Mathf.Max(terrainChance, 0.25f);
                             
             // v0.28.60：破坏形状跟随该能力特效形态（不再一律圆形）
             Code.Combat.DestructionShape shape = Code.Combat.DestructionShape.Circle;
@@ -916,12 +918,12 @@ namespace Code.Realm
             }
             catch (System.Exception) { }
 
-                            int destroyed = Code.Combat.DSTerrainDestruction.DestroyTerrain(
-                                center: actor.current_position,
-                                radius: terrainRadius,
-                                destructionChance: terrainChance,
-                                destructionType: terrainType,
-                                caster: actor);
+            // v0.28.64：破坏遮罩 = 该招式的原素爆点纹理 → 地面破坏图案与特效形状一致
+            UnityEngine.Sprite maskSprite = null;
+            try { maskSprite = Code.Combat.Fx.ElementFxArt.Burst(Code.Combat.Fx.ElementTraceFx.PrimaryElement(actor) ?? ""); } catch (System.Exception) { }
+            int destroyed = maskSprite != null
+                ? Code.Combat.DSTerrainDestruction.DestroyTerrainMasked(maskSprite, actor.current_position, terrainRadius, terrainChance, terrainType, actor)
+                : Code.Combat.DSTerrainDestruction.DestroyTerrain(actor.current_position, terrainRadius, terrainChance, terrainType, actor, shape, shapeAngle);
 
                             // 战斗表现层（v0.18.47）：地形破坏冲击波——地面环/粗冲击环/碎石/重音效，大范围追加击停
                             if (destroyed > 0)

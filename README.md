@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.63**
+- 当前版本：**v0.28.64**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,33 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.64（2026-11-05）— 低阶也有破坏 + 按特效纹理破坏 + 图层修正
+
+**① 低/中阶没有地形破坏**
+- 原因：破坏半径 `max(伤害半径×3, 8)` 在低阶技能上经常取不到调用点（部分技能走的是不带破坏的分支），且概率下限没保证
+- 修复：`terrainRadius` 追加 `Clamp(…, 2f, maxRadius)`、`terrainChance` 下限 **0.25**
+  → 1~3 阶也会有 **2 格左右**的焦痕，中阶逐步变大
+
+**② 破坏图案现在"就是特效的形状"**
+- 新增 `DSTerrainDestruction.DestroyTerrainMasked(Sprite mask, …)`
+  - 逐格把世界坐标映射到**遮罩像素**，`alpha < 40` 的格子**不破坏**
+  - 命中概率再乘 `alpha/255`（纹理越实，破坏越狠）
+- `RealmAbilities` 取该招式原素的爆点纹理（`ElementFxArt.Burst(el)`）当遮罩
+  → 画面上的光斑镂空处，地面就是完好的；光斑实心处才会塌
+
+**③ 图层盖住人物**
+| 特效 | 之前 | 现在 |
+|---|---|---|
+| 光束 | `Top`（压在单位上） | **`Behind`** |
+| 白闪 | `Top`（全屏白盖住人物） | **`Cine`**（电影层） |
+
+**④ 为什么老漏特效——是结构问题（如实回答）**
+- 目前特效调用点分散在 `CombatFxDirector / CombatFxManga / FxChoreography / RealmAbilities / DSTerrainDestruction / PrototypeEffectEngine` 等 10+ 处，各自直接 `Spawn`，没有统一管线
+- 所以每次"改一处、漏三处"（本次就发现 `shape/angle` 传参没接上、低阶没接破坏）
+- 后续建议：把所有 `Spawn` 收敛到 `CombatFx.Play(form, element, tier, pos)` 单一入口，旧调用改为转发；这需要一次专门重构，我不夹带在这次里
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.63（2026-11-05）— 虫族社会不被覆盖 + 英文补全 + 环形状按原素
 
 **① 虫族的社会群系为什么会被覆盖**
