@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.89**
+- 当前版本：**v0.28.90**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,27 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.90（2026-11-05）— 常驻法阵"消失"的真因：分离推力一直累积
+
+**为什么法阵不见了（以及为什么贴图一直偏移）**
+v0.28.82 我加的"碰撞分离"是**每 0.2 秒往 `move_jump_offset` 上累加**推力，但**从未撤回**：
+
+- 推力越积越大 → 单位贴图被永久顶偏（这就是你之前看到的"实体和图偏移"）
+- 常驻法阵只在创建时取了一次位置 → 单位被推走，法阵留在原地 → 看起来"法阵没了"
+
+**修复**
+`CombatBalance.StepSeparation` 改为"记账式"：
+1. 每帧**先撤回上一帧的推力**（`move_jump_offset -= applied`）
+2. 再计算本帧推力，累加到 `_pending`
+3. 应用后记入 `_applied`，供下一帧撤回
+
+净位移始终为 0，只有"互相挤开"的瞬时效果，不再漂移。
+
+**同时**
+- `CombatBalance.cs` 因我前几次补丁把文件改乱，这次**整份重写**（数值表 `Tiers` 不变：FxScale 0.85→1.35 / Damage 1.2+0.45×阶 / Terrain = Damage×0.8）
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.89（2026-11-05）— 陨石造陆接入维度打击（13 阶）
 
 **接入点**：`ds_ability_dimensional_strike`（13 阶·维度打击）
