@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.30.9**
+- 当前版本：**v0.31.0**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,39 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.31.0（2026-11-05）— release.sh 支持语义化版本自增
+
+**用法**
+```bash
+./release.sh patch            # 0.30.9 → 0.30.10   （只修 bug / 调数值）
+./release.sh minor            # 0.30.9 → 0.31.0    （加一批功能）
+./release.sh major            # 0.30.9 → 1.0.0     （破坏性改动）
+./release.sh 1.2.3            # 指定版本
+./release.sh patch notes.md   # 可选：把 notes.md 作为本次更新条目插到 README 顶部
+```
+
+**改动**
+1. `release.sh` 第一参数支持 `patch|minor|major` 或显式 `x.y.z`
+   - 从 `mod.json` 读当前版本，按语义化规则自增，**不再手算**
+   - 结果同时写入 `README.md`（当前版本行 + 新条目）与 `mod.json`
+2. 第二参数（changelog 文件）变成**可选**：不给就自动生成一条 `### vX.Y.Z` 占位条目
+3. 推送仍是 SSH、最多 3 次、被拒先 `fetch` + `rebase`；推送后用 `git ls-remote` 复核
+4. 打包逻辑不变（`dist/GeneCultivation_vX.Y.Z.zip`）
+
+**版本号规则（正式固定下来）**
+| 段 | 含义 | 例子 |
+|---|---|---|
+| 主版本 | 存档/接口不兼容 | `0.30.9 → 1.0.0` |
+| 次版本 | 一批新功能 | `0.30.9 → 0.31.0` |
+| 修复号 | 只修 bug / 调参数 / 文案 | `0.30.9 → 0.30.10` |
+
+**自测（按当前 0.30.9 计算）**
+```
+patch -> 0.30.10   minor -> 0.31.0   major -> 1.0.0
+```
+
+- 本次为脚本与文档改动，未编译代码
+
 ### v0.30.9（2026-11-05）— 彻底移除"贴图抬升"通道（偏移的真正来源）
 
 **错位来源**

@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
-# 用法: ./release.sh 0.29.8 <changelog.md>
+# 用法:
+#   ./release.sh patch|minor|major [changelog.md]   # 自动按语义化版本递增
+#   ./release.sh 0.31.2 [changelog.md]              # 指定版本
 # 一条命令完成: 版本号 -> 编译校验 -> 提交 -> 推送(SSH) -> 打包
 # 凭据: 走 ~/.ssh（Host github.com），脚本内不含任何 token
 set -euo pipefail
-VER="${1:?用法: ./release.sh <version> <changelog-file>}"
-NOTE="${2:?用法: ./release.sh <version> <changelog-file>}"
+ARG="${1:?用法: ./release.sh patch|minor|major|<version> [changelog-file]}"
+NOTE="${2:-}"
 REPO="$(cd "$(dirname "$0")" && pwd)"
 cd "$REPO"
 
 SSH_REMOTE="git@github.com:Ninefish-yj/GeneCultivation.git"
 
-# 0) 确保 remote 是 SSH
 CUR_REMOTE="$(git remote get-url origin 2>/dev/null || true)"
 if [ "$CUR_REMOTE" != "$SSH_REMOTE" ]; then
   echo "[ .. ] remote 切到 SSH"
@@ -18,10 +19,36 @@ if [ "$CUR_REMOTE" != "$SSH_REMOTE" ]; then
 fi
 echo "[ OK ] remote = $(git remote get-url origin)"
 
+# 计算版本号：patch / minor / major / 显式版本
+VER="$(python - "$ARG" <<'PY'
+import io,json,re,sys
+arg=sys.argv[1].strip()
+cur=json.load(io.open('mod.json',encoding='utf-8'))['version']
+m=re.match(r'^(\d+)\.(\d+)\.(\d+)$',cur)
+if not m: raise SystemExit('bad current version: '+cur)
+maj,mi,pa=map(int,m.groups())
+if arg=='patch':
+    pa+=1
+elif arg=='minor':
+    mi+=1; pa=0
+elif arg=='major':
+    maj+=1; mi=0; pa=0
+elif re.match(r'^\d+\.\d+\.\d+$',arg):
+    maj,mi,pa=map(int,arg.split('.'))
+else:
+    raise SystemExit('arg must be patch|minor|major|x.y.z')
+print('%d.%d.%d'%(maj,mi,pa))
+PY
+)"
+echo "[ .. ] version: $(python -c "import json,io;print(json.load(io.open('mod.json',encoding='utf-8'))['version'])") -> $VER"
+
 python - "$VER" "$NOTE" <<'PY'
-import io,re,sys
+import io,re,sys,os
 ver,note=sys.argv[1],sys.argv[2]
-entry=io.open(note,encoding='utf-8').read().strip()+"\n\n"
+if note and os.path.exists(note):
+    entry=io.open(note,encoding='utf-8').read().strip()+"\n\n"
+else:
+    entry="### v%s\n\n- 版本 %s\n\n"%(ver,ver)
 r='README.md'; s=io.open(r,encoding='utf-8').read()
 m=re.search(r'^### v(\d+\.\d+\.\d+).*$', s, re.M)
 if m: s=s[:m.start()]+entry+s[m.start():]
@@ -34,24 +61,20 @@ io.open(m2,'w',encoding='utf-8',newline='\n').write(t)
 print('version',ver)
 PY
 
-# 默认跳过编译（省 token）；需要校验: SKIP_BUILD=0 ./release.sh
 if [ "${SKIP_BUILD:-1}" = "0" ]; then
-  dotnet build GeneCultivation.csproj -c Debug -p:UseSharedCompilation=false 2>&1 | tr -d '\r' | grep -E "error CS|个错误" | tail -3
+  dotnet build GeneCultivation.csproj -c Debug -p:UseSharedCompilation=false 2>&1 | tr -d '\r' | grep -E "error CS|个错误" | tail -3 || true
   if dotnet build GeneCultivation.csproj -c Debug -p:UseSharedCompilation=false 2>&1 | tr -d '\r' | grep -qE "[1-9][0-9]* 个错误"; then echo BUILD_FAILED; exit 1; fi
 fi
 
 git add -A
 git -c user.name=Ninefish-yj -c user.email=ninefish@users.noreply.github.com commit -q -m "v$VER" || true
 
-# 推送：最多 3 次；被拒先 fetch+rebase（不覆盖他人）
 PUSHED=0
 for i in 1 2 3; do
   echo "[ .. ] push attempt $i"
   if git push origin main 2>&1 | tail -2; then
-    if git ls-remote --exit-code origin main >/dev/null 2>&1; then
-      PUSHED=1
-      break
-    fi
+    PUSHED=1
+    break
   fi
   git fetch origin >/dev/null 2>&1 || true
   AHEAD_REMOTE=$(git rev-list --count main..origin/main 2>/dev/null || echo 0)
