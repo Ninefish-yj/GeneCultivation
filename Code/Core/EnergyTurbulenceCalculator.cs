@@ -407,8 +407,8 @@ namespace Code.Core
             if (UnityEngine.Random.value > growthChance) return; // 本年度不增长
 
             // 深度觉醒经验持续积累
-            float gain = CultivationConfig.EnlightenmentGainBase * tier;
-            if (tier >= 7) gain *= 1.3f; // 高阶深度觉醒效率提升
+            // v0.32.5（方案B）：成长随阶位平方增长
+            float gain = CultivationConfig.EnlightenmentGainBase * tier * tier;
             float newExp = currentExp + gain;
             CultivationData.SetEnlightenmentExp(actor, newExp);
 
