@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.74**
+- 当前版本：**v0.28.75**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,23 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.75（2026-11-05）— 修「给登神特质却不突破」
+
+**为什么之前失效**
+- 特质→数据的同步只有一条链：`addTrait` 拦截 → `SyncFromTraits` → 内部按"境界特质数组"逐项 `hasTrait` 判断
+- 这条链**任何一环判定不成立**（例如内部 `currentTier` 已非 0、或 `hasTrait` 查询时序问题）就会静默跳过，玩家看到的就是"给了特质没反应"
+- 我这几个版本一直在改 `SetRealmTier` / `CanAwaken` / 单位面板守卫，说明**同步不该只依赖这条路**
+
+**现在的做法（双保险）**
+1. `addTrait` 拦截里**直接从 trait id 解析阶位**（`ds_tier_11_sanctuary` → 11），不再经过数组匹配
+2. 阶位不一致 → `SetRealmTier(..., allowBigJump: true)`
+3. 若仍未生效 → 新增 `CultivationData.ForceRealmTier` **直接写 `K_TIER` 字段**兜底（并同步境界标签）
+4. 成功后播放突破演出 `CombatFxDirector.BreakthroughCeremony`
+5. 仍然照旧调用一次 `SyncFromTraits`，保持原有的能量/基因/掌控度初始化
+6. 全过程写 `[特质同步] 单位X 特质 Y → 阶位 N` 日志，便于确认到底走没走
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.74（2026-11-05）— 虫族改为多条进化支线（去虫母、抗同质化）
 
 **① 虫母彻底移出进化链**

@@ -221,6 +221,21 @@ namespace Code.Data
             data.custom_data_int.TryGetValue(K_TIER, out int val);
             return val;
         }
+        /// <summary>v0.28.75：强制写入阶位（绕过跳阶限制，仅供特质同步兜底）</summary>
+        public static void ForceRealmTier(Actor actor, int value)
+        {
+            try
+            {
+                var data = GetDataOnce(actor);
+                if (data == null) return;
+                EnsureCustomDataInitialized(actor);
+                if (data.custom_data_int == null) return;
+                int clamped = Mathf.Clamp(value, 0, 13);
+                data.custom_data_int[K_TIER] = clamped;
+                try { Code.Realm.TitleSuffixManager.StoreRealmLabel(actor, clamped); } catch (Exception) { }
+            }
+            catch (Exception) { }
+        }
         public static void SetRealmTier(Actor actor, int value, bool allowBigJump = false, bool suppressBirth = false)
         {
             var data = GetDataOnce(actor);

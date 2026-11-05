@@ -19,6 +19,32 @@ namespace Code.Patches
             {
                 if (__instance == null || string.IsNullOrEmpty(pTraitID)) return;
                 if (!pTraitID.StartsWith("ds_tier_", StringComparison.Ordinal)) return;
+
+                // v0.28.75：不再只依赖 SyncFromTraits 的内部判定——直接从 trait id 解析阶位并强制落地
+                int wantTier = 0;
+                try
+                {
+                    string digits = pTraitID.Substring("ds_tier_".Length, 2);   // "01".."13"
+                    int.TryParse(digits, out wantTier);
+                }
+                catch (Exception) { }
+
+                if (wantTier >= 1 && wantTier <= 13)
+                {
+                    int now = CultivationData.GetRealmTier(__instance);
+                    if (now != wantTier)
+                    {
+                        CultivationData.SetRealmTier(__instance, wantTier, allowBigJump: true);
+                        if (CultivationData.GetRealmTier(__instance) != wantTier)
+                        {
+                            // 仍不一致：直接写字段兜底（防止其它同步逻辑把它拉回去）
+                            CultivationData.ForceRealmTier(__instance, wantTier);
+                        }
+                        try { Code.Combat.Fx.CombatFxDirector.BreakthroughCeremony(__instance, wantTier); } catch (Exception) { }
+                        Code.Core.DSDebug.Verbose("[特质同步] " + __instance.getName() + " 特质 " + pTraitID + " → 阶位 " + wantTier);
+                    }
+                }
+
                 CultivationData.SyncFromTraits(__instance);
             }
             catch (Exception e)
