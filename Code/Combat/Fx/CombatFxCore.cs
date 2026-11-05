@@ -196,7 +196,25 @@ namespace Code.Combat.Fx
         private static int Layer(string name)
         {
             int id = SortingLayer.NameToID(name);
-            return SortingLayer.IsValid(id) ? id : -1;
+            if (SortingLayer.IsValid(id)) return id;
+            // v0.28.81：名字不存在时从现有层里挑一个可用的，绝不回落默认层 0（会被地形盖住 → 完全看不到特效）
+            try
+            {
+                var layers = SortingLayer.layers;
+                if (layers != null && layers.Length > 0)
+                {
+                    string want = name.ToLowerInvariant();
+                    for (int i = 0; i < layers.Length; i++)
+                    {
+                        string ln = layers[i].name.ToLowerInvariant();
+                        if (ln.Contains("object") || ln.Contains("unit") || ln.Contains(want)) return layers[i].id;
+                    }
+                    Code.Core.DSDebug.Warning("[GeneCultivation] 排序层 " + name + " 不存在，回落到 " + layers[layers.Length - 1].name);
+                    return layers[layers.Length - 1].id;
+                }
+            }
+            catch (System.Exception) { }
+            return -1;
         }
 
         // ----------------------------------------------------------- 生成 --

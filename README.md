@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.80**
+- 当前版本：**v0.28.81**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,23 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.81（2026-11-05）— 修「完全没有特效图」
+
+**根因**
+`CombatFxCore.Layer(name)` 只按名字查排序层，查不到就返回 0（默认层）。本工程里
+`EffectsBack` / `EffectsTop` 这两个名字**都不存在**，于是所有特效被塞到默认层——
+默认层在**地形与单位之下**，结果就是"完全不显示"。
+
+**修复**
+1. 名字查不到时，遍历 `SortingLayer.layers`：
+   - 优先含 `object` / `unit` / 目标名的层
+   - 都没有就取**最后一层**（渲染最靠前）
+   - **绝不返回 0**
+2. 三者统一兜底：`units` / `ground` / `top` 任一为 -1 时互相借用，不会留下无效层
+3. 启动时打一行 `FX 排序层 units=… ground=… top=…`，可直接在 `Player.log` 里确认用了哪层
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.80（2026-11-05）— 统一"什么阶位有什么特效"
 
 **之前的实情（回答"特效是什么阶位有的"）**
