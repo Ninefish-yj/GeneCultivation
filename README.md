@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.29.5**
+- 当前版本：**v0.29.6**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,32 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.29.6（2026-11-05）— 新增 6 个法阵图案 + 12/13 阶可摧毁建筑
+
+**① 法阵图案：从 3 个扩到 9 个**
+| key | 图案 | 用在哪 |
+|---|---|---|
+| m1 | 双环符文带 | 旧版 12 阶+（保留） |
+| m2 | 眼形 | 旧版 9~11（保留） |
+| m3 | 六方网格 | 6~8 阶 |
+| **m4** | **三层环 + 双符文带（24/36 格）** | **12 阶** |
+| **m5** | **方位罗盘（八向刻线 + 指北菱）** | **9~10 阶** |
+| **m6** | **六芒网格 + 外环** | **11 阶** |
+| **m7** | **缠枝螺旋（木/灵）** | 备用（按需） |
+| **m8** | **齿轮阵（18 齿 + 内符文带）** | **13 阶** |
+| **m9** | **星轨环（双环 + 四辐 + 核心）** | 备用 |
+
+- `Build()` 的 domeKey 判定从"只认 m1~m3"改成 **m1~m9 通用**
+- `ShowDomain` 按阶位轮换：6~8→m3、9~10→m5、11→m6、12→m4、13→m8
+
+**② 建筑：12/13 阶不再是免死金牌**
+- 之前一律 `return false`（保护所有建筑）
+- 现在：`destructionType == DivinePunishment`（13 阶神罚）或 `DimensionalStrike`（12 阶维度打击）时，
+  对该地块上的建筑执行 `building.getHit(9999f)`（直接摧毁），但**地块本身仍不塌陷**（避免坑洞）
+- 其余阶位继续保护房屋/矿场/农田
+
+- dotnet build：0 错误（一次）
+
 ### v0.29.5（2026-11-05）— B/C/E/F/H 一起推进
 
 **B 同质化 → 小类二级图元**

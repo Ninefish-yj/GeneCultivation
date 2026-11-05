@@ -225,13 +225,54 @@ namespace Code.Combat.Fx
                         float hy = Mathf.Abs(Mathf.Repeat(gy, 1f) - 0.5f);
                         return Mathf.Max(Mathf.Clamp01(1f - hx / 0.12f), Mathf.Clamp01(1f - hy / 0.12f)) * Mathf.Clamp01(1f - d * 0.35f);
                     }
-                default:
+                case "m4":   // 三层环 + 双符文带（12 阶以上主用）
+                    {
+                        float a = Mathf.Max(Ring(d, 0.30f, w), Mathf.Max(Ring(d, 0.58f, w), Ring(d, 0.88f, w)));
+                        a = Mathf.Max(a, RuneBand(ang, d, 0.62f, 0.72f, 24, w) * 0.9f);
+                        a = Mathf.Max(a, RuneBand(ang, d, 0.78f, 0.84f, 36, w) * 0.8f);
+                        return a;
+                    }
+                case "m5":   // 方位罗盘（八向刻线 + 指北菱）
+                    {
+                        float a = Mathf.Max(Ring(d, 0.80f, w), Spokes(ang, d, 8, 0.58f, 0.86f, 1.6f));
+                        a = Mathf.Max(a, Star(ang, d, 0.34f, 0.16f, 4, w));
+                        return a;
+                    }
+                case "m6":   // 六芒网格 + 外环
+                    {
+                        float a = Mathf.Max(Star(ang, d, 0.62f, 0.32f, 6, w), Ring(d, 0.86f, w));
+                        float gx = (d * Mathf.Cos(ang)) / 0.18f, gy = (d * Mathf.Sin(ang)) / 0.18f;
+                        a = Mathf.Max(a, Mathf.Clamp01(1f - Mathf.Abs(Mathf.Repeat(gx, 1f) - 0.5f) / 0.1f) * 0.35f);
+                        a = Mathf.Max(a, Mathf.Clamp01(1f - Mathf.Abs(Mathf.Repeat(gy, 1f) - 0.5f) / 0.1f) * 0.35f);
+                        return a;
+                    }
+                case "m7":   // 缠枝螺旋（木/灵）
+                    {
+                        float a = Spiral(ang, d, 3.4f, 0.09f);
+                        a = Mathf.Max(a, Ring(d, 0.90f, w) * 0.8f);
+                        a = Mathf.Max(a, Spokes(ang, d, 6, 0.1f, 0.3f, 1.4f) * 0.6f);
+                        return a;
+                    }
+                case "m8":   // 齿轮阵（机械/星辰）
+                    {
+                        float a = Mathf.Max(Ring(d, 0.72f, w), Ring(d, 0.40f, w) * 0.9f);
+                        a = Mathf.Max(a, Spokes(ang, d, 18, 0.72f, 0.84f, 1.8f));
+                        a = Mathf.Max(a, RuneBand(ang, d, 0.20f, 0.34f, 10, w) * 0.7f);
+                        return a;
+                    }
+                case "m9":   // 星轨环
+                    {
+                        float a = Mathf.Max(Ring(d, 0.86f, w), Ring(d, 0.52f, w) * 0.85f);
+                        a = Mathf.Max(a, Spokes(ang, d, 4, 0.52f, 0.86f, 2.0f) * 0.8f);
+                        a = Mathf.Max(a, Ring(d, 0.14f, w) * 0.9f);
+                        return a;
+                    }                default:
                     return TierAlpha(6, ang, d);
             }
         }
         private static Sprite Build(string pKey)
         {
-            bool domeKey = pKey == "m1" || pKey == "m2" || pKey == "m3";
+            bool domeKey = pKey.Length == 2 && pKey[0] == 'm' && pKey[1] >= '1' && pKey[1] <= '9';
             bool tierKey = pKey.Length > 1 && pKey[0] == 't' && char.IsDigit(pKey[1]);
             int tier = 1;
             if (tierKey) int.TryParse(pKey.Substring(1), out tier);

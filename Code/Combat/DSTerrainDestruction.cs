@@ -488,8 +488,21 @@ namespace Code.Combat
         {
             if (tile == null) return false;
 
-            // v0.28.77：默认保护建筑/资源（房屋、矿、树、田等），避免"家全被打烂"
-            try { if (tile.building != null || tile.hasBuilding()) return false; } catch (System.Exception) { }
+            // v0.28.77：默认保护建筑/资源；v0.29.6：12/13 阶的神罚与维度打击可摧毁建筑
+            try
+            {
+                if (tile.building != null || tile.hasBuilding())
+                {
+                    bool canBreak = destructionType == TerrainDestructionType.DivinePunishment
+                                 || destructionType == TerrainDestructionType.DimensionalStrike;
+                    if (canBreak && tile.building != null)
+                    {
+                        try { tile.building.getHit(9999f); } catch (System.Exception) { }
+                    }
+                    return false;
+                }
+            }
+            catch (System.Exception) { }
             try
             {
                 // 盖亚契约检查（保护某些地块不被破坏）
