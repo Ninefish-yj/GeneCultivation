@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.71**
+- 当前版本：**v0.28.72**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,32 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.72（2026-11-05）— 每阶地形改动 + 场域门槛修正 + 三个新法阵图案
+
+**① 每阶都有地形改动，且与特效纹理一致**
+- 新增 `CombatFx.ApplyTerrain(pos, tier, element, caster, scale)`
+  - **逐阶半径**（格）：1→1.1 / 2→1.3 / 3→1.5 / 4→1.8 / 5→2.1 / 6→2.6 / 7→3.1 / 8→3.7 / 9→4.3 / 10→5.4 / 11→6.4 / 12→7.8 / **13→9.6**
+  - 概率 `0.30 + 0.035×阶`
+  - 遮罩直接取 `ElementFxArt.Burst(element)` 的 alpha → **破出来的形状就是这个特效的形状**
+- 接线：`HitImpact`（每次命中留痕）、`DashStrike`（突进路径）
+- 之前的漏洞：只有"技能释放"路径会破坏，**普通攻击/突进/斩击完全没有** → 这次补上
+
+**② 场域门槛修正（你的质疑是对的）**
+- 场域是 **6 阶「场域者」** 才解锁的
+- `ShowDomain` 增加 `pTier < 6 → return`
+- `FxChoreography` 的地面纹路也改为 `_tier >= CombatFx.DomainUnlockTier`（6）才画
+- 所以 1~5 阶：只有**逐阶地形焦痕**，没有场域法阵
+
+**③ 三个新法阵图案（本版已画）**
+| key | 图案 | 使用阶位 |
+|---|---|---|
+| `m1` | **双环符文带**（双环 + 20 格符文带 + 10 短辐） | **12 阶+** |
+| `m2` | **眼形**（上下弧 + 中央瞳孔） | **9~11 阶** |
+| `m3` | **六方网格**（蜂窝格 + 边缘衰减） | **6~8 阶** |
+- 9 阶以上场域优先用新 motif，6~8 阶保留原素纹路
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.71（2026-11-05）— 面板修复 + 虫族链止于 10 阶 + 光束穿透
 
 **① 单位面板功能消失（截图那条）**

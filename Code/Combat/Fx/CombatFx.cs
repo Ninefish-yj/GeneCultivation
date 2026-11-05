@@ -136,6 +136,27 @@ namespace Code.Combat.Fx
             catch (System.Exception) { }
             return hits;
         }
+        /// <summary>场域/纹路解锁阶位：6 阶"场域者"起才有场地类表现</summary>
+        public const int DomainUnlockTier = 6;
+
+        /// <summary>v0.28.72：**每阶都有地形改动**——半径/概率按阶位给定，纹理用该阶特效图元</summary>
+        public static void ApplyTerrain(Vector2 pPos, int pTier, string pElement, Actor pCaster, float pScale = 1f)
+        {
+            try
+            {
+                int t = Mathf.Clamp(pTier, 1, 13);
+                // 逐阶半径（格）：1 阶只有焦痕，13 阶才有大坑
+                float[] radiusByTier = { 1.1f, 1.3f, 1.5f, 1.8f, 2.1f, 2.6f, 3.1f, 3.7f, 4.3f, 5.4f, 6.4f, 7.8f, 9.6f };
+                float radius = radiusByTier[t - 1] * Mathf.Max(0.5f, pScale);
+                float chance = 0.30f + t * 0.035f;
+                Sprite mask = ElementFxArt.Burst(pElement ?? "");
+                if (mask != null)
+                    DSTerrainDestruction.DestroyTerrainMasked(mask, pPos, radius, chance, TerrainDestructionType.Generic, pCaster);
+                else
+                    DSTerrainDestruction.DestroyTerrain(pPos, radius, chance, TerrainDestructionType.Generic, pCaster);
+            }
+            catch (System.Exception) { }
+        }
         /// <summary>原素碎裂（替代共用 MangaShatter）</summary>
         public static void Shatter(Vector2 pPos, Color pColor, int pTier, string pElement, float pRadius)
         {

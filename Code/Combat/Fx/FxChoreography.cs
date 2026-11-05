@@ -140,7 +140,7 @@ namespace Code.Combat.Fx
             if (_p.Flash) { CombatFxManga.PanelFlash(pos, c, _tier); CombatFx.Focus(pos, c, _tier, _el, 1.8f); }
             if (_p.Beam) CombatFxManga.Beam(pos, c, _tier);
             if (_p.Shards) CombatFxDirector.Schedule(0.1f, () => ShardStormFx.Play(pos, c, _tier));
-            if (_p.Sigil) ElementSigilFx.Show(pos, null, c, _tier, 0.8f);
+            if (_p.Sigil && _tier >= CombatFx.DomainUnlockTier) ElementSigilFx.Show(pos, null, c, _tier, 0.8f);   // v0.28.72：场域 6 阶才开
         }
 
         // ---------- 轻击 ----------

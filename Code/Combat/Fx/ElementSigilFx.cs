@@ -197,8 +197,41 @@ namespace Code.Combat.Fx
             }
         }
 
+        /// <summary>v0.28.72：新增场域 motif —— 双环符文带 / 眼形 / 六方网格</summary>
+        private static float DomeMotif(string key, float ang, float d)
+        {
+            float w = 0.016f;
+            switch (key)
+            {
+                case "m1":   // 双环符文带
+                    {
+                        float a = Mathf.Max(Ring(d, 0.55f, w), Ring(d, 0.86f, w));
+                        a = Mathf.Max(a, RuneBand(ang, d, 0.60f, 0.82f, 20, w));
+                        a = Mathf.Max(a, Spokes(ang, d, 10, 0.86f, 0.96f, 1.4f) * 0.8f);
+                        return a;
+                    }
+                case "m2":   // 眼形（上下弧 + 中央瞳孔）
+                    {
+                        float lensTop = Mathf.Clamp01(1f - Mathf.Abs(d * Mathf.Abs(Mathf.Sin(ang)) * 0.9f - 0.55f) / 0.09f);
+                        float lensBot = Mathf.Clamp01(1f - Mathf.Abs(d * Mathf.Abs(Mathf.Cos(ang)) * 0.9f - 0.55f) / 0.09f);
+                        float pupil = Mathf.Clamp01(1f - Mathf.Abs(d - 0.22f) / 0.07f);
+                        return Mathf.Max(Mathf.Max(lensTop, lensBot), pupil);
+                    }
+                case "m3":   // 六方网格
+                    {
+                        float cell = 0.22f;
+                        float gx = (d * Mathf.Cos(ang)) / cell, gy = (d * Mathf.Sin(ang)) / cell;
+                        float hx = Mathf.Abs(Mathf.Repeat(gx, 1f) - 0.5f);
+                        float hy = Mathf.Abs(Mathf.Repeat(gy, 1f) - 0.5f);
+                        return Mathf.Max(Mathf.Clamp01(1f - hx / 0.12f), Mathf.Clamp01(1f - hy / 0.12f)) * Mathf.Clamp01(1f - d * 0.35f);
+                    }
+                default:
+                    return TierAlpha(6, ang, d);
+            }
+        }
         private static Sprite Build(string pKey)
         {
+            bool domeKey = pKey == "m1" || pKey == "m2" || pKey == "m3";
             bool tierKey = pKey.Length > 1 && pKey[0] == 't' && char.IsDigit(pKey[1]);
             int tier = 1;
             if (tierKey) int.TryParse(pKey.Substring(1), out tier);
@@ -218,7 +251,7 @@ namespace Code.Combat.Fx
                     float dx = x - c, dy = y - c;
                     float d = Mathf.Sqrt(dx * dx + dy * dy) / R;
                     float ang = Mathf.Atan2(dy, dx);
-                    float al = d > 1f ? 0f : (tierKey ? TierAlpha(tier, ang, d) : ElementAlpha(pKey, ang, d));
+                    float al = d > 1f ? 0f : (domeKey ? DomeMotif(pKey, ang, d) : (tierKey ? TierAlpha(tier, ang, d) : ElementAlpha(pKey, ang, d)));
                     px[y * Size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(Mathf.Clamp01(al) * 255f));
                 }
             }
@@ -234,7 +267,14 @@ namespace Code.Combat.Fx
             try
             {
                 if (!CombatFxCore.OnScreen(pPos, pRadius + 1f)) return;
-                Sprite sp = Get(string.IsNullOrEmpty(pElement) ? ("t" + Mathf.Clamp(pTier, 1, 13)) : pElement);
+                if (pTier < 6) return;   // v0.28.72：场域 6 阶才开，低阶没有场域
+                // 场域图案：6/9/12 阶用新增 motif（双环符文带 / 眼形 / 六方网格），其余按原素
+                string domeKey = null;
+                if (pTier >= 12) domeKey = "m1";
+                else if (pTier >= 9) domeKey = "m2";
+                else if (pTier >= 6) domeKey = "m3";
+                // 9 阶以上场域优先用新 motif（更有"大阵"感），6~8 阶沿用原素纹路
+                Sprite sp = Get(pTier >= 9 && domeKey != null ? domeKey : (!string.IsNullOrEmpty(pElement) ? pElement : (domeKey ?? ("t" + Mathf.Clamp(pTier, 1, 13)))));
                 if (sp == null) return;
                 float diameter = Mathf.Clamp(pRadius * 2f, 2.5f, 40f);   // 与领域半径同尺度
                 var p = FxEase.SpawnFadeIn(sp, pPos, 1f / Size, pLife, FxLayer.Ground, 8,
