@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.29.0**
+- 当前版本：**v0.29.1**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,24 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.29.1（2026-11-05）— 粒子不再"小图放大"，并压低光污染
+
+**你看到的问题**
+粒子图元是 **32px** 的小图，却被画到 1~3 格（相当于放大约 10 倍），再加 Bilinear 双线性过滤 → 就是"放大后的糊粒子"。
+
+**修复**
+1. 火星纹理 **32px → 48px**
+2. 过滤从 `Bilinear` 改为 **`Point`**（像素风放大不糊，边缘保持锐利）
+3. 世界尺寸收小：火星 `0.10 → 0.055` 格（终点 `0.018`）
+4. **降低光污染**：
+   - 原版兜底特效不再每击都播，**6 阶起**才叠加
+   - 原版特效尺度 `0.6~1.3 → 0.35~0.85`
+
+**说明**：真正"精细化图元"（`MakeShaded` 那条明暗/描边/边缘透光路径）目前只用在 `AnimBurst` 上；
+其余图元仍是单色 alpha。要把它们全部换成带明暗的版本，需要逐类改写生成函数（约 8 个），我下一版单独做。
+
+- dotnet build：0 错误（一次）
+
 ### v0.29.0（2026-11-05）— 评估并接入 Worldfall（3D 第一人称模组）兼容
 
 **先给结论（读文件后的事实）**

@@ -108,7 +108,7 @@ namespace Code.Combat.Fx
                 float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
                 Sprite[] es = ElementFxArt.Sparks(_el);
                 var s = FxEase.SpawnEased(es[UnityEngine.Random.Range(0, es.Length)],
-                    pos, 0f, 0.3f, FxLayer.Top, 45, c, S(0.10f), S(0.03f), 0.3f);
+                    pos, 0f, 0.3f, FxLayer.Top, 45, c, S(0.055f), S(0.018f), 0.3f);   // v0.29.1：粒子收小，别像放大贴图
                 if (s != null) s.Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * speed, 0f, 2.2f, 0f);
             }
         }

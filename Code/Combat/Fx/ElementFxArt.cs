@@ -11,7 +11,7 @@ namespace Code.Combat.Fx
 {
     public static class ElementFxArt
     {
-        private const int S = 32;
+        private const int S = 48;   // v0.29.1：火星纹理放大到 48px，避免"小图放大"的糊感
         private static readonly Dictionary<string, Sprite[]> _sparks = new Dictionary<string, Sprite[]>();
         private static readonly Dictionary<string, Sprite> _bursts = new Dictionary<string, Sprite>();
 
@@ -44,7 +44,7 @@ namespace Code.Combat.Fx
         {
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
             {
-                filterMode = FilterMode.Bilinear,
+                filterMode = FilterMode.Point,   // v0.29.1：像素风用 Point，放大不糊
                 wrapMode = TextureWrapMode.Clamp,
                 hideFlags = HideFlags.HideAndDontSave
             };

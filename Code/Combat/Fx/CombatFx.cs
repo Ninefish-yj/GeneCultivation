@@ -213,11 +213,12 @@ namespace Code.Combat.Fx
             try
             {
                 if (World.world == null) return;
+                if (pTier < 6) return;   // v0.29.1：低阶不再叠原版爆炸，降低光污染
                 string fx;
                 if (pTier >= 12) fx = "fx_plasma_ball_explosion";
                 else if (pElement == "fire" || pElement == "blood") fx = "fx_fireball_explosion";
                 else fx = pColor.b > pColor.r ? "fx_cast_top_blue" : (pColor.g > pColor.r ? "fx_cast_top_green" : "fx_cast_top_red");
-                EffectsLibrary.spawnAt(fx, new Vector3(pPos.x, pPos.y, 0f), Mathf.Lerp(0.6f, 1.3f, Mathf.Clamp01(pTier / 13f)));
+                EffectsLibrary.spawnAt(fx, new Vector3(pPos.x, pPos.y, 0f), Mathf.Lerp(0.35f, 0.85f, Mathf.Clamp01(pTier / 13f)));
             }
             catch (System.Exception) { }
         }
