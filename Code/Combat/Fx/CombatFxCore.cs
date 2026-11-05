@@ -192,7 +192,9 @@ namespace Code.Combat.Fx
             // v0.28.70：先取 Objects，再取特效层；EffectsBack 不存在时降级到 Objects(-40)，避免落到默认层（在地形之下 → 看不见）
             _layerUnits = Layer("Objects");
             if (_layerUnits < 0) _layerUnits = 0;
-            _layerGround = Layer("EffectsBack");
+            // v0.30.0：按反编译可用的排序层（Objects / MapOverlay）取层；EffectsBack 在本工程不存在
+            _layerGround = Layer("MapOverlay");
+            if (_layerGround < 0) _layerGround = Layer("EffectsBack");
             if (_layerGround < 0) { _layerGround = _layerUnits; _groundFallback = true; }
             _layerTop = Layer("EffectsTop");
             if (_layerTop < 0) _layerTop = _layerUnits;
@@ -280,7 +282,7 @@ namespace Code.Combat.Fx
                 case FxLayer.Ground:
                     p.R.sortingLayerID = _layerGround;
                     // v0.29.9：降级层用 +8（地形按 Y 排的 order 通常远大于 -40，会把法阵盖住）
-                    p.R.sortingOrder = (_groundFallback ? 8 : 0) + order;
+                    p.R.sortingOrder = order;   // MapOverlay 层本身就在地形之上
                     break;
                 case FxLayer.Behind:
                     p.R.sortingLayerID = _layerUnits;
@@ -351,7 +353,7 @@ namespace Code.Combat.Fx
                 case FxLayer.Ground:
                     p.R.sortingLayerID = _layerGround;
                     // v0.29.9：降级层用 +8（地形按 Y 排的 order 通常远大于 -40，会把法阵盖住）
-                    p.R.sortingOrder = (_groundFallback ? 8 : 0) + order;
+                    p.R.sortingOrder = order;   // MapOverlay 层本身就在地形之上
                     break;
                 case FxLayer.Behind:
                     p.R.sortingLayerID = _layerUnits;

@@ -122,7 +122,11 @@ namespace Code.Combat.Fx
                     if (perp > Mathf.Max(0.4f, pWidth)) continue;
 
                     float mul;
-                    if (!CombatTargeting.SameSide(pAttacker, u)) mul = 1f;                       // 敌对：全额
+                    // v0.30.0：只打真正敌对（同王国为友，未敌对的野生/中立不吃穿透）
+                    bool hostile = false;
+                    try { hostile = pAttacker.kingdom != null && u.kingdom != null && pAttacker.kingdom.isEnemy(u.kingdom); } catch (System.Exception) { }
+                    if (!hostile) continue;
+                    if (!CombatTargeting.SameSide(pAttacker, u)) mul = 1f;
                     else if (Code.Compat.ZergCompat.IsZerg(pAttacker) && Code.Compat.ZergCompat.IsZerg(u)) mul = 0f;  // 同族虫群：不伤
                     else mul = Code.Core.GeneCultivationConfig.EnableFriendlyFire ? 0.3f : 0f;   // 同阵营：三成或零
 

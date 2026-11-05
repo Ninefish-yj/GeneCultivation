@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.29.9**
+- 当前版本：**v0.30.0**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,42 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.30.0（2026-11-05）— 飞行改用原版悬浮语义 / 取消击退 / 层级按反编译修正
+
+**① 飞行（对照反编译 `Actor.isHovering()`）**
+原版机制：
+```csharp
+internal bool isHovering() => subspecies?.has_trait_hovering ?? false;
+// 引擎在 update 里把 move_jump_offset.y 在 asset.hovering_min / hovering_max 之间来回浮沉
+```
+我之前的实现是**反射写 `position_height` + 反复 setFlying** —— 这与原版悬浮**完全无关**，
+所以会出现"贴图高度和实体不一致 / 飞行动作僵硬"。
+
+现在改为：
+- 仍然跳过重力（`updateFall` 前缀）保持御空
+- **用 `move_jump_offset.y = asset.hovering_min`** 维持浮空（原版同一通道）
+- 不再写 `position_height`（它还会让特效锚点错位）
+
+**② "打一下就弹一下" / "被打也被击飞"**
+那是我 v0.28.92 加的 `SkirmishPulse`：命中时把攻方后撤、受击方顶开。
+你感觉怪是对的 —— **已关闭**（调用点直接注释，保留代码以备后用）。
+
+**③ 走路时被攻击**
+新增的光束穿透里，原来的判定是"不是同阵营就打"，会误伤**中立/野生路人**。
+现在要求：**双方必须是敌对王国**（`kingdom.isEnemy`）才吃穿透，否则直接跳过。
+
+**④ 特效层级（按反编译真实存在的排序层）**
+反编译里游戏只用到 `Objects` / `MapOverlay` / `Debug` 这几层，`EffectsBack` 根本不存在。
+现在：
+| 图层 | 用哪个 |
+|---|---|
+| Ground（法阵/纹路/decal） | **`MapOverlay`**（本身在地形之上） |
+| Behind / Over | `Objects` ∓20 |
+| Top | `Objects` +50（特效层降级时也用它） |
+| Cine | `MapOverlay` +30000 |
+
+- dotnet build：0 错误（一次）
+
 ### v0.29.9（2026-11-05）— 常驻法阵被地形覆盖：层级修正
 
 **原因**

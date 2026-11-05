@@ -186,7 +186,7 @@ namespace Code.Combat.Fx
                     Actor atk = victim != null ? victim.attack_target as Actor : null;
                     if (atk != null && atk != victim)
                     {
-                        Code.Combat.CombatBalance.SkirmishPulse(atk, victim, damage >= 800f ? 0.6f : 0.4f);
+                        // v0.30.0：关闭交手推挤（会造成"打一下就弹一下"的怪异位移）
                         // v0.28.96：接上一直没被调用的 ElementTraceFx.OnHit（原素溅射/拖影）
                         try { ElementTraceFx.OnHit(atk, pos, Code.Data.CultivationData.GetRealmTier(atk)); } catch (System.Exception) { }
                     }

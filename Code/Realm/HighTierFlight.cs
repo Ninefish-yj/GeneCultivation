@@ -176,12 +176,15 @@ namespace Code.Realm
                     try
                     {
                         HighTierFlight.EnsureFlying(__instance);
-                        float cur = HighTierFlight.GetFlyHeight(__instance);
-                        if (cur < HighTierFlight.HOVER_HEIGHT - 0.05f)
+                        HighTierFlight.EnsureFlying(__instance);
+                        // v0.30.0：按原版悬浮特质语义——用 move_jump_offset.y 维持浮空（position_height 与悬浮无关，还会让特效锚点错位）
+                        try
                         {
-                            var f = HarmonyLib.AccessTools.Field(typeof(Actor), "position_height");
-                            if (f != null) f.SetValue(__instance, HighTierFlight.HOVER_HEIGHT);
+                            float hoverMin = (__instance.asset != null) ? __instance.asset.hovering_min : 0.45f;
+                            if (hoverMin <= 0.01f) hoverMin = 0.45f;
+                            if (__instance.move_jump_offset.y < hoverMin) __instance.move_jump_offset.y = hoverMin;
                         }
+                        catch (System.Exception) { }
                     }
                     catch (System.Exception) { }
                 }
