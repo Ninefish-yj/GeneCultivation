@@ -160,44 +160,78 @@ namespace Code.Combat
                 if (px == null || px.Length < w * h)
                     return DestroyTerrain(center, radius, destructionChance, destructionType, caster);
 
-                var options = BuildTerraformOptions(destructionType);
-                int ir = Mathf.CeilToInt(radius);
-                int cx = Mathf.RoundToInt(center.x), cy = Mathf.RoundToInt(center.y);
-                var rnd = new System.Random((int)(center.x * 131 + center.y * 17));
-
-                for (int y = cy - ir; y <= cy + ir; y++)
+            var options0 = BuildTerraformOptions(destructionType);
+            int ir = Mathf.CeilToInt(radius);
+            int cx = Mathf.RoundToInt(center.x), cy = Mathf.RoundToInt(center.y);
+            var rnd = new System.Random((int)(center.x * 131 + center.y * 17));
+            var options = options0;
+            // v0.28.73：先算"应毁集合"，再做连通化处理（补洞 + 去孤岛），保证破坏是连成一片的
+            int gw = ir * 2 + 1;
+            var want = new bool[gw * gw];
+            var maskAlpha = new byte[gw * gw];
+            int icx = ir, icy = ir;
+            for (int j = 0; j < gw; j++)
+            {
+                for (int k = 0; k < gw; k++)
                 {
-                    for (int x = cx - ir; x <= cx + ir; x++)
+                    int wx = cx - ir + k, wy = cy - ir + j;
+                    if (wx < 0 || wy < 0 || wx >= MapBox.width || wy >= MapBox.height) continue;
+                    float dx0 = wx - center.x, dy0 = wy - center.y;
+                    float dist0 = Mathf.Sqrt(dx0 * dx0 + dy0 * dy0);
+                    if (dist0 > radius) continue;
+                    float u0 = 0.5f + dx0 / (radius * 2f);
+                    float v0 = 0.5f + dy0 / (radius * 2f);
+                    if (u0 < 0f || u0 > 1f || v0 < 0f || v0 > 1f) continue;
+                    int mx0 = Mathf.Clamp((int)(u0 * (w - 1)), 0, w - 1);
+                    int my0 = Mathf.Clamp((int)(v0 * (h - 1)), 0, h - 1);
+                    byte a0 = px[my0 * w + mx0].a;
+                    maskAlpha[j * gw + k] = a0;
+                    want[j * gw + k] = a0 >= 60;   // 固定阈值：不做随机，避免碎片化
+                }
+            }
+            // 补洞：被 4 邻域包围的空格补上（保证没有"洞"）
+            for (int j = 1; j < gw - 1; j++)
+                for (int k = 1; k < gw - 1; k++)
+                {
+                    if (want[j * gw + k]) continue;
+                    int n2 = (want[(j - 1) * gw + k] ? 1 : 0) + (want[(j + 1) * gw + k] ? 1 : 0)
+                           + (want[j * gw + k - 1] ? 1 : 0) + (want[j * gw + k + 1] ? 1 : 0);
+                    if (n2 >= 4) want[j * gw + k] = true;
+                }
+            // 去孤岛：只有 0 个已毁邻居的格子不毁（避免单点噪点）
+            for (int j = 1; j < gw - 1; j++)
+                for (int k = 1; k < gw - 1; k++)
+                {
+                    if (!want[j * gw + k]) continue;
+                    int n3 = (want[(j - 1) * gw + k] ? 1 : 0) + (want[(j + 1) * gw + k] ? 1 : 0)
+                           + (want[j * gw + k - 1] ? 1 : 0) + (want[j * gw + k + 1] ? 1 : 0);
+                    if (n3 == 0) want[j * gw + k] = false;
+                }
+            // 中心保底：核心格必毁
+            want[icy * gw + icx] = true;
+
+            for (int j = 0; j < gw; j++)
+            {
+                for (int k = 0; k < gw; k++)
+                {
+                    if (!want[j * gw + k]) continue;
+                    int x = cx - ir + k, y = cy - ir + j;
+                    if (x < 0 || y < 0 || x >= MapBox.width || y >= MapBox.height) continue;
+                    bool edge = maskAlpha[j * gw + k] < 120;
+                    if (edge && rnd.NextDouble() > destructionChance) continue;   // 只有边缘格才随机
+                    string key0 = x + "_" + y;
+                    if (_recentlyDestroyed.Contains(key0)) continue;
+                    WorldTile tile0 = World.world.GetTileSimple(x, y);
+                    if (tile0 == null) continue;
+                    if (ApplyDestructionToTile(tile0, destructionType, options, caster))
                     {
-                        if (x < 0 || y < 0 || x >= MapBox.width || y >= MapBox.height) continue;
-                        float dx = x - center.x, dy = y - center.y;
-                        float dist = Mathf.Sqrt(dx * dx + dy * dy);
-                        if (dist > radius) continue;
-
-                        // 世界坐标 → 遮罩像素（以中心为原点，半径映射到半张贴图）
-                        float u = 0.5f + dx / (radius * 2f);
-                        float v = 0.5f + dy / (radius * 2f);
-                        if (u < 0f || u > 1f || v < 0f || v > 1f) continue;
-                        int mx = Mathf.Clamp((int)(u * (w - 1)), 0, w - 1);
-                        int my = Mathf.Clamp((int)(v * (h - 1)), 0, h - 1);
-                        byte a = px[my * w + mx].a;
-                        if (a < 40) continue;   // 纹理透明处不破坏：破坏形状 = 纹理形状
-
-                        float chance = destructionChance * (a / 255f);
-                        if (rnd.NextDouble() > chance) continue;
-
-                        string key = x + "_" + y;
-                        if (_recentlyDestroyed.Contains(key)) continue;
-                        WorldTile tile = World.world.GetTileSimple(x, y);
-                        if (tile == null) continue;
-                        if (ApplyDestructionToTile(tile, destructionType, options, caster))
-                        {
-                            _recentlyDestroyed.Add(key);
-                            count++;
-                        }
+                        _recentlyDestroyed.Add(key0);
+                        count++;
                     }
                 }
             }
+            return count;
+        }
             catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[GeneCultivation] DestroyTerrainMasked: " + ex.Message); }
             return count;
         }

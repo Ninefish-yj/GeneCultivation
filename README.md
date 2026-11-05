@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.72**
+- 当前版本：**v0.28.73**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,21 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.73（2026-11-05）— 地形破坏连通化
+
+**问题**：遮罩破坏是"逐格按概率掷骰"，结果就是**碎点状**，边缘到处是洞，看起来不像"地被炸开一片"。
+
+**修复**（`DestroyTerrainMasked` 重写为两阶段）
+1. **先算应毁集合**：`alpha >= 60` 的格子直接标记（**不再对核心做随机**）
+2. **补洞**：一个空格若上下左右 4 邻域全是"应毁"，就补上 → 内部不会再有孤立空洞
+3. **去孤岛**：一个"应毁"格若 4 邻域没有任何已毁格，就取消 → 不会出现单点噪点
+4. **中心保底**：中心格强制摧毁
+5. 只有**边缘格**（alpha < 120）才按 `destructionChance` 随机，保证外缘自然参差、内部连贯
+
+结果：破坏区域是**连成一片的**，形状仍严格跟随特效纹理的 alpha。
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.72（2026-11-05）— 每阶地形改动 + 场域门槛修正 + 三个新法阵图案
 
 **① 每阶都有地形改动，且与特效纹理一致**
