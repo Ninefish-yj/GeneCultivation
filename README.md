@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.70**
+- 当前版本：**v0.28.71**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,36 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.71（2026-11-05）— 面板修复 + 虫族链止于 10 阶 + 光束穿透
+
+**① 单位面板功能消失（截图那条）**
+- 根因：v0.28.56 我加了 `ActorDataAccessor.GetData(actor) == null → return`
+- 但**未觉醒/凡人单位本来就没有修炼数据** → 整块面板被提前返回，什么都不显示
+- 修复：只要求 `actor.asset != null`；没有修炼数据照常显示"凡人"等行
+- 守卫行也顺手从 `if(actor==null…)` 的**括号外**移回正确位置（之前插在 `{` 和 `return;` 中间）
+
+**② 虫族进化链（按你的设定改）**
+- 链只到 **10 阶**：1 幼虫 → 2 工蜂 → 3 跳虫 → 4 爆虫 → 5 蟑螂 → 6 异龙 → 7 破坏者 → 8 虫后（野生）→ 9 精英异龙 → **10 雷兽**
+- **11 阶以上不换种族**，只能靠修炼自己往上走（`Resolve`/`ResolveWeighted` 对 >10 阶直接返回 null）
+- **虫母（Queen）不参与换种族**：她天生自带族群，若当前已是 Queen 则永不再变形，只自己修炼
+
+**③ 光束自带穿透伤害（新敌友规则）**
+`CombatFx.BeamPenetrate(attacker, from, dir, length, width, damage, tier)`：
+
+| 目标关系 | 伤害 |
+|---|---|
+| 敌对 | **100%** |
+| 同阵营 | **30%**（`EnableFriendlyFire` 关闭时 **0%**） |
+| 同族野生（都是虫族） | **0%** |
+| 自己 | 跳过 |
+
+- 触发条件：能力 id 含 `beam / ray / pierce / laser`
+- 长度 `4 + 1.1×阶`，宽度 0.55 格，沿施法者朝向（有攻击目标时朝目标）
+
+**④ 法阵新增图案：本版未做**（你要求加的"双环符文带/眼形/六方网格"还没画，我下版单独加，不夹带）
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.70（2026-11-05）— 修"特效看不见"（排序层降级）+ 攻击位置锚点
 
 **① 为什么很多东西突然看不见了：排序层无效**

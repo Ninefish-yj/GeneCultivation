@@ -88,11 +88,11 @@ namespace Code.UI
                 catch { }
                 if (actor == null) actor = GetUnitActor(__instance);
                 if (actor == null || !actor.isAlive())
-            // v0.28.56：虫族等外部单位的 asset 可能为 null（被模组销毁/换种族瞬间）→ 直接跳过，不抛 NRE
-            if (actor == null || actor.asset == null || ActorDataAccessor.GetData(actor) == null) return;
                 {
                     return;
                 }
+            // v0.28.71：只要求 asset 有效；没有修炼数据是正常的（凡人/未觉醒），不能整块面板消失
+            if (actor.asset == null) return;
                 int tier = Data.CultivationData.GetRealmTier(actor);
                 // 行1：超能境界（凡人显示"凡人"）
                 string realmText = BuildRealmText(actor, tier);

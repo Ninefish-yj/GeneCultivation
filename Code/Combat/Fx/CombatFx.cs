@@ -98,6 +98,44 @@ namespace Code.Combat.Fx
             }
             catch (System.Exception) { }
         }
+        /// <summary>v0.28.71：光束穿透——沿一条线打穿所有单位。
+        /// 新的敌友规则：敌对 100%、同阵营 30%（`EnableFriendlyFire` 关闭时同阵营 0%）、同族野生 0%。</summary>
+        public static int BeamPenetrate(Actor pAttacker, Vector2 pFrom, Vector2 pDir, float pLength, float pWidth, float pDamage, int pTier)
+        {
+            int hits = 0;
+            try
+            {
+                if (pAttacker == null || pLength <= 0f || pDamage <= 0f) return 0;
+                Vector2 d = pDir.sqrMagnitude > 0.0001f ? pDir.normalized : Vector2.right;
+                var units = World.world != null ? World.world.units.units_only_alive : null;
+                if (units == null) return 0;
+
+                foreach (var u in units)
+                {
+                    if (u == null || !u.isAlive() || u == pAttacker) continue;
+                    Vector2 rel = u.current_position - pFrom;
+                    float t = Vector2.Dot(rel, d);
+                    if (t < 0f || t > pLength) continue;
+                    float perp = Mathf.Abs(Vector2.Dot(rel, new Vector2(-d.y, d.x)));
+                    if (perp > Mathf.Max(0.4f, pWidth)) continue;
+
+                    float mul;
+                    if (!CombatTargeting.SameSide(pAttacker, u)) mul = 1f;                       // 敌对：全额
+                    else if (Code.Compat.ZergCompat.IsZerg(pAttacker) && Code.Compat.ZergCompat.IsZerg(u)) mul = 0f;  // 同族虫群：不伤
+                    else mul = Code.Core.GeneCultivationConfig.EnableFriendlyFire ? 0.3f : 0f;   // 同阵营：三成或零
+
+                    if (mul <= 0f) continue;
+                    try
+                    {
+                        u.getHit(pDamage * mul, false, AttackType.Other, pAttacker, true, false, false);
+                        hits++;
+                    }
+                    catch (System.Exception) { }
+                }
+            }
+            catch (System.Exception) { }
+            return hits;
+        }
         /// <summary>原素碎裂（替代共用 MangaShatter）</summary>
         public static void Shatter(Vector2 pPos, Color pColor, int pTier, string pElement, float pRadius)
         {

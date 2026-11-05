@@ -531,7 +531,24 @@ namespace Code.Realm
                 }
                 catch (System.Exception) { }
                 if (fxRole == Code.Combat.Fx.CombatFx.Role.Attack)
+                if (fxRole == Code.Combat.Fx.CombatFx.Role.Attack)
+                {
                     Code.Combat.Fx.CombatFxDirector.SpellBurst(actor, actor.current_position + new Vector2(0f, 0.35f), tier);
+                    // v0.28.71：光束类能力沿朝向打穿一条线上的所有单位
+                    try
+                    {
+                        string bid = ability.Id ?? "";
+                        if (bid.Contains("beam") || bid.Contains("ray") || bid.Contains("pierce") || bid.Contains("laser"))
+                        {
+                            Vector2 facing = actor.has_attack_target && actor.attack_target != null
+                                ? (actor.attack_target.current_position - actor.current_position)
+                                : Vector2.up;
+                            Code.Combat.Fx.CombatFx.BeamPenetrate(actor, actor.current_position + new Vector2(0f, 0.35f), facing,
+                                4f + tier * 1.1f, 0.55f, GetAbilityDamageRadius(bid) * 26f, tier);
+                        }
+                    }
+                    catch (System.Exception) { }
+                }
                 else
                     // v0.28.70：演出锚点抬到身体中心（脚底 +0.35），修"攻击位置偏移"
                     Code.Combat.Fx.CombatFx.PlayForRole(fxRole, actor.current_position + new Vector2(0f, 0.35f),

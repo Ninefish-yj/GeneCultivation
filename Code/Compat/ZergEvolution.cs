@@ -15,24 +15,22 @@ namespace Code.Compat
         // 阶位 → 候选单位 id（按顺序取第一个存在的；含无前缀与 zerg_ 前缀两种写法）
         private static readonly string[][] Table =
         {
-            new[] { "Larva", "Changeling" },              // 1  hp60/dmg0      幼虫 拟态虫
-            new[] { "Drone", "Broodling" },               // 2  hp100/dmg5     工蜂 巢虫
-            new[] { "Zergling", "Locust" },               // 3  hp120/dmg15    跳虫 蝗虫
-            new[] { "Baneling", "Scourge", "Infested_Animal" }, // 4 hp85/自爆   爆虫 爆炸蚊
-            new[] { "Roach", "Infestor", "BileSwarm" },   // 5  hp360/dmg18    蟑螂 感染者 暴虐虫
-            new[] { "Mutalisk", "SwarmHost", "Viper" },   // 6  hp240/dmg25    异龙 虫群宿主 飞蛇
-            new[] { "Ravager", "Overlord", "Overseer" },  // 7  hp360/dmg25    破坏者 王虫 眼虫
-            new[] { "Queen", "Infested_Terran" },         // 8  hp480/dmg20    虫后
-            new[] { "ExMutalisk", "Lurker", "Corruptor" },// 9  hp300+/dmg35   精英异龙 潜伏者 腐化者
-            new[] { "Ultralisk" },                        // 10 hp1600/dmg85   雷兽
-            new[] { "BroodLord" },                        // 11
-            new[] { "Leviathan" },                        // 12
-            new[] { "SuperLeviathan" }                    // 13
+            new[] { "Larva", "Changeling" },                    // 1  hp60/dmg0
+            new[] { "Drone", "Broodling" },                     // 2  hp100/dmg5
+            new[] { "Zergling", "Locust" },                     // 3  hp120/dmg15
+            new[] { "Baneling", "Scourge", "Infested_Animal" }, // 4  hp85/自爆
+            new[] { "Roach", "Infestor", "BileSwarm" },         // 5  hp360/dmg18
+            new[] { "Mutalisk", "SwarmHost", "Viper" },         // 6  hp240/dmg25
+            new[] { "Ravager", "Overlord", "Overseer" },        // 7  hp360/dmg25
+            new[] { "Queen", "Infested_Terran" },               // 8  hp480/dmg20  ← 只有野生虫后从这条链来
+            new[] { "ExMutalisk", "Lurker", "Corruptor" },      // 9  hp300+/dmg35
+            new[] { "Ultralisk" }                               // 10 hp1600/dmg85（11+ 必须自己修炼，不再换种族）
         };
 
         private static ActorAsset Resolve(int pTier)
         {
-            int idx = UnityEngine.Mathf.Clamp(pTier, 1, 13) - 1;
+            if (pTier > Table.Length) return null;   // v0.28.71：11 阶以上必须自己修炼，不再换种族
+            int idx = UnityEngine.Mathf.Clamp(pTier, 1, Table.Length) - 1;
             string[] cands = Table[idx];
             for (int i = 0; i < cands.Length; i++)
             {
@@ -86,6 +84,8 @@ namespace Code.Compat
                 ActorAsset target = ResolveWeighted(pTier);   // v0.28.67：同阶多形态随机，避免全变成同一种
                 if (target == null) return false;
                 if (pActor.asset != null && pActor.asset.id == target.id) return false;
+                // v0.28.71：虫母自带族群、天生不换种族——她只自己修炼
+                if (pActor.asset != null && pActor.asset.id == "Queen") return false;
 
                 string keepName = null;
                 try { keepName = pActor.getName(); } catch (System.Exception) { }
