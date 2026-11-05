@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.64**
+- 当前版本：**v0.28.65**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,38 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.65（2026-11-05）— 修复选中单位时的崩溃（AssetLibrary.get(null)）
+
+**崩溃栈（原样）**
+```
+ArgumentNullException: Value cannot be null. (Parameter 'key')
+  Dictionary`2.FindEntry
+  AssetLibrary`1[T].get(String pID)
+  Kingdom.getFounderSpecies()        ← data.original_actor_asset 为空
+  Kingdom.getActorAsset()
+  Kingdom.getElementBackground()
+  ArmyBanner.setupBanner()
+  UnitMetaBanners.metaBannerShow()
+  ActorSelectedBanners.update()      ← 选中单位时
+```
+
+**原因**
+- `Kingdom.getFounderSpecies()` 直接做 `actor_library.get(data.original_actor_asset)`
+- 某些王国（例如模组创建的**野生虫群王国**）没有设立"建国物种"，`original_actor_asset` 是空串/null
+- 传给 `Dictionary.TryGetValue(null)` 就抛 `ArgumentNullException`
+- 触发点：只要**选中**这类王国的单位就会刷 banner → 必崩
+
+**修复**
+- 新增 `Code/Compat/AssetLibraryNullGuard.cs`：
+  ```csharp
+  [HarmonyPatch(typeof(AssetLibrary<ActorAsset>), "get")]
+  [HarmonyPrefix] → key 为空时直接返回 null，不查字典
+  ```
+- 只兜底空 key，正常查询行为不变
+- 说明：这不是本模组 `setAsset` 换种族造成的（换种族不会写王国的 `original_actor_asset`），是虫族模组野生王国本身的字段缺失；我们只是把"必崩"降级为"banner 无图标"
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.64（2026-11-05）— 低阶也有破坏 + 按特效纹理破坏 + 图层修正
 
 **① 低/中阶没有地形破坏**
