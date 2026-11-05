@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.82**
+- 当前版本：**v0.28.83**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,30 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.83（2026-11-05）— 换种族后的体型兜底（截图 actor_scale=0.1）
+
+**截图信息**
+`actor_scale = 0.1` / `target_scale = 0.1` —— 这个单位的体型只有标准的 **10%**。
+
+- 如果是**幼虫**：正常（幼虫本来就极小）
+- 如果是**换过种族的单位**：异常。`setAsset` 后体型处在"过渡值"（0.6×或更低）没有走到最终值，
+  于是贴图很小、视觉上像"实体和图错位"
+
+**修复**
+在 `TryEvolve` 的体型设置后加兜底：
+```csharp
+if (pActor.actor_scale < baseScale * 0.5f)
+    pActor.setActorScale(baseScale);   // 直接定为该种族标准体型
+```
+- 只在新体型**明显小于标准值一半**时触发，不会把正常的幼虫放大
+- 仍然保留 `finish_scale_on_creation` 的原口径
+
+**截图里的日志（非错误）**
+- `SyncFromTraits: 单位X能力掌控度丢失，初始化为40` → Verbose 级，读档/特质同步时正常输出
+- `超能协动失衡: … tier=13 C=380.2 need=610 → 失控+115` → 13 阶超能者的能量失衡判定，属机制内
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.82（2026-11-05）— 数值统一由定义表决定 + 单位碰撞分离
 
 **① 特效尺寸 / 破坏半径 / 伤害半径：同一张定义表**

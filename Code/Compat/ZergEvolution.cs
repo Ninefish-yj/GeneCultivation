@@ -171,6 +171,12 @@ namespace Code.Compat
                     float baseScale = target.base_stats["scale"];
                     pActor.setActorScale(baseScale * 0.6f);
                     if (target.finish_scale_on_creation) pActor.setActorScale(baseScale);
+                    // v0.28.83：兜底——换种族后若体型仍是缩小的过渡值（如 0.1），直接定为该种族标准体型
+                    try
+                    {
+                        if (pActor.actor_scale < baseScale * 0.5f) pActor.setActorScale(baseScale);
+                    }
+                    catch (System.Exception) { }
                 }
                 catch (System.Exception) { }
                 // 飞行/地面形态必须同步（异龙、王虫等），否则贴图高度与实体位置不一致
