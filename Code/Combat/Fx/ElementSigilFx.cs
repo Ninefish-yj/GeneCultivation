@@ -311,10 +311,12 @@ namespace Code.Combat.Fx
                 if (pTier < 6) return;   // v0.28.72：场域 6 阶才开，低阶没有场域
                 // 场域图案：6/9/12 阶用新增 motif（双环符文带 / 眼形 / 六方网格），其余按原素
                 string domeKey = null;
-                if (pTier >= 12) domeKey = "m1";
-                else if (pTier >= 9) domeKey = "m2";
+                // v0.29.6：场域图案按阶位轮换（m3~m8）
+                if (pTier >= 13) domeKey = "m8";
+                else if (pTier == 12) domeKey = "m4";
+                else if (pTier == 11) domeKey = "m6";
+                else if (pTier >= 9) domeKey = "m5";
                 else if (pTier >= 6) domeKey = "m3";
-                // 9 阶以上场域优先用新 motif（更有"大阵"感），6~8 阶沿用原素纹路
                 Sprite sp = Get(pTier >= 9 && domeKey != null ? domeKey : (!string.IsNullOrEmpty(pElement) ? pElement : (domeKey ?? ("t" + Mathf.Clamp(pTier, 1, 13)))));
                 if (sp == null) return;
                 float diameter = Mathf.Clamp(pRadius * 2f, 2.5f, 40f);   // 与领域半径同尺度
