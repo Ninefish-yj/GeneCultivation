@@ -77,10 +77,9 @@ namespace Code.UI
             Event current = Event.current;
             bool hovered = current != null && _windowRect.Contains(current.mousePosition);
             MouseOverlayBlocker.UpdateBlockArea(_windowRect, hovered);
-            // v0.28.3：窗口最小尺寸随字号放大（否则放大字号后内容被裁）
-            float ws = Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, 5f);
-            _windowRect.width = Mathf.Min(Mathf.Max(_windowRect.width, MIN_WINDOW_W * ws), Screen.width - 40f);
-            _windowRect.height = Mathf.Min(Mathf.Max(_windowRect.height, MIN_WINDOW_H * Mathf.Min(ws, 1.6f)), Screen.height - 60f);
+            // v0.33.10：窗口大小不跟随模组 UiFontScale，跟着原版游戏窗口缩放走
+            _windowRect.width = Mathf.Min(Mathf.Max(_windowRect.width, MIN_WINDOW_W), Screen.width - 40f);
+            _windowRect.height = Mathf.Min(Mathf.Max(_windowRect.height, MIN_WINDOW_H), Screen.height - 60f);
 
             // 标题栏
             GUIStyle titleStyle = DSGUIStylePool.Label(15, FontStyle.Bold);

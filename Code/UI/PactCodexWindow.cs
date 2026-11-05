@@ -87,7 +87,7 @@ namespace Code.UI
             DSGUISkinHelper.SuppressFontScale = true;
 
             Code.UI.DSUIScroll.CloseAll();   // v0.26.115：清掉上一帧异常残留的滚动裁剪
-            // v0.33.9：窗口大小固定（不随模组字号缩放变化）
+            // v0.33.10：窗口大小跟着屏幕自适应，字号跟着窗口大小同步（不跟随模组 UiFontScale）
             {
                 float wantW = Mathf.Min(780f, Screen.width - 40f);
                 float wantH = wantW * (540f / 780f);
@@ -95,7 +95,8 @@ namespace Code.UI
                 _windowRect.width = wantW;
                 _windowRect.height = wantH;
                 float pageW = (_windowRect.width - 20f) * 0.5f - 41f;
-                _fontSize = Mathf.Clamp(15, 12, Mathf.Max(12, Mathf.FloorToInt(pageW / 17f)));
+                // v0.33.10：字号跟着窗口大小同步——窗口大字号大，窗口小字号小
+                _fontSize = Mathf.Clamp(Mathf.FloorToInt(pageW / 17f), 12, 24);
             }
 			if (!_visible)
 			{
