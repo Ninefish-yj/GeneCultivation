@@ -174,6 +174,13 @@ namespace Code.Combat.Fx
                 Color c = ElementTraceFx.ColorFor(victim, new Color(1f, 0.9f, 0.55f));
                 // v0.28.36：命中改走编排表（轻击/重击两套时序，全部淡入淡出）
                 CombatFx.Play(damage >= 800f ? FxForm.Heavy : FxForm.Light, pos, c, Code.Data.CultivationData.GetRealmTier(victim), ElementTraceFx.ElementId(victim));
+                // v0.28.92：近战交手节奏——攻方收招后撤、受击方被顶开，然后再次贴近
+                try
+                {
+                    Actor atk = victim != null ? victim.attack_target as Actor : null;
+                    if (atk != null && atk != victim) Code.Combat.CombatBalance.SkirmishPulse(atk, victim, damage >= 800f ? 0.6f : 0.4f);
+                }
+                catch (System.Exception) { }
                 // v0.28.72：每次命中都留下与纹理一致的地形改动（逐阶半径）
                 try { CombatFx.ApplyTerrain(pos, Code.Data.CultivationData.GetRealmTier(victim), ElementTraceFx.PrimaryElement(victim), null, 0.8f); } catch (System.Exception) { }
                 if (damage >= 800f)

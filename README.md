@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.91**
+- 当前版本：**v0.28.92**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,33 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.92（2026-11-05）— 交手节奏：贴近 → 挥击 → 弹开 → 再贴近
+
+**之前为什么没有"来回"**
+`StepSeparation` 只在**重叠**时把两人推开一点点（阈值 0.55 格、系数 0.35），属于"防止叠在一起"，不构成节奏。
+
+**本版新增 `SkirmishPulse`**
+命中瞬间给双方一个**短促后撤位移**，0.28 秒内缓出到 0：
+
+| 角色 | 位移 | 时长 |
+|---|---|---|
+| 攻方（收招） | 沿反向 **0.6×强度** | 0.28s |
+| 受击方（被顶开） | 沿正向 **0.4×强度** | 0.28s |
+
+- 强度：普通命中 0.4、重击（≥800 伤害）0.6
+- 实现方式仍是 `move_jump_offset` 的**记账式应用**：每帧先撤回上一帧的位移，再按剩余时间缓出应用
+  → **净位移归零**，不会像 v0.28.82 那样累积漂移
+- 飞行单位不参与（避免干扰 flying 的高度表现）
+
+**观感**
+两个近战单位会形成「贴近 → 挥击 → 各退半步 → 再次贴近」的循环，看上去像在激烈交手，而不是贴着不动。
+
+**性能**
+- 冲量表通常只有几个到几十个条目，每帧一次线性遍历
+- 5Hz 的分离计算不变（最坏 ~4560 对比较）
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.91（2026-11-05）— 特效"必现"兜底 + 飞行单位不再被推挤
 
 **① 为什么"突破特效也没了"**

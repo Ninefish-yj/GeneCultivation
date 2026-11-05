@@ -40,6 +40,75 @@ namespace Code.Combat
             return Tiers[Mathf.Clamp(pTier, 1, 13) - 1];
         }
 
+        // ---------------- 交手节奏：打一下就后撤半步 ----------------
+        private struct Impulse { public Vector2 Offset; public float Remain; public float Duration; public Vector2 Applied; }
+        private static readonly Dictionary<Actor, Impulse> _impulses = new Dictionary<Actor, Impulse>();
+
+        /// <summary>v0.28.92：近战交手时给双方一个**短暂后撤位移**（衰减到 0），
+        /// 让「贴近—挥击—弹开—再贴近」形成节奏，而不是两个人贴着不动。</summary>
+        public static void SkirmishPulse(Actor pAttacker, Actor pVictim, float pStrength = 0.45f)
+        {
+            try
+            {
+                if (pAttacker == null || pVictim == null) return;
+                if (pAttacker.isFlying() || pVictim.isFlying()) return;
+                Vector2 dir = pVictim.current_position - pAttacker.current_position;
+                if (dir.sqrMagnitude < 0.0001f) dir = Vector2.up;
+                dir.Normalize();
+
+                AddImpulse(pAttacker, -dir * pStrength * 1.2f, 0.28f);   // 攻方后撤多一点（收招）
+                AddImpulse(pVictim, dir * pStrength * 0.8f, 0.28f);      // 受击方被顶开
+            }
+            catch (System.Exception) { }
+        }
+
+        private static void AddImpulse(Actor a, Vector2 offset, float duration)
+        {
+            try
+            {
+                if (a == null || !a.isAlive()) return;
+                Impulse imp;
+                _impulses.TryGetValue(a, out imp);
+                imp.Offset += offset;
+                imp.Duration = Mathf.Max(0.1f, duration);
+                imp.Remain = imp.Duration;
+                _impulses[a] = imp;
+            }
+            catch (System.Exception) { }
+        }
+
+        /// <summary>v0.28.92：每帧推进后撤位移（撤回上帧、按剩余时间缓出、再应用）</summary>
+        public static void StepSkirmish(float pDt)
+        {
+            try
+            {
+                if (_impulses.Count == 0) return;
+                var dead = new List<Actor>();
+                var keys = new List<Actor>(_impulses.Keys);
+                foreach (var a in keys)
+                {
+                    Impulse imp = _impulses[a];
+                    try { if (a != null) a.move_jump_offset -= imp.Applied; } catch (System.Exception) { }
+                    if (a == null || !a.isAlive() || imp.Remain <= 0f)
+                    {
+                        dead.Add(a);
+                        continue;
+                    }
+                    imp.Remain -= pDt;
+                    float k = Mathf.Clamp01(imp.Remain / ImpulseDurationSafe(imp));
+                    imp.Applied = imp.Offset * (k * k);   // 末段收得干净
+                    try { a.move_jump_offset += imp.Applied; } catch (System.Exception) { }
+                    _impulses[a] = imp;
+                }
+                foreach (var a in dead) _impulses.Remove(a);
+            }
+            catch (System.Exception) { }
+        }
+
+        private static float ImpulseDurationSafe(Impulse imp)
+        {
+            return imp.Duration > 0.01f ? imp.Duration : 0.28f;
+        }
         // ---------------- 单位碰撞分离 ----------------
         private static float _nextSep;
         private static readonly List<Actor> _buf = new List<Actor>(128);
