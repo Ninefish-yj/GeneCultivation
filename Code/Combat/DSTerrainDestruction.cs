@@ -388,6 +388,7 @@ namespace Code.Combat
         private static TerraformOptions BuildTerraformOptions(TerrainDestructionType type)
         {
             TerraformOptions options = new TerraformOptions();
+            options.apply_force = false;   // v0.30.6：不要爆炸推力，否则施法者会被自己的破坏弹飞
             options.explode_tile = true;        // 炸树/炸可爆地块/炸坑
             options.damage_buildings = true;    // 炸建筑（含非城市建筑）
             options.add_burned = true;          // 烧焦

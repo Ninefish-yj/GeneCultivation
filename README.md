@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.30.5**
+- 当前版本：**v0.30.6**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,35 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.30.6（2026-11-05）— 飞行改为直接复用原版悬浮；地形破坏不再弹飞施法者
+
+**① 飞行：照抄原版悬浮机制**
+反编译依据：
+```csharp
+internal bool isHovering() => subspecies?.has_trait_hovering ?? false;
+public void updateHover(float dt)   // 在 asset.hovering_min / hovering_max 之间浮沉，写 move_jump_offset.y
+internal virtual void updateFall()  // 只操作 position_height（与悬浮无关）
+```
+以前我做的是三件错事：
+1. 用补丁**跳过重力**（`updateFall` 前缀 return false）
+2. 反射写 **`position_height`**
+3. 手动写 `move_jump_offset.y`
+
+这三者与引擎的悬浮通道互相打架，所以出现"贴图在飘、实体在地上"。
+
+现在：
+- 新增 `ActorHoverPatch`：11 阶+ 且**不在战斗中**的单位，`isHovering()` 返回 true
+- **浮沉动画、贴图高度全部交给原版 `updateHover`**
+- 关闭旧的"跳过重力"补丁（改为 no-op）
+- 不再写 `position_height` / 不手动写 `move_jump_offset.y`
+
+**② 攻击后被自己弹飞**
+`DSTerrainDestruction.BuildTerraformOptions` 里 `TerraformOptions` 默认带**爆炸推力**，
+我们每次地形破坏都会对范围内所有东西（**包括施法者自己**）施加 `apply_force` → "自己把自己弹开"。
+现在显式 `options.apply_force = false`。
+
+- dotnet build：0 错误（一次）
+
 ### v0.30.5（2026-11-05）— 突破演出按阶位给含义 + 修 12/13 阶常驻法阵空白
 
 **① 12/13 阶法阵为什么是坏的**

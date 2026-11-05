@@ -194,3 +194,30 @@ namespace Code.Realm
         }
     }
 }
+
+// ============================================================
+// v0.30.6：直接复用原版悬浮机制（Actor.isHovering + updateHover）
+// 反编译依据：
+//   internal bool isHovering() => subspecies?.has_trait_hovering ?? false;
+//   public void updateHover(float dt)  // 在 asset.hovering_min / hovering_max 之间来回浮沉，写 move_jump_offset.y
+// 我们只需把 11 阶+ 单位判定为"悬浮"，浮沉动画、贴图高度全部交给引擎。
+// ============================================================
+namespace Code.Realm
+{
+    [HarmonyLib.HarmonyPatch(typeof(Actor), "isHovering")]
+    internal static class ActorHoverPatch
+    {
+        private static void Postfix(Actor __instance, ref bool __result)
+        {
+            try
+            {
+                if (__result || __instance == null || !__instance.isAlive()) return;
+                int tier = Code.Data.CultivationData.GetRealmTier(__instance);
+                if (tier < HighTierFlight.FLIGHT_MIN_TIER) return;
+                if (HighTierFlight.InCombat(__instance)) return;   // 战斗中落地
+                __result = true;
+            }
+            catch (System.Exception) { }
+        }
+    }
+}
