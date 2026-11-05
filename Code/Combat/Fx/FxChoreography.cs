@@ -143,7 +143,7 @@ namespace Code.Combat.Fx
             if (_p.Emphasis) CombatFxManga.Emphasis(pos, c, _tier);
             if (_p.Halftone) CombatFx.Halftone(pos, c, S(1.2f));
             if (_p.Shatter) CombatFx.Shatter(pos, c, _tier, _el, S(1.8f));   // v0.28.67：原素碎裂
-            if (_p.Flash) { CombatFxManga.PanelFlash(pos, c, _tier); CombatFx.Focus(pos, c, _tier, _el, 1.8f); }
+            if (_p.Flash) { CombatFxManga.PanelFlash(pos, c, _tier); CombatFx.Focus(pos, c, _tier, _el, 1.1f); }
             if (_p.Beam) CombatFxManga.Beam(pos, c, _tier);
             if (_p.Shards) CombatFxDirector.Schedule(0.1f, () => ShardStormFx.Play(pos, c, _tier));
             if (_tier >= 11) CombatFxDirector.Schedule(0.15f, () => CombatFx.VanillaDisasterByElement(pos, _tier, _el, null));   // v0.29.5：按原素借天灾
@@ -239,7 +239,7 @@ namespace Code.Combat.Fx
         // ---------- 大招 ----------
         private static void DoUltimate(Vector2 pos, Color c)
         {
-            if (_p.Flash) { CombatFxManga.PanelFlash(pos, c, _tier); CombatFx.Focus(pos, c, _tier, _el, 1.8f); }
+            if (_p.Flash) { CombatFxManga.PanelFlash(pos, c, _tier); CombatFx.Focus(pos, c, _tier, _el, 1.1f); }
             CombatFxManga.HitStar(pos, c, _tier, 2000f + _tier * 200f);
             Rings(pos, c, 0.4f, 1.6f + _tier * 0.12f);
             Rubble(pos, c, 3 + _p.Count / 2);

@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.30.6**
+- 当前版本：**v0.30.7**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,21 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.30.7（2026-11-05）— 去掉网点底纹，收敛放射线
+
+**你截图里那片"灰色圆点阵"**
+那是 `CombatFxManga.HalftoneFloor`（漫画网点底纹），在 6 阶以上每次施法都会铺一大片，
+和背景叠在一起就是灰底 + 满屏圆点。
+
+**本版**
+1. `CombatFx.Halftone()` 直接 **停用**（保留函数签名，调用点不用改）
+   - 6 阶以上网点、9 阶碎裂后的网点、领域网点全部消失
+2. 集中线（白闪后的放射线）长度 **1.8 → 1.1**，`Sized` 也改成 `0.55/0.75` 倍
+   - 截图里那些很长的白线会明显变短
+3. 白闪本身上一版已降到 α 0.42
+
+- dotnet build：0 错误（一次）
+
 ### v0.30.6（2026-11-05）— 飞行改为直接复用原版悬浮；地形破坏不再弹飞施法者
 
 **① 飞行：照抄原版悬浮机制**

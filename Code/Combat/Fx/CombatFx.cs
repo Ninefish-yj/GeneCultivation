@@ -314,7 +314,7 @@ namespace Code.Combat.Fx
             {
                 var p = CombatFxCore.Spawn(ElementFxArt.Focus(pElement), pPos, 1f / 256f, 0.18f, FxLayer.Behind, 40);
                 if (p == null) return;
-                p.Sized(pScale, pScale);
+                p.Sized(pScale * 0.55f, pScale * 0.75f);   // v0.30.7：集中线收短
                 p.Color(new Color(pColor.r, pColor.g, pColor.b, 0.85f), new Color(pColor.r, pColor.g, pColor.b, 0f));
             }
             catch (System.Exception) { }
@@ -323,7 +323,8 @@ namespace Code.Combat.Fx
         /// <summary>网点底纹（保留原版网点，但由门面统一发）</summary>
         public static void Halftone(Vector2 pPos, Color pColor, float pRadius)
         {
-            try { CombatFxManga.HalftoneFloor(pPos, pColor, pRadius); } catch (System.Exception) { }
+            // v0.30.7：网点底纹已停用——大面积圆点非常抢眼、把画面糊成灰底，用户明确不要
+            return;
         }
 
         /// <summary>场域法阵（半径可控）</summary>
