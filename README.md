@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.69**
+- 当前版本：**v0.28.70**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,27 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.70（2026-11-05）— 修"特效看不见"（排序层降级）+ 攻击位置锚点
+
+**① 为什么很多东西突然看不见了：排序层无效**
+- `CombatFxCore` 用 `SortingLayer.NameToID("EffectsBack")` 取"地表特效层"
+- 本工程**没有这个排序层** → `IsValid` 失败 → 旧代码返回 **0（默认层）**
+- 默认层在**地形之下**，于是所有 `FxLayer.Ground` 的特效（常驻法阵、地面纹路、焦黑环、熔岩辉光）全部被地面盖住
+
+**修复**
+- `Layer()` 无效时返回 `-1` 而不是 0
+- 初始化顺序改为：先 `Objects`（单位层）→ 再取 `EffectsBack`；取不到则**降级到 Objects 并偏移 -40**
+  → 特效位于「地形之上、单位之下」，仍然压地但不被吞
+- `EffectsTop` 同样做降级保护
+- 首次降级会打一条警告，方便确认
+
+**② 攻击位置偏移**
+- 演出锚点之前直接用 `actor.current_position`（**脚底**），但单位贴图中心在身体中部 → 看起来"打低了/偏了"
+- 现在技能演出统一用 `current_position + (0, 0.35)`（身体中心）
+- 地形破坏中心仍用**脚底**（贴地才是对的）
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.69（2026-11-05）— 虫族实力重排 + 光束/白闪细化 + 法阵改场域
 
 **① 虫族阶位按实测数值重排（原来凭印象，确实错了）**

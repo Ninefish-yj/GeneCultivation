@@ -140,6 +140,7 @@ namespace Code.Combat.Fx
         private static Transform _root;
         private static Material _normal;
         private static int _layerGround, _layerUnits, _layerTop;
+        private static bool _groundFallback;   // v0.28.70：EffectsBack 层不存在时降级到 Objects
 
         public static int Live => _live.Count;
 
@@ -183,15 +184,19 @@ namespace Code.Combat.Fx
             _root = root.transform;
             Shader sprite = Shader.Find("Sprites/Default");
             _normal = sprite != null ? new Material(sprite) : null;
-            _layerGround = Layer("EffectsBack");
+            // v0.28.70：先取 Objects，再取特效层；EffectsBack 不存在时降级到 Objects(-40)，避免落到默认层（在地形之下 → 看不见）
             _layerUnits = Layer("Objects");
+            if (_layerUnits < 0) _layerUnits = 0;
+            _layerGround = Layer("EffectsBack");
+            if (_layerGround < 0) { _layerGround = _layerUnits; _groundFallback = true; }
             _layerTop = Layer("EffectsTop");
+            if (_layerTop < 0) _layerTop = _layerUnits;
         }
 
         private static int Layer(string name)
         {
             int id = SortingLayer.NameToID(name);
-            return SortingLayer.IsValid(id) ? id : 0;
+            return SortingLayer.IsValid(id) ? id : -1;
         }
 
         // ----------------------------------------------------------- 生成 --

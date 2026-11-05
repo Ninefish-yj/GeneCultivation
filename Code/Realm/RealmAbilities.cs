@@ -531,9 +531,11 @@ namespace Code.Realm
                 }
                 catch (System.Exception) { }
                 if (fxRole == Code.Combat.Fx.CombatFx.Role.Attack)
-                    Code.Combat.Fx.CombatFxDirector.SpellBurst(actor, actor.current_position, tier);
+                    Code.Combat.Fx.CombatFxDirector.SpellBurst(actor, actor.current_position + new Vector2(0f, 0.35f), tier);
                 else
-                    Code.Combat.Fx.CombatFx.PlayForRole(fxRole, actor.current_position, Code.Combat.Fx.ElementTraceFx.ColorFor(actor, Color.white), tier, Code.Combat.Fx.ElementTraceFx.PrimaryElement(actor));
+                    // v0.28.70：演出锚点抬到身体中心（脚底 +0.35），修"攻击位置偏移"
+                    Code.Combat.Fx.CombatFx.PlayForRole(fxRole, actor.current_position + new Vector2(0f, 0.35f),
+                        Code.Combat.Fx.ElementTraceFx.ColorFor(actor, Color.white), tier, Code.Combat.Fx.ElementTraceFx.PrimaryElement(actor));
             }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 技能释放演出失败: " + dsEx.Message); }
 
