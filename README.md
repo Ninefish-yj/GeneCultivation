@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.61**
+- 当前版本：**v0.28.62**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,24 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.62（2026-11-05）— 友伤判定统一 + 破坏质感（焦黑塌陷 + 熔岩辉光）
+
+**① 友伤判断：之前是"部分可用"，现在统一**
+- 已有判定：`DSAoEDamageManager`（AoE）与 `RealmAbilities` 的循环里都查了 `kingdom.isEnemy`
+- **漏洞**：判断条件是 `actor.kingdom != null && enemy.kingdom != null`，**任一方无王国（野生、虫族）就整段跳过 → 会打到同族**
+- 新增 `Code/Combat/CombatTargeting.cs`
+  - `SameSide(a,b)`：同王国 / 同资产（同族野生单位，例如同一虫群）视为同阵营
+  - `CanDamage(a,b)`：同阵营时按配置 `EnableFriendlyFire`（默认 **false**，即不打友军）
+- 接入点：`RealmAbilities` 的 5 处伤害循环（伤害/终极/环/扇/贯穿）全部改为统一判定
+
+**② 破坏质感**
+| 新增 | 效果 |
+|---|---|
+| **焦黑渐变环** | 破坏区域外扩一圈暗色（0.06/0.05/0.045，α 0.42→0），制造"地面被烧穿、边缘塌陷"的层次 |
+| **熔岩辉光** | 被烧成 lava/magma/fire 的格子逐格铺暖色辉光（1.15→0.95 格，橙→暗红），压在地面层，不再只有悬浮余烬 |
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.61（2026-11-05）— 突破文案修正 + 特效"厚度"层
 
 **① 文案（截图那一条）**

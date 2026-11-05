@@ -701,7 +701,8 @@ namespace Code.Realm
                                 {
                                     if (enemy == null || !enemy.isAlive() || enemy == actor) continue;
                                     // ★ 敌友判断：只减益敌人
-                                    if (actor.kingdom != null && enemy.kingdom != null && !actor.kingdom.isEnemy(enemy.kingdom)) continue;
+                                    // v0.28.62：统一敌友判定（含野生/虫族同族不互伤）
+                if (!Code.Combat.CombatTargeting.CanDamage(actor, enemy)) continue;
                                     float dist = Vector2.Distance(actor.current_position, enemy.current_position);
                                     if (dist < 12f)
                                     {
@@ -738,7 +739,8 @@ namespace Code.Realm
                                 {
                                     if (enemy == null || !enemy.isAlive() || enemy == actor) continue;
                                     // ★ 敌友判断：只从敌人汲取能量
-                                    if (actor.kingdom != null && enemy.kingdom != null && !actor.kingdom.isEnemy(enemy.kingdom)) continue;
+                                    // v0.28.62：统一敌友判定（含野生/虫族同族不互伤）
+                if (!Code.Combat.CombatTargeting.CanDamage(actor, enemy)) continue;
                                     float dist = Vector2.Distance(actor.current_position, enemy.current_position);
                                     if (dist < 10f)
                                     {
@@ -793,7 +795,8 @@ namespace Code.Realm
                                     {
                                         if (enemy == null || !enemy.isAlive() || enemy == actor) continue;
                                         // ★ 敌友判断：只伤害敌人
-                                        if (actor.kingdom != null && enemy.kingdom != null && !actor.kingdom.isEnemy(enemy.kingdom)) continue;
+                                        // v0.28.62：统一敌友判定（含野生/虫族同族不互伤）
+                if (!Code.Combat.CombatTargeting.CanDamage(actor, enemy)) continue;
                                         float dist = Vector2.Distance(actor.current_position, enemy.current_position);
                                         if (dist < ultRange)
                                         {
@@ -815,7 +818,8 @@ namespace Code.Realm
                         {
                             if (enemy == null || !enemy.isAlive() || enemy == actor) continue;
                             // ★ 敌友判断：只伤害敌人
-                            if (actor.kingdom != null && enemy.kingdom != null && !actor.kingdom.isEnemy(enemy.kingdom)) continue;
+                            // v0.28.62：统一敌友判定（含野生/虫族同族不互伤）
+                if (!Code.Combat.CombatTargeting.CanDamage(actor, enemy)) continue;
                             // 真神全屏无衰减
                             enemy.getHit(ultDamage, false, AttackType.Other, null, false, false, true);
                             ultDamaged++;
@@ -982,7 +986,8 @@ namespace Code.Realm
                             {
                                 if (enemy == null || !enemy.isAlive() || enemy == actor) continue;
                                 // ★ 敌友判断：只压制敌人
-                                if (actor.kingdom != null && enemy.kingdom != null && !actor.kingdom.isEnemy(enemy.kingdom)) continue;
+                                // v0.28.62：统一敌友判定（含野生/虫族同族不互伤）
+                if (!Code.Combat.CombatTargeting.CanDamage(actor, enemy)) continue;
                                 float dist = Vector2.Distance(actor.current_position, enemy.current_position);
                                 if (dist < 8f)
                                 {

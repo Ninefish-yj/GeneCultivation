@@ -184,6 +184,30 @@ namespace Code.Combat
                 }
 
                 // 真实下陷裂纹：3 方向、长度 ≤2（原来 6 方向×3 太长太乱）
+                // v0.28.62：焦黑渐变——边缘一圈暗色，制造"被烧穿"的塌陷感
+                var charred = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.AnimRing, center,
+                    1f / 96f, 1.2f, Code.Combat.Fx.FxLayer.Ground, 4);
+                if (charred != null)
+                {
+                    charred.Sized(radius * 0.9f, radius * 1.35f);
+                    charred.Color(new Color(0.06f, 0.05f, 0.045f, 0.42f), new Color(0.09f, 0.07f, 0.06f, 0f));
+                }
+
+                // v0.28.62：熔岩发光裂缝——被烧成熔岩的格子铺暖色辉光，贴合地面而不是漂浮
+                for (int i = 0; i < tiles.Count; i += Mathf.Max(1, step * 2))
+                {
+                    Vector2 tp = tiles[i];
+                    WorldTile wt = World.world != null ? World.world.GetTileSimple((int)tp.x, (int)tp.y) : null;
+                    string tid = (wt != null && wt.Type != null) ? wt.Type.id : "";
+                    if (!(tid.Contains("lava") || tid.Contains("magma") || tid.Contains("fire"))) continue;
+                    var glow = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.Glint, tp, 1f / 32f, 1.5f, Code.Combat.Fx.FxLayer.Ground, 12);
+                    if (glow != null)
+                    {
+                        glow.Sized(1.15f, 0.95f);
+                        glow.Color(new Color(1f, 0.55f, 0.16f, 0.75f), new Color(0.85f, 0.16f, 0.03f, 0.35f));
+                    }
+                }
+
                 int crackLen = Mathf.Clamp(Mathf.RoundToInt(radius * 0.25f), 1, 2);
                 for (int di = 0; di < 3; di++)
                 {
