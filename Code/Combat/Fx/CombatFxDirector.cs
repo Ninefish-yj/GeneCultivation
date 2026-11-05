@@ -785,15 +785,17 @@ namespace Code.Combat.Fx
         {
             try
             {
-                // v0.28.94：突破演出先放一层原版特效，保证一定看得见（自家图元可能因排序层不可见）
-                try { CombatFx.VanillaBase(AnchorOf(actor, actor.current_position), TierColor(newTier), newTier, null); } catch (System.Exception) { }
-                EnsureArt();
-                if (actor == null || newTier < 1) return;
-                Vector2 pos = AnchorOf(actor, actor.current_position);
-                if (!CanFull(pos)) return;
+            if (actor == null || newTier < 1) return;
+            Vector2 pos = AnchorOf(actor, actor.current_position);
+            Color c = TierColor(newTier);
+            // v0.29.4：晋升演出改成"必现"组合——原版大特效 + 我们自己的编排 + 闪白/震屏
+            try { Code.Combat.Fx.CombatFx.VanillaBase(pos, c, Mathf.Max(6, newTier), null); } catch (System.Exception) { }
+            try { EffectsLibrary.spawnAt(newTier >= 11 ? "fx_plasma_ball_explosion" : "fx_cast_top_blue", new Vector3(pos.x, pos.y, 0f), newTier >= 11 ? 1.1f : 0.8f); } catch (System.Exception) { }
+            try { CombatFx.Play(FxForm.Ultimate, pos, c, newTier, null); } catch (System.Exception) { }
+            try { CombatFxCinema.Dim(0.45f, Color.white, 0.25f); CombatFxCinema.Undim(0.5f); } catch (System.Exception) { }
+            try { World.world.startShake(0.25f, 0.05f, 0.35f); } catch (System.Exception) { }
+            EnsureArt();
                 pos.y += 0.17f;
-                Color c = TierColor(newTier);
-
                 if (newTier >= 11)
                 {
                     AscensionCeremony(actor);

@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.29.3**
+- 当前版本：**v0.29.4**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,25 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.29.4（2026-11-05）— 晋升动画改成"必现"组合
+
+**为什么又看不见**
+`BreakthroughCeremony` 里原有：
+```csharp
+if (!CanFull(pos)) return;     // 不满足就整段跳过
+```
+而它后面播的全是**自家粒子**（在你这套环境里不可见），原版兜底只补了一层很小的效果。
+
+**现在改成四层叠放，任意一层可见就成立**
+1. `CombatFx.VanillaBase`（6 阶起强制）—— 原版等离子/爆点
+2. `EffectsLibrary.spawnAt`：11 阶以上 `fx_plasma_ball_explosion`（1.1 倍），以下 `fx_cast_top_blue`（0.8 倍）
+3. `CombatFx.Play(Ultimate)` —— 我们自己的编排（含命中星/环/白闪/震屏层）
+4. `CombatFxCinema.Dim → Undim` 短促压暗 + `World.world.startShake` 震屏
+
+同时去掉 `CanFull` 早退（改由各层自己判屏内），并把重复的变量声明清理掉。
+
+- dotnet build：0 错误（一次）
+
 ### v0.29.3（2026-11-05）— 修"图元只剩四分之一"
 
 **根因**
