@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.57**
+- 当前版本：**v0.28.58**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,35 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.58（2026-11-05）— 去除「通用特效」：火星/爆点按原素专属
+
+**问题**：所有招式都在用同一套通用件（`Sparks[]` / `HitStars[]` / `AnimBurst`），所以不同原素、不同招式看起来一样。
+
+**新增 `ElementFxArt`**（程序化、缓存、零素材）
+| 原素 | 火星轮廓 | 爆点结构 |
+|---|---|---|
+| 火 | 上尖下圆火舌 | 宽射线（8 向，粗） |
+| 冰 | 六角冰棱 | 8 向 + 内环 |
+| 雷 | 折线闪电 | 6 向锯齿 |
+| 木 | 叶片 | 8 向细 |
+| 土 | 碎石块 | 8 向 |
+| 金 | 刃片 | 8 向 |
+| 水 | 水滴 | 8 向 |
+| 风 | 弯弧 | 8 向 |
+| 光 | 十字星 | **12 向** |
+| 暗 | 月牙 | 8 向 |
+| 空间 | 环点 | **4 向 + 外环** |
+| 灵 | 螺旋 | 8 向 |
+| 血 | 血滴带尾 | 8 向 + 内环 |
+| 机械 | 齿形 | 8 向 |
+
+**接线**
+- `FxChoreography`：记录本招式原素，`Sparks()` 与 `Burst()` 全部改走 `ElementFxArt`
+- `HitImpact`：命中主图元改按**受击者原素**生成专属爆点；无原素单位仍用逐帧爆星（不强制）
+- 尺寸按原素贴图宽自动归一（`FxEase.PxFor`），不会再因贴图尺寸不同而爆大
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.57（2026-11-05）— 修「整屏蜘蛛网」+ 地形破坏跟随形状、贴地融合
 
 **① 那圈超大通用线条是什么**

@@ -192,7 +192,15 @@ namespace Code.Combat.Fx
                         ImpactFrame(victim, pos, vTier);
                     }
                     // v0.28.26：接上"画好但从没上场"的动漫图元（拳击星/爆星）
-                    CombatFxManga.HitStar(pos, c, vTier, damage);
+                    // v0.28.58：命中主图元按受击者原素（有原素才用专属形状）
+                string vEl = ElementTraceFx.PrimaryElement(victim);
+                if (!string.IsNullOrEmpty(vEl))
+                {
+                    var eb = FxEase.SpawnEased(ElementFxArt.Burst(vEl), pos, 0f, 0.26f, FxLayer.Top, 96, c,
+                        damage >= 1200f ? 0.9f : 0.6f, damage >= 1200f ? 1.8f : 1.2f);
+                    if (eb != null) eb.Spin = UnityEngine.Random.Range(-40f, 40f);
+                }
+                else CombatFxManga.HitStar(pos, c, vTier, damage);
                 }
                 catch (System.Exception) { }
                 if (damage >= 800f)

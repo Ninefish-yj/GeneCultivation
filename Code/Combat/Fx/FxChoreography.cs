@@ -29,6 +29,7 @@ namespace Code.Combat.Fx
     {
         private static int _tier;
         private static TierProfile _p;
+        private static string _el = "";   // v0.28.58：本招式的原素（决定火星/爆点形状）
 
         // 13 阶配方（逐阶不同：低阶只有 1~2 层，高阶叠满）
         private static readonly TierProfile[] Profiles =
@@ -65,6 +66,7 @@ namespace Code.Combat.Fx
         {
             try
             {
+                _el = pElement ?? "";
                 _tier = Mathf.Clamp(pTier, 1, 13);
                 _p = Profiles[_tier - 1];
                 switch (pForm)
@@ -104,8 +106,9 @@ namespace Code.Combat.Fx
             for (int i = 0; i < n; i++)
             {
                 float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
-                var s = FxEase.SpawnEased(CombatFxArt.Sparks[UnityEngine.Random.Range(0, CombatFxArt.Sparks.Length)],
-                    pos, 0f, 0.3f, FxLayer.Top, 45, c, S(0.022f), S(0.008f), 0.3f);
+                Sprite[] es = ElementFxArt.Sparks(_el);
+                var s = FxEase.SpawnEased(es[UnityEngine.Random.Range(0, es.Length)],
+                    pos, 0f, 0.3f, FxLayer.Top, 45, c, S(0.10f), S(0.03f), 0.3f);
                 if (s != null) s.Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * speed, 0f, 2.2f, 0f);
             }
         }
@@ -125,7 +128,7 @@ namespace Code.Combat.Fx
 
         private static void Burst(Vector2 pos, Color c, float size)
         {
-            var b = FxEase.SpawnEased(CombatFxArt.AnimBurst, pos, 0f, 0.3f, FxLayer.Top, 70, c, S(size) * 0.5f, S(size), 0.35f);
+            var b = FxEase.SpawnEased(ElementFxArt.Burst(_el), pos, 0f, 0.3f, FxLayer.Top, 70, c, S(size) * 0.5f, S(size), 0.35f);
             if (b != null) b.Spin = UnityEngine.Random.Range(-40f, 40f);
         }
 
