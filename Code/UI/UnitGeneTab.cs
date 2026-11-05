@@ -531,5 +531,20 @@ namespace Code.UI
             }
             catch { }
         }
+
+    /// <summary>v0.32.4：注册原版提示文本 key（幂等）。由 OnModLoad 早期调用一次，避免"每次加载都报 missing text"。</summary>
+    public static void EnsureTooltipKey()
+    {
+        try
+        {
+            if (LocalizedTextManager.stringExists("gc_unit_gene_tab_desc")) return;
+            string body;
+            try { body = UILocalization.CurrentLanguage == "en" ? "Gene cultivation overview" : UILocalization.Get("unit_gene_tab_desc"); }
+            catch { body = "Gene cultivation overview"; }
+            if (string.IsNullOrEmpty(body)) body = "Gene cultivation overview";
+            LocalizedTextManager.add("gc_unit_gene_tab_desc", body, false, "", false);
+        }
+        catch { }
+    }
     }
 }

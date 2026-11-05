@@ -141,6 +141,28 @@ Locales/         cz.json / en.json
 
 > 完整历史见 `git log`（v0.1.0 起 400+ 条）
 
+### v0.32.4（2026-11-05）— 修 `missing text: gc_unit_gene_tab_desc`
+
+**原因**
+`UnitGeneTab` 每次创建标签页时才**尝试注册**这个原版提示 key，且注册写在 `try/catch` 里静默失败；
+而 `tip.textOnClickDescription = "gc_unit_gene_tab_desc"` **无条件赋值**。
+只要注册那一步没成功（或早于注册被读取），原版 `LocalizedTextManager` 就会报 missing text。
+
+**修复**
+1. 抽出幂等方法 `UnitGeneTab.EnsureTooltipKey()`
+   - 已存在则直接返回；不存在则写入（中/英按当前语言）
+   - 文案为空时给英文兜底，避免注册空串
+2. **在 `OnModLoad` 早期调用一次**，不再依赖"打开面板"这个时机
+3. 赋值改为**先确认 key 存在**：
+   ```csharp
+   EnsureTooltipKey();
+   if (LocalizedTextManager.stringExists("gc_unit_gene_tab_desc"))
+       tip.textOnClickDescription = "gc_unit_gene_tab_desc";
+   ```
+   注册失败时干脆不写该字段，**宁可不显示提示，也不刷日志**
+
+- dotnet build：0 错误（一次）
+
 ### v0.32.3（2026-11-05）— 修「深度觉醒经验 30855 / 4000」显示错误
 
 **问题**
