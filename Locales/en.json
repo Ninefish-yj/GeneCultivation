@@ -3159,5 +3159,7 @@
   "Divine_7_epilogue": "The materializer presses imagination into matter.",
   "pact_back_title": "Back Cover",
   "EnableZergAwakening": "Allow Zerg awakening",
-  "EnableZergAwakening Description": "When the Zerg mod is loaded, its units may awaken as cultivators. Disable to leave the Zerg mod untouched."
+  "EnableZergAwakening Description": "When the Zerg mod is loaded, its units may awaken as cultivators. Disable to leave the Zerg mod untouched.",
+  "event_gene_tribulation": "Gene Tribulation",
+  "event_gene_tribulation_desc": "The gene chains break and reknit at once; thunder falls from the clouds and tribulation fire follows the bloodline to the fingertips."
 }

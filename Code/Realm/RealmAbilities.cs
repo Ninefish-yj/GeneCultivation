@@ -889,6 +889,29 @@ namespace Code.Realm
                             float maxRadius = Mathf.Min(MapBox.width, MapBox.height) * 0.55f;
                             float terrainRadius = Mathf.Min(Mathf.Max(GetAbilityDamageRadius(ability.Id) * 3f, 8f), maxRadius);
                             
+            // v0.28.60：破坏形状跟随该能力特效形态（不再一律圆形）
+            Code.Combat.DestructionShape shape = Code.Combat.DestructionShape.Circle;
+            float shapeAngle = 0f;
+            try
+            {
+                string aid = ability.Id ?? "";
+                if (aid.Contains("beam") || aid.Contains("line") || aid.Contains("pierce") || aid.Contains("ray"))
+                {
+                    shape = Code.Combat.DestructionShape.Line;
+                    Vector2 facing = actor.has_attack_target && actor.attack_target != null
+                        ? (actor.attack_target.current_position - actor.current_position)
+                        : Vector2.up;
+                    shapeAngle = Mathf.Atan2(facing.y, facing.x) * Mathf.Rad2Deg;
+                }
+                else if (aid.Contains("slash") || aid.Contains("arc") || aid.Contains("sweep") || aid.Contains("blade"))
+                    shape = Code.Combat.DestructionShape.Arc;
+                else if (aid.Contains("storm") || aid.Contains("rain") || aid.Contains("shard") || aid.Contains("nova") || aid.Contains("meteor"))
+                    shape = Code.Combat.DestructionShape.Spokes;
+                else if (aid.Contains("domain") || aid.Contains("field") || aid.Contains("ring") || aid.Contains("aura"))
+                    shape = Code.Combat.DestructionShape.Ring;
+            }
+            catch (System.Exception) { }
+
                             int destroyed = Code.Combat.DSTerrainDestruction.DestroyTerrain(
                                 center: actor.current_position,
                                 radius: terrainRadius,
@@ -1230,7 +1253,6 @@ namespace Code.Realm
         }
     }
 }
-
 
 
 

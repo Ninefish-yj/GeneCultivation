@@ -131,6 +131,8 @@ namespace Code.Combat.Fx
     /// <summary>粒子池 + 渲染核心。单例静态，游戏世界生命周期由 CombatFxDirector.ClearAll 管理。</summary>
     public static class CombatFxCore
     {
+        /// <summary>v0.28.60：单个特效粒子的世界直径上限（格）</summary>
+        public const float MaxWorldTiles = 5f;
         private const int MaxLive = 1500;
 
         private static readonly List<CombatFxParticle> _live = new List<CombatFxParticle>();
@@ -447,8 +449,12 @@ namespace Code.Combat.Fx
                 // 护盾等竖素材可单独压扁（96x128 护盾原高=1.33×宽会显大，YRatio=0.75 → 高≈0.32）
                 float size = Mathf.Lerp(p.Size0, p.Size1, k);
                 float sx = p.Px * 100f * size;
+                // v0.28.60：单个粒子世界直径上限（默认 5 格）——防止任何图元因 px 误设被放大成整屏贴图
+                float texW = 100f;
+                if (p.Frames != null && p.Frames.Length > 0 && p.Frames[0] != null) texW = Mathf.Max(1f, p.Frames[0].rect.width);
+                float maxSx = (MaxWorldTiles * 100f) / texW;
+                if (sx > maxSx) sx = maxSx;
                 p.Tr.localScale = new Vector3(sx, sx * (p.YRatio / Mathf.Max(0.0001f, p.Aspect)), 1f);
-                // 旋转
                 if (p.FaceVel && p.Vel.sqrMagnitude > 0.0001f)
                 {
                     p.Rot = Mathf.Atan2(p.Vel.y, p.Vel.x) * Mathf.Rad2Deg - 90f;

@@ -642,7 +642,7 @@
   "void_rifts_fmt": "虚空裂隙：{0}个",
   "debug_actor_refresh": "刷新列表",
   "major_breakthrough_desc": "{0}突破到{1}阶{2}，{3}",
-  "notify_breakthrough": "{0}突破至{2}",
+  "notify_breakthrough": "{0}突破至 {1} 阶 · {2}",
   "stats_disaster": "灾变统计",
   "unit_elements": "主副基因",
   "graph_attr_damage_reduction": "伤害减免+{0}%",
@@ -3159,5 +3159,7 @@
   "Divine_7_epilogue": "具现者把想象按进现实，质地分明。",
   "pact_back_title": "封底",
   "EnableZergAwakening": "允许虫族觉醒修炼",
-  "EnableZergAwakening Description": "检测到「虫族」模组时，其单位可觉醒为本模组的修炼者（关闭则完全不干涉虫族）"
+  "EnableZergAwakening Description": "检测到「虫族」模组时，其单位可觉醒为本模组的修炼者（关闭则完全不干涉虫族）",
+  "event_gene_tribulation": "基因天劫",
+  "event_gene_tribulation_desc": "体内基因链同时崩解重组的瞬间，天雷自云层垂落，劫火沿着血脉一路烧到指尖。"
 }

@@ -94,8 +94,8 @@ namespace Code.Realm
                 RequiredTier = 12,
                 Type = RealmEventType.RuleBacklash,
                 Id = "ds_event_gene_tribulation",
-                Name = UILocalization.Get("event_dimension_storm"),
-                Description = UILocalization.Get("event_dimension_storm_desc"),
+                Name = UILocalization.Get("event_gene_tribulation"),
+                Description = UILocalization.Get("event_gene_tribulation_desc"),
                 Damage = 2000f,
                 EnergyBonus = 100000f,
                 IsGlobal = true

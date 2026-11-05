@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.59**
+- 当前版本：**v0.28.60**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,32 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.60（2026-11-05）— 突破/天劫文案修正 + 特效尺寸硬上限 + 破坏形状跟随招式
+
+**① 突破/天劫文案（真问题）**
+| 位置 | 问题 | 修正 |
+|---|---|---|
+| `notify_breakthrough` | `"{0}突破至{2}"` 占位符错位，**阶数丢失**，显示成"X突破至超神级" | `"{0}突破至 {1} 阶 · {2}"` → "X突破至 13 阶 · 超神级" |
+| `ds_event_gene_tribulation` | 事件名/描述错指到**维度风暴**（基因天劫播报成"维度风暴"） | 新增 `event_gene_tribulation`：**基因天劫**／描述改为"基因链崩解重组、天雷垂落、劫火沿血脉烧到指尖" |
+
+**② 特效尺寸硬上限（根治"通用特效太大"）**
+- `CombatFxCore` 每帧对粒子缩放做钳制：
+  `worldSize = texW/100 × localScale ≤ MaxWorldTiles(5 格)`
+- 不管调用方把 `px` 设错成什么样，**单个粒子都不可能超过 5 格**——之前反复复发的"整屏贴图"从机制上被堵死
+
+**③ 地形破坏形状跟随招式**
+`RealmAbilities` 不再一律用圆形破坏，按技能 id 路由：
+
+| 技能类型 | 破坏形状 |
+|---|---|
+| beam / line / pierce / ray | **Line**（沿施法者朝向） |
+| slash / arc / sweep / blade | **Arc** |
+| storm / rain / shard / nova / meteor | **Spokes** |
+| domain / field / ring / aura | **Ring** |
+| 其余 | Circle |
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.59（2026-11-05）— 全局播报文案清理
 
 逐条检查了所有 `NotifyInfo / NotifyMajor / NotifyWarning`，修掉三类问题：
