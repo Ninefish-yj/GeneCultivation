@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.76**
+- 当前版本：**v0.28.77**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,29 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.77（2026-11-05）— 保护建筑与资源 + 破坏/伤害范围收紧
+
+**① 默认不破坏建筑与资源**
+- `ApplyDestructionToTile` 入口加守卫：`tile.building != null || tile.hasBuilding()` → 直接跳过
+- 房屋、矿场、树林、农田、道路等**不再被削平**
+- 只破坏自然地形（土/沙/石/雪/草皮）
+
+**② 破坏半径整体收 40%**
+| 阶 | 旧 | **新** |
+|---|---|---|
+| 1 | 1.1 | **0.9** |
+| 3 | 1.5 | **1.2** |
+| 5 | 2.1 | **1.6** |
+| 7 | 3.1 | **2.2** |
+| 9 | 4.3 | **3.0** |
+| 11 | 6.4 | **4.2** |
+| 13 | 9.6 | **6.0** |
+
+**③ 技能破坏半径不再 ×3**
+- `terrainRadius = max(伤害半径×1.4, 2)`（旧为 ×3 且下限 8）
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.76（2026-11-05）— 修"特效像消失了"（性能拖垮粒子预算）
 
 **推断的因果链**
