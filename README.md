@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.29.7**
+- 当前版本：**v0.29.8**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,29 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.29.8（2026-11-05）— 推送脚本改为 SSH（不再使用 token）
+
+**改了哪两个脚本**
+| 文件 | 之前 | 现在 |
+|---|---|---|
+| `push.ps1` | HTTPS + Windows 凭据管理器取 token + `x-access-token:` URL | **`git push origin main`（SSH）** |
+| `release.sh` | 生成 `push_tmp.ps1` 取 token → HTTPS 推送 → 删除 | **直接 `git push origin main`（SSH）**，不再生成临时脚本 |
+
+**两者共同的新行为**
+1. 启动时校验 `remote`，不是 SSH 就自动 `git remote set-url origin git@github.com:…`
+2. SSH 探测：`ssh -T git@github.com` 返回 `successfully authenticated` 即通过（不致命）
+3. 推送失败先 `fetch`，若远端前进则 `rebase`（不覆盖他人），冲突则中止并提示
+4. **最多 3 次尝试**（按你的规则）
+5. `release.sh` 推送后额外用 `git ls-remote` 复核远端是否真的更新
+
+**安全**
+- 两个脚本里**没有任何 token / 账号密码 / 密钥内容**，只引用 `~/.ssh` 的 Host 配置
+- 全仓扫描 `gho_*`、`x-access-token:`、`github_pat_*` → **0 命中**
+- 历史遗留的 `push_tmp.ps1` 已不在工作区（且在 `.gitignore` 里）
+- 私钥从未被读出或打印，脚本只调用 `ssh`/`git` 自身
+
+- dotnet build：本次仅脚本改动，未编译（沿用 v0.29.7 产物）
+
 ### v0.29.7（2026-11-05）— 常驻法阵看不见的真因：登记了但没挂上
 
 **对比"最初实现"和现在**

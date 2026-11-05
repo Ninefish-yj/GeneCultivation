@@ -1,11 +1,22 @@
 #!/usr/bin/env bash
-# 用法: ./release.sh 0.28.20 <changelog.md>
-# 一条命令完成: 版本号 -> 编译校验 -> 提交 -> 推送 -> 打包
+# 用法: ./release.sh 0.29.8 <changelog.md>
+# 一条命令完成: 版本号 -> 编译校验 -> 提交 -> 推送(SSH) -> 打包
+# 凭据: 走 ~/.ssh（Host github.com），脚本内不含任何 token
 set -euo pipefail
 VER="${1:?用法: ./release.sh <version> <changelog-file>}"
 NOTE="${2:?用法: ./release.sh <version> <changelog-file>}"
 REPO="$(cd "$(dirname "$0")" && pwd)"
 cd "$REPO"
+
+SSH_REMOTE="git@github.com:Ninefish-yj/GeneCultivation.git"
+
+# 0) 确保 remote 是 SSH
+CUR_REMOTE="$(git remote get-url origin 2>/dev/null || true)"
+if [ "$CUR_REMOTE" != "$SSH_REMOTE" ]; then
+  echo "[ .. ] remote 切到 SSH"
+  git remote set-url origin "$SSH_REMOTE"
+fi
+echo "[ OK ] remote = $(git remote get-url origin)"
 
 python - "$VER" "$NOTE" <<'PY'
 import io,re,sys
@@ -32,33 +43,35 @@ fi
 git add -A
 git -c user.name=Ninefish-yj -c user.email=ninefish@users.noreply.github.com commit -q -m "v$VER" || true
 
-cat > push_tmp.ps1 <<'PS'
-Add-Type -TypeDefinition @'
-using System;using System.Runtime.InteropServices;
-public class GCPush{
- [DllImport("advapi32.dll",SetLastError=true,CharSet=CharSet.Unicode)] static extern bool CredRead(string t,int ty,int f,out IntPtr c);
- [StructLayout(LayoutKind.Sequential,CharSet=CharSet.Unicode)] struct CR{public uint Flags;public int Type;public string TargetName;public string Comment;public System.Runtime.InteropServices.ComTypes.FILETIME LastWritten;public uint Size;public IntPtr Blob;public uint Persist;public uint AttrCount;public IntPtr Attr;public string Alias;public string User;}
- public static string G(string t){IntPtr p;if(!CredRead(t,1,0,out p))return null;var c=(CR)Marshal.PtrToStructure(p,typeof(CR));return c.User+"|"+Marshal.PtrToStringUni(c.Blob,(int)c.Size/2);} }
-'@
-$tok=([GCPush]::G("git:https://github.com") -split '\|',2)[1]
-if(-not $tok){ Write-Output "no-token"; exit 2 }
-$url="https://github.com/Ninefish-yj/GeneCultivation.git"
-$dir=$args[0]
-for($i=1;$i -le 5;$i++){
-  $o = git -C $dir -c http.sslBackend=openssl push $url main:main 2>&1
-  if($LASTEXITCODE -eq 0){ Write-Output "pushed"; exit 0 }
-  $s = ($o | Out-String)
-  if($s -match 'fetch first'){
-    git -C $dir -c http.sslBackend=openssl fetch --force $url "+refs/heads/main:refs/remotes/origin/main" 2>&1 | Out-Null
-    git -C $dir -c user.name=Ninefish-yj -c user.email=ninefish@users.noreply.github.com rebase origin/main 2>&1 | Out-Null
-  }
-  Start-Sleep -Seconds 4
-}
-Write-Output "push-failed"; exit 1
-PS
-WIN_REPO=$(cygpath -w "$REPO" 2>/dev/null || echo "$REPO")
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File push_tmp.ps1 "$WIN_REPO" 2>&1 | tr -d '\r' | tail -2
-rm -f push_tmp.ps1
+# 推送：最多 3 次；被拒先 fetch+rebase（不覆盖他人）
+PUSHED=0
+for i in 1 2 3; do
+  echo "[ .. ] push attempt $i"
+  if git push origin main 2>&1 | tail -2; then
+    if git ls-remote --exit-code origin main >/dev/null 2>&1; then
+      PUSHED=1
+      break
+    fi
+  fi
+  git fetch origin >/dev/null 2>&1 || true
+  AHEAD_REMOTE=$(git rev-list --count main..origin/main 2>/dev/null || echo 0)
+  if [ "${AHEAD_REMOTE:-0}" -gt 0 ]; then
+    echo "[ .. ] 远端前进，rebase"
+    if ! git -c user.name=Ninefish-yj -c user.email=ninefish@users.noreply.github.com rebase origin/main; then
+      git rebase --abort >/dev/null 2>&1 || true
+      echo "[FAIL] rebase 冲突，请手动解决后重跑"
+      exit 1
+    fi
+  else
+    sleep 5
+  fi
+done
+
+if [ "${PUSHED:-0}" != "1" ]; then
+  echo "[FAIL] push 失败（3 次），检查 SSH 钥匙或网络"
+  exit 1
+fi
+echo "[ OK ] pushed $(git rev-parse --short HEAD)"
 
 python - "$VER" <<'PY'
 import zipfile,os,sys
