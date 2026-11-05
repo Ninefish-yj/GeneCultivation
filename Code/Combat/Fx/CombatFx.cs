@@ -15,6 +15,7 @@ namespace Code.Combat.Fx
         public static void Play(FxForm pForm, Vector2 pPos, Color pColor, int pTier, string pElement = null)
         {
             FxChoreography.Play(pForm, pPos, pColor, pTier, pElement);
+            VanillaBase(pPos, pColor, pTier, pElement);   // v0.28.91：原版特效兜底，确保一定看得见
         }
 
         /// <summary>能力职能（v0.28.68）：决定"这套特效该不该出现"</summary>
@@ -201,6 +202,21 @@ namespace Code.Combat.Fx
                 // ② 把冲击圈抬成陆地（这就是"造陆"的部分）
                 int radius = Mathf.Clamp(3 + pTier / 2, 4, 12);
                 Code.Realm.RealmAbilities.ReshapeLandAt(pPos, radius);
+            }
+            catch (System.Exception) { }
+        }
+        /// <summary>v0.28.91：用**原版特效系统**播一层（保证可见，不依赖我们自定义排序层/精灵）。
+        /// 自家图元负责形状，原版负责"一定看得见"。</summary>
+        public static void VanillaBase(Vector2 pPos, Color pColor, int pTier, string pElement)
+        {
+            try
+            {
+                if (World.world == null) return;
+                string fx;
+                if (pTier >= 12) fx = "fx_plasma_ball_explosion";
+                else if (pElement == "fire" || pElement == "blood") fx = "fx_fireball_explosion";
+                else fx = pColor.b > pColor.r ? "fx_cast_top_blue" : (pColor.g > pColor.r ? "fx_cast_top_green" : "fx_cast_top_red");
+                EffectsLibrary.spawnAt(fx, new Vector3(pPos.x, pPos.y, 0f), Mathf.Lerp(0.6f, 1.3f, Mathf.Clamp01(pTier / 13f)));
             }
             catch (System.Exception) { }
         }

@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶位 + 35 原素�
 An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms + 35 element genes (22 essence × 13 mechanism) + 398 superpowers across 14 families + 9 quality tiers + divine-name system + cross-save Sanctuary + dimension space + epic combat system**. Esper energy, corruption index and the gene atlas drive sandbox self-evolution; the mightiest can travel across saves.
 
 - 仓库：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本：**v0.28.90**
+- 当前版本：**v0.28.91**
 
 ## 版权与素材来源（License & Credits）
 
@@ -32,6 +32,28 @@ An original modern superpower mod for WorldBox 0.51 + NeoModLoader. **13 realms 
 
 ### 支持作者
 - 《超能协定》封底页展示的赞赏码为作者本人收款码，**纯自愿支持**，与模组功能完全无关，不构成付费内容或解锁条件。
+### v0.28.91（2026-11-05）— 特效"必现"兜底 + 飞行单位不再被推挤
+
+**① 为什么"突破特效也没了"**
+这几版我把 FX 全部交给自己的粒子系统（自定义排序层 + 自建 Sprite），一旦排序层/初始化任一处不匹配，就是**整套不可见**——这就是"好多特效都没有"的直接原因。
+
+**兜底做法**：`CombatFx.Play` 现在会再播一层**原版特效**（`EffectsLibrary.spawnAt`）：
+| 情形 | 原版特效 |
+|---|---|
+| 12 阶+ | `fx_plasma_ball_explosion` |
+| 火 / 血系 | `fx_fireball_explosion` |
+| 偏蓝（冰/雷/水…） | `fx_cast_top_blue` |
+| 偏绿（木/灵…） | `fx_cast_top_green` |
+| 其余（土/金/光…） | `fx_cast_top_red` |
+
+尺度按阶位 0.6 → 1.3。原版特效走引擎自己的渲染路径，**不受我们排序层影响，一定看得见**；自家图元继续负责形状与层级。
+
+**② 飞行单位贴图不飞**
+- `StepSeparation` 现在**直接跳过任一方处于飞行的配对**（之前会给它加 `move_jump_offset`，与 flying 的高度叠加，导致"实体飞了、贴图没飞"）
+- 地面推挤照旧，净位移仍为 0（上版的记账撤回机制保留）
+
+- dotnet build：0 错误（一次）
+
 ### v0.28.90（2026-11-05）— 常驻法阵"消失"的真因：分离推力一直累积
 
 **为什么法阵不见了（以及为什么贴图一直偏移）**

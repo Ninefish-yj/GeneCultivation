@@ -94,7 +94,9 @@ namespace Code.Combat
                         float dist = d.magnitude;
                         if (dist < 0.0001f) continue;
 
-                        float need = (a.isFlying() || b.isFlying()) ? minDist * 1.6f : minDist;
+                        // v0.28.91：飞行单位不参与地面推挤（否则会干扰 flying 的贴图高度）
+                        if (a.isFlying() || b.isFlying()) continue;
+                        float need = minDist;
                         if (dist >= need) continue;
 
                         Vector2 push = d.normalized * ((need - dist) * 0.5f) * 0.35f;
