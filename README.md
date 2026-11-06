@@ -1,3 +1,31 @@
+### v0.39.6（2026-11-06）— 免疫用的是原版 `immune`，之前写错 id 从未生效
+
+**虫族自己的免疫机制**
+`Neural_Parasite_action` 的第 2 行就是：
+```csharp
+if (pTarget.a.hasTrait("immune")) return false;   // 目标有 immune 就不寄生
+```
+所以只要目标是原版 `immune` 特质，寄生直接被它自己挡掉——不需要我们拦 `setKingdom`。
+
+**我们的错误**
+代码里写的是 **`immune_to_disease`**（这个 id 在原版不存在），
+`addTrait` 静默失败 → 单位其实**从来没有免疫过**。
+
+现在改为原版真实 id：
+```csharp
+public const string V_IMMUNE_DISEASE = "immune";
+```
+涉及两处授予点（`RealmFeatures.ApplyDiseaseImmunity`、`RealmEvents` 规则反噬）。
+
+**同时删除**
+上一版我加的 `ZergParasiteImmunityPatch`（拦 `Actor.setKingdom`）已删除：
+虫族自己的 `hasTrait("immune")` 判定更准确，也不会误拦其它王国变更。
+
+**原版 immune 是什么**
+`ActorTraitLibrary`：`id="immune"`，group `health`，Positive；反面是
+`plague` / `tumor_infection` / `mush_spores` / `infected` —— 即"免疫疾病与感染"。
+
+- dotnet build：0 错误（一次）
 ### v0.39.5（2026-11-06）— 熔岩余烬改由火系施法发出 / 虫族四支线 key / 半径回调 / 寄生免疫
 
 **① 红色粒子（熔岩余烬）时机修正**

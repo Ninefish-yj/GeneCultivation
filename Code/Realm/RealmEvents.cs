@@ -489,8 +489,8 @@ namespace Code.Realm
                     break;
 
                 case "ds_event_law_tribulation":
-                    // 规则反噬：单位获得规则抗性（用immune_to_disease模拟）
-                    actor.addTrait("immune_to_disease", false);
+                    // 规则反噬：单位获得规则抗性（原版 immune 特质）
+                    actor.addTrait("immune", false);
                     break;
 
                 case "ds_event_zhenshen":

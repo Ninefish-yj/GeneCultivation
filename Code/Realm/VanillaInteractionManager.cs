@@ -27,7 +27,7 @@ namespace Code.Realm
         public const string V_SMART = "smart";
         public const string V_BLESSED = "blessed";
         public const string V_REGENERATING = "regenerating";
-        public const string V_IMMUNE_DISEASE = "immune_to_disease";
+        public const string V_IMMUNE_DISEASE = "immune";   // v0.39.6：原版真实 id（此前写成不存在的 immune_to_disease，导致"免疫"从未生效）
         public const string V_GENIUS = "genius";
         public const string V_LUCKY = "lucky";
         public const string V_IMMORTAL = "immortal";

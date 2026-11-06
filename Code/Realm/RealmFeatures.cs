@@ -295,9 +295,9 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
             try
             {
                 // 授予免疫疾病特质（如果还没有）
-                if (!actor.hasTrait("immune_to_disease"))
+                if (!actor.hasTrait("immune"))
                 {
-                    actor.addTrait("immune_to_disease", false);
+                    actor.addTrait("immune", false);
                 }
                 // 清除疾病状态
                 if (actor.hasStatus("diseased"))
