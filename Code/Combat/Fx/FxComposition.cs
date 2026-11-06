@@ -98,6 +98,26 @@ namespace Code.Combat.Fx
                 }
                 catch (System.Exception) { }
 
+                // embers: ONLY for fire-family casts (moved here from terrain decals)
+                bool fire = !string.IsNullOrEmpty(pElement) &&
+                            (pElement.Contains("fire") || pElement.Contains("lava") || pElement.Contains("burn"));
+                if (fire)
+                {
+                    int n = 3 + Mathf.Clamp(pTier / 4, 0, 3);
+                    for (int i = 0; i < n; i++)
+                    {
+                        try
+                        {
+                            var e = FxEase.SpawnEased(CombatFxArt.Sparks[i % CombatFxArt.Sparks.Length],
+                                pPos + new Vector2(UnityEngine.Random.Range(-0.35f, 0.35f), UnityEngine.Random.Range(-0.1f, 0.35f)),
+                                0.05f, 0.55f, FxLayer.Top, 26,
+                                new Color(1f, 0.58f, 0.16f, 0.85f), 0.05f, 0.015f, 0.2f);
+                            if (e != null) e.Moving(new Vector2(UnityEngine.Random.Range(-0.15f, 0.15f), 0.55f), 0f, 0.55f, 0f);
+                        }
+                        catch (System.Exception) { }
+                    }
+                }
+
                 // column: short vertical light, keeps the "upward" reading of casting
                 try
                 {

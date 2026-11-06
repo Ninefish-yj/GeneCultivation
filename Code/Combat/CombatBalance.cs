@@ -30,8 +30,8 @@ namespace Code.Combat
                 list[i] = new TierDef
                 {
                     FxScale = 0.85f + (tier - 1) * (0.50f / 12f),
-                    DamageRadius = fx * 1.35f,   // 略大于视觉环（打到环外一点点，手感不空）
-                    TerrainRadius = fx * 1.00f   // 破坏范围 = 视觉环，纹理遮罩再按 alpha 收缩
+                    DamageRadius = fx * 1.90f,   // 略大于视觉环（打到环外一点点，手感不空）
+                    TerrainRadius = fx * 1.35f   // 破坏范围 = 视觉环，纹理遮罩再按 alpha 收缩
                 };
             }
             return list;

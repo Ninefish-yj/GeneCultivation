@@ -1,3 +1,34 @@
+### v0.39.5（2026-11-06）— 熔岩余烬改由火系施法发出 / 虫族四支线 key / 半径回调 / 寄生免疫
+
+**① 红色粒子（熔岩余烬）时机修正**
+- 从 `SpawnDestructionDecals`（地形装饰）**移除**——它在每次破坏后都撒，看起来像"单位被火系打了"
+- 改为在 **火系施法**（`FxComposition.Cast` 里 `element` 含 fire/lava/burn 时）喷 3~6 颗上飘余烬
+- 现在只有"火系出手"才会看到它
+
+**② 虫族四支进化：key 兼容重构版**
+旧关键词（`Ultralisk/Roach/Mutalisk…`）匹配不到新版 id（`zerg_ultar_unit`、`zerg_armored_unit`、`ExMutalisk`…），
+导致所有虫子都落到「虫群」支线。现在按 **小写子串** 判定：
+| 支线 | 关键词 |
+|---|---|
+| 巨兽 | ultra / ultar / armor / roach / ravager / brute / behemoth |
+| 空裔 | muta / corrupt / viper / overlord / overseer / leviathan / locust / spine / wing / flying |
+| 辅助 | drone / infestor / swarmhost / queen / support / healer / creep |
+| 虫群 | 其余 |
+
+`ZergAssetPool.Pick(tier, current, lineage)` 也按支线过滤候选池（过滤后为空才退回全池）。
+
+**③ 伤害/破坏半径回调**
+| 项 | 上一版 | 现在（13 阶） |
+|---|---|---|
+| DamageRadius | `visual × 1.35` = 2.56 | **`× 1.90` = 3.61** |
+| TerrainRadius | `visual × 1.00` = 1.90 | **`× 1.35` = 2.57** |
+
+**④ 中高阶免疫虫族寄生**
+新增 `ZergParasiteImmunityPatch`：`Actor.setKingdom` 前缀里，**6 阶及以上**单位若要被转成虫族王国（`kingdom id` 含 zerg）则拦截。
+- 只拦"非虫族 → 虫族"这一种转化，其它王国变更（叛乱、原版）照旧
+- 已有虫族单位不受影响
+
+- dotnet build：0 错误（一次）
 ### v0.39.4（2026-11-06）— 去掉面板缩放配置，改为拖拽缩放
 
 **删除**

@@ -75,9 +75,10 @@ namespace Code.Compat
             {
                 string id = pActor != null && pActor.asset != null ? pActor.asset.id : "";
                 if (string.IsNullOrEmpty(id)) return 0;
-                if (id.Contains("Ultralisk") || id.Contains("Ravager") || id.Contains("Roach")) return 1;
-                if (id.Contains("Mutalisk") || id.Contains("Corruptor") || id.Contains("Viper") || id.Contains("Overlord") || id.Contains("Overseer") || id.Contains("Leviathan")) return 2;
-                if (id.Contains("Infestor") || id.Contains("SwarmHost") || id.Contains("Drone")) return 3;
+                string k = id.ToLowerInvariant();   // v0.39.5: 重构版 id 全小写，旧关键词匹配不到
+                if (k.Contains("ultra") || k.Contains("ultar") || k.Contains("armor") || k.Contains("roach") || k.Contains("ravager") || k.Contains("brute") || k.Contains("behemoth")) return 1;
+                if (k.Contains("muta") || k.Contains("corrupt") || k.Contains("viper") || k.Contains("overlord") || k.Contains("overseer") || k.Contains("leviathan") || k.Contains("locust") || k.Contains("spine") || k.Contains("wing") || k.Contains("flying")) return 2;
+                if (k.Contains("drone") || k.Contains("infestor") || k.Contains("swarmhost") || k.Contains("queen") || k.Contains("support") || k.Contains("healer") || k.Contains("creep")) return 3;
             }
             catch (System.Exception) { }
             return 0;

@@ -265,22 +265,10 @@ namespace Code.Combat
                         crack.Color(crackCol, new Color(crackCol.r, crackCol.g, crackCol.b, 0f));
                     }
 
-                    // 熔岩/燃烧地块：加暖色余烬，与地面融合
-                    bool molten = typeId.Contains("lava") || typeId.Contains("magma") || typeId.Contains("fire");
-                    if (molten)
-                    {
-                        var ember = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.Sparks[rnd.Next(0, 3)], p,
-                            1f / 32f, 0.6f, Code.Combat.Fx.FxLayer.Top, 30);
-                        if (ember != null)
-                        {
-                            ember.Sized(0.22f, 0.05f);
-                            ember.Color(new Color(1f, 0.62f, 0.18f, 0.9f), new Color(1f, 0.25f, 0.05f, 0f));
-                            ember.Moving(new Vector2(0f, 0.5f), 0f, 1.2f, 0f);
-                        }
-                    }
-                }
+                    // v0.39.5：余烬不再由地形装饰生成（时机不对，像"被火系打了"）→ 移到火系施法（FxComposition.Cast）
+            }
 
-                // 真实下陷裂纹：3 方向、长度 ≤2（原来 6 方向×3 太长太乱）
+            // 真实下陷裂纹：3 方向、长度 ≤2（原来 6 方向×3 太长太乱）
                 // v0.28.62：焦黑渐变——边缘一圈暗色，制造"被烧穿"的塌陷感
                 var charred = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.AnimRing, center,
                     1f / 96f, 1.2f, Code.Combat.Fx.FxLayer.Ground, 4);
