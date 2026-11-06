@@ -1,30 +1,99 @@
 # GeneCultivation 开发指南
 
-> 本文档用于给 AI 助手划定参考文件白名单，避免"许愿模式"式无边界读文件烧 Token。
+> 本文档基于实际代码结构整理，用于给 AI 助手划定参考文件白名单，避免"许愿模式"式无边界读文件烧 Token。
 
 ---
 
-## 项目结构
+## 项目结构（实际文件清单）
 
 ```
 Code/
-├── Core/           # 核心：数据结构、日志、工具类
-├── Data/           # 数据：基因/异能/境界定义
-├── Realm/          # 境界系统（核心模块）
-│   ├── Genome/     # 基因系统
-│   └── Prototype/  # 原型定义
-├── Traits/        # 特质系统
-├── Combat/        # 战斗系统
-│   ├── AI/        # 战斗 AI
-│   ├── Fx/        # 特效演出
-│   └── Moves/     # 招式动作
-├── Dimension/     # 维度空间（多世界）
-├── Events/        # 事件系统
-├── Disaster/      # 灾难系统
-├── Sect/          # 宗门系统
-├── UI/            # 界面
-├── Patches/       # 原版补丁
-└── Compat/        # 第三方模组兼容（虫族等）
+├── Core/           # 核心系统（20个文件）
+│   ├── CultivationData.cs → 在 Data/ 里，见下面
+│   ├── AnnualTickManager.cs      # 年度 tick 驱动
+│   ├── DSConfigManager.cs        # 配置管理
+│   ├── DSDebug.cs                 # 日志
+│   ├── DSEventManager.cs          # 事件记录
+│   ├── DSNotificationManager.cs   # 通知弹窗
+│   ├── DSStatusManager.cs         # 状态效果管理
+│   ├── EnergyTurbulenceCalculator.cs  # 能量/失控指数计算
+│   ├── GeneEnergyCalculator.cs    # 基因能量计算
+│   └── PerfGovernor.cs            # 性能优化
+│
+├── Data/           # 数据存取（3个文件）
+│   ├── CultivationData.cs         # ★ 核心！所有境界数据都在这（能量/掌控度/失控/深度觉醒经验等）
+│   ├── ReflectionAccessor.cs      # 反射访问原版私有字段
+│   └── SimObjectAccess.cs         # SimObject 数据访问
+│
+├── Realm/          # 境界系统（最大模块，30+文件）
+│   ├── RealmJudge.cs              # ★ 突破判定核心（CanBreakthrough / DoBreakthrough）
+│   ├── RealmFeatures.cs           # 境界特性（特质注册相关）
+│   ├── RealmAbilities.cs          # 境界技能
+│   ├── RealmMechanics.cs          # 境界机制
+│   ├── RealmEvents.cs             # 境界事件
+│   ├── GeneGraphManager.cs        # 基因图谱
+│   ├── GeneBreakthroughSystem.cs  # 基因突破条件
+│   ├── TranscendentSpeciesSystem.cs  # 登神亚种
+│   ├── TrueGodManager.cs          # 真神管理
+│   ├── DivineNameRegistry.cs      # 神名注册
+│   ├── TitleSuffixManager.cs      # 称号后缀
+│   ├── ElementDef.cs              # 元素定义（基因染色体分组）
+│   ├── EraBridge.cs               # 纪元桥接
+│   ├── VanillaIntegration.cs      # 原版整合（信仰/城市/宗教）
+│   ├── Genome/                    # 基因系统（15个文件）
+│   │   ├── GenomeDef.cs           # 基因定义
+│   │   ├── GenomeData.cs          # 基因数据
+│   │   ├── GenomeEffects.cs       # 基因效果
+│   │   └── GenomeMutation.cs      # 基因突变
+│   └── Prototype/                 # 原型/异能系统（20+文件）
+│       ├── PrototypeRegistry.cs   # ★ 异能注册
+│       ├── PrototypeEffectEngine.cs  # 异能效果引擎
+│       ├── PrototypeEvolution.cs  # 异能进化
+│       ├── PrototypeTags.cs        # 异能标签
+│       └── PrototypeData_*.cs     # 各类异能数据（元素/命运/召唤/等）
+│
+├── Traits/         # 特质系统（1个文件）
+│   └── TraitManager.cs           # ★ 特质管理（注册/效果/成神判定）
+│
+├── Combat/        # 战斗系统（30+文件）
+│   ├── AI/                        # 战斗 AI（仇恨/走位/风格）
+│   ├── Fx/                        # 特效演出（粒子/帧动画/音效/电影化）
+│   ├── Moves/                     # 招式动作（突进/斩击/领域/雷链）
+│   ├── AbilityStatusPatch.cs      # 状态效果补丁
+│   ├── CombatBalance.cs           # 战斗平衡
+│   └── RealmSuppressionPatch.cs   # 境界压制补丁
+│
+├── Dimension/     # 维度空间（2个文件）
+│   ├── DimensionRealmManager.cs  # 维度境界管理
+│   └── DimensionWorldManager.cs   # 维度世界管理
+│
+├── Events/        # 事件系统（1个文件）
+│   └── EventHooks.cs              # 事件钩子
+│
+├── Disaster/       # 灾难系统（2个文件）
+│   ├── DisasterManager.cs         # 灾难管理
+│   └── BarrierSavePatcher.cs      # 屏障存档补丁
+│
+├── Sect/          # 宗门系统（2个文件）
+│   ├── SectManager.cs             # 宗门管理
+│   └── SectArchivePatcher.cs      # 宗门存档补丁
+│
+├── UI/            # 界面（28个文件）
+│   ├── PrototypeWindow.cs         # 异能树窗口
+│   ├── GeneEditorWindow.cs        # 基因编辑器
+│   ├── CultivationRankWindow.cs   # 排行榜窗口
+│   ├── DimensionRealmWindow.cs    # 维度空间窗口
+│   ├── UnitGeneTab.cs             # 单位窗基因页签
+│   └── UILocalization.cs          # 界面本地化
+│
+├── Patches/       # 原版补丁（1个文件）
+│   └── TraitSyncPatches.cs        # 特质同步补丁
+│
+└── Compat/        # 第三方模组兼容（4个文件）
+    ├── ZergCompat.cs              # 虫族模组兼容
+    ├── ZergEvolution.cs            # 虫族进化兼容
+    ├── WorldfallCompat.cs          # WorldFall 第一人称兼容
+    └── AssetLibraryNullGuard.cs   # 资产库空值保护
 ```
 
 ---
@@ -33,17 +102,17 @@ Code/
 
 ### 1. 加新特质（Trait）
 **必读参考文件：**
-- `Code/Traits/` 目录下任意一个已有特质的实现（参考写法）
-- `Code/Realm/RealmFeatures.cs` — 特质注册相关
+- `Code/Traits/TraitManager.cs` — 特质管理（注册/效果/成神判定）
+- `Code/Realm/RealmFeatures.cs` — 境界特性相关
 
 **不要读：** 战斗特效、UI、维度空间
 
 ---
 
-### 2. 加新境界/突破逻辑
+### 2. 改突破条件/境界逻辑
 **必读参考文件：**
-- `Code/Realm/RealmJudge.cs` — 突破判定核心
-- `Code/Realm/CultivationData.cs` — 境界数据存取
+- `Code/Realm/RealmJudge.cs` — 突破判定核心（CanBreakthrough / DoBreakthrough）
+- `Code/Data/CultivationData.cs` — 境界数据存取
 
 **不要读：** 战斗特效、宗门、维度空间
 
@@ -51,8 +120,9 @@ Code/
 
 ### 3. 加新基因/异能
 **必读参考文件：**
-- `Code/Realm/Genome/` 目录下的基因定义
-- `Code/Data/` 目录下的异能数据
+- `Code/Realm/Genome/GenomeDef.cs` — 基因定义
+- `Code/Realm/Prototype/PrototypeRegistry.cs` — 异能注册
+- `Code/Realm/Prototype/PrototypeData_Elemental.cs` — 参考写法（元素系）
 
 **不要读：** UI、维度空间、灾难
 
@@ -69,40 +139,29 @@ Code/
 
 ### 5. 改 UI
 **必读参考文件：**
-- `Code/UI/` 目录下对应页面的文件
+- `Code/UI/PrototypeWindow.cs` — 参考一个已有窗口的写法
+- `Code/UI/UILocalization.cs` — 本地化
 
 **不要读：** 战斗、基因、维度
+
+---
+
+### 6. 兼容其他模组
+**必读参考文件：**
+- `Code/Compat/ZergEvolution.cs` — 已有兼容写法参考
+- `Code/Compat/WorldfallCompat.cs` — WorldFall 兼容参考
+
+**不要读：** 其他不相关的模块
 
 ---
 
 ## 代码风格规范
 
 1. **命名：** 类名大驼峰，方法名大驼峰，私有字段小驼峰开头
-2. **分层：** 业务逻辑 → 数据存取 → 原版补丁，不要混在一起
+2. **分层：** 业务逻辑 → 数据存取（CultivationData）→ 原版补丁，不要混在一起
 3. **注释：** 中文注释，说明"为什么这么做"，不要复述代码
 4. **新文件：** 大功能拆成多个小文件，不要写 1000 行的超大类
-
----
-
-## 给 AI 下任务的正确姿势
-
-✅ **正确（限定范围）：**
-> 任务：新建一个【超能链桎梏】Trait 类
-> 参考文件：
-> 1. Code/Traits/ 下任意一个已有特质（参考写法）
-> 2. Code/Realm/RealmFeatures.cs（特质注册）
-> 允许你自主规划实现步骤，只读上面两个文件。
-
-❌ **错误（放开范围）：**
-> 帮我写个新特质，你自己看项目代码实现
-
----
-
-## 关键 API 注意事项
-
-- `multiplier_*` 属性是**加法值**（0.3 = +30%），不是倍率
-- `attack_speed` 是**攻击间隔加法值**，攻速倍率要用 `multiplier_attack_speed`
-- 写代码前先查反编译源码确认 API 语义，不要臆造
+5. **数据存取：** 所有境界数据都通过 `CultivationData` 读写，不要直接操作 Actor 字段
 
 ---
 
@@ -165,8 +224,8 @@ Code/
 ```
 任务：实现 XXX 系统的【数据结构】模块
 参考文件：
-1. Code/Data/ 下现有数据类（参考写法）
-2. Code/Realm/RealmJudge.cs（数据存取参考）
+1. Code/Data/CultivationData.cs（数据存取参考）
+2. Code/Realm/Genome/GenomeDef.cs（定义写法参考）
 
 只读上面这些文件。输出完整实现代码。
 ```
@@ -215,4 +274,14 @@ tool_return_max_chars: 8000
 7. 完成当前模块实现后自动停止，不要自主延伸。
 8. 信息不足时，只提问：需要哪一段源码参考，不自行猜测。
 9. 同一个文件不要重复多次读取；参考信息足够之后，停止继续调用 file_reader，直接开始编码。
+10. 所有境界数据都通过 CultivationData 读写，不要直接操作 Actor 字段。
 ```
+
+---
+
+## 关键 API 注意事项
+
+- `multiplier_*` 属性是**加法值**（0.3 = +30%），不是倍率
+- `attack_speed` 是**攻击间隔加法值**，攻速倍率要用 `multiplier_attack_speed`
+- 写代码前先查反编译源码确认 API 语义，不要臆造
+- 所有境界数据（能量/掌控度/失控/深度觉醒经验/境界阶位）都通过 `CultivationData` 类读写，不要直接操作 Actor
