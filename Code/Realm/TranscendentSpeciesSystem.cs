@@ -272,7 +272,7 @@ namespace Code.Realm
                     {
                         // 注意：_traits/_actor_birth_traits 是私有字段，运行时直接访问会抛 FieldAccessException
                         // （编译引用 publicized 程序集能过，运行时原版拒绝），改用公开方法 getTraits()/getActorBirthTraits()
-                        // v0.39.1：11 阶"独立种族"不再继承原亚种的**突变特质**（突变箱里来的那些）
+                        // v0.39.3：独立种族（10 阶「使徒级」起，由 CultivationData 的 clamped>=10 触发）不再继承原亚种的**突变特质**
                 // 只过滤这一步复制；单位自身已有的 actor 特质不动（不要在这里 removeTrait）
                 foreach (SubspeciesTrait trait in oldSpecies.getTraits())
                 {
