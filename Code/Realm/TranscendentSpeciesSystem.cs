@@ -272,7 +272,33 @@ namespace Code.Realm
                     {
                         // 注意：_traits/_actor_birth_traits 是私有字段，运行时直接访问会抛 FieldAccessException
                         // （编译引用 publicized 程序集能过，运行时原版拒绝），改用公开方法 getTraits()/getActorBirthTraits()
-                        foreach (SubspeciesTrait trait in oldSpecies.getTraits()) newSpecies.addTrait(trait);
+                        // v0.39.1：11 阶"独立种族"不再继承原亚种的**突变特质**（突变箱里来的那些）
+                // 只过滤这一步复制；单位自身已有的 actor 特质不动（不要在这里 removeTrait）
+                foreach (SubspeciesTrait trait in oldSpecies.getTraits())
+                {
+                    if (trait == null) continue;
+                    bool isMutation = trait.in_mutation_pot_add || trait.in_mutation_pot_remove;
+                    if (!isMutation)
+                    {
+                        try
+                        {
+                            // pot_traits_mutation_box 存的是 ActorTrait，不能拿 SubspeciesTrait 直接比；
+                            // 用 id 比对（两边都靠 id 标识同一特质）
+                            var box = AssetManager.traits != null ? AssetManager.traits.pot_traits_mutation_box : null;
+                            if (box != null && !string.IsNullOrEmpty(trait.id))
+                            {
+                                for (int bi = 0; bi < box.Count; bi++)
+                                {
+                                    var at = box[bi];
+                                    if (at != null && at.id == trait.id) { isMutation = true; break; }
+                                }
+                            }
+                        }
+                        catch (System.Exception) { }
+                    }
+                    if (isMutation) continue;
+                    newSpecies.addTrait(trait);
+                }
                         newSpecies.nucleus.cloneFrom(oldSpecies.nucleus);
                         SubspeciesActorBirthTraits newBirthTraits = newSpecies.getActorBirthTraits();
                         SubspeciesActorBirthTraits oldBirthTraits = oldSpecies.getActorBirthTraits();

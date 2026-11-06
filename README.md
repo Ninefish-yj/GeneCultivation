@@ -1,3 +1,21 @@
+### v0.39.1（2026-11-06）— 11 阶独立种族不再继承亚种突变特质
+
+**改动位置（只动这一处）**
+`TranscendentSpeciesSystem.DetachSubspecies()` —— 新建独立亚种时，**复制原亚种特质的那一步**。
+
+```csharp
+foreach (SubspeciesTrait trait in oldSpecies.getTraits())
+{
+    // 突变箱特质（in_mutation_pot_add/_remove，或 id 命中 pot_traits_mutation_box）→ 不复制
+    if (isMutation) continue;
+    newSpecies.addTrait(trait);
+}
+```
+
+- **只过滤"复制到新亚种"这一环**：原亚种本体不动、单位身上已有的 actor 特质不动
+- 因此 11 阶登神后，新独立种族是"干净"的亚种（不带突变箱特质），但单位自己练出来的东西都还在
+
+- dotnet build：0 错误（一次）
 ### v0.39.0（2026-11-06）— 排行榜 / 超能协定加面板缩放
 
 **新增两个配置（模组配置里可调）**
