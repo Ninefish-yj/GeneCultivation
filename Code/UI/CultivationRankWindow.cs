@@ -318,50 +318,63 @@ namespace Code.UI
 
         /// <summary>v0.27.61：综合战力改用战斗战力（与单位窗口径一致，开方压缩防膨胀）。</summary>
 
-        /// <summary>
-        /// v0.38.2: 行布局对齐原版排行榜（天道权柄那种）：头像块 + 名字 + 生命条 + 右侧两个数值。
-        /// 全部用原版 skin 绘制，不再自绘圆角卡片。
-        /// </summary>
+        // v0.38.7: 版式照抄《传奇机械师》SuperMechLeaderboardCard
+        //   行高 34，[#排名 30px] [头像 24px] [名称·阶位·体系] [能级 70px 右对齐]
+        //   前三名用阶位色 12% 底，其余行隔行 2% 白；文字配色 米白 / 阶位色 / 暗金
+        private static readonly Color[] RankColors =
+        {
+            new Color(0.80f, 0.84f, 0.90f),   // 1-2 阶  淡银
+            new Color(0.31f, 0.80f, 0.44f),   // 3-4     绿
+            new Color(0.23f, 0.62f, 1.00f),   // 5-6     蓝
+            new Color(0.66f, 0.33f, 0.97f),   // 7-8     紫
+            new Color(0.96f, 0.62f, 0.04f),   // 9-10    橙
+            new Color(1.00f, 0.42f, 0.21f),   // 11-12   橙红
+            new Color(1.00f, 0.20f, 0.20f),   // 13      红
+        };
+
+        private static Color RankColorOf(int pTier)
+        {
+            int idx = Mathf.Clamp((Mathf.Max(1, pTier) - 1) / 2, 0, RankColors.Length - 1);
+            return RankColors[idx];
+        }
+
         private void DrawRankRow(Actor actor, long id, int rank, float metric, float rowW, float maxMetric)
         {
-            bool en = UILocalization.CurrentLanguage == "en";
             int realmTier = CultivationData.GetRealmTier(actor);
             bool selected = _selectedActorId == id;
+            float cardH = 34f;
 
-            float rowH = 40f;
-            Rect rowRect = GUILayoutUtility.GetRect(rowW, rowH, GUILayout.Width(rowW), GUILayout.Height(rowH));
+            Rect rowRect = GUILayoutUtility.GetRect(rowW, cardH, GUILayout.Width(rowW), GUILayout.Height(cardH));
 
-            // 行底：原版底框（选中稍亮）
-            Color bg = selected ? new Color(0.28f, 0.28f, 0.33f, 1f) : new Color(0.14f, 0.14f, 0.17f, 0.85f);
-            GUI.color = bg;
+            Color rankColor = RankColorOf(realmTier);
+            // 背景：前三名阶位色 12%；其余隔行 2% 白
+            GUI.color = selected
+                ? new Color(0.28f, 0.28f, 0.33f, 1f)
+                : (rank <= 3 ? new Color(rankColor.r, rankColor.g, rankColor.b, 0.12f)
+                             : (rank % 2 == 0 ? new Color(1f, 1f, 1f, 0.02f) : new Color(1f, 1f, 1f, 0f)));
             GUI.Box(rowRect, GUIContent.none, GUI.skin.box);
             GUI.color = Color.white;
 
-            // v0.38.2: 恢复"点击行打开单位面板"（v0.33.8 重写时丢掉了）
-            if (Event.current.type == EventType.MouseDown && rowRect.Contains(Event.current.mousePosition)
-                && Event.current.button == 0)
+            bool clicked = false;
+            if (Event.current != null && Event.current.type == EventType.MouseDown
+                && Event.current.button == 0 && rowRect.Contains(Event.current.mousePosition))
             {
                 _selectedActorId = id;
-                try
-                {
-                    if (actor != null && actor.isAlive()) global::ActionLibrary.openUnitWindow(actor);
-                }
-                catch (System.Exception) { }
+                clicked = true;
                 Event.current.Use();
             }
 
-            float padL = 6f, padR = 6f;
-
-            // 1) 头像块（阶位色底 + 排名数字）
-            float av = rowH - 8f;
-            Rect avRect = new Rect(rowRect.x + padL, rowRect.y + 4f, av, av);
-            Color avColor = TierColorOf(realmTier);
-            GUI.color = new Color(avColor.r * 0.55f, avColor.g * 0.55f, avColor.b * 0.55f, 1f);
-            GUI.Box(avRect, GUIContent.none, GUI.skin.box);
+            // === 排名徽章 #N ===
+            Rect rankRect = new Rect(rowRect.x + 2f, rowRect.y, 30f, cardH);
+            GUI.color = rank <= 3 ? rankColor : new Color(0.70f, 0.62f, 0.50f);
+            GUI.Label(rankRect, "#" + rank, DSGUIStylePool.Label(_fontSize - 1, FontStyle.Bold, true, TextAnchor.MiddleCenter));
             GUI.color = Color.white;
 
-            // v0.38.3: 头像块画单位真实贴图（原版观感的关键一步），失败则退化为阶位色块 + 名次
-            bool drew = false;
+            // === 头像 24x24（单位真实贴图）===
+            Rect avRect = new Rect(rowRect.x + 32f, rowRect.y + (cardH - 24f) * 0.5f, 24f, 24f);
+            GUI.color = new Color(0.3f, 0.3f, 0.3f, 0.8f);
+            GUI.Box(avRect, GUIContent.none, GUI.skin.box);
+            GUI.color = Color.white;
             try
             {
                 var mi = typeof(Actor).GetMethod("getSpriteToRender",
@@ -372,76 +385,42 @@ namespace Code.UI
                     Rect tr = sp.textureRect;
                     float tw = sp.texture.width, th = sp.texture.height;
                     if (tw > 1f && th > 1f)
-                    {
-                        Rect uv = new Rect(tr.x / tw, tr.y / th, tr.width / tw, tr.height / th);
-                        GUI.DrawTextureWithTexCoords(new Rect(avRect.x + 1f, avRect.y + 1f, avRect.width - 2f, avRect.height - 2f),
-                            sp.texture, uv, true);
-                        drew = true;
-                    }
+                        GUI.DrawTextureWithTexCoords(new Rect(avRect.x + 1f, avRect.y + 1f, 22f, 22f),
+                            sp.texture, new Rect(tr.x / tw, tr.y / th, tr.width / tw, tr.height / th), true);
                 }
             }
             catch (System.Exception) { }
 
-            if (!drew)
-            {
-                GUI.color = rank <= 3 ? new Color(1f, 0.84f, 0.3f, 1f) : Color.white;
-                GUI.Label(avRect, rank.ToString(), DSGUIStylePool.Label(_fontSize, FontStyle.Bold, true, TextAnchor.MiddleCenter));
-                GUI.color = Color.white;
-            }
-
-            // 名次角标（原版行左侧有名次，这里叠在头像左下角）
-            GUI.color = rank <= 3 ? new Color(1f, 0.84f, 0.3f, 0.95f) : new Color(1f, 1f, 1f, 0.85f);
-            GUI.Label(new Rect(avRect.x + 1f, avRect.yMax - 13f, avRect.width - 2f, 12f), rank.ToString(),
-                DSGUIStylePool.Label(_fontSize - 2, FontStyle.Bold, true, TextAnchor.MiddleCenter));
-            GUI.color = Color.white;
-
-            // 2) 名字
-            float nameX = avRect.xMax + 6f;
-            float nameW = rowW * 0.40f;
-            GUI.color = DSUITheme.BodyText;
-            GUI.Label(new Rect(nameX, rowRect.y + 3f, nameW, 16f), actor.getName(), DSGUIStylePool.Label(_fontSize, FontStyle.Normal));
-            GUI.color = Color.white;
-
-            // 3) 生命条（原版风：深底 + 绿色填充）
-            float barX = nameX;
-            float barW = nameW;
-            float barY = rowRect.y + 21f;
-            float barH = 9f;
-            Rect barBg = new Rect(barX, barY, barW, barH);
-            GUI.color = new Color(0.08f, 0.09f, 0.10f, 1f);
-            GUI.Box(barBg, GUIContent.none, GUI.skin.box);
-            GUI.color = Color.white;
-
-            float hp = 0f, hpMax = 1f;
+            // === 名称 · 阶位 · 体系 ===
+            string tierName = UILocalization.GetTierName(Mathf.Max(1, realmTier));
+            string catName = "";
             try
             {
-                if (actor.stats != null) { hp = actor.stats["health"]; hpMax = Mathf.Max(1f, actor.stats["health_max"]); }
+                var def = Code.Realm.Prototype.PrototypeRegistry.GetForActor(actor);
+                if (def != null) catName = def.Category;
             }
             catch (System.Exception) { }
-            float ratio = Mathf.Clamp01(hp / hpMax);
-            if (ratio > 0f)
-            {
-                GUI.color = new Color(0.36f, 0.78f, 0.24f, 1f);   // 原版血条绿
-                GUI.DrawTexture(new Rect(barBg.x + 1f, barBg.y + 1f, (barBg.width - 2f) * ratio, barBg.height - 2f), Texture2D.whiteTexture);
-                GUI.color = Color.white;
-            }
+            string rich = "<color=#ebe0cc>" + actor.getName() + "</color>  "
+                        + "<color=#" + ColorUtility.ToHtmlStringRGB(rankColor) + ">" + tierName + "</color>"
+                        + (string.IsNullOrEmpty(catName) ? "" : "  <color=#9a8a6e>" + catName + "</color>");
+            Rect infoRect = new Rect(rowRect.x + 58f, rowRect.y, rowW - 58f - 74f, cardH);
+            GUI.color = Color.white;
+            GUI.Label(infoRect, rich, DSGUIStylePool.Label(_fontSize, FontStyle.Normal, true, TextAnchor.MiddleLeft));
 
-            // 4) 右侧两个数值：当前排序口径 + 阶位
-            string metricText = _sortMode switch
-            {
-                1 => UILocalization.GetTierName(realmTier),
-                2 => CultivationData.GetTurbulence(actor).ToString("F0"),
-                _ => CombatPowerCalculator.Calculate(actor).ToString("F0"),
-            };
-            GUIStyle ms = DSGUIStylePool.Label(_fontSize, FontStyle.Normal, true, TextAnchor.MiddleRight);
-            GUI.color = DSUITheme.BodyText;
-            GUI.Label(new Rect(rowRect.xMax - padR - 74f, rowRect.y + 3f, 74f, 16f), metricText, ms);
-            GUI.Label(new Rect(rowRect.xMax - padR - 74f, rowRect.y + 19f, 74f, 14f),
-                UILocalization.GetTierName(Mathf.Max(1, realmTier)),
-                DSGUIStylePool.Label(_fontSize - 2, FontStyle.Normal, true, TextAnchor.MiddleRight));
+            // === 能级（右对齐，>1 万用 w）===
+            string val = metric >= 10000f ? (metric / 10000f).ToString("F1") + "w" : metric.ToString("F0");
+            GUI.color = new Color(0.83f, 0.72f, 0.50f);
+            GUI.Label(new Rect(rowRect.xMax - 74f, rowRect.y, 70f, cardH), val,
+                DSGUIStylePool.Label(_fontSize - 1, FontStyle.Normal, true, TextAnchor.MiddleRight));
             GUI.color = Color.white;
 
-            GUILayout.Space(2f);
+            if (clicked)
+            {
+                try { if (actor != null && actor.isAlive()) global::ActionLibrary.openUnitWindow(actor); }
+                catch (System.Exception) { }
+            }
+
+            GUILayout.Space(1f);
         }
 
         private static Color TierColorOf(int pTier)
