@@ -355,10 +355,13 @@ namespace Code.Combat.Fx
                         if (vp != null)
                         {
                             float s = 1.0f + pTier * 0.06f;
-                            vp.Sized(s * 0.75f, s * 1.15f);
-                            vp.Color(new Color(c.r, c.g, c.b, 0.75f), new Color(c.r, c.g, c.b, 0f));
-                            vp.Rot = UnityEngine.Random.Range(0f, 360f);
-                            vp.Spin = UnityEngine.Random.Range(-30f, 30f);
+                            // v0.36.0：高频超能的专属细化 —— 同一小类里，不同超能也有各自的朝向/旋向/尺寸
+                            int pid = (def != null && def.Id != null) ? def.Id.GetHashCode() : 0;   // v0.36.0: stable per-prototype seed
+                            uint h = unchecked((uint)(pid * 2654435761));
+                            vp.Sized(s * (0.72f + (h % 7) * 0.02f), s * (1.10f + (h >> 3) % 5 * 0.03f));
+                            vp.Color(new Color(c.r, c.g, c.b, 0.72f), new Color(c.r, c.g, c.b, 0f));
+                            vp.Rot = (h % 360);
+                            vp.Spin = ((h >> 8) % 2 == 0 ? 1f : -1f) * (22f + (h >> 4) % 24);
                         }
                     }
                 }

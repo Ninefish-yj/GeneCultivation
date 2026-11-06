@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶境界 · 35 原
 An original modern-superpower mod for WorldBox 0.51 + NeoModLoader.
 
 - 仓库 / Repo：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本 / Version：**v0.35.5**
+- 当前版本 / Version：**v0.36.0**
 - 目标游戏 / Target：WorldBox 0.51（build 725）+ NeoModLoader 1.2.x
 
 ---
@@ -140,6 +140,48 @@ Locales/         cz.json / en.json
 ## 五、近期更新 / Recent Changelog
 
 > 完整历史见 `git log`（v0.1.0 起 400+ 条）
+
+### v0.36.0（2026-11-06）— RPG 技能栏 / 纹章扩至 13 种 / 超能演出细化
+
+**① RPG 技能栏（F9 开关）**
+新增 `Code/UI/SkillBarWindow.cs`：
+- 12 个分类页签 × 13 阶 = **156 条本命技**，按当前选中单位的境界**逐阶解锁**（未解锁灰显）
+- 每行显示「阶位 · 名称 · 描述 · 施展按钮」，点击即释放（0.8 秒节流）
+- 释放走 `PrototypeSkillTable.CastSpecific`：本模组自己的管线（演出 → 域纹章 → 地形 → 范围伤害），不转调任何外部模组
+- 快捷键 **F9**，窗口可拖动
+
+**② 3D 模组适配（仅反射，不静态引用、不复制实现）**
+反编译只取了**类名/方法名**：
+```
+FirstPerson.PossessionCombat.Yours(Actor)   internal static bool
+FirstPerson.Possess.JumpTo/Keep/Swap        internal static
+FirstPerson.Core.GodCamera
+```
+`Code/Compat/FirstPersonCompat.cs` 通过 `AppDomain` 找到类型 + `BindingFlags.NonPublic` 反射调用 `Yours(actor)`，
+只用于在技能栏底部提示「当前是否第一人称所控单位」；模组不存在时全部降级为 false。
+**README 不主动宣称兼容**（按你的要求，未经作者同意不提）。
+
+**③ 纹章图案 9 → 13 种**
+| 新增 | 结构 | 启用阶位 |
+|---|---|---|
+| m10 | 六方晶格 + 外双环 + 12 辐条（结晶封印） | 10 |
+| m11 | 三重同心环 + 24 段符文带（登神仪式） | 11 |
+| m12 | 星轨双环 + 四向刻度 + 八芒 | 12 |
+| m13 | 双三角交错 + 24 齿外环 + 核心（超神） | 13 |
+
+`domeKey` 解析改为通用 `m + 数字`，不再写死 m1~m9。
+
+**④ 高频超能专属演出细化**
+同一小类内，不同超能现在有各自的**朝向 / 旋向 / 尺寸**：
+```csharp
+int pid = def.Id.GetHashCode();
+uint h = unchecked((uint)(pid * 2654435761));
+vp.Rot  = h % 360;
+vp.Spin = ((h >> 8) % 2 == 0 ? 1 : -1) * (22 + (h >> 4) % 24);
+```
+即 16 小类 × 每类多个超能 → 同小类也不再完全同形。
+
+- dotnet build：0 错误（一次）
 
 ### v0.35.5（2026-11-06）— 深度觉醒/突破演出只保留六边形印记
 

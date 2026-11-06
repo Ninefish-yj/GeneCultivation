@@ -1,0 +1,126 @@
+// ============================================================
+// v0.36.0: RPG skill bar for the 156 signature arts
+//   - pure IMGUI, own style (DSUITheme / DSGUIStylePool)
+//   - lists 12 categories x 13 tiers, locks tiers above the actor's realm
+//   - click to cast (uses PrototypeSkillTable.CastSpecific)
+//   - optional First Person (3D) awareness via reflection only:
+//     no static reference to the 3D mod, no copied logic.
+// ============================================================
+using System.Collections.Generic;
+using UnityEngine;
+using Code.Core;
+using Code.Data;
+using Code.Realm;
+
+namespace Code.UI
+{
+    public static class SkillBarWindow
+    {
+        private static bool _visible;
+        private static Rect _rect = new Rect(120f, 120f, 560f, 420f);
+        private static Vector2 _scroll;
+        private static int _cat;
+        private static float _lastCastTime;
+        private const float CastCooldown = 0.8f;
+
+        public static bool IsVisible() { return _visible; }
+
+        public static void Toggle() { _visible = !_visible; }
+
+        public static void Show() { _visible = true; }
+
+        public static void Hide() { _visible = false; }
+
+        private static Actor Selected()
+        {
+            try
+            {
+                var t = typeof(UnitWindow);
+                var instF = t.GetField("instance", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+                object inst = instF != null ? instF.GetValue(null) : null;
+                if (inst == null) return null;
+                var aF = t.GetField("actor", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                return aF != null ? aF.GetValue(inst) as Actor : null;
+            }
+            catch (System.Exception) { return null; }
+        }
+
+        public static void OnGUI()
+        {
+            if (!_visible) return;
+            try
+            {
+                Actor actor = Selected();
+                int tier = actor != null ? CultivationData.GetRealmTier(actor) : 0;
+                string title = actor != null
+                    ? "本命技 · " + actor.getName() + "（" + UILocalization.GetTierName(Mathf.Max(1, tier)) + "）"
+                    : "本命技 · 未选中单位";
+                _rect = GUI.Window(0x5C1BB4, _rect, id => DrawWindow(actor, tier), title);
+            }
+            catch (System.Exception e)
+            {
+                DSDebug.Verbose("[SkillBar] " + e.Message);
+            }
+        }
+
+        private static void DrawWindow(Actor actor, int actorTier)
+        {
+            try
+            {
+                // category tabs
+                GUILayout.BeginHorizontal();
+                for (int i = 0; i < PrototypeSkillTable.Categories.Length; i++)
+                {
+                    bool on = _cat == i;
+                    GUI.color = on ? DSUITheme.AccentBlue : DSUITheme.BodyText;
+                    if (GUILayout.Button(PrototypeSkillTable.Categories[i], GUILayout.Height(24f)))
+                        _cat = i;
+                }
+                GUI.color = Color.white;
+                GUILayout.EndHorizontal();
+
+                GUILayout.Space(4f);
+                _scroll = GUILayout.BeginScrollView(_scroll);
+                var list = PrototypeSkillTable.ByCategory(_cat);
+                for (int i = 0; i < list.Count; i++)
+                {
+                    ProtoSkill s = list[i];
+                    bool locked = s.Tier > actorTier;
+                    GUILayout.BeginHorizontal();
+                    GUI.color = locked ? new Color(0.45f, 0.45f, 0.5f) : DSUITheme.BodyText;
+                    GUILayout.Label(UILocalization.GetTierName(s.Tier), GUILayout.Width(64f));
+                    GUILayout.Label(s.NameZh, GUILayout.Width(140f));
+                    GUILayout.Label(locked ? "未解锁" : s.DescZh, GUILayout.ExpandWidth(true));
+                    GUI.color = Color.white;
+
+                    if (!locked && actor != null)
+                    {
+                        if (GUILayout.Button("施展", GUILayout.Width(56f), GUILayout.Height(22f)))
+                        {
+                            if (Time.unscaledTime - _lastCastTime >= CastCooldown)
+                            {
+                                _lastCastTime = Time.unscaledTime;
+                                string reason;
+                                if (!PrototypeSkillTable.CastSpecific(actor, s, out reason))
+                                    DSDebug.Warning("[SkillBar] 施展失败: " + reason);
+                            }
+                        }
+                    }
+                    GUILayout.EndHorizontal();
+                }
+                GUILayout.EndScrollView();
+
+                GUILayout.Space(2f);
+                GUI.color = new Color(0.7f, 0.7f, 0.75f);
+                GUILayout.Label(FirstPersonCompat.Describe(actor), GUILayout.Height(18f));
+                GUI.color = Color.white;
+
+                GUI.DragWindow(new Rect(0f, 0f, _rect.width, 22f));
+            }
+            catch (System.Exception e)
+            {
+                DSDebug.Verbose("[SkillBar] draw: " + e.Message);
+            }
+        }
+    }
+}

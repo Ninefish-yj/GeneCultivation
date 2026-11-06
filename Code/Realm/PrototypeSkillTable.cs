@@ -6,6 +6,7 @@
 // ============================================================
 
 using System.Collections.Generic;
+using Code.Data;
 using UnityEngine;
 
 namespace Code.Realm
@@ -26,7 +27,7 @@ namespace Code.Realm
 
     public static class PrototypeSkillTable
     {
-        private static readonly string[] Categories =
+        public static readonly string[] Categories =
         {
             "元素系", "自然系", "精神系", "时空系", "光明系", "黑暗系",
             "生命系", "死亡系", "强化系", "星辰系", "血族系", "神话系"
@@ -97,6 +98,82 @@ namespace Code.Realm
         }
 
         /// <summary>按单位所属超能大类 + 当前阶位取技能</summary>
+        /// <summary>v0.36.0: all 156 arts, ordered by category then tier (for the skill bar UI).</summary>
+        public static IReadOnlyList<ProtoSkill> All
+        {
+            get
+            {
+                var list = new List<ProtoSkill>();
+                for (int c = 0; c < Categories.Length; c++)
+                {
+                    for (int t = 1; t <= 13; t++)
+                    {
+                        ProtoSkill one;
+                        if (_byKey.TryGetValue("pb_" + c + "_" + t, out one)) list.Add(one);
+                    }
+                }
+                return list;
+            }
+        }
+
+        public static List<ProtoSkill> ByCategory(int pCategory)
+        {
+            var list = new List<ProtoSkill>();
+            for (int t = 1; t <= 13; t++)
+            {
+                ProtoSkill one;
+                if (_byKey.TryGetValue("pb_" + pCategory + "_" + t, out one)) list.Add(one);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// v0.36.0: cast one specific art (used by the skill bar).
+        /// Purely our own pipeline: FX + optional domain + terrain + area damage at the caster.
+        /// Returns false with a reason when the realm is too low or the world is paused.
+        /// </summary>
+        public static bool CastSpecific(Actor pActor, ProtoSkill pSkill, out string pReason)
+        {
+            pReason = null;
+            if (pActor == null || !pActor.isAlive()) { pReason = "单位无效"; return false; }
+            if (pSkill == null) { pReason = "招式无效"; return false; }
+            if (World.world == null || World.world.isPaused()) { pReason = "世界暂停"; return false; }
+            int tier = CultivationData.GetRealmTier(pActor);
+            if (pSkill.Tier > tier) { pReason = "境界不足（需 " + pSkill.Tier + " 阶）"; return false; }
+
+            Vector2 pos = pActor.current_position + new Vector2(0f, 0.2f);
+            Color c = Color.white;
+            try { c = Code.Combat.Fx.ElementTraceFx.ColorFor(pActor, Color.white); } catch (System.Exception) { }
+            try { Code.Combat.Fx.CombatFx.Play(codeForm(pSkill.Category), pos, c, pSkill.Tier, pSkill.Element); } catch (System.Exception) { }
+            if (pSkill.Tier >= Code.Combat.Fx.CombatFx.DomainUnlockTier)
+            {
+                try { Code.Combat.Fx.CombatFx.SigilDomain(pos, pSkill.Motif, c, pSkill.Tier, 1.3f + pSkill.Tier * 0.2f, 1.2f); } catch (System.Exception) { }
+            }
+            try { Code.Combat.Fx.CombatFx.ApplyTerrain(pos, pSkill.Tier, pSkill.Element, pActor, 0.7f); } catch (System.Exception) { }
+            try
+            {
+                float radius = 1.6f + pSkill.Tier * 0.35f;
+                float dmg = 90f + pSkill.Tier * 45f;
+                if (pActor.stats != null) dmg += pActor.stats["damage"] * 1.2f;
+                Code.Combat.DSAoEDamageManager.ApplyAreaDamage(pActor, pos, radius, dmg, 0, true, false);
+            }
+            catch (System.Exception) { }
+            return true;
+        }
+
+        private static Code.Combat.Fx.FxForm codeForm(string pCategory)
+        {
+            switch (pCategory)
+            {
+                case "火": case "雷": case "金": return Code.Combat.Fx.FxForm.Heavy;
+                case "冰": case "水": case "木": return Code.Combat.Fx.FxForm.Ranged;
+                case "光": case "星辰": return Code.Combat.Fx.FxForm.Light;
+                case "暗": case "血": case "死亡": return Code.Combat.Fx.FxForm.Slash;
+                case "空间": case "命运": return Code.Combat.Fx.FxForm.Ultimate;
+                default: return Code.Combat.Fx.FxForm.Domain;
+            }
+        }
+
         public static ProtoSkill ForActor(Actor pActor)
         {
             try

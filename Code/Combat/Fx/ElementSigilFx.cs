@@ -260,6 +260,37 @@ namespace Code.Combat.Fx
                         a = Mathf.Max(a, RuneBand(ang, d, 0.20f, 0.34f, 10, w) * 0.7f);
                         return a;
                     }
+                case "m10":  // hex crystal lattice + double outer ring
+                    {
+                        float a = Mathf.Max(Ring(d, 0.92f, w), Ring(d, 0.86f, w) * 0.7f);
+                        float gx = (d * Mathf.Cos(ang)) / 0.16f, gy = (d * Mathf.Sin(ang)) / 0.16f;
+                        float cell = Mathf.Min(Mathf.Abs(Mathf.Repeat(gx, 1f) - 0.5f), Mathf.Abs(Mathf.Repeat(gy, 1f) - 0.5f));
+                        a = Mathf.Max(a, Mathf.Clamp01(1f - cell / 0.10f) * 0.42f);
+                        a = Mathf.Max(a, Spokes(ang, d, 12, 0.78f, 0.86f, 1.2f) * 0.8f);
+                        return a;
+                    }
+                case "m11":  // triple concentric rings + 24-segment rune band
+                    {
+                        float a = Mathf.Max(Ring(d, 0.90f, w), Mathf.Max(Ring(d, 0.66f, w) * 0.9f, Ring(d, 0.42f, w) * 0.8f));
+                        a = Mathf.Max(a, RuneBand(ang, d, 0.70f, 0.88f, 24, w) * 0.85f);
+                        return a;
+                    }
+                case "m12":  // star orbit + 4 axis ticks + 8-point star
+                    {
+                        float a = Mathf.Max(Ring(d, 0.88f, w), Ring(d, 0.30f, w) * 0.9f);
+                        a = Mathf.Max(a, Spokes(ang, d, 4, 0.30f, 0.88f, 2.2f) * 0.75f);
+                        a = Mathf.Max(a, Star(ang, d, 0.55f, 0.22f, 8, w) * 0.85f);
+                        return a;
+                    }
+                case "m13":  // overgod seal: two interlocked triangles + 24-tooth ring + core
+                    {
+                        float a = Mathf.Max(Ring(d, 0.94f, w), Ring(d, 0.58f, w) * 0.8f);
+                        a = Mathf.Max(a, Star(ang, d, 0.70f, 0.30f, 3, w));
+                        a = Mathf.Max(a, Star(ang + Mathf.PI / 3f, d, 0.70f, 0.30f, 3, w) * 0.9f);
+                        a = Mathf.Max(a, Spokes(ang, d, 24, 0.86f, 0.94f, 1.4f) * 0.85f);
+                        a = Mathf.Max(a, Mathf.Clamp01(1f - d / 0.10f));
+                        return a;
+                    }
                 case "m9":   // 星轨环
                     {
                         float a = Mathf.Max(Ring(d, 0.86f, w), Ring(d, 0.52f, w) * 0.85f);
@@ -272,7 +303,7 @@ namespace Code.Combat.Fx
         }
         private static Sprite Build(string pKey)
         {
-            bool domeKey = pKey.Length == 2 && pKey[0] == 'm' && pKey[1] >= '1' && pKey[1] <= '9';
+            bool domeKey = pKey.Length >= 2 && pKey[0] == 'm' && char.IsDigit(pKey[1]);
             bool tierKey = pKey.Length > 1 && pKey[0] == 't' && char.IsDigit(pKey[1]);
             int tier = 1;
             if (tierKey) int.TryParse(pKey.Substring(1), out tier);
@@ -312,9 +343,10 @@ namespace Code.Combat.Fx
                 // 场域图案：6/9/12 阶用新增 motif（双环符文带 / 眼形 / 六方网格），其余按原素
                 string domeKey = null;
                 // v0.29.6：场域图案按阶位轮换（m3~m8）
-                if (pTier >= 13) domeKey = "m8";
-                else if (pTier == 12) domeKey = "m4";
-                else if (pTier == 11) domeKey = "m6";
+                if (pTier >= 13) domeKey = "m13";
+                else if (pTier == 12) domeKey = "m12";
+                else if (pTier == 11) domeKey = "m11";
+                else if (pTier == 10) domeKey = "m10";
                 else if (pTier >= 9) domeKey = "m5";
                 else if (pTier >= 6) domeKey = "m3";
                 Sprite sp = Get(pTier >= 9 && domeKey != null ? domeKey : (!string.IsNullOrEmpty(pElement) ? pElement : (domeKey ?? ("t" + Mathf.Clamp(pTier, 1, 13)))));

@@ -171,6 +171,7 @@ public class AbilityCodexPanel : MonoBehaviour
 	private void Update()
 	{
 		// Android返回键(=Esc)关闭（优先于其他快捷键，避免返回键误触开关）
+		if (Input.GetKeyDown(KeyCode.F9)) { try { Code.UI.SkillBarWindow.Toggle(); } catch { } }   // v0.36.0: 技能栏
 		if (Input.GetKeyDown(KeyCode.Escape) && _visible)
 		{
 			_visible = false;
@@ -323,6 +324,7 @@ public class AbilityCodexPanel : MonoBehaviour
 
 		// 绘制排行榜独立窗口（v0.27.41：神力栏按钮打开，可拖可关，不与法典面板互斥）
 		try { Code.UI.CultivationRankWindow.Instance.OnGUI(); } catch { }
+		try { Code.UI.SkillBarWindow.OnGUI(); } catch { }   // v0.36.0: RPG skill bar
 	}
 
 	private void DrawWindowContent()
