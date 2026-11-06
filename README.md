@@ -1,3 +1,32 @@
+### v0.38.1（2026-11-06）— 技能栏 / 技能库对接 3D 背包（只读）
+
+**3D 模组背包公开方法（反编译仅取名字）**
+```
+FirstPerson.Bag.Contents(Actor)        -> List<KeyValuePair<string,int>>
+FirstPerson.Bag.Used(Actor) / Free(Actor)
+FirstPerson.Bag.RoomFor(Actor, string res)
+FirstPerson.Bag.Put(Actor, string res, int amount, bool spill, Action<string> toast)
+```
+
+**本次实现**
+- 新增 `Code/Compat/FirstPersonBag.cs`：纯反射桥（不静态引用、不复制实现）
+- **技能栏**右侧显示「背包空位 N」
+- **技能库**顶部显示「随身背包：X 已用 / Y 空位」
+- 模组不存在时全部静默降级为 0，不报错
+
+**为什么只做"只读对接"**
+`Bag.Put` 只能放入**已存在的资源 id**，而且"使用物品"的判定在 3D 模组内部，我们没有公开钩子。
+所以：
+| 想要的 | 可行性 |
+|---|---|
+| 显示背包占用/空位 | ✅ 已做 |
+| 把技能做成"背包物品"（点击即施法） | ❌ 需要它提供"物品使用"回调；目前只能靠我们自己的 HUD 施法 |
+| 技能库共用它的格子 UI | ❌ 它的背包 UI 是其内部预制体，未公开 |
+
+如果你要**真正把技能塞进背包**，可行的替代方案是：我们自己注册 7 个"技能符"物品（本模组资源），
+玩家用物品时由我们拦截并施法——这需要新增 7 个 item 资源 + 一次 use 拦截，工作量中等，说一声我就做。
+
+- dotnet build：0 错误（一次）
 ### v0.38.0（2026-11-06）— 技能栏真正常驻 + 排行榜改原版皮肤
 
 **① 技能栏"没实现"的真正原因**

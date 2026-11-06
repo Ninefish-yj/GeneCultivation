@@ -101,6 +101,18 @@ namespace Code.UI
             GUILayout.Space(4f);
             if (hint != null) GUILayout.Label(hint);
 
+            // v0.38.1: 若装了第一人称模组，显示其背包占用（只读，用于判断还能塞多少）
+            try
+            {
+                if (Code.Compat.FirstPersonBag.Present() && actor != null)
+                {
+                    int used = Code.Compat.FirstPersonBag.UsedSlots(actor);
+                    int free = Code.Compat.FirstPersonBag.FreeSlots(actor);
+                    GUILayout.Label("随身背包：" + used + " 已用 / " + free + " 空位", GUI.skin.label);
+                }
+            }
+            catch (System.Exception) { }
+
             // 3) rows inside a scroll view: EndScrollView is guaranteed
             bool opened = false;
             try

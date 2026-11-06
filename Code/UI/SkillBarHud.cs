@@ -114,6 +114,17 @@ namespace Code.UI
 
                 Rect libBtn = new Rect(x + Slots * (SlotSize + SlotGap), y, 76f, SlotSize);
                 if (GUI.Button(libBtn, "技能库", GUI.skin.button)) SkillBarWindow.Toggle();
+
+                // v0.38.1: 有 3D 背包时，右侧标出空位（只读，不改变按键）
+                try
+                {
+                    if (Code.Compat.FirstPersonBag.Present())
+                    {
+                        int free = Code.Compat.FirstPersonBag.FreeSlots(actor);
+                        GUI.Label(new Rect(libBtn.xMax + 4f, y + 14f, 90f, 20f), "背包空位 " + free, GUI.skin.label);
+                    }
+                }
+                catch (System.Exception) { }
             }
             catch (System.Exception e)
             {
