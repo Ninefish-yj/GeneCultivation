@@ -179,7 +179,7 @@ namespace Code.Combat.Fx
                 // v0.28.37：受击火花跟随受击者原素色
                 Color c = ElementTraceFx.ColorFor(victim, new Color(1f, 0.9f, 0.55f));
                 // v0.28.36：命中改走编排表（轻击/重击两套时序，全部淡入淡出）
-                CombatFx.Play(damage >= 800f ? FxForm.Heavy : FxForm.Light, pos, c, Code.Data.CultivationData.GetRealmTier(victim), ElementTraceFx.ElementId(victim));
+                CombatFx.PlayHit(pos, c, Code.Data.CultivationData.GetRealmTier(victim), damage);   // v0.35.0：受击走独立通道
                 // v0.28.92：近战交手节奏——攻方收招后撤、受击方被顶开，然后再次贴近
                 try
                 {
@@ -196,7 +196,7 @@ namespace Code.Combat.Fx
                 try { CombatFx.ApplyTerrain(pos, Code.Data.CultivationData.GetRealmTier(victim), ElementTraceFx.PrimaryElement(victim), null, 0.8f); } catch (System.Exception) { }
                 if (damage >= 800f)
                 {
-                    try { ElementSigilFx.Show(pos, ElementTraceFx.ElementId(victim), c, Code.Data.CultivationData.GetRealmTier(victim), 0.7f); } catch (System.Exception) { }
+                    try { FxEase.SpawnEased(CombatFxArt.Crack, pos, 0.05f, 0.5f, FxLayer.Ground, 4, new Color(0.28f, 0.24f, 0.22f, 0.7f), 0.5f, 1.4f, 0f); } catch (System.Exception) { }   // v0.35.0：受击不再借领域纹章
                 }
                 // v0.28.25：漫画/动画分镜——冲击帧（白闪 + 单位白剪影）+ 保持帧后再炸
                 try

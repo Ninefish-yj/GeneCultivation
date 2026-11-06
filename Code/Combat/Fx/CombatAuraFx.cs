@@ -94,19 +94,7 @@ namespace Code.Combat.Fx
                 Color tint = AbilityFx.DeriveTint(def);
                 var pos = actor.current_position;
 
-                // 1) 全身浮光膜（战斗之神式外表：覆盖全身的流动光膜，超能专属色）
-                var film = CombatFxCore.Spawn(frames, pos, px, 9999f, FxLayer.Top, 15);
-                if (film != null)
-                {
-                    film.Loop = true;                       // 帧动画持续脉动
-                    film.FollowActor = actor;               // 贴身体跟随，死亡自动回收
-                    film.FollowOffset = Vector2.zero;
-                    film.Sized(scale * 1.2f, scale * 1.2f); // 覆盖全身
-                    film.Color(new Color(tint.r, tint.g, tint.b, 0.20f),
-                               new Color(tint.r, tint.g, tint.b, 0.05f));  // 低透明浮光，不挡视野
-                    film.Spin = 15f;                        // 缓转 = 光在全身流动
-                    Track(actor, film);
-                }
+                // 1) v0.35.0：删除全身浮光膜（循环帧动画会一直闪，语义不明）
 
                 // 2) 脚下光环（Ground 层反旋细环，站立场辨识）
                 var ring = CombatFxCore.Spawn(frames, pos, px, 9999f, FxLayer.Ground, 12);
@@ -122,20 +110,8 @@ namespace Code.Combat.Fx
                     Track(actor, ring);
                 }
 
-                // 3) 头顶星芒（上飘小光点，浮光上涌）
-                var star = CombatFxCore.Spawn(CombatFxArt.Glint, pos + new Vector2(0f, 0.9f * scale), px, 9999f, FxLayer.Top, 22);
-                if (star != null)
-                {
-                    star.Loop = true;
-                    star.FollowActor = actor;
-                    star.FollowOffset = new Vector2(0f, 0.9f * scale);
-                    star.Sized(scale * 0.16f, scale * 0.16f);
-                    star.Color(new Color(1f, 1f, 1f, 0.45f),
-                               new Color(tint.r, tint.g, tint.b, 0.10f));
-                    star.VZ = 0.25f;                        // 缓慢上涌
-                    star.Drag = 0.4f;
-                    Track(actor, star);
-                }
+                // 3) v0.35.0：删除头顶星芒（同上，闪烁无意义）→ 改为"环绕光点"，见 SpawnOrbiters
+                SpawnOrbiters(actor, pos, scale, tint);
 
                 // 4) 背后常驻法阵（v0.27.28/29：11 阶+ 专属；超能流=流派派生色，修炼流=境界色）
                 SpawnBackArray(actor, pos, scale, tint);
@@ -244,6 +220,77 @@ namespace Code.Combat.Fx
             {
                 Code.Core.DSDebug.Verbose("[CombatAuraFx] SpawnBackArray: " + dsEx.Message);
                 return false;
+            }
+        }
+
+
+        // ============================================================
+        // v0.35.0：常驻"环绕光点"——替代原来会闪的浮光膜/星芒
+        //   被动（常驻）用这一套：环绕 + 背后法阵 + 身体泛光，静默不闪
+        //   主动（施法）/ 受击 / 突破 各自走 CombatFx.Play / OnHit / Ceremony，互不共用
+        // ============================================================
+        private sealed class Orbiter
+        {
+            public Actor A;
+            public CombatFxParticle P;
+            public float Angle;
+            public float Speed;      // 弧度/秒
+            public float Radius;
+            public float Height;
+            public float Bob;        // 上下浮动幅度
+        }
+
+        private static readonly List<Orbiter> _orbiters = new List<Orbiter>();
+
+        private static void SpawnOrbiters(Actor actor, Vector2 pos, float scale, Color tint)
+        {
+            try
+            {
+                int count = 3;
+                for (int i = 0; i < count; i++)
+                {
+                    Sprite sp = CombatFxArt.Sparks[i % CombatFxArt.Sparks.Length];
+                    var p = CombatFxCore.Spawn(sp, pos, 0.05f, 9999f, FxLayer.Top, 24);
+                    if (p == null) break;
+                    p.Loop = true;
+                    p.FollowActor = actor;
+                    p.FollowOffset = Vector2.zero;
+                    float sz = scale * (0.11f + 0.015f * i);
+                    p.Sized(sz, sz);
+                    p.Color(new Color(tint.r, tint.g, tint.b, 0.62f), new Color(tint.r, tint.g, tint.b, 0.10f));
+                    var o = new Orbiter
+                    {
+                        A = actor,
+                        P = p,
+                        Angle = i * (Mathf.PI * 2f / count),
+                        Speed = 1.15f + i * 0.28f,
+                        Radius = scale * (0.52f + 0.05f * i),
+                        Height = scale * (0.42f + 0.03f * i),
+                        Bob = 0.06f
+                    };
+                    _orbiters.Add(o);
+                    Track(actor, p);
+                }
+            }
+            catch (System.Exception) { }
+        }
+
+        /// <summary>每帧推进环绕角度并写回 FollowOffset（粒子本身跟人，只改偏移 → 不会错位）。</summary>
+        public static void TickOrbiters(float pDt)
+        {
+            if (_orbiters.Count == 0) return;
+            for (int i = _orbiters.Count - 1; i >= 0; i--)
+            {
+                var o = _orbiters[i];
+                if (o == null || o.P == null || o.A == null || !o.A.isAlive() || !o.P.Alive)
+                {
+                    _orbiters.RemoveAt(i);
+                    continue;
+                }
+                o.Angle += o.Speed * (pDt <= 0f ? UnityEngine.Time.unscaledDeltaTime : pDt);
+                float bob = Mathf.Sin(o.Angle * 2f) * o.Bob;
+                o.P.FollowOffset = new Vector2(Mathf.Cos(o.Angle) * o.Radius,
+                                               o.Height + bob + Mathf.Sin(o.Angle) * o.Radius * 0.35f);
             }
         }
 

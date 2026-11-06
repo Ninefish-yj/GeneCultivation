@@ -243,6 +243,33 @@ namespace Code.Combat.Fx
         }
         /// <summary>v0.28.91：用**原版特效系统**播一层（保证可见，不依赖我们自定义排序层/精灵）。
         /// 自家图元负责形状，原版负责"一定看得见"。</summary>
+        /// <summary>
+        /// v0.35.0：**受击专用**演出（与"施法/被动/突破"完全分开）。
+        /// 特征：短、碎、向外炸的小火花 + 一圈急促冲击环 + 地面裂纹，没有光束/纹章/白闪。
+        /// </summary>
+        public static void PlayHit(Vector2 pPos, Color pColor, int pTier, float pDamage)
+        {
+            try
+            {
+                int tier = Mathf.Clamp(pTier, 1, 13);
+                float s = 0.55f + tier * 0.055f;
+                int sparks = pDamage >= 800f ? 7 : 4;
+                for (int i = 0; i < sparks; i++)
+                {
+                    float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+                    var p = FxEase.SpawnEased(CombatFxArt.Sparks[i % CombatFxArt.Sparks.Length],
+                        pPos, 0.05f, 0.22f, FxLayer.Top, 30, pColor, 0.03f, 0.01f, 0.1f);
+                    if (p == null) continue;
+                    p.Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * (1.6f + s), 0f, 0.2f, 0f);
+                }
+                FxEase.Ring(CombatFxArt.Shocks[0], pPos, 0.06f, 0.20f, FxLayer.Top, 16, pColor, 0.35f, 0.9f * s);
+                // 地面小裂纹（受击落地感），与施法的纹章不同
+                FxEase.SpawnEased(CombatFxArt.Crack, pPos, 0.05f, 0.35f, FxLayer.Ground, 4,
+                    new Color(0.30f, 0.26f, 0.24f, 0.65f), 0.35f, 0.8f * s, 0f);
+            }
+            catch (System.Exception) { }
+        }
+
         /// <summary>v0.33.1：空间撕裂演出——纵向锯齿缝 + 碎屑向内吸 + 缝口高光。</summary>
         public static void SpaceTear(Vector2 pPos, Color pColor, int pTier)
         {
