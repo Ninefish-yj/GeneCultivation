@@ -308,45 +308,82 @@ namespace Code.UI
 
         /// <summary>v0.27.61：综合战力改用战斗战力（与单位窗口径一致，开方压缩防膨胀）。</summary>
 
-        /// <summary>v0.33.8：改为原版游戏简洁列表行（单行，无圆角卡片/皇冠/进度条/状态胶囊）</summary>
+        /// <summary>
+        /// v0.38.2: 行布局对齐原版排行榜（天道权柄那种）：头像块 + 名字 + 生命条 + 右侧两个数值。
+        /// 全部用原版 skin 绘制，不再自绘圆角卡片。
+        /// </summary>
         private void DrawRankRow(Actor actor, long id, int rank, float metric, float rowW, float maxMetric)
         {
             bool en = UILocalization.CurrentLanguage == "en";
             int realmTier = CultivationData.GetRealmTier(actor);
             bool selected = _selectedActorId == id;
 
-            float rowH = 24f;   // 单行高度，原版风格紧凑
+            float rowH = 40f;
             Rect rowRect = GUILayoutUtility.GetRect(rowW, rowH, GUILayout.Width(rowW), GUILayout.Height(rowH));
 
-            // 背景：普通行深灰，选中行高亮
-            Color bg = selected ? new Color(0.25f, 0.25f, 0.30f, 1f) : new Color(0.15f, 0.15f, 0.18f, 0.6f);
+            // 行底：原版底框（选中稍亮）
+            Color bg = selected ? new Color(0.28f, 0.28f, 0.33f, 1f) : new Color(0.14f, 0.14f, 0.17f, 0.85f);
             GUI.color = bg;
-            GUI.Box(rowRect, GUIContent.none, GUI.skin.box);   // v0.38.0：行底用原版底框
+            GUI.Box(rowRect, GUIContent.none, GUI.skin.box);
             GUI.color = Color.white;
 
-            // 点击选中
-            if (Event.current.type == EventType.MouseDown && rowRect.Contains(Event.current.mousePosition))
+            // v0.38.2: 恢复"点击行打开单位面板"（v0.33.8 重写时丢掉了）
+            if (Event.current.type == EventType.MouseDown && rowRect.Contains(Event.current.mousePosition)
+                && Event.current.button == 0)
             {
                 _selectedActorId = id;
+                try
+                {
+                    if (actor != null && actor.isAlive()) global::ActionLibrary.openUnitWindow(actor);
+                }
+                catch (System.Exception) { }
                 Event.current.Use();
             }
 
-            float padL = 8f, padR = 8f;
+            float padL = 6f, padR = 6f;
 
-            // 左边：排名数字（前三名金色，普通白色）
-            GUIStyle rankStyle = DSGUIStylePool.Label(_fontSize, FontStyle.Bold);
-            GUI.color = rank <= 3 ? new Color(1f, 0.84f, 0.3f, 1f) : DSUITheme.BodyText;
-            GUI.Label(new Rect(rowRect.x + padL, rowRect.y, 28f, rowH), rank.ToString(), rankStyle);
+            // 1) 头像块（阶位色底 + 排名数字）
+            float av = rowH - 8f;
+            Rect avRect = new Rect(rowRect.x + padL, rowRect.y + 4f, av, av);
+            Color avColor = TierColorOf(realmTier);
+            GUI.color = new Color(avColor.r * 0.55f, avColor.g * 0.55f, avColor.b * 0.55f, 1f);
+            GUI.Box(avRect, GUIContent.none, GUI.skin.box);
+            GUI.color = rank <= 3 ? new Color(1f, 0.84f, 0.3f, 1f) : Color.white;
+            GUI.Label(avRect, rank.ToString(), DSGUIStylePool.Label(_fontSize, FontStyle.Bold, true, TextAnchor.MiddleCenter));
             GUI.color = Color.white;
 
-            // 中间：单位名（带称号后缀）
-            GUIStyle nameStyle = DSGUIStylePool.Label(_fontSize, FontStyle.Normal);
+            // 2) 名字
+            float nameX = avRect.xMax + 6f;
+            float nameW = rowW * 0.40f;
             GUI.color = DSUITheme.BodyText;
-            string displayName = actor.getName();
-            GUI.Label(new Rect(rowRect.x + padL + 32f, rowRect.y, rowW * 0.55f, rowH), displayName, nameStyle);
+            GUI.Label(new Rect(nameX, rowRect.y + 3f, nameW, 16f), actor.getName(), DSGUIStylePool.Label(_fontSize, FontStyle.Normal));
             GUI.color = Color.white;
 
-            // 右边：数值
+            // 3) 生命条（原版风：深底 + 绿色填充）
+            float barX = nameX;
+            float barW = nameW;
+            float barY = rowRect.y + 21f;
+            float barH = 9f;
+            Rect barBg = new Rect(barX, barY, barW, barH);
+            GUI.color = new Color(0.08f, 0.09f, 0.10f, 1f);
+            GUI.Box(barBg, GUIContent.none, GUI.skin.box);
+            GUI.color = Color.white;
+
+            float hp = 0f, hpMax = 1f;
+            try
+            {
+                if (actor.stats != null) { hp = actor.stats["health"]; hpMax = Mathf.Max(1f, actor.stats["health_max"]); }
+            }
+            catch (System.Exception) { }
+            float ratio = Mathf.Clamp01(hp / hpMax);
+            if (ratio > 0f)
+            {
+                GUI.color = new Color(0.36f, 0.78f, 0.24f, 1f);   // 原版血条绿
+                GUI.DrawTexture(new Rect(barBg.x + 1f, barBg.y + 1f, (barBg.width - 2f) * ratio, barBg.height - 2f), Texture2D.whiteTexture);
+                GUI.color = Color.white;
+            }
+
+            // 4) 右侧两个数值：当前排序口径 + 阶位
             string metricText = _sortMode switch
             {
                 1 => UILocalization.GetTierName(realmTier),
@@ -355,29 +392,23 @@ namespace Code.UI
             };
             GUIStyle ms = DSGUIStylePool.Label(_fontSize, FontStyle.Normal, true, TextAnchor.MiddleRight);
             GUI.color = DSUITheme.BodyText;
-            GUI.Label(new Rect(rowRect.xMax - padR - 80f, rowRect.y, 80f, rowH), metricText, ms);
+            GUI.Label(new Rect(rowRect.xMax - padR - 74f, rowRect.y + 3f, 74f, 16f), metricText, ms);
+            GUI.Label(new Rect(rowRect.xMax - padR - 74f, rowRect.y + 19f, 74f, 14f),
+                UILocalization.GetTierName(Mathf.Max(1, realmTier)),
+                DSGUIStylePool.Label(_fontSize - 2, FontStyle.Normal, true, TextAnchor.MiddleRight));
             GUI.color = Color.white;
 
-            // 点击整行打开单位面板
-            Event current = Event.current;
-            if (current != null && current.type == EventType.MouseDown && rowRect.Contains(current.mousePosition) && current.button == 0)
-            {
-                _selectedActorId = id;
-                try
-                {
-                    if (actor != null && actor.isAlive())
-                    {
-                        ActionLibrary.openUnitWindow(actor);
-                    }
-                }
-                catch (System.Exception e)
-                {
-                    Code.Core.DSDebug.Warning("[GeneCultivation] 排行榜打开单位面板失败: " + e.Message);
-                }
-                current.Use();
-            }
-
             GUILayout.Space(2f);
+        }
+
+        private static Color TierColorOf(int pTier)
+        {
+            if (pTier >= 13) return new Color(1f, 0.85f, 0.30f);
+            if (pTier >= 12) return new Color(0.70f, 0.90f, 1f);
+            if (pTier >= 11) return new Color(1f, 0.86f, 0.45f);
+            if (pTier >= 9) return new Color(0.62f, 0.80f, 1f);
+            if (pTier >= 6) return new Color(0.55f, 0.80f, 1f);
+            return new Color(0.80f, 0.84f, 0.90f);
         }
 
         /// <summary>v0.27.51：圆形名次徽章（金/银/铜专属彩徽 + 黑色描边 + 高光），4~10 名灰色小圆徽</summary>
