@@ -105,7 +105,7 @@ namespace Code.Combat.Fx
                 try
                 {
                     if (tier >= 9) CombatFxManga.Emphasis(pos, c, tier);
-                    if (tier >= 11) CombatFxManga.PanelFlash(pos, c, tier);
+                    if (tier >= 11) CombatFx.Shockwave(pos, c, tier, 2.2f);   // v0.37.2: no white flash
                     CombatFxManga.Sparkle(pos, c, tier);
                 }
                 catch (System.Exception) { }
@@ -179,7 +179,7 @@ namespace Code.Combat.Fx
                 // v0.28.37：受击火花跟随受击者原素色
                 Color c = ElementTraceFx.ColorFor(victim, new Color(1f, 0.9f, 0.55f));
                 // v0.28.36：命中改走编排表（轻击/重击两套时序，全部淡入淡出）
-                CombatFx.PlayHit(pos, c, Code.Data.CultivationData.GetRealmTier(victim), damage);   // v0.35.0：受击走独立通道
+                FxComposition.HitImpact(pos, c, Code.Data.CultivationData.GetRealmTier(victim), damage);   // v0.37.2：受击改成"意象组合"
                 // v0.28.92：近战交手节奏——攻方收招后撤、受击方被顶开，然后再次贴近
                 try
                 {
@@ -205,7 +205,7 @@ namespace Code.Combat.Fx
                     if (damage >= 2500f || vTier >= 11)
                     {
                         ImpactFrame(victim, pos, vTier);
-                        CombatFxManga.PanelFlash(pos, c, vTier);
+                        CombatFx.Shockwave(pos, c, vTier, 1.8f);   // v0.37.2: no white flash
                     }
                     else if (damage >= 600f)
                     {
