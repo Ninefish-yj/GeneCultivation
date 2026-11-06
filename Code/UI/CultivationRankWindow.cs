@@ -71,6 +71,8 @@ namespace Code.UI
             // v0.33.9：排行榜不接入模组自己的字号缩放，直接用原版游戏窗口缩放
             bool oldSuppress = DSGUISkinHelper.SuppressFontScale;
             DSGUISkinHelper.SuppressFontScale = true;
+            try
+            {
 
             Code.UI.DSUIScroll.CloseAll();
 
@@ -145,7 +147,11 @@ namespace Code.UI
             }
 
             // v0.33.9：恢复字号缩放开关
-            DSGUISkinHelper.SuppressFontScale = oldSuppress;
+            }
+            finally
+            {
+                DSGUISkinHelper.SuppressFontScale = oldSuppress;
+            }
         }
 
         private void DrawContent(Rect contentRect)

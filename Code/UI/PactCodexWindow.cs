@@ -85,6 +85,8 @@ namespace Code.UI
             // v0.33.9：超能协定不接入模组自己的字号缩放，直接用原版游戏窗口缩放
             bool oldSuppress = DSGUISkinHelper.SuppressFontScale;
             DSGUISkinHelper.SuppressFontScale = true;
+            try
+            {
 
             Code.UI.DSUIScroll.CloseAll();   // v0.26.115：清掉上一帧异常残留的滚动裁剪
             // v0.33.10：窗口大小跟着屏幕自适应，字号跟着窗口大小同步（不跟随模组 UiFontScale）
@@ -195,7 +197,11 @@ namespace Code.UI
 			}
 
             // v0.33.9：恢复字号缩放开关
-            DSGUISkinHelper.SuppressFontScale = oldSuppress;
+            }
+            finally
+            {
+                DSGUISkinHelper.SuppressFontScale = oldSuppress;
+            }
 		}
 
 		// ============ v0.27.46：帕秋莉手册式翻页书 ============
