@@ -120,6 +120,9 @@ namespace Code.Realm.Genome
                 gene.has_description_1 = true;
                 gene.special_locale_description = info.Id + "_desc";
 
+                // v0.34.1：给基因加原版属性加成（base_stats）
+                ApplyBaseStats(gene, info);
+
                 // 选择器按 list 顺序摆按钮：把模组基因按 ElementDef 顺序提到最前，
                 // 保证 35 个按钮在网格首屏连续可见（add 已设好 hash/索引，这里只调整列表顺序）
                 if (lib.list.Remove(gene))
@@ -165,6 +168,109 @@ namespace Code.Realm.Genome
                     hash *= 16777619u;
                 }
                 return hash;
+            }
+        }
+
+        // ============================================================
+        // v0.34.1：基因原版属性加成（base_stats）
+        // 设计原则：
+        //   - 本质基因（22个）：每个元素对应一种主属性微幅提升（+5~10 基础值）
+        //   - 机制基因（12个）：按 EffectType 直接对应原版属性
+        //   - multiplier_* 是加法值（0.1=+10%），不是倍率
+        // ============================================================
+        private static void ApplyBaseStats(GeneAsset gene, ElementDef.ElementInfo info)
+        {
+            try
+            {
+                var bs = gene.base_stats;
+                if (bs == null) return;
+
+                // ===== 机制基因：按 EffectType 直接加对应属性 =====
+                if (info.Group == ElementDef.MechanismGroup)
+                {
+                    float val = info.EffectValue;
+                    switch (info.EffectType)
+                    {
+                        case GeneEffectType.AttackBonus:
+                            bs["damage"] = val;           // 攻击力 +val
+                            break;
+                        case GeneEffectType.DefenseBonus:
+                            bs["armor"] = val;            // 护甲 +val
+                            break;
+                        case GeneEffectType.SpeedBonus:
+                            bs["speed"] = val;            // 移速 +val
+                            break;
+                        case GeneEffectType.HealthBonus:
+                            bs["health"] = val * 10f;     // 生命 +val×10（血量基数大）
+                            break;
+                        case GeneEffectType.DamageReduction:
+                            bs["armor"] = val * 0.5f;     // 减伤≈半护甲
+                            break;
+                        case GeneEffectType.Lifesteal:
+                            bs["lifesteal"] = val * 0.01f; // 吸血 1%~5%
+                            break;
+                        // SpecialAbility 不加基础属性，走模组自己的异能系统
+                    }
+                    return;
+                }
+
+                // ===== 本质基因：按元素属性加对应主属性 =====
+                // 数值参考：原版普通基因大概 +5~15 基础属性，模组基因给 +5 左右（不喧宾夺主）
+                switch (info.Id)
+                {
+                    // 火/雷/金/血族/兽化/死亡 → 攻击向
+                    case "gene_ess_fire":
+                    case "gene_ess_thunder":
+                    case "gene_ess_metal":
+                    case "gene_ess_blood":
+                    case "gene_ess_beast":
+                    case "gene_ess_death":
+                        bs["damage"] = 5f;
+                        break;
+
+                    // 水/木/生命/自然 → 生存向
+                    case "gene_ess_water":
+                    case "gene_ess_wood":
+                    case "gene_ess_life":
+                    case "gene_ess_nature":
+                        bs["health"] = 50f;
+                        break;
+
+                    // 风/影/时空 → 速度向
+                    case "gene_ess_wind":
+                    case "gene_ess_shadow":
+                    case "gene_ess_spacetime":
+                        bs["speed"] = 3f;
+                        break;
+
+                    // 土/强化 → 防御向
+                    case "gene_ess_earth":
+                    case "gene_ess_fortify":
+                        bs["armor"] = 4f;
+                        break;
+
+                    // 光/精神/星辰/神话/命运/召唤 → 特殊（微幅全属性）
+                    case "gene_ess_light":
+                    case "gene_ess_psychic":
+                    case "gene_ess_celestial":
+                    case "gene_ess_myth":
+                    case "gene_ess_fate":
+                    case "gene_ess_summon":
+                        bs["intelligence"] = 3f;
+                        break;
+
+                    // 超能基因 α → 全属性微幅提升
+                    case "gene_super_source":
+                        bs["damage"] = 3f;
+                        bs["health"] = 30f;
+                        bs["speed"] = 2f;
+                        bs["armor"] = 2f;
+                        break;
+                }
+            }
+            catch (Exception e)
+            {
+                Code.Core.DSDebug.Verbose("[GeneCultivation] ApplyBaseStats 失败 " + info.Id + ": " + e.Message);
             }
         }
     }
