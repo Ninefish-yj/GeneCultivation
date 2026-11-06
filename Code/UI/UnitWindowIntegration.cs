@@ -19,6 +19,7 @@ namespace Code.UI
     [HarmonyPatch(typeof(UnitWindow), "showStatsRows")]
     public static class UnitWindowIntegration
     {
+        private static float _lastExLog;   // v0.37.3: 异常日志限流
         /// <summary>获取单位窗口对应的Actor（兼容不同游戏版本：优先反射字段，失败反射方法）</summary>
         internal static Actor GetUnitActor(UnitWindow window)
         {
@@ -95,7 +96,7 @@ namespace Code.UI
             if (actor.asset == null) return;
                 int tier = Data.CultivationData.GetRealmTier(actor);
                 // 行1：超能境界（凡人显示"凡人"）
-                string realmText = BuildRealmText(actor, tier);
+                string realmText = Safe(() => BuildRealmText(actor, tier));
                 ShowStatRow(__instance, UILocalization.Get("unit_realm"), realmText,
                     null, MetaType.None, -1L, false, null, null, null, false);
                 // 行1.1：超能（v0.17.0）：觉醒定相的超能名（大众认知名，读 ds_prototype）
@@ -114,7 +115,7 @@ namespace Code.UI
                         null, MetaType.None, -1L, false, null, null, null, false);
                 }
                 // 行1.15：神名/所属神（v0.18.31 真神显示神名，神眷者显示所属神，与历史记录一致）
-                string godLine = BuildGodNameLine(actor, tier);
+                string godLine = Safe(() => BuildGodNameLine(actor, tier));
                 if (!string.IsNullOrEmpty(godLine))
                 {
                     ShowStatRow(__instance, UILocalization.Get("unit_god_name"), godLine,
@@ -144,7 +145,7 @@ namespace Code.UI
                 // 行3.8：基因图谱（点击打开基因图谱弹窗，凡人显示未觉醒）
                 if (tier <= 13)
                 {
-                    string geneText = BuildGeneGraphText(actor, tier);
+                    string geneText = Safe(() => BuildGeneGraphText(actor, tier));
                     if (!string.IsNullOrEmpty(geneText))
                     {
                         ShowStatRow(__instance, UILocalization.Get("unit_gene_graph"), geneText,
@@ -152,21 +153,21 @@ namespace Code.UI
                     }
                 }
                 // 行4：状态效果（深度觉醒、能力失控等，这些会同时显示在游戏原生状态栏中）
-                string statusText = BuildStatusText(actor);
+                string statusText = Safe(() => BuildStatusText(actor));
                 if (!string.IsNullOrEmpty(statusText))
                 {
                     ShowStatRow(__instance, UILocalization.Get("unit_ability_status"), statusText,
                         null, MetaType.None, -1L, false, null, null, null, false);
                 }
                 // 行5：境界专属技能（显示当前境界解锁的技能）
-                string abilityText = BuildAbilityText(actor, tier);
+                string abilityText = Safe(() => BuildAbilityText(actor, tier));
                 if (!string.IsNullOrEmpty(abilityText))
                 {
                     ShowStatRow(__instance, UILocalization.Get("unit_abilities"), abilityText,
                         null, MetaType.None, -1L, false, null, null, null, false);
                 }
                 // 行5.5：组织信息（所属组织 + 职位）
-                string sectText = BuildSectText(actor);
+                string sectText = Safe(() => BuildSectText(actor));
                 if (!string.IsNullOrEmpty(sectText))
                 {
                     ShowStatRow(__instance, UILocalization.Get("unit_sect"), sectText,
@@ -184,7 +185,7 @@ namespace Code.UI
                         null, MetaType.None, -1L, false, null, null, null, false);
                 }
                 // 行6：称号信息（如果有）
-                string titleText = BuildTitleText(actor, tier);
+                string titleText = Safe(() => BuildTitleText(actor, tier));
                 if (!string.IsNullOrEmpty(titleText))
                 {
                     ShowStatRow(__instance, UILocalization.Get("unit_title"), titleText,
@@ -264,7 +265,20 @@ namespace Code.UI
             }
             catch (Exception e)
             {
-                DSDebug.Warning("[GeneCultivation] 单位窗口集成异常: " + e.Message);
+                // v0.37.3: 之前只打 Message，定位不到具体行。带上异常类型与栈首帧，10 秒限流。
+                try
+                {
+                    float now = UnityEngine.Time.realtimeSinceStartup;
+                    if (now - _lastExLog > 10f)
+                    {
+                        _lastExLog = now;
+                        string stack = e.StackTrace ?? "";
+                        int nl = stack.IndexOf('\n');
+                        string first = nl > 0 ? stack.Substring(0, nl) : stack;
+                        DSDebug.Warning("[GeneCultivation] 单位窗口集成异常: " + e.GetType().Name + " @ " + first.Trim());
+                    }
+                }
+                catch (Exception) { }
             }
         }
         /// <summary>
@@ -274,6 +288,13 @@ namespace Code.UI
         /// 自建行——独立于 stats_rows，视觉与原版行一致。
         /// 多余参数（meta/tooltip）保留仅为兼容原调用点，实际不使用。
         /// </summary>
+        /// <summary>v0.37.3: 任何"取文案"的函数都可能因为缺数据抛 NRE；统一兜住，坏一行不影响整块面板。</summary>
+        private static string Safe(Func<string> pBuild)
+        {
+            try { return pBuild(); }
+            catch (Exception) { return null; }
+        }
+
         private static void ShowStatRow(UnitWindow window, string label, object value, string value2, MetaType meta, long id, bool hasTooltip, string tipName, string tipDesc, TooltipDataGetter getter, bool showIfDefault)
         {
             // v0.28.56：窗口/标签为空直接跳过（外部单位缺字段时不再抛 NRE）
