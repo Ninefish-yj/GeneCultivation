@@ -169,6 +169,14 @@ namespace Code
 
             // 2.2 初始化鼠标事件拦截器（Unity UI Overlay Canvas，防止面板点击穿透到游戏）
             UI.MouseOverlayBlocker.EnsureInitialized();
+            // v0.38.0: 常驻 UI 驱动（技能栏/技能库独立于法典面板）
+            try
+            {
+                var uiOverlay = new UnityEngine.GameObject("GeneCultivation_UiOverlay");
+                UnityEngine.Object.DontDestroyOnLoad(uiOverlay);
+                uiOverlay.AddComponent<Code.UI.UiOverlayDriver>();
+            }
+            catch (System.Exception) { }
             try { Code.Compat.ZergMutationLocaleFix.Apply(); } catch (System.Exception) { }   // v0.36.3: 虫族缺失本地化键
             // v0.32.4：提前注册原版提示文本 key
             try { Code.UI.UnitGeneTab.EnsureTooltipKey(); } catch (System.Exception) { }

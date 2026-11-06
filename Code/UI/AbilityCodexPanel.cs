@@ -324,8 +324,6 @@ public class AbilityCodexPanel : MonoBehaviour
 
 		// 绘制排行榜独立窗口（v0.27.41：神力栏按钮打开，可拖可关，不与法典面板互斥）
 		try { Code.UI.CultivationRankWindow.Instance.OnGUI(); } catch { }
-		try { Code.UI.SkillBarHud.OnGUI(); } catch { }        // v0.37.0: 常驻 7 技能栏
-		try { Code.UI.SkillBarWindow.OnGUI(); } catch { }    // v0.37.0: 技能库（按钮打开）
 	}
 
 	private void DrawWindowContent()

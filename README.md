@@ -1,3 +1,25 @@
+### v0.38.0（2026-11-06）— 技能栏真正常驻 + 排行榜改原版皮肤
+
+**① 技能栏"没实现"的真正原因**
+HUD 与技能库的绘制调用原来写在 `AbilityCodexPanel.OnGUI` 里，而那段代码在 `if (_visible)` 内
+—— 只有打开超能图鉴时才执行，所以技能栏"存在但从不显示"。
+
+修复：新增常驻驱动 `Code/UI/UiOverlayDriver.cs`（`MonoBehaviour`，`OnGUI` 只画技能栏 + 技能库），
+在 `OnModLoad` 里 `DontDestroyOnLoad` 创建一份；同时**删除**法典面板里那两行调用（避免重复绘制）。
+
+**② 超能排行榜改用原版皮肤**
+参考 GodTools（天道权柄）的做法：窗口/页签/行底不再使用自绘圆角贴图，改为原版控件：
+| 部位 | 现在 |
+|---|---|
+| 窗口底 | `GUI.Box(..., GUI.skin.window)` |
+| 标题条 | `GUI.Box(..., GUI.skin.box)` |
+| 页签 | 选中 `GUI.skin.button`，未选中 `GUI.skin.box` |
+| 行底 | `GUI.Box(..., GUI.skin.box)` |
+
+GodTools 用的是 NML 的 `AbstractWideWindow<T>` + AutoLayout 体系；若要 1:1 完全一致，
+需要把排行榜整窗重写成 NML 窗口（工作量大），本版先用原版 skin 把观感对齐。
+
+- dotnet build：0 错误（一次）
 ### v0.37.4（2026-11-06）— 深度觉醒经验始终显示门槛
 
 **问题**：低阶（下一阶 < 8）本身没有深度觉醒门槛，面板只显示裸数值 `300`，看不出目标。

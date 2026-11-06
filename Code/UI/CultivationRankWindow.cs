@@ -106,8 +106,9 @@ namespace Code.UI
                 _dragStartWindowPos = _windowRect.position;
             }
 
-            GUI.DrawTexture(_windowRect, DSUITheme.WindowBgTexture);
-            GUI.DrawTexture(titleRect, DSUITheme.TitleBarBgTexture);
+            // v0.38.0：窗口底改用原版 skin（对齐游戏内其它窗口的观感）
+            GUI.Box(_windowRect, GUIContent.none, GUI.skin.window);
+            GUI.Box(titleRect, GUIContent.none, GUI.skin.box);
 
             // v0.33.8：去掉自定义黄铜金描边/铆钉，改用原版游戏简洁样式
             // （原版 WorldBox 窗口就是干净的深色面板，没有装饰边框）
@@ -260,7 +261,7 @@ namespace Code.UI
 
                 Color tabBg = isActive ? new Color(0.31f, 0.29f, 0.23f, 1f) : new Color(0.15f, 0.16f, 0.20f, 1f);
                 GUI.color = tabBg;
-                GUI.DrawTexture(tabRect, Texture2D.whiteTexture);
+                GUI.Box(tabRect, GUIContent.none, isActive ? GUI.skin.button : GUI.skin.box);   // v0.38.0：页签用原版按钮/底框
                 GUI.color = Color.white;
                 if (isActive)
                 {
@@ -320,7 +321,7 @@ namespace Code.UI
             // 背景：普通行深灰，选中行高亮
             Color bg = selected ? new Color(0.25f, 0.25f, 0.30f, 1f) : new Color(0.15f, 0.15f, 0.18f, 0.6f);
             GUI.color = bg;
-            GUI.DrawTexture(rowRect, Texture2D.whiteTexture);
+            GUI.Box(rowRect, GUIContent.none, GUI.skin.box);   // v0.38.0：行底用原版底框
             GUI.color = Color.white;
 
             // 点击选中
