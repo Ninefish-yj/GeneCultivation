@@ -345,7 +345,8 @@ float enlightNeeded = 500f * (tier + 1);   // 7 阶 = 4000
 
 ## 六、版权与素材 / License & Credits
 
-- 代码以 **MIT** 发布（见 `LICENSE`）
+- 本项目自 **v0.29.0** 起采用 **GNU LGPL v3** 协议（见 `LICENSE`）
+- 历史版本（v0.28.5 及更早）按 MIT 协议发布，全文见 `LICENSE.MIT`
 - **不使用第三方素材包**，不含 WorldBox 原版美术；贴图见 `GameResources/`（自制 / AI 生成后手工修正）
 - 特效全部运行时程序化生成（`CombatFxArt` / `CombatFxGlyphs` / `ElementTraceFx` / `PrototypeVariantArt`）
 - 文本为原创撰写；引用《诗经》《周易》等公有领域典故不受限
