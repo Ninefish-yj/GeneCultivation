@@ -69,6 +69,7 @@ namespace Code.Combat.Fx
                 case "art_glyph_wararray_13": return G_WarArray3(SIZE);  // 13 阶：十六芒+三环+辐条+核心菱
                 case "art_glyph_starburst":  return G_StarBurst(SIZE);   // 八芒闪电+双环
                 case "art_glyph_impactrift": return G_ImpactRift(SIZE);  // 爆心+三冲击环+裂纹
+            case "art_glyph_spacetear": return G_SpaceTear(SIZE);    // v0.33.1：空间撕裂（纵向锯齿缝 + 内黑外辉 + 碎屑内吸）
                 default:                     return null;
             }
         }
@@ -614,6 +615,40 @@ namespace Code.Combat.Fx
                     float x1 = c + Mathf.Cos(a0) * R * 0.12f, y1 = c + Mathf.Sin(a0) * R * 0.12f;
                     float x2 = c + Mathf.Cos(a0) * rB, y2 = c + Mathf.Sin(a0) * rB;
                     a = Mathf.Max(a, SegmentAlpha(x, y, x1, y1, x2, y2, 1f) * 0.8f);
+                }
+                return a;
+            };
+        }
+
+        /// <summary>v0.33.1：空间撕裂——纵向锯齿缝，边缘外辉、缝内透明（黑），两侧带向内收的折痕。</summary>
+        private static Func<int, int, float> G_SpaceTear(int size)
+        {
+            float c = size * 0.5f;
+            // 锯齿缝的 x 偏移（按 y 采样，越靠中越宽）
+            float[] seam = new float[16];
+            for (int i = 0; i < seam.Length; i++)
+            {
+                float u = (float)i / (seam.Length - 1);
+                seam[i] = (i % 2 == 0 ? 1f : -1f) * (0.06f + 0.10f * u) * size * 0.5f;
+            }
+            return (x, y) =>
+            {
+                float dy = y - c;
+                float u = Mathf.Clamp01((dy + c) / size);           // 0 底 → 1 顶
+                int i0 = Mathf.Clamp(Mathf.FloorToInt(u * (seam.Length - 1)), 0, seam.Length - 1);
+                float sx = c + seam[i0];
+                float d = Mathf.Abs(x - sx);
+                float width = Mathf.Lerp(size * 0.02f, size * 0.05f, Mathf.Sin(u * Mathf.PI));  // 中段最宽
+                if (d < width) return 0f;                            // 缝内：完全透明（"虚空"）
+                float a = 0f;
+                if (d < width + 1.6f) a = 0.95f;                     // 紧贴缝口的高光
+                else if (d < width + 4.5f) a = Mathf.Lerp(0.55f, 0.12f, (d - width - 1.6f) / 2.9f);
+                // 两侧折痕：短横刺向缝里
+                float fold = Mathf.Abs(Mathf.Repeat((dy + c) / (size * 0.09f), 1f) - 0.5f);
+                if (fold < 0.08f && d > width + 1f && d < size * 0.42f)
+                {
+                    float k = 1f - (d - width) / (size * 0.42f);
+                    a = Mathf.Max(a, 0.22f * k);
                 }
                 return a;
             };

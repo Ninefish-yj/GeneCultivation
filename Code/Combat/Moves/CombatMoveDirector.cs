@@ -275,6 +275,7 @@ namespace Code.Combat.Moves
                     CombatMovePose.Recoil(by, -dir, recoilBeam, 0.3f);
                     if (visible) CombatFxDirector.SpeedLines((pos + targetPos) * 0.5f, dir, tier >= 6 ? 8 : 4, 0.35f, TierColor(tier)); // v0.27.26 光束贯穿速度线
                     BeamVisual(by, pos, targetPos, tier);
+                    if (move.Id == "mv_space_tear") CombatFx.SpaceTear(targetPos, TierColor(tier), tier);   // v0.33.1：空间撕裂专属演出
                     RhythmExtra(move, () => BeamVisual(by, pos, targetPos, tier), pos, targetPos, by, tier);
                     break;
                 case MoveKind.Summon:

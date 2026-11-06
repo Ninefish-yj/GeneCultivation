@@ -458,7 +458,21 @@ namespace Code.Dimension
                 float turb = CultivationData.GetTurbulence(actor);
                 CultivationData.SetTurbulence(actor, turb + 2f);
             }
-            DSNotificationManager.NotifyMajor("维度空间·空间裂缝",
+            try
+        {
+            foreach (var inh in _inhabitants)
+            {
+                Actor a0 = FindActorById(inh.ActorId);
+                if (a0 != null && a0.isAlive())
+                {
+                    Code.Combat.Fx.CombatFx.SpaceTear(a0.current_position, new Color(0.75f, 0.55f, 1f), 10);
+                    break;
+                }
+            }
+        }
+        catch (System.Exception) { }
+
+        DSNotificationManager.NotifyMajor("维度空间·空间裂缝",
                 "空间出现裂缝，能量流失20%，居民失控指数小幅上升。");
             DSDebug.Warning("[GeneCultivation] 维度空间空间裂缝: 能量流失");
         }

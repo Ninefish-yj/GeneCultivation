@@ -141,6 +141,35 @@ Locales/         cz.json / en.json
 
 > 完整历史见 `git log`（v0.1.0 起 400+ 条）
 
+### v0.33.1（2026-11-06）— 空间撕裂专属图元 + 修"突破时的红色条状物"
+
+**① 新程序化图元：空间撕裂**
+`CombatFxGlyphs.G_SpaceTear()`（64px，纯程序生成，无贴图）：
+- **纵向锯齿缝**：x 偏移按 y 交替抖动，缝内**完全透明**（读作"虚空"）
+- 缝口 1.6px 高光 → 4.5px 外辉渐隐
+- 两侧**横向折痕**（向内收的短线）
+`CombatFx.SpaceTear(pos, color, tier)` 组合：竖长撕裂（Sized 0.85×1.35）+ 10 颗碎屑**向缝里吸**（不是向外炸）
+
+接线两处：
+| 触发 | 位置 |
+|---|---|
+| 招式 `mv_space_tear` 的光束分支 | `CombatMoveDirector` MoveKind.Beam |
+| 维度事件「空间裂缝」 | `DimensionRealmManager.TriggerSpaceRift` |
+
+**② 突破时那条红色竖条是什么**
+是**原版特效 `fx_cast_top_red`**，由 `CombatFx.VanillaBase` 的颜色分类误判触发：
+```csharp
+else fx = pColor.b > pColor.r ? "fx_cast_top_blue"
+        : (pColor.g > pColor.r ? "fx_cast_top_green" : "fx_cast_top_red");
+```
+13 阶主色是 **金黄 (1.0, 0.85, 0.25)** → `b(0.25) < r(1.0)` 且 `g(0.85) < r(1.0)` → 掉进 `fx_cast_top_red`。
+修复：金色（`r>0.9 && g>0.7`）走 `fx_cast_top_blue`，不再出现红色竖条。
+
+**③ 顺手清理**
+删除一个 0 字节的残留文件 `Code/Combat/Fx/CombatMoveDirector.cs`（真正实现位于 `Code/Combat/Moves/`）。
+
+- dotnet build：0 错误（一次）
+
 ### v0.33.0（2026-11-05）— 新增「难度倍率」配置
 
 **配置项**：`DifficultyScale`（滑块 0.5 ~ 3.0，默认 1.0）
