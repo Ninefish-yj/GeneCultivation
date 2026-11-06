@@ -800,54 +800,33 @@ namespace Code.Combat.Fx
                 Color c = TierColor(t);
                 EnsureArt();
 
-                // ① 保证可见的原版层（按阶位放大）
+                // v0.35.5: 突破只看"六边形印记"——去掉满屏白条(Focus)、火花喷溅、碎片风暴
+                // 层级：① 原版小爆炸（很小，只做"有反应"的底）② 六边形印记（主体）③ 一圈冲击环（贴地）
                 try
                 {
-                    // v0.33.2：低阶不再用 cast_top_blue（竖条光柱）
                     string fx = t >= 12 ? "fx_plasma_ball_explosion" : "fx_fireball_explosion";
-                    float sc = t >= 11 ? 1.1f : (t >= 7 ? 0.75f : 0.5f);
+                    float sc = t >= 11 ? 0.55f : (t >= 7 ? 0.40f : 0.28f);   // 缩小：不再糊屏
                     EffectsLibrary.spawnAt(fx, new Vector3(pos.x, pos.y, 0f), sc);
                 }
                 catch (System.Exception) { }
 
-                // ② 自家编排层（Top 层，一定显示）
+                // 主体：六边形印记（一次性，0.85~1.5 格，随阶位略大）
+                try { CombatFx.HexSeal(pos, c, t, 1f); } catch (System.Exception) { }
+
+                // 贴地冲击环：只留一圈，半径克制
                 try
                 {
-                    FxForm form = t <= 2 ? FxForm.Light
-                                : t <= 4 ? FxForm.Ranged
-                                : t <= 6 ? FxForm.Domain
-                                : t <= 8 ? FxForm.Heavy
-                                : t <= 10 ? FxForm.Slash
-                                : FxForm.Ultimate;
-                    CombatFx.Play(form, pos, c, t, null);
+                    FxEase.Ring(CombatFxArt.Shocks[1], pos, 0.08f, 0.75f, FxLayer.Ground, 8, c,
+                                0.30f, 1.1f + t * 0.06f);
                 }
                 catch (System.Exception) { }
 
-                // ③ 阶位专属"语义层"
-                try
+                // 13 阶保留"超神"仪式感（压暗 + 轻震），不再叠加天灾/碎片
+                if (t >= 13)
                 {
-                    if (t >= 5) ElementSigilFx.ShowDomain(pos, null, c, t, 1.2f + t * 0.18f, 1.3f);   // 驭场/固形起：地面纹章
-                    if (t >= 7) CombatFx.Shatter(pos, c, t, null, 1.4f + t * 0.1f);                     // 固形：形体碎裂重组
-                    if (t >= 9) CombatFx.Focus(pos, c, t, null, 1.8f);                                  // 破界：集中线
-                    if (t >= 11) FxEase.Ring(CombatFxArt.Shocks[1], pos, 0.1f, 0.9f, FxLayer.Top, 12, c, 0.25f, 2.6f);   // v0.33.2：竖条闪电 → 横向冲击环
-                    if (t >= 12) ShardStormFx.Play(pos, c, t);                                          // 真神：碎片风暴
-                    if (t >= 13)
-                    {
-                        CombatFxCinema.Dim(0.45f, Color.white, 0.25f); CombatFxCinema.Undim(0.5f);        // 超神：压暗
-                        try { World.world.startShake(0.25f, 0.05f, 0.35f); } catch (System.Exception) { }
-                        try { CombatFx.VanillaDisasterByElement(pos, t, null, actor); } catch (System.Exception) { }
-                    }
+                    try { CombatFxCinema.Dim(0.35f, Color.white, 0.25f); CombatFxCinema.Undim(0.45f); } catch (System.Exception) { }
+                    try { World.world.startShake(0.18f, 0.05f, 0.3f); } catch (System.Exception) { }
                 }
-                catch (System.Exception) { }
-
-                // ④ 旧的分档演出保留（补细节，不依赖它显示）
-                try
-                {
-                    if (t <= 3) MicroAwaken(pos, c);
-                    else if (t <= 7) AwakenCeremony(pos, c);
-                    else TransformCeremony(pos, c, t);
-                }
-                catch (System.Exception) { }
             }
             catch (Exception e)
             {

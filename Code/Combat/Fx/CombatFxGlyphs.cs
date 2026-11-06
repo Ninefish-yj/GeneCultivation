@@ -69,6 +69,7 @@ namespace Code.Combat.Fx
                 case "art_glyph_wararray_13": return G_WarArray3(SIZE);  // 13 阶：十六芒+三环+辐条+核心菱
                 case "art_glyph_starburst":  return G_StarBurst(SIZE);   // 八芒闪电+双环
                 case "art_glyph_impactrift": return G_ImpactRift(SIZE);  // 爆心+三冲击环+裂纹
+            case "art_glyph_hexseal": return G_HexSeal(SIZE);       // v0.35.5: hex seal for deep awakening
             case "art_glyph_spacetear": return G_SpaceTear(SIZE);    // v0.33.1：空间撕裂（纵向锯齿缝 + 内黑外辉 + 碎屑内吸）
                 default:                     return null;
             }
@@ -653,5 +654,43 @@ namespace Code.Combat.Fx
                 return a;
             };
         }
+
+
+        /// <summary>v0.35.5: hexagon seal - outer hexagon + inner hexagon + 6 rune ticks + core dot.</summary>
+        private static Func<int, int, float> G_HexSeal(int size)
+        {
+            float c = size * 0.5f;
+            return (x, y) =>
+            {
+                float dx = x - c, dy = y - c;
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                if (d > c * 0.98f) return 0f;
+                float ang = Mathf.Atan2(dy, dx);
+                // hexagon distance field: max over 6 normals
+                float hex = 0f;
+                for (int i = 0; i < 6; i++)
+                {
+                    float a = i * Mathf.PI / 3f;
+                    float v = Mathf.Abs(dx * Mathf.Cos(a) + dy * Mathf.Sin(a));
+                    if (v > hex) hex = v;
+                }
+                float a2 = 0f;
+                // outer hexagon edge (thick)
+                float edge = c * 0.82f;
+                if (Mathf.Abs(hex - edge) < 1.6f) a2 = 0.95f;
+                // inner hexagon (thin)
+                if (Mathf.Abs(hex - edge * 0.62f) < 1.1f) a2 = Mathf.Max(a2, 0.55f);
+                // 6 rune ticks between the two hexagons
+                float seg = Mathf.PI * 2f / 6f;
+                float k = (ang + Mathf.PI) / seg;
+                float kf = k - Mathf.Floor(k);
+                if (hex > edge * 0.66f && hex < edge * 0.78f && Mathf.Abs(kf - 0.5f) < 0.10f) a2 = Mathf.Max(a2, 0.85f);
+                // core
+                if (d < c * 0.10f) a2 = Mathf.Max(a2, 0.9f);
+                else if (d < c * 0.16f) a2 = Mathf.Max(a2, 0.35f);
+                return a2;
+            };
+        }
+
     }
 }

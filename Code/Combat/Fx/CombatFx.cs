@@ -270,6 +270,26 @@ namespace Code.Combat.Fx
             catch (System.Exception) { }
         }
 
+        /// <summary>
+        /// v0.35.5: deep-awakening seal - a single hexagon glyph, no white bars, no spark spam.
+        /// One-shot, follows the actor for a short fade, size is body-scaled.
+        /// </summary>
+        public static void HexSeal(Vector2 pPos, Color pColor, int pTier, float pScaleMul = 1f)
+        {
+            try
+            {
+                var glyph = CombatFxGlyphs.Get("art_glyph_hexseal");
+                if (glyph == null) return;
+                float s = (0.85f + Mathf.Clamp(pTier, 1, 13) * 0.05f) * Mathf.Max(0.5f, pScaleMul);
+                var p = CombatFxCore.Spawn(glyph, pPos + new Vector2(0f, 0.18f), 1f / 64f, 1.15f, FxLayer.Top, 32);
+                if (p == null) return;
+                p.Sized(s, s);
+                p.Color(new Color(pColor.r, pColor.g, pColor.b, 0.85f), new Color(pColor.r, pColor.g, pColor.b, 0f));
+                p.Spin = 18f;
+            }
+            catch (System.Exception) { }
+        }
+
         /// <summary>v0.33.1：空间撕裂演出——纵向锯齿缝 + 碎屑向内吸 + 缝口高光。</summary>
         public static void SpaceTear(Vector2 pPos, Color pColor, int pTier)
         {

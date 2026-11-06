@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶境界 · 35 原
 An original modern-superpower mod for WorldBox 0.51 + NeoModLoader.
 
 - 仓库 / Repo：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本 / Version：**v0.35.4**
+- 当前版本 / Version：**v0.35.5**
 - 目标游戏 / Target：WorldBox 0.51（build 725）+ NeoModLoader 1.2.x
 
 ---
@@ -140,6 +140,27 @@ Locales/         cz.json / en.json
 ## 五、近期更新 / Recent Changelog
 
 > 完整历史见 `git log`（v0.1.0 起 400+ 条）
+
+### v0.35.5（2026-11-06）— 深度觉醒/突破演出只保留六边形印记
+
+**问题**
+突破演出里同时叠了：`CombatFx.Play` 的编排（**白条/集中线** + 火花）、`Focus` 放射线、`ShardStormFx` 碎片、
+原版爆炸 1.1 倍 —— 在大尺寸下就是「满屏白条 + 闪烁火焰像素」，而且位置/大小都没跟单位对齐。
+
+**本版**
+| 层 | 现在 |
+|---|---|
+| 原版爆炸 | 缩到 **0.28 / 0.40 / 0.55 倍**（原来最高 1.1） |
+| **主体** | **新增六边形印记 `CombatFx.HexSeal`**：外六边 + 内六边 + 6 段符文刻线 + 核心点，0.85~1.5 格，淡入淡出 1.15 秒 |
+| 贴地 | 只留**一圈**冲击环（半径 1.1~1.9 格） |
+| 去掉 | `Focus` 白条、`CombatFx.Play` 编排、碎片风暴、13 阶天灾 |
+| 13 阶 | 保留压暗 + 轻震（幅度调小） |
+
+**为什么是六边形**
+六边形是"封印/结晶"的通用符号，和境界压制、基因封印的设定一致；它自身是**闭合几何**，
+不会像放射线那样铺满屏幕，尺寸也容易和单位身体对齐。
+
+- dotnet build：0 错误（一次）
 
 ### v0.35.4（2026-11-06）— P2 / P4 / P5 落地
 
