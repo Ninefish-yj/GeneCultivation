@@ -74,10 +74,30 @@ namespace Code.Combat.Fx
             {
                 if (def == null)
                 {
-                    // ---- 修炼流高阶（无超能原型）：只挂背后境界色法阵 ----
+                    // ---- 修炼流高阶（无超能原型）：背后法阵 + 脚下环 + 环绕光点（v0.36.1 补齐常驻环绕）----
+                    try
+                    {
+                        float sc0 = AbilityFx.UnitScale(actor);
+                        Color tint0 = RealmAuraColor(Code.Data.CultivationData.GetRealmTier(actor));
+                        var ring0 = CombatFxCore.Spawn(CombatFxArt.Rings[1], actor.current_position,
+                            0.05f, 9999f, FxLayer.Ground, 12);
+                        if (ring0 != null)
+                        {
+                            ring0.Loop = true;
+                            ring0.FollowActor = actor;
+                            ring0.FollowOffset = new Vector2(0f, 0.08f * sc0);
+                            ring0.Sized(sc0 * 0.8f, sc0 * 0.8f);
+                            ring0.Color(new Color(tint0.r, tint0.g, tint0.b, 0.26f),
+                                        new Color(tint0.r, tint0.g, tint0.b, 0.06f));
+                            ring0.Spin = -16f;
+                            Track(actor, ring0);
+                        }
+                        SpawnOrbiters(actor, actor.current_position, sc0, tint0);
+                    }
+                    catch (System.Exception) { }
                     SpawnBackArray(actor, actor.current_position, 1f);
                     _attached[actor] = true;
-                _auraKey[actor] = AuraKey(actor);
+                    _auraKey[actor] = AuraKey(actor);
                     return;
                 }
 
@@ -241,6 +261,16 @@ namespace Code.Combat.Fx
         }
 
         private static readonly List<Orbiter> _orbiters = new List<Orbiter>();
+
+        /// <summary>v0.36.1: 修炼流常驻配色的阶位映射（7 阶以下不挂，已在上游判断）。</summary>
+        private static Color RealmAuraColor(int pTier)
+        {
+            if (pTier >= 13) return new Color(1f, 0.85f, 0.30f);
+            if (pTier >= 12) return new Color(0.70f, 0.90f, 1f);
+            if (pTier >= 11) return new Color(1f, 0.86f, 0.45f);
+            if (pTier >= 9) return new Color(0.62f, 0.80f, 1f);
+            return new Color(0.75f, 0.85f, 1f);
+        }
 
         private static void SpawnOrbiters(Actor actor, Vector2 pos, float scale, Color tint)
         {

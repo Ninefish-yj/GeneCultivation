@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶境界 · 35 原
 An original modern-superpower mod for WorldBox 0.51 + NeoModLoader.
 
 - 仓库 / Repo：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本 / Version：**v0.36.0**
+- 当前版本 / Version：**v0.36.1**
 - 目标游戏 / Target：WorldBox 0.51（build 725）+ NeoModLoader 1.2.x
 
 ---
@@ -140,6 +140,34 @@ Locales/         cz.json / en.json
 ## 五、近期更新 / Recent Changelog
 
 > 完整历史见 `git log`（v0.1.0 起 400+ 条）
+
+### v0.36.1（2026-11-06）— 深度觉醒彻底去原版爆炸；修炼流补齐常驻环绕
+
+**① 突破 / 深度觉醒不再有任何原版爆炸**
+`BreakthroughCeremony` 里最后一段 `EffectsLibrary.spawnAt(fx_plasma_ball / fx_fireball)` 已删除。
+现在整个演出只有：
+- **六边形印记**（主体，0.85~1.5 格，1.15 秒淡出）
+- **一圈贴地冲击环**（1.1~1.9 格）
+- 13 阶的压暗 + 轻震
+
+由于 `MicroAwaken / AwakenCeremony / TransformCeremony` 三个旧档位演出已不再被调用，
+深度觉醒不会从别的入口再触发"白条 + 火花"——这条链路只剩六边形。
+
+**② 修炼流（无超能原型）也补上了常驻环绕**
+此前只有"超能流"（有 PrototypeDef）会挂环绕光点；**修炼流**走的是另一个分支，只挂背后法阵。
+现在该分支补齐：
+- 脚下细环（`Rings[1]`，缓慢反旋，0.26 透明度）
+- **3 个环绕光点**（半径 0.52~0.62、高度 0.42~0.48，角速度 1.15/1.43/1.71）
+- 颜色按阶位：11 金 / 12 苍蓝 / 13 超神金 / 9~10 青蓝 / 其余淡蓝
+
+**③ 被动 / 主动 / 受击 三条线保持分离（本版未改动）**
+| 通道 | 表现 | 是否常驻 |
+|---|---|---|
+| 被动 | 环绕光点 + 脚下环 + 背后法阵 + 身体泛光 | **是（静默，不闪）** |
+| 主动 | 施法编排（爆点/环/纹章） | 否 |
+| 受击 | `PlayHit`：小火花 + 冲击环 + 地面裂纹 | 否 |
+
+- dotnet build：0 错误（一次）
 
 ### v0.36.0（2026-11-06）— RPG 技能栏 / 纹章扩至 13 种 / 超能演出细化
 

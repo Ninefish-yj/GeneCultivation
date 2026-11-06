@@ -802,13 +802,7 @@ namespace Code.Combat.Fx
 
                 // v0.35.5: 突破只看"六边形印记"——去掉满屏白条(Focus)、火花喷溅、碎片风暴
                 // 层级：① 原版小爆炸（很小，只做"有反应"的底）② 六边形印记（主体）③ 一圈冲击环（贴地）
-                try
-                {
-                    string fx = t >= 12 ? "fx_plasma_ball_explosion" : "fx_fireball_explosion";
-                    float sc = t >= 11 ? 0.55f : (t >= 7 ? 0.40f : 0.28f);   // 缩小：不再糊屏
-                    EffectsLibrary.spawnAt(fx, new Vector3(pos.x, pos.y, 0f), sc);
-                }
-                catch (System.Exception) { }
+                // v0.36.1: no vanilla explosion at all for ascension/deep awakening
 
                 // 主体：六边形印记（一次性，0.85~1.5 格，随阶位略大）
                 try { CombatFx.HexSeal(pos, c, t, 1f); } catch (System.Exception) { }
