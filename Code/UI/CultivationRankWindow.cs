@@ -356,22 +356,6 @@ namespace Code.UI
             GUI.color = DSUITheme.BodyText;
             GUI.Label(new Rect(rowRect.xMax - padR - 80f, rowRect.y, 80f, rowH), metricText, ms);
             GUI.color = Color.white;
-        }
-            {
-                GUIStyle subStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Bold, true, TextAnchor.MiddleCenter);
-                Vector2 subSize = subStyle.CalcSize(new GUIContent(sub));
-                float capH = 16f;
-                Rect capRect = new Rect(rowRect.xMax - padR - subSize.x - 12f, y2, subSize.x + 12f, capH);
-                Color capFill = _sortMode == 2
-                    ? (turbulence >= 70f ? new Color(0.72f, 0.24f, 0.22f, 0.92f)
-                        : turbulence >= 50f ? new Color(0.70f, 0.48f, 0.15f, 0.92f)
-                        : new Color(0.22f, 0.52f, 0.34f, 0.92f))
-                    : new Color(0.16f, 0.20f, 0.26f, 0.92f);
-                DrawRoundRect(capRect, capH / 2f, capFill, new Color(0f, 0f, 0f, 0.40f), 1f);
-                GUI.color = Color.white;
-                GUI.Label(capRect, sub, subStyle);
-                GUI.color = Color.white;
-            }
 
             // 点击整行打开单位面板
             Event current = Event.current;

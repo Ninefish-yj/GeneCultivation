@@ -141,6 +141,26 @@ Locales/         cz.json / en.json
 
 > 完整历史见 `git log`（v0.1.0 起 400+ 条）
 
+### v0.34.6（2026-11-06）— 修复远端 v0.33.3~v0.34.5 的编译中断
+
+远端那批提交（含 MIT → LGPL 切换）推上来时**编译不通过**（`origin/main` 单独构建 76 个错误），本版把它们修好并合入。
+
+**四处修复**
+| 文件 | 问题 | 修法 |
+|---|---|---|
+| `Code/UI/CultivationRankWindow.cs` | 方法在 359 行提前闭合，360–374 留有一段孤立 `{...}`，引用不存在的 `sub/y2/turbulence`；末尾多一个 `}` | 删除孤立块 + 删除提前闭合的 `}`，括号恢复平衡 |
+| `Code/UI/UnitGeneTabPanel.cs` | `MakeBoostRow()` 定义了两次（残缺旧版 + 0.34.2 新版） | 删除旧版，保留 KeyValueField 版 |
+| `Code/UI/UnitGeneTabPanel.cs` | 引用 `UnitGeneTabLayout.BoostRowHeight / BoostRowHeightMin`（未定义）；`CreateText` 传 `GameObject` 而非 `Transform` | 补两个常量；改传 `row.transform` |
+| `Code/UI/DSGUISkinHelper.cs` | 0.33.10+ 的新代码调用 `DSGUISkinHelper.SuppressFontScale`，但该类从未存在（开关在 `DSGUIStylePool` 上） | 加一个属性转发兼容层，行为与 `DSGUIStylePool.SuppressFontScale` 一致 |
+| `Code/Realm/TitleSuffixManager.cs` | 用了 `CustomDataContainer.ContainsKey`（本 NML 版本没有） | 改为 `TryGetValue` |
+
+**合并结果**
+- 远端 34 个提交（含 LGPL 协议切换、排行榜/法典 UI 重构）**全部保留**
+- 本地 2 个提交（v0.33.1 空间撕裂、v0.33.2 移除竖条/网点）**一并合入**
+- `dotnet build`：**0 错误**
+
+- 编译：0 错误（一次）
+
 ### v0.33.2（2026-11-06）— 竖条光柱类与网点类特效全部移除
 
 **你要去掉的两类**

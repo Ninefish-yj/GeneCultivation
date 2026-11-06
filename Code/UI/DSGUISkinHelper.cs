@@ -162,4 +162,16 @@ namespace Code.UI
             GUI.skin.label.fontSize = _originalFontSize;
         }
     }
+    /// <summary>
+    /// v0.34.6：兼容层。0.33.10+ 的窗口代码写作 DSGUISkinHelper.SuppressFontScale，
+    /// 实际开关仍在 DSGUIStylePool 上（未被提交的版本里该类被改名）。这里做属性转发，行为完全一致。
+    /// </summary>
+    public static class DSGUISkinHelper
+    {
+        public static bool SuppressFontScale
+        {
+            get { return DSGUIStylePool.SuppressFontScale; }
+            set { DSGUIStylePool.SuppressFontScale = value; }
+        }
+    }
 }

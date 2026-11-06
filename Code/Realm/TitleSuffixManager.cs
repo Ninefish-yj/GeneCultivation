@@ -195,7 +195,8 @@ namespace Code.Realm
                     if (actor == null) continue;
                     var data = ActorDataAccessor.GetData(actor);
                     if (data == null || data.custom_data_string == null) continue;
-                    if (data.custom_data_string.ContainsKey(RANK_KING_KEY))
+                    string _rankProbe;   // v0.34.6：该 NML 版本的 CustomDataContainer 没有 ContainsKey，用 TryGetValue 等价替代
+            if (data.custom_data_string.TryGetValue(RANK_KING_KEY, out _rankProbe))
                     {
                         // 检查这个单位是不是新国王
                         bool isKing = false;

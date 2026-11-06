@@ -42,6 +42,8 @@ namespace Code.UI
         public const int HintFont = 8;
 
         public const float RowHeight = 14f;
+        public const float BoostRowHeight = 14f;        // v0.34.6：0.34.2 的加成行参数
+        public const float BoostRowHeightMin = 12f;
         public const float ButtonHeight = 24f;
         public const float ButtonHeightMin = 22f;
         public const float DividerHeight = 6f;
@@ -507,19 +509,6 @@ namespace Code.UI
 
         private static void MakeBoostRow(string childName, string label, string value)
         {
-            RectTransform row = AddElement<RectTransform>(childName, UnitGeneTabLayout.RowHeight, UnitGeneTabLayout.RowHeight);
-
-            HorizontalLayoutGroup hlg = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            hlg.childControlWidth = true;
-            hlg.childControlHeight = true;
-            hlg.childForceExpandWidth = false;
-            hlg.childForceExpandHeight = true;
-            hlg.spacing = 6f;
-            hlg.padding = new RectOffset(2, 2, 1, 1);
-
-        /// <summary>v0.34.2：加成行改用原版 KeyValueField 样式（与原版属性页签一致）</summary>
-        private static void MakeBoostRow(string childName, string label, string value)
-        {
             try
             {
                 var prefab = Resources.Load<KeyValueField>("ui/KeyValueFieldStats");
@@ -556,12 +545,12 @@ namespace Code.UI
             hlg.spacing = 6f;
             hlg.padding = new RectOffset(2, 2, 1, 1);
 
-            Text labelText = CreateText(row, "l", label, UnitGeneTabLayout.BodyFont, TextAnchor.MiddleLeft, UnitGeneTabLayout.BoostLabelColor);
+            Text labelText = CreateText(row.transform, "l", label, UnitGeneTabLayout.BodyFont, TextAnchor.MiddleLeft, UnitGeneTabLayout.BoostLabelColor);
             LayoutElement labelLe = labelText.gameObject.AddComponent<LayoutElement>();
             labelLe.flexibleWidth = 1f;
             labelLe.minWidth = UnitGeneTabLayout.BoostLabelMinWidth;
 
-            Text valueText = CreateText(row, "v", value, UnitGeneTabLayout.BodyFont, TextAnchor.MiddleRight, UnitGeneTabLayout.BoostValueColor);
+            Text valueText = CreateText(row.transform, "v", value, UnitGeneTabLayout.BodyFont, TextAnchor.MiddleRight, UnitGeneTabLayout.BoostValueColor);
             LayoutElement valueLe = valueText.gameObject.AddComponent<LayoutElement>();
             valueLe.preferredWidth = UnitGeneTabLayout.BoostValueWidth;
             valueLe.minWidth = UnitGeneTabLayout.BoostValueWidthMin;
