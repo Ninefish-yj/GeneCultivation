@@ -141,6 +141,39 @@ Locales/         cz.json / en.json
 
 > 完整历史见 `git log`（v0.1.0 起 400+ 条）
 
+### v0.35.1（2026-11-06）— 修 NML「导入模组失败：os error 2」
+
+**现象**
+> 导入模组失败：安装模组 `.owl-import-…` 失败：系统找不到指定的文件。(os error 2)
+
+**原因**
+NML 的导入器会先解压到临时目录，再按「**zip 内单一顶层文件夹**」去定位 `mod.json`。
+我们之前的包是**平铺**的（`mod.json` 直接在 zip 根），解压后根下是一堆散文件，
+导入器按约定找 `mod.json` 的父目录时找不到 → 报 `os error 2`。
+
+对照本机其它能正常安装的模组（`Zerg-master`、`SHToolkitmod…`、`CombatGods…`），
+zip 内都有一层与模组同名的文件夹。
+
+**修复**
+打包改为带顶层目录：
+
+```
+GeneCultivation_v0.35.1.zip
+└─ GeneCultivation/
+   ├─ mod.json
+   ├─ ModClass.cs
+   ├─ icon.png
+   ├─ default_config.json
+   ├─ README.md / LICENSE
+   └─ Code/ GameResources/ Locales/
+```
+
+**两种安装方式都可以**
+1. 游戏内「导入模组」→ 选这个 zip（新版结构）
+2. 手动解压：把 `GeneCultivation` 文件夹整个放进 `worldbox/mods/`
+
+- 本次只改打包结构，代码未改动
+
 ### v0.35.0（2026-11-06）— 单位加"环绕光点"，并把被动/主动/受击拆成三条通道
 
 **① 新增：围绕身体旋转的程序图元**
