@@ -109,6 +109,10 @@ namespace Code.UI
             }
 
             // v0.38.0：窗口底改用原版 skin（对齐游戏内其它窗口的观感）
+            // v0.38.5: 先铺不透明底（原版 skin 的 window 贴图本身可能半透明/缺省，正文会透出地图）
+            GUI.color = new Color(0.09f, 0.09f, 0.11f, 0.98f);
+            GUI.DrawTexture(_windowRect, Texture2D.whiteTexture);
+            GUI.color = Color.white;
             GUI.Box(_windowRect, GUIContent.none, GUI.skin.window);
             GUI.Box(titleRect, GUIContent.none, GUI.skin.box);
 
@@ -483,7 +487,26 @@ namespace Code.UI
         {
             var field = typeof(AnnualTickManager).GetField("_activeCultivatorIds",
                 System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
-            return field != null ? (field.GetValue(null) as List<long>) ?? new List<long>() : new List<long>();
+            var cached = field != null ? field.GetValue(null) as List<long> : null;
+            if (cached != null && cached.Count > 0) return cached;
+
+            // v0.38.5: 年度缓存还没跑（新档/刚开）时，直接扫一遍世界，避免空榜
+            var result = new List<long>();
+            try
+            {
+                if (World.world != null && World.world.units != null)
+                {
+                    foreach (var u in World.world.units)
+                    {
+                        if (u == null || !u.isAlive() || u.asset == null) continue;
+                        if (Code.Data.CultivationData.GetRealmTier(u) <= 0) continue;
+                        result.Add(u.getID());
+                        if (result.Count >= 400) break;
+                    }
+                }
+            }
+            catch (System.Exception) { }
+            return result;
         }
 
         private static Actor FindActor(long id)

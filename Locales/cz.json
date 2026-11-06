@@ -3137,7 +3137,7 @@
   "rank_sort_power": "综合战力",
   "rank_sort_tier": "境界榜",
   "rank_sort_stable": "最稳固",
-  "rank_total_fmt": "上榜修者：{0} 名",
+  "rank_total_fmt": "共 {0} 位觉醒者",
   "ds_open_pact": "超能协定",
   "pact_toc_title": "目录",
   "pact_cover_sub": "序言",
