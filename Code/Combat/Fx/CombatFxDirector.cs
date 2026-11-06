@@ -250,7 +250,7 @@ namespace Code.Combat.Fx
         public static void Shockwave(Vector2 pos, float radius)
         {
             // v0.28.26：碎裂图元 + 网点底纹（重击/地形破坏的分镜感）
-            try { CombatFxManga.Shatter(pos, new Color(0.95f, 0.9f, 0.8f), radius); CombatFxManga.HalftoneFloor(pos, new Color(0.9f, 0.85f, 0.7f), radius); } catch (System.Exception) { }
+            try { CombatFxManga.Shatter(pos, new Color(0.95f, 0.9f, 0.8f), radius); } catch (System.Exception) { }   // v0.33.2：网点底纹移除
             try
             {
                 EnsureArt();
@@ -803,9 +803,8 @@ namespace Code.Combat.Fx
                 // ① 保证可见的原版层（按阶位放大）
                 try
                 {
-                    string fx = t >= 11 ? "fx_plasma_ball_explosion"
-                              : t >= 7 ? "fx_fireball_explosion"
-                              : "fx_cast_top_blue";
+                    // v0.33.2：低阶不再用 cast_top_blue（竖条光柱）
+                    string fx = t >= 12 ? "fx_plasma_ball_explosion" : "fx_fireball_explosion";
                     float sc = t >= 11 ? 1.1f : (t >= 7 ? 0.75f : 0.5f);
                     EffectsLibrary.spawnAt(fx, new Vector3(pos.x, pos.y, 0f), sc);
                 }
@@ -830,7 +829,7 @@ namespace Code.Combat.Fx
                     if (t >= 5) ElementSigilFx.ShowDomain(pos, null, c, t, 1.2f + t * 0.18f, 1.3f);   // 驭场/固形起：地面纹章
                     if (t >= 7) CombatFx.Shatter(pos, c, t, null, 1.4f + t * 0.1f);                     // 固形：形体碎裂重组
                     if (t >= 9) CombatFx.Focus(pos, c, t, null, 1.8f);                                  // 破界：集中线
-                    if (t >= 11) FxEase.SpawnEased(CombatFxArt.ThunderBolt, pos + new Vector2(0f, 2.2f), 0.02f, 0.7f, FxLayer.Top, 60, Color.white, 0.3f, 2.6f, 0.2f);
+                    if (t >= 11) FxEase.Ring(CombatFxArt.Shocks[1], pos, 0.1f, 0.9f, FxLayer.Top, 12, c, 0.25f, 2.6f);   // v0.33.2：竖条闪电 → 横向冲击环
                     if (t >= 12) ShardStormFx.Play(pos, c, t);                                          // 真神：碎片风暴
                     if (t >= 13)
                     {
@@ -928,7 +927,7 @@ namespace Code.Combat.Fx
                 FxEase.Ring(CombatFxArt.Rings[2], pos, 0.08f, 1.5f, FxLayer.Cine, 5, c, 0.3f, 2.0f);
                 FxEase.Ring(CombatFxArt.Rings[1], pos, 0.08f, 1.5f, FxLayer.Cine, 6, Color.white, 0.2f, 1.0f);
             });
-            Schedule(1.0f, () => CombatFxManga.HalftoneFloor(pos, c, 1.8f));
+            // v0.33.2：网点底纹移除
             Schedule(1.2f, () =>
             {
                 CombatFxCinema.SlowMo(1.0f, 0.5f);
