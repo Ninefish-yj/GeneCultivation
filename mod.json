@@ -1,12 +1,15 @@
 {
   "name": "基因修炼（Gene Cultivation）",
   "author": "阿鱼要吃书",
-  "version": "0.35.1",
-  "version": "0.35.1",
+  "version": "0.35.2",
   "GUID": "GeneCultivation",
-  "description": "WorldBox 0.51 原创现代超能模组：13 阶境界 · 35 原素基因 · 398 超能（14 大系）· 9 档品质 · 神名与加冕 · 跨存档圣所 · 维度增益空间 · 全程序化战斗演出。\n\n[核心] 398 超能按基因亲和觉醒，终身锁定；35 原素基因挂在原版染色体上随原版遗传。\n[境界] 1~13 阶：压制、能量抗伤、神名加冕；11 阶登神、12 真神、13 超神；11 阶起飞行并静默把脚下水/岩浆抬成陆地。\n[战斗] 13 阶 × 7 形态编排；12 大类 × 13 阶共 156 条本命技，AI 按敌对目标施放；超能 × 阶位专属演出签名；16 小类二级图元；9 种场域纹章（6 阶解锁，按阶轮换）。\n[地形] 破坏按特效纹理 alpha 遮罩并连通化；默认保护建筑，12/13 阶可摧毁；命中天灾按原素调用原版陨石/闪电，仅对敌对目标。\n[表现] 常驻法阵（11/12/13 三套花纹）+ 身体泛光，自愈式补挂；进入深海/陆地均可见。\n[兼容] 虫族模组：四条进化支线、换种族保留名字、虫母不换种族。\n\nWorldBox 0.51 + NeoModLoader. Original modern-superpower mod: 398 superpowers across 14 families, 35 element genes on vanilla chromosomes, 13 realms with suppression and divine names, cross-save Sanctuary, a dimension buff zone, and fully procedural combat visuals. Combat: 13-tier x 7-form choreography, 156 signature arts (12 categories x 13 tiers), per-prototype FX signatures, 9 domain sigils, texture-masked contiguous terrain destruction, vanilla meteor/lightning disasters against hostile targets only, resident sigils for tiers 11-13, and Zerg-mod compatibility with four evolution lineages.",
+  "description": "WorldBox 0.51 原创现代超能模组：13 阶境界 · 35 原素基因 · 398 超能（14 大系）· 9 档品质 · 神名与加冕 · 跨存档圣所 · 维度增益空间 · 全程序化战斗演出。\n\n[核心] 398 超能按基因亲和觉醒，终身锁定；35 原素基因挂在原版染色体上随原版遗传。\n[境界] 1~13 阶：压制、能量抗伤、神名加冕；11 阶登神、12 真神、13 超神；11 阶起飞行并静默把脚下水/岩浆抬成陆地。\n[战斗] 13 阶 × 7 形态编排；12 大类 × 13 阶共 156 条本命技，AI 按敌对目标施放；超能 × 阶位专属演出签名；16 小类二级图元；9 种场域纹章（6 阶解锁，按阶轮换）。\n[地形] 破坏按特效纹理 alpha 遮罩并连通化；默认保护建筑，12/13 阶可摧毁；命中天灾按原素调用原版陨石/闪电，仅对敌对目标。\n[表现] 常驻法阵（11/12/13 三套花纹）+ 身体泛光，自愈式补挂；进入深海/陆地均可见。\n[兼容] 虫族模组：四条进化支线、换种族保留名字、虫母不换种族。\n\nWorldBox 0.51 + NeoModLoader. Original modern-superpower mod: 398 superpowers across 14 families, 35 element genes on vanilla chromosomes, 13 realms with suppression and divine names, cross-save Sanctuary, a dimension buff zone, and fully procedural combat visuals. Combat: 13-tier x 7-form choreography, 156 signature arts (12 categories x 13 tiers), per-prototype FX signatures, 9 domain sigils, texture-masked contiguous terrain destruction, vanilla meteor/lightning disasters against hostile targets only, resident sigils for tiers 11-13, and Zerg-mod compatibility with four evolution lineages.\n\n反馈 / Feedback: QQ群 259800725 | 邮箱 faith202400@outlook.com | GitHub Issues: https://github.com/Ninefish-yj/GeneCultivation/issues",
   "RepoUrl": "https://github.com/Ninefish-yj/GeneCultivation",
-  "tags": ["修炼体系", "玩法扩展", "大型模组"],
+  "tags": [
+    "修炼体系",
+    "玩法扩展",
+    "大型模组"
+  ],
   "Dependencies": [],
   "OptionalDependencies": [],
   "targetGameBuild": 725,
