@@ -22,7 +22,7 @@ namespace Code.UI
         public static CultivationRankWindow Instance => _instance ?? (_instance = new CultivationRankWindow());
 
         private bool _visible;
-        private Rect _windowRect = new Rect(140f, 90f, 470f, 560f);
+        private Rect _windowRect = new Rect(110f, 80f, 640f, 580f);   // v0.39.2: 加宽，单行容纳 名字·阶位·体系 + 数值
         private Vector2 _scroll;
         private bool _isDragging;
         private Vector2 _dragStartMouse;
@@ -42,8 +42,8 @@ namespace Code.UI
         private static Texture2D _crownTex;
         public static Texture2D CrownTexture => _crownTex ?? (_crownTex = MakeCrown());
 
-        private const float MIN_WINDOW_W = 360f;
-        private const float MIN_WINDOW_H = 320f;
+        private const float MIN_WINDOW_W = 560f;
+        private const float MIN_WINDOW_H = 340f;
 
         public static bool IsVisible() => Instance._visible;
 
@@ -406,12 +406,17 @@ namespace Code.UI
                 if (def != null) catName = def.Category;
             }
             catch (System.Exception) { }
-            string rich = "<color=#ebe0cc>" + actor.getName() + "</color>  "
+            // v0.39.2：名字过长就截断，整行不换行（之前会折成 2~3 行、与下一行重叠）
+            string rawName = actor.getName() ?? "?";
+            if (rawName.Length > 14) rawName = rawName.Substring(0, 14) + "..";
+            string rich = "<color=#ebe0cc>" + rawName + "</color>  "
                         + "<color=#" + ColorUtility.ToHtmlStringRGB(rankColor) + ">" + tierName + "</color>"
                         + (string.IsNullOrEmpty(catName) ? "" : "  <color=#9a8a6e>" + catName + "</color>");
             Rect infoRect = new Rect(rowRect.x + 58f * _rowScale, rowRect.y, rowW - 58f * _rowScale - 74f * _rowScale, cardH);
             GUI.color = Color.white;
-            GUI.Label(infoRect, rich, DSGUIStylePool.Label(_fontSize, FontStyle.Normal, true, TextAnchor.MiddleLeft));
+            GUIStyle infoStyle = DSGUIStylePool.Label(_fontSize, FontStyle.Normal, false, TextAnchor.MiddleLeft);
+            infoStyle.clipping = TextClipping.Clip;   // 超宽直接裁掉，不折行
+            GUI.Label(infoRect, rich, infoStyle);
 
             // === 能级（右对齐，>1 万用 w）===
             string val = metric >= 10000f ? (metric / 10000f).ToString("F1") + "w" : metric.ToString("F0");
