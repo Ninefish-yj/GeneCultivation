@@ -141,6 +141,34 @@ Locales/         cz.json / en.json
 
 > 完整历史见 `git log`（v0.1.0 起 400+ 条）
 
+### v0.35.2（2026-11-06）— 修「两个模组 + 清单损坏」
+
+**为什么变成两个**
+导入时 zip 顶层文件夹名是 `GeneCultivation`，而 `mod.json` 的 `name` 是 `基因修炼（Gene Cultivation）`。
+NML 以文件夹为安装单元 → 生成了第二个目录 `mods\GeneCultivation`，与原目录并列 → 列表里出现两条。
+
+**为什么「清单损坏」**
+`mod.json` 里 **`"version"` 出现了两次**（历次版本号替换只改了第一处，第二处一直残留）：
+```json
+"version": "0.35.0",
+"version": "0.35.0",
+```
+严格解析时被判为无效清单。
+
+**修复**
+1. `mod.json` 去重，只保留一个 `"version"`（JSON 校验通过）
+2. 打包时顶层文件夹名**直接取 `mod.json` 的 `name`** → `基因修炼（Gene Cultivation）/`
+3. 版本号 `0.35.2`
+
+**安装前请先删掉这两个旧目录**（否则还会看到两条）
+```
+worldbox/mods/GeneCultivation                    ← 多余，删
+worldbox/mods/基因修炼（Gene Cultivation）          ← 删（旧 0.33.2）
+```
+然后用新 zip 导入，只会生成 **一个** `基因修炼（Gene Cultivation）`。
+
+- 本次只改元数据与打包结构，代码未变
+
 ### v0.35.1（2026-11-06）— 修 NML「导入模组失败：os error 2」
 
 **现象**
