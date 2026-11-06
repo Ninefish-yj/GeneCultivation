@@ -517,6 +517,45 @@ namespace Code.UI
             hlg.spacing = 6f;
             hlg.padding = new RectOffset(2, 2, 1, 1);
 
+        /// <summary>v0.34.2：加成行改用原版 KeyValueField 样式（与原版属性页签一致）</summary>
+        private static void MakeBoostRow(string childName, string label, string value)
+        {
+            try
+            {
+                var prefab = Resources.Load<KeyValueField>("ui/KeyValueFieldStats");
+                if (prefab == null)
+                {
+                    // 回退：prefab 加载失败时用原来的自定义文本样式
+                    MakeBoostRowFallback(childName, label, value);
+                    return;
+                }
+                var row = Object.Instantiate(prefab, _container, false);
+                row.gameObject.name = childName;
+                row.icon.gameObject.SetActive(false);   // 隐藏图标，只要 label+value
+                row.name_text.text = label;
+                row.value.text = value;
+                row.gameObject.SetActive(true);
+            }
+            catch (System.Exception e)
+            {
+                Code.Core.DSDebug.Verbose("[GeneCultivation] MakeBoostRow 改用原版样式失败，回退: " + e.Message);
+                MakeBoostRowFallback(childName, label, value);
+            }
+        }
+
+        /// <summary>回退方案：原版 prefab 加载失败时用的自定义文本行</summary>
+        private static void MakeBoostRowFallback(string childName, string label, string value)
+        {
+            GameObject row = AddElement<RectTransform>(childName, UnitGeneTabLayout.BoostRowHeight, UnitGeneTabLayout.BoostRowHeightMin).gameObject;
+            HorizontalLayoutGroup hlg = row.AddComponent<HorizontalLayoutGroup>();
+            hlg.childAlignment = TextAnchor.MiddleLeft;
+            hlg.childControlWidth = true;
+            hlg.childControlHeight = true;
+            hlg.childForceExpandWidth = false;
+            hlg.childForceExpandHeight = true;
+            hlg.spacing = 6f;
+            hlg.padding = new RectOffset(2, 2, 1, 1);
+
             Text labelText = CreateText(row, "l", label, UnitGeneTabLayout.BodyFont, TextAnchor.MiddleLeft, UnitGeneTabLayout.BoostLabelColor);
             LayoutElement labelLe = labelText.gameObject.AddComponent<LayoutElement>();
             labelLe.flexibleWidth = 1f;
