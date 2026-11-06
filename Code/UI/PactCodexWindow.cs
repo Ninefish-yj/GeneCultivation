@@ -94,8 +94,10 @@ namespace Code.UI
                 float wantW = Mathf.Min(780f, Screen.width - 40f);
                 float wantH = wantW * (540f / 780f);
                 if (wantH > Screen.height - 60f) { wantH = Screen.height - 60f; wantW = wantH * (780f / 540f); }
-                _windowRect.width = wantW;
-                _windowRect.height = wantH;
+                // v0.39.0：面板缩放（独立于全局字体倍率；字号随后由 pageW 推导，会一起变）
+                float pactScale = Mathf.Clamp(Code.Core.GeneCultivationConfig.PactPanelScale, 0.7f, 1.8f);
+                _windowRect.width = wantW * pactScale;
+                _windowRect.height = wantH * pactScale;
                 float pageW = (_windowRect.width - 20f) * 0.5f - 41f;
                 // v0.33.10：字号跟着窗口大小同步——窗口大字号大，窗口小字号小
                 _fontSize = Mathf.Clamp(Mathf.FloorToInt(pageW / 17f), 12, 24);

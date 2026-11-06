@@ -28,6 +28,7 @@ namespace Code.UI
         private Vector2 _dragStartMouse;
         private Vector2 _dragStartWindowPos;
         private int _fontSize = 13;
+        private float _rowScale = 1f;   // v0.39.0: 面板缩放
         private long _selectedActorId = -1L;
         private float _lastRescanTime;
 
@@ -179,6 +180,10 @@ namespace Code.UI
         catch (System.Exception) { maxLabel = 4; }
         int widthCap = Mathf.Max(11, Mathf.FloorToInt(tabW / Mathf.Max(1f, maxLabel * 1.06f)));
         _fontSize = Mathf.Clamp(baseFont, 11, Mathf.Min(52, widthCap));
+        // v0.39.0：面板缩放（只作用于排行榜，独立于全局字体倍率）
+        float panelScale = Mathf.Clamp(Code.Core.GeneCultivationConfig.RankPanelScale, 0.7f, 1.8f);
+        _fontSize = Mathf.Clamp(Mathf.RoundToInt(_fontSize * panelScale), 9, 60);
+        _rowScale = panelScale;
 
             using (DSGUISkinInjector.Inject(_fontSize))
             {
@@ -342,7 +347,7 @@ namespace Code.UI
         {
             int realmTier = CultivationData.GetRealmTier(actor);
             bool selected = _selectedActorId == id;
-            float cardH = 34f;
+            float cardH = 34f * _rowScale;
 
             Rect rowRect = GUILayoutUtility.GetRect(rowW, cardH, GUILayout.Width(rowW), GUILayout.Height(cardH));
 
@@ -365,13 +370,14 @@ namespace Code.UI
             }
 
             // === 排名徽章 #N ===
-            Rect rankRect = new Rect(rowRect.x + 2f, rowRect.y, 30f, cardH);
+            Rect rankRect = new Rect(rowRect.x + 2f * _rowScale, rowRect.y, 30f * _rowScale, cardH);
             GUI.color = rank <= 3 ? rankColor : new Color(0.70f, 0.62f, 0.50f);
             GUI.Label(rankRect, "#" + rank, DSGUIStylePool.Label(_fontSize - 1, FontStyle.Bold, true, TextAnchor.MiddleCenter));
             GUI.color = Color.white;
 
             // === 头像 24x24（单位真实贴图）===
-            Rect avRect = new Rect(rowRect.x + 32f, rowRect.y + (cardH - 24f) * 0.5f, 24f, 24f);
+            float av = 24f * _rowScale;
+            Rect avRect = new Rect(rowRect.x + 32f * _rowScale, rowRect.y + (cardH - av) * 0.5f, av, av);
             GUI.color = new Color(0.3f, 0.3f, 0.3f, 0.8f);
             GUI.Box(avRect, GUIContent.none, GUI.skin.box);
             GUI.color = Color.white;
@@ -403,14 +409,14 @@ namespace Code.UI
             string rich = "<color=#ebe0cc>" + actor.getName() + "</color>  "
                         + "<color=#" + ColorUtility.ToHtmlStringRGB(rankColor) + ">" + tierName + "</color>"
                         + (string.IsNullOrEmpty(catName) ? "" : "  <color=#9a8a6e>" + catName + "</color>");
-            Rect infoRect = new Rect(rowRect.x + 58f, rowRect.y, rowW - 58f - 74f, cardH);
+            Rect infoRect = new Rect(rowRect.x + 58f * _rowScale, rowRect.y, rowW - 58f * _rowScale - 74f * _rowScale, cardH);
             GUI.color = Color.white;
             GUI.Label(infoRect, rich, DSGUIStylePool.Label(_fontSize, FontStyle.Normal, true, TextAnchor.MiddleLeft));
 
             // === 能级（右对齐，>1 万用 w）===
             string val = metric >= 10000f ? (metric / 10000f).ToString("F1") + "w" : metric.ToString("F0");
             GUI.color = new Color(0.83f, 0.72f, 0.50f);
-            GUI.Label(new Rect(rowRect.xMax - 74f, rowRect.y, 70f, cardH), val,
+            GUI.Label(new Rect(rowRect.xMax - 74f * _rowScale, rowRect.y, 70f * _rowScale, cardH), val,
                 DSGUIStylePool.Label(_fontSize - 1, FontStyle.Normal, true, TextAnchor.MiddleRight));
             GUI.color = Color.white;
 
