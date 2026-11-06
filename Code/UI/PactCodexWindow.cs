@@ -18,6 +18,9 @@ namespace Code.UI
 		private Rect _windowRect = new Rect(60f, 60f, 780f, 540f);   // v0.27.57：横长书形（摊开的书 1.44:1），双页/翻页/触屏横滑全部自适应
 		private Rect _contentScreenRect;   // v0.26.95：内容区屏幕坐标（触屏滑动翻页判定）
 		private bool _isDragging;
+	private float _userW, _userH;
+	private bool _resizing;
+	private Vector2 _resizeStartMouse, _resizeStartSize;
 		private Vector2 _dragStartMouse;
 		private Vector2 _dragStartWindowPos;
 		private int _fontSize = 15;   // v0.27.47：正文 15px 保证纸页上清晰可读
@@ -94,10 +97,10 @@ namespace Code.UI
                 float wantW = Mathf.Min(780f, Screen.width - 40f);
                 float wantH = wantW * (540f / 780f);
                 if (wantH > Screen.height - 60f) { wantH = Screen.height - 60f; wantW = wantH * (780f / 540f); }
-                // v0.39.0：面板缩放（独立于全局字体倍率；字号随后由 pageW 推导，会一起变）
-                float pactScale = Mathf.Clamp(Code.Core.GeneCultivationConfig.PactPanelScale, 0.7f, 1.8f);
-                _windowRect.width = wantW * pactScale;
-                _windowRect.height = wantH * pactScale;
+                // v0.39.4：取消配置缩放；用户拖过右下角就用用户的尺寸，否则按屏幕自适应
+                if (_userW > 0f && _userH > 0f) { wantW = _userW; wantH = _userH; }
+                _windowRect.width = wantW;
+                _windowRect.height = wantH;
                 float pageW = (_windowRect.width - 20f) * 0.5f - 41f;
                 // v0.33.10：字号跟着窗口大小同步——窗口大字号大，窗口小字号小
                 _fontSize = Mathf.Clamp(Mathf.FloorToInt(pageW / 17f), 12, 24);
@@ -107,6 +110,33 @@ namespace Code.UI
 				return;
 			}
 			Event current = Event.current;
+			// v0.39.4：右下角拖拽缩放
+			try
+			{
+				Rect grip = new Rect(_windowRect.xMax - 18f, _windowRect.yMax - 18f, 18f, 18f);
+				if (current != null && current.type == EventType.MouseDown && grip.Contains(current.mousePosition))
+				{
+					_resizing = true;
+					_resizeStartMouse = current.mousePosition;
+					_resizeStartSize = new Vector2(_windowRect.width, _windowRect.height);
+					current.Use();
+				}
+				else if (current != null && current.type == EventType.MouseDrag && _resizing)
+				{
+					Vector2 d = current.mousePosition - _resizeStartMouse;
+					_userW = Mathf.Clamp(_resizeStartSize.x + d.x, 420f, Screen.width - 20f);
+					_userH = Mathf.Clamp(_resizeStartSize.y + d.y, 280f, Screen.height - 20f);
+					_windowRect.width = _userW;
+					_windowRect.height = _userH;
+					current.Use();
+				}
+				else if (current != null && current.type == EventType.MouseUp && _resizing)
+				{
+					_resizing = false;
+					current.Use();
+				}
+			}
+			catch (System.Exception) { }
 			if (current != null && current.type == EventType.MouseDrag && _isDragging)
 			{
 				_windowRect.position = _dragStartWindowPos + (current.mousePosition - _dragStartMouse);

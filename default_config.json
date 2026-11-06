@@ -219,22 +219,6 @@
       "MinFloatVal": 0.5,
       "MaxFloatVal": 3.0,
       "Callback": "GeneCultivationConfig:DifficultyScaleCallBack"
-    },
-    {
-      "Id": "RankPanelScale",
-      "Type": "SLIDER",
-      "FloatVal": 1.0,
-      "MinFloatVal": 0.7,
-      "MaxFloatVal": 1.8,
-      "Callback": "GeneCultivationConfig:RankPanelScaleCallBack"
-    },
-    {
-      "Id": "PactPanelScale",
-      "Type": "SLIDER",
-      "FloatVal": 1.0,
-      "MinFloatVal": 0.7,
-      "MaxFloatVal": 1.8,
-      "Callback": "GeneCultivationConfig:PactPanelScaleCallBack"
     }
   ]
 }

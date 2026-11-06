@@ -25,6 +25,8 @@ namespace Code.UI
         private Rect _windowRect = new Rect(110f, 80f, 640f, 580f);   // v0.39.2: 加宽，单行容纳 名字·阶位·体系 + 数值
         private Vector2 _scroll;
         private bool _isDragging;
+        private bool _resizing;
+        private Vector2 _resizeStartMouse, _resizeStartSize;
         private Vector2 _dragStartMouse;
         private Vector2 _dragStartWindowPos;
         private int _fontSize = 13;
@@ -92,7 +94,33 @@ namespace Code.UI
             Rect titleRect = new Rect(_windowRect.x, _windowRect.y, _windowRect.width, titleBarH);
             Rect closeRect = new Rect(_windowRect.xMax - Mathf.Max(40f, titleBarH + 12f), _windowRect.y + 1f, Mathf.Max(38f, titleBarH - 4f), titleBarH - 2f);
 
-            if (current != null && current.type == EventType.MouseDrag && _isDragging)
+            // v0.39.4：右下角拖拽缩放（行高/字号跟随窗口宽度）
+        try
+        {
+            Rect grip = new Rect(_windowRect.xMax - 18f, _windowRect.yMax - 18f, 18f, 18f);
+            if (current != null && current.type == EventType.MouseDown && grip.Contains(current.mousePosition))
+            {
+                _resizing = true;
+                _resizeStartMouse = current.mousePosition;
+                _resizeStartSize = new Vector2(_windowRect.width, _windowRect.height);
+                current.Use();
+            }
+            else if (current != null && current.type == EventType.MouseDrag && _resizing)
+            {
+                Vector2 d = current.mousePosition - _resizeStartMouse;
+                _windowRect.width = Mathf.Clamp(_resizeStartSize.x + d.x, MIN_WINDOW_W, Screen.width - 40f);
+                _windowRect.height = Mathf.Clamp(_resizeStartSize.y + d.y, MIN_WINDOW_H, Screen.height - 60f);
+                current.Use();
+            }
+            else if (current != null && current.type == EventType.MouseUp && _resizing)
+            {
+                _resizing = false;
+                current.Use();
+            }
+        }
+        catch (System.Exception) { }
+
+        if (current != null && current.type == EventType.MouseDrag && _isDragging)
             {
                 _windowRect.position = _dragStartWindowPos + (current.mousePosition - _dragStartMouse);
                 current.Use();
@@ -180,10 +208,9 @@ namespace Code.UI
         catch (System.Exception) { maxLabel = 4; }
         int widthCap = Mathf.Max(11, Mathf.FloorToInt(tabW / Mathf.Max(1f, maxLabel * 1.06f)));
         _fontSize = Mathf.Clamp(baseFont, 11, Mathf.Min(52, widthCap));
-        // v0.39.0：面板缩放（只作用于排行榜，独立于全局字体倍率）
-        float panelScale = Mathf.Clamp(Code.Core.GeneCultivationConfig.RankPanelScale, 0.7f, 1.8f);
-        _fontSize = Mathf.Clamp(Mathf.RoundToInt(_fontSize * panelScale), 9, 60);
-        _rowScale = panelScale;
+        // v0.39.4：取消配置缩放，改为"拖窗口右下角即整体缩放"——行尺寸跟随窗口宽度
+        _rowScale = Mathf.Clamp(contentRect.width / 640f, 0.75f, 1.6f);
+        _fontSize = Mathf.Clamp(Mathf.RoundToInt(_fontSize * Mathf.Lerp(0.85f, 1.25f, Mathf.InverseLerp(0.75f, 1.6f, _rowScale))), 9, 60);
 
             using (DSGUISkinInjector.Inject(_fontSize))
             {
