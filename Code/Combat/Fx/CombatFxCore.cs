@@ -210,7 +210,6 @@ namespace Code.Combat.Fx
             _layerTop = worldLayer >= 0 ? worldLayer : Layer("EffectsTop");
             try
             {
-                Code.Core.DSDebug.Warning("[FX层] world=" + worldLayer + " ground=" + _layerGround + " units=" + _layerUnits + " top=" + _layerTop + " fallback=" + _groundFallback);
             }
             catch (System.Exception) { }
             if (_layerTop < 0) _layerTop = _layerUnits;

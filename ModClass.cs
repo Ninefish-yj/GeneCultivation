@@ -169,6 +169,7 @@ namespace Code
 
             // 2.2 初始化鼠标事件拦截器（Unity UI Overlay Canvas，防止面板点击穿透到游戏）
             UI.MouseOverlayBlocker.EnsureInitialized();
+            try { Code.Compat.ZergMutationLocaleFix.Apply(); } catch (System.Exception) { }   // v0.36.3: 虫族缺失本地化键
             // v0.32.4：提前注册原版提示文本 key
             try { Code.UI.UnitGeneTab.EnsureTooltipKey(); } catch (System.Exception) { }
 

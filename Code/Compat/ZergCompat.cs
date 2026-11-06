@@ -108,4 +108,44 @@ namespace Code.Compat
             return IsZerg(pActor) ? "blood" : null;
         }
     }
+
+
+    /// <summary>
+    /// v0.36.3: the zerg mod ships the trait id "Zerg_Mutation" but no locale keys,
+    /// so vanilla tooltips log "missing text: Zerg_Mutation_id/_des" every hover.
+    /// Register them once when the zerg mod is present (text only, no behaviour change).
+    /// </summary>
+    internal static class ZergMutationLocaleFix
+    {
+        private static bool _done;
+
+        public static void Apply()
+        {
+            if (_done) return;
+            _done = true;
+            try
+            {
+                if (!ZergCompat.Present) return;
+                var mgr = typeof(LocalizedTextManager);   // 已有 using，避免命名空间猜错
+                var exists = mgr.GetMethod("stringExists", new[] { typeof(string) });
+                var add = mgr.GetMethod("add", new[] { typeof(string), typeof(string), typeof(bool), typeof(string), typeof(bool) });
+                if (exists == null || add == null) return;
+                AddKey(exists, add, "Zerg_Mutation_id", "虫族变异");
+                AddKey(exists, add, "Zerg_Mutation_des", "虫族基因发生变异，获得新的形态与能力。");
+            }
+            catch (System.Exception) { }
+        }
+
+        private static void AddKey(System.Reflection.MethodInfo exists, System.Reflection.MethodInfo add, string k, string v)
+        {
+            try
+            {
+                bool has = (bool)exists.Invoke(null, new object[] { k });
+                if (has) return;
+                add.Invoke(null, new object[] { k, v, false, "", false });
+            }
+            catch (System.Exception) { }
+        }
+    }
+
 }

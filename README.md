@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶境界 · 35 原
 An original modern-superpower mod for WorldBox 0.51 + NeoModLoader.
 
 - 仓库 / Repo：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本 / Version：**v0.36.2**
+- 当前版本 / Version：**v0.36.4**
 - 目标游戏 / Target：WorldBox 0.51（build 725）+ NeoModLoader 1.2.x
 
 ---
@@ -140,6 +140,33 @@ Locales/         cz.json / en.json
 ## 五、近期更新 / Recent Changelog
 
 > 完整历史见 `git log`（v0.1.0 起 400+ 条）
+
+### v0.36.4（2026-11-06）— 技能栏改为"操控单位才可用" + 虫族重构版适配补齐
+
+**① 技能栏：只有操控单位时能施展**
+- 检测到第一人称模组时：**只有被操控的那个单位**可以施展，其他单位只显示技能表（按钮变灰、标「未操控」）
+- 没检测到第一人称模组（纯 2D）时：沿用单位面板选中的单位（否则 2D 下完全不能用）
+- 标题会标明状态：`本命技 · 名字（X 阶）· 操控中 / 未操控`
+- 实现仍走反射（`FirstPerson.PossessionCombat.Yours(actor)`），不静态引用、不复制实现
+
+**② 虫族「重构」版适配补齐**
+新版虫族换了 id（`zerg_armored_unit`、`zerg_ultar_unit`、`ExMutalisk` …），我们原来按旧名字
+（`Larva/Drone/Zergling…`）写死的四支线表匹配不到，表现为"没适配成功"。
+
+新增 `Code/Compat/ZergAssetPool.cs`：**版本无关兜底**
+- 扫描 `AssetManager.actor_library`，取所有 `zerg` 系资产（含旧名字白名单）
+- 排除虫母 / 领主 / 眼虫 / 卵 / 肿瘤
+- 按 `base_stats["health"]` 排序后**均分 10 档**，第 N 阶取第 N 档，并保证与当前形态不同
+- 固定表优先、兜底其次 → 旧版和新版虫族都能进化
+
+**③ 修 `missing text: Zerg_Mutation_id/_des`**
+虫族 mod 自己带了 `Zerg_Mutation` 特质却没有本地化键，悬停时原版每帧刷 missing text。
+新增 `ZergMutationLocaleFix`：检测到虫族模组时**注册这两个键**（中文/描述），只在缺失时写入。
+
+**④ 去掉噪声日志**
+删除 `[FX层] world=… ground=… units=…` 那行（你截图里的那条），只保留真正异常的日志。
+
+- dotnet build：0 错误（一次）
 
 ### v0.36.2（2026-11-06）— 技能栏去掉兼容提示，选中逻辑更稳
 

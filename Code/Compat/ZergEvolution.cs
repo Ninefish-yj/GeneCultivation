@@ -115,6 +115,14 @@ namespace Code.Compat
                 }
                 catch (System.Exception) { }
             }
+            // v0.36.3：重构版虫族改了 id（zerg_armored_unit / zerg_ultar_unit / ExMutalisk ...）
+            // 固定表匹配不到时，用"库内 zerg 系资产按血量分 10 档"的通用兜底
+            try
+            {
+                var generic = ZergAssetPool.Pick(pTier, actor != null ? actor.asset : null);
+                if (generic != null) return generic;
+            }
+            catch (System.Exception) { }
             return null;
         }
 

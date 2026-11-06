@@ -56,10 +56,12 @@ namespace Code.UI
                 else if (_lastActor != null && !_lastActor.isAlive()) _lastActor = null;
                 if (actor == null) actor = _lastActor;   // 未选中时沿用上次的单位
                 int tier = actor != null ? CultivationData.GetRealmTier(actor) : 0;
+                bool canUse = PossessionGate.CanUse(actor);
                 string title = actor != null
                     ? "本命技 · " + actor.getName() + "（" + UILocalization.GetTierName(Mathf.Max(1, tier)) + "）"
+                      + (PossessionGate.HasPossession() ? (canUse ? " · 操控中" : " · 未操控") : "")
                     : "本命技 · 未选中单位";
-                _rect = GUI.Window(0x5C1BB4, _rect, id => DrawWindow(actor, tier), title);
+                _rect = GUI.Window(0x5C1BB4, _rect, id => DrawWindow(actor, tier, canUse), title);
             }
             catch (System.Exception e)
             {
@@ -67,7 +69,7 @@ namespace Code.UI
             }
         }
 
-        private static void DrawWindow(Actor actor, int actorTier)
+        private static void DrawWindow(Actor actor, int actorTier, bool canUse)
         {
             try
             {
@@ -88,6 +90,10 @@ namespace Code.UI
                 {
                     GUILayout.Label("先点选一个单位（点它打开单位面板）再按 F9；选中后这里会列出 156 条本命技。");
                 }
+                else if (!canUse)
+                {
+                    GUILayout.Label("该单位尚未被操控：在第一人称中操控它之后才能施展（当前只显示技能表）。");
+                }
                 _scroll = GUILayout.BeginScrollView(_scroll);
                 var list = PrototypeSkillTable.ByCategory(_cat);
                 for (int i = 0; i < list.Count; i++)
@@ -103,7 +109,8 @@ namespace Code.UI
 
                     if (!locked && actor != null)
                     {
-                        if (GUILayout.Button("施展", GUILayout.Width(56f), GUILayout.Height(22f)))
+                        GUI.enabled = canUse;
+                        if (GUILayout.Button(canUse ? "施展" : "未操控", GUILayout.Width(56f), GUILayout.Height(22f)))
                         {
                             if (Time.unscaledTime - _lastCastTime >= CastCooldown)
                             {
@@ -113,6 +120,7 @@ namespace Code.UI
                                     DSDebug.Warning("[SkillBar] 施展失败: " + reason);
                             }
                         }
+                        GUI.enabled = true;
                     }
                     GUILayout.EndHorizontal();
                 }
