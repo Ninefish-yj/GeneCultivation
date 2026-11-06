@@ -21,6 +21,7 @@ namespace Code.UI
         private static Vector2 _scroll;
         private static int _cat;
         private static float _lastCastTime;
+        private static Actor _lastActor;   // v0.36.2: keep the last valid selection so the bar stays usable
         private const float CastCooldown = 0.8f;
 
         public static bool IsVisible() { return _visible; }
@@ -51,6 +52,9 @@ namespace Code.UI
             try
             {
                 Actor actor = Selected();
+                if (actor != null && actor.isAlive()) _lastActor = actor;
+                else if (_lastActor != null && !_lastActor.isAlive()) _lastActor = null;
+                if (actor == null) actor = _lastActor;   // 未选中时沿用上次的单位
                 int tier = actor != null ? CultivationData.GetRealmTier(actor) : 0;
                 string title = actor != null
                     ? "本命技 · " + actor.getName() + "（" + UILocalization.GetTierName(Mathf.Max(1, tier)) + "）"
@@ -80,6 +84,10 @@ namespace Code.UI
                 GUILayout.EndHorizontal();
 
                 GUILayout.Space(4f);
+                if (actor == null)
+                {
+                    GUILayout.Label("先点选一个单位（点它打开单位面板）再按 F9；选中后这里会列出 156 条本命技。");
+                }
                 _scroll = GUILayout.BeginScrollView(_scroll);
                 var list = PrototypeSkillTable.ByCategory(_cat);
                 for (int i = 0; i < list.Count; i++)
@@ -109,11 +117,6 @@ namespace Code.UI
                     GUILayout.EndHorizontal();
                 }
                 GUILayout.EndScrollView();
-
-                GUILayout.Space(2f);
-                GUI.color = new Color(0.7f, 0.7f, 0.75f);
-                GUILayout.Label(FirstPersonCompat.Describe(actor), GUILayout.Height(18f));
-                GUI.color = Color.white;
 
                 GUI.DragWindow(new Rect(0f, 0f, _rect.width, 22f));
             }
