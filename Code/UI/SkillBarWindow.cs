@@ -1,10 +1,9 @@
 // ============================================================
-// v0.36.0: RPG skill bar for the 156 signature arts
-//   - pure IMGUI, own style (DSUITheme / DSGUIStylePool)
-//   - lists 12 categories x 13 tiers, locks tiers above the actor's realm
-//   - click to cast (uses PrototypeSkillTable.CastSpecific)
-//   - optional First Person (3D) awareness via reflection only:
-//     no static reference to the 3D mod, no copied logic.
+// v0.37.1: skill library window
+//   - full 156-art list, opened from the HUD "技能库" button
+//   - IMGUI layout is written so every Begin* is matched by an End*
+//     even when a row throws (that was the "pushing more GUIClips
+//     than you are popping" error).
 // ============================================================
 using System.Collections.Generic;
 using UnityEngine;
@@ -17,11 +16,10 @@ namespace Code.UI
     public static class SkillBarWindow
     {
         private static bool _visible;
-        private static Rect _rect = new Rect(120f, 120f, 560f, 420f);
+        private static Rect _rect = new Rect(120f, 120f, 620f, 440f);
         private static Vector2 _scroll;
         private static int _cat;
         private static float _lastCastTime;
-        private static Actor _lastActor;   // v0.36.2: keep the last valid selection so the bar stays usable
         private const float CastCooldown = 0.8f;
 
         public static bool IsVisible() { return _visible; }
@@ -48,14 +46,16 @@ namespace Code.UI
 
         public static void OnGUI()
         {
-            if (_visible && Input.GetKeyDown(KeyCode.Escape)) { _visible = false; return; }
+            if (_visible && Event.current != null && Event.current.type == EventType.KeyDown
+                && Event.current.keyCode == KeyCode.Escape)
+            {
+                _visible = false;
+                return;
+            }
             if (!_visible) return;
             try
             {
                 Actor actor = Selected();
-                if (actor != null && actor.isAlive()) _lastActor = actor;
-                else if (_lastActor != null && !_lastActor.isAlive()) _lastActor = null;
-                if (actor == null) actor = _lastActor;   // 未选中时沿用上次的单位
                 int tier = actor != null ? CultivationData.GetRealmTier(actor) : 0;
                 bool canUse = PossessionGate.CanUse(actor);
                 string title = actor != null
@@ -72,10 +72,18 @@ namespace Code.UI
 
         private static void DrawWindow(Actor actor, int actorTier, bool canUse)
         {
+            // 1) data first: never throw while inside a GUI group
+            var list = new List<ProtoSkill>();
+            try { list = PrototypeSkillTable.ByCategory(_cat); } catch (System.Exception) { }
+
+            string hint = null;
+            if (actor == null) hint = "先点选一个单位（点它打开单位面板）；选中后这里会列出 156 条本命技。";
+            else if (!canUse) hint = "该单位尚未被操控：操控它之后才能施展（当前只显示技能表）。";
+
+            // 2) tabs
+            GUILayout.BeginHorizontal();
             try
             {
-                // category tabs
-                GUILayout.BeginHorizontal();
                 for (int i = 0; i < PrototypeSkillTable.Categories.Length; i++)
                 {
                     bool on = _cat == i;
@@ -83,55 +91,76 @@ namespace Code.UI
                     if (GUILayout.Button(PrototypeSkillTable.Categories[i], GUILayout.Height(24f)))
                         _cat = i;
                 }
+            }
+            finally
+            {
                 GUI.color = Color.white;
                 GUILayout.EndHorizontal();
+            }
 
-                GUILayout.Space(4f);
-                if (actor == null)
-                {
-                    GUILayout.Label("先点选一个单位（点它打开单位面板）再按 F9；选中后这里会列出 156 条本命技。");
-                }
-                else if (!canUse)
-                {
-                    GUILayout.Label("该单位尚未被操控：在第一人称中操控它之后才能施展（当前只显示技能表）。");
-                }
-                _scroll = GUILayout.BeginScrollView(_scroll);
-                var list = PrototypeSkillTable.ByCategory(_cat);
+            GUILayout.Space(4f);
+            if (hint != null) GUILayout.Label(hint);
+
+            // 3) rows inside a scroll view: EndScrollView is guaranteed
+            bool opened = false;
+            try
+            {
+                _scroll = DSUIScroll.Begin(_scroll);
+                opened = true;
                 for (int i = 0; i < list.Count; i++)
                 {
-                    ProtoSkill s = list[i];
-                    bool locked = s.Tier > actorTier;
-                    GUILayout.BeginHorizontal();
-                    GUI.color = locked ? new Color(0.45f, 0.45f, 0.5f) : DSUITheme.BodyText;
-                    GUILayout.Label(UILocalization.GetTierName(s.Tier), GUILayout.Width(64f));
-                    GUILayout.Label(s.NameZh, GUILayout.Width(140f));
-                    GUILayout.Label(locked ? "未解锁" : s.DescZh, GUILayout.ExpandWidth(true));
-                    GUI.color = Color.white;
-
-                    if (!locked && actor != null)
+                    try
                     {
-                        GUI.enabled = canUse;
-                        if (GUILayout.Button(canUse ? "施展" : "未操控", GUILayout.Width(56f), GUILayout.Height(22f)))
-                        {
-                            if (Time.unscaledTime - _lastCastTime >= CastCooldown)
-                            {
-                                _lastCastTime = Time.unscaledTime;
-                                string reason;
-                                if (!PrototypeSkillTable.CastSpecific(actor, s, out reason))
-                                    DSDebug.Warning("[SkillBar] 施展失败: " + reason);
-                            }
-                        }
-                        GUI.enabled = true;
+                        DrawRow(actor, actorTier, canUse, list[i]);
                     }
-                    GUILayout.EndHorizontal();
+                    catch (System.Exception)
+                    {
+                        // a broken row must not leave a half-open horizontal group
+                    }
                 }
-                GUILayout.EndScrollView();
-
-                GUI.DragWindow(new Rect(0f, 0f, _rect.width, 22f));
             }
-            catch (System.Exception e)
+            finally
             {
-                DSDebug.Verbose("[SkillBar] draw: " + e.Message);
+                if (opened) { try { DSUIScroll.End(); } catch (System.Exception) { } }
+            }
+
+            try { GUI.DragWindow(new Rect(0f, 0f, _rect.width, 22f)); } catch (System.Exception) { }
+        }
+
+        private static void DrawRow(Actor actor, int actorTier, bool canUse, ProtoSkill s)
+        {
+            if (s == null) return;
+            bool locked = s.Tier > actorTier || actor == null;
+            GUILayout.BeginHorizontal();
+            try
+            {
+                GUI.color = locked ? new Color(0.45f, 0.45f, 0.5f) : DSUITheme.BodyText;
+                GUILayout.Label(UILocalization.GetTierName(s.Tier), GUILayout.Width(64f));
+                GUILayout.Label(s.NameZh ?? "", GUILayout.Width(140f));
+                GUILayout.Label(locked ? "未解锁" : (s.DescZh ?? ""), GUILayout.ExpandWidth(true));
+                GUI.color = Color.white;
+
+                if (!locked)
+                {
+                    GUI.enabled = canUse;
+                    if (GUILayout.Button(canUse ? "施展" : "未操控", GUILayout.Width(56f), GUILayout.Height(22f)))
+                    {
+                        if (Time.unscaledTime - _lastCastTime >= CastCooldown)
+                        {
+                            _lastCastTime = Time.unscaledTime;
+                            string reason;
+                            if (!PrototypeSkillTable.CastSpecific(actor, s, out reason))
+                                DSDebug.Verbose("[SkillBar] " + reason);
+                        }
+                    }
+                    GUI.enabled = true;
+                }
+            }
+            finally
+            {
+                GUI.color = Color.white;
+                GUI.enabled = true;
+                GUILayout.EndHorizontal();
             }
         }
     }

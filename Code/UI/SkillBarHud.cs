@@ -104,9 +104,12 @@ namespace Code.UI
                     Rect r = new Rect(x + i * (SlotSize + SlotGap), y, SlotSize, SlotSize);
                     bool has = i < _slots.Count;
                     string label = has ? (i + 1) + "\n" + Short(_slots[i]) : (i + 1).ToString();
-                    GUI.enabled = has;
-                    if (GUI.Button(r, label, slotStyle)) Cast(actor, i);
-                    GUI.enabled = true;
+                    try
+                    {
+                        GUI.enabled = has;
+                        if (GUI.Button(r, label, slotStyle)) Cast(actor, i);
+                    }
+                    finally { GUI.enabled = true; }
                 }
 
                 Rect libBtn = new Rect(x + Slots * (SlotSize + SlotGap), y, 76f, SlotSize);

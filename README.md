@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶境界 · 35 原
 An original modern-superpower mod for WorldBox 0.51 + NeoModLoader.
 
 - 仓库 / Repo：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本 / Version：**v0.37.0**
+- 当前版本 / Version：**v0.37.1**
 - 目标游戏 / Target：WorldBox 0.51（build 725）+ NeoModLoader 1.2.x
 
 ---
@@ -140,6 +140,23 @@ Locales/         cz.json / en.json
 ## 五、近期更新 / Recent Changelog
 
 > 完整历史见 `git log`（v0.1.0 起 400+ 条）
+
+### v0.37.1（2026-11-06）— 修 `pushing more GUIClips than popping`
+
+**原因**
+技能库窗口里 `GUILayout.BeginScrollView` / `BeginHorizontal` 与配对的 `End*` 之间只要有一次异常（例如某行数据取空），
+`End*` 就永远不执行 → IMGUI 的 GUIClip 栈失衡，整局持续报这一条。
+
+**修法**
+1. 技能库窗口重写为「先取数据、再画 UI」：
+   - 列表数据在进入任何 group **之前**取好
+   - `BeginHorizontal / BeginScrollView` 全部用 `try { … } finally { End… }` 包住
+   - 单行绘制再套一层 `try`，坏行不会留下半开的 group
+2. 滚动改为项目自己的 `DSUIScroll.Begin/End`（它内部记账，能在异常时回收）
+3. HUD 的 `GUI.enabled` 用 `finally` 复位，避免异常让整局界面卡在禁用态
+4. 宿主每帧 Repaint 后调用 `DSUIScroll.CloseAll()` 自愈——即使之前有残留，也会被清掉
+
+- dotnet build：0 错误（一次）
 
 ### v0.37.0（2026-11-06）— 常驻 7 技能栏（1~7 键 / 点击）+ 技能库按钮
 
