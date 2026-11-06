@@ -374,6 +374,20 @@ namespace Code.Data
             return val;
         }
         /// <summary>v0.32.3：突破到下一阶所需的深度觉醒经验（与 RealmJudge 判定同源，避免 UI 显示旧数值）</summary>
+        /// <summary>
+        /// v0.37.4: 面板用——返回"下一个有意义门槛"及其对应阶位。
+        /// 低阶本身无门槛（return 0），但玩家仍需要看到目标，所以往上看最近的里程碑。
+        /// </summary>
+        public static float NextEnlightenmentMilestone(int pNextTier, out int pMilestoneTier)
+        {
+            float d = Mathf.Clamp(Code.Core.GeneCultivationConfig.DifficultyScale, 0.5f, 3.0f);
+            if (pNextTier >= 13) { pMilestoneTier = 13; return 400000f * d; }   // 成神
+            if (pNextTier >= 12) { pMilestoneTier = 12; return 300000f * d; }
+            if (pNextTier >= 10) { pMilestoneTier = 10; return 80000f * d; }
+            pMilestoneTier = 8;
+            return 20000f * d;
+        }
+
         public static float EnlightenmentNeedFor(int pNextTier)
         {
             float d = Mathf.Clamp(Code.Core.GeneCultivationConfig.DifficultyScale, 0.5f, 3.0f);   // v0.33.0：难度直接缩放到门槛

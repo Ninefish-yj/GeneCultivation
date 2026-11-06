@@ -177,10 +177,10 @@ namespace Code.UI
                 if (tier > 0 && tier < 13)
                 {
                     float enlightExp = Data.CultivationData.GetEnlightenmentExp(actor);
-                    float enlightNeeded = Data.CultivationData.EnlightenmentNeedFor(tier + 1);   // v0.32.3：用真实突破门槛
-                    string enlightText = enlightNeeded <= 0f
-                ? string.Format("{0:F0}", enlightExp)
-                : string.Format("{0:F0} / {1:F0}", enlightExp, enlightNeeded);
+                    // v0.37.4: 低阶没有门槛时也要显示目标 —— 显示"当前 / 最近里程碑（X 阶）"
+                    int msTier;
+                    float enlightNeeded = Data.CultivationData.NextEnlightenmentMilestone(tier + 1, out msTier);
+                    string enlightText = string.Format("{0:F0} / {1:F0}（{2} 阶）", enlightExp, enlightNeeded, msTier);
                     ShowStatRow(__instance, UILocalization.Get("unit_enlightenment_exp"), enlightText,
                         null, MetaType.None, -1L, false, null, null, null, false);
                 }
