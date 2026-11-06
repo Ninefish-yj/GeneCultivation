@@ -367,7 +367,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶境界 · 35 原
 An original modern-superpower mod for WorldBox 0.51 + NeoModLoader.
 
 - 仓库 / Repo：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本 / Version：**v0.37.2**
+- 当前版本 / Version：**v0.39.6**
 - 目标游戏 / Target：WorldBox 0.51（build 725）+ NeoModLoader 1.2.x
 
 ---
@@ -418,6 +418,7 @@ An original modern-superpower mod for WorldBox 0.51 + NeoModLoader.
 - 跨存档**圣所**、神系回归池（超神陨落自动归位）
 - 维度增益空间（纳入即生效，不切地图）
 - 天劫、异象、失控指数、能量潮汐
+- **RankKing 排行榜**：1~11 阶战力年度结算，每阶第一获得「X级之王」称号
 - 虫族模组兼容：四条进化支线、换种族保留名字、虫母不换种族；
   对「重构版」虫族用**资产池兜底**（按血量分 10 档），不依赖固定 id
 
@@ -435,7 +436,7 @@ An original modern-superpower mod for WorldBox 0.51 + NeoModLoader.
 
 ## 三、配置 / Configuration
 
-游戏内：设置 → 模组配置（33 项）
+游戏内：设置 → 模组配置（34 项）
 
 | 分组 | 配置项 | 默认 |
 |---|---|---|
@@ -444,6 +445,7 @@ An original modern-superpower mod for WorldBox 0.51 + NeoModLoader.
 | 显示 | `EnableRichFx` 丰富特效模式 | 开 |
 | 显示 | `MagicCircleStrength` 法阵强度 | 1.0 |
 | 显示 | `UiFontScale` 界面字号 | 1.0 |
+| 修炼 | `DifficultyScale` 难度倍率（0.5~3.0） | 1.0 |
 | 修炼 | `CultivationRateMultiplier` 修炼速度倍率 | 3.0 |
 | 修炼 | `MortalAwakenChance` 凡人觉醒概率 | 0.01 |
 | 修炼 | `MaxAwakenedRatio` 觉醒者占比上限 | 0.1 |
@@ -1086,5 +1088,8 @@ float enlightNeeded = 500f * (tier + 1);   // 7 阶 = 4000
 - 文本为原创撰写；引用《诗经》《周易》等公有领域典故不受限
 - 不包含其它模组的文本、数值或配置
 
-### 支持作者
+### 反馈与支持
+- QQ 群：259800725
+- 邮箱：faith202400@outlook.com
+
 《超能协定》封底页展示的赞赏码为作者本人收款码，纯自愿支持，与模组功能无关。
