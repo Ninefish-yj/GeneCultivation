@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶境界 · 35 原
 An original modern-superpower mod for WorldBox 0.51 + NeoModLoader.
 
 - 仓库 / Repo：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本 / Version：**v0.36.4**
+- 当前版本 / Version：**v0.37.0**
 - 目标游戏 / Target：WorldBox 0.51（build 725）+ NeoModLoader 1.2.x
 
 ---
@@ -140,6 +140,32 @@ Locales/         cz.json / en.json
 ## 五、近期更新 / Recent Changelog
 
 > 完整历史见 `git log`（v0.1.0 起 400+ 条）
+
+### v0.37.0（2026-11-06）— 常驻 7 技能栏（1~7 键 / 点击）+ 技能库按钮
+
+**布局**
+```
+[1] [2] [3] [4] [5] [6] [7]  [技能库]
+```
+- 屏幕底部居中，**原版 `GUI.skin.button` 皮肤**（不用自定义贴图）
+- 每个格子显示「序号 + 招式短名」（只取 · 后面的部分，超 4 字截断）
+- 点格子 或 按 **1~7** 直接施法（0.75 秒共享节流）
+- 右侧 **「技能库」** 按钮打开完整 156 条列表（Esc 或再点关闭）
+
+**显示条件**
+- 只对**你操控的单位**显示（检测到第一人称模组时必须是所控单位；纯 2D 时为面板选中单位）
+- 没有可操控单位时**整条栏不出现**，不占屏幕
+
+**7 个槽位的取法**
+取该单位所属路线的本命技，按阶位过滤到「当前境界及以下」，再取**最近 7 条**。
+所以低阶只有 1~3 个格子可用，其余灰显；升阶后自动补满 7 格。
+
+**改动**
+- 新增 `Code/UI/SkillBarHud.cs`（常驻栏 + 数字键）
+- `SkillBarWindow` 降级为**技能库窗口**，F9 不再是开关（改由「技能库」按钮打开，Esc 关闭）
+- `PrototypeSkillTable.CategoryIndexOf` 公开给 HUD 用（与 AI 同源映射）
+
+- dotnet build：0 错误（一次）
 
 ### v0.36.4（2026-11-06）— 技能栏改为"操控单位才可用" + 虫族重构版适配补齐
 

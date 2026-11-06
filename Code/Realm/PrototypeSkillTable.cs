@@ -189,6 +189,9 @@ namespace Code.Realm
             return null;
         }
 
+        /// <summary>v0.37.0: public accessor for the skill HUD (same mapping as the AI uses).</summary>
+        public static int CategoryIndexOf(Actor pActor) { return CategoryIndex(pActor); }
+
         private static int CategoryIndex(Actor pActor)
         {
             try

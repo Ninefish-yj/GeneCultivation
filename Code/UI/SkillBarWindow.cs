@@ -48,6 +48,7 @@ namespace Code.UI
 
         public static void OnGUI()
         {
+            if (_visible && Input.GetKeyDown(KeyCode.Escape)) { _visible = false; return; }
             if (!_visible) return;
             try
             {
@@ -58,9 +59,9 @@ namespace Code.UI
                 int tier = actor != null ? CultivationData.GetRealmTier(actor) : 0;
                 bool canUse = PossessionGate.CanUse(actor);
                 string title = actor != null
-                    ? "本命技 · " + actor.getName() + "（" + UILocalization.GetTierName(Mathf.Max(1, tier)) + "）"
+                    ? "技能库 · " + actor.getName() + "（" + UILocalization.GetTierName(Mathf.Max(1, tier)) + "）"
                       + (PossessionGate.HasPossession() ? (canUse ? " · 操控中" : " · 未操控") : "")
-                    : "本命技 · 未选中单位";
+                    : "技能库 · 未选中单位";
                 _rect = GUI.Window(0x5C1BB4, _rect, id => DrawWindow(actor, tier, canUse), title);
             }
             catch (System.Exception e)

@@ -1,0 +1,131 @@
+// ============================================================
+// v0.37.0: persistent 7-slot skill HUD (vanilla skin)
+//   - shows only for the unit the player controls (possession gate)
+//   - slots 1..7 = the last seven arts of the actor's path up to its realm
+//   - cast by clicking a slot or pressing 1..7
+//   - a "技能库" button opens the full 156-art library window
+// ============================================================
+using System.Collections.Generic;
+using UnityEngine;
+using Code.Core;
+using Code.Data;
+using Code.Realm;
+
+namespace Code.UI
+{
+    public static class SkillBarHud
+    {
+        private static float _lastCast = -999f;
+        private const float CastCooldown = 0.75f;
+        private const int Slots = 7;
+        private const float SlotSize = 46f;
+        private const float SlotGap = 4f;
+
+        private static readonly List<ProtoSkill> _slots = new List<ProtoSkill>();
+
+        private static Actor ControlledActor()
+        {
+            try
+            {
+                var t = typeof(UnitWindow);
+                var instF = t.GetField("instance", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+                object inst = instF != null ? instF.GetValue(null) : null;
+                if (inst == null) return null;
+                var aF = t.GetField("actor", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                var a = aF != null ? aF.GetValue(inst) as Actor : null;
+                if (a == null || !a.isAlive()) return null;
+                return PossessionGate.CanUse(a) ? a : null;
+            }
+            catch (System.Exception) { return null; }
+        }
+
+        private static void RefreshSlots(Actor actor, int tier)
+        {
+            _slots.Clear();
+            if (actor == null) return;
+            try
+            {
+                int cat = PrototypeSkillTable.CategoryIndexOf(actor);
+                var all = PrototypeSkillTable.ByCategory(cat);
+                var usable = new List<ProtoSkill>();
+                for (int i = 0; i < all.Count; i++)
+                    if (all[i].Tier <= tier) usable.Add(all[i]);
+                int start = Mathf.Max(0, usable.Count - Slots);
+                for (int i = start; i < usable.Count; i++) _slots.Add(usable[i]);
+            }
+            catch (System.Exception) { }
+        }
+
+        /// <summary>Keyboard input: 1..7 cast the matching slot. Called from the UI input host.</summary>
+        public static void HandleInput()
+        {
+            Actor actor = ControlledActor();
+            if (actor == null) return;
+            if (SkillBarWindow.IsVisible()) return;   // do not steal keys while the library is open
+            for (int i = 0; i < Slots; i++)
+            {
+                if (!Input.GetKeyDown(KeyCode.Alpha1 + i)) continue;
+                Cast(actor, i);
+                break;
+            }
+        }
+
+        private static void Cast(Actor actor, int slot)
+        {
+            if (actor == null || slot < 0 || slot >= _slots.Count) return;
+            if (Time.unscaledTime - _lastCast < CastCooldown) return;
+            _lastCast = Time.unscaledTime;
+            string reason;
+            if (!PrototypeSkillTable.CastSpecific(actor, _slots[slot], out reason))
+                DSDebug.Verbose("[SkillHud] " + reason);
+        }
+
+        public static void OnGUI()
+        {
+            try
+            {
+                Actor actor = ControlledActor();
+                if (actor == null) return;
+                int tier = CultivationData.GetRealmTier(actor);
+                if (_slots.Count == 0 || _slots[_slots.Count - 1].Tier > tier) RefreshSlots(actor, tier);
+
+                float totalW = Slots * (SlotSize + SlotGap) + 84f;
+                float x = (Screen.width - totalW) * 0.5f;
+                float y = Screen.height - SlotSize - 26f;
+
+                // vanilla skin for both slots and labels
+                GUIStyle slotStyle = new GUIStyle(GUI.skin.button);
+                slotStyle.alignment = TextAnchor.MiddleCenter;
+                slotStyle.fontSize = 10;
+                slotStyle.wordWrap = true;
+
+                for (int i = 0; i < Slots; i++)
+                {
+                    Rect r = new Rect(x + i * (SlotSize + SlotGap), y, SlotSize, SlotSize);
+                    bool has = i < _slots.Count;
+                    string label = has ? (i + 1) + "\n" + Short(_slots[i]) : (i + 1).ToString();
+                    GUI.enabled = has;
+                    if (GUI.Button(r, label, slotStyle)) Cast(actor, i);
+                    GUI.enabled = true;
+                }
+
+                Rect libBtn = new Rect(x + Slots * (SlotSize + SlotGap), y, 76f, SlotSize);
+                if (GUI.Button(libBtn, "技能库", GUI.skin.button)) SkillBarWindow.Toggle();
+            }
+            catch (System.Exception e)
+            {
+                DSDebug.Verbose("[SkillHud] " + e.Message);
+            }
+        }
+
+        private static string Short(ProtoSkill s)
+        {
+            if (s == null) return "";
+            string n = string.IsNullOrEmpty(s.NameZh) ? s.NameEn : s.NameZh;
+            if (string.IsNullOrEmpty(n)) return "技";
+            int cut = n.IndexOf('·');
+            if (cut >= 0 && cut + 1 < n.Length) n = n.Substring(cut + 1);
+            return n.Length > 4 ? n.Substring(0, 4) : n;
+        }
+    }
+}
