@@ -25,14 +25,36 @@ namespace Code.Combat
             for (int i = 0; i < 13; i++)
             {
                 int tier = i + 1;
+                // v0.38.8：伤害/破坏半径不再是独立公式，而是从"演出实际画多大"反推
+                float fx = VisualRadius(tier);
                 list[i] = new TierDef
                 {
                     FxScale = 0.85f + (tier - 1) * (0.50f / 12f),
-                    DamageRadius = 1.2f + 0.45f * tier,
-                    TerrainRadius = (1.2f + 0.45f * tier) * 0.8f
+                    DamageRadius = fx * 1.35f,   // 略大于视觉环（打到环外一点点，手感不空）
+                    TerrainRadius = fx * 1.00f   // 破坏范围 = 视觉环，纹理遮罩再按 alpha 收缩
                 };
             }
             return list;
+        }
+
+        /// <summary>
+        /// v0.38.8: 一次施法的"视觉半径"（格）——与 FxComposition.Cast 的收束环终点一致：
+        ///   s = 0.8 + tier * 0.06，环终点 = 1.2 * s
+        /// 伤害/破坏都由它派生，避免"特效一小圈、判定半个屏幕"。
+        /// </summary>
+        public static float VisualRadius(int pTier)
+        {
+            int t = Mathf.Clamp(pTier, 1, 13);
+            float s = 0.8f + t * 0.06f;
+            return s * 1.2f;
+        }
+
+        /// <summary>v0.38.8: 冲击波（重击/受击）的视觉半径，用于大范围判定。</summary>
+        public static float VisualRadiusHeavy(int pTier)
+        {
+            int t = Mathf.Clamp(pTier, 1, 13);
+            float s = 0.55f + t * 0.05f;
+            return s * 1.9f;
         }
 
         public static TierDef Of(int pTier)
