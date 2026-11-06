@@ -293,8 +293,7 @@ float enlightNeeded = 500f * (tier + 1);   // 7 阶 = 4000
 
 ## 六、版权与素材 / License & Credits
 
-- 本项目自 **v0.33.0** 起采用 **GNU LGPL v3** 协议（见 `LICENSE`）
-- 历史版本（v0.32.1 及更早）按 MIT 协议发布，全文见 `LICENSE.MIT`
+- 代码以 **MIT** 协议发布（见 `LICENSE`）
 - **复用原版 UI 组件与游戏素材**（如 `KeyValueFieldStats` 属性行 prefab），不包含第三方模组的素材/代码
 - 新增贴图见 `GameResources/`（自制 / AI 生成后手工修正）
 - 特效全部运行时程序化生成（`CombatFxArt` / `CombatFxGlyphs` / `ElementTraceFx` / `PrototypeVariantArt`）
