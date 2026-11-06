@@ -5,7 +5,7 @@ WorldBox 0.51 + NeoModLoader 原创现代超能模组。**13 阶境界 · 35 原
 An original modern-superpower mod for WorldBox 0.51 + NeoModLoader.
 
 - 仓库 / Repo：https://github.com/Ninefish-yj/GeneCultivation
-- 当前版本 / Version：**v0.34.5**
+- 当前版本 / Version：**v0.35.4**
 - 目标游戏 / Target：WorldBox 0.51（build 725）+ NeoModLoader 1.2.x
 
 ---
@@ -140,6 +140,21 @@ Locales/         cz.json / en.json
 ## 五、近期更新 / Recent Changelog
 
 > 完整历史见 `git log`（v0.1.0 起 400+ 条）
+
+### v0.35.4（2026-11-06）— P2 / P4 / P5 落地
+
+| 项 | 状态 | 做法 |
+|---|---|---|
+| **P2** 按表达层级缩放 | ✅ | 新增 `GeneStatBonus`，年度结算按每个基因的表达层级重算差量并写入原版 stats；系数 0.40/0.55/0.70/0.85/1.00/1.15（0~5 层） |
+| **P4** 单属性总量上限 | ✅ | damage 30 / armor 20 / health 400 / speed 12 / intelligence 15，超出即截断 |
+| **P5** `lifesteal` 键校验 | ✅ | 反编译确认原版 `BaseStats` 无此键（只有参考模组自己的 `MartialLifestealSystem`），原写入是静默无效 → 改为折算 health |
+
+**实现要点**
+- 幂等：`ApplyAnnual` 只补「目标值 − 已应用值」的差额，不会每年叠乘
+- 死亡清理：`Forget` 挂在 `CombatAuraFx.Prune` 的死亡扫描，ID 复用不串值
+- 全部走 `SimObjectAccess.TryAddStat`，不改基因资产本身
+
+- dotnet build：0 错误（一次）
 
 ### v0.35.3（2026-11-06）— 补做 P2 / P4 / P5
 
