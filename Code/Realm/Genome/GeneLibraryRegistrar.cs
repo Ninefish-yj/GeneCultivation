@@ -201,15 +201,21 @@ namespace Code.Realm.Genome
                             bs["speed"] = val;            // 移速 +val
                             break;
                         case GeneEffectType.HealthBonus:
-                            bs["health"] = val * 10f;     // 生命 +val×10（血量基数大）
+                            bs["health"] = val * Code.Combat.GeneStats.HealthPerPoint;
                             break;
                         case GeneEffectType.DamageReduction:
-                            bs["armor"] = val * 0.5f;     // 减伤≈半护甲
+                            bs["armor"] = val * Code.Combat.GeneStats.ArmorPerReduction;
                             break;
                         case GeneEffectType.Lifesteal:
-                            bs["lifesteal"] = val * 0.01f; // 吸血 1%~5%
+                            bs["lifesteal"] = val * Code.Combat.GeneStats.LifestealPerPoint;
                             break;
-                        // SpecialAbility 不加基础属性，走模组自己的异能系统
+                        // v0.34.7：特殊能力型基因给一个**可见**的副属性，避免面板一片空白（主效果仍由模组系统提供）
+                    case GeneEffectType.SpecialAbility:
+                        float vis = Code.Combat.GeneStats.SpecialAbilityVisibleStat;
+                        if (info.Id == "gene_mech_summon") bs["intelligence"] = vis;
+                        else if (info.Id == "gene_mech_control") bs["intelligence"] = vis;
+                        else bs["health"] = vis * Code.Combat.GeneStats.HealthPerPoint;   // domain
+                        break;
                     }
                     return;
                 }
@@ -228,11 +234,13 @@ namespace Code.Realm.Genome
                         bs["damage"] = 5f;
                         break;
 
-                    // 水/木/生命/自然 → 生存向
+                    // 水/木/生命/自然/冰 → 生存向
+                    // v0.34.7：冰（gene_ess_frost）此前漏映射，导致该基因零加成
                     case "gene_ess_water":
                     case "gene_ess_wood":
                     case "gene_ess_life":
                     case "gene_ess_nature":
+                    case "gene_ess_frost":
                         bs["health"] = 50f;
                         break;
 

@@ -141,6 +141,38 @@ Locales/         cz.json / en.json
 
 > 完整历史见 `git log`（v0.1.0 起 400+ 条）
 
+### v0.34.7（2026-11-06）— 基因属性机制修补（P0/P1/P3）
+
+**P0：冰基因零加成（bug）**
+`ApplyBaseStats` 的 `switch (info.Id)` 里没有 `gene_ess_frost`，22 个本质基因中只有 21 个能拿到属性。
+已补进「生存向」分支（+50 health），现在 **22/22 全覆盖**（脚本校验通过）。
+
+**P1：系数从魔数改为集中表**
+原先散落在注册器里：
+```csharp
+bs["health"] = val * 10f;
+bs["armor"]  = val * 0.5f;
+bs["lifesteal"] = val * 0.01f;
+```
+现在集中到 `CombatBalance.cs` 的 **`Code.Combat.GeneStats`**：
+| 常量 | 值 | 含义 |
+|---|---|---|
+| `HealthPerPoint` | 10 | 1 效果点 = 10 生命（血量基数大） |
+| `ArmorPerReduction` | 0.5 | 减伤按半量折护甲 |
+| `LifestealPerPoint` | 0.01 | 1 点 = 1% 吸血 |
+| `EssenceDamage/Health/Speed/Armor/Intelligence` | 5 / 50 / 3 / 4 / 3 | 本质基因五个属性出口 |
+
+**P3：特殊能力基因不再“空面板”**
+`control / summon / domain`（`SpecialAbility`）原先不加任何 `base_stats`，玩家在面板上看不到收益。
+现在给可见副属性：`control`/`summon` → **+3 intelligence**，`domain` → **+30 health**；主效果仍由模组系统提供。
+
+**仍未做（后续）**
+- 按表达层级缩放（P2）
+- 单属性总量上限（P4）
+- `lifesteal / reflect` 键的原版有效性校验（P5）
+
+- dotnet build：0 错误（一次）
+
 ### v0.34.6（2026-11-06）— 修复远端 v0.33.3~v0.34.5 的编译中断
 
 远端那批提交（含 MIT → LGPL 切换）推上来时**编译不通过**（`origin/main` 单独构建 76 个错误），本版把它们修好并合入。

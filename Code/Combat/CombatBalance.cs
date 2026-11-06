@@ -198,4 +198,30 @@ namespace Code.Combat
             catch (System.Exception) { }
         }
     }
+
+    /// <summary>
+    /// v0.34.7：基因 base_stats 的换算系数（原先是散落在注册器里的魔数）。
+    /// 语义：机制基因的 EffectValue 是"效果点"，这里定义 1 效果点折算成多少原版属性。
+    /// </summary>
+    public static class GeneStats
+    {
+        /// <summary>生命效果点 → 原版 health（血量基数大，1 点折算 10）</summary>
+        public const float HealthPerPoint = 10f;
+        /// <summary>减伤效果点 → 原版 armor（减伤不等价护甲，按半量折算）</summary>
+        public const float ArmorPerReduction = 0.5f;
+        /// <summary>吸血效果点 → 原版 lifesteal（1 点 = 1%，即 0.01）</summary>
+        public const float LifestealPerPoint = 0.01f;
+        /// <summary>本质基因：攻击向统一加成</summary>
+        public const float EssenceDamage = 5f;
+        /// <summary>本质基因：生存向统一加成</summary>
+        public const float EssenceHealth = 50f;
+        /// <summary>本质基因：速度向统一加成</summary>
+        public const float EssenceSpeed = 3f;
+        /// <summary>本质基因：防御向统一加成</summary>
+        public const float EssenceArmor = 4f;
+        /// <summary>本质基因：特殊向统一加成</summary>
+        public const float EssenceIntelligence = 3f;
+        /// <summary>特殊能力型机制基因的可见副属性（避免面板空白）</summary>
+        public const float SpecialAbilityVisibleStat = 3f;
+    }
 }
