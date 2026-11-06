@@ -348,8 +348,41 @@ namespace Code.UI
             Color avColor = TierColorOf(realmTier);
             GUI.color = new Color(avColor.r * 0.55f, avColor.g * 0.55f, avColor.b * 0.55f, 1f);
             GUI.Box(avRect, GUIContent.none, GUI.skin.box);
-            GUI.color = rank <= 3 ? new Color(1f, 0.84f, 0.3f, 1f) : Color.white;
-            GUI.Label(avRect, rank.ToString(), DSGUIStylePool.Label(_fontSize, FontStyle.Bold, true, TextAnchor.MiddleCenter));
+            GUI.color = Color.white;
+
+            // v0.38.3: 头像块画单位真实贴图（原版观感的关键一步），失败则退化为阶位色块 + 名次
+            bool drew = false;
+            try
+            {
+                var mi = typeof(Actor).GetMethod("getSpriteToRender",
+                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                Sprite sp = mi != null ? mi.Invoke(actor, null) as Sprite : null;
+                if (sp != null && sp.texture != null)
+                {
+                    Rect tr = sp.textureRect;
+                    float tw = sp.texture.width, th = sp.texture.height;
+                    if (tw > 1f && th > 1f)
+                    {
+                        Rect uv = new Rect(tr.x / tw, tr.y / th, tr.width / tw, tr.height / th);
+                        GUI.DrawTextureWithTexCoords(new Rect(avRect.x + 1f, avRect.y + 1f, avRect.width - 2f, avRect.height - 2f),
+                            sp.texture, uv, true);
+                        drew = true;
+                    }
+                }
+            }
+            catch (System.Exception) { }
+
+            if (!drew)
+            {
+                GUI.color = rank <= 3 ? new Color(1f, 0.84f, 0.3f, 1f) : Color.white;
+                GUI.Label(avRect, rank.ToString(), DSGUIStylePool.Label(_fontSize, FontStyle.Bold, true, TextAnchor.MiddleCenter));
+                GUI.color = Color.white;
+            }
+
+            // 名次角标（原版行左侧有名次，这里叠在头像左下角）
+            GUI.color = rank <= 3 ? new Color(1f, 0.84f, 0.3f, 0.95f) : new Color(1f, 1f, 1f, 0.85f);
+            GUI.Label(new Rect(avRect.x + 1f, avRect.yMax - 13f, avRect.width - 2f, 12f), rank.ToString(),
+                DSGUIStylePool.Label(_fontSize - 2, FontStyle.Bold, true, TextAnchor.MiddleCenter));
             GUI.color = Color.white;
 
             // 2) 名字
