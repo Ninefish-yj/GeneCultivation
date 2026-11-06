@@ -366,7 +366,8 @@ float enlightNeeded = 500f * (tier + 1);   // 7 阶 = 4000
 ## 六、版权与素材 / License & Credits
 
 - 代码以 **MIT** 协议发布（见 `LICENSE`）
-- **复用原版 UI 组件与游戏素材**（如 `KeyValueFieldStats` 属性行 prefab），不包含第三方模组的素材/代码
+- **复用原版 UI 组件与游戏素材**（如 `KeyValueFieldStats` 属性行 prefab），未直接复制第三方模组的代码或素材
+- 战斗演出设计思路参考了公开的模组实践，均为自行重写实现
 - 新增贴图见 `GameResources/`（自制 / AI 生成后手工修正）
 - 特效全部运行时程序化生成（`CombatFxArt` / `CombatFxGlyphs` / `ElementTraceFx` / `PrototypeVariantArt`）
 - 文本为原创撰写；引用《诗经》《周易》等公有领域典故不受限
