@@ -301,7 +301,11 @@ namespace Code.Combat.Fx
             var dead = new List<Actor>();
             foreach (var k in _attached.Keys)
                 if (k == null || !k.isAlive()) dead.Add(k);
-            for (int i = 0; i < dead.Count; i++) _attached.Remove(dead[i]);
+            for (int i = 0; i < dead.Count; i++)
+            {
+                try { Code.Realm.Genome.GeneStatBonus.Forget(dead[i]); } catch (System.Exception) { }   // v0.35.3：清掉基因属性记录
+                _attached.Remove(dead[i]);
+            }
         }
     }
 }

@@ -617,6 +617,8 @@ namespace Code.Core
 
                 // 步骤4：深度觉醒经验积累
                 EnergyTurbulenceCalculator.SettleEnlightenment(actor);
+            // v0.35.3 (P2/P4)：按表达层级重算基因属性差 + 单属性上限
+            try { Code.Realm.Genome.GeneStatBonus.ApplyAnnual(actor); } catch (System.Exception) { }
 
                 // 步骤4.5：能力掌控度提升（现代超能体系，替代印记系统）
                 //  掌控度通过年度修炼自动提升，达到100才能突破

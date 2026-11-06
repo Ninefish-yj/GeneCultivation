@@ -207,7 +207,9 @@ namespace Code.Realm.Genome
                             bs["armor"] = val * Code.Combat.GeneStats.ArmorPerReduction;
                             break;
                         case GeneEffectType.Lifesteal:
-                            bs["lifesteal"] = val * Code.Combat.GeneStats.LifestealPerPoint;
+                            // v0.35.3 (P5): vanilla has no "lifesteal" stat key, the write was a no-op.
+                        // Fold it into health so the gene is visible in the unit panel and actually applies.
+                        bs["health"] = val * Code.Combat.GeneStats.HealthPerPoint * 0.5f;
                             break;
                         // v0.34.7：特殊能力型基因给一个**可见**的副属性，避免面板一片空白（主效果仍由模组系统提供）
                     case GeneEffectType.SpecialAbility:
