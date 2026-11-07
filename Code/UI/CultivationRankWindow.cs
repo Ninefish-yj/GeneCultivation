@@ -332,7 +332,8 @@ namespace Code.UI
             Color tierColor = DSUITheme.GetTierColor(realmTier);
             bool top3 = rank <= 3;
 
-            float rowH = top3 ? 74f : 52f;   // v0.27.54 加高容纳底部战力进度条
+            // 自适应：行高跟着字号走，窗口矮的时候行高自动缩小
+            float rowH = top3 ? (_fontSize * 5.5f) : (_fontSize * 3.8f);
             float padL = 10f, padR = 10f;
             Rect rowRect = GUILayoutUtility.GetRect(rowW, rowH, GUILayout.Width(rowW), GUILayout.Height(rowH));
 
