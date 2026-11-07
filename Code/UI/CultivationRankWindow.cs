@@ -79,10 +79,18 @@ namespace Code.UI
             // 标题栏
             GUIStyle titleStyle = DSGUIStylePool.Label(15, FontStyle.Bold);
             string title = UILocalization.Get("rank_window_title");
-            float titleTextH = Code.UI.DSUIText.Height(title, titleStyle, _windowRect.width - 60f);
+
+            // 自适应：先算关闭按钮位置，标题文字宽度 = 关闭按钮左边界 - 左边距 - 间距
+            float closeBtnW = Mathf.Max(38f, 28f - 4f);   // 关闭按钮宽度（和下面 closeRect 一致）
+            float titleLeftPad = 12f;                       // 标题左边距
+            float titleRightGap = 8f;                        // 标题和关闭按钮的间距
+            float titleAvailW = _windowRect.width - closeBtnW - titleLeftPad - titleRightGap;
+
+            float titleTextH = Code.UI.DSUIText.Height(title, titleStyle, titleAvailW);
             float titleBarH = Mathf.Max(28f, titleTextH + 12f);
             Rect titleRect = new Rect(_windowRect.x, _windowRect.y, _windowRect.width, titleBarH);
-            Rect closeRect = new Rect(_windowRect.xMax - Mathf.Max(40f, titleBarH + 12f), _windowRect.y + 1f, Mathf.Max(38f, titleBarH - 4f), titleBarH - 2f);
+            closeBtnW = Mathf.Max(38f, titleBarH - 4f);    // 关闭按钮宽度（和 titleBarH 联动）
+            Rect closeRect = new Rect(_windowRect.xMax - Mathf.Max(40f, titleBarH + 12f), _windowRect.y + 1f, closeBtnW, titleBarH - 2f);
 
             if (current != null && current.type == EventType.MouseDrag && _isDragging)
             {
@@ -125,7 +133,8 @@ namespace Code.UI
             GUI.color = Color.white;
 
             GUI.color = new Color(0.98f, 0.84f, 0.39f, 1f);   // v0.27.55 标题金色（世界盒子风）
-            Code.UI.DSUIText.Draw(new Rect(titleRect.x + 12f, titleRect.y + 6f, titleRect.width - 80f, titleTextH), title, titleStyle);
+            float titleDrawW = closeRect.x - (titleRect.x + titleLeftPad) - titleRightGap;
+            Code.UI.DSUIText.Draw(new Rect(titleRect.x + titleLeftPad, titleRect.y + 6f, titleDrawW, titleTextH), title, titleStyle);
             GUI.color = Color.white;
             GUI.color = new Color(0.9f, 0.3f, 0.3f);
             if (GUI.Button(closeRect, "×", DSGUIStylePool.Button(18, FontStyle.Bold)))
