@@ -344,11 +344,11 @@ namespace Code.UI
                     : DSUITheme.CardBg;
             DrawRoundRect(rowRect, top3 ? 10f : 7f, fill, border, top3 ? 2f : 1f);
 
-            // ===== 第一行：名次圆徽章 + 名字（第1名戴皇冠）+ 右侧数值徽章 =====
+            // ===== 第一行：名次徽章/单位头像 + 名字（第1名戴皇冠）+ 右侧数值徽章 =====
             float badgeSize = top3 ? 42f : 26f;
             float y1 = rowRect.y + (top3 ? 6f : 5f);
             Rect badgeRect = new Rect(rowRect.x + padL, y1, badgeSize, badgeSize);
-            DrawRankBadge(badgeRect, rank, top3);
+            DrawRankBadge(badgeRect, rank, top3, actor);
 
             float textX = badgeRect.xMax + (top3 ? 10f : 8f);
             float metricW = top3 ? 120f : 100f;
@@ -465,8 +465,47 @@ namespace Code.UI
         }
 
         /// <summary>v0.27.51：圆形名次徽章（金/银/铜专属彩徽 + 黑色描边 + 高光），4~10 名灰色小圆徽</summary>
-        private void DrawRankBadge(Rect badgeRect, int rank, bool top3)
+        private void DrawRankBadge(Rect badgeRect, int rank, bool top3, Actor actor)
         {
+            // 前三名：画单位头像 + 金/银/铜描边
+            if (top3 && actor != null && actor.asset != null)
+            {
+                Color borderColor = rank switch
+                {
+                    1 => new Color(0.86f, 0.66f, 0.16f, 1f),   // 金
+                    2 => new Color(0.70f, 0.72f, 0.78f, 1f),   // 银
+                    3 => new Color(0.72f, 0.50f, 0.32f, 1f),   // 铜
+                    _ => Color.gray,
+                };
+
+                // 外描边圆
+                DrawCircle(badgeRect, borderColor);
+                // 内头像圆
+                Rect inner = new Rect(badgeRect.x + 2f, badgeRect.y + 2f, badgeRect.width - 4f, badgeRect.height - 4f);
+                DrawCircle(inner, new Color(0.2f, 0.2f, 0.25f, 1f));
+
+                // 画单位头像（Sprite → Texture）
+                try
+                {
+                    Sprite icon = actor.asset.getSpriteIcon();
+                    if (icon != null && icon.texture != null)
+                    {
+                        // 裁剪成圆形显示
+                        GUI.DrawTextureWithTexCoords(inner, icon.texture, new Rect(0, 0, 1, 1));
+                    }
+                }
+                catch { }
+
+                // 顶部弧形高光
+                float hw = badgeRect.width * 0.56f;
+                Rect gloss = new Rect(badgeRect.x + (badgeRect.width - hw) / 2f, badgeRect.y + 3f, hw, badgeRect.height * 0.28f);
+                GUI.color = new Color(1f, 1f, 1f, 0.28f);
+                GUI.DrawTexture(gloss, CircleTexture);
+                GUI.color = Color.white;
+                return;
+            }
+
+            // 普通行：画数字徽章
             Color c = rank switch
             {
                 1 => new Color(0.86f, 0.66f, 0.16f, 1f),
@@ -476,17 +515,8 @@ namespace Code.UI
             };
             // 外黑描边 + 内彩底（圆）
             DrawCircle(badgeRect, new Color(0f, 0f, 0f, 0.45f));
-            Rect inner = new Rect(badgeRect.x + 2f, badgeRect.y + 2f, badgeRect.width - 4f, badgeRect.height - 4f);
-            DrawCircle(inner, c);
-            // 顶部弧形高光（参考图徽章立体感）
-            if (top3)
-            {
-                float hw = badgeRect.width * 0.56f;
-                Rect gloss = new Rect(badgeRect.x + (badgeRect.width - hw) / 2f, badgeRect.y + 3f, hw, badgeRect.height * 0.28f);
-                GUI.color = new Color(1f, 1f, 1f, 0.28f);
-                GUI.DrawTexture(gloss, CircleTexture);
-                GUI.color = Color.white;
-            }
+            Rect inner2 = new Rect(badgeRect.x + 2f, badgeRect.y + 2f, badgeRect.width - 4f, badgeRect.height - 4f);
+            DrawCircle(inner2, c);
             GUIStyle bs = DSGUIStylePool.Label(top3 ? _fontSize + 1 : _fontSize - 1, FontStyle.Bold, true, TextAnchor.MiddleCenter);
             GUI.color = new Color(1f, 0.99f, 0.94f, 1f);
             GUI.Label(badgeRect, "#" + rank, bs);

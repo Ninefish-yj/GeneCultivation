@@ -1182,58 +1182,22 @@ namespace Code.Realm
                 return false;
             }
 
-            //  条件6：基因染色体突破条件（不同基因染色体有不同的突破要求）
-            // 专精者（只掌握2个以下基因）可以豁免此条件
-            var unlockedElems = CultivationData.GetUnlockedElements(actor);
-            bool isSpecialist = unlockedElems != null && unlockedElems.Count <= 2;
-            if (!isSpecialist && nextTier >= 6 && unlockedElems != null && unlockedElems.Count > 0)
-            {
-                // 获取主要基因染色体（从已解锁基因中选择出现最多的染色体）
-                int[] groupCount = new int[8];
-                foreach (string eid in unlockedElems)
-                {
-                    var elem = ElementDef.GetById(eid);
-                    if (elem != null) groupCount[elem.Group]++;
-                }
-                int dominantGroup = 0, maxCount = 0;
-                for (int i = 0; i < 8; i++)
-                {
-                    if (groupCount[i] > maxCount) { maxCount = groupCount[i]; dominantGroup = i; }
-                }
+            //  条件6：本质+机制基因分布要求（新基因组系统核心）
+            // 基因是随机挂载的，正规突破要求本质和机制都要有足够数量（不能偏科）
+            int essenceCount = Code.Realm.Genome.GenomeEffects.GetGroupGeneCount(actor, 0, 0);   // 本质基因数量
+            int mechanismCount = Code.Realm.Genome.GenomeEffects.GetGroupGeneCount(actor, 1, 0); // 机制基因数量
 
-                // 按主要基因染色体判断突破条件
-                switch (dominantGroup)
-                {
-                    case 0: // 力量染色体：需要年龄达标（力量积累）
-                        if (actor.getAge() < nextTier * 10f) return false;
-                        break;
-                    case 1: // 敏捷染色体：需要连续修炼年数达标
-                        if (CultivationData.GetGeneContinuousYears(actor) < nextTier * 5f) return false;
-                        break;
-                    case 2: // 体质染色体：需要能量上限达标
-                        if (CultivationData.GetEnergy(actor) < nextTier * 1000f) return false;
-                        break;
-                    case 3: // 智力染色体：需要击杀数达标
-                        if (CultivationData.GetGeneCombatKills(actor) < nextTier * 3f) return false;
-                        break;
-                    case 4: // 感知染色体：需要低失控年数达标
-                        if (CultivationData.GetGeneLowCorrYears(actor) < nextTier * 3f) return false;
-                        break;
-                    case 5: // 意志染色体：需要战斗防御次数达标（意志磨砺）
-                        if (CultivationData.GetGeneCombatDefense(actor) < nextTier * 5f) return false;
-                        break;
-                    case 6: // 超能染色体：需要基因掌握数量达标
-                        if (unlockedElems == null || unlockedElems.Count < nextTier / 2) return false;
-                        break;
-                    case 7: // 潜能染色体：需要深度觉醒经验达标（潜能领悟）
-                        if (CultivationData.GetEnlightenmentExp(actor) < nextTier * 50f) return false;
-                        break;
-                }
-            }
+            int requiredEssence = 0;
+            int requiredMechanism = 0;
+            if (nextTier >= 7) { requiredEssence = 2; requiredMechanism = 1; }
+            if (nextTier >= 8) { requiredEssence = 3; requiredMechanism = 2; }
+            if (nextTier >= 9) { requiredEssence = 4; requiredMechanism = 3; }
+            if (nextTier >= 10) { requiredEssence = 5; requiredMechanism = 4; }
+            if (nextTier >= 11) { requiredEssence = 7; requiredMechanism = 5; }
+            if (nextTier >= 12) { requiredEssence = 10; requiredMechanism = 7; }
+            if (nextTier >= 13) { requiredEssence = 15; requiredMechanism = 10; }
 
-            // 条件7：基因表达突破条件（完全重构）
-            // 低境界关注单个基因表达层级，中境界关注染色体整体表达，高境界关注多染色体协同表达
-            if (!GeneBreakthroughSystem.CheckGeneBreakthroughCondition(actor, nextTier))
+            if (essenceCount < requiredEssence || mechanismCount < requiredMechanism)
             {
                 failReason = BreakthroughResult.Fail_GeneGraph;
                 return false;

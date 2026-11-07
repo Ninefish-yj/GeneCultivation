@@ -28,10 +28,19 @@ namespace Code.Core
         private static FieldInfo _statsField;
         private static bool _fieldsInitialized;
 
+        [HarmonyPrefix]
+        public static void Prefix(Actor __instance, ref bool __state)
+        {
+            // 记录这次 updateStats 是不是真正重建了 stats
+            // 如果 stats 不是 dirty 的，原方法会直接 return，Postfix 就不应该再应用加成
+            __state = __instance != null && __instance.isStatsDirty();
+        }
+
         [HarmonyPostfix]
-        public static void Postfix(Actor __instance)
+        public static void Postfix(Actor __instance, bool __state)
         {
             if (__instance == null) return;
+            if (!__state) return;   // stats 不是 dirty 的，原方法直接 return 了，不应用加成
             try { ApplyAttributes(__instance); }
             catch (System.Exception dsEx) { DSDebug.Verbose("[基因能量属性加成器] updateStats 后应用失败: " + dsEx.Message); }
         }
