@@ -436,8 +436,10 @@ namespace Code.UI
             // v0.39.2：名字过长就截断，整行不换行（之前会折成 2~3 行、与下一行重叠）
             string rawName = actor.getName() ?? "?";
             if (rawName.Length > 14) rawName = rawName.Substring(0, 14) + "..";
-            string rich = "<color=#ebe0cc>" + rawName + "</color>  "
-                        + "<color=#" + ColorUtility.ToHtmlStringRGB(rankColor) + ">" + tierName + "</color>"
+            // v0.39.7：如果名字里已经包含了阶位（比如"佟草-F级"），就不重复加阶位显示
+            bool nameHasTier = rawName.Contains(tierName);
+            string tierPart = nameHasTier ? "" : "  <color=#" + ColorUtility.ToHtmlStringRGB(rankColor) + ">" + tierName + "</color>";
+            string rich = "<color=#ebe0cc>" + rawName + "</color>" + tierPart
                         + (string.IsNullOrEmpty(catName) ? "" : "  <color=#9a8a6e>" + catName + "</color>");
             Rect infoRect = new Rect(rowRect.x + 58f * _rowScale, rowRect.y, rowW - 58f * _rowScale - 74f * _rowScale, cardH);
             GUI.color = Color.white;
@@ -502,12 +504,9 @@ namespace Code.UI
 
         private static List<long> GetActiveIds()
         {
-            var field = typeof(AnnualTickManager).GetField("_activeCultivatorIds",
-                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
-            var cached = field != null ? field.GetValue(null) as List<long> : null;
-            if (cached != null && cached.Count > 0) return cached;
-
-            // v0.38.5: 年度缓存还没跑（新档/刚开）时，直接扫一遍世界，避免空榜
+            // v0.39.7：不再用 AnnualTickManager 缓存，每次打开都重新扫世界
+            // 原因：缓存是增量轮转更新的（约1秒一圈），刚打开时可能还是旧的
+            //       排行榜不是每帧都开的，扫一遍世界（最多400个单位）性能影响很小
             var result = new List<long>();
             try
             {
