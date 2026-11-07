@@ -40,7 +40,7 @@ namespace Code.UI
         private static Texture2D _crownTex;
         public static Texture2D CrownTexture => _crownTex ?? (_crownTex = MakeCrown());
 
-        private const float MIN_WINDOW_W = 360f;
+        private const float MIN_WINDOW_W = 420f;
         private const float MIN_WINDOW_H = 320f;
 
         public static bool IsVisible() => Instance._visible;
@@ -360,9 +360,17 @@ namespace Code.UI
             DrawRankBadge(badgeRect, rank, top3, actor);
 
             float textX = badgeRect.xMax + (top3 ? 10f : 8f);
+            // 自适应：数值徽章宽度按窗口宽度比例算，优先保证名字区域至少有 80px
+            float nameMinW = 80f;
             float metricW = top3 ? 120f : 100f;
             float textW = rowW - padL - padR - badgeSize - 8f - metricW;
-            if (textW < 60f) textW = 60f;
+            if (textW < nameMinW)
+            {
+                // 名字区域不够，压缩数值徽章
+                metricW = rowW - padL - padR - badgeSize - 8f - nameMinW;
+                textW = nameMinW;
+                if (metricW < 50f) metricW = 50f;   // 徽章最小 50px
+            }
             GUIStyle nameStyle = DSGUIStylePool.Label(top3 ? _fontSize + 1 : _fontSize, FontStyle.Bold);
             GUI.color = selected ? DSUITheme.AccentGold : (top3 ? new Color(1f, 0.97f, 0.88f, 1f) : DSUITheme.BodyText);
             GUI.Label(new Rect(textX, y1 - 2f, textW, 22f), actor.getName(), nameStyle);
