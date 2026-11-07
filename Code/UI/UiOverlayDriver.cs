@@ -15,6 +15,7 @@ namespace Code.UI
         {
             try { SkillBarHud.OnGUI(); } catch (System.Exception) { }
             try { SkillBarWindow.OnGUI(); } catch (System.Exception) { }
+            try { Code.Realm.ActiveSkills.ActiveSkillBarHud.OnGUI(); } catch (System.Exception) { }
         }
     }
 }

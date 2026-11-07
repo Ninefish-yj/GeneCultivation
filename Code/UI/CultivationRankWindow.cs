@@ -125,7 +125,7 @@ namespace Code.UI
             GUI.color = Color.white;
 
             GUI.color = new Color(0.98f, 0.84f, 0.39f, 1f);   // v0.27.55 标题金色（世界盒子风）
-            Code.UI.DSUIText.Draw(new Rect(titleRect.x + 12f, titleRect.y + 6f, titleRect.width - 60f, titleTextH), title, titleStyle);
+            Code.UI.DSUIText.Draw(new Rect(titleRect.x + 12f, titleRect.y + 6f, titleRect.width - 80f, titleTextH), title, titleStyle);
             GUI.color = Color.white;
             GUI.color = new Color(0.9f, 0.3f, 0.3f);
             if (GUI.Button(closeRect, "×", DSGUIStylePool.Button(18, FontStyle.Bold)))
