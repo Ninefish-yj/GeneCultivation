@@ -23,6 +23,9 @@ namespace Code.UI
 
         private static readonly List<ProtoSkill> _slots = new List<ProtoSkill>();
 
+        // v0.39.7: 修复手机闪退——slotStyle 从每帧 new 改成静态缓存（GC 压力大导致 OOM）
+        private static GUIStyle _slotStyle;
+
         private static Actor ControlledActor()
         {
             try
@@ -93,11 +96,14 @@ namespace Code.UI
                 float x = (Screen.width - totalW) * 0.5f;
                 float y = Screen.height - SlotSize - 26f;
 
-                // vanilla skin for both slots and labels
-                GUIStyle slotStyle = new GUIStyle(GUI.skin.button);
-                slotStyle.alignment = TextAnchor.MiddleCenter;
-                slotStyle.fontSize = 10;
-                slotStyle.wordWrap = true;
+                // v0.39.7: 静态缓存，不再每帧 new（修复手机闪退）
+                if (_slotStyle == null)
+                {
+                    _slotStyle = new GUIStyle(GUI.skin.button);
+                    _slotStyle.alignment = TextAnchor.MiddleCenter;
+                    _slotStyle.fontSize = 10;
+                    _slotStyle.wordWrap = true;
+                }
 
                 for (int i = 0; i < Slots; i++)
                 {
@@ -107,7 +113,7 @@ namespace Code.UI
                     try
                     {
                         GUI.enabled = has;
-                        if (GUI.Button(r, label, slotStyle)) Cast(actor, i);
+                        if (GUI.Button(r, label, _slotStyle)) Cast(actor, i);
                     }
                     finally { GUI.enabled = true; }
                 }
