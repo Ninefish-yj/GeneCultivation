@@ -92,7 +92,7 @@ namespace Code.Realm.ActiveSkills
                 ActiveSkillType.DeathSentence,
                 "死亡宣判",
                 "对低血量目标（<30%）直接斩杀，高血量造成1.5倍伤害",
-                new[] { PrototypeTag.Death, PrototypeTag.Execute },
+                new[] { PrototypeTag.Curse, PrototypeTag.Poison },
                 120f,  // 冷却120秒
                 100f,  // 能量消耗100
                 5.0f   // 斩杀线：30%血量
