@@ -161,17 +161,13 @@ namespace Code.Realm.ActiveSkills
             var result = new List<ActiveSkillType>();
             if (actor == null) return result;
 
-            // 获取单位已掌握的标签
-            var ownedTags = GetOwnedTags(actor);
+            // 框架版：只要境界够就显示所有技能（后面再改回标签解锁）
+            int tier = CultivationData.GetRealmTier(actor);
+            if (tier < 8) return result;
 
             foreach (var kv in _defs)
             {
-                bool allOwned = true;
-                foreach (var tag in kv.Value.RequiredTags)
-                {
-                    if (!ownedTags.Contains(tag)) { allOwned = false; break; }
-                }
-                if (allOwned) result.Add(kv.Key);
+                result.Add(kv.Key);
             }
 
             return result;
