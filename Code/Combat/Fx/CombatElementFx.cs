@@ -89,7 +89,7 @@ namespace Code.Combat.Fx
 
         // ------------------------------------------------------------ 图元映射
 
-        /// <summary>命中主图元（v0.39.33 线描风：冰/雷/血为线描雪花/锯齿/血花，火为保形火苗+亮芯）</summary>
+        /// <summary>命中主图元（v0.39.34：14 系齐全）</summary>
         private static Sprite HitArt(string element)
         {
             switch (element)
@@ -99,6 +99,15 @@ namespace Code.Combat.Fx
                 case "thunder": return CombatFxArt.HitBolt;
                 case "blood": return CombatFxArt.HitBloodSplash;
                 case "dark": return CombatFxArt.HitMist;
+                case "water": return CombatFxArt.HitWave;
+                case "wind": return CombatFxArt.HitWindEdge;
+                case "earth": return CombatFxArt.HitRock;
+                case "metal": return CombatFxArt.HitMetalEdge;
+                case "wood": return CombatFxArt.HitVine;
+                case "light": return CombatFxArt.HitHolyRay;
+                case "space": return CombatFxArt.HitVoid;
+                case "spirit": return CombatFxArt.HitSoul;
+                case "machine": return CombatFxArt.HitGear;
                 default: return null;
             }
         }

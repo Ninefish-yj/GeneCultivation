@@ -152,6 +152,26 @@ namespace Code.Combat.Fx
         /// <summary>战斗暗雾（半透明填充噪声团）。</summary>
         internal static Sprite HitMist;
 
+        // ---- v0.39.34 补齐 9 系命中图元（14 系全配齐）----
+        /// <summary>水（三层波纹 + 中心水滴）。</summary>
+        internal static Sprite HitWave;
+        /// <summary>风（三条斜风刃）。</summary>
+        internal static Sprite HitWindEdge;
+        /// <summary>土（菱形碎岩 + 碎石）。</summary>
+        internal static Sprite HitRock;
+        /// <summary>金（交叉斩刃）。</summary>
+        internal static Sprite HitMetalEdge;
+        /// <summary>木（两条缠绕藤蔓）。</summary>
+        internal static Sprite HitVine;
+        /// <summary>光（八向放射光芒）。</summary>
+        internal static Sprite HitHolyRay;
+        /// <summary>空间（向内旋的漩涡）。</summary>
+        internal static Sprite HitVoid;
+        /// <summary>灵（魂火 + 飘带）。</summary>
+        internal static Sprite HitSoul;
+        /// <summary>机械（齿轮：内圈 + 8 齿 + 轴心）。</summary>
+        internal static Sprite HitGear;
+
         // ---- v0.27.60 漫画动漫特效图元库·第二批（日漫式元素/受击/高速/重击/碎裂/光束）----
         /// <summary>漫画火焰（多层锯齿焰舌 + 内芯高光，燃烧/火系爆发）。</summary>
         internal static Sprite MangaFlame;
@@ -254,6 +274,17 @@ namespace Code.Combat.Fx
                 HitBolt = Make(128, 64, (x, y) => HitBoltAt(x, y, 128, 64, 13));
                 HitBloodSplash = Make(96, 96, (x, y) => HitBloodSplashAt(x, y, 96, 96, 17));
                 HitMist = Make(128, 128, (x, y) => HitMistAt(x, y, 128, 128, 19));
+
+                // v0.39.34：补齐 9 系
+                HitWave = Make(96, 96, (x, y) => HitWaveAt(x, y, 96, 96, 23));
+                HitWindEdge = Make(96, 96, (x, y) => HitWindEdgeAt(x, y, 96, 96, 29));
+                HitRock = Make(96, 96, (x, y) => HitRockAt(x, y, 96, 96, 31));
+                HitMetalEdge = Make(96, 96, (x, y) => HitMetalEdgeAt(x, y, 96, 96, 37));
+                HitVine = Make(96, 96, (x, y) => HitVineAt(x, y, 96, 96, 41));
+                HitHolyRay = Make(96, 96, (x, y) => HitHolyRayAt(x, y, 96, 96, 43));
+                HitVoid = Make(96, 96, (x, y) => HitVoidAt(x, y, 96, 96, 47));
+                HitSoul = Make(96, 96, (x, y) => HitSoulAt(x, y, 96, 96, 53));
+                HitGear = Make(96, 96, (x, y) => HitGearAt(x, y, 96, 96, 59));
 
                 HitStars = new[]
                 {
@@ -789,6 +820,221 @@ namespace Code.Combat.Fx
             float circle = Mathf.Clamp01(1f - r);
             float noise = Fbm(x * 0.12f + seed, y * 0.12f, 4);
             return Mathf.Clamp01(circle * (0.35f + 1.4f * noise) * 0.85f);
+        }
+
+        // ------------------------------------------------ v0.39.34 其余 9 系命中图元 --
+
+        /// <summary>水：三层同心波纹 + 中心水滴。</summary>
+        private static float HitWaveAt(int x, int y, int w, int h, int seed)
+        {
+            float cx = w * 0.5f, cy = h * 0.5f;
+            float px = x + 0.5f, py = y + 0.5f;
+            float a = 0f;
+
+            for (int ring = 0; ring < 3; ring++)
+            {
+                float r = w * (0.15f + ring * 0.12f);
+                int segs = 16;
+                for (int i = 0; i < segs; i++)
+                {
+                    float a1 = i * Mathf.PI * 2f / segs;
+                    float a2 = (i + 1) * Mathf.PI * 2f / segs;
+                    a = Mathf.Max(a, SegGlow(px, py,
+                        cx + Mathf.Cos(a1) * r, cy + Mathf.Sin(a1) * r,
+                        cx + Mathf.Cos(a2) * r, cy + Mathf.Sin(a2) * r, 1.8f));
+                }
+            }
+
+            // 中心水滴：两段斜线收成小三角
+            a = Mathf.Max(a, SegGlow(px, py, cx, cy - w * 0.08f, cx - w * 0.06f, cy + w * 0.04f, 1.5f));
+            a = Mathf.Max(a, SegGlow(px, py, cx, cy - w * 0.08f, cx + w * 0.06f, cy + w * 0.04f, 1.5f));
+            return Mathf.Clamp01(a);
+        }
+
+        /// <summary>风：三条斜风刃（长度递减）。</summary>
+        private static float HitWindEdgeAt(int x, int y, int w, int h, int seed)
+        {
+            float px = x + 0.5f, py = y + 0.5f;
+            float a = 0f;
+            a = Mathf.Max(a, SegGlow(px, py, w * 0.15f, h * 0.70f, w * 0.85f, h * 0.30f, 2.5f));
+            a = Mathf.Max(a, SegGlow(px, py, w * 0.20f, h * 0.55f, w * 0.75f, h * 0.25f, 2.0f));
+            a = Mathf.Max(a, SegGlow(px, py, w * 0.25f, h * 0.40f, w * 0.65f, h * 0.20f, 1.5f));
+            return Mathf.Clamp01(a);
+        }
+
+        /// <summary>土：菱形碎岩 + 两块碎石。</summary>
+        private static float HitRockAt(int x, int y, int w, int h, int seed)
+        {
+            float cx = w * 0.5f, cy = h * 0.5f;
+            float px = x + 0.5f, py = y + 0.5f;
+            float R = w * 0.3f;
+            float a = 0f;
+
+            a = Mathf.Max(a, SegGlow(px, py, cx, cy - R, cx + R, cy, 2.8f));
+            a = Mathf.Max(a, SegGlow(px, py, cx + R, cy, cx, cy + R, 2.8f));
+            a = Mathf.Max(a, SegGlow(px, py, cx, cy + R, cx - R, cy, 2.8f));
+            a = Mathf.Max(a, SegGlow(px, py, cx - R, cy, cx, cy - R, 2.8f));
+
+            // 碎石：十字小点
+            float sx1 = cx + w * 0.35f, sy1 = cy - h * 0.30f;
+            a = Mathf.Max(a, SegGlow(px, py, sx1 - 4f, sy1, sx1 + 4f, sy1, 1.5f));
+            a = Mathf.Max(a, SegGlow(px, py, sx1, sy1 - 4f, sx1, sy1 + 4f, 1.5f));
+
+            float sx2 = cx - w * 0.30f, sy2 = cy + h * 0.35f;
+            a = Mathf.Max(a, SegGlow(px, py, sx2 - 3f, sy2, sx2 + 3f, sy2, 1.2f));
+            a = Mathf.Max(a, SegGlow(px, py, sx2, sy2 - 3f, sx2, sy2 + 3f, 1.2f));
+
+            return Mathf.Clamp01(a);
+        }
+
+        /// <summary>金：一道长斩刃 + 一道短副刃。</summary>
+        private static float HitMetalEdgeAt(int x, int y, int w, int h, int seed)
+        {
+            float px = x + 0.5f, py = y + 0.5f;
+            float a = 0f;
+            a = Mathf.Max(a, SegGlow(px, py, w * 0.15f, h * 0.80f, w * 0.85f, h * 0.20f, 3.0f));
+            a = Mathf.Max(a, SegGlow(px, py, w * 0.70f, h * 0.70f, w * 0.90f, h * 0.40f, 2.0f));
+            return Mathf.Clamp01(a);
+        }
+
+        /// <summary>木：两条反向缠绕的藤蔓（折线）。</summary>
+        private static float HitVineAt(int x, int y, int w, int h, int seed)
+        {
+            float cx = w * 0.5f, cy = h * 0.5f;
+            float px = x + 0.5f, py = y + 0.5f;
+            float a = 0f;
+
+            float prevX = cx, prevY = cy;
+            for (int i = 1; i <= 5; i++)
+            {
+                float t = i / 5f;
+                float curX = cx + Mathf.Cos(i * 1.2f + seed) * w * t * 0.4f;
+                float curY = cy + Mathf.Sin(i * 1.2f + seed) * h * t * 0.4f;
+                a = Mathf.Max(a, SegGlow(px, py, prevX, prevY, curX, curY, 2.0f));
+                prevX = curX; prevY = curY;
+            }
+
+            prevX = cx; prevY = cy;
+            for (int i = 1; i <= 4; i++)
+            {
+                float t = i / 4f;
+                float curX = cx - Mathf.Cos(i * 1.5f + seed) * w * t * 0.3f;
+                float curY = cy - Mathf.Sin(i * 1.5f + seed) * h * t * 0.3f;
+                a = Mathf.Max(a, SegGlow(px, py, prevX, prevY, curX, curY, 1.5f));
+                prevX = curX; prevY = curY;
+            }
+            return Mathf.Clamp01(a);
+        }
+
+        /// <summary>光：八向放射光芒。</summary>
+        private static float HitHolyRayAt(int x, int y, int w, int h, int seed)
+        {
+            float cx = w * 0.5f, cy = h * 0.5f;
+            float px = x + 0.5f, py = y + 0.5f;
+            float R = w * 0.4f;
+            float a = 0f;
+            for (int i = 0; i < 8; i++)
+            {
+                float ang = i * Mathf.PI / 4f;
+                a = Mathf.Max(a, SegGlow(px, py, cx, cy,
+                    cx + Mathf.Cos(ang) * R, cy + Mathf.Sin(ang) * R, 2.2f));
+            }
+            return Mathf.Clamp01(a);
+        }
+
+        /// <summary>空间：两圈向内收的螺旋。</summary>
+        private static float HitVoidAt(int x, int y, int w, int h, int seed)
+        {
+            float cx = w * 0.5f, cy = h * 0.5f;
+            float px = x + 0.5f, py = y + 0.5f;
+            float a = 0f;
+
+            for (int turn = 0; turn < 2; turn++)
+            {
+                int segs = 20;
+                float prevX = cx, prevY = cy;
+                for (int i = 1; i <= segs; i++)
+                {
+                    float t = i / (float)segs;
+                    float ang = t * Mathf.PI * 2.5f + turn * Mathf.PI;
+                    float r = w * 0.4f * t;
+                    float curX = cx + Mathf.Cos(ang) * r;
+                    float curY = cy + Mathf.Sin(ang) * r;
+                    a = Mathf.Max(a, SegGlow(px, py, prevX, prevY, curX, curY, 1.8f));
+                    prevX = curX; prevY = curY;
+                }
+            }
+            return Mathf.Clamp01(a);
+        }
+
+        /// <summary>灵：魂火（折线 S 形主体 + 两道侧缕 + 顶端鬼火点）。</summary>
+        private static float HitSoulAt(int x, int y, int w, int h, int seed)
+        {
+            float cx = w * 0.5f;
+            float by = h * 0.18f;                    // y=0 是底边，魂火从下方升起
+            float px = x + 0.5f, py = y + 0.5f;
+            float a = 0f;
+
+            // 主体：四段折线，越往上越细
+            float[] bx = { cx, cx - w * 0.10f, cx + w * 0.09f, cx - w * 0.02f };
+            float[] byy = { by, by + h * 0.26f, by + h * 0.50f, by + h * 0.76f };
+            for (int i = 0; i < 3; i++)
+            {
+                a = Mathf.Max(a, SegGlow(px, py, bx[i], byy[i], bx[i + 1], byy[i + 1], 2.6f - i * 0.4f));
+            }
+
+            // 两道侧缕
+            float[] lx = { cx - w * 0.13f, cx - w * 0.20f, cx - w * 0.12f };
+            float[] ly = { by + h * 0.10f, by + h * 0.30f, by + h * 0.46f };
+            for (int i = 0; i < 2; i++) a = Mathf.Max(a, SegGlow(px, py, lx[i], ly[i], lx[i + 1], ly[i + 1], 1.6f));
+
+            float[] rx = { cx + w * 0.14f, cx + w * 0.21f, cx + w * 0.13f };
+            float[] ry = { by + h * 0.14f, by + h * 0.34f, by + h * 0.50f };
+            for (int i = 0; i < 2; i++) a = Mathf.Max(a, SegGlow(px, py, rx[i], ry[i], rx[i + 1], ry[i + 1], 1.6f));
+
+            // 顶端鬼火点
+            float tx = bx[3], ty = byy[3];
+            a = Mathf.Max(a, SegGlow(px, py, tx - 2f, ty, tx + 2f, ty, 2.2f));
+
+            return Mathf.Clamp01(a);
+        }
+
+        /// <summary>机械：齿轮（内圈 + 8 齿 + 轴心）。</summary>
+        private static float HitGearAt(int x, int y, int w, int h, int seed)
+        {
+            float cx = w * 0.5f, cy = h * 0.5f;
+            float px = x + 0.5f, py = y + 0.5f;
+            float rOuter = w * 0.35f, rInner = w * 0.25f;
+            float a = 0f;
+
+            int segs = 24;
+            for (int i = 0; i < segs; i++)
+            {
+                float a1 = i * Mathf.PI * 2f / segs;
+                float a2 = (i + 1) * Mathf.PI * 2f / segs;
+                a = Mathf.Max(a, SegGlow(px, py,
+                    cx + Mathf.Cos(a1) * rInner, cy + Mathf.Sin(a1) * rInner,
+                    cx + Mathf.Cos(a2) * rInner, cy + Mathf.Sin(a2) * rInner, 2.0f));
+            }
+
+            for (int i = 0; i < 8; i++)
+            {
+                float ang = i * Mathf.PI / 4f;
+                a = Mathf.Max(a, SegGlow(px, py,
+                    cx + Mathf.Cos(ang) * rInner, cy + Mathf.Sin(ang) * rInner,
+                    cx + Mathf.Cos(ang) * rOuter, cy + Mathf.Sin(ang) * rOuter, 1.8f));
+            }
+
+            float rCore = w * 0.08f;
+            for (int i = 0; i < 12; i++)
+            {
+                float a1 = i * Mathf.PI * 2f / 12f;
+                float a2 = (i + 1) * Mathf.PI * 2f / 12f;
+                a = Mathf.Max(a, SegGlow(px, py,
+                    cx + Mathf.Cos(a1) * rCore, cy + Mathf.Sin(a1) * rCore,
+                    cx + Mathf.Cos(a2) * rCore, cy + Mathf.Sin(a2) * rCore, 1.5f));
+            }
+            return Mathf.Clamp01(a);
         }
 
         // ---------------------------------------------------------- 图元 --
