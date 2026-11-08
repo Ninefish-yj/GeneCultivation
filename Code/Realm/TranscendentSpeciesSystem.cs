@@ -329,6 +329,9 @@ namespace Code.Realm
                     DSDebug.Warning($"[GeneCultivation] {actor.getName()} 复制原亚种基因/特质失败（继续切换到新亚种）: {copyEx.Message}");
                 }
 
+                // v0.39.43：把单位后天修炼的原素基因稀释后写进新亚种染色体（后代天生继承）
+                InheritCultivatedGenes(actor, newSpecies);
+
                 // 写新亚种名：name 是 CoreSystemObject 的 public string 属性（底层 data.name），直接赋值。
                 // 此前反射找 "name" 字段/单参 setName 均失败（name 是属性不是字段；原版 setName(string,bool) 双参），
                 // 导致新亚种保留 generateName 生成的默认名（人类="Homo Sapiensum"），面板亚种名"看起来没变"。
@@ -354,6 +357,79 @@ namespace Code.Realm
             catch (Exception ex)
             {
                 DSDebug.Warning($"[GeneCultivation] 创建独立亚种失败: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// v0.39.44：创族基因印刻——把使徒后天修炼的基因按位点刻进新亚种染色体（后代天生继承）。
+        /// 规则：源=个体基因组里所有已激活位点；打乱后取 30%（最多 10 个）；
+        ///       表达层级降一级（高→中→低，最低 Low）；只写空位点，已有原版基因一律跳过。
+        /// 结构前提：个体基因组已在 GenomeData.GetChromosomes 里按亚种结构对齐，位点一一对应。
+        /// </summary>
+        private static void InheritCultivatedGenes(Actor actor, Subspecies newSpecies)
+        {
+            try
+            {
+                if (actor == null || newSpecies == null || newSpecies.nucleus == null) return;
+
+                // 1) 源：个体基因组里所有已激活基因的位置
+                var source = Code.Realm.Genome.GenomeData.GetChromosomes(actor);
+                if (source == null || source.Count == 0) return;
+
+                var picks = new List<(int chrom, int locus)>();
+                for (int c = 0; c < source.Count; c++)
+                {
+                    var gc = source[c];
+                    if (gc == null || gc.Loci == null) continue;
+                    for (int i = 0; i < gc.Loci.Count; i++)
+                    {
+                        if (!gc.Loci[i].IsEmpty) picks.Add((c, i));
+                    }
+                }
+                if (picks.Count == 0) return;
+
+                // 2) 打乱后取前 30%（最多 10 个）
+                for (int i = picks.Count - 1; i > 0; i--)
+                {
+                    int j = UnityEngine.Random.Range(0, i + 1);
+                    var tmp = picks[i]; picks[i] = picks[j]; picks[j] = tmp;
+                }
+                int take = Mathf.Clamp(Mathf.CeilToInt(picks.Count * 0.3f), 1, 10);
+                if (take > picks.Count) take = picks.Count;
+
+                // 3) 逐位印刻：只写空位点，不覆盖原版基因
+                var subs = newSpecies.nucleus.chromosomes;
+                int written = 0, skipped = 0;
+                var detail = new System.Text.StringBuilder();
+                for (int n = 0; n < take; n++)
+                {
+                    int c = picks[n].chrom;
+                    int i = picks[n].locus;
+
+                    if (subs == null || c >= subs.Count) { skipped++; continue; }
+                    var vc = subs[c];
+                    if (vc == null || vc.genes == null || i >= vc.genes.Count) { skipped++; continue; }
+
+                    var cur = vc.genes[i];
+                    if (cur != null && !cur.is_empty) { skipped++; continue; }   // 已有原版基因 → 不覆盖
+
+                    var slot = source[c].Loci[i];
+                    int diluted = Mathf.Clamp(slot.ExprLevel - 1, 1, Code.Realm.Genome.GenomeDef.MaxExpressionLevel);   // 高→中→低，最低 1
+
+                    var proxy = Code.Realm.Genome.GenomeProxyResolver.GetProxyGene(slot.GeneId);
+                    if (proxy == null) { skipped++; continue; }
+
+                    vc.genes[i] = proxy;
+                    written++;
+                    if (detail.Length < 400)
+                        detail.Append(slot.GeneId).Append("→c").Append(c).Append('[').Append(i).Append("]L").Append(diluted).Append(' ');
+                }
+
+                DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 创族印刻：写入 {written} 个基因 / 跳过 {skipped} 个已占用位点 / 候选 {picks.Count}｜{detail}");
+            }
+            catch (Exception geneEx)
+            {
+                DSDebug.Warning($"[GeneCultivation] 创族基因印刻失败（不阻断登神）: {geneEx.Message}");
             }
         }
 

@@ -63,7 +63,7 @@ namespace Code.Realm.Genome
                 if (ElementDef.GetById(id) != null && seen.Add(id)) geneIds.Add(id);
 
             // ③ 规范布局落位（本质条 / 机制条各自按 Period 归位，占位冲突则顺延到本组空位）
-            var chromosomes = GenomeLayout.BuildEmpty();
+            var chromosomes = GenomeLayout.BuildFor(actor);   // v0.39.44：优先按亚种染色体结构建布局
             foreach (var id in geneIds)
             {
                 var info = ElementDef.GetById(id);

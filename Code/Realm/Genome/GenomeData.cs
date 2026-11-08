@@ -39,14 +39,22 @@ namespace Code.Realm.Genome
             }
         }
 
-        /// <summary>获取单位基因组染色体列表（未初始化先迁移）</summary>
+        /// <summary>获取单位基因组染色体列表（未初始化先迁移；v0.39.44 按当前亚种结构自动对齐）</summary>
         public static List<GenomeChromosome> GetChromosomes(Actor actor)
         {
             EnsureInitialized(actor);
             var data = ActorDataAccessor.GetData(actor);
             if (data == null || data.custom_data_string == null) return new List<GenomeChromosome>();
             data.custom_data_string.TryGetValue(GC_GENOME, out string raw);
-            return GenomeCodec.DecodeNucleus(raw);
+            var list = GenomeCodec.DecodeNucleus(raw);
+
+            // 亚种染色体结构变化（突变新位点/换种族）→ 下次取用时自动对齐，只补空位不动已有基因
+            var aligned = GenomeLayout.AlignTo(list, GenomeLayout.ReadSubspeciesTemplate(actor));
+            if (!ReferenceEquals(aligned, list))
+            {
+                SaveChromosomes(actor, aligned);
+            }
+            return aligned;
         }
 
         /// <summary>保存染色体列表（写 gc_genome）</summary>

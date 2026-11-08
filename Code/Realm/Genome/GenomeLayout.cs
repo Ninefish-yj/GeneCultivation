@@ -14,6 +14,7 @@
 // ============================================================
 
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Code.Realm.Genome
 {
@@ -80,6 +81,105 @@ namespace Code.Realm.Genome
                 CreateChromosome(ElementDef.EssenceGroup),
                 CreateChromosome(ElementDef.MechanismGroup)
             };
+        }
+
+        // ============================================================
+        // v0.39.44：参考亚种染色体结构的动态布局
+        // ============================================================
+
+        /// <summary>
+        /// 读单位当前亚种的 nucleus.chromosomes 结构（几条 / 什么型别 / 多少位点）。
+        /// 结构为空或读取失败返回 null（调用方回退固定布局）。
+        /// </summary>
+        public static List<GenomeChromosome> ReadSubspeciesTemplate(Actor actor)
+        {
+            try
+            {
+                if (actor == null || actor.subspecies == null || actor.subspecies.nucleus == null) return null;
+                var vanillaChroms = actor.subspecies.nucleus.chromosomes;
+                if (vanillaChroms == null || vanillaChroms.Count == 0) return null;
+
+                var list = new List<GenomeChromosome>();
+                for (int c = 0; c < vanillaChroms.Count; c++)
+                {
+                    var vc = vanillaChroms[c];
+                    if (vc == null) continue;
+
+                    string typeCode = GenomeDef.CodeOfVanillaType(vc.chromosome_type);
+                    var gc = new GenomeChromosome(typeCode);
+
+                    int loci = (vc.genes != null && vc.genes.Count > 0) ? vc.genes.Count : LociCountOf(typeCode);
+                    if (loci > GenomeDef.MaxLociPerChromosome) loci = GenomeDef.MaxLociPerChromosome;
+
+                    for (int i = 0; i < loci; i++)
+                    {
+                        gc.Loci.Add(LocusSlot.Empty());
+                        bool voidLocus = false;
+                        try { voidLocus = vc.isVoidLocus(i); } catch { }
+                        if (voidLocus) gc.VoidIndices.Add(i);
+                    }
+                    list.Add(gc);
+                }
+                return list.Count > 0 ? list : null;
+            }
+            catch (System.Exception e)
+            {
+                Code.Core.DSDebug.Verbose("[Genome] 读取亚种染色体结构失败: " + e.Message);
+                return null;
+            }
+        }
+
+        /// <summary>按单位当前亚种结构建基因组骨架；读不到结构再回退固定 medium+small</summary>
+        public static List<GenomeChromosome> BuildFor(Actor actor)
+        {
+            var template = ReadSubspeciesTemplate(actor);
+            return template ?? BuildEmpty();
+        }
+
+        /// <summary>
+        /// 把已有基因组对齐到模板结构：按序保留同型别染色体同位点上的基因，
+        /// 缺的位点补空、新增的染色体追加。不移动已有基因、不覆盖已有基因。
+        /// </summary>
+        public static List<GenomeChromosome> AlignTo(List<GenomeChromosome> existing, List<GenomeChromosome> template)
+        {
+            if (template == null || template.Count == 0) return existing;
+            if (existing == null) existing = new List<GenomeChromosome>();
+            if (existing.Count == template.Count && SameShape(existing, template)) return existing;
+
+            var result = new List<GenomeChromosome>(template.Count);
+            for (int c = 0; c < template.Count; c++)
+            {
+                var t = template[c];
+                var gc = new GenomeChromosome(t.TypeCode);
+                gc.VoidIndices.AddRange(t.VoidIndices);
+
+                var old = c < existing.Count ? existing[c] : null;
+                for (int i = 0; i < t.Loci.Count; i++)
+                {
+                    LocusSlot slot = LocusSlot.Empty();
+                    if (old != null && old.TypeCode == t.TypeCode && old.Loci != null && i < old.Loci.Count)
+                    {
+                        var prev = old.Loci[i];
+                        if (!prev.IsEmpty) slot = prev;      // 只保留原基因，位置不动
+                    }
+                    if (gc.VoidIndices.Contains(i)) slot = LocusSlot.Empty();
+                    gc.Loci.Add(slot);
+                }
+                result.Add(gc);
+            }
+            return result;
+        }
+
+        private static bool SameShape(List<GenomeChromosome> a, List<GenomeChromosome> b)
+        {
+            for (int c = 0; c < a.Count; c++)
+            {
+                if (a[c] == null || b[c] == null) return false;
+                if (a[c].TypeCode != b[c].TypeCode) return false;
+                if (a[c].Loci == null || b[c].Loci == null) return false;
+                if (a[c].Loci.Count != b[c].Loci.Count) return false;
+            }
+            return true;
         }
 
         /// <summary>是否为规范布局（2 条、型别与位点数正确）</summary>
