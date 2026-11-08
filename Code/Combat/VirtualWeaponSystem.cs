@@ -104,8 +104,21 @@ namespace Code.Combat
                 // 加载失败 frames 为空数组 → QuantumSpriteLibrary.drawProjectiles 取 frames[0] 越界刷屏）。
                 // 这里主动加载并赋给 asset.frames，保证渲染链路拿到真实帧。
                 var projFrames = SpriteTextureLoader.getSpriteList("effects/projectiles/" + asset.texture);
-                // v0.19.12：兜底防御——若专属纹理帧加载失败（资源缺失/卸载残留），
-                // 回退原版通用投射物帧，绝不让 asset.frames 以空数组入库（原版 drawProjectiles 无空帧防护）。
+                // v0.40.7：专属贴图缺失时，先用**程序化能量刃帧**（白芯+青色辉光，6 帧脉动），
+                // 不再直接退成原版箭头——箭头是物理投射物意象，和"能量刃"不搭。
+                if (projFrames == null || projFrames.Length == 0)
+                {
+                    projFrames = Code.Combat.Fx.EnergyBladeArt.GetFrames();
+                    if (projFrames != null && projFrames.Length > 0)
+                    {
+                        asset.frames = projFrames;
+                        asset.animated = true;
+                        DSDebug.Verbose($"[虚拟武器] 能量刃贴图缺失，改用程序化帧 frames={projFrames.Length}");
+                    }
+                }
+
+                // 兜底防御——程序化帧也拿不到时才回退原版通用投射物帧，
+                // 绝不让 asset.frames 以空数组入库（原版 drawProjectiles 无空帧防护）。
                 if (projFrames == null || projFrames.Length == 0)
                 {
                     DSDebug.Verbose("[虚拟武器] 能量刃帧缺失，回退原版通用投射物帧");
