@@ -16,8 +16,8 @@ namespace Code.Realm.ActiveSkills
         // 按钮尺寸
         private const float BTN_SIZE = 56f;
         private const float BTN_GAP = 8f;
-        private const float MARGIN_RIGHT = 20f;
-        private const float MARGIN_TOP = 120f;
+        private const float MARGIN_LEFT = 20f;
+        private const float MARGIN_TOP = 200f;
 
         // 目标选择状态
         private static ActiveSkillType? _pendingSkill = null;
@@ -56,7 +56,7 @@ namespace Code.Realm.ActiveSkills
         private static void DrawSkillBar(List<ActiveSkillType> skills, Actor caster)
         {
             float startY = MARGIN_TOP;
-            float startX = Screen.width - MARGIN_RIGHT - BTN_SIZE;
+            float startX = MARGIN_LEFT;
 
             for (int i = 0; i < skills.Count; i++)
             {
