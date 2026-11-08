@@ -16,8 +16,8 @@ namespace Code.Realm.ActiveSkills
         // 按钮尺寸
         private const float BTN_SIZE = 56f;
         private const float BTN_GAP = 8f;
-        private const float MARGIN_LEFT = 20f;
-        private const float MARGIN_TOP = 200f;
+        private const float MARGIN_LEFT = 100f;
+        private const float MARGIN_TOP = 400f;
 
         // 目标选择状态
         private static ActiveSkillType? _pendingSkill = null;
@@ -29,6 +29,7 @@ namespace Code.Realm.ActiveSkills
             {
                 // 获取当前选中的单位
                 var selected = SelectedObjects.getSelectedNanoObject() as Actor;
+                DSDebug.Verbose($"[ActiveSkillHUD] selected={selected?.name ?? "null"}");
                 if (selected == null || !selected.isAlive())
                 {
                     _pendingSkill = null;
@@ -37,6 +38,7 @@ namespace Code.Realm.ActiveSkills
 
                 // 获取已解锁技能
                 var unlocked = ActiveSkillRegistry.GetUnlockedSkills(selected);
+                DSDebug.Verbose($"[ActiveSkillHUD] unlocked count={unlocked.Count}");
                 if (unlocked.Count == 0)
                 {
                     _pendingSkill = null;
