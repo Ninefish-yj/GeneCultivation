@@ -295,7 +295,10 @@ namespace Code.Realm
         // 境界计数缓存：key=境界，value=存活数量
         // 突破/死亡时更新，避免每次都遍历所有单位
         private static readonly Dictionary<int, int> _tierCountCache = new Dictionary<int, int>();
+        private static readonly Dictionary<int, List<Actor>> _tierActorsCache = new Dictionary<int, List<Actor>>();   // v0.39.47
         private static bool _tierCacheDirty = true; // 标记缓存是否需要重建
+        private static float _lastTierCacheRebuild;                        // v0.39.47 上次重建时间
+        private const float TIER_CACHE_REBUILD_INTERVAL = 0.5f;            // v0.39.47 重建最小间隔（防 O(n²)）
         
         private static EraDominator _currentDominator = null;
         // 纪元历史：key=纪元数，value=该纪元所有主宰列表（按时间顺序）
@@ -510,17 +513,37 @@ namespace Code.Realm
 
             // 达到上限，突破者必须主动挑战一个同境界单位，胜者上位
             var candidates = new System.Collections.Generic.List<Actor>();
-            foreach (var actor in World.world.units)
+
+            // v0.39.47：优先用境界单位缓存（最多 0.5 秒旧），避免每次突破都扫全图找挑战者
+            List<Actor> cachedAtTier;
+            if (_tierActorsCache.TryGetValue(tier, out cachedAtTier) && cachedAtTier != null)
             {
-                if (actor == null || !actor.isAlive()) continue;
-                if (actor == excludeActor) continue;
-                int actorTier = CultivationData.GetRealmTier(actor);
-                if ((tier >= 13 && actorTier >= 13) || 
-                    (tier == 12 && actorTier == 12) || 
-                    (tier == 11 && actorTier == 11) ||
-                    (tier == 10 && actorTier == 10))
+                for (int i = 0; i < cachedAtTier.Count; i++)
                 {
-                    candidates.Add(actor);
+                    Actor a = cachedAtTier[i];
+                    if (a == null || !a.isAlive() || a == excludeActor) continue;
+                    int at = CultivationData.GetRealmTier(a);
+                    if ((tier >= 13 && at >= 13) || (tier == 12 && at == 12) ||
+                        (tier == 11 && at == 11) || (tier == 10 && at == 10))
+                    {
+                        candidates.Add(a);
+                    }
+                }
+            }
+            else
+            {
+                foreach (var actor in World.world.units)
+                {
+                    if (actor == null || !actor.isAlive()) continue;
+                    if (actor == excludeActor) continue;
+                    int actorTier = CultivationData.GetRealmTier(actor);
+                    if ((tier >= 13 && actorTier >= 13) || 
+                        (tier == 12 && actorTier == 12) || 
+                        (tier == 11 && actorTier == 11) ||
+                        (tier == 10 && actorTier == 10))
+                    {
+                        candidates.Add(actor);
+                    }
                 }
             }
 
@@ -1500,14 +1523,8 @@ namespace Code.Realm
         /// <summary>统计世界上存活且境界恰好为指定境界的超能者数量</summary>
         private static int CountAliveActorsAtTier(int tier)
         {
-            if (World.world == null || World.world.units == null) return 0;
-            int count = 0;
-            foreach (Actor a in World.world.units)
-            {
-                if (a == null || !a.isAlive()) continue;
-                if (CultivationData.GetRealmTier(a) == tier) count++;
-            }
-            return count;
+            // v0.39.47：走境界计数缓存（原来每次突破都扫全图，10 阶大量突破时 N×K 次全表遍历）
+            return GetTierCount(tier);
         }
 
         /// <summary>根据境界授予挂钩的状态特质（登神化身、维度投影等）</summary>
@@ -1887,8 +1904,12 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
         /// <summary>获取指定境界的存活数量（用缓存）</summary>
         public static int GetTierCount(int tier)
         {
-            if (_tierCacheDirty)
+            // v0.39.47：重建节流。SetRealmTier 每次突破都会 MarkDirty，
+            // 而突破校验会频繁查计数；若每次都重建 = 每突破一次扫全图 → O(n²) 卡死。
+            // 改为最多每 0.5 秒重建一次，期间返回旧值（计数短暂滞后可接受）。
+            if (_tierCacheDirty && Time.unscaledTime >= _lastTierCacheRebuild + TIER_CACHE_REBUILD_INTERVAL)
             {
+                _lastTierCacheRebuild = Time.unscaledTime;
                 RebuildTierCountCache();
             }
             
@@ -1906,6 +1927,8 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
             try
             {
                 _tierCountCache.Clear();
+                // v0.39.47：同时缓存每阶的存活单位列表，避免"名额已满"时每次突破都扫全图找挑战者
+                _tierActorsCache.Clear();
                 
                 foreach (var actor in World.world.units)
                 {
@@ -1918,6 +1941,14 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                                 _tierCountCache[tier]++;
                             else
                                 _tierCountCache[tier] = 1;
+
+                            List<Actor> list;
+                            if (!_tierActorsCache.TryGetValue(tier, out list) || list == null)
+                            {
+                                list = new List<Actor>();
+                                _tierActorsCache[tier] = list;
+                            }
+                            list.Add(actor);
                         }
                     }
                 }

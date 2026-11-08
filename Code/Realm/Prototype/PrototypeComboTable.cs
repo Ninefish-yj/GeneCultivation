@@ -49,6 +49,9 @@ namespace Code.Realm.Prototype
         private const float COMBO_ILLUSION_CHANCE = 0.25f;
         private const float COMBO_ILLUSION_REFLECT = 0.08f;
 
+        // v0.39.46：镜像分身反弹递归防护——两边都带 Illusion+Clone 时会互相回敬到爆栈
+        private static readonly HashSet<long> _comboReflectGuard = new HashSet<long>();
+
         // ============================================================
         // 表构建
         // ============================================================
@@ -273,7 +276,7 @@ namespace Code.Realm.Prototype
             if (heal >= 1f) TryHeal(def, heal);
         }
 
-        /// <summary>镜像分身：概率完全免伤并把部分伤害回敬攻击者</summary>
+        /// <summary>镜像分身：概率完全免伤并把部分伤害回敬攻击者（带反弹递归防护）</summary>
         private static void ComboIllusionClone(Actor def, Actor atk, PrototypeDef proto, ref float dmg)
         {
             if (def == null || UnityEngine.Random.value >= COMBO_ILLUSION_CHANCE) return;
@@ -282,11 +285,19 @@ namespace Code.Realm.Prototype
             dmg = 0f;
             try { PrototypeFx.PlayDefendFx(def, PrototypeTag.Clone); } catch (System.Exception) { }
             if (atk == null || !atk.isAlive() || reflect < 1f) return;
+
+            long defId = def.getID();
+            if (_comboReflectGuard.Contains(defId)) return;   // 已在反弹链里，不再回敬
+            _comboReflectGuard.Add(defId);
             try
             {
                 atk.getHit(reflect, false, AttackType.Other, def, pSkipIfShake: false, pMetallicWeapon: false, pCheckDamageReduction: true);
             }
             catch (System.Exception) { }
+            finally
+            {
+                _comboReflectGuard.Remove(defId);
+            }
         }
 
         // ============================================================

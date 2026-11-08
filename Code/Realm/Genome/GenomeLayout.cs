@@ -90,43 +90,91 @@ namespace Code.Realm.Genome
         /// <summary>
         /// 读单位当前亚种的 nucleus.chromosomes 结构（几条 / 什么型别 / 多少位点）。
         /// 结构为空或读取失败返回 null（调用方回退固定布局）。
+        /// v0.39.46：按**亚种**缓存 3 秒——GetChromosomes 在 GenomeExpressionSystem 里是热路径，
+        /// 每次重建模板会按 条数×位点 次分配，数千单位/帧时直接把 GC 打爆。
         /// </summary>
+        private sealed class TemplateCacheEntry
+        {
+            public List<GenomeChromosome> Template;
+            public float Expire;
+        }
+
+        private const float TEMPLATE_TTL = 3f;
+        private static readonly Dictionary<Subspecies, TemplateCacheEntry> _templateCache =
+            new Dictionary<Subspecies, TemplateCacheEntry>();
+        private static readonly List<Subspecies> _templatePruneBuf = new List<Subspecies>();
+
+        public static void ClearTemplateCache()
+        {
+            _templateCache.Clear();
+            _templatePruneBuf.Clear();
+        }
+
         public static List<GenomeChromosome> ReadSubspeciesTemplate(Actor actor)
         {
             try
             {
-                if (actor == null || actor.subspecies == null || actor.subspecies.nucleus == null) return null;
-                var vanillaChroms = actor.subspecies.nucleus.chromosomes;
-                if (vanillaChroms == null || vanillaChroms.Count == 0) return null;
+                var sub = actor != null ? actor.subspecies : null;
+                if (sub == null || sub.nucleus == null) return null;
 
-                var list = new List<GenomeChromosome>();
-                for (int c = 0; c < vanillaChroms.Count; c++)
+                float now = Time.unscaledTime;
+                TemplateCacheEntry entry;
+                if (_templateCache.TryGetValue(sub, out entry) && now < entry.Expire)
                 {
-                    var vc = vanillaChroms[c];
-                    if (vc == null) continue;
-
-                    string typeCode = GenomeDef.CodeOfVanillaType(vc.chromosome_type);
-                    var gc = new GenomeChromosome(typeCode);
-
-                    int loci = (vc.genes != null && vc.genes.Count > 0) ? vc.genes.Count : LociCountOf(typeCode);
-                    if (loci > GenomeDef.MaxLociPerChromosome) loci = GenomeDef.MaxLociPerChromosome;
-
-                    for (int i = 0; i < loci; i++)
-                    {
-                        gc.Loci.Add(LocusSlot.Empty());
-                        bool voidLocus = false;
-                        try { voidLocus = vc.isVoidLocus(i); } catch { }
-                        if (voidLocus) gc.VoidIndices.Add(i);
-                    }
-                    list.Add(gc);
+                    return entry.Template;
                 }
-                return list.Count > 0 ? list : null;
+
+                var template = BuildTemplate(sub);
+                _templateCache[sub] = new TemplateCacheEntry { Template = template, Expire = now + TEMPLATE_TTL };
+                if (_templateCache.Count > 64) PruneTemplateCache(now);
+                return template;
             }
             catch (System.Exception e)
             {
                 Code.Core.DSDebug.Verbose("[Genome] 读取亚种染色体结构失败: " + e.Message);
                 return null;
             }
+        }
+
+        private static void PruneTemplateCache(float now)
+        {
+            _templatePruneBuf.Clear();
+            foreach (var kv in _templateCache)
+            {
+                if (kv.Key == null || now >= kv.Value.Expire) _templatePruneBuf.Add(kv.Key);
+            }
+            for (int i = 0; i < _templatePruneBuf.Count; i++) _templateCache.Remove(_templatePruneBuf[i]);
+            _templatePruneBuf.Clear();
+            if (_templateCache.Count > 128) _templateCache.Clear();
+        }
+
+        private static List<GenomeChromosome> BuildTemplate(Subspecies sub)
+        {
+            var vanillaChroms = sub.nucleus.chromosomes;
+            if (vanillaChroms == null || vanillaChroms.Count == 0) return null;
+
+            var list = new List<GenomeChromosome>();
+            for (int c = 0; c < vanillaChroms.Count && c < GenomeDef.MaxChromosomeCount; c++)
+            {
+                var vc = vanillaChroms[c];
+                if (vc == null) continue;
+
+                string typeCode = GenomeDef.CodeOfVanillaType(vc.chromosome_type);
+                var gc = new GenomeChromosome(typeCode);
+
+                int loci = (vc.genes != null && vc.genes.Count > 0) ? vc.genes.Count : LociCountOf(typeCode);
+                if (loci > GenomeDef.MaxLociPerChromosome) loci = GenomeDef.MaxLociPerChromosome;
+
+                for (int i = 0; i < loci; i++)
+                {
+                    gc.Loci.Add(LocusSlot.Empty());
+                    bool voidLocus = false;
+                    try { voidLocus = vc.isVoidLocus(i); } catch { }
+                    if (voidLocus) gc.VoidIndices.Add(i);
+                }
+                list.Add(gc);
+            }
+            return list.Count > 0 ? list : null;
         }
 
         /// <summary>按单位当前亚种结构建基因组骨架；读不到结构再回退固定 medium+small</summary>
