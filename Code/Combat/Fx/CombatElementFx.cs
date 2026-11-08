@@ -1,12 +1,13 @@
 // ============================================================
 // 文件: Code/Combat/Fx/CombatElementFx.cs
 // 职责: 原素差异化「碎屑层」——在既有命中图元（HitStar / ElementFxArt.Burst）
-//       和场域纹章（ElementSigilFx.ShowDomain）之上，再叠一层元素专属粒子，
-//       解决"同阶不同原素看起来一样"的同质化。
+//       和场域纹章（ElementSigilFx.ShowDomain）之上，叠一层元素专属表现：
+//         主图元 = v0.39.29 新增的高级程序化图元（三瓣火/多角碎冰/多分叉雷/放射血花/卷曲暗雾）
+//         碎屑   = 原有 Glyph* 小图元，带初速/自旋/抛物线下落
 // 原素 id: 取自 ElementTraceFx.PrimaryElement，英文小写
 //          fire / ice / thunder / wood / earth / metal / water /
 //          wind / light / dark / space / spirit / blood / machine
-// 约束: 只用池化粒子 + 现有图元，不新增贴图。
+// 约束: 全部池化粒子，不新增贴图文件（图元在 CombatFxArt.Init 里程序化生成）。
 // ============================================================
 
 using UnityEngine;
@@ -15,7 +16,7 @@ namespace Code.Combat.Fx
 {
     public static class CombatElementFx
     {
-        /// <summary>命中碎屑：火=余烬 / 冰=冰晶 / 雷=电弧 / 血=血滴 / 暗=暗弧</summary>
+        /// <summary>命中：高级主图元一炸 + 元素碎屑四散</summary>
         public static void HitAddon(Vector2 pos, Color c, string element, int tier)
         {
             if (string.IsNullOrEmpty(element)) return;
@@ -23,30 +24,32 @@ namespace Code.Combat.Fx
             {
                 if (!CombatFxCore.OnScreen(pos, 2f)) return;
 
-                int count = Mathf.Clamp(2 + tier / 3, 2, 8);
-                switch (element)
+                // 主图元：越大伤害越大（靠 tier 粗估规模）
+                Sprite main = MainArt(element);
+                if (main != null)
                 {
-                    case "fire":
-                        Scatter(CombatFxArt.GlyphFlame, pos, c, count, 0.4f, 1.1f, 0.22f, 0.36f, FxLayer.Over, 60, 1.8f);
-                        break;
-                    case "ice":
-                        Scatter(CombatFxArt.GlyphIceCrystal, pos, c, count, 0.4f, 1.2f, 0.18f, 0.30f, FxLayer.Over, 60, 2.2f);
-                        break;
-                    case "thunder":
-                        Scatter(CombatFxArt.GlyphBolt, pos, c, Mathf.Max(2, count - 1), 0.3f, 0.9f, 0.16f, 0.28f, FxLayer.Over, 62, 3.0f);
-                        break;
-                    case "blood":
-                        Scatter(CombatFxArt.GlyphBloodDrop, pos, c, count + 2, 0.3f, 1.0f, 0.14f, 0.26f, FxLayer.Over, 58, 2.4f);
-                        break;
-                    case "dark":
-                        Scatter(CombatFxArt.GlyphShadowArc, pos, c, count, 0.5f, 1.3f, 0.26f, 0.44f, FxLayer.Over, 56, 1.4f);
-                        break;
+                    float scale = Mathf.Lerp(0.85f, 1.25f, Mathf.Clamp01(tier / 13f));
+                    var mp = FxEase.SpawnEased(main, pos, 0f, 0.42f, FxLayer.Over, 70, c,
+                        scale, scale * 0.55f);
+                    if (mp != null)
+                    {
+                        mp.Rot = Random.Range(0f, 360f);
+                        mp.Spin = Random.Range(-30f, 30f);
+                    }
+                }
+
+                // 碎屑：数量随阶位
+                int count = Mathf.Clamp(2 + tier / 3, 2, 8);
+                Sprite debris = DebrisArt(element);
+                if (debris != null)
+                {
+                    Scatter(debris, pos, c, count, 0.4f, 1.2f, 0.16f, 0.34f, FxLayer.Over, 60, 2.2f);
                 }
             }
             catch (System.Exception) { }
         }
 
-        /// <summary>场域碎屑：铺满半径内的一层元素微粒，跟着领域寿命一起淡出</summary>
+        /// <summary>场域：底层大图元铺开 + 半径内均匀撒点，跟着领域寿命淡出</summary>
         public static void DomainAddon(Vector2 pos, Color c, string element, float radius, float life)
         {
             if (string.IsNullOrEmpty(element) || radius <= 0f) return;
@@ -54,27 +57,64 @@ namespace Code.Combat.Fx
             {
                 if (!CombatFxCore.OnScreen(pos, radius + 1f)) return;
 
-                int count = Mathf.Clamp(Mathf.CeilToInt(radius * 2.5f), 4, 24);
-                switch (element)
+                // 铺底：火/暗用大片雾状图元压场，其余靠碎屑即可
+                Sprite main = MainArt(element);
+                if (main != null && (element == "fire" || element == "dark" || element == "blood"))
                 {
-                    case "fire":
-                        ScatterInRadius(CombatFxArt.GlyphFlame, pos, c, count, radius * 0.75f, life, 0.22f, 0.40f);
-                        break;
-                    case "ice":
-                        ScatterInRadius(CombatFxArt.GlyphIceCrystal, pos, c, count, radius * 0.80f, life, 0.18f, 0.34f);
-                        break;
-                    case "thunder":
-                        ScatterInRadius(CombatFxArt.GlyphBolt, pos, c, Mathf.Max(3, count - 2), radius * 0.70f, life * 0.5f, 0.16f, 0.30f);
-                        break;
-                    case "blood":
-                        ScatterInRadius(CombatFxArt.GlyphBloodDrop, pos, c, count, radius * 0.75f, life, 0.14f, 0.28f);
-                        break;
-                    case "dark":
-                        ScatterInRadius(CombatFxArt.GlyphShadowArc, pos, c, Mathf.Max(3, count - 1), radius * 0.85f, life, 0.26f, 0.48f);
-                        break;
+                    var mp = FxEase.SpawnEased(main, pos, 0f, life * 1.1f, FxLayer.Ground, 2, c,
+                        radius * 1.6f, radius * 1.9f);
+                    if (mp != null)
+                    {
+                        mp.Rot = Random.Range(0f, 360f);
+                        mp.Spin = Random.Range(-12f, 12f);
+                    }
+                }
+
+                int count = Mathf.Clamp(Mathf.CeilToInt(radius * 2.5f), 4, 24);
+                Sprite debris = DebrisArt(element);
+                if (debris != null)
+                {
+                    ScatterInRadius(debris, pos, c, count, radius * 0.8f, life, 0.18f, 0.40f);
+                }
+
+                // 雷电：额外撒一圈短电弧，频率更高
+                if (element == "thunder")
+                {
+                    ScatterInRadius(CombatFxArt.AdvancedLightning, pos, c,
+                        Mathf.Max(3, count / 2), radius * 0.7f, life * 0.5f, 0.22f, 0.42f);
                 }
             }
             catch (System.Exception) { }
+        }
+
+        // ------------------------------------------------------------ 图元映射
+
+        /// <summary>高级主图元（v0.39.29 程序化生成）</summary>
+        private static Sprite MainArt(string element)
+        {
+            switch (element)
+            {
+                case "fire": return CombatFxArt.AdvancedFlame;
+                case "ice": return CombatFxArt.AdvancedIceShard;
+                case "thunder": return CombatFxArt.AdvancedLightning;
+                case "blood": return CombatFxArt.AdvancedBloodSplash;
+                case "dark": return CombatFxArt.AdvancedDarkMist;
+                default: return null;
+            }
+        }
+
+        /// <summary>碎屑用原有小图元（尺寸小，细节够）</summary>
+        private static Sprite DebrisArt(string element)
+        {
+            switch (element)
+            {
+                case "fire": return CombatFxArt.GlyphFlame;
+                case "ice": return CombatFxArt.GlyphIceCrystal;
+                case "thunder": return CombatFxArt.GlyphBolt;
+                case "blood": return CombatFxArt.GlyphBloodDrop;
+                case "dark": return CombatFxArt.GlyphShadowArc;
+                default: return null;
+            }
         }
 
         // ------------------------------------------------------------ 内部

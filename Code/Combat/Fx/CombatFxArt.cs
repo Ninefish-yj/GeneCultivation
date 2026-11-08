@@ -128,6 +128,18 @@ namespace Code.Combat.Fx
         /// <summary>拟声框（锯齿星形冲击边框，大招定格/效果音）。</summary>
         internal static Sprite ImpactFrame;
 
+        // ---- v0.39.29 元素专属高级图元（比 Glyph* 更复杂：三瓣火/多角碎冰/多分叉雷/放射血花/卷曲暗雾）----
+        /// <summary>三瓣火舌（主瓣 + 左右副瓣，底部厚顶部尖）。</summary>
+        internal static Sprite AdvancedFlame;
+        /// <summary>多角碎冰（五尖不规则晶棱 + 内部裂纹）。</summary>
+        internal static Sprite AdvancedIceShard;
+        /// <summary>多分叉锯齿闪电（主折线 + 上下两条支路）。</summary>
+        internal static Sprite AdvancedLightning;
+        /// <summary>放射状血花（中心血团 + 8 条血线 + 外周血滴）。</summary>
+        internal static Sprite AdvancedBloodSplash;
+        /// <summary>卷曲黑雾（波浪边缘 + 由外向内的浓度梯度）。</summary>
+        internal static Sprite AdvancedDarkMist;
+
         // ---- v0.27.60 漫画动漫特效图元库·第二批（日漫式元素/受击/高速/重击/碎裂/光束）----
         /// <summary>漫画火焰（多层锯齿焰舌 + 内芯高光，燃烧/火系爆发）。</summary>
         internal static Sprite MangaFlame;
@@ -217,6 +229,13 @@ namespace Code.Combat.Fx
         {
             try
             {
+                // v0.39.29：元素专属高级图元（全部走 Make，自带明暗/描边）
+                AdvancedFlame = MakeAdvancedFlame(64, 96);
+                AdvancedIceShard = MakeAdvancedIceShard(64, 64);
+                AdvancedLightning = MakeAdvancedLightning(128, 64);
+                AdvancedBloodSplash = MakeAdvancedBloodSplash(64, 64);
+                AdvancedDarkMist = MakeAdvancedDarkMist(96, 96);
+
                 HitStars = new[]
                 {
                     Make(9, 9, (x, y) => Star5At(x, y, 9, 9, 4.2f)),
@@ -421,6 +440,162 @@ namespace Code.Combat.Fx
             tex.Apply(false, false);
             // v0.29.3：必须用 FullRect —— Tight 网格会裁剪透明边，配合旋转就出现"只剩四分之一"的残缺图元
             return Sprite.Create(tex, new Rect(0f, 0f, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+        }
+
+        // ------------------------------------------------ v0.39.29 高级图元 --
+        // 说明：全部用 (x,y)→alpha 的隐函数生成，走 Make() 统一加明暗/描边；
+        //       坐标约定 y=0 是纹理底边（Unity 行序），所以 u = 1 - y/h 时 u=1 在底部。
+
+        /// <summary>三角形波（0↔1），做锯齿闪电用；比 sin 更"折"。</summary>
+        private static float Tri(float t)
+        {
+            t -= Mathf.Floor(t);
+            return t < 0.5f ? t * 2f : 2f * (1f - t);
+        }
+
+        /// <summary>三瓣火舌：主瓣居中、左右副瓣较低，底部汇成火根。</summary>
+        private static Sprite MakeAdvancedFlame(int w, int h)
+        {
+            // (中心, 焰尖高度, 底部半宽)
+            float[] cx = { -0.40f, 0f, 0.40f };
+            float[] top = { 0.46f, 0.06f, 0.46f };
+            float[] wmax = { 0.30f, 0.34f, 0.30f };
+
+            return Make(w, h, (x, y) =>
+            {
+                float nx = ((x + 0.5f) - w * 0.5f) / (w * 0.5f);
+                float u = 1f - (y + 0.5f) / h;          // 0=焰尖 1=底部
+
+                float a = 0f;
+                for (int i = 0; i < 3; i++)
+                {
+                    if (u < top[i]) continue;
+                    float width = wmax[i] * Mathf.Pow((u - top[i]) / (1f - top[i]), 0.65f);
+                    if (width <= 1e-4f) continue;
+                    float d = Mathf.Abs(nx - cx[i]) / width;
+                    a = Mathf.Max(a, Mathf.Pow(Mathf.Clamp01(1f - d), 0.75f));
+                }
+
+                // 底部余烬堆：把三瓣连起来
+                float pool = Mathf.Clamp01(1f - Mathf.Abs(nx) / 0.55f) *
+                             Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((u - 0.80f) / 0.20f));
+                return Mathf.Clamp01(Mathf.Max(a, pool * 0.85f));
+            });
+        }
+
+        /// <summary>多角碎冰：五尖晶棱 + 内部分面 + 三条高光裂纹。</summary>
+        private static Sprite MakeAdvancedIceShard(int w, int h)
+        {
+            return Make(w, h, (x, y) =>
+            {
+                float dx = ((x + 0.5f) - w * 0.5f) / (w * 0.5f) * 1.35f;   // 压 x → 竖长冰棱
+                float dy = ((y + 0.5f) - h * 0.5f) / (h * 0.5f);
+                float r = Mathf.Sqrt(dx * dx + dy * dy);
+                float ang = Mathf.Atan2(dy, dx);
+
+                float edge = 0.50f + 0.34f * Mathf.Pow(Mathf.Abs(Mathf.Cos(ang * 2.5f + 0.4f)), 3f);
+                float body = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((edge - r) / 0.06f));
+
+                // 内部棱面：一亮一暗交替，避免"整块纯白"
+                float facet = 0.55f + 0.45f * Mathf.Abs(Mathf.Cos(ang * 5f + 0.9f));
+                body *= facet;
+
+                float crack = 0f;
+                float[] ca = { 0.6f, 2.2f, 4.1f };
+                for (int i = 0; i < 3; i++)
+                {
+                    float d = Mathf.Abs(Mathf.Sin(ang - ca[i])) * r;
+                    crack = Mathf.Max(crack, Mathf.Clamp01(1f - d / 0.03f));
+                }
+                return Mathf.Clamp01(body + crack * 0.5f * Mathf.Clamp01(1f - r));
+            });
+        }
+
+        /// <summary>多分叉锯齿闪电：主折线 + 上下两条支路。</summary>
+        private static Sprite MakeAdvancedLightning(int w, int h)
+        {
+            return Make(w, h, (x, y) =>
+            {
+                float nx = (x + 0.5f) / w;
+                float ny = (y + 0.5f) / h;
+
+                // 主通道：三角波折线
+                float y0 = 0.5f + 0.16f * (Tri(nx * 3f + 0.13f) - 0.5f) * 2f;
+                float a = Mathf.Clamp01(1f - Mathf.Abs(ny - y0) / 0.055f);
+
+                // 上支路
+                if (nx >= 0.34f)
+                {
+                    float t = (nx - 0.34f) / 0.66f;
+                    float yb = 0.5f + (0.16f - 0.5f) * t + 0.06f * (Tri(t * 4f + 0.3f) - 0.5f) * 2f;
+                    a = Mathf.Max(a, Mathf.Clamp01(1f - Mathf.Abs(ny - yb) / 0.042f));
+                }
+                // 下支路
+                if (nx >= 0.52f)
+                {
+                    float t = (nx - 0.52f) / 0.48f;
+                    float yb = 0.5f + (0.84f - 0.5f) * t + 0.06f * (Tri(t * 3f + 0.7f) - 0.5f) * 2f;
+                    a = Mathf.Max(a, Mathf.Clamp01(1f - Mathf.Abs(ny - yb) / 0.042f));
+                }
+                return a;
+            });
+        }
+
+        /// <summary>放射状血花：中心血团 + 8 条血线 + 外周 6 滴。</summary>
+        private static Sprite MakeAdvancedBloodSplash(int w, int h)
+        {
+            return Make(w, h, (x, y) =>
+            {
+                float dx = ((x + 0.5f) - w * 0.5f) / (w * 0.5f);
+                float dy = ((y + 0.5f) - h * 0.5f) / (h * 0.5f);
+                float r = Mathf.Sqrt(dx * dx + dy * dy);
+                float ang = Mathf.Atan2(dy, dx);
+
+                float core = Mathf.Pow(Mathf.Clamp01(1f - r / 0.28f), 0.8f);
+
+                float spokes = 0f;
+                for (int i = 0; i < 8; i++)
+                {
+                    float sa = i * Mathf.PI / 4f + 0.2f;
+                    float angular = Mathf.Abs(Mathf.Sin((ang - sa) * 0.5f));
+                    float ln = 0.55f + 0.18f * (i % 2);
+                    float band = Mathf.Clamp01(1f - Mathf.Abs(r - ln * 0.55f) / (ln * 0.45f));
+                    spokes = Mathf.Max(spokes, Mathf.Clamp01(1f - angular * 7f) * band);
+                }
+
+                float drops = 0f;
+                for (int i = 0; i < 6; i++)
+                {
+                    float da = i * Mathf.PI * 2f / 6f + 0.35f;
+                    float dr = 0.64f + (i % 2) * 0.15f;
+                    float ddx = dx - Mathf.Cos(da) * dr;
+                    float ddy = dy - Mathf.Sin(da) * dr;
+                    drops = Mathf.Max(drops, Mathf.Clamp01(1f - Mathf.Sqrt(ddx * ddx + ddy * ddy) / 0.07f));
+                }
+                return Mathf.Clamp01(Mathf.Max(core, Mathf.Max(spokes, drops)));
+            });
+        }
+
+        /// <summary>卷曲黑雾：不对称波浪边界 + 内部涡流 + 中心略透。</summary>
+        private static Sprite MakeAdvancedDarkMist(int w, int h)
+        {
+            return Make(w, h, (x, y) =>
+            {
+                float dx = ((x + 0.5f) - w * 0.5f) / (w * 0.5f);
+                float dy = ((y + 0.5f) - h * 0.5f) / (h * 0.5f);
+                float r = Mathf.Sqrt(dx * dx + dy * dy);
+                float ang = Mathf.Atan2(dy, dx);
+
+                float edge = 0.62f
+                           + 0.10f * Mathf.Sin(ang * 3f + 1.0f)
+                           + 0.07f * Mathf.Sin(ang * 7f + 2.1f)
+                           + 0.04f * Mathf.Sin(ang * 11f + 0.4f);
+
+                float band = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((edge - r) / 0.28f + 0.5f));
+                float wisp = 0.78f + 0.22f * Mathf.Sin(ang * 4f + r * 9f);
+                float center = 0.55f + 0.45f * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(r / Mathf.Max(edge, 1e-3f)));
+                return Mathf.Clamp01(band * wisp * center);
+            });
         }
 
         // ---------------------------------------------------------- 图元 --
