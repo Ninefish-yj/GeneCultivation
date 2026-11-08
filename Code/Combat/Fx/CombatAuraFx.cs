@@ -41,8 +41,13 @@ namespace Code.Combat.Fx
                 var alive = World.world.units.units_only_alive;
                 if (alive == null) return;
 
+                // v0.40.4：先复制到临时数组再遍历——原版 units_only_alive 在遍历时可能被修改（单位出生/死亡），
+                // 直接 foreach 会抛 "Collection was modified" 异常
+                var snapshot = new Actor[alive.Count];
+                alive.CopyTo(snapshot, 0);
+
                 int guard = 0;
-                foreach (var a in alive)
+                foreach (var a in snapshot)
                 {
                     if (guard++ > 400) break;                 // 单次上限，避免大世界卡顿
                     if (a == null || !a.isAlive()) continue;
