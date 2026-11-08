@@ -153,6 +153,11 @@ namespace Code.Combat
                 var alive = World.world.units.units_only_alive;
                 if (alive == null) return;
 
+                // v0.40.9：先复制到临时数组再遍历——原版 units_only_alive 在遍历时可能被修改（单位出生/死亡），
+                // 直接 foreach 会抛 "Collection was modified" 异常
+                var snapshot = new Actor[alive.Count];
+                alive.CopyTo(snapshot, 0);
+
                 // ① 撤回上一帧推力
                 foreach (var kv in _applied)
                 {
@@ -164,7 +169,7 @@ namespace Code.Combat
 
                 // ② 收集参与计算单位
                 _buf.Clear();
-                foreach (var a in alive)
+                foreach (var a in snapshot)
                 {
                     if (_buf.Count >= 96) break;
                     if (a == null || !a.isAlive()) continue;
