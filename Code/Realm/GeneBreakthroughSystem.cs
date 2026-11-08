@@ -102,7 +102,7 @@ namespace Code.Realm
 						   GeneExpressionSystem.GetTotalGeneCountAtLevel(actor, GeneExpressionSystem.ExpressionLevel.Over) >= 1;
 
 				case 13:
-					// 13阶（超神级）：全部8条染色体有3个以上基因激活，或6条染色体有"高表达"基因，或2个基因达到"过表达"，或1个基因达到"突变"
+					// 13阶（超神级）：全部染色体有3个以上基因激活，或6条染色体有"高表达"基因，或2个基因达到"过表达"，或1个基因达到"突变"
 					return GetChromosomeCountWithMinGenes(actor, 3) >= 8 ||
 						   GetChromosomeCountWithMinLevel(actor, GeneExpressionSystem.ExpressionLevel.High) >= 6 ||
 						   GeneExpressionSystem.GetTotalGeneCountAtLevel(actor, GeneExpressionSystem.ExpressionLevel.Over) >= 2 ||

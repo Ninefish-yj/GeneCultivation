@@ -288,24 +288,6 @@ namespace Code.UI
 
             MakeDivider(UnitGeneTabLayout.DividerHeight);
 
-            // 染色体亲和（桥A）
-            MakeText("aff_head", en ? "CHROMOSOME AFFINITY (vanilla gene -> 8)" : UILocalization.Get("bridge_section_title"),
-                UnitGeneTabLayout.HeadFont, FontStyle.Bold, UnitGeneTabLayout.HeadColor, TextAnchor.MiddleLeft);
-            bool anyAff = false;
-            for (int i = 0; i < 8; i++)
-            {
-                float aff = GeneAffinityBridge.GetChromosomeAffinity(actor, i);
-                if (aff <= 0.01f) continue;
-                anyAff = true;
-                string name = i < GeneVanillaMapping.ChromosomeNames.Length ? GeneVanillaMapping.ChromosomeNames[i] : ("C" + i);
-                MakeAffinityRow("aff_" + i, name, aff, UnitGeneTabLayout.AffinityCap);
-            }
-            if (!anyAff)
-            {
-                MakeText("aff_none", en ? "No active affinity yet (awaken & cultivate)" : UILocalization.Get("bridge_no_genes"),
-                    UnitGeneTabLayout.BodyFont, FontStyle.Normal, UnitGeneTabLayout.HintColor, TextAnchor.MiddleLeft);
-            }
-
             MakeDivider(UnitGeneTabLayout.DividerHeight);
 
             // 基因属性加成总览

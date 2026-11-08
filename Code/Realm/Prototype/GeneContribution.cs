@@ -1,8 +1,8 @@
 // ============================================================
 // 原版基因贡献明细（v0.18.2 新增）——三系统桥接的"显性效果层"
 //
-//  背景：桥A/桥C 的亲和度一直有隐性效果（战斗/觉醒），但玩家不可感知。
-//  本层把"单位实际携带的原版基因 → 正在生效的染色体/标签亲和"采集成
+//  背景：标签亲和一直有隐性效果（战斗/觉醒），但玩家不可感知。
+//  本层把"单位实际携带的原版基因 → 正在生效的标签亲和"采集成
 //  可展示明细，供 UI 呈现（原版基因不再只是文案，看得见摸得着）。
 //
 //  只读采集：复用 GeneVanillaMapping 数据知识，绝不写回原版基因。
@@ -21,7 +21,6 @@ namespace Code.Realm.Prototype
         public int Level;                   // 强度等级 1-5
         public string Keyword;              // 匹配关键词，如 damage（无匹配为 null）
         public float Weight;                // 亲和权重 = 1 + level*0.5
-        public int Chromosome;              // 染色体分组 -1=无映射
         public List<PrototypeTag> Tags;     // 关联标签（无映射为 null）
     }
 
@@ -48,13 +47,11 @@ namespace Code.Realm.Prototype
                         GeneId = geneId,
                         Level = GeneVanillaMapping.GetGeneLevel(geneId),
                         Keyword = GeneVanillaMapping.MatchKeyword(geneId),
-                        Chromosome = -1,
                         Tags = null
                     };
                     c.Weight = 1f + c.Level * 0.5f;
                     if (c.Keyword != null)
                     {
-                        c.Chromosome = GeneVanillaMapping.GetChromosomeOf(c.Keyword);
                         c.Tags = GeneVanillaMapping.GetTagsOf(c.Keyword);
                     }
                     result.Add(c);
@@ -65,18 +62,6 @@ namespace Code.Realm.Prototype
                 DSDebug.Verbose("[GeneCultivation] GeneContributionCollector 采集异常: " + dsEx.Message);
             }
             return result;
-        }
-
-        /// <summary>聚合染色体亲和（与桥A缓存同公式；cap 由调用方按需处理）</summary>
-        public static float[] AggregateChromosome(List<VanillaGeneContribution> contributions)
-        {
-            float[] aff = new float[8];
-            if (contributions == null) return aff;
-            foreach (var c in contributions)
-            {
-                if (c.Chromosome >= 0 && c.Chromosome < aff.Length) aff[c.Chromosome] += c.Weight;
-            }
-            return aff;
         }
 
         /// <summary>聚合标签亲和（与桥C缓存同公式）</summary>

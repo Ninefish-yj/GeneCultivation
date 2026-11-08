@@ -990,23 +990,10 @@ namespace Code.Realm
                         int bonusIndex = 0;
                         try
                         {
-                            float totalWeight = 0f;
-                            float[] weights = new float[bonusElements.Count];
-                            for (int i = 0; i < bonusElements.Count; i++)
-                            {
-                                float w = 1f + Code.Realm.Prototype.GeneAffinityBridge.GetChromosomeAffinity(actor, bonusElements[i].Group);
-                                weights[i] = w;
-                                totalWeight += w;
-                            }
-                            float roll = UnityEngine.Random.value * totalWeight;
-                            float acc = 0f;
-                            for (int i = 0; i < bonusElements.Count; i++)
-                            {
-                                acc += weights[i];
-                                if (roll <= acc) { bonusIndex = i; break; }
-                            }
+                            // 均匀随机（染色体亲和已废弃）
+                            bonusIndex = UnityEngine.Random.Range(0, bonusElements.Count);
                         }
-                        catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 天赋异禀加权异常，回退随机: " + dsEx.Message); bonusIndex = UnityEngine.Random.Range(0, bonusElements.Count); }
+                        catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 天赋异禀随机异常: " + dsEx.Message); bonusIndex = UnityEngine.Random.Range(0, bonusElements.Count); }
                         var bonusElement = bonusElements[bonusIndex];
                         CultivationData.UnlockElement(actor, bonusElement.Id);
                         DSDebug.Verbose($"[GeneCultivation] AwakenMortal: 天赋异禀！额外获得基因={bonusElement.NameZh}({bonusElement.Id})");

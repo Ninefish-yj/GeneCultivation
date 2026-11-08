@@ -113,8 +113,7 @@ namespace Code.Realm
             _nodesByTier.Clear();
 
             // 
-            //  48个基础基因基因图谱
-            // 共56个基因（8条染色体×7层表达）
+            //  基因图谱
             //  每个基因自带解锁条件与效果配置（ElementDef）
             //  基因组合可以产生各种超能效果（ElementCombinationSystem）
             // 

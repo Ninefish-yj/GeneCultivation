@@ -29,6 +29,7 @@ namespace Code.Combat.Fx
         {
             public CombatFxParticle Particle;
             public string Element;
+            public int Tier;
             public float NextAlpha;
         }
 
@@ -133,6 +134,14 @@ namespace Code.Combat.Fx
             if (now < st.NextAlpha) return true;
             st.NextAlpha = now + ALPHA_REFRESH;
 
+            // 境界变了（突破升阶）→ 换图重建
+            if (tier != st.Tier)
+            {
+                KillParticle(st);
+                SpawnParticle(a, st, tier);
+                return true;
+            }
+
             // 原素变了（觉醒/进化换超能）→ 换图重建
             string element = ElementTraceFx.PrimaryElement(a);
             if (!string.IsNullOrEmpty(element) && element != st.Element)
@@ -173,6 +182,7 @@ namespace Code.Combat.Fx
 
                 st.Particle = p;
                 st.Element = element;
+                st.Tier = tier;
                 st.NextAlpha = 0f;
             }
             catch (System.Exception) { }

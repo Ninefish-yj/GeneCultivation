@@ -1031,34 +1031,17 @@ namespace Code.UI
                 Code.UI.DSUIText.Draw(new Rect(x + (isOwn ? 102f : 0f), y, w - (isOwn ? 102f : 0f), 22f), evoText, _infoStyle);
                 GUI.color = Color.white;
 
-                // 亲和数值（三桥联动证据：原版基因 → 染色体/标签亲和）
+                // 亲和数值（桥联动证据：原版基因 → 标签亲和）
                 y += 26f;
                 float mainAff = GeneAffinityBridge.GetTagAffinity(_selectedActor, def.MainTag);
                 float subAff = GeneAffinityBridge.GetTagAffinity(_selectedActor, def.SubTag);
-                float chromoAff = GeneAffinityBridge.GetChromosomeAffinity(_selectedActor, def.ChromosomePreference);
                 GUI.color = DSUITheme.SecondaryText;
                 Code.UI.DSUIText.Draw(new Rect(x, y, w, 22f),
                     GetText("proto_affinity_line",
-                        "标签亲和  {0} {1:F1} / {2} {3:F1}   染色体 {4} {5:F1}")
+                        "标签亲和  {0} {1:F1} / {2} {3:F1}")
                     .Replace("{0}", PrototypeTags.GetName(def.MainTag)).Replace("{1:F1}", mainAff.ToString("F1"))
-                    .Replace("{2}", PrototypeTags.GetName(def.SubTag)).Replace("{3:F1}", subAff.ToString("F1"))
-                    .Replace("{4}", GetChromosomeName(def.ChromosomePreference)).Replace("{5:F1}", chromoAff.ToString("F1")),
+                    .Replace("{2}", PrototypeTags.GetName(def.SubTag)).Replace("{3:F1}", subAff.ToString("F1")),
                     _infoStyle);
-                GUI.color = Color.white;
-
-                // 染色体亲和条（0-8 标尺）
-                y += 30f;
-                float barW = w;
-                float barH = 10f;
-                GUI.color = DSUITheme.BorderDark;
-                GUI.DrawTexture(new Rect(x, y, barW, barH), Texture2D.whiteTexture);
-                GUI.color = DSUITheme.AccentCyan;
-                float fill = Mathf.Clamp01(chromoAff / 8f) * barW;
-                GUI.DrawTexture(new Rect(x, y, fill, barH), Texture2D.whiteTexture);
-                GUI.color = DSUITheme.SecondaryText;
-                Code.UI.DSUIText.Draw(new Rect(x, y + 14f, w, 18f),
-                    GetChromosomeName(def.ChromosomePreference) + GetText("proto_chromo_line", "染色体亲和 ") + chromoAff.ToString("F1") + "/8",
-                    _tagStyle);
                 GUI.color = Color.white;
 
                 // 原版基因支撑来源（三系统桥接显性层：原版基因 → 标签 → 本超能）

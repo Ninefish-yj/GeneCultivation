@@ -21,7 +21,7 @@ namespace Code.Realm.Prototype
         public string SubCategory;       // 小类（火/水/风…按大类内细分）
         public PrototypeTag MainTag;     // 主标签（觉醒时优先表现）
         public PrototypeTag SubTag;      // 副标签
-        public int ChromosomePreference; // 染色体偏好（0力量1敏捷2体质3智力4感知5意志6超能7潜能）——桥A觉醒定相的加权依据
+        public int ChromosomePreference; // 【已废弃】染色体偏好——保留字段兼容旧调用，不再使用
         public int Tier;                 // 品质档位（1炼气~9渡劫，v0.18.61 显式档位；进化链=同家族内下一更高档）
 
         public PrototypeDef(string id, string nameZh, string descZh, string category, string subCategory,

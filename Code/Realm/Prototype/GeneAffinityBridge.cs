@@ -22,15 +22,13 @@ namespace Code.Realm.Prototype
     {
         // custom_data 键
         public const string KEY_PROTOTYPE = "ds_prototype";          // 超能ID（string）
-        public const string KEY_AFFINITY_PREFIX = "ds_affinity_";    // 染色体亲和（float，0-7）
         public const string KEY_TAGAFF_PREFIX = "ds_tagaff_";        // 标签亲和（float，按标签名）
 
-        // 原版基因 id → 染色体/标签映射已抽至 GeneVanillaMapping（数据知识单一职责）
+        // 原版基因 id → 标签映射已抽至 GeneVanillaMapping（数据知识单一职责）
 
         /// <summary>
-        /// 桥A + 桥C 核心：同步亲和度。
-        /// 遍历原版基因一次，同时计算：
-        ///   - 染色体亲和（ds_affinity_{0-7}）：觉醒时决定初始解锁基因的染色体倾向
+        /// 核心：同步亲和度。
+        /// 遍历原版基因一次，计算：
         ///   - 标签亲和（ds_tagaff_{tag}）：超能触发概率/强度的天生加成
         /// 仅在觉醒（或显式调用）时执行，亲和度缓存持久化于 custom_data。
         /// </summary>
@@ -44,8 +42,6 @@ namespace Code.Realm.Prototype
 
             try
             {
-                // 染色体亲和（8 条）
-                float[] chromoAff = new float[8];
                 // 标签亲和（枚举到 float）
                 float[] tagAff = new float[System.Enum.GetValues(typeof(PrototypeTag)).Length];
 
@@ -56,12 +52,8 @@ namespace Code.Realm.Prototype
                     int level = GeneVanillaMapping.GetGeneLevel(geneId);
                     float weight = 1f + level * 0.5f;   // 等级越高亲和越强（_1=1.5，_5=3.5）
 
-                    // 桥A：染色体亲和
+                    // 标签亲和
                     string kw = GeneVanillaMapping.MatchKeyword(geneId);
-                    int chr = GeneVanillaMapping.GetChromosomeOf(kw);
-                    if (chr >= 0 && chr < chromoAff.Length) chromoAff[chr] += weight;
-
-                    // 桥C：标签亲和
                     var tags = GeneVanillaMapping.GetTagsOf(kw);
                     if (tags != null)
                     {
@@ -73,11 +65,7 @@ namespace Code.Realm.Prototype
                     }
                 }
 
-                // 写缓存（归一化：染色体亲和上限 8，标签亲和上限 5，防止堆叠爆炸）
-                for (int i = 0; i < 8; i++)
-                {
-                    data.custom_data_float[KEY_AFFINITY_PREFIX + i] = Mathf.Min(8f, chromoAff[i]);
-                }
+                // 写缓存（归一化：标签亲和上限 5，防止堆叠爆炸）
                 for (int i = 0; i < tagAff.Length; i++)
                 {
                     string tagName = ((PrototypeTag)i).ToString();
@@ -85,22 +73,12 @@ namespace Code.Realm.Prototype
                 }
 
                 DSDebug.Verbose("[GeneCultivation] GeneAffinityBridge 亲和同步完成: " + actor.getName() +
-                    " 染色体亲和=" + string.Join(",", chromoAff) + " 标签亲和=" + string.Join(",", tagAff));
+                    " 标签亲和=" + string.Join(",", tagAff));
             }
             catch (System.Exception dsEx)
             {
                 DSDebug.Warning("[GeneCultivation] GeneAffinityBridge 亲和同步异常: " + dsEx.Message);
             }
-        }
-
-        /// <summary>读染色体亲和（未同步返回 0）</summary>
-        public static float GetChromosomeAffinity(Actor actor, int chromosome)
-        {
-            if (actor == null || chromosome < 0 || chromosome > 7) return 0f;
-            var data = ActorDataAccessor.GetData(actor);
-            if (data == null || data.custom_data_float == null) return 0f;
-            data.custom_data_float.TryGetValue(KEY_AFFINITY_PREFIX + chromosome, out float v);
-            return v;
         }
 
         /// <summary>读标签亲和（未同步返回 0）</summary>
@@ -114,8 +92,8 @@ namespace Code.Realm.Prototype
         }
 
         /// <summary>
-        /// 觉醒定相（桥A 消费方）：按亲和度加权分配元素系超能。
-        /// 权重 = 基础1 + 染色体亲和[超能偏好]×1 + 标签亲和(主标签+副标签)×0.5
+        /// 觉醒定相（消费方）：按亲和度加权分配元素系超能。
+        /// 权重 = 基础1 + 标签亲和(主标签+副标签)×0.5
         /// 已有超能不覆盖（终身锁定）。
         /// </summary>
         public static string RollPrototype(Actor actor)
@@ -145,7 +123,6 @@ namespace Code.Realm.Prototype
                     var def = candidates[i];
                     if (def == null) continue;
                     float w = 1f;
-                    w += GetChromosomeAffinity(actor, def.ChromosomePreference) * 1f;
                     w += GetTagAffinity(actor, def.MainTag) * 0.5f;
                     w += GetTagAffinity(actor, def.SubTag) * 0.25f;
                     // v0.26.23（用户定稿）：基因 → 超能觉醒倾向——

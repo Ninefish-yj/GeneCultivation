@@ -42,15 +42,15 @@ namespace Code
 			public string DescZh;          // 中文描述
 			public string DescEn;          // 英文描述
 			public int Tier;               // 连锁等级（1=初级, 2=中级, 3=高级, 4=本源）
-			public string Category;        // 连锁类别（同染色体/跨染色体/表达层级）
+			public string Category;        // 连锁类别（同组/跨组/表达层级）
 		}
 
-		// 染色体名称
-		private static readonly string[] ChromosomeNamesZh = { "力量", "敏捷", "体质", "智力", "感知", "意志", "超能", "潜能" };
-		private static readonly string[] ChromosomeNamesEn = { "Strength", "Agility", "Constitution", "Intelligence", "Perception", "Will", "Ability", "Potential" };
+		// 基因分组名称
+		private static readonly string[] GroupNamesZh = { "力量", "敏捷", "体质", "智力", "感知", "意志", "超能", "潜能" };
+		private static readonly string[] GroupNamesEn = { "Strength", "Agility", "Constitution", "Intelligence", "Perception", "Will", "Ability", "Potential" };
 
-		// 染色体对应的主效果类型
-		private static readonly LinkageEffectType[] ChromosomeEffectTypes = {
+		// 分组对应的主效果类型
+		private static readonly LinkageEffectType[] GroupEffectTypes = {
 			LinkageEffectType.DamageBonus,      // 力量 -> 伤害
 			LinkageEffectType.SpeedBonus,       // 敏捷 -> 速度
 			LinkageEffectType.HealthBonus,      // 体质 -> 生命
@@ -61,7 +61,7 @@ namespace Code
 			LinkageEffectType.SpecialAbility,   // 潜能 -> 特殊能力
 		};
 
-		// 同染色体连锁等级配置
+		// 同组连锁等级配置
 		private static readonly (int MinGenes, string SuffixZh, string SuffixEn, float Bonus, int Tier)[] ChromosomeLinkageLevels = {
 			(2, "超能者", "Superpowered", 0.05f, 1),
 			(4, "掌控者", "Master", 0.15f, 2),
@@ -69,9 +69,9 @@ namespace Code
 			(7, "本源觉醒", "Source Awakening", 0.50f, 4),
 		};
 
-		// 跨染色体连锁等级配置
+		// 跨组连锁等级配置
 		private static readonly (int MinChromosomes, int MinGenesPerChromosome, string NameZh, string NameEn, float Bonus, int Tier)[] CrossChromosomeLinkageLevels = {
-			(2, 3, "双染色体协同", "Dual Chromosome Synergy", 0.10f, 2),
+			(2, 3, "双组协同", "Dual Group Synergy", 0.10f, 2),
 			(4, 3, "四象掌控者", "Four Symbols Master", 0.25f, 3),
 			(8, 3, "全知全能者", "Omniscient Almighty", 0.50f, 4),
 		};
@@ -95,10 +95,10 @@ namespace Code
 			var unlockedGenes = CultivationData.GetUnlockedElements(actor);
 			if (unlockedGenes == null || unlockedGenes.Count == 0) return result;
 
-			// 1. 检查同染色体连锁
+			// 1. 检查同组连锁
 			result.AddRange(CheckChromosomeLinkages(actor, unlockedGenes));
 
-			// 2. 检查跨染色体连锁
+			// 2. 检查跨组连锁
 			result.AddRange(CheckCrossChromosomeLinkages(actor, unlockedGenes));
 
 			// 3. 检查表达层级连锁
@@ -179,13 +179,13 @@ namespace Code
 		}
 
 		/// <summary>
-		/// 检查同染色体连锁
+		/// 检查同组连锁
 		/// </summary>
 		private static List<DynamicLinkage> CheckChromosomeLinkages(Actor actor, List<string> unlockedGenes)
 		{
 			var result = new List<DynamicLinkage>();
 
-			// 按染色体分组统计基因数量
+			// 按分组统计基因数量
 			var chromosomeGeneCounts = new int[8];
 			foreach (var geneId in unlockedGenes)
 			{
@@ -196,7 +196,7 @@ namespace Code
 				}
 			}
 
-			// 检查每条染色体的连锁等级
+			// 检查每组的连锁等级
 			for (int chromosome = 0; chromosome < 8; chromosome++)
 			{
 				int geneCount = chromosomeGeneCounts[chromosome];
@@ -211,14 +211,14 @@ namespace Code
 						var linkage = new DynamicLinkage
 						{
 							Id = $"linkage_chromosome_{chromosome}_{level.MinGenes}",
-							NameZh = $"{ChromosomeNamesZh[chromosome]}{level.SuffixZh}",
-							NameEn = $"{ChromosomeNamesEn[chromosome]} {level.SuffixEn}",
-							EffectType = ChromosomeEffectTypes[chromosome],
+							NameZh = $"{GroupNamesZh[chromosome]}{level.SuffixZh}",
+							NameEn = $"{GroupNamesEn[chromosome]} {level.SuffixEn}",
+							EffectType = GroupEffectTypes[chromosome],
 							EffectValue = level.Bonus,
-							DescZh = $"{ChromosomeNamesZh[chromosome]}染色体拥有{geneCount}个基因，{level.SuffixZh}，+{level.Bonus * 100:F0}%对应属性",
-							DescEn = $"{ChromosomeNamesEn[chromosome]} chromosome has {geneCount} genes, {level.SuffixEn}, +{level.Bonus * 100:F0}% corresponding attributes",
+							DescZh = $"{GroupNamesZh[chromosome]}组拥有{geneCount}个基因，{level.SuffixZh}，+{level.Bonus * 100:F0}%对应属性",
+							DescEn = $"{GroupNamesEn[chromosome]} chromosome has {geneCount} genes, {level.SuffixEn}, +{level.Bonus * 100:F0}% corresponding attributes",
 							Tier = level.Tier,
-							Category = "同染色体"
+							Category = "同组"
 						};
 						result.Add(linkage);
 						break; // 只取最高等级
@@ -230,13 +230,13 @@ namespace Code
 		}
 
 		/// <summary>
-		/// 检查跨染色体连锁
+		/// 检查跨组连锁
 		/// </summary>
 		private static List<DynamicLinkage> CheckCrossChromosomeLinkages(Actor actor, List<string> unlockedGenes)
 		{
 			var result = new List<DynamicLinkage>();
 
-			// 按染色体分组统计基因数量
+			// 按分组统计基因数量
 			var chromosomeGeneCounts = new int[8];
 			foreach (var geneId in unlockedGenes)
 			{
@@ -247,7 +247,7 @@ namespace Code
 				}
 			}
 
-			// 检查跨染色体连锁等级
+			// 检查跨组连锁等级
 			for (int i = CrossChromosomeLinkageLevels.Length - 1; i >= 0; i--)
 			{
 				var level = CrossChromosomeLinkageLevels[i];
@@ -269,10 +269,10 @@ namespace Code
 						NameEn = level.NameEn,
 						EffectType = LinkageEffectType.AllAttributeBonus,
 						EffectValue = level.Bonus,
-						DescZh = $"{qualifiedChromosomes}条染色体各拥有{level.MinGenesPerChromosome}+基因，{level.NameZh}，+{level.Bonus * 100:F0}%全属性",
+						DescZh = $"{qualifiedChromosomes}个组各拥有{level.MinGenesPerChromosome}+基因，{level.NameZh}，+{level.Bonus * 100:F0}%全属性",
 						DescEn = $"{qualifiedChromosomes} chromosomes each have {level.MinGenesPerChromosome}+ genes, {level.NameEn}, +{level.Bonus * 100:F0}% all attributes",
 						Tier = level.Tier,
-						Category = "跨染色体"
+						Category = "跨组"
 					};
 					result.Add(linkage);
 					break; // 只取最高等级
@@ -440,8 +440,8 @@ namespace Code
 			if (geneInfo == null) return result;
 
 			int chromosome = geneInfo.Group;
-			result.Add($"同染色体连锁：{ChromosomeNamesZh[chromosome]}染色体拥有更多基因可触发连锁（2/4/6/7个基因）");
-			result.Add($"跨染色体连锁：多条染色体各拥有3+基因可触发协同效果");
+			result.Add($"同组连锁：{GroupNamesZh[chromosome]}组拥有更多基因可触发连锁（2/4/6/7个基因）");
+			result.Add($"跨组连锁：多个组各拥有3+基因可触发协同效果");
 			result.Add($"表达层级连锁：多个基因达到高表达层级可触发技能伤害加成");
 
 			return result;
