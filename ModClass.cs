@@ -285,6 +285,9 @@ namespace Code
                 DSDebug.Warning("[基因修炼] 挂载世界加载事件失败: " + e.Message);
             }
 
+            // 8. Worldfall 兼容层检测（加载后技能改由其魔法面板显示，隐藏本模组技能栏）
+            Code.Integration.WorldfallBridge.Check();
+
             LogInfo("[基因修炼] 模组加载完成");
         }
 

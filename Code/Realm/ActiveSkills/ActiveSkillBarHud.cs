@@ -33,7 +33,14 @@ namespace Code.Realm.ActiveSkills
         {
             try
             {
-                // 归属单位：被操控单位优先，其次选中单位（选中非 Actor 时也能常显）
+                // Worldfall 兼容层：Worldfall 加载后技能由它的魔法面板显示，本模组不画按钮栏
+                if (Code.Integration.WorldfallBridge.UseWorldfallPanel)
+                {
+                    _pendingSkill = null;
+                    return;
+                }
+
+                // 归属单位：只认被操控单位，未操控不显示
                 var subject = GetSubject();
                 if (subject == null)
                 {
