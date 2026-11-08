@@ -10,6 +10,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using Code.Data;
+using Code.Realm.Prototype;
 
 namespace Code.Combat.Fx
 {
@@ -48,13 +49,82 @@ namespace Code.Combat.Fx
             { "storm", "thunder" }, { "machine", "machine" }, { "metal", "metal" }
         };
 
-        /// <summary>v0.28.52：**主导原素**——按解锁原素里出现最多的那一系取（不再"第一个匹配到就算"）
-        /// 解决"单位用着不匹配自己的特效"：多原素单位以前可能因为遍历顺序拿到冰/雷等不合适的那一个。</summary>
+        /// <summary>v0.39.36：**主导原素**——先看单位的超能（异能）小类，映射到 14 元素系；
+        /// 没有超能才退回基因原素。多原素的单位仍按出现最多的那一系取。</summary>
         public static string PrimaryElement(Actor pActor)
         {
             try
             {
                 if (pActor == null) return null;
+
+                // 第一优先：异能（超能）小类
+                var proto = PrototypeRegistry.GetForActor(pActor);
+                if (proto != null)
+                {
+                    string bySub = SubCategoryToElement(proto.SubCategory);
+                    if (bySub != null) return bySub;
+                    string byTag = TagToElement(proto.MainTag);
+                    if (byTag != null) return byTag;
+                    string bySubTag = TagToElement(proto.SubTag);
+                    if (bySubTag != null) return bySubTag;
+                }
+
+                return GenePrimaryElement(pActor);
+            }
+            catch (System.Exception) { return null; }
+        }
+
+        /// <summary>异能小类（中文）→ 14 元素系 id；未归类返回 null（走默认星爆）</summary>
+        internal static string SubCategoryToElement(string subCat)
+        {
+            if (string.IsNullOrEmpty(subCat)) return null;
+            switch (subCat)
+            {
+                case "火": return "fire";
+                case "冰": return "ice";
+                case "雷": return "thunder";
+                case "水": return "water";
+                case "风": return "wind";
+                case "土": return "earth";
+                case "木": case "植物": return "wood";
+                case "金属": case "钢铁": return "metal";
+                case "电磁": return "thunder";
+                case "圣光": case "光刃": return "light";
+                case "暗影": case "腐蚀": case "诅咒": case "腐化": return "dark";
+                case "空间": case "次元": case "引力": case "时间": return "space";
+                case "灵魂": case "死亡": case "亡灵": return "spirit";
+                case "生命": case "再生": case "治愈": case "祝福": return "spirit";
+                case "嗜血": case "血缚": case "血咒": return "blood";
+                default: return null;    // 命运/念力/心灵/强化/兽化/召唤 等走默认
+            }
+        }
+
+        /// <summary>超能标签兜底映射（小类没覆盖到时用）</summary>
+        internal static string TagToElement(PrototypeTag tag)
+        {
+            switch (tag)
+            {
+                case PrototypeTag.Burn: case PrototypeTag.Plasma: return "fire";
+                case PrototypeTag.Frost: case PrototypeTag.Frostbite: return "ice";
+                case PrototypeTag.Slow: return "ice";
+                case PrototypeTag.Water: return "water";
+                case PrototypeTag.Blood: case PrototypeTag.Lifesteal: case PrototypeTag.Drain: return "blood";
+                case PrototypeTag.Soul: return "spirit";
+                case PrototypeTag.Gravity: case PrototypeTag.TimeSlow: case PrototypeTag.Teleport: return "space";
+                case PrototypeTag.Blessing: case PrototypeTag.Heal: return "light";
+                case PrototypeTag.Curse: case PrototypeTag.Poison: return "dark";
+                case PrototypeTag.Entangle: return "wood";
+                case PrototypeTag.Petrify: return "earth";
+                case PrototypeTag.Magnetism: case PrototypeTag.Vibration: return "metal";
+                default: return null;
+            }
+        }
+
+        /// <summary>基因原素兜底（v0.28.52 原有逻辑，保留给没有超能的单位）</summary>
+        private static string GenePrimaryElement(Actor pActor)
+        {
+            try
+            {
                 var els = CultivationData.GetUnlockedElements(pActor);
                 if (els == null || els.Count == 0) return Code.Compat.ZergCompat.DefaultElement(pActor);
 

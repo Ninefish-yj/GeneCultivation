@@ -216,6 +216,7 @@ namespace Code.Combat.Fx
                     //           取不到攻方再退回受击者原素
                 Actor hitBy = victim.attack_target as Actor;
                 string vEl = ElementTraceFx.PrimaryElement(hitBy);
+                int atkTier = hitBy != null ? Code.Data.CultivationData.GetRealmTier(hitBy) : vTier;   // v0.39.36：规模跟攻方境界
                 Color hitC = c;
                 if (!string.IsNullOrEmpty(vEl))
                 {
@@ -237,7 +238,7 @@ namespace Code.Combat.Fx
                     }
                 }
                 // v0.39.28：原素碎屑层——按攻方原素补元素专属粒子（火=余烬/冰=冰晶/雷=电弧/血=血滴/暗=暗弧）
-                CombatElementFx.HitAddon(pos, hitC, vEl, vTier);
+                CombatElementFx.HitAddon(pos, hitC, vEl, atkTier);
                 }
                 catch (System.Exception) { }
                 if (damage >= 800f)
