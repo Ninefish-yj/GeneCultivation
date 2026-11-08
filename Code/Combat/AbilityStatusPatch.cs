@@ -134,7 +134,12 @@ namespace Code.Combat
                 }
 
                 if (from != null && CultivationData.IsAscended(from))
-                    TryAutoCastAbilityInCombat(from);
+                {
+                    // v0.40.3：命中触发的自动施法不再在攻击者脚下放大粒子
+                    Code.Combat.Fx.CombatFxDirector.BeginSuppressSpellBurst();
+                    try { TryAutoCastAbilityInCombat(from); }
+                    finally { Code.Combat.Fx.CombatFxDirector.EndSuppressSpellBurst(); }
+                }
 
                 if (__instance != null && CultivationData.IsAscended(__instance))
                 {

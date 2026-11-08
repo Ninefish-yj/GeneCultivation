@@ -76,11 +76,18 @@ namespace Code.Combat.Fx
             catch (System.Exception) { return fallback; }
         }
 
+        // v0.40.3：命中触发的自动施法期间静音"施法者脚下大爆发"（命中特效只留在目标处）
+        private static int _suppressSpellBurst;
+        public static void BeginSuppressSpellBurst() { _suppressSpellBurst++; }
+        public static void EndSuppressSpellBurst() { if (_suppressSpellBurst > 0) _suppressSpellBurst--; }
+
         public static void SpellBurst(Actor actor, Vector2 pos, int tier)
         {
+            if (_suppressSpellBurst > 0) return;
             try
             {
                 EnsureArt();
+                if (actor != null) Code.Core.DSDebug.Verbose($"[FX] SpellBurst {actor.getName()} pos=({pos.x:F1},{pos.y:F1}) tier={tier}");
                 if (!CanFull(pos)) return;
                 // v0.18.91：技能释放从单位身体中心爆开（脚底+0.17），原贴脚底/悬头顶
                 pos.y += 0.17f;
@@ -176,11 +183,12 @@ namespace Code.Combat.Fx
                 // v0.18.91：受击演出对准单位身体中心（大众认知：伤害作用在身体上）
                 // v0.21.18：跟随浮空高度——人被击飞抛上天，命中火花/星星打在天上（空中连击的"在天上打"）
                 pos.y += 0.17f + Code.Combat.Moves.CombatImpactPose.AirOffsetY(victim);
-                // v0.40.2：命中火花/爆炸用**攻击者**的原素色（攻方取不到再退回受击者）
+                // v0.40.3：命中火花/爆炸用**攻击者**的原素色；攻方无原素时退回受击者，再退回中性白
                 Actor hitBy = victim.attack_target as Actor;
+                Color neutral = new Color(0.85f, 0.90f, 1f);
                 Color c = hitBy != null
-                    ? ElementTraceFx.ColorFor(hitBy, new Color(1f, 0.9f, 0.55f))
-                    : ElementTraceFx.ColorFor(victim, new Color(1f, 0.9f, 0.55f));
+                    ? ElementTraceFx.ColorFor(hitBy, ElementTraceFx.ColorFor(victim, neutral))
+                    : ElementTraceFx.ColorFor(victim, neutral);
                 // v0.28.36：命中改走编排表（轻击/重击两套时序，全部淡入淡出）
                 FxComposition.HitImpact(pos, c, Code.Data.CultivationData.GetRealmTier(victim), damage);   // v0.37.2：受击改成"意象组合"
                 // v0.28.92：近战交手节奏——攻方收招后撤、受击方被顶开，然后再次贴近

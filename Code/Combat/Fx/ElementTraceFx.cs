@@ -253,6 +253,15 @@ namespace Code.Combat.Fx
         public static Color Primary(Actor pActor)
         {
             if (pActor == null) return Fallback;
+            // v0.40.3：先走"主导原素"（异能小类优先），命中/拖影才和命中图元同色
+            try
+            {
+                Palette pal;
+                var entry = GetCacheEntry(pActor);
+                if (!string.IsNullOrEmpty(entry.Element) && _palette.TryGetValue(entry.Element, out pal)) return pal.Main;
+            }
+            catch (System.Exception) { }
+
             try
             {
                 List<string> els = CultivationData.GetUnlockedElements(pActor);
@@ -277,6 +286,15 @@ namespace Code.Combat.Fx
         public static Color Accent(Actor pActor)
         {
             if (pActor == null) return Fallback;
+            // v0.40.3：与 Primary 同源（异能小类 → 调色板副色）
+            try
+            {
+                Palette pal;
+                var entry = GetCacheEntry(pActor);
+                if (!string.IsNullOrEmpty(entry.Element) && _palette.TryGetValue(entry.Element, out pal)) return pal.Accent;
+            }
+            catch (System.Exception) { }
+
             try
             {
                 List<string> els = CultivationData.GetUnlockedElements(pActor);

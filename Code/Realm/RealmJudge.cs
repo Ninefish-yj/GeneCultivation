@@ -115,6 +115,15 @@ namespace Code.Realm
         }
 
         /// <summary>检查是否是先驱并记录，返回true表示是先驱</summary>
+        /// <summary>v0.40.3：虫族单位的突破文本统一紫色（已带颜色则不重复包）</summary>
+        private static string PurpleIfZerg(Actor actor, string text)
+        {
+            if (actor == null || string.IsNullOrEmpty(text)) return text;
+            if (text.IndexOf("<color=", System.StringComparison.Ordinal) >= 0) return text;
+            if (!Code.Compat.ZergCompat.IsZerg(actor)) return text;
+            return "<color=#b388ff>" + text + "</color>";
+        }
+
         private static bool CheckAndRecordPioneer(Actor actor, int tier)
         {
             // 检查当前世界名称是否变化（新世界创建时自动重置先驱记录）
@@ -193,12 +202,12 @@ namespace Code.Realm
                     if (tier >= 11)
                     {
                         DSNotificationManager.NotifyInfo(
-                            string.Format(UILocalization.Get("notify_breakthrough"), actorName, tier, tierName));
+                            PurpleIfZerg(actor, string.Format(UILocalization.Get("notify_breakthrough"), actorName, tier, tierName)));
                     }
 
                     string fromTierName = UILocalization.GetTierName(fromTier);
                     // 历史记录标题：单位名 突破到X阶 境界名
-                    string skipHistoryTitle = string.Format(UILocalization.Get("notify_breakthrough"), actorName, tier, tierName);
+                    string skipHistoryTitle = PurpleIfZerg(actor, string.Format(UILocalization.Get("notify_breakthrough"), actorName, tier, tierName));
                     // 历史记录描述：越级说明 + 收束语（如果有）
                     string skipDesc = string.Format(UILocalization.Get("skip_breakthrough_history_desc"), fromTier, fromTierName);
                     string skipEpilogue = UILocalization.Get("Divine_" + tier + "_epilogue");
@@ -1392,8 +1401,7 @@ namespace Code.Realm
                     string epilogue = UILocalization.Get("Divine_" + nextTier + "_epilogue");
                     if (string.IsNullOrEmpty(epilogue) || epilogue == "Divine_" + nextTier + "_epilogue") epilogue = null;
                     // 历史记录标题：单位名 突破到X阶 境界名
-                    string historyTitle = string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName);
-                    // 历史记录描述：突破功能描述 + 收束语（收束句独立一行，传入单位名字替换"他"）
+                    string historyTitle = PurpleIfZerg(actor, string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName));
                     string historyDesc = breakthroughDesc;
                     if (!string.IsNullOrEmpty(epilogue))
                     {
@@ -1402,7 +1410,7 @@ namespace Code.Realm
                     }
                     // 全局通知：称号-名字 突破到X阶 境界名（不含功能描述）
                     DSNotificationManager.NotifyInfo(
-                        string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName));
+                        PurpleIfZerg(actor, string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName)));
                     // 历史记录
                     DSEventManager.RecordEvent(
                         DSEventType.Breakthrough,
@@ -1762,7 +1770,7 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                         string epilogue = UILocalization.Get("Divine_" + nextTier + "_epilogue");
                         if (string.IsNullOrEmpty(epilogue) || epilogue == "Divine_" + nextTier + "_epilogue") epilogue = null;
 
-                        string historyTitle = string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName);
+                        string historyTitle = PurpleIfZerg(actor, string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName));
                         string historyDesc = breakthroughDesc;
                         if (!string.IsNullOrEmpty(epilogue))
                         {
@@ -1771,7 +1779,7 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                         }
 
                         DSNotificationManager.NotifyInfo(
-                            string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName));
+                            PurpleIfZerg(actor, string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName)));
                         DSEventManager.RecordEvent(
                             DSEventType.Breakthrough,
                             historyTitle,

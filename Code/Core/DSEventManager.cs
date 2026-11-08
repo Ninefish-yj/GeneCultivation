@@ -57,6 +57,18 @@ namespace Code.Core
         /// <summary>记录重大事件</summary>
         public static void RecordEvent(DSEventType type, string title, string description, string actorName = null, long actorId = 0, int tier = 0, Actor actor = null, bool suppressNotification = false)
         {
+            // v0.40.3：虫族突破统一紫色——通知与历史同源（都出自这里的 title/description），
+            // 且避免和"先驱者"已经包好的紫色重复嵌套
+            if (type == DSEventType.Breakthrough && actor != null && Code.Compat.ZergCompat.IsZerg(actor))
+            {
+                const string purpleOpen = "<color=#b388ff>";
+                const string purpleClose = "</color>";
+                if (!string.IsNullOrEmpty(title) && title.IndexOf("<color=", System.StringComparison.Ordinal) < 0)
+                    title = purpleOpen + title + purpleClose;
+                if (!string.IsNullOrEmpty(description) && description.IndexOf("<color=", System.StringComparison.Ordinal) < 0)
+                    description = purpleOpen + description + purpleClose;
+            }
+
             int year = GetCurrentYear();
             var record = new DSEventRecord
             {
