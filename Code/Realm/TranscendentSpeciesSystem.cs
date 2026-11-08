@@ -159,23 +159,39 @@ namespace Code.Realm
             
             if (actor.hasTrait(TraitManager.STATUS_GENE_MUTATION))
             {
+                // 已有特质 = 方碑效果已生效。历史版本漏写完成标记，这里补上，
+                // 否则每次 SetRealmTier（4 阶起）都会走一遍这个分支
+                CultivationData.SetMonolithDone(actor);
                 DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 已有基因突变者特质（方碑标记），跳过");
                 return;
             }
+
+            // 原版 tryToEvolveUnitViaMonolith 对「无亚种 / pure 亚种」永远返回 false，
+            // 这类单位再试也没结果，直接标记完成，避免每次升阶都白跑一次特效
+            if (!actor.hasSubspecies() || actor.hasSubspeciesTrait("pure"))
+            {
+                CultivationData.SetMonolithDone(actor);
+                DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 无法通过方碑进化（无亚种/pure），标记完成");
+                return;
+            }
+
             try
             {
                 // 4阶专属：调用原版黑色方碑进化机制（真正的基因优化/新亚种）
+                // 原版带概率门槛（can_evolve_into_new_species 必成，uplifted 智慧种 10%），
+                // 没中就不写完成标记，下次升阶再试一次
                 bool success = ActionLibrary.tryToEvolveUnitViaMonolith(actor);
                 
-                // 方碑成功了才加基因突变者特质（标记方碑影响成功）
+                // 方碑成功了才加基因突变者特质 + 打完成标记
                 if (success)
                 {
                     actor.addTrait(TraitManager.STATUS_GENE_MUTATION, false);
+                    CultivationData.SetMonolithDone(actor);
                     DSDebug.Verbose($"[GeneCultivation]  {actor.getName()} 方碑进化成功，获得基因突变者特质");
                 }
                 else
                 {
-                    DSDebug.Verbose($"[GeneCultivation]  {actor.getName()} 方碑进化失败，不加基因突变者特质");
+                    DSDebug.Verbose($"[GeneCultivation]  {actor.getName()} 方碑进化未成功（概率未中），下次升阶重试");
                 }
             }
             catch (Exception e)

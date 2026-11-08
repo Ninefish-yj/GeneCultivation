@@ -778,6 +778,18 @@ namespace Code.Data
             return val;
         }
 
+        /// <summary>标记「黑色方碑效果已完成」——4 阶一次性，写入后 SetRealmTier 不再重入</summary>
+        public static void SetMonolithDone(Actor actor)
+        {
+            var data = actor == null ? null : ActorDataAccessor.GetData(actor);
+            if (data == null) return;
+            EnsureCustomDataInitialized(actor);
+            if (data.custom_data_bool != null)
+            {
+                data.custom_data_bool[K_MONOLITH] = true;
+            }
+        }
+
         // ============================================================
         //  布尔状态读写
         // ============================================================
