@@ -3,9 +3,10 @@
 // 有可用单位时弹出技能按钮栏，点击释放大招
 // v0.39.21：按钮栏定位跟"被操控单位"（ControllableUnit）走；
 //           没有操控单位时退回当前选中单位
-// v0.39.22：归属单位统一由 GetSubject() 解析（操控单位优先），
-//           选中非 Actor 时不再整条栏消失；8 个按钮改横排，
+// v0.39.22：归属单位统一由 GetSubject() 解析；8 个按钮改横排，
 //           右侧放不下自动翻到单位左侧，不再被屏幕底边 clamp 拉起
+// v0.39.23：显示口径收紧——只在"有被操控单位"时显示，
+//           选中 Actor 但未操控不再弹栏
 // ============================================================
 
 using System.Collections.Generic;
@@ -58,27 +59,23 @@ namespace Code.Realm.ActiveSkills
         }
 
         /// <summary>
-        /// 技能栏归属单位：优先"被操控单位"（摇杆操控的那个），
-        /// 没有操控单位时才用当前选中单位；两者都不可用返回 null。
-        /// 选中树/石头等非 Actor 时不影响已操控单位的技能栏。
+        /// 技能栏归属单位：只认"被操控单位"（摇杆操控的那个）。
+        /// 没有操控单位（哪怕选中的是 Actor）一律返回 null → 整条栏不显示。
+        /// 选中树/石头等非 Actor 不影响已操控单位的技能栏。
         /// </summary>
         private static Actor GetSubject()
         {
-            if (ControllableUnit.isControllingUnit())
+            if (!ControllableUnit.isControllingUnit())
             {
-                var controlled = ControllableUnit.getControllableUnit();
-                if (controlled != null && controlled.isAlive())
-                {
-                    return controlled;
-                }
+                return null;
             }
 
-            var selected = SelectedObjects.getSelectedNanoObject() as Actor;
-            if (selected != null && selected.isAlive())
+            var controlled = ControllableUnit.getControllableUnit();
+            if (controlled == null || !controlled.isAlive())
             {
-                return selected;
+                return null;
             }
-            return null;
+            return controlled;
         }
 
         /// <summary>画技能按钮栏（subject 决定技能数据，也决定画在哪）</summary>
