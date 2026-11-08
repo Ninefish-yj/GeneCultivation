@@ -12,6 +12,7 @@ namespace Code.Core
     public enum DSEventType
     {
         Breakthrough,    // 突破事件
+        Evolution,       // 虫族进化事件（v0.40.8）
         RuleBacklash, // 规则反噬事件
         Awakening,       // 觉醒事件
         Disaster,        // 灾变事件
@@ -60,10 +61,15 @@ namespace Code.Core
             // v0.40.6：虫族突破统一紫色。
             // 不能往文本里塞 <color> 标签——原版 WorldTip 只有一个 text.color，标签不会渲染；
             // 正确做法是走 WorldTip 的颜色参数 + 世界日志的 color_special_1 字段。
+            // v0.40.8：范围从"突破"扩到"任何虫族单位的事件"（进化/觉醒等也一起紫）。
             string eventColor = null;
-            if (type == DSEventType.Breakthrough && actor != null && Code.Compat.ZergCompat.IsZerg(actor))
+            if (actor != null)
             {
-                eventColor = "#b388ff";
+                try
+                {
+                    if (Code.Compat.ZergCompat.IsZerg(actor)) eventColor = "#b388ff";
+                }
+                catch (System.Exception) { }
             }
 
             int year = GetCurrentYear();
@@ -156,6 +162,8 @@ namespace Code.Core
                     // 跳阶突破（非首位）：罕见大事件，无论阶数一律记录（金色突破记录）
                     if (TitleContains(title, UILocalization.Get("skip_breakthrough_label"))) return true;
                     return false;
+                case DSEventType.Evolution:
+                    return true;   // v0.40.8：虫族进化一律写历史
                 case DSEventType.Faction:
                 case DSEventType.Disaster:
                 case DSEventType.Divine:
@@ -183,6 +191,7 @@ namespace Code.Core
             switch (type)
             {
                 case DSEventType.Breakthrough: return "Breakthrough";
+                case DSEventType.Evolution:    return "Breakthrough";   // v0.40.8：进化也进历史（复用突破日志资产，颜色由 color_special_1 覆盖）
                 case DSEventType.Awakening:    return "Awakening";
                 case DSEventType.Faction:       return "Faction";
                 case DSEventType.Disaster:      return "Anomaly";  // 世界异象用蓝色，不用灾变红色
@@ -229,6 +238,7 @@ namespace Code.Core
                     case DSEventType.Awakening:
                     case DSEventType.Faction:
                     case DSEventType.System:
+                    case DSEventType.Evolution:   // v0.40.8：进化提示由 ZergEvolution 自己弹（带紫色），这里不重复
                     default:
                         // 其他事件不弹通知，只记录到内部事件列表
                         break;
