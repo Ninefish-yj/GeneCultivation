@@ -135,7 +135,7 @@ namespace Code.Combat.Fx
 
                 result = GenePrimaryElement(pActor);
                 Done:
-                Code.Core.DSDebug.Verbose($"[ElementTraceFx] {pActor?.gameName} → {result} (proto={proto?.Id ?? "null"})");
+                Code.Core.DSDebug.Verbose($"[ElementTraceFx] {pActor?.name} → {result} (proto={proto?.Id ?? "null"})");
                 return result;
             }
             catch (System.Exception) { return null; }
