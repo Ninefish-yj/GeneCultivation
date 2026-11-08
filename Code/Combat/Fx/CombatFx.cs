@@ -211,8 +211,9 @@ namespace Code.Combat.Fx
                 if (!thunder && pTier < 11) return;   // 非雷系只在 11 阶+ 借用
                 WorldTile tile = World.world.GetTileSimple((int)pPos.x, (int)pPos.y);
                 if (tile == null) return;
-                if (pTier >= 12) MapBox.spawnLightningBig(tile, 0.9f);
-                else MapBox.spawnLightningMedium(tile, 0.7f);
+                // v0.41.2：用户要求去掉原版闪电（MapBox.spawnLightning*）
+                // if (pTier >= 12) MapBox.spawnLightningBig(tile, 0.9f);
+                // else MapBox.spawnLightningMedium(tile, 0.7f);
             }
             catch (System.Exception) { }
         }
