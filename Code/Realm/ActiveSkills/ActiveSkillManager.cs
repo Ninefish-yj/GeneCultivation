@@ -93,7 +93,7 @@ namespace Code.Realm.ActiveSkills
                     {
                         float dmg = GetCasterAttack(caster) * def.Power;
                         target.getHit(dmg, false, AttackType.Other, null, false, false, true);
-                        DSStatusManager.ApplyStatus(target, "burning", 5f);
+                        DSStatusManager.SafeAddStatusEffect(target, "burning", 5f);
                     }
                     break;
 
@@ -101,7 +101,7 @@ namespace Code.Realm.ActiveSkills
                     // 寒冰领域：主目标冰冻状态
                     if (target != null)
                     {
-                        DSStatusManager.ApplyStatus(target, "frozen", def.Duration);
+                        DSStatusManager.SafeAddStatusEffect(target, "frozen", def.Duration);
                     }
                     break;
 
@@ -111,7 +111,7 @@ namespace Code.Realm.ActiveSkills
                     {
                         float dmg = GetCasterAttack(caster) * def.Power;
                         target.getHit(dmg, false, AttackType.Other, null, false, false, true);
-                        DSStatusManager.ApplyStatus(target, "stunned", 2f);
+                        DSStatusManager.SafeAddStatusEffect(target, "stunned", 2f);
                     }
                     break;
 
@@ -133,7 +133,7 @@ namespace Code.Realm.ActiveSkills
                     // 时间停止：主目标定身
                     if (target != null)
                     {
-                        DSStatusManager.ApplyStatus(target, "stunned", def.Duration);
+                        DSStatusManager.SafeAddStatusEffect(target, "stunned", def.Duration);
                     }
                     break;
 
