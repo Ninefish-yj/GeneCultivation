@@ -171,6 +171,69 @@ namespace Code.Combat
         }
 
         // ============================================================
+        // 范围状态方法
+        // ============================================================
+
+        /// <summary>
+        /// 对指定位置周围的敌人附加状态（不造成伤害）
+        /// </summary>
+        /// <param name="attacker">施法者（用于敌友判断）</param>
+        /// <param name="centerPosition">中心位置</param>
+        /// <param name="radius">半径（世界坐标单位）</param>
+        /// <param name="statusId">原版状态 id（frozen/stunned/burning…）</param>
+        /// <param name="duration">持续时间（秒）</param>
+        /// <param name="hitAllies">是否也作用于友军（默认 false）</param>
+        /// <returns>命中的单位数量</returns>
+        public static int ApplyAreaStatus(
+            Actor attacker,
+            Vector2 centerPosition,
+            float radius,
+            string statusId,
+            float duration,
+            bool hitAllies = false)
+        {
+            if (attacker == null || World.world == null) return 0;
+            if (radius <= 0f || string.IsNullOrEmpty(statusId)) return 0;
+
+            try
+            {
+                WorldTile centerTile = World.world.GetTileSimple((int)centerPosition.x, (int)centerPosition.y);
+                if (centerTile == null) return 0;
+
+                var nearbyUnits = Finder.getUnitsFromChunk(centerTile, 16, radius + 5f, false);
+                if (nearbyUnits == null) return 0;
+
+                int hitCount = 0;
+                foreach (Actor target in nearbyUnits)
+                {
+                    if (target == null || !target.isAlive()) continue;
+                    if (target == attacker) continue;
+                    if (!hitAllies && !IsEnemy(attacker, target)) continue;
+
+                    float dist = Vector2.Distance(centerPosition, target.current_position);
+                    if (dist > radius) continue;
+
+                    SafeAddStatus(target, statusId, duration);
+                    hitCount++;
+                }
+
+                return hitCount;
+            }
+            catch (Exception e)
+            {
+                DSDebug.Warning($"[AOE状态] ApplyAreaStatus 异常: {e.Message}");
+                return 0;
+            }
+        }
+
+        /// <summary>加状态失败不影响其它目标</summary>
+        private static void SafeAddStatus(Actor target, string statusId, float duration)
+        {
+            try { Code.Core.DSStatusManager.SafeAddStatusEffect(target, statusId, duration); }
+            catch (Exception e) { DSDebug.Verbose($"[AOE状态] 附加 {statusId} 失败: {e.Message}"); }
+        }
+
+        // ============================================================
         // 辅助方法
         // ============================================================
 
