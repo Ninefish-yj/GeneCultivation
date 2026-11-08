@@ -27,6 +27,11 @@ namespace Code.Realm.ActiveSkills
         {
             try
             {
+                // 测试：先画一个大红色色块，确认 OnGUI 被调用了
+                GUI.color = new Color(1f, 0f, 0f, 0.5f);
+                GUI.DrawTexture(new Rect(Screen.width / 2 - 100, Screen.height / 2 - 50, 200, 100), Texture2D.whiteTexture);
+                GUI.color = Color.white;
+
                 // 获取当前选中的单位
                 var selected = SelectedObjects.getSelectedNanoObject() as Actor;
                 DSDebug.Verbose($"[ActiveSkillHUD] selected={selected?.name ?? "null"}");
