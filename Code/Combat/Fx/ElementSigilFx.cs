@@ -4,6 +4,7 @@
 // 每阶的组合与线数都不同，不是同一张图缩放。
 // ============================================================
 
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -198,6 +199,153 @@ namespace Code.Combat.Fx
         }
 
         /// <summary>v0.28.72：新增场域 motif —— 双环符文带 / 眼形 / 六方网格</summary>
+        // ============================================================
+        // v0.40.0：按超能"大类"决定法阵基础样式，复杂度随阶位叠加
+        //   键格式：cat:<大类>|<阶>  例：cat:召唤系|9
+        //   大类来自 PrototypeSkillTable.Categories / PrototypeDef.Category
+        //   （元素系/自然系/精神系/时空系/光明系/黑暗系/生命系/死亡系/强化系/星辰系/血族系/神话系
+        //     + 数据里另有的 召唤系/机械系/命运系/兽化系）
+        // ============================================================
+        private static float CategoryAlpha(string category, int tier, float ang, float d)
+        {
+            float w = 0.016f;
+            int t = Mathf.Clamp(tier, 1, 13);
+            float a = 0f;
+            float px = d * Mathf.Cos(ang), py = d * Mathf.Sin(ang);
+
+            // 通用外环：阶位越高环越多（复杂度随境界提升）
+            a = Mathf.Max(a, Ring(d, 0.86f, w) * (0.55f + 0.03f * t));
+            if (t >= 6) a = Mathf.Max(a, Ring(d, 0.62f, w) * 0.80f);
+            if (t >= 9) a = Mathf.Max(a, Ring(d, 0.38f, w) * 0.70f);
+            if (t >= 12) a = Mathf.Max(a, RuneBand(ang, d, 0.88f, 0.96f, 12, w) * 0.75f);
+
+            switch (category)
+            {
+                case "元素系":
+                    // 基础符文法阵：六边 + 辐条
+                    a = Mathf.Max(a, Polygon(ang, d, 0.62f, 6, 0f, w));
+                    a = Mathf.Max(a, Spokes(ang, d, 6 + t, 0.62f, 0.84f, 1.4f) * 0.75f);
+                    break;
+
+                case "召唤系":
+                    // 召唤符文：五芒星 + 内六边
+                    a = Mathf.Max(a, Star(ang, d, 0.74f, 0.42f, 5, w));
+                    a = Mathf.Max(a, Polygon(ang, d, 0.30f, 6, Mathf.PI / 6f, w) * 0.80f);
+                    break;
+
+                case "血族系":
+                    // 血色符文：倒三角 + 六滴血
+                    a = Mathf.Max(a, Polygon(ang, d, 0.58f, 3, Mathf.PI, w));
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float aa = i * Mathf.PI * 2f / 6f + 0.3f;
+                        float dd = Mathf.Sqrt((px - Mathf.Cos(aa) * 0.72f) * (px - Mathf.Cos(aa) * 0.72f)
+                                            + (py - Mathf.Sin(aa) * 0.72f) * (py - Mathf.Sin(aa) * 0.72f));
+                        a = Mathf.Max(a, Mathf.Clamp01(1f - dd / 0.05f));
+                    }
+                    break;
+
+                case "机械系":
+                    // 机械符文：齿轮（密齿 + 内圆 + 十字轴）
+                    a = Mathf.Max(a, Ring(d, 0.64f, w));
+                    a = Mathf.Max(a, Spokes(ang, d, 16 + t, 0.64f, 0.80f, 2.2f) * 0.90f);
+                    a = Mathf.Max(a, Ring(d, 0.34f, w) * 0.80f);
+                    a = Mathf.Max(a, Spokes(ang, d, 4, 0.10f, 0.34f, 1.6f) * 0.70f);
+                    break;
+
+                case "命运系":
+                    // 星象盘：八芒星 + 星座连线
+                    a = Mathf.Max(a, Star(ang, d, 0.68f, 0.46f, 8, w));
+                    a = Mathf.Max(a, Spokes(ang, d, 5, 0.68f, 0.86f, 1.2f) * 0.60f);
+                    break;
+
+                case "星辰系":
+                    // 星辰：六芒星 + 双层轨道
+                    a = Mathf.Max(a, Star(ang, d, 0.70f, 0.34f, 6, w));
+                    a = Mathf.Max(a, Ring(d, 0.46f, w) * 0.70f);
+                    break;
+
+                case "光明系":
+                    // 光：放射光芒 + 光晕
+                    a = Mathf.Max(a, Spokes(ang, d, 12, 0.30f, 0.84f, 1.6f));
+                    a = Mathf.Max(a, Ring(d, 0.30f, w) * 0.85f);
+                    break;
+
+                case "黑暗系":
+                    // 暗：螺旋 + 波浪环
+                    a = Mathf.Max(a, Spiral(ang, d, 2.0f, 0.05f) * 0.85f);
+                    a = Mathf.Max(a, Ring(d - 0.02f * Mathf.Sin(ang * 9f), 0.74f, w) * 0.80f);
+                    break;
+
+                case "死亡系":
+                    // 死亡：倒三角 + 三点
+                    a = Mathf.Max(a, Polygon(ang, d, 0.62f, 3, -Mathf.PI / 2f, w));
+                    for (int i = 0; i < 3; i++)
+                    {
+                        float aa = i * Mathf.PI * 2f / 3f - Mathf.PI / 2f;
+                        float dd = Mathf.Sqrt((px - Mathf.Cos(aa) * 0.30f) * (px - Mathf.Cos(aa) * 0.30f)
+                                            + (py - Mathf.Sin(aa) * 0.30f) * (py - Mathf.Sin(aa) * 0.30f));
+                        a = Mathf.Max(a, Mathf.Clamp01(1f - dd / 0.045f));
+                    }
+                    break;
+
+                case "生命系":
+                    // 生命：花瓣状波浪环 + 内环
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float aa = i * Mathf.PI * 2f / 6f;
+                        float dd = Mathf.Sqrt((px - Mathf.Cos(aa) * 0.56f) * (px - Mathf.Cos(aa) * 0.56f)
+                                            + (py - Mathf.Sin(aa) * 0.56f) * (py - Mathf.Sin(aa) * 0.56f));
+                        a = Mathf.Max(a, Mathf.Clamp01(1f - dd / 0.12f) * 0.60f);
+                    }
+                    a = Mathf.Max(a, Ring(d, 0.30f, w) * 0.80f);
+                    break;
+
+                case "精神系":
+                    // 精神：同心环 + 眼形
+                    a = Mathf.Max(a, Ring(d, 0.50f, w) * 0.85f);
+                    a = Mathf.Max(a, Star(ang, d, 0.34f, 0.20f, 4, w) * 0.80f);
+                    break;
+
+                case "时空系":
+                    // 时空：12 刻度 + 内螺旋
+                    a = Mathf.Max(a, Spokes(ang, d, 12, 0.62f, 0.86f, 1.3f));
+                    a = Mathf.Max(a, Spiral(ang, d, 1.4f, 0.06f) * 0.70f);
+                    break;
+
+                case "强化系":
+                    // 强化：粗六边 + 四向楔
+                    a = Mathf.Max(a, Polygon(ang, d, 0.58f, 6, 0f, w * 1.6f));
+                    a = Mathf.Max(a, Spokes(ang, d, 4, 0.20f, 0.58f, 3.0f) * 0.75f);
+                    break;
+
+                case "自然系":
+                    // 自然：藤蔓波浪环 + 三点叶
+                    a = Mathf.Max(a, Ring(d - 0.025f * Mathf.Sin(ang * 6f), 0.64f, w));
+                    a = Mathf.Max(a, Polygon(ang, d, 0.32f, 5, 0f, w * 0.9f) * 0.70f);
+                    break;
+
+                case "神话系":
+                    // 神话：符文带 + 六芒星
+                    a = Mathf.Max(a, RuneBand(ang, d, 0.70f, 0.82f, 10, w));
+                    a = Mathf.Max(a, Star(ang, d, 0.52f, 0.28f, 6, w) * 0.85f);
+                    break;
+
+                case "兽化系":
+                    // 兽化：三道爪弧（粗短辐条）
+                    a = Mathf.Max(a, Spokes(ang, d, 3, 0.30f, 0.80f, 4.5f) * 0.80f);
+                    a = Mathf.Max(a, Ring(d, 0.30f, w) * 0.70f);
+                    break;
+
+                default:
+                    // 未登记大类：退回元素系基础符文
+                    a = Mathf.Max(a, Polygon(ang, d, 0.60f, 6, 0f, w));
+                    a = Mathf.Max(a, Spokes(ang, d, 6 + t, 0.60f, 0.82f, 1.4f) * 0.70f);
+                    break;
+            }
+            return Mathf.Clamp01(a);
+        }
+
         private static float DomeMotif(string key, float ang, float d)
         {
             float w = 0.016f;
@@ -305,6 +453,19 @@ namespace Code.Combat.Fx
         {
             bool domeKey = pKey.Length >= 2 && pKey[0] == 'm' && char.IsDigit(pKey[1]);
             bool tierKey = pKey.Length > 1 && pKey[0] == 't' && char.IsDigit(pKey[1]);
+            // v0.40.0：cat:<大类>|<阶>
+            string catName = null;
+            int catTier = 6;
+            if (pKey.StartsWith("cat:", StringComparison.Ordinal))
+            {
+                int bar = pKey.IndexOf('|');
+                if (bar > 4)
+                {
+                    catName = pKey.Substring(4, bar - 4);
+                    int.TryParse(pKey.Substring(bar + 1), out catTier);
+                }
+            }
+            bool catKey = catName != null;
             int tier = 1;
             if (tierKey) int.TryParse(pKey.Substring(1), out tier);
 
@@ -323,7 +484,10 @@ namespace Code.Combat.Fx
                     float dx = x - c, dy = y - c;
                     float d = Mathf.Sqrt(dx * dx + dy * dy) / R;
                     float ang = Mathf.Atan2(dy, dx);
-                    float al = d > 1f ? 0f : (domeKey ? DomeMotif(pKey, ang, d) : (tierKey ? TierAlpha(tier, ang, d) : ElementAlpha(pKey, ang, d)));
+                    float al = d > 1f ? 0f
+                        : (catKey ? CategoryAlpha(catName, catTier, ang, d)
+                        : (domeKey ? DomeMotif(pKey, ang, d)
+                        : (tierKey ? TierAlpha(tier, ang, d) : ElementAlpha(pKey, ang, d))));
                     px[y * Size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(Mathf.Clamp01(al) * 255f));
                 }
             }
@@ -332,9 +496,18 @@ namespace Code.Combat.Fx
             return Sprite.Create(tex, new Rect(0, 0, Size, Size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
         }
 
+        /// <summary>图元键：优先超能大类（cat:大类|阶），其次元素，最后按阶位</summary>
+        private static string KeyOf(string pElement, string pCategory, int pTier)
+        {
+            int t = Mathf.Clamp(pTier, 1, 13);
+            if (!string.IsNullOrEmpty(pCategory)) return "cat:" + pCategory + "|" + t;
+            return !string.IsNullOrEmpty(pElement) ? pElement : ("t" + t);
+        }
+
         /// <summary>v0.28.69：**场域法阵**——大小由调用方给（跟随领域半径），不再固定。
-        /// 图案按原素优先，其次阶位；同一原素在场域里使用放大版本，避免"小圆点"。</summary>
-        public static void ShowDomain(Vector2 pPos, string pElement, Color pColor, int pTier, float pRadius, float pLife = 1.4f)
+        /// v0.40.0：基础样式改由超能大类（pCategory）决定，复杂度仍随阶位；
+        /// 未传大类时退回原「原素优先、其次阶位」逻辑。</summary>
+        public static void ShowDomain(Vector2 pPos, string pElement, Color pColor, int pTier, float pRadius, float pLife = 1.4f, string pCategory = null)
         {
             try
             {
@@ -349,7 +522,19 @@ namespace Code.Combat.Fx
                 else if (pTier == 10) domeKey = "m10";
                 else if (pTier >= 9) domeKey = "m5";
                 else if (pTier >= 6) domeKey = "m3";
-                Sprite sp = Get(pTier >= 9 && domeKey != null ? domeKey : (!string.IsNullOrEmpty(pElement) ? pElement : (domeKey ?? ("t" + Mathf.Clamp(pTier, 1, 13)))));
+
+                string key;
+                if (!string.IsNullOrEmpty(pCategory))
+                {
+                    key = KeyOf(pElement, pCategory, pTier);                 // v0.40.0：大类优先
+                }
+                else
+                {
+                    key = pTier >= 9 && domeKey != null ? domeKey
+                        : (!string.IsNullOrEmpty(pElement) ? pElement : (domeKey ?? ("t" + Mathf.Clamp(pTier, 1, 13))));
+                }
+
+                Sprite sp = Get(key);
                 if (sp == null) return;
                 float diameter = Mathf.Clamp(pRadius * 2f, 2.5f, 40f);   // 与领域半径同尺度
                 var p = FxEase.SpawnFadeIn(sp, pPos, 1f / Size, pLife, FxLayer.Ground, 8,
@@ -357,6 +542,8 @@ namespace Code.Combat.Fx
                 if (p != null) p.Spin = 3f + pTier * 0.8f;
                 // v0.39.28：原素碎屑层——纹章之上再铺一层元素微粒（随领域寿命淡出）
                 CombatElementFx.DomainAddon(pPos, pColor, pElement, pRadius, pLife);
+
+                Code.Core.DSDebug.Verbose($"[法阵] 场景=领域 大类={pCategory ?? "无"} 元素={pElement ?? "无"} 阶={pTier} 半径={pRadius:F1} key={key}");
             }
             catch (System.Exception) { }
         }
@@ -372,13 +559,13 @@ namespace Code.Combat.Fx
             catch (System.Exception) { return null; }
         }
 
-        /// <summary>在地面淡入纹路；pElement 为空时按阶位取 13 种之一</summary>
-        public static void Show(Vector2 pPos, string pElement, Color pColor, int pTier, float pLife = 0.9f)
+        /// <summary>在地面淡入纹路；v0.40.0：传了 pCategory 就用大类样式，否则按元素/阶位</summary>
+        public static void Show(Vector2 pPos, string pElement, Color pColor, int pTier, float pLife = 0.9f, string pCategory = null)
         {
             try
             {
                 if (!CombatFxCore.OnScreen(pPos, 0.8f)) return;
-                string key = string.IsNullOrEmpty(pElement) ? ("t" + Mathf.Clamp(pTier, 1, 13)) : pElement;
+                string key = KeyOf(pElement, pCategory, pTier);
                 Sprite sp = Get(key);
                 if (sp == null) return;
                 int t = Mathf.Clamp(pTier, 1, 13);
@@ -386,6 +573,8 @@ namespace Code.Combat.Fx
                 var p = FxEase.SpawnFadeIn(sp, pPos, 1f / Size, pLife, FxLayer.Ground, 8,
                     new Color(pColor.r, pColor.g, pColor.b, 0.55f), scale * 0.92f, scale);
                 if (p != null) p.Spin = 4f + t;
+
+                Code.Core.DSDebug.Verbose($"[法阵] 场景=地面纹路 大类={pCategory ?? "无"} 元素={pElement ?? "无"} 阶={pTier} key={key}");
             }
             catch (System.Exception) { }
         }

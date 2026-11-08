@@ -147,7 +147,7 @@ namespace Code.Realm
             try { Code.Combat.Fx.CombatFx.Play(codeForm(pSkill.Category), pos, c, pSkill.Tier, pSkill.Element); } catch (System.Exception) { }
             if (pSkill.Tier >= Code.Combat.Fx.CombatFx.DomainUnlockTier)
             {
-                try { Code.Combat.Fx.CombatFx.SigilDomain(pos, pSkill.Motif, c, pSkill.Tier, 1.3f + pSkill.Tier * 0.2f, 1.2f); } catch (System.Exception) { }
+                try { Code.Combat.Fx.CombatFx.SigilDomain(pos, pSkill.Motif, c, pSkill.Tier, 1.3f + pSkill.Tier * 0.2f, 1.2f, pSkill.Category); } catch (System.Exception) { }
             }
             try { Code.Combat.Fx.CombatFx.ApplyTerrain(pos, pSkill.Tier, pSkill.Element, pActor, 0.7f); } catch (System.Exception) { }
             try
@@ -232,7 +232,7 @@ namespace Code.Realm
                 Vector2 pos = tgt2.current_position + new Vector2(0f, 0.35f);   // v0.30.2：特效与伤害落在目标身上
                 Color c = Code.Combat.Fx.ElementTraceFx.ColorFor(pActor, Color.white);
                 Code.Combat.Fx.CombatFx.Play(s.Form, pos, c, s.Tier, s.Element);
-                if (s.Tier >= 6) Code.Combat.Fx.CombatFx.SigilDomain(pos, s.Motif, c, s.Tier, 1.2f + s.Tier * 0.2f, 1.2f);
+                if (s.Tier >= 6) Code.Combat.Fx.CombatFx.SigilDomain(pos, s.Motif, c, s.Tier, 1.2f + s.Tier * 0.2f, 1.2f, s.Category);
                 Code.Combat.Fx.CombatFx.ApplyTerrain(tgt2.current_position, s.Tier, s.Element, pActor, 0.9f);
 
                 var def = Code.Combat.CombatBalance.Of(s.Tier);

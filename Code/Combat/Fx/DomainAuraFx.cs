@@ -184,6 +184,8 @@ namespace Code.Combat.Fx
                 st.Element = element;
                 st.Tier = tier;
                 st.NextAlpha = 0f;
+
+                Code.Core.DSDebug.Verbose($"[法阵] 场景=常驻光环 元素={element ?? "无"} 阶={tier} 半径={radius:F2}");
             }
             catch (System.Exception) { }
         }

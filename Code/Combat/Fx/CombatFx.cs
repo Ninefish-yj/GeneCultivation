@@ -414,16 +414,16 @@ namespace Code.Combat.Fx
             return;
         }
 
-        /// <summary>场域法阵（半径可控）</summary>
-        public static void SigilDomain(Vector2 pPos, string pElement, Color pColor, int pTier, float pRadius, float pLife = 1.4f)
+        /// <summary>场域法阵（半径可控）；pCategory = 超能大类，决定基础纹样（v0.40.0）</summary>
+        public static void SigilDomain(Vector2 pPos, string pElement, Color pColor, int pTier, float pRadius, float pLife = 1.4f, string pCategory = null)
         {
-            try { ElementSigilFx.ShowDomain(pPos, pElement, pColor, pTier, pRadius, pLife); } catch (System.Exception) { }
+            try { ElementSigilFx.ShowDomain(pPos, pElement, pColor, pTier, pRadius, pLife, pCategory); } catch (System.Exception) { }
         }
 
-        /// <summary>地面纹路</summary>
-        public static void Sigil(Vector2 pPos, string pElement, Color pColor, int pTier, float pLife = 0.9f)
+        /// <summary>地面纹路；pCategory = 超能大类，决定基础纹样（v0.40.0）</summary>
+        public static void Sigil(Vector2 pPos, string pElement, Color pColor, int pTier, float pLife = 0.9f, string pCategory = null)
         {
-            try { ElementSigilFx.Show(pPos, pElement, pColor, pTier, pLife); } catch (System.Exception) { }
+            try { ElementSigilFx.Show(pPos, pElement, pColor, pTier, pLife, pCategory); } catch (System.Exception) { }
         }
     }
 }

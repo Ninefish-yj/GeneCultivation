@@ -94,8 +94,8 @@ namespace Code.Combat.Fx
                 try
                 {
                     string elId = ElementTraceFx.ElementId(actor);
-                    // v0.28.38：地面先铺该原素的"血脉纹路"（纯线稿，Ground 层，不叠火焰）
-                    try { if (tier >= CombatFx.DomainUnlockTier) ElementSigilFx.Show(pos, elId, c, tier, 1.0f); } catch (System.Exception) { }   // v0.28.80：场域 6 阶才开
+                    // v0.40.0：普通攻击命中不再铺法阵——物理打击用命中图元/碎屑即可，
+                    // 法阵只留给"施法型技能 / 领域型技能 / 常驻光环"（见 PrototypeSkillTable 与 DomainAuraFx）
                     // 元素爆点缩到主体内，避免遮挡
                     CombatFxManga.ElementBurst(pos, c, tier, elId);
                     if (tier >= 12) CombatFxManga.Beam(pos, c, tier);
