@@ -57,16 +57,13 @@ namespace Code.Core
         /// <summary>记录重大事件</summary>
         public static void RecordEvent(DSEventType type, string title, string description, string actorName = null, long actorId = 0, int tier = 0, Actor actor = null, bool suppressNotification = false)
         {
-            // v0.40.3：虫族突破统一紫色——通知与历史同源（都出自这里的 title/description），
-            // 且避免和"先驱者"已经包好的紫色重复嵌套
+            // v0.40.6：虫族突破统一紫色。
+            // 不能往文本里塞 <color> 标签——原版 WorldTip 只有一个 text.color，标签不会渲染；
+            // 正确做法是走 WorldTip 的颜色参数 + 世界日志的 color_special_1 字段。
+            string eventColor = null;
             if (type == DSEventType.Breakthrough && actor != null && Code.Compat.ZergCompat.IsZerg(actor))
             {
-                const string purpleOpen = "<color=#b388ff>";
-                const string purpleClose = "</color>";
-                if (!string.IsNullOrEmpty(title) && title.IndexOf("<color=", System.StringComparison.Ordinal) < 0)
-                    title = purpleOpen + title + purpleClose;
-                if (!string.IsNullOrEmpty(description) && description.IndexOf("<color=", System.StringComparison.Ordinal) < 0)
-                    description = purpleOpen + description + purpleClose;
+                eventColor = "#b388ff";
             }
 
             int year = GetCurrentYear();
@@ -114,14 +111,14 @@ namespace Code.Core
             }
 
             // 写入WorldBox原生历史系统
-            WriteToHistory(type, title, description, actorName, tier, actor);
+            WriteToHistory(type, title, description, actorName, tier, actor, eventColor);
 
             // 触发屏幕通知
-            TriggerNotification(type, title, description, tier, suppressNotification);
+            TriggerNotification(type, title, description, tier, suppressNotification, eventColor);
         }
 
         /// <summary>将事件写入WorldBox原生历史日志</summary>
-        private static void WriteToHistory(DSEventType type, string title, string description, string actorName, int tier, Actor actor = null)
+        private static void WriteToHistory(DSEventType type, string title, string description, string actorName, int tier, Actor actor = null, string color = null)
         {
             try
             {
@@ -134,11 +131,11 @@ namespace Code.Core
                 //  关键修复：如果有Actor对象，调用LogEventWithActor设置unit和location，支持地图定位和单位跟随
                 if (actor != null)
                 {
-                    DSHistoryManager.LogEventWithActor(category, title, description, actor);
+                    DSHistoryManager.LogEventWithActor(category, title, description, actor, color);
                 }
                 else
                 {
-                    DSHistoryManager.LogEvent(category, title, description, actorName);
+                    DSHistoryManager.LogEvent(category, title, description, actorName, color);
                 }
             }
             catch (Exception e)
@@ -196,7 +193,7 @@ namespace Code.Core
         }
 
         /// <summary>根据事件类型触发屏幕通知</summary>
-        private static void TriggerNotification(DSEventType type, string title, string description, int tier, bool suppressNotification = false)
+        private static void TriggerNotification(DSEventType type, string title, string description, int tier, bool suppressNotification = false, string color = null)
         {
             try
             {
@@ -209,20 +206,20 @@ namespace Code.Core
                         // 跳阶路径已在 OnSkipTierPioneer 弹过顶部提示，suppressNotification 时跳过中央通知避免重复
                         if (tier >= 8 && !suppressNotification)
                         {
-                            DSNotificationManager.NotifyMajor(title, description);
+                            DSNotificationManager.NotifyMajor(title, description, color);
                         }
                         break;
 
                     case DSEventType.Disaster:
                         // 灾变：大事件中央通知
-                        DSNotificationManager.NotifyMajor(title, description);
+                        DSNotificationManager.NotifyMajor(title, description, color);
                         break;
 
                     case DSEventType.Divine:
                         // 真神诞生：大事件中央通知（维度空间进入不通知）
                         if (title.Contains(UILocalization.Get("event_label_god")) || title.Contains(UILocalization.Get("event_label_divine_punishment")) || title.Contains(UILocalization.Get("event_label_divine_blessing")) || title.Contains(UILocalization.Get("event_label_disciple")) || title.Contains(UILocalization.Get("event_label_religion")) || title.Contains(UILocalization.Get("event_label_era")))
                         {
-                            DSNotificationManager.NotifyMajor(title, description);
+                            DSNotificationManager.NotifyMajor(title, description, color);
                         }
                         break;
 

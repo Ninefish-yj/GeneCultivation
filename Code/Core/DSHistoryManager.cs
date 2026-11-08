@@ -149,7 +149,7 @@ namespace Code.Core
         }
 
         /// <summary>璁板綍澶т簨浠跺埌WorldBox鍘熺敓鍘嗗彶绯荤粺锛堢畝鍖栫増锛屽弬鑰冭タ骞讳笘鐣岋級</summary>
-        public static void LogEvent(string category, string title, string description, string actorName = null)
+        public static void LogEvent(string category, string title, string description, string actorName = null, string color = null)
         {
             try
             {
@@ -178,8 +178,9 @@ namespace Code.Core
                 WorldLogMessage message = new WorldLogMessage(asset, "", null, null);
                 message.special1 = logText;
 
-                // 璁剧疆棰滆壊
+                // 颜色：默认用日志资产色；调用方指定颜色（如虫族紫）时覆盖
                 message.color_special1 = asset.color;
+                if (!string.IsNullOrEmpty(color)) message.color_special_1 = color;
 
                 //  鍏抽敭锛氱洿鎺ヨ皟鐢╝dd()鏂规硶娣诲姞鍒板巻鍙茶褰曪紙涓嶉渶瑕佸弽灏勬煡鎵剧獥鍙ｏ級
                 message.add();
@@ -193,7 +194,7 @@ namespace Code.Core
         }
 
         /// <summary>璁板綍澶т簨浠讹紝甯ctor寮曠敤锛堝弬鑰冭タ骞讳笘鐣孉ddBreakthroughLog锛?/summary>
-        public static void LogEventWithActor(string category, string title, string description, Actor actor = null)
+        public static void LogEventWithActor(string category, string title, string description, Actor actor = null, string color = null)
         {
             try
             {
@@ -221,8 +222,9 @@ namespace Code.Core
                     message.location = actor.current_position;
                 }
 
-                // 璁剧疆棰滆壊
+                // 颜色：默认用日志资产色；调用方指定颜色（如虫族紫）时覆盖
                 message.color_special1 = asset.color;
+                if (!string.IsNullOrEmpty(color)) message.color_special_1 = color;
 
                 // 璁剧疆鏃堕棿鎴冲亸绉伙細鍚屼竴tick鍐呭厛鍐欏叆鐨勬敹鏉熻褰曟瘮涓昏褰曟棭1tick锛屼笘鐣屽巻鍙叉寜timestamp闄嶅簭鏄剧ず锛屼繚璇佷富璁板綍鍦ㄤ笂銆佹敹鏉熷湪涓嬶紙鍚宼ick鍐呭涓ゆ潯璁板綍List.Sort涓嶇ǔ瀹氾級
 

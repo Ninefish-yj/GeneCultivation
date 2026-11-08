@@ -75,7 +75,7 @@ namespace Code.Core
         /// 大事件中央通知（高阶突破、灾变、真神诞生等）
         /// 注意：全局提示只显示标题，不显示描述
         /// </summary>
-        public static void NotifyMajor(string title, string description)
+        public static void NotifyMajor(string title, string description, string color = null)
         {
             Remember(title + "：" + description);
             try
@@ -88,7 +88,7 @@ namespace Code.Core
                 // 全局提示只显示标题，不显示描述
                 // 直接调用WorldTip.showNow（参考西幻世界实现）
                 // 参数：文本, 是否显示图标, 位置(top/center/bottom), 显示时长
-                WorldTip.showNow(title, false, "top", MAJOR_DURATION);
+                WorldTip.showNow(title, false, "top", MAJOR_DURATION, color ?? "#F3961F");
             }
             catch (Exception e)
             {
@@ -99,7 +99,7 @@ namespace Code.Core
         /// <summary>
         /// 普通信息顶部提示
         /// </summary>
-        public static void NotifyInfo(string message)
+        public static void NotifyInfo(string message, string color = null)
         {
             Remember(message);
             try
@@ -110,7 +110,7 @@ namespace Code.Core
                 if (!CheckCooldown(ref _lastInfoNotifyTime, INFO_COOLDOWN)) return;
 
                 // 直接调用WorldTip.showNow（参考西幻世界实现）
-                WorldTip.showNow(message, false, "top", INFO_DURATION);
+                WorldTip.showNow(message, false, "top", INFO_DURATION, color ?? "#F3961F");
             }
             catch (Exception e)
             {

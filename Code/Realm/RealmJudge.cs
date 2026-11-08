@@ -115,15 +115,12 @@ namespace Code.Realm
         }
 
         /// <summary>检查是否是先驱并记录，返回true表示是先驱</summary>
-        /// <summary>v0.40.3：虫族单位的突破文本统一紫色（已带颜色则不重复包）</summary>
-        private static string PurpleIfZerg(Actor actor, string text)
+        /// <summary>v0.40.6：虫族突破用紫色（WorldTip 的颜色参数 / 世界日志 color_special_1）</summary>
+        private static string ZergColor(Actor actor)
         {
-            if (actor == null || string.IsNullOrEmpty(text)) return text;
-            if (text.IndexOf("<color=", System.StringComparison.Ordinal) >= 0) return text;
-            if (!Code.Compat.ZergCompat.IsZerg(actor)) return text;
-            return "<color=#b388ff>" + text + "</color>";
+            try { return Code.Compat.ZergCompat.IsZerg(actor) ? "#b388ff" : null; }
+            catch (System.Exception) { return null; }
         }
-
         private static bool CheckAndRecordPioneer(Actor actor, int tier)
         {
             // 检查当前世界名称是否变化（新世界创建时自动重置先驱记录）
@@ -179,7 +176,7 @@ namespace Code.Realm
                 {
                     // 跳阶首位突破：使用越级突破特殊文案
                     DSNotificationManager.NotifyInfo(
-                        DSEventTexts.GetSkipPioneerFullTitle(actorName, tier, fromTier));
+                        DSEventTexts.GetSkipPioneerFullTitle(actorName, tier, fromTier), ZergColor(actor));
 
                     // 收束合并进主记录：标题=越级描述（含单位名），描述=收束语（传入单位名字替换"他"）
                     string skipEpilogue = UILocalization.Get("Divine_" + tier + "_epilogue");
@@ -201,13 +198,12 @@ namespace Code.Realm
                     // 非首位跳阶：11阶以上才弹通知，10阶及以下只记录历史不弹通知
                     if (tier >= 11)
                     {
-                        DSNotificationManager.NotifyInfo(
-                            PurpleIfZerg(actor, string.Format(UILocalization.Get("notify_breakthrough"), actorName, tier, tierName)));
+                        DSNotificationManager.NotifyInfo(string.Format(UILocalization.Get("notify_breakthrough"), actorName, tier, tierName), ZergColor(actor));
                     }
 
                     string fromTierName = UILocalization.GetTierName(fromTier);
                     // 历史记录标题：单位名 突破到X阶 境界名
-                    string skipHistoryTitle = PurpleIfZerg(actor, string.Format(UILocalization.Get("notify_breakthrough"), actorName, tier, tierName));
+                    string skipHistoryTitle = string.Format(UILocalization.Get("notify_breakthrough"), actorName, tier, tierName);
                     // 历史记录描述：越级说明 + 收束语（如果有）
                     string skipDesc = string.Format(UILocalization.Get("skip_breakthrough_history_desc"), fromTier, fromTierName);
                     string skipEpilogue = UILocalization.Get("Divine_" + tier + "_epilogue");
@@ -1057,7 +1053,7 @@ namespace Code.Realm
                         string actorName = TitleSuffixManager.ExtractBaseName(actor.getName());
                         string tierName = UILocalization.GetTierName(1);
                         DSNotificationManager.NotifyInfo(
-                            DSEventTexts.GetPioneerFullTitle(actorName, 1));
+                            DSEventTexts.GetPioneerFullTitle(actorName, 1), ZergColor(actor));
                         DSEventManager.RecordEvent(
                             DSEventType.Breakthrough,
                             DSEventTexts.GetPioneerHistoryTitle(actorName, 1),
@@ -1374,16 +1370,8 @@ namespace Code.Realm
                     string pioneerHistoryTitle = DSEventTexts.GetPioneerHistoryTitle(TitleSuffixManager.ExtractBaseName(actor.getName()), nextTier);
                     string pioneerHistoryDesc = DSEventTexts.GetPioneerHistoryDesc(TitleSuffixManager.ExtractBaseName(actor.getName()), nextTier, tierName);
 
-                    // v0.39.x：虫族单位突破 → 紫色字体（虫族主题色）
-                    bool isZerg = false;
-                    try { isZerg = Code.Compat.ZergCompat.IsZerg(actor); } catch (System.Exception) { }
-                    if (isZerg)
-                    {
-                        pioneerFullTitle = "<color=#b388ff>" + pioneerFullTitle + "</color>";
-                        pioneerHistoryTitle = "<color=#b388ff>" + pioneerHistoryTitle + "</color>";
-                    }
-
-                    DSNotificationManager.NotifyInfo(pioneerFullTitle);
+                    // v0.40.6：虫族 → 紫色（走 WorldTip 颜色参数，文本标签不生效）
+                    DSNotificationManager.NotifyInfo(pioneerFullTitle, ZergColor(actor));
                     DSEventManager.RecordEvent(
                         DSEventType.Breakthrough,
                         pioneerHistoryTitle,
@@ -1401,7 +1389,7 @@ namespace Code.Realm
                     string epilogue = UILocalization.Get("Divine_" + nextTier + "_epilogue");
                     if (string.IsNullOrEmpty(epilogue) || epilogue == "Divine_" + nextTier + "_epilogue") epilogue = null;
                     // 历史记录标题：单位名 突破到X阶 境界名
-                    string historyTitle = PurpleIfZerg(actor, string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName));
+                    string historyTitle = string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName);
                     string historyDesc = breakthroughDesc;
                     if (!string.IsNullOrEmpty(epilogue))
                     {
@@ -1409,8 +1397,7 @@ namespace Code.Realm
                         historyDesc += "\n" + formattedEpilogue;
                     }
                     // 全局通知：称号-名字 突破到X阶 境界名（不含功能描述）
-                    DSNotificationManager.NotifyInfo(
-                        PurpleIfZerg(actor, string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName)));
+                    DSNotificationManager.NotifyInfo(string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName), ZergColor(actor));
                     // 历史记录
                     DSEventManager.RecordEvent(
                         DSEventType.Breakthrough,
@@ -1746,16 +1733,8 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                         string pioneerHistoryTitle = DSEventTexts.GetPioneerHistoryTitle(actorName, nextTier);
                         string pioneerHistoryDesc = DSEventTexts.GetPioneerHistoryDesc(actorName, nextTier, tierName);
 
-                        // v0.39.x：虫族单位突破 → 紫色字体（虫族主题色）
-                        bool isZerg = false;
-                        try { isZerg = Code.Compat.ZergCompat.IsZerg(actor); } catch (System.Exception) { }
-                        if (isZerg)
-                        {
-                            pioneerFullTitle = "<color=#b388ff>" + pioneerFullTitle + "</color>";
-                            pioneerHistoryTitle = "<color=#b388ff>" + pioneerHistoryTitle + "</color>";
-                        }
-
-                        DSNotificationManager.NotifyInfo(pioneerFullTitle);
+                        // v0.40.6：虫族 → 紫色（走 WorldTip 颜色参数，文本标签不生效）
+                        DSNotificationManager.NotifyInfo(pioneerFullTitle, ZergColor(actor));
                         DSEventManager.RecordEvent(
                             DSEventType.Breakthrough,
                             pioneerHistoryTitle,
@@ -1770,7 +1749,7 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                         string epilogue = UILocalization.Get("Divine_" + nextTier + "_epilogue");
                         if (string.IsNullOrEmpty(epilogue) || epilogue == "Divine_" + nextTier + "_epilogue") epilogue = null;
 
-                        string historyTitle = PurpleIfZerg(actor, string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName));
+                        string historyTitle = string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName);
                         string historyDesc = breakthroughDesc;
                         if (!string.IsNullOrEmpty(epilogue))
                         {
@@ -1778,8 +1757,7 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                             historyDesc += "\n" + formattedEpilogue;
                         }
 
-                        DSNotificationManager.NotifyInfo(
-                            PurpleIfZerg(actor, string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName)));
+                        DSNotificationManager.NotifyInfo(string.Format(UILocalization.Get("notify_breakthrough"), actorName, nextTier, tierName), ZergColor(actor));
                         DSEventManager.RecordEvent(
                             DSEventType.Breakthrough,
                             historyTitle,

@@ -141,6 +141,35 @@ namespace Code.Combat.Fx
             catch (System.Exception) { return null; }
         }
 
+        /// <summary>v0.40.6：超能 id 关键词 → 元素系（小类没覆盖时兜底；顺序敏感：lightning 必须在 light 之前）</summary>
+        internal static string KeywordElement(string protoId)
+        {
+            if (string.IsNullOrEmpty(protoId)) return null;
+            string id = protoId.ToLowerInvariant();
+
+            // 注意顺序：先长词后短词，避免 "lightning" 命中 "light"
+            if (Contains(id, "lightning") || Contains(id, "thunder") || Contains(id, "storm")
+                || Contains(id, "plasma") || Contains(id, "electric")) return "thunder";
+            if (Contains(id, "frost") || Contains(id, "ice") || Contains(id, "snow")) return "ice";
+            if (Contains(id, "fire") || Contains(id, "flame") || Contains(id, "burn") || Contains(id, "lava")) return "fire";
+            if (Contains(id, "water") || Contains(id, "tide") || Contains(id, "wave") || Contains(id, "ocean")) return "water";
+            if (Contains(id, "wind") || Contains(id, "gale") || Contains(id, "cyclone")) return "wind";
+            if (Contains(id, "earth") || Contains(id, "rock") || Contains(id, "stone") || Contains(id, "sand")) return "earth";
+            if (Contains(id, "wood") || Contains(id, "plant") || Contains(id, "vine") || Contains(id, "forest") || Contains(id, "leaf")) return "wood";
+            if (Contains(id, "metal") || Contains(id, "steel") || Contains(id, "iron") || Contains(id, "gear") || Contains(id, "machine")) return "metal";
+            if (Contains(id, "holy") || Contains(id, "sacred") || Contains(id, "radiant") || Contains(id, "light")) return "light";
+            if (Contains(id, "shadow") || Contains(id, "night") || Contains(id, "dark") || Contains(id, "curse")) return "dark";
+            if (Contains(id, "space") || Contains(id, "time") || Contains(id, "void") || Contains(id, "dimension") || Contains(id, "gravity")) return "space";
+            if (Contains(id, "soul") || Contains(id, "spirit") || Contains(id, "death") || Contains(id, "undead") || Contains(id, "ghost")) return "spirit";
+            if (Contains(id, "blood") || Contains(id, "fang") || Contains(id, "crimson") || Contains(id, "vampire")) return "blood";
+            return null;
+        }
+
+        private static bool Contains(string haystack, string needle)
+        {
+            return haystack.IndexOf(needle, System.StringComparison.Ordinal) >= 0;
+        }
+
         /// <summary>异能小类（中文）→ 14 元素系 id；未归类返回 null（走默认星爆）</summary>
         internal static string SubCategoryToElement(string subCat)
         {
