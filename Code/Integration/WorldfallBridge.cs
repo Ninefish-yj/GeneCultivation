@@ -36,15 +36,28 @@ namespace Code.Integration
         private static FieldInfo _openField;
         private static FieldInfo _tabField;
 
-        /// <summary>Worldfall 是否加载（未命中时按间隔重试，命中后只认一次）</summary>
+        // v0.40.1：把兼容检测从"模组加载期"延后到"世界跑起来之后"
+        // 原因：NML 按 dll 名排序加载，我们在 Worldfall 之前；加载期反射它不但找不到，
+        //       还可能提前触发它的静态初始化，拖慢加载。改为进场后延迟 6 秒、每 2 秒重试。
+        private const float DEFER_SECONDS = 6f;
+        private static float _deferAt = -1f;
+        private static Actor _ctrlCache;
+        private static float _ctrlCacheUntil;
+
+        /// <summary>Worldfall 是否加载（纯读，不再驱动检测）</summary>
         public static bool IsLoaded
         {
-            get
-            {
-                if (_loaded) return true;
-                if (!_fatal && Time.unscaledTime >= _nextScanTime) Check();
-                return _loaded;
-            }
+            get { return _loaded; }
+        }
+
+        /// <summary>延迟检测驱动（由 CombatFxDirector.Tick 每帧调用；内部自带节流）</summary>
+        public static void DeferredTick()
+        {
+            if (_loaded || _fatal) return;
+            float now = Time.unscaledTime;
+            if (_deferAt < 0f) { _deferAt = now + DEFER_SECONDS; return; }
+            if (now < _deferAt) return;
+            Check();
         }
 
         /// <summary>是否改用 Worldfall 面板显示技能（= 是否加载了 Worldfall）</summary>
@@ -53,21 +66,27 @@ namespace Code.Integration
             get { return IsLoaded; }
         }
 
-        /// <summary>Worldfall 当前操控的单位；不在第一人称时返回 null</summary>
+        /// <summary>Worldfall 当前操控的单位；不在第一人称时返回 null（结果缓存 0.5 秒）</summary>
         public static Actor GetControlledActor()
         {
             if (!IsLoaded) return null;
+            float now = Time.unscaledTime;
+            if (now < _ctrlCacheUntil) return _ctrlCache;
+
+            Actor result = null;
             try
             {
                 var inst = _instanceProp.GetValue(null);
-                if (inst == null) return null;
-                if (!(bool)_isFPProp.GetValue(inst)) return null;
-                return _hostProp.GetValue(inst) as Actor;
+                if (inst != null && (bool)_isFPProp.GetValue(inst))
+                {
+                    result = _hostProp.GetValue(inst) as Actor;
+                }
             }
-            catch
-            {
-                return null;
-            }
+            catch { result = null; }
+
+            _ctrlCache = result;
+            _ctrlCacheUntil = now + 0.5f;
+            return result;
         }
 
         /// <summary>打开 Worldfall 魔法面板（第 3 个标签页）</summary>

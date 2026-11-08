@@ -1071,6 +1071,7 @@ namespace Code.Combat.Fx
             CombatSpotlight.Tick();   // v0.21.39 决斗聚焦：焦点标记跟随 + 窗口结束恢复
             DomainAuraFx.Tick();      // v0.39.38 高阶单位脚下持续场域纹路
             Code.Realm.DSDomainSystem.TickAuras();   // v0.39.42：领域脉冲每秒一次（原接在年度结算里）
+            Code.Integration.WorldfallBridge.DeferredTick();   // v0.40.1：Worldfall 兼容检测延后到进场后
             Code.Combat.AI.CombatRead.Tick(Time.unscaledDeltaTime); // v0.21.40 读招反击：窗口后段回敬轻击
         }
 

@@ -281,6 +281,11 @@ namespace Code.Integration
                 if (_abilities.Count == 0) return;
                 if (__0 == null || !__0.isAlive()) return;
 
+                // v0.40.1：只给"被操控的玩家单位"追加技能。
+                // Known() 在 Worldfall 的 AI/怪物侧也会被调用，无条件追加会让每次调用都多分配 8 个对象。
+                Actor host = WorldfallBridge.GetControlledActor();
+                if (host == null || !ReferenceEquals(host, __0)) return;
+
                 var list = __result as IList;
                 if (list == null) return;
 
