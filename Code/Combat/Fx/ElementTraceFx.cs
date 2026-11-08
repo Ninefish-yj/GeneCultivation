@@ -122,17 +122,21 @@ namespace Code.Combat.Fx
 
                 // 第一优先：异能（超能）小类
                 var proto = PrototypeRegistry.GetForActor(pActor);
+                string result;
                 if (proto != null)
                 {
                     string bySub = SubCategoryToElement(proto.SubCategory);
-                    if (bySub != null) return bySub;
+                    if (bySub != null) { result = bySub; goto Done; }
                     string byTag = TagToElement(proto.MainTag);
-                    if (byTag != null) return byTag;
+                    if (byTag != null) { result = byTag; goto Done; }
                     string bySubTag = TagToElement(proto.SubTag);
-                    if (bySubTag != null) return bySubTag;
+                    if (bySubTag != null) { result = bySubTag; goto Done; }
                 }
 
-                return GenePrimaryElement(pActor);
+                result = GenePrimaryElement(pActor);
+                Done:
+                Code.Core.DSDebug.Verbose($"[ElementTraceFx] {pActor?.gameName} → {result} (proto={proto?.Id ?? "null"})");
+                return result;
             }
             catch (System.Exception) { return null; }
         }
