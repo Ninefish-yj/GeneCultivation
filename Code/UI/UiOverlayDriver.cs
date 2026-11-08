@@ -15,7 +15,8 @@ namespace Code.UI
         {
             try { SkillBarHud.OnGUI(); } catch (System.Exception) { }
             try { SkillBarWindow.OnGUI(); } catch (System.Exception) { }
-            try { Code.Realm.ActiveSkills.ActiveSkillBarHud.OnGUI(); } catch (System.Exception) { }
+            // v0.40.x：主动技能按钮栏暂时禁用（用户反馈不需要了）
+            // try { Code.Realm.ActiveSkills.ActiveSkillBarHud.OnGUI(); } catch (System.Exception) { }
         }
     }
 }
