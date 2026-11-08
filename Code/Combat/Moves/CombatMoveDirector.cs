@@ -61,6 +61,7 @@ namespace Code.Combat.Moves
         // ================= v0.21.28 觉醒衔击 =================
         /// <summary>每个单位最近执行的招式（供 getHit 查衔击加成/反震归属）。</summary>
         private static readonly Dictionary<Actor, CombatMove> _lastMove = new Dictionary<Actor, CombatMove>();
+        private static float _lastMovePruneTime;   // v0.41.1：定期清理死单位上次招式记录（防内存泄漏）
 
         /// <summary>单位最近一次使用的招式（无则 null）。</summary>
         public static CombatMove LastMoveOf(Actor by)
@@ -593,12 +594,31 @@ namespace Code.Combat.Moves
                 if (empty) dead.Add(kv.Key);
             }
             foreach (var d in dead) _cooldowns.Remove(d);
+
+            // v0.41.1：定期清理死单位的上次招式记录（防内存泄漏）
+            PruneLastMove();
+        }
+
+        /// <summary>清理死单位的上次招式记录（每30秒跑一次）</summary>
+        private static void PruneLastMove()
+        {
+            if (_lastMove.Count <= 0) return;
+            float now = Time.unscaledTime;
+            if (now - _lastMovePruneTime < 30f) return;
+            _lastMovePruneTime = now;
+            var dead = new List<Actor>();
+            foreach (var kv in _lastMove)
+            {
+                if (kv.Key == null || !kv.Key.isAlive()) dead.Add(kv.Key);
+            }
+            for (int i = 0; i < dead.Count; i++) _lastMove.Remove(dead[i]);
         }
 
         /// <summary>世界销毁/存档切换：清空冷却。</summary>
         public static void ClearAll()
         {
             _cooldowns.Clear();
+            _lastMove.Clear();
         }
     }
 }

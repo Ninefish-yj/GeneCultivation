@@ -54,6 +54,7 @@ namespace Code.Core
         // 战斗中暂停恢复：记录单位上次血量和最近受伤时间
         private static readonly Dictionary<long, float> _lastKnownHealth = new Dictionary<long, float>();
         private static readonly Dictionary<long, float> _lastDamagedTime = new Dictionary<long, float>();
+        private static float _lastCombatStatePrune;   // v0.41.1：定期清理死单位战斗状态（防内存泄漏）
 
         /// <summary>查询某单位是否处于"战斗压制"状态（挑战战斗中 / 最近10秒内受伤）。
         /// 供 Harmony patch 外部治疗入口（restoreHealth）使用，实现全局恢复总闸。</summary>
@@ -64,6 +65,25 @@ namespace Code.Core
             if (_lastDamagedTime.TryGetValue(actorId, out t))
                 return Time.time - t < 10f;
             return false;
+        }
+
+        /// <summary>清理死单位的战斗状态记录（每60秒跑一次，超过2分钟没受伤的=死单位残留）</summary>
+        private static void PruneCombatStates()
+        {
+            if (_lastDamagedTime.Count <= 0) return;
+            float now = Time.time;
+            if (now - _lastCombatStatePrune < 60f) return;
+            _lastCombatStatePrune = now;
+            var dead = new List<long>();
+            foreach (var kv in _lastDamagedTime)
+            {
+                if (now - kv.Value > 120f) dead.Add(kv.Key);   // 受伤超过2分钟的，肯定是死单位
+            }
+            for (int i = 0; i < dead.Count; i++)
+            {
+                _lastDamagedTime.Remove(dead[i]);
+                _lastKnownHealth.Remove(dead[i]);
+            }
         }
 
         // 持续生命恢复速度表（每秒恢复最大血量的百分比）
@@ -107,6 +127,9 @@ namespace Code.Core
 
             // v0.26.111：性能自适应监视器（每秒统计帧率，自动 Full/Balanced/Minimal 升降档）
             try { PerfGovernor.Tick(); } catch (Exception) { }
+
+            // v0.41.1：定期清理死单位战斗状态记录（防内存泄漏）
+            PruneCombatStates();
 
             // 世界未加载时不处理
             if (World.world == null) return;
