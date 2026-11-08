@@ -221,6 +221,8 @@ namespace Code.Combat.Fx
                     if (eb != null) eb.Spin = UnityEngine.Random.Range(-40f, 40f);
                 }
                 else CombatFxManga.HitStar(pos, c, vTier, damage);
+                // v0.39.28：原素碎屑层——在既有命中图元上补元素专属粒子（火=余烬/冰=冰晶/雷=电弧/血=血滴/暗=暗弧）
+                CombatElementFx.HitAddon(pos, c, vEl, vTier);
                 }
                 catch (System.Exception) { }
                 if (damage >= 800f)
