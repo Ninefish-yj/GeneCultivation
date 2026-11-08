@@ -35,15 +35,19 @@ namespace Code.Realm.Prototype
         private const float COMBO_SPREAD_CHANCE = 0.5f;          // 传染是"每次命中掷一次骰"
         private const int COMBO_SPREAD_MAX_TARGETS = 6;          // 传染目标上限（防全图蔓延）
         private const float COMBO_BURN_SPREAD_DURATION = 5f;
-        private const float COMBO_FROST_SPREAD_DURATION = 4f;
-        private const float COMBO_CHILL_DURATION = 3f;
+        private const float COMBO_POISON_SPREAD_DURATION = 6f;
+        private const float COMBO_CURSE_WEAK_DURATION = 8f;
         private const float COMBO_BERSERK_LIFESTEAL_BONUS = 0.15f;
         private const float COMBO_STUN_CRIT_MULT = 1.6f;
         private const float COMBO_POISON_LIFESTEAL = 0.10f;
-        private const float COMBO_CHAIN_RADIUS_SCALE = 1.8f;
+        private const float COMBO_SUMMON_LIFESTEAL = 0.20f;
+        private const float COMBO_SUMMON_CHANCE = 0.25f;
+        private const float COMBO_STUN_CURSE_DURATION = 2.5f;
+        private const float COMBO_STUN_CURSE_MULT = 1.25f;
         private const float COMBO_EXECUTE_HP_THRESHOLD = 0.35f;
         private const float COMBO_SHIELD_REGEN_RATE = 0.12f;
-        private const float COMBO_SHADOW_STEP_CHANCE = 0.22f;
+        private const float COMBO_ILLUSION_CHANCE = 0.25f;
+        private const float COMBO_ILLUSION_REFLECT = 0.08f;
 
         // ============================================================
         // 表构建
@@ -61,20 +65,12 @@ namespace Code.Realm.Prototype
                 OnAttack = ComboBurnChain
             });
 
-            Add(t, PrototypeTag.Frost, PrototypeTag.Chain, new ComboEffect
+            Add(t, PrototypeTag.Poison, PrototypeTag.Curse, new ComboEffect
             {
-                Id = "frost_chain",
-                NameZh = "冰霜传染",
-                DescZh = "溅射半径内的敌人也会被冻结",
-                OnAttack = ComboFrostChain
-            });
-
-            Add(t, PrototypeTag.Burn, PrototypeTag.Slow, new ComboEffect
-            {
-                Id = "burn_slow",
-                NameZh = "灼烧减速",
-                DescZh = "灼烧同时强制附加减速（不吃概率）",
-                OnAttack = ComboBurnSlow
+                Id = "poison_curse",
+                NameZh = "毒咒蔓延",
+                DescZh = "命中 50% 掷骰把中毒传给周围敌人，主目标额外虚弱",
+                OnAttack = ComboPoisonCurse
             });
 
             Add(t, PrototypeTag.Lifesteal, PrototypeTag.Berserk, new ComboEffect
@@ -101,12 +97,12 @@ namespace Code.Realm.Prototype
                 OnAttack = ComboPoisonLifesteal
             });
 
-            Add(t, PrototypeTag.Chain, PrototypeTag.MultiShot, new ComboEffect
+            Add(t, PrototypeTag.Summon, PrototypeTag.Lifesteal, new ComboEffect
             {
-                Id = "chain_multishot",
-                NameZh = "多重溅射",
-                DescZh = "溅射半径 ×1.8",
-                OnAttack = ComboChainMultiShot
+                Id = "summon_lifesteal",
+                NameZh = "血契召唤",
+                DescZh = "按伤害 20% 回血，并 25% 概率唤出灵兽助战",
+                OnAttack = ComboSummonLifesteal
             });
 
             Add(t, PrototypeTag.Execute, PrototypeTag.Weakness, new ComboEffect
@@ -117,6 +113,14 @@ namespace Code.Realm.Prototype
                 OnAttack = ComboExecuteWeakness
             });
 
+            Add(t, PrototypeTag.Stun, PrototypeTag.Curse, new ComboEffect
+            {
+                Id = "stun_curse",
+                NameZh = "咒缚麻痹",
+                DescZh = "对已眩晕目标延长定身 2.5s，当次伤害 ×1.25",
+                OnAttack = ComboStunCurse
+            });
+
             Add(t, PrototypeTag.Shield, PrototypeTag.Regeneration, new ComboEffect
             {
                 Id = "shield_regen",
@@ -125,12 +129,12 @@ namespace Code.Realm.Prototype
                 OnDefend = ComboShieldRegen
             });
 
-            Add(t, PrototypeTag.Dodge, PrototypeTag.Invisibility, new ComboEffect
+            Add(t, PrototypeTag.Illusion, PrototypeTag.Clone, new ComboEffect
             {
-                Id = "shadow_step",
-                NameZh = "影遁",
-                DescZh = "闪避 + 隐身叠成一次额外 22% 完全免伤",
-                OnDefend = ComboShadowStep
+                Id = "illusion_clone",
+                NameZh = "镜像分身",
+                DescZh = "25% 概率完全免伤并把 8% 伤害回敬攻击者",
+                OnDefend = ComboIllusionClone
             });
 
             return t;
@@ -205,17 +209,12 @@ namespace Code.Realm.Prototype
             SpreadStatusToEnemies(atk, tgt.current_position, "burning", COMBO_BURN_SPREAD_DURATION);
         }
 
-        /// <summary>冰霜传染：溅射半径内敌人一并冻结（每击 50% 掷骰）</summary>
-        private static void ComboFrostChain(Actor atk, Actor tgt, PrototypeDef proto, ref float dmg)
+        /// <summary>毒咒蔓延：中毒传染给周围敌人，主目标额外虚弱</summary>
+        private static void ComboPoisonCurse(Actor atk, Actor tgt, PrototypeDef proto, ref float dmg)
         {
+            ForceStatus(tgt, "weakened", COMBO_CURSE_WEAK_DURATION);
             if (UnityEngine.Random.value >= COMBO_SPREAD_CHANCE) return;
-            SpreadStatusToEnemies(atk, tgt.current_position, "frozen", COMBO_FROST_SPREAD_DURATION);
-        }
-
-        /// <summary>灼烧减速：灼烧同时强制减速（不吃概率，组合才有意义）</summary>
-        private static void ComboBurnSlow(Actor atk, Actor tgt, PrototypeDef proto, ref float dmg)
-        {
-            ForceStatus(tgt, "frozen", COMBO_CHILL_DURATION);
+            SpreadStatusToEnemies(atk, tgt.current_position, "poisoned", COMBO_POISON_SPREAD_DURATION);
         }
 
         /// <summary>狂暴吸血：狂暴状态下额外按伤害比例吸血（确定性，不掷骰）</summary>
@@ -239,12 +238,24 @@ namespace Code.Realm.Prototype
             if (heal >= 1f) TryHeal(atk, heal);
         }
 
-        /// <summary>多重溅射：溅射半径放大</summary>
-        private static void ComboChainMultiShot(Actor atk, Actor tgt, PrototypeDef proto, ref float dmg)
+        /// <summary>血契召唤：按伤害回血，并概率唤出灵兽助战</summary>
+        private static void ComboSummonLifesteal(Actor atk, Actor tgt, PrototypeDef proto, ref float dmg)
         {
-            var def = PrototypeTags.Get(PrototypeTag.Chain);
-            float ratio = def != null ? def.Strength : 0.3f;
-            TryChainSplash(atk, tgt, dmg, ratio, COMBO_CHAIN_RADIUS_SCALE);
+            float heal = dmg * COMBO_SUMMON_LIFESTEAL;
+            if (heal >= 1f) TryHeal(atk, heal);
+            if (UnityEngine.Random.value < COMBO_SUMMON_CHANCE)
+            {
+                try { SummonEngine.TrySummon(atk, tgt, proto); }
+                catch (System.Exception) { }
+            }
+        }
+
+        /// <summary>咒缚麻痹：眩晕目标被延长定身且当次伤害提升</summary>
+        private static void ComboStunCurse(Actor atk, Actor tgt, PrototypeDef proto, ref float dmg)
+        {
+            if (!HasStatus(tgt, "stunned")) return;
+            dmg *= COMBO_STUN_CURSE_MULT;
+            ForceStatus(tgt, "stunned", COMBO_STUN_CURSE_DURATION);
         }
 
         /// <summary>斩杀虚弱：虚弱目标斩杀线提高</summary>
@@ -262,13 +273,20 @@ namespace Code.Realm.Prototype
             if (heal >= 1f) TryHeal(def, heal);
         }
 
-        /// <summary>影遁：闪避 + 隐身 = 额外一次完全免伤判定</summary>
-        private static void ComboShadowStep(Actor def, Actor atk, PrototypeDef proto, ref float dmg)
+        /// <summary>镜像分身：概率完全免伤并把部分伤害回敬攻击者</summary>
+        private static void ComboIllusionClone(Actor def, Actor atk, PrototypeDef proto, ref float dmg)
         {
-            if (def == null) return;
-            if (UnityEngine.Random.value >= COMBO_SHADOW_STEP_CHANCE) return;
+            if (def == null || UnityEngine.Random.value >= COMBO_ILLUSION_CHANCE) return;
+
+            float reflect = dmg * COMBO_ILLUSION_REFLECT;
             dmg = 0f;
-            try { PrototypeFx.PlayDefendFx(def, PrototypeTag.Invisibility); } catch (System.Exception) { }
+            try { PrototypeFx.PlayDefendFx(def, PrototypeTag.Clone); } catch (System.Exception) { }
+            if (atk == null || !atk.isAlive() || reflect < 1f) return;
+            try
+            {
+                atk.getHit(reflect, false, AttackType.Other, def, pSkipIfShake: false, pMetallicWeapon: false, pCheckDamageReduction: true);
+            }
+            catch (System.Exception) { }
         }
 
         // ============================================================
