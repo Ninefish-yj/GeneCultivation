@@ -360,6 +360,31 @@ namespace Code.Combat.Fx
             }
             catch (System.Exception) { }
         }
+        /// <summary>v0.39.38：**持续场域纹路**——供 DomainAuraFx 每 0.1s 补一张。
+        /// 与 ShowDomain 的区别：按"元素"取图（异能小类差异化），alpha 由调用方按能量算，
+        /// 不再是一次性大范围演出。Sprite 仍走 Get() 的缓存，不重建纹理。</summary>
+        public static void ShowPersistent(Vector2 pPos, string pElement, Color pColor, int pTier,
+            float pRadius, float pAlpha)
+        {
+            try
+            {
+                if (pTier < 6) return;
+                if (!CombatFxCore.OnScreen(pPos, pRadius + 0.5f)) return;
+
+                // 元素优先（异能小类 → 14 系），没有元素才按阶位
+                string key = !string.IsNullOrEmpty(pElement) ? pElement : ("t" + Mathf.Clamp(pTier, 1, 13));
+                Sprite sp = Get(key);          // ← 缓存命中，绝不重建
+                if (sp == null) return;
+
+                float diameter = Mathf.Clamp(pRadius * 2f, 2.2f, 8f);
+                var p = FxEase.SpawnFadeIn(sp, pPos, 1f / Size, 0.45f, FxLayer.Ground, 8,
+                    new Color(pColor.r, pColor.g, pColor.b, Mathf.Clamp01(pAlpha)),
+                    diameter * 0.90f, diameter);
+                if (p != null) p.Spin = 3f + pTier * 0.5f;
+            }
+            catch (System.Exception) { }
+        }
+
         /// <summary>在地面淡入纹路；pElement 为空时按阶位取 13 种之一</summary>
         public static void Show(Vector2 pPos, string pElement, Color pColor, int pTier, float pLife = 0.9f)
         {

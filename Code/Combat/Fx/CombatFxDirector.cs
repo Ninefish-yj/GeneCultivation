@@ -215,6 +215,9 @@ namespace Code.Combat.Fx
                     // v0.39.35：命中主图元改按**攻方**原素（谁是施法者就溅谁的元素），
                     //           取不到攻方再退回受击者原素
                 Actor hitBy = victim.attack_target as Actor;
+                // v0.39.38：参战的高阶单位纳入场域跟踪名单
+                DomainAuraFx.Track(victim);
+                DomainAuraFx.Track(hitBy);
                 string vEl = ElementTraceFx.PrimaryElement(hitBy);
                 int atkTier = hitBy != null ? Code.Data.CultivationData.GetRealmTier(hitBy) : vTier;   // v0.39.36：规模跟攻方境界
                 Color hitC = c;
@@ -1063,6 +1066,7 @@ namespace Code.Combat.Fx
             TickScheduled();
             TickDashes(Time.unscaledDeltaTime);
             CombatSpotlight.Tick();   // v0.21.39 决斗聚焦：焦点标记跟随 + 窗口结束恢复
+            DomainAuraFx.Tick();      // v0.39.38 高阶单位脚下持续场域纹路
             Code.Combat.AI.CombatRead.Tick(Time.unscaledDeltaTime); // v0.21.40 读招反击：窗口后段回敬轻击
         }
 
@@ -1097,6 +1101,7 @@ namespace Code.Combat.Fx
             _scheduledAt.Clear();
             CombatFxCore.Clear();
             CombatFxHitStop.Clear();
+            DomainAuraFx.Clear();     // v0.39.38 换档/世界销毁：清空场域跟踪名单
             CombatFxCinema.Clear();
             CombatSpotlight.Clear();  // v0.21.39 决斗聚焦：清空焦点标记与暗场
             foreach (var kv in _dashes)
