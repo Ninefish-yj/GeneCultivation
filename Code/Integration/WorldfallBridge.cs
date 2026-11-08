@@ -140,6 +140,9 @@ namespace Code.Integration
 
                 _loaded = true;
                 Debug.Log("[GeneCultivation] Worldfall detected, skills will use its magic panel");
+
+                // 检测成功即接入技能面板（内部幂等，失败只记日志不抛）
+                try { WorldfallSkillRegistry.Init(); } catch { }
             }
             catch (Exception e)
             {
