@@ -176,14 +176,17 @@ namespace Code.Combat.Fx
                 // v0.18.91：受击演出对准单位身体中心（大众认知：伤害作用在身体上）
                 // v0.21.18：跟随浮空高度——人被击飞抛上天，命中火花/星星打在天上（空中连击的"在天上打"）
                 pos.y += 0.17f + Code.Combat.Moves.CombatImpactPose.AirOffsetY(victim);
-                // v0.28.37：受击火花跟随受击者原素色
-                Color c = ElementTraceFx.ColorFor(victim, new Color(1f, 0.9f, 0.55f));
+                // v0.40.2：命中火花/爆炸用**攻击者**的原素色（攻方取不到再退回受击者）
+                Actor hitBy = victim.attack_target as Actor;
+                Color c = hitBy != null
+                    ? ElementTraceFx.ColorFor(hitBy, new Color(1f, 0.9f, 0.55f))
+                    : ElementTraceFx.ColorFor(victim, new Color(1f, 0.9f, 0.55f));
                 // v0.28.36：命中改走编排表（轻击/重击两套时序，全部淡入淡出）
                 FxComposition.HitImpact(pos, c, Code.Data.CultivationData.GetRealmTier(victim), damage);   // v0.37.2：受击改成"意象组合"
                 // v0.28.92：近战交手节奏——攻方收招后撤、受击方被顶开，然后再次贴近
                 try
                 {
-                    Actor atk = victim != null ? victim.attack_target as Actor : null;
+                    Actor atk = hitBy;
                     if (atk != null && atk != victim)
                     {
                         // v0.30.0：关闭交手推挤（会造成"打一下就弹一下"的怪异位移）
@@ -214,7 +217,6 @@ namespace Code.Combat.Fx
                     // v0.28.26：接上"画好但从没上场"的动漫图元（拳击星/爆星）
                     // v0.39.35：命中主图元改按**攻方**原素（谁是施法者就溅谁的元素），
                     //           取不到攻方再退回受击者原素
-                Actor hitBy = victim.attack_target as Actor;
                 // v0.39.42：参战即登记为领域活跃单位（不扫全图）
                 Code.Realm.DSDomainSystem.RegisterActive(victim);
                 Code.Realm.DSDomainSystem.RegisterActive(hitBy);
