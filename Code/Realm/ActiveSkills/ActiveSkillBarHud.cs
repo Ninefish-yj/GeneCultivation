@@ -35,14 +35,6 @@ namespace Code.Realm.ActiveSkills
                     return;
                 }
 
-                // 只显示给有境界的修者（8阶以上才解锁主动技能）
-                int tier = CultivationData.GetRealmTier(selected);
-                if (tier < 8)
-                {
-                    _pendingSkill = null;
-                    return;
-                }
-
                 // 获取已解锁技能
                 var unlocked = ActiveSkillRegistry.GetUnlockedSkills(selected);
                 if (unlocked.Count == 0)

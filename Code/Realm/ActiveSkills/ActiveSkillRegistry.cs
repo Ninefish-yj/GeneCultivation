@@ -161,10 +161,7 @@ namespace Code.Realm.ActiveSkills
             var result = new List<ActiveSkillType>();
             if (actor == null) return result;
 
-            // 框架版：只要境界够就显示所有技能（后面再改回标签解锁）
-            int tier = CultivationData.GetRealmTier(actor);
-            if (tier < 8) return result;
-
+            // 框架版：所有技能都解锁（后面再改回标签/境界解锁）
             foreach (var kv in _defs)
             {
                 result.Add(kv.Key);
