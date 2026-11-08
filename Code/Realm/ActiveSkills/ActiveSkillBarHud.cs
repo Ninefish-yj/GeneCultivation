@@ -16,8 +16,8 @@ namespace Code.Realm.ActiveSkills
         // 按钮尺寸
         private const float BTN_SIZE = 56f;
         private const float BTN_GAP = 8f;
-        private const float MARGIN_LEFT = 100f;
-        private const float MARGIN_TOP = 400f;
+        private const float OFFSET_X = 80f;   // 按钮栏在单位右边偏移多少
+        private const float OFFSET_Y = -30f;  // 按钮栏在单位垂直偏移多少
 
         // 目标选择状态
         private static ActiveSkillType? _pendingSkill = null;
@@ -27,14 +27,8 @@ namespace Code.Realm.ActiveSkills
         {
             try
             {
-                // 测试：先画一个大红色色块，确认 OnGUI 被调用了
-                GUI.color = new Color(1f, 0f, 0f, 0.5f);
-                GUI.DrawTexture(new Rect(Screen.width / 2 - 100, Screen.height / 2 - 50, 200, 100), Texture2D.whiteTexture);
-                GUI.color = Color.white;
-
                 // 获取当前选中的单位
                 var selected = SelectedObjects.getSelectedNanoObject() as Actor;
-                DSDebug.Verbose($"[ActiveSkillHUD] selected={selected?.name ?? "null"}");
                 if (selected == null || !selected.isAlive())
                 {
                     _pendingSkill = null;
@@ -43,7 +37,6 @@ namespace Code.Realm.ActiveSkills
 
                 // 获取已解锁技能
                 var unlocked = ActiveSkillRegistry.GetUnlockedSkills(selected);
-                DSDebug.Verbose($"[ActiveSkillHUD] unlocked count={unlocked.Count}");
                 if (unlocked.Count == 0)
                 {
                     _pendingSkill = null;
@@ -62,8 +55,17 @@ namespace Code.Realm.ActiveSkills
         /// <summary>画技能按钮栏</summary>
         private static void DrawSkillBar(List<ActiveSkillType> skills, Actor caster)
         {
-            float startY = MARGIN_TOP;
-            float startX = MARGIN_LEFT;
+            // 把单位的世界坐标转成屏幕坐标
+            Vector3 worldPos = new Vector3(caster.x, caster.y, 0f);
+            Vector3 screenPos = World.world.camera.WorldToScreenPoint(worldPos);
+
+            // OnGUI 坐标系是左上角 (0,0)，Unity 屏幕坐标系是左下角 (0,0)，需要翻转 Y
+            float guiX = screenPos.x + OFFSET_X;
+            float guiY = Screen.height - screenPos.y + OFFSET_Y;
+
+            // 防止按钮栏超出屏幕
+            guiX = Mathf.Clamp(guiX, 10f, Screen.width - BTN_SIZE - 10f);
+            guiY = Mathf.Clamp(guiY, 10f, Screen.height - skills.Count * (BTN_SIZE + BTN_GAP) - 100f);
 
             for (int i = 0; i < skills.Count; i++)
             {
@@ -71,7 +73,7 @@ namespace Code.Realm.ActiveSkills
                 var def = ActiveSkillRegistry.Get(type);
                 if (def == null) continue;
 
-                Rect btnRect = new Rect(startX, startY + i * (BTN_SIZE + BTN_GAP), BTN_SIZE, BTN_SIZE);
+                Rect btnRect = new Rect(guiX, guiY + i * (BTN_SIZE + BTN_GAP), BTN_SIZE, BTN_SIZE);
 
                 // 检查是否可用
                 bool canCast = ActiveSkillManager.CanCast(caster, type);
