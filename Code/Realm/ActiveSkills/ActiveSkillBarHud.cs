@@ -1,6 +1,8 @@
 // ============================================================
 // 主动技能按钮栏 HUD（v0.39.10）
-// 选中单位时，屏幕右侧弹出技能按钮栏，点击释放大招
+// 选中单位时弹出技能按钮栏，点击释放大招
+// v0.39.21：按钮栏定位跟"被操控单位"（ControllableUnit）走；
+//           没有操控单位时退回当前选中单位
 // ============================================================
 
 using System.Collections.Generic;
@@ -43,7 +45,7 @@ namespace Code.Realm.ActiveSkills
                     return;
                 }
 
-                DrawSkillBar(unlocked, selected);
+                DrawSkillBar(unlocked, selected, GetAnchorActor(selected));
                 DrawTargetSelectionHint();
             }
             catch (System.Exception e)
@@ -52,11 +54,28 @@ namespace Code.Realm.ActiveSkills
             }
         }
 
-        /// <summary>画技能按钮栏</summary>
-        private static void DrawSkillBar(List<ActiveSkillType> skills, Actor caster)
+        /// <summary>
+        /// 按钮栏的定位锚点：优先"被操控单位"（摇杆操控的那个），
+        /// 没有操控单位时才用当前选中单位。
+        /// </summary>
+        private static Actor GetAnchorActor(Actor selected)
         {
-            // 把单位的世界坐标转成屏幕坐标
-            Vector3 worldPos = new Vector3(caster.x, caster.y, 0f);
+            if (ControllableUnit.isControllingUnit())
+            {
+                var controlled = ControllableUnit.getControllableUnit();
+                if (controlled != null && controlled.isAlive())
+                {
+                    return controlled;
+                }
+            }
+            return selected;
+        }
+
+        /// <summary>画技能按钮栏（caster 决定技能数据，anchor 决定画在哪）</summary>
+        private static void DrawSkillBar(List<ActiveSkillType> skills, Actor caster, Actor anchor)
+        {
+            // 把锚点单位的世界坐标转成屏幕坐标（Actor 没有 x/y，用 current_position）
+            Vector3 worldPos = new Vector3(anchor.current_position.x, anchor.current_position.y, 0f);
             Vector3 screenPos = World.world.camera.WorldToScreenPoint(worldPos);
 
             // OnGUI 坐标系是左上角 (0,0)，Unity 屏幕坐标系是左下角 (0,0)，需要翻转 Y
