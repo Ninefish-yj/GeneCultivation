@@ -140,6 +140,18 @@ namespace Code.Combat.Fx
         /// <summary>卷曲黑雾（波浪边缘 + 由外向内的浓度梯度）。</summary>
         internal static Sprite AdvancedDarkMist;
 
+        // ---- v0.39.33 战斗命中专用图元（线描为主，比 Glyph 更大更粗；火焰保形+亮芯）----
+        /// <summary>战斗火焰（实心火苗 + 中轴亮线）。</summary>
+        internal static Sprite HitFlame;
+        /// <summary>战斗冰晶（六主枝 + 两层侧枝的雪花线描）。</summary>
+        internal static Sprite HitIceCrystal;
+        /// <summary>战斗闪电（主通道锯齿 + 两条侧支）。</summary>
+        internal static Sprite HitBolt;
+        /// <summary>战斗血溅（中心血团 + 8 条折线血臂 + 端点血滴）。</summary>
+        internal static Sprite HitBloodSplash;
+        /// <summary>战斗暗雾（半透明填充噪声团）。</summary>
+        internal static Sprite HitMist;
+
         // ---- v0.27.60 漫画动漫特效图元库·第二批（日漫式元素/受击/高速/重击/碎裂/光束）----
         /// <summary>漫画火焰（多层锯齿焰舌 + 内芯高光，燃烧/火系爆发）。</summary>
         internal static Sprite MangaFlame;
@@ -235,6 +247,13 @@ namespace Code.Combat.Fx
                 AdvancedLightning = MakeAdvancedLightning(128, 64);
                 AdvancedBloodSplash = MakeAdvancedBloodSplash(64, 64);
                 AdvancedDarkMist = MakeAdvancedDarkMist(96, 96);
+
+                // v0.39.33：战斗命中专用图元
+                HitFlame = Make(96, 128, (x, y) => HitFlameAt(x, y, 96, 128));
+                HitIceCrystal = Make(96, 96, (x, y) => HitIceCrystalAt(x, y, 96, 96, 11));
+                HitBolt = Make(128, 64, (x, y) => HitBoltAt(x, y, 128, 64, 13));
+                HitBloodSplash = Make(96, 96, (x, y) => HitBloodSplashAt(x, y, 96, 96, 17));
+                HitMist = Make(128, 128, (x, y) => HitMistAt(x, y, 128, 128, 19));
 
                 HitStars = new[]
                 {
@@ -634,6 +653,142 @@ namespace Code.Combat.Fx
 
                 return Mathf.Clamp01(mask * density * 1.1f);
             });
+        }
+
+        // ------------------------------------------------ v0.39.33 命中专用图元 --
+
+        /// <summary>战斗火焰：保形火苗（水滴形）+ 中轴亮线。纯线描会读成"三根棍"，所以实心+亮芯。</summary>
+        private static float HitFlameAt(int x, int y, int w, int h)
+        {
+            float u = (y + 0.5f) / h;
+            float nx = (x + 0.5f) / w;
+            float px = x + 0.5f, py = y + 0.5f;
+
+            float cx = 0.5f + 0.035f * Mathf.Sin(u * 5.5f);
+            float hw = 0.33f * Mathf.Pow(Mathf.Max(Mathf.Sin(Mathf.PI * Mathf.Pow(u, 0.72f)), 0f), 0.65f);
+            if (hw <= 1e-4f) return 0f;
+
+            float shape = Mathf.Clamp01(1f - Mathf.Abs(nx - cx) / hw);
+            float n = Fbm(nx * 7f, u * 7f, 4);
+            shape = Mathf.Clamp01(shape - (1f - n) * 0.35f);
+
+            float core = Mathf.Clamp01(1f - Mathf.Abs(nx - cx) / (hw * 0.45f)) *
+                         Mathf.Clamp01(1f - u / 0.6f);
+
+            // 中轴亮线：让火有"芯"
+            float line = SegGlow(px, py, cx * w, 0.08f * h, cx * w, 0.90f * h, 1.8f);
+
+            float a = Mathf.Max(shape, core * 0.9f) * (1.25f - 0.55f * u);
+            return Mathf.Clamp01(Mathf.Max(a, line));
+        }
+
+        /// <summary>战斗冰晶：六主枝 + 两层侧枝（雪花线描）。</summary>
+        private static float HitIceCrystalAt(int x, int y, int w, int h, int seed)
+        {
+            float px = x + 0.5f, py = y + 0.5f;
+            float cx = w * 0.5f, cy = h * 0.5f;
+            float R = w * 0.42f;
+            float a = 0f;
+
+            for (int i = 0; i < 6; i++)
+            {
+                float ang = i * Mathf.PI / 3f + (seed % 2) * 0.05f;
+                float ex = cx + Mathf.Cos(ang) * R;
+                float ey = cy + Mathf.Sin(ang) * R;
+                a = Mathf.Max(a, SegGlow(px, py, cx, cy, ex, ey, 2.8f));
+
+                float sideAng = ang + Mathf.PI / 3f;
+
+                // 第一层侧枝（主枝 50% 处，左右对称）
+                float t1 = 0.5f;
+                float qx = cx + Mathf.Cos(ang) * R * t1;
+                float qy = cy + Mathf.Sin(ang) * R * t1;
+                float s1 = R * 0.28f;
+                a = Mathf.Max(a, SegGlow(px, py, qx, qy, qx + Mathf.Cos(sideAng) * s1, qy + Mathf.Sin(sideAng) * s1, 1.8f));
+                a = Mathf.Max(a, SegGlow(px, py, qx, qy, qx - Mathf.Cos(sideAng) * s1, qy - Mathf.Sin(sideAng) * s1, 1.8f));
+
+                // 第二层侧枝（75% 处，更短）
+                float t2 = 0.75f;
+                float rx = cx + Mathf.Cos(ang) * R * t2;
+                float ry = cy + Mathf.Sin(ang) * R * t2;
+                float s2 = R * 0.16f;
+                a = Mathf.Max(a, SegGlow(px, py, rx, ry, rx + Mathf.Cos(sideAng) * s2, ry + Mathf.Sin(sideAng) * s2, 1.2f));
+                a = Mathf.Max(a, SegGlow(px, py, rx, ry, rx - Mathf.Cos(sideAng) * s2, ry - Mathf.Sin(sideAng) * s2, 1.2f));
+            }
+            return Mathf.Clamp01(a);
+        }
+
+        /// <summary>战斗闪电：主通道锯齿 + 上下两条侧支。</summary>
+        private static float HitBoltAt(int x, int y, int w, int h, int seed)
+        {
+            float px = x + 0.5f, py = y + 0.5f;
+            float cy = h * 0.5f;
+            float a = 0f;
+
+            float startX = w * 0.1f, endX = w * 0.9f;
+            int segs = 6;
+            float prevX = startX, prevY = cy;
+            for (int i = 1; i <= segs; i++)
+            {
+                float t = i / (float)segs;
+                float curX = Mathf.Lerp(startX, endX, t);
+                float curY = cy + Mathf.Sin(i * 2.5f + seed) * h * 0.15f;
+                a = Mathf.Max(a, SegGlow(px, py, prevX, prevY, curX, curY, 3.2f));
+                prevX = curX; prevY = curY;
+            }
+
+            float b1x = w * 0.35f;
+            float b1y = cy + Mathf.Sin(3 * 2.5f + seed) * h * 0.15f;
+            a = Mathf.Max(a, SegGlow(px, py, b1x, b1y, w * 0.20f, h * 0.20f, 2.0f));
+
+            float b2x = w * 0.55f;
+            float b2y = cy + Mathf.Sin(4 * 2.5f + seed) * h * 0.15f;
+            a = Mathf.Max(a, SegGlow(px, py, b2x, b2y, w * 0.75f, h * 0.80f, 1.8f));
+
+            return Mathf.Clamp01(a);
+        }
+
+        /// <summary>战斗血溅：中心血团 + 8 条折线血臂 + 端点血滴。</summary>
+        private static float HitBloodSplashAt(int x, int y, int w, int h, int seed)
+        {
+            float px = x + 0.5f, py = y + 0.5f;
+            float cx = w * 0.5f, cy = h * 0.5f;
+            float R = w * 0.40f;
+
+            // 中心血团
+            float a = SegGlow(px, py, cx - 3f, cy, cx + 3f, cy, 4.0f);
+
+            for (int i = 0; i < 8; i++)
+            {
+                float ang = i * Mathf.PI * 2f / 8f
+                          + ((seed % 3) - 1) * 0.06f
+                          + 0.15f * Mathf.Sin(i * 2.1f);
+                float len = R * (0.62f + 0.16f * ((seed + i * 3) % 4) / 3f);
+
+                // 两段折线：先直线再轻微拐弯，比纯放射更像喷溅
+                float mx = cx + Mathf.Cos(ang) * len * 0.55f;
+                float my = cy + Mathf.Sin(ang) * len * 0.55f;
+                float ex = cx + Mathf.Cos(ang + 0.12f) * len;
+                float ey = cy + Mathf.Sin(ang + 0.12f) * len;
+
+                a = Mathf.Max(a, SegGlow(px, py, cx, cy, mx, my, 2.6f));
+                a = Mathf.Max(a, SegGlow(px, py, mx, my, ex, ey, 1.8f));
+                // 端点血滴
+                a = Mathf.Max(a, SegGlow(px, py, ex, ey, ex + 0.5f, ey, 1.9f));
+            }
+            return Mathf.Clamp01(a);
+        }
+
+        /// <summary>战斗暗雾：半透明填充团（雾本来就是模糊的，不用线描）。</summary>
+        private static float HitMistAt(int x, int y, int w, int h, int seed)
+        {
+            float nx = (x + 0.5f - w * 0.5f) / (w * 0.5f);
+            float ny = (y + 0.5f - h * 0.5f) / (h * 0.5f);
+            float r = Mathf.Sqrt(nx * nx + ny * ny);
+
+            float circle = Mathf.Clamp01(1f - r);
+            float noise = Fbm(x * 0.12f + seed, y * 0.12f, 4);
+            return Mathf.Clamp01(circle * (0.35f + 1.4f * noise) * 0.85f);
         }
 
         // ---------------------------------------------------------- 图元 --

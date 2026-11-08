@@ -25,7 +25,7 @@ namespace Code.Combat.Fx
                 if (!CombatFxCore.OnScreen(pos, 2f)) return;
 
                 // 主图元：越大伤害越大（靠 tier 粗估规模）
-                Sprite main = MainArt(element);
+                Sprite main = HitArt(element);
                 if (main != null)
                 {
                     float scale = Mathf.Lerp(0.85f, 1.25f, Mathf.Clamp01(tier / 13f));
@@ -89,7 +89,21 @@ namespace Code.Combat.Fx
 
         // ------------------------------------------------------------ 图元映射
 
-        /// <summary>高级主图元（v0.39.29 程序化生成）</summary>
+        /// <summary>命中主图元（v0.39.33 线描风：冰/雷/血为线描雪花/锯齿/血花，火为保形火苗+亮芯）</summary>
+        private static Sprite HitArt(string element)
+        {
+            switch (element)
+            {
+                case "fire": return CombatFxArt.HitFlame;
+                case "ice": return CombatFxArt.HitIceCrystal;
+                case "thunder": return CombatFxArt.HitBolt;
+                case "blood": return CombatFxArt.HitBloodSplash;
+                case "dark": return CombatFxArt.HitMist;
+                default: return null;
+            }
+        }
+
+        /// <summary>高级主图元（v0.39.29 程序化生成，场域用）</summary>
         private static Sprite MainArt(string element)
         {
             switch (element)
