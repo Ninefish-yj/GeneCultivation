@@ -7,18 +7,82 @@ namespace Code.Realm
 {
     /// <summary>
     /// 超能领域系统：领域对抗、压制与争夺机制
+    /// v0.39.42：脉冲从「年度结算」改到每帧驱动里每秒节流（CombatFxDirector.Tick）
+    ///           并按元素系（14 系）做效果差异化
     /// </summary>
     public static class DSDomainSystem
     {
         public const float PulseIntervalSeconds = 1f;
         public const int BaseRadiusTiles = 20;
 
+        // 活跃单位：参战即登记，6 秒无战斗自动过期（不扫全图）
+        private const float ACTIVE_TIMEOUT = 6f;
+        private const int MAX_ACTIVE = 64;
+
+        private static readonly Dictionary<Actor, float> s_active = new Dictionary<Actor, float>();
+        private static readonly List<Actor> s_activeBuf = new List<Actor>();
+        private static float s_nextPulse;
+
         private static readonly HashSet<long> s_seen = new HashSet<long>();
         private static Action<Actor> s_pulseCb;
         private static Actor s_pulseCaster;
         private static float s_pulseDamageMul = 1f;
+        private static string s_pulseElement;
+        private static float s_pulseDamageDone;
 
-                /// <summary>
+        /// <summary>登记"活跃单位"（由 CombatFxDirector.HitImpact 调用）</summary>
+        public static void RegisterActive(Actor a)
+        {
+            if (a == null) return;
+            float now = Time.unscaledTime;
+            if (s_active.Count > MAX_ACTIVE) PurgeStale(now);
+            s_active[a] = now;
+        }
+
+        /// <summary>每秒节流：只对活跃的 6 阶以上单位跑一次领域脉冲</summary>
+        public static void TickAuras()
+        {
+            float now = Time.unscaledTime;
+            if (now < s_nextPulse) return;
+            s_nextPulse = now + PulseIntervalSeconds;
+
+            PurgeStale(now);
+            if (s_active.Count == 0) return;
+
+            s_activeBuf.Clear();
+            foreach (var kv in s_active) s_activeBuf.Add(kv.Key);
+
+            for (int i = 0; i < s_activeBuf.Count; i++)
+            {
+                Actor a = s_activeBuf[i];
+                if (a == null || !a.isAlive()) continue;
+                if (CultivationData.GetRealmTier(a) < 6) continue;   // 6 阶以下没有领域
+                Pulse(a);
+            }
+            s_activeBuf.Clear();
+        }
+
+        /// <summary>换档/清场：清空活跃名单与节流计时</summary>
+        public static void ClearActive()
+        {
+            s_active.Clear();
+            s_activeBuf.Clear();
+            s_nextPulse = 0f;
+        }
+
+        private static void PurgeStale(float now)
+        {
+            s_activeBuf.Clear();
+            foreach (var kv in s_active)
+            {
+                if (kv.Key == null || !kv.Key.isAlive() || now - kv.Value > ACTIVE_TIMEOUT)
+                    s_activeBuf.Add(kv.Key);
+            }
+            for (int i = 0; i < s_activeBuf.Count; i++) s_active.Remove(s_activeBuf[i]);
+            s_activeBuf.Clear();
+        }
+
+        /// <summary>
         /// 检查领域是否被压制（同阶或更高阶的单位进入领域时，领域效果减半）
         /// </summary>
         public static bool IsSuppressed(Actor caster)
@@ -82,7 +146,7 @@ namespace Code.Realm
         }
 
         /// <summary>
-        /// 领域脉冲：对范围内所有敌人造成效果
+        /// 领域脉冲：对范围内所有敌人造成效果（元素系差异化）
         /// </summary>
         public static void Pulse(Actor caster)
         {
@@ -98,6 +162,9 @@ namespace Code.Realm
             {
                 s_pulseDamageMul = 1f;
             }
+
+            s_pulseElement = Code.Combat.Fx.ElementTraceFx.PrimaryElement(caster);
+            s_pulseDamageDone = 0f;
 
             s_pulseCaster = caster;
             s_pulseCb = OnPulseEnemy;
@@ -132,6 +199,9 @@ namespace Code.Realm
 
             s_pulseCaster = null;
             s_pulseCb = null;
+
+            // 自身效果：每次脉冲只结算一次（不随敌人数叠加）
+            ApplyDomainSelfEffect(caster, s_pulseElement);
         }
 
         /// <summary>
@@ -172,11 +242,145 @@ namespace Code.Realm
             }
 
             // 造成伤害
+            bool hitOk = false;
             try
             {
                 u.getHit(damage, false, AttackType.Other, caster, false, false, true);
+                hitOk = true;
             }
             catch { }
+            if (hitOk) s_pulseDamageDone += damage;
+
+            // v0.39.42：元素系差异化（叠加在伤害与阶位加成之上）
+            ApplyDomainEnemyEffect(caster, u, s_pulseElement, damage);
+        }
+
+        /// <summary>14 系领域：对敌人的差异化效果</summary>
+        private static void ApplyDomainEnemyEffect(Actor caster, Actor target, string element, float damage)
+        {
+            if (target == null || !target.isAlive()) return;
+            switch (element)
+            {
+                case "fire":
+                    SafeStatus(target, "burning", 3f);          // 灼烧
+                    break;
+                case "ice":
+                    SafeStatus(target, "frozen", 2f);           // 减速/冻结
+                    break;
+                case "thunder":
+                    if (UnityEngine.Random.value < 0.3f) SafeStatus(target, "stunned", 1.5f);   // 概率麻痹
+                    break;
+                case "water":
+                    SafeStatus(target, "frozen", 1.5f);         // 减速（自身回血见 self）
+                    break;
+                case "wind":
+                    SafeStatus(target, "slowness", 2f);         // 移速降低
+                    break;
+                case "earth":
+                    SafeStatus(target, "frozen", 1.5f);         // 减速（自身减伤见 self）
+                    break;
+                case "wood":
+                    break;                                      // 纯回复型
+                case "metal":
+                    SafeStatus(target, "weakened", 4f);         // 破甲：虚弱
+                    break;
+                case "light":
+                    SafeStatus(target, "weakened", 3f);         // 减攻击
+                    break;
+                case "dark":
+                    SafeStatus(target, "poisoned", 4f);         // 暗蚀
+                    break;
+                case "space":
+                    if (UnityEngine.Random.value < 0.25f) SafeStatus(target, "stunned", 0.8f);  // 概率击退（硬直）
+                    break;
+                case "spirit":
+                    break;                                      // 自身回能
+                case "blood":
+                    break;                                      // 自身吸血
+                case "machine":
+                    if (UnityEngine.Random.value < 0.25f)       // 概率额外打击
+                    {
+                        try { target.getHit(damage * 0.5f, false, AttackType.Other, caster, false, false, true); }
+                        catch { }
+                    }
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        /// <summary>14 系领域：对施法者自身的效果（每次脉冲一次）</summary>
+        private static void ApplyDomainSelfEffect(Actor caster, string element)
+        {
+            if (caster == null || !caster.isAlive()) return;
+            switch (element)
+            {
+                case "water":
+                    HealByPercent(caster, 0.01f);
+                    HealByDamage(caster, 0.25f);
+                    break;
+                case "wind":
+                    SafeStatus(caster, "rage", 2f);             // 攻击/攻速提升
+                    break;
+                case "earth":
+                    SafeStatus(caster, "shield", 2f);           // 自身减伤
+                    break;
+                case "wood":
+                    HealByPercent(caster, 0.02f);               // 持续回血
+                    break;
+                case "light":
+                    HealByPercent(caster, 0.015f);              // 自身治疗
+                    break;
+                case "spirit":
+                    AddEnergy(caster, 2f);                      // 每秒回能
+                    break;
+                case "blood":
+                    HealByDamage(caster, 0.30f);                // 按伤害吸血
+                    break;
+                case "dark":
+                    HealByDamage(caster, 0.15f);                // 吸血反给自身
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        // ------------------------------------------------------------ 小工具
+
+        private static void SafeStatus(Actor a, string id, float dur)
+        {
+            try { Code.Core.DSStatusManager.SafeAddStatusEffect(a, id, dur); } catch { }
+        }
+
+        private static void HealByPercent(Actor a, float pct)
+        {
+            try
+            {
+                var d = Code.Data.ActorDataAccessor.GetData(a);
+                if (d == null) return;
+                float max = a.getMaxHealth();
+                if (max <= 0f) return;
+                d.health = (int)Mathf.Min(max, a.getHealth() + max * pct);
+            }
+            catch { }
+        }
+
+        private static void HealByDamage(Actor a, float ratio)
+        {
+            float heal = s_pulseDamageDone * ratio;
+            if (heal < 1f) return;
+            try
+            {
+                var d = Code.Data.ActorDataAccessor.GetData(a);
+                if (d == null) return;
+                d.health = (int)Mathf.Min(a.getMaxHealth(), a.getHealth() + heal);
+            }
+            catch { }
+        }
+
+        private static void AddEnergy(Actor a, float amount)
+        {
+            try { CultivationData.SetEnergy(a, CultivationData.GetEnergy(a) + amount); } catch { }
         }
     }
 }

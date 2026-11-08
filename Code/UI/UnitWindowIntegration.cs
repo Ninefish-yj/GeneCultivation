@@ -354,25 +354,48 @@ namespace Code.UI
                 return "";
             }
         }
-        /// <summary>构建境界技能显示文本（只显示当前境界的技能，不显示所有已解锁技能）</summary>
+        private const string ABILITY_COLOR_READY = "#FFFFFF";      // 就绪：白
+        private const string ABILITY_COLOR_COOLDOWN = "#8A8A8A";   // 冷却：灰
+        private const int ABILITY_TEXT_MAX_VISIBLE = 28;           // 可见字符上限，超过只留本阶
+
+        /// <summary>构建境界技能显示文本：状态用颜色表示（就绪白/冷却灰），顿号分隔；
+        /// 仍然过长时只显示当前境界新增的技能。</summary>
         private static string BuildAbilityText(Actor actor, int tier)
         {
             try
             {
-                // 只获取当前境界的技能，不获取1到tier的所有技能
+                // 只获取当前境界及以下的技能（旧档兼容），过长时再收窄到本阶
                 var abilities = Code.Realm.RealmAbilities.GetAbilitiesForTier(tier);
-                // 过滤出当前境界的技能（RequiredTier == tier）
-                List<string> abilityNames = new List<string>();
-                foreach (var ab in abilities)
+
+                string text = null;
+                int visible = 0;
+
+                System.Action<bool> build = onlyCurrentTier =>
                 {
-                    // 只显示当前境界的技能
-                    if (ab.RequiredTier > tier) continue;
-                if (ab.Id == "ds_ability_reshape_land") continue;   // v0.27.3：隐藏效果，不列在技能栏   // v0.26.129：显示已解锁的全部技能（原来是 == 才显示，升阶后消失）
-                    bool onCooldown = Code.Realm.RealmAbilities.IsOnCooldown(actor, ab.Id);
-                    string status = onCooldown ? "(" + UILocalization.Get("skill_cooldown") + ")" : "(" + UILocalization.Get("skill_ready") + ")";
-                    abilityNames.Add(ab.GetName() + status);
-                }
-                return string.Join(" / ", abilityNames.ToArray());
+                    List<string> names = new List<string>();
+                    int chars = 0;
+                    foreach (var ab in abilities)
+                    {
+                        if (ab.RequiredTier > tier) continue;
+                        if (onlyCurrentTier && ab.RequiredTier != tier) continue;
+                        if (ab.Id == "ds_ability_reshape_land") continue;   // v0.27.3：隐藏效果，不列在技能栏
+
+                        bool onCooldown = Code.Realm.RealmAbilities.IsOnCooldown(actor, ab.Id);
+                        string name = ab.GetName();
+                        names.Add("<color=" + (onCooldown ? ABILITY_COLOR_COOLDOWN : ABILITY_COLOR_READY) + ">"
+                                  + name + "</color>");
+                        chars += name.Length;
+                    }
+                    // 可见长度 = 名字字数 + 顿号（n-1 个）
+                    visible = names.Count > 1 ? chars + (names.Count - 1) : chars;
+                    text = string.Join("、", names.ToArray());
+                };
+
+                build(false);
+                if (visible <= ABILITY_TEXT_MAX_VISIBLE) return text;
+
+                build(true);      // 太长 → 只列本阶
+                return text;
             }
             catch
             {

@@ -317,7 +317,7 @@ namespace Code.Core
                         Actor actor = FindActorById(id);
                         if (actor != null && actor.isAlive())
                         {
-                            Realm.DSDomainSystem.Pulse(actor);
+                            // v0.39.42：领域脉冲改到 CombatFxDirector.Tick() 每秒节流（原来一年一次）
                         }
                     }
                 }

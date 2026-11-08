@@ -215,6 +215,9 @@ namespace Code.Combat.Fx
                     // v0.39.35：命中主图元改按**攻方**原素（谁是施法者就溅谁的元素），
                     //           取不到攻方再退回受击者原素
                 Actor hitBy = victim.attack_target as Actor;
+                // v0.39.42：参战即登记为领域活跃单位（不扫全图）
+                Code.Realm.DSDomainSystem.RegisterActive(victim);
+                Code.Realm.DSDomainSystem.RegisterActive(hitBy);
                 // v0.39.38：参战的高阶单位纳入场域跟踪名单
                 DomainAuraFx.Track(victim);
                 DomainAuraFx.Track(hitBy);
@@ -1067,6 +1070,7 @@ namespace Code.Combat.Fx
             TickDashes(Time.unscaledDeltaTime);
             CombatSpotlight.Tick();   // v0.21.39 决斗聚焦：焦点标记跟随 + 窗口结束恢复
             DomainAuraFx.Tick();      // v0.39.38 高阶单位脚下持续场域纹路
+            Code.Realm.DSDomainSystem.TickAuras();   // v0.39.42：领域脉冲每秒一次（原接在年度结算里）
             Code.Combat.AI.CombatRead.Tick(Time.unscaledDeltaTime); // v0.21.40 读招反击：窗口后段回敬轻击
         }
 
@@ -1102,6 +1106,7 @@ namespace Code.Combat.Fx
             CombatFxCore.Clear();
             CombatFxHitStop.Clear();
             DomainAuraFx.Clear();     // v0.39.38 换档/世界销毁：清空场域跟踪名单
+            Code.Realm.DSDomainSystem.ClearActive();   // v0.39.42：清空领域活跃名单
             CombatFxCinema.Clear();
             CombatSpotlight.Clear();  // v0.21.39 决斗聚焦：清空焦点标记与暗场
             foreach (var kv in _dashes)
