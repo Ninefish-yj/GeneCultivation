@@ -212,17 +212,32 @@ namespace Code.Combat.Fx
                         ImpactFrame(victim, pos, vTier);
                     }
                     // v0.28.26：接上"画好但从没上场"的动漫图元（拳击星/爆星）
-                    // v0.28.58：命中主图元按受击者原素（有原素才用专属形状）
-                string vEl = ElementTraceFx.PrimaryElement(victim);
+                    // v0.39.35：命中主图元改按**攻方**原素（谁是施法者就溅谁的元素），
+                    //           取不到攻方再退回受击者原素
+                Actor hitBy = victim.attack_target as Actor;
+                string vEl = ElementTraceFx.PrimaryElement(hitBy);
+                Color hitC = c;
                 if (!string.IsNullOrEmpty(vEl))
                 {
-                    var eb = FxEase.SpawnEased(ElementFxArt.Burst(vEl), pos, 0f, 0.26f, FxLayer.Top, 96, c,
+                    hitC = ElementTraceFx.ColorFor(hitBy, c);
+                    var eb = FxEase.SpawnEased(ElementFxArt.Burst(vEl), pos, 0f, 0.26f, FxLayer.Top, 96, hitC,
                         damage >= 1200f ? 0.9f : 0.6f, damage >= 1200f ? 1.8f : 1.2f);
                     if (eb != null) eb.Spin = UnityEngine.Random.Range(-40f, 40f);
                 }
-                else CombatFxManga.HitStar(pos, c, vTier, damage);
-                // v0.39.28：原素碎屑层——在既有命中图元上补元素专属粒子（火=余烬/冰=冰晶/雷=电弧/血=血滴/暗=暗弧）
-                CombatElementFx.HitAddon(pos, c, vEl, vTier);
+                else
+                {
+                    vEl = ElementTraceFx.PrimaryElement(victim);
+                    hitC = c;
+                    if (string.IsNullOrEmpty(vEl)) CombatFxManga.HitStar(pos, c, vTier, damage);
+                    else
+                    {
+                        var eb2 = FxEase.SpawnEased(ElementFxArt.Burst(vEl), pos, 0f, 0.26f, FxLayer.Top, 96, hitC,
+                            damage >= 1200f ? 0.9f : 0.6f, damage >= 1200f ? 1.8f : 1.2f);
+                        if (eb2 != null) eb2.Spin = UnityEngine.Random.Range(-40f, 40f);
+                    }
+                }
+                // v0.39.28：原素碎屑层——按攻方原素补元素专属粒子（火=余烬/冰=冰晶/雷=电弧/血=血滴/暗=暗弧）
+                CombatElementFx.HitAddon(pos, hitC, vEl, vTier);
                 }
                 catch (System.Exception) { }
                 if (damage >= 800f)
