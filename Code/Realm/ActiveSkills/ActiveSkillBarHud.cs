@@ -71,22 +71,11 @@ namespace Code.Realm.ActiveSkills
                 float cdRemaining = ActiveSkillManager.GetCooldownRemaining(caster, type);
                 bool onCooldown = cdRemaining > 0f;
 
-                // 按钮背景
-                Color bgColor = canCast
-                    ? new Color(0.25f, 0.35f, 0.55f, 0.9f)
-                    : new Color(0.2f, 0.2f, 0.2f, 0.7f);
-                GUI.backgroundColor = bgColor;
-
-                // 高亮待释放的技能
-                if (_pendingSkill == type)
-                {
-                    GUI.backgroundColor = new Color(0.86f, 0.66f, 0.16f, 0.95f);
-                }
-
-                GUIStyle btnStyle = new GUIStyle(GUI.skin.box);
+                // 用原版 button 样式（金色边框+图标背景）
+                GUIStyle btnStyle = new GUIStyle(GUI.skin.button);
                 btnStyle.alignment = TextAnchor.MiddleCenter;
-                btnStyle.fontSize = 10;
-                btnStyle.normal.textColor = Color.white;
+                btnStyle.fontSize = 14;
+                btnStyle.fontStyle = FontStyle.Bold;
 
                 // 按钮文字（技能名首字）
                 string btnText = def.NameZh.Substring(0, 1);
