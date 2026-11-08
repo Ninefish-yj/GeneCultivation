@@ -1361,12 +1361,24 @@ namespace Code.Realm
                 if (isFirst)
                 {
                     // 先驱（任意阶首个突破者，使用DSEventTexts文案管理器）
-                    DSNotificationManager.NotifyInfo(
-                        DSEventTexts.GetPioneerFullTitle(TitleSuffixManager.ExtractBaseName(actor.getName()), nextTier));
+                    string pioneerFullTitle = DSEventTexts.GetPioneerFullTitle(TitleSuffixManager.ExtractBaseName(actor.getName()), nextTier);
+                    string pioneerHistoryTitle = DSEventTexts.GetPioneerHistoryTitle(TitleSuffixManager.ExtractBaseName(actor.getName()), nextTier);
+                    string pioneerHistoryDesc = DSEventTexts.GetPioneerHistoryDesc(TitleSuffixManager.ExtractBaseName(actor.getName()), nextTier, tierName);
+
+                    // v0.39.x：虫族单位突破 → 紫色字体（虫族主题色）
+                    bool isZerg = false;
+                    try { isZerg = Code.Compat.ZergCompat.IsZerg(actor); } catch (System.Exception) { }
+                    if (isZerg)
+                    {
+                        pioneerFullTitle = "<color=#b388ff>" + pioneerFullTitle + "</color>";
+                        pioneerHistoryTitle = "<color=#b388ff>" + pioneerHistoryTitle + "</color>";
+                    }
+
+                    DSNotificationManager.NotifyInfo(pioneerFullTitle);
                     DSEventManager.RecordEvent(
                         DSEventType.Breakthrough,
-                        DSEventTexts.GetPioneerHistoryTitle(TitleSuffixManager.ExtractBaseName(actor.getName()), nextTier),
-                        DSEventTexts.GetPioneerHistoryDesc(TitleSuffixManager.ExtractBaseName(actor.getName()), nextTier, tierName),
+                        pioneerHistoryTitle,
+                        pioneerHistoryDesc,
                         Code.Realm.TitleSuffixManager.GetBaseName(actor),
                         ActorDataAccessor.GetData(actor).id, nextTier, actor, true); // suppressNotification：已手动弹过短通知，避免RecordEvent用历史标题补发长中央大字
                     // 播放突破音乐（如果安装了God's Gramophone模组）
@@ -1722,12 +1734,24 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                     else if (isFirst)
                     {
                         // 先驱突破
-                        DSNotificationManager.NotifyInfo(
-                            DSEventTexts.GetPioneerFullTitle(actorName, nextTier));
+                        string pioneerFullTitle = DSEventTexts.GetPioneerFullTitle(actorName, nextTier);
+                        string pioneerHistoryTitle = DSEventTexts.GetPioneerHistoryTitle(actorName, nextTier);
+                        string pioneerHistoryDesc = DSEventTexts.GetPioneerHistoryDesc(actorName, nextTier, tierName);
+
+                        // v0.39.x：虫族单位突破 → 紫色字体（虫族主题色）
+                        bool isZerg = false;
+                        try { isZerg = Code.Compat.ZergCompat.IsZerg(actor); } catch (System.Exception) { }
+                        if (isZerg)
+                        {
+                            pioneerFullTitle = "<color=#b388ff>" + pioneerFullTitle + "</color>";
+                            pioneerHistoryTitle = "<color=#b388ff>" + pioneerHistoryTitle + "</color>";
+                        }
+
+                        DSNotificationManager.NotifyInfo(pioneerFullTitle);
                         DSEventManager.RecordEvent(
                             DSEventType.Breakthrough,
-                            DSEventTexts.GetPioneerHistoryTitle(actorName, nextTier),
-                            DSEventTexts.GetPioneerHistoryDesc(actorName, nextTier, tierName),
+                            pioneerHistoryTitle,
+                            pioneerHistoryDesc,
                             Code.Realm.TitleSuffixManager.GetBaseName(actor),
                             ActorDataAccessor.GetData(actor).id, nextTier, actor, true);
                     }
