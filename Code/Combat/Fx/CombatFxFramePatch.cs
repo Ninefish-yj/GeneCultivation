@@ -54,8 +54,11 @@ namespace Code.Combat.Fx
                 float dt = Skipped || World.world == null || World.world.isPaused()
                     ? 0f
                     : Mathf.Min(elapsed, 0.05f) * CombatFxCinema.Rate;
-                CombatFxCore.Update(dt, CombatFxCinema.Dt);
-                CombatFxDirector.Tick();
+                // v0.41.0：拆开 try/catch，单个子系统抛异常（如 Collection was modified）不再中断整帧
+                try { CombatFxCore.Update(dt, CombatFxCinema.Dt); }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] core: " + e.Message); }
+                try { CombatFxDirector.Tick(); }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] tick: " + e.Message); }
                 // v0.28.93：碰撞分离 / 交手节奏 / 常驻法阵自愈，都挂在这里驱动（此前调用链缺失）
                 try { Code.Combat.CombatBalance.StepSkirmish(dt); } catch (System.Exception) { }
                 try { Code.Combat.CombatBalance.StepSeparation(UnityEngine.Time.realtimeSinceStartup); } catch (System.Exception) { }

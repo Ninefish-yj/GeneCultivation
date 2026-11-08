@@ -43,6 +43,16 @@ namespace Code.Combat
                 float damage = pDamage;
                 Actor from = pAttacker as Actor;
 
+                // v0.41.0：自伤拦截——释放者不该被自己的技能命中（击晕/击飞/掉血）。
+                // 正常伤害链里 attacker 与 victim 不会相同；出现相同只可能是 AOE/状态/反射把施法者自己算进去了，
+                // 这里统一掐掉并留一条日志便于定位具体技能。
+                if (from != null && from == __instance)
+                {
+                    Code.Core.DSDebug.Verbose($"[自伤拦截] {__instance.getName()} 被自己的效果命中，已置零");
+                    pDamage = 0f;
+                    return;
+                }
+
                 // v0.26.116：11 阶+ 免疫"无来源环境伤害"（溺水/岩浆/燃烧）——原版这些伤害的 attacker 为 null
                 if (from == null && Code.Realm.HighTierFlight.ImmuneToEnvironment(__instance))
                 {

@@ -116,7 +116,7 @@ namespace Code.Combat.Fx
                 if (frameW <= 0f) frameW = 128f;
                 float px = 1f / frameW;
                 float scale = AbilityFx.UnitScale(actor);
-                Color tint = AbilityFx.DeriveTint(def);
+                Color tint = AbilityFx.DeriveTint(def, actor);
                 var pos = actor.current_position;
 
                 // 1) v0.35.0：删除全身浮光膜（循环帧动画会一直闪，语义不明）

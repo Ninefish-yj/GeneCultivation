@@ -291,9 +291,13 @@ namespace Code.Combat.Fx
 
         /// <summary>超能专属派生色：基准标签色 + 超能 id 稳定哈希（色相 ±12°、明度 ±0.08）。
         /// 233 个超能各自稳定可辨识；同标签下不同超能互不撞色；不破坏标签大众认知。</summary>
-        internal static Color DeriveTint(PrototypeDef def)
+        internal static Color DeriveTint(PrototypeDef def, Actor actor = null)
         {
-            Color c = TagBaseColor(def.MainTag);
+            // v0.40.9：优先跟随单位元素色（异能小类→14 系），标签色只作兜底。
+            // 否则 Burn/Plasma 这类标签会把所有命中都染成橙红，看起来人人都是余烬。
+            Color c = actor != null
+                ? Code.Combat.Fx.ElementTraceFx.ColorFor(actor, TagBaseColor(def.MainTag))
+                : TagBaseColor(def.MainTag);
             if (def == null || string.IsNullOrEmpty(def.Id)) return c;
             unchecked
             {
@@ -364,7 +368,7 @@ namespace Code.Combat.Fx
             int fxTier = Code.Data.CultivationData.GetRealmTier(self);
             float rangeScale = Mathf.Clamp(1f + (fxTier - 1) * 0.06f, 1f, 1.8f);
             float scaleArea = scale * rangeScale;
-            Color tint = DeriveTint(def);   // v0.18.92 超能专属派生色（基准标签色×超能id哈希）
+            Color tint = DeriveTint(def, self);   // v0.18.92 超能专属派生色（基准标签色×超能id哈希）
 
             // v0.27.17 海水蒸发（用户反馈"你怎么不会蒸发海水"）：命中水面（液体地块）时附加蒸发演出
             // ——蒸汽腾起 + 白雾环 + 水面白化沸腾，程序化图元零素材成本
