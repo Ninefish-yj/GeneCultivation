@@ -1,8 +1,11 @@
 // ============================================================
 // 主动技能按钮栏 HUD（v0.39.10）
-// 选中单位时弹出技能按钮栏，点击释放大招
+// 有可用单位时弹出技能按钮栏，点击释放大招
 // v0.39.21：按钮栏定位跟"被操控单位"（ControllableUnit）走；
 //           没有操控单位时退回当前选中单位
+// v0.39.22：归属单位统一由 GetSubject() 解析（操控单位优先），
+//           选中非 Actor 时不再整条栏消失；8 个按钮改横排，
+//           右侧放不下自动翻到单位左侧，不再被屏幕底边 clamp 拉起
 // ============================================================
 
 using System.Collections.Generic;
@@ -29,23 +32,23 @@ namespace Code.Realm.ActiveSkills
         {
             try
             {
-                // 获取当前选中的单位
-                var selected = SelectedObjects.getSelectedNanoObject() as Actor;
-                if (selected == null || !selected.isAlive())
+                // 归属单位：被操控单位优先，其次选中单位（选中非 Actor 时也能常显）
+                var subject = GetSubject();
+                if (subject == null)
                 {
                     _pendingSkill = null;
                     return;
                 }
 
                 // 获取已解锁技能
-                var unlocked = ActiveSkillRegistry.GetUnlockedSkills(selected);
+                var unlocked = ActiveSkillRegistry.GetUnlockedSkills(subject);
                 if (unlocked.Count == 0)
                 {
                     _pendingSkill = null;
                     return;
                 }
 
-                DrawSkillBar(unlocked, selected, GetAnchorActor(selected));
+                DrawSkillBar(unlocked, subject);
                 DrawTargetSelectionHint();
             }
             catch (System.Exception e)
@@ -55,10 +58,11 @@ namespace Code.Realm.ActiveSkills
         }
 
         /// <summary>
-        /// 按钮栏的定位锚点：优先"被操控单位"（摇杆操控的那个），
-        /// 没有操控单位时才用当前选中单位。
+        /// 技能栏归属单位：优先"被操控单位"（摇杆操控的那个），
+        /// 没有操控单位时才用当前选中单位；两者都不可用返回 null。
+        /// 选中树/石头等非 Actor 时不影响已操控单位的技能栏。
         /// </summary>
-        private static Actor GetAnchorActor(Actor selected)
+        private static Actor GetSubject()
         {
             if (ControllableUnit.isControllingUnit())
             {
@@ -68,35 +72,49 @@ namespace Code.Realm.ActiveSkills
                     return controlled;
                 }
             }
-            return selected;
+
+            var selected = SelectedObjects.getSelectedNanoObject() as Actor;
+            if (selected != null && selected.isAlive())
+            {
+                return selected;
+            }
+            return null;
         }
 
-        /// <summary>画技能按钮栏（caster 决定技能数据，anchor 决定画在哪）</summary>
-        private static void DrawSkillBar(List<ActiveSkillType> skills, Actor caster, Actor anchor)
+        /// <summary>画技能按钮栏（subject 决定技能数据，也决定画在哪）</summary>
+        private static void DrawSkillBar(List<ActiveSkillType> skills, Actor subject)
         {
-            // 把锚点单位的世界坐标转成屏幕坐标（Actor 没有 x/y，用 current_position）
-            Vector3 worldPos = new Vector3(anchor.current_position.x, anchor.current_position.y, 0f);
+            // 把归属单位的世界坐标转成屏幕坐标（Actor 没有 x/y，用 current_position）
+            Vector3 worldPos = new Vector3(subject.current_position.x, subject.current_position.y, 0f);
             Vector3 screenPos = World.world.camera.WorldToScreenPoint(worldPos);
+
+            // 横排一整条：n 个按钮 + (n-1) 个间隔
+            int count = skills.Count;
+            float barWidth = count * BTN_SIZE + Mathf.Max(0, count - 1) * BTN_GAP;
 
             // OnGUI 坐标系是左上角 (0,0)，Unity 屏幕坐标系是左下角 (0,0)，需要翻转 Y
             float guiX = screenPos.x + OFFSET_X;
             float guiY = Screen.height - screenPos.y + OFFSET_Y;
 
-            // 防止按钮栏超出屏幕
-            guiX = Mathf.Clamp(guiX, 10f, Screen.width - BTN_SIZE - 10f);
-            guiY = Mathf.Clamp(guiY, 10f, Screen.height - skills.Count * (BTN_SIZE + BTN_GAP) - 100f);
+            // 右边放不下就翻到单位左侧，再统一夹进屏幕内
+            if (guiX + barWidth > Screen.width - 10f)
+            {
+                guiX = screenPos.x - barWidth - OFFSET_X;
+            }
+            guiX = Mathf.Clamp(guiX, 10f, Mathf.Max(10f, Screen.width - barWidth - 10f));
+            guiY = Mathf.Clamp(guiY, 10f, Mathf.Max(10f, Screen.height - BTN_SIZE - 10f));
 
-            for (int i = 0; i < skills.Count; i++)
+            for (int i = 0; i < count; i++)
             {
                 var type = skills[i];
                 var def = ActiveSkillRegistry.Get(type);
                 if (def == null) continue;
 
-                Rect btnRect = new Rect(guiX, guiY + i * (BTN_SIZE + BTN_GAP), BTN_SIZE, BTN_SIZE);
+                Rect btnRect = new Rect(guiX + i * (BTN_SIZE + BTN_GAP), guiY, BTN_SIZE, BTN_SIZE);
 
                 // 检查是否可用
-                bool canCast = ActiveSkillManager.CanCast(caster, type);
-                float cdRemaining = ActiveSkillManager.GetCooldownRemaining(caster, type);
+                bool canCast = ActiveSkillManager.CanCast(subject, type);
+                float cdRemaining = ActiveSkillManager.GetCooldownRemaining(subject, type);
                 bool onCooldown = cdRemaining > 0f;
 
                 // 用原版 button 样式（金色边框+图标背景）
@@ -169,10 +187,10 @@ namespace Code.Realm.ActiveSkills
             bool isSelfBuff = type == ActiveSkillType.BloodBerserk || type == ActiveSkillType.ShadowClone;
             if (isSelfBuff)
             {
-                var selected = SelectedObjects.getSelectedNanoObject() as Actor;
-                if (selected != null)
+                var subject = GetSubject();
+                if (subject != null)
                 {
-                    ActiveSkillManager.Cast(selected, type, null);
+                    ActiveSkillManager.Cast(subject, type, null);
                 }
                 return;
             }
@@ -194,7 +212,7 @@ namespace Code.Realm.ActiveSkills
             if (_pendingSkill == null) return;
             if (clickedActor == null) return;
 
-            var caster = SelectedObjects.getSelectedNanoObject() as Actor;
+            var caster = GetSubject();
             if (caster == null) return;
 
             // 释放技能
