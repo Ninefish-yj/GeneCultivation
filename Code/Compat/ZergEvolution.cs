@@ -209,16 +209,17 @@ namespace Code.Compat
 
                     // v0.28.56：只有第一只进化播报，其余静默（避免全局刷屏）
                     if (ZergCompat.TryConsumeFirstAnnounce())
+                    {
                         Code.Core.DSNotificationManager.NotifyInfo(evoMsg, "#b388ff");   // v0.40.8：虫族=紫色
+                        // v0.41.1：历史记录也只有第一只才记（和通知一致，避免历史里一堆虫族进化条目）
+                        Code.Core.DSEventManager.RecordEvent(
+                            Code.Core.DSEventType.Evolution,
+                            evoMsg,
+                            "虫族进化：" + target.id,
+                            pActor.getName(), pActor.getID(), pTier, pActor, true);
+                    }
                     else
                         Code.Core.DSDebug.Verbose("[虫族适配] " + (keepName ?? "?") + " → " + target.id + "（" + pTier + " 阶，静默）");
-
-                    // v0.40.8：进化写入历史记录（原来只弹提示、历史里完全没有这条）
-                    Code.Core.DSEventManager.RecordEvent(
-                        Code.Core.DSEventType.Evolution,
-                        evoMsg,
-                        "虫族进化：" + target.id,
-                        pActor.getName(), pActor.getID(), pTier, pActor, true);
                 }
                 catch (System.Exception) { }
                 return true;
