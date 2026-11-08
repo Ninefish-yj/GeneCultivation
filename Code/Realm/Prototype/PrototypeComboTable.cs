@@ -1,0 +1,325 @@
+// ============================================================
+// 文件: Code/Realm/Prototype/PrototypeComboTable.cs
+// 职责: 超能标签"组合联动"——MainTag + SubTag 命中特定配对时，
+//       在各自独立生效之外再额外触发一次化学反应（不再是两个标签各打各的）
+// 结构: 静态字典 (PrototypeTag, PrototypeTag) → ComboEffect，查表 O(1)
+// 接入: PrototypeEffectEngine.OnAttack / OnDefend 末尾各一行
+// ============================================================
+
+using System.Collections.Generic;
+using UnityEngine;
+using Code.Core;
+
+namespace Code.Realm.Prototype
+{
+    public static partial class PrototypeEffectEngine
+    {
+        /// <summary>组合效果定义（数据 + 一份真实机制）</summary>
+        public sealed class ComboEffect
+        {
+            public string Id;          // 组合 id（日志/调试用）
+            public string NameZh;      // 组合名（"燃烧传染"）
+            public string DescZh;      // 机制说明
+            public ComboHandler OnAttack;    // 攻击侧联动（可为 null）
+            public DefendComboHandler OnDefend;  // 防守侧联动（可为 null）
+        }
+
+        public delegate void ComboHandler(Actor attacker, Actor target, PrototypeDef proto, ref float damage);
+        public delegate void DefendComboHandler(Actor defender, Actor attacker, PrototypeDef proto, ref float damage);
+
+        // 组合表：键为无序对，查表时正反各试一次
+        private static readonly Dictionary<(PrototypeTag, PrototypeTag), ComboEffect> _combos = BuildComboTable();
+
+        // ---- 联动数值（集中在这里，方便调平衡）----
+        private const float COMBO_SPREAD_RADIUS = CHAIN_RADIUS;   // 传染半径沿用溅射半径
+        private const float COMBO_SPREAD_CHANCE = 0.5f;          // 传染是"每次命中掷一次骰"
+        private const int COMBO_SPREAD_MAX_TARGETS = 6;          // 传染目标上限（防全图蔓延）
+        private const float COMBO_BURN_SPREAD_DURATION = 5f;
+        private const float COMBO_FROST_SPREAD_DURATION = 4f;
+        private const float COMBO_CHILL_DURATION = 3f;
+        private const float COMBO_BERSERK_LIFESTEAL_BONUS = 0.15f;
+        private const float COMBO_STUN_CRIT_MULT = 1.6f;
+        private const float COMBO_POISON_LIFESTEAL = 0.10f;
+        private const float COMBO_CHAIN_RADIUS_SCALE = 1.8f;
+        private const float COMBO_EXECUTE_HP_THRESHOLD = 0.35f;
+        private const float COMBO_SHIELD_REGEN_RATE = 0.12f;
+        private const float COMBO_SHADOW_STEP_CHANCE = 0.22f;
+
+        // ============================================================
+        // 表构建
+        // ============================================================
+
+        private static Dictionary<(PrototypeTag, PrototypeTag), ComboEffect> BuildComboTable()
+        {
+            var t = new Dictionary<(PrototypeTag, PrototypeTag), ComboEffect>();
+
+            Add(t, PrototypeTag.Burn, PrototypeTag.Chain, new ComboEffect
+            {
+                Id = "burn_chain",
+                NameZh = "燃烧传染",
+                DescZh = "溅射半径内的敌人也会被点燃",
+                OnAttack = ComboBurnChain
+            });
+
+            Add(t, PrototypeTag.Frost, PrototypeTag.Chain, new ComboEffect
+            {
+                Id = "frost_chain",
+                NameZh = "冰霜传染",
+                DescZh = "溅射半径内的敌人也会被冻结",
+                OnAttack = ComboFrostChain
+            });
+
+            Add(t, PrototypeTag.Burn, PrototypeTag.Slow, new ComboEffect
+            {
+                Id = "burn_slow",
+                NameZh = "灼烧减速",
+                DescZh = "灼烧同时强制附加减速（不吃概率）",
+                OnAttack = ComboBurnSlow
+            });
+
+            Add(t, PrototypeTag.Lifesteal, PrototypeTag.Berserk, new ComboEffect
+            {
+                Id = "lifesteal_berserk",
+                NameZh = "狂暴吸血",
+                DescZh = "狂暴下额外吸取本次伤害的 15%",
+                OnAttack = ComboLifestealBerserk
+            });
+
+            Add(t, PrototypeTag.Stun, PrototypeTag.Crit, new ComboEffect
+            {
+                Id = "stun_crit",
+                NameZh = "眩晕暴击",
+                DescZh = "对已眩晕目标伤害 ×1.6",
+                OnAttack = ComboStunCrit
+            });
+
+            Add(t, PrototypeTag.Poison, PrototypeTag.Lifesteal, new ComboEffect
+            {
+                Id = "poison_lifesteal",
+                NameZh = "毒血汲取",
+                DescZh = "目标中毒时额外吸取 10% 伤害",
+                OnAttack = ComboPoisonLifesteal
+            });
+
+            Add(t, PrototypeTag.Chain, PrototypeTag.MultiShot, new ComboEffect
+            {
+                Id = "chain_multishot",
+                NameZh = "多重溅射",
+                DescZh = "溅射半径 ×1.8",
+                OnAttack = ComboChainMultiShot
+            });
+
+            Add(t, PrototypeTag.Execute, PrototypeTag.Weakness, new ComboEffect
+            {
+                Id = "execute_weakness",
+                NameZh = "斩杀虚弱",
+                DescZh = "虚弱目标的斩杀线从 15% 提升到 35%",
+                OnAttack = ComboExecuteWeakness
+            });
+
+            Add(t, PrototypeTag.Shield, PrototypeTag.Regeneration, new ComboEffect
+            {
+                Id = "shield_regen",
+                NameZh = "护盾再生",
+                DescZh = "护盾状态下把 12% 来袭伤害转成回血",
+                OnDefend = ComboShieldRegen
+            });
+
+            Add(t, PrototypeTag.Dodge, PrototypeTag.Invisibility, new ComboEffect
+            {
+                Id = "shadow_step",
+                NameZh = "影遁",
+                DescZh = "闪避 + 隐身叠成一次额外 22% 完全免伤",
+                OnDefend = ComboShadowStep
+            });
+
+            return t;
+        }
+
+        private static void Add(Dictionary<(PrototypeTag, PrototypeTag), ComboEffect> table,
+            PrototypeTag a, PrototypeTag b, ComboEffect eff)
+        {
+            table[(a, b)] = eff;
+        }
+
+        /// <summary>查表（正反两种写法都认）</summary>
+        public static bool TryGetCombo(PrototypeTag main, PrototypeTag sub, out ComboEffect effect)
+        {
+            effect = null;
+            if (_combos.Count == 0) return false;
+            if (_combos.TryGetValue((main, sub), out effect)) return true;
+            if (_combos.TryGetValue((sub, main), out effect)) return true;
+            return false;
+        }
+
+        // ============================================================
+        // 接入点
+        // ============================================================
+
+        /// <summary>攻击侧联动（OnAttack 末尾调用）</summary>
+        private static void TryTriggerAttackCombo(Actor attacker, Actor target, PrototypeDef proto, ref float damage)
+        {
+            if (proto == null) return;
+            ComboEffect combo;
+            if (!TryGetCombo(proto.MainTag, proto.SubTag, out combo)) return;
+            if (combo == null || combo.OnAttack == null) return;
+
+            try
+            {
+                combo.OnAttack(attacker, target, proto, ref damage);
+                DSDebug.Verbose("[组合] " + attacker.getName() + " 触发「" + combo.NameZh + "」→ " + target.getName());
+            }
+            catch (System.Exception e)
+            {
+                DSDebug.Verbose("[GeneCultivation] 组合联动异常 " + combo.Id + ": " + e.Message);
+            }
+        }
+
+        /// <summary>防守侧联动（OnDefend 末尾调用）</summary>
+        private static void TryTriggerDefendCombo(Actor defender, Actor attacker, PrototypeDef proto, ref float damage)
+        {
+            if (proto == null) return;
+            ComboEffect combo;
+            if (!TryGetCombo(proto.MainTag, proto.SubTag, out combo)) return;
+            if (combo == null || combo.OnDefend == null) return;
+
+            try
+            {
+                combo.OnDefend(defender, attacker, proto, ref damage);
+                DSDebug.Verbose("[组合] " + defender.getName() + " 触发「" + combo.NameZh + "」");
+            }
+            catch (System.Exception e)
+            {
+                DSDebug.Verbose("[GeneCultivation] 组合联动异常 " + combo.Id + ": " + e.Message);
+            }
+        }
+
+        // ============================================================
+        // 10 组联动机制
+        // ============================================================
+
+        /// <summary>燃烧传染：溅射半径内敌人一并点燃（每击 50% 掷骰）</summary>
+        private static void ComboBurnChain(Actor atk, Actor tgt, PrototypeDef proto, ref float dmg)
+        {
+            if (UnityEngine.Random.value >= COMBO_SPREAD_CHANCE) return;
+            SpreadStatusToEnemies(atk, tgt.current_position, "burning", COMBO_BURN_SPREAD_DURATION);
+        }
+
+        /// <summary>冰霜传染：溅射半径内敌人一并冻结（每击 50% 掷骰）</summary>
+        private static void ComboFrostChain(Actor atk, Actor tgt, PrototypeDef proto, ref float dmg)
+        {
+            if (UnityEngine.Random.value >= COMBO_SPREAD_CHANCE) return;
+            SpreadStatusToEnemies(atk, tgt.current_position, "frozen", COMBO_FROST_SPREAD_DURATION);
+        }
+
+        /// <summary>灼烧减速：灼烧同时强制减速（不吃概率，组合才有意义）</summary>
+        private static void ComboBurnSlow(Actor atk, Actor tgt, PrototypeDef proto, ref float dmg)
+        {
+            ForceStatus(tgt, "frozen", COMBO_CHILL_DURATION);
+        }
+
+        /// <summary>狂暴吸血：狂暴状态下额外按伤害比例吸血（确定性，不掷骰）</summary>
+        private static void ComboLifestealBerserk(Actor atk, Actor tgt, PrototypeDef proto, ref float dmg)
+        {
+            float heal = dmg * COMBO_BERSERK_LIFESTEAL_BONUS;
+            if (heal >= 1f) TryHeal(atk, heal);
+        }
+
+        /// <summary>眩晕暴击：对已眩晕目标，本次伤害放大</summary>
+        private static void ComboStunCrit(Actor atk, Actor tgt, PrototypeDef proto, ref float dmg)
+        {
+            if (HasStatus(tgt, "stunned")) dmg *= COMBO_STUN_CRIT_MULT;
+        }
+
+        /// <summary>毒血汲取：目标中毒时按伤害比例回血</summary>
+        private static void ComboPoisonLifesteal(Actor atk, Actor tgt, PrototypeDef proto, ref float dmg)
+        {
+            if (!HasStatus(tgt, "poisoned")) return;
+            float heal = dmg * COMBO_POISON_LIFESTEAL;
+            if (heal >= 1f) TryHeal(atk, heal);
+        }
+
+        /// <summary>多重溅射：溅射半径放大</summary>
+        private static void ComboChainMultiShot(Actor atk, Actor tgt, PrototypeDef proto, ref float dmg)
+        {
+            var def = PrototypeTags.Get(PrototypeTag.Chain);
+            float ratio = def != null ? def.Strength : 0.3f;
+            TryChainSplash(atk, tgt, dmg, ratio, COMBO_CHAIN_RADIUS_SCALE);
+        }
+
+        /// <summary>斩杀虚弱：虚弱目标斩杀线提高</summary>
+        private static void ComboExecuteWeakness(Actor atk, Actor tgt, PrototypeDef proto, ref float dmg)
+        {
+            if (!HasStatus(tgt, "weakened")) return;
+            TryExecute(atk, tgt, PrototypeTag.Execute, dmg, COMBO_EXECUTE_HP_THRESHOLD);
+        }
+
+        /// <summary>护盾再生：护盾在身时，把一部分来袭伤害转成回血</summary>
+        private static void ComboShieldRegen(Actor def, Actor atk, PrototypeDef proto, ref float dmg)
+        {
+            if (def == null || !HasStatus(def, "shield")) return;
+            float heal = dmg * COMBO_SHIELD_REGEN_RATE;
+            if (heal >= 1f) TryHeal(def, heal);
+        }
+
+        /// <summary>影遁：闪避 + 隐身 = 额外一次完全免伤判定</summary>
+        private static void ComboShadowStep(Actor def, Actor atk, PrototypeDef proto, ref float dmg)
+        {
+            if (def == null) return;
+            if (UnityEngine.Random.value >= COMBO_SHADOW_STEP_CHANCE) return;
+            dmg = 0f;
+            try { PrototypeFx.PlayDefendFx(def, PrototypeTag.Invisibility); } catch (System.Exception) { }
+        }
+
+        // ============================================================
+        // 小工具
+        // ============================================================
+
+        private static bool HasStatus(Actor actor, string statusId)
+        {
+            try { return actor != null && actor.hasStatus(statusId); }
+            catch (System.Exception) { return false; }
+        }
+
+        /// <summary>强制附加状态（组合效果不走概率，保证"组合真的不一样"）</summary>
+        private static void ForceStatus(Actor target, string statusId, float duration)
+        {
+            if (target == null || string.IsNullOrEmpty(statusId)) return;
+            try
+            {
+                DSStatusManager.SafeAddStatusEffect(target, statusId, duration);
+                Code.Combat.Fx.CombatStatusFx.Attach(target, statusId, duration);
+            }
+            catch (System.Exception) { }
+        }
+
+        /// <summary>把状态传染给半径内的敌方单位（同 Chain 的敌我判定口径）</summary>
+        private static void SpreadStatusToEnemies(Actor attacker, Vector2 center, string statusId, float duration)
+        {
+            if (attacker == null || World.world == null || World.world.units == null) return;
+            var units = World.world.units.getSimpleList();
+            if (units == null) return;
+
+            int affected = 0;
+            for (int i = 0; i < units.Count; i++)
+            {
+                if (affected >= COMBO_SPREAD_MAX_TARGETS) break;
+                Actor other = units[i];
+                if (other == null || !other.isAlive()) continue;
+                if (other == attacker) continue;
+                if (!IsHostile(attacker, other)) continue;
+                if (Toolbox.DistVec2Float(center, other.current_position) > COMBO_SPREAD_RADIUS) continue;
+                ForceStatus(other, statusId, duration);
+                affected++;
+            }
+        }
+
+        private static bool IsHostile(Actor a, Actor b)
+        {
+            if (a == null || b == null) return false;
+            if (a == b) return false;
+            if (a.kingdom != null && b.kingdom != null) return a.kingdom.isEnemy(b.kingdom);
+            return true;   // 野生/无王国：与溅射口径一致，视为敌对
+        }
+    }
+}

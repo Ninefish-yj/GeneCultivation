@@ -15,7 +15,7 @@ using Code.Data;
 
 namespace Code.Realm.Prototype
 {
-    public static class PrototypeEffectEngine
+    public static partial class PrototypeEffectEngine
     {
         // Chain 溅射防递归：同一攻击者的溅射伤害不再触发标签（防无限递归/爆炸扩散）
         private static readonly HashSet<long> _chainProcessing = new HashSet<long>();
@@ -47,6 +47,8 @@ namespace Code.Realm.Prototype
                 // 主标签与副标签都触发（主标签概率更高）
                 TryApplyAttackTag(attacker, target, proto.MainTag, ref damage, 1.0f);
                 TryApplyAttackTag(attacker, target, proto.SubTag, ref damage, 0.6f);
+                // v0.40.0：标签组合联动（MainTag+SubTag 命中联动表 → 额外化学反应）
+                TryTriggerAttackCombo(attacker, target, proto, ref damage);
             }
             catch (System.Exception dsEx)
             {
@@ -182,6 +184,8 @@ namespace Code.Realm.Prototype
                         }
                     }
                 }
+                // v0.40.0：防守侧标签组合联动（护盾再生 / 影遁）
+                TryTriggerDefendCombo(defender, attacker, proto, ref damage);
             }
             catch (System.Exception dsEx)
             {
@@ -420,7 +424,7 @@ namespace Code.Realm.Prototype
         /// 防递归：溅射伤害通过 getHit 会再次进入 AbilityStatusPatch → OnAttack，
         /// 故以攻击者 id 标记本轮溅射中，避免无限递归与标签重复触发。
         /// </summary>
-        private static void TryChainSplash(Actor attacker, Actor target, float baseDamage, float ratio)
+        private static void TryChainSplash(Actor attacker, Actor target, float baseDamage, float ratio, float radiusScale = 1f)
         {
             if (attacker == null || target == null) return;
             long attackerId = attacker.getID();
@@ -452,7 +456,7 @@ namespace Code.Realm.Prototype
                         hostile = true;   // 野生/无王国单位视为敌对（溅射波及中立）
                     if (!hostile) continue;
                     float dist = Toolbox.DistVec2Float(center, other.current_position);
-                    if (dist <= CHAIN_RADIUS)
+                    if (dist <= CHAIN_RADIUS * radiusScale)
                     {
                         try
                         {
@@ -474,15 +478,15 @@ namespace Code.Realm.Prototype
             }
         }
 
-        /// <summary>致死：目标生命低于 15% 时概率直接斩杀（v0.18.24）</summary>
-        private static void TryExecute(Actor attacker, Actor target, PrototypeTag tag, float damage)
+        /// <summary>致死：目标生命低于阈值时概率直接斩杀（v0.18.24；阈值可由组合联动放宽）</summary>
+        private static void TryExecute(Actor attacker, Actor target, PrototypeTag tag, float damage, float hpThreshold = 0.15f)
         {
             if (attacker == null || target == null || !target.isAlive()) return;
             try
             {
                 float maxHp = target.getMaxHealth();
                 float curHp = target.getHealth();
-                if (maxHp <= 0f || curHp / maxHp >= 0.15f) return;   // 仅对重伤目标
+                if (maxHp <= 0f || curHp / maxHp >= hpThreshold) return;   // 仅对重伤目标
                 var def = PrototypeTags.Get(tag);
                 if (def == null) return;
                 float chance = Mathf.Min(def.MaxChance, def.BaseChance + GeneAffinityBridge.GetTagAffinity(attacker, tag) * 0.02f);
