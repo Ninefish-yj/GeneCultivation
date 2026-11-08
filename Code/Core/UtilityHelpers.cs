@@ -59,14 +59,56 @@ namespace Code.Data
             Code.Core.DSDebug.Verbose("[GeneCultivation] ActorDataAccessor 反射模式 data=" + (_dataField != null) + " stats=" + (_statsField != null));
         }
 
-        /// <summary>获取 Actor 的 data 字段（反射）</summary>
+        // ---- v0.39.37：ActorData 引用缓存 ----
+        // 反射 getter 每次 ~100ns 级，全模组 thousands/s；而 actor.data 这个**引用**几乎不变
+        // （只在召唤初始化时被 SetData 换掉），所以缓存引用本身是安全的：
+        // 缓存的是对象引用，里面的 custom_data_* 内容仍是实时的。
+        private sealed class DataCacheEntry
+        {
+            public ActorData Data;
+            public float Expire;
+        }
+
+        private const float DATA_CACHE_TTL = 1f;
+        private const int DATA_CACHE_PRUNE_AT = 512;
+
+        private static readonly System.Collections.Generic.Dictionary<Actor, DataCacheEntry> _dataCache =
+            new System.Collections.Generic.Dictionary<Actor, DataCacheEntry>();
+        private static readonly System.Collections.Generic.List<Actor> _dataPruneBuf =
+            new System.Collections.Generic.List<Actor>();
+
+        /// <summary>获取 Actor 的 data 字段（反射 + 按单位缓存 1 秒）</summary>
         public static ActorData GetData(Actor actor)
         {
             if (actor == null) return null;
             EnsureResolved();
             if (_dataField == null) return null;
-            try { return _dataField.GetValue(actor) as ActorData; }
-            catch { return null; }
+
+            float now = Time.unscaledTime;
+            DataCacheEntry e;
+            if (_dataCache.TryGetValue(actor, out e) && now < e.Expire) return e.Data;
+
+            ActorData data = null;
+            try { data = _dataField.GetValue(actor) as ActorData; }
+            catch { }
+
+            _dataCache[actor] = new DataCacheEntry { Data = data, Expire = now + DATA_CACHE_TTL };
+            if (_dataCache.Count > DATA_CACHE_PRUNE_AT) PruneDataCache(now);
+            return data;
+        }
+
+        /// <summary>清理已销毁单位/过期条目；异常膨胀时整体丢弃</summary>
+        private static void PruneDataCache(float now)
+        {
+            _dataPruneBuf.Clear();
+            foreach (var kv in _dataCache)
+            {
+                if (kv.Key == null || now >= kv.Value.Expire) _dataPruneBuf.Add(kv.Key);
+            }
+            for (int i = 0; i < _dataPruneBuf.Count; i++) _dataCache.Remove(_dataPruneBuf[i]);
+            _dataPruneBuf.Clear();
+
+            if (_dataCache.Count > DATA_CACHE_PRUNE_AT * 2) _dataCache.Clear();
         }
 
         /// <summary>获取 Actor 的 stats 字段（反射）</summary>
@@ -79,13 +121,17 @@ namespace Code.Data
             catch { return null; }
         }
 
-        /// <summary>设置 Actor 的 data 字段（反射，用于召唤单位初始化）</summary>
+        /// <summary>设置 Actor 的 data 字段（反射，用于召唤单位初始化）；写后失效缓存</summary>
         public static void SetData(Actor actor, ActorData data)
         {
             if (actor == null) return;
             EnsureResolved();
             if (_dataField == null) return;
-            try { _dataField.SetValue(actor, data); }
+            try
+            {
+                _dataField.SetValue(actor, data);
+                _dataCache.Remove(actor);      // v0.39.37：引用被换掉，缓存必须失效
+            }
             catch { }
         }
     }

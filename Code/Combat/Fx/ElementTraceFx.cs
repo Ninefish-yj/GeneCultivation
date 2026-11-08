@@ -49,9 +49,72 @@ namespace Code.Combat.Fx
             { "storm", "thunder" }, { "machine", "machine" }, { "metal", "metal" }
         };
 
+        // ---- v0.39.37：按单位缓存主导原素 ----
+        // 为什么要缓存：ActorDataAccessor.GetData 是 FieldInfo.GetValue（反射），
+        // 每次 PrimaryElement 都要走一次反射 + 字典 + 标签映射；而命中/地形/场域/取色都会调它。
+        // 缓存 2 秒（超能觉醒/进化变化是低频事件，2 秒的延迟对视觉无感）。
+        private sealed class ElemCacheEntry
+        {
+            public string Element;
+            public Color Color;
+            public bool HasColor;
+            public float Expire;
+        }
+
+        private const float ELEM_CACHE_TTL = 2f;
+        private const int ELEM_CACHE_PRUNE_AT = 256;
+
+        private static readonly Dictionary<Actor, ElemCacheEntry> _elemCache =
+            new Dictionary<Actor, ElemCacheEntry>();
+        private static readonly List<Actor> _pruneBuf = new List<Actor>();
+
         /// <summary>v0.39.36：**主导原素**——先看单位的超能（异能）小类，映射到 14 元素系；
-        /// 没有超能才退回基因原素。多原素的单位仍按出现最多的那一系取。</summary>
+        /// 没有超能才退回基因原素。多原素的单位仍按出现最多的那一系取。v0.39.37：结果按单位缓存 2 秒。</summary>
         public static string PrimaryElement(Actor pActor)
+        {
+            if (pActor == null) return null;
+            return GetCacheEntry(pActor).Element;
+        }
+
+        /// <summary>取缓存条目（过期或未命中则重算并写回）</summary>
+        private static ElemCacheEntry GetCacheEntry(Actor pActor)
+        {
+            float now = Time.unscaledTime;
+            ElemCacheEntry e;
+            if (_elemCache.TryGetValue(pActor, out e) && now < e.Expire) return e;
+
+            e = new ElemCacheEntry { Expire = now + ELEM_CACHE_TTL };
+            e.Element = ComputePrimaryElement(pActor);
+
+            Palette pal;
+            if (!string.IsNullOrEmpty(e.Element) && _palette.TryGetValue(e.Element, out pal))
+            {
+                e.Color = pal.Main;
+                e.HasColor = true;
+            }
+
+            _elemCache[pActor] = e;
+            if (_elemCache.Count > ELEM_CACHE_PRUNE_AT) PruneElemCache(now);
+            return e;
+        }
+
+        /// <summary>清理已销毁单位与过期条目；极端膨胀时整体丢弃</summary>
+        private static void PruneElemCache(float now)
+        {
+            _pruneBuf.Clear();
+            foreach (var kv in _elemCache)
+            {
+                // Unity 已销毁对象的 == null 判定为 true（伪空引用）
+                if (kv.Key == null || now >= kv.Value.Expire) _pruneBuf.Add(kv.Key);
+            }
+            for (int i = 0; i < _pruneBuf.Count; i++) _elemCache.Remove(_pruneBuf[i]);
+            _pruneBuf.Clear();
+
+            if (_elemCache.Count > ELEM_CACHE_PRUNE_AT * 2) _elemCache.Clear();
+        }
+
+        /// <summary>真正的计算路径（不做缓存）</summary>
+        private static string ComputePrimaryElement(Actor pActor)
         {
             try
             {
@@ -175,13 +238,12 @@ namespace Code.Combat.Fx
             return null;
         }
 
-        /// <summary>v0.28.37：演出取色——有原素用原素主色，没有才回退（境界色）</summary>
+        /// <summary>v0.28.37：演出取色——有原素用原素主色，没有才回退（境界色）。v0.39.37：与主导原素共用缓存。</summary>
         public static Color ColorFor(Actor pActor, Color pFallback)
         {
-            string id = PrimaryElement(pActor);   // v0.28.52：与形态同源
-            if (id == null) return pFallback;
-            Palette pal;
-            return _palette.TryGetValue(id, out pal) ? pal.Main : pFallback;
+            if (pActor == null) return pFallback;
+            var e = GetCacheEntry(pActor);
+            return e.HasColor ? e.Color : pFallback;
         }
         /// <summary>单位当前的主色（读原素基因；没有则用中性色）</summary>
         public static Color Primary(Actor pActor)
