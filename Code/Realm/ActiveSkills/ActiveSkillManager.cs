@@ -1,6 +1,7 @@
 // ============================================================
 // 主动技能管理器（v0.39.13）
-// 单一职责：技能冷却计时、能量消耗检查、释放技能效果
+// 单一职责：技能冷却计时、释放技能效果
+// 直接接现有系统：伤害用 getHit，状态用 DSStatusManager
 // ============================================================
 
 using System.Collections.Generic;
@@ -18,7 +19,7 @@ namespace Code.Realm.ActiveSkills
         // custom_data 键：自身增益剩余时间（float）
         private const string KEY_BUFF_PREFIX = "ds_skill_buff_";
 
-        /// <summary>检查技能是否可用（冷却好了 + 能量够）</summary>
+        /// <summary>检查技能是否可用（冷却好了 + 境界够）</summary>
         public static bool CanCast(Actor caster, ActiveSkillType type)
         {
             if (caster == null) return false;
@@ -33,7 +34,7 @@ namespace Code.Realm.ActiveSkills
             float remaining = GetCooldownRemaining(caster, type);
             if (remaining > 0f) return false;
 
-            // 检查能量（暂用境界等级代替，后面接真实能量系统）
+            // 检查境界（8阶以上才能用主动技能）
             int tier = CultivationData.GetRealmTier(caster);
             if (tier < 8) return false;
 
@@ -66,7 +67,7 @@ namespace Code.Realm.ActiveSkills
             // 设冷却
             SetCooldown(caster, type, def.Cooldown);
 
-            // 执行效果（暂留框架，后面接真实伤害/状态 API）
+            // 执行效果
             ExecuteEffect(caster, type, target, def);
 
             return true;
@@ -81,19 +82,89 @@ namespace Code.Realm.ActiveSkills
             data.custom_data_float[key] = Time.time + cooldown;
         }
 
-        /// <summary>执行技能效果（框架版：暂只存 buff 时间戳，后面接真实效果）</summary>
+        /// <summary>执行技能效果（接现有 getHit + DSStatusManager）</summary>
         private static void ExecuteEffect(Actor caster, ActiveSkillType type, Actor target, ActiveSkillDef def)
         {
-            // 自身增益类：存 buff 时间戳
-            if (type == ActiveSkillType.BloodBerserk || type == ActiveSkillType.ShadowClone)
+            switch (type)
             {
-                var data = ActorDataAccessor.GetData(caster);
-                if (data != null && data.custom_data_float != null)
-                {
-                    data.custom_data_float[KEY_BUFF_PREFIX + type] = Time.time + def.Duration;
-                }
+                case ActiveSkillType.FireStorm:
+                    // 烈焰风暴：主目标伤害 + 灼烧状态
+                    if (target != null)
+                    {
+                        float dmg = GetCasterAttack(caster) * def.Power;
+                        target.getHit(dmg, false, AttackType.Other, null, false, false, true);
+                        DSStatusManager.ApplyStatus(target, "burning", 5f);
+                    }
+                    break;
+
+                case ActiveSkillType.IceDomain:
+                    // 寒冰领域：主目标冰冻状态
+                    if (target != null)
+                    {
+                        DSStatusManager.ApplyStatus(target, "frozen", def.Duration);
+                    }
+                    break;
+
+                case ActiveSkillType.ThunderWrath:
+                    // 雷神之怒：主目标伤害 + 眩晕
+                    if (target != null)
+                    {
+                        float dmg = GetCasterAttack(caster) * def.Power;
+                        target.getHit(dmg, false, AttackType.Other, null, false, false, true);
+                        DSStatusManager.ApplyStatus(target, "stunned", 2f);
+                    }
+                    break;
+
+                case ActiveSkillType.DeathSentence:
+                    // 死亡宣判：高伤害
+                    if (target != null)
+                    {
+                        float dmg = GetCasterAttack(caster) * def.Power;
+                        target.getHit(dmg, false, AttackType.Other, null, false, false, true);
+                    }
+                    break;
+
+                case ActiveSkillType.HolyLight:
+                    // 圣光降临：自身回血（暂用 getHit 正数模拟，后面接真实回血 API）
+                    // 暂留空，后面接真实回血
+                    break;
+
+                case ActiveSkillType.TimeStop:
+                    // 时间停止：主目标定身
+                    if (target != null)
+                    {
+                        DSStatusManager.ApplyStatus(target, "stunned", def.Duration);
+                    }
+                    break;
+
+                case ActiveSkillType.BloodBerserk:
+                    // 嗜血狂暴：存 buff 时间戳，后面接属性系统
+                    SaveBuffTimestamp(caster, type, def.Duration);
+                    break;
+
+                case ActiveSkillType.ShadowClone:
+                    // 影分身：存 buff 时间戳，后面接属性系统
+                    SaveBuffTimestamp(caster, type, def.Duration);
+                    break;
             }
-            // 攻击/辅助类：暂留空，后面接真实伤害/状态 API
+        }
+
+        /// <summary>获取施法者攻击力（接现有属性系统）</summary>
+        private static float GetCasterAttack(Actor caster)
+        {
+            // 暂用境界等级估算，后面接真实攻击属性
+            int tier = CultivationData.GetRealmTier(caster);
+            return 100f * Mathf.Pow(2f, tier - 1);
+        }
+
+        /// <summary>存自身增益 buff 时间戳</summary>
+        private static void SaveBuffTimestamp(Actor caster, ActiveSkillType type, float duration)
+        {
+            var data = ActorDataAccessor.GetData(caster);
+            if (data != null && data.custom_data_float != null)
+            {
+                data.custom_data_float[KEY_BUFF_PREFIX + type] = Time.time + duration;
+            }
         }
     }
 }
