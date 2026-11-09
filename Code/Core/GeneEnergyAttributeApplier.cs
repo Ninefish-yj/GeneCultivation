@@ -195,6 +195,28 @@ namespace Code.Core
                     if (geneEn > 0f) stats["mana"] = stats["mana"] * (1f + geneEn);
                 }
                 catch (System.Exception dsEx) { DSDebug.Verbose("[基因能量属性加成器] 基因个体效果应用失败: " + dsEx.Message); }
+
+                // 基因联动数值互转（v0.42.0）：循环转化——
+                // 血量→蓝量、蓝量→盾量、盾量→攻击、攻击→血量
+                // 每一步按基础属性的百分比转化，形成正反馈循环
+                try
+                {
+                    const float conversionRate = 0.15f; // 转化率：15%
+                    float baseHp = stats["health"];
+                    float baseMana = stats["mana"];
+                    float baseArmor = stats["armor"];
+                    float baseDamage = stats["damage"];
+
+                    // 血量 → 蓝量
+                    stats["mana"] += baseHp * conversionRate;
+                    // 蓝量 → 盾量
+                    stats["armor"] += baseMana * conversionRate;
+                    // 盾量 → 攻击
+                    stats["damage"] += baseArmor * conversionRate;
+                    // 攻击 → 血量
+                    stats["health"] += baseDamage * conversionRate;
+                }
+                catch (System.Exception dsEx) { DSDebug.Verbose("[基因能量属性加成器] 基因联动互转失败: " + dsEx.Message); }
             }
             catch (System.Exception e)
             {
