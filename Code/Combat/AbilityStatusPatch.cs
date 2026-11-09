@@ -189,6 +189,9 @@ namespace Code.Combat
                     if (geDamage > 0f) damage *= (1f + geDamage / 30f);
                     float linkageDamage = GeneLinkageSystem.GetTotalDamageBonus(from);
                     if (linkageDamage > 0f) damage *= (1f + linkageDamage);
+                    // v0.43.0: 元素基因联动——主元素系的基因等级越高，伤害越高
+                    float elemSynergy = Code.Realm.Genome.GeneElementSynergy.GetDamageBonus(from);
+                    if (elemSynergy > 0f) damage *= (1f + elemSynergy);
 //                     float buildingDamage = CultivationData.GetBuildingDamageBoost(from);
 //                     if (buildingDamage > 0f) damage *= (1f + buildingDamage);
                     // 神创基因攻击加成：独立百分比乘（不受/30稀释）

@@ -1,0 +1,156 @@
+// ============================================================
+// v0.43.0: 基因元素伤害联动
+//   核心思路：攻击者的主元素 = 他身上最强的本质基因系
+//   这个系的基因等级越高，所有攻击的伤害就越高
+//   → 玩家玩火系 build 就全堆火基因，伤害拉满
+//   → 基因不再是无关痛痒的小补丁，而是build核心
+//
+//   伤害倍率公式：
+//     Ⅰ级基因 → +10% 伤害
+//     Ⅱ级基因 → +25% 伤害
+//     Ⅲ级基因 → +45% 伤害
+//     Ⅳ级基因 → +80% 伤害
+//
+//   缓存：和 ElementTraceFx 一样按单位缓存 2 秒，避免每次命中都遍历基因
+// ============================================================
+
+using System.Collections.Generic;
+using UnityEngine;
+using Code.Data;
+using Code.Combat.Fx;
+
+namespace Code.Realm.Genome
+{
+    public static class GeneElementSynergy
+    {
+        // 元素系 → 伤害加成（按最高基因等级）
+        private static float LevelToDamageBonus(int level)
+        {
+            switch (level)
+            {
+                case 1: return 0.10f;  // +10%
+                case 2: return 0.25f;  // +25%
+                case 3: return 0.45f;  // +45%
+                case 4: return 0.80f;  // +80%
+                default: return 0f;
+            }
+        }
+
+        // 按单位缓存（2秒TTL，和 ElementTraceFx 对齐）
+        private struct CacheEntry
+        {
+            public float Bonus;
+            public float Expire;
+        }
+        private static readonly Dictionary<long, CacheEntry> _cache = new Dictionary<long, CacheEntry>();
+        private const float CACHE_TTL = 2f;
+        private const int PRUNE_AT = 256;
+        private static readonly List<long> _pruneBuf = new List<long>();
+
+        /// <summary>获取攻击者的元素伤害加成（0~0.8）</summary>
+        public static float GetDamageBonus(Actor attacker)
+        {
+            if (attacker == null || !attacker.isAlive()) return 0f;
+
+            long id = attacker.data().id;
+            float now = Time.unscaledTime;
+            CacheEntry e;
+            if (_cache.TryGetValue(id, out e) && now < e.Expire) return e.Bonus;
+
+            e = new CacheEntry { Expire = now + CACHE_TTL, Bonus = ComputeBonus(attacker) };
+            _cache[id] = e;
+
+            if (_cache.Count > PRUNE_AT) Prune(now);
+            return e.Bonus;
+        }
+
+        private static float ComputeBonus(Actor attacker)
+        {
+            try
+            {
+                // 1. 取攻击者的主元素（和命中特效用的同一个）
+                string element = ElementTraceFx.PrimaryElement(attacker);
+                if (string.IsNullOrEmpty(element)) return 0f;
+
+                // 2. 把元素系映射回基因 base id（比如 fire → gene_ess_fire）
+                string baseGeneId = ElementToBaseGene(element);
+                if (baseGeneId == null) return 0f;
+
+                // 3. 查这个基因的最高等级
+                int level = GetHighestGeneLevel(attacker, baseGeneId);
+                if (level <= 0) return 0f;
+
+                return LevelToDamageBonus(level);
+            }
+            catch (System.Exception)
+            {
+                return 0f;
+            }
+        }
+
+        /// <summary>元素系 → 基因 base id 映射</summary>
+        private static string ElementToBaseGene(string element)
+        {
+            switch (element)
+            {
+                case "fire":     return "gene_ess_fire";
+                case "ice":      return "gene_ess_frost";
+                case "thunder":  return "gene_ess_thunder";
+                case "water":    return "gene_ess_water";
+                case "wind":     return "gene_ess_wind";
+                case "earth":    return "gene_ess_earth";
+                case "wood":     return "gene_ess_wood";
+                case "metal":    return "gene_ess_metal";
+                case "light":    return "gene_ess_light";
+                case "dark":     return "gene_ess_shadow";
+                case "space":    return "gene_ess_spacetime";
+                case "spirit":   return "gene_ess_psychic";
+                case "blood":    return "gene_ess_blood";
+                default:         return null;
+            }
+        }
+
+        /// <summary>查单位身上带的某类基因的最高等级（比如 gene_ess_fire → 找 fire_1/2/3/4 中最高的）</summary>
+        private static int GetHighestGeneLevel(Actor actor, string baseGeneId)
+        {
+            try
+            {
+                // 复用原版基因列表
+                var genes = actor.data.genes;
+                if (genes == null) return 0;
+
+                int best = 0;
+                foreach (var gene in genes)
+                {
+                    if (gene == null || string.IsNullOrEmpty(gene.id)) continue;
+                    // 匹配 baseGeneId_等级 格式
+                    if (gene.id.StartsWith(baseGeneId + "_"))
+                    {
+                        int lvl;
+                        string suffix = gene.id.Substring(baseGeneId.Length + 1);
+                        if (int.TryParse(suffix, out lvl) && lvl > best)
+                            best = lvl;
+                    }
+                }
+                return best;
+            }
+            catch (System.Exception)
+            {
+                return 0;
+            }
+        }
+
+        private static void Prune(float now)
+        {
+            _pruneBuf.Clear();
+            foreach (var kv in _cache)
+            {
+                if (now >= kv.Value.Expire) _pruneBuf.Add(kv.Key);
+            }
+            for (int i = 0; i < _pruneBuf.Count; i++) _cache.Remove(_pruneBuf[i]);
+            _pruneBuf.Clear();
+
+            if (_cache.Count > PRUNE_AT * 2) _cache.Clear();
+        }
+    }
+}

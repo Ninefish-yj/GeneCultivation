@@ -14,12 +14,25 @@ namespace Code.Realm.Genome
 {
     public static class GeneStatBonus
     {
-        // ---- P4: total caps contributed by genes ----
-        public const float CapDamage = 30f;
-        public const float CapArmor = 20f;
-        public const float CapHealth = 400f;
-        public const float CapSpeed = 12f;
-        public const float CapIntelligence = 15f;
+        // ---- v0.43.0: 总上限大幅提升——基因是build核心，不是小补丁 ----
+        public const float CapDamage = 150f;
+        public const float CapArmor = 80f;
+        public const float CapHealth = 2000f;
+        public const float CapSpeed = 50f;
+        public const float CapIntelligence = 60f;
+
+        // ---- 基因等级倍率：Ⅰ级50% / Ⅱ级100% / Ⅲ级160% / Ⅳ级250% ----
+        private static float LevelScale(int level)
+        {
+            switch (level)
+            {
+                case 1: return 0.5f;
+                case 2: return 1.0f;
+                case 3: return 1.6f;
+                case 4: return 2.5f;
+                default: return 1.0f;
+            }
+        }
 
         // ---- P2: expression level 0..5 -> 0.40 / 0.55 / 0.70 / 0.85 / 1.00 / 1.15 ----
         public static float ExpressionScale(int pLevel)
@@ -37,47 +50,76 @@ namespace Code.Realm.Genome
             p[k] = cur + v;
         }
 
-        /// <summary>Base stat bonus of one gene, mirroring GeneLibraryRegistrar.</summary>
+        /// <summary>v0.43.0: 重构为「类型分组 × 等级倍率」，数值大幅放大，等级差距拉开</summary>
         private static void BaseOf(string pGeneId, Dictionary<string, float> pOut)
         {
             if (string.IsNullOrEmpty(pGeneId) || pOut == null) return;
-            switch (pGeneId)
+
+            // 特殊基因不分级
+            if (pGeneId == "gene_super_source" || pGeneId == "gene_divine")
             {
-                // essence: attack
-                case "gene_ess_fire_1": case "gene_ess_fire_2": case "gene_ess_fire_3": case "gene_ess_fire_4": case "gene_ess_thunder_1": case "gene_ess_thunder_2": case "gene_ess_thunder_3": case "gene_ess_thunder_4": case "gene_ess_metal_1": case "gene_ess_metal_2": case "gene_ess_metal_3": case "gene_ess_metal_4":
-                case "gene_ess_blood_1": case "gene_ess_blood_2": case "gene_ess_blood_3": case "gene_ess_blood_4": case "gene_ess_beast_1": case "gene_ess_beast_2": case "gene_ess_beast_3": case "gene_ess_beast_4": case "gene_ess_death_1": case "gene_ess_death_2": case "gene_ess_death_3": case "gene_ess_death_4":
-                    Add(pOut, "damage", 5f); return;
-                // essence: survival
-                case "gene_ess_water_1": case "gene_ess_water_2": case "gene_ess_water_3": case "gene_ess_water_4": case "gene_ess_wood_1": case "gene_ess_wood_2": case "gene_ess_wood_3": case "gene_ess_wood_4": case "gene_ess_life_1": case "gene_ess_life_2": case "gene_ess_life_3": case "gene_ess_life_4":
-                case "gene_ess_nature_1": case "gene_ess_nature_2": case "gene_ess_nature_3": case "gene_ess_nature_4": case "gene_ess_frost_1": case "gene_ess_frost_2": case "gene_ess_frost_3": case "gene_ess_frost_4":
-                    Add(pOut, "health", 50f); return;
-                // essence: speed
-                case "gene_ess_wind_1": case "gene_ess_wind_2": case "gene_ess_wind_3": case "gene_ess_wind_4": case "gene_ess_shadow_1": case "gene_ess_shadow_2": case "gene_ess_shadow_3": case "gene_ess_shadow_4": case "gene_ess_spacetime_1": case "gene_ess_spacetime_2": case "gene_ess_spacetime_3": case "gene_ess_spacetime_4":
-                    Add(pOut, "speed", 3f); return;
-                // essence: defence
-                case "gene_ess_earth_1": case "gene_ess_earth_2": case "gene_ess_earth_3": case "gene_ess_earth_4": case "gene_ess_fortify_1": case "gene_ess_fortify_2": case "gene_ess_fortify_3": case "gene_ess_fortify_4":
-                    Add(pOut, "armor", 4f); return;
-                // essence: special
-                case "gene_ess_light_1": case "gene_ess_light_2": case "gene_ess_light_3": case "gene_ess_light_4": case "gene_ess_psychic_1": case "gene_ess_psychic_2": case "gene_ess_psychic_3": case "gene_ess_psychic_4": case "gene_ess_celestial_1": case "gene_ess_celestial_2": case "gene_ess_celestial_3": case "gene_ess_celestial_4":
-                case "gene_ess_myth_1": case "gene_ess_myth_2": case "gene_ess_myth_3": case "gene_ess_myth_4": case "gene_ess_fate_1": case "gene_ess_fate_2": case "gene_ess_fate_3": case "gene_ess_fate_4": case "gene_ess_summon_1": case "gene_ess_summon_2": case "gene_ess_summon_3": case "gene_ess_summon_4":
-                    Add(pOut, "intelligence", 3f); return;
-                case "gene_super_source":
-                    Add(pOut, "damage", 3f); Add(pOut, "health", 30f);
-                    Add(pOut, "speed", 2f); Add(pOut, "armor", 2f); return;
-                // mechanism
-                case "gene_mech_strike_1": case "gene_mech_strike_2": case "gene_mech_strike_3": case "gene_mech_strike_4": Add(pOut, "damage", 6f); return;
-                case "gene_mech_chain_1": case "gene_mech_chain_2": case "gene_mech_chain_3": case "gene_mech_chain_4": Add(pOut, "damage", 5f); return;
-                case "gene_mech_burn_1": case "gene_mech_burn_2": case "gene_mech_burn_3": case "gene_mech_burn_4": Add(pOut, "damage", 5f); return;
-                case "gene_mech_guard_1": case "gene_mech_guard_2": case "gene_mech_guard_3": case "gene_mech_guard_4": Add(pOut, "armor", 5f); return;
-                case "gene_mech_erode_1": case "gene_mech_erode_2": case "gene_mech_erode_3": case "gene_mech_erode_4": Add(pOut, "armor", 2.5f); return;
-                case "gene_mech_reflect_1": case "gene_mech_reflect_2": case "gene_mech_reflect_3": case "gene_mech_reflect_4": Add(pOut, "armor", 2.5f); return;
-                case "gene_mech_evade_1": case "gene_mech_evade_2": case "gene_mech_evade_3": case "gene_mech_evade_4": Add(pOut, "speed", 5f); return;
-                case "gene_mech_heal_1": case "gene_mech_heal_2": case "gene_mech_heal_3": case "gene_mech_heal_4": Add(pOut, "health", 50f); return;
-                // P5: vanilla has no "lifesteal" stat key -> fold into health
-                case "gene_mech_drain_1": case "gene_mech_drain_2": case "gene_mech_drain_3": case "gene_mech_drain_4": Add(pOut, "health", 25f); return;
-                case "gene_mech_control_1": case "gene_mech_control_2": case "gene_mech_control_3": case "gene_mech_control_4": Add(pOut, "intelligence", 3f); return;
-                case "gene_mech_summon_1": case "gene_mech_summon_2": case "gene_mech_summon_3": case "gene_mech_summon_4": Add(pOut, "intelligence", 3f); return;
-                case "gene_mech_domain_1": case "gene_mech_domain_2": case "gene_mech_domain_3": case "gene_mech_domain_4": Add(pOut, "health", 30f); return;
+                Add(pOut, "damage", 10f); Add(pOut, "health", 100f);
+                Add(pOut, "speed", 5f); Add(pOut, "armor", 6f);
+                return;
+            }
+
+            // 解析基因 id：gene_ess_fire_3 → 类型="fire"，等级=3
+            int underscoreIdx = pGeneId.LastIndexOf('_');
+            if (underscoreIdx <= 0 || underscoreIdx >= pGeneId.Length - 1) return;
+            int level;
+            if (!int.TryParse(pGeneId.Substring(underscoreIdx + 1), out level) || level < 1 || level > 4) return;
+            string type = pGeneId.Substring(0, underscoreIdx); // e.g. "gene_ess_fire" / "gene_mech_strike"
+
+            float scale = LevelScale(level);
+
+            // ---- 本质基因（gene_ess_*）----
+            if (type.StartsWith("gene_ess_"))
+            {
+                string elem = type.Substring("gene_ess_".Length);
+                switch (elem)
+                {
+                    // 攻击向：火/雷/金/血/兽/死亡
+                    case "fire": case "thunder": case "metal":
+                    case "blood": case "beast": case "death":
+                        Add(pOut, "damage", 12f * scale); return;
+                    // 生存向：水/木/生命/自然/冰
+                    case "water": case "wood": case "life":
+                    case "nature": case "frost":
+                        Add(pOut, "health", 120f * scale); return;
+                    // 速度向：风/影/时空
+                    case "wind": case "shadow": case "spacetime":
+                        Add(pOut, "speed", 8f * scale); return;
+                    // 防御向：土/强化
+                    case "earth": case "fortify":
+                        Add(pOut, "armor", 10f * scale); return;
+                    // 特殊向：光/精神/星辰/神话/命运/召唤
+                    case "light": case "psychic": case "celestial":
+                    case "myth": case "fate": case "summon":
+                        Add(pOut, "intelligence", 7f * scale); return;
+                }
+            }
+
+            // ---- 机制基因（gene_mech_*）----
+            if (type.StartsWith("gene_mech_"))
+            {
+                string mech = type.Substring("gene_mech_".Length);
+                switch (mech)
+                {
+                    case "strike": case "chain": case "burn":
+                        Add(pOut, "damage", 15f * scale); return;
+                    case "guard": case "erode": case "reflect":
+                        Add(pOut, "armor", 12f * scale); return;
+                    case "evade":
+                        Add(pOut, "speed", 12f * scale); return;
+                    case "heal":
+                        Add(pOut, "health", 120f * scale); return;
+                    case "drain":
+                        Add(pOut, "health", 60f * scale); return;
+                    case "control": case "summon":
+                        Add(pOut, "intelligence", 8f * scale); return;
+                    case "domain":
+                        Add(pOut, "health", 80f * scale); return;
+                }
             }
         }
 
