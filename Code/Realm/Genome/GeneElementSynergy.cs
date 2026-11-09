@@ -80,11 +80,39 @@ namespace Code.Realm.Genome
                 int level = GetHighestGeneLevel(attacker, baseGeneId);
                 if (level <= 0) return 0f;
 
-                return LevelToDamageBonus(level);
+                // 基础伤害加成：基因等级 → 0.10 / 0.25 / 0.45 / 0.80
+                float baseBonus = LevelToDamageBonus(level);
+
+                // 4. 双向联动：超能反过来强化基因（build对口加成）
+                //    觉醒的超能本质基因 == 身上带的本质基因 → 说明build配对口了
+                //    伤害加成再 ×1.5（build闭环：基因→超能→基因→超能…）
+                float affinityMul = GetPrototypeAffinityMul(attacker, baseGeneId);
+                return baseBonus * affinityMul;
             }
             catch (System.Exception)
             {
                 return 0f;
+            }
+        }
+
+        /// <summary>
+        /// 超能亲和倍率：觉醒的超能和身上的主基因同系 → ×1.5
+        /// （v0.43.0 双向联动：基因→超能伤害加成，超能反过来强化基因效果）
+        /// </summary>
+        private static float GetPrototypeAffinityMul(Actor attacker, string baseGeneId)
+        {
+            try
+            {
+                var proto = Code.Realm.Prototype.PrototypeRegistry.GetForActor(attacker);
+                if (proto == null) return 1f;
+                // 超能的本质基因和身上的主基因一致 → build对口
+                if (proto.EssGeneId == baseGeneId)
+                    return 1.5f;
+                return 1f;
+            }
+            catch (System.Exception)
+            {
+                return 1f;
             }
         }
 
