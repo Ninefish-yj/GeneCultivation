@@ -255,6 +255,8 @@ namespace Code.Combat.Fx
                 }
                 // v0.39.28：原素碎屑层——按攻方原素补元素专属粒子（火=余烬/冰=冰晶/雷=电弧/血=血滴/暗=暗弧）
                 CombatElementFx.HitAddon(pos, hitC, vEl, atkTier);
+                // v0.44.0：机制基因命中特效——让玩家视觉上看到基因联动效果
+                MechanicGeneHitFx.OnHit(hitBy, pos, hitC, atkTier);
                 }
                 catch (System.Exception) { }
                 if (damage >= 800f)
