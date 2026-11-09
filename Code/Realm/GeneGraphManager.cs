@@ -14,6 +14,7 @@ namespace Code.Realm
     /// </summary>
     public enum GeneUnlockType
     {
+        None,                   // 无解锁条件（原版风格：编辑器直接选）
         EnergyThreshold,        // 超能能量达到阈值
         ContinuousCultivation,  // 连续修炼年数
         CombatKills,            // 战斗击杀数
