@@ -25,11 +25,11 @@ namespace Code.Realm
 		public enum ExpressionLevel
 		{
 			Silent = 0,      // 沉默（未激活）
-			Low = 1,          // 低表达（基础效果25%）
-			Medium = 2,       // 中表达（明显效果50%）
-			High = 3,         // 高表达（完整效果100%）
-			Over = 4,         // 过表达（超强效果150%，有副作用）
-			Mutant = 5        // 突变（极致效果200%，可能产生新能力）
+			Low = 1,          // 低表达（效果25%）
+			Medium = 2,       // 中表达（效果50%）
+			High = 3,         // 高表达（效果100%）
+			Over = 4,         // 过表达（效果150%，副作用待实现）
+			Mutant = 5        // 突变（效果200%，新能力待实现）
 		}
 
 		/// <summary>
