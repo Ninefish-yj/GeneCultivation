@@ -196,25 +196,40 @@ namespace Code.Core
                 }
                 catch (System.Exception dsEx) { DSDebug.Verbose("[基因能量属性加成器] 基因个体效果应用失败: " + dsEx.Message); }
 
-                // 基因联动数值互转（v0.42.0）：循环转化——
-                // 血量→蓝量、蓝量→盾量、盾量→攻击、攻击→血量
-                // 每一步按基础属性的百分比转化，形成正反馈循环
+                // 基因联动数值互转（v0.42.0 重构）：按基因类型提供不同方向转换——
+                // 火基因：攻击 → 血量（越战越勇）
+                // 水基因：血量 → 蓝量（残血回蓝）
+                // 土基因：蓝量 → 盾量（能量转护盾）
+                // 风基因：盾量 → 攻击（护盾转输出）
+                // 转化率和基因等级挂钩：Ⅰ级5%、Ⅱ级10%、Ⅲ级16%、Ⅳ级25%
                 try
                 {
-                    const float conversionRate = 0.15f; // 转化率：15%
+                    // 检查每个方向是否有对应基因，取最高等级的转化率
+                    float fireRate = GetHighestGeneLevelRate(actor, "gene_ess_fire");    // 攻击→血量
+                    float waterRate = GetHighestGeneLevelRate(actor, "gene_ess_water");  // 血量→蓝量
+                    float earthRate = GetHighestGeneLevelRate(actor, "gene_ess_earth");   // 蓝量→盾量
+                    float windRate = GetHighestGeneLevelRate(actor, "gene_ess_wind");     // 盾量→攻击
+
                     float baseHp = stats["health"];
                     float baseMana = stats["mana"];
                     float baseArmor = stats["armor"];
                     float baseDamage = stats["damage"];
 
-                    // 血量 → 蓝量
-                    stats["mana"] += baseHp * conversionRate;
-                    // 蓝量 → 盾量
-                    stats["armor"] += baseMana * conversionRate;
-                    // 盾量 → 攻击
-                    stats["damage"] += baseArmor * conversionRate;
-                    // 攻击 → 血量
-                    stats["health"] += baseDamage * conversionRate;
+                    // 火基因：攻击 → 血量
+                    if (fireRate > 0f)
+                        stats["health"] += baseDamage * fireRate;
+
+                    // 水基因：血量 → 蓝量
+                    if (waterRate > 0f)
+                        stats["mana"] += baseHp * waterRate;
+
+                    // 土基因：蓝量 → 盾量
+                    if (earthRate > 0f)
+                        stats["armor"] += baseMana * earthRate;
+
+                    // 风基因：盾量 → 攻击
+                    if (windRate > 0f)
+                        stats["damage"] += baseArmor * windRate;
                 }
                 catch (System.Exception dsEx) { DSDebug.Verbose("[基因能量属性加成器] 基因联动互转失败: " + dsEx.Message); }
             }
@@ -222,6 +237,21 @@ namespace Code.Core
             {
                 DSDebug.Verbose("[基因能量属性加成器] 应用属性加成失败: " + e.Message);
             }
+        }
+
+        /// <summary>
+        /// 获取指定基因的最高等级转化率
+        /// 基因id格式：{baseId}_1 / _2 / _3 / _4
+        /// 转化率：Ⅰ级5%、Ⅱ级10%、Ⅲ级16%、Ⅳ级25%
+        /// </summary>
+        private static float GetHighestGeneLevelRate(Actor actor, string baseGeneId)
+        {
+            // 从高到低检查，找到最高等级的就返回
+            if (actor.hasTrait(baseGeneId + "_4")) return 0.25f;  // Ⅳ级 25%
+            if (actor.hasTrait(baseGeneId + "_3")) return 0.16f;  // Ⅲ级 16%
+            if (actor.hasTrait(baseGeneId + "_2")) return 0.10f;  // Ⅱ级 10%
+            if (actor.hasTrait(baseGeneId + "_1")) return 0.05f;   // Ⅰ级 5%
+            return 0f; // 没有这个基因
         }
     }
 }
