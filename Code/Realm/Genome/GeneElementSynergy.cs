@@ -98,6 +98,7 @@ namespace Code.Realm.Genome
         /// <summary>
         /// 超能亲和倍率：觉醒的超能和身上的主基因同系 → ×1.5
         /// （v0.43.0 双向联动：基因→超能伤害加成，超能反过来强化基因效果）
+        /// 注意：proto.EssGeneId 是带等级的（如 gene_ess_fire_2），比较时要忽略后缀等级
         /// </summary>
         private static float GetPrototypeAffinityMul(Actor attacker, string baseGeneId)
         {
@@ -105,8 +106,11 @@ namespace Code.Realm.Genome
             {
                 var proto = Code.Realm.Prototype.PrototypeRegistry.GetForActor(attacker);
                 if (proto == null) return 1f;
-                // 超能的本质基因和身上的主基因一致 → build对口
-                if (proto.EssGeneId == baseGeneId)
+                string protoGene = proto.EssGeneId;
+                if (string.IsNullOrEmpty(protoGene)) return 1f;
+                // 比较前缀（忽略后面的 _1/_2/_3/_4 等级后缀）
+                // 比如 baseGeneId="gene_ess_fire"，protoGene="gene_ess_fire_2" → 同系
+                if (protoGene.StartsWith(baseGeneId + "_"))
                     return 1.5f;
                 return 1f;
             }
