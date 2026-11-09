@@ -1160,13 +1160,7 @@ namespace Code.Realm
                 return false;
             }
 
-            // 条件2.5：基因图谱核心节点解锁（基因图谱晋升系统，避免套娃式晋升）
-            //  只需要当前境界的核心节点解锁即可晋升，分支节点为可选强化
-            if (!GeneGraphManager.AreAllCoreNodesUnlocked(actor, currentTier))
-            {
-                failReason = BreakthroughResult.Fail_GeneGraph;
-                return false;
-            }
+            // 条件2.5：基因图谱核心节点解锁——v0.41.1 已移除该条件（方案B：不再限制基因数量）
 
             // 条件3：失控指数 < 70（失控过高无法稳定突破）
             if (CultivationData.GetTurbulence(actor) >= 70f)
