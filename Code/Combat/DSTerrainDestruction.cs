@@ -19,7 +19,9 @@ namespace Code.Combat
         /// <summary>神罚型：全屏烧焦+点火+屏幕震动+加热</summary>
         DivinePunishment = 2,
         /// <summary>通用型：烧焦+少量加热</summary>
-        Generic = 3
+        Generic = 3,
+        /// <summary>火系型：打出去地面直接变岩浆（v0.44.3）</summary>
+        FireLava = 4
     }
 
     /// <summary>
@@ -528,6 +530,12 @@ namespace Code.Combat
                 // 应用地形破坏（v0.18.77：原版 explodeTile 中心格全强度——
                 // 单位爆炸伤害 + 炸树(explodable) + 炸坑(decreaseTile) + 烧焦 + 随机火）
                 MapAction.explodeTile(tile, 0f, 1f, tile, options);
+
+                // v0.44.3：火系破坏——打出去地面直接变岩浆
+                if (destructionType == TerrainDestructionType.FireLava)
+                {
+                    try { LavaHelper.addLava(tile, "lava3"); } catch (System.Exception) { }
+                }
 
                 // 建筑伤害（explodeTile 只炸液体建筑；applyTileDamage 的 damage_buildings 逻辑手动补，含非城市建筑）
                 if (options.damage_buildings && tile.hasBuilding() && tile.building.isAlive())

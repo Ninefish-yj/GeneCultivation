@@ -162,11 +162,13 @@ namespace Code.Combat.Fx
                 // v0.28.82：半径与特效尺寸统一来自 CombatBalance 定义表
                 float radius = CombatBalance.Of(t).TerrainRadius * Mathf.Max(0.5f, pScale) * 1.5f;  // v0.44.2：放大1.5倍
                 float chance = 0.50f + t * 0.04f;  // v0.44.2：提高破坏概率——1阶50%，高阶必破坏
+                // v0.44.3：火系元素打出去直接变岩浆
+                var destroyType = pElement == "fire" ? TerrainDestructionType.FireLava : TerrainDestructionType.Generic;
                 Sprite mask = ElementFxArt.Burst(pElement ?? "");
                 if (mask != null)
-                    DSTerrainDestruction.DestroyTerrainMasked(mask, pPos, radius, chance, TerrainDestructionType.Generic, pCaster);
+                    DSTerrainDestruction.DestroyTerrainMasked(mask, pPos, radius, chance, destroyType, pCaster);
                 else
-                    DSTerrainDestruction.DestroyTerrain(pPos, radius, chance, TerrainDestructionType.Generic, pCaster);
+                    DSTerrainDestruction.DestroyTerrain(pPos, radius, chance, destroyType, pCaster);
             }
             catch (System.Exception) { }
         }
