@@ -155,13 +155,13 @@ namespace Code.Combat.Fx
                 int cellKey = Mathf.RoundToInt(pPos.x) * 73856093 ^ Mathf.RoundToInt(pPos.y) * 19349663;
                 float nowT = Time.realtimeSinceStartup;
                 float lastT;
-                if (DSTerrainDestruction.TerrainCooldown.TryGetValue(cellKey, out lastT) && nowT - lastT < 1.5f) return;
-                if (UnityEngine.Random.value < 0.4f) return;
+                if (DSTerrainDestruction.TerrainCooldown.TryGetValue(cellKey, out lastT) && nowT - lastT < 0.6f) return;
+                if (UnityEngine.Random.value < 0.1f) return;  // v0.44.2：从40%降到10%——玩家反馈"地形破坏太差了"
                 DSTerrainDestruction.TerrainCooldown[cellKey] = nowT;
                 // 逐阶半径（格）：1 阶只有焦痕，13 阶才有大坑
                 // v0.28.82：半径与特效尺寸统一来自 CombatBalance 定义表
-                float radius = CombatBalance.Of(t).TerrainRadius * Mathf.Max(0.5f, pScale);
-                float chance = 0.30f + t * 0.035f;
+                float radius = CombatBalance.Of(t).TerrainRadius * Mathf.Max(0.5f, pScale) * 1.5f;  // v0.44.2：放大1.5倍
+                float chance = 0.50f + t * 0.04f;  // v0.44.2：提高破坏概率——1阶50%，高阶必破坏
                 Sprite mask = ElementFxArt.Burst(pElement ?? "");
                 if (mask != null)
                     DSTerrainDestruction.DestroyTerrainMasked(mask, pPos, radius, chance, TerrainDestructionType.Generic, pCaster);
