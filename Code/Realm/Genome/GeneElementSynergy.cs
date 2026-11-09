@@ -52,7 +52,7 @@ namespace Code.Realm.Genome
         {
             if (attacker == null || !attacker.isAlive()) return 0f;
 
-            long id = attacker.data().id;
+            long id = attacker.data.id;
             float now = Time.unscaledTime;
             CacheEntry e;
             if (_cache.TryGetValue(id, out e) && now < e.Expire) return e.Bonus;
@@ -147,19 +147,19 @@ namespace Code.Realm.Genome
         {
             try
             {
-                // 复用原版基因列表
-                var genes = actor.data.genes;
-                if (genes == null) return 0;
+                // 复用现有接口：取单位已解锁的基因 id 列表
+                var geneIds = CultivationData.GetUnlockedElements(actor);
+                if (geneIds == null) return 0;
 
                 int best = 0;
-                foreach (var gene in genes)
+                foreach (string geneId in geneIds)
                 {
-                    if (gene == null || string.IsNullOrEmpty(gene.id)) continue;
+                    if (string.IsNullOrEmpty(geneId)) continue;
                     // 匹配 baseGeneId_等级 格式
-                    if (gene.id.StartsWith(baseGeneId + "_"))
+                    if (geneId.StartsWith(baseGeneId + "_"))
                     {
                         int lvl;
-                        string suffix = gene.id.Substring(baseGeneId.Length + 1);
+                        string suffix = geneId.Substring(baseGeneId.Length + 1);
                         if (int.TryParse(suffix, out lvl) && lvl > best)
                             best = lvl;
                     }
