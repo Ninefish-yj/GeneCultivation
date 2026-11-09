@@ -44,40 +44,40 @@ namespace Code.Realm.Genome
             switch (pGeneId)
             {
                 // essence: attack
-                case "gene_ess_fire": case "gene_ess_thunder": case "gene_ess_metal":
-                case "gene_ess_blood": case "gene_ess_beast": case "gene_ess_death":
+                case "gene_ess_fire_1": case "gene_ess_fire_2": case "gene_ess_fire_3": case "gene_ess_fire_4": case "gene_ess_thunder_1": case "gene_ess_thunder_2": case "gene_ess_thunder_3": case "gene_ess_thunder_4": case "gene_ess_metal_1": case "gene_ess_metal_2": case "gene_ess_metal_3": case "gene_ess_metal_4":
+                case "gene_ess_blood_1": case "gene_ess_blood_2": case "gene_ess_blood_3": case "gene_ess_blood_4": case "gene_ess_beast_1": case "gene_ess_beast_2": case "gene_ess_beast_3": case "gene_ess_beast_4": case "gene_ess_death_1": case "gene_ess_death_2": case "gene_ess_death_3": case "gene_ess_death_4":
                     Add(pOut, "damage", 5f); return;
                 // essence: survival
-                case "gene_ess_water": case "gene_ess_wood": case "gene_ess_life":
-                case "gene_ess_nature": case "gene_ess_frost":
+                case "gene_ess_water_1": case "gene_ess_water_2": case "gene_ess_water_3": case "gene_ess_water_4": case "gene_ess_wood_1": case "gene_ess_wood_2": case "gene_ess_wood_3": case "gene_ess_wood_4": case "gene_ess_life_1": case "gene_ess_life_2": case "gene_ess_life_3": case "gene_ess_life_4":
+                case "gene_ess_nature_1": case "gene_ess_nature_2": case "gene_ess_nature_3": case "gene_ess_nature_4": case "gene_ess_frost_1": case "gene_ess_frost_2": case "gene_ess_frost_3": case "gene_ess_frost_4":
                     Add(pOut, "health", 50f); return;
                 // essence: speed
-                case "gene_ess_wind": case "gene_ess_shadow": case "gene_ess_spacetime":
+                case "gene_ess_wind_1": case "gene_ess_wind_2": case "gene_ess_wind_3": case "gene_ess_wind_4": case "gene_ess_shadow_1": case "gene_ess_shadow_2": case "gene_ess_shadow_3": case "gene_ess_shadow_4": case "gene_ess_spacetime_1": case "gene_ess_spacetime_2": case "gene_ess_spacetime_3": case "gene_ess_spacetime_4":
                     Add(pOut, "speed", 3f); return;
                 // essence: defence
-                case "gene_ess_earth": case "gene_ess_fortify":
+                case "gene_ess_earth_1": case "gene_ess_earth_2": case "gene_ess_earth_3": case "gene_ess_earth_4": case "gene_ess_fortify_1": case "gene_ess_fortify_2": case "gene_ess_fortify_3": case "gene_ess_fortify_4":
                     Add(pOut, "armor", 4f); return;
                 // essence: special
-                case "gene_ess_light": case "gene_ess_psychic": case "gene_ess_celestial":
-                case "gene_ess_myth": case "gene_ess_fate": case "gene_ess_summon":
+                case "gene_ess_light_1": case "gene_ess_light_2": case "gene_ess_light_3": case "gene_ess_light_4": case "gene_ess_psychic_1": case "gene_ess_psychic_2": case "gene_ess_psychic_3": case "gene_ess_psychic_4": case "gene_ess_celestial_1": case "gene_ess_celestial_2": case "gene_ess_celestial_3": case "gene_ess_celestial_4":
+                case "gene_ess_myth_1": case "gene_ess_myth_2": case "gene_ess_myth_3": case "gene_ess_myth_4": case "gene_ess_fate_1": case "gene_ess_fate_2": case "gene_ess_fate_3": case "gene_ess_fate_4": case "gene_ess_summon_1": case "gene_ess_summon_2": case "gene_ess_summon_3": case "gene_ess_summon_4":
                     Add(pOut, "intelligence", 3f); return;
                 case "gene_super_source":
                     Add(pOut, "damage", 3f); Add(pOut, "health", 30f);
                     Add(pOut, "speed", 2f); Add(pOut, "armor", 2f); return;
                 // mechanism
-                case "gene_mech_strike": Add(pOut, "damage", 6f); return;
-                case "gene_mech_chain": Add(pOut, "damage", 5f); return;
-                case "gene_mech_burn": Add(pOut, "damage", 5f); return;
-                case "gene_mech_guard": Add(pOut, "armor", 5f); return;
-                case "gene_mech_erode": Add(pOut, "armor", 2.5f); return;
-                case "gene_mech_reflect": Add(pOut, "armor", 2.5f); return;
-                case "gene_mech_evade": Add(pOut, "speed", 5f); return;
-                case "gene_mech_heal": Add(pOut, "health", 50f); return;
+                case "gene_mech_strike_1": case "gene_mech_strike_2": case "gene_mech_strike_3": case "gene_mech_strike_4": Add(pOut, "damage", 6f); return;
+                case "gene_mech_chain_1": case "gene_mech_chain_2": case "gene_mech_chain_3": case "gene_mech_chain_4": Add(pOut, "damage", 5f); return;
+                case "gene_mech_burn_1": case "gene_mech_burn_2": case "gene_mech_burn_3": case "gene_mech_burn_4": Add(pOut, "damage", 5f); return;
+                case "gene_mech_guard_1": case "gene_mech_guard_2": case "gene_mech_guard_3": case "gene_mech_guard_4": Add(pOut, "armor", 5f); return;
+                case "gene_mech_erode_1": case "gene_mech_erode_2": case "gene_mech_erode_3": case "gene_mech_erode_4": Add(pOut, "armor", 2.5f); return;
+                case "gene_mech_reflect_1": case "gene_mech_reflect_2": case "gene_mech_reflect_3": case "gene_mech_reflect_4": Add(pOut, "armor", 2.5f); return;
+                case "gene_mech_evade_1": case "gene_mech_evade_2": case "gene_mech_evade_3": case "gene_mech_evade_4": Add(pOut, "speed", 5f); return;
+                case "gene_mech_heal_1": case "gene_mech_heal_2": case "gene_mech_heal_3": case "gene_mech_heal_4": Add(pOut, "health", 50f); return;
                 // P5: vanilla has no "lifesteal" stat key -> fold into health
-                case "gene_mech_drain": Add(pOut, "health", 25f); return;
-                case "gene_mech_control": Add(pOut, "intelligence", 3f); return;
-                case "gene_mech_summon": Add(pOut, "intelligence", 3f); return;
-                case "gene_mech_domain": Add(pOut, "health", 30f); return;
+                case "gene_mech_drain_1": case "gene_mech_drain_2": case "gene_mech_drain_3": case "gene_mech_drain_4": Add(pOut, "health", 25f); return;
+                case "gene_mech_control_1": case "gene_mech_control_2": case "gene_mech_control_3": case "gene_mech_control_4": Add(pOut, "intelligence", 3f); return;
+                case "gene_mech_summon_1": case "gene_mech_summon_2": case "gene_mech_summon_3": case "gene_mech_summon_4": Add(pOut, "intelligence", 3f); return;
+                case "gene_mech_domain_1": case "gene_mech_domain_2": case "gene_mech_domain_3": case "gene_mech_domain_4": Add(pOut, "health", 30f); return;
             }
         }
 

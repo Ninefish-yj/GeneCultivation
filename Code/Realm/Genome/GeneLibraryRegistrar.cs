@@ -214,8 +214,8 @@ namespace Code.Realm.Genome
                         // v0.34.7：特殊能力型基因给一个**可见**的副属性，避免面板一片空白（主效果仍由模组系统提供）
                     case GeneEffectType.SpecialAbility:
                         float vis = Code.Combat.GeneStats.SpecialAbilityVisibleStat;
-                        if (info.Id == "gene_mech_summon") bs["intelligence"] = vis;
-                        else if (info.Id == "gene_mech_control") bs["intelligence"] = vis;
+                        if ((info.Id == "gene_mech_summon_1" || info.Id == "gene_mech_summon_2" || info.Id == "gene_mech_summon_3" || info.Id == "gene_mech_summon_4")) bs["intelligence"] = vis;
+                        else if ((info.Id == "gene_mech_control_1" || info.Id == "gene_mech_control_2" || info.Id == "gene_mech_control_3" || info.Id == "gene_mech_control_4")) bs["intelligence"] = vis;
                         else bs["health"] = vis * Code.Combat.GeneStats.HealthPerPoint;   // domain
                         break;
                     }
@@ -227,45 +227,45 @@ namespace Code.Realm.Genome
                 switch (info.Id)
                 {
                     // 火/雷/金/血族/兽化/死亡 → 攻击向
-                    case "gene_ess_fire":
-                    case "gene_ess_thunder":
-                    case "gene_ess_metal":
-                    case "gene_ess_blood":
-                    case "gene_ess_beast":
-                    case "gene_ess_death":
+                    case "gene_ess_fire_1": case "gene_ess_fire_2": case "gene_ess_fire_3": case "gene_ess_fire_4":
+                    case "gene_ess_thunder_1": case "gene_ess_thunder_2": case "gene_ess_thunder_3": case "gene_ess_thunder_4":
+                    case "gene_ess_metal_1": case "gene_ess_metal_2": case "gene_ess_metal_3": case "gene_ess_metal_4":
+                    case "gene_ess_blood_1": case "gene_ess_blood_2": case "gene_ess_blood_3": case "gene_ess_blood_4":
+                    case "gene_ess_beast_1": case "gene_ess_beast_2": case "gene_ess_beast_3": case "gene_ess_beast_4":
+                    case "gene_ess_death_1": case "gene_ess_death_2": case "gene_ess_death_3": case "gene_ess_death_4":
                         bs["damage"] = 5f;
                         break;
 
                     // 水/木/生命/自然/冰 → 生存向
                     // v0.34.7：冰（gene_ess_frost）此前漏映射，导致该基因零加成
-                    case "gene_ess_water":
-                    case "gene_ess_wood":
-                    case "gene_ess_life":
-                    case "gene_ess_nature":
-                    case "gene_ess_frost":
+                    case "gene_ess_water_1": case "gene_ess_water_2": case "gene_ess_water_3": case "gene_ess_water_4":
+                    case "gene_ess_wood_1": case "gene_ess_wood_2": case "gene_ess_wood_3": case "gene_ess_wood_4":
+                    case "gene_ess_life_1": case "gene_ess_life_2": case "gene_ess_life_3": case "gene_ess_life_4":
+                    case "gene_ess_nature_1": case "gene_ess_nature_2": case "gene_ess_nature_3": case "gene_ess_nature_4":
+                    case "gene_ess_frost_1": case "gene_ess_frost_2": case "gene_ess_frost_3": case "gene_ess_frost_4":
                         bs["health"] = 50f;
                         break;
 
                     // 风/影/时空 → 速度向
-                    case "gene_ess_wind":
-                    case "gene_ess_shadow":
-                    case "gene_ess_spacetime":
+                    case "gene_ess_wind_1": case "gene_ess_wind_2": case "gene_ess_wind_3": case "gene_ess_wind_4":
+                    case "gene_ess_shadow_1": case "gene_ess_shadow_2": case "gene_ess_shadow_3": case "gene_ess_shadow_4":
+                    case "gene_ess_spacetime_1": case "gene_ess_spacetime_2": case "gene_ess_spacetime_3": case "gene_ess_spacetime_4":
                         bs["speed"] = 3f;
                         break;
 
                     // 土/强化 → 防御向
-                    case "gene_ess_earth":
-                    case "gene_ess_fortify":
+                    case "gene_ess_earth_1": case "gene_ess_earth_2": case "gene_ess_earth_3": case "gene_ess_earth_4":
+                    case "gene_ess_fortify_1": case "gene_ess_fortify_2": case "gene_ess_fortify_3": case "gene_ess_fortify_4":
                         bs["armor"] = 4f;
                         break;
 
                     // 光/精神/星辰/神话/命运/召唤 → 特殊（微幅全属性）
-                    case "gene_ess_light":
-                    case "gene_ess_psychic":
-                    case "gene_ess_celestial":
-                    case "gene_ess_myth":
-                    case "gene_ess_fate":
-                    case "gene_ess_summon":
+                    case "gene_ess_light_1": case "gene_ess_light_2": case "gene_ess_light_3": case "gene_ess_light_4":
+                    case "gene_ess_psychic_1": case "gene_ess_psychic_2": case "gene_ess_psychic_3": case "gene_ess_psychic_4":
+                    case "gene_ess_celestial_1": case "gene_ess_celestial_2": case "gene_ess_celestial_3": case "gene_ess_celestial_4":
+                    case "gene_ess_myth_1": case "gene_ess_myth_2": case "gene_ess_myth_3": case "gene_ess_myth_4":
+                    case "gene_ess_fate_1": case "gene_ess_fate_2": case "gene_ess_fate_3": case "gene_ess_fate_4":
+                    case "gene_ess_summon_1": case "gene_ess_summon_2": case "gene_ess_summon_3": case "gene_ess_summon_4":
                         bs["intelligence"] = 3f;
                         break;
 
