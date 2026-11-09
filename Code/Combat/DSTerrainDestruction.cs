@@ -531,10 +531,16 @@ namespace Code.Combat
                 // 单位爆炸伤害 + 炸树(explodable) + 炸坑(decreaseTile) + 烧焦 + 随机火）
                 MapAction.explodeTile(tile, 0f, 1f, tile, options);
 
-                // v0.44.3：火系破坏——打出去地面直接变岩浆
+                // v0.44.3：火系破坏——打出去地面变岩浆
+                // v0.44.4：限制岩浆生成——只有中高阶才出，且概率30%，避免打久了世界全变岩浆海
                 if (destructionType == TerrainDestructionType.FireLava)
                 {
-                    try { LavaHelper.addLava(tile, "lava3"); } catch (System.Exception) { }
+                    // 5阶以下不生成岩浆，只是烧焦
+                    int tier = Code.Data.CultivationData.GetRealmTier(caster);
+                    if (tier >= 5 && UnityEngine.Random.value < 0.3f)
+                    {
+                        try { LavaHelper.addLava(tile, "lava3"); } catch (System.Exception) { }
+                    }
                 }
 
                 // 建筑伤害（explodeTile 只炸液体建筑；applyTileDamage 的 damage_buildings 逻辑手动补，含非城市建筑）
