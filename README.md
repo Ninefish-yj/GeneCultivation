@@ -1,3 +1,5 @@
+## v0.44.12
+- 补全：超能基因（gene_super_source）缺失图标
 ## v0.44.11
 - 补全：mech_summon（召唤系）Ⅰ~Ⅳ阶 4个基因图标缺失
 # 基因修炼（Gene Cultivation）
