@@ -32,6 +32,8 @@ namespace Code.Combat.Fx
                 bool hasBurn = false;     // 灼
                 bool hasErode = false;    // 蚀
                 bool hasDrain = false;    // 摄
+                bool hasSplash = false;   // 溅
+                bool hasControl = false;  // 控
 
                 foreach (string gid in geneIds)
                 {
@@ -39,6 +41,8 @@ namespace Code.Combat.Fx
                     else if (gid.StartsWith("gene_mech_burn")) hasBurn = true;
                     else if (gid.StartsWith("gene_mech_erode")) hasErode = true;
                     else if (gid.StartsWith("gene_mech_drain")) hasDrain = true;
+                    else if (gid.StartsWith("gene_mech_splash")) hasSplash = true;
+                    else if (gid.StartsWith("gene_mech_control")) hasControl = true;
                 }
 
                 // 取攻击方主元素色——机制基因特效颜色跟着这个走
@@ -108,6 +112,37 @@ namespace Code.Combat.Fx
                             Color bright = Color.Lerp(c, Color.white, 0.4f);
                             ScatterHelper(spark, pos, bright, 3,
                                 0.3f, 0.8f, 0.2f, 0.35f, FxLayer.Top, 70, 1.0f);
+                        }
+                    }
+                }
+
+                // 溅基因：命中时向外多溅射一圈小粒子（溅射感）
+                if (hasSplash)
+                {
+                    int count = Mathf.Clamp(4 + tier / 3, 4, 10);
+                    Sprite debris = ElementFxArt.Debris("");
+                    if (debris != null)
+                    {
+                        Color splashColor = Color.Lerp(c, Color.white, 0.2f);
+                        ScatterHelper(debris, pos, splashColor, count,
+                            1.0f, 2.5f, 0.15f, 0.3f, FxLayer.Over, 58, 3.5f);
+                    }
+                }
+
+                // 控基因：命中时出几条短光带缠住目标（定身感）
+                if (hasControl)
+                {
+                    Sprite chain = ElementFxArt.Debris("thunder");
+                    if (chain != null)
+                    {
+                        Color chainColor = Color.Lerp(c, Color.white, 0.1f);
+                        // 上下左右四个方向各一道短光
+                        for (int i = 0; i < 4; i++)
+                        {
+                            float ang = i * 90f + Random.Range(-15f, 15f);
+                            var mp = FxEase.SpawnEased(chain, pos, 0f, 0.25f, FxLayer.Over, 62,
+                                chainColor, 0.4f, 0.2f);
+                            if (mp != null) mp.Rot = ang;
                         }
                     }
                 }
