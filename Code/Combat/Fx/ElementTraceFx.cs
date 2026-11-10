@@ -133,7 +133,11 @@ namespace Code.Combat.Fx
                     if (bySubTag != null) { result = bySubTag; goto Done; }
                 }
 
-                result = GenePrimaryElement(pActor);
+                // v0.44.6：用户要求"没觉醒怎么会有雷系特效"——
+                // 普通基因只是加面板属性，不出元素炫酷特效；
+                // 只有觉醒了对应系超能的人，打出去才有元素特效
+                // result = GenePrimaryElement(pActor);
+                result = null;
                 Done:
                 Code.Core.DSDebug.Verbose($"[ElementTraceFx] {pActor?.name} → {result} (proto={proto?.Id ?? "null"})");
                 return result;
