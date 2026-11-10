@@ -15,7 +15,9 @@ namespace Code.Combat.Fx
 {
     public static class MechanicGeneHitFx
     {
-        /// <summary>命中时：根据攻击方身上的机制基因，叠加额外特效</summary>
+        /// <summary>命中时：根据攻击方身上的机制基因，叠加额外特效
+        /// v0.44.7：颜色跟着攻击方主元素走——雷系带蚀基因出紫色酸液，不是绿色
+        /// </summary>
         public static void OnHit(Actor attacker, Vector2 pos, Color baseColor, int tier)
         {
             if (attacker == null) return;
@@ -39,14 +41,16 @@ namespace Code.Combat.Fx
                     else if (gid.StartsWith("gene_mech_drain")) hasDrain = true;
                 }
 
-                // 击基因：额外冲击星爆（金色+白色双色，更亮更闪）
+                // 取攻击方主元素色——机制基因特效颜色跟着这个走
+                Color c = baseColor;
+
+                // 击基因：额外冲击星爆（跟着主元素色，外层亮内层白）
                 if (hasStrike && CombatFxArt.HitStars != null && CombatFxArt.HitStars.Length > 0)
                 {
                     Sprite star = CombatFxArt.HitStars[Random.Range(0, CombatFxArt.HitStars.Length)];
                     float scale = Mathf.Lerp(1.0f, 1.6f, Mathf.Clamp01(tier / 13f));
-                    // 外层金色星爆
-                    var mp = FxEase.SpawnEased(star, pos, 0f, 0.3f, FxLayer.Top, 90,
-                        new Color(1f, 0.85f, 0.3f), scale, scale * 0.6f);
+                    // 外层主元素色星爆
+                    var mp = FxEase.SpawnEased(star, pos, 0f, 0.3f, FxLayer.Top, 90, c, scale, scale * 0.6f);
                     if (mp != null) mp.Rot = Random.Range(0f, 360f);
                     // 内层白色闪光
                     var mp2 = FxEase.SpawnEased(star, pos, 0f, 0.2f, FxLayer.Top, 95,
@@ -54,58 +58,55 @@ namespace Code.Combat.Fx
                     if (mp2 != null) mp2.Rot = Random.Range(0f, 360f);
                 }
 
-                // 灼基因：额外燃烧余烬粒子（橙红+亮黄双色，带火星）
+                // 灼基因：额外燃烧余烬粒子（跟着主元素色，亮一点的版本）
                 if (hasBurn)
                 {
                     int count = Mathf.Clamp(2 + tier / 4, 2, 6);
                     Sprite ember = ElementFxArt.Debris("fire");
                     if (ember != null)
                     {
-                        // 橙红色余烬
-                        ScatterHelper(ember, pos, new Color(1f, 0.4f, 0.1f), count,
+                        // 主元素色余烬
+                        ScatterHelper(ember, pos, c, count,
                             0.5f, 1.5f, 0.2f, 0.4f, FxLayer.Over, 55, 2.5f);
-                        // 亮黄色火星
-                        ScatterHelper(ember, pos, new Color(1f, 0.9f, 0.3f), count / 2,
+                        // 亮一点的火星（提亮50%）
+                        Color bright = Color.Lerp(c, Color.white, 0.5f);
+                        ScatterHelper(ember, pos, bright, count / 2,
                             0.8f, 2.0f, 0.15f, 0.3f, FxLayer.Over, 60, 3.0f);
                     }
                 }
 
-                // 蚀基因：额外腐蚀酸液滴（荧光绿+暗紫双色，更有腐蚀性）
+                // 蚀基因：额外腐蚀液滴（跟着主元素色，暗一点的版本）
                 if (hasErode)
                 {
                     int count = Mathf.Clamp(2 + tier / 4, 2, 5);
-                    Sprite acid = ElementFxArt.Debris("wood");  // 用绿色碎屑当酸液
+                    Sprite acid = ElementFxArt.Debris("wood");
                     if (acid != null)
                     {
-                        // 荧光绿酸液
-                        ScatterHelper(acid, pos, new Color(0.3f, 1f, 0.2f), count,
+                        // 主元素色腐蚀液
+                        Color dark = Color.Lerp(c, Color.black, 0.3f);
+                        ScatterHelper(acid, pos, dark, count,
                             0.4f, 1.2f, 0.25f, 0.5f, FxLayer.Over, 50, 2.0f);
-                        // 暗紫色毒气
-                        Sprite poison = ElementFxArt.Main("dark");
-                        if (poison != null)
-                        {
-                            var mp = FxEase.SpawnEased(poison, pos, 0f, 0.3f, FxLayer.Over, 52,
-                                new Color(0.5f, 0.2f, 0.8f, 0.6f), 0.5f, 0.7f);
-                            if (mp != null) mp.Spin = -60f;
-                        }
                     }
                 }
 
-                // 摄基因：额外紫色吸取漩涡（深紫+粉紫双色，带光点）
+                // 摄基因：额外吸取漩涡（跟着主元素色，半透明）
                 if (hasDrain)
                 {
                     Sprite vortex = ElementFxArt.Main("dark");
                     if (vortex != null)
                     {
-                        // 深紫色漩涡
+                        // 主元素色漩涡
+                        Color semi = c;
+                        semi.a = 0.7f;
                         var mp = FxEase.SpawnEased(vortex, pos, 0f, 0.35f, FxLayer.Over, 65,
-                            new Color(0.5f, 0.2f, 0.9f), 0.7f, 0.9f);
+                            semi, 0.7f, 0.9f);
                         if (mp != null) mp.Spin = 180f;  // 旋转
-                        // 粉紫色光点
+                        // 亮一点的光点
                         Sprite spark = ElementFxArt.Debris("dark");
                         if (spark != null)
                         {
-                            ScatterHelper(spark, pos, new Color(0.9f, 0.5f, 1f), 3,
+                            Color bright = Color.Lerp(c, Color.white, 0.4f);
+                            ScatterHelper(spark, pos, bright, 3,
                                 0.3f, 0.8f, 0.2f, 0.35f, FxLayer.Top, 70, 1.0f);
                         }
                     }
