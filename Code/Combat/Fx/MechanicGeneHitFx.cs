@@ -66,7 +66,7 @@ namespace Code.Combat.Fx
                 if (hasBurn)
                 {
                     int count = Mathf.Clamp(2 + tier / 4, 2, 6);
-                    Sprite ember = ElementFxArt.Debris("fire");
+                    Sprite ember = ElementFxArt.Shatter("fire");
                     if (ember != null)
                     {
                         // 主元素色余烬
@@ -83,7 +83,7 @@ namespace Code.Combat.Fx
                 if (hasErode)
                 {
                     int count = Mathf.Clamp(2 + tier / 4, 2, 5);
-                    Sprite acid = ElementFxArt.Debris("wood");
+                    Sprite acid = ElementFxArt.Shatter("wood");
                     if (acid != null)
                     {
                         // 主元素色腐蚀液
@@ -96,7 +96,7 @@ namespace Code.Combat.Fx
                 // 摄基因：额外吸取漩涡（跟着主元素色，半透明）
                 if (hasDrain)
                 {
-                    Sprite vortex = ElementFxArt.Main("dark");
+                    Sprite vortex = ElementFxArt.Focus("dark");
                     if (vortex != null)
                     {
                         // 主元素色漩涡
@@ -106,7 +106,7 @@ namespace Code.Combat.Fx
                             semi, 0.7f, 0.9f);
                         if (mp != null) mp.Spin = 180f;  // 旋转
                         // 亮一点的光点
-                        Sprite spark = ElementFxArt.Debris("dark");
+                        Sprite spark = ElementFxArt.Shatter("dark");
                         if (spark != null)
                         {
                             Color bright = Color.Lerp(c, Color.white, 0.4f);
@@ -120,7 +120,7 @@ namespace Code.Combat.Fx
                 if (hasSplash)
                 {
                     int count = Mathf.Clamp(4 + tier / 3, 4, 10);
-                    Sprite debris = ElementFxArt.Debris("");
+                    Sprite debris = ElementFxArt.Shatter("");
                     if (debris != null)
                     {
                         Color splashColor = Color.Lerp(c, Color.white, 0.2f);
@@ -132,7 +132,7 @@ namespace Code.Combat.Fx
                 // 控基因：命中时出几条短光带缠住目标（定身感）
                 if (hasControl)
                 {
-                    Sprite chain = ElementFxArt.Debris("thunder");
+                    Sprite chain = ElementFxArt.Shatter("thunder");
                     if (chain != null)
                     {
                         Color chainColor = Color.Lerp(c, Color.white, 0.1f);
