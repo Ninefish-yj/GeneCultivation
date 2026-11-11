@@ -280,6 +280,7 @@ namespace Code.Core
         {
             try
             {
+                int year = GetWorldYear();
                 // v0.45.2 高倍速适配：>50倍速时，年度结算改为每2秒真实时间结算一次，
                 // 不再每年都触发（10000倍速下每年只有几毫秒，会疯狂触发卡死）
                 if (IsHighSpeed && !force)
@@ -291,10 +292,9 @@ namespace Code.Core
                 else
                 {
                     // 每年只执行一次：时间驱动与年龄驱动共享世界时间年标记（防止双驱动重复结算）
-                    int year = GetWorldYear();
                     if (!force && year >= 0 && _globalSettledYear == year) return;
-                    if (year >= 0) _globalSettledYear = year;
                 }
+                if (year >= 0) _globalSettledYear = year;
 
                 DSDebug.Verbose("===== 全局年度结算开始 =====");
 
