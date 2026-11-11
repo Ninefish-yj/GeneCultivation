@@ -7,9 +7,9 @@
 //
 // 构成：
 //   ① 描边：复制单位当前 sprite，上下左右各偏移 1 像素，叠在单位脚下，
-//      颜色按境界分档（使徒青/登神金/超神紫/真神白）；
+//      颜色按境界分档（使徒青/登神金/真神紫/超神白）；
 //   ② 呼吸：alpha 缓慢脉动，战斗中整体提亮；
-//   ③ 真神额外外层淡金晕（再偏移 2 像素一圈，alpha 更低）。
+//   ③ 超神额外外层淡金晕（再偏移 2 像素一圈，alpha 更低）。
 //
 // 性能控制（防手机闪退）：
 //   - 同屏最多 120 个描边（超出只留高阶的）；
@@ -66,8 +66,8 @@ namespace Code.Combat.Fx
             {
                 case 10: return new Color(0.44f, 0.90f, 0.82f);  // 使徒：青
                 case 11: return new Color(0.95f, 0.82f, 0.42f);  // 登神：金
-                case 12: return new Color(0.75f, 0.55f, 1.00f);  // 超神：紫
-                default: return new Color(1.00f, 1.00f, 1.00f); // 真神及以上：白
+                case 12: return new Color(0.85f, 0.75f, 1.00f);  // 真神：紫
+                default: return new Color(1.00f, 1.00f, 1.00f); // 超神及以上：白
             }
         }
 
@@ -197,7 +197,7 @@ namespace Code.Combat.Fx
         /// <summary>摆放/更新单个描边。</summary>
         private static void Place(Ring r, Sprite s, Vector3 pos, Vector3 sc, Vector3 rot, bool fight, float time)
         {
-            int want = r.Tier >= 13 ? 8 : 4;   // 真神 8 个，其他 4 个
+            int want = r.Tier >= 13 ? 8 : 4;   // 超神 8 个，其他 4 个
             while (r.N < want)
             {
                 SpriteRenderer sr = Take();
