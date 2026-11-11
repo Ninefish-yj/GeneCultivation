@@ -104,6 +104,14 @@ namespace Code.Combat.AI
             {
                 for (int i = 0; i < done.Count; i++) _counters.Remove(done[i]);
             }
+            // v0.45.1：清理_readCooldown里的死单位
+            if (_readCooldown.Count > 0)
+            {
+                List<Actor> dead = null;
+                foreach (var k in _readCooldown.Keys)
+                    if (k == null || !k.isAlive()) { if (dead == null) dead = new List<Actor>(); dead.Add(k); }
+                if (dead != null) for (int i = 0; i < dead.Count; i++) _readCooldown.Remove(dead[i]);
+            }
         }
 
         /// <summary>反击出手：真实轻击伤害 + 击退（见招拆招）。</summary>
