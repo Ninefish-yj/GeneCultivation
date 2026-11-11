@@ -149,16 +149,24 @@ namespace Code.Core
         }
 
         /// <summary>通过ID查找Actor（使用反射访问units.dict字典，O(1)查找）</summary>
+        // v0.45.1：缓存 units.dict 的 FieldInfo，避免每次反射 GetField（年度结算遍历几百个id时反射慢100倍）
+        private static System.Reflection.FieldInfo _unitsDictField;
+        private static bool _unitsDictFieldResolved;
+
         private static Actor FindActorById(long id)
         {
             if (World.world == null || World.world.units == null) return null;
             try
             {
-                // dict字段是private的，需要用反射访问
-                var dictField = World.world.units.GetType().GetField("dict",
-                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public);
-                if (dictField == null) return null;
-                var dict = dictField.GetValue(World.world.units) as System.Collections.Generic.Dictionary<long, Actor>;
+                // dict字段是private的，需要用反射访问——缓存FieldInfo，只反射一次
+                if (!_unitsDictFieldResolved)
+                {
+                    _unitsDictField = World.world.units.GetType().GetField("dict",
+                        System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public);
+                    _unitsDictFieldResolved = true;
+                }
+                if (_unitsDictField == null) return null;
+                var dict = _unitsDictField.GetValue(World.world.units) as System.Collections.Generic.Dictionary<long, Actor>;
                 if (dict == null) return null;
                 if (dict.TryGetValue(id, out Actor actor))
                 {
