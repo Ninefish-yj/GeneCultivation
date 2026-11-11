@@ -51,8 +51,8 @@ namespace Code.UI
         private Vector2 _panStart;
         private string _focusNodeId;   // 点击选中的节点（详情卡；默认=当前超能）
         private bool _pathMode = true; // 仅路径模式：只显示当前超能所在链路（超能叶→小类→系→根）
-        // v0.18.94 辐射树：当前展开超能叶的小类 id（单展开——每次只看一个小类，杜绝跨组超能叶重叠）
-        private string _expandedSub;
+        // v0.45.12：分类节点展开状态（路径模式下点击展开显示该分类下所有子节点）
+        private readonly HashSet<string> _expandedNodes = new HashSet<string>();
         // 仅路径模式：链上节点紧凑重排（根在下→叶在上，居中堆叠，连线自然变短）
         private string _chainCacheKey;                               // 缓存对应的 activeId
         private readonly Dictionary<string, Vector2> _chainPos = new Dictionary<string, Vector2>();
@@ -608,7 +608,7 @@ namespace Code.UI
             string activeId = GetActiveProtoId();
             foreach (var node in _layout.Nodes)
             {
-                if (!IsNodeVisible(node)) continue;   // v0.18.93：折叠的超能叶不可点
+                if (!IsNodeVisibleInPathMode(node, activeId)) continue;   // v0.45.12：路径模式下只检测可见节点
                 Rect r = NodeScreenRect(node, activeId);
                 if (r.Contains(screenPos)) return node;
             }
@@ -633,10 +633,17 @@ namespace Code.UI
             _focusNodeId = hit.Id;
             if (hit.Level == 2 && hit.Def != null)
             {
-                // v0.45.11：点击超能叶，给单位切换当前超能
+                // 点击超能叶：给单位切换当前超能
                 PrototypeRegistry.SetForActor(_selectedActor, hit.Def.Id);
             }
-            // v0.45.11：分类节点（Level 0/1）不再做视图聚焦导航，只更新详情卡
+            else if (hit.Level == 0 || hit.Level == 1)
+            {
+                // v0.45.12：分类节点点击 → 展开/收起该分类下所有子节点（路径模式下显示更多分支）
+                if (_expandedNodes.Contains(hit.Id))
+                    _expandedNodes.Remove(hit.Id);
+                else
+                    _expandedNodes.Add(hit.Id);
+            }
         }
 
         /// <summary>可见层包围盒（根+系+小类+已展开小类的超能叶）</summary>
@@ -701,7 +708,7 @@ namespace Code.UI
             {
                 if (!IsNodeVisible(node)) continue;   // v0.18.93：折叠的超能叶不画连线
                 if (string.IsNullOrEmpty(node.ParentId)) continue;   // 根节点无父，不画入线
-                if (_pathMode && !string.IsNullOrEmpty(activeId) && !IsOnActiveChain(node, activeId)) continue;   // 仅路径模式：只画链上入边
+                if (!IsNodeVisibleInPathMode(node, activeId)) continue;   // v0.45.12：路径模式：链上节点+手动展开的分类
                 var parent = _layout.GetNode(node.ParentId);
                 if (parent == null) continue;
                 Rect pr = NodeScreenRect(parent, activeId);
@@ -774,6 +781,22 @@ namespace Code.UI
             while (cur != null)
             {
                 if (cur.Id == node.Id) return true;
+                cur = _layout.GetNode(cur.ParentId);
+            }
+            return false;
+        }
+
+        // v0.45.12：路径模式下节点可见性判断——在链上，或祖先节点被手动展开
+        private bool IsNodeVisibleInPathMode(ProtoTreeNode node, string activeId)
+        {
+            if (!_pathMode) return true;
+            if (string.IsNullOrEmpty(activeId)) return true;
+            if (IsOnActiveChain(node, activeId)) return true;
+            // 沿父链向上爬：如果任何祖先节点被展开，这个子节点也显示
+            var cur = _layout.GetNode(node.ParentId);
+            while (cur != null)
+            {
+                if (_expandedNodes.Contains(cur.Id)) return true;
                 cur = _layout.GetNode(cur.ParentId);
             }
             return false;
@@ -856,7 +879,7 @@ namespace Code.UI
             foreach (var node in _layout.Nodes)
             {
                 if (!IsNodeVisible(node)) continue;   // v0.18.93：折叠的超能叶不画
-                if (_pathMode && !string.IsNullOrEmpty(activeId) && !IsOnActiveChain(node, activeId)) continue;   // 仅路径模式：只画链上节点
+                if (!IsNodeVisibleInPathMode(node, activeId)) continue;   // v0.45.12：路径模式：链上节点+手动展开的分类
                 Rect r = NodeScreenRect(node, activeId);
                 if (r.xMax < -20f || r.yMax < -20f || r.x > area.width + 20f || r.y > area.height + 20f) continue; // 视口裁剪
 
