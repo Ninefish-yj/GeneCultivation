@@ -20,6 +20,7 @@ namespace Code.Combat.Fx
 
         /// <summary>上次演出驱动时刻（真实时间）。倍速=每帧多次调用本方法，用它把 dt 收敛为真实帧间隔。</summary>
         private static float _lastTickReal = -1f;
+        private static int _frameCounter = 0;   // v0.45.6：帧计数器，非核心系统每3帧跑一次
 
         private static bool Prefix()
         {
@@ -61,7 +62,9 @@ namespace Code.Combat.Fx
 
                 try { CombatFxCore.Update(dt, CombatFxCinema.Dt); }
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] core: " + e.Message); }
-                if (!highSpeed)
+                // v0.45.6：非核心系统每3帧跑一次，人口多了也不卡
+                _frameCounter++;
+                if (!highSpeed && _frameCounter % 3 == 0)
                 {
                     try { CombatFxDirector.Tick(); }
                     catch (System.Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] tick: " + e.Message); }
