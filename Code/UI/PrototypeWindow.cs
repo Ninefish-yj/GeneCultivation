@@ -631,19 +631,15 @@ namespace Code.UI
         {
             if (hit == null) return;
             _focusNodeId = hit.Id;
-            if (hit.Level == 2 && hit.Def != null)
+            if (hit.Level == 0 || hit.Level == 1)
             {
-                // 点击超能叶：给单位切换当前超能
-                PrototypeRegistry.SetForActor(_selectedActor, hit.Def.Id);
-            }
-            else if (hit.Level == 0 || hit.Level == 1)
-            {
-                // v0.45.12：分类节点点击 → 展开/收起该分类下所有子节点（路径模式下显示更多分支）
+                // 分类节点：展开/收起该分类下所有子节点
                 if (_expandedNodes.Contains(hit.Id))
                     _expandedNodes.Remove(hit.Id);
                 else
                     _expandedNodes.Add(hit.Id);
             }
+            // v0.45.13：超能叶点击只选中显示详情，不直接切换（详情卡底部有确认按钮）
         }
 
         /// <summary>可见层包围盒（根+系+小类+已展开小类的超能叶）</summary>
@@ -1070,6 +1066,19 @@ namespace Code.UI
                     string sourceText = GetText("proto_sources_line", "原版基因支撑: ") + string.Join(" / ", feedingKeywords.ToArray());
                     GUI.color = new Color(0.6f, 0.9f, 0.75f);
                     Code.UI.DSUIText.Draw(new Rect(x, y, w, 18f), sourceText, _tagStyle);
+                    GUI.color = Color.white;
+                }
+
+                // v0.45.13：切换确认按钮（点节点只选中，点按钮才真正切换，避免误触）
+                if (!isOwn && _selectedActor != null && _selectedActor.isAlive())
+                {
+                    y += 28f;
+                    Rect btnRect = new Rect(x, y, w, 28f);
+                    GUI.color = DSUITheme.AccentGold;
+                    if (GUI.Button(btnRect, GetText("proto_switch_btn", "切换到此超能"), _buttonStyle))
+                    {
+                        PrototypeRegistry.SetForActor(_selectedActor, def.Id);
+                    }
                     GUI.color = Color.white;
                 }
             }
