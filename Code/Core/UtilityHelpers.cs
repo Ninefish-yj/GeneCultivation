@@ -103,7 +103,9 @@ namespace Code.Data
             _dataPruneBuf.Clear();
             foreach (var kv in _dataCache)
             {
-                if (kv.Key == null || now >= kv.Value.Expire) _dataPruneBuf.Add(kv.Key);
+                // v0.45.4：key为null时不加入清理列表，否则Remove(null)会抛ArgumentNullException
+                if (kv.Key == null) continue;
+                if (now >= kv.Value.Expire) _dataPruneBuf.Add(kv.Key);
             }
             for (int i = 0; i < _dataPruneBuf.Count; i++) _dataCache.Remove(_dataPruneBuf[i]);
             _dataPruneBuf.Clear();
