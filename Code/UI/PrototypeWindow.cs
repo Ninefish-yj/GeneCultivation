@@ -633,8 +633,8 @@ namespace Code.UI
             _focusNodeId = hit.Id;
             if (hit.Level == 0 || hit.Level == 1)
             {
-                // v0.45.14：只有路径模式下分类节点才展开/收起（全部显示模式下所有节点已可见，只选中看详情）
-                if (_pathMode)
+                // v0.45.15：全部显示模式下分类节点=展开/收起；路径模式下只选中看详情
+                if (!_pathMode)
                 {
                     if (_expandedNodes.Contains(hit.Id))
                         _expandedNodes.Remove(hit.Id);
