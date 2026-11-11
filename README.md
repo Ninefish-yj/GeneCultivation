@@ -20,8 +20,12 @@
 
 ### v0.45.1（2026-11-11）— 修复高人口世界卡死
 
+- **真正根因**：`FindActorById` 每次调用都反射 `GetField("dict")`，年度结算遍历几百个活跃修炼者时反射慢100~1000倍，直接卡死主线程 → 缓存FieldInfo只反射一次
 - 领域脉冲频率从 1 秒/次降到 2.5 秒/次，扫描半径从 20 格缩到 12 格
 - 屏幕外单位跳过领域脉冲计算，不再做无效区域扫描
+- 修复 `CombatAuraFx.Prune()` 内存泄漏：之前只清 `_attached`，漏清 `_auraParts`/`_auraKey` 两个字典
+- 修复 `CombatRank` 每次受伤都反射 `GetField("attackedBy")` → 缓存FieldInfo/MethodInfo
+- 补 `CombatRead._readCooldown` 死单位清理
 - 解决 16 年+人口、多王国混战下 worldbox.exe 未响应问题
 
 ---
