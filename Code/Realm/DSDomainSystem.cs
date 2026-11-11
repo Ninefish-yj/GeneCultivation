@@ -12,8 +12,8 @@ namespace Code.Realm
     /// </summary>
     public static class DSDomainSystem
     {
-        public const float PulseIntervalSeconds = 1f;
-        public const int BaseRadiusTiles = 20;
+        public const float PulseIntervalSeconds = 2.5f;   // v0.45.1：1s→2.5s，降频防高人口卡死
+        public const int BaseRadiusTiles = 12;           // v0.45.1：20→12，缩小扫描范围
 
         // 活跃单位：参战即登记，6 秒无战斗自动过期（不扫全图）
         private const float ACTIVE_TIMEOUT = 6f;
@@ -57,6 +57,8 @@ namespace Code.Realm
                 Actor a = s_activeBuf[i];
                 if (a == null || !a.isAlive()) continue;
                 if (CultivationData.GetRealmTier(a) < 6) continue;   // 6 阶以下没有领域
+                // v0.45.1：屏幕外的单位跳过脉冲，不做区域扫描（防高人口卡死）
+                if (!Code.Combat.Fx.CombatFxCore.OnScreen(a.current_position, 5f)) continue;
                 Pulse(a);
             }
             s_activeBuf.Clear();
