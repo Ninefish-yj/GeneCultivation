@@ -1052,20 +1052,27 @@ namespace Code.Core
             if (tier >= 13) return;
             if (CultivationData.GetTurbulence(actor) >= CultivationConfig.BreakthroughTurbulenceLimit) return;
 
-            // 优先正规突破
-            if (RealmJudge.CanBreakthrough(actor, out _))
+            // v0.45.2 高倍速适配：高倍速下年龄涨了几百岁但只突破一阶，会出现"人老死了还没到使徒"。
+            // 改为循环突破，直到不能突破为止，一次性补完几十年/几百年的境界进度。
+            int maxLoops = IsHighSpeed ? 13 : 1; // 高倍速最多循环13次（从0到13），正常只跑1次
+            for (int i = 0; i < maxLoops; i++)
             {
-                RealmJudge.DoBreakthrough(actor);
-                return;
-            }
+                // 优先正规突破
+                if (RealmJudge.CanBreakthrough(actor, out _))
+                {
+                    RealmJudge.DoBreakthrough(actor);
+                    continue;
+                }
 
-            // 深度觉醒经验足够则尝试深度觉醒突破
-            // v0.19.16 西幻级难度：替代路径门槛=5000×阶²（8阶32万、10阶50万、12阶72万、13阶84.5万），
-            // 高于正规路径的深度觉醒要求（绕过基因/能量条件需更深领悟）
-            int nextTier = tier + 1;
-            if (CultivationData.GetEnlightenmentExp(actor) >= CultivationData.EnlightenmentNeedFor(nextTier))   // v0.32.3：与突破判定同源
-            {
-                RealmJudge.DoEnlightenmentBreakthrough(actor);
+                // 深度觉醒经验足够则尝试深度觉醒突破
+                int nextTier = CultivationData.GetRealmTier(actor) + 1;
+                if (nextTier <= 13 && CultivationData.GetEnlightenmentExp(actor) >= CultivationData.EnlightenmentNeedFor(nextTier))
+                {
+                    RealmJudge.DoEnlightenmentBreakthrough(actor);
+                    continue;
+                }
+
+                break; // 都不满足就退出循环
             }
         }
 
