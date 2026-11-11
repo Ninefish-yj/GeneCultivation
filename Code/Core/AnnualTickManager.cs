@@ -1097,10 +1097,10 @@ namespace Code.Core
                 return;
             }
 
-            // v0.26.31：人口占比软上限——超能者达到 MaxAwakenedRatio 就停止自动觉醒，人口增长后再按比例补
+            // v0.45.7 高倍速适配：高倍速下放开觉醒上限，所有智慧生物都能觉醒，不然人口多了很快到10%上限就不再觉醒
             int capTotal, capAwakened;
             CountCultivablePopulation(out capTotal, out capAwakened);
-            if (AwakenCapReached(capTotal, capAwakened))
+            if (!IsHighSpeed && AwakenCapReached(capTotal, capAwakened))
             {
                 DSDebug.Verbose("[GeneCultivation] 觉醒人口到达上限（" + capAwakened + "/" + capTotal +                     "，上限 " + (Code.Core.GeneCultivationConfig.MaxAwakenedRatio * 100f).ToString("F0") + "%），本年度跳过凡人觉醒");
                 return;
@@ -1108,7 +1108,8 @@ namespace Code.Core
 
             int checkedCount = 0;
             int awakenedCount = 0;
-            int maxCheckPerYear = 2000; // 每年最多检查2000个凡人，让更多超能者产生
+            // v0.45.7：高倍速下每年检查所有凡人，不限制2000个
+            int maxCheckPerYear = IsHighSpeed ? 999999 : 2000;
             int totalUnits = 0;
             int errorCount = 0;
 
@@ -1147,7 +1148,7 @@ namespace Code.Core
                                 capAwakened++;   // v0.26.31：随觉醒推进实时判断占比，避免单年冲过上限
                                 // v0.27.53 觉醒演出由 RealmJudge.AwakenMortal 内部统一播放（收敛版），不再叠加年度炸裂演出
                             }
-                            if (AwakenCapReached(capTotal, capAwakened)) break;   // 达标即止（本年度不再觉醒）
+                            if (AwakenCapReached(capTotal, capAwakened) && !IsHighSpeed) break;   // 高倍速下不限制觉醒上限
                         }
                     }
                     catch (Exception e)
