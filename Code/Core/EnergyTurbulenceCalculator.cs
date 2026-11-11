@@ -71,6 +71,8 @@ namespace Code.Core
             {
                 gain *= 1.2f;
             }
+            // v0.45.8：高倍速下修炼速度×10，不然200年都攒不够突破能量
+            if (Code.Core.AnnualTickManager.IsHighSpeed) gain *= 10f;
 
             //  原版深度交互：修炼速度受原版属性影响（smart/genius/blessed修炼更快）
             gain *= VanillaInteractionManager.GetCultivationSpeedMultiplier(actor);

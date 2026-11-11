@@ -742,6 +742,8 @@ namespace Code.Core
 
                 // 计算最终提升
                 float finalGain = baseGain * 1.0f * enlightMultiplier * configMultiplier * geneCultBonus * vanillaIntBonus * eraCultBonus;
+                // v0.45.8：高倍速下掌控度增长×10，不然200年都攒不够100掌控度
+                if (IsHighSpeed) finalGain *= 10f;
 
                 // 随机波动（±20%）
                 finalGain *= UnityEngine.Random.Range(0.8f, 1.2f);
