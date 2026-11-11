@@ -1,9 +1,22 @@
 // ============================================================
 // 文件: Code/Combat/Fx/DomainAuraFx.cs
-// 职责: 高阶单位脚下"持续场域纹路"——谁该亮、亮多亮、怎么贴住单位
-// 组成: 全图节流扫描 + 每单位一个 FollowActor 粒子（核心每帧贴位置）
-// 约束: 纹路 sprite 走 ElementSigilFx 的缓存，本类不建纹理；
-//       每单位只占 1 个粒子（旧版每 0.1s 补一张，会堆 4~5 个）
+// 职责: 高阶单位"战斗领域"——参考战斗之神 Domains 设计
+//
+// 核心改动（v0.45.0 重构）：
+//   旧版：6 阶起常驻挂着，满屏法阵，手机端容易崩
+//   新版：11 阶登神以上才有，且**只在战斗时展开**，脱战 1.1 秒淡出
+//
+// 构成（战斗时脚下半径 4 格）：
+//   ① 贴地光盘：半透明元素色圆，随单位移动；
+//   ② 外环法环：分段圆环缓慢旋转；
+//   ③ 周期脉冲：每 1.2 秒往外扩散一圈淡环；
+//   ④ 上升光点：从边缘往上飘的小像素。
+//
+// 性能控制（防手机闪退）：
+//   - 同屏上限按世界人口分档：24/18/12/8；
+//   - 屏幕外单位只保留光盘，不生成光点和脉冲；
+//   - 脱战自动淡出，不常驻挂在脚下；
+//   - 扫描间隔 0.8 秒，不每帧遍历全图。
 // ============================================================
 
 using System.Collections.Generic;
@@ -13,44 +26,55 @@ namespace Code.Combat.Fx
 {
     public static class DomainAuraFx
     {
-        private const int MIN_TIER = 6;              // 场域从 6 阶起
-        private const int MAX_TRACKED = 16;          // 同屏最多 16 个光环（性能上限）
-        private const float SCAN_INTERVAL = 1.0f;    // 全图扫描间隔
-        private const float ALPHA_REFRESH = 0.1f;    // 透明度刷新间隔（能量变化不需要每帧读）
-        private const float LONG_LIFE = 999999f;     // 常驻粒子：靠 Kill() 回收
-
-        // 能量 → 透明度：饱和曲线，不依赖能量面值的量级
-        private const float ENERGY_HALF = 120f;
-        private const float ALPHA_MIN = 0.18f;
-        private const float ALPHA_MAX = 0.72f;
-        private const float DEEP_AWAKEN_BONUS = 0.12f;
+        private const int MIN_TIER = 11;             // 登神以上才有领域
+        private const float COMBAT_MEMORY = 3.5f;    // 战斗后领域还亮多久
+        private const float FADE_SECONDS = 1.1f;     // 脱战淡出时间
+        private const float SCAN_INTERVAL = 0.8f;    // 全图扫描间隔
+        private const float PULSE_EVERY = 1.2f;      // 脉冲扩散环间隔
+        private const float MOTE_EVERY = 0.4f;       // 光点生成间隔
+        private const float RADIUS_TILES = 4f;       // 领域半径
 
         private sealed class TrackState
         {
-            public CombatFxParticle Particle;
-            public string Element;
+            public Actor Actor;
+            public long Id;
             public int Tier;
-            public float NextAlpha;
+            public string Element;
+            public float CombatUntil;   // 战斗记忆截止时间
+            public float Alpha;         // 当前透明度 0..1
+            public float NextPulse;
+            public float NextMote;
+            public CombatFxParticle Disk;   // 贴地光盘
+            public CombatFxParticle Ring;   // 外环法环
         }
 
-        private static readonly Dictionary<Actor, TrackState> _tracked = new Dictionary<Actor, TrackState>();
-        private static readonly List<Actor> _removeBuf = new List<Actor>();
+        private static readonly Dictionary<long, TrackState> _tracked = new Dictionary<long, TrackState>();
+        private static readonly List<long> _removeBuf = new List<long>();
         private static float _nextScan;
 
-        /// <summary>把一个单位加入场域名单（幂等；满了就忽略）</summary>
+        /// <summary>记录一次战斗（挨打/打人都算）。由 CombatFxDirector 在伤害时调用。</summary>
         public static void Track(Actor actor)
         {
-            if (actor == null) return;
-            if (_tracked.ContainsKey(actor)) return;
-            if (_tracked.Count >= MAX_TRACKED) return;
-            _tracked[actor] = new TrackState();
+            if (actor == null || actor.data == null) return;
+            long id = actor.data.id;
+            if (id < 0) return;
+            TrackState st;
+            if (!_tracked.TryGetValue(id, out st))
+            {
+                // 不在名单里但在战斗中：尝试加入
+                if (_tracked.Count >= MaxActive()) return;
+                int tier = Code.Data.CultivationData.GetRealmTier(actor);
+                if (tier < MIN_TIER) return;
+                st = new TrackState { Actor = actor, Id = id, Tier = tier };
+                _tracked[id] = st;
+            }
+            st.CombatUntil = Time.unscaledTime + COMBAT_MEMORY;
         }
 
-        /// <summary>每帧驱动：节流扫描全图 → 逐个维护光环</summary>
+        /// <summary>每帧驱动。</summary>
         public static void Tick()
         {
             float now = Time.unscaledTime;
-            SeedFromPlayer();          // 先占位：玩家正在看的单位优先入列
             ScanWorld(now);
 
             if (_tracked.Count == 0) return;
@@ -58,166 +82,208 @@ namespace Code.Combat.Fx
             _removeBuf.Clear();
             foreach (var kv in _tracked)
             {
-                if (!UpdateOne(kv.Key, kv.Value, now)) _removeBuf.Add(kv.Key);
+                if (!UpdateOne(kv.Value, now)) _removeBuf.Add(kv.Key);
             }
             for (int i = 0; i < _removeBuf.Count; i++)
             {
-                KillParticle(_tracked[_removeBuf[i]]);
+                KillParticles(_tracked[_removeBuf[i]]);
                 _tracked.Remove(_removeBuf[i]);
             }
-            _removeBuf.Clear();
         }
 
-        /// <summary>清空（换档/世界销毁）</summary>
+        /// <summary>清空（换档/世界销毁）。</summary>
         public static void Clear()
         {
-            foreach (var kv in _tracked) KillParticle(kv.Value);
+            foreach (var kv in _tracked) KillParticles(kv.Value);
             _tracked.Clear();
-            _removeBuf.Clear();
             _nextScan = 0f;
         }
 
         // ------------------------------------------------------------ 内部
 
-        /// <summary>节流扫描全图：把 6 阶以上、在屏幕内的单位收进名单</summary>
+        /// <summary>同屏上限按世界人口分档。</summary>
+        private static int MaxActive()
+        {
+            int pop = 0;
+            try { if (World.world != null && World.world.units != null) pop = World.world.units.units_only_alive.Count; } catch (System.Exception) { }
+            if (pop > 800) return 8;
+            if (pop > 400) return 12;
+            if (pop > 150) return 18;
+            return 24;
+        }
+
+        /// <summary>节流扫描全图：把 11 阶+、在屏幕内的单位收进名单。</summary>
         private static void ScanWorld(float now)
         {
             if (now < _nextScan) return;
             _nextScan = now + SCAN_INTERVAL;
-            if (_tracked.Count >= MAX_TRACKED) return;
+            if (World.world == null || World.world.units == null) return;
+            if (_tracked.Count >= MaxActive()) return;
 
             try
             {
-                if (World.world == null) return;
-                var units = World.world.units.getSimpleList();   // ActorManager：全部单位
+                var units = World.world.units.units_only_alive;
                 if (units == null) return;
-
-                for (int i = 0; i < units.Count && _tracked.Count < MAX_TRACKED; i++)
+                for (int i = 0; i < units.Count && _tracked.Count < MaxActive(); i++)
                 {
                     Actor a = units[i];
-                    if (a == null || !a.isAlive()) continue;
-                    if (_tracked.ContainsKey(a)) continue;
-                    if (Code.Data.CultivationData.GetRealmTier(a) < MIN_TIER) continue;
-                    if (!CombatFxCore.OnScreen(a.current_position, 3f)) continue;
-                    Track(a);
+                    if (a == null || !a.isAlive() || a.data == null) continue;
+                    long id = a.data.id;
+                    if (id < 0 || _tracked.ContainsKey(id)) continue;
+                    int tier = Code.Data.CultivationData.GetRealmTier(a);
+                    if (tier < MIN_TIER) continue;
+                    if (!CombatFxCore.OnScreen(a.current_position, 4f)) continue;
+                    // 只给正在战斗的单位建领域（脱战不常驻）
+                    if (!a.isFighting()) continue;
+                    var st = new TrackState { Actor = a, Id = id, Tier = tier, CombatUntil = now + COMBAT_MEMORY };
+                    _tracked[id] = st;
                 }
             }
             catch (System.Exception) { }
         }
 
-        /// <summary>玩家正在看/正在操控的单位优先入列（不在扫描范围内的也能亮）</summary>
-        private static void SeedFromPlayer()
+        /// <summary>维护单个单位的领域；返回 false 表示该移出名单。</summary>
+        private static bool UpdateOne(TrackState st, float now)
         {
-            try
-            {
-                Track(SelectedObjects.getSelectedNanoObject() as Actor);
-                if (ControllableUnit.isControllingUnit()) Track(ControllableUnit.getControllableUnit());
-            }
-            catch (System.Exception) { }
-        }
+            if (st.Actor == null || !st.Actor.isAlive()) return false;
 
-        /// <summary>维护单个单位的光环；返回 false 表示该移出名单</summary>
-        private static bool UpdateOne(Actor a, TrackState st, float now)
-        {
-            if (a == null || !a.isAlive()) return false;
-
-            int tier = Code.Data.CultivationData.GetRealmTier(a);
+            int tier = Code.Data.CultivationData.GetRealmTier(st.Actor);
             if (tier < MIN_TIER) return false;
 
-            // 粒子丢了（池满/被回收/换了档）就重建
-            if (st.Particle == null || st.Particle.Life <= 0.01f)
+            // 更新战斗状态
+            bool fighting = st.Actor.isFighting() || now < st.CombatUntil;
+            float targetAlpha = fighting ? 1f : 0f;
+            st.Alpha = Mathf.MoveTowards(st.Alpha, targetAlpha, Time.deltaTime / FADE_SECONDS);
+            if (!fighting && st.Alpha <= 0.01f) return false;   // 完全淡出，移除
+
+            // 粒子丢了就重建
+            if (st.Disk == null || st.Disk.Life <= 0.01f)
             {
-                SpawnParticle(a, st, tier);
-                if (st.Particle == null) return true;    // 池满：下帧再试
+                SpawnDisk(st, tier);
+                if (st.Disk == null) return true;   // 池满，下帧再试
+            }
+            if (st.Ring == null || st.Ring.Life <= 0.01f)
+            {
+                SpawnRing(st, tier);
             }
 
-            if (now < st.NextAlpha) return true;
-            st.NextAlpha = now + ALPHA_REFRESH;
-
-            // 境界变了（突破升阶）→ 换图重建
-            if (tier != st.Tier)
+            // 境界/元素变了就重建
+            string element = ElementTraceFx.PrimaryElement(st.Actor);
+            if (tier != st.Tier || element != st.Element)
             {
-                KillParticle(st);
-                SpawnParticle(a, st, tier);
+                KillParticles(st);
+                st.Tier = tier;
+                st.Element = element;
                 return true;
             }
 
-            // 原素变了（觉醒/进化换超能）→ 换图重建
-            string element = ElementTraceFx.PrimaryElement(a);
-            if (!string.IsNullOrEmpty(element) && element != st.Element)
+            Color c = ElementTraceFx.ColorFor(st.Actor, new Color(0.95f, 0.82f, 0.42f));
+            float breathe = 1f + 0.03f * Mathf.Sin(now * 2.1f);
+
+            // 更新光盘
+            if (st.Disk != null && st.Disk.Alive)
             {
-                KillParticle(st);
-                SpawnParticle(a, st, tier);
-                return true;
+                float diskAlpha = 0.22f * st.Alpha * breathe;
+                st.Disk.Color(new Color(c.r, c.g, c.b, diskAlpha));
+                st.Disk.Sized(RADIUS_TILES * 2f, RADIUS_TILES * 2f);
+            }
+            // 更新外环
+            if (st.Ring != null && st.Ring.Alive)
+            {
+                float ringAlpha = 0.6f * st.Alpha;
+                st.Ring.Color(new Color(c.r, c.g, c.b, ringAlpha), new Color(c.r, c.g, c.b, 0f));
+                st.Ring.Sized(RADIUS_TILES * 2f, RADIUS_TILES * 2f);
+                st.Ring.Spin = 1.5f;   // 缓慢旋转
             }
 
-            Color c = ElementTraceFx.ColorFor(a, new Color(0.8f, 0.85f, 1f));
-            st.Particle.Color(new Color(c.r, c.g, c.b, AlphaOf(a, tier)));
-            st.Particle.Spin = 3f + tier * 0.5f;
+            // 脉冲扩散环（只在屏幕内、有透明度时生成）
+            st.NextPulse -= Time.deltaTime;
+            if (st.NextPulse <= 0f && st.Alpha > 0.3f && CombatFxCore.OnScreen(st.Actor.current_position, 5f))
+            {
+                st.NextPulse = PULSE_EVERY;
+                SpawnPulse(st.Actor, c, st.Alpha);
+            }
+
+            // 上升光点（屏幕外不生成，省性能）
+            st.NextMote -= Time.deltaTime;
+            if (st.NextMote <= 0f && st.Alpha > 0.3f && CombatFxCore.OnScreen(st.Actor.current_position, 5f))
+            {
+                st.NextMote = MOTE_EVERY;
+                SpawnMote(st.Actor, c);
+            }
             return true;
         }
 
-        /// <summary>建一个常驻粒子：位置由 CombatFxCore.Update 每帧贴合 FollowActor</summary>
-        private static void SpawnParticle(Actor a, TrackState st, int tier)
+        /// <summary>建贴地光盘。</summary>
+        private static void SpawnDisk(TrackState st, int tier)
         {
             try
             {
-                string element = ElementTraceFx.PrimaryElement(a);
-                Sprite sp = ElementSigilFx.GetSprite(element, tier);
+                Sprite sp = ElementSigilFx.GetSprite(st.Element ?? "", tier);
                 if (sp == null) return;
-
-                float radius = Mathf.Min(1.25f + (tier - MIN_TIER) * 0.12f, 2.4f);
-                float diameter = Mathf.Clamp(radius * 2f, 2.2f, 8f);
-
-                var p = CombatFxCore.Spawn(sp, a.current_position, 1f / 160f, LONG_LIFE, FxLayer.Ground, 8);
+                var p = CombatFxCore.Spawn(sp, st.Actor.current_position, 1f / 160f, 9999f, FxLayer.Ground, 5);
                 if (p == null) return;
-
-                p.FollowActor = a;                 // ← 核心每帧执行 Pos = actor.current_position + offset
-                p.FollowOffset = Vector2.zero;
-                p.Sized(diameter, diameter);
-
-                Color c = ElementTraceFx.ColorFor(a, new Color(0.8f, 0.85f, 1f));
-                p.Color(new Color(c.r, c.g, c.b, AlphaOf(a, tier)));
-                p.Spin = 3f + tier * 0.5f;
-
-                st.Particle = p;
-                st.Element = element;
-                st.Tier = tier;
-                st.NextAlpha = 0f;
-
-                Code.Core.DSDebug.Verbose($"[法阵] 场景=常驻光环 元素={element ?? "无"} 阶={tier} 半径={radius:F2}");
+                p.FollowActor = st.Actor;
+                p.Sized(RADIUS_TILES * 2f, RADIUS_TILES * 2f);
+                st.Disk = p;
             }
             catch (System.Exception) { }
         }
 
-        private static void KillParticle(TrackState st)
+        /// <summary>建外环法环。</summary>
+        private static void SpawnRing(TrackState st, int tier)
         {
-            if (st == null) return;
-            try { if (st.Particle != null) st.Particle.Kill(); } catch (System.Exception) { }
-            st.Particle = null;
-        }
-
-        /// <summary>透明度：能量越高越亮，深度觉醒额外加亮，高阶自带一点底光</summary>
-        private static float AlphaOf(Actor a, int tier)
-        {
-            float energy = 0f;
-            try { energy = Code.Data.CultivationData.GetEnergy(a); } catch (System.Exception) { }
-            if (energy < 0f) energy = 0f;
-
-            float ratio = energy / (energy + ENERGY_HALF);       // 0 → 1 的饱和曲线
-            float alpha = Mathf.Lerp(ALPHA_MIN, ALPHA_MAX, Mathf.Clamp01(ratio));
-
             try
             {
-                if (a.hasStatus(Code.Core.DSStatusManager.STATUS_DEEP_AWAKENING))
-                {
-                    alpha += DEEP_AWAKEN_BONUS;
-                }
+                Sprite sp = CombatFxArt.Rings != null && CombatFxArt.Rings.Length > 1 ? CombatFxArt.Rings[1] : null;
+                if (sp == null) return;
+                var p = CombatFxCore.Spawn(sp, st.Actor.current_position, 1f / 100f, 9999f, FxLayer.Ground, 6);
+                if (p == null) return;
+                p.FollowActor = st.Actor;
+                p.Sized(RADIUS_TILES * 2f, RADIUS_TILES * 2f);
+                p.Spin = 1.5f;
+                st.Ring = p;
             }
             catch (System.Exception) { }
+        }
 
-            alpha += Mathf.Clamp01((tier - MIN_TIER) / 7f) * 0.12f;
-            return Mathf.Clamp01(alpha);
+        /// <summary>脉冲扩散环（临时粒子，从中心往外扩然后消失）。</summary>
+        private static void SpawnPulse(Actor a, Color c, float alpha)
+        {
+            try
+            {
+                Sprite sp = CombatFxArt.Rings != null && CombatFxArt.Rings.Length > 0 ? CombatFxArt.Rings[0] : null;
+                if (sp == null) return;
+                var p = CombatFxCore.Spawn(sp, a.current_position, 1f / 100f, 0.9f, FxLayer.Ground, 7);
+                if (p == null) return;
+                p.Sized(0.5f, RADIUS_TILES * 2.2f);
+                p.Color(new Color(c.r, c.g, c.b, 0.5f * alpha), new Color(c.r, c.g, c.b, 0f));
+            }
+            catch (System.Exception) { }
+        }
+
+        /// <summary>上升光点。</summary>
+        private static void SpawnMote(Actor a, Color c)
+        {
+            try
+            {
+                float side = Random.value < 0.5f ? -1f : 1f;
+                Vector2 at = a.current_position + new Vector2(side * RADIUS_TILES * 0.5f, Random.Range(-0.2f, 0.3f));
+                var p = CombatFxCore.Spawn(CombatFxArt.Rings != null && CombatFxArt.Rings.Length > 2 ? CombatFxArt.Rings[2] : null, at, 1f / 100f, 0.6f, FxLayer.Ground, 8);
+                if (p == null) return;
+                p.Sized(0.15f, 0.15f);
+                p.Moving(new Vector2(side * 0.3f, 1.2f), 0f, 2f);
+                p.Color(new Color(c.r, c.g, c.b, 0.8f), new Color(c.r, c.g, c.b, 0f));
+            }
+            catch (System.Exception) { }
+        }
+
+        private static void KillParticles(TrackState st)
+        {
+            try { if (st.Disk != null) st.Disk.Kill(); } catch (System.Exception) { }
+            try { if (st.Ring != null) st.Ring.Kill(); } catch (System.Exception) { }
+            st.Disk = null;
+            st.Ring = null;
         }
     }
 }

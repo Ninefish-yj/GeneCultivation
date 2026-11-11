@@ -65,6 +65,7 @@ namespace Code.Combat.Fx
                 try { Code.Combat.Fx.CombatAuraFx.EnsureForAllHighTier(UnityEngine.Time.realtimeSinceStartup); } catch (System.Exception) { }
                 try { Code.Combat.Fx.CombatAuraFx.Prune(); } catch (System.Exception) { }
                 try { Code.Combat.Fx.CombatAuraFx.TickOrbiters(dt); } catch (System.Exception) { }   // v0.35.0：环绕光点
+                try { Code.Combat.Fx.RealmAuraFx.Tick(dt); } catch (System.Exception) { }         // v0.45.0：境界常驻描边光环
                 Code.Combat.Moves.CombatMovePose.Tick(dt);      // v0.21.5 招式动作姿态衰减
                 Code.Combat.Moves.CombatImpactPose.Tick(dt);    // v0.21.11 受击反应姿态衰减
                 Code.Realm.Prototype.SummonEngine.Tick(dt);   // v0.18.99 召唤物生命周期（与演出同节奏）
