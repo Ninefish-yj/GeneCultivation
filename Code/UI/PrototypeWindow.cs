@@ -633,13 +633,16 @@ namespace Code.UI
             _focusNodeId = hit.Id;
             if (hit.Level == 0 || hit.Level == 1)
             {
-                // 分类节点：展开/收起该分类下所有子节点
-                if (_expandedNodes.Contains(hit.Id))
-                    _expandedNodes.Remove(hit.Id);
-                else
-                    _expandedNodes.Add(hit.Id);
+                // v0.45.14：只有路径模式下分类节点才展开/收起（全部显示模式下所有节点已可见，只选中看详情）
+                if (_pathMode)
+                {
+                    if (_expandedNodes.Contains(hit.Id))
+                        _expandedNodes.Remove(hit.Id);
+                    else
+                        _expandedNodes.Add(hit.Id);
+                }
             }
-            // v0.45.13：超能叶点击只选中显示详情，不直接切换（详情卡底部有确认按钮）
+            // 超能叶：点击只选中显示详情，不直接切换（详情卡底部有确认按钮）
         }
 
         /// <summary>可见层包围盒（根+系+小类+已展开小类的超能叶）</summary>
