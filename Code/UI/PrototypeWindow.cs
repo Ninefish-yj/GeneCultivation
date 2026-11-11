@@ -622,10 +622,8 @@ namespace Code.UI
         /// <summary>节点是否可见：根/系/小类恒可见；超能叶仅在其所属小类展开时可见（路径模式链上叶恒显）</summary>
         private bool IsNodeVisible(ProtoTreeNode node)
         {
-            if (node.Level != 2) return true;
-            string activeId = GetActiveProtoId();
-            if (_pathMode && !string.IsNullOrEmpty(activeId) && IsOnActiveChain(node, activeId)) return true;
-            return node.ParentId == _expandedSub;   // v0.18.94 单展开：同一时刻只看一个小类
+            // v0.45.10：所有节点都可见，不再单展开模式，所有超能叶都可点击
+            return true;
         }
 
         /// <summary>节点点击：小类切换超能叶展开/收起（单展开，展开 Fit 局部、收起 Fit 可见层）；其余节点仅选中详情</summary>
@@ -635,16 +633,13 @@ namespace Code.UI
             _focusNodeId = hit.Id;
             if (hit.Level == 1)
             {
-                if (_expandedSub == hit.Id)
-                {
-                    _expandedSub = null;
-                    FitToRect(ComputeVisibleBounds());
-                }
-                else
-                {
-                    _expandedSub = hit.Id;
-                    FitToRect(ComputeSubLocalBounds(hit.Id));
-                }
+                // 小类节点：点击聚焦到该小类
+                FitToRect(ComputeSubLocalBounds(hit.Id));
+            }
+            else if (hit.Level == 2 && hit.Def != null)
+            {
+                // v0.45.10：点击超能叶，给单位切换当前超能
+                PrototypeRegistry.SetForActor(_selectedActor, hit.Def.Id);
             }
         }
 

@@ -137,6 +137,18 @@ namespace Code.Realm.Prototype
             return data.custom_data_string.TryGetValue("ds_prototype", out string id) && !string.IsNullOrEmpty(id);
         }
 
+        /// <summary>v0.45.10：给单位切换超能（点击异能树叶子节点）</summary>
+        public static void SetForActor(Actor actor, string prototypeId)
+        {
+            if (actor == null) return;
+            var data = Code.Data.ActorDataAccessor.GetData(actor);
+            if (data == null || data.custom_data_string == null) return;
+            if (string.IsNullOrEmpty(prototypeId))
+                data.custom_data_string.Remove("ds_prototype");
+            else
+                data.custom_data_string["ds_prototype"] = prototypeId;
+        }
+
         /// <summary>大类名称列表（树 UI 第一层）</summary>
         public static List<string> GetCategoryNames()
         {
