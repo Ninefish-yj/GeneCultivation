@@ -631,16 +631,12 @@ namespace Code.UI
         {
             if (hit == null) return;
             _focusNodeId = hit.Id;
-            if (hit.Level == 1)
+            if (hit.Level == 2 && hit.Def != null)
             {
-                // 小类节点：点击聚焦到该小类
-                FitToRect(ComputeSubLocalBounds(hit.Id));
-            }
-            else if (hit.Level == 2 && hit.Def != null)
-            {
-                // v0.45.10：点击超能叶，给单位切换当前超能
+                // v0.45.11：点击超能叶，给单位切换当前超能
                 PrototypeRegistry.SetForActor(_selectedActor, hit.Def.Id);
             }
+            // v0.45.11：分类节点（Level 0/1）不再做视图聚焦导航，只更新详情卡
         }
 
         /// <summary>可见层包围盒（根+系+小类+已展开小类的超能叶）</summary>
