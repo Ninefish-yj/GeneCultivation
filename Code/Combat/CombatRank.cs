@@ -10,6 +10,29 @@ namespace Code.Combat
 {
     public static class CombatRank
     {
+        // v0.45.1：缓存反射信息，避免每次受伤都GetField/GetMethod（高频路径）
+        private static System.Reflection.FieldInfo _attackedByField;
+        private static System.Reflection.MethodInfo _getAttackedByMethod;
+        private static bool _reflectionResolved;
+
+        private static void ResolveReflection()
+        {
+            if (_reflectionResolved) return;
+            _reflectionResolved = true;
+            try
+            {
+                _attackedByField = typeof(Actor).GetField("attackedBy",
+                    System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            }
+            catch { }
+            try
+            {
+                _getAttackedByMethod = typeof(Actor).GetMethod("GetAttackedBy",
+                    System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            }
+            catch { }
+        }
+
         /// <summary>
         /// 获取跨阶伤害衰减率（防御者阶位 vs 攻击者阶位）
         /// 返回0~1的衰减比例，1表示完全免疫
@@ -59,11 +82,10 @@ namespace Code.Combat
 
             // 检测攻击者：0.51.x 中 attackedBy 是 internal 字段（getHit 时赋值），外部程序集只能反射
             BaseSimObject attackerObj = null;
+            ResolveReflection();
             try
             {
-                var attackedByField = typeof(Actor).GetField("attackedBy",
-                    System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                if (attackedByField != null) attackerObj = attackedByField.GetValue(actor) as BaseSimObject;
+                if (_attackedByField != null) attackerObj = _attackedByField.GetValue(actor) as BaseSimObject;
             }
             catch { }
             // 兼容其他版本：GetAttackedBy() 方法（存在时调用）
@@ -71,9 +93,7 @@ namespace Code.Combat
             {
                 try
                 {
-                    var getAttackedBy = typeof(Actor).GetMethod("GetAttackedBy",
-                        System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                    if (getAttackedBy != null) attackerObj = getAttackedBy.Invoke(actor, null) as BaseSimObject;
+                    if (_getAttackedByMethod != null) attackerObj = _getAttackedByMethod.Invoke(actor, null) as BaseSimObject;
                 }
                 catch { }
             }

@@ -340,6 +340,9 @@ namespace Code.Combat.Fx
             {
                 try { Code.Realm.Genome.GeneStatBonus.Forget(dead[i]); } catch (System.Exception) { }   // v0.35.3：清掉基因属性记录
                 _attached.Remove(dead[i]);
+                // v0.45.1：之前只清了_attached，_auraParts和_auraKey残留死单位条目，16年累积内存泄漏
+                _auraParts.Remove(dead[i]);
+                _auraKey.Remove(dead[i]);
             }
         }
     }
