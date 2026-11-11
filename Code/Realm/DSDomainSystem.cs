@@ -23,6 +23,9 @@ namespace Code.Realm
         private static readonly List<Actor> s_activeBuf = new List<Actor>();
         private static float s_nextPulse;
 
+        /// <summary>脉冲间隔：高倍速下进一步降频，避免疯狂扫描卡死。v0.45.2。</summary>
+        private static float PulseInterval => Code.Core.AnnualTickManager.IsHighSpeed ? 5f : 2.5f;
+
         private static readonly HashSet<long> s_seen = new HashSet<long>();
         private static Action<Actor> s_pulseCb;
         private static Actor s_pulseCaster;
@@ -44,7 +47,7 @@ namespace Code.Realm
         {
             float now = Time.unscaledTime;
             if (now < s_nextPulse) return;
-            s_nextPulse = now + PulseIntervalSeconds;
+            s_nextPulse = now + PulseInterval;
 
             PurgeStale(now);
             if (s_active.Count == 0) return;

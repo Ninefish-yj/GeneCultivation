@@ -261,14 +261,40 @@ namespace Code.Core
         }
 
         /// <summary>全局年度结算（每年只执行一次：战乱失控指数、凡人觉醒、灾变、维度投影、持久化）</summary>
+        private static float _lastHighSpeedSettleTime = -1f;
+
+        /// <summary>当前倍速倍率（1=正常，10000=极速）。v0.45.2 高倍速适配。</summary>
+        public static float CurrentSpeedMultiplier
+        {
+            get
+            {
+                try { return Config.time_scale_asset != null ? Config.time_scale_asset.multiplier : 1f; }
+                catch { return 1f; }
+            }
+        }
+
+        /// <summary>是否高倍速（>50倍）。高倍速下年度结算改为真实时间节流。</summary>
+        public static bool IsHighSpeed => CurrentSpeedMultiplier > 50f;
+
         private static void ExecuteGlobalAnnualSettlement(bool force = false)
         {
             try
             {
-                // 每年只执行一次：时间驱动与年龄驱动共享世界时间年标记（防止双驱动重复结算）
-                int year = GetWorldYear();
-                if (!force && year >= 0 && _globalSettledYear == year) return;
-                if (year >= 0) _globalSettledYear = year;
+                // v0.45.2 高倍速适配：>50倍速时，年度结算改为每2秒真实时间结算一次，
+                // 不再每年都触发（10000倍速下每年只有几毫秒，会疯狂触发卡死）
+                if (IsHighSpeed && !force)
+                {
+                    float now = Time.unscaledTime;
+                    if (_lastHighSpeedSettleTime > 0f && now - _lastHighSpeedSettleTime < 2f) return;
+                    _lastHighSpeedSettleTime = now;
+                }
+                else
+                {
+                    // 每年只执行一次：时间驱动与年龄驱动共享世界时间年标记（防止双驱动重复结算）
+                    int year = GetWorldYear();
+                    if (!force && year >= 0 && _globalSettledYear == year) return;
+                    if (year >= 0) _globalSettledYear = year;
+                }
 
                 DSDebug.Verbose("===== 全局年度结算开始 =====");
 

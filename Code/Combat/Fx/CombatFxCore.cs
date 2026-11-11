@@ -256,6 +256,8 @@ namespace Code.Combat.Fx
         {
             EnsureInit();
             if (_live.Count >= MaxLive) return null;
+            // v0.45.2 高倍速适配：>50倍速下，粒子生成概率降低90%，避免疯狂生成卡死
+            if (Code.Core.AnnualTickManager.IsHighSpeed && UnityEngine.Random.value > 0.1f) return null;
             CombatFxParticle p = _free.Count > 0 ? _free.Pop() : Create();
             p.Frames = frames;
             // v0.21.6.2 帧动画修复（"素材特效全是贴图"根因）：多帧素材此前 Fps=0 永不切帧，
