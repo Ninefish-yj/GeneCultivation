@@ -374,7 +374,8 @@ namespace Code.UI
             }
             GUIStyle nameStyle = DSGUIStylePool.Label(top3 ? _fontSize + 1 : _fontSize, FontStyle.Bold);
             GUI.color = selected ? DSUITheme.AccentGold : (top3 ? new Color(1f, 0.97f, 0.88f, 1f) : DSUITheme.BodyText);
-            GUI.Label(new Rect(textX, y1 - 2f, textW, 22f), actor.getName(), nameStyle);
+            // v0.45.9：名字标签高度跟随字体大小，不然字体大了会被截断
+            GUI.Label(new Rect(textX, y1 - 2f, textW, _fontSize + 6f), actor.getName(), nameStyle);
             GUI.color = Color.white;
 
             // 第 1 名：名字右上方皇冠装饰（参考图前三专属头饰）
@@ -395,7 +396,8 @@ namespace Code.UI
             GUIStyle ms = DSGUIStylePool.Label(_fontSize - 1, FontStyle.Bold, true, TextAnchor.MiddleCenter);
             Vector2 msSize = ms.CalcSize(new GUIContent(metricText));
             float badgeW = Mathf.Max(metricW * 0.72f, msSize.x + 18f);
-            float badgeH = top3 ? 26f : 21f;
+            // v0.45.9：徽章高度跟随字体大小，不然字体大了徽章还是固定大小会被截断
+            float badgeH = top3 ? (_fontSize + 14f) : (_fontSize + 10f);
             Rect metricRect = new Rect(rowRect.xMax - padR - badgeW, y1 + (badgeSize - badgeH) / 2f, badgeW, badgeH);
             Color metricFill = _sortMode == 2
                 ? (turbulence >= 70f ? new Color(0.72f, 0.24f, 0.22f, 0.88f)
