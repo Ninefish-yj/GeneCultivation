@@ -256,14 +256,16 @@ namespace Code.Combat
                     string typeId = (t != null && t.Type != null) ? t.Type.id : "";
 
                     // 裂纹本体：按距中心比例决定深浅（越中心越深），颜色取自地块
+                    // v0.45.17：裂纹更黑更明显（原来alpha 0.45-0.8，现在0.6-1.0）
                     float k = Mathf.Clamp01(1f - Vector2.Distance(center, p) / Mathf.Max(0.5f, radius));
-                    Color crackCol = new Color(0.16f, 0.13f, 0.11f, 0.45f + 0.35f * k);
+                    Color crackCol = new Color(0.1f, 0.08f, 0.07f, 0.6f + 0.4f * k);
                     var crack = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.Crack, p,
                         1f / 96f, 0.55f + 0.25f * k, Code.Combat.Fx.FxLayer.Ground, 6);
                     if (crack != null)
                     {
                         crack.Rot = rnd.Next(0, 360);
-                        crack.Sized(0.85f + 0.25f * k, 0.85f + 0.25f * k);   // 1 格大小
+                        // v0.45.17：裂纹尺寸更大（原来0.85-1.1，现在1.1-1.5）
+                        crack.Sized(1.1f + 0.4f * k, 1.1f + 0.4f * k);
                         crack.Color(crackCol, new Color(crackCol.r, crackCol.g, crackCol.b, 0f));
                     }
 
@@ -272,12 +274,13 @@ namespace Code.Combat
 
             // 真实下陷裂纹：3 方向、长度 ≤2（原来 6 方向×3 太长太乱）
                 // v0.28.62：焦黑渐变——边缘一圈暗色，制造"被烧穿"的塌陷感
+                // v0.45.17：焦痕圈更大更黑（原来radius*0.9-1.35，现在radius*1.1-1.6；alpha从0.42调到0.6）
                 var charred = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.AnimRing, center,
                     1f / 96f, 1.2f, Code.Combat.Fx.FxLayer.Ground, 4);
                 if (charred != null)
                 {
-                    charred.Sized(radius * 0.9f, radius * 1.35f);
-                    charred.Color(new Color(0.06f, 0.05f, 0.045f, 0.42f), new Color(0.09f, 0.07f, 0.06f, 0f));
+                    charred.Sized(radius * 1.1f, radius * 1.6f);
+                    charred.Color(new Color(0.04f, 0.03f, 0.025f, 0.6f), new Color(0.07f, 0.05f, 0.04f, 0f));
                 }
 
                 // v0.28.62：熔岩发光裂缝——被烧成熔岩的格子铺暖色辉光，贴合地面而不是漂浮
@@ -857,7 +860,8 @@ namespace Code.Combat
             }
         }
 
-        /// <summary>对单格按力度应用破坏（force 2+ 降格、3+ 岩浆、4 二次降格）。</summary>
+        /// <summary>对单格按力度应用破坏（force 2+ 降格、3+ 岩浆、4 二次降格）。
+        /// v0.45.17：加深破坏深度——force=1边缘也降格、force=2降两次、force=3降两次</summary>
         private static bool ApplyForceToTile(int x, int y, int force, bool magma)
         {
             WorldTile tile = World.world.GetTileSimple(x, y);
@@ -870,19 +874,30 @@ namespace Code.Combat
                 try
                 {
                     // 轻量烧焦（不带 shake：震动由 Blast/Furrow 统一 Quake 触发）
+                    // v0.45.17：加热从8+force*4调到15+force*6（低阶阶段更明显）
                     TerraformOptions opt = new TerraformOptions
                     {
                         explode_tile = true,
                         damage_buildings = true,
                         add_burned = true,
-                        add_heat = 8 + force * 4
+                        add_heat = 15 + force * 6
                     };
                     MapAction.explodeTile(tile, 0f, 1f, tile, opt);
                     changed = true;
                 }
                 catch { }
             }
+            // v0.45.17：force=1 边缘格也小概率降格（让4-5阶也能看到坑）
+            if (force >= 1 && CanDecrease(tile) && UnityEngine.Random.value < 0.35f)
+            {
+                try { MapAction.decreaseTile(tile, false, "flash"); tile = RefreshTileRef(tile); changed = true; } catch { }
+            }
             if (force >= 2 && CanDecrease(tile))
+            {
+                try { MapAction.decreaseTile(tile, false, "flash"); tile = RefreshTileRef(tile); changed = true; } catch { }
+            }
+            // v0.45.17：force=3 也降两次（原来只降一次，不够深）
+            if (force >= 3 && tile != null && CanDecrease(tile))
             {
                 try { MapAction.decreaseTile(tile, false, "flash"); tile = RefreshTileRef(tile); changed = true; } catch { }
             }

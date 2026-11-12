@@ -1426,25 +1426,34 @@ namespace Code.Combat.Fx
         private static float CrackAt(int x, int y, int w, int h)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
-            float min = 10f;
-            for (int i = 0; i < 6; i++)
+            float min = 8f;
+            // v0.45.17：裂纹加粗加长（原来1.5px太细、11-19px太短，看不清）
+            for (int i = 0; i < 8; i++)
             {
-                float a = (i * 60f + (LinHash(i + 3) - 0.5f) * 22f) * Mathf.Deg2Rad;
-                float len = 11f + LinHash(i + 9) * 8f;
+                float a = (i * 45f + (LinHash(i + 3) - 0.5f) * 30f) * Mathf.Deg2Rad;
+                float len = 16f + LinHash(i + 9) * 16f;   // 16-32像素（原来11-19）
                 float ex = cx + Mathf.Cos(a) * len;
                 float ey = cy + Mathf.Sin(a) * len;
                 min = Mathf.Min(min, SegDist(x, y, cx, cy, ex, ey));
-                // 主干末梢分叉（漫画裂纹毛刺）
-                float brk = (LinHash(i * 5 + 17) - 0.5f) * 0.6f;
-                float bx = cx + Mathf.Cos(a + brk) * len * 0.72f;
-                float by = cy + Mathf.Sin(a + brk) * len * 0.72f;
+                // 主干末梢分叉（漫画裂纹毛刺）—— v0.45.17 加两层分叉
+                float brk = (LinHash(i * 5 + 17) - 0.5f) * 0.8f;
+                float bx = cx + Mathf.Cos(a + brk) * len * 0.65f;
+                float by = cy + Mathf.Sin(a + brk) * len * 0.65f;
                 min = Mathf.Min(min, SegDist(x, y, bx, by, ex, ey));
+                // 第二层分叉（中段小刺）
+                float brk2 = (LinHash(i * 7 + 31) - 0.5f) * 1.2f;
+                float mx = cx + Mathf.Cos(a) * len * 0.45f;
+                float my = cy + Mathf.Sin(a) * len * 0.45f;
+                float mx2 = mx + Mathf.Cos(a + brk2) * len * 0.25f;
+                float my2 = my + Mathf.Sin(a + brk2) * len * 0.25f;
+                min = Mathf.Min(min, SegDist(x, y, mx, my, mx2, my2));
             }
             // 中心裂核（星形硬心）
             float d = Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
-            float core = d <= 2.2f ? 1f : Mathf.Max(0f, 1f - (d - 2.2f) / 3f);
-            if (min <= 1.5f) return 1f;
-            return core * 0.8f;
+            float core = d <= 3f ? 1f : Mathf.Max(0f, 1f - (d - 3f) / 4f);
+            // v0.45.17：线宽从1.5px调到2.8px（更粗更明显）
+            if (min <= 2.8f) return 1f;
+            return core * 0.85f;
         }
 
         /// <summary>符文法阵环：粗环 + 圆周 12 刻度（领域展开）。
