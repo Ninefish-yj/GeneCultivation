@@ -274,13 +274,13 @@ namespace Code.Combat
 
             // 真实下陷裂纹：3 方向、长度 ≤2（原来 6 方向×3 太长太乱）
                 // v0.28.62：焦黑渐变——边缘一圈暗色，制造"被烧穿"的塌陷感
-                // v0.45.17：焦痕圈更大更黑（原来radius*0.9-1.35，现在radius*1.1-1.6；alpha从0.42调到0.6）
+                // v0.45.17：焦痕圈更大更黑（折中：radius*1.0-1.5，alpha 0.5）
                 var charred = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.AnimRing, center,
                     1f / 96f, 1.2f, Code.Combat.Fx.FxLayer.Ground, 4);
                 if (charred != null)
                 {
-                    charred.Sized(radius * 1.1f, radius * 1.6f);
-                    charred.Color(new Color(0.04f, 0.03f, 0.025f, 0.6f), new Color(0.07f, 0.05f, 0.04f, 0f));
+                    charred.Sized(radius * 1.0f, radius * 1.5f);
+                    charred.Color(new Color(0.05f, 0.04f, 0.035f, 0.5f), new Color(0.08f, 0.06f, 0.05f, 0f));
                 }
 
                 // v0.28.62：熔岩发光裂缝——被烧成熔岩的格子铺暖色辉光，贴合地面而不是漂浮
@@ -874,21 +874,21 @@ namespace Code.Combat
                 try
                 {
                     // 轻量烧焦（不带 shake：震动由 Blast/Furrow 统一 Quake 触发）
-                    // v0.45.17：加热从8+force*4调到15+force*6（低阶阶段更明显）
+                    // v0.45.17：加热从8+force*4调到12+force*5（折中：比原来高但不太高）
                     TerraformOptions opt = new TerraformOptions
                     {
                         explode_tile = true,
                         damage_buildings = true,
                         add_burned = true,
-                        add_heat = 15 + force * 6
+                        add_heat = 12 + force * 5
                     };
                     MapAction.explodeTile(tile, 0f, 1f, tile, opt);
                     changed = true;
                 }
                 catch { }
             }
-            // v0.45.17：force=1 边缘格也小概率降格（让4-5阶也能看到坑）
-            if (force >= 1 && CanDecrease(tile) && UnityEngine.Random.value < 0.35f)
+            // v0.45.17：force=1 边缘格小概率降格（让4-5阶也能看到坑；20%折中）
+            if (force >= 1 && CanDecrease(tile) && UnityEngine.Random.value < 0.20f)
             {
                 try { MapAction.decreaseTile(tile, false, "flash"); tile = RefreshTileRef(tile); changed = true; } catch { }
             }
