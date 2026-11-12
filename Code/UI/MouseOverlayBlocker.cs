@@ -74,20 +74,16 @@ namespace Code.UI
         /// <summary>请求拦截鼠标事件（面板可见时调用）</summary>
         public static void RequestBlock()
         {
-            EnsureInitialized();
-            if (!_initialized) return;
-
-            _blockerRequestCount++;
-            UpdateBlockerState();
+            // v0.45.36：完全禁用全屏Image拦截，只用IMGUI的e.Use()来拦截窗口内的鼠标事件
+            // 避免计数不平衡导致全局触屏失灵
+            return;
         }
 
         /// <summary>释放拦截请求（面板隐藏时调用）</summary>
         public static void ReleaseBlock()
         {
-            if (!_initialized) return;
-
-            _blockerRequestCount = Mathf.Max(0, _blockerRequestCount - 1);
-            UpdateBlockerState();
+            // v0.45.36：完全禁用全屏Image拦截
+            return;
         }
 
         /// <summary>
@@ -123,13 +119,12 @@ namespace Code.UI
         /// <summary>每帧更新（在面板的OnGUI中调用，同步拦截区域）</summary>
         public static void UpdateBlockArea(Rect panelRect, bool mouseOverPanel)
         {
-            EnsureInitialized();
-            if (!_initialized) return;
-
-            // v0.45.33：简化逻辑——直接禁用全屏Image拦截，只用IMGUI的e.Use()来拦截
-            // 避免多窗口同时打开时帧内状态混乱导致的偶发卡死
-            // 全屏Image拦截太激进，容易把鼠标事件全拦了导致无法操作地图
-            _blockerImage.raycastTarget = false;
+            // v0.45.36：完全禁用全屏Image拦截，只用IMGUI的e.Use()来拦截窗口内的鼠标事件
+            // 避免多窗口同时打开时帧内状态混乱导致的偶发卡死和触屏失灵
+            if (_blockerImage != null)
+            {
+                _blockerImage.raycastTarget = false;
+            }
         }
 
         /// <summary>强制释放所有拦截（用于面板关闭时确保鼠标恢复正常）</summary>

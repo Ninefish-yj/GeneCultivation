@@ -18,6 +18,13 @@
 
 ## 更新记录
 
+### v0.45.36（2026-11-13）— 彻底修复触屏失灵（完全禁用MouseOverlayBlocker）
+
+- 问题：手机版，游戏运行着，但触屏没反应了
+- 根因：MouseOverlayBlocker的全屏Image拦截太激进，RequestBlock/ReleaseBlock计数不平衡，导致全局触屏被拦截
+- 修复：完全禁用MouseOverlayBlocker，只用IMGUI的e.Use()来拦截窗口内的鼠标事件
+- 这样窗口打开时不会影响地图操作，窗口内的按钮也能正常点击
+
 ### v0.45.35（2026-11-13）— 全面清理静态字典内存泄漏（28个字典）
 
 - 把28个静态Dictionary全部改成internal，加入StaticDictionaryCleaner定期清理
