@@ -196,6 +196,11 @@ namespace Code.Combat.Fx
         internal static Sprite BodyGlow;   // v0.28.40：单位身体边缘泛光（仿高级武器泛光，自绘）
         internal static Sprite CustomCircle;
 
+        // v0.45.23：预生成的裂纹路径线段（战斗之神风格：随机游走+弹坑+三层效果）
+        private static float[] _crackSegs; // [x1,y1,x2,y2,...] 线段数组
+        private static float[] _crackSegW; // 每条线段的线宽（渐变：近中心粗，远中心细）
+        private static Vector2[] _crackRubble; // 碎石位置
+
         private static bool _ready;
 
         /// <summary>幂等初始化：任意消费方调用均安全，仅首次真正生成。</summary>
@@ -333,6 +338,8 @@ namespace Code.Combat.Fx
                 Slash = Make(33, 33, (x, y) => SlashAt(x, y, 33, 33));
                 Blade = Make(29, 9, (x, y) => BladeAt(x, y, 29, 9));
                 Zap = Make(33, 13, (x, y) => ZapAt(x, y, 33, 13));
+                // v0.45.23：预生成战斗之神风格裂纹路径（随机游走+弹坑+三层效果）
+                BuildCrackPaths();
                 Crack = Make(41, 41, (x, y) => CrackAt(x, y, 41, 41));
                 RuneRing = Make(49, 49, (x, y) => RuneRingAt(x, y, 49, 49));
                 // v0.18.74 中式重生成图元
@@ -1423,31 +1430,134 @@ namespace Code.Combat.Fx
 
         /// <summary>地面放射裂纹：中心 6 条射线（角度 hash 抖动，线长 11~19px）。
         /// v0.27.60 漫画化：主干 6 条带毛刺分叉 + 中心裂核，裂纹更锐利。</summary>
+        // v0.45.23：预生成战斗之神风格裂纹路径（随机游走+弹坑+三层效果）
+        private static void BuildCrackPaths()
+        {
+            // 41x41图元，中心在(20,20)，弹坑半径约6
+            float cx = 20f, cy = 20f;
+            float crater = 6f;
+            int count = 9; // 9条主干（战斗之神是8-11条）
+            float minLen = 8f, maxLen = 16f;
+            
+            var segs = new System.Collections.Generic.List<float>();
+            var segW = new System.Collections.Generic.List<float>();
+            var rubble = new System.Collections.Generic.List<Vector2>();
+            
+            System.Random rng = new System.Random(42); // 固定种子，和游戏一致
+            
+            // 8-11条主干，每条随机游走
+            float baseAng = (float)rng.NextDouble() * Mathf.PI * 2f;
+            for (int i = 0; i < count; i++)
+            {
+                float a = baseAng + i * Mathf.PI * 2f / count + ((float)rng.NextDouble() - 0.5f) * 0.6f;
+                float len = Mathf.Lerp(minLen, maxLen, (float)rng.NextDouble());
+                WalkCrack(segs, segW, cx, cy, 
+                    cx + Mathf.Cos(a) * crater * 0.85f, 
+                    cy + Mathf.Sin(a) * crater * 0.85f, 
+                    a, len, true, rng);
+            }
+            
+            // 散落碎石（6-17块）
+            int rubbleCount = 6 + count;
+            for (int i = 0; i < rubbleCount; i++)
+            {
+                float a = (float)rng.NextDouble() * Mathf.PI * 2f;
+                float d = crater * (1.3f + (float)rng.NextDouble() * 1.4f);
+                rubble.Add(new Vector2(cx + Mathf.Cos(a) * d, cy + Mathf.Sin(a) * d));
+            }
+            
+            _crackSegs = segs.ToArray();
+            _crackSegW = segW.ToArray();
+            _crackRubble = rubble.ToArray();
+        }
+        
+        // v0.45.23：裂纹随机游走（战斗之神风格）
+        private static void WalkCrack(System.Collections.Generic.List<float> segs, System.Collections.Generic.List<float> segW,
+            float cx, float cy, float fx, float fy, float ang, float len, bool main, System.Random rng)
+        {
+            int steps = Mathf.RoundToInt(len);
+            float prevX = fx, prevY = fy;
+            
+            for (int s = 0; s < steps; s++)
+            {
+                float k = s / (float)steps;
+                ang += ((float)rng.NextDouble() - 0.5f) * 0.7f;
+                fx += Mathf.Cos(ang);
+                fy += Mathf.Sin(ang);
+                
+                // 记录线段
+                segs.Add(prevX); segs.Add(prevY);
+                segs.Add(fx); segs.Add(fy);
+                
+                // 线宽：近中心粗（2.2px），远中心细（0.8px）
+                float w = main ? Mathf.Lerp(2.2f, 0.8f, k) : 1.2f;
+                segW.Add(w);
+                
+                prevX = fx; prevY = fy;
+                
+                // 随机分支（7%概率）
+                if (main && k > 0.2f && rng.NextDouble() < 0.07)
+                {
+                    float side = rng.NextDouble() < 0.5 ? -1f : 1f;
+                    WalkCrack(segs, segW, cx, cy, fx, fy, 
+                        ang + side * (0.5f + (float)rng.NextDouble() * 0.6f), 
+                        3f + (float)rng.NextDouble() * len * 0.3f, false, rng);
+                }
+            }
+        }
+        
         private static float CrackAt(int x, int y, int w, int h)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
-            float min = 8f;
-            // v0.45.17：裂纹加粗加长（原来1.5px太细、11-19px太短，看不清）
-            // 折中：7条主干+一层分叉（原来6条无分叉，太简单；8条两层分叉，太密）
-            for (int i = 0; i < 7; i++)
+            float a = 0f;
+            
+            // v0.45.23：战斗之神风格——预生成随机游走裂纹路径
+            if (_crackSegs != null && _crackSegs.Length > 0)
             {
-                float a = (i * 51.4f + (LinHash(i + 3) - 0.5f) * 25f) * Mathf.Deg2Rad;
-                float len = 14f + LinHash(i + 9) * 12f;   // 14-26像素（原来11-19，折中）
-                float ex = cx + Mathf.Cos(a) * len;
-                float ey = cy + Mathf.Sin(a) * len;
-                min = Mathf.Min(min, SegDist(x, y, cx, cy, ex, ey));
-                // 主干末梢分叉（漫画裂纹毛刺）—— 一层分叉（折中）
-                float brk = (LinHash(i * 5 + 17) - 0.5f) * 0.7f;
-                float bx = cx + Mathf.Cos(a + brk) * len * 0.7f;
-                float by = cy + Mathf.Sin(a + brk) * len * 0.7f;
-                min = Mathf.Min(min, SegDist(x, y, bx, by, ex, ey));
+                float minDist = 999f;
+                for (int i = 0; i < _crackSegW.Length; i++)
+                {
+                    float x1 = _crackSegs[i * 4];
+                    float y1 = _crackSegs[i * 4 + 1];
+                    float x2 = _crackSegs[i * 4 + 2];
+                    float y2 = _crackSegs[i * 4 + 3];
+                    float wSeg = _crackSegW[i];
+                    float d = SegDist(x, y, x1, y1, x2, y2);
+                    if (d < wSeg)
+                    {
+                        float segA = 1f - d / wSeg;
+                        if (segA > a) a = segA;
+                    }
+                }
             }
-            // 中心裂核（星形硬心）
-            float d = Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
-            float core = d <= 2.5f ? 1f : Mathf.Max(0f, 1f - (d - 2.5f) / 3.5f);
-            // v0.45.17：线宽从1.5px调到2.2px（折中：比原来粗但不太高）
-            if (min <= 2.2f) return 1f;
-            return core * 0.85f;
+            
+            // v0.45.23：弹坑效果（中心椭圆，带深度渐变）
+            float dx = x - cx, dy = y - cy;
+            float craterR = 6f;
+            float e = Mathf.Sqrt((dx / craterR) * (dx / craterR) + (dy / craterR) * (dy / craterR));
+            if (e <= 1f)
+            {
+                float depth = 1f - e;
+                float craterA = Mathf.Lerp(0.45f, 0.85f, depth);
+                if (craterA > a) a = craterA;
+            }
+            
+            // v0.45.23：碎石效果（随机散点）
+            if (_crackRubble != null)
+            {
+                for (int i = 0; i < _crackRubble.Length; i++)
+                {
+                    float rx = _crackRubble[i].x, ry = _crackRubble[i].y;
+                    float d = Mathf.Sqrt((x - rx) * (x - rx) + (y - ry) * (y - ry));
+                    if (d < 1.5f)
+                    {
+                        float rubbleA = 1f - d / 1.5f;
+                        if (rubbleA > a) a = rubbleA * 0.85f;
+                    }
+                }
+            }
+            
+            return Mathf.Clamp01(a);
         }
 
         /// <summary>符文法阵环：粗环 + 圆周 12 刻度（领域展开）。
