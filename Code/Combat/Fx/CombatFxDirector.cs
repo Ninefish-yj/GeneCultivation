@@ -388,7 +388,8 @@ namespace Code.Combat.Fx
         }
 
         /// <summary>v0.28.25：动画"冲击帧"——全屏感白闪 + 命中者白色剪影，1~2 帧后消失（漫画分镜的定格）
-        /// v0.45.21：加神性图元——金色光环、符文法阵、金色光芒</summary>
+        /// v0.45.21：加神性图元——金色光环、符文法阵、金色光芒
+        /// v0.45.22：三阶各不相同——登神/真神/超神各有专属特效</summary>
         public static void ImpactFrame(Actor a, Vector2 pos, int tier)
         {
             try
@@ -403,10 +404,11 @@ namespace Code.Combat.Fx
                         .Sized(5f + t * 0.35f, 9f + t * 0.5f);
                 // 2) 单位白剪影（反色冲击帧的灵魂）
                 Sprite s = UnitSprite(a);
+                float scale = 1f;
                 if (s != null && a != null && a.asset != null)
                 {
                     float ppu = s.pixelsPerUnit > 1f ? s.pixelsPerUnit : 100f;
-                    float scale = Mathf.Max(0.3f, (float)a.asset.actor_size / 13f);
+                    scale = Mathf.Max(0.3f, (float)a.asset.actor_size / 13f);
                     var sil = CombatFxCore.Spawn(s, pos + new Vector2(0f, 0.17f), 1f / ppu, 0.08f, FxLayer.Top, 98);
                     if (sil != null)
                     {
@@ -414,32 +416,41 @@ namespace Code.Combat.Fx
                         sil.Sized(scale * 1.15f, scale * 0.95f);
                     }
                 }
-                // v0.45.21：神性图元——金色光环（单位剪影周围）
-                if (CombatFxArt.Rings != null && CombatFxArt.Rings.Length > 0)
+                // v0.45.22：三阶各不相同——登神/真神/超神各有专属特效
+                if (tier >= 11 && CombatFxArt.Rings != null && CombatFxArt.Rings.Length > 0)
                 {
+                    // 登神（11阶）：金色光环（基础版）
                     var halo = CombatFxCore.Spawn(CombatFxArt.Rings[0], pos + new Vector2(0f, 0.17f), 0.12f, 0.12f, FxLayer.Top, 97);
                     if (halo != null)
                     {
-                        halo.Color(new Color(1f, 0.95f, 0.6f, 0.8f), new Color(1f, 0.85f, 0.3f, 0f));
+                        // 登神：淡金色；真神：亮金色；超神：耀眼金色
+                        float brightness = tier >= 13 ? 1.0f : (tier >= 12 ? 0.85f : 0.7f);
+                        halo.Color(new Color(1f, 0.95f * brightness, 0.6f * brightness, 0.8f), new Color(1f, 0.85f * brightness, 0.3f * brightness, 0f));
                         halo.Sized(scale * 2.0f, scale * 2.0f);
                     }
                 }
-                // v0.45.21：神性图元——符文法阵（脚下）
-                if (CombatFxArt.Rings != null && CombatFxArt.Rings.Length > 1)
+                // 真神（12阶）及以上：符文法阵
+                if (tier >= 12 && CombatFxArt.Rings != null && CombatFxArt.Rings.Length > 1)
                 {
                     var rune = CombatFxCore.Spawn(CombatFxArt.Rings[1], pos, 0.1f, 0.15f, FxLayer.Ground, 5);
                     if (rune != null)
                     {
-                        rune.Color(new Color(1f, 0.9f, 0.5f, 0.6f), new Color(1f, 0.8f, 0.2f, 0f));
-                        rune.Sized(scale * 1.5f, scale * 1.5f);
+                        // 真神：金色；超神：亮金色+更大
+                        float brightness = tier >= 13 ? 1.0f : 0.8f;
+                        float sizeMult = tier >= 13 ? 1.3f : 1.0f;
+                        rune.Color(new Color(1f, 0.9f * brightness, 0.5f * brightness, 0.6f), new Color(1f, 0.8f * brightness, 0.2f * brightness, 0f));
+                        rune.Sized(scale * 1.5f * sizeMult, scale * 1.5f * sizeMult);
                     }
                 }
-                // v0.45.21：神性图元——金色光芒（从单位身上散发）
-                var glow = CombatFxCore.Spawn(CombatFxArt.White, pos + new Vector2(0f, 0.17f), 0.3f, 0.1f, FxLayer.Top, 96);
-                if (glow != null)
+                // 超神（13阶）：金色光芒（最强版）
+                if (tier >= 13)
                 {
-                    glow.Color(new Color(1f, 0.95f, 0.7f, 0.6f), new Color(1f, 0.9f, 0.4f, 0f));
-                    glow.Sized(scale * 2.5f, scale * 2.5f);
+                    var glow = CombatFxCore.Spawn(CombatFxArt.White, pos + new Vector2(0f, 0.17f), 0.3f, 0.1f, FxLayer.Top, 96);
+                    if (glow != null)
+                    {
+                        glow.Color(new Color(1f, 0.95f, 0.7f, 0.6f), new Color(1f, 0.9f, 0.4f, 0f));
+                        glow.Sized(scale * 2.5f, scale * 2.5f);
+                    }
                 }
             }
             catch (Exception) { }
