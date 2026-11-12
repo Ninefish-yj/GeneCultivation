@@ -1119,11 +1119,11 @@ namespace Code.Realm
                 return false;
             }
 
-            // 条件：突破到12阶（真神级）必须有足够信仰（控制至少5个城市）
+            // 条件：突破到12阶（真神级）必须有足够信仰（至少200个信徒）
             if (nextTier == 12 && !VanillaIntegration.HasEnoughFaithForGodhood(actor))
             {
                 failReason = BreakthroughResult.Fail_AscensionLocked;
-                DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 信仰不足（需控制5个城市），无法突破真神级");
+                DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 信仰不足（需至少200个信徒），无法突破真神级");
                 return false;
             }
 
