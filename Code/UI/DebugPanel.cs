@@ -336,11 +336,9 @@ namespace Code.UI
                 }
                 if (best != null)
                 {
-                    // 让两个单位都变成敌对关系
-                    self.data.kingdom = null;
-                    best.data.kingdom = null;
-                    // 直接让它们开始战斗
-                    self.moveTo(best.current_position.x, best.current_position.y);
+                    // 让两个单位都变成敌对关系（取消王国归属）
+                    self.kingdom = null;
+                    best.kingdom = null;
                 }
             }
             catch (Exception e)
@@ -364,7 +362,7 @@ namespace Code.UI
                 foreach (Actor unit in units)
                 {
                     if (unit == null || !unit.isAlive()) continue;
-                    unit.data.kingdom = null;
+                    unit.kingdom = null;
                 }
             }
             catch (Exception e)

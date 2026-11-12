@@ -18,6 +18,12 @@
 
 ## 更新记录
 
+### v0.45.27（2026-11-12）— 修复编译错误
+
+- 修复AnnualTickManager.cs里actor.id是long类型不能直接传System.Random的错误
+- 修复DebugPanel.cs里actor.data.kingdom不对（应该是actor.kingdom）的错误
+- 修复moveTo方法参数不对的错误
+
 ### v0.45.26（2026-11-12）— 调试面板加强制战斗测试功能
 
 - 修复atkTier重复定义编译错误

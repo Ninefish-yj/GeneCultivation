@@ -597,7 +597,7 @@ namespace Code.Core
                     {
                         int cx = (int)actor.current_position.x;
                         int cy = (int)actor.current_position.y;
-                        System.Random rng = new System.Random(actor.id + Code.Util.Time.year);
+                        System.Random rng = new System.Random((int)(actor.id + World.world.map_stats.year));
 
                         // 真神/超神：在周围5格范围内随机改造地形
                         int radius = tier >= 13 ? 6 : 4;
