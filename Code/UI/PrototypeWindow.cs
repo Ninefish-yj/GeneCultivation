@@ -652,7 +652,22 @@ namespace Code.UI
                         _expandedNodes.Add(hit.Id);
                 }
             }
-            // 超能叶：点击只选中显示详情，不直接切换（详情卡底部有确认按钮）
+            else if (hit.Level == 2)
+            {
+                // v0.45.32：点击超能叶，给选中单位切换当前超能
+                if (_selectedActor != null)
+                {
+                    try
+                    {
+                        Code.Realm.Prototype.PrototypeRegistry.SetForActor(_selectedActor, hit.Id);
+                        DSDebug.Verbose($"异能树：给单位切换当前超能 = {hit.Id}");
+                    }
+                    catch (System.Exception e)
+                    {
+                        DSDebug.Warning($"异能树切换超能失败: {e.Message}");
+                    }
+                }
+            }
         }
 
         /// <summary>可见层包围盒（根+系+小类+已展开小类的超能叶）</summary>
