@@ -633,11 +633,14 @@ namespace Code.UI
             _focusNodeId = hit.Id;
             if (hit.Level == 0 || hit.Level == 1)
             {
-                // v0.45.16：路径模式下分类节点=展开/收起（玩家反馈：路径模式下点分类节点应该展开看同系其他超能）
-                if (_expandedNodes.Contains(hit.Id))
-                    _expandedNodes.Remove(hit.Id);
-                else
-                    _expandedNodes.Add(hit.Id);
+                // v0.45.15：全部显示模式下分类节点=展开/收起；路径模式下只选中看详情
+                if (!_pathMode)
+                {
+                    if (_expandedNodes.Contains(hit.Id))
+                        _expandedNodes.Remove(hit.Id);
+                    else
+                        _expandedNodes.Add(hit.Id);
+                }
             }
             // 超能叶：点击只选中显示详情，不直接切换（详情卡底部有确认按钮）
         }

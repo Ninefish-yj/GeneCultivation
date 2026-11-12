@@ -1,15 +1,17 @@
 // ============================================================
-// 境界常驻描边光环（v0.45.0 重构，参考战斗之神 Auras 设计）
+// 境界常驻描边光环（v0.45.28 重构，原创设计）
 //
 // 设计目标：
-//   给 10 阶+（使徒及以上）单位挂一层"呼吸式像素描边"，
+//   给 10 阶+（使徒及以上）单位挂一层"呼吸式像素描边 + 脚下能量光环"，
 //   一眼从人群里认出高阶修士，同时手机端不闪退。
 //
 // 构成：
 //   ① 描边：复制单位当前 sprite，上下左右各偏移 1 像素，叠在单位脚下，
 //      颜色按境界分档（使徒青/登神金/真神紫/超神白）；
-//   ② 呼吸：alpha 缓慢脉动，战斗中整体提亮；
-//   ③ 超神额外外层淡金晕（再偏移 2 像素一圈，alpha 更低）。
+//   ② 脚下光环：单位脚下一个圆形能量场，参考方舟反应炉设计，
+//      登神1层/真神1层/超神2层（内层+外层冲击波）；
+//   ③ 呼吸：alpha 缓慢脉动，战斗中整体提亮；
+//   ④ 超神额外外层淡金晕（再偏移 2 像素一圈，alpha 更低）。
 //
 // 性能控制（防手机闪退）：
 //   - 同屏最多 120 个描边（超出只留高阶的）；
@@ -35,8 +37,10 @@ namespace Code.Combat.Fx
         private sealed class Ring
         {
             public long Id;
-            public SpriteRenderer[] R;   // 4 方向偏移（真神 8 个）
+            public SpriteRenderer[] R;   // 描边（4/6/8个）
+            public SpriteRenderer[] Halo; // 脚下光环（登神1/真神1/超神2个）
             public int N;
+            public int HaloN;
             public int Seen;
             public float Phase;
             public int Tier;
@@ -45,12 +49,14 @@ namespace Code.Combat.Fx
         private static readonly Dictionary<long, Ring> _rings = new Dictionary<long, Ring>();
         private static readonly List<long> _drop = new List<long>();
         private static readonly Stack<SpriteRenderer> _free = new Stack<SpriteRenderer>();
+        private static readonly Stack<SpriteRenderer> _freeHalo = new Stack<SpriteRenderer>();
         private static readonly List<int> _cands = new List<int>();
         private static readonly List<int> _candTier = new List<int>();
         private static readonly List<long> _candIds = new List<long>();
         private static Transform _root;
         private static float _nextScan;
         private static int _frame;
+        private static Sprite _haloSprite; // 预生成的圆形光环sprite
 
         /// <summary>4 方向偏移（像素），真神再加 2 像素外圈。</summary>
         private static readonly Vector2[] Offsets =
@@ -69,6 +75,36 @@ namespace Code.Combat.Fx
                 case 12: return new Color(0.85f, 0.75f, 1.00f);  // 真神：紫
                 default: return new Color(1.00f, 1.00f, 1.00f); // 超神及以上：白
             }
+        }
+
+        /// <summary>预生成圆形光环sprite。</summary>
+        private static void EnsureHaloSprite()
+        {
+            if (_haloSprite != null) return;
+            // 生成一个32x32的半透明圆
+            int size = 32;
+            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.filterMode = FilterMode.Bilinear;
+            Color[] pixels = new Color[size * size];
+            float center = size / 2f;
+            float radius = size / 2f - 1f;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = x - center + 0.5f;
+                    float dy = y - center + 0.5f;
+                    float dist = Mathf.Sqrt(dx * dx + dy * dy);
+                    // 边缘渐变：中心不透明，边缘透明
+                    float alpha = Mathf.Clamp01(1f - dist / radius);
+                    // 让边缘更柔和
+                    alpha = alpha * alpha;
+                    pixels[y * size + x] = new Color(1f, 1f, 1f, alpha);
+                }
+            }
+            tex.SetPixels(pixels);
+            tex.Apply();
+            _haloSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
         }
 
         /// <summary>每帧驱动。由 CombatFxFramePatch 调用。</summary>
@@ -188,7 +224,9 @@ namespace Code.Combat.Fx
                     Tier = _candTier[i],
                     Phase = Random.value * 6.283f,
                     R = new SpriteRenderer[8],
-                    N = 0
+                    Halo = new SpriteRenderer[2],
+                    N = 0,
+                    HaloN = 0
                 };
                 _rings[id] = r;
             }
@@ -197,10 +235,12 @@ namespace Code.Combat.Fx
         /// <summary>摆放/更新单个描边。</summary>
         private static void Place(Ring r, Sprite s, Vector3 pos, Vector3 sc, Vector3 rot, bool fight, float time)
         {
-            // v0.45.24：登神三阶分层特效（原创设计，符合基因修炼世界观）
-            // 登神（11阶）：4个描边，淡淡的生物荧光光环
-            // 真神（12阶）：6个（4描边+2外环），更亮的光环，有微弱压迫感
-            // 超神（13阶）：8个（4描边+4外环），耀眼光环，有压倒性气场
+            EnsureHaloSprite();
+
+            // v0.45.28：登神三阶分层特效（原创设计，符合基因修炼世界观）
+            // 登神（11阶）：4个描边 + 1个脚下金色光环
+            // 真神（12阶）：6个描边 + 1个脚下紫色光环（有旋转感）
+            // 超神（13阶）：8个描边 + 2个脚下白色光环（内层+外层冲击波）
             int want = r.Tier >= 13 ? 8 : (r.Tier >= 12 ? 6 : 4);
             while (r.N < want)
             {
@@ -210,11 +250,22 @@ namespace Code.Combat.Fx
                 r.R[r.N++] = sr;
             }
 
+            // 脚下光环：登神1层/真神1层/超神2层
+            int wantHalo = r.Tier >= 13 ? 2 : (r.Tier >= 11 ? 1 : 0);
+            while (r.HaloN < wantHalo)
+            {
+                SpriteRenderer sr = TakeHalo();
+                if (sr == null) break;
+                sr.sortingOrder = 870;
+                sr.sprite = _haloSprite;
+                r.Halo[r.HaloN++] = sr;
+            }
+
             float texel = Mathf.Abs(sc.y) / Mathf.Max(1f, s.pixelsPerUnit);
             float hz = 1.2f + r.Tier * 0.05f;
             float wave = Mathf.Sin(time * hz * 6.283f + r.Phase);
-            
-            // v0.45.24：按境界调整光环亮度和呼吸幅度（神性分层）
+
+            // v0.45.28：按境界调整光环亮度和呼吸幅度（神性分层）
             float baseAlpha;
             float pulse;
             if (r.Tier >= 13)      // 超神：耀眼
@@ -237,7 +288,7 @@ namespace Code.Combat.Fx
                 baseAlpha = fight ? 0.6f : 0.35f;
                 pulse = 0.08f;
             }
-            
+
             float a = baseAlpha * (1f + pulse * wave);
             Color edge = TierColor(r.Tier);
             edge.a = Mathf.Clamp01(a);
@@ -254,6 +305,26 @@ namespace Code.Combat.Fx
                 sr.transform.SetPositionAndRotation(new Vector3(pos.x + o.x, pos.y + o.y, pos.z), q);
                 sr.transform.localScale = sc;
                 sr.color = k < 4 ? edge : outer;
+                if (!sr.enabled) sr.enabled = true;
+            }
+
+            // v0.45.28：脚下能量光环
+            for (int k = 0; k < wantHalo; k++)
+            {
+                SpriteRenderer sr = r.Halo[k];
+                if (sr == null) continue;
+                // 光环大小：登神1.5倍/真神2倍/超神2.5倍
+                float haloScale = r.Tier >= 13 ? (k == 0 ? 2f : 2.8f) : (r.Tier >= 12 ? 2.2f : 1.8f);
+                // 光环位置：单位脚下（稍微往下偏移一点）
+                Vector3 haloPos = new Vector3(pos.x, pos.y - texel * 0.5f, pos.z - 0.1f);
+                sr.transform.SetPositionAndRotation(haloPos, Quaternion.identity);
+                sr.transform.localScale = new Vector3(haloScale, haloScale, 1f);
+                // 光环颜色：登神金/真神紫/超神白
+                Color haloColor = TierColor(r.Tier);
+                // 光环透明度：内层更亮，外层更淡
+                float haloAlpha = k == 0 ? a * 0.4f : a * 0.2f;
+                haloColor.a = Mathf.Clamp01(haloAlpha);
+                sr.color = haloColor;
                 if (!sr.enabled) sr.enabled = true;
             }
         }
@@ -279,6 +350,27 @@ namespace Code.Combat.Fx
             return sr;
         }
 
+        private static SpriteRenderer TakeHalo()
+        {
+            while (_freeHalo.Count > 0)
+            {
+                SpriteRenderer pooled = _freeHalo.Pop();
+                if (pooled != null) return pooled;
+            }
+            if (_root == null)
+            {
+                GameObject go = new GameObject("GeneRealmAura");
+                Object.DontDestroyOnLoad(go);
+                _root = go.transform;
+            }
+            GameObject go2 = new GameObject("halo");
+            go2.transform.SetParent(_root, false);
+            SpriteRenderer sr = go2.AddComponent<SpriteRenderer>();
+            sr.sortingLayerID = SortingLayer.NameToID("Objects");
+            sr.enabled = false;
+            return sr;
+        }
+
         private static void Release(Ring r)
         {
             for (int k = 0; k < r.N; k++)
@@ -292,6 +384,18 @@ namespace Code.Combat.Fx
                 r.R[k] = null;
             }
             r.N = 0;
+
+            for (int k = 0; k < r.HaloN; k++)
+            {
+                SpriteRenderer sr = r.Halo[k];
+                if (sr != null)
+                {
+                    sr.enabled = false;
+                    _freeHalo.Push(sr);
+                }
+                r.Halo[k] = null;
+            }
+            r.HaloN = 0;
         }
 
         private static void ReleaseAll()
