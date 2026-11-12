@@ -232,7 +232,6 @@ namespace Code.Combat.Fx
                 DomainAuraFx.Track(victim);
                 DomainAuraFx.Track(hitBy);
                 string vEl = ElementTraceFx.PrimaryElement(hitBy);
-                int atkTier = hitBy != null ? Code.Data.CultivationData.GetRealmTier(hitBy) : vTier;   // v0.39.36：规模跟攻方境界
                 Color hitC = c;
                 if (!string.IsNullOrEmpty(vEl))
                 {
