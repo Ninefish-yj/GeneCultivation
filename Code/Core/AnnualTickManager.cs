@@ -1190,10 +1190,9 @@ namespace Code.Core
 
             try
             {
-                var aliveUnits = World.world.units.units_only_alive;
-                if (aliveUnits == null)
+                if (!WorldSafe.TryGetAliveUnits(out var aliveUnits))
                 {
-                    DSDebug.Warning("[GeneCultivation] AwakenMortals: units_only_alive为null");
+                    DSDebug.Warning("[GeneCultivation] AwakenMortals: WorldSafe.TryGetAliveUnits失败");
                     return;
                 }
 
@@ -1255,8 +1254,7 @@ namespace Code.Core
             awakened = 0;
             try
             {
-                var aliveUnits = (World.world != null && World.world.units != null) ? World.world.units.units_only_alive : null;
-                if (aliveUnits == null) return;
+                if (!WorldSafe.TryGetAliveUnits(out var aliveUnits)) return;
                 foreach (var actor in aliveUnits)
                 {
                     if (actor == null || !actor.isAlive()) continue;

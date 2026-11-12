@@ -18,6 +18,13 @@
 
 ## 更新记录
 
+### v0.45.38（2026-11-13）— 继续替换散落null检查（P0）
+
+- 继续替换AnnualTickManager.cs里的散落null检查（3处）
+- 替换DebugPanel.cs里的散落null检查（1处）
+- 全部改成WorldSafe.TryGetAliveUnits
+- 后续版本会继续替换其他20+文件
+
 ### v0.45.37（2026-11-13）— 创建WorldSafe安全访问器（P0）
 
 - 新建WorldSafe.cs，集中封装World.world.units.units_only_alive的安全访问

@@ -931,8 +931,7 @@ namespace Code.UI
             int awakened = 0;
             try
             {
-                var aliveUnits = World.world.units.units_only_alive;
-                if (aliveUnits == null) return 0;
+                if (!WorldSafe.TryGetAliveUnits(out var aliveUnits)) return 0;
 
                 foreach (var actor in aliveUnits)
                 {
