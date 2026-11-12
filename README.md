@@ -18,6 +18,13 @@
 
 ## 更新记录
 
+### v0.45.39（2026-11-13）— 继续替换散落null检查（RealmFeatures.cs 4处）
+
+- 替换RealmFeatures.cs里的4处散落null检查
+- 全部改成WorldSafe.TryGetAliveUnits
+- 确保false分支都正确处理（return/return 0/return false）
+- 没有"拿到false却继续foreach"的隐性回归
+
 ### v0.45.38（2026-11-13）— 继续替换散落null检查（P0）
 
 - 继续替换AnnualTickManager.cs里的散落null检查（3处）

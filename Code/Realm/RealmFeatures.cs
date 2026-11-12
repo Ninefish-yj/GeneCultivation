@@ -569,13 +569,13 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
         {
             try
             {
-                if (World.world == null || World.world.units == null) return;
+                if (!WorldSafe.TryGetAliveUnits(out var units)) return;
 
                 float totalDrained = 0f;
                 int sameTierCount = 0;
                 int actorTier = CultivationData.GetRealmTier(actor);
 
-                foreach (var unit in World.world.units.units_only_alive)
+                foreach (var unit in units)
                 {
                     if (unit == null || !unit.isAlive() || unit == actor) continue;
                     float dist = Vector2.Distance(actor.current_position, unit.current_position);
@@ -710,9 +710,9 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
                 // }
 
                 // 奇点引力：对周围15格内敌人施加减速和能量伤害
-                if (World.world != null && World.world.units != null)
+                if (WorldSafe.TryGetAliveUnits(out var units))
                 {
-                    foreach (var unit in World.world.units.units_only_alive)
+                    foreach (var unit in units)
                     {
                         if (unit == null || !unit.isAlive() || unit == actor) continue;
                         float dist = Vector2.Distance(actor.current_position, unit.current_position);
@@ -836,8 +836,8 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
             int count = 0;
             try
             {
-                if (World.world == null || World.world.units == null) return 0;
-                foreach (var unit in World.world.units.units_only_alive)
+                if (!WorldSafe.TryGetAliveUnits(out var units)) return 0;
+                foreach (var unit in units)
                 {
                     if (unit == null || !unit.isAlive() || unit == actor) continue;
                     if (CultivationData.GetRealmTier(unit) <= 0) continue;
@@ -857,9 +857,9 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
         {
             try
             {
-                if (World.world == null || World.world.units == null) return false;
+                if (!WorldSafe.TryGetAliveUnits(out var units)) return false;
                 int actorTier = CultivationData.GetRealmTier(actor);
-                foreach (var unit in World.world.units.units_only_alive)
+                foreach (var unit in units)
                 {
                     if (unit == null || !unit.isAlive() || unit == actor) continue;
                     int unitTier = CultivationData.GetRealmTier(unit);
