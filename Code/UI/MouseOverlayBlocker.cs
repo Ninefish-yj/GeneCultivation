@@ -126,30 +126,10 @@ namespace Code.UI
             EnsureInitialized();
             if (!_initialized) return;
 
-            // 帧内命中保持：同一帧内只要任一可见面板命中鼠标，就保持拦截，
-            // 避免多窗口同时打开时后绘制的面板把前一个面板的拦截关掉
-            if (Time.frameCount != _frameMark)
-            {
-                _frameMark = Time.frameCount;
-                _frameAnyHit = false;
-            }
-            if (mouseOverPanel && _blockerRequestCount > 0)
-            {
-                _frameAnyHit = true;
-                _frameHitRect = panelRect;
-            }
-
-            if (_frameAnyHit)
-            {
-                // 鼠标在某面板区域内，设置拦截区域为命中的面板大小
-                SetBlockArea(_frameHitRect);
-                _blockerImage.raycastTarget = true;
-            }
-            else
-            {
-                // 本帧没有面板命中鼠标，禁用拦截
-                _blockerImage.raycastTarget = false;
-            }
+            // v0.45.33：简化逻辑——直接禁用全屏Image拦截，只用IMGUI的e.Use()来拦截
+            // 避免多窗口同时打开时帧内状态混乱导致的偶发卡死
+            // 全屏Image拦截太激进，容易把鼠标事件全拦了导致无法操作地图
+            _blockerImage.raycastTarget = false;
         }
 
         /// <summary>强制释放所有拦截（用于面板关闭时确保鼠标恢复正常）</summary>
