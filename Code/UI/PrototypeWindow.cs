@@ -622,8 +622,18 @@ namespace Code.UI
         /// <summary>节点是否可见：根/系/小类恒可见；超能叶仅在其所属小类展开时可见（路径模式链上叶恒显）</summary>
         private bool IsNodeVisible(ProtoTreeNode node)
         {
-            // v0.45.10：所有节点都可见，不再单展开模式，所有超能叶都可点击
-            return true;
+            // v0.45.31：全部显示模式下，分类节点默认收起，点击展开超能叶
+            // 路径模式下：链上节点恒显，手动展开的分类也显示
+            if (_pathMode)
+            {
+                string activeId = GetActiveProtoId();
+                return IsNodeVisibleInPathMode(node, activeId);
+            }
+            // 全部显示模式：根/系/小类恒可见，超能叶仅在其所属小类展开时可见
+            if (node.Level <= 2) return true;
+            // 超能叶：检查其父节点（小类）是否展开
+            var parent = _layout.GetNode(node.ParentId);
+            return parent != null && _expandedNodes.Contains(parent.Id);
         }
 
         /// <summary>节点点击：小类切换超能叶展开/收起（单展开，展开 Fit 局部、收起 Fit 可见层）；其余节点仅选中详情</summary>
@@ -788,7 +798,15 @@ namespace Code.UI
         // v0.45.12：路径模式下节点可见性判断——在链上，或祖先节点被手动展开
         private bool IsNodeVisibleInPathMode(ProtoTreeNode node, string activeId)
         {
-            if (!_pathMode) return true;
+            // v0.45.31：全部显示模式下，分类节点默认收起，点击展开超能叶
+            if (!_pathMode)
+            {
+                // 根/系/小类恒可见
+                if (node.Level <= 2) return true;
+                // 超能叶：检查其父节点（小类）是否展开
+                var parent = _layout.GetNode(node.ParentId);
+                return parent != null && _expandedNodes.Contains(parent.Id);
+            }
             if (string.IsNullOrEmpty(activeId)) return true;
             if (IsOnActiveChain(node, activeId)) return true;
             // 沿父链向上爬：如果任何祖先节点被展开，这个子节点也显示
