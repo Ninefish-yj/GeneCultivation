@@ -21,8 +21,8 @@ namespace Code.Combat
     [HarmonyPatch]
     public static class RealmSuppressionPatch
     {
-        public const float REDUCTION_PER_TIER = 0.15f;   // 每差1阶 15%
-        public const float MAX_SUPPRESSION = 0.85f;      // 上限 85%
+        public const float REDUCTION_PER_TIER = 0.30f;   // 每差1阶 30%（v0.45.19：从15%调到30%，解决高阶打低阶打十年不分胜负）
+        public const float MAX_SUPPRESSION = 1.50f;      // 上限 150%（v0.45.19：从85%调到150%）
 
         public static bool Prepare()
         {
