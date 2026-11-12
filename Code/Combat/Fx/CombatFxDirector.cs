@@ -387,7 +387,8 @@ namespace Code.Combat.Fx
             catch { return null; }
         }
 
-        /// <summary>v0.28.25：动画"冲击帧"——全屏感白闪 + 命中者白色剪影，1~2 帧后消失（漫画分镜的定格）</summary>
+        /// <summary>v0.28.25：动画"冲击帧"——全屏感白闪 + 命中者白色剪影，1~2 帧后消失（漫画分镜的定格）
+        /// v0.45.21：加神性图元——金色光环、符文法阵、金色光芒</summary>
         public static void ImpactFrame(Actor a, Vector2 pos, int tier)
         {
             try
@@ -412,6 +413,33 @@ namespace Code.Combat.Fx
                         sil.Color(Color.white, new Color(1f, 1f, 1f, 0f));
                         sil.Sized(scale * 1.15f, scale * 0.95f);
                     }
+                }
+                // v0.45.21：神性图元——金色光环（单位剪影周围）
+                if (CombatFxArt.Rings != null && CombatFxArt.Rings.Length > 0)
+                {
+                    var halo = CombatFxCore.Spawn(CombatFxArt.Rings[0], pos + new Vector2(0f, 0.17f), 0.12f, 0.12f, FxLayer.Top, 97);
+                    if (halo != null)
+                    {
+                        halo.Color(new Color(1f, 0.95f, 0.6f, 0.8f), new Color(1f, 0.85f, 0.3f, 0f));
+                        halo.Sized(scale * 2.0f, scale * 2.0f);
+                    }
+                }
+                // v0.45.21：神性图元——符文法阵（脚下）
+                if (CombatFxArt.Rings != null && CombatFxArt.Rings.Length > 1)
+                {
+                    var rune = CombatFxCore.Spawn(CombatFxArt.Rings[1], pos, 0.1f, 0.15f, FxLayer.Ground, 5);
+                    if (rune != null)
+                    {
+                        rune.Color(new Color(1f, 0.9f, 0.5f, 0.6f), new Color(1f, 0.8f, 0.2f, 0f));
+                        rune.Sized(scale * 1.5f, scale * 1.5f);
+                    }
+                }
+                // v0.45.21：神性图元——金色光芒（从单位身上散发）
+                var glow = CombatFxCore.Spawn(CombatFxArt.White, pos + new Vector2(0f, 0.17f), 0.3f, 0.1f, FxLayer.Top, 96);
+                if (glow != null)
+                {
+                    glow.Color(new Color(1f, 0.95f, 0.7f, 0.6f), new Color(1f, 0.9f, 0.4f, 0f));
+                    glow.Sized(scale * 2.5f, scale * 2.5f);
                 }
             }
             catch (Exception) { }
