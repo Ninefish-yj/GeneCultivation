@@ -210,17 +210,17 @@ namespace Code.Combat.Fx
                     try { FxEase.SpawnEased(CombatFxArt.Crack, pos, 0.05f, 0.5f, FxLayer.Ground, 4, new Color(0.28f, 0.24f, 0.22f, 0.7f), 0.5f, 1.4f, 0f); } catch (System.Exception) { }   // v0.35.0：受击不再借领域纹章
                 }
                 // v0.28.25：漫画/动画分镜——冲击帧（白闪 + 单位白剪影）+ 保持帧后再炸
+                // v0.45.20：冲击帧改为攻方登神/真神/超神专属，且显示在攻方头上
                 try
                 {
                     int vTier = Code.Data.CultivationData.GetRealmTier(victim);
-                    if (damage >= 2500f || vTier >= 11)
+                    int atkTier = hitBy != null ? Code.Data.CultivationData.GetRealmTier(hitBy) : vTier;   // v0.39.36：规模跟攻方境界
+                    if (atkTier >= 11)   // v0.45.20：只有攻方登神/真神/超神才触发冲击帧
                     {
-                        ImpactFrame(victim, pos, vTier);
-                        CombatFx.Shockwave(pos, c, vTier, 1.8f);   // v0.37.2: no white flash
-                    }
-                    else if (damage >= 600f)
-                    {
-                        ImpactFrame(victim, pos, vTier);
+                        // v0.45.20：冲击帧显示在攻方头上，而不是被攻击方头上
+                        Vector2 atkPos = hitBy != null ? hitBy.current_position : pos;
+                        ImpactFrame(hitBy, atkPos, atkTier);
+                        CombatFx.Shockwave(pos, c, atkTier, 1.8f);   // v0.37.2: no white flash
                     }
                     // v0.28.26：接上"画好但从没上场"的动漫图元（拳击星/爆星）
                     // v0.39.35：命中主图元改按**攻方**原素（谁是施法者就溅谁的元素），
