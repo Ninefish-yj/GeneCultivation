@@ -587,6 +587,80 @@ namespace Code.Core
                 }
                 catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleSingleCultivator 异常: " + dsEx.Message); }
 
+                //  v0.45.18：真神/超神创造世界能力
+                // 真神（12阶）：每年在周围随机造山、种树、造水
+                // 超神（13阶）：每年在周围随机造山、种树、造水，还能创造生物
+                try
+                {
+                    int tier = CultivationData.GetRealmTier(actor);
+                    if (tier >= 12 && World.world != null)
+                    {
+                        int cx = (int)actor.current_position.x;
+                        int cy = (int)actor.current_position.y;
+                        System.Random rng = new System.Random(actor.id + Code.Util.Time.year);
+
+                        // 真神/超神：在周围5格范围内随机改造地形
+                        int radius = tier >= 13 ? 6 : 4;
+                        int transformCount = tier >= 13 ? 5 : 3;
+
+                        for (int i = 0; i < transformCount; i++)
+                        {
+                            int dx = rng.Next(-radius, radius + 1);
+                            int dy = rng.Next(-radius, radius + 1);
+                            WorldTile tile = World.world.GetTileSimple(cx + dx, cy + dy);
+                            if (tile == null || tile.Type == null) continue;
+                            if (tile.Type.liquid) continue;
+
+                            int action = rng.Next(0, 3);
+                            try
+                            {
+                                if (action == 0)
+                                {
+                                    // 造山（升高地形）
+                                    MapAction.increaseTile(tile, false, "flash");
+                                }
+                                else if (action == 1)
+                                {
+                                    // 种树（种植物）
+                                    TopTileType forest = AssetManager.top_tiles.get("forest");
+                                    if (forest != null)
+                                    {
+                                        MapAction.growGreens(tile, forest);
+                                    }
+                                }
+                                else
+                                {
+                                    // 造水（变成液体）
+                                    MapAction.setOcean(tile);
+                                }
+                            }
+                            catch { }
+                        }
+
+                        // 超神（13阶）：还能创造生物
+                        if (tier >= 13)
+                        {
+                            int spawnCount = rng.Next(1, 3);
+                            for (int i = 0; i < spawnCount; i++)
+                            {
+                                int dx = rng.Next(-2, 3);
+                                int dy = rng.Next(-2, 3);
+                                WorldTile tile = World.world.GetTileSimple(cx + dx, cy + dy);
+                                if (tile == null || tile.Type == null) continue;
+                                if (tile.Type.liquid) continue;
+
+                                try
+                                {
+                                    // 在旁边创造一个普通人类
+                                    World.world.units.spawnNewUnitByPlayer("human", tile, pSpawnSound: false);
+                                }
+                                catch { }
+                            }
+                        }
+                    }
+                }
+                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleSingleCultivator 创造世界能力异常: " + dsEx.Message); }
+
                 // 步骤3：失控指数结算
                 float externalGain = EnergyTurbulenceCalculator.ConsumeAnnualTurbulenceGain(actor);
                 EnergyTurbulenceCalculator.SettleAnnualTurbulence(actor, externalGain);
