@@ -62,10 +62,10 @@ namespace Code.Core
             _activeCultivatorIds.Clear();
             _rebuildSeen.Clear();
             _rebuildCursor = 0;
-            if (World.world == null || World.world.units == null) return;
+            if (!WorldSafe.TryGetAliveUnits(out var units)) return;
 
             int syncedCount = 0;
-            foreach (var actor in World.world.units.units_only_alive)
+            foreach (var actor in units)
             {
                 if (actor == null) continue;
                 if (CultivationData.HasAnyModTrait(actor) && CultivationData.SyncFromTraits(actor)) syncedCount++;
@@ -81,8 +81,7 @@ namespace Code.Core
         /// <summary>增量轮转（v0.28.14）：本帧只遍历一段，结果写入影子集合，整圈结束后一次替换</summary>
         public static void TickActiveListSlice()
         {
-            if (World.world == null || World.world.units == null) return;
-            var list = World.world.units.units_only_alive;
+            if (!WorldSafe.TryGetAliveUnits(out var list)) return;
             int total = list.Count;
             if (total == 0) { return; }
 

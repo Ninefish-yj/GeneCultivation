@@ -18,6 +18,14 @@
 
 ## 更新记录
 
+### v0.45.37（2026-11-13）— 创建WorldSafe安全访问器（P0）
+
+- 新建WorldSafe.cs，集中封装World.world.units.units_only_alive的安全访问
+- 三层null检查：World.world / World.world.units / units_only_alive
+- 替换AnnualTickManager.cs里的散落null检查
+- 后续版本会继续替换其他20+文件
+- 目标：解决世界未加载时崩溃的问题
+
 ### v0.45.36（2026-11-13）— 彻底修复触屏失灵（完全禁用MouseOverlayBlocker）
 
 - 问题：手机版，游戏运行着，但触屏没反应了
