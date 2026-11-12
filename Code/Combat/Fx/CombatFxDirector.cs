@@ -163,6 +163,7 @@ namespace Code.Combat.Fx
         /// 在 Actor.getHit 前缀内调用（此时伤害尚未结算）。
         /// </summary>
         private static readonly Dictionary<Actor, float> _hitCooldown = new Dictionary<Actor, float>();
+        private static float _lastHitCooldownPrune = 0f;   // v0.45.30：定期清理死单位条目，防内存泄漏
 
         public static void HitImpact(Actor victim, float damage)
         {
@@ -1123,6 +1124,24 @@ namespace Code.Combat.Fx
             Code.Realm.DSDomainSystem.TickAuras();   // v0.39.42：领域脉冲每秒一次（原接在年度结算里）
             Code.Integration.WorldfallBridge.DeferredTick();   // v0.40.1：Worldfall 兼容检测延后到进场后
             Code.Combat.AI.CombatRead.Tick(Time.unscaledDeltaTime); // v0.21.40 读招反击：窗口后段回敬轻击
+
+            // v0.45.30：定期清理_hitCooldown里的死单位条目，防内存泄漏（每60秒一次）
+            if (Time.unscaledTime - _lastHitCooldownPrune > 60f)
+            {
+                _lastHitCooldownPrune = Time.unscaledTime;
+                if (_hitCooldown.Count > 0)
+                {
+                    var dead = new List<Actor>();
+                    foreach (var kv in _hitCooldown)
+                    {
+                        if (kv.Key == null || !kv.Key.isAlive()) dead.Add(kv.Key);
+                    }
+                    for (int i = 0; i < dead.Count; i++)
+                    {
+                        _hitCooldown.Remove(dead[i]);
+                    }
+                }
+            }
         }
 
         /// <summary>延迟调度到期执行（时间一到就移出队列再执行，异常隔离）。</summary>
