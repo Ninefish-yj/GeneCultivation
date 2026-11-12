@@ -46,11 +46,11 @@ namespace Code.Realm
 
         // 技能冷却记录（actorId -> (abilityId -> lastUseTime)）
         // 冷却时间按秒计算（参考西幻世界，使用 World.world.getCurWorldTime()）
-        private static readonly Dictionary<long, Dictionary<string, float>> _cooldowns = new Dictionary<long, Dictionary<string, float>>();
+        internal static readonly Dictionary<long, Dictionary<string, float>> _cooldowns = new Dictionary<long, Dictionary<string, float>>();
 
         // 怒气值系统（终极技能需要积累怒气才能释放）
         // actorId -> 当前怒气值（0-100）
-        private static readonly Dictionary<long, float> _rageValues = new Dictionary<long, float>();
+        internal static readonly Dictionary<long, float> _rageValues = new Dictionary<long, float>();
         private const float MAX_RAGE = 100f;
         private const float RAGE_PER_ATTACK = 5f;    // 普通攻击获得怒气
         private const float RAGE_PER_HIT = 3f;         // 被攻击获得怒气

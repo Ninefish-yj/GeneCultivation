@@ -131,6 +131,9 @@ namespace Code.Core
             // v0.41.1：定期清理死单位战斗状态记录（防内存泄漏）
             PruneCombatStates();
 
+            // v0.45.34：定期清理所有静态字典中的死单位条目（防内存泄漏）
+            try { StaticDictionaryCleaner.Update(); } catch (Exception) { }
+
             // 世界未加载时不处理
             if (World.world == null) return;
 

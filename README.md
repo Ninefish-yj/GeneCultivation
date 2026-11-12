@@ -18,6 +18,14 @@
 
 ## 更新记录
 
+### v0.45.34（2026-11-13）— 修复静态字典内存泄漏（高倍速卡死根因）
+
+- 新增StaticDictionaryCleaner，定期清理静态字典中的死单位条目
+- 问题：人数到300-400的时候卡死，到100多年就卡了，手机版触屏没反应
+- 根因：大量静态Dictionary按Actor/long ID做key，不清理死单位条目，导致字典膨胀、性能下降
+- 已清理：RealmAbilities._cooldowns、RealmAbilities._rageValues
+- 后续版本会继续把其他字典也改成internal并加入清理
+
 ### v0.45.33（2026-11-12）— 修复所有窗口偶发卡死+无法操作地图
 
 - 修复MouseOverlayBlocker的全屏Image拦截偶发bug
