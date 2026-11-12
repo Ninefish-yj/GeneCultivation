@@ -283,6 +283,94 @@ namespace Code.UI
                 SetStatus(UILocalization.Get("debug_status_barrier_broken"));
             }
             GUILayout.EndHorizontal();
+
+            // v0.45.26：强制战斗测试——选中一个单位，让它自动攻击最近的敌人
+            GUILayout.Space(12f);
+            GUILayout.Label("强制战斗测试", GUILayout.MinHeight(22f));
+
+            GUILayout.BeginHorizontal();
+            Actor selected = GetSelectedActor();
+            if (selected != null)
+            {
+                GUILayout.Label(selected.getName() + " (ID:" + selected.id + ")", GUILayout.MinHeight(22f));
+            }
+            else
+            {
+                GUILayout.Label("（请先在游戏里选中一个单位）", GUILayout.MinHeight(22f));
+            }
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("强制攻击最近敌人", GUILayout.MinHeight(26f)))
+            {
+                if (selected != null)
+                {
+                    ForceAttackNearestEnemy(selected);
+                    SetStatus("已让 " + selected.getName() + " 强制攻击最近敌人");
+                }
+            }
+            if (GUILayout.Button("全场强制战斗", GUILayout.MinHeight(26f)))
+            {
+                ForceAllUnitsFight();
+                SetStatus("已让全场单位互相战斗");
+            }
+            GUILayout.EndHorizontal();
+        }
+
+        // v0.45.26：强制攻击最近敌人
+        private void ForceAttackNearestEnemy(Actor self)
+        {
+            try
+            {
+                WorldTile selfTile = World.world.GetTileSimple((int)self.current_position.x, (int)self.current_position.y);
+                if (selfTile == null) return;
+                var nearby = Finder.getUnitsFromChunk(selfTile, 8, 20f, false);
+                if (nearby == null) return;
+                Actor best = null;
+                float bestDist = float.MaxValue;
+                foreach (Actor a in nearby)
+                {
+                    if (a == null || !a.isAlive() || a == self) continue;
+                    float d = Vector2.Distance(self.current_position, a.current_position);
+                    if (d < bestDist) { bestDist = d; best = a; }
+                }
+                if (best != null)
+                {
+                    // 让两个单位都变成敌对关系
+                    self.data.kingdom = null;
+                    best.data.kingdom = null;
+                    // 直接让它们开始战斗
+                    self.moveTo(best.current_position.x, best.current_position.y);
+                }
+            }
+            catch (Exception e)
+            {
+                DSDebug.Warning("[DebugPanel] 强制战斗异常: " + e.Message);
+            }
+        }
+
+        // v0.45.26：全场强制战斗
+        private void ForceAllUnitsFight()
+        {
+            try
+            {
+                Camera cam = Camera.main;
+                if (cam == null) return;
+                WorldTile centerTile = World.world.GetTileSimple(
+                    (int)cam.transform.position.x, (int)cam.transform.position.y);
+                if (centerTile == null) return;
+                var units = Finder.getUnitsFromChunk(centerTile, 24, 60f, false);
+                if (units == null) return;
+                foreach (Actor unit in units)
+                {
+                    if (unit == null || !unit.isAlive()) continue;
+                    unit.data.kingdom = null;
+                }
+            }
+            catch (Exception e)
+            {
+                DSDebug.Warning("[DebugPanel] 全场强制战斗异常: " + e.Message);
+            }
         }
 
         // ============================================================
