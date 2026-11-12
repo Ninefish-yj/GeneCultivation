@@ -38,7 +38,7 @@ namespace Code.Combat.Fx
         {
             public long Id;
             public SpriteRenderer[] R;   // 描边（4/6/8个）
-            public SpriteRenderer[] Halo; // 脚下光环（登神1/真神1/超神2个）
+            public SpriteRenderer[] Halo; // 脚下光环（登神1/真神2/超神3个）
             public int N;
             public int HaloN;
             public int Seen;
@@ -224,7 +224,7 @@ namespace Code.Combat.Fx
                     Tier = _candTier[i],
                     Phase = Random.value * 6.283f,
                     R = new SpriteRenderer[8],
-                    Halo = new SpriteRenderer[2],
+                    Halo = new SpriteRenderer[3],
                     N = 0,
                     HaloN = 0
                 };
@@ -237,10 +237,10 @@ namespace Code.Combat.Fx
         {
             EnsureHaloSprite();
 
-            // v0.45.28：登神三阶分层特效（原创设计，符合基因修炼世界观）
-            // 登神（11阶）：4个描边 + 1个脚下金色光环
-            // 真神（12阶）：6个描边 + 1个脚下紫色光环（有旋转感）
-            // 超神（13阶）：8个描边 + 2个脚下白色光环（内层+外层冲击波）
+            // v0.45.29：登神三阶分层特效（参考Frieren Flight三层旋转符文环设计）
+            // 登神（11阶）：4个描边 + 1层脚下金色光环（简单圆环，缓慢旋转）
+            // 真神（12阶）：6个描边 + 2层脚下紫色光环（内层旋转 + 外层反向旋转）
+            // 超神（13阶）：8个描边 + 3层脚下白色光环（三层旋转，像天体符文环）
             int want = r.Tier >= 13 ? 8 : (r.Tier >= 12 ? 6 : 4);
             while (r.N < want)
             {
@@ -250,8 +250,8 @@ namespace Code.Combat.Fx
                 r.R[r.N++] = sr;
             }
 
-            // 脚下光环：登神1层/真神1层/超神2层
-            int wantHalo = r.Tier >= 13 ? 2 : (r.Tier >= 11 ? 1 : 0);
+            // 脚下光环：登神1层/真神2层/超神3层
+            int wantHalo = r.Tier >= 13 ? 3 : (r.Tier >= 12 ? 2 : (r.Tier >= 11 ? 1 : 0));
             while (r.HaloN < wantHalo)
             {
                 SpriteRenderer sr = TakeHalo();
@@ -308,21 +308,39 @@ namespace Code.Combat.Fx
                 if (!sr.enabled) sr.enabled = true;
             }
 
-            // v0.45.28：脚下能量光环
+            // v0.45.29：脚下能量光环（参考Frieren Flight三层旋转符文环设计）
             for (int k = 0; k < wantHalo; k++)
             {
                 SpriteRenderer sr = r.Halo[k];
                 if (sr == null) continue;
-                // 光环大小：登神1.5倍/真神2倍/超神2.5倍
-                float haloScale = r.Tier >= 13 ? (k == 0 ? 2f : 2.8f) : (r.Tier >= 12 ? 2.2f : 1.8f);
+                // 光环大小：登神1.8倍/真神2.2倍/超神2.5倍（内层小，外层大）
+                float haloScale;
+                float rotSpeed;
+                if (r.Tier >= 13) // 超神：三层
+                {
+                    haloScale = k == 0 ? 1.8f : (k == 1 ? 2.3f : 2.8f);
+                    rotSpeed = k == 0 ? 20f : (k == 1 ? -15f : 10f);
+                }
+                else if (r.Tier >= 12) // 真神：两层
+                {
+                    haloScale = k == 0 ? 1.9f : 2.4f;
+                    rotSpeed = k == 0 ? 15f : -10f;
+                }
+                else // 登神：一层
+                {
+                    haloScale = 1.8f;
+                    rotSpeed = 10f;
+                }
                 // 光环位置：单位脚下（稍微往下偏移一点）
                 Vector3 haloPos = new Vector3(pos.x, pos.y - texel * 0.5f, pos.z - 0.1f);
-                sr.transform.SetPositionAndRotation(haloPos, Quaternion.identity);
+                // 旋转：每一层都以不同速度旋转
+                float rotation = time * rotSpeed + r.Phase;
+                sr.transform.SetPositionAndRotation(haloPos, Quaternion.Euler(0, 0, rotation));
                 sr.transform.localScale = new Vector3(haloScale, haloScale, 1f);
                 // 光环颜色：登神金/真神紫/超神白
                 Color haloColor = TierColor(r.Tier);
                 // 光环透明度：内层更亮，外层更淡
-                float haloAlpha = k == 0 ? a * 0.4f : a * 0.2f;
+                float haloAlpha = k == 0 ? a * 0.4f : (k == 1 ? a * 0.25f : a * 0.15f);
                 haloColor.a = Mathf.Clamp01(haloAlpha);
                 sr.color = haloColor;
                 if (!sr.enabled) sr.enabled = true;
