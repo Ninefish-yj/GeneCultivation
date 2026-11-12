@@ -29,7 +29,7 @@ namespace Code.Combat.AI
     public static class CombatStanceAI
     {
         private static MethodInfo _moveTo;
-        private static readonly Dictionary<Actor, float> _nextMove = new Dictionary<Actor, float>();
+        internal static readonly Dictionary<Actor, float> _nextMove = new Dictionary<Actor, float>();
         private const float MinStanceInterval = 1.6f;   // 每单位走位指令最小间隔（秒）
         private const float StanceDeadband = 0.9f;      // 总偏差死区（<0.9 格不折腾）
         private const float MaxStanceRange = 8f;       // 超过 8 格不追（避免全场拉扯）

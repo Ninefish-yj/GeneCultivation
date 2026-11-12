@@ -45,10 +45,10 @@ namespace Code.Combat.Moves
 
     public static class CombatImpactPose
     {
-        private static readonly Dictionary<Actor, ImpactState> _impacts = new Dictionary<Actor, ImpactState>();
+        internal static readonly Dictionary<Actor, ImpactState> _impacts = new Dictionary<Actor, ImpactState>();
         /// <summary>受击防抖：同一受击者最近一次触发时刻（真实时间），防倍速/群战高频打飞乱姿态。
         /// v0.21.35 0.12s→0.07s：命中反应更密——"每刀都有反应"是爽快节奏来源之一。</summary>
-        private static readonly Dictionary<Actor, float> _lastHitAt = new Dictionary<Actor, float>();
+        internal static readonly Dictionary<Actor, float> _lastHitAt = new Dictionary<Actor, float>();
         private const float HitDebounce = 0.07f;
 
         // ------------------------------------------------------ 对外接口 --

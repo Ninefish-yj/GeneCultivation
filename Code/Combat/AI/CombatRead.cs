@@ -38,8 +38,8 @@ namespace Code.Combat.AI
             public Actor Target;
         }
 
-        private static readonly Dictionary<Actor, float> _readCooldown = new Dictionary<Actor, float>();
-        private static readonly Dictionary<Actor, CounterState> _counters = new Dictionary<Actor, CounterState>();
+        internal static readonly Dictionary<Actor, float> _readCooldown = new Dictionary<Actor, float>();
+        internal static readonly Dictionary<Actor, CounterState> _counters = new Dictionary<Actor, CounterState>();
 
         // ------------------------------------------------ 反震格挡 --
 

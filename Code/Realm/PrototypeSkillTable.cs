@@ -51,7 +51,7 @@ namespace Code.Realm
         };
 
         private static Dictionary<string, ProtoSkill> _byKey;
-        private static readonly Dictionary<Actor, float> _nextCast = new Dictionary<Actor, float>();
+        internal static readonly Dictionary<Actor, float> _nextCast = new Dictionary<Actor, float>();
 
         private static void Build()
         {

@@ -64,7 +64,7 @@ namespace Code.Combat
 
         // ---------------- 交手节奏：打一下就后撤半步 ----------------
         private struct Impulse { public Vector2 Offset; public float Remain; public float Duration; public Vector2 Applied; }
-        private static readonly Dictionary<Actor, Impulse> _impulses = new Dictionary<Actor, Impulse>();
+        internal static readonly Dictionary<Actor, Impulse> _impulses = new Dictionary<Actor, Impulse>();
 
         /// <summary>v0.28.92：近战交手时给双方一个**短暂后撤位移**（衰减到 0），
         /// 让「贴近—挥击—弹开—再贴近」形成节奏，而不是两个人贴着不动。</summary>
@@ -137,8 +137,8 @@ namespace Code.Combat
         // ---------------- 单位碰撞分离 ----------------
         private static float _nextSep;
         private static readonly List<Actor> _buf = new List<Actor>(128);
-        private static readonly Dictionary<Actor, Vector2> _applied = new Dictionary<Actor, Vector2>();
-        private static readonly Dictionary<Actor, Vector2> _pending = new Dictionary<Actor, Vector2>();
+        internal static readonly Dictionary<Actor, Vector2> _applied = new Dictionary<Actor, Vector2>();
+        internal static readonly Dictionary<Actor, Vector2> _pending = new Dictionary<Actor, Vector2>();
 
         /// <summary>v0.28.90：战斗中/起飞时把重叠单位推开。
         /// 关键：每帧先撤回上一帧的推力再重新计算，否则 move_jump_offset 会累积，

@@ -40,7 +40,7 @@ namespace Code.Realm.Genome
             return 0.40f + 0.15f * Mathf.Clamp(pLevel, 0, 5);
         }
 
-        private static readonly Dictionary<long, Dictionary<string, float>> _applied
+        internal static readonly Dictionary<long, Dictionary<string, float>> _applied
             = new Dictionary<long, Dictionary<string, float>>();
 
         private static void Add(Dictionary<string, float> p, string k, float v)

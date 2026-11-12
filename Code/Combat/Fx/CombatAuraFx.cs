@@ -18,10 +18,10 @@ namespace Code.Combat.Fx
 {
     public static class CombatAuraFx
     {
-        private static readonly Dictionary<Actor, bool> _attached = new Dictionary<Actor, bool>();
+        internal static readonly Dictionary<Actor, bool> _attached = new Dictionary<Actor, bool>();
         // v0.28.35：记录生成时的状态（阶数+强度档+元素色），变了就重建——常驻特效要跟随单位真实信息
-        private static readonly Dictionary<Actor, string> _auraKey = new Dictionary<Actor, string>();
-        private static readonly Dictionary<Actor, List<CombatFxParticle>> _auraParts = new Dictionary<Actor, List<CombatFxParticle>>();
+        internal static readonly Dictionary<Actor, string> _auraKey = new Dictionary<Actor, string>();
+        internal static readonly Dictionary<Actor, List<CombatFxParticle>> _auraParts = new Dictionary<Actor, List<CombatFxParticle>>();
         private const int MaxAuras = 128;
 
         /// <summary>给超能单位挂外表特效（幂等：已挂跳过；无超能跳过；非活体跳过）。

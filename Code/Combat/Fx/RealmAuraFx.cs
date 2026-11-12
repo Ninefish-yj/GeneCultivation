@@ -46,7 +46,7 @@ namespace Code.Combat.Fx
             public int Tier;
         }
 
-        private static readonly Dictionary<long, Ring> _rings = new Dictionary<long, Ring>();
+        internal static readonly Dictionary<long, Ring> _rings = new Dictionary<long, Ring>();
         private static readonly List<long> _drop = new List<long>();
         private static readonly Stack<SpriteRenderer> _free = new Stack<SpriteRenderer>();
         private static readonly Stack<SpriteRenderer> _freeHalo = new Stack<SpriteRenderer>();

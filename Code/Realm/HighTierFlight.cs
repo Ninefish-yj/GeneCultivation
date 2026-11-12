@@ -28,7 +28,7 @@ namespace Code.Realm
         public const float HOVER_HEIGHT = 0.45f;
 
         /// <summary>战斗落地的飞行单位缓存（0.4s 一拍由 CombatBrain 写入）。</summary>
-        private static readonly Dictionary<Actor, bool> _combat = new Dictionary<Actor, bool>();
+        internal static readonly Dictionary<Actor, bool> _combat = new Dictionary<Actor, bool>();
         private const int MaxCombatFlags = 256;
 
         /// <summary>记录单位是否处于战斗（CombatBrain 决策周期写入；战斗中落地、脱离后重新御空）。</summary>

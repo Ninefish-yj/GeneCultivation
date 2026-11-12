@@ -31,7 +31,7 @@ namespace Code.Combat
     [HarmonyPatch(typeof(BaseSimObject), "addStatusEffect", new[] { typeof(string), typeof(float), typeof(bool) })]
     public static class StatusResistPatch
     {
-        private static readonly Dictionary<Actor, AttackerContext> _lastAttacker = new Dictionary<Actor, AttackerContext>();
+        internal static readonly Dictionary<Actor, AttackerContext> _lastAttacker = new Dictionary<Actor, AttackerContext>();
 
         /// <summary>记录最近攻击者（getHit 时调用）</summary>
         public static void RecordAttacker(Actor victim, Actor attacker)

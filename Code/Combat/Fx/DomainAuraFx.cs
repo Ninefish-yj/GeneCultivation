@@ -48,7 +48,7 @@ namespace Code.Combat.Fx
             public CombatFxParticle Ring;   // 外环法环
         }
 
-        private static readonly Dictionary<long, TrackState> _tracked = new Dictionary<long, TrackState>();
+        internal static readonly Dictionary<long, TrackState> _tracked = new Dictionary<long, TrackState>();
         private static readonly List<long> _removeBuf = new List<long>();
         private static float _nextScan;
 

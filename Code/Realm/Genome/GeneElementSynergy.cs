@@ -42,7 +42,7 @@ namespace Code.Realm.Genome
             public float Bonus;
             public float Expire;
         }
-        private static readonly Dictionary<long, CacheEntry> _cache = new Dictionary<long, CacheEntry>();
+        internal static readonly Dictionary<long, CacheEntry> _cache = new Dictionary<long, CacheEntry>();
         private const float CACHE_TTL = 2f;
         private const int PRUNE_AT = 256;
         private static readonly List<long> _pruneBuf = new List<long>();

@@ -19,7 +19,7 @@ namespace Code.Combat.Fx
 {
     public static class CombatMapFx
     {
-        private static readonly Dictionary<Actor, float> _cooldown = new Dictionary<Actor, float>();
+        internal static readonly Dictionary<Actor, float> _cooldown = new Dictionary<Actor, float>();
         private const float CD = 1.2f;   // 每单位地图融合冷却（防每次命中都改地形/铺地面）
 
         /// <summary>攻击命中入口（AbilityFx 攻击分支调用）：标签 → 地图融合形态</summary>

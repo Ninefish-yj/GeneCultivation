@@ -64,7 +64,7 @@ namespace Code.Combat.Fx
         private const float ELEM_CACHE_TTL = 2f;
         private const int ELEM_CACHE_PRUNE_AT = 256;
 
-        private static readonly Dictionary<Actor, ElemCacheEntry> _elemCache =
+        internal static readonly Dictionary<Actor, ElemCacheEntry> _elemCache =
             new Dictionary<Actor, ElemCacheEntry>();
         private static readonly List<Actor> _pruneBuf = new List<Actor>();
 

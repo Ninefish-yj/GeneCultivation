@@ -35,7 +35,7 @@ namespace Code.Combat.Fx
         private const float RescueRange = 3.0f;
         private const int    RescueMinFoes = 2;
 
-        private static readonly Dictionary<Actor, float> _cd = new Dictionary<Actor, float>(16);
+        internal static readonly Dictionary<Actor, float> _cd = new Dictionary<Actor, float>(16);
         private static bool _duelActive;   // 全场同时最多一场对决
         private static float _duelEnd;
 

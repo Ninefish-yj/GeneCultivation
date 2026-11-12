@@ -40,7 +40,7 @@ namespace Code.Combat.Moves
 
     public static class CombatMovePose
     {
-        private static readonly Dictionary<Actor, PoseState> _poses = new Dictionary<Actor, PoseState>();
+        internal static readonly Dictionary<Actor, PoseState> _poses = new Dictionary<Actor, PoseState>();
 
         // ------------------------------------------------------ 对外动作 --
 

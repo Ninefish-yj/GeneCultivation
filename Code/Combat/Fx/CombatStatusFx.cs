@@ -16,7 +16,7 @@ namespace Code.Combat.Fx
     public static class CombatStatusFx
     {
         // 同单位同状态附着冷却（防连续命中叠出多层火焰/冰晶）
-        private static readonly Dictionary<Actor, Dictionary<string, float>> _attachCd =
+        internal static readonly Dictionary<Actor, Dictionary<string, float>> _attachCd =
             new Dictionary<Actor, Dictionary<string, float>>();
         private const float CD = 0.8f;
 

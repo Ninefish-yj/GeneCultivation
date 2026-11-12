@@ -613,7 +613,7 @@ namespace Code.Data
         private const string K_AWAKENED = "ds_awakened";               // 是否已基因觉醒
 
         // ===== 运行时缓存（纯内存，不随存档；世界加载时清空，防止跨存档串数据）=====
-        private static readonly Dictionary<long, List<string>> _unlockedCache = new Dictionary<long, List<string>>();
+        internal static readonly Dictionary<long, List<string>> _unlockedCache = new Dictionary<long, List<string>>();
         private static readonly List<string> _emptyGeneList = new List<string>();
 
         /// <summary>清空运行时缓存（世界加载时调用）</summary>

@@ -377,7 +377,7 @@ namespace Code.Combat
             }
         }
 
-        private static readonly Dictionary<long, float> _combatCooldowns = new Dictionary<long, float>();
+        internal static readonly Dictionary<long, float> _combatCooldowns = new Dictionary<long, float>();
 
         private static void TryAutoCastAbilityInCombat(Actor actor)
         {

@@ -46,8 +46,11 @@ namespace Code.Core
                 }
             }
 
-            // 清理Realm模块的字典
+            // 清理各个模块的字典
             PruneRealmDictionaries(aliveIds);
+            PruneCombatDictionaries(aliveIds);
+            PruneFxDictionaries(aliveIds);
+            PruneGenomeDictionaries(aliveIds);
 
             DSDebug.Verbose($"[StaticDictionaryCleaner] 清理完成，存活单位数: {aliveIds.Count}");
         }
@@ -60,14 +63,120 @@ namespace Code.Core
             // RealmAbilities._rageValues
             PruneLongDict(Code.Realm.RealmAbilities._rageValues, aliveIds);
 
-            // TODO: 后续版本把其他字典也改成internal，然后在这里清理
             // PrototypeSkillTable._nextCast
+            PruneActorDict(Code.Realm.PrototypeSkillTable._nextCast, aliveIds);
+
             // HighTierFlight._combat
+            PruneActorDict(Code.Realm.HighTierFlight._combat, aliveIds);
+
             // DSDomainSystem.s_active
-            // CombatFxDirector._hitCooldown / _dashes
-            // CombatMoveDirector._cooldowns / _lastMove
-            // CombatAuraFx._attached / _auraKey / _auraParts
-            // 等等
+            PruneActorDict(Code.Realm.DSDomainSystem.s_active, aliveIds);
+        }
+
+        /// <summary>清理Combat模块的字典</summary>
+        private static void PruneCombatDictionaries(HashSet<long> aliveIds)
+        {
+            // StatusResistPatch._lastAttacker
+            PruneActorDict(Code.Combat.StatusResistPatch._lastAttacker, aliveIds);
+
+            // CombatMoveDirector._cooldowns
+            PruneActorNestedDict(Code.Combat.Moves.CombatMoveDirector._cooldowns, aliveIds);
+            // CombatMoveDirector._lastMove
+            PruneActorDict(Code.Combat.Moves.CombatMoveDirector._lastMove, aliveIds);
+
+            // CombatLink._links
+            PruneActorDict(Code.Combat.Moves.CombatLink._links, aliveIds);
+
+            // CombatImpactPose._impacts
+            PruneActorDict(Code.Combat.Moves.CombatImpactPose._impacts, aliveIds);
+            // CombatImpactPose._lastHitAt
+            PruneActorDict(Code.Combat.Moves.CombatImpactPose._lastHitAt, aliveIds);
+
+            // CombatMovePose._poses
+            PruneActorDict(Code.Combat.Moves.CombatMovePose._poses, aliveIds);
+
+            // CombatBalance._impulses
+            PruneActorDict(Code.Combat.CombatBalance._impulses, aliveIds);
+            // CombatBalance._applied
+            PruneActorDict(Code.Combat.CombatBalance._applied, aliveIds);
+            // CombatBalance._pending
+            PruneActorDict(Code.Combat.CombatBalance._pending, aliveIds);
+
+            // AbilityStatusPatch._combatCooldowns
+            PruneLongDict(Code.Combat.AbilityStatusPatch._combatCooldowns, aliveIds);
+
+            // CombatStanceAI._nextMove
+            PruneActorDict(Code.Combat.AI.CombatStanceAI._nextMove, aliveIds);
+
+            // CombatRead._readCooldown
+            PruneActorDict(Code.Combat.AI.CombatRead._readCooldown, aliveIds);
+            // CombatRead._counters
+            PruneActorDict(Code.Combat.AI.CombatRead._counters, aliveIds);
+        }
+
+        /// <summary>清理Fx模块的字典</summary>
+        private static void PruneFxDictionaries(HashSet<long> aliveIds)
+        {
+            // RealmAuraFx._rings
+            PruneLongDict(Code.Combat.Fx.RealmAuraFx._rings, aliveIds);
+
+            // ElementTraceFx._elemCache
+            PruneActorDict(Code.Combat.Fx.ElementTraceFx._elemCache, aliveIds);
+
+            // DomainAuraFx._tracked
+            PruneLongDict(Code.Combat.Fx.DomainAuraFx._tracked, aliveIds);
+
+            // CombatStatusFx._attachCd
+            PruneActorNestedDict(Code.Combat.Fx.CombatStatusFx._attachCd, aliveIds);
+
+            // CombatNarrative._cd
+            PruneActorDict(Code.Combat.Fx.CombatNarrative._cd, aliveIds);
+
+            // CombatMapFx._cooldown
+            PruneActorDict(Code.Combat.Fx.CombatMapFx._cooldown, aliveIds);
+
+            // CombatFxDirector._hitCooldown
+            PruneActorDict(Code.Combat.Fx.CombatFxDirector._hitCooldown, aliveIds);
+            // CombatFxDirector._dashes
+            PruneActorDict(Code.Combat.Fx.CombatFxDirector._dashes, aliveIds);
+
+            // CombatAuraFx._attached
+            PruneActorDict(Code.Combat.Fx.CombatAuraFx._attached, aliveIds);
+            // CombatAuraFx._auraKey
+            PruneActorDict(Code.Combat.Fx.CombatAuraFx._auraKey, aliveIds);
+            // CombatAuraFx._auraParts
+            PruneActorListDict(Code.Combat.Fx.CombatAuraFx._auraParts, aliveIds);
+        }
+
+        /// <summary>清理Genome模块的字典</summary>
+        private static void PruneGenomeDictionaries(HashSet<long> aliveIds)
+        {
+            // GeneStatBonus._applied
+            PruneLongNestedDict(Code.Realm.Genome.GeneStatBonus._applied, aliveIds);
+
+            // GeneElementSynergy._cache
+            PruneLongDict(Code.Realm.Genome.GeneElementSynergy._cache, aliveIds);
+
+            // CultivationData._unlockedCache
+            PruneLongListDict(Code.Data.CultivationData._unlockedCache, aliveIds);
+        }
+
+        // 辅助方法：清理Dictionary<Actor, T>
+        private static void PruneActorDict<T>(Dictionary<Actor, T> dict, HashSet<long> aliveIds)
+        {
+            if (dict == null || dict.Count == 0) return;
+            try
+            {
+                var dead = new List<Actor>();
+                foreach (var kv in dict)
+                {
+                    if (kv.Key == null || !kv.Key.isAlive() || !aliveIds.Contains(kv.Key.getID()))
+                        dead.Add(kv.Key);
+                }
+                for (int i = 0; i < dead.Count; i++)
+                    dict.Remove(dead[i]);
+            }
+            catch (Exception) { }
         }
 
         // 辅助方法：清理Dictionary<long, T>
@@ -88,8 +197,62 @@ namespace Code.Core
             catch (Exception) { }
         }
 
+        // 辅助方法：清理Dictionary<Actor, Dictionary<string, float>>
+        private static void PruneActorNestedDict(Dictionary<Actor, Dictionary<string, float>> dict, HashSet<long> aliveIds)
+        {
+            if (dict == null || dict.Count == 0) return;
+            try
+            {
+                var dead = new List<Actor>();
+                foreach (var kv in dict)
+                {
+                    if (kv.Key == null || !kv.Key.isAlive() || !aliveIds.Contains(kv.Key.getID()))
+                        dead.Add(kv.Key);
+                }
+                for (int i = 0; i < dead.Count; i++)
+                    dict.Remove(dead[i]);
+            }
+            catch (Exception) { }
+        }
+
         // 辅助方法：清理Dictionary<long, Dictionary<string, float>>
         private static void PruneLongNestedDict(Dictionary<long, Dictionary<string, float>> dict, HashSet<long> aliveIds)
+        {
+            if (dict == null || dict.Count == 0) return;
+            try
+            {
+                var dead = new List<long>();
+                foreach (var kv in dict)
+                {
+                    if (!aliveIds.Contains(kv.Key))
+                        dead.Add(kv.Key);
+                }
+                for (int i = 0; i < dead.Count; i++)
+                    dict.Remove(dead[i]);
+            }
+            catch (Exception) { }
+        }
+
+        // 辅助方法：清理Dictionary<Actor, List<T>>
+        private static void PruneActorListDict<T>(Dictionary<Actor, List<T>> dict, HashSet<long> aliveIds)
+        {
+            if (dict == null || dict.Count == 0) return;
+            try
+            {
+                var dead = new List<Actor>();
+                foreach (var kv in dict)
+                {
+                    if (kv.Key == null || !kv.Key.isAlive() || !aliveIds.Contains(kv.Key.getID()))
+                        dead.Add(kv.Key);
+                }
+                for (int i = 0; i < dead.Count; i++)
+                    dict.Remove(dead[i]);
+            }
+            catch (Exception) { }
+        }
+
+        // 辅助方法：清理Dictionary<long, List<string>>
+        private static void PruneLongListDict(Dictionary<long, List<string>> dict, HashSet<long> aliveIds)
         {
             if (dict == null || dict.Count == 0) return;
             try

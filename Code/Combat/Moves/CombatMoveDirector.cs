@@ -21,7 +21,7 @@ namespace Code.Combat.Moves
     public static class CombatMoveDirector
     {
         /// <summary>招式冷却表（actor → (moveId → 剩余秒)）。</summary>
-        private static readonly Dictionary<Actor, Dictionary<string, float>> _cooldowns =
+        internal static readonly Dictionary<Actor, Dictionary<string, float>> _cooldowns =
             new Dictionary<Actor, Dictionary<string, float>>();
 
         private const float MaxFullZoom = 60f;
@@ -60,7 +60,7 @@ namespace Code.Combat.Moves
 
         // ================= v0.21.28 觉醒衔击 =================
         /// <summary>每个单位最近执行的招式（供 getHit 查衔击加成/反震归属）。</summary>
-        private static readonly Dictionary<Actor, CombatMove> _lastMove = new Dictionary<Actor, CombatMove>();
+        internal static readonly Dictionary<Actor, CombatMove> _lastMove = new Dictionary<Actor, CombatMove>();
         private static float _lastMovePruneTime;   // v0.41.1：定期清理死单位上次招式记录（防内存泄漏）
 
         /// <summary>单位最近一次使用的招式（无则 null）。</summary>

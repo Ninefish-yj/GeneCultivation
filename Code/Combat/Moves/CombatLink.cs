@@ -35,7 +35,7 @@ namespace Code.Combat.Moves
     /// <summary>失衡状态机：应用/查询/清理，带境界抗性与登神减窗。</summary>
     public static class CombatLink
     {
-        private static readonly Dictionary<Actor, LinkEntry> _links = new Dictionary<Actor, LinkEntry>();
+        internal static readonly Dictionary<Actor, LinkEntry> _links = new Dictionary<Actor, LinkEntry>();
 
         /// <summary>各状态基础窗口（秒）。</summary>
         private const float WinLaunched = 0.9f;

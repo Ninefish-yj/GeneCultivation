@@ -18,6 +18,13 @@
 
 ## 更新记录
 
+### v0.45.35（2026-11-13）— 全面清理静态字典内存泄漏（28个字典）
+
+- 把28个静态Dictionary全部改成internal，加入StaticDictionaryCleaner定期清理
+- 问题：人数到300-400的时候卡死，到100多年就卡了，手机版触屏没反应
+- 根因：大量静态Dictionary按Actor/long ID做key，不清理死单位条目，导致字典膨胀、性能下降
+- 已清理：Realm/Combat/Fx/Genome四个模块共28个字典
+
 ### v0.45.34（2026-11-13）— 修复静态字典内存泄漏（高倍速卡死根因）
 
 - 新增StaticDictionaryCleaner，定期清理静态字典中的死单位条目

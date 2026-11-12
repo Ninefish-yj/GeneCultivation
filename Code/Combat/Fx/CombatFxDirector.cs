@@ -162,7 +162,7 @@ namespace Code.Combat.Fx
         /// 伤害命中演出：低阈值（>20）+ 频率冷却防刷屏（同一单位 0.12s 内至多一次），规模随伤害上升。
         /// 在 Actor.getHit 前缀内调用（此时伤害尚未结算）。
         /// </summary>
-        private static readonly Dictionary<Actor, float> _hitCooldown = new Dictionary<Actor, float>();
+        internal static readonly Dictionary<Actor, float> _hitCooldown = new Dictionary<Actor, float>();
         private static float _lastHitCooldownPrune = 0f;   // v0.45.30：定期清理死单位条目，防内存泄漏
 
         public static void HitImpact(Actor victim, float damage)
@@ -1062,7 +1062,7 @@ namespace Code.Combat.Fx
             public float Dur;       // 总时长
         }
 
-        private static readonly Dictionary<Actor, DashState> _dashes = new Dictionary<Actor, DashState>();
+        internal static readonly Dictionary<Actor, DashState> _dashes = new Dictionary<Actor, DashState>();
 
         internal static void ActorDash(Actor a, Vector2 dir, float dist, float dur = 0.18f)
         {

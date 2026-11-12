@@ -19,7 +19,7 @@ namespace Code.Realm
         private const float ACTIVE_TIMEOUT = 6f;
         private const int MAX_ACTIVE = 64;
 
-        private static readonly Dictionary<Actor, float> s_active = new Dictionary<Actor, float>();
+        internal static readonly Dictionary<Actor, float> s_active = new Dictionary<Actor, float>();
         private static readonly List<Actor> s_activeBuf = new List<Actor>();
         private static float s_nextPulse;
 
