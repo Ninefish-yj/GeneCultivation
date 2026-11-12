@@ -40,6 +40,10 @@ namespace Code.Combat.Fx
             public int Seen;
             public float Phase;
             public int Tier;
+            // v0.45.24：粒子计时器（Mote/Flame/Spark）
+            public float MoteTimer;
+            public float FlameTimer;
+            public float SparkTimer;
         }
 
         private static readonly Dictionary<long, Ring> _rings = new Dictionary<long, Ring>();
@@ -51,6 +55,9 @@ namespace Code.Combat.Fx
         private static Transform _root;
         private static float _nextScan;
         private static int _frame;
+        // v0.45.24：粒子预算（每帧最多生成一定数量）
+        private static float _budget;
+        private const float BudgetPerSec = 30f;
 
         /// <summary>4 方向偏移（像素），真神再加 2 像素外圈。</summary>
         private static readonly Vector2[] Offsets =
@@ -101,6 +108,9 @@ namespace Code.Combat.Fx
 
             // 动画所有存活描边
             float time = Time.unscaledTime;
+            float dt = Time.deltaTime;
+            // v0.45.24：粒子预算更新
+            _budget = Mathf.Min(BudgetPerSec, _budget + BudgetPerSec * dt);
             ActorVisibleDataArray vis = World.world.units.visible_units;
             ActorRenderData rd = World.world.units.render_data;
             int count = vis != null ? Mathf.Min(vis.count, rd.positions.Length) : 0;
@@ -120,6 +130,8 @@ namespace Code.Combat.Fx
                 Vector3 sc = rd.scales[i];
                 if (s == null || Mathf.Abs(sc.x) < 1e-4f) continue;
                 Place(r, s, rd.positions[i], sc, rd.rotations[i], a.isFighting(), time);
+                // v0.45.24：发射粒子
+                EmitParticles(r, s, rd.positions[i], sc, a.isFighting(), dt);
             }
 
             // 回收本帧不可见的
@@ -250,6 +262,138 @@ namespace Code.Combat.Fx
             sr.sortingLayerID = SortingLayer.NameToID("Objects");
             sr.enabled = false;
             return sr;
+        }
+
+        // v0.45.24：发射粒子（学习战斗之神 Auras 设计）
+        private static void EmitParticles(Ring r, Sprite s, Vector3 pos, Vector3 sc, bool fight, float dt)
+        {
+            float texel = Mathf.Abs(sc.y) / Mathf.Max(1f, s.pixelsPerUnit);
+            float h = s.rect.height * texel;
+            float w = s.rect.width * texel;
+            float rate = fight ? 2f : 1f;   // 战斗中粒子频率翻倍
+
+            // 按境界分档的粒子配置
+            float moteEvery, flameEvery, sparkEvery;
+            Color moteColor, flameColor, sparkColor;
+            bool hasFlame, hasSpark;
+
+            switch (r.Tier)
+            {
+                case 10: // 使徒
+                    moteEvery = 1.5f; flameEvery = 0f; sparkEvery = 0f;
+                    moteColor = new Color(0.44f, 0.90f, 0.82f);
+                    hasFlame = false; hasSpark = false;
+                    break;
+                case 11: // 登神
+                    moteEvery = 1.1f; flameEvery = 0f; sparkEvery = 0f;
+                    moteColor = new Color(0.95f, 0.82f, 0.42f);
+                    hasFlame = false; hasSpark = false;
+                    break;
+                case 12: // 真神
+                    moteEvery = 0.8f; flameEvery = 1.2f; sparkEvery = 0f;
+                    moteColor = new Color(0.85f, 0.75f, 1.00f);
+                    flameColor = new Color(0.85f, 0.75f, 1.00f);
+                    hasFlame = true; hasSpark = false;
+                    break;
+                default: // 超神（13阶及以上）
+                    moteEvery = 0.5f; flameEvery = 0.9f; sparkEvery = 1.8f;
+                    moteColor = Color.white;
+                    flameColor = new Color(1.0f, 0.95f, 0.8f);
+                    sparkColor = Color.white;
+                    hasFlame = true; hasSpark = true;
+                    break;
+            }
+
+            // Mote（小点）：从身体边缘上升的像素光点
+            r.MoteTimer -= dt * rate;
+            if (r.MoteTimer <= 0f)
+            {
+                r.MoteTimer += moteEvery * UnityEngine.Random.Range(0.7f, 1.3f);
+                EmitMote(pos, w, h, texel, moteColor);
+            }
+
+            // Flame（火苗）：真神及以上才有
+            if (hasFlame)
+            {
+                r.FlameTimer -= dt * rate;
+                if (r.FlameTimer <= 0f)
+                {
+                    r.FlameTimer += flameEvery * UnityEngine.Random.Range(0.7f, 1.3f);
+                    EmitFlame(pos, w, h, texel, flameColor);
+                }
+            }
+
+            // Spark（闪电/闪光）：超神才有
+            if (hasSpark)
+            {
+                r.SparkTimer -= dt * rate;
+                if (r.SparkTimer <= 0f)
+                {
+                    r.SparkTimer += sparkEvery * UnityEngine.Random.Range(0.7f, 1.3f);
+                    EmitSpark(pos, w, h, texel, sparkColor);
+                }
+            }
+        }
+
+        // v0.45.24：Mote（小点）——从身体边缘上升的像素光点
+        private static void EmitMote(Vector3 pos, float w, float h, float texel, Color color)
+        {
+            if (_budget < 1f) return;
+            _budget -= 1f;
+
+            float side = UnityEngine.Random.value < 0.5f ? -1f : 1f;
+            Vector2 at = new Vector2(
+                pos.x + side * w * UnityEngine.Random.Range(0.2f, 0.5f),
+                pos.y + h * UnityEngine.Random.Range(0.1f, 0.8f));
+
+            // 用CombatFxCore生成粒子
+            var p = CombatFxCore.Spawn(CombatFxArt.White, at, 1f / 100f, 0.6f, FxLayer.Over, 895);
+            if (p != null)
+            {
+                p.Snap = true;
+                p.Moving(new Vector2(side * UnityEngine.Random.Range(0.5f, 2f), UnityEngine.Random.Range(6f, 11f)) * texel, 0f, 0.5f);
+                p.Color(new Color(color.r, color.g, color.b, 0f), new Color(color.r, color.g, color.b, 0.95f), new Color(color.r, color.g, color.b, 0f));
+            }
+        }
+
+        // v0.45.24：Flame（火苗）——从身体侧面舔上来的小火苗
+        private static void EmitFlame(Vector3 pos, float w, float h, float texel, Color color)
+        {
+            if (_budget < 1.5f) return;
+            _budget -= 1.5f;
+
+            float side = UnityEngine.Random.value < 0.5f ? -1f : 1f;
+            Vector2 at = new Vector2(
+                pos.x + side * w * UnityEngine.Random.Range(0.25f, 0.45f),
+                pos.y + h * UnityEngine.Random.Range(0f, 0.35f));
+
+            // 用CombatFxCore生成火苗粒子（用CombatFlame图元）
+            var p = CombatFxCore.Spawn(CombatFxArt.MangaFlame, at, 1f / 128f, 0.5f, FxLayer.Over, 894);
+            if (p != null)
+            {
+                p.Snap = true;
+                p.Moving(new Vector2(-side * UnityEngine.Random.Range(0f, 1.5f), UnityEngine.Random.Range(9f, 14f)) * texel, 0f, 0.8f);
+                p.Color(new Color(color.r, color.g, color.b, 0.85f), new Color(color.r, color.g, color.b, 0.8f), new Color(color.r, color.g, color.b, 0f));
+            }
+        }
+
+        // v0.45.24：Spark（闪电/闪光）——超神专属
+        private static void EmitSpark(Vector3 pos, float w, float h, float texel, Color color)
+        {
+            if (_budget < 1f) return;
+            _budget -= 1f;
+
+            Vector2 at = new Vector2(
+                pos.x + w * UnityEngine.Random.Range(-0.45f, 0.45f),
+                pos.y + h * UnityEngine.Random.Range(0.2f, 0.95f));
+
+            // 用CombatFxCore生成闪光粒子
+            var p = CombatFxCore.Spawn(CombatFxArt.White, at, 1f / 100f, 0.3f, FxLayer.Over, 896);
+            if (p != null)
+            {
+                p.Snap = true;
+                p.Color(new Color(1f, 1f, 1f, 0.95f), new Color(color.r, color.g, color.b, 0.8f), new Color(color.r, color.g, color.b, 0f));
+            }
         }
 
         private static void Release(Ring r)
