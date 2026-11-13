@@ -13,7 +13,7 @@ namespace Code.Core
 {
     public static class PerfGovernor
     {
-        public enum Tier { Full, Balanced, Minimal }
+        public enum Tier { Full, Balanced, Minimal, UltraLow }
 
         /// <summary>当前档位（帧率驱动，自动升降）</summary>
         public static Tier Current { get; private set; } = Tier.Full;
@@ -27,21 +27,21 @@ namespace Code.Core
 
         /// <summary>每帧计算层预算（单位个数）</summary>
         public static int ProcessBudget =>
-            Current == Tier.Full ? 80 : Current == Tier.Balanced ? 40 : 15;
+            Current == Tier.Full ? 80 : Current == Tier.Balanced ? 40 : Current == Tier.Minimal ? 15 : 5;
 
         /// <summary>每帧计算层时间预算（毫秒）——比"固定个数"更稳：单位越贵处理越少</summary>
         public static float ProcessBudgetMs =>
-            Current == Tier.Full ? 2.0f : Current == Tier.Balanced ? 1.0f : 0.5f;
+            Current == Tier.Full ? 2.0f : Current == Tier.Balanced ? 1.0f : Current == Tier.Minimal ? 0.5f : 0.2f;
 
         /// <summary>常驻光环类表现（人越多越贵）</summary>
-        public static bool ShowUnitAura => Current != Tier.Minimal;
+        public static bool ShowUnitAura => Current == Tier.Full || Current == Tier.Balanced;
 
         /// <summary>命中/技能特效是否播（Balanced 下概率降采样）</summary>
         public static bool SpawnHitVfx =>
-            Current == Tier.Full || (Current == Tier.Balanced && UnityEngine.Random.value < 0.5f);
+            Current == Tier.Full || (Current == Tier.Balanced && UnityEngine.Random.value < 0.5f) || (Current == Tier.Minimal && UnityEngine.Random.value < 0.2f);
 
         /// <summary>范围圈/领域法阵等大面积演出</summary>
-        public static bool SpawnAreaVfx => Current != Tier.Minimal;
+        public static bool SpawnAreaVfx => Current == Tier.Full || Current == Tier.Balanced;
 
         /// <summary>每帧调用一次（AnnualTickDriver.Update 里已挂）</summary>
         public static void Tick()
@@ -57,9 +57,12 @@ namespace Code.Core
                 _fpsTimer = 0f;
 
                 Tier before = Current;
-                if (_currentFps < 25f && Current == Tier.Full) Current = Tier.Balanced;
-                else if (_currentFps < 15f && Current == Tier.Balanced) Current = Tier.Minimal;
-                else if (_currentFps > 45f && Current == Tier.Minimal) Current = Tier.Balanced;
+                // v0.45.42：增加UltraLow档，万人规模保底30帧
+                if (_currentFps < 10f && Current == Tier.Minimal) Current = Tier.UltraLow;
+                else if (_currentFps < 20f && Current == Tier.Balanced) Current = Tier.Minimal;
+                else if (_currentFps < 30f && Current == Tier.Full) Current = Tier.Balanced;
+                else if (_currentFps > 40f && Current == Tier.UltraLow) Current = Tier.Minimal;
+                else if (_currentFps > 50f && Current == Tier.Minimal) Current = Tier.Balanced;
                 else if (_currentFps > 55f && Current == Tier.Balanced) Current = Tier.Full;
 
                 if (before != Current)
