@@ -80,7 +80,7 @@ namespace Code.Compat
                 if (k.Contains("muta") || k.Contains("corrupt") || k.Contains("viper") || k.Contains("overlord") || k.Contains("overseer") || k.Contains("leviathan") || k.Contains("locust") || k.Contains("spine") || k.Contains("wing") || k.Contains("flying")) return 2;
                 if (k.Contains("drone") || k.Contains("infestor") || k.Contains("swarmhost") || k.Contains("queen") || k.Contains("support") || k.Contains("healer") || k.Contains("creep")) return 3;
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             return 0;
         }
 
@@ -108,13 +108,13 @@ namespace Code.Compat
                     ActorAsset a = AssetManager.actor_library.get(id);
                     if (a != null) return a;
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 try
                 {
                     ActorAsset b = AssetManager.actor_library.get("zerg_" + id);
                     if (b != null) return b;
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             }
             // v0.36.3：重构版虫族改了 id（zerg_armored_unit / zerg_ultar_unit / ExMutalisk ...）
             // 固定表匹配不到时，用"库内 zerg 系资产按血量分 10 档"的通用兜底
@@ -123,7 +123,7 @@ namespace Code.Compat
                 var generic = ZergAssetPool.Pick(pTier, actor != null ? actor.asset : null);
                 if (generic != null) return generic;
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             return null;
         }
 
@@ -138,8 +138,8 @@ namespace Code.Compat
                 for (int i = 0; i < cands.Length; i++)
                 {
                     ActorAsset a = null;
-                    try { a = AssetManager.actor_library.get(cands[i]); } catch (System.Exception) { }
-                    if (a == null) { try { a = AssetManager.actor_library.get("zerg_" + cands[i]); } catch (System.Exception) { } }
+                    try { a = AssetManager.actor_library.get(cands[i]); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                    if (a == null) { try { a = AssetManager.actor_library.get("zerg_" + cands[i]); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); } }
                     if (a != null) found.Add(a);
                 }
                 if (found.Count == 0) return null;
@@ -164,15 +164,15 @@ namespace Code.Compat
                 if (pActor.asset != null && pActor.asset.id == "Queen") return false;
 
                 string keepName = null;
-                try { keepName = pActor.getName(); } catch (System.Exception) { }
+                try { keepName = pActor.getName(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
                 pActor.setAsset(target);            // 原版 API：换种族，不动数据
-                try { pActor.setStatsDirty(); } catch (System.Exception) { }
-                try { pActor.clearSprites(); } catch (System.Exception) { }   // 让贴图按新种族重建
+                try { pActor.setStatsDirty(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                try { pActor.clearSprites(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }   // 让贴图按新种族重建
 
                 // v0.28.46：全量重建图形——清精灵 + 清颜色缓存 + 丢动画容器/帧数据；
                 // 下一个渲染帧会因 dirty_sprite_main 自动重新加载动画容器与新种族贴图
-                try { pActor.clearGraphicsFully(); } catch (System.Exception) { }
+                try { pActor.clearGraphicsFully(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 // 体型也跟着新种族走（幼虫 0.35 → 雷兽 1.6），否则会出现"小虫子顶着雷兽贴图"
                 // v0.28.79：按 create() 的口径设体型，否则贴图与实体错位
                 try
@@ -185,23 +185,23 @@ namespace Code.Compat
                     {
                         if (pActor.actor_scale < baseScale * 0.5f) pActor.setActorScale(baseScale);
                     }
-                    catch (System.Exception) { }
+                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 // 飞行/地面形态必须同步（异龙、王虫等），否则贴图高度与实体位置不一致
-                try { pActor.setFlying(target.flying); } catch (System.Exception) { }
-                try { pActor.updatePos(); } catch (System.Exception) { }
+                try { pActor.setFlying(target.flying); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                try { pActor.updatePos(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
                 try
                 {
                     if (!string.IsNullOrEmpty(keepName)) pActor.data.name = keepName;   // 名字必须继承
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 try
                 {
                     Code.Data.CultivationData.SetRealmTier(pActor, pTier);
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 try
                 {
                     string evoName = keepName ?? "虫族";
@@ -221,7 +221,7 @@ namespace Code.Compat
                     else
                         Code.Core.DSDebug.Verbose("[虫族适配] " + (keepName ?? "?") + " → " + target.id + "（" + pTier + " 阶，静默）");
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 return true;
             }
             catch (System.Exception e)
@@ -250,7 +250,7 @@ namespace Code.Compat
                     }
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             return 1;
         }
     }

@@ -133,7 +133,7 @@ namespace Code.Combat.Fx
                     if (t >= 9) Code.Combat.DSTerrainDestruction.DestroyTerrain(center, radius * 1.15f, 0.3f,
                         Code.Combat.TerrainDestructionType.Generic, null, Code.Combat.DestructionShape.Spokes);
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
                 // 汇聚完成的中心爆散（延迟 0.42s，与粒子到点时间对齐）
                 CombatFxDirector.Schedule(0.42f, () =>
@@ -154,10 +154,10 @@ namespace Code.Combat.Fx
                              .Moving(dir * UnityEngine.Random.Range(6f, 12f), 0f, 3.5f, 0f);
                         }
                     }
-                    catch (System.Exception) { }
+                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 });
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
     }
 }

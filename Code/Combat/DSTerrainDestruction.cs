@@ -311,7 +311,7 @@ namespace Code.Combat
                         if (_recentlyDestroyed.Contains(key)) continue;
                         WorldTile tt = World.world.GetTileSimple(cx, cy);
                         if (tt == null || !IsTileRenderSafe(tt) || (tt.Type != null && tt.Type.liquid)) continue;
-                        try { MapAction.decreaseTile(tt, false, "flash"); _recentlyDestroyed.Add(key); } catch (System.Exception) { }
+                        try { MapAction.decreaseTile(tt, false, "flash"); _recentlyDestroyed.Add(key); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                     }
                 }
             }
@@ -491,12 +491,12 @@ namespace Code.Combat
                                  || destructionType == TerrainDestructionType.DimensionalStrike;
                     if (canBreak && tile.building != null)
                     {
-                        try { tile.building.getHit(9999f); } catch (System.Exception) { }
+                        try { tile.building.getHit(9999f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                     }
                     return false;
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             try
             {
                 // 盖亚契约检查（保护某些地块不被破坏）
@@ -542,7 +542,7 @@ namespace Code.Combat
                     int tier = Code.Data.CultivationData.GetRealmTier(caster);
                     if (tier >= 5 && UnityEngine.Random.value < 0.3f)
                     {
-                        try { LavaHelper.addLava(tile, "lava3"); } catch (System.Exception) { }
+                        try { LavaHelper.addLava(tile, "lava3"); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                     }
                 }
 

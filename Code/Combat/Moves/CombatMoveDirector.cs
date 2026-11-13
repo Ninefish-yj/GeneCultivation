@@ -110,7 +110,7 @@ namespace Code.Combat.Moves
                     if (target != null && target.isAlive() && target.isFlying() && target.position_height > 0.02f)
                         targetPos.y += target.position_height;
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 // v0.21.28 记录最近招式（衔击伤害放大/反震归属查询）
                 if (move.Id != null) _lastMove[by] = move;
                 // 蓄势：中心光斑（不同轻重不同强度）
@@ -338,7 +338,7 @@ namespace Code.Combat.Moves
                     CombatImpactPose.Force(target, d, ImpactLevel.Launch);
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>v0.21.41 打击节奏：多段重放主特效（Double/Triple 追打、Pulse 扩散、
@@ -382,7 +382,7 @@ namespace Code.Combat.Moves
                     }
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>擒拿演出：目标被拉到攻击者身前 → 短暂持有（失衡=擒拿）→ 摔投抛出。</summary>

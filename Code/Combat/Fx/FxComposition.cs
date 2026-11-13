@@ -31,7 +31,7 @@ namespace Code.Combat.Fx
                     FxEase.SpawnEased(CombatFxArt.Crack, pPos, 0.05f, heavy ? 0.45f : 0.3f, FxLayer.Ground, 4,
                         new Color(0.30f, 0.26f, 0.24f, heavy ? 0.7f : 0.5f), 0.35f, (heavy ? 1.1f : 0.8f) * s, 0f);
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
                 // core: one focal shape (never two competing cores)
                 try
@@ -40,7 +40,7 @@ namespace Code.Combat.Fx
                         pColor, 0.12f * s, 0.45f * s, 0.1f);
                     if (core != null) core.Spin = 25f;
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
                 // wave: one outward ring, thicker when heavy
                 try
@@ -48,7 +48,7 @@ namespace Code.Combat.Fx
                     FxEase.Ring(CombatFxArt.Shocks[heavy ? 1 : 0], pPos, 0.06f, 0.28f, FxLayer.Top, 20,
                         new Color(pColor.r, pColor.g, pColor.b, 0.5f), 0.25f * s, (heavy ? 1.9f : 1.3f) * s);
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
                 // debris: 4 specks max, outward, short
                 int n = heavy ? 4 : 2;
@@ -61,10 +61,10 @@ namespace Code.Combat.Fx
                             0.05f, 0.22f, FxLayer.Top, 28, pColor, 0.03f, 0.015f, 0.12f);
                         if (d != null) d.Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * (1.2f + s), 0f, 0.2f, 0f);
                     }
-                    catch (System.Exception) { }
+                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>Cast: seal on the floor + rising column + closing ring. Reads as "施法".</summary>
@@ -78,7 +78,7 @@ namespace Code.Combat.Fx
                 if (withSeal)
                 {
                     try { CombatFx.SigilDomain(pPos, pElement, pColor, pTier, 1.2f + pTier * 0.16f, 0.9f); }
-                    catch (System.Exception) { }
+                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 }
 
                 // core: single focal burst at the body
@@ -88,7 +88,7 @@ namespace Code.Combat.Fx
                         0.05f, 0.30f, FxLayer.Top, 30, pColor, 0.15f * s, 0.55f * s, 0.15f);
                     if (core != null) core.Color(new Color(pColor.r, pColor.g, pColor.b, 0.8f), new Color(pColor.r, pColor.g, pColor.b, 0f));
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
                 // wave: one closing ring (inward feel = gathering, not exploding)
                 try
@@ -96,7 +96,7 @@ namespace Code.Combat.Fx
                     FxEase.Ring(CombatFxArt.Shocks[0], pPos, 0.06f, 0.40f, FxLayer.Top, 16,
                         new Color(pColor.r, pColor.g, pColor.b, 0.45f), 1.2f * s, 0.35f * s);
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
                 // embers: ONLY for fire-family casts (moved here from terrain decals)
                 bool fire = !string.IsNullOrEmpty(pElement) &&
@@ -114,7 +114,7 @@ namespace Code.Combat.Fx
                                 new Color(1f, 0.58f, 0.16f, 0.85f), 0.05f, 0.015f, 0.2f);
                             if (e != null) e.Moving(new Vector2(UnityEngine.Random.Range(-0.15f, 0.15f), 0.55f), 0f, 0.55f, 0f);
                         }
-                        catch (System.Exception) { }
+                        catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                     }
                 }
 
@@ -124,9 +124,9 @@ namespace Code.Combat.Fx
                     FxEase.SpawnEased(CombatFxArt.HolyLight, pPos + new Vector2(0f, 0.55f), 0.02f, 0.32f,
                         FxLayer.Top, 12, new Color(pColor.r, pColor.g, pColor.b, 0.45f), 0.10f, 0.9f * s, 0f);
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
     }
 }

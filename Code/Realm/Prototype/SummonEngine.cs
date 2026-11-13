@@ -136,7 +136,7 @@ namespace Code.Realm.Prototype
                     if (t != null && !t.is_liquid) return t;
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             return null;
         }
     }

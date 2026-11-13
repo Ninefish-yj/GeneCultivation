@@ -26,7 +26,7 @@ namespace Code.Core
                 _recentTime.Add(UnityEngine.Time.unscaledTime);
                 while (_recent.Count > 8) { _recent.RemoveAt(0); _recentTime.RemoveAt(0); }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>取最近 n 条仍在有效期内的播报（默认 60 秒）</summary>
@@ -41,7 +41,7 @@ namespace Code.Core
                     list.Add(_recent[i]);
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             return list;
         }
         private static float _lastMajorNotifyTime = -100f;

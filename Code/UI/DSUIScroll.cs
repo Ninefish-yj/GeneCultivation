@@ -65,7 +65,7 @@ namespace Code.UI
                     if (isGui) GUI.EndScrollView();
                     else GUILayout.EndScrollView();
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             }
         }
     }

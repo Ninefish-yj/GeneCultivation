@@ -100,7 +100,7 @@ namespace Code.Realm
                         if (t != null && t.Type != null && t.Type.liquid) shouldLand = true;
                     }
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 if (CultivationData.GetRealmTier(pActor) < FLIGHT_MIN_TIER) return;
                 if (!_setFlyingSearched)
                 {
@@ -130,10 +130,10 @@ namespace Code.Realm
                     {
                         if (pActor.hasStatus(statusId)) pActor.finishStatusEffect(statusId);
                     }
-                    catch (System.Exception) { }
+                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>是否应当免疫"无来源环境伤害"（溺水/岩浆/燃烧等）</summary>
@@ -178,7 +178,7 @@ namespace Code.Realm
                         HighTierFlight.EnsureFlying(__instance);
                         HighTierFlight.EnsureFlying(__instance);
                     }
-                    catch (System.Exception) { }
+                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 }
                 return false; // 跳过原版重力下落 → 御空悬浮
             }
@@ -210,7 +210,7 @@ namespace Code.Realm
                 // v0.30.8：不再伪造"悬浮"——悬浮只改贴图高度，会造成贴图与实体错位
                 __result = false;
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
     }
 }

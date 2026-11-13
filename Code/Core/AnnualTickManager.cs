@@ -314,7 +314,7 @@ namespace Code.Core
                 // 步骤1：凡人觉醒（全局抽样，不遍历全部单位）
                 AwakenMortals();
                 // v0.26.82：自家岩浆的自然冷却（否则打完架满图岩浆永远不消）
-                try { Code.Combat.DSTerrainDestruction.CoolOldLava(); } catch (System.Exception) { }
+                try { Code.Combat.DSTerrainDestruction.CoolOldLava(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
                 // 步骤1.5：超能进阶（年度自动事件，极低概率，境界+年限门槛）
                 try { Code.Realm.Prototype.PrototypeEvolution.AnnualSweep(); }
@@ -725,7 +725,7 @@ namespace Code.Core
                 // 步骤4：深度觉醒经验积累
                 EnergyTurbulenceCalculator.SettleEnlightenment(actor);
             // v0.35.3 (P2/P4)：按表达层级重算基因属性差 + 单属性上限
-            try { Code.Realm.Genome.GeneStatBonus.ApplyAnnual(actor); } catch (System.Exception) { }
+            try { Code.Realm.Genome.GeneStatBonus.ApplyAnnual(actor); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
                 // 步骤4.5：能力掌控度提升（现代超能体系，替代印记系统）
                 //  掌控度通过年度修炼自动提升，达到100才能突破

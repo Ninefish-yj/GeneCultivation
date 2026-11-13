@@ -545,7 +545,7 @@ namespace Code.Combat.Fx
 
                 Code.Core.DSDebug.Verbose($"[法阵] 场景=领域 大类={pCategory ?? "无"} 元素={pElement ?? "无"} 阶={pTier} 半径={pRadius:F1} key={key}");
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
         /// <summary>v0.39.39：取场域纹路 sprite——元素优先（异能小类 → 14 系），
         /// 没有元素才按阶位。走 _cache，调用多少次都只生成一次纹理。</summary>
@@ -576,7 +576,7 @@ namespace Code.Combat.Fx
 
                 Code.Core.DSDebug.Verbose($"[法阵] 场景=地面纹路 大类={pCategory ?? "无"} 元素={pElement ?? "无"} 阶={pTier} key={key}");
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
     }
 }

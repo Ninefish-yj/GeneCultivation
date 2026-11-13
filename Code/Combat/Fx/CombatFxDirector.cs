@@ -94,9 +94,9 @@ namespace Code.Combat.Fx
                 // v0.28.37：技能演出回归"基因原素"路线——有原素就用原素主色
                 Color c = ElementTraceFx.ColorFor(actor, TierColor(tier));
         // v0.28.98：再叠一层"该超能专属"的签名演出
-        try { CombatFx.PlayForPrototype(actor, pos, tier, TierColor(tier)); } catch (System.Exception) { }
+        try { CombatFx.PlayForPrototype(actor, pos, tier, TierColor(tier)); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 // v0.28.32：12 阶以上叠"碎片风暴"（原创碎片图元 + 三段式汇聚）
-                try { if (tier >= 12) ShardStormFx.Play(pos, c, tier); } catch (System.Exception) { }
+                try { if (tier >= 12) ShardStormFx.Play(pos, c, tier); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 // v0.28.26：按原素选动漫图元（火→火焰、冰→冰爆、雷→电弧），高阶追加光束                // v0.28.26：按原素选动漫图元（火→火焰、冰→冰爆、雷→电弧），高阶追加光束
                 try
                 {
@@ -107,7 +107,7 @@ namespace Code.Combat.Fx
                     CombatFxManga.ElementBurst(pos, c, tier, elId);
                     if (tier >= 12) CombatFxManga.Beam(pos, c, tier);
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 // v0.28.24：漫画分镜语法——高阶/大伤害叠"白闪 + 集中线 + 强调记号"
                 try
                 {
@@ -115,7 +115,7 @@ namespace Code.Combat.Fx
                     if (tier >= 11) CombatFx.Shockwave(pos, c, tier, 2.2f);   // v0.37.2: no white flash
                     CombatFxManga.Sparkle(pos, c, tier);
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             // v0.28.0：基因原素路线——纹路 + 元素残留
                 // 中心光斑（快速收缩；px=0.08×帧宽21→1.68×size，目标 1.6→0.6 世界单位，v0.26.18 ×2）
                 CombatFxCore.Spawn(CombatFxArt.Burst, pos, 0.08f, 0.25f, FxLayer.Over, 30)
@@ -200,15 +200,15 @@ namespace Code.Combat.Fx
                     {
                         // v0.30.0：关闭交手推挤（会造成"打一下就弹一下"的怪异位移）
                         // v0.28.96：接上一直没被调用的 ElementTraceFx.OnHit（原素溅射/拖影）
-                        try { ElementTraceFx.OnHit(atk, pos, Code.Data.CultivationData.GetRealmTier(atk)); } catch (System.Exception) { }
+                        try { ElementTraceFx.OnHit(atk, pos, Code.Data.CultivationData.GetRealmTier(atk)); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                     }
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 // v0.28.72：每次命中都留下与纹理一致的地形改动（逐阶半径）
-                try { CombatFx.ApplyTerrain(pos, Code.Data.CultivationData.GetRealmTier(victim), ElementTraceFx.PrimaryElement(victim), null, 0.8f); } catch (System.Exception) { }
+                try { CombatFx.ApplyTerrain(pos, Code.Data.CultivationData.GetRealmTier(victim), ElementTraceFx.PrimaryElement(victim), null, 0.8f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 if (damage >= 800f)
                 {
-                    try { FxEase.SpawnEased(CombatFxArt.Crack, pos, 0.05f, 0.5f, FxLayer.Ground, 4, new Color(0.28f, 0.24f, 0.22f, 0.7f), 0.5f, 1.4f, 0f); } catch (System.Exception) { }   // v0.35.0：受击不再借领域纹章
+                    try { FxEase.SpawnEased(CombatFxArt.Crack, pos, 0.05f, 0.5f, FxLayer.Ground, 4, new Color(0.28f, 0.24f, 0.22f, 0.7f), 0.5f, 1.4f, 0f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }   // v0.35.0：受击不再借领域纹章
                 }
                 // v0.28.25：漫画/动画分镜——冲击帧（白闪 + 单位白剪影）+ 保持帧后再炸
                 // v0.45.20：冲击帧改为攻方登神/真神/超神专属，且显示在攻方头上
@@ -258,7 +258,7 @@ namespace Code.Combat.Fx
                 // v0.44.0：机制基因命中特效——让玩家视觉上看到基因联动效果
                 MechanicGeneHitFx.OnHit(hitBy, pos, hitC, atkTier);
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 if (damage >= 800f)
                 {
                     for (int i = 0; i < 3 + (int)(scale * 3f); i++)
@@ -286,7 +286,7 @@ namespace Code.Combat.Fx
         public static void Shockwave(Vector2 pos, float radius)
         {
             // v0.28.26：碎裂图元 + 网点底纹（重击/地形破坏的分镜感）
-            try { CombatFxManga.Shatter(pos, new Color(0.95f, 0.9f, 0.8f), radius); } catch (System.Exception) { }   // v0.33.2：网点底纹移除
+            try { CombatFxManga.Shatter(pos, new Color(0.95f, 0.9f, 0.8f), radius); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }   // v0.33.2：网点底纹移除
             try
             {
                 EnsureArt();
@@ -336,7 +336,7 @@ namespace Code.Combat.Fx
         /// </summary>
         public static void DashStrike(Actor attacker, Vector2 targetPos)
         {
-            try { CombatFxManga.Swoosh(AnchorOf(attacker, attacker.current_position), targetPos, ElementTraceFx.ColorFor(attacker, TierColor(Code.Data.CultivationData.GetRealmTier(attacker)))); } catch (System.Exception) { }
+            try { CombatFxManga.Swoosh(AnchorOf(attacker, attacker.current_position), targetPos, ElementTraceFx.ColorFor(attacker, TierColor(Code.Data.CultivationData.GetRealmTier(attacker)))); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             try
             {
                 EnsureArt();
@@ -350,8 +350,8 @@ namespace Code.Combat.Fx
                 Color c = ElementTraceFx.ColorFor(attacker, new Color(1f, 0.95f, 0.75f));
                 // v0.28.36：突进改走编排表（刀光 + 速度线 + 尾迹 + 命中环）
                 CombatFx.Play(FxForm.Lunge, targetPos, c, Code.Data.CultivationData.GetRealmTier(attacker), ElementTraceFx.ElementId(attacker));
-                try { CombatFx.ApplyTerrain(targetPos, Code.Data.CultivationData.GetRealmTier(attacker), ElementTraceFx.PrimaryElement(attacker), attacker, 1f); } catch (System.Exception) { }
-                try { CombatFxManga.Swoosh(from, targetPos, c); } catch (System.Exception) { }
+                try { CombatFx.ApplyTerrain(targetPos, Code.Data.CultivationData.GetRealmTier(attacker), ElementTraceFx.PrimaryElement(attacker), attacker, 1f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                try { CombatFxManga.Swoosh(from, targetPos, c); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 CombatFxSound.Play(CombatFxSound.Whoosh, targetPos);
                 // v0.28.39：突进沿途直线破坏（顺着冲刺方向撕开一条）
                 try
@@ -361,7 +361,7 @@ namespace Code.Combat.Fx
                         Code.Combat.TerrainDestructionType.Generic, attacker, Code.Combat.DestructionShape.Line,
                         Mathf.Atan2((targetPos - from).y, (targetPos - from).x) * Mathf.Rad2Deg);
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 // 真突进：攻击者本体朝目标前冲（视觉偏移，AI 无感）
                 ActorDash(attacker, targetPos - from, Mathf.Min(0.55f, (targetPos - from).magnitude * 0.35f));
             }
@@ -580,7 +580,7 @@ namespace Code.Combat.Fx
                 if (_sd.sqrMagnitude > 0.0001f)
                     CombatFxManga.Slash(targetPos, Mathf.Atan2(_sd.y, _sd.x) * Mathf.Rad2Deg, ElementTraceFx.ColorFor(attacker, TierColor(Code.Data.CultivationData.GetRealmTier(attacker))), Code.Data.CultivationData.GetRealmTier(attacker));
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             try
             {
                 EnsureArt();
@@ -645,7 +645,7 @@ namespace Code.Combat.Fx
                     if (st >= 5) Code.Combat.DSTerrainDestruction.DestroyTerrain(mid, 2.2f + st * 0.12f, 0.22f,
                         Code.Combat.TerrainDestructionType.Generic, attacker, Code.Combat.DestructionShape.Arc, baseAng);
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             }
             catch (Exception e)
             {
@@ -790,7 +790,7 @@ namespace Code.Combat.Fx
                 int layers = pTier <= 5 ? 2 : 3;
                 if (pTier > 0)
                 {
-                    try { ElementSigilFx.Show(pos, null, c, pTier, 1.1f); } catch (System.Exception) { }
+                    try { ElementSigilFx.Show(pos, null, c, pTier, 1.1f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 }
                 for (int layer = 0; layer < layers; layer++)
                 {
@@ -880,7 +880,7 @@ namespace Code.Combat.Fx
                 // v0.36.1: no vanilla explosion at all for ascension/deep awakening
 
                 // 主体：六边形印记（一次性，0.85~1.5 格，随阶位略大）
-                try { CombatFx.HexSeal(pos, c, t, 1f); } catch (System.Exception) { }
+                try { CombatFx.HexSeal(pos, c, t, 1f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
                 // 贴地冲击环：只留一圈，半径克制
                 try
@@ -888,13 +888,13 @@ namespace Code.Combat.Fx
                     FxEase.Ring(CombatFxArt.Shocks[1], pos, 0.08f, 0.75f, FxLayer.Ground, 8, c,
                                 0.30f, 1.1f + t * 0.06f);
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
                 // 13 阶保留"超神"仪式感（压暗 + 轻震），不再叠加天灾/碎片
                 if (t >= 13)
                 {
-                    try { CombatFxCinema.Dim(0.35f, Color.white, 0.25f); CombatFxCinema.Undim(0.45f); } catch (System.Exception) { }
-                    try { World.world.startShake(0.18f, 0.05f, 0.3f); } catch (System.Exception) { }
+                    try { CombatFxCinema.Dim(0.35f, Color.white, 0.25f); CombatFxCinema.Undim(0.45f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                    try { World.world.startShake(0.18f, 0.05f, 0.3f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 }
             }
             catch (Exception e)
@@ -914,7 +914,7 @@ namespace Code.Combat.Fx
                 if (p == null) continue;
                 p.Moving(new Vector2(ox * 0.6f, 0.8f), 0f, 0.6f, 0f);
             }
-            Schedule(0.2f, () => { try { CombatFxSound.Play(CombatFxSound.Inspiration, pos); } catch (System.Exception) { } });
+            Schedule(0.2f, () => { try { CombatFxSound.Play(CombatFxSound.Inspiration, pos); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); } });
         }
 
         /// <summary>档2：觉醒（4-7 阶）1.2s，法阵 + 光柱 + 冲击环 + 双螺旋</summary>

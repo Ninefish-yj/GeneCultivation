@@ -136,7 +136,7 @@ namespace Code.UI
 					current.Use();
 				}
 			}
-			catch (System.Exception) { }
+			catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 			if (current != null && current.type == EventType.MouseDrag && _isDragging)
 			{
 				_windowRect.position = _dragStartWindowPos + (current.mousePosition - _dragStartMouse);

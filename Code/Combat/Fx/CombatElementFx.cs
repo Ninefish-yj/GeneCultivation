@@ -46,7 +46,7 @@ namespace Code.Combat.Fx
                     Scatter(debris, pos, c, count, 0.4f, 1.2f, 0.16f, 0.34f, FxLayer.Over, 60, 2.2f);
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>场域：底层大图元铺开 + 半径内均匀撒点，跟着领域寿命淡出</summary>
@@ -84,7 +84,7 @@ namespace Code.Combat.Fx
                         Mathf.Max(3, count / 2), radius * 0.7f, life * 0.5f, 0.22f, 0.42f);
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         // ------------------------------------------------------------ 图元映射

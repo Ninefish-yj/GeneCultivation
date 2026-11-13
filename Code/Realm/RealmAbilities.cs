@@ -215,7 +215,7 @@ namespace Code.Realm
                 Code.Combat.Fx.CombatFxDirector.Shockwave(pos, shockRadius);
                 Code.Combat.Fx.CombatFxCinema.SlowMo(0.35f, 0.28f);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             try
             {
                 var m = typeof(World).GetMethod("startShake",
@@ -223,7 +223,7 @@ namespace Code.Realm
                     null, new[] { typeof(float), typeof(float), typeof(float), typeof(bool), typeof(bool) }, null);
                 if (m != null) m.Invoke(World.world, new object[] { 0.55f, 0.02f, 9f, true, true });
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>获取指定境界可使用的所有技能</summary>
@@ -531,7 +531,7 @@ namespace Code.Realm
                     else if (fid.Contains("domain") || fid.Contains("field") || fid.Contains("aura")) fxRole = Code.Combat.Fx.CombatFx.Role.Domain;
                     else if (fid.Contains("dash") || fid.Contains("blink") || fid.Contains("teleport") || fid.Contains("step")) fxRole = Code.Combat.Fx.CombatFx.Role.Mobility;
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 if (fxRole == Code.Combat.Fx.CombatFx.Role.Attack)
                 if (fxRole == Code.Combat.Fx.CombatFx.Role.Attack)
                 {
@@ -549,7 +549,7 @@ namespace Code.Realm
                                 4f + tier * 1.1f, 0.55f, GetAbilityDamageRadius(bid) * 26f, tier);
                         }
                     }
-                    catch (System.Exception) { }
+                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 }
                 else
                     // v0.28.70：演出锚点抬到身体中心（脚底 +0.35），修"攻击位置偏移"
@@ -665,7 +665,7 @@ namespace Code.Realm
                     else if (ability.Id == "ds_ability_dimensional_strike")
                 {
                     // v0.28.89：维度打击落点 = 陨石造陆（先砸坑，再把坑抬成陆地）
-                    try { Code.Combat.Fx.CombatFx.MeteorFill(actor.current_position, CultivationData.GetRealmTier(actor), actor); } catch (System.Exception) { }
+                    try { Code.Combat.Fx.CombatFx.MeteorFill(actor.current_position, CultivationData.GetRealmTier(actor), actor); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                         // v0.21.46 移除原版地震灾难(spawnSmallEarthquake)
                         BigSceneFx(actor, 22f);   // v0.27.29 维度打击大场面：冲击波+慢动作+震屏
 
@@ -956,11 +956,11 @@ namespace Code.Realm
                 else if (aid.Contains("domain") || aid.Contains("field") || aid.Contains("ring") || aid.Contains("aura"))
                     shape = Code.Combat.DestructionShape.Ring;
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
             // v0.28.64：破坏遮罩 = 该招式的原素爆点纹理 → 地面破坏图案与特效形状一致
             UnityEngine.Sprite maskSprite = null;
-            try { maskSprite = Code.Combat.Fx.ElementFxArt.Burst(Code.Combat.Fx.ElementTraceFx.PrimaryElement(actor) ?? ""); } catch (System.Exception) { }
+            try { maskSprite = Code.Combat.Fx.ElementFxArt.Burst(Code.Combat.Fx.ElementTraceFx.PrimaryElement(actor) ?? ""); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             int destroyed = maskSprite != null
                 ? Code.Combat.DSTerrainDestruction.DestroyTerrainMasked(maskSprite, actor.current_position, terrainRadius, terrainChance, terrainType, actor)
                 : Code.Combat.DSTerrainDestruction.DestroyTerrain(actor.current_position, terrainRadius, terrainChance, terrainType, actor, shape, shapeAngle);

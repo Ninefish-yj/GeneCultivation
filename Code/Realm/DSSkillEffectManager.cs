@@ -211,7 +211,7 @@ namespace Code.Realm
                     fxScale = Mathf.Clamp(aoeRadius * 0.9f, config.Scale, 14f);
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             // 领域展开：范围技能（Scale≥2）释放时加符文法阵演出（v0.26.18 半径 ×2 = 范围圈放大 1 倍）
             try
             {

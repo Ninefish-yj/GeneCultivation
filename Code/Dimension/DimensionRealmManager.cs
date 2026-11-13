@@ -470,7 +470,7 @@ namespace Code.Dimension
                 }
             }
         }
-        catch (System.Exception) { }
+        catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
         DSNotificationManager.NotifyMajor("维度空间·空间裂缝",
                 "空间出现裂缝，能量流失20%，居民失控指数小幅上升。");

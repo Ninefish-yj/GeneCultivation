@@ -200,7 +200,7 @@ namespace Code.Combat.Fx
                     if (wr != null) worldLayer = wr.sortingLayerID;
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             _layerUnits = Layer("Objects");
             if (_layerUnits < 0) _layerUnits = worldLayer;
             if (_layerUnits < 0) _layerUnits = 0;
@@ -211,7 +211,7 @@ namespace Code.Combat.Fx
             try
             {
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             if (_layerTop < 0) _layerTop = _layerUnits;
         }
 
@@ -235,7 +235,7 @@ namespace Code.Combat.Fx
                     return layers[layers.Length - 1].id;
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             return -1;
         }
 

@@ -271,7 +271,7 @@ namespace Code.Combat.Fx
                     // v0.28.52：统一走主导原素（原来"第一个匹配"导致多原素单位特效错配）
                 return PrimaryElement(pActor);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             return null;
         }
 
@@ -293,7 +293,7 @@ namespace Code.Combat.Fx
                 var entry = GetCacheEntry(pActor);
                 if (!string.IsNullOrEmpty(entry.Element) && _palette.TryGetValue(entry.Element, out pal)) return pal.Main;
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
             try
             {
@@ -311,7 +311,7 @@ namespace Code.Combat.Fx
                     }
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             return Fallback;
         }
 
@@ -326,7 +326,7 @@ namespace Code.Combat.Fx
                 var entry = GetCacheEntry(pActor);
                 if (!string.IsNullOrEmpty(entry.Element) && _palette.TryGetValue(entry.Element, out pal)) return pal.Accent;
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
             try
             {
@@ -344,7 +344,7 @@ namespace Code.Combat.Fx
                     }
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             return Fallback;
         }
 
@@ -362,7 +362,7 @@ namespace Code.Combat.Fx
                 VeinBurst(pPos, main, accent, pTier);
                 Residue(pPos, main, accent, pTier);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>血脉纹路：数条分叉折线，向外扩散并迅速淡出</summary>
@@ -393,7 +393,7 @@ namespace Code.Combat.Fx
                  .Sized(pLen, pLen * 1.15f)
                  .Moving(pDir * (1.5f + pLen), 0f, 6f, 0f);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>元素残留：地面色斑 + 缓慢上浮的微尘（"慢速余韵"的承接物）</summary>
@@ -419,7 +419,7 @@ namespace Code.Combat.Fx
                         .Moving(drift, 0.35f, 1.2f, -0.15f);
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         private static Vector2 Rotate(Vector2 pDir, float pRad)

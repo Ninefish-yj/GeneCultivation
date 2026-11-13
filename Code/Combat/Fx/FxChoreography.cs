@@ -80,7 +80,7 @@ namespace Code.Combat.Fx
                     case FxForm.Ultimate: DoUltimate(pPos, pColor); break;
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         // ---------- 积木 ----------
@@ -137,8 +137,8 @@ namespace Code.Combat.Fx
             // v0.28.86：丰富模式——补回多层漫画图元（命中星 + 闪光点）
             if (Code.Core.GeneCultivationConfig.EnableRichFx && _p.Layers >= 2)
             {
-                try { CombatFxManga.HitStar(pos, c, _tier, 300f + _tier * 120f); } catch (System.Exception) { }
-                try { CombatFxManga.Sparkle(pos, c, _tier); } catch (System.Exception) { }
+                try { CombatFxManga.HitStar(pos, c, _tier, 300f + _tier * 120f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                try { CombatFxManga.Sparkle(pos, c, _tier); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             }
             if (_p.Emphasis) CombatFxManga.Emphasis(pos, c, _tier);
             if (_p.Halftone) CombatFx.Halftone(pos, c, S(1.2f));

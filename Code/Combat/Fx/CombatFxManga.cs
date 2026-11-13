@@ -37,7 +37,7 @@ namespace Code.Combat.Fx
                 p.Color(new Color(1f, 1f, 1f, 0.95f), new Color(c.r, c.g, c.b, 0f));
                 p.Sized(heavy ? 1.1f + t * 0.05f : 0.7f + t * 0.03f, heavy ? 2.0f + t * 0.08f : 1.2f);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>斩击：真正的新月刀光图元（MangaSlash），替代通用 Slash</summary>
@@ -57,7 +57,7 @@ namespace Code.Combat.Fx
                 p.Color(new Color(1f, 1f, 1f, 0.9f), new Color(c.r, c.g, c.b, 0f));
                 p.Sized(0.6f + t * 0.03f, 1.4f + t * 0.06f);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>按原素选图元：火→MangaFlame、冰→MangaIceBurst、雷→ToonBolt，其它→爆星</summary>
@@ -80,7 +80,7 @@ namespace Code.Combat.Fx
                 p.Color(new Color(c.r, c.g, c.b, 0.55f), new Color(c.r, c.g, c.b, 0f));
                 p.Sized(0.45f + t * 0.02f, 1.05f + t * 0.05f);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>地形/重击碎裂：MangaShatter（碎片状冲击）</summary>
@@ -95,7 +95,7 @@ namespace Code.Combat.Fx
                 p.Color(new Color(c.r, c.g, c.b, 0.9f), new Color(c.r, c.g, c.b, 0f));
                 p.Sized(0.6f, Mathf.Clamp(radius * 0.55f, 1.2f, 7f));
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>高阶光束：MangaBeam（竖长光柱，登神/远程）</summary>
@@ -119,7 +119,7 @@ namespace Code.Combat.Fx
                     p.Sized(0.42f + t * 0.025f, 1.5f + t * 0.08f);
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
         /// <summary>闪现/位移消失：MangaPoof（团状烟）+ SpeedStar（速度星）</summary>
         public static void Poof(Vector2 pos, Color c)
@@ -134,7 +134,7 @@ namespace Code.Combat.Fx
                 if (s != null)
                     s.Color(new Color(1f, 1f, 1f, 0.9f), new Color(c.r, c.g, c.b, 0f)).Sized(0.5f, 0.05f);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>领域/结界底纹：Halftone（网点）代替纯色环</summary>
@@ -149,7 +149,7 @@ namespace Code.Combat.Fx
                 p.Color(new Color(c.r, c.g, c.b, 0.5f), new Color(c.r, c.g, c.b, 0f));
                 p.Sized(0.3f, Mathf.Clamp(radius * 0.5f, 1.2f, 6f));
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>漫画式冲击：白闪 + 集中线 + 双层环（只在高伤害/高阶触发）</summary>
@@ -195,7 +195,7 @@ namespace Code.Combat.Fx
                     ring2.Color(new Color(c.r, c.g, c.b, 0.55f), new Color(c.r, c.g, c.b, 0f))
                         .Sized(0.8f, 5.2f + t * 0.35f);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>强调记号：锯齿 + 刃光 + 星芒叠出"拟声词块"（漫画拟音区的替代）</summary>
@@ -238,7 +238,7 @@ namespace Code.Combat.Fx
                         .Sized(0.18f, 0.02f);
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>施法前星芒：动画里"蓄力发光"的キラ感（围绕单位缓慢上浮）</summary>
@@ -262,7 +262,7 @@ namespace Code.Combat.Fx
                         .Moving(new Vector2(0f, 0.5f), 0.2f, 0.8f, 0f);
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>冲刺/位移的空气刃：沿方向拉长的白色刃状拖尾</summary>
@@ -287,7 +287,7 @@ namespace Code.Combat.Fx
                         .Moving(dir * (3f + len), 0f, 4f, 0f);
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
     }
 }

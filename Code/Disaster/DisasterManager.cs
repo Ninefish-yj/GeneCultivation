@@ -574,7 +574,7 @@ namespace Code.Disaster
                             rift.ModifiedTiles.Add(new RiftModifiedTile { X = cx + dx, Y = cy + dy, OriginalType = original });
                             changed++;
                         }
-                        catch (System.Exception) { }
+                        catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                     }
                 }
                 if (changed > 0)

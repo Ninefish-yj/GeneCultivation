@@ -84,7 +84,7 @@ namespace Code.Combat
                 AddImpulse(pAttacker, backDir * pStrength * 1.2f, 0.28f);
                 AddImpulse(pVictim, pushDir * pStrength * 0.8f, 0.28f);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         private static void AddImpulse(Actor a, Vector2 offset, float duration)
@@ -99,7 +99,7 @@ namespace Code.Combat
                 imp.Remain = imp.Duration;
                 _impulses[a] = imp;
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>v0.28.92：每帧推进后撤位移（撤回上帧、按剩余时间缓出、再应用）</summary>
@@ -113,7 +113,7 @@ namespace Code.Combat
                 foreach (var a in keys)
                 {
                     Impulse imp = _impulses[a];
-                    try { if (a != null) a.move_jump_offset -= imp.Applied; } catch (System.Exception) { }
+                    try { if (a != null) a.move_jump_offset -= imp.Applied; } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                     if (a == null || !a.isAlive() || imp.Remain <= 0f)
                     {
                         dead.Add(a);
@@ -122,12 +122,12 @@ namespace Code.Combat
                     imp.Remain -= pDt;
                     float k = Mathf.Clamp01(imp.Remain / ImpulseDurationSafe(imp));
                     imp.Applied = imp.Offset * (k * k);   // 末段收得干净
-                    try { a.move_jump_offset += imp.Applied; } catch (System.Exception) { }
+                    try { a.move_jump_offset += imp.Applied; } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                     _impulses[a] = imp;
                 }
                 foreach (var a in dead) _impulses.Remove(a);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         private static float ImpulseDurationSafe(Impulse imp)
@@ -162,7 +162,7 @@ namespace Code.Combat
                 foreach (var kv in _applied)
                 {
                     try { if (kv.Key != null) kv.Key.move_jump_offset -= kv.Value; }
-                    catch (System.Exception) { }
+                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 }
                 _applied.Clear();
                 _pending.Clear();
@@ -219,10 +219,10 @@ namespace Code.Combat
                             _applied[kv.Key] = kv.Value;
                         }
                     }
-                    catch (System.Exception) { }
+                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
     }
 

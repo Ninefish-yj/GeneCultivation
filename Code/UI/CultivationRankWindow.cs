@@ -561,7 +561,7 @@ namespace Code.UI
                     }
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             return result;
         }
 

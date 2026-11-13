@@ -54,7 +54,7 @@ namespace Code.Combat.Fx
                 else if (pTier <= 6 && p.Form == FxForm.Ultimate) p.Form = FxForm.Domain;
                 p.ScaleMul = 0.9f + 0.03f * pTier;
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             return p;
         }
 
@@ -78,7 +78,7 @@ namespace Code.Combat.Fx
                 if (pSub.Contains("空间") || pSub.Contains("虚空")) return "space";
                 if (pSub.Contains("机械") || pSub.Contains("机")) return "machine";
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             return "fire";
         }
     }

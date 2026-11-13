@@ -84,7 +84,7 @@ namespace Code.Combat.Fx
                     case Role.Mobility:
                         {
                             Focus(pPos, pColor, pTier, pElement, 1.2f);
-                            try { CombatFxManga.Poof(pPos, pColor); } catch (System.Exception) { }   // v0.28.96：接上原本没被调用的 Poof
+                            try { CombatFxManga.Poof(pPos, pColor); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }   // v0.28.96：接上原本没被调用的 Poof
                             var dashRing = CombatFxCore.Spawn(ElementFxArt.Ring(pElement), pPos, 1f / 96f, 0.3f, FxLayer.Ground, 22);
                             if (dashRing != null)
                             {
@@ -98,7 +98,7 @@ namespace Code.Combat.Fx
                         break;
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
         /// <summary>v0.28.71：光束穿透——沿一条线打穿所有单位。
         /// 新的敌友规则：敌对 100%、同阵营 30%（`EnableFriendlyFire` 关闭时同阵营 0%）、同族野生 0%。</summary>
@@ -124,7 +124,7 @@ namespace Code.Combat.Fx
                     float mul;
                     // v0.30.0：只打真正敌对（同王国为友，未敌对的野生/中立不吃穿透）
                     bool hostile = false;
-                    try { hostile = pAttacker.kingdom != null && u.kingdom != null && pAttacker.kingdom.isEnemy(u.kingdom); } catch (System.Exception) { }
+                    try { hostile = pAttacker.kingdom != null && u.kingdom != null && pAttacker.kingdom.isEnemy(u.kingdom); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                     if (!hostile) continue;
                     if (!CombatTargeting.SameSide(pAttacker, u)) mul = 1f;
                     else if (Code.Compat.ZergCompat.IsZerg(pAttacker) && Code.Compat.ZergCompat.IsZerg(u)) mul = 0f;  // 同族虫群：不伤
@@ -136,10 +136,10 @@ namespace Code.Combat.Fx
                         u.getHit(pDamage * mul, false, AttackType.Other, pAttacker, true, false, false);
                         hits++;
                     }
-                    catch (System.Exception) { }
+                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             return hits;
         }
         /// <summary>场域/纹路解锁阶位：6 阶"场域者"起才有场地类表现</summary>
@@ -170,7 +170,7 @@ namespace Code.Combat.Fx
                 else
                     DSTerrainDestruction.DestroyTerrain(pPos, radius, chance, destroyType, pCaster);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
         /// <summary>v0.29.5：按原素借用不同原版天灾——火→陨石（真实 Meteorite），雷/光→闪电，土→陨石，风/水→闪电（近似）
         /// 天灾本身会改地形/点燃/伤害，属于"世界状态"，在 2D 与 3D 视角都有效。</summary>
@@ -200,7 +200,7 @@ namespace Code.Combat.Fx
                 }
                 VanillaDisaster(at, pTier, el);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>v0.28.87：借用原版天灾做演出（目前接闪电；雷系/11 阶+ 的终极技调用）</summary>
@@ -217,7 +217,7 @@ namespace Code.Combat.Fx
                 // if (pTier >= 12) MapBox.spawnLightningBig(tile, 0.9f);
                 // else MapBox.spawnLightningMedium(tile, 0.7f);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
         /// <summary>v0.28.88：陨石造陆（"陨石填海"）——原版陨石只会砸出坑/烧焦，**不会造陆**；
         /// 这里先复用原版陨石的伤害与火焰，再把冲击圈的液体/深坑抬成陆地，
@@ -236,13 +236,13 @@ namespace Code.Combat.Fx
                     TerraformOptions opt = AssetManager.terraform.get("meteorite");
                     if (opt != null) MapAction.damageWorld(tile, 3 + pTier / 3, opt, pCaster);
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
                 // ② 把冲击圈抬成陆地（这就是"造陆"的部分）
                 int radius = Mathf.Clamp(3 + pTier / 2, 4, 12);
                 Code.Realm.RealmAbilities.ReshapeLandAt(pPos, radius);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
         /// <summary>v0.28.91：用**原版特效系统**播一层（保证可见，不依赖我们自定义排序层/精灵）。
         /// 自家图元负责形状，原版负责"一定看得见"。</summary>
@@ -270,7 +270,7 @@ namespace Code.Combat.Fx
                 FxEase.SpawnEased(CombatFxArt.Crack, pPos, 0.05f, 0.35f, FxLayer.Ground, 4,
                     new Color(0.30f, 0.26f, 0.24f, 0.65f), 0.35f, 0.8f * s, 0f);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>
@@ -290,7 +290,7 @@ namespace Code.Combat.Fx
                 p.Color(new Color(pColor.r, pColor.g, pColor.b, 0.85f), new Color(pColor.r, pColor.g, pColor.b, 0f));
                 p.Spin = 18f;
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>v0.33.1：空间撕裂演出——纵向锯齿缝 + 碎屑向内吸 + 缝口高光。</summary>
@@ -319,7 +319,7 @@ namespace Code.Combat.Fx
                     sh.Moving(toSeam, 0f, 0.45f, 0f);
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         public static void VanillaBase(Vector2 pPos, Color pColor, int pTier, string pElement)
@@ -332,7 +332,7 @@ namespace Code.Combat.Fx
                 string fx = pTier >= 12 ? "fx_plasma_ball_explosion" : "fx_fireball_explosion";
                 EffectsLibrary.spawnAt(fx, new Vector3(pPos.x, pPos.y, 0f), Mathf.Lerp(0.35f, 0.85f, Mathf.Clamp01(pTier / 13f)));
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
         /// <summary>v0.28.98：按"超能身份 × 阶位"播一套签名演出（方案 B 的表现层）。
         /// 不同超能即使同阶同原素，形态/纹路/规模也不同。</summary>
@@ -368,9 +368,9 @@ namespace Code.Combat.Fx
                         }
                     }
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
         /// <summary>原素碎裂（替代共用 MangaShatter）</summary>
         public static void Shatter(Vector2 pPos, Color pColor, int pTier, string pElement, float pRadius)
@@ -384,7 +384,7 @@ namespace Code.Combat.Fx
                 p.Color(pColor, new Color(pColor.r, pColor.g, pColor.b, 0f));
                 p.Rot = UnityEngine.Random.Range(0f, 360f);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>原素集中线（替代共用 SpeedLine）</summary>
@@ -407,7 +407,7 @@ namespace Code.Combat.Fx
                 FxEase.Ring(CombatFxArt.Shocks[1], pPos, 0.06f, 0.45f, FxLayer.Top, 18,
                     new Color(pColor.r, pColor.g, pColor.b, 0.55f), s0 * 0.22f, s0);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>网点底纹（保留原版网点，但由门面统一发）</summary>
@@ -420,13 +420,13 @@ namespace Code.Combat.Fx
         /// <summary>场域法阵（半径可控）；pCategory = 超能大类，决定基础纹样（v0.40.0）</summary>
         public static void SigilDomain(Vector2 pPos, string pElement, Color pColor, int pTier, float pRadius, float pLife = 1.4f, string pCategory = null)
         {
-            try { ElementSigilFx.ShowDomain(pPos, pElement, pColor, pTier, pRadius, pLife, pCategory); } catch (System.Exception) { }
+            try { ElementSigilFx.ShowDomain(pPos, pElement, pColor, pTier, pRadius, pLife, pCategory); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>地面纹路；pCategory = 超能大类，决定基础纹样（v0.40.0）</summary>
         public static void Sigil(Vector2 pPos, string pElement, Color pColor, int pTier, float pLife = 0.9f, string pCategory = null)
         {
-            try { ElementSigilFx.Show(pPos, pElement, pColor, pTier, pLife, pCategory); } catch (System.Exception) { }
+            try { ElementSigilFx.Show(pPos, pElement, pColor, pTier, pLife, pCategory); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
     }
 }

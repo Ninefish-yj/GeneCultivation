@@ -69,7 +69,7 @@ namespace Code.Core
                 {
                     if (Code.Compat.ZergCompat.IsZerg(actor)) eventColor = "#b388ff";
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             }
 
             int year = GetCurrentYear();

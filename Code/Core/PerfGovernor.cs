@@ -70,7 +70,7 @@ namespace Code.Core
                     DSDebug.Verbose($"[性能] 帧率 {_currentFps:F0} → 档位切换到 {Current}");
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>手动覆盖（调试/设置界面用；null = 自动）</summary>

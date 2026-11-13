@@ -56,7 +56,7 @@ namespace Code.UI
                 int start = Mathf.Max(0, usable.Count - Slots);
                 for (int i = start; i < usable.Count; i++) _slots.Add(usable[i]);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>Keyboard input: 1..7 cast the matching slot. Called from the UI input host.</summary>
@@ -130,7 +130,7 @@ namespace Code.UI
                         GUI.Label(new Rect(libBtn.xMax + 4f, y + 14f, 90f, 20f), "背包空位 " + free, GUI.skin.label);
                     }
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             }
             catch (System.Exception e)
             {

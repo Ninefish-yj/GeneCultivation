@@ -32,7 +32,7 @@ namespace Code.UI
             Sprite openIcon = TryLoadSprite("ui/iconGeneGraph", "ui/ds_open_library", "ui/iconBook");
             // v0.28.15：调试面板改用原版游戏的设置图标（ui/icons/iconOptions），加载失败才回退自制图标
             Sprite debugIcon = null;
-            try { debugIcon = SpriteTextureLoader.getSprite("ui/icons/iconOptions"); } catch (System.Exception) { }
+            try { debugIcon = SpriteTextureLoader.getSprite("ui/icons/iconOptions"); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             if (debugIcon == null) debugIcon = TryLoadSprite("ui/iconBook");   // v0.28.40：不再依赖已删除的自制图标
                 Sprite dimSpaceIcon = TryLoadSprite("ui/ds_dimension_space", "ui/iconBook");
                 Sprite rankIcon = TryLoadSprite("ui/ds_rank_icon", "ui/iconBook");

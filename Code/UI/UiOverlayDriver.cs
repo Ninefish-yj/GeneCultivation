@@ -13,10 +13,10 @@ namespace Code.UI
     {
         private void OnGUI()
         {
-            try { SkillBarHud.OnGUI(); } catch (System.Exception) { }
-            try { SkillBarWindow.OnGUI(); } catch (System.Exception) { }
+            try { SkillBarHud.OnGUI(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            try { SkillBarWindow.OnGUI(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             // v0.40.x：主动技能按钮栏暂时禁用（用户反馈不需要了）
-            // try { Code.Realm.ActiveSkills.ActiveSkillBarHud.OnGUI(); } catch (System.Exception) { }
+            // try { Code.Realm.ActiveSkills.ActiveSkillBarHud.OnGUI(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
     }
 }

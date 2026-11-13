@@ -143,13 +143,13 @@ namespace Code.Realm
 
             Vector2 pos = pActor.current_position + new Vector2(0f, 0.2f);
             Color c = Color.white;
-            try { c = Code.Combat.Fx.ElementTraceFx.ColorFor(pActor, Color.white); } catch (System.Exception) { }
-            try { Code.Combat.Fx.CombatFx.Play(codeForm(pSkill.Category), pos, c, pSkill.Tier, pSkill.Element); } catch (System.Exception) { }
+            try { c = Code.Combat.Fx.ElementTraceFx.ColorFor(pActor, Color.white); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            try { Code.Combat.Fx.CombatFx.Play(codeForm(pSkill.Category), pos, c, pSkill.Tier, pSkill.Element); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             if (pSkill.Tier >= Code.Combat.Fx.CombatFx.DomainUnlockTier)
             {
-                try { Code.Combat.Fx.CombatFx.SigilDomain(pos, pSkill.Motif, c, pSkill.Tier, 1.3f + pSkill.Tier * 0.2f, 1.2f, pSkill.Category); } catch (System.Exception) { }
+                try { Code.Combat.Fx.CombatFx.SigilDomain(pos, pSkill.Motif, c, pSkill.Tier, 1.3f + pSkill.Tier * 0.2f, 1.2f, pSkill.Category); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             }
-            try { Code.Combat.Fx.CombatFx.ApplyTerrain(pos, pSkill.Tier, pSkill.Element, pActor, 0.7f); } catch (System.Exception) { }
+            try { Code.Combat.Fx.CombatFx.ApplyTerrain(pos, pSkill.Tier, pSkill.Element, pActor, 0.7f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             try
             {
                 float radius = 1.6f + pSkill.Tier * 0.35f;
@@ -157,7 +157,7 @@ namespace Code.Realm
                 if (pActor.stats != null) dmg += pActor.stats["damage"] * 1.2f;
                 Code.Combat.DSAoEDamageManager.ApplyAreaDamage(pActor, pos, radius, dmg, 0, true, false);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             return true;
         }
 
@@ -185,7 +185,7 @@ namespace Code.Realm
                 ProtoSkill s;
                 if (_byKey.TryGetValue("pb_" + cat + "_" + Mathf.Clamp(tier, 1, 13), out s)) return s;
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             return null;
         }
 
@@ -204,7 +204,7 @@ namespace Code.Realm
                         if (c.Contains(Categories[i].Replace("系", ""))) return i;
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             return 0;
         }
 
@@ -218,7 +218,7 @@ namespace Code.Realm
                 Actor tgt2 = pActor.attack_target as Actor;
                 if (tgt2 == null || !tgt2.isAlive() || tgt2 == pActor) return;
                 bool hostile2 = false;
-                try { hostile2 = pActor.kingdom != null && tgt2.kingdom != null && pActor.kingdom.isEnemy(tgt2.kingdom); } catch (System.Exception) { }
+                try { hostile2 = pActor.kingdom != null && tgt2.kingdom != null && pActor.kingdom.isEnemy(tgt2.kingdom); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 if (!hostile2) return;
                 float next;
                 if (_nextCast.TryGetValue(pActor, out next) && pNow < next) return;
@@ -241,7 +241,7 @@ namespace Code.Realm
                     Mathf.Max(8f, (float)System.Math.Round(pActor.getMaxHealth() * 0.08f)),
                     0, true, false);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>v0.28.99：遍历存活单位，对处于战斗状态者尝试施放本命招式（带 0.5s 节流）</summary>
@@ -263,7 +263,7 @@ namespace Code.Realm
                 }
                 Prune(pNow);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
         public static void Prune(float pNow)
         {
@@ -275,7 +275,7 @@ namespace Code.Realm
                     if (kv.Key == null || !kv.Key.isAlive()) dead.Add(kv.Key);
                 foreach (var a in dead) _nextCast.Remove(a);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
     }
 }

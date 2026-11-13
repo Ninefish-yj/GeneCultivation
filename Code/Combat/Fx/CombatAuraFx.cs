@@ -57,7 +57,7 @@ namespace Code.Combat.Fx
                     EnsureAura(a, null);
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
         public static void EnsureAura(Actor actor, PrototypeDef def)
         {
@@ -99,7 +99,7 @@ namespace Code.Combat.Fx
                         }
                         SpawnOrbiters(actor, actor.current_position, sc0, tint0);
                     }
-                    catch (System.Exception) { }
+                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                     SpawnBackArray(actor, actor.current_position, 1f);
                     _attached[actor] = true;
                     _auraKey[actor] = AuraKey(actor);
@@ -171,14 +171,14 @@ namespace Code.Combat.Fx
                 List<CombatFxParticle> list;
                 if (_auraParts.TryGetValue(a, out list) && list != null)
                 {
-                    for (int i = 0; i < list.Count; i++) { try { if (list[i] != null) list[i].Kill(); } catch (System.Exception) { } }
+                    for (int i = 0; i < list.Count; i++) { try { if (list[i] != null) list[i].Kill(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); } }
                     list.Clear();
                 }
                 _auraParts.Remove(a);
                 _attached.Remove(a);
                 _auraKey.Remove(a);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>生成并登记常驻粒子（便于状态变化时回收）</summary>
@@ -237,7 +237,7 @@ namespace Code.Combat.Fx
                         Track(actor, glow);
                     }
                 }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 // v0.28.33：删除常驻法阵的外层圆环（只保留符文阵本体）
                 return true;   // v0.29.7：告诉调用方"确实挂上了"
             }
@@ -307,7 +307,7 @@ namespace Code.Combat.Fx
                     Track(actor, p);
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>每帧推进环绕角度并写回 FollowOffset（粒子本身跟人，只改偏移 → 不会错位）。</summary>
@@ -338,7 +338,7 @@ namespace Code.Combat.Fx
                 if (k == null || !k.isAlive()) dead.Add(k);
             for (int i = 0; i < dead.Count; i++)
             {
-                try { Code.Realm.Genome.GeneStatBonus.Forget(dead[i]); } catch (System.Exception) { }   // v0.35.3：清掉基因属性记录
+                try { Code.Realm.Genome.GeneStatBonus.Forget(dead[i]); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }   // v0.35.3：清掉基因属性记录
                 _attached.Remove(dead[i]);
                 // v0.45.1：之前只清了_attached，_auraParts和_auraKey残留死单位条目，16年累积内存泄漏
                 _auraParts.Remove(dead[i]);

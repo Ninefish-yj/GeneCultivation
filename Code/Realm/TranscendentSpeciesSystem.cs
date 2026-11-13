@@ -310,7 +310,7 @@ namespace Code.Realm
                                 }
                             }
                         }
-                        catch (System.Exception) { }
+                        catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                     }
                     if (isMutation) continue;
                     newSpecies.addTrait(trait);

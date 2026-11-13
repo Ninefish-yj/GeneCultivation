@@ -105,7 +105,7 @@ namespace Code.Combat.Fx
         private static int MaxActive()
         {
             int pop = 0;
-            try { if (World.world != null && World.world.units != null) pop = World.world.units.units_only_alive.Count; } catch (System.Exception) { }
+            try { if (World.world != null && World.world.units != null) pop = World.world.units.units_only_alive.Count; } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             if (pop > 800) return 8;
             if (pop > 400) return 12;
             if (pop > 150) return 18;
@@ -139,7 +139,7 @@ namespace Code.Combat.Fx
                     _tracked[id] = st;
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>维护单个单位的领域；返回 false 表示该移出名单。</summary>
@@ -227,7 +227,7 @@ namespace Code.Combat.Fx
                 p.Sized(RADIUS_TILES * 2f, RADIUS_TILES * 2f);
                 st.Disk = p;
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>建外环法环。</summary>
@@ -244,7 +244,7 @@ namespace Code.Combat.Fx
                 p.Spin = 1.5f;
                 st.Ring = p;
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>脉冲扩散环（临时粒子，从中心往外扩然后消失）。</summary>
@@ -259,7 +259,7 @@ namespace Code.Combat.Fx
                 p.Sized(0.5f, RADIUS_TILES * 2.2f);
                 p.Color(new Color(c.r, c.g, c.b, 0.5f * alpha), new Color(c.r, c.g, c.b, 0f));
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>上升光点。</summary>
@@ -275,13 +275,13 @@ namespace Code.Combat.Fx
                 p.Moving(new Vector2(side * 0.3f, 1.2f), 0f, 2f);
                 p.Color(new Color(c.r, c.g, c.b, 0.8f), new Color(c.r, c.g, c.b, 0f));
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         private static void KillParticles(TrackState st)
         {
-            try { if (st.Disk != null) st.Disk.Kill(); } catch (System.Exception) { }
-            try { if (st.Ring != null) st.Ring.Kill(); } catch (System.Exception) { }
+            try { if (st.Disk != null) st.Disk.Kill(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            try { if (st.Ring != null) st.Ring.Kill(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             st.Disk = null;
             st.Ring = null;
         }

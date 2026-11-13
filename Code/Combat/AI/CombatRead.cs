@@ -66,7 +66,7 @@ namespace Code.Combat.AI
             if (dir.sqrMagnitude < 0.0001f) dir = new Vector2(1f, 0f);
             dir.Normalize();
             try { CombatImpactPose.Force(victim, dir, ImpactLevel.Stagger); }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             // 开反击窗口
             _counters[victim] = new CounterState { Until = now + CounterWindow, Target = attacker };
             return BlockMitigate;
@@ -127,7 +127,7 @@ namespace Code.Combat.AI
                 dir.Normalize();
                 CombatImpactPose.Force(target, dir, ImpactLevel.Stagger);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         // ------------------------------------------------ 打断蓄势 --
@@ -153,11 +153,11 @@ namespace Code.Combat.AI
                 if (UnityEngine.Random.value > chance) continue;
                 _readCooldown[foe] = now + ReadCooldown;
                 try { caster.getHit(foe.getMaxHealth() * InterruptDmgPct, false, AttackType.Other, foe, true, true, false); }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 Vector2 d = caster.current_position - foe.current_position;
                 if (d.sqrMagnitude < 0.0001f) d = new Vector2(1f, 0f);
                 try { CombatImpactPose.Force(caster, d, ImpactLevel.Fluster); }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 break; // 一个打断者就够
             }
         }

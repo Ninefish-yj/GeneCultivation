@@ -249,7 +249,7 @@ namespace Code.Realm.Prototype
             if (UnityEngine.Random.value < COMBO_SUMMON_CHANCE)
             {
                 try { SummonEngine.TrySummon(atk, tgt, proto); }
-                catch (System.Exception) { }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             }
         }
 
@@ -283,7 +283,7 @@ namespace Code.Realm.Prototype
 
             float reflect = dmg * COMBO_ILLUSION_REFLECT;
             dmg = 0f;
-            try { PrototypeFx.PlayDefendFx(def, PrototypeTag.Clone); } catch (System.Exception) { }
+            try { PrototypeFx.PlayDefendFx(def, PrototypeTag.Clone); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             if (atk == null || !atk.isAlive() || reflect < 1f) return;
 
             long defId = def.getID();
@@ -293,7 +293,7 @@ namespace Code.Realm.Prototype
             {
                 atk.getHit(reflect, false, AttackType.Other, def, pSkipIfShake: false, pMetallicWeapon: false, pCheckDamageReduction: true);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             finally
             {
                 _comboReflectGuard.Remove(defId);
@@ -319,7 +319,7 @@ namespace Code.Realm.Prototype
                 DSStatusManager.SafeAddStatusEffect(target, statusId, duration);
                 Code.Combat.Fx.CombatStatusFx.Attach(target, statusId, duration);
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>把状态传染给半径内的敌方单位（同 Chain 的敌我判定口径）</summary>

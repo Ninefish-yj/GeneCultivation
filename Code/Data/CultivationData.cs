@@ -245,7 +245,7 @@ namespace Code.Data
             int old = data.custom_data_int.TryGetValue(K_TIER, out int oldVal) ? oldVal : 0;
             int clamped = Mathf.Clamp(value, 0, 13);
             // v0.28.50：阶位变化时同步写入"境界标签"字段（与称号同一种存储方式）
-            try { Code.Realm.TitleSuffixManager.StoreRealmLabel(actor, clamped); } catch (System.Exception) { }
+            try { Code.Realm.TitleSuffixManager.StoreRealmLabel(actor, clamped); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
             // 跳阶限制（调试面板/特质同步可绕过）：
             // 1. 不能跳3阶及以上（最多跳2阶）

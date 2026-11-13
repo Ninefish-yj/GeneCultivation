@@ -291,7 +291,7 @@ namespace Code.Realm
                     if (t != null && t.Type != null && t.Type.liquid) return p;   // 优先砸海面
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             return basePos;
         }
 

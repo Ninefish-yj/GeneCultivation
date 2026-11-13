@@ -74,7 +74,7 @@ namespace Code.UI
         {
             // 1) data first: never throw while inside a GUI group
             var list = new List<ProtoSkill>();
-            try { list = PrototypeSkillTable.ByCategory(_cat); } catch (System.Exception) { }
+            try { list = PrototypeSkillTable.ByCategory(_cat); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
             string hint = null;
             if (actor == null) hint = "先点选一个单位（点它打开单位面板）；选中后这里会列出 156 条本命技。";
@@ -111,7 +111,7 @@ namespace Code.UI
                     GUILayout.Label("随身背包：" + used + " 已用 / " + free + " 空位", GUI.skin.label);
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
             // 3) rows inside a scroll view: EndScrollView is guaranteed
             bool opened = false;
@@ -133,10 +133,10 @@ namespace Code.UI
             }
             finally
             {
-                if (opened) { try { DSUIScroll.End(); } catch (System.Exception) { } }
+                if (opened) { try { DSUIScroll.End(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); } }
             }
 
-            try { GUI.DragWindow(new Rect(0f, 0f, _rect.width, 22f)); } catch (System.Exception) { }
+            try { GUI.DragWindow(new Rect(0f, 0f, _rect.width, 22f)); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         private static void DrawRow(Actor actor, int actorTier, bool canUse, ProtoSkill s)

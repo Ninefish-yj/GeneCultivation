@@ -147,7 +147,7 @@ namespace Code.Combat.Fx
                     }
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>辅助：撒粒子（复用CombatElementFx的Scatter逻辑）</summary>
