@@ -57,13 +57,13 @@ namespace Code.Core
                 _fpsTimer = 0f;
 
                 Tier before = Current;
-                // v0.45.42：增加UltraLow档，万人规模保底30帧
-                if (_currentFps < 10f && Current == Tier.Minimal) Current = Tier.UltraLow;
-                else if (_currentFps < 20f && Current == Tier.Balanced) Current = Tier.Minimal;
-                else if (_currentFps < 30f && Current == Tier.Full) Current = Tier.Balanced;
-                else if (_currentFps > 40f && Current == Tier.UltraLow) Current = Tier.Minimal;
-                else if (_currentFps > 50f && Current == Tier.Minimal) Current = Tier.Balanced;
-                else if (_currentFps > 55f && Current == Tier.Balanced) Current = Tier.Full;
+                // v0.45.47：更激进的升降档阈值，提前预留性能余量，万人规模保底30帧
+                if (_currentFps < 15f && Current == Tier.Minimal) Current = Tier.UltraLow;
+                else if (_currentFps < 25f && Current == Tier.Balanced) Current = Tier.Minimal;
+                else if (_currentFps < 35f && Current == Tier.Full) Current = Tier.Balanced;
+                else if (_currentFps > 45f && Current == Tier.UltraLow) Current = Tier.Minimal;
+                else if (_currentFps > 55f && Current == Tier.Minimal) Current = Tier.Balanced;
+                else if (_currentFps > 60f && Current == Tier.Balanced) Current = Tier.Full;
 
                 if (before != Current)
                 {
