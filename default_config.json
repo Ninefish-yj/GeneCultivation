@@ -127,6 +127,24 @@
       "Callback": "GeneCultivationConfig:EnableSectSystemCallBack"
     },
     {
+      "Id": "EnableDeathImmediateCleanup",
+      "Type": "SWITCH",
+      "BoolVal": true,
+      "Callback": "GeneCultivationConfig:EnableDeathImmediateCleanupCallBack"
+    },
+    {
+      "Id": "EnableFxTiering",
+      "Type": "SWITCH",
+      "BoolVal": true,
+      "Callback": "GeneCultivationConfig:EnableFxTieringCallBack"
+    },
+    {
+      "Id": "EnablePerfProbe",
+      "Type": "SWITCH",
+      "BoolVal": false,
+      "Callback": "GeneCultivationConfig:EnablePerfProbeCallBack"
+    },
+    {
       "Id": "UiFontScale",
       "Type": "SLIDER",
       "FloatVal": 1.0,

@@ -129,6 +129,28 @@ namespace Code.Core
             try { DSDebug.Verbose("[GeneCultivation] 异能组织系统: " + (newValue ? "开" : "关")); } catch { }
         }
 
+        /// <summary>死亡即时清理开关回调（v0.46.0）</summary>
+        public static void EnableDeathImmediateCleanupCallBack(bool newValue)
+        {
+            EnableDeathImmediateCleanup = newValue;
+            try { DSDebug.Verbose("[GeneCultivation] 死亡即时清理: " + (newValue ? "开" : "关")); } catch { }
+        }
+
+        /// <summary>特效分级降级开关回调（v0.46.1）</summary>
+        public static void EnableFxTieringCallBack(bool newValue)
+        {
+            EnableFxTiering = newValue;
+            try { DSDebug.Verbose("[GeneCultivation] 特效分级降级: " + (newValue ? "开" : "关")); } catch { }
+        }
+
+        /// <summary>性能探针开关回调（v0.46.2）</summary>
+        public static void EnablePerfProbeCallBack(bool newValue)
+        {
+            EnablePerfProbe = newValue;
+            try { PerfProbe.Enabled = newValue; } catch { }
+            try { DSDebug.Verbose("[GeneCultivation] 性能探针: " + (newValue ? "开" : "关")); } catch { }
+        }
+
         /// <summary>字体倍率回调（v0.26.29）</summary>
         public static void UiFontScaleCallBack(float newValue)
         {
