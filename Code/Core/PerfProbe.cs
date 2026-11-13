@@ -323,7 +323,7 @@ namespace Code.Core
             }
             catch (Exception e)
             {
-                Debug.LogWarning("[GeneCultivation] PerfProbe 写日志失败: " + e.Message);
+                UnityEngine.Debug.LogWarning("[GeneCultivation] PerfProbe 写日志失败: " + e.Message);
             }
         }
 
@@ -340,7 +340,7 @@ namespace Code.Core
             }
             catch (Exception e)
             {
-                Debug.LogWarning("[GeneCultivation] PerfProbe.WriteLine 失败: " + e.Message);
+                UnityEngine.Debug.LogWarning("[GeneCultivation] PerfProbe.WriteLine 失败: " + e.Message);
             }
         }
 
@@ -356,7 +356,7 @@ namespace Code.Core
             if (!_pathLogged)
             {
                 _pathLogged = true;
-                Debug.Log("[GeneCultivation] 性能诊断已开启，日志写入: " + _logPath);
+                UnityEngine.Debug.Log("[GeneCultivation] 性能诊断已开启，日志写入: " + _logPath);
             }
         }
     }

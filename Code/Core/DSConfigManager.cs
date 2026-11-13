@@ -147,7 +147,7 @@ namespace Code.Core
         public static void EnablePerfProbeCallBack(bool newValue)
         {
             EnablePerfProbe = newValue;
-            try { PerfProbe.Enabled = newValue; } catch { }
+            // PerfProbe.Enabled 是只读属性，直接读取 GeneCultivationConfig.EnablePerfProbe，不需要赋值
             try { DSDebug.Verbose("[GeneCultivation] 性能探针: " + (newValue ? "开" : "关")); } catch { }
         }
 
