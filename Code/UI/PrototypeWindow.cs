@@ -362,6 +362,16 @@ namespace Code.UI
             // 全屏遮挡
             MouseOverlayBlocker.UpdateBlockArea(ScreenRectPixels, true);
             InputBlocker.ReportWindowRect(ScreenRectPixels);
+
+            // v0.45.52：拦截未处理的鼠标事件，防止穿透到游戏地图
+            // 窗口是全屏的，鼠标在任何位置都不应该穿透到下面的游戏
+            if (e.type == EventType.MouseDown || e.type == EventType.MouseUp || e.type == EventType.MouseDrag)
+            {
+                if (_fullScreenRect.Contains(e.mousePosition))
+                {
+                    e.Use();
+                }
+            }
         }
 
         /// <summary>工具栏（v0.26.45）：按钮宽按文字实测，超出屏宽自动换行，返回工具栏底边 y</summary>
