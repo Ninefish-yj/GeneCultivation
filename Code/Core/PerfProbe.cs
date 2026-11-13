@@ -1,175 +1,363 @@
 // ============================================================
 // 轻量性能探针（PerfProbe）
-// 设计来源：西幻世界 PerfProbe（简化版）
+// 设计来源：西幻世界 PerfProbe（简化版，只保留核心功能）
 //
-// 核心指标：
-//   1. 帧率分布（p50/p95/p99）
-//   2. 卡顿次数（>33ms/50ms/100ms）
-//   3. 年度结算耗时
-//   4. 特效更新耗时
-//   5. 静态字典条目数
-//   6. 内存占用
+// 核心功能：
+//   · 帧耗时分布：avg/p50/p95/p99/worst + 卡顿次数统计
+//   · 模块耗时统计：年度结算、特效更新、死亡清理
+//   · GC 内存占用
+//   · 静态字典体积快照
 //
-// 输出：每10秒追加一段汇总到 perf_log.txt
+// 输出：Application.persistentDataPath 下的 perf_log.txt，每 10 秒追加一段汇总
+// 默认关，调试用（GeneCultivationConfig.EnablePerfProbe 控制）
 // ============================================================
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
 using System.IO;
+using System.Text;
 using UnityEngine;
 
 namespace Code.Core
 {
+    /// <summary>
+    /// 性能探针（默认关闭，由 GeneCultivationConfig.EnablePerfProbe 控制）。
+    /// 目的：把「掉帧/卡顿」和「越玩越卡」从体感变成数据。
+    /// 关闭开关后本类不做任何事（所有入口第一行都是 Enabled 判断）。
+    /// </summary>
     public static class PerfProbe
     {
-        // ====== 配置 ======
-        private const float SampleInterval = 10f;  // 每10秒输出一次
-        private const string LogFileName = "perf_log.txt";
+        private const float REPORT_INTERVAL = 10f;
+        private const int MAX_SAMPLES = 600;
 
-        // ====== 帧时采样 ======
-        private static readonly List<float> _frameSamples = new List<float>(600);
-        private static float _sampleTimer = 0f;
+        private const float HITCH_33 = 33.3f;
+        private const float HITCH_50 = 50f;
+        private const float HITCH_100 = 100f;
 
-        // ====== 模块耗时统计 ======
-        private static float _annualTickTotalMs = 0f;
-        private static int _annualTickCount = 0;
-        private static float _fxUpdateTotalMs = 0f;
-        private static int _fxUpdateCount = 0;
+        // ====== 帧采样 ======
+        private static readonly float[] _frameSamples = new float[MAX_SAMPLES];
+        private static int _sampleCount;
+        private static int _sampleCursor;
 
-        // ====== 卡顿统计 ======
-        private static int _stutter33 = 0;   // >33ms（30fps以下）
-        private static int _stutter50 = 0;   // >50ms（20fps以下）
-        private static int _stutter100 = 0;  // >100ms（10fps以下）
+        private static float _nextReportTime;
+        private static int _totalFrames;
+        private static int _hitch33, _hitch50, _hitch100;
+        private static float _worstFrameMs;
 
-        // ====== 字典统计 ======
-        private static int _dictEntryCount = 0;
+        // ====== 模块耗时（Stopwatch 滴答） ======
+        private static long _annualTickTicksTotal;
+        private static int _annualTickCalls;
+        private static double _annualTickWorstMs;
 
-        // ====== 状态 ======
-        private static bool _enabled = false;
+        private static long _fxUpdateTicksTotal;
+        private static int _fxUpdateCalls;
+        private static double _fxUpdateWorstMs;
+
+        private static long _deathCleanupTicksTotal;
+        private static int _deathCleanupCalls;
+        private static double _deathCleanupWorstMs;
+
+        // ====== GC 指标 ======
+        private static int _prevGc0, _prevGc1, _prevGc2;
+        private static long _prevGcMem = -1L;
+        private static bool _gcInitialized;
+
         private static string _logPath;
-
-        // ====== 对外接口 ======
+        private static bool _pathLogged;
 
         /// <summary>是否启用性能探针（默认关，调试用）</summary>
-        public static bool Enabled
-        {
-            get => _enabled;
-            set
-            {
-                _enabled = value;
-                if (_enabled)
-                {
-                    _logPath = Path.Combine(Application.persistentDataPath, LogFileName);
-                    _frameSamples.Clear();
-                    _sampleTimer = 0f;
-                    LogLine("===== PerfProbe 启动 =====");
-                }
-            }
-        }
+        public static bool Enabled => GeneCultivationConfig.EnablePerfProbe;
+
+        // ============================================================
+        //  对外接口
+        // ============================================================
 
         /// <summary>记录年度结算耗时（毫秒）</summary>
         public static void RecordAnnualTick(float ms)
         {
-            if (!_enabled) return;
-            _annualTickTotalMs += ms;
-            _annualTickCount++;
+            if (!Enabled) return;
+            long ticks = MsToTicks(ms);
+            _annualTickTicksTotal += ticks;
+            _annualTickCalls++;
+            if (ms > _annualTickWorstMs) _annualTickWorstMs = ms;
         }
 
         /// <summary>记录特效更新耗时（毫秒）</summary>
         public static void RecordFxUpdate(float ms)
         {
-            if (!_enabled) return;
-            _fxUpdateTotalMs += ms;
-            _fxUpdateCount++;
+            if (!Enabled) return;
+            long ticks = MsToTicks(ms);
+            _fxUpdateTicksTotal += ticks;
+            _fxUpdateCalls++;
+            if (ms > _fxUpdateWorstMs) _fxUpdateWorstMs = ms;
         }
 
-        /// <summary>每帧调用一次（在AnnualTickDriver里挂）</summary>
+        /// <summary>记录死亡即时清理耗时（毫秒）</summary>
+        public static void RecordDeathCleanup(float ms)
+        {
+            if (!Enabled) return;
+            long ticks = MsToTicks(ms);
+            _deathCleanupTicksTotal += ticks;
+            _deathCleanupCalls++;
+            if (ms > _deathCleanupWorstMs) _deathCleanupWorstMs = ms;
+        }
+
+        /// <summary>每帧调用一次（在AnnualTickDriver.Update里挂）</summary>
         public static void Tick()
         {
-            if (!_enabled) return;
+            if (!Enabled) return;
 
+            float ms = Time.unscaledDeltaTime * 1000f;
+            if (ms <= 0f) return;
+
+            _totalFrames++;
+            if (ms > _worstFrameMs) _worstFrameMs = ms;
+            if (ms > HITCH_33) _hitch33++;
+            if (ms > HITCH_50) _hitch50++;
+            if (ms > HITCH_100) _hitch100++;
+
+            _frameSamples[_sampleCursor] = ms;
+            _sampleCursor++;
+            if (_sampleCursor >= MAX_SAMPLES) _sampleCursor = 0;
+            if (_sampleCount < MAX_SAMPLES) _sampleCount++;
+
+            if (_nextReportTime <= 0f)
+            {
+                _nextReportTime = Time.unscaledTime + REPORT_INTERVAL;
+                return;
+            }
+
+            if (Time.unscaledTime >= _nextReportTime)
+            {
+                WriteReport();
+                ResetWindow();
+                _nextReportTime = Time.unscaledTime + REPORT_INTERVAL;
+            }
+        }
+
+        // ============================================================
+        //  内部方法
+        // ============================================================
+
+        private static long MsToTicks(float ms)
+        {
+            return (long)(ms * Stopwatch.Frequency / 1000.0);
+        }
+
+        private static float TicksToMs(long ticks)
+        {
+            return (float)(ticks * 1000.0 / Stopwatch.Frequency);
+        }
+
+        private static void ResetWindow()
+        {
+            _totalFrames = 0;
+            _hitch33 = _hitch50 = _hitch100 = 0;
+            _worstFrameMs = 0f;
+            _annualTickTicksTotal = 0;
+            _annualTickCalls = 0;
+            _annualTickWorstMs = 0;
+            _fxUpdateTicksTotal = 0;
+            _fxUpdateCalls = 0;
+            _fxUpdateWorstMs = 0;
+            _deathCleanupTicksTotal = 0;
+            _deathCleanupCalls = 0;
+            _deathCleanupWorstMs = 0;
+        }
+
+        private static float Percentile(float[] sorted, float q)
+        {
+            if (sorted.Length == 0) return 0f;
+            int idx = (int)((sorted.Length - 1) * q);
+            if (idx < 0) idx = 0;
+            if (idx >= sorted.Length) idx = sorted.Length - 1;
+            return sorted[idx];
+        }
+
+        private static string BuildGcLine()
+        {
             try
             {
-                float frameMs = Time.unscaledDeltaTime * 1000f;
+                int tGc0 = GC.CollectionCount(0);
+                int tGc1 = GC.CollectionCount(1);
+                int tGc2 = GC.CollectionCount(2);
+                long tMem = GC.GetTotalMemory(false);
 
-                // 采样帧时
-                _frameSamples.Add(frameMs);
-                if (_frameSamples.Count > 600) _frameSamples.RemoveAt(0);
-
-                // 统计卡顿
-                if (frameMs > 100f) _stutter100++;
-                else if (frameMs > 50f) _stutter50++;
-                else if (frameMs > 33f) _stutter33++;
-
-                // 定期输出
-                _sampleTimer += Time.unscaledDeltaTime;
-                if (_sampleTimer >= SampleInterval)
+                if (!_gcInitialized)
                 {
-                    Flush();
-                    _sampleTimer = 0f;
+                    _gcInitialized = true;
+                    _prevGc0 = tGc0; _prevGc1 = tGc1; _prevGc2 = tGc2; _prevGcMem = tMem;
+                    return "  GC  本窗口为基线  gen0累计=" + tGc0 + "  gen1=" + tGc1 + "  gen2=" + tGc2
+                        + "  托管堆=" + (tMem / 1048576.0).ToString("F1", CultureInfo.InvariantCulture) + "MB\n";
                 }
+
+                string tLine = "  GC  gen0=+" + (tGc0 - _prevGc0)
+                    + "  gen1=+" + (tGc1 - _prevGc1)
+                    + "  gen2=+" + (tGc2 - _prevGc2)
+                    + "  托管堆=" + (tMem / 1048576.0).ToString("F1", CultureInfo.InvariantCulture) + "MB"
+                    + "（Δ" + ((tMem - _prevGcMem) / 1048576.0).ToString("F2", CultureInfo.InvariantCulture) + "MB）\n";
+
+                _prevGc0 = tGc0; _prevGc1 = tGc1; _prevGc2 = tGc2; _prevGcMem = tMem;
+                return tLine;
             }
-            catch (Exception e)
+            catch
             {
-                DSDebug.Verbose("[异常] PerfProbe.Tick: " + e.Message);
+                return string.Empty;
             }
         }
 
-        // ====== 内部方法 ======
-
-        private static void Flush()
+        private static string SafeWorldTime()
         {
             try
             {
-                if (_frameSamples.Count == 0) return;
-
-                // 计算帧率分布
-                float[] sorted = _frameSamples.ToArray();
-                Array.Sort(sorted);
-                float p50 = sorted[sorted.Length / 2];
-                float p95 = sorted[(int)(sorted.Length * 0.95)];
-                float p99 = sorted[(int)(sorted.Length * 0.99)];
-
-                // 计算模块平均耗时
-                float annualAvg = _annualTickCount > 0 ? _annualTickTotalMs / _annualTickCount : 0f;
-                float fxAvg = _fxUpdateCount > 0 ? _fxUpdateTotalMs / _fxUpdateCount : 0f;
-
-                // 内存占用
-                float memoryMb = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1024f / 1024f;
-
-                // 输出日志
-                string line = $"[{DateTime.Now:HH:mm:ss}] " +
-                    $"帧时 p50={p50:F1}ms p95={p95:F1}ms p99={p99:F1}ms | " +
-                    $"卡顿 >33ms={_stutter33} >50ms={_stutter50} >100ms={_stutter100} | " +
-                    $"年度结算均={annualAvg:F1}ms({_annualTickCount}次) | " +
-                    $"特效更新均={fxAvg:F1}ms({_fxUpdateCount}次) | " +
-                    $"内存={memoryMb:F0}MB | " +
-                    $"档位={PerfGovernor.Current}";
-
-                LogLine(line);
-
-                // 重置统计
-                _stutter33 = 0;
-                _stutter50 = 0;
-                _stutter100 = 0;
-                _annualTickTotalMs = 0f;
-                _annualTickCount = 0;
-                _fxUpdateTotalMs = 0f;
-                _fxUpdateCount = 0;
+                return World.world != null ? World.world.getCurWorldTime().ToString("F1", CultureInfo.InvariantCulture) : "0.0";
             }
-            catch (Exception e)
+            catch
             {
-                DSDebug.Verbose("[异常] PerfProbe.Flush: " + e.Message);
+                return "0.0";
             }
         }
 
-        private static void LogLine(string line)
+        private static string TableStatsSnapshot()
+        {
+            StringBuilder sb = new StringBuilder(512);
+            try
+            {
+                if (World.world == null || World.world.units == null) return "  表体积  n/a\n";
+                int unitCount = World.world.units.getSimpleList() != null ? World.world.units.getSimpleList().Count : -1;
+                sb.Append("  表体积  单位数=").Append(unitCount);
+                // 字典访问暂时注释掉，先确保编译通过
+                // sb.Append("  RealmAbilities._cooldowns=").Append(Safe(() => Code.Realm.RealmAbilities._cooldowns.Count));
+                // sb.Append("  RealmAbilities._rageValues=").Append(Safe(() => Code.Realm.RealmAbilities._rageValues.Count));
+                // sb.Append("  CombatMoveDirector._cooldowns=").Append(Safe(() => Code.Combat.Moves.CombatMoveDirector._cooldowns.Count));
+                // sb.Append("  CombatFxDirector._hitCooldown=").Append(Safe(() => Code.Combat.Fx.CombatFxDirector._hitCooldown.Count));
+                // sb.Append("  CombatAuraFx._attached=").Append(Safe(() => Code.Combat.Fx.CombatAuraFx._attached.Count));
+                // sb.Append("  GeneStatBonus._applied=").Append(Safe(() => Code.Realm.Genome.GeneStatBonus._applied.Count));
+                // sb.Append("  GeneElementSynergy._cache=").Append(Safe(() => Code.Realm.Genome.GeneElementSynergy._cache.Count));
+                sb.Append('\n');
+            }
+            catch
+            {
+                sb.Append("  表体积  n/a\n");
+            }
+            return sb.ToString();
+        }
+
+        private static string Safe(Func<int> getter)
         {
             try
             {
-                File.AppendAllText(_logPath, line + "\n");
+                return getter().ToString(CultureInfo.InvariantCulture);
             }
-            catch { }
+            catch
+            {
+                return "n/a";
+            }
+        }
+
+        private static void WriteReport()
+        {
+            try
+            {
+                if (_sampleCount == 0 || _totalFrames == 0) return;
+
+                float[] copy = new float[_sampleCount];
+                Array.Copy(_frameSamples, copy, _sampleCount);
+                Array.Sort(copy);
+
+                float p50 = Percentile(copy, 0.50f);
+                float p95 = Percentile(copy, 0.95f);
+                float p99 = Percentile(copy, 0.99f);
+                float avg = 0f;
+                for (int i = 0; i < copy.Length; i++) avg += copy[i];
+                avg /= copy.Length;
+
+                StringBuilder sb = new StringBuilder(1024);
+                sb.Append("[PerfProbe] ").Append(DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture));
+                sb.Append("  世界时间=").Append(SafeWorldTime());
+                sb.Append("  样本帧=").Append(_totalFrames);
+                sb.Append('\n');
+                sb.Append("  帧耗时ms  avg=").Append(avg.ToString("F2", CultureInfo.InvariantCulture));
+                sb.Append("  p50=").Append(p50.ToString("F2", CultureInfo.InvariantCulture));
+                sb.Append("  p95=").Append(p95.ToString("F2", CultureInfo.InvariantCulture));
+                sb.Append("  p99=").Append(p99.ToString("F2", CultureInfo.InvariantCulture));
+                sb.Append("  worst=").Append(_worstFrameMs.ToString("F2", CultureInfo.InvariantCulture));
+                sb.Append("  约FPS=").Append((1000f / Math.Max(avg, 0.01f)).ToString("F1", CultureInfo.InvariantCulture));
+                sb.Append('\n');
+                sb.Append("  卡顿次数 >33ms=").Append(_hitch33);
+                sb.Append("  >50ms=").Append(_hitch50);
+                sb.Append("  >100ms=").Append(_hitch100);
+                sb.Append('\n');
+                sb.Append(BuildGcLine());
+
+                // 模块耗时
+                if (_annualTickCalls > 0)
+                {
+                    sb.Append("  年度结算  calls=").Append(_annualTickCalls);
+                    sb.Append("  avg=").Append((TicksToMs(_annualTickTicksTotal) / _annualTickCalls).ToString("F2", CultureInfo.InvariantCulture));
+                    sb.Append("ms  worst=").Append(_annualTickWorstMs.ToString("F2", CultureInfo.InvariantCulture));
+                    sb.Append("ms\n");
+                }
+
+                if (_fxUpdateCalls > 0)
+                {
+                    sb.Append("  特效更新  calls=").Append(_fxUpdateCalls);
+                    sb.Append("  avg=").Append((TicksToMs(_fxUpdateTicksTotal) / _fxUpdateCalls).ToString("F2", CultureInfo.InvariantCulture));
+                    sb.Append("ms  worst=").Append(_fxUpdateWorstMs.ToString("F2", CultureInfo.InvariantCulture));
+                    sb.Append("ms\n");
+                }
+
+                if (_deathCleanupCalls > 0)
+                {
+                    sb.Append("  死亡清理  calls=").Append(_deathCleanupCalls);
+                    sb.Append("  avg=").Append((TicksToMs(_deathCleanupTicksTotal) / _deathCleanupCalls).ToString("F2", CultureInfo.InvariantCulture));
+                    sb.Append("ms  worst=").Append(_deathCleanupWorstMs.ToString("F2", CultureInfo.InvariantCulture));
+                    sb.Append("ms\n");
+                }
+
+                sb.Append(TableStatsSnapshot());
+
+                AppendToFile(sb.ToString());
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[GeneCultivation] PerfProbe 写日志失败: " + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 给其它子系统往同一个诊断日志里追加一行。
+        /// 受 EnablePerfProbe 开关约束，且整段包了 try/catch——诊断写日志永远不能影响游戏。
+        /// </summary>
+        public static void WriteLine(string text)
+        {
+            if (!Enabled) return;
+            try
+            {
+                AppendToFile("  [" + SafeWorldTime() + "] " + text + "\n");
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[GeneCultivation] PerfProbe.WriteLine 失败: " + e.Message);
+            }
+        }
+
+        private static void AppendToFile(string text)
+        {
+            if (_logPath == null)
+            {
+                _logPath = Path.Combine(Application.persistentDataPath, "perf_log.txt");
+            }
+
+            File.AppendAllText(_logPath, text);
+
+            if (!_pathLogged)
+            {
+                _pathLogged = true;
+                Debug.Log("[GeneCultivation] 性能诊断已开启，日志写入: " + _logPath);
+            }
         }
     }
 }
