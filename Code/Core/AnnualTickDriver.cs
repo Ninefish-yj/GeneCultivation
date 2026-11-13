@@ -128,6 +128,14 @@ namespace Code.Core
             // v0.26.111：性能自适应监视器（每秒统计帧率，自动 Full/Balanced/Minimal 升降档）
             try { PerfGovernor.Tick(); } catch (Exception) { }
 
+            // v0.46.2：轻量性能探针（默认关，调试用）
+            try
+            {
+                if (GeneCultivationConfig.EnablePerfProbe)
+                    PerfProbe.Tick();
+            }
+            catch (Exception) { }
+
             // v0.41.1：定期清理死单位战斗状态记录（防内存泄漏）
             PruneCombatStates();
 

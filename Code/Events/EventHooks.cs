@@ -144,7 +144,11 @@ namespace Code.Events
             if (deadActor == null) return;
 
             // v0.46.0：死亡即时清理——单位死亡时立即清理所有相关字典，不用等30秒周期清理
-            try { Code.Core.StaticDictionaryCleaner.PurgeOnActorDeath(deadActor); }
+            try
+            {
+                if (Code.Core.GeneCultivationConfig.EnableDeathImmediateCleanup)
+                    Code.Core.StaticDictionaryCleaner.PurgeOnActorDeath(deadActor);
+            }
             catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 死亡即时清理异常: " + dsEx.Message); }
 
         // v0.26.121：超神/真神陨落 → 自动记入圣所/回归池（此时 data 仍完整）

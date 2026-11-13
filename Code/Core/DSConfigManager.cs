@@ -55,6 +55,12 @@ namespace Code.Core
         // === 异能组织（宗门）系统总闸（v0.26.28：模组设置里可整块关闭）===
         public static bool EnableSectSystem = true;
 
+        // === 性能优化开关（v0.46.0）===
+        // 每个优化独立开关，出错可单独关闭
+        public static bool EnableDeathImmediateCleanup = true;  // 死亡即时清理（单位死亡时立即清字典）
+        public static bool EnableFxTiering = true;              // 特效分级降级（S/A/B/C四级，按档位自动降频）
+        public static bool EnablePerfProbe = false;             // 性能探针（默认关，调试用，输出到perf_log.txt）
+
         // === UI设置 ===
 
         // === 修炼参数（滑块）===
