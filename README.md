@@ -18,6 +18,10 @@
 
 ## 更新记录
 
+### v0.45.54（2026-11-13）— 修复ContentSizeFitter枚举编译错误
+
+- 修复 CS0117 编译错误：ContentSizeFitter.Fit 改成 ContentSizeFitter.FitMode
+
 ### v0.45.53（2026-11-13）— 基因页面属性显示改成原版属性框样式
 
 - 选中基因后详情面板改用原版 KeyValueFieldStats 预制体，每行一个属性框，整齐排列
