@@ -51,6 +51,7 @@ namespace Code.Core
             PruneCombatDictionaries(aliveIds);
             PruneFxDictionaries(aliveIds);
             PruneGenomeDictionaries(aliveIds);
+            PruneCoreDictionaries(aliveIds);
 
             DSDebug.Verbose($"[StaticDictionaryCleaner] 清理完成，存活单位数: {aliveIds.Count}");
         }
@@ -159,6 +160,15 @@ namespace Code.Core
 
             // CultivationData._unlockedCache
             PruneLongListDict(Code.Data.CultivationData._unlockedCache, aliveIds);
+        }
+
+        /// <summary>清理Core模块的字典</summary>
+        private static void PruneCoreDictionaries(HashSet<long> aliveIds)
+        {
+            // AnnualTickDriver._lastKnownHealth
+            PruneLongDict(Code.Core.AnnualTickDriver._lastKnownHealth, aliveIds);
+            // AnnualTickDriver._lastDamagedTime
+            PruneLongDict(Code.Core.AnnualTickDriver._lastDamagedTime, aliveIds);
         }
 
         // 辅助方法：清理Dictionary<Actor, T>

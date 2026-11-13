@@ -32,6 +32,8 @@ namespace Code.Combat.Fx
         private const float FarZoom = 40f;
         private const float ScanEvery = 0.5f;
         private const int MinTier = 10;   // 使徒及以上
+        private const float AnimUpdateEvery = 0.1f; // 动画更新间隔（秒），降低性能开销
+        private static float _nextAnimUpdate;
 
         /// <summary>单个描边的渲染器状态。</summary>
         internal sealed class Ring
@@ -135,8 +137,11 @@ namespace Code.Combat.Fx
                 Scan();
             }
 
-            // 动画所有存活描边
+            // 动画所有存活描边（v0.45.44：每0.1秒更新一次，降低性能开销）
             float time = Time.unscaledTime;
+            if (Time.realtimeSinceStartup < _nextAnimUpdate) return;
+            _nextAnimUpdate = Time.realtimeSinceStartup + AnimUpdateEvery;
+
             ActorVisibleDataArray vis = World.world.units.visible_units;
             ActorRenderData rd = World.world.units.render_data;
             int count = vis != null ? Mathf.Min(vis.count, rd.positions.Length) : 0;

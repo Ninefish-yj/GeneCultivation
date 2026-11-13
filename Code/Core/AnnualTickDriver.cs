@@ -52,8 +52,8 @@ namespace Code.Core
         public static bool _challengeDuelActive = false;
 
         // 战斗中暂停恢复：记录单位上次血量和最近受伤时间
-        private static readonly Dictionary<long, float> _lastKnownHealth = new Dictionary<long, float>();
-        private static readonly Dictionary<long, float> _lastDamagedTime = new Dictionary<long, float>();
+        internal static readonly Dictionary<long, float> _lastKnownHealth = new Dictionary<long, float>();
+        internal static readonly Dictionary<long, float> _lastDamagedTime = new Dictionary<long, float>();
         private static float _lastCombatStatePrune;   // v0.41.1：定期清理死单位战斗状态（防内存泄漏）
 
         /// <summary>查询某单位是否处于"战斗压制"状态（挑战战斗中 / 最近10秒内受伤）。
