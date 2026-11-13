@@ -18,6 +18,12 @@
 
 ## 更新记录
 
+### v0.45.49（2026-11-13）— 全局错误日志记录，方便排查闪退
+
+- 加了全局错误日志记录，捕获所有未处理异常并写入文件
+- 日志文件位置：游戏目录/GeneCultivation/error_log.txt
+- 闪退发生后，请把这个日志文件发给我，我就能定位具体是哪里出了问题
+
 ### v0.45.48（2026-11-13）— 修复NullReferenceException错误
 
 - 修复召唤单位的kingdom为null导致的NullReferenceException错误

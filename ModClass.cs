@@ -289,6 +289,37 @@ namespace Code
             //    加载期反射另一个模组会拖慢启动，且 NML 按 dll 名排序时它还没加载
 
             LogInfo("[基因修炼] 模组加载完成");
+
+            // v0.45.49：全局错误日志记录——捕获所有未处理异常，写入文件，方便排查闪退
+            try
+            {
+                Application.logMessageReceived += OnLogReceived;
+            }
+            catch (System.Exception e)
+            {
+                DSDebug.Warning("[基因修炼] 挂载全局错误日志失败: " + e.Message);
+            }
+        }
+
+        /// <summary>全局错误日志接收——捕获错误和异常，写入文件</summary>
+        private static void OnLogReceived(string condition, string stackTrace, LogType type)
+        {
+            if (type == LogType.Error || type == LogType.Exception)
+            {
+                try
+                {
+                    // 只记录模组相关的错误，避免刷屏
+                    if (condition.Contains("GeneCultivation") || condition.Contains("Code.") || stackTrace.Contains("Code."))
+                    {
+                        string logLine = $"[{System.DateTime.Now:HH:mm:ss.fff}] [{type}] {condition}\n{stackTrace}\n\n";
+                        string modDir = System.IO.Path.Combine(Application.persistentDataPath, "GeneCultivation");
+                        if (!System.IO.Directory.Exists(modDir)) System.IO.Directory.CreateDirectory(modDir);
+                        string logPath = System.IO.Path.Combine(modDir, "error_log.txt");
+                        System.IO.File.AppendAllText(logPath, logLine);
+                    }
+                }
+                catch { }
+            }
         }
 
         private void OnWorldLoaded()
