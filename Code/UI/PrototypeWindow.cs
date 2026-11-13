@@ -630,7 +630,7 @@ namespace Code.UI
                 return IsNodeVisibleInPathMode(node, activeId);
             }
             // 全部显示模式：根/系/小类恒可见，超能叶仅在其所属小类展开时可见
-            if (node.Level <= 2) return true;
+            if (node.Level <= 1) return true;
             // 超能叶：检查其父节点（小类）是否展开
             var parent = _layout.GetNode(node.ParentId);
             return parent != null && _expandedNodes.Contains(parent.Id);
@@ -817,7 +817,7 @@ namespace Code.UI
             if (!_pathMode)
             {
                 // 根/系/小类恒可见
-                if (node.Level <= 2) return true;
+                if (node.Level <= 1) return true;
                 // 超能叶：检查其父节点（小类）是否展开
                 var parent = _layout.GetNode(node.ParentId);
                 return parent != null && _expandedNodes.Contains(parent.Id);
