@@ -101,8 +101,8 @@ namespace Code.UI
 
                 // 添加内容大小适配器
                 var fitter = _panelRoot.AddComponent<ContentSizeFitter>();
-                fitter.verticalFit = ContentSizeFitter.Fit.PreferredSize;
-                fitter.horizontalFit = ContentSizeFitter.Fit.Unconstrained;
+                fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+                fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             }
             catch (Exception e)
             {
