@@ -884,7 +884,9 @@ namespace Code.Realm
                                         float dist = Vector2.Distance(actor.current_position, ally.current_position);
                                         if (dist < 20f)
                                         {
-                                            ally.addTrait("blessed", false);
+                                            // v0.45.41：降低圣域效果，避免10阶打13阶打不动
+                                            // 原版blessed太强（伤害+50%/生命+50%），导致友军无敌
+                                            // 改成只加少量生命恢复，不加blessed
                                             ally.addTrait("regenerating", false);
                                         }
                                     }
