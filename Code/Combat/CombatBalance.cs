@@ -63,7 +63,7 @@ namespace Code.Combat
         }
 
         // ---------------- 交手节奏：打一下就后撤半步 ----------------
-        private struct Impulse { public Vector2 Offset; public float Remain; public float Duration; public Vector2 Applied; }
+        internal struct Impulse { public Vector2 Offset; public float Remain; public float Duration; public Vector2 Applied; }
         internal static readonly Dictionary<Actor, Impulse> _impulses = new Dictionary<Actor, Impulse>();
 
         /// <summary>v0.28.92：近战交手时给双方一个**短暂后撤位移**（衰减到 0），

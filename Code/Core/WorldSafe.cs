@@ -38,9 +38,9 @@ namespace Code.Core
         }
 
         /// <summary>
-        /// 安全获取世界对象
+        /// 安全获取世界对象（MapBox类型）
         /// </summary>
-        public static World GetWorld()
+        public static MapBox GetWorld()
         {
             try
             {
@@ -57,7 +57,14 @@ namespace Code.Core
         /// </summary>
         public static bool IsWorldLoaded()
         {
-            return World.world != null && World.world.units != null;
+            try
+            {
+                return World.world != null && World.world.units != null;
+            }
+            catch (System.Exception)
+            {
+                return false;
+            }
         }
 
         /// <summary>

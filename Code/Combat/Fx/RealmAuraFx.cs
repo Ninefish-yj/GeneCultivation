@@ -34,7 +34,7 @@ namespace Code.Combat.Fx
         private const int MinTier = 10;   // 使徒及以上
 
         /// <summary>单个描边的渲染器状态。</summary>
-        private sealed class Ring
+        internal sealed class Ring
         {
             public long Id;
             public SpriteRenderer[] R;   // 描边（4/6/8个）

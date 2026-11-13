@@ -18,6 +18,20 @@
 
 ## 更新记录
 
+### v0.45.40（2026-11-13）— 紧急修复编译错误（CS0052/CS0722/CS0029/CS0122）
+
+- 修复WorldSafe.cs：World是静态类不能作为返回类型，改成MapBox
+- 修复7个内部类访问级别不一致问题（private → internal）：
+  - CombatBalance.Impulse
+  - CombatRead.CounterState
+  - CombatFxDirector.DashState
+  - DomainAuraFx.TrackState
+  - ElementTraceFx.ElemCacheEntry
+  - GeneElementSynergy.CacheEntry
+  - RealmAuraFx.Ring
+- 修复StaticDictionaryCleaner的PruneActorDict/PruneLongDict方法访问级别（private → internal）
+- 原因：v0.45.35把字典改成internal后，字典的value类型（内部类）还是private，导致访问级别不一致
+
 ### v0.45.39（2026-11-13）— 继续替换散落null检查（RealmFeatures.cs 4处）
 
 - 替换RealmFeatures.cs里的4处散落null检查

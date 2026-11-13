@@ -37,7 +37,7 @@ namespace Code.Realm.Genome
         }
 
         // 按单位缓存（2秒TTL，和 ElementTraceFx 对齐）
-        private struct CacheEntry
+        internal struct CacheEntry
         {
             public float Bonus;
             public float Expire;

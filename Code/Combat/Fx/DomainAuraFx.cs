@@ -34,7 +34,7 @@ namespace Code.Combat.Fx
         private const float MOTE_EVERY = 0.4f;       // 光点生成间隔
         private const float RADIUS_TILES = 4f;       // 领域半径
 
-        private sealed class TrackState
+        internal sealed class TrackState
         {
             public Actor Actor;
             public long Id;

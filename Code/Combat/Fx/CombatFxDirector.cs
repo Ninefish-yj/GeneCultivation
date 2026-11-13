@@ -1054,7 +1054,7 @@ namespace Code.Combat.Fx
         /// 攻击瞬间给攻击者 move_jump_offset.x 一个朝目标的前冲偏移，随后滑回。
         /// 只动视觉偏移字段（x 分量原版从不写，y 归跳跃悬浮），不碰 AI 移动/寻路，无同步风险。
         /// </summary>
-        private sealed class DashState
+        internal sealed class DashState
         {
             public float OriginX;   // 突进前 move_jump_offset.x
             public float Peak;      // 峰值偏移（含方向）

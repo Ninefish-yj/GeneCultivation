@@ -162,7 +162,7 @@ namespace Code.Core
         }
 
         // 辅助方法：清理Dictionary<Actor, T>
-        private static void PruneActorDict<T>(Dictionary<Actor, T> dict, HashSet<long> aliveIds)
+        internal static void PruneActorDict<T>(Dictionary<Actor, T> dict, HashSet<long> aliveIds)
         {
             if (dict == null || dict.Count == 0) return;
             try
@@ -180,7 +180,7 @@ namespace Code.Core
         }
 
         // 辅助方法：清理Dictionary<long, T>
-        private static void PruneLongDict<T>(Dictionary<long, T> dict, HashSet<long> aliveIds)
+        internal static void PruneLongDict<T>(Dictionary<long, T> dict, HashSet<long> aliveIds)
         {
             if (dict == null || dict.Count == 0) return;
             try

@@ -32,7 +32,7 @@ namespace Code.Combat.AI
         private const float InterruptRange = 2.2f;      // 打断感知半径（格）
         private const float ReadThreshold = 0.06f;      // 伤害占比 ≥6% 才读招（刮痧不拆）
 
-        private class CounterState
+        internal class CounterState
         {
             public float Until;
             public Actor Target;

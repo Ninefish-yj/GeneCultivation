@@ -53,7 +53,7 @@ namespace Code.Combat.Fx
         // 为什么要缓存：ActorDataAccessor.GetData 是 FieldInfo.GetValue（反射），
         // 每次 PrimaryElement 都要走一次反射 + 字典 + 标签映射；而命中/地形/场域/取色都会调它。
         // 缓存 2 秒（超能觉醒/进化变化是低频事件，2 秒的延迟对视觉无感）。
-        private sealed class ElemCacheEntry
+        internal sealed class ElemCacheEntry
         {
             public string Element;
             public Color Color;
