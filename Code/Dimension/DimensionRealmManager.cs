@@ -142,8 +142,8 @@ namespace Code.Dimension
             _inhabitants.Clear();
             try
             {
-                if (World.world == null || World.world.units == null) return;
-                foreach (Actor actor in World.world.units.units_only_alive)
+                if (!Code.Core.WorldSafe.TryGetAliveUnits(out var units)) return;
+                foreach (Actor actor in units)
                 {
                     if (actor == null || !actor.isAlive()) continue;
                     try

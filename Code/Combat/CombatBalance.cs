@@ -149,9 +149,7 @@ namespace Code.Combat
             {
                 if (pNow < _nextSep) return;
                 _nextSep = pNow + 0.2f;
-                if (World.world == null || World.world.units == null) return;
-                var alive = World.world.units.units_only_alive;
-                if (alive == null) return;
+                if (!Code.Core.WorldSafe.TryGetAliveUnits(out var alive)) return;
 
                 // v0.40.9：先复制到临时数组再遍历——原版 units_only_alive 在遍历时可能被修改（单位出生/死亡），
                 // 直接 foreach 会抛 "Collection was modified" 异常
