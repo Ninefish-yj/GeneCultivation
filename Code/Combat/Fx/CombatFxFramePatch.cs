@@ -62,6 +62,10 @@ namespace Code.Combat.Fx
 
                 try { CombatFxCore.Update(dt, CombatFxCinema.Dt); }
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] core: " + e.Message); }
+
+                // v0.46.0：特效分级降级计时器
+                try { FxGovernor.Tick(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+
                 // v0.45.6：非核心系统每3帧跑一次，人口多了也不卡
                 _frameCounter++;
                 if (!highSpeed && _frameCounter % 3 == 0)
