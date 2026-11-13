@@ -18,6 +18,11 @@
 
 ## 更新记录
 
+### v0.45.48（2026-11-13）— 修复NullReferenceException错误
+
+- 修复召唤单位的kingdom为null导致的NullReferenceException错误
+- 召唤单位后检查kingdom，如果是null就设置一个野生王国
+
 ### v0.45.47（2026-11-13）— 性能优化，更激进的升降档阈值
 
 - 调整PerfGovernor升降档阈值，提前预留性能余量

@@ -72,6 +72,23 @@ namespace Code.Realm.Prototype
                 Actor summoned = World.world.units.spawnNewUnit(asset, tile, false, false, 0.6f, null);
                 if (summoned == null) return;
 
+                // v0.45.48：修复NullReferenceException——确保召唤物有kingdom，否则prepareForMetaChecks会崩
+                if (summoned.kingdom == null)
+                {
+                    try
+                    {
+                        Kingdom wildKingdom = World.world.kingdoms_wild.get(summoned.asset.kingdom_id_wild);
+                        if (wildKingdom != null)
+                        {
+                            summoned.setKingdom(wildKingdom);
+                        }
+                    }
+                    catch (System.Exception ksEx)
+                    {
+                        Code.Core.DSDebug.Verbose("[Summon] 设置kingdom失败: " + ksEx.Message);
+                    }
+                }
+
                 // 标记 + 登记生命周期（原版自定义数据容器为 float）
                 var sumData = Code.Data.ActorDataAccessor.GetData(summoned);
                 if (sumData == null) { sumData = new ActorData(); Code.Data.ActorDataAccessor.SetData(summoned, sumData); }
