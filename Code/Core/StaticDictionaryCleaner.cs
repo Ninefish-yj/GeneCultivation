@@ -188,7 +188,7 @@ namespace Code.Core
             {
                 // Realm 模块
                 if (Code.Realm.RealmAbilities._cooldowns != null)
-                    Code.Realm.RealmAbilities._cooldowns.Remove(deadActor);
+                    Code.Realm.RealmAbilities._cooldowns.Remove(id);
                 if (Code.Realm.RealmAbilities._rageValues != null)
                     Code.Realm.RealmAbilities._rageValues.Remove(id);
                 if (Code.Realm.PrototypeSkillTable._nextCast != null)
