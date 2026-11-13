@@ -232,9 +232,8 @@ namespace Code.UI
                     SetRadialPos(subNode, subCenter, RADIUS_SUB);
                     layout.Nodes.Add(subNode);
 
-                    // 超能叶：所属小类起点的径向链（v0.19.17 替代 v0.19.15 全树3大环）
-                    // 品质降序排列（高品贴内贴近传承源头、低品在外），链内相邻叶半径差=RADIAL_STEP，
-                    // 角度微错开成扇面（leafStep=min(LEAF_ANGLE_STEP, subSector/叶数)），串间不重叠。
+                    // 超能叶：环绕小类节点排列成一圈（v0.45.50 优化：替代径向链，更紧凑层次更清晰）
+                    // 品质降序排列（高品贴内贴近传承源头、低品在外），围绕小类节点均匀分布
                     var subList = subs[subName];
                     var gHigh = new List<PrototypeDef>();
                     var gMid = new List<PrototypeDef>();
@@ -252,16 +251,18 @@ namespace Code.UI
                     ordered.AddRange(gMid);
                     ordered.AddRange(gLow);
                     int k = ordered.Count;
-                    // 链内角距：≤2.5°，且 ≤ subSector/(k+1)（多留一个 step 边距，链首/链尾不逼近小类扇区边缘）
-                    float leafStep = Mathf.Min(LEAF_ANGLE_STEP, subSector / Mathf.Max(1, k + 1));
+                    // 叶子环绕半径：小类节点半经 + 叶子半径 + 间距
+                    float leafOrbitRadius = RADIUS_SUB + NODE_SUB_D / 2f + LEAF_D_MID / 2f + 12f;
+                    // 叶子围绕小类节点的扇区角：根据叶子数量均分，最多60°扇区
+                    float leafSector = Mathf.Min(60f, k * LEAF_ANGLE_STEP);
+                    float leafAngleStart = subCenter - leafSector / 2f;
                     for (int i = 0; i < k; i++)
                     {
                         var def = ordered[i];
                         int t = PrototypeEvolution.GetTier(def);
                         float d = t >= 7 ? LEAF_D_HIGH : (t >= 4 ? LEAF_D_MID : LEAF_D_LOW);
-                        float offset = (i - (k - 1) / 2f) * leafStep;
+                        float offset = k == 1 ? 0f : (i / (float)(k - 1) - 0.5f) * leafSector;
                         float leafAngle = subCenter + offset;
-                        float leafRadius = RADIUS_SUB + LEAF_CHAIN_PAD + (i + 1) * RADIAL_STEP;
                         var leaf = new ProtoTreeNode
                         {
                             Id = def.Id, Name = def.NameZh, Level = 2,
@@ -269,7 +270,7 @@ namespace Code.UI
                             W = d, H = d,
                             Def = def, Color = GetCategoryColor(cat)
                         };
-                        SetRadialPos(leaf, leafAngle, leafRadius);
+                        SetRadialPos(leaf, leafAngle, leafOrbitRadius);
                         layout.Nodes.Add(leaf);
 
                         // 品质进化链（低品叶 → 更高品质上级；SSS/家族顶点无上级）
