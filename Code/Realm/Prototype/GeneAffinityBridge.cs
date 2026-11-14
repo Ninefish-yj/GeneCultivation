@@ -26,6 +26,41 @@ namespace Code.Realm.Prototype
 
         // 原版基因 id → 标签映射已抽至 GeneVanillaMapping（数据知识单一职责）
 
+        // v0.47.9：标签名/键/缓冲全部复用。
+        // 实测觉醒是最贵的单次操作之一：RollPrototype 对 398 个候选各查 2 次标签亲和，
+        // 而 GetTagAffinity 每次都拼 "ds_tagaff_" + tag.ToString() → 单次觉醒约 800 次字符串拼接 + 800 次装箱枚举转字符串。
+        private static int _tagCount = -1;
+        private static string[] _tagKeyCache;      // (int)tag → 存储键（懒建，共 30 个左右）
+        private static float[] _tagAffBuf;         // SyncAffinities 复用缓冲
+        private static float[] _tagAffLookupBuf;   // RollPrototype 复用缓冲
+        private static float[] _weightsBuf;        // RollPrototype 权重复用缓冲
+
+        private static int TagCount
+        {
+            get
+            {
+                if (_tagCount < 0) _tagCount = System.Enum.GetValues(typeof(PrototypeTag)).Length;
+                return _tagCount;
+            }
+        }
+
+        private static string TagKey(PrototypeTag tag)
+        {
+            int idx = (int)tag;
+            if (_tagKeyCache == null) _tagKeyCache = new string[TagCount];
+            if (idx >= 0 && idx < _tagKeyCache.Length)
+            {
+                string k = _tagKeyCache[idx];
+                if (k == null)
+                {
+                    k = KEY_TAGAFF_PREFIX + tag.ToString();
+                    _tagKeyCache[idx] = k;
+                }
+                return k;
+            }
+            return KEY_TAGAFF_PREFIX + tag.ToString();
+        }
+
         /// <summary>
         /// 核心：同步亲和度。
         /// 遍历原版基因一次，计算：
@@ -42,8 +77,11 @@ namespace Code.Realm.Prototype
 
             try
             {
-                // 标签亲和（枚举到 float）
-                float[] tagAff = new float[System.Enum.GetValues(typeof(PrototypeTag)).Length];
+                // 标签亲和（枚举到 float）——复用缓冲
+                int tagCount = TagCount;
+                if (_tagAffBuf == null || _tagAffBuf.Length < tagCount) _tagAffBuf = new float[tagCount];
+                float[] tagAff = _tagAffBuf;
+                System.Array.Clear(tagAff, 0, tagCount);
 
                 var genes = GeneVanillaMapping.CollectVanillaGenes(actor);
                 foreach (string geneId in genes)
@@ -60,20 +98,22 @@ namespace Code.Realm.Prototype
                         foreach (var tag in tags)
                         {
                             int ti = (int)tag;
-                            if (ti >= 0 && ti < tagAff.Length) tagAff[ti] += weight;
+                            if (ti >= 0 && ti < tagCount) tagAff[ti] += weight;
                         }
                     }
                 }
 
                 // 写缓存（归一化：标签亲和上限 5，防止堆叠爆炸）
-                for (int i = 0; i < tagAff.Length; i++)
+                for (int i = 0; i < tagCount; i++)
                 {
-                    string tagName = ((PrototypeTag)i).ToString();
-                    data.custom_data_float[KEY_TAGAFF_PREFIX + tagName] = Mathf.Min(5f, tagAff[i]);
+                    data.custom_data_float[TagKey((PrototypeTag)i)] = Mathf.Min(5f, tagAff[i]);
                 }
 
-                DSDebug.Verbose("[GeneCultivation] GeneAffinityBridge 亲和同步完成: " + actor.getName() +
-                    " 标签亲和=" + string.Join(",", tagAff));
+                if (Code.Core.DSDebug.EnableVerboseLog)
+                {
+                    DSDebug.Verbose("[GeneCultivation] GeneAffinityBridge 亲和同步完成: " + actor.getName() +
+                        " 标签亲和=" + string.Join(",", tagAff));
+                }
             }
             catch (System.Exception dsEx)
             {
@@ -87,7 +127,7 @@ namespace Code.Realm.Prototype
             if (actor == null) return 0f;
             var data = ActorDataAccessor.GetData(actor);
             if (data == null || data.custom_data_float == null) return 0f;
-            data.custom_data_float.TryGetValue(KEY_TAGAFF_PREFIX + tag.ToString(), out float v);
+            data.custom_data_float.TryGetValue(TagKey(tag), out float v);
             return v;
         }
 
@@ -116,15 +156,32 @@ namespace Code.Realm.Prototype
                 var candidates = PrototypeRegistry.Elements;
                 if (candidates == null || candidates.Count == 0) return null;
 
+                // v0.47.9：一次读出全部标签亲和（原本每个候选调两次 GetTagAffinity，每次拼字符串）
+                int tagCount = TagCount;
+                if (_tagAffLookupBuf == null || _tagAffLookupBuf.Length < tagCount) _tagAffLookupBuf = new float[tagCount];
+                float[] aff = _tagAffLookupBuf;
+                System.Array.Clear(aff, 0, tagCount);
+                if (data.custom_data_float != null)
+                {
+                    for (int t = 0; t < tagCount; t++)
+                    {
+                        data.custom_data_float.TryGetValue(TagKey((PrototypeTag)t), out aff[t]);
+                    }
+                }
+
+                int n = candidates.Count;
+                if (_weightsBuf == null || _weightsBuf.Length < n) _weightsBuf = new float[n];
+                float[] weights = _weightsBuf;
                 float totalWeight = 0f;
-                float[] weights = new float[candidates.Count];
-                for (int i = 0; i < candidates.Count; i++)
+                for (int i = 0; i < n; i++)
                 {
                     var def = candidates[i];
-                    if (def == null) continue;
+                    if (def == null) { weights[i] = 0f; continue; }
                     float w = 1f;
-                    w += GetTagAffinity(actor, def.MainTag) * 0.5f;
-                    w += GetTagAffinity(actor, def.SubTag) * 0.25f;
+                    int mi = (int)def.MainTag;
+                    int si = (int)def.SubTag;
+                    if (mi >= 0 && mi < tagCount) w += aff[mi] * 0.5f;
+                    if (si >= 0 && si < tagCount) w += aff[si] * 0.25f;
                     // v0.26.23（用户定稿）：基因 → 超能觉醒倾向——
                     // 已拥有该超能的本质/机制原素基因，觉醒倾向显著加权（本质 ×2.2 / 机制 ×1.6，可叠乘）
                     w *= GeneAffinityWeight(actor, def);
@@ -138,7 +195,7 @@ namespace Code.Realm.Prototype
 
                 float roll = Random.value * totalWeight;
                 float acc = 0f;
-                for (int i = 0; i < candidates.Count; i++)
+                for (int i = 0; i < n; i++)
                 {
                     acc += weights[i];
                     if (roll <= acc)

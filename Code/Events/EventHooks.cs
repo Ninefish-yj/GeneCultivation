@@ -18,6 +18,9 @@ namespace Code.Events
         // 已注册死亡回调的单位ID集合（防止重复注册）
         private static readonly HashSet<long> _hookedActors = new HashSet<long>();
 
+        // v0.47.9：诊断用——已挂死亡回调的单位数
+        public static int HookedActorCount => _hookedActors.Count;
+
         // OnWorldLoaded 是否已注册（防止mod热重载时重复挂载静态事件委托，M-13修复）
         private static bool _worldLoadedHooked = false;
 

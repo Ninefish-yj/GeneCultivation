@@ -1030,8 +1030,8 @@ namespace Code.Realm
 
                 DSDebug.Verbose($"[GeneCultivation] AwakenMortal: 基因觉醒，基因觉醒成功");
 
-                // 检查基因连锁效果
-                GeneLinkageSystem.CheckAllLinkages(actor);
+                // 检查基因连锁效果（v0.47.9：用缓存版单趟计算，避免这里再分配一份连锁列表）
+                GeneLinkageSystem.RefreshLinkageCaches(actor);
 
                 DSDebug.Verbose($"[GeneCultivation] AwakenMortal: {actor.getName()}觉醒成功！");
 
@@ -1983,6 +1983,9 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
             {
                 if (actor == null || !actor.isAlive()) return;
                 if (World.world == null || !MapBox.isRenderGameplay()) return;
+                // v0.47.9：高倍速下突破/觉醒演出整体跳过（纯观感）。
+                // 觉醒在高倍速下会连续发生，每次都要构造多段图元/精灵数组，是 GC 与单帧尖刺的来源之一。
+                if (Code.Core.AnnualTickManager.IsHighSpeed) return;
 
                 Vector2 pos = actor.current_position;
 

@@ -3380,6 +3380,8 @@ namespace Code.Combat.Fx
         // 频繁重建在手机端造成 GPU native 内存风暴 → EGL_BAD_ALLOC → 闪退（历史 v0.26.88 同因）。
         // 同一形态键只生成一次，Aura/Status/贴地/命中全链路共享帧序列；上限 1024 清空重建防膨胀。
         private static readonly Dictionary<string, Sprite[]> _prototypeFrameCache = new Dictionary<string, Sprite[]>();
+        /// <summary>v0.47.9：图元帧缓存条目数（诊断用）</summary>
+        internal static int PrototypeCacheCount => _prototypeFrameCache.Count;
 
         internal static Sprite[] MakePrototypeFrames(int idHash, int mainIdx, int subIdx, int tier)
         {

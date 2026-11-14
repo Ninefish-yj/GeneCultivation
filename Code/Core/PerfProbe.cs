@@ -269,14 +269,14 @@ namespace Code.Core
                 if (World.world == null || World.world.units == null) return "  表体积  n/a\n";
                 int unitCount = World.world.units.getSimpleList() != null ? World.world.units.getSimpleList().Count : -1;
                 sb.Append("  表体积  单位数=").Append(unitCount);
-                // 字典访问暂时注释掉，先确保编译通过
-                // sb.Append("  RealmAbilities._cooldowns=").Append(Safe(() => Code.Realm.RealmAbilities._cooldowns.Count));
-                // sb.Append("  RealmAbilities._rageValues=").Append(Safe(() => Code.Realm.RealmAbilities._rageValues.Count));
-                // sb.Append("  CombatMoveDirector._cooldowns=").Append(Safe(() => Code.Combat.Moves.CombatMoveDirector._cooldowns.Count));
-                // sb.Append("  CombatFxDirector._hitCooldown=").Append(Safe(() => Code.Combat.Fx.CombatFxDirector._hitCooldown.Count));
-                // sb.Append("  CombatAuraFx._attached=").Append(Safe(() => Code.Combat.Fx.CombatAuraFx._attached.Count));
-                // sb.Append("  GeneStatBonus._applied=").Append(Safe(() => Code.Realm.Genome.GeneStatBonus._applied.Count));
-                // sb.Append("  GeneElementSynergy._cache=").Append(Safe(() => Code.Realm.Genome.GeneElementSynergy._cache.Count));
+                // v0.47.9：模组侧主要容器的条目数——用于判断 400MB 托管堆是不是本模组缓存造成的
+                sb.Append("  死亡回调=").Append(Safe(() => Code.Events.EventHooks.HookedActorCount));
+                sb.Append("  结算队列=").Append(Safe(() => Code.Core.AnnualTickManager.PendingUnitCount));
+                sb.Append("  年龄队列=").Append(Safe(() => Code.Core.AnnualTickManager.AgeQueueCount));
+                sb.Append("  粒子=").Append(Safe(() => Code.Combat.Fx.CombatFxCore.Live)).Append('+').Append(Safe(() => Code.Combat.Fx.CombatFxCore.FreeCount));
+                sb.Append("  图元缓存=").Append(Safe(() => Code.Combat.Fx.CombatFxArt.PrototypeCacheCount));
+                sb.Append("  光环环数=").Append(Safe(() => Code.Combat.Fx.RealmAuraFx.RingCount));
+                sb.Append("  基因集缓存=").Append(Safe(() => Code.Realm.Genome.GenomeEffects.EffectiveCacheCount)).Append('+').Append(Safe(() => Code.Realm.Genome.GenomeEffects.ExpressionCacheCount));
                 sb.Append('\n');
             }
             catch

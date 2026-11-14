@@ -61,6 +61,11 @@ namespace Code.Realm.Genome
             try { _exprCache.Clear(); } catch { }
         }
 
+        /// <summary>v0.47.9：诊断用——有效基因集缓存条目数</summary>
+        public static int EffectiveCacheCount => _effCache.Count;
+        /// <summary>v0.47.9：诊断用——表达层级缓存条目数</summary>
+        public static int ExpressionCacheCount => _exprCache.Count;
+
         /// <summary>
         /// 有效基因集（保序）：位点基因在前（按位点序），待挂基因（激活未入位点）按激活序补充。
         /// 待挂基因 = ds_elem_unlocked ∪ ds_gene_unlocked 合并集 − 位点集。

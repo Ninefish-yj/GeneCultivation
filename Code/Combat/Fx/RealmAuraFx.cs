@@ -428,5 +428,8 @@ namespace Code.Combat.Fx
             foreach (var kv in _rings) Release(kv.Value);
             _rings.Clear();
         }
+
+        /// <summary>v0.47.9：当前描边环数量（诊断用）</summary>
+        internal static int RingCount => _rings.Count;
     }
 }

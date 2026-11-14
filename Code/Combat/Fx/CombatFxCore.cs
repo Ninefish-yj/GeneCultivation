@@ -148,6 +148,8 @@ namespace Code.Combat.Fx
         private static bool _groundFallback;   // v0.28.70：EffectsBack 层不存在时降级到 Objects
 
         public static int Live => _live.Count;
+        /// <summary>v0.47.9：池中空闲粒子数（诊断用）</summary>
+        public static int FreeCount => _free.Count;
 
         /// <summary>原版 fx 特效帧宽归一化：把 EffectsLibrary 特效缩放到「目标世界宽」。
         /// 原版 fx 素材帧宽大（256px+），EffectsLibrary 的 prepare(scale) 是精灵缩放倍数
