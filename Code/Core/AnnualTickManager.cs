@@ -260,6 +260,10 @@ namespace Code.Core
         public static void ResetYearTracker()
         {
             _globalSettledYear = -1;
+            // v0.47.12：换世界/读档时丢弃上一份世界的年度管线（否则会在新世界继续做旧世界的步骤）
+            _annualStep = AnnualStep.None;
+            _annualStepYear = -1;
+            _annualRestartYears = 0;
             RebuildActiveList();
         }
 
@@ -360,15 +364,11 @@ namespace Code.Core
 
         private static void BeginGlobalAnnualSettlement(bool force)
         {
-            // 上一年度的活还没做完：记下"完成后补做几年"，避免步骤交错或丢年
-            if (HasPendingAnnualSteps)
-            {
-                if (_annualRestartYears < 8) _annualRestartYears++;
-                return;
-            }
-
             int year = GetWorldYear();
-            // v0.45.2 高倍速适配：>50倍速时按真实时间节流；正常速度按世界年去重
+
+            // v0.47.12：先过"这次触发到底该不该算一次结算"，再判断管线是否在忙。
+            // 否则高倍速下 updateAge 每秒几百次触发，会在管线进行期间不断把"补做年数"顶到上限，
+            // 管线一结束就连做 8 年，相当于自己给自己加活。
             if (IsHighSpeed && !force)
             {
                 float now = Time.unscaledTime;
@@ -380,6 +380,14 @@ namespace Code.Core
             {
                 if (!force && year >= 0 && _globalSettledYear == year) return;
             }
+
+            // 上一年度的活还没做完：记下"完成后补做几年"（最多补 3 年），避免步骤交错或丢年
+            if (HasPendingAnnualSteps)
+            {
+                if (_annualRestartYears < 3) _annualRestartYears++;
+                return;
+            }
+
             if (year >= 0) _globalSettledYear = year;
 
             _annualStepYear = year;
