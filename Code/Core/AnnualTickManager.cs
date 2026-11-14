@@ -684,13 +684,20 @@ namespace Code.Core
 
             if (Code.Core.GeneCultivationConfig.EnableAutoCultivation)
             {
-                // 步骤2：超能能量结算
-                EnergyTurbulenceCalculator.SettleAnnualQi(actor);
+                // 步骤2：超能能量结算（v0.47.10：细分归因，定位实测中 40ms 的慢单位）
+                long qiT0 = PerfMeter.Begin();
+                try { EnergyTurbulenceCalculator.SettleAnnualQi(actor); }
+                finally { PerfMeter.End(PerfMeter.Section.SettleQi, qiT0); }
 
-                // 步骤2.1：更新基因能量缓存（年度Tick时计算，战斗时直接读取，减轻性能负担）
-                try { GeneEnergyCalculator.CalculateAndCacheGeneEnergy(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleSingleCultivator 异常: " + dsEx.Message); }
-                // 步骤2.1.1：更新基因连锁加成缓存（年度Tick时计算，战斗时直接读取，减轻性能负担）
-                try { GeneLinkageSystem.RefreshLinkageCaches(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleSingleCultivator 异常: " + dsEx.Message); }
+                long genesT0 = PerfMeter.Begin();
+                try
+                {
+                    // 步骤2.1：更新基因能量缓存（年度Tick时计算，战斗时直接读取，减轻性能负担）
+                    try { GeneEnergyCalculator.CalculateAndCacheGeneEnergy(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleSingleCultivator 异常: " + dsEx.Message); }
+                    // 步骤2.1.1：更新基因连锁加成缓存（年度Tick时计算，战斗时直接读取，减轻性能负担）
+                    try { GeneLinkageSystem.RefreshLinkageCaches(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleSingleCultivator 异常: " + dsEx.Message); }
+                }
+                finally { PerfMeter.End(PerfMeter.Section.SettleGenes, genesT0); }
 
                 // 注：GE 攻速/射程/速度加成已改由 Actor.updateStats Postfix 应用（stats 每次重建自动带上），
                 // 不在年度结算重复调用，避免双倍叠加（GeneEnergyAttributeApplier.ApplyAttributes）
@@ -860,13 +867,17 @@ namespace Code.Core
                 Code.Realm.SuperpowerPact.SettleAnnual(actor);
 
                 // 步骤4.8：基因图谱解锁检查（检查当前境界的基因节点是否满足解锁条件）
-                SettleGeneGraph(actor);
+                long graphT0 = PerfMeter.Begin();
+                try { SettleGeneGraph(actor); }
+                finally { PerfMeter.End(PerfMeter.Section.SettleGraph, graphT0); }
             }
 
             if (Code.Core.GeneCultivationConfig.EnableAutoBreakthrough)
             {
                 // 步骤5：进阶判定
-                TryBreakthrough(actor);
+                long brkT0 = PerfMeter.Begin();
+                try { TryBreakthrough(actor); }
+                finally { PerfMeter.End(PerfMeter.Section.SettleBreak, brkT0); }
             }
 
             // 步骤6：失控惩罚应用
@@ -883,7 +894,9 @@ namespace Code.Core
             SettleStatusDurations(actor);
 
             // 步骤10：境界特色机制（每个境界独特的年度效果）
-            Realm.RealmFeatures.ApplyAnnualRealmFeatures(actor);
+            long featT0 = PerfMeter.Begin();
+            try { Realm.RealmFeatures.ApplyAnnualRealmFeatures(actor); }
+            finally { PerfMeter.End(PerfMeter.Section.SettleFeatures, featT0); }
 
             // 步骤11：年度刷新称号（组织职位/基因变化自动反映；基因称号已缓存不会变）
             try { Code.Realm.TitleSuffixManager.UpdateTitleSuffix(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleSingleCultivator 异常: " + dsEx.Message); }
@@ -1320,7 +1333,9 @@ namespace Code.Core
             // 实测「年度·凡人觉醒」峰值可达 358ms（觉醒链本身很重），不能再"每次结算把所有单位扫一遍"。
             // 单次最多花 8ms（正常速度 25ms），从上次停下的位置继续，几轮之内所有单位都会被检查到。
             float awakenStart = Time.realtimeSinceStartup;
-            float awakenBudget = IsHighSpeed ? 0.008f : 0.025f;
+            // v0.47.10：预算放宽到 12ms（原 8ms 太紧，一次觉醒链约 5~20ms，会导致觉醒数量骤降）；
+            // 12ms 仍能把最坏 358ms 的单帧卡顿压到一个数量级以内。
+            float awakenBudget = IsHighSpeed ? 0.012f : 0.03f;
             int scanned = 0;
 
             try

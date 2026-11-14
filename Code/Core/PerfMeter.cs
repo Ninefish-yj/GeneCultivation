@@ -31,6 +31,11 @@ namespace Code.Core
             FxAura,             // 常驻光环/境界描边（导演子项）
             BrainAI,            // 战斗 AI 决策（导演子项）
             Balance,            // 交手节奏/碰撞分离（导演子项）
+            SettleQi,           // 单位结算·超能能量
+            SettleGenes,        // 单位结算·基因能量 + 连锁缓存
+            SettleGraph,        // 单位结算·基因图谱解锁
+            SettleFeatures,     // 单位结算·境界被动
+            SettleBreak,        // 单位结算·突破判定
             DeathHook,          // 单位死亡回调链
             Maintenance,        // 静态字典清理 / 战斗状态清理
             RebuildActive,      // 活跃超能者列表重建（全图）
@@ -184,6 +189,11 @@ namespace Code.Core
                 case Section.FxAura: return "导演·常驻光环";
                 case Section.BrainAI: return "导演·战斗AI";
                 case Section.Balance: return "导演·交手/分离";
+                case Section.SettleQi: return "结算·超能能量";
+                case Section.SettleGenes: return "结算·基因能量/连锁";
+                case Section.SettleGraph: return "结算·基因图谱";
+                case Section.SettleFeatures: return "结算·境界被动";
+                case Section.SettleBreak: return "结算·突破判定";
                 case Section.DeathHook: return "死亡回调链";
                 case Section.Maintenance: return "定期维护清理";
                 case Section.RebuildActive: return "活跃列表重建";

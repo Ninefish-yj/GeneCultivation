@@ -337,7 +337,9 @@ namespace Code.Core
             int regenStartIdx = _regenCursor % regenTotal;
             int regenProcessed = 0;
             float regenT0 = UnityEngine.Time.realtimeSinceStartup;
-            const float RegenBudgetSec = 0.0025f;
+            // v0.47.10：预算放宽到 12ms —— 正常情况下 285 个单位一轮只要 1~3ms（日志实测），
+            // 12ms 只是兜底上限：遇到极端情况（某单位卡住/GC）才会分批，不会把回血频率拖慢几十倍。
+            const float RegenBudgetSec = 0.012f;
             for (int regenK = 0; regenK < regenTotal; regenK++)
             {
                 if (UnityEngine.Time.realtimeSinceStartup - regenT0 >= RegenBudgetSec) break;
