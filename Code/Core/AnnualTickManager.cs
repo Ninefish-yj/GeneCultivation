@@ -324,7 +324,24 @@ namespace Code.Core
         }
 
         /// <summary>是否高倍速（>50倍）。高倍速下年度结算改为真实时间节流。</summary>
-        public static bool IsHighSpeed => CurrentSpeedMultiplier > 50f;
+        /// <remarks>v0.47.15：按帧缓存。IsHighSpeed 被命中链（每次 getHit、每次粒子生成）、
+        /// 每个单位每年的结算、演出闸门调用，每秒可达数千次；而 CurrentSpeedMultiplier 里带
+        /// try/catch + 静态属性链。缓存到帧级后，热路径只剩一次 int 比较。</remarks>
+        private static int _highSpeedFrame = -1;
+        private static bool _highSpeedCached;
+
+        public static bool IsHighSpeed
+        {
+            get
+            {
+                int frame = Time.frameCount;
+                if (frame == _highSpeedFrame) return _highSpeedCached;
+                _highSpeedFrame = frame;
+                try { _highSpeedCached = CurrentSpeedMultiplier > 50f; }
+                catch { _highSpeedCached = false; }
+                return _highSpeedCached;
+            }
+        }
 
         // ============================================================
         //  v0.47.11：年度全局结算「分帧管线」

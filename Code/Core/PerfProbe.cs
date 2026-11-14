@@ -234,10 +234,49 @@ namespace Code.Core
                 sb.Append("  档位=").Append(PerfGovernor.Current.ToString())
                   .Append("  帧时=").Append(PerfGovernor.FrameMs.ToString("F1", CultureInfo.InvariantCulture)).Append("ms");
                 sb.Append(AnnualTickManager.HasPendingAnnualSteps ? "  年度管线=进行中" : "  年度管线=空闲");
+                sb.Append("  突破队列=").Append(Safe(() => AnnualTickManager.PendingBreakthroughCount));
                 sb.Append('\n');
+
+                // v0.47.15：Top3 汇总——一行直接给出本窗口最贵的三个子系统，不用再自己扫全表
+                sb.Append("  最贵 · ").Append(BuildTopSections()).Append('\n');
             }
             catch { }
             return sb.ToString();
+        }
+
+        /// <summary>v0.47.15：本窗口最贵的三个子系统（一行摘要）</summary>
+        private static string BuildTopSections()
+        {
+            try
+            {
+                int n = (int)PerfMeter.Section.Count;
+                int best1 = -1, best2 = -1, best3 = -1;
+                for (int i = 0; i < n; i++)
+                {
+                    double v = PerfMeter.GetPeakMs((PerfMeter.Section)i);
+                    if (v <= 0.0) continue;
+                    double v1 = best1 >= 0 ? PerfMeter.GetPeakMs((PerfMeter.Section)best1) : -1.0;
+                    double v2 = best2 >= 0 ? PerfMeter.GetPeakMs((PerfMeter.Section)best2) : -1.0;
+                    double v3 = best3 >= 0 ? PerfMeter.GetPeakMs((PerfMeter.Section)best3) : -1.0;
+                    if (v > v1) { best3 = best2; best2 = best1; best1 = i; }
+                    else if (v > v2) { best3 = best2; best2 = i; }
+                    else if (v > v3) { best3 = i; }
+                }
+                if (best1 < 0) return "无";
+                StringBuilder sb = new StringBuilder(96);
+                AppendTop(sb, best1);
+                if (best2 >= 0) { sb.Append("  |  "); AppendTop(sb, best2); }
+                if (best3 >= 0) { sb.Append("  |  "); AppendTop(sb, best3); }
+                return sb.ToString();
+            }
+            catch { return "无"; }
+        }
+
+        private static void AppendTop(StringBuilder sb, int index)
+        {
+            PerfMeter.Section s = (PerfMeter.Section)index;
+            sb.Append(PerfMeter.NameOf(s)).Append(' ')
+              .Append(PerfMeter.GetPeakMs(s).ToString("F1", CultureInfo.InvariantCulture)).Append("ms");
         }
 
         private static int SafeUnitCount()
