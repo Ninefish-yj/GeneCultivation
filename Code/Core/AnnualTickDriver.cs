@@ -214,6 +214,14 @@ namespace Code.Core
             // ====== S级：年度结算分帧管线（v0.47.11：一年 7 步，每帧做一步，单帧几毫秒） ======
             try { AnnualTickManager.DrainAnnualSteps(4f); } catch (Exception) { }
 
+            // ====== S级：突破判定队列（v0.47.13：每帧最多 2 个，单个突破链约 12ms 不再撑爆一帧） ======
+            try
+            {
+                if (AnnualTickManager.PendingBreakthroughCount > 0)
+                    AnnualTickManager.DrainBreakthroughQueue(4f, 2);
+            }
+            catch (Exception) { }
+
             // ====== A级：重要，每2帧跑一次 ======
             if (Time.realtimeSinceStartup >= _nextLevelA)
             {

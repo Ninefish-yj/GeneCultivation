@@ -264,6 +264,8 @@ namespace Code.Core
             _annualStep = AnnualStep.None;
             _annualStepYear = -1;
             _annualRestartYears = 0;
+            _pendingBreakthrough.Clear();
+            _pendingBreakthroughSet.Clear();
             RebuildActiveList();
         }
 
@@ -994,10 +996,9 @@ namespace Code.Core
 
             if (Code.Core.GeneCultivationConfig.EnableAutoBreakthrough)
             {
-                // 步骤5：进阶判定
-                long brkT0 = PerfMeter.Begin();
-                try { TryBreakthrough(actor); }
-                finally { PerfMeter.End(PerfMeter.Section.SettleBreak, brkT0); }
+                // 步骤5：进阶判定（v0.47.13：只入队——实测单次突破链 12ms，
+                // 由驱动每帧做 1~2 个，避免它把某一帧的单位结算撑到 30ms）
+                QueueBreakthrough(actor);
             }
 
             // 步骤6：失控惩罚应用
@@ -1379,6 +1380,50 @@ namespace Code.Core
         // ============================================================
         //  进阶判定
         // ============================================================
+
+        // ============================================================
+        //  v0.47.13：突破判定队列
+        //  实测「结算·突破判定」单次 12ms、峰值窗口 32ms——它内部是完整的突破链
+        //  （名额检查/挑战、SetRealmTier 特性、通知、历史、演出）。
+        //  改为单位结算只入队，由 AnnualTickDriver 每帧做 1~2 个，单个突破不再撑爆一帧。
+        // ============================================================
+        private static readonly Queue<Actor> _pendingBreakthrough = new Queue<Actor>();
+        private static readonly HashSet<Actor> _pendingBreakthroughSet = new HashSet<Actor>();
+        public static int PendingBreakthroughCount => _pendingBreakthrough.Count;
+
+        private static void QueueBreakthrough(Actor actor)
+        {
+            if (actor == null) return;
+            if (!_pendingBreakthroughSet.Add(actor)) return;
+            if (_pendingBreakthrough.Count >= 4096)
+            {
+                _pendingBreakthrough.Clear();
+                _pendingBreakthroughSet.Clear();
+                return;
+            }
+            _pendingBreakthrough.Enqueue(actor);
+        }
+
+        /// <summary>每帧消费突破队列（默认最多 2 个，每个单独计时）</summary>
+        public static void DrainBreakthroughQueue(float pMsBudget, int pMaxItems = 2)
+        {
+            if (_pendingBreakthrough.Count == 0) return;
+            float start = Time.realtimeSinceStartup;
+            float budgetSec = Mathf.Max(1f, pMsBudget) * 0.001f;
+            int done = 0;
+            while (_pendingBreakthrough.Count > 0 && done < pMaxItems)
+            {
+                if (done > 0 && Time.realtimeSinceStartup - start >= budgetSec) break;
+                Actor actor = _pendingBreakthrough.Dequeue();
+                _pendingBreakthroughSet.Remove(actor);
+                done++;
+                if (actor == null || !actor.isAlive()) continue;
+                long t0 = PerfMeter.Begin();
+                try { TryBreakthrough(actor); }
+                catch (Exception e) { DSDebug.Verbose("[GeneCultivation] 突破队列处理异常: " + e.Message); }
+                finally { PerfMeter.End(PerfMeter.Section.SettleBreak, t0); }
+            }
+        }
 
         private static void TryBreakthrough(Actor actor)
         {

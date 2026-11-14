@@ -879,6 +879,8 @@ namespace Code.Combat.Fx
             try
             {
                 if (actor == null || newTier < 1) return;
+                // v0.47.13：高倍速下跳过突破仪式（纯观感；突破链本身已由队列限流）
+                if (Code.Core.AnnualTickManager.IsHighSpeed) return;
                 int t = Mathf.Clamp(newTier, 1, 13);
                 Vector2 pos = AnchorOf(actor, actor.current_position) + new Vector2(0f, 0.17f);
                 Color c = TierColor(t);
