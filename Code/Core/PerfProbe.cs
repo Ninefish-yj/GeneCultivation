@@ -12,6 +12,7 @@
 // 默认关，调试用（GeneCultivationConfig.EnablePerfProbe 控制）
 // ============================================================
 
+/*
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -228,14 +229,6 @@ namespace Code.Core
                 if (World.world == null || World.world.units == null) return "  表体积  n/a\n";
                 int unitCount = World.world.units.getSimpleList() != null ? World.world.units.getSimpleList().Count : -1;
                 sb.Append("  表体积  单位数=").Append(unitCount);
-                // 字典访问暂时注释掉，先确保编译通过
-                // sb.Append("  RealmAbilities._cooldowns=").Append(Safe(() => Code.Realm.RealmAbilities._cooldowns.Count));
-                // sb.Append("  RealmAbilities._rageValues=").Append(Safe(() => Code.Realm.RealmAbilities._rageValues.Count));
-                // sb.Append("  CombatMoveDirector._cooldowns=").Append(Safe(() => Code.Combat.Moves.CombatMoveDirector._cooldowns.Count));
-                // sb.Append("  CombatFxDirector._hitCooldown=").Append(Safe(() => Code.Combat.Fx.CombatFxDirector._hitCooldown.Count));
-                // sb.Append("  CombatAuraFx._attached=").Append(Safe(() => Code.Combat.Fx.CombatAuraFx._attached.Count));
-                // sb.Append("  GeneStatBonus._applied=").Append(Safe(() => Code.Realm.Genome.GeneStatBonus._applied.Count));
-                // sb.Append("  GeneElementSynergy._cache=").Append(Safe(() => Code.Realm.Genome.GeneElementSynergy._cache.Count));
                 sb.Append('\n');
             }
             catch
@@ -361,3 +354,4 @@ namespace Code.Core
         }
     }
 }
+*/

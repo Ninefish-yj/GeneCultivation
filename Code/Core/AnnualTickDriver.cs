@@ -129,12 +129,13 @@ namespace Code.Core
             try { PerfGovernor.Tick(); } catch (Exception) { }
 
             // v0.46.2：轻量性能探针（默认关，调试用）
-            try
-            {
-                if (GeneCultivationConfig.EnablePerfProbe)
-                    PerfProbe.Tick();
-            }
-            catch (Exception) { }
+            // 暂时注释掉，排查编译错误
+            // try
+            // {
+            //     if (GeneCultivationConfig.EnablePerfProbe)
+            //         PerfProbe.Tick();
+            // }
+            // catch (Exception) { }
 
             // v0.41.1：定期清理死单位战斗状态记录（防内存泄漏）
             PruneCombatStates();
