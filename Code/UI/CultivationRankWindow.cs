@@ -332,9 +332,15 @@ namespace Code.UI
             Color tierColor = DSUITheme.GetTierColor(realmTier);
             bool top3 = rank <= 3;
 
-            // 自适应：行高跟着字号走，窗口矮的时候行高自动缩小
-            float rowH = top3 ? (_fontSize * 5.5f) : (_fontSize * 3.8f);
-            float padL = 10f, padR = 10f;
+            // v0.46.10：自适应行高——根据字体大小动态计算，避免文字重叠
+            float nameH = _fontSize + 8f;           // 第一行文字高度
+            float subH = _fontSize - 2f + 6f;       // 第二行文字高度
+            float padTop = 6f;
+            float padBottom = 8f;                    // 给底部进度条留位
+            float rowH = top3
+                ? (padTop + nameH + 6f + subH + padBottom)   // 前三行更高
+                : (padTop + nameH + 4f + subH + padBottom);  // 普通行紧凑一点
+
             Rect rowRect = GUILayoutUtility.GetRect(rowW, rowH, GUILayout.Width(rowW), GUILayout.Height(rowH));
 
             // 圆角卡片：外描边层 + 内底色层（前三名次专属配色描边，普通行深灰底细描边）
@@ -355,8 +361,8 @@ namespace Code.UI
             DrawRoundRect(rowRect, top3 ? 10f : 7f, fill, border, top3 ? 2f : 1f);
 
             // ===== 第一行：名次徽章/单位头像 + 名字（第1名戴皇冠）+ 右侧数值徽章 =====
-            float badgeSize = top3 ? 42f : 26f;
-            float y1 = rowRect.y + (top3 ? 6f : 5f);
+            float badgeSize = top3 ? (nameH + 4f) : (nameH - 2f);
+            float y1 = rowRect.y + padTop;
             Rect badgeRect = new Rect(rowRect.x + padL, y1, badgeSize, badgeSize);
             DrawRankBadge(badgeRect, rank, top3, actor);
 
@@ -374,15 +380,14 @@ namespace Code.UI
             }
             GUIStyle nameStyle = DSGUIStylePool.Label(top3 ? _fontSize + 1 : _fontSize, FontStyle.Bold);
             GUI.color = selected ? DSUITheme.AccentGold : (top3 ? new Color(1f, 0.97f, 0.88f, 1f) : DSUITheme.BodyText);
-            // v0.45.9：名字标签高度跟随字体大小，不然字体大了会被截断
-            GUI.Label(new Rect(textX, y1 - 2f, textW, _fontSize + 6f), actor.getName(), nameStyle);
+            GUI.Label(new Rect(textX, y1, textW, nameH), actor.getName(), nameStyle);
             GUI.color = Color.white;
 
             // 第 1 名：名字右上方皇冠装饰（参考图前三专属头饰）
             if (rank == 1 && CrownTexture != null)
             {
                 GUI.color = new Color(1f, 0.85f, 0.25f, 1f);
-                GUI.DrawTexture(new Rect(textX + 4f, y1 - 15f, 28f, 22f), CrownTexture);
+                GUI.DrawTexture(new Rect(textX + 4f, y1 - 12f, 28f, 22f), CrownTexture);
                 GUI.color = Color.white;
             }
 
@@ -396,8 +401,7 @@ namespace Code.UI
             GUIStyle ms = DSGUIStylePool.Label(_fontSize - 1, FontStyle.Bold, true, TextAnchor.MiddleCenter);
             Vector2 msSize = ms.CalcSize(new GUIContent(metricText));
             float badgeW = Mathf.Max(metricW * 0.72f, msSize.x + 18f);
-            // v0.45.9：徽章高度跟随字体大小，不然字体大了徽章还是固定大小会被截断
-            float badgeH = top3 ? (_fontSize + 14f) : (_fontSize + 10f);
+            float badgeH = nameH;
             Rect metricRect = new Rect(rowRect.xMax - padR - badgeW, y1 + (badgeSize - badgeH) / 2f, badgeW, badgeH);
             Color metricFill = _sortMode == 2
                 ? (turbulence >= 70f ? new Color(0.72f, 0.24f, 0.22f, 0.88f)
@@ -415,13 +419,13 @@ namespace Code.UI
             GUI.color = Color.white;
 
             // ===== 第二行：境界色条 + 境界名 + 能量/失控次信息 =====
-            float y2 = rowRect.y + (top3 ? 45f : 30f);   // v0.27.54 给底部进度条留位
+            float y2 = y1 + nameH + (top3 ? 6f : 4f);
             GUI.color = tierColor;
-            GUI.DrawTexture(new Rect(rowRect.x + padL + 2f, y2 + 3f, top3 ? 8f : 6f, top3 ? 10f : 8f), Texture2D.whiteTexture);
+            GUI.DrawTexture(new Rect(rowRect.x + padL + 2f, y2 + 2f, top3 ? 8f : 6f, subH - 4f), Texture2D.whiteTexture);
             GUI.color = Color.white;
             GUIStyle tierStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Normal);
             GUI.color = tierColor;
-            GUI.Label(new Rect(rowRect.x + padL + 16f, y2, rowW * 0.40f, 16f), UILocalization.GetTierName(realmTier), tierStyle);
+            GUI.Label(new Rect(rowRect.x + padL + 16f, y2, rowW * 0.40f, subH), UILocalization.GetTierName(realmTier), tierStyle);
             GUI.color = Color.white;
 
             // v0.27.54 风云融合：第二行副信息改为"状态胶囊"（风云排行榜趋势胶囊同款形态：圆角小底+白字）
@@ -434,7 +438,7 @@ namespace Code.UI
             {
                 GUIStyle subStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Bold, true, TextAnchor.MiddleCenter);
                 Vector2 subSize = subStyle.CalcSize(new GUIContent(sub));
-                float capH = 16f;
+                float capH = subH;
                 Rect capRect = new Rect(rowRect.xMax - padR - subSize.x - 12f, y2, subSize.x + 12f, capH);
                 Color capFill = _sortMode == 2
                     ? (turbulence >= 70f ? new Color(0.72f, 0.24f, 0.22f, 0.92f)

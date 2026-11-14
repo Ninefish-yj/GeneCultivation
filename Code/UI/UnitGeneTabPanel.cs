@@ -250,8 +250,8 @@ namespace Code.UI
                 // 布局重算覆盖）；追加 content.anchoredPosition 直接归零兜底。
                 try
                 {
-                    // v0.25.75：清掉可能残留的自绘行（此前某次挂载失败时画过），只留占位元素
-                    ClearFallbackChildren();
+                    // 直接把B路清了，不留残留
+                    ClearChildren();
                     _scrollRef?.resetScroll();
                     var sc = _scrollRef != null ? _scrollRef.transform_content as RectTransform : null;
                     if (sc != null) sc.anchoredPosition = Vector2.zero;
@@ -260,100 +260,9 @@ namespace Code.UI
                 return;
             }
 
+            // A路不成功的话，也不走B路，直接什么都不显示
             ClearChildren();
-
-            int tier = CultivationData.GetRealmTier(actor);
-            float energy = CultivationData.GetEnergy(actor);
-            float turb = CultivationData.GetTurbulence(actor);
-            float mastery = CultivationData.GetMastery(actor);
-
-            // 标题
-            MakeText("title", en ? "GENE PANEL" : UILocalization.Get("unit_gene_tab_title"),
-                UnitGeneTabLayout.TitleFont, FontStyle.Bold, UnitGeneTabLayout.TitleColor, TextAnchor.MiddleCenter);
-
-            // 状态行
-            string tierName = UnitWindowIntegration.GetTierName(tier);
-            MakeText("status", string.Format("{0} {1} · {2} {3:F0} · {4} {5:F1}/100",
-                en ? "Realm" : UILocalization.Get("unit_realm"), tierName,
-                en ? "Energy" : UILocalization.Get("unit_qi"), energy,
-                en ? "Turb" : UILocalization.Get("unit_turbulence"), turb),
-                UnitGeneTabLayout.BodyFont, FontStyle.Normal, UnitGeneTabLayout.BodyColor, TextAnchor.MiddleLeft);
-
-            if (tier > 0 && tier < 13)
-            {
-                MakeText("mastery", string.Format("{0} {1:F0}/100",
-                    en ? "Mastery" : UILocalization.Get("unit_mastery"), mastery),
-                    UnitGeneTabLayout.BodyFont, FontStyle.Normal, UnitGeneTabLayout.MasteryColor, TextAnchor.MiddleLeft);
-            }
-
-            MakeDivider(UnitGeneTabLayout.DividerHeight);
-
-            MakeDivider(UnitGeneTabLayout.DividerHeight);
-
-            // 基因属性加成总览
-            MakeText("boost_head", en ? "GENE BOOST SUMMARY (live)" : UILocalization.Get("boost_title"),
-                UnitGeneTabLayout.HeadFont, FontStyle.Bold, UnitGeneTabLayout.TitleColor, TextAnchor.MiddleLeft);
-
-            // v0.26.25（用户定稿）：删掉「暂无生效的基因加成（先觉醒修炼）」空态，
-            // 改为**常驻**题记三行——无论有没有数值加成，这一段永远在
-            MakeParagraph("gene_epigraph", UILocalization.Get("gene_epigraph"),
-                UnitGeneTabLayout.HintFont, FontStyle.Italic, UnitGeneTabLayout.DescColor, 3);
-
-            var boosts = GeneBoostSummary.Summarize(actor);
-            if (boosts.Count > 0)
-            {
-                int show = Mathf.Min(UnitGeneTabLayout.BoostMaxRows, boosts.Count);
-                for (int i = 0; i < show; i++)
-                {
-                    MakeBoostRow("boost_" + i, boosts[i].Label, boosts[i].Value);
-                }
-                if (boosts.Count > show)
-                {
-                    MakeText("boost_more", "+" + (boosts.Count - show) + (en ? " more" : UILocalization.Get("boost_more")),
-                        UnitGeneTabLayout.HintFont, FontStyle.Normal, UnitGeneTabLayout.HintAltColor, TextAnchor.MiddleLeft);
-                }
-            }
-
-            MakeDivider(UnitGeneTabLayout.DividerHeight);
-
-            // 原版基因来源
-            var contributions = GeneContributionCollector.Collect(actor);
-            if (contributions != null && contributions.Count > 0)
-            {
-                MakeText("src_head", en ? "VANILLA GENE SOURCES" : UILocalization.Get("proto_sources_line"),
-                    UnitGeneTabLayout.HeadFont, FontStyle.Bold, UnitGeneTabLayout.SourceHeadColor, TextAnchor.MiddleLeft);
-                int showSrc = Mathf.Min(UnitGeneTabLayout.SourceMaxRows, contributions.Count);
-                for (int i = 0; i < showSrc; i++)
-                {
-                    var c = contributions[i];
-                    string tagText = "";
-                    if (c.Tags != null && c.Tags.Count > 0)
-                    {
-                        var names = new List<string>();
-                        foreach (var t in c.Tags) names.Add(t.ToString());
-                        tagText = " [" + string.Join("/", names.ToArray()) + "]";
-                    }
-                    MakeText("src_" + i, c.GeneId + "  Lv" + c.Level + "  +" + c.Weight.ToString("F1") + tagText,
-                        UnitGeneTabLayout.BodyFont, FontStyle.Normal, UnitGeneTabLayout.SourceColor, TextAnchor.MiddleLeft);
-                }
-                if (contributions.Count > showSrc)
-                {
-                    MakeText("src_more", "+" + (contributions.Count - showSrc) + (en ? " more" : UILocalization.Get("bridge_more")),
-                        UnitGeneTabLayout.HintFont, FontStyle.Normal, UnitGeneTabLayout.HintAltColor, TextAnchor.MiddleLeft);
-                }
-            }
-
-            MakeDivider(UnitGeneTabLayout.DividerHeight + 2f);
-
-            // v0.25.29：基因图谱按钮移除（用户否决）；超能树保留
-            // v0.26.90：超能树入口按钮加图标（iconGeneGraph，基因图谱删除后复用该图）
-            Actor bound = actor;
-            Sprite protoIcon = null;
-            try { protoIcon = GeneIconCache.GetUiIcon("ui/iconGeneGraph"); } catch { }
-            MakeButton("btn_proto", en ? "Open Ability Tree" : UILocalization.Get("unit_prototype"), () =>
-            {
-                if (bound != null && bound.isAlive()) PrototypeWindow.Show(bound);
-            }, protoIcon);
+            return;
         }
 
         private static void ClearChildren()
