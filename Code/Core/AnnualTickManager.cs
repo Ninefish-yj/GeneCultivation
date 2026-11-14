@@ -306,7 +306,7 @@ namespace Code.Core
                 // 这样可以减少单次结算的工作量，避免队列积压
                 if (IsHighSpeed && snapshot.Count > 100)
                 {
-                    int year = GetWorldYear();
+                    // v0.46.13：原写法在此处重新声明 int year，与上方 258 行的 year 冲突（CS0136），改为复用外层 year
                     int group = year % 2; // 0=第一组，1=第二组
                     var filtered = new List<long>(snapshot.Count / 2 + 1);
                     for (int i = 0; i < snapshot.Count; i++)
