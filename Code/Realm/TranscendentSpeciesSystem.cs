@@ -604,7 +604,19 @@ namespace Code.Realm
     {
         static bool Prefix(Actor __instance)
         {
-            return !TranscendentSpeciesSystem.IsMutationImmune(__instance);
+            // v0.46.12：孩子刚出生时data可能还没完全初始化，先做保护，避免Dictionary2数组越界
+            try
+            {
+                if (__instance == null) return true;
+                // 检查data是否已初始化，避免刚出生时访问导致越界
+                if (__instance.data == null) return true;
+                return !TranscendentSpeciesSystem.IsMutationImmune(__instance);
+            }
+            catch (System.Exception)
+            {
+                // 出异常就放行，不拦截原版逻辑
+                return true;
+            }
         }
     }
 
