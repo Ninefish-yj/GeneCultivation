@@ -76,7 +76,7 @@ namespace Code.Combat.Fx
                     float step = Mathf.Min(dt * fxStride, 0.2f);
                     long fxT0 = Code.Core.PerfMeter.Begin();
                     try { CombatFxCore.Update(step, CombatFxCinema.Dt * fxStride); }
-                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] core: " + e.Message); }
+                    catch (System.Exception e) { Code.Core.Safe.Report("CombatFx.core", e); }
                     finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxCore, fxT0); }
                 }
 
@@ -91,7 +91,7 @@ namespace Code.Combat.Fx
                     try
                     {
                         try { CombatFxDirector.Tick(); }
-                        catch (System.Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] tick: " + e.Message); }
+                        catch (System.Exception e) { Code.Core.Safe.Report("CombatFx.tick", e); }
                         // v0.28.93：碰撞分离 / 交手节奏 / 常驻法阵自愈，都挂在这里驱动（此前调用链缺失）
                         long balT0 = Code.Core.PerfMeter.Begin();
                         try
@@ -133,7 +133,7 @@ namespace Code.Combat.Fx
             }
             catch (Exception e)
             {
-                Code.Core.DSDebug.Verbose("[CombatFx] frame: " + e.Message);
+                Code.Core.Safe.Report("CombatFx.frame", e);
             }
         }
     }

@@ -16,26 +16,26 @@ namespace Code.Data
     /// </summary>
     public static class CultivationData
     {
-        // ===== 数据键常量（C#常量名已现代化，custom_data key字符串保持不变以兼容存档迁移）=====
-        private const string K_ENERGY = "ds_qi";              // 超能能量（原"灵气"，key不变）
-        private const string K_TURB = "ds_turb";
-        private const string K_TIER = "ds_tier";
-        private const string K_ANCHOR_MIND = "ds_anchor";     // 道心锚点心神锚点（key不变）
-        private const string K_DOMAIN = "ds_domain";
-        private const string K_SANCTUARY_ACTIVE = "ds_sanctuary";  // 圣域激活状态（key不变）
-        private const string K_IN_DIVINE_REALM = "ds_in_divine";    // 神域中（key不变）
-        private const string K_PERMANENTLY_FALLEN = "ds_fallen";    // 永久堕落（key不变）
-        private const string K_ENLIGHTENMENT_EXP = "ds_enlight";     // 深度觉醒经验（原"悟道经验"，key不变）
-        private const string K_ENLIGHT_DURATION = "ds_enlight_dur"; // 深度觉醒状态持续时间（年）
-        private const string K_LAST_YEAR = "ds_last_year";
-        private const string K_COOLDOWN_PREFIX = "ds_cd_";
-        private const string K_MASTERY = "ds_mastery"; // 能力掌控度 0~100（替代印记系统，符合现代超能体系）
-        private const string K_PACT_CONTROL = "ds_pact_control"; // 超能控制力 0~∞（v0.25.86 《超能协定》门禁口径，不封顶）
-        private const string K_GENE_ENERGY_CACHE = "ds_ge_cache"; // 基因能量缓存（年度Tick时计算，战斗时直接读取，减轻性能负担）
-        private const string K_LINKAGE_DAMAGE = "ds_link_dmg";   // 基因连锁伤害加成缓存（年度Tick时计算）
-        private const string K_LINKAGE_DEFENSE = "ds_link_def";  // 基因连锁防御加成缓存
-        private const string K_LINKAGE_HEALTH = "ds_link_hp";    // 基因连锁生命加成缓存
-        private const string K_LINKAGE_SKILL = "ds_link_skill";  // v0.47.0：基因连锁技能伤害缓存（原来每次施法现算全连锁）
+        // ===== 数据键常量（v0.47.17：字符串集中到 Code.Core.Persistence.SaveKeys，此处仅作别名）=====
+        private const string K_ENERGY = Code.Core.Persistence.SaveKeys.Energy;
+        private const string K_TURB = Code.Core.Persistence.SaveKeys.Turbulence;
+        private const string K_TIER = Code.Core.Persistence.SaveKeys.Tier;
+        private const string K_ANCHOR_MIND = Code.Core.Persistence.SaveKeys.AnchorMind;
+        private const string K_DOMAIN = Code.Core.Persistence.SaveKeys.Domain;
+        private const string K_SANCTUARY_ACTIVE = Code.Core.Persistence.SaveKeys.SanctuaryActive;
+        private const string K_IN_DIVINE_REALM = Code.Core.Persistence.SaveKeys.InDivineRealm;
+        private const string K_PERMANENTLY_FALLEN = Code.Core.Persistence.SaveKeys.PermanentlyFallen;
+        private const string K_ENLIGHTENMENT_EXP = Code.Core.Persistence.SaveKeys.EnlightenmentExp;
+        private const string K_ENLIGHT_DURATION = Code.Core.Persistence.SaveKeys.EnlightenmentDuration;
+        private const string K_LAST_YEAR = Code.Core.Persistence.SaveKeys.LastYear;
+        private const string K_COOLDOWN_PREFIX = Code.Core.Persistence.SaveKeys.CooldownPrefix;
+        private const string K_MASTERY = Code.Core.Persistence.SaveKeys.Mastery;
+        private const string K_PACT_CONTROL = Code.Core.Persistence.SaveKeys.PactControl;
+        private const string K_GENE_ENERGY_CACHE = Code.Core.Persistence.SaveKeys.GeneEnergyCache;
+        private const string K_LINKAGE_DAMAGE = Code.Core.Persistence.SaveKeys.LinkageDamage;
+        private const string K_LINKAGE_DEFENSE = Code.Core.Persistence.SaveKeys.LinkageDefense;
+        private const string K_LINKAGE_HEALTH = Code.Core.Persistence.SaveKeys.LinkageHealth;
+        private const string K_LINKAGE_SKILL = Code.Core.Persistence.SaveKeys.LinkageSkill;
 
         // ============================================================
         //  基础数值读写
@@ -98,6 +98,9 @@ namespace Code.Data
                 }
             }
             catch { }
+
+            // v0.47.17：存档 schema 版本戳（0→1 为纯标记，不改变任何既有数据）
+            try { Code.Core.Persistence.SaveSchema.Migrate(data); } catch { }
         }
 
         /// <summary>性能优化：一次反射获取ActorData（基础读写统一入口，替代重复GetData）</summary>
