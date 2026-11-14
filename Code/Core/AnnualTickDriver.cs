@@ -176,6 +176,22 @@ namespace Code.Core
             try { Code.Realm.DSSkillEffectManager.UpdateScheduledStops(Time.deltaTime); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] Anonymous 异常: " + dsEx.Message); }
             try { Code.Combat.VirtualWeaponSystem.UpdateDelayedEffects(Time.deltaTime); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] Anonymous 异常: " + dsEx.Message); }
 
+            // ====== S级：单位年度结算消费（v0.47.0 改为每帧小额预算） ======
+            // 原来只在 B 级（高倍速被拉长到 2 秒）消费一次，生产速度 ≥ 消费速度 → 队列必满 20000 → 整批清空。
+            // 改为每帧按帧预算的一小部分消费（正常 0.25~1.5ms），高倍速下也能持续追平，且单单位超时立刻收手。
+            try
+            {
+                int pending = AnnualTickManager.PendingUnitCount;
+                if (pending > 0)
+                {
+                    float settleBudgetMs = PerfGovernor.ProcessBudgetMs * 0.5f;
+                    if (pending > 600) settleBudgetMs *= 1.5f;
+                    if (pending > 2000) settleBudgetMs *= 2f;
+                    AnnualTickManager.FlushUnitSettlement(settleBudgetMs);
+                }
+            }
+            catch (Exception) { }
+
             // ====== A级：重要，每2帧跑一次 ======
             if (Time.realtimeSinceStartup >= _nextLevelA)
             {
@@ -219,19 +235,7 @@ namespace Code.Core
                 // v0.27.4：造陆按秒静默处理（低阶/干燥地面直接跳过）
                 try { RealmAbilities.TickLandReshape(); } catch (Exception) { }
 
-                // v0.26.111：年度单位结算分帧消费（预算由 PerfGovernor 给，1000+ 单位不再卡一帧）
-                try
-                {
-                    if (AnnualTickManager.HasPendingUnitWork)
-                    {
-                        float msBudget = PerfGovernor.ProcessBudgetMs;
-                        int pending = AnnualTickManager.PendingUnitCount;
-                        if (pending > 600) msBudget *= 2f;
-                        if (pending > 2000) msBudget *= 2f;
-                        AnnualTickManager.FlushUnitSettlement(msBudget);
-                    }
-                }
-                catch (Exception) { }
+                // v0.47.0：单位结算消费已上移到 S 级每帧执行（见上），这里不再重复消费。
             }
 
             // ====== C级：可选，每1秒跑一次（高倍速时每4秒） ======

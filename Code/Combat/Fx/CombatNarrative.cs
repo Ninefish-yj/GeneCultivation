@@ -197,11 +197,22 @@ namespace Code.Combat.Fx
 
         // ------------------------------------------------------ 清理 --
 
+        // v0.47.0：清理改为时间节流 + 复用缓冲。
+        // 原来 _cd.Count>16 时**每次命中**都 new List<Actor>(_cd.Keys) 并全字典遍历，
+        // 混战时几乎每击一次（高倍速下按命中数放大）。
+        private static readonly List<Actor> _cleanupBuf = new List<Actor>(32);
+        private static float _lastCleanup = -999f;
+
         private static void Cleanup(float now)
         {
             if (_cd.Count <= 16) return;
-            foreach (var k in new List<Actor>(_cd.Keys))
-                if (k == null || !k.isAlive() || now > _cd[k] + 60f) _cd.Remove(k);
+            if (now - _lastCleanup < 5f) return;
+            _lastCleanup = now;
+            _cleanupBuf.Clear();
+            foreach (var k in _cd.Keys)
+                if (k == null || !k.isAlive() || now > _cd[k] + 60f) _cleanupBuf.Add(k);
+            for (int i = 0; i < _cleanupBuf.Count; i++) _cd.Remove(_cleanupBuf[i]);
+            _cleanupBuf.Clear();
         }
 
         private static void Log(System.Exception e)

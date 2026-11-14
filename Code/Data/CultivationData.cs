@@ -232,6 +232,7 @@ namespace Code.Data
                 if (data.custom_data_int == null) return;
                 int clamped = Mathf.Clamp(value, 0, 13);
                 data.custom_data_int[K_TIER] = clamped;
+                try { Code.Realm.HighTierFlight.SyncActor(actor, clamped); } catch { }
                 try { Code.Realm.TitleSuffixManager.StoreRealmLabel(actor, clamped); } catch (Exception) { }
             }
             catch (Exception) { }
@@ -337,6 +338,14 @@ namespace Code.Data
                 try { Code.Realm.RealmFeatures.ApplyRealmFeaturesForTier(actor, clamped); } 
                 catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SetRealmTier 阶位特性异常: " + dsEx.Message); }
             }
+
+            // v0.47.0：同步高阶位登记表（飞行/环境免疫热路径靠它做 O(1) 判定，不再每次查 tier 字典）
+            try
+            {
+                int finalTier = data.custom_data_int.TryGetValue(K_TIER, out int fin) ? fin : 0;
+                Code.Realm.HighTierFlight.SyncActor(actor, finalTier);
+            }
+            catch { }
         }
         /// <summary>
         /// v0.26.71：**静默**写入境界——只改数据，不触发任何突破链。
@@ -356,6 +365,7 @@ namespace Code.Data
                 if (data.custom_data_int == null) return;
                 int clamped = Mathf.Clamp(tier, 0, 13);
                 data.custom_data_int[K_TIER] = clamped;
+                try { Code.Realm.HighTierFlight.SyncActor(actor, clamped); } catch { }
                 if (clamped >= 1) SetAwakened(actor, true);
                 try { Code.Realm.TitleSuffixManager.UpdateTitleSuffix(actor); } catch (Exception) { }
                 try { Code.Realm.RealmJudge.MarkTierCacheDirty(); } catch (Exception) { }
@@ -465,7 +475,38 @@ namespace Code.Data
         /// </summary>
         public static bool IsGeneUnlocked(Actor actor, string geneId)
         {
-            return GetUnlockedGenes(actor).Contains(geneId);
+            if (string.IsNullOrEmpty(geneId)) return false;
+            HashSet<string> set = GeneSetOf(actor);
+            return set != null && set.Contains(geneId);
+        }
+
+        // v0.47.0：已解锁基因的集合缓存（按存储串为键，串一变自动失效，不需要显式 invalidate）。
+        // 原来 IsGeneUnlocked → GetUnlockedGenes() → Split(',') + new List，在 SettleGeneGraph 的
+        // 节点循环里被调用 O(节点数) 次/单位/年，是结算里最重的一类小分配。
+        private static readonly Dictionary<string, HashSet<string>> _geneSetCache = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        private const int GeneSetCacheMax = 1024;
+
+        private static HashSet<string> GeneSetOf(Actor actor)
+        {
+            var data = ActorDataAccessor.GetData(actor);
+            if (data == null || data.custom_data_string == null) return null;
+            string val;
+            if (!data.custom_data_string.TryGetValue(K_GENE_UNLOCKED, out val) || string.IsNullOrEmpty(val)) return null;
+            HashSet<string> set;
+            if (_geneSetCache.TryGetValue(val, out set)) return set;
+            set = new HashSet<string>(StringComparer.Ordinal);
+            int start = 0;
+            for (int i = 0; i <= val.Length; i++)
+            {
+                if (i == val.Length || val[i] == ',')
+                {
+                    if (i > start) set.Add(val.Substring(start, i - start));
+                    start = i + 1;
+                }
+            }
+            if (_geneSetCache.Count >= GeneSetCacheMax) _geneSetCache.Clear();
+            _geneSetCache[val] = set;
+            return set;
         }
 
         /// <summary>

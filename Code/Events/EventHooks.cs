@@ -26,13 +26,24 @@ namespace Code.Events
         private const float TURB_PER_MASS_KILL = 5f;  // 大规模击杀额外增长
         private const int MASS_KILL_THRESHOLD = 5;     // 年度击杀数阈值
 
-        /// <summary>反射获取private字段值</summary>
+        /// <summary>反射获取private字段值（v0.47.0：按 (类型,字段名) 缓存 FieldInfo——
+        /// 原来每次死亡都要 GetType().GetField() 查两遍，死亡风暴时是纯反射开销）</summary>
+        private static readonly Dictionary<(Type, string), System.Reflection.FieldInfo> _fieldCache =
+            new Dictionary<(Type, string), System.Reflection.FieldInfo>();
+
         private static T GetPrivateField<T>(object obj, string fieldName) where T : class
         {
             try
             {
-                var field = obj.GetType().GetField(fieldName,
-                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public);
+                if (obj == null) return null;
+                Type type = obj.GetType();
+                System.Reflection.FieldInfo field;
+                if (!_fieldCache.TryGetValue((type, fieldName), out field))
+                {
+                    field = type.GetField(fieldName,
+                        System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public);
+                    _fieldCache[(type, fieldName)] = field;
+                }
                 if (field == null) return null;
                 return field.GetValue(obj) as T;
             }
@@ -93,6 +104,10 @@ namespace Code.Events
             //  （v0.26.19：移除过时的 Code.ModClass.ResetAnnualTickTracker 死调用，由下方 ResetYearTracker 统一重置）
             //  重置年度结算防重标记 + 重建活跃超能者列表（读档后立刻重建，旧档单位不丢、首年不被防重误跳）
             try { Code.Core.AnnualTickManager.ResetYearTracker(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnWorldLoaded 异常: " + dsEx.Message); }
+            // v0.47.0：重建高阶位登记表（飞行/悬浮热路径的 O(1) 早退；读档后旧世界的 Actor 引用必须清掉）
+            try { Code.Realm.HighTierFlight.RebuildRegistry(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnWorldLoaded 高阶位登记表异常: " + dsEx.Message); }
+            // v0.47.0：展示名缓存跨档清空（语言/开关/称号都会变）
+            try { Code.Realm.TitleSuffixManager.InvalidateAllDisplayNames(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnWorldLoaded 展示名缓存异常: " + dsEx.Message); }
             //  重置全局统计累计计数器（纯随档，不跨存档）
             try { Code.Core.DSGlobalStats.Reset(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnWorldLoaded 异常: " + dsEx.Message); }
             //  清空运行时缓存（防止跨存档串数据）
@@ -154,6 +169,14 @@ namespace Code.Events
             // v0.46.12：从活跃超能者列表移除（事件驱动，替代每帧遍历）
             try { Code.Core.AnnualTickManager.UnregisterCultivator(deadActor); }
             catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 注销活跃超能者异常: " + dsEx.Message); }
+
+            // v0.47.0：从高阶位登记表移除（飞行/悬浮热路径的 O(1) 早退依赖它保持干净）
+            try { Code.Realm.HighTierFlight.Unregister(deadActor); }
+            catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 注销高阶位登记异常: " + dsEx.Message); }
+
+            // v0.47.0：展示名缓存里不保留死单位引用（避免缓存持有已销毁 Actor）
+            try { Code.Realm.TitleSuffixManager.InvalidateDisplayName(deadActor); }
+            catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 注销展示名缓存异常: " + dsEx.Message); }
 
         // v0.26.121：超神/真神陨落 → 自动记入圣所/回归池（此时 data 仍完整）
         try { Code.Realm.TrueGodManager.EnshrineOnDeath(deadActor); }

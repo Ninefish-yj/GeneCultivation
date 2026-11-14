@@ -66,6 +66,60 @@ namespace Code.Realm
             for (int i = 0; i < dead.Count; i++) _combat.Remove(dead[i]);
         }
 
+        // ============================================================
+        //  v0.47.0 高阶位注册表
+        //  问题：FlightFallPatch / ActorHoverPatch 是**每个单位每次调用**都会进的热路径，
+        //        原实现每次都要 CultivationData.GetRealmTier（2 次字典查）+ InCombat（1 次字典查）。
+        //        高倍速下原版一帧模拟很多次 tick，这个开销乘以「单位数 × tick 数」直接卡死主线程。
+        //  做法：阶位变化时增量登记，热路径只做「计数为 0 早退」+「一次 HashSet 查」。
+        // ============================================================
+        private static readonly HashSet<Actor> _highTier = new HashSet<Actor>();
+
+        /// <summary>当前已登记的高阶位单位数（热路径早退用，O(1)）</summary>
+        public static int HighTierCount => _highTier.Count;
+
+        /// <summary>单位是否已登记为 11 阶+（热路径用，O(1)）</summary>
+        public static bool IsHighTier(Actor a) => a != null && _highTier.Contains(a);
+
+        /// <summary>阶位变化时增量同步登记表（SetRealmTier / ForceRealmTier / 静默恢复时调用）</summary>
+        public static void SyncActor(Actor a, int pTier)
+        {
+            if (a == null) return;
+            try
+            {
+                if (pTier >= FLIGHT_MIN_TIER) _highTier.Add(a);
+                else _highTier.Remove(a);
+            }
+            catch { }
+        }
+
+        /// <summary>单位死亡/离开世界时移除登记</summary>
+        public static void Unregister(Actor a)
+        {
+            if (a == null) return;
+            try { _highTier.Remove(a); _combat.Remove(a); } catch { }
+        }
+
+        /// <summary>全量重建登记表（世界加载/读档时调用，一次性 O(单位数)）</summary>
+        public static void RebuildRegistry()
+        {
+            try
+            {
+                _highTier.Clear();
+                if (World.world == null || World.world.units == null) return;
+                var units = World.world.units.units_only_alive;
+                if (units == null) return;
+                for (int i = 0; i < units.Count; i++)
+                {
+                    Actor a = units[i];
+                    if (a == null || !a.isAlive()) continue;
+                    int tier = CultivationData.GetRealmTier(a);
+                    if (tier >= FLIGHT_MIN_TIER) _highTier.Add(a);
+                }
+            }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[高阶飞行] 登记表重建异常: " + e.Message); }
+        }
+
         /// <summary>反射取单位当前飞行悬浮高度（原版 position_height 运行时可能私有，走反射最稳）。</summary>
         public static float GetFlyHeight(Actor a)
         {
@@ -166,8 +220,10 @@ namespace Code.Realm
         {
             try
             {
+                // v0.47.0 热路径早退：没有高阶单位时（绝大多数存档/时间点）直接放行，不做任何字典查询
+                if (HighTierFlight.HighTierCount == 0) return true;
                 if (__instance == null || !__instance.isAlive()) return true; // 死亡正常下落
-                if (CultivationData.GetRealmTier(__instance) < HighTierFlight.FLIGHT_MIN_TIER) return true;
+                if (!HighTierFlight.IsHighTier(__instance)) return true;      // 非 11 阶+（一次 HashSet 查）
                 if (HighTierFlight.InCombat(__instance)) return true;         // v0.27.28 战斗中落地战斗（重力接管）
                 float now = UnityEngine.Time.unscaledTime;
                 if (now - _lastMaintain > 1f)
@@ -203,9 +259,10 @@ namespace Code.Realm
         {
             try
             {
+                // v0.47.0 热路径早退：原版 AI/物理每次判定悬浮都会进这里，先做零成本计数判断
+                if (HighTierFlight.HighTierCount == 0) return;
                 if (__result || __instance == null || !__instance.isAlive()) return;
-                int tier = Code.Data.CultivationData.GetRealmTier(__instance);
-                if (tier < HighTierFlight.FLIGHT_MIN_TIER) return;
+                if (!HighTierFlight.IsHighTier(__instance)) return;
                 if (HighTierFlight.InCombat(__instance)) return;   // 战斗中落地
                 // v0.30.8：不再伪造"悬浮"——悬浮只改贴图高度，会造成贴图与实体错位
                 __result = false;

@@ -1212,10 +1212,11 @@ namespace Code.Realm
             return null;
         }
 
-        /// <summary>获取所有技能</summary>
-        public static Dictionary<string, RealmAbility> GetAllAbilities()
+        /// <summary>获取所有技能（v0.47.0：返回内部只读视图，不再每次 new Dictionary 复制——
+        /// 年度结算里每单位调用一次，1000 单位就是 1000 个字典分配）</summary>
+        public static IReadOnlyDictionary<string, RealmAbility> GetAllAbilities()
         {
-            return new Dictionary<string, RealmAbility>(_abilitiesById);
+            return _abilitiesById;
         }
 
         /// <summary>冷却清理（定期调用，清理过期的冷却记录）</summary>

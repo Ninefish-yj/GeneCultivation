@@ -265,6 +265,9 @@ namespace Code.Core
                     Code.Core.AnnualTickDriver._lastKnownHealth.Remove(id);
                 if (Code.Core.AnnualTickDriver._lastDamagedTime != null)
                     Code.Core.AnnualTickDriver._lastDamagedTime.Remove(id);
+
+                // v0.47.0：高阶位登记表（飞行/悬浮热路径 O(1) 早退依赖）
+                try { Code.Realm.HighTierFlight.Unregister(deadActor); } catch { }
             }
             catch (Exception e)
             {

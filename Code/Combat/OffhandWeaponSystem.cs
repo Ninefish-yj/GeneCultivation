@@ -48,7 +48,21 @@ namespace Code.Combat
 
         private static string SaveFile => Path.Combine(SaveRoot, "offhand.json");
 
-        private static string Key(Actor actor) => MapBox.current_world_seed_id + "_" + actor.getID();
+        /// <summary>v0.47.0：key 字符串缓存。Key() 在每次命中（HasOffhand/秒伤计算）都会被调用，
+        /// 原来每次都拼 "{seed}_{id}"（long→string + 两次拼接），是命中链上的固定小分配。</summary>
+        private static readonly Dictionary<(int, long), string> _keyCache = new Dictionary<(int, long), string>();
+
+        private static string Key(Actor actor)
+        {
+            int seed = MapBox.current_world_seed_id;
+            long id = actor.getID();
+            string cached;
+            if (_keyCache.TryGetValue((seed, id), out cached)) return cached;
+            cached = seed + "_" + id;
+            if (_keyCache.Count >= 8192) _keyCache.Clear();
+            _keyCache[(seed, id)] = cached;
+            return cached;
+        }
 
         /// <summary>
         /// 世界一致性检查：种子变化时清空内存并重新加载存档（惰性）。
@@ -58,6 +72,7 @@ namespace Code.Combat
             if (_currentSeed != MapBox.current_world_seed_id)
             {
                 _offhandByKey.Clear();
+                _keyCache.Clear();   // v0.47.0：换世界时一并丢弃 key 缓存
                 _currentSeed = MapBox.current_world_seed_id;
                 _saveLoaded = false;
             }

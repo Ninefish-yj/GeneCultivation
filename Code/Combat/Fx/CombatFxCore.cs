@@ -284,7 +284,9 @@ namespace Code.Combat.Fx
             // v0.29.0：安装了 Worldfall（3D）时，屏幕层特效会糊住 3D 画面 → 直接降级为世界层
             if (layer == FxLayer.Cine && Code.Compat.WorldfallCompat.SkipScreenFx) layer = FxLayer.Over;
             // v0.29.5：亮度预算——同屏粒子过多时按概率丢弃新增（降低光污染，不牺牲关键演出）
-            if (_live.Count > BrightnessBudget && UnityEngine.Random.value > 0.45f) return null;
+            // v0.47.0 修复池泄漏：原来这里直接 return null，已经 Pop 出来的粒子既不回池也不销毁，
+            // 高频命中下 _free 被抽干 → 每次拒绝都 new GameObject+SpriteRenderer（只增不减，越打越卡）。
+            if (_live.Count > BrightnessBudget && UnityEngine.Random.value > 0.45f) { _free.Push(p); return null; }
             p.Cine = layer == FxLayer.Cine;
             p.MaxTiles = layer == FxLayer.Ground ? 12f : (layer == FxLayer.Cine ? 80f : (layer == FxLayer.Behind ? 16f : 20f));
             p.Px = px;
@@ -328,9 +330,10 @@ namespace Code.Combat.Fx
 
         private static CombatFxParticle Take(Sprite sprite, Vector2 pos, float px, float life, FxLayer layer, int order)
         {
-            CombatFxParticle p = _free.Count > 0 ? _free.Pop() : Create();
+            // v0.47.0：先判上限再取池对象，避免"取了又还"的无意义抖动
             EnsureInit();
-            if (_live.Count >= MaxLive) { _free.Push(p); return null; }
+            if (_live.Count >= MaxLive) return null;
+            CombatFxParticle p = _free.Count > 0 ? _free.Pop() : Create();
             p.One[0] = sprite;
             p.Frames = p.One;
             p.Fps = 0f;   // 单帧图元无动画（多帧走上方 frames 版本自动 15fps）
@@ -355,7 +358,9 @@ namespace Code.Combat.Fx
             // v0.29.0：安装了 Worldfall（3D）时，屏幕层特效会糊住 3D 画面 → 直接降级为世界层
             if (layer == FxLayer.Cine && Code.Compat.WorldfallCompat.SkipScreenFx) layer = FxLayer.Over;
             // v0.29.5：亮度预算——同屏粒子过多时按概率丢弃新增（降低光污染，不牺牲关键演出）
-            if (_live.Count > BrightnessBudget && UnityEngine.Random.value > 0.45f) return null;
+            // v0.47.0 修复池泄漏：原来这里直接 return null，已经 Pop 出来的粒子既不回池也不销毁，
+            // 高频命中下 _free 被抽干 → 每次拒绝都 new GameObject+SpriteRenderer（只增不减，越打越卡）。
+            if (_live.Count > BrightnessBudget && UnityEngine.Random.value > 0.45f) { _free.Push(p); return null; }
             p.Cine = layer == FxLayer.Cine;
             p.MaxTiles = layer == FxLayer.Ground ? 12f : (layer == FxLayer.Cine ? 80f : (layer == FxLayer.Behind ? 16f : 20f));
             p.Px = px;
@@ -527,7 +532,10 @@ namespace Code.Combat.Fx
 
         private static void Recycle(CombatFxParticle p, int index)
         {
-            _live.RemoveAt(index);
+            // v0.47.0：swap-remove（O(1)）——原来 RemoveAt(index) 在大量粒子同时到期时是 O(n²) 搬移
+            int last = _live.Count - 1;
+            if (index != last) _live[index] = _live[last];
+            _live.RemoveAt(last);
             p.Go.SetActive(false);
             p.Alive = false;
             p.Frames = null;
@@ -539,9 +547,18 @@ namespace Code.Combat.Fx
         /// <summary>世界销毁/存档切换时清空全部演出。</summary>
         public static void Clear()
         {
-            for (int i = 0; i < _live.Count; i++) _live[i].Go.SetActive(false);
+            // v0.47.0：原来只 SetActive(false) + 清列表，粒子 GameObject 仍挂在 DontDestroyOnLoad 的 _root 下，
+            // 每切一次世界就永久多留一批。这里真正 Destroy 掉（池对象一起清），下次重建从空池开始。
+            for (int i = 0; i < _live.Count; i++)
+            {
+                if (_live[i] != null && _live[i].Go != null) UnityEngine.Object.Destroy(_live[i].Go);
+            }
+            while (_free.Count > 0)
+            {
+                CombatFxParticle p = _free.Pop();
+                if (p != null && p.Go != null) UnityEngine.Object.Destroy(p.Go);
+            }
             _live.Clear();
-            _free.Clear();
         }
     }
 }

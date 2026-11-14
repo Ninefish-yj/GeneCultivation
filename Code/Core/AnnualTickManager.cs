@@ -23,6 +23,11 @@ namespace Code.Core
 
         // 活跃超能者ID列表（运行时缓存，读档时重建）
         private static readonly List<long> _activeCultivatorIds = new List<long>();
+        // v0.47.0：id → 在列表中的下标。原来 UnregisterCultivator 直接 List.Remove(id) 是 O(A)，
+        // 死亡风暴（一次几百上千）会变成 O(死亡数 × A) 的纯搬移；加上下标表后删一个只要 O(1)。
+        private static readonly Dictionary<long, int> _activeIndex = new Dictionary<long, int>();
+        // v0.47.0：技能维持结算的复用缓冲（避免每单位每年 new List）
+        private static readonly List<Realm.RealmAbility> _statusUpkeepBuffer = new List<Realm.RealmAbility>(16);
 
         // 性能统计
         public static int LastSettledCount { get; private set; }
@@ -41,6 +46,7 @@ namespace Code.Core
             if (!_activeCultivatorSet.Contains(id))
             {
                 _activeCultivatorSet.Add(id);
+                _activeIndex[id] = _activeCultivatorIds.Count;
                 _activeCultivatorIds.Add(id);
             }
         }
@@ -49,9 +55,26 @@ namespace Code.Core
         public static void UnregisterCultivator(Actor actor)
         {
             if (actor == null) return;
-            long id = actor.getID();
+            long id;
+            try { id = actor.getID(); } catch { return; }
+            RemoveActiveId(id);
+        }
+
+        /// <summary>v0.47.0：O(1) 摘除——与表尾交换后 RemoveAt(last)，同步维护下标表</summary>
+        private static void RemoveActiveId(long id)
+        {
             _activeCultivatorSet.Remove(id);
-            _activeCultivatorIds.Remove(id);
+            int idx;
+            if (!_activeIndex.TryGetValue(id, out idx)) return;
+            int last = _activeCultivatorIds.Count - 1;
+            if (idx != last)
+            {
+                long moved = _activeCultivatorIds[last];
+                _activeCultivatorIds[idx] = moved;
+                _activeIndex[moved] = idx;
+            }
+            _activeCultivatorIds.RemoveAt(last);
+            _activeIndex.Remove(id);
         }
 
         /// <summary>
@@ -70,6 +93,7 @@ namespace Code.Core
         {
             _activeCultivatorSet.Clear();
             _activeCultivatorIds.Clear();
+            _activeIndex.Clear();
             _rebuildSeen.Clear();
             _rebuildCursor = 0;
             if (!WorldSafe.TryGetAliveUnits(out var units)) return;
@@ -82,7 +106,11 @@ namespace Code.Core
                 if (CultivationData.IsAscended(actor) && Code.Realm.RealmJudge.CanAwaken(actor))
                 {
                     long id = actor.getID();
-                    if (_rebuildSeen.Add(id) && _activeCultivatorSet.Add(id)) _activeCultivatorIds.Add(id);
+                    if (_rebuildSeen.Add(id) && _activeCultivatorSet.Add(id))
+                    {
+                        _activeIndex[id] = _activeCultivatorIds.Count;
+                        _activeCultivatorIds.Add(id);
+                    }
                 }
             }
             if (syncedCount > 0) DSDebug.Verbose($"RebuildActiveList: 从特质同步了{syncedCount}个单位，活跃超能者={_activeCultivatorIds.Count}");
@@ -334,22 +362,8 @@ namespace Code.Core
                 if (Code.Core.GeneCultivationConfig.EnableRealmEvents) Realm.RealmEvents.OnAnnualTick();
                 Realm.TitleSuffixManager.OnAnnualTick(); // v0.33.7：阶位之王年度结算
 
-                // 步骤10.55：领域系统年度脉冲（对所有活跃超能者触发领域效果）
-                try
-                {
-                    foreach (long id in _activeCultivatorIds)
-                    {
-                        Actor actor = FindActorById(id);
-                        if (actor != null && actor.isAlive())
-                        {
-                            // v0.39.42：领域脉冲改到 CombatFxDirector.Tick() 每秒节流（原来一年一次）
-                        }
-                    }
-                }
-                catch (Exception e)
-                {
-                    DSDebug.Warning("[GeneCultivation] 领域系统年度结算异常: " + e.Message);
-                }
+                // 步骤10.55：领域脉冲已迁到 CombatFxDirector.Tick() 每秒节流（v0.39.42）；
+                // v0.47.0 删除这里的空循环（原来每年对活跃列表做一次 O(A) 的 FindActorById，循环体是空的）。
 
                 // 步骤10.55：年度信仰结算（登神级收集信徒贡献的信仰能量）
                 Realm.VanillaIntegration.AnnualFaithSettlement();
@@ -415,46 +429,81 @@ namespace Code.Core
         // 由 AnnualTickDriver 每帧按 PerfGovernor.ProcessBudget 消费——
         // 1000+ 单位不会再把一帧卡死，高倍速只是队列消费更快。
         // ============================================================
-        private static readonly Queue<long> _pendingUnitSettle = new Queue<long>();
-        private static bool _pendingBackfill;
+        private struct UnitSettleJob
+        {
+            public long Id;
+            public bool Backfill;
+        }
+
+        private static readonly Queue<UnitSettleJob> _pendingUnitSettle = new Queue<UnitSettleJob>(256);
+        // v0.47.0：入队去重。原来同一单位可能在一个窗口里被重复入队 → 一年多结算，能量/掌控度双倍。
+        private static readonly HashSet<long> _pendingUnitSet = new HashSet<long>();
+        private const int MaxPendingUnits = 20000;
         private static int _pendingBackfilled;
+        private static int _droppedUnitSettle;
 
         public static bool HasPendingUnitWork => _pendingUnitSettle.Count > 0;
         public static int PendingUnitCount => _pendingUnitSettle.Count;
+        /// <summary>累计因积压被丢弃的单位结算次数（可观测，便于定位"为什么某些单位不涨"）</summary>
+        public static int DroppedUnitSettleCount => _droppedUnitSettle;
 
         /// <summary>把这一年的单位结算入队（分帧消费）</summary>
         public static void EnqueueUnitSettlement(List<long> pIds, bool pRunBackfill)
         {
             if (pIds == null || pIds.Count == 0) return;
-            if (_pendingUnitSettle.Count > 20000)
+            // v0.47.0：超容量时丢最老的一半（而不是 Clear 全部）。
+            // 旧行为会把新旧批次一起清空 → 只有活跃列表头部单位被反复结算、尾部永远轮不到。
+            int overflow = _pendingUnitSettle.Count + pIds.Count - MaxPendingUnits;
+            if (overflow > 0) DropOldest(overflow);
+            for (int i = 0; i < pIds.Count; i++)
             {
-                _pendingUnitSettle.Clear();
-                DSDebug.Warning("[GeneCultivation] 年度结算队列积压过多，已丢弃本轮（防卡死）");
+                long id = pIds[i];
+                if (!_pendingUnitSet.Add(id)) continue;   // 已在队列里，去重
+                _pendingUnitSettle.Enqueue(new UnitSettleJob { Id = id, Backfill = pRunBackfill });
             }
-            _pendingBackfill = pRunBackfill;
-            for (int i = 0; i < pIds.Count; i++) _pendingUnitSettle.Enqueue(pIds[i]);
+        }
+
+        /// <summary>丢弃最老的 count 个待结算项（同步从去重集合移除）</summary>
+        private static void DropOldest(int count)
+        {
+            int dropped = 0;
+            for (int i = 0; i < count && _pendingUnitSettle.Count > 0; i++)
+            {
+                UnitSettleJob old = _pendingUnitSettle.Dequeue();
+                _pendingUnitSet.Remove(old.Id);
+                dropped++;
+            }
+            _droppedUnitSettle += dropped;
+            if (dropped > 0)
+            {
+                DSDebug.Warning($"[GeneCultivation] 年度结算队列积压，丢弃最老 {dropped} 项（累计 {_droppedUnitSettle}），剩余 {_pendingUnitSettle.Count}");
+            }
         }
 
         /// <summary>
         /// 每帧消费一批。v0.26.112：改为**时间预算**（默认 2ms/帧，档位越低越小）而不是固定个数——
         /// 慢机器上单位结算更贵时也不会超预算；快机器/队列积压时能一口气追平，延迟更低。
+        /// v0.47.0：单单位超预算也立即收手（防单个 O(N) 单位吃光整帧）。
         /// </summary>
         public static void FlushUnitSettlement(float pMsBudget, int pHardCap = 400)
         {
             if (_pendingUnitSettle.Count == 0) return;
-            float deadline = UnityEngine.Time.realtimeSinceStartup + Mathf.Max(0.2f, pMsBudget) * 0.001f;
+            float start = UnityEngine.Time.realtimeSinceStartup;
+            float budgetSec = Mathf.Max(0.2f, pMsBudget) * 0.001f;
+            float deadline = start + budgetSec;
             int done = 0;
             while (done < pHardCap && _pendingUnitSettle.Count > 0)
             {
                 if (done > 0 && UnityEngine.Time.realtimeSinceStartup >= deadline) break;
-                long id = _pendingUnitSettle.Dequeue();
+                UnitSettleJob job = _pendingUnitSettle.Dequeue();
+                _pendingUnitSet.Remove(job.Id);
                 done++;
                 try
                 {
-                    Actor actor = FindActorById(id);
+                    Actor actor = FindActorById(job.Id);
                     if (actor == null || !actor.isAlive() || !CultivationData.IsAscended(actor)) continue;
 
-                    if (_pendingBackfill)
+                    if (job.Backfill)
                     {
                         try { Code.Sect.SectManager.EnsureSectMembership(actor); } catch (Exception) { }
                         try { Code.Core.AutoFavoriteManager.CheckAndAutoFavorite(actor); } catch (Exception) { }
@@ -477,15 +526,13 @@ namespace Code.Core
                 {
                     DSDebug.Verbose("[年度结算] 分帧单位结算异常: " + e.Message);
                 }
+                // 单单位超预算：立刻收手，下一帧继续（避免一个全图扫描的单位把整帧吃光）
+                if (UnityEngine.Time.realtimeSinceStartup - start >= budgetSec * 2f) break;
             }
-            if (!HasPendingUnitWork)
+            if (!HasPendingUnitWork && _pendingBackfilled > 0)
             {
-                if (_pendingBackfilled > 0)
-                {
-                    DSDebug.Verbose($"[GeneCultivation] 超能定相补齐: {_pendingBackfilled} 个");
-                    _pendingBackfilled = 0;
-                }
-                _pendingBackfill = false;
+                DSDebug.Verbose($"[GeneCultivation] 超能定相补齐: {_pendingBackfilled} 个");
+                _pendingBackfilled = 0;
             }
         }
 
@@ -1055,7 +1102,9 @@ namespace Code.Core
                     if (allAbilities != null)
                     {
                         float totalUpkeepCost = 0f;
-                        var activeAbilities = new List<Realm.RealmAbility>();
+                        // v0.47.0：复用静态列表，避免每单位每年 new 一个 List
+                        var activeAbilities = _statusUpkeepBuffer;
+                        activeAbilities.Clear();
 
                         foreach (var kvp in allAbilities)
                         {
@@ -1392,11 +1441,26 @@ namespace Code.Core
 
         private static void CleanupInactiveCultivators()
         {
-            _activeCultivatorIds.RemoveAll(id =>
+            // v0.47.0：倒序 + O(1) 摘除，同时把 set 里的失联 id 一起清掉
+            // （旧实现只清 List 不清 Set，id 一旦被动过，之后 RegisterCultivator 会因为 set 里还有而拒绝重新登记）
+            for (int i = _activeCultivatorIds.Count - 1; i >= 0; i--)
             {
+                long id = _activeCultivatorIds[i];
                 Actor actor = FindActorById(id);
-                return actor == null || !actor.isAlive();
-            });
+                if (actor == null || !actor.isAlive())
+                {
+                    _activeCultivatorSet.Remove(id);
+                    int last = _activeCultivatorIds.Count - 1;
+                    if (i != last)
+                    {
+                        long moved = _activeCultivatorIds[last];
+                        _activeCultivatorIds[i] = moved;
+                        _activeIndex[moved] = i;
+                    }
+                    _activeCultivatorIds.RemoveAt(last);
+                    _activeIndex.Remove(id);
+                }
+            }
         }
 
         /// <summary>判断是否为智慧生物（凡人觉醒前置）</summary>

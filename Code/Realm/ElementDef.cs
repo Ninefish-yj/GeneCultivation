@@ -13,6 +13,7 @@
 //   Desc/UnlockHint/UnlockParam 为模板派生（见文件内注释），机制基因的 6 档强度曲线留在注释里，供 P3 表达层使用。
 // ============================================================
 
+using System;
 using System.Collections.Generic;
 using Code.Realm;
 
@@ -215,15 +216,33 @@ namespace Code
 			return elem.Group == EssenceGroup ? elem.Period : EssenceLociCount + elem.Period;
 		}
 
+		// v0.47.0：id → 基因的字典索引。GetById 原来每次线性扫 35 项数组，
+		// 而它在单位结算/连锁计算里被按「基因数 × 节点数 × 单位数」的规模反复调用（O(9·G·35) 的主要常数项）。
+		private static Dictionary<string, ElementInfo> _byId;
+
+		private static Dictionary<string, ElementInfo> ById
+		{
+			get
+			{
+				if (_byId != null) return _byId;
+				var map = new Dictionary<string, ElementInfo>(_elements.Length, StringComparer.Ordinal);
+				for (int i = 0; i < _elements.Length; i++)
+				{
+					ElementInfo e = _elements[i];
+					if (e == null || string.IsNullOrEmpty(e.Id)) continue;
+					map[e.Id] = e;
+				}
+				_byId = map;
+				return _byId;
+			}
+		}
+
 		/// <summary>按 id 取基因：先查 35 原素基因，再回退旧表（v0.25.x 旧档 id 不报空）</summary>
 		public static ElementInfo GetById(string id)
 		{
 			if (string.IsNullOrEmpty(id)) return null;
-			for (int i = 0; i < _elements.Length; i++)
-			{
-				if (_elements[i].Id == id) return _elements[i];
-			}
-			return null;   // v0.26.0：不做旧兼容（旧 gene_* 作废）
+			ElementInfo found;
+			return ById.TryGetValue(id, out found) ? found : null;   // v0.26.0：不做旧兼容（旧 gene_* 作废）
 		}
 
 		/// <summary>按（分组, 位点序）取基因（仅新表；旧表为 8×7 布局不再参与）</summary>

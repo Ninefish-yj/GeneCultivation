@@ -149,6 +149,8 @@ namespace Code.Realm
                 if (tier <= 0) return;
                 // 触发基因称号生成（满足8阶解锁条件且尚未生成时自动生成）
                 GetElementTitle(actor);
+                // v0.47.0：称号/阶位变化 → 展示名缓存失效
+                InvalidateDisplayName(actor);
             }
             catch (System.Exception e)
             {
@@ -222,6 +224,8 @@ namespace Code.Realm
                 }
 
                 DSDebug.Verbose($"[RankKing] 年度结算完成，{kingByTier.Count} 个阶位之王已更新");
+                // v0.47.0：阶位之王变化 → 展示名缓存整体失效（每年一次，成本可忽略）
+                InvalidateAllDisplayNames();
             }
             catch (System.Exception e)
             {
@@ -328,7 +332,67 @@ namespace Code.Realm
         catch { }
     }
     /// <summary>获取带后缀的展示名（供 getName() Postfix 调用，不修改存档）</summary>
+        // ============================================================
+        //  v0.47.0：展示名缓存
+        //  getName 是原版超热接口（AI 选目标、UI、日志、其它模组都会调）。原实现每次调用要做：
+        //    反射取 data → StripOurDecorations（内部再算一次 GetDisplayTitle + 13 阶后缀比对）
+        //    → 再取一次 GetDisplayTitle / 境界名 → 拼 "称号 - 本名-境界"，
+        //  一次调用至少 3~6 个新字符串。高倍速下名单类代码把它放大成 GC 风暴。
+        //  做法：按单位缓存结果，仅在「阶位/称号/名字/语言/开关」变化时失效。
+        // ============================================================
+        private static readonly Dictionary<Actor, string> _displayNameCache = new Dictionary<Actor, string>();
+        private const int DisplayNameCacheMax = 4096;
+        private static string _displayCacheLang;
+        private static bool _displayCacheTitleOn;
+        private static bool _displayCacheFresh;
+
+        /// <summary>某单位展示名失效（阶位/称号/名字变化时调用）</summary>
+        public static void InvalidateDisplayName(Actor actor)
+        {
+            if (actor == null) return;
+            try { _displayNameCache.Remove(actor); } catch { }
+        }
+
+        /// <summary>全部展示名失效（读档/换世界/语言或开关变化时调用）</summary>
+        public static void InvalidateAllDisplayNames()
+        {
+            _displayCacheFresh = false;
+        }
+
+        private static bool TryGetCachedDisplayName(Actor actor, out string cached)
+        {
+            cached = null;
+            // 语言 / 称号开关变化 → 全清（读字段即可，不需要谁去调用失效）
+            if (!_displayCacheFresh
+                || _displayCacheLang != UILocalization.CurrentLanguage
+                || _displayCacheTitleOn != Code.Core.GeneCultivationConfig.EnableTitleSuffix)
+            {
+                _displayNameCache.Clear();
+                _displayCacheLang = UILocalization.CurrentLanguage;
+                _displayCacheTitleOn = Code.Core.GeneCultivationConfig.EnableTitleSuffix;
+                _displayCacheFresh = true;
+            }
+            return _displayNameCache.TryGetValue(actor, out cached);
+        }
+
+        private static void StoreDisplayName(Actor actor, string name)
+        {
+            if (actor == null) return;
+            if (_displayNameCache.Count >= DisplayNameCacheMax) _displayNameCache.Clear();
+            _displayNameCache[actor] = name;
+        }
+
         public static string GetDisplayName(Actor actor)
+        {
+            if (actor == null) return "";
+            string cached;
+            if (TryGetCachedDisplayName(actor, out cached)) return cached;
+            string computed = ComputeDisplayName(actor);
+            StoreDisplayName(actor, computed);
+            return computed;
+        }
+
+        private static string ComputeDisplayName(Actor actor)
         {
             if (actor == null) return "";
             var data = ActorDataAccessor.GetData(actor);
@@ -486,6 +550,7 @@ namespace Code.Realm
             {
                 if (ActorDataAccessor.GetData(actor).custom_data_string == null) return;
                 ActorDataAccessor.GetData(actor).custom_data_string[ELEMENT_TITLE_KEY] = title ?? "";
+                InvalidateDisplayName(actor);   // v0.47.0：称号变化 → 展示名失效
             }
             catch { }
         }
@@ -739,6 +804,8 @@ namespace Code.Realm
                 pName = (__instance is Actor asActor)
                     ? TitleSuffixManager.StripOurDecorations(pName, asActor)   // v0.26.56：按该单位当前称号精确剥离
                     : TitleSuffixManager.StripOurDecorations(pName);
+                // v0.47.0：存档名被改写 → 展示名缓存失效
+                if (__instance is Actor namedActor) TitleSuffixManager.InvalidateDisplayName(namedActor);
             }
             catch { }
             finally { _updating = false; }

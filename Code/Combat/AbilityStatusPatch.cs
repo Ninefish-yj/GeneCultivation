@@ -35,9 +35,10 @@ namespace Code.Combat
                 
                 // 用ActorDataAccessor访问data字段（避免直接访问private字段导致FieldAccessException）
                 var actorData = ActorDataAccessor.GetData(__instance);
-                // stats 是 BaseSimObject 的 internal readonly 字段（运行时跨程序集直接访问抛 FieldAccessException），反射读取
-                var stats = AccessTools.Field(typeof(BaseSimObject), "stats")?.GetValue(__instance);
-                if (actorData == null || stats == null)
+                // v0.47.0 性能：原来是 AccessTools.Field(...).GetValue() 反射读 stats，但 stats 全程只做判空、
+                // 没有任何后续读取。每次 getHit 都做一次反射查找+取值（每人每次命中的固定开销，高倍速下按命中数放大），
+                // 这里直接去掉；data 为空就足够早退。
+                if (actorData == null)
                     return;
 
                 float damage = pDamage;
