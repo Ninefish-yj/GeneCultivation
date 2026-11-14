@@ -211,6 +211,9 @@ namespace Code.Core
             }
             catch (Exception) { }
 
+            // ====== S级：年度结算分帧管线（v0.47.11：一年 7 步，每帧做一步，单帧几毫秒） ======
+            try { AnnualTickManager.DrainAnnualSteps(4f); } catch (Exception) { }
+
             // ====== A级：重要，每2帧跑一次 ======
             if (Time.realtimeSinceStartup >= _nextLevelA)
             {

@@ -214,6 +214,8 @@ namespace Code.UI
                 PerfGovernor.FrameMs <= 20f ? Color.green : (PerfGovernor.FrameMs <= 33f ? Color.yellow : Color.red));
             DrawStatusRow("结算队列", $"待办={PerfMeterSafe(() => AnnualTickManager.PendingUnitCount)} 丢弃累计={PerfMeterSafe(() => AnnualTickManager.DroppedUnitSettleCount)}",
                 AnnualTickManager.PendingUnitCount > 600 ? Color.yellow : Color.white);
+            DrawStatusRow("年度管线", AnnualTickManager.HasPendingAnnualSteps ? $"进行中 step={AnnualTickManager.AnnualStepIndex}/8" : "空闲",
+                AnnualTickManager.HasPendingAnnualSteps ? Color.yellow : Color.white);
             DrawStatusRow("存活粒子", PerfMeterSafe(() => Code.Combat.Fx.CombatFxCore.Live).ToString(),
                 Code.Combat.Fx.CombatFxCore.Live > 400 ? Color.yellow : Color.white);
             for (int i = 0; i < (int)PerfMeter.Section.Count; i++)

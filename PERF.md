@@ -36,6 +36,7 @@
 | 帧层（S） | `AnnualTickDriver.Update` | 只做时间累计 + 预算消费 + 特效队列；不做全图扫描 |
 | 结算层（A/B/C） | 同上 | A≈2 帧、B=0.5s、C=1s；高倍速自动拉长到 0.033/2s/4s |
 | 单位结算 | `AnnualTickManager.Enqueue/FlushUnitSettlement` | 入队去重、超容量丢最老一半、**每帧按时间预算消费**、单单位超预算立刻收手 |
+| 年度管线 | `AnnualTickManager.Begin/DrainAnnualSteps` | 触发时只做节流+去重；一年 7 步（挂钩→觉醒→岩浆→进阶→入队→灾变→收尾）由驱动每帧做一步，单帧几毫秒 |
 | 年龄事件 | `Actor.updateAge` Postfix → `QueueAgeTick` | Postfix 只做 O(1) 去重入队；`DrainAgeQueue` 每帧按 0.25~0.8ms 预算判定（10000x 下每秒几十万次钩子不再同步执行） |
 | 维护层 | `StaticDictionaryCleaner` / `PruneCombatStates` / `TerrainCooldown` | 一律 30~60 秒节流，禁止每帧全表遍历 |
 
@@ -72,6 +73,8 @@
 ```
 
 判读顺序：
+0. `年度管线` 长时间停在同一个 step（日志的状态行 / F3 面板）→ 那一步有全图扫描或异常，
+   看对应的 `年度·…` 单次最差；
 1. `结算队列` 持续 >600 或 `队列丢弃累计` 在涨 → 单位结算太贵或生产太快，先看「单位结算消费」的**单次最差**
    （单个单位 >1ms 说明它内部有全图/大循环）；
 2. 「年度全局结算」峰值高 → 看四个子段：`年度·挂钩/失控`（CheckAndHookNewActors/EventHooks）、

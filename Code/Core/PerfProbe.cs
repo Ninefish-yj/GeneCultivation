@@ -233,6 +233,7 @@ namespace Code.Core
                 sb.Append("  存活粒子=").Append(Safe(() => Code.Combat.Fx.CombatFxCore.Live));
                 sb.Append("  档位=").Append(PerfGovernor.Current.ToString())
                   .Append("  帧时=").Append(PerfGovernor.FrameMs.ToString("F1", CultureInfo.InvariantCulture)).Append("ms");
+                sb.Append(AnnualTickManager.HasPendingAnnualSteps ? "  年度管线=进行中" : "  年度管线=空闲");
                 sb.Append('\n');
             }
             catch { }

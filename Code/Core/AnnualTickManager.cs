@@ -271,10 +271,13 @@ namespace Code.Core
             catch { return -1; }
         }
 
-        /// <summary>强制触发一次全局年度结算</summary>
+        /// <summary>强制触发一次全局年度结算（v0.47.11：立即把分帧管线跑完，保持"点了就生效"）</summary>
         public static void ForceAnnualSettlement()
         {
             ExecuteGlobalAnnualSettlement(true);
+            int guard = 0;
+            while (HasPendingAnnualSteps && guard++ < 24) RunAnnualStep(_annualStep);
+
             // 对所有活跃超能者强制结算一次
             var snapshot = new List<long>(_activeCultivatorIds);
             foreach (long id in snapshot)
@@ -317,138 +320,247 @@ namespace Code.Core
         /// <summary>是否高倍速（>50倍）。高倍速下年度结算改为真实时间节流。</summary>
         public static bool IsHighSpeed => CurrentSpeedMultiplier > 50f;
 
+        // ============================================================
+        //  v0.47.11：年度全局结算「分帧管线」
+        //
+        //  原实现把 7 个步骤塞在同一次调用里（实测单帧 20~40ms，觉醒大时上百 ms）。
+        //  现在触发时只做节流/去重并标记"这一年的活待做"，由 AnnualTickDriver 每帧
+        //  按预算执行一个步骤：单帧最多几毫秒，年度工作在若干帧内平滑完成。
+        // ============================================================
+        private enum AnnualStep
+        {
+            None = 0,
+            Misc,
+            Awaken,
+            Lava,
+            ProtoEvo,
+            Enqueue,
+            Disaster,
+            Tail,
+            Done,
+        }
+
+        private static AnnualStep _annualStep = AnnualStep.None;
+        private static int _annualStepYear;
+        private static int _annualRestartYears;   // 管线进行中又到来的年度触发数（做完一轮后补做）
+
+        /// <summary>是否还有年度步骤待执行</summary>
+        public static bool HasPendingAnnualSteps => _annualStep != AnnualStep.None && _annualStep != AnnualStep.Done;
+
+        /// <summary>当前年度管线步骤序号（调试用）</summary>
+        public static int AnnualStepIndex => (int)_annualStep;
+
         private static void ExecuteGlobalAnnualSettlement(bool force = false)
         {
-            // v0.47.0：整体耗时归因（含被节流提前返回的调用，耗时≈0）
+            // v0.47.0：入口耗时归因（现在只包含节流/去重，真正的活由管线分摊）
             long perfT0 = PerfMeter.Begin();
-            try { ExecuteGlobalAnnualSettlementCore(force); }
+            try { BeginGlobalAnnualSettlement(force); }
             finally { PerfMeter.End(PerfMeter.Section.AnnualGlobal, perfT0); }
         }
 
-        private static void ExecuteGlobalAnnualSettlementCore(bool force)
+        private static void BeginGlobalAnnualSettlement(bool force)
+        {
+            // 上一年度的活还没做完：记下"完成后补做几年"，避免步骤交错或丢年
+            if (HasPendingAnnualSteps)
+            {
+                if (_annualRestartYears < 8) _annualRestartYears++;
+                return;
+            }
+
+            int year = GetWorldYear();
+            // v0.45.2 高倍速适配：>50倍速时按真实时间节流；正常速度按世界年去重
+            if (IsHighSpeed && !force)
+            {
+                float now = Time.unscaledTime;
+                const float settleInterval = 5f;
+                if (_lastHighSpeedSettleTime > 0f && now - _lastHighSpeedSettleTime < settleInterval) return;
+                _lastHighSpeedSettleTime = now;
+            }
+            else
+            {
+                if (!force && year >= 0 && _globalSettledYear == year) return;
+            }
+            if (year >= 0) _globalSettledYear = year;
+
+            _annualStepYear = year;
+            _annualStep = AnnualStep.Misc;
+            _annualRestartYears = 0;
+            DSDebug.Verbose($"===== 全局年度结算开始（分帧，第{year}年） =====");
+        }
+
+        /// <summary>每帧消费年度步骤（由 AnnualTickDriver 调用）</summary>
+        public static void DrainAnnualSteps(float pMsBudget)
+        {
+            if (!HasPendingAnnualSteps) return;
+            float start = Time.realtimeSinceStartup;
+            float budgetSec = Mathf.Max(0.5f, pMsBudget) * 0.001f;
+            while (HasPendingAnnualSteps)
+            {
+                RunAnnualStep(_annualStep);
+                if (Time.realtimeSinceStartup - start >= budgetSec) break;
+            }
+        }
+
+        private static void RunAnnualStep(AnnualStep step)
         {
             try
             {
-                int year = GetWorldYear();
-                // v0.45.2 高倍速适配：>50倍速时，年度结算改为真实时间节流，
-                // 不再每年都触发（10000倍速下每年只有几毫秒，会疯狂触发卡死）
-                // v0.46.12：高倍速时进一步降频——从2秒改成5秒，减少入队频率
-                if (IsHighSpeed && !force)
+                switch (step)
                 {
-                    float now = Time.unscaledTime;
-                    float settleInterval = 5f; // v0.46.12：高倍速每5秒结算一次
-                    if (_lastHighSpeedSettleTime > 0f && now - _lastHighSpeedSettleTime < settleInterval) return;
-                    _lastHighSpeedSettleTime = now;
+                    case AnnualStep.Misc: StepMisc(); break;
+                    case AnnualStep.Awaken: StepAwaken(); break;
+                    case AnnualStep.Lava: StepLava(); break;
+                    case AnnualStep.ProtoEvo: StepProtoEvo(); break;
+                    case AnnualStep.Enqueue: StepEnqueue(); break;
+                    case AnnualStep.Disaster: StepDisaster(); break;
+                    case AnnualStep.Tail: StepTail(); break;
                 }
-                else
-                {
-                    // 每年只执行一次：时间驱动与年龄驱动共享世界时间年标记（防止双驱动重复结算）
-                    if (!force && year >= 0 && _globalSettledYear == year) return;
-                }
-                if (year >= 0) _globalSettledYear = year;
-
-                DSDebug.Verbose("===== 全局年度结算开始 =====");
-
-                // 步骤0：清理失效ID + 补充注册新单位的死亡回调
-                // v0.47.4：分步归因，日志里能看出是「挂钩/失控」「觉醒」「灾变」「收尾」哪一段贵
-                long miscT0 = PerfMeter.Begin();
-                try
-                {
-                    CleanupInactiveCultivators();
-                    Events.EventHooks.CheckAndHookNewActors();
-
-                    // 步骤0.3：动态真神纪元检查当前主宰是否存活，陨落则纪元更迭
-                    try { CheckDominatorAlive(); } catch (Exception e) { DSDebug.Warning($"主宰存活检查异常: {e.Message}"); }
-
-                    // 步骤0.5：战乱+地形破坏失控指数结算
-                    Events.EventHooks.OnAnnualTick();
-
-                    // 步骤0.7：神名念诵——登神级单位年度仪式，召唤回归池之神降临（v0.18.86）
-                    try { Code.Realm.PantheonSummon.AnnualSummonCheck(); }
-                    catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 神名念诵异常: " + dsEx.Message); }
-                }
-                finally { PerfMeter.End(PerfMeter.Section.AnnualMisc, miscT0); }
-
-                // 步骤1：凡人觉醒（全局抽样，不遍历全部单位）
-                long awakenT0 = PerfMeter.Begin();
-                try { AwakenMortals(); }
-                finally { PerfMeter.End(PerfMeter.Section.AnnualAwaken, awakenT0); }
-
-                long lavaT0 = PerfMeter.Begin();
-                try
-                {
-                    // v0.26.82：自家岩浆的自然冷却（否则打完架满图岩浆永远不消）
-                    try { Code.Combat.DSTerrainDestruction.CoolOldLava(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                }
-                finally { PerfMeter.End(PerfMeter.Section.AnnualLava, lavaT0); }
-
-                long evoT0 = PerfMeter.Begin();
-                try
-                {
-                    // 步骤1.5：超能进阶（年度自动事件，极低概率，境界+年限门槛）
-                    try { Code.Realm.Prototype.PrototypeEvolution.AnnualSweep(); }
-                    catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 超能进阶年度扫描异常: " + dsEx.Message); }
-                }
-                finally { PerfMeter.End(PerfMeter.Section.AnnualProtoEvo, evoT0); }
-
-                // 步骤2：活跃超能者年度结算——v0.26.111 改为**分帧摊还**：
-                // 这里只入队，真正的单位结算由 AnnualTickDriver 每帧按 PerfGovernor 预算消费，
-                // 1000+ 单位不再一帧干完（原来会卡一整帧）
-                var snapshot = new List<long>(_activeCultivatorIds);
-                // v0.46.12：高倍速时，活跃超能者分成两组，每年只结算一组，两年轮完一圈
-                // 这样可以减少单次结算的工作量，避免队列积压
-                if (IsHighSpeed && snapshot.Count > 100)
-                {
-                    // v0.46.13：原写法在此处重新声明 int year，与上方 258 行的 year 冲突（CS0136），改为复用外层 year
-                    int group = year % 2; // 0=第一组，1=第二组
-                    var filtered = new List<long>(snapshot.Count / 2 + 1);
-                    for (int i = 0; i < snapshot.Count; i++)
-                    {
-                        // 按索引分组：偶数索引第一组，奇数索引第二组
-                        if ((i % 2) == group) filtered.Add(snapshot[i]);
-                    }
-                    snapshot = filtered;
-                }
-                // v0.26.110：组织清理原来在"每单位"循环里 → O(N×组织数)，提到循环外每年一次
-                try { Code.Sect.SectManager.CleanupEmptySects(); } catch (Exception) { }
-                // v0.26.110：兜底类维护（组织归属/自动收藏/定相补齐）按人口降频——大世界每 3 年做一次
-                bool runBackfill = snapshot.Count < 200 || (year % 3 == 0);
-                EnqueueUnitSettlement(snapshot, runBackfill);
-
-                // 步骤9：灾变系统年度结算（天地屏障、虚空裂隙）
-                long disT0 = PerfMeter.Begin();
-                try
-                {
-                    if (Code.Core.GeneCultivationConfig.EnableDisasterSystem) Disaster.DisasterManager.OnAnnualTick();
-
-                    // 步骤10：宏观维度空间年度结算
-                    Dimension.DimensionRealmManager.OnAnnualTick();
-                }
-                finally { PerfMeter.End(PerfMeter.Section.AnnualDisaster, disT0); }
-
-                // 步骤10.5：境界内容系统年度结算（技能冷却、事件、建筑效果）+ 收尾
-                long tailT0 = PerfMeter.Begin();
-                try
-                {
-                    Realm.RealmAbilities.OnAnnualTick();
-                    Realm.RealmMechanics.OnAnnualTick(); // 基因化身回收 + 神眷清理
-                    if (Code.Core.GeneCultivationConfig.EnableRealmEvents) Realm.RealmEvents.OnAnnualTick();
-                    Realm.TitleSuffixManager.OnAnnualTick(); // v0.33.7：阶位之王年度结算
-
-                    // 步骤10.55：年度信仰结算（登神级收集信徒贡献的信仰能量）
-                    Realm.VanillaIntegration.AnnualFaithSettlement();
-
-                    // 步骤10.8：自动创办组织（高阶无组织超能者有概率自行组建组织）
-                    AutoFoundSects();
-                }
-                finally { PerfMeter.End(PerfMeter.Section.AnnualTitle, tailT0); }
-
-                DSDebug.Verbose($"===== 全局年度结算完成，活跃超能者={_activeCultivatorIds.Count} =====");
             }
             catch (Exception e)
             {
-                DSDebug.Error("全局年度结算异常: " + e.Message + "\n" + e.StackTrace);
+                DSDebug.Error($"全局年度结算步骤 {step} 异常: {e.Message}\n{e.StackTrace}");
             }
+
+            _annualStep = NextStep(step);
+            if (_annualStep == AnnualStep.Done)
+            {
+                DSDebug.Verbose($"===== 全局年度结算完成，活跃超能者={_activeCultivatorIds.Count} =====");
+                if (_annualRestartYears > 0)
+                {
+                    // 结算期间又来过年度触发：立刻做下一年的（仍按步骤分摊）
+                    _annualRestartYears--;
+                    _annualStepYear = GetWorldYear();
+                    _annualStep = AnnualStep.Misc;
+                }
+                else
+                {
+                    _annualStep = AnnualStep.None;
+                }
+            }
+        }
+
+        private static AnnualStep NextStep(AnnualStep step)
+        {
+            switch (step)
+            {
+                case AnnualStep.Misc: return AnnualStep.Awaken;
+                case AnnualStep.Awaken: return AnnualStep.Lava;
+                case AnnualStep.Lava: return AnnualStep.ProtoEvo;
+                case AnnualStep.ProtoEvo: return AnnualStep.Enqueue;
+                case AnnualStep.Enqueue: return AnnualStep.Disaster;
+                case AnnualStep.Disaster: return AnnualStep.Tail;
+                default: return AnnualStep.Done;
+            }
+        }
+
+        // ---- 各步骤实现（从原来的整段结算拆出，顺序与语义保持不变） ----
+
+        private static void StepMisc()
+        {
+            long t0 = PerfMeter.Begin();
+            try
+            {
+                // 清理失效ID + 补充注册新单位的死亡回调
+                CleanupInactiveCultivators();
+                Events.EventHooks.CheckAndHookNewActors();
+
+                // 动态真神纪元检查当前主宰是否存活，陨落则纪元更迭
+                try { CheckDominatorAlive(); } catch (Exception e) { DSDebug.Warning($"主宰存活检查异常: {e.Message}"); }
+
+                // 战乱+地形破坏失控指数结算
+                Events.EventHooks.OnAnnualTick();
+
+                // 神名念诵——登神级单位年度仪式，召唤回归池之神降临（v0.18.86）
+                try { Code.Realm.PantheonSummon.AnnualSummonCheck(); }
+                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 神名念诵异常: " + dsEx.Message); }
+            }
+            finally { PerfMeter.End(PerfMeter.Section.AnnualMisc, t0); }
+        }
+
+        private static void StepAwaken()
+        {
+            long t0 = PerfMeter.Begin();
+            try { AwakenMortals(0.006f); }
+            finally { PerfMeter.End(PerfMeter.Section.AnnualAwaken, t0); }
+        }
+
+        private static void StepLava()
+        {
+            long t0 = PerfMeter.Begin();
+            try
+            {
+                // 自家岩浆的自然冷却（否则打完架满图岩浆永远不消）
+                try { Code.Combat.DSTerrainDestruction.CoolOldLava(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            }
+            finally { PerfMeter.End(PerfMeter.Section.AnnualLava, t0); }
+        }
+
+        private static void StepProtoEvo()
+        {
+            long t0 = PerfMeter.Begin();
+            try
+            {
+                // 超能进阶（年度自动事件，极低概率，境界+年限门槛）
+                try { Code.Realm.Prototype.PrototypeEvolution.AnnualSweep(); }
+                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 超能进阶年度扫描异常: " + dsEx.Message); }
+            }
+            finally { PerfMeter.End(PerfMeter.Section.AnnualProtoEvo, t0); }
+        }
+
+        private static void StepEnqueue()
+        {
+            int year = _annualStepYear;
+            // 活跃超能者年度结算只入队，真正的单位结算由 AnnualTickDriver 每帧按预算消费
+            var snapshot = new List<long>(_activeCultivatorIds);
+            // 高倍速时分成两组，每年只结算一组，两年轮完一圈
+            if (IsHighSpeed && snapshot.Count > 100)
+            {
+                int group = year % 2; // 0=第一组，1=第二组
+                var filtered = new List<long>(snapshot.Count / 2 + 1);
+                for (int i = 0; i < snapshot.Count; i++)
+                {
+                    if ((i % 2) == group) filtered.Add(snapshot[i]);
+                }
+                snapshot = filtered;
+            }
+            // 组织清理提到循环外每年一次
+            try { Code.Sect.SectManager.CleanupEmptySects(); } catch (Exception) { }
+            // 兜底类维护（组织归属/自动收藏/定相补齐）按人口降频——大世界每 3 年做一次
+            bool runBackfill = snapshot.Count < 200 || (year % 3 == 0);
+            EnqueueUnitSettlement(snapshot, runBackfill);
+        }
+
+        private static void StepDisaster()
+        {
+            long t0 = PerfMeter.Begin();
+            try
+            {
+                // 灾变系统年度结算（天地屏障、虚空裂隙）
+                if (Code.Core.GeneCultivationConfig.EnableDisasterSystem) Disaster.DisasterManager.OnAnnualTick();
+                // 宏观维度空间年度结算
+                Dimension.DimensionRealmManager.OnAnnualTick();
+            }
+            finally { PerfMeter.End(PerfMeter.Section.AnnualDisaster, t0); }
+        }
+
+        private static void StepTail()
+        {
+            long t0 = PerfMeter.Begin();
+            try
+            {
+                // 境界内容系统年度结算（技能冷却、事件、建筑效果）
+                Realm.RealmAbilities.OnAnnualTick();
+                Realm.RealmMechanics.OnAnnualTick(); // 基因化身回收 + 神眷清理
+                if (Code.Core.GeneCultivationConfig.EnableRealmEvents) Realm.RealmEvents.OnAnnualTick();
+                Realm.TitleSuffixManager.OnAnnualTick(); // v0.33.7：阶位之王年度结算
+
+                // 年度信仰结算（登神级收集信徒贡献的信仰能量）
+                Realm.VanillaIntegration.AnnualFaithSettlement();
+
+                // 自动创办组织（高阶无组织超能者有概率自行组建组织）
+                AutoFoundSects();
+            }
+            finally { PerfMeter.End(PerfMeter.Section.AnnualTitle, t0); }
         }
 
         /// <summary>动态真神纪元：检查当前主宰是否存活，陨落则纪元更迭</summary>
@@ -1298,7 +1410,7 @@ namespace Code.Core
         /// 年度凡人觉醒。每年抽样检查部分凡人，按概率觉醒。
         /// 年度级别的遍历是允许的（禁令4禁止的是逐帧遍历）。
         /// </summary>
-        private static void AwakenMortals()
+        private static void AwakenMortals(float budgetSec)
         {
             if (!Code.Core.GeneCultivationConfig.EnableAutoAwakening)
             {
@@ -1333,9 +1445,9 @@ namespace Code.Core
             // 实测「年度·凡人觉醒」峰值可达 358ms（觉醒链本身很重），不能再"每次结算把所有单位扫一遍"。
             // 单次最多花 8ms（正常速度 25ms），从上次停下的位置继续，几轮之内所有单位都会被检查到。
             float awakenStart = Time.realtimeSinceStartup;
-            // v0.47.10：预算放宽到 12ms（原 8ms 太紧，一次觉醒链约 5~20ms，会导致觉醒数量骤降）；
-            // 12ms 仍能把最坏 358ms 的单帧卡顿压到一个数量级以内。
-            float awakenBudget = IsHighSpeed ? 0.012f : 0.03f;
+            // v0.47.11：预算由调用方给（分帧管线里给 6ms，强制结算给 30ms），
+            // 这样年度管线单帧不会因为一次性扫完所有单位而超时。
+            float awakenBudget = budgetSec > 0f ? budgetSec : (IsHighSpeed ? 0.012f : 0.03f);
             int scanned = 0;
 
             try
