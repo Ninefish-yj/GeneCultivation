@@ -93,17 +93,31 @@ namespace Code.Combat.Fx
                         try { CombatFxDirector.Tick(); }
                         catch (System.Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] tick: " + e.Message); }
                         // v0.28.93：碰撞分离 / 交手节奏 / 常驻法阵自愈，都挂在这里驱动（此前调用链缺失）
-                        try { Code.Combat.CombatBalance.StepSkirmish(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                        try { Code.Combat.CombatBalance.StepSeparation(UnityEngine.Time.realtimeSinceStartup); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                        try { Code.Combat.Fx.CombatAuraFx.EnsureForAllHighTier(UnityEngine.Time.realtimeSinceStartup); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                        try { Code.Combat.Fx.CombatAuraFx.Prune(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                        try { Code.Combat.Fx.CombatAuraFx.TickOrbiters(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }   // v0.35.0：环绕光点
-                        try { Code.Combat.Fx.RealmAuraFx.Tick(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }         // v0.45.0：境界常驻描边光环
+                        long balT0 = Code.Core.PerfMeter.Begin();
+                        try
+                        {
+                            try { Code.Combat.CombatBalance.StepSkirmish(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                            try { Code.Combat.CombatBalance.StepSeparation(UnityEngine.Time.realtimeSinceStartup); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                        }
+                        finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.Balance, balT0); }
+
+                        long auraT0 = Code.Core.PerfMeter.Begin();
+                        try
+                        {
+                            try { Code.Combat.Fx.CombatAuraFx.EnsureForAllHighTier(UnityEngine.Time.realtimeSinceStartup); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                            try { Code.Combat.Fx.CombatAuraFx.Prune(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                            try { Code.Combat.Fx.CombatAuraFx.TickOrbiters(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }   // v0.35.0：环绕光点
+                            try { Code.Combat.Fx.RealmAuraFx.Tick(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }         // v0.45.0：境界常驻描边光环
+                        }
+                        finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxAura, auraT0); }
+
                         Code.Combat.Moves.CombatMovePose.Tick(dt);      // v0.21.5 招式动作姿态衰减
                         Code.Combat.Moves.CombatImpactPose.Tick(dt);    // v0.21.11 受击反应姿态衰减
                         Code.Realm.Prototype.SummonEngine.Tick(dt);   // v0.18.99 召唤物生命周期（与演出同节奏）
                         Code.Combat.Moves.CombatMoveDirector.Tick(dt);  // v0.21.0 招式冷却
-                        Code.Combat.AI.CombatBrain.Tick(dt);            // v0.21.0 战斗AI决策（节流）
+                        long brainT0 = Code.Core.PerfMeter.Begin();
+                        try { Code.Combat.AI.CombatBrain.Tick(dt); }    // v0.21.0 战斗AI决策（节流）
+                        finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.BrainAI, brainT0); }
                     }
                     finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxDirector, dirT0); }
                 }

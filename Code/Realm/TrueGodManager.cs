@@ -276,10 +276,38 @@ namespace Code.Realm
 			}
 		}
 
+		// v0.47.8：全局存档写盘节流。
+		// 实测「死亡回调链」出现过单次 14ms —— 12/13 阶陨落时 EnshrineOnDeath 会同步 JSON 序列化 + 文件写入。
+		// 高倍速下这类死亡会连续发生，每次都要磁盘 IO。改为「标记脏 + 最多 5 秒真正写一次」，
+		// 由 AnnualTickDriver 的 C 级调度定期 Flush（跨存档数据，5 秒延迟可接受）。
+		private static bool _globalDataDirty;
+		private static float _lastGlobalSaveAt = -999f;
+
+		/// <summary>标记需要写盘（不立即 IO）</summary>
+		public static void MarkGlobalDataDirty() { _globalDataDirty = true; }
+
+		/// <summary>如有待写数据则立即写一次（由驱动定期调用）</summary>
+		public static void FlushPendingGlobalData()
+		{
+			if (!_globalDataDirty) return;
+			SaveGlobalDataNow();
+		}
+
 		/// <summary>
-		/// 保存全局真神数据
+		/// 保存全局真神数据（v0.47.8：5 秒合并写盘；紧急路径用 SaveGlobalDataNow）
 		/// </summary>
 		private static void SaveGlobalData()
+		{
+			float now = UnityEngine.Time.realtimeSinceStartup;
+			if (now - _lastGlobalSaveAt < 5f)
+			{
+				_globalDataDirty = true;
+				return;
+			}
+			SaveGlobalDataNow();
+		}
+
+		private static void SaveGlobalDataNow()
 		{
 			try
 			{
@@ -290,6 +318,8 @@ namespace Code.Realm
 				File.WriteAllText(tmp, json);
 				if (File.Exists(GlobalDataPath)) File.Delete(GlobalDataPath);
 				File.Move(tmp, GlobalDataPath);
+				_globalDataDirty = false;
+				_lastGlobalSaveAt = UnityEngine.Time.realtimeSinceStartup;
 				DSDebug.Verbose($"[圣所] 存档写入：圣所 {_globalData.TrueGods.Count} 位 / 回归池 {_globalData.Reincarnations.Count} 条");
 			}
 			catch (Exception e)

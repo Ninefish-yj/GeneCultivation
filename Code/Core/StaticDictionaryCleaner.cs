@@ -12,50 +12,88 @@ namespace Code.Core
     public static class StaticDictionaryCleaner
     {
         private static float _lastPruneTime = 0f;
-        private const float PruneInterval = 30f; // 每30秒清理一次
+        private const float PruneInterval = 30f; // 每30秒启动一次清理
+        // v0.47.8：分片清理。实测一次完整清理出现过 29.24ms（单个帧尖刺），
+        // 现在把「建存活集合 + 5 个模块」拆成 6 个阶段，每次调用最多花 2ms，
+        // 整个清扫在几次 A 级调度内完成，不再有单帧 29ms 的尖刺。
+        private const float StageBudgetSec = 0.002f;
+        private static int _stage = 6;
+        private static bool _sweepRunning;
+        private static readonly HashSet<long> _aliveIdsCache = new HashSet<long>();
 
-        /// <summary>每帧调用，定期清理死单位条目</summary>
+        /// <summary>每帧调用，分片完成清理</summary>
         public static void Update()
         {
             float now = Time.unscaledTime;
-            if (now - _lastPruneTime < PruneInterval) return;
-            _lastPruneTime = now;
+            if (!_sweepRunning)
+            {
+                if (now - _lastPruneTime < PruneInterval) return;
+                _lastPruneTime = now;
+                _sweepRunning = true;
+                _stage = 0;
+            }
 
             long perfT0 = PerfMeter.Begin();
             try
             {
-                PruneAllDictionaries();
+                RunSweepStages();
             }
             catch (Exception e)
             {
                 DSDebug.Warning($"[StaticDictionaryCleaner] 清理异常: {e.Message}");
+                _sweepRunning = false;
+                _stage = 6;
             }
             finally { PerfMeter.End(PerfMeter.Section.Maintenance, perfT0); }
         }
 
-        /// <summary>清理所有静态字典中的死单位条目</summary>
-        private static void PruneAllDictionaries()
+        private static void RunSweepStages()
         {
-            // 获取所有活着的单位ID集合
-            HashSet<long> aliveIds = new HashSet<long>();
-            var units = World.world?.units?.units_only_alive;
-            if (units != null)
+            float start = Time.realtimeSinceStartup;
+            while (_sweepRunning && Time.realtimeSinceStartup - start < StageBudgetSec)
             {
-                foreach (var a in units)
+                switch (_stage)
                 {
-                    if (a != null && a.isAlive())
-                        aliveIds.Add(a.getID());
+                    case 0:
+                        BuildAliveIds();
+                        break;
+                    case 1:
+                        PruneRealmDictionaries(_aliveIdsCache);
+                        break;
+                    case 2:
+                        PruneCombatDictionaries(_aliveIdsCache);
+                        break;
+                    case 3:
+                        PruneFxDictionaries(_aliveIdsCache);
+                        break;
+                    case 4:
+                        PruneGenomeDictionaries(_aliveIdsCache);
+                        break;
+                    case 5:
+                        PruneCoreDictionaries(_aliveIdsCache);
+                        DSDebug.Verbose($"[StaticDictionaryCleaner] 清理完成，存活单位数: {_aliveIdsCache.Count}");
+                        break;
+                }
+                _stage++;
+                if (_stage > 5)
+                {
+                    _aliveIdsCache.Clear();
+                    _sweepRunning = false;
                 }
             }
+        }
 
-            // 清理各个模块的字典
-            PruneRealmDictionaries(aliveIds);
-            PruneCombatDictionaries(aliveIds);
-            PruneFxDictionaries(aliveIds);
-            PruneGenomeDictionaries(aliveIds);
-            PruneCoreDictionaries(aliveIds);
-
-            DSDebug.Verbose($"[StaticDictionaryCleaner] 清理完成，存活单位数: {aliveIds.Count}");
+        /// <summary>获取所有活着的单位ID集合（分片阶段 0）</summary>
+        private static void BuildAliveIds()
+        {
+            _aliveIdsCache.Clear();
+            var units = World.world?.units?.units_only_alive;
+            if (units == null) return;
+            foreach (var a in units)
+            {
+                if (a != null && a.isAlive())
+                    _aliveIdsCache.Add(a.getID());
+            }
         }
 
         /// <summary>清理Realm模块的字典</summary>

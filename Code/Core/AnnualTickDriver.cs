@@ -266,6 +266,9 @@ namespace Code.Core
 
                 // v0.27.34 裂隙虚空持续涌动（特效持续=裂隙持续，世界暂停不重放）
                 try { Code.Disaster.DisasterManager.TickRiftPulse(); } catch (Exception) { }
+
+                // v0.47.8：把「真神全局数据」的合并写盘放到低频调度里（死亡路径只标脏，不做磁盘 IO）
+                try { Code.Realm.TrueGodManager.FlushPendingGlobalData(); } catch (Exception) { }
             }
 
             // 每600帧输出一次调试信息（仅在详细日志模式下）
