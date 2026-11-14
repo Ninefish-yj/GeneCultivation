@@ -299,27 +299,38 @@ namespace Code.Core
                 DSDebug.Verbose("===== 全局年度结算开始 =====");
 
                 // 步骤0：清理失效ID + 补充注册新单位的死亡回调
-                CleanupInactiveCultivators();
-                Events.EventHooks.CheckAndHookNewActors();
+                // v0.47.4：分步归因，日志里能看出是「挂钩/失控」「觉醒」「灾变」「收尾」哪一段贵
+                long miscT0 = PerfMeter.Begin();
+                try
+                {
+                    CleanupInactiveCultivators();
+                    Events.EventHooks.CheckAndHookNewActors();
 
-                // 步骤0.3：动态真神纪元检查当前主宰是否存活，陨落则纪元更迭
-                try { CheckDominatorAlive(); } catch (Exception e) { DSDebug.Warning($"主宰存活检查异常: {e.Message}"); }
+                    // 步骤0.3：动态真神纪元检查当前主宰是否存活，陨落则纪元更迭
+                    try { CheckDominatorAlive(); } catch (Exception e) { DSDebug.Warning($"主宰存活检查异常: {e.Message}"); }
 
-                // 步骤0.5：战乱+地形破坏失控指数结算
-                Events.EventHooks.OnAnnualTick();
+                    // 步骤0.5：战乱+地形破坏失控指数结算
+                    Events.EventHooks.OnAnnualTick();
 
-                // 步骤0.7：神名念诵——登神级单位年度仪式，召唤回归池之神降临（v0.18.86）
-                try { Code.Realm.PantheonSummon.AnnualSummonCheck(); }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 神名念诵异常: " + dsEx.Message); }
+                    // 步骤0.7：神名念诵——登神级单位年度仪式，召唤回归池之神降临（v0.18.86）
+                    try { Code.Realm.PantheonSummon.AnnualSummonCheck(); }
+                    catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 神名念诵异常: " + dsEx.Message); }
+                }
+                finally { PerfMeter.End(PerfMeter.Section.AnnualMisc, miscT0); }
 
                 // 步骤1：凡人觉醒（全局抽样，不遍历全部单位）
-                AwakenMortals();
-                // v0.26.82：自家岩浆的自然冷却（否则打完架满图岩浆永远不消）
-                try { Code.Combat.DSTerrainDestruction.CoolOldLava(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                long awakenT0 = PerfMeter.Begin();
+                try
+                {
+                    AwakenMortals();
+                    // v0.26.82：自家岩浆的自然冷却（否则打完架满图岩浆永远不消）
+                    try { Code.Combat.DSTerrainDestruction.CoolOldLava(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
-                // 步骤1.5：超能进阶（年度自动事件，极低概率，境界+年限门槛）
-                try { Code.Realm.Prototype.PrototypeEvolution.AnnualSweep(); }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 超能进阶年度扫描异常: " + dsEx.Message); }
+                    // 步骤1.5：超能进阶（年度自动事件，极低概率，境界+年限门槛）
+                    try { Code.Realm.Prototype.PrototypeEvolution.AnnualSweep(); }
+                    catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 超能进阶年度扫描异常: " + dsEx.Message); }
+                }
+                finally { PerfMeter.End(PerfMeter.Section.AnnualAwaken, awakenT0); }
 
                 // 步骤2：活跃超能者年度结算——v0.26.111 改为**分帧摊还**：
                 // 这里只入队，真正的单位结算由 AnnualTickDriver 每帧按 PerfGovernor 预算消费，
@@ -346,27 +357,32 @@ namespace Code.Core
                 EnqueueUnitSettlement(snapshot, runBackfill);
 
                 // 步骤9：灾变系统年度结算（天地屏障、虚空裂隙）
-                if (Code.Core.GeneCultivationConfig.EnableDisasterSystem) Disaster.DisasterManager.OnAnnualTick();
+                long disT0 = PerfMeter.Begin();
+                try
+                {
+                    if (Code.Core.GeneCultivationConfig.EnableDisasterSystem) Disaster.DisasterManager.OnAnnualTick();
 
-                // 步骤10：宏观维度空间年度结算
-                Dimension.DimensionRealmManager.OnAnnualTick();
+                    // 步骤10：宏观维度空间年度结算
+                    Dimension.DimensionRealmManager.OnAnnualTick();
+                }
+                finally { PerfMeter.End(PerfMeter.Section.AnnualDisaster, disT0); }
 
-                // 步骤10.5：境界内容系统年度结算（技能冷却、事件、建筑效果）
-                Realm.RealmAbilities.OnAnnualTick();
-                Realm.RealmMechanics.OnAnnualTick(); // 基因化身回收 + 神眷清理
-                if (Code.Core.GeneCultivationConfig.EnableRealmEvents) Realm.RealmEvents.OnAnnualTick();
-                Realm.TitleSuffixManager.OnAnnualTick(); // v0.33.7：阶位之王年度结算
+                // 步骤10.5：境界内容系统年度结算（技能冷却、事件、建筑效果）+ 收尾
+                long tailT0 = PerfMeter.Begin();
+                try
+                {
+                    Realm.RealmAbilities.OnAnnualTick();
+                    Realm.RealmMechanics.OnAnnualTick(); // 基因化身回收 + 神眷清理
+                    if (Code.Core.GeneCultivationConfig.EnableRealmEvents) Realm.RealmEvents.OnAnnualTick();
+                    Realm.TitleSuffixManager.OnAnnualTick(); // v0.33.7：阶位之王年度结算
 
-                // 步骤10.55：领域脉冲已迁到 CombatFxDirector.Tick() 每秒节流（v0.39.42）；
-                // v0.47.0 删除这里的空循环（原来每年对活跃列表做一次 O(A) 的 FindActorById，循环体是空的）。
+                    // 步骤10.55：年度信仰结算（登神级收集信徒贡献的信仰能量）
+                    Realm.VanillaIntegration.AnnualFaithSettlement();
 
-                // 步骤10.55：年度信仰结算（登神级收集信徒贡献的信仰能量）
-                Realm.VanillaIntegration.AnnualFaithSettlement();
-
-                // 步骤10.6：历史系统已简化（参考西幻世界实现），消息直接调用message.add()，不需要刷新队列
-
-                // 步骤10.8：自动创办组织（高阶无组织超能者有概率自行组建组织）
-                AutoFoundSects();
+                    // 步骤10.8：自动创办组织（高阶无组织超能者有概率自行组建组织）
+                    AutoFoundSects();
+                }
+                finally { PerfMeter.End(PerfMeter.Section.AnnualTitle, tailT0); }
 
                 DSDebug.Verbose($"===== 全局年度结算完成，活跃超能者={_activeCultivatorIds.Count} =====");
             }
@@ -493,6 +509,8 @@ namespace Code.Core
                 UnitSettleJob job = _pendingUnitSettle.Dequeue();
                 _pendingUnitSet.Remove(job.Id);
                 done++;
+                // v0.47.4：按单位计时（calls=实际结算单位数，单次最差=最贵的那个单位，峰值窗口=每秒总耗时）
+                long unitT0 = PerfMeter.Begin();
                 try
                 {
                     Actor actor = FindActorById(job.Id);
@@ -521,6 +539,7 @@ namespace Code.Core
                 {
                     DSDebug.Verbose("[年度结算] 分帧单位结算异常: " + e.Message);
                 }
+                finally { PerfMeter.End(PerfMeter.Section.UnitSettle, unitT0); }
                 // 单单位超预算：立刻收手，下一帧继续（避免一个全图扫描的单位把整帧吃光）
                 if (UnityEngine.Time.realtimeSinceStartup - start >= budgetSec * 2f) break;
             }
@@ -1559,6 +1578,8 @@ namespace Code.Core
         {
             try
             {
+                // v0.47.4：只计次数——用于判断"每单位每年"的钩子在高倍速下到底被调了多少次
+                PerfMeter.Count(PerfMeter.Section.AgeHook);
                 _patchCallCount++;
                 // 前10次调用输出日志，确认Patch生效
                 if (_patchCallCount <= 10)

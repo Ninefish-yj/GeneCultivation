@@ -189,9 +189,8 @@ namespace Code.Core
                     float settleBudgetMs = PerfGovernor.ProcessBudgetMs * 0.5f;
                     if (pending > 600) settleBudgetMs *= 1.5f;
                     if (pending > 2000) settleBudgetMs *= 2f;
-                    long settleT0 = PerfMeter.Begin();
-                    try { AnnualTickManager.FlushUnitSettlement(settleBudgetMs); }
-                    finally { PerfMeter.End(PerfMeter.Section.UnitSettle, settleT0); }
+                    // 计时在 FlushUnitSettlement 内按"每个单位"记录（calls=单位数，worst=最贵的单个单位）
+                    AnnualTickManager.FlushUnitSettlement(settleBudgetMs);
                 }
             }
             catch (Exception) { }

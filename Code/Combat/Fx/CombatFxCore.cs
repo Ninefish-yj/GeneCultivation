@@ -170,10 +170,24 @@ namespace Code.Combat.Fx
             catch (System.Exception) { /* 原版特效缺帧时静默保持默认 */ }
         }
 
+        // v0.47.4：Camera.main 按帧缓存。OnScreen 在每次命中里会被调用 10~30 次，
+        // 而 Camera.main 是 tag 查找（每次约微秒级），全部集中到每帧一次。
+        private static Camera _mainCam;
+        private static int _mainCamFrame = -1;
+
+        private static Camera MainCameraCached()
+        {
+            int f = Time.frameCount;
+            if (_mainCamFrame == f && _mainCam != null) return _mainCam;
+            _mainCam = Camera.main;
+            _mainCamFrame = f;
+            return _mainCam;
+        }
+
         /// <summary>当前是否在屏幕内（世界坐标 → 屏幕，宽松边界）。</summary>
         public static bool OnScreen(Vector2 at, float pad)
         {
-            Camera cam = Camera.main;
+            Camera cam = MainCameraCached();
             if (cam == null) return true;
             Vector3 sp = cam.WorldToScreenPoint(new Vector3(at.x, at.y, 0f));
             if (sp.z < 0f) return false;

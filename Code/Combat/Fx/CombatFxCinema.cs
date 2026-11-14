@@ -91,8 +91,15 @@ namespace Code.Combat.Fx
 
         private static void UpdateVeil()
         {
+            // v0.47.4：暗幕没在用时先早退，别再每帧 Camera.main（tag 查找）+ MapBox 判定。
+            // 暗幕只在电影化演出期短暂出现，平时 _veilA=0。
+            if (_veilA <= 0.001f)
+            {
+                if (_veil != null && _veil.enabled) _veil.enabled = false;
+                return;
+            }
             Camera cam = Camera.main;
-            if (_veilA <= 0.001f || cam == null || !MapBox.isRenderGameplay())
+            if (cam == null || !MapBox.isRenderGameplay())
             {
                 if (_veil != null) _veil.enabled = false;
                 return;

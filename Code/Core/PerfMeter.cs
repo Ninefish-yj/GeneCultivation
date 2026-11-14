@@ -33,6 +33,11 @@ namespace Code.Core
             RebuildActive,      // 活跃超能者列表重建（全图）
             TierCache,          // 境界计数缓存重建（全图）
             UiGui,              // 全部 IMGUI 绘制（多窗口累加）
+            AgeHook,            // Actor.updateAge Postfix（每单位每年，只计次数）
+            AnnualMisc,         // 年度结算·杂项（挂钩新单位 + 战乱/地形失控）
+            AnnualAwaken,       // 年度结算·凡人觉醒
+            AnnualDisaster,     // 年度结算·灾变 + 维度
+            AnnualTitle,        // 年度结算·称号/组织/信仰等收尾
             Count
         }
 
@@ -168,6 +173,11 @@ namespace Code.Core
                 case Section.RebuildActive: return "活跃列表重建";
                 case Section.TierCache: return "境界缓存重建";
                 case Section.UiGui: return "IMGUI 绘制";
+                case Section.AgeHook: return "年龄钩子(次数)";
+                case Section.AnnualMisc: return "年度·挂钩/失控";
+                case Section.AnnualAwaken: return "年度·凡人觉醒";
+                case Section.AnnualDisaster: return "年度·灾变+维度";
+                case Section.AnnualTitle: return "年度·称号/组织/信仰";
                 default: return section.ToString();
             }
         }

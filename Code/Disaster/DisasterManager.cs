@@ -466,6 +466,12 @@ namespace Code.Disaster
         }
 
         /// <summary>裂隙对附近单位造成伤害（所有单位，不仅仅是超能者）</summary>
+        // v0.47.4：改为「单位外层 / 裂隙内层」的单趟遍历，并用平方距离先筛。
+        // 原来是 裂隙×单位 的嵌套（O(R×N)）且每对都算一次 sqrt + 读属性；
+        // 现在每个单位只取一次坐标，30 格外的裂隙在开方前就被平方比较筛掉。
+        private static readonly List<(float X, float Y, float Power)> _activeRiftSnapshot =
+            new List<(float, float, float)>(16);
+
         private static void ApplyRiftDamage()
         {
             if (World.world == null || World.world.units == null) return;
@@ -473,31 +479,40 @@ namespace Code.Disaster
             int damagedCount = 0;
             int corruptedCount = 0;
 
-            foreach (var rift in _rifts)
+            _activeRiftSnapshot.Clear();
+            for (int i = 0; i < _rifts.Count; i++)
             {
-                if (!rift.IsActive) continue;
+                var r = _rifts[i];
+                if (r == null || !r.IsActive) continue;
+                _activeRiftSnapshot.Add((r.X, r.Y, r.Power));
+            }
 
-                // 对所有存活单位造成伤害（非逐帧遍历，年度级别）
-                foreach (var actor in World.world.units.units_only_alive)
+            if (_activeRiftSnapshot.Count > 0)
+            {
+                var units = World.world.units.units_only_alive;
+                for (int ui = 0; ui < units.Count; ui++)
                 {
+                    Actor actor = units[ui];
                     if (actor == null || !actor.isAlive()) continue;
+                    Vector2 p = actor.current_position;
 
-                    float dist = Vector2.Distance(
-                        new Vector2(rift.X, rift.Y),
-                        actor.current_position);
-
-                    // 裂隙影响范围30格（扩大范围，增强效果）
-                    if (dist < 30f)
+                    for (int ri = 0; ri < _activeRiftSnapshot.Count; ri++)
                     {
-                        float damage = rift.Power * (1f - dist / 30f) * 2f; // 伤害翻倍
-                        
+                        var r = _activeRiftSnapshot[ri];
+                        float dx = r.X - p.x;
+                        float dy = r.Y - p.y;
+                        float sq = dx * dx + dy * dy;
+                        if (sq > 900f) continue;          // 30 格平方，先粗筛
+                        float dist = Mathf.Sqrt(sq);
+
+                        // 裂隙影响范围30格（扩大范围，增强效果）
+                        float damage = r.Power * (1f - dist / 30f) * 2f; // 伤害翻倍
+
                         // 获取境界（用于后面的虚空侵蚀状态和统计判断）
                         int tier = CultivationData.GetRealmTier(actor);
-                        
+
                         // 接入GE公式（基因能量统一公式）：基因能量越高，对虚空裂隙伤害的抗性越高
-                        // 替换硬编码的境界抗性，使用GE公式的防御加成动态计算
                         float geArmorBonus = Code.Core.GeneEnergyCalculator.GetArmorBonus(actor);
-                        // 防御加成越高，受到的伤害越低（最低10%伤害，避免完全免疫）
                         damage *= Mathf.Max(0.1f, 1f - geArmorBonus * 0.5f);
 
                         if (damage > 1f)
@@ -521,6 +536,8 @@ namespace Code.Disaster
                         {
                             try { CultivationData.AddDisasterSurvived(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ApplyRiftDamage 异常: " + dsEx.Message); }
                         }
+
+                        if (!actor.isAlive()) break;   // 已被裂隙打死，不再吃剩余裂隙
                     }
                 }
             }

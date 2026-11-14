@@ -486,14 +486,25 @@ namespace Code.Data
 
         /// <summary>
         /// 获取已解锁的基因节点ID列表
+        /// v0.47.4：按存储串缓存解析结果（串变自动失效）。原来每次调用都 Split(',') 分配一堆子串，
+        /// 而它在单位年度结算的图谱/连锁计算里被反复调用。
+        /// 返回的列表**只读**（调用方不要修改，修改请走 UnlockGene）。
         /// </summary>
+        private static readonly Dictionary<string, List<string>> _geneListCache = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        private const int GeneListCacheMax = 1024;
+
         public static List<string> GetUnlockedGenes(Actor actor)
         {
-            if (actor == null || ActorDataAccessor.GetData(actor) == null) return new List<string>();
-            if (ActorDataAccessor.GetData(actor).custom_data_string == null) return new List<string>();
-            ActorDataAccessor.GetData(actor).custom_data_string.TryGetValue(K_GENE_UNLOCKED, out string val);
-            if (string.IsNullOrEmpty(val)) return new List<string>();
-            return new List<string>(val.Split(','));
+            var data = ActorDataAccessor.GetData(actor);
+            if (data == null || data.custom_data_string == null) return _emptyGeneList;
+            string val;
+            if (!data.custom_data_string.TryGetValue(K_GENE_UNLOCKED, out val) || string.IsNullOrEmpty(val)) return _emptyGeneList;
+            List<string> cached;
+            if (_geneListCache.TryGetValue(val, out cached)) return cached;
+            cached = new List<string>(val.Split(','));
+            if (_geneListCache.Count >= GeneListCacheMax) _geneListCache.Clear();
+            _geneListCache[val] = cached;
+            return cached;
         }
 
         /// <summary>
@@ -546,9 +557,10 @@ namespace Code.Data
             if (IsGeneUnlocked(actor, geneId)) return;
             EnsureCustomDataInitialized(actor);
             if (d0.custom_data_string == null) return;
-            List<string> unlocked = GetUnlockedGenes(actor);
-            unlocked.Add(geneId);
-            d0.custom_data_string[K_GENE_UNLOCKED] = string.Join(",", unlocked);
+            // v0.47.4：直接追加存储串（不再取出 List 再 Join；GetUnlockedGenes 的返回值已改为共享只读）
+            string cur;
+            d0.custom_data_string.TryGetValue(K_GENE_UNLOCKED, out cur);
+            d0.custom_data_string[K_GENE_UNLOCKED] = string.IsNullOrEmpty(cur) ? geneId : cur + "," + geneId;
             // v0.47.3：解锁基因 → 有效基因集缓存失效
             try { Code.Realm.Genome.GenomeEffects.InvalidateCache(actor); } catch { }
         }
@@ -689,6 +701,8 @@ namespace Code.Data
         public static void ClearRuntimeCaches()
         {
             _unlockedCache.Clear();
+            _geneListCache.Clear();   // v0.47.4：已解锁基因解析缓存
+            _geneSetCache.Clear();    // v0.47.0：已解锁基因集合缓存
         }
 
         /// <summary>获取已解锁的基因列表（带运行时缓存，避免每次Split分配GC）</summary>
