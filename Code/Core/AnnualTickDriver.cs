@@ -55,6 +55,7 @@ namespace Code.Core
         internal static readonly Dictionary<long, float> _lastKnownHealth = new Dictionary<long, float>();
         internal static readonly Dictionary<long, float> _lastDamagedTime = new Dictionary<long, float>();
         private static float _lastCombatStatePrune;   // v0.41.1：定期清理死单位战斗状态（防内存泄漏）
+        private static int _regenCursor;              // v0.47.7：回血轮转游标（按预算分批）
 
         /// <summary>查询某单位是否处于"战斗压制"状态（挑战战斗中 / 最近10秒内受伤）。
         /// 供 Harmony patch 外部治疗入口（restoreHealth）使用，实现全局恢复总闸。</summary>
@@ -327,8 +328,20 @@ namespace Code.Core
 			int healedCount = 0;
 			// v0.26.102：纪元加成是全局值，循环外只取一次（原来每个单位都取一遍）
 			float eraLifeRegenBonusHoisted = GeneEnergyCalculator.GetEraLifeRegenBonus();
-            foreach (long id in activeIds)
+            // v0.47.7：实测「持续回血」峰值 91ms（285 个单位一轮）。改为轮转游标 + 2.5ms 预算：
+            // 单次只处理一小批，剩下的下一拍（0.5 秒后）继续，所有单位仍会回血，只是分批完成。
+            int regenTotal = activeIds.Count;
+            int regenStartIdx = _regenCursor % regenTotal;
+            int regenProcessed = 0;
+            float regenT0 = UnityEngine.Time.realtimeSinceStartup;
+            const float RegenBudgetSec = 0.0025f;
+            for (int regenK = 0; regenK < regenTotal; regenK++)
             {
+                if (UnityEngine.Time.realtimeSinceStartup - regenT0 >= RegenBudgetSec) break;
+                int regenIdx = regenStartIdx + regenK;
+                if (regenIdx >= regenTotal) regenIdx -= regenTotal;
+                regenProcessed++;
+                long id = activeIds[regenIdx];
                 try
                 {
                     Actor actor = World.world.units.get(id);
@@ -392,6 +405,7 @@ namespace Code.Core
                 }
                 catch { /* 忽略单个单位恢复失败 */ }
             }
+            _regenCursor = regenTotal > 0 ? (regenStartIdx + regenProcessed) % regenTotal : 0;
 
             // 生命恢复是正常运行，不输出日志（避免刷屏）
 

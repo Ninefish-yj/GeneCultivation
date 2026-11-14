@@ -93,3 +93,23 @@
 2. 100x 跑到原先卡死的年份，卡住/掉帧时按 F3 截图归因段；
 3. 或取 `perf_log.txt` 最后 3~4 段；
 4. 按第 5 节判读，把峰值最高的 2~3 行发回来即可定位。
+
+## 8. 补丁热路径自查表（新增/修改补丁时对照）
+
+| 补丁目标 | 触发频率 | 当前开销 | 结论 |
+|---|---|---|---|
+| `Actor.updateAge` | 每单位每年（10000x 下每秒可达数十万次） | O(1) 入队（HashSet 去重 + List 追加） | ✅ 已入队化 |
+| `Actor.isHovering` / `Actor.updateFall` | 每单位每 tick（`isInAir` 内部调用） | 计数为 0 早退 + 1 次 HashSet | ✅ 登记表 |
+| `Actor.getName` | 每单位每帧多次（AI/UI/日志） | 1 次字典命中 | ✅ 展示名缓存 |
+| `Actor.getHit` | 每次命中 | 无反射；高倍速跳过演出块 | ✅ |
+| `Actor.updateStats` | 每次 stats 重建 | dirty 门禁；加成读缓存 | ✅ |
+| `BaseSimObject.addStatusEffect` | 每次加状态 | 字符串早退；攻击者上下文 struct | ✅ |
+| `Actor.restoreHealth*` | 每次回血 | 两个 bool 门禁 + 一次字典查 | ✅ |
+| `CombatActionLibrary.attack*Action` | 每次攻击 | 副手 key 字符串缓存 | ✅ |
+| `Actor.addTrait/removeTrait`、`checkTraitMutation*` | 事件级 | 低频，未加额外缓存 | ✅ |
+| `AssetLibrary<ActorAsset>.get` | 每次资产查询 | 空 key 早退 | ✅ |
+| `MapBox.checkMainSimulationUpdate` | 每帧 | 高倍速不跳帧；粒子 4 帧步进；计时归因 | ✅ |
+| `UnitWindow.*` / `Chromosome.*` | 开窗/刷新 | 事件级，非每帧 | ✅ |
+
+**新增补丁前先回答**：它是每帧/每 tick/每单位调用吗？第一行能不能用计数或集合早退？会不会分配？
+如果答案不确定，就在 `PerfMeter` 加一段再上线。

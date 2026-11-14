@@ -28,6 +28,8 @@ namespace Code.Core
         private static readonly Dictionary<long, int> _activeIndex = new Dictionary<long, int>();
         // v0.47.0：技能维持结算的复用缓冲（避免每单位每年 new List）
         private static readonly List<Realm.RealmAbility> _statusUpkeepBuffer = new List<Realm.RealmAbility>(16);
+        // v0.47.7：凡人觉醒轮转游标（按时间预算分片扫描，保证所有单位几轮内都被检查）
+        private static int _awakenCursor;
 
         // 性能统计
         public static int LastSettledCount { get; private set; }
@@ -369,17 +371,25 @@ namespace Code.Core
 
                 // 步骤1：凡人觉醒（全局抽样，不遍历全部单位）
                 long awakenT0 = PerfMeter.Begin();
+                try { AwakenMortals(); }
+                finally { PerfMeter.End(PerfMeter.Section.AnnualAwaken, awakenT0); }
+
+                long lavaT0 = PerfMeter.Begin();
                 try
                 {
-                    AwakenMortals();
                     // v0.26.82：自家岩浆的自然冷却（否则打完架满图岩浆永远不消）
                     try { Code.Combat.DSTerrainDestruction.CoolOldLava(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                }
+                finally { PerfMeter.End(PerfMeter.Section.AnnualLava, lavaT0); }
 
+                long evoT0 = PerfMeter.Begin();
+                try
+                {
                     // 步骤1.5：超能进阶（年度自动事件，极低概率，境界+年限门槛）
                     try { Code.Realm.Prototype.PrototypeEvolution.AnnualSweep(); }
                     catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 超能进阶年度扫描异常: " + dsEx.Message); }
                 }
-                finally { PerfMeter.End(PerfMeter.Section.AnnualAwaken, awakenT0); }
+                finally { PerfMeter.End(PerfMeter.Section.AnnualProtoEvo, evoT0); }
 
                 // 步骤2：活跃超能者年度结算——v0.26.111 改为**分帧摊还**：
                 // 这里只入队，真正的单位结算由 AnnualTickDriver 每帧按 PerfGovernor 预算消费，
@@ -501,6 +511,7 @@ namespace Code.Core
         private const int MaxPendingUnits = 20000;
         private static int _pendingBackfilled;
         private static int _droppedUnitSettle;
+        private static float _lastSlowUnitLog = -999f;   // v0.47.7：慢单位诊断限频
 
         public static bool HasPendingUnitWork => _pendingUnitSettle.Count > 0;
         public static int PendingUnitCount => _pendingUnitSettle.Count;
@@ -560,9 +571,11 @@ namespace Code.Core
                 done++;
                 // v0.47.4：按单位计时（calls=实际结算单位数，单次最差=最贵的那个单位，峰值窗口=每秒总耗时）
                 long unitT0 = PerfMeter.Begin();
+                Actor settledActor = null;
                 try
                 {
                     Actor actor = FindActorById(job.Id);
+                    settledActor = actor;
                     if (actor == null || !actor.isAlive() || !CultivationData.IsAscended(actor)) continue;
 
                     if (job.Backfill)
@@ -589,6 +602,15 @@ namespace Code.Core
                     DSDebug.Verbose("[年度结算] 分帧单位结算异常: " + e.Message);
                 }
                 finally { PerfMeter.End(PerfMeter.Section.UnitSettle, unitT0); }
+
+                // v0.47.7：慢单位诊断（实测出现过单单位 40ms）。30 秒最多报一条，指明是谁、几阶。
+                double unitMs = PerfMeter.ElapsedMs(unitT0);
+                if (unitMs > 5.0 && Time.realtimeSinceStartup - _lastSlowUnitLog > 30f)
+                {
+                    _lastSlowUnitLog = Time.realtimeSinceStartup;
+                    int slowTier = settledActor != null ? CultivationData.GetRealmTier(settledActor) : 0;
+                    DSDebug.Warning($"[年度结算] 单单位结算 {unitMs:F1}ms：阶{slowTier} id={job.Id} name={(settledActor != null ? settledActor.getName() : "?")}");
+                }
                 // 单单位超预算：立刻收手，下一帧继续（避免一个全图扫描的单位把整帧吃光）
                 if (UnityEngine.Time.realtimeSinceStartup - start >= budgetSec * 2f) break;
             }
@@ -1292,6 +1314,14 @@ namespace Code.Core
             int maxCheckPerYear = IsHighSpeed ? 999999 : 2000;
             int totalUnits = 0;
             int errorCount = 0;
+            bool budgetHit = false;
+
+            // v0.47.7：按时间预算 + 轮转游标。
+            // 实测「年度·凡人觉醒」峰值可达 358ms（觉醒链本身很重），不能再"每次结算把所有单位扫一遍"。
+            // 单次最多花 8ms（正常速度 25ms），从上次停下的位置继续，几轮之内所有单位都会被检查到。
+            float awakenStart = Time.realtimeSinceStartup;
+            float awakenBudget = IsHighSpeed ? 0.008f : 0.025f;
+            int scanned = 0;
 
             try
             {
@@ -1301,43 +1331,54 @@ namespace Code.Core
                     return;
                 }
 
-                foreach (var actor in aliveUnits)
+                int total = aliveUnits.Count;
+                if (total > 0)
                 {
-                    totalUnits++;
-                    if (checkedCount >= maxCheckPerYear) break;
-                    if (actor == null || !actor.isAlive()) continue;
-
-                    try
+                    int start = _awakenCursor % total;
+                    for (int k = 0; k < total; k++)
                     {
-                        if (CultivationData.IsAscended(actor)) continue;
-                        // v0.18.96 圣所派遣单位：即使境界意外丢失也不当凡人重新觉醒（防"放置登神被播报觉醒"）
-                        if (Code.Realm.TrueGodManager.IsSanctuaryBorn(actor)) continue;
+                        if (checkedCount >= maxCheckPerYear) break;
+                        if (Time.realtimeSinceStartup - awakenStart >= awakenBudget) { budgetHit = true; break; }
+                        int idx = start + k;
+                        if (idx >= total) idx -= total;
+                        scanned++;
+                        totalUnits++;
+                        Actor actor = aliveUnits[idx];
+                        if (actor == null || !actor.isAlive()) continue;
 
-                        // 动物也可以觉醒超能（现代超能体系特色），达到3阶后自动获得高级脑功能区·文明化
-                        if (actor.isAnimal() && !Code.Core.GeneCultivationConfig.EnableAnimalAwakening) continue;
-                        checkedCount++;
-
-                        // 随机觉醒
-                        if (UnityEngine.Random.value <= CultivationConfig.MortalAwakenChance)
+                        try
                         {
-                            if (RealmJudge.AwakenMortal(actor))
+                            if (CultivationData.IsAscended(actor)) continue;
+                            // v0.18.96 圣所派遣单位：即使境界意外丢失也不当凡人重新觉醒（防"放置登神被播报觉醒"）
+                            if (Code.Realm.TrueGodManager.IsSanctuaryBorn(actor)) continue;
+
+                            // 动物也可以觉醒超能（现代超能体系特色），达到3阶后自动获得高级脑功能区·文明化
+                            if (actor.isAnimal() && !Code.Core.GeneCultivationConfig.EnableAnimalAwakening) continue;
+                            checkedCount++;
+
+                            // 随机觉醒
+                            if (UnityEngine.Random.value <= CultivationConfig.MortalAwakenChance)
                             {
-                                RegisterCultivator(actor);
-                                awakenedCount++;
-                                capAwakened++;   // v0.26.31：随觉醒推进实时判断占比，避免单年冲过上限
-                                // v0.27.53 觉醒演出由 RealmJudge.AwakenMortal 内部统一播放（收敛版），不再叠加年度炸裂演出
+                                if (RealmJudge.AwakenMortal(actor))
+                                {
+                                    RegisterCultivator(actor);
+                                    awakenedCount++;
+                                    capAwakened++;   // v0.26.31：随觉醒推进实时判断占比，避免单年冲过上限
+                                    // v0.27.53 觉醒演出由 RealmJudge.AwakenMortal 内部统一播放（收敛版），不再叠加年度炸裂演出
+                                }
+                                if (AwakenCapReached(capTotal, capAwakened) && !IsHighSpeed) break;   // 高倍速下不限制觉醒上限
                             }
-                            if (AwakenCapReached(capTotal, capAwakened) && !IsHighSpeed) break;   // 高倍速下不限制觉醒上限
                         }
-                    }
-                    catch (Exception e)
-                    {
-                        errorCount++;
-                        if (errorCount <= 3) // 只输出前3个错误，避免刷屏
+                        catch (Exception e)
                         {
-                            DSDebug.Error($"[GeneCultivation] AwakenMortals处理单位异常: {e.Message}\n{e.StackTrace}");
+                            errorCount++;
+                            if (errorCount <= 3) // 只输出前3个错误，避免刷屏
+                            {
+                                DSDebug.Error($"[GeneCultivation] AwakenMortals处理单位异常: {e.Message}\n{e.StackTrace}");
+                            }
                         }
                     }
+                    _awakenCursor = total > 0 ? (start + scanned) % total : 0;
                 }
             }
             catch (Exception e)
@@ -1346,7 +1387,7 @@ namespace Code.Core
             }
 
             // 详细调试日志（仅在调试模式下输出）
-            DSDebug.Verbose($"凡人觉醒结算: 总单位={totalUnits}, 抽样检查={checkedCount}, 觉醒成功={awakenedCount}, 错误={errorCount}, 觉醒概率={CultivationConfig.MortalAwakenChance}");
+            DSDebug.Verbose($"凡人觉醒结算: 总单位={totalUnits}, 抽样检查={checkedCount}, 觉醒成功={awakenedCount}, 错误={errorCount}, 预算用尽={budgetHit}, 概率={CultivationConfig.MortalAwakenChance}");
         }
 
         // v0.27.53 已删除 TryPlayAwakenBurst（Px=1f 巨型金环/冲击波覆盖整屏，用户多次否决"觉醒大场面"）；
@@ -1554,6 +1595,27 @@ namespace Code.Core
         /// 2. 拥有 civilized（文明化）特质（非智慧种族通过超能/进化开智后）
         /// 注意：动物天生不是智慧生物，必须通过超能觉醒达到3阶后获得 civilized 特质才能修炼
         /// </remarks>
+        // v0.47.7：brain 字段按 asset 类型缓存。IsHumanoidCivilized 在「每单位每年」的结算里被调用
+        // （EnergyTurbulenceCalculator.SettleAnnualQi 也会问一次），原来每次 GetField 两次反射。
+        private static readonly Dictionary<Type, System.Reflection.FieldInfo> _brainFieldCache =
+            new Dictionary<Type, System.Reflection.FieldInfo>();
+
+        private static bool HasBrainFlag(object asset)
+        {
+            if (asset == null) return false;
+            Type t = asset.GetType();
+            System.Reflection.FieldInfo f;
+            if (!_brainFieldCache.TryGetValue(t, out f))
+            {
+                f = t.GetField("brain",
+                    System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                _brainFieldCache[t] = f;
+            }
+            if (f == null) return false;
+            object v = f.GetValue(asset);
+            return v is bool b && b;
+        }
+
         public static bool IsHumanoidCivilized(Actor actor)
         {
             if (actor == null) return false;
@@ -1564,18 +1626,12 @@ namespace Code.Core
                 // 有王国时通过 kingdom.asset.brain 判断
                 if (actor.kingdom != null && actor.kingdom.asset != null)
                 {
-                    var brainField = actor.kingdom.asset.GetType().GetField("brain",
-                        System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                    if (brainField != null && (bool)brainField.GetValue(actor.kingdom.asset))
-                        return true;
+                    if (HasBrainFlag(actor.kingdom.asset)) return true;
                 }
                 // 无王国时通过种族 asset 判断
                 if (actor.asset != null)
                 {
-                    var brainField = actor.asset.GetType().GetField("brain",
-                        System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                    if (brainField != null && (bool)brainField.GetValue(actor.asset))
-                        return true;
+                    if (HasBrainFlag(actor.asset)) return true;
                 }
             }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] IsHumanoidCivilized 异常: " + dsEx.Message); }

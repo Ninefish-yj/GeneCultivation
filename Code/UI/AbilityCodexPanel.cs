@@ -648,7 +648,7 @@ public class AbilityCodexPanel : MonoBehaviour
 		GUIStyle cardBadgeStyle = DSGUIStylePool.Label(18, FontStyle.Bold, false, TextAnchor.MiddleCenter);
 		GUIStyle cardNameStyle = DSGUIStylePool.Label(16, FontStyle.Bold, false, TextAnchor.MiddleLeft);
 		GUIStyle cardSubStyle = DSGUIStylePool.Label(12, FontStyle.Normal, false, TextAnchor.MiddleLeft);
-		string cardSubText = string.Format(UILocalization.Get("realm_tier_fmt"), tier);
+		string cardSubText = ""; // v0.46.12：去掉"X阶"小字，只保留境界名称
 		float cardBadge = Mathf.Max(44f, Code.UI.DSUIText.Height(tier.ToString(), cardBadgeStyle, 300f) + 10f);
 		float cardNameH = Code.UI.DSUIText.Height(tierName, cardNameStyle, num - cardBadge - 24f);
 		float cardSubH = Code.UI.DSUIText.Height(cardSubText, cardSubStyle, num - cardBadge - 24f);

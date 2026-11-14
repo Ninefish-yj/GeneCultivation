@@ -432,8 +432,8 @@ namespace Code.UI
         /// <summary>构建境界显示文本</summary>
         private static string BuildRealmText(Actor actor, int tier)
         {
-            string tierName = GetTierName(tier);
-            return string.Format(UILocalization.Get("realm_format"), tier, tierName);
+            // v0.46.12：只显示境界名称，去掉"X阶"前缀
+            return GetTierName(tier);
         }
         /// <summary>构建神名/所属神文本（v0.18.31）：真神显示神名，神眷者显示所属神，其余为空</summary>
         private static string BuildGodNameLine(Actor actor, int tier)

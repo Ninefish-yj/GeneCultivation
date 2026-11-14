@@ -36,7 +36,9 @@ namespace Code.Core
             AgeHook,            // Actor.updateAge Postfix（每单位每年，只计次数）
             AgeDrain,           // 年龄事件队列消费
             AnnualMisc,         // 年度结算·杂项（挂钩新单位 + 战乱/地形失控）
-            AnnualAwaken,       // 年度结算·凡人觉醒
+            AnnualAwaken,       // 年度结算·凡人觉醒（实测最大头）
+            AnnualLava,         // 年度结算·岩浆冷却
+            AnnualProtoEvo,     // 年度结算·超能进阶扫描
             AnnualDisaster,     // 年度结算·灾变 + 维度
             AnnualTitle,        // 年度结算·称号/组织/信仰等收尾
             Count
@@ -90,6 +92,13 @@ namespace Code.Core
             if (!Enabled) return;
             _writeCalls[(int)section]++;
             RollWindow(Stopwatch.GetTimestamp());
+        }
+
+        /// <summary>从 Begin() 返回的起点算到现在的毫秒数（用于"慢调用"诊断）</summary>
+        public static double ElapsedMs(long startTicks)
+        {
+            if (startTicks == 0L) return 0.0;
+            return (Stopwatch.GetTimestamp() - startTicks) * MsPerTick;
         }
 
         /// <summary>每帧调用一次（用于 FPS 与窗口滚动）</summary>
@@ -178,6 +187,8 @@ namespace Code.Core
                 case Section.AgeDrain: return "年龄事件消费";
                 case Section.AnnualMisc: return "年度·挂钩/失控";
                 case Section.AnnualAwaken: return "年度·凡人觉醒";
+                case Section.AnnualLava: return "年度·岩浆冷却";
+                case Section.AnnualProtoEvo: return "年度·超能进阶";
                 case Section.AnnualDisaster: return "年度·灾变+维度";
                 case Section.AnnualTitle: return "年度·称号/组织/信仰";
                 default: return section.ToString();

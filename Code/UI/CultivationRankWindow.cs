@@ -437,7 +437,7 @@ namespace Code.UI
             // 榜单维度数值（右侧圆角徽章，参考图数值徽章样式）
             string metricText = _sortMode switch
             {
-                1 => UILocalization.GetTierName(realmTier) + " · " + string.Format(UILocalization.Get("realm_tier_fmt"), realmTier),
+                1 => UILocalization.GetTierName(realmTier),
                 2 => UILocalization.Get("turbulence") + " " + turbulence.ToString("F0"),
                 _ => (en ? "Power " : UILocalization.Get("codex_power")) + CalculatePower(actor, realmTier).ToString("F0"),
             };
