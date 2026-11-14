@@ -267,8 +267,29 @@ namespace Code.Realm
             public float ElementUnlockBonus;
         }
 
-        /// <summary>根据主要基因染色体获取纪元效果</summary>
+        /// <summary>根据主要基因染色体获取纪元效果（v0.47.14：按组缓存，不再每次 new ——
+        /// SettleAnnualQi 里每单位每年都要问一次，原来单次结算就是上千个 EraEffect 对象 + 两千次本地化查表）</summary>
+        private static EraEffect[] _eraEffectCache;
+        private static string _eraEffectLang;
+
         public static EraEffect GetEraEffect(int elementGroup)
+        {
+            string lang = UILocalization.CurrentLanguage;
+            if (_eraEffectCache == null || _eraEffectLang != lang)
+            {
+                _eraEffectCache = new EraEffect[9];
+                _eraEffectLang = lang;
+            }
+            int g = elementGroup;
+            if (g < 0 || g > 7) g = 8;   // 8 = 混沌/默认
+            EraEffect cached = _eraEffectCache[g];
+            if (cached != null) return cached;
+            cached = CreateEraEffect(g);
+            _eraEffectCache[g] = cached;
+            return cached;
+        }
+
+        private static EraEffect CreateEraEffect(int elementGroup)
         {
             switch (elementGroup)
             {
