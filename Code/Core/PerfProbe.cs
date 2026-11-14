@@ -208,6 +208,47 @@ namespace Code.Core
             }
         }
 
+        /// <summary>v0.47.0：PerfMeter 归因段——每个子系统"最糟 1 秒窗口"的累计耗时与单次最差</summary>
+        private static string BuildMeterLines()
+        {
+            StringBuilder sb = new StringBuilder(768);
+            try
+            {
+                for (int i = 0; i < (int)PerfMeter.Section.Count; i++)
+                {
+                    PerfMeter.Section s = (PerfMeter.Section)i;
+                    double peak = PerfMeter.GetPeakMs(s);
+                    int calls = PerfMeter.GetCalls(s);
+                    if (peak <= 0.0 && calls == 0) continue;
+                    sb.Append("  归因 · ").Append(PerfMeter.NameOf(s))
+                      .Append("  峰值窗口=").Append(peak.ToString("F2", CultureInfo.InvariantCulture)).Append("ms")
+                      .Append("  单次最差=").Append(PerfMeter.GetPeakWorstMs(s).ToString("F2", CultureInfo.InvariantCulture)).Append("ms")
+                      .Append("  最近窗口calls=").Append(calls)
+                      .Append('\n');
+                }
+                sb.Append("  状态 · 单位数=").Append(SafeUnitCount());
+                sb.Append("  活跃超能者=").Append(Safe(() => Code.Core.AnnualTickManager.GetActiveCultivatorCount()));
+                sb.Append("  结算队列=").Append(Safe(() => Code.Core.AnnualTickManager.PendingUnitCount));
+                sb.Append("  队列丢弃累计=").Append(Safe(() => Code.Core.AnnualTickManager.DroppedUnitSettleCount));
+                sb.Append("  存活粒子=").Append(Safe(() => Code.Combat.Fx.CombatFxCore.Live));
+                sb.Append("  档位=").Append(PerfGovernor.Current.ToString())
+                  .Append("  帧时=").Append(PerfGovernor.FrameMs.ToString("F1", CultureInfo.InvariantCulture)).Append("ms");
+                sb.Append('\n');
+            }
+            catch { }
+            return sb.ToString();
+        }
+
+        private static int SafeUnitCount()
+        {
+            try
+            {
+                return World.world != null && World.world.units != null && World.world.units.getSimpleList() != null
+                    ? World.world.units.getSimpleList().Count : -1;
+            }
+            catch { return -1; }
+        }
+
         private static string SafeWorldTime()
         {
             try
@@ -291,6 +332,7 @@ namespace Code.Core
                 sb.Append("  >100ms=").Append(_hitch100);
                 sb.Append('\n');
                 sb.Append(BuildGcLine());
+                sb.Append(BuildMeterLines());
 
                 // 模块耗时
                 if (_annualTickCalls > 0)
@@ -320,6 +362,8 @@ namespace Code.Core
                 sb.Append(TableStatsSnapshot());
 
                 AppendToFile(sb.ToString());
+                // v0.47.0：读完峰值后清零，下个 10 秒窗口重新统计
+                PerfMeter.ResetPeaks();
             }
             catch (Exception e)
             {

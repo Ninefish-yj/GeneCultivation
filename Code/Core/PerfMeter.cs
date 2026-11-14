@@ -1,0 +1,175 @@
+// ============================================================
+// 性能计量层（PerfMeter）v0.47.0
+//
+// 目的：把"卡"从体感变成**可归因的数据**。高倍速下的成本主要来自
+//   「每单位每 tick 的 Harmony patch」×「倍速放大的 tick 数」，
+// 只看总帧率看不出是谁。这里给每个可疑子系统记：
+//   · 最近 1 秒累计耗时（ms）与调用次数
+//   · 本窗口单次最差耗时（ms）
+//   · 计数型事件（死亡、结算、UI 事件）只记次数
+//
+// 设计约束：
+//   · 每次 Begin/End 只有 Stopwatch.GetTimestamp + 两次数组读改写，不做任何分配/装箱/字符串
+//   · 1 秒滚动窗口，双缓冲（写入窗口 / 上一窗口），UI 读上一窗口，避免读数被干扰
+//   · 关闭时（Enabled=false）Begin 返回 0，End 立即返回，开销≈一次分支
+// ============================================================
+
+using System.Diagnostics;
+
+namespace Code.Core
+{
+    /// <summary>可归因的性能计量器（零分配滚动窗口）</summary>
+    public static class PerfMeter
+    {
+        public enum Section
+        {
+            AnnualGlobal = 0,   // 全局年度结算（整段）
+            UnitSettle,         // 分帧单位结算消费
+            Regen,              // 持续生命恢复
+            FxCore,             // 粒子更新（CombatFxCore.Update）
+            FxDirector,         // 战斗演出导演（3 帧组）
+            DeathHook,          // 单位死亡回调链
+            Maintenance,        // 静态字典清理 / 战斗状态清理
+            RebuildActive,      // 活跃超能者列表重建（全图）
+            TierCache,          // 境界计数缓存重建（全图）
+            UiGui,              // 全部 IMGUI 绘制（多窗口累加）
+            Count
+        }
+
+        private const int N = (int)Section.Count;
+        private static readonly double[] _writeMs = new double[N];
+        private static readonly int[] _writeCalls = new int[N];
+        private static readonly double[] _writeWorst = new double[N];
+
+        private static readonly double[] _lastMs = new double[N];
+        private static readonly int[] _lastCalls = new int[N];
+        private static readonly double[] _lastWorst = new double[N];
+
+        // 峰值跟踪：记录"自上次 ResetPeaks 以来最糟的 1 秒窗口"，供 10 秒一次的日志汇总使用
+        private static readonly double[] _peakMs = new double[N];
+        private static readonly double[] _peakWorst = new double[N];
+
+        private static double _windowStart;
+        private static double _lastWindowSeconds;
+        private static int _windowFrames;
+
+        /// <summary>总开关（默认开；关闭后 Begin 返回 0，End 直接返回）</summary>
+        public static bool Enabled = true;
+
+        private static readonly double MsPerTick = 1000.0 / Stopwatch.Frequency;
+
+        /// <summary>开始计时。返回 0 表示未启用（End 会忽略）。</summary>
+        public static long Begin()
+        {
+            if (!Enabled) return 0L;
+            return Stopwatch.GetTimestamp();
+        }
+
+        /// <summary>结束计时并累加</summary>
+        public static void End(Section section, long startTicks)
+        {
+            if (!Enabled || startTicks == 0L) return;
+            long now = Stopwatch.GetTimestamp();
+            double ms = (now - startTicks) * MsPerTick;
+            int i = (int)section;
+            _writeMs[i] += ms;
+            _writeCalls[i]++;
+            if (ms > _writeWorst[i]) _writeWorst[i] = ms;
+            RollWindow(now);
+        }
+
+        /// <summary>只记次数（无持续时间的事件）</summary>
+        public static void Count(Section section)
+        {
+            if (!Enabled) return;
+            _writeCalls[(int)section]++;
+            RollWindow(Stopwatch.GetTimestamp());
+        }
+
+        /// <summary>每帧调用一次（用于 FPS 与窗口滚动）</summary>
+        public static void Tick()
+        {
+            if (!Enabled) return;
+            _windowFrames++;
+            RollWindow(Stopwatch.GetTimestamp());
+        }
+
+        private static void RollWindow(long nowTicks)
+        {
+            double seconds = nowTicks / (double)Stopwatch.Frequency;
+            if (_windowStart <= 0.0)
+            {
+                _windowStart = seconds;
+                return;
+            }
+            if (seconds - _windowStart < 1.0) return;
+
+            _lastWindowSeconds = seconds - _windowStart;
+            for (int i = 0; i < N; i++)
+            {
+                _lastMs[i] = _writeMs[i];
+                _lastCalls[i] = _writeCalls[i];
+                _lastWorst[i] = _writeWorst[i];
+                if (_lastMs[i] > _peakMs[i]) _peakMs[i] = _lastMs[i];
+                if (_lastWorst[i] > _peakWorst[i]) _peakWorst[i] = _lastWorst[i];
+                _writeMs[i] = 0.0;
+                _writeCalls[i] = 0;
+                _writeWorst[i] = 0.0;
+            }
+            _windowStart = seconds;
+            _windowFrames = 0;
+        }
+
+        // ====== 读接口（UI / 日志） ======
+
+        /// <summary>上一窗口内该子系统的累计耗时（ms）</summary>
+        public static double GetMs(Section section) => _lastMs[(int)section];
+
+        /// <summary>上一窗口内该子系统的调用次数</summary>
+        public static int GetCalls(Section section) => _lastCalls[(int)section];
+
+        /// <summary>上一窗口内单次最差耗时（ms）</summary>
+        public static double GetWorstMs(Section section) => _lastWorst[(int)section];
+
+        /// <summary>自上次 ResetPeaks 以来最糟的 1 秒窗口累计耗时（ms）</summary>
+        public static double GetPeakMs(Section section) => _peakMs[(int)section];
+
+        /// <summary>自上次 ResetPeaks 以来单次最差耗时（ms）</summary>
+        public static double GetPeakWorstMs(Section section) => _peakWorst[(int)section];
+
+        /// <summary>清空峰值（日志汇总读完一次后调用）</summary>
+        public static void ResetPeaks()
+        {
+            for (int i = 0; i < N; i++)
+            {
+                _peakMs[i] = 0.0;
+                _peakWorst[i] = 0.0;
+            }
+        }
+
+        /// <summary>上一统计窗口的实际长度（秒）</summary>
+        public static double WindowSeconds => _lastWindowSeconds > 0.0 ? _lastWindowSeconds : 1.0;
+
+        /// <summary>每帧开销占比估计（该子系统耗时 / 窗口时长）</summary>
+        public static double GetSharePercent(Section section) => GetMs(section) / (WindowSeconds * 10.0);
+
+        /// <summary>中文/英文短名（日志与调试面板用）</summary>
+        public static string NameOf(Section section)
+        {
+            switch (section)
+            {
+                case Section.AnnualGlobal: return "年度全局结算";
+                case Section.UnitSettle: return "单位结算消费";
+                case Section.Regen: return "持续回血";
+                case Section.FxCore: return "粒子更新";
+                case Section.FxDirector: return "战斗演出导演";
+                case Section.DeathHook: return "死亡回调链";
+                case Section.Maintenance: return "定期维护清理";
+                case Section.RebuildActive: return "活跃列表重建";
+                case Section.TierCache: return "境界缓存重建";
+                case Section.UiGui: return "IMGUI 绘制";
+                default: return section.ToString();
+            }
+        }
+    }
+}

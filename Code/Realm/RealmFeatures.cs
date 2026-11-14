@@ -17,6 +17,28 @@ namespace Code.Realm
     {
         private static bool _initialized = false;
 
+        // ============================================================
+        //  v0.47.0：境界被动"全图扫描"限流
+        //
+        //  问题：2 阶基因感知 / 9 阶本源汲取 / 12 阶奇点引力都会遍历全图存活单位，而它们挂在
+        //        「每单位每年」的结算里 → 成本 O(N × 该阶人数)。人口上千时单次结算就是上百万次
+        //        Distance + GetRealmTier，高倍速下叠加成立即卡死。
+        //
+        //  做法：给每个被动加一个"真实时间"限流（同类扫描最多每 N 秒一次）。
+        //        正常速度下年度结算本就间隔很久，观感无变化；高倍速下把 O(N²) 压成 O(N)/N秒。
+        // ============================================================
+        private static float _lastPerceptionScan = -999f;
+        private static float _lastOriginDrainScan = -999f;
+        private static float _lastSingularityScan = -999f;
+
+        private static bool TryEnterNearbyScan(ref float lastTime, float intervalSec)
+        {
+            float now = Time.realtimeSinceStartup;
+            if (now - lastTime < intervalSec) return false;
+            lastTime = now;
+            return true;
+        }
+
         /// <summary>初始化境界特色机制</summary>
         public static void Init()
         {
@@ -420,6 +442,8 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
         {
             try
             {
+                // v0.47.0：全图扫描限流（最多每 2 秒一次，避免每单位每年各扫一遍全图）
+                if (!TryEnterNearbyScan(ref _lastPerceptionScan, 2f)) return;
                 int nearbyCount = CountNearbyCultivators(actor, 10f);
                 if (nearbyCount > 0)
                 {
@@ -569,6 +593,8 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
         {
             try
             {
+                // v0.47.0：全图扫描限流（最多每 2 秒一次）
+                if (!TryEnterNearbyScan(ref _lastOriginDrainScan, 2f)) return;
                 if (!WorldSafe.TryGetAliveUnits(out var units)) return;
 
                 float totalDrained = 0f;
@@ -702,6 +728,9 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
         {
             try
             {
+                // v0.47.0：全图扫描限流（最多每 3 秒一次；且这里会对范围内单位 getHit，
+                // 不加限流时 12 阶人数 × 全图单位 = 免疫性 O(N²)，还会连锁触发死亡回调）
+                if (!TryEnterNearbyScan(ref _lastSingularityScan, 3f)) return;
                 // 维度投影自动激活
                 // 维度空间改为玩家手动进入，不再自动激活
                 // if (!CultivationData.IsDimensionProjectionActive(actor))

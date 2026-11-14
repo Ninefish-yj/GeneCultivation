@@ -28,7 +28,6 @@ namespace Code.UI
         private Vector2 _dragStartWindowPos;
         private int _fontSize = 13;
         private long _selectedActorId = -1L;
-        private float _lastRescanTime;
 
         // v0.27.42：排行页签 0=综合战力 1=境界 2=最稳固（失控最低）
         private int _sortMode = 0;
@@ -64,6 +63,14 @@ namespace Code.UI
         }
 
         public void OnGUI()
+        {
+            // v0.47.0：IMGUI 绘制成本归因
+            long perfT0 = Code.Core.PerfMeter.Begin();
+            try { OnGUICore(); }
+            finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.UiGui, perfT0); }
+        }
+
+        private void OnGUICore()
         {
             if (!_visible) return;
 
@@ -168,12 +175,11 @@ namespace Code.UI
 
         private void DrawContent(Rect contentRect)
         {
-            if (Time.realtimeSinceStartup - _lastRescanTime > 1f)
-            {
-                _lastRescanTime = Time.realtimeSinceStartup;
-                AnnualTickManager.RebuildActiveList();
-            }
+            // v0.47.0：数据准备从 OnGUI 剥离——原来每个 GUI 事件（Layout+Repaint+鼠标移动帧 3~6 次/帧）
+            // 都要全图扫一遍拿候选、再对 400 条做排序（比较器里还每次 FindActor + CalculatePower）≈ 2 万次字典查/事件。
+            // 现在 1 Hz 生成一次快照（含 metric 与 power），排序只比缓存值；绘制侧只按快照取前 10。
             _fontSize = Mathf.Clamp(Mathf.FloorToInt(Mathf.Min(contentRect.width / 55f, contentRect.height / 42f)), 11, 18);
+            EnsureRankSnapshot();
 
             using (DSGUISkinInjector.Inject(_fontSize))
             {
@@ -185,44 +191,18 @@ namespace Code.UI
                     Code.UI.DSUIScroll.Begin(_scroll, GUILayout.Height(Mathf.Max(120f, contentRect.height - 58f))),
                     new Rect(contentRect.x, contentRect.y + 58f, contentRect.width, Mathf.Max(80f, contentRect.height - 58f)));
 
-                List<long> activeIds = GetActiveIds();
                 bool en = UILocalization.CurrentLanguage == "en";
-                List<KeyValuePair<long, float>> ranked = new List<KeyValuePair<long, float>>();
-                foreach (long id in activeIds)
-                {
-                    Actor actor = FindActor(id);
-                    if (actor != null)
-                    {
-                        float metric = ComputeMetric(actor);
-                        if (metric >= 0f) ranked.Add(new KeyValuePair<long, float>(id, metric));
-                    }
-                }
-                // 综合/境界：降序；最稳固（失控最低）：升序
-                bool ascending = _sortMode == 2;
-                ranked.Sort((a, b) =>
-                {
-                    int cmp = ascending ? a.Value.CompareTo(b.Value) : b.Value.CompareTo(a.Value);
-                    if (cmp != 0) return cmp;
-                    // 同值按战力降序兜底（境界榜内同阶按战力排，综合榜几乎不会同值）
-                    Actor aa = FindActor(a.Key);
-                    Actor bb = FindActor(b.Key);
-                    if (aa == null || bb == null) return 0;
-                    return CalculatePower(bb, CultivationData.GetRealmTier(bb)).CompareTo(CalculatePower(aa, CultivationData.GetRealmTier(aa)));
-                });
-
-                int show = Mathf.Min(10, ranked.Count);
+                int show = Mathf.Min(10, _snapshot.Count);
                 float rowW = contentRect.width - 20f;
                 // v0.27.54 进度条基准：降序榜取第一名、最稳固榜取全榜最大失控（进度条语义=相对该榜最大值的占比）
-                float maxMetric = ranked.Count > 0
-                    ? (_sortMode == 2 ? ranked[ranked.Count - 1].Value : ranked[0].Value)
-                    : 1f;
-                if (maxMetric <= 0f) maxMetric = 1f;
+                float maxMetric = ComputeMaxMetric();
                 for (int i = 0; i < show; i++)
                 {
-                    Actor actor = FindActor(ranked[i].Key);
+                    RankEntry entry = _snapshot[i];
+                    Actor actor = FindActor(entry.Id);
                     if (actor != null)
                     {
-                        DrawRankRow(actor, ranked[i].Key, i + 1, ranked[i].Value, rowW, maxMetric);
+                        DrawRankRow(actor, entry.Id, i + 1, entry.Metric, rowW, maxMetric);
                     }
                 }
                 if (show == 0)
@@ -237,7 +217,7 @@ namespace Code.UI
                 GUILayout.BeginHorizontal();
                 GUILayout.Space(8f);
                 DSGUIHelper.ColoredLabel(
-                    string.Format(UILocalization.Get("rank_total_fmt"), ranked.Count),
+                    string.Format(UILocalization.Get("rank_total_fmt"), _snapshot.Count),
                     DSUITheme.SecondaryText, _fontSize - 1, FontStyle.Normal);
                 GUILayout.FlexibleSpace();
                 GUILayout.Space(8f);
@@ -246,6 +226,67 @@ namespace Code.UI
                 Code.UI.DSUIScroll.End();
                 GUILayout.EndVertical();
             }
+        }
+
+        // ============================================================
+        //  v0.47.0：排行榜 1 Hz 快照
+        // ============================================================
+        private struct RankEntry
+        {
+            public long Id;
+            public float Metric;
+            public float Power;
+        }
+
+        private readonly List<RankEntry> _snapshot = new List<RankEntry>(256);
+        private float _snapshotAt = -999f;
+        private int _snapshotSort = -1;
+
+        private void EnsureRankSnapshot()
+        {
+            float now = Time.realtimeSinceStartup;
+            if (now - _snapshotAt < 1f && _snapshotSort == _sortMode) return;
+            _snapshotAt = now;
+            _snapshotSort = _sortMode;
+            _snapshot.Clear();
+            try
+            {
+                // 活跃超能者列表本身是事件驱动维护的（觉醒/死亡时增删），不再全图扫描
+                List<long> ids = AnnualTickManager.GetActiveCultivatorIds();
+                if (ids == null) return;
+                for (int i = 0; i < ids.Count; i++)
+                {
+                    long id = ids[i];
+                    Actor actor = FindActor(id);
+                    if (actor == null || !actor.isAlive()) continue;
+                    int tier = CultivationData.GetRealmTier(actor);
+                    if (tier <= 0) continue;
+                    float metric = ComputeMetricFor(actor, tier);
+                    if (metric < 0f) continue;
+                    _snapshot.Add(new RankEntry
+                    {
+                        Id = id,
+                        Metric = metric,
+                        Power = CalculatePower(actor, tier),
+                    });
+                }
+            }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[排行榜] 快照构建异常: " + e.Message); }
+
+            bool ascending = _sortMode == 2;
+            _snapshot.Sort((a, b) =>
+            {
+                int cmp = ascending ? a.Metric.CompareTo(b.Metric) : b.Metric.CompareTo(a.Metric);
+                if (cmp != 0) return cmp;
+                return b.Power.CompareTo(a.Power);   // 同值按战力降序兜底（不再在比较器里访问数据）
+            });
+        }
+
+        private float ComputeMaxMetric()
+        {
+            if (_snapshot.Count == 0) return 1f;
+            float max = _sortMode == 2 ? _snapshot[_snapshot.Count - 1].Metric : _snapshot[0].Metric;
+            return max > 0f ? max : 1f;
         }
 
         /// <summary>v0.27.42：榜单维度页签（法典页签同款分段卡：选中金褐提亮+金色描边）</summary>
@@ -296,18 +337,18 @@ namespace Code.UI
             GUILayout.EndHorizontal();
         }
 
-        /// <summary>按当前榜单维度取值；无效单位返回 -1（不进榜）</summary>
-        private float ComputeMetric(Actor actor)
+        /// <summary>v0.47.0：由调用方传入已取好的 tier，避免快照里重复读境界</summary>
+        private float ComputeMetricFor(Actor actor, int tier)
         {
             if (actor == null || !actor.isAlive()) return -1f;
             switch (_sortMode)
             {
                 case 1: // 境界榜
-                    return CultivationData.GetRealmTier(actor);
+                    return tier;
                 case 2: // 最稳固榜：失控越低越稳
                     return CultivationData.GetTurbulence(actor);
                 default: // 综合战力
-                    return CalculatePower(actor, CultivationData.GetRealmTier(actor));
+                    return CalculatePower(actor, tier);
             }
         }
 
@@ -547,28 +588,6 @@ namespace Code.UI
             GUI.color = new Color(1f, 0.99f, 0.94f, 1f);
             GUI.Label(badgeRect, "#" + rank, bs);
             GUI.color = Color.white;
-        }
-
-        private static List<long> GetActiveIds()
-        {
-            // v0.39.7：不再用 AnnualTickManager 缓存，每次打开都重新扫世界
-            // 原因：缓存是增量轮转更新的（约1秒一圈），刚打开时可能还是旧的
-            var result = new List<long>();
-            try
-            {
-                if (World.world != null && World.world.units != null)
-                {
-                    foreach (var u in World.world.units)
-                    {
-                        if (u == null || !u.isAlive() || u.asset == null) continue;
-                        if (Code.Data.CultivationData.GetRealmTier(u) <= 0) continue;
-                        result.Add(u.getID());
-                        if (result.Count >= 400) break;
-                    }
-                }
-            }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-            return result;
         }
 
         private static Actor FindActor(long id)

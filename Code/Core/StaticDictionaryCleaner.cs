@@ -21,6 +21,7 @@ namespace Code.Core
             if (now - _lastPruneTime < PruneInterval) return;
             _lastPruneTime = now;
 
+            long perfT0 = PerfMeter.Begin();
             try
             {
                 PruneAllDictionaries();
@@ -29,6 +30,7 @@ namespace Code.Core
             {
                 DSDebug.Warning($"[StaticDictionaryCleaner] 清理异常: {e.Message}");
             }
+            finally { PerfMeter.End(PerfMeter.Section.Maintenance, perfT0); }
         }
 
         /// <summary>清理所有静态字典中的死单位条目</summary>

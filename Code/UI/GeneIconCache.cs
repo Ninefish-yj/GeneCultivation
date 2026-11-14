@@ -46,11 +46,28 @@ namespace Code.UI
             return string.IsNullOrEmpty(root) ? "iconRoot=NOT_FOUND" : ("iconRoot=" + root);
         }
 
+        // v0.47.0：UI 图标也要缓存。GetUiIcon 原来每次调用都 Resources.Load（命中还好），
+        // 文件分支更是每次 File.Exists + NCMS.Utils.Sprites.LoadSprite（每次新建 Texture2D+Sprite）。
+        // 法典"支持作者"页每事件都会取一遍，等于每帧泄漏若干纹理。
+        private static readonly Dictionary<string, Sprite> _uiIconCache = new Dictionary<string, Sprite>();
+        private static readonly HashSet<string> _uiIconMiss = new HashSet<string>();
+
         /// <summary>通用 UI 图标加载（v0.26.90：超能树入口按钮等 UI 图标的统一入口）。
         /// 传相对 GameResources 的路径，如 "ui/iconGeneGraph"；加载策略同基因图标（Resources → 文件路径），失败返回 null</summary>
         public static Sprite GetUiIcon(string pRel)
         {
             if (string.IsNullOrEmpty(pRel)) return null;
+            Sprite cached;
+            if (_uiIconCache.TryGetValue(pRel, out cached)) return cached;
+            if (_uiIconMiss.Contains(pRel)) return null;   // 失败也缓存，避免每帧重复 File.Exists/LoadSprite
+            Sprite sp = LoadUiIcon(pRel);
+            if (sp != null) _uiIconCache[pRel] = sp;
+            else _uiIconMiss.Add(pRel);
+            return sp;
+        }
+
+        private static Sprite LoadUiIcon(string pRel)
+        {
             try
             {
                 var sp = Resources.Load<Sprite>(pRel);

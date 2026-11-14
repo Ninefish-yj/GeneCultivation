@@ -91,6 +91,16 @@ namespace Code.Core
         /// <summary>全量重建（对外接口保留：切世界/读档时用）</summary>
         public static void RebuildActiveList()
         {
+            long perfT0 = PerfMeter.Begin();
+            try
+            {
+                RebuildActiveListCore();
+            }
+            finally { PerfMeter.End(PerfMeter.Section.RebuildActive, perfT0); }
+        }
+
+        private static void RebuildActiveListCore()
+        {
             _activeCultivatorSet.Clear();
             _activeCultivatorIds.Clear();
             _activeIndex.Clear();
@@ -280,6 +290,14 @@ namespace Code.Core
         public static bool IsHighSpeed => CurrentSpeedMultiplier > 50f;
 
         private static void ExecuteGlobalAnnualSettlement(bool force = false)
+        {
+            // v0.47.0：整体耗时归因（含被节流提前返回的调用，耗时≈0）
+            long perfT0 = PerfMeter.Begin();
+            try { ExecuteGlobalAnnualSettlementCore(force); }
+            finally { PerfMeter.End(PerfMeter.Section.AnnualGlobal, perfT0); }
+        }
+
+        private static void ExecuteGlobalAnnualSettlementCore(bool force)
         {
             try
             {

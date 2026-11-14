@@ -13,10 +13,16 @@ namespace Code.UI
     {
         private void OnGUI()
         {
-            try { SkillBarHud.OnGUI(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-            try { SkillBarWindow.OnGUI(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-            // v0.40.x：主动技能按钮栏暂时禁用（用户反馈不需要了）
-            // try { Code.Realm.ActiveSkills.ActiveSkillBarHud.OnGUI(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            // v0.47.0：常驻 HUD 的 IMGUI 成本归因（窗口全关时也一直在跑）
+            long perfT0 = Code.Core.PerfMeter.Begin();
+            try
+            {
+                try { SkillBarHud.OnGUI(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                try { SkillBarWindow.OnGUI(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                // v0.40.x：主动技能按钮栏暂时禁用（用户反馈不需要了）
+                // try { Code.Realm.ActiveSkills.ActiveSkillBarHud.OnGUI(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            }
+            finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.UiGui, perfT0); }
         }
     }
 }

@@ -29,9 +29,16 @@ namespace Code.Combat.Fx
         {
             if (fn == null) return;
             if (World.world == null || World.world.isPaused()) return;
+            // v0.47.0：队列上限 + 高倍速直接丢弃。
+            // 高倍速下 CombatFxDirector.Tick() 是不跑的（见 CombatFxFramePatch），
+            // 这里的入队原来只进不出 → 闭包无限堆积（每击 1~3 个），是内存与 GC 的隐性泄漏。
+            if (Code.Core.AnnualTickManager.IsHighSpeed) return;
+            if (_scheduled.Count >= MaxScheduled) return;
             _scheduled.Add(fn);
             _scheduledAt.Add(Time.unscaledTime + Mathf.Max(0.05f, delay));
         }
+
+        private const int MaxScheduled = 256;
 
         private static void EnsureArt()
         {

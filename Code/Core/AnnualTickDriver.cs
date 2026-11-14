@@ -137,6 +137,8 @@ namespace Code.Core
             // ====== S级：核心，每帧都跑 ======
             // v0.26.111：性能自适应监视器（每秒统计帧率，自动 Full/Balanced/Minimal 升降档）
             try { PerfGovernor.Tick(); } catch (Exception) { }
+            // v0.47.0：性能计量层窗口滚动 + FPS
+            try { PerfMeter.Tick(); } catch (Exception) { }
 
             // v0.46.2：轻量性能探针（默认关，调试用）
             try
@@ -187,7 +189,9 @@ namespace Code.Core
                     float settleBudgetMs = PerfGovernor.ProcessBudgetMs * 0.5f;
                     if (pending > 600) settleBudgetMs *= 1.5f;
                     if (pending > 2000) settleBudgetMs *= 2f;
-                    AnnualTickManager.FlushUnitSettlement(settleBudgetMs);
+                    long settleT0 = PerfMeter.Begin();
+                    try { AnnualTickManager.FlushUnitSettlement(settleBudgetMs); }
+                    finally { PerfMeter.End(PerfMeter.Section.UnitSettle, settleT0); }
                 }
             }
             catch (Exception) { }
@@ -223,7 +227,9 @@ namespace Code.Core
                         _regenAccumulator -= REGEN_INTERVAL;
                         _lastRegenReal = Time.realtimeSinceStartup;
                         float _regenStart = Time.realtimeSinceStartup;
+                        long regenT0 = PerfMeter.Begin();
                         try { ApplyContinuousRegeneration(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] Anonymous 异常: " + dsEx.Message); }
+                        finally { PerfMeter.End(PerfMeter.Section.Regen, regenT0); }
                         _lastRegenCost = Mathf.Max(0.001f, Time.realtimeSinceStartup - _regenStart);
                         _nextRegenAllowed = Time.realtimeSinceStartup + Mathf.Clamp((float)REGEN_REAL_INTERVAL + _lastRegenCost * 20f, (float)REGEN_REAL_INTERVAL, 4f);
                     }

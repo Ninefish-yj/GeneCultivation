@@ -156,6 +156,14 @@ namespace Code.Events
         /// </summary>
         private static void OnActorDeath(Actor deadActor)
         {
+            // v0.47.0：死亡回调链耗时归因（死亡风暴时能直接看出每次死亡的成本）
+            long perfT0 = Code.Core.PerfMeter.Begin();
+            try { OnActorDeathCore(deadActor); }
+            finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.DeathHook, perfT0); }
+        }
+
+        private static void OnActorDeathCore(Actor deadActor)
+        {
             if (deadActor == null) return;
 
             // v0.46.0：死亡即时清理——单位死亡时立即清理所有相关字典，不用等30秒周期清理

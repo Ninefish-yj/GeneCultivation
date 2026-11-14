@@ -41,7 +41,10 @@ namespace Code.Combat
     public static class DSTerrainDestruction
     {
         // 地形破坏的冷却时间（避免频繁破坏同一区域）
-        private static HashSet<string> _recentlyDestroyed = new HashSet<string>();
+        // v0.47.0：键从 "x_y" 字符串改为 long 位组合——原来每格每击都拼一次字符串 + 哈希，
+        // 一次半径 16 的破坏就是上千次字符串分配。
+        private static readonly HashSet<long> _recentlyDestroyed = new HashSet<long>();
+        private static long TileKey(int x, int y) => ((long)x << 32) | (uint)y;
         private static float _lastCleanupTime = 0f;
         // v0.28.76：遮罩像素缓存 + 位置冷却（避免每击 GetPixels32 拖垮帧率与粒子预算）
         public static readonly Dictionary<Texture2D, Color32[]> MaskPixelCache = new Dictionary<Texture2D, Color32[]>();
@@ -110,7 +113,7 @@ namespace Code.Combat
                         if (random.NextDouble() > adjustedChance) continue;
 
                         // 冷却检查
-                        string tileKey = $"{x}_{y}";
+                        long tileKey = TileKey(x, y);
                         if (_recentlyDestroyed.Contains(tileKey)) continue;
 
                         // 获取地块
@@ -224,7 +227,7 @@ namespace Code.Combat
                     if (x < 0 || y < 0 || x >= MapBox.width || y >= MapBox.height) continue;
                     bool edge = maskAlpha[j * gw + k] < 120;
                     if (edge && rnd.NextDouble() > destructionChance) continue;   // 只有边缘格才随机
-                    string key0 = x + "_" + y;
+                    long key0 = TileKey(x, y);
                     if (_recentlyDestroyed.Contains(key0)) continue;
                     WorldTile tile0 = World.world.GetTileSimple(x, y);
                     if (tile0 == null) continue;
@@ -307,7 +310,7 @@ namespace Code.Combat
                         int cx = (int)Mathf.Round(center.x + Mathf.Cos(ang) * len);
                         int cy = (int)Mathf.Round(center.y + Mathf.Sin(ang) * len);
                         if (cx < 0 || cy < 0 || cx >= MapBox.width || cy >= MapBox.height) continue;
-                        string key = cx + "_" + cy;
+                        long key = TileKey(cx, cy);
                         if (_recentlyDestroyed.Contains(key)) continue;
                         WorldTile tt = World.world.GetTileSimple(cx, cy);
                         if (tt == null || !IsTileRenderSafe(tt) || (tt.Type != null && tt.Type.liquid)) continue;

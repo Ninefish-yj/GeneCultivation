@@ -76,10 +76,6 @@ public class AbilityCodexPanel : MonoBehaviour
 
 	private float _statusTimer;
 
-	private float _lastRescanTime;
-
-
-
 	private int _currentFontSize;
 
 	// 自绘窗口拖动状态（基因图谱同款）
@@ -106,12 +102,16 @@ public class AbilityCodexPanel : MonoBehaviour
 		return tab != Tab.Sect || Code.Core.GeneCultivationConfig.EnableSectSystem;
 	}
 
+	// v0.47.0：页签枚举静态缓存。原来 VisibleTabCount/VisibleTabAt 每次都 Enum.GetValues（新建数组 + 逐项装箱），
+	// 页签字号自适应循环里每轮要调十几次，是 OnGUI 里的高频小分配。
+	private static readonly Tab[] AllTabs = (Tab[])Enum.GetValues(typeof(Tab));
+
 	private static int VisibleTabCount()
 	{
 		int n = 0;
-		foreach (Tab t in Enum.GetValues(typeof(Tab)))
+		for (int i = 0; i < AllTabs.Length; i++)
 		{
-			if (IsTabVisible(t)) n++;
+			if (IsTabVisible(AllTabs[i])) n++;
 		}
 		return n;
 	}
@@ -119,8 +119,9 @@ public class AbilityCodexPanel : MonoBehaviour
 	private static Tab VisibleTabAt(int index)
 	{
 		int n = 0;
-		foreach (Tab t in Enum.GetValues(typeof(Tab)))
+		for (int i = 0; i < AllTabs.Length; i++)
 		{
+			Tab t = AllTabs[i];
 			if (!IsTabVisible(t)) continue;
 			if (n == index) return t;
 			n++;
@@ -194,6 +195,14 @@ public class AbilityCodexPanel : MonoBehaviour
 	}
 
 	private void OnGUI()
+	{
+		// v0.47.0：IMGUI 绘制成本归因（Layout/Repaint 每帧都会进）
+		long perfT0 = Code.Core.PerfMeter.Begin();
+		try { OnGUICore(); }
+		finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.UiGui, perfT0); }
+	}
+
+	private void OnGUICore()
 	{
             Code.UI.DSUIScroll.CloseAll();   // v0.26.115：清掉上一帧异常残留的滚动裁剪
 		if (_visible != _wasVisible)
@@ -328,11 +337,9 @@ public class AbilityCodexPanel : MonoBehaviour
 
 	private void DrawWindowContent()
 	{
-		if (Time.realtimeSinceStartup - _lastRescanTime > 1f)
-		{
-			_lastRescanTime = Time.realtimeSinceStartup;
-			AnnualTickManager.RebuildActiveList();
-		}
+		// v0.47.0：删掉这里 1 Hz 的 AnnualTickManager.RebuildActiveList()（全图扫描）。
+		// 活跃列表已由觉醒/死亡事件增量维护，且排行榜窗口也有自己的 1 Hz 快照；
+		// 两个窗口各自重建会造成每秒 2 次全图扫描。
 		int num = Mathf.Clamp(Mathf.FloorToInt((_windowRect).width / 60f), 10, 24);
 		int num2 = Mathf.Clamp(Mathf.FloorToInt((_windowRect).height / 50f), 10, 24);
 		_currentFontSize = Mathf.Min(num, num2);
@@ -595,8 +602,16 @@ public class AbilityCodexPanel : MonoBehaviour
 
 	}
 
+	// v0.47.0：最高阶位 1 秒缓存。原来 GetUnlockedRealmCount 被每张境界卡（13 张）在每个 GUI 事件里各调一次，
+	// 每次都是「全图存活单位遍历 + GetRealmTier」，等于每事件 13 遍全图扫描。
+	private static float _unlockedRealmCacheAt = -999f;
+	private static int _unlockedRealmCache;
+
 	private int GetUnlockedRealmCount()
 	{
+		float now = Time.realtimeSinceStartup;
+		if (now - _unlockedRealmCacheAt < 1f) return _unlockedRealmCache;
+		_unlockedRealmCacheAt = now;
 		int num = 0;
 		try
 		{
@@ -618,6 +633,7 @@ public class AbilityCodexPanel : MonoBehaviour
 		catch
 		{
 		}
+		_unlockedRealmCache = num;
 		return num;
 	}
 
@@ -1104,8 +1120,8 @@ public class AbilityCodexPanel : MonoBehaviour
 
 	private static List<long> GetActiveIds()
 	{
-		FieldInfo field = typeof(AnnualTickManager).GetField("_activeCultivatorIds", BindingFlags.Static | BindingFlags.NonPublic);
-		return (field != null) ? ((field.GetValue(null) as List<long>) ?? new List<long>()) : new List<long>();
+		// v0.47.0：走公开 API，不再每次反射 GetField（原来每个 GUI 事件 2~3 次 GetField + 可能 new List）
+		return AnnualTickManager.GetActiveCultivatorIds() ?? new List<long>();
 	}
 
 	private void JumpToActor(Actor actor)
@@ -1435,7 +1451,6 @@ public class AbilityCodexPanel : MonoBehaviour
 		_newSectName = UILocalization.Get("new_sect_name");
 		_statusMessage = "";
 		_statusTimer = 0f;
-		_lastRescanTime = 0f;
 		// 自动字体大小默认14
 		_currentFontSize = 14;
 }

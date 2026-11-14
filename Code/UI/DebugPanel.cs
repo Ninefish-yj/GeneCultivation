@@ -58,6 +58,14 @@ namespace Code.UI
 
         private void OnGUI()
         {
+            // v0.47.0：IMGUI 绘制成本归因
+            long perfT0 = Code.Core.PerfMeter.Begin();
+            try { OnGUICore(); }
+            finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.UiGui, perfT0); }
+        }
+
+        private void OnGUICore()
+        {
             Code.UI.DSUIScroll.CloseAll();   // v0.26.115：清掉上一帧异常残留的滚动裁剪
             // 只在可见状态变化时调用RequestBlock/ReleaseBlock，避免计数混乱
             if (_visible != _wasVisible)
@@ -199,7 +207,33 @@ namespace Code.UI
             DrawStatusRow(UILocalization.Get("debug_verbose_log"), DSDebug.EnableVerboseLog ? UILocalization.Get("debug_on") : UILocalization.Get("debug_off"),
                 DSDebug.EnableVerboseLog ? Color.yellow : Color.gray);
 
+            // ===== v0.47.0：性能归因（最近 1 秒窗口，PerfMeter）=====
+            GUILayout.Space(8f);
+            GUILayout.Label("性能归因（最近1秒 / 峰值=自上次日志以来最糟1秒）", GUILayout.MinHeight(22f));
+            DrawStatusRow("FPS / 帧时", $"{PerfGovernor.Fps:F0} / {PerfGovernor.FrameMs:F1}ms",
+                PerfGovernor.FrameMs <= 20f ? Color.green : (PerfGovernor.FrameMs <= 33f ? Color.yellow : Color.red));
+            DrawStatusRow("结算队列", $"待办={PerfMeterSafe(() => AnnualTickManager.PendingUnitCount)} 丢弃累计={PerfMeterSafe(() => AnnualTickManager.DroppedUnitSettleCount)}",
+                AnnualTickManager.PendingUnitCount > 600 ? Color.yellow : Color.white);
+            DrawStatusRow("存活粒子", PerfMeterSafe(() => Code.Combat.Fx.CombatFxCore.Live).ToString(),
+                Code.Combat.Fx.CombatFxCore.Live > 400 ? Color.yellow : Color.white);
+            for (int i = 0; i < (int)PerfMeter.Section.Count; i++)
+            {
+                PerfMeter.Section s = (PerfMeter.Section)i;
+                int calls = PerfMeter.GetCalls(s);
+                double ms = PerfMeter.GetMs(s);
+                if (calls == 0 && ms <= 0.0) continue;
+                double peak = PerfMeter.GetPeakMs(s);
+                DrawStatusRow(PerfMeter.NameOf(s),
+                    $"{ms:F2}ms × {calls}  峰值{peak:F1}ms",
+                    ms >= 8.0 ? Color.red : (ms >= 3.0 ? Color.yellow : Color.green));
+            }
+
             GUILayout.Space(4f);
+        }
+
+        private static int PerfMeterSafe(System.Func<int> getter)
+        {
+            try { return getter(); } catch { return -1; }
         }
 
         // ============================================================

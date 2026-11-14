@@ -1914,7 +1914,10 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
             if (_tierCacheDirty && Time.unscaledTime >= _lastTierCacheRebuild + TIER_CACHE_REBUILD_INTERVAL)
             {
                 _lastTierCacheRebuild = Time.unscaledTime;
-                RebuildTierCountCache();
+                // v0.47.0：全图重建耗时归因（死亡风暴期间会 0.5 秒一次）
+                long perfT0 = Code.Core.PerfMeter.Begin();
+                try { RebuildTierCountCache(); }
+                finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.TierCache, perfT0); }
             }
             
             int count;
