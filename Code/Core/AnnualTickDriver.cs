@@ -188,8 +188,13 @@ namespace Code.Core
                 if (pending > 0)
                 {
                     float settleBudgetMs = PerfGovernor.ProcessBudgetMs * 0.5f;
-                    if (pending > 600) settleBudgetMs *= 1.5f;
-                    if (pending > 2000) settleBudgetMs *= 2f;
+                    // v0.47.16：预算保底。低帧率时 ProcessBudgetMs 会降到 0.5ms → 每帧只能结算 0.2 个单位，
+                    // 而生产速度 ≈ 活跃超能者数 / 5 秒；实测 183 人时队列长期 100+（有人好几年没结算）。
+                    // 这里给 1.5ms 保底并按积压深度加码（单帧上限 8ms），先把队列消化掉。
+                    if (settleBudgetMs < 1.5f) settleBudgetMs = 1.5f;
+                    if (pending > 300) settleBudgetMs += 1.5f;
+                    if (pending > 800) settleBudgetMs += 1.5f;
+                    if (settleBudgetMs > 8f) settleBudgetMs = 8f;
                     // 计时在 FlushUnitSettlement 内按"每个单位"记录（calls=单位数，worst=最贵的单个单位）
                     AnnualTickManager.FlushUnitSettlement(settleBudgetMs);
                 }
