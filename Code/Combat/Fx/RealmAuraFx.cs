@@ -189,6 +189,9 @@ namespace Code.Combat.Fx
 
             for (int i = 0; i < count; i++)
             {
+                // v0.47.0：候选上限 = 2×环上限。原来无上限收集后对全部候选做**冒泡排序**，
+                // 可见 10 阶+ 单位上千时是 O(n²)（每 0.5 秒一次，百万级比较）。
+                if (_cands.Count >= MaxRings * 2) break;
                 Actor a = vis.array[i];
                 if (a == null || !rd.has_normal_render[i] || !a.isAlive()) continue;
                 int tier = Code.Data.CultivationData.GetRealmTier(a);
@@ -200,11 +203,10 @@ namespace Code.Combat.Fx
                 _candIds.Add(id);
             }
 
-            // 超过上限时按境界排序，只留高阶的
+            // 超过上限时按境界排序，只留高阶的（候选已限流到 ≤2×MaxRings，冒泡成本可接受）
             int n = _cands.Count;
             if (n > MaxRings)
             {
-                // 简单冒泡：按 tier 降序
                 for (int i = 0; i < n; i++)
                 {
                     for (int j = i + 1; j < n; j++)

@@ -354,6 +354,8 @@ namespace Code.Combat.Fx
         public static void PlayAbilityFx(Actor self, Actor other, PrototypeDef def, bool attack, bool force = false)
         {
             if (!Enabled || def == null || self == null) return;
+            // v0.47.0：高倍速下超能演出整体跳过（单次 25~32 个粒子，按命中数放大）
+            if (Code.Core.AnnualTickManager.IsHighSpeed) return;
             // v0.26.111：表现层可降级——帧率低时按 PerfGovernor 档位少播/不播（数据层不受影响）
             if (!force && !Code.Core.PerfGovernor.SpawnHitVfx) return;
             if (!attack && !self.isAlive()) return;

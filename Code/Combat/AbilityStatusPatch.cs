@@ -43,6 +43,10 @@ namespace Code.Combat
 
                 float damage = pDamage;
                 Actor from = pAttacker as Actor;
+                // v0.47.0：高倍速（>50x）下跳过纯表现层调用。
+                // 命中次数 = 倍速 ticks × 参战单位数，演出链（命中火花/漫画冲击帧/叙事/电链/武器光效）
+                // 在高倍速下没人看，却按命中数线性放大；这里统一闸掉，伤害计算与状态效果不受影响。
+                bool cosmetic = !Code.Core.AnnualTickManager.IsHighSpeed;
 
                 // v0.41.0：自伤拦截——释放者不该被自己的技能命中（击晕/击飞/掉血）。
                 // 正常伤害链里 attacker 与 victim 不会相同；出现相同只可能是 AOE/状态/反射把施法者自己算进去了，
@@ -72,7 +76,7 @@ namespace Code.Combat
                 // v0.21.11 受击反应（动画语言）：被超能/登神体系攻击命中的单位做身体演出
                 //   （微颤/踉跄/击飞按伤害占比与境界差定档）。仅超能战斗触发——普通单位
                 //   之间的原版伤害不做演出，防止"路人缘"问题（不干扰原版观感）。
-                if (from != null && __instance != null &&
+                if (cosmetic && from != null && __instance != null &&
                     (CultivationData.IsAscended(from) || Code.Realm.Prototype.PrototypeRegistry.HasPrototype(from)) &&
                     (CultivationData.IsAscended(__instance) || Code.Realm.Prototype.PrototypeRegistry.HasPrototype(__instance)))
                 {
@@ -235,7 +239,7 @@ namespace Code.Combat
                     try
                     {
                         var pDef = Code.Realm.Prototype.PrototypeRegistry.GetForActor(from);
-                        if (pDef != null && (pDef.MainTag == Code.Realm.Prototype.PrototypeTag.Chain
+                        if (cosmetic && pDef != null && (pDef.MainTag == Code.Realm.Prototype.PrototypeTag.Chain
                             || pDef.SubTag == Code.Realm.Prototype.PrototypeTag.Chain))
                         {
                             Code.Combat.Fx.CombatFxDirector.ChainArc(__instance);
@@ -324,7 +328,7 @@ namespace Code.Combat
                         }
                         damage *= (1f + VirtualWeaponSystem.GetVirtualWeaponArmorPenetration(from) * 0.5f);
                         damage += virtualDamage;
-                        VirtualWeaponSystem.PlayWeaponAttackEffect(from, __instance);
+                        if (cosmetic) VirtualWeaponSystem.PlayWeaponAttackEffect(from, __instance);
                     }
                 }
 
@@ -355,7 +359,7 @@ namespace Code.Combat
                 // （仅登神攻击者触发，避免原版生物互殴被演出刷屏）
                 try
                 {
-                    if (from != null && CultivationData.IsAscended(from))
+                    if (cosmetic && from != null && CultivationData.IsAscended(from))
                     {
                         Code.Combat.Fx.CombatFxDirector.HitImpact(__instance, damage);
                     }
@@ -364,7 +368,7 @@ namespace Code.Combat
 
                 // v0.21.43 战斗叙事层：全部伤害计算完成后，按情境触发
                 //   对峙/绝境爆发/斩杀终幕/援护救援（纯表现层，零每帧成本）
-                if (from != null)
+                if (cosmetic && from != null)
                 {
                     try { Code.Combat.Fx.CombatNarrative.OnHit(from, __instance, damage); }
                     catch (System.Exception dsNEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 叙事演出失败: " + dsNEx.Message); }

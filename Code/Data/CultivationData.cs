@@ -35,6 +35,7 @@ namespace Code.Data
         private const string K_LINKAGE_DAMAGE = "ds_link_dmg";   // 基因连锁伤害加成缓存（年度Tick时计算）
         private const string K_LINKAGE_DEFENSE = "ds_link_def";  // 基因连锁防御加成缓存
         private const string K_LINKAGE_HEALTH = "ds_link_hp";    // 基因连锁生命加成缓存
+        private const string K_LINKAGE_SKILL = "ds_link_skill";  // v0.47.0：基因连锁技能伤害缓存（原来每次施法现算全连锁）
 
         // ============================================================
         //  基础数值读写
@@ -194,6 +195,31 @@ namespace Code.Data
             EnsureCustomDataInitialized(actor);
             if (data.custom_data_float == null) return;
             data.custom_data_float[K_LINKAGE_HEALTH] = value;
+        }
+
+        /// <summary>v0.47.0：读取/写入基因连锁技能伤害缓存（-1=未缓存）</summary>
+        public static float GetLinkageSkillCache(Actor actor)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null || data.custom_data_float == null) return -1f;
+            return data.custom_data_float.TryGetValue(K_LINKAGE_SKILL, out float val) ? val : -1f;
+        }
+        public static void SetLinkageSkillCache(Actor actor, float value)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null) return;
+            EnsureCustomDataInitialized(actor);
+            if (data.custom_data_float == null) return;
+            data.custom_data_float[K_LINKAGE_SKILL] = value;
+        }
+
+        /// <summary>v0.47.0：已解锁基因的原始存储串（引用稳定：集合不变时返回同一对象，供"没变就跳过重算"判断）</summary>
+        public static string GetUnlockedGenesRaw(Actor actor)
+        {
+            var data = ActorDataAccessor.GetData(actor);
+            if (data == null || data.custom_data_string == null) return null;
+            string val;
+            return data.custom_data_string.TryGetValue(K_GENE_UNLOCKED, out val) ? val : null;
         }
 
         public static float GetTurbulence(Actor actor)

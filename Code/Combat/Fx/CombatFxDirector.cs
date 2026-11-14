@@ -176,6 +176,8 @@ namespace Code.Combat.Fx
         {
             try
             {
+                // v0.47.0：高倍速下命中演出整体跳过（命中次数按倍速放大，而演出是纯观感）
+                if (Code.Core.AnnualTickManager.IsHighSpeed) return;
                 EnsureArt();
                 if (victim == null || !victim.isAlive()) return;
                 Vector2 pos = AnchorOf(victim, victim.current_position);

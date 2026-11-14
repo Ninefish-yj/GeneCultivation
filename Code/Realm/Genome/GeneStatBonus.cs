@@ -136,6 +136,11 @@ namespace Code.Realm.Genome
             }
         }
 
+        // v0.47.0：复用缓冲。原来每个单位每年为每个基因 new 一个 Dictionary（G+1 个/单位），
+        // 年度结算 1000 单位就是上万次字典分配。
+        private static readonly Dictionary<string, float> _desiredBuf = new Dictionary<string, float>();
+        private static readonly Dictionary<string, float> _oneBuf = new Dictionary<string, float>();
+
         /// <summary>Annual reconcile: recompute by current expression level and write the delta into vanilla stats.</summary>
         public static void ApplyAnnual(Actor pActor)
         {
@@ -143,12 +148,14 @@ namespace Code.Realm.Genome
             var genes = CultivationData.GetUnlockedElements(pActor);
             if (genes == null || genes.Count == 0) return;
 
-            var desired = new Dictionary<string, float>();
+            var desired = _desiredBuf;
+            desired.Clear();
             for (int i = 0; i < genes.Count; i++)
             {
                 string id = genes[i];
                 if (!GenomeEffects.IsGeneMounted(pActor, id)) continue;
-                var one = new Dictionary<string, float>();
+                var one = _oneBuf;
+                one.Clear();
                 BaseOf(id, one);
                 if (one.Count == 0) continue;
                 float scale = ExpressionScale(GenomeEffects.GetExpressionLevel(pActor, id));

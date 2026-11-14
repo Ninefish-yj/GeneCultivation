@@ -60,10 +60,17 @@ namespace Code.Combat.Fx
                 // 用户开高倍速是为了看世界演化，不是看战斗演出，演出全跳才能10000倍速不卡
                 bool highSpeed = Code.Core.AnnualTickManager.IsHighSpeed;
 
-                long fxT0 = Code.Core.PerfMeter.Begin();
-                try { CombatFxCore.Update(dt, CombatFxCinema.Dt); }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] core: " + e.Message); }
-                finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxCore, fxT0); }
+                // v0.47.0：高倍速下粒子改为每 4 帧更新一次（时间步 ×4），省掉 3/4 的 Transform/颜色写入；
+                // 高倍速下画面本就是快进的，观感无差别。
+                int fxStride = highSpeed ? 4 : 1;
+                if (fxStride == 1 || (Time.frameCount % fxStride) == 0)
+                {
+                    float step = Mathf.Min(dt * fxStride, 0.2f);
+                    long fxT0 = Code.Core.PerfMeter.Begin();
+                    try { CombatFxCore.Update(step, CombatFxCinema.Dt * fxStride); }
+                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] core: " + e.Message); }
+                    finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxCore, fxT0); }
+                }
 
                 // v0.46.0：特效分级降级计时器
                 try { FxGovernor.Tick(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }

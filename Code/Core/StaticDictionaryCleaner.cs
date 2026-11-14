@@ -270,6 +270,8 @@ namespace Code.Core
 
                 // v0.47.0：高阶位登记表（飞行/悬浮热路径 O(1) 早退依赖）
                 try { Code.Realm.HighTierFlight.Unregister(deadActor); } catch { }
+                // v0.47.0：基因连锁缓存脏标记
+                try { Code.GeneLinkageSystem.ForgetActor(deadActor); } catch { }
             }
             catch (Exception e)
             {

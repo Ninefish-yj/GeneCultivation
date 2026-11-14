@@ -359,21 +359,76 @@ namespace Code
 
 				/// <summary>
 		/// 计算并缓存所有连锁加成（年度Tick时调用；战斗时直接读缓存，与GE缓存同模式）
+		/// v0.47.0：① 一次 CheckAllLinkages 聚合四类效果（原来每类各算一遍 = 3~4 次全量重算 + 大量分配）
+		///          ② 基因集合（存储串引用）与阶位都没变时直接跳过——解锁基因是低频事件
 		/// </summary>
 		public static void RefreshLinkageCaches(Actor actor)
 		{
 			if (actor == null) return;
 			try
 			{
-				float dmg = ComputeTotalBonus(actor, LinkageEffectType.DamageBonus);
-				float def = ComputeTotalBonus(actor, LinkageEffectType.DefenseBonus);
-				float hp = ComputeTotalBonus(actor, LinkageEffectType.HealthBonus);
+				string raw = CultivationData.GetUnlockedGenesRaw(actor);
+				int tier = CultivationData.GetRealmTier(actor);
+				LinkageStamp old;
+				if (_stamp.TryGetValue(actor, out old)
+					&& ReferenceEquals(old.Raw, raw)
+					&& old.Tier == tier
+					&& CultivationData.GetLinkageDamageCache(actor) >= 0f)
+				{
+					return;   // 基因/阶位都没变，缓存仍有效
+				}
 
-				CultivationData.SetLinkageDamageCache(actor, dmg);
-				CultivationData.SetLinkageDefenseCache(actor, def);
-				CultivationData.SetLinkageHealthCache(actor, hp);
+				List<DynamicLinkage> linkages = CheckAllLinkages(actor);
+				float dmg = 0f, def = 0f, hp = 0f, skill = 0f;
+				for (int i = 0; i < linkages.Count; i++)
+				{
+					DynamicLinkage l = linkages[i];
+					if (l.EffectType == LinkageEffectType.DamageBonus || l.EffectType == LinkageEffectType.AllAttributeBonus) dmg += l.EffectValue;
+					if (l.EffectType == LinkageEffectType.DefenseBonus || l.EffectType == LinkageEffectType.AllAttributeBonus) def += l.EffectValue;
+					if (l.EffectType == LinkageEffectType.HealthBonus || l.EffectType == LinkageEffectType.AllAttributeBonus) hp += l.EffectValue;
+					if (l.EffectType == LinkageEffectType.SkillDamageBonus) skill += l.EffectValue;
+				}
+
+				CultivationData.SetLinkageDamageCache(actor, ApplyGeMultiplier(actor, dmg, 0));
+				CultivationData.SetLinkageDefenseCache(actor, ApplyGeMultiplier(actor, def, 1));
+				CultivationData.SetLinkageHealthCache(actor, ApplyGeMultiplier(actor, hp, 2));
+				CultivationData.SetLinkageSkillCache(actor, ApplyGeMultiplier(actor, skill, 3));
+
+				if (_stamp.Count >= 4096) _stamp.Clear();
+				_stamp[actor] = new LinkageStamp { Raw = raw, Tier = tier };
 			}
 			catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] RefreshLinkageCaches 异常: " + dsEx.Message); }
+		}
+
+		private struct LinkageStamp
+		{
+			public string Raw;
+			public int Tier;
+		}
+
+		private static readonly System.Collections.Generic.Dictionary<Actor, LinkageStamp> _stamp =
+			new System.Collections.Generic.Dictionary<Actor, LinkageStamp>();
+
+		/// <summary>v0.47.0：单位死亡/离开世界时丢弃脏标记（避免字典持有已销毁 Actor）</summary>
+		public static void ForgetActor(Actor actor)
+		{
+			if (actor == null) return;
+			try { _stamp.Remove(actor); } catch { }
+		}
+
+		/// <summary>GE 公式：基因能量越高连锁越强（最多 +50%）。kind: 0=伤害 1=护甲 2=生命 3=技能伤害</summary>
+		private static float ApplyGeMultiplier(Actor actor, float total, int kind)
+		{
+			if (total <= 0f) return total;
+			try
+			{
+				float geBonus;
+				if (kind == 1) geBonus = Code.Core.GeneEnergyCalculator.GetArmorBonus(actor);
+				else if (kind == 2) geBonus = Code.Core.GeneEnergyCalculator.GetHealthBonus(actor);
+				else geBonus = Code.Core.GeneEnergyCalculator.GetDamageBonus(actor);
+				return total * (1f + Mathf.Min(0.5f, geBonus / 100f));
+			}
+			catch { return total; }
 		}
 
 		/// <summary>计算单类连锁加成（含GE倍率）</summary>
@@ -406,28 +461,16 @@ namespace Code
 
 		/// <summary>
 		/// 获取单位的总技能伤害加成（来自动态基因连锁）
+		/// v0.47.0：读年度刷新时算好的缓存；未缓存才现算一次（原来每次施法都重跑一遍全连锁）
 		/// </summary>
 		public static float GetTotalSkillDamageBonus(Actor actor)
 		{
-			var linkages = CheckAllLinkages(actor);
-			float total = 0f;
-			foreach (var linkage in linkages)
-			{
-				if (linkage.EffectType == LinkageEffectType.SkillDamageBonus)
-				{
-					total += linkage.EffectValue;
-				}
-			}
-			// 接入GE公式：基因能量越高，基因连锁效果越强（最多+50%）
-			if (actor != null && total > 0f)
-			{
-				try {
-					float geBonus = Code.Core.GeneEnergyCalculator.GetDamageBonus(actor);
-					float geMultiplier = 1f + Mathf.Min(0.5f, geBonus / 100f); // GE100=+50%
-					total *= geMultiplier;
-				} catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] GetTotalSkillDamageBonus 异常: " + dsEx.Message); }
-			}
-			return total;
+			if (actor == null) return 0f;
+			float cached = CultivationData.GetLinkageSkillCache(actor);
+			if (cached >= 0f) return cached;
+			RefreshLinkageCaches(actor);
+			float again = CultivationData.GetLinkageSkillCache(actor);
+			return again >= 0f ? again : 0f;
 		}
 
 		/// <summary>

@@ -20,6 +20,8 @@ namespace Code.Realm.Prototype
         public static void PlayAttackFx(Actor attacker, Actor target, PrototypeTag tag, bool force = false)
         {
             if (!Enabled || attacker == null) return;
+            // v0.47.0：高倍速下超能攻击演出整体跳过（每次命中会生成 25~32 个粒子 + 突进 + 斩击/震地）
+            if (Code.Core.AnnualTickManager.IsHighSpeed) return;
             if (target == null || !target.isAlive()) return;
             var def = PrototypeRegistry.GetForActor(attacker);
             if (def == null) return;

@@ -148,6 +148,9 @@ namespace Code.Combat.Fx
         /// <summary>v0.28.72：**每阶都有地形改动**——半径/概率按阶位给定，纹理用该阶特效图元</summary>
         public static void ApplyTerrain(Vector2 pPos, int pTier, string pElement, Actor pCaster, float pScale = 1f)
         {
+            // v0.47.0：高倍速下地形演出整体跳过（每次命中都要全图遮罩采样 + 多趟格子遍历，
+            // 是命中链上最重的一块；高倍速玩家看的是世界演化而不是地面焦痕）
+            if (Code.Core.AnnualTickManager.IsHighSpeed) return;
             try
             {
                 int t = Mathf.Clamp(pTier, 1, 13);
