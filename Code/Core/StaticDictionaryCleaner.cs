@@ -184,9 +184,6 @@ namespace Code.Core
             catch { return; }
             if (id == 0L) return;
 
-            // 暂时注释掉所有字典访问，先确认编译错误是不是这里引起的
-            // 等编译通过后再一个个加回来，找出具体是哪个字典有问题
-            /*
             try
             {
                 // Realm 模块
@@ -273,7 +270,6 @@ namespace Code.Core
             {
                 DSDebug.Verbose($"[StaticDictionaryCleaner] 死亡即时清理异常: {e.Message}");
             }
-            */
         }
 
         // 辅助方法：清理Dictionary<Actor, T>
