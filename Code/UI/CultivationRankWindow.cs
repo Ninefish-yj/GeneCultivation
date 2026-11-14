@@ -337,6 +337,8 @@ namespace Code.UI
             float subH = _fontSize - 2f + 6f;       // 第二行文字高度
             float padTop = 6f;
             float padBottom = 8f;                    // 给底部进度条留位
+            float padL = 8f;                         // 左边距
+            float padR = 8f;                         // 右边距
             float rowH = top3
                 ? (padTop + nameH + 6f + subH + padBottom)   // 前三行更高
                 : (padTop + nameH + 4f + subH + padBottom);  // 普通行紧凑一点
