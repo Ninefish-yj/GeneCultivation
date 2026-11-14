@@ -174,14 +174,63 @@ namespace Code.Core
         //  年度检测与触发
         // ============================================================
 
+        // ============================================================
+        //  v0.47.6：updateAge 事件队列
+        //
+        //  问题：Actor.updateAge 是"每单位每年"的钩子，10000x 下每秒可能几十万次；
+        //        它在 Postfix 里直接做 getAge/GetLastSettledYear/全局结算节流判断，
+        //        单次几百纳秒 × 巨大调用数 = 主线程可见开销。
+        //  做法：Postfix 只做「去重入队」O(1)，真正的判定由 AnnualTickDriver 每帧按时间预算消费。
+        //        顺带把同一单位同年的重复事件合并掉。
+        // ============================================================
+        private static readonly HashSet<Actor> _ageQueueSet = new HashSet<Actor>();
+        private static readonly List<Actor> _ageQueue = new List<Actor>(256);
+        private const int MaxAgeQueue = 8192;
+
+        public static int AgeQueueCount => _ageQueue.Count;
+
+        /// <summary>年龄事件入队（O(1)，热路径只调这个）</summary>
+        public static void QueueAgeTick(Actor actor)
+        {
+            if (actor == null) return;
+            if (!_ageQueueSet.Add(actor)) return;
+            if (_ageQueue.Count >= MaxAgeQueue)
+            {
+                // 极端倍速下积压：整批丢弃比无限增长安全（下一年的 updateAge 会再次入队）
+                _ageQueue.Clear();
+                _ageQueueSet.Clear();
+                return;
+            }
+            _ageQueue.Add(actor);
+        }
+
+        /// <summary>按时间预算消费年龄事件（由 AnnualTickDriver 每帧调用）</summary>
+        public static void DrainAgeQueue(float pMsBudget, int pMaxItems = 512)
+        {
+            if (_ageQueue.Count == 0) return;
+            float start = Time.realtimeSinceStartup;
+            float budgetSec = Mathf.Max(0.1f, pMsBudget) * 0.001f;
+            int done = 0;
+            while (_ageQueue.Count > 0 && done < pMaxItems)
+            {
+                if (done > 0 && Time.realtimeSinceStartup - start >= budgetSec) break;
+                int last = _ageQueue.Count - 1;
+                Actor actor = _ageQueue[last];
+                _ageQueue.RemoveAt(last);
+                _ageQueueSet.Remove(actor);
+                done++;
+                try { OnActorAgeUpdated(actor); }
+                catch (Exception e) { DSDebug.Verbose("[GeneCultivation] 年龄事件处理异常: " + e.Message); }
+            }
+        }
+
         /// <summary>
         /// 年龄驱动的年度Tick入口（由Harmony Patch Actor.updateAge Postfix调用）。
         /// 每个单位年龄增长时触发，检查该单位是否过了一年。
         /// 禁令4：不在Update中遍历任何单位，全部结算由年龄事件驱动。
         /// 返回true表示触发了年度结算，false表示未触发。
         /// </summary>
-        public static bool OnActorAgeUpdated(Actor actor)
-        {
+        public static bool OnActorAgeUpdated(Actor actor)        {
             if (actor == null || !actor.isAlive()) return false;
             if (World.world == null) return false;
 
@@ -1230,6 +1279,7 @@ namespace Code.Core
             // v0.45.7 高倍速适配：高倍速下放开觉醒上限，所有智慧生物都能觉醒，不然人口多了很快到10%上限就不再觉醒
             int capTotal, capAwakened;
             CountCultivablePopulation(out capTotal, out capAwakened);
+            CacheCapCounts(capTotal, capAwakened);   // v0.47.6：供补漏路径复用，避免再扫一遍全图
             if (!IsHighSpeed && AwakenCapReached(capTotal, capAwakened))
             {
                 DSDebug.Verbose("[GeneCultivation] 觉醒人口到达上限（" + capAwakened + "/" + capTotal +                     "，上限 " + (Code.Core.GeneCultivationConfig.MaxAwakenedRatio * 100f).ToString("F0") + "%），本年度跳过凡人觉醒");
@@ -1340,6 +1390,27 @@ namespace Code.Core
             return (float)awakened / total >= cap;
         }
         /// <summary>单个凡人觉醒检查（年龄增长时调用，补漏全局抽样）</summary>
+        // v0.47.6：占比门禁改用缓存计数。原来这里每次都 CountCultivablePopulation()（全图遍历），
+        // 一旦补漏路径进入单位结算，就是 O(N²)。现在按 5 秒 TTL 复用觉醒结算算好的数字。
+        private static int _capTotalCache;
+        private static int _capAwakenedCache;
+        private static float _capCacheAt = -999f;
+
+        private static void CacheCapCounts(int total, int awakened)
+        {
+            _capTotalCache = total;
+            _capAwakenedCache = awakened;
+            _capCacheAt = Time.unscaledTime;
+        }
+
+        private static void EnsureCapCounts()
+        {
+            if (Time.unscaledTime - _capCacheAt < 5f) return;
+            int t, a;
+            CountCultivablePopulation(out t, out a);
+            CacheCapCounts(t, a);
+        }
+
         private static void TryAwakenSingleMortal(Actor actor)
         {
             if (actor == null || !actor.isAlive()) return;
@@ -1348,9 +1419,8 @@ namespace Code.Core
             if (Code.Realm.TrueGodManager.IsSanctuaryBorn(actor)) return;
 
             // v0.26.31：与全局抽样同一口径的占比门禁（补漏路径也不能突破上限）
-            int capTotal, capAwakened;
-            CountCultivablePopulation(out capTotal, out capAwakened);
-            if (AwakenCapReached(capTotal, capAwakened)) return;
+            EnsureCapCounts();
+            if (AwakenCapReached(_capTotalCache, _capAwakenedCache)) return;
 
             // 检查是否是智慧生物（有种族脑属性或高级脑功能区·文明化特质）
             bool isIntelligent = IsHumanoidCivilized(actor);
@@ -1571,9 +1641,7 @@ namespace Code.Core
     public static class ActorUpdateAgePatch
     {
         private static int _patchCallCount = 0;
-        private static int _settleCount = 0;
         private static int _patchExceptionCount = 0; // 异常限频，防止日志爆炸
-
         static void Postfix(object __instance)
         {
             try
@@ -1590,15 +1658,9 @@ namespace Code.Core
                 Actor actor = __instance as Actor;
                 if (actor != null)
                 {
-                    bool settled = AnnualTickManager.OnActorAgeUpdated(actor);
-                    if (settled)
-                    {
-                        _settleCount++;
-                        if (_settleCount <= 5)
-                        {
-                            DSDebug.Verbose($"[GeneCultivation] 年度结算触发 #{_settleCount}，单位: {actor.getName()}，年龄: {actor.getAge()}");
-                        }
-                    }
+                    // v0.47.6：热路径只入队（O(1)，无 getAge / custom_data 读取）；
+                    // 判定与全局结算触发由 AnnualTickDriver 的 DrainAgeQueue 按预算消费。
+                    AnnualTickManager.QueueAgeTick(actor);
                 }
             }
             catch (System.Exception e)

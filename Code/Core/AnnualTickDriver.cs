@@ -195,6 +195,21 @@ namespace Code.Core
             }
             catch (Exception) { }
 
+            // ====== S级：年龄事件消费（v0.47.6：updateAge 钩子只入队，这里按预算判定） ======
+            try
+            {
+                int agePending = AnnualTickManager.AgeQueueCount;
+                if (agePending > 0)
+                {
+                    float ageBudgetMs = 0.25f;
+                    if (agePending > 2000) ageBudgetMs = 0.8f;
+                    long ageT0 = PerfMeter.Begin();
+                    try { AnnualTickManager.DrainAgeQueue(ageBudgetMs); }
+                    finally { PerfMeter.End(PerfMeter.Section.AgeDrain, ageT0); }
+                }
+            }
+            catch (Exception) { }
+
             // ====== A级：重要，每2帧跑一次 ======
             if (Time.realtimeSinceStartup >= _nextLevelA)
             {

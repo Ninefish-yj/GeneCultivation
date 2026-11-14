@@ -36,6 +36,7 @@
 | 帧层（S） | `AnnualTickDriver.Update` | 只做时间累计 + 预算消费 + 特效队列；不做全图扫描 |
 | 结算层（A/B/C） | 同上 | A≈2 帧、B=0.5s、C=1s；高倍速自动拉长到 0.033/2s/4s |
 | 单位结算 | `AnnualTickManager.Enqueue/FlushUnitSettlement` | 入队去重、超容量丢最老一半、**每帧按时间预算消费**、单单位超预算立刻收手 |
+| 年龄事件 | `Actor.updateAge` Postfix → `QueueAgeTick` | Postfix 只做 O(1) 去重入队；`DrainAgeQueue` 每帧按 0.25~0.8ms 预算判定（10000x 下每秒几十万次钩子不再同步执行） |
 | 维护层 | `StaticDictionaryCleaner` / `PruneCombatStates` / `TerrainCooldown` | 一律 30~60 秒节流，禁止每帧全表遍历 |
 
 年度全局结算的频率由两道闸控制：真实时间（高倍速 5 秒）+ `_globalSettledYear` 去重。
@@ -65,7 +66,8 @@
 归因 · 年度全局结算  峰值窗口=12.34ms  单次最差=12.34ms  最近窗口calls=1
 归因 · 年度·凡人觉醒 峰值窗口=6.10ms   单次最差=6.10ms
 归因 · 单位结算消费  峰值窗口=8.10ms   单次最差=0.42ms   最近窗口calls=45   ← calls=实际结算的单位数
-归因 · 年龄钩子(次数) 最近窗口calls=1834                                      ← 每单位每年的钩子调用量
+归因 · 年龄钩子(次数) 最近窗口calls=1834                                      ← 入队次数（每单位每年）
+归因 · 年龄事件消费   峰值窗口=1.20ms   单次最差=0.01ms
 状态 · 单位数=1834  活跃超能者=612  结算队列=0  队列丢弃累计=0  存活粒子=87  档位=Full  帧时=9.2ms
 ```
 
@@ -82,7 +84,6 @@
 
 - `CombatFxArt.MakePrototypeFrames` 首次生成仍是主线程 5×128² 像素运算（已按形态缓存、种子量化到 2 种，
   但换形态首帧仍可能顿一下）；
-- `Actor.updateAge` Postfix 仍是"每单位每年"同步执行（低频；`年龄钩子(次数)` 可量化它到底多热）；
 - `AwakenMortals` 在高倍速下取消了抽样上限，每次结算 O(N)（N 为单位数，5 秒一次）；
 - 原版模拟本身在 10000x 下的开销无法从模组侧消除，只能靠闸掉演出让路。
 
