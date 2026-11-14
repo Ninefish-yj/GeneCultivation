@@ -362,6 +362,13 @@ namespace Code.UI
 		}
 
 		/// <summary>v0.28.21：按页内容实测高度反推能放下的最大字号（只缩不放，最低 9）</summary>
+		/// <remarks>v0.47.5：① 行拆分移到字号循环外（原来 16 个字号各 Split 一次）；
+		/// ② 结果按 (文本引用, 宽, 高, 基准字号, 语言) 缓存——OnGUI 每个事件都会调它两次，
+		///    而字号/窗口不变时结果必然相同。</remarks>
+		private string _fitTextKey;
+		private int _fitW, _fitH, _fitBase, _fitResult;
+		private string _fitLang;
+
 		private int FitFontForPage(int pageIndex, float width, float height)
 		{
 			int baseFont = _fontSize;
@@ -371,20 +378,32 @@ namespace Code.UI
 			else if (pageIndex == PageBack) text = UILocalization.Get("pact_back_title");
 			if (string.IsNullOrEmpty(text)) return baseFont;
 
+			int wq = (int)width, hq = (int)height;
+			string lang = UILocalization.CurrentLanguage;
+			if (ReferenceEquals(_fitTextKey, text) && _fitW == wq && _fitH == hq && _fitBase == baseFont && _fitLang == lang)
+			{
+				return _fitResult;
+			}
+
+			string[] lines = text.Split((char)10);
+			int result = 9;
 			for (int f = baseFont; f >= 9; f--)
 			{
 				GUIStyle st = DSGUIStylePool.Label(f, FontStyle.Normal);
 				float total = 0f;
-				string[] lines = text.Split((char)10);
 				for (int i = 0; i < lines.Length; i++)
 				{
 					if (string.IsNullOrEmpty(lines[i])) { total += f * 0.6f; continue; }
 					total += DSUIText.Height(lines[i], st, width) + f * 0.35f;
 				}
 				total += f * 5f;   // 标题/金线/间距余量
-				if (total <= height) return f;
+				if (total <= height) { result = f; break; }
 			}
-			return 9;
+
+			_fitTextKey = text;
+			_fitW = wq; _fitH = hq; _fitBase = baseFont; _fitLang = lang;
+			_fitResult = result;
+			return result;
 		}
 
 		/// <summary>v0.27.48：目录页（书卷式索引：章名 + 点线 + 页码，纸页文字全用深棕墨色）</summary>

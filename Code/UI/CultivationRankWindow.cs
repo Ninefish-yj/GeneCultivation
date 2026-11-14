@@ -604,6 +604,8 @@ namespace Code.UI
             Texture2D t;
             if (!_rrCache.TryGetValue(key, out t) || t == null)
             {
+                // v0.47.5：缓存上限——拖拽改窗口尺寸时每变 1px 就会新建两张纹理，原来 _rrCache 只增不减
+                if (_rrCache.Count >= 96) _rrCache.Clear();
                 t = MakeRoundRect(w, h, r);
                 _rrCache[key] = t;
             }
@@ -612,16 +614,18 @@ namespace Code.UI
 
         private void DrawRoundRect(Rect rect, float radius, Color fill, Color border, float borderW)
         {
-            int w = Mathf.Max(4, (int)rect.width);
-            int h = Mathf.Max(4, (int)rect.height);
+            // v0.47.5：尺寸量化到 8px 网格再取缓存纹理（绘制时拉伸到真实 rect）。
+            // 原来按 1px 精度生成纹理，拖拽窗口/不同行高会产生大量近似尺寸的纹理。
+            int w = Mathf.Max(8, ((int)rect.width / 8) * 8);
+            int h = Mathf.Max(8, ((int)rect.height / 8) * 8);
             int r = Mathf.Max(1, (int)Mathf.Min(radius, Mathf.Min(w, h) * 0.5f));
             // 描边层（外）
             GUI.color = border;
             GUI.DrawTexture(rect, GetRoundRect(w, h, r));
             // 底色层（内缩 borderW）
             float inset = Mathf.Max(1f, borderW);
-            int iw = Mathf.Max(4, (int)(w - inset * 2f));
-            int ih = Mathf.Max(4, (int)(h - inset * 2f));
+            int iw = Mathf.Max(8, (((int)(w - inset * 2f)) / 8) * 8);
+            int ih = Mathf.Max(8, (((int)(h - inset * 2f)) / 8) * 8);
             int ir = Mathf.Max(1, (int)(r - inset));
             GUI.color = fill;
             GUI.DrawTexture(new Rect(rect.x + inset, rect.y + inset, rect.width - inset * 2f, rect.height - inset * 2f),
