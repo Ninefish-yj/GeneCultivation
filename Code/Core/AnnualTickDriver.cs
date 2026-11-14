@@ -117,6 +117,12 @@ namespace Code.Core
             DontDestroyOnLoad(gameObject);
         }
 
+        // v0.46.12：分级调度计时器（高倍速自动降频）
+        private static float _nextLevelA = 0f;   // A级：每2帧
+        private static float _nextLevelB = 0f;   // B级：每0.5秒
+        private static float _nextLevelC = 0f;   // C级：每1秒
+        private static int _frameCounter = 0;
+
         void Update()
         {
             // 更新公共调试属性
@@ -125,6 +131,10 @@ namespace Code.Core
             LastSettleTime = _lastSettleTime;
             TickInitialized = _initialized;
 
+            _frameCounter++;
+            bool highSpeed = AnnualTickManager.IsHighSpeed;
+
+            // ====== S级：核心，每帧都跑 ======
             // v0.26.111：性能自适应监视器（每秒统计帧率，自动 Full/Balanced/Minimal 升降档）
             try { PerfGovernor.Tick(); } catch (Exception) { }
 
@@ -136,130 +146,142 @@ namespace Code.Core
             }
             catch (Exception) { }
 
-            // v0.41.1：定期清理死单位战斗状态记录（防内存泄漏）
-            PruneCombatStates();
-
-            // v0.45.34：定期清理所有静态字典中的死单位条目（防内存泄漏）
-            try { StaticDictionaryCleaner.Update(); } catch (Exception) { }
-
             // 世界未加载时不处理
             if (World.world == null) return;
 
-            // v0.27.34 裂隙虚空持续涌动（特效持续=裂隙持续，世界暂停不重放）
-            try { Code.Disaster.DisasterManager.TickRiftPulse(); } catch (Exception) { }
+            // ====== S级：时间累计和年度结算驱动 ======
+            // 使用游戏世界时间驱动（接轨游戏速度与暂停：加速时快进、暂停时停走）
+            // 世界切换/读档时 getCurWorldTime 可能回退，检测到回退则重置基准、不触发结算
+            double worldTime = (double)World.world.getCurWorldTime();
+            if (!_initialized)
+            {
+                _lastWorldTime = worldTime;
+                _lastSettleTime = 0.0;
+                _initialized = true;
+                DSDebug.Verbose($"AnnualTickDriver年度Tick初始化: 游戏时间={_accumulatedTime:F1}天");
+                return;
+            }
+            double timeDiff = (double)worldTime - (double)_lastWorldTime;
+            _lastWorldTime = worldTime;
+            if (timeDiff < 0.0)
+            {
+                // 时间回退（读档/世界切换）：重置基准，不结算
+                return;
+            }
+            // 正向跳变（高倍速/加速）不再丢弃：照常累计，由下方真实时间节流控制结算频率
+            _accumulatedTime += timeDiff;
 
-			// 使用游戏世界时间驱动（接轨游戏速度与暂停：加速时快进、暂停时停走）
-			// 世界切换/读档时 getCurWorldTime 可能回退，检测到回退则重置基准、不触发结算
-			double worldTime = (double)World.world.getCurWorldTime();
-			if (!_initialized)
-			{
-				_lastWorldTime = worldTime;
-				_lastSettleTime = 0.0;
-				_initialized = true;
-				DSDebug.Verbose($"AnnualTickDriver年度Tick初始化: 游戏时间={_accumulatedTime:F1}天");
-				return;
-			}
-			double timeDiff = (double)worldTime - (double)_lastWorldTime;
-			_lastWorldTime = worldTime;
-			if (timeDiff < 0.0)
-			{
-				// 时间回退（读档/世界切换）：重置基准，不结算
-				return;
-			}
-			// 正向跳变（高倍速/加速）不再丢弃：照常累计，由下方真实时间节流控制结算频率
-			_accumulatedTime += timeDiff;
+            // ====== S级：待播放特效更新（每帧） ======
+            try { Code.Realm.DSSkillEffectManager.UpdatePendingEffects(Time.deltaTime); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] Anonymous 异常: " + dsEx.Message); }
+            try { Code.Realm.DSSkillEffectManager.UpdateScheduledStops(Time.deltaTime); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] Anonymous 异常: " + dsEx.Message); }
+            try { Code.Combat.VirtualWeaponSystem.UpdateDelayedEffects(Time.deltaTime); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] Anonymous 异常: " + dsEx.Message); }
 
-			//  每帧更新待播放特效（技能延迟特效 + 虚拟武器延迟特效 + 循环特效停止）
-			try { Code.Realm.DSSkillEffectManager.UpdatePendingEffects(Time.deltaTime); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] Anonymous 异常: " + dsEx.Message); }
-			try { Code.Realm.DSSkillEffectManager.UpdateScheduledStops(Time.deltaTime); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] Anonymous 异常: " + dsEx.Message); }
-			try { Code.Combat.VirtualWeaponSystem.UpdateDelayedEffects(Time.deltaTime); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] Anonymous 异常: " + dsEx.Message); }
-			//  每帧副手武器槽清理（60秒节流全遍历，清除死亡单位条目）
-			try { Code.Combat.OffhandWeaponSystem.UpdateCleanup(Time.deltaTime); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] Anonymous 异常: " + dsEx.Message); }
+            // ====== A级：重要，每2帧跑一次 ======
+            if (Time.realtimeSinceStartup >= _nextLevelA)
+            {
+                _nextLevelA = Time.realtimeSinceStartup + (highSpeed ? 0.033f : 0.016f); // 高倍速每3帧，正常每2帧
 
+                // v0.41.1：定期清理死单位战斗状态记录（防内存泄漏）
+                PruneCombatStates();
 
+                // v0.45.34：定期清理所有静态字典中的死单位条目（防内存泄漏）
+                try { StaticDictionaryCleaner.Update(); } catch (Exception) { }
 
-			//  持续生命恢复（按游戏时间累加，每1天游戏时间触发一次；真实时间节流防止高倍速下每帧遍历）
-			// 解决：之前BasicRegeneration只在年度结算时恢复，战斗中受伤后老半天补不回血
-			// 挑战战斗期间暂停生命恢复
-		if (!_challengeDuelActive)
-		{
-			_regenAccumulator += timeDiff;
-			if (_regenAccumulator >= REGEN_INTERVAL && Time.realtimeSinceStartup - _lastRegenReal >= REGEN_REAL_INTERVAL
-				&& Time.realtimeSinceStartup >= _nextRegenAllowed)   // v0.26.102：上次恢复太慢就拉长间隔
-			{
-				_regenAccumulator -= REGEN_INTERVAL;
-				_lastRegenReal = Time.realtimeSinceStartup;
-				float _regenStart = Time.realtimeSinceStartup;   // v0.26.102：计时用
-				try { ApplyContinuousRegeneration(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] Anonymous 异常: " + dsEx.Message); }
-				// v0.26.102：单次恢复耗时超过 8ms 就把下次间隔拉长（1s 起，最慢 4s），避免千人规模每 0.5s 卡一次
-				_lastRegenCost = Mathf.Max(0.001f, Time.realtimeSinceStartup - _regenStart);
-				_nextRegenAllowed = Time.realtimeSinceStartup + Mathf.Clamp((float)REGEN_REAL_INTERVAL + _lastRegenCost * 20f, (float)REGEN_REAL_INTERVAL, 4f);
-			}
-			}
+                // 副手武器槽清理（60秒节流全遍历，清除死亡单位条目）
+                try { Code.Combat.OffhandWeaponSystem.UpdateCleanup(Time.deltaTime); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] Anonymous 异常: " + dsEx.Message); }
+            }
 
-			// 每600帧输出一次调试信息（仅在详细日志模式下）
-			// v0.28.14：活跃超能者列表增量轮转（每帧一段，约 1 秒一圈）
-			try { AnnualTickManager.TickActiveListSlice(); } catch (Exception) { }
+            // ====== B级：次要，每0.5秒跑一次（高倍速时每2秒） ======
+            if (Time.realtimeSinceStartup >= _nextLevelB)
+            {
+                _nextLevelB = Time.realtimeSinceStartup + (highSpeed ? 2.0f : 0.5f);
 
-			// v0.27.4：造陆按秒静默处理（低阶/干燥地面直接跳过）
-			try { RealmAbilities.TickLandReshape(); } catch (Exception) { }
+                // 持续生命恢复（按游戏时间累加，每1天游戏时间触发一次；真实时间节流防止高倍速下每帧遍历）
+                // 挑战战斗期间暂停生命恢复
+                if (!_challengeDuelActive)
+                {
+                    _regenAccumulator += timeDiff;
+                    if (_regenAccumulator >= REGEN_INTERVAL && Time.realtimeSinceStartup - _lastRegenReal >= REGEN_REAL_INTERVAL
+                        && Time.realtimeSinceStartup >= _nextRegenAllowed)
+                    {
+                        _regenAccumulator -= REGEN_INTERVAL;
+                        _lastRegenReal = Time.realtimeSinceStartup;
+                        float _regenStart = Time.realtimeSinceStartup;
+                        try { ApplyContinuousRegeneration(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] Anonymous 异常: " + dsEx.Message); }
+                        _lastRegenCost = Mathf.Max(0.001f, Time.realtimeSinceStartup - _regenStart);
+                        _nextRegenAllowed = Time.realtimeSinceStartup + Mathf.Clamp((float)REGEN_REAL_INTERVAL + _lastRegenCost * 20f, (float)REGEN_REAL_INTERVAL, 4f);
+                    }
+                }
 
-			// v0.26.111：年度单位结算分帧消费（预算由 PerfGovernor 给，1000+ 单位不再卡一帧）
-			try
-			{
-				if (AnnualTickManager.HasPendingUnitWork)
-				{
-					// v0.26.112：时间预算（2/1/0.5ms）；积压时放大预算尽快追平，降低"结算延迟"
-					float msBudget = PerfGovernor.ProcessBudgetMs;
-					int pending = AnnualTickManager.PendingUnitCount;
-					if (pending > 600) msBudget *= 2f;
-					if (pending > 2000) msBudget *= 2f;
-					AnnualTickManager.FlushUnitSettlement(msBudget);
-				}
-			}
-			catch (Exception) { }
+                // v0.28.14：活跃超能者列表增量轮转（每帧一段，约 1 秒一圈）
+                try { AnnualTickManager.TickActiveListSlice(); } catch (Exception) { }
 
-			_debugFrameCounter++;
-			if (_debugFrameCounter % DEBUG_INTERVAL == 0)
-			{
-				DSDebug.Verbose($"AnnualTickDriver心跳: 帧{_debugFrameCounter}, 累计时间={_accumulatedTime:F1}天 ({_accumulatedTime / SECONDS_PER_YEAR:F1}年), 上次结算={_lastSettleTime:F1}天");
-			}
+                // v0.27.4：造陆按秒静默处理（低阶/干燥地面直接跳过）
+                try { RealmAbilities.TickLandReshape(); } catch (Exception) { }
 
-			// 年度结算：真实时间节流（每真实0.25秒最多一次），单次最多补50年防单帧卡顿
-			// 高倍速（x2000）下游戏时间快速前进，真实节流保证结算稳定跟随而不逐帧爆炸
-			if (Time.realtimeSinceStartup - _lastSettleReal >= SETTLE_REAL_INTERVAL
-				&& Time.realtimeSinceStartup >= _nextSettleAllowed)   // v0.26.102：上次结算太慢就拉长冷却
-			{
-				_lastSettleReal = Time.realtimeSinceStartup;
-				float _lastSettleStart = Time.realtimeSinceStartup;   // v0.26.102：计时用
-				int yearsToSettle = Mathf.FloorToInt((float)((_accumulatedTime - _lastSettleTime) / SECONDS_PER_YEAR));
-				// v0.26.102：单次补算年数按活跃超能者规模收敛（原来最多一次补 50 年，大世界会直接卡一帧）
-				int activeCount = AnnualTickManager.GetActiveCultivatorIds() != null ? AnnualTickManager.GetActiveCultivatorIds().Count : 0;
-				int maxYearsPerSettle = activeCount > 600 ? 1 : (activeCount > 200 ? 2 : 5);
-				// v0.26.110：上次结算超过 12ms 就硬压到 1 年——"切高倍速瞬间"不会再把多轮结算挤进同一帧
-				if (_lastSettleCost > 0.012f) maxYearsPerSettle = 1;
-				// v0.26.110：积压超过 20 年直接丢弃（高倍速/切档时会瞬间堆出几十上百年，补算只会连续卡死）
-				double backlogYears = (_accumulatedTime - _lastSettleTime) / SECONDS_PER_YEAR;
-				if (backlogYears > 20.0)
-				{
-					_lastSettleTime = _accumulatedTime - SECONDS_PER_YEAR;
-					DSDebug.Verbose($"[年度结算] 积压 {backlogYears:F0} 年过多，已丢弃补算（防止高倍速卡死）");
-				}
-				yearsToSettle = Mathf.Clamp(yearsToSettle, 0, maxYearsPerSettle);
+                // v0.26.111：年度单位结算分帧消费（预算由 PerfGovernor 给，1000+ 单位不再卡一帧）
+                try
+                {
+                    if (AnnualTickManager.HasPendingUnitWork)
+                    {
+                        float msBudget = PerfGovernor.ProcessBudgetMs;
+                        int pending = AnnualTickManager.PendingUnitCount;
+                        if (pending > 600) msBudget *= 2f;
+                        if (pending > 2000) msBudget *= 2f;
+                        AnnualTickManager.FlushUnitSettlement(msBudget);
+                    }
+                }
+                catch (Exception) { }
+            }
 
-	            if (yearsToSettle > 0)
-	            {
-	                _lastSettleTime += yearsToSettle * SECONDS_PER_YEAR;
-	                for (int i = 0; i < yearsToSettle; i++)
-	                {
-	                    AnnualTickManager.TriggerGlobalAnnualSettlement();
-	                }
-	                DSDebug.Verbose($"AnnualTickDriver全局年度Tick触发: {yearsToSettle}年, 累计时间={_accumulatedTime:F1}天");
-	            }
-				// v0.26.102：按实际耗时自调冷却（结算越慢，下次间隔越长，最小 0.25s、最大 3s）
-				_lastSettleCost = Mathf.Max(0.001f, (float)(Time.realtimeSinceStartup - _lastSettleStart));
-				_nextSettleAllowed = (float)Time.realtimeSinceStartup + Mathf.Clamp(_lastSettleCost * 4f, 0.25f, 3f);
-			}
+            // ====== C级：可选，每1秒跑一次（高倍速时每4秒） ======
+            if (Time.realtimeSinceStartup >= _nextLevelC)
+            {
+                _nextLevelC = Time.realtimeSinceStartup + (highSpeed ? 4.0f : 1.0f);
+
+                // v0.27.34 裂隙虚空持续涌动（特效持续=裂隙持续，世界暂停不重放）
+                try { Code.Disaster.DisasterManager.TickRiftPulse(); } catch (Exception) { }
+            }
+
+            // 每600帧输出一次调试信息（仅在详细日志模式下）
+            _debugFrameCounter++;
+            if (_debugFrameCounter % DEBUG_INTERVAL == 0)
+            {
+                DSDebug.Verbose($"AnnualTickDriver心跳: 帧{_debugFrameCounter}, 累计时间={_accumulatedTime:F1}天 ({_accumulatedTime / SECONDS_PER_YEAR:F1}年), 上次结算={_lastSettleTime:F1}天");
+            }
+
+            // ====== S级：年度结算（真实时间节流） ======
+            // 年度结算：真实时间节流（每真实0.25秒最多一次），单次最多补50年防单帧卡顿
+            // 高倍速（x2000）下游戏时间快速前进，真实节流保证结算稳定跟随而不逐帧爆炸
+            if (Time.realtimeSinceStartup - _lastSettleReal >= SETTLE_REAL_INTERVAL
+                && Time.realtimeSinceStartup >= _nextSettleAllowed)
+            {
+                _lastSettleReal = Time.realtimeSinceStartup;
+                float _lastSettleStart = Time.realtimeSinceStartup;
+                int yearsToSettle = Mathf.FloorToInt((float)((_accumulatedTime - _lastSettleTime) / SECONDS_PER_YEAR));
+                int activeCount = AnnualTickManager.GetActiveCultivatorIds() != null ? AnnualTickManager.GetActiveCultivatorIds().Count : 0;
+                int maxYearsPerSettle = activeCount > 600 ? 1 : (activeCount > 200 ? 2 : 5);
+                if (_lastSettleCost > 0.012f) maxYearsPerSettle = 1;
+                double backlogYears = (_accumulatedTime - _lastSettleTime) / SECONDS_PER_YEAR;
+                if (backlogYears > 20.0)
+                {
+                    _lastSettleTime = _accumulatedTime - SECONDS_PER_YEAR;
+                    DSDebug.Verbose($"[年度结算] 积压 {backlogYears:F0} 年过多，已丢弃补算（防止高倍速卡死）");
+                }
+                yearsToSettle = Mathf.Clamp(yearsToSettle, 0, maxYearsPerSettle);
+
+                if (yearsToSettle > 0)
+                {
+                    _lastSettleTime += yearsToSettle * SECONDS_PER_YEAR;
+                    for (int i = 0; i < yearsToSettle; i++)
+                    {
+                        AnnualTickManager.TriggerGlobalAnnualSettlement();
+                    }
+                    DSDebug.Verbose($"AnnualTickDriver全局年度Tick触发: {yearsToSettle}年, 累计时间={_accumulatedTime:F1}天");
+                }
+                _lastSettleCost = Mathf.Max(0.001f, (float)(Time.realtimeSinceStartup - _lastSettleStart));
+                _nextSettleAllowed = (float)Time.realtimeSinceStartup + Mathf.Clamp(_lastSettleCost * 4f, 0.25f, 3f);
+            }
         }
 
         // ============================================================

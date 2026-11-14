@@ -38,10 +38,20 @@ namespace Code.Core
         {
             if (actor == null) return;
             long id = actor.getID();
-            if (!_activeCultivatorIds.Contains(id))
+            if (!_activeCultivatorSet.Contains(id))
             {
+                _activeCultivatorSet.Add(id);
                 _activeCultivatorIds.Add(id);
             }
+        }
+
+        /// <summary>从活跃列表移除超能者（单位死亡时调用）</summary>
+        public static void UnregisterCultivator(Actor actor)
+        {
+            if (actor == null) return;
+            long id = actor.getID();
+            _activeCultivatorSet.Remove(id);
+            _activeCultivatorIds.Remove(id);
         }
 
         /// <summary>
@@ -50,7 +60,7 @@ namespace Code.Core
         /// 同时从特质同步数据，解决玩家手动赐予特质后统计不到的问题。
         /// </summary>
         private static readonly HashSet<long> _activeCultivatorSet = new HashSet<long>();
-        // v0.28.14：增量轮转刷新——每帧只处理 ONE_SLICE 个单位，约 1 秒轮完一圈，避免千单位时单帧长卡
+        // v0.46.12：增量轮转刷新已废弃，改为事件驱动（Register/Unregister）
         private const int ONE_SLICE = 128;
         private static int _rebuildCursor;
         private static readonly HashSet<long> _rebuildSeen = new HashSet<long>();
@@ -78,45 +88,11 @@ namespace Code.Core
             if (syncedCount > 0) DSDebug.Verbose($"RebuildActiveList: 从特质同步了{syncedCount}个单位，活跃超能者={_activeCultivatorIds.Count}");
         }
 
-        /// <summary>增量轮转（v0.28.14）：本帧只遍历一段，结果写入影子集合，整圈结束后一次替换</summary>
+        /// <summary>v0.46.12：已废弃，改为事件驱动。保留空实现避免编译错误。</summary>
         public static void TickActiveListSlice()
         {
-            if (!WorldSafe.TryGetAliveUnits(out var list)) return;
-            int total = list.Count;
-            if (total == 0) { return; }
-
-            // 新一圈开始：清影子集合
-            if (_rebuildCursor == 0)
-            {
-                _rebuildSeen.Clear();
-                _rebuildNext.Clear();
-            }
-
-            int end = Mathf.Min(total, _rebuildCursor + ONE_SLICE);
-            for (int i = _rebuildCursor; i < end; i++)
-            {
-                var actor = list[i];
-                if (actor == null) continue;
-                if (CultivationData.HasAnyModTrait(actor)) CultivationData.SyncFromTraits(actor);
-                if (CultivationData.IsAscended(actor) && Code.Realm.RealmJudge.CanAwaken(actor))
-                {
-                    long id = actor.getID();
-                    if (_rebuildSeen.Add(id)) _rebuildNext.Add(id);
-                }
-            }
-            _rebuildCursor = end;
-
-            // 一圈结束：替换为影子集合内容
-            if (_rebuildCursor >= total)
-            {
-                _rebuildCursor = 0;
-                _activeCultivatorSet.Clear();
-                _activeCultivatorIds.Clear();
-                foreach (long id in _rebuildNext)
-                {
-                    if (_activeCultivatorSet.Add(id)) _activeCultivatorIds.Add(id);
-                }
-            }
+            // 已改为事件驱动：RegisterCultivator/UnregisterCultivator
+            // 不再每帧遍历全图
         }
 
         private static readonly List<long> _rebuildNext = new List<long>();

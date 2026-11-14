@@ -151,6 +151,10 @@ namespace Code.Events
             }
             catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 死亡即时清理异常: " + dsEx.Message); }
 
+            // v0.46.12：从活跃超能者列表移除（事件驱动，替代每帧遍历）
+            try { Code.Core.AnnualTickManager.UnregisterCultivator(deadActor); }
+            catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 注销活跃超能者异常: " + dsEx.Message); }
+
         // v0.26.121：超神/真神陨落 → 自动记入圣所/回归池（此时 data 仍完整）
         try { Code.Realm.TrueGodManager.EnshrineOnDeath(deadActor); }
         catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 死亡自动入圣所异常: " + dsEx.Message); }
