@@ -26,6 +26,14 @@ namespace Code.Combat.Fx
         {
             try
             {
+                // v0.47.3：高倍速下不允许整帧跳模拟。
+                // 原来 HitStop/Cinema 会让 Prefix 返回 false 直接跳掉一帧的 ticks，
+                // 倍速越高丢的模拟进度越多（10000x 下一次 0.16s 击停 = 丢掉十几帧 × 每帧 N 个 tick）。
+                if (Code.Core.AnnualTickManager.IsHighSpeed)
+                {
+                    Skipped = false;
+                    return true;
+                }
                 // v0.28.0：不再"世界冻结"，改成**交替跳帧**的慢速余韵（跳一半 = 半速），保留电影化独占
                 Skipped = CombatFxHitStop.Active || CombatFxCinema.SkipFrame();   // v0.28.6：恢复整帧冻结（交替跳帧会让动画与伤害错位）
                 return !Skipped;

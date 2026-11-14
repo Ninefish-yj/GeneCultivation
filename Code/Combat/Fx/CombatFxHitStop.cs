@@ -29,7 +29,9 @@ namespace Code.Combat.Fx
         public static void Request(Vector2 pWhere, float pSeconds)
         {
             if (World.world == null || pSeconds <= 0f) return;
-
+            // v0.47.3：高倍速下不申请停顿。击停会让 checkMainSimulationUpdate 整帧跳掉（Prefix 返回 false），
+            // 倍速越高单次跳帧丢掉的模拟进度越多 → 表现为"开了万倍速世界反而不动"（伪卡死）。
+            if (Code.Core.AnnualTickManager.IsHighSpeed) return;
             Camera view = Camera.main;
             if (view == null) return;
             if (view.orthographicSize > FarCameraSize) return;

@@ -44,6 +44,7 @@ namespace Code.Combat
         // v0.47.0：键从 "x_y" 字符串改为 long 位组合——原来每格每击都拼一次字符串 + 哈希，
         // 一次半径 16 的破坏就是上千次字符串分配。
         private static readonly HashSet<long> _recentlyDestroyed = new HashSet<long>();
+        private static readonly List<int> _cooldownPruneBuf = new List<int>(64);
         private static long TileKey(int x, int y) => ((long)x << 32) | (uint)y;
         private static float _lastCleanupTime = 0f;
         // v0.28.76：遮罩像素缓存 + 位置冷却（避免每击 GetPixels32 拖垮帧率与粒子预算）
@@ -78,6 +79,17 @@ namespace Code.Combat
             if (Time.time - _lastCleanupTime > 60f)
             {
                 _recentlyDestroyed.Clear();
+                // v0.47.3：TerrainCooldown 原来只增不减（长时间高倍速挂机会线性涨），
+                // 这里顺手把 60 秒前的条目一起清掉（值是 realtimeSinceStartup 时间戳）。
+                if (TerrainCooldown.Count > 0)
+                {
+                    float nowT = Time.realtimeSinceStartup;
+                    _cooldownPruneBuf.Clear();
+                    foreach (var kv in TerrainCooldown)
+                        if (nowT - kv.Value > 60f) _cooldownPruneBuf.Add(kv.Key);
+                    for (int i = 0; i < _cooldownPruneBuf.Count; i++) TerrainCooldown.Remove(_cooldownPruneBuf[i]);
+                    _cooldownPruneBuf.Clear();
+                }
                 _lastCleanupTime = Time.time;
             }
 

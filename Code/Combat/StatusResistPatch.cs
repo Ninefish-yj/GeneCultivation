@@ -16,8 +16,9 @@ using Code.Data;
 
 namespace Code.Combat
 {
-    /// <summary>攻击者上下文（最近一次 getHit 来源，短时效）</summary>
-    public class AttackerContext
+    /// <summary>攻击者上下文（最近一次 getHit 来源，短时效）。
+    /// v0.47.3：由 class 改为 struct——原来每次命中都 new 一个对象存进字典，高倍速下是稳定的 GC 垃圾源。</summary>
+    public struct AttackerContext
     {
         public Actor Attacker;
         public float Time;

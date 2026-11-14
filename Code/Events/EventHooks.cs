@@ -108,6 +108,8 @@ namespace Code.Events
             try { Code.Realm.HighTierFlight.RebuildRegistry(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnWorldLoaded 高阶位登记表异常: " + dsEx.Message); }
             // v0.47.0：展示名缓存跨档清空（语言/开关/称号都会变）
             try { Code.Realm.TitleSuffixManager.InvalidateAllDisplayNames(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnWorldLoaded 展示名缓存异常: " + dsEx.Message); }
+            // v0.47.3：基因有效集/表达缓存跨档清空
+            try { Code.Realm.Genome.GenomeEffects.ClearAllCaches(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnWorldLoaded 基因缓存异常: " + dsEx.Message); }
             //  重置全局统计累计计数器（纯随档，不跨存档）
             try { Code.Core.DSGlobalStats.Reset(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnWorldLoaded 异常: " + dsEx.Message); }
             //  清空运行时缓存（防止跨存档串数据）

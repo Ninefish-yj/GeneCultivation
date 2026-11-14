@@ -63,7 +63,7 @@ namespace Code.Data
         // 反射 getter 每次 ~100ns 级，全模组 thousands/s；而 actor.data 这个**引用**几乎不变
         // （只在召唤初始化时被 SetData 换掉），所以缓存引用本身是安全的：
         // 缓存的是对象引用，里面的 custom_data_* 内容仍是实时的。
-        private sealed class DataCacheEntry
+        private struct DataCacheEntry
         {
             public ActorData Data;
             public float Expire;
@@ -92,8 +92,7 @@ namespace Code.Data
             try { data = _dataField.GetValue(actor) as ActorData; }
             catch { }
 
-            _dataCache[actor] = new DataCacheEntry { Data = data, Expire = now + DATA_CACHE_TTL };
-            if (_dataCache.Count > DATA_CACHE_PRUNE_AT) PruneDataCache(now);
+            _dataCache[actor] = new DataCacheEntry { Data = data, Expire = now + DATA_CACHE_TTL };            if (_dataCache.Count > DATA_CACHE_PRUNE_AT) PruneDataCache(now);
             return data;
         }
 

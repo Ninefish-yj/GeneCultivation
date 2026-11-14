@@ -19,11 +19,65 @@ namespace Code.Realm.Genome
     /// <summary>基因组业务读源（P2 桥接统一入口）</summary>
     public static class GenomeEffects
     {
+        // ============================================================
+        //  v0.47.3：有效基因集 / 表达层级缓存
+        //
+        //  问题：GetEffectiveGeneIds 每次调用都 new List + new HashSet + 读染色体 + MergeActivated
+        //        （再 new List + new HashSet + GetUnlockedElements）。它被 GetIndividualEffectSum /
+        //        CountGenesOfType 调用，而这两者又在 getHit 里每次命中被调 3+ 次、
+        //        updateStats 里被调 5 次 → 单次命中就是几十个临时容器，高倍速下直接 GC 风暴。
+        //  做法：按单位短 TTL 缓存（基因挂载/表达变化是低频操作，2 秒延迟无感），
+        //        写入口（SetExpressionLevel / 挂载 / 解锁）显式失效。
+        // ============================================================
+        private sealed class EffCacheEntry
+        {
+            public List<string> Ids;
+            public float Expire;
+        }
+
+        private const float EffCacheTtl = 2f;
+        private const int EffCacheMax = 4096;
+        private static readonly Dictionary<Actor, EffCacheEntry> _effCache = new Dictionary<Actor, EffCacheEntry>();
+        private static readonly Dictionary<(Actor, string), (int Level, float Expire)> _exprCache =
+            new Dictionary<(Actor, string), (int Level, float Expire)>();
+
+        /// <summary>丢弃某单位的基因缓存（挂载/表达/解锁变化时调用）</summary>
+        public static void InvalidateCache(Actor actor)
+        {
+            if (actor == null) return;
+            try { _effCache.Remove(actor); } catch { }
+            try
+            {
+                // 表达缓存按 (actor,geneId) 存，直接整体清理更简单（低频操作）
+                _exprCache.Clear();
+            }
+            catch { }
+        }
+
+        /// <summary>读档/换世界时彻底清空（避免跨档串数据）</summary>
+        public static void ClearAllCaches()
+        {
+            try { _effCache.Clear(); } catch { }
+            try { _exprCache.Clear(); } catch { }
+        }
+
         /// <summary>
         /// 有效基因集（保序）：位点基因在前（按位点序），待挂基因（激活未入位点）按激活序补充。
         /// 待挂基因 = ds_elem_unlocked ∪ ds_gene_unlocked 合并集 − 位点集。
         /// </summary>
         public static List<string> GetEffectiveGeneIds(Actor actor)
+        {
+            if (actor == null) return new List<string>();
+            float now = UnityEngine.Time.unscaledTime;
+            EffCacheEntry e;
+            if (_effCache.TryGetValue(actor, out e) && now < e.Expire && e.Ids != null) return e.Ids;
+            List<string> ids = ComputeEffectiveGeneIds(actor);
+            if (_effCache.Count >= EffCacheMax) _effCache.Clear();
+            _effCache[actor] = new EffCacheEntry { Ids = ids, Expire = now + EffCacheTtl };
+            return ids;
+        }
+
+        private static List<string> ComputeEffectiveGeneIds(Actor actor)
         {
             var result = new List<string>();
             if (actor == null) return result;
@@ -59,10 +113,17 @@ namespace Code.Realm.Genome
         {
             if (actor == null || string.IsNullOrEmpty(geneId)) return 0;
 
-            int slotLevel = FindSlotExpression(actor, geneId);
-            if (slotLevel > 0) return slotLevel;
+            // v0.47.3：短 TTL 缓存（原来每个基因每次都要扫一遍染色体位点）
+            float now = UnityEngine.Time.unscaledTime;
+            var key = (actor, geneId);
+            (int Level, float Expire) cached;
+            if (_exprCache.TryGetValue(key, out cached) && now < cached.Expire) return cached.Level;
 
-            return CultivationData.GetGeneExpressionLevel(actor, geneId);   // 未落位 / 位点沉默 → 旧键
+            int slotLevel = FindSlotExpression(actor, geneId);
+            int result = slotLevel > 0 ? slotLevel : CultivationData.GetGeneExpressionLevel(actor, geneId);
+            if (_exprCache.Count >= EffCacheMax * 4) _exprCache.Clear();
+            _exprCache[key] = (result, now + EffCacheTtl);
+            return result;
         }
 
         /// <summary>设置表达层级：双写（位点更新 + 旧键）</summary>
@@ -92,6 +153,8 @@ namespace Code.Realm.Genome
 
             // 写旧键（兼容垫片）
             CultivationData.SetGeneExpressionLevel(actor, geneId, level);
+            // v0.47.3：表达层级变化 → 缓存失效
+            InvalidateCache(actor);
         }
 
         /// <summary>按逻辑染色体（Group 0-7，基因固有属性）统计达标基因数——突破判定读源（阈值表不动）</summary>

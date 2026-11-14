@@ -3386,10 +3386,16 @@ namespace Code.Combat.Fx
             try
             {
                 EnsureInit();
-                string cacheKey = idHash + "|" + mainIdx + "|" + subIdx + "|" + tier;
+                // v0.47.3：把随机种子量化到 2 种取值。
+                // 原来 seed 大多按施法者 id 派生（如 CombatMapFx 用 by.getID()*37），
+                // 等于"每个施法者一份 5×128×128 纹理"，缓存 1024 满即整体 Clear 重建 →
+                // 主线程像素运算 + 5 次 Apply 的成片卡顿。量化后缓存规模只由「形态×tier×2」决定。
+                int visualSeed = idHash & 1;
+                string cacheKey = visualSeed + "|" + mainIdx + "|" + subIdx + "|" + tier;
                 if (_prototypeFrameCache.TryGetValue(cacheKey, out var cached)) return cached;
                 // v0.27.13 炸裂升级：64→128 分辨率翻倍，符文/星芒/裂纹细节不再糊（图案函数全部按 w/h 参数化，零硬编码）
                 const int S = 128;
+                idHash = visualSeed;
                 // 1) 基准 alpha 场（含副形态叠加 + 品质辉光，与单帧 MakePrototypeGlyph 同源）
                 float[] baseA = new float[S * S];
                 for (int y = 0; y < S; y++)

@@ -549,6 +549,8 @@ namespace Code.Data
             List<string> unlocked = GetUnlockedGenes(actor);
             unlocked.Add(geneId);
             d0.custom_data_string[K_GENE_UNLOCKED] = string.Join(",", unlocked);
+            // v0.47.3：解锁基因 → 有效基因集缓存失效
+            try { Code.Realm.Genome.GenomeEffects.InvalidateCache(actor); } catch { }
         }
 
         // 基因图谱进度数据访问器

@@ -272,6 +272,8 @@ namespace Code.Core
                 try { Code.Realm.HighTierFlight.Unregister(deadActor); } catch { }
                 // v0.47.0：基因连锁缓存脏标记
                 try { Code.GeneLinkageSystem.ForgetActor(deadActor); } catch { }
+                // v0.47.3：基因有效集/表达缓存
+                try { Code.Realm.Genome.GenomeEffects.InvalidateCache(deadActor); } catch { }
             }
             catch (Exception e)
             {
