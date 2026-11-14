@@ -256,12 +256,14 @@ namespace Code.Core
             try
             {
                 int year = GetWorldYear();
-                // v0.45.2 高倍速适配：>50倍速时，年度结算改为每2秒真实时间结算一次，
+                // v0.45.2 高倍速适配：>50倍速时，年度结算改为真实时间节流，
                 // 不再每年都触发（10000倍速下每年只有几毫秒，会疯狂触发卡死）
+                // v0.46.12：高倍速时进一步降频——从2秒改成5秒，减少入队频率
                 if (IsHighSpeed && !force)
                 {
                     float now = Time.unscaledTime;
-                    if (_lastHighSpeedSettleTime > 0f && now - _lastHighSpeedSettleTime < 2f) return;
+                    float settleInterval = 5f; // v0.46.12：高倍速每5秒结算一次
+                    if (_lastHighSpeedSettleTime > 0f && now - _lastHighSpeedSettleTime < settleInterval) return;
                     _lastHighSpeedSettleTime = now;
                 }
                 else
@@ -300,6 +302,20 @@ namespace Code.Core
                 // 这里只入队，真正的单位结算由 AnnualTickDriver 每帧按 PerfGovernor 预算消费，
                 // 1000+ 单位不再一帧干完（原来会卡一整帧）
                 var snapshot = new List<long>(_activeCultivatorIds);
+                // v0.46.12：高倍速时，活跃超能者分成两组，每年只结算一组，两年轮完一圈
+                // 这样可以减少单次结算的工作量，避免队列积压
+                if (IsHighSpeed && snapshot.Count > 100)
+                {
+                    int year = GetWorldYear();
+                    int group = year % 2; // 0=第一组，1=第二组
+                    var filtered = new List<long>(snapshot.Count / 2 + 1);
+                    for (int i = 0; i < snapshot.Count; i++)
+                    {
+                        // 按索引分组：偶数索引第一组，奇数索引第二组
+                        if ((i % 2) == group) filtered.Add(snapshot[i]);
+                    }
+                    snapshot = filtered;
+                }
                 // v0.26.110：组织清理原来在"每单位"循环里 → O(N×组织数)，提到循环外每年一次
                 try { Code.Sect.SectManager.CleanupEmptySects(); } catch (Exception) { }
                 // v0.26.110：兜底类维护（组织归属/自动收藏/定相补齐）按人口降频——大世界每 3 年做一次
