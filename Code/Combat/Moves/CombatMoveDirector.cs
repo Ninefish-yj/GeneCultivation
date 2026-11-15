@@ -571,6 +571,9 @@ namespace Code.Combat.Moves
         }
 
         /// <summary>每帧驱动：冷却递减 + 清死单位（FramePatch Postfix 调用）。</summary>
+        private static readonly List<Actor> _tickKeys = new List<Actor>(64);
+        private static readonly List<string> _tickMoves = new List<string>(8);
+
         public static void Tick(float dt)
         {
             // v0.21.28 失衡窗口衰减（衔击追击计时）
@@ -578,8 +581,11 @@ namespace Code.Combat.Moves
             catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[CombatLink] tick: " + dsEx.Message); }
             if (_cooldowns.Count == 0) return;
             // v0.47.83：遍历快照——原实现在 foreach 内改字典，会抛 Collection was modified
+            // v0.47.84：复用快照缓冲，避免每帧 new List（此前每帧两次分配）
+            _tickKeys.Clear();
+            foreach (var k in _cooldowns.Keys) _tickKeys.Add(k);
+            var keys = _tickKeys;
             var dead = new List<Actor>();
-            var keys = new List<Actor>(_cooldowns.Keys);
             for (int i = 0; i < keys.Count; i++)
             {
                 Actor actor = keys[i];
@@ -594,7 +600,9 @@ namespace Code.Combat.Moves
                     continue;
                 }
                 bool empty = true;
-                var moveKeys = new List<string>(moves.Keys);
+                _tickMoves.Clear();
+                foreach (var mk0 in moves.Keys) _tickMoves.Add(mk0);
+                var moveKeys = _tickMoves;
                 for (int j = 0; j < moveKeys.Count; j++)
                 {
                     string mk = moveKeys[j];
