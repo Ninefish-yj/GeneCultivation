@@ -35,6 +35,33 @@ namespace Code.UI
 
         private static readonly string[] BoostKeys = { "health", "damage", "speed", "mana", "stamina", "intelligence", "armor", "warfare" };
         private static readonly string[] LinkKeys = { "damage", "health", "speed", "armor", "mana" };
+        private static readonly string[] CoreStatIds = { "damage", "armor", "health", "attack_speed", "range", "speed" };
+        private static readonly string[] CoreStatKeys = { "boost_en_dmg", "boost_en_armor", "boost_en_hp", "boost_en_atkspd", "boost_en_range", "boost_en_speed" };
+
+        /// <summary>读 actor.stats 的实际数值；缺键则跳过；整体失败返回 null 走旧口径</summary>
+        private static List<BoostLine> TrySummarizeStats(Actor actor)
+        {
+            try
+            {
+                if (actor.stats == null) return null;
+                var list = new List<BoostLine>();
+                for (int i = 0; i < CoreStatIds.Length; i++)
+                {
+                    float v;
+                    try { v = actor.stats[CoreStatIds[i]]; }
+                    catch (Exception) { continue; }
+                    if (float.IsNaN(v) || float.IsInfinity(v)) continue;
+                    list.Add(new BoostLine
+                    {
+                        Label = StripSource(UILocalization.Get(CoreStatKeys[i])),
+                        Value = v.ToString("0.#"),
+                        Active = true
+                    });
+                }
+                return list.Count > 0 ? list : null;
+            }
+            catch (Exception) { return null; }
+        }
 
         /// <summary>聚合全部加成行（数值与 AttributeApplier 同口径）</summary>
         public static List<BoostLine> Summarize(Actor actor)
