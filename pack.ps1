@@ -11,24 +11,25 @@ $m = [regex]::Match($rawJson, '"version"\s*:\s*"([^"]+)"')
 if ($m.Success) { $ver = $m.Groups[1].Value }
 
 $stage = Join-Path $env:TEMP ('gc_pack_' + [guid]::NewGuid().ToString('N'))
-$outDir = Join-Path $src 'dist'
-New-Item -ItemType Directory -Force -Path $stage | Out-Null
+$pkgDir = Join-Path $stage 'GeneCultivation'
+$outDir = 'E:/<steam>\STEAM\steamapps\common\世界盒子mod\基因修炼压缩包'
+New-Item -ItemType Directory -Force -Path $pkgDir | Out-Null
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 
 # whitelist: only files the mod needs at runtime
-$files = @('mod.json', 'icon.png', 'default_config.json', 'LICENSE', 'ModClass.cs')
+$files = @('mod.json', 'icon.png', 'default_config.json', 'LICENSE', 'ModClass.cs', 'qr_support.png')
 foreach ($f in $files) {
     $p = Join-Path $src $f
-    if (Test-Path $p) { Copy-Item $p $stage -Force }
+    if (Test-Path $p) { Copy-Item $p $pkgDir -Force }
 }
 $dirs = @('Code', 'Locales', 'GameResources')
 foreach ($d in $dirs) {
     $p = Join-Path $src $d
-    if (Test-Path $p) { Copy-Item $p $stage -Recurse -Force }
+    if (Test-Path $p) { Copy-Item $p $pkgDir -Recurse -Force }
 }
 
 # strip dev leftovers inside staged copy
-foreach ($f in (Get-ChildItem $stage -Recurse -File)) {
+foreach ($f in (Get-ChildItem $pkgDir -Recurse -File)) {
     $ext = $f.Extension
     $drop = ($ext -eq '.py') -or ($ext -eq '.log') -or ($ext -eq '.pdb') -or ($ext -eq '.md')
     if ($f.Name -eq 'remaining.txt') { $drop = $true }
@@ -37,7 +38,7 @@ foreach ($f in (Get-ChildItem $stage -Recurse -File)) {
 
 $zip = Join-Path $outDir ('GeneCultivation_v' + $ver + '.zip')
 if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal
+Compress-Archive -Path (Join-Path $stage 'GeneCultivation') -DestinationPath $zip -CompressionLevel Optimal
 Remove-Item $stage -Recurse -Force
 
 $count = @(Get-ChildItem $outDir -Filter '*.zip').Count
