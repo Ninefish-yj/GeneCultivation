@@ -85,7 +85,7 @@ namespace Code.Realm
                 }
 
                 _registered = true;
-                DSDebug.Verbose("[ReligionRecallRite] 神明降临仪式已注册");
+                // 成功注册不输出日志（避免"成功的也刷出来"）
             }
             catch (Exception e)
             {

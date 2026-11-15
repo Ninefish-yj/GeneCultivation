@@ -70,8 +70,10 @@ namespace Code.Core
                     DSDebug.Warning("[安全边界] 异常风暴，已熔断：本轮停用所有每帧演出/战斗系统");
                 }
             }   // v0.47.49：改用托管时钟（可能被非主线程调用）
-            if (_nextLogAt.TryGetValue(pTag, out float next) && now < next) return;
-            _nextLogAt[pTag] = now + pInterval;
+            // v0.47.83：前 3 次必报（方便定位），之后每 5 分钟最多一条，避免"第 N 次"刷屏
+            bool early = n < 3;
+            if (!early && _nextLogAt.TryGetValue(pTag, out float next) && now < next) return;
+            _nextLogAt[pTag] = now + 300f;
 
             // 首次报完整消息，之后报"累计次数 + 消息"；附异常首行堆栈（定位到方法）
             string where = "";

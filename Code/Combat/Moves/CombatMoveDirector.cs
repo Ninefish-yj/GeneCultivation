@@ -577,22 +577,33 @@ namespace Code.Combat.Moves
             try { CombatLink.Tick(dt); }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[CombatLink] tick: " + dsEx.Message); }
             if (_cooldowns.Count == 0) return;
+            // v0.47.83：遍历快照——原实现在 foreach 内改字典，会抛 Collection was modified
             var dead = new List<Actor>();
-            foreach (var kv in _cooldowns)
+            var keys = new List<Actor>(_cooldowns.Keys);
+            for (int i = 0; i < keys.Count; i++)
             {
-                if (kv.Key == null || !kv.Key.isAlive())
+                Actor actor = keys[i];
+                if (actor == null || !actor.isAlive())
                 {
-                    dead.Add(kv.Key);
+                    dead.Add(actor);
+                    continue;
+                }
+                if (!_cooldowns.TryGetValue(actor, out var moves) || moves == null)
+                {
+                    dead.Add(actor);
                     continue;
                 }
                 bool empty = true;
-                foreach (var mk in kv.Value)
+                var moveKeys = new List<string>(moves.Keys);
+                for (int j = 0; j < moveKeys.Count; j++)
                 {
-                    float nv = mk.Value - dt;
-                    kv.Value[mk.Key] = nv;
+                    string mk = moveKeys[j];
+                    if (!moves.TryGetValue(mk, out float nv0)) continue;
+                    float nv = nv0 - dt;
+                    moves[mk] = nv;
                     if (nv > 0f) empty = false;
                 }
-                if (empty) dead.Add(kv.Key);
+                if (empty) dead.Add(actor);
             }
             foreach (var d in dead) _cooldowns.Remove(d);
 
@@ -608,9 +619,10 @@ namespace Code.Combat.Moves
             if (now - _lastMovePruneTime < 30f) return;
             _lastMovePruneTime = now;
             var dead = new List<Actor>();
-            foreach (var kv in _lastMove)
+            var snapshot = new List<Actor>(_lastMove.Keys);
+            for (int i = 0; i < snapshot.Count; i++)
             {
-                if (kv.Key == null || !kv.Key.isAlive()) dead.Add(kv.Key);
+                if (snapshot[i] == null || !snapshot[i].isAlive()) dead.Add(snapshot[i]);
             }
             for (int i = 0; i < dead.Count; i++) _lastMove.Remove(dead[i]);
         }
