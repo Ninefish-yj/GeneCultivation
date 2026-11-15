@@ -1,38 +1,245 @@
 // ============================================================
-// v0.47.6：用户要求删掉单位头像旁的基因加成小面板
-// 整个功能已废弃，HarmonyPatch 留空避免其他地方调用报错
+// 单位窗口·头像旁基因加成小面板（v0.47.7：改成图片样式，图标+数字）
+//
+//  在单位头像右侧显示基因加成摘要，
+//  风格和原版单位窗口一致：小图标 + 数字
 // ============================================================
 
 using System;
+using System.Reflection;
 using UnityEngine;
+using UnityEngine.UI;
+using Code.Core;
+using Code.Realm;
 
 namespace Code.UI
 {
-    /// <summary>已废弃：单位头像旁基因加成小面板（v0.47.6 删除）</summary>
+    /// <summary>单位窗口头像右侧基因加成小面板（图片样式：图标+数字）</summary>
     [HarmonyLib.HarmonyPatch(typeof(UnitWindow), "showStatsRows")]
     public static class UnitAvatarBoostPanel
     {
+        private const string PanelName = "DS_AvatarBoostPanel";
+        private const float PanelWidth = 100f;
+        private const float PanelHeight = 72f;
+        private const float AvatarOffsetX = 6f;
+        private const float AvatarOffsetY = -6f;
+
+        private static RectTransform _panel;
+        private static Image[] _iconImages = new Image[5];
+        private static Text[] _valueTexts = new Text[5];
+
+        /// <summary>v0.26.22：只有单位窗的「基因」页签处于激活态时才显示</summary>
+        private static bool _tabActive;
+
         [HarmonyLib.HarmonyPostfix]
         public static void Postfix(UnitWindow __instance)
         {
-            // 已废弃，什么都不做
+            try
+            {
+                if (!_tabActive)
+                {
+                    Hide();
+                    return;
+                }
+                Show(__instance);
+            }
+            catch (Exception e)
+            {
+                DSDebug.Warning("[GeneCultivation] 头像加成面板异常: " + e.Message);
+            }
         }
 
-        /// <summary>页签激活态同步（已废弃，空实现）</summary>
+        /// <summary>页签激活态同步</summary>
         public static void SetTabActive(UnitWindow window, bool active)
         {
-            // 已废弃，什么都不做
+            _tabActive = active;
+            try
+            {
+                if (!active)
+                {
+                    Hide();
+                    return;
+                }
+                Show(window);
+            }
+            catch (Exception e)
+            {
+                DSDebug.Warning("[GeneCultivation] 头像加成面板页签同步异常: " + e.Message);
+            }
+        }
+
+        /// <summary>建/复用面板并刷新</summary>
+        private static void Show(UnitWindow window)
+        {
+            Actor actor = UnitWindowIntegration.GetUnitActor(window);
+            if (actor == null || !actor.isAlive() || Data.CultivationData.GetRealmTier(actor) <= 0)
+            {
+                Hide();
+                return;
+            }
+            var avatar = GetAvatar(window);
+            if (avatar == null)
+            {
+                Hide();
+                return;
+            }
+            EnsurePanel(avatar.transform);
+            if (_panel == null)
+            {
+                Hide();
+                return;
+            }
+            _panel.gameObject.SetActive(true);
+            Refresh(actor);
+        }
+
+        /// <summary>反射取原版头像元素</summary>
+        private static UiUnitAvatarElement GetAvatar(UnitWindow window)
+        {
+            try
+            {
+                var f = typeof(UnitWindow).GetField("_avatar_element",
+                    BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                return f?.GetValue(window) as UiUnitAvatarElement;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static void EnsurePanel(Transform avatarParent)
+        {
+            if (_panel != null) return;
+            Transform existing = avatarParent.Find(PanelName);
+            if (existing != null)
+            {
+                _panel = existing as RectTransform ?? existing.GetComponent<RectTransform>();
+                BindRows(existing);
+                return;
+            }
+
+            GameObject go = new GameObject(PanelName, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(avatarParent, false);
+            _panel = go.GetComponent<RectTransform>();
+
+            RectTransform avatarRt = avatarParent as RectTransform;
+            float avatarW = avatarRt != null && avatarRt.rect.width > 1f ? avatarRt.rect.width : 64f;
+            _panel.anchorMin = new Vector2(0f, 0.5f);
+            _panel.anchorMax = new Vector2(0f, 0.5f);
+            _panel.pivot = new Vector2(0f, 0.5f);
+            _panel.sizeDelta = new Vector2(PanelWidth, PanelHeight);
+            _panel.anchoredPosition = new Vector2(avatarW + AvatarOffsetX, AvatarOffsetY);
+            _panel.localScale = Vector3.one;
+
+            Image bg = go.GetComponent<Image>();
+            bg.color = new Color(0.08f, 0.09f, 0.12f, 0.7f);
+            bg.raycastTarget = false;
+
+            // 5行：攻击、防御、速度、生命、能量上限
+            float[] yPos = { -10f, -24f, -38f, -52f, -66f };
+            Color[] iconColors = {
+                new Color(0.9f, 0.4f, 0.4f),   // 攻击：红
+                new Color(0.4f, 0.7f, 0.9f),   // 防御：蓝
+                new Color(0.6f, 0.9f, 0.4f),   // 速度：绿
+                new Color(0.9f, 0.7f, 0.4f),   // 生命：黄
+                new Color(0.7f, 0.5f, 0.9f),   // 能量：紫
+            };
+
+            for (int i = 0; i < 5; i++)
+            {
+                // 小图标（色块代替）
+                GameObject iconGo = new GameObject("icon" + i, typeof(RectTransform), typeof(Image));
+                iconGo.transform.SetParent(go.transform, false);
+                RectTransform iconRt = iconGo.GetComponent<RectTransform>();
+                iconRt.anchorMin = new Vector2(0f, 1f);
+                iconRt.anchorMax = new Vector2(0f, 1f);
+                iconRt.pivot = new Vector2(0f, 1f);
+                iconRt.sizeDelta = new Vector2(12f, 12f);
+                iconRt.anchoredPosition = new Vector2(4f, yPos[i]);
+                iconRt.localScale = Vector3.one;
+                _iconImages[i] = iconGo.GetComponent<Image>();
+                _iconImages[i].color = iconColors[i];
+                _iconImages[i].raycastTarget = false;
+
+                // 数值文字
+                GameObject textGo = new GameObject("text" + i, typeof(RectTransform), typeof(Text));
+                textGo.transform.SetParent(go.transform, false);
+                RectTransform textRt = textGo.GetComponent<RectTransform>();
+                textRt.anchorMin = new Vector2(0f, 1f);
+                textRt.anchorMax = new Vector2(1f, 1f);
+                textRt.pivot = new Vector2(0f, 1f);
+                textRt.sizeDelta = new Vector2(-20f, 13f);
+                textRt.anchoredPosition = new Vector2(18f, yPos[i] + 1f);
+                textRt.localScale = Vector3.one;
+                _valueTexts[i] = textGo.GetComponent<Text>();
+                _valueTexts[i].font = LocalizedTextManager.current_font;
+                _valueTexts[i].fontSize = Code.Core.GeneCultivationConfig.ScaleFont(9);
+                _valueTexts[i].color = new Color(0.9f, 0.85f, 0.6f);
+                _valueTexts[i].alignment = TextAnchor.MiddleLeft;
+                _valueTexts[i].horizontalOverflow = HorizontalWrapMode.Overflow;
+                _valueTexts[i].verticalOverflow = VerticalWrapMode.Overflow;
+                _valueTexts[i].raycastTarget = false;
+                _valueTexts[i].supportRichText = true;
+            }
+        }
+
+        private static void BindRows(Transform parent)
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                Transform icon = parent.Find("icon" + i);
+                Transform text = parent.Find("text" + i);
+                _iconImages[i] = icon != null ? icon.GetComponent<Image>() : null;
+                _valueTexts[i] = text != null ? text.GetComponent<Text>() : null;
+            }
+        }
+
+        /// <summary>刷新五行：攻/防/速/生命/能量上限</summary>
+        private static void Refresh(Actor actor)
+        {
+            float atk = GeneExpressionSystem.GetIndividualEffectSum(actor, GeneEffectType.AttackBonus);
+            float def = GeneExpressionSystem.GetIndividualEffectSum(actor, GeneEffectType.DefenseBonus);
+            float spd = GeneExpressionSystem.GetIndividualEffectSum(actor, GeneEffectType.SpeedBonus);
+            float hp = GeneExpressionSystem.GetIndividualEffectSum(actor, GeneEffectType.HealthBonus);
+            float enMax = GeneExpressionSystem.GetIndividualEffectSum(actor, GeneEffectType.EnergyMaxBonus);
+
+            float[] values = { atk, def, spd, hp, enMax };
+
+            for (int i = 0; i < 5; i++)
+            {
+                _valueTexts[i].text = "+" + (values[i] * 100f).ToString("F0") + "%";
+                // 数值为0的话变淡
+                _valueTexts[i].color = values[i] > 0.0005f 
+                    ? new Color(0.9f, 0.85f, 0.6f) 
+                    : new Color(0.5f, 0.5f, 0.5f);
+                _iconImages[i].color = values[i] > 0.0005f 
+                    ? new Color(_iconImages[i].color.r, _iconImages[i].color.g, _iconImages[i].color.b, 1f)
+                    : new Color(_iconImages[i].color.r, _iconImages[i].color.g, _iconImages[i].color.b, 0.3f);
+            }
+        }
+
+        private static void Hide()
+        {
+            if (_panel != null) _panel.gameObject.SetActive(false);
         }
     }
 
-    /// <summary>已废弃：页签切换钩子（v0.47.6 删除）</summary>
+    /// <summary>页签切换钩子</summary>
     [HarmonyLib.HarmonyPatch(typeof(WindowMetaTabButtonsContainer), "startTabAction")]
     public static class UnitAvatarBoostPanelTabSyncPatch
     {
         [HarmonyLib.HarmonyPostfix]
         public static void Postfix(WindowMetaTabButtonsContainer __instance, WindowMetaTab pTab)
         {
-            // 已废弃，什么都不做
+            try
+            {
+                if (__instance == null) return;
+                var window = __instance.GetComponentInParent<UnitWindow>();
+                if (window == null) return;
+                UnitAvatarBoostPanel.SetTabActive(window, pTab != null && pTab.name == UnitGeneTab.TabName);
+            }
+            catch { }
         }
     }
 }
