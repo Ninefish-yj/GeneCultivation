@@ -520,10 +520,12 @@ namespace Code.Realm
                 string chosenId = pool[UnityEngine.Random.Range(0, pool.Count)];
 
                 // 词干 → 后缀；词干表缺失时退回基因自身名称（保证任何现役基因都能出称号）
+                // v0.47.1：基因等级（_1/_2/_3/_4）统一映射到词干表的 _2 key，避免出现"精神Ⅳ"这种带等级的称号
                 bool en = UILocalization.CurrentLanguage == "en";
                 var stemMap = en ? _elementStemMapEn : _elementStemMap;
                 string[] stems;
-                if (!stemMap.TryGetValue(chosenId, out stems) || stems == null || stems.Length == 0)
+                string stemKey = NormalizeGeneIdForStem(chosenId);
+                if (!stemMap.TryGetValue(stemKey, out stems) || stems == null || stems.Length == 0)
                 {
                     var info = ElementDef.GetById(chosenId);
                     if (info == null) return "";            // 原版基因/旧 id：不产出称号
@@ -540,6 +542,27 @@ namespace Code.Realm
                 return title;
             }
             catch { return ""; }
+        }
+
+        /// <summary>
+        /// v0.47.1：把基因id的等级后缀（_1/_2/_3/_4）统一映射到词干表的 _2 key。
+        /// 比如 gene_ess_psychic_4 → gene_ess_psychic_2，保证所有等级的基因都用同一套词干。
+        /// </summary>
+        private static string NormalizeGeneIdForStem(string geneId)
+        {
+            if (string.IsNullOrEmpty(geneId)) return geneId;
+            // 找最后一个 _数字 的位置
+            int lastUnderscore = geneId.LastIndexOf('_');
+            if (lastUnderscore <= 0) return geneId;
+            string suffix = geneId.Substring(lastUnderscore + 1);
+            // 检查后缀是不是纯数字（1-4）
+            int num;
+            if (int.TryParse(suffix, out num) && num >= 1 && num <= 4)
+            {
+                // 把最后一个 _数字 替换成 _2
+                return geneId.Substring(0, lastUnderscore) + "_2";
+            }
+            return geneId;
         }
 
         /// <summary>缓存基因称号</summary>
