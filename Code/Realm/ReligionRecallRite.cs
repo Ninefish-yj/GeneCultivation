@@ -60,13 +60,7 @@ namespace Code.Realm
                     plot.action = new PlotAction(PerformRite);
                     // v0.47.89：原版 PlotButton.load → getSprite() → SpriteTextureLoader.getSprite(path_icon)，
                     // path_icon=null 会在剧情页签/编辑器里抛 ArgumentNullException: key
-                    plot.path_icon = PickPlotIcon();
-                    if (string.IsNullOrEmpty(plot.path_icon))
-                    {
-                        DSDebug.Warning("[ReligionRecallRite] 找不到可用的剧情图标，跳过仪式注册");
-                        _registered = true;
-                        return;
-                    }
+                    plot.path_icon = "otherAssets/ds_divine_recall_rite.png";
                     plot.show_in_meta_editor = false;     // 不显示在剧情编辑器（只作为宗教仪式）
                     plot.show_for_unlockables_ui = false;
                     AssetManager.plots_library.add(plot);
