@@ -77,7 +77,11 @@ namespace Code.Data
         private static readonly System.Collections.Generic.List<Actor> _dataPruneBuf =
             new System.Collections.Generic.List<Actor>();
 
-        /// <summary>获取 Actor 的 data 字段（反射 + 按单位缓存 1 秒）</summary>
+        // v0.47.31：Dictionary 非线程安全。0.51 的 AI/成长事件可能在批处理线程里回调 getName → GetData，
+        // 与主线程写入同一缓存会撞出 Dictionary.TryInsert 的 IndexOutOfRange（实测已发生 9+ 次）。
+        private static readonly object _dataCacheLock = new object();
+
+        /// <summary>获取 Actor 的 data 字段（反射 + 按单位缓存 1 秒，线程安全）</summary>
         public static ActorData GetData(Actor actor)
         {
             if (actor == null) return null;
@@ -85,19 +89,36 @@ namespace Code.Data
             if (_dataField == null) return null;
 
             float now = Time.unscaledTime;
-            DataCacheEntry e;
-            if (_dataCache.TryGetValue(actor, out e) && now < e.Expire) return e.Data;
+            lock (_dataCacheLock)
+            {
+                try
+                {
+                    if (_dataCache.TryGetValue(actor, out DataCacheEntry e) && now < e.Expire) return e.Data;
+                }
+                catch (System.Exception)
+                {
+                    try { _dataCache.Clear(); } catch { }
+                }
 
-            ActorData data = null;
-            try { data = _dataField.GetValue(actor) as ActorData; }
-            catch { }
+                ActorData data = null;
+                try { data = _dataField.GetValue(actor) as ActorData; }
+                catch { }
 
-            _dataCache[actor] = new DataCacheEntry { Data = data, Expire = now + DATA_CACHE_TTL };            if (_dataCache.Count > DATA_CACHE_PRUNE_AT) PruneDataCache(now);
-            return data;
+                try
+                {
+                    _dataCache[actor] = new DataCacheEntry { Data = data, Expire = now + DATA_CACHE_TTL };
+                    if (_dataCache.Count > DATA_CACHE_PRUNE_AT) PruneDataCacheLocked(now);
+                }
+                catch (System.Exception)
+                {
+                    try { _dataCache.Clear(); } catch { }
+                }
+                return data;
+            }
         }
 
         /// <summary>清理已销毁单位/过期条目；异常膨胀时整体丢弃</summary>
-        private static void PruneDataCache(float now)
+        private static void PruneDataCacheLocked(float now)
         {
             _dataPruneBuf.Clear();
             foreach (var kv in _dataCache)
@@ -131,7 +152,7 @@ namespace Code.Data
             try
             {
                 _dataField.SetValue(actor, data);
-                _dataCache.Remove(actor);      // v0.39.37：引用被换掉，缓存必须失效
+                lock (_dataCacheLock) { _dataCache.Remove(actor); }   // v0.47.31：缓存失效也要加锁
             }
             catch { }
         }
