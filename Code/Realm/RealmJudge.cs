@@ -200,10 +200,6 @@ namespace Code.Realm
         
         // 境界计数缓存：key=境界，value=存活数量
         // 突破/死亡时更新，避免每次都遍历所有单位
-        private static readonly Dictionary<int, int> _tierCountCache = new Dictionary<int, int>();
-        private static readonly Dictionary<int, List<Actor>> _tierActorsCache = new Dictionary<int, List<Actor>>();   // v0.39.47
-        private static bool _tierCacheDirty = true; // 标记缓存是否需要重建
-        private static float _lastTierCacheRebuild;                        // v0.39.47 上次重建时间
         private const float TIER_CACHE_REBUILD_INTERVAL = 0.5f;            // v0.39.47 重建最小间隔（防 O(n²)）
         
         private static EraDominator _currentDominator = null;
@@ -266,7 +262,7 @@ namespace Code.Realm
                 }
 
                 // 检查11阶登神级
-                int domainLordCount = CountAliveActorsAtTier(11);
+                int domainLordCount = RealmTierCounter.AliveCount(11);
                 int domainLordCap = MAX_DOMAIN_LORD_COUNT;
                 int domainLordSoftCap = domainLordCap + 3; // 软上限=上限+3
                 if (domainLordCount > domainLordSoftCap)
@@ -398,9 +394,9 @@ namespace Code.Realm
             else if (tier == 12)
                 currentCount = GetWorldAscendedCount();
             else if (tier == 11)
-                currentCount = CountAliveActorsAtTier(11);
+                currentCount = RealmTierCounter.AliveCount(11);
             else if (tier == 10)
-                currentCount = CountAliveActorsAtTier(10);
+                currentCount = RealmTierCounter.AliveCount(10);
             if (currentCount < cap) return true; // 还有空位
 
             // 年度挑战次数限制：每年最多触发MaxChallengesPerYear次挑战上位
@@ -422,7 +418,7 @@ namespace Code.Realm
 
             // v0.39.47：优先用境界单位缓存（最多 0.5 秒旧），避免每次突破都扫全图找挑战者
             List<Actor> cachedAtTier;
-            if (_tierActorsCache.TryGetValue(tier, out cachedAtTier) && cachedAtTier != null)
+            if (RealmTierCounter.ActorsCache.TryGetValue(tier, out cachedAtTier) && cachedAtTier != null)
             {
                 for (int i = 0; i < cachedAtTier.Count; i++)
                 {
@@ -1415,7 +1411,7 @@ namespace Code.Realm
             int crowdingBonus = 0;
             if (targetTier >= 8)
             {
-                int sameTierCount = CountAliveActorsAtTier(targetTier);
+                int sameTierCount = RealmTierCounter.AliveCount(targetTier);
                 crowdingBonus = sameTierCount * 4;
             }
 
@@ -1423,13 +1419,6 @@ namespace Code.Realm
         }
 
         /// <summary>统计世界上存活且境界恰好为指定境界的超能者数量</summary>
-        private static int CountAliveActorsAtTier(int tier)
-        {
-            // v0.39.47：走境界计数缓存（原来每次突破都扫全图，10 阶大量突破时 N×K 次全表遍历）
-            return GetTierCount(tier);
-        }
-
-        /// <summary>根据境界授予挂钩的状态特质（登神化身、维度投影等）</summary>
         private static void GrantTierLinkedStatusTraits(Actor actor, int tier)
         {
             if (actor == null) return;
@@ -1584,7 +1573,7 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
             {
                 try
                 {
-                    int sameTierCount = CountAliveActorsAtTier(nextTier);
+                    int sameTierCount = RealmTierCounter.AliveCount(nextTier);
                     float crowdingPenalty = sameTierCount * 0.02f;
                     successRate -= crowdingPenalty;
                 }
@@ -1807,90 +1796,13 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
         }
 
         /// <summary>获取指定境界的存活数量（用缓存）</summary>
-        public static int GetTierCount(int tier)
-        {
-            // v0.39.47：重建节流。SetRealmTier 每次突破都会 MarkDirty，
-            // 而突破校验会频繁查计数；若每次都重建 = 每突破一次扫全图 → O(n²) 卡死。
-            // 改为最多每 0.5 秒重建一次，期间返回旧值（计数短暂滞后可接受）。
-            if (_tierCacheDirty && Time.unscaledTime >= _lastTierCacheRebuild + TIER_CACHE_REBUILD_INTERVAL)
-            {
-                _lastTierCacheRebuild = Time.unscaledTime;
-                // v0.47.0：全图重建耗时归因（死亡风暴期间会 0.5 秒一次）
-                long perfT0 = Code.Core.PerfMeter.Begin();
-                try { RebuildTierCountCache(); }
-                finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.TierCache, perfT0); }
-            }
-            
-            int count;
-            if (_tierCountCache.TryGetValue(tier, out count))
-            {
-                return count;
-            }
-            return 0;
-        }
-
-        /// <summary>重建境界计数缓存（游戏加载时调用一次）</summary>
-        public static void RebuildTierCountCache()
-        {
-            try
-            {
-                _tierCountCache.Clear();
-                // v0.39.47：同时缓存每阶的存活单位列表，避免"名额已满"时每次突破都扫全图找挑战者
-                _tierActorsCache.Clear();
-                
-                foreach (var actor in World.world.units)
-                {
-                    if (actor != null && actor.isAlive())
-                    {
-                        int tier = CultivationData.GetRealmTier(actor);
-                        if (tier > 0)
-                        {
-                            if (_tierCountCache.ContainsKey(tier))
-                                _tierCountCache[tier]++;
-                            else
-                                _tierCountCache[tier] = 1;
-
-                            List<Actor> list;
-                            if (!_tierActorsCache.TryGetValue(tier, out list) || list == null)
-                            {
-                                list = new List<Actor>();
-                                _tierActorsCache[tier] = list;
-                            }
-                            list.Add(actor);
-                        }
-                    }
-                }
-                
-                _tierCacheDirty = false;
-                DSDebug.Verbose($"[GeneCultivation] 境界计数缓存已重建：11阶={GetTierCount(11)}, 12阶={GetTierCount(12)}, 13阶={GetTierCount(13)}");
-            }
-            catch (Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation] 重建境界计数缓存失败: " + e.Message);
-            }
-        }
-
-        /// <summary>标记缓存需要更新（突破/跌落/死亡时调用）</summary>
-        public static void MarkTierCacheDirty()
-        {
-            _tierCacheDirty = true;
-        }
-
-        /// <summary>v0.27.36 大境界突破升级动画：按境界名/定义分五级演出（光柱升腾+星屑+场域环/冲击波+震屏+慢动作）。
-        /// v0.27.52 觉醒（1阶）收敛：基因双螺旋光带从脚下升起+3星点（非圆贴身，无环无法阵无光晕）；2-3阶小光柱+基因双螺旋——4阶以下不过度。</summary>
-        // ============================================================
-        // 突破/觉醒演出（v0.47.21：实现迁到 RealmBreakthroughFx，此处保留公开签名）
-        // ============================================================
         public static void PlayBreakthroughAscension(Actor actor, int tier) { RealmBreakthroughFx.PlayBreakthroughAscension(actor, tier); }
+
+        // ============================================================
+        // 境界计数缓存（v0.47.22：实现迁到 RealmTierCounter，此处保留公开签名）
+        // ============================================================
+        public static int GetTierCount(int tier) { return RealmTierCounter.GetCount(tier); }
+        public static void RebuildTierCountCache() { RealmTierCounter.Rebuild(); }
+        public static void MarkTierCacheDirty() { RealmTierCounter.MarkDirty(); }
     }
 }
-
-
-
-
-
-
-
-
-
-
