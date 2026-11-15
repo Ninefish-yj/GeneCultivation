@@ -108,18 +108,28 @@ namespace Code.UI
             return lines;
         }
 
-        /// <summary>百分比行（0.15 → "+15%"）</summary>
+        /// <summary>v0.47.60：去掉来源前缀（"基因: 攻擊" → "攻擊"），显示与亚种面板一致的纯属性名</summary>
+        private static string StripSource(string label)
+        {
+            if (string.IsNullOrEmpty(label)) return label;
+            int i = label.LastIndexOf(':');
+            int j = label.LastIndexOf('：');
+            int k = Mathf.Max(i, j);
+            return k >= 0 && k + 1 < label.Length ? label.Substring(k + 1).Trim() : label;
+        }
+
+        /// <summary>百分比行（0.15 → "+15"，不再带 % 号）</summary>
         private static void AddPct(List<BoostLine> lines, string label, float value)
         {
             if (value <= 0.0005f) return;
-            lines.Add(new BoostLine { Label = label, Value = "+" + (value * 100f).ToString("F1") + "%", Active = true });
+            lines.Add(new BoostLine { Label = StripSource(label), Value = "+" + (value * 100f).ToString("0.#"), Active = true });
         }
 
         /// <summary>固定值行</summary>
         private static void AddValue(List<BoostLine> lines, string label, float value)
         {
             if (value <= 0.0005f) return;
-            lines.Add(new BoostLine { Label = label, Value = "+" + value.ToString("F1"), Active = true });
+            lines.Add(new BoostLine { Label = StripSource(label), Value = "+" + value.ToString("0.#"), Active = true });
         }
 
         /// <summary>绘制加成总览（供基因图谱/超能窗中栏调用）</summary>
@@ -140,12 +150,8 @@ namespace Code.UI
             Rect sepRect = GUILayoutUtility.GetRect(1f, 1f, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
             GUI.DrawTexture(sepRect, Texture2D.whiteTexture);
             GUILayout.Space(6f);
-
-            GUI.color = new Color(0.95f, 0.85f, 0.5f);
-            GUILayout.Label(en ? "GENE BOOST SUMMARY (live)" : UILocalization.Get("boost_title"), DSGUIStylePool.Label(Code.Core.GeneCultivationConfig.ScaleFont(10), FontStyle.Bold));
-            GUI.color = Color.white;
-
-            // 最多展示 14 条，超出折叠提示
+            // v0.47.60：去掉"基因屬性加成總覽"标题行（用户要求）
+// 最多展示 14 条，超出折叠提示
             int show = Mathf.Min(14, lines.Count);
             for (int i = 0; i < show; i++)
             {
