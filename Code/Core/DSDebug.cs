@@ -141,10 +141,47 @@ namespace Code.Core
         /// <summary>输出基本日志（在EnableBasicLog=true时输出）</summary>
 
         /// <summary>输出警告日志（始终输出）</summary>
+        // v0.47.47：警告按"消息内容"节流——同一类警告 10 秒内只出一条并附累计次数。
+        // 之前每次命中都 LogWarning（实测单条刷到 667 次），把 Player.log 冲爆、反而掩盖真错误。
+        private const float WARN_THROTTLE_SEC = 10f;
+        private const int WARN_KEY_MAX = 256;
+        private static readonly System.Collections.Generic.Dictionary<string, float> _warnNextAt =
+            new System.Collections.Generic.Dictionary<string, float>();
+        private static readonly System.Collections.Generic.Dictionary<string, int> _warnCount =
+            new System.Collections.Generic.Dictionary<string, int>();
+
         public static void Warning(string message)
         {
-            Debug.LogWarning(Prefix(message) + message);
-            // WriteToFile("WARNING", message);
+            if (string.IsNullOrEmpty(message)) return;
+            float now = Time.unscaledTime;
+            string key = message.Length <= 96 ? message : message.Substring(0, 96);
+
+            _warnCount.TryGetValue(key, out int n);
+            n++;
+            if (_warnNextAt.TryGetValue(key, out float nextAt) && now < nextAt)
+            {
+                _warnCount[key] = n;   // 被节流：只累计
+                return;
+            }
+
+            _warnNextAt[key] = now + WARN_THROTTLE_SEC;
+            _warnCount[key] = 0;
+            string suffix = n > 1 ? $"（近 {WARN_THROTTLE_SEC:F0}s 共 {n} 次）" : "";
+            Debug.LogWarning(Prefix(message) + message + suffix);
+
+            if (_warnNextAt.Count > WARN_KEY_MAX) PruneWarnKeys(now);
+        }
+
+        /// <summary>清理已过期的节流键，防止字典无限增长</summary>
+        private static void PruneWarnKeys(float now)
+        {
+            var dead = new System.Collections.Generic.List<string>();
+            foreach (var kv in _warnNextAt) if (now >= kv.Value) dead.Add(kv.Key);
+            for (int i = 0; i < dead.Count; i++)
+            {
+                _warnNextAt.Remove(dead[i]);
+                _warnCount.Remove(dead[i]);
+            }
         }
 
         /// <summary>输出错误日志（始终输出）</summary>
