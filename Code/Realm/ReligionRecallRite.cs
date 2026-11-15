@@ -58,6 +58,17 @@ namespace Code.Realm
                     plot.min_stewardship = 0;
                     plot.check_is_possible = new PlotCheckerDelegate(CanPerformRite);
                     plot.action = new PlotAction(PerformRite);
+                    // v0.47.89：原版 PlotButton.load → getSprite() → SpriteTextureLoader.getSprite(path_icon)，
+                    // path_icon=null 会在剧情页签/编辑器里抛 ArgumentNullException: key
+                    plot.path_icon = PickPlotIcon();
+                    if (string.IsNullOrEmpty(plot.path_icon))
+                    {
+                        DSDebug.Warning("[ReligionRecallRite] 找不到可用的剧情图标，跳过仪式注册");
+                        _registered = true;
+                        return;
+                    }
+                    plot.show_in_meta_editor = false;     // 不显示在剧情编辑器（只作为宗教仪式）
+                    plot.show_for_unlockables_ui = false;
                     AssetManager.plots_library.add(plot);
                 }
 
@@ -196,6 +207,23 @@ namespace Code.Realm
             return null;
         }
 
+        /// <summary>从已有剧情资产复制一个合法图标路径（避免 path_icon=null 崩原版 PlotButton）</summary>
+        private static string PickPlotIcon()
+        {
+            try
+            {
+                var lib = AssetManager.plots_library;
+                if (lib == null) return null;
+                foreach (var a in lib.getList())
+                {
+                    var p = a as PlotAsset;
+                    if (p == null || p.id == PlotId) continue;
+                    if (!string.IsNullOrEmpty(p.path_icon)) return p.path_icon;
+                }
+            }
+            catch (Exception) { }
+            return null;
+        }
         /// <summary>从已有宗教特质里取一个合法图标路径（避免 path_icon=null 崩原版编辑器）</summary>
         private static string PickTemplateIcon()
         {
