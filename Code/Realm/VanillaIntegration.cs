@@ -26,7 +26,7 @@ namespace Code.Realm
             {
                 if (actor == null || !actor.isAlive()) return;
                 int tier = CultivationData.GetRealmTier(actor);
-                if (tier < 10) return; // 10阶使徒级以上才创教
+                if (tier < 11) return; // v0.47.85：11阶登神级才创教（10阶不再误触发）
 
                 // v0.47.71：原版 Religion.newReligion 会直接访问 actor.subspecies / actor.kingdom，
                 // 任一为 null 就抛 NRE → 被下面 catch 吞掉 → 看起来"没创教"。先显式判断并记录原因。

@@ -117,6 +117,13 @@ namespace Code.Realm
             int tier = CultivationData.GetRealmTier(actor);
             if (tier <= 0) return;
 
+            // v0.47.85：年度兜底——11阶以上确保宗教存在（覆盖回归池召唤/读档恢复/旧存档/跳阶等未走 case 11 的情况）
+            if (tier >= 11)
+            {
+                try { VanillaIntegration.TryCreateReligion(actor); }
+                catch (System.Exception dsEx) { DSDebug.Verbose("[创教] 年度兜底异常: " + dsEx.Message); }
+            }
+
             try
             {
                 ApplyRealmFeaturesForTier(actor, tier);

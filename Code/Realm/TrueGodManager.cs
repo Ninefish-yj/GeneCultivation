@@ -870,6 +870,8 @@ namespace Code.Realm
 					Actor spawned = SpawnTrueGod(god);
 					if (spawned != null && spawned.isAlive())
 					{
+						// v0.47.85：复活/降临后立刻确保宗教（不等年度兜底）
+						try { Code.Realm.VanillaIntegration.TryCreateReligion(spawned); } catch (System.Exception) { }
 						RecordSummonedWorld(god); // v0.18.96 本世界留痕：曾降临此世界
 						pool.Remove(god);
 						SaveGlobalData();
@@ -921,6 +923,8 @@ namespace Code.Realm
 					Actor spawned = SpawnTrueGod(god);
 					if (spawned != null && spawned.isAlive())
 					{
+						// v0.47.85：复活/降临后立刻确保宗教（不等年度兜底）
+						try { Code.Realm.VanillaIntegration.TryCreateReligion(spawned); } catch (System.Exception) { }
 						RecordSummonedWorld(god); // v0.18.96 本世界留痕：曾降临此世界
 						pool.Remove(god);
 						SaveGlobalData();
