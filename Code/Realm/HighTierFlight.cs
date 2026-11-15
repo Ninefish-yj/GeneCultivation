@@ -166,6 +166,33 @@ namespace Code.Realm
                 Code.Core.DSDebug.Verbose("[高阶飞行] 设置失败: " + e.Message);
             }
         }
+        /// <summary>v0.47.38：主动降落。战斗中不能靠原版重力慢慢掉（0.45 高掉下来要很久，且状态位仍是 flying）。</summary>
+        public static void MaintainLanding(Actor a, float dt)
+        {
+            if (a == null) return;
+            if (a.position_height > 0f)
+            {
+                a.position_height = Mathf.Max(0f, a.position_height - 3.5f * dt);
+            }
+            if (a.position_height <= 0.01f && a.isFlying())
+            {
+                SetFlying(a, false);
+            }
+        }
+
+        /// <summary>直接写原版飞行状态位（用于降落/离场）；取不到方法时静默跳过。</summary>
+        public static void SetFlying(Actor a, bool pVal)
+        {
+            if (a == null) return;
+            if (!_setFlyingSearched)
+            {
+                _setFlyingSearched = true;
+                _setFlying = typeof(Actor).GetMethod("setFlying",
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            }
+            if (_setFlying == null) return;
+            try { _setFlying.Invoke(a, new object[] { pVal }); } catch (System.Exception) { }
+        }
         /// <summary>v0.47.36：每帧维持悬浮高度。原版 updateFall 每帧扣重力，
         /// 只在 1 秒一次"补高度"会让单位落地又弹起（用户看到的就是飞行坏了）。</summary>
         public const float FLY_HEIGHT = 0.45f;
@@ -233,7 +260,13 @@ namespace Code.Realm
                 if (HighTierFlight.HighTierCount == 0) return true;
                 if (__instance == null || !__instance.isAlive()) return true; // 死亡正常下落
                 if (!HighTierFlight.IsHighTier(__instance)) return true;      // 非 11 阶+（一次 HashSet 查）
-                if (HighTierFlight.InCombat(__instance)) return true;         // v0.27.28 战斗中落地战斗（重力接管）
+                if (HighTierFlight.InCombat(__instance))
+                {
+                    // v0.47.38：战斗 → 主动降到地面并解除飞行（原版重力太慢，且状态位残留会让贴图继续悬空）
+                    try { HighTierFlight.MaintainLanding(__instance, UnityEngine.Time.unscaledDeltaTime); }
+                    catch (System.Exception) { }
+                    return true;
+                }
                 float now = UnityEngine.Time.unscaledTime;
                 // v0.47.36：高度每帧维持（原来 1 秒补一次 → 中间被重力拉回地面，看起来飞行失效）
                 try { HighTierFlight.MaintainHeight(__instance, UnityEngine.Time.unscaledDeltaTime); }
