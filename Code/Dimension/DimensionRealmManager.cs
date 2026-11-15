@@ -444,7 +444,7 @@ namespace Code.Dimension
             _energyStable = true;
             DSNotificationManager.NotifyMajor("维度空间·能量潮汐",
                 string.Format("空间能量爆发，充盈 {0:F0} 点能量。居民修炼加速恢复满额。", surge));
-            DSDebug.Warning("[GeneCultivation] 维度空间能量潮汐: +" + surge.ToString("F0"));
+            DSDebug.Verbose("[GeneCultivation] 维度空间能量潮汐: +" + surge.ToString("F0"));
         }
 
         /// <summary>空间裂缝：能量流失 + 居民失控（负事件）</summary>
@@ -485,7 +485,7 @@ namespace Code.Dimension
             if (_realmEnergy < _realmLevel * ENERGY_MAINTENANCE) _energyStable = false;
             DSNotificationManager.NotifyMajor("维度空间·入侵者",
                 string.Format("虚空生物入侵维度空间，掠夺了 {0:F0} 点能量。", loss));
-            DSDebug.Warning("[GeneCultivation] 维度空间入侵者: -" + loss.ToString("F0"));
+            DSDebug.Verbose("[GeneCultivation] 维度空间入侵者: -" + loss.ToString("F0"));
         }
 
         /// <summary>应用维度空间效果到单个单位</summary>

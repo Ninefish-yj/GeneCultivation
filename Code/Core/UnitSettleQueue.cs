@@ -120,7 +120,7 @@ namespace Code.Core
 
                 // v0.47.7：慢单位诊断（实测出现过单单位 40ms）。30 秒最多报一条，指明是谁、几阶。
                 double unitMs = PerfMeter.ElapsedMs(unitT0);
-                if (unitMs > 5.0 && Time.realtimeSinceStartup - _lastSlowUnitLog > 30f)
+                if (unitMs > 50.0 && Time.realtimeSinceStartup - _lastSlowUnitLog > 30f)
                 {
                     _lastSlowUnitLog = Time.realtimeSinceStartup;
                     int slowTier = settledActor != null ? CultivationData.GetRealmTier(settledActor) : 0;

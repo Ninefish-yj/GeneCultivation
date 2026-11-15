@@ -134,7 +134,7 @@ namespace Code.UI
         private static void Step(int n, string what)
         {
             string s = "[P3] mount step " + n + " " + what + " t=" + (int)(UnityEngine.Time.realtimeSinceStartup * 1000f);
-            try { Debug.Log("[GeneCultivation]" + s); } catch { }
+            try { if (Code.Core.GeneCultivationConfig.EnableVerboseLog) Debug.Log("[GeneCultivation]" + s); } catch { }
             Code.Realm.Genome.GenomeBridgeDiag.P3Diag = s;
         }
 
@@ -170,7 +170,7 @@ namespace Code.UI
                 AppendGrid(sb, " S", "_transform_gene_selector");
                 AppendVlgFlags(sb, elRt);
                 AppendElKids(sb, elRt);   // v0.25.82：每个子项 name:prefH/rectH，定位"区高被算成 21"的来源
-                Debug.Log("[GeneCultivation]" + sb.ToString());
+                if (Code.Core.GeneCultivationConfig.EnableVerboseLog) Debug.Log("[GeneCultivation]" + sb.ToString());
             }
             catch (Exception e) { Debug.LogWarning("[GeneCultivation][P3] LogLayout 失败: " + e.Message); }
         }
