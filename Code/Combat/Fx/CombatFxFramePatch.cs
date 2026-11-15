@@ -53,6 +53,7 @@ namespace Code.Combat.Fx
                 // 若每次都用 Time.deltaTime，演出链（冷却/姿态/粒子）会被 N 倍加速、招式与地形
                 // 破坏在模拟时间轴上成倍密集。改为按"距上次驱动"的真实间隔收敛——每真实帧只
                 // 驱动一次，演出跟随真实时间，倍速下不再叠加。
+                if (Code.Core.Safe.PanicMode) { Code.Core.BootTrace.Beat("frame-panic"); return; }   // v0.47.51：熔断后不再跑演出/战斗
                 Code.Core.BootTrace.Beat("frame");
                 float nowReal = Time.unscaledTime;
                 float elapsed = _lastTickReal < 0f ? 0f : Mathf.Max(0f, nowReal - _lastTickReal);

@@ -14,6 +14,12 @@ namespace Code.Core
     {
         private const float DEFAULT_INTERVAL = 5f;
 
+        /// <summary>熔断：同一时间窗内异常过多 → 停掉所有每帧演出/战斗系统，防止异常-分配风暴把内存打爆</summary>
+        public static bool PanicMode { get; private set; }
+        private static float _panicWindowStart;
+        private static int _panicWindowCount;
+        private const int PANIC_THRESHOLD = 200;   // 5 秒内 200 次异常即熔断
+
         private static readonly Dictionary<string, float> _nextLogAt = new Dictionary<string, float>();
         private static readonly Dictionary<string, int> _counts = new Dictionary<string, int>();
 
@@ -52,7 +58,18 @@ namespace Code.Core
             _counts.TryGetValue(pTag, out int n);
             _counts[pTag] = n + 1;
 
-            float now = System.Environment.TickCount / 1000f;   // v0.47.49：改用托管时钟（可能被非主线程调用）
+            float now = System.Environment.TickCount / 1000f;
+            if (!PanicMode)
+            {
+                if (_panicWindowStart <= 0f || now - _panicWindowStart > 5f) { _panicWindowStart = now; _panicWindowCount = 0; }
+                _panicWindowCount++;
+                if (_panicWindowCount >= PANIC_THRESHOLD)
+                {
+                    PanicMode = true;
+                    Code.Core.BootTrace.Step("异常熔断：5s 内 " + _panicWindowCount + " 次异常，已停用每帧演出");
+                    DSDebug.Warning("[安全边界] 异常风暴，已熔断：本轮停用所有每帧演出/战斗系统");
+                }
+            }   // v0.47.49：改用托管时钟（可能被非主线程调用）
             if (_nextLogAt.TryGetValue(pTag, out float next) && now < next) return;
             _nextLogAt[pTag] = now + pInterval;
 
