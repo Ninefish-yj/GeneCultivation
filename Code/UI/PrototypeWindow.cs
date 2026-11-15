@@ -641,42 +641,42 @@ namespace Code.UI
             return parent != null && _expandedNodes.Contains(parent.Id);
         }
 
-        /// <summary>节点点击：小类双击切换展开/收起（单击只选中看详情）；其余节点仅选中详情</summary>
+        /// <summary>节点点击：小类双击展开/收起，超能叶双击切换（单击只选中看详情）</summary>
         private void OnNodeTap(ProtoTreeNode hit)
         {
             if (hit == null) return;
             _focusNodeId = hit.Id;
+
+            // v0.47.1：统一双击检测——0.3秒内点同一个节点才算双击
+            float now = Time.realtimeSinceStartup;
+            bool isDoubleClick = (_lastClickNodeId == hit.Id && now - _lastClickTime < 0.3f);
+            _lastClickNodeId = hit.Id;
+            _lastClickTime = now;
+
             if (hit.Level == 0 || hit.Level == 1)
             {
                 // v0.45.15：全部显示模式下分类节点=双击展开/收起；路径模式下只选中看详情
-                if (!_pathMode)
+                if (!_pathMode && isDoubleClick)
                 {
-                    // v0.47.1：双击检测——0.3秒内点同一个节点才触发展开/收起
-                    float now = Time.realtimeSinceStartup;
-                    bool isDoubleClick = (_lastClickNodeId == hit.Id && now - _lastClickTime < 0.3f);
-                    _lastClickNodeId = hit.Id;
-                    _lastClickTime = now;
-
-                    if (isDoubleClick)
-                    {
-                        if (_expandedNodes.Contains(hit.Id))
-                            _expandedNodes.Remove(hit.Id);
-                        else
-                            _expandedNodes.Add(hit.Id);
-                        // 重置，避免连续三次点击变成两次双击
-                        _lastClickNodeId = null;
-                    }
+                    if (_expandedNodes.Contains(hit.Id))
+                        _expandedNodes.Remove(hit.Id);
+                    else
+                        _expandedNodes.Add(hit.Id);
+                    // 重置，避免连续三次点击变成两次双击
+                    _lastClickNodeId = null;
                 }
             }
             else if (hit.Level == 2)
             {
-                // v0.45.32：点击超能叶，给选中单位切换当前超能
-                if (_selectedActor != null)
+                // v0.47.1：双击超能叶才给选中单位切换当前超能（避免误触）
+                if (isDoubleClick && _selectedActor != null)
                 {
                     try
                     {
                         Code.Realm.Prototype.PrototypeRegistry.SetForActor(_selectedActor, hit.Id);
                         DSDebug.Verbose($"异能树：给单位切换当前超能 = {hit.Id}");
+                        // 重置，避免连续三次点击变成两次双击
+                        _lastClickNodeId = null;
                     }
                     catch (System.Exception e)
                     {
