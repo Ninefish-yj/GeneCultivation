@@ -71,12 +71,12 @@ namespace Code.Patches
             Actor creator = Code.Data.ActorLookup.ById(religion.data.creator_id);
             if (creator != null)
             {
+                // v0.47.75：只要单位身上存有神名就优先显示神名（不再限定 13 阶；
+                // 12 阶真神若通过回归/其他途径已有神名，也应显示神名）
+                string divine = Code.Realm.RealmMechanics.GetLocalizedDivineName(creator);
+                if (!string.IsNullOrEmpty(divine)) { text = divine; return; }
+
                 int tier = Code.Data.CultivationData.GetRealmTier(creator);
-                if (tier >= 13)
-                {
-                    string divine = Code.Realm.RealmMechanics.GetLocalizedDivineName(creator);
-                    if (!string.IsNullOrEmpty(divine)) { text = divine; return; }
-                }
                 if (tier >= 11) { text = creator.getName(); return; }
                 return;   // 非修炼单位：保持 ??
             }
