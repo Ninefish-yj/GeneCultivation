@@ -50,7 +50,11 @@ namespace Code.Core
             AnnualDisaster,     // 年度结算·灾变 + 维度
             AnnualTitle,        // 年度结算·称号/组织/信仰等收尾
             AwakenUnit,         // 年度·觉醒单体（定位 100ms 级尖峰）
-Count
+            FxScheduled,       // 导演子项·延迟调度
+            FxSpotlight,       // 导演子项·决斗聚焦
+            FxDomainPulse,     // 导演子项·领域脉冲（每秒）
+            FxCombatRead,      // 导演子项·读招反击
+            Count
         }
 
         private const int N = (int)Section.Count;
@@ -209,6 +213,10 @@ Count
                 case Section.AnnualDisaster: return "年度·灾变+维度";
                 case Section.AnnualTitle: return "年度·称号/组织/信仰";
                 case Section.AwakenUnit: return "年度·觉醒单体";
+                case Section.FxScheduled: return "导演·延迟调度";
+                case Section.FxSpotlight: return "导演·决斗聚焦";
+                case Section.FxDomainPulse: return "导演·领域脉冲";
+                case Section.FxCombatRead: return "导演·读招反击";
                 default: return section.ToString();
             }
         }

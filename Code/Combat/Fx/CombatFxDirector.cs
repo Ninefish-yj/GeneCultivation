@@ -1131,13 +1131,17 @@ namespace Code.Combat.Fx
                     CombatFxCinema.Undim(0.8f);
                 }
             }
-            TickScheduled();
+            long tSched = Code.Core.PerfMeter.Begin();
+            try { TickScheduled(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxScheduled, tSched); }
             TickDashes(Time.unscaledDeltaTime);
-            CombatSpotlight.Tick();   // v0.21.39 决斗聚焦：焦点标记跟随 + 窗口结束恢复
+            long tSpot = Code.Core.PerfMeter.Begin();
+            try { CombatSpotlight.Tick(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxSpotlight, tSpot); }   // v0.21.39 决斗聚焦：焦点标记跟随 + 窗口结束恢复
             DomainAuraFx.Tick();      // v0.39.38 高阶单位脚下持续场域纹路
-            Code.Realm.DSDomainSystem.TickAuras();   // v0.39.42：领域脉冲每秒一次（原接在年度结算里）
+            long tDom = Code.Core.PerfMeter.Begin();
+            try { Code.Realm.DSDomainSystem.TickAuras(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxDomainPulse, tDom); }   // v0.39.42：领域脉冲每秒一次（原接在年度结算里）
             Code.Integration.WorldfallBridge.DeferredTick();   // v0.40.1：Worldfall 兼容检测延后到进场后
-            Code.Combat.AI.CombatRead.Tick(Time.unscaledDeltaTime); // v0.21.40 读招反击：窗口后段回敬轻击
+            long tRead = Code.Core.PerfMeter.Begin();
+            try { Code.Combat.AI.CombatRead.Tick(Time.unscaledDeltaTime); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxCombatRead, tRead); } // v0.21.40 读招反击：窗口后段回敬轻击
 
             // v0.45.30：定期清理_hitCooldown里的死单位条目，防内存泄漏（每60秒一次）
             if (Time.unscaledTime - _lastHitCooldownPrune > 60f)
