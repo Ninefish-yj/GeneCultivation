@@ -6,7 +6,7 @@ Set shell = CreateObject("WScript.Shell")
 
 here = fso.GetParentFolderName(WScript.ScriptFullName)
 scriptPath = fso.BuildPath(here, "dev_panel.py")
-logFile = fso.BuildPath(here, "dev_panel.log")
+logFile = fso.BuildPath(here, "dev_panel_" & Stamp() & ".log")
 
 If Not fso.FileExists(scriptPath) Then
     MsgBox "dev_panel.py not found:" & vbCrLf & scriptPath, 16, "GeneCultivation dev panel"
@@ -27,8 +27,9 @@ If py = "" Then
     WScript.Quit 1
 End If
 
+
 shell.CurrentDirectory = here
-cmd = "cmd /c " & py & " """ & scriptPath & """ >> """ & logFile & """ 2>&1"
+cmd = "cmd /c " & py & " """ & scriptPath & """ > """ & logFile & """ 2>&1"
 shell.Run cmd, 0, False
 WScript.Sleep 2500
 
@@ -43,6 +44,12 @@ If InStr(logText, "Traceback") > 0 Or InStr(logText, "OSError") > 0 Then
     MsgBox "Dev panel failed to start. See log:" & vbCrLf & logFile, 16, "GeneCultivation dev panel"
     shell.Run "notepad.exe """ & logFile & """", 1, False
 End If
+
+Function Stamp()
+    Dim d
+    d = Now
+    Stamp = Right("0000" & Year(d), 4) & Right("00" & Month(d), 2) & Right("00" & Day(d), 2) & "_" & Right("00" & Hour(d), 2) & Right("00" & Minute(d), 2) & Right("00" & Second(d), 2)
+End Function
 
 Function FindExe(name)
     Dim p, dirs, d

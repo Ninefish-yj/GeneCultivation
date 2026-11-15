@@ -448,8 +448,24 @@ function openFolder(type) {
 </html>'''
 
 
+def _port_open(port):
+    import socket
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=0.3):
+            return True
+    except OSError:
+        return False
+
+
 def main():
     global PORT
+    # v3: 已有实例在跑 → 直接打开浏览器，不再启第二个（避免端口冲突导致"点了没反应"）
+    for p in range(8765, 8775):
+        if _port_open(p):
+            url = f"http://127.0.0.1:{p}/"
+            print("already running:", url, flush=True)
+            webbrowser.open(url)
+            return
     server = None
     for p in range(8765, 8775):
         try:

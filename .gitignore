@@ -44,3 +44,4 @@ push.log
 /tools/dev_panel.log
 /tools/dev_panel.log.err
 /tools/__pycache__/
+/tools/dev_panel*.log
