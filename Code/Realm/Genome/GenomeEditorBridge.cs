@@ -507,13 +507,21 @@ namespace Code.Realm.Genome
             }
         }
         /// <summary>非会话时的空引用兜底：有按钮交给原版，没按钮就跑安全版（只跟选中框）</summary>
+        /// <summary>清掉原版选中引用（对已销毁的 Unity 对象必须清，否则原版 Update 会访问已释放指针）</summary>
+        private static void ClearSelection(GeneEditor ed)
+        {
+            try { AccessTools.Field(typeof(GeneEditor), "_selected_locus")?.SetValue(ed, null); } catch (Exception) { }
+            try { AccessTools.Field(typeof(GeneEditor), "_selected_chromosome")?.SetValue(ed, null); } catch (Exception) { }
+        }
         private static bool NonSessionGuard(GeneEditor ed)
         {
             try
             {
                 var selLocus = AccessTools.Field(typeof(GeneEditor), "_selected_locus").GetValue(ed) as LocusElement;
                 if (selLocus == null) return true;
-                if (!selLocus) return true;   // v0.47.49：已销毁的 Unity 对象不再取值（否则可能原生崩溃）
+                // v0.47.52：**已销毁**不能 return true（放行原版会在 _selected_locus.transform 上原生崩溃）。
+                // 必须把选中清掉再跳过原版。
+                if (!selLocus) { ClearSelection(ed); return false; }
                 var gene = selLocus.getGeneAsset();
                 if (gene == null) return true;
 
