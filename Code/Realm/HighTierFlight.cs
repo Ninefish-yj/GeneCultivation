@@ -13,10 +13,13 @@
 // ============================================================
 
 using System.Reflection;
+using UnityEngine;
 using HarmonyLib;
+using UnityEngine;
 using Code.Data;
+using UnityEngine;
 using System.Collections.Generic;
-
+using UnityEngine;
 namespace Code.Realm
 {
     public static class HighTierFlight
@@ -121,17 +124,10 @@ namespace Code.Realm
         }
 
         /// <summary>反射取单位当前飞行悬浮高度（原版 position_height 运行时可能私有，走反射最稳）。</summary>
-        public static float GetFlyHeight(Actor a)
+                public static float GetFlyHeight(Actor a)
         {
-            try
-            {
-                if (a == null) return 0f;
-                var f = AccessTools.Field(typeof(Actor), "position_height");
-                if (f == null) return 0f;
-                object v = f.GetValue(a);
-                return v is float h ? h : 0f;
-            }
-            catch { return 0f; }
+            // v0.47.36：position_height 是公开字段（BaseSimObject），无需反射
+            return a != null ? a.position_height : 0f;
         }
 
         private static MethodInfo _setFlying;
@@ -170,7 +166,20 @@ namespace Code.Realm
                 Code.Core.DSDebug.Verbose("[高阶飞行] 设置失败: " + e.Message);
             }
         }
+        /// <summary>v0.47.36：每帧维持悬浮高度。原版 updateFall 每帧扣重力，
+        /// 只在 1 秒一次"补高度"会让单位落地又弹起（用户看到的就是飞行坏了）。</summary>
+        public const float FLY_HEIGHT = 0.45f;
 
+        public static void MaintainHeight(Actor a, float dt)
+        {
+            if (a == null || !a.isAlive()) return;
+            if (a.position_height < FLY_HEIGHT)
+            {
+                float speed = Mathf.Max(2f, FLY_HEIGHT * 4f);
+                a.position_height = Mathf.Min(FLY_HEIGHT, a.position_height + speed * dt);
+            }
+            // 已高于目标（被击飞/上升气流）：不强制下压，交给原版自身逻辑
+        }
         /// <summary>清掉溺水/燃烧类状态（11 阶+）</summary>
         public static void ClearEnvironmentStatuses(Actor pActor)
         {
@@ -226,14 +235,14 @@ namespace Code.Realm
                 if (!HighTierFlight.IsHighTier(__instance)) return true;      // 非 11 阶+（一次 HashSet 查）
                 if (HighTierFlight.InCombat(__instance)) return true;         // v0.27.28 战斗中落地战斗（重力接管）
                 float now = UnityEngine.Time.unscaledTime;
+                // v0.47.36：高度每帧维持（原来 1 秒补一次 → 中间被重力拉回地面，看起来飞行失效）
+                try { HighTierFlight.MaintainHeight(__instance, UnityEngine.Time.unscaledDeltaTime); }
+                catch (System.Exception) { }
+                // setFlying 状态位仍低频刷新，避免每帧反射
                 if (now - _lastMaintain > 1f)
                 {
                     _lastMaintain = now;
-                    try
-                    {
-                        HighTierFlight.EnsureFlying(__instance);
-                        HighTierFlight.EnsureFlying(__instance);
-                    }
+                    try { HighTierFlight.EnsureFlying(__instance); }
                     catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 }
                 return false; // 跳过原版重力下落 → 御空悬浮
