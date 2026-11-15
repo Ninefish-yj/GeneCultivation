@@ -513,8 +513,10 @@ namespace Code.Realm.Genome
             {
                 var selLocus = AccessTools.Field(typeof(GeneEditor), "_selected_locus").GetValue(ed) as LocusElement;
                 if (selLocus == null) return true;
+                if (!selLocus) return true;   // v0.47.49：已销毁的 Unity 对象不再取值（否则可能原生崩溃）
                 var gene = selLocus.getGeneAsset();
                 if (gene == null) return true;
+
                 var dict = AccessTools.Field(typeof(GeneEditor), "_dictionary_gene_buttons").GetValue(ed)
                            as System.Collections.Generic.Dictionary<GeneAsset, GeneButton>;
                 if (dict != null && dict.ContainsKey(gene)) return true;   // 正常路径：原版行为

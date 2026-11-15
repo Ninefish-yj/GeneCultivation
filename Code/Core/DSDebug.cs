@@ -153,7 +153,7 @@ namespace Code.Core
         public static void Warning(string message)
         {
             if (string.IsNullOrEmpty(message)) return;
-            float now = Time.unscaledTime;
+            float now = System.Environment.TickCount / 1000f;   // v0.47.49：托管时钟，可在任意线程安全调用
             string key = message.Length <= 96 ? message : message.Substring(0, 96);
 
             _warnCount.TryGetValue(key, out int n);

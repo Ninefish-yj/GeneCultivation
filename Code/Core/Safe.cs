@@ -52,7 +52,7 @@ namespace Code.Core
             _counts.TryGetValue(pTag, out int n);
             _counts[pTag] = n + 1;
 
-            float now = UnityEngine.Time.unscaledTime;
+            float now = System.Environment.TickCount / 1000f;   // v0.47.49：改用托管时钟（可能被非主线程调用）
             if (_nextLogAt.TryGetValue(pTag, out float next) && now < next) return;
             _nextLogAt[pTag] = now + pInterval;
 
