@@ -69,6 +69,7 @@ namespace Code.Patches
                 // 至少一个信徒，避免宗教因"无单位"被原版当作空对象回收
                 try { __instance.listUnit(pActor); } catch (Exception) { }
 
+                try { Code.Realm.ReligionRecallRite.AttachTo(__instance); } catch (Exception) { }
                 Code.Core.DSDebug.Verbose("[创教] 无王国创教成功：" + __instance.name + "（创建者 " + pActor.getName() + "）");
                 return false;
             }

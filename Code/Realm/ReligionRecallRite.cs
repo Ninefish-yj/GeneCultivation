@@ -1,0 +1,207 @@
+// ============================================================
+// 文件: Code/Realm/ReligionRecallRite.cs
+// 职责: 注册"神明降临"宗教仪式（原版 PlotAsset + ReligionTrait），
+//       并把它挂到由修炼者创建的宗教上。
+//
+// 原版链路：
+//   Religion.recalcBaseStats() 遍历宗教特质 → trait.hasPlotAsset() → possible_rites
+//   BehTryNewPlot.fillRandomPlots() 取 religion.possible_rites（需 world_law_rites 开启）
+//   PlotManager.tryStartPlot() → Plot 完成时调用 PlotAsset.action(actor)
+//
+// 因此只需要：
+//   1) 往 AssetManager.plots_library 注册一个 PlotAsset（带 action / check_is_possible）
+//   2) 往 AssetManager.religion_traits 注册一个 ReligionTrait，plot_id 指向它
+//   3) 创教时把该特质加到宗教上
+// 不需要改任何原版代码。
+// ============================================================
+
+using System;
+using System.Collections.Generic;
+using Code.Core;
+
+namespace Code.Realm
+{
+    public static class ReligionRecallRite
+    {
+        public const string PlotId = "ds_divine_recall";
+        public const string TraitId = "ds_divine_recall_rite";
+
+        private static bool _registered;
+
+        /// <summary>模组加载时调用；可重复调用（幂等）</summary>
+        public static void Register()
+        {
+            if (_registered) return;
+            try
+            {
+                if (AssetManager.plots_library == null || AssetManager.religion_traits == null) return;
+
+                if (AssetManager.plots_library.get(PlotId) == null)
+                {
+                    PlotAsset plot = new PlotAsset();
+                    plot.id = PlotId;
+                    plot.group_id = ResolvePlotGroup();
+                    plot.has_locales = false;            // 名称/描述走 plot_<id> 本地化键
+                    plot.is_basic_plot = false;
+                    plot.can_be_done_by_leader = true;   // 城主/宗教领袖可发起
+                    plot.can_be_done_by_king = true;
+                    plot.progress_needed = 15f;
+                    plot.money_cost = 0;
+                    plot.pot_rate = 3;
+                    plot.limit_members = 0;
+                    plot.min_level = 0;
+                    plot.min_renown_actor = 0;
+                    plot.min_renown_kingdom = 0;
+                    plot.min_intelligence = 0;
+                    plot.min_diplomacy = 0;
+                    plot.min_warfare = 0;
+                    plot.min_stewardship = 0;
+                    plot.check_is_possible = new PlotCheckerDelegate(CanPerformRite);
+                    plot.action = new PlotAction(PerformRite);
+                    AssetManager.plots_library.add(plot);
+                }
+
+                if (AssetManager.religion_traits.get(TraitId) == null)
+                {
+                    ReligionTrait trait = new ReligionTrait();
+                    trait.id = TraitId;
+                    trait.plot_id = PlotId;              // BaseTrait.plot_asset => plots_library.get(plot_id)
+                    trait.has_locales = false;
+                    trait.spawn_random_trait_allowed = false;
+                    trait.can_be_given = true;
+                    trait.can_be_removed = false;
+                    trait.rarity = Rarity.R2_Epic;
+                    AssetManager.religion_traits.add(trait);
+                }
+
+                _registered = true;
+                DSDebug.Verbose("[ReligionRecallRite] 神明降临仪式已注册");
+            }
+            catch (Exception e)
+            {
+                DSDebug.Warning("[ReligionRecallRite] 注册失败: " + e.Message);
+            }
+        }
+
+        /// <summary>把仪式特质挂到宗教上（创教时调用）</summary>
+        public static void AttachTo(Religion religion)
+        {
+            try
+            {
+                Register();
+                if (religion == null || AssetManager.religion_traits == null) return;
+                if (AssetManager.religion_traits.get(TraitId) == null) return;
+                if (religion.hasTrait(TraitId)) return;
+                religion.addTrait(TraitId);
+                religion.recalcBaseStats();
+            }
+            catch (Exception e)
+            {
+                DSDebug.Verbose("[ReligionRecallRite] 挂载仪式失败: " + e.Message);
+            }
+        }
+
+        /// <summary>老存档补齐：给已存在、且创建者是修炼者的宗教补挂仪式（每年一次）</summary>
+        public static void BackfillAll()
+        {
+            try
+            {
+                Register();
+                if (World.world == null || World.world.religions == null) return;
+                foreach (Religion rel in World.world.religions)
+                {
+                    if (rel == null || rel.hasTrait(TraitId)) continue;
+                    bool ours = false;
+                    Actor creator = Code.Data.ActorLookup.ById(rel.data.creator_id);
+                    if (creator != null)
+                    {
+                        ours = Code.Data.CultivationData.GetRealmTier(creator) >= 11;
+                    }
+                    if (!ours) ours = FindPoolGod(rel) != null;
+                    if (ours) AttachTo(rel);
+                }
+            }
+            catch (Exception e)
+            {
+                DSDebug.Verbose("[ReligionRecallRite] 补齐失败: " + e.Message);
+            }
+        }
+        /// <summary>仪式条件：宗教有本仪式 + 该宗教的创建者正在回归池中</summary>
+        private static bool CanPerformRite(Actor actor)
+        {
+            try
+            {
+                if (actor == null || actor.religion == null) return false;
+                if (actor.kingdom == null) return false;          // 原版 checkIsPossible 后面会读 kingdom.getRenown
+                if (!actor.religion.hasTrait(TraitId)) return false;
+                return FindPoolGod(actor.religion) != null;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>仪式完成：从回归池召回该宗教的神明</summary>
+        private static bool PerformRite(Actor actor)
+        {
+            try
+            {
+                if (actor == null || actor.religion == null) return false;
+                var god = FindPoolGod(actor.religion);
+                if (god == null) return false;
+
+                string key = !string.IsNullOrEmpty(god.DivineName) ? god.DivineName : god.Name;
+                var returned = TrueGodManager.TrySummonGodByName(key);
+                if (returned == null) return false;
+
+                DSNotificationManager.NotifyMajor(
+                    "神明降临仪式",
+                    "「" + actor.getName() + "」在「" + actor.religion.name + "」举行神明降临仪式，" +
+                    "上代神明「" + (!string.IsNullOrEmpty(returned.DivineName) ? returned.DivineName : returned.Name) + "」自回归池应召降临！");
+                return true;
+            }
+            catch (Exception e)
+            {
+                DSDebug.Warning("[ReligionRecallRite] 仪式执行失败: " + e.Message);
+                return false;
+            }
+        }
+
+        private static TrueGodManager.TrueGodData FindPoolGod(Religion religion)
+        {
+            string creatorName = religion.data.creator_name;
+            if (string.IsNullOrEmpty(creatorName)) return null;
+            var pool = TrueGodManager.GetReincarnations();
+            if (pool == null) return null;
+            for (int i = 0; i < pool.Count; i++)
+            {
+                var god = pool[i];
+                if (god != null && string.Equals(god.Name, creatorName, StringComparison.Ordinal)) return god;
+            }
+            return null;
+        }
+
+        /// <summary>挑选一个已存在的剧情分类，避免 getPlotGroup() 返回 null</summary>
+        private static string ResolvePlotGroup()
+        {
+            try
+            {
+                var lib = AssetManager.plot_category_library;
+                if (lib == null) return string.Empty;
+                string first = null;
+                foreach (var asset in lib.getList())
+                {
+                    if (asset == null || string.IsNullOrEmpty(asset.id)) continue;
+                    if (asset.id.ToLowerInvariant().Contains("relig")) return asset.id;
+                    if (first == null) first = asset.id;
+                }
+                return first ?? string.Empty;
+            }
+            catch (Exception)
+            {
+                return string.Empty;
+            }
+        }
+    }
+}

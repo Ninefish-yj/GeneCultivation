@@ -35,7 +35,9 @@ namespace Code.Realm
                 // v0.47.72：无王国也能创教（ReligionKingdomlessPatch 接管无王国分支）
                 if (actor.subspecies == null) { DSDebug.Verbose($"[创教] {actor.getName()} 无亚种，跳过"); return; }
 
+                Code.Realm.ReligionRecallRite.Register();
                 var religion = MapBox.instance.religions.newReligion(actor, true);
+                if (religion != null) Code.Realm.ReligionRecallRite.AttachTo(religion);
                 if (religion != null && actor.religion != null)
                 {
                     DSDebug.Verbose($"[创教] {actor.getName()} 创建宗教成功：{religion.name}");

@@ -428,7 +428,8 @@ namespace Code.Core
                 Events.EventHooks.OnAnnualTick();
 
                 // 神名念诵——登神级单位年度仪式，召唤回归池之神降临（v0.18.86）
-                try { Code.Realm.PantheonSummon.AnnualSummonCheck(); }
+                try { Code.Realm.ReligionRecallRite.BackfillAll(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 仪式补齐异常: " + dsEx.Message); }
+                        try { Code.Realm.PantheonSummon.AnnualSummonCheck(); }
                 catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 神名念诵异常: " + dsEx.Message); }
             }
             finally { PerfMeter.End(PerfMeter.Section.AnnualMisc, t0); }

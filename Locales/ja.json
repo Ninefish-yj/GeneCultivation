@@ -3310,4 +3310,6 @@
   "gene_mech_summon_2_name": "召喚 Ⅱ",
   "gene_mech_summon_3_name": "召喚 Ⅲ",
   "gene_mech_summon_4_name": "召喚 Ⅳ"
+  "plot_ds_divine_recall": "神降臨の儀",
+  "plot_ds_divine_recall_info": "儀式を執り行い、回帰の池から神を呼び戻す。"
 }

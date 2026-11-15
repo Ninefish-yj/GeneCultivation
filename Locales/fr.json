@@ -3310,4 +3310,6 @@
   "gene_mech_summon_2_name": "Invocation Ⅱ",
   "gene_mech_summon_3_name": "Invocation Ⅲ",
   "gene_mech_summon_4_name": "Invocation Ⅳ"
+  "plot_ds_divine_recall": "Rite du retour divin",
+  "plot_ds_divine_recall_info": "Accomplissez un rite pour rappeler un dieu du pool de retour."
 }
