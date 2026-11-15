@@ -290,11 +290,15 @@ namespace Code.Data
             if (old == clamped) return;
             data.custom_data_int[K_TIER] = clamped;
 
-            // 突破到13阶超神级，自动保存到跨存档圣所
+            // v0.47.76：突破到12阶真神级即完整加冕（神名/氏族/神眷/纪元），13阶只加被动
             // suppressBirth：圣所放置/存档恢复场景跳过完整诞生链（切纪元/弹通知/重复存档在点击帧内执行易崩溃）
+            if (clamped >= 12 && clamped > old && !suppressBirth)
+            {
+                try { Realm.RealmJudge.HandleTrueGodCoronation(actor); } catch { }   // 12阶：真神加冕
+            }
             if (clamped >= 13 && clamped > old && !suppressBirth)
             {
-                try { Realm.RealmJudge.HandleTrueGodBirth(actor); } catch { }
+                try { Realm.RealmJudge.HandleOvergodBirth(actor); } catch { }        // 13阶：超神诞生
             }
             
             // 高位阶名额限制检查（跳阶突破/调试设阶也走这里）

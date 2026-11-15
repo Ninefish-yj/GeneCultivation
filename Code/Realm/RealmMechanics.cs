@@ -879,7 +879,7 @@ namespace Code.Realm
         }
 
         /// <summary>
-        /// 真神诞生统一入口（突破13阶时调用）
+        /// 真神诞生统一入口（v0.47.76：突破12阶即完整加冕；13阶不再重复）
         /// 1. 随机获得神名
         /// 2. 用神名创建氏族（真神为首领）
         /// 3. 自动选择2-4个11阶以下超能者作为神眷，加入氏族
@@ -888,12 +888,13 @@ namespace Code.Realm
         public static void OnTrueGodAscended(Actor god)
         {
             if (god == null || !god.isAlive()) return;
-            if (CultivationData.GetRealmTier(god) < 13) return;
+            if (CultivationData.GetRealmTier(god) < 12) return;
+            // 幂等：已经有神名说明加冕过（12阶已加冕，13阶不再重复）
+            if (!string.IsNullOrEmpty(GetStoredDivineName(god))) return;
 
             try
             {
-                // 0. 切换到真神纪元（参考Avb虚无纪元实现，注册到era_library并切换）
-                Code.Realm.RealmJudge.SwitchToTrueGodEra();
+                // v0.47.77：纪元切换属于"超神(13阶)"，真神加冕(12阶)不再切纪元
 
                 // 1. 获得神名
                 string divineName = GrantDivineName(god);

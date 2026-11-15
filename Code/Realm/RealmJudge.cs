@@ -600,17 +600,30 @@ namespace Code.Realm
         }
 
                 /// <summary>统一处理超神诞生（所有突破到13阶的入口都调这个）</summary>
-        public static void HandleTrueGodBirth(Actor actor)
+        /// <summary>v0.47.77：12阶真神加冕——神名/氏族/神眷/宗教（不含纪元切换）</summary>
+        public static void HandleTrueGodCoronation(Actor actor)
         {
             if (actor == null || !actor.isAlive()) return;
             try
             {
-                // v0.18.52 移动语义：登神不再自动入圣所（圣所=主动移入的移动仓，单位登神后留在当前世界）
                 RealmMechanics.OnTrueGodAscended(actor);
+            }
+            catch (Exception e)
+            {
+                DSDebug.Warning($"真神加冕处理失败: {e.Message}");
+            }
+        }
+
+        /// <summary>v0.47.77：13阶超神诞生——超神纪元切换 + 超神通知/纪事</summary>
+        public static void HandleOvergodBirth(Actor actor)
+        {
+            if (actor == null || !actor.isAlive()) return;
+            try
+            {
                 // 对接原版时代系统：突破超神级时自动切换到超神纪元
                 Code.Realm.EraBridge.OnTranscendenceBreakthrough(13);
 
-                // 突破通知（v0.26.66：通知与纪事各自 try——一条文案出错不该吃掉纪事记录）
+                // 突破通知（通知与纪事各自 try——一条文案出错不该吃掉纪事记录）
                 try
                 {
                     DSNotificationManager.NotifyMajor(UILocalization.Get("judge_true_god_ultimate"),
@@ -1244,7 +1257,8 @@ namespace Code.Realm
             GrantAnimalIntelligence(actor, nextTier);
 
             //  真神诞生：统一处理（跨存档+立教+纪元+通知）
-            if (nextTier == 13) HandleTrueGodBirth(actor);
+            if (nextTier >= 12) HandleTrueGodCoronation(actor);   // 12阶真神加冕
+            if (nextTier >= 13) HandleOvergodBirth(actor);       // 13阶超神诞生（纪元/通知）
 
             //  先驱记录 + 突破通知（13阶超神级已单独处理，此处跳过13阶避免双重记录；重大境界分支已删除，10/11阶走普通突破格式）
             if (nextTier < 13)
@@ -1609,7 +1623,8 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                     // 先驱记录检查
                     bool isFirst = CheckAndRecordPioneer(actor, nextTier);
 
-                    if (nextTier == 13) HandleTrueGodBirth(actor);
+                    if (nextTier >= 12) HandleTrueGodCoronation(actor);   // 12阶真神加冕
+            if (nextTier >= 13) HandleOvergodBirth(actor);       // 13阶超神诞生（纪元/通知）
                     else if (isFirst)
                     {
                         // 先驱突破
