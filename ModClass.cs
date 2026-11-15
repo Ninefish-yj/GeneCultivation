@@ -57,7 +57,7 @@ namespace Code
             // 2.1 创建Harmony实例，Patch所有带[HarmonyPatch]特性的类
             //     包括：ActorUpdateAgePatch（年度Tick驱动）、UnitWindowIntegration（单位窗口境界行）
             _harmony = new Harmony("GeneCultivation");
-            try { _harmony.PatchAll(); }
+            if (!Code.Core.BootTrace.SafeMode) try { _harmony.PatchAll(); }
             catch (System.Exception patchEx)
             {
                 // v0.26.5：单个补丁类失败不得拖垮整个模组（NML 会因 OnLoad 抛异常把模组整体禁用）
@@ -67,6 +67,8 @@ namespace Code
 
             // v0.25.31：显式挂载单位窗页签补丁（特性 PatchAll 曾静默跳过 → 页签 Postfix 不触发）。
             // 逐个 try-catch，失败把原因写进 P3Diag——任何一步失败都能在屏显上看到。
+            if (!Code.Core.BootTrace.SafeMode)
+            {
             var uiw = typeof(UnitWindow);
             var geneHarmony = _harmony;
             int ok = 0;
@@ -166,6 +168,8 @@ namespace Code
                 catch { }
             }
             Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] Bridge挂载=" + bOk + "/10";
+            Code.Core.BootTrace.Step("Bridge挂载 " + bOk + "/10");
+            }
 
             // 2.2 初始化鼠标事件拦截器（Unity UI Overlay Canvas，防止面板点击穿透到游戏）
             UI.MouseOverlayBlocker.EnsureInitialized();
