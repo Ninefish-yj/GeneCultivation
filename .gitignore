@@ -29,3 +29,11 @@ push_tmp.ps1
 push.log
 .token
 .mkz.py
+
+# v0.47.54 打包/构建产物（不入库）
+/refs/
+/bin/
+/obj/
+/dist/
+*.log
+/Locales/remaining.txt

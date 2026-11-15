@@ -38,14 +38,34 @@ namespace Code.Core
             }
         }
 
+        private static int _enabled = -1;
+
+        /// <summary>是否落盘：默认关闭（正式发布不生成任何文件）；调试时在 GeneCultivation/ 下建 DIAG 空文件即可开启</summary>
+        public static bool Enabled
+        {
+            get
+            {
+                if (_enabled >= 0) return _enabled == 1;
+                try
+                {
+                    string dir = System.IO.Path.Combine(UnityEngine.Application.persistentDataPath, "GeneCultivation");
+                    _enabled = (File.Exists(System.IO.Path.Combine(dir, "DIAG")) || File.Exists(System.IO.Path.Combine(dir, "SAFE_MODE"))) ? 1 : 0;
+                }
+                catch (Exception) { _enabled = 0; }
+                return _enabled == 1;
+            }
+        }
+
         public static void Step(string pTag)
         {
+            if (!Enabled) return;
             Write("STEP " + pTag);
         }
 
         /// <summary>每 N 帧一次心跳（证明主循环还活着）</summary>
         public static void Beat(string pTag)
         {
+            if (!Enabled) return;
             _beatFrame++;
             if ((_beatFrame % 60) != 0) return;   // v0.47.53：约 1 秒一条，便于定位卡死时刻
             Write("BEAT " + pTag);
@@ -53,6 +73,7 @@ namespace Code.Core
 
         public static void Write(string pText)
         {
+            if (!Enabled) return;
             lock (_lock)
             {
                 try

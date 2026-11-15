@@ -1,0 +1,45 @@
+# pack.ps1 - build a clean distribution zip (ASCII only, PS5.1 compatible)
+# usage: powershell -ExecutionPolicy Bypass -File GeneCultivation\pack.ps1
+$ErrorActionPreference = 'Stop'
+
+$root = Split-Path $PSScriptRoot -Parent
+$src = Join-Path $root 'GeneCultivation'
+$modJson = Join-Path $src 'mod.json'
+$ver = '0.0.0'
+$rawJson = Get-Content $modJson -Raw
+$m = [regex]::Match($rawJson, '"version"\s*:\s*"([^"]+)"')
+if ($m.Success) { $ver = $m.Groups[1].Value }
+
+$stage = Join-Path $env:TEMP ('gc_pack_' + [guid]::NewGuid().ToString('N'))
+$outDir = Join-Path $src 'dist'
+New-Item -ItemType Directory -Force -Path $stage | Out-Null
+New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+
+# whitelist: only files the mod needs at runtime
+$files = @('mod.json', 'icon.png', 'default_config.json', 'LICENSE', 'ModClass.cs')
+foreach ($f in $files) {
+    $p = Join-Path $src $f
+    if (Test-Path $p) { Copy-Item $p $stage -Force }
+}
+$dirs = @('Code', 'Locales', 'GameResources')
+foreach ($d in $dirs) {
+    $p = Join-Path $src $d
+    if (Test-Path $p) { Copy-Item $p $stage -Recurse -Force }
+}
+
+# strip dev leftovers inside staged copy
+foreach ($f in (Get-ChildItem $stage -Recurse -File)) {
+    $ext = $f.Extension
+    $drop = ($ext -eq '.py') -or ($ext -eq '.log') -or ($ext -eq '.pdb') -or ($ext -eq '.md')
+    if ($f.Name -eq 'remaining.txt') { $drop = $true }
+    if ($drop) { Remove-Item $f.FullName -Force -ErrorAction SilentlyContinue }
+}
+
+$zip = Join-Path $outDir ('GeneCultivation_v' + $ver + '.zip')
+if (Test-Path $zip) { Remove-Item $zip -Force }
+Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal
+Remove-Item $stage -Recurse -Force
+
+$count = @(Get-ChildItem $outDir -Filter '*.zip').Count
+Write-Host ('[pack] version ' + $ver + ' -> ' + $zip)
+Write-Host ('[pack] files in dist: ' + $count)
