@@ -3,7 +3,7 @@
 #   powershell -ExecutionPolicy Bypass -File GeneCultivation\tools\gc.ps1            # interactive menu
 #   ... gc.ps1 -Action build|sync|pack|status|logs|push|launch|all
 param(
-    [ValidateSet('menu','build','sync','pack','status','logs','push','launch','all')]
+    [ValidateSet('menu','build','sync','pack','status','logs','push','launch','panel','panel-stop','all')]
     [string]$Action = 'menu'
 )
 
@@ -158,6 +158,37 @@ function Invoke-Launch {
     return $false
 }
 
+function Invoke-Panel {
+    $vbs = Join-Path $toolsDir 'dev_panel.vbs'
+    if (-not (Test-Path $vbs)) { Write-Host '[panel] dev_panel.vbs missing' -ForegroundColor Red; return $false }
+    Write-Host '[panel] start dev panel (browser will open)' -ForegroundColor Green
+    & wscript.exe $vbs
+    return $true
+}
+
+function Invoke-PanelStop {
+    $procs = @(Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='python3.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match 'dev_panel\.py' })
+    if ($procs.Count -eq 0) {
+        # 兜底：按监听端口找（WMI 不可用时）
+        foreach ($port in 8765..8774) {
+            $conn = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($conn -and $conn.OwningProcess -gt 0) {
+                try { Stop-Process -Id $conn.OwningProcess -Force; Write-Host ('[panel] stopped pid ' + $conn.OwningProcess + ' port=' + $port) -ForegroundColor Green } catch { }
+            }
+        }
+        Write-Host '[panel] stop attempted' -ForegroundColor Yellow
+        return $true
+    }
+    foreach ($proc in $procs) {
+        try {
+            Stop-Process -Id $proc.ProcessId -Force
+            Write-Host ('[panel] stopped pid ' + $proc.ProcessId) -ForegroundColor Green
+        } catch {
+            Write-Host ('[panel] stop failed: ' + $_) -ForegroundColor Red
+        }
+    }
+    return $true
+}
 function Show-Menu {
     while ($true) {
         Write-Host ''
@@ -171,6 +202,8 @@ function Show-Menu {
         Write-Host '  [5] logs (Player.log / error / boot_trace)'
         Write-Host '  [6] commit + push'
         Write-Host '  [7] launch game'
+        Write-Host '  [8] dev panel (browser UI)'
+        Write-Host '  [9] stop dev panel'
         Write-Host '  [0] exit'
         $c = (Read-Host 'select').Trim()
         switch -Regex ($c) {
@@ -181,6 +214,8 @@ function Show-Menu {
             '^5|log'   { Show-Logs }
             '^6|push'  { Invoke-Push | Out-Null }
             '^7|launch' { Invoke-Launch | Out-Null }
+            '^8|panel'  { Invoke-Panel | Out-Null }
+            '^9|stop'   { Invoke-PanelStop | Out-Null }
             '^0|exit|q' { return }
             default { Write-Host 'unknown option' -ForegroundColor Yellow }
         }
@@ -196,5 +231,7 @@ switch ($Action) {
     'logs'   { Show-Logs }
     'push'   { Invoke-Push | Out-Null }
     'launch' { Invoke-Launch | Out-Null }
+    'panel'  { Invoke-Panel | Out-Null }
+    'panel-stop' { Invoke-PanelStop | Out-Null }
     'all'    { if (Invoke-Build) { Invoke-Sync | Out-Null; Invoke-Pack | Out-Null } }
 }
