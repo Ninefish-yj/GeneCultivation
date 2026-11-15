@@ -77,13 +77,7 @@ namespace Code.Realm
                     trait.group_id = traitGroup;
                     // 原版 TraitButton.load → getSprite() → SpriteTextureLoader.getSprite(path_icon)；
                     // path_icon=null 时字典 TryGetValue(null) 抛 ArgumentNullException: key
-                    trait.path_icon = PickTemplateIcon();
-                    if (string.IsNullOrEmpty(trait.path_icon))
-                    {
-                        DSDebug.Warning("[ReligionRecallRite] 找不到可用的宗教特质图标，跳过仪式特质注册");
-                        _registered = true;
-                        return;
-                    }
+                    trait.path_icon = "trait/ds_divine_recall_rite.png";
                     trait.show_for_unlockables_ui = false;
                     trait.has_locales = false;
                     trait.show_in_meta_editor = false;   // 不在特质编辑器显示，避免原版 loadAugmentationGroups 空 key 崩溃
