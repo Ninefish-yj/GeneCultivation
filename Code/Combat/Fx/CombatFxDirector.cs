@@ -55,6 +55,7 @@ namespace Code.Combat.Fx
         }
 
         /// <summary>按境界档选择主色。</summary>
+        // 注意：与 RealmAuraFx / CombatMoveDirector 的 TierColor 是【有意的分档差异】，不是复制错误，不要合并
         private static Color TierColor(int tier)
         {
             if (tier >= 13) return new Color(1f, 0.85f, 0.25f); // 超神：金

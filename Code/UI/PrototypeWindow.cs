@@ -148,17 +148,17 @@ namespace Code.UI
         #region 初始化
         private void InitTextures()
         {
-            if (_bgTex == null) _bgTex = MakeSolidTexture(2, 2, new Color(0.06f, 0.07f, 0.10f, 0.95f));
-            if (_titleBgTex == null) _titleBgTex = MakeSolidTexture(2, 2, new Color(0.12f, 0.13f, 0.17f, 0.98f));
-            if (_cardBgTex == null) _cardBgTex = MakeSolidTexture(2, 2, new Color(0.10f, 0.11f, 0.14f, 0.96f));
-            if (_nodeRoundedTex == null) _nodeRoundedTex = MakeRoundedRectTexture(96, 40, 0.24f, Color.white);
-            if (_badgeRoundedTex == null) _badgeRoundedTex = MakeRoundedRectTexture(48, 24, 0.30f, Color.white);
-            if (_circleTex == null) _circleTex = MakeCircleTexture(64, Color.white);
+            if (_bgTex == null) _bgTex = UiTextures.Solid(2, 2, new Color(0.06f, 0.07f, 0.10f, 0.95f));
+            if (_titleBgTex == null) _titleBgTex = UiTextures.Solid(2, 2, new Color(0.12f, 0.13f, 0.17f, 0.98f));
+            if (_cardBgTex == null) _cardBgTex = UiTextures.Solid(2, 2, new Color(0.10f, 0.11f, 0.14f, 0.96f));
+            if (_nodeRoundedTex == null) _nodeRoundedTex = UiTextures.RoundedRect(96, 40, 0.24f, Color.white);
+            if (_badgeRoundedTex == null) _badgeRoundedTex = UiTextures.RoundedRect(48, 24, 0.30f, Color.white);
+            if (_circleTex == null) _circleTex = UiTextures.Circle(64, Color.white);
             // v0.18.94：圆形节点底（128px 白圆，放大到 100px 直径不糊；GUI.color 染色）
-            if (_nodeCircleTex == null) _nodeCircleTex = MakeCircleTexture(128, Color.white);
+            if (_nodeCircleTex == null) _nodeCircleTex = UiTextures.Circle(128, Color.white);
             // 兼容保留（绘制处以圆角纹理为主）
-            if (_nodeBgTex == null) _nodeBgTex = MakeSolidTexture(2, 2, new Color(0.15f, 0.16f, 0.21f, 0.95f));
-            if (_nodeActiveBgTex == null) _nodeActiveBgTex = MakeSolidTexture(2, 2, new Color(0.36f, 0.32f, 0.18f, 0.98f));
+            if (_nodeBgTex == null) _nodeBgTex = UiTextures.Solid(2, 2, new Color(0.15f, 0.16f, 0.21f, 0.95f));
+            if (_nodeActiveBgTex == null) _nodeActiveBgTex = UiTextures.Solid(2, 2, new Color(0.36f, 0.32f, 0.18f, 0.98f));
         }
 
         private void InitStyles()
@@ -194,15 +194,7 @@ namespace Code.UI
             }
         }
 
-        private static Texture2D MakeSolidTexture(int width, int height, Color color)
-        {
-            Texture2D tex = new Texture2D(width, height);
-            Color[] pixels = new Color[width * height];
-            for (int i = 0; i < pixels.Length; i++) pixels[i] = color;
-            tex.SetPixels(pixels);
-            tex.Apply();
-            return tex;
-        }
+        
         #endregion
 
         #region 视图控制
@@ -1224,49 +1216,10 @@ namespace Code.UI
         }
 
         /// <summary>圆角矩形纹理（白色，GUI.color 染色；1px 抗锯齿圆角）</summary>
-        private static Texture2D MakeRoundedRectTexture(int w, int h, float radiusFrac, Color color)
-        {
-            Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            float radius = Mathf.Max(1f, Mathf.Min(w, h) * radiusFrac);
-            Color[] px = new Color[w * h];
-            float innerW = w / 2f - radius, innerH = h / 2f - radius;
-            for (int y = 0; y < h; y++)
-            {
-                for (int x = 0; x < w; x++)
-                {
-                    float cx = x + 0.5f - w / 2f;
-                    float cy = y + 0.5f - h / 2f;
-                    float dx = Mathf.Max(Mathf.Abs(cx) - innerW, 0f);
-                    float dy = Mathf.Max(Mathf.Abs(cy) - innerH, 0f);
-                    float dist = Mathf.Sqrt(dx * dx + dy * dy);
-                    float alpha = Mathf.Clamp01(radius - dist + 0.5f);
-                    px[y * w + x] = new Color(color.r, color.g, color.b, color.a * alpha);
-                }
-            }
-            tex.SetPixels(px);
-            tex.Apply();
-            return tex;
-        }
+        
 
         /// <summary>实心圆形纹理（白色，GUI.color 染色；1px 抗锯齿边缘）</summary>
-        private static Texture2D MakeCircleTexture(int size, Color color)
-        {
-            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            float r = size / 2f;
-            Color[] px = new Color[size * size];
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    float d = Mathf.Sqrt((x + 0.5f - r) * (x + 0.5f - r) + (y + 0.5f - r) * (y + 0.5f - r));
-                    float alpha = Mathf.Clamp01(r - d + 0.5f);
-                    px[y * size + x] = new Color(color.r, color.g, color.b, color.a * alpha);
-                }
-            }
-            tex.SetPixels(px);
-            tex.Apply();
-            return tex;
-        }
+        
 
         /// <summary>30 标签配色（按组：灼烧/减速/眩晕/毒蚀/吸血/暴击/治疗/溅射/狂暴/护盾/闪避/反击/回复）</summary>
         private static Color GetTagColor(PrototypeTag tag)

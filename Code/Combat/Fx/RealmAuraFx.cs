@@ -68,6 +68,7 @@ namespace Code.Combat.Fx
         };
 
         /// <summary>按境界返回描边颜色。</summary>
+        // 注意：与 CombatFxDirector / CombatMoveDirector 的 TierColor 是【有意的分档差异】（光环用 10/11/12 三档），不要合并
         private static Color TierColor(int tier)
         {
             switch (tier)

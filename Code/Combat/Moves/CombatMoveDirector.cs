@@ -547,6 +547,7 @@ namespace Code.Combat.Moves
         }
 
         /// <summary>境界档位主色（与演出导演一致，Ultimate 亮金强调）。</summary>
+        // 注意：与 CombatFxDirector / RealmAuraFx 的 TierColor 是【有意的分档差异】（多 9 阶紫档），不要合并
         private static Color TierColor(int tier)
         {
             if (tier >= 13) return new Color(1f, 0.85f, 0.25f); // 超神：金
