@@ -3309,7 +3309,7 @@
   "gene_mech_domain_1_name": "Domain Ⅰ",
   "gene_mech_domain_2_name": "Domain Ⅱ",
   "gene_mech_domain_3_name": "Domain Ⅲ",
-  "gene_mech_domain_4_name": "Domain Ⅳ"
+  "gene_mech_domain_4_name": "Domain Ⅳ",
   "plot_ds_divine_recall": "Rite of Divine Return",
   "plot_ds_divine_recall_info": "Hold a rite to call a god back from the return pool."
 }
