@@ -47,7 +47,7 @@ namespace Code.Core
         public static void Beat(string pTag)
         {
             _beatFrame++;
-            if ((_beatFrame % 300) != 0) return;   // 约 5 秒一条（60fps）
+            if ((_beatFrame % 60) != 0) return;   // v0.47.53：约 1 秒一条，便于定位卡死时刻
             Write("BEAT " + pTag);
         }
 

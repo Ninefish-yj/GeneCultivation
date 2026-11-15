@@ -37,21 +37,23 @@ namespace Code
                 _tickDriver.ResetTracker();
             }
         }
-
-
         protected override void OnModLoad()
         {
+            Code.Core.BootTrace.Step("Step0 OnModLoad 进入" + (Code.Core.BootTrace.SafeMode ? "（SAFE_MODE）" : ""));
             // 0. 初始化Actor数据反射访问器（解决运行时actor.data字段不可访问问题）
             Data.ActorDataAccessor.Init();
+            Code.Core.BootTrace.Step("Step1 ActorDataAccessor");
 
             // 0.1 加载模组配置管理器（功能开关、UI设置等）
             Core.DSConfigManager.LoadConfig();
+            Code.Core.BootTrace.Step("Step2 LoadConfig");
 
             // 1. 加载全局配置
             LoadCultivationConfig();
 
             // 2. 注册全部超能Trait（13阶境界 + 4组织 + 20超能，体系和状态改为元数据/状态栏）
             TraitManager.RegisterAllTraits();
+            Code.Core.BootTrace.Step("Step3 RegisterAllTraits");
 
 
             // 2.1 创建Harmony实例，Patch所有带[HarmonyPatch]特性的类
@@ -64,6 +66,7 @@ namespace Code
                 Code.Core.DSDebug.Warning("[GeneCultivation] PatchAll 异常（已跳过，模组继续加载）: " + patchEx.Message);
             }
             Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] PatchAll完成";
+            Code.Core.BootTrace.Step("Step4 PatchAll完成");
 
             // v0.25.31：显式挂载单位窗页签补丁（特性 PatchAll 曾静默跳过 → 页签 Postfix 不触发）。
             // 逐个 try-catch，失败把原因写进 P3Diag——任何一步失败都能在屏显上看到。
@@ -173,12 +176,14 @@ namespace Code
 
             // 2.2 初始化鼠标事件拦截器（Unity UI Overlay Canvas，防止面板点击穿透到游戏）
             UI.MouseOverlayBlocker.EnsureInitialized();
+            Code.Core.BootTrace.Step("Step5 MouseOverlayBlocker");
             // v0.38.0: 常驻 UI 驱动（技能栏/技能库独立于法典面板）
             try
             {
                 var uiOverlay = new UnityEngine.GameObject("GeneCultivation_UiOverlay");
                 UnityEngine.Object.DontDestroyOnLoad(uiOverlay);
                 uiOverlay.AddComponent<Code.UI.UiOverlayDriver>();
+            Code.Core.BootTrace.Step("Step6 UiOverlayDriver");
             }
             catch (System.Exception) { }
             try { Code.Compat.ZergMutationLocaleFix.Apply(); } catch (System.Exception) { }   // v0.36.3: 虫族缺失本地化键
@@ -187,6 +192,7 @@ namespace Code
 
             // 2.3 激活Harmony Patch输入拦截（参考WorldBoxAIMod，直接拦截游戏输入方法）
             UI.InputBlocker.Patch();
+            Code.Core.BootTrace.Step("Step7 InputBlocker.Patch");
 
             // 3. 启动开发调试面板（F3切换显示）
             GameObject uiObj = new GameObject("[GeneCultivation] DebugPanel");
