@@ -166,6 +166,22 @@ namespace Code.Realm
                 Code.Core.DSDebug.Verbose("[高阶飞行] 设置失败: " + e.Message);
             }
         }
+        /// <summary>v0.47.39：是否真的在空中（飞行状态位 + 有高度）</summary>
+        public static bool IsAirborne(Actor a)
+        {
+            return a != null && a.isAlive() && a.isFlying() && a.position_height > 0.10f;
+        }
+
+        /// <summary>v0.47.39：交战对手是否也在空中（双方都在空中 → 空中对决，不落地）</summary>
+        public static bool OpponentAirborne(Actor a)
+        {
+            try
+            {
+                Actor foe = a.attack_target as Actor;
+                return foe != null && IsAirborne(foe);
+            }
+            catch (System.Exception) { return false; }
+        }
         /// <summary>v0.47.38：主动降落。战斗中不能靠原版重力慢慢掉（0.45 高掉下来要很久，且状态位仍是 flying）。</summary>
         public static void MaintainLanding(Actor a, float dt)
         {
@@ -262,6 +278,13 @@ namespace Code.Realm
                 if (!HighTierFlight.IsHighTier(__instance)) return true;      // 非 11 阶+（一次 HashSet 查）
                 if (HighTierFlight.InCombat(__instance))
                 {
+                    // v0.47.39：双方都在空中 → 空中对决，保持高度
+                    if (HighTierFlight.OpponentAirborne(__instance))
+                    {
+                        try { HighTierFlight.MaintainHeight(__instance, UnityEngine.Time.unscaledDeltaTime); }
+                        catch (System.Exception) { }
+                        return false;
+                    }
                     // v0.47.38：战斗 → 主动降到地面并解除飞行（原版重力太慢，且状态位残留会让贴图继续悬空）
                     try { HighTierFlight.MaintainLanding(__instance, UnityEngine.Time.unscaledDeltaTime); }
                     catch (System.Exception) { }
