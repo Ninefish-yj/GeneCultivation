@@ -619,31 +619,6 @@ namespace Code.UI
             }
         }
 
-        /// <summary>v0.25.67：在窗口（live/prefab 通用）中找 Genetics 页签含 GeneEditor 的
-        /// tab 元素（对齐天人 PreferGeneEditorRoot）</summary>
-        private static Transform FindGeneticsPanel(Component window)
-        {
-            if (window == null) return null;
-            try
-            {
-                var tabs = window.GetComponentsInChildren<WindowMetaTab>(true);
-                for (int i = 0; i < tabs.Length; i++)
-                {
-                    var tab = tabs[i];
-                    if (tab == null || tab.name != "Genetics") continue;
-                    if (tab.tab_elements == null) continue;
-                    for (int j = 0; j < tab.tab_elements.Count; j++)
-                    {
-                        var el = tab.tab_elements[j];
-                        if (el == null) continue;
-                        if (el.GetComponentInChildren<GeneEditor>(true) != null)
-                            return el;
-                    }
-                }
-            }
-            catch { }
-            return null;
-        }
 
         // ---------- 克隆体处理 ----------
 
@@ -774,28 +749,6 @@ namespace Code.UI
             typeof(GeneButton),
             typeof(DraggableLayoutElement)
         };
-        private static void StripForeignBehaviours(GameObject inst)
-        {
-            if (inst == null) return;
-            var mbs = inst.GetComponentsInChildren<MonoBehaviour>(true);
-            for (int i = 0; i < mbs.Length; i++)
-            {
-                var mb = mbs[i];
-                if (mb == null) continue;
-                var t = mb.GetType();
-                string asm;
-                try { asm = t.Assembly.GetName().Name ?? ""; }
-                catch { continue; }
-                if (!asm.Equals("Assembly-CSharp", System.StringComparison.Ordinal)) continue;
-                bool keep = false;
-                for (int j = 0; j < KeepPageTypes.Length; j++)
-                {
-                    if (KeepPageTypes[j].IsAssignableFrom(t)) { keep = true; break; }
-                }
-                if (keep) continue;
-                try { UnityEngine.Object.DestroyImmediate(mb); } catch { }
-            }
-        }
 
         /// <summary>剥离亚种窗专属组件（离开亚种窗会 NRE）；_initialized 禁止重置</summary>
         private static void StripWindowComponents(GameObject inst)

@@ -1280,21 +1280,6 @@ namespace Code.UI
             }
         }
 
-        private static string GetChromosomeName(int index)
-        {
-            switch (index)
-            {
-                case 0: return "力量";
-                case 1: return "敏捷";
-                case 2: return "体质";
-                case 3: return "智力";
-                case 4: return "感知";
-                case 5: return "意志";
-                case 6: return "超能";
-                case 7: return "潜能";
-                default: return index.ToString();
-            }
-        }
 
         /// <summary>超能品质名（汉化优先，兜底业务层默认名；与 PrototypeEvolution.TierName 一致，1F级~9SSS级）</summary>
         private static string TierNameText(int tier)

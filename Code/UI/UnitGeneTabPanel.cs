@@ -274,17 +274,6 @@ namespace Code.UI
             }
         }
 
-        /// <summary>v0.25.75：只清自绘内容，保留 GeneEditorHost 占位元素（克隆宿主）</summary>
-        private static void ClearFallbackChildren()
-        {
-            if (_container == null) return;
-            for (int i = _container.childCount - 1; i >= 0; i--)
-            {
-                var c = _container.GetChild(i);
-                if (c == null || c.name == "GeneEditorHost") continue;
-                UnityEngine.Object.Destroy(c.gameObject);
-            }
-        }
 
         // ---------- 元素工厂（消除创建样板） ----------
 
@@ -299,17 +288,6 @@ namespace Code.UI
             return go.AddComponent<T>();
         }
 
-        /// <summary>v0.26.25：多行段落（按行数给 LayoutElement 高度，避免 overflow 压到下一行）</summary>
-        private static void MakeParagraph(string childName, string text, int size, FontStyle style, Color color, int lines)
-        {
-            Text t = MakeText(childName, text, size, style, color, TextAnchor.MiddleLeft);
-            if (t == null) return;
-            LayoutElement le = t.GetComponent<LayoutElement>();
-            if (le == null) return;
-            float h = size * 1.6f * Mathf.Max(1, lines);
-            le.preferredHeight = h;
-            le.minHeight = h;
-        }
 
         /// <summary>创建文本（挂指定父级，无 LayoutElement）——供行内文本复用</summary>
         private static Text CreateText(Transform parent, string childName, string text, int size, TextAnchor anchor, Color color)
@@ -343,60 +321,7 @@ namespace Code.UI
             return t;
         }
 
-        private static void MakeDivider(float height)
-        {
-            Image img = AddElement<Image>("divider", height, height);
-            img.color = UnitGeneTabLayout.DividerColor;
-            img.raycastTarget = false; // P0修复：分隔条不得拦截点击射线
-        }
 
-        private static void MakeAffinityRow(string childName, string name, float value, float cap)
-        {
-            RectTransform row = AddElement<RectTransform>(childName, UnitGeneTabLayout.RowHeight, UnitGeneTabLayout.RowHeight);
-
-            HorizontalLayoutGroup hlg = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            hlg.childControlWidth = true;
-            hlg.childControlHeight = true;
-            hlg.childForceExpandWidth = false;
-            hlg.childForceExpandHeight = true;
-            hlg.spacing = 6f;
-            hlg.padding = new RectOffset(2, 2, 1, 1);
-
-            Text nameText = CreateText(row, "n", name, UnitGeneTabLayout.BodyFont, TextAnchor.MiddleLeft, UnitGeneTabLayout.AffinityNameColor);
-            LayoutElement nameLe = nameText.gameObject.AddComponent<LayoutElement>();
-            nameLe.preferredWidth = UnitGeneTabLayout.AffinityLabelWidth;
-            nameLe.minWidth = UnitGeneTabLayout.AffinityLabelWidth;
-
-            // 进度条（底 + 填充）
-            GameObject barGo = new GameObject("bar", typeof(RectTransform), typeof(Image));
-            barGo.transform.SetParent(row, false);
-            Image barImg = barGo.GetComponent<Image>();
-            barImg.color = UnitGeneTabLayout.BarBackColor;
-            barImg.raycastTarget = false;
-            LayoutElement barLe = barGo.AddComponent<LayoutElement>();
-            barLe.flexibleWidth = 1f;
-            barLe.preferredHeight = 10f;
-
-            float pct = Mathf.Clamp01(value / cap);
-            if (pct > 0.01f)
-            {
-                GameObject fillGo = new GameObject("fill", typeof(RectTransform), typeof(Image));
-                fillGo.transform.SetParent(barGo.transform, false);
-                RectTransform fillRt = fillGo.GetComponent<RectTransform>();
-                fillRt.anchorMin = Vector2.zero;
-                fillRt.anchorMax = new Vector2(pct, 1f);
-                fillRt.offsetMin = Vector2.zero;
-                fillRt.offsetMax = Vector2.zero;
-                Image fillImg = fillGo.GetComponent<Image>();
-                fillImg.color = UnitGeneTabLayout.BarFillColor;
-                fillImg.raycastTarget = false;
-            }
-
-            Text valueText = CreateText(row, "v", value.ToString("F1"), UnitGeneTabLayout.BodyFont, TextAnchor.MiddleRight, UnitGeneTabLayout.BodyColor);
-            LayoutElement valueLe = valueText.gameObject.AddComponent<LayoutElement>();
-            valueLe.preferredWidth = UnitGeneTabLayout.AffinityValueWidth;
-            valueLe.minWidth = UnitGeneTabLayout.AffinityValueWidth;
-        }
 
         private static void MakeBoostRow(string childName, string label, string value)
         {
@@ -447,52 +372,5 @@ namespace Code.UI
             valueLe.minWidth = UnitGeneTabLayout.BoostValueWidthMin;
         }
 
-        /// <summary>生成按钮；pIcon 非空时在按钮左侧显示图标（v0.26.90：超能树入口图）</summary>
-        private static void MakeButton(string childName, string label, UnityEngine.Events.UnityAction onClick, Sprite pIcon = null)
-        {
-            GameObject go = AddElement<RectTransform>(childName, UnitGeneTabLayout.ButtonHeight, UnitGeneTabLayout.ButtonHeightMin).gameObject;
-            Image img = go.AddComponent<Image>();
-            img.color = UnitGeneTabLayout.ButtonColor;
-            img.raycastTarget = true;
-
-            Button btn = go.AddComponent<Button>();
-            btn.targetGraphic = img;
-            btn.onClick.AddListener(onClick);
-
-            if (pIcon != null)
-            {
-                HorizontalLayoutGroup hlg = go.AddComponent<HorizontalLayoutGroup>();
-                hlg.childControlWidth = true;
-                hlg.childControlHeight = true;
-                hlg.childForceExpandWidth = false;
-                hlg.childForceExpandHeight = true;
-                hlg.spacing = 6f;
-                hlg.padding = new RectOffset(6, 6, 0, 0);
-
-                GameObject iconGo = new GameObject("icon", typeof(RectTransform), typeof(Image));
-                iconGo.transform.SetParent(go.transform, false);
-                Image iconImg = iconGo.GetComponent<Image>();
-                iconImg.sprite = pIcon;
-                iconImg.raycastTarget = false;
-                float iconSize = Mathf.Max(20f, UnitGeneTabLayout.ButtonHeight * 0.62f);
-                LayoutElement iconLe = iconGo.AddComponent<LayoutElement>();
-                iconLe.preferredWidth = iconSize;
-                iconLe.minWidth = iconSize;
-                iconLe.preferredHeight = iconSize;
-                iconLe.minHeight = iconSize;
-            }
-
-            Text t = CreateText(go.transform, "label", label, UnitGeneTabLayout.BodyFont, TextAnchor.MiddleCenter, UnitGeneTabLayout.ButtonTextColor);
-            RectTransform tRt = t.GetComponent<RectTransform>();
-            tRt.anchorMin = Vector2.zero;
-            tRt.anchorMax = Vector2.one;
-            tRt.offsetMin = Vector2.zero;
-            tRt.offsetMax = Vector2.zero;
-            if (pIcon != null)
-            {
-                LayoutElement tLe = t.gameObject.AddComponent<LayoutElement>();
-                tLe.flexibleWidth = 1f;
-            }
-        }
     }
 }

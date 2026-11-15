@@ -917,85 +917,8 @@ namespace Code.Combat.Fx
             }
         }
 
-        private static void MicroAwaken(Vector2 pos, Color c)
-        {
-            FxEase.Ring(CombatFxArt.Rings[0], pos, 0.08f, 0.5f, FxLayer.Cine, 5, c, 0.1f, 0.5f);
-            for (int i = 0; i < 3; i++)
-            {
-                float ox = UnityEngine.Random.Range(-0.12f, 0.12f);
-                var p = FxEase.SpawnEased(CombatFxArt.HitStars[0], pos + new Vector2(ox, 0.3f),
-                    0.05f, 0.65f, FxLayer.Cine, 20, c, 0.02f, 0.05f, 0.5f);
-                if (p == null) continue;
-                p.Moving(new Vector2(ox * 0.6f, 0.8f), 0f, 0.6f, 0f);
-            }
-            Schedule(0.2f, () => { try { CombatFxSound.Play(CombatFxSound.Inspiration, pos); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); } });
-        }
 
-        /// <summary>档2：觉醒（4-7 阶）1.2s，法阵 + 光柱 + 冲击环 + 双螺旋</summary>
-        private static void AwakenCeremony(Vector2 pos, Color c)
-        {
-            CombatFxCinema.SlowMo(0.6f, 0.8f);
-            Schedule(0.1f, () =>
-            {
-                var arr = FxEase.SpawnFadeIn(CombatFxGlyphs.Get("art_glyph_wararray"), pos,
-                    1f / 128f, 1.0f, FxLayer.Cine, 7, new Color(c.r, c.g, c.b, 0.85f), 0.85f, 1.05f);
-                if (arr != null) { arr.Spin = 10f; arr.Rot = UnityEngine.Random.Range(0f, 90f); }
-            });
-            Schedule(0.2f, () =>
-            {
-                FxEase.SpawnFadeIn(CombatFxArt.HolyLight, pos + new Vector2(0f, 1.0f),
-                    0.02f, 0.8f, FxLayer.Cine, 15, new Color(c.r, c.g, c.b, 0.7f), 0.12f, 2.0f);
-            });
-            Schedule(0.4f, () => FxEase.Ring(CombatFxArt.Shocks[1], pos, 0.1f, 0.7f, FxLayer.Cine, 10, c, 0.2f, 1.2f));
-            Schedule(0.5f, () =>
-            {
-                for (int i = 0; i < 8; i++)
-                {
-                    float ang = (float)i / 8f * Mathf.PI * 2f;
-                    var p = FxEase.SpawnEased(CombatFxArt.Sparks[UnityEngine.Random.Range(0, CombatFxArt.Sparks.Length)],
-                        pos, 0.06f, 0.6f, FxLayer.Cine, 20, c, 0.08f, 0.02f, 0.3f);
-                    if (p == null) continue;
-                    p.Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * 5f, 2f, 0.5f, 0f);
-                }
-            });
-            Schedule(0.6f, () =>
-            {
-                var h = FxEase.SpawnEased(CombatFxArt.GeneHelix, pos + new Vector2(0f, 0.4f),
-                    0.01f, 0.75f, FxLayer.Cine, 18, new Color(c.r, c.g, c.b, 0.75f), 0.5f, 1.0f, 0.5f);
-                if (h != null) h.Moving(new Vector2(0f, 0.35f), 0f, 1.2f, 0f);
-            });
-            Schedule(0.8f, () => CombatFxCinema.SlowMo(1.0f, 0.4f));
-        }
 
-        /// <summary>档3：蜕变（8-10 阶）2.0s，碎片 + 龟裂 + 冻结 + 双层法阵 + 网点</summary>
-        private static void TransformCeremony(Vector2 pos, Color c, int tier)
-        {
-            CombatFxCinema.SlowMo(0.4f, 1.2f);
-            CombatFxCinema.Dim(0.35f, new Color(0.05f, 0.05f, 0.15f), 0.4f);
-            Schedule(0.2f, () => ShardStormFx.Play(pos, c, tier));
-            Schedule(0.5f, () =>
-            {
-                FxEase.SpawnFadeIn(CombatFxArt.Crack, pos, 0.05f, 1.5f, FxLayer.Ground, 3,
-                    new Color(0.25f, 0.25f, 0.28f, 0.75f), 0.6f, 1.5f);
-            });
-            Schedule(0.6f, () =>
-            {
-                CombatFxCinema.Freeze(0.2f);
-                CombatFxManga.HitStar(pos, c, tier, 0f);
-                CombatFxManga.Shatter(pos, c, 2.0f);
-            });
-            Schedule(0.8f, () =>
-            {
-                FxEase.Ring(CombatFxArt.Rings[2], pos, 0.08f, 1.5f, FxLayer.Cine, 5, c, 0.3f, 2.0f);
-                FxEase.Ring(CombatFxArt.Rings[1], pos, 0.08f, 1.5f, FxLayer.Cine, 6, Color.white, 0.2f, 1.0f);
-            });
-            // v0.33.2：网点底纹移除
-            Schedule(1.2f, () =>
-            {
-                CombatFxCinema.SlowMo(1.0f, 0.5f);
-                Schedule(0.3f, () => CombatFxCinema.Undim(0.8f));
-            });
-        }
         public static void AscensionCeremony(Actor actor)
         {
             try

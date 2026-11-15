@@ -737,15 +737,6 @@ namespace Code.Realm
 			}
 		}
 
-		/// <summary>获取某段位回归池当前数量（UI/日志用）</summary>
-		private static int GetTierPoolCount(int tier)
-		{
-			lock (_lock)
-			{
-				if (!_initialized) Init();
-				return _globalData.Reincarnations.Count(g => g.RealmTier == tier);
-			}
-		}
 
 		/// <summary>
 		/// 世界内是否已有同名存活单位（v0.18.95 防降临重复）。

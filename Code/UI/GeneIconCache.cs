@@ -168,9 +168,5 @@ namespace Code.UI
             try { list.Add(Path.Combine(Application.persistentDataPath, "mods")); } catch { }
             return list;
         }
-        private static string SafeGet(System.Func<string> pFunc)
-        {
-            try { return pFunc(); } catch { return null; }
-        }
     }
 }

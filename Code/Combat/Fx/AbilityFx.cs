@@ -1110,24 +1110,6 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>投射类特效（球/弹/泡/星/飞火）：可做飞行弹道。
-        /// v0.21.2 白名单扩展：soul_ 十元素（水弹/雷球/金刃/风刃/暗波/土块/木刺/圣光弹/空间弹）
-        /// 与 blood_vfx 血弹、vfx_anima 灵魂火同为"飞行意象"素材——之前不在白名单全被误判
-        /// 成"直接贴目标炸"（用户点名"冰锥类投射物没搞成投射"）。现全部转投射飞行。
-        /// 排除窄长条素材（ray/lightning 等）——竖长条旋转 90° 横飞会变成"横着的光条"，观感违和。</summary>
-        private static bool IsProjectile(string id)
-        {
-            if (id == null) return false;
-            if (id.Contains("ray") || id.Contains("lightning") || id.Contains("flash")
-                || id.Contains("dust") || id.Contains("splash") || id.Contains("smoke")
-                || id.Contains("puff") || id.Contains("spark"))
-            {
-                return false;
-            }
-            return id.StartsWith("magic_") || id.StartsWith("spx_") || id.StartsWith("bub_")
-                || id.StartsWith("soul_") || id.StartsWith("blood_vfx")
-                || id == "vfx_fastfire" || id == "vfx_ditheredfire" || id == "vfx_anima";
-        }
 
         /// <summary>地面类特效：贴地扩散（领域/气象/神兽威压/大爆炸/符环）。
         /// 大众认知：领域、海啸、龙威、雷劫是"地/天级演出"，特效应贴地扩散而不是悬在单位头顶。</summary>
@@ -1141,15 +1123,6 @@ namespace Code.Combat.Fx
                 || id.StartsWith("art_rune");
         }
 
-        /// <summary>特效纵向中心偏移（单位高≈0.33×scale）：
-        /// 地面类贴地（0.02）；护盾/符环类罩身体中心（0.17）；普通命中贴躯干（0.08，不再是"头顶"）。</summary>
-        private static float CenterOffset(string id, float scale)
-        {
-            if (id == null) return 0.08f * scale;
-            if (IsGroundFx(id)) return 0.02f * scale;
-            if (id.StartsWith("shield_") || id == "art_arcaneshield") return 0.17f * scale;   // v0.19.5 奥术光膜罩身体中心
-            return 0.08f * scale;
-        }
 
         /// <summary>投射物：自 from 飞向 to（FaceVel 朝向 + 自旋），飞行 0.4s 恰好到点。
         /// v0.18.69：px=1/帧宽归一化（世界尺寸=Size 参数，不再随素材帧宽漂移）；起点从单位身体中部飞出。
