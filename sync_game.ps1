@@ -1,49 +1,41 @@
-﻿# sync_game.ps1 - sync this repo's source into the folder the game actually compiles
-# usage: powershell -ExecutionPolicy Bypass -File GeneCultivation\sync_game.ps1
-# 说明: NML 源码模组从 LocalLow\...\worldbox_upload_mod\GENECULTIVATION 读取并编译，
-#       仓库改动必须同步到这里，否则游戏跑的还是旧代码。
+﻿# sync_game.ps1 - 仓库源码 -> 所有"游戏实际读取"的 mod 源码目录（NML 下次启动自动重编）
+# 这是**唯一真源**：.git/hooks/sync-mod.ps1 会调用本脚本。
+# 特性: /MIR 镜像（仓库删掉的文件，目标里也会删掉，杜绝旧代码残留）
+# 用法: powershell -ExecutionPolicy Bypass -File GeneCultivation\sync_game.ps1
 $ErrorActionPreference = 'Stop'
 
 $repo = Split-Path $PSScriptRoot -Parent
 $src = Join-Path $repo 'GeneCultivation'
-$localLow = Join-Path $env:USERPROFILE 'AppData\LocalLow\mkarpenko\WorldBox'
-$dst = Join-Path $localLow 'workshop_upload_mod\GENECULTIVATION'
 
-if (-not (Test-Path $dst)) {
-    Write-Host ('[sync] target not found: ' + $dst)
-    Write-Host '[sync] 请在游戏里确认源码模组路径后手动指定'
-    exit 1
-}
+$excludeDirs = @('.git', 'bin', 'obj', 'dist', '.devcontainer', 'refs')
+$excludeFiles = @(
+    '*.py', '*.log', '*.pdb', '*.md',
+    'remaining.txt', 'untranslated.csv', '_translation_gaps.txt',
+    '.gitattributes', '.gitignore',
+    '*.csproj', '*.sln',
+    'pack.ps1', 'push.ps1', 'push.cmd', 'release.sh', 'sync_game.ps1'
+)
 
-# 1) 代码与本地化整目录替换（删除旧文件，避免残留）
-foreach ($d in @('Code', 'Locales')) {
-    $to = Join-Path $dst $d
-    if ([System.IO.Directory]::Exists($to)) { [System.IO.Directory]::Delete($to, $true) }
-    Copy-Item (Join-Path $src $d) $to -Recurse -Force
-}
-if (Test-Path (Join-Path $src 'GameResources')) {
-    $to = Join-Path $dst 'GameResources'
-    if ([System.IO.Directory]::Exists($to)) { [System.IO.Directory]::Delete($to, $true) }
-    Copy-Item (Join-Path $src 'GameResources') $to -Recurse -Force
-}
+$targets = @(
+    (Join-Path $env:USERPROFILE 'AppData\LocalLow\mkarpenko\WorldBox\workshop_upload_mod\GENECULTIVATION'),
+    'C:/Users/<user>\AppData\Local\OWL_worldboxGameLuncher\gameversion\worldbox-4382996bde78\mods\GeneCultivation',
+    'E:/<steam>\STEAM\steamapps\common\worldbox\mods\基因修炼（Gene Cultivation）'
+)
 
-# 2) 根文件
-foreach ($f in @('mod.json', 'ModClass.cs', 'icon.png', 'default_config.json', 'LICENSE')) {
-    $p = Join-Path $src $f
-    if (Test-Path $p) { Copy-Item $p $dst -Force }
-}
-
-# 3) 清掉开发残留（若历史同步带过来）
-foreach ($f in (Get-ChildItem $dst -Recurse -File)) {
-    $drop = ($f.Extension -eq '.py') -or ($f.Extension -eq '.log') -or ($f.Extension -eq '.pdb') -or ($f.Extension -eq '.md')
-    if ($f.Name -eq 'remaining.txt') { $drop = $true }
-    if ($f.Name -eq '_translation_gaps.txt') { $drop = $true }
-    if ($drop) { Remove-Item $f.FullName -Force -ErrorAction SilentlyContinue }
+$synced = 0
+foreach ($dst in $targets) {
+    if (-not (Test-Path -LiteralPath $dst)) {
+        Write-Host ('[sync] skip (not found): ' + $dst)
+        continue
+    }
+    $args = @($src, $dst, '/MIR', '/XD') + $excludeDirs + @('/XF') + $excludeFiles + @('/R:1', '/W:1', '/NFL', '/NDL', '/NJH', '/NJS', '/NP')
+    & 'C:\Windows\System32\Robocopy.exe' @args | Out-Null
+    Write-Host ('[sync] ok: ' + $dst)
+    $synced++
 }
 
 $ver = '?'
 $rawJson = Get-Content (Join-Path $src 'mod.json') -Raw
 $m = [regex]::Match($rawJson, '"version"\s*:\s*"([^"]+)"')
 if ($m.Success) { $ver = $m.Groups[1].Value }
-Write-Host ('[sync] version ' + $ver + ' -> ' + $dst)
-Write-Host ('[sync] code files: ' + @(Get-ChildItem (Join-Path $dst 'Code') -Recurse -Filter *.cs).Count)
+Write-Host ('[sync] version ' + $ver + ', targets synced: ' + $synced)
