@@ -20,7 +20,7 @@ namespace Code.Core
             if (pTile == null) return result;
             try
             {
-                foreach (Actor a in Code.Core.WorldQuery.SnapshotNearby(pTile, pChunkRadius, pTileRadius, pRandom))
+                foreach (Actor a in Finder.getUnitsFromChunk(pTile, pChunkRadius, pTileRadius, pRandom))   // v0.47.57：修自我递归（原批量替换把这里也换成了自己）
                 {
                     if (a != null) result.Add(a);
                 }
