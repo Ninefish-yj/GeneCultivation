@@ -1,4 +1,4 @@
-# sync_game.ps1 - sync this repo's source into the folder the game actually compiles
+﻿# sync_game.ps1 - sync this repo's source into the folder the game actually compiles
 # usage: powershell -ExecutionPolicy Bypass -File GeneCultivation\sync_game.ps1
 # 说明: NML 源码模组从 LocalLow\...\worldbox_upload_mod\GENECULTIVATION 读取并编译，
 #       仓库改动必须同步到这里，否则游戏跑的还是旧代码。
@@ -18,12 +18,12 @@ if (-not (Test-Path $dst)) {
 # 1) 代码与本地化整目录替换（删除旧文件，避免残留）
 foreach ($d in @('Code', 'Locales')) {
     $to = Join-Path $dst $d
-    if (Test-Path $to) { Remove-Item $to -Recurse -Force }
+    if ([System.IO.Directory]::Exists($to)) { [System.IO.Directory]::Delete($to, $true) }
     Copy-Item (Join-Path $src $d) $to -Recurse -Force
 }
 if (Test-Path (Join-Path $src 'GameResources')) {
     $to = Join-Path $dst 'GameResources'
-    if (Test-Path $to) { Remove-Item $to -Recurse -Force }
+    if ([System.IO.Directory]::Exists($to)) { [System.IO.Directory]::Delete($to, $true) }
     Copy-Item (Join-Path $src 'GameResources') $to -Recurse -Force
 }
 
