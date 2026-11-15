@@ -428,6 +428,11 @@ namespace Code.Core
             }
         }
 
+        // v0.47.29：日志轮转，防止长期开启把 perf_log.txt 写爆（原来只追加、永不清理）
+        private const long MAX_LOG_BYTES = 2L * 1024 * 1024;   // 单文件 2MB
+        private const int ROTATE_KEEP = 2;                      // 保留 .1/.2 两个历史
+        private static long _logBytes = -1;
+
         private static void AppendToFile(string text)
         {
             if (_logPath == null)
@@ -435,13 +440,49 @@ namespace Code.Core
                 _logPath = Path.Combine(Application.persistentDataPath, "perf_log.txt");
             }
 
+            try
+            {
+                if (_logBytes < 0)
+                {
+                    var fi = new FileInfo(_logPath);
+                    _logBytes = fi.Exists ? fi.Length : 0;
+                }
+                if (_logBytes >= MAX_LOG_BYTES)
+                {
+                    RotateLog();
+                    _logBytes = 0;
+                }
+            }
+            catch (Exception) { }
+
             File.AppendAllText(_logPath, text);
+            _logBytes += System.Text.Encoding.UTF8.GetByteCount(text);
 
             if (!_pathLogged)
             {
                 _pathLogged = true;
                 UnityEngine.Debug.Log("[GeneCultivation] 性能诊断已开启，日志写入: " + _logPath);
             }
+        }
+
+        /// <summary>轮转：perf_log.txt → .1 → .2，最旧的删除</summary>
+        private static void RotateLog()
+        {
+            try
+            {
+                for (int i = ROTATE_KEEP - 1; i >= 1; i--)
+                {
+                    string from = _logPath + "." + i;
+                    string to = _logPath + "." + (i + 1);
+                    if (!File.Exists(from)) continue;
+                    if (File.Exists(to)) File.Delete(to);
+                    File.Move(from, to);
+                }
+                string first = _logPath + ".1";
+                if (File.Exists(first)) File.Delete(first);
+                if (File.Exists(_logPath)) File.Move(_logPath, first);
+            }
+            catch (Exception) { }
         }
     }
 }
