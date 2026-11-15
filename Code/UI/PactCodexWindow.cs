@@ -343,10 +343,11 @@ namespace Code.UI
 			GUI.DrawTexture(new Rect(r.xMax - 1f, r.y, 1f, r.height), Texture2D.whiteTexture);
 			GUI.color = Color.white;
 			// v0.28.21：先量后画——内容超高的页面自动缩小字号，保证整页放得下（不再截断）
+			// v0.47.2：内边距加大，避免文字右边贴边被截断
 			int savedFont = _fontSize;
-			try { _fontSize = FitFontForPage(pageIndex, r.width - 32f, r.height - 40f); }
+			try { _fontSize = FitFontForPage(pageIndex, r.width - 48f, r.height - 48f); }
 			catch (System.Exception) { _fontSize = savedFont; }
-			GUILayout.BeginArea(new Rect(r.x + 16f, r.y + 16f, r.width - 32f, r.height - 32f));
+			GUILayout.BeginArea(new Rect(r.x + 24f, r.y + 20f, r.width - 48f, r.height - 40f));
 			switch (pageIndex)
 			{
 				case PageToc: DrawTocPage(); break;
