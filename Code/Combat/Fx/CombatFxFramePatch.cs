@@ -54,7 +54,15 @@ namespace Code.Combat.Fx
                 // 破坏在模拟时间轴上成倍密集。改为按"距上次驱动"的真实间隔收敛——每真实帧只
                 // 驱动一次，演出跟随真实时间，倍速下不再叠加。
                 if (Code.Core.Safe.PanicMode) { Code.Core.BootTrace.Beat("frame-panic"); return; }   // v0.47.51：熔断后不再跑演出/战斗
-                Code.Core.BootTrace.Beat("frame");
+                // v0.47.56：心跳带上世界状态——区分"欢迎界面暂停期"与"开始模拟后"（关欢迎界面即解除暂停）
+                try
+                {
+                    string ws = "paused=" + (World.world != null && World.world.isPaused() ? 1 : 0);
+                    if (World.world != null && World.world.units != null)
+                        ws += " units=" + World.world.units.units_only_alive.Count;
+                    Code.Core.BootTrace.Beat("frame " + ws);
+                }
+                catch (System.Exception) { Code.Core.BootTrace.Beat("frame"); }
                 float nowReal = Time.unscaledTime;
                 float elapsed = _lastTickReal < 0f ? 0f : Mathf.Max(0f, nowReal - _lastTickReal);
                 _lastTickReal = nowReal;
