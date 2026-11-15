@@ -147,6 +147,35 @@ namespace Code.Realm.Genome
             _templatePruneBuf.Clear();
             if (_templateCache.Count > 128) _templateCache.Clear();
         }
+        // v0.47.42：原版染色体的放大器位点存在 private 字段 _loci_amplifiers 里。
+        // 之前 BuildTemplate 只读了基因数量和虚空位，放大器位点被丢掉 → 单位基因里看不到放大位。
+        private static System.Reflection.FieldInfo _ampField;
+        private static bool _ampSearched;
+
+        private static void CopyAmplifierIndices(Chromosome pVanilla, GenomeChromosome pTarget, int pLoci)
+        {
+            if (pVanilla == null || pTarget == null || pLoci <= 0) return;
+            if (!_ampSearched)
+            {
+                _ampSearched = true;
+                _ampField = typeof(Chromosome).GetField("_loci_amplifiers",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+            }
+            if (_ampField == null) return;
+            try
+            {
+                var list = _ampField.GetValue(pVanilla) as List<int>;
+                if (list == null) return;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    int idx = list[i];
+                    if (idx < 0 || idx >= pLoci) continue;
+                    if (pTarget.VoidIndices.Contains(idx)) continue;
+                    if (!pTarget.AmplifierIndices.Contains(idx)) pTarget.AmplifierIndices.Add(idx);
+                }
+            }
+            catch (System.Exception) { }
+        }
 
         private static List<GenomeChromosome> BuildTemplate(Subspecies sub)
         {
@@ -172,6 +201,7 @@ namespace Code.Realm.Genome
                     try { voidLocus = vc.isVoidLocus(i); } catch { }
                     if (voidLocus) gc.VoidIndices.Add(i);
                 }
+                CopyAmplifierIndices(vc, gc, loci);   // v0.47.42：把原亚种的放大器位点一并带过来
                 list.Add(gc);
             }
             return list.Count > 0 ? list : null;
@@ -200,6 +230,12 @@ namespace Code.Realm.Genome
                 var t = template[c];
                 var gc = new GenomeChromosome(t.TypeCode);
                 gc.VoidIndices.AddRange(t.VoidIndices);
+                // v0.47.42：放大器位点跟随模板（截断到实际位点数，且不与虚空位冲突）
+                for (int ai = 0; ai < t.AmplifierIndices.Count; ai++)
+                {
+                    int idx0 = t.AmplifierIndices[ai];
+                    if (idx0 >= 0 && idx0 < t.Loci.Count && !gc.VoidIndices.Contains(idx0)) gc.AmplifierIndices.Add(idx0);
+                }
 
                 var old = c < existing.Count ? existing[c] : null;
                 for (int i = 0; i < t.Loci.Count; i++)
