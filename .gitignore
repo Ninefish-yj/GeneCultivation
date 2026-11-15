@@ -37,3 +37,7 @@ push.log
 /dist/
 *.log
 /Locales/remaining.txt
+/Locales/translate_all.py
+/Locales/*.py
+/Locales/untranslated.csv
+/Locales/_translation_gaps.txt
