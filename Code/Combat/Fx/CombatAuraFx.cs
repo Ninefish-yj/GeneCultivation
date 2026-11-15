@@ -18,6 +18,7 @@ namespace Code.Combat.Fx
 {
     public static class CombatAuraFx
     {
+        private static readonly List<Actor> _pruneBuf = new List<Actor>(32);   // v0.47.34：Prune 每帧调用，复用缓冲
         internal static readonly Dictionary<Actor, bool> _attached = new Dictionary<Actor, bool>();
         // v0.28.35：记录生成时的状态（阶数+强度档+元素色），变了就重建——常驻特效要跟随单位真实信息
         internal static readonly Dictionary<Actor, string> _auraKey = new Dictionary<Actor, string>();
@@ -333,7 +334,8 @@ namespace Code.Combat.Fx
         public static void Prune()
         {
             if (_attached.Count <= 0) return;
-            var dead = new List<Actor>();
+            _pruneBuf.Clear();   // v0.47.34：复用缓冲（此方法每帧调用）
+            var dead = _pruneBuf;
             foreach (var k in _attached.Keys)
                 if (k == null || !k.isAlive()) dead.Add(k);
             for (int i = 0; i < dead.Count; i++)
