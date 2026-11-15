@@ -1363,7 +1363,14 @@ namespace Code.Core
                             // 随机觉醒
                             if (UnityEngine.Random.value <= CultivationConfig.MortalAwakenChance)
                             {
-                                if (RealmJudge.AwakenMortal(actor))
+                                float awT0 = Time.realtimeSinceStartup;
+                                long awMeter = Code.Core.PerfMeter.Begin();
+                                bool awakened;
+                                try { awakened = RealmJudge.AwakenMortal(actor); }
+                                finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.AwakenUnit, awMeter); }
+                                float awMs = (Time.realtimeSinceStartup - awT0) * 1000f;
+                                if (awMs > 25f) Code.Core.DSDebug.Verbose($"[年度] 觉醒单体耗时 {awMs:F1}ms（{actor.getID()}）");
+                                if (awakened)
                                 {
                                     RegisterCultivator(actor);
                                     awakenedCount++;
@@ -1484,7 +1491,14 @@ namespace Code.Core
 
             if (UnityEngine.Random.value <= awakenChance)
             {
-                if (RealmJudge.AwakenMortal(actor))
+                float awT0 = Time.realtimeSinceStartup;
+                long awMeter = Code.Core.PerfMeter.Begin();
+                bool awakened;
+                try { awakened = RealmJudge.AwakenMortal(actor); }
+                finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.AwakenUnit, awMeter); }
+                float awMs = (Time.realtimeSinceStartup - awT0) * 1000f;
+                if (awMs > 25f) Code.Core.DSDebug.Verbose($"[年度] 觉醒单体耗时 {awMs:F1}ms（{actor.getID()}）");
+                if (awakened)
                 {
                     RegisterCultivator(actor);
                     // v0.27.53 觉醒演出由 RealmJudge.AwakenMortal 内部统一播放（收敛版），不再叠加年度炸裂演出

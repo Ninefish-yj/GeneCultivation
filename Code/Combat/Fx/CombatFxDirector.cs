@@ -92,6 +92,7 @@ namespace Code.Combat.Fx
         public static void SpellBurst(Actor actor, Vector2 pos, int tier)
         {
             if (_suppressSpellBurst > 0) return;
+            if (!Code.Core.PerfGovernor.FxAllowed) return;   // v0.47.26：UltraLow 档省掉演出计算
             try
             {
                 EnsureArt();
@@ -175,6 +176,7 @@ namespace Code.Combat.Fx
 
         public static void HitImpact(Actor victim, float damage)
         {
+            if (!Code.Core.PerfGovernor.FxAllowed) return;   // v0.47.26：UltraLow 档跳过整段演出计算
             try
             {
                 // v0.47.0：高倍速下命中演出整体跳过（命中次数按倍速放大，而演出是纯观感）

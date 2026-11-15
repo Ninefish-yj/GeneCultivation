@@ -49,7 +49,8 @@ namespace Code.Core
             AnnualProtoEvo,     // 年度结算·超能进阶扫描
             AnnualDisaster,     // 年度结算·灾变 + 维度
             AnnualTitle,        // 年度结算·称号/组织/信仰等收尾
-            Count
+            AwakenUnit,         // 年度·觉醒单体（定位 100ms 级尖峰）
+Count
         }
 
         private const int N = (int)Section.Count;
@@ -207,6 +208,7 @@ namespace Code.Core
                 case Section.AnnualProtoEvo: return "年度·超能进阶";
                 case Section.AnnualDisaster: return "年度·灾变+维度";
                 case Section.AnnualTitle: return "年度·称号/组织/信仰";
+                case Section.AwakenUnit: return "年度·觉醒单体";
                 default: return section.ToString();
             }
         }

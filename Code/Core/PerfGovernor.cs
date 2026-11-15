@@ -107,6 +107,9 @@ namespace Code.Core
         /// <summary>范围圈/领域法阵等大面积演出</summary>
         public static bool SpawnAreaVfx => Current == Tier.Full || Current == Tier.Balanced;
 
+        /// <summary>演出总开关：UltraLow 直接跳过整段演出计算（不是降概率，省 CPU）</summary>
+        public static bool FxAllowed => Current != Tier.UltraLow;
+
         /// <summary>是否在冻结保持期内——后置系统应收紧</summary>
         public static bool IsInFreezeHold => Time.unscaledTime < _freezeHoldUntil;
 
