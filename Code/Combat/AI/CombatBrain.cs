@@ -22,6 +22,22 @@ namespace Code.Combat.AI
         /// <summary>决策周期（秒）：0.4s 一拍，避免每帧扫单位。</summary>
         private const float DecisionInterval = 0.4f;
 
+        /// <summary>v0.47.35：AI 决策节流随性能档位放宽（Full 0.4s / Balanced 0.5s / Minimal 0.7s / UltraLow 0.9s）。
+        /// 只影响重新决策的频率，招式判定与伤害完全不变。</summary>
+        private static float CurrentInterval
+        {
+            get
+            {
+                switch (Code.Core.PerfGovernor.Current)
+                {
+                    case Code.Core.PerfGovernor.Tier.UltraLow: return 0.9f;
+                    case Code.Core.PerfGovernor.Tier.Minimal: return 0.7f;
+                    case Code.Core.PerfGovernor.Tier.Balanced: return 0.5f;
+                    default: return DecisionInterval;
+                }
+            }
+        }
+
         /// <summary>最近决策时间。</summary>
         private static float _lastDecision;
 
@@ -37,7 +53,7 @@ namespace Code.Combat.AI
             {
                 if (World.world == null || World.world.isPaused()) return;
                 float now = Time.unscaledTime;
-                if (now - _lastDecision < DecisionInterval) return;
+                if (now - _lastDecision < CurrentInterval) return;
                 _lastDecision = now;
                 RunDecisions();
                 EnsureAmbientAuras();
