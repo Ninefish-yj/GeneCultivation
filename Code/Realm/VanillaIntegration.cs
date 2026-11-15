@@ -30,7 +30,26 @@ namespace Code.Realm
 
                 // v0.47.71：原版 Religion.newReligion 会直接访问 actor.subspecies / actor.kingdom，
                 // 任一为 null 就抛 NRE → 被下面 catch 吞掉 → 看起来"没创教"。先显式判断并记录原因。
-                if (actor.religion != null) { DSDebug.Verbose($"[创教] {actor.getName()} 已有宗教，跳过"); return; }
+                // v0.47.80：已有宗教时区分创建者
+                //   创建者不是他 → 退出原宗教，自立新教
+                //   创建者就是他 → 11阶顺位成为该宗教的神明（沿用，不重复创教）
+                if (actor.religion != null)
+                {
+                    long creatorId = actor.religion.data.creator_id;
+                    if (creatorId == actor.getID())
+                    {
+                        Code.Realm.ReligionRecallRite.AttachTo(actor.religion);
+                        DSDebug.Verbose($"[创教] {actor.getName()} 自己就是「{actor.religion.name}」的创建者，顺位成为神明");
+                        return;
+                    }
+
+                    try { actor.setReligion(null); }
+                    catch (Exception)
+                    {
+                        try { actor.forgetReligion(); } catch (Exception) { }
+                    }
+                    DSDebug.Verbose($"[创教] {actor.getName()} 退出原宗教（创建者不是自己），准备自立教");
+                }
                 if (MapBox.instance == null || MapBox.instance.religions == null) { DSDebug.Verbose("[创教] 原版宗教系统不可用，跳过"); return; }
                 // v0.47.72：无王国也能创教（ReligionKingdomlessPatch 接管无王国分支）
                 if (actor.subspecies == null) { DSDebug.Verbose($"[创教] {actor.getName()} 无亚种，跳过"); return; }
