@@ -1,6 +1,6 @@
 ﻿# gc.ps1 - 基因修炼 开发控制台（唯一入口）
 # 用法：
-#   powershell -ExecutionPolicy Bypass -File GeneCultivation\tools\gc.ps1            # 交互菜单
+#   powershell -ExecutionPolicy Bypass -File GeneCultivation\tools\gc.ps1
 #   powershell -ExecutionPolicy Bypass -File GeneCultivation\tools\gc.ps1 -Action build|sync|pack|status|logs|push|launch|all
 param(
     [ValidateSet('menu','build','sync','pack','status','logs','push','launch','all')]
@@ -14,6 +14,63 @@ $repo = Split-Path $modDir -Parent
 $csproj = Join-Path $modDir 'GeneCultivation.csproj'
 $modJson = Join-Path $modDir 'mod.json'
 
+# ---------- 输出工具 ----------
+$script:BoxWidth = 64
+
+function Write-Rule([string]$ch = '─') {
+    Write-Host ($ch * $script:BoxWidth) -ForegroundColor DarkGray
+}
+
+function Write-Title([string]$text) {
+    Write-Host ''
+    Write-Host ('┌' + ('─' * ($script:BoxWidth - 2)) + '┐') -ForegroundColor DarkCyan
+    Write-Host ('│ ' + $text + ' │') -ForegroundColor Cyan
+    Write-Host ('└' + ('─' * ($script:BoxWidth - 2)) + '┘') -ForegroundColor DarkCyan
+}
+
+function Write-Section([string]$text) {
+    Write-Host ''
+    Write-Host ('▌ ' + $text) -ForegroundColor Cyan
+    Write-Rule
+}
+
+function Write-Ok([string]$text)   { Write-Host ('  ✔ ' + $text) -ForegroundColor Green }
+function Write-Warn([string]$text) { Write-Host ('  ! ' + $text) -ForegroundColor Yellow }
+function Write-Err([string]$text)  { Write-Host ('  ✘ ' + $text) -ForegroundColor Red }
+function Write-Info([string]$text) { Write-Host ('  · ' + $text) -ForegroundColor Gray }
+
+# 中文按 2 格宽计算，保证列对齐
+function Format-Pad([string]$text, [int]$width) {
+    if ($null -eq $text) { $text = '' }
+    $w = 0
+    foreach ($ch in $text.ToCharArray()) {
+        $code = [int]$ch
+        if (($code -ge 0x1100 -and $code -le 0x115F) -or ($code -ge 0x2E80 -and $code -le 0xA4CF) -or
+            ($code -ge 0xAC00 -and $code -le 0xD7A3) -or ($code -ge 0xF900 -and $code -le 0xFAFF) -or
+            ($code -ge 0xFE30 -and $code -le 0xFE4F) -or ($code -ge 0xFF00 -and $code -le 0xFF60) -or
+            ($code -ge 0xFFE0 -and $code -le 0xFFE6)) { $w += 2 } else { $w += 1 }
+    }
+    if ($w -ge $width) { return $text }
+    return $text + (' ' * ($width - $w))
+}
+
+function Write-KV([string]$k, [string]$v, [ConsoleColor]$vc = 'White') {
+    Write-Host ('  ' + (Format-Pad $k 12) + ': ') -ForegroundColor DarkGray -NoNewline
+    Write-Host $v -ForegroundColor $vc
+}
+
+function Format-Size([long]$bytes) {
+    if ($bytes -ge 1MB) { return ('{0:N1} MB' -f ($bytes / 1MB)) }
+    if ($bytes -ge 1KB) { return ('{0:N0} KB' -f ($bytes / 1KB)) }
+    return ($bytes.ToString() + ' B')
+}
+
+function Shorten-Path([string]$path, [int]$keep = 44) {
+    if ([string]::IsNullOrEmpty($path)) { return '' }
+    if ($path.Length -le $keep) { return $path }
+    return ('…' + $path.Substring($path.Length - $keep + 1))
+}
+
 function Get-Version {
     try {
         $raw = Get-Content $modJson -Raw
@@ -25,161 +82,210 @@ function Get-Version {
 
 function Get-Targets {
     return @(
-        (Join-Path $env:USERPROFILE 'AppData\LocalLow\mkarpenko\WorldBox\workshop_upload_mod\GENECULTIVATION'),
-        'C:/Users/<user>\AppData\Local\OWL_worldboxGameLuncher\gameversion\worldbox-4382996bde78\mods\GeneCultivation',
-        'E:/<steam>\STEAM\steamapps\common\worldbox\mods\基因修炼（Gene Cultivation）'
+        @{ Name = 'LocalLow（实际编译）'; Path = (Join-Path $env:USERPROFILE 'AppData\LocalLow\mkarpenko\WorldBox\workshop_upload_mod\GENECULTIVATION') },
+        @{ Name = 'OWL 启动器';           Path = 'C:/Users/<user>\AppData\Local\OWL_worldboxGameLuncher\gameversion\worldbox-4382996bde78\mods\GeneCultivation' },
+        @{ Name = 'Steam 旧路径';         Path = 'E:/<steam>\STEAM\steamapps\common\worldbox\mods\基因修炼（Gene Cultivation）' }
     )
 }
 
+function Get-GitSummary {
+    $changed = @(& git -C $modDir status --short 2>$null)
+    $last = (& git -C $modDir log -1 --pretty=format:'%h %s' 2>$null)
+    return @{ Changed = $changed; LastCommit = $last; Dirty = ($changed.Count -gt 0) }
+}
+
+# ---------- 动作 ----------
 function Invoke-Build {
-    Write-Host '[编译] dotnet build ...' -ForegroundColor Cyan
+    Write-Section '编译'
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
     $out = & dotnet build $csproj -c Debug 2>&1
+    $sw.Stop()
     $errs = @($out | Select-String -Pattern 'error CS')
+    $warns = @($out | Select-String -Pattern 'warning CS')
     if ($errs.Count -gt 0) {
-        Write-Host ('[编译] 失败：' + $errs.Count + ' 个错误') -ForegroundColor Red
-        $errs | Select-Object -First 8 | ForEach-Object { Write-Host ('  ' + $_.Line) -ForegroundColor Red }
+        Write-Err ('编译失败：' + $errs.Count + ' 个错误（' + $sw.ElapsedMilliseconds + ' ms）')
+        $errs | Select-Object -First 8 | ForEach-Object { Write-Host ('    ' + $_.Line) -ForegroundColor Red }
         return $false
     }
-    Write-Host '[编译] 成功（0 错误）' -ForegroundColor Green
+    Write-Ok ('编译通过：0 错误 / ' + $warns.Count + ' 警告（' + $sw.ElapsedMilliseconds + ' ms）')
     return $true
 }
 
 function Invoke-Sync {
+    Write-Section '同步到游戏源码目录'
     $script = Join-Path $toolsDir 'sync_game.ps1'
-    if (-not (Test-Path $script)) { Write-Host '[同步] 缺少 sync_game.ps1' -ForegroundColor Red; return $false }
-    & powershell -NoProfile -ExecutionPolicy Bypass -File $script
+    if (-not (Test-Path $script)) { Write-Err '缺少 tools\sync_game.ps1'; return $false }
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $script | Out-Null
+    $sw.Stop()
+
     $ver = Get-Version
-    $ok = $true
+    $okCount = 0; $badCount = 0
     foreach ($t in Get-Targets) {
-        if (-not (Test-Path -LiteralPath $t)) { continue }
-        $raw = Get-Content (Join-Path $t 'mod.json') -Raw -ErrorAction SilentlyContinue
+        if (-not (Test-Path -LiteralPath $t.Path)) { Write-Info ((Format-Pad $t.Name 20) + ' 不存在，跳过'); continue }
+        $raw = Get-Content (Join-Path $t.Path 'mod.json') -Raw -ErrorAction SilentlyContinue
         $m = [regex]::Match([string]$raw, '"version"\s*:\s*"([^"]+)"')
         $tv = if ($m.Success) { $m.Groups[1].Value } else { '?' }
-        $stale = @(Get-ChildItem $t -Recurse -Filter 'UnitAvatarBoostPanel.cs' -ErrorAction SilentlyContinue).Count
-        $state = if ($tv -eq $ver -and $stale -eq 0) { '正常' } else { '需检查' }
-        if ($state -ne '正常') { $ok = $false }
-        Write-Host ("[同步] {0}  版本={1} 旧文件残留={2}  {3}" -f $state, $tv, $stale, $t) -ForegroundColor $(if ($state -eq '正常') { 'Green' } else { 'Yellow' })
+        $stale = @(Get-ChildItem $t.Path -Recurse -Filter 'UnitAvatarBoostPanel.cs' -ErrorAction SilentlyContinue).Count
+        $good = ($tv -eq $ver) -and ($stale -eq 0)
+        if ($good) { Write-Ok ((Format-Pad $t.Name 20) + ' 版本=' + $tv + '  残留=0'); $okCount++ }
+        else { Write-Warn ((Format-Pad $t.Name 20) + ' 版本=' + $tv + '  残留=' + $stale + '（需检查）'); $badCount++ }
     }
-    return $ok
+    Write-Rule
+    Write-Info ('同步完成：' + $okCount + ' 个一致 / ' + $badCount + ' 个需检查（' + $sw.ElapsedMilliseconds + ' ms）')
+    return ($badCount -eq 0)
 }
 
 function Invoke-Pack {
+    Write-Section '打包发布 zip'
     $script = Join-Path $toolsDir 'pack.ps1'
-    if (-not (Test-Path $script)) { Write-Host '[打包] 缺少 pack.ps1' -ForegroundColor Red; return $false }
-    & powershell -NoProfile -ExecutionPolicy Bypass -File $script
+    if (-not (Test-Path $script)) { Write-Err '缺少 tools\pack.ps1'; return $false }
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $script | Out-Null
+    $sw.Stop()
+
     $ver = Get-Version
-    $dirs = @(
-        'E:/<steam>\STEAM\steamapps\common\世界盒子mod\基因修炼压缩包',
-        (Join-Path $modDir 'dist')
-    )
+    $dirs = @('E:/<steam>\STEAM\steamapps\common\世界盒子mod\基因修炼压缩包', (Join-Path $modDir 'dist'))
     foreach ($dir in $dirs) {
         if (-not (Test-Path -LiteralPath $dir)) { continue }
         $zip = Get-ChildItem $dir -Filter ('GeneCultivation_v' + $ver + '.zip') -ErrorAction SilentlyContinue | Select-Object -First 1
         if ($zip) {
-            Write-Host ('[打包] 成功 -> ' + $zip.FullName) -ForegroundColor Green
+            $count = 0
+            try {
+                Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction SilentlyContinue
+                $z = [System.IO.Compression.ZipFile]::OpenRead($zip.FullName)
+                $count = $z.Entries.Count
+                $z.Dispose()
+            } catch { }
+            Write-Ok ('生成：' + $zip.Name)
+            Write-KV '大小' (Format-Size $zip.Length)
+            Write-KV '文件数' ($count.ToString())
+            Write-KV '位置' (Shorten-Path $zip.DirectoryName 52) 'DarkGray'
+            Write-Info ('耗时 ' + $sw.ElapsedMilliseconds + ' ms')
             return $true
         }
     }
-    Write-Host '[打包] 未找到生成的 zip' -ForegroundColor Red
+    Write-Err '未找到生成的 zip'
     return $false
 }
 
 function Show-Status {
-    Write-Host ('版本   : ' + (Get-Version))
-    Write-Host ('仓库   : ' + $repo)
-    Write-Host ('模组   : ' + $modDir)
-    Push-Location $modDir
-    try {
-        $changes = @(& git status --short 2>$null)
-        Write-Host ('改动   : ' + $changes.Count + ' 个文件') -ForegroundColor $(if ($changes.Count -eq 0) { 'Green' } else { 'Yellow' })
-        if ($changes.Count -gt 0) { $changes | Select-Object -First 12 | ForEach-Object { Write-Host ('  ' + $_) } }
-        & git log --oneline -3 2>$null | ForEach-Object { Write-Host ('  ' + $_) }
-    } finally { Pop-Location }
+    Write-Section '状态总览'
+    Write-KV '版本' (Get-Version) 'Green'
+    Write-KV '仓库' (Shorten-Path $repo 50) 'DarkGray'
+    Write-KV '模组' (Shorten-Path $modDir 50) 'DarkGray'
+
+    $g = Get-GitSummary
+    if ($g.Dirty) { Write-KV '改动' ($g.Changed.Count.ToString() + ' 个文件') 'Yellow' }
+    else { Write-KV '改动' '无（工作区干净）' 'Green' }
+    if ($g.LastCommit) { Write-KV '最新提交' $g.LastCommit 'DarkGray' }
+    if ($g.Dirty) {
+        Write-Rule
+        $g.Changed | Select-Object -First 10 | ForEach-Object { Write-Host ('    ' + $_) -ForegroundColor Yellow }
+        if ($g.Changed.Count -gt 10) { Write-Info ('… 还有 ' + ($g.Changed.Count - 10) + ' 个') }
+    }
+
+    Write-Rule
+    $ver = Get-Version
     foreach ($t in Get-Targets) {
-        if (-not (Test-Path -LiteralPath $t)) { Write-Host ('同步目标: 不存在 ' + $t) -ForegroundColor DarkGray; continue }
-        Write-Host ('同步目标: ' + $t)
+        if (-not (Test-Path -LiteralPath $t.Path)) { Write-Info ((Format-Pad $t.Name 20) + ' 不存在'); continue }
+        $raw = Get-Content (Join-Path $t.Path 'mod.json') -Raw -ErrorAction SilentlyContinue
+        $m = [regex]::Match([string]$raw, '"version"\s*:\s*"([^"]+)"')
+        $tv = if ($m.Success) { $m.Groups[1].Value } else { '?' }
+        $color = if ($tv -eq $ver) { 'Green' } else { 'Yellow' }
+        Write-Host ('  ' + (Format-Pad $t.Name 20) + ' : ') -ForegroundColor DarkGray -NoNewline
+        Write-Host $tv -ForegroundColor $color
     }
 }
 
 function Show-Logs {
+    Write-Section '日志'
     $world = Join-Path $env:USERPROFILE 'AppData\LocalLow\mkarpenko\WorldBox'
     $player = Join-Path $world 'Player.log'
     if (Test-Path $player) {
-        Write-Host ('--- Player.log 末尾（' + (Get-Item $player).LastWriteTime + '）---') -ForegroundColor Cyan
-        Get-Content $player -Tail 15 | ForEach-Object { Write-Host ('  ' + $_) }
+        Write-Host ('  ▸ Player.log 末尾 15 行（' + (Get-Item $player).LastWriteTime.ToString('MM-dd HH:mm:ss') + '）') -ForegroundColor Cyan
+        Get-Content $player -Tail 15 | ForEach-Object {
+            $color = if ($_ -match 'Exception|Error|error') { 'Red' } elseif ($_ -match 'warning|Warning') { 'Yellow' } else { 'Gray' }
+            Write-Host ('    ' + $_) -ForegroundColor $color
+        }
     }
     $latest = Get-ChildItem (Join-Path $world 'logs') -Filter 'error_*.log' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if ($latest) {
-        Write-Host ('--- ' + $latest.Name + ' ---') -ForegroundColor Cyan
-        Get-Content $latest.FullName -TotalCount 30 | ForEach-Object { Write-Host ('  ' + $_) }
-    }
+        Write-Host ('  ▸ ' + $latest.Name + ' 前 20 行') -ForegroundColor Cyan
+        Get-Content $latest.FullName -TotalCount 20 | ForEach-Object { Write-Host ('    ' + $_) -ForegroundColor Gray }
+    } else { Write-Info '没有 error_*.log' }
     $boot = Join-Path $world 'GeneCultivation\boot_trace.txt'
     if (Test-Path $boot) {
-        Write-Host '--- boot_trace.txt 末尾 ---' -ForegroundColor Cyan
-        Get-Content $boot -Tail 8 | ForEach-Object { Write-Host ('  ' + $_) }
+        Write-Host '  ▸ boot_trace.txt 末尾 8 行' -ForegroundColor Cyan
+        Get-Content $boot -Tail 8 | ForEach-Object { Write-Host ('    ' + $_) -ForegroundColor Gray }
     }
 }
 
 function Invoke-Push {
+    Write-Section '提交并推送'
     Push-Location $modDir
     try {
-        $changes = @(& git status --short 2>$null)
-        if ($changes.Count -gt 0) {
-            Write-Host '将提交以下文件：' -ForegroundColor Yellow
-            $changes | ForEach-Object { Write-Host ('  ' + $_) }
-            $msg = Read-Host '提交说明（留空=取消）'
-            if ([string]::IsNullOrWhiteSpace($msg)) { Write-Host '[提交] 已取消'; return $false }
-            & git add -A
-            & git commit -m $msg
+        $changed = @(& git status --short 2>$null)
+        if ($changed.Count -eq 0) {
+            Write-Info '没有改动，仅推送已有提交'
+            & git push origin main | Out-Null
+            Write-Ok '推送完成'
+            return $true
         }
-        & git pull --rebase
-        & git push origin main
-        Write-Host '[提交] 完成' -ForegroundColor Green
+        Write-Info ('待提交 ' + $changed.Count + ' 个文件：')
+        $i = 0
+        foreach ($c in $changed) { $i++; Write-Host ('    ' + $i.ToString().PadLeft(2) + '. ' + $c) -ForegroundColor Yellow }
+        $msg = Read-Host '  提交说明（留空=取消）'
+        if ([string]::IsNullOrWhiteSpace($msg)) { Write-Info '已取消'; return $false }
+        & git add -A
+        & git commit -m $msg | Out-Null
+        Write-Ok '已提交'
+        & git pull --rebase | Out-Null
+        & git push origin main | Out-Null
+        Write-Ok ('已推送：' + $msg)
         return $true
     } finally { Pop-Location }
 }
 
 function Invoke-Launch {
+    Write-Section '启动游戏'
     $candidates = @(
         'E:/<steam>\STEAM\steamapps\common\WorldBox\worldbox.exe',
         'C:/Users/<user>\AppData\Local\OWL_worldboxGameLuncher\gameversion\worldbox-4382996bde78\worldbox.exe'
     )
     foreach ($exe in $candidates) {
         if (Test-Path $exe) {
-            Write-Host ('[启动] ' + $exe) -ForegroundColor Green
+            Write-Ok ('启动：' + (Shorten-Path $exe 52))
             Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe -Parent)
             return $true
         }
     }
-    Write-Host '[启动] 未找到 worldbox.exe' -ForegroundColor Red
+    Write-Err '未找到 worldbox.exe'
     return $false
 }
 
 function Show-Menu {
     while ($true) {
+        $ver = Get-Version
+        $g = Get-GitSummary
+        $flag = if ($g.Dirty) { ' ● 有未提交改动' } else { ' ○ 干净' }
+        Write-Title ('基因修炼 开发控制台   v' + $ver + $flag)
+        Write-Host '   [1] 编译 + 同步        [5] 查看日志'
+        Write-Host '   [2] 只同步             [6] 提交并推送'
+        Write-Host '   [3] 打包 zip           [7] 启动游戏'
+        Write-Host '   [4] 查看状态           [0] 退出'
         Write-Host ''
-        Write-Host '==============================' -ForegroundColor Cyan
-        Write-Host ('  基因修炼 开发控制台   v' + (Get-Version)) -ForegroundColor Cyan
-        Write-Host '==============================' -ForegroundColor Cyan
-        Write-Host '  [1] 编译 + 同步（编译通过才同步到游戏）'
-        Write-Host '  [2] 只同步到游戏源码目录'
-        Write-Host '  [3] 打包发布 zip'
-        Write-Host '  [4] 查看状态（版本/改动/同步目标）'
-        Write-Host '  [5] 查看日志（Player.log / error / boot_trace）'
-        Write-Host '  [6] 提交并推送'
-        Write-Host '  [7] 启动游戏'
-        Write-Host '  [0] 退出'
-        $c = (Read-Host '请选择').Trim()
+        $c = (Read-Host '  请选择').Trim()
         switch -Regex ($c) {
-            '^1|编译' { if (Invoke-Build) { Invoke-Sync | Out-Null } }
-            '^2|同步' { Invoke-Sync | Out-Null }
-            '^3|打包' { Invoke-Pack | Out-Null }
-            '^4|状态' { Show-Status }
-            '^5|日志' { Show-Logs }
-            '^6|提交|推送' { Invoke-Push | Out-Null }
-            '^7|启动' { Invoke-Launch | Out-Null }
-            '^0|退出|q' { return }
-            default { Write-Host '未知选项' -ForegroundColor Yellow }
+            '^1|编译'       { if (Invoke-Build) { Invoke-Sync | Out-Null } }
+            '^2|同步'       { Invoke-Sync | Out-Null }
+            '^3|打包'       { Invoke-Pack | Out-Null }
+            '^4|状态'       { Show-Status }
+            '^5|日志'       { Show-Logs }
+            '^6|提交|推送'  { Invoke-Push | Out-Null }
+            '^7|启动'       { Invoke-Launch | Out-Null }
+            '^0|退出|q|Q'   { Write-Info '再见'; return }
+            default         { Write-Warn '未知选项' }
         }
     }
 }
