@@ -62,92 +62,23 @@ namespace Code.Realm
         }
 
         // ============================================================
-        //  先驱者记录系统：每个境界第一个突破的人（全图唯一）
+        //  先驱者记录（v0.47.19：状态与逻辑迁到 PioneerRegistry，此处保留公开签名作为门面）
         // ============================================================
-        private static readonly Dictionary<int, string> _pioneers = new Dictionary<int, string>();
-        private static string _pioneerWorldName = null;  // 记录当前加载的世界名称，用于检测新世界创建
-        private static bool _loadedFromSave = false;     // 刚通过PioneerSavePatcher从存档恢复先驱数据
+        public static void ClearPioneersInternal() { PioneerRegistry.Clear(); }
+        public static void MarkLoadedFromSave() { PioneerRegistry.MarkLoadedFromSave(); }
+        public static void SetPioneerInternal(int tier, string name) { PioneerRegistry.Set(tier, name); }
+        public static Dictionary<int, string> GetAllPioneersInternal() { return PioneerRegistry.GetAll(); }
+        public static void ResetPioneers() { PioneerRegistry.Reset(); }
 
-        // ============================================================
-        //  存档内存储内部方法（供PioneerSavePatcher调用）
-        // ============================================================
-
-        /// <summary>清除所有先驱者数据（内部方法）</summary>
-        public static void ClearPioneersInternal()
-        {
-            _pioneers.Clear();
-            // 世界未加载完成时不更新世界名标记（loadWorld是异步流程，Postfix阶段World.world可能仍为null，
-            // 此时置null会导致读档后CheckAndRecordPioneer误判"新世界"而清空刚恢复的先驱记录）
-            if (World.world != null) _pioneerWorldName = World.world.name;
-        }
-
-        /// <summary>标记刚从存档恢复先驱数据：读档后首次记录时只对齐世界名，不触发新世界重置</summary>
-        public static void MarkLoadedFromSave()
-        {
-            _loadedFromSave = true;
-        }
-
-        /// <summary>设置先驱者（内部方法，不触发通知）</summary>
-        public static void SetPioneerInternal(int tier, string name)
-        {
-            _pioneers[tier] = name;
-        }
-
-        /// <summary>获取所有先驱者数据（内部方法）</summary>
-        public static Dictionary<int, string> GetAllPioneersInternal()
-        {
-            return new Dictionary<int, string>(_pioneers);
-        }
-
-        /// <summary>重置先驱记录（新世界/读档时调用）</summary>
-        public static void ResetPioneers()
-        {
-            if (_loadedFromSave)
-            {
-                // 刚通过PioneerSavePatcher从存档恢复：不清空，只消费标记并对齐世界名
-                // （否则读档后OnWorldLoaded会把恢复的先驱记录冲掉，导致首位被重新记录）
-                _loadedFromSave = false;
-                if (World.world != null) _pioneerWorldName = World.world.name;
-                return;
-            }
-            _pioneers.Clear();
-            if (World.world != null) _pioneerWorldName = World.world.name;
-        }
-
-        /// <summary>检查是否是先驱并记录，返回true表示是先驱</summary>
         /// <summary>v0.40.6：虫族突破用紫色（WorldTip 的颜色参数 / 世界日志 color_special_1）</summary>
         private static string ZergColor(Actor actor)
         {
             try { return Code.Compat.ZergCompat.IsZerg(actor) ? "#b388ff" : null; }
             catch (System.Exception) { return null; }
         }
-        private static bool CheckAndRecordPioneer(Actor actor, int tier)
-        {
-            // 检查当前世界名称是否变化（新世界创建时自动重置先驱记录）
-            string currentWorldName = World.world != null ? World.world.name : null;
 
-            if (_loadedFromSave)
-            {
-                // 刚从存档恢复：只对齐世界名，绝不能重置（否则读档后首位会被重新记录）
-                _pioneerWorldName = currentWorldName;
-                _loadedFromSave = false;
-            }
-            else if (currentWorldName != null && _pioneerWorldName != null && currentWorldName != _pioneerWorldName)
-            {
-                // 两个有效世界名不同：确为新世界，重置先驱记录
-                _pioneers.Clear();
-                _pioneerWorldName = currentWorldName;
-            }
-            else if (currentWorldName != null && _pioneerWorldName == null)
-            {
-                // 世界已加载但标记为空（冷启动首次记录）：对齐标记，不重置
-                _pioneerWorldName = currentWorldName;
-            }
-
-            if (_pioneers.ContainsKey(tier)) return false;
-            _pioneers[tier] = actor.getName();
-            return true;
-        }
+        /// <summary>是否是先驱并记录（门面 → PioneerRegistry.TryRecord）</summary>
+        private static bool CheckAndRecordPioneer(Actor actor, int tier) { return PioneerRegistry.TryRecord(actor, tier); }
 
         /// <summary>重置先驱记录（新世界/读档时调用）</summary>
 
