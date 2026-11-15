@@ -1077,6 +1077,7 @@ namespace Code.Combat.Fx
         }
 
         internal static readonly Dictionary<Actor, DashState> _dashes = new Dictionary<Actor, DashState>();
+        private static readonly List<Actor> _dashDeadBuf = new List<Actor>(8);   // v0.47.32：复用，避免每帧 new
 
         internal static void ActorDash(Actor a, Vector2 dir, float dist, float dur = 0.18f)
         {
@@ -1116,6 +1117,7 @@ namespace Code.Combat.Fx
                 if (s.Timer <= 0f) dead.Add(kv.Key);
             }
             foreach (var k in dead) _dashes.Remove(k);
+            _dashDeadBuf.Clear();
         }
 
         // ---------------------------------------------------------- 驱动 --

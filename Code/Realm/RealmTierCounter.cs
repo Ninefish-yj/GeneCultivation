@@ -21,7 +21,6 @@ namespace Code.Realm
         private const float TIER_CACHE_REBUILD_INTERVAL = 0.5f;
 
         private static readonly Dictionary<int, int> _tierCountCache = new Dictionary<int, int>();
-        private static readonly Dictionary<int, List<Actor>> _tierActorsCache = new Dictionary<int, List<Actor>>();   // v0.39.47
         private static bool _tierCacheDirty = true; // 标记缓存是否需要重建
         private static float _lastTierCacheRebuild;                        // v0.39.47 上次重建时间
 
@@ -55,7 +54,8 @@ namespace Code.Realm
             {
                 _tierCountCache.Clear();
                 // v0.39.47：同时缓存每阶的存活单位列表，避免"名额已满"时每次突破都扫全图找挑战者
-                _tierActorsCache.Clear();
+                // v0.47.32：复用已有 List（原来每 0.5s 重建一次 = 13 个 List 的分配churn）
+                foreach (var kv0 in ActorsCache) kv0.Value.Clear();
                 
                 foreach (var actor in World.world.units)
                 {
@@ -70,10 +70,10 @@ namespace Code.Realm
                                 _tierCountCache[tier] = 1;
 
                             List<Actor> list;
-                            if (!_tierActorsCache.TryGetValue(tier, out list) || list == null)
+                            if (!ActorsCache.TryGetValue(tier, out list) || list == null)
                             {
                                 list = new List<Actor>();
-                                _tierActorsCache[tier] = list;
+                                ActorsCache[tier] = list;
                             }
                             list.Add(actor);
                         }
