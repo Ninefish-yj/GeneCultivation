@@ -67,8 +67,8 @@ namespace Code.Combat.Fx
                 float elapsed = _lastTickReal < 0f ? 0f : Mathf.Max(0f, nowReal - _lastTickReal);
                 _lastTickReal = nowReal;
 
-                CombatFxHitStop.Tick();
-                CombatFxCinema.Tick();
+                try { CombatFxHitStop.Tick(); } catch (System.Exception e) { Code.Core.Safe.Report("FxHitStop", e); }
+                try { CombatFxCinema.Tick(); } catch (System.Exception e) { Code.Core.Safe.Report("FxCinema", e); }
                 // 模拟时间步：击停/冻结/暂停时为 0（普通粒子冻结；Cine 粒子用 Cinema.Dt 继续）
                 float dt = Skipped || World.world == null || World.world.isPaused()
                     ? 0f
@@ -121,10 +121,10 @@ namespace Code.Combat.Fx
                         }
                         finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxAura, auraT0); }
 
-                        Code.Combat.Moves.CombatMovePose.Tick(dt);      // v0.21.5 招式动作姿态衰减
-                        Code.Combat.Moves.CombatImpactPose.Tick(dt);    // v0.21.11 受击反应姿态衰减
-                        Code.Realm.Prototype.SummonEngine.Tick(dt);   // v0.18.99 召唤物生命周期（与演出同节奏）
-                        Code.Combat.Moves.CombatMoveDirector.Tick(dt);  // v0.21.0 招式冷却
+                        try { Code.Combat.Moves.CombatMovePose.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("MovePose", e); }      // v0.21.5 招式动作姿态衰减
+                        try { Code.Combat.Moves.CombatImpactPose.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("ImpactPose", e); }    // v0.21.11 受击反应姿态衰减
+                        try { Code.Realm.Prototype.SummonEngine.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("SummonEngine", e); }   // v0.18.99 召唤物生命周期（与演出同节奏）
+                        try { Code.Combat.Moves.CombatMoveDirector.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("MoveDirector", e); }  // v0.21.0 招式冷却
                         long brainT0 = Code.Core.PerfMeter.Begin();
                         try { Code.Combat.AI.CombatBrain.Tick(dt); }    // v0.21.0 战斗AI决策（节流）
                         catch (System.Exception e) { Code.Core.Safe.Report("CombatBrain", e); }

@@ -73,8 +73,20 @@ namespace Code.Core
             if (_nextLogAt.TryGetValue(pTag, out float next) && now < next) return;
             _nextLogAt[pTag] = now + pInterval;
 
-            // 首次报完整消息，之后报"累计次数 + 消息"
-            DSDebug.Warning($"[安全边界] {pTag} 第{n + 1}次: {e?.GetType().Name}: {e?.Message}");
+            // 首次报完整消息，之后报"累计次数 + 消息"；附异常首行堆栈（定位到方法）
+            string where = "";
+            try
+            {
+                string st = e?.StackTrace;
+                if (!string.IsNullOrEmpty(st))
+                {
+                    int nl = st.IndexOf('\n');
+                    where = " @" + (nl > 0 ? st.Substring(0, nl) : st).Trim();
+                    if (where.Length > 180) where = where.Substring(0, 180);
+                }
+            }
+            catch (Exception) { }
+            DSDebug.Warning($"[安全边界] {pTag} 第{n + 1}次: {e?.GetType().Name}: {e?.Message}{where}");
         }
 
         /// <summary>某标签的累计异常次数</summary>
