@@ -46,7 +46,7 @@ function Invoke-Build {
 }
 
 function Invoke-Sync {
-    $script = Join-Path $modDir 'sync_game.ps1'
+    $script = Join-Path $toolsDir 'sync_game.ps1'
     if (-not (Test-Path $script)) { Write-Host '[sync] sync_game.ps1 missing' -ForegroundColor Red; return $false }
     & powershell -NoProfile -ExecutionPolicy Bypass -File $script
     $ver = Get-Version
@@ -65,7 +65,7 @@ function Invoke-Sync {
 }
 
 function Invoke-Pack {
-    $script = Join-Path $modDir 'pack.ps1'
+    $script = Join-Path $toolsDir 'pack.ps1'
     if (-not (Test-Path $script)) { Write-Host '[pack] pack.ps1 missing' -ForegroundColor Red; return $false }
     & powershell -NoProfile -ExecutionPolicy Bypass -File $script
     $ver = Get-Version

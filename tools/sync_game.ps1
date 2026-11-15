@@ -4,8 +4,8 @@
 # 用法: powershell -ExecutionPolicy Bypass -File GeneCultivation\sync_game.ps1
 $ErrorActionPreference = 'Stop'
 
-$repo = Split-Path $PSScriptRoot -Parent
-$src = Join-Path $repo 'GeneCultivation'
+$modDir = Split-Path $PSScriptRoot -Parent   # tools/ 的父目录就是模组目录
+$src = $modDir
 
 $excludeDirs = @('.git', 'bin', 'obj', 'dist', '.devcontainer', 'refs', 'tools')
 $excludeFiles = @(

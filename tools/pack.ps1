@@ -2,7 +2,7 @@
 # usage: powershell -ExecutionPolicy Bypass -File GeneCultivation\pack.ps1
 $ErrorActionPreference = 'Stop'
 
-$root = Split-Path $PSScriptRoot -Parent
+$root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent   # tools/ -> mod -> repo
 $src = Join-Path $root 'GeneCultivation'
 $modJson = Join-Path $src 'mod.json'
 $ver = '0.0.0'
