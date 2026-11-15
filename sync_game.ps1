@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
 $src = Join-Path $repo 'GeneCultivation'
 
-$excludeDirs = @('.git', 'bin', 'obj', 'dist', '.devcontainer', 'refs')
+$excludeDirs = @('.git', 'bin', 'obj', 'dist', '.devcontainer', 'refs', 'tools')
 $excludeFiles = @(
     '*.py', '*.log', '*.pdb', '*.md',
     'remaining.txt', 'untranslated.csv', '_translation_gaps.txt',

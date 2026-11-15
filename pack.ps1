@@ -1,4 +1,4 @@
-# pack.ps1 - build a clean distribution zip (ASCII only, PS5.1 compatible)
+﻿# pack.ps1 - build a clean distribution zip (ASCII only, PS5.1 compatible)
 # usage: powershell -ExecutionPolicy Bypass -File GeneCultivation\pack.ps1
 $ErrorActionPreference = 'Stop'
 
@@ -37,9 +37,9 @@ foreach ($f in (Get-ChildItem $pkgDir -Recurse -File)) {
 }
 
 $zip = Join-Path $outDir ('GeneCultivation_v' + $ver + '.zip')
-if (Test-Path $zip) { Remove-Item $zip -Force }
+if ([System.IO.File]::Exists($zip)) { [System.IO.File]::Delete($zip) }
 Compress-Archive -Path (Join-Path $stage 'GeneCultivation') -DestinationPath $zip -CompressionLevel Optimal
-Remove-Item $stage -Recurse -Force
+if ([System.IO.Directory]::Exists($stage)) { [System.IO.Directory]::Delete($stage, $true) }
 
 $count = @(Get-ChildItem $outDir -Filter '*.zip').Count
 Write-Host ('[pack] version ' + $ver + ' -> ' + $zip)
