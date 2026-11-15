@@ -181,60 +181,9 @@ namespace Code.Realm
         }
 
         // ============================================================
-        // 纪元主宰全局效果（由纪元主宰的主要基因染色体决定）
-        //  不同染色体的主宰有不同的纪元加成
+        // 纪元效果（v0.47.20：数据表与缓存迁到 EraEffects，此处保留公开签名作为门面）
         // ============================================================
-
-        /// <summary>纪元效果数据</summary>
-        public class EraEffect
-        {
-            public string Name;
-            public string Description;
-            public float CultivationBonus;
-            public float EnergyGainBonus;
-            public float BreakthroughBonus;
-            public float CombatBonus;
-            public float LifeRegenBonus;
-            public float ElementUnlockBonus;
-        }
-
-        /// <summary>根据主要基因染色体获取纪元效果（v0.47.14：按组缓存，不再每次 new ——
-        /// SettleAnnualQi 里每单位每年都要问一次，原来单次结算就是上千个 EraEffect 对象 + 两千次本地化查表）</summary>
-        private static EraEffect[] _eraEffectCache;
-        private static string _eraEffectLang;
-
-        public static EraEffect GetEraEffect(int elementGroup)
-        {
-            string lang = UILocalization.CurrentLanguage;
-            if (_eraEffectCache == null || _eraEffectLang != lang)
-            {
-                _eraEffectCache = new EraEffect[9];
-                _eraEffectLang = lang;
-            }
-            int g = elementGroup;
-            if (g < 0 || g > 7) g = 8;   // 8 = 混沌/默认
-            EraEffect cached = _eraEffectCache[g];
-            if (cached != null) return cached;
-            cached = CreateEraEffect(g);
-            _eraEffectCache[g] = cached;
-            return cached;
-        }
-
-        private static EraEffect CreateEraEffect(int elementGroup)
-        {
-            switch (elementGroup)
-            {
-                case 0: return new EraEffect { Name=UILocalization.Get("era_matter"), Description=UILocalization.Get("era_matter_desc"), CultivationBonus=0.05f, EnergyGainBonus=0.05f, BreakthroughBonus=0.03f, CombatBonus=0.10f, LifeRegenBonus=0.15f, ElementUnlockBonus=0.02f };
-                case 1: return new EraEffect { Name=UILocalization.Get("era_life"), Description=UILocalization.Get("era_life_desc"), CultivationBonus=0.10f, EnergyGainBonus=0.05f, BreakthroughBonus=0.05f, CombatBonus=0.05f, LifeRegenBonus=0.25f, ElementUnlockBonus=0.05f };
-                case 2: return new EraEffect { Name=UILocalization.Get("era_energy"), Description=UILocalization.Get("era_energy_desc"), CultivationBonus=0.05f, EnergyGainBonus=0.20f, BreakthroughBonus=0.03f, CombatBonus=0.15f, LifeRegenBonus=0.05f, ElementUnlockBonus=0.03f };
-                case 3: return new EraEffect { Name=UILocalization.Get("era_force"), Description=UILocalization.Get("era_force_desc"), CultivationBonus=0.05f, EnergyGainBonus=0.05f, BreakthroughBonus=0.03f, CombatBonus=0.12f, LifeRegenBonus=0.05f, ElementUnlockBonus=0.02f };
-                case 4: return new EraEffect { Name=UILocalization.Get("era_spacetime"), Description=UILocalization.Get("era_spacetime_desc"), CultivationBonus=0.15f, EnergyGainBonus=0.10f, BreakthroughBonus=0.10f, CombatBonus=0.05f, LifeRegenBonus=0.05f, ElementUnlockBonus=0.05f };
-                case 5: return new EraEffect { Name=UILocalization.Get("era_spirit"), Description=UILocalization.Get("era_spirit_desc"), CultivationBonus=0.20f, EnergyGainBonus=0.05f, BreakthroughBonus=0.08f, CombatBonus=0.08f, LifeRegenBonus=0.05f, ElementUnlockBonus=0.08f };
-                case 6: return new EraEffect { Name=UILocalization.Get("era_info"), Description=UILocalization.Get("era_info_desc"), CultivationBonus=0.10f, EnergyGainBonus=0.05f, BreakthroughBonus=0.05f, CombatBonus=0.05f, LifeRegenBonus=0.05f, ElementUnlockBonus=0.15f };
-                case 7: return new EraEffect { Name=UILocalization.Get("era_concept"), Description=UILocalization.Get("era_concept_desc"), CultivationBonus=0.10f, EnergyGainBonus=0.10f, BreakthroughBonus=0.08f, CombatBonus=0.20f, LifeRegenBonus=0.10f, ElementUnlockBonus=0.10f };
-                default: return new EraEffect { Name=UILocalization.Get("era_chaos"), Description=UILocalization.Get("judge_chaos_era_desc"), CultivationBonus=0f, EnergyGainBonus=0f, BreakthroughBonus=0f, CombatBonus=0f, LifeRegenBonus=0f, ElementUnlockBonus=0f };
-            }
-        }
+        public static EraEffect GetEraEffect(int elementGroup) { return EraEffects.Get(elementGroup); }
 
         /// <summary>获取当前纪元效果</summary>
         public static EraEffect GetCurrentEraEffect()
