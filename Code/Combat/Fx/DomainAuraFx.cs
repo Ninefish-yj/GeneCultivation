@@ -74,6 +74,9 @@ namespace Code.Combat.Fx
         /// <summary>每帧驱动。</summary>
         public static void Tick()
         {
+            // v0.47.28：档位关闭常驻光环时不做任何跟踪/更新（UltraLow/Minimal 直接返回）
+            if (!Code.Core.PerfGovernor.ShowUnitAura) { if (_tracked.Count > 0) Clear(); return; }
+
             float now = Time.unscaledTime;
             ScanWorld(now);
 

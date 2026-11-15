@@ -54,6 +54,8 @@ namespace Code.Core
             FxSpotlight,       // 导演子项·决斗聚焦
             FxDomainPulse,     // 导演子项·领域脉冲（每秒）
             FxCombatRead,      // 导演子项·读招反击
+            FxDomainAura,      // 导演子项·脚下场域（DomainAuraFx.Tick）
+            FxDash,            // 导演子项·突进滑回（TickDashes）
             Count
         }
 
@@ -217,6 +219,8 @@ namespace Code.Core
                 case Section.FxSpotlight: return "导演·决斗聚焦";
                 case Section.FxDomainPulse: return "导演·领域脉冲";
                 case Section.FxCombatRead: return "导演·读招反击";
+                case Section.FxDomainAura: return "导演·脚下场域";
+                case Section.FxDash: return "导演·突进滑回";
                 default: return section.ToString();
             }
         }
