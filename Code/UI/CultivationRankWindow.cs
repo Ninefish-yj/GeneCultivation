@@ -187,9 +187,14 @@ namespace Code.UI
                 // 排行页签（主流排行榜设计：可切换榜单维度）
                 DrawSortTabs();
                 GUILayout.Space(6f);
+                // v0.47.45：列表区高度不再用魔法数 58——按实际页签高度推，
+                // 否则字号放大后页签变高，列表视口起点偏低 → 第一行被页签区裁掉。
+                float tabH = Mathf.Max(24f, _fontSize + 10f);
+                float listTop = tabH + 10f;
+                float listH = Mathf.Max(80f, contentRect.height - listTop);
                 _scroll = DSTouchScroll.Handle(
-                    Code.UI.DSUIScroll.Begin(_scroll, GUILayout.Height(Mathf.Max(120f, contentRect.height - 58f))),
-                    new Rect(contentRect.x, contentRect.y + 58f, contentRect.width, Mathf.Max(80f, contentRect.height - 58f)));
+                    Code.UI.DSUIScroll.Begin(_scroll, GUILayout.Height(listH)),
+                    new Rect(contentRect.x, contentRect.y + listTop, contentRect.width, listH));
 
                 bool en = UILocalization.CurrentLanguage == "en";
                 int show = Mathf.Min(10, _snapshot.Count);
@@ -373,16 +378,23 @@ namespace Code.UI
             Color tierColor = DSUITheme.GetTierColor(realmTier);
             bool top3 = rank <= 3;
 
-            // v0.46.10：自适应行高——根据字体大小动态计算，避免文字重叠
-            float nameH = _fontSize + 8f;           // 第一行文字高度
-            float subH = _fontSize - 2f + 6f;       // 第二行文字高度
+            // v0.47.45：行高改为**按样式真实行高测量**。
+            // 原来用 _fontSize+8 估算，但 IMGUI 实际行高 = lineHeight（含行距），
+            // 缩放后 contentRect 变小 → 行高算小 → 下一行覆盖上一行（用户看到的挤压裁剪）。
+            GUIStyle nameStyle = DSGUIStylePool.Label(top3 ? _fontSize + 1 : _fontSize, FontStyle.Bold);
+            GUIStyle tierStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Normal);
+            GUIStyle subStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Bold, true, TextAnchor.MiddleCenter);
+            GUIStyle ms = DSGUIStylePool.Label(_fontSize - 1, FontStyle.Bold, true, TextAnchor.MiddleCenter);
+            float nameLineH = Mathf.Ceil(nameStyle.CalcSize(new GUIContent("Ag字")).y);
+            float subLineH = Mathf.Ceil(subStyle.CalcSize(new GUIContent("Ag字")).y);
             float padTop = 6f;
-            float padBottom = 8f;                    // 给底部进度条留位
+            float padBottom = 9f;                    // 给底部进度条留位
             float padL = 8f;                         // 左边距
             float padR = 8f;                         // 右边距
-            float rowH = top3
-                ? (padTop + nameH + 6f + subH + padBottom)   // 前三行更高
-                : (padTop + nameH + 4f + subH + padBottom);  // 普通行紧凑一点
+            float badgeSize = top3 ? (nameLineH + 6f) : (nameLineH + 2f);
+            float nameH = nameLineH;
+            float subH = subLineH;
+            float rowH = padTop + Mathf.Max(badgeSize, nameLineH) + 4f + subLineH + padBottom;
 
             Rect rowRect = GUILayoutUtility.GetRect(rowW, rowH, GUILayout.Width(rowW), GUILayout.Height(rowH));
 
@@ -404,7 +416,6 @@ namespace Code.UI
             DrawRoundRect(rowRect, top3 ? 10f : 7f, fill, border, top3 ? 2f : 1f);
 
             // ===== 第一行：名次徽章/单位头像 + 名字（第1名戴皇冠）+ 右侧数值徽章 =====
-            float badgeSize = top3 ? (nameH + 4f) : (nameH - 2f);
             float y1 = rowRect.y + padTop;
             Rect badgeRect = new Rect(rowRect.x + padL, y1, badgeSize, badgeSize);
             DrawRankBadge(badgeRect, rank, top3, actor);
@@ -421,7 +432,6 @@ namespace Code.UI
                 textW = nameMinW;
                 if (metricW < 50f) metricW = 50f;   // 徽章最小 50px
             }
-            GUIStyle nameStyle = DSGUIStylePool.Label(top3 ? _fontSize + 1 : _fontSize, FontStyle.Bold);
             GUI.color = selected ? DSUITheme.AccentGold : (top3 ? new Color(1f, 0.97f, 0.88f, 1f) : DSUITheme.BodyText);
             GUI.Label(new Rect(textX, y1, textW, nameH), FitText(nameStyle, actor.getName(), textW), nameStyle);   // v0.47.41：超长名字截断
             GUI.color = Color.white;
@@ -441,7 +451,6 @@ namespace Code.UI
                 2 => UILocalization.Get("turbulence") + " " + turbulence.ToString("F0"),
                 _ => (en ? "Power " : UILocalization.Get("codex_power")) + CalculatePower(actor, realmTier).ToString("F0"),
             };
-            GUIStyle ms = DSGUIStylePool.Label(_fontSize - 1, FontStyle.Bold, true, TextAnchor.MiddleCenter);
             Vector2 msSize = ms.CalcSize(new GUIContent(metricText));
             float badgeW = Mathf.Max(metricW * 0.72f, msSize.x + 18f);
             float badgeH = nameH;
@@ -466,7 +475,6 @@ namespace Code.UI
             GUI.color = tierColor;
             GUI.DrawTexture(new Rect(rowRect.x + padL + 2f, y2 + 2f, top3 ? 8f : 6f, subH - 4f), Texture2D.whiteTexture);
             GUI.color = Color.white;
-            GUIStyle tierStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Normal);
             GUI.color = tierColor;
             GUI.Label(new Rect(rowRect.x + padL + 16f, y2, rowW * 0.40f, subH), UILocalization.GetTierName(realmTier), tierStyle);
             GUI.color = Color.white;
@@ -479,7 +487,6 @@ namespace Code.UI
                     : (en ? "Turbulence " : UILocalization.Get("turbulence")) + turbulence.ToString("F0");
             if (!string.IsNullOrEmpty(sub))
             {
-                GUIStyle subStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Bold, true, TextAnchor.MiddleCenter);
                 // v0.47.41：胶囊宽度受"境界名右侧剩余空间"约束，超长就截断，避免被行/视口裁掉
                 float tierW = tierStyle.CalcSize(new GUIContent(UILocalization.GetTierName(realmTier))).x;
                 float capMaxW = rowRect.xMax - padR - (rowRect.x + padL + 16f + tierW + 8f) - 2f;
