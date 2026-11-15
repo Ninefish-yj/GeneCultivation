@@ -732,7 +732,7 @@ namespace Code.Dimension
 
         private static Actor FindActorById(long id)
         {
-            return SystemManagerExtensions.FindActorById(id);
+            return Code.Data.ActorLookup.ById(id);
         }
     }
 }

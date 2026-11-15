@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 
 using System;
 using Code.Core;
@@ -18,18 +18,8 @@ namespace Code.Data
         /// <summary>通过ID查找Actor（直接访问units字典）</summary>
         public static Actor FindActorById(long id)
         {
-            try
-            {
-                if (World.world == null || World.world.units == null) return null;
-                // 用 SystemManager 公开 get(long) 查找，避免直接访问 protected 字段 dict
-                // （跨程序集运行时 FieldAccessException）
-                return World.world.units.get(id) as Actor;
-            }
-            catch (Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation] FindActorById失败: " + e.Message);
-            }
-            return null;
+            // v0.47.18：实现统一到 ActorLookup（本类保留公开签名，向后兼容）
+            return ActorLookup.ById(id);
         }
 
         /// <summary>

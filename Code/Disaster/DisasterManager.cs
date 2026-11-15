@@ -1024,7 +1024,7 @@ namespace Code.Disaster
             }
         }
 
-        private static Actor FindActorById(long id) { return SystemManagerExtensions.FindActorById(id); }
+        private static Actor FindActorById(long id) { return Code.Data.ActorLookup.ById(id); }
 
         private static int GetCurrentYear()
         {

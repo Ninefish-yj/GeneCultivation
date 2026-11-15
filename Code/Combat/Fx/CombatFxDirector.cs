@@ -97,7 +97,7 @@ namespace Code.Combat.Fx
                 if (actor != null) Code.Core.DSDebug.Verbose($"[FX] SpellBurst {actor.getName()} pos=({pos.x:F1},{pos.y:F1}) tier={tier}");
                 if (!CanFull(pos)) return;
                 // v0.18.91：技能释放从单位身体中心爆开（脚底+0.17），原贴脚底/悬头顶
-                pos.y += 0.17f;
+                pos.y += FxAnchors.BodyCenterOffset;
                 // v0.28.37：技能演出回归"基因原素"路线——有原素就用原素主色
                 Color c = ElementTraceFx.ColorFor(actor, TierColor(tier));
         // v0.28.98：再叠一层"该超能专属"的签名演出
@@ -192,7 +192,7 @@ namespace Code.Combat.Fx
                 float scale = Mathf.Min(1f, damage / 3000f);
                 // v0.18.91：受击演出对准单位身体中心（大众认知：伤害作用在身体上）
                 // v0.21.18：跟随浮空高度——人被击飞抛上天，命中火花/星星打在天上（空中连击的"在天上打"）
-                pos.y += 0.17f + Code.Combat.Moves.CombatImpactPose.AirOffsetY(victim);
+                pos.y += FxAnchors.BodyCenterOffset + Code.Combat.Moves.CombatImpactPose.AirOffsetY(victim);
                 // v0.40.3：命中火花/爆炸用**攻击者**的原素色；攻方无原素时退回受击者，再退回中性白
                 Actor hitBy = victim.attack_target as Actor;
                 Color neutral = new Color(0.85f, 0.90f, 1f);
@@ -353,8 +353,8 @@ namespace Code.Combat.Fx
                 Vector2 from = AnchorOf(attacker, attacker.current_position);
                 if (!CanFull(targetPos) || !CanFull(from)) return;
                 // v0.18.91：演出高度对准身体中心（脚底+0.17），拖影/残影/命中环不再贴地或悬头顶
-                from.y += 0.17f;
-                targetPos.y += 0.17f;
+                from.y += FxAnchors.BodyCenterOffset;
+                targetPos.y += FxAnchors.BodyCenterOffset;
                 // v0.28.37：突进取攻击者原素色
                 Color c = ElementTraceFx.ColorFor(attacker, new Color(1f, 0.95f, 0.75f));
                 // v0.28.36：突进改走编排表（刀光 + 速度线 + 尾迹 + 命中环）
@@ -418,7 +418,7 @@ namespace Code.Combat.Fx
                 {
                     float ppu = s.pixelsPerUnit > 1f ? s.pixelsPerUnit : 100f;
                     scale = Mathf.Max(0.3f, (float)a.asset.actor_size / 13f);
-                    var sil = CombatFxCore.Spawn(s, pos + new Vector2(0f, 0.17f), 1f / ppu, 0.08f, FxLayer.Top, 98);
+                    var sil = CombatFxCore.Spawn(s, pos + new Vector2(0f, FxAnchors.BodyCenterOffset), 1f / ppu, 0.08f, FxLayer.Top, 98);
                     if (sil != null)
                     {
                         sil.Color(Color.white, new Color(1f, 1f, 1f, 0f));
@@ -429,7 +429,7 @@ namespace Code.Combat.Fx
                 if (tier >= 11 && CombatFxArt.Rings != null && CombatFxArt.Rings.Length > 0)
                 {
                     // 登神（11阶）：金色光环（基础版）
-                    var halo = CombatFxCore.Spawn(CombatFxArt.Rings[0], pos + new Vector2(0f, 0.17f), 0.12f, 0.12f, FxLayer.Top, 97);
+                    var halo = CombatFxCore.Spawn(CombatFxArt.Rings[0], pos + new Vector2(0f, FxAnchors.BodyCenterOffset), 0.12f, 0.12f, FxLayer.Top, 97);
                     if (halo != null)
                     {
                         // 登神：淡金色；真神：亮金色；超神：耀眼金色
@@ -454,7 +454,7 @@ namespace Code.Combat.Fx
                 // 超神（13阶）：金色光芒（最强版）
                 if (tier >= 13)
                 {
-                    var glow = CombatFxCore.Spawn(CombatFxArt.White, pos + new Vector2(0f, 0.17f), 0.3f, 0.1f, FxLayer.Top, 96);
+                    var glow = CombatFxCore.Spawn(CombatFxArt.White, pos + new Vector2(0f, FxAnchors.BodyCenterOffset), 0.3f, 0.1f, FxLayer.Top, 96);
                     if (glow != null)
                     {
                         glow.Color(new Color(1f, 0.95f, 0.7f, 0.6f), new Color(1f, 0.9f, 0.4f, 0f));
@@ -483,7 +483,7 @@ namespace Code.Combat.Fx
                     float k = 1f - i * 0.3f;
                     Vector2 p = Vector2.Lerp(from, to, k);
                     if (!CanFull(p)) continue;
-                    var p2 = CombatFxCore.Spawn(s, p + new Vector2(0f, 0.17f), 1f / ppu, 0.14f + 0.05f * i, FxLayer.Behind, 2);
+                    var p2 = CombatFxCore.Spawn(s, p + new Vector2(0f, FxAnchors.BodyCenterOffset), 1f / ppu, 0.14f + 0.05f * i, FxLayer.Behind, 2);
                     if (p2 == null) continue;
                     p2.Rot = ang;
                     p2.Color(new Color(tint.r, tint.g, tint.b, 0.45f * k), new Color(tint.r, tint.g, tint.b, 0f));
@@ -507,7 +507,7 @@ namespace Code.Combat.Fx
                 float ppu = s.pixelsPerUnit > 1f ? s.pixelsPerUnit : 100f;
                 float px = 1f / ppu;
                 float scale = Mathf.Max(0.3f, (float)a.asset.actor_size / 13f);   // 与 AbilityFx 同口径
-                pos.y += 0.17f;                                                     // 身体中心对齐
+                pos.y += FxAnchors.BodyCenterOffset;                                                     // 身体中心对齐
                 var p = CombatFxCore.Spawn(s, pos, px, life, FxLayer.Behind, 3);
                 if (p == null) return;
                 p.Color(new Color(tint.r, tint.g, tint.b, alpha), new Color(tint.r, tint.g, tint.b, 0f));
@@ -602,7 +602,7 @@ namespace Code.Combat.Fx
                 dir /= dist;
                 Vector2 mid = (from + targetPos) * 0.5f;
                 // v0.18.91：剑弧/剑气对准身体中心高度（脚底+0.17），不再悬在头顶
-                mid.y += 0.17f;
+                mid.y += FxAnchors.BodyCenterOffset;
                 // v0.28.37：剑气取攻击者原素色（冰=青、火=橙、雷=紫）
                 Color c = ElementTraceFx.ColorFor(attacker, new Color(0.82f, 0.93f, 1f));
                 float baseAng = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
@@ -633,7 +633,7 @@ namespace Code.Combat.Fx
                     sl.Spin = 20f;
                 }
                 // 剑气飞射：2 道 Blade 朝目标（从身体中上部飞出）
-                Vector2 origin = from + new Vector2(0f, 0.17f);
+                Vector2 origin = from + new Vector2(0f, FxAnchors.BodyCenterOffset);
                 for (int i = 0; i < 2; i++)
                 {
                     Vector2 off = new Vector2(dir.y, -dir.x) * (i == 0 ? -0.35f : 0.35f);
@@ -725,7 +725,7 @@ namespace Code.Combat.Fx
                 Vector2 pos = AnchorOf(victim, victim.current_position);
                 if (!CanFull(pos)) return;
                 // v0.18.91：电弧从身体中心放射（脚底+0.17），原贴脚底弧光被地面截断
-                pos.y += 0.17f;
+                pos.y += FxAnchors.BodyCenterOffset;
                 Color c = new Color(0.55f, 0.82f, 1f);              // 雷蓝
                 int arcs = 2 + UnityEngine.Random.Range(0, 2);
                 for (int i = 0; i < arcs; i++)
@@ -882,7 +882,7 @@ namespace Code.Combat.Fx
                 // v0.47.13：高倍速下跳过突破仪式（纯观感；突破链本身已由队列限流）
                 if (Code.Core.AnnualTickManager.IsHighSpeed) return;
                 int t = Mathf.Clamp(newTier, 1, 13);
-                Vector2 pos = AnchorOf(actor, actor.current_position) + new Vector2(0f, 0.17f);
+                Vector2 pos = AnchorOf(actor, actor.current_position) + new Vector2(0f, FxAnchors.BodyCenterOffset);
                 Color c = TierColor(t);
                 EnsureArt();
 
@@ -1002,7 +1002,7 @@ namespace Code.Combat.Fx
                 Vector2 pos = AnchorOf(actor, actor.current_position);
                 if (!CanFull(pos)) return;
                 // v0.18.91：登神演出从身体中心展开（脚底+0.17），神形从身体上方 0.3 浮现而非头顶 0.8
-                pos.y += 0.17f;
+                pos.y += FxAnchors.BodyCenterOffset;
                 Color gold = new Color(1f, 0.85f, 0.3f);
                 // 时间：慢动作 0.25×1.2s + 冻结 0.35s（冲击帧）
                 CombatFxCinema.SlowMo(0.25f, 1.2f);

@@ -167,9 +167,7 @@ namespace Code.Core
         /// 原来用反射 FieldInfo.GetValue 取 dict 再查，单次多出数百纳秒，年度结算/回血里被调用上万次）</summary>
         private static Actor FindActorById(long id)
         {
-            if (World.world == null || World.world.units == null) return null;
-            try { return World.world.units.get(id) as Actor; }
-            catch { return null; }
+            return Code.Data.ActorLookup.ById(id);   // v0.47.18：统一实现
         }
 
         // ============================================================
