@@ -18,13 +18,15 @@ namespace Code.UI
     [HarmonyLib.HarmonyPatch(typeof(UnitWindow), "showStatsRows")]
     public static class UnitAvatarBoostPanel
     {
-        private const string PanelName = "DS_AvatarBoostPanel";
+        private const string PanelName = "DS_AvatarBoostPanel_v2";
+        private const string LegacyPanelName = "DS_AvatarBoostPanel";   // v0.47.40：旧自定义样式残留，加载时清掉
         private const float PanelWidth = 100f;
         private const float PanelHeight = 72f;
         private const float AvatarOffsetX = 6f;
         private const float AvatarOffsetY = -6f;
 
         private static RectTransform _panel;
+        private static Sprite _rowSprite;   // v0.47.40：原版式深灰圆角行底
         private static Image[] _iconImages = new Image[5];
         private static Text[] _valueTexts = new Text[5];
 
@@ -107,10 +109,22 @@ namespace Code.UI
                 return null;
             }
         }
+        private static void EnsureRowSprite()
+        {
+            if (_rowSprite == null)
+            {
+                Texture2D tex = UiTextures.RoundedRect(120, 16, 0.45f, Color.white);
+                _rowSprite = Sprite.Create(tex, new Rect(0f, 0f, 120f, 16f), new Vector2(0.5f, 0.5f), 100f);
+            }
+        }
+
 
         private static void EnsurePanel(Transform avatarParent)
         {
-            if (_panel != null) return;
+            
+            // v0.47.40：清掉旧样式残留节点
+            try { var legacy = avatarParent.Find(LegacyPanelName); if (legacy != null) UnityEngine.Object.Destroy(legacy.gameObject); } catch (Exception) { }
+if (_panel != null) return;
             Transform existing = avatarParent.Find(PanelName);
             if (existing != null)
             {
@@ -133,17 +147,67 @@ namespace Code.UI
             _panel.localScale = Vector3.one;
 
             Image bg = go.GetComponent<Image>();
-            bg.color = new Color(0.08f, 0.09f, 0.12f, 0.7f);
+            bg.enabled = false;   // v0.47.40：不再画自定义深蓝底，改由每行自己的圆角底
             bg.raycastTarget = false;
+            EnsureRowSprite();
 
-            // 5行：攻击、防御、速度、生命、能量上限
-            float[] yPos = { -10f, -24f, -38f, -52f, -66f };
+            // v0.47.40：原版式样——每行一条独立深灰圆角底 + 左侧色点 + 右侧橙色数值
+            float[] yPos = { -9f, -23f, -37f, -51f, -65f };
             Color[] iconColors = {
-                new Color(0.9f, 0.4f, 0.4f),   // 攻击：红
-                new Color(0.4f, 0.7f, 0.9f),   // 防御：蓝
-                new Color(0.6f, 0.9f, 0.4f),   // 速度：绿
-                new Color(0.9f, 0.7f, 0.4f),   // 生命：黄
-                new Color(0.7f, 0.5f, 0.9f),   // 能量：紫
+                new Color(0.90f, 0.40f, 0.40f),   // 攻击
+                new Color(0.40f, 0.70f, 0.90f),   // 防御
+                new Color(0.60f, 0.90f, 0.40f),   // 速度
+                new Color(0.90f, 0.70f, 0.40f),   // 生命
+                new Color(0.70f, 0.50f, 0.90f),   // 能量
+            };
+
+            for (int i = 0; i < 5; i++)
+            {
+                GameObject rowGo = new GameObject("row" + i, typeof(RectTransform), typeof(Image));
+                rowGo.transform.SetParent(go.transform, false);
+                RectTransform rowRt = rowGo.GetComponent<RectTransform>();
+                rowRt.anchorMin = new Vector2(0f, 1f);
+                rowRt.anchorMax = new Vector2(0f, 1f);
+                rowRt.pivot = new Vector2(0f, 1f);
+                rowRt.sizeDelta = new Vector2(PanelWidth, 13f);
+                rowRt.anchoredPosition = new Vector2(0f, yPos[i]);
+                rowRt.localScale = Vector3.one;
+                Image rowBg = rowGo.GetComponent<Image>();
+                rowBg.sprite = _rowSprite;
+                rowBg.color = new Color(0.23f, 0.24f, 0.25f, 0.92f);
+                rowBg.raycastTarget = false;
+
+                GameObject iconGo = new GameObject("icon", typeof(RectTransform), typeof(Image));
+                iconGo.transform.SetParent(rowGo.transform, false);
+                RectTransform iconRt = iconGo.GetComponent<RectTransform>();
+                iconRt.anchorMin = new Vector2(0f, 0.5f);
+                iconRt.anchorMax = new Vector2(0f, 0.5f);
+                iconRt.pivot = new Vector2(0f, 0.5f);
+                iconRt.sizeDelta = new Vector2(9f, 9f);
+                iconRt.anchoredPosition = new Vector2(3f, 0f);
+                iconRt.localScale = Vector3.one;
+                _iconImages[i] = iconGo.GetComponent<Image>();
+                _iconImages[i].color = iconColors[i];
+                _iconImages[i].raycastTarget = false;
+
+                GameObject textGo = new GameObject("text", typeof(RectTransform), typeof(Text));
+                textGo.transform.SetParent(rowGo.transform, false);
+                RectTransform textRt = textGo.GetComponent<RectTransform>();
+                textRt.anchorMin = new Vector2(1f, 0f);
+                textRt.anchorMax = new Vector2(1f, 1f);
+                textRt.pivot = new Vector2(1f, 0.5f);
+                textRt.sizeDelta = new Vector2(44f, 0f);
+                textRt.anchoredPosition = new Vector2(-3f, 0f);
+                textRt.localScale = Vector3.one;
+                _valueTexts[i] = textGo.GetComponent<Text>();
+                _valueTexts[i].font = LocalizedTextManager.current_font;
+                _valueTexts[i].fontSize = Code.Core.GeneCultivationConfig.ScaleFont(9);
+                _valueTexts[i].color = new Color(0.96f, 0.72f, 0.25f);
+                _valueTexts[i].alignment = TextAnchor.MiddleRight;
+                _valueTexts[i].horizontalOverflow = HorizontalWrapMode.Overflow;
+                _valueTexts[i].verticalOverflow = VerticalWrapMode.Overflow;
+                _valueTexts[i].raycastTarget = false;
+                _valueTexts[i].supportRichText = true;
             };
 
             for (int i = 0; i < 5; i++)
@@ -188,8 +252,9 @@ namespace Code.UI
         {
             for (int i = 0; i < 5; i++)
             {
-                Transform icon = parent.Find("icon" + i);
-                Transform text = parent.Find("text" + i);
+                Transform row = parent.Find("row" + i);
+                Transform icon = row != null ? row.Find("icon") : null;
+                Transform text = row != null ? row.Find("text") : null;
                 _iconImages[i] = icon != null ? icon.GetComponent<Image>() : null;
                 _valueTexts[i] = text != null ? text.GetComponent<Text>() : null;
             }
@@ -210,9 +275,9 @@ namespace Code.UI
             {
                 _valueTexts[i].text = "+" + (values[i] * 100f).ToString("F0") + "%";
                 // 数值为0的话变淡
-                _valueTexts[i].color = values[i] > 0.0005f 
-                    ? new Color(0.9f, 0.85f, 0.6f) 
-                    : new Color(0.5f, 0.5f, 0.5f);
+                _valueTexts[i].color = values[i] > 0.0005f
+                    ? new Color(0.96f, 0.72f, 0.25f)   // 原版数值橙
+                    : new Color(0.55f, 0.55f, 0.55f);
                 _iconImages[i].color = values[i] > 0.0005f 
                     ? new Color(_iconImages[i].color.r, _iconImages[i].color.g, _iconImages[i].color.b, 1f)
                     : new Color(_iconImages[i].color.r, _iconImages[i].color.g, _iconImages[i].color.b, 0.3f);
