@@ -336,9 +336,18 @@ namespace Code.UI
                 }
                 var row = Object.Instantiate(prefab, _container, false);
                 row.gameObject.name = childName;
-                row.icon.gameObject.SetActive(false);   // 隐藏图标，只要 label+value
-                row.name_text.text = label;
-                row.value.text = value;
+                row.transform.localScale = Vector3.one;
+                if (row.icon != null) row.icon.gameObject.SetActive(false);   // 隐藏图标，只要 label+value
+                // v0.47.59：让原版行在 VLG 里有确定高度，避免被压扁/拉伸（这是"样式不像原版"的主因）
+                LayoutElement le = row.gameObject.GetComponent<LayoutElement>();
+                if (le == null) le = row.gameObject.AddComponent<LayoutElement>();
+                le.preferredHeight = UnitGeneTabLayout.BoostRowHeight;
+                le.minHeight = UnitGeneTabLayout.BoostRowHeightMin;
+                le.flexibleHeight = 0f;
+                if (row.name_text != null) row.name_text.text = label;
+                if (row.value != null) row.value.text = value;
+                // 关掉原版隔行换色，避免与我们容器底色叠加出"条纹"
+                row.auto_odd_even_coloring = false;
                 row.gameObject.SetActive(true);
             }
             catch (System.Exception e)
