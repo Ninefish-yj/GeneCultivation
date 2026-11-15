@@ -24,7 +24,7 @@ function Write-Rule([string]$ch = '─') {
 function Write-Title([string]$text) {
     Write-Host ''
     Write-Host ('┌' + ('─' * ($script:BoxWidth - 2)) + '┐') -ForegroundColor DarkCyan
-    Write-Host ('│ ' + $text + ' │') -ForegroundColor Cyan
+    Write-Host ('│ ' + (Format-Pad $text ($script:BoxWidth - 2)) + '│') -ForegroundColor Cyan
     Write-Host ('└' + ('─' * ($script:BoxWidth - 2)) + '┘') -ForegroundColor DarkCyan
 }
 
