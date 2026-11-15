@@ -63,10 +63,20 @@ namespace Code.Realm
 
                 if (AssetManager.religion_traits.get(TraitId) == null)
                 {
+                    string traitGroup = ResolveTraitGroup();
+                    if (string.IsNullOrEmpty(traitGroup))
+                    {
+                        // 没有可用的宗教特质分组 → 宁可不注册，也不让原版 TraitsEditor 用空 group 崩溃
+                        DSDebug.Warning("[ReligionRecallRite] 找不到宗教特质分组，跳过仪式特质注册");
+                        _registered = true;
+                        return;
+                    }
                     ReligionTrait trait = new ReligionTrait();
                     trait.id = TraitId;
                     trait.plot_id = PlotId;              // BaseTrait.plot_asset => plots_library.get(plot_id)
+                    trait.group_id = ResolveTraitGroup();
                     trait.has_locales = false;
+                    trait.show_in_meta_editor = false;   // 不在特质编辑器显示，避免原版 loadAugmentationGroups 空 key 崩溃
                     trait.spawn_random_trait_allowed = false;
                     trait.can_be_given = true;
                     trait.can_be_removed = false;
@@ -182,6 +192,28 @@ namespace Code.Realm
             return null;
         }
 
+        /// <summary>取一个已存在的宗教特质分组，避免原版 TraitsEditor 用空 group_id 查字典崩溃</summary>
+        private static string ResolveTraitGroup()
+        {
+            try
+            {
+                var lib = AssetManager.religion_trait_groups;
+                if (lib == null) return string.Empty;
+                string first = null;
+                foreach (var asset in lib.getList())
+                {
+                    if (asset == null || string.IsNullOrEmpty(asset.id)) continue;
+                    string id = asset.id.ToLowerInvariant();
+                    if (id.Contains("divine") || id.Contains("god") || id.Contains("relig") || id.Contains("holy")) return asset.id;
+                    if (first == null) first = asset.id;
+                }
+                return first ?? string.Empty;
+            }
+            catch (Exception)
+            {
+                return string.Empty;
+            }
+        }
         /// <summary>挑选一个已存在的剧情分类，避免 getPlotGroup() 返回 null</summary>
         private static string ResolvePlotGroup()
         {
