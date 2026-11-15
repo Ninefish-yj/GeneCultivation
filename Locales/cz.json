@@ -3311,5 +3311,7 @@
   "gene_mech_domain_3_name": "域Ⅲ",
   "gene_mech_domain_4_name": "域Ⅳ",
   "plot_ds_divine_recall": "神明降临仪式",
-  "plot_ds_divine_recall_info": "以宗教之名举行仪式，将回归池中的神明召回现世。"
+  "plot_ds_divine_recall_info": "以宗教之名举行仪式，将回归池中的神明召回现世。",
+  "religion_trait_ds_divine_recall_rite": "神明降临仪式",
+  "religion_trait_ds_divine_recall_rite_info": "举行仪式，从回归池召回本教神明。"
 }

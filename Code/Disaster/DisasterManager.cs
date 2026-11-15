@@ -580,7 +580,9 @@ namespace Code.Disaster
                     for (int dx = -radius; dx <= radius; dx++)
                     {
                         if (dx * dx + dy * dy > radius * radius) continue;
-                        WorldTile tile = World.world.GetTileSimple(cx + dx, cy + dy);
+                        int tx = cx + dx, ty = cy + dy;
+                        if (tx < 0 || ty < 0 || tx >= MapBox.width || ty >= MapBox.height) continue;   // v0.47.88：越界保护
+                        WorldTile tile = World.world.GetTileSimple(tx, ty);
                         if (tile == null || tile.Type == null) continue;
                         try
                         {

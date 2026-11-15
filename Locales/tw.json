@@ -3311,5 +3311,7 @@
   "gene_mech_summon_3_name": "Summon Ⅲ",
   "gene_mech_summon_4_name": "Summon Ⅳ",
   "plot_ds_divine_recall": "神明降臨儀式",
-  "plot_ds_divine_recall_info": "以宗教之名舉行儀式，將回歸池中的神明召回現世。"
+  "plot_ds_divine_recall_info": "以宗教之名舉行儀式，將回歸池中的神明召回現世。",
+  "religion_trait_ds_divine_recall_rite": "神明降臨儀式",
+  "religion_trait_ds_divine_recall_rite_info": "舉行儀式，從回歸池召回本教神明。"
 }

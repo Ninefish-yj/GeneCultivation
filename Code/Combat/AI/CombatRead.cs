@@ -80,8 +80,13 @@ namespace Code.Combat.AI
             if (_counters.Count == 0) return;
             float now = Time.unscaledTime;
             List<Actor> done = null;
-            foreach (var kv in _counters)
+            // v0.47.88：快照遍历——CounterStrike 内部可能改 _counters，直接 foreach 会 Collection was modified
+            var counterKeys = new List<Actor>(_counters.Keys);
+            for (int ci = 0; ci < counterKeys.Count; ci++)
             {
+                Actor kvKey = counterKeys[ci];
+                if (!_counters.TryGetValue(kvKey, out CounterState kvValue)) continue;
+                var kv = new System.Collections.Generic.KeyValuePair<Actor, CounterState>(kvKey, kvValue);
                 CounterState s = kv.Value;
                 if (s == null || s.Target == null || !s.Target.isAlive())
                 {
