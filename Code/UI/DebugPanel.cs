@@ -360,7 +360,7 @@ namespace Code.UI
             {
                 WorldTile selfTile = World.world.GetTileSimple((int)self.current_position.x, (int)self.current_position.y);
                 if (selfTile == null) return;
-                var nearby = Finder.getUnitsFromChunk(selfTile, 8, 20f, false);
+                var nearby = Code.Core.WorldQuery.SnapshotNearby(selfTile, 8, 20f, false);
                 if (nearby == null) return;
                 Actor best = null;
                 float bestDist = float.MaxValue;
@@ -393,7 +393,7 @@ namespace Code.UI
                 WorldTile centerTile = World.world.GetTileSimple(
                     (int)cam.transform.position.x, (int)cam.transform.position.y);
                 if (centerTile == null) return;
-                var units = Finder.getUnitsFromChunk(centerTile, 24, 60f, false);
+                var units = Code.Core.WorldQuery.SnapshotNearby(centerTile, 24, 60f, false);
                 if (units == null) return;
                 foreach (Actor unit in units)
                 {

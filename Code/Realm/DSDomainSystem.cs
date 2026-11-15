@@ -103,7 +103,7 @@ namespace Code.Realm
             if (center == null) return false;
 
             int chunkScan = (radius + 15) / 16 + 1;
-            var list = Finder.getUnitsFromChunk(center, chunkScan, radius, false);
+            var list = Code.Core.WorldQuery.SnapshotNearby(center, chunkScan, radius, false);
             if (list == null) return false;
 
             long casterId = caster.getID();
@@ -182,7 +182,7 @@ namespace Code.Realm
             s_seen.Clear();
             long casterId = caster.getID();
             
-            var list = Finder.getUnitsFromChunk(center, chunkScan, radius, false);
+            var list = Code.Core.WorldQuery.SnapshotNearby(center, chunkScan, radius, false);
             if (list == null) return;
 
             foreach (Actor u in list)

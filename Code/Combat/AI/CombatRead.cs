@@ -139,7 +139,7 @@ namespace Code.Combat.AI
             if (caster == null || !caster.isAlive() || World.world == null) return;
             WorldTile tile = World.world.GetTileSimple((int)pos.x, (int)pos.y);
             if (tile == null) return;
-            var nearby = Finder.getUnitsFromChunk(tile, 8, InterruptRange, false);
+            var nearby = Code.Core.WorldQuery.SnapshotNearby(tile, 8, InterruptRange, false);
             if (nearby == null) return;
             float now = Time.unscaledTime;
             foreach (Actor foe in nearby)

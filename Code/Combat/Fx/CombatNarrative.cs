@@ -122,7 +122,7 @@ namespace Code.Combat.Fx
             // 击退周围敌人（表现位移，不改伤害）
             WorldTile tile = World.world.GetTileSimple((int)pos.x, (int)pos.y);
             if (tile == null) return;
-            var nearby = Finder.getUnitsFromChunk(tile, 8, 2.2f, false);
+            var nearby = Code.Core.WorldQuery.SnapshotNearby(tile, 8, 2.2f, false);
             if (nearby == null) return;
             foreach (Actor foe in nearby)
             {
@@ -166,7 +166,7 @@ namespace Code.Combat.Fx
             Vector2 pos = victim.current_position;
             WorldTile tile = World.world.GetTileSimple((int)pos.x, (int)pos.y);
             if (tile == null) return;
-            var nearby = Finder.getUnitsFromChunk(tile, 8, RescueRange, false);
+            var nearby = Code.Core.WorldQuery.SnapshotNearby(tile, 8, RescueRange, false);
             if (nearby == null) return;
 
             int foeCount = 0;

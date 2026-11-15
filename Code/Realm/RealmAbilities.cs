@@ -732,7 +732,7 @@ namespace Code.Realm
                         WorldTile centerTile = World.world.GetTileSimple((int)actor.current_position.x, (int)actor.current_position.y);
                         if (centerTile != null)
                         {
-                            var nearbyUnits = Finder.getUnitsFromChunk(centerTile, 16, 17f, false);
+                            var nearbyUnits = Code.Core.WorldQuery.SnapshotNearby(centerTile, 16, 17f, false);
                             if (nearbyUnits != null)
                             {
                                 foreach (var enemy in nearbyUnits)
@@ -770,7 +770,7 @@ namespace Code.Realm
                         WorldTile centerTile = World.world.GetTileSimple((int)actor.current_position.x, (int)actor.current_position.y);
                         if (centerTile != null)
                         {
-                            var nearbyUnits = Finder.getUnitsFromChunk(centerTile, 16, 15f, false);
+                            var nearbyUnits = Code.Core.WorldQuery.SnapshotNearby(centerTile, 16, 15f, false);
                             if (nearbyUnits != null)
                             {
                                 foreach (var enemy in nearbyUnits)
@@ -826,7 +826,7 @@ namespace Code.Realm
                             if (centerTile != null)
                             {
                                 int chunkRange = (int)(ultRange / 8f) + 2;
-                                var nearbyUnits = Finder.getUnitsFromChunk(centerTile, chunkRange, ultRange + 5f, false);
+                                var nearbyUnits = Code.Core.WorldQuery.SnapshotNearby(centerTile, chunkRange, ultRange + 5f, false);
                                 if (nearbyUnits != null)
                                 {
                                     foreach (var enemy in nearbyUnits)
@@ -873,7 +873,7 @@ namespace Code.Realm
                             WorldTile centerTile = World.world.GetTileSimple((int)actor.current_position.x, (int)actor.current_position.y);
                             if (centerTile != null)
                             {
-                                var nearbyUnits = Finder.getUnitsFromChunk(centerTile, 16, 25f, false);
+                                var nearbyUnits = Code.Core.WorldQuery.SnapshotNearby(centerTile, 16, 25f, false);
                                 if (nearbyUnits != null)
                                 {
                                     foreach (var ally in nearbyUnits)
@@ -1020,7 +1020,7 @@ namespace Code.Realm
                     WorldTile centerTile = World.world.GetTileSimple((int)actor.current_position.x, (int)actor.current_position.y);
                     if (centerTile != null)
                     {
-                        var nearbyUnits = Finder.getUnitsFromChunk(centerTile, 8, 13f, false);
+                        var nearbyUnits = Code.Core.WorldQuery.SnapshotNearby(centerTile, 8, 13f, false);
                         if (nearbyUnits != null)
                         {
                             int actorTier = CultivationData.GetRealmTier(actor);

@@ -117,6 +117,7 @@ namespace Code.Combat.Fx
                         Code.Combat.Moves.CombatMoveDirector.Tick(dt);  // v0.21.0 招式冷却
                         long brainT0 = Code.Core.PerfMeter.Begin();
                         try { Code.Combat.AI.CombatBrain.Tick(dt); }    // v0.21.0 战斗AI决策（节流）
+                        catch (System.Exception e) { Code.Core.Safe.Report("CombatBrain", e); }
                         finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.BrainAI, brainT0); }
                     }
                     finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxDirector, dirT0); }

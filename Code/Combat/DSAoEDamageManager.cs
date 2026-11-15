@@ -47,7 +47,7 @@ namespace Code.Combat
 
                 // 使用空间分区查询附近单位（性能优化，替代遍历所有单位）
                 // 参数: 中心瓦片, chunk搜索范围, 搜索半径, 是否包含死亡单位
-                var nearbyUnits = Finder.getUnitsFromChunk(centerTile, 16, radius + 5f, false);
+                var nearbyUnits = Code.Core.WorldQuery.SnapshotNearby(centerTile, 16, radius + 5f, false);
                 if (nearbyUnits == null) return 0;
 
                 int hitCount = 0;
@@ -135,7 +135,7 @@ namespace Code.Combat
                 WorldTile centerTile = World.world.GetTileSimple((int)centerPosition.x, (int)centerPosition.y);
                 if (centerTile == null) return 0;
 
-                var nearbyUnits = Finder.getUnitsFromChunk(centerTile, 16, radius + 5f, false);
+                var nearbyUnits = Code.Core.WorldQuery.SnapshotNearby(centerTile, 16, radius + 5f, false);
                 if (nearbyUnits == null) return 0;
 
                 int healedCount = 0;
@@ -200,7 +200,7 @@ namespace Code.Combat
                 WorldTile centerTile = World.world.GetTileSimple((int)centerPosition.x, (int)centerPosition.y);
                 if (centerTile == null) return 0;
 
-                var nearbyUnits = Finder.getUnitsFromChunk(centerTile, 16, radius + 5f, false);
+                var nearbyUnits = Code.Core.WorldQuery.SnapshotNearby(centerTile, 16, radius + 5f, false);
                 if (nearbyUnits == null) return 0;
 
                 int hitCount = 0;
