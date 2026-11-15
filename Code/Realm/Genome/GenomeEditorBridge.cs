@@ -44,6 +44,8 @@ namespace Code.Realm.Genome
 
         static bool Prefix(GeneEditor __instance)
         {
+            // v0.47.48：非会话时也兜住原版 NRE——原版 Update 在"选中位点有基因、但按钮字典里没有"时
+            // getCurrentGeneAssetButton() 返回 null，随后直接 .transform 空引用（实测每帧刷屏、FPS 掉到 21）。
             if (!GenomeEditorSession.IsActive) return true;
             LastCreated = 0;
             LastError = "";
@@ -112,6 +114,8 @@ namespace Code.Realm.Genome
     {
         static bool Prefix(GeneEditor __instance)
         {
+            // v0.47.48：非会话时也兜住原版 NRE——原版 Update 在"选中位点有基因、但按钮字典里没有"时
+            // getCurrentGeneAssetButton() 返回 null，随后直接 .transform 空引用（实测每帧刷屏、FPS 掉到 21）。
             if (!GenomeEditorSession.IsActive) return true;
             if (GenomeEditorSession.CurrentNucleus == null) return true;
             try
@@ -167,6 +171,8 @@ namespace Code.Realm.Genome
     {
         static bool Prefix(GeneEditor __instance)
         {
+            // v0.47.48：非会话时也兜住原版 NRE——原版 Update 在"选中位点有基因、但按钮字典里没有"时
+            // getCurrentGeneAssetButton() 返回 null，随后直接 .transform 空引用（实测每帧刷屏、FPS 掉到 21）。
             if (!GenomeEditorSession.IsActive) return true;
             try
             {
@@ -321,6 +327,8 @@ namespace Code.Realm.Genome
     {
         static bool Prefix(GeneEditor __instance)
         {
+            // v0.47.48：非会话时也兜住原版 NRE——原版 Update 在"选中位点有基因、但按钮字典里没有"时
+            // getCurrentGeneAssetButton() 返回 null，随后直接 .transform 空引用（实测每帧刷屏、FPS 掉到 21）。
             if (!GenomeEditorSession.IsActive) return true;
             try
             {
@@ -462,7 +470,9 @@ namespace Code.Realm.Genome
     {
         static bool Prefix(GeneEditor __instance)
         {
-            if (!GenomeEditorSession.IsActive) return true;
+            // v0.47.48：非会话时也兜住原版 NRE——原版 Update 在"选中位点有基因、但按钮字典里没有"时
+            // getCurrentGeneAssetButton() 返回 null，随后直接 .transform 空引用（实测每帧刷屏、FPS 掉到 21）。
+            if (!GenomeEditorSession.IsActive) return NonSessionGuard(__instance);
             try
             {
                 var selLocus = AccessTools.Field(typeof(GeneEditor), "_selected_locus").GetValue(__instance)
@@ -495,6 +505,33 @@ namespace Code.Realm.Genome
                 Debug.LogWarning("[GeneCultivation][P3] Update 接管失败: " + e.Message);
                 return true;
             }
+        }
+        /// <summary>非会话时的空引用兜底：有按钮交给原版，没按钮就跑安全版（只跟选中框）</summary>
+        private static bool NonSessionGuard(GeneEditor ed)
+        {
+            try
+            {
+                var selLocus = AccessTools.Field(typeof(GeneEditor), "_selected_locus").GetValue(ed) as LocusElement;
+                if (selLocus == null) return true;
+                var gene = selLocus.getGeneAsset();
+                if (gene == null) return true;
+                var dict = AccessTools.Field(typeof(GeneEditor), "_dictionary_gene_buttons").GetValue(ed)
+                           as System.Collections.Generic.Dictionary<GeneAsset, GeneButton>;
+                if (dict != null && dict.ContainsKey(gene)) return true;   // 正常路径：原版行为
+
+                try
+                {
+                    if (ed.selection_locus != null)
+                    {
+                        ed.selection_locus.gameObject.SetActive(true);
+                        ed.selection_locus.transform.position = selLocus.transform.position;
+                    }
+                }
+                catch (Exception) { }
+                try { if (ed.selection_gene_asset != null) ed.selection_gene_asset.gameObject.SetActive(false); } catch (Exception) { }
+                return false;
+            }
+            catch (Exception) { return true; }
         }
 
         private static GeneButton GetCurrentGeneAssetButton(GeneEditor __instance, LocusElement selLocus)
