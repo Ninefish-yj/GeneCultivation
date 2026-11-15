@@ -53,6 +53,9 @@ namespace Code.UI
         private bool _pathMode = true; // 仅路径模式：只显示当前超能所在链路（超能叶→小类→系→根）
         // v0.45.12：分类节点展开状态（路径模式下点击展开显示该分类下所有子节点）
         private readonly HashSet<string> _expandedNodes = new HashSet<string>();
+        // v0.47.1：双击展开检测——单击只选中，双击才展开/收起（避免误触）
+        private string _lastClickNodeId;
+        private float _lastClickTime;
         // 仅路径模式：链上节点紧凑重排（根在下→叶在上，居中堆叠，连线自然变短）
         private string _chainCacheKey;                               // 缓存对应的 activeId
         private readonly Dictionary<string, Vector2> _chainPos = new Dictionary<string, Vector2>();
@@ -638,20 +641,31 @@ namespace Code.UI
             return parent != null && _expandedNodes.Contains(parent.Id);
         }
 
-        /// <summary>节点点击：小类切换超能叶展开/收起（单展开，展开 Fit 局部、收起 Fit 可见层）；其余节点仅选中详情</summary>
+        /// <summary>节点点击：小类双击切换展开/收起（单击只选中看详情）；其余节点仅选中详情</summary>
         private void OnNodeTap(ProtoTreeNode hit)
         {
             if (hit == null) return;
             _focusNodeId = hit.Id;
             if (hit.Level == 0 || hit.Level == 1)
             {
-                // v0.45.15：全部显示模式下分类节点=展开/收起；路径模式下只选中看详情
+                // v0.45.15：全部显示模式下分类节点=双击展开/收起；路径模式下只选中看详情
                 if (!_pathMode)
                 {
-                    if (_expandedNodes.Contains(hit.Id))
-                        _expandedNodes.Remove(hit.Id);
-                    else
-                        _expandedNodes.Add(hit.Id);
+                    // v0.47.1：双击检测——0.3秒内点同一个节点才触发展开/收起
+                    float now = Time.realtimeSinceStartup;
+                    bool isDoubleClick = (_lastClickNodeId == hit.Id && now - _lastClickTime < 0.3f);
+                    _lastClickNodeId = hit.Id;
+                    _lastClickTime = now;
+
+                    if (isDoubleClick)
+                    {
+                        if (_expandedNodes.Contains(hit.Id))
+                            _expandedNodes.Remove(hit.Id);
+                        else
+                            _expandedNodes.Add(hit.Id);
+                        // 重置，避免连续三次点击变成两次双击
+                        _lastClickNodeId = null;
+                    }
                 }
             }
             else if (hit.Level == 2)
@@ -825,15 +839,9 @@ namespace Code.UI
                 return parent != null && _expandedNodes.Contains(parent.Id);
             }
             if (string.IsNullOrEmpty(activeId)) return true;
-            if (IsOnActiveChain(node, activeId)) return true;
-            // 沿父链向上爬：如果任何祖先节点被展开，这个子节点也显示
-            var cur = _layout.GetNode(node.ParentId);
-            while (cur != null)
-            {
-                if (_expandedNodes.Contains(cur.Id)) return true;
-                cur = _layout.GetNode(cur.ParentId);
-            }
-            return false;
+            // v0.47.1：路径模式纯净模式——只显示当前链上节点，忽略手动展开状态
+            // 之前路径模式会受全部显示模式的展开状态影响，导致乱显示其他节点
+            return IsOnActiveChain(node, activeId);
         }
 
         /// <summary>仅路径模式：链上节点紧凑重排（根在下→叶在上，同 x 居中堆叠），连线自然变短</summary>
