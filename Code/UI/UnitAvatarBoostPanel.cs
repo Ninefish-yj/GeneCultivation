@@ -36,12 +36,8 @@ namespace Code.UI
         {
             try
             {
-                if (!_tabActive)
-                {
-                    Hide();
-                    return;
-                }
-                Show(__instance);
+                // v0.47.6：用户要求删掉这个头像旁的基因加成小面板
+                Hide();
             }
             catch (Exception e)
             {
@@ -58,12 +54,8 @@ namespace Code.UI
             _tabActive = active;
             try
             {
-                if (!active)
-                {
-                    Hide();
-                    return;
-                }
-                Show(window);
+                // v0.47.6：用户要求删掉这个头像旁的基因加成小面板
+                Hide();
             }
             catch (Exception e)
             {
