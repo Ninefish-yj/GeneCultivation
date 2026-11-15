@@ -28,16 +28,21 @@ namespace Code.Realm
                 int tier = CultivationData.GetRealmTier(actor);
                 if (tier < 10) return; // 10阶使徒级以上才创教
 
-                var rm = MapBox.instance.religions;
-                if (rm == null) return;
+                // v0.47.71：原版 Religion.newReligion 会直接访问 actor.subspecies / actor.kingdom，
+                // 任一为 null 就抛 NRE → 被下面 catch 吞掉 → 看起来"没创教"。先显式判断并记录原因。
+                if (actor.religion != null) { DSDebug.Verbose($"[创教] {actor.getName()} 已有宗教，跳过"); return; }
+                if (MapBox.instance == null || MapBox.instance.religions == null) { DSDebug.Verbose("[创教] 原版宗教系统不可用，跳过"); return; }
+                if (actor.kingdom == null) { DSDebug.Verbose($"[创教] {actor.getName()} 无王国，原版 API 无法创教，跳过"); return; }
+                if (actor.subspecies == null) { DSDebug.Verbose($"[创教] {actor.getName()} 无亚种，跳过"); return; }
 
-                // 检查是否已有宗教
-                if (actor.religion != null) return;
-
-                var religion = rm.newReligion(actor, true);
-                if (religion != null)
+                var religion = MapBox.instance.religions.newReligion(actor, true);
+                if (religion != null && actor.religion != null)
                 {
-                    DSDebug.Verbose($"[VanillaIntegration] {actor.getName()} 创建了宗教");
+                    DSDebug.Verbose($"[创教] {actor.getName()} 创建宗教成功：{religion.name}");
+                }
+                else
+                {
+                    DSDebug.Verbose($"[创教] {actor.getName()} 创教后仍未绑定宗教（religion={religion != null}）");
                 }
             }
             catch (Exception e)
