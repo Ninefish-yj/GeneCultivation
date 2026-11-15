@@ -74,7 +74,17 @@ namespace Code.Realm
                     ReligionTrait trait = new ReligionTrait();
                     trait.id = TraitId;
                     trait.plot_id = PlotId;              // BaseTrait.plot_asset => plots_library.get(plot_id)
-                    trait.group_id = ResolveTraitGroup();
+                    trait.group_id = traitGroup;
+                    // 原版 TraitButton.load → getSprite() → SpriteTextureLoader.getSprite(path_icon)；
+                    // path_icon=null 时字典 TryGetValue(null) 抛 ArgumentNullException: key
+                    trait.path_icon = PickTemplateIcon();
+                    if (string.IsNullOrEmpty(trait.path_icon))
+                    {
+                        DSDebug.Warning("[ReligionRecallRite] 找不到可用的宗教特质图标，跳过仪式特质注册");
+                        _registered = true;
+                        return;
+                    }
+                    trait.show_for_unlockables_ui = false;
                     trait.has_locales = false;
                     trait.show_in_meta_editor = false;   // 不在特质编辑器显示，避免原版 loadAugmentationGroups 空 key 崩溃
                     trait.spawn_random_trait_allowed = false;
@@ -192,6 +202,23 @@ namespace Code.Realm
             return null;
         }
 
+        /// <summary>从已有宗教特质里取一个合法图标路径（避免 path_icon=null 崩原版编辑器）</summary>
+        private static string PickTemplateIcon()
+        {
+            try
+            {
+                var lib = AssetManager.religion_traits;
+                if (lib == null) return null;
+                foreach (var a in lib.getList())
+                {
+                    var tr = a as BaseUnlockableAsset;
+                    if (tr == null || tr.id == TraitId) continue;
+                    if (!string.IsNullOrEmpty(tr.path_icon)) return tr.path_icon;
+                }
+            }
+            catch (Exception) { }
+            return null;
+        }
         /// <summary>取一个已存在的宗教特质分组，避免原版 TraitsEditor 用空 group_id 查字典崩溃</summary>
         private static string ResolveTraitGroup()
         {
