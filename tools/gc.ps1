@@ -141,14 +141,17 @@ function Invoke-Pack {
     $script = Join-Path $toolsDir 'pack.ps1'
     if (-not (Test-Path $script)) { Write-Err '缺少 tools\pack.ps1'; return $false }
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
-    & powershell -NoProfile -ExecutionPolicy Bypass -File $script | Out-Null
+    # 不再吞掉打包输出：失败时把原因打出来，避免只看到"未找到生成的 zip"
+    $packOut = & powershell -NoProfile -ExecutionPolicy Bypass -File $script 2>&1
     $sw.Stop()
+    $packOut | Where-Object { $_ -match '^\[pack\]|error|Exception|拒绝|denied|找不到' } | Select-Object -First 8 | ForEach-Object { Write-Info ([string]$_) }
 
     $ver = Get-Version
     $dirs = @('E:/<steam>\STEAM\steamapps\common\世界盒子mod\基因修炼压缩包', (Join-Path $modDir 'dist'))
     foreach ($dir in $dirs) {
-        if (-not (Test-Path -LiteralPath $dir)) { continue }
-        $zip = Get-ChildItem $dir -Filter ('GeneCultivation_v' + $ver + '.zip') -ErrorAction SilentlyContinue | Select-Object -First 1
+        if (-not (Test-Path -LiteralPath $dir)) { Write-Info ('目录不存在：' + $dir); continue }
+        $zip = Get-ChildItem $dir -Filter 'GeneCultivation_v*.zip' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+        if ($zip -and $zip.Name -notmatch [regex]::Escape($ver)) { Write-Warn ('最新 zip 是 ' + $zip.Name + '，与 mod.json 版本 ' + $ver + ' 不一致') }
         if ($zip) {
             $count = 0
             try {
@@ -165,7 +168,14 @@ function Invoke-Pack {
             return $true
         }
     }
-    Write-Err '未找到生成的 zip'
+    Write-Err '未找到生成的 zip（下面列出实际搜索位置的最新文件）'
+    foreach ($dir in $dirs) {
+        if (-not (Test-Path -LiteralPath $dir)) { Write-Info ('不存在：' + $dir); continue }
+        $recent = Get-ChildItem $dir -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 3
+        if (@($recent).Count -eq 0) { Write-Info ('空目录：' + $dir); continue }
+        Write-Info ('目录：' + $dir)
+        $recent | ForEach-Object { Write-Host ('      ' + $_.Name + '  ' + (Format-Size $_.Length) + '  ' + $_.LastWriteTime.ToString('MM-dd HH:mm')) -ForegroundColor DarkGray }
+    }
     return $false
 }
 
