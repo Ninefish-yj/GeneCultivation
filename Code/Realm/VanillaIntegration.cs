@@ -48,6 +48,11 @@ namespace Code.Realm
                     {
                         try { actor.forgetReligion(); } catch (Exception) { }
                     }
+                    // 兜底：原版 setReligion(null) 内部 unitAdded(null) 可能抛异常，导致仍绑定旧宗教
+                    if (actor.religion != null)
+                    {
+                        try { actor.religion = null; } catch (Exception) { }
+                    }
                     DSDebug.Verbose($"[创教] {actor.getName()} 退出原宗教（创建者不是自己），准备自立教");
                 }
                 if (MapBox.instance == null || MapBox.instance.religions == null) { DSDebug.Verbose("[创教] 原版宗教系统不可用，跳过"); return; }
