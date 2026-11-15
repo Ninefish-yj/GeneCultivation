@@ -142,7 +142,11 @@ if (_panel != null) return;
             _panel.anchorMin = new Vector2(0f, 0.5f);
             _panel.anchorMax = new Vector2(0f, 0.5f);
             _panel.pivot = new Vector2(0f, 0.5f);
-            _panel.sizeDelta = new Vector2(PanelWidth, PanelHeight);
+            // v0.47.43：行高跟随真实字号（UI 缩放后 9pt 可能变 18px，固定 13px 会文字重叠）
+            int fs = Code.Core.GeneCultivationConfig.ScaleFont(9);
+            float rowH = fs + 5f;
+            float panelH = rowH * 5f + 10f;
+            _panel.sizeDelta = new Vector2(PanelWidth * Mathf.Max(1f, fs / 9f), panelH);
             _panel.anchoredPosition = new Vector2(avatarW + AvatarOffsetX, AvatarOffsetY);
             _panel.localScale = Vector3.one;
 
@@ -152,7 +156,8 @@ if (_panel != null) return;
             EnsureRowSprite();
 
             // v0.47.40：原版式样——每行一条独立深灰圆角底 + 左侧色点 + 右侧橙色数值
-            float[] yPos = { -9f, -23f, -37f, -51f, -65f };
+            float[] yPos = new float[5];
+            for (int i = 0; i < 5; i++) yPos[i] = -(5f + i * (rowH + 1f));
             Color[] iconColors = {
                 new Color(0.90f, 0.40f, 0.40f),   // 攻击
                 new Color(0.40f, 0.70f, 0.90f),   // 防御
@@ -169,7 +174,7 @@ if (_panel != null) return;
                 rowRt.anchorMin = new Vector2(0f, 1f);
                 rowRt.anchorMax = new Vector2(0f, 1f);
                 rowRt.pivot = new Vector2(0f, 1f);
-                rowRt.sizeDelta = new Vector2(PanelWidth, 13f);
+                rowRt.sizeDelta = new Vector2(_panel.sizeDelta.x, rowH);
                 rowRt.anchoredPosition = new Vector2(0f, yPos[i]);
                 rowRt.localScale = Vector3.one;
                 Image rowBg = rowGo.GetComponent<Image>();
@@ -183,7 +188,7 @@ if (_panel != null) return;
                 iconRt.anchorMin = new Vector2(0f, 0.5f);
                 iconRt.anchorMax = new Vector2(0f, 0.5f);
                 iconRt.pivot = new Vector2(0f, 0.5f);
-                iconRt.sizeDelta = new Vector2(9f, 9f);
+                iconRt.sizeDelta = new Vector2(fs - 2f, fs - 2f);
                 iconRt.anchoredPosition = new Vector2(3f, 0f);
                 iconRt.localScale = Vector3.one;
                 _iconImages[i] = iconGo.GetComponent<Image>();
@@ -196,12 +201,12 @@ if (_panel != null) return;
                 textRt.anchorMin = new Vector2(1f, 0f);
                 textRt.anchorMax = new Vector2(1f, 1f);
                 textRt.pivot = new Vector2(1f, 0.5f);
-                textRt.sizeDelta = new Vector2(44f, 0f);
+                textRt.sizeDelta = new Vector2(Mathf.Max(30f, _panel.sizeDelta.x * 0.45f), 0f);
                 textRt.anchoredPosition = new Vector2(-3f, 0f);
                 textRt.localScale = Vector3.one;
                 _valueTexts[i] = textGo.GetComponent<Text>();
                 _valueTexts[i].font = LocalizedTextManager.current_font;
-                _valueTexts[i].fontSize = Code.Core.GeneCultivationConfig.ScaleFont(9);
+                _valueTexts[i].fontSize = fs;
                 _valueTexts[i].color = new Color(0.96f, 0.72f, 0.25f);
                 _valueTexts[i].alignment = TextAnchor.MiddleRight;
                 _valueTexts[i].horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -238,7 +243,7 @@ if (_panel != null) return;
                 textRt.localScale = Vector3.one;
                 _valueTexts[i] = textGo.GetComponent<Text>();
                 _valueTexts[i].font = LocalizedTextManager.current_font;
-                _valueTexts[i].fontSize = Code.Core.GeneCultivationConfig.ScaleFont(9);
+                _valueTexts[i].fontSize = fs;
                 _valueTexts[i].color = new Color(0.9f, 0.85f, 0.6f);
                 _valueTexts[i].alignment = TextAnchor.MiddleLeft;
                 _valueTexts[i].horizontalOverflow = HorizontalWrapMode.Overflow;
