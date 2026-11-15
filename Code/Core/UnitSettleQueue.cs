@@ -127,7 +127,7 @@ namespace Code.Core
                     DSDebug.Warning($"[年度结算] 单单位结算 {unitMs:F1}ms：阶{slowTier} id={job.Id} name={(settledActor != null ? settledActor.getName() : "?")}");
                 }
                 // 单单位超预算：立刻收手，下一帧继续（避免一个全图扫描的单位把整帧吃光）
-                if (UnityEngine.Time.realtimeSinceStartup - start >= budgetSec * 2f) break;
+                if (UnityEngine.Time.realtimeSinceStartup - start >= budgetSec) break;   // v0.47.30：超预算立刻停，不再宽限 2 倍
             }
             if (!HasPendingUnitWork && _pendingBackfilled > 0)
             {

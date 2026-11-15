@@ -138,6 +138,21 @@ namespace Code.Combat.Fx
         public static float MaxWorldTiles => Code.Core.GeneCultivationConfig.EnableRichFx ? 8f : 5f;
         private const int MaxLive = 1500;
 
+        /// <summary>v0.47.30：按性能档位收紧存活粒子上限（UltraLow 时 1500 个粒子更新要 20~29ms）</summary>
+        private static int EffectiveMaxLive
+        {
+            get
+            {
+                switch (Code.Core.PerfGovernor.Current)
+                {
+                    case Code.Core.PerfGovernor.Tier.UltraLow: return 150;
+                    case Code.Core.PerfGovernor.Tier.Minimal: return 400;
+                    case Code.Core.PerfGovernor.Tier.Balanced: return 900;
+                    default: return MaxLive;
+                }
+            }
+        }
+
         /// <summary>同屏粒子上限（超过后只保留 55% 的新增）</summary>
         public static int BrightnessBudget = 220;
         private static readonly List<CombatFxParticle> _live = new List<CombatFxParticle>();
@@ -271,7 +286,7 @@ namespace Code.Combat.Fx
         private static CombatFxParticle Take(Sprite[] frames, Vector2 pos, float px, float life, FxLayer layer, int order)
         {
             EnsureInit();
-            if (_live.Count >= MaxLive) return null;
+            if (_live.Count >= EffectiveMaxLive) return null;
             // v0.45.2 高倍速适配：>50倍速下，粒子生成概率降低90%，避免疯狂生成卡死
             if (Code.Core.AnnualTickManager.IsHighSpeed && UnityEngine.Random.value > 0.1f) return null;
             CombatFxParticle p = _free.Count > 0 ? _free.Pop() : Create();
@@ -348,7 +363,7 @@ namespace Code.Combat.Fx
         {
             // v0.47.0：先判上限再取池对象，避免"取了又还"的无意义抖动
             EnsureInit();
-            if (_live.Count >= MaxLive) return null;
+            if (_live.Count >= EffectiveMaxLive) return null;
             CombatFxParticle p = _free.Count > 0 ? _free.Pop() : Create();
             p.One[0] = sprite;
             p.Frames = p.One;
