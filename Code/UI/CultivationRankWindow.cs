@@ -193,7 +193,7 @@ namespace Code.UI
 
                 bool en = UILocalization.CurrentLanguage == "en";
                 int show = Mathf.Min(10, _snapshot.Count);
-                float rowW = contentRect.width - 20f;
+                float rowW = contentRect.width - 36f;   // v0.47.41：预留滚动条宽度，避免右侧文字被滚动视口裁掉
                 // v0.27.54 进度条基准：降序榜取第一名、最稳固榜取全榜最大失控（进度条语义=相对该榜最大值的占比）
                 float maxMetric = ComputeMaxMetric();
                 for (int i = 0; i < show; i++)
@@ -423,14 +423,14 @@ namespace Code.UI
             }
             GUIStyle nameStyle = DSGUIStylePool.Label(top3 ? _fontSize + 1 : _fontSize, FontStyle.Bold);
             GUI.color = selected ? DSUITheme.AccentGold : (top3 ? new Color(1f, 0.97f, 0.88f, 1f) : DSUITheme.BodyText);
-            GUI.Label(new Rect(textX, y1, textW, nameH), actor.getName(), nameStyle);
+            GUI.Label(new Rect(textX, y1, textW, nameH), FitText(nameStyle, actor.getName(), textW), nameStyle);   // v0.47.41：超长名字截断
             GUI.color = Color.white;
 
             // 第 1 名：名字右上方皇冠装饰（参考图前三专属头饰）
             if (rank == 1 && CrownTexture != null)
             {
                 GUI.color = new Color(1f, 0.85f, 0.25f, 1f);
-                GUI.DrawTexture(new Rect(textX + 4f, y1 - 12f, 28f, 22f), CrownTexture);
+                GUI.DrawTexture(new Rect(badgeRect.x - 3f, rowRect.y - 7f, 26f, 20f), CrownTexture);   // v0.47.41：皇冠挂在徽章上方，不再压名字
                 GUI.color = Color.white;
             }
 
@@ -480,7 +480,12 @@ namespace Code.UI
             if (!string.IsNullOrEmpty(sub))
             {
                 GUIStyle subStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Bold, true, TextAnchor.MiddleCenter);
-                Vector2 subSize = subStyle.CalcSize(new GUIContent(sub));
+                // v0.47.41：胶囊宽度受"境界名右侧剩余空间"约束，超长就截断，避免被行/视口裁掉
+                float tierW = tierStyle.CalcSize(new GUIContent(UILocalization.GetTierName(realmTier))).x;
+                float capMaxW = rowRect.xMax - padR - (rowRect.x + padL + 16f + tierW + 8f) - 2f;
+                if (capMaxW < 40f) capMaxW = 40f;
+                string capText = FitText(subStyle, sub, capMaxW - 12f);
+                Vector2 subSize = subStyle.CalcSize(new GUIContent(capText));
                 float capH = subH;
                 Rect capRect = new Rect(rowRect.xMax - padR - subSize.x - 12f, y2, subSize.x + 12f, capH);
                 Color capFill = _sortMode == 2
@@ -490,7 +495,7 @@ namespace Code.UI
                     : new Color(0.16f, 0.20f, 0.26f, 0.92f);
                 DrawRoundRect(capRect, capH / 2f, capFill, new Color(0f, 0f, 0f, 0.40f), 1f);
                 GUI.color = Color.white;
-                GUI.Label(capRect, sub, subStyle);
+                GUI.Label(capRect, capText, subStyle);
                 GUI.color = Color.white;
             }
 
@@ -529,6 +534,21 @@ namespace Code.UI
             DrawRoundRect(fillRect, 2f, barFill, new Color(0f, 0f, 0f, 0f), 0f);
 
             GUILayout.Space(6f);
+        }
+        /// <summary>v0.47.41：按可用宽度截断文本（加省略号），避免缩放后文字压到其它元素或被裁切</summary>
+        private static string FitText(GUIStyle style, string text, float maxW)
+        {
+            if (string.IsNullOrEmpty(text) || style == null || maxW <= 4f) return text;
+            if (style.CalcSize(new GUIContent(text)).x <= maxW) return text;
+            const string ell = "…";
+            int lo = 0, hi = text.Length;
+            while (lo < hi)
+            {
+                int mid = (lo + hi + 1) / 2;
+                if (style.CalcSize(new GUIContent(text.Substring(0, mid) + ell)).x <= maxW) lo = mid;
+                else hi = mid - 1;
+            }
+            return lo <= 0 ? ell : text.Substring(0, lo) + ell;
         }
 
         /// <summary>v0.27.51：圆形名次徽章（金/银/铜专属彩徽 + 黑色描边 + 高光），4~10 名灰色小圆徽</summary>
