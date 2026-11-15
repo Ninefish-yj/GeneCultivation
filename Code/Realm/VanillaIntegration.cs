@@ -32,7 +32,7 @@ namespace Code.Realm
                 // 任一为 null 就抛 NRE → 被下面 catch 吞掉 → 看起来"没创教"。先显式判断并记录原因。
                 if (actor.religion != null) { DSDebug.Verbose($"[创教] {actor.getName()} 已有宗教，跳过"); return; }
                 if (MapBox.instance == null || MapBox.instance.religions == null) { DSDebug.Verbose("[创教] 原版宗教系统不可用，跳过"); return; }
-                if (actor.kingdom == null) { DSDebug.Verbose($"[创教] {actor.getName()} 无王国，原版 API 无法创教，跳过"); return; }
+                // v0.47.72：无王国也能创教（ReligionKingdomlessPatch 接管无王国分支）
                 if (actor.subspecies == null) { DSDebug.Verbose($"[创教] {actor.getName()} 无亚种，跳过"); return; }
 
                 var religion = MapBox.instance.religions.newReligion(actor, true);
