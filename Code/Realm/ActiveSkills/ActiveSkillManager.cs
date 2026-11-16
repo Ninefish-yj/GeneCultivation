@@ -117,7 +117,7 @@ namespace Code.Realm.ActiveSkills
                     // 雷神之怒：单体高伤 + 眩晕
                     if (target != null)
                     {
-                        target.getHit(GetCasterAttack(caster) * def.Power, false, AttackType.Other, null, false, false, true);
+                        target.getHit(GetCasterAttack(caster) * def.Power, false, AttackType.Other, caster, false, false, true);
                         DSStatusManager.SafeAddStatusEffect(target, "stunned", 2f);
                     }
                     break;
@@ -128,7 +128,7 @@ namespace Code.Realm.ActiveSkills
                     {
                         float hpRatio = Mathf.Clamp01(target.getHealthRatio());
                         float multiplier = def.Power * (1f + (1f - hpRatio) * 2f);
-                        target.getHit(GetCasterAttack(caster) * multiplier, false, AttackType.Other, null, false, false, true);
+                        target.getHit(GetCasterAttack(caster) * multiplier, false, AttackType.Other, caster, false, false, true);
                     }
                     break;
 

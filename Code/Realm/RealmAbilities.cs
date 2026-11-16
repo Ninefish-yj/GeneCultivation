@@ -840,7 +840,7 @@ namespace Code.Realm
                                         {
                                             // ★ 距离衰减：中心100%，边缘50%
                                             float finalDmg = ultDamage * (1f - dist / ultRange * 0.5f);
-                                            enemy.getHit(finalDmg, false, AttackType.Other, null, false, false, true);
+                                            enemy.getHit(finalDmg, false, AttackType.Other, actor, false, false, true);
                                             ultDamaged++;
                                         }
                                     }
@@ -859,7 +859,7 @@ namespace Code.Realm
                             // v0.28.62：统一敌友判定（含野生/虫族同族不互伤）
                 if (!Code.Combat.CombatTargeting.CanDamage(actor, enemy)) continue;
                             // 真神全屏无衰减
-                            enemy.getHit(ultDamage, false, AttackType.Other, null, false, false, true);
+                            enemy.getHit(ultDamage, false, AttackType.Other, actor, false, false, true);
                             ultDamaged++;
                         }
                     }
