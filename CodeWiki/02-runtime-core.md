@@ -266,7 +266,7 @@ DSEventManager.RecordEvent(
 | `LifecycleRegistry` | `Code/Core/LifecycleRegistry.cs` | 世界加载/单位死亡清理回调的登记与统一执行 |
 | `ObjectPool` | `Code/Core/ObjectPool.cs` | 特效/UI 对象复用 |
 | `UtilityHelpers` | `Code/Core/UtilityHelpers.cs` | 通用数学/字符串辅助 |
-| `DSDebug` | `Code/Core/DSDebug.cs` | 分级日志（Verbose/Warning/Error），统一前缀 |
+| `DSDebug` | `Code/Core/DSDebug.cs` | 分级日志（Verbose/Warning/Error）；Verbose 同消息 2s、全局 20 条/秒节流 |
 | `DSEventTexts` | `Code/Core/DSEventTexts.cs` | 事件文案模板（先驱、突破描述等） |
 
 ### 9.1 基因能量公式
@@ -290,4 +290,5 @@ DSEventManager.RecordEvent(
 3. 任何补丁入口必须 `try/catch` + `Safe.Report`，返回原版默认行为。
 4. 任何全局遍历必须受预算控制（`PerfGovernor` 或固定毫秒）。
 5. 日志使用 `DSDebug`，避免 `Debug.Log` 刷屏；高频路径用 `Verbose` 或限频。
-6. 关键路径的空 `catch` 不再完全静默：`ModClass` 初始化、`AnnualTickDriver` 调度、`CultivationData` 读写统一记录 `DSDebug.Verbose`。
+6. `DSDebug.Verbose` 已内置两级节流（同消息 2s、全局 20 条/秒），超额部分合并为每秒一条汇总；`Warning` 按消息 10s 节流；`Error` 不节流。
+7. 关键路径的空 `catch` 不再完全静默：`ModClass` 初始化、`AnnualTickDriver` 调度、`CultivationData` 读写统一记录 `DSDebug.Verbose`。
