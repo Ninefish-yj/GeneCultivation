@@ -166,7 +166,7 @@
 | `DimensionWorldManager.MetaFilePath` | [DimensionWorldManager.cs](../Code/Dimension/DimensionWorldManager.cs) | 存档目录 |
 | `SectManager.Init/RebuildFromActors` | [SectManager.cs](../Code/Sect/SectManager.cs) | 宗门 |
 | `SectManager.FoundSect/JoinSect/EnsureSectMembership` | [SectManager.cs](../Code/Sect/SectManager.cs) | 组织操作 |
-| `DisasterManager.Init/OnAnnualTick` | [DisasterManager.cs](../Code/Disaster/DisasterManager.cs#L40) | 灾难 |
+| `DisasterManager.Init/OnAnnualTick` | [DisasterManager.cs](../Code/Disaster/DisasterManager.cs#L54) | 灾难 |
 | `DisasterManager.GetBarrierIntegrity/ForceRepairBarrier` | 同上 | 天地屏障 |
 | `DaVoidRift`（内部） | 同上 | 虚空裂隙 |
 | `ZergCompat.AllowAwaken/IsZerg` | [ZergCompat.cs](../Code/Compat/ZergCompat.cs) | 虫族兼容 |
