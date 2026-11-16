@@ -137,9 +137,9 @@ namespace Code.Core
 
             // ====== S级：核心，每帧都跑 ======
             // v0.26.111：性能自适应监视器（每秒统计帧率，自动 Full/Balanced/Minimal 升降档）
-            try { PerfGovernor.Tick(); } catch (Exception) { }
+            try { PerfGovernor.Tick(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
             // v0.47.0：性能计量层窗口滚动 + FPS
-            try { PerfMeter.Tick(); } catch (Exception) { }
+            try { PerfMeter.Tick(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
 
             // v0.46.2：轻量性能探针（默认关，调试用）
             try
@@ -147,7 +147,7 @@ namespace Code.Core
                 if (GeneCultivationConfig.EnablePerfProbe)
                     PerfProbe.Tick();
             }
-            catch (Exception) { }
+            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
 
             // 世界未加载时不处理
             if (World.world == null) return;
@@ -199,7 +199,7 @@ namespace Code.Core
                     AnnualTickManager.FlushUnitSettlement(settleBudgetMs);
                 }
             }
-            catch (Exception) { }
+            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
 
             // ====== S级：年龄事件消费（v0.47.6：updateAge 钩子只入队，这里按预算判定） ======
             try
@@ -214,10 +214,10 @@ namespace Code.Core
                     finally { PerfMeter.End(PerfMeter.Section.AgeDrain, ageT0); }
                 }
             }
-            catch (Exception) { }
+            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
 
             // ====== S级：年度结算分帧管线（v0.47.11：一年 7 步，每帧做一步，单帧几毫秒） ======
-            try { AnnualTickManager.DrainAnnualSteps(4f); } catch (Exception) { }
+            try { AnnualTickManager.DrainAnnualSteps(4f); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
 
             // ====== S级：突破判定队列（v0.47.13：每帧最多 2 个，单个突破链约 12ms 不再撑爆一帧） ======
             try
@@ -225,7 +225,7 @@ namespace Code.Core
                 if (AnnualTickManager.PendingBreakthroughCount > 0)
                     AnnualTickManager.DrainBreakthroughQueue(4f, 2);
             }
-            catch (Exception) { }
+            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
 
             // ====== A级：重要，每2帧跑一次 ======
             if (Time.realtimeSinceStartup >= _nextLevelA)
@@ -236,7 +236,7 @@ namespace Code.Core
                 PruneCombatStates();
 
                 // v0.45.34：定期清理所有静态字典中的死单位条目（防内存泄漏）
-                try { StaticDictionaryCleaner.Update(); } catch (Exception) { }
+                try { StaticDictionaryCleaner.Update(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
 
                 // 副手武器槽清理（60秒节流全遍历，清除死亡单位条目）
                 try { Code.Combat.OffhandWeaponSystem.UpdateCleanup(Time.deltaTime); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] Anonymous 异常: " + dsEx.Message); }
@@ -267,10 +267,10 @@ namespace Code.Core
                 }
 
                 // v0.28.14：活跃超能者列表增量轮转（每帧一段，约 1 秒一圈）
-                try { AnnualTickManager.TickActiveListSlice(); } catch (Exception) { }
+                try { AnnualTickManager.TickActiveListSlice(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
 
                 // v0.27.4：造陆按秒静默处理（低阶/干燥地面直接跳过）
-                try { RealmAbilities.TickLandReshape(); } catch (Exception) { }
+                try { RealmAbilities.TickLandReshape(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
 
                 // v0.47.0：单位结算消费已上移到 S 级每帧执行（见上），这里不再重复消费。
             }
@@ -281,10 +281,10 @@ namespace Code.Core
                 _nextLevelC = Time.realtimeSinceStartup + (highSpeed ? 4.0f : 1.0f);
 
                 // v0.27.34 裂隙虚空持续涌动（特效持续=裂隙持续，世界暂停不重放）
-                try { Code.Disaster.DisasterManager.TickRiftPulse(); } catch (Exception) { }
+                try { Code.Disaster.DisasterManager.TickRiftPulse(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
 
                 // v0.47.8：把「真神全局数据」的合并写盘放到低频调度里（死亡路径只标脏，不做磁盘 IO）
-                try { Code.Realm.TrueGodManager.FlushPendingGlobalData(); } catch (Exception) { }
+                try { Code.Realm.TrueGodManager.FlushPendingGlobalData(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
             }
 
             // 每600帧输出一次调试信息（仅在详细日志模式下）
@@ -514,7 +514,7 @@ namespace Code.Core
                         {
                             isFleeing = challenger.isTask("flee");
                         }
-                        catch { }
+                        catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
 
                         if (isFleeing)
                         {
@@ -537,7 +537,7 @@ namespace Code.Core
                         }
                     }
                 }
-                catch { }
+                catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
             }
 
             // 战斗结束后，根据谁活下来决定结果
@@ -551,7 +551,7 @@ namespace Code.Core
                 int dfTier = Code.Data.CultivationData.GetRealmTier(defender);
                 isSameTierChallenge = (chTier == dfTier);
             }
-            catch { }
+            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
 
             // 检查被挑战者是否逃跑
             bool defenderFled = false;
@@ -562,7 +562,7 @@ namespace Code.Core
                     defenderFled = defender.isTask("flee");
                 }
             }
-            catch { }
+            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
 
             // 检查挑战者是否逃跑（可能已经处理过，再查一次用于结果判定）
             bool challengerFled = false;
@@ -573,7 +573,7 @@ namespace Code.Core
                     challengerFled = challenger.isTask("flee");
                 }
             }
-            catch { }
+            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
 
             // 记录历史事件
             try
@@ -662,7 +662,7 @@ namespace Code.Core
                         challengerName, challenger.getID(), tier, challenger, true);
                 }
             }
-            catch { }
+            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
 
             // 移除破境之势状态
             // 状态效果持续5秒后自动消失，不用主动移除
@@ -683,7 +683,7 @@ namespace Code.Core
                     PlayTeleportEffect(defender);
                 }
             }
-            catch { }
+            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
         }
         private void TeleportActor(Actor actor, Vector2 pos)
         {
@@ -717,7 +717,7 @@ namespace Code.Core
                     posProperty.SetValue(actor, pos);
                 }
             }
-            catch { }
+            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
         }
 
         /// <summary>播放传送特效</summary>
@@ -734,7 +734,7 @@ namespace Code.Core
                     effectMethod.Invoke(actor, null);
                 }
             }
-            catch { }
+            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
         }
 
         /// <summary>通过反射设置单位的攻击目标</summary>

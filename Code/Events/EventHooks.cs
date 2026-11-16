@@ -62,6 +62,8 @@ namespace Code.Events
         /// </summary>
         public static void Init()
         {
+            RegisterLifecycleCallbacks();
+
             // 防止重复挂载静态事件委托（mod热重载时）
             if (_worldLoadedHooked) return;
 
@@ -89,6 +91,44 @@ namespace Code.Events
             }
         }
 
+        private static bool _lifecycleRegistered;
+
+        /// <summary>把世界加载/单位死亡时的清理动作登记到 LifecycleRegistry（幂等）。</summary>
+        private static void RegisterLifecycleCallbacks()
+        {
+            if (_lifecycleRegistered) return;
+            _lifecycleRegistered = true;
+
+            // ---- 世界加载：顺序与原硬编码列表一致 ----
+            LifecycleRegistry.RegisterWorldLoaded("annual.reset_year_tracker",
+                () => Code.Core.AnnualTickManager.ResetYearTracker());
+            LifecycleRegistry.RegisterWorldLoaded("flight.rebuild_registry",
+                () => Code.Realm.HighTierFlight.RebuildRegistry());
+            LifecycleRegistry.RegisterWorldLoaded("title.invalidate_display_names",
+                () => Code.Realm.TitleSuffixManager.InvalidateAllDisplayNames());
+            LifecycleRegistry.RegisterWorldLoaded("genome.clear_caches",
+                () => Code.Realm.Genome.GenomeEffects.ClearAllCaches());
+            LifecycleRegistry.RegisterWorldLoaded("stats.reset",
+                () => Code.Core.DSGlobalStats.Reset());
+            LifecycleRegistry.RegisterWorldLoaded("data.clear_runtime_caches",
+                () => Code.Data.CultivationData.ClearRuntimeCaches());
+
+            // ---- 单位死亡 ----
+            LifecycleRegistry.RegisterActorDeath("static_dict.purge", actor =>
+            {
+                if (Code.Core.GeneCultivationConfig.EnableDeathImmediateCleanup)
+                    Code.Core.StaticDictionaryCleaner.PurgeOnActorDeath(actor);
+            });
+            LifecycleRegistry.RegisterActorDeath("annual.unregister_cultivator",
+                actor => Code.Core.AnnualTickManager.UnregisterCultivator(actor));
+            LifecycleRegistry.RegisterActorDeath("flight.unregister",
+                actor => Code.Realm.HighTierFlight.Unregister(actor));
+            LifecycleRegistry.RegisterActorDeath("title.invalidate_display_name",
+                actor => Code.Realm.TitleSuffixManager.InvalidateDisplayName(actor));
+            LifecycleRegistry.RegisterActorDeath("fx.death_burst",
+                actor => Code.Combat.Fx.CombatFxDirector.DeathBurst(actor));
+        }
+
         /// <summary>
         /// 世界加载后：批量给所有存活单位注册死亡回调。
         /// </summary>
@@ -103,20 +143,9 @@ namespace Code.Events
             Code.Dimension.DimensionRealmManager.Init();
                         Code.Combat.VirtualWeaponSystem.Init();
             Code.Realm.DSSkillEffectManager.Init();
-            //  重置年度Tick时间追踪（读档/新世界：时间基准归零，防止跨档时间错乱）
-            //  （v0.26.19：移除过时的 Code.ModClass.ResetAnnualTickTracker 死调用，由下方 ResetYearTracker 统一重置）
-            //  重置年度结算防重标记 + 重建活跃超能者列表（读档后立刻重建，旧档单位不丢、首年不被防重误跳）
-            try { Code.Core.AnnualTickManager.ResetYearTracker(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnWorldLoaded 异常: " + dsEx.Message); }
-            // v0.47.0：重建高阶位登记表（飞行/悬浮热路径的 O(1) 早退；读档后旧世界的 Actor 引用必须清掉）
-            try { Code.Realm.HighTierFlight.RebuildRegistry(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnWorldLoaded 高阶位登记表异常: " + dsEx.Message); }
-            // v0.47.0：展示名缓存跨档清空（语言/开关/称号都会变）
-            try { Code.Realm.TitleSuffixManager.InvalidateAllDisplayNames(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnWorldLoaded 展示名缓存异常: " + dsEx.Message); }
-            // v0.47.3：基因有效集/表达缓存跨档清空
-            try { Code.Realm.Genome.GenomeEffects.ClearAllCaches(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnWorldLoaded 基因缓存异常: " + dsEx.Message); }
-            //  重置全局统计累计计数器（纯随档，不跨存档）
-            try { Code.Core.DSGlobalStats.Reset(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnWorldLoaded 异常: " + dsEx.Message); }
-            //  清空运行时缓存（防止跨存档串数据）
-            try { Code.Data.CultivationData.ClearRuntimeCaches(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnWorldLoaded 异常: " + dsEx.Message); }
+            //  缓存/统计重置统一走生命周期注册表
+            //  （v0.48.0：新增系统只需注册回调，不再改这里；顺序见 RegisterLifecycleCallbacks）
+            LifecycleRegistry.RunWorldLoaded();
 
             int count = 0;
             foreach (var actor in World.world.units.units_only_alive)
@@ -171,25 +200,9 @@ namespace Code.Events
         {
             if (deadActor == null) return;
 
-            // v0.46.0：死亡即时清理——单位死亡时立即清理所有相关字典，不用等30秒周期清理
-            try
-            {
-                if (Code.Core.GeneCultivationConfig.EnableDeathImmediateCleanup)
-                    Code.Core.StaticDictionaryCleaner.PurgeOnActorDeath(deadActor);
-            }
-            catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 死亡即时清理异常: " + dsEx.Message); }
-
-            // v0.46.12：从活跃超能者列表移除（事件驱动，替代每帧遍历）
-            try { Code.Core.AnnualTickManager.UnregisterCultivator(deadActor); }
-            catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 注销活跃超能者异常: " + dsEx.Message); }
-
-            // v0.47.0：从高阶位登记表移除（飞行/悬浮热路径的 O(1) 早退依赖它保持干净）
-            try { Code.Realm.HighTierFlight.Unregister(deadActor); }
-            catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 注销高阶位登记异常: " + dsEx.Message); }
-
-            // v0.47.0：展示名缓存里不保留死单位引用（避免缓存持有已销毁 Actor）
-            try { Code.Realm.TitleSuffixManager.InvalidateDisplayName(deadActor); }
-            catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 注销展示名缓存异常: " + dsEx.Message); }
+            // v0.48.0：死亡清理统一走生命周期注册表
+            // （静态字典清扫 / 活跃超能者 / 高阶位登记 / 展示名）
+            LifecycleRegistry.RunActorDeath(deadActor);
 
         // v0.26.121：超神/真神陨落 → 自动记入圣所/回归池（此时 data 仍完整）
         try { Code.Realm.TrueGodManager.EnshrineOnDeath(deadActor); }

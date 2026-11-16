@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>11</LangVersion>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <DefineConstants>$(DefineConstants);UNIT_TESTS</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- 只链接纯逻辑源码：不引入 UnityEngine / WorldBox 依赖 -->
+  <ItemGroup>
+    <Compile Include="../Code/Realm/Genome/GenomeDef.cs" Link="Source/GenomeDef.cs" />
+    <Compile Include="../Code/Realm/Genome/GenomeCodec.cs" Link="Source/GenomeCodec.cs" />
+    <Compile Include="../Code/Realm/Genome/GenomeModel.Pure.cs" Link="Source/GenomeModel.Pure.cs" />
+    <Compile Include="../Code/Core/Persistence/SaveKeys.cs" Link="Source/SaveKeys.cs" />
+    <Compile Include="../Code/Core/Persistence/SaveSchema.cs" Link="Source/SaveSchema.cs" />
+    <Compile Include="../Code/Combat/CombatPowerCalculator.Core.cs" Link="Source/CombatPowerCalculator.Core.cs" />
+    <Compile Include="../Code/Combat/CombatBalance.Tiers.cs" Link="Source/CombatBalance.Tiers.cs" />
+    <Compile Include="../Code/Realm/RealmAbilityTable.cs" Link="Source/RealmAbilityTable.cs" />
+  </ItemGroup>
+
+</Project>

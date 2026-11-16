@@ -42,6 +42,7 @@ namespace Code.Combat
                     return;
 
                 float damage = pDamage;
+                bool critVisual = false;   // 纯表现标记：伤害数字用红色，不参与任何结算
                 Actor from = pAttacker as Actor;
                 // v0.47.0：高倍速（>50x）下跳过纯表现层调用。
                 // 命中次数 = 倍速 ticks × 参战单位数，演出链（命中火花/漫画冲击帧/叙事/电链/武器光效）
@@ -207,7 +208,11 @@ namespace Code.Combat
                     try
                     {
                         float critChance = Code.Realm.GeneExpressionSystem.GetIndividualEffectSum(from, Code.Realm.GeneEffectType.CriticalChance, 0.5f);
-                        if (critChance > 0f && UnityEngine.Random.value < critChance) damage *= 2f;
+                        if (critChance > 0f && UnityEngine.Random.value < critChance)
+                        {
+                            damage *= 2f;
+                            critVisual = true;
+                        }
                     }
                     catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 暴击应用失败: " + dsEx.Message); }
 
@@ -281,6 +286,7 @@ namespace Code.Combat
                     if (divineCrit > 0f && UnityEngine.Random.value < divineCrit)
                     {
                         damage *= 2f;
+                        critVisual = true;
                         Code.Core.DSDebug.Verbose($"[GeneCultivation] {from.getName()} 神创暴击！伤害×2");
                     }
                 }
@@ -365,6 +371,18 @@ namespace Code.Combat
                     }
                 }
                 catch (System.Exception dsFxEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 命中演出失败: " + dsFxEx.Message); }
+
+                // v0.48.3 战斗表现：伤害数字 + 命中震屏（纯表现，不影响伤害/状态）
+                try
+                {
+                    if (cosmetic && from != null && __instance != null && CultivationData.IsAscended(from))
+                    {
+                        int attackerTier = CultivationData.GetRealmTier(from);
+                        Code.Combat.Fx.CombatDamageNumbers.Show(__instance, damage, critVisual, attackerTier, false);
+                        Code.Combat.Fx.CombatFxDirector.HitShake(damage, attackerTier);
+                    }
+                }
+                catch (System.Exception dsNumEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 伤害数字失败: " + dsNumEx.Message); }
 
                 // v0.21.43 战斗叙事层：全部伤害计算完成后，按情境触发
                 //   对峙/绝境爆发/斩杀终幕/援护救援（纯表现层，零每帧成本）

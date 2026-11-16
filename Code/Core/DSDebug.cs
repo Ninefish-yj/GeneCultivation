@@ -131,10 +131,69 @@ namespace Code.Core
 
         public static void Verbose(string message)
         {
-            if (GeneCultivationConfig.EnableVerboseLog)
+            if (!GeneCultivationConfig.EnableVerboseLog || string.IsNullOrEmpty(message)) return;
+
+            float now = System.Environment.TickCount / 1000f;
+
+            // v0.48.1：Verbose 两级节流——同一消息 2 秒内只出一条；全局每秒最多 20 条。
+            // 详细日志常被每帧/每单位调用冲爆，节流后仍能看清"发生了什么"，但不会刷屏。
+            if (now - _verboseWindowAt >= 1f)
             {
-                Debug.Log(Prefix(message) + message);
-                // WriteToFile("VERBOSE", message);
+                if (_verboseSuppressed > 0)
+                    Debug.Log($"[GeneCultivation] [Verbose 节流] 最近 {now - _verboseWindowAt:F0}s 抑制 {_verboseSuppressed} 条重复/超额日志");
+                _verboseWindowAt = now;
+                _verboseWindowCount = 0;
+                _verboseSuppressed = 0;
+            }
+            if (_verboseWindowCount >= VERBOSE_MAX_PER_SEC)
+            {
+                _verboseSuppressed++;
+                VerboseSuppressedTotal++;
+                return;
+            }
+
+            string key = message.Length <= 96 ? message : message.Substring(0, 96);
+            _verboseCount.TryGetValue(key, out int n);
+            n++;
+            if (_verboseNextAt.TryGetValue(key, out float nextAt) && now < nextAt)
+            {
+                _verboseCount[key] = n;
+                _verboseSuppressed++;
+                VerboseSuppressedTotal++;
+                return;
+            }
+
+            _verboseNextAt[key] = now + VERBOSE_THROTTLE_SEC;
+            _verboseCount[key] = 0;
+            _verboseWindowCount++;
+            string suffix = n > 1 ? $"（近 {VERBOSE_THROTTLE_SEC:F0}s 共 {n} 次）" : "";
+            Debug.Log(Prefix(message) + message + suffix);
+
+            if (_verboseNextAt.Count > VERBOSE_KEY_MAX) PruneVerboseKeys(now);
+        }
+
+        private const float VERBOSE_THROTTLE_SEC = 2f;
+        private const int VERBOSE_MAX_PER_SEC = 20;
+        private const int VERBOSE_KEY_MAX = 512;
+        private static readonly System.Collections.Generic.Dictionary<string, float> _verboseNextAt =
+            new System.Collections.Generic.Dictionary<string, float>();
+        private static readonly System.Collections.Generic.Dictionary<string, int> _verboseCount =
+            new System.Collections.Generic.Dictionary<string, int>();
+        private static float _verboseWindowAt;
+        private static int _verboseWindowCount;
+        private static int _verboseSuppressed;
+
+        /// <summary>累计被节流抑制的 Verbose 条数（调试面板可读）</summary>
+        public static int VerboseSuppressedTotal { get; private set; }
+
+        private static void PruneVerboseKeys(float now)
+        {
+            var dead = new System.Collections.Generic.List<string>();
+            foreach (var kv in _verboseNextAt) if (now >= kv.Value) dead.Add(kv.Key);
+            for (int i = 0; i < dead.Count; i++)
+            {
+                _verboseNextAt.Remove(dead[i]);
+                _verboseCount.Remove(dead[i]);
             }
         }
 

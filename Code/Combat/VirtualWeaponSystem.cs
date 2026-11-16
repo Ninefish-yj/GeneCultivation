@@ -66,7 +66,7 @@ namespace Code.Combat
         }
 
         /// <summary>
-        /// 初始化能量刃投射物（参考红袍法师的火球投射物）
+        /// 初始化能量刃投射物
         /// </summary>
         private static void InitEnergyBladeProjectile()
         {
@@ -151,7 +151,7 @@ namespace Code.Combat
 
         /// <summary>
         /// 注册能量刃真实武器（v0.18.77）
-        /// 参考原版 $range 武器模板（ItemLibrary.initTemplatesWeapons）：Range 型 + projectile 绑定能量刃投射物，
+        /// 沿用原版 $range 武器模板（ItemLibrary.initTemplatesWeapons）：Range 型 + projectile 绑定能量刃投射物，
         /// 单位装备后原版 AI 攻击自动发射投射物（Actor攻击逻辑 getWeaponAsset().projectile + hasRangeAttack()），
         /// 不再需要反射 hack；武器持握贴图 items/weapons/w_ds_energy_blade。
         /// </summary>

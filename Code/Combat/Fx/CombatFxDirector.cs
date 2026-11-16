@@ -14,7 +14,7 @@ using UnityEngine;
 
 namespace Code.Combat.Fx
 {
-    public static class CombatFxDirector
+    public static partial class CombatFxDirector
     {
         /// <summary>登神暗幕自动恢复的计时器（秒）。</summary>
         private static float _ascendVeilTimer;
@@ -196,6 +196,13 @@ namespace Code.Combat.Fx
                 // v0.18.91：受击演出对准单位身体中心（大众认知：伤害作用在身体上）
                 // v0.21.18：跟随浮空高度——人被击飞抛上天，命中火花/星星打在天上（空中连击的"在天上打"）
                 pos.y += FxAnchors.BodyCenterOffset + Code.Combat.Moves.CombatImpactPose.AirOffsetY(victim);
+                // v0.48.3：受击白闪（0.1 秒）——让每一次有效命中都有"打中了"的瞬时反馈
+                try
+                {
+                    FxEase.SpawnEased(CombatFxArt.White, pos, 0f, 0.1f, FxLayer.Top, 70,
+                        new Color(1f, 1f, 1f, 0.5f), 0.22f, 0.55f, 0f);
+                }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 // v0.40.3：命中火花/爆炸用**攻击者**的原素色；攻方无原素时退回受击者，再退回中性白
                 Actor hitBy = victim.attack_target as Actor;
                 Color neutral = new Color(0.85f, 0.90f, 1f);
@@ -292,6 +299,66 @@ namespace Code.Combat.Fx
             }
         }
 
+        // ----------------------------------------------------- 打击感补充 --
+
+        private static float _lastHitShakeTime = -1f;
+
+        /// <summary>命中震屏：按伤害与境界给极轻的镜头反馈，全局节流避免眩晕。</summary>
+        public static void HitShake(float damage, int tier)
+        {
+            if (!Code.Core.PerfGovernor.FxAllowed) return;
+            if (Code.Core.AnnualTickManager.IsHighSpeed) return;
+            if (damage < 10f && tier < 6) return;   // 挠痒级伤害不震
+
+            float now = Time.unscaledTime;
+            if (now - _lastHitShakeTime < 0.12f) return;
+            _lastHitShakeTime = now;
+
+            float p = Mathf.Clamp01(damage / 1200f);
+            float amp = 0.008f + 0.022f * p + (tier >= 10 ? 0.008f : 0f);
+            float dur = 0.05f + 0.06f * p;
+            try
+            {
+                World.world.startShake(Mathf.Min(dur, 0.12f), Mathf.Min(amp, 0.045f), 0.3f);
+            }
+            catch (Exception e)
+            {
+                Code.Core.DSDebug.Verbose("[CombatFx] HitShake: " + e.Message);
+            }
+        }
+
+        private static float _lastDeathBurstTime = -10f;
+
+        /// <summary>死亡爆发：登神/原型单位死亡时的收尾演出（高境界追加冲击波与震屏）。</summary>
+        public static void DeathBurst(Actor victim)
+        {
+            if (victim == null) return;
+            if (!Code.Core.PerfGovernor.FxAllowed) return;
+            if (Code.Core.AnnualTickManager.IsHighSpeed) return;
+            if (!(Code.Data.CultivationData.IsAscended(victim) || Code.Realm.Prototype.PrototypeRegistry.HasPrototype(victim))) return;
+
+            float now = Time.unscaledTime;
+            if (now - _lastDeathBurstTime < 0.08f) return;   // 大规模死亡风暴时只保留少量收尾
+            _lastDeathBurstTime = now;
+
+            int tier = Code.Data.CultivationData.GetRealmTier(victim);
+            int fxTier = Mathf.Clamp(tier, 1, 13);
+            Vector2 pos;
+            try { pos = AnchorOf(victim, victim.current_position); }
+            catch { return; }
+            if (!CombatFxCore.OnScreen(pos, 0.6f)) return;
+
+            try { SpellBurst(victim, pos, fxTier); } catch (Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] DeathBurst: " + e.Message); }
+            if (fxTier >= 6)
+            {
+                try { Shockwave(pos, 2f + fxTier * 0.45f); } catch (Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] DeathShockwave: " + e.Message); }
+            }
+            if (fxTier >= 10)
+            {
+                HitShake(2500f + fxTier * 220f, fxTier);
+            }
+        }
+
         // ----------------------------------------------------- 地形破坏 --
 
         /// <summary>地形破坏冲击波：地面细环 + 粗冲击环 + 碎石扬起 + 重音效；大范围追加击停。</summary>
@@ -383,7 +450,7 @@ namespace Code.Combat.Fx
             }
         }
 
-        // ----------------------------------------- 残影/速度线（v0.27.26 借鉴战斗之神）--
+        // ----------------------------------------- 残影/速度线（v0.27.26）--
 
         /// <summary>取单位当前渲染精灵（自定义渲染/预制体单位返回 null 静默跳过）。</summary>
         private static Sprite UnitSprite(Actor a)
@@ -468,670 +535,5 @@ namespace Code.Combat.Fx
             catch (Exception) { }
         }
 
-        /// <summary>v0.28.25：动画"smear 拖影"——位移路线上叠 2~3 个沿运动方向倾斜的本体残影</summary>
-        public static void Smear(Actor a, Vector2 from, Vector2 to, Color tint)
-        {
-            try
-            {
-                if (a == null || a.asset == null) return;
-                Vector2 d = to - from;
-                if (d.sqrMagnitude < 0.04f) return;
-                float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg - 90f;
-                Sprite s = UnitSprite(a);
-                if (s == null) return;
-                float ppu = s.pixelsPerUnit > 1f ? s.pixelsPerUnit : 100f;
-                float scale = Mathf.Max(0.3f, (float)a.asset.actor_size / 13f);
-                for (int i = 0; i < 3; i++)
-                {
-                    float k = 1f - i * 0.3f;
-                    Vector2 p = Vector2.Lerp(from, to, k);
-                    if (!CanFull(p)) continue;
-                    var p2 = CombatFxCore.Spawn(s, p + new Vector2(0f, FxAnchors.BodyCenterOffset), 1f / ppu, 0.14f + 0.05f * i, FxLayer.Behind, 2);
-                    if (p2 == null) continue;
-                    p2.Rot = ang;
-                    p2.Color(new Color(tint.r, tint.g, tint.b, 0.45f * k), new Color(tint.r, tint.g, tint.b, 0f));
-                    p2.Sized(scale * (1f + 0.1f * i), scale * (0.85f));
-                }
-            }
-            catch (Exception) { }
-        }
-
-        /// <summary>单位剪影残影（借鉴战斗之神 Ghost/Afterimage）：单位当前精灵做半透明淡出幻影。
-        /// 与 DashStrike 的光点拖影不同——这是"单位本体形状"的残影，突进/闪现最出效果。</summary>
-        public static void Afterimage(Actor a, Vector2 pos, float alpha, float life, Color tint)
-        {
-            try
-            {
-                if (a == null || a.asset == null) return;
-                if (!CanFull(pos)) return;
-                EnsureArt();
-                Sprite s = UnitSprite(a);
-                if (s == null) return;
-                float ppu = s.pixelsPerUnit > 1f ? s.pixelsPerUnit : 100f;
-                float px = 1f / ppu;
-                float scale = Mathf.Max(0.3f, (float)a.asset.actor_size / 13f);   // 与 AbilityFx 同口径
-                pos.y += FxAnchors.BodyCenterOffset;                                                     // 身体中心对齐
-                var p = CombatFxCore.Spawn(s, pos, px, life, FxLayer.Behind, 3);
-                if (p == null) return;
-                p.Color(new Color(tint.r, tint.g, tint.b, alpha), new Color(tint.r, tint.g, tint.b, 0f));
-                p.Sized(scale, scale);
-            }
-            catch (Exception e)
-            {
-                Code.Core.DSDebug.Verbose("[CombatFx] Afterimage: " + e.Message);
-            }
-        }
-
-        /// <summary>位移残影链：沿路径撒 count 个残影（近实远虚），突进/闪现类招式的"掠过感"。</summary>
-        public static void AfterimageTrail(Actor a, Vector2 from, Vector2 to, int count, float alpha, Color tint)
-        {
-            try
-            {
-                if (a == null || count <= 0) return;
-                float dist = Vector2.Distance(from, to);
-                if (dist < 0.35f) return;
-                int n = Mathf.Min(count, 5);
-                for (int i = 0; i < n; i++)
-                {
-                    float t = 1f - (float)i / n;
-                    Vector2 p = Vector2.Lerp(from, to, t);
-                    Afterimage(a, p, alpha * (0.22f + 0.78f * t), 0.3f + 0.18f * t, tint);
-                }
-            }
-            catch (Exception e)
-            {
-                Code.Core.DSDebug.Verbose("[CombatFx] AfterimageTrail: " + e.Message);
-            }
-        }
-
-        /// <summary>速度线（借鉴战斗之神 CineKit.SpeedLines）：沿打击方向拉出细长光线并反向掠动，冲击速度感。
-        /// White 1×1 拉伸 + YRatio 压扁成细条，Rot 定向，Moving 反向制造"高速掠过"。</summary>
-        public static void SpeedLines(Vector2 center, Vector2 dir, int n, float life, Color c)
-        {
-            try
-            {
-                if (n <= 0) return;
-                if (!CanFull(center)) return;
-                EnsureArt();
-                Vector2 d = dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector2.right;
-                Vector2 side = new Vector2(-d.y, d.x);
-                float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg - 90f;
-                int count = Mathf.Min(n, 10);
-                for (int i = 0; i < count; i++)
-                {
-                    float off = ((i / (float)count) - 0.5f) * 0.5f;   // 垂直方向散布（世界单位）
-                    Vector2 p0 = center + side * off - d * UnityEngine.Random.Range(0f, 0.45f);
-                    var ln = CombatFxCore.Spawn(CombatFxArt.White, p0, 1f, life * UnityEngine.Random.Range(0.7f, 1.1f), FxLayer.Over, 4);
-                    if (ln == null) continue;
-                    ln.Color(c, new Color(c.r, c.g, c.b, 0f));
-                    ln.Sized(0.55f + UnityEngine.Random.Range(0f, 0.3f), 0.1f);   // X 长度 0.55~0.85 世界单位
-                    ln.YRatio = 0.16f;                                             // Y 压扁成细条
-                    ln.Rot = ang;
-                    ln.Moving(-d * (6f + UnityEngine.Random.Range(0f, 3f)), 0f, 2.5f, 0f);  // 朝反向掠过
-                }
-            }
-            catch (Exception e)
-            {
-                Code.Core.DSDebug.Verbose("[CombatFx] SpeedLines: " + e.Message);
-            }
-        }
-
-        // ----------------------------------------------------- 御剑剑气斩（v0.18.70）--
-
-        /// <summary>
-        /// 御剑剑气斩：攻击者→目标中点横扫月牙剑弧（旋转扫过，修仙剑光），
-        /// 再向目标飞射 2 道剑气。适配 MultiShot/Execute 等斩系标签，
-        /// 纯特效模拟不碰 AI，与 DashStrike 同级门禁。
-        /// </summary>
-        public static void SlashArc(Actor attacker, Vector2 targetPos)
-        {
-            // v0.28.26：真·新月刀光图元（MangaSlash），角度对齐攻击方向
-            try
-            {
-                Vector2 _sd = targetPos - AnchorOf(attacker, attacker.current_position);
-                if (_sd.sqrMagnitude > 0.0001f)
-                    CombatFxManga.Slash(targetPos, Mathf.Atan2(_sd.y, _sd.x) * Mathf.Rad2Deg, ElementTraceFx.ColorFor(attacker, TierColor(Code.Data.CultivationData.GetRealmTier(attacker))), Code.Data.CultivationData.GetRealmTier(attacker));
-            }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-            try
-            {
-                EnsureArt();
-                if (attacker == null) return;
-                Vector2 from = AnchorOf(attacker, attacker.current_position);
-                if (!CanFull(targetPos) || !CanFull(from)) return;
-                Vector2 dir = targetPos - from;
-                float dist = dir.magnitude;
-                if (dist < 0.5f) dist = 1f;
-                dir /= dist;
-                Vector2 mid = (from + targetPos) * 0.5f;
-                // v0.18.91：剑弧/剑气对准身体中心高度（脚底+0.17），不再悬在头顶
-                mid.y += FxAnchors.BodyCenterOffset;
-                // v0.28.37：剑气取攻击者原素色（冰=青、火=橙、雷=紫）
-                Color c = ElementTraceFx.ColorFor(attacker, new Color(0.82f, 0.93f, 1f));
-                float baseAng = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
-                // v0.27.60 漫画斩击：主弧用 MangaSlash（粗月牙+尾部速度线），2 段叠扫（大→小）
-                for (int i = 0; i < 2; i++)
-                {
-                    float t = i / 2f;
-                    var arc = CombatFxCore.Spawn(CombatFxArt.MangaSlash, mid, 0.08f, 0.3f - t * 0.1f, FxLayer.Over, 32);
-                    if (arc == null) continue;
-                    arc.Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.13f, 0.05f);
-                    arc.Rot = baseAng - 90f + (t - 0.5f) * 70f;     // 弧面朝向目标，从一侧扫向另一侧
-                    arc.Spin = (1f - t) * 55f;
-                }
-                // 旧版 Slash 补第 3 段细弧（保留厚度感）
-                var arc3 = CombatFxCore.Spawn(CombatFxArt.Slash, mid, 0.08f, 0.2f, FxLayer.Over, 32);
-                if (arc3 != null)
-                {
-                    arc3.Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.13f, 0.05f);
-                    arc3.Rot = baseAng - 90f + 35f;
-                    arc3.Spin = 25f;
-                }
-                // v0.27.60 漫画速度线（斩击轨迹尾流，贴斩击方向）
-                var sl = CombatFxCore.Spawn(CombatFxArt.MangaSpeedLines[1], mid, 0.07f, 0.25f, FxLayer.Behind, 4);
-                if (sl != null)
-                {
-                    sl.Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.10f, 0.16f);
-                    sl.Rot = baseAng + 90f;
-                    sl.Spin = 20f;
-                }
-                // 剑气飞射：2 道 Blade 朝目标（从身体中上部飞出）
-                Vector2 origin = from + new Vector2(0f, FxAnchors.BodyCenterOffset);
-                for (int i = 0; i < 2; i++)
-                {
-                    Vector2 off = new Vector2(dir.y, -dir.x) * (i == 0 ? -0.35f : 0.35f);
-                    Vector2 bFrom = origin + off;
-                    Vector2 bDir = targetPos - bFrom;
-                    if (bDir.magnitude < 0.2f) bDir = dir;
-                    var blade = CombatFxCore.Spawn(CombatFxArt.Blade, bFrom, 0.1f, 0.42f, FxLayer.Over, 35);
-                    if (blade == null) continue;
-                    blade.Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.042f, 0.016f)
-                         .Moving(bDir.normalized * (Mathf.Max(0.6f, bDir.magnitude) / 0.4f), 0f, 1.2f, 0f);
-                    blade.Rot = Mathf.Atan2(bDir.y, bDir.x) * Mathf.Rad2Deg - 90f;
-                }
-                CombatFxSound.Play(CombatFxSound.Whoosh, mid);
-                // v0.28.39：地形破坏顺着刀光——扇形弧，不再是一个圆
-                try
-                {
-                    int st = Code.Data.CultivationData.GetRealmTier(attacker);
-                    if (st >= 5) Code.Combat.DSTerrainDestruction.DestroyTerrain(mid, 2.2f + st * 0.12f, 0.22f,
-                        Code.Combat.TerrainDestructionType.Generic, attacker, Code.Combat.DestructionShape.Arc, baseAng);
-                }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-            }
-            catch (Exception e)
-            {
-                Code.Core.DSDebug.Verbose("[CombatFx] SlashArc: " + e.Message);
-            }
-        }
-
-        // ----------------------------------------------------- 震地重击（v0.18.70）--
-
-        /// <summary>
-        /// 震地重击：命中点击停定帧 + 地面放射裂纹 + 粗冲击波环 + 碎石飞溅。
-        /// 适配 Knockback/Gravity/Petrify 等重击系标签。
-        /// </summary>
-        public static void GroundSlam(Actor attacker, Vector2 targetPos)
-        {
-            try
-            {
-                EnsureArt();
-                if (attacker == null) return;
-                if (!CanFull(targetPos)) return;
-                Color c = new Color(0.96f, 0.84f, 0.58f);           // 大地土黄
-                // 击停（重击定帧）
-                CombatFxHitStop.Request(targetPos, 0.1f);
-                // 地面裂纹（贴地 Behind 层，淡出）
-                CombatFxCore.Spawn(CombatFxArt.Crack, targetPos, 0.09f, 0.7f, FxLayer.Behind, 2)
-                    .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.089f, 0.056f);
-                // v0.27.60 漫画碎裂纹（护甲碎裂感，贴地）
-                CombatFxCore.Spawn(CombatFxArt.MangaShatter, targetPos, 0.09f, 0.6f, FxLayer.Behind, 3)
-                    .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.06f, 0.10f);
-                // v0.27.60 漫画爆裂星芒（重击核心）
-                CombatFxCore.Spawn(CombatFxArt.MangaBurstStar, targetPos, 0.09f, 0.4f, FxLayer.Over, 29)
-                    .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.14f, 0.14f);
-                // 粗冲击波环（扩张淡出）
-                CombatFxCore.Spawn(CombatFxArt.Shocks[2], targetPos, 0.09f, 0.55f, FxLayer.Over, 30)
-                    .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.12f, 0.26f);
-                // 碎石飞溅（4 块，抛物线）
-                for (int i = 0; i < 4; i++)
-                {
-                    float a = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
-                    float spd = UnityEngine.Random.Range(3f, 6f);
-                    CombatFxCore.Spawn(CombatFxArt.Debris[UnityEngine.Random.Range(0, CombatFxArt.Debris.Length)],
-                        targetPos, 0.1f, 0.55f, FxLayer.Top, 40)
-                        .Color(c, new Color(c.r, c.g, c.b, 0f))
-                        .Sized(0.05f, 0.02f)
-                        .Moving(new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * spd, UnityEngine.Random.Range(2f, 4f), 2f, -4f);
-                }
-                CombatFxSound.Play(CombatFxSound.DropImpact, targetPos);
-            }
-            catch (Exception e)
-            {
-                Code.Core.DSDebug.Verbose("[CombatFx] GroundSlam: " + e.Message);
-            }
-        }
-
-        // ----------------------------------------------------- 雷法电链（v0.18.70）--
-
-        /// <summary>
-        /// 雷法电链：命中处放射 2~3 道锯齿电弧（短闪电，表现溅射连锁）。
-        /// 适配 Chain 标签（引擎已实现 30% 溅射伤害，这里是溅射的视觉呈现）。
-        /// 纯视觉方案，不遍历单位（避免依赖不确定的原版遍历 API）。
-        /// </summary>
-        public static void ChainArc(Actor victim)
-        {
-            try
-            {
-                EnsureArt();
-                if (victim == null || !victim.isAlive()) return;
-                Vector2 pos = AnchorOf(victim, victim.current_position);
-                if (!CanFull(pos)) return;
-                // v0.18.91：电弧从身体中心放射（脚底+0.17），原贴脚底弧光被地面截断
-                pos.y += FxAnchors.BodyCenterOffset;
-                Color c = new Color(0.55f, 0.82f, 1f);              // 雷蓝
-                int arcs = 2 + UnityEngine.Random.Range(0, 2);
-                for (int i = 0; i < arcs; i++)
-                {
-                    float a = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
-                    float len = UnityEngine.Random.Range(1.5f, 2.6f);
-                    Vector2 dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-                    // 每道电弧拆 2 段（中段抖动，贴合 Zap 折线观感）
-                    Vector2 mid = pos + dir * len * 0.5f + new Vector2(
-                        UnityEngine.Random.Range(-0.4f, 0.4f), UnityEngine.Random.Range(-0.4f, 0.4f));
-                    SpawnZap(pos, mid, c);
-                    SpawnZap(mid, pos + dir * len, c);
-                }
-                // v0.27.60 卡通闪电主雷（粗锯齿+分支，垂直劈落点缀）
-                var bolt = CombatFxCore.Spawn(CombatFxArt.ToonBolt, pos, 0.09f, 0.25f, FxLayer.Over, 37);
-                if (bolt != null)
-                {
-                    bolt.Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.10f, 0.22f);
-                    bolt.Rot = UnityEngine.Random.Range(0f, 360f);
-                }
-                CombatFxSound.Play(CombatFxSound.HitMetal, pos);
-            }
-            catch (Exception e)
-            {
-                Code.Core.DSDebug.Verbose("[CombatFx] ChainArc: " + e.Message);
-            }
-        }
-
-        /// <summary>单道锯齿电弧：Zap 图元旋转朝向连线（宽=线长，高≈0.35 世界单位）。</summary>
-        private static void SpawnZap(Vector2 from, Vector2 to, Color c)
-        {
-            Vector2 d = to - from;
-            float dist = Mathf.Max(0.3f, d.magnitude);
-            Vector2 dir = d / dist;
-            var zap = CombatFxCore.Spawn(CombatFxArt.Zap, (from + to) * 0.5f, 0.09f, 0.22f, FxLayer.Over, 36);
-            if (zap == null) return;
-            zap.Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(dist / 9f, dist * 0.05f);
-            zap.Rot = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
-        }
-
-        // ----------------------------------------------------- 领域展开（v0.18.70）--
-
-        /// <summary>
-        /// 领域展开：符文法阵环（旋转扩散 2 波）+ 圆周 4 根光柱（Blade 竖条，半透明）
-        /// + 中心光斑。范围技能释放时调用，尺寸=影响范围（半透明不挡视野）。
-        /// </summary>
-        public static void DomainCircle(Vector2 pos, float radius, Color c, int pTier = 0)
-        {
-            try
-            {
-                EnsureArt();
-                if (!CanFull(pos)) return;
-                if (radius < 0.5f) radius = 0.5f;
-            // v0.28.2：法阵强度（0=关 1=弱 2=标准）；弱档整体缩小 + 更淡，且视觉半径封顶 14 格防糊屏
-            float circleStrength = Code.Core.GeneCultivationConfig.MagicCircleStrength;
-            if (circleStrength <= 0.01f) return;
-            if (radius > 14f) radius = 14f;
-            float alpha = circleStrength >= 1.5f ? 1f : 0.55f;
-                // 中心光斑（快速扩散淡出；v0.26.18 ×2）
-                CombatFxCore.Spawn(CombatFxArt.Burst, pos, 0.08f, 0.5f, FxLayer.Behind, 3)
-                    .Color(new Color(c.r, c.g, c.b, 0.4f), new Color(c.r, c.g, c.b, 0f))
-                    .Sized(0.38f, radius * 0.112f);
-                // v0.27.60 漫画集中线背景（领域威压放射线，淡）
-                CombatFxCore.Spawn(CombatFxArt.MangaFocusLines, pos, 0.08f, 0.5f, FxLayer.Behind, 4)
-                    .Color(new Color(c.r, c.g, c.b, 0.25f), new Color(c.r, c.g, c.b, 0f))
-                    .Sized(radius * 0.5f, radius * 0.6f);
-                // v0.28.29：三层叠加法阵（外圈缓转 + 内层反旋 + 轴向拉伸），优先用外部贴图 ui/fx_circle.png
-                Sprite circleSprite = CombatFxArt.CustomCircle != null ? CombatFxArt.CustomCircle : CombatFxArt.DivineCircle;
-                float baseScale = radius * (circleStrength >= 1.5f ? 0.95f : 0.78f);
-                // v0.28.48：法阵层数/形态按阶位（低阶只有细环，高阶才叠到三层 + 地面纹路）
-                int layers = pTier <= 5 ? 2 : 3;
-                if (pTier > 0)
-                {
-                    try { ElementSigilFx.Show(pos, null, c, pTier, 1.1f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                }
-                for (int layer = 0; layer < layers; layer++)
-                {
-                    var ring = CombatFxCore.Spawn(circleSprite, pos, 1f / 256f, 0.95f, layer == 0 ? FxLayer.Over : FxLayer.Ground, 26 - layer);
-                    if (ring == null) continue;
-                    float la = (layer == 0 ? 0.85f : 0.32f) * alpha;
-                    ring.Color(new Color(c.r, c.g, c.b, la), new Color(c.r, c.g, c.b, 0f));
-                    ring.Sized(baseScale * (1f + layer * 0.12f), baseScale * (1f + layer * 0.12f) * (1f - layer * 0.18f));
-                    ring.Rot = layer * 12f;
-                    ring.Spin = (layer == 1 ? -18f : 22f);
-                }
-                // 环外金色电弧（参考图效果）
-                for (int i = 0; i < 5; i++)
-                {
-                    float aa = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
-                    Vector2 bp2 = pos + new Vector2(Mathf.Cos(aa), Mathf.Sin(aa)) * baseScale * 0.42f;
-                    var bolt = CombatFxCore.Spawn(CombatFxArt.ToonBolt, bp2, 0.09f, 0.26f, FxLayer.Top, 80);
-                    if (bolt == null) continue;
-                    bolt.Rot = aa * Mathf.Rad2Deg;
-                    bolt.Color(new Color(1f, 0.95f, 0.7f, 0.9f), new Color(c.r, c.g, c.b, 0f));
-                    bolt.Sized(baseScale * 0.30f, baseScale * 0.42f);
-                }
-                // v0.28.2 环上粒子：把"实心大圆"改成"细环 + 沿环流动的粒子"，减少挡视野
-            int ringMotes = circleStrength >= 1.5f ? 12 : 8;
-            for (int i = 0; i < ringMotes; i++)
-            {
-                float a = (Mathf.PI * 2f / ringMotes) * i;
-                Vector2 start = pos + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * radius * 0.45f;
-                Vector2 tangent = new Vector2(-Mathf.Sin(a), Mathf.Cos(a));
-                var mote = CombatFxCore.Spawn(CombatFxArt.Sparks[UnityEngine.Random.Range(0, CombatFxArt.Sparks.Length)],
-                    start, 0.1f, 0.5f + UnityEngine.Random.Range(0f, 0.2f), FxLayer.Over, 28);
-                if (mote == null) continue;
-                mote.Color(new Color(c.r, c.g, c.b, 0.85f), new Color(c.r, c.g, c.b, 0f))
-                    .Sized(0.05f * alpha, 0.02f)
-                    .Moving(tangent * (2.2f + radius * 0.12f), 0f, 2.5f, 0f);
-            }
-            // 圆周 4 根光柱（Blade 竖条，半透明；v0.26.18 外移+加粗 ×2）
-                for (int i = 0; i < 4; i++)
-                {
-                    float a = 45f + i * 90f;
-                    Vector2 bp = pos + new Vector2(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad)) * radius * 1.24f;
-                    var beam = CombatFxCore.Spawn(CombatFxArt.Blade, bp, 0.08f, 0.7f, FxLayer.Behind, 4);
-                    if (beam == null) continue;
-                    beam.Color(new Color(c.r, c.g, c.b, 0.32f), new Color(c.r, c.g, c.b, 0f))
-                             .Sized(radius * 0.12f, radius * 0.04f);
-                    beam.Rot = a;                                    // Blade 横向 → 旋转成竖/斜光柱
-                }
-                CombatFxSound.Play(CombatFxSound.Powerup, pos);
-            }
-            catch (Exception e)
-            {
-                Code.Core.DSDebug.Verbose("[CombatFx] DomainCircle: " + e.Message);
-            }
-        }
-
-        // ----------------------------------------------------- 登神升华 --
-
-        /// <summary>
-        /// 登神升华演出：慢动作 + 瞬间冻结 + 暗幕 + 金色冲击环（Cine 层，冻结中继续发光）。
-        /// 世界「屏息」一瞬，然后恢复。
-        /// </summary>
-        // ============================================================
-        // 境界突破演出（v0.28.34，按《晋升演出复刻方案》四档实现）
-        // 红线：不弹横幅、不用贴图直接"啪"出现（全部走 FxEase 的淡入淡出）
-        // ============================================================
-        /// <summary>v0.30.5：突破演出按阶位给出**有含义**的表现（不再是一套放大缩小）：
-        /// 1-2 初醒：小火花 + 一次轻微闪光
-        /// 3-4 成式：双环 + 上升粒子
-        /// 5-6 驭场：地面纹章 + 冲击环
-        /// 7-8 固形：碎裂 + 网点（形体定型）
-        /// 9-10 破界：三环 + 集中线 + 中等爆炸
-        /// 11 登神：光柱 + 双环 + 大爆炸
-        /// 12 真神：+ 碎片风暴 + 雷击
-        /// 13 超神：全套 + 压暗 + 震屏 + 天灾</summary>
-        public static void BreakthroughCeremony(Actor actor, int newTier)
-        {
-            try
-            {
-                if (actor == null || newTier < 1) return;
-                // v0.47.13：高倍速下跳过突破仪式（纯观感；突破链本身已由队列限流）
-                if (Code.Core.AnnualTickManager.IsHighSpeed) return;
-                int t = Mathf.Clamp(newTier, 1, 13);
-                Vector2 pos = AnchorOf(actor, actor.current_position) + new Vector2(0f, FxAnchors.BodyCenterOffset);
-                Color c = TierColor(t);
-                EnsureArt();
-
-                // v0.35.5: 突破只看"六边形印记"——去掉满屏白条(Focus)、火花喷溅、碎片风暴
-                // 层级：① 原版小爆炸（很小，只做"有反应"的底）② 六边形印记（主体）③ 一圈冲击环（贴地）
-                // v0.36.1: no vanilla explosion at all for ascension/deep awakening
-
-                // 主体：六边形印记（一次性，0.85~1.5 格，随阶位略大）
-                try { CombatFx.HexSeal(pos, c, t, 1f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-
-                // 贴地冲击环：只留一圈，半径克制
-                try
-                {
-                    FxEase.Ring(CombatFxArt.Shocks[1], pos, 0.08f, 0.75f, FxLayer.Ground, 8, c,
-                                0.30f, 1.1f + t * 0.06f);
-                }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-
-                // 13 阶保留"超神"仪式感（压暗 + 轻震），不再叠加天灾/碎片
-                if (t >= 13)
-                {
-                    try { CombatFxCinema.Dim(0.35f, Color.white, 0.25f); CombatFxCinema.Undim(0.45f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                    try { World.world.startShake(0.18f, 0.05f, 0.3f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                }
-            }
-            catch (Exception e)
-            {
-                Code.Core.DSDebug.Verbose("[CombatFx] BreakthroughCeremony: " + e.Message);
-            }
-        }
-
-
-
-        public static void AscensionCeremony(Actor actor)
-        {
-            try
-            {
-                EnsureArt();
-                if (actor == null) return;
-                Vector2 pos = AnchorOf(actor, actor.current_position);
-                if (!CanFull(pos)) return;
-                // v0.18.91：登神演出从身体中心展开（脚底+0.17），神形从身体上方 0.3 浮现而非头顶 0.8
-                pos.y += FxAnchors.BodyCenterOffset;
-                Color gold = new Color(1f, 0.85f, 0.3f);
-                // 时间：慢动作 0.25×1.2s + 冻结 0.35s（冲击帧）
-                CombatFxCinema.SlowMo(0.25f, 1.2f);
-                CombatFxCinema.Freeze(0.35f);
-                CombatFxCinema.Dim(0.5f, new Color(0.02f, 0.02f, 0.06f), 0.5f);
-                _ascendVeilTimer = 1.1f;
-                // v0.25.99 登神法阵（程序化十二芒星+符文环+火焰纹，脚底金色展开）
-                var arr = CombatFxCore.Spawn(CombatFxGlyphs.Get("art_glyph_wararray"), pos, 1f / 128f, 1.15f, FxLayer.Cine, 12);
-                if (arr != null)
-                {
-                    arr.Sized(1.4f, 1.4f);
-                    arr.Spin = 0.6f;
-                    arr.Color(gold, new Color(1f, 0.9f, 0.55f, 0f));
-                }
-                // 金色冲击环 ×2（Cine 层：冻结中仍扩张发光）
-                CombatFxCore.Spawn(CombatFxArt.Shocks[2], pos, 0.12f, 0.9f, FxLayer.Cine, 10)
-                    .Color(gold, new Color(gold.r, gold.g, gold.b, 0f))
-                    .Sized(0.2f, 0.5f);
-                CombatFxCore.Spawn(CombatFxArt.Rings[2], pos, 0.12f, 1.1f, FxLayer.Cine, 5)
-                    .Color(new Color(1f, 0.95f, 0.7f), new Color(1f, 0.8f, 0.3f, 0f))
-                    .Sized(0.25f, 0.62f);
-                // 金色星雨（px=0.1×帧宽17→1.7×size，目标 0.6→0.2）
-                for (int i = 0; i < 10; i++)
-                {
-                    float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
-                    float spd = UnityEngine.Random.Range(3f, 8f);
-                    CombatFxCore.Spawn(CombatFxArt.HitStars[UnityEngine.Random.Range(0, CombatFxArt.HitStars.Length)],
-                        pos, 0.1f, UnityEngine.Random.Range(0.5f, 0.9f), FxLayer.Cine, 20)
-                        .Color(gold, new Color(gold.r, gold.g, gold.b, 0f)).Sized(0.035f, 0.012f)
-                        .Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * spd, UnityEngine.Random.Range(2f, 5f), 0.5f, 0f);
-                }
-                CombatFxSound.Play(CombatFxSound.Inspiration, pos);
-                CombatFxSound.Play(CombatFxSound.ExplosionMeteorite, pos);
-                // 神形显现（v0.19.19 程序化自生成）：登神单位上方浮现金色半透明神祇虚影动画
-                // （替代 v0.18.66-0.19.18 的原版 unit_anim boss 待机动画素材，零素材依赖）
-                var deity = AbilityFx.PickDivineVision();
-                if (deity != null)
-                {
-                    // v0.18.91：神形按帧宽归一化到 1.5 世界单位宽（原 3.4 宽×6.5 高遮屏），
-                    // 从身体上方 0.3 浮起缓慢上升，金色半透明
-                    float fw = deity[0] != null ? deity[0].rect.width : 128f;
-                    if (fw <= 0f) fw = 128f;
-                    float size = 1.5f / (0.012f * fw);
-                    CombatFxCore.Spawn(deity, pos + new Vector2(0f, 0.3f), 0.012f, 1.6f, FxLayer.Cine, 15)
-                        .Color(new Color(1f, 0.9f, 0.5f, 0.85f), new Color(1f, 0.8f, 0.35f, 0f))
-                        .Sized(size, size * 0.4f)
-                        .Moving(new Vector2(0f, 1.1f), 0f, 0f, 0f);
-                }
-            }
-            catch (Exception e)
-            {
-                Code.Core.DSDebug.Verbose("[CombatFx] AscensionCeremony: " + e.Message);
-            }
-        }
-
-        // ----------------------------------------------------- 真突进 --
-
-        /// <summary>
-        /// 真突进（v0.18.66，冲刺前冲偏移）：
-        /// 攻击瞬间给攻击者 move_jump_offset.x 一个朝目标的前冲偏移，随后滑回。
-        /// 只动视觉偏移字段（x 分量原版从不写，y 归跳跃悬浮），不碰 AI 移动/寻路，无同步风险。
-        /// </summary>
-        internal sealed class DashState
-        {
-            public float OriginX;   // 突进前 move_jump_offset.x
-            public float Peak;      // 峰值偏移（含方向）
-            public float Timer;     // 剩余时间
-            public float Dur;       // 总时长
-        }
-
-        internal static readonly Dictionary<Actor, DashState> _dashes = new Dictionary<Actor, DashState>();
-        private static readonly List<Actor> _dashDeadBuf = new List<Actor>(8);   // v0.47.32：复用，避免每帧 new
-
-        internal static void ActorDash(Actor a, Vector2 dir, float dist, float dur = 0.18f)
-        {
-            if (a == null || dir.sqrMagnitude < 0.0001f) return;
-            if (_dashes.TryGetValue(a, out var cur))
-            {
-                // 连续突进：先还原再重设
-                a.move_jump_offset = new Vector2(cur.OriginX, a.move_jump_offset.y);
-            }
-            Vector2 norm = dir.normalized;
-            _dashes[a] = new DashState
-            {
-                OriginX = a.move_jump_offset.x,
-                Peak = norm.x * dist,
-                Timer = dur,
-                Dur = dur
-            };
-            a.move_jump_offset = new Vector2(_dashes[a].OriginX + _dashes[a].Peak, a.move_jump_offset.y);
-        }
-
-        private static void TickDashes(float dt)
-        {
-            if (_dashes.Count == 0) return;
-            var dead = new List<Actor>();
-            foreach (var kv in _dashes)
-            {
-                Actor a = kv.Key;
-                DashState s = kv.Value;
-                if (a == null || !a.isAlive())
-                {
-                    dead.Add(kv.Key);
-                    continue;
-                }
-                s.Timer -= dt;
-                float t = s.Dur > 0f ? Mathf.Clamp01(s.Timer / s.Dur) : 0f;
-                a.move_jump_offset = new Vector2(s.OriginX + s.Peak * t, a.move_jump_offset.y);
-                if (s.Timer <= 0f) dead.Add(kv.Key);
-            }
-            foreach (var k in dead) _dashes.Remove(k);
-            _dashDeadBuf.Clear();
-        }
-
-        // ---------------------------------------------------------- 驱动 --
-
-        /// <summary>每帧驱动（FramePatch Postfix 调用）：登神暗幕定时恢复 + 突进滑回衰减 + 延迟调度。</summary>
-        internal static void Tick()
-        {
-            if (_ascendVeilTimer > 0f)
-            {
-                _ascendVeilTimer -= Mathf.Min(Time.unscaledDeltaTime, 0.05f);
-                if (_ascendVeilTimer <= 0f)
-                {
-                    CombatFxCinema.Undim(0.8f);
-                }
-            }
-            long tSched = Code.Core.PerfMeter.Begin();
-            try { TickScheduled(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxScheduled, tSched); }
-            long tDash = Code.Core.PerfMeter.Begin();
-            try { TickDashes(Time.unscaledDeltaTime); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxDash, tDash); }
-            long tSpot = Code.Core.PerfMeter.Begin();
-            try { CombatSpotlight.Tick(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxSpotlight, tSpot); }   // v0.21.39 决斗聚焦：焦点标记跟随 + 窗口结束恢复
-            long tAura = Code.Core.PerfMeter.Begin();
-            try { DomainAuraFx.Tick(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxDomainAura, tAura); }      // v0.39.38 高阶单位脚下持续场域纹路
-            long tDom = Code.Core.PerfMeter.Begin();
-            try { Code.Realm.DSDomainSystem.TickAuras(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxDomainPulse, tDom); }   // v0.39.42：领域脉冲每秒一次（原接在年度结算里）
-            Code.Integration.WorldfallBridge.DeferredTick();   // v0.40.1：Worldfall 兼容检测延后到进场后
-            long tRead = Code.Core.PerfMeter.Begin();
-            try { Code.Combat.AI.CombatRead.Tick(Time.unscaledDeltaTime); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxCombatRead, tRead); } // v0.21.40 读招反击：窗口后段回敬轻击
-
-            // v0.45.30：定期清理_hitCooldown里的死单位条目，防内存泄漏（每60秒一次）
-            if (Time.unscaledTime - _lastHitCooldownPrune > 60f)
-            {
-                _lastHitCooldownPrune = Time.unscaledTime;
-                if (_hitCooldown.Count > 0)
-                {
-                    var dead = new List<Actor>();
-                    foreach (var kv in _hitCooldown)
-                    {
-                        if (kv.Key == null || !kv.Key.isAlive()) dead.Add(kv.Key);
-                    }
-                    for (int i = 0; i < dead.Count; i++)
-                    {
-                        _hitCooldown.Remove(dead[i]);
-                    }
-                }
-            }
-        }
-
-        /// <summary>延迟调度到期执行（时间一到就移出队列再执行，异常隔离）。</summary>
-        private static void TickScheduled()
-        {
-            if (_scheduled.Count == 0) return;
-            float now = Time.unscaledTime;
-            List<Action> due = null;
-            for (int i = _scheduled.Count - 1; i >= 0; i--)
-            {
-                if (_scheduledAt[i] <= now)
-                {
-                    if (due == null) due = new List<Action>();
-                    due.Add(_scheduled[i]);
-                    _scheduled.RemoveAt(i);
-                    _scheduledAt.RemoveAt(i);
-                }
-            }
-            if (due == null) return;
-            for (int i = 0; i < due.Count; i++)
-            {
-                try { due[i](); }
-                catch (Exception e) { Code.Core.DSDebug.Verbose("[ScheduledFx] " + e.Message); }
-            }
-        }
-
-        /// <summary>世界销毁/存档切换：清空全部演出状态。</summary>
-        public static void ClearAll()
-        {
-            _scheduled.Clear();       // v0.21.41 单招编排：清空延迟调度队列
-            _scheduledAt.Clear();
-            CombatFxCore.Clear();
-            CombatFxHitStop.Clear();
-            DomainAuraFx.Clear();     // v0.39.38 换档/世界销毁：清空场域跟踪名单
-            Code.Realm.DSDomainSystem.ClearActive();   // v0.39.42：清空领域活跃名单
-            CombatFxCinema.Clear();
-            CombatSpotlight.Clear();  // v0.21.39 决斗聚焦：清空焦点标记与暗场
-            foreach (var kv in _dashes)
-            {
-                if (kv.Key != null)
-                    kv.Key.move_jump_offset = new Vector2(kv.Value.OriginX, kv.Key.move_jump_offset.y);
-            }
-            _dashes.Clear();
-            _hitCooldown.Clear();
-            _ascendVeilTimer = 0f;
-        }
     }
 }

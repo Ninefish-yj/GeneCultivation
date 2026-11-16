@@ -168,7 +168,7 @@ namespace Code
                     if (pi != null && pi.Prefixes != null && pi.Prefixes.Count > 0) bOk++;
                     else Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] Bridge未挂 " + e[1];
                 }
-                catch { }
+                catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }
             }
             Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] Bridge挂载=" + bOk + "/10";
             Code.Core.BootTrace.Step("Bridge挂载 " + bOk + "/10");
@@ -185,12 +185,12 @@ namespace Code
                 uiOverlay.AddComponent<Code.UI.UiOverlayDriver>();
             Code.Core.BootTrace.Step("Step6 UiOverlayDriver");
             }
-            catch (System.Exception) { }
-            try { Code.Compat.ZergMutationLocaleFix.Apply(); } catch (System.Exception) { }   // v0.36.3: 虫族缺失本地化键
+            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }
+            try { Code.Compat.ZergMutationLocaleFix.Apply(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }   // v0.36.3: 虫族缺失本地化键
             // v0.32.4：提前注册原版提示文本 key
-            try { Code.UI.UnitGeneTab.EnsureTooltipKey(); } catch (System.Exception) { }
+            try { Code.UI.UnitGeneTab.EnsureTooltipKey(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }
 
-            // 2.3 激活Harmony Patch输入拦截（参考WorldBoxAIMod，直接拦截游戏输入方法）
+            // 2.3 激活Harmony Patch输入拦截（直接拦截游戏输入方法）
             UI.InputBlocker.Patch();
             Code.Core.BootTrace.Step("Step7 InputBlocker.Patch");
 
@@ -328,7 +328,7 @@ namespace Code
                         System.IO.File.AppendAllText(logPath, logLine);
                     }
                 }
-                catch { }
+                catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }
             }
         }
 
@@ -343,8 +343,8 @@ namespace Code
             Realm.RealmJudge.ResetEras();
             SectManager.Init();
         // v0.26.108：维度空间目录随主存档——换主存档时切到对应子目录（并迁移旧共享目录）
-        try { Code.Dimension.DimensionWorldManager.RefreshSaveKey(); } catch { }
-        try { Code.Dimension.DimensionWorldManager.EnsureStateMatchesWorld(); } catch { }   // v0.26.130：校准"是否在空间"
+        try { Code.Dimension.DimensionWorldManager.RefreshSaveKey(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }
+        try { Code.Dimension.DimensionWorldManager.EnsureStateMatchesWorld(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }   // v0.26.130：校准"是否在空间"
             DisasterManager.Init();
             Code.Dimension.DimensionRealmManager.Init();
             // 读档后重建维度居民列表（Init的_initialized防重会跳过，必须显式重建，
@@ -357,18 +357,18 @@ namespace Code
             Realm.RealmJudge.TrimTierOverflow();
             // v0.26.7：35 原素基因注册进原版基因库（此时 AssetManager 已初始化；
             // 读档时若亚种核里出现过模组基因 id，也能在库内查到，避免 null 基因）
-            try { Code.Realm.Genome.GeneLibraryRegistrar.EnsureRegistered(); } catch { }
+            try { Code.Realm.Genome.GeneLibraryRegistrar.EnsureRegistered(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }
             // v0.26.55：清理损坏亚种（data 为空 / 种族不存在 / 自定义数据容器损坏）——
             // 这类对象会让原版自动存档在 BaseSystemData.checkInit 里 NRE，必须读档后立刻剔除
-            try { Code.Realm.TrueGodManager.RepairBrokenWorldObjects(); } catch { }
+            try { Code.Realm.TrueGodManager.RepairBrokenWorldObjects(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }
             // v0.26.57：清洗被外部模组写进存档的"展示名"（称号/境界后缀），只保留本名
-            try { Code.Realm.TitleSuffixManager.SanitizeStoredNames(); } catch { }
+            try { Code.Realm.TitleSuffixManager.SanitizeStoredNames(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }
             // v0.26.77：清洗亚种名（旧版用展示名拼「之裔」会污染种族名）
-            try { Code.Realm.TitleSuffixManager.SanitizeSubspeciesNames(); } catch { }
+            try { Code.Realm.TitleSuffixManager.SanitizeSubspeciesNames(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }
             // v0.26.59：清理孤儿神名（占用者已不在世界、也不在圣所/回归池记录里 → 释放，名字可重新分配）
-            try { Code.Realm.TrueGodManager.ReleaseOrphanDivineNames(); } catch { }
+            try { Code.Realm.TrueGodManager.ReleaseOrphanDivineNames(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }
             // v0.26.72：回归池只放真神；历史遗留的超神记录迁到圣所
-            try { Code.Realm.TrueGodManager.MigrateOvergodRecordsToSanctuary(); } catch { }
+            try { Code.Realm.TrueGodManager.MigrateOvergodRecordsToSanctuary(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }
             DSDebug.Verbose("[基因修炼] 世界加载完成");
         }
 

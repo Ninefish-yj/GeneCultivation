@@ -3,7 +3,7 @@
 // 问题（v0.27.27 定位）：原版"飞行"由行为树节点（BehActorSetFlying）驱动——
 //   普通单位资产 setFlying(true) 后没有行为树维持，单位仍被重力（updateFall）拉回地面，
 //   只有晋升瞬间/年 tick 兜底 → "标记了飞行但实际贴地/飞着飞着掉地"。
-// 做法（借鉴战斗之神 PerformerFallPatch 思路，纯表现不碰 AI）：
+// 做法（纯表现不碰 AI）：
 //   · Actor.updateFall Prefix：11 阶+ 存活单位跳过重力下落（御空不落地）
 //   · position_height 维持：反射写悬浮高度 0.45f（原版飞鸟量级，1s 一拍）
 //   · setFlying 低频保持（1s 一拍），维持原版"飞行单位"状态位

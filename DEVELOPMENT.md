@@ -20,21 +20,35 @@ Code/
 │   ├── GeneEnergyCalculator.cs    # 基因能量计算
 │   └── PerfGovernor.cs            # 性能优化
 │
-├── Data/           # 数据存取（3个文件）
-│   ├── CultivationData.cs         # ★ 核心！所有境界数据都在这（能量/掌控度/失控/深度觉醒经验等）
+├── Data/           # 数据存取
+│   ├── CultivationData.cs         # ★ 基础读写/初始化（partial 主文件）
+│   ├── CultivationData.Realm.cs   # 境界/觉醒/掌控度/冷却
+│   ├── CultivationData.Gene.cs    # 基因图谱/表达/神创基因
+│   ├── CultivationData.Sect.cs    # 组织数据
+│   ├── CultivationData.Dimension.cs # 维度数据
+│   ├── CultivationData.Combat.cs  # 战斗位格
+│   ├── CultivationData.Traits.cs  # Trait 迁移/同步
 │   ├── ReflectionAccessor.cs      # 反射访问原版私有字段
 │   └── SimObjectAccess.cs         # SimObject 数据访问
 │
 ├── Realm/          # 境界系统（最大模块，30+文件）
-│   ├── RealmJudge.cs              # ★ 突破判定核心（CanBreakthrough / DoBreakthrough）
+│   ├── RealmJudge.cs              # ★ 境界核心（门槛/门面）
+│   ├── RealmJudge.Awakening.cs    # 觉醒
+│   ├── RealmJudge.Breakthrough.cs # 突破判定与执行
+│   ├── RealmJudge.Tiers.cs        # 名额/软上限/挑战
+│   ├── RealmJudge.Era.cs          # 纪元与主宰
 │   ├── RealmFeatures.cs           # 境界特性（特质注册相关）
 │   ├── RealmAbilities.cs          # 境界技能
+│   ├── RealmAbilityTable.cs       # 境界技能数据表（TSV 解析/默认值/回退）
 │   ├── RealmMechanics.cs          # 境界机制
 │   ├── RealmEvents.cs             # 境界事件
 │   ├── GeneGraphManager.cs        # 基因图谱
 │   ├── GeneBreakthroughSystem.cs  # 基因突破条件
 │   ├── TranscendentSpeciesSystem.cs  # 登神亚种
-│   ├── TrueGodManager.cs          # 真神管理
+│   ├── TrueGodManager.cs          # 真神管理（主文件/持久化）
+│   ├── TrueGodManager.Sanctuary.cs # 圣所移动
+│   ├── TrueGodManager.Reincarnation.cs # 回归池/召唤
+│   ├── TrueGodManager.Spawn.cs    # 生成/快照恢复
 │   ├── DivineNameRegistry.cs      # 神名注册
 │   ├── TitleSuffixManager.cs      # 称号后缀
 │   ├── ElementDef.cs              # 元素定义（基因染色体分组）
@@ -111,7 +125,7 @@ Code/
 
 ### 2. 改突破条件/境界逻辑
 **必读参考文件：**
-- `Code/Realm/RealmJudge.cs` — 突破判定核心（CanBreakthrough / DoBreakthrough）
+- `Code/Realm/RealmJudge.Breakthrough.cs` — 突破判定核心（CanBreakthrough / DoBreakthrough）
 - `Code/Data/CultivationData.cs` — 境界数据存取
 
 **不要读：** 战斗特效、宗门、维度空间
@@ -162,6 +176,33 @@ Code/
 3. **注释：** 中文注释，说明"为什么这么做"，不要复述代码
 4. **新文件：** 大功能拆成多个小文件，不要写 1000 行的超大类
 5. **数据存取：** 所有境界数据都通过 `CultivationData` 读写，不要直接操作 Actor 字段
+6. **模块边界：** 跨目录引用先看 `tools/modules.json`，新增依赖需显式登记
+
+## 提交前快检
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/check-fast.ps1
+```
+
+- `tools/check-boundaries.py`：检查是否有未登记的跨模块 `using`（默认只警告）；
+- `tools/check-wiki-links.py`：检查 CodeWiki 相对路径与行号锚点；
+- `tools/check-file-size.py`：拦截超过 800 行的源文件（按职责拆 partial）；
+- 有 `refs/` 与 `dotnet` 时顺带执行 `dotnet build`，否则跳过。
+
+单人提交跑快检即可；多人合并或发布前再跑全量检查：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/check-full.ps1
+```
+
+全量检查会额外运行 `dotnet test tests/GeneCultivation.Tests.csproj`（纯逻辑测试）与模组编译（需 `refs/`）。
+远端 CI（`.github/workflows/ci.yml`）会跑三项静态检查与纯逻辑测试，不依赖游戏 DLL。
+
+### 数据表
+
+境界技能定义在 `GameResources/Data/realm_abilities.tsv`，运行时优先读取该文件，
+缺失或格式错误时自动回退到 `Code/Realm/RealmAbilityTable.cs` 的内置默认表。
+修改后跑一次 `dotnet test`，`ShippedTable_MatchesDefaults` 会校验数据表与代码默认值一致。
 
 ---
 

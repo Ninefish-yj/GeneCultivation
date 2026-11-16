@@ -1,0 +1,305 @@
+# 07 战斗系统
+
+> 战斗层由四块组成：**数值与压制**（补丁层）、**战斗 AI**（决策层）、**招式系统**（表现与判定）、**程序化特效**（演出层）。所有内容零外部素材，全部用代码绘制。
+
+## 1. 战力计算
+
+文件：[CombatPowerCalculator.cs](../Code/Combat/CombatPowerCalculator.cs)（Actor 入口）、[CombatPowerCalculator.Core.cs](../Code/Combat/CombatPowerCalculator.Core.cs)（纯函数）
+
+### 1.1 输入
+
+- 原版属性：`damage`、`getMaxHealth()`、`attack_speed`、`armor`、`healing`；
+- 基因能量加成：伤害/生命/护甲/攻速（`GeneEnergyCalculator`）；
+- 神创基因加成：伤害/生命/防御/治疗（独立乘区）。
+
+### 1.2 公式
+
+```text
+单次伤害 = (基础伤害 + GE伤害) × (1 + 神创伤害)
+总生命   = (基础生命 + GE生命) × (1 + 神创生命)
+护甲     = 基础护甲 + GE护甲 + 神创防御×100
+回血     = 基础回血 × (1 + 神创治疗)
+攻速     = 基础攻速 + GE攻速
+
+总输出 = 单次伤害 × clamp(攻速/100, 0, 1.5) × (10 次/秒 × 10 秒)
+有效生命 = 总生命 × (1 + max(0,护甲)/100) + max(0,回血) × 10 秒
+战力 = √(总输出 × 有效生命 / 70)
+```
+
+- `SCALE=70` 的校准目标：普通人类战士 raw≈6.93e5 → 战力≈100；
+- 开方压缩防止高阶属性膨胀导致战力失真；
+- `CalculateFromSnapshot(...)` 供存档/无实例场景复用（不含 GE）。
+
+### 1.3 境界压制
+
+文件：[CombatRank.cs](../Code/Combat/CombatRank.cs)
+
+- 即时压制（推荐，`EnableRealmSuppression`）：`getHit` 当场结算，每差 1 阶伤害衰减 **15%**，上限 **85%**；
+- 回溯压制（兜底，即时压制关闭时）：年度结算回溯血量差，返还衰减部分；
+- 反射信息（`attackedBy` 字段 / `GetAttackedBy` 方法）**只解析一次**并缓存。
+
+### 1.4 平衡表
+
+文件：[CombatBalance.cs](../Code/Combat/CombatBalance.cs)（推挤/位移）、[CombatBalance.Tiers.cs](../Code/Combat/CombatBalance.Tiers.cs)（数值表）
+
+| 量 | 公式 |
+| --- | --- |
+| 视觉半径 | `(0.8 + tier×0.06) × 1.2` 格 |
+| 伤害半径 | 视觉半径 × 1.90 |
+| 地形破坏半径 | 视觉半径 × 1.35 |
+| 重击视觉半径 | `(0.55 + tier×0.05) × 1.9` |
+| 特效缩放 | `0.85 + (tier-1) × 0.5/12` |
+
+> 设计原则：**先确定演出画多大，再反推判定半径**，避免「特效一小圈、判定半屏」。近战交手还有 `SkirmishPulse` 的后撤节奏（只做水平位移，防止单位被抬到天上）。
+
+## 2. 核心补丁：`Actor.getHit`
+
+文件：[AbilityStatusPatch.cs](../Code/Combat/AbilityStatusPatch.cs)
+
+`[HarmonyPatch(typeof(Actor), "getHit")]` + `[HarmonyPrefix(Priority.First)]`，是整个战斗体系的入口：
+
+```text
+1. 伤害<=0 / data 为空 → 早退
+2. cosmetic = !AnnualTickManager.IsHighSpeed（>50× 跳过纯表现）
+3. 自伤拦截：attacker == victim → 伤害置 0
+4. 11 阶+ 免疫无来源环境伤害（溺水/岩浆/燃烧）
+5. 登神单位加怒气（攻击者 +5，受击者 +3）
+6. 记录最近攻击者（供眩晕抵抗）
+7. 受击演出（仅超能/登神参与，避免干扰原版路人战斗）
+8. 状态抗性 / 护盾 / 闪避 / 能量抵伤 / 境界压制
+9. 超能攻击标签 OnAttack、防守标签 OnDefend
+10. 招式/副手/虚拟武器钩子
+11. 高倍速下跳过命中火花/漫画帧/叙事/电链/武器光效
+```
+
+设计要点：
+
+- **先判空再计算**，任何反射读取只做一次；
+- **技能/被动造成的伤害必须把施法者作为 `attacker` 传入 `getHit`**（不能传 `null`），否则境界压制、伤害加成、怒气积累、超能标签全部失效；已覆盖 `ActiveSkillManager`、`RealmAbilities`、`RealmFeatures` 三处；
+- 表现层与结算层严格分离，高倍速/UltraLow 下只保结算；
+- 自伤拦截避免 AOE/反射把施法者自己算进去。
+
+### 2.1 相关补丁
+
+| 文件 | 目标 | 作用 |
+| --- | --- | --- |
+| `RealmSuppressionPatch` | `Actor.getHit`（反射解析 5/7 参数重载） | 即时境界压制 |
+| `HealthSuppressionPatch` | `Actor.restoreHealth` 等 | 战斗中全局治疗压制（防边打边满血） |
+| `StatusResistPatch` | `BaseSimObject.addStatusEffect` | 按境界差抵抗眩晕/冰冻等 |
+| `EnergyAbsorbPatch` | 受伤入口 | 消耗超能能量抵伤 |
+| `OffhandAttackHook` | `CombatActionLibrary` | 副手/虚拟武器攻击插入 |
+| `OffhandWeaponSystem` / `VirtualWeaponSystem` | — | 双持与无形武器（气刃/元素爪） |
+
+## 3. 战斗 AI
+
+目录：`Code/Combat/AI`
+驱动：`CombatFxFramePatch` Postfix → `CombatBrain.Tick(dt)`
+
+### 3.1 决策节奏
+
+文件：[CombatBrain.cs](../Code/Combat/AI/CombatBrain.cs#L49-L124)
+
+```text
+Tick(dt):
+  世界暂停 / dt==0（击停/冻结） → 返回
+  距离上次决策 < CurrentInterval → 返回（按性能档位节流）
+  RunDecisions()
+  EnsureAmbientAuras()   // 11 阶+ 常驻浮光
+```
+
+- `RunDecisions` 用 `WorldQuery.SnapshotNearby(centerTile, 24, 60f)` 只取**镜头附近**单位（chunk 分区）；
+- 每拍最多 80 个单位，避免人口爆炸；
+- 参与门槛：已有超能，或境界 ≥11；
+- 每次决策后清理已死单位的 AI/走位/飞行记录，防静态字典膨胀。
+
+### 3.2 单单位决策
+
+文件：[CombatBrain.cs](../Code/Combat/AI/CombatBrain.cs#L126-L214)
+
+```text
+找最佳敌人（含威胁评估）
+11 阶+：有敌人落地、无敌人御空
+选招式：按超能标签 + 境界 + 距离 + 冷却
+处理：衔击/群战/残血/威胁比/距离克制
+执行 CombatMoveDirector.Execute
+```
+
+### 3.3 其它 AI 组件
+
+| 文件 | 职责 |
+| --- | --- |
+| `CombatThreat` | 威胁值计算（血量/距离/境界/近期伤害） |
+| `CombatRead` | 读招反击：境界不低于攻击者时概率格挡卸力并开反击窗口 |
+| `CombatStanceAI` | 走位/保持距离/绕后/撤退 |
+| `CombatStyle` | 战斗风格（激进/均衡/保守）与招式偏好 |
+| `CombatTargeting` | 目标筛选 |
+
+## 4. 招式系统
+
+目录：`Code/Combat/Moves`
+
+### 4.1 数据模型
+
+文件：[CombatMove.cs](../Code/Combat/Moves/CombatMove.cs#L83-L110)
+
+`CombatMove` 字段：`Id/Name/Desc/Cooldown`、触发距离/范围、伤害倍率、标签、`LinkIn/LinkOut`、`IsGrapple/IsCounter`、演出参数。
+
+### 4.2 注册表
+
+文件：[CombatMoveRegistry.cs](../Code/Combat/Moves/CombatMoveRegistry.cs)
+
+- 注册 **49** 个招式；
+- 覆盖元素系、血神系、机械系、时空系、召唤系；
+- 另有「战斗本能」招式：挑空、追击、擒拿、防反，并设置 `LinkIn/LinkOut` 形成连段；
+- 超能标签 → 招式匹配（同一超能不同距离/境界使用不同招）。
+
+### 4.3 导演
+
+文件：[CombatMoveDirector.cs](../Code/Combat/Moves/CombatMoveDirector.cs)
+
+| API | 作用 |
+| --- | --- |
+| `CanUse(by, move)` | 距离/冷却/状态检查 |
+| `GetCooldown(by, move)` | 读取 `ds_cd_*` |
+| `Execute(move, by, target)` | 执行招式（判定 + 演出） |
+| `Execute(move, by, pos, targetPos, target)` | 定点执行 |
+| `Tick(dt)` | 推进招式时间轴（姿态/命中帧/收招） |
+| `LastMoveOf(by)` | 连段判定 |
+| `ClearAll()` | 读档清理 |
+
+招式生命周期：`起手 → 位移 → 命中判定 → 受击 → 收招/连段窗口`；`CombatMovePose`/`CombatImpactPose`/`CombatLink`/`MoveEasing` 负责姿态与衔接。
+
+### 4.4 异能专属攻击模板
+
+文件：[AttackTemplateManager.cs](../Code/Combat/Fx/AttackTemplateManager.cs)
+
+模板管理器复用 `ElementTraceFx` 的主导原素判断，不另建基因或技能映射。技能仍只声明数值、招式形态和标签，由导演自动选择系别演出；当前只实现火系与雷系，其余系别完整回退原有路径。
+
+| 系别 | 接管的招式形态 | 基础演出 |
+| --- | --- | --- |
+| 火系 | `Blast`、`Beam` | 火球按距离飞行，火星拖尾；到达后爆炸、飞溅火星并生成短时地面燃烧环 |
+| 雷系 | `Strike`、`Chain` | 抬手引雷，折线闪电从天而降；命中白闪、雷系爆点、地面电弧环与旁支电弧 |
+
+接管与回退规则：
+
+- 模板返回 `false` 表示系别不匹配，继续执行原通用演出；返回 `true` 表示该系别已接管本次演出。
+- 系别匹配但被离屏、缩放、高倍速或性能门禁跳过时仍返回 `true`，避免额外退回通用激光或砸地特效。
+- 火、雷的辅助速度线使用专属主色，其他系仍使用原境界色；召唤演出不变。
+- `Double`、`Triple`、`Pulse`、`Cascade` 继续由原 `RhythmExtra` 编排，模板不复制节奏系统。
+- 模板只生成视觉粒子与姿态，不结算伤害、不修改冷却、不添加控制状态；原伤害公式和 `getHit` 调用顺序不变。
+
+## 5. 程序化特效
+
+目录：`Code/Combat/Fx`（约 30 个文件）
+
+### 5.1 分层
+
+```mermaid
+flowchart TD
+    P[CombatFxFramePatch] --> G[FxGovernor<br/>性能分档 + 帧健康]
+    P --> D[CombatFxDirector<br/>演出编排]
+    D --> CORE[CombatFxCore<br/>图元/时间轴/屏幕检测]
+    D --> ART[CombatFxArt<br/>纹理与图元生成]
+    D --> MANGA[CombatFxManga / Glyphs<br/>漫画分镜/强调记号]
+    D --> ELEM[CombatElementFx / AbilityFx<br/>元素图元/技能特效]
+    D --> AURA[CombatAuraFx / RealmAuraFx / DomainAuraFx<br/>常驻光环/领域]
+    D --> SND[CombatFxSound / HitStop / Narrative<br/>音效/顿帧/叙事]
+    M[Moves/CombatMoveDirector] --> D
+    B[Prototype/PrototypeFx] --> D
+```
+
+### 5.2 门禁与预算
+
+文件：[CombatFxDirector.cs](../Code/Combat/Fx/CombatFxDirector.cs#L48-L65)、[FxGovernor.cs](../Code/Combat/Fx/FxGovernor.cs#L37-L84)
+
+- 全演出条件：世界运行中 + 相机缩放 ≤ `MaxFullZoom` + 目标在屏幕内（`CombatFxCore.OnScreen`）；
+- `PerfGovernor.FxAllowed` 为假（UltraLow）直接跳过；
+- `FxGovernor` 将特效分 S/A/B/C 级，按帧健康度决定「生成 / 更新 / 跳过」；
+- 高倍速（>50×）整体关闭演出，只保留结算。
+
+### 5.3 主要演出
+
+| 文件 | 内容 |
+| --- | --- |
+| `CombatFxDirector` | 技能释放、命中、受击、死亡、领域演出编排 |
+| `CombatFxCore` | 图元批处理、生命周期、屏幕检测、层级 |
+| `CombatFxArt` | 运行时生成纹理（圆环、光斑、碎片、电弧）；按职责拆为 7 个 partial 文件 |
+| `CombatFxManga` | 白闪、集中线、强调记号、光束、碎片风暴 |
+| `AbilityFx` / `AbilityFxSpec` | 技能专属特效规格 |
+| `CombatElementFx` / `ElementTraceFx` | 按基因原素上色/选图元 |
+| `CombatAuraFx` / `RealmAuraFx` / `DomainAuraFx` | 11 阶+ 常驻光环、境界法阵、领域 |
+| `CombatFxSound` | 程序化音效（无音频文件） |
+| `CombatFxHitStop` | 顿帧/击停（高阶轻击停） |
+| `CombatNarrative` | 叙事化文字（受击/击杀小字） |
+| `CombatSpotlight` | 主角聚光/镜头关注 |
+| `FxChoreography` / `FxComposition` / `FxEase` / `FxAnchors` | 编排曲线/构图/缓动/锚点 |
+
+> `CombatFxArt` 的 7 个 partial 文件：`CombatFxArt.cs`（字段/初始化/查表）、`.Generators`（基础图元）、`.Shapes`（几何与元素形态）、`.Crack`（裂纹算法）、`.Effects`（法阵/觉醒/漫画）、`.Glyphs`（专属 alpha 图元）、`.Prototype`（超能组合与帧缓存）。拆分只移动代码，方法体未改动。
+
+### 5.4 打击感反馈（v0.48.3）
+
+| 反馈 | 实现 | 说明 |
+| --- | --- | --- |
+| 伤害飘字 | [CombatDamageNumbers.cs](../Code/Combat/Fx/CombatDamageNumbers.cs) | 普通白色、暴击红色、境界压制金色、治疗绿色；同角色 0.25 秒内合并，高倍速关闭；由 `UiOverlayDriver` 绘制 |
+| 命中震屏 | `CombatFxDirector.HitShake` | 按伤害/境界计算极轻幅度，全局 0.12 秒节流，避免眩晕 |
+| 死亡爆发 | `CombatFxDirector.DeathBurst` | 通过 `LifecycleRegistry.RegisterActorDeath` 注册；6 阶+ 冲击波，10 阶+ 震屏 |
+| 元素/境界差异 | `CombatElementFx.HitAddon`、`PrototypeFxProfileTable`、`FxChoreography` | 命中图元按基因原素与境界缩放，攻击形态按原型/招式区分 |
+
+> 命中入口统一在 `AbilityStatusPatch` 的 `getHit` 前缀：伤害结算完成后才触发飘字与震屏，**不改动任何伤害数值**。
+
+### 5.5 锚点规则
+
+- `AnchorOf` 对齐 `current_position + move_jump_offset`，并按 `position_height` 抬升（限制在 -0.5~1.2 格，防止飞行单位特效飘天）；
+- 所有演出以**单位身体中心**为基准（`FxAnchors.BodyCenterOffset`），不贴脚底/头顶。
+
+## 6. 范围伤害与地形破坏
+
+| 文件 | 职责 |
+| --- | --- |
+| `DSAoEDamageManager` | 范围伤害收集/去重/分帧应用，防同帧递归 |
+| `DSTerrainDestruction` | 按境界平衡表破坏地形（半径来自 `CombatBalance`），带纹理遮罩 alpha 收缩 |
+| `DSSkillEffectManager` | 技能效果统一执行（伤害/治疗/控制/地形） |
+| `DSDomainSystem` | 领域展开/维持/范围压制 |
+| `DSDomainVisuals`（UI/Fx） | 领域可视化 |
+
+## 7. 状态与抗性
+
+| 机制 | 实现 |
+| --- | --- |
+| 眩晕抵抗 | `StatusResistPatch`：按攻防境界差概率抵抗 |
+| 治疗压制 | `HealthSuppressionPatch`：战斗中拦截外部治疗 |
+| 能量抵伤 | `EnergyAbsorbPatch`：按比例消耗超能能量 |
+| 环境免疫 | 11 阶+ 免疫溺水/岩浆/燃烧 |
+| 状态时长 | 年度结算维护（`DSStatusManager`） |
+
+## 8. 数据流
+
+```mermaid
+flowchart LR
+    A[基因能量] --> P[战力/属性]
+    G[基因连锁] --> P
+    S[超能标签] --> H[getHit]
+    P --> H
+    H --> M[招式导演]
+    M --> F[特效导演]
+    H --> F
+    H --> D[AOE/地形]
+    D --> F
+    F --> G2[FxGovernor 限流]
+```
+
+## 9. 性能约束（必须遵守）
+
+1. `getHit` 内禁止遍历、装箱、字符串拼接（高倍速按命中数放大）；
+2. 任何反射只解析一次并缓存 `FieldInfo/MethodInfo`；
+3. 演出必须经过 `CanFull` / `FxAllowed` / `FxGovernor` 三重门禁；
+4. 高倍速下只保结算，表现层一律跳过；
+5. 静态字典（AI 记录、光环、招式状态）必须定期 `Prune` 并支持 `ClearAll`；
+6. 范围伤害必须去重、分帧，禁止在 `getHit` 里递归触发 AOE。
+
+## 10. 扩展指南（摘要）
+
+- 新增招式：`CombatMoveRegistry` 注册 `CombatMove` → 绑定标签/距离/境界 → 在 `CombatBrain` 选择逻辑中加权重 → 特效在 `CombatFx` 增加规格；
+- 新增特效：写 `CombatFxCore.Spawn` 调用 + 图元（`CombatFxArt`），登记 S/A/B/C 级；
+- 新增压制规则：改 `GetDamageReduction` 或新增补丁，注意热路径；
+- 新增抗性：`StatusResistPatch` 中按状态 id 分支，返回 `false` 跳过原版。

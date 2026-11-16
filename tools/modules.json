@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "note": "allowed 为模块允许依赖的基线；新增依赖需在此显式登记。",
+  "modules": {
+    "App": {
+      "paths": [
+        "ModClass.cs"
+      ],
+      "allowed": [
+        "Core",
+        "Events",
+        "Traits",
+        "UI",
+        "World"
+      ]
+    },
+    "Core": {
+      "paths": [
+        "Code/Core"
+      ],
+      "allowed": [
+        "Combat",
+        "Data",
+        "Realm",
+        "Traits",
+        "UI",
+        "World"
+      ]
+    },
+    "Data": {
+      "paths": [
+        "Code/Data"
+      ],
+      "allowed": [
+        "Core",
+        "Realm",
+        "World"
+      ]
+    },
+    "Realm": {
+      "paths": [
+        "Code/Realm"
+      ],
+      "allowed": [
+        "Combat",
+        "Core",
+        "Data",
+        "Events",
+        "Traits",
+        "UI",
+        "World"
+      ]
+    },
+    "Combat": {
+      "paths": [
+        "Code/Combat"
+      ],
+      "allowed": [
+        "Core",
+        "Data",
+        "Realm",
+        "UI"
+      ]
+    },
+    "UI": {
+      "paths": [
+        "Code/UI"
+      ],
+      "allowed": [
+        "Combat",
+        "Core",
+        "Data",
+        "Realm",
+        "Traits",
+        "World"
+      ]
+    },
+    "Traits": {
+      "paths": [
+        "Code/Traits"
+      ],
+      "allowed": [
+        "Core",
+        "Data",
+        "UI"
+      ]
+    },
+    "Events": {
+      "paths": [
+        "Code/Events"
+      ],
+      "allowed": [
+        "Combat",
+        "Core",
+        "Data",
+        "Realm",
+        "World"
+      ]
+    },
+    "World": {
+      "paths": [
+        "Code/Dimension",
+        "Code/Sect",
+        "Code/Disaster"
+      ],
+      "allowed": [
+        "Core",
+        "Data",
+        "Events",
+        "Realm",
+        "Traits",
+        "UI"
+      ]
+    },
+    "Integration": {
+      "paths": [
+        "Code/Integration",
+        "Code/Compat"
+      ],
+      "allowed": [
+        "Realm"
+      ]
+    },
+    "Patches": {
+      "paths": [
+        "Code/Patches"
+      ],
+      "allowed": [
+        "Data"
+      ]
+    }
+  },
+  "namespaceToModule": {
+    "Core": "Core",
+    "Data": "Data",
+    "Realm": "Realm",
+    "Combat": "Combat",
+    "UI": "UI",
+    "Traits": "Traits",
+    "Events": "Events",
+    "Dimension": "World",
+    "Sect": "World",
+    "Disaster": "World",
+    "Integration": "Integration",
+    "Compat": "Integration",
+    "Patches": "Patches"
+  },
+  "generated": "2026-11-16"
+}
