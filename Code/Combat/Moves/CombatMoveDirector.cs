@@ -171,7 +171,7 @@ namespace Code.Combat.Moves
                     float baseDamage = by.getMaxHealth() * 0.15f;
                     float finalDamage = baseDamage * weightMul * tierMul;
                     // 调用原版 getHit，走完整的伤害结算链（境界压制、抗性、暴击等全部生效）
-                    target.getHit(finalDamage, false, AttackType.Melee, by, false, false, false);
+                    target.getHit(finalDamage, false, AttackType.Other, by, false, false, false);
                 }
                 catch (System.Exception dsEx)
                 {
@@ -191,6 +191,12 @@ namespace Code.Combat.Moves
             if (dir.sqrMagnitude < 0.0001f) dir = new Vector2(1f, 0f);
             dir.Normalize();
             bool rangedStyle = IsRangedStyle(by);   // 超能派系 → 攻击距离意图
+            // v0.48.4：火/雷招式用专属模板主色，其余保持原境界色
+            bool fireTemplate = Code.Combat.Fx.AttackTemplateManager.IsFire(by);
+            bool thunderTemplate = Code.Combat.Fx.AttackTemplateManager.IsThunder(by);
+            Color fxColor = fireTemplate || thunderTemplate
+                ? Code.Combat.Fx.AttackTemplateManager.FxColor(by, tier)
+                : TierColor(tier);
             switch (move.Kind)
             {
                 case MoveKind.Lunge:
@@ -204,10 +210,10 @@ namespace Code.Combat.Moves
                     if (visible)
                     {
                         // v0.27.26 演出链·突进：位移残影链 + 冲刺速度线（贴脸掠过的"残影+速度感"）
-                        CombatFxDirector.AfterimageTrail(by, pos, targetPos, tier >= 6 ? 4 : 2, 0.55f, TierColor(tier));
+                        CombatFxDirector.AfterimageTrail(by, pos, targetPos, tier >= 6 ? 4 : 2, 0.55f, fxColor);
                         // v0.28.25：动画式 smear 拖影（沿运动方向倾斜的本体残影）
-                        try { CombatFxDirector.Smear(by, pos, targetPos, TierColor(tier)); } catch (Exception) { }
-                        CombatFxDirector.SpeedLines(targetPos - dir * 0.4f, dir, tier >= 6 ? 8 : 4, 0.35f, TierColor(tier));
+                        try { CombatFxDirector.Smear(by, pos, targetPos, fxColor); } catch (Exception) { }
+                        CombatFxDirector.SpeedLines(targetPos - dir * 0.4f, dir, tier >= 6 ? 8 : 4, 0.35f, fxColor);
                         CombatFxDirector.DashStrike(by, targetPos);
                         RhythmExtra(move, () => CombatFxDirector.DashStrike(by, targetPos), pos, targetPos, by, tier);
                     }
@@ -228,7 +234,7 @@ namespace Code.Combat.Moves
                     if (visible)
                     {
                         // v0.27.26 演出链·斩击：斩向速度线（挥砍的方向冲击感）
-                        CombatFxDirector.SpeedLines((pos + targetPos) * 0.5f, dir, tier >= 6 ? 8 : 4, 0.3f, TierColor(tier));
+                        CombatFxDirector.SpeedLines((pos + targetPos) * 0.5f, dir, tier >= 6 ? 8 : 4, 0.3f, fxColor);
                         CombatFxDirector.SlashArc(by, targetPos);
                         RhythmExtra(move, () => CombatFxDirector.SlashArc(by, targetPos), pos, targetPos, by, tier);
                     }
@@ -241,13 +247,19 @@ namespace Code.Combat.Moves
                     if (move.Pose == PoseVariation.Fierce) { d2 *= 1.2f; dur2 *= 1.3f; }
                     else if (move.Pose == PoseVariation.Stealth) { d2 *= 0.6f; dur2 *= 0.7f; }
                     else if (move.Pose == PoseVariation.Aerial) { CombatMovePose.Lift(by, 0.5f, 0.55f); d2 *= 1.1f; }
-                    CombatMovePose.Slam(by, dir, d2, dur2);
+                    if (thunderTemplate) CombatMovePose.Lift(by, 0.22f, 0.2f);  // 抬手引雷，而非近身下砸
+                    else CombatMovePose.Slam(by, dir, d2, dur2);
                     if (visible)
                     {
                         // v0.27.26 演出链·重击：砸落速度线 + 震地（重击的下坠冲击感）
-                        CombatFxDirector.SpeedLines(targetPos, dir, tier >= 6 ? 8 : 4, 0.32f, TierColor(tier));
-                        CombatFxDirector.GroundSlam(by, targetPos);
-                        RhythmExtra(move, () => CombatFxDirector.GroundSlam(by, targetPos), pos, targetPos, by, tier);
+                        CombatFxDirector.SpeedLines(targetPos, dir, tier >= 6 ? 8 : 4, 0.32f, fxColor);
+                        System.Action slamFx = () =>
+                        {
+                            if (!thunderTemplate || !Code.Combat.Fx.AttackTemplateManager.TryThunderStrike(by, pos, targetPos, tier))
+                                CombatFxDirector.GroundSlam(by, targetPos);
+                        };
+                        slamFx();
+                        RhythmExtra(move, slamFx, pos, targetPos, by, tier);
                     }
                     break;
                 case MoveKind.Chain:
@@ -257,9 +269,14 @@ namespace Code.Combat.Moves
                     if (visible)
                     {
                         // v0.27.26 演出链·连锁：链向速度线（电链/血链的追打冲击）
-                        CombatFxDirector.SpeedLines(targetPos, dir, tier >= 6 ? 6 : 3, 0.28f, TierColor(tier));
-                        CombatFxDirector.ChainArc(by);
-                        RhythmExtra(move, () => CombatFxDirector.ChainArc(by), pos, targetPos, by, tier);
+                        CombatFxDirector.SpeedLines(targetPos, dir, tier >= 6 ? 6 : 3, 0.28f, fxColor);
+                        System.Action chainFx = () =>
+                        {
+                            if (!thunderTemplate || !Code.Combat.Fx.AttackTemplateManager.TryThunderStrike(by, pos, targetPos, tier))
+                                CombatFxDirector.ChainArc(by);
+                        };
+                        chainFx();
+                        RhythmExtra(move, chainFx, pos, targetPos, by, tier);
                     }
                     break;
                 case MoveKind.Domain:
@@ -271,9 +288,9 @@ namespace Code.Combat.Moves
                     if (visible)
                     {
                         // v0.27.26 演出链·领域：上升速度线（领域展开的张力）+ 领域环
-                        CombatFxDirector.SpeedLines(targetPos, Vector2.up, tier >= 6 ? 6 : 3, 0.4f, TierColor(tier));
-                        CombatFxDirector.DomainCircle(targetPos, r, TierColor(tier), tier);
-                        RhythmExtra(move, () => CombatFxDirector.DomainCircle(targetPos, r, TierColor(tier), tier), pos, targetPos, by, tier);
+                        CombatFxDirector.SpeedLines(targetPos, Vector2.up, tier >= 6 ? 6 : 3, 0.4f, fxColor);
+                        CombatFxDirector.DomainCircle(targetPos, r, fxColor, tier);
+                        RhythmExtra(move, () => CombatFxDirector.DomainCircle(targetPos, r, fxColor, tier), pos, targetPos, by, tier);
                     }
                     break;
                 case MoveKind.Blast:
@@ -287,10 +304,19 @@ namespace Code.Combat.Moves
                     if (visible)
                     {
                         // v0.27.26 演出链·爆裂：冲击速度线 + 冲击波 + 施法爆发
-                        CombatFxDirector.SpeedLines(targetPos, dir, tier >= 6 ? 6 : 3, 0.3f, TierColor(tier));
-                        CombatFxDirector.Shockwave(targetPos, 3f + tier * 0.8f);
-                        CombatFxDirector.SpellBurst(by, targetPos, tier);
-                        RhythmExtra(move, () => CombatFxDirector.SpellBurst(by, targetPos, tier), pos, targetPos, by, tier);
+                        CombatFxDirector.SpeedLines(targetPos, dir, tier >= 6 ? 6 : 3, 0.3f, fxColor);
+                        System.Action blastFx = () =>
+                        {
+                            if (fireTemplate && Code.Combat.Fx.AttackTemplateManager.TryFireBlast(by, pos, targetPos, tier)) return;
+                            CombatFxDirector.Shockwave(targetPos, 3f + tier * 0.8f);
+                            CombatFxDirector.SpellBurst(by, targetPos, tier);
+                        };
+                        blastFx();
+                        // 非火系仍只重放原 SpellBurst，不能因模板接入多重复一次 Shockwave。
+                        System.Action blastRhythmFx = fireTemplate
+                            ? blastFx
+                            : () => CombatFxDirector.SpellBurst(by, targetPos, tier);
+                        RhythmExtra(move, blastRhythmFx, pos, targetPos, by, tier);
                     }
                     break;
                 case MoveKind.Beam:
@@ -298,10 +324,15 @@ namespace Code.Combat.Moves
                     float recoilBeam = rangedStyle ? 0.5f : 0.3f;
                     if (move.Pose == PoseVariation.Fierce) recoilBeam *= 1.25f;
                     CombatMovePose.Recoil(by, -dir, recoilBeam, 0.3f);
-                    if (visible) CombatFxDirector.SpeedLines((pos + targetPos) * 0.5f, dir, tier >= 6 ? 8 : 4, 0.35f, TierColor(tier)); // v0.27.26 光束贯穿速度线
-                    BeamVisual(by, pos, targetPos, tier);
-                    if (move.Id == "mv_space_tear") CombatFx.SpaceTear(targetPos, TierColor(tier), tier);   // v0.33.1：空间撕裂专属演出
-                    RhythmExtra(move, () => BeamVisual(by, pos, targetPos, tier), pos, targetPos, by, tier);
+                    if (visible) CombatFxDirector.SpeedLines((pos + targetPos) * 0.5f, dir, tier >= 6 ? 8 : 4, 0.35f, fxColor); // v0.27.26 光束贯穿速度线
+                    System.Action beamFx = () =>
+                    {
+                        if (fireTemplate && Code.Combat.Fx.AttackTemplateManager.TryFireBlast(by, pos, targetPos, tier)) return;
+                        BeamVisual(by, pos, targetPos, tier);
+                    };
+                    beamFx();
+                    if (move.Id == "mv_space_tear") CombatFx.SpaceTear(targetPos, fxColor, tier);   // v0.33.1：空间撕裂专属演出
+                    RhythmExtra(move, beamFx, pos, targetPos, by, tier);
                     break;
                 case MoveKind.Summon:
                     float liftS = 0.32f;
