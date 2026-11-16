@@ -226,3 +226,33 @@ new PrototypeDef("crystal_blade", "晶刃", "操控晶体形成锋刃，攻击�
 4. [07-combat.md](./07-combat.md) — 行为如何落地；
 5. [08-ui.md](./08-ui.md) — 如何展示；
 6. [10-build-deploy.md](./10-build-deploy.md) — 如何发布。
+
+## 17. 文档同步对照表
+
+`CodeWiki/` 是静态文档，**不会随代码自动更新**。改完代码后按下表定位需要同步的文档；不确定时把 `git diff --name-only` 的结果交给维护者（或直接要求"同步 CodeWiki"）。
+
+| 改动的代码区域 | 需要同步的文档 | 重点核对内容 |
+| --- | --- | --- |
+| `ModClass.cs`、`Code/Core/AnnualTickDriver.cs`、`AnnualTickManager.cs`、`PerfGovernor.cs`、`UnitSettleQueue.cs` | [01-architecture.md](./01-architecture.md)、[02-runtime-core.md](./02-runtime-core.md) | 初始化步骤、年度管线顺序、调度档位与预算 |
+| `Code/Core/DSConfigManager.cs`、`default_config.json` | [02-runtime-core.md](./02-runtime-core.md)、[10-build-deploy.md](./10-build-deploy.md) | 配置项名称/默认值/数量 |
+| `Code/Core/Persistence/*`、`Code/Data/CultivationData.cs`、`ActorLookup.cs` | [03-data-persistence.md](./03-data-persistence.md)、[11-api-reference.md](./11-api-reference.md) | 新增存档键（只增不改）、Schema 版本、API 签名 |
+| `Code/Core/DSStatus*.cs`、`Code/Traits/TraitManager.cs` | [02-runtime-core.md](./02-runtime-core.md)（§7） | 状态资产数量、Trait 注册清单与分组 |
+| `Code/Realm/*.cs`（不含 Genome/Prototype）、`RealmAbilities.cs`、`TrueGodManager.cs` | [04-realm-cultivation.md](./04-realm-cultivation.md) | 境界门槛/名额/倍率、突破条件、技能冷却与能量 |
+| `Code/Realm/Genome/**` | [05-genome.md](./05-genome.md) | 基因数量、染色体布局、表达层级、落位规则 |
+| `Code/Realm/Prototype/**` | [06-prototype.md](./06-prototype.md) | 超能条数/分类/标签、组合表、进化与召唤映射 |
+| `Code/Combat/**` | [07-combat.md](./07-combat.md) | 战力公式、压制表、AI 门槛、招式与特效门禁 |
+| `Code/UI/**`、`Locales/*.json` | [08-ui.md](./08-ui.md)、[10-build-deploy.md](./10-build-deploy.md) | 热键、窗口清单、本地化 key 数量 |
+| `Code/Dimension/**`、`Code/Sect/**`、`Code/Disaster/**`、`Code/Compat/**`、`Code/Integration/**`、`Code/Patches/**` | [09-world-systems.md](./09-world-systems.md) | 维度增益、宗门职位与上限、灾难修复速率、兼容补丁点 |
+| `GeneCultivation.csproj`、`mod.json`、`release.sh`、`tools/*.ps1` | [10-build-deploy.md](./10-build-deploy.md)、[README.md](./README.md) | 版本号、targetGameBuild、脚本 Action、包布局 |
+| 新增公开类/方法/事件 | [11-api-reference.md](./11-api-reference.md) | 表格条目与文件链接 |
+| 新增扩展类型（基因/超能/境界/技能/状态/招式/窗口） | 本文件第 2~11 节 | 步骤是否仍成立、是否有新坑 |
+
+同步流程建议：
+
+1. `git diff --name-only <上次文档更新点>` 列出改动文件；
+2. 按上表找到对应文档，**只重读受影响模块**；
+3. 改路径/行号/常量/API 名称/流程图；
+4. 校验：文档内相对链接全部可解析、代码块中的键名与源码一致；
+5. 在提交信息中注明"docs: 同步 CodeWiki（涉及 X/Y/Z）"。
+
+> 行号引用是最易失效的部分。若只想低成本维护，可把行号改成"文件 + 方法名"；本套文档已尽量用方法名定位，行号仅作辅助。
