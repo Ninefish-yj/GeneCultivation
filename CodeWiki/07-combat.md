@@ -204,7 +204,7 @@ flowchart TD
 | --- | --- |
 | `CombatFxDirector` | 技能释放、命中、受击、死亡、领域演出编排 |
 | `CombatFxCore` | 图元批处理、生命周期、屏幕检测、层级 |
-| `CombatFxArt` | 运行时生成纹理（圆环、光斑、碎片、电弧） |
+| `CombatFxArt` | 运行时生成纹理（圆环、光斑、碎片、电弧）；按职责拆为 7 个 partial 文件 |
 | `CombatFxManga` | 白闪、集中线、强调记号、光束、碎片风暴 |
 | `AbilityFx` / `AbilityFxSpec` | 技能专属特效规格 |
 | `CombatElementFx` / `ElementTraceFx` | 按基因原素上色/选图元 |
@@ -214,6 +214,8 @@ flowchart TD
 | `CombatNarrative` | 叙事化文字（受击/击杀小字） |
 | `CombatSpotlight` | 主角聚光/镜头关注 |
 | `FxChoreography` / `FxComposition` / `FxEase` / `FxAnchors` | 编排曲线/构图/缓动/锚点 |
+
+> `CombatFxArt` 的 7 个 partial 文件：`CombatFxArt.cs`（字段/初始化/查表）、`.Generators`（基础图元）、`.Shapes`（几何与元素形态）、`.Crack`（裂纹算法）、`.Effects`（法阵/觉醒/漫画）、`.Glyphs`（专属 alpha 图元）、`.Prototype`（超能组合与帧缓存）。拆分只移动代码，方法体未改动。
 
 ### 5.4 锚点规则
 

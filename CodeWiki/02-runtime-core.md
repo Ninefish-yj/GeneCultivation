@@ -290,3 +290,4 @@ DSEventManager.RecordEvent(
 3. 任何补丁入口必须 `try/catch` + `Safe.Report`，返回原版默认行为。
 4. 任何全局遍历必须受预算控制（`PerfGovernor` 或固定毫秒）。
 5. 日志使用 `DSDebug`，避免 `Debug.Log` 刷屏；高频路径用 `Verbose` 或限频。
+6. 关键路径的空 `catch` 不再完全静默：`ModClass` 初始化、`AnnualTickDriver` 调度、`CultivationData` 读写统一记录 `DSDebug.Verbose`。

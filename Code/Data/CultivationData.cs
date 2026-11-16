@@ -70,7 +70,7 @@ namespace Code.Data
                     data.custom_data_float = new CustomDataContainer<float>();
                 }
             }
-            catch { }
+            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
 
             try
             {
@@ -79,7 +79,7 @@ namespace Code.Data
                     data.custom_data_int = new CustomDataContainer<int>();
                 }
             }
-            catch { }
+            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
 
             try
             {
@@ -88,7 +88,7 @@ namespace Code.Data
                     data.custom_data_string = new CustomDataContainer<string>();
                 }
             }
-            catch { }
+            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
 
             try
             {
@@ -97,10 +97,10 @@ namespace Code.Data
                     data.custom_data_bool = new CustomDataContainer<bool>();
                 }
             }
-            catch { }
+            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
 
             // v0.47.17：存档 schema 版本戳（0→1 为纯标记，不改变任何既有数据）
-            try { Code.Core.Persistence.SaveSchema.Migrate(data); } catch { }
+            try { Code.Core.Persistence.SaveSchema.Migrate(data); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
         }
 
         /// <summary>性能优化：一次反射获取ActorData（基础读写统一入口，替代重复GetData）</summary>
@@ -261,10 +261,10 @@ namespace Code.Data
                 if (data.custom_data_int == null) return;
                 int clamped = Mathf.Clamp(value, 0, 13);
                 data.custom_data_int[K_TIER] = clamped;
-                try { Code.Realm.HighTierFlight.SyncActor(actor, clamped); } catch { }
-                try { Code.Realm.TitleSuffixManager.StoreRealmLabel(actor, clamped); } catch (Exception) { }
+                try { Code.Realm.HighTierFlight.SyncActor(actor, clamped); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+                try { Code.Realm.TitleSuffixManager.StoreRealmLabel(actor, clamped); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
             }
-            catch (Exception) { }
+            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
         }
         public static void SetRealmTier(Actor actor, int value, bool allowBigJump = false, bool suppressBirth = false)
         {
@@ -294,11 +294,11 @@ namespace Code.Data
             // suppressBirth：圣所放置/存档恢复场景跳过完整诞生链（切纪元/弹通知/重复存档在点击帧内执行易崩溃）
             if (clamped >= 12 && clamped > old && !suppressBirth)
             {
-                try { Realm.RealmJudge.HandleTrueGodCoronation(actor); } catch { }   // 12阶：真神加冕
+                try { Realm.RealmJudge.HandleTrueGodCoronation(actor); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }   // 12阶：真神加冕
             }
             if (clamped >= 13 && clamped > old && !suppressBirth)
             {
-                try { Realm.RealmJudge.HandleOvergodBirth(actor); } catch { }        // 13阶：超神诞生
+                try { Realm.RealmJudge.HandleOvergodBirth(actor); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }        // 13阶：超神诞生
             }
             
             // 高位阶名额限制检查（跳阶突破/调试设阶也走这里）
@@ -378,7 +378,7 @@ namespace Code.Data
                 int finalTier = data.custom_data_int.TryGetValue(K_TIER, out int fin) ? fin : 0;
                 Code.Realm.HighTierFlight.SyncActor(actor, finalTier);
             }
-            catch { }
+            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
         }
         /// <summary>
         /// v0.26.71：**静默**写入境界——只改数据，不触发任何突破链。
@@ -398,10 +398,10 @@ namespace Code.Data
                 if (data.custom_data_int == null) return;
                 int clamped = Mathf.Clamp(tier, 0, 13);
                 data.custom_data_int[K_TIER] = clamped;
-                try { Code.Realm.HighTierFlight.SyncActor(actor, clamped); } catch { }
+                try { Code.Realm.HighTierFlight.SyncActor(actor, clamped); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
                 if (clamped >= 1) SetAwakened(actor, true);
-                try { Code.Realm.TitleSuffixManager.UpdateTitleSuffix(actor); } catch (Exception) { }
-                try { Code.Realm.RealmJudge.MarkTierCacheDirty(); } catch (Exception) { }
+                try { Code.Realm.TitleSuffixManager.UpdateTitleSuffix(actor); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+                try { Code.Realm.RealmJudge.MarkTierCacheDirty(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
             }
             catch (Exception e)
             {
@@ -569,7 +569,7 @@ namespace Code.Data
             d0.custom_data_string.TryGetValue(K_GENE_UNLOCKED, out cur);
             d0.custom_data_string[K_GENE_UNLOCKED] = string.IsNullOrEmpty(cur) ? geneId : cur + "," + geneId;
             // v0.47.3：解锁基因 → 有效基因集缓存失效
-            try { Code.Realm.Genome.GenomeEffects.InvalidateCache(actor); } catch { }
+            try { Code.Realm.Genome.GenomeEffects.InvalidateCache(actor); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
         }
 
         // 基因图谱进度数据访问器
@@ -1388,7 +1388,7 @@ namespace Code.Data
             int currentTier = GetRealmTier(actor);
 
             // 0. 确保custom_data容器被初始化
-            try { EnsureCustomDataInitialized(actor); } catch { }
+            try { EnsureCustomDataInitialized(actor); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
 
             // 0.5 旧ID到新ID的迁移（兼容旧存档）
             MigrateOldTraitIds(actor);
