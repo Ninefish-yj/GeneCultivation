@@ -1,5 +1,5 @@
 # GeneCultivation one-click push (SSH, no tokens)
-# usage: pwsh -File push.ps1 [-SkipBuild] [-Message "msg"] [-Pause]
+# usage: pwsh -File tools/push.ps1 [-SkipBuild] [-Message "msg"] [-Pause]
 # creds: ~/.ssh (Host github.com), this script holds no token
 param(
     [switch]$SkipBuild,
@@ -9,7 +9,8 @@ param(
 
 $env:GC_PUSH_IN_PROGRESS = '1'
 $ErrorActionPreference = 'Continue'
-$repo = Split-Path -Parent $MyInvocation.MyCommand.Path
+# 脚本位于 tools/，仓库根目录在上一级
+$repo = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 Set-Location $repo
 
 $SSH_REMOTE = 'git@github.com:Ninefish-yj/GeneCultivation.git'

@@ -14,6 +14,13 @@
 
 **跨存档圣所**：把神放进圣所，整个世界随你演化，神名永久记录。
 
+## 开发者文档
+
+- [CodeWiki](./CodeWiki/README.md)：完整代码 Wiki（整体架构、模块职责、关键类与函数、依赖关系、构建运行方式）；
+- [DEVELOPMENT.md](./DEVELOPMENT.md)：开发指南（项目结构、核心模块速查、代码风格、提问模板）；
+- [PERF.md](./PERF.md)：性能设计说明（热路径规则、分层调度、缓存与测量）；
+- 脚本：[tools/gc.ps1](./tools/gc.ps1)（构建/同步/打包菜单）、[tools/push.ps1](./tools/push.ps1)（一键构建并推送）、[release.sh](./release.sh)（发布流程）。
+
 ---
 
 ## 更新记录
