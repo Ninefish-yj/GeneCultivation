@@ -162,6 +162,19 @@ Code/
 3. **注释：** 中文注释，说明"为什么这么做"，不要复述代码
 4. **新文件：** 大功能拆成多个小文件，不要写 1000 行的超大类
 5. **数据存取：** 所有境界数据都通过 `CultivationData` 读写，不要直接操作 Actor 字段
+6. **模块边界：** 跨目录引用先看 `tools/modules.json`，新增依赖需显式登记
+
+## 提交前快检
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/check-fast.ps1
+```
+
+- `tools/check-boundaries.py`：检查是否有未登记的跨模块 `using`（默认只警告）；
+- `tools/check-wiki-links.py`：检查 CodeWiki 相对路径与行号锚点；
+- 有 `refs/` 与 `dotnet` 时顺带执行 `dotnet build`，否则跳过。
+
+单人提交跑快检即可；多人合并再跑 `check-full`（后续步骤提供）。
 
 ---
 

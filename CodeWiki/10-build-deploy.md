@@ -197,6 +197,7 @@ powershell -ExecutionPolicy Bypass -File tools/gc.ps1 -Action all
 
 ## 11. 发布检查单
 
+- [ ] `tools/check-fast.ps1` 通过（模块边界 + 文档链接）；
 - [ ] `dotnet build` 零错误；
 - [ ] `mod.json` 版本与 README 一致；
 - [ ] 新增的本地化 key 已补齐 9 种语言；

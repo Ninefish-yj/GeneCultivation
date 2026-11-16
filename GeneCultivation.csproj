@@ -16,6 +16,7 @@
         <Compile Remove="_decompile/**/*.cs"/>
         <Compile Remove="_backup_before_rollback/**/*.cs"/>
         <Compile Remove="基因修炼体系/**/*.cs"/>
+        <Compile Remove="tests/**/*.cs"/>
         <Content Include=".github\ISSUE_TEMPLATE\bug-report-en.yaml"/>
         <Content Include=".github\ISSUE_TEMPLATE\bug-report-zh.yaml"/>
         <Content Include="default_config.json"/>
