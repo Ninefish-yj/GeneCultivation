@@ -19,6 +19,7 @@ dotnet test tests/GeneCultivation.Tests.csproj -c Release
 
 - 基因组编解码、元数据、位点与类型回退（`tests/Genome`）；
 - 存档 schema 迁移链（`tests/Persistence/SaveSchemaTests.cs`）；
-- 存档键冻结快照（`tests/Persistence/SaveKeysTests.cs`）。
+- 存档键冻结快照（`tests/Persistence/SaveKeysTests.cs`）；
+- 战力开方公式与境界半径表（`tests/Combat`）。
 
 黄金存档（真实历史档）待收集后放入 `tests/fixtures/saves/`，再补读档 → 重存 → 字段比对。

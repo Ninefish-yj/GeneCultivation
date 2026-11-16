@@ -4,7 +4,7 @@
 
 ## 1. 战力计算
 
-文件：[CombatPowerCalculator.cs](../Code/Combat/CombatPowerCalculator.cs)
+文件：[CombatPowerCalculator.cs](../Code/Combat/CombatPowerCalculator.cs)（Actor 入口）、[CombatPowerCalculator.Core.cs](../Code/Combat/CombatPowerCalculator.Core.cs)（纯函数）
 
 ### 1.1 输入
 
@@ -40,7 +40,7 @@
 
 ### 1.4 平衡表
 
-文件：[CombatBalance.cs](../Code/Combat/CombatBalance.cs)
+文件：[CombatBalance.cs](../Code/Combat/CombatBalance.cs)（推挤/位移）、[CombatBalance.Tiers.cs](../Code/Combat/CombatBalance.Tiers.cs)（数值表）
 
 | 量 | 公式 |
 | --- | --- |

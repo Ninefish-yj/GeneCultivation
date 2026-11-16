@@ -136,9 +136,10 @@
 
 | 类 / 方法 | 文件 | 说明 |
 | --- | --- | --- |
-| `CombatPowerCalculator.Calculate(actor)` | [CombatPowerCalculator.cs](../Code/Combat/CombatPowerCalculator.cs#L34) | 战力 |
+| `CombatPowerCalculator.Calculate(actor)` | [CombatPowerCalculator.cs](../Code/Combat/CombatPowerCalculator.cs#L30) | 战力 |
+| `CombatPowerCalculator.CalculateFromSnapshot(...)` | [CombatPowerCalculator.Core.cs](../Code/Combat/CombatPowerCalculator.Core.cs#L29) | 快照战力（纯函数） |
 | `CombatRank` | [CombatRank.cs](../Code/Combat/CombatRank.cs) | 境界压制等级 |
-| `CombatBalance` | [CombatBalance.cs](../Code/Combat/CombatBalance.cs#L20) | 演出/判定半径 |
+| `CombatBalance` | [CombatBalance.Tiers.cs](../Code/Combat/CombatBalance.Tiers.cs#L11) | 演出/判定半径 |
 | `AbilityStatusPatch` | [AbilityStatusPatch.cs](../Code/Combat/AbilityStatusPatch.cs) | `getHit` 总入口 |
 | `HealthSuppressionPatch` | `Code/Combat/HealthSuppressionPatch.cs` | 治疗压制 |
 | `StatusResistPatch` | `Code/Combat/StatusResistPatch.cs` | 状态抗性 |
