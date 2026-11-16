@@ -9,4 +9,8 @@
 4. 发布包 `release.sh` 只打包白名单目录，`tests/` 不会进入 zip。
 5. 推荐命名：`tests/<Module>/<Class>Tests.cs`，例如 `tests/Genome/GenomeCodecTests.cs`。
 
-测试工程放在后续步骤创建；本目录先固定约定，避免测试代码污染源码模组编译。
+测试工程放在 `tests/GeneCultivation.Tests.csproj`（net8.0），只链接纯逻辑源文件，不引用 Unity/WorldBox；运行：
+
+```powershell
+dotnet test tests/GeneCultivation.Tests.csproj -c Release
+```

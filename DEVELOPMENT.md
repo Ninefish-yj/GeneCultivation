@@ -174,7 +174,13 @@ powershell -ExecutionPolicy Bypass -File tools/check-fast.ps1
 - `tools/check-wiki-links.py`：检查 CodeWiki 相对路径与行号锚点；
 - 有 `refs/` 与 `dotnet` 时顺带执行 `dotnet build`，否则跳过。
 
-单人提交跑快检即可；多人合并再跑 `check-full`（后续步骤提供）。
+单人提交跑快检即可；多人合并或发布前再跑全量检查：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/check-full.ps1
+```
+
+全量检查会额外运行 `dotnet test tests/GeneCultivation.Tests.csproj`（纯逻辑测试）与模组编译（需 `refs/`）。
 
 ---
 
