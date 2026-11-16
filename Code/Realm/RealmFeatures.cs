@@ -767,7 +767,7 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
                             float gravityDamage = 50f * (1f - dist / 15f);
                             if (gravityDamage > 5f)
                             {
-                                unit.getHit(gravityDamage, false, AttackType.Other, null, false, false, true);
+                                unit.getHit(gravityDamage, false, AttackType.Other, actor, false, false, true);
                             }
                         }
                     }
