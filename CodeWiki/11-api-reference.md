@@ -19,15 +19,15 @@
 | 类 / 方法 | 文件 | 说明 |
 | --- | --- | --- |
 | `CultivationData.EnsureCustomDataInitialized(actor)` | [CultivationData.cs](../Code/Data/CultivationData.cs#L52) | 确保四容器存在并执行 schema 迁移 |
-| `GetEnergy/SetEnergy` | 同上 | 超能能量 |
-| `GetRealmTier/SetRealmTier/ForceRealmTier` | 同上 | 境界 |
-| `GetMastery/SetMastery/AddMastery/HasCompleteMastery` | 同上 | 掌控度 |
-| `GetTurbulence/SetTurbulence` | 同上 | 失控指数 |
-| `GetEnlightenmentExp/SetEnlightenmentExp` | 同上 | 深度觉醒经验 |
-| `GetGeneEnergyCache/SetGeneEnergyCache` | 同上 | 基因能量缓存 |
-| `IsGeneUnlocked/UnlockGene/GetUnlockedGenes` | 同上 | 基因解锁 |
-| `IsInDimensionSpace/Set...` | 同上 | 维度标记 |
-| `ClearRuntimeCaches()` | 同上 | 读档清缓存 |
+| `GetEnergy/SetEnergy` | [CultivationData.cs](../Code/Data/CultivationData.cs) | 超能能量 |
+| `GetRealmTier/SetRealmTier/ForceRealmTier` | [CultivationData.Realm.cs](../Code/Data/CultivationData.Realm.cs) | 境界 |
+| `GetMastery/SetMastery/AddMastery/HasCompleteMastery` | [CultivationData.Realm.cs](../Code/Data/CultivationData.Realm.cs) | 掌控度 |
+| `GetTurbulence/SetTurbulence` | [CultivationData.cs](../Code/Data/CultivationData.cs) | 失控指数 |
+| `GetEnlightenmentExp/SetEnlightenmentExp` | [CultivationData.Realm.cs](../Code/Data/CultivationData.Realm.cs) | 深度觉醒经验 |
+| `GetGeneEnergyCache/SetGeneEnergyCache` | [CultivationData.cs](../Code/Data/CultivationData.cs) | 基因能量缓存 |
+| `IsGeneUnlocked/UnlockGene/GetUnlockedGenes` | [CultivationData.Gene.cs](../Code/Data/CultivationData.Gene.cs) | 基因解锁 |
+| `IsInDimensionSpace/Set...` | [CultivationData.Dimension.cs](../Code/Data/CultivationData.Dimension.cs) | 维度标记 |
+| `ClearRuntimeCaches()` | [CultivationData.Gene.cs](../Code/Data/CultivationData.Gene.cs) | 读档清缓存 |
 | `ActorDataAccessor.GetData(actor)` | [UtilityHelpers.cs](../Code/Core/UtilityHelpers.cs#L35) | 反射取 `ActorData`（缓存+加锁） |
 | `ActorLookup.Get(long id)` | [ActorLookup.cs](../Code/Data/ActorLookup.cs#L10) | 按 id 找单位 |
 | `SimObjectAccess.TryAddStat(...)` | [SimObjectAccess.cs](../Code/Data/SimObjectAccess.cs#L22) | 安全写原版属性 |

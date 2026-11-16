@@ -16,7 +16,7 @@
 访问入口：
 
 - [ActorDataAccessor](../Code/Core/UtilityHelpers.cs)：反射拿到 `actor.data`（原版字段不可直接访问，按单位缓存 1 秒并加锁）；
-- [CultivationData](../Code/Data/CultivationData.cs)：**唯一推荐**的业务读写层，屏蔽键名与容器差异；
+- [CultivationData](../Code/Data/CultivationData.cs)：**唯一推荐**的业务读写层，屏蔽键名与容器差异；v0.48.0 起按域拆为 partial（`Realm`/`Gene`/`Sect`/`Dimension`/`Combat`/`Traits`），主文件保留基础读写与初始化；
 - [SaveKeys](../Code/Core/Persistence/SaveKeys.cs)：核心键的唯一真源。
 
 ### 1.1 初始化与读取语义

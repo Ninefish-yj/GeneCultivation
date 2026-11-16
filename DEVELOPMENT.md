@@ -20,8 +20,14 @@ Code/
 │   ├── GeneEnergyCalculator.cs    # 基因能量计算
 │   └── PerfGovernor.cs            # 性能优化
 │
-├── Data/           # 数据存取（3个文件）
-│   ├── CultivationData.cs         # ★ 核心！所有境界数据都在这（能量/掌控度/失控/深度觉醒经验等）
+├── Data/           # 数据存取
+│   ├── CultivationData.cs         # ★ 基础读写/初始化（partial 主文件）
+│   ├── CultivationData.Realm.cs   # 境界/觉醒/掌控度/冷却
+│   ├── CultivationData.Gene.cs    # 基因图谱/表达/神创基因
+│   ├── CultivationData.Sect.cs    # 组织数据
+│   ├── CultivationData.Dimension.cs # 维度数据
+│   ├── CultivationData.Combat.cs  # 战斗位格
+│   ├── CultivationData.Traits.cs  # Trait 迁移/同步
 │   ├── ReflectionAccessor.cs      # 反射访问原版私有字段
 │   └── SimObjectAccess.cs         # SimObject 数据访问
 │
