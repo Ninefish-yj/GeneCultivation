@@ -7,9 +7,9 @@
 定义位置：
 
 - Trait ID 常量：[TraitManager.cs](../Code/Traits/TraitManager.cs#L18-L48)
-- 能量门槛：[RealmJudge.cs](../Code/Realm/RealmJudge.cs#L46-L62)
+- 能量门槛：[RealmJudge.cs](../Code/Realm/RealmJudge.cs#L46-L61)
 - 倍率系数：[GeneEnergyCalculator.cs](../Code/Core/GeneEnergyCalculator.cs)
-- 阶位名额：[RealmJudge.cs](../Code/Realm/RealmJudge.cs#L196-L236)
+- 阶位名额：[RealmJudge.Era.cs](../Code/Realm/RealmJudge.Era.cs#L29-L34)
 - 称号显示名：[Locales/cz.json](../Locales/cz.json)（`ds_tier_XX_*`）
 
 | 阶 | 游戏内称号 | 机制名 | Trait ID | 能量门槛 | 战力系数 | 世界名额 | 基础修炼/年 |
@@ -31,14 +31,14 @@
 补充规则：
 
 - 能量上限 = 当前阶门槛 × 10（12 阶及以上无上限）；上限可被神创基因百分比提升；
-- 名额满时，后来者可「挑战上位」随机击杀同阶一人腾位（[EnsureTierSlot](../Code/Realm/RealmJudge.cs#L385)）；
-- 世界容量按软上限修剪：超过上限 +3 时杀最弱者（[TrimTierOverflow](../Code/Realm/RealmJudge.cs#L242)）。
+- 名额满时，后来者可「挑战上位」随机击杀同阶一人腾位（[EnsureTierSlot](../Code/Realm/RealmJudge.Tiers.cs#L184)）；
+- 世界容量按软上限修剪：超过上限 +3 时杀最弱者（[TrimTierOverflow](../Code/Realm/RealmJudge.Tiers.cs#L41)）。
 
 ## 2. 觉醒流程
 
 ### 2.1 谁会觉醒
 
-`CanAwaken(actor)`（[RealmJudge.cs](../Code/Realm/RealmJudge.cs#L820-L831)）：
+`CanAwaken(actor)`（[RealmJudge.Awakening.cs](../Code/Realm/RealmJudge.Awakening.cs#L20-L34)）：
 
 - 智慧人形生物 → 可觉醒；
 - 动物 → 受 `EnableAnimalAwakening` 控制；
@@ -53,7 +53,7 @@
 
 ### 2.2 `AwakenMortal(actor)` 副作用链
 
-文件：[RealmJudge.cs](../Code/Realm/RealmJudge.cs#L837-L991)
+文件：[RealmJudge.Awakening.cs](../Code/Realm/RealmJudge.Awakening.cs#L37-L194)
 
 ```mermaid
 flowchart TD
@@ -167,7 +167,7 @@ cost = 场域维持(6阶+, 基础×10%)
 
 ### 4.1 六大条件（`CanBreakthrough`）
 
-文件：[RealmJudge.cs](../Code/Realm/RealmJudge.cs#L1006-L1127)
+文件：[RealmJudge.Breakthrough.cs](../Code/Realm/RealmJudge.Breakthrough.cs#L24-L152)
 
 | # | 条件 | 细节 |
 | --- | --- | --- |
@@ -184,7 +184,7 @@ cost = 场域维持(6阶+, 基础×10%)
 
 ### 4.2 失败风险
 
-文件：[RealmJudge.cs](../Code/Realm/RealmJudge.cs#L1409-L1433)
+文件：[RealmJudge.Breakthrough.cs](../Code/Realm/RealmJudge.Breakthrough.cs#L429-L457)
 
 ```text
 风险 = 基础风险[目标阶] + (失控/10)×3% + 同阶存活人数×4%（8阶+）
@@ -206,7 +206,7 @@ cost = 场域维持(6阶+, 基础×10%)
 
 ### 4.4 成功副作用链（`DoBreakthrough`）
 
-文件：[RealmJudge.cs](../Code/Realm/RealmJudge.cs#L1134-L1330)
+文件：[RealmJudge.Breakthrough.cs](../Code/Realm/RealmJudge.Breakthrough.cs#L153-L357)
 
 ```mermaid
 flowchart TD

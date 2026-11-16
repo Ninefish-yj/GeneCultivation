@@ -170,7 +170,7 @@ PrototypeEvolution.GetRarityWeight(tier); // 觉醒抽签权重
 
 ## 8. 觉醒定相
 
-文件：[GeneAffinityBridge.cs](../Code/Realm/Prototype/GeneAffinityBridge.cs)、[RealmJudge.cs](../Code/Realm/RealmJudge.cs#L940-L980)
+文件：[GeneAffinityBridge.cs](../Code/Realm/Prototype/GeneAffinityBridge.cs)、[RealmJudge.Awakening.cs](../Code/Realm/RealmJudge.Awakening.cs)
 
 ```mermaid
 flowchart TD

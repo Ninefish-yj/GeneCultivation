@@ -95,7 +95,7 @@ new PrototypeDef("crystal_blade", "晶刃", "操控晶体形成锋刃，攻击�
 按顺序改 6 处：
 
 1. **[TraitManager.cs](../Code/Traits/TraitManager.cs)**：加 `ds_tier_14_*` 常量、注册 Trait、`SetRealmTrait` 映射；
-2. **[RealmJudge.cs](../Code/Realm/RealmJudge.cs)**：`_qiThresholds`、`_baseCultivationSpeed`、`_breakthroughMastery`、名额/软上限、`CanBreakthrough`/`DoBreakthrough` 分支；
+2. **[RealmJudge.Tiers.cs](../Code/Realm/RealmJudge.Tiers.cs) / [RealmJudge.Breakthrough.cs](../Code/Realm/RealmJudge.Breakthrough.cs)**：`_qiThresholds`、`_baseCultivationSpeed`、`_breakthroughMastery`、名额/软上限、`CanBreakthrough`/`DoBreakthrough` 分支；
 3. **[RealmFeatures.cs](../Code/Realm/RealmFeatures.cs)**：`GetFeatureDescription`、`ApplyAnnualRealmFeatures`、`ApplyAllRealmFeaturesUpTo`；
 4. **[RealmAbilities.cs](../Code/Realm/RealmAbilities.cs)**：新增技能条目（可选）；
 5. **[GeneEnergyCalculator.cs](../Code/Core/GeneEnergyCalculator.cs)**：境界系数；

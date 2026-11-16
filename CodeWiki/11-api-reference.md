@@ -74,14 +74,14 @@
 
 | 类 / 方法 | 文件 | 说明 |
 | --- | --- | --- |
-| `RealmJudge.CanAwaken(actor)` | [RealmJudge.cs](../Code/Realm/RealmJudge.cs#L820) | 觉醒资格 |
-| `RealmJudge.AwakenMortal(actor)` | 同上 L837 | 觉醒副作用链 |
-| `RealmJudge.CanBreakthrough(actor, out reason)` | 同上 L1006 | 突破条件 |
-| `RealmJudge.DoBreakthrough(actor)` | 同上 L1134 | 执行突破 |
-| `RealmJudge.GetBreakthroughRiskChance(actor)` | 同上 L1409 | 失败风险 |
-| `RealmJudge.EnsureTierSlot(actor)` | 同上 L385 | 名额挑战 |
-| `RealmJudge.TrimTierOverflow()` | 同上 L242 | 超限裁剪 |
-| `RealmJudge.RebuildTierCountCache()` | 同上 | 重建计数 |
+| `RealmJudge.CanAwaken(actor)` | [RealmJudge.Awakening.cs](../Code/Realm/RealmJudge.Awakening.cs#L25) | 觉醒资格 |
+| `RealmJudge.AwakenMortal(actor)` | [RealmJudge.Awakening.cs](../Code/Realm/RealmJudge.Awakening.cs#L39) | 觉醒副作用链 |
+| `RealmJudge.CanBreakthrough(actor, out reason)` | [RealmJudge.Breakthrough.cs](../Code/Realm/RealmJudge.Breakthrough.cs#L29) | 突破条件 |
+| `RealmJudge.DoBreakthrough(actor)` | [RealmJudge.Breakthrough.cs](../Code/Realm/RealmJudge.Breakthrough.cs#L157) | 执行突破 |
+| `RealmJudge.GetBreakthroughRiskChance(actor)` | [RealmJudge.Breakthrough.cs](../Code/Realm/RealmJudge.Breakthrough.cs#L432) | 失败风险 |
+| `RealmJudge.EnsureTierSlot(actor)` | [RealmJudge.Tiers.cs](../Code/Realm/RealmJudge.Tiers.cs#L184) | 名额挑战 |
+| `RealmJudge.TrimTierOverflow()` | [RealmJudge.Tiers.cs](../Code/Realm/RealmJudge.Tiers.cs#L41) | 超限裁剪 |
+| `RealmJudge.RebuildTierCountCache()` | [RealmJudge.cs](../Code/Realm/RealmJudge.cs) | 重建计数 |
 | `RealmJudge.CanAscendToGod(actor)` | [TraitManager.cs](../Code/Traits/TraitManager.cs) | 成神条件 |
 | `RealmFeatures.ApplyAnnualRealmFeatures(actor)` | [RealmFeatures.cs](../Code/Realm/RealmFeatures.cs#L113) | 年度机制 |
 | `RealmFeatures.ApplyAllRealmFeaturesUpTo(actor, tier)` | 同上 | 跳阶补齐 |

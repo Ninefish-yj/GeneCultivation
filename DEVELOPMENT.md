@@ -26,7 +26,11 @@ Code/
 │   └── SimObjectAccess.cs         # SimObject 数据访问
 │
 ├── Realm/          # 境界系统（最大模块，30+文件）
-│   ├── RealmJudge.cs              # ★ 突破判定核心（CanBreakthrough / DoBreakthrough）
+│   ├── RealmJudge.cs              # ★ 境界核心（门槛/门面）
+│   ├── RealmJudge.Awakening.cs    # 觉醒
+│   ├── RealmJudge.Breakthrough.cs # 突破判定与执行
+│   ├── RealmJudge.Tiers.cs        # 名额/软上限/挑战
+│   ├── RealmJudge.Era.cs          # 纪元与主宰
 │   ├── RealmFeatures.cs           # 境界特性（特质注册相关）
 │   ├── RealmAbilities.cs          # 境界技能
 │   ├── RealmMechanics.cs          # 境界机制
@@ -111,7 +115,7 @@ Code/
 
 ### 2. 改突破条件/境界逻辑
 **必读参考文件：**
-- `Code/Realm/RealmJudge.cs` — 突破判定核心（CanBreakthrough / DoBreakthrough）
+- `Code/Realm/RealmJudge.Breakthrough.cs` — 突破判定核心（CanBreakthrough / DoBreakthrough）
 - `Code/Data/CultivationData.cs` — 境界数据存取
 
 **不要读：** 战斗特效、宗门、维度空间
