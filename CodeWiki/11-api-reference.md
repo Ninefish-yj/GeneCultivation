@@ -40,7 +40,7 @@
 | --- | --- | --- |
 | `AnnualTickDriver.Update()` | [AnnualTickDriver.cs](../Code/Core/AnnualTickDriver.cs#L127) | 每帧时间驱动 |
 | `AnnualTickDriver.TriggerGlobalAnnualSettlement()` | 同上 | 每年触发（只标记） |
-| `AnnualTickManager.DrainAnnualSteps(ms)` | [AnnualTickManager.cs](../Code/Core/AnnualTickManager.cs#L360) | 分帧推进全局管线 |
+| `AnnualTickManager.DrainAnnualSteps(ms)` | [AnnualTickManager.Pipeline.cs](../Code/Core/AnnualTickManager.Pipeline.cs) | 分帧推进全局管线 |
 | `AnnualTickManager.ExecuteUnitAnnualSettlement(actor)` | 同上 L572 | 单位年度结算 |
 | `AnnualTickManager.FlushUnitSettlement(ms, cap)` | 同上 | 消费单位队列 |
 | `AnnualTickManager.ForceAnnualSettlement()` | 同上 | 强制立即跑完整年 |
@@ -85,7 +85,7 @@
 | `RealmJudge.CanAscendToGod(actor)` | [TraitManager.cs](../Code/Traits/TraitManager.cs) | 成神条件 |
 | `RealmFeatures.ApplyAnnualRealmFeatures(actor)` | [RealmFeatures.cs](../Code/Realm/RealmFeatures.cs#L113) | 年度机制 |
 | `RealmFeatures.ApplyAllRealmFeaturesUpTo(actor, tier)` | 同上 | 跳阶补齐 |
-| `RealmAbilities.Init()` / `GetAbilitiesForTier(tier)` | [RealmAbilities.cs](../Code/Realm/RealmAbilities.cs#L61) | 境界技能表 |
+| `RealmAbilities.Init()` / `GetAbilitiesForTier(tier)` | [RealmAbilities.cs](../Code/Realm/RealmAbilities.cs) | 境界技能表 |
 | `TraitManager.SetRealmTrait/GetRealmTraitId` | [TraitManager.cs](../Code/Traits/TraitManager.cs#L18) | Trait 映射 |
 | `TrueGodManager.MoveGodToSanctuary(actor)` | [TrueGodManager.Sanctuary.cs](../Code/Realm/TrueGodManager.Sanctuary.cs) | 入圣所 |
 | `TrueGodManager.ReturnGodToWorld(count)` | [TrueGodManager.Reincarnation.cs](../Code/Realm/TrueGodManager.Reincarnation.cs) | 神回归 |

@@ -81,7 +81,7 @@ flowchart TD
 
 ## 3. 年度修炼结算
 
-单个超能者每年走一遍 `SettleSingleCultivator`（[AnnualTickManager.cs](../Code/Core/AnnualTickManager.cs#L700-L861)），核心四件事：
+单个超能者每年走一遍 `SettleSingleCultivator`（[AnnualTickManager.UnitSettle.cs](../Code/Core/AnnualTickManager.UnitSettle.cs)），核心四件事：
 
 ### 3.1 超能能量（`SettleAnnualQi`）
 
@@ -117,7 +117,7 @@ cost = 场域维持(6阶+, 基础×10%)
 
 ### 3.2 掌控度（`SettleAnnualMastery`）
 
-文件：[AnnualTickManager.cs](../Code/Core/AnnualTickManager.cs#L864-L919)
+文件：[AnnualTickManager.Breakthrough.cs](../Code/Core/AnnualTickManager.Breakthrough.cs)
 
 | 境界 | 每年基础 |
 | --- | --- |
@@ -254,7 +254,7 @@ flowchart TD
 
 ## 6. 境界技能
 
-文件：[RealmAbilities.cs](../Code/Realm/RealmAbilities.cs#L61-L192)
+文件：[RealmAbilities.cs](../Code/Realm/RealmAbilities.cs)
 
 | 阶 | 技能 ID | 类型 | 冷却 | 能量 |
 | --- | --- | --- | --- | --- |

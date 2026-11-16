@@ -206,7 +206,7 @@ flowchart TD
 
 ### 5.1 全局管线（7 步，分帧）
 
-代码：[AnnualTickManager.cs](../Code/Core/AnnualTickManager.cs#L283-L397)
+代码：[AnnualTickManager.Pipeline.cs](../Code/Core/AnnualTickManager.Pipeline.cs)
 
 | 步骤 | 方法 | 内容 |
 | --- | --- | --- |
@@ -222,7 +222,7 @@ flowchart TD
 
 ### 5.2 单位结算
 
-文件：[AnnualTickManager.cs](../Code/Core/AnnualTickManager.cs#L572-L861)
+文件：[AnnualTickManager.UnitSettle.cs](../Code/Core/AnnualTickManager.UnitSettle.cs)
 
 `ExecuteUnitAnnualSettlement(actor)` 分流：
 
