@@ -202,6 +202,7 @@ new PrototypeDef("crystal_blade", "晶刃", "操控晶体形成锋刃，攻击�
 | 年度结算里遍历全图 | 每年卡死 | 入队 + 分帧预算 |
 | 突破只处理目标阶 | 跳阶丢失中间机制 | `ApplyAllRealmFeaturesUpTo` |
 | 补丁异常未捕获 | 整帧中断/闪退 | `try/catch` + 返回原版 |
+| 技能 `getHit` 的 attacker 传 `null` | 境界压制/伤害加成为 0 | 一律传施法者 `actor` |
 | 基因页同步挂载 | 上千 Graphic 卡死 | 下一帧协程 + 幂等 |
 | 高倍速仍播特效 | 100× 下卡顿 | `IsHighSpeed` 跳过表现 |
 | 神名可重复分配 | 跨存档重名 | `DivineNameRegistry` 持久占用 |

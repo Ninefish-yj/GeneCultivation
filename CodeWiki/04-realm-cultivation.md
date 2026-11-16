@@ -271,6 +271,7 @@ flowchart TD
 - 技能通过 `DSStatusManager.AddTierAbility` 授予；11 阶起 ACTIVE 技能由技能栏（1~7 键）触发；
 - 怒气系统：攻击 +5、被击 +3、击杀 +20、每秒 +1；
 - 主动技能注册与释放见 [ActiveSkillRegistry](../Code/Realm/ActiveSkills/ActiveSkillRegistry.cs)、`ActiveSkillManager`。
+- 技能结算必须调用 `enemy.getHit(damage, ..., attacker: actor, ...)`：`attacker` 传 `null` 会让境界压制与伤害加成被跳过（13 阶全屏技、雷神之怒等曾因此失效，已在 `RealmAbilities` / `ActiveSkillManager` / `RealmFeatures` 统一修正）。
 
 ## 7. 高阶机制
 

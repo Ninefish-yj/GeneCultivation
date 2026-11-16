@@ -75,6 +75,7 @@
 设计要点：
 
 - **先判空再计算**，任何反射读取只做一次；
+- **技能/被动造成的伤害必须把施法者作为 `attacker` 传入 `getHit`**（不能传 `null`），否则境界压制、伤害加成、怒气积累、超能标签全部失效；已覆盖 `ActiveSkillManager`、`RealmAbilities`、`RealmFeatures` 三处；
 - 表现层与结算层严格分离，高倍速/UltraLow 下只保结算；
 - 自伤拦截避免 AOE/反射把施法者自己算进去。
 
