@@ -289,7 +289,7 @@ flowchart TD
 
 | 类型 | 文件 | 风险提示 |
 | --- | --- | --- |
-| 突破规则 | [RealmJudge.Breakthrough.cs](../Code/Realm/RealmJudge.Breakthrough.cs) | 839 行，突破条件与执行链；名额在 Tiers、纪元在 Era、觉醒在 Awakening |
+| 突破规则 | [RealmJudge.Breakthrough.cs](../Code/Realm/RealmJudge.Breakthrough.cs) | 突破条件与基础执行链；执行/顿悟已拆至 `Breakthrough.Part1`，名额在 Tiers、纪元在 Era、觉醒在 Awakening |
 | 年度管线 | [AnnualTickManager.cs](../Code/Core/AnnualTickManager.cs) | 步骤顺序有依赖（唤醒 → 入队 → 灾难 → 收尾），不可随意交换 |
 | 基因编码 | [GenomeCodec.cs](../Code/Realm/Genome/GenomeCodec.cs) | 存档格式，修改必须走 `GenomeMigration` |
 | 超能数据 | `PrototypeData_*.cs` | `fire/water/...` 等旧 id 禁止改名（旧档兼容） |
