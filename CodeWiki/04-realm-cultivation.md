@@ -254,7 +254,7 @@ flowchart TD
 
 ## 6. 境界技能
 
-文件：[RealmAbilities.cs](../Code/Realm/RealmAbilities.cs)
+文件：[RealmAbilities.cs](../Code/Realm/RealmAbilities.cs)、数据表 [realm_abilities.tsv](../GameResources/Data/realm_abilities.tsv)（默认值见 [RealmAbilityTable.cs](../Code/Realm/RealmAbilityTable.cs)）
 
 | 阶 | 技能 ID | 类型 | 冷却 | 能量 |
 | --- | --- | --- | --- | --- |

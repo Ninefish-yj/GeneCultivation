@@ -105,7 +105,8 @@ new PrototypeDef("crystal_blade", "晶刃", "操控晶体形成锋刃，攻击�
 
 ## 5. 新增境界技能 / 主动技能
 
-1. `RealmAbilities` 增加 `AbilityDef`（`RequiredTier`、冷却、能量、类型）；
+1. 在 `GameResources/Data/realm_abilities.tsv` 增加一行（`Id`、境界、冷却、能量、类型、名称/描述键或直填文本）；
+   代码默认表在 [RealmAbilityTable.cs](../Code/Realm/RealmAbilityTable.cs)，文件缺失时自动回退；
 2. `DSStatusAsset` 注册对应 `ds_ability_*` 状态；
 3. `DSSkillEffectManager` 实现效果（伤害/治疗/控制/地形）；
 4. `ActiveSkillRegistry` 注册主动技能（若需技能栏）；

@@ -39,6 +39,7 @@ Code/
 │   ├── RealmJudge.Era.cs          # 纪元与主宰
 │   ├── RealmFeatures.cs           # 境界特性（特质注册相关）
 │   ├── RealmAbilities.cs          # 境界技能
+│   ├── RealmAbilityTable.cs       # 境界技能数据表（TSV 解析/默认值/回退）
 │   ├── RealmMechanics.cs          # 境界机制
 │   ├── RealmEvents.cs             # 境界事件
 │   ├── GeneGraphManager.cs        # 基因图谱
@@ -185,6 +186,7 @@ powershell -ExecutionPolicy Bypass -File tools/check-fast.ps1
 
 - `tools/check-boundaries.py`：检查是否有未登记的跨模块 `using`（默认只警告）；
 - `tools/check-wiki-links.py`：检查 CodeWiki 相对路径与行号锚点；
+- `tools/check-file-size.py`：拦截超过 800 行的源文件（按职责拆 partial）；
 - 有 `refs/` 与 `dotnet` 时顺带执行 `dotnet build`，否则跳过。
 
 单人提交跑快检即可；多人合并或发布前再跑全量检查：
@@ -194,6 +196,13 @@ powershell -ExecutionPolicy Bypass -File tools/check-full.ps1
 ```
 
 全量检查会额外运行 `dotnet test tests/GeneCultivation.Tests.csproj`（纯逻辑测试）与模组编译（需 `refs/`）。
+远端 CI（`.github/workflows/ci.yml`）会跑三项静态检查与纯逻辑测试，不依赖游戏 DLL。
+
+### 数据表
+
+境界技能定义在 `GameResources/Data/realm_abilities.tsv`，运行时优先读取该文件，
+缺失或格式错误时自动回退到 `Code/Realm/RealmAbilityTable.cs` 的内置默认表。
+修改后跑一次 `dotnet test`，`ShippedTable_MatchesDefaults` 会校验数据表与代码默认值一致。
 
 ---
 

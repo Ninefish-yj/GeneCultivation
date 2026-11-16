@@ -86,6 +86,7 @@
 | `RealmFeatures.ApplyAnnualRealmFeatures(actor)` | [RealmFeatures.cs](../Code/Realm/RealmFeatures.cs#L113) | 年度机制 |
 | `RealmFeatures.ApplyAllRealmFeaturesUpTo(actor, tier)` | 同上 | 跳阶补齐 |
 | `RealmAbilities.Init()` / `GetAbilitiesForTier(tier)` | [RealmAbilities.cs](../Code/Realm/RealmAbilities.cs) | 境界技能表 |
+| `RealmAbilityTable.Defaults/Parse/Validate/LoadOrFallback` | [RealmAbilityTable.cs](../Code/Realm/RealmAbilityTable.cs) | 技能数据表与回退 |
 | `TraitManager.SetRealmTrait/GetRealmTraitId` | [TraitManager.cs](../Code/Traits/TraitManager.cs#L18) | Trait 映射 |
 | `TrueGodManager.MoveGodToSanctuary(actor)` | [TrueGodManager.Sanctuary.cs](../Code/Realm/TrueGodManager.Sanctuary.cs) | 入圣所 |
 | `TrueGodManager.ReturnGodToWorld(count)` | [TrueGodManager.Reincarnation.cs](../Code/Realm/TrueGodManager.Reincarnation.cs) | 神回归 |

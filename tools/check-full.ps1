@@ -15,15 +15,19 @@ if (-not $py) {
 
 $failed = 0
 
-Write-Host "[1/4] 模块边界（严格）"
+Write-Host "[1/5] 模块边界（严格）"
 & $py "tools/check-boundaries.py" --strict
 if ($LASTEXITCODE -ne 0) { $failed = 1 }
 
-Write-Host "[2/4] 文档链接"
+Write-Host "[2/5] 文档链接"
 & $py "tools/check-wiki-links.py"
 if ($LASTEXITCODE -ne 0) { $failed = 1 }
 
-Write-Host "[3/4] 纯逻辑测试"
+Write-Host "[3/5] 单文件行数"
+& $py "tools/check-file-size.py"
+if ($LASTEXITCODE -ne 0) { $failed = 1 }
+
+Write-Host "[4/5] 纯逻辑测试"
 if (Get-Command dotnet -ErrorAction SilentlyContinue) {
     & dotnet test "tests/GeneCultivation.Tests.csproj" -c Release --nologo
     if ($LASTEXITCODE -ne 0) { $failed = 1 }
@@ -32,7 +36,7 @@ if (Get-Command dotnet -ErrorAction SilentlyContinue) {
     $failed = 1
 }
 
-Write-Host "[4/4] 模组编译（有 refs/ 时）"
+Write-Host "[5/5] 模组编译（有 refs/ 时）"
 if ((Test-Path "refs") -and (Get-Command dotnet -ErrorAction SilentlyContinue)) {
     & dotnet build "GeneCultivation.csproj" -c Release -p:UseSharedCompilation=false
     if ($LASTEXITCODE -ne 0) { $failed = 1 }

@@ -26,6 +26,7 @@
     <Compile Include="../Code/Core/Persistence/SaveSchema.cs" Link="Source/SaveSchema.cs" />
     <Compile Include="../Code/Combat/CombatPowerCalculator.Core.cs" Link="Source/CombatPowerCalculator.Core.cs" />
     <Compile Include="../Code/Combat/CombatBalance.Tiers.cs" Link="Source/CombatBalance.Tiers.cs" />
+    <Compile Include="../Code/Realm/RealmAbilityTable.cs" Link="Source/RealmAbilityTable.cs" />
   </ItemGroup>
 
 </Project>
