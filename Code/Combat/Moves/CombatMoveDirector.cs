@@ -148,13 +148,37 @@ namespace Code.Combat.Moves
             catch (System.Exception dsExI) { Code.Core.DSDebug.Verbose("[Interrupt] " + dsExI.Message); }
         }
 
-        /// <summary>主击：动作姿态 + 按动作类型分派到现有动作 + 地形破坏。</summary>
+        /// <summary>主击：动作姿态 + 按动作类型分派到现有动作 + 地形破坏 + 伤害结算。</summary>
         private static void Strike(CombatMove move, Actor by, Vector2 pos, Vector2 targetPos, int tier, Actor target = null)
         {
             bool visible = CanFull(targetPos);
             // v0.21.11 动画语言分层：重招/终极给击停+慢动作（神战级顿挫节奏）；
             // 凡级以下（tier<6）只做普通节奏——低境界搏杀、高境界毁天灭地的观感梯度
             CinematicBeat(move, by, targetPos, tier);
+
+            // v0.47.90 招式伤害结算：之前纯表现层只破坏地形不打人，现在补上真实伤害
+            // 治疗/强化类招式不造成伤害
+            if (target != null && target.isAlive() && move.Kind != MoveKind.Heal && move.Kind != MoveKind.Buff)
+            {
+                try
+                {
+                    // 按招式轻重分级伤害系数
+                    float weightMul = move.Weight == MoveWeight.Ultimate ? 3.0f
+                        : move.Weight == MoveWeight.Heavy ? 1.5f : 0.8f;
+                    // 按境界加成：每阶增加 10% 基础伤害
+                    float tierMul = 1f + tier * 0.1f;
+                    // 基础伤害：取攻击者最大生命值的 15% 作为基准（超神血量高，伤害自然就高）
+                    float baseDamage = by.getMaxHealth() * 0.15f;
+                    float finalDamage = baseDamage * weightMul * tierMul;
+                    // 调用原版 getHit，走完整的伤害结算链（境界压制、抗性、暴击等全部生效）
+                    target.getHit(finalDamage, false, AttackType.Melee, by, false, false, false);
+                }
+                catch (System.Exception dsEx)
+                {
+                    Code.Core.DSDebug.Verbose("[MoveDirector] 招式伤害结算异常: " + dsEx.Message);
+                }
+            }
+
             // v0.21.41 命中手感：Feel 档位 → 额外停帧 + 浮空抛离（Launcher）
             //   （注意：浮空姿态可能被随后 getHit 的自动受击覆盖——Launcher 主要配
             //    Heavy/Ultimate 大招，伤害占比本身就触发击飞，停帧保证"重击感"）
