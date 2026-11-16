@@ -217,7 +217,18 @@ flowchart TD
 
 > `CombatFxArt` 的 7 个 partial 文件：`CombatFxArt.cs`（字段/初始化/查表）、`.Generators`（基础图元）、`.Shapes`（几何与元素形态）、`.Crack`（裂纹算法）、`.Effects`（法阵/觉醒/漫画）、`.Glyphs`（专属 alpha 图元）、`.Prototype`（超能组合与帧缓存）。拆分只移动代码，方法体未改动。
 
-### 5.4 锚点规则
+### 5.4 打击感反馈（v0.48.3）
+
+| 反馈 | 实现 | 说明 |
+| --- | --- | --- |
+| 伤害飘字 | [CombatDamageNumbers.cs](../Code/Combat/Fx/CombatDamageNumbers.cs) | 普通白色、暴击红色、境界压制金色、治疗绿色；同角色 0.25 秒内合并，高倍速关闭；由 `UiOverlayDriver` 绘制 |
+| 命中震屏 | `CombatFxDirector.HitShake` | 按伤害/境界计算极轻幅度，全局 0.12 秒节流，避免眩晕 |
+| 死亡爆发 | `CombatFxDirector.DeathBurst` | 通过 `LifecycleRegistry.RegisterActorDeath` 注册；6 阶+ 冲击波，10 阶+ 震屏 |
+| 元素/境界差异 | `CombatElementFx.HitAddon`、`PrototypeFxProfileTable`、`FxChoreography` | 命中图元按基因原素与境界缩放，攻击形态按原型/招式区分 |
+
+> 命中入口统一在 `AbilityStatusPatch` 的 `getHit` 前缀：伤害结算完成后才触发飘字与震屏，**不改动任何伤害数值**。
+
+### 5.5 锚点规则
 
 - `AnchorOf` 对齐 `current_position + move_jump_offset`，并按 `position_height` 抬升（限制在 -0.5~1.2 格，防止飞行单位特效飘天）；
 - 所有演出以**单位身体中心**为基准（`FxAnchors.BodyCenterOffset`），不贴脚底/头顶。

@@ -196,6 +196,13 @@ namespace Code.Combat.Fx
                 // v0.18.91：受击演出对准单位身体中心（大众认知：伤害作用在身体上）
                 // v0.21.18：跟随浮空高度——人被击飞抛上天，命中火花/星星打在天上（空中连击的"在天上打"）
                 pos.y += FxAnchors.BodyCenterOffset + Code.Combat.Moves.CombatImpactPose.AirOffsetY(victim);
+                // v0.48.3：受击白闪（0.1 秒）——让每一次有效命中都有"打中了"的瞬时反馈
+                try
+                {
+                    FxEase.SpawnEased(CombatFxArt.White, pos, 0f, 0.1f, FxLayer.Top, 70,
+                        new Color(1f, 1f, 1f, 0.5f), 0.22f, 0.55f, 0f);
+                }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 // v0.40.3：命中火花/爆炸用**攻击者**的原素色；攻方无原素时退回受击者，再退回中性白
                 Actor hitBy = victim.attack_target as Actor;
                 Color neutral = new Color(0.85f, 0.90f, 1f);
@@ -289,6 +296,66 @@ namespace Code.Combat.Fx
             catch (Exception e)
             {
                 Code.Core.DSDebug.Verbose("[CombatFx] HitImpact: " + e.Message);
+            }
+        }
+
+        // ----------------------------------------------------- 打击感补充 --
+
+        private static float _lastHitShakeTime = -1f;
+
+        /// <summary>命中震屏：按伤害与境界给极轻的镜头反馈，全局节流避免眩晕。</summary>
+        public static void HitShake(float damage, int tier)
+        {
+            if (!Code.Core.PerfGovernor.FxAllowed) return;
+            if (Code.Core.AnnualTickManager.IsHighSpeed) return;
+            if (damage < 10f && tier < 6) return;   // 挠痒级伤害不震
+
+            float now = Time.unscaledTime;
+            if (now - _lastHitShakeTime < 0.12f) return;
+            _lastHitShakeTime = now;
+
+            float p = Mathf.Clamp01(damage / 1200f);
+            float amp = 0.008f + 0.022f * p + (tier >= 10 ? 0.008f : 0f);
+            float dur = 0.05f + 0.06f * p;
+            try
+            {
+                World.world.startShake(Mathf.Min(dur, 0.12f), Mathf.Min(amp, 0.045f), 0.3f);
+            }
+            catch (Exception e)
+            {
+                Code.Core.DSDebug.Verbose("[CombatFx] HitShake: " + e.Message);
+            }
+        }
+
+        private static float _lastDeathBurstTime = -10f;
+
+        /// <summary>死亡爆发：登神/原型单位死亡时的收尾演出（高境界追加冲击波与震屏）。</summary>
+        public static void DeathBurst(Actor victim)
+        {
+            if (victim == null) return;
+            if (!Code.Core.PerfGovernor.FxAllowed) return;
+            if (Code.Core.AnnualTickManager.IsHighSpeed) return;
+            if (!(Code.Data.CultivationData.IsAscended(victim) || Code.Realm.Prototype.PrototypeRegistry.HasPrototype(victim))) return;
+
+            float now = Time.unscaledTime;
+            if (now - _lastDeathBurstTime < 0.08f) return;   // 大规模死亡风暴时只保留少量收尾
+            _lastDeathBurstTime = now;
+
+            int tier = Code.Data.CultivationData.GetRealmTier(victim);
+            int fxTier = Mathf.Clamp(tier, 1, 13);
+            Vector2 pos;
+            try { pos = AnchorOf(victim, victim.current_position); }
+            catch { return; }
+            if (!CombatFxCore.OnScreen(pos, 0.6f)) return;
+
+            try { SpellBurst(victim, pos, fxTier); } catch (Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] DeathBurst: " + e.Message); }
+            if (fxTier >= 6)
+            {
+                try { Shockwave(pos, 2f + fxTier * 0.45f); } catch (Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] DeathShockwave: " + e.Message); }
+            }
+            if (fxTier >= 10)
+            {
+                HitShake(2500f + fxTier * 220f, fxTier);
             }
         }
 

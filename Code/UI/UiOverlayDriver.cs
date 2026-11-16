@@ -19,6 +19,8 @@ namespace Code.UI
             {
                 try { SkillBarHud.OnGUI(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 try { SkillBarWindow.OnGUI(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                // v0.48.3：战斗伤害飘字（世界坐标 → 屏幕 IMGUI）
+                try { Code.Combat.Fx.CombatDamageNumbers.OnGUI(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 // v0.40.x：主动技能按钮栏暂时禁用（用户反馈不需要了）
                 // try { Code.Realm.ActiveSkills.ActiveSkillBarHud.OnGUI(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             }

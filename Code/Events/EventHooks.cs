@@ -125,6 +125,8 @@ namespace Code.Events
                 actor => Code.Realm.HighTierFlight.Unregister(actor));
             LifecycleRegistry.RegisterActorDeath("title.invalidate_display_name",
                 actor => Code.Realm.TitleSuffixManager.InvalidateDisplayName(actor));
+            LifecycleRegistry.RegisterActorDeath("fx.death_burst",
+                actor => Code.Combat.Fx.CombatFxDirector.DeathBurst(actor));
         }
 
         /// <summary>
