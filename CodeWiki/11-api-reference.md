@@ -11,6 +11,8 @@
 | `ModClass.OnLogReceived()` | [ModClass.cs](../ModClass.cs#L315) | 全局异常落盘 |
 | `BootTrace.SafeMode` | [BootTrace.cs](../Code/Core/BootTrace.cs#L24) | `SAFE_MODE` 文件检测 |
 | `BootTrace.Enabled` | [BootTrace.cs](../Code/Core/BootTrace.cs#L38) | `DIAG` 文件检测 |
+| `LifecycleRegistry.RegisterWorldLoaded/RegisterActorDeath` | [LifecycleRegistry.cs](../Code/Core/LifecycleRegistry.cs) | 登记读档/死亡清理回调（key 幂等） |
+| `LifecycleRegistry.RunWorldLoaded/RunActorDeath` | 同上 | 统一执行，单项失败不影响其余 |
 
 ## 2. 数据层
 

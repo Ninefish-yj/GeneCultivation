@@ -243,6 +243,15 @@ DSEventManager.RecordEvent(
 - `CheckAndHookNewActors()`：补挂新单位；
 - 死亡回调负责**失控指数增长**（每次击杀 +2，年度大规模击杀 +5，阈值 5）。
 
+#### 生命周期清理注册表
+
+文件：[LifecycleRegistry.cs](../Code/Core/LifecycleRegistry.cs)
+
+- `RegisterWorldLoaded(key, action)` / `RegisterActorDeath(key, action)`：按 `key` 幂等登记清理回调；
+- `RunWorldLoaded()` / `RunActorDeath(actor)`：按登记顺序执行，每个回调独立 `try/catch`，单个失败只记 `Warning`/`Verbose`，不中断其余清理；
+- `EventHooks.Init()` 负责登记内置项（年度计时、高阶位登记表、展示名缓存、基因缓存、全局统计、运行时缓存；死亡侧的静态字典清扫、活跃超能者、高阶位、展示名）；
+- 新增系统只需注册回调，不必再改 `EventHooks.OnWorldLoaded` / `OnActorDeathCore`。
+
 ## 9. 通用工具
 
 | 类型 | 文件 | 用途 |
@@ -254,6 +263,7 @@ DSEventManager.RecordEvent(
 | `AutoFavoriteManager` | `Code/Core/AutoFavoriteManager.cs` | 按境界自动收藏 |
 | `DSGlobalStats` | `Code/Core/DSGlobalStats.cs` | 全局统计（超能者数量、最高境界等） |
 | `StaticDictionaryCleaner` | `Code/Core/StaticDictionaryCleaner.cs` | 清理长期静态缓存 |
+| `LifecycleRegistry` | `Code/Core/LifecycleRegistry.cs` | 世界加载/单位死亡清理回调的登记与统一执行 |
 | `ObjectPool` | `Code/Core/ObjectPool.cs` | 特效/UI 对象复用 |
 | `UtilityHelpers` | `Code/Core/UtilityHelpers.cs` | 通用数学/字符串辅助 |
 | `DSDebug` | `Code/Core/DSDebug.cs` | 分级日志（Verbose/Warning/Error），统一前缀 |

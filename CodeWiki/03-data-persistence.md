@@ -127,6 +127,8 @@ public interface IDataMigration {
 | 境界计数缓存 | `RealmJudge.RebuildTierCountCache()` |
 | 基因能量/连锁缓存 | `CultivationData.ClearRuntimeCaches()`（由相关初始化触发） |
 
+> v0.48.0 起，`AnnualTickManager.ResetYearTracker`、`HighTierFlight.RebuildRegistry`、展示名缓存、`GenomeEffects.ClearAllCaches`、`DSGlobalStats.Reset`、`CultivationData.ClearRuntimeCaches` 由 `EventHooks` 注册到 [LifecycleRegistry](../Code/Core/LifecycleRegistry.cs)，读档时统一执行；新增系统注册即可，不必改 `EventHooks`。
+
 ### 4.2 读档后的数据修复
 
 `OnWorldLoaded` 中按顺序执行：
