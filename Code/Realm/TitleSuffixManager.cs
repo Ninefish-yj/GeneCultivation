@@ -788,7 +788,7 @@ namespace Code.Realm
 
     // ============================================================
     //  Harmony Patch：getName 加后缀 / setName 剥后缀
-    //  参考斗破人生 DoupoLifeNameSuffix 的实现方式，简化版
+    //  实现方式：简化的 getName 后缀补丁
     // ============================================================
     [HarmonyPatch]
     public static class TitleSuffixPatch

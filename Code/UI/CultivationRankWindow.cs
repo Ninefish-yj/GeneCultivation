@@ -1,5 +1,5 @@
 // ============================================================
-// 超能排行榜独立窗口（v0.27.51 参考「心动榜」优化案例重新设计）
+// 超能排行榜独立窗口（v0.27.51 重新设计）
 // 从法典「修者」页签抽出，作为神力栏独立按钮入口
 // 设计：顶部排行页签（综合战力/境界/最稳固）+ 前三名专属彩色圆徽章（金/银/铜）+ 第1名皇冠装饰
 //       + 圆角卡片行（前三描边高亮/4~10 紧凑圆角卡）+ 右侧数值徽章
@@ -436,7 +436,7 @@ namespace Code.UI
             GUI.Label(new Rect(textX, y1, textW, nameH), FitText(nameStyle, actor.getName(), textW), nameStyle);   // v0.47.41：超长名字截断
             GUI.color = Color.white;
 
-            // 第 1 名：名字右上方皇冠装饰（参考图前三专属头饰）
+            // 第 1 名：名字右上方皇冠装饰（前三名专属头饰）
             if (rank == 1 && CrownTexture != null)
             {
                 GUI.color = new Color(1f, 0.85f, 0.25f, 1f);
@@ -444,7 +444,7 @@ namespace Code.UI
                 GUI.color = Color.white;
             }
 
-            // 榜单维度数值（右侧圆角徽章，参考图数值徽章样式）
+            // 榜单维度数值（右侧圆角数值徽章）
             string metricText = _sortMode switch
             {
                 1 => UILocalization.GetTierName(realmTier),

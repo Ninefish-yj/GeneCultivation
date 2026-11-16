@@ -383,7 +383,7 @@ namespace Code.Combat.Fx
             }
         }
 
-        // ----------------------------------------- 残影/速度线（v0.27.26 借鉴战斗之神）--
+        // ----------------------------------------- 残影/速度线（v0.27.26）--
 
         /// <summary>取单位当前渲染精灵（自定义渲染/预制体单位返回 null 静默跳过）。</summary>
         private static Sprite UnitSprite(Actor a)
@@ -496,7 +496,7 @@ namespace Code.Combat.Fx
             catch (Exception) { }
         }
 
-        /// <summary>单位剪影残影（借鉴战斗之神 Ghost/Afterimage）：单位当前精灵做半透明淡出幻影。
+        /// <summary>单位剪影残影（Ghost/Afterimage）：单位当前精灵做半透明淡出幻影。
         /// 与 DashStrike 的光点拖影不同——这是"单位本体形状"的残影，突进/闪现最出效果。</summary>
         public static void Afterimage(Actor a, Vector2 pos, float alpha, float life, Color tint)
         {
@@ -544,7 +544,7 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>速度线（借鉴战斗之神 CineKit.SpeedLines）：沿打击方向拉出细长光线并反向掠动，冲击速度感。
+        /// <summary>速度线（CineKit.SpeedLines）：沿打击方向拉出细长光线并反向掠动，冲击速度感。
         /// White 1×1 拉伸 + YRatio 压扁成细条，Rot 定向，Moving 反向制造"高速掠过"。</summary>
         public static void SpeedLines(Vector2 center, Vector2 dir, int n, float life, Color c)
         {
@@ -814,7 +814,7 @@ namespace Code.Combat.Fx
                     ring.Rot = layer * 12f;
                     ring.Spin = (layer == 1 ? -18f : 22f);
                 }
-                // 环外金色电弧（参考图效果）
+                // 环外金色电弧
                 for (int i = 0; i < 5; i++)
                 {
                     float aa = UnityEngine.Random.Range(0f, Mathf.PI * 2f);

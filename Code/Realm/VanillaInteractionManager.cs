@@ -261,7 +261,7 @@ namespace Code.Realm
             if (tier < 1) return 0f;
 
             // 每阶境界增加寿命（年）
-            // 参考设计文档：突变者延缓衰老，真神级不朽
+            // 设计约定：突变者延缓衰老，真神级不朽
             float[] lifespanBonus = {
                 0,      // 0阶：凡人
                 5,      // 1阶：超能者 +5年

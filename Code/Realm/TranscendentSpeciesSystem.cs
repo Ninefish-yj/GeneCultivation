@@ -266,8 +266,7 @@ namespace Code.Realm
         /// <summary>
         /// 为登神级创建独立亚种并设置：复制原亚种的基因与特质（外观不变），
         /// 改名为"前缀称号+之裔"，从原亚种单位列表移除，单位切换到新亚种。
-        /// 参考 PowerBox SubspeciesDuplicationPower / 西幻世界 的独立亚种做法，
-        /// 避免直接修改共享亚种对象导致多个登神级互相覆盖种族名。
+        /// 采用独立亚种做法，避免直接修改共享亚种对象导致多个登神级互相覆盖种族名。
         /// </summary>
         private static void DetachSubspecies(Actor actor, string subspeciesName)
         {

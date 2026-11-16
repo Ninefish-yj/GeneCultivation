@@ -46,7 +46,7 @@ namespace Code.Realm
         // ============================================================
         //  13阶超能能量门槛（对应文档8.1节）
         // ============================================================
-        // v0.19.16 西幻级难度曲线：每阶能量需求4~5倍增长（原2.5~3倍），
+        // v0.19.16 高难度曲线：每阶能量需求4~5倍增长（原2.5~3倍），
         // 13阶超神需50亿（原1000万）；上限=当前阶门槛×10，12阶上限1500亿≥13阶门槛500亿 ✓
         private static readonly float[] _qiThresholds =
         {
@@ -685,7 +685,7 @@ namespace Code.Realm
         }
 
         // ============================================================
-        //  超神纪元注册（参考Avb超级特质包虚无纪元实现）
+        //  超神纪元注册
         //  创建WorldAgeAsset  设置属性  添加到AssetManager.era_library
         //  真神降世/主宰变更时切换到此纪元
         // ============================================================
@@ -697,7 +697,7 @@ namespace Code.Realm
         private static int _lastChallengeYear = -1;
         private const int MaxChallengesPerYear = 3; // 每年最多3次挑战上位
 
-        /// <summary>注册超神纪元到游戏原生era_library（参考Avb虚无纪元实现）</summary>
+        /// <summary>注册超神纪元到游戏原生era_library</summary>
         public static void RegisterTranscendentEra()
         {
             if (_trueGodEraRegistered) return;
@@ -1080,7 +1080,7 @@ namespace Code.Realm
             }
 
             // 条件4：高阶突破需要深度觉醒经验（8阶以上）
-            // v0.19.16 西幻级难度：8阶5万、10阶20万、12阶100万（原5千/3万/20万）
+            // v0.19.16 高难度：8阶5万、10阶20万、12阶100万（原5千/3万/20万）
             if (nextTier >= 8 && CultivationData.GetEnlightenmentExp(actor) < 20000f)   // v0.32.2：5万→2万
             {
                 failReason = BreakthroughResult.Fail_Enlightenment;
@@ -1157,7 +1157,7 @@ namespace Code.Realm
 
             if (UnityEngine.Random.value < riskChance)
             {
-                //  突破失败惩罚（v0.19.16 西幻级阶梯式加重：高阶失败九死一生）
+                //  突破失败惩罚（v0.19.16 阶梯式加重：高阶失败九死一生）
                 float currentTurb = CultivationData.GetTurbulence(actor);
                 float currentEnergy = CultivationData.GetEnergy(actor);
                 float currentMastery = CultivationData.GetMastery(actor);
@@ -1408,7 +1408,7 @@ namespace Code.Realm
         /// <summary>计算突破失败概率（现代超能体系特色）</summary>
         public static float GetBreakthroughRiskChance(int targetTier, float turbulence)
         {
-            // v0.19.16 西幻级突破风险：高阶突破九死一生
+            // v0.19.16 突破风险：高阶突破九死一生
             // 1-3阶8%，4-6阶18%，7-9阶35%，10-11阶55%，12阶70%，13阶85%（原最高仅20%）
             float baseRisk = 0.08f;
             if (targetTier >= 4) baseRisk = 0.18f;

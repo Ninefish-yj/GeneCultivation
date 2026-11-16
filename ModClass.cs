@@ -190,7 +190,7 @@ namespace Code
             // v0.32.4：提前注册原版提示文本 key
             try { Code.UI.UnitGeneTab.EnsureTooltipKey(); } catch (System.Exception) { }
 
-            // 2.3 激活Harmony Patch输入拦截（参考WorldBoxAIMod，直接拦截游戏输入方法）
+            // 2.3 激活Harmony Patch输入拦截（直接拦截游戏输入方法）
             UI.InputBlocker.Patch();
             Code.Core.BootTrace.Step("Step7 InputBlocker.Patch");
 

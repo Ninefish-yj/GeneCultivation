@@ -157,7 +157,7 @@ namespace Code.Combat.Fx
         {
             // 尺寸基准：px=1/帧宽 → 世界宽恒等于 size（size 即期望世界宽）。
             // 人类 actor_scale≈0.25 → 单位视觉宽≈0.22~0.28 世界单位（v0.18.91 反编译复核；
-            // 西幻奥术护盾 0.24 世界单位=罩全身的标准）。
+            // 奥术护盾 0.24 世界单位=罩全身的标准）。
             // v0.19.4 按超能定位分级（大众认知），v0.19.5 回调防遮挡，v0.19.7 状态泡/命中贴体型：
             //   护盾≈1.1 倍单位宽罩全身（奥术光膜）· 状态泡≈0.8 倍（小泡贴体）· 单体命中≈1.3 倍 · 图元≈1.5 倍
             //   星座≈2 倍（念力星图）· 大爆≈2.2 倍（波及周围）· 领域/结界/威压≈2.5 倍（笼罩四方但半透明贴地，不遮地图）
@@ -1060,7 +1060,7 @@ namespace Code.Combat.Fx
 
         /// <summary>火花点缀：4 片热感粒子，径向四散 + 收缩淡出（与碎片错开时长，叠加密度）。</summary>
         /// <summary>v0.27.17 海水蒸发：命中水面时蒸汽腾起 + 白雾环扩散 + 水面白化沸腾。
-        /// 参考同类游戏"高温命中水面蒸发"表现；沿用 GlyphVapor 蒸汽团 / Rings 白环 / WaterWave 水波图元。</summary>
+        /// "高温命中水面蒸发"表现；沿用 GlyphVapor 蒸汽团 / Rings 白环 / WaterWave 水波图元。</summary>
         private static void SpawnWaterEvaporate(Vector2 pos, float scale, Color tint)
         {
             try

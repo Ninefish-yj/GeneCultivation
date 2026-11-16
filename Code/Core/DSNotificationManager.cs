@@ -86,7 +86,7 @@ namespace Code.Core
                 if (!CheckCooldown(ref _lastMajorNotifyTime, MAJOR_COOLDOWN)) return;
 
                 // 全局提示只显示标题，不显示描述
-                // 直接调用WorldTip.showNow（参考西幻世界实现）
+                // 直接调用WorldTip.showNow
                 // 参数：文本, 是否显示图标, 位置(top/center/bottom), 显示时长
                 WorldTip.showNow(title, false, "top", MAJOR_DURATION, color ?? "#F3961F");
             }
@@ -109,7 +109,7 @@ namespace Code.Core
 
                 if (!CheckCooldown(ref _lastInfoNotifyTime, INFO_COOLDOWN)) return;
 
-                // 直接调用WorldTip.showNow（参考西幻世界实现）
+                // 直接调用WorldTip.showNow
                 WorldTip.showNow(message, false, "top", INFO_DURATION, color ?? "#F3961F");
             }
             catch (Exception e)

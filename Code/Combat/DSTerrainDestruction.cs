@@ -567,7 +567,7 @@ namespace Code.Combat
                     try { tile.building.getHit(options.damage); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
                 }
 
-                // 固定点火（参考西幻世界：fire_timestamp + setFireData）
+                // 固定点火（fire_timestamp + setFireData）
                 if (options.set_fire && tile.Type != null && !tile.Type.liquid)
                 {
                     try { tile.data.fire_timestamp = World.world.getCurWorldTime(); tile.setFireData(true); } catch { }

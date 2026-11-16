@@ -128,7 +128,7 @@ namespace Code.Realm
                 WorldTile tile = World.world.GetTileSimple((int)x, (int)y);
                 if (tile == null) return null;
 
-                // 正确API：units.createNewUnit(unitAssetId, tile) —— 参考西幻世界 SummonerSkill.cs
+                // 正确API：units.createNewUnit(unitAssetId, tile)
                 string raceId = owner.asset != null ? owner.asset.id : "human";
                 Actor result = World.world.units.createNewUnit(raceId, tile);
                 if (result != null) return result;

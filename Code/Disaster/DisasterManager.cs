@@ -991,7 +991,7 @@ namespace Code.Disaster
             return new List<long>();
         }
 
-        /// <summary>造成伤害（参考西幻世界：直接扣血+处理死亡，不用反射）</summary>
+        /// <summary>造成伤害（直接扣血+处理死亡，不用反射）</summary>
         private static void ApplyDamage(Actor actor, float damage)
         {
             if (actor == null || Code.Data.ActorDataAccessor.GetData(actor) == null)
@@ -1009,7 +1009,7 @@ namespace Code.Disaster
                     actor.changeHealth(-hpLoss);
                 }
 
-                // 处理死亡（参考西幻世界）
+                // 处理死亡
                 if (!actor.hasHealth() && Code.Data.ActorDataAccessor.GetData(actor) != null)
                 {
                     if (actor.batch != null && actor.batch.c_check_deaths != null)

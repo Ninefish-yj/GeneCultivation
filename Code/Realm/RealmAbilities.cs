@@ -45,7 +45,7 @@ namespace Code.Realm
         private static bool _initialized = false;
 
         // 技能冷却记录（actorId -> (abilityId -> lastUseTime)）
-        // 冷却时间按秒计算（参考西幻世界，使用 World.world.getCurWorldTime()）
+        // 冷却时间按秒计算（使用 World.world.getCurWorldTime()）
         internal static readonly Dictionary<long, Dictionary<string, float>> _cooldowns = new Dictionary<long, Dictionary<string, float>>();
 
         // 怒气值系统（终极技能需要积累怒气才能释放）
@@ -72,7 +72,7 @@ namespace Code.Realm
                 NameEn = "Energy Bolt",
                 Description = UILocalization.Get("ability_energy_bolt_desc"),
                 DescriptionEn = "Release a bolt of ability energy, dealing minor damage to enemies in front.",
-                Cooldown = 2f,       // 冷却2秒（参考西幻世界，按秒计算）
+                Cooldown = 2f,       // 冷却2秒（按秒计算）
                 EnergyCost = 10f,    // 能量消耗降低
                 Type = AbilityType.Damage
             });
@@ -254,7 +254,7 @@ namespace Code.Realm
             if (!_cooldowns.ContainsKey(actorId)) return false;
             if (!_cooldowns[actorId].ContainsKey(abilityId)) return false;
 
-            // 冷却时间按秒计算（参考西幻世界，使用 Time.time）
+            // 冷却时间按秒计算（使用 Time.time）
             float currentTime = Time.time;
             float lastUseTime = _cooldowns[actorId][abilityId];
             RealmAbility ability = GetAbilityById(abilityId);
@@ -341,7 +341,7 @@ namespace Code.Realm
             // 消耗能量（应用减免后的实际消耗）
             CultivationData.SetEnergy(actor, currentEnergy - actualCost);
 
-            // 设置冷却（按秒计算，参考西幻世界）
+            // 设置冷却（按秒计算）
             long actorId = ActorDataAccessor.GetData(actor).id;
             if (!_cooldowns.ContainsKey(actorId))
                 _cooldowns[actorId] = new Dictionary<string, float>();

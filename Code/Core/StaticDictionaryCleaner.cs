@@ -213,7 +213,6 @@ namespace Code.Core
 
         /// <summary>
         /// 死亡即时清理：单位死亡时立即清理所有相关字典，不用等30秒周期清理
-        /// 设计来源：天人武道 MartialRuntimeJanitor
         /// </summary>
         public static void PurgeOnActorDeath(Actor deadActor)
         {

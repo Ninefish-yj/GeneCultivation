@@ -58,7 +58,7 @@ namespace Code.Combat.Fx
         internal static Sprite WoodVine;
 
         // ---- v0.19.5 奥术光膜护盾 ----
-        /// <summary>奥术光膜（西幻奥术护盾观感：淡光膜罩全身，护盾池变体之一）。</summary>
+        /// <summary>奥术光膜（奥术护盾观感：淡光膜罩全身，护盾池变体之一）。</summary>
         internal static Sprite ArcaneShield;
 
         // ---- v0.19.8 元素细分图元 ----
@@ -196,7 +196,7 @@ namespace Code.Combat.Fx
         internal static Sprite BodyGlow;   // v0.28.40：单位身体边缘泛光（仿高级武器泛光，自绘）
         internal static Sprite CustomCircle;
 
-        // v0.45.23：预生成的裂纹路径线段（战斗之神风格：随机游走+弹坑+三层效果）
+        // v0.45.23：预生成的裂纹路径线段（裂纹风格：随机游走+弹坑+三层效果）
         private static float[] _crackSegs; // [x1,y1,x2,y2,...] 线段数组
         private static float[] _crackSegW; // 每条线段的线宽（渐变：近中心粗，远中心细）
         private static Vector2[] _crackRubble; // 碎石位置
@@ -248,7 +248,7 @@ namespace Code.Combat.Fx
                 case "art_crack":     return Crack;
                 case "art_blade":     return Blade;
                 case "art_slash":     return Slash;
-                case "art_arcaneshield": return ArcaneShield;   // v0.19.5 奥术光膜护盾（西幻观感）
+                case "art_arcaneshield": return ArcaneShield;   // v0.19.5 奥术光膜护盾
                 // ---- v0.19.8 元素细分图元（水/风/雷/土/金/光/暗）----
                 case "art_waterwave":   return WaterWave;
                 case "art_windblade":   return WindBlade;
@@ -338,7 +338,7 @@ namespace Code.Combat.Fx
                 Slash = Make(33, 33, (x, y) => SlashAt(x, y, 33, 33));
                 Blade = Make(29, 9, (x, y) => BladeAt(x, y, 29, 9));
                 Zap = Make(33, 13, (x, y) => ZapAt(x, y, 33, 13));
-                // v0.45.23：预生成战斗之神风格裂纹路径（随机游走+弹坑+三层效果）
+                // v0.45.23：预生成裂纹路径（随机游走+弹坑+三层效果）
                 BuildCrackPaths();
                 Crack = Make(41, 41, (x, y) => CrackAt(x, y, 41, 41));
                 RuneRing = Make(49, 49, (x, y) => RuneRingAt(x, y, 49, 49));
@@ -1161,7 +1161,7 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>奥术光膜护盾（v0.19.5，西幻奥术护盾观感）：
+        /// <summary>奥术光膜护盾（v0.19.5，奥术护盾观感）：
         /// 内部≈0.12 淡光膜（透明不遮人）→ 0.78~1.0 光边渐强到 0.6 → 外缘 1.18 处微晕渐隐。
         /// 圆形罩全身，替代原网格贴图护盾（shield_* 网格观感不符大众认知）。</summary>
         private static float ArcaneShieldAt(int x, int y, int w, int h)
@@ -1430,13 +1430,13 @@ namespace Code.Combat.Fx
 
         /// <summary>地面放射裂纹：中心 6 条射线（角度 hash 抖动，线长 11~19px）。
         /// v0.27.60 漫画化：主干 6 条带毛刺分叉 + 中心裂核，裂纹更锐利。</summary>
-        // v0.45.23：预生成战斗之神风格裂纹路径（随机游走+弹坑+三层效果）
+        // v0.45.23：预生成裂纹路径（随机游走+弹坑+三层效果）
         private static void BuildCrackPaths()
         {
             // 41x41图元，中心在(20,20)，弹坑半径约6
             float cx = 20f, cy = 20f;
             float crater = 6f;
-            int count = 9; // 9条主干（战斗之神是8-11条）
+            int count = 9; // 9条主干（8-11 条区间）
             float minLen = 8f, maxLen = 16f;
             
             var segs = new System.Collections.Generic.List<float>();
@@ -1471,7 +1471,7 @@ namespace Code.Combat.Fx
             _crackRubble = rubble.ToArray();
         }
         
-        // v0.45.23：裂纹随机游走（战斗之神风格）
+        // v0.45.23：裂纹随机游走
         private static void WalkCrack(System.Collections.Generic.List<float> segs, System.Collections.Generic.List<float> segW,
             float cx, float cy, float fx, float fy, float ang, float len, bool main, System.Random rng)
         {
@@ -1511,7 +1511,7 @@ namespace Code.Combat.Fx
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
             float a = 0f;
             
-            // v0.45.23：战斗之神风格——预生成随机游走裂纹路径
+            // v0.45.23：预生成随机游走裂纹路径
             if (_crackSegs != null && _crackSegs.Length > 0)
             {
                 float minDist = 999f;
@@ -1704,7 +1704,7 @@ namespace Code.Combat.Fx
             return arr;
         }
         /// <summary>v0.28.29：高精度神圣法阵（256px 纯线稿）——外双符环 + 12 符格 + 八剑芒 + 内六芒星 + 闪电弧 + 核心菱光。
-        /// 结构全部按参考图的层次：环→符→剑→星→电→核，无实心填充。</summary>
+        /// 结构按环→符→剑→星→电→核的层次，无实心填充。</summary>
         private static float DivineCircleAt(int x, int y, int w, int h)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;

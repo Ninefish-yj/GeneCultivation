@@ -104,7 +104,7 @@ namespace Code.Traits
         {
             if (_registered) return;
 
-            // 先创建特质分组（参考念力修行体系的ActorTraitGroupAsset）
+            // 先创建特质分组（ActorTraitGroupAsset）
             RegisterTraitGroups();
 
             // === 13阶超能境界（基因超能体系，每个名字对应实际机制）===
@@ -403,7 +403,7 @@ namespace Code.Traits
             if (unlockedElements == null || unlockedElements.Count == 0) return false;
 
             // 成神条件（纯基因系统）：
-            // 条件1：深度觉醒经验 >= 500000（v0.19.16 西幻级难度，原50000）
+            // 条件1：深度觉醒经验 >= 500000（v0.19.16 高难度，原50000）
             // 条件2：失控指数 < 50（成神需要稳定的精神状态）
             // 条件3：至少拥有12个基因（基因觉醒达到一定程度）
             if (CultivationData.GetTurbulence(actor) >= 50f) return false;
