@@ -87,8 +87,8 @@
 | `RealmFeatures.ApplyAllRealmFeaturesUpTo(actor, tier)` | 同上 | 跳阶补齐 |
 | `RealmAbilities.Init()` / `GetAbilitiesForTier(tier)` | [RealmAbilities.cs](../Code/Realm/RealmAbilities.cs#L61) | 境界技能表 |
 | `TraitManager.SetRealmTrait/GetRealmTraitId` | [TraitManager.cs](../Code/Traits/TraitManager.cs#L18) | Trait 映射 |
-| `TrueGodManager.MoveGodToSanctuary(actor)` | [TrueGodManager.cs](../Code/Realm/TrueGodManager.cs) | 入圣所 |
-| `TrueGodManager.ReturnGodToWorld(count)` | 同上 | 神回归 |
+| `TrueGodManager.MoveGodToSanctuary(actor)` | [TrueGodManager.Sanctuary.cs](../Code/Realm/TrueGodManager.Sanctuary.cs) | 入圣所 |
+| `TrueGodManager.ReturnGodToWorld(count)` | [TrueGodManager.Reincarnation.cs](../Code/Realm/TrueGodManager.Reincarnation.cs) | 神回归 |
 | `DivineNameRegistry.Claim(name, god)` | [DivineNameRegistry.cs](../Code/Realm/DivineNameRegistry.cs) | 唯一神名 |
 | `EraEffects.Get(elementGroup)` | [EraEffects.cs](../Code/Realm/EraEffects.cs) | 纪元全局加成 |
 | `TitleSuffixManager.UpdateTitleSuffix(actor)` | [TitleSuffixManager.cs](../Code/Realm/TitleSuffixManager.cs) | 称号后缀 |

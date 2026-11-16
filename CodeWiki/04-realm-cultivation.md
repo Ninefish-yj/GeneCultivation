@@ -279,7 +279,7 @@ flowchart TD
 
 - 12 阶 `HandleTrueGodCoronation`：统一处理跨存档登记、立教、纪元、通知；
 - 13 阶 `HandleOvergodBirth`：纪元记录 + 超神通知；
-- [TrueGodManager](../Code/Realm/TrueGodManager.cs)：跨存档圣所、神名、回归池；
+- [TrueGodManager.Sanctuary.cs](../Code/Realm/TrueGodManager.Sanctuary.cs)、[TrueGodManager.Reincarnation.cs](../Code/Realm/TrueGodManager.Reincarnation.cs)、[TrueGodManager.Spawn.cs](../Code/Realm/TrueGodManager.Spawn.cs)：跨存档圣所、回归池、快照恢复；
 - [DivineNameRegistry](../Code/Realm/DivineNameRegistry.cs)：神名全局唯一、永不复用；
 - [TranscendentSpeciesSystem](../Code/Realm/TranscendentSpeciesSystem.cs)：10 阶+ 成为独立种族，注册亚种/特质，免疫基因突变。
 
