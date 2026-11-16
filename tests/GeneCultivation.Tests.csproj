@@ -22,6 +22,8 @@
     <Compile Include="../Code/Realm/Genome/GenomeDef.cs" Link="Source/GenomeDef.cs" />
     <Compile Include="../Code/Realm/Genome/GenomeCodec.cs" Link="Source/GenomeCodec.cs" />
     <Compile Include="../Code/Realm/Genome/GenomeModel.Pure.cs" Link="Source/GenomeModel.Pure.cs" />
+    <Compile Include="../Code/Core/Persistence/SaveKeys.cs" Link="Source/SaveKeys.cs" />
+    <Compile Include="../Code/Core/Persistence/SaveSchema.cs" Link="Source/SaveSchema.cs" />
   </ItemGroup>
 
 </Project>
