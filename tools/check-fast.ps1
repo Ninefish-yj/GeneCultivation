@@ -15,15 +15,23 @@ if (-not $py) {
 
 $failed = 0
 
-Write-Host "[1/3] 模块边界"
+Write-Host "[1/4] 模块边界"
 & $py "tools/check-boundaries.py"
 if ($LASTEXITCODE -ne 0) { $failed = 1 }
 
-Write-Host "[2/3] 文档链接"
+Write-Host "[2/4] 文档链接"
 & $py "tools/check-wiki-links.py"
 if ($LASTEXITCODE -ne 0) { $failed = 1 }
 
-Write-Host "[3/3] 编译检查（有 refs/ 与 dotnet 时才执行）"
+Write-Host "[3/4] 纯逻辑测试（有 dotnet 时执行）"
+if ((Test-Path "tests/GeneCultivation.Tests.csproj") -and (Get-Command dotnet -ErrorAction SilentlyContinue)) {
+    & dotnet test "tests/GeneCultivation.Tests.csproj" -c Release --nologo -v q
+    if ($LASTEXITCODE -ne 0) { $failed = 1 }
+} else {
+    Write-Host "[skip] 缺少 dotnet 或 tests/；仅做静态检查"
+}
+
+Write-Host "[4/4] 编译检查（有 refs/ 与 dotnet 时才执行）"
 if ((Test-Path "refs") -and (Get-Command dotnet -ErrorAction SilentlyContinue)) {
     & dotnet build "GeneCultivation.csproj" -c Debug -p:UseSharedCompilation=false
     if ($LASTEXITCODE -ne 0) { $failed = 1 }
