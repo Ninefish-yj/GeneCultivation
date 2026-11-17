@@ -538,6 +538,11 @@ namespace Code.UI
 			GUI.color = BookInk;
 			GUILayout.Label(UILocalization.Get("pact_note"), noteStyle);
 			GUI.color = Color.white;
+			GUILayout.Space(20f);
+			GUIStyle feedbackStyle = DSGUIStylePool.Label(_fontSize - 1, FontStyle.Normal, true, TextAnchor.MiddleCenter);
+			GUI.color = BookInkNote;
+			GUILayout.Label(UILocalization.Get("pact_feedback"), feedbackStyle);
+			GUI.color = Color.white;
 			GUILayout.Space(16f);
 			GUIStyle mark2Style = DSGUIStylePool.Label(14, FontStyle.Normal, true, TextAnchor.MiddleCenter);
 			GUI.color = BookInkNote;
