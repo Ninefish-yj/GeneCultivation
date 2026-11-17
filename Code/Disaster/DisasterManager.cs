@@ -128,12 +128,11 @@ namespace Code.Disaster
         private static void PlayRiftVoid(VoidRift rift)
         {
             if (rift == null || World.world == null) return;
-            if (Code.Combat.Fx.CombatFxArt.MakePrototypeFrames == null) return;
             Vector2 pos = new Vector2(rift.X, rift.Y);
             float scale = Mathf.Max(0.8f, rift.VisualScale) * UnityEngine.Random.Range(0.9f, 1.25f);   // 随机大小+每次抖动
 
             // 虚空旋涡：纯黑核心+紫边（吞噬感），自转升腾，持续重放
-            var vortexFrames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames((int)(rift.X * 17 + rift.Y * 31) + 7, 15, 8, 5);
+            var vortexFrames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames((int)(rift.X * 17 + rift.Y * 31) + 7, Code.Combat.Fx.GlyphShape.Moon, Code.Combat.Fx.GlyphShape.ShadowArc, 5);
             if (vortexFrames != null && vortexFrames.Length > 0)
             {
                 float fw = vortexFrames[0].rect.width; if (fw <= 0f) fw = 64f;
@@ -309,7 +308,7 @@ namespace Code.Disaster
                 int seed = (int)(position.x * 17 + position.y * 31);
 
                 // 地面涟漪环（暗紫，贴地扩散）
-                var ringFrames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames(seed, 22, -1, 4);
+                var ringFrames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames(seed, Code.Combat.Fx.GlyphShape.Ripple, null, 4);
                 if (ringFrames != null && ringFrames.Length > 0)
                 {
                     float fw = ringFrames[0].rect.width; if (fw <= 0f) fw = 64f;
@@ -325,7 +324,7 @@ namespace Code.Disaster
                 }
 
                 // 上升虚空旋涡（深紫，自转升腾）
-                var vortexFrames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames(seed + 7, 15, 8, 5);
+                var vortexFrames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames(seed + 7, Code.Combat.Fx.GlyphShape.Moon, Code.Combat.Fx.GlyphShape.ShadowArc, 5);
                 if (vortexFrames != null && vortexFrames.Length > 0)
                 {
                     float fw = vortexFrames[0].rect.width; if (fw <= 0f) fw = 64f;

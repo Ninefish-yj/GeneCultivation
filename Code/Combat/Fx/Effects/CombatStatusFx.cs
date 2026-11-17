@@ -26,8 +26,8 @@ namespace Code.Combat.Fx
             if (target == null || !target.isAlive()) return;
             if (World.world == null || World.world.isPaused()) return;
 
-            // 状态 → 程序化形态索引 + 透明度
-            int glyph;
+            // 状态 → 程序化形态 + 透明度
+            GlyphShape glyph;
             float alpha;
             switch (statusId)
             {
@@ -58,11 +58,11 @@ namespace Code.Combat.Fx
             catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[CombatStatusFx] " + dsEx.Message); }
         }
 
-        private static void SpawnAttach(Actor target, int glyph, float alpha, float duration)
+        private static void SpawnAttach(Actor target, GlyphShape glyph, float alpha, float duration)
         {
             // 全程序化：CombatFxArt 生成状态附着帧（零素材）
             int seed = target != null ? (int)(target.getID() * 131 + 7) : 0;
-            var frames = CombatFxArt.MakePrototypeFrames(seed, glyph, -1, 0);
+            var frames = CombatFxArt.MakePrototypeFrames(seed, glyph, null, 0);
             if (frames == null || frames.Length == 0) return;
 
             float frameW = frames[0].rect.width;

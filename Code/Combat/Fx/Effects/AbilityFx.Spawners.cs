@@ -427,19 +427,6 @@ namespace Code.Combat.Fx
         }
 
 
-        /// <summary>地面类特效：贴地扩散（领域/气象/神兽威压/大爆炸/符环）。
-        /// 大众认知：领域、海啸、龙威、雷劫是"地/天级演出"，特效应贴地扩散而不是悬在单位头顶。</summary>
-        private static bool IsGroundFx(string id)
-        {
-            if (id == null) return false;
-            return id.Contains("vortex") || id.Contains("magma") || id.Contains("eldenring")
-                || id.Contains("constellation") || id.Contains("powerchords") || id.Contains("kabooms")
-                || id.Contains("explosion") || id == "vfx_bighit" || id == "vfx_tentacles"
-                || id == "vfx_worm" || id == "vfx_wheel" || id == "vfx_hyperspeed"
-                || id.StartsWith("art_rune");
-        }
-
-
         /// <summary>投射物：自 from 飞向 to（FaceVel 朝向 + 自旋），飞行 0.4s 恰好到点。
         /// v0.18.69：px=1/帧宽归一化（世界尺寸=Size 参数，不再随素材帧宽漂移）；起点从单位身体中部飞出。
         /// v0.18.92：投射体颜色跟随超能专属派生色。
@@ -452,7 +439,7 @@ namespace Code.Combat.Fx
             // v0.21.44 投射物走超能级规格形态（对齐攻击/防守路径）：避免小类火/冰
             // 回退到火苗/冰晶整图（0/1）——禁用后火/冰效果走原版状态机制
             AbilityFxSpec spec = LookupSpec(def);
-            int gIdx = spec != null ? spec.GlyphIdx : -1;
+            GlyphShape? gIdx = spec != null ? spec.GlyphIdx : (GlyphShape?)null;
             var frames = PrototypeFramesFor(def, gIdx);
             if (frames == null || frames.Length == 0) return;
             Vector2 dir = to - from;

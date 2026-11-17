@@ -11,29 +11,6 @@ namespace Code.Combat.Fx
 {
     internal static partial class CombatFxArt
     {
-        /// <summary>集中线（震惊/领域/天威背景）：24 根从中心向外延伸到边缘的细放射线，
-        /// 中心留出核心空区，线细而密，构成"一切向焦点汇聚"的漫画压迫感。</summary>
-        private static float MangaFocusLinesAt(int x, int y, int w, int h)
-        {
-            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
-            float dx = x - cx, dy = y - cy;
-            float dist = Mathf.Sqrt(dx * dx + dy * dy);
-            float R = (w - 1) * 0.5f;
-            if (dist < R * 0.14f || dist > R * 0.96f) return 0f;
-            float ang = Mathf.Atan2(dy, dx);
-            const int n = 24;
-            float step = Mathf.PI * 2f / n;
-            float a = 0f;
-            for (int i = 0; i < n; i++)
-            {
-                float a0 = i * step;
-                float da = Mathf.Abs(AngDelta(ang, a0));
-                if (da > 0.028f) continue;                              // 细线
-                a = Mathf.Max(a, 1f - da / 0.028f);
-            }
-            return Mathf.Clamp01(a);
-        }
-
         /// <summary>爆裂星芒（爆炸/暴击/大招核心）：白核（硬边亮心）+ 16 根细长锯齿长芒
         /// （每根芒根部宽尖端细、边缘正弦抖动=手绘锯齿感）+ 8 根交错短芒，日漫爆炸符号。</summary>
         private static float MangaBurstStarAt(int x, int y, int w, int h)

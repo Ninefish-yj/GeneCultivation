@@ -108,9 +108,9 @@ namespace Code.Combat.Fx
                 }
 
                 // 形态 = 主标签形态（与命中爆/贴地域同视觉语言），色 = 超能专属派生色
-                int glyph = AbilityFx.TagGlyphIndex(def.MainTag);
+                GlyphShape glyph = AbilityFx.TagGlyphIndex(def.MainTag);
                 int seed = AbilityFx.StableSeed(def.Id);
-                var frames = CombatFxArt.MakePrototypeFrames(seed, glyph, -1, 0);
+                var frames = CombatFxArt.MakePrototypeFrames(seed, glyph, null, 0);
                 if (frames == null || frames.Length == 0) return;
 
                 float frameW = frames[0].rect.width;

@@ -2,7 +2,7 @@
 // 文件: CombatFxArt.Prototype.cs
 // 归属: CombatFxArt（程序化战斗图元工厂）
 // 职责: 超能专属图元组合、帧动画与缓存
-// 说明: 由原 CombatFxArt.cs 按职责拆分，方法体与行为未改动。
+// 说明: 5 帧形态演化、单纹理帧条与按字节预算回收的帧缓存。
 // ============================================================
 using System;
 using System.Collections.Generic;
@@ -10,37 +10,46 @@ using UnityEngine;
 
 namespace Code.Combat.Fx
 {
+    /// <summary>超能主形态（与 AbilityFxSpec / 缓存键的 0~26 索引一一对应）。</summary>
+    public enum GlyphShape
+    {
+        Flame = 0,        // 火/狂暴/等离子
+        IceCrystal = 1,   // 冰/减速
+        Bolt = 2,         // 雷/连锁/磁力
+        WindEdge = 3,     // 风/多重
+        Wave = 4,         // 水
+        Rock = 5,         // 土/石化
+        MetalEdge = 6,    // 金/破甲
+        HolyRay = 7,      // 光/净化/祝福
+        ShadowArc = 8,    // 暗/诅咒/恐惧/虚弱
+        BloodDrop = 9,    // 血/吸血/吸能
+        BoneScythe = 10,  // 死亡/衰老/致死
+        Heart = 11,       // 治疗/再生
+        Eye = 12,         // 灵魂/精神
+        Claw = 13,        // 召唤
+        Hourglass = 14,   // 时缓
+        Moon = 15,        // 睡眠
+        Toxic = 16,       // 毒
+        Vapor = 17,       // 毒雾/衰老
+        Chain = 18,       // 束缚
+        Wing = 19,        // 神圣翼/降临
+        Star = 20,        // 暴击/强化
+        Sigil = 21,       // 念力/领域/瞬移
+        Ripple = 22,      // 击退/溅射/重力
+        Shield = 23,      // 护盾/反射/元素抗
+        Vine = 24,        // 自然/藤蔓
+        Prism = 25,       // 结晶/土
+        Dragon = 26,      // 龙影（龙裔/神兽/巨兽）
+        Count = 27
+    }
+
     internal static partial class CombatFxArt
     {
         // v0.21.6 超能专属图元组合器：主形态（MainTag）× 副形态（SubTag 点缀）
-        // × seed（Id 哈希）× 品质辉光。运行时懒生成 + 调用方缓存（AbilityFx）。
+        // × seed（Id 哈希）× 品质辉光。运行时懒生成 + 统一缓存（CombatFxArt）。
         // 398 超能每超能独立可辨识；同标签超能靠 seed 形变 + 副形态 + 专属色区分。
         // ================================================================
 
-        /// <summary>生成超能专属图元精灵（白膜 alpha，颜色由 AbilityFx.DeriveTint 叠加）。</summary>
-        internal static Sprite MakePrototypeGlyph(int idHash, int mainIdx, int subIdx, int tier)
-        {
-            try
-            {
-                EnsureInit();
-                return Make(64, 64, (x, y) =>
-                {
-                    float a = GlyphMain(x, y, 64, 64, mainIdx, idHash);
-                    if (subIdx >= 0)
-                        a = Mathf.Max(a, GlyphSub(x, y, 64, 64, subIdx, idHash) * 0.55f);
-                    // 品质辉光：高品阶整体提亮（同超能高品阶更"亮"）
-                    if (tier >= 7) a = Mathf.Clamp01(a * 1.15f);
-                    return a;
-                });
-            }
-            catch (Exception e)
-            {
-                Code.Core.DSDebug.Verbose("[CombatFxArt] PrototypeGlyph: " + e.Message);
-                return null;
-            }
-        }
-
-        /// <summary>主形态分发（按 PrototypeFx 主标签索引）。</summary>
         /// <summary>v0.25.84 龙影：侧龙头轮廓（吻/颅/颈/下颌）+ 双角 + 鬃毛 + 眼 + 獠牙。</summary>
         private static float GlyphDragonAt(int x, int y, int w, int h, int seed)
         {
@@ -107,13 +116,13 @@ namespace Code.Combat.Fx
             return a;
         }
 
-        private static float GlyphMain(int x, int y, int w, int h, int idx, int seed)
+        private static float GlyphMain(int x, int y, int w, int h, GlyphShape shape, int seed)
         {
-            float baseA = GlyphMainBase(x, y, w, h, idx, seed);
+            float baseA = GlyphMainBase(x, y, w, h, shape, seed);
             // v0.26.19 复合纹样：元素主符号 + 符文装饰层
             // 对齐原著意象（烈焰符文球/冰晶棱镜/圣光十字/领域光圈等"元素+符文"复合图案），
             // 使超能技能特效从单形状升级为符文复合图案；白色 alpha 叠加，颜色由粒子 Grad 控制。
-            return Mathf.Clamp01(baseA + RuneDecoAt(x, y, w, h, seed ^ (idx * 37)) * 0.5f);
+            return Mathf.Clamp01(baseA + RuneDecoAt(x, y, w, h, seed ^ ((int)shape * 37)) * 0.5f);
         }
 
         /// <summary>符文装饰层（v0.26.19）：按 seed 分流 3 种符文纹路——
@@ -179,108 +188,146 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        private static float GlyphMainBase(int x, int y, int w, int h, int idx, int seed)
+        private const int GlyphShapeCount = (int)GlyphShape.Count;
+
+        /// <summary>形态索引守卫：越界时记录一次并退回安全值，避免静默回退成星形。</summary>
+        private static GlyphShape NormalizeShape(GlyphShape shape, GlyphShape fallback)
         {
-            switch (idx)
+            int v = (int)shape;
+            if (v >= 0 && v < GlyphShapeCount) return shape;
+            Code.Core.DSDebug.Verbose("[CombatFxArt] 图元形态越界: " + v + " → " + fallback);
+            return fallback;
+        }
+
+        /// <summary>副形态守卫：负数或越界 → 无副形态。</summary>
+        private static GlyphShape? NormalizeSubShape(GlyphShape? shape)
+        {
+            if (!shape.HasValue) return null;
+            int v = (int)shape.Value;
+            if (v >= 0 && v < GlyphShapeCount) return shape;
+            Code.Core.DSDebug.Verbose("[CombatFxArt] 副形态越界: " + v + " → 无");
+            return null;
+        }
+
+        private static float GlyphMainBase(int x, int y, int w, int h, GlyphShape shape, int seed)
+        {
+            switch (shape)
             {
-                case 0:  return GlyphFlameAt(x, y, w, h, seed);       // 火/狂暴/等离子
-                case 1:  return GlyphIceCrystalAt(x, y, w, h, seed);  // 冰/减速
-                case 2:  return GlyphBoltAt(x, y, w, h, seed);        // 雷/连锁/磁力
-                case 3:  return GlyphWindEdgeAt(x, y, w, h, seed);    // 风/多重
-                case 4:  return GlyphWaveAt(x, y, w, h, seed);        // 水
-                case 5:  return GlyphRockAt(x, y, w, h, seed);        // 土/石化
-                case 6:  return GlyphMetalEdgeAt(x, y, w, h, seed);   // 金/破甲
-                case 7:  return GlyphHolyRayAt(x, y, w, h, seed);     // 光/净化/祝福
-                case 8:  return GlyphShadowArcAt(x, y, w, h, seed);   // 暗/诅咒/恐惧/虚弱
-                case 9:  return GlyphBloodDropAt(x, y, w, h, seed);   // 血/吸血/吸能
-                case 10: return GlyphBoneScytheAt(x, y, w, h, seed);  // 死亡/衰老/致死
-                case 11: return GlyphHeartAt(x, y, w, h, seed);       // 治疗/再生
-                case 12: return GlyphEyeAt(x, y, w, h, seed);         // 灵魂/精神
-                case 13: return GlyphClawAt(x, y, w, h, seed);        // 召唤
-                case 14: return GlyphHourglassAt(x, y, w, h, seed);   // 时缓
-                case 15: return GlyphMoonAt(x, y, w, h, seed);        // 睡眠
-                case 16: return GlyphToxicAt(x, y, w, h, seed);       // 毒
-                case 17: return GlyphVaporAt(x, y, w, h, seed);       // 毒雾/衰老
-                case 18: return GlyphChainAt(x, y, w, h, seed);       // 束缚
-                case 19: return GlyphWingAt(x, y, w, h, seed);        // 神圣翼/降临
-                case 20: return GlyphStarAt(x, y, w, h, seed);        // 暴击/强化
-                case 21: return GlyphSigilAt(x, y, w, h, seed);       // 念力/领域/瞬移
-                case 22: return GlyphRippleAt(x, y, w, h, seed);      // 击退/溅射/重力
-                case 23: return GlyphShieldAt(x, y, w, h, seed);      // 护盾/反射/元素抗
-                case 24: return GlyphVineAt(x, y, w, h, seed);        // 自然/藤蔓
-                case 25: return GlyphPrismAt(x, y, w, h, seed);       // 结晶/土
-                case 26: return GlyphDragonAt(x, y, w, h, seed);      // v0.25.84 龙影（龙裔/神兽/巨兽）
+                case GlyphShape.Flame: return GlyphFlameAt(x, y, w, h, seed);            // 火/狂暴/等离子
+                case GlyphShape.IceCrystal: return GlyphIceCrystalAt(x, y, w, h, seed);  // 冰/减速
+                case GlyphShape.Bolt: return GlyphBoltAt(x, y, w, h, seed);              // 雷/连锁/磁力
+                case GlyphShape.WindEdge: return GlyphWindEdgeAt(x, y, w, h, seed);      // 风/多重
+                case GlyphShape.Wave: return GlyphWaveAt(x, y, w, h, seed);              // 水
+                case GlyphShape.Rock: return GlyphRockAt(x, y, w, h, seed);              // 土/石化
+                case GlyphShape.MetalEdge: return GlyphMetalEdgeAt(x, y, w, h, seed);    // 金/破甲
+                case GlyphShape.HolyRay: return GlyphHolyRayAt(x, y, w, h, seed);        // 光/净化/祝福
+                case GlyphShape.ShadowArc: return GlyphShadowArcAt(x, y, w, h, seed);    // 暗/诅咒/恐惧/虚弱
+                case GlyphShape.BloodDrop: return GlyphBloodDropAt(x, y, w, h, seed);    // 血/吸血/吸能
+                case GlyphShape.BoneScythe: return GlyphBoneScytheAt(x, y, w, h, seed);  // 死亡/衰老/致死
+                case GlyphShape.Heart: return GlyphHeartAt(x, y, w, h, seed);            // 治疗/再生
+                case GlyphShape.Eye: return GlyphEyeAt(x, y, w, h, seed);                // 灵魂/精神
+                case GlyphShape.Claw: return GlyphClawAt(x, y, w, h, seed);              // 召唤
+                case GlyphShape.Hourglass: return GlyphHourglassAt(x, y, w, h, seed);    // 时缓
+                case GlyphShape.Moon: return GlyphMoonAt(x, y, w, h, seed);              // 睡眠
+                case GlyphShape.Toxic: return GlyphToxicAt(x, y, w, h, seed);            // 毒
+                case GlyphShape.Vapor: return GlyphVaporAt(x, y, w, h, seed);            // 毒雾/衰老
+                case GlyphShape.Chain: return GlyphChainAt(x, y, w, h, seed);            // 束缚
+                case GlyphShape.Wing: return GlyphWingAt(x, y, w, h, seed);              // 神圣翼/降临
+                case GlyphShape.Star: return GlyphStarAt(x, y, w, h, seed);              // 暴击/强化
+                case GlyphShape.Sigil: return GlyphSigilAt(x, y, w, h, seed);            // 念力/领域/瞬移
+                case GlyphShape.Ripple: return GlyphRippleAt(x, y, w, h, seed);          // 击退/溅射/重力
+                case GlyphShape.Shield: return GlyphShieldAt(x, y, w, h, seed);          // 护盾/反射/元素抗
+                case GlyphShape.Vine: return GlyphVineAt(x, y, w, h, seed);              // 自然/藤蔓
+                case GlyphShape.Prism: return GlyphPrismAt(x, y, w, h, seed);            // 结晶/土
+                case GlyphShape.Dragon: return GlyphDragonAt(x, y, w, h, seed);          // 龙影
                 default: return GlyphStarAt(x, y, w, h, seed);
             }
         }
 
         /// <summary>副形态点缀（弱化叠加）。</summary>
-        private static float GlyphSub(int x, int y, int w, int h, int idx, int seed)
+        private static float GlyphSub(int x, int y, int w, int h, GlyphShape shape, int seed)
         {
             // 副形态只取主形态库的一个子集（重复部分弱化即可，避免喧宾夺主）
-            return GlyphMain(x, y, w, h, idx, seed + 31);
+            return GlyphMain(x, y, w, h, shape, seed + 31);
         }
 
-        /// <summary>单帧图元 → 形态演化帧序列（v0.21.8，程序化多帧形态动画）。
-        /// 每帧重绘形态：62% 扩散生长 → 峰值(100%, 最亮) → 外扩爆散 → 有序抖动消散
-        /// （离中心越远越先碎，残留零星碎片淡出）。不再是"同一张图的几何抖动"。
-        /// seed 定抖动相位 → 398 超能消散节奏各异。零素材成本。</summary>
-        // ---- v0.27.24 闪退防御：帧序列全局缓存（seed|主形态|副形态|tier 键）----
-        // 放置超能单位（CombatBrain 挂常驻 Aura）、战斗命中/贴地/状态特效每次触发都会调
-        // MakePrototypeFrames 重建 5 帧 128×128 native 纹理；v0.27.13 分辨率翻倍（64→128）后，
-        // 频繁重建在手机端造成 GPU native 内存风暴 → EGL_BAD_ALLOC → 闪退（历史 v0.26.88 同因）。
-        // 同一形态键只生成一次，Aura/Status/贴地/命中全链路共享帧序列；上限 1024 清空重建防膨胀。
-        private static readonly Dictionary<string, Sprite[]> _prototypeFrameCache = new Dictionary<string, Sprite[]>();
-        /// <summary>v0.47.9：图元帧缓存条目数（诊断用）</summary>
-        internal static int PrototypeCacheCount => _prototypeFrameCache.Count;
+        // ---- v0.48.5 帧序列：5 帧形态演化（62% 生长 → 峰值 → 爆散 → 有序消散）----
+        // 每组合 5 帧 128×128 打包进 1 张 128×640 纹理（纹理对象 5→1）。
+        // 预算按字节；超预算只回收"当前无存活粒子引用"的条目，不再整体 Clear
+        // （旧策略清字典后调用方仍持 Sprite 引用，纹理不会释放，反而会重复生成）。
+        private const int ProtoSize = 128;
+        private const int ProtoFrameCount = 5;
+        private const long ProtoCacheBudget = 64L * 1024 * 1024; // 64 MB
 
-        internal static Sprite[] MakePrototypeFrames(int idHash, int mainIdx, int subIdx, int tier)
+        private static readonly Dictionary<string, Sprite[]> _prototypeFrameCache = new Dictionary<string, Sprite[]>();
+        private static readonly Dictionary<string, Texture2D> _prototypeFrameTex = new Dictionary<string, Texture2D>();
+        private static readonly Queue<string> _prototypeFrameOrder = new Queue<string>();
+        private static long _prototypeFrameBytes;
+
+        /// <summary>生成/复用超能帧序列（按形态+品质分档缓存，失败返回 null）。</summary>
+        internal static Sprite[] MakePrototypeFrames(int idHash, GlyphShape mainShape, GlyphShape? subShape, int tier)
         {
             try
             {
                 EnsureInit();
-                // v0.47.3：把随机种子量化到 2 种取值。
-                // 原来 seed 大多按施法者 id 派生（如 CombatMapFx 用 by.getID()*37），
-                // 等于"每个施法者一份 5×128×128 纹理"，缓存 1024 满即整体 Clear 重建 →
-                // 主线程像素运算 + 5 次 Apply 的成片卡顿。量化后缓存规模只由「形态×tier×2」决定。
                 int visualSeed = idHash & 1;
-                string cacheKey = visualSeed + "|" + mainIdx + "|" + subIdx + "|" + tier;
+                // v0.48.5：形态守卫——非法枚举值统一退回星形/无副形态
+                mainShape = NormalizeShape(mainShape, GlyphShape.Star);
+                subShape = NormalizeSubShape(subShape);
+                // v0.48.5：品质只分"普通/高阶"两档，避免 tier 0~9 各生成一份完全相同的纹理
+                int tierBoost = tier >= 7 ? 1 : 0;
+                int subKey = subShape.HasValue ? (int)subShape.Value : -1;
+                string cacheKey = visualSeed + "|" + (int)mainShape + "|" + subKey + "|" + tierBoost;
                 if (_prototypeFrameCache.TryGetValue(cacheKey, out var cached)) return cached;
-                // v0.27.13 炸裂升级：64→128 分辨率翻倍，符文/星芒/裂纹细节不再糊（图案函数全部按 w/h 参数化，零硬编码）
-                const int S = 128;
-                idHash = visualSeed;
-                // 1) 基准 alpha 场（含副形态叠加 + 品质辉光，与单帧 MakePrototypeGlyph 同源）
+
+                const int S = ProtoSize;
+                // 1) 基准 alpha 场（含副形态叠加 + 品质辉光）
                 float[] baseA = new float[S * S];
                 for (int y = 0; y < S; y++)
                 {
                     for (int x = 0; x < S; x++)
                     {
-                        float a = GlyphMain(x, y, S, S, mainIdx, idHash);
-                        if (subIdx >= 0)
-                            a = Mathf.Max(a, GlyphSub(x, y, S, S, subIdx, idHash) * 0.55f);
-                        // v0.25.84 花哨装饰层：主形态外围叠加（弱化 0.5，不喧宾夺主）
-                        a = Mathf.Max(a, DecoLayer(x, y, S, S, idHash) * 0.5f);
-                        if (tier >= 7) a = Mathf.Clamp01(a * 1.15f);
+                        float a = GlyphMain(x, y, S, S, mainShape, visualSeed);
+                        if (subShape.HasValue)
+                            a = Mathf.Max(a, GlyphSub(x, y, S, S, subShape.Value, visualSeed) * 0.55f);
+                        a = Mathf.Max(a, DecoLayer(x, y, S, S, visualSeed) * 0.5f);
+                        if (tierBoost != 0) a = Mathf.Clamp01(a * 1.15f);
                         baseA[y * S + x] = a;
                     }
                 }
-                // 2) 形态演化 5 帧
-                const int frames = 5;
-                var result = new Sprite[frames];
-                for (int f = 0; f < frames; f++)
+                // 2) 5 帧形态演化，纵向打包进同一张纹理
+                var tex = new Texture2D(S, S * ProtoFrameCount, TextureFormat.RGBA32, false)
                 {
-                    float k = f / (float)(frames - 1);                       // 0..1
+                    filterMode = FilterMode.Point,
+                    wrapMode = TextureWrapMode.Clamp,
+                    hideFlags = HideFlags.HideAndDontSave
+                };
+                var px = new Color32[S * S * ProtoFrameCount];
+                for (int f = 0; f < ProtoFrameCount; f++)
+                {
+                    float k = f / (float)(ProtoFrameCount - 1);
                     float scale = k < 0.5f
-                        ? Mathf.Lerp(0.62f, 1.0f, k * 2f)                     // 前半：62% 生长到 100%
-                        : Mathf.Lerp(1.0f, 1.22f, (k - 0.5f) * 2f);          // 后半：爆散外扩到 122%
+                        ? Mathf.Lerp(0.62f, 1.0f, k * 2f)
+                        : Mathf.Lerp(1.0f, 1.22f, (k - 0.5f) * 2f);
                     float alphaMul = k < 0.5f
-                        ? Mathf.Lerp(0.55f, 1f, k * 2f)                      // 前半渐强（峰值最亮）
-                        : Mathf.Lerp(1f, 0.15f, (k - 0.5f) * 2f);            // 后半渐弱（消散留零星碎片）
-                    float jitter = k >= 0.5f ? (k - 0.5f) * 2f : 0f;         // 消散期抖动强度 0→1
-                    result[f] = EvolveFrame(baseA, S, scale, alphaMul, jitter, idHash, f);
+                        ? Mathf.Lerp(0.55f, 1f, k * 2f)
+                        : Mathf.Lerp(1f, 0.15f, (k - 0.5f) * 2f);
+                    float jitter = k >= 0.5f ? (k - 0.5f) * 2f : 0f;
+                    EvolveFrameInto(px, baseA, S, f, scale, alphaMul, jitter, visualSeed, f);
                 }
-                if (_prototypeFrameCache.Count > 1024) _prototypeFrameCache.Clear(); // 防膨胀，重建（同 AbilityFx 策略）
+                tex.SetPixels32(px);
+                tex.Apply(false, false);
+
+                var result = new Sprite[ProtoFrameCount];
+                for (int f = 0; f < ProtoFrameCount; f++)
+                    result[f] = Sprite.Create(tex, new Rect(0f, f * S, S, S),
+                        new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+
                 _prototypeFrameCache[cacheKey] = result;
+                _prototypeFrameTex[cacheKey] = tex;
+                _prototypeFrameOrder.Enqueue(cacheKey);
+                _prototypeFrameBytes += (long)S * S * ProtoFrameCount * 4;
+                TrimPrototypeCache();
                 return result;
             }
             catch (Exception e)
@@ -290,11 +337,35 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>单帧演化采样：逆缩放取基准 alpha；消散期有序抖动（hash 阈值，边缘先消失）。</summary>
-        private static Sprite EvolveFrame(float[] baseA, int S, float scale, float alphaMul, float jitter, int seed, int frame)
+        /// <summary>按字节预算回收最旧的帧序列；仍被存活粒子引用的条目跳过。</summary>
+        private static void TrimPrototypeCache()
         {
-            var tex = new Texture2D(S, S, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
-            var px = new Color32[S * S];
+            if (_prototypeFrameBytes <= ProtoCacheBudget) return;
+            int guard = _prototypeFrameOrder.Count;
+            while (_prototypeFrameBytes > ProtoCacheBudget && guard-- > 0 && _prototypeFrameOrder.Count > 0)
+            {
+                string key = _prototypeFrameOrder.Dequeue();
+                if (!_prototypeFrameCache.TryGetValue(key, out var frames)) continue;
+                if (CombatFxCore.IsFramesLive(frames))
+                {
+                    _prototypeFrameOrder.Enqueue(key);   // 正在播放：保留，下次再试
+                    continue;
+                }
+                _prototypeFrameCache.Remove(key);
+                if (_prototypeFrameTex.TryGetValue(key, out var tex))
+                {
+                    _prototypeFrameTex.Remove(key);
+                    if (tex != null) UnityEngine.Object.Destroy(tex);
+                }
+                _prototypeFrameBytes -= (long)ProtoSize * ProtoSize * ProtoFrameCount * 4;
+            }
+        }
+
+        /// <summary>把第 frameOffset 帧写入打包像素缓冲：逆缩放取基准 alpha；消散期有序抖动。</summary>
+        private static void EvolveFrameInto(Color32[] dst, float[] baseA, int S, int frameOffset,
+            float scale, float alphaMul, float jitter, int seed, int frame)
+        {
+            int dstBase = frameOffset * S * S;
             float cx = S * 0.5f, cy = S * 0.5f;
             for (int y = 0; y < S; y++)
             {
@@ -314,12 +385,9 @@ namespace Code.Combat.Fx
                         else a *= (1f - jitter * 0.5f);
                     }
                     a = Mathf.Clamp01(a * alphaMul);
-                    px[y * S + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+                    dst[dstBase + y * S + x] = ShadePixel(x, y, S, S, a);
                 }
             }
-            tex.SetPixels32(px);
-            tex.Apply(false, false);
-            return Sprite.Create(tex, new Rect(0f, 0f, S, S), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
         }
 
         /// <summary>确定性 0..1 哈希（x,y,帧,seed → 抖动阈值，同一超能帧序列可复现）。</summary>
@@ -332,66 +400,6 @@ namespace Code.Combat.Fx
                 h = h ^ (h >> 16);
                 return (h & 0x7fffffff) % 997 / 997f;
             }
-        }
-
-        /// <summary>单帧图元 → 真·帧动画序列（v0.21.6.4 每超能独立帧动画）。
-        /// 用户要求"那就生成这么多特效图"——用代码按像素仿射变换生成 count 帧
-        /// （呼吸缩放 + 摆动平移 + 旋转漂移），等于为每超能生成独立动画帧，
-        /// 零素材成本（不烧 AI 生图额度），CombatFxCore 已支持帧序列播放（Fps 自动 15）。
-        /// seed 决定摆动方向/幅度/相位 → 398 超能动画各不相同。
-        /// 帧0=原形，后续帧为环绕原形的"形变呼吸"，命中处播完整 4~6 帧=真动画而非一张图。</summary>
-        internal static Sprite[] GlyphFrames(Sprite baseSpr, int count, int seed)
-        {
-            if (baseSpr == null) return null;
-            count = Mathf.Clamp(count, 3, 8);
-            var tex = baseSpr.texture;
-            int w = tex.width, h = tex.height;
-            var frames = new Sprite[count];
-            // seed 派生节奏参数（幅度/方向/相位）
-            float amp = 0.10f + (seed % 4) * 0.025f;          // 摆动幅度 10~17.5%
-            int dirX = (seed % 2 == 0) ? 1 : -1;              // 横向摆动方向
-            int dirY = ((seed / 2) % 2 == 0) ? 1 : -1;        // 纵向摆动方向
-            float phase = (seed % 7) * 0.45f;                 // 相位偏移（弧度步）
-            for (int i = 0; i < count; i++)
-            {
-                // 环绕呼吸：scale 1±amp、摆动 dx/dy ±amp*12px、旋转 ±amp*30°
-                float t = (i / (float)(count - 1)) * Mathf.PI * 2f + phase;
-                float sc = 1f + Mathf.Sin(t) * amp;
-                float dx = Mathf.Cos(t) * amp * 12f * dirX;
-                float dy = Mathf.Sin(t * 0.7f) * amp * 8f * dirY;
-                float rot = Mathf.Sin(t * 0.8f) * amp * 30f * dirX;
-                frames[i] = WarpToSprite(tex, sc, dx, dy, rot);
-            }
-            return frames;
-        }
-
-        /// <summary>像素仿射重采样（逆变换采样，Point 滤波保锐利；旋转绕中心）。</summary>
-        private static Sprite WarpToSprite(Texture2D src, float scale, float dx, float dy, float rotDeg)
-        {
-            int w = src.width, h = src.height;
-            var dst = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
-            float rad = rotDeg * Mathf.Deg2Rad;
-            float cos = Mathf.Cos(rad), sin = Mathf.Sin(rad);
-            var px = new Color32[w * h];
-            float cx = w * 0.5f, cy = h * 0.5f;
-            for (int y = 0; y < h; y++)
-            {
-                for (int x = 0; x < w; x++)
-                {
-                    float u = x - cx, v = y - cy;
-                    // 逆变换：先逆平移，再逆旋转，再逆缩放
-                    float u2 = (u - dx) * cos + (v - dy) * sin;
-                    float v2 = -(u - dx) * sin + (v - dy) * cos;
-                    u2 /= scale; v2 /= scale;
-                    int sx = (int)(u2 + cx);
-                    int sy = (int)(v2 + cy);
-                    px[y * w + x] = (sx >= 0 && sy >= 0 && sx < w && sy < h)
-                        ? src.GetPixel(sx, sy) : new Color32(0, 0, 0, 0);
-                }
-            }
-            dst.SetPixels32(px);
-            dst.Apply(false, false);
-            return Sprite.Create(dst, new Rect(0f, 0f, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
         }
     }
 }

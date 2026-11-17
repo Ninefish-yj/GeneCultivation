@@ -7,6 +7,7 @@ using Code.Core;
 using Code.Data;
 using Code.Traits;
 using Code.UI;
+using Code.Combat.Fx;
 using UnityEngine;
 
 namespace Code.Realm
@@ -301,11 +302,11 @@ namespace Code.Realm
                 int y = UnityEngine.Random.Range(0, Mathf.Max(1, MapBox.height - 1));
                 Vector2 pos = new Vector2(x + 0.5f, y + 0.5f);
 
-                // 随机神圣星光形态：星(20) / 光(7) / 符印(21)
-                int[] glyphs = { 20, 7, 21 };
-                int glyph = glyphs[UnityEngine.Random.Range(0, glyphs.Length)];
-                int seed = x * 131 + y * 17 + glyph * 7;
-                var frames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames(seed, glyph, -1, 3);
+                // 随机神圣星光形态：星 / 光 / 符印
+                GlyphShape[] glyphs = { GlyphShape.Star, GlyphShape.HolyRay, GlyphShape.Sigil };
+                GlyphShape glyph = glyphs[UnityEngine.Random.Range(0, glyphs.Length)];
+                int seed = x * 131 + y * 17 + (int)glyph * 7;
+                var frames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames(seed, glyph, null, 3);
                 if (frames == null || frames.Length == 0) return;
 
                 float fw = frames[0].rect.width; if (fw <= 0f) fw = 64f;

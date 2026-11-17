@@ -87,7 +87,7 @@ namespace Code.Combat.Fx
                 var tile = World.world.GetTileSimple((int)pos.x, (int)pos.y);
                 if (tile == null || tile.Type == null || !tile.Type.liquid) return;
                 // 程序化冰霜形态（Frost 标签意象=冲击双环索引22，零素材零贴图）
-                var frames = CombatFxArt.MakePrototypeFrames((int)(by.getID() * 37 + 11), AbilityFx.TagGlyphIndex(Code.Realm.Prototype.PrototypeTag.Frost), -1, 0);
+                var frames = CombatFxArt.MakePrototypeFrames((int)(by.getID() * 37 + 11), AbilityFx.TagGlyphIndex(Code.Realm.Prototype.PrototypeTag.Frost), null, 0);
                 if (frames != null && frames.Length > 0)
                 {
                     float frameW = frames[0].rect.width;
@@ -113,28 +113,28 @@ namespace Code.Combat.Fx
 
         /// <summary>标签 → 贴地持续域素材（意象与大众认知对应；不铺=该标签无地面域，不硬凑）</summary>
         /// <summary>贴地形态映射（v0.21.9 全程序化：不再用素材图）。
-        /// 返回 (主形态索引, 副形态索引(-1=无), 标签基准色, 是否自转)。形态复用
-        /// AbilityFx.TagGlyphIndex 的 26 形态库，与命中爆同源——地图融合层与命中特效同视觉语言。</summary>
-        private static (int, int, Color, bool) GroundFxFor(PrototypeTag main, PrototypeTag sub, PrototypeDef def = null)
+        /// 返回 (主形态, 副形态(null=无), 标签基准色, 是否自转)。形态复用
+        /// AbilityFx.TagGlyphIndex 的 27 形态枚举，与命中爆同源——地图融合层与命中特效同视觉语言。</summary>
+        private static (GlyphShape, GlyphShape?, Color, bool) GroundFxFor(PrototypeTag main, PrototypeTag sub, PrototypeDef def = null)
         {
             bool spin = false;
-            int m = AbilityFx.TagGlyphIndex(main);
+            GlyphShape m = AbilityFx.TagGlyphIndex(main);
             // 旋涡类（引力/念力/磁/声/振动/幻象）：Moon 环状旋涡意象 + 贴地自转
             if (main == PrototypeTag.Gravity || main == PrototypeTag.Telekinesis
                 || main == PrototypeTag.Magnetism || main == PrototypeTag.Sound
                 || main == PrototypeTag.Vibration || main == PrototypeTag.Illusion)
             {
-                m = 15;   // GlyphMoonAt（环状旋涡）
+                m = GlyphShape.Moon;   // GlyphMoonAt（环状旋涡）
                 spin = true;
             }
             // 领域类（召唤/分身）：v0.21.42 禁用火环意象（不再调用火焰特效图），
             // 改月亮法阵环（seed 区分，贴地铺展成发光领域）
             if (main == PrototypeTag.Summon || main == PrototypeTag.Clone)
-                m = 15;    // GlyphMoonAt（领域=法阵发光环）
-            int s2 = -1;
+                m = GlyphShape.Moon;    // GlyphMoonAt（领域=法阵发光环）
+            GlyphShape? s2 = null;
             if (sub != main)
             {
-                int sm = AbilityFx.TagGlyphIndex(sub);
+                GlyphShape sm = AbilityFx.TagGlyphIndex(sub);
                 if (sm != m) s2 = sm;
             }
             // 超能级：def 存在时用超能专属派生色（标签基准±哈希偏色），否则回落标签基准色
@@ -142,9 +142,10 @@ namespace Code.Combat.Fx
             return (m, s2, tint, spin);
         }
 
-        private static void SpawnGround((int, int, Color, bool) fx, Vector2 pos, Actor by, int tier, PrototypeDef def = null)
+        private static void SpawnGround((GlyphShape, GlyphShape?, Color, bool) fx, Vector2 pos, Actor by, int tier, PrototypeDef def = null)
         {
-            int mainIdx = fx.Item1, subIdx = fx.Item2;
+            GlyphShape mainIdx = fx.Item1;
+            GlyphShape? subIdx = fx.Item2;
             Color tint = fx.Item3;
             bool spin = fx.Item4;
             // 超能级帧节奏：seed=超能 id 哈希（同标签不同超能贴地域生长/爆散方向各异）

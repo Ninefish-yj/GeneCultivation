@@ -34,26 +34,7 @@ namespace Code.Combat.Fx
         }
 
         private static Sprite Make(int w, int h, System.Func<int, int, float> pAlpha)
-        {
-            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
-            {
-                filterMode = FilterMode.Point,
-                wrapMode = TextureWrapMode.Clamp,
-                hideFlags = HideFlags.HideAndDontSave
-            };
-            var px = new Color32[w * h];
-            for (int y = 0; y < h; y++)
-            {
-                for (int x = 0; x < w; x++)
-                {
-                    float a = Mathf.Clamp01(pAlpha(x, y));
-                    px[y * w + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
-                }
-            }
-            tex.SetPixels32(px);
-            tex.Apply(false, false);
-            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
-        }
+            => CombatFxArt.BuildSprite(w, h, pAlpha, 100f, FilterMode.Point);
 
         // ---- 碎片形状（距离/多边形内判定，全部纯计算） ----
         private static float ShardTri(int x, int y, int w, int h)
