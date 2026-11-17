@@ -26,16 +26,32 @@ namespace Code.UI
         // v0.39.7: 修复手机闪退——slotStyle 从每帧 new 改成静态缓存（GC 压力大导致 OOM）
         private static GUIStyle _slotStyle;
 
-        private static Actor ControlledActor()
+        /// <summary>v0.48.7：取当前单位窗实例（字段/属性双兼容），供 HUD 与技能库共用。</summary>
+        internal static UnitWindow CurrentWindow()
         {
             try
             {
                 var t = typeof(UnitWindow);
                 var instF = t.GetField("instance", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
                 object inst = instF != null ? instF.GetValue(null) : null;
-                if (inst == null) return null;
-                var aF = t.GetField("actor", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                var a = aF != null ? aF.GetValue(inst) as Actor : null;
+                if (inst == null)
+                {
+                    var instP = t.GetProperty("instance", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+                    if (instP != null) inst = instP.GetValue(null, null);
+                }
+                return inst as UnitWindow;
+            }
+            catch (System.Exception) { return null; }
+        }
+
+        private static Actor ControlledActor()
+        {
+            try
+            {
+                UnitWindow window = CurrentWindow();
+                if (window == null) return null;
+                // v0.48.7：0.51.x 的 actor 是属性，旧代码只取字段导致恒为 null（技能栏永不显示）
+                Actor a = UnitWindowIntegration.GetUnitActor(window);
                 if (a == null || !a.isAlive()) return null;
                 return PossessionGate.CanUse(a) ? a : null;
             }

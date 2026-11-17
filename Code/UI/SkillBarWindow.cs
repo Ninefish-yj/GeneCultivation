@@ -34,12 +34,10 @@ namespace Code.UI
         {
             try
             {
-                var t = typeof(UnitWindow);
-                var instF = t.GetField("instance", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
-                object inst = instF != null ? instF.GetValue(null) : null;
-                if (inst == null) return null;
-                var aF = t.GetField("actor", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                return aF != null ? aF.GetValue(inst) as Actor : null;
+                UnitWindow window = SkillBarHud.CurrentWindow();
+                if (window == null) return null;
+                // v0.48.7：与 HUD 同源取单位，兼容 0.51.x 的 actor 属性
+                return UnitWindowIntegration.GetUnitActor(window);
             }
             catch (System.Exception) { return null; }
         }
