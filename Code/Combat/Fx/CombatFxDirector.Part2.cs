@@ -315,8 +315,8 @@ namespace Code.Combat.Fx
         // ----------------------------------------------------- 领域展开（v0.18.70）--
 
         /// <summary>
-        /// 领域展开：符文法阵环（旋转扩散 2 波）+ 圆周 4 根光柱（Blade 竖条，半透明）
-        /// + 中心光斑。范围技能释放时调用，尺寸=影响范围（半透明不挡视野）。
+        /// 领域展开：符文法阵环（旋转扩散 2 波）+ 中心光斑。范围技能释放时调用，尺寸=影响范围（半透明不挡视野）。
+        /// v0.47.97：分级——低阶（≤5）只放简化环+中心光斑，高阶（≥6）才叠粒子+电弧+完整法阵。
         /// </summary>
         public static void DomainCircle(Vector2 pos, float radius, Color c, int pTier = 0)
         {
@@ -330,6 +330,7 @@ namespace Code.Combat.Fx
             if (circleStrength <= 0.01f) return;
             if (radius > 14f) radius = 14f;
             float alpha = circleStrength >= 1.5f ? 1f : 0.55f;
+                bool isHighTier = pTier >= 6;   // v0.47.97：高阶才用完整大场面
                 // 中心光斑（快速扩散淡出；v0.26.18 ×2）
                 CombatFxCore.Spawn(CombatFxArt.Burst, pos, 0.08f, 0.5f, FxLayer.Behind, 3)
                     .Color(new Color(c.r, c.g, c.b, 0.4f), new Color(c.r, c.g, c.b, 0f))
@@ -338,7 +339,7 @@ namespace Code.Combat.Fx
                 Sprite circleSprite = CombatFxArt.CustomCircle != null ? CombatFxArt.CustomCircle : CombatFxArt.DivineCircle;
                 float baseScale = radius * (circleStrength >= 1.5f ? 0.95f : 0.78f);
                 // v0.28.48：法阵层数/形态按阶位（低阶只有细环，高阶才叠到三层 + 地面纹路）
-                int layers = pTier <= 5 ? 2 : 3;
+                int layers = isHighTier ? 2 : 1;
                 if (pTier > 0)
                 {
                     try { ElementSigilFx.Show(pos, null, c, pTier, 1.1f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
@@ -352,6 +353,12 @@ namespace Code.Combat.Fx
                     ring.Sized(baseScale * (1f + layer * 0.12f), baseScale * (1f + layer * 0.12f) * (1f - layer * 0.18f));
                     ring.Rot = layer * 12f;
                     ring.Spin = (layer == 1 ? -18f : 22f);
+                }
+                // v0.47.97：低阶不放电弧+粒子，避免小技能放太大场面
+                if (!isHighTier)
+                {
+                    CombatFxSound.Play(CombatFxSound.Powerup, pos);
+                    return;
                 }
                 // 环外金色电弧
                 for (int i = 0; i < 5; i++)
@@ -378,17 +385,6 @@ namespace Code.Combat.Fx
                     .Sized(0.05f * alpha, 0.02f)
                     .Moving(tangent * (2.2f + radius * 0.12f), 0f, 2.5f, 0f);
             }
-            // 圆周 4 根光柱（Blade 竖条，半透明；v0.26.18 外移+加粗 ×2）
-                for (int i = 0; i < 4; i++)
-                {
-                    float a = 45f + i * 90f;
-                    Vector2 bp = pos + new Vector2(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad)) * radius * 1.24f;
-                    var beam = CombatFxCore.Spawn(CombatFxArt.Blade, bp, 0.08f, 0.7f, FxLayer.Behind, 4);
-                    if (beam == null) continue;
-                    beam.Color(new Color(c.r, c.g, c.b, 0.32f), new Color(c.r, c.g, c.b, 0f))
-                             .Sized(radius * 0.12f, radius * 0.04f);
-                    beam.Rot = a;                                    // Blade 横向 → 旋转成竖/斜光柱
-                }
                 CombatFxSound.Play(CombatFxSound.Powerup, pos);
             }
             catch (Exception e)
