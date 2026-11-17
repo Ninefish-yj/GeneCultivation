@@ -55,7 +55,8 @@ namespace Code.Combat.Fx
                     int tier = Code.Data.CultivationData.GetRealmTier(a);
                     if (tier < 11) continue;
                     if (_attached != null && _attached.ContainsKey(a)) continue;
-                    EnsureAura(a, null);
+                    // v0.48.6：先按单位原型挂元素光环，避免通用境界环抢先占位后无法升级
+                    EnsureAura(a, PrototypeRegistry.GetForActor(a));
                 }
             }
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
@@ -68,7 +69,7 @@ namespace Code.Combat.Fx
             // v0.28.35：已挂载但状态变了（升阶/降阶/元素变化/法阵强度改动）→ 回收旧粒子后重建
             if (_attached.ContainsKey(actor))
             {
-                string want = AuraKey(actor);
+                string want = AuraKey(actor, def);
                 string had;
                 if (_auraKey.TryGetValue(actor, out had) && had == want) return;
                 KillAura(actor);
@@ -103,12 +104,14 @@ namespace Code.Combat.Fx
                     catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                     SpawnBackArray(actor, actor.current_position, 1f);
                     _attached[actor] = true;
-                    _auraKey[actor] = AuraKey(actor);
+                    _auraKey[actor] = AuraKey(actor, null);
                     return;
                 }
 
-                // v0.48.6：主标签 → 精细图元（与命中爆/贴地域同视觉语言），色 = 超能专属派生色
-                Sprite glyph = FxGlyphMap.Detailed(def.MainTag) ?? CombatFxArt.RuneRing;
+                // v0.48.6：元素光环取单位自身小类（与命中爆/贴地域同视觉语言），色 = 超能专属派生色
+                string auraEl = ElementTraceFx.PrimaryElement(actor);
+                Sprite glyph = (auraEl != null ? ElementFxArt.Glyph(auraEl) : FxGlyphMap.Detailed(def.MainTag))
+                    ?? CombatFxArt.RuneRing;
                 if (glyph == null) return;
                 float px = 1f / Mathf.Max(1f, glyph.rect.width);
                 float scale = AbilityFx.UnitScale(actor);
@@ -138,7 +141,7 @@ namespace Code.Combat.Fx
                 SpawnBackArray(actor, pos, scale, tint);
 
                 _attached[actor] = true;
-                _auraKey[actor] = AuraKey(actor);
+                _auraKey[actor] = AuraKey(actor, def);
             }
             catch (System.Exception dsEx)
             {
@@ -146,15 +149,19 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>v0.28.35：常驻粒子的状态指纹（阶数 / 法阵强度 / 元素色）</summary>
-        private static string AuraKey(Actor a)
+        /// <summary>v0.28.35：常驻粒子的状态指纹（阶数 / 法阵强度 / 元素色 / 光环类型与原型 id）。
+        /// v0.48.6：加入流派模式与原型 id——切换超能后立即重建，通用环也不能占住元素环的位置。</summary>
+        private static string AuraKey(Actor a, PrototypeDef def)
         {
             try
             {
                 int tier = Code.Data.CultivationData.GetRealmTier(a);
                 int st = Mathf.RoundToInt(Code.Core.GeneCultivationConfig.MagicCircleStrength * 10f);
                 Color el = Code.Combat.Fx.ElementTraceFx.Primary(a);
-                return tier + "|" + st + "|" + Mathf.RoundToInt(el.r * 9f) + Mathf.RoundToInt(el.g * 9f) + Mathf.RoundToInt(el.b * 9f);
+                string pid = def != null && !string.IsNullOrEmpty(def.Id) ? def.Id : "-";
+                return tier + "|" + st + "|"
+                    + Mathf.RoundToInt(el.r * 9f) + Mathf.RoundToInt(el.g * 9f) + Mathf.RoundToInt(el.b * 9f)
+                    + "|" + (def != null ? "p:" + pid : "r");
             }
             catch (System.Exception) { return "x"; }
         }

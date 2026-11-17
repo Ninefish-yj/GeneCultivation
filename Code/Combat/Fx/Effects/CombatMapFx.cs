@@ -136,8 +136,9 @@ namespace Code.Combat.Fx
             Vector2 center = pos + new Vector2(0f, 0.02f * scale);
             const float lifeSec = 1.5f;
 
-            // v0.48.6：主标签元素 → 精细图元（横向铺展、压扁贴地）
-            Sprite art = FxGlyphMap.Detailed(fx.Item1);
+            // v0.48.6：贴地域以单位自身元素为准（与命中/光环同源），无元素才回退主标签
+            string mainEl = ElementTraceFx.PrimaryElement(by);
+            Sprite art = mainEl != null ? ElementFxArt.Glyph(mainEl) : FxGlyphMap.Detailed(fx.Item1);
             if (art != null)
             {
                 var p = CombatFxCore.Spawn(art, center,
@@ -151,9 +152,10 @@ namespace Code.Combat.Fx
                         new Color(tint.r, tint.g, tint.b, 0f));
                 if (spin) p.Spin = 30f;
                 // 副标签元素叠加（更小更淡、反向旋转，主/副形态同屏）
-                if (fx.Item2 != fx.Item1)
+                string subEl = FxGlyphMap.Element(fx.Item2);
+                if (!string.IsNullOrEmpty(subEl) && subEl != mainEl)
                 {
-                    Sprite subArt = FxGlyphMap.Detailed(fx.Item2);
+                    Sprite subArt = ElementFxArt.Glyph(subEl);
                     if (subArt != null)
                     {
                         var q = CombatFxCore.Spawn(subArt, center,

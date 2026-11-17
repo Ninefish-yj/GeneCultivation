@@ -61,7 +61,14 @@ namespace Code.Combat.Fx
                 }
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 // v0.28.72：每次命中都留下与纹理一致的地形改动（逐阶半径）
-                try { CombatFx.ApplyTerrain(pos, Code.Data.CultivationData.GetRealmTier(victim), ElementTraceFx.PrimaryElement(victim), null, 0.8f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                // v0.48.6：命中地形同样按攻方元素，不能把受击者的元素铺到地面
+                try
+                {
+                    Actor terrainBy = hitBy ?? victim;
+                    CombatFx.ApplyTerrain(pos, Code.Data.CultivationData.GetRealmTier(terrainBy),
+                        ElementTraceFx.PrimaryElement(terrainBy), hitBy, 0.8f);
+                }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 if (damage >= 800f)
                 {
                     try { FxEase.SpawnEased(CombatFxArt.Crack, pos, 0.05f, 0.5f, FxLayer.Ground, 4, new Color(0.28f, 0.24f, 0.22f, 0.7f), 0.5f, 1.4f, 0f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }   // v0.35.0：受击不再借领域纹章
@@ -80,8 +87,8 @@ namespace Code.Combat.Fx
                         CombatFx.Shockwave(pos, c, atkTier, 1.8f);   // v0.37.2: no white flash
                     }
                     // v0.28.26：接上"画好但从没上场"的动漫图元（拳击星/爆星）
-                    // v0.39.35：命中主图元改按**攻方**原素（谁是施法者就溅谁的元素），
-                    //           取不到攻方再退回受击者原素
+                    // v0.39.35：命中主图元改按**攻方**原素（谁是施法者就溅谁的元素）
+                    // v0.48.6：攻方没有元素就不再借用受击者元素——未觉醒单位不应凭空放出元素特效
                 // v0.39.42：参战即登记为领域活跃单位（不扫全图）
                 Code.Realm.DSDomainSystem.RegisterActive(victim);
                 Code.Realm.DSDomainSystem.RegisterActive(hitBy);
@@ -99,15 +106,9 @@ namespace Code.Combat.Fx
                 }
                 else
                 {
-                    vEl = ElementTraceFx.PrimaryElement(victim);
+                    // 攻方无元素：只出通用命中星，不显示任何元素爆点
                     hitC = c;
-                    if (string.IsNullOrEmpty(vEl)) CombatFxManga.HitStar(pos, c, vTier, damage);
-                    else
-                    {
-                        var eb2 = FxEase.SpawnEased(ElementFxArt.Burst(vEl), pos, 0f, 0.26f, FxLayer.Top, 96, hitC,
-                            damage >= 1200f ? 0.9f : 0.6f, damage >= 1200f ? 1.8f : 1.2f);
-                        if (eb2 != null) eb2.Spin = UnityEngine.Random.Range(-40f, 40f);
-                    }
+                    CombatFxManga.HitStar(pos, c, vTier, damage);
                 }
                 // v0.39.28：原素碎屑层——按攻方原素补元素专属粒子（火=余烬/冰=冰晶/雷=电弧/血=血滴/暗=暗弧）
                 CombatElementFx.HitAddon(pos, hitC, vEl, atkTier);

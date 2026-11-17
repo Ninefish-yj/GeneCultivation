@@ -58,6 +58,7 @@ namespace Code.Combat.Fx
             public string Element;
             public Color Color;
             public bool HasColor;
+            public int ProtoVersion;   // v0.48.6：原型版本变更立即失效，避免切换超能后仍放旧元素
             public float Expire;
         }
 
@@ -80,10 +81,11 @@ namespace Code.Combat.Fx
         private static ElemCacheEntry GetCacheEntry(Actor pActor)
         {
             float now = Time.unscaledTime;
+            int ver = PrototypeRegistry.Version;   // 静态计数器，比每次反查原型便宜
             ElemCacheEntry e;
-            if (_elemCache.TryGetValue(pActor, out e) && now < e.Expire) return e;
+            if (_elemCache.TryGetValue(pActor, out e) && now < e.Expire && e.ProtoVersion == ver) return e;
 
-            e = new ElemCacheEntry { Expire = now + ELEM_CACHE_TTL };
+            e = new ElemCacheEntry { Expire = now + ELEM_CACHE_TTL, ProtoVersion = ver };
             e.Element = ComputePrimaryElement(pActor);
 
             Palette pal;
