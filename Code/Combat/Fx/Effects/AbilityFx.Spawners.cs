@@ -1,6 +1,6 @@
 // ============================================================
-// 文件: AbilityFx.Part2.cs
-// 职责: AbilityFx 机械拆分第 2 部分（v0.48.0）
+// 文件: AbilityFx.Spawners.cs
+// 职责: 超能演出的各类生成器（附着、领域、召唤、增益、图元爆）。
 // ============================================================
 
 using System;
@@ -478,7 +478,6 @@ namespace Code.Combat.Fx
             p.Spin = UnityEngine.Random.Range(4f, 8f);
         }
 
-        /// <summary>
         // v0.21.46 移除 SpawnFx()：含 EffectsLibrary.spawn("fx_*") 原版特效图调用，
         // 且无任何调用方（死代码）。全模组特效统一走 CombatFxCore.Spawn 程序化图元。
     }

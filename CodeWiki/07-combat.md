@@ -171,7 +171,7 @@ Tick(dt):
 
 ### 4.4 异能专属攻击模板
 
-文件：[AttackTemplateManager.cs](../Code/Combat/Fx/AttackTemplateManager.cs)
+文件：[AttackTemplateManager.cs](../Code/Combat/Fx/Effects/AttackTemplateManager.cs)
 
 模板管理器复用 `ElementTraceFx` 的主导原素判断，不另建基因或技能映射。技能仍只声明数值、招式形态和标签，由导演自动选择系别演出；当前只实现火系与雷系，其余系别完整回退原有路径。
 
@@ -240,7 +240,7 @@ flowchart TD
 
 | 反馈 | 实现 | 说明 |
 | --- | --- | --- |
-| 伤害飘字 | [CombatDamageNumbers.cs](../Code/Combat/Fx/CombatDamageNumbers.cs) | 普通白色、暴击红色、境界压制金色、治疗绿色；同角色 0.25 秒内合并，高倍速关闭；由 `UiOverlayDriver` 绘制 |
+| 伤害飘字 | [CombatDamageNumbers.cs](../Code/Combat/Fx/Effects/CombatDamageNumbers.cs) | 普通白色、暴击红色、境界压制金色、治疗绿色；同角色 0.25 秒内合并，高倍速关闭；由 `UiOverlayDriver` 绘制 |
 | 命中震屏 | `CombatFxDirector.HitShake` | 按伤害/境界计算极轻幅度，全局 0.12 秒节流，避免眩晕 |
 | 死亡爆发 | `CombatFxDirector.DeathBurst` | 通过 `LifecycleRegistry.RegisterActorDeath` 注册；6 阶+ 冲击波，10 阶+ 震屏 |
 | 元素/境界差异 | `CombatElementFx.HitAddon`、`PrototypeFxProfileTable`、`FxChoreography` | 命中图元按基因原素与境界缩放，攻击形态按原型/招式区分 |
