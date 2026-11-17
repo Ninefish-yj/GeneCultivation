@@ -179,6 +179,42 @@ namespace Code.Combat.Fx
         internal static Sprite BodyGlow;   // v0.28.40：单位身体边缘泛光（仿高级武器泛光，自绘）
         internal static Sprite CustomCircle;
 
+        // ---- v0.48.5 精细图元库（128px，主体+纹样+高光+碎屑多层构造；命名统一 Detailed*）----
+        // 元素（12）
+        internal static Sprite DetailedFireVortex;      // 火焰漩涡
+        internal static Sprite DetailedIceLotus;        // 冰莲
+        internal static Sprite DetailedStormCloud;      // 雷暴云
+        internal static Sprite DetailedWaterSpout;      // 水龙卷
+        internal static Sprite DetailedWindCyclone;     // 风旋
+        internal static Sprite DetailedRockSpikes;      // 岩刺群
+        internal static Sprite DetailedMetalLotus;      // 金莲
+        internal static Sprite DetailedWorldTree;       // 世界树
+        internal static Sprite DetailedHolyWheel;       // 圣光轮
+        internal static Sprite DetailedAbyssRift;       // 深渊裂隙
+        internal static Sprite DetailedVoidDistortion;  // 空间扭曲
+        internal static Sprite DetailedSoulLantern;     // 魂灯
+        // 兵器/动作（8）
+        internal static Sprite DetailedSpearThrust;     // 枪刺
+        internal static Sprite DetailedBowDraw;         // 弓张
+        internal static Sprite DetailedHammerSmash;     // 锤击
+        internal static Sprite DetailedDaggerCombo;     // 匕首连击
+        internal static Sprite DetailedWhipLash;        // 鞭击
+        internal static Sprite DetailedChainHook;       // 锁链钩
+        internal static Sprite DetailedShieldBash;      // 盾击
+        internal static Sprite DetailedSwordRain;       // 剑雨
+        // 领域/状态/冲击（11）
+        internal static Sprite DetailedRuneMandal;      // 符文曼陀罗
+        internal static Sprite DetailedSealArray;       // 封印阵
+        internal static Sprite DetailedHealingBloom;    // 治疗花
+        internal static Sprite DetailedPoisonBloom;     // 毒花
+        internal static Sprite DetailedTimeHourglass;   // 时间沙漏
+        internal static Sprite DetailedSoulChain;       // 灵魂锁链
+        internal static Sprite DetailedBloodMoon;       // 血月
+        internal static Sprite DetailedStarChart;       // 星图
+        internal static Sprite DetailedGlassShatter;    // 玻璃碎裂
+        internal static Sprite DetailedCompositeShockRings; // 复合冲击环
+        internal static Sprite DetailedDebrisCone;      // 碎屑锥
+
         // v0.45.23：预生成的裂纹路径线段（裂纹风格：随机游走+弹坑+三层效果）
         private static float[] _crackSegs; // [x1,y1,x2,y2,...] 线段数组
         private static float[] _crackSegW; // 每条线段的线宽（渐变：近中心粗，远中心细）
@@ -344,6 +380,38 @@ namespace Code.Combat.Fx
                 AnimSlash = BuildAnimSlash();
                 AnimRing = BuildAnimRing();
                 BodyGlow = Make(96, 96, (x, y) => BodyGlowAt(x, y, 96, 96));
+                // v0.48.5：精细图元库（全部 128px，世界尺寸由粒子 Px 控制，PPU 100）
+                DetailedFireVortex = MakeDetailedFireVortex(128, 128);
+                DetailedIceLotus = MakeDetailedIceLotus(128, 128);
+                DetailedStormCloud = MakeDetailedStormCloud(128, 128);
+                DetailedWaterSpout = MakeDetailedWaterSpout(128, 128);
+                DetailedWindCyclone = MakeDetailedWindCyclone(128, 128);
+                DetailedRockSpikes = MakeDetailedRockSpikes(128, 128);
+                DetailedMetalLotus = MakeDetailedMetalLotus(128, 128);
+                DetailedWorldTree = MakeDetailedWorldTree(128, 128);
+                DetailedHolyWheel = MakeDetailedHolyWheel(128, 128);
+                DetailedAbyssRift = MakeDetailedAbyssRift(128, 128);
+                DetailedVoidDistortion = MakeDetailedVoidDistortion(128, 128);
+                DetailedSoulLantern = MakeDetailedSoulLantern(128, 128);
+                DetailedSpearThrust = MakeDetailedSpearThrust(128, 128);
+                DetailedBowDraw = MakeDetailedBowDraw(128, 128);
+                DetailedHammerSmash = MakeDetailedHammerSmash(128, 128);
+                DetailedDaggerCombo = MakeDetailedDaggerCombo(128, 128);
+                DetailedWhipLash = MakeDetailedWhipLash(128, 128);
+                DetailedChainHook = MakeDetailedChainHook(128, 128);
+                DetailedShieldBash = MakeDetailedShieldBash(128, 128);
+                DetailedSwordRain = MakeDetailedSwordRain(128, 128);
+                DetailedRuneMandal = MakeDetailedRuneMandal(128, 128);
+                DetailedSealArray = MakeDetailedSealArray(128, 128);
+                DetailedHealingBloom = MakeDetailedHealingBloom(128, 128);
+                DetailedPoisonBloom = MakeDetailedPoisonBloom(128, 128);
+                DetailedTimeHourglass = MakeDetailedTimeHourglass(128, 128);
+                DetailedSoulChain = MakeDetailedSoulChain(128, 128);
+                DetailedBloodMoon = MakeDetailedBloodMoon(128, 128);
+                DetailedStarChart = MakeDetailedStarChart(128, 128);
+                DetailedGlassShatter = MakeDetailedGlassShatter(128, 128);
+                DetailedCompositeShockRings = MakeDetailedCompositeShockRings(128, 128);
+                DetailedDebrisCone = MakeDetailedDebrisCone(128, 128);
                 // 若玩家放了 GameResources/ui/fx_circle.png，则整张法阵直接用该图（质量等同美术图）
                 try { CustomCircle = Code.UI.GeneIconCache.GetUiIcon("ui/fx_circle"); }
                 catch (System.Exception dsEx) { CustomCircle = null; Code.Core.DSDebug.Verbose("[CombatFxArt] 可选图 ui/fx_circle 加载失败: " + dsEx.Message); }
