@@ -54,8 +54,8 @@ namespace Code.Combat.Fx
                     ring.Sized(0.3f * scale, 1.3f * scale);
                     ring.Color(new Color(tint.r, tint.g, tint.b, 0.6f), new Color(tint.r, tint.g, tint.b, 0f));
                 }
-                // v0.27.16 领域法阵外层：反旋符文环（与主扩散环反旋，双层领域感）
-                var deco = CombatFxCore.Spawn(CombatFxArt.RuneRing, center, 1f / 64f, 0.9f, FxLayer.Over, 26);
+                // v0.48.6 领域法阵外层：反旋封印阵（精细符文/刻度/连线，替代旧单线符文环）
+                var deco = CombatFxCore.Spawn(CombatFxArt.DetailedSealArray, center, 1f / 128f, 0.9f, FxLayer.Over, 26);
                 if (deco != null)
                 {
                     deco.Sized(1.1f * scale, 1.1f * scale);
@@ -204,8 +204,8 @@ namespace Code.Combat.Fx
                     core.Color(new Color(tint.r, tint.g, tint.b, coreAlpha),
                                new Color(tint.r, tint.g, tint.b, 0f));
                 }
-                // v0.25.84 花哨复合装饰：核心外圈旋转符文环 + 双星芒（复杂图案）
-                var decoRing = CombatFxCore.Spawn(CombatFxArt.RuneRing, center, 1f / 64f, 0.42f, FxLayer.Top, 30);
+                // v0.48.6 花哨复合装饰：核心外圈旋转符文法阵（六芒星+刻度+双层环）+ 星芒
+                var decoRing = CombatFxCore.Spawn(CombatFxArt.DetailedRuneMandal, center, 1f / 128f, 0.42f, FxLayer.Top, 30);
                 if (decoRing != null)
                 {
                     decoRing.Sized(0.78f * scale * tierScale, 0.78f * scale * tierScale);
@@ -364,11 +364,16 @@ namespace Code.Combat.Fx
         private static void SpawnShockWave(Vector2 pos, float worldWidth, Color tint)
         {
             if (CombatFxArt.Shocks == null || CombatFxArt.Shocks.Length == 0) return;
-            var w = CombatFxCore.Spawn(new[] { CombatFxArt.Shocks[0] }, pos, 1f / 64f, 0.5f, FxLayer.Top, 40);
+            // v0.48.6：大范围冲击波改用多层复合环（三环+碎屑+裂线），小范围仍用细环
+            bool big = worldWidth >= 1.5f && CombatFxArt.DetailedCompositeShockRings != null;
+            Sprite art = big ? CombatFxArt.DetailedCompositeShockRings : CombatFxArt.Shocks[0];
+            float px = big ? 1f / 128f : 1f / 64f;
+            var w = CombatFxCore.Spawn(new[] { art }, pos, px, 0.5f, FxLayer.Top, 40);
             if (w != null)
             {
-                // v0.21.30 尺寸重标：px=1/64 → 世界宽=1.5625×size；目标掀地环 2.6→1.4 世界单位（真神级）
-                w.Sized(0.276f * worldWidth, 0.15f * worldWidth);
+                // px=1/128 时世界宽=size；复合环 0.9 覆盖率达到目标宽度
+                if (big) w.Sized(0.92f * worldWidth, 0.58f * worldWidth);
+                else w.Sized(0.276f * worldWidth, 0.15f * worldWidth);
                 w.Spin = 0f;
                 w.Color(new Color(tint.r, tint.g, tint.b, 0.9f), new Color(tint.r, tint.g, tint.b, 0f));
             }

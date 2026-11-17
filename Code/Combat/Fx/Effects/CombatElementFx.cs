@@ -25,14 +25,14 @@ namespace Code.Combat.Fx
             {
                 if (!CombatFxCore.OnScreen(pos, 2f)) return;
 
-                // 主图元：越大伤害越大（靠 tier 粗估规模）
+                // 主图元：v0.48.6 优先元素精细图元（火旋涡/冰莲/雷暴云…），无则回退旧命中图元
                 ElementArt art = Art(element);
-                Sprite main = art.Hit;
+                Sprite main = art.Glyph ?? art.Hit;
                 if (main != null)
                 {
-                    float scale = Mathf.Lerp(0.85f, 1.25f, Mathf.Clamp01(tier / 13f));
+                    float scale = Mathf.Lerp(0.9f, 1.35f, Mathf.Clamp01(tier / 13f));
                     var mp = FxEase.SpawnEased(main, pos, 0f, 0.42f, FxLayer.Over, 70, c,
-                        scale, scale * 0.55f);
+                        scale, scale * 0.9f);
                     if (mp != null)
                     {
                         mp.Rot = Random.Range(0f, 360f);
@@ -60,13 +60,13 @@ namespace Code.Combat.Fx
             {
                 if (!CombatFxCore.OnScreen(pos, radius + 1f)) return;
 
-                // 铺底：火/暗用大片雾状图元压场，其余靠碎屑即可
+                // 铺底：v0.48.6 所有元素均用精细图元压场（14 系各有专属场域）
                 ElementArt art = Art(element);
-                Sprite main = art.Main;
-                if (main != null && (element == "fire" || element == "dark" || element == "blood"))
+                Sprite main = art.Glyph ?? art.Main;
+                if (main != null)
                 {
                     var mp = FxEase.SpawnEased(main, pos, 0f, life * 1.1f, FxLayer.Ground, 2, c,
-                        radius * 1.6f, radius * 1.9f);
+                        radius * 1.9f, radius * 1.2f);
                     if (mp != null)
                     {
                         mp.Rot = Random.Range(0f, 360f);
@@ -95,37 +95,41 @@ namespace Code.Combat.Fx
 
         private struct ElementArt
         {
-            internal Sprite Hit;      // 命中主图元
-            internal Sprite Main;     // 场域铺底（仅火/冰/雷/血/暗）
+            internal Sprite Glyph;    // 元素精细主图元（128px 多层；命中/场域共用）
+            internal Sprite Hit;      // 旧命中主图元（无精细图元时兜底）
+            internal Sprite Main;     // 旧场域铺底（无精细图元时兜底）
             internal Sprite Debris;   // 碎屑
         }
 
-        /// <summary>14 系元素 → 命中/场域/碎屑 的唯一映射表（元素名已归一）。</summary>
+        /// <summary>14 系元素 → 精细图元/兜底命中/碎屑 的唯一映射表（元素名已归一）。</summary>
         private static ElementArt Art(string element)
         {
+            ElementArt a;
             switch (element)
             {
                 case "fire":
-                    return new ElementArt { Hit = CombatFxArt.HitFlame, Main = CombatFxArt.AdvancedFlame, Debris = CombatFxArt.GlyphFlame };
+                    a = new ElementArt { Hit = CombatFxArt.HitFlame, Main = CombatFxArt.AdvancedFlame, Debris = CombatFxArt.GlyphFlame }; break;
                 case "ice":
-                    return new ElementArt { Hit = CombatFxArt.HitIceCrystal, Main = CombatFxArt.AdvancedIceShard, Debris = CombatFxArt.GlyphIceCrystal };
+                    a = new ElementArt { Hit = CombatFxArt.HitIceCrystal, Main = CombatFxArt.AdvancedIceShard, Debris = CombatFxArt.GlyphIceCrystal }; break;
                 case "thunder":
-                    return new ElementArt { Hit = CombatFxArt.HitBolt, Main = CombatFxArt.AdvancedLightning, Debris = CombatFxArt.GlyphBolt };
+                    a = new ElementArt { Hit = CombatFxArt.HitBolt, Main = CombatFxArt.AdvancedLightning, Debris = CombatFxArt.GlyphBolt }; break;
                 case "blood":
-                    return new ElementArt { Hit = CombatFxArt.HitBloodSplash, Main = CombatFxArt.AdvancedBloodSplash, Debris = CombatFxArt.GlyphBloodDrop };
+                    a = new ElementArt { Hit = CombatFxArt.HitBloodSplash, Main = CombatFxArt.AdvancedBloodSplash, Debris = CombatFxArt.GlyphBloodDrop }; break;
                 case "dark":
-                    return new ElementArt { Hit = CombatFxArt.HitMist, Main = CombatFxArt.AdvancedDarkMist, Debris = CombatFxArt.GlyphShadowArc };
-                case "water": return new ElementArt { Hit = CombatFxArt.HitWave };
-                case "wind": return new ElementArt { Hit = CombatFxArt.HitWindEdge };
-                case "earth": return new ElementArt { Hit = CombatFxArt.HitRock };
-                case "metal": return new ElementArt { Hit = CombatFxArt.HitMetalEdge };
-                case "wood": return new ElementArt { Hit = CombatFxArt.HitVine };
-                case "light": return new ElementArt { Hit = CombatFxArt.HitHolyRay };
-                case "space": return new ElementArt { Hit = CombatFxArt.HitVoid };
-                case "spirit": return new ElementArt { Hit = CombatFxArt.HitSoul };
-                case "machine": return new ElementArt { Hit = CombatFxArt.HitGear };
-                default: return default;
+                    a = new ElementArt { Hit = CombatFxArt.HitMist, Main = CombatFxArt.AdvancedDarkMist, Debris = CombatFxArt.GlyphShadowArc }; break;
+                case "water": a = new ElementArt { Hit = CombatFxArt.HitWave }; break;
+                case "wind": a = new ElementArt { Hit = CombatFxArt.HitWindEdge }; break;
+                case "earth": a = new ElementArt { Hit = CombatFxArt.HitRock }; break;
+                case "metal": a = new ElementArt { Hit = CombatFxArt.HitMetalEdge }; break;
+                case "wood": a = new ElementArt { Hit = CombatFxArt.HitVine }; break;
+                case "light": a = new ElementArt { Hit = CombatFxArt.HitHolyRay }; break;
+                case "space": a = new ElementArt { Hit = CombatFxArt.HitVoid }; break;
+                case "spirit": a = new ElementArt { Hit = CombatFxArt.HitSoul }; break;
+                case "machine": a = new ElementArt { Hit = CombatFxArt.HitGear }; break;
+                default: a = default; break;
             }
+            a.Glyph = ElementFxArt.Glyph(element);   // 无专属精细图元 → null，调用方回退 Hit/Main
+            return a;
         }
 
         // ------------------------------------------------------------ 内部

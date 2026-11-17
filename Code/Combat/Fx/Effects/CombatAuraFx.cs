@@ -107,15 +107,10 @@ namespace Code.Combat.Fx
                     return;
                 }
 
-                // 形态 = 主标签形态（与命中爆/贴地域同视觉语言），色 = 超能专属派生色
-                GlyphShape glyph = AbilityFx.TagGlyphIndex(def.MainTag);
-                int seed = AbilityFx.StableSeed(def.Id);
-                var frames = CombatFxArt.MakePrototypeFrames(seed, glyph, null, 0);
-                if (frames == null || frames.Length == 0) return;
-
-                float frameW = frames[0].rect.width;
-                if (frameW <= 0f) frameW = 128f;
-                float px = 1f / frameW;
+                // v0.48.6：主标签 → 精细图元（与命中爆/贴地域同视觉语言），色 = 超能专属派生色
+                Sprite glyph = FxGlyphMap.Detailed(def.MainTag) ?? CombatFxArt.RuneRing;
+                if (glyph == null) return;
+                float px = 1f / Mathf.Max(1f, glyph.rect.width);
                 float scale = AbilityFx.UnitScale(actor);
                 Color tint = AbilityFx.DeriveTint(def, actor);
                 var pos = actor.current_position;
@@ -123,7 +118,7 @@ namespace Code.Combat.Fx
                 // 1) v0.35.0：删除全身浮光膜（循环帧动画会一直闪，语义不明）
 
                 // 2) 脚下光环（Ground 层反旋细环，站立场辨识）
-                var ring = CombatFxCore.Spawn(frames, pos, px, 9999f, FxLayer.Ground, 12);
+                var ring = CombatFxCore.Spawn(glyph, pos, px, 9999f, FxLayer.Ground, 12);
                 if (ring != null)
                 {
                     ring.Loop = true;

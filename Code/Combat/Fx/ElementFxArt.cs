@@ -30,6 +30,37 @@ namespace Code.Combat.Fx
             }
         }
 
+        /// <summary>v0.48.6：元素 → 精细主图元（128px 多层构造）。
+        /// 命中/场域/光环/地图域统一从这里取图，避免各系统各写一套映射；
+        /// 无专属图元返回 null，由调用方回退旧图元。</summary>
+        public static Sprite Glyph(string pElement)
+        {
+            switch (Normalize(pElement))
+            {
+                case "fire": return CombatFxArt.DetailedFireVortex;
+                case "ice": return CombatFxArt.DetailedIceLotus;
+                case "thunder": return CombatFxArt.DetailedStormCloud;
+                case "water": return CombatFxArt.DetailedWaterSpout;
+                case "wind": return CombatFxArt.DetailedWindCyclone;
+                case "earth": return CombatFxArt.DetailedRockSpikes;
+                case "metal": return CombatFxArt.DetailedMetalLotus;
+                case "wood": return CombatFxArt.DetailedWorldTree;
+                case "light": return CombatFxArt.DetailedHolyWheel;
+                case "dark": return CombatFxArt.DetailedAbyssRift;
+                case "space": return CombatFxArt.DetailedVoidDistortion;
+                case "spirit": return CombatFxArt.DetailedSoulLantern;
+                case "blood": return CombatFxArt.DetailedBloodMoon;
+                case "poison": return CombatFxArt.DetailedPoisonBloom;
+                case "heal": return CombatFxArt.DetailedHealingBloom;
+                case "time": return CombatFxArt.DetailedTimeHourglass;
+                case "domain": return CombatFxArt.DetailedRuneMandal;
+                case "seal": return CombatFxArt.DetailedSealArray;
+                case "star": return CombatFxArt.DetailedStarChart;
+                case "machine": return CombatFxArt.DetailedStarChart;
+                default: return null;
+            }
+        }
+
         /// <summary>原素的火星（3 帧随机取，形状随原素）</summary>
         public static Sprite[] Sparks(string pElement)
         {

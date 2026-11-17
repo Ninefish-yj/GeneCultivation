@@ -198,12 +198,13 @@ namespace Code.Combat.Fx
             {
                 CombatFxArt.EnsureInit();
                 int seed = StableSeed(def.Id);
-                // v0.21.24 小类语义优先定形态（火衣出火苗/冰封出冰晶/死亡宣告出骨镰），
-                // 小类未命中（抽象小类）回退主标签索引；超能级规格覆盖优先
+                // 小类语义优先定形态（火衣出火苗/冰封出冰晶/死亡宣告出骨镰），
+                // 小类未命中（抽象小类）回退主标签；超能级规格覆盖优先。
+                // v0.48.6：映射统一收敛到 FxGlyphMap 显式表，不再用 Index 反查。
                 GlyphShape mainShape = overrideGlyph
-                    ?? SubCategoryGlyphIndex(def.SubCategory)
-                    ?? TagGlyphIndex(def.MainTag);
-                GlyphShape? subShape = def.SubTag == def.MainTag ? null : TagGlyphIndex(def.SubTag);   // 副标签同主标签不重复叠加
+                    ?? FxGlyphMap.SubShape(def.SubCategory)
+                    ?? FxGlyphMap.Shape(def.MainTag);
+                GlyphShape? subShape = def.SubTag == def.MainTag ? null : FxGlyphMap.Shape(def.SubTag);   // 副标签同主标签不重复叠加
                 // v0.21.8 形态演化帧（生长→峰值→爆散→有序消散）
                 return CombatFxArt.MakePrototypeFrames(seed, mainShape, subShape, def.Tier);
             }
@@ -234,116 +235,9 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>标签 → 主形态（主/副形态分发）。</summary>
-        internal static GlyphShape TagGlyphIndex(PrototypeTag tag)
-        {
-            switch (tag)
-            {
-                case PrototypeTag.Burn:
-                case PrototypeTag.Plasma:
-                case PrototypeTag.Berserk: return GlyphShape.Star;   // v0.21.42 禁用火苗形态整图：效果走原版 burning 状态机制
-                case PrototypeTag.Frost:
-                case PrototypeTag.Frostbite:
-                case PrototypeTag.Slow: return GlyphShape.Ripple;      // v0.21.42 禁用冰晶形态整图：效果走原版 frozen 状态机制
-                case PrototypeTag.TimeSlow: return GlyphShape.Hourglass; // 沙漏（v0.21.15 时缓=时间意象，不再用冰晶）
-                case PrototypeTag.Thunder:
-                case PrototypeTag.Chain:
-                case PrototypeTag.Magnetism:
-                case PrototypeTag.Stun: return GlyphShape.Bolt;       // Z 闪电
-                case PrototypeTag.Wind:
-                case PrototypeTag.MultiShot:
-                case PrototypeTag.Crit: return GlyphShape.WindEdge;       // 风刃
-                case PrototypeTag.Water: return GlyphShape.Wave;      // 波纹
-                case PrototypeTag.Earth:
-                case PrototypeTag.Petrify: return GlyphShape.Rock;    // 岩
-                case PrototypeTag.Metal:
-                case PrototypeTag.ArmorBreak: return GlyphShape.MetalEdge; // 冷刃
-                case PrototypeTag.Light:
-                case PrototypeTag.Cleanse:
-                case PrototypeTag.Blessing:
-                case PrototypeTag.Aura: return GlyphShape.HolyRay;       // 光芒星
-                case PrototypeTag.Shadow:
-                case PrototypeTag.Curse:
-                case PrototypeTag.Fear:
-                case PrototypeTag.Aging:
-                case PrototypeTag.Weakness: return GlyphShape.ShadowArc;   // 暗弧瞳
-                case PrototypeTag.Blood:
-                case PrototypeTag.Lifesteal:
-                case PrototypeTag.Drain:
-                case PrototypeTag.ManaDrain: return GlyphShape.BloodDrop;  // 血滴
-                case PrototypeTag.Execute:
-                case PrototypeTag.Soul: return GlyphShape.BoneScythe;      // 骨镰
-                case PrototypeTag.Heal:
-                case PrototypeTag.HealAlly:
-                case PrototypeTag.Regeneration: return GlyphShape.Heart; // 心
-                case PrototypeTag.Telekinesis:
-                case PrototypeTag.Illusion: return GlyphShape.Eye;  // 眼瞳
-                case PrototypeTag.Summon: return GlyphShape.Claw;    // 爪印
-                case PrototypeTag.Sleep: return GlyphShape.Moon;     // 月牙
-                case PrototypeTag.Poison: return GlyphShape.Toxic;    // 毒滴
-                case PrototypeTag.Entangle: return GlyphShape.Vine;  // 藤蔓
-                case PrototypeTag.Knockback:
-                case PrototypeTag.Gravity:
-                case PrototypeTag.Vibration:
-                case PrototypeTag.Sound: return GlyphShape.Ripple;     // 冲击双环
-                case PrototypeTag.Shield:
-                case PrototypeTag.Reflect:
-                case PrototypeTag.ElementResist: return GlyphShape.Shield; // 盾
-                case PrototypeTag.Dodge:
-                case PrototypeTag.Invisibility:
-                case PrototypeTag.Clone: return GlyphShape.Ripple;     // 虚影环
-                case PrototypeTag.Teleport: return GlyphShape.WindEdge;  // 风刃三斜（v0.21.15 瞬移=空间撕裂感）
-                case PrototypeTag.Domain:
-                case PrototypeTag.Mark: return GlyphShape.Sigil;      // 符环
-                case PrototypeTag.Thorns: return GlyphShape.Ripple;    // 反弹环
-                default: return GlyphShape.Star;                     // 星芒兜底
-            }
-        }
-
         // v0.21.46 移除 ReferencedFxIds()：原版素材审计已无意义（全模组零特效图）。
-
-        /// <summary>小类 → 形态（v0.21.24 语义优先；null=未命中，回退主标签）。
-        /// 修复系统性根因：原形态跟主标签走——火衣(主=Regeneration)命中爆出心形、
-        /// 冰封(主=Stun)出闪电、死亡宣告(主=Telekinesis)出眼瞳，观感与名字语义不符。
-        /// 现按小类（火/冰/雷/…）优先定形态：火衣出火苗、冰封出冰晶、死亡宣告出骨镰；
-        /// 小类未命中（如"体魄/意志"等抽象小类）回退主标签索引。</summary>
-        internal static GlyphShape? SubCategoryGlyphIndex(string sub)
-        {
-            if (string.IsNullOrEmpty(sub)) return null;
-            switch (sub)
-            {
-                case "火": case "炎": case "焚":                     return GlyphShape.Star;  // v0.21.44 禁用火苗整图(0)：效果走原版 burning 状态机制
-                case "冰": case "霜": case "寒": case "雪": case "冻": return GlyphShape.Ripple;  // v0.21.44 禁用冰晶整图(1)：效果走原版 frozen 状态机制
-                case "雷": case "电": case "霆": case "电磁":          return GlyphShape.Bolt;   // Z 闪电
-                case "风": case "疾": case "飓": case "气象":          return GlyphShape.WindEdge;   // 风刃
-                case "水": case "潮": case "海": case "洪":           return GlyphShape.Wave;   // 波纹
-                case "土": case "岩": case "山": case "石": case "地": return GlyphShape.Rock;   // 岩
-                case "金": case "钢铁": case "金属": case "刃":        return GlyphShape.MetalEdge;   // 冷刃
-                case "光": case "圣光": case "晨曦": case "净化":
-                case "光刃":                                          return GlyphShape.HolyRay;   // 光芒星
-                case "暗": case "暗影": case "夜幕": case "影":
-                case "幻影":                                          return GlyphShape.ShadowArc;   // 暗弧瞳
-                case "血": case "血咒": case "嗜血": case "血缚":
-                case "血蚀":                                          return GlyphShape.BloodDrop;   // 血滴
-                case "死亡": case "亡灵": case "凋零": case "腐化":
-                case "灾厄": case "百鬼": case "恶魔":                 return GlyphShape.BoneScythe;  // 骨镰
-                case "治愈": case "生命": case "再生": case "祝福":
-                case "圣灵":                                          return GlyphShape.Heart;  // 心
-                case "心灵": case "念力": case "精神": case "操控":
-                case "记忆": case "情绪":                              return GlyphShape.Eye;  // 眼瞳
-                case "召唤": case "猛兽": case "神兽": case "野兽":
-                case "飞禽": case "爬行": case "虫豸": case "动物":
-                case "兽灵": case "巨兽": case "虫潮":     return GlyphShape.Claw;  // 爪印
-                case "龙裔":                                   return GlyphShape.Dragon;  // v0.25.84 龙影（龙裔专属）
-                case "时间": case "时空": case "空间": case "次元":
-                case "引力": case "速度":                              return GlyphShape.Hourglass;  // 沙漏
-                case "睡眠": case "梦境": case "催眠":                 return GlyphShape.Moon;  // 月牙
-                case "毒": case "腐蚀":                                return GlyphShape.Toxic;  // 毒滴
-                case "木": case "藤蔓": case "植物": case "生长":       return GlyphShape.Vine;  // 藤蔓
-                case "命运": case "因果": case "气运": case "预知":     return GlyphShape.Sigil;  // 符环（命运符文）
-                default:                                              return null;  // 未命中→回退主标签
-            }
-        }
+        // v0.48.6 移除 TagGlyphIndex / SubCategoryGlyphIndex：
+        //   标签/小类映射统一收敛到 Effects/FxGlyphMap.cs 的显式表。
 
         /// <summary>命中附着（v0.21.27 Kind=4）：命中后目标身上挂超能形态环 1.2s 循环——
         /// 御木缠绕/冰封冻结/诅咒噬魂/狼群吸血等"效果持续"的视觉，不再一闪而过。</summary>
