@@ -74,34 +74,8 @@ namespace Code.Combat.Fx
             });
         }
 
-        /// <summary>与 CombatFxArt 相同的明暗绘制（中心高光/内描边/边缘透光）</summary>
+        /// <summary>v0.48.4：统一走 CombatFxArt.BuildSprite（明暗绘制只有一份实现）。</summary>
         private static Sprite Make(int w, int h, System.Func<int, int, float> pAlpha)
-        {
-            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
-            {
-                filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Clamp,
-                hideFlags = HideFlags.HideAndDontSave
-            };
-            var px = new Color32[w * h];
-            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
-            float maxR = Mathf.Max(1f, Mathf.Min(cx, cy));
-            for (int y = 0; y < h; y++)
-            {
-                for (int x = 0; x < w; x++)
-                {
-                    float a = Mathf.Clamp01(pAlpha(x, y));
-                    if (a <= 0.004f) { px[y * w + x] = new Color32(255, 255, 255, 0); continue; }
-                    float dx = (x - cx) / maxR, dy = (y - cy) / maxR;
-                    float r = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy));
-                    float lum = Mathf.Lerp(1.28f, 0.9f, r) + Mathf.Clamp01(1f - Mathf.Abs(a - 0.55f) / 0.2f) * 0.4f;
-                    byte v = (byte)Mathf.Clamp(255f * lum, 0f, 255f);
-                    px[y * w + x] = new Color32(v, v, (byte)Mathf.Clamp(v + 10, 0, 255), (byte)(a * 255f));
-                }
-            }
-            tex.SetPixels32(px);
-            tex.Apply(false, false);
-            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
-        }
+            => CombatFxArt.BuildSprite(w, h, pAlpha);
     }
 }

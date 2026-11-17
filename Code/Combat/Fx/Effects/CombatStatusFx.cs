@@ -9,7 +9,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using Code.Realm.Prototype;
 
 namespace Code.Combat.Fx
 {
@@ -26,14 +25,15 @@ namespace Code.Combat.Fx
             if (target == null || !target.isAlive()) return;
             if (World.world == null || World.world.isPaused()) return;
 
-            // 状态 → 程序化形态索引 + 透明度
-            int glyph;
+            // v0.48.6：状态 → 专属精细图元 + 专属色 + 透明度（显式映射，不再按标签反查形态）
+            Sprite glyph;
+            Color tint;
             float alpha;
             switch (statusId)
             {
-                case "burning":  glyph = AbilityFx.TagGlyphIndex(PrototypeTag.Burn);  alpha = 0.55f; break;
-                case "frozen":   glyph = AbilityFx.TagGlyphIndex(PrototypeTag.Frost); alpha = 0.7f;  break;
-                case "poisoned": glyph = AbilityFx.TagGlyphIndex(PrototypeTag.Poison); alpha = 0.3f; break;
+                case "burning":  glyph = CombatFxArt.DetailedFireVortex; tint = new Color(1f, 0.5f, 0.2f);  alpha = 0.55f; break;
+                case "frozen":   glyph = CombatFxArt.DetailedIceLotus;   tint = new Color(0.6f, 0.85f, 1f); alpha = 0.7f;  break;
+                case "poisoned": glyph = CombatFxArt.DetailedPoisonBloom; tint = new Color(0.4f, 0.8f, 0.3f); alpha = 0.3f;  break;
                 default: return;   // stunned/slowness 等短状态不挂，防刷屏
             }
 
@@ -54,41 +54,31 @@ namespace Code.Combat.Fx
                 _attachCd[target] = new Dictionary<string, float> { { statusId, now } };
             }
 
-            try { SpawnAttach(target, glyph, alpha, duration); }
+            try { SpawnAttach(target, glyph, tint, alpha, duration); }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[CombatStatusFx] " + dsEx.Message); }
         }
 
-        private static void SpawnAttach(Actor target, int glyph, float alpha, float duration)
+        private static void SpawnAttach(Actor target, Sprite art, Color tint, float alpha, float duration)
         {
-            // 全程序化：CombatFxArt 生成状态附着帧（零素材）
+            // 全程序化：状态专属精细图元（零素材）
+            if (art == null) return;
             int seed = target != null ? (int)(target.getID() * 131 + 7) : 0;
-            var frames = CombatFxArt.MakePrototypeFrames(seed, glyph, -1, 0);
-            if (frames == null || frames.Length == 0) return;
-
-            float frameW = frames[0].rect.width;
-            if (frameW <= 0f) frameW = 128f;
-            float px = 1f / frameW;
+            float px = 1f / Mathf.Max(1f, art.rect.width);
             float scale = AbilityFx.UnitScale(target);
             // 挂在单位身体中心（脚底+0.17×体型），跟随移动
-            var p = CombatFxCore.Spawn(frames,
+            var p = CombatFxCore.Spawn(art,
                 target.current_position + new Vector2(0f, 0.17f * scale),
                 px, duration, FxLayer.Top, 25);
             if (p == null) return;
             p.FollowActor = target;
             p.FollowOffset = new Vector2(0f, 0.17f * scale);
-            p.Loop = true;   // 帧动画循环（燃烧持续冒火/冰霜持续闪烁/毒雾持续涌动）
-            p.Fps = 10f;
+            p.Loop = true;                        // 状态持续期间常驻（单帧图元由寿命控制淡出）
+            p.Spin = 8f + (seed % 3) * 3f;        // 缓慢旋转，避免静态贴图感
             // 尺寸：0.85×scale → 普通单位 0.255 世界宽（对齐原版状态附着定标）
             float s = 0.85f * scale;
             p.Sized(s, s * 0.9f);
-            // 状态专属色：燃烧=橙红、冻结=冰蓝、中毒=暗绿
-            Color tint;
-            if (glyph == AbilityFx.TagGlyphIndex(PrototypeTag.Burn))
-                tint = new Color(1f, 0.5f, 0.2f, alpha);
-            else if (glyph == AbilityFx.TagGlyphIndex(PrototypeTag.Frost))
-                tint = new Color(0.6f, 0.85f, 1f, alpha);
-            else
-                tint = new Color(0.4f, 0.8f, 0.3f, alpha);
+            // 状态专属色由 Attach 按 statusId 给出，避免用形态反推导致多状态共形时串色
+            tint.a = alpha;
             p.Color(tint, new Color(tint.r, tint.g, tint.b, alpha * 0.5f));
         }
     }

@@ -11,6 +11,7 @@ using Code.Data;
 using Code.Traits;
 using Code.UI;
 using Code.Combat;
+using Code.Combat.Fx;
 
 namespace Code.Realm
 {
@@ -103,7 +104,7 @@ namespace Code.Realm
                         try
                         {
                             int seed = (int)(stormPos.x * 13 + stormPos.y * 29);
-                            var stormFrames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames(seed, 15, 2, 6);
+                            var stormFrames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames(seed, GlyphShape.Moon, GlyphShape.Bolt, 6);
                             if (stormFrames != null && stormFrames.Length > 0)
                             {
                                 float fw = stormFrames[0].rect.width; if (fw <= 0f) fw = 64f;
@@ -587,7 +588,7 @@ namespace Code.Realm
                 {
                     Vector2 pos = center + new Vector2(r.Next(-9, 10), r.Next(-9, 10));
                     int seed = (int)(pos.x * 17 + pos.y * 31 + i * 7);
-                    var frames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames(seed, 0, -1, 5);
+                    var frames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames(seed, GlyphShape.Flame, null, 5);
                     if (frames == null || frames.Length == 0) continue;
                     float fw = frames[0].rect.width; if (fw <= 0f) fw = 64f;
                     var p = Code.Combat.Fx.CombatFxCore.Spawn(frames, pos, 1f / fw, 1.5f,
@@ -604,7 +605,7 @@ namespace Code.Realm
                 {
                     Vector2 pos = center + new Vector2(r.Next(-3, 4), r.Next(-3, 4));
                     int seed = (int)(pos.x * 13 + pos.y * 29);
-                    var frames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames(seed, 15, -1, 6);
+                    var frames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames(seed, GlyphShape.Moon, null, 6);
                     if (frames != null && frames.Length > 0)
                     {
                         float fw = frames[0].rect.width; if (fw <= 0f) fw = 64f;
@@ -627,7 +628,7 @@ namespace Code.Realm
                     {
                         Vector2 pos = center + new Vector2(r.Next(-12, 13), r.Next(-12, 13));
                         int seed = (int)(pos.x * 19 + pos.y * 23 + i * 11);
-                        var frames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames(seed, 2, -1, 7);
+                        var frames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames(seed, GlyphShape.Bolt, null, 7);
                         if (frames == null || frames.Length == 0) continue;
                         float fw = frames[0].rect.width; if (fw <= 0f) fw = 64f;
                         var p = Code.Combat.Fx.CombatFxCore.Spawn(frames, pos, 1f / fw, 0.8f,

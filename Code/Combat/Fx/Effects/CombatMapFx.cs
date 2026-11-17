@@ -43,8 +43,7 @@ namespace Code.Combat.Fx
             // L0：贴地持续域（视觉层，不改地形；任何境界都铺，意象按标签；
             // v0.21.9 超能级：色=超能派生色、帧节奏=超能 id 哈希——同标签不同超能地面域各异）
             var groundFx = GroundFxFor(mainTag, subTag, def);
-            if (groundFx.Item1 >= 0)
-                SpawnGround(groundFx, pos, by, tier, def);
+            SpawnGround(groundFx, pos, by, tier, def);
 
             // v0.21.2 冰系命中水面：冰霜域（v0.21.45 起纯程序化视觉，不再调 tile.freeze 原版冰块贴图）
             if (IsFrost(mainTag) || IsFrost(subTag)) FreezeWater(pos, by);
@@ -86,18 +85,18 @@ namespace Code.Combat.Fx
             {
                 var tile = World.world.GetTileSimple((int)pos.x, (int)pos.y);
                 if (tile == null || tile.Type == null || !tile.Type.liquid) return;
-                // 程序化冰霜形态（Frost 标签意象=冲击双环索引22，零素材零贴图）
-                var frames = CombatFxArt.MakePrototypeFrames((int)(by.getID() * 37 + 11), AbilityFx.TagGlyphIndex(Code.Realm.Prototype.PrototypeTag.Frost), -1, 0);
-                if (frames != null && frames.Length > 0)
+                // v0.48.6：水面封冻改用冰莲精细图元（冰系专属，替代旧冲击双环）
+                Sprite art = CombatFxArt.DetailedIceLotus;
+                if (art != null)
                 {
-                    float frameW = frames[0].rect.width;
-                    if (frameW <= 0f) frameW = 128f;
-                    var p = CombatFxCore.Spawn(frames, pos + new Vector2(0f, 0.02f), 1f / frameW, 3.0f, FxLayer.Behind, 8);
+                    var p = CombatFxCore.Spawn(art, pos + new Vector2(0f, 0.02f),
+                        1f / Mathf.Max(1f, art.rect.width), 3.0f, FxLayer.Behind, 8);
                     if (p != null)
                     {
-                        p.Loop = true;   // 冰霜形态循环涌动 = 冻结面持续发光
-                        float s = 2.0f * AbilityFx.UnitScale(by);
-                        p.Sized(s, s * 0.45f);
+                        p.Loop = true;   // 常驻到寿命结束 = 冻结面持续发光
+                        float s = 1.7f * AbilityFx.UnitScale(by);
+                        p.Sized(s, s * 0.62f);
+                        p.Spin = 6f;
                         p.Color(new Color(0.62f, 0.85f, 1f, 0.6f), new Color(0.62f, 0.85f, 1f, 0f));
                     }
                 }
@@ -111,67 +110,82 @@ namespace Code.Combat.Fx
             return tag == PrototypeTag.Burn || tag == PrototypeTag.Plasma || tag == PrototypeTag.Berserk;
         }
 
-        /// <summary>标签 → 贴地持续域素材（意象与大众认知对应；不铺=该标签无地面域，不硬凑）</summary>
-        /// <summary>贴地形态映射（v0.21.9 全程序化：不再用素材图）。
-        /// 返回 (主形态索引, 副形态索引(-1=无), 标签基准色, 是否自转)。形态复用
-        /// AbilityFx.TagGlyphIndex 的 26 形态库，与命中爆同源——地图融合层与命中特效同视觉语言。</summary>
-        private static (int, int, Color, bool) GroundFxFor(PrototypeTag main, PrototypeTag sub, PrototypeDef def = null)
+        /// <summary>贴地域映射（v0.48.6 全精细图元）：返回 (主标签, 副标签, 超能色, 是否自转)。
+        /// 元素图元由 FxGlyphMap 显式给出，与命中爆/光环同源；副标签不同则叠加一层。</summary>
+        private static (PrototypeTag, PrototypeTag, Color, bool) GroundFxFor(PrototypeTag main, PrototypeTag sub, PrototypeDef def = null)
         {
-            bool spin = false;
-            int m = AbilityFx.TagGlyphIndex(main);
-            // 旋涡类（引力/念力/磁/声/振动/幻象）：Moon 环状旋涡意象 + 贴地自转
-            if (main == PrototypeTag.Gravity || main == PrototypeTag.Telekinesis
+            // 旋涡/领域类贴地自转（引力/念力/磁/声/振动/幻象 + 召唤/分身）
+            bool spin = main == PrototypeTag.Gravity || main == PrototypeTag.Telekinesis
                 || main == PrototypeTag.Magnetism || main == PrototypeTag.Sound
-                || main == PrototypeTag.Vibration || main == PrototypeTag.Illusion)
-            {
-                m = 15;   // GlyphMoonAt（环状旋涡）
-                spin = true;
-            }
-            // 领域类（召唤/分身）：v0.21.42 禁用火环意象（不再调用火焰特效图），
-            // 改月亮法阵环（seed 区分，贴地铺展成发光领域）
-            if (main == PrototypeTag.Summon || main == PrototypeTag.Clone)
-                m = 15;    // GlyphMoonAt（领域=法阵发光环）
-            int s2 = -1;
-            if (sub != main)
-            {
-                int sm = AbilityFx.TagGlyphIndex(sub);
-                if (sm != m) s2 = sm;
-            }
+                || main == PrototypeTag.Vibration || main == PrototypeTag.Illusion
+                || main == PrototypeTag.Summon || main == PrototypeTag.Clone;
             // 超能级：def 存在时用超能专属派生色（标签基准±哈希偏色），否则回落标签基准色
             Color tint = def != null ? AbilityFx.DeriveTint(def) : AbilityFx.TagBaseColor(main);
-            return (m, s2, tint, spin);
+            return (main, sub, tint, spin);
         }
 
-        private static void SpawnGround((int, int, Color, bool) fx, Vector2 pos, Actor by, int tier, PrototypeDef def = null)
+        private static void SpawnGround((PrototypeTag, PrototypeTag, Color, bool) fx, Vector2 pos, Actor by, int tier, PrototypeDef def = null)
         {
-            int mainIdx = fx.Item1, subIdx = fx.Item2;
             Color tint = fx.Item3;
             bool spin = fx.Item4;
             // 超能级帧节奏：seed=超能 id 哈希（同标签不同超能贴地域生长/爆散方向各异）
             int seed = (def != null && !string.IsNullOrEmpty(def.Id)) ? AbilityFx.StableSeed(def.Id) : (by != null ? (int)(by.getID() * 31 + 17) : 0);
-            var frames = CombatFxArt.MakePrototypeFrames(seed, mainIdx, subIdx, Mathf.Max(0, tier));
-            if (frames == null || frames.Length == 0) return;
-            float frameW = frames[0].rect.width;
-            if (frameW <= 0f) frameW = 128f;
-            float px = 1f / frameW;
 
             // 贴地（地面类特效贴地铺展；领域级平铺不悬空）
             float scale = AbilityFx.UnitScale(by);
             Vector2 center = pos + new Vector2(0f, 0.02f * scale);
-            // 持续时长：1.5s（贴地持续燃烧/蔓延的观感；帧动画循环播）
-            float lifeSec = 1.5f;
-            var p = CombatFxCore.Spawn(frames, center, px, lifeSec, FxLayer.Behind, 8);
-            if (p == null) return;
-            p.Loop = true;   // v0.21.9 循环播形态演化帧 = 持续生长-消散的贴地域（不再静态贴图）
-            // 地面域：横向铺展（宽 1.6× 期望尺寸，高压到 0.56×——贴地不遮单位；
-            // v0.21.14 微放大 0.45→0.56、提亮 0.55→0.68，让"地图被超能染上颜色"更明显）
-            float s = 0.56f * 1.6f * scale;
-            p.Sized(s, s * 0.45f);
-            // 半透明贴地淡出（不挡地图；领域级再降透明度），着色跟随标签基准色
-            bool domain = s > 1.2f;
-            p.Color(new Color(tint.r, tint.g, tint.b, domain ? 0.5f : 0.68f),
-                    new Color(tint.r, tint.g, tint.b, 0f));
-            // 领域/旋涡类轻微自转（贴地转；火/冰/毒平铺类不自转——帧动画本身是生长-消散循环）
-            if (spin) p.Spin = 30f;
-        }    }
+            const float lifeSec = 1.5f;
+
+            // v0.48.6：贴地域以单位自身元素为准（与命中/光环同源），无元素才回退主标签
+            string mainEl = ElementTraceFx.PrimaryElement(by);
+            Sprite art = mainEl != null ? ElementFxArt.Glyph(mainEl) : FxGlyphMap.Detailed(fx.Item1);
+            if (art != null)
+            {
+                var p = CombatFxCore.Spawn(art, center,
+                    1f / Mathf.Max(1f, art.rect.width), lifeSec, FxLayer.Behind, 8);
+                if (p == null) return;
+                p.Loop = true;   // 常驻到寿命结束 = 持续灼烧/蔓延的贴地域
+                float s = 0.95f * scale;
+                p.Sized(s, s * 0.62f);
+                bool domain = s > 1.2f;
+                p.Color(new Color(tint.r, tint.g, tint.b, domain ? 0.5f : 0.68f),
+                        new Color(tint.r, tint.g, tint.b, 0f));
+                if (spin) p.Spin = 30f;
+                // 副标签元素叠加（更小更淡、反向旋转，主/副形态同屏）
+                string subEl = FxGlyphMap.Element(fx.Item2);
+                if (!string.IsNullOrEmpty(subEl) && subEl != mainEl)
+                {
+                    Sprite subArt = ElementFxArt.Glyph(subEl);
+                    if (subArt != null)
+                    {
+                        var q = CombatFxCore.Spawn(subArt, center,
+                            1f / Mathf.Max(1f, subArt.rect.width), lifeSec, FxLayer.Behind, 9);
+                        if (q != null)
+                        {
+                            q.Loop = true;
+                            float ss = s * 0.58f;
+                            q.Sized(ss, ss * 0.62f);
+                            q.Color(new Color(tint.r, tint.g, tint.b, 0.38f),
+                                    new Color(tint.r, tint.g, tint.b, 0f));
+                            q.Spin = spin ? -24f : 14f;
+                        }
+                    }
+                }
+                return;
+            }
+
+            // 无精细图元的标签：回退组合帧（显式形态表）
+            var frames = CombatFxArt.MakePrototypeFrames(seed, FxGlyphMap.Shape(fx.Item1), null, Mathf.Max(0, tier));
+            if (frames == null || frames.Length == 0) return;
+            float px = 1f / Mathf.Max(1f, frames[0].rect.width);
+            var legacy = CombatFxCore.Spawn(frames, center, px, lifeSec, FxLayer.Behind, 8);
+            if (legacy == null) return;
+            legacy.Loop = true;
+            float ls = 0.56f * 1.6f * scale;
+            legacy.Sized(ls, ls * 0.45f);
+            legacy.Color(new Color(tint.r, tint.g, tint.b, ls > 1.2f ? 0.5f : 0.68f),
+                         new Color(tint.r, tint.g, tint.b, 0f));
+            if (spin) legacy.Spin = 30f;
+        }
+    }
 }

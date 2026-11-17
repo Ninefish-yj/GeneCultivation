@@ -82,50 +82,66 @@ namespace Code.Combat.Fx
             return 1f;
         }
 
-        /// <summary>v0.27.59 漫画小爆星（命中/爆点通用）：白核硬边 + 8 根细短芒，
-        /// 替代原纯软圆 SoftDot，命中反馈带漫画爆裂感（21×21 小尺寸）。</summary>
+        /// <summary>v0.48.4 漫画小爆星（命中/爆点通用）：小亮核 + 8 根长短交错的锥形芒
+        /// （根部宽、尖端收针）。原 0.42R 大白核在 64px 下会变成"太阳/齿轮"，已按爆星重绘。</summary>
         private static float MiniBurstAt(int x, int y, int w, int h)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
             float dx = x - cx, dy = y - cy;
             float dist = Mathf.Sqrt(dx * dx + dy * dy);
             float R = (w - 1) * 0.5f;
-            float a = 0f;
-            if (dist < R * 0.42f) return 1f;                            // 白核硬边
-            if (dist > R * 0.95f) return 0f;
+            if (dist > R) return 0f;
+            // 亮核：0.18R 内实白，0.18~0.28R 柔和收边
+            float a = Mathf.Clamp01((R * 0.28f - dist) / (R * 0.10f));
+            // 8 根锥形芒（长短交错）：根部宽、尖端收针
             float ang = Mathf.Atan2(dy, dx);
-            const int n = 8;
-            for (int i = 0; i < n; i++)
+            float rs = R * 0.12f;
+            for (int i = 0; i < 8; i++)
             {
-                float a0 = i * Mathf.PI * 2f / n;
-                float da = Mathf.Abs(AngDelta(ang, a0));
-                float halfW = 0.055f;
+                float re = (i & 1) == 0 ? R * 0.95f : R * 0.70f;
+                if (dist < rs || dist > re) continue;
+                float t = (dist - rs) / Mathf.Max(0.001f, re - rs);
+                float halfW = 0.16f * (1f - 0.80f * t);
+                float da = Mathf.Abs(AngDelta(ang, i * Mathf.PI * 0.25f));
                 if (da > halfW) continue;
-                a = Mathf.Max(a, (1f - da / halfW) * 0.9f);
+                a = Mathf.Max(a, (1f - da / halfW) * (1f - t) * 0.95f);
             }
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>v0.27.59 漫画四角闪光（Glint 替换）：十字长芒更细更尖 + 中心硬核，
-        /// 替代原 Cross 短十字，爆点/高光瞬间带漫画星闪感。</summary>
+        /// <summary>v0.48.4 星闪：四根主轴尖芒（根部宽、尖端收针）+ 四根 45° 短芒 + 亮核柔晕。
+        /// 替换原 9×9 的粗糙十字（4 像素线在放大后就是一个"叉"），48×48 下才是正常的动漫星闪。</summary>
         private static float MangaGlintAt(int x, int y, int w, int h)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
             float dx = x - cx, dy = y - cy;
             float dist = Mathf.Sqrt(dx * dx + dy * dy);
             float R = (w - 1) * 0.5f;
-            float a = 0f;
-            if (dist < R * 0.28f) return 1f;
-            if (dist > R * 0.96f) return 0f;
+            if (dist > R) return 0f;
             float ang = Mathf.Atan2(dy, dx);
+            float a = 0f;
+            // 四根主轴长芒：根部宽、尖端收针（带柔和的径向衰减）
             for (int i = 0; i < 4; i++)
             {
-                float a0 = i * Mathf.PI / 2f + Mathf.PI / 4f;   // 45° 斜向十字（星闪感）
+                float a0 = i * Mathf.PI * 0.5f;
                 float da = Mathf.Abs(AngDelta(ang, a0));
-                float halfW = 0.045f;
-                if (da > halfW) continue;
-                a = Mathf.Max(a, (1f - da / halfW) * (1f - dist / R));
+                float taper = 0.075f * (0.30f + 0.70f * (1f - dist / R));
+                if (taper <= 1e-4f || da > taper) continue;
+                float radial = Mathf.SmoothStep(0f, 1f, 1f - dist / R);
+                a = Mathf.Max(a, (1f - da / taper) * radial);
             }
+            // 四根 45° 短芒（增加层次，不抢主轴）
+            for (int i = 0; i < 4; i++)
+            {
+                float a0 = (i + 0.5f) * Mathf.PI * 0.5f;
+                float da = Mathf.Abs(AngDelta(ang, a0));
+                float taper = 0.055f * (0.25f + 0.75f * (1f - dist / (R * 0.58f)));
+                if (taper <= 1e-4f || da > taper) continue;
+                a = Mathf.Max(a, (1f - da / taper) * 0.55f);
+            }
+            // 亮核 + 柔光晕
+            a = Mathf.Max(a, Mathf.Clamp01(1f - dist / (R * 0.14f)));
+            a = Mathf.Max(a, 0.22f * Mathf.Clamp01(1f - dist / (R * 0.50f)));
             return Mathf.Clamp01(a);
         }
 
@@ -289,15 +305,6 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>十字闪光：细十字。</summary>
-        private static float Cross(int x, int y, int w, int h)
-        {
-            float dx = Mathf.Abs(x - (w - 1) * 0.5f);
-            float dy = Mathf.Abs(y - (h - 1) * 0.5f);
-            if (dx <= 0.8f || dy <= 0.8f) return 1f;
-            return 0f;
-        }
-
         // ---------------------------------------------------------- 战斗动作图元（v0.18.70）--
 
         /// <summary>确定性线性 hash（[0,1)）。</summary>
@@ -329,13 +336,15 @@ namespace Code.Combat.Fx
             float dist = Mathf.Sqrt(dx * dx + dy * dy);
             float r = (w - 1) * 0.5f * 0.78f;
             float lo = r * 0.42f, hi = r * 0.72f;
-            if (dist < lo - 1f || dist > hi) return 0f;
+            // v0.48.4：线条宽度按分辨率等比放大（设计稿 33px），提分辨率后世界线宽不变
+            float s = (w - 1) / 32f;
+            if (dist < lo - s || dist > hi) return 0f;
             float a = Mathf.Atan2(dy, dx);
             if (a < -0.55f || a > 0.55f) return 0f;   // 弧段朝右，旋转/翻转由粒子控制
             // 亮芯（内半）+ 外晕（外半，漫画双层弧）
             float alpha = 1f;
-            if (dist < lo) alpha = dist - (lo - 1f);
-            if (dist > hi - 1f) alpha = hi - dist;
+            if (dist < lo) alpha = (dist - (lo - s)) / s;
+            if (dist > hi - s) alpha = (hi - dist) / s;
             float arcMid = r * 0.57f;
             float coreB = Mathf.Clamp01(1f - Mathf.Abs(dist - arcMid) / (r * 0.10f));
             alpha = alpha * (0.45f + 0.55f * coreB);
@@ -347,7 +356,7 @@ namespace Code.Combat.Fx
             {
                 float sx = cx + r * 0.62f + i * r * 0.06f;
                 float sy = cy + r * 0.40f - i * r * 0.12f;
-                ret = Mathf.Max(ret, SegGlow(x, y, sx, sy, sx + r * 0.18f + i * r * 0.05f, sy, 1.3f) * 0.6f);
+                ret = Mathf.Max(ret, SegGlow(x, y, sx, sy, sx + r * 0.18f + i * r * 0.05f, sy, 1.3f * s) * 0.6f);
             }
             return Mathf.Clamp01(ret);
         }
@@ -366,11 +375,13 @@ namespace Code.Combat.Fx
         private static float ZapAt(int x, int y, int w, int h)
         {
             float cy = (h - 1) * 0.5f;
+            // v0.48.4：线宽按分辨率等比放大（设计稿 13px 高），避免提分辨率后细成一条看不见的线
+            float s = (h - 1) / 12f;
             float x0 = 0f, y0 = cy;
-            float amp = (h - 1) * 0.5f - 1.5f;
+            float amp = (h - 1) * 0.5f - 1.5f * s;
             float seg = (w - 1) / 4f;
-            float min = 10f;
-            float coreMin = 10f;
+            float min = 10f * s;
+            float coreMin = 10f * s;
             for (int i = 1; i <= 4; i++)
             {
                 float nx = seg * i;
@@ -389,10 +400,10 @@ namespace Code.Combat.Fx
                 }
                 x0 = nx; y0 = ny;
             }
-            if (min > 3f) return 0f;
+            if (min > 3f * s) return 0f;
             // 亮芯 + 外晕双层
-            float glow = Mathf.Clamp01(1f - min / 3f);
-            float coreA = coreMin <= 1.6f ? 1f : Mathf.Clamp01(1.6f - (coreMin - 1.6f) * 0.4f);
+            float glow = Mathf.Clamp01(1f - min / (3f * s));
+            float coreA = coreMin <= 1.6f * s ? 1f : Mathf.Clamp01(1.6f - (coreMin - 1.6f * s) * 0.4f / s);
             return Mathf.Clamp01(glow * 0.35f + coreA * 0.8f);
         }
 

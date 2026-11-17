@@ -159,6 +159,8 @@ namespace Code.Combat.Fx
         private static readonly Stack<CombatFxParticle> _free = new Stack<CombatFxParticle>();
         private static Transform _root;
         private static Material _normal;
+        /// <summary>v0.48.4：叠加混合材质（顶层/电影层），让白核真正发光而不是糊成白块。</summary>
+        private static Material _additive;
         private static int _layerGround, _layerUnits, _layerTop;
         private static bool _groundFallback;   // v0.28.70：EffectsBack 层不存在时降级到 Objects
 
@@ -220,6 +222,9 @@ namespace Code.Combat.Fx
             _root = root.transform;
             Shader sprite = Shader.Find("Sprites/Default");
             _normal = sprite != null ? new Material(sprite) : null;
+            Shader additive = Shader.Find("Particles/Additive");
+            if (additive == null) additive = Shader.Find("Legacy Shaders/Particles/Additive");
+            _additive = additive != null ? new Material(additive) : null;
             // v0.28.70：先取 Objects，再取特效层；EffectsBack 不存在时降级到 Objects(-40)，避免落到默认层（在地形之下 → 看不见）
             // v0.30.1：以"世界地图渲染层"为基准——地形就在这一层，用超高 order 才能压在地形之上
             int worldLayer = -1;
@@ -284,16 +289,33 @@ namespace Code.Combat.Fx
         }
 
         private static CombatFxParticle Take(Sprite[] frames, Vector2 pos, float px, float life, FxLayer layer, int order)
+            => TakeCore(frames, null, pos, px, life, layer, order);
+
+        private static CombatFxParticle Take(Sprite sprite, Vector2 pos, float px, float life, FxLayer layer, int order)
+            => TakeCore(null, sprite, pos, px, life, layer, order);
+
+        /// <summary>v0.48.4：两个 Spawn 重载合并为唯一实现——池化、默认参数复位、层级排序、材质、宽高比。</summary>
+        private static CombatFxParticle TakeCore(Sprite[] frames, Sprite sprite,
+            Vector2 pos, float px, float life, FxLayer layer, int order)
         {
             EnsureInit();
             if (_live.Count >= EffectiveMaxLive) return null;
             // v0.45.2 高倍速适配：>50倍速下，粒子生成概率降低90%，避免疯狂生成卡死
             if (Code.Core.AnnualTickManager.IsHighSpeed && UnityEngine.Random.value > 0.1f) return null;
             CombatFxParticle p = _free.Count > 0 ? _free.Pop() : Create();
-            p.Frames = frames;
-            // v0.21.6.2 帧动画修复（"素材特效全是贴图"根因）：多帧素材此前 Fps=0 永不切帧，
-            // 永远停第一帧=静态贴图。现多帧素材自动按 15fps 播放（单帧图元保持 0 不变）。
-            p.Fps = (frames != null && frames.Length > 1) ? 15f : 0f;
+            if (sprite != null)
+            {
+                // 单帧图元无动画（多帧走 frames 分支自动 15fps）
+                p.One[0] = sprite;
+                p.Frames = p.One;
+                p.Fps = 0f;
+            }
+            else
+            {
+                p.Frames = frames;
+                // v0.21.6.2 帧动画修复：多帧素材自动按 15fps 播放（单帧图元保持 0 不变）。
+                p.Fps = (frames != null && frames.Length > 1) ? 15f : 0f;
+            }
             p.Loop = false;
             p.Pos = pos;
             p.Z = 0f;
@@ -315,18 +337,22 @@ namespace Code.Combat.Fx
             // v0.29.0：安装了 Worldfall（3D）时，屏幕层特效会糊住 3D 画面 → 直接降级为世界层
             if (layer == FxLayer.Cine && Code.Compat.WorldfallCompat.SkipScreenFx) layer = FxLayer.Over;
             // v0.29.5：亮度预算——同屏粒子过多时按概率丢弃新增（降低光污染，不牺牲关键演出）
-            // v0.47.0 修复池泄漏：原来这里直接 return null，已经 Pop 出来的粒子既不回池也不销毁，
-            // 高频命中下 _free 被抽干 → 每次拒绝都 new GameObject+SpriteRenderer（只增不减，越打越卡）。
+            // v0.47.0 修复池泄漏：拒绝时把已 Pop 的粒子还池，避免 _free 被抽干后无限 new。
             if (_live.Count > BrightnessBudget && UnityEngine.Random.value > 0.45f) { _free.Push(p); return null; }
             p.Cine = layer == FxLayer.Cine;
             p.MaxTiles = layer == FxLayer.Ground ? 12f : (layer == FxLayer.Cine ? 80f : (layer == FxLayer.Behind ? 16f : 20f));
             p.Px = px;
             p.Alive = true;
             // v0.18.72：素材宽高比（取首帧像素 rect，无需 bounds 开销）
-            p.Aspect = (frames != null && frames.Length > 0 && frames[0] != null)
-                ? frames[0].rect.height / Mathf.Max(0.0001f, frames[0].rect.width) : 1f;
+            Sprite first = sprite != null ? sprite
+                : (frames != null && frames.Length > 0 ? frames[0] : null);
+            p.Aspect = first != null
+                ? first.rect.height / Mathf.Max(0.0001f, first.rect.width) : 1f;
             p.YRatio = p.Aspect;
-            if (_normal != null) p.R.sharedMaterial = _normal;
+            // v0.48.4：顶层/电影层用叠加混合（白核发光）；无叠加着色器时回退普通混合
+            Material mat = (layer == FxLayer.Top || layer == FxLayer.Cine) ? _additive : _normal;
+            if (mat == null) mat = _normal;
+            if (mat != null) p.R.sharedMaterial = mat;
             switch (layer)
             {
                 case FxLayer.Ground:
@@ -351,83 +377,9 @@ namespace Code.Combat.Fx
                     p.R.sortingOrder = 30000 + order;
                     break;
             }
-            if (p.Frames != null && p.Frames.Length > 0) p.R.sprite = p.Frames[0];
+            p.R.sprite = first;
             p.R.color = Color.white;
             p.R.enabled = false; // 首次 Update 到位后再显示
-            p.Go.SetActive(true);
-            _live.Add(p);
-            return p;
-        }
-
-        private static CombatFxParticle Take(Sprite sprite, Vector2 pos, float px, float life, FxLayer layer, int order)
-        {
-            // v0.47.0：先判上限再取池对象，避免"取了又还"的无意义抖动
-            EnsureInit();
-            if (_live.Count >= EffectiveMaxLive) return null;
-            CombatFxParticle p = _free.Count > 0 ? _free.Pop() : Create();
-            p.One[0] = sprite;
-            p.Frames = p.One;
-            p.Fps = 0f;   // 单帧图元无动画（多帧走上方 frames 版本自动 15fps）
-            p.Loop = false;
-            p.Pos = pos;
-            p.Z = 0f;
-            p.Vel = Vector2.zero;
-            p.VZ = 0f;
-            p.Gravity = 0f;
-            p.Drag = 0f;
-            p.Bounce = -1f;
-            p.Bounces = 0;
-            p.Age = 0f;
-            p.Life = life;
-            p.Delay = 0f;
-            p.Grad = null;
-            p.Size0 = p.Size1 = 1f;
-            p.Rot = 0f;
-            p.Spin = 0f;
-            p.FaceVel = false;
-            p.Snap = false;
-            // v0.29.0：安装了 Worldfall（3D）时，屏幕层特效会糊住 3D 画面 → 直接降级为世界层
-            if (layer == FxLayer.Cine && Code.Compat.WorldfallCompat.SkipScreenFx) layer = FxLayer.Over;
-            // v0.29.5：亮度预算——同屏粒子过多时按概率丢弃新增（降低光污染，不牺牲关键演出）
-            // v0.47.0 修复池泄漏：原来这里直接 return null，已经 Pop 出来的粒子既不回池也不销毁，
-            // 高频命中下 _free 被抽干 → 每次拒绝都 new GameObject+SpriteRenderer（只增不减，越打越卡）。
-            if (_live.Count > BrightnessBudget && UnityEngine.Random.value > 0.45f) { _free.Push(p); return null; }
-            p.Cine = layer == FxLayer.Cine;
-            p.MaxTiles = layer == FxLayer.Ground ? 12f : (layer == FxLayer.Cine ? 80f : (layer == FxLayer.Behind ? 16f : 20f));
-            p.Px = px;
-            p.Alive = true;
-            // v0.18.72：素材宽高比（取 sprite 像素 rect，无需 bounds 开销）
-            p.Aspect = (sprite != null)
-                ? sprite.rect.height / Mathf.Max(0.0001f, sprite.rect.width) : 1f;
-            p.YRatio = p.Aspect;
-            if (_normal != null) p.R.sharedMaterial = _normal;
-            switch (layer)
-            {
-                case FxLayer.Ground:
-                    p.R.sortingLayerID = _layerGround;
-                    // v0.29.9：降级层用 +8（地形按 Y 排的 order 通常远大于 -40，会把法阵盖住）
-                    p.R.sortingOrder = 30000 + order;   // 压在世界地图之上（地形同层）
-                    break;
-                case FxLayer.Behind:
-                    p.R.sortingLayerID = _layerUnits;
-                    p.R.sortingOrder = -20 + order;
-                    break;
-                case FxLayer.Over:
-                    p.R.sortingLayerID = _layerUnits;
-                    p.R.sortingOrder = 20 + order;
-                    break;
-                case FxLayer.Top:
-                    p.R.sortingLayerID = _layerTop;
-                    p.R.sortingOrder = 30010 + order;
-                    break;
-                default:
-                    p.R.sortingLayerID = _layerTop;
-                    p.R.sortingOrder = 30000 + order;
-                    break;
-            }
-            p.R.sprite = sprite;
-            p.R.color = Color.white;
-            p.R.enabled = false;
             p.Go.SetActive(true);
             _live.Add(p);
             return p;
@@ -539,16 +491,22 @@ namespace Code.Combat.Fx
                         p.R.color = Color.Lerp(p.Grad[i0], p.Grad[i1], t - i0);
                     }
                 }
-                // 尺寸（Px 语义=每像素世界单位；精灵 PPU 固定 100 → 缩放 = px*100）
+                // 尺寸（Px 语义=每像素世界单位；精灵 PPU 已按 DesignPpu 补偿 → 缩放 = px*100）
                 // v0.18.72：Y 按目标高宽比缩放——默认 YRatio=Aspect（=素材原始比，行为不变）；
                 // 护盾等竖素材可单独压扁（96x128 护盾原高=1.33×宽会显大，YRatio=0.75 → 高≈0.32）
                 float size = Mathf.Lerp(p.Size0, p.Size1, k);
                 float sx = p.Px * 100f * size;
                 // v0.28.60：单个粒子世界直径上限（默认 5 格）——防止任何图元因 px 误设被放大成整屏贴图
-                float texW = 100f;
-                if (p.Frames != null && p.Frames.Length > 0 && p.Frames[0] != null) texW = Mathf.Max(1f, p.Frames[0].rect.width);
+                float texW = 100f, ppu = 100f;
+                if (p.Frames != null && p.Frames.Length > 0 && p.Frames[0] != null)
+                {
+                    texW = Mathf.Max(1f, p.Frames[0].rect.width);
+                    ppu = Mathf.Max(1f, p.Frames[0].pixelsPerUnit);
+                }
                 float cap = p.MaxTiles > 0f ? p.MaxTiles : MaxWorldTiles;
-                float maxSx = (cap * 100f) / texW;
+                // v0.48.5：世界上限换算不能假设 PPU=100（高分辨率图元已按 DesignPpu 提升 PPU，
+                // 旧公式会把上限压到 1/3，导致大号演出被悄悄缩小）
+                float maxSx = (cap * ppu) / texW;
                 if (sx > maxSx) sx = maxSx;
                 p.Tr.localScale = new Vector3(sx, sx * (p.YRatio / Mathf.Max(0.0001f, p.Aspect)), 1f);
                 if (p.FaceVel && p.Vel.sqrMagnitude > 0.0001f)
@@ -573,6 +531,18 @@ namespace Code.Combat.Fx
             p.Grad = null;
             p.FollowActor = null;
             _free.Push(p);
+        }
+
+        /// <summary>v0.48.5：帧序列是否仍被存活粒子引用（供图元帧缓存安全回收纹理）。</summary>
+        internal static bool IsFramesLive(Sprite[] frames)
+        {
+            if (frames == null) return false;
+            for (int i = 0; i < _live.Count; i++)
+            {
+                CombatFxParticle p = _live[i];
+                if (p != null && p.Alive && ReferenceEquals(p.Frames, frames)) return true;
+            }
+            return false;
         }
 
         /// <summary>世界销毁/存档切换时清空全部演出。</summary>

@@ -1,11 +1,10 @@
 // ============================================================
-// 战斗表现层·程序化精灵工厂（v0.18.47）
-// 运行时用 Texture2D 生成像素美术（FilterMode.Point 保持锐利），
-// 零素材文件依赖：星形/火花/碎石/尘土/圆环/冲击波/闪光/光斑。
-// 全部白色生成，颜色由粒子的 Grad 渐变控制；alpha 由图元函数给出。
+// 战斗表现层·程序化精灵工厂（v0.48.5）
+// 运行时用 Texture2D 生成像素美术，零素材文件依赖。
+// 统一由 BuildSprite 生成（带明暗/描边，Bilinear），
+// 颜色由粒子的 Grad 渐变控制；alpha 由图元函数给出。
 // ============================================================
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Code.Combat.Fx
@@ -24,9 +23,9 @@ namespace Code.Combat.Fx
         internal static Sprite[] Rings;
         /// <summary>粗冲击波环（小/中/大）。</summary>
         internal static Sprite[] Shocks;
-        /// <summary>十字闪光。</summary>
+        /// <summary>四芒星闪（48px，原 9px 十字已重绘）。</summary>
         internal static Sprite Glint;
-        /// <summary>中心光斑（径向渐隐）。</summary>
+        /// <summary>漫画小爆星（64px，小亮核 + 8 根长短交错的锥形芒）。</summary>
         internal static Sprite Burst;
         /// <summary>纯白 1×1（暗幕/遮罩用）。</summary>
         internal static Sprite White;
@@ -74,29 +73,9 @@ namespace Code.Combat.Fx
         internal static Sprite GlyphFlame;        // 火苗（焰尖摆动）
         internal static Sprite GlyphIceCrystal;   // 六角冰晶
         internal static Sprite GlyphBolt;         // Z 闪电
-        internal static Sprite GlyphWindEdge;     // 三斜刃（风刃）
-        internal static Sprite GlyphWave;         // 波纹+水滴
-        internal static Sprite GlyphRock;         // 菱形岩
-        internal static Sprite GlyphMetalEdge;    // 冷刃弧
-        internal static Sprite GlyphHolyRay;      // 光芒星
         internal static Sprite GlyphShadowArc;    // 暗弧+瞳
         internal static Sprite GlyphBloodDrop;    // 血滴
-        internal static Sprite GlyphBoneScythe;   // 骨镰
-        internal static Sprite GlyphHeart;        // 心
-        internal static Sprite GlyphEye;          // 眼瞳
-        internal static Sprite GlyphClaw;         // 爪印
-        internal static Sprite GlyphHourglass;    // 沙漏（时缓）
-        internal static Sprite GlyphMoon;         // 月牙（睡眠）
-        internal static Sprite GlyphToxic;        // 毒滴+气泡
         internal static Sprite GlyphVapor;        // 雾团（毒/衰老）
-        internal static Sprite GlyphChain;        // 链环（束缚/连锁）
-        internal static Sprite GlyphWing;         // 光翼（召唤/圣光）
-        internal static Sprite GlyphStar;         // 星芒（暴击/强化）
-        internal static Sprite GlyphSigil;        // 符环（念力/领域）
-        internal static Sprite GlyphRipple;       // 冲击双环（击退/溅射）
-        internal static Sprite GlyphShield;       // 盾形（护盾/反射）
-        internal static Sprite GlyphVine;         // 藤蔓（束缚/自然）
-        internal static Sprite GlyphPrism;        // 结晶（石化/土）
 
         // ---- v0.19.19 程序化神形显现（替代原版 unit_anim boss 待机动画素材）----
         /// <summary>神形显现（v0.19.19 程序化，替代原版 unit_anim 素材，81×81 帧沿用宽归一化）。</summary>
@@ -109,8 +88,6 @@ namespace Code.Combat.Fx
         // ---- v0.27.59 漫画动漫特效图元库（日漫式爆发/速度线/冲击/烟云/闪电/斩击/网点）----
         /// <summary>速度线（2 档：8 根稀疏 / 16 根密集，冲刺/爆发背景放射线）。</summary>
         internal static Sprite[] MangaSpeedLines;
-        /// <summary>集中线（焦点放射细线簇，震惊/领域/天威降临背景）。</summary>
-        internal static Sprite MangaFocusLines;
         /// <summary>爆裂星芒（白核 + 细长锯齿长芒，爆炸/暴击/大招核心）。</summary>
         internal static Sprite MangaBurstStar;
         /// <summary>漫画冲击环（粗环 + 环外放射短线簇，震荡波/威压）。</summary>
@@ -139,6 +116,12 @@ namespace Code.Combat.Fx
         internal static Sprite AdvancedBloodSplash;
         /// <summary>卷曲黑雾（波浪边缘 + 由外向内的浓度梯度）。</summary>
         internal static Sprite AdvancedDarkMist;
+
+        // ---- 同名族选择策略（避免调用方凭感觉挑，长期风格漂移）----
+        // 火：命中瞬时 HitFlame；持续/场域 GlyphFlame；大场面 AdvancedFlame；漫画特写 MangaFlame。
+        // 雷：命中 HitBolt；连锁/天劫 ToonBolt；多分叉大招 AdvancedLightning。
+        // 斩击：通用 Slash；带尾迹特写 MangaSlash；金属交叉 HitMetalEdge。
+        // 环：命中细环 Rings；冲击波 Shocks；漫画冲击 MangaImpactRing；领域 RuneRing。
 
         // ---- v0.39.33 战斗命中专用图元（线描为主，比 Glyph 更大更粗；火焰保形+亮芯）----
         /// <summary>战斗火焰（实心火苗 + 中轴亮线）。</summary>
@@ -196,73 +179,66 @@ namespace Code.Combat.Fx
         internal static Sprite BodyGlow;   // v0.28.40：单位身体边缘泛光（仿高级武器泛光，自绘）
         internal static Sprite CustomCircle;
 
+        // ---- v0.48.5 精细图元库（128px，主体+纹样+高光+碎屑多层构造；命名统一 Detailed*）----
+        // 元素（12）
+        internal static Sprite DetailedFireVortex;      // 火焰漩涡
+        internal static Sprite DetailedIceLotus;        // 冰莲
+        internal static Sprite DetailedStormCloud;      // 雷暴云
+        internal static Sprite DetailedWaterSpout;      // 水龙卷
+        internal static Sprite DetailedWindCyclone;     // 风旋
+        internal static Sprite DetailedRockSpikes;      // 岩刺群
+        internal static Sprite DetailedMetalLotus;      // 金莲
+        internal static Sprite DetailedWorldTree;       // 世界树
+        internal static Sprite DetailedHolyWheel;       // 圣光轮
+        internal static Sprite DetailedAbyssRift;       // 深渊裂隙
+        internal static Sprite DetailedVoidDistortion;  // 空间扭曲
+        internal static Sprite DetailedSoulLantern;     // 魂灯
+        // 兵器/动作（8）
+        internal static Sprite DetailedSpearThrust;     // 枪刺
+        internal static Sprite DetailedBowDraw;         // 弓张
+        internal static Sprite DetailedHammerSmash;     // 锤击
+        internal static Sprite DetailedDaggerCombo;     // 匕首连击
+        internal static Sprite DetailedWhipLash;        // 鞭击
+        internal static Sprite DetailedChainHook;       // 锁链钩
+        internal static Sprite DetailedShieldBash;      // 盾击
+        internal static Sprite DetailedSwordRain;       // 剑雨
+        // 领域/状态/冲击（11）
+        internal static Sprite DetailedRuneMandal;      // 符文曼陀罗
+        internal static Sprite DetailedSealArray;       // 封印阵
+        internal static Sprite DetailedHealingBloom;    // 治疗花
+        internal static Sprite DetailedPoisonBloom;     // 毒花
+        internal static Sprite DetailedTimeHourglass;   // 时间沙漏
+        internal static Sprite DetailedSoulChain;       // 灵魂锁链
+        internal static Sprite DetailedBloodMoon;       // 血月
+        internal static Sprite DetailedStarChart;       // 星图
+        internal static Sprite DetailedGlassShatter;    // 玻璃碎裂
+        internal static Sprite DetailedCompositeShockRings; // 复合冲击环
+        internal static Sprite DetailedDebrisCone;      // 碎屑锥
+
         // v0.45.23：预生成的裂纹路径线段（裂纹风格：随机游走+弹坑+三层效果）
         private static float[] _crackSegs; // [x1,y1,x2,y2,...] 线段数组
         private static float[] _crackSegW; // 每条线段的线宽（渐变：近中心粗，远中心细）
         private static Vector2[] _crackRubble; // 碎石位置
 
-        private static bool _ready;
+        private static int _initState; // 0 未初始化 / 1 初始化中 / 2 已完成
 
-        /// <summary>幂等初始化：任意消费方调用均安全，仅首次真正生成。</summary>
+        /// <summary>幂等初始化：失败后允许下次重试，不会永久停留在半初始化状态。</summary>
         internal static void EnsureInit()
         {
-            if (_ready) return;
-            _ready = true;
-            Init();
-        }
-
-        /// <summary>程序化特效图元分发（art_ 前缀由 AbilityFx 播放器消费）。</summary>
-        internal static Sprite Get(string id)
-        {
-            if (string.IsNullOrEmpty(id)) return null;
-            switch (id)
+            if (_initState != 0) return;
+            _initState = 1;
+            try
             {
-                case "art_soulflame": return SoulFlame;
-                case "art_windarc":   return WindArc;
-                case "art_woodvine":  return WoodVine;
-                case "art_rune":      return RuneRing;
-                case "art_genehelix": return GeneHelix;
-                case "art_linestar":  return LineStars.Length > 0 ? LineStars[0] : null;   // v0.27.58 线条星（默认五芒线框）
-                // v0.27.59 漫画动漫特效图元库分发
-                case "art_speedline": return MangaSpeedLines.Length > 0 ? MangaSpeedLines[0] : null;
-                case "art_focus":     return MangaFocusLines;
-                case "art_burststar": return MangaBurstStar;
-                case "art_impact":    return MangaImpactRing;
-                case "art_cloud":     return MangaCloud;
-                case "art_toonbolt":  return ToonBolt;
-                case "art_mangaslash": return MangaSlash;
-                case "art_halftone":  return Halftone;
-                case "art_speedstar": return SpeedStar;
-                case "art_frame":     return ImpactFrame;
-                // v0.27.60 漫画动漫特效图元库·第二批
-                case "art_mangaflame":  return MangaFlame;
-                case "art_iceburst":    return MangaIceBurst;
-                case "art_poof":        return MangaPoof;
-                case "art_ringspeed":   return MangaRingSpeed;
-                case "art_punchstar":   return MangaPunchStar;
-                case "art_shatter":     return MangaShatter;
-                case "art_mangabeam":   return MangaBeam;
-                case "art_glint":     return Glint;
-                case "art_burst":     return Burst;
-                case "art_zap":       return Zap;
-                case "art_crack":     return Crack;
-                case "art_blade":     return Blade;
-                case "art_slash":     return Slash;
-                case "art_arcaneshield": return ArcaneShield;   // v0.19.5 奥术光膜护盾
-                // ---- v0.19.8 元素细分图元（水/风/雷/土/金/光/暗）----
-                case "art_waterwave":   return WaterWave;
-                case "art_windblade":   return WindBlade;
-                case "art_thunderbolt": return ThunderBolt;
-                case "art_earthrock":   return EarthRock;
-                case "art_metalslash":  return MetalSlash;
-                case "art_holylight":   return HolyLight;
-                case "art_shadowwave":  return ShadowWave;
-                case "art_divinevision": return DivineVision;   // v0.19.19 程序化神形显现
-                default:              return null;
+                _initState = Init() ? 2 : 0;
+            }
+            catch (Exception e)
+            {
+                _initState = 0;
+                Code.Core.DSDebug.Error("[CombatFxArt] 初始化异常: " + e.Message);
             }
         }
 
-        internal static void Init()
+        private static bool Init()
         {
             try
             {
@@ -331,17 +307,17 @@ namespace Code.Combat.Fx
                     Make(41, 41, (x, y) => Ring(x, y, 41, 41, 20.0f, 0.58f, 0.9f)),
                     Make(57, 57, (x, y) => Ring(x, y, 57, 57, 28.0f, 0.62f, 0.9f))
                 };
-                Glint = Make(9, 9, (x, y) => MangaGlintAt(x, y, 9, 9));          // v0.27.59 漫画四角闪光
-                Burst = Make(21, 21, (x, y) => MiniBurstAt(x, y, 21, 21));       // v0.27.59 漫画小爆星（白核+8芒）
+                Glint = Make(48, 48, (x, y) => MangaGlintAt(x, y, 48, 48), DesignPpu(9, 48));   // 四芒星闪（原 9×9 放大后像"叉"，提分辨率+改形）
+                Burst = Make(64, 64, (x, y) => MiniBurstAt(x, y, 64, 64), DesignPpu(21, 64));   // 漫画小爆星（白核+8芒）
                 White = Make(1, 1, (x, y) => 1f);
                 // v0.18.70 战斗动作图元
-                Slash = Make(33, 33, (x, y) => SlashAt(x, y, 33, 33));
-                Blade = Make(29, 9, (x, y) => BladeAt(x, y, 29, 9));
-                Zap = Make(33, 13, (x, y) => ZapAt(x, y, 33, 13));
+                Slash = Make(96, 96, (x, y) => SlashAt(x, y, 96, 96), DesignPpu(33, 96));
+                Blade = Make(87, 27, (x, y) => BladeAt(x, y, 87, 27), DesignPpu(29, 87));
+                Zap = Make(99, 39, (x, y) => ZapAt(x, y, 99, 39), DesignPpu(33, 99));
                 // v0.45.23：预生成裂纹路径（随机游走+弹坑+三层效果）
                 BuildCrackPaths();
                 Crack = Make(41, 41, (x, y) => CrackAt(x, y, 41, 41));
-                RuneRing = Make(49, 49, (x, y) => RuneRingAt(x, y, 49, 49));
+                RuneRing = Make(128, 128, (x, y) => RuneRingAt(x, y, 128, 128), DesignPpu(49, 128));
                 // v0.18.74 中式重生成图元
                 SoulFlame = Make(31, 41, (x, y) => SoulFlameAt(x, y, 31, 41));
                 WindArc = Make(33, 17, (x, y) => WindArcAt(x, y, 33, 17));
@@ -362,29 +338,9 @@ namespace Code.Combat.Fx
                 GlyphFlame     = Make(64, 64, (x, y) => GlyphFlameAt(x, y, 64, 64, 7));
                 GlyphIceCrystal= Make(64, 64, (x, y) => GlyphIceCrystalAt(x, y, 64, 64, 11));
                 GlyphBolt      = Make(64, 64, (x, y) => GlyphBoltAt(x, y, 64, 64, 13));
-                GlyphWindEdge  = Make(64, 64, (x, y) => GlyphWindEdgeAt(x, y, 64, 64, 17));
-                GlyphWave      = Make(64, 64, (x, y) => GlyphWaveAt(x, y, 64, 64, 19));
-                GlyphRock      = Make(64, 64, (x, y) => GlyphRockAt(x, y, 64, 64, 23));
-                GlyphMetalEdge = Make(64, 64, (x, y) => GlyphMetalEdgeAt(x, y, 64, 64, 29));
-                GlyphHolyRay   = Make(64, 64, (x, y) => GlyphHolyRayAt(x, y, 64, 64, 31));
                 GlyphShadowArc = Make(64, 64, (x, y) => GlyphShadowArcAt(x, y, 64, 64, 37));
                 GlyphBloodDrop = Make(64, 64, (x, y) => GlyphBloodDropAt(x, y, 64, 64, 41));
-                GlyphBoneScythe= Make(64, 64, (x, y) => GlyphBoneScytheAt(x, y, 64, 64, 43));
-                GlyphHeart     = Make(64, 64, (x, y) => GlyphHeartAt(x, y, 64, 64, 47));
-                GlyphEye       = Make(64, 64, (x, y) => GlyphEyeAt(x, y, 64, 64, 53));
-                GlyphClaw      = Make(64, 64, (x, y) => GlyphClawAt(x, y, 64, 64, 59));
-                GlyphHourglass = Make(64, 64, (x, y) => GlyphHourglassAt(x, y, 64, 64, 61));
-                GlyphMoon      = Make(64, 64, (x, y) => GlyphMoonAt(x, y, 64, 64, 67));
-                GlyphToxic     = Make(64, 64, (x, y) => GlyphToxicAt(x, y, 64, 64, 71));
                 GlyphVapor     = Make(64, 64, (x, y) => GlyphVaporAt(x, y, 64, 64, 73));
-                GlyphChain     = Make(64, 64, (x, y) => GlyphChainAt(x, y, 64, 64, 79));
-                GlyphWing      = Make(64, 64, (x, y) => GlyphWingAt(x, y, 64, 64, 83));
-                GlyphStar      = Make(64, 64, (x, y) => GlyphStarAt(x, y, 64, 64, 89));
-                GlyphSigil     = Make(64, 64, (x, y) => GlyphSigilAt(x, y, 64, 64, 97));
-                GlyphRipple    = Make(64, 64, (x, y) => GlyphRippleAt(x, y, 64, 64, 101));
-                GlyphShield    = Make(64, 64, (x, y) => GlyphShieldAt(x, y, 64, 64, 103));
-                GlyphVine      = Make(64, 64, (x, y) => GlyphVineAt(x, y, 64, 64, 107));
-                GlyphPrism     = Make(64, 64, (x, y) => GlyphPrismAt(x, y, 64, 64, 109));
                 // ---- v0.27.13b 觉醒大场面（128px 高细节法阵/光柱，替代简单圆环）----
                 MegaBurst = Make(128, 128, (x, y) => MegaBurstAt(x, y, 128, 128));
                 // v0.27.52 基因双螺旋（128×128，DNA 双链+碱基对+端点光点，竖立贴身图案）
@@ -403,7 +359,6 @@ namespace Code.Combat.Fx
                     Make(64, 64, (x, y) => MangaSpeedLinesAt(x, y, 64, 64, 8)),
                     Make(64, 64, (x, y) => MangaSpeedLinesAt(x, y, 64, 64, 16))
                 };
-                MangaFocusLines = Make(96, 96, (x, y) => MangaFocusLinesAt(x, y, 96, 96));
                 MangaBurstStar = Make(128, 128, (x, y) => MangaBurstStarAt(x, y, 128, 128));
                 MangaImpactRing = Make(96, 96, (x, y) => MangaImpactRingAt(x, y, 96, 96));
                 MangaCloud = Make(96, 96, (x, y) => MangaCloudAt(x, y, 96, 96));
@@ -425,13 +380,48 @@ namespace Code.Combat.Fx
                 AnimSlash = BuildAnimSlash();
                 AnimRing = BuildAnimRing();
                 BodyGlow = Make(96, 96, (x, y) => BodyGlowAt(x, y, 96, 96));
+                // v0.48.5：精细图元库（全部 128px，世界尺寸由粒子 Px 控制，PPU 100）
+                DetailedFireVortex = MakeDetailedFireVortex(128, 128);
+                DetailedIceLotus = MakeDetailedIceLotus(128, 128);
+                DetailedStormCloud = MakeDetailedStormCloud(128, 128);
+                DetailedWaterSpout = MakeDetailedWaterSpout(128, 128);
+                DetailedWindCyclone = MakeDetailedWindCyclone(128, 128);
+                DetailedRockSpikes = MakeDetailedRockSpikes(128, 128);
+                DetailedMetalLotus = MakeDetailedMetalLotus(128, 128);
+                DetailedWorldTree = MakeDetailedWorldTree(128, 128);
+                DetailedHolyWheel = MakeDetailedHolyWheel(128, 128);
+                DetailedAbyssRift = MakeDetailedAbyssRift(128, 128);
+                DetailedVoidDistortion = MakeDetailedVoidDistortion(128, 128);
+                DetailedSoulLantern = MakeDetailedSoulLantern(128, 128);
+                DetailedSpearThrust = MakeDetailedSpearThrust(128, 128);
+                DetailedBowDraw = MakeDetailedBowDraw(128, 128);
+                DetailedHammerSmash = MakeDetailedHammerSmash(128, 128);
+                DetailedDaggerCombo = MakeDetailedDaggerCombo(128, 128);
+                DetailedWhipLash = MakeDetailedWhipLash(128, 128);
+                DetailedChainHook = MakeDetailedChainHook(128, 128);
+                DetailedShieldBash = MakeDetailedShieldBash(128, 128);
+                DetailedSwordRain = MakeDetailedSwordRain(128, 128);
+                DetailedRuneMandal = MakeDetailedRuneMandal(128, 128);
+                DetailedSealArray = MakeDetailedSealArray(128, 128);
+                DetailedHealingBloom = MakeDetailedHealingBloom(128, 128);
+                DetailedPoisonBloom = MakeDetailedPoisonBloom(128, 128);
+                DetailedTimeHourglass = MakeDetailedTimeHourglass(128, 128);
+                DetailedSoulChain = MakeDetailedSoulChain(128, 128);
+                DetailedBloodMoon = MakeDetailedBloodMoon(128, 128);
+                DetailedStarChart = MakeDetailedStarChart(128, 128);
+                DetailedGlassShatter = MakeDetailedGlassShatter(128, 128);
+                DetailedCompositeShockRings = MakeDetailedCompositeShockRings(128, 128);
+                DetailedDebrisCone = MakeDetailedDebrisCone(128, 128);
                 // 若玩家放了 GameResources/ui/fx_circle.png，则整张法阵直接用该图（质量等同美术图）
                 try { CustomCircle = Code.UI.GeneIconCache.GetUiIcon("ui/fx_circle"); }
                 catch (System.Exception dsEx) { CustomCircle = null; Code.Core.DSDebug.Verbose("[CombatFxArt] 可选图 ui/fx_circle 加载失败: " + dsEx.Message); }
+                FlushAtlas();   // 静态图元全部写入图集后统一上传（避免逐张 Apply）
+                return true;
             }
             catch (Exception e)
             {
                 Code.Core.DSDebug.Error("[CombatFxArt] 精灵生成失败: " + e.Message);
+                return false;
             }
         }
 

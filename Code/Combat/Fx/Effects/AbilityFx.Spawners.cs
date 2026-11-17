@@ -1,6 +1,6 @@
 // ============================================================
-// 文件: AbilityFx.Part2.cs
-// 职责: AbilityFx 机械拆分第 2 部分（v0.48.0）
+// 文件: AbilityFx.Spawners.cs
+// 职责: 超能演出的各类生成器（附着、领域、召唤、增益、图元爆）。
 // ============================================================
 
 using System;
@@ -54,8 +54,8 @@ namespace Code.Combat.Fx
                     ring.Sized(0.3f * scale, 1.3f * scale);
                     ring.Color(new Color(tint.r, tint.g, tint.b, 0.6f), new Color(tint.r, tint.g, tint.b, 0f));
                 }
-                // v0.27.16 领域法阵外层：反旋符文环（与主扩散环反旋，双层领域感）
-                var deco = CombatFxCore.Spawn(CombatFxArt.RuneRing, center, 1f / 64f, 0.9f, FxLayer.Over, 26);
+                // v0.48.6 领域法阵外层：反旋封印阵（精细符文/刻度/连线，替代旧单线符文环）
+                var deco = CombatFxCore.Spawn(CombatFxArt.DetailedSealArray, center, 1f / 128f, 0.9f, FxLayer.Over, 26);
                 if (deco != null)
                 {
                     deco.Sized(1.1f * scale, 1.1f * scale);
@@ -204,8 +204,8 @@ namespace Code.Combat.Fx
                     core.Color(new Color(tint.r, tint.g, tint.b, coreAlpha),
                                new Color(tint.r, tint.g, tint.b, 0f));
                 }
-                // v0.25.84 花哨复合装饰：核心外圈旋转符文环 + 双星芒（复杂图案）
-                var decoRing = CombatFxCore.Spawn(CombatFxArt.RuneRing, center, 1f / 64f, 0.42f, FxLayer.Top, 30);
+                // v0.48.6 花哨复合装饰：核心外圈旋转符文法阵（六芒星+刻度+双层环）+ 星芒
+                var decoRing = CombatFxCore.Spawn(CombatFxArt.DetailedRuneMandal, center, 1f / 128f, 0.42f, FxLayer.Top, 30);
                 if (decoRing != null)
                 {
                     decoRing.Sized(0.78f * scale * tierScale, 0.78f * scale * tierScale);
@@ -364,11 +364,16 @@ namespace Code.Combat.Fx
         private static void SpawnShockWave(Vector2 pos, float worldWidth, Color tint)
         {
             if (CombatFxArt.Shocks == null || CombatFxArt.Shocks.Length == 0) return;
-            var w = CombatFxCore.Spawn(new[] { CombatFxArt.Shocks[0] }, pos, 1f / 64f, 0.5f, FxLayer.Top, 40);
+            // v0.48.6：大范围冲击波改用多层复合环（三环+碎屑+裂线），小范围仍用细环
+            bool big = worldWidth >= 1.5f && CombatFxArt.DetailedCompositeShockRings != null;
+            Sprite art = big ? CombatFxArt.DetailedCompositeShockRings : CombatFxArt.Shocks[0];
+            float px = big ? 1f / 128f : 1f / 64f;
+            var w = CombatFxCore.Spawn(new[] { art }, pos, px, 0.5f, FxLayer.Top, 40);
             if (w != null)
             {
-                // v0.21.30 尺寸重标：px=1/64 → 世界宽=1.5625×size；目标掀地环 2.6→1.4 世界单位（真神级）
-                w.Sized(0.276f * worldWidth, 0.15f * worldWidth);
+                // px=1/128 时世界宽=size；复合环 0.9 覆盖率达到目标宽度
+                if (big) w.Sized(0.92f * worldWidth, 0.58f * worldWidth);
+                else w.Sized(0.276f * worldWidth, 0.15f * worldWidth);
                 w.Spin = 0f;
                 w.Color(new Color(tint.r, tint.g, tint.b, 0.9f), new Color(tint.r, tint.g, tint.b, 0f));
             }
@@ -427,19 +432,6 @@ namespace Code.Combat.Fx
         }
 
 
-        /// <summary>地面类特效：贴地扩散（领域/气象/神兽威压/大爆炸/符环）。
-        /// 大众认知：领域、海啸、龙威、雷劫是"地/天级演出"，特效应贴地扩散而不是悬在单位头顶。</summary>
-        private static bool IsGroundFx(string id)
-        {
-            if (id == null) return false;
-            return id.Contains("vortex") || id.Contains("magma") || id.Contains("eldenring")
-                || id.Contains("constellation") || id.Contains("powerchords") || id.Contains("kabooms")
-                || id.Contains("explosion") || id == "vfx_bighit" || id == "vfx_tentacles"
-                || id == "vfx_worm" || id == "vfx_wheel" || id == "vfx_hyperspeed"
-                || id.StartsWith("art_rune");
-        }
-
-
         /// <summary>投射物：自 from 飞向 to（FaceVel 朝向 + 自旋），飞行 0.4s 恰好到点。
         /// v0.18.69：px=1/帧宽归一化（世界尺寸=Size 参数，不再随素材帧宽漂移）；起点从单位身体中部飞出。
         /// v0.18.92：投射体颜色跟随超能专属派生色。
@@ -452,7 +444,7 @@ namespace Code.Combat.Fx
             // v0.21.44 投射物走超能级规格形态（对齐攻击/防守路径）：避免小类火/冰
             // 回退到火苗/冰晶整图（0/1）——禁用后火/冰效果走原版状态机制
             AbilityFxSpec spec = LookupSpec(def);
-            int gIdx = spec != null ? spec.GlyphIdx : -1;
+            GlyphShape? gIdx = spec != null ? spec.GlyphIdx : (GlyphShape?)null;
             var frames = PrototypeFramesFor(def, gIdx);
             if (frames == null || frames.Length == 0) return;
             Vector2 dir = to - from;
@@ -478,7 +470,6 @@ namespace Code.Combat.Fx
             p.Spin = UnityEngine.Random.Range(4f, 8f);
         }
 
-        /// <summary>
         // v0.21.46 移除 SpawnFx()：含 EffectsLibrary.spawn("fx_*") 原版特效图调用，
         // 且无任何调用方（死代码）。全模组特效统一走 CombatFxCore.Spawn 程序化图元。
     }

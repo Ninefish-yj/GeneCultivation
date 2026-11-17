@@ -1,6 +1,6 @@
 // ============================================================
-// 文件: AbilityFx.Part1.cs
-// 职责: AbilityFx 机械拆分第 1 部分（v0.48.0）
+// 文件: AbilityFx.Entry.cs
+// 职责: 超能演出入口与索引（门禁、播放规模、形态帧、标签→图元映射）。
 // ============================================================
 
 using System;
@@ -50,7 +50,7 @@ namespace Code.Combat.Fx
                 // ---- 攻击：v0.21.27 超能级规格分发（每超能专属形态×特效类型）----
                 // Kind: 0爆发 1投射 2领域 3召唤 4附着 5强化（攻击时强化也按爆发表现）
                 AbilityFxSpec spec = LookupSpec(def);
-                int gIdx = spec != null ? spec.GlyphIdx : -1;
+                GlyphShape? gIdx = spec != null ? spec.GlyphIdx : (GlyphShape?)null;
                 Sprite[] glyph = PrototypeFramesFor(def, gIdx);
                 int seed = StableSeed(def.Id);
                 int kind = spec != null ? spec.Kind : 0;
@@ -153,7 +153,7 @@ namespace Code.Combat.Fx
             {
                 // ---- 防守：超能专属程序化护盾环 + Buff 特效（v0.21.27 按超能规格）----
                 AbilityFxSpec spec = LookupSpec(def);
-                int gIdx = spec != null ? spec.GlyphIdx : -1;
+                GlyphShape? gIdx = spec != null ? spec.GlyphIdx : (GlyphShape?)null;
                 Sprite[] glyph = PrototypeFramesFor(def, gIdx);
                 int seed = StableSeed(def.Id);
                 if (glyph != null)
@@ -190,32 +190,23 @@ namespace Code.Combat.Fx
         // 398 超能每超能唯一。懒生成 + 缓存，首次播放才建纹理（非每帧）。
         // ================================================================
 
-        /// <summary>取超能专属图元（懒生成+缓存；失败返回 null 走素材兜底）。</summary>
-        /// <summary>每超能独立帧动画序列（v0.21.6.4）。
-        /// 原单帧图元 → 由 CombatFxArt.GlyphFrames 生成 5 帧真·动画序列
-        /// （呼吸缩放+摆动+旋转漂移，seed 定节奏），懒生成 + 512 LRU 缓存。
-        /// 命中/投射命中播帧序列（CombatFxCore Fps=15 自动），不再是"一张图"。</summary>
-        private static Sprite[] PrototypeFramesFor(PrototypeDef def, int overrideGlyphIdx = -1)
+        /// <summary>取超能专属帧序列（CombatFxArt 内按形态统一缓存并做预算回收；失败返回 null 走素材兜底）。</summary>
+        private static Sprite[] PrototypeFramesFor(PrototypeDef def, GlyphShape? overrideGlyph = null)
         {
             if (def == null || string.IsNullOrEmpty(def.Id)) return null;
-            // v0.21.27 超能级规格：spec.GlyphIdx 覆盖小类形态（每超能形态可不同）
-            string key = overrideGlyphIdx >= 0 ? def.Id + "#" + overrideGlyphIdx : def.Id;
-            if (_prototypeGlyphs.TryGetValue(key, out var cached)) return cached;
             try
             {
                 CombatFxArt.EnsureInit();
                 int seed = StableSeed(def.Id);
-                // v0.21.24 小类语义优先定形态（火衣出火苗/冰封出冰晶/死亡宣告出骨镰），
-                // 小类未命中（抽象小类）回退主标签索引；超能级规格覆盖优先
-                int mainIdx = overrideGlyphIdx >= 0 ? overrideGlyphIdx : SubCategoryGlyphIndex(def.SubCategory);
-                if (overrideGlyphIdx < 0 && mainIdx < 0) mainIdx = TagGlyphIndex(def.MainTag);
-                int subIdx = def.SubTag == def.MainTag ? -1 : TagGlyphIndex(def.SubTag);   // 副标签同主标签不重复叠加
-                // v0.21.8 形态演化帧（生长→峰值→爆散→有序消散），程序化多帧形态动画
-                var frames = CombatFxArt.MakePrototypeFrames(seed, mainIdx, subIdx, def.Tier);
-                if (frames == null) return null;
-                if (_prototypeGlyphs.Count > 1024) _prototypeGlyphs.Clear();   // 防膨胀（超能级形态翻倍，1024 清重建）
-                _prototypeGlyphs[key] = frames;
-                return frames;
+                // 小类语义优先定形态（火衣出火苗/冰封出冰晶/死亡宣告出骨镰），
+                // 小类未命中（抽象小类）回退主标签；超能级规格覆盖优先。
+                // v0.48.6：映射统一收敛到 FxGlyphMap 显式表，不再用 Index 反查。
+                GlyphShape mainShape = overrideGlyph
+                    ?? FxGlyphMap.SubShape(def.SubCategory)
+                    ?? FxGlyphMap.Shape(def.MainTag);
+                GlyphShape? subShape = def.SubTag == def.MainTag ? null : FxGlyphMap.Shape(def.SubTag);   // 副标签同主标签不重复叠加
+                // v0.21.8 形态演化帧（生长→峰值→爆散→有序消散）
+                return CombatFxArt.MakePrototypeFrames(seed, mainShape, subShape, def.Tier);
             }
             catch (System.Exception dsEx)
             {
@@ -244,116 +235,9 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>标签 → 形态库索引（主/副形态分发）。</summary>
-        internal static int TagGlyphIndex(PrototypeTag tag)
-        {
-            switch (tag)
-            {
-                case PrototypeTag.Burn:
-                case PrototypeTag.Plasma:
-                case PrototypeTag.Berserk: return 20;   // v0.21.42 禁用火苗形态整图：效果走原版 burning 状态机制
-                case PrototypeTag.Frost:
-                case PrototypeTag.Frostbite:
-                case PrototypeTag.Slow: return 22;      // v0.21.42 禁用冰晶形态整图：效果走原版 frozen 状态机制
-                case PrototypeTag.TimeSlow: return 14; // 沙漏（v0.21.15 时缓=时间意象，不再用冰晶）
-                case PrototypeTag.Thunder:
-                case PrototypeTag.Chain:
-                case PrototypeTag.Magnetism:
-                case PrototypeTag.Stun: return 2;       // Z 闪电
-                case PrototypeTag.Wind:
-                case PrototypeTag.MultiShot:
-                case PrototypeTag.Crit: return 3;       // 风刃
-                case PrototypeTag.Water: return 4;      // 波纹
-                case PrototypeTag.Earth:
-                case PrototypeTag.Petrify: return 5;    // 岩
-                case PrototypeTag.Metal:
-                case PrototypeTag.ArmorBreak: return 6; // 冷刃
-                case PrototypeTag.Light:
-                case PrototypeTag.Cleanse:
-                case PrototypeTag.Blessing:
-                case PrototypeTag.Aura: return 7;       // 光芒星
-                case PrototypeTag.Shadow:
-                case PrototypeTag.Curse:
-                case PrototypeTag.Fear:
-                case PrototypeTag.Aging:
-                case PrototypeTag.Weakness: return 8;   // 暗弧瞳
-                case PrototypeTag.Blood:
-                case PrototypeTag.Lifesteal:
-                case PrototypeTag.Drain:
-                case PrototypeTag.ManaDrain: return 9;  // 血滴
-                case PrototypeTag.Execute:
-                case PrototypeTag.Soul: return 10;      // 骨镰
-                case PrototypeTag.Heal:
-                case PrototypeTag.HealAlly:
-                case PrototypeTag.Regeneration: return 11; // 心
-                case PrototypeTag.Telekinesis:
-                case PrototypeTag.Illusion: return 12;  // 眼瞳
-                case PrototypeTag.Summon: return 13;    // 爪印
-                case PrototypeTag.Sleep: return 15;     // 月牙
-                case PrototypeTag.Poison: return 16;    // 毒滴
-                case PrototypeTag.Entangle: return 24;  // 藤蔓
-                case PrototypeTag.Knockback:
-                case PrototypeTag.Gravity:
-                case PrototypeTag.Vibration:
-                case PrototypeTag.Sound: return 22;     // 冲击双环
-                case PrototypeTag.Shield:
-                case PrototypeTag.Reflect:
-                case PrototypeTag.ElementResist: return 23; // 盾
-                case PrototypeTag.Dodge:
-                case PrototypeTag.Invisibility:
-                case PrototypeTag.Clone: return 22;     // 虚影环
-                case PrototypeTag.Teleport: return 3;  // 风刃三斜（v0.21.15 瞬移=空间撕裂感）
-                case PrototypeTag.Domain:
-                case PrototypeTag.Mark: return 21;      // 符环
-                case PrototypeTag.Thorns: return 22;    // 反弹环
-                default: return 20;                     // 星芒兜底
-            }
-        }
-
         // v0.21.46 移除 ReferencedFxIds()：原版素材审计已无意义（全模组零特效图）。
-
-        /// <summary>小类 → 形态库索引（v0.21.24 语义优先）。
-        /// 修复系统性根因：原形态跟主标签走——火衣(主=Regeneration)命中爆出心形、
-        /// 冰封(主=Stun)出闪电、死亡宣告(主=Telekinesis)出眼瞳，观感与名字语义不符。
-        /// 现按小类（火/冰/雷/…）优先定形态：火衣出火苗、冰封出冰晶、死亡宣告出骨镰；
-        /// 小类未命中（如"体魄/意志"等抽象小类）回退主标签索引。</summary>
-        internal static int SubCategoryGlyphIndex(string sub)
-        {
-            if (string.IsNullOrEmpty(sub)) return -1;
-            switch (sub)
-            {
-                case "火": case "炎": case "焚":                     return 20;  // v0.21.44 禁用火苗整图(0)：效果走原版 burning 状态机制
-                case "冰": case "霜": case "寒": case "雪": case "冻": return 22;  // v0.21.44 禁用冰晶整图(1)：效果走原版 frozen 状态机制
-                case "雷": case "电": case "霆": case "电磁":          return 2;   // Z 闪电
-                case "风": case "疾": case "飓": case "气象":          return 3;   // 风刃
-                case "水": case "潮": case "海": case "洪":           return 4;   // 波纹
-                case "土": case "岩": case "山": case "石": case "地": return 5;   // 岩
-                case "金": case "钢铁": case "金属": case "刃":        return 6;   // 冷刃
-                case "光": case "圣光": case "晨曦": case "净化":
-                case "光刃":                                          return 7;   // 光芒星
-                case "暗": case "暗影": case "夜幕": case "影":
-                case "幻影":                                          return 8;   // 暗弧瞳
-                case "血": case "血咒": case "嗜血": case "血缚":
-                case "血蚀":                                          return 9;   // 血滴
-                case "死亡": case "亡灵": case "凋零": case "腐化":
-                case "灾厄": case "百鬼": case "恶魔":                 return 10;  // 骨镰
-                case "治愈": case "生命": case "再生": case "祝福":
-                case "圣灵":                                          return 11;  // 心
-                case "心灵": case "念力": case "精神": case "操控":
-                case "记忆": case "情绪":                              return 12;  // 眼瞳
-                case "召唤": case "猛兽": case "神兽": case "野兽":
-                case "飞禽": case "爬行": case "虫豸": case "动物":
-                case "兽灵": case "巨兽": case "虫潮":     return 13;  // 爪印
-                case "龙裔":                                   return 26;  // v0.25.84 龙影（龙裔专属）
-                case "时间": case "时空": case "空间": case "次元":
-                case "引力": case "速度":                              return 14;  // 沙漏
-                case "睡眠": case "梦境": case "催眠":                 return 15;  // 月牙
-                case "毒": case "腐蚀":                                return 16;  // 毒滴
-                case "木": case "藤蔓": case "植物": case "生长":       return 24;  // 藤蔓
-                case "命运": case "因果": case "气运": case "预知":     return 21;  // 符环（命运符文）
-                default:                                              return -1;  // 未命中→回退主标签
-            }
-        }
+        // v0.48.6 移除 TagGlyphIndex / SubCategoryGlyphIndex：
+        //   标签/小类映射统一收敛到 Effects/FxGlyphMap.cs 的显式表。
 
         /// <summary>命中附着（v0.21.27 Kind=4）：命中后目标身上挂超能形态环 1.2s 循环——
         /// 御木缠绕/冰封冻结/诅咒噬魂/狼群吸血等"效果持续"的视觉，不再一闪而过。</summary>

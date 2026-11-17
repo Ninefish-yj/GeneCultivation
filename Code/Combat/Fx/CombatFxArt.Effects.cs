@@ -21,12 +21,14 @@ namespace Code.Combat.Fx
             float dx = x - cx, dy = y - cy;
             float d = Mathf.Sqrt(dx * dx + dy * dy);
             float r = (w - 1) * 0.5f;
+            // v0.48.4：线宽按分辨率等比放大（设计稿 49px），提分辨率后世界线宽不变
+            float s = (w - 1) / 48f;
             float a = 0f;
 
             // 1) 外细环（1px 线，不是色带）
-            a = Mathf.Max(a, 1f - Mathf.Abs(d - r * 0.92f) / 0.95f);
+            a = Mathf.Max(a, 1f - Mathf.Abs(d - r * 0.92f) / (0.95f * s));
             // 2) 内细环
-            a = Mathf.Max(a, (1f - Mathf.Abs(d - r * 0.70f) / 0.85f) * 0.85f);
+            a = Mathf.Max(a, (1f - Mathf.Abs(d - r * 0.70f) / (0.85f * s)) * 0.85f);
             // 3) 环间 12 刻度（细短刺，只画在两道环之间）
             if (d > r * 0.70f && d < r * 0.92f)
             {
@@ -34,7 +36,7 @@ namespace Code.Combat.Fx
                 float step = Mathf.PI * 2f / 12f;
                 float kf = ang / step - Mathf.Floor(ang / step);
                 float spread = Mathf.Min(kf, 1f - kf) * step * r;
-                if (spread < 0.9f) a = Mathf.Max(a, 0.95f);
+                if (spread < 0.9f * s) a = Mathf.Max(a, 0.95f);
             }
             // 4) 六芒星（正反两个三角形，细线）
             float R = r * 0.56f;
@@ -47,12 +49,12 @@ namespace Code.Combat.Fx
                     float a2 = off + (i + 1) * Mathf.PI * 2f / 3f;
                     float x1 = cx + Mathf.Cos(a1) * R, y1 = cy + Mathf.Sin(a1) * R;
                     float x2 = cx + Mathf.Cos(a2) * R, y2 = cy + Mathf.Sin(a2) * R;
-                    a = Mathf.Max(a, SegGlow(x, y, x1, y1, x2, y2, 0.85f) * 0.9f);
+                    a = Mathf.Max(a, SegGlow(x, y, x1, y1, x2, y2, 0.85f * s) * 0.9f);
                 }
             }
             // 5) 核心双细环 + 一点中心
-            a = Mathf.Max(a, (1f - Mathf.Abs(d - r * 0.20f) / 0.75f) * 0.8f);
-            a = Mathf.Max(a, (1f - Mathf.Abs(d - r * 0.12f) / 0.7f) * 0.7f);
+            a = Mathf.Max(a, (1f - Mathf.Abs(d - r * 0.20f) / (0.75f * s)) * 0.8f);
+            a = Mathf.Max(a, (1f - Mathf.Abs(d - r * 0.12f) / (0.7f * s)) * 0.7f);
             if (d < r * 0.05f) a = Mathf.Max(a, 0.9f);
             return Mathf.Clamp01(a);
         }

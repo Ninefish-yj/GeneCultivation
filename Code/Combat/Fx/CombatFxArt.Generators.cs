@@ -12,13 +12,14 @@ namespace Code.Combat.Fx
 {
     internal static partial class CombatFxArt
     {
-        /// <summary>v0.28.39：带明暗的精灵——核心亮、边缘压暗、叠少量颗粒噪声，避免"纯白平面"的塑料感</summary>
+        /// <summary>v0.28.39：带自定义明暗的精灵（逐帧动画用）</summary>
         private static Sprite MakeShaded(int w, int h, System.Func<int, int, float> pAlpha, System.Func<int, int, float> pShade)
         {
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
             {
                 filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Clamp
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.HideAndDontSave
             };
             var px = new Color32[w * h];
             for (int y = 0; y < h; y++)
@@ -38,44 +39,52 @@ namespace Code.Combat.Fx
             tex.Apply(false, false);
             return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
         }
-        /// <summary>按像素 alpha 生成精灵：PPU 固定 100（世界尺寸 = 像素×px 由粒子的 Px 缩放实现）。</summary>
-        /// <summary>v0.29.2：所有图元统一走"带明暗"的生成——中心高光、内描边、边缘透光、细颗粒，
-        /// 不再是纯白剪影（此前只有 AnimBurst 用了 MakeShaded，其余都是单色）。</summary>
-        private static Sprite Make(int w, int h, Func<int, int, float> alpha)
+        /// <summary>v0.48.4：全工程唯一的程序化精灵工厂——中心高光、内描边、边缘透光、细颗粒，
+        /// 不再有"纯白剪影"的分叉实现（CombatFxGlyphs / ElementFxArt / PrototypeVariantArt / ShardStormFx 全部改走这里）。
+        /// ppu 与像素宽度等比：提高分辨率时传 DesignPpu(设计宽, 实际宽)，世界尺寸保持不变。</summary>
+        internal static Sprite BuildSprite(int w, int h, Func<int, int, float> alpha,
+            float ppu = 100f, FilterMode filter = FilterMode.Bilinear)
         {
-            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
-            {
-                filterMode = FilterMode.Bilinear,   // v0.30.4：Point 会把图元放大成马赛克块，改回双线性
-                wrapMode = TextureWrapMode.Clamp,
-                hideFlags = HideFlags.HideAndDontSave
-            };
+            // 任何路径首次生成图元都保证整套库已就绪（Init 内部重入由 _initState=1 挡住）
+            EnsureInit();
             Color32[] px = new Color32[w * h];
-            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
-            float maxR = Mathf.Max(1f, Mathf.Min(cx, cy));
             for (int y = 0; y < h; y++)
             {
                 for (int x = 0; x < w; x++)
-                {
-                    float a = Mathf.Clamp01(alpha(x, y));
-                    if (a <= 0.004f) { px[y * w + x] = new Color32(255, 255, 255, 0); continue; }
-                    float dx = (x - cx) / maxR, dy = (y - cy) / maxR;
-                    float r = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy));
-                    float core = Mathf.Lerp(1.32f, 0.94f, r);                       // 中心高光
-                    float rim = Mathf.Clamp01(1f - Mathf.Abs(a - 0.55f) / 0.2f) * 0.5f; // 内描边
-                    float edge = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, r)) * 0.14f;
-                    float grain = (((x * 13 + y * 7) & 7) / 7f - 0.5f) * 0.05f;
-                    float lum = Mathf.Clamp(core + rim + edge + grain, 0.72f, 1.5f);
-                    byte R = (byte)Mathf.Clamp(255f * lum, 0f, 255f);
-                    byte G = (byte)Mathf.Clamp(255f * (lum - edge * 0.55f), 0f, 255f);
-                    byte B = (byte)Mathf.Clamp(255f * (lum + edge), 0f, 255f);
-                    px[y * w + x] = new Color32(R, G, B, (byte)(a * 255f));
-                }
+                    px[y * w + x] = ShadePixel(x, y, w, h, Mathf.Clamp01(alpha(x, y)));
             }
-            tex.SetPixels32(px);
-            tex.Apply(false, false);
-            // v0.29.3：必须用 FullRect —— Tight 网格会裁剪透明边，配合旋转就出现"只剩四分之一"的残缺图元
-            return Sprite.Create(tex, new Rect(0f, 0f, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+            Sprite sp = PackSprite(px, w, h, ppu, filter);
+            // 运行时惰性图元（CombatFxGlyphs 首次请求）不在 Init 内，写入后立即上传
+            if (_initState == 2) FlushAtlas();
+            return sp;
         }
+
+        /// <summary>统一明暗：中心高光、内描边、边缘透光、细颗粒。静态图元与原型帧共用。</summary>
+        private static Color32 ShadePixel(int x, int y, int w, int h, float a)
+        {
+            if (a <= 0.004f) return new Color32(255, 255, 255, 0);
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float maxR = Mathf.Max(1f, Mathf.Min(cx, cy));
+            float dx = (x - cx) / maxR, dy = (y - cy) / maxR;
+            float r = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy));
+            float core = Mathf.Lerp(1.32f, 0.94f, r);                       // 中心高光
+            float rim = Mathf.Clamp01(1f - Mathf.Abs(a - 0.55f) / 0.2f) * 0.5f; // 内描边
+            float edge = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, r)) * 0.14f;
+            float grain = (((x * 13 + y * 7) & 7) / 7f - 0.5f) * 0.05f;
+            float lum = Mathf.Clamp(core + rim + edge + grain, 0.72f, 1.5f);
+            byte R = (byte)Mathf.Clamp(255f * lum, 0f, 255f);
+            byte G = (byte)Mathf.Clamp(255f * (lum - edge * 0.55f), 0f, 255f);
+            byte B = (byte)Mathf.Clamp(255f * (lum + edge), 0f, 255f);
+            return new Color32(R, G, B, (byte)(a * 255f));
+        }
+
+        /// <summary>提高分辨率时保持世界尺寸不变：PPU 按像素宽度等比放大。</summary>
+        internal static float DesignPpu(int designWidth, int actualWidth)
+            => 100f * actualWidth / Mathf.Max(1, designWidth);
+
+        /// <summary>按像素 alpha 生成精灵（标准明暗版，PPU 默认 100）。</summary>
+        private static Sprite Make(int w, int h, Func<int, int, float> alpha, float ppu = 100f)
+            => BuildSprite(w, h, alpha, ppu);
 
         // ------------------------------------------------ v0.39.32 高级图元 v4 --
         // 原则：先保证"一眼能认出是什么"（火苗/六角冰晶/锯齿闪电/放射血溅/烟团），

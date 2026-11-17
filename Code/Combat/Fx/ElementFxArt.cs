@@ -15,10 +15,56 @@ namespace Code.Combat.Fx
         private static readonly Dictionary<string, Sprite[]> _sparks = new Dictionary<string, Sprite[]>();
         private static readonly Dictionary<string, Sprite> _bursts = new Dictionary<string, Sprite>();
 
+        /// <summary>元素别名归一：lightning/soul/void/nature/gold/mech → 标准 14 系 id，避免静默走 default。</summary>
+        internal static string Normalize(string el)
+        {
+            switch (el)
+            {
+                case "lightning": return "thunder";
+                case "soul": return "spirit";
+                case "void": return "space";
+                case "nature": return "wood";
+                case "gold": return "metal";
+                case "mech": return "machine";
+                default: return string.IsNullOrEmpty(el) ? "default" : el;
+            }
+        }
+
+        /// <summary>v0.48.6：元素 → 精细主图元（128px 多层构造）。
+        /// 命中/场域/光环/地图域统一从这里取图，避免各系统各写一套映射；
+        /// 无专属图元返回 null，由调用方回退旧图元。</summary>
+        public static Sprite Glyph(string pElement)
+        {
+            switch (Normalize(pElement))
+            {
+                case "fire": return CombatFxArt.DetailedFireVortex;
+                case "ice": return CombatFxArt.DetailedIceLotus;
+                case "thunder": return CombatFxArt.DetailedStormCloud;
+                case "water": return CombatFxArt.DetailedWaterSpout;
+                case "wind": return CombatFxArt.DetailedWindCyclone;
+                case "earth": return CombatFxArt.DetailedRockSpikes;
+                case "metal": return CombatFxArt.DetailedMetalLotus;
+                case "wood": return CombatFxArt.DetailedWorldTree;
+                case "light": return CombatFxArt.DetailedHolyWheel;
+                case "dark": return CombatFxArt.DetailedAbyssRift;
+                case "space": return CombatFxArt.DetailedVoidDistortion;
+                case "spirit": return CombatFxArt.DetailedSoulLantern;
+                case "blood": return CombatFxArt.DetailedBloodMoon;
+                case "poison": return CombatFxArt.DetailedPoisonBloom;
+                case "heal": return CombatFxArt.DetailedHealingBloom;
+                case "time": return CombatFxArt.DetailedTimeHourglass;
+                case "domain": return CombatFxArt.DetailedRuneMandal;
+                case "seal": return CombatFxArt.DetailedSealArray;
+                case "star": return CombatFxArt.DetailedStarChart;
+                case "machine": return CombatFxArt.DetailedStarChart;
+                default: return null;
+            }
+        }
+
         /// <summary>原素的火星（3 帧随机取，形状随原素）</summary>
         public static Sprite[] Sparks(string pElement)
         {
-            string key = string.IsNullOrEmpty(pElement) ? "default" : pElement;
+            string key = Normalize(pElement);
             Sprite[] arr;
             if (_sparks.TryGetValue(key, out arr)) return arr;
             arr = new Sprite[3];
@@ -30,7 +76,7 @@ namespace Code.Combat.Fx
         /// <summary>原素的爆点</summary>
         public static Sprite Burst(string pElement)
         {
-            string key = string.IsNullOrEmpty(pElement) ? "default" : pElement;
+            string key = Normalize(pElement);
             Sprite sp;
             if (_bursts.TryGetValue(key, out sp)) return sp;
             sp = BuildBurst(key);
@@ -38,52 +84,9 @@ namespace Code.Combat.Fx
             return sp;
         }
 
-        /// <summary>v0.28.61：带"厚度"的图元绘制——中心高光、内描边、边缘冷透光，
-        /// 用来摆脱"纯白剪影贴图"的平面感（着色由粒子 color 再乘，所以这里给亮度层次即可）。</summary>
+        /// <summary>v0.48.4：统一走 CombatFxArt.BuildSprite（中心高光/内描边/边缘透光/颗粒）。</summary>
         private static Sprite Make(int w, int h, System.Func<int, int, float> pAlpha)
-        {
-            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
-            {
-                filterMode = FilterMode.Bilinear,   // v0.30.4：Point 放大成大色块，改平滑
-                wrapMode = TextureWrapMode.Clamp,
-                hideFlags = HideFlags.HideAndDontSave
-            };
-            var px = new Color32[w * h];
-            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
-            float maxR = Mathf.Min(cx, cy);
-            int grainSeed = (w * 31 + h * 17) & 255;
-            for (int y = 0; y < h; y++)
-            {
-                for (int x = 0; x < w; x++)
-                {
-                    float a = Mathf.Clamp01(pAlpha(x, y));
-                    if (a <= 0.001f) { px[y * w + x] = new Color32(255, 255, 255, 0); continue; }
-
-                    // 距离归一（0=中心 1=边缘）
-                    float dx = (x - cx) / Mathf.Max(1f, maxR);
-                    float dy = (y - cy) / Mathf.Max(1f, maxR);
-                    float r = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy));
-
-                    // ① 中心高光：越靠中心越亮
-                    float core = Mathf.Lerp(1.30f, 0.92f, r);
-                    // ② 内描边：a 处于"半透边缘"的窄带提亮，形成轮廓线
-                    float rim = Mathf.Clamp01(1f - Mathf.Abs(a - 0.55f) / 0.18f) * 0.55f;
-                    // ③ 边缘透光：外沿略偏冷（蓝白），模拟发光边
-                    float edge = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, r)) * 0.12f;
-                    // ④ 细颗粒：避免大面积纯色像色块
-                    float grain = ((x * 13 + y * 7 + grainSeed) & 7) / 7f - 0.5f;
-
-                    float lum = Mathf.Clamp(core + rim + edge + grain * 0.06f, 0.75f, 1.45f);
-                    byte R = (byte)Mathf.Clamp(255f * lum, 0f, 255f);
-                    byte G = (byte)Mathf.Clamp(255f * (lum - edge * 0.6f), 0f, 255f);
-                    byte B = (byte)Mathf.Clamp(255f * (lum + edge), 0f, 255f);
-                    px[y * w + x] = new Color32(R, G, B, (byte)Mathf.RoundToInt(a * 255f));
-                }
-            }
-            tex.SetPixels32(px);
-            tex.Apply(false, false);
-            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
-        }
+            => CombatFxArt.BuildSprite(w, h, pAlpha);
 
         // ---- 火星：不同原素不同轮廓 ----
         private static readonly Dictionary<string, Sprite> _rings = new Dictionary<string, Sprite>();
@@ -91,7 +94,7 @@ namespace Code.Combat.Fx
         /// <summary>v0.28.63：原素专属环形（边缘按原素起伏：火锯齿、冰六边、雷折线、木螺旋…）</summary>
         public static Sprite Ring(string pElement)
         {
-            string key = string.IsNullOrEmpty(pElement) ? "default" : pElement;
+            string key = Normalize(pElement);
             Sprite sp;
             if (_rings.TryGetValue(key, out sp)) return sp;
             sp = BuildRing(key);
@@ -138,7 +141,7 @@ namespace Code.Combat.Fx
         /// <summary>v0.28.66：原素专属碎裂（火=火星团、冰=冰晶、雷=电弧裂、木=藤裂…）</summary>
         public static Sprite Shatter(string pElement)
         {
-            string key = string.IsNullOrEmpty(pElement) ? "default" : pElement;
+            string key = Normalize(pElement);
             Sprite sp;
             if (_shatters.TryGetValue(key, out sp)) return sp;
             sp = BuildShatter(key);
@@ -149,7 +152,7 @@ namespace Code.Combat.Fx
         /// <summary>v0.28.66：原素专属集中线（条数与走向随原素）</summary>
         public static Sprite Focus(string pElement)
         {
-            string key = string.IsNullOrEmpty(pElement) ? "default" : pElement;
+            string key = Normalize(pElement);
             Sprite sp;
             if (_focus.TryGetValue(key, out sp)) return sp;
             sp = BuildFocus(key);

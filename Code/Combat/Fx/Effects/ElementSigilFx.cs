@@ -18,6 +18,7 @@ namespace Code.Combat.Fx
         private static Sprite Get(string pKey)
         {
             if (string.IsNullOrEmpty(pKey)) return null;
+            pKey = ElementFxArt.Normalize(pKey);
             Sprite sp;
             if (_cache.TryGetValue(pKey, out sp)) return sp;
             sp = Build(pKey);

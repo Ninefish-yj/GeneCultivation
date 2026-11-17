@@ -147,7 +147,11 @@ namespace Code.Realm.Prototype
                 data.custom_data_string.Remove("ds_prototype");
             else
                 data.custom_data_string["ds_prototype"] = prototypeId;
+            Version++;   // v0.48.6：通知表现层缓存失效（元素/光环），避免切换超能后仍放旧特效
         }
+
+        /// <summary>v0.48.6：原型变更版本号；只增不减，FX 侧缓存用它做廉价失效判断。</summary>
+        public static int Version { get; private set; }
 
         /// <summary>大类名称列表（树 UI 第一层）</summary>
         public static List<string> GetCategoryNames()

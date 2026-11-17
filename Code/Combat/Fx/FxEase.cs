@@ -13,12 +13,16 @@ namespace Code.Combat.Fx
 {
     public static class FxEase
     {
-        /// <summary>v0.28.41：按贴图像素宽反推 Px，使 Sized 参数 = 世界格数（修复"96px 贴图 + px=0.1 = 放大 9.6 倍"的粗大问题）</summary>
+        /// <summary>v0.28.41：按贴图像素宽反推 Px，使 Sized 参数 = 世界格数（修复"96px 贴图 + px=0.1 = 放大 9.6 倍"的粗大问题）
+        /// v0.48.4：用 PPU 还原"设计宽度"——高分辨率图元（PPU≠100）不会因像素变多而缩小世界尺寸。</summary>
         private static float PxFor(Sprite pSprite)
         {
             if (pSprite == null) return 0.1f;
             float w = pSprite.rect.width;
-            return w > 1f ? 1f / w : 0.1f;
+            float ppu = pSprite.pixelsPerUnit;
+            if (w <= 1f || ppu <= 0f) return 0.1f;
+            float designW = w * 100f / ppu;
+            return designW > 1f ? 1f / designW : 0.1f;
         }
 
         private static float PxFor(Sprite[] pFrames)

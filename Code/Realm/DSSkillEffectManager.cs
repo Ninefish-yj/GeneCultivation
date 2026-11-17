@@ -22,34 +22,33 @@ namespace Code.Realm
         // ============================================================
         // 程序化形态表：11 技能特效全部由程序化图元生成（零素材图）。
         // 格式：skill 目录名 → (主形态索引, 副形态索引, 半透明专属色)
-        // 形态索引见 CombatFxArt 26 图元库（0火 1冰 2雷 3风 4水 5土 6金 7光 8暗 9血 10镰
-        //   11心 12眼 13爪 14沙漏 15月 16毒 17毒雾 18链 19翼 20星 21符印 22涟漪 23盾 24藤 25棱晶）
+        // 形态见 GlyphShape 枚举（火/冰/雷/风/水/土/金/光/暗/血/镰/心/眼/爪/沙漏/月/毒/雾/链/翼/星/符印/涟漪/盾/藤/棱晶）
         // ============================================================
-        private static readonly Dictionary<string, (int MainFx, int SubFx, Color Tint)> _proceduralFx =
-            new Dictionary<string, (int, int, Color)>(StringComparer.OrdinalIgnoreCase)
+        private static readonly Dictionary<string, (GlyphShape MainFx, GlyphShape SubFx, Color Tint)> _proceduralFx =
+            new Dictionary<string, (GlyphShape, GlyphShape, Color)>(StringComparer.OrdinalIgnoreCase)
             {
                 // 6阶 能量弹：星芒火弹（投射物）
-                { "energy_bolt", (20, 0, new Color(0.65f, 0.8f, 1f)) },
+                { "energy_bolt", (GlyphShape.Star, GlyphShape.Flame, new Color(0.65f, 0.8f, 1f)) },
                 // 7阶 能量刃：金刃圣光（虚拟武器）
-                { "energy_blade", (6, 7, new Color(0.55f, 0.85f, 1f)) },
+                { "energy_blade", (GlyphShape.MetalEdge, GlyphShape.HolyRay, new Color(0.55f, 0.85f, 1f)) },
                 // 7阶 治疗之光：心形圣辉
-                { "healing_light", (11, 20, new Color(0.6f, 1f, 0.7f)) },
+                { "healing_light", (GlyphShape.Heart, GlyphShape.Star, new Color(0.6f, 1f, 0.7f)) },
                 // 8阶 能量风暴：旋涡雷暴
-                { "energy_storm", (15, 2, new Color(0.55f, 0.6f, 1f)) },
+                { "energy_storm", (GlyphShape.Moon, GlyphShape.Bolt, new Color(0.55f, 0.6f, 1f)) },
                 // 9阶 领域展开：符印涟漪（法阵）
-                { "domain_expand", (21, 22, new Color(0.55f, 0.62f, 1f)) },
+                { "domain_expand", (GlyphShape.Sigil, GlyphShape.Ripple, new Color(0.55f, 0.62f, 1f)) },
                 // 9阶 法则压制：盾符镇压
-                { "law_suppress", (23, 21, new Color(0.75f, 0.6f, 1f)) },
+                { "law_suppress", (GlyphShape.Shield, GlyphShape.Sigil, new Color(0.75f, 0.6f, 1f)) },
                 // 10阶 本源汲取：血滴吸蚀
-                { "origin_drain", (9, 17, new Color(0.85f, 0.4f, 0.45f)) },
+                { "origin_drain", (GlyphShape.BloodDrop, GlyphShape.Vapor, new Color(0.85f, 0.4f, 0.45f)) },
                 // 10阶 空间撕裂：风刃裂土
-                { "space_tear", (3, 5, new Color(0.85f, 0.8f, 1f)) },
+                { "space_tear", (GlyphShape.WindEdge, GlyphShape.Rock, new Color(0.85f, 0.8f, 1f)) },
                 // 11阶 圣域：圣翼神盾
-                { "sanctuary", (19, 23, new Color(1f, 0.85f, 0.5f)) },
+                { "sanctuary", (GlyphShape.Wing, GlyphShape.Shield, new Color(1f, 0.85f, 0.5f)) },
                 // 12阶 维度打击：棱晶雷光（大范围）
-                { "dimensional_strike", (25, 2, new Color(0.5f, 0.75f, 1f)) },
+                { "dimensional_strike", (GlyphShape.Prism, GlyphShape.Bolt, new Color(0.5f, 0.75f, 1f)) },
                 // 13阶 神罚：天雷圣光（全屏）
-                { "divine_punishment", (2, 7, new Color(1f, 0.9f, 0.4f)) },
+                { "divine_punishment", (GlyphShape.Bolt, GlyphShape.HolyRay, new Color(1f, 0.9f, 0.4f)) },
             };
 
         // ============================================================

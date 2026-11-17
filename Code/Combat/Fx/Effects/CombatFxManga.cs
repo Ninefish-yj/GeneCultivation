@@ -265,29 +265,10 @@ namespace Code.Combat.Fx
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
-        /// <summary>冲刺/位移的空气刃：沿方向拉长的白色刃状拖尾</summary>
+        /// <summary>冲刺/位移的空气刃：已移除（X 形风痕违和，不符合超能风格）</summary>
         public static void Swoosh(Vector2 from, Vector2 to, Color c)
         {
-            try
-            {
-                Vector2 d = to - from;
-                if (d.sqrMagnitude < 0.0001f) return;
-                Vector2 dir = d.normalized;
-                float len = d.magnitude;
-                int n = Mathf.Clamp(Mathf.RoundToInt(len * 1.5f), 2, 8);
-                for (int i = 0; i < n; i++)
-                {
-                    Vector2 p = from + d * ((i + 0.5f) / n);
-                    if (!CombatFxCore.OnScreen(p, 0.4f)) continue;
-                    var w = CombatFxCore.Spawn(CombatFxArt.WindArc, p, 0.1f, 0.28f, FxLayer.Behind, 30);
-                    if (w == null) continue;
-                    w.Rot = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
-                    w.Color(new Color(1f, 1f, 1f, 0.6f), new Color(c.r, c.g, c.b, 0f))
-                        .Sized(0.7f + len * 0.15f, 0.25f)
-                        .Moving(dir * (3f + len), 0f, 4f, 0f);
-                }
-            }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            // 空实现：保留函数签名以免调用方编译错误
         }
     }
 }
