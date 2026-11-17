@@ -86,7 +86,7 @@ namespace Code.Combat.Fx
             {
                 var tile = World.world.GetTileSimple((int)pos.x, (int)pos.y);
                 if (tile == null || tile.Type == null || !tile.Type.liquid) return;
-                // 程序化冰霜形态（Frost 标签意象=冲击双环索引22，零素材零贴图）
+                // 程序化冰霜形态（Frost 标签 → GlyphShape.Ripple 冲击双环，零素材零贴图）
                 var frames = CombatFxArt.MakePrototypeFrames((int)(by.getID() * 37 + 11), AbilityFx.TagGlyphIndex(Code.Realm.Prototype.PrototypeTag.Frost), null, 0);
                 if (frames != null && frames.Length > 0)
                 {
