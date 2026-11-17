@@ -122,17 +122,6 @@ namespace Code.Realm
                 if (domain)
                 {
                     Code.Combat.Fx.CombatFxDirector.DomainCircle(pos, 1.2f * scale, pillar);
-
-                    // v0.27.59 漫画集中线：领域威压背景（24 根聚焦放射线，淡）
-                    var fc = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.MangaFocusLines,
-                        pos, 0.01f, 0.6f, Code.Combat.Fx.FxLayer.Ground, 4);
-                    if (fc != null)
-                    {
-                        fc.Sized(1.0f * scale, 1.6f * scale);
-                        fc.Spin = (UnityEngine.Random.value - 0.5f) * 40f;
-                        fc.Fps = 10f;
-                        fc.Color(new Color(pillar.r, pillar.g, pillar.b, 0.45f), new Color(pillar.r, pillar.g, pillar.b, 0f), new Color(0f, 0f, 0f, 0f));
-                    }
                 }
 
                 // 冲击波（7阶+：能量具象/加冕称号/天灾降临 → 大地冲击）

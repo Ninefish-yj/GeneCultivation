@@ -334,10 +334,6 @@ namespace Code.Combat.Fx
                 CombatFxCore.Spawn(CombatFxArt.Burst, pos, 0.08f, 0.5f, FxLayer.Behind, 3)
                     .Color(new Color(c.r, c.g, c.b, 0.4f), new Color(c.r, c.g, c.b, 0f))
                     .Sized(0.38f, radius * 0.112f);
-                // v0.27.60 漫画集中线背景（领域威压放射线，淡）
-                CombatFxCore.Spawn(CombatFxArt.MangaFocusLines, pos, 0.08f, 0.5f, FxLayer.Behind, 4)
-                    .Color(new Color(c.r, c.g, c.b, 0.25f), new Color(c.r, c.g, c.b, 0f))
-                    .Sized(radius * 0.5f, radius * 0.6f);
                 // v0.28.29：三层叠加法阵（外圈缓转 + 内层反旋 + 轴向拉伸），优先用外部贴图 ui/fx_circle.png
                 Sprite circleSprite = CombatFxArt.CustomCircle != null ? CombatFxArt.CustomCircle : CombatFxArt.DivineCircle;
                 float baseScale = radius * (circleStrength >= 1.5f ? 0.95f : 0.78f);
