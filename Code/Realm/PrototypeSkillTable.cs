@@ -140,16 +140,25 @@ namespace Code.Realm
             if (World.world == null || World.world.isPaused()) { pReason = "世界暂停"; return false; }
             int tier = CultivationData.GetRealmTier(pActor);
             if (pSkill.Tier > tier) { pReason = "境界不足（需 " + pSkill.Tier + " 阶）"; return false; }
+            // v0.48.6：只允许施放本单位流派的大类招式，禁止跨系借用别人的技能
+            int cat = CategoryIndex(pActor);
+            if (!string.IsNullOrEmpty(pSkill.Category) && pSkill.Category != Categories[cat])
+            {
+                pReason = "不属于本单位流派（需 " + Categories[cat] + "）";
+                return false;
+            }
 
             Vector2 pos = pActor.current_position + new Vector2(0f, 0.2f);
             Color c = Color.white;
             try { c = Code.Combat.Fx.ElementTraceFx.ColorFor(pActor, Color.white); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-            try { Code.Combat.Fx.CombatFx.Play(codeForm(pSkill.Category), pos, c, pSkill.Tier, pSkill.Element); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            // v0.48.6：元素取单位自身小类；形态用技能自带 Form，不再统一按大类猜
+            string el = Code.Combat.Fx.ElementTraceFx.PrimaryElement(pActor) ?? pSkill.Element;
+            try { Code.Combat.Fx.CombatFx.Play(pSkill.Form, pos, c, pSkill.Tier, el); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             if (pSkill.Tier >= Code.Combat.Fx.CombatFx.DomainUnlockTier)
             {
-                try { Code.Combat.Fx.CombatFx.SigilDomain(pos, pSkill.Motif, c, pSkill.Tier, 1.3f + pSkill.Tier * 0.2f, 1.2f, pSkill.Category); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                try { Code.Combat.Fx.CombatFx.SigilDomain(pos, el, c, pSkill.Tier, 1.3f + pSkill.Tier * 0.2f, 1.2f, pSkill.Category); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             }
-            try { Code.Combat.Fx.CombatFx.ApplyTerrain(pos, pSkill.Tier, pSkill.Element, pActor, 0.7f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            try { Code.Combat.Fx.CombatFx.ApplyTerrain(pos, pSkill.Tier, el, pActor, 0.7f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             try
             {
                 float radius = 1.6f + pSkill.Tier * 0.35f;
@@ -159,19 +168,6 @@ namespace Code.Realm
             }
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             return true;
-        }
-
-        private static Code.Combat.Fx.FxForm codeForm(string pCategory)
-        {
-            switch (pCategory)
-            {
-                case "火": case "雷": case "金": return Code.Combat.Fx.FxForm.Heavy;
-                case "冰": case "水": case "木": return Code.Combat.Fx.FxForm.Ranged;
-                case "光": case "星辰": return Code.Combat.Fx.FxForm.Light;
-                case "暗": case "血": case "死亡": return Code.Combat.Fx.FxForm.Slash;
-                case "空间": case "命运": return Code.Combat.Fx.FxForm.Ultimate;
-                default: return Code.Combat.Fx.FxForm.Domain;
-            }
         }
 
         public static ProtoSkill ForActor(Actor pActor)
@@ -200,6 +196,15 @@ namespace Code.Realm
                 string c = def != null ? def.Category : null;
                 if (!string.IsNullOrEmpty(c))
                 {
+                    // v0.48.6：数据里的大类名与技能表并不完全同名，先归一，避免静默回退到元素系（火）
+                    switch (c)
+                    {
+                        case "血神系": c = "血族系"; break;
+                        case "兽化系": c = "强化系"; break;
+                        case "召唤系": c = "神话系"; break;
+                        case "命运系": c = "时空系"; break;
+                        case "机械系": c = "星辰系"; break;
+                    }
                     for (int i = 0; i < Categories.Length; i++)
                         if (c.Contains(Categories[i].Replace("系", ""))) return i;
                 }
@@ -231,9 +236,11 @@ namespace Code.Realm
 
                 Vector2 pos = tgt2.current_position + new Vector2(0f, 0.35f);   // v0.30.2：特效与伤害落在目标身上
                 Color c = Code.Combat.Fx.ElementTraceFx.ColorFor(pActor, Color.white);
-                Code.Combat.Fx.CombatFx.Play(s.Form, pos, c, s.Tier, s.Element);
-                if (s.Tier >= 6) Code.Combat.Fx.CombatFx.SigilDomain(pos, s.Motif, c, s.Tier, 1.2f + s.Tier * 0.2f, 1.2f, s.Category);
-                Code.Combat.Fx.CombatFx.ApplyTerrain(tgt2.current_position, s.Tier, s.Element, pActor, 0.9f);
+                // v0.48.6：元素以单位自身小类为准（冰/雷/水…），不再用大类固定成火
+                string el = Code.Combat.Fx.ElementTraceFx.PrimaryElement(pActor) ?? s.Element;
+                Code.Combat.Fx.CombatFx.Play(s.Form, pos, c, s.Tier, el);
+                if (s.Tier >= 6) Code.Combat.Fx.CombatFx.SigilDomain(pos, el, c, s.Tier, 1.2f + s.Tier * 0.2f, 1.2f, s.Category);
+                Code.Combat.Fx.CombatFx.ApplyTerrain(tgt2.current_position, s.Tier, el, pActor, 0.9f);
 
                 var def = Code.Combat.CombatBalance.Of(s.Tier);
                 Code.Combat.DSAoEDamageManager.ApplyAreaDamage(
