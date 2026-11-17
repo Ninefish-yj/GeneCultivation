@@ -39,9 +39,11 @@ namespace Code.UI
 		private const int PageAct2 = 3;     // 混乱
 		private const int PageAct3 = 4;     // 协定
 		private const int PageAct4 = 5;     // 秩序
-		private const int PageBack = 6;     // 封底（注脚）
-		private const int PageSupport = 7;  // 支持作者（赞赏码，跨双页全幅）
-		private const int MaxPage = 7;
+		private const int PageClauses1 = 6; // 条款上（第一、二章）
+		private const int PageClauses2 = 7; // 条款下（第三、四、五章）
+		private const int PageBack = 8;     // 封底（注脚）
+		private const int PageSupport = 9;  // 支持作者（赞赏码，跨双页全幅）
+		private const int MaxPage = 9;
 		private int _pageIndex;             // 当前展开左页号：0=封面屏；1,3,5,7=双页左页
 		private float _touchStartX = -1f;   // 触屏横滑翻页起点（-1 表示未按下）
 
@@ -320,14 +322,23 @@ namespace Code.UI
 			}
 			using (new GUIEnabledScope(canNext))
 			{
-				if (GUI.Button(new Rect(barRect.xMax - 60f, barRect.y, 60f, barRect.height), "▶", navStyle)) TurnPage(1);
+				if (GUI.Button(new Rect(barRect.xMax - 100f, barRect.y, 60f, barRect.height), "▶", navStyle)) TurnPage(1);
+			}
+			// v0.47.92：直达最后一页按钮
+			using (new GUIEnabledScope(canNext))
+			{
+				if (GUI.Button(new Rect(barRect.xMax - 40f, barRect.y, 40f, barRect.height), ">>", navStyle))
+				{
+					_pageIndex = PageSupport;
+					_isDragging = false;
+				}
 			}
 			GUIStyle pageNoStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Normal, true, TextAnchor.MiddleCenter);
 			GUI.color = BookGold;
 			string pageLabel = isCover
 				? ""   // v0.28.19：封面屏不显示"封面"字样
 				: _pageIndex + " – " + Mathf.Min(_pageIndex + 1, MaxPage);
-			GUI.Label(new Rect(barRect.x + 60f, barRect.y, barRect.width - 120f, barRect.height), pageLabel, pageNoStyle);
+			GUI.Label(new Rect(barRect.x + 60f, barRect.y, barRect.width - 160f, barRect.height), pageLabel, pageNoStyle);
 			GUI.color = Color.white;
 		}
 
@@ -355,6 +366,8 @@ namespace Code.UI
 				case PageAct2:
 				case PageAct3:
 				case PageAct4: DrawActPage(pageIndex - 1); break;   // pact_act_1..4
+				case PageClauses1: DrawClausesPage(1); break;       // 条款上（第一、二章）
+				case PageClauses2: DrawClausesPage(2); break;       // 条款下（第三、四、五章）
 				case PageBack: DrawNotePage(); break;
 				default: break;
 			}
@@ -375,8 +388,10 @@ namespace Code.UI
 			int baseFont = _fontSize;
 			string text = null;
 			if (pageIndex >= PageAct1 && pageIndex <= PageAct4) text = UILocalization.Get("pact_act_" + (pageIndex - 1));
+			else if (pageIndex == PageClauses1) text = UILocalization.Get("pact_chapter_1") + "\n" + UILocalization.Get("pact_clauses_1") + "\n" + UILocalization.Get("pact_chapter_2") + "\n" + UILocalization.Get("pact_clauses_2");
+			else if (pageIndex == PageClauses2) text = UILocalization.Get("pact_chapter_3") + "\n" + UILocalization.Get("pact_clauses_3") + "\n" + UILocalization.Get("pact_chapter_4") + "\n" + UILocalization.Get("pact_clauses_4") + "\n" + UILocalization.Get("pact_chapter_5") + "\n" + UILocalization.Get("pact_clauses_5");
 			else if (pageIndex == PageToc) text = UILocalization.Get("pact_toc_title");
-			else if (pageIndex == PageBack) text = UILocalization.Get("pact_back_title");
+			else if (pageIndex == PageBack) text = UILocalization.Get("pact_back_title") + "\n" + UILocalization.Get("pact_note") + "\n" + UILocalization.Get("pact_feedback");
 			if (string.IsNullOrEmpty(text)) return baseFont;
 
 			int wq = (int)width, hq = (int)height;
@@ -418,8 +433,8 @@ namespace Code.UI
 			GUILayout.Space(12f);
 			DrawGoldRule();
 			GUILayout.Space(18f);
-			string[] tocKeys = { "pact_act_1", "pact_act_2", "pact_act_3", "pact_act_4" };
-			int[] tocPages = { 2, 3, 4, 5 };
+			string[] tocKeys = { "pact_act_1", "pact_act_2", "pact_act_3", "pact_act_4", "pact_chapter_1", "pact_chapter_3" };
+			int[] tocPages = { 2, 3, 4, 5, 6, 7 };
 			GUIStyle nameStyle = DSGUIStylePool.Label(_fontSize, FontStyle.Bold);
 			GUIStyle dotStyle = DSGUIStylePool.Label(_fontSize - 3, FontStyle.Normal, true, TextAnchor.MiddleRight);
 			GUIStyle noStyle = DSGUIStylePool.Label(_fontSize - 1, FontStyle.Bold, true, TextAnchor.MiddleRight);
@@ -474,6 +489,43 @@ namespace Code.UI
 			}
 		}
 
+		/// <summary>条款页：章节标题 + 金线 + 条款正文，行距疏朗</summary>
+		private void DrawClausesPage(int part)
+		{
+			GUILayout.Space(8f);
+			int[] chapters = part == 1 ? new int[] { 1, 2 } : new int[] { 3, 4, 5 };
+			GUIStyle chapterTitle = DSGUIStylePool.Label(_fontSize + 1, FontStyle.Bold);
+			GUIStyle clauseStyle = DSGUIStylePool.Label(_fontSize, FontStyle.Normal);
+
+			for (int c = 0; c < chapters.Length; c++)
+			{
+				int ch = chapters[c];
+				string title = UILocalization.Get("pact_chapter_" + ch);
+				string clauses = UILocalization.Get("pact_clauses_" + ch);
+				if (string.IsNullOrEmpty(title) || string.IsNullOrEmpty(clauses)) continue;
+
+				GUI.color = BookInk;
+				GUILayout.Label(title, chapterTitle);
+				GUI.color = Color.white;
+				GUILayout.Space(6f);
+				DrawGoldRule();
+				GUILayout.Space(10f);
+
+				string[] lines = clauses.Split('\n');
+				foreach (string line in lines)
+				{
+					if (string.IsNullOrEmpty(line))
+					{
+						GUILayout.Space(6f);
+						continue;
+					}
+					DSGUIHelper.ColoredLabel(line, BookInk, _fontSize, FontStyle.Normal);
+					GUILayout.Space(4f);
+				}
+				if (c < chapters.Length - 1) GUILayout.Space(16f);
+			}
+		}
+
 		/// <summary>v0.27.47：封底页（版权页式：菱形 + 注脚居中斜体）</summary>
 		private void DrawNotePage()
 		{
@@ -485,6 +537,11 @@ namespace Code.UI
 			GUIStyle noteStyle = DSGUIStylePool.Label(_fontSize, FontStyle.Italic, true, TextAnchor.MiddleCenter);
 			GUI.color = BookInk;
 			GUILayout.Label(UILocalization.Get("pact_note"), noteStyle);
+			GUI.color = Color.white;
+			GUILayout.Space(20f);
+			GUIStyle feedbackStyle = DSGUIStylePool.Label(_fontSize - 1, FontStyle.Normal, true, TextAnchor.MiddleCenter);
+			GUI.color = BookInkNote;
+			GUILayout.Label(UILocalization.Get("pact_feedback"), feedbackStyle);
 			GUI.color = Color.white;
 			GUILayout.Space(16f);
 			GUIStyle mark2Style = DSGUIStylePool.Label(14, FontStyle.Normal, true, TextAnchor.MiddleCenter);
