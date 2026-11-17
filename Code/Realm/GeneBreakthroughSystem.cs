@@ -12,8 +12,8 @@ namespace Code.Realm
 	/// 核心机制：
 	/// 1. 低境界（1-4阶）：关注单个基因表达层级
 	/// 2. 中境界（5-8阶）：关注染色体整体表达
-	/// 3. 高境界（9-12阶）：关注多染色体协同表达
-	/// 4. 真神（13阶）：关注极致基因表达
+	/// 3. 高境界（9-11阶）：关注多染色体协同表达
+	/// 4. 真神 / 超神（12-13阶）：关注极致基因表达
 	/// </summary>
 	public static class GeneBreakthroughSystem
 	{
@@ -79,7 +79,7 @@ namespace Code.Realm
 					return GetChromosomeCountWithMinGenes(actor, 3) >= 3 ||
 						   GetChromosomeCountWithMinLevel(actor, GeneExpressionSystem.ExpressionLevel.High) >= 1;
 
-				// === 高境界（9-12阶）：关注多染色体协同表达 ===
+				// === 高境界（9-13阶）：关注多染色体协同表达 ===
 				case 9:
 					// 9阶（解析者）：至少4条染色体有3个以上基因激活，或2条染色体有"高表达"基因
 					return GetChromosomeCountWithMinGenes(actor, 3) >= 4 ||
