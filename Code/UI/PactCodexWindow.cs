@@ -391,7 +391,7 @@ namespace Code.UI
 			else if (pageIndex == PageClauses1) text = UILocalization.Get("pact_chapter_1") + "\n" + UILocalization.Get("pact_clauses_1") + "\n" + UILocalization.Get("pact_chapter_2") + "\n" + UILocalization.Get("pact_clauses_2");
 			else if (pageIndex == PageClauses2) text = UILocalization.Get("pact_chapter_3") + "\n" + UILocalization.Get("pact_clauses_3") + "\n" + UILocalization.Get("pact_chapter_4") + "\n" + UILocalization.Get("pact_clauses_4") + "\n" + UILocalization.Get("pact_chapter_5") + "\n" + UILocalization.Get("pact_clauses_5");
 			else if (pageIndex == PageToc) text = UILocalization.Get("pact_toc_title");
-			else if (pageIndex == PageBack) text = UILocalization.Get("pact_back_title");
+			else if (pageIndex == PageBack) text = UILocalization.Get("pact_back_title") + "\n" + UILocalization.Get("pact_note") + "\n" + UILocalization.Get("pact_feedback");
 			if (string.IsNullOrEmpty(text)) return baseFont;
 
 			int wq = (int)width, hq = (int)height;
