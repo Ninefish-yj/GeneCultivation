@@ -322,14 +322,23 @@ namespace Code.UI
 			}
 			using (new GUIEnabledScope(canNext))
 			{
-				if (GUI.Button(new Rect(barRect.xMax - 60f, barRect.y, 60f, barRect.height), "▶", navStyle)) TurnPage(1);
+				if (GUI.Button(new Rect(barRect.xMax - 100f, barRect.y, 60f, barRect.height), "▶", navStyle)) TurnPage(1);
+			}
+			// v0.47.92：直达最后一页按钮
+			using (new GUIEnabledScope(canNext))
+			{
+				if (GUI.Button(new Rect(barRect.xMax - 40f, barRect.y, 40f, barRect.height), ">>", navStyle))
+				{
+					_pageIndex = PageSupport;
+					_isDragging = false;
+				}
 			}
 			GUIStyle pageNoStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Normal, true, TextAnchor.MiddleCenter);
 			GUI.color = BookGold;
 			string pageLabel = isCover
 				? ""   // v0.28.19：封面屏不显示"封面"字样
 				: _pageIndex + " – " + Mathf.Min(_pageIndex + 1, MaxPage);
-			GUI.Label(new Rect(barRect.x + 60f, barRect.y, barRect.width - 120f, barRect.height), pageLabel, pageNoStyle);
+			GUI.Label(new Rect(barRect.x + 60f, barRect.y, barRect.width - 160f, barRect.height), pageLabel, pageNoStyle);
 			GUI.color = Color.white;
 		}
 
