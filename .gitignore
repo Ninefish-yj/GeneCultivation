@@ -1,0 +1,45 @@
+# Build output
+bin/
+obj/
+*.dll
+*.pdb
+
+# IDE
+.vs/
+.vscode/
+*.user
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Temp
+*.tmp
+*.log
+_temp_*/
+
+# 素材源（仅开发用，不入库不打包）
+VFXSource/
+
+# 发布产物（本地保留，不入库）
+dist/
+
+# 临时发布脚本/日志（勿入库）
+push_tmp.ps1
+push.log
+.token
+.mkz.py
+
+# v0.47.54 打包/构建产物（不入库）
+/refs/
+/bin/
+/obj/
+/dist/
+*.log
+/Locales/remaining.txt
+/Locales/translate_all.py
+/Locales/*.py
+/Locales/untranslated.csv
+/Locales/_translation_gaps.txt
+/tools/__pycache__/
+/tools/dev_panel*.log

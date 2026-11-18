@@ -1,0 +1,656 @@
+// ============================================================
+
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using Code.Core;
+
+namespace Code.Combat
+{
+    /// <summary>
+    /// 地形破坏类型枚举
+    /// </summary>
+    public enum TerrainDestructionType
+    {
+        /// <summary>能量风暴型：烧焦+点火+加热+移除龙卷风</summary>
+        EnergyStorm = 0,
+        /// <summary>维度打击型：降低高度+移除液体+生成坑洞</summary>
+        DimensionalStrike = 1,
+        /// <summary>神罚型：全屏烧焦+点火+屏幕震动+加热</summary>
+        DivinePunishment = 2,
+        /// <summary>通用型：烧焦+少量加热</summary>
+        Generic = 3,
+        /// <summary>火系型：打出去地面直接变岩浆（v0.44.3）</summary>
+        FireLava = 4
+    }
+
+    /// <summary>
+    /// 地形破坏系统（重制版）
+    /// 使用原版游戏的 TerraformOptions 和 MapAction API
+    /// </summary>
+    /// <summary>v0.28.39：破坏形状——让地形破坏顺着特效走，而不是永远一个圆</summary>
+    public enum DestructionShape
+    {
+        Circle,   // 圆形（爆炸）
+        Ring,     // 环带（领域/冲击波）
+        Arc,      // 扇形弧（斩击）
+        Line,     // 直线（突进/光束）
+        Spokes    // 放射辐条（碎片风暴）
+    }
+
+    public static partial class DSTerrainDestruction
+    {
+        // 地形破坏的冷却时间（避免频繁破坏同一区域）
+        // v0.47.0：键从 "x_y" 字符串改为 long 位组合——原来每格每击都拼一次字符串 + 哈希，
+        // 一次半径 16 的破坏就是上千次字符串分配。
+        private static readonly HashSet<long> _recentlyDestroyed = new HashSet<long>();
+        private static readonly List<int> _cooldownPruneBuf = new List<int>(64);
+        private static long TileKey(int x, int y) => ((long)x << 32) | (uint)y;
+        private static float _lastCleanupTime = 0f;
+        // v0.28.76：遮罩像素缓存 + 位置冷却（避免每击 GetPixels32 拖垮帧率与粒子预算）
+        public static readonly Dictionary<Texture2D, Color32[]> MaskPixelCache = new Dictionary<Texture2D, Color32[]>();
+        public static readonly Dictionary<int, float> TerrainCooldown = new Dictionary<int, float>();
+
+        // ============================================================
+        // 公共接口
+        // ============================================================
+
+        /// <summary>
+        /// 在指定位置周围破坏地形
+        /// </summary>
+        /// <param name="center">中心位置</param>
+        /// <param name="radius">破坏半径（格）</param>
+        /// <param name="destructionChance">每个地块的破坏概率（0-1）</param>
+        /// <param name="destructionType">破坏类型</param>
+        /// <param name="caster">施法者（用于敌友判断和盖亚契约）</param>
+        /// <returns>破坏的地块数量</returns>
+        public static int DestroyTerrain(
+            Vector2 center,
+            float radius,
+            float destructionChance,
+            TerrainDestructionType destructionType = TerrainDestructionType.Generic,
+            Actor caster = null,
+            DestructionShape shape = DestructionShape.Circle,
+            float angleDeg = 0f)
+        {
+            if (World.world == null || radius <= 0f || destructionChance <= 0f) return 0;
+
+            // 清理过期的冷却记录（每60秒清理一次）
+            if (Time.time - _lastCleanupTime > 60f)
+            {
+                _recentlyDestroyed.Clear();
+                // v0.47.3：TerrainCooldown 原来只增不减（长时间高倍速挂机会线性涨），
+                // 这里顺手把 60 秒前的条目一起清掉（值是 realtimeSinceStartup 时间戳）。
+                if (TerrainCooldown.Count > 0)
+                {
+                    float nowT = Time.realtimeSinceStartup;
+                    _cooldownPruneBuf.Clear();
+                    foreach (var kv in TerrainCooldown)
+                        if (nowT - kv.Value > 60f) _cooldownPruneBuf.Add(kv.Key);
+                    for (int i = 0; i < _cooldownPruneBuf.Count; i++) TerrainCooldown.Remove(_cooldownPruneBuf[i]);
+                    _cooldownPruneBuf.Clear();
+                }
+                _lastCleanupTime = Time.time;
+            }
+
+            int destroyedCount = 0;
+            var hitTiles = new System.Collections.Generic.List<Vector2>(64);
+            System.Random random = new System.Random();
+
+            try
+            {
+                // 获取中心地块
+                WorldTile centerTile = World.world.GetTileSimple((int)center.x, (int)center.y);
+                if (centerTile == null) return 0;
+
+                // 构建地形改造配置
+                TerraformOptions options = BuildTerraformOptions(destructionType);
+
+                // 遍历范围内的地块
+                int minX = Mathf.Max(0, (int)(center.x - radius));
+                int maxX = Mathf.Min(MapBox.width - 1, (int)(center.x + radius));
+                int minY = Mathf.Max(0, (int)(center.y - radius));
+                int maxY = Mathf.Min(MapBox.height - 1, (int)(center.y + radius));
+
+                for (int x = minX; x <= maxX; x++)
+                {
+                    for (int y = minY; y <= maxY; y++)
+                    {
+                        // v0.28.39：形状判定（圆/环/扇形/直线/辐条）
+                        float dist;
+                        if (!InShape(center, x, y, radius, shape, angleDeg, out dist)) continue;
+
+                        // 概率检查（中心地块必破，边缘线性递减）
+                        float adjustedChance = Mathf.Lerp(1f, destructionChance * 0.5f, Mathf.Clamp01(dist / radius));
+                        if (random.NextDouble() > adjustedChance) continue;
+
+                        // 冷却检查
+                        long tileKey = TileKey(x, y);
+                        if (_recentlyDestroyed.Contains(tileKey)) continue;
+
+                        // 获取地块
+                        WorldTile tile = World.world.GetTileSimple(x, y);
+                        if (tile == null) continue;
+
+                        // 应用地形破坏
+                        if (ApplyDestructionToTile(tile, destructionType, options, caster))
+                        {
+                            _recentlyDestroyed.Add(tileKey);
+                            destroyedCount++;
+                            // v0.28.57：记录实际破坏点，供逐格裂纹 decal 使用
+                            if (hitTiles.Count < 96) hitTiles.Add(new Vector2(x, y));
+                        }
+                    }
+                }
+
+                // 重置重绘计时器（让地形变化立即显示）
+                if (destroyedCount > 0)
+                {
+                    try { World.world.resetRedrawTimer(); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+                    // v0.27.17 地形裂口（用户反馈"破坏地形没有裂口就纯打一块地方"）：贴地放射裂纹特效 + 真实降格裂缝
+                    SpawnDestructionDecals(center, radius, hitTiles);   // v0.28.57：逐格贴地裂纹（跟随破坏形状）
+                }
+            }
+            catch (Exception e)
+            {
+                Code.Core.DSDebug.Verbose($"[地形破坏] DestroyTerrain 异常: {e.Message}");
+            }
+
+            return destroyedCount;
+        }
+
+        /// <summary>v0.27.17 地形裂口：破坏后中心贴地放射裂纹特效 + 沿 6 方向把外圈地块降格形成真实裂缝。
+        /// 效果：重击地面"啪"地放射裂开，不再是纯打一块地方；程序化图案零素材成本。</summary>
+        /// <summary>v0.28.64：**按特效纹理破坏**——直接采样该特效精灵的 alpha 作为破坏遮罩，
+        /// 所以地面的破坏图案与画面上看到的光效形状完全一致（不再用几何形状近似）。
+        /// 纹理不可读时回退为圆形。</summary>
+        public static int DestroyTerrainMasked(UnityEngine.Sprite mask, Vector2 center, float radius,
+            float destructionChance, TerrainDestructionType destructionType = TerrainDestructionType.Generic,
+            Actor caster = null)
+        {
+            int count = 0;
+            try
+            {
+                if (mask == null || mask.texture == null) return DestroyTerrain(center, radius, destructionChance, destructionType, caster);
+
+                Texture2D tex = mask.texture;
+                int w = tex.width, h = tex.height;
+                Color32[] px = null;
+                if (!MaskPixelCache.TryGetValue(tex, out px)) { try { px = tex.GetPixels32(); } catch (System.Exception) { px = null; } if (px != null) MaskPixelCache[tex] = px; }
+                if (px == null || px.Length < w * h)
+                    return DestroyTerrain(center, radius, destructionChance, destructionType, caster);
+
+            var options0 = BuildTerraformOptions(destructionType);
+            int ir = Mathf.CeilToInt(radius);
+            int cx = Mathf.RoundToInt(center.x), cy = Mathf.RoundToInt(center.y);
+            var rnd = new System.Random((int)(center.x * 131 + center.y * 17));
+            var options = options0;
+            // v0.28.73：先算"应毁集合"，再做连通化处理（补洞 + 去孤岛），保证破坏是连成一片的
+            int gw = ir * 2 + 1;
+            var want = new bool[gw * gw];
+            var maskAlpha = new byte[gw * gw];
+            int icx = ir, icy = ir;
+            for (int j = 0; j < gw; j++)
+            {
+                for (int k = 0; k < gw; k++)
+                {
+                    int wx = cx - ir + k, wy = cy - ir + j;
+                    if (wx < 0 || wy < 0 || wx >= MapBox.width || wy >= MapBox.height) continue;
+                    float dx0 = wx - center.x, dy0 = wy - center.y;
+                    float dist0 = Mathf.Sqrt(dx0 * dx0 + dy0 * dy0);
+                    if (dist0 > radius) continue;
+                    float u0 = 0.5f + dx0 / (radius * 2f);
+                    float v0 = 0.5f + dy0 / (radius * 2f);
+                    if (u0 < 0f || u0 > 1f || v0 < 0f || v0 > 1f) continue;
+                    int mx0 = Mathf.Clamp((int)(u0 * (w - 1)), 0, w - 1);
+                    int my0 = Mathf.Clamp((int)(v0 * (h - 1)), 0, h - 1);
+                    byte a0 = px[my0 * w + mx0].a;
+                    maskAlpha[j * gw + k] = a0;
+                    want[j * gw + k] = a0 >= 60;   // 固定阈值：不做随机，避免碎片化
+                }
+            }
+            // 补洞：被 4 邻域包围的空格补上（保证没有"洞"）
+            for (int j = 1; j < gw - 1; j++)
+                for (int k = 1; k < gw - 1; k++)
+                {
+                    if (want[j * gw + k]) continue;
+                    int n2 = (want[(j - 1) * gw + k] ? 1 : 0) + (want[(j + 1) * gw + k] ? 1 : 0)
+                           + (want[j * gw + k - 1] ? 1 : 0) + (want[j * gw + k + 1] ? 1 : 0);
+                    if (n2 >= 4) want[j * gw + k] = true;
+                }
+            // 去孤岛：只有 0 个已毁邻居的格子不毁（避免单点噪点）
+            for (int j = 1; j < gw - 1; j++)
+                for (int k = 1; k < gw - 1; k++)
+                {
+                    if (!want[j * gw + k]) continue;
+                    int n3 = (want[(j - 1) * gw + k] ? 1 : 0) + (want[(j + 1) * gw + k] ? 1 : 0)
+                           + (want[j * gw + k - 1] ? 1 : 0) + (want[j * gw + k + 1] ? 1 : 0);
+                    if (n3 == 0) want[j * gw + k] = false;
+                }
+            // 中心保底：核心格必毁
+            want[icy * gw + icx] = true;
+
+            for (int j = 0; j < gw; j++)
+            {
+                for (int k = 0; k < gw; k++)
+                {
+                    if (!want[j * gw + k]) continue;
+                    int x = cx - ir + k, y = cy - ir + j;
+                    if (x < 0 || y < 0 || x >= MapBox.width || y >= MapBox.height) continue;
+                    bool edge = maskAlpha[j * gw + k] < 120;
+                    if (edge && rnd.NextDouble() > destructionChance) continue;   // 只有边缘格才随机
+                    long key0 = TileKey(x, y);
+                    if (_recentlyDestroyed.Contains(key0)) continue;
+                    WorldTile tile0 = World.world.GetTileSimple(x, y);
+                    if (tile0 == null) continue;
+                    if (ApplyDestructionToTile(tile0, destructionType, options, caster))
+                    {
+                        _recentlyDestroyed.Add(key0);
+                        count++;
+                    }
+                }
+            }
+            return count;
+        }
+            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[GeneCultivation] DestroyTerrainMasked: " + ex.Message); }
+            return count;
+        }
+        /// <summary>v0.28.57：逐格贴地裂纹——按"实际被破坏的格子"铺 decal，
+        /// 所以图案一定跟着特效/破坏形状走；尺寸 = 1 格，不再出现整屏蜘蛛网。</summary>
+        private static void SpawnDestructionDecals(Vector2 center, float radius, System.Collections.Generic.List<Vector2> tiles)
+        {
+            try
+            {
+                if (tiles == null || tiles.Count == 0) return;
+                var rnd = new System.Random((int)(center.x * 131 + center.y * 17));
+                int step = Mathf.Max(1, tiles.Count / 40);   // 最多 40 个 decal，控制粒子数
+                for (int i = 0; i < tiles.Count; i += step)
+                {
+                    Vector2 p = tiles[i];
+                    WorldTile t = World.world != null ? World.world.GetTileSimple((int)p.x, (int)p.y) : null;
+                    string typeId = (t != null && t.Type != null) ? t.Type.id : "";
+
+                    // 裂纹本体：按距中心比例决定深浅（越中心越深），颜色取自地块
+                    // v0.45.17：裂纹更黑更明显（原来alpha 0.45-0.8，现在0.6-1.0）
+                    float k = Mathf.Clamp01(1f - Vector2.Distance(center, p) / Mathf.Max(0.5f, radius));
+                    Color crackCol = new Color(0.1f, 0.08f, 0.07f, 0.6f + 0.4f * k);
+                    var crack = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.Crack, p,
+                        1f / 96f, 0.55f + 0.25f * k, Code.Combat.Fx.FxLayer.Ground, 6);
+                    if (crack != null)
+                    {
+                        crack.Rot = rnd.Next(0, 360);
+                        // v0.45.17：裂纹尺寸更大（原来0.85-1.1，现在1.1-1.5）
+                        crack.Sized(1.1f + 0.4f * k, 1.1f + 0.4f * k);
+                        crack.Color(crackCol, new Color(crackCol.r, crackCol.g, crackCol.b, 0f));
+                    }
+
+                    // v0.39.5：余烬不再由地形装饰生成（时机不对，像"被火系打了"）→ 移到火系施法（FxComposition.Cast）
+            }
+
+            // 真实下陷裂纹：3 方向、长度 ≤2（原来 6 方向×3 太长太乱）
+                // v0.28.62：焦黑渐变——边缘一圈暗色，制造"被烧穿"的塌陷感
+                // v0.45.17：焦痕圈更大更黑（折中：radius*1.0-1.5，alpha 0.5）
+                var charred = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.AnimRing, center,
+                    1f / 96f, 1.2f, Code.Combat.Fx.FxLayer.Ground, 4);
+                if (charred != null)
+                {
+                    charred.Sized(radius * 1.0f, radius * 1.5f);
+                    charred.Color(new Color(0.05f, 0.04f, 0.035f, 0.5f), new Color(0.08f, 0.06f, 0.05f, 0f));
+                }
+
+                // v0.28.62：熔岩发光裂缝——被烧成熔岩的格子铺暖色辉光，贴合地面而不是漂浮
+                for (int i = 0; i < tiles.Count; i += Mathf.Max(1, step * 2))
+                {
+                    Vector2 tp = tiles[i];
+                    WorldTile wt = World.world != null ? World.world.GetTileSimple((int)tp.x, (int)tp.y) : null;
+                    string tid = (wt != null && wt.Type != null) ? wt.Type.id : "";
+                    if (!(tid.Contains("lava") || tid.Contains("magma") || tid.Contains("fire"))) continue;
+                    var glow = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.Glint, tp, 1f / 32f, 1.5f, Code.Combat.Fx.FxLayer.Ground, 12);
+                    if (glow != null)
+                    {
+                        glow.Sized(1.15f, 0.95f);
+                        glow.Color(new Color(1f, 0.55f, 0.16f, 0.75f), new Color(0.85f, 0.16f, 0.03f, 0.35f));
+                    }
+                }
+
+                int crackLen = Mathf.Clamp(Mathf.RoundToInt(radius * 0.25f), 1, 2);
+                for (int di = 0; di < 3; di++)
+                {
+                    float ang = di * Mathf.PI * 2f / 3f + (float)(rnd.NextDouble() - 0.5) * 0.2f;
+                    for (int len = 1; len <= crackLen; len++)
+                    {
+                        int cx = (int)Mathf.Round(center.x + Mathf.Cos(ang) * len);
+                        int cy = (int)Mathf.Round(center.y + Mathf.Sin(ang) * len);
+                        if (cx < 0 || cy < 0 || cx >= MapBox.width || cy >= MapBox.height) continue;
+                        long key = TileKey(cx, cy);
+                        if (_recentlyDestroyed.Contains(key)) continue;
+                        WorldTile tt = World.world.GetTileSimple(cx, cy);
+                        if (tt == null || !IsTileRenderSafe(tt) || (tt.Type != null && tt.Type.liquid)) continue;
+                        try { MapAction.decreaseTile(tt, false, "flash"); _recentlyDestroyed.Add(key); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                    }
+                }
+            }
+            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[GeneCultivation] SpawnDestructionDecals: " + ex.Message); }
+        }
+        /// <summary>
+        /// 在施法者周围破坏地形（便捷方法）
+        /// </summary>
+                // ============================================================
+        // 内部方法
+        // ============================================================
+
+        // ============================================================
+        // 渲染安全校验（v0.19.14 崩溃修复）
+        // 原版 WorldTilemap.renderTile → getVariation 依赖 tile.Type.sprites / main_type.sprites；
+        // 若图形缺失返回 null，TilemapExtended.redraw → SetTiles 数组含 null →
+        // Unity 2022.3.60f1 RefreshTile → NativeArray.CopySafe(source=null) → ArgumentNullException 周期崩溃。
+        // 所有破坏步骤前先校验，避免把 tile 弄进"类型有效但图形缺失"的渲染死区。
+        // ============================================================
+
+        /// <summary>
+        /// tile 是否处于可安全渲染状态（Type/main_type 及对应 sprites 均非空）。
+        /// 任一图形缺失即为渲染死区，禁止继续破坏。
+        /// </summary>
+        private static bool IsTileRenderSafe(WorldTile tile)
+        {
+            if (tile == null) return false;
+            try
+            {
+                if (tile.Type == null) return false;
+                if (tile.Type.sprites == null) return false;
+                if (tile.main_type != null && tile.main_type.sprites == null) return false;
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// tile 是否还能继续降格（有 decrease_to 且非液体，避免降到"无图形"边界）。
+        /// </summary>
+        private static bool CanDecrease(WorldTile tile)
+        {
+            if (!IsTileRenderSafe(tile)) return false;
+            if (tile.Type.liquid) return false;
+            if (tile.Type.decrease_to == null) return false;
+            return true;
+        }
+
+        /// <summary>
+        /// 从世界重新取该格最新 tile（explodeTile/decreaseTile 后原引用数据可能已变化）。
+        /// </summary>
+        private static WorldTile RefreshTileRef(WorldTile tile)
+        {
+            if (tile == null) return null;
+            try { return World.world.GetTileSimple(tile.pos.x, tile.pos.y); }
+            catch (Exception) { return tile; }
+        }
+
+        /// <summary>
+        /// 构建地形改造配置
+        /// v0.18.77：爆炸化——explode_tile 炸树/炸坑、damage_buildings 炸全部建筑（原版 applyTileDamage 处理），
+        /// damage>0 对单位造成爆炸伤害。旧版只烧焦+加热(damage=0)，树/非城市建筑/坑都不破坏，配不上炫特效。
+        /// </summary>
+        private static TerraformOptions BuildTerraformOptions(TerrainDestructionType type)
+        {
+            TerraformOptions options = new TerraformOptions();
+            options.apply_force = false;   // v0.30.6：不要爆炸推力，否则施法者会被自己的破坏弹飞
+            options.explode_tile = true;        // 炸树/炸可爆地块/炸坑
+            options.damage_buildings = true;    // 炸建筑（含非城市建筑）
+            options.add_burned = true;          // 烧焦
+            options.shake = true;               // 屏幕震动（视觉匹配）
+            options.shake_duration = 0.5f;
+            options.shake_interval = 0.04f;
+            options.shake_intensity = 0.35f;    // v0.18.88 上调（大破坏配大震动）
+
+            switch (type)
+            {
+                case TerrainDestructionType.EnergyStorm:
+                    // 能量风暴：烧焦+点火+加热+移除龙卷风+爆炸伤害（v0.18.88 伤害/加热上调）
+                    options.set_fire = true;
+                    options.add_heat = 25;
+                    options.remove_tornado = true;
+                    options.lightning_effect = false;
+                    options.damage = 50;
+                    break;
+
+                case TerrainDestructionType.DimensionalStrike:
+                    // 维度打击：烧焦+少量加热+爆炸伤害（高度变化在ApplyDestructionToTile中处理；v0.18.88 上调）
+                    options.add_heat = 10;
+                    options.damage = 90;
+                    break;
+
+                case TerrainDestructionType.DivinePunishment:
+                    // 神罚：烧焦+点火+强加热+高爆炸伤害（v0.18.88 大幅上调，匹配超神级特效）
+                    options.set_fire = true;
+                    options.add_heat = 45;
+                    options.damage = 160;
+                    break;
+
+                case TerrainDestructionType.Generic:
+                default:
+                    // 通用型：烧焦+少量加热+基础爆炸伤害（v0.18.88 上调）
+                    options.add_heat = 10;
+                    options.damage = 20;
+                    break;
+            }
+
+            return options;
+        }
+
+        /// <summary>
+        /// 对单个地块应用破坏效果
+        /// </summary>
+        /// <summary>v0.28.39：形状命中判定（返回 dist 用于概率衰减）</summary>
+        private static bool InShape(Vector2 center, int x, int y, float radius, DestructionShape shape, float angleDeg, out float dist)
+        {
+            Vector2 p = new Vector2(x, y);
+            Vector2 d = p - center;
+            dist = d.magnitude;
+            // v0.28.42：边缘哈希抖动——让破坏轮廓像"撕裂"，不是规整几何
+            int hsh = ((x * 73856093) ^ (y * 19349663)) & 255;
+            int hsh2 = ((x * 83492791) ^ (y * 19349663)) & 63;
+            // v0.28.47：两层噪声（粗 ±11% + 细 ±4%），破坏轮廓更像自然崩裂
+            float jitter = 1f + (hsh / 255f - 0.5f) * 0.22f + (hsh2 / 63f - 0.5f) * 0.08f;
+            if (radius <= 0f) return false;
+            switch (shape)
+            {
+                case DestructionShape.Ring:
+                    return dist <= radius * jitter && dist >= radius * 0.62f * jitter;
+                case DestructionShape.Line:
+                    {
+                        float ang = angleDeg * Mathf.Deg2Rad;
+                        Vector2 axis = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+                        float along = Vector2.Dot(d, axis);
+                        float perp = Mathf.Abs(d.x * -axis.y + d.y * axis.x);
+                        return Mathf.Abs(along) <= radius * jitter && perp <= Mathf.Max(1.2f, radius * 0.16f) * jitter;
+                    }
+                case DestructionShape.Arc:
+                    {
+                        if (dist > radius * jitter || dist < radius * 0.55f) return false;
+                        float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
+                        return Mathf.Abs(Mathf.DeltaAngle(ang, angleDeg)) <= 55f;
+                    }
+                case DestructionShape.Spokes:
+                    {
+                        if (dist > radius * jitter) return false;
+                        if (dist < radius * 0.18f) return true;
+                        float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
+                        float seg = 360f / 8f;
+                        float off = Mathf.Repeat(ang + seg * 0.5f, seg) - seg * 0.5f;
+                        // v0.28.47：辐条内宽外窄 + 角度抖动（尖端散开）
+                        float widthDeg = Mathf.Lerp(18f, 5f, dist / radius) * jitter;
+                        float wobble = (hsh2 - 31) * 0.06f;
+                        return Mathf.Abs(off + wobble) <= widthDeg;
+                    }
+                default:
+                    return dist <= radius * jitter;
+            }
+        }
+        private static bool ApplyDestructionToTile(
+            WorldTile tile,
+            TerrainDestructionType destructionType,
+            TerraformOptions options,
+            Actor caster)
+        {
+            if (tile == null) return false;
+
+            // v0.28.77：默认保护建筑/资源；v0.29.6：12/13 阶的神罚与维度打击可摧毁建筑
+            try
+            {
+                if (tile.building != null || tile.hasBuilding())
+                {
+                    bool canBreak = destructionType == TerrainDestructionType.DivinePunishment
+                                 || destructionType == TerrainDestructionType.DimensionalStrike;
+                    if (canBreak && tile.building != null)
+                    {
+                        try { tile.building.getHit(9999f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                    }
+                    return false;
+                }
+            }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            try
+            {
+                // 盖亚契约检查（保护某些地块不被破坏）
+                try
+                {
+                    if (!MapAction.checkTileDamageGaiaCovenant(tile, true))
+                    {
+                        return false;
+                    }
+                }
+                catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+
+                // 跳过液体地块（海洋等）
+                if (tile.Type != null && tile.Type.liquid)
+                {
+                    // 维度打击可以移除液体
+                    if (destructionType == TerrainDestructionType.DimensionalStrike)
+                    {
+                        try { MapAction.removeLiquid(tile); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+                    }
+                    else
+                    {
+                        return false;
+                    }
+                }
+
+                // v0.19.14 渲染安全门：图形缺失的 tile 不做任何破坏（见 IsTileRenderSafe 注释）
+                if (!IsTileRenderSafe(tile))
+                {
+                    Code.Core.DSDebug.Verbose("[地形破坏] 跳过渲染不安全地块: " + tile.pos.x + "," + tile.pos.y);
+                    return false;
+                }
+
+                // 应用地形破坏（v0.18.77：原版 explodeTile 中心格全强度——
+                // 单位爆炸伤害 + 炸树(explodable) + 炸坑(decreaseTile) + 烧焦 + 随机火）
+                MapAction.explodeTile(tile, 0f, 1f, tile, options);
+
+                // v0.44.3：火系破坏——打出去地面变岩浆
+                // v0.44.4：限制岩浆生成——只有中高阶才出，且概率30%，避免打久了世界全变岩浆海
+                if (destructionType == TerrainDestructionType.FireLava)
+                {
+                    // 5阶以下不生成岩浆，只是烧焦
+                    int tier = Code.Data.CultivationData.GetRealmTier(caster);
+                    if (tier >= 5 && UnityEngine.Random.value < 0.3f)
+                    {
+                        try { LavaHelper.addLava(tile, "lava3"); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                    }
+                }
+
+                // 建筑伤害（explodeTile 只炸液体建筑；applyTileDamage 的 damage_buildings 逻辑手动补，含非城市建筑）
+                if (options.damage_buildings && tile.hasBuilding() && tile.building.isAlive())
+                {
+                    try { tile.building.getHit(options.damage); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+                }
+
+                // 固定点火（fire_timestamp + setFireData）
+                if (options.set_fire && tile.Type != null && !tile.Type.liquid)
+                {
+                    try { tile.data.fire_timestamp = World.world.getCurWorldTime(); tile.setFireData(true); } catch { }
+                }
+
+                // 加热
+                if (options.add_heat != 0)
+                {
+                    try { World.world.heat.addTile(tile, options.add_heat); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+                }
+
+                // 移除龙卷风
+                if (options.remove_tornado)
+                {
+                    try { MapAction.tryRemoveTornadoFromTile(tile); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+                }
+
+                // 应用特定类型的额外效果
+                switch (destructionType)
+                {
+                    case TerrainDestructionType.DimensionalStrike:
+                        // 维度打击：降低地块高度（v0.19.6 连续两次降格=陆地打没，露沙/水）
+                        // v0.19.14：每步降格前重新取格并校验——还能降才降，杜绝把 tile 降进渲染死区
+                        if (CanDecrease(tile))
+                        {
+                            try { MapAction.decreaseTile(tile, false, "flash"); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+                            tile = RefreshTileRef(tile);
+                        }
+                        if (tile != null && CanDecrease(tile))
+                        {
+                            try { MapAction.decreaseTile(tile, false, "flash"); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+                            tile = RefreshTileRef(tile);
+                        }
+                        // 维度打击：部分地块涌出岩浆（v0.19.6 真神级"打出岩浆"观感；v0.19.14 排除液体与渲染死区）
+                        if (tile != null && IsTileRenderSafe(tile) && !tile.Type.liquid && UnityEngine.Random.value < 0.4f)
+                        {
+                            try { LavaHelper.addLava(tile); RegisterOurLava(tile); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 岩浆化失败: " + ex.Message); }
+                        }
+                        break;
+
+                    case TerrainDestructionType.DivinePunishment:
+                        // 神罚：额外加热
+                        try { World.world.heat.addTile(tile, 10); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+                        // v0.19.6 超神神罚：陆地打没 + 高概率岩浆化（打出岩浆）
+                        // v0.19.14：降格前校验
+                        if (CanDecrease(tile))
+                        {
+                            try { MapAction.decreaseTile(tile, false, "flash"); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+                            tile = RefreshTileRef(tile);
+                        }
+                        if (tile != null && IsTileRenderSafe(tile) && !tile.Type.liquid && UnityEngine.Random.value < 0.55f)
+                        {
+                            try { LavaHelper.addLava(tile); RegisterOurLava(tile); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 岩浆化失败: " + ex.Message); }
+                        }
+                        break;
+
+                    case TerrainDestructionType.EnergyStorm:
+                        // v0.19.6 登神能量风暴：部分地块岩浆化（能量宣泄灼烧大地成岩浆）
+                        // v0.19.14：排除液体与渲染死区
+                        if (IsTileRenderSafe(tile) && !tile.Type.liquid && UnityEngine.Random.value < 0.3f)
+                        {
+                            try { LavaHelper.addLava(tile); RegisterOurLava(tile); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 岩浆化失败: " + ex.Message); }
+                        }
+                        break;
+                }
+
+                return true;
+            }
+            catch (Exception e)
+            {
+                Code.Core.DSDebug.Verbose($"[地形破坏] ApplyDestructionToTile 异常: {e.Message}");
+                return false;
+            }
+        }
+
+        // ============================================================
+        // v0.21.0 顶级破坏增强（分级力度 + 圆形岩浆坑 + 直线裂缝 + 脚下保护）
+        // 破坏力分级机制思路（境界×招式轻重→破坏力分级，
+        // 重击才炸坑、终极才出岩浆），API 组合/参数/流程均为本项目原创。
+        // ============================================================
+
+        /// <summary>招式轻重（与招式编排语义一致，独立定义避免跨命名空间耦合）。</summary>
+        public enum DestructionScale { Light = 0, Heavy = 1, Ultimate = 2 }
+
+    }
+}

@@ -1,0 +1,515 @@
+// ============================================================
+
+using UnityEngine;
+
+namespace Code.Core
+{
+    /// <summary>
+    /// NML原生配置回调类
+    /// 配置项在default_config.json中定义，NML自动在游戏设置界面生成UI
+    /// 回调方法格式：类名:方法名
+    /// </summary>
+    public static class GeneCultivationConfig
+    {
+        // === 称号和境界后缀 ===
+        public static bool EnableTitleSuffix = true;
+        public static bool EnableUnitAura = true;   // v0.26.101：常驻浮光（11阶+超能单位视野内派生色光晕）
+
+        // === 自动收藏（按具体境界分开，删除笼统的"高境界/突破"和组织收藏）===
+        public static bool AutoFavoriteTier8 = false;   // 8阶干涉者以上
+        public static bool AutoFavoriteTier9 = false;   // 9阶解析者以上
+        public static bool AutoFavoriteTier10 = true;   // 10阶使徒级以上
+        public static bool AutoFavoriteTier11 = true;   // 11阶登神级以上
+        public static bool AutoFavoriteTier12 = true;   // 12阶真神级以上
+        public static bool AutoFavoriteTier13 = true;   // 13阶超神级
+
+        // === 修炼系统 ===
+        public static bool EnableAutoCultivation = true;
+        public static bool EnableAutoAwakening = true;
+        public static bool EnableAutoBreakthrough = true;
+        public static bool EnableAnimalAwakening = true;
+
+        // === 世界交互 ===
+        public static bool EnableDisasterSystem = true;
+        public static bool EnableVoidRifts = true;
+        public static bool EnableRealmEvents = true;
+
+        // === 生命恢复全局总闸（开关：是否在战斗中拦截一切外部治疗）===
+        public static bool EnableGlobalHealthSuppression = true;
+
+        // === 境界压制（v0.18.3：getHit 当场结算跨境界真伤/减免）===
+        public static bool EnableRealmSuppression = true;
+
+        // === 能量抵伤（v0.18.3：受伤扣血时消耗超能能量抵伤）===
+        public static bool EnableEnergyAbsorb = true;
+
+        // === 全局播报总闸（开关：是否弹出屏幕中央大通知）===
+        public static bool EnableGlobalNotifications = true;
+
+        // === 黑色方碑效果（开关：4阶突破时调用原版方碑进化）===
+        public static bool EnableMonolithEffect = true;
+
+        // === UI 字体倍率（v0.26.29：模组设置滑块 1.0~5.0×，作用于模组自绘 IMGUI 界面）===
+        public static float UiFontScale = 1f;
+
+        // === 异能组织（宗门）系统总闸（v0.26.28：模组设置里可整块关闭）===
+        public static bool EnableSectSystem = true;
+
+        // === 性能优化开关（v0.46.0）===
+        // 每个优化独立开关，出错可单独关闭
+        public static bool EnableDeathImmediateCleanup = true;  // 死亡即时清理（单位死亡时立即清字典）
+        public static bool EnableFxTiering = true;              // 特效分级降级（S/A/B/C四级，按档位自动降频）
+        public static bool EnablePerfProbe = false;             // 性能探针（默认关，调试用，输出到perf_log.txt）
+
+        // === UI设置 ===
+
+        // === 修炼参数（滑块）===
+        public static float CultivationRateMultiplier = 3.0f;
+        /// <summary>v0.33.0：难度倍率（0.5 简单 ~ 3.0 极难；影响深度觉醒速度、突破门槛、成神基因数）</summary>
+        public static float DifficultyScale = 1.0f;
+        public static float MortalAwakenChance = 0.01f;
+
+        /// <summary>v0.26.31：超能者占「可修炼人口」的软上限（0.10 = 10%）；达到即停止自动觉醒，人口增长后再按比例补。0 = 不限制</summary>
+        public static float MaxAwakenedRatio = 0.10f;
+
+        /// <summary>v0.26.82：我们打出的岩浆多少年后自然冷却回陆地（0 = 不冷却）</summary>
+        public static float LavaCoolYears = 2f;
+
+        /// <summary>v0.28.2：法阵强度 0=关闭 1=弱（默认）2=标准</summary>
+        public static float MagicCircleStrength = 1f;
+
+        /// <summary>v0.28.86：丰富特效模式（多层叠加 + 更大尺寸上限），关掉更省性能</summary>
+        public static bool EnableRichFx = true;
+
+        /// <summary>v0.28.62：范围/单体伤害是否误伤同阵营（默认关）</summary>
+        public static bool EnableFriendlyFire = false;
+
+        /// <summary>v0.28.86：丰富特效开关回调</summary>
+        public static void EnableRichFxCallBack(bool newValue) { EnableRichFx = newValue; }
+
+        /// <summary>v0.28.44：虫族（Zerg 模组单位）是否允许觉醒修炼</summary>
+        public static bool EnableZergAwakening = true;
+
+        /// <summary>v0.26.106：超神（13 阶）诞生时自动移入圣所（关闭则需手动移入）</summary>
+        public static bool AutoSanctuaryOnOvergod = true;
+
+        public static float TurbulenceDecayRate = 5.0f;
+
+        // === 调试设置 ===
+        public static bool EnableVerboseLog = false;
+
+        // === 基因编辑器调试模式（P3 v0.24.0：手机无 F8，改由设置开关驱动；
+        //    开启时亚种编辑器基因页签渲染示例基因组（只读预览渲染管线），默认关闭保持零污染）===
+        public static bool EnableGeneEditorDebug = false;
+
+        // ============================================================
+        //  回调方法（NML配置改变时调用）
+        // ============================================================
+
+        // === 称号和境界后缀回调 ===
+        public static void EnableTitleSuffixCallBack(bool newValue)
+        {
+            EnableTitleSuffix = newValue;
+        }
+
+        /// <summary>常驻浮光开关回调（v0.26.101）：关掉后不再给视野内 11 阶+ 超能单位挂光晕</summary>
+        public static void EnableUnitAuraCallBack(bool newValue)
+        {
+            EnableUnitAura = newValue;
+        }
+
+        /// <summary>异能组织系统开关回调（v0.26.28）：关掉时清空运行时组织，不再自动创立/招募/结算</summary>
+        public static void EnableSectSystemCallBack(bool newValue)
+        {
+            EnableSectSystem = newValue;
+            if (!newValue)
+            {
+                try { Code.Sect.SectManager.ClearRuntime(); } catch { }
+            }
+            try { DSDebug.Verbose("[GeneCultivation] 异能组织系统: " + (newValue ? "开" : "关")); } catch { }
+        }
+
+        /// <summary>死亡即时清理开关回调（v0.46.0）</summary>
+        public static void EnableDeathImmediateCleanupCallBack(bool newValue)
+        {
+            EnableDeathImmediateCleanup = newValue;
+            try { DSDebug.Verbose("[GeneCultivation] 死亡即时清理: " + (newValue ? "开" : "关")); } catch { }
+        }
+
+        /// <summary>特效分级降级开关回调（v0.46.1）</summary>
+        public static void EnableFxTieringCallBack(bool newValue)
+        {
+            EnableFxTiering = newValue;
+            try { DSDebug.Verbose("[GeneCultivation] 特效分级降级: " + (newValue ? "开" : "关")); } catch { }
+        }
+
+        /// <summary>性能探针开关回调（v0.46.2）</summary>
+        public static void EnablePerfProbeCallBack(bool newValue)
+        {
+            EnablePerfProbe = newValue;
+            // PerfProbe.Enabled 是只读属性，直接读取 GeneCultivationConfig.EnablePerfProbe，不需要赋值
+            try { DSDebug.Verbose("[GeneCultivation] 性能探针: " + (newValue ? "开" : "关")); } catch { }
+        }
+
+        /// <summary>字体倍率回调（v0.26.29）</summary>
+        public static void UiFontScaleCallBack(float newValue)
+        {
+            UiFontScale = Mathf.Clamp(newValue, 1f, 5f);
+        }
+
+        /// <summary>把逻辑字号按倍率放大（钳 1~5 倍；结果至少 6，避免缩成不可读）</summary>
+        public static int ScaleFont(int fontSize)
+        {
+            if (fontSize <= 0) return fontSize;
+            float scale = Mathf.Clamp(UiFontScale, 1f, 5f);
+            if (scale <= 1.001f) return fontSize;
+            return Mathf.Max(6, Mathf.RoundToInt(fontSize * scale));
+        }
+
+        // === 自动收藏回调（按境界分开）===
+        public static void AutoFavoriteTier8CallBack(bool newValue)
+        {
+            AutoFavoriteTier8 = newValue;
+        }
+
+        public static void AutoFavoriteTier9CallBack(bool newValue)
+        {
+            AutoFavoriteTier9 = newValue;
+        }
+
+        public static void AutoFavoriteTier10CallBack(bool newValue)
+        {
+            AutoFavoriteTier10 = newValue;
+        }
+
+        public static void AutoFavoriteTier11CallBack(bool newValue)
+        {
+            AutoFavoriteTier11 = newValue;
+        }
+
+        public static void AutoFavoriteTier12CallBack(bool newValue)
+        {
+            AutoFavoriteTier12 = newValue;
+        }
+
+        public static void AutoFavoriteTier13CallBack(bool newValue)
+        {
+            AutoFavoriteTier13 = newValue;
+        }
+
+        // === 修炼系统回调 ===
+        public static void EnableAutoCultivationCallBack(bool newValue)
+        {
+            EnableAutoCultivation = newValue;
+        }
+
+        public static void EnableAutoAwakeningCallBack(bool newValue)
+        {
+            EnableAutoAwakening = newValue;
+        }
+
+        public static void EnableAutoBreakthroughCallBack(bool newValue)
+        {
+            EnableAutoBreakthrough = newValue;
+        }
+
+        public static void EnableAnimalAwakeningCallBack(bool newValue)
+        {
+            EnableAnimalAwakening = newValue;
+        }
+
+        // === 世界交互回调 ===
+        public static void EnableDisasterSystemCallBack(bool newValue)
+        {
+            EnableDisasterSystem = newValue;
+        }
+
+        public static void EnableVoidRiftsCallBack(bool newValue)
+        {
+            EnableVoidRifts = newValue;
+        }
+
+        public static void EnableRealmEventsCallBack(bool newValue)
+        {
+            EnableRealmEvents = newValue;
+        }
+
+
+        public static void EnableGlobalHealthSuppressionCallBack(bool newValue)
+        {
+            EnableGlobalHealthSuppression = newValue;
+        }
+
+        public static void EnableGlobalNotificationsCallBack(bool newValue)
+        {
+            EnableGlobalNotifications = newValue;
+        }
+
+        public static void EnableMonolithEffectCallBack(bool newValue)
+        {
+            EnableMonolithEffect = newValue;
+        }
+
+
+        // === UI设置回调 ===
+
+        // === 修炼参数回调 ===
+        public static void DifficultyScaleCallBack(float newValue)
+        {
+            DifficultyScale = Mathf.Clamp(newValue, 0.5f, 3.0f);
+        }
+
+        public static void CultivationRateMultiplierCallBack(float newValue)
+        {
+            CultivationRateMultiplier = newValue;
+        }
+
+        public static void MortalAwakenChanceCallBack(float newValue)
+        {
+            MortalAwakenChance = newValue;
+        }
+
+        /// <summary>觉醒人口占比上限回调（v0.26.31）</summary>
+        public static void MaxAwakenedRatioCallBack(float newValue)
+        {
+            MaxAwakenedRatio = Mathf.Clamp(newValue, 0f, 1f);
+        }
+
+        /// <summary>岩浆冷却年限回调（v0.26.82）</summary>
+        /// <summary>v0.27.10：境界压制开关</summary>
+        public static void EnableRealmSuppressionCallBack(bool newValue)
+        {
+            EnableRealmSuppression = newValue;
+        }
+
+        /// <summary>v0.27.10：能量吸收开关</summary>
+        public static void EnableEnergyAbsorbCallBack(bool newValue)
+        {
+            EnableEnergyAbsorb = newValue;
+        }
+
+        /// <summary>v0.28.44：虫族觉醒开关回调</summary>
+        public static void EnableZergAwakeningCallBack(bool newValue)
+        {
+            EnableZergAwakening = newValue;
+        }
+
+        /// <summary>法阵强度回调（v0.28.2）</summary>
+        public static void MagicCircleStrengthCallBack(float newValue)
+        {
+            MagicCircleStrength = Mathf.Clamp(newValue, 0f, 2f);
+        }
+
+        public static void LavaCoolYearsCallBack(float newValue)
+        {
+            LavaCoolYears = Mathf.Clamp(newValue, 0f, 20f);
+        }
+
+        /// <summary>自动移入圣所开关回调（v0.26.106）</summary>
+        public static void AutoSanctuaryOnOvergodCallBack(bool newValue)
+{
+            AutoSanctuaryOnOvergod = newValue;
+}
+
+
+        public static void TurbulenceDecayRateCallBack(float newValue)
+        {
+            TurbulenceDecayRate = newValue;
+        }
+
+        // === 调试设置回调 ===
+        public static void EnableVerboseLogCallBack(bool newValue)
+        {
+            EnableVerboseLog = newValue;
+            DSDebug.EnableVerboseLog = newValue;
+        }
+
+        // === 基因编辑器调试模式回调 ===
+        public static void EnableGeneEditorDebugCallBack(bool newValue)
+        {
+            EnableGeneEditorDebug = newValue;
+        }
+
+    }
+
+    /// <summary>
+    /// 配置管理器（兼容层）
+    /// 所有配置值实际存储在GeneCultivationConfig中，NML自动管理持久化
+    /// 此类保留是为了兼容现有代码，所有静态属性都转发到GeneCultivationConfig
+    /// </summary>
+    public static class DSConfigManager
+    {
+        // ============================================================
+        //  兼容属性（转发到GeneCultivationConfig）
+        // ============================================================
+
+        // === 称号和境界后缀 ===
+        public static bool EnableTitleSuffix
+        {
+            get => GeneCultivationConfig.EnableTitleSuffix;
+            set => GeneCultivationConfig.EnableTitleSuffix = value;
+        }
+
+        // === 自动收藏（按境界分开）===
+        public static bool AutoFavoriteTier8
+        {
+            get => GeneCultivationConfig.AutoFavoriteTier8;
+            set => GeneCultivationConfig.AutoFavoriteTier8 = value;
+        }
+
+        public static bool AutoFavoriteTier9
+        {
+            get => GeneCultivationConfig.AutoFavoriteTier9;
+            set => GeneCultivationConfig.AutoFavoriteTier9 = value;
+        }
+
+        public static bool AutoFavoriteTier10
+        {
+            get => GeneCultivationConfig.AutoFavoriteTier10;
+            set => GeneCultivationConfig.AutoFavoriteTier10 = value;
+        }
+
+        public static bool AutoFavoriteTier11
+        {
+            get => GeneCultivationConfig.AutoFavoriteTier11;
+            set => GeneCultivationConfig.AutoFavoriteTier11 = value;
+        }
+
+        public static bool AutoFavoriteTier12
+        {
+            get => GeneCultivationConfig.AutoFavoriteTier12;
+            set => GeneCultivationConfig.AutoFavoriteTier12 = value;
+        }
+
+        public static bool AutoFavoriteTier13
+        {
+            get => GeneCultivationConfig.AutoFavoriteTier13;
+            set => GeneCultivationConfig.AutoFavoriteTier13 = value;
+        }
+
+        // === 修炼系统 ===
+        public static bool EnableAutoCultivation
+        {
+            get => GeneCultivationConfig.EnableAutoCultivation;
+            set => GeneCultivationConfig.EnableAutoCultivation = value;
+        }
+
+        public static bool EnableAutoAwakening
+        {
+            get => GeneCultivationConfig.EnableAutoAwakening;
+            set => GeneCultivationConfig.EnableAutoAwakening = value;
+        }
+
+        public static bool EnableAutoBreakthrough
+        {
+            get => GeneCultivationConfig.EnableAutoBreakthrough;
+            set => GeneCultivationConfig.EnableAutoBreakthrough = value;
+        }
+
+        public static bool EnableAnimalAwakening
+        {
+            get => GeneCultivationConfig.EnableAnimalAwakening;
+            set => GeneCultivationConfig.EnableAnimalAwakening = value;
+        }
+
+        // === 世界交互 ===
+        public static bool EnableDisasterSystem
+        {
+            get => GeneCultivationConfig.EnableDisasterSystem;
+            set => GeneCultivationConfig.EnableDisasterSystem = value;
+        }
+
+        public static bool EnableVoidRifts
+        {
+            get => GeneCultivationConfig.EnableVoidRifts;
+            set => GeneCultivationConfig.EnableVoidRifts = value;
+        }
+
+        public static bool EnableRealmEvents
+        {
+            get => GeneCultivationConfig.EnableRealmEvents;
+            set => GeneCultivationConfig.EnableRealmEvents = value;
+        }
+
+
+        public static bool EnableGlobalHealthSuppression
+        {
+            get => GeneCultivationConfig.EnableGlobalHealthSuppression;
+            set => GeneCultivationConfig.EnableGlobalHealthSuppression = value;
+        }
+
+        public static bool EnableGlobalNotifications
+        {
+            get => GeneCultivationConfig.EnableGlobalNotifications;
+            set => GeneCultivationConfig.EnableGlobalNotifications = value;
+        }
+
+
+        public static bool EnableMonolithEffect
+        {
+            get => GeneCultivationConfig.EnableMonolithEffect;
+            set => GeneCultivationConfig.EnableMonolithEffect = value;
+        }
+
+        // === v0.18.7 补齐门面桥接（GeneCultivationConfig 字段 → DSConfigManager 属性）===
+
+        public static bool EnableRealmSuppression
+        {
+            get => GeneCultivationConfig.EnableRealmSuppression;
+            set => GeneCultivationConfig.EnableRealmSuppression = value;
+        }
+
+        public static bool EnableEnergyAbsorb
+        {
+            get => GeneCultivationConfig.EnableEnergyAbsorb;
+            set => GeneCultivationConfig.EnableEnergyAbsorb = value;
+        }
+
+        public static bool EnableVerboseLog
+        {
+            get => GeneCultivationConfig.EnableVerboseLog;
+            set => GeneCultivationConfig.EnableVerboseLog = value;
+        }
+
+        public static bool EnableGeneEditorDebug
+        {
+            get => GeneCultivationConfig.EnableGeneEditorDebug;
+            set => GeneCultivationConfig.EnableGeneEditorDebug = value;
+        }
+
+        public static float CultivationRateMultiplier
+        {
+            get => GeneCultivationConfig.CultivationRateMultiplier;
+            set => GeneCultivationConfig.CultivationRateMultiplier = value;
+        }
+
+        public static float MortalAwakenChance
+        {
+            get => GeneCultivationConfig.MortalAwakenChance;
+            set => GeneCultivationConfig.MortalAwakenChance = value;
+        }
+
+        public static float TurbulenceDecayRate
+        {
+            get => GeneCultivationConfig.TurbulenceDecayRate;
+            set => GeneCultivationConfig.TurbulenceDecayRate = value;
+        }
+
+        // === UI设置 ===
+
+        public static string CurrentLanguage = "cz";
+
+        // ============================================================
+        //  兼容方法（空操作，NML自动管理持久化）
+        // ============================================================
+
+        /// <summary>加载配置（空操作，NML自动管理）</summary>
+        public static void LoadConfig()
+        {
+            // NML原生配置系统自动加载和持久化，不需要手动操作
+            DSDebug.Verbose("[GeneCultivation] 配置系统已初始化（NML原生配置）");
+        }
+
+    }
+}
+

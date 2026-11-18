@@ -1,0 +1,246 @@
+// ============================================================
+
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using Code.Core;
+using Code.Realm;
+using Code.Sect;
+
+namespace Code.Data
+{
+    /// <summary>
+    /// 超能数据静态访问层
+    /// 所有数据存储于ActorData的custom_data容器，随存档自动持久化
+    /// 注意：custom_data key字符串保持不变以兼容存档迁移
+    /// </summary>
+    public static partial class CultivationData
+    {
+        // ===== 数据键常量（v0.47.17：字符串集中到 Code.Core.Persistence.SaveKeys，此处仅作别名）=====
+        private const string K_ENERGY = Code.Core.Persistence.SaveKeys.Energy;
+        private const string K_TURB = Code.Core.Persistence.SaveKeys.Turbulence;
+        private const string K_TIER = Code.Core.Persistence.SaveKeys.Tier;
+        private const string K_ANCHOR_MIND = Code.Core.Persistence.SaveKeys.AnchorMind;
+        private const string K_DOMAIN = Code.Core.Persistence.SaveKeys.Domain;
+        private const string K_SANCTUARY_ACTIVE = Code.Core.Persistence.SaveKeys.SanctuaryActive;
+        private const string K_IN_DIVINE_REALM = Code.Core.Persistence.SaveKeys.InDivineRealm;
+        private const string K_PERMANENTLY_FALLEN = Code.Core.Persistence.SaveKeys.PermanentlyFallen;
+        private const string K_ENLIGHTENMENT_EXP = Code.Core.Persistence.SaveKeys.EnlightenmentExp;
+        private const string K_ENLIGHT_DURATION = Code.Core.Persistence.SaveKeys.EnlightenmentDuration;
+        private const string K_LAST_YEAR = Code.Core.Persistence.SaveKeys.LastYear;
+        private const string K_COOLDOWN_PREFIX = Code.Core.Persistence.SaveKeys.CooldownPrefix;
+        private const string K_MASTERY = Code.Core.Persistence.SaveKeys.Mastery;
+        private const string K_PACT_CONTROL = Code.Core.Persistence.SaveKeys.PactControl;
+        private const string K_GENE_ENERGY_CACHE = Code.Core.Persistence.SaveKeys.GeneEnergyCache;
+        private const string K_LINKAGE_DAMAGE = Code.Core.Persistence.SaveKeys.LinkageDamage;
+        private const string K_LINKAGE_DEFENSE = Code.Core.Persistence.SaveKeys.LinkageDefense;
+        private const string K_LINKAGE_HEALTH = Code.Core.Persistence.SaveKeys.LinkageHealth;
+        private const string K_LINKAGE_SKILL = Code.Core.Persistence.SaveKeys.LinkageSkill;
+
+        // ============================================================
+        //  基础数值读写
+        // ============================================================
+
+        /// <summary>安全获取单位名字（getName可能因数据损坏抛异常，避免日志行拖垮主逻辑）</summary>
+        private static string SafeGetActorName(Actor actor)
+        {
+            if (actor == null) return "null";
+            try { return actor.getName(); }
+            catch (System.Exception) { return "Actor#" + actor.getID(); }
+        }
+
+        /// <summary>
+        /// 写入前确保custom_data容器存在（null 才 new，对齐原版 BaseSystemData.setInt 语义）。
+        /// 读取路径禁止调用：容器 null 即"无数据"（原版契约），提前 new 空容器会
+        /// ①打破 removeInt 判空保护 ②被原版 checkInt 判定为空后 Dispose（dict 置 null），
+        /// 读档后容器残留而 dict=null → AI 每帧 removeInt NRE（地图保存崩溃）。
+        /// </summary>
+        public static void EnsureCustomDataInitialized(Actor actor)
+        {
+            if (actor == null) return;
+            var data = ActorDataAccessor.GetData(actor);
+            if (data == null) return;
+
+            string actorName = SafeGetActorName(actor);
+
+            try
+            {
+                if (data.custom_data_float == null)
+                {
+                    data.custom_data_float = new CustomDataContainer<float>();
+                }
+            }
+            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+
+            try
+            {
+                if (data.custom_data_int == null)
+                {
+                    data.custom_data_int = new CustomDataContainer<int>();
+                }
+            }
+            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+
+            try
+            {
+                if (data.custom_data_string == null)
+                {
+                    data.custom_data_string = new CustomDataContainer<string>();
+                }
+            }
+            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+
+            try
+            {
+                if (data.custom_data_bool == null)
+                {
+                    data.custom_data_bool = new CustomDataContainer<bool>();
+                }
+            }
+            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+
+            // v0.47.17：存档 schema 版本戳（0→1 为纯标记，不改变任何既有数据）
+            try { Code.Core.Persistence.SaveSchema.Migrate(data); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+        }
+
+        /// <summary>性能优化：一次反射获取ActorData（基础读写统一入口，替代重复GetData）</summary>
+        private static ActorData GetDataOnce(Actor actor)
+        {
+            if (actor == null) return null;
+            return ActorDataAccessor.GetData(actor);
+        }
+
+        public static float GetEnergy(Actor actor)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null) return 0f;
+            if (data.custom_data_float == null) return 0f;
+            data.custom_data_float.TryGetValue(K_ENERGY, out float val);
+            return val;
+        }
+        private static void SetCustomFloat(Actor actor, string key, float value)
+        {
+            if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            EnsureCustomDataInitialized(actor);
+            if (ActorDataAccessor.GetData(actor).custom_data_float == null) return;
+            ActorDataAccessor.GetData(actor).custom_data_float[key] = value;
+        }
+
+        public static void SetEnergy(Actor actor, float value)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null) return;
+            EnsureCustomDataInitialized(actor);
+            if (data.custom_data_float == null) return;
+            data.custom_data_float[K_ENERGY] = Mathf.Max(0f, value);
+        }
+
+        /// <summary>获取基因能量缓存（年度Tick时计算，战斗时直接读取，减轻性能负担）</summary>
+        public static float GetGeneEnergyCache(Actor actor)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null) return 0f;
+            if (data.custom_data_float == null) return 0f;
+            data.custom_data_float.TryGetValue(K_GENE_ENERGY_CACHE, out float val);
+            return val;
+        }
+
+        /// <summary>设置基因能量缓存（年度Tick时调用）</summary>
+        public static void SetGeneEnergyCache(Actor actor, float value)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null) return;
+            EnsureCustomDataInitialized(actor);
+            if (data.custom_data_float == null) return;
+            data.custom_data_float[K_GENE_ENERGY_CACHE] = Mathf.Max(0f, value);
+        }
+
+        /// <summary>读取基因连锁伤害缓存（-1=未缓存）</summary>
+        public static float GetLinkageDamageCache(Actor actor)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null) return -1f;
+            if (data.custom_data_float == null) return -1f;
+            if (data.custom_data_float.TryGetValue(K_LINKAGE_DAMAGE, out float val)) return val;
+            return -1f;
+        }
+        public static void SetLinkageDamageCache(Actor actor, float value)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null) return;
+            EnsureCustomDataInitialized(actor);
+            if (data.custom_data_float == null) return;
+            data.custom_data_float[K_LINKAGE_DAMAGE] = value;
+        }
+
+        /// <summary>读取基因连锁防御缓存（-1=未缓存）</summary>
+        public static float GetLinkageDefenseCache(Actor actor)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null) return -1f;
+            if (data.custom_data_float == null) return -1f;
+            if (data.custom_data_float.TryGetValue(K_LINKAGE_DEFENSE, out float val)) return val;
+            return -1f;
+        }
+        public static void SetLinkageDefenseCache(Actor actor, float value)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null) return;
+            EnsureCustomDataInitialized(actor);
+            if (data.custom_data_float == null) return;
+            data.custom_data_float[K_LINKAGE_DEFENSE] = value;
+        }
+
+                public static void SetLinkageHealthCache(Actor actor, float value)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null) return;
+            EnsureCustomDataInitialized(actor);
+            if (data.custom_data_float == null) return;
+            data.custom_data_float[K_LINKAGE_HEALTH] = value;
+        }
+
+        /// <summary>v0.47.0：读取/写入基因连锁技能伤害缓存（-1=未缓存）</summary>
+        public static float GetLinkageSkillCache(Actor actor)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null || data.custom_data_float == null) return -1f;
+            return data.custom_data_float.TryGetValue(K_LINKAGE_SKILL, out float val) ? val : -1f;
+        }
+        public static void SetLinkageSkillCache(Actor actor, float value)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null) return;
+            EnsureCustomDataInitialized(actor);
+            if (data.custom_data_float == null) return;
+            data.custom_data_float[K_LINKAGE_SKILL] = value;
+        }
+
+        /// <summary>v0.47.0：已解锁基因的原始存储串（引用稳定：集合不变时返回同一对象，供"没变就跳过重算"判断）</summary>
+        public static string GetUnlockedGenesRaw(Actor actor)
+        {
+            var data = ActorDataAccessor.GetData(actor);
+            if (data == null || data.custom_data_string == null) return null;
+            string val;
+            return data.custom_data_string.TryGetValue(K_GENE_UNLOCKED, out val) ? val : null;
+        }
+
+        public static float GetTurbulence(Actor actor)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null) return 0f;
+            if (data.custom_data_float == null) return 0f;
+            data.custom_data_float.TryGetValue(K_TURB, out float val);
+            return val;
+        }
+        public static void SetTurbulence(Actor actor, float value)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null) return;
+            EnsureCustomDataInitialized(actor);
+            if (data.custom_data_float == null) return;
+            data.custom_data_float[K_TURB] = Mathf.Clamp(value, 0f, 100f);
+        }
+
+    }
+}

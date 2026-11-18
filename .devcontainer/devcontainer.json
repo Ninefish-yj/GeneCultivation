@@ -1,0 +1,26 @@
+{
+    "name": "GeneCultivation Cloud Dev",
+    "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+    "features": {
+        "ghcr.io/devcontainers/features/dotnet:2": {}
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "saoudrizwan.claude-dev",
+                "ms-dotnettools.csharp",
+                "eamodio.gitlens"
+            ],
+            "settings": {
+                "dotnet.defaultSolution": "",
+                "cline.apiProvider": "openai-compatible",
+                "cline.openAiBaseUrl": "https://api.deepseek.com/v1",
+                "cline.openAiModelId": "deepseek-chat",
+                "cline.theme": "default",
+                "cline.autoApprove": false
+            }
+        }
+    },
+    "postCreateCommand": "git config --global core.autocrlf false && git config --global init.defaultBranch main && git config --global pull.rebase false && (code --install-extension saoudrizwan.claude-dev --force 2>/dev/null || true)",
+    "remoteUser": "vscode"
+}
