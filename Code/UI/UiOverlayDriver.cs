@@ -1,6 +1,6 @@
 // ============================================================
-// Always-on UI overlay driver for the bound-codex HUD and details window.
-// Created once at mod load so the HUD is not tied to another window's OnGUI.
+// 常驻 UI 覆盖层驱动：目前只负责战斗伤害飘字。
+// 在模组加载时创建一次，避免绑定到某个窗口的 OnGUI 生命周期。
 // ============================================================
 using UnityEngine;
 
@@ -14,8 +14,6 @@ namespace Code.UI
             long perfT0 = Code.Core.PerfMeter.Begin();
             try
             {
-                try { SkillBarHud.OnGUI(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                try { SkillBarWindow.OnGUI(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 // v0.48.3：战斗伤害飘字（世界坐标 → 屏幕 IMGUI）
                 try { Code.Combat.Fx.CombatDamageNumbers.OnGUI(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             }

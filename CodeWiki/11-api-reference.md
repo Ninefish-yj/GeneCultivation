@@ -177,10 +177,8 @@
 | 类 / 方法 | 文件 | 说明 |
 | --- | --- | --- |
 | `AbilityCodexPanel.Update/OnGUI` | [AbilityCodexPanel.cs](../Code/UI/AbilityCodexPanel.cs) | Shift+L 主面板 |
-| `SkillBarWindow.Show/Hide` | [SkillBarWindow.cs](../Code/UI/SkillBarWindow.cs) | 当前超能详情 |
 | `PactCodexWindow` | [PactCodexWindow.cs](../Code/UI/PactCodexWindow.cs) | Shift+P |
 | `DimensionRealmWindow` | [DimensionRealmWindow.cs](../Code/UI/DimensionRealmWindow.cs) | Shift+B |
-| `SkillBarHud.HandleInput` | [SkillBarHud.cs](../Code/UI/SkillBarHud.cs) | 单槽，按 1 施放 |
 | `DebugPanel.OnGUI` | [DebugPanel.cs](../Code/UI/DebugPanel.cs#L59) | F3 |
 | `UnitWindowIntegration` | [UnitWindowIntegration.cs](../Code/UI/UnitWindowIntegration.cs) | 单位窗 |
 | `UnitWindowPowerRow` | [UnitWindowPowerRow.cs](../Code/UI/UnitWindowPowerRow.cs) | 战力行 |
@@ -190,7 +188,6 @@
 | `DSUITheme` / `DSGUISkinHelper` | `Code/UI/DSUITheme.cs` | 主题/样式缓存 |
 | `UILocalization.Get/Format` | [UILocalization.cs](../Code/UI/UILocalization.cs) | 本地化 |
 | `GeneIconCache` | [GeneIconCache.cs](../Code/UI/GeneIconCache.cs) | 图标缓存 |
-| `PossessionGate` | `Code/UI/PossessionGate.cs` | 附身门禁 |
 
 ## 11. 常用扩展点速记
 

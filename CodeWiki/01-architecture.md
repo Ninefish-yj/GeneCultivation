@@ -56,7 +56,7 @@ flowchart TB
 
     subgraph UI["表现层 Code/UI"]
         TAB[单位窗集成 / 基因页签]
-        WIN[图鉴 / 协定 / 维度 / 技能栏 / 调试]
+        WIN[图鉴 / 协定 / 维度 / 调试]
         THEME[主题 / 本地化 / 输入拦截]
     end
 
@@ -105,7 +105,7 @@ flowchart TB
 | 2.1.1 | 显式挂单位窗页签补丁 | `UnitWindow.OnEnable/showInfo/showStatsRows/OnDisable` 四个 Postfix |
 | 2.1.2 | 显式挂基因编辑器渲染补丁 | `GeneEditor.loadGeneButtons/loadChromosomes/showGenes/...` 等 10 个前缀 |
 | 2.2 | 鼠标事件拦截 | `MouseOverlayBlocker.EnsureInitialized()` |
-| 2.2.1 | 常驻 UI 驱动 | `UiOverlayDriver`（技能栏/技能库） |
+| 2.2.1 | 常驻 UI 驱动 | `UiOverlayDriver`（战斗伤害飘字） |
 | 2.3 | 输入拦截补丁 | `InputBlocker.Patch()` |
 | 3 | 调试面板（F3） | `DebugPanel` |
 | 4 | 登神道藏主面板（Shift+L） | `AbilityCodexPanel` |

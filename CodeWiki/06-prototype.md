@@ -92,7 +92,7 @@ flowchart TD
 | 基因 | 图鉴系别/图元/效果类型映射本质与机制基因；不再依赖 58 个旧标签 |
 | 战斗 | AI 站位、招式选择、光环、元素色都读当前图鉴条目 |
 | 战力 | `SuperpowerPact` 品质乘区直接取 `entry.Tier`（1~6） |
-| UI | 图鉴面板、单位窗行、技能栏 HUD 均读 `ds_codex_ability` |
+| UI | 图鉴面板、单位窗行均读 `ds_codex_ability` |
 
 ## 9. 扩展指南（摘要）
 

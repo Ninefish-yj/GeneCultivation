@@ -178,13 +178,12 @@ class SectData {
 
 - 闭源 DLL，无公开 API；
 - **能做**：自动检测（2 秒重试，因 NML 加载顺序）；3D 模式下屏蔽本模组屏幕层（Cine）特效；保留世界状态类表现（地形/原版天灾/数值/状态）；
-- `WorldfallBridge`：检测到后隐藏本模组技能栏，把技能交给 Worldfall 魔法面板（`OpenMagicPanel/ClosePanel`）；
+- `WorldfallBridge`：检测到后把图鉴技能注入 Worldfall 魔法面板（`OpenMagicPanel/ClosePanel`）；
 - `WorldfallSkillRegistry`：技能映射注册。
 
-### 5.3 AssetLibrary 与 FirstPerson
+### 5.3 AssetLibrary
 
-- [AssetLibraryNullGuard.cs](../Code/Compat/AssetLibraryNullGuard.cs)：资源库空值保护，防第三方资产缺失导致 NRE；
-- [FirstPersonBag.cs](../Code/Compat/FirstPersonBag.cs)：第一人称背包兼容。
+- [AssetLibraryNullGuard.cs](../Code/Compat/AssetLibraryNullGuard.cs)：资源库空值保护，防第三方资产缺失导致 NRE。
 
 ## 6. 原版宗教 / 信仰
 
