@@ -84,7 +84,7 @@ namespace Code.Combat.AI
                 if (CultivationData.GetRealmTier(unit) < MinFightTier) continue;
                 // v0.27.29 放开修炼流高阶：11 阶+ 无超能原型的登神/真神/超神单位也进招式系统
                 //   （此前只有超能觉醒单位能出招，修炼流 13 阶只靠境界大招，观感"就两个效果"）
-                if (!PrototypeRegistry.HasPrototype(unit) && CultivationData.GetRealmTier(unit) < 11) continue;
+                if (!AbilityCodexIdentity.Has(unit) && CultivationData.GetRealmTier(unit) < 11) continue;
                 DecideFor(unit);
             }
             Code.Combat.Fx.CombatAuraFx.Prune();   // 清理已死单位记录（粒子由跟随机制自动回收）
@@ -134,7 +134,7 @@ namespace Code.Combat.AI
             // v0.21.23 真走位：先按超能风格调整站位（投射拉开/近战贴脸/控制游走），再出招
             //  —— 走原版 Actor.moveTo 寻路、每单位 2s 冷却、目标格校验、全 try-catch（防崩溃）
             CombatStanceAI.AdjustStance(self, enemy);
-            CombatMove move = CombatMoveRegistry.PickForCodex(AbilityCodexBinding.ForActor(self));
+            CombatMove move = CombatMoveRegistry.PickForCodex(AbilityCodexIdentity.Get(self));
             // 图鉴品质过低被招式 MinTier 全过滤时兜底默认招，
             // 保证低阶超能单位也能显化招式（不再"看不见非原版动作"）。
             if (move == null)
@@ -214,7 +214,7 @@ namespace Code.Combat.AI
         /// <summary>群战 AOE 招：领域/爆破/连锁（清场演出）。</summary>
         private static CombatMove PickAoEFor(Actor self)
         {
-            CombatMove tagged = CombatMoveRegistry.PickForCodex(AbilityCodexBinding.ForActor(self));
+            CombatMove tagged = CombatMoveRegistry.PickForCodex(AbilityCodexIdentity.Get(self));
             if (tagged != null && (tagged.Kind == MoveKind.Domain || tagged.Kind == MoveKind.Blast || tagged.Kind == MoveKind.Chain))
                 return tagged;
             // 无契合 AOE 标签时兜底：雷劫轰顶（雷系连锁）/精神风暴（领域）——有冷却时返回空

@@ -9,6 +9,7 @@
 // ============================================================
 
 using System.Collections.Generic;
+using Code.Realm.AbilityCodex;
 using UnityEngine;
 
 namespace Code.Realm.Prototype
@@ -29,21 +30,24 @@ namespace Code.Realm.Prototype
 
         private static readonly List<SummonedUnit> _active = new List<SummonedUnit>();
 
-        /// <summary>召唤超能小类 → 原版生物 asset id（大众认知映射：兽灵/虫潮/亡灵/幻影/巨兽/龙裔/元素/圣灵）</summary>
-        private static string PickAsset(string subCategory)
+        /// <summary>图鉴系别 → 原版生物 asset id（召唤物只借用外形，不写模组数据）</summary>
+        private static string PickAsset(AbilityCodexEntry pEntry)
         {
-            if (string.IsNullOrEmpty(subCategory)) return "wolf";
-            switch (subCategory)
+            if (pEntry == null) return "wolf";
+            switch (pEntry.Series)
             {
-                case "兽灵": return RandomUnit("wolf", "bear");
-                case "巨兽": return "bear";
-                case "龙裔": return "bear";                       // 原版无龙，用熊体量最大
-                case "虫潮": return RandomUnit("bee", "crab");
-                case "亡灵": return "ghost";
-                case "幻影": return RandomUnit("bee", "ghost");
-                case "元素": return RandomUnit("bee", "crab");    // 元素体用原版飞行/甲壳生物代形
-                case "圣灵": return RandomUnit("ghost", "bee");
-                default: return "wolf";
+                case AbilitySeries.Beast: return RandomUnit("wolf", "bear");
+                case AbilitySeries.Body: return "bear";
+                case AbilitySeries.Perception:
+                case AbilitySeries.Mind: return RandomUnit("bee", "ghost");
+                case AbilitySeries.Space:
+                case AbilitySeries.Time: return "ghost";
+                case AbilitySeries.Life: return RandomUnit("bee", "crab");
+                case AbilitySeries.Death: return "ghost";
+                case AbilitySeries.Fate: return RandomUnit("ghost", "bee");
+                case AbilitySeries.Machine: return "crab";
+                case AbilitySeries.Concept: return RandomUnit("ghost", "bee");
+                default: return RandomUnit("bee", "crab");
             }
         }
 
@@ -56,9 +60,9 @@ namespace Code.Realm.Prototype
         /// 召唤入口（由图鉴效果等共享玩法调用）。
         /// 在目标相邻格生成一只野生召唤物，专注攻击当前目标。
         /// </summary>
-        public static void TrySummon(Actor owner, Actor target, PrototypeDef def)
+        public static void TrySummon(Actor owner, Actor target, AbilityCodexEntry pEntry)
         {
-            if (owner == null || target == null || def == null) return;
+            if (owner == null || target == null || pEntry == null) return;
             if (!owner.isAlive() || !target.isAlive()) return;
             if (World.world == null || World.world.units == null) return;
             if (_active.Count >= MAX_ACTIVE) return;
@@ -68,7 +72,7 @@ namespace Code.Realm.Prototype
 
             try
             {
-                string asset = PickAsset(def.SubCategory);
+                string asset = PickAsset(pEntry);
                 Actor summoned = World.world.units.spawnNewUnit(asset, tile, false, false, 0.6f, null);
                 if (summoned == null) return;
 

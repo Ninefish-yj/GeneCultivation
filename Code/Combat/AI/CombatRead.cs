@@ -175,8 +175,8 @@ namespace Code.Combat.AI
             if (a == null || b == null) return false;
             try
             {
-                return (CultivationData.IsAscended(a) || Code.Realm.Prototype.PrototypeRegistry.HasPrototype(a))
-                    && (CultivationData.IsAscended(b) || Code.Realm.Prototype.PrototypeRegistry.HasPrototype(b));
+                return (CultivationData.IsAscended(a) || Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(a))
+                    && (CultivationData.IsAscended(b) || Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(b));
             }
             catch (System.Exception) { return false; }
         }

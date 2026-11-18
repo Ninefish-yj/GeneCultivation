@@ -104,9 +104,9 @@ namespace Code.Realm.Genome
         {
             try
             {
-                var proto = Code.Realm.Prototype.PrototypeRegistry.GetForActor(attacker);
-                if (proto == null) return 1f;
-                string protoGene = proto.EssGeneId;
+                var entry = Code.Realm.AbilityCodex.AbilityCodexIdentity.Get(attacker);
+                if (entry == null) return 1f;
+                string protoGene = Code.Realm.AbilityCodex.AbilityCodexGenes.EssenceGeneOf(entry);
                 if (string.IsNullOrEmpty(protoGene)) return 1f;
                 // 比较前缀（忽略后面的 _1/_2/_3/_4 等级后缀）
                 // 比如 baseGeneId="gene_ess_fire"，protoGene="gene_ess_fire_2" → 同系

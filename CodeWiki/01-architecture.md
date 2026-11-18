@@ -10,7 +10,7 @@
 2. **数据随存档**：单位数据存放在原版 `ActorData.custom_data*` 中，随世界存档持久化；读档必须重置静态运行时状态。
 3. **不逐帧遍历单位**：单位为单位的计算统一放到年度 Tick 或事件回调，避免人口规模下的 O(N)/帧。
 4. **性能预算优先**：年度结算、单位结算、战斗 AI、特效均按帧预算或分级调度执行。
-5. **单一职责/数据与逻辑分离**：`PrototypeData_*.cs` 只放数据，`AbilityCodexData_*.cs` 只放图鉴条目，`AbilityCodexEffect` 只放结算；`GenomeDef/Codec` 为纯数据层，`GenomeEffects` 为业务读源。
+5. **单一职责/数据与逻辑分离**：`AbilityCodexData_*.cs` 只放图鉴条目，`AbilityCodexEffect` 只放结算；`GenomeDef/Codec` 为纯数据层，`GenomeEffects` 为业务读源。
 6. **存档键字符串冻结**：已发布的 `ds_*`/`gc_*` 键只允许新增，不允许改名或删除。
 
 ## 2. 分层架构
@@ -41,7 +41,7 @@ flowchart TB
     subgraph Gameplay["玩法层"]
         REALM[Realm<br/>境界/突破/技能/纪元/真神]
         GEN[Genome<br/>基因模型/编码/效果/编辑]
-        PROTO[Prototype<br/>398 超能原型 + 图鉴绑定]
+        PROTO[AbilityCodex<br/>396 条图鉴超能]
         TRAIT[Traits<br/>原版 Trait 注册]
         COMBAT[Combat<br/>数值/AI/招式/特效]
     end
@@ -213,7 +213,7 @@ flowchart TD
 | `Misc` | `StepMisc` | 清理失效超能者 ID、补挂死亡回调、主宰存活检查、战乱/地形失控结算、`EventHooks.OnAnnualTick` |
 | `Awaken` | `StepAwaken` | 凡人觉醒抽样（约 0.6% 预算/年，含软上限与抽样） |
 | `Lava` | `StepLava` | 自家岩浆按年冷却为陆地 |
-| `ProtoEvo` | `StepProtoEvo` | 超能概率进化（`PrototypeEvolution.AnnualSweep`） |
+| `ProtoEvo` | `StepProtoEvo` | 超能概率进化（`AbilityCodexEvolution.AnnualSweep`） |
 | `Enqueue` | `StepEnqueue` | 活跃超能者快照入队；高倍速分两批轮转；组织清理与兜底维护 |
 | `Disaster` | `StepDisaster` | `DisasterManager.OnAnnualTick`、`DimensionRealmManager.OnAnnualTick` |
 | `Tail` | `StepTail` | 基因化身/神眷清理、境界事件、称号、信仰结算、自动建宗 |
@@ -247,13 +247,13 @@ flowchart TD
 
 > 行 = 调用方，列 = 被依赖方（● 强依赖，○ 弱/条件依赖）。
 
-| 模块 | Core | Data | Realm | Genome | Prototype | Traits | Combat | Dimension/Sect/Disaster | UI |
+| 模块 | Core | Data | Realm | Genome | Codex | Traits | Combat | Dimension/Sect/Disaster | UI |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Core | — | ● | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
 | Data | ○ | — | | ○ | | | | | |
 | Realm | ● | ● | — | ● | ● | ● | ○ | ○ | ○ |
 | Genome | ● | ● | ○ | — | ○ | | | | ○ |
-| Prototype | ● | ● | ○ | ● | — | | ○ | | ○ |
+| Codex | ● | ● | ○ | ● | — | | ○ | | ○ |
 | Traits | ● | ● | ● | | | — | | | ● |
 | Combat | ● | ● | ● | ● | ● | ○ | — | | |
 | Dimension | ● | ● | ○ | | | ○ | ○ | — | ● |
@@ -276,7 +276,7 @@ flowchart TD
 | `Code/Data` | `CultivationData`、`ActorLookup`、`SimObjectAccess` | 单位数据读写 |
 | `Code/Realm` | `RealmJudge`、`RealmFeatures`、`AbilityCodex*`、`TrueGodManager` | 境界与高阶内容 |
 | `Code/Realm/Genome` | `GenomeData/Codec/Effects/Editor*` | 基因系统 |
-| `Code/Realm/Prototype` | `PrototypeRegistry/Evolution` | 超能原型注册与进化 |
+| `Code/Realm/AbilityCodex` | `AbilityCodexDb/Identity/Affinity/Evolution` | 图鉴数据、身份、定相与进化 |
 | `Code/Traits` | `TraitManager` | 原版 Trait 注册与映射 |
 | `Code/Combat` | `CombatPowerCalculator`、`AbilityStatusPatch`、`CombatBrain` | 战斗与演出 |
 | `Code/UI` | `UnitGeneTab`、`AbilityCodexPanel`、`DebugPanel` | 界面 |
@@ -292,6 +292,6 @@ flowchart TD
 | 突破规则 | [RealmJudge.Breakthrough.cs](../Code/Realm/RealmJudge.Breakthrough.cs) | 突破条件与基础执行链；执行/顿悟已拆至 `Breakthrough.Part1`，名额在 Tiers、纪元在 Era、觉醒在 Awakening |
 | 年度管线 | [AnnualTickManager.cs](../Code/Core/AnnualTickManager.cs) | 步骤顺序有依赖（唤醒 → 入队 → 灾难 → 收尾），不可随意交换 |
 | 基因编码 | [GenomeCodec.cs](../Code/Realm/Genome/GenomeCodec.cs) | 存档格式，修改必须走 `GenomeMigration` |
-| 超能数据 | `PrototypeData_*.cs` | `fire/water/...` 等旧 id 禁止改名（旧档兼容） |
+| 超能数据 | `AbilityCodexData_*.cs` | `sprite_NNN` 图鉴 Id 是唯一身份（`ds_codex_ability`） |
 | 战斗补丁 | [AbilityStatusPatch.cs](../Code/Combat/AbilityStatusPatch.cs) | `getHit` 热路径，任何遍历/装箱都会放大到全战场 |
 | 基因编辑器宿主 | [GenomeEditorHost.cs](../Code/UI/GenomeEditorHost.cs) | 大量反射原版私有字段，版本升级易碎 |

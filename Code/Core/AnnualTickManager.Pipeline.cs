@@ -207,7 +207,7 @@ namespace Code.Core
             try
             {
                 // 超能进阶（年度自动事件，极低概率，境界+年限门槛）
-                try { Code.Realm.Prototype.PrototypeEvolution.AnnualSweep(); }
+                try { Code.Realm.AbilityCodex.AbilityCodexEvolution.AnnualSweep(); }
                 catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 超能进阶年度扫描异常: " + dsEx.Message); }
             }
             finally { PerfMeter.End(PerfMeter.Section.AnnualProtoEvo, t0); }

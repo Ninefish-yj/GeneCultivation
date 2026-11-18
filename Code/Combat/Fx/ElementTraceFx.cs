@@ -72,7 +72,7 @@ namespace Code.Combat.Fx
         private static ElemCacheEntry GetCacheEntry(Actor pActor)
         {
             float now = Time.unscaledTime;
-            int ver = PrototypeRegistry.Version;   // 静态计数器，比每次反查原型便宜
+            int ver = AbilityCodexIdentity.Version;   // 静态计数器，比每次反查图鉴便宜
             ElemCacheEntry e;
             if (_elemCache.TryGetValue(pActor, out e) && now < e.Expire && e.ProtoVersion == ver) return e;
 
@@ -112,7 +112,7 @@ namespace Code.Combat.Fx
             try
             {
                 if (pActor == null) return null;
-                AbilityCodexEntry entry = AbilityCodexBinding.ForActor(pActor);
+                AbilityCodexEntry entry = AbilityCodexIdentity.Get(pActor);
                 return entry != null ? CodexElement(entry) : null;
             }
             catch (System.Exception) { return null; }

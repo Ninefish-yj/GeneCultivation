@@ -199,11 +199,11 @@ powershell -ExecutionPolicy Bypass -File tools/gc.ps1 -Action all
 
 - [ ] `tools/check-fast.ps1` 通过（模块边界 + 文档链接 + 单文件行数）；
 - [ ] `dotnet test tests/GeneCultivation.Tests.csproj -c Release` 通过；
-- [ ] 图鉴数据完整：396 条 `AbilityCodexEntry`、398 个 `ds_prototype` 全部有显式绑定；
+- [ ] 图鉴数据完整：396 条 `AbilityCodexEntry` 全部可达；觉醒/进化只写 `ds_codex_ability`（不兼容旧 `ds_prototype`）；
 - [ ] `dotnet build` 零错误；
 - [ ] `mod.json` 版本与 README 一致；
 - [ ] 新增的本地化 key 已补齐 9 种语言；
-- [ ] 旧档可读（至少 `SaveSchema` 迁移路径验证）；
+- [ ] 存档可读：新档 `ds_codex_ability` 正常；旧档 `ds_prototype` 明确不兼容（版本说明已注明）
 - [ ] 新档 → 读档 → 再读档，数据不翻倍；
 - [ ] `F3` 无红色异常；`error_log.txt` 无新增堆栈；
 - [ ] 高倍速（100×）跑 5 分钟不崩；

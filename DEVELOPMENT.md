@@ -57,11 +57,14 @@ Code/
 │   │   ├── GenomeData.cs          # 基因数据
 │   │   ├── GenomeEffects.cs       # 基因效果
 │   │   └── GenomeMutation.cs      # 基因突变
-│   └── Prototype/                 # 原型/异能系统（20+文件）
-│       ├── PrototypeRegistry.cs   # ★ 异能注册
-│       ├── PrototypeEvolution.cs  # 异能进化
-│       ├── PrototypeTags.cs        # 异能标签
-│       └── PrototypeData_*.cs     # 各类异能数据（元素/命运/召唤/等）
+│   ├── AbilityCodex/             # 图鉴超能（396 条）
+│   │   ├── AbilityCodexDb.cs     # ★ 图鉴索引
+│   │   ├── AbilityCodexIdentity.cs # 单位身份（ds_codex_ability）
+│   │   ├── AbilityCodexAffinity.cs # 觉醒定相
+│   │   └── AbilityCodexEvolution.cs # 同系 1→6 阶进化
+│   └── Prototype/                # 仅保留基因元数据与召唤
+│       ├── PrototypeTags.cs      # 基因元数据标签（不驱动战斗）
+│       └── SummonEngine.cs       # 召唤
 │
 ├── Traits/         # 特质系统（1个文件）
 │   └── TraitManager.cs           # ★ 特质管理（注册/效果/成神判定）
@@ -90,7 +93,8 @@ Code/
 │   └── SectArchivePatcher.cs      # 宗门存档补丁
 │
 ├── UI/            # 界面（28个文件）
-│   ├── PrototypeWindow.cs         # 异能树窗口
+│   ├── AbilityCodexPanel.cs       # 登神道藏（图鉴面板）
+│   ├── SkillBarWindow.cs          # 超能详情窗
 │   ├── GeneEditorWindow.cs        # 基因编辑器
 │   ├── CultivationRankWindow.cs   # 排行榜窗口
 │   ├── DimensionRealmWindow.cs    # 维度空间窗口
@@ -132,8 +136,8 @@ Code/
 ### 3. 加新基因/异能
 **必读参考文件：**
 - `Code/Realm/Genome/GenomeDef.cs` — 基因定义
-- `Code/Realm/Prototype/PrototypeRegistry.cs` — 异能注册
-- `Code/Realm/Prototype/PrototypeData_Elemental.cs` — 参考写法（元素系）
+- `Code/Realm/AbilityCodex/AbilityCodexDb.cs` — 图鉴索引与查询
+- `Code/Realm/AbilityCodex/AbilityCodexData.Element.cs` — 参考写法（元素系）
 
 **不要读：** UI、维度空间、灾难
 
@@ -150,7 +154,7 @@ Code/
 
 ### 5. 改 UI
 **必读参考文件：**
-- `Code/UI/PrototypeWindow.cs` — 参考一个已有窗口的写法
+- `Code/UI/AbilityCodexPanel.cs` — 参考一个已有窗口的写法
 - `Code/UI/UILocalization.cs` — 本地化
 
 **不要读：** 战斗、基因、维度
@@ -198,7 +202,7 @@ powershell -ExecutionPolicy Bypass -File tools/check-full.ps1
 ### 数据表
 
 超能已统一为图鉴体系：396 条条目定义在 `Code/Realm/AbilityCodex/AbilityCodexData.*.cs`（12 系 × 33 条），
-`AbilityCodexBinding` 把 `ds_prototype` 原型显式映射到 `cx_sprite_NNN`，不再有独立 TSV 数据表。
+单位身份直接使用图鉴 Id（`ds_codex_ability`），不再有旧原型表与绑定表，也不再兼容旧存档。
 修改后跑一次 `dotnet test` 与静态检查即可。
 
 ---

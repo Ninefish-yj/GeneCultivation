@@ -117,7 +117,7 @@ Tick(dt):
 ```text
 找最佳敌人（含威胁评估）
 11 阶+：有敌人落地、无敌人御空
-选招式：按超能标签 + 境界 + 距离 + 冷却
+选招式：按图鉴效果/形态 + 境界 + 距离 + 冷却
 处理：衔击/群战/残血/威胁比/距离克制
 执行 CombatMoveDirector.Execute
 ```
@@ -149,7 +149,7 @@ Tick(dt):
 - 注册 **49** 个招式；
 - 覆盖元素系、血神系、机械系、时空系、召唤系；
 - 另有「战斗本能」招式：挑空、追击、擒拿、防反，并设置 `LinkIn/LinkOut` 形成连段；
-- 超能标签 → 招式匹配（同一超能不同距离/境界使用不同招）。
+- 图鉴效果 → 招式匹配（同一超能不同距离/境界使用不同招）。
 
 ### 4.3 导演
 
@@ -171,7 +171,7 @@ Tick(dt):
 
 文件：[AttackTemplateManager.cs](../Code/Combat/Fx/Effects/AttackTemplateManager.cs)
 
-模板管理器复用 `ElementTraceFx` 的主导原素判断，不另建基因或技能映射。技能仍只声明数值、招式形态和标签，由导演自动选择系别演出；当前只实现火系与雷系，其余系别完整回退原有路径。
+模板管理器复用 `ElementTraceFx` 的主导原素判断，不另建基因或技能映射。图鉴条目只声明数值、形态与图元，由导演自动选择系别演出；当前只实现火系与雷系，其余系别完整回退原有路径。
 
 | 系别 | 接管的招式形态 | 基础演出 |
 | --- | --- | --- |
@@ -232,7 +232,7 @@ flowchart TD
 | `CombatSpotlight` | 主角聚光/镜头关注 |
 | `FxChoreography` / `FxComposition` / `FxEase` / `FxAnchors` | 编排曲线/构图/缓动/锚点 |
 
-> `CombatFxArt` 的 7 个 partial 文件：`CombatFxArt.cs`（字段/初始化/查表）、`.Generators`（基础图元）、`.Shapes`（几何与元素形态）、`.Crack`（裂纹算法）、`.Effects`（法阵/觉醒/漫画）、`.Glyphs`（专属 alpha 图元）、`.Prototype`（超能组合与帧缓存）。拆分只移动代码，方法体未改动。
+> `CombatFxArt` 的 7 个 partial 文件：`CombatFxArt.cs`（字段/初始化/查表）、`.Generators`（基础图元）、`.Shapes`（几何与元素形态）、`.Crack`（裂纹算法）、`.Effects`（法阵/觉醒/漫画）、`.Glyphs`（专属 alpha 图元）、`.Prototype`（程序化图元帧缓存）。拆分只移动代码，方法体未改动。
 
 ### 5.4 打击感反馈（v0.48.3）
 
@@ -276,7 +276,7 @@ flowchart TD
 flowchart LR
     A[基因能量] --> P[战力/属性]
     G[基因连锁] --> P
-    S[超能标签] --> H[getHit]
+    S[图鉴效果] --> H[getHit]
     P --> H
     H --> M[招式导演]
     M --> F[特效导演]
@@ -297,7 +297,7 @@ flowchart LR
 
 ## 10. 扩展指南（摘要）
 
-- 新增招式：`CombatMoveRegistry` 注册 `CombatMove` → 绑定标签/距离/境界 → 在 `CombatBrain` 选择逻辑中加权重 → 特效在 `CombatFx` 增加规格；
+- 新增招式：`CombatMoveRegistry` 注册 `CombatMove` → 绑定效果/距离/境界 → 在 `CombatBrain` 选择逻辑中加权重 → 特效在 `CombatFx` 增加规格；
 - 新增特效：写 `CombatFxCore.Spawn` 调用 + 图元（`CombatFxArt`），登记 S/A/B/C 级；
 - 新增压制规则：改 `GetDamageReduction` 或新增补丁，注意热路径；
 - 新增抗性：`StatusResistPatch` 中按状态 id 分支，返回 `false` 跳过原版。

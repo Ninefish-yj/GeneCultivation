@@ -551,9 +551,9 @@ namespace Code.Combat.Moves
         {
             try
             {
-                PrototypeDef def = PrototypeRegistry.GetForActor(by);
-                if (def == null) return;
-                SummonEngine.TrySummon(by, null, def);
+                Code.Realm.AbilityCodex.AbilityCodexEntry entry = Code.Realm.AbilityCodex.AbilityCodexIdentity.Get(by);
+                if (entry == null) return;
+                SummonEngine.TrySummon(by, null, entry);
             }
             catch (Exception e)
             {

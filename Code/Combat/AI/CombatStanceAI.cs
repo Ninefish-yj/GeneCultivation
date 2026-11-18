@@ -46,7 +46,7 @@ namespace Code.Combat.AI
                 float now = Time.unscaledTime;
                 if (_nextMove.TryGetValue(self, out float next) && now < next) return;
 
-                AbilityCodexEntry entry = AbilityCodexBinding.ForActor(self);
+                AbilityCodexEntry entry = AbilityCodexIdentity.Get(self);
                 if (entry == null) return;
                 CombatStance stance = CombatStyle.StanceOf(entry);
                 float ideal = CombatStyle.IdealDistance(stance);

@@ -100,11 +100,10 @@ namespace Code.Core
                         try { CultivationData.UnlockGene(actor, ElementDef.SuperSourceGeneId); } catch (Exception) { }
                         try
                         {
-                            if (!Code.Realm.Prototype.PrototypeRegistry.HasPrototype(actor))
+                            if (!Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(actor))
                             {
-                                Code.Realm.Prototype.GeneAffinityBridge.SyncAffinities(actor);
-                                string newProto = Code.Realm.Prototype.GeneAffinityBridge.RollPrototype(actor);
-                                if (!string.IsNullOrEmpty(newProto)) _pendingBackfilled++;
+                                var rolled = Code.Realm.AbilityCodex.AbilityCodexAffinity.RollForActor(actor);
+                                if (rolled != null) _pendingBackfilled++;
                             }
                         }
                         catch (Exception) { }

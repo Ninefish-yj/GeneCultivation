@@ -85,7 +85,7 @@
 | `RealmFeatures.ApplyAnnualRealmFeatures(actor)` | [RealmFeatures.cs](../Code/Realm/RealmFeatures.cs#L113) | 年度机制 |
 | `RealmFeatures.ApplyAllRealmFeaturesUpTo(actor, tier)` | 同上 | 跳阶补齐 |
 | `AbilityCodexDb.Get(id)/BySeries(series)` | [AbilityCodexDb.cs](../Code/Realm/AbilityCodex/AbilityCodexDb.cs) | 396 条图鉴数据 |
-| `AbilityCodexBinding.ForActor(actor)` | [AbilityCodexBinding.cs](../Code/Realm/AbilityCodex/AbilityCodexBinding.cs) | 原型 → 图鉴绑定 |
+| `AbilityCodexIdentity.Get/Has/Set` | [AbilityCodexIdentity.cs](../Code/Realm/AbilityCodex/AbilityCodexIdentity.cs) | 单位当前超能（`ds_codex_ability`）读写 |
 | `AbilityCodexEffect.Cast(caster, skill, target, out reason)` | [AbilityCodexEffect.cs](../Code/Realm/AbilityCodex/AbilityCodexEffect.cs) | 代价/演出/结算 |
 | `TraitManager.SetRealmTrait/GetRealmTraitId` | [TraitManager.cs](../Code/Traits/TraitManager.cs#L18) | Trait 映射 |
 | `TrueGodManager.MoveGodToSanctuary(actor)` | [TrueGodManager.Sanctuary.cs](../Code/Realm/TrueGodManager.Sanctuary.cs) | 入圣所 |
@@ -121,13 +121,13 @@
 
 | 类 / 方法 | 文件 | 说明 |
 | --- | --- | --- |
-| `PrototypeRegistry.All/Get/GetForActor` | [PrototypeRegistry.cs](../Code/Realm/Prototype/PrototypeRegistry.cs#L86) | 398 超能查询 |
-| `PrototypeRegistry.Categories` | 同上 | 大类/小类索引 |
-| `PrototypeTags.Get(tag)` | [PrototypeTags.cs](../Code/Realm/Prototype/PrototypeTags.cs) | 标签强度（基因/元数据） |
-| `PrototypeEvolution.GetTier/GetEvolveTarget/AnnualSweep` | [PrototypeEvolution.cs](../Code/Realm/Prototype/PrototypeEvolution.cs#L27) | 进化 |
-| `SummonEngine.TrySummon/Tick` | [SummonEngine.cs](../Code/Realm/Prototype/SummonEngine.cs#L32) | 召唤 |
-| `GeneAffinityBridge.SyncAffinities/RollPrototype` | [GeneAffinityBridge.cs](../Code/Realm/Prototype/GeneAffinityBridge.cs) | 觉醒定相 |
-| `GeneComboBus.EssenceGeneOf/MechanismGeneOf` | [GeneComboBus.cs](../Code/Realm/Prototype/GeneComboBus.cs) | 标签→基因 |
+| `AbilityCodexDb.All/Get/BySeries` | [AbilityCodexDb.cs](../Code/Realm/AbilityCodex/AbilityCodexDb.cs) | 396 条图鉴查询 |
+| `AbilityCodexIdentity.Get/Has/Set` | [AbilityCodexIdentity.cs](../Code/Realm/AbilityCodex/AbilityCodexIdentity.cs#L16) | 单位超能身份读写 |
+| `AbilityCodexAffinity.RollForActor` | [AbilityCodexAffinity.cs](../Code/Realm/AbilityCodex/AbilityCodexAffinity.cs#L15) | 觉醒定相（稀有度 × 基因亲和） |
+| `AbilityCodexGenes.EssenceGeneOf/MechanismGeneOf` | [AbilityCodexGenes.cs](../Code/Realm/AbilityCodex/AbilityCodexGenes.cs#L12) | 超能 → 本质/机制基因 |
+| `AbilityCodexEvolution.GetTier/GetEvolveTarget/AnnualSweep` | [AbilityCodexEvolution.cs](../Code/Realm/AbilityCodex/AbilityCodexEvolution.cs#L14) | 同系 1→6 阶进化 |
+| `SummonEngine.TrySummon/Tick` | [SummonEngine.cs](../Code/Realm/Prototype/SummonEngine.cs#L32) | 召唤（按图鉴系别选外形） |
+| `PrototypeTags.Get(tag)` | [PrototypeTags.cs](../Code/Realm/Prototype/PrototypeTags.cs) | 基因元数据标签（不驱动战斗） |
 | `AbilityCodexFx.Play/AbilityCodexArt.Resolve` | [AbilityCodexFx.cs](../Code/Combat/Fx/AbilityCodexFx.cs) | 图鉴演出 |
 
 ## 8. 战斗
@@ -177,10 +177,10 @@
 | 类 / 方法 | 文件 | 说明 |
 | --- | --- | --- |
 | `AbilityCodexPanel.Update/OnGUI` | [AbilityCodexPanel.cs](../Code/UI/AbilityCodexPanel.cs) | Shift+L 主面板 |
-| `PrototypeWindow.Show/Hide` | [PrototypeWindow.cs](../Code/UI/PrototypeWindow.cs) | 超能树 |
+| `SkillBarWindow.Show/Hide` | [SkillBarWindow.cs](../Code/UI/SkillBarWindow.cs) | 当前超能详情 |
 | `PactCodexWindow` | [PactCodexWindow.cs](../Code/UI/PactCodexWindow.cs) | Shift+P |
 | `DimensionRealmWindow` | [DimensionRealmWindow.cs](../Code/UI/DimensionRealmWindow.cs) | Shift+B |
-| `SkillBarHud.HandleInput` | [SkillBarHud.cs](../Code/UI/SkillBarHud.cs) | 1~7 技能 |
+| `SkillBarHud.HandleInput` | [SkillBarHud.cs](../Code/UI/SkillBarHud.cs) | 单槽，按 1 施放 |
 | `DebugPanel.OnGUI` | [DebugPanel.cs](../Code/UI/DebugPanel.cs#L59) | F3 |
 | `UnitWindowIntegration` | [UnitWindowIntegration.cs](../Code/UI/UnitWindowIntegration.cs) | 单位窗 |
 | `UnitWindowPowerRow` | [UnitWindowPowerRow.cs](../Code/UI/UnitWindowPowerRow.cs) | 战力行 |
@@ -200,7 +200,7 @@
 | 加状态 | `DSStatusAsset.Init` + `DSStatusManager` + 本地化 |
 | 加境界 | `TraitManager` + `RealmJudge` + `RealmFeatures` |
 | 加基因 | `ElementDef` + `GenomeLayout` + 效果/连锁/图标/本地化 |
-| 加超能 | `PrototypeData_*.cs` + `AbilityCodexData.<Series>.cs` + `AbilityCodexBinding` + 本地化 |
+| 加超能 | `AbilityCodexData.<Series>.cs` + 本地化 |
 | 加招式 | `CombatMoveRegistry` + `CombatBrain` 选择 + `Fx` |
 | 加窗口 | `Code/UI` + `ModClass` 初始化 |
 | 加灾难 | `DisasterManager` + 存档 + 特效 |

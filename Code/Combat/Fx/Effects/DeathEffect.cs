@@ -16,7 +16,7 @@ namespace Code.Combat.Fx
             if (victim == null) return;
             if (!Code.Core.PerfGovernor.FxAllowed) return;
             if (Code.Core.AnnualTickManager.IsHighSpeed) return;
-            if (!(Code.Data.CultivationData.IsAscended(victim) || Code.Realm.Prototype.PrototypeRegistry.HasPrototype(victim))) return;
+            if (!(Code.Data.CultivationData.IsAscended(victim) || Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(victim))) return;
 
             float now = Time.unscaledTime;
             if (now - _lastDeathBurstTime < 0.08f) return;   // 大规模死亡风暴时只保留少量收尾

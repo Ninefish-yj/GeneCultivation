@@ -82,9 +82,8 @@ CultivationData.EnsureCustomDataInitialized(actor);
 | 前缀/键 | 所属 | 说明 |
 | --- | --- | --- |
 | `gc_genome_meta`、`gc_genome_version` | Genome | 解锁条数/填点进度/位阶种子；迁移版本 |
-| `ds_prototype` | Prototype | 当前超能 id（终身锁定） |
-| `ds_prototype_origin`、`ds_prototype_evolve_count`、`ds_prototype_awaken_year` | PrototypeEvolution | 超能来源、进化次数、觉醒年份 |
-| `ds_affinity_*`、`ds_tagaff_*` | GeneAffinityBridge | 基因亲和度 / 标签亲和度缓存 |
+| `ds_codex_ability` | AbilityCodexIdentity | 当前图鉴超能 Id（终身锁定） |
+| `ds_codex_origin`、`ds_codex_evolve_count`、`ds_codex_awaken_year` | AbilityCodexIdentity | 超能来源、进化次数、定相年份 |
 | `ds_sect_*` | Sect | 组织 id/职位/贡献/传承信息 |
 | `ds_dim_*` | Dimension | 维度空间能量/等级/大小/是否在空间 |
 

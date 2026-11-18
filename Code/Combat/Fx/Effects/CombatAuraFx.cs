@@ -64,7 +64,7 @@ namespace Code.Combat.Fx
         public static void EnsureAura(Actor actor)
         {
             if (actor == null || !actor.isAlive()) return;
-            AbilityCodexEntry entry = AbilityCodexBinding.ForActor(actor);
+            AbilityCodexEntry entry = AbilityCodexIdentity.Get(actor);
             // v0.26.111：常驻外表特效是最贵的表现层，帧率低（Minimal 档）时直接不挂
             if (!Code.Core.PerfGovernor.ShowUnitAura) return;
             // v0.28.35：已挂载但状态变了（升阶/降阶/元素变化/法阵强度改动）→ 回收旧粒子后重建

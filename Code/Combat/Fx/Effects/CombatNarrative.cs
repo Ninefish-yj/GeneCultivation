@@ -142,7 +142,7 @@ namespace Code.Combat.Fx
             if (damage <= 0f) return;
             float hp = victim.getHealth();           // prefix 时机=受伤前血量
             if (hp - damage > 0f) return;            // 本次伤害不足以致死
-            if (!(CultivationData.IsAscended(victim) || PrototypeRegistry.HasPrototype(victim))) return;
+            if (!(CultivationData.IsAscended(victim) || Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(victim))) return;
             int at = CultivationData.GetRealmTier(attacker);
             int vt = CultivationData.GetRealmTier(victim);
             if (vt < at && vt < DuelMinTier) return; // 碾压杂兵不演（只对同级/高阶强敌）
@@ -160,7 +160,7 @@ namespace Code.Combat.Fx
         private static void TryGuardianRescue(Actor victim, float now)
         {
             if (victim.getHealth() > victim.getMaxHealth() * RescueHpPct) return;
-            if (!(CultivationData.IsAscended(victim) || PrototypeRegistry.HasPrototype(victim))) return;
+            if (!(CultivationData.IsAscended(victim) || Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(victim))) return;
             if (_cd.TryGetValue(victim, out float cd) && now < cd) return;
 
             Vector2 pos = victim.current_position;
@@ -182,7 +182,7 @@ namespace Code.Combat.Fx
             {
                 if (u == null || !u.isAlive() || u == victim) continue;
                 if (CombatBrain.IsEnemy(victim, u)) continue;
-                if (!(CultivationData.IsAscended(u) || PrototypeRegistry.HasPrototype(u))) continue;
+                if (!(CultivationData.IsAscended(u) || Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(u))) continue;
                 Vector2 d = victim.current_position - u.current_position;
                 if (d.sqrMagnitude < 0.0001f) d = new Vector2(1f, 0f);
                 CombatFxDirector.ActorDash(u, d.normalized, 2.4f, 0.3f);

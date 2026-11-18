@@ -147,7 +147,7 @@ namespace Code.Realm
 				catch (Exception) { }
 
 				bool hasProto = false;
-				try { hasProto = Code.Realm.Prototype.PrototypeRegistry.HasPrototype(god); } catch (Exception) { }
+				try { hasProto = Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(god); } catch (Exception) { }
 
 				try { if (!CultivationData.IsAwakened(god)) CultivationData.SetAwakened(god, true); } catch (Exception) { }
 
@@ -179,40 +179,30 @@ namespace Code.Realm
 					CultivationData.RestoreRealmTierQuiet(god, wantTier);   // v0.26.71：静默恢复，不跑突破链
 				}
 
-				// 2. 超能恢复：快照有超能→写回（与快照一致）；无→按基因静默定相（不全局播报）
-				bool hasProto = Code.Realm.Prototype.PrototypeRegistry.HasPrototype(god);
+				// 2. 超能恢复：快照有超能→写回；无→按基因静默定相（不全局播报）
+				bool hasProto = Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(god);
 				try
 				{
 					if (!hasProto && godData.ActorSnapshot?.custom_data_string != null)
 					{
-						string protoId = null;
-						godData.ActorSnapshot.custom_data_string.TryGetValue("ds_prototype", out protoId);
-						if (!string.IsNullOrEmpty(protoId))
+						string abilityId = null;
+						godData.ActorSnapshot.custom_data_string.TryGetValue(Code.Realm.AbilityCodex.AbilityCodexIdentity.KeyAbility, out abilityId);
+						if (!string.IsNullOrEmpty(abilityId) && Code.Realm.AbilityCodex.AbilityCodexDb.Get(abilityId) != null)
 						{
-							var data = Code.Data.ActorDataAccessor.GetData(god);
-							if (data != null)
+							Code.Realm.AbilityCodex.AbilityCodexIdentity.Set(god, abilityId);
+							foreach (string k in new[] { Code.Realm.AbilityCodex.AbilityCodexIdentity.KeyOrigin, Code.Realm.AbilityCodex.AbilityCodexIdentity.KeyEvolveCount, Code.Realm.AbilityCodex.AbilityCodexIdentity.KeyAwakenYear })
 							{
-								Code.Data.CultivationData.EnsureCustomDataInitialized(god);
-								if (data.custom_data_string != null)
-								{
-									data.custom_data_string["ds_prototype"] = protoId;
-									foreach (string k in new[] { "ds_prototype_origin", "ds_prototype_evolve_count", "ds_prototype_awaken_year" })
-									{
-										string v = null;
-										string existing = null;
-										if (godData.ActorSnapshot.custom_data_string.TryGetValue(k, out v) && !string.IsNullOrEmpty(v) && !data.custom_data_string.TryGetValue(k, out existing))
-											data.custom_data_string[k] = v;
-									}
-									hasProto = true;
-								}
+								string v = null;
+								if (godData.ActorSnapshot.custom_data_string.TryGetValue(k, out v) && !string.IsNullOrEmpty(v))
+									Code.Realm.AbilityCodex.AbilityCodexIdentity.SetRaw(god, k, v);
 							}
+							hasProto = true;
 						}
 					}
 					if (!hasProto && godData.UnlockedElements != null && godData.UnlockedElements.Count > 0)
 					{
-						// 旧记录（无快照超能数据）：按恢复的基因静默定相，与基因一致（不播报）
-						Code.Realm.Prototype.GeneAffinityBridge.SyncAffinities(god);
-						Code.Realm.Prototype.GeneAffinityBridge.RollPrototype(god);
+						// 快照无超能数据：按恢复的基因静默定相（不播报）
+						Code.Realm.AbilityCodex.AbilityCodexAffinity.RollForActor(god);
 					}
 				}
 				catch (System.Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 放置超能恢复异常: " + ex.Message); }

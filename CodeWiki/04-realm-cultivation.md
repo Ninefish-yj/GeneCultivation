@@ -53,7 +53,7 @@
 
 ### 2.2 `AwakenMortal(actor)` 副作用链
 
-文件：[RealmJudge.Awakening.cs](../Code/Realm/RealmJudge.Awakening.cs#L37-L194)
+文件：[RealmJudge.Awakening.cs](../Code/Realm/RealmJudge.Awakening.cs#L37-L186)
 
 ```mermaid
 flowchart TD
@@ -62,8 +62,8 @@ flowchart TD
     C --> D[TraitManager.SetRealmTrait 1]
     D --> E[解锁 gene_cell_division<br/>觉醒根本基因]
     E --> F[SetAwakened true]
-    F --> G[GeneAffinityBridge.SyncAffinities<br/>读原版核染色体亲和]
-    G --> H[RollPrototype<br/>按亲和加权定相超能 终身锁定]
+    F --> G[AbilityCodexAffinity.RollForActor<br/>阶位稀有度 × 基因亲和]
+    G --> H[写入 ds_codex_ability<br/>定相超能 终身锁定]
     H --> I[解锁 SRC-α 超能本源基因]
     I --> J[授予觉醒之心 Trait]
     J --> K[5% 天赋异禀：额外随机 1 个低阶基因]
@@ -256,10 +256,10 @@ flowchart TD
 旧境界技能表（`realm_abilities.tsv`、`RealmAbilityTable`）与怒气/能量技能栏已移除。
 
 - 数据：[AbilityCodexData.<Series>.cs](../Code/Realm/AbilityCodex/)（12 系 × 33 条，共 396 条）；
-- 绑定：[AbilityCodexBinding.cs](../Code/Realm/AbilityCodex/AbilityCodexBinding.cs) 把 `ds_prototype` 原型显式映射到图鉴；
+- 身份：[AbilityCodexIdentity.cs](../Code/Realm/AbilityCodex/AbilityCodexIdentity.cs) 读写 `ds_codex_ability`，不再使用旧 `ds_prototype`；
 - 结算：[AbilityCodexEffect.cs](../Code/Realm/AbilityCodex/AbilityCodexEffect.cs) 依次执行真实代价、图鉴演出与玩法效果；
 - 施放入口：HUD、图鉴详情窗、AI `PrototypeSkillTable.TryCastAll`、Worldfall 魔法面板；
-- 每个单位只能使用自己当前绑定的一条 `cx_sprite_NNN`，无绑定时不提供替代技能。
+- 每个单位只能使用自己当前持有的一条 `cx_sprite_NNN`，未定相时不提供替代技能。
 
 ## 7. 高阶机制
 
@@ -308,7 +308,7 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-    AW[觉醒] --> P[超能定相 Prototype]
+    AW[觉醒] --> P[超能定相 AbilityCodex]
     AW --> G[基因组]
     G --> Q[基因能量]
     Q --> AT[年度结算]
@@ -326,7 +326,7 @@ flowchart LR
 | 依赖 | 说明 |
 | --- | --- |
 | Genome | 突破需要本质/机制基因数量；基因加成进入能量与属性 |
-| Prototype | 觉醒时定相；超能标签决定战斗行为 |
+| AbilityCodex | 觉醒时定相；图鉴效果/形态决定战斗行为 |
 | Traits | 每个阶位一个原版 Trait，作为身份与轻量属性载体 |
 | Combat | 提供跨阶压制、战力、演出 |
 | Dimension/Sect/Disaster | 高阶内容与年度世界事件 |

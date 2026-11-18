@@ -241,40 +241,54 @@ namespace Code.Realm
             { Code.Realm.Prototype.PrototypeTag.Summon, 5 }     // 召唤 → 精神（万灵/御兽之神，v0.18.99）
         };
 
-        /// <summary>按超能标签选神名组（v0.18.32：神名与超能相符；无超能/无匹配则回退基因染色体）</summary>
+        /// <summary>图鉴系别 → 神名大组（0 物质 / 1 生命 / 2 能量 / 3 力场 / 4 时空 / 5 精神 / 7 概念）</summary>
+        private static int GroupOfSeries(Code.Realm.AbilityCodex.AbilitySeries pSeries)
+        {
+            switch (pSeries)
+            {
+                case Code.Realm.AbilityCodex.AbilitySeries.Beast: return 1;
+                case Code.Realm.AbilityCodex.AbilitySeries.Body: return 0;
+                case Code.Realm.AbilityCodex.AbilitySeries.Perception:
+                case Code.Realm.AbilityCodex.AbilitySeries.Mind: return 5;
+                case Code.Realm.AbilityCodex.AbilitySeries.Space:
+                case Code.Realm.AbilityCodex.AbilitySeries.Time: return 4;
+                case Code.Realm.AbilityCodex.AbilitySeries.Life: return 1;
+                case Code.Realm.AbilityCodex.AbilitySeries.Death: return 7;
+                case Code.Realm.AbilityCodex.AbilitySeries.Fate: return 4;
+                case Code.Realm.AbilityCodex.AbilitySeries.Machine: return 3;
+                case Code.Realm.AbilityCodex.AbilitySeries.Concept: return 7;
+                default: return 0;
+            }
+        }
+
+        /// <summary>按图鉴系别选神名组；无超能则回退基因染色体</summary>
         private static int GetDivineNameGroupByPrototype(Actor god)
         {
             try
             {
-                var def = Code.Realm.Prototype.PrototypeRegistry.GetForActor(god);
-                if (def != null)
-                {
-                    int g;
-                    if (TagToDivineGroup.TryGetValue(def.MainTag, out g)) return g;
-                    if (TagToDivineGroup.TryGetValue(def.SubTag, out g)) return g;
-                }
+                var entry = Code.Realm.AbilityCodex.AbilityCodexIdentity.Get(god);
+                if (entry != null) return GroupOfSeries(entry.Series);
             }
             catch { }
             return GetDominantElementGroup(god);
         }
 
-        /// <summary>按超能标签选神名意象域（v0.18.41：神名与具体标签相符；无匹配回退基因染色体→默认域）</summary>
+        /// <summary>按图鉴系别选神名意象域；无超能则回退基因染色体</summary>
         private static int GetDivineDomainIndexByPrototype(Actor god)
         {
             try
             {
-                var def = Code.Realm.Prototype.PrototypeRegistry.GetForActor(god);
-                if (def != null)
+                var entry = Code.Realm.AbilityCodex.AbilityCodexIdentity.Get(god);
+                if (entry != null)
                 {
-                    int d;
-                    if (TagToDivineDomain.TryGetValue(def.MainTag, out d)) return d;
-                    if (TagToDivineDomain.TryGetValue(def.SubTag, out d)) return d;
+                    int group = GroupOfSeries(entry.Series);
+                    if (group >= 0 && group < ChromosomeDefaultDomain.Length) return ChromosomeDefaultDomain[group];
                 }
             }
             catch { }
-            int group = GetDominantElementGroup(god);
-            if (group < 0 || group > 7) group = UnityEngine.Random.Range(0, 8);
-            return ChromosomeDefaultDomain[group];
+            int fallback = GetDominantElementGroup(god);
+            if (fallback < 0 || fallback > 7) fallback = UnityEngine.Random.Range(0, 8);
+            return ChromosomeDefaultDomain[fallback];
         }
 
         /// <summary>在指定域内尝试取空闲神位（域内确定性选套；东名或西名任一被占用即视为该神位已占用）</summary>
@@ -331,35 +345,20 @@ namespace Code.Realm
         /// 顺序：标签域内6神位 → 同大组借名 → 全域120神位 → 域内随机兜底。
         /// 唯一性按神位整体判定，跨存档由 DivineNameRegistry 保证；旧档单键神名自动纳入占用。
         /// </summary>
-        /// <summary>超能专属神名映射（v0.18.58）：按超能原型ID查固定神名（一一对应，意象随超能本体，品质不参与）</summary>
+        /// <summary>旧原型专属神名已随原型体系移除；统一走确定性槽位兜底</summary>
         private static bool GetFixedPrototypeName(Actor god, out string east, out string west)
         {
             east = west = null;
-            try
-            {
-                var def = Code.Realm.Prototype.PrototypeRegistry.GetForActor(god);
-                if (def == null || string.IsNullOrEmpty(def.Id)) return false;
-                string keyE = "god_proto_" + def.Id;
-                string e = UILocalization.Get(keyE);
-                if (string.IsNullOrEmpty(e) || e == keyE) return false; // key 缺失（未登记的新超能）→ 走确定性兜底
-                string w = UILocalization.Get("god_proto_" + def.Id + "_west");
-                if (string.IsNullOrEmpty(w) || w == "god_proto_" + def.Id + "_west") w = e;
-                east = e; west = w;
-                return true;
-            }
-            catch
-            {
-                return false;
-            }
+            return false;
         }
 
-        /// <summary>确定性套号：基于超能原型ID的稳定哈希（同超能永远同套，跨存档稳定）</summary>
+        /// <summary>确定性套号：基于图鉴超能 Id 的稳定哈希（同超能永远同套，跨存档稳定）</summary>
         private static int StableSlotFor(Actor god)
         {
             try
             {
-                var def = Code.Realm.Prototype.PrototypeRegistry.GetForActor(god);
-                string seed = def != null && !string.IsNullOrEmpty(def.Id) ? def.Id : (god.getName() ?? "proto");
+                string codexId = Code.Realm.AbilityCodex.AbilityCodexIdentity.GetId(god);
+                string seed = !string.IsNullOrEmpty(codexId) ? codexId : (god.getName() ?? "codex");
                 int h = 0;
                 for (int i = 0; i < seed.Length; i++) h = h * 31 + seed[i];
                 return ((h % 6) + 6) % 6;

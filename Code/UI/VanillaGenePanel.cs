@@ -4,7 +4,7 @@
 //  让玩家直接看到：单位携带的原版基因 → 正在支撑的染色体/标签亲和，
 //  不再只是隐性数值（原版基因系统"看得见摸得着"）。
 //
-//  纯展示：数据来自 GeneContributionCollector / GeneAffinityBridge 缓存，
+//  纯展示：数据来自 GeneContributionCollector / GeneContribution，
 //  全部只读；样式走 DSGUIStylePool + GUI.color（性能规范）。
 // ============================================================
 

@@ -26,7 +26,7 @@ namespace Code.Realm.Prototype
 
     /// <summary>
     /// 明细采集器：遍历单位原版基因一次，产出贡献明细 + 聚合亲和。
-    /// 聚合口径与 GeneAffinityBridge.SyncAffinities 完全一致（同一公式），
+    /// 聚合口径与旧 GeneAffinityBridge 一致（同一公式），
     /// 便于 UI 同时展示"明细"与"生效缓存"而不会对不上。
     /// </summary>
     public static class GeneContributionCollector

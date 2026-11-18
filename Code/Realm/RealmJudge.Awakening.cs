@@ -86,22 +86,12 @@ namespace Code.Realm
                 CultivationData.UnlockElement(actor, "gene_cell_division");
                 CultivationData.SetAwakened(actor, true);
 
-                // 三系统联动·觉醒定相（v0.17.0 新增，不影响现有觉醒流程）：
-                // 桥A：读原版基因（亚种 nucleus 染色体，只读）同步染色体亲和/标签亲和 → custom_data
-                // 桥C：按亲和加权分配元素系超能（ds_prototype，终身锁定）；觉醒即通知玩家
+                // 图鉴超能定相（v0.50.0）：按基因亲和与阶位稀有度抽取一条，终身锁定
                 try
                 {
-                    Code.Realm.Prototype.GeneAffinityBridge.SyncAffinities(actor);
-                    string newProto = Code.Realm.Prototype.GeneAffinityBridge.RollPrototype(actor);
-                    if (!string.IsNullOrEmpty(newProto))
-                    {
-                        var protoDef = Code.Realm.Prototype.PrototypeRegistry.Get(newProto);
-                        if (protoDef != null)
-                        {
-                            // v0.18.96 觉醒不再全局播报（凡人觉醒不构成世界事件，避免刷屏）
-                            Code.Core.DSDebug.Verbose("[GeneCultivation] " + actor.getName() + " 觉醒超能=" + protoDef.NameZh);
-                        }
-                    }
+                    var codexEntry = Code.Realm.AbilityCodex.AbilityCodexAffinity.RollForActor(actor);
+                    if (codexEntry != null)
+                        Code.Core.DSDebug.Verbose("[GeneCultivation] " + actor.getName() + " 觉醒超能=" + codexEntry.Name);
                 }
                 catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 觉醒定相异常: " + dsEx.Message); }
 

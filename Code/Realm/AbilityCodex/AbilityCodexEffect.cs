@@ -145,9 +145,8 @@ namespace Code.Realm.AbilityCodex
                     AreaStatus(pCaster, pCenter, radius, status, statusDuration);
                     try
                     {
-                        Code.Realm.Prototype.PrototypeDef def = Code.Realm.Prototype.PrototypeRegistry.GetForActor(pCaster);
-                        if (def != null && pTarget != null)
-                            Code.Realm.Prototype.SummonEngine.TrySummon(pCaster, pTarget, def);
+                        if (pTarget != null)
+                            Code.Realm.Prototype.SummonEngine.TrySummon(pCaster, pTarget, pEntry);
                     }
                     catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] summon " + ex.Message); }
                     break;

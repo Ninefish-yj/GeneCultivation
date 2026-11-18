@@ -60,7 +60,7 @@ namespace Code.Combat.AI
         {
             try
             {
-                return StanceOf(AbilityCodexBinding.ForActor(by)) == CombatStance.Ranged;
+                return StanceOf(AbilityCodexIdentity.Get(by)) == CombatStance.Ranged;
             }
             catch (Exception)
             {

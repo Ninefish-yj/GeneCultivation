@@ -232,7 +232,7 @@ flowchart LR
 | 系统 | 交互 |
 | --- | --- |
 | 境界/突破 | 读取本质/机制基因数量作为突破条件；突变在突破时发生 |
-| 超能 | 超能 = 1 本质 + 1 机制（22×12=264 组合，398 超能靠品质/家族扩展）；觉醒由基因亲和定相 |
+| 超能 | 超能 = 1 本质 + 1 机制（22×12=264 组合）；觉醒按基因亲和从 396 条图鉴中定相，同系 1→6 阶进化 |
 | 战斗 | `GeneElementSynergy` 提供伤害倍率；`GeneLinkageSystem` 提供连锁加成；`getHit` 读取缓存 |
 | 属性 | `GeneStatBonus` 在 `updateStats`/年度校正属性 |
 | UI | 基因页签、提示、图标（[GeneIconCache](../Code/UI/GeneIconCache.cs)） |

@@ -73,8 +73,8 @@ namespace Code.Combat
                 //   （微颤/踉跄/击飞按伤害占比与境界差定档）。仅超能战斗触发——普通单位
                 //   之间的原版伤害不做演出，防止"路人缘"问题（不干扰原版观感）。
                 if (cosmetic && from != null && __instance != null &&
-                    (CultivationData.IsAscended(from) || Code.Realm.Prototype.PrototypeRegistry.HasPrototype(from)) &&
-                    (CultivationData.IsAscended(__instance) || Code.Realm.Prototype.PrototypeRegistry.HasPrototype(__instance)))
+                    (CultivationData.IsAscended(from) || Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(from)) &&
+                    (CultivationData.IsAscended(__instance) || Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(__instance)))
                 {
                     try
                     {

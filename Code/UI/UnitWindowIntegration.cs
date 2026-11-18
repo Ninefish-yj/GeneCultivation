@@ -100,7 +100,7 @@ namespace Code.UI
                 ShowStatRow(__instance, UILocalization.Get("unit_realm"), realmText,
                     null, MetaType.None, -1L, false, null, null, null, false);
                 // 行1.1：超能（读图鉴绑定，显示该单位当前可用的图鉴超能名）
-                var codexEntry = Code.Realm.AbilityCodex.AbilityCodexBinding.ForActor(actor);
+                var codexEntry = Code.Realm.AbilityCodex.AbilityCodexIdentity.Get(actor);
                 if (codexEntry != null)
                 {
                     ShowStatRow(__instance, UILocalization.Get("unit_prototype"), codexEntry.Name,
@@ -424,115 +424,5 @@ namespace Code.UI
             }
         }
     }
-    /// <summary>
-    /// 在单位窗口添加基因图谱图标按钮
-    /// Patch UnitWindow.OnEnable，使用PowerButtonCreator创建图标按钮
-    /// </summary>
-    [HarmonyPatch(typeof(UnitWindow), "OnEnable")]
-    public static class UnitWindowGeneButtonPatch
-    {
-        private static GameObject _prototypeButton;
-        [HarmonyPrefix]
-        public static void Prefix(UnitWindow __instance)
-        {
-            try
-            {
-                if (UnitWindowIntegration.GetUnitActor(__instance) == null) return;
-                // v0.25.24：基因悬浮按钮移除（页签常驻代替）
-                // 每次OnEnable都检查按钮是否存在，如果不存在就重新创建
-                if (_prototypeButton == null)
-                {
-                    CreatePrototypeButton(__instance);
-                }
-                // 根据单位是否活着显示/隐藏按钮（所有活着的单位都显示，包括凡人）
-                UpdateButtonVisibility(__instance);
-            }
-            catch (Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation] 单位窗口基因按钮Patch异常: " + e.Message);
-            }
-        }
-        private static void CreatePrototypeButton(UnitWindow window)
-        {
-            try
-            {
-                Transform background = window.transform.Find("Background");
-                if (background == null) return;
-                // 超能按钮位置（基因按钮 y=84 上方 40 → y=44）
-                float buttonX = 156f;
-                float buttonY = 44f;
-                float buttonSize = 32f;
-                Sprite iconSprite = null;
-                try { iconSprite = SpriteTextureLoader.getSprite("ui/Icons/skills/iconSkillDodge"); }
-                catch { }
-                if (iconSprite == null)
-                {
-                    try { iconSprite = SpriteTextureLoader.getSprite("ui/iconBook"); }
-                    catch { }
-                }
-                GameObject buttonObj = new GameObject("PrototypeButton", typeof(RectTransform), typeof(Image), typeof(Button));
-                buttonObj.transform.SetParent(background, false);
-                RectTransform rectTransform = buttonObj.GetComponent<RectTransform>();
-                rectTransform.anchoredPosition = new Vector2(buttonX, -buttonY);
-                rectTransform.sizeDelta = new Vector2(buttonSize, buttonSize);
-                rectTransform.localScale = Vector3.one;
-                Image image = buttonObj.GetComponent<Image>();
-                if (iconSprite != null) image.sprite = iconSprite;
-                else image.color = new Color(0.5f, 0.5f, 0.5f, 0.8f);
-                Button button = buttonObj.GetComponent<Button>();
-                button.onClick.AddListener(() =>
-                {
-                    var unitActor = UnitWindowIntegration.GetUnitActor(window);
-                    if (unitActor != null && unitActor.isAlive())
-                    {
-                        PrototypeWindow.Show(unitActor);
-                    }
-                });
-                try
-                {
-                    var tipButton = buttonObj.AddComponent<TipButton>();
-                    if (tipButton != null)
-                    {
-                        string tipText = UILocalization.CurrentLanguage == "en" ? "Prototype Tree" : UILocalization.Get("unit_prototype");
-                        tipButton.textOnClick = tipText;
-                    }
-                }
-                catch (System.Exception e) { DSDebug.Warning("[GeneCultivation] 超能按钮TipButton失败: " + e.Message); }
-                // 添加拖动脚本（与基因按钮一致：可拖动，位置独立保存——键名前缀不同，互不覆盖）
-                try
-                {
-                    var dragHandler = buttonObj.AddComponent<GeneButtonDragHandler>();
-                    if (dragHandler != null)
-                    {
-                        dragHandler.PrefsPrefix = "DS_PrototypeButton";
-                        dragHandler.DefaultPosition = new Vector2(buttonX, -buttonY);
-                    }
-                }
-                catch (System.Exception e) { DSDebug.Warning("[GeneCultivation] 超能按钮拖动脚本失败: " + e.Message); }
-                _prototypeButton = buttonObj;
-                DSDebug.Verbose("[GeneCultivation] 单位窗口超能树按钮已创建");
-            }
-            catch (Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation] 创建超能按钮失败: " + e.Message);
-            }
-        }
-        private static void UpdateButtonVisibility(UnitWindow window)
-        {
-            try
-            {
-                bool shouldShow = false;
-                if (UnitWindowIntegration.GetUnitActor(window) != null && UnitWindowIntegration.GetUnitActor(window).isAlive())
-                {
-                    shouldShow = true;
-                }
-                if (_prototypeButton != null) _prototypeButton.SetActive(shouldShow);
-            }
-            catch (Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation] 更新按钮可见性失败: " + e.Message);
-            }
-        }
-   }
 }
 

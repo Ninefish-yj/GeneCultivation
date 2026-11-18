@@ -1,6 +1,6 @@
 // ============================================================
 // 图鉴超能技能表：396 条 cx_ 技能的薄适配器。
-// 每个单位只能使用 AbilityCodexBinding 显式绑定的当前图鉴能力。
+// 每个单位只能使用自己持有的当前图鉴能力（ds_codex_ability）。
 // ============================================================
 
 using System.Collections.Generic;
@@ -56,7 +56,7 @@ namespace Code.Realm
                 if (_byKey == null) Build();
                 if (CultivationData.GetRealmTier(pActor) <= 0) return null;
 
-                AbilityCodexEntry codex = AbilityCodexBinding.ForActor(pActor);
+                AbilityCodexEntry codex = AbilityCodexIdentity.Get(pActor);
                 if (codex == null) return null;
                 ProtoSkill skill;
                 return _byKey.TryGetValue(AbilityCodexEffect.SkillPrefix + codex.Id, out skill)

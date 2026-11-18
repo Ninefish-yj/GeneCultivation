@@ -8,7 +8,7 @@
 //   「由数十位超能顶点的强者共同制定，对根植于基因深处的基因链作出了限制」
 //
 // 落点（全部复用仓库既有设定，不新增无关系统）：
-//   力量 P = Σ(位点 ExprLevel) × 品质乘区        （LocusSlot.ExprLevel + PrototypeDef 品质档）
+//   力量 P = Σ(位点 ExprLevel) × 品质乘区        （LocusSlot.ExprLevel + 图鉴条目阶位）
 //   阶位桶 = 力量落入 [Fib(n), Fib(n+1)) 的 n      （只读派生，用于诊断/口径对齐）
 //   门禁   = 晋升 n 阶需 控制力 C ≥ Fib(n+2)      （n=1 免检；接在既有唯一入口）
 //   控制力 = 新增单位属性 ds_pact_control         （沿用 custom_data_float 框架，不封顶）
@@ -48,15 +48,14 @@ namespace Code.Realm
             return Fib[n];
         }
 
-        /// <summary>品质乘区：单位觉醒超能品质档（1~9 线性，Q1）；未觉醒取 1</summary>
+        /// <summary>品质乘区：单位当前图鉴超能阶位（1~6 线性，Q1）；无超能取 1</summary>
         public static int GetQualityMultiplier(Actor actor)
         {
             try
             {
-                var def = PrototypeRegistry.GetForActor(actor);
-                if (def == null) return 1;
-                int tier = PrototypeEvolution.GetTier(def);
-                return Mathf.Clamp(tier, 1, 9);
+                var entry = Code.Realm.AbilityCodex.AbilityCodexIdentity.Get(actor);
+                if (entry == null) return 1;
+                return Mathf.Clamp(entry.Tier, 1, 9);
             }
             catch { return 1; }
         }

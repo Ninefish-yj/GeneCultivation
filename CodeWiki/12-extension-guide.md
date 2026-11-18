@@ -57,36 +57,35 @@ new ElementInfo {
 
 ### 3.1 数据
 
-在对应 [PrototypeData_*.cs](../Code/Realm/Prototype/) 的 `List` 末尾追加：
+在对应 [AbilityCodexData.<Series>.cs](../Code/Realm/AbilityCodex/) 的数组末尾追加：
 
 ```csharp
-new PrototypeDef("crystal_blade", "晶刃", "操控晶体形成锋刃，攻击附带破甲。",
-    "元素", "晶体", PrototypeTag.Burn, PrototypeTag.ArmorBreak, tier: 5),
+new AbilityCodexEntry(
+    "sprite_397", "晶刃", "Crystal Blade",
+    AbilitySeries.Element, 5,
+    AbilityCostKind.Health, 0.08f,
+    AbilityEffectKind.Damage, AbilityFxPattern.Slash,
+    "DetailedCrystalBlade", "DetailedRockSpikes",
+    0x8FE3FF, 42f, 2.2f, 0.5f,
+    "ds_status_bleed", 3f, true,
+    "锋刃破甲，命中后持续流血", "单体爆发", "8% 当前气血", "高护盾目标", "晶体越密集威力越高"),
 ```
 
-- `Id` 全局唯一、小写下划线；
-- `MainTag/SubTag` 优先复用现有 58 个标签；
-- `Tier` 1~9 决定品质与进化链；同 `Category/SubCategory` 内品质递增自动成链。
+- `Id` 使用 `sprite_NNN`，全局唯一；
+- `Series/Tier` 决定所属系别与进化链（同系 1→6 阶）；
+- `CostKind/CostValue` 必须是真实代价；
+- `EffectKind/Pattern` 决定结算与演出形态。
 
-### 3.2 本地化与检查
+### 3.2 图元与检查
 
-1. `prototype_crystal_blade_name` / `_desc`；
-2. 在 `AbilityCodexData.<Series>.cs` 新增对应图鉴条目，并在 [AbilityCodexBinding.cs](../Code/Realm/AbilityCodex/AbilityCodexBinding.cs) 中显式绑定 `ds_prototype` → `cx_sprite_NNN`；
-3. 检查：`PrototypeRegistry.Get("crystal_blade")` 非空、图鉴绑定非空、UI 树可见、觉醒可抽到、战力/进化正常。
+1. 优先复用 `AbilityCodexArt` 已登记的 `Detailed*` 图元；新图元需在 `AbilityCodexArt.Resolve` 中加回退；
+2. 检查：觉醒可抽到、HUD 可施放、AI 会使用、详情窗字段完整、战力/进化正常；
+3. 无需再登记旧原型或绑定表。
 
-### 3.3 新增标签（较重）
+### 3.3 关于旧标签
 
-需要同时改：
-
-| 文件 | 改动 |
-| --- | --- |
-| `PrototypeTags.cs` | 枚举 + 强度/概率/上限表（仅用于基因/元数据，不再驱动战斗效果） |
-| `GeneComboBus.cs` | 标签→本质/机制基因映射 |
-| `GeneAffinityBridge.cs` | 亲和权重 |
-| 本地化 | 标签名/描述 |
-
-> 如果只是「换皮」，绝不新增标签——复用现有标签 + 新名称/描述即可。
-> 新的战斗效果请直接新增图鉴条目，不再走标签效果引擎。
+`PrototypeTags` 仍保留，但只服务基因元数据（`GeneVanillaMapping` / `GeneContribution`），不再驱动超能效果。
+新增超能时不要新增标签，也不要再写标签效果引擎分支。
 
 ## 4. 新增境界
 
@@ -101,14 +100,14 @@ new PrototypeDef("crystal_blade", "晶刃", "操控晶体形成锋刃，攻击�
 
 回归点：突破提示、战力、单位窗、图鉴、称号、纪元、名额计数、读档 `RebuildTierCountCache`。
 
-## 5. 新增超能
+## 5. 新增超能（与第 3 节相同，补充身份说明）
 
 1. 在 `Code/Realm/AbilityCodex/AbilityCodexData.<Series>.cs` 增加一条 `AbilityCodexEntry`
    （Id、系别、阶位、真实代价、效果、形态、图元、颜色、半径、状态、机制/场景/克制文案）；
-2. 在 [AbilityCodexBinding.cs](../Code/Realm/AbilityCodex/AbilityCodexBinding.cs) 给对应 `ds_prototype` 原型加绑定；
+2. 不需要绑定表：觉醒/进化直接写 `ds_codex_ability`；
 3. 图元键需已在 `AbilityCodexArt` 中可解析（优先复用 `Detailed*`）；
-4. 施放不需要额外注册：HUD、图鉴窗、AI 与 Worldfall 都按当前绑定自动读取；
-5. 本地化沿用条目内的中英文文案。
+4. 施放不需要额外注册：HUD、图鉴窗、AI 与 Worldfall 都按当前持有超能自动读取；
+5. 本地化沿用条目内的中英文文案；旧 `PrototypeTags` 只用于基因元数据。
 
 ## 6. 新增状态
 
@@ -237,7 +236,7 @@ new PrototypeDef("crystal_blade", "晶刃", "操控晶体形成锋刃，攻击�
 | `Code/Core/DSStatus*.cs`、`Code/Traits/TraitManager.cs` | [02-runtime-core.md](./02-runtime-core.md)（§7） | 状态资产数量、Trait 注册清单与分组 |
 | `Code/Realm/*.cs`（不含 Genome/Prototype/AbilityCodex）、`TrueGodManager.cs` | [04-realm-cultivation.md](./04-realm-cultivation.md) | 境界门槛/名额/倍率、突破条件 |
 | `Code/Realm/Genome/**` | [05-genome.md](./05-genome.md) | 基因数量、染色体布局、表达层级、落位规则 |
-| `Code/Realm/Prototype/**`、`Code/Realm/AbilityCodex/**` | [06-prototype.md](./06-prototype.md) | 超能条数/分类/标签、图鉴条目与绑定、进化与召唤映射 |
+| `Code/Realm/Prototype/**`（仅基因元数据/召唤）、`Code/Realm/AbilityCodex/**` | [06-prototype.md](./06-prototype.md) | 396 条图鉴、身份/定相/进化/召唤 |
 | `Code/Combat/**` | [07-combat.md](./07-combat.md) | 战力公式、压制表、AI 门槛、招式与特效门禁 |
 | `Code/UI/**`、`Locales/*.json` | [08-ui.md](./08-ui.md)、[10-build-deploy.md](./10-build-deploy.md) | 热键、窗口清单、本地化 key 数量 |
 | `Code/Dimension/**`、`Code/Sect/**`、`Code/Disaster/**`、`Code/Compat/**`、`Code/Integration/**`、`Code/Patches/**` | [09-world-systems.md](./09-world-systems.md) | 维度增益、宗门职位与上限、灾难修复速率、兼容补丁点 |
