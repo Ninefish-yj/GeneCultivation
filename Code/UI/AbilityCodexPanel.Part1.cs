@@ -155,9 +155,6 @@ namespace Code.UI
 			}
 		}
 
-		// 绘制超能树窗口（v0.17.2：三系统联动的超能可视化展示；v0.26.90：基因图谱窗口已删除）
-		try { PrototypeWindow.Instance.OnGUI(); } catch { }
-
 		// 绘制排行榜独立窗口（v0.27.41：神力栏按钮打开，可拖可关，不与法典面板互斥）
 		try { Code.UI.CultivationRankWindow.Instance.OnGUI(); } catch { }
 	}
