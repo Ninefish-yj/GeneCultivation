@@ -36,7 +36,7 @@ namespace Code.Realm.Prototype
 
         // ---- v0.26.0：超能 = 1 本质基因 + 1 机制基因 ----
         // 为了不改动 398 条 PrototypeData 数据，基因组合由既有 MainTag/SubTag 经 GeneComboBus 推导；
-        // 标签引擎仍读 MainTag/SubTag（行为不变），基因组合用于展示/组合查询/后续扩展。
+        // 标签仅用于基因组合、原型元数据与展示，不再驱动旧战斗效果。
 
         /// <summary>本质基因 id（由 MainTag 推导；如 Burn → gene_ess_fire）</summary>
         public string EssGeneId => GeneComboBus.EssenceGeneOf(MainTag);

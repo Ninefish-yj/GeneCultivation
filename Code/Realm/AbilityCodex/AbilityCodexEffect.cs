@@ -28,8 +28,13 @@ namespace Code.Realm.AbilityCodex
             return AbilityCodexDb.Get(pSkill.Id.Substring(SkillPrefix.Length));
         }
 
-        /// <summary>释放一条图鉴超能：代价 → 演出 → 玩法结算。</summary>
         public static bool Cast(Actor pCaster, ProtoSkill pSkill, out string pReason)
+        {
+            return Cast(pCaster, pSkill, null, out pReason);
+        }
+
+        /// <summary>释放一条图鉴超能：代价 → 演出 → 玩法结算。</summary>
+        public static bool Cast(Actor pCaster, ProtoSkill pSkill, Actor pPreferredTarget, out string pReason)
         {
             pReason = null;
             if (pCaster == null || !pCaster.isAlive()) { pReason = "单位无效"; return false; }
@@ -50,7 +55,9 @@ namespace Code.Realm.AbilityCodex
             // 代价先付：代价不是文案，必须在效果之前落到血量/状态上。
             AbilityCostEngine.Pay(pCaster, e);
 
-            Actor target = pCaster.attack_target as Actor;
+            Actor target = pPreferredTarget;
+            if (target == null || target == pCaster || !target.isAlive())
+                target = pCaster.attack_target as Actor;
             if (target == null || target == pCaster || !target.isAlive()) target = null;
 
             // 自身向的能力以自己为圆心（治疗/护盾/增益/功能），其余落在目标或身前

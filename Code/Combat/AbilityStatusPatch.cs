@@ -236,21 +236,6 @@ namespace Code.Combat
                     }
                     catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 潜能暴走应用失败: " + dsEx.Message); }
 
-                    // 超能攻击标签（v0.17.0）：灼烧/减速/麻痹/毒蚀/溅射/吸血/暴击/治疗（读 ds_prototype 超能标签）
-                    try { Code.Realm.Prototype.PrototypeEffectEngine.OnAttack(from, __instance, ref damage); }
-                    catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 超能攻击效果失败: " + dsEx.Message); }
-
-                    // v0.18.70 雷法电链：攻击者含 Chain（溅射连锁）标签 → 命中处放射电弧（溅射视觉）
-                    try
-                    {
-                        var pDef = Code.Realm.Prototype.PrototypeRegistry.GetForActor(from);
-                        if (cosmetic && pDef != null && (pDef.MainTag == Code.Realm.Prototype.PrototypeTag.Chain
-                            || pDef.SubTag == Code.Realm.Prototype.PrototypeTag.Chain))
-                        {
-                            Code.Combat.Fx.CombatFxDirector.ChainArc(__instance);
-                        }
-                    }
-                    catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 电链演出失败: " + dsEx.Message); }
                 }
 
                 if (__instance != null && CultivationData.IsAscended(__instance))
@@ -274,9 +259,6 @@ namespace Code.Combat
                     }
                     catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 基因减伤应用失败: " + dsEx.Message); }
 
-                    // 超能防守标签（v0.17.0/0.18.0）：护盾减伤 / 闪避免伤 / 祝福再生回血 / 磁力震动声波反击（读 ds_prototype 超能标签）
-                    try { Code.Realm.Prototype.PrototypeEffectEngine.OnDefend(__instance, from, ref damage); }
-                    catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 超能防守效果失败: " + dsEx.Message); }
                 }
 
                 // 神创基因暴击率：独立判定（默认0=不暴击）

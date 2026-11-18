@@ -1,7 +1,7 @@
 // ============================================================
 // 召唤引擎（v0.18.99 召唤体系）
 // 单一职责：召唤物生成 + 生命周期管理（与超能数据/效果引擎解耦）。
-// 效果入口：PrototypeEffectEngine.TryApplyAttackTag → SummonEngine.TrySummon；
+// 效果入口：AbilityCodexEffect.Execute → SummonEngine.TrySummon；
 // 帧驱动：CombatFxFramePatch.Postfix → SummonEngine.Tick（与演出层同节奏）。
 // 实现：按超能小类映射原版生物 asset（wolf/bear/bee/crab/ghost），
 //       在目标相邻格生成野生单位并 addAggro 当前目标，短暂作战后消散，
@@ -53,7 +53,7 @@ namespace Code.Realm.Prototype
         }
 
         /// <summary>
-        /// 召唤入口（攻击标签触发）。
+        /// 召唤入口（由图鉴效果等共享玩法调用）。
         /// 在目标相邻格生成一只野生召唤物，专注攻击当前目标。
         /// </summary>
         public static void TrySummon(Actor owner, Actor target, PrototypeDef def)
