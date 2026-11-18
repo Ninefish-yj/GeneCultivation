@@ -253,12 +253,12 @@ flowchart TD
 
 ## 6. 超能（图鉴体系）
 
-旧境界技能表（`realm_abilities.tsv`、`RealmAbilityTable`）与怒气/能量技能栏已移除。
+旧境界技能表（`realm_abilities.tsv`、`RealmAbilityTable`）、怒气/能量技能栏与技能栏 HUD 已移除。
 
 - 数据：[AbilityCodexData.<Series>.cs](../Code/Realm/AbilityCodex/)（12 系 × 33 条，共 396 条）；
 - 身份：[AbilityCodexIdentity.cs](../Code/Realm/AbilityCodex/AbilityCodexIdentity.cs) 读写 `ds_codex_ability`，不再使用旧 `ds_prototype`；
 - 结算：[AbilityCodexEffect.cs](../Code/Realm/AbilityCodex/AbilityCodexEffect.cs) 依次执行真实代价、图鉴演出与玩法效果；
-- 施放入口：HUD、图鉴详情窗、AI `PrototypeSkillTable.TryCastAll`、Worldfall 魔法面板；
+- 施放入口：AI `PrototypeSkillTable.TryCastAll`、Worldfall 魔法面板；
 - 每个单位只能使用自己当前持有的一条 `cx_sprite_NNN`，未定相时不提供替代技能。
 
 ## 7. 高阶机制

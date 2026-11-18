@@ -134,17 +134,10 @@ namespace Code.Combat.Fx
 
         private static void Accents(Vector2 pos, Color c)
         {
-            // v0.28.86：丰富模式——补回多层漫画图元（命中星 + 闪光点）
-            if (Code.Core.GeneCultivationConfig.EnableRichFx && _p.Layers >= 2)
-            {
-                try { CombatFxManga.HitStar(pos, c, _tier, 300f + _tier * 120f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                try { CombatFxManga.Sparkle(pos, c, _tier); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-            }
-            if (_p.Emphasis) CombatFxManga.Emphasis(pos, c, _tier);
+            // 漫画强调图元已随旧线描图元移除
             if (_p.Halftone) CombatFx.Halftone(pos, c, S(1.2f));
             if (_p.Shatter) CombatFx.Shatter(pos, c, _tier, _el, S(1.8f));   // v0.28.67：原素碎裂
             if (_p.Flash) { FxComposition.Cast(pos, c, _tier, _el, true); }   // v0.37.2: 意象组合，不再是白闪/放射线
-            if (_p.Beam) CombatFxManga.Beam(pos, c, _tier);
             if (_p.Shards) CombatFxDirector.Schedule(0.1f, () => ShardStormFx.Play(pos, c, _tier));
             if (_tier >= 11) CombatFxDirector.Schedule(0.15f, () => CombatFx.VanillaDisasterByElement(pos, _tier, _el, null));   // v0.29.5：按原素借天灾
             if (_p.Sigil && _tier >= CombatFx.DomainUnlockTier) ElementSigilFx.Show(pos, null, c, _tier, 0.8f);   // v0.28.72：场域 6 阶才开
@@ -173,9 +166,6 @@ namespace Code.Combat.Fx
         // ---------- 突进 ----------
         private static void DoLunge(Vector2 pos, Color c)
         {
-            var arc = FxEase.SpawnEased(CombatFxArt.AnimSlash, pos, 0f, 0.24f, FxLayer.Over, 48, c,
-                S(0.55f), S(0.95f + _tier * 0.03f), 0.3f);
-            if (arc != null) arc.Rot = UnityEngine.Random.Range(-25f, 25f);
             if (_tier >= 4) CombatFxDirector.SpeedLines(pos, new Vector2(1f, 0f), 3 + _tier / 3, 0.3f, c);
             if (_p.Layers >= 2) Ring(pos, c, 0.15f, 0.7f, 0.34f);
             Sparks(pos, c, _p.Count / 2, 4.5f);
@@ -185,20 +175,6 @@ namespace Code.Combat.Fx
         // ---------- 斩击 ----------
         private static void DoSlash(Vector2 pos, Color c)
         {
-            int arcs = 1 + Mathf.Min(3, _tier / 4);
-            for (int i = 0; i < arcs; i++)
-            {
-                var a = FxEase.SpawnEased(CombatFxArt.AnimSlash, pos + new Vector2(0f, 0.05f * i),
-                    0f, 0.24f - i * 0.03f, FxLayer.Over, 48 - i, c,
-                    S(0.6f - i * 0.06f), S(1.0f + i * 0.08f), 0.3f);
-                if (a != null) { a.Rot = -90f + (i - 0.5f) * (20f + 8f * _tier); a.Spin = (1 - i) * 30f; }
-            }
-            if (_tier >= 3)
-            {
-                var tail = FxEase.SpawnEased(CombatFxArt.MangaSpeedLines[1], pos, 0f, 0.26f, FxLayer.Behind, 4,
-                    new Color(c.r, c.g, c.b, 0.7f), S(0.6f), S(1.0f), 0.25f);
-                if (tail != null) tail.Rot = UnityEngine.Random.Range(-18f, 18f);
-            }
             Accents(pos, c);
         }
 
@@ -240,7 +216,6 @@ namespace Code.Combat.Fx
         private static void DoUltimate(Vector2 pos, Color c)
         {
             if (_p.Flash) { FxComposition.Cast(pos, c, _tier, _el, true); }   // v0.37.2: 意象组合，不再是白闪/放射线
-            CombatFxManga.HitStar(pos, c, _tier, 2000f + _tier * 200f);
             Rings(pos, c, 0.4f, 1.6f + _tier * 0.12f);
             Rubble(pos, c, 3 + _p.Count / 2);
             Sparks(pos, c, _p.Count, 6f + _tier * 0.3f);

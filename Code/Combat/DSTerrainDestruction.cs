@@ -262,43 +262,12 @@ namespace Code.Combat
             try
             {
                 if (tiles == null || tiles.Count == 0) return;
-                var rnd = new System.Random((int)(center.x * 131 + center.y * 17));
                 int step = Mathf.Max(1, tiles.Count / 40);   // 最多 40 个 decal，控制粒子数
-                for (int i = 0; i < tiles.Count; i += step)
-                {
-                    Vector2 p = tiles[i];
-                    WorldTile t = World.world != null ? World.world.GetTileSimple((int)p.x, (int)p.y) : null;
-                    string typeId = (t != null && t.Type != null) ? t.Type.id : "";
 
-                    // 裂纹本体：按距中心比例决定深浅（越中心越深），颜色取自地块
-                    // v0.45.17：裂纹更黑更明显（原来alpha 0.45-0.8，现在0.6-1.0）
-                    float k = Mathf.Clamp01(1f - Vector2.Distance(center, p) / Mathf.Max(0.5f, radius));
-                    Color crackCol = new Color(0.1f, 0.08f, 0.07f, 0.6f + 0.4f * k);
-                    var crack = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.Crack, p,
-                        1f / 96f, 0.55f + 0.25f * k, Code.Combat.Fx.FxLayer.Ground, 6);
-                    if (crack != null)
-                    {
-                        crack.Rot = rnd.Next(0, 360);
-                        // v0.45.17：裂纹尺寸更大（原来0.85-1.1，现在1.1-1.5）
-                        crack.Sized(1.1f + 0.4f * k, 1.1f + 0.4f * k);
-                        crack.Color(crackCol, new Color(crackCol.r, crackCol.g, crackCol.b, 0f));
-                    }
+                // 裂纹贴花已随旧线描图元移除
 
-                    // v0.39.5：余烬不再由地形装饰生成（时机不对，像"被火系打了"）→ 移到火系施法（FxComposition.Cast）
-            }
-
-            // 真实下陷裂纹：3 方向、长度 ≤2（原来 6 方向×3 太长太乱）
-                // v0.28.62：焦黑渐变——边缘一圈暗色，制造"被烧穿"的塌陷感
-                // v0.45.17：焦痕圈更大更黑（折中：radius*1.0-1.5，alpha 0.5）
-                var charred = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.AnimRing, center,
-                    1f / 96f, 1.2f, Code.Combat.Fx.FxLayer.Ground, 4);
-                if (charred != null)
-                {
-                    charred.Sized(radius * 1.0f, radius * 1.5f);
-                    charred.Color(new Color(0.05f, 0.04f, 0.035f, 0.5f), new Color(0.08f, 0.06f, 0.05f, 0f));
-                }
-
-                // v0.28.62：熔岩发光裂缝——被烧成熔岩的格子铺暖色辉光，贴合地面而不是漂浮
+                // 真实下陷裂纹：3 方向、长度 ≤2（原来 6 方向×3 太长太乱）
+                // 焦黑渐变已随旧线描图元移除
                 for (int i = 0; i < tiles.Count; i += Mathf.Max(1, step * 2))
                 {
                     Vector2 tp = tiles[i];

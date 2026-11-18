@@ -177,7 +177,7 @@ namespace Code
             // 2.2 初始化鼠标事件拦截器（Unity UI Overlay Canvas，防止面板点击穿透到游戏）
             UI.MouseOverlayBlocker.EnsureInitialized();
             Code.Core.BootTrace.Step("Step5 MouseOverlayBlocker");
-            // v0.38.0: 常驻 UI 驱动（技能栏/技能库独立于法典面板）
+            // 常驻 UI 驱动（伤害飘字，独立于法典面板）
             try
             {
                 var uiOverlay = new UnityEngine.GameObject("GeneCultivation_UiOverlay");

@@ -22,7 +22,7 @@
 | UI 技术 | UnityEngine IMGUI（`OnGUI`）+ 原版 uGUI 页面嵌入 |
 | 源码规模 | 225 个 `.cs` 文件，约 69,400 行 |
 | 资源 | 214 个 PNG（Trait/技能/基因图标），全部随包分发 |
-| 本地化 | 9 种语言 × 3315 个 key（`Locales/*.json`） |
+| 本地化 | 9 种语言 × 3232 个 key（`Locales/*.json`） |
 | 依赖 | 无强制第三方模组依赖（`Dependencies: []`） |
 
 ## 2. 功能速览
@@ -35,7 +35,7 @@
 | 战斗系统 | 战力公式、境界压制、状态标签、战斗 AI、招式、全程序化特效 | [07-combat.md](./07-combat.md) |
 | 年度结算 | 以「世界年」驱动的分帧管线，含性能预算与队列削峰 | [02-runtime-core.md](./02-runtime-core.md) |
 | 维度 / 宗门 / 灾难 | 维度空间居民与修炼加成、超能组织、天地屏障与虚空裂隙 | [09-world-systems.md](./09-world-systems.md) |
-| UI | 单位窗基因页签、超能图鉴、协定法典、技能栏、维度窗、调试面板 | [08-ui.md](./08-ui.md) |
+| UI | 单位窗基因页签、超能图鉴、协定法典、维度窗、调试面板 | [08-ui.md](./08-ui.md) |
 | 跨存档 | 真神圣所、神名全局唯一、先驱者记录 | [03-data-persistence.md](./03-data-persistence.md) |
 
 ## 3. 文档导航
@@ -86,7 +86,7 @@
 │   ├── Integration/             # Worldfall 桥接与技能注册
 │   └── Events/                  # 死亡钩子、年度事件、失控指数
 ├── GameResources/               # Trait/技能/基因图标（214 PNG）
-├── Locales/                     # 9 语言 JSON（各 3315 key）
+├── Locales/                     # 9 语言 JSON（各 3232 key）
 ├── tools/                       # gc.ps1 / pack.ps1 / sync_game.ps1
 ├── release.sh                   # 版本递增 → 构建校验 → 提交推送 → 打包
 └── .devcontainer/               # 开发容器配置

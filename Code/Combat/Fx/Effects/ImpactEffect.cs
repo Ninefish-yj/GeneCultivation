@@ -71,7 +71,7 @@ namespace Code.Combat.Fx
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 if (damage >= 800f)
                 {
-                    try { FxEase.SpawnEased(CombatFxArt.Crack, pos, 0.05f, 0.5f, FxLayer.Ground, 4, new Color(0.28f, 0.24f, 0.22f, 0.7f), 0.5f, 1.4f, 0f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }   // v0.35.0：受击不再借领域纹章
+                    // 受击地面裂纹已随旧线描图元移除
                 }
                 // v0.28.25：漫画/动画分镜——冲击帧（白闪 + 单位白剪影）+ 保持帧后再炸
                 // v0.45.20：冲击帧改为攻方登神/真神/超神专属，且显示在攻方头上
@@ -108,10 +108,8 @@ namespace Code.Combat.Fx
                 {
                     // 攻方无元素：只出通用命中星，不显示任何元素爆点
                     hitC = c;
-                    CombatFxManga.HitStar(pos, c, vTier, damage);
                 }
-                // v0.39.28：原素碎屑层——按攻方原素补元素专属粒子（火=余烬/冰=冰晶/雷=电弧/血=血滴/暗=暗弧）
-                CombatElementFx.HitAddon(pos, hitC, vEl, atkTier);
+                // v0.39.28：原素碎屑层已随旧线描图元移除
                 // v0.44.0：机制基因命中特效——让玩家视觉上看到基因联动效果
                 MechanicGeneHitFx.OnHit(hitBy, pos, hitC, atkTier);
                 }

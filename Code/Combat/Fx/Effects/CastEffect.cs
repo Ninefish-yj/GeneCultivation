@@ -27,23 +27,11 @@ namespace Code.Combat.Fx
                 // 超能专属演出统一由 AbilityCodexFx 负责，此处只做通用施法爆发。
                 // v0.28.32：12 阶以上叠"碎片风暴"（原创碎片图元 + 三段式汇聚）
                 try { if (tier >= 12) ShardStormFx.Play(pos, c, tier); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                // v0.28.26：按原素选动漫图元（火→火焰、冰→冰爆、雷→电弧），高阶追加光束                // v0.28.26：按原素选动漫图元（火→火焰、冰→冰爆、雷→电弧），高阶追加光束
-                try
-                {
-                    string elId = ElementTraceFx.ElementId(actor);
-                    // v0.40.0：普通攻击命中不再铺法阵——物理打击用命中图元/碎屑即可，
-                    // 法阵只留给"施法型技能 / 领域型技能 / 常驻光环"（见 PrototypeSkillTable 与 DomainAuraFx）
-                    // 元素爆点缩到主体内，避免遮挡
-                    CombatFxManga.ElementBurst(pos, c, tier, elId);
-                    if (tier >= 12) CombatFxManga.Beam(pos, c, tier);
-                }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                // 漫画元素图元已随旧线描图元移除
                 // v0.28.24：漫画分镜语法——高阶/大伤害叠"白闪 + 集中线 + 强调记号"
                 try
                 {
-                    if (tier >= 9) CombatFxManga.Emphasis(pos, c, tier);
                     if (tier >= 11) CombatFx.Shockwave(pos, c, tier, 2.2f);   // v0.37.2: no white flash
-                    CombatFxManga.Sparkle(pos, c, tier);
                 }
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             // v0.28.0：基因原素路线——纹路 + 元素残留
@@ -88,8 +76,7 @@ namespace Code.Combat.Fx
 
         public static void Shockwave(Vector2 pos, float radius)
         {
-            // v0.28.26：碎裂图元 + 网点底纹（重击/地形破坏的分镜感）
-            try { CombatFxManga.Shatter(pos, new Color(0.95f, 0.9f, 0.8f), radius); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }   // v0.33.2：网点底纹移除
+            // 碎裂图元已随旧线描图元移除
             try
             {
                 EnsureArt();

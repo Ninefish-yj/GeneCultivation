@@ -103,7 +103,6 @@ namespace Code.Combat.Fx
                         SpawnOrbiters(actor, actor.current_position, sc0, tint0);
                     }
                     catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                    SpawnBackArray(actor, actor.current_position, 1f);
                     _attached[actor] = true;
                     _auraKey[actor] = AuraKey(actor, null);
                     return;
@@ -112,7 +111,7 @@ namespace Code.Combat.Fx
                 // v0.48.6：元素光环取单位自身小类（与命中爆/贴地域同视觉语言），色 = 超能专属派生色
                 string auraEl = ElementTraceFx.PrimaryElement(actor);
                 Sprite glyph = (auraEl != null ? ElementFxArt.Glyph(auraEl) : null)
-                    ?? AbilityCodexArt.Resolve(entry.Art) ?? CombatFxArt.RuneRing;
+                    ?? AbilityCodexArt.Resolve(entry.Art);
                 if (glyph == null) return;
                 float px = 1f / Mathf.Max(1f, glyph.rect.width);
                 float scale = AbilityFx.UnitScale(actor);
@@ -137,9 +136,6 @@ namespace Code.Combat.Fx
 
                 // 3) v0.35.0：删除头顶星芒（同上，闪烁无意义）→ 改为"环绕光点"，见 SpawnOrbiters
                 SpawnOrbiters(actor, pos, scale, tint);
-
-                // 4) 背后常驻法阵（v0.27.28/29：11 阶+ 专属；超能流=流派派生色，修炼流=境界色）
-                SpawnBackArray(actor, pos, scale, tint);
 
                 _attached[actor] = true;
                 _auraKey[actor] = AuraKey(actor, entry);
@@ -192,64 +188,6 @@ namespace Code.Combat.Fx
             List<CombatFxParticle> list;
             if (!_auraParts.TryGetValue(a, out list)) { list = new List<CombatFxParticle>(); _auraParts[a] = list; }
             list.Add(p);
-        }
-        /// <summary>背后常驻法阵（11 阶+ 专属）：登神法阵（十二芒星+符文环+火焰纹）Behind 层缓转 + 外环反旋，
-        /// 比单位大 2.2 倍。颜色 = colorOverride（超能派生色）或境界色（11 金/12 苍蓝/13 超神紫金）。</summary>
-        private static bool SpawnBackArray(Actor actor, Vector2 pos, float scale, Color? colorOverride = null)
-        {
-            try
-            {
-                int tier = Code.Data.CultivationData.GetRealmTier(actor);
-                float strength = Code.Core.GeneCultivationConfig.MagicCircleStrength;   // v0.28.2
-            if (tier < 11 || strength <= 0.01f) return false;
-                Color c = colorOverride.HasValue ? colorOverride.Value :
-                    tier >= 13 ? new Color(0.85f, 0.65f, 1f)
-                    : tier >= 12 ? new Color(0.70f, 0.90f, 1f)
-                    : new Color(1f, 0.85f, 0.30f);
-                // v0.28.40：法阵按"花纹"区分境界（颜色可能被原素色覆盖，花纹不会）
-                string glyphId = tier >= 13 ? "art_glyph_wararray_13"
-                    : tier >= 12 ? "art_glyph_wararray_12"
-                    : "art_glyph_wararray";
-                var war = Code.Combat.Fx.CombatFxGlyphs.Get(glyphId);
-            if (war == null) return false;
-                float warScale = scale * (strength >= 1.5f ? 2.2f : 1.4f);   // v0.28.2：弱档 1.4×，标准 2.2×
-                var arr = CombatFxCore.Spawn(war, pos, 1f / 128f, 9999f, FxLayer.Top, 2);   // v0.29.9：地形会盖住地表层，常驻法阵改走 Top（保证可见）
-                if (arr != null)
-                {
-                    arr.Loop = true;
-                    arr.FollowActor = actor;
-                    arr.FollowOffset = new Vector2(0f, 0.1f * scale);
-                    arr.Sized(warScale, warScale);
-                    arr.Color(c, new Color(c.r, c.g, c.b, strength >= 1.5f ? 0.22f : 0.14f));   // v0.29.9：Top 层略降不透明度
-                    arr.Spin = 12f;                        // 缓转
-                    Track(actor, arr);
-                }
-                // v0.28.40：身体边缘泛光（自绘柔光环带，贴单位轮廓；不抄任何外部素材）
-                try
-                {
-                    var glow = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.BodyGlow,
-                        pos, 1f / 96f, 9999f, Code.Combat.Fx.FxLayer.Over, 14);
-                    if (glow != null)
-                    {
-                        glow.Loop = true;
-                        glow.FollowActor = actor;
-                        glow.FollowOffset = new Vector2(0f, 0.17f * scale);
-                        float gs = Mathf.Max(0.5f, scale * 1.15f);
-                        glow.Sized(gs, gs);
-                        glow.Color(new Color(c.r, c.g, c.b, 0.30f), new Color(c.r, c.g, c.b, 0.12f));
-                        glow.Spin = 6f;
-                        Track(actor, glow);
-                    }
-                }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                // v0.28.33：删除常驻法阵的外层圆环（只保留符文阵本体）
-                return true;   // v0.29.7：告诉调用方"确实挂上了"
-            }
-            catch (System.Exception dsEx)
-            {
-                Code.Core.DSDebug.Verbose("[CombatAuraFx] SpawnBackArray: " + dsEx.Message);
-                return false;
-            }
         }
 
 

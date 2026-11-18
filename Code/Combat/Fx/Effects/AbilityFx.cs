@@ -18,17 +18,5 @@ namespace Code.Combat.Fx
             if (a == null || a.asset == null) return 1f;
             return Mathf.Max(0.3f, (float)a.asset.actor_size / 13f);
         }
-
-        /// <summary>神形显现：金色半透明神祇虚影图元（程序化生成，零素材依赖）。</summary>
-        public static Sprite[] PickDivineVision()
-        {
-            try
-            {
-                CombatFxArt.EnsureInit();
-                if (CombatFxArt.DivineVision == null) return null;
-                return new[] { CombatFxArt.DivineVision };
-            }
-            catch (Exception) { return null; }
-        }
     }
 }

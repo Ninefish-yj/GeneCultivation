@@ -172,7 +172,6 @@ public partial class AbilityCodexPanel : MonoBehaviour
 	private void Update()
 	{
 		// Android返回键(=Esc)关闭（优先于其他快捷键，避免返回键误触开关）
-		try { Code.UI.SkillBarHud.HandleInput(); } catch { }   // v0.37.0: 1~7 快捷键
 		if (Input.GetKeyDown(KeyCode.Escape) && _visible)
 		{
 			_visible = false;

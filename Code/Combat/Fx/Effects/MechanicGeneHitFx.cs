@@ -150,7 +150,7 @@ namespace Code.Combat.Fx
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
-        /// <summary>辅助：撒粒子（复用CombatElementFx的Scatter逻辑）</summary>
+        /// <summary>辅助：撒粒子</summary>
         private static void ScatterHelper(Sprite sprite, Vector2 pos, Color c, int count,
             float minSpeed, float maxSpeed, float minLife, float maxLife,
             FxLayer layer, int order, float gravity)

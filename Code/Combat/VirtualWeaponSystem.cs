@@ -297,20 +297,7 @@ namespace Code.Combat
                 // 2. 副手武器槽（v0.18.78）：主手武器保持玩家已有，能量刃自动入副手 → 双持共存
                 OffhandWeaponSystem.EnsureEnergyBladeOffhand(attacker);
 
-                // 3. 施法演出（能量刃出鞘：短促的金属刃光，跟随攻击者）
-                try
-                {
-                    var blade = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.MetalSlash,
-                        attacker.current_position + new Vector2(0f, 0.17f),
-                        1f / 96f, 0.28f, Code.Combat.Fx.FxLayer.Over, 14);
-                    if (blade != null)
-                    {
-                        blade.Color(new Color(0.55f, 0.85f, 1f, 0.9f), new Color(0.30f, 0.60f, 1f, 0f));
-                        blade.Sized(0.5f, 0.5f);
-                        blade.Spin = 42f;
-                    }
-                }
-                catch (Exception) { }
+                // 3. 施法演出：能量刃图元已随旧线描图元移除
             }
             catch (Exception e)
             {

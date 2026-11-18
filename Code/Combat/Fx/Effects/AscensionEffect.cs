@@ -27,14 +27,6 @@ namespace Code.Combat.Fx
                 CombatFxCinema.Freeze(0.35f);
                 CombatFxCinema.Dim(0.5f, new Color(0.02f, 0.02f, 0.06f), 0.5f);
                 _ascendVeilTimer = 1.1f;
-                // v0.25.99 登神法阵（程序化十二芒星+符文环+火焰纹，脚底金色展开）
-                var arr = CombatFxCore.Spawn(CombatFxGlyphs.Get("art_glyph_wararray"), pos, 1f / 128f, 1.15f, FxLayer.Cine, 12);
-                if (arr != null)
-                {
-                    arr.Sized(1.4f, 1.4f);
-                    arr.Spin = 0.6f;
-                    arr.Color(gold, new Color(1f, 0.9f, 0.55f, 0f));
-                }
                 // 金色冲击环 ×2（Cine 层：冻结中仍扩张发光）
                 CombatFxCore.Spawn(CombatFxArt.Shocks[2], pos, 0.12f, 0.9f, FxLayer.Cine, 10)
                     .Color(gold, new Color(gold.r, gold.g, gold.b, 0f))
@@ -54,21 +46,6 @@ namespace Code.Combat.Fx
                 }
                 CombatFxSound.Play(CombatFxSound.Inspiration, pos);
                 CombatFxSound.Play(CombatFxSound.ExplosionMeteorite, pos);
-                // 神形显现（v0.19.19 程序化自生成）：登神单位上方浮现金色半透明神祇虚影动画
-                // （替代 v0.18.66-0.19.18 的原版 unit_anim boss 待机动画素材，零素材依赖）
-                var deity = AbilityFx.PickDivineVision();
-                if (deity != null)
-                {
-                    // v0.18.91：神形按帧宽归一化到 1.5 世界单位宽（原 3.4 宽×6.5 高遮屏），
-                    // 从身体上方 0.3 浮起缓慢上升，金色半透明
-                    float fw = deity[0] != null ? deity[0].rect.width : 128f;
-                    if (fw <= 0f) fw = 128f;
-                    float size = 1.5f / (0.012f * fw);
-                    CombatFxCore.Spawn(deity, pos + new Vector2(0f, 0.3f), 0.012f, 1.6f, FxLayer.Cine, 15)
-                        .Color(new Color(1f, 0.9f, 0.5f, 0.85f), new Color(1f, 0.8f, 0.35f, 0f))
-                        .Sized(size, size * 0.4f)
-                        .Moving(new Vector2(0f, 1.1f), 0f, 0f, 0f);
-                }
             }
             catch (Exception e)
             {

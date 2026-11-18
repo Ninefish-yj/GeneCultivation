@@ -1,7 +1,7 @@
 // ============================================================
 // 文件: Code/Integration/WorldfallBridge.cs
 // 职责: Worldfall(S3COND2) 兼容层——检测其是否加载，
-//       加载后隐藏本模组原生技能栏，技能交给 Worldfall 魔法面板显示
+//       加载后把图鉴技能注入 Worldfall 魔法面板显示
 // 核实: 所有反射成员已对照 _refs/Worldfall/FirstPerson 反编译源码
 //   FirstPerson.WorldBoxMod.Instance      WorldBoxMod.cs:3706  public static
 //   FirstPerson.WorldBoxMod.IsFirstPerson WorldBoxMod.cs:3710  public instance

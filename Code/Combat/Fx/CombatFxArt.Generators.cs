@@ -40,7 +40,7 @@ namespace Code.Combat.Fx
             return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
         }
         /// <summary>v0.48.4：全工程唯一的程序化精灵工厂——中心高光、内描边、边缘透光、细颗粒，
-        /// 不再有"纯白剪影"的分叉实现（CombatFxGlyphs / ElementFxArt / PrototypeVariantArt / ShardStormFx 全部改走这里）。
+        /// 不再有"纯白剪影"的分叉实现（ElementFxArt / PrototypeVariantArt / ShardStormFx 全部改走这里）。
         /// ppu 与像素宽度等比：提高分辨率时传 DesignPpu(设计宽, 实际宽)，世界尺寸保持不变。</summary>
         internal static Sprite BuildSprite(int w, int h, Func<int, int, float> alpha,
             float ppu = 100f, FilterMode filter = FilterMode.Bilinear)
@@ -54,7 +54,7 @@ namespace Code.Combat.Fx
                     px[y * w + x] = ShadePixel(x, y, w, h, Mathf.Clamp01(alpha(x, y)));
             }
             Sprite sp = PackSprite(px, w, h, ppu, filter);
-            // 运行时惰性图元（CombatFxGlyphs 首次请求）不在 Init 内，写入后立即上传
+            // 运行时惰性生成的图元不在 Init 内，写入后立即上传
             if (_initState == 2) FlushAtlas();
             return sp;
         }

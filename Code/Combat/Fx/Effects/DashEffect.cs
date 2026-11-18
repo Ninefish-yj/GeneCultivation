@@ -17,7 +17,6 @@ namespace Code.Combat.Fx
         /// </summary>
         public static void DashStrike(Actor attacker, Vector2 targetPos)
         {
-            try { CombatFxManga.Swoosh(AnchorOf(attacker, attacker.current_position), targetPos, ElementTraceFx.ColorFor(attacker, TierColor(Code.Data.CultivationData.GetRealmTier(attacker)))); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             try
             {
                 EnsureArt();
@@ -32,7 +31,6 @@ namespace Code.Combat.Fx
                 // v0.28.36：突进改走编排表（刀光 + 速度线 + 尾迹 + 命中环）
                 CombatFx.Play(FxForm.Lunge, targetPos, c, Code.Data.CultivationData.GetRealmTier(attacker), ElementTraceFx.ElementId(attacker));
                 try { CombatFx.ApplyTerrain(targetPos, Code.Data.CultivationData.GetRealmTier(attacker), ElementTraceFx.PrimaryElement(attacker), attacker, 1f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                try { CombatFxManga.Swoosh(from, targetPos, c); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 CombatFxSound.Play(CombatFxSound.Whoosh, targetPos);
                 // v0.28.39：突进沿途直线破坏（顺着冲刺方向撕开一条）
                 try

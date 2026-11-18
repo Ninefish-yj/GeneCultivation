@@ -198,8 +198,8 @@ flowchart TD
     P --> D[CombatFxDirector<br/>演出编排]
     D --> CORE[CombatFxCore<br/>图元/时间轴/屏幕检测]
     D --> ART[CombatFxArt<br/>纹理与图元生成]
-    D --> MANGA[CombatFxManga / Glyphs<br/>漫画分镜/强调记号]
-    D --> ELEM[CombatElementFx / AbilityCodexArt<br/>元素图元/图鉴图元]
+    D --> MANGA[CombatFxArt 像素帧<br/>程序化像素动画]
+    D --> ELEM[AbilityCodexArt<br/>图鉴图元]
     D --> AURA[CombatAuraFx / RealmAuraFx / DomainAuraFx<br/>常驻光环/领域]
     D --> SND[CombatFxSound / HitStop / Narrative<br/>音效/顿帧/叙事]
     M[Moves/CombatMoveDirector] --> D
@@ -221,10 +221,9 @@ flowchart TD
 | --- | --- |
 | `CombatFxDirector` | 技能释放、命中、受击、死亡、领域演出编排 |
 | `CombatFxCore` | 图元批处理、生命周期、屏幕检测、层级 |
-| `CombatFxArt` | 运行时生成纹理（圆环、光斑、碎片、电弧）；按职责拆为 7 个 partial 文件 |
-| `CombatFxManga` | 白闪、集中线、强调记号、光束、碎片风暴 |
+| `CombatFxArt` | 运行时生成纹理（像素粒子、像素帧动画、31 个 `Detailed*` 精细图元）；按职责拆为 5 个 partial 文件 |
 | `AbilityCodexArt` / `AbilityCodexFx` | 图鉴条目主/副图元解析与专属演出编排 |
-| `CombatElementFx` / `ElementTraceFx` | 按基因原素上色/选图元 |
+| `ElementTraceFx` | 按基因原素上色/选图元 |
 | `CombatAuraFx` / `RealmAuraFx` / `DomainAuraFx` | 11 阶+ 常驻光环、境界法阵、领域 |
 | `CombatFxSound` | 程序化音效（无音频文件） |
 | `CombatFxHitStop` | 顿帧/击停（高阶轻击停） |
@@ -232,7 +231,7 @@ flowchart TD
 | `CombatSpotlight` | 主角聚光/镜头关注 |
 | `FxChoreography` / `FxComposition` / `FxEase` / `FxAnchors` | 编排曲线/构图/缓动/锚点 |
 
-> `CombatFxArt` 的 7 个 partial 文件：`CombatFxArt.cs`（字段/初始化/查表）、`.Generators`（基础图元）、`.Shapes`（几何与元素形态）、`.Crack`（裂纹算法）、`.Effects`（法阵/觉醒/漫画）、`.Glyphs`（专属 alpha 图元）、`.Prototype`（程序化图元帧缓存）。拆分只移动代码，方法体未改动。
+> `CombatFxArt` 的 5 个 partial 文件：`CombatFxArt.cs`（字段/初始化/查表）、`.Generators`（基础纹理工厂）、`.Shapes`（几何形状）、`.Glyphs`（像素帧 alpha 形状）、`.Prototype`（像素帧缓存）。旧线描图元库（RuneRing/Manga/Hit/Advanced 等）已在 v0.50.1 删除。
 
 ### 5.4 打击感反馈（v0.48.3）
 
@@ -241,7 +240,7 @@ flowchart TD
 | 伤害飘字 | [CombatDamageNumbers.cs](../Code/Combat/Fx/Effects/CombatDamageNumbers.cs) | 普通白色、暴击红色、境界压制金色、治疗绿色；同角色 0.25 秒内合并，高倍速关闭；由 `UiOverlayDriver` 绘制 |
 | 命中震屏 | `CombatFxDirector.HitShake` | 按伤害/境界计算极轻幅度，全局 0.12 秒节流，避免眩晕 |
 | 死亡爆发 | `CombatFxDirector.DeathBurst` | 通过 `LifecycleRegistry.RegisterActorDeath` 注册；6 阶+ 冲击波，10 阶+ 震屏 |
-| 元素/境界差异 | `CombatElementFx.HitAddon`、`AbilityCodexFx`、`FxChoreography` | 命中图元按基因原素与境界缩放，攻击形态按图鉴条目/招式区分 |
+| 元素/境界差异 | `AbilityCodexFx`、`FxChoreography` | 命中图元按基因原素与境界缩放，攻击形态按图鉴条目/招式区分 |
 
 > 命中入口统一在 `AbilityStatusPatch` 的 `getHit` 前缀：伤害结算完成后才触发飘字与震屏，**不改动任何伤害数值**。
 

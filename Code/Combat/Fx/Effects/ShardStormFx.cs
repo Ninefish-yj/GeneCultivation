@@ -121,8 +121,7 @@ namespace Code.Combat.Fx
                 {
                     try
                     {
-                        CombatFxManga.HitStar(center, c, t, 3000f);
-                        CombatFxManga.Shatter(center, c, 2.6f + t * 0.15f);
+                        // 中心漫画爆散已随旧线描图元移除，保留碎片外抛
                         for (int i = 0; i < 6 + Mathf.Min(6, t); i++)
                         {
                             float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
