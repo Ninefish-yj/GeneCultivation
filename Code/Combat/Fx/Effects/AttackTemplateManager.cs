@@ -136,23 +136,6 @@ namespace Code.Combat.Fx
             {
                 CombatFxArt.EnsureInit();
                 float scale = 0.8f + Mathf.Clamp(tier, 1, 13) * 0.05f;
-                Vector2 sky = to + new Vector2(UnityEngine.Random.Range(-0.35f, 0.35f), 3.2f);
-                Vector2 boltDir = sky - to;
-                float boltLength = boltDir.magnitude;
-                float boltWidth = 0.85f * scale;
-
-                // 主雷：现有卡通折线闪电从天空劈到目标，不使用飞行物或光点串代替。
-                Sprite boltSprite = CombatFxArt.ToonBolt;
-                var bolt = CombatFxCore.Spawn(boltSprite, (sky + to) * 0.5f, WorldPx(boltSprite),
-                    0.16f, FxLayer.Top, 96);
-                if (bolt != null)
-                {
-                    bolt.Rot = Mathf.Atan2(boltDir.y, boltDir.x) * Mathf.Rad2Deg - 90f;
-                    bolt.Sized(boltWidth, boltWidth);
-                    // ToonBolt 的主折线约占贴图高度的 78%，据此匹配置顶到命中的实际长度。
-                    bolt.YRatio = boltLength / Mathf.Max(0.1f, boltWidth * 0.78f);
-                    bolt.Color(ThunderCore, ThunderEdge, new Color(0.2f, 0.35f, 0.9f, 0f));
-                }
 
                 // 命中：麻痹白闪 + 雷暴 + 环
                 FxEase.SpawnEased(CombatFxArt.White, to, 0f, 0.08f, FxLayer.Top, 98,

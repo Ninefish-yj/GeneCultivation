@@ -103,37 +103,12 @@ namespace Code.Combat.Fx
 
         private static void PlayBeam(Actor pCaster, Vector2 pPos, Sprite pArt, Color pTint, float pSize, AbilityCodexEntry pEntry)
         {
-            Vector2 from = pCaster != null ? pCaster.current_position + new Vector2(0f, 0.25f) : pPos;
-            Vector2 d = pPos - from;
-            float len = Mathf.Max(1f, d.magnitude);
-            Vector2 mid = from + d * 0.5f;
-            CombatFxParticle beam = CombatFxCore.Spawn(CombatFxArt.Blade, mid, Px, 0.28f, FxLayer.Top, 34);
-            if (beam != null)
-            {
-                beam.Sized(0.18f, 0.12f)
-                    .Color(new Color(pTint.r, pTint.g, pTint.b, 0.9f), new Color(pTint.r, pTint.g, pTint.b, 0f));
-                beam.Rot = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
-                beam.Size0 = len * 0.5f;
-                beam.Size1 = len * 0.5f;
-            }
             SpawnBurst(pPos, pArt, pTint, pSize, pEntry);
         }
 
         private static void PlayChain(Actor pCaster, Vector2 pPos, Sprite pArt, Color pTint, float pSize, AbilityCodexEntry pEntry)
         {
-            Vector2 from = pCaster != null ? pCaster.current_position + new Vector2(0f, 0.25f) : pPos;
-            for (int i = 0; i < 3; i++)
-            {
-                float t = (i + 1) / 4f;
-                Vector2 at = Vector2.Lerp(from, pPos, t) + new Vector2(0f, (i - 1) * 0.18f);
-                CombatFxParticle p = CombatFxCore.Spawn(CombatFxArt.Zap, at, 0.02f, 0.22f + i * 0.03f, FxLayer.Top, 31);
-                if (p == null) continue;
-                p.Sized(0.35f, 0.35f)
-                    .Color(new Color(pTint.r, pTint.g, pTint.b, 0.9f), new Color(pTint.r, pTint.g, pTint.b, 0f));
-                p.Rot = Mathf.Atan2(pPos.y - from.y, pPos.x - from.x) * Mathf.Rad2Deg;
-            }
             SpawnBurst(pPos, pArt, pTint, pSize, pEntry);
-            SpawnBurst(pPos, CombatFxArt.Zap, pTint, pSize * 0.5f, pEntry);
         }
 
         private static void PlayField(Vector2 pPos, Sprite pArt, Sprite pSub, Color pTint, float pSize, AbilityCodexEntry pEntry)
@@ -185,15 +160,6 @@ namespace Code.Combat.Fx
 
         private static void SpawnSlash(Actor pCaster, Vector2 pPos, Sprite pArt, Color pTint, float pSize, AbilityCodexEntry pEntry)
         {
-            Vector2 from = pCaster != null ? pCaster.current_position : pPos;
-            Vector2 d = pPos - from;
-            CombatFxParticle p = CombatFxCore.Spawn(CombatFxArt.Slash, pPos, 0.02f, 0.28f, FxLayer.Top, 33);
-            if (p != null)
-            {
-                p.Sized(pSize * 0.5f, pSize * 0.5f)
-                    .Color(new Color(pTint.r, pTint.g, pTint.b, 0.95f), new Color(pTint.r, pTint.g, pTint.b, 0f));
-                p.Rot = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
-            }
             SpawnBurst(pPos, pArt, pTint, pSize * 0.7f, pEntry);
         }
 

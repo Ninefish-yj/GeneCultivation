@@ -77,7 +77,6 @@ namespace Code.Combat.Fx
                     case Role.Mobility:
                         {
                             Focus(pPos, pColor, pTier, pElement, 1.2f);
-                            try { CombatFxManga.Poof(pPos, pColor); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }   // v0.28.96：接上原本没被调用的 Poof
                             var dashRing = CombatFxCore.Spawn(ElementFxArt.Ring(pElement), pPos, 1f / 96f, 0.3f, FxLayer.Ground, 22);
                             if (dashRing != null)
                             {
@@ -129,9 +128,6 @@ namespace Code.Combat.Fx
                     p.Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * (1.6f + s), 0f, 0.2f, 0f);
                 }
                 FxEase.Ring(CombatFxArt.Shocks[0], pPos, 0.06f, 0.20f, FxLayer.Top, 16, pColor, 0.35f, 0.9f * s);
-                // 地面小裂纹（受击落地感），与施法的纹章不同
-                FxEase.SpawnEased(CombatFxArt.Crack, pPos, 0.05f, 0.35f, FxLayer.Ground, 4,
-                    new Color(0.30f, 0.26f, 0.24f, 0.65f), 0.35f, 0.8f * s, 0f);
             }
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }

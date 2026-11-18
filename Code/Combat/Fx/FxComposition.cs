@@ -25,13 +25,7 @@ namespace Code.Combat.Fx
                 float s = 0.55f + Mathf.Clamp(pTier, 1, 13) * 0.05f;
                 bool heavy = pDamage >= 800f;
 
-                // ground: short crack, stays on the floor
-                try
-                {
-                    FxEase.SpawnEased(CombatFxArt.Crack, pPos, 0.05f, heavy ? 0.45f : 0.3f, FxLayer.Ground, 4,
-                        new Color(0.30f, 0.26f, 0.24f, heavy ? 0.7f : 0.5f), 0.35f, (heavy ? 1.1f : 0.8f) * s, 0f);
-                }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                // ground: short crack removed with legacy glyphs
 
                 // core: one focal shape (never two competing cores)
                 try
@@ -118,13 +112,7 @@ namespace Code.Combat.Fx
                     }
                 }
 
-                // column: short vertical light, keeps the "upward" reading of casting
-                try
-                {
-                    FxEase.SpawnEased(CombatFxArt.HolyLight, pPos + new Vector2(0f, 0.55f), 0.02f, 0.32f,
-                        FxLayer.Top, 12, new Color(pColor.r, pColor.g, pColor.b, 0.45f), 0.10f, 0.9f * s, 0f);
-                }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                // column: short vertical light removed with legacy glyphs
             }
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }

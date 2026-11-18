@@ -25,15 +25,6 @@ namespace Code.Combat.Fx
                 Color c = new Color(0.96f, 0.84f, 0.58f);           // 大地土黄
                 // 击停（重击定帧）
                 CombatFxHitStop.Request(targetPos, 0.1f);
-                // 地面裂纹（贴地 Behind 层，淡出）
-                CombatFxCore.Spawn(CombatFxArt.Crack, targetPos, 0.09f, 0.7f, FxLayer.Behind, 2)
-                    .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.089f, 0.056f);
-                // v0.27.60 漫画碎裂纹（护甲碎裂感，贴地）
-                CombatFxCore.Spawn(CombatFxArt.MangaShatter, targetPos, 0.09f, 0.6f, FxLayer.Behind, 3)
-                    .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.06f, 0.10f);
-                // v0.27.60 漫画爆裂星芒（重击核心）
-                CombatFxCore.Spawn(CombatFxArt.MangaBurstStar, targetPos, 0.09f, 0.4f, FxLayer.Over, 29)
-                    .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.14f, 0.14f);
                 // 粗冲击波环（扩张淡出）
                 CombatFxCore.Spawn(CombatFxArt.Shocks[2], targetPos, 0.09f, 0.55f, FxLayer.Over, 30)
                     .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.12f, 0.26f);

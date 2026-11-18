@@ -507,32 +507,11 @@ namespace Code.Combat.Moves
         {
             if (!CanFull(targetPos) || !CanFull(pos)) return;
             Vector2 d = targetPos - pos;
-            float dist = d.magnitude;
-            if (dist < 0.5f) return;
-            d /= dist;
+            if (d.magnitude < 0.5f) return;
             Vector2 mid = (pos + targetPos) * 0.5f;
             mid.y += 0.17f;
             Color c = TierColor(tier);
-            // 贯穿刃（Blade 拉长，旋转朝向）
-            var beam = CombatFxCore.Spawn(CombatFxArt.Blade, mid, 0.09f, 0.4f, FxLayer.Over, 34);
-            if (beam != null)
-            {
-                beam.Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(dist * 0.3f, 0.22f);
-                beam.Rot = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg - 90f;
-            }
-            // 两翼斜光带（交叉刃）
-            for (int i = 0; i < 2; i++)
-            {
-                float ang = (i == 0 ? -0.35f : 0.35f);
-                Vector2 wd = new Vector2(d.x * Mathf.Cos(ang) - d.y * Mathf.Sin(ang),
-                                         d.x * Mathf.Sin(ang) + d.y * Mathf.Cos(ang));
-                var wing = CombatFxCore.Spawn(CombatFxArt.Slash, mid, 0.08f, 0.34f, FxLayer.Over, 30);
-                if (wing != null)
-                {
-                    wing.Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.5f, 0.2f);
-                    wing.Rot = Mathf.Atan2(wd.y, wd.x) * Mathf.Rad2Deg - 90f;
-                }
-            }
+            // 贯穿刃/两翼光带已随旧线描图元移除
             // 命中爆闪（星雨）
             for (int i = 0; i < 6; i++)
             {

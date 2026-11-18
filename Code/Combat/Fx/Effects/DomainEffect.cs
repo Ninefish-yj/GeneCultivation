@@ -33,7 +33,7 @@ namespace Code.Combat.Fx
                     .Color(new Color(c.r, c.g, c.b, 0.4f), new Color(c.r, c.g, c.b, 0f))
                     .Sized(0.38f, radius * 0.112f);
                 // v0.28.29：三层叠加法阵（外圈缓转 + 内层反旋 + 轴向拉伸），优先用外部贴图 ui/fx_circle.png
-                Sprite circleSprite = CombatFxArt.CustomCircle != null ? CombatFxArt.CustomCircle : CombatFxArt.DivineCircle;
+                Sprite circleSprite = CombatFxArt.CustomCircle != null ? CombatFxArt.CustomCircle : CombatFxArt.DetailedRuneMandal;
                 float baseScale = radius * (circleStrength >= 1.5f ? 0.95f : 0.78f);
                 // v0.28.48：法阵层数/形态按阶位（低阶只有细环，高阶才叠到三层 + 地面纹路）
                 int layers = isHighTier ? 2 : 1;
@@ -57,17 +57,7 @@ namespace Code.Combat.Fx
                     CombatFxSound.Play(CombatFxSound.Powerup, pos);
                     return;
                 }
-                // 环外金色电弧
-                for (int i = 0; i < 5; i++)
-                {
-                    float aa = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
-                    Vector2 bp2 = pos + new Vector2(Mathf.Cos(aa), Mathf.Sin(aa)) * baseScale * 0.42f;
-                    var bolt = CombatFxCore.Spawn(CombatFxArt.ToonBolt, bp2, 0.09f, 0.26f, FxLayer.Top, 80);
-                    if (bolt == null) continue;
-                    bolt.Rot = aa * Mathf.Rad2Deg;
-                    bolt.Color(new Color(1f, 0.95f, 0.7f, 0.9f), new Color(c.r, c.g, c.b, 0f));
-                    bolt.Sized(baseScale * 0.30f, baseScale * 0.42f);
-                }
+                // 环外金色电弧已随旧线描图元移除
                 // v0.28.2 环上粒子：把"实心大圆"改成"细环 + 沿环流动的粒子"，减少挡视野
             int ringMotes = circleStrength >= 1.5f ? 12 : 8;
             for (int i = 0; i < ringMotes; i++)

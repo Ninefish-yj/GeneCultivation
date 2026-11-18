@@ -148,20 +148,7 @@ namespace Code.Disaster
                 }
             }
 
-            // 紫黑能量喷涌：从裂缝口向上涌（黑+紫，虚空噬灭感）
-            for (int k = 0; k < 4; k++)
-            {
-                var plume = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.SoulFlame,
-                    pos + new Vector2((UnityEngine.Random.value - 0.5f) * scale, 0f),
-                    1f / 31f, 1.5f, Code.Combat.Fx.FxLayer.Over, 10);
-                if (plume != null)
-                {
-                    plume.Sized(scale * 1.2f, scale * 0.35f);
-                    plume.Moving(new Vector2((UnityEngine.Random.value - 0.5f) * 1.4f, 2.6f * scale), 0f, 0.6f, 0f);
-                    plume.Color(new Color(0.25f, 0.05f, 0.4f, 0.85f), new Color(0.05f, 0f, 0.1f, 0f));
-                    plume.Spin = (UnityEngine.Random.value - 0.5f) * 120f;
-                }
-            }
+            // 紫黑能量喷涌已随旧线描图元移除
         }
 
         /// <summary>v0.27.34 持续虚空涌动：每 1.2s 对所有存活裂隙重放虚空演出（特效持续=裂隙持续，世界暂停不重放）。</summary>

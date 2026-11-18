@@ -321,19 +321,7 @@ namespace Code.Realm
                     meteor.Spin = 220f;                                          // 高速自旋
                 }
 
-                // 火焰拖尾：多颗小型火焰粒子沿轨迹（SoulFlame 火苗）
-                for (int k = 0; k < 5; k++)
-                {
-                    var trail = CombatFxCore.Spawn(new[] { CombatFxArt.SoulFlame }, start + new Vector2(
-                        (UnityEngine.Random.value - 0.5f) * 0.4f,
-                        (UnityEngine.Random.value - 0.5f) * 0.4f), 1f / 32f, dur + 0.15f, FxLayer.Top, 30);
-                    if (trail != null)
-                    {
-                        trail.Sized(0.5f - k * 0.07f, 0.12f);
-                        trail.Moving(vel + new Vector2((UnityEngine.Random.value - 0.5f) * 1.5f, 0f), 0f, 0.3f, 6f);
-                        trail.Color(fire0, fire1, fire2, new Color(0.5f, 0f, 0f, 0f));
-                    }
-                }
+                // 火焰拖尾已随旧线描图元移除
 
                 // 撞击：0.45s 后落点爆点 + 填海造陆
                 CombatFxDirector.Schedule(dur, () =>
@@ -368,12 +356,6 @@ namespace Code.Realm
                     ring.Color(fire1, fire2, new Color(0.3f, 0f, 0f, 0f));
                     ring.Spin = 15f;
                 }
-                var boom = CombatFxCore.Spawn(new[] { CombatFxArt.MegaBurst }, target, 1f / 128f, 0.4f, FxLayer.Top, 45);
-                if (boom != null)
-                {
-                    boom.Sized(0.6f, 3.2f);
-                    boom.Color(new Color(1f, 0.9f, 0.6f), fire1, fire2);
-                }
                 var debris = CombatFxCore.Spawn(CombatFxArt.Debris, target, 1f / 16f, 0.6f, FxLayer.Top, 42);
                 if (debris != null)
                 {
@@ -382,14 +364,7 @@ namespace Code.Realm
                     debris.Color(fire1, fire2);
                 }
 
-                // 岩浆翻涌（落点 1.4s 火苗铺地）
-                var lava = CombatFxCore.Spawn(new[] { CombatFxArt.GlyphFlame }, target, 1f / 16f, 1.4f, FxLayer.Ground, 12);
-                if (lava != null)
-                {
-                    lava.Sized(1.8f, 2.4f);
-                    lava.Color(fire1, new Color(0.6f, 0.05f, 0f, 0f));
-                    lava.Spin = 8f;
-                }
+                // 岩浆翻涌图元已随旧线描图元移除
 
                 // 填海造陆：落点 6 格内液体/坑抬成陆地（火山冷却成新地）
                 Code.Realm.RealmWorldFx.ReshapeLandAt(target, 6);
@@ -468,21 +443,9 @@ namespace Code.Realm
                     // 空间撕裂：在单位位置生成虚空裂隙（v0.27.31 裂隙真的撕裂地形）
                     Disaster.DisasterManager.SpawnDebugRift(actor.current_position.x, actor.current_position.y);
 
-                    // v0.27.31 撕裂演出：裂纹蔓延 + 小震屏（空间真的被撕开）
+                    // v0.27.31 撕裂演出：小震屏（裂纹图元已随旧线描图元移除）
                     try
                     {
-                        CombatFxArt.EnsureInit();
-                        if (CombatFxArt.Crack != null && World.world != null)
-                        {
-                            var crack = CombatFxCore.Spawn(new[] { CombatFxArt.Crack },
-                                actor.current_position, 1f / 41f, 1.2f, FxLayer.Top, 40);
-                            if (crack != null)
-                            {
-                                crack.Sized(1.2f, 4.5f);
-                                crack.Color(new Color(0.5f, 0.15f, 0.8f, 0.9f), new Color(0.2f, 0f, 0.4f, 0f));
-                                crack.Spin = 22f;
-                            }
-                        }
                         Code.Realm.RealmWorldFx.BigSceneFxAt(actor.current_position, 7f);
                     }
                     catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[空间撕裂演出] " + dsEx.Message); }

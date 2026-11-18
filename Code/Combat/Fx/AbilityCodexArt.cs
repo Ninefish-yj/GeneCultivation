@@ -37,26 +37,7 @@ namespace Code.Combat.Fx
                 case "DetailedSealArray": return CombatFxArt.DetailedSealArray;
                 case "DetailedGlassShatter": return CombatFxArt.DetailedGlassShatter;
                 case "DetailedDebrisCone": return CombatFxArt.DetailedDebrisCone;
-                case "Flame": return CombatFxArt.GlyphFlame;
-                case "Bolt": return CombatFxArt.GlyphBolt;
-                case "IceCrystal": return CombatFxArt.GlyphIceCrystal;
-                case "ShadowArc": return CombatFxArt.GlyphShadowArc;
-                case "BloodDrop": return CombatFxArt.GlyphBloodDrop;
-                case "Vapor": return CombatFxArt.GlyphVapor;
-                case "Eye": return CombatFxArt.DetailedSoulLantern;
-                case "Hourglass": return CombatFxArt.DetailedTimeHourglass;
-                case "MetalEdge": return CombatFxArt.MetalSlash;
-                case "Prism": return CombatFxArt.MegaBurst;
-                case "Rock": return CombatFxArt.EarthRock;
-                case "Sigil": return CombatFxArt.RuneRing;
-                case "Star": return CombatFxArt.MangaBurstStar;
-                case "Vine": return CombatFxArt.WoodVine;
-                case "Wave": return CombatFxArt.WaterWave;
-                case "WindEdge": return CombatFxArt.WindBlade;
-                case "HolyRay": return CombatFxArt.HolyLight;
-                case "Claw": return CombatFxArt.MetalSlash;
-                case "BoneScythe": return CombatFxArt.DetailedSoulChain;
-                default: return CombatFxArt.RuneRing;
+                default: return CombatFxArt.DetailedRuneMandal;
             }
         }
 

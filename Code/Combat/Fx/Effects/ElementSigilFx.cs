@@ -541,8 +541,7 @@ namespace Code.Combat.Fx
                 var p = FxEase.SpawnFadeIn(sp, pPos, 1f / Size, pLife, FxLayer.Ground, 8,
                     new Color(pColor.r, pColor.g, pColor.b, 0.5f), diameter * 0.85f, diameter);
                 if (p != null) p.Spin = 3f + pTier * 0.8f;
-                // v0.39.28：原素碎屑层——纹章之上再铺一层元素微粒（随领域寿命淡出）
-                CombatElementFx.DomainAddon(pPos, pColor, pElement, pRadius, pLife);
+                // 原素碎屑层已随旧线描图元移除
 
                 Code.Core.DSDebug.Verbose($"[法阵] 场景=领域 大类={pCategory ?? "无"} 元素={pElement ?? "无"} 阶={pTier} 半径={pRadius:F1} key={key}");
             }
