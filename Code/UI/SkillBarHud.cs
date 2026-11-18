@@ -22,6 +22,9 @@ namespace Code.UI
         private const float SlotGap = 4f;
 
         private static readonly List<ProtoSkill> _slots = new List<ProtoSkill>();
+        // v0.49.0：记录槽位对应的单位/境界，避免图鉴技能阶位高于境界时每帧重建
+        private static Actor _slotActor;
+        private static int _slotTier = -1;
 
         // v0.39.7: 修复手机闪退——slotStyle 从每帧 new 改成静态缓存（GC 压力大导致 OOM）
         private static GUIStyle _slotStyle;
@@ -61,9 +64,18 @@ namespace Code.UI
         private static void RefreshSlots(Actor actor, int tier)
         {
             _slots.Clear();
+            _slotActor = actor;
+            _slotTier = tier;
             if (actor == null) return;
             try
             {
+                // v0.49.0：优先展示该单位绑定的图鉴超能（独立效果/代价）
+                ProtoSkill bound = PrototypeSkillTable.ForActor(actor);
+                if (bound != null && bound.Id != null && bound.Id.StartsWith("cx_"))
+                {
+                    _slots.Add(bound);
+                    return;
+                }
                 int cat = PrototypeSkillTable.CategoryIndexOf(actor);
                 var all = PrototypeSkillTable.ByCategory(cat);
                 var usable = new List<ProtoSkill>();
@@ -106,7 +118,7 @@ namespace Code.UI
                 Actor actor = ControlledActor();
                 if (actor == null) return;
                 int tier = CultivationData.GetRealmTier(actor);
-                if (_slots.Count == 0 || _slots[_slots.Count - 1].Tier > tier) RefreshSlots(actor, tier);
+                if (_slotActor != actor || _slotTier != tier) RefreshSlots(actor, tier);
 
                 float totalW = Slots * (SlotSize + SlotGap) + 84f;
                 float x = (Screen.width - totalW) * 0.5f;
