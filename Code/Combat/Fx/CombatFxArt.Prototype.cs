@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace Code.Combat.Fx
 {
-    /// <summary>超能主形态（与 AbilityFxSpec / 缓存键的 0~26 索引一一对应）。</summary>
+    /// <summary>形态图元枚举（与组合帧缓存键的索引一一对应）。</summary>
     public enum GlyphShape
     {
         Flame = 0,        // 火/狂暴/等离子

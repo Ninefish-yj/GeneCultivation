@@ -94,45 +94,6 @@ namespace Code.Combat.Fx
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
-        /// <summary>v0.28.98：按"超能身份 × 阶位"播一套签名演出（方案 B 的表现层）。
-        /// 不同超能即使同阶同原素，形态/纹路/规模也不同。</summary>
-        public static void PlayForPrototype(Actor pActor, Vector2 pPos, int pTier, Color pFallback)
-        {
-            try
-            {
-                var prof = PrototypeFxProfileTable.For(pActor, pTier);
-                Color c = ElementTraceFx.ColorFor(pActor, pFallback);
-                Play(prof.Form, pPos, c, pTier, prof.Element);
-                if (pTier >= DomainUnlockTier) SigilDomain(pPos, prof.Motif, c, pTier, 1.3f + pTier * 0.22f, 1.2f);
-
-                // v0.29.5：小类二级图元——同大类的火/冰/雷…各有独立第二层形状
-                try
-                {
-                    string sub = null;
-                    var def = Code.Realm.Prototype.PrototypeRegistry.GetForActor(pActor);
-                    if (def != null) sub = def.SubCategory;
-                    var v = PrototypeVariantArt.Variant(sub, pTier);
-                    if (v != null)
-                    {
-                        var vp = CombatFxCore.Spawn(v, pPos, 1f / 96f, 0.5f, FxLayer.Over, 46);
-                        if (vp != null)
-                        {
-                            float s = 1.0f + pTier * 0.06f;
-                            // v0.36.0：高频超能的专属细化 —— 同一小类里，不同超能也有各自的朝向/旋向/尺寸
-                            int pid = (def != null && def.Id != null) ? def.Id.GetHashCode() : 0;   // v0.36.0: stable per-prototype seed
-                            uint h = unchecked((uint)(pid * 2654435761));
-                            vp.Sized(s * (0.72f + (h % 7) * 0.02f), s * (1.10f + (h >> 3) % 5 * 0.03f));
-                            vp.Color(new Color(c.r, c.g, c.b, 0.72f), new Color(c.r, c.g, c.b, 0f));
-                            vp.Rot = (h % 360);
-                            vp.Spin = ((h >> 8) % 2 == 0 ? 1f : -1f) * (22f + (h >> 4) % 24);
-                        }
-                    }
-                }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-            }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-        }
-
         public static void VanillaBase(Vector2 pPos, Color pColor, int pTier, string pElement)
         {
             try

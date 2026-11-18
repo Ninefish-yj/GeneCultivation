@@ -13,6 +13,7 @@ using UnityEngine;
 using Code.Combat.Fx;
 using Code.Combat.Moves;
 using Code.Data;
+using Code.Realm.AbilityCodex;
 using Code.Realm.Prototype;
 
 namespace Code.Combat.AI
@@ -113,7 +114,7 @@ namespace Code.Combat.AI
                     if (++budget > 80) break;                    // 每拍最多看 80 个单位
                     if (unit == null || !unit.isAlive()) continue;
                     if (CultivationData.GetRealmTier(unit) < 11) continue;   // 仅 11 阶+
-                    Code.Combat.Fx.CombatAuraFx.EnsureAura(unit, PrototypeRegistry.GetForActor(unit));  // 无原型修炼流=境界色法阵
+                    Code.Combat.Fx.CombatAuraFx.EnsureAura(unit);  // 无原型修炼流=境界色法阵
                 }
                 Code.Combat.Fx.CombatAuraFx.Prune();
             }
@@ -133,12 +134,9 @@ namespace Code.Combat.AI
             // v0.21.23 真走位：先按超能风格调整站位（投射拉开/近战贴脸/控制游走），再出招
             //  —— 走原版 Actor.moveTo 寻路、每单位 2s 冷却、目标格校验、全 try-catch（防崩溃）
             CombatStanceAI.AdjustStance(self, enemy);
-            PrototypeDef def = PrototypeRegistry.GetForActor(self);
-            CombatMove move = def != null
-                ? CombatMoveRegistry.PickForAbility(def)
-                : CombatMoveRegistry.DefaultMove(CultivationData.GetRealmTier(self));
-            // v0.21.5：超能品质 F（def.Tier=1）会被招式 MinTier 全过滤 → 选不到就兜底默认招，
-            // 保证凡级超能单位也能显化招式（不再"看不见非原版动作"）。
+            CombatMove move = CombatMoveRegistry.PickForCodex(AbilityCodexBinding.ForActor(self));
+            // 图鉴品质过低被招式 MinTier 全过滤时兜底默认招，
+            // 保证低阶超能单位也能显化招式（不再"看不见非原版动作"）。
             if (move == null)
                 move = CombatMoveRegistry.DefaultMove(CultivationData.GetRealmTier(self));
             if (move == null) return;
@@ -216,8 +214,7 @@ namespace Code.Combat.AI
         /// <summary>群战 AOE 招：领域/爆破/连锁（清场演出）。</summary>
         private static CombatMove PickAoEFor(Actor self)
         {
-            PrototypeDef def = PrototypeRegistry.GetForActor(self);
-            CombatMove tagged = def != null ? CombatMoveRegistry.PickForAbility(def) : null;
+            CombatMove tagged = CombatMoveRegistry.PickForCodex(AbilityCodexBinding.ForActor(self));
             if (tagged != null && (tagged.Kind == MoveKind.Domain || tagged.Kind == MoveKind.Blast || tagged.Kind == MoveKind.Chain))
                 return tagged;
             // 无契合 AOE 标签时兜底：雷劫轰顶（雷系连锁）/精神风暴（领域）——有冷却时返回空

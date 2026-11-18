@@ -198,8 +198,8 @@ powershell -ExecutionPolicy Bypass -File tools/gc.ps1 -Action all
 ## 11. 发布检查单
 
 - [ ] `tools/check-fast.ps1` 通过（模块边界 + 文档链接 + 单文件行数）；
-- [ ] `dotnet test tests/GeneCultivation.Tests.csproj -c Release` 通过（含技能数据表一致性）；
-- [ ] 数据表 `GameResources/Data/realm_abilities.tsv` 与 `RealmAbilityTable.Defaults()` 一致；
+- [ ] `dotnet test tests/GeneCultivation.Tests.csproj -c Release` 通过；
+- [ ] 图鉴数据完整：396 条 `AbilityCodexEntry`、398 个 `ds_prototype` 全部有显式绑定；
 - [ ] `dotnet build` 零错误；
 - [ ] `mod.json` 版本与 README 一致；
 - [ ] 新增的本地化 key 已补齐 9 种语言；

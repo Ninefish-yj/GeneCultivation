@@ -142,7 +142,6 @@ namespace Code.Events
             Code.Disaster.DisasterManager.Init();
             Code.Dimension.DimensionRealmManager.Init();
                         Code.Combat.VirtualWeaponSystem.Init();
-            Code.Realm.DSSkillEffectManager.Init();
             //  缓存/统计重置统一走生命周期注册表
             //  （v0.48.0：新增系统只需注册回调，不再改这里；顺序见 RegisterLifecycleCallbacks）
             LifecycleRegistry.RunWorldLoaded();

@@ -99,11 +99,6 @@ namespace Code.Core
         /// <summary>清理Realm模块的字典</summary>
         private static void PruneRealmDictionaries(HashSet<long> aliveIds)
         {
-            // RealmAbilities._cooldowns
-            PruneLongNestedDict(Code.Realm.RealmAbilities._cooldowns, aliveIds);
-            // RealmAbilities._rageValues
-            PruneLongDict(Code.Realm.RealmAbilities._rageValues, aliveIds);
-
             // PrototypeSkillTable._nextCast
             PruneActorDict(Code.Realm.PrototypeSkillTable._nextCast, aliveIds);
 
@@ -143,9 +138,6 @@ namespace Code.Core
             // CombatBalance._pending
             PruneActorDict(Code.Combat.CombatBalance._pending, aliveIds);
 
-            // AbilityStatusPatch._combatCooldowns
-            PruneLongDict(Code.Combat.AbilityStatusPatch._combatCooldowns, aliveIds);
-
             // CombatStanceAI._nextMove
             PruneActorDict(Code.Combat.AI.CombatStanceAI._nextMove, aliveIds);
 
@@ -172,9 +164,6 @@ namespace Code.Core
 
             // CombatNarrative._cd
             PruneActorDict(Code.Combat.Fx.CombatNarrative._cd, aliveIds);
-
-            // CombatMapFx._cooldown
-            PruneActorDict(Code.Combat.Fx.CombatMapFx._cooldown, aliveIds);
 
             // CombatFxDirector._hitCooldown
             PruneActorDict(Code.Combat.Fx.CombatFxDirector._hitCooldown, aliveIds);
@@ -226,10 +215,6 @@ namespace Code.Core
             try
             {
                 // Realm 模块
-                if (Code.Realm.RealmAbilities._cooldowns != null)
-                    Code.Realm.RealmAbilities._cooldowns.Remove(id);
-                if (Code.Realm.RealmAbilities._rageValues != null)
-                    Code.Realm.RealmAbilities._rageValues.Remove(id);
                 if (Code.Realm.PrototypeSkillTable._nextCast != null)
                     Code.Realm.PrototypeSkillTable._nextCast.Remove(deadActor);
                 if (Code.Realm.HighTierFlight._combat != null)
@@ -258,8 +243,6 @@ namespace Code.Core
                     Code.Combat.CombatBalance._applied.Remove(deadActor);
                 if (Code.Combat.CombatBalance._pending != null)
                     Code.Combat.CombatBalance._pending.Remove(deadActor);
-                if (Code.Combat.AbilityStatusPatch._combatCooldowns != null)
-                    Code.Combat.AbilityStatusPatch._combatCooldowns.Remove(id);
                 if (Code.Combat.AI.CombatStanceAI._nextMove != null)
                     Code.Combat.AI.CombatStanceAI._nextMove.Remove(deadActor);
                 if (Code.Combat.AI.CombatRead._readCooldown != null)
@@ -278,8 +261,6 @@ namespace Code.Core
                     Code.Combat.Fx.CombatStatusFx._attachCd.Remove(deadActor);
                 if (Code.Combat.Fx.CombatNarrative._cd != null)
                     Code.Combat.Fx.CombatNarrative._cd.Remove(deadActor);
-                if (Code.Combat.Fx.CombatMapFx._cooldown != null)
-                    Code.Combat.Fx.CombatMapFx._cooldown.Remove(deadActor);
                 if (Code.Combat.Fx.CombatFxDirector._hitCooldown != null)
                     Code.Combat.Fx.CombatFxDirector._hitCooldown.Remove(deadActor);
                 if (Code.Combat.Fx.CombatFxDirector._dashes != null)

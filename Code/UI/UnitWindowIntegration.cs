@@ -159,13 +159,6 @@ namespace Code.UI
                     ShowStatRow(__instance, UILocalization.Get("unit_ability_status"), statusText,
                         null, MetaType.None, -1L, false, null, null, null, false);
                 }
-                // 行5：境界专属技能（显示当前境界解锁的技能）
-                string abilityText = Safe(() => BuildAbilityText(actor, tier));
-                if (!string.IsNullOrEmpty(abilityText))
-                {
-                    ShowStatRow(__instance, UILocalization.Get("unit_abilities"), abilityText,
-                        null, MetaType.None, -1L, false, null, null, null, false);
-                }
                 // 行5.5：组织信息（所属组织 + 职位）
                 string sectText = Safe(() => BuildSectText(actor));
                 if (!string.IsNullOrEmpty(sectText))
@@ -192,48 +185,7 @@ namespace Code.UI
                         null, MetaType.None, -1L, false, null, null, null, false);
                 }
                 // v0.25.24：基因图谱按钮移除——基因页签常驻按钮行，与其他 tab 一致，无需入口按钮
-                // === H-2修复：境界技能释放入口 ===
-                // 仅超能者（tier>0）显示技能释放按钮
-                // 包裹在try-catch中，防止在非OnGUI方法中调用GUI函数报错
-                if (tier > 0)
-                {
-                    try
-                    {
-                        if (Event.current != null)
-                        {
-                            var abilities = Code.Realm.RealmAbilities.GetAbilitiesForActor(actor);
-                            if (abilities != null && abilities.Count > 0)
-                            {
-                                GUILayout.Space(6);
-                                GUILayout.Label(UILocalization.Get("unit_abilities") + ":", DSGUIStylePool.Label(Code.Core.GeneCultivationConfig.ScaleFont(11), FontStyle.Normal, true), GUILayout.ExpandWidth(true));
-                                foreach (var ab in abilities)
-                                {
-                                    bool onCooldown = Code.Realm.RealmAbilities.IsOnCooldown(actor, ab.Id);
-                                    float remainingCd = Code.Realm.RealmAbilities.GetRemainingCooldown(actor, ab.Id);
-                                    float energy = Data.CultivationData.GetEnergy(actor);
-                                    bool canCast = !onCooldown && energy >= ab.EnergyCost && tier >= ab.RequiredTier;
-                                    string btnLabel = onCooldown
-                                        ? string.Format("{0} ({1}{2})", ab.Name, remainingCd, UILocalization.Get("skill_cooldown_unit"))
-                                        : string.Format("{0} ({1}{2})", ab.Name, ab.EnergyCost, UILocalization.Get("skill_energy_unit"));
-                                    GUI.enabled = canCast;
-                                    if (GUILayout.Button(btnLabel, GUILayout.Height(24)))
-                                    {
-                                        bool success = Code.Realm.RealmAbilities.UseAbility(actor, ab.Id);
-                                        if (success)
-                                        {
-                                            DSDebug.Verbose(string.Format("[GeneCultivation] {0} 释放技能: {1}", actor.getName(), ab.Name));
-                                        }
-                                    }
-                                    GUI.enabled = true;
-                                }
-                            }
-                        }
-                    }
-                    catch (Exception guiEx)
-                    {
-                        DSDebug.Verbose("[单位窗口] 技能GUI渲染跳过: " + guiEx.Message);
-                    }
-                }
+                // 超能统一由图鉴 HUD 展示与施放，单位窗口不再提供旧境界技能按钮
                 // v0.26.69：超神级「移入圣所」入口改到技能段之外——没有技能列表的 13 阶单位也能看到（之前藏 inside abilities 判断里）
                 if (tier >= 13)
                 {
@@ -351,54 +303,6 @@ namespace Code.UI
             catch (Exception e)
             {
                 DSDebug.Warning("[GeneCultivation] BuildGeneGraphText异常: " + e.Message);
-                return "";
-            }
-        }
-        private const string ABILITY_COLOR_READY = "#FFFFFF";      // 就绪：白
-        private const string ABILITY_COLOR_COOLDOWN = "#8A8A8A";   // 冷却：灰
-        private const int ABILITY_TEXT_MAX_VISIBLE = 28;           // 可见字符上限，超过只留本阶
-
-        /// <summary>构建境界技能显示文本：状态用颜色表示（就绪白/冷却灰），顿号分隔；
-        /// 仍然过长时只显示当前境界新增的技能。</summary>
-        private static string BuildAbilityText(Actor actor, int tier)
-        {
-            try
-            {
-                // 只获取当前境界及以下的技能（旧档兼容），过长时再收窄到本阶
-                var abilities = Code.Realm.RealmAbilities.GetAbilitiesForTier(tier);
-
-                string text = null;
-                int visible = 0;
-
-                System.Action<bool> build = onlyCurrentTier =>
-                {
-                    List<string> names = new List<string>();
-                    int chars = 0;
-                    foreach (var ab in abilities)
-                    {
-                        if (ab.RequiredTier > tier) continue;
-                        if (onlyCurrentTier && ab.RequiredTier != tier) continue;
-                        if (ab.Id == "ds_ability_reshape_land") continue;   // v0.27.3：隐藏效果，不列在技能栏
-
-                        bool onCooldown = Code.Realm.RealmAbilities.IsOnCooldown(actor, ab.Id);
-                        string name = ab.GetName();
-                        names.Add("<color=" + (onCooldown ? ABILITY_COLOR_COOLDOWN : ABILITY_COLOR_READY) + ">"
-                                  + name + "</color>");
-                        chars += name.Length;
-                    }
-                    // 可见长度 = 名字字数 + 顿号（n-1 个）
-                    visible = names.Count > 1 ? chars + (names.Count - 1) : chars;
-                    text = string.Join("、", names.ToArray());
-                };
-
-                build(false);
-                if (visible <= ABILITY_TEXT_MAX_VISIBLE) return text;
-
-                build(true);      // 太长 → 只列本阶
-                return text;
-            }
-            catch
-            {
                 return "";
             }
         }

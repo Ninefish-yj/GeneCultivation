@@ -255,7 +255,7 @@ namespace Code.Core
             try
             {
                 // 境界内容系统年度结算（技能冷却、事件、建筑效果）
-                Realm.RealmAbilities.OnAnnualTick();
+                // 旧境界技能冷却/怒气结算已移除
                 Realm.RealmMechanics.OnAnnualTick(); // 基因化身回收 + 神眷清理
                 if (Code.Core.GeneCultivationConfig.EnableRealmEvents) Realm.RealmEvents.OnAnnualTick();
                 Realm.TitleSuffixManager.OnAnnualTick(); // v0.33.7：阶位之王年度结算

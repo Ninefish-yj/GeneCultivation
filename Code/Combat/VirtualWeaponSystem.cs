@@ -23,7 +23,7 @@ namespace Code.Combat
         public const float WEAPON_ARMOR_PENETRATION = 0.2f; // 护甲穿透20%
 
         // 虚拟武器攻击特效ID
-        private const string VIRTUAL_WEAPON_EFFECT_ID = "ds_ability_energy_blade";
+
 
         // 能量刃投射物ID（public：副手武器系统双持开火复用同一投射物）
         public const string ENERGY_BLADE_PROJECTILE_ID = "ds_energy_blade_projectile";
@@ -297,11 +297,20 @@ namespace Code.Combat
                 // 2. 副手武器槽（v0.18.78）：主手武器保持玩家已有，能量刃自动入副手 → 双持共存
                 OffhandWeaponSystem.EnsureEnergyBladeOffhand(attacker);
 
-                // 3. 施法演出（能量刃出鞘特效；投射物飞行动画由原版投射物系统负责）
-                if (DSSkillEffectManager.HasEffect(VIRTUAL_WEAPON_EFFECT_ID))
+                // 3. 施法演出（能量刃出鞘：短促的金属刃光，跟随攻击者）
+                try
                 {
-                    DSSkillEffectManager.PlayEffect(attacker, VIRTUAL_WEAPON_EFFECT_ID, null);
+                    var blade = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.MetalSlash,
+                        attacker.current_position + new Vector2(0f, 0.17f),
+                        1f / 96f, 0.28f, Code.Combat.Fx.FxLayer.Over, 14);
+                    if (blade != null)
+                    {
+                        blade.Color(new Color(0.55f, 0.85f, 1f, 0.9f), new Color(0.30f, 0.60f, 1f, 0f));
+                        blade.Sized(0.5f, 0.5f);
+                        blade.Spin = 42f;
+                    }
                 }
+                catch (Exception) { }
             }
             catch (Exception e)
             {

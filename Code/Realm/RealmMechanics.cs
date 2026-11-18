@@ -188,7 +188,7 @@ namespace Code.Realm
         }
 
         /// <summary>
-        /// 年度回收过期的基因化身（由RealmAbilities.OnAnnualTick或AnnualTickManager调用）
+        /// 年度回收过期的基因化身（由 AnnualTickManager 调用）
         /// 检查每个活跃化身是否超过持续时间，超过则移除单位并清理记录
         /// </summary>
         public static void CleanupExpiredAvatars()

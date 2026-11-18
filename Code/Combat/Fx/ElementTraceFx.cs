@@ -10,7 +10,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using Code.Data;
-using Code.Realm.Prototype;
+using Code.Realm.AbilityCodex;
 
 namespace Code.Combat.Fx
 {
@@ -39,15 +39,6 @@ namespace Code.Combat.Fx
 
         private static readonly Color Fallback = new Color(0.80f, 0.85f, 1.00f);
         private static Sprite[] _veinFrames;
-
-        /// <summary>v0.28.52：别名表——同一意象的不同 id 写法归到调色板键</summary>
-        private static readonly Dictionary<string, string> _alias = new Dictionary<string, string>
-        {
-            { "frost", "ice" }, { "snow", "ice" }, { "lava", "fire" }, { "flame", "fire" },
-            { "holy", "light" }, { "sacred", "light" }, { "shadow", "dark" }, { "void", "space" },
-            { "soul", "spirit" }, { "ghost", "spirit" }, { "beast", "wood" }, { "plant", "wood" },
-            { "storm", "thunder" }, { "machine", "machine" }, { "metal", "metal" }
-        };
 
         // ---- v0.39.37：按单位缓存主导原素 ----
         // 为什么要缓存：ActorDataAccessor.GetData 是 FieldInfo.GetValue（反射），
@@ -115,156 +106,74 @@ namespace Code.Combat.Fx
             if (_elemCache.Count > ELEM_CACHE_PRUNE_AT * 2) _elemCache.Clear();
         }
 
-        /// <summary>真正的计算路径（不做缓存）</summary>
+        /// <summary>真正的计算路径（不做缓存）：只认单位当前绑定的图鉴能力。</summary>
         private static string ComputePrimaryElement(Actor pActor)
         {
             try
             {
                 if (pActor == null) return null;
-
-                // 第一优先：异能（超能）小类
-                var proto = PrototypeRegistry.GetForActor(pActor);
-                string result;
-                if (proto != null)
-                {
-                    string bySub = SubCategoryToElement(proto.SubCategory);
-                    if (bySub != null) { result = bySub; goto Done; }
-                    string byTag = TagToElement(proto.MainTag);
-                    if (byTag != null) { result = byTag; goto Done; }
-                    string bySubTag = TagToElement(proto.SubTag);
-                    if (bySubTag != null) { result = bySubTag; goto Done; }
-                }
-
-                // v0.44.6：用户要求"没觉醒怎么会有雷系特效"——
-                // 普通基因只是加面板属性，不出元素炫酷特效；
-                // 只有觉醒了对应系超能的人，打出去才有元素特效
-                // result = GenePrimaryElement(pActor);
-                result = null;
-                Done:
-                Code.Core.DSDebug.Verbose($"[ElementTraceFx] {pActor?.name} → {result} (proto={proto?.Id ?? "null"})");
-                return result;
+                AbilityCodexEntry entry = AbilityCodexBinding.ForActor(pActor);
+                return entry != null ? CodexElement(entry) : null;
             }
             catch (System.Exception) { return null; }
         }
 
-        /// <summary>v0.40.6：超能 id 关键词 → 元素系（小类没覆盖时兜底；顺序敏感：lightning 必须在 light 之前）</summary>
-        internal static string KeywordElement(string protoId)
+        /// <summary>图鉴图元 → 元素系 id；不属于元素表现的能力返回 null。</summary>
+        private static string CodexElement(AbilityCodexEntry e)
         {
-            if (string.IsNullOrEmpty(protoId)) return null;
-            string id = protoId.ToLowerInvariant();
-
-            // 注意顺序：先长词后短词，避免 "lightning" 命中 "light"
-            if (Contains(id, "lightning") || Contains(id, "thunder") || Contains(id, "storm")
-                || Contains(id, "plasma") || Contains(id, "electric")) return "thunder";
-            if (Contains(id, "frost") || Contains(id, "ice") || Contains(id, "snow")) return "ice";
-            if (Contains(id, "fire") || Contains(id, "flame") || Contains(id, "burn") || Contains(id, "lava")) return "fire";
-            if (Contains(id, "water") || Contains(id, "tide") || Contains(id, "wave") || Contains(id, "ocean")) return "water";
-            if (Contains(id, "wind") || Contains(id, "gale") || Contains(id, "cyclone")) return "wind";
-            if (Contains(id, "earth") || Contains(id, "rock") || Contains(id, "stone") || Contains(id, "sand")) return "earth";
-            if (Contains(id, "wood") || Contains(id, "plant") || Contains(id, "vine") || Contains(id, "forest") || Contains(id, "leaf")) return "wood";
-            if (Contains(id, "metal") || Contains(id, "steel") || Contains(id, "iron") || Contains(id, "gear") || Contains(id, "machine")) return "metal";
-            if (Contains(id, "holy") || Contains(id, "sacred") || Contains(id, "radiant") || Contains(id, "light")) return "light";
-            if (Contains(id, "shadow") || Contains(id, "night") || Contains(id, "dark") || Contains(id, "curse")) return "dark";
-            if (Contains(id, "space") || Contains(id, "time") || Contains(id, "void") || Contains(id, "dimension") || Contains(id, "gravity")) return "space";
-            if (Contains(id, "soul") || Contains(id, "spirit") || Contains(id, "death") || Contains(id, "undead") || Contains(id, "ghost")) return "spirit";
-            if (Contains(id, "blood") || Contains(id, "fang") || Contains(id, "crimson") || Contains(id, "vampire")) return "blood";
-            return null;
-        }
-
-        private static bool Contains(string haystack, string needle)
-        {
-            return haystack.IndexOf(needle, System.StringComparison.Ordinal) >= 0;
-        }
-
-        /// <summary>异能小类（中文）→ 14 元素系 id；未归类返回 null（走默认星爆）</summary>
-        internal static string SubCategoryToElement(string subCat)
-        {
-            if (string.IsNullOrEmpty(subCat)) return null;
-            switch (subCat)
+            switch (e.Art ?? "")
             {
-                case "火": return "fire";
-                case "冰": return "ice";
-                case "雷": return "thunder";
-                case "水": return "water";
-                case "风": return "wind";
-                case "土": return "earth";
-                case "木": case "植物": return "wood";
-                case "金属": case "钢铁": return "metal";
-                case "电磁": return "thunder";
-                case "圣光": case "光刃": return "light";
-                case "暗影": case "腐蚀": case "诅咒": case "腐化": return "dark";
-                case "空间": case "次元": case "引力": case "时间": return "space";
-                case "灵魂": case "死亡": case "亡灵": return "spirit";
-                case "生命": case "再生": case "治愈": case "祝福": return "spirit";
-                case "嗜血": case "血缚": case "血咒": return "blood";
-                default: return null;    // 命运/念力/心灵/强化/兽化/召唤 等走默认
+                case "DetailedFireVortex":
+                case "Flame": return "fire";
+                case "DetailedIceLotus":
+                case "IceCrystal": return "ice";
+                case "DetailedStormCloud":
+                case "Bolt": return "thunder";
+                case "DetailedWaterSpout":
+                case "Vapor":
+                case "Wave": return "water";
+                case "DetailedWindCyclone":
+                case "WindEdge": return "wind";
+                case "DetailedRockSpikes":
+                case "DetailedDebrisCone":
+                case "Rock": return "earth";
+                case "DetailedMetalLotus":
+                case "MetalEdge": return "metal";
+                case "DetailedWorldTree":
+                case "Vine": return "wood";
+                case "DetailedHolyWheel":
+                case "DetailedHealingBloom":
+                case "DetailedRuneMandal":
+                case "DetailedSealArray":
+                case "HolyRay":
+                case "Prism": return "light";
+                case "DetailedAbyssRift":
+                case "ShadowArc":
+                case "DetailedPoisonBloom": return "dark";
+                case "DetailedVoidDistortion":
+                case "DetailedTimeHourglass":
+                case "DetailedStarChart":
+                case "Hourglass":
+                case "Star": return "space";
+                case "DetailedSoulLantern":
+                case "DetailedSoulChain":
+                case "BoneScythe": return "spirit";
+                case "DetailedBloodMoon":
+                case "BloodDrop": return "blood";
             }
-        }
 
-        /// <summary>超能标签兜底映射（小类没覆盖到时用）</summary>
-        internal static string TagToElement(PrototypeTag tag)
-        {
-            switch (tag)
+            switch (e.Series)
             {
-                case PrototypeTag.Burn: case PrototypeTag.Plasma: return "fire";
-                case PrototypeTag.Frost: case PrototypeTag.Frostbite: return "ice";
-                case PrototypeTag.Slow: return "ice";
-                case PrototypeTag.Water: return "water";
-                case PrototypeTag.Blood: case PrototypeTag.Lifesteal: case PrototypeTag.Drain: return "blood";
-                case PrototypeTag.Soul: return "spirit";
-                case PrototypeTag.Gravity: case PrototypeTag.TimeSlow: case PrototypeTag.Teleport: return "space";
-                case PrototypeTag.Blessing: case PrototypeTag.Heal: return "light";
-                case PrototypeTag.Curse: case PrototypeTag.Poison: return "dark";
-                case PrototypeTag.Entangle: return "wood";
-                case PrototypeTag.Petrify: return "earth";
-                case PrototypeTag.Magnetism: case PrototypeTag.Vibration: return "metal";
+                case AbilitySeries.Space:
+                case AbilitySeries.Time: return "space";
+                case AbilitySeries.Death: return "spirit";
+                case AbilitySeries.Life:
+                case AbilitySeries.Fate: return "light";
+                case AbilitySeries.Machine: return "metal";
                 default: return null;
             }
         }
 
-        /// <summary>基因原素兜底（v0.28.52 原有逻辑，保留给没有超能的单位）</summary>
-        private static string GenePrimaryElement(Actor pActor)
-        {
-            try
-            {
-                var els = CultivationData.GetUnlockedElements(pActor);
-                if (els == null || els.Count == 0) return Code.Compat.ZergCompat.DefaultElement(pActor);
-
-                var counts = new Dictionary<string, int>();
-                string first = null;
-                for (int i = 0; i < els.Count; i++)
-                {
-                    if (string.IsNullOrEmpty(els[i])) continue;
-                    string raw = els[i].ToLowerInvariant();
-                    string key = null;
-                    foreach (var kv in _palette)
-                    {
-                        if (raw.IndexOf(kv.Key, System.StringComparison.Ordinal) >= 0) { key = kv.Key; break; }
-                    }
-                    if (key == null)
-                    {
-                        foreach (var kv in _alias)
-                        {
-                            if (raw.IndexOf(kv.Key, System.StringComparison.Ordinal) >= 0) { key = kv.Value; break; }
-                        }
-                    }
-                    if (key == null) continue;
-                    if (first == null) first = key;
-                    int c;
-                    counts.TryGetValue(key, out c);
-                    counts[key] = c + 1;
-                }
-
-                string best = first;
-                int bestCount = -1;
-                foreach (var kv in counts)
-                {
-                    if (kv.Value > bestCount) { bestCount = kv.Value; best = kv.Key; }
-                }
-                return best;
-            }
-            catch (System.Exception) { return null; }
-        }
         /// <summary>v0.28.37：取单位首个原素 id（小写，如 "fire"/"ice"），没有则 null</summary>
         public static string ElementId(Actor pActor)
         {

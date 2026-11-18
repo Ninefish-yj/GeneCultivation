@@ -153,7 +153,7 @@ namespace Code.Realm
                 // 震屏+慢动作（10阶+：使徒进化/登神圣化/真神不朽/超神降世 → 天地异象级）
                 if (shake)
                 {
-                    Code.Realm.RealmAbilities.BigSceneFxAt(pos, 1.8f * scale);
+                    Code.Realm.RealmWorldFx.BigSceneFxAt(pos, 1.8f * scale);
 
                     // v0.27.59 卡通闪电：登神级天雷（粗锯齿折线+双分支）
                     var bolt = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.ToonBolt,

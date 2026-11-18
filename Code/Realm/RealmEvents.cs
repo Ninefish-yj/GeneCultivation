@@ -358,7 +358,7 @@ namespace Code.Realm
                 Color fire2 = new Color(0.9f, 0.1f, 0.02f);
 
                 // 大场面：冲击波 + 慢动作 + 震屏
-                Code.Realm.RealmAbilities.BigSceneFxAt(target, 10f);
+                Code.Realm.RealmWorldFx.BigSceneFxAt(target, 10f);
 
                 // 撞击爆点：冲击环 + 火光大爆 + 碎石
                 var ring = CombatFxCore.Spawn(CombatFxArt.Shocks, target, 1f / 64f, 0.55f, FxLayer.Top, 50);
@@ -392,7 +392,7 @@ namespace Code.Realm
                 }
 
                 // 填海造陆：落点 6 格内液体/坑抬成陆地（火山冷却成新地）
-                Code.Realm.RealmAbilities.ReshapeLandAt(target, 6);
+                Code.Realm.RealmWorldFx.ReshapeLandAt(target, 6);
             }
             catch (System.Exception dsEx)
             {
@@ -483,7 +483,7 @@ namespace Code.Realm
                                 crack.Spin = 22f;
                             }
                         }
-                        Code.Realm.RealmAbilities.BigSceneFxAt(actor.current_position, 7f);
+                        Code.Realm.RealmWorldFx.BigSceneFxAt(actor.current_position, 7f);
                     }
                     catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[空间撕裂演出] " + dsEx.Message); }
                     break;

@@ -106,7 +106,7 @@ namespace Code.Combat.Fx
 
                 // ② 把冲击圈抬成陆地（这就是"造陆"的部分）
                 int radius = Mathf.Clamp(3 + pTier / 2, 4, 12);
-                Code.Realm.RealmAbilities.ReshapeLandAt(pPos, radius);
+                Code.Realm.RealmWorldFx.ReshapeLandAt(pPos, radius);
             }
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }

@@ -71,8 +71,8 @@ new PrototypeDef("crystal_blade", "晶刃", "操控晶体形成锋刃，攻击�
 ### 3.2 本地化与检查
 
 1. `prototype_crystal_blade_name` / `_desc`；
-2. 若标签组合需要特殊反应：在 [PrototypeComboTable.cs](../Code/Realm/Prototype/PrototypeComboTable.cs) 的 `Add(...)` 增加组合与处理器；
-3. 检查：`PrototypeRegistry.Get("crystal_blade")` 非空、UI 树可见、觉醒可抽到、战力/进化正常。
+2. 在 `AbilityCodexData.<Series>.cs` 新增对应图鉴条目，并在 [AbilityCodexBinding.cs](../Code/Realm/AbilityCodex/AbilityCodexBinding.cs) 中显式绑定 `ds_prototype` → `cx_sprite_NNN`；
+3. 检查：`PrototypeRegistry.Get("crystal_blade")` 非空、图鉴绑定非空、UI 树可见、觉醒可抽到、战力/进化正常。
 
 ### 3.3 新增标签（较重）
 
@@ -80,15 +80,13 @@ new PrototypeDef("crystal_blade", "晶刃", "操控晶体形成锋刃，攻击�
 
 | 文件 | 改动 |
 | --- | --- |
-| `PrototypeTags.cs` | 枚举 + 强度/概率/上限表 |
-| `PrototypeEffectEngine*.cs` | 攻击/防守分支 |
-| `PrototypeComboTable.cs` | 可能的组合 |
+| `PrototypeTags.cs` | 枚举 + 强度/概率/上限表（仅用于基因/元数据，不再驱动战斗效果） |
 | `GeneComboBus.cs` | 标签→本质/机制基因映射 |
 | `GeneAffinityBridge.cs` | 亲和权重 |
-| `CombatElementFx.cs` / `PrototypeFx.cs` | 颜色/图元 |
 | 本地化 | 标签名/描述 |
 
 > 如果只是「换皮」，绝不新增标签——复用现有标签 + 新名称/描述即可。
+> 新的战斗效果请直接新增图鉴条目，不再走标签效果引擎。
 
 ## 4. 新增境界
 
@@ -97,22 +95,20 @@ new PrototypeDef("crystal_blade", "晶刃", "操控晶体形成锋刃，攻击�
 1. **[TraitManager.cs](../Code/Traits/TraitManager.cs)**：加 `ds_tier_14_*` 常量、注册 Trait、`SetRealmTrait` 映射；
 2. **[RealmJudge.Tiers.cs](../Code/Realm/RealmJudge.Tiers.cs) / [RealmJudge.Breakthrough.cs](../Code/Realm/RealmJudge.Breakthrough.cs)**：`_qiThresholds`、`_baseCultivationSpeed`、`_breakthroughMastery`、名额/软上限、`CanBreakthrough`/`DoBreakthrough` 分支；
 3. **[RealmFeatures.cs](../Code/Realm/RealmFeatures.cs)**：`GetFeatureDescription`、`ApplyAnnualRealmFeatures`、`ApplyAllRealmFeaturesUpTo`；
-4. **[RealmAbilities.cs](../Code/Realm/RealmAbilities.cs)**：新增技能条目（可选）；
+4. **[AbilityCodexData.<Series>.cs](../Code/Realm/AbilityCodex/)**：新增图鉴条目（可选）；
 5. **[GeneEnergyCalculator.cs](../Code/Core/GeneEnergyCalculator.cs)**：境界系数；
 6. **本地化**：`ds_tier_14_*` 名称/描述/特色。
 
 回归点：突破提示、战力、单位窗、图鉴、称号、纪元、名额计数、读档 `RebuildTierCountCache`。
 
-## 5. 新增境界技能 / 主动技能
+## 5. 新增超能
 
-1. 在 `GameResources/Data/realm_abilities.tsv` 增加一行（`Id`、境界、冷却、能量、类型、名称/描述键或直填文本）；
-   代码默认表在 [RealmAbilityTable.cs](../Code/Realm/RealmAbilityTable.cs)，文件缺失时自动回退；
-2. `DSStatusAsset` 注册对应 `ds_ability_*` 状态；
-3. `DSSkillEffectManager` 实现效果（伤害/治疗/控制/地形）；
-4. `ActiveSkillRegistry` 注册主动技能（若需技能栏）；
-5. `SkillBarHud` 检查冷却与能量；
-6. `AbilityFx` 增加演出规格；
-7. 本地化 + 图标。
+1. 在 `Code/Realm/AbilityCodex/AbilityCodexData.<Series>.cs` 增加一条 `AbilityCodexEntry`
+   （Id、系别、阶位、真实代价、效果、形态、图元、颜色、半径、状态、机制/场景/克制文案）；
+2. 在 [AbilityCodexBinding.cs](../Code/Realm/AbilityCodex/AbilityCodexBinding.cs) 给对应 `ds_prototype` 原型加绑定；
+3. 图元键需已在 `AbilityCodexArt` 中可解析（优先复用 `Detailed*`）；
+4. 施放不需要额外注册：HUD、图鉴窗、AI 与 Worldfall 都按当前绑定自动读取；
+5. 本地化沿用条目内的中英文文案。
 
 ## 6. 新增状态
 
@@ -239,9 +235,9 @@ new PrototypeDef("crystal_blade", "晶刃", "操控晶体形成锋刃，攻击�
 | `Code/Core/DSConfigManager.cs`、`default_config.json` | [02-runtime-core.md](./02-runtime-core.md)、[10-build-deploy.md](./10-build-deploy.md) | 配置项名称/默认值/数量 |
 | `Code/Core/Persistence/*`、`Code/Data/CultivationData.cs`、`ActorLookup.cs` | [03-data-persistence.md](./03-data-persistence.md)、[11-api-reference.md](./11-api-reference.md) | 新增存档键（只增不改）、Schema 版本、API 签名 |
 | `Code/Core/DSStatus*.cs`、`Code/Traits/TraitManager.cs` | [02-runtime-core.md](./02-runtime-core.md)（§7） | 状态资产数量、Trait 注册清单与分组 |
-| `Code/Realm/*.cs`（不含 Genome/Prototype）、`RealmAbilities.cs`、`TrueGodManager.cs` | [04-realm-cultivation.md](./04-realm-cultivation.md) | 境界门槛/名额/倍率、突破条件、技能冷却与能量 |
+| `Code/Realm/*.cs`（不含 Genome/Prototype/AbilityCodex）、`TrueGodManager.cs` | [04-realm-cultivation.md](./04-realm-cultivation.md) | 境界门槛/名额/倍率、突破条件 |
 | `Code/Realm/Genome/**` | [05-genome.md](./05-genome.md) | 基因数量、染色体布局、表达层级、落位规则 |
-| `Code/Realm/Prototype/**` | [06-prototype.md](./06-prototype.md) | 超能条数/分类/标签、组合表、进化与召唤映射 |
+| `Code/Realm/Prototype/**`、`Code/Realm/AbilityCodex/**` | [06-prototype.md](./06-prototype.md) | 超能条数/分类/标签、图鉴条目与绑定、进化与召唤映射 |
 | `Code/Combat/**` | [07-combat.md](./07-combat.md) | 战力公式、压制表、AI 门槛、招式与特效门禁 |
 | `Code/UI/**`、`Locales/*.json` | [08-ui.md](./08-ui.md)、[10-build-deploy.md](./10-build-deploy.md) | 热键、窗口清单、本地化 key 数量 |
 | `Code/Dimension/**`、`Code/Sect/**`、`Code/Disaster/**`、`Code/Compat/**`、`Code/Integration/**`、`Code/Patches/**` | [09-world-systems.md](./09-world-systems.md) | 维度增益、宗门职位与上限、灾难修复速率、兼容补丁点 |

@@ -78,7 +78,7 @@ namespace Code.Realm
         }
 
         // v0.21.46 移除 SpawnTornado/SpawnMeteorite/SpawnEarthquake：原版灾难机制含原版特效贴图，
-        // 且已无调用方（RealmAbilities 改走全程序化演出 + DSAoEDamageManager 伤害）。
+        // 且已无调用方（超能演出改走图鉴程序化特效 + DSAoEDamageManager 伤害）。
 
         // === 年度信仰结算：登神者收集信徒贡献的信仰能量 ===
         public static void AnnualFaithSettlement()

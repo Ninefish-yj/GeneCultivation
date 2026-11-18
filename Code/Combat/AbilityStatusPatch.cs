@@ -66,11 +66,6 @@ namespace Code.Combat
                     return;
                 }
 
-                if (from != null && CultivationData.IsAscended(from))
-                    RealmAbilities.AddRage(from, 5f);
-                if (__instance != null && CultivationData.IsAscended(__instance))
-                    RealmAbilities.AddRage(__instance, 3f);
-
                 // v0.25.97 眩晕抵抗：记录最近攻击者（供 StatusResistPatch 拦截 stunned 时做境界差判定）
                 if (from != null) StatusResistPatch.RecordAttacker(__instance, from);
 
@@ -147,14 +142,6 @@ namespace Code.Combat
                         }
                     }
                     catch (System.Exception dsExG) { Code.Core.DSDebug.Verbose("[Guard] " + dsExG.Message); }
-                }
-
-                if (from != null && CultivationData.IsAscended(from))
-                {
-                    // v0.40.3：命中触发的自动施法不再在攻击者脚下放大粒子
-                    Code.Combat.Fx.CombatFxDirector.BeginSuppressSpellBurst();
-                    try { TryAutoCastAbilityInCombat(from); }
-                    finally { Code.Combat.Fx.CombatFxDirector.EndSuppressSpellBurst(); }
                 }
 
                 if (__instance != null && CultivationData.IsAscended(__instance))
@@ -380,44 +367,6 @@ namespace Code.Combat
             {
                 DSDebug.Warning("[GeneCultivation] GetHit_Prefix 异常: " + dsEx.Message);
             }
-        }
-
-        internal static readonly Dictionary<long, float> _combatCooldowns = new Dictionary<long, float>();
-
-        private static void TryAutoCastAbilityInCombat(Actor actor)
-        {
-            if (actor == null || !actor.isAlive()) return;
-            long actorId = ActorDataAccessor.GetData(actor).id;
-            float currentTime = Time.time;
-            if (_combatCooldowns.TryGetValue(actorId, out float lastCast) && currentTime - lastCast < 0.5f) return;
-
-            int tier = CultivationData.GetRealmTier(actor);
-            if (tier <= 0) return;
-            var availableAbilities = RealmAbilities.GetAbilitiesForTier(tier);
-            if (availableAbilities == null || availableAbilities.Count == 0) return;
-
-            var normalAbilities = availableAbilities.FindAll(a => a.RequiredTier < 10);
-            var ultimateAbilities = availableAbilities.FindAll(a => a.RequiredTier >= 10);
-            RealmAbility chosen = null;
-
-            if (ultimateAbilities.Count > 0 && RealmAbilities.GetRage(actor) >= 100f)
-                chosen = ultimateAbilities[UnityEngine.Random.Range(0, ultimateAbilities.Count)];
-
-            if (chosen == null && normalAbilities.Count > 0)
-            {
-                var damageAbilities = normalAbilities.FindAll(a => a.Type == Realm.AbilityType.Damage);
-                var buffAbilities = normalAbilities.FindAll(a => a.Type == Realm.AbilityType.Buff);
-                float roll = UnityEngine.Random.value;
-                if (roll < 0.5f && damageAbilities.Count > 0)
-                    chosen = damageAbilities[UnityEngine.Random.Range(0, damageAbilities.Count)];
-                else if (roll < 0.8f && buffAbilities.Count > 0)
-                    chosen = buffAbilities[UnityEngine.Random.Range(0, buffAbilities.Count)];
-                else
-                    chosen = normalAbilities[UnityEngine.Random.Range(0, normalAbilities.Count)];
-            }
-
-            if (chosen != null && RealmAbilities.UseAbility(actor, chosen.Id))
-                _combatCooldowns[actorId] = currentTime;
         }
     }
 }

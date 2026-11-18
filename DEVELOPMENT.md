@@ -38,8 +38,6 @@ Code/
 │   ├── RealmJudge.Tiers.cs        # 名额/软上限/挑战
 │   ├── RealmJudge.Era.cs          # 纪元与主宰
 │   ├── RealmFeatures.cs           # 境界特性（特质注册相关）
-│   ├── RealmAbilities.cs          # 境界技能
-│   ├── RealmAbilityTable.cs       # 境界技能数据表（TSV 解析/默认值/回退）
 │   ├── RealmMechanics.cs          # 境界机制
 │   ├── RealmEvents.cs             # 境界事件
 │   ├── GeneGraphManager.cs        # 基因图谱
@@ -61,7 +59,6 @@ Code/
 │   │   └── GenomeMutation.cs      # 基因突变
 │   └── Prototype/                 # 原型/异能系统（20+文件）
 │       ├── PrototypeRegistry.cs   # ★ 异能注册
-│       ├── PrototypeEffectEngine.cs  # 异能效果引擎
 │       ├── PrototypeEvolution.cs  # 异能进化
 │       ├── PrototypeTags.cs        # 异能标签
 │       └── PrototypeData_*.cs     # 各类异能数据（元素/命运/召唤/等）
@@ -200,9 +197,9 @@ powershell -ExecutionPolicy Bypass -File tools/check-full.ps1
 
 ### 数据表
 
-境界技能定义在 `GameResources/Data/realm_abilities.tsv`，运行时优先读取该文件，
-缺失或格式错误时自动回退到 `Code/Realm/RealmAbilityTable.cs` 的内置默认表。
-修改后跑一次 `dotnet test`，`ShippedTable_MatchesDefaults` 会校验数据表与代码默认值一致。
+超能已统一为图鉴体系：396 条条目定义在 `Code/Realm/AbilityCodex/AbilityCodexData.*.cs`（12 系 × 33 条），
+`AbilityCodexBinding` 把 `ds_prototype` 原型显式映射到 `cx_sprite_NNN`，不再有独立 TSV 数据表。
+修改后跑一次 `dotnet test` 与静态检查即可。
 
 ---
 

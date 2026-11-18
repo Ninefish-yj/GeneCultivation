@@ -22,7 +22,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
-using Code.Realm.Prototype;
+using Code.Realm.AbilityCodex;
 
 namespace Code.Combat.AI
 {
@@ -46,9 +46,9 @@ namespace Code.Combat.AI
                 float now = Time.unscaledTime;
                 if (_nextMove.TryGetValue(self, out float next) && now < next) return;
 
-                PrototypeDef def = PrototypeRegistry.GetForActor(self);
-                if (def == null) return;
-                CombatStance stance = CombatStyle.StanceOf(def);
+                AbilityCodexEntry entry = AbilityCodexBinding.ForActor(self);
+                if (entry == null) return;
+                CombatStance stance = CombatStyle.StanceOf(entry);
                 float ideal = CombatStyle.IdealDistance(stance);
 
                 Vector2 me = self.current_position;

@@ -5,7 +5,7 @@
 // 名称全部为本模组超能世界观原创。
 // ============================================================
 using System.Collections.Generic;
-using Code.Realm.Prototype;
+using Code.Realm.AbilityCodex;
 
 namespace Code.Combat.Moves
 {
@@ -390,21 +390,21 @@ namespace Code.Combat.Moves
             return null;
         }
 
-        /// <summary>按超能标签选招式：标签命中越多越优先；同级随机轮换。
-        /// v0.27.29：最高命中组内随机选（不再恒取"最重"）——同一单位战斗会在多个同标签招式间
-        /// 变招，50 招全活起来；冷却按招式 Id 独立计时，轮换天然错开不刷屏。</summary>
-        public static CombatMove PickForTags(IEnumerable<PrototypeTag> tags, int tier)
+        /// <summary>按图鉴超能选招式：效果、形态与图元命中越多越优先；同级随机轮换。
+        /// 冷却按招式 Id 独立计时，轮换天然错开不刷屏。</summary>
+        public static CombatMove PickForCodex(AbilityCodexEntry entry)
         {
-            var candidates = new System.Collections.Generic.List<CombatMove>();
+            if (entry == null) return null;
+            var candidates = new List<CombatMove>();
+            string[] tags = CodexTags(entry);
             int bestHits = 0;
             foreach (var m in _all)
             {
-                if (tier < m.MinTier) continue;
+                if (entry.Tier < m.MinTier) continue;
                 int hits = 0;
-                foreach (var t in tags)
+                for (int t = 0; t < tags.Length; t++)
                 {
-                    string tn = t.ToString();
-                    if (m.Tags.Contains(tn)) hits++;
+                    if (m.Tags.Contains(tags[t])) hits++;
                 }
                 if (hits == 0) continue;
                 if (hits > bestHits) { bestHits = hits; candidates.Clear(); candidates.Add(m); }
@@ -414,11 +414,79 @@ namespace Code.Combat.Moves
             return candidates[UnityEngine.Random.Range(0, candidates.Count)];
         }
 
-        /// <summary>按超能 id 选招式（查该超能的标签组合）。</summary>
-        public static CombatMove PickForAbility(PrototypeDef def)
+        /// <summary>图鉴条目 → 招式匹配用标签（与 CombatMove.Tags 的字符串约定一致）。</summary>
+        private static string[] CodexTags(AbilityCodexEntry entry)
         {
-            if (def == null) return null;
-            return PickForTags(new[] { def.MainTag, def.SubTag }, def.Tier);
+            var tags = new List<string>(5);
+            switch (entry.EffectKind)
+            {
+                case AbilityEffectKind.Damage: tags.Add("Berserk"); break;
+                case AbilityEffectKind.Dot: tags.Add("Poison"); tags.Add("Curse"); break;
+                case AbilityEffectKind.Heal: tags.Add("Heal"); tags.Add("Blessing"); break;
+                case AbilityEffectKind.Shield: tags.Add("Shield"); break;
+                case AbilityEffectKind.Buff: tags.Add("Buff"); break;
+                case AbilityEffectKind.Debuff: tags.Add("Curse"); tags.Add("Weakness"); break;
+                case AbilityEffectKind.Control: tags.Add("Stun"); tags.Add("Entangle"); break;
+                case AbilityEffectKind.Summon: tags.Add("Summon"); tags.Add("Clone"); break;
+                case AbilityEffectKind.Move: tags.Add("Slow"); tags.Add("Teleport"); break;
+                case AbilityEffectKind.Terrain: tags.Add("Petrify"); tags.Add("Gravity"); break;
+                case AbilityEffectKind.Utility: tags.Add("Aura"); break;
+            }
+
+            switch (entry.Pattern)
+            {
+                case AbilityFxPattern.Projectile: tags.Add("MultiShot"); break;
+                case AbilityFxPattern.Beam: tags.Add("Plasma"); break;
+                case AbilityFxPattern.Chain: tags.Add("Chain"); break;
+                case AbilityFxPattern.Field: tags.Add("Aura"); break;
+                case AbilityFxPattern.Wave: tags.Add("Water"); break;
+                case AbilityFxPattern.Slash: tags.Add("Execute"); break;
+                case AbilityFxPattern.Burst: tags.Add("Berserk"); break;
+                case AbilityFxPattern.Attach: tags.Add("Entangle"); break;
+                case AbilityFxPattern.Summon: tags.Add("Summon"); break;
+                case AbilityFxPattern.Buff: tags.Add("Buff"); break;
+            }
+
+            switch (entry.Art ?? "")
+            {
+                case "DetailedFireVortex":
+                case "Flame": tags.Add("Fire"); break;
+                case "DetailedIceLotus":
+                case "IceCrystal": tags.Add("Frost"); break;
+                case "DetailedStormCloud":
+                case "Bolt": tags.Add("Thunder"); break;
+                case "DetailedWaterSpout":
+                case "Vapor":
+                case "Wave": tags.Add("Water"); break;
+                case "DetailedWindCyclone":
+                case "WindEdge": tags.Add("Wind"); break;
+                case "DetailedRockSpikes":
+                case "DetailedDebrisCone":
+                case "Rock": tags.Add("Earth"); break;
+                case "DetailedMetalLotus":
+                case "MetalEdge": tags.Add("Metal"); break;
+                case "DetailedHolyWheel":
+                case "DetailedHealingBloom":
+                case "DetailedRuneMandal":
+                case "DetailedSealArray":
+                case "HolyRay":
+                case "Prism": tags.Add("Light"); break;
+                case "DetailedAbyssRift":
+                case "ShadowArc":
+                case "DetailedPoisonBloom": tags.Add("Shadow"); break;
+                case "DetailedVoidDistortion":
+                case "DetailedTimeHourglass":
+                case "DetailedStarChart":
+                case "Hourglass":
+                case "Star": tags.Add("Gravity"); break;
+                case "DetailedSoulLantern":
+                case "DetailedSoulChain":
+                case "BoneScythe": tags.Add("Soul"); break;
+                case "DetailedBloodMoon":
+                case "BloodDrop": tags.Add("Blood"); break;
+            }
+
+            return tags.ToArray();
         }
 
         /// <summary>取一个势力的默认通用招式（无标签命中时的兜底）。</summary>

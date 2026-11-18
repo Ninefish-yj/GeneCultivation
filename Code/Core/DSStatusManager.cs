@@ -130,28 +130,6 @@ namespace Code.Core
             }
         }
 
-        /// <summary>按境界标记技能掌握（突破成功时调用）
-        /// 注意：境界技能是战斗中自动释放的限时技能，不在突破时授予常驻状态效果
-        /// 战斗中释放时由 RealmAbilities.AddAbilityStatusEffect 授予限时状态（Buff=30秒等）
-        /// </summary>
-        public static void AddTierAbility(Actor actor, int tier)
-        {
-            if (actor == null || tier < 1 || tier > 13) return;
-
-            // 只做日志记录，不授予常驻状态效果
-            // 技能释放逻辑在 AbilityStatusPatch.TryAutoCastAbilityInCombat（战斗中自动释放）
-            // 释放时调用 RealmAbilities.UseAbility -> AddAbilityStatusEffect（限时状态效果）
-            DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 达到{tier}阶，掌握境界技能（战斗中自动释放，限时效果）");
-        }
-
-        /// <summary>按境界移除技能标记（阶位回退时调用，防止重复掌握提示）
-        /// 境界技能为战斗中自动释放的限时技能，无常驻状态可移除，仅做安全清理</summary>
-        public static void RemoveTierAbilities(Actor actor, int tier)
-        {
-            if (actor == null || tier < 1 || tier > 13) return;
-            DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 回退至{tier}阶以下，不再掌握对应境界技能");
-        }
-
         /// <summary>检查单位是否有指定状态</summary>
         public static bool HasStatus(Actor actor, string statusId)
         {

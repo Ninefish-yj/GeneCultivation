@@ -10,7 +10,7 @@
 2. **数据随存档**：单位数据存放在原版 `ActorData.custom_data*` 中，随世界存档持久化；读档必须重置静态运行时状态。
 3. **不逐帧遍历单位**：单位为单位的计算统一放到年度 Tick 或事件回调，避免人口规模下的 O(N)/帧。
 4. **性能预算优先**：年度结算、单位结算、战斗 AI、特效均按帧预算或分级调度执行。
-5. **单一职责/数据与逻辑分离**：`PrototypeData_*.cs` 只放数据，`PrototypeEffectEngine` 只放逻辑；`GenomeDef/Codec` 为纯数据层，`GenomeEffects` 为业务读源。
+5. **单一职责/数据与逻辑分离**：`PrototypeData_*.cs` 只放数据，`AbilityCodexData_*.cs` 只放图鉴条目，`AbilityCodexEffect` 只放结算；`GenomeDef/Codec` 为纯数据层，`GenomeEffects` 为业务读源。
 6. **存档键字符串冻结**：已发布的 `ds_*`/`gc_*` 键只允许新增，不允许改名或删除。
 
 ## 2. 分层架构
@@ -41,7 +41,7 @@ flowchart TB
     subgraph Gameplay["玩法层"]
         REALM[Realm<br/>境界/突破/技能/纪元/真神]
         GEN[Genome<br/>基因模型/编码/效果/编辑]
-        PROTO[Prototype<br/>398 超能 + 标签引擎]
+        PROTO[Prototype<br/>398 超能原型 + 图鉴绑定]
         TRAIT[Traits<br/>原版 Trait 注册]
         COMBAT[Combat<br/>数值/AI/招式/特效]
     end
@@ -112,7 +112,7 @@ flowchart TB
 | 4.0.0 | 超能协定法典（Shift+P） | `PactCodexWindow` |
 | 4.0 | 年度 Tick 驱动 | `AnnualTickDriver` |
 | 4.0.2 | 基因编辑器调试切换器（F8） | `GenomeEditorToggler` |
-| 4.1 | 境界内容初始化 | `RealmAbilities/DSSkillEffectManager/RealmEvents/RealmFeatures.Init()` |
+| 4.1 | 境界内容初始化 | `RealmEvents/RealmFeatures.Init()`（超能由图鉴体系驱动） |
 | 4.2 | 神力栏 Tab 注册 | `AbilityCodexPowerTab.Register(...)` |
 | 5 | 死亡事件钩子 | `EventHooks.Init()` |
 | 6 | 世界观子系统 | `SectManager/DisasterManager/DimensionRealmManager/VanillaInteractionManager.Init()` |
@@ -158,7 +158,7 @@ flowchart TD
     W -- 是 --> T[累计世界时间差]
     T --> R{timeDiff < 0?}
     R -- 是 --> X
-    R -- 否 --> FX[更新技能特效/虚拟武器延迟效果]
+    R -- 否 --> FX[更新图鉴/战斗特效与虚拟武器延迟效果]
     FX --> CQ{单位结算队列非空?}
     CQ -- 是 --> F[FlushUnitSettlement<br/>1.5~8ms 预算]
     CQ -- 否 --> AQ
@@ -188,7 +188,7 @@ flowchart TD
 | --- | --- | --- |
 | `AnnualTickManager` 内部补丁 | `Actor.updateAge` | 年龄事件只入队，由驱动按预算消费 |
 | `GeneEnergyAttributeApplier` | `Actor.updateStats` | 每次属性重建时应用基因能量加成 |
-| `AbilityStatusPatch` | `Actor.getHit` | 超能攻击/防守标签、自动施法 |
+| `AbilityStatusPatch` | `Actor.getHit` | 受击演出、反震、境界压制、状态与能量结算 |
 | `RealmSuppressionPatch` | `Actor.getHit`（反射解析 5/7 参数重载） | 即时境界压制 |
 | `HealthSuppressionPatch` | `Actor.restoreHealth` 等 | 战斗中全局治疗压制 |
 | `StatusResistPatch` | `BaseSimObject.addStatusEffect` | 状态抗性 |
@@ -216,7 +216,7 @@ flowchart TD
 | `ProtoEvo` | `StepProtoEvo` | 超能概率进化（`PrototypeEvolution.AnnualSweep`） |
 | `Enqueue` | `StepEnqueue` | 活跃超能者快照入队；高倍速分两批轮转；组织清理与兜底维护 |
 | `Disaster` | `StepDisaster` | `DisasterManager.OnAnnualTick`、`DimensionRealmManager.OnAnnualTick` |
-| `Tail` | `StepTail` | 境界技能冷却、基因化身/神眷清理、境界事件、称号、信仰结算、自动建宗 |
+| `Tail` | `StepTail` | 基因化身/神眷清理、境界事件、称号、信仰结算、自动建宗 |
 
 触发侧只做节流/去重（`BeginGlobalAnnualSettlement`），实际步骤由 `DrainAnnualSteps(msBudget)` 每帧按预算执行；同一年不会重复结算（`_globalSettledYear`），管线忙时最多补做 3 年。
 
@@ -274,9 +274,9 @@ flowchart TD
 | --- | --- | --- |
 | `Code/Core` | `AnnualTickDriver`、`AnnualTickManager`、`PerfGovernor`、`DSStatusManager` | 运行时骨架 |
 | `Code/Data` | `CultivationData`、`ActorLookup`、`SimObjectAccess` | 单位数据读写 |
-| `Code/Realm` | `RealmJudge`、`RealmFeatures`、`RealmAbilities`、`TrueGodManager` | 境界与高阶内容 |
+| `Code/Realm` | `RealmJudge`、`RealmFeatures`、`AbilityCodex*`、`TrueGodManager` | 境界与高阶内容 |
 | `Code/Realm/Genome` | `GenomeData/Codec/Effects/Editor*` | 基因系统 |
-| `Code/Realm/Prototype` | `PrototypeRegistry/EffectEngine/Evolution` | 超能系统 |
+| `Code/Realm/Prototype` | `PrototypeRegistry/Evolution` | 超能原型注册与进化 |
 | `Code/Traits` | `TraitManager` | 原版 Trait 注册与映射 |
 | `Code/Combat` | `CombatPowerCalculator`、`AbilityStatusPatch`、`CombatBrain` | 战斗与演出 |
 | `Code/UI` | `UnitGeneTab`、`AbilityCodexPanel`、`DebugPanel` | 界面 |

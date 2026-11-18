@@ -66,67 +66,19 @@ PrototypeRegistry.HasPrototype(actor);   // 是否已定相（补发判定）
 - **去重规则**：同 id 以先注册为准（旧档兼容）；
 - 分类索引用于 UI 超能树「大类 → 小类 → 超能」三级浏览。
 
-## 4. 效果引擎
+## 4. 效果引擎（图鉴体系）
 
-文件：[PrototypeEffectEngine.cs](../Code/Realm/Prototype/PrototypeEffectEngine.cs)（partial，按功能拆多个文件）
+旧的标签被动引擎（`PrototypeEffectEngine`）与组合表（`PrototypeComboTable`）已移除。超能效果统一由图鉴体系结算：
 
-调用方：[AbilityStatusPatch](../Code/Combat/AbilityStatusPatch.cs) 在 `Actor.getHit` 的攻击/防御段落调用。
-
-### 4.1 攻击侧 `OnAttack(attacker, target, ref damage)`
-
-```text
-1. 空值/存活/伤害校验；溅射来源直接返回（防递归）
-2. 取攻击者超能；无超能返回
-3. 主标签按 100% 概率触发
-4. 副标签按 60% 概率触发
-5. TryTriggerAttackCombo：主+副标签命中组合表时追加化学反应
-```
-
-上限与限幅（延续全局「限幅原则」）：
-
-| 效果 | 上限 |
-| --- | --- |
-| 护盾减伤 | 40% |
-| 闪避率 | 40% |
-| 吸血 | 30% |
-| 暴击率 | 40% |
-| 连锁半径 / 目标数 | 3 格 / 4 |
-
-### 4.2 防守侧 `OnDefend(defender, attacker, ref damage)`
-
-覆盖：护盾、闪避、祝福/再生、磁力/震动/声波反击、元素抗性、净化、反弹、反射、领域压制等。
-
-- 防守标签同样受上限约束；
-- 部分标签带**反击**（对攻击者施加麻痹/击退/减速）；
-- 反射类组合有递归防护集合（`_comboReflectGuard`）。
-
-### 4.3 标签强度与亲和
-
-- `PrototypeTags.Get(tag)` 给出基础强度；
-- `GeneAffinityBridge.GetTagAffinity(actor, tag)` 返回基因亲和加成，按 `+0.03/点` 叠加到部分效果（如护盾）；
-- 亲和度由觉醒时 `SyncAffinities` 从原版核染色体与已解锁基因计算，缓存到 `ds_affinity_* / ds_tagaff_*`。
+- 绑定：[AbilityCodexBinding.cs](../Code/Realm/AbilityCodex/AbilityCodexBinding.cs) 把每个 `ds_prototype` 显式映射到 `cx_sprite_NNN`，无绑定不回退；
+- 数据：`AbilityCodexData.<Series>.cs`（12 系 × 33 条，共 396 条），每条有独立机制、代价、图元与演出；
+- 结算：[AbilityCodexEffect.cs](../Code/Realm/AbilityCodex/AbilityCodexEffect.cs) 依次执行 `AbilityCostEngine.Pay` → `AbilityCodexFx.Play` → `Execute`；
+- 统一入口：[PrototypeSkillTable.CastSpecific](../Code/Realm/PrototypeSkillTable.cs) 是玩家 HUD、AI、Worldfall 共用的唯一施法管线。
 
 ## 5. 组合联动
 
-文件：[PrototypeComboTable.cs](../Code/Realm/Prototype/PrototypeComboTable.cs)
-
-- 数据结构：`(PrototypeTag, PrototypeTag) → ComboEffect`，无序对查表（正反各试一次），O(1)；
-- 现有 **10 组**组合（源码注释示例）：
-
-| 组合 | 名称 | 机制 |
-| --- | --- | --- |
-| Burn + Chain | 燃烧传染 | 溅射范围内敌人也被点燃 |
-| Poison + Curse | 毒咒蔓延 | 50% 掷骰传染中毒，主目标额外虚弱 |
-| Lifesteal + Berserk | 狂暴吸血 | 吸血额外 +15% |
-| Poison + Lifesteal | 毒血 | 中毒目标吸血 +10% |
-| Stun + Crit | 眩晕暴击 | 对眩晕目标暴击倍率 1.6× |
-| Summon + Lifesteal | 契约汲取 | 25% 召唤，召唤物吸血 +20% |
-| Stun + Curse | 咒缚 | 眩晕延长 + 易伤 1.25× |
-| Execute + ... | 处决 | 目标 <35% 生命时处决 |
-| Shield + Regeneration | 护盾再生 | 每秒回复 12% 护盾 |
-| Illusion + Clone | 镜影 | 25% 幻影反弹 8%，带递归防护 |
-
-> 组合表是「两个标签各打各的」之上的额外化学反应，不是替代。数值集中在文件顶部常量区，便于调平衡。
+标签组合表已删除。能力之间的联动改由图鉴条目的独立效果（DoT/控制/召唤/领域等）与真实代价体现，
+不再有 `(PrototypeTag, PrototypeTag)` 化学反应表。
 
 ## 6. 超能进化
 
@@ -151,7 +103,7 @@ PrototypeEvolution.GetRarityWeight(tier); // 觉醒抽签权重
 
 文件：[SummonEngine.cs](../Code/Realm/Prototype/SummonEngine.cs)
 
-- 入口：`PrototypeEffectEngine.TryApplyAttackTag` → `SummonEngine.TrySummon`；
+- 入口：图鉴条目 `EffectKind == Summon` → `AbilityCodexEffect` → `SummonEngine.TrySummon`；
 - 帧驱动：`CombatFxFramePatch` → `SummonEngine.Tick`；
 - 小类 → 原版生物映射：
 
@@ -220,8 +172,8 @@ flowchart LR
 3. `Id` 用小写英文/下划线，**不得与旧 id 冲突**；旧 10 个 id（fire/water/…）禁止改名；
 4. 设置 `Tier`（1~9）；同家族品质递增即自动形成进化链；
 5. 补本地化：`prototype_<id>_name`、`prototype_<id>_desc`；
-6. 若需新组合：在 `PrototypeComboTable.BuildComboTable` 增加 `Add(...)` + 处理器；
-7. 若需新标签：`PrototypeTags` 加枚举 + 强度表 + 引擎攻击/防守分支 + 特效映射 + 亲和推导；
-8. 回归：旧档 `GetForActor`、进化链、觉醒抽签、UI 树、战力。
+6. 在 `AbilityCodexData.<Series>.cs` 新增图鉴条目，并在 `AbilityCodexBinding` 中把该 `ds_prototype` 显式绑定到 `cx_sprite_NNN`；
+7. 若确需新标签：`PrototypeTags` 加枚举与强度表（标签只用于基因/元数据，不再驱动战斗效果）；
+8. 回归：旧档 `GetForActor`、进化链、觉醒抽签、UI 树、战力、HUD 施放。
 
 详细步骤见 [12-extension-guide.md](./12-extension-guide.md)。

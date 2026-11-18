@@ -28,7 +28,7 @@ namespace Code.Realm
         // ============================================================
 
         /// <summary>
-        /// 年度机制清理（由AnnualTickManager或RealmAbilities.OnAnnualTick调用）
+        /// 年度机制清理（由 AnnualTickManager 调用）
         /// 统一回收过期化身和清理死亡神眷者记录
         /// </summary>
         public static void OnAnnualTick()

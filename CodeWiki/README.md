@@ -71,8 +71,8 @@
 │   ├── Data/                    # 原版 ActorData 访问层（custom_data 读写）
 │   ├── Realm/                   # 境界、突破、技能、纪元、真神、种族
 │   │   ├── Genome/              # 基因数据模型/编码/效果/编辑会话
-│   │   ├── Prototype/           # 398 超能数据 + 标签效果引擎
-│   │   └── ActiveSkills/        # 主动技能注册与释放
+│   │   ├── Prototype/           # 398 超能原型数据与进化
+│   │   └── AbilityCodex/        # 396 条图鉴超能：数据/绑定/代价/效果/演出
 │   ├── Traits/                  # 原版 ActorTrait 注册（境界/状态/组织）
 │   ├── Combat/                  # 战斗数值、补丁、AI、招式、特效
 │   │   ├── AI/                  # 战斗决策、威胁、走位、读招反击

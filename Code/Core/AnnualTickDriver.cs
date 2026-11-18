@@ -175,8 +175,7 @@ namespace Code.Core
             _accumulatedTime += timeDiff;
 
             // ====== S级：待播放特效更新（每帧） ======
-            try { Code.Realm.DSSkillEffectManager.UpdatePendingEffects(Time.deltaTime); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] Anonymous 异常: " + dsEx.Message); }
-            try { Code.Realm.DSSkillEffectManager.UpdateScheduledStops(Time.deltaTime); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] Anonymous 异常: " + dsEx.Message); }
+            // 旧境界技能特效调度已移除；新图鉴演出由 AbilityCodexFx 自行管理生命周期
             try { Code.Combat.VirtualWeaponSystem.UpdateDelayedEffects(Time.deltaTime); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] Anonymous 异常: " + dsEx.Message); }
 
             // ====== S级：单位年度结算消费（v0.47.0 改为每帧小额预算） ======
@@ -270,7 +269,7 @@ namespace Code.Core
                 try { AnnualTickManager.TickActiveListSlice(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
 
                 // v0.27.4：造陆按秒静默处理（低阶/干燥地面直接跳过）
-                try { RealmAbilities.TickLandReshape(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
+                try { Realm.RealmWorldFx.TickLandReshape(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
 
                 // v0.47.0：单位结算消费已上移到 S 级每帧执行（见上），这里不再重复消费。
             }

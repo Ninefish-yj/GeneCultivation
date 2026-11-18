@@ -63,19 +63,17 @@
 2. cosmetic = !AnnualTickManager.IsHighSpeed（>50× 跳过纯表现）
 3. 自伤拦截：attacker == victim → 伤害置 0
 4. 11 阶+ 免疫无来源环境伤害（溺水/岩浆/燃烧）
-5. 登神单位加怒气（攻击者 +5，受击者 +3）
-6. 记录最近攻击者（供眩晕抵抗）
-7. 受击演出（仅超能/登神参与，避免干扰原版路人战斗）
-8. 状态抗性 / 护盾 / 闪避 / 能量抵伤 / 境界压制
-9. 超能攻击标签 OnAttack、防守标签 OnDefend
-10. 招式/副手/虚拟武器钩子
-11. 高倍速下跳过命中火花/漫画帧/叙事/电链/武器光效
+5. 记录最近攻击者（供眩晕抵抗）
+6. 受击演出（仅超能/登神参与，避免干扰原版路人战斗）
+7. 状态抗性 / 护盾 / 闪避 / 能量抵伤 / 境界压制
+8. 招式/副手/虚拟武器钩子
+9. 高倍速下跳过命中火花/漫画帧/叙事/电链/武器光效
 ```
 
 设计要点：
 
 - **先判空再计算**，任何反射读取只做一次；
-- **技能/被动造成的伤害必须把施法者作为 `attacker` 传入 `getHit`**（不能传 `null`），否则境界压制、伤害加成、怒气积累、超能标签全部失效；已覆盖 `ActiveSkillManager`、`RealmAbilities`、`RealmFeatures` 三处；
+- **技能/被动造成的伤害必须把施法者作为 `attacker` 传入 `getHit`**（不能传 `null`），否则境界压制、伤害加成、超能加成全部失效；已覆盖 `AbilityCodexEffect`、`RealmFeatures` 等施法入口；
 - 表现层与结算层严格分离，高倍速/UltraLow 下只保结算；
 - 自伤拦截避免 AOE/反射把施法者自己算进去。
 
@@ -201,11 +199,11 @@ flowchart TD
     D --> CORE[CombatFxCore<br/>图元/时间轴/屏幕检测]
     D --> ART[CombatFxArt<br/>纹理与图元生成]
     D --> MANGA[CombatFxManga / Glyphs<br/>漫画分镜/强调记号]
-    D --> ELEM[CombatElementFx / AbilityFx<br/>元素图元/技能特效]
+    D --> ELEM[CombatElementFx / AbilityCodexArt<br/>元素图元/图鉴图元]
     D --> AURA[CombatAuraFx / RealmAuraFx / DomainAuraFx<br/>常驻光环/领域]
     D --> SND[CombatFxSound / HitStop / Narrative<br/>音效/顿帧/叙事]
     M[Moves/CombatMoveDirector] --> D
-    B[Prototype/PrototypeFx] --> D
+    B[AbilityCodex/AbilityCodexFx] --> D
 ```
 
 ### 5.2 门禁与预算
@@ -225,7 +223,7 @@ flowchart TD
 | `CombatFxCore` | 图元批处理、生命周期、屏幕检测、层级 |
 | `CombatFxArt` | 运行时生成纹理（圆环、光斑、碎片、电弧）；按职责拆为 7 个 partial 文件 |
 | `CombatFxManga` | 白闪、集中线、强调记号、光束、碎片风暴 |
-| `AbilityFx` / `AbilityFxSpec` | 技能专属特效规格 |
+| `AbilityCodexArt` / `AbilityCodexFx` | 图鉴条目主/副图元解析与专属演出编排 |
 | `CombatElementFx` / `ElementTraceFx` | 按基因原素上色/选图元 |
 | `CombatAuraFx` / `RealmAuraFx` / `DomainAuraFx` | 11 阶+ 常驻光环、境界法阵、领域 |
 | `CombatFxSound` | 程序化音效（无音频文件） |
@@ -243,7 +241,7 @@ flowchart TD
 | 伤害飘字 | [CombatDamageNumbers.cs](../Code/Combat/Fx/Effects/CombatDamageNumbers.cs) | 普通白色、暴击红色、境界压制金色、治疗绿色；同角色 0.25 秒内合并，高倍速关闭；由 `UiOverlayDriver` 绘制 |
 | 命中震屏 | `CombatFxDirector.HitShake` | 按伤害/境界计算极轻幅度，全局 0.12 秒节流，避免眩晕 |
 | 死亡爆发 | `CombatFxDirector.DeathBurst` | 通过 `LifecycleRegistry.RegisterActorDeath` 注册；6 阶+ 冲击波，10 阶+ 震屏 |
-| 元素/境界差异 | `CombatElementFx.HitAddon`、`PrototypeFxProfileTable`、`FxChoreography` | 命中图元按基因原素与境界缩放，攻击形态按原型/招式区分 |
+| 元素/境界差异 | `CombatElementFx.HitAddon`、`AbilityCodexFx`、`FxChoreography` | 命中图元按基因原素与境界缩放，攻击形态按图鉴条目/招式区分 |
 
 > 命中入口统一在 `AbilityStatusPatch` 的 `getHit` 前缀：伤害结算完成后才触发飘字与震屏，**不改动任何伤害数值**。
 
@@ -258,7 +256,7 @@ flowchart TD
 | --- | --- |
 | `DSAoEDamageManager` | 范围伤害收集/去重/分帧应用，防同帧递归 |
 | `DSTerrainDestruction` | 按境界平衡表破坏地形（半径来自 `CombatBalance`），带纹理遮罩 alpha 收缩 |
-| `DSSkillEffectManager` | 技能效果统一执行（伤害/治疗/控制/地形） |
+| `AbilityCodexEffect` | 图鉴超能统一执行（代价/伤害/治疗/控制/地形） |
 | `DSDomainSystem` | 领域展开/维持/范围压制 |
 | `DSDomainVisuals`（UI/Fx） | 领域可视化 |
 

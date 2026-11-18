@@ -158,9 +158,9 @@
 
 文件：[DSStatusAsset.cs](../Code/Core/DSStatusAsset.cs)、[DSStatusRegistry.cs](../Code/Core/DSStatusRegistry.cs)
 
-- `DSStatusAsset.Init()` 是权威注册器，实际注册 **18 个**状态（10 个境界技能 `ds_ability_*` + 深度觉醒/失控/虚空侵蚀/根基受损/纪元主宰/虚弱期/能量生命体/维度空间；源码收尾日志沿用旧口径写「17 个」）；
+- `DSStatusAsset.Init()` 是权威注册器，实际注册 **8 个**状态（深度觉醒/失控/虚空侵蚀/根基受损/纪元主宰/虚弱期/能量生命体/维度空间）；
 - `DSStatusRegistry.EnsureRegistered()` 是补丁层，补注册原版缺失的 `weakened`、`slow` 两个战斗负面状态；
-- 合计 **20 个**状态资产；幂等：先 `AssetManager.status.get(id)` 判重，进程内只执行一次。
+- 合计 **10 个**状态资产；幂等：先 `AssetManager.status.get(id)` 判重，进程内只执行一次。
 
 > 为什么不直接 `addStatusEffect`：原版 `addStatusEffect(id)` 在资产不存在时会静默返回 `false`，状态栏不显示、`hasStatus` 查不到。
 
@@ -175,7 +175,6 @@
 | `AddOutOfControl(actor)` | 失控状态 |
 | `AddVoidCorruption(actor)` | 虚空侵蚀 |
 | `AddFoundationDamaged(actor)` | 根基受损 |
-| `AddTierAbility(actor, tier)` / `RemoveTierAbilities` | 境界技能状态授予/移除 |
 | `AddEraDominatorBuff(actor)` | 纪元主宰增益 |
 | `OnAnnualTick(actor)` | 状态年度维护 |
 
@@ -185,7 +184,7 @@
 
 状态在模组里走两条路，**不要混用**：
 
-1. **状态栏系统（主力）**：限时/可查询状态（深度觉醒、能力失控、能量过载、虚空侵蚀、境界技能等）统一用原版 `addStatusEffect`，状态资产由 `DSStatusAsset` / `DSStatusRegistry` 提供，数据与生命周期由 `DSStatusManager` 管理（见 7.1、7.2）。这类状态**不再注册为 Trait**，源码中对应的 `RegisterStatusTrait(...)` 调用已被整段注释。
+1. **状态栏系统（主力）**：限时/可查询状态（深度觉醒、能力失控、能量过载、虚空侵蚀等）统一用原版 `addStatusEffect`，状态资产由 `DSStatusAsset` / `DSStatusRegistry` 提供，数据与生命周期由 `DSStatusManager` 管理（见 7.1、7.2）。这类状态**不再注册为 Trait**，源码中对应的 `RegisterStatusTrait(...)` 调用已被整段注释。
 2. **Trait 身份标识（少量）**：`TraitManager` 里以 `STATUS_*` 常量集中定义了全部状态 ID（共 14 个常量，L54-L67），但 `RegisterAllTraits` 实际只把其中 4 个注册成 Trait：
 
    | 已注册为 Trait | 用途 |

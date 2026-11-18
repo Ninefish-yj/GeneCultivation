@@ -69,7 +69,7 @@ CultivationData.EnsureCustomDataInitialized(actor);
 | `ds_fallen` | bool | 永久堕落 |
 | `ds_enlight` / `ds_enlight_dur` | float | 深度觉醒经验 / 剩余时长 |
 | `ds_last_year` | int | 上次结算年份 |
-| `ds_cd_*` | int | 技能冷却 |
+| `ds_cd_*` | int | 机制冷却标记 |
 | `ds_mastery` | float | 能力掌控度 |
 | `ds_pact_control` | float | 超能协定控制力 |
 | `ds_ge_cache` | float | 基因能量缓存 |

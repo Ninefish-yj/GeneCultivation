@@ -220,8 +220,7 @@ flowchart TD
     G --> H[GeneMutationSystem.MutateOnBreakthrough]
     H --> I[授予原版特质 + 寿命加成]
     I --> J[掌控度重置 0]
-    J --> K[授予境界状态技能]
-    K --> L[动物 3 阶+ 开启智慧]
+    J --> L[动物 3 阶+ 开启智慧]
     L --> M[12 阶真神加冕<br/>13 阶超神诞生]
     M --> N[先驱/通知/历史记录]
 ```
@@ -252,26 +251,15 @@ flowchart TD
 - 跳阶突破时从 1 阶补跑到目标阶（`ApplyAllRealmFeaturesUpTo`），保证机制不遗漏；
 - 11 阶+ 每年兜底确保宗教存在（覆盖读档/回归池/跳阶）。
 
-## 6. 境界技能
+## 6. 超能（图鉴体系）
 
-文件：[RealmAbilities.cs](../Code/Realm/RealmAbilities.cs)、数据表 [realm_abilities.tsv](../GameResources/Data/realm_abilities.tsv)（默认值见 [RealmAbilityTable.cs](../Code/Realm/RealmAbilityTable.cs)）
+旧境界技能表（`realm_abilities.tsv`、`RealmAbilityTable`）与怒气/能量技能栏已移除。
 
-| 阶 | 技能 ID | 类型 | 冷却 | 能量 |
-| --- | --- | --- | --- | --- |
-| 1 | `ds_ability_energy_bolt` | 伤害 | 2s | 10 |
-| 4 | `ds_ability_healing_light` | 治疗 | 5s | 30 |
-| 6 | `ds_ability_domain_expand` | 终极（场域） | 10s | 80 |
-| 8 | `ds_ability_law_suppress` | 控制（禁技） | 10s | 100 |
-| 9 | `ds_ability_energy_storm` | 范围伤害 | 5s | 50 |
-| 11 | `ds_ability_sanctuary` | 终极（圣所） | 25s | 300 |
-| 11 | `ds_ability_reshape_land` | 地形创造 | 30s | 300 |
-| 12 | `ds_ability_divine_punishment` | 终极（神罚） | 45s | 500 |
-| 13 | `ds_ability_dimensional_strike` | 终极（维度打击） | 30s | 400 |
-
-- 技能通过 `DSStatusManager.AddTierAbility` 授予；11 阶起 ACTIVE 技能由技能栏（1~7 键）触发；
-- 怒气系统：攻击 +5、被击 +3、击杀 +20、每秒 +1；
-- 主动技能注册与释放见 [ActiveSkillRegistry](../Code/Realm/ActiveSkills/ActiveSkillRegistry.cs)、`ActiveSkillManager`。
-- 技能结算必须调用 `enemy.getHit(damage, ..., attacker: actor, ...)`：`attacker` 传 `null` 会让境界压制与伤害加成被跳过（13 阶全屏技、雷神之怒等曾因此失效，已在 `RealmAbilities` / `ActiveSkillManager` / `RealmFeatures` 统一修正）。
+- 数据：[AbilityCodexData.<Series>.cs](../Code/Realm/AbilityCodex/)（12 系 × 33 条，共 396 条）；
+- 绑定：[AbilityCodexBinding.cs](../Code/Realm/AbilityCodex/AbilityCodexBinding.cs) 把 `ds_prototype` 原型显式映射到图鉴；
+- 结算：[AbilityCodexEffect.cs](../Code/Realm/AbilityCodex/AbilityCodexEffect.cs) 依次执行真实代价、图鉴演出与玩法效果；
+- 施放入口：HUD、图鉴详情窗、AI `PrototypeSkillTable.TryCastAll`、Worldfall 魔法面板；
+- 每个单位只能使用自己当前绑定的一条 `cx_sprite_NNN`，无绑定时不提供替代技能。
 
 ## 7. 高阶机制
 
@@ -346,7 +334,7 @@ flowchart LR
 
 ## 9. 扩展提示
 
-- 加新阶位：`TraitManager` 常量 + `RealmFeatures` 描述/机制 + `RealmAbilities` 技能 + `RealmJudge` 门槛/名额/风险 + 本地化 key；
+- 加新阶位：`TraitManager` 常量 + `RealmFeatures` 描述/机制 + `RealmJudge` 门槛/名额/风险 + 本地化 key；
 - 改数值：优先 `default_config.json` / `GeneCultivationConfig`，其次 `_qiThresholds`、`_baseCultivationSpeed`、`GetBreakthroughRiskChance`；
 - 加突破条件：在 `CanBreakthrough` 增加分支并扩展 `BreakthroughResult` 枚举，同步 UI 失败提示；
 - 改突破副作用：集中改 `DoBreakthrough`，注意跳阶路径 `PromoteToTier` 也要同步。

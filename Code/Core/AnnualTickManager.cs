@@ -26,8 +26,7 @@ namespace Code.Core
         // v0.47.0：id → 在列表中的下标。原来 UnregisterCultivator 直接 List.Remove(id) 是 O(A)，
         // 死亡风暴（一次几百上千）会变成 O(死亡数 × A) 的纯搬移；加上下标表后删一个只要 O(1)。
         private static readonly Dictionary<long, int> _activeIndex = new Dictionary<long, int>();
-        // v0.47.0：技能维持结算的复用缓冲（避免每单位每年 new List）
-        private static readonly List<Realm.RealmAbility> _statusUpkeepBuffer = new List<Realm.RealmAbility>(16);
+
         // v0.47.7：凡人觉醒轮转游标（按时间预算分片扫描，保证所有单位几轮内都被检查）
         private static int _awakenCursor;
 

@@ -222,9 +222,7 @@ namespace Code
             UnityEngine.Object.DontDestroyOnLoad(protoObj);
             protoObj.AddComponent<Code.Realm.Genome.GenomeEditorToggler>();
 
-            // 4.1 先初始化境界专属内容（建筑要先注册，神力栏才能找到建筑按钮）
-            Realm.RealmAbilities.Init();
-            Realm.DSSkillEffectManager.Init();
+            // 4.1 初始化境界事件与境界特色机制（超能统一由图鉴体系驱动）
             Realm.RealmEvents.Init();
 //             Realm.RealmBuildings.Init();
             Realm.RealmFeatures.Init();

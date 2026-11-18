@@ -21,97 +21,7 @@ namespace Code.Core
 
             try
             {
-                // 1阶 超能者 - 超能冲击（伤害型，短暂伤害加成）
-                RegisterStatus(
-                    "ds_ability_energy_bolt",
-                    "ui/ability_icons/ds_ability_energy_bolt",
-                    "status_title_energy_bolt",
-                    "status_desc_energy_bolt",
-                    5f
-                );
-
-                // 4阶 突变者 - 治愈之光（治疗型，持续恢复生命）
-                RegisterStatus(
-                    "ds_ability_healing_light",
-                    "ui/ability_icons/ds_ability_healing_light",
-                    "status_title_healing_light",
-                    "status_desc_healing_light",
-                    10f
-                );
-
-                // 5阶 调控者 - 能量风暴（伤害型，范围伤害加成）
-                RegisterStatus(
-                    "ds_ability_energy_storm",
-                    "ui/ability_icons/ds_ability_energy_storm",
-                    "status_title_energy_storm",
-                    "status_desc_energy_storm",
-                    5f
-                );
-
-                // 6阶 场域者 - 场域展开（终极型，全属性+100%）
-                RegisterStatus(
-                    "ds_ability_domain_expand",
-                    "ui/ability_icons/ds_ability_domain_expand",
-                    "status_title_domain_expand",
-                    "status_desc_domain_expand",
-                    60f
-                );
-
-                // 8阶 干涉者 - 规则压制（减益型，敌人能力下降）
-                RegisterStatus(
-                    "ds_ability_law_suppress",
-                    "ui/ability_icons/ds_ability_law_suppress",
-                    "status_title_law_suppress",
-                    "status_desc_law_suppress",
-                    20f
-                );
-
-                // 9阶 解析者 - 本源汲取（功能型，恢复能量）
-                RegisterStatus(
-                    "ds_ability_origin_drain",
-                    "ui/ability_icons/ds_ability_origin_drain",
-                    "status_title_origin_drain",
-                    "status_desc_origin_drain",
-                    15f
-                );
-
-                // 10阶 使徒级 - 空间撕裂（终极型，伤害+裂隙）
-                RegisterStatus(
-                    "ds_ability_space_tear",
-                    "ui/ability_icons/ds_ability_space_tear",
-                    "status_title_space_tear",
-                    "status_desc_space_tear",
-                    60f
-                );
-
-                // 11阶 登神级 - 超神级降临（终极型，友军无敌+恢复）
-                RegisterStatus(
-                    "ds_ability_sanctuary",
-                    "ui/ability_icons/ds_ability_sanctuary",
-                    "status_title_sanctuary",
-                    "status_desc_sanctuary",
-                    60f
-                );
-
-                // 12阶 真神级 - 维度打击（终极型，全屏伤害）
-                RegisterStatus(
-                    "ds_ability_dimensional_strike",
-                    "ui/ability_icons/ds_ability_dimensional_strike",
-                    "status_title_dimensional_strike",
-                    "status_desc_dimensional_strike",
-                    60f
-                );
-
-                // 13阶 超神级 - 神罚（终极型，毁灭区域）
-                RegisterStatus(
-                    "ds_ability_divine_punishment",
-                    "ui/ability_icons/ds_ability_divine_punishment",
-                    "status_title_divine_punishment",
-                    "status_desc_divine_punishment",
-                    60f
-                );
-
-                                // 深度觉醒（修炼速度+100%，持续3年）
+                // 深度觉醒（修炼速度+100%，持续3年）
                 RegisterStatus(
                     "ds_deep_awakening",
                     "trait/ds_status_enlightenment",
@@ -183,7 +93,7 @@ namespace Code.Core
                     999999f
                 );
 
-                DSDebug.Verbose("[GeneCultivation] 技能状态效果注册完成，共17个状态效果");
+                DSDebug.Verbose("[GeneCultivation] 状态效果注册完成，共8个状态效果");
             }
             catch (System.Exception e)
             {
@@ -198,8 +108,7 @@ namespace Code.Core
             {
                 // v0.21.34 直连注册（模组引用 Assembly-CSharp-Publicized，StatusAsset 全 public）。
                 // 原反射路径 GetType("StatusAsset, Assembly-CSharp") 在部分环境取不到类型，
-                // 导致 17 个状态从未注册 → addStatusEffect 静默失败、技能 Buff 加成
-                // （GetDamageBonus/GetDamageReduction 等 hasStatus 判定）一直不生效。
+                // 导致状态从未注册 → addStatusEffect 静默失败、状态 Buff 加成一直不生效。
                 if (AssetManager.status == null) return;
                 if (AssetManager.status.get(id) != null) return;   // 幂等（重载/多次初始化安全）
                 var a = new StatusAsset
@@ -222,72 +131,6 @@ namespace Code.Core
             {
                 DSDebug.Warning("[GeneCultivation] 状态效果注册失败 " + id + ": " + e.Message);
             }
-        }
-
-        // ============================================================
-        //  状态效果实际效果定义（在战斗计算中使用）
-        // ============================================================
-
-        /// <summary>获取状态效果的伤害加成（攻击方）</summary>
-        public static float GetDamageBonus(Actor actor)
-        {
-            if (actor == null) return 1f;
-            float bonus = 1f;
-
-            try
-            {
-                // 场域展开：全属性+100%（攻击+100%）
-                if (actor.hasStatus("ds_ability_domain_expand")) bonus *= 2.0f;
-                // 超能冲击：短暂伤害加成+30%
-                if (actor.hasStatus("ds_ability_energy_bolt")) bonus *= 1.3f;
-                // 能量风暴：范围伤害加成+50%
-                if (actor.hasStatus("ds_ability_energy_storm")) bonus *= 1.5f;
-                // 空间撕裂：伤害+100%
-                if (actor.hasStatus("ds_ability_space_tear")) bonus *= 2.0f;
-                // 维度打击：全屏伤害+200%
-                if (actor.hasStatus("ds_ability_dimensional_strike")) bonus *= 3.0f;
-                // 神罚：毁灭区域，伤害+500%
-                if (actor.hasStatus("ds_ability_divine_punishment")) bonus *= 6.0f;
-            }
-            catch { }
-
-            return bonus;
-        }
-
-        /// <summary>获取状态效果的减伤（防御方）</summary>
-        public static float GetDamageReduction(Actor actor)
-        {
-            if (actor == null) return 1f;
-            float reduction = 1f;
-
-            try
-            {
-                // 场域展开：全属性+100%（防御+100%，减伤50%）
-                if (actor.hasStatus("ds_ability_domain_expand")) reduction *= 0.5f;
-                // 超神级降临：友军无敌（减伤100%）
-                if (actor.hasStatus("ds_ability_sanctuary")) reduction *= 0.0f;
-                // 治愈之光：减伤10%
-                if (actor.hasStatus("ds_ability_healing_light")) reduction *= 0.9f;
-            }
-            catch { }
-
-            return reduction;
-        }
-
-        /// <summary>获取状态效果的速度加成</summary>
-        public static float GetSpeedBonus(Actor actor)
-        {
-            if (actor == null) return 1f;
-            float bonus = 1f;
-
-            try
-            {
-                // 场域展开：全属性+100%（速度+100%）
-                if (actor.hasStatus("ds_ability_domain_expand")) bonus *= 2.0f;
-            }
-            catch { }
-
-            return bonus;
         }
 
     }

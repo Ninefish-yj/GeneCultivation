@@ -110,7 +110,7 @@ namespace Code.Realm
         /// <summary>
         /// 6阶 场域者：场域雏形
         /// 释放技能时自动展开半径8格个人场域，场内自身全属性+20%，敌人全属性-10%。
-        /// 实现：年度维持场域标记；实际场域效果在RealmAbilities.UseAbility时触发。
+        /// 实现：年度维持场域标记；场域加成按图鉴超能施放与常驻状态结算。
         /// </summary>
         private static void ApplyDomainPassive(Actor actor)
         {
@@ -149,7 +149,7 @@ namespace Code.Realm
         /// 8阶 干涉者：规则压制被动
         /// 周围12格内低于自身境界的敌人无法使用技能（沉默效果）。
         /// 攻击附带本源伤害（+30%）。
-        /// 实现：标记规则压制状态；实际沉默检测在RealmAbilities.UseAbility中进行。
+        /// 实现：标记规则压制状态；实际压制检测在战斗与图鉴超能施放时进行。
         /// </summary>
         private static void ApplyRuleSuppressionPassive(Actor actor)
         {

@@ -272,9 +272,6 @@ namespace Code.Realm
             //  境界挂钩状态特质自动授予（关键修复：之前缺少这个互动）
             GrantTierLinkedStatusTraits(actor, nextTier);
 
-            //  境界技能授予：每阶突破掌握对应超能状态（之前技能注册了但无人授予，形同虚设）
-            DSStatusManager.AddTierAbility(actor, nextTier);
-
             //  动物开启智慧：非智慧生物达到3阶（强化者）后自动获得高级脑功能区·文明化特质
             // 现代超能体系特色：超能可以让动物开启高级脑功能区，变成智慧生物
             GrantAnimalIntelligence(actor, nextTier);
@@ -370,9 +367,6 @@ namespace Code.Realm
                 // 设置境界 + 更新特质
                 CultivationData.SetRealmTier(actor, targetTier, allowBigJump: true);
                 TraitManager.SetRealmTrait(actor, targetTier);
-
-                // 移除高阶技能状态
-                try { DSStatusManager.RemoveTierAbilities(actor, currentTier); } catch (Exception e) { DSDebug.Warning($"[GeneCultivation] DemoteActor 移除技能异常: {e.Message}"); }
 
                 // 更新称号
                 try { TitleSuffixManager.UpdateTitleSuffix(actor); } catch { }

@@ -26,7 +26,7 @@
 3. **登记表而不是实时查询**：阶位/阵营等状态变化是低频事件，用 `SyncActor/Unregister` 增量维护，
    热路径只查集合（`SetRealmTier / ForceRealmTier / RestoreRealmTierQuiet` 都已接登记）。
 4. **高倍速闸门**：纯表现层在 `AnnualTickManager.IsHighSpeed`（>50x）时直接返回。
-   当前已闸：`HitImpact`、`ApplyTerrain`、`PrototypeFx.PlayAttackFx`、`AbilityFx.PlayAbilityFx`、
+   当前已闸：`HitImpact`、`ApplyTerrain`、`AbilityCodexFx.Play`、
    `CombatFxDirector.Schedule`、`CombatFxHitStop.Request`、`getHit` 内的演出块。
 
 ## 3. 分层调度
