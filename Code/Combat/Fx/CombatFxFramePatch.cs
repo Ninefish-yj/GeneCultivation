@@ -94,6 +94,8 @@ namespace Code.Combat.Fx
                     long fxT0 = Code.Core.PerfMeter.Begin();
                     try { CombatFxCore.Update(step, CombatFxCinema.Dt * fxStride); }
                     catch (System.Exception e) { Code.Core.Safe.Report("CombatFx.core", e); }
+                    try { Code.Realm.AbilityCodex.AbilitySystemManager.Tick(step); }
+                    catch (System.Exception e) { Code.Core.Safe.Report("AbilitySystem", e); }
                     finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxCore, fxT0); }
                 }
 

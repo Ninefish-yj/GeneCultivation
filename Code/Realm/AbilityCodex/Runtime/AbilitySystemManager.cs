@@ -4,6 +4,7 @@
 // 说明: 具体机制全部在 AbilitySystem 实例；本类不承载任何 EffectKind 分支。
 // ============================================================
 
+using System.Collections.Generic;
 using Code.Core;
 using Code.Data;
 using UnityEngine;
@@ -12,6 +13,44 @@ namespace Code.Realm.AbilityCodex
 {
     public static class AbilitySystemManager
     {
+        private static readonly List<AbilityField> Fields = new List<AbilityField>(32);
+
+        internal static void AddField(AbilityField pField)
+        {
+            if (pField != null) Fields.Add(pField);
+        }
+
+        /// <summary>由战斗帧驱动调用；推进所有持续力场。</summary>
+        public static void Tick(float pDt)
+        {
+            if (pDt <= 0f || Fields.Count == 0) return;
+            for (int i = Fields.Count - 1; i >= 0; i--)
+            {
+                AbilityField field = Fields[i];
+                if (field == null || field.Ctx == null || field.Ctx.System == null
+                    || field.Ctx.Caster == null || !field.Ctx.Caster.isAlive())
+                {
+                    Fields.RemoveAt(i);
+                    continue;
+                }
+                field.Remaining -= pDt;
+                field.SinceTick += pDt;
+                if (field.SinceTick >= field.TickEvery)
+                {
+                    float step = field.SinceTick;
+                    field.SinceTick = 0f;
+                    try { field.Ctx.System.OnTick(field.Ctx, step); }
+                    catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] tick " + field.Ctx.Entry.Id + " " + ex.Message); }
+                }
+                if (field.Remaining <= 0f)
+                {
+                    try { field.Ctx.System.OnExpire(field.Ctx); }
+                    catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] expire " + field.Ctx.Entry.Id + " " + ex.Message); }
+                    Fields.RemoveAt(i);
+                }
+            }
+        }
+
         public static bool Cast(Actor pCaster, ProtoSkill pSkill, Actor pPreferredTarget, out string pReason)
         {
             pReason = null;
@@ -47,7 +86,9 @@ namespace Code.Realm.AbilityCodex
                     ? target.current_position + new Vector2(0f, 0.35f)
                     : pCaster.current_position + new Vector2(1f, 0.2f);
 
-            int stage = AbilityCodexStages.StageOf(pCaster);
+            int stage = 1;
+            try { stage = AbilityCodexStages.StageOf(pCaster); }
+            catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] stage " + e.Id + " " + ex.Message); }
             AbilitySystem system = GeneCultivationConfig.EnableAbilitySystems
                 ? AbilitySystemRegistry.Resolve(e.Id)
                 : null;
@@ -55,15 +96,32 @@ namespace Code.Realm.AbilityCodex
             var ctx = new AbilityCastContext(pCaster, target, center, e, system, state, stage);
 
             // 子系统可先否决施法；否决时尚未支付代价
-            if (system != null && !system.OnPrepare(ctx))
-            { pReason = "施法条件不足"; return false; }
+            if (system != null)
+            {
+                try
+                {
+                    if (!system.OnPrepare(ctx))
+                    { pReason = "施法条件不足"; return false; }
+                }
+                catch (System.Exception ex)
+                {
+                    DSDebug.Verbose("[AbilitySystem] prepare " + e.Id + " " + ex.Message);
+                }
+            }
 
             // 代价先付：代价不是文案，必须在效果之前落到血量/状态上。
             AbilityCostEngine.Pay(pCaster, e);
 
-            AbilityCodexFx.Play(pCaster, center, e, target);
-            if (system != null) system.OnCast(ctx);
-            else AbilityKit.ExecuteDefault(ctx);
+            AbilityCodexFx.Play(pCaster, center, e, target, stage);
+            try
+            {
+                if (system != null) system.OnCast(ctx);
+                else AbilityKit.ExecuteDefault(ctx);
+            }
+            catch (System.Exception ex)
+            {
+                DSDebug.Verbose("[AbilitySystem] cast " + e.Id + " " + ex.Message);
+            }
 
             if (state != null)
             {

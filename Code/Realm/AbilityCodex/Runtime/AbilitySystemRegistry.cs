@@ -24,6 +24,7 @@ namespace Code.Realm.AbilityCodex
                 if (entry == null || string.IsNullOrEmpty(entry.Id)) continue;
                 Systems[entry.Id] = new AbilitySystem(entry);
             }
+            UniqueAbilitySystems.Register();
         }
 
         internal static AbilitySystem Resolve(string pEntryId)

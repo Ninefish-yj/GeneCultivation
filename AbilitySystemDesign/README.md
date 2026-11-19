@@ -101,6 +101,7 @@
 | 1. 基因映射表作为 override 接入 | ✅ 已完成 | `AbilityCodexGenes.Design.cs`（396 条 override，未命中回退原逻辑） |
 | 2. 多技能/进阶系统数据结构 | ✅ 已完成 | `AbilityCodexSkills.cs` + `AbilityCodexSkillData.<12系>.cs`（396 组 / 1188 段） |
 | 2.1 三段名称/门槛接入 UI | ✅ 已完成 | 单位窗当前段位名称、超能图鉴、独立全屏超能树 |
-| 2.2 三段叠加战斗演出 | 📋 方案已出，待实施 | `三段战斗演出接入方案.md` |
-| 2.3 一超能一子系统 + 主系统 | 🚧 P0 骨架已完成 | `超能子系统架构方案.md`（`Code/Realm/AbilityCodex/Runtime/`） |
+| 2.2 三段叠加战斗演出 | ✅ 已接入 | `三段战斗演出接入方案.md`（792 条二/三段参数） |
+| 2.3 一超能一子系统 + 主系统 | ✅ P0~P3 完成 | `超能子系统架构方案.md`（`Code/Realm/AbilityCodex/Runtime/`） |
+| 2.4 独特子系统覆写 | 🚧 首批 6/396 | `Runtime/Unique/UniqueAbilitySystems.cs` |
 | 3. 本设计产物仅本地、未改 C# | ❌ 已过时 | 产物位于 `/workspace/AbilitySystemDesign/`，相关 C# 已接入并推送远端 |

@@ -145,6 +145,33 @@ namespace Code.Realm.AbilityCodex
             catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] status " + ex.Message); }
         }
 
+        internal static void AreaHeal(Actor pCaster, Vector2 pCenter, float pRadius, float pAmount)
+        {
+            if (pAmount <= 0f) return;
+            try { DSAoEDamageManager.ApplyAreaHeal(pCaster, pCenter, pRadius, pAmount); }
+            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] heal " + ex.Message); }
+        }
+
+        /// <summary>注册一个持续力场；由主系统按帧推进 tick 与结束。</summary>
+        internal static AbilityField SpawnField(AbilityCastContext pCtx, float pRadius, float pDuration, float pTickEvery)
+        {
+            if (pCtx == null) return null;
+            AbilityField field = new AbilityField(pCtx, pRadius, pDuration, pTickEvery);
+            AbilitySystemManager.AddField(field);
+            return field;
+        }
+
+        internal static void Mark(AbilityCastContext pCtx, Actor pVictim)
+        {
+            if (pCtx == null || pCtx.State == null || pVictim == null) return;
+            pCtx.State.Mark(pVictim.getID());
+        }
+
+        internal static bool ConsumeMark(AbilityCastContext pCtx, Actor pVictim)
+        {
+            return pCtx != null && pCtx.State != null && pVictim != null && pCtx.State.ConsumeMark(pVictim.getID());
+        }
+
         internal static void SelfStatus(Actor pCaster, string pStatus, float pDuration)
         {
             if (pCaster == null || string.IsNullOrEmpty(pStatus)) return;

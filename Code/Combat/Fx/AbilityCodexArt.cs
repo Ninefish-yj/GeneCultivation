@@ -12,6 +12,12 @@ namespace Code.Combat.Fx
     {
         internal static Sprite Resolve(string pKey)
         {
+            return TryResolve(pKey) ?? CombatFxArt.DetailedRuneMandal;
+        }
+
+        /// <summary>已知图元键返回精灵，未知键（如 RuneRing/DivineCircle）返回 null。</summary>
+        internal static Sprite TryResolve(string pKey)
+        {
             switch (pKey)
             {
                 case "DetailedFireVortex": return CombatFxArt.DetailedFireVortex;
@@ -37,7 +43,7 @@ namespace Code.Combat.Fx
                 case "DetailedSealArray": return CombatFxArt.DetailedSealArray;
                 case "DetailedGlassShatter": return CombatFxArt.DetailedGlassShatter;
                 case "DetailedDebrisCone": return CombatFxArt.DetailedDebrisCone;
-                default: return CombatFxArt.DetailedRuneMandal;
+                default: return null;
             }
         }
 
