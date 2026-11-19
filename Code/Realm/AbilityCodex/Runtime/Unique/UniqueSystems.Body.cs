@@ -12,7 +12,6 @@ namespace Code.Realm.AbilityCodex
     {
         internal static void Register()
         {
-            AbilitySystemRegistry.Override("sprite_068", pEntry => new S068System(pEntry));
             AbilitySystemRegistry.Override("sprite_071", pEntry => new S071System(pEntry));
             AbilitySystemRegistry.Override("sprite_072", pEntry => new S072System(pEntry));
             AbilitySystemRegistry.Override("sprite_073", pEntry => new S073System(pEntry));
@@ -45,18 +44,6 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>068 轻身：按 buff 形态承载即时机制。</summary>
-    internal sealed class S068System : AbilitySystem
-    {
-        internal S068System(AbilityCodexEntry pEntry) : base(pEntry) { }
-
-        internal override void OnCast(AbilityCastContext pCtx)
-        {
-            base.OnCast(pCtx);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), "slowness", 3.5f);
-            AbilityKit.SelfStatus(pCtx.Caster, "dodge", 2f);
-        }
-    }
 
     /// <summary>071 神经加速：按 buff 形态承载即时机制。</summary>
     internal sealed class S071System : AbilitySystem

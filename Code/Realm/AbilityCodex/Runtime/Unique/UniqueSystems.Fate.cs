@@ -30,7 +30,6 @@ namespace Code.Realm.AbilityCodex
             AbilitySystemRegistry.Override("sprite_316", pEntry => new S316System(pEntry));
             AbilitySystemRegistry.Override("sprite_317", pEntry => new S317System(pEntry));
             AbilitySystemRegistry.Override("sprite_318", pEntry => new S318System(pEntry));
-            AbilitySystemRegistry.Override("sprite_319", pEntry => new S319System(pEntry));
             AbilitySystemRegistry.Override("sprite_320", pEntry => new S320System(pEntry));
             AbilitySystemRegistry.Override("sprite_321", pEntry => new S321System(pEntry));
             AbilitySystemRegistry.Override("sprite_322", pEntry => new S322System(pEntry));
@@ -287,17 +286,6 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>319 替死符：按 buff 形态承载即时机制。</summary>
-    internal sealed class S319System : AbilitySystem
-    {
-        internal S319System(AbilityCodexEntry pEntry) : base(pEntry) { }
-
-        internal override void OnCast(AbilityCastContext pCtx)
-        {
-            base.OnCast(pCtx);
-            AbilityKit.SelfStatus(pCtx.Caster, "shield", 6f);
-        }
-    }
 
     /// <summary>320 宿命对决：按 field 形态承载持续机制。</summary>
     internal sealed class S320System : AbilitySystem

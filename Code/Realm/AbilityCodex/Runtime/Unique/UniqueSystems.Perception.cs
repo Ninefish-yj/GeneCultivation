@@ -29,7 +29,6 @@ namespace Code.Realm.AbilityCodex
             AbilitySystemRegistry.Override("sprite_115", pEntry => new S115System(pEntry));
             AbilitySystemRegistry.Override("sprite_116", pEntry => new S116System(pEntry));
             AbilitySystemRegistry.Override("sprite_117", pEntry => new S117System(pEntry));
-            AbilitySystemRegistry.Override("sprite_118", pEntry => new S118System(pEntry));
             AbilitySystemRegistry.Override("sprite_119", pEntry => new S119System(pEntry));
             AbilitySystemRegistry.Override("sprite_120", pEntry => new S120System(pEntry));
             AbilitySystemRegistry.Override("sprite_121", pEntry => new S121System(pEntry));
@@ -266,18 +265,6 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>118 威压：按 wave 形态承载即时机制。</summary>
-    internal sealed class S118System : AbilitySystem
-    {
-        internal S118System(AbilityCodexEntry pEntry) : base(pEntry) { }
-
-        internal override void OnCast(AbilityCastContext pCtx)
-        {
-            base.OnCast(pCtx);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f) * 1f, "stunned", 4.5f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f) * 1f, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.08f);
-        }
-    }
 
     /// <summary>119 感官剥夺：按 attach 形态承载即时机制。</summary>
     internal sealed class S119System : AbilitySystem

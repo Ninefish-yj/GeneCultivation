@@ -15,7 +15,6 @@ namespace Code.Realm.AbilityCodex
             AbilitySystemRegistry.Override("sprite_202", pEntry => new S202System(pEntry));
             AbilitySystemRegistry.Override("sprite_203", pEntry => new S203System(pEntry));
             AbilitySystemRegistry.Override("sprite_204", pEntry => new S204System(pEntry));
-            AbilitySystemRegistry.Override("sprite_205", pEntry => new S205System(pEntry));
             AbilitySystemRegistry.Override("sprite_206", pEntry => new S206System(pEntry));
             AbilitySystemRegistry.Override("sprite_207", pEntry => new S207System(pEntry));
             AbilitySystemRegistry.Override("sprite_208", pEntry => new S208System(pEntry));
@@ -84,24 +83,6 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>205 停秒：按 field 形态承载持续机制。</summary>
-    internal sealed class S205System : AbilitySystem
-    {
-        internal S205System(AbilityCodexEntry pEntry) : base(pEntry) { }
-
-        internal override void OnCast(AbilityCastContext pCtx)
-        {
-            base.OnCast(pCtx);
-            AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), 3.5f, 1f);
-        }
-
-        internal override void OnTick(AbilityCastContext pCtx, float pDt)
-        {
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "frozen", 0.9f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.05f);
-        }
-    }
 
     /// <summary>206 岁月痕：按 attach 形态承载即时机制。</summary>
     internal sealed class S206System : AbilitySystem

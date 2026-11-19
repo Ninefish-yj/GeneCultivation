@@ -15,7 +15,6 @@ namespace Code.Realm.AbilityCodex
             AbilitySystemRegistry.Override("sprite_265", pEntry => new S265System(pEntry));
             AbilitySystemRegistry.Override("sprite_266", pEntry => new S266System(pEntry));
             AbilitySystemRegistry.Override("sprite_268", pEntry => new S268System(pEntry));
-            AbilitySystemRegistry.Override("sprite_269", pEntry => new S269System(pEntry));
             AbilitySystemRegistry.Override("sprite_270", pEntry => new S270System(pEntry));
             AbilitySystemRegistry.Override("sprite_271", pEntry => new S271System(pEntry));
             AbilitySystemRegistry.Override("sprite_272", pEntry => new S272System(pEntry));
@@ -85,18 +84,6 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>269 摄魄：按 attach 形态承载即时机制。</summary>
-    internal sealed class S269System : AbilitySystem
-    {
-        internal S269System(AbilityCodexEntry pEntry) : base(pEntry) { }
-
-        internal override void OnCast(AbilityCastContext pCtx)
-        {
-            base.OnCast(pCtx);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.18f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), "weakened", 5.5f);
-        }
-    }
 
     /// <summary>270 鬼火：按 projectile 形态承载即时机制。</summary>
     internal sealed class S270System : AbilitySystem

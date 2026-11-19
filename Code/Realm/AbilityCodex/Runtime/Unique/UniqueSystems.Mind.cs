@@ -13,7 +13,6 @@ namespace Code.Realm.AbilityCodex
         internal static void Register()
         {
             AbilitySystemRegistry.Override("sprite_133", pEntry => new S133System(pEntry));
-            AbilitySystemRegistry.Override("sprite_135", pEntry => new S135System(pEntry));
             AbilitySystemRegistry.Override("sprite_136", pEntry => new S136System(pEntry));
             AbilitySystemRegistry.Override("sprite_137", pEntry => new S137System(pEntry));
             AbilitySystemRegistry.Override("sprite_138", pEntry => new S138System(pEntry));
@@ -60,18 +59,6 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>135 定身：按 attach 形态承载即时机制。</summary>
-    internal sealed class S135System : AbilitySystem
-    {
-        internal S135System(AbilityCodexEntry pEntry) : base(pEntry) { }
-
-        internal override void OnCast(AbilityCastContext pCtx)
-        {
-            base.OnCast(pCtx);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), "frozen", 4f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.06f);
-        }
-    }
 
     /// <summary>136 怯意：按 attach 形态承载即时机制。</summary>
     internal sealed class S136System : AbilitySystem

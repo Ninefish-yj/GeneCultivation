@@ -33,6 +33,14 @@ namespace Code.Realm.AbilityCodex
             AbilitySystemRegistry.Override("sprite_234", pEntry => new StaunchSystem(pEntry));
             AbilitySystemRegistry.Override("sprite_267", pEntry => new CorruptionSystem(pEntry));
             AbilitySystemRegistry.Override("sprite_300", pEntry => new ProphecySystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_052", pEntry => new CatNineLivesSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_068", pEntry => new LightBodySystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_118", pEntry => new IntimidateSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_135", pEntry => new ImmobilizeSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_173", pEntry => new CageSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_205", pEntry => new TimeStopSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_269", pEntry => new SoulDrainSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_319", pEntry => new DeathWardSystem(pEntry));
 
             // 其余条目按系列生成，保证 396 条全部拥有独立子系统实例。
             UniqueSystemsElement.Register();
@@ -392,6 +400,134 @@ namespace Code.Realm.AbilityCodex
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.35f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 5f);
             AbilityKit.SelfStatus(pCtx.Caster, "dodge", 2.5f);
+        }
+    }
+
+    /// <summary>052 猫九命：九命护体，回血、护盾与闪避同时生效。</summary>
+    internal sealed class CatNineLivesSystem : AbilitySystem
+    {
+        internal CatNineLivesSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.25f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 6f);
+            AbilityKit.SelfStatus(pCtx.Caster, "dodge", 2f);
+        }
+    }
+
+    /// <summary>068 轻身：身体失重踏风而行，自身闪避并拖慢周围。</summary>
+    internal sealed class LightBodySystem : AbilitySystem
+    {
+        internal LightBodySystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            AbilityKit.SelfStatus(pCtx.Caster, "dodge", 4.5f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center,
+                Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), "slowness", 2.5f);
+        }
+    }
+
+    /// <summary>118 威压：气机外放，范围震慑并削韧。</summary>
+    internal sealed class IntimidateSystem : AbilitySystem
+    {
+        internal IntimidateSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.25f, 1.5f, 8f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 2.5f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 5f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.15f);
+        }
+    }
+
+    /// <summary>135 定身：意志按住目标，冻结更久且自身也被反困。</summary>
+    internal sealed class ImmobilizeSystem : AbilitySystem
+    {
+        internal ImmobilizeSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center,
+                Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), "frozen", 5f);
+            AbilityKit.SelfStatus(pCtx.Caster, "slowness", 2f);
+        }
+    }
+
+    /// <summary>173 囚笼：空间闭合为牢，周期震慑笼中目标。</summary>
+    internal sealed class CageSystem : AbilitySystem
+    {
+        internal CageSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 7f), 5f, 1f);
+        }
+
+        internal override void OnTick(AbilityCastContext pCtx, float pDt)
+        {
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center,
+                Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 7f), "stunned", 1f);
+        }
+    }
+
+    /// <summary>205 停秒：冻结一瞬，领域内时间停滞、自身脱身。</summary>
+    internal sealed class TimeStopSystem : AbilitySystem
+    {
+        internal TimeStopSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            AbilityKit.SelfStatus(pCtx.Caster, "dodge", 1.5f);
+            AbilityKit.SpawnField(pCtx,
+                Mathf.Clamp(pCtx.Entry.Radius * 1.1f, 1.2f, 8f), 3f, 1f);
+        }
+
+        internal override void OnTick(AbilityCastContext pCtx, float pDt)
+        {
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center,
+                Mathf.Clamp(pCtx.Entry.Radius * 1.1f, 1.2f, 8f), "frozen", 1.2f);
+        }
+    }
+
+    /// <summary>269 摄魄：吸取目标魂魄，伤敌同时回复自身。</summary>
+    internal sealed class SoulDrainSystem : AbilitySystem
+    {
+        internal SoulDrainSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.2f);
+            AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.08f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 4f);
+        }
+    }
+
+    /// <summary>319 替死符：以符代死，按缺失生命回复并留下护盾。</summary>
+    internal sealed class DeathWardSystem : AbilitySystem
+    {
+        internal DeathWardSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            float missing = 1f - pCtx.Caster.getHealthRatio();
+            AbilityKit.SelfHeal(pCtx.Caster,
+                pCtx.Caster.getMaxHealth() * Mathf.Max(0.15f, missing * 0.5f));
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 6f);
+            AbilityKit.SelfStatus(pCtx.Caster, "dodge", 1.5f);
         }
     }
 }

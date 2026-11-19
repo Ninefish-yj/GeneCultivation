@@ -18,7 +18,6 @@ namespace Code.Realm.AbilityCodex
             AbilitySystemRegistry.Override("sprite_170", pEntry => new S170System(pEntry));
             AbilitySystemRegistry.Override("sprite_171", pEntry => new S171System(pEntry));
             AbilitySystemRegistry.Override("sprite_172", pEntry => new S172System(pEntry));
-            AbilitySystemRegistry.Override("sprite_173", pEntry => new S173System(pEntry));
             AbilitySystemRegistry.Override("sprite_174", pEntry => new S174System(pEntry));
             AbilitySystemRegistry.Override("sprite_175", pEntry => new S175System(pEntry));
             AbilitySystemRegistry.Override("sprite_176", pEntry => new S176System(pEntry));
@@ -146,24 +145,6 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>173 囚笼：按 field 形态承载持续机制。</summary>
-    internal sealed class S173System : AbilitySystem
-    {
-        internal S173System(AbilityCodexEntry pEntry) : base(pEntry) { }
-
-        internal override void OnCast(AbilityCastContext pCtx)
-        {
-            base.OnCast(pCtx);
-            AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), 4f, 1f);
-        }
-
-        internal override void OnTick(AbilityCastContext pCtx, float pDt)
-        {
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 0.9f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.05f);
-        }
-    }
 
     /// <summary>174 位置交换：按 attach 形态承载即时机制。</summary>
     internal sealed class S174System : AbilitySystem

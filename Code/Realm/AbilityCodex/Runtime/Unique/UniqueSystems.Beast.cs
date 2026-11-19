@@ -28,7 +28,6 @@ namespace Code.Realm.AbilityCodex
             AbilitySystemRegistry.Override("sprite_049", pEntry => new S049System(pEntry));
             AbilitySystemRegistry.Override("sprite_050", pEntry => new S050System(pEntry));
             AbilitySystemRegistry.Override("sprite_051", pEntry => new S051System(pEntry));
-            AbilitySystemRegistry.Override("sprite_052", pEntry => new S052System(pEntry));
             AbilitySystemRegistry.Override("sprite_053", pEntry => new S053System(pEntry));
             AbilitySystemRegistry.Override("sprite_054", pEntry => new S054System(pEntry));
             AbilitySystemRegistry.Override("sprite_055", pEntry => new S055System(pEntry));
@@ -264,17 +263,6 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>052 猫九命：按 buff 形态承载即时机制。</summary>
-    internal sealed class S052System : AbilitySystem
-    {
-        internal S052System(AbilityCodexEntry pEntry) : base(pEntry) { }
-
-        internal override void OnCast(AbilityCastContext pCtx)
-        {
-            base.OnCast(pCtx);
-            AbilityKit.SelfStatus(pCtx.Caster, "shield", 5f);
-        }
-    }
 
     /// <summary>053 蝙蝠回声：按 wave 形态承载即时机制。</summary>
     internal sealed class S053System : AbilitySystem
