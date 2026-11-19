@@ -113,6 +113,54 @@ def goldedge(t):
 
 def fnum(x): return round(float(x),2)
 
+# 图元键→中文语义（让 AI 提示词可读，不必反查英文键）
+ART_ZH='''DetailedFireVortex=火旋 DetailedIceLotus=冰莲 DetailedStormCloud=雷云 DetailedWaterSpout=水柱
+DetailedWindCyclone=风旋 DetailedRockSpikes=岩刺 DetailedMetalLotus=金属莲 DetailedWorldTree=世界树
+DetailedHolyWheel=圣轮 DetailedAbyssRift=深渊裂隙 DetailedVoidDistortion=虚空扭曲 DetailedSoulLantern=魂灯
+DetailedBloodMoon=血月 DetailedTimeHourglass=时之沙漏 DetailedStarChart=星图 DetailedSoulChain=魂链
+DetailedCompositeShockRings=复合冲击环 DetailedPoisonBloom=毒华 DetailedHealingBloom=愈合之花
+DetailedRuneMandal=符文曼陀罗 DetailedSealArray=封印阵 DetailedGlassShatter=碎晶 DetailedDebrisCone=碎屑锥
+DivineVision=神形显现'''.strip()
+ART_ZH=dict(tok.split('=') for tok in ART_ZH.replace('\n',' ').split() if '=' in tok)
+ENV_ZH={'ember':'余烬','scorch':'焦痕','frost':'冰霜','ash':'灰烬','water_stain':'水渍',
+ 'rune_glow':'符文辉光','crack':'裂痕',
+ 'none':'无','Crater':'坑洞','Magma':'熔岩','Scorch':'焦土','Furrow':'沟壑','Quake':'震裂',
+ 'Frost':'冰封','Flood':'水淹','Corrode':'腐蚀',
+ 'heat_haze':'热浪','mist':'薄雾','sparks_air':'浮空火星','embers_float':'飘浮余烬',
+ 'void_warp':'虚空扭曲','soul_wisp':'魂火'}
+AUX_ZH={'Rings[0]':'细光环','Rings[1]':'中光环','Rings[2]':'宽光环','Shocks[0]':'细冲击波',
+ 'Shocks[1]':'粗冲击波','Shocks[2]':'巨冲击波','Burst':'中心爆点','White':'受击白闪','Zap':'电弧',
+ 'Blade':'贯穿剑气','Slash':'月牙斩弧','Debris':'碎石','Sparks':'火花','Dust':'尘雾','Glint':'四芒闪',
+ 'ToonBolt':'卡通闪电','HitStars[0]':'小命中星','HitStars[1]':'中命中星','HitStars[2]':'大命中星',
+ 'DivineCircle':'神圣法阵','RuneRing':'符文环','DivineVision':'神形显现'}
+SHAKE_ZH={'none':'无震屏','light':'轻微震屏','medium':'中等震屏','heavy':'剧烈震屏'}
+LENS_ZH={'none':'固定机位','push_in':'镜头推近','pull_out':'镜头拉远','orbit':'环绕运镜'}
+
+def make_prompt(name,stage_idx,stage_label,tier,patt,art,sub,aux,tl,pa,cm,grad,env,scene,mech,scale,capped):
+    """把六类规格串成一段可直接喂给 AI 图像/视频模型的中文演出指令。"""
+    artzh=ART_ZH.get(art,art)
+    auxzh='、'.join(AUX_ZH.get(a,ART_ZH.get(a,a)) for a in aux if a!='sub') or '无'
+    subzh=ART_ZH.get(sub,sub) if sub else '无'
+    stage_hint=['初觉形态，形态单一、代价轻微','进化形态，同源强化、规模放大',
+                '终极形态，触及本源、质变并伴反转'][stage_idx]
+    dur=f"起手{tl['windup']}秒、蓄力{tl['charge']}秒、释放{tl['release']}秒、命中{tl['impact']}秒、余韵{tl['settle']}秒（共{tl['total']}秒）"
+    cam=f"{SHAKE_ZH.get(cm['shake'],'无震屏')}"+(f"、击停{cm['hitstop_s']}秒" if cm['hitstop_s'] else '')+\
+        (f"、{cm['slowmo']}慢动作" if cm['slowmo'] else '')+f"、{LENS_ZH.get(cm['lens'],'固定机位')}"
+    envzh=f"地面残留{ENV_ZH.get(env['residue'],env['residue'])}"+\
+          (f"、破坏出{ENV_ZH.get(env['terrain'],env['terrain'])}地形" if env['terrain']!='none' else '')+\
+          (f"、空气飘浮{ENV_ZH.get(env['ambient'],env['ambient'])}" if env['ambient']!='none' else '')
+    capnote='（已满阶·形态固化于A级，不叠加顶点图元）' if (stage_idx>0 and capped) else ''
+    parts=[
+      f"【{stage_label}·{name}｜{tier}｜{stage_hint}{capnote}】",
+      f"画面神韵：{scene}。机制内核：{mech}。",
+      f"主体：以「{artzh}」为核心图元（规模×{scale}），副图元{subzh}，叠加{auxzh}；",
+      f"主色{grad['rgb']}、高光{grad['core']}、边缘{grad['edge']}。",
+      f"时序：{dur}；粒子从尺寸{pa['size0']}涨到{pa['size1']}、透明度{pa['alpha0']}渐隐至{pa['alpha1']}、寿命{pa['life']}秒、自转{pa['spin']}度每秒。",
+      f"运镜：{cam}。",
+      f"环境：{envzh}。",
+    ]
+    return ' '.join(parts)
+
 def load():
     rows=[]
     for fi,f in enumerate(sorted(glob.glob(os.path.join(BASE,'data','s*.txt')))):
@@ -203,14 +251,19 @@ def build_stage(r, stage_idx, series, name, d2, d3):
     shake_base,hitstop_base=CAMERA_BY_EFFECT.get(r['effect'],('light',None))
     shake=shake_base or 'none'
     if stage_idx>0 and shake!='none':
-        shake={'light':'medium','medium':'heavy','heavy':'heavy'}[shake]
+        shake={'light':'medium','medium':'heavy','heavy':'heavy'}[shake] if stage_idx==2 else shake
+    # 击停：超能阶位 1~6（非 1~13 角色境界），高 power 或高阶触发，随形态递进
     hitstop=None
-    if hitstop_base and (power>=1.1 or tier>=9):
-        hitstop=0.14 if (patt=='Beam' and tier>=10) else (0.10 if stage_idx==2 else 0.08)
+    if hitstop_base and (power>=1.05 or base_tier>=5):
+        hitstop=0.14 if (patt in ('Beam','Slash') and base_tier>=5) else (0.10 if stage_idx==2 else 0.08)
+    # 慢动作：Control/Move 且形态达高阶（base_tier>=4）触发，随形态加深
     slowmo=None
-    if r['effect'] in ('Control','Move') and tier>=7:
+    if r['effect'] in ('Control','Move') and base_tier>=4:
         slowmo='0.4x' if stage_idx==2 else '0.6x'
     lens=LENS_BY_PATTERN.get(patt,'none')
+    # 三段运镜收束：终极形态常给一个推近或环绕，凸显"登场感"
+    if stage_idx==2 and lens=='none' and not capped:
+        lens='push_in' if r['effect'] in ('Damage','Summon','Control') else 'orbit'
     camera={'shake':shake,'hitstop_s':hitstop,'slowmo':slowmo,'lens':lens}
 
     # --- E 三段演变 + 配色 ---
@@ -235,13 +288,19 @@ def build_stage(r, stage_idx, series, name, d2, d3):
     ambient=AMBIENT_BY_SERIES.get(series,'none')
     env={'terrain':terrain,'residue':residue,'ambient':ambient}
 
-    # --- 语义校准提示（给 AI 的神韵锚点）---
+    # --- 语义校准提示（给 AI 的神韵锚点，三段各自独立）---
+    # 一段=初觉画面(scene)；二/三段=各自的升华描述，杜绝三段共用同一画面。
+    stage_scene=[r['scene'], d2.get(r['num'],''), d3.get(r['num'],'')][stage_idx]
     anchor={
       'mechanism':r['mech'],
-      'scene':r['scene'],
+      'scene':stage_scene,
       'cost':r['cost'],
       'note':r['note'],
     }
+    # --- AI 演出提示词：把六类参数串成一段可直接喂图/视频模型的自然语言指令 ---
+    ai_prompt=make_prompt(name,stage_idx,evolve['stage'],TIER_NAME[base_tier],patt,
+                          art,sub,aux,timeline,particle,camera,grad,env,stage_scene,r['mech'],scale,capped)
+
     # 合法性自检（主图元允许 23 个 Detailed*，或顶点图元 DivineVision 等辅助键）
     assert art in LEGAL_ART or art in AUX_LEGAL, f'{r["num"]} 段{stage_idx} 非法主图元 {art}'
     for a in clean_aux:
@@ -253,7 +312,8 @@ def build_stage(r, stage_idx, series, name, d2, d3):
             'pattern':patt,'tier':TIER_NAME[base_tier],'capped':capped,
             'timeline':timeline,'cast':{'art':art,'sub_art':sub,'aux':aux,
                                         'layers':rec['layers'],'order':rec['order']},
-            'particle':particle,'camera':camera,'evolve':evolve,'grad':grad,'env':env,'anchor':anchor}
+            'particle':particle,'camera':camera,'evolve':evolve,'grad':grad,'env':env,'anchor':anchor,
+            'ai_prompt':ai_prompt}
 
 def main():
     rows,n2,n3,d2,d3=load()
@@ -277,7 +337,7 @@ def main():
           '尺寸0','尺寸1','速度','寿命s','自转','朝向','粒子数',
           '震屏','击停','慢动作','运镜',
           '演变图元','演变RGB','核心色','边缘色','规模倍数',
-          '地形','残留','氛围','机制文案','画面文案']
+          '地形','残留','氛围','机制文案','画面文案','AI演出提示词']
     with open(os.path.join(BASE,'特效规格表.csv'),'w',newline='',encoding='utf-8-sig') as f:
         w=csv.writer(f); w.writerow(cols)
         for s in allst:
@@ -288,12 +348,14 @@ def main():
                 p['size0'],p['size1'],p['vel'],p['life'],p['spin'],p['face_vel'],p['count'],
                 cm['shake'],cm['hitstop_s'] or '',cm['slowmo'] or '',cm['lens'],
                 e['art'],e['rgb'],g['core'],g['edge'],e['scale'],
-                en['terrain'],en['residue'],en['ambient'],a['mechanism'],a['scene']])
+                en['terrain'],en['residue'],en['ambient'],a['mechanism'],a['scene'],s['ai_prompt']])
 
     # ===== 人读文档 =====
     doc=[
       '# 超能特效规格（AI 可直接生成版）','',
       '> 396 条 × 3 段 = **1188 套完整特效规格**。每段含六类字段：分镜时间轴 / 图元组合配方 / 粒子参数 / 运镜层 / 三段独立演变 / 环境交互。',
+      '> 每段另附一段 **AI 演出提示词**——把六类参数串成可直接喂图像/视频模型的中文指令，实现"读后即生成"。',
+      '> 三段画面锚点各自独立（一段=初觉画面，二/三段=各自升华描述），杜绝共用。',
       '> 字段口径与取值域见 `SCHEMA.md`；一段对齐现有 `AbilityCodexFx` 真实配方，二/三段为升级蓝图（满阶 capped）。','',
       '---','']
     for s in allst:
@@ -303,6 +365,8 @@ def main():
           '',
           f"**机制**：{a['mechanism']}",
           f"**画面锚点**：{a['scene']}",
+          '',
+          f"> **AI 演出提示词**（可直接喂图像/视频模型）：{s['ai_prompt']}",
           '',
           '**A 分镜时间轴**：'+f"起手 {t['windup']}s → 蓄力 {t['charge']}s → 释放 {t['release']}s → 命中 {t['impact']}s → 余韵 {t['settle']}s（总 {t['total']}s）",
           f"**B 图元配方**：主 `{c['art']}`｜副 `{c['sub_art'] or '—'}`｜辅助 `{('/'.join(c['aux'])) or '—'}`",
