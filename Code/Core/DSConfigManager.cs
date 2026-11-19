@@ -14,6 +14,7 @@ namespace Code.Core
         // === 称号和境界后缀 ===
         public static bool EnableTitleSuffix = true;
         public static bool EnableUnitAura = true;   // v0.26.101：常驻浮光（11阶+超能单位视野内派生色光晕）
+        public static bool EnableAbilitySystems = true;   // v0.50.4：一超能一子系统（关闭后走旧 EffectKind 路径）
 
         // === 自动收藏（按具体境界分开，删除笼统的"高境界/突破"和组织收藏）===
         public static bool AutoFavoriteTier8 = false;   // 8阶干涉者以上
