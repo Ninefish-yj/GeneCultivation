@@ -14,6 +14,17 @@ namespace Code.Realm.AbilityCodex
     public static class AbilitySystemManager
     {
         private static readonly List<AbilityField> Fields = new List<AbilityField>(32);
+        private static World _boundWorld;
+
+        /// <summary>世界切换/读档时清空跨世界残留：持续场与按单位缓存的运行时状态。</summary>
+        private static void EnsureWorldBound()
+        {
+            World current = World.world;
+            if (ReferenceEquals(current, _boundWorld)) return;
+            _boundWorld = current;
+            Fields.Clear();
+            AbilityRuntimeState.Reset();
+        }
 
         internal static void AddField(AbilityField pField)
         {
@@ -23,6 +34,7 @@ namespace Code.Realm.AbilityCodex
         /// <summary>由战斗帧驱动调用；推进所有持续力场。</summary>
         public static void Tick(float pDt)
         {
+            EnsureWorldBound();
             if (pDt <= 0f || Fields.Count == 0) return;
             for (int i = Fields.Count - 1; i >= 0; i--)
             {
@@ -53,6 +65,7 @@ namespace Code.Realm.AbilityCodex
 
         public static bool Cast(Actor pCaster, ProtoSkill pSkill, Actor pPreferredTarget, out string pReason)
         {
+            EnsureWorldBound();
             pReason = null;
             if (pCaster == null || !pCaster.isAlive()) { pReason = "单位无效"; return false; }
             if (pSkill == null) { pReason = "招式无效"; return false; }

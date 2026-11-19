@@ -1,6 +1,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using Code.Core;
 
@@ -224,10 +225,24 @@ namespace Code.Combat
             }
         }
 
-        /// <summary>加状态失败不影响其它目标</summary>
+        // 参考蛊真人 GzSkillStatus：同一单位同一状态 0.5 秒内只重挂一次，
+        // 避免持续场/多段超能每 tick 重复 addStatusEffect 造成状态栏与属性重算抖动。
+        private static readonly ConditionalWeakTable<Actor, Dictionary<string, float>> StatusRefresh =
+            new ConditionalWeakTable<Actor, Dictionary<string, float>>();
+        private const float StatusRefreshInterval = 0.5f;
+
+        /// <summary>加状态失败不影响其它目标；高频重复挂载按单位+状态节流。</summary>
         private static void SafeAddStatus(Actor target, string statusId, float duration)
         {
-            try { Code.Core.DSStatusManager.SafeAddStatusEffect(target, statusId, duration); }
+            try
+            {
+                float now = Time.unscaledTime;
+                Dictionary<string, float> lastByStatus = StatusRefresh.GetOrCreateValue(target);
+                if (lastByStatus.TryGetValue(statusId, out float last) && now - last < StatusRefreshInterval) return;
+                if (lastByStatus.Count > 48) lastByStatus.Clear();
+                lastByStatus[statusId] = now;
+                Code.Core.DSStatusManager.SafeAddStatusEffect(target, statusId, duration);
+            }
             catch (Exception e) { DSDebug.Verbose($"[AOE状态] 附加 {statusId} 失败: {e.Message}"); }
         }
 
