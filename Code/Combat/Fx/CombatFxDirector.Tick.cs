@@ -97,6 +97,11 @@ namespace Code.Combat.Fx
             long tRead = Code.Core.PerfMeter.Begin();
             try { Code.Combat.AI.CombatRead.Tick(Time.unscaledDeltaTime); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxCombatRead, tRead); } // v0.21.40 读招反击：窗口后段回敬轻击
 
+            // 新特效系统骨架：持续粒子场 / 大招时间轴 / 环境氛围
+            try { ParticleFieldDirector.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] ParticleFieldDirector: " + e.Message); }
+            try { UltimateDirector.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] UltimateDirector: " + e.Message); }
+            try { AmbientDirector.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] AmbientDirector: " + e.Message); }
+
             // v0.45.30：定期清理_hitCooldown里的死单位条目，防内存泄漏（每60秒一次）
             if (Time.unscaledTime - _lastHitCooldownPrune > 60f)
             {
@@ -148,6 +153,9 @@ namespace Code.Combat.Fx
             CombatFxCore.Clear();
             CombatFxHitStop.Clear();
             DomainAuraFx.Clear();     // v0.39.38 换档/世界销毁：清空场域跟踪名单
+            ParticleFieldDirector.Clear();   // 持续粒子场注册表
+            UltimateDirector.Clear();         // 大招时间轴注册表
+            AmbientDirector.Clear();          // 环境氛围状态
             Code.Realm.DSDomainSystem.ClearActive();   // v0.39.42：清空领域活跃名单
             CombatFxCinema.Clear();
             CombatSpotlight.Clear();  // v0.21.39 决斗聚焦：清空焦点标记与暗场
