@@ -1,7 +1,8 @@
 // ============================================================
 // 文件: UniqueSystems.Concept.cs
 // 职责: Concept 系逐条子系统（一超能一实例，独占钩子）。
-// 说明: 机制 = effect × pattern + 本系特性；参数取自 AbilityCodexEntry。
+// 说明: 每条改写一个概念（声、名、因果、界限、有无）；
+//       段位决定概念生效的范围、时长与反噬。
 // ============================================================
 
 using UnityEngine;
@@ -47,611 +48,546 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>364 无声：抹去范围内"声音"概念，寂静领域压制并令自身失声。</summary>
+    /// <summary>364 无声：抹掉范围内的"声音"，连施法者一起失声。</summary>
     internal sealed class S364System : AbilitySystem
     {
         internal S364System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.SpawnField(pCtx, radius, 4f, 0.9f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.4f);
-            AbilityKit.SelfStatus(pCtx.Caster, "slowness", 1.2f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.2f, 1.6f, 9f);
+            AbilityKit.SpawnField(pCtx, radius, 3f + pCtx.Stage, 1f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.5f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "stunned", 2f); // 世界无声
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 1.6f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.04f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.4f, 8f), "slowness", 0.8f);
         }
     }
 
-    /// <summary>365 倒果：先埋结果之印，果在因前时悖论反噬爆发。</summary>
+    /// <summary>365 倒果：让结果先于原因落下，因果顺序被颠倒。</summary>
     internal sealed class S365System : AbilitySystem
     {
         internal S365System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            bool marked = AbilityKit.ConsumeMark(pCtx, pCtx.Target);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.8f);
-            if (!marked)
-            {
-                AbilityKit.Mark(pCtx, pCtx.Target);
-                return;
-            }
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.3f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 3.5f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.8f, 1.2f, 6f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.5f + pCtx.Stage * 0.5f); // 果先落
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.14f); // 因后至
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "stunned", 1.2f); // 首尾难辨
         }
     }
 
-    /// <summary>366 折光：扭曲方向概念，攻击偏折回流并自身借光闪避。</summary>
+    /// <summary>366 折光：扭曲"方向"这一概念，攻击偏转，自己也跌跌撞撞。</summary>
     internal sealed class S366System : AbilitySystem
     {
         internal S366System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.SelfStatus(pCtx.Caster, "dodge", 3.5f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.12f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 2.2f);
-            AbilityKit.SelfStatus(pCtx.Caster, "slowness", 1f);
+            AbilityKit.SelfStatus(pCtx.Caster, "dodge", 2.5f + pCtx.Stage);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.9f, 1.2f, 6f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 2.5f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "slowness", 4f); // 方向感尽失
         }
     }
 
-    /// <summary>367 空白：抹去目标脑中一个概念，思维空白难以凝聚力量。</summary>
+    /// <summary>367 空白：抹去一个概念，目标一时无法理解眼前之物。</summary>
     internal sealed class S367System : AbilitySystem
     {
         internal S367System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 5.5f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.1f);
-            AbilityKit.SelfStatus(pCtx.Caster, "slowness", 1.5f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.85f, 1.2f, 6f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 4f + pCtx.Stage);
+            if (pCtx.Stage >= 2)
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 2f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "stunned", 1f); // 自身认知也出现空白
         }
     }
 
-    /// <summary>368 悖论：制造逻辑死循环，长时间困住目标，自身存在亦动摇。</summary>
+    /// <summary>368 悖论：制造逻辑死循环，困得越深自身的矛盾也越重。</summary>
     internal sealed class S368System : AbilitySystem
     {
         internal S368System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 3.4f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 4f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.08f);
-            AbilityKit.SelfStatus(pCtx.Caster, "slowness", 1.6f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.6f, 1.2f, 4f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 2.5f + pCtx.Stage);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 3f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "stunned", 1.8f); // 存在动摇
         }
     }
 
-    /// <summary>369 置换：交换敌我属性，削弱敌人同时将力量置换给自身。</summary>
+    /// <summary>369 置换：交换两个概念的属性，轻者变重、热者变冷。</summary>
     internal sealed class S369System : AbilitySystem
     {
         internal S369System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 4.5f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 3.2f);
-            AbilityKit.SelfStatus(pCtx.Caster, "rage", 3f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.9f, 1.2f, 6f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 4f);
+            AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.03f); // 换来的那部分
+            if (pCtx.Stage >= 2)
+                AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.12f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 5f); // 自身属性错乱
         }
     }
 
-    /// <summary>370 名讳：道出真名束缚目标，重复道名则压制更深。</summary>
+    /// <summary>370 名讳：唤出真名，名字本身即成枷锁。</summary>
     internal sealed class S370System : AbilitySystem
     {
         internal S370System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            bool marked = AbilityKit.ConsumeMark(pCtx, pCtx.Target);
-            if (marked)
-            {
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 5.6f);
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 6f);
-                return;
-            }
             AbilityKit.Mark(pCtx, pCtx.Target);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 3.6f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.06f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.65f, 1.2f, 4f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 2f + pCtx.Stage);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 4f); // 真名易被人知
         }
     }
 
-    /// <summary>371 定义：重写事物本质，削弱其存在根基，自身本质亦飘摇。</summary>
+    /// <summary>371 定义：重新定义一样东西的本质，定义越深自身越飘摇。</summary>
     internal sealed class S371System : AbilitySystem
     {
         internal S371System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.14f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 5.2f);
-            AbilityKit.SelfStatus(pCtx.Caster, "weakened", 1.2f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.85f, 1.2f, 6f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 5f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.1f);
+            if (pCtx.Stage >= 2)
+                AbilityKit.SpawnField(pCtx, radius, 3f, 1f); // 新定义持续生效
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 6f);
         }
     }
 
-    /// <summary>372 否定：否定事物存在，短暂抹空目标并护住自身。</summary>
+    /// <summary>372 否定：否定事物的存在，连自己的存在也一起动摇。</summary>
     internal sealed class S372System : AbilitySystem
     {
         internal S372System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 2.6f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.18f);
-            AbilityKit.SelfStatus(pCtx.Caster, "shield", 3f);
-            AbilityKit.SelfStatus(pCtx.Caster, "weakened", 1.8f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.7f, 1.2f, 5f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.15f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 4f);
+            if (pCtx.Stage >= 2)
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.2f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 8f); // 自身虚无化
         }
     }
 
-    /// <summary>373 界限：划下不可逾越之界，越界者受罚，自身亦受界所缚。</summary>
+    /// <summary>373 界限：划下不可逾越的界线，越界者受罚。</summary>
     internal sealed class S373System : AbilitySystem
     {
         internal S373System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.SpawnField(pCtx, radius, 5f, 1f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.6f);
-            AbilityKit.SelfStatus(pCtx.Caster, "slowness", 1.4f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.1f, 1.5f, 8f);
+            AbilityKit.SpawnField(pCtx, radius, 4f + pCtx.Stage, 0.9f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.2f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "slow", 5f); // 自身也被界限束缚
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.04f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.4f, 7f), AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.03f);
         }
     }
 
-    /// <summary>374 映照：把敌方属性映到自身，夺其锋芒并留下映影削弱。</summary>
+    /// <summary>374 映照：把敌人的属性映到自己身上，映得越多人越模糊。</summary>
     internal sealed class S374System : AbilitySystem
     {
         internal S374System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.SelfStatus(pCtx.Caster, "rage", 4.5f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.1f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 4.2f);
-            AbilityKit.SelfStatus(pCtx.Caster, "slowness", 1.4f);
+            AbilityKit.SelfStatus(pCtx.Caster, "rage", 3f + pCtx.Stage);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.8f, 1.2f, 6f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 3f); // 被映者失其强
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 5f); // 自我模糊
         }
     }
 
-    /// <summary>375 临界点：先摸到临界，再触即引爆微小变化酿成大祸。</summary>
+    /// <summary>375 临界点：触及事物的临界点，微小变化引发巨大后果。</summary>
     internal sealed class S375System : AbilitySystem
     {
         internal S375System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
             bool marked = AbilityKit.ConsumeMark(pCtx, pCtx.Target);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 3.2f);
             if (!marked)
             {
                 AbilityKit.Mark(pCtx, pCtx.Target);
-                AbilityKit.SelfStatus(pCtx.Caster, "slowness", 1.2f);
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 6f), "weakened", 2f);
                 return;
             }
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.36f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.2f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.3f, 1.6f, 8f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.25f + pCtx.Stage * 0.1f));
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.5f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 5f); // 自身站在临界
         }
     }
 
-    /// <summary>376 归谬：把目标前提推至荒谬，信念崩塌而虚弱。</summary>
+    /// <summary>376 归谬：把敌人的前提推到荒谬极端，令其信念崩塌。</summary>
     internal sealed class S376System : AbilitySystem
     {
         internal S376System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 2f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 5.8f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.12f);
-            AbilityKit.SelfStatus(pCtx.Caster, "slowness", 1.8f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.8f, 1.2f, 6f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 5f + pCtx.Stage);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.06f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 4f); // 自己也钻牛角尖
         }
     }
 
-    /// <summary>377 留白：省略事件环节，攻击落空而自身留出脱身空白。</summary>
+    /// <summary>377 留白：省略本该发生的环节，空白处反而生出转机。</summary>
     internal sealed class S377System : AbilitySystem
     {
         internal S377System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.SelfStatus(pCtx.Caster, "dodge", 2.5f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 3.6f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.1f);
-            AbilityKit.SelfStatus(pCtx.Caster, "weakened", 1.2f);
+            AbilityKit.SelfStatus(pCtx.Caster, "dodge", 2.5f + pCtx.Stage);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.9f, 1.2f, 6f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 0.8f); // 环节被省略
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 4f); // 记忆缺失
         }
     }
 
-    /// <summary>378 契印：以概念立约，违约者受契印反噬与束缚。</summary>
+    /// <summary>378 契印：以概念立约，违背者被契约本身惩罚。</summary>
     internal sealed class S378System : AbilitySystem
     {
         internal S378System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            bool marked = AbilityKit.ConsumeMark(pCtx, pCtx.Target);
-            if (!marked)
-            {
-                AbilityKit.Mark(pCtx, pCtx.Target);
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 3f);
-            }
-            else
-            {
-                AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                    AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.24f);
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 4.2f);
-            }
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 2.5f);
-            AbilityKit.SelfStatus(pCtx.Caster, "slowness", 1.2f);
+            AbilityKit.Mark(pCtx, pCtx.Target);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.7f, 1.2f, 5f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.8f + pCtx.Stage * 0.6f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 3f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 5f); // 不可背弃
         }
     }
 
-    /// <summary>379 豁免：对概念伤害免疫，护盾与自愈并行，感知渐钝。</summary>
+    /// <summary>379 豁免：对一种概念伤害免疫，免疫越广感知越麻木。</summary>
     internal sealed class S379System : AbilitySystem
     {
         internal S379System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            AbilityKit.SelfStatus(pCtx.Caster, "shield", 6.5f);
-            AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.06f);
-            AbilityKit.SelfStatus(pCtx.Caster, "slowness", 1.2f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 4f + pCtx.Stage * 1.2f);
+            AbilityKit.SelfStatus(pCtx.Caster, "dodge", 2f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 6f); // 失去对万物的感知
         }
     }
 
-    /// <summary>380 契约之印：在目标身上烙下履约印记，域内持续强制束缚。</summary>
+    /// <summary>380 契约之印：打下必须履约的印记，违约即受印反噬。</summary>
     internal sealed class S380System : AbilitySystem
     {
         internal S380System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.SpawnField(pCtx, radius, 4.5f, 0.9f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.8f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 2.5f);
-            AbilityKit.SelfStatus(pCtx.Caster, "slowness", 1.4f);
-        }
-
-        internal override void OnTick(AbilityCastContext pCtx, float pDt)
-        {
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 1.2f);
+            AbilityKit.Mark(pCtx, pCtx.Target);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.65f, 1.2f, 4f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 2f + pCtx.Stage);
+            if (pCtx.Stage >= 2)
+                AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.16f); // 违约惩罚
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "slow", 4f); // 自身亦须履约
         }
     }
 
-    /// <summary>381 归一：将万象合并为一，域内削弱分别心，自身亦渐混沌。</summary>
+    /// <summary>381 归一：把多个概念合成一个，局面简化，分别心也淡去。</summary>
     internal sealed class S381System : AbilitySystem
     {
         internal S381System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.1f, 1.2f, 7f);
-            AbilityKit.SpawnField(pCtx, radius, 4.2f, 1f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 2.5f);
-            AbilityKit.SelfStatus(pCtx.Caster, "slowness", 1.6f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.1f, 1.5f, 8f);
+            AbilityKit.SpawnField(pCtx, radius, 3.5f + pCtx.Stage, 1f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 3f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "stunned", 1.5f); // 混沌一体
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
-            float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.1f, 1.2f, 7f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 1.5f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.05f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.4f, 7f), "slowness", 0.9f);
         }
     }
 
-    /// <summary>382 倒置：颠倒强弱快慢，域内敌人失序，自身暂得强力。</summary>
+    /// <summary>382 倒置：强弱快慢整体颠倒，颠倒者自己也难辨。</summary>
     internal sealed class S382System : AbilitySystem
     {
         internal S382System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.SpawnField(pCtx, radius, 4f, 1f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.5f);
-            AbilityKit.SelfStatus(pCtx.Caster, "rage", 3f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.15f, 1.5f, 8f);
+            AbilityKit.SpawnField(pCtx, radius, 3.5f + pCtx.Stage, 1f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 4f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 7f); // 认知错乱
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 1.8f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.06f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.4f, 7f), "slowness", 1f);
         }
     }
 
-    /// <summary>383 解析：把整体拆成概念碎片，重创其结构并延缓行动。</summary>
+    /// <summary>383 解析：把目标拆成概念要素，拆得越细看得越碎。</summary>
     internal sealed class S383System : AbilitySystem
     {
         internal S383System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.16f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 6f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 2.8f);
-            AbilityKit.SelfStatus(pCtx.Caster, "weakened", 1.2f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.75f, 1.2f, 5f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 4f + pCtx.Stage);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.12f);
+            if (pCtx.Stage >= 2)
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.2f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 4f); // 把万物看得支离破碎
         }
     }
 
-    /// <summary>384 必然：给结果打上必然烙印，目标无从规避，只能承受。</summary>
+    /// <summary>384 必然：给结果打上必然的烙印，无论如何都会发生。</summary>
     internal sealed class S384System : AbilitySystem
     {
         internal S384System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 4.6f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 4.2f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.14f);
-            AbilityKit.SelfStatus(pCtx.Caster, "slowness", 1.3f);
+            AbilityKit.Mark(pCtx, pCtx.Target);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.7f, 1.2f, 5f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.14f + pCtx.Stage * 0.05f));
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1f + pCtx.Stage * 0.3f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 5f); // 活在必然中
         }
     }
 
-    /// <summary>385 剥夺：剥夺目标的能力概念，长时间失去战力。</summary>
+    /// <summary>385 剥夺：夺走目标的一项能力概念，剥夺越久反剥夺越近。</summary>
     internal sealed class S385System : AbilitySystem
     {
         internal S385System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 6.4f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.4f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.08f);
-            AbilityKit.SelfStatus(pCtx.Caster, "weakened", 1.5f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.7f, 1.2f, 5f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 6f + pCtx.Stage);
+            if (pCtx.Stage >= 2)
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.5f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 6f); // 能力随时被反剥夺
         }
     }
 
-    /// <summary>386 概念锚：将自身锚定于概念，厚盾自愈，代价是难以挪动。</summary>
+    /// <summary>386 概念锚：把自己锚在一个概念上，锚得越牢越难挪动。</summary>
     internal sealed class S386System : AbilitySystem
     {
         internal S386System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            AbilityKit.SelfStatus(pCtx.Caster, "shield", 7f);
-            AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.08f);
-            AbilityKit.SelfStatus(pCtx.Caster, "slowness", 2.5f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 6f + pCtx.Stage * 2f);
+            AbilityKit.SelfStatus(pCtx.Caster, "dodge", 1.5f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "slow", 6f); // 被锚定于一处
         }
     }
 
-    /// <summary>387 世界重写：域内改写一条规则，违逆者被压制，自身亦受约束。</summary>
+    /// <summary>387 世界重写：在小范围内重写一条规则，作茧自缚也在所不惜。</summary>
     internal sealed class S387System : AbilitySystem
     {
         internal S387System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.SpawnField(pCtx, radius, 4.5f, 0.8f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 2.2f);
-            AbilityKit.SelfStatus(pCtx.Caster, "slowness", 2f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.2f, 1.6f, 8f);
+            AbilityKit.SpawnField(pCtx, radius, 4f + pCtx.Stage, 1f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.5f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "slowness", 6f); // 受重写规则约束
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.05f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.4f, 7f), "weakened", 1f);
         }
     }
 
-    /// <summary>388 命名：赋予新名改写本质，名实俱损，自身身份亦飘摇。</summary>
+    /// <summary>388 命名：赋予新名改变本质，名字被改，身份也随之飘摇。</summary>
     internal sealed class S388System : AbilitySystem
     {
         internal S388System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.18f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 5.6f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1f);
-            AbilityKit.SelfStatus(pCtx.Caster, "weakened", 1.2f);
+            AbilityKit.Mark(pCtx, pCtx.Target);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.8f, 1.2f, 6f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 5f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.08f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 6f);
         }
     }
 
-    /// <summary>389 归零：把速度与力量归零，削至虚无，自身数值亦易被抹。</summary>
+    /// <summary>389 归零：把速度、力量、距离归零，连自己的数值也难保。</summary>
     internal sealed class S389System : AbilitySystem
     {
         internal S389System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 6.6f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 3.2f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.12f);
-            AbilityKit.SelfStatus(pCtx.Caster, "weakened", 1.6f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.85f, 1.2f, 6f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 6f + pCtx.Stage);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 3f);
+            if (pCtx.Stage >= 2)
+                AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.1f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 8f);
         }
     }
 
-    /// <summary>390 绝对：赋予自身"绝对"概念，狂暴与护盾并举，却困于绝对。</summary>
+    /// <summary>390 绝对：给自己一个"绝对"概念，绝对越强余地越小。</summary>
     internal sealed class S390System : AbilitySystem
     {
         internal S390System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.SelfStatus(pCtx.Caster, "rage", 5.5f);
-            AbilityKit.SelfStatus(pCtx.Caster, "shield", 5f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 3f);
-            AbilityKit.SelfStatus(pCtx.Caster, "slowness", 1.5f);
+            AbilityKit.SelfStatus(pCtx.Caster, "rage", 4f + pCtx.Stage);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 3f);
+            if (pCtx.Stage >= 2)
+                AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 6f), AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.14f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "slow", 5f); // 困于绝对
         }
     }
 
-    /// <summary>391 概念吞噬：吞掉敌方概念化为己用，狂怒噬敌，心魔反噬。</summary>
+    /// <summary>391 概念吞噬：吞下敌人的概念据为己有，吞得越多心魔越重。</summary>
     internal sealed class S391System : AbilitySystem
     {
         internal S391System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.SelfStatus(pCtx.Caster, "rage", 6f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.2f);
-            AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.05f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 3.2f);
-            AbilityKit.SelfStatus(pCtx.Caster, "weakened", 1.2f);
+            AbilityKit.Mark(pCtx, pCtx.Target);
+            AbilityKit.SelfStatus(pCtx.Caster, "rage", 3f + pCtx.Stage);
+            AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.03f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 6f), AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.1f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "poisoned", 5f); // 心魔丛生
         }
     }
 
-    /// <summary>392 万物归一：域内万物合而为一，失去分别，行动凝滞。</summary>
+    /// <summary>392 万物归一：领域内一切失去分别，施法者也物我两忘。</summary>
     internal sealed class S392System : AbilitySystem
     {
         internal S392System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.SpawnField(pCtx, radius, 5f, 0.9f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 2f);
-            AbilityKit.SelfStatus(pCtx.Caster, "slowness", 2f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.35f, 2f, 9f);
+            AbilityKit.SpawnField(pCtx, radius, 4f + pCtx.Stage, 1f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.5f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "slow", 6f); // 物我两忘
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 1.4f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 8f), "slowness", 1f);
         }
     }
 
-    /// <summary>393 无：令事物回归于无，存在感稀薄，自身借虚无脱身。</summary>
+    /// <summary>393 无：让事物回归"无"，施法者也随之趋向虚无。</summary>
     internal sealed class S393System : AbilitySystem
     {
         internal S393System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 6f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.16f);
-            AbilityKit.SelfStatus(pCtx.Caster, "dodge", 2f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.65f, 1.2f, 5f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.12f + pCtx.Stage * 0.05f));
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 5f);
+            AbilityKit.SelfStatus(pCtx.Caster, "dodge", 1.5f); // 存在感稀薄
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 7f); // 自身趋向虚无
         }
     }
 
-    /// <summary>395 概念崩坏：核心概念崩解，存在根基被动摇，伤害最重。</summary>
+    /// <summary>395 概念崩坏：击碎核心概念，存在之基随之动摇。</summary>
     internal sealed class S395System : AbilitySystem
     {
         internal S395System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.3f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 5f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.2f);
-            AbilityKit.SelfStatus(pCtx.Caster, "weakened", 1.5f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.75f, 1.2f, 5f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.2f + pCtx.Stage * 0.07f));
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 4f + pCtx.Stage);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 6f); // 自身概念之基震动
         }
     }
 
-    /// <summary>396 万物有价：域内等价交换，一切力量须付代价，自身亦然。</summary>
+    /// <summary>396 万物有价：领域内一切力量都要付代价，施法者也不例外。</summary>
     internal sealed class S396System : AbilitySystem
     {
         internal S396System(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            base.OnCast(pCtx);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.SpawnField(pCtx, radius, 4.5f, 1f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 2.2f);
-            AbilityKit.SelfStatus(pCtx.Caster, "slowness", 1.5f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.3f, 1.8f, 9f);
+            AbilityKit.SpawnField(pCtx, radius, 4f + pCtx.Stage, 1f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 4f);
+            if (pCtx.Stage >= 3)
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 8f); // 无有例外
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.15f, 1.6f, 8f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 1.2f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.07f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.02f);
         }
     }
-
 }
