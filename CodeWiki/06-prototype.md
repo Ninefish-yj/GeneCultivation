@@ -77,6 +77,17 @@ flowchart TD
 - 成功写回 `ds_codex_ability` 并累计 `ds_codex_evolve_count`；
 - 年度管线 `StepProtoEvo` 调用 `AbilityCodexEvolution.AnnualSweep()`。
 
+### 6.1 多技能表（v0.50.2）
+
+文件：[AbilityCodexSkills.cs](../Code/Realm/AbilityCodex/AbilityCodexSkills.cs)、[AbilityCodexSkillData.*.cs](../Code/Realm/AbilityCodex/AbilityCodexSkillData.Element.cs)
+
+- **独立于 `AbilityCodexEntry`**：以 `sprite_001..396` 为键，一条超能对应 `CodexSkillSet`；
+- 每组固定 3 段（`CodexSkillStage.Order` 1~3），含名称、描述、进化偏移、目标阶、境界/年限门槛与封顶标记；
+- 另存七维度：被动、触发条件、连携对象/说明、机制读数；
+- 数据由 `AbilitySystemDesign/机制基因映射表.json` 生成，12 系各 33 条，共 396 组；
+- 查询 API：`Of(entry)` / `TryGet(id)` / `NameOf(entry, order)` / `StageAt(order)` / `StageForTier(tier)`；
+- 当前进化链仍是“条目替换”，三段表作为图鉴显示与后续多技能栏的权威数据源，不参与战斗结算。
+
 ## 7. 召唤
 
 文件：[SummonEngine.cs](../Code/Realm/Prototype/SummonEngine.cs)
