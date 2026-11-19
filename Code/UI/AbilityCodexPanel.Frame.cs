@@ -302,6 +302,9 @@ namespace Code.UI
 		case Tab.Abilities:
 			DrawTabAbilities();
 			break;
+		case Tab.AbilityTree:
+			DrawTabAbilityTree();
+			break;
 		case Tab.Stats:
 			DrawTabStats();
 			break;
