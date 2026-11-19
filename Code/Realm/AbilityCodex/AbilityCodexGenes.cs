@@ -12,6 +12,8 @@ namespace Code.Realm.AbilityCodex
         public static string EssenceGeneOf(AbilityCodexEntry pEntry)
         {
             if (pEntry == null) return "gene_ess_nature_2";
+            string designEss, designMech;
+            if (TryDesignGenes(pEntry, out designEss, out designMech)) return designEss;
             string art = pEntry.Art ?? string.Empty;
             string sec = pEntry.SecondaryArt ?? string.Empty;
 
@@ -55,6 +57,8 @@ namespace Code.Realm.AbilityCodex
         public static string MechanismGeneOf(AbilityCodexEntry pEntry)
         {
             if (pEntry == null) return "gene_mech_strike_2";
+            string designEss, designMech;
+            if (TryDesignGenes(pEntry, out designEss, out designMech)) return designMech;
 
             switch (pEntry.EffectKind)
             {
@@ -84,6 +88,21 @@ namespace Code.Realm.AbilityCodex
             if (status.IndexOf("bleed", StringComparison.OrdinalIgnoreCase) >= 0) return "gene_mech_drain_2";
             if (status.IndexOf("stun", StringComparison.OrdinalIgnoreCase) >= 0) return "gene_mech_control_2";
             return "gene_mech_strike_2";
+        }
+
+        /// <summary>设计表覆盖：按 sprite_NNN 编号取锁定的本质/机制基因；无编号时回退启发式。</summary>
+        private static bool TryDesignGenes(AbilityCodexEntry pEntry, out string pEssence, out string pMechanism)
+        {
+            pEssence = null;
+            pMechanism = null;
+            string id = pEntry != null ? pEntry.Id : null;
+            if (string.IsNullOrEmpty(id) || id.Length <= 7) return false;
+            int num;
+            if (!int.TryParse(id.Substring(7), out num)) return false;
+            if (num <= 0 || num >= AbilityCodexGeneDesign.Essence.Length) return false;
+            pEssence = AbilityCodexGeneDesign.Essence[num];
+            pMechanism = AbilityCodexGeneDesign.Mechanism[num];
+            return !string.IsNullOrEmpty(pEssence) && !string.IsNullOrEmpty(pMechanism);
         }
 
         private static bool Has(string pText, params string[] pKeywords)

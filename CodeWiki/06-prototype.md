@@ -66,7 +66,7 @@ flowchart TD
 - 一次定相，终身锁定；
 - 稀有度：1 阶最常见，6 阶权重 0.005；
 - 基因亲和：已解锁的本质/机制基因分别给候选超能 ×2.2 / ×1.6 权重；
-- 本质/机制基因映射见 [AbilityCodexGenes.cs](../Code/Realm/AbilityCodex/AbilityCodexGenes.cs)。
+- 本质/机制基因映射见 [AbilityCodexGenes.cs](../Code/Realm/AbilityCodex/AbilityCodexGenes.cs)：优先读设计表 [AbilityCodexGenes.Design.cs](../Code/Realm/AbilityCodex/AbilityCodexGenes.Design.cs)（396 条逐条精配，数据源 `AbilitySystemDesign/机制基因映射表.json`），未命中编号再走原启发式。
 
 ## 6. 进化
 
