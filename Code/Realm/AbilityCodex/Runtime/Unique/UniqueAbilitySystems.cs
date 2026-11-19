@@ -18,6 +18,13 @@ namespace Code.Realm.AbilityCodex
             AbilitySystemRegistry.Override("sprite_199", pEntry => new SlowFieldSystem(pEntry));
             AbilitySystemRegistry.Override("sprite_232", pEntry => new HealingTouchSystem(pEntry));
             AbilitySystemRegistry.Override("sprite_298", pEntry => new FortuneWheelSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_036", pEntry => new GeckoTailSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_069", pEntry => new GiantStrengthSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_134", pEntry => new DistractionSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_200", pEntry => new HasteSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_201", pEntry => new BreathReturnSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_233", pEntry => new GrowthSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_299", pEntry => new MisfortuneSystem(pEntry));
         }
     }
 
@@ -114,6 +121,109 @@ namespace Code.Realm.AbilityCodex
             int roll = Random.Range(0, 3);
             string status = roll == 0 ? "rage" : (roll == 1 ? "shield" : "dodge");
             AbilityKit.SelfStatus(pCtx.Caster, status, 4f);
+        }
+    }
+
+    /// <summary>036 壁虎断尾：召出替身牵制，自身获得短暂闪避。</summary>
+    internal sealed class GeckoTailSystem : AbilitySystem
+    {
+        internal GeckoTailSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            AbilityKit.SelfStatus(pCtx.Caster, "dodge", Mathf.Max(3f, pCtx.Entry.Duration));
+        }
+    }
+
+    /// <summary>069 巨力：以蛮力扩大冲击范围并进入狂暴。</summary>
+    internal sealed class GiantStrengthSystem : AbilitySystem
+    {
+        internal GiantStrengthSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.3f, 1.2f, 9f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.2f);
+        }
+    }
+
+    /// <summary>134 分神：杂念拖长目标迟滞，自身获得短暂闪避。</summary>
+    internal sealed class DistractionSystem : AbilitySystem
+    {
+        internal DistractionSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, 2.5f, pCtx.Entry.StatusId, 2.5f);
+            AbilityKit.SelfStatus(pCtx.Caster, "dodge", 1.5f);
+        }
+    }
+
+    /// <summary>200 加速：主观时间加快，闪避与狂暴同时拉长。</summary>
+    internal sealed class HasteSystem : AbilitySystem
+    {
+        internal HasteSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            AbilityKit.SelfStatus(pCtx.Caster, "rage", 5f);
+        }
+    }
+
+    /// <summary>201 回息：倒回几息之前，按最大生命回复并短暂闪避。</summary>
+    internal sealed class BreathReturnSystem : AbilitySystem
+    {
+        internal BreathReturnSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.25f);
+            AbilityKit.SelfStatus(pCtx.Caster, "dodge", 2f);
+        }
+    }
+
+    /// <summary>233 生长：留下催生力场，持续愈合范围内的单位。</summary>
+    internal sealed class GrowthSystem : AbilitySystem
+    {
+        internal GrowthSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 7f), 5f, 1f);
+        }
+
+        internal override void OnTick(AbilityCastContext pCtx, float pDt)
+        {
+            AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center,
+                Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 7f),
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.12f);
+        }
+    }
+
+    /// <summary>299 厄运：标记目标；再次命中时霉运爆发并加重虚弱。</summary>
+    internal sealed class MisfortuneSystem : AbilitySystem
+    {
+        internal MisfortuneSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            bool marked = AbilityKit.ConsumeMark(pCtx, pCtx.Target);
+            base.OnCast(pCtx);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f),
+                pCtx.Entry.StatusId, 4f);
+            if (!marked)
+            {
+                AbilityKit.Mark(pCtx, pCtx.Target);
+                return;
+            }
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, 2.5f,
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.3f);
         }
     }
 }

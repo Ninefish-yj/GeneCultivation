@@ -152,6 +152,13 @@ namespace Code.Realm.AbilityCodex
             catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] heal " + ex.Message); }
         }
 
+        /// <summary>自身治疗。</summary>
+        internal static void SelfHeal(Actor pActor, float pAmount)
+        {
+            if (pActor == null || pAmount <= 0f || !pActor.isAlive()) return;
+            pActor.heal(pAmount, true);
+        }
+
         /// <summary>注册一个持续力场；由主系统按帧推进 tick 与结束。</summary>
         internal static AbilityField SpawnField(AbilityCastContext pCtx, float pRadius, float pDuration, float pTickEvery)
         {
