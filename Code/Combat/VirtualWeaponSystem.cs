@@ -304,13 +304,5 @@ namespace Code.Combat
                 DSDebug.Verbose($"[GeneCultivation] 虚拟武器攻击特效播放失败: {e.Message}");
             }
         }
-
-        /// <summary>
-        /// 更新延迟特效（v0.18.77 保留空壳：真实武器化后原版武器系统自动发射投射物，
-        /// 命中特效由投射物 end_effect 播放，不再需要延迟模拟。框架仍调用本方法，保持空转无害）
-        /// </summary>
-        public static void UpdateDelayedEffects(float deltaTime)
-        {
-        }
     }
 }

@@ -84,9 +84,6 @@ namespace Code.Core
         /// 同时从特质同步数据，解决玩家手动赐予特质后统计不到的问题。
         /// </summary>
         private static readonly HashSet<long> _activeCultivatorSet = new HashSet<long>();
-        // v0.46.12：增量轮转刷新已废弃，改为事件驱动（Register/Unregister）
-        private const int ONE_SLICE = 128;
-        private static int _rebuildCursor;
         private static readonly HashSet<long> _rebuildSeen = new HashSet<long>();
 
         /// <summary>全量重建（对外接口保留：切世界/读档时用）</summary>
@@ -106,7 +103,6 @@ namespace Code.Core
             _activeCultivatorIds.Clear();
             _activeIndex.Clear();
             _rebuildSeen.Clear();
-            _rebuildCursor = 0;
             if (!WorldSafe.TryGetAliveUnits(out var units)) return;
 
             int syncedCount = 0;
@@ -126,15 +122,6 @@ namespace Code.Core
             }
             if (syncedCount > 0) DSDebug.Verbose($"RebuildActiveList: 从特质同步了{syncedCount}个单位，活跃超能者={_activeCultivatorIds.Count}");
         }
-
-        /// <summary>v0.46.12：已废弃，改为事件驱动。保留空实现避免编译错误。</summary>
-        public static void TickActiveListSlice()
-        {
-            // 已改为事件驱动：RegisterCultivator/UnregisterCultivator
-            // 不再每帧遍历全图
-        }
-
-        private static readonly List<long> _rebuildNext = new List<long>();
 
         /// <summary>获取活跃超能者数量</summary>
         public static int GetActiveCultivatorCount()

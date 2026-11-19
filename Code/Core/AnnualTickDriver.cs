@@ -174,10 +174,6 @@ namespace Code.Core
             // 正向跳变（高倍速/加速）不再丢弃：照常累计，由下方真实时间节流控制结算频率
             _accumulatedTime += timeDiff;
 
-            // ====== S级：待播放特效更新（每帧） ======
-            // 旧境界技能特效调度已移除；新图鉴演出由 AbilityCodexFx 自行管理生命周期
-            try { Code.Combat.VirtualWeaponSystem.UpdateDelayedEffects(Time.deltaTime); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] Anonymous 异常: " + dsEx.Message); }
-
             // ====== S级：单位年度结算消费（v0.47.0 改为每帧小额预算） ======
             // 原来只在 B 级（高倍速被拉长到 2 秒）消费一次，生产速度 ≥ 消费速度 → 队列必满 20000 → 整批清空。
             // 改为每帧按帧预算的一小部分消费（正常 0.25~1.5ms），高倍速下也能持续追平，且单单位超时立刻收手。
@@ -264,9 +260,6 @@ namespace Code.Core
                         _nextRegenAllowed = Time.realtimeSinceStartup + Mathf.Clamp((float)REGEN_REAL_INTERVAL + _lastRegenCost * 20f, (float)REGEN_REAL_INTERVAL, 4f);
                     }
                 }
-
-                // v0.28.14：活跃超能者列表增量轮转（每帧一段，约 1 秒一圈）
-                try { AnnualTickManager.TickActiveListSlice(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
 
                 // v0.27.4：造陆按秒静默处理（低阶/干燥地面直接跳过）
                 try { Realm.RealmWorldFx.TickLandReshape(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }

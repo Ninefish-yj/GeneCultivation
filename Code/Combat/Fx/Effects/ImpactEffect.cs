@@ -69,10 +69,6 @@ namespace Code.Combat.Fx
                         ElementTraceFx.PrimaryElement(terrainBy), hitBy, 0.8f);
                 }
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                if (damage >= 800f)
-                {
-                    // 受击地面裂纹已随旧线描图元移除
-                }
                 // v0.28.25：漫画/动画分镜——冲击帧（白闪 + 单位白剪影）+ 保持帧后再炸
                 // v0.45.20：冲击帧改为攻方登神/真神/超神专属，且显示在攻方头上
                 try
@@ -86,32 +82,24 @@ namespace Code.Combat.Fx
                         ImpactFrame(hitBy, atkPos, atkTier);
                         CombatFx.Shockwave(pos, c, atkTier, 1.8f);   // v0.37.2: no white flash
                     }
-                    // v0.28.26：接上"画好但从没上场"的动漫图元（拳击星/爆星）
-                    // v0.39.35：命中主图元改按**攻方**原素（谁是施法者就溅谁的元素）
-                    // v0.48.6：攻方没有元素就不再借用受击者元素——未觉醒单位不应凭空放出元素特效
-                // v0.39.42：参战即登记为领域活跃单位（不扫全图）
-                Code.Realm.DSDomainSystem.RegisterActive(victim);
-                Code.Realm.DSDomainSystem.RegisterActive(hitBy);
-                // v0.39.38：参战的高阶单位纳入场域跟踪名单
-                DomainAuraFx.Track(victim);
-                DomainAuraFx.Track(hitBy);
-                string vEl = ElementTraceFx.PrimaryElement(hitBy);
-                Color hitC = c;
-                if (!string.IsNullOrEmpty(vEl))
-                {
-                    hitC = ElementTraceFx.ColorFor(hitBy, c);
-                    var eb = FxEase.SpawnEased(ElementFxArt.Burst(vEl), pos, 0f, 0.26f, FxLayer.Top, 96, hitC,
-                        damage >= 1200f ? 0.9f : 0.6f, damage >= 1200f ? 1.8f : 1.2f);
-                    if (eb != null) eb.Spin = UnityEngine.Random.Range(-40f, 40f);
-                }
-                else
-                {
-                    // 攻方无元素：只出通用命中星，不显示任何元素爆点
-                    hitC = c;
-                }
-                // v0.39.28：原素碎屑层已随旧线描图元移除
-                // v0.44.0：机制基因命中特效——让玩家视觉上看到基因联动效果
-                MechanicGeneHitFx.OnHit(hitBy, pos, hitC, atkTier);
+                    // v0.39.42：参战即登记为领域活跃单位（不扫全图）
+                    Code.Realm.DSDomainSystem.RegisterActive(victim);
+                    Code.Realm.DSDomainSystem.RegisterActive(hitBy);
+                    // v0.39.38：参战的高阶单位纳入场域跟踪名单
+                    DomainAuraFx.Track(victim);
+                    DomainAuraFx.Track(hitBy);
+                    // v0.39.35：命中爆点按攻方原素；攻方无元素时只保留通用层
+                    string vEl = ElementTraceFx.PrimaryElement(hitBy);
+                    Color hitC = c;
+                    if (!string.IsNullOrEmpty(vEl))
+                    {
+                        hitC = ElementTraceFx.ColorFor(hitBy, c);
+                        var eb = FxEase.SpawnEased(ElementFxArt.Burst(vEl), pos, 0f, 0.26f, FxLayer.Top, 96, hitC,
+                            damage >= 1200f ? 0.9f : 0.6f, damage >= 1200f ? 1.8f : 1.2f);
+                        if (eb != null) eb.Spin = UnityEngine.Random.Range(-40f, 40f);
+                    }
+                    // v0.44.0：机制基因命中特效——让玩家视觉上看到基因联动效果
+                    MechanicGeneHitFx.OnHit(hitBy, pos, hitC, atkTier);
                 }
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 if (damage >= 800f)

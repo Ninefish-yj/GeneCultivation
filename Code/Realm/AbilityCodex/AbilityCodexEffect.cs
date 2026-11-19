@@ -21,11 +21,11 @@ namespace Code.Realm.AbilityCodex
             return !string.IsNullOrEmpty(pId) && pId.StartsWith(SkillPrefix);
         }
 
-        /// <summary>从技能 Id 取回图鉴条目；非图鉴技能返回 null。</summary>
+        /// <summary>取回技能对应的图鉴条目；非图鉴技能返回 null。</summary>
         public static AbilityCodexEntry EntryOf(ProtoSkill pSkill)
         {
             if (pSkill == null || !IsCodexSkill(pSkill.Id)) return null;
-            return AbilityCodexDb.Get(pSkill.Id.Substring(SkillPrefix.Length));
+            return pSkill.Entry;
         }
 
         public static bool Cast(Actor pCaster, ProtoSkill pSkill, out string pReason)

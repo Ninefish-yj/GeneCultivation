@@ -10,14 +10,23 @@ using UnityEngine;
 
 namespace Code.Realm
 {
+    /// <summary>图鉴技能视图：直接持有条目，不再复制名称/描述，避免与数据源漂移。</summary>
     public sealed class ProtoSkill
     {
-        public string Id;
-        public string NameZh;
-        public string NameEn;
-        public string DescZh;
-        public string DescEn;
-        public int Tier;
+        internal readonly AbilityCodexEntry Entry;
+
+        public string Id { get; }
+        public string NameZh => Entry.Name;
+        public string NameEn => Entry.NameEn;
+        public string DescZh => Entry.Mechanism + "｜代价：" + Entry.CostText;
+        public string DescEn => Entry.Scene;
+        public int Tier => Mathf.Clamp(Entry.Tier, 1, 13);
+
+        internal ProtoSkill(AbilityCodexEntry pEntry)
+        {
+            Entry = pEntry;
+            Id = AbilityCodexEffect.SkillPrefix + pEntry.Id;
+        }
     }
 
     public static class PrototypeSkillTable
@@ -34,15 +43,7 @@ namespace Code.Realm
             {
                 AbilityCodexEntry e = all[i];
                 if (e == null) continue;
-                var skill = new ProtoSkill
-                {
-                    Id = AbilityCodexEffect.SkillPrefix + e.Id,
-                    Tier = Mathf.Clamp(e.Tier, 1, 13),
-                    NameZh = e.Name,
-                    NameEn = e.NameEn,
-                    DescZh = e.Mechanism + "｜代价：" + e.CostText,
-                    DescEn = e.Scene
-                };
+                var skill = new ProtoSkill(e);
                 _byKey[skill.Id] = skill;
             }
         }

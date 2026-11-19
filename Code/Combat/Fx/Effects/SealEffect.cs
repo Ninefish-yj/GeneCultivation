@@ -9,15 +9,6 @@ namespace Code.Combat.Fx
 {
     public static partial class CombatFx
     {
-        /// <summary>
-        /// v0.35.5: deep-awakening seal - a single hexagon glyph, no white bars, no spark spam.
-        /// One-shot, follows the actor for a short fade, size is body-scaled.
-        /// </summary>
-        public static void HexSeal(Vector2 pPos, Color pColor, int pTier, float pScaleMul = 1f)
-        {
-            // 六芒封印图元已随旧线描图元移除
-        }
-
         public static void SpaceTear(Vector2 pPos, Color pColor, int pTier)
         {
             try

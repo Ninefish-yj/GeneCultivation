@@ -1,6 +1,6 @@
 // ============================================================
-// 文件: AbilityCodexPanel.Part4.cs
-// 职责: AbilityCodexPanel 机械拆分第 4 部分（v0.48.0）
+// 文件: AbilityCodexPanel.DivineTab.cs
+// 职责: 神力页、阶位分布统计与面板构造函数
 // ============================================================
 
 using System;
@@ -265,7 +265,6 @@ namespace Code.UI
 	public AbilityCodexPanel()
 	{
 		_visible = false;
-		_wasVisible = false;
 		float w0 = Mathf.Min(DEFAULT_W, Screen.width - 40f);
 		float h0 = Mathf.Min(DEFAULT_H, Screen.height - 40f);
 		_windowRect = new Rect(20f, 20f, Mathf.Max(MIN_WINDOW_W, w0), Mathf.Max(MIN_WINDOW_H, h0));

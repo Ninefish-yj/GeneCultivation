@@ -1,6 +1,6 @@
 // ============================================================
-// 文件: AbilityCodexPanel.Part1.cs
-// 职责: AbilityCodexPanel 机械拆分第 1 部分（v0.48.0）
+// 文件: AbilityCodexPanel.Frame.cs
+// 职责: 窗口框架——OnGUI 生命周期、缩放拖拽、页签栏与页面分发
 // ============================================================
 
 using System;
@@ -32,18 +32,6 @@ namespace Code.UI
 	private void OnGUICore()
 	{
             Code.UI.DSUIScroll.CloseAll();   // v0.26.115：清掉上一帧异常残留的滚动裁剪
-		if (_visible != _wasVisible)
-		{
-			if (_visible)
-			{
-				MouseOverlayBlocker.RequestBlock();
-			}
-			else
-			{
-				MouseOverlayBlocker.ReleaseBlock();
-			}
-			_wasVisible = _visible;
-		}
 		// 如果维度空间窗口可见，跳过超能图鉴面板的绘制，避免上下两层重叠
 		if (Code.UI.DimensionRealmWindow.IsVisible())
 		{
@@ -54,9 +42,6 @@ namespace Code.UI
 
 		if (_visible)
 		{
-			Event current = Event.current;
-			bool flag = current != null && (_windowRect).Contains(current.mousePosition);
-			MouseOverlayBlocker.UpdateBlockArea(_windowRect, flag); // 仅鼠标在窗口内时阻挡 UGUI（离开窗口立即放行地图操作）
 			// === 图谱式自绘窗口（布局仍为流式）===
 			// v0.26.41：标题栏高度按标题实际换行高度给（大字不再被 30px 裁掉）
 			GUIStyle titleStyle = DSGUIStylePool.Label(16, FontStyle.Bold);
@@ -65,6 +50,7 @@ namespace Code.UI
 			_titleBarH = titleBarH;
 			Rect titleRect = new Rect(_windowRect.x, _windowRect.y, _windowRect.width, titleBarH);
 			Rect closeRect = new Rect(_windowRect.xMax - Mathf.Max(44f, titleBarH + 14f), _windowRect.y + 1f, Mathf.Max(40f, titleBarH - 4f), titleBarH - 2f);
+			Event current = Event.current;
 			// 拖动：MouseDrag/MouseUp 在绘制前处理（不影响控件）
 			if (current != null && current.type == EventType.MouseDrag && _isDragging)
 			{

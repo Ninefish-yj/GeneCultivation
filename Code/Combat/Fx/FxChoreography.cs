@@ -19,7 +19,6 @@ namespace Code.Combat.Fx
         public bool Flash;       // 白闪 + 集中线
         public bool Beam;        // 竖向光束
         public bool Shatter;     // 碎裂图元
-        public bool Halftone;    // 网点底纹
         public bool Emphasis;    // 强调记号
         public bool Shards;      // 碎片风暴
         public bool Sigil;       // 地面血脉纹路
@@ -45,21 +44,21 @@ namespace Code.Combat.Fx
             // 5
             new TierProfile { Scale = 1.00f, Count = 5, Layers = 2, Sigil = true, Emphasis = true },
             // 6
-            new TierProfile { Scale = 1.04f, Count = 6, Layers = 2, Sigil = true, Halftone = true },
+            new TierProfile { Scale = 1.04f, Count = 6, Layers = 2, Sigil = true },
             // 7
-            new TierProfile { Scale = 1.08f, Count = 7, Layers = 2, Sigil = true, Halftone = true, Emphasis = true },
+            new TierProfile { Scale = 1.08f, Count = 7, Layers = 2, Sigil = true, Emphasis = true },
             // 8  蜕变
-            new TierProfile { Scale = 1.12f, Count = 8, Layers = 2, Sigil = true, Halftone = true, Shatter = true },
+            new TierProfile { Scale = 1.12f, Count = 8, Layers = 2, Sigil = true, Shatter = true },
             // 9
-            new TierProfile { Scale = 1.16f, Count = 9, Layers = 3, Sigil = true, Halftone = true, Shatter = true, Emphasis = true },
+            new TierProfile { Scale = 1.16f, Count = 9, Layers = 3, Sigil = true, Shatter = true, Emphasis = true },
             // 10
-            new TierProfile { Scale = 1.20f, Count = 10, Layers = 3, Sigil = true, Halftone = true, Shatter = true, Flash = true },
+            new TierProfile { Scale = 1.20f, Count = 10, Layers = 3, Sigil = true, Shatter = true, Flash = true },
             // 11 升华
-            new TierProfile { Scale = 1.24f, Count = 11, Layers = 3, Sigil = true, Halftone = true, Shatter = true, Flash = true, Beam = true },
+            new TierProfile { Scale = 1.24f, Count = 11, Layers = 3, Sigil = true, Shatter = true, Flash = true, Beam = true },
             // 12
-            new TierProfile { Scale = 1.30f, Count = 12, Layers = 3, Sigil = true, Halftone = true, Shatter = true, Flash = true, Beam = true, Shards = true },
+            new TierProfile { Scale = 1.30f, Count = 12, Layers = 3, Sigil = true, Shatter = true, Flash = true, Beam = true, Shards = true },
             // 13  超神：全套
-            new TierProfile { Scale = 1.38f, Count = 14, Layers = 3, Sigil = true, Halftone = true, Shatter = true, Flash = true, Beam = true, Shards = true, Emphasis = true },
+            new TierProfile { Scale = 1.38f, Count = 14, Layers = 3, Sigil = true, Shatter = true, Flash = true, Beam = true, Shards = true, Emphasis = true },
         };
 
         public static void Play(FxForm pForm, Vector2 pPos, Color pColor, int pTier, string pElement = null)
@@ -134,8 +133,6 @@ namespace Code.Combat.Fx
 
         private static void Accents(Vector2 pos, Color c)
         {
-            // 漫画强调图元已随旧线描图元移除
-            if (_p.Halftone) CombatFx.Halftone(pos, c, S(1.2f));
             if (_p.Shatter) CombatFx.Shatter(pos, c, _tier, _el, S(1.8f));   // v0.28.67：原素碎裂
             if (_p.Flash) { FxComposition.Cast(pos, c, _tier, _el, true); }   // v0.37.2: 意象组合，不再是白闪/放射线
             if (_p.Shards) CombatFxDirector.Schedule(0.1f, () => ShardStormFx.Play(pos, c, _tier));
@@ -199,7 +196,6 @@ namespace Code.Combat.Fx
         // ---------- 领域 ----------
         private static void DoDomain(Vector2 pos, Color c)
         {
-            if (_p.Halftone) CombatFx.Halftone(pos, c, S(1.1f + _tier * 0.06f));
             Rings(pos, c, 0.25f, 1.3f + _tier * 0.07f);
             int motes = 3 + _p.Count;
             for (int i = 0; i < motes; i++)

@@ -27,10 +27,8 @@ namespace Code.Combat.Fx
                         PlayProjectile(pCaster, pPos, art, tint, size, pEntry);
                         break;
                     case AbilityFxPattern.Beam:
-                        PlayBeam(pCaster, pPos, art, tint, size, pEntry);
-                        break;
                     case AbilityFxPattern.Chain:
-                        PlayChain(pCaster, pPos, art, tint, size, pEntry);
+                        SpawnBurst(pPos, art, tint, size, pEntry);
                         break;
                     case AbilityFxPattern.Field:
                         PlayField(pPos, art, sub, tint, size, pEntry);
@@ -46,7 +44,7 @@ namespace Code.Combat.Fx
                         PlayBuff(pCaster, art, sub, tint, size, pEntry);
                         break;
                     case AbilityFxPattern.Slash:
-                        SpawnSlash(pCaster, pPos, art, tint, size, pEntry);
+                        SpawnBurst(pPos, art, tint, size * 0.7f, pEntry);
                         break;
                     case AbilityFxPattern.Wave:
                         SpawnWave(pPos, art, tint, size, pEntry);
@@ -65,18 +63,15 @@ namespace Code.Combat.Fx
 
         private const float Px = 1f / 128f;
 
-        private static void PlayBurst(Vector2 pPos, Sprite pArt, Color pTint, float pSize, AbilityCodexEntry pEntry)
-        {
-            CombatFxParticle p = CombatFxCore.Spawn(pArt, pPos, Px, 0.45f, FxLayer.Top, 30);
-            if (p == null) return;
-            p.Sized(pSize * 0.18f, pSize * 0.55f)
-                .Color(new Color(pTint.r, pTint.g, pTint.b, 0.95f), new Color(pTint.r, pTint.g, pTint.b, 0f));
-            p.Spin = (pEntry.Id.GetHashCode() & 1) == 0 ? 90f : -90f;
-        }
-
         private static void SpawnBurst(Vector2 pPos, Sprite pArt, Color pTint, float pSize, AbilityCodexEntry pEntry)
         {
-            PlayBurst(pPos, pArt, pTint, pSize, pEntry);
+            CombatFxParticle p = CombatFxCore.Spawn(pArt, pPos, Px, 0.45f, FxLayer.Top, 30);
+            if (p != null)
+            {
+                p.Sized(pSize * 0.18f, pSize * 0.55f)
+                    .Color(new Color(pTint.r, pTint.g, pTint.b, 0.95f), new Color(pTint.r, pTint.g, pTint.b, 0f));
+                p.Spin = (pEntry.Id.GetHashCode() & 1) == 0 ? 90f : -90f;
+            }
             CombatFxParticle ring = CombatFxCore.Spawn(CombatFxArt.Rings[0], pPos, 0.09f, 0.38f, FxLayer.Ground, 20);
             if (ring != null)
             {
@@ -98,16 +93,6 @@ namespace Code.Combat.Fx
                 p.FaceVel = true;
                 p.Rot = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
             }
-            SpawnBurst(pPos, pArt, pTint, pSize, pEntry);
-        }
-
-        private static void PlayBeam(Actor pCaster, Vector2 pPos, Sprite pArt, Color pTint, float pSize, AbilityCodexEntry pEntry)
-        {
-            SpawnBurst(pPos, pArt, pTint, pSize, pEntry);
-        }
-
-        private static void PlayChain(Actor pCaster, Vector2 pPos, Sprite pArt, Color pTint, float pSize, AbilityCodexEntry pEntry)
-        {
             SpawnBurst(pPos, pArt, pTint, pSize, pEntry);
         }
 
@@ -156,11 +141,6 @@ namespace Code.Combat.Fx
                 p.Spin = 40f;
             }
             SpawnRisingSparks(pCaster, pSub, pTint, pSize);
-        }
-
-        private static void SpawnSlash(Actor pCaster, Vector2 pPos, Sprite pArt, Color pTint, float pSize, AbilityCodexEntry pEntry)
-        {
-            SpawnBurst(pPos, pArt, pTint, pSize * 0.7f, pEntry);
         }
 
         private static void SpawnWave(Vector2 pPos, Sprite pArt, Color pTint, float pSize, AbilityCodexEntry pEntry)

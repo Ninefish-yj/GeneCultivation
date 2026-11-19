@@ -495,9 +495,6 @@ namespace Code.Realm.Genome
                         __instance.selection_gene_asset.transform.position = btn.transform.position;
                 }
 
-                // v0.45.53：选中基因详情面板（KeyValueFieldStats 风格，替代文字重叠的旧样式）
-                Code.UI.GeneDetailPanel.Tick(__instance);
-
                 return false;
             }
             catch (Exception e)

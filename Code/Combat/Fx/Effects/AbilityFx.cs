@@ -9,9 +9,6 @@ namespace Code.Combat.Fx
 {
     public static class AbilityFx
     {
-        /// <summary>特效总开关（默认开；卡顿时可关）</summary>
-        public static bool Enabled = true;
-
         /// <summary>单位体型缩放系数（ActorSize 0-17 / 13，Human=1.0，下限 0.3 防虫级过小）</summary>
         internal static float UnitScale(Actor a)
         {

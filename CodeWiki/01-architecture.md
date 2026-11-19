@@ -104,8 +104,7 @@ flowchart TB
 | 2.1 | Harmony PatchAll | `new Harmony("GeneCultivation").PatchAll()` |
 | 2.1.1 | 显式挂单位窗页签补丁 | `UnitWindow.OnEnable/showInfo/showStatsRows/OnDisable` 四个 Postfix |
 | 2.1.2 | 显式挂基因编辑器渲染补丁 | `GeneEditor.loadGeneButtons/loadChromosomes/showGenes/...` 等 10 个前缀 |
-| 2.2 | 鼠标事件拦截 | `MouseOverlayBlocker.EnsureInitialized()` |
-| 2.2.1 | 常驻 UI 驱动 | `UiOverlayDriver`（战斗伤害飘字） |
+| 2.2 | 常驻 UI 驱动 | `UiOverlayDriver`（战斗伤害飘字） |
 | 2.3 | 输入拦截补丁 | `InputBlocker.Patch()` |
 | 3 | 调试面板（F3） | `DebugPanel` |
 | 4 | 登神道藏主面板（Shift+L） | `AbilityCodexPanel` |

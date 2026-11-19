@@ -184,7 +184,6 @@
 | `UnitWindowPowerRow` | [UnitWindowPowerRow.cs](../Code/UI/UnitWindowPowerRow.cs) | 战力行 |
 | `UnitOwnStatsRows.AddRow/ClearOwnRows` | `Code/UI/UnitOwnStatsRows.cs` | 自建行 |
 | `InputBlocker.ReportWindowRect` | [InputBlocker.cs](../Code/UI/InputBlocker.cs) | 输入拦截 |
-| `MouseOverlayBlocker.RequestBlock/ReleaseBlock` | `Code/UI/MouseOverlayBlocker.cs` | 鼠标拦截 |
 | `DSUITheme` / `DSGUISkinHelper` | `Code/UI/DSUITheme.cs` | 主题/样式缓存 |
 | `UILocalization.Get/Format` | [UILocalization.cs](../Code/UI/UILocalization.cs) | 本地化 |
 | `GeneIconCache` | [GeneIconCache.cs](../Code/UI/GeneIconCache.cs) | 图标缓存 |

@@ -68,8 +68,6 @@ namespace Code.UI
 		{
 			if (Instance == null) return;
 			Instance._visible = !Instance._visible;
-			if (Instance._visible) MouseOverlayBlocker.RequestBlock();
-			else MouseOverlayBlocker.ReleaseBlock();
 		}
 
 		private void Update()
@@ -176,7 +174,6 @@ namespace Code.UI
 			if (GUI.Button(closeRect, "×", DSGUIStylePool.Button(18, FontStyle.Bold)))
 			{
 				_visible = false;
-				MouseOverlayBlocker.ReleaseBlock();
 				Event.current.Use();
 			}
 			GUI.color = Color.white;

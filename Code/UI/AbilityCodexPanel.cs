@@ -27,8 +27,6 @@ public partial class AbilityCodexPanel : MonoBehaviour
 
 	private bool _visible;
 
-	private bool _wasVisible;
-
 	private Rect _windowRect;
 
 	private bool _isResizing;

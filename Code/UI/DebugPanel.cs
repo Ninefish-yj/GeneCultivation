@@ -16,7 +16,6 @@ namespace Code.UI
         private enum Tab { SystemStatus, DebugTools, ActorDebug, GlobalData }
 
         private bool _visible = false;
-                private bool _wasVisible = false;
         private Rect _windowRect = new Rect(20, 20, 520f, 500f);
         private Tab _currentTab = Tab.SystemStatus;
 
@@ -67,16 +66,6 @@ namespace Code.UI
         private void OnGUICore()
         {
             Code.UI.DSUIScroll.CloseAll();   // v0.26.115：清掉上一帧异常残留的滚动裁剪
-            // 只在可见状态变化时调用RequestBlock/ReleaseBlock，避免计数混乱
-            if (_visible != _wasVisible)
-            {
-                if (_visible)
-                    MouseOverlayBlocker.RequestBlock();
-                else
-                    MouseOverlayBlocker.ReleaseBlock();
-                _wasVisible = _visible;
-            }
-
             // v0.25.22：P3 渲染诊断小字。
             // v0.25.80：改为**只在「详细日志」开启时显示**（默认关 → 屏幕左上角不再常驻）；
             // 排查 UGUI 布局/闪退时在 NML 设置里打开 EnableVerboseLog 即可复现。
@@ -105,10 +94,8 @@ namespace Code.UI
             Event e = Event.current;
             bool mouseOverPanel = (e != null && _windowRect.Contains(e.mousePosition));
 
-            // 使用MouseOverlayBlocker拦截鼠标事件
-            MouseOverlayBlocker.UpdateBlockArea(_windowRect, mouseOverPanel);
+            // 用e.Use()拦截窗口内的鼠标事件
 
-            // 同时也用e.Use()作为双重保险
             if (e != null && mouseOverPanel)
             {
                 if (e.type == EventType.MouseDown ||

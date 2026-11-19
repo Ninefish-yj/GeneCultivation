@@ -92,10 +92,8 @@ namespace Code.UI
 
         public static void Show(Actor actor)
         {
-            bool wasVisible = Instance._visible;
             Instance._selectedActor = actor;
             Instance._visible = true;
-            if (!wasVisible) MouseOverlayBlocker.RequestBlock();
             Instance._leftScrollPosition = Vector2.zero;
             Instance._rightScrollPosition = Vector2.zero;
             Instance.InitTextures();
@@ -104,7 +102,6 @@ namespace Code.UI
 
         public static void Hide()
         {
-            if (Instance._visible) MouseOverlayBlocker.ReleaseBlock();
             Instance._visible = false;
         }
 

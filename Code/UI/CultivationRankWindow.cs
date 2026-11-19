@@ -53,13 +53,11 @@ namespace Code.UI
         public static void Show()
         {
             Instance._visible = true;
-            MouseOverlayBlocker.RequestBlock();
         }
 
         public static void Hide()
         {
             Instance._visible = false;
-            MouseOverlayBlocker.ReleaseBlock();
         }
 
         public void OnGUI()
@@ -76,13 +74,10 @@ namespace Code.UI
 
             Code.UI.DSUIScroll.CloseAll();
 
-            Event current = Event.current;
-            bool hovered = current != null && _windowRect.Contains(current.mousePosition);
-            MouseOverlayBlocker.UpdateBlockArea(_windowRect, hovered);
-
             _windowRect.width = Mathf.Min(Mathf.Max(_windowRect.width, MIN_WINDOW_W), Screen.width - 40f);
             _windowRect.height = Mathf.Min(Mathf.Max(_windowRect.height, MIN_WINDOW_H), Screen.height - 40f);
 
+            Event current = Event.current;
             // 标题栏
             GUIStyle titleStyle = DSGUIStylePool.Label(15, FontStyle.Bold);
             string title = UILocalization.Get("rank_window_title");
@@ -147,7 +142,6 @@ namespace Code.UI
             if (GUI.Button(closeRect, "×", DSGUIStylePool.Button(18, FontStyle.Bold)))
             {
                 _visible = false;
-                MouseOverlayBlocker.ReleaseBlock();
                 Event.current.Use();
             }
             GUI.color = Color.white;

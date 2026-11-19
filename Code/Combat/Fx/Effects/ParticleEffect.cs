@@ -1,7 +1,7 @@
 // ============================================================
 // 文件: Effects/ParticleEffect.cs
 // 归属: CombatFx（元素/形态演出门面，partial）
-// 职责: 碎裂、聚焦、冲击波与网点。
+// 职责: 碎裂、聚焦与冲击波。
 // ============================================================
 using UnityEngine;
 
@@ -43,12 +43,6 @@ namespace Code.Combat.Fx
                     new Color(pColor.r, pColor.g, pColor.b, 0.55f), s0 * 0.22f, s0);
             }
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-        }
-
-        public static void Halftone(Vector2 pPos, Color pColor, float pRadius)
-        {
-            // v0.30.7：网点底纹已停用——大面积圆点非常抢眼、把画面糊成灰底，用户明确不要
-            return;
         }
     }
 }
