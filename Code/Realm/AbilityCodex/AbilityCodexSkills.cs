@@ -17,12 +17,15 @@ namespace Code.Realm.AbilityCodex
         public readonly int Offset;         // 相对基础超能的进化偏移（0~2）
         public readonly int TargetTier;     // 该段对应的超能阶（1~6）
         public readonly string TierName;    // F~S 级
-        public readonly string RealmGate;   // 境界门槛
-        public readonly string YearsGate;   // 觉醒年数门槛
+        public readonly string RealmGate;   // 境界门槛（显示文本）
+        public readonly string YearsGate;   // 觉醒年数门槛（显示文本）
+        public readonly int RealmMin;       // 境界门槛（数值）
+        public readonly int YearsMin;       // 觉醒年数门槛（数值）
         public readonly bool Capped;        // 是否为该超能的封顶段
 
         public CodexSkillStage(int pOrder, string pName, string pDesc, int pOffset, int pTargetTier,
-            string pTierName, string pRealmGate, string pYearsGate, bool pCapped)
+            string pTierName, string pRealmGate, string pYearsGate,
+            int pRealmMin, int pYearsMin, bool pCapped)
         {
             Order = pOrder;
             Name = pName;
@@ -32,6 +35,8 @@ namespace Code.Realm.AbilityCodex
             TierName = pTierName;
             RealmGate = pRealmGate;
             YearsGate = pYearsGate;
+            RealmMin = pRealmMin;
+            YearsMin = pYearsMin;
             Capped = pCapped;
         }
     }

@@ -24,11 +24,31 @@ namespace Code.Realm.AbilityCodex
             return string.IsNullOrEmpty(id) ? null : AbilityCodexSkills.Of(id);
         }
 
-        /// <summary>当前段位 1~3。</summary>
+        /// <summary>当前段位 1~3：进化次数与设计门槛（境界/觉醒年数）同时满足才进阶。</summary>
         public static int StageOf(Actor pActor)
         {
-            int stage = 1 + AbilityCodexIdentity.GetEvolveCount(pActor);
-            return stage < 1 ? 1 : (stage > 3 ? 3 : stage);
+            int max = 1 + AbilityCodexIdentity.GetEvolveCount(pActor);
+            if (max > 3) max = 3;
+            if (max < 1) max = 1;
+
+            CodexSkillSet set = SetOf(pActor);
+            if (set == null) return max;
+
+            int tier = Code.Data.CultivationData.GetRealmTier(pActor);
+            int years = YearsSinceAwaken(pActor);
+            for (int order = max; order > 1; order--)
+            {
+                CodexSkillStage stage = set.StageAt(order);
+                if (tier >= stage.RealmMin && (years < 0 || years >= stage.YearsMin)) return order;
+            }
+            return 1;
+        }
+
+        /// <summary>觉醒至今的年份；世界未就绪返回 -1（视为不限制年限）。</summary>
+        private static int YearsSinceAwaken(Actor pActor)
+        {
+            if (World.world == null || World.world.map_stats == null) return -1;
+            return World.world.map_stats.year - AbilityCodexIdentity.GetAwakenYear(pActor);
         }
 
         /// <summary>当前段形态；无数据返回 null。</summary>

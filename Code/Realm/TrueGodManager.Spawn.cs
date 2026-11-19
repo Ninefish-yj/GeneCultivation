@@ -190,7 +190,7 @@ namespace Code.Realm
 						if (!string.IsNullOrEmpty(abilityId) && Code.Realm.AbilityCodex.AbilityCodexDb.Get(abilityId) != null)
 						{
 							Code.Realm.AbilityCodex.AbilityCodexIdentity.Set(god, abilityId);
-							foreach (string k in new[] { Code.Realm.AbilityCodex.AbilityCodexIdentity.KeyOrigin, Code.Realm.AbilityCodex.AbilityCodexIdentity.KeyEvolveCount, Code.Realm.AbilityCodex.AbilityCodexIdentity.KeyAwakenYear })
+							foreach (string k in new[] { Code.Realm.AbilityCodex.AbilityCodexIdentity.KeyBase, Code.Realm.AbilityCodex.AbilityCodexIdentity.KeyOrigin, Code.Realm.AbilityCodex.AbilityCodexIdentity.KeyEvolveCount, Code.Realm.AbilityCodex.AbilityCodexIdentity.KeyAwakenYear })
 							{
 								string v = null;
 								if (godData.ActorSnapshot.custom_data_string.TryGetValue(k, out v) && !string.IsNullOrEmpty(v))

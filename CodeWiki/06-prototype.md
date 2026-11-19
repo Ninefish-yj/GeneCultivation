@@ -92,10 +92,10 @@ flowchart TD
 
 文件：[AbilityCodexStages.cs](../Code/Realm/AbilityCodex/AbilityCodexStages.cs)
 
-- 觉醒时 `AbilityCodexIdentity.Set` 同步写入 `ds_codex_base`，锚定初始超能；旧存档在首次进化前由 `EnsureBase` 补写；
-- 段位 = `clamp(1 + ds_codex_evolve_count, 1, 3)`，不新增存档字段；
+- 觉醒时 `AbilityCodexIdentity.Set` 同步写入 `ds_codex_base`，锚定初始超能；旧存档在首次进化前由 `EnsureBase` 补写，真神快照恢复同时带回该键；
+- 段位上限 = `clamp(1 + ds_codex_evolve_count, 1, 3)`，再逐段校验设计门槛 `RealmMin` / `YearsMin`（境界未达标或觉醒年数不足则退回上一段）；
 - API：`BaseId` / `SetOf` / `StageOf` / `Current` / `NameOf(actor[, order])`；
-- 单位窗口「超能」行已改为显示当前段名，未进化时即觉醒名，进化后自动切换二段/三段名。
+- 单位窗口「超能」行已改为显示当前段名，未进化时即觉醒名，进化后自动切换二段/三段名；进化日志同步输出段位与新名。
 
 ## 7. 召唤
 
