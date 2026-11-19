@@ -20,7 +20,6 @@ public partial class AbilityCodexPanel : MonoBehaviour
 	{
 		RealmCodex,
 		Abilities,
-		AbilityTree,
 		Stats,
 		Sect,
 		Disaster,
@@ -85,18 +84,17 @@ public partial class AbilityCodexPanel : MonoBehaviour
 
 	private Vector2 _dragStartWindowPos;
 
-	private static readonly string[] TabNames = new string[7]
+	private static readonly string[] TabNames = new string[6]
 	{
 		UILocalization.Get("tab_realm_codex"),
 		UILocalization.Get("tab_abilities"),
-		UILocalization.Get("tab_ability_tree"),
 		UILocalization.Get("tab_stats"),
 		UILocalization.Get("tab_sect"),
 		UILocalization.Get("tab_disaster"),
 		UILocalization.Get("tab_dimension")
 	};
 
-	private static readonly string[] TabKeys = new string[7] { "tab_realm_codex", "tab_abilities", "tab_ability_tree", "tab_stats", "tab_sect", "tab_disaster", "tab_dimension" };
+	private static readonly string[] TabKeys = new string[6] { "tab_realm_codex", "tab_abilities", "tab_stats", "tab_sect", "tab_disaster", "tab_dimension" };
 
 	// v0.26.28：页签可按模组设置隐藏（异能组织关闭 → 隐藏「宗门」页签）
 	private static bool IsTabVisible(Tab tab)

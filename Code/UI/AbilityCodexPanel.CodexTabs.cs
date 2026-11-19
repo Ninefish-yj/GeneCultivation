@@ -73,9 +73,6 @@ namespace Code.UI
 		case Tab.Abilities:
 			DrawAbilityFilterPanel();
 			break;
-		case Tab.AbilityTree:
-			DrawAbilityTreeInfoPanel();
-			break;
 		case Tab.Sect:
 			if (!IsTabVisible(Tab.Sect)) break;   // v0.26.28：组织系统关闭时不绘制左栏
 			DSGUIHelper.ColoredLabel(UILocalization.CurrentLanguage == "en" ? "Factions and camps across the map" : UILocalization.Get("codex_factions"), DSUITheme.BodyText, _currentFontSize - 1, (FontStyle)0);

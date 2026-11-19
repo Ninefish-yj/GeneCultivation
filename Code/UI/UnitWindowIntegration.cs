@@ -426,5 +426,104 @@ namespace Code.UI
             }
         }
     }
+
+    /// <summary>
+    /// 在单位窗口添加「超能树」图标按钮（独立全屏窗口 AbilityTreeWindow 的入口）
+    /// </summary>
+    [HarmonyPatch(typeof(UnitWindow), "OnEnable")]
+    public static class UnitWindowTreeButtonPatch
+    {
+        private static GameObject _treeButton;
+
+        [HarmonyPrefix]
+        public static void Prefix(UnitWindow __instance)
+        {
+            try
+            {
+                if (UnitWindowIntegration.GetUnitActor(__instance) == null) return;
+                if (_treeButton == null) CreateTreeButton(__instance);
+                UpdateButtonVisibility(__instance);
+            }
+            catch (Exception e)
+            {
+                DSDebug.Verbose("[GeneCultivation] 超能树按钮 Patch 异常: " + e.Message);
+            }
+        }
+
+        private static void CreateTreeButton(UnitWindow window)
+        {
+            try
+            {
+                Transform background = window.transform.Find("Background");
+                if (background == null) return;
+
+                const float buttonX = 156f;
+                const float buttonY = 44f;
+                const float buttonSize = 32f;
+
+                Sprite iconSprite = null;
+                try { iconSprite = SpriteTextureLoader.getSprite("ui/Icons/skills/iconSkillDodge"); } catch { }
+                if (iconSprite == null)
+                {
+                    try { iconSprite = SpriteTextureLoader.getSprite("ui/iconBook"); } catch { }
+                }
+
+                var buttonObj = new GameObject("AbilityTreeButton",
+                    typeof(RectTransform), typeof(Image), typeof(Button));
+                buttonObj.transform.SetParent(background, false);
+                var rectTransform = buttonObj.GetComponent<RectTransform>();
+                rectTransform.anchoredPosition = new Vector2(buttonX, -buttonY);
+                rectTransform.sizeDelta = new Vector2(buttonSize, buttonSize);
+                rectTransform.localScale = Vector3.one;
+
+                var image = buttonObj.GetComponent<Image>();
+                if (iconSprite != null) image.sprite = iconSprite;
+                else image.color = new Color(0.5f, 0.5f, 0.5f, 0.8f);
+
+                var button = buttonObj.GetComponent<Button>();
+                button.onClick.AddListener(() =>
+                {
+                    var unitActor = UnitWindowIntegration.GetUnitActor(window);
+                    if (unitActor != null && unitActor.isAlive())
+                    {
+                        AbilityTreeWindow.Show(unitActor);
+                    }
+                });
+
+                try
+                {
+                    var tipButton = buttonObj.AddComponent<TipButton>();
+                    if (tipButton != null)
+                    {
+                        tipButton.textOnClick = UILocalization.CurrentLanguage == "en"
+                            ? "Ability Tree" : UILocalization.Get("unit_prototype");
+                    }
+                }
+                catch (Exception e) { DSDebug.Verbose("[GeneCultivation] 超能树按钮 TipButton 失败: " + e.Message); }
+
+                _treeButton = buttonObj;
+                DSDebug.Verbose("[GeneCultivation] 单位窗口超能树按钮已创建");
+            }
+            catch (Exception e)
+            {
+                DSDebug.Verbose("[GeneCultivation] 创建超能树按钮失败: " + e.Message);
+            }
+        }
+
+        private static void UpdateButtonVisibility(UnitWindow window)
+        {
+            try
+            {
+                bool shouldShow = false;
+                var actor = UnitWindowIntegration.GetUnitActor(window);
+                if (actor != null && actor.isAlive()) shouldShow = true;
+                if (_treeButton != null) _treeButton.SetActive(shouldShow);
+            }
+            catch (Exception e)
+            {
+                DSDebug.Verbose("[GeneCultivation] 超能树按钮可见性失败: " + e.Message);
+            }
+        }
+    }
 }
 
