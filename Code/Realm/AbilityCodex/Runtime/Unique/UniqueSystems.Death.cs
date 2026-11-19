@@ -30,7 +30,6 @@ namespace Code.Realm.AbilityCodex
             AbilitySystemRegistry.Override("sprite_282", pEntry => new S282System(pEntry));
             AbilitySystemRegistry.Override("sprite_283", pEntry => new S283System(pEntry));
             AbilitySystemRegistry.Override("sprite_284", pEntry => new S284System(pEntry));
-            AbilitySystemRegistry.Override("sprite_285", pEntry => new S285System(pEntry));
             AbilitySystemRegistry.Override("sprite_286", pEntry => new S286System(pEntry));
             AbilitySystemRegistry.Override("sprite_287", pEntry => new S287System(pEntry));
             AbilitySystemRegistry.Override("sprite_288", pEntry => new S288System(pEntry));
@@ -292,23 +291,6 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>285 亡者军团：按 field 形态承载持续机制。</summary>
-    internal sealed class S285System : AbilitySystem
-    {
-        internal S285System(AbilityCodexEntry pEntry) : base(pEntry) { }
-
-        internal override void OnCast(AbilityCastContext pCtx)
-        {
-            base.OnCast(pCtx);
-            AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), 3f, 1f);
-        }
-
-        internal override void OnTick(AbilityCastContext pCtx, float pDt)
-        {
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 0.9f);
-        }
-    }
 
     /// <summary>286 灵魂收割：按 wave 形态承载即时机制。</summary>
     internal sealed class S286System : AbilitySystem

@@ -41,6 +41,14 @@ namespace Code.Realm.AbilityCodex
             AbilitySystemRegistry.Override("sprite_205", pEntry => new TimeStopSystem(pEntry));
             AbilitySystemRegistry.Override("sprite_269", pEntry => new SoulDrainSystem(pEntry));
             AbilitySystemRegistry.Override("sprite_319", pEntry => new DeathWardSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_013", pEntry => new LavaFieldSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_044", pEntry => new SwarmSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_091", pEntry => new EarthSplitSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_176", pEntry => new ProjectionSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_248", pEntry => new GroupHealSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_285", pEntry => new UndeadLegionSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_336", pEntry => new EmpSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_394", pEntry => new CausalitySystem(pEntry));
 
             // 其余条目按系列生成，保证 396 条全部拥有独立子系统实例。
             UniqueSystemsElement.Register();
@@ -528,6 +536,157 @@ namespace Code.Realm.AbilityCodex
                 pCtx.Caster.getMaxHealth() * Mathf.Max(0.15f, missing * 0.5f));
             AbilityKit.SelfStatus(pCtx.Caster, "shield", 6f);
             AbilityKit.SelfStatus(pCtx.Caster, "dodge", 1.5f);
+        }
+    }
+
+    /// <summary>013 熔岩：留下熔岩领域，持续灼烧并追加伤害。</summary>
+    internal sealed class LavaFieldSystem : AbilitySystem
+    {
+        internal LavaFieldSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 7f), 5f, 1f);
+        }
+
+        internal override void OnTick(AbilityCastContext pCtx, float pDt)
+        {
+            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 7f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "burning", 1.2f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.06f);
+        }
+    }
+
+    /// <summary>044 蜂群：蜂群盘踞不去，持续施毒并蜇咬。</summary>
+    internal sealed class SwarmSystem : AbilitySystem
+    {
+        internal SwarmSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 7f), 4f, 1f);
+        }
+
+        internal override void OnTick(AbilityCastContext pCtx, float pDt)
+        {
+            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 7f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "poisoned", 1.2f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.05f);
+        }
+    }
+
+    /// <summary>091 裂地击：大地裂开，近处重击震慑、外围震荡拖慢。</summary>
+    internal sealed class EarthSplitSystem : AbilitySystem
+    {
+        internal EarthSplitSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.2f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.8f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius * 1.4f, "slowness", 2.5f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius * 1.4f,
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.08f);
+        }
+    }
+
+    /// <summary>176 投影：投出替身吸引攻击，自身借机闪避。</summary>
+    internal sealed class ProjectionSystem : AbilitySystem
+    {
+        internal ProjectionSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            AbilityKit.SelfStatus(pCtx.Caster, "dodge", 3f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center,
+                Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f),
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.1f);
+        }
+    }
+
+    /// <summary>248 群体治愈：展开治愈领域，持续回复友方并附护盾。</summary>
+    internal sealed class GroupHealSystem : AbilitySystem
+    {
+        internal GroupHealSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 4f);
+            AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 7f), 5f, 1f);
+        }
+
+        internal override void OnTick(AbilityCastContext pCtx, float pDt)
+        {
+            AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center,
+                Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 7f),
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.08f);
+        }
+    }
+
+    /// <summary>285 亡者军团：召唤亡者列阵，持续削弱并侵蚀领域内目标。</summary>
+    internal sealed class UndeadLegionSystem : AbilitySystem
+    {
+        internal UndeadLegionSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            AbilityKit.SelfStatus(pCtx.Caster, "rage", 3f);
+            AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 7f), 5f, 1f);
+        }
+
+        internal override void OnTick(AbilityCastContext pCtx, float pDt)
+        {
+            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 7f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 2f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.05f);
+        }
+    }
+
+    /// <summary>336 电磁脉冲：脉冲过载，范围瘫痪并拖慢，自身短暂护体。</summary>
+    internal sealed class EmpSystem : AbilitySystem
+    {
+        internal EmpSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.3f, 1.5f, 8f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 2.2f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 3.5f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2f);
+        }
+    }
+
+    /// <summary>394 因果律：先种因果，业报应验时定身并重创。</summary>
+    internal sealed class CausalitySystem : AbilitySystem
+    {
+        internal CausalitySystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            bool marked = AbilityKit.ConsumeMark(pCtx, pCtx.Target);
+            base.OnCast(pCtx);
+            if (!marked)
+            {
+                AbilityKit.Mark(pCtx, pCtx.Target);
+                return;
+            }
+            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 3.5f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.3f);
+            AbilityKit.SelfStatus(pCtx.Caster, "rage", 2f);
         }
     }
 }

@@ -32,7 +32,6 @@ namespace Code.Realm.AbilityCodex
             AbilitySystemRegistry.Override("sprite_088", pEntry => new S088System(pEntry));
             AbilitySystemRegistry.Override("sprite_089", pEntry => new S089System(pEntry));
             AbilitySystemRegistry.Override("sprite_090", pEntry => new S090System(pEntry));
-            AbilitySystemRegistry.Override("sprite_091", pEntry => new S091System(pEntry));
             AbilitySystemRegistry.Override("sprite_092", pEntry => new S092System(pEntry));
             AbilitySystemRegistry.Override("sprite_093", pEntry => new S093System(pEntry));
             AbilitySystemRegistry.Override("sprite_094", pEntry => new S094System(pEntry));
@@ -297,18 +296,6 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>091 裂地击：按 slash 形态承载即时机制。</summary>
-    internal sealed class S091System : AbilitySystem
-    {
-        internal S091System(AbilityCodexEntry pEntry) : base(pEntry) { }
-
-        internal override void OnCast(AbilityCastContext pCtx)
-        {
-            base.OnCast(pCtx);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f) * 0.8f, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.15f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f) * 0.8f, "stunned", 2.5f);
-        }
-    }
 
     /// <summary>092 无相：按 buff 形态承载即时机制。</summary>
     internal sealed class S092System : AbilitySystem

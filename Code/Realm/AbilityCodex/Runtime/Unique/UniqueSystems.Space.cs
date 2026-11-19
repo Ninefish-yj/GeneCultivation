@@ -20,7 +20,6 @@ namespace Code.Realm.AbilityCodex
             AbilitySystemRegistry.Override("sprite_172", pEntry => new S172System(pEntry));
             AbilitySystemRegistry.Override("sprite_174", pEntry => new S174System(pEntry));
             AbilitySystemRegistry.Override("sprite_175", pEntry => new S175System(pEntry));
-            AbilitySystemRegistry.Override("sprite_176", pEntry => new S176System(pEntry));
             AbilitySystemRegistry.Override("sprite_177", pEntry => new S177System(pEntry));
             AbilitySystemRegistry.Override("sprite_178", pEntry => new S178System(pEntry));
             AbilitySystemRegistry.Override("sprite_179", pEntry => new S179System(pEntry));
@@ -171,18 +170,6 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>176 投影：按 summon 形态承载即时机制。</summary>
-    internal sealed class S176System : AbilitySystem
-    {
-        internal S176System(AbilityCodexEntry pEntry) : base(pEntry) { }
-
-        internal override void OnCast(AbilityCastContext pCtx)
-        {
-            base.OnCast(pCtx);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), "slowness", 2.5f);
-            AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.12f);
-        }
-    }
 
     /// <summary>177 空间刃：按 slash 形态承载即时机制。</summary>
     internal sealed class S177System : AbilitySystem

@@ -17,7 +17,6 @@ namespace Code.Realm.AbilityCodex
             AbilitySystemRegistry.Override("sprite_333", pEntry => new S333System(pEntry));
             AbilitySystemRegistry.Override("sprite_334", pEntry => new S334System(pEntry));
             AbilitySystemRegistry.Override("sprite_335", pEntry => new S335System(pEntry));
-            AbilitySystemRegistry.Override("sprite_336", pEntry => new S336System(pEntry));
             AbilitySystemRegistry.Override("sprite_337", pEntry => new S337System(pEntry));
             AbilitySystemRegistry.Override("sprite_338", pEntry => new S338System(pEntry));
             AbilitySystemRegistry.Override("sprite_339", pEntry => new S339System(pEntry));
@@ -128,18 +127,6 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>336 电磁脉冲：按 burst 形态承载即时机制。</summary>
-    internal sealed class S336System : AbilitySystem
-    {
-        internal S336System(AbilityCodexEntry pEntry) : base(pEntry) { }
-
-        internal override void OnCast(AbilityCastContext pCtx)
-        {
-            base.OnCast(pCtx);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), "stunned", 2.5f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.06f);
-        }
-    }
 
     /// <summary>337 合金皮肤：按 buff 形态承载即时机制。</summary>
     internal sealed class S337System : AbilitySystem

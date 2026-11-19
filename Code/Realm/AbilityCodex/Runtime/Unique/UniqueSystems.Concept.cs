@@ -42,7 +42,6 @@ namespace Code.Realm.AbilityCodex
             AbilitySystemRegistry.Override("sprite_391", pEntry => new S391System(pEntry));
             AbilitySystemRegistry.Override("sprite_392", pEntry => new S392System(pEntry));
             AbilitySystemRegistry.Override("sprite_393", pEntry => new S393System(pEntry));
-            AbilitySystemRegistry.Override("sprite_394", pEntry => new S394System(pEntry));
             AbilitySystemRegistry.Override("sprite_395", pEntry => new S395System(pEntry));
             AbilitySystemRegistry.Override("sprite_396", pEntry => new S396System(pEntry));
         }
@@ -467,18 +466,6 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>394 因果律：按 attach 形态承载即时机制。</summary>
-    internal sealed class S394System : AbilitySystem
-    {
-        internal S394System(AbilityCodexEntry pEntry) : base(pEntry) { }
-
-        internal override void OnCast(AbilityCastContext pCtx)
-        {
-            base.OnCast(pCtx);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), "stunned", 6f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.06f);
-        }
-    }
 
     /// <summary>395 概念崩坏：按 attach 形态承载即时机制。</summary>
     internal sealed class S395System : AbilitySystem

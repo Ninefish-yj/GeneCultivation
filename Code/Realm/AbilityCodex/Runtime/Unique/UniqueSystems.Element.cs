@@ -21,7 +21,6 @@ namespace Code.Realm.AbilityCodex
             AbilitySystemRegistry.Override("sprite_010", pEntry => new S010System(pEntry));
             AbilitySystemRegistry.Override("sprite_011", pEntry => new S011System(pEntry));
             AbilitySystemRegistry.Override("sprite_012", pEntry => new S012System(pEntry));
-            AbilitySystemRegistry.Override("sprite_013", pEntry => new S013System(pEntry));
             AbilitySystemRegistry.Override("sprite_014", pEntry => new S014System(pEntry));
             AbilitySystemRegistry.Override("sprite_015", pEntry => new S015System(pEntry));
             AbilitySystemRegistry.Override("sprite_016", pEntry => new S016System(pEntry));
@@ -182,24 +181,6 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>013 熔岩：按 field 形态承载持续机制。</summary>
-    internal sealed class S013System : AbilitySystem
-    {
-        internal S013System(AbilityCodexEntry pEntry) : base(pEntry) { }
-
-        internal override void OnCast(AbilityCastContext pCtx)
-        {
-            base.OnCast(pCtx);
-            AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), 3.5f, 1f);
-        }
-
-        internal override void OnTick(AbilityCastContext pCtx, float pDt)
-        {
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "burning", 0.9f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.05f);
-        }
-    }
 
     /// <summary>014 冰凌：按 slash 形态承载即时机制。</summary>
     internal sealed class S014System : AbilitySystem

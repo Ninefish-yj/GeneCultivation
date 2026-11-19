@@ -25,7 +25,6 @@ namespace Code.Realm.AbilityCodex
             AbilitySystemRegistry.Override("sprite_245", pEntry => new S245System(pEntry));
             AbilitySystemRegistry.Override("sprite_246", pEntry => new S246System(pEntry));
             AbilitySystemRegistry.Override("sprite_247", pEntry => new S247System(pEntry));
-            AbilitySystemRegistry.Override("sprite_248", pEntry => new S248System(pEntry));
             AbilitySystemRegistry.Override("sprite_249", pEntry => new S249System(pEntry));
             AbilitySystemRegistry.Override("sprite_250", pEntry => new S250System(pEntry));
             AbilitySystemRegistry.Override("sprite_251", pEntry => new S251System(pEntry));
@@ -235,23 +234,6 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>248 群体治愈：按 field 形态承载持续机制。</summary>
-    internal sealed class S248System : AbilitySystem
-    {
-        internal S248System(AbilityCodexEntry pEntry) : base(pEntry) { }
-
-        internal override void OnCast(AbilityCastContext pCtx)
-        {
-            base.OnCast(pCtx);
-            AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), 4f, 1f);
-        }
-
-        internal override void OnTick(AbilityCastContext pCtx, float pDt)
-        {
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.1f);
-        }
-    }
 
     /// <summary>249 荆棘甲：按 buff 形态承载即时机制。</summary>
     internal sealed class S249System : AbilitySystem

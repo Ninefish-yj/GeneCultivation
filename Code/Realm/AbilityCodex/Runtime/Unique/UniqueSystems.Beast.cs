@@ -20,7 +20,6 @@ namespace Code.Realm.AbilityCodex
             AbilitySystemRegistry.Override("sprite_041", pEntry => new S041System(pEntry));
             AbilitySystemRegistry.Override("sprite_042", pEntry => new S042System(pEntry));
             AbilitySystemRegistry.Override("sprite_043", pEntry => new S043System(pEntry));
-            AbilitySystemRegistry.Override("sprite_044", pEntry => new S044System(pEntry));
             AbilitySystemRegistry.Override("sprite_045", pEntry => new S045System(pEntry));
             AbilitySystemRegistry.Override("sprite_046", pEntry => new S046System(pEntry));
             AbilitySystemRegistry.Override("sprite_047", pEntry => new S047System(pEntry));
@@ -154,18 +153,6 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>044 蜂群：按 summon 形态承载即时机制。</summary>
-    internal sealed class S044System : AbilitySystem
-    {
-        internal S044System(AbilityCodexEntry pEntry) : base(pEntry) { }
-
-        internal override void OnCast(AbilityCastContext pCtx)
-        {
-            base.OnCast(pCtx);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.12f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), "poisoned", 4f);
-        }
-    }
 
     /// <summary>045 鹰击：按 projectile 形态承载即时机制。</summary>
     internal sealed class S045System : AbilitySystem
