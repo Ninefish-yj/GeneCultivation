@@ -25,6 +25,7 @@
 | D 运镜层 | `camera` | 震屏/击停/慢动作/镜头推拉 | 完全对齐 `CombatFxHitStop` 等 |
 | E 三段独立演变 | `stage[].evolve` | 二/三段相对一段的图元/配色/规模升级 | 蓝图（需引擎支持） |
 | F 环境交互 | `env` | 地形破坏/残留痕迹/氛围层 | 完全对齐 `ApplyTerrain`/光环系统 |
+| G AI 演出提示词 | `ai_prompt` | 把 A~F 六类串成可直接喂图/视频模型的中文指令 | 文档层（无需引擎） |
 
 ---
 
@@ -75,8 +76,8 @@
 | 字段 | 取值域 | 规则 |
 |---|---|---|
 | `shake` | `none`/`light`/`medium`/`heavy` | Damage/Blast=medium~heavy；Control/Debuff=light；Heal/Buff=none |
-| `hitstop_s` | 0（无）/0.08/0.10/0.14 | 高 power 或 tier≥9 的 Beam/Strike 触发 |
-| `slowmo` | `none`/0.6x/0.4x | Control/Move 且 tier≥7 时给 0.4x 慢动作 |
+| `hitstop_s` | 0（无）/0.08/0.10/0.14 | 高 power 或超能阶位≥5 的 Beam/Slash 触发，随形态递进 |
+| `slowmo` | `none`/0.6x/0.4x | Control/Move 且超能阶位≥4 触发（注意：超能阶位是 1~6，非角色境界 1~13） |
 | `lens` | `none`/`push_in`/`pull_out`/`orbit` | Summon/Domain=push_in；爆发=pull_out；Field=orbit |
 
 - 受全局门禁约束（UltraLow 性能档、高倍速、离屏、法阵强度=0 时跳过），规格不绕过门禁。
@@ -178,6 +179,7 @@
 
 ## 7. AI 消费指南（如何"读后即生成"）
 
+0. **最快路径**：直接读 `stage[i].ai_prompt`——它已把神韵、图元、配色、时序、粒子、运镜、环境串成一段完整中文指令，可直接喂图像/视频生成模型；以下几步用于需要精确定制字段时。
 1. 读 `stage[i].timeline`：按 5 拍时长排时间轴，每拍画面动作直接转成动画/分镜。
 2. 读 `stage[i].cast`：用 `art`/`sub_art`/`aux[]` 取图元，按 `layers[]`+`order` 定层级与叠放序，`count` 定数量。
 3. 读 `stage[i].particle`：按 `size0→size1`/`alpha0→alpha1`/`vel`/`life`/`spin` 调粒子系统。
