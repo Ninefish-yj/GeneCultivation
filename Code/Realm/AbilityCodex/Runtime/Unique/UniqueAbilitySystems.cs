@@ -25,6 +25,14 @@ namespace Code.Realm.AbilityCodex
             AbilitySystemRegistry.Override("sprite_201", pEntry => new BreathReturnSystem(pEntry));
             AbilitySystemRegistry.Override("sprite_233", pEntry => new GrowthSystem(pEntry));
             AbilitySystemRegistry.Override("sprite_299", pEntry => new MisfortuneSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_003", pEntry => new LightningRodSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_004", pEntry => new FrostfallSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_070", pEntry => new SelfMendSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_110", pEntry => new ResonanceSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_166", pEntry => new BlinkSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_234", pEntry => new StaunchSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_267", pEntry => new CorruptionSystem(pEntry));
+            AbilitySystemRegistry.Override("sprite_300", pEntry => new ProphecySystem(pEntry));
         }
     }
 
@@ -224,6 +232,152 @@ namespace Code.Realm.AbilityCodex
             }
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, 2.5f,
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.3f);
+        }
+    }
+
+    /// <summary>003 引雷针：连锁引雷，命中已标记目标时扩散雷击。</summary>
+    internal sealed class LightningRodSystem : AbilitySystem
+    {
+        internal LightningRodSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            bool marked = AbilityKit.ConsumeMark(pCtx, pCtx.Target);
+            base.OnCast(pCtx);
+            if (!marked)
+            {
+                AbilityKit.Mark(pCtx, pCtx.Target);
+                return;
+            }
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.2f, 1.5f, 8f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 2.5f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.3f);
+        }
+    }
+
+    /// <summary>004 霜降：降下寒霜领域，持续冻结范围内目标。</summary>
+    internal sealed class FrostfallSystem : AbilitySystem
+    {
+        internal FrostfallSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 7f), 4f, 1f);
+        }
+
+        internal override void OnTick(AbilityCastContext pCtx, float pDt)
+        {
+            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 7f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "frozen", 1.2f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.06f);
+        }
+    }
+
+    /// <summary>070 自愈：伤口自行收口，回复少量生命并留下护体。</summary>
+    internal sealed class SelfMendSystem : AbilitySystem
+    {
+        internal SelfMendSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.12f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 4f);
+        }
+    }
+
+    /// <summary>110 共鸣：布下共鸣场，周期震荡震慑场中目标。</summary>
+    internal sealed class ResonanceSystem : AbilitySystem
+    {
+        internal ResonanceSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 7f), 3.5f, 1f);
+        }
+
+        internal override void OnTick(AbilityCastContext pCtx, float pDt)
+        {
+            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 7f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 0.9f);
+        }
+    }
+
+    /// <summary>166 短距闪现：瞬移脱离，落点余波伤敌并短暂闪避。</summary>
+    internal sealed class BlinkSystem : AbilitySystem
+    {
+        internal BlinkSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            AbilityKit.SelfStatus(pCtx.Caster, "dodge", 2f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center,
+                Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f),
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.15f);
+        }
+    }
+
+    /// <summary>234 止血：按缺失生命封住伤口，凝血时自身动作迟缓。</summary>
+    internal sealed class StaunchSystem : AbilitySystem
+    {
+        internal StaunchSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            base.OnCast(pCtx);
+            float missing = 1f - pCtx.Caster.getHealthRatio();
+            AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * (0.15f + missing * 0.2f));
+            AbilityKit.SelfStatus(pCtx.Caster, "slowness", 1.5f);
+        }
+    }
+
+    /// <summary>267 腐化：腐毒附着；命中已标记目标时向四周扩散。</summary>
+    internal sealed class CorruptionSystem : AbilitySystem
+    {
+        internal CorruptionSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            bool marked = AbilityKit.ConsumeMark(pCtx, pCtx.Target);
+            base.OnCast(pCtx);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "poisoned", 5f);
+            if (!marked)
+            {
+                AbilityKit.Mark(pCtx, pCtx.Target);
+                return;
+            }
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius * 1.4f, "poisoned", 6f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius * 1.4f,
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.25f);
+        }
+    }
+
+    /// <summary>300 预言：先立预言，应验时以未来之力重创并脱身。</summary>
+    internal sealed class ProphecySystem : AbilitySystem
+    {
+        internal ProphecySystem(AbilityCodexEntry pEntry) : base(pEntry) { }
+
+        internal override void OnCast(AbilityCastContext pCtx)
+        {
+            bool marked = AbilityKit.ConsumeMark(pCtx, pCtx.Target);
+            base.OnCast(pCtx);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
+            if (!marked)
+            {
+                AbilityKit.Mark(pCtx, pCtx.Target);
+                AbilityKit.SelfStatus(pCtx.Caster, "dodge", 1.5f);
+                return;
+            }
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.35f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 5f);
+            AbilityKit.SelfStatus(pCtx.Caster, "dodge", 2.5f);
         }
     }
 }
