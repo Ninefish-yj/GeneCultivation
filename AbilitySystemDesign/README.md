@@ -103,5 +103,5 @@
 | 2.1 三段名称/门槛接入 UI | ✅ 已完成 | 单位窗当前段位名称、超能图鉴、独立全屏超能树 |
 | 2.2 三段叠加战斗演出 | ✅ 已接入 | `三段战斗演出接入方案.md`（792 条二/三段参数） |
 | 2.3 一超能一子系统 + 主系统 | ✅ P0~P3 完成 | `超能子系统架构方案.md`（`Code/Realm/AbilityCodex/Runtime/`） |
-| 2.4 独特子系统覆写 | 🚧 21/396 | `Runtime/Unique/UniqueAbilitySystems.cs` |
+| 2.4 独特子系统覆写 | ✅ 396/396 | `Runtime/Unique/UniqueAbilitySystems.cs` |
 | 3. 本设计产物仅本地、未改 C# | ❌ 已过时 | 产物位于 `/workspace/AbilitySystemDesign/`，相关 C# 已接入并推送远端 |

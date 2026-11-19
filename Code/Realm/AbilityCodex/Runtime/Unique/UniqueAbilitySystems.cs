@@ -33,6 +33,20 @@ namespace Code.Realm.AbilityCodex
             AbilitySystemRegistry.Override("sprite_234", pEntry => new StaunchSystem(pEntry));
             AbilitySystemRegistry.Override("sprite_267", pEntry => new CorruptionSystem(pEntry));
             AbilitySystemRegistry.Override("sprite_300", pEntry => new ProphecySystem(pEntry));
+
+            // 其余条目按系列生成，保证 396 条全部拥有独立子系统实例。
+            UniqueSystemsElement.Register();
+            UniqueSystemsBeast.Register();
+            UniqueSystemsBody.Register();
+            UniqueSystemsPerception.Register();
+            UniqueSystemsMind.Register();
+            UniqueSystemsSpace.Register();
+            UniqueSystemsTime.Register();
+            UniqueSystemsLife.Register();
+            UniqueSystemsDeath.Register();
+            UniqueSystemsFate.Register();
+            UniqueSystemsMachine.Register();
+            UniqueSystemsConcept.Register();
         }
     }
 
