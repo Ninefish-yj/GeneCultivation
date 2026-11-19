@@ -22,7 +22,7 @@
 | UI 技术 | UnityEngine IMGUI（`OnGUI`）+ 原版 uGUI 页面嵌入 |
 | 源码规模 | 225 个 `.cs` 文件，约 69,400 行 |
 | 资源 | 214 个 PNG（Trait/技能/基因图标），全部随包分发 |
-| 本地化 | 9 种语言 × 3232 个 key（`Locales/*.json`） |
+| 本地化 | 9 种语言 × 3233 个 key（`Locales/*.json`） |
 | 依赖 | 无强制第三方模组依赖（`Dependencies: []`） |
 
 ## 2. 功能速览
@@ -86,7 +86,7 @@
 │   ├── Integration/             # Worldfall 桥接与技能注册
 │   └── Events/                  # 死亡钩子、年度事件、失控指数
 ├── GameResources/               # Trait/技能/基因图标（214 PNG）
-├── Locales/                     # 9 语言 JSON（各 3232 key）
+├── Locales/                     # 9 语言 JSON（各 3233 key）
 ├── tools/                       # gc.ps1 / pack.ps1 / sync_game.ps1
 ├── release.sh                   # 版本递增 → 构建校验 → 提交推送 → 打包
 └── .devcontainer/               # 开发容器配置

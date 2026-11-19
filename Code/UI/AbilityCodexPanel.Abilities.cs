@@ -1,0 +1,183 @@
+// ============================================================
+// 文件: AbilityCodexPanel.Abilities.cs
+// 职责: 「超能」页签——12 系筛选、396 条只读浏览、三段形态与七维度详情
+// ============================================================
+
+using System.Collections.Generic;
+using Code.Realm.AbilityCodex;
+using UnityEngine;
+
+namespace Code.UI
+{
+    public partial class AbilityCodexPanel
+    {
+        private int _abilitySeriesFilter = 1;   // 0=全部，1~12 对应 AbilitySeries 顺序
+        private string _abilityExpandedId;
+        private Vector2 _abilityScroll;
+
+        private static readonly string[] SeriesZh =
+        {
+            "元素系", "兽化系", "肉身系", "感知系", "心智系", "空间系",
+            "时间系", "生命系", "死亡系", "命运系", "机械系", "概念系"
+        };
+
+        private static readonly string[] SeriesEn =
+        {
+            "Element", "Beast", "Body", "Perception", "Mind", "Space",
+            "Time", "Life", "Death", "Fate", "Machine", "Concept"
+        };
+
+        // 超能阶 1~6（F~S 级的视觉色）
+        private static readonly Color[] AbilityTierColors =
+        {
+            new Color(0.62f, 0.66f, 0.72f), new Color(0.55f, 0.72f, 0.86f),
+            new Color(0.52f, 0.78f, 0.66f), new Color(0.80f, 0.76f, 0.50f),
+            new Color(0.84f, 0.62f, 0.48f), new Color(0.78f, 0.52f, 0.74f)
+        };
+
+        private static bool IsEnglishUI => UILocalization.CurrentLanguage == "en";
+
+        private static string Bi(string pZh, string pEn) => IsEnglishUI ? pEn : pZh;
+
+        /// <summary>左栏：十二系筛选列表</summary>
+        private void DrawAbilityFilterPanel()
+        {
+            DSGUIHelper.ColoredLabel(Bi("十二系 × 33 条，共 396 条", "12 series × 33 = 396 entries"),
+                DSUITheme.BodyText, _currentFontSize - 1);
+            GUILayout.Space(6f);
+            DrawAbilityFilterButton(0, Bi("全部", "All"), AbilityCodexDb.Count);
+            for (int i = 0; i < 12; i++)
+            {
+                int count = AbilityCodexDb.BySeries((AbilitySeries)i).Count;
+                DrawAbilityFilterButton(i + 1, IsEnglishUI ? SeriesEn[i] : SeriesZh[i], count);
+            }
+            GUILayout.Space(8f);
+            DSGUIHelper.ColoredLabel(Bi("选择条目查看三段形态、被动与代价", "Select an entry for stages, passive and cost"),
+                DSUITheme.SecondaryText, _currentFontSize - 2);
+        }
+
+        private void DrawAbilityFilterButton(int pFilter, string pLabel, int pCount)
+        {
+            string text = (_abilitySeriesFilter == pFilter ? "● " : "") + pLabel + "  (" + pCount + ")";
+            if (GUILayout.Button(text))
+            {
+                if (_abilitySeriesFilter != pFilter)
+                {
+                    _abilitySeriesFilter = pFilter;
+                    _abilityExpandedId = null;
+                    _abilityScroll = Vector2.zero;
+                }
+            }
+        }
+
+        /// <summary>右栏：当前系列的条目列表（点击展开详情）</summary>
+        private void DrawTabAbilities()
+        {
+            GUILayout.Space(4f);
+            _abilityScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_abilityScroll,
+                new GUILayoutOption[] { GUILayout.ExpandWidth(true), GUILayout.Height(ContentHeight - 24f) }), GenericScrollArea());
+
+            IReadOnlyList<AbilityCodexEntry> list = _abilitySeriesFilter <= 0
+                ? AbilityCodexDb.All
+                : AbilityCodexDb.BySeries((AbilitySeries)(_abilitySeriesFilter - 1));
+            for (int i = 0; i < list.Count; i++) DrawAbilityRow(list[i]);
+
+            Code.UI.DSUIScroll.End();
+        }
+
+        private void DrawAbilityRow(AbilityCodexEntry pEntry)
+        {
+            bool expanded = _abilityExpandedId == pEntry.Id;
+            string tierName = TierNameOf(pEntry);
+            string text = (expanded ? "▼ " : "▶ ") + "#" + NumberOf(pEntry).ToString("000")
+                + "  " + DisplayNameOf(pEntry) + "   [" + tierName + "]";
+            if (GUILayout.Button(text, GUILayout.ExpandWidth(true)))
+                _abilityExpandedId = expanded ? null : pEntry.Id;
+
+            if (expanded) DrawAbilityDetail(pEntry);
+            GUILayout.Space(3f);
+        }
+
+        private void DrawAbilityDetail(AbilityCodexEntry pEntry)
+        {
+            GUILayout.BeginVertical("box");
+            DSGUIHelper.ColoredLabel("#" + NumberOf(pEntry).ToString("000") + "  " + DisplayNameOf(pEntry)
+                + "  ·  " + SeriesNameOf(pEntry.Series) + "  ·  " + TierNameOf(pEntry),
+                DSUITheme.AccentGold, _currentFontSize, FontStyle.Bold);
+
+            DrawAbilityField(Bi("机制", "Mechanism"), pEntry.Mechanism);
+            DrawAbilityField(Bi("画面", "Scene"), pEntry.Scene);
+            DrawAbilityField(Bi("代价", "Cost"), pEntry.CostText);
+            DrawAbilityField(Bi("克制", "Counter"), pEntry.Counter);
+            DrawAbilityField(Bi("注", "Note"), pEntry.Note);
+
+            CodexSkillSet set = AbilityCodexSkills.Of(pEntry);
+            if (set == null) { GUILayout.EndVertical(); return; }
+
+            DSGUIHelper.Separator();
+            for (int order = 1; order <= 3; order++) DrawSkillStage(set.StageAt(order));
+
+            DSGUIHelper.Separator();
+            DrawAbilityField(Bi("被动", "Passive"), set.Passive);
+            DrawAbilityField(Bi("被动说明", "Passive detail"), set.PassiveDesc);
+            DrawAbilityField(Bi("触发", "Trigger"), set.Trigger);
+            DrawAbilityField(Bi("连携", "Combo"), set.Combo);
+            DrawAbilityField(Bi("连携说明", "Combo detail"), set.ComboDesc);
+            DrawAbilityField(Bi("机制读数", "Mechanism read"), set.MechanismRead);
+
+            GUILayout.EndVertical();
+        }
+
+        private void DrawSkillStage(CodexSkillStage pStage)
+        {
+            Color color = AbilityTierColors[Mathf.Clamp(pStage.TargetTier - 1, 0, AbilityTierColors.Length - 1)];
+            string order = pStage.Order == 1 ? Bi("一段", "Stage 1")
+                : pStage.Order == 2 ? Bi("二段", "Stage 2") : Bi("三段", "Stage 3");
+            DSGUIHelper.ColoredLabel(order + " · " + pStage.TierName + "  " + pStage.Name,
+                color, _currentFontSize, FontStyle.Bold);
+            if (!string.IsNullOrEmpty(pStage.Desc))
+                DSGUIHelper.ColoredLabel(pStage.Desc, DSUITheme.BodyText, _currentFontSize - 2);
+            string gate = pStage.RealmGate;
+            if (!string.IsNullOrEmpty(pStage.YearsGate) && pStage.YearsGate != "—")
+                gate = string.IsNullOrEmpty(gate) ? pStage.YearsGate : gate + " / " + pStage.YearsGate;
+            if (!string.IsNullOrEmpty(gate))
+                DSGUIHelper.ColoredLabel(gate, DSUITheme.SecondaryText, _currentFontSize - 3);
+            GUILayout.Space(4f);
+        }
+
+        private void DrawAbilityField(string pLabel, string pValue)
+        {
+            if (string.IsNullOrEmpty(pValue)) return;
+            DSGUIHelper.ColoredLabel(pLabel + "：" + pValue, DSUITheme.BodyText, _currentFontSize - 2);
+            GUILayout.Space(2f);
+        }
+
+        private static string DisplayNameOf(AbilityCodexEntry pEntry)
+        {
+            if (pEntry == null) return string.Empty;
+            if (IsEnglishUI && !string.IsNullOrEmpty(pEntry.NameEn)) return pEntry.NameEn;
+            return pEntry.Name ?? string.Empty;
+        }
+
+        private static int NumberOf(AbilityCodexEntry pEntry)
+        {
+            if (pEntry == null || string.IsNullOrEmpty(pEntry.Id) || pEntry.Id.Length <= 7) return 0;
+            int value;
+            return int.TryParse(pEntry.Id.Substring(7), out value) ? value : 0;
+        }
+
+        private static string TierNameOf(AbilityCodexEntry pEntry)
+        {
+            CodexSkillSet set = AbilityCodexSkills.Of(pEntry);
+            if (set != null && !string.IsNullOrEmpty(set.TierName)) return set.TierName;
+            return pEntry != null ? pEntry.Tier + Bi("阶", "T") : string.Empty;
+        }
+
+        private static string SeriesNameOf(AbilitySeries pSeries)
+        {
+            int index = (int)pSeries;
+            if (index < 0 || index >= SeriesZh.Length) return string.Empty;
+            return IsEnglishUI ? SeriesEn[index] : SeriesZh[index];
+        }
+    }
+}

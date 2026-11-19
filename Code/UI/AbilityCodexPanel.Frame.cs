@@ -299,6 +299,9 @@ namespace Code.UI
 		case Tab.RealmCodex:
 			DrawTabRealmCodex();
 			break;
+		case Tab.Abilities:
+			DrawTabAbilities();
+			break;
 		case Tab.Stats:
 			DrawTabStats();
 			break;
