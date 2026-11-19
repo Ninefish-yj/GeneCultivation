@@ -1,7 +1,7 @@
 // ============================================================
 // 文件: UniqueSystems.Machine.cs
-// 职责: Machine 系 P4 独特子系统（自动生成，一超能一实例）。
-// 说明: 机制按 effect/pattern 组合生成；参数仍取自 AbilityCodexEntry。
+// 职责: Machine 系逐条子系统（一超能一实例，独占钩子）。
+// 说明: 机制 = effect × pattern + 本系特性；参数取自 AbilityCodexEntry。
 // ============================================================
 
 using UnityEngine;
@@ -47,7 +47,7 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>331 磁暴：按 field 形态承载持续机制。</summary>
+    /// <summary>331 磁暴：雷作根基，领域范围增强为其骨。</summary>
     internal sealed class S331System : AbilitySystem
     {
         internal S331System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -56,6 +56,7 @@ namespace Code.Realm.AbilityCodex
         {
             base.OnCast(pCtx);
             AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), 3.5f, 1f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
@@ -66,7 +67,7 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>332 钢铁之躯：按 buff 形态承载即时机制。</summary>
+    /// <summary>332 钢铁之躯：取雷之性，护甲增强。</summary>
     internal sealed class S332System : AbilitySystem
     {
         internal S332System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -75,10 +76,11 @@ namespace Code.Realm.AbilityCodex
         {
             base.OnCast(pCtx);
             AbilityKit.SelfStatus(pCtx.Caster, "shield", 5f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
     }
 
-    /// <summary>333 过载：按 buff 形态承载即时机制。</summary>
+    /// <summary>333 过载：以雷为本源，攻击力增强。</summary>
     internal sealed class S333System : AbilitySystem
     {
         internal S333System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -87,10 +89,11 @@ namespace Code.Realm.AbilityCodex
         {
             base.OnCast(pCtx);
             AbilityKit.SelfStatus(pCtx.Caster, "rage", 5.5f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
     }
 
-    /// <summary>334 念力操控：按 field 形态承载持续机制。</summary>
+    /// <summary>334 念力操控：强作根基，领域范围增强为其骨。</summary>
     internal sealed class S334System : AbilitySystem
     {
         internal S334System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -99,6 +102,7 @@ namespace Code.Realm.AbilityCodex
         {
             base.OnCast(pCtx);
             AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), 3.5f, 1f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
@@ -109,7 +113,7 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>335 能量护盾：按 field 形态承载持续机制。</summary>
+    /// <summary>335 能量护盾：取金之性，伤害减免增强。</summary>
     internal sealed class S335System : AbilitySystem
     {
         internal S335System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -118,6 +122,7 @@ namespace Code.Realm.AbilityCodex
         {
             base.OnCast(pCtx);
             AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), 4f, 1f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
@@ -127,8 +132,7 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-
-    /// <summary>337 合金皮肤：按 buff 形态承载即时机制。</summary>
+    /// <summary>337 合金皮肤：雷作根基，护甲增强为其骨。</summary>
     internal sealed class S337System : AbilitySystem
     {
         internal S337System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -137,10 +141,11 @@ namespace Code.Realm.AbilityCodex
         {
             base.OnCast(pCtx);
             AbilityKit.SelfStatus(pCtx.Caster, "shield", 5f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
     }
 
-    /// <summary>338 拼装：按 buff 形态承载即时机制。</summary>
+    /// <summary>338 拼装：取金之性，领域范围增强。</summary>
     internal sealed class S338System : AbilitySystem
     {
         internal S338System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -150,10 +155,11 @@ namespace Code.Realm.AbilityCodex
             base.OnCast(pCtx);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), "slowness", 3.5f);
             AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.12f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
     }
 
-    /// <summary>339 电流：按 chain 形态承载即时机制。</summary>
+    /// <summary>339 电流：以雷为本源，溅射伤害增强。</summary>
     internal sealed class S339System : AbilitySystem
     {
         internal S339System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -172,7 +178,7 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>340 拆解：按 attach 形态承载即时机制。</summary>
+    /// <summary>340 拆解：强作根基，攻击力增强为其骨。</summary>
     internal sealed class S340System : AbilitySystem
     {
         internal S340System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -182,10 +188,11 @@ namespace Code.Realm.AbilityCodex
             base.OnCast(pCtx);
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.16f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), "stunned", 3.5f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
     }
 
-    /// <summary>341 磁轨：按 projectile 形态承载即时机制。</summary>
+    /// <summary>341 磁轨：取雷之性，移动与闪避增强。</summary>
     internal sealed class S341System : AbilitySystem
     {
         internal S341System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -195,10 +202,11 @@ namespace Code.Realm.AbilityCodex
             base.OnCast(pCtx);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f) * 0.7f, "stunned", 2.5f);
             AbilityKit.SelfStatus(pCtx.Caster, "dodge", 2f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
     }
 
-    /// <summary>342 铁流：按 field 形态承载持续机制。</summary>
+    /// <summary>342 铁流：以强为本源，领域范围增强。</summary>
     internal sealed class S342System : AbilitySystem
     {
         internal S342System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -207,6 +215,7 @@ namespace Code.Realm.AbilityCodex
         {
             base.OnCast(pCtx);
             AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), 3f, 1f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
@@ -217,7 +226,7 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>343 齿轮心：按 buff 形态承载即时机制。</summary>
+    /// <summary>343 齿轮心：金作根基，攻击力增强为其骨。</summary>
     internal sealed class S343System : AbilitySystem
     {
         internal S343System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -226,10 +235,11 @@ namespace Code.Realm.AbilityCodex
         {
             base.OnCast(pCtx);
             AbilityKit.SelfStatus(pCtx.Caster, "rage", 5.5f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
     }
 
-    /// <summary>344 合金骨：按 buff 形态承载即时机制。</summary>
+    /// <summary>344 合金骨：取金之性，护甲增强。</summary>
     internal sealed class S344System : AbilitySystem
     {
         internal S344System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -238,10 +248,11 @@ namespace Code.Realm.AbilityCodex
         {
             base.OnCast(pCtx);
             AbilityKit.SelfStatus(pCtx.Caster, "shield", 6f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
     }
 
-    /// <summary>345 蒸汽：按 projectile 形态承载即时机制。</summary>
+    /// <summary>345 蒸汽：以火为本源，持续灼烧伤害增强。</summary>
     internal sealed class S345System : AbilitySystem
     {
         internal S345System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -251,10 +262,11 @@ namespace Code.Realm.AbilityCodex
             base.OnCast(pCtx);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f) * 0.7f, "burning", 2f);
             AbilityKit.SelfStatus(pCtx.Caster, "dodge", 2f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
     }
 
-    /// <summary>346 发条：按 buff 形态承载即时机制。</summary>
+    /// <summary>346 发条：雷作根基，攻击力增强为其骨。</summary>
     internal sealed class S346System : AbilitySystem
     {
         internal S346System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -263,10 +275,11 @@ namespace Code.Realm.AbilityCodex
         {
             base.OnCast(pCtx);
             AbilityKit.SelfStatus(pCtx.Caster, "rage", 4.5f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
     }
 
-    /// <summary>347 镜面反射：按 attach 形态承载即时机制。</summary>
+    /// <summary>347 镜面反射：取强之性，伤害减免增强。</summary>
     internal sealed class S347System : AbilitySystem
     {
         internal S347System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -275,10 +288,11 @@ namespace Code.Realm.AbilityCodex
         {
             base.OnCast(pCtx);
             AbilityKit.SelfStatus(pCtx.Caster, "shield", 6.5f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
     }
 
-    /// <summary>348 临界：按 buff 形态承载即时机制。</summary>
+    /// <summary>348 临界：以火为本源，攻击力增强。</summary>
     internal sealed class S348System : AbilitySystem
     {
         internal S348System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -287,10 +301,11 @@ namespace Code.Realm.AbilityCodex
         {
             base.OnCast(pCtx);
             AbilityKit.SelfStatus(pCtx.Caster, "rage", 5.5f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
     }
 
-    /// <summary>349 磁力抓取：按 attach 形态承载即时机制。</summary>
+    /// <summary>349 磁力抓取：金作根基，控制时长增强为其骨。</summary>
     internal sealed class S349System : AbilitySystem
     {
         internal S349System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -300,10 +315,11 @@ namespace Code.Realm.AbilityCodex
             base.OnCast(pCtx);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), "stunned", 6f);
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.04f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
     }
 
-    /// <summary>350 解构：按 attach 形态承载即时机制。</summary>
+    /// <summary>350 解构：取雷之性，攻击力增强。</summary>
     internal sealed class S350System : AbilitySystem
     {
         internal S350System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -313,10 +329,11 @@ namespace Code.Realm.AbilityCodex
             base.OnCast(pCtx);
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.12f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), "weakened", 3.5f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
     }
 
-    /// <summary>351 电磁网：按 field 形态承载持续机制。</summary>
+    /// <summary>351 电磁网：以强为本源，领域范围增强。</summary>
     internal sealed class S351System : AbilitySystem
     {
         internal S351System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -325,6 +342,7 @@ namespace Code.Realm.AbilityCodex
         {
             base.OnCast(pCtx);
             AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), 3f, 1f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
@@ -335,7 +353,7 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>352 能量刃：按 slash 形态承载即时机制。</summary>
+    /// <summary>352 能量刃：强作根基，攻击力增强为其骨。</summary>
     internal sealed class S352System : AbilitySystem
     {
         internal S352System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -345,10 +363,11 @@ namespace Code.Realm.AbilityCodex
             base.OnCast(pCtx);
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f) * 0.8f, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.21f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f) * 0.8f, "stunned", 3f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
     }
 
-    /// <summary>353 力场：按 field 形态承载持续机制。</summary>
+    /// <summary>353 力场：取金之性，伤害减免增强。</summary>
     internal sealed class S353System : AbilitySystem
     {
         internal S353System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -357,6 +376,7 @@ namespace Code.Realm.AbilityCodex
         {
             base.OnCast(pCtx);
             AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), 4f, 1f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
@@ -366,7 +386,7 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>354 磁力飞行：按 field 形态承载持续机制。</summary>
+    /// <summary>354 磁力飞行：以强为本源，移动与闪避增强。</summary>
     internal sealed class S354System : AbilitySystem
     {
         internal S354System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -375,6 +395,7 @@ namespace Code.Realm.AbilityCodex
         {
             base.OnCast(pCtx);
             AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), 3f, 1f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
@@ -384,7 +405,7 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>355 熔铸：按 projectile 形态承载即时机制。</summary>
+    /// <summary>355 熔铸：雷作根基，持续灼烧伤害增强为其骨。</summary>
     internal sealed class S355System : AbilitySystem
     {
         internal S355System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -394,10 +415,11 @@ namespace Code.Realm.AbilityCodex
             base.OnCast(pCtx);
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f) * 0.7f, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.1f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f) * 0.7f, "burning", 2f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
     }
 
-    /// <summary>356 静电场：按 field 形态承载持续机制。</summary>
+    /// <summary>356 静电场：取雷之性，领域范围增强。</summary>
     internal sealed class S356System : AbilitySystem
     {
         internal S356System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -406,6 +428,7 @@ namespace Code.Realm.AbilityCodex
         {
             base.OnCast(pCtx);
             AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), 4f, 1f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
@@ -416,7 +439,7 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>357 遥控：按 attach 形态承载即时机制。</summary>
+    /// <summary>357 遥控：以雷为本源，控制时长增强。</summary>
     internal sealed class S357System : AbilitySystem
     {
         internal S357System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -426,10 +449,11 @@ namespace Code.Realm.AbilityCodex
             base.OnCast(pCtx);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), "stunned", 5f);
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.06f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
     }
 
-    /// <summary>358 谐震：按 wave 形态承载即时机制。</summary>
+    /// <summary>358 谐震：金作根基，溅射伤害增强为其骨。</summary>
     internal sealed class S358System : AbilitySystem
     {
         internal S358System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -439,10 +463,11 @@ namespace Code.Realm.AbilityCodex
             base.OnCast(pCtx);
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f) * 1f, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.16f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f) * 1f, "stunned", 4.5f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
     }
 
-    /// <summary>359 磁极反转：按 attach 形态承载即时机制。</summary>
+    /// <summary>359 磁极反转：取金之性，控制时长增强。</summary>
     internal sealed class S359System : AbilitySystem
     {
         internal S359System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -452,10 +477,11 @@ namespace Code.Realm.AbilityCodex
             base.OnCast(pCtx);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), "stunned", 6f);
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.07f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
     }
 
-    /// <summary>360 液压：按 slash 形态承载即时机制。</summary>
+    /// <summary>360 液压：以强为本源，攻击力增强。</summary>
     internal sealed class S360System : AbilitySystem
     {
         internal S360System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -465,10 +491,11 @@ namespace Code.Realm.AbilityCodex
             base.OnCast(pCtx);
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f) * 0.8f, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.13f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f) * 0.8f, "stunned", 2f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
     }
 
-    /// <summary>361 自动修复：按 buff 形态承载即时机制。</summary>
+    /// <summary>361 自动修复：金作根基，最大生命与治疗增强为其骨。</summary>
     internal sealed class S361System : AbilitySystem
     {
         internal S361System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -478,10 +505,11 @@ namespace Code.Realm.AbilityCodex
             base.OnCast(pCtx);
             AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.25f);
             AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
     }
 
-    /// <summary>362 逻辑锁：按 attach 形态承载即时机制。</summary>
+    /// <summary>362 逻辑锁：取强之性，控制时长增强。</summary>
     internal sealed class S362System : AbilitySystem
     {
         internal S362System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -491,10 +519,11 @@ namespace Code.Realm.AbilityCodex
             base.OnCast(pCtx);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), "stunned", 5f);
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.05f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
     }
 
-    /// <summary>363 高温刃：按 slash 形态承载即时机制。</summary>
+    /// <summary>363 高温刃：以雷为本源，持续灼烧伤害增强。</summary>
     internal sealed class S363System : AbilitySystem
     {
         internal S363System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -504,6 +533,7 @@ namespace Code.Realm.AbilityCodex
             base.OnCast(pCtx);
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f) * 0.8f, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.19f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f) * 0.8f, "burning", 3.5f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 2.5f);
         }
     }
 
