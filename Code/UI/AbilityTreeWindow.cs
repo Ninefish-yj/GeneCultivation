@@ -22,6 +22,8 @@ namespace Code.UI
         private const float ZOOM_MIN = 0.25f;
         private const float ZOOM_MAX = 1.6f;
         private const float NODE_H = 30f;
+        // 全图模式行距：单系展开 33 条时条目列高约 990px，行距需大于它才能避免压到下一行系节点
+        private const float ROW_GAP = 1120f;
 
         private static readonly string[] SeriesCz =
         {
@@ -218,7 +220,7 @@ namespace Code.UI
             for (int i = 0; i < 12; i++)
             {
                 int col = i % 4, row = i / 4;
-                var sp = new Vector2(-1050f + col * 700f, -140f - row * 1000f);
+                var sp = new Vector2(-1050f + col * 700f, -140f - row * ROW_GAP);
                 Add("series:" + i, SeriesName(i), sp, 190f, 1, false);
                 Edge(0, 1 + i);
                 if (!_open[i]) continue;
@@ -232,7 +234,7 @@ namespace Code.UI
                 for (int k = 0; k < list.Count; k++)
                 {
                     AbilityCodexEntry e = list[k];
-                    var pos = new Vector2(-1050f + (i % 4) * 700f, -220f - (i / 4) * 1000f - k * 30f);
+                    var pos = new Vector2(-1050f + (i % 4) * 700f, -220f - (i / 4) * ROW_GAP - k * 30f);
                     bool gold = cur != null && cur.Id == e.Id;
                     Add("entry:" + e.Id, "#" + NumberOf(e) + " " + DisplayName(e), pos, 240f, 2, gold);
                     Edge(seriesIndex, _nodes.Count - 1);
