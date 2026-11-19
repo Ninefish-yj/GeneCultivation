@@ -10,6 +10,7 @@ namespace Code.Realm.AbilityCodex
     public static class AbilityCodexIdentity
     {
         public const string KeyAbility = "ds_codex_ability";
+        public const string KeyBase = "ds_codex_base";
         public const string KeyOrigin = "ds_codex_origin";
         public const string KeyEvolveCount = "ds_codex_evolve_count";
         public const string KeyAwakenYear = "ds_codex_awaken_year";
@@ -30,6 +31,24 @@ namespace Code.Realm.AbilityCodex
             return AbilityCodexDb.Get(GetId(pActor));
         }
 
+        /// <summary>觉醒初始超能 Id（三段名称的锚点）；缺失返回 null。</summary>
+        public static string GetBaseId(Actor pActor)
+        {
+            return GetString(pActor, KeyBase);
+        }
+
+        /// <summary>已持有超能但缺少初始锚点时补写（旧存档兼容）。</summary>
+        public static void EnsureBase(Actor pActor)
+        {
+            string cur = GetId(pActor);
+            if (string.IsNullOrEmpty(cur)) return;
+            CultivationData.EnsureCustomDataInitialized(pActor);
+            var data = ActorDataAccessor.GetData(pActor);
+            if (data == null || data.custom_data_string == null) return;
+            if (!data.custom_data_string.ContainsKey(KeyBase))
+                data.custom_data_string[KeyBase] = cur;
+        }
+
         public static bool Has(Actor pActor)
         {
             return Get(pActor) != null;
@@ -48,9 +67,16 @@ namespace Code.Realm.AbilityCodex
             if (data == null || data.custom_data_string == null) return;
 
             if (string.IsNullOrEmpty(pId))
+            {
                 data.custom_data_string.Remove(KeyAbility);
+            }
             else
+            {
+                // 首次赋予时锚定觉醒初始超能，进化后仍可按其找回三段名称。
+                if (!data.custom_data_string.ContainsKey(KeyBase))
+                    data.custom_data_string[KeyBase] = pId;
                 data.custom_data_string[KeyAbility] = pId;
+            }
             Version++;
         }
 

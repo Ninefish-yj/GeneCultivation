@@ -99,11 +99,13 @@ namespace Code.UI
                 string realmText = Safe(() => BuildRealmText(actor, tier));
                 ShowStatRow(__instance, UILocalization.Get("unit_realm"), realmText,
                     null, MetaType.None, -1L, false, null, null, null, false);
-                // 行1.1：超能（读图鉴绑定，显示该单位当前可用的图鉴超能名）
+                // 行1.1：超能（按当前段位显示三段名称，未进化时即觉醒名）
                 var codexEntry = Code.Realm.AbilityCodex.AbilityCodexIdentity.Get(actor);
                 if (codexEntry != null)
                 {
-                    ShowStatRow(__instance, UILocalization.Get("unit_prototype"), codexEntry.Name,
+                    string stageName = Code.Realm.AbilityCodex.AbilityCodexStages.NameOf(actor);
+                    ShowStatRow(__instance, UILocalization.Get("unit_prototype"),
+                        string.IsNullOrEmpty(stageName) ? codexEntry.Name : stageName,
                         null, MetaType.None, -1L, false, null, null, null, false);
                 }
                 // 行1.2：登神级种族（11阶以上脱离原种族成为独立种族，种族名=前缀称号+之裔；真神用神名）

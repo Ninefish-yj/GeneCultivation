@@ -69,6 +69,7 @@ namespace Code.Realm.AbilityCodex
                 * (1f + AbilityCodexIdentity.GetEvolveCount(pActor) * 0.15f);
             if (UnityEngine.Random.value > chance) return false;
 
+            AbilityCodexIdentity.EnsureBase(pActor);
             AbilityCodexIdentity.Set(pActor, target);
             AbilityCodexIdentity.RecordOrigin(pActor, true);
             pResult = target;
