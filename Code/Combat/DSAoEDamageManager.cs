@@ -38,6 +38,8 @@ namespace Code.Combat
         {
             if (attacker == null || World.world == null) return 0;
             if (radius <= 0f || baseDamage <= 0f) return 0;
+            // NaN/Infinity 会写坏生命值存档，直接拦截。
+            if (float.IsNaN(baseDamage) || float.IsInfinity(baseDamage)) return 0;
 
             try
             {
@@ -129,6 +131,7 @@ namespace Code.Combat
         {
             if (healer == null || World.world == null) return 0;
             if (radius <= 0f || healAmount <= 0f) return 0;
+            if (float.IsNaN(healAmount) || float.IsInfinity(healAmount)) return 0;
 
             try
             {
@@ -281,6 +284,7 @@ namespace Code.Combat
         private static void ApplyDamageToTarget(Actor attacker, Actor target, float damage, int damageType)
         {
             if (target == null || !target.isAlive() || damage <= 0f) return;
+            if (float.IsNaN(damage) || float.IsInfinity(damage)) return;
 
             try
             {

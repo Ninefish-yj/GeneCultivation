@@ -59,6 +59,8 @@ namespace Code.Combat
             try
             {
                 if (__instance == null || pDamage <= 0f) return true;
+                // NaN/Infinity 会在 getHit 内变成非法血量，直接放行让上层保护逻辑处理。
+                if (float.IsNaN(pDamage) || float.IsInfinity(pDamage)) return true;
                 if (!Code.Core.DSConfigManager.EnableRealmSuppression) return true;
 
                 Actor defender = __instance;
@@ -84,7 +86,8 @@ namespace Code.Combat
                 {
                     // 低境打高境：当场减免（取代回溯补血）
                     float reduction = Mathf.Min(MAX_SUPPRESSION, -diff * REDUCTION_PER_TIER);
-                    pDamage *= (1f - reduction);
+                    // 减免可能超过 100%：必须钳到至少 1 点，否则负伤害会在 getHit 里变成治疗。
+                    pDamage = Mathf.Max(1f, pDamage * (1f - reduction));
                     Code.Core.DSDebug.Verbose(string.Format("[GeneCultivation] 境界压制: {0}({1}阶) → {2}({3}阶)，低境衰减 -{4:F0}%",
                         attacker.getName(), atkTier, defender.getName(), defTier, reduction * 100f));
                 }

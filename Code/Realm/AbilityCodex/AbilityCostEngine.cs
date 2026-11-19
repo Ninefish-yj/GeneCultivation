@@ -59,11 +59,13 @@ namespace Code.Realm.AbilityCodex
 
         private static void LoseHealth(Actor pSelf, float pRatio)
         {
+            if (float.IsNaN(pRatio) || float.IsInfinity(pRatio)) return;
             var data = ActorDataAccessor.GetData(pSelf);
             if (data == null) return;
             int maxHp = Mathf.Max(1, (int)pSelf.getMaxHealth());
             int loss = Mathf.Clamp(Mathf.RoundToInt(maxHp * pRatio), 1, Mathf.Max(1, data.health - 1));
-            data.health = Mathf.Max(1, data.health - loss);
+            // 走原版 setHealth：统一做 0~最大生命收敛，并触发原生生命变更路径。
+            pSelf.setHealth(Mathf.Max(1, data.health - loss));
         }
 
         private static void Slow(Actor pSelf, float pDuration)

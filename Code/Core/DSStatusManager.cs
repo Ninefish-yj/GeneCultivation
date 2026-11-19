@@ -40,10 +40,11 @@ namespace Code.Core
         // ============================================================
 
         /// <summary>
-        /// 安全调用addStatusEffect（反射调用受保护方法）
-        /// addStatusEffect是BaseSimObject的受保护方法，不能直接调用
+        /// 安全调用 addStatusEffect（模组引用 Publicized 程序集，可直接调用）。
+        /// 注意：第三个参数是原版 pColorEffect（是否叠加染色），不是“是否显示到 UI”；
+        /// 状态本身只要注册成功就会进入状态栏。
         /// </summary>
-        public static void SafeAddStatusEffect(Actor actor, string statusId, float duration, bool addToUI = true)
+        public static void SafeAddStatusEffect(Actor actor, string statusId, float duration, bool colorEffect = true)
         {
             if (actor == null) return;
             try
@@ -52,7 +53,7 @@ namespace Code.Core
                 // 先注册进原版 StatusLibrary，addStatusEffect 才不静默失败）
                 DSStatusRegistry.EnsureRegistered();
                 // 直接调用addStatusEffect方法
-                actor.addStatusEffect(statusId, duration, addToUI);
+                actor.addStatusEffect(statusId, duration, colorEffect);
                 // v0.21.19 状态生效回读诊断：0.51.x 无效状态 id 会静默失败
                 // （视觉贴图挂上了、状态却没生效）——立即回读 hasStatus 确诊；
                 // 失败打 Warning（Verbose 默认被过滤，Warning 一定可见）

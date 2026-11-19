@@ -156,6 +156,7 @@ namespace Code.Realm.AbilityCodex
         internal static void SelfHeal(Actor pActor, float pAmount)
         {
             if (pActor == null || pAmount <= 0f || !pActor.isAlive()) return;
+            if (float.IsNaN(pAmount) || float.IsInfinity(pAmount)) return;
             pActor.changeHealth(Mathf.RoundToInt(pAmount));
         }
 

@@ -28,6 +28,7 @@ namespace Code.Combat
             bool pMetallicWeapon)
         {
             if (pDamage <= 0f) return;
+            if (float.IsNaN(pDamage) || float.IsInfinity(pDamage)) { pDamage = 0f; return; }
             try
             {
                 if (__instance == null)
