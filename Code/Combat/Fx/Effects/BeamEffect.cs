@@ -42,7 +42,7 @@ namespace Code.Combat.Fx
                     if (mul <= 0f) continue;
                     try
                     {
-                        u.getHit(pDamage * mul, false, AttackType.Other, pAttacker, true, false, false);
+                        u.getHit(pDamage * mul, false, AttackType.Other, pAttacker, false, false, true);
                         hits++;
                     }
                     catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }

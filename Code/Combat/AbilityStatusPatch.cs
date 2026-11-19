@@ -133,7 +133,7 @@ namespace Code.Combat
                                 if (reflectDmg > 1f)
                                 {
                                     try { from.getHit(reflectDmg, false, AttackType.Other,
-                                        __instance, false, false, false); }
+                                        __instance, false, false, true); }
                                     catch (System.Exception dsExR) { Code.Core.DSDebug.Verbose("[Reflect] " + dsExR.Message); }
                                 }
                                 CombatFxDirector.SpellBurst(__instance, __instance.current_position,

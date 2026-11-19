@@ -171,7 +171,7 @@ namespace Code.Combat.Moves
                     float baseDamage = by.getMaxHealth() * 0.15f;
                     float finalDamage = baseDamage * weightMul * tierMul;
                     // 调用原版 getHit，走完整的伤害结算链（境界压制、抗性、暴击等全部生效）
-                    target.getHit(finalDamage, false, AttackType.Other, by, false, false, false);
+                    target.getHit(finalDamage, false, AttackType.Other, by, false, false, true);
                 }
                 catch (System.Exception dsEx)
                 {

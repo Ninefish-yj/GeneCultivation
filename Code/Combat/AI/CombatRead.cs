@@ -126,7 +126,7 @@ namespace Code.Combat.AI
             try
             {
                 float dmg = self.getMaxHealth() * CounterDmgPct;
-                target.getHit(dmg, false, AttackType.Other, self, true, true, false);
+                target.getHit(dmg, false, AttackType.Other, self, false, false, true);
                 Vector2 dir = target.current_position - self.current_position;
                 if (dir.sqrMagnitude < 0.0001f) dir = new Vector2(1f, 0f);
                 dir.Normalize();
@@ -157,7 +157,7 @@ namespace Code.Combat.AI
                 float chance = 0.10f + 0.05f * Mathf.Clamp(ft - tier, 0, 4);
                 if (UnityEngine.Random.value > chance) continue;
                 _readCooldown[foe] = now + ReadCooldown;
-                try { caster.getHit(foe.getMaxHealth() * InterruptDmgPct, false, AttackType.Other, foe, true, true, false); }
+                try { caster.getHit(foe.getMaxHealth() * InterruptDmgPct, false, AttackType.Other, foe, false, false, true); }
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 Vector2 d = caster.current_position - foe.current_position;
                 if (d.sqrMagnitude < 0.0001f) d = new Vector2(1f, 0f);

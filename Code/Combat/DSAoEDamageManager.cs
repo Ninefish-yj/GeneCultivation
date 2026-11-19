@@ -142,7 +142,7 @@ namespace Code.Combat
 
                 foreach (Actor target in nearbyUnits)
                 {
-                    if (target == null || !target.isAlive() || Code.Data.ActorDataAccessor.GetData(target) == null) continue;
+                    if (target == null || !target.isAlive()) continue;
                     if (!includeSelf && target == healer) continue;
 
                     // 只治疗友军
@@ -151,13 +151,8 @@ namespace Code.Combat
                     float dist = Vector2.Distance(centerPosition, target.current_position);
                     if (dist > radius) continue;
 
-                    // 恢复生命值（用ActorDataAccessor访问data.health，避免FieldAccessException）
-                    var targetData = Code.Data.ActorDataAccessor.GetData(target);
-                    if (targetData != null)
-                    {
-                        float newHp = Mathf.Min(target.getHealth() + healAmount, target.getMaxHealth());
-                        targetData.health = (int)newHp;
-                    }
+                    // 走原版 changeHealth：自动向 getMaxHealth() 收敛，并触发原生生命变更路径
+                    target.changeHealth(Mathf.RoundToInt(healAmount));
                     healedCount++;
                 }
 
@@ -289,10 +284,10 @@ namespace Code.Combat
 
             try
             {
-                // 使用原版getHit方法，经过完整的抗性和防御计算
-                // 参数: 伤害, 是否暴击, 攻击类型, 攻击者, 是否显示伤害数字, 是否击退, 是否无视无敌
-                // 注意：原版AttackType只有Weapon和Other，没有Magic，统一用Other
-                target.getHit(damage, false, AttackType.Other, attacker, true, true, false);
+                // 原版签名：getHit(伤害, 闪白, 攻击类型, 攻击者, 抖动时跳过, 金属武器, 检查减伤)
+                // pCheckDamageReduction 必须为 true，否则会绕过护甲与 checkSpecialAttackLogic；
+                // pSkipIfShake 用 false，避免持续场 tick 被受击抖动帧吞掉。
+                target.getHit(damage, false, AttackType.Other, attacker, false, false, true);
             }
             catch (Exception e)
             {
