@@ -61,21 +61,13 @@ namespace Code.Combat.Fx
         // ----------------------------------------------------- 技能释放 --
 
         /// <summary>技能释放演出：中心光斑 + 命中星 + 火花迸发 + 音效；高境界追加轻击停。</summary>
-        /// <summary>v0.28.23：单位演出锚点——飞行时抬到 position_height，避免特效贴地（虚空出手观感）</summary>
+        /// <summary>
+        /// 单位演出锚点——统一走 FxAnchors.Of：
+        /// 仅在真正飞行时叠加 position_height 且限幅，避免落地单位把特效顶到天上。
+        /// </summary>
         private static Vector2 AnchorOf(Actor a, Vector2 fallback)
         {
-            try
-            {
-                if (a == null) return fallback;
-                Vector2 p = a.current_position + a.move_jump_offset;   // v0.28.30 对齐原版 updatePos
-            // v0.28.94：position_height 是"抬高量"，但飞行单位会给出很大的值 → 特效飘到天上；压到 1.2 格内
-            float h = a.position_height;
-            if (h > 1.2f) h = 1.2f;
-            if (h < -0.5f) h = -0.5f;
-            p.y += h;
-                return p;
-            }
-            catch (System.Exception) { return fallback; }
+            return FxAnchors.Of(a, fallback);
         }
 
         // v0.40.3：命中触发的自动施法期间静音"施法者脚下大爆发"（命中特效只留在目标处）

@@ -108,7 +108,7 @@ namespace Code.Combat.Fx
                     Release(i);
                     continue;
                 }
-                Vector2 p = u.Actor.current_position;
+                Vector2 p = FxAnchors.Of(u.Actor, u.Actor.current_position);
                 float r = BodyRadius(u.Actor);
                 float k = r / 0.35f;                     // 体型归一化（人类单位基准）
                 if (u.Ring != null)

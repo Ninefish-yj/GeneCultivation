@@ -122,7 +122,7 @@ namespace Code.Combat.Fx
             CodexStageFx pFx, float pTime)
         {
             if (pArt == null) return;
-            Vector2 from = pCaster != null ? pCaster.current_position + new Vector2(0f, 0.25f) : pPos;
+            Vector2 from = pCaster != null ? FxAnchors.Of(pCaster, pPos) + new Vector2(0f, 0.25f) : pPos;
             Vector2 delta = pPos - from;
             Vector2 dir = delta.sqrMagnitude > 0.0001f ? delta.normalized : Vector2.right;
             float flight = Mathf.Max(0.12f, pFx.Release * pTime);
@@ -173,7 +173,7 @@ namespace Code.Combat.Fx
             float pDelay, float pLife, float pA0, float pA1, float pSpin)
         {
             if (pTarget == null || pArt == null) return;
-            CombatFxParticle p = CombatFxCore.Spawn(pArt, pTarget.current_position + new Vector2(0f, 0.3f), Px,
+            CombatFxParticle p = CombatFxCore.Spawn(pArt, FxAnchors.Of(pTarget, pTarget.current_position) + new Vector2(0f, 0.3f), Px,
                 pLife, FxLayer.Over, 26);
             if (p == null) return;
             p.Delay = pDelay;
@@ -188,7 +188,7 @@ namespace Code.Combat.Fx
             float pDelay, float pLife, float pA0, float pA1, float pSpin)
         {
             if (pCaster == null || pArt == null) return;
-            Vector2 at = pCaster.current_position + new Vector2(0f, 0.2f);
+            Vector2 at = FxAnchors.Of(pCaster, pCaster.current_position) + new Vector2(0f, 0.2f);
             CombatFxParticle p = CombatFxCore.Spawn(pArt, at, Px, pLife, FxLayer.Over, 27);
             if (p != null)
             {

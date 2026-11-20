@@ -224,11 +224,12 @@ namespace Code.Combat
                 if (GetOffhandAssetId(attacker) != OFFHAND_ENERGY_BLADE_ID) return;
                 if (World.world == null || World.world.projectiles == null) return;
 
-                // 发射点：单位身侧偏移（垂直目标方向 0.8 格，模拟副手持刃位置）
+                // 发射点：单位身侧偏移（垂直目标方向，取小值贴住身体，
+                // 原来 0.8 格 ≈ 两个身位，副手飞刃看起来像从身边空处凭空射出）
                 Vector2 toTarget = (Vector2)target.current_position - (Vector2)attacker.current_position;
                 Vector2 side = toTarget.sqrMagnitude > 0.0001f
-                    ? Vector2.Perpendicular(toTarget.normalized) * 0.8f
-                    : new Vector2(0.8f, 0f);
+                    ? Vector2.Perpendicular(toTarget.normalized) * 0.22f
+                    : new Vector2(0.22f, 0f);
 
                 Vector3 launchPos = new Vector3(
                     attacker.current_position.x + side.x,
@@ -237,7 +238,8 @@ namespace Code.Combat
                 Vector2 targetPos = new Vector2(target.current_position.x, target.current_position.y);
                 float targetZ = 0f;
                 if (target.isInAir()) targetZ = target.getHeight();
-                float startPosZ = 0.6f * attacker.getScaleMod();
+                // 出手高度压在本体高度以内：体型加成再大也不能让飞刃从天而降
+                float startPosZ = Mathf.Min(0.35f, 0.6f * attacker.getScaleMod());
 
                 World.world.projectiles.spawn(
                     attacker, target, VirtualWeaponSystem.ENERGY_BLADE_PROJECTILE_ID,

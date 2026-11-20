@@ -439,7 +439,9 @@ namespace Code.Combat.Fx
                 {
                     if (p.FollowActor.isAlive())
                     {
-                        p.Pos = p.FollowActor.current_position + p.FollowOffset;
+                        // 与单位本体渲染位置同源（含招式位移/真实飞行高度），
+                        // 避免突进/腾空时护盾、光环、附着特效被甩在原地。
+                        p.Pos = FxAnchors.Of(p.FollowActor, p.FollowActor.current_position) + p.FollowOffset;
                     }
                     else
                     {

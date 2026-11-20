@@ -94,11 +94,13 @@ namespace Code.Realm.AbilityCodex
                 || e.EffectKind == AbilityEffectKind.Buff
                 || e.EffectKind == AbilityEffectKind.Utility;
 
+            // 攻击落点与实际渲染位置对齐（含招式位移/真实飞行高度），
+            // 否则单位突进/腾空时特效会留在原地，出现"攻击与单位分离"。
             Vector2 center = selfCentered
-                ? pCaster.current_position
+                ? FxAnchors.Of(pCaster, pCaster.current_position)
                 : target != null
-                    ? target.current_position + new Vector2(0f, 0.35f)
-                    : pCaster.current_position + new Vector2(1f, 0.2f);
+                    ? FxAnchors.Of(target, target.current_position) + new Vector2(0f, 0.35f)
+                    : FxAnchors.Of(pCaster, pCaster.current_position) + new Vector2(1f, 0.2f);
 
             int stage = 1;
             try { stage = AbilityCodexStages.StageOf(pCaster); }

@@ -32,8 +32,6 @@ namespace Code.Combat.Fx
         private const float FarZoom = 40f;
         private const float ScanEvery = 0.5f;
         private const int MinTier = 1;   // v0.54.0：1 阶起挂"修炼纹"覆盖层；10 阶起才是描边光环
-        private const float AnimUpdateEvery = 0.1f; // 动画更新间隔（秒），降低性能开销
-        private static float _nextAnimUpdate;
 
         /// <summary>单个描边的渲染器状态。</summary>
         internal sealed class Ring
@@ -140,10 +138,10 @@ namespace Code.Combat.Fx
                 Scan();
             }
 
-            // 动画所有存活描边（v0.45.44：每0.1秒更新一次，降低性能开销）
+            // 位置/朝向必须每帧同步：原来整段更新被压在 10Hz，
+            // 单位跑动/突进时描边、脚环、修炼纹会明显落后于本体（"贴图分离/滞后"）。
+            // 颜色呼吸只是纯算术，顺带每帧算也无压力。
             float time = Time.unscaledTime;
-            if (Time.realtimeSinceStartup < _nextAnimUpdate) return;
-            _nextAnimUpdate = Time.realtimeSinceStartup + AnimUpdateEvery;
 
             ActorVisibleDataArray vis = World.world.units.visible_units;
             ActorRenderData rd = World.world.units.render_data;
@@ -273,6 +271,11 @@ namespace Code.Combat.Fx
             }
 
             float texel = Mathf.Abs(sc.y) / Mathf.Max(1f, s.pixelsPerUnit);
+            // 单位本体在世界的实际高度（sprite 高 × 缩放）：光环/修炼纹都以它为基准。
+            // 原来脚环用 1.8~2.8 的绝对世界缩放，而单位只有 ~0.4 格高 → 画成整屏大的白圈。
+            float unitH = Mathf.Max(1e-4f, Mathf.Abs(s.bounds.size.y) * Mathf.Abs(sc.y));
+            float pivotY = s.rect.height > 0.001f ? Mathf.Clamp01(s.pivot.y / s.rect.height) : 0.5f;
+            float feetY = pos.y - unitH * pivotY;
             float hz = 1.2f + r.Tier * 0.05f;
             float wave = Mathf.Sin(time * hz * 6.283f + r.Phase);
 
@@ -324,26 +327,27 @@ namespace Code.Combat.Fx
             {
                 SpriteRenderer sr = r.Halo[k];
                 if (sr == null) continue;
-                // 光环大小：登神1.8倍/真神2.2倍/超神2.5倍（内层小，外层大）
+                // 光环大小：相对本体高度（登神1.5倍/真神1.55~1.85/超神1.5~2.1，内层小外层大）
                 float haloScale;
                 float rotSpeed;
                 if (r.Tier >= 13) // 超神：三层
                 {
-                    haloScale = k == 0 ? 1.8f : (k == 1 ? 2.3f : 2.8f);
+                    haloScale = k == 0 ? 1.50f : (k == 1 ? 1.80f : 2.10f);
                     rotSpeed = k == 0 ? 20f : (k == 1 ? -15f : 10f);
                 }
                 else if (r.Tier >= 12) // 真神：两层
                 {
-                    haloScale = k == 0 ? 1.9f : 2.4f;
+                    haloScale = k == 0 ? 1.55f : 1.85f;
                     rotSpeed = k == 0 ? 15f : -10f;
                 }
                 else // 登神：一层
                 {
-                    haloScale = 1.8f;
+                    haloScale = 1.50f;
                     rotSpeed = 10f;
                 }
-                // 光环位置：单位脚下（稍微往下偏移一点）
-                Vector3 haloPos = new Vector3(pos.x, pos.y - texel * 0.5f, pos.z - 0.1f);
+                haloScale *= unitH;
+                // 光环位置：贴在本体脚底（用 sprite 的实际 pivot 推算，不再假设 pos 就是脚底）
+                Vector3 haloPos = new Vector3(pos.x, feetY + unitH * 0.06f, pos.z - 0.1f);
                 // 旋转：每一层都以不同速度旋转
                 float rotation = time * rotSpeed + r.Phase;
                 sr.transform.SetPositionAndRotation(haloPos, Quaternion.Euler(0, 0, rotation));
@@ -365,9 +369,13 @@ namespace Code.Combat.Fx
                 if (r.Overlay != null)
                 {
                     if ((object)r.Overlay.sprite != mark) r.Overlay.sprite = mark;
-                    r.Overlay.transform.SetPositionAndRotation(pos, Quaternion.Euler(rot));
-                    float unitScale = Mathf.Abs(sc.y) > 1e-4f ? Mathf.Abs(sc.y) : 1f;
-                    r.Overlay.transform.localScale = new Vector3(unitScale * 1.45f, unitScale * 1.45f, 1f);
+                    // 按本体实际高度缩放并居中到身体：原来的固定 1.45 倍世界缩放与单位尺寸无关，
+                    // 会变成身体上的一块错位贴图。这里用 sprite 的 pivot 反推脚底 → 躯干中心。
+                    float markH = Mathf.Max(1e-4f, mark.bounds.size.y);
+                    float k = unitH / markH;
+                    Vector3 bodyCenter = new Vector3(pos.x, feetY + unitH * 0.5f, pos.z);
+                    r.Overlay.transform.SetPositionAndRotation(bodyCenter, Quaternion.Euler(rot));
+                    r.Overlay.transform.localScale = new Vector3(k, k, 1f);
                     Color c = TierTint(r.Tier);
                     c.a = Mathf.Clamp01(0.10f + 0.05f * (0.5f + 0.5f * wave));
                     r.Overlay.color = c;

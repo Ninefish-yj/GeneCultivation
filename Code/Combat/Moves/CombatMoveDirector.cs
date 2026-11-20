@@ -106,9 +106,11 @@ namespace Code.Combat.Moves
                 //   残影/剑弧/速度线/冲击波/领域都在飞行高度执行，不再贴地
                 try
                 {
-                    if (by.isFlying() && by.position_height > 0.02f) pos.y += by.position_height;
+                    // 限幅：position_height 异常大时会把整段演出甩到天上（与 AnchorOf 同口径）
+                    if (by.isFlying() && by.position_height > 0.02f)
+                        pos.y += Mathf.Min(by.position_height, FxAnchors.MaxFlightLift);
                     if (target != null && target.isAlive() && target.isFlying() && target.position_height > 0.02f)
-                        targetPos.y += target.position_height;
+                        targetPos.y += Mathf.Min(target.position_height, FxAnchors.MaxFlightLift);
                 }
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 // v0.21.28 记录最近招式（衔击伤害放大/反震归属查询）
