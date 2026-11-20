@@ -203,6 +203,7 @@ namespace Code.Realm.AbilityCodex
                 case "dodge":
                 case "weakened":
                 case "slow":
+                case "ds_rooted":
                     return pStatusId;
                 default:
                     return null;

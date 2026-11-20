@@ -26,6 +26,7 @@ namespace Code.Core
         // DSStatusRegistry 注册为真状态（状态栏显示 + base_stats 生效）
         public const string STATUS_WEAKENED = "weakened";
         public const string STATUS_SLOW = "slow";
+        public const string STATUS_ROOTED = "ds_rooted";   // 结根定身（不可移动 + AI 冻结，无繁殖结束效果）
 
         // ============================================================
         //  状态效果持续时间（秒，游戏内时间）
@@ -54,9 +55,6 @@ namespace Code.Core
                 DSStatusRegistry.EnsureRegistered();
                 // 直接调用addStatusEffect方法
                 actor.addStatusEffect(statusId, duration, colorEffect);
-                // v0.51：燃烧/冻结/中毒优先挂原版状态条带，缺失或无持续时间时自动跳过
-                try { Code.Combat.Fx.AbilityCodexVanillaFx.TrySpawnStatus(actor, statusId, duration); }
-                catch { }
                 // v0.21.19 状态生效回读诊断：0.51.x 无效状态 id 会静默失败
                 // （视觉贴图挂上了、状态却没生效）——立即回读 hasStatus 确诊；
                 // 失败打 Warning（Verbose 默认被过滤，Warning 一定可见）

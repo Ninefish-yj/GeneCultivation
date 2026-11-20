@@ -42,6 +42,10 @@ namespace Code.Core
                     AssetManager.status.add(Make(DSStatusManager.STATUS_SLOW, "ui/Icons/iconSlowness",
                         ("multiplier_speed", -0.3f)));
                 }
+                if (AssetManager.status.get(DSStatusManager.STATUS_ROOTED) == null)
+                {
+                    AssetManager.status.add(MakeRooted());
+                }
                 DSDebug.Verbose("[GeneCultivation] 状态资产注册入口完成");
             }
             catch (System.Exception dsEx)
@@ -65,6 +69,55 @@ namespace Code.Core
             };
             for (int i = 0; i < stats.Length; i++)
                 a.base_stats[stats[i].key] = stats[i].val;
+            return a;
+        }
+
+        /// <summary>
+        /// 结根定身：复用原版 taking_roots 的不可移动/AI 冻结标签与贴图，
+        /// 但不带 action_finish（原版扎根结束会营养繁殖，战斗控制不能触发）。
+        /// </summary>
+        private static StatusAsset MakeRooted()
+        {
+            var a = new StatusAsset
+            {
+                id = DSStatusManager.STATUS_ROOTED,
+                duration = 3f,
+                texture = "fx_status_taking_roots_t",
+                animated = true,
+                use_parent_rotation = false,
+                loop = true,
+                render_priority = 10,
+                allow_timer_reset = true,
+                can_be_cured = true,
+                path_icon = "ui/Icons/iconTakingRoots",
+                locale_id = "status_title_taking_roots",
+                locale_description = "status_description_taking_roots",
+                scale = 1f
+            };
+            a.base_stats["speed"] = -10000f;
+            a.base_stats["multiplier_speed"] = -0.3f;
+            a.base_stats.addTag("immovable");
+            a.base_stats.addTag("frozen_ai");
+            a.base_stats.addTag("stop_idle_animation");
+            try
+            {
+                Sprite[] frames = SpriteTextureLoader.getSpriteList("effects/fx_status_taking_roots_t");
+                if (frames != null && frames.Length > 0)
+                {
+                    a.sprite_list = frames;
+                }
+                else
+                {
+                    // 原版 get_sprites_count 默认直接读 sprite_list.Length，缺失时必须关掉动画避免空引用
+                    a.animated = false;
+                    a.texture = null;
+                }
+            }
+            catch
+            {
+                a.animated = false;
+                a.texture = null;
+            }
             return a;
         }
     }
