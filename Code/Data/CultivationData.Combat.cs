@@ -53,5 +53,39 @@ namespace Code.Data
             d0.custom_data_float[K_DAMAGE_REDUCE] = v;
         }
 
+        // ============================================================
+        //  怒气（普通攻击积累，满怒释放图鉴超能）
+        // ============================================================
+        private const string K_RAGE = "ds_rage";
+        private const string K_RAGE_TIME = "ds_rage_t";
+
+        public static float GetRage(Actor actor)
+        {
+            if (actor == null) return 0f;
+            var d0 = ActorDataAccessor.GetData(actor);
+            if (d0 == null || d0.custom_data_float == null) return 0f;
+            d0.custom_data_float.TryGetValue(K_RAGE, out float val);
+            return val;
+        }
+        public static float GetRageTime(Actor actor)
+        {
+            if (actor == null) return 0f;
+            var d0 = ActorDataAccessor.GetData(actor);
+            if (d0 == null || d0.custom_data_float == null) return 0f;
+            d0.custom_data_float.TryGetValue(K_RAGE_TIME, out float val);
+            return val;
+        }
+        /// <summary>同时写入怒气值与时间戳（时间戳用于脱战衰减计算）。</summary>
+        public static void SetRage(Actor actor, float value, float time)
+        {
+            if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
+            var d0 = ActorDataAccessor.GetData(actor);
+            if (d0 == null) return;
+            EnsureCustomDataInitialized(actor);
+            if (d0.custom_data_float == null) return;
+            d0.custom_data_float[K_RAGE] = Mathf.Max(0f, value);
+            d0.custom_data_float[K_RAGE_TIME] = time;
+        }
+
     }
 }

@@ -99,9 +99,6 @@ namespace Code.Core
         /// <summary>清理Realm模块的字典</summary>
         private static void PruneRealmDictionaries(HashSet<long> aliveIds)
         {
-            // PrototypeSkillTable._nextCast
-            PruneActorDict(Code.Realm.PrototypeSkillTable._nextCast, aliveIds);
-
             // HighTierFlight._combat
             PruneActorDict(Code.Realm.HighTierFlight._combat, aliveIds);
 
@@ -214,8 +211,6 @@ namespace Code.Core
             try
             {
                 // Realm 模块
-                if (Code.Realm.PrototypeSkillTable._nextCast != null)
-                    Code.Realm.PrototypeSkillTable._nextCast.Remove(deadActor);
                 if (Code.Realm.HighTierFlight._combat != null)
                     Code.Realm.HighTierFlight._combat.Remove(deadActor);
                 if (Code.Realm.DSDomainSystem.s_active != null)

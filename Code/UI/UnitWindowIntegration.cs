@@ -107,6 +107,11 @@ namespace Code.UI
                     ShowStatRow(__instance, UILocalization.Get("unit_prototype"),
                         string.IsNullOrEmpty(stageName) ? codexEntry.Name : stageName,
                         null, MetaType.None, -1L, false, null, null, null, false);
+                    // 行1.1.1：怒气（普通攻击积累，满怒自动释放图鉴超能）
+                    float rage = Code.Combat.RageSystem.Current(actor, Time.realtimeSinceStartup);
+                    ShowStatRow(__instance, UILocalization.Get("unit_rage"),
+                        Mathf.RoundToInt(rage) + " / " + Mathf.RoundToInt(Code.Combat.RageSystem.MaxRage),
+                        null, MetaType.None, -1L, false, null, null, null, false);
                 }
                 // 行1.2：登神级种族（11阶以上脱离原种族成为独立种族，种族名=前缀称号+之裔；真神用神名）
                 if (Code.Realm.TranscendentSpeciesSystem.IsTranscendent(actor))

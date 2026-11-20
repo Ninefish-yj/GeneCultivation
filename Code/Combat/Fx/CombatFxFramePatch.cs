@@ -133,8 +133,7 @@ namespace Code.Combat.Fx
                         try { Code.Combat.Moves.CombatMovePose.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("MovePose", e); }      // v0.21.5 招式动作姿态衰减
                         try { Code.Combat.Moves.CombatImpactPose.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("ImpactPose", e); }    // v0.21.11 受击反应姿态衰减
                         try { Code.Realm.Prototype.SummonEngine.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("SummonEngine", e); }   // v0.18.99 召唤物生命周期（与演出同节奏）
-                        // v0.49.0：图鉴超能主动施放（每 0.5s 扫描一次，代价/演出/结算全在独立引擎内）
-                        try { Code.Realm.PrototypeSkillTable.TryCastAll(UnityEngine.Time.realtimeSinceStartup); } catch (System.Exception e) { Code.Core.Safe.Report("ProtoSkill", e); }
+                        // v0.56.0：图鉴超能改为"普攻攒怒、满怒施放"（RageSystem），不再定时扫描自动施法
                         try { Code.Combat.Moves.CombatMoveDirector.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("MoveDirector", e); }  // v0.21.0 招式冷却
                         long brainT0 = Code.Core.PerfMeter.Begin();
                         try { Code.Combat.AI.CombatBrain.Tick(dt); }    // v0.21.0 战斗AI决策（节流）
