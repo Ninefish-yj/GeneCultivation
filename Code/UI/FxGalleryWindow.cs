@@ -8,6 +8,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Code.Combat.Fx;
 using Code.Core;
 using Code.Realm.AbilityCodex;
@@ -43,6 +44,7 @@ namespace Code.UI
         private int _artIndex;
         private Vector2 _artScroll;
         private float _artStart;
+        private string _exportMsg = "";
 
         private int _seriesFilter;              // 0 = 全部
         private int _entryIndex;
@@ -205,7 +207,7 @@ namespace Code.UI
             Sprite sp = AbilityCodexArt.TryResolve(key);
             GUI.DrawTexture(new Rect(view.x, view.y, view.width, view.height), DSUITheme.WindowBgTexture);
 
-            float box = Mathf.Min(view.width - 40f, view.height - 140f);
+            float box = Mathf.Min(view.width - 40f, view.height - 185f);
             Rect boxRect = new Rect(view.x + (view.width - box) * 0.5f, view.y + 16f, box, box);
             GUI.DrawTexture(boxRect, Texture2D.blackTexture);
             if (sp != null)
@@ -235,6 +237,11 @@ namespace Code.UI
             }
             GUI.Label(new Rect(view.x + 20f, y, view.width - 40f, 44f),
                 "← → 切换图元；窗口可拖动标题栏移动。图元只存 alpha，颜色由粒子或技能主色染出。", _smallStyle);
+
+            if (GUI.Button(new Rect(view.x + 20f, view.yMax - 34f, 150f, 26f), "导出全部图元 PNG"))
+                _exportMsg = ExportAll();
+            if (!string.IsNullOrEmpty(_exportMsg))
+                GUI.Label(new Rect(view.x + 178f, view.yMax - 32f, view.width - 198f, 40f), _exportMsg, _smallStyle);
         }
 
         // ---------------------------------------------------------------- 超能演出
@@ -409,6 +416,51 @@ namespace Code.UI
 
         // ---------------------------------------------------------------- 数据与工具
 
+        /// <summary>把图库里的全部图元导出成 PNG，便于美术直接替换（放回 GameResources/fx/ 即生效）。</summary>
+        private string ExportAll()
+        {
+            try
+            {
+                string dir = Path.Combine(Application.persistentDataPath, "GeneCultivation", "fx_export");
+                Directory.CreateDirectory(dir);
+                int ok = 0, fail = 0;
+                for (int i = 0; i < _arts.Count; i++)
+                {
+                    Sprite sp = AbilityCodexArt.TryResolve(_arts[i]);
+                    if (sp == null) { fail++; continue; }
+                    if (SaveSpritePng(sp, Path.Combine(dir, _arts[i] + ".png"))) ok++;
+                    else fail++;
+                }
+                return string.Format("已导出 {0} 张（失败 {1}）：{2}", ok, fail, dir);
+            }
+            catch (Exception e)
+            {
+                return "导出失败: " + e.Message;
+            }
+        }
+
+        private static bool SaveSpritePng(Sprite pSprite, string pPath)
+        {
+            try
+            {
+                Texture2D src = pSprite.texture;
+                Rect tr = pSprite.textureRect;
+                int w = Mathf.Max(1, (int)tr.width);
+                int h = Mathf.Max(1, (int)tr.height);
+                Color[] px = src.GetPixels((int)tr.x, (int)tr.y, w, h);
+                Texture2D outTex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+                outTex.SetPixels(px);
+                outTex.Apply();
+                File.WriteAllBytes(pPath, outTex.EncodeToPNG());
+                UnityEngine.Object.Destroy(outTex);
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
         private void EnsureCatalog()
         {
             if (_catalogReady) return;
@@ -418,6 +470,10 @@ namespace Code.UI
             AddArt(set, "DivineCircle");
             AddArt(set, "DivineVision");
             AddArt(set, "Burst");
+            string[] hand = { "HandCrack", "HandRuneGlow", "HandAsh", "HandEmber", "HandScorch",
+                "HandWaterStain", "HandVoidWarp", "HandSparkAir", "HandMist", "HandEmbersFloat",
+                "HandSoulWisp", "HandCultivatorMark" };
+            for (int i = 0; i < hand.Length; i++) AddArt(set, hand[i]);
             foreach (AbilityCodexEntry e in AbilityCodexDb.All)
             {
                 for (int st = 1; st <= 3; st++)

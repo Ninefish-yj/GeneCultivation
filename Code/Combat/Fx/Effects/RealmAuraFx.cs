@@ -31,7 +31,7 @@ namespace Code.Combat.Fx
         /// <summary>相机 orthographicSize 超过此值时不画描边。</summary>
         private const float FarZoom = 40f;
         private const float ScanEvery = 0.5f;
-        private const int MinTier = 10;   // 使徒及以上
+        private const int MinTier = 1;   // v0.54.0：1 阶起挂"修炼纹"覆盖层；10 阶起才是描边光环
         private const float AnimUpdateEvery = 0.1f; // 动画更新间隔（秒），降低性能开销
         private static float _nextAnimUpdate;
 
@@ -41,6 +41,7 @@ namespace Code.Combat.Fx
             public long Id;
             public SpriteRenderer[] R;   // 描边（4/6/8个）
             public SpriteRenderer[] Halo; // 脚下光环（登神1/真神2/超神3个）
+            public SpriteRenderer Overlay; // v0.54.0：低阶修炼者的身体修炼纹覆盖层
             public int N;
             public int HaloN;
             public int Seen;
@@ -52,6 +53,7 @@ namespace Code.Combat.Fx
         private static readonly List<long> _drop = new List<long>();
         private static readonly Stack<SpriteRenderer> _free = new Stack<SpriteRenderer>();
         private static readonly Stack<SpriteRenderer> _freeHalo = new Stack<SpriteRenderer>();
+        private static readonly Stack<SpriteRenderer> _freeOverlay = new Stack<SpriteRenderer>();
         private static readonly List<int> _cands = new List<int>();
         private static readonly List<int> _candTier = new List<int>();
         private static readonly List<long> _candIds = new List<long>();
@@ -244,12 +246,13 @@ namespace Code.Combat.Fx
         private static void Place(Ring r, Sprite s, Vector3 pos, Vector3 sc, Vector3 rot, bool fight, float time)
         {
             EnsureHaloSprite();
+            bool high = r.Tier >= 10;
 
             // v0.45.29：登神三阶分层特效（三层旋转符文环）
             // 登神（11阶）：4个描边 + 1层脚下金色光环（简单圆环，缓慢旋转）
             // 真神（12阶）：6个描边 + 2层脚下紫色光环（内层旋转 + 外层反向旋转）
             // 超神（13阶）：8个描边 + 3层脚下白色光环（三层旋转，像天体符文环）
-            int want = r.Tier >= 13 ? 8 : (r.Tier >= 12 ? 6 : 4);
+            int want = !high ? 0 : (r.Tier >= 13 ? 8 : (r.Tier >= 12 ? 6 : 4));
             while (r.N < want)
             {
                 SpriteRenderer sr = Take();
@@ -259,7 +262,7 @@ namespace Code.Combat.Fx
             }
 
             // 脚下光环：登神1层/真神2层/超神3层
-            int wantHalo = r.Tier >= 13 ? 3 : (r.Tier >= 12 ? 2 : (r.Tier >= 11 ? 1 : 0));
+            int wantHalo = !high ? 0 : (r.Tier >= 13 ? 3 : (r.Tier >= 12 ? 2 : (r.Tier >= 11 ? 1 : 0)));
             while (r.HaloN < wantHalo)
             {
                 SpriteRenderer sr = TakeHalo();
@@ -353,6 +356,59 @@ namespace Code.Combat.Fx
                 sr.color = haloColor;
                 if (!sr.enabled) sr.enabled = true;
             }
+
+            // v0.54.0：低阶修炼者的"修炼纹"覆盖层（不替换身体，只叠一层淡纹）
+            Sprite mark = high ? null : CombatFxArt.HandCultivatorMark;
+            if (mark != null)
+            {
+                if (r.Overlay == null) r.Overlay = TakeOverlay();
+                if (r.Overlay != null)
+                {
+                    if ((object)r.Overlay.sprite != mark) r.Overlay.sprite = mark;
+                    r.Overlay.transform.SetPositionAndRotation(pos, Quaternion.Euler(rot));
+                    float unitScale = Mathf.Abs(sc.y) > 1e-4f ? Mathf.Abs(sc.y) : 1f;
+                    r.Overlay.transform.localScale = new Vector3(unitScale * 1.45f, unitScale * 1.45f, 1f);
+                    Color c = TierTint(r.Tier);
+                    c.a = Mathf.Clamp01(0.10f + 0.05f * (0.5f + 0.5f * wave));
+                    r.Overlay.color = c;
+                    if (!r.Overlay.enabled) r.Overlay.enabled = true;
+                }
+            }
+            else if (r.Overlay != null && r.Overlay.enabled)
+            {
+                r.Overlay.enabled = false;
+            }
+        }
+
+        /// <summary>低阶修炼纹的品阶色（与高阶描边色区分：1~3 青、4~6 碧、7~9 金紫）。</summary>
+        private static Color TierTint(int tier)
+        {
+            if (tier >= 9) return new Color(1.00f, 0.86f, 0.48f);
+            if (tier >= 7) return new Color(0.80f, 0.66f, 1.00f);
+            if (tier >= 4) return new Color(0.56f, 0.92f, 0.76f);
+            return new Color(0.62f, 0.82f, 1.00f);
+        }
+
+        private static SpriteRenderer TakeOverlay()
+        {
+            while (_freeOverlay.Count > 0)
+            {
+                SpriteRenderer pooled = _freeOverlay.Pop();
+                if (pooled != null) return pooled;
+            }
+            if (_root == null)
+            {
+                GameObject rootGo = new GameObject("GeneRealmAura");
+                Object.DontDestroyOnLoad(rootGo);
+                _root = rootGo.transform;
+            }
+            GameObject go = new GameObject("mark");
+            go.transform.SetParent(_root, false);
+            SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+            sr.sortingLayerID = SortingLayer.NameToID("Objects");
+            sr.sortingOrder = 885;
+            sr.enabled = false;
+            return sr;
         }
 
         private static SpriteRenderer Take()
@@ -422,6 +478,13 @@ namespace Code.Combat.Fx
                 r.Halo[k] = null;
             }
             r.HaloN = 0;
+
+            if (r.Overlay != null)
+            {
+                r.Overlay.enabled = false;
+                _freeOverlay.Push(r.Overlay);
+                r.Overlay = null;
+            }
         }
 
         private static void ReleaseAll()

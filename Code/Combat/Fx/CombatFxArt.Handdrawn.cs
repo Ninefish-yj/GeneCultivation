@@ -50,6 +50,70 @@ namespace Code.Combat.Fx
         internal static Sprite HandEmbersFloat { get { EnsureInit(); return _handEmbersFloat; } }
         private static Sprite _handSoulWisp;
         internal static Sprite HandSoulWisp { get { EnsureInit(); return _handSoulWisp; } }
+        private static Sprite _handCultivatorMark;
+        internal static Sprite HandCultivatorMark { get { EnsureInit(); return _handCultivatorMark; } }
+
+        /// <summary>
+        /// 外部 PNG 覆盖：GameResources/fx/&lt;键&gt;.png 存在时优先使用，
+        /// 用图库导出后即可直接改图；缺失或加载失败仍回退程序化图元。
+        /// </summary>
+        private static void ApplyExternalOverrides()
+        {
+            _detailedFireVortex = Ext("DetailedFireVortex", _detailedFireVortex);
+            _detailedIceLotus = Ext("DetailedIceLotus", _detailedIceLotus);
+            _detailedStormCloud = Ext("DetailedStormCloud", _detailedStormCloud);
+            _detailedWaterSpout = Ext("DetailedWaterSpout", _detailedWaterSpout);
+            _detailedWindCyclone = Ext("DetailedWindCyclone", _detailedWindCyclone);
+            _detailedRockSpikes = Ext("DetailedRockSpikes", _detailedRockSpikes);
+            _detailedMetalLotus = Ext("DetailedMetalLotus", _detailedMetalLotus);
+            _detailedWorldTree = Ext("DetailedWorldTree", _detailedWorldTree);
+            _detailedHolyWheel = Ext("DetailedHolyWheel", _detailedHolyWheel);
+            _detailedAbyssRift = Ext("DetailedAbyssRift", _detailedAbyssRift);
+            _detailedVoidDistortion = Ext("DetailedVoidDistortion", _detailedVoidDistortion);
+            _detailedTimeHourglass = Ext("DetailedTimeHourglass", _detailedTimeHourglass);
+            _detailedStarChart = Ext("DetailedStarChart", _detailedStarChart);
+            _detailedBloodMoon = Ext("DetailedBloodMoon", _detailedBloodMoon);
+            _detailedSoulLantern = Ext("DetailedSoulLantern", _detailedSoulLantern);
+            _detailedSealArray = Ext("DetailedSealArray", _detailedSealArray);
+            _detailedRuneMandal = Ext("DetailedRuneMandal", _detailedRuneMandal);
+            _detailedHealingBloom = Ext("DetailedHealingBloom", _detailedHealingBloom);
+            _detailedPoisonBloom = Ext("DetailedPoisonBloom", _detailedPoisonBloom);
+            _detailedGlassShatter = Ext("DetailedGlassShatter", _detailedGlassShatter);
+            _detailedSoulChain = Ext("DetailedSoulChain", _detailedSoulChain);
+            _detailedDebrisCone = Ext("DetailedDebrisCone", _detailedDebrisCone);
+            _detailedCompositeShockRings = Ext("DetailedCompositeShockRings", _detailedCompositeShockRings);
+
+            _handRuneRing = Ext("RuneRing", _handRuneRing);
+            _handDivineCircle = Ext("DivineCircle", _handDivineCircle);
+            _handDivineVision = Ext("DivineVision", _handDivineVision);
+            _handBurst = Ext("Burst", _handBurst);
+            _handCrack = Ext("HandCrack", _handCrack);
+            _handRuneGlow = Ext("HandRuneGlow", _handRuneGlow);
+            _handAsh = Ext("HandAsh", _handAsh);
+            _handEmber = Ext("HandEmber", _handEmber);
+            _handScorch = Ext("HandScorch", _handScorch);
+            _handWaterStain = Ext("HandWaterStain", _handWaterStain);
+            _handVoidWarp = Ext("HandVoidWarp", _handVoidWarp);
+            _handSparkAir = Ext("HandSparkAir", _handSparkAir);
+            _handMist = Ext("HandMist", _handMist);
+            _handEmbersFloat = Ext("HandEmbersFloat", _handEmbersFloat);
+            _handSoulWisp = Ext("HandSoulWisp", _handSoulWisp);
+            _handCultivatorMark = Ext("HandCultivatorMark", _handCultivatorMark);
+        }
+
+        private static Sprite Ext(string pKey, Sprite pFallback)
+        {
+            try
+            {
+                Sprite s = Code.UI.GeneIconCache.GetUiIcon("fx/" + pKey);
+                if (s != null) return s;
+            }
+            catch (Exception)
+            {
+                // 外部图不可用不影响内置图元
+            }
+            return pFallback;
+        }
 
         /// <summary>符文环：双环 + 12 道符刻 + 四方菱形，环间留空以免糊成一团。</summary>
         private static Sprite MakeHandRuneRing(int w, int h)
@@ -375,6 +439,31 @@ namespace Code.Combat.Fx
                 a = Mathf.Max(a, Mathf.Clamp01(1f - (Mathf.Sqrt((dx - 0.10f) * (dx - 0.10f) + (dy - 0.72f) * (dy - 0.72f)) / 0.06f)) * 0.8f);
                 a = Mathf.Max(a, Mathf.Clamp01(1f - (Mathf.Sqrt((dx + 0.12f) * (dx + 0.12f) + (dy - 0.62f) * (dy - 0.62f)) / 0.045f)) * 0.6f);
                 return Mathf.Clamp01(a * (1f - r * 0.35f));
+            });
+        }
+        /// <summary>修炼纹：单位覆盖层——任脉一条主线、三处气穴、外围淡淡灵光。</summary>
+        private static Sprite MakeHandCultivatorMark(int w, int h)
+        {
+            return Make(w, h, (x, y) =>
+            {
+                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
+                if (r > 1f) return 0f;
+                float a = Mathf.Clamp01(1f - r) * 0.10f;
+                // 任脉：微微弯曲的中线
+                float spine = 0.05f * Mathf.Sin(dy * 5f);
+                a = Mathf.Max(a, DBand(dx, spine, 0.020f) * (0.55f - 0.20f * Mathf.Abs(dy)));
+                // 三处气穴
+                float[] ny = { 0.34f, 0f, -0.34f };
+                for (int i = 0; i < 3; i++)
+                {
+                    float d = Mathf.Sqrt((dx - spine) * (dx - spine) + (dy - ny[i]) * (dy - ny[i]));
+                    if (d < 0.055f) a = Mathf.Max(a, (1f - d / 0.055f) * 0.55f);
+                }
+                // 外围灵光：断续的弧
+                float arc = Mathf.Repeat(ang, Mathf.PI * 0.5f) / (Mathf.PI * 0.5f);
+                if (arc > 0.15f && arc < 0.55f && r > 0.80f && r < 0.90f)
+                    a = Mathf.Max(a, 0.20f * (1f - (r - 0.80f) / 0.10f));
+                return Mathf.Clamp01(a);
             });
         }
     }

@@ -1,6 +1,6 @@
 # 基因修炼（Gene Cultivation）Code Wiki
 
-> 面向开发者与维护者的项目结构化文档。基于仓库源码静态分析整理，对应版本 **v0.54.0**。
+> 面向开发者与维护者的项目结构化文档。基于仓库源码静态分析整理，对应版本 **v0.55.0**。
 
 ## 1. 项目是什么
 
@@ -15,7 +15,7 @@
 | 项目属性 | 值 |
 | --- | --- |
 | 模组名 / GUID | 基因修炼（Gene Cultivation） / `GeneCultivation` |
-| 当前版本 | `0.54.0`（[mod.json](../mod.json)） |
+| 当前版本 | `0.55.0`（[mod.json](../mod.json)） |
 | 目标游戏版本 | WorldBox build `725` |
 | 语言 / 框架 | C# 11 / .NET Framework 4.8（`net48`） |
 | 宿主 | NeoModLoader（NML）+ Harmony（0Harmony） |

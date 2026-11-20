@@ -24,6 +24,18 @@ namespace Code.Combat.Fx
                 case "DivineCircle": return CombatFxArt.HandDivineCircle;
                 case "DivineVision": return CombatFxArt.HandDivineVision;
                 case "Burst": return CombatFxArt.HandBurst;
+                case "HandCrack": return CombatFxArt.HandCrack;
+                case "HandRuneGlow": return CombatFxArt.HandRuneGlow;
+                case "HandAsh": return CombatFxArt.HandAsh;
+                case "HandEmber": return CombatFxArt.HandEmber;
+                case "HandScorch": return CombatFxArt.HandScorch;
+                case "HandWaterStain": return CombatFxArt.HandWaterStain;
+                case "HandVoidWarp": return CombatFxArt.HandVoidWarp;
+                case "HandSparkAir": return CombatFxArt.HandSparkAir;
+                case "HandMist": return CombatFxArt.HandMist;
+                case "HandEmbersFloat": return CombatFxArt.HandEmbersFloat;
+                case "HandSoulWisp": return CombatFxArt.HandSoulWisp;
+                case "HandCultivatorMark": return CombatFxArt.HandCultivatorMark;
                 case "DetailedFireVortex": return CombatFxArt.DetailedFireVortex;
                 case "DetailedIceLotus": return CombatFxArt.DetailedIceLotus;
                 case "DetailedStormCloud": return CombatFxArt.DetailedStormCloud;

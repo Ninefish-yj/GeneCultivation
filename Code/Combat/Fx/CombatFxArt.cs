@@ -307,9 +307,11 @@ namespace Code.Combat.Fx
                 _handMist = MakeHandMist(64, 64);
                 _handEmbersFloat = MakeHandEmbersFloat(64, 64);
                 _handSoulWisp = MakeHandSoulWisp(64, 64);
+                _handCultivatorMark = MakeHandCultivatorMark(64, 64);
                 // 若玩家放了 GameResources/ui/fx_circle.png，则整张法阵直接用该图（质量等同美术图）
                 try { _customCircle = Code.UI.GeneIconCache.GetUiIcon("ui/fx_circle"); }
                 catch (System.Exception dsEx) { _customCircle = null; Code.Core.DSDebug.Verbose("[CombatFxArt] 可选图 ui/fx_circle 加载失败: " + dsEx.Message); }
+                ApplyExternalOverrides();   // GameResources/fx/<key>.png 优先于程序化图元
                 FlushAtlas();   // 静态图元全部写入图集后统一上传（避免逐张 Apply）
                 return true;
             }
