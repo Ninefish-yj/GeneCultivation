@@ -39,19 +39,57 @@ namespace Code.Combat.Fx
             tex.Apply(false, false);
             return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
         }
-        /// <summary>v0.48.4：全工程唯一的程序化精灵工厂——中心高光、内描边、边缘透光、细颗粒，
-        /// 不再有"纯白剪影"的分叉实现（ElementFxArt / PrototypeVariantArt / ShardStormFx 全部改走这里）。
+        /// <summary>v0.57.0：alpha 缓冲复用，避免每次生成图元都 new（运行时懒生成路径也会走这里）。</summary>
+        private static float[] _alphaBuf;
+
+        /// <summary>v0.48.4：全工程唯一的程序化精灵工厂。
+        /// v0.57.0：改为动漫色阶（四阶量化 + 白核 + 描边高光），不再有"纯白剪影"的分叉实现。
         /// ppu 与像素宽度等比：提高分辨率时传 DesignPpu(设计宽, 实际宽)，世界尺寸保持不变。</summary>
         internal static Sprite BuildSprite(int w, int h, Func<int, int, float> alpha,
-            float ppu = 100f, FilterMode filter = FilterMode.Bilinear)
+            float ppu = 100f, FilterMode filter = FilterMode.Bilinear, bool pCel = true)
         {
             // 任何路径首次生成图元都保证整套库已就绪（Init 内部重入由 _initState=1 挡住）
             EnsureInit();
-            Color32[] px = new Color32[w * h];
+            int n = w * h;
+            // 小图元（火花/碎石/细环，5~25px）：四阶色阶会退化成纯白块，保留原细明暗
+            if (w < 32 || h < 32)
+            {
+                Color32[] small = new Color32[n];
+                for (int y = 0; y < h; y++)
+                {
+                    int row = y * w;
+                    for (int x = 0; x < w; x++)
+                        small[row + x] = SmallShadePixel(x, y, w, h, Mathf.Clamp01(alpha(x, y)));
+                }
+                Sprite s0 = PackSprite(small, w, h, ppu, filter);
+                if (_initState == 2) FlushAtlas();
+                return s0;
+            }
+            if (_alphaBuf == null || _alphaBuf.Length < n) _alphaBuf = new float[n];
+            float[] am = _alphaBuf;
+            int solid = 0;
             for (int y = 0; y < h; y++)
             {
+                int row = y * w;
                 for (int x = 0; x < w; x++)
-                    px[y * w + x] = ShadePixel(x, y, w, h, Mathf.Clamp01(alpha(x, y)));
+                {
+                    float v = Mathf.Clamp01(alpha(x, y));
+                    am[row + x] = v;
+                    if (v > 0.5f) solid++;
+                }
+            }
+            // 线描图元（法阵/纹章，覆盖率高但实心像素少）：不做四阶量化，避免细线被压成白块
+            bool lineArt = solid < n * 0.22f;
+            Color32[] px = new Color32[n];
+            for (int y = 0; y < h; y++)
+            {
+                int row = y * w;
+                for (int x = 0; x < w; x++)
+                {
+                    if (!pCel) px[row + x] = SmallShadePixel(x, y, w, h, am[row + x]);
+                    else if (lineArt) px[row + x] = CelLinePixel(x, y, w, h, am[row + x]);
+                    else px[row + x] = CelShadePixel(x, y, w, h, am[row + x], am);
+                }
             }
             Sprite sp = PackSprite(px, w, h, ppu, filter);
             // 运行时惰性生成的图元不在 Init 内，写入后立即上传
@@ -59,23 +97,88 @@ namespace Code.Combat.Fx
             return sp;
         }
 
-        /// <summary>统一明暗：中心高光、内描边、边缘透光、细颗粒。静态图元与原型帧共用。</summary>
-        private static Color32 ShadePixel(int x, int y, int w, int h, float a)
+        /// <summary>小图元专用（&lt;32px）：原版细明暗，不做色阶量化。</summary>
+        private static Color32 SmallShadePixel(int x, int y, int w, int h, float a)
         {
             if (a <= 0.004f) return new Color32(255, 255, 255, 0);
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
             float maxR = Mathf.Max(1f, Mathf.Min(cx, cy));
             float dx = (x - cx) / maxR, dy = (y - cy) / maxR;
             float r = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy));
-            float core = Mathf.Lerp(1.32f, 0.94f, r);                       // 中心高光
-            float rim = Mathf.Clamp01(1f - Mathf.Abs(a - 0.55f) / 0.2f) * 0.5f; // 内描边
+            float core = Mathf.Lerp(1.32f, 0.94f, r);
+            float rim = Mathf.Clamp01(1f - Mathf.Abs(a - 0.55f) / 0.2f) * 0.5f;
             float edge = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, r)) * 0.14f;
             float grain = (((x * 13 + y * 7) & 7) / 7f - 0.5f) * 0.05f;
             float lum = Mathf.Clamp(core + rim + edge + grain, 0.72f, 1.5f);
-            byte R = (byte)Mathf.Clamp(255f * lum, 0f, 255f);
-            byte G = (byte)Mathf.Clamp(255f * (lum - edge * 0.55f), 0f, 255f);
-            byte B = (byte)Mathf.Clamp(255f * (lum + edge), 0f, 255f);
-            return new Color32(R, G, B, (byte)(a * 255f));
+            return new Color32(
+                (byte)Mathf.Clamp(255f * lum, 0f, 255f),
+                (byte)Mathf.Clamp(255f * (lum - edge * 0.55f), 0f, 255f),
+                (byte)Mathf.Clamp(255f * (lum + edge), 0f, 255f),
+                (byte)(a * 255f));
+        }
+
+        /// <summary>兼容入口：原型帧演化（无邻域 alpha 图）沿用细明暗。</summary>
+        private static Color32 ShadePixel(int x, int y, int w, int h, float a)
+            => SmallShadePixel(x, y, w, h, a);
+
+        /// <summary>线描图元专用：整体提亮 + 中心白核，不做量化（保护细结构）。</summary>
+        private static Color32 CelLinePixel(int x, int y, int w, int h, float a)
+        {
+            if (a <= 0.004f) return new Color32(255, 255, 255, 0);
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float maxR = Mathf.Max(1f, Mathf.Min(cx, cy));
+            float dx = (x - cx) / maxR, dy = (y - cy) / maxR;
+            float r = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy));
+            float tone = Mathf.Lerp(1.42f, 1.16f, r);
+            if (r < 0.12f) tone = 1.60f;
+            float grain = (((x * 13 + y * 7) & 7) / 7f - 0.5f) * 0.03f;
+            float lum = tone + grain;
+            float warm = Mathf.Clamp01(Mathf.InverseLerp(1.16f, 1.60f, tone));
+            return new Color32(
+                (byte)Mathf.Clamp(255f * lum * (0.95f + 0.09f * warm), 0f, 255f),
+                (byte)Mathf.Clamp(255f * lum * (0.97f + 0.03f * warm), 0f, 255f),
+                (byte)Mathf.Clamp(255f * lum * (1.06f - 0.10f * warm), 0f, 255f),
+                (byte)(a * 255f));
+        }
+
+        /// <summary>v0.57.0 动漫色阶：四阶量化 + 纯白核 + 1px 描边高光 + 暗部偏冷/亮部偏暖。
+        /// 只改 RGB，alpha 与原图元一致（形状不变）；粒子 tint 仍是乘算，色阶会透出来。</summary>
+        private static Color32 CelShadePixel(int x, int y, int w, int h, float a, float[] am)
+        {
+            if (a <= 0.004f) return new Color32(255, 255, 255, 0);
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float maxR = Mathf.Max(1f, Mathf.Min(cx, cy));
+            float dx = (x - cx) / maxR, dy = (y - cy) / maxR;
+            float r = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy));
+            // 连续底光（保留一点体积感），再量化成 4 阶
+            float baseLum = Mathf.Lerp(1.30f, 0.66f, r);
+            float q = Mathf.Round(Mathf.Clamp01((baseLum - 0.62f) / 0.22f));
+            float tone = 0.70f + q * 0.22f;                 // 0.70 / 0.92 / 1.14 / 1.36
+            tone = Mathf.Lerp(tone, baseLum, 0.22f);         // 20% 连续过渡，防止大色块生硬
+            // 纯白核（加法混合下会真正发亮）
+            if (r < 0.16f) tone = 1.62f;
+            // 1px 描边高光：自身不透明、邻域有透明像素
+            int i = y * w + x;
+            float edgeA = 1f;
+            if (x > 0) edgeA = Mathf.Min(edgeA, am[i - 1]);
+            if (x < w - 1) edgeA = Mathf.Min(edgeA, am[i + 1]);
+            if (y > 0) edgeA = Mathf.Min(edgeA, am[i - w]);
+            if (y < h - 1) edgeA = Mathf.Min(edgeA, am[i + w]);
+            bool boundary = a > 0.42f && edgeA < 0.34f;
+            if (boundary) tone = 1.46f;
+            // 冷暖偏移：暗部偏蓝紫，亮部偏暖金
+            float warm = Mathf.Clamp01(Mathf.InverseLerp(0.70f, 1.62f, tone));
+            // 细颗粒（只保留一点点，避免塑料感）
+            float grain = (((x * 13 + y * 7) & 7) / 7f - 0.5f) * 0.035f;
+            float lum = tone + grain;
+            float R = 255f * lum * (0.94f + 0.10f * warm);
+            float G = 255f * lum * (0.97f + 0.03f * warm);
+            float B = 255f * lum * (1.07f - 0.11f * warm);
+            return new Color32(
+                (byte)Mathf.Clamp(R, 0f, 255f),
+                (byte)Mathf.Clamp(G, 0f, 255f),
+                (byte)Mathf.Clamp(B, 0f, 255f),
+                (byte)(a * 255f));
         }
 
         /// <summary>提高分辨率时保持世界尺寸不变：PPU 按像素宽度等比放大。</summary>

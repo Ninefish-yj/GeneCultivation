@@ -108,7 +108,10 @@ namespace Code.Combat.Fx
             float h = cam.orthographicSize * 2f;
             float w = h * cam.aspect;
             _veil.transform.position = new Vector3(cam.transform.position.x, cam.transform.position.y, 0f);
-            _veil.transform.localScale = new Vector3(w + 2f, h + 2f, 1f);
+            // v0.57.0：白图元只有 0.01 世界单位，按 sprite 实际尺寸换算（原来直接当世界宽 → 暗幕几乎不可见）
+            Vector3 vs = _veil.sprite != null ? _veil.sprite.bounds.size : Vector3.one;
+            _veil.transform.localScale = new Vector3((w + 2f) / Mathf.Max(0.0001f, vs.x),
+                (h + 2f) / Mathf.Max(0.0001f, vs.y), 1f);
             Color c = _veilColor;
             c.a = _veilA;
             _veil.color = c;

@@ -167,6 +167,10 @@ namespace Code.Combat.Fx
         /// <summary>v0.47.9：池中空闲粒子数（诊断用）</summary>
         public static int FreeCount => _free.Count;
 
+        /// <summary>v0.57.0：屏幕演出层复用的材质（EnsureInit 后有效）。</summary>
+        internal static Material AdditiveMaterial { get { EnsureInit(); return _additive; } }
+        internal static Material NormalMaterial { get { EnsureInit(); return _normal; } }
+
         /// <summary>原版 fx 特效帧宽归一化：把 EffectsLibrary 特效缩放到「目标世界宽」。
         /// 原版 fx 素材帧宽大（256px+），EffectsLibrary 的 prepare(scale) 是精灵缩放倍数
         /// （世界宽 = scale×帧宽/PPU），硬编码 0.5 倍依然有 1~2 世界单位宽（2~4 倍人类单位），

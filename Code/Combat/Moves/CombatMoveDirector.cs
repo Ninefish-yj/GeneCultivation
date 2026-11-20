@@ -199,6 +199,13 @@ namespace Code.Combat.Moves
             Color fxColor = fireTemplate || thunderTemplate
                 ? Code.Combat.Fx.AttackTemplateManager.FxColor(by, tier)
                 : TierColor(tier);
+            // v0.57.0：重击/终极技的刀光弧（加法混合，沿挥击扇面铺开）
+            if (visible && (move.Weight == MoveWeight.Heavy || move.Weight == MoveWeight.Ultimate))
+            {
+                bool ult = move.Weight == MoveWeight.Ultimate;
+                CombatFxDirector.WeaponArc(pos + dir * 0.22f, dir, fxColor,
+                    ult ? 1.5f : 1.0f, ult ? 150f : 110f, tier);
+            }
             switch (move.Kind)
             {
                 case MoveKind.Lunge:
@@ -212,7 +219,9 @@ namespace Code.Combat.Moves
                     if (visible)
                     {
                         // v0.27.26 演出链·突进：位移残影链 + 冲刺速度线（贴脸掠过的"残影+速度感"）
-                        CombatFxDirector.AfterimageTrail(by, pos, targetPos, tier >= 6 ? 4 : 2, 0.55f, fxColor);
+                        // v0.57.0：终极技残影加密，突进更像"拉出一条影子"
+                        int ghostCount = move.Weight == MoveWeight.Ultimate ? 6 : (tier >= 6 ? 4 : 2);
+                        CombatFxDirector.AfterimageTrail(by, pos, targetPos, ghostCount, 0.55f, fxColor);
                         // v0.28.25：动画式 smear 拖影（沿运动方向倾斜的本体残影）
                         try { CombatFxDirector.Smear(by, pos, targetPos, fxColor); } catch (Exception) { }
                         CombatFxDirector.SpeedLines(targetPos - dir * 0.4f, dir, tier >= 6 ? 8 : 4, 0.35f, fxColor);
@@ -479,11 +488,13 @@ namespace Code.Combat.Moves
             {
                 CombatFxHitStop.Request(targetPos, 0.08f);
                 CombatFxCinema.SlowMo(0.45f, 0.3f);
+                ScreenFxLayer.Impact(TierColor(tier), 3);   // v0.57.0：终极技冲击帧
             }
             else if (move.Weight == MoveWeight.Heavy && tier >= 8)
             {
                 CombatFxHitStop.Request(targetPos, 0.05f);
                 CombatFxCinema.SlowMo(0.6f, 0.18f);
+                ScreenFxLayer.Impact(TierColor(tier), 2);
             }
             // v0.21.22 动画语言降门槛：低境界搏杀也有节奏——
             // 中阶重招（tier>=4）给击停顿挫，所有招式给微击停，普通战斗不再"无声无息"

@@ -121,5 +121,37 @@ namespace Code.Combat.Fx
                 Code.Core.DSDebug.Verbose("[CombatFx] AfterimageTrail: " + e.Message);
             }
         }
+
+        /// <summary>v0.57.0 武器弧光拖尾：沿挥击扇形铺 5~7 段加法弧，形成动漫式刀光轨迹。</summary>
+        public static void WeaponArc(Vector2 center, Vector2 dir, Color tint, float radius, float sweepDeg, int tier)
+        {
+            try
+            {
+                if (!CanFull(center)) return;
+                Sprite arc = CombatFxArt.AtomArc;
+                if (arc == null) return;
+                float designW = arc.rect.width * 100f / Mathf.Max(1f, arc.pixelsPerUnit);
+                float px = designW > 1f ? 1f / designW : 0.1f;
+                float baseAng = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+                int n = tier >= 11 ? 7 : (tier >= 7 ? 6 : 5);
+                for (int i = 0; i < n; i++)
+                {
+                    float t = n > 1 ? i / (n - 1f) : 0f;
+                    float ang = (baseAng - sweepDeg * 0.5f + sweepDeg * t) * Mathf.Deg2Rad;
+                    Vector2 off = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * radius * 0.55f;
+                    CombatFxParticle p = CombatFxCore.Spawn(arc, center + off, px, 0.10f + 0.12f * (1f - t),
+                        FxLayer.Top, 40 + i);
+                    if (p == null) continue;
+                    p.Rot = ang * Mathf.Rad2Deg + 90f;
+                    p.Sized(radius * 0.45f, radius * (0.65f + 0.25f * t));
+                    p.Color(new Color(tint.r, tint.g, tint.b, 0.55f * (1f - t * 0.5f)),
+                            new Color(tint.r, tint.g, tint.b, 0f));
+                }
+            }
+            catch (Exception e)
+            {
+                Code.Core.DSDebug.Verbose("[CombatFx] WeaponArc: " + e.Message);
+            }
+        }
     }
 }

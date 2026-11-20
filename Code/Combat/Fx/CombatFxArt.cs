@@ -308,6 +308,8 @@ namespace Code.Combat.Fx
                 _handEmbersFloat = MakeHandEmbersFloat(64, 64);
                 _handSoulWisp = MakeHandSoulWisp(64, 64);
                 _handCultivatorMark = MakeHandCultivatorMark(64, 64);
+                WarmFlipbooks();   // v0.57.0：火/雷/水/风/烟/爆 六类循环序列帧（启动时一次性烘焙）
+                ScreenFxLayer.Warmup();   // v0.57.0：集中线贴图随图元一起上传
                 // 若玩家放了 GameResources/ui/fx_circle.png，则整张法阵直接用该图（质量等同美术图）
                 try { _customCircle = Code.UI.GeneIconCache.GetUiIcon("ui/fx_circle"); }
                 catch (System.Exception dsEx) { _customCircle = null; Code.Core.DSDebug.Verbose("[CombatFxArt] 可选图 ui/fx_circle 加载失败: " + dsEx.Message); }

@@ -6,6 +6,7 @@
 // ============================================================
 
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Code.Combat.Fx
@@ -101,12 +102,19 @@ namespace Code.Combat.Fx
             _handCultivatorMark = Ext("HandCultivatorMark", _handCultivatorMark);
         }
 
+        /// <summary>v0.57.0：被外部 PNG 覆盖过的图元键（覆盖后不再走程序化序列帧）。</summary>
+        private static readonly HashSet<string> _externalKeys = new HashSet<string>();
+
         private static Sprite Ext(string pKey, Sprite pFallback)
         {
             try
             {
                 Sprite s = Code.UI.GeneIconCache.GetUiIcon("fx/" + pKey);
-                if (s != null) return s;
+                if (s != null)
+                {
+                    _externalKeys.Add(pKey);
+                    return s;
+                }
             }
             catch (Exception)
             {

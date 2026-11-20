@@ -36,6 +36,13 @@ namespace Code.Combat.Fx
                 if (sub == null && !string.IsNullOrEmpty(pEntry.SecondaryArt))
                     sub = AbilityCodexArt.TryResolve(pEntry.SecondaryArt);
 
+                // v0.57.0：元素类主图元改用循环序列帧（形状真的在流动）
+                FxFlipbook flip;
+                bool hasFlip = AbilityCodexArt.TryResolveFrames(fx.Art, out flip);
+                Sprite[] frames = hasFlip ? flip.Frames : null;
+                float flipFps = hasFlip ? flip.Fps : 15f;
+                bool flipLoop = hasFlip && flip.Loop;
+
                 Color tint = fx.Tint;
                 float scale = fx.Scale > 0f ? fx.Scale : 1f;
                 float time = fx.TimeMult > 0f ? fx.TimeMult : 1f;
@@ -51,14 +58,14 @@ namespace Code.Combat.Fx
                 switch (pEntry.Pattern)
                 {
                     case AbilityFxPattern.Projectile:
-                        SpawnProjectile(pCaster, pPos, art, tint, s0, s1, life, lead, alpha0, alpha1, spin, fx, time);
+                        SpawnProjectile(pCaster, pPos, art, frames, flipFps, flipLoop, tint, s0, s1, life, lead, alpha0, alpha1, spin, fx, time);
                         break;
                     case AbilityFxPattern.Field:
-                        SpawnField(pPos, art, sub, tint, s0, s1, life, lead, alpha0, alpha1, spin);
+                        SpawnField(pPos, art, frames, flipFps, flipLoop, sub, tint, s0, s1, life, lead, alpha0, alpha1, spin);
                         break;
                     case AbilityFxPattern.Summon:
-                        SpawnField(pPos, art, sub, tint, s0, s1, life, lead, alpha0, alpha1, spin);
-                        SpawnBurst(pPos, sub ?? art, tint, s0 * 0.7f, s1 * 0.7f, life, lead, alpha0, alpha1, spin, count);
+                        SpawnField(pPos, art, frames, flipFps, flipLoop, sub, tint, s0, s1, life, lead, alpha0, alpha1, spin);
+                        SpawnBurst(pPos, sub ?? art, null, 15f, false, tint, s0 * 0.7f, s1 * 0.7f, life, lead, alpha0, alpha1, spin, count);
                         break;
                     case AbilityFxPattern.Attach:
                         SpawnAttach(pTarget != null ? pTarget : pCaster, art, tint, s1, lead, life, alpha0, alpha1, spin);
@@ -67,12 +74,12 @@ namespace Code.Combat.Fx
                         SpawnBuff(pCaster, art, tint, s0, s1, lead, life, alpha0, alpha1, spin);
                         break;
                     case AbilityFxPattern.Wave:
-                        SpawnWave(pPos, art, tint, s0, s1, lead, life, alpha0, alpha1, spin);
+                        SpawnWave(pPos, art, frames, flipFps, flipLoop, tint, s0, s1, lead, life, alpha0, alpha1, spin);
                         break;
                     default:
-                        SpawnBurst(pPos, art, tint, s0, s1, life, lead, alpha0, alpha1, spin, count);
+                        SpawnBurst(pPos, art, frames, flipFps, flipLoop, tint, s0, s1, life, lead, alpha0, alpha1, spin, count);
                         if (sub != null)
-                            SpawnBurst(pPos, sub, tint, s0 * 0.8f, s1 * 0.65f, life * 0.9f,
+                            SpawnBurst(pPos, sub, null, 15f, false, tint, s0 * 0.8f, s1 * 0.65f, life * 0.9f,
                                 lead + fx.Release * time * 0.3f, alpha0 * 0.85f, alpha1, -spin, 1);
                         break;
                 }
@@ -99,16 +106,32 @@ namespace Code.Combat.Fx
             return new Color(pTint.r, pTint.g, pTint.b, pAlpha);
         }
 
+        /// <summary>序列帧或单图元二选一生成（v0.57.0）。</summary>
+        private static CombatFxParticle SpawnArt(Vector2 pPos, Sprite pArt, Sprite[] pFrames, float pFps, bool pLoop,
+            float pLife, FxLayer pLayer, int pOrder, float pPx)
+        {
+            CombatFxParticle p = pFrames != null && pFrames.Length > 1
+                ? CombatFxCore.Spawn(pFrames, pPos, pPx, pLife, pLayer, pOrder)
+                : CombatFxCore.Spawn(pArt, pPos, pPx, pLife, pLayer, pOrder);
+            if (p != null && pFrames != null && pFrames.Length > 1)
+            {
+                p.Fps = pFps;
+                p.Loop = pLoop;
+            }
+            return p;
+        }
+
         /// <summary>中心爆发：按规格数量散布，带起手延迟。</summary>
-        private static void SpawnBurst(Vector2 pPos, Sprite pArt, Color pTint, float pS0, float pS1,
+        private static void SpawnBurst(Vector2 pPos, Sprite pArt, Sprite[] pFrames, float pFps, bool pLoop,
+            Color pTint, float pS0, float pS1,
             float pLife, float pDelay, float pA0, float pA1, float pSpin, int pCount)
         {
-            if (pArt == null) return;
+            if (pArt == null && (pFrames == null || pFrames.Length == 0)) return;
             for (int i = 0; i < pCount; i++)
             {
                 float ang = (i / (float)pCount) * Mathf.PI * 2f;
                 Vector2 off = pCount > 1 ? new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * (pS1 * 0.35f) : Vector2.zero;
-                CombatFxParticle p = CombatFxCore.Spawn(pArt, pPos + off, Px, pLife, FxLayer.Top, 30 + i);
+                CombatFxParticle p = SpawnArt(pPos + off, pArt, pFrames, pFps, pLoop, pLife, FxLayer.Top, 30 + i, Px);
                 if (p == null) continue;
                 p.Delay = pDelay + i * 0.02f;
                 p.Sized(pS0 * (1f + 0.06f * i), pS1);
@@ -117,18 +140,19 @@ namespace Code.Combat.Fx
             }
         }
 
-        private static void SpawnProjectile(Actor pCaster, Vector2 pPos, Sprite pArt, Color pTint,
+        private static void SpawnProjectile(Actor pCaster, Vector2 pPos, Sprite pArt, Sprite[] pFrames,
+            float pFps, bool pLoop, Color pTint,
             float pS0, float pS1, float pLife, float pDelay, float pA0, float pA1, float pSpin,
             CodexStageFx pFx, float pTime)
         {
-            if (pArt == null) return;
+            if (pArt == null && (pFrames == null || pFrames.Length == 0)) return;
             Vector2 from = pCaster != null ? FxAnchors.Of(pCaster, pPos) + new Vector2(0f, 0.25f) : pPos;
             Vector2 delta = pPos - from;
             Vector2 dir = delta.sqrMagnitude > 0.0001f ? delta.normalized : Vector2.right;
             float flight = Mathf.Max(0.12f, pFx.Release * pTime);
             float speed = Mathf.Clamp(delta.magnitude / flight, 2f, 18f);
 
-            CombatFxParticle p = CombatFxCore.Spawn(pArt, from, Px, pLife, FxLayer.Top, 32);
+            CombatFxParticle p = SpawnArt(from, pArt, pFrames, pFps, pLoop, pLife, FxLayer.Top, 32, Px);
             if (p != null)
             {
                 p.Delay = pDelay;
@@ -139,15 +163,16 @@ namespace Code.Combat.Fx
                 p.Rot = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
                 p.Spin = pSpin;
             }
-            SpawnBurst(pPos, pArt, pTint, pS0 * 0.9f, pS1, pLife * 0.8f, pDelay + flight, pA0, pA1, pSpin, 1);
+            SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0 * 0.9f, pS1, pLife * 0.8f, pDelay + flight, pA0, pA1, pSpin, 1);
         }
 
-        private static void SpawnField(Vector2 pPos, Sprite pArt, Sprite pSub, Color pTint,
+        private static void SpawnField(Vector2 pPos, Sprite pArt, Sprite[] pFrames, float pFps, bool pLoop,
+            Sprite pSub, Color pTint,
             float pS0, float pS1, float pLife, float pDelay, float pA0, float pA1, float pSpin)
         {
-            if (pArt != null)
+            if (pArt != null || (pFrames != null && pFrames.Length > 0))
             {
-                CombatFxParticle p = CombatFxCore.Spawn(pArt, pPos, Px, pLife, FxLayer.Ground, 18);
+                CombatFxParticle p = SpawnArt(pPos, pArt, pFrames, pFps, pLoop, pLife, FxLayer.Ground, 18, Px);
                 if (p != null)
                 {
                     p.Delay = pDelay;
@@ -201,7 +226,8 @@ namespace Code.Combat.Fx
             }
         }
 
-        private static void SpawnWave(Vector2 pPos, Sprite pArt, Color pTint, float pS0, float pS1,
+        private static void SpawnWave(Vector2 pPos, Sprite pArt, Sprite[] pFrames, float pFps, bool pLoop,
+            Color pTint, float pS0, float pS1,
             float pDelay, float pLife, float pA0, float pA1, float pSpin)
         {
             Sprite ring = CombatFxArt.Shocks != null && CombatFxArt.Shocks.Length > 1
@@ -217,7 +243,7 @@ namespace Code.Combat.Fx
                     p.Spin = 0f;
                 }
             }
-            SpawnBurst(pPos, pArt, pTint, pS0 * 0.8f, pS1 * 0.85f, pLife, pDelay, pA0, pA1, pSpin, 1);
+            SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0 * 0.8f, pS1 * 0.85f, pLife, pDelay, pA0, pA1, pSpin, 1);
         }
 
         /// <summary>命中帧：扩散环 + 震屏 + 地形。</summary>
@@ -250,6 +276,9 @@ namespace Code.Combat.Fx
                         p.Spin = 20f;
                     }
                     ApplyShake(shake);
+                    // v0.57.0：屏幕层冲击帧（白闪 + 集中线）。普通招不出屏效，避免连续闪烁
+                    int screenLvl = shake >= 3 ? 3 : (shake >= 2 || hitStop > 0f ? 2 : 0);
+                    if (screenLvl > 0) ScreenFxLayer.Impact(pTint, screenLvl);
                     if (hitStop > 0f) CombatFxHitStop.Request(pPos, hitStop);
                     ApplyTerrain(pCaster, pPos, terrain);
                 }

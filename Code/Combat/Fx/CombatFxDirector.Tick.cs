@@ -89,6 +89,7 @@ namespace Code.Combat.Fx
             try { TickDashes(Time.unscaledDeltaTime); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxDash, tDash); }
             long tSpot = Code.Core.PerfMeter.Begin();
             try { CombatSpotlight.Tick(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxSpotlight, tSpot); }   // v0.21.39 决斗聚焦：焦点标记跟随 + 窗口结束恢复
+            ScreenFxLayer.Tick();   // v0.57.0 屏幕层：白闪/集中线按真实时间衰减
             long tAura = Code.Core.PerfMeter.Begin();
             try { DomainAuraFx.Tick(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxDomainAura, tAura); }      // v0.39.38 高阶单位脚下持续场域纹路
             long tDom = Code.Core.PerfMeter.Begin();
@@ -158,6 +159,7 @@ namespace Code.Combat.Fx
             AmbientDirector.Clear();          // 环境氛围状态
             Code.Realm.DSDomainSystem.ClearActive();   // v0.39.42：清空领域活跃名单
             CombatFxCinema.Clear();
+            ScreenFxLayer.Clear();    // v0.57.0：屏幕层白闪/集中线随世界销毁
             CombatSpotlight.Clear();  // v0.21.39 决斗聚焦：清空焦点标记与暗场
             foreach (var kv in _dashes)
             {

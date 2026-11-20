@@ -91,6 +91,12 @@ namespace Code.Combat.Fx
             }
         }
 
+        /// <summary>v0.57.0：元素类图元（火/雷/水/风/烟/爆）返回循环序列帧。</summary>
+        internal static bool TryResolveFrames(string pKey, out FxFlipbook pBook)
+        {
+            return CombatFxArt.TryFlipForKey(pKey, out pBook);
+        }
+
         internal static Color Tint(AbilityCodexEntry pEntry)
         {
             uint rgb = pEntry != null ? pEntry.Rgb : 0xFFFFFF;
