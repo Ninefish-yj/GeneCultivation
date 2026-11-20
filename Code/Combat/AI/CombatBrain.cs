@@ -134,18 +134,20 @@ namespace Code.Combat.AI
             // v0.21.23 真走位：先按超能风格调整站位（投射拉开/近战贴脸/控制游走），再出招
             //  —— 走原版 Actor.moveTo 寻路、每单位 2s 冷却、目标格校验、全 try-catch（防崩溃）
             CombatStanceAI.AdjustStance(self, enemy);
-            CombatMove move = CombatMoveRegistry.PickForCodex(AbilityCodexIdentity.Get(self));
-            // 图鉴品质过低被招式 MinTier 全过滤时兜底默认招，
-            // 保证低阶超能单位也能显化招式（不再"看不见非原版动作"）。
+            // v0.56.1 技能与超能严格配对：招式/终极全部由超能所属系列决定
+            AbilityCodexEntry codex = AbilityCodexIdentity.Get(self);
+            int realmTierSelf = CultivationData.GetRealmTier(self);
+            CombatMove move = CombatMoveRegistry.PickForCodex(codex, realmTierSelf);
+            // 标签全没命中时退回本系兜底招；无超能的修行流才走通用兜底
             if (move == null)
-                move = CombatMoveRegistry.DefaultMove(CultivationData.GetRealmTier(self));
+                move = CombatMoveRegistry.FallbackFor(codex, realmTierSelf);
             if (move == null) return;
 
             // ================= v0.21.28 觉醒衔击 =================
             // 世界观：每次得手都是下次攻击的起点——
             //   目标处于失衡（腾空/倒地/震慑）→ 优先衔接追击招（衔击 ×1.5 伤害）
             //   目标未失衡且贴身 → 概率用挑空起手/擒拿开启衔击链
-            int tierSelf = CultivationData.GetRealmTier(self);
+            int tierSelf = realmTierSelf;
             LinkState enemyLink = CombatLink.Get(enemy);
             if (enemyLink != LinkState.None)
             {
@@ -180,19 +182,19 @@ namespace Code.Combat.AI
             //   —— 终极判定：残血拼大（原有）保持
             if (enemyCount >= 3)
             {
-                CombatMove aoe = PickAoEFor(self);
+                CombatMove aoe = PickAoEFor(self, codex, realmTierSelf);
                 if (aoe != null && CombatMoveDirector.CanUse(self, aoe)) move = aoe;
             }
             else if (CombatThreat.WantsFlee(self, enemy))
             {
-                CombatMove heal = PickHealFor(self);
+                CombatMove heal = PickHealFor(self, codex, realmTierSelf);
                 if (heal != null && CombatMoveDirector.CanUse(self, heal)) move = heal;
             }
 
             // 威胁比/残血 → 轻重提升（残血拼大）
             if (CombatThreat.WantsUltimate(self, enemy))
             {
-                CombatMove ult = PickUltimateFor(self);
+                CombatMove ult = PickUltimateFor(self, codex, realmTierSelf);
                 if (ult != null && CombatMoveDirector.CanUse(self, ult)) move = ult;
             }
 
@@ -211,14 +213,14 @@ namespace Code.Combat.AI
             CombatMoveDirector.Execute(move, self, enemy);
         }
 
-        /// <summary>群战 AOE 招：领域/爆破/连锁（清场演出）。</summary>
-        private static CombatMove PickAoEFor(Actor self)
+        /// <summary>群战 AOE 招：只从本系超能标签里挑领域/爆破/连锁，不跨系硬套。</summary>
+        private static CombatMove PickAoEFor(Actor self, AbilityCodexEntry codex, int realmTier)
         {
-            CombatMove tagged = CombatMoveRegistry.PickForCodex(AbilityCodexIdentity.Get(self));
-            if (tagged != null && (tagged.Kind == MoveKind.Domain || tagged.Kind == MoveKind.Blast || tagged.Kind == MoveKind.Chain))
-                return tagged;
-            // 无契合 AOE 标签时兜底：雷劫轰顶（雷系连锁）/精神风暴（领域）——有冷却时返回空
-            int tier = CultivationData.GetRealmTier(self);
+            CombatMove tagged = CombatMoveRegistry.PickCompatible(codex, realmTier,
+                MoveKind.Domain, MoveKind.Blast, MoveKind.Chain);
+            if (tagged != null) return tagged;
+            // 无超能的修行流保留通用兜底；有超能但不擅长 AOE 就不放 AOE
+            if (codex != null) return null;
             CombatMove thunder = CombatMoveRegistry.Get("mv_thunder_judge");
             if (thunder != null && CombatMoveDirector.CanUse(self, thunder)) return thunder;
             CombatMove mind = CombatMoveRegistry.Get("mv_mind_storm");
@@ -226,9 +228,13 @@ namespace Code.Combat.AI
             return null;
         }
 
-        /// <summary>残血保命招：再生领域/金刚护体（演出自救）。</summary>
-        private static CombatMove PickHealFor(Actor self)
+        /// <summary>残血保命招：优先本系治疗/护体，不跨系强塞再生领域。</summary>
+        private static CombatMove PickHealFor(Actor self, AbilityCodexEntry codex, int realmTier)
         {
+            CombatMove tagged = CombatMoveRegistry.PickCompatible(codex, realmTier,
+                MoveKind.Heal, MoveKind.Buff);
+            if (tagged != null) return tagged;
+            if (codex != null) return null;
             CombatMove regen = CombatMoveRegistry.Get("mv_regen_field");
             if (regen != null && CombatMoveDirector.CanUse(self, regen)) return regen;
             CombatMove guard = CombatMoveRegistry.Get("mv_steel_guard");
@@ -272,13 +278,15 @@ namespace Code.Combat.AI
             }
         }
 
-        /// <summary>挑一个可用的终极招式（按单位境界 tier 判断，9/10/11 阶对应三档大招）。</summary>
-        private static CombatMove PickUltimateFor(Actor self)
+        /// <summary>终极招：严格取超能所属系列的终极技；无超能的修行流才按境界兜底。</summary>
+        private static CombatMove PickUltimateFor(Actor self, AbilityCodexEntry codex, int realmTier)
         {
-            int tier = CultivationData.GetRealmTier(self);
-            if (tier >= 11) return CombatMoveRegistry.Get("mv_fate_verdict");
-            if (tier >= 10) return CombatMoveRegistry.Get("mv_holy_judgment");
-            if (tier >= 9) return CombatMoveRegistry.Get("mv_space_tear");
+            CombatMove ult = CombatMoveRegistry.PickClimaxFor(codex, realmTier);
+            if (ult != null) return ult;
+            if (codex != null) return null;   // 有超能但境界不够 → 不强塞别系大招
+            if (realmTier >= 11) return CombatMoveRegistry.Get("mv_fate_verdict");
+            if (realmTier >= 10) return CombatMoveRegistry.Get("mv_holy_judgment");
+            if (realmTier >= 9) return CombatMoveRegistry.Get("mv_space_tear");
             return null;
         }
     }

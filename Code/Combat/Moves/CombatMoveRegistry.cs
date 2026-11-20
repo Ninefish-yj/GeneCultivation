@@ -16,6 +16,27 @@ namespace Code.Combat.Moves
         /// <summary>超能标签 → 最贴合的招式（数据驱动匹配表）。</summary>
         private static readonly Dictionary<string, string> _tagToMove = new Dictionary<string, string>();
 
+        /// <summary>
+        /// 超能十二系 → 三档技能（轻击 / 重击 / 终极）。
+        /// 配对根数据：技能只从超能所属系列里取，不再按境界硬套别系大招。
+        /// </summary>
+        private static readonly Dictionary<AbilitySeries, string[]> _seriesKit =
+            new Dictionary<AbilitySeries, string[]>
+        {
+            { AbilitySeries.Element,    new[] { "mv_wind_reap",     "mv_fire_blast",     "mv_element_doom"  } },
+            { AbilitySeries.Beast,      new[] { "mv_beast_frenzy",  "mv_body_slam",      "mv_beast_avatar"  } },
+            { AbilitySeries.Body,       new[] { "mv_headbutt",      "mv_blood_sacrifice","mv_blood_ocean"   } },
+            { AbilitySeries.Perception, new[] { "mv_seal_point",    "mv_mind_storm",     "mv_spirit_sense"  } },
+            { AbilitySeries.Mind,       new[] { "mv_seal_point",    "mv_mind_storm",     "mv_mind_abyss"    } },
+            { AbilitySeries.Space,      new[] { "mv_wind_uppercut", "mv_gravity_warp",   "mv_space_tear"    } },
+            { AbilitySeries.Time,       new[] { "mv_wind_reap",     "mv_gravity_warp",   "mv_time_freeze"   } },
+            { AbilitySeries.Life,       new[] { "mv_regen_field",   "mv_thorn_bind",     "mv_life_bloom"    } },
+            { AbilitySeries.Death,      new[] { "mv_poison_palm",   "mv_soul_harvest",   "mv_death_ferry"   } },
+            { AbilitySeries.Fate,       new[] { "mv_seal_point",    "mv_light_reflect",  "mv_fate_verdict"  } },
+            { AbilitySeries.Machine,    new[] { "mv_jab",           "mv_metal_storm",    "mv_machine_flood" } },
+            { AbilitySeries.Concept,    new[] { "mv_seal_point",    "mv_steel_guard",    "mv_concept_null"  } },
+        };
+
         /// <summary>全部招式（只读）。</summary>
         public static IReadOnlyList<CombatMove> All => _all;
 
@@ -24,7 +45,7 @@ namespace Code.Combat.Moves
             // ---- 元素系 ----
             Register(new CombatMove("mv_fire_blast", "焰爆术", MoveWeight.Heavy, MoveKind.Blast,
                 MoveTerrain.Magma, 4, 6f,
-                "凝聚烈焰轰爆大地，灼烧成岩浆（火系重击）。", "Plasma", "Burn")
+                "凝聚烈焰轰爆大地，灼烧成岩浆（火系重击）。", "Plasma", "Burn", "Fire")
                 .WithChoreo(PoseVariation.Fierce, FxRhythm.Pulse, HitFeel.Hard));
             Register(new CombatMove("mv_ice_nova", "冰霜新星", MoveWeight.Heavy, MoveKind.Blast,
                 MoveTerrain.Crater, 4, 7f,
@@ -337,6 +358,53 @@ namespace Code.Combat.Moves
             CombatMove cmFate = Get("mv_fate_verdict");
             if (cmFate != null) cmFate.LinkIn = LinkState.Down;
 
+            // ================= v0.56.1 十二系终极（一系一招，与超能严格配对）=================
+            Register(new CombatMove("mv_element_doom", "元素终焉", MoveWeight.Ultimate, MoveKind.Beam,
+                MoveTerrain.Scorch, 9, 22f,
+                "四大元素在掌心坍缩成线，所过之处同时焦裂冻碎（元素系终极）。",
+                "Plasma", "Burn", "Frost", "Thunder", "Fire")
+                .WithChoreo(PoseVariation.Fierce, FxRhythm.Pulse, HitFeel.Hard));
+            Register(new CombatMove("mv_beast_avatar", "兽神降世", MoveWeight.Ultimate, MoveKind.Lunge,
+                MoveTerrain.Crater, 9, 20f,
+                "兽血沸腾，化身巨兽扑杀，落地碎成深坑（兽系终极）。",
+                "Berserk", "MultiShot", "Beast")
+                .WithChoreo(PoseVariation.Fierce, FxRhythm.Triple, HitFeel.Launcher));
+            Register(new CombatMove("mv_blood_ocean", "血海无涯", MoveWeight.Ultimate, MoveKind.Blast,
+                MoveTerrain.Magma, 9, 22f,
+                "周身血浪倒卷成海，吞没四周（体修终极）。",
+                "Blood", "Drain", "Lifesteal", "Berserk")
+                .WithChoreo(PoseVariation.Fierce, FxRhythm.Cascade, HitFeel.Hard));
+            Register(new CombatMove("mv_spirit_sense", "神识洞天", MoveWeight.Ultimate, MoveKind.Domain,
+                MoveTerrain.None, 9, 20f,
+                "神识铺开成界，界内敌踪尽显、动作迟滞（感知系终极）。",
+                "Stun", "Entangle", "Mark", "Aura")
+                .WithChoreo(PoseVariation.Flow, FxRhythm.Pulse, HitFeel.Soft));
+            Register(new CombatMove("mv_mind_abyss", "心渊", MoveWeight.Ultimate, MoveKind.Domain,
+                MoveTerrain.None, 9, 22f,
+                "心念坠入深渊，敌军精神崩塌于无形（心系终极）。",
+                "Telekinesis", "Illusion", "Fear", "Aura")
+                .WithChoreo(PoseVariation.Stealth, FxRhythm.Cascade, HitFeel.Medium));
+            Register(new CombatMove("mv_life_bloom", "生生不息", MoveWeight.Ultimate, MoveKind.Domain,
+                MoveTerrain.None, 9, 20f,
+                "枯木回春，领域内血肉重生、荆棘反噬（生命系终极）。",
+                "Heal", "Regeneration", "Thorns", "Blessing")
+                .WithChoreo(PoseVariation.Flow, FxRhythm.Pulse, HitFeel.Soft));
+            Register(new CombatMove("mv_death_ferry", "黄泉引", MoveWeight.Ultimate, MoveKind.Slash,
+                MoveTerrain.Crater, 9, 22f,
+                "镰锋划开黄泉，衰老与死亡随之蔓延（死亡系终极）。",
+                "Soul", "Aging", "Execute")
+                .WithChoreo(PoseVariation.Fierce, FxRhythm.Double, HitFeel.Launcher));
+            Register(new CombatMove("mv_machine_flood", "天工洪流", MoveWeight.Ultimate, MoveKind.Chain,
+                MoveTerrain.Scorch, 9, 20f,
+                "万机齐鸣，金属洪流连锁贯穿（机械系终极）。",
+                "Metal", "Magnetism", "Chain", "ArmorBreak")
+                .WithChoreo(PoseVariation.Standard, FxRhythm.Cascade, HitFeel.Medium));
+            Register(new CombatMove("mv_concept_null", "概念湮灭", MoveWeight.Ultimate, MoveKind.Strike,
+                MoveTerrain.Magma, 11, 26f,
+                "抹去\"存在\"这一概念，因果与护体一并失效（概念系终极）。",
+                "Curse", "Reflect", "Execute", "Cleanse")
+                .WithChoreo(PoseVariation.Aerial, FxRhythm.Single, HitFeel.Launcher));
+
             // ---- 标签 → 招式映射（标签优先，多个标签取权重最大的招）----
             _tagToMove["Plasma"] = "mv_fire_blast";
             _tagToMove["Burn"] = "mv_fire_blast";
@@ -390,9 +458,60 @@ namespace Code.Combat.Moves
             return null;
         }
 
-        /// <summary>按图鉴超能选招式：效果、形态与图元命中越多越优先；同级随机轮换。
-        /// 冷却按招式 Id 独立计时，轮换天然错开不刷屏。</summary>
-        public static CombatMove PickForCodex(AbilityCodexEntry entry)
+        /// <summary>按图鉴超能选常规招式（轻击/重击，终极留给 PickClimaxFor）。
+        /// 门槛用境界 tier 判定，标签用超能判定——两套数值不再混用。</summary>
+        public static CombatMove PickForCodex(AbilityCodexEntry entry, int realmTier)
+        {
+            return PickByTags(entry, realmTier, MoveWeight.Light, MoveWeight.Heavy);
+        }
+
+        /// <summary>按超能标签在指定动作类型中选招（AOE/治疗等场景复用）。</summary>
+        public static CombatMove PickCompatible(AbilityCodexEntry entry, int realmTier, params MoveKind[] kinds)
+        {
+            if (entry == null || kinds == null || kinds.Length == 0) return null;
+            var candidates = new List<CombatMove>();
+            string[] tags = CodexTags(entry);
+            int bestHits = 0;
+            foreach (var m in _all)
+            {
+                if (realmTier < m.MinTier) continue;
+                bool kindOk = false;
+                for (int k = 0; k < kinds.Length; k++)
+                    if (m.Kind == kinds[k]) { kindOk = true; break; }
+                if (!kindOk) continue;
+                int hits = CountHits(m, tags);
+                if (hits == 0) continue;
+                if (hits > bestHits) { bestHits = hits; candidates.Clear(); candidates.Add(m); }
+                else if (hits == bestHits) candidates.Add(m);
+            }
+            if (candidates.Count == 0) return null;
+            return candidates[UnityEngine.Random.Range(0, candidates.Count)];
+        }
+
+        /// <summary>超能终极技：严格按所属系列取，境界不够则返回 null（不跨系硬套）。</summary>
+        public static CombatMove PickClimaxFor(AbilityCodexEntry entry, int realmTier)
+        {
+            string[] kit;
+            if (entry == null || !_seriesKit.TryGetValue(entry.Series, out kit) || kit.Length < 3) return null;
+            CombatMove m = Get(kit[2]);
+            return m != null && realmTier >= m.MinTier ? m : null;
+        }
+
+        /// <summary>超能对应的兜底招（本系轻/重，标签全没命中时用）；无超能才走通用兜底。</summary>
+        public static CombatMove FallbackFor(AbilityCodexEntry entry, int realmTier)
+        {
+            if (entry == null) return DefaultMove(realmTier);
+            string[] kit;
+            if (!_seriesKit.TryGetValue(entry.Series, out kit)) return DefaultMove(realmTier);
+            for (int i = 0; i < kit.Length - 1; i++)
+            {
+                CombatMove m = Get(kit[i]);
+                if (m != null && realmTier >= m.MinTier) return m;
+            }
+            return DefaultMove(realmTier);
+        }
+
+        private static CombatMove PickByTags(AbilityCodexEntry entry, int realmTier, params MoveWeight[] weights)
         {
             if (entry == null) return null;
             var candidates = new List<CombatMove>();
@@ -400,18 +519,26 @@ namespace Code.Combat.Moves
             int bestHits = 0;
             foreach (var m in _all)
             {
-                if (entry.Tier < m.MinTier) continue;
-                int hits = 0;
-                for (int t = 0; t < tags.Length; t++)
-                {
-                    if (m.Tags.Contains(tags[t])) hits++;
-                }
+                if (realmTier < m.MinTier) continue;
+                bool weightOk = false;
+                for (int w = 0; w < weights.Length; w++)
+                    if (m.Weight == weights[w]) { weightOk = true; break; }
+                if (!weightOk) continue;
+                int hits = CountHits(m, tags);
                 if (hits == 0) continue;
                 if (hits > bestHits) { bestHits = hits; candidates.Clear(); candidates.Add(m); }
                 else if (hits == bestHits) candidates.Add(m);
             }
             if (candidates.Count == 0) return null;
             return candidates[UnityEngine.Random.Range(0, candidates.Count)];
+        }
+
+        private static int CountHits(CombatMove move, string[] tags)
+        {
+            int hits = 0;
+            for (int t = 0; t < tags.Length; t++)
+                if (move.Tags.Contains(tags[t])) hits++;
+            return hits;
         }
 
         /// <summary>图鉴条目 → 招式匹配用标签（与 CombatMove.Tags 的字符串约定一致）。</summary>
