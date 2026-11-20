@@ -162,7 +162,6 @@ namespace Code.Combat.Fx
         /// <summary>v0.48.4：叠加混合材质（顶层/电影层），让白核真正发光而不是糊成白块。</summary>
         private static Material _additive;
         private static int _layerGround, _layerUnits, _layerTop;
-        private static bool _groundFallback;   // v0.28.70：EffectsBack 层不存在时降级到 Objects
 
         public static int Live => _live.Count;
         /// <summary>v0.47.9：池中空闲粒子数（诊断用）</summary>
@@ -242,7 +241,7 @@ namespace Code.Combat.Fx
             if (_layerUnits < 0) _layerUnits = 0;
             // v0.30.0：按反编译可用的排序层（Objects / MapOverlay）取层；EffectsBack 在本工程不存在
             _layerGround = worldLayer >= 0 ? worldLayer : Layer("MapOverlay");
-            if (_layerGround < 0) { _layerGround = _layerUnits; _groundFallback = true; }
+            if (_layerGround < 0) _layerGround = _layerUnits;
             _layerTop = worldLayer >= 0 ? worldLayer : Layer("EffectsTop");
             try
             {
