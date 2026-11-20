@@ -41,6 +41,8 @@ namespace Code.Combat.Fx
         }
         /// <summary>v0.57.0：alpha 缓冲复用，避免每次生成图元都 new（运行时懒生成路径也会走这里）。</summary>
         private static float[] _alphaBuf;
+        /// <summary>v0.57.0：色阶带缓冲复用（0..3），供带边界检测使用。</summary>
+        private static byte[] _bandBuf;
 
         /// <summary>v0.48.4：全工程唯一的程序化精灵工厂。
         /// v0.57.0：改为动漫色阶（四阶量化 + 白核 + 描边高光），不再有"纯白剪影"的分叉实现。
@@ -80,15 +82,30 @@ namespace Code.Combat.Fx
             }
             // 线描图元（法阵/纹章，覆盖率高但实心像素少）：不做四阶量化，避免细线被压成白块
             bool lineArt = solid < n * 0.22f;
+            bool cel = pCel && !lineArt;
+            // 色阶带预计算：带边界由噪声扰动，避免出现同心圆式的"一大块"
+            byte[] bands = null;
+            if (cel)
+            {
+                if (_bandBuf == null || _bandBuf.Length < n) _bandBuf = new byte[n];
+                bands = _bandBuf;
+                for (int y = 0; y < h; y++)
+                {
+                    int row = y * w;
+                    for (int x = 0; x < w; x++)
+                        bands[row + x] = am[row + x] <= 0.004f ? (byte)0 : CelBandOf(x, y, w, h);
+                }
+            }
             Color32[] px = new Color32[n];
             for (int y = 0; y < h; y++)
             {
                 int row = y * w;
                 for (int x = 0; x < w; x++)
                 {
-                    if (!pCel) px[row + x] = SmallShadePixel(x, y, w, h, am[row + x]);
-                    else if (lineArt) px[row + x] = CelLinePixel(x, y, w, h, am[row + x]);
-                    else px[row + x] = CelShadePixel(x, y, w, h, am[row + x], am);
+                    int i = row + x;
+                    if (cel) px[i] = CelShadePixel(x, y, w, h, am[i], am, bands);
+                    else if (lineArt) px[i] = CelLinePixel(x, y, w, h, am[i]);
+                    else px[i] = SmoothDetailPixel(x, y, w, h, am[i], am);
                 }
             }
             Sprite sp = PackSprite(px, w, h, ppu, filter);
@@ -141,39 +158,95 @@ namespace Code.Combat.Fx
                 (byte)(a * 255f));
         }
 
-        /// <summary>v0.57.0 动漫色阶：四阶量化 + 纯白核 + 1px 描边高光 + 暗部偏冷/亮部偏暖。
-        /// 只改 RGB，alpha 与原图元一致（形状不变）；粒子 tint 仍是乘算，色阶会透出来。</summary>
-        private static Color32 CelShadePixel(int x, int y, int w, int h, float a, float[] am)
+        /// <summary>归一化半径（0 中心 / 1 边缘）。</summary>
+        private static float Radius01(int x, int y, int w, int h)
         {
-            if (a <= 0.004f) return new Color32(255, 255, 255, 0);
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
             float maxR = Mathf.Max(1f, Mathf.Min(cx, cy));
             float dx = (x - cx) / maxR, dy = (y - cy) / maxR;
-            float r = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy));
-            // 连续底光（保留一点体积感），再量化成 4 阶
-            float baseLum = Mathf.Lerp(1.30f, 0.66f, r);
-            float q = Mathf.Round(Mathf.Clamp01((baseLum - 0.62f) / 0.22f));
-            float tone = 0.70f + q * 0.22f;                 // 0.70 / 0.92 / 1.14 / 1.36
-            tone = Mathf.Lerp(tone, baseLum, 0.22f);         // 20% 连续过渡，防止大色块生硬
-            // 纯白核（加法混合下会真正发亮）
-            if (r < 0.16f) tone = 1.62f;
-            // 1px 描边高光：自身不透明、邻域有透明像素
+            return Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy));
+        }
+
+        /// <summary>表面斑驳：低频 value noise（约 6px 一团），用来打散大片同色。</summary>
+        private static float SurfacePatch(int x, int y, float pScale)
+        {
+            return ValueNoise(x * 0.17f * pScale + 3.1f, y * 0.17f * pScale + 7.3f);
+        }
+
+        /// <summary>色阶带 0..3：底光叠低频噪声后再量化，边界呈手绘般的不规则形。</summary>
+        private static byte CelBandOf(int x, int y, int w, int h)
+        {
+            float r = Radius01(x, y, w, h);
+            float baseLum = Mathf.Lerp(1.30f, 0.66f, r) + (SurfacePatch(x, y, 1f) - 0.5f) * 0.16f;
+            return (byte)Mathf.RoundToInt(Mathf.Clamp01((baseLum - 0.62f) / 0.22f) * 3f);
+        }
+
+        /// <summary>v0.57.0 动漫色阶：四阶分色 + 色块分界线 + 表面斑驳 + 白核 + 描边高光。
+        /// 暗部偏紫、亮部偏金，避免整块单色；只改 RGB，alpha 与原图元一致。</summary>
+        private static Color32 CelShadePixel(int x, int y, int w, int h, float a, float[] am, byte[] qm)
+        {
+            if (a <= 0.004f) return new Color32(255, 255, 255, 0);
             int i = y * w + x;
+            float r = Radius01(x, y, w, h);
+            int q = qm[i];
+            float baseLum = Mathf.Lerp(1.30f, 0.66f, r);
+            float tone = 0.66f + q * 0.235f;                 // 0.66 / 0.895 / 1.13 / 1.365
+            tone = Mathf.Lerp(tone, baseLum, 0.30f);         // 30% 连续过渡，色带之间不硬切
+            // 表面斑驳：让同一色带内部有明暗变化（解决"一块大的"）
+            tone += (SurfacePatch(x, y, 1f) - 0.5f) * 0.14f;
+            // 纯白核（加法混合下会真正发亮）
+            if (r < 0.16f) tone = 1.66f;
+            // 色块分界线：相邻像素跨带时压暗偏紫，模仿动画的色块描边
+            bool bandEdge = false;
+            if (x > 0 && am[i - 1] > 0.42f && qm[i - 1] != q) bandEdge = true;
+            if (x < w - 1 && am[i + 1] > 0.42f && qm[i + 1] != q) bandEdge = true;
+            if (y > 0 && am[i - w] > 0.42f && qm[i - w] != q) bandEdge = true;
+            if (y < h - 1 && am[i + w] > 0.42f && qm[i + w] != q) bandEdge = true;
+            if (bandEdge) tone *= 0.80f;
+            // 1px 描边高光：自身不透明、邻域有透明像素
             float edgeA = 1f;
             if (x > 0) edgeA = Mathf.Min(edgeA, am[i - 1]);
             if (x < w - 1) edgeA = Mathf.Min(edgeA, am[i + 1]);
             if (y > 0) edgeA = Mathf.Min(edgeA, am[i - w]);
             if (y < h - 1) edgeA = Mathf.Min(edgeA, am[i + w]);
-            bool boundary = a > 0.42f && edgeA < 0.34f;
-            if (boundary) tone = 1.46f;
-            // 冷暖偏移：暗部偏蓝紫，亮部偏暖金
-            float warm = Mathf.Clamp01(Mathf.InverseLerp(0.70f, 1.62f, tone));
+            bool rim = a > 0.42f && edgeA < 0.34f;
+            if (rim) tone = 1.50f;
             // 细颗粒（只保留一点点，避免塑料感）
-            float grain = (((x * 13 + y * 7) & 7) / 7f - 0.5f) * 0.035f;
+            float grain = (((x * 13 + y * 7) & 7) / 7f - 0.5f) * 0.03f;
             float lum = tone + grain;
-            float R = 255f * lum * (0.94f + 0.10f * warm);
-            float G = 255f * lum * (0.97f + 0.03f * warm);
-            float B = 255f * lum * (1.07f - 0.11f * warm);
+            // 三色冷暖：暗部偏蓝紫、中间色、亮部偏金
+            float warm = Mathf.Clamp01(Mathf.InverseLerp(0.66f, 1.66f, tone));
+            float R = 255f * lum * Mathf.Lerp(0.88f, 1.06f, warm);
+            float G = 255f * lum * Mathf.Lerp(0.95f, 1.02f, warm);
+            float B = 255f * lum * Mathf.Lerp(1.16f, 0.90f, warm);
+            return new Color32(
+                (byte)Mathf.Clamp(R, 0f, 255f),
+                (byte)Mathf.Clamp(G, 0f, 255f),
+                (byte)Mathf.Clamp(B, 0f, 255f),
+                (byte)(a * 255f));
+        }
+
+        /// <summary>序列帧专用：不做量化，保留流动细节；同样走三色冷暖 + 斑驳，避免单色块。</summary>
+        private static Color32 SmoothDetailPixel(int x, int y, int w, int h, float a, float[] am)
+        {
+            if (a <= 0.004f) return new Color32(255, 255, 255, 0);
+            int i = y * w + x;
+            float r = Radius01(x, y, w, h);
+            float tone = Mathf.Lerp(1.34f, 0.72f, r);
+            tone += (SurfacePatch(x, y, 1.4f) - 0.5f) * 0.10f;
+            float edgeA = 1f;
+            if (x > 0) edgeA = Mathf.Min(edgeA, am[i - 1]);
+            if (x < w - 1) edgeA = Mathf.Min(edgeA, am[i + 1]);
+            if (y > 0) edgeA = Mathf.Min(edgeA, am[i - w]);
+            if (y < h - 1) edgeA = Mathf.Min(edgeA, am[i + w]);
+            bool rim = a > 0.42f && edgeA < 0.34f;
+            if (rim) tone = 1.46f;
+            float grain = (((x * 13 + y * 7) & 7) / 7f - 0.5f) * 0.02f;
+            float lum = tone + grain;
+            float warm = Mathf.Clamp01(Mathf.InverseLerp(0.72f, 1.46f, tone));
+            float R = 255f * lum * Mathf.Lerp(0.90f, 1.05f, warm);
+            float G = 255f * lum * Mathf.Lerp(0.96f, 1.01f, warm);
+            float B = 255f * lum * Mathf.Lerp(1.14f, 0.92f, warm);
             return new Color32(
                 (byte)Mathf.Clamp(R, 0f, 255f),
                 (byte)Mathf.Clamp(G, 0f, 255f),

@@ -79,7 +79,7 @@ namespace Code.Combat.Fx
                     default:
                         SpawnBurst(pPos, art, frames, flipFps, flipLoop, tint, s0, s1, life, lead, alpha0, alpha1, spin, count);
                         if (sub != null)
-                            SpawnBurst(pPos, sub, null, 15f, false, tint, s0 * 0.8f, s1 * 0.65f, life * 0.9f,
+                            SpawnBurst(pPos, sub, null, 15f, false, ShiftHue(tint, -16f), s0 * 0.8f, s1 * 0.65f, life * 0.9f,
                                 lead + fx.Release * time * 0.3f, alpha0 * 0.85f, alpha1, -spin, 1);
                         break;
                 }
@@ -88,11 +88,11 @@ namespace Code.Combat.Fx
                 SpawnAmbient(pPos, tint, fx, scale, time);
                 SpawnExtras(pPos, tint, fx, s1, time);
 
-                // 第二层点缀：主图元保留流派识别，原子按流派池轮换。
+                // 第二层点缀：主图元保留流派识别，原子按流派池轮换，色相偏冷拉开层次。
                 Vector2 accentAt = pEntry.Pattern == AbilityFxPattern.Attach && pTarget != null
                     ? pTarget.current_position
                     : pPos;
-                SpawnAccent(accentAt, pEntry, pEntry.Art, tint, s1 * 2f, time);
+                SpawnAccent(accentAt, pEntry, pEntry.Art, ShiftHue(tint, 18f), s1 * 2f, time);
                 AbilityCodexVanillaFx.Spawn(accentAt, pEntry, tint, s1 * 2f, time);
             }
             catch (System.Exception e)
@@ -104,6 +104,17 @@ namespace Code.Combat.Fx
         private static Color A(Color pTint, float pAlpha)
         {
             return new Color(pTint.r, pTint.g, pTint.b, pAlpha);
+        }
+
+        /// <summary>v0.57.1：色相偏移，给第二层/点缀层制造冷暖对比（低饱和的图元保持不变）。</summary>
+        private static Color ShiftHue(Color pTint, float pDeg)
+        {
+            Color.RGBToHSV(pTint, out float h, out float s, out float v);
+            if (s < 0.3f) return pTint;
+            h = Mathf.Repeat(h + pDeg / 360f, 1f);
+            Color c = Color.HSVToRGB(h, s, v);
+            c.a = pTint.a;
+            return c;
         }
 
         /// <summary>序列帧或单图元二选一生成（v0.57.0）。</summary>
