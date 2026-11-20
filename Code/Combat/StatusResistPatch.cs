@@ -9,7 +9,7 @@
 // ============================================================
 
 using System;
-using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using UnityEngine;
 using Code.Data;
@@ -17,55 +17,68 @@ using Code.Data;
 namespace Code.Combat
 {
     /// <summary>攻击者上下文（最近一次 getHit 来源，短时效）。
-    /// v0.47.3：由 class 改为 struct——原来每次命中都 new 一个对象存进字典，高倍速下是稳定的 GC 垃圾源。</summary>
-    public struct AttackerContext
+    /// v0.51：改为 ConditionalWeakTable 的引用值，避免死亡单位被字典强引用而无法回收。</summary>
+    public sealed class AttackerContext
     {
         public Actor Attacker;
         public float Time;
+        public AttackerContext() { }
         public AttackerContext(Actor attacker, float time) { Attacker = attacker; Time = time; }
     }
 
-    /// <summary>定身抵抗：拦截原版 addStatusEffect，按境界差免疫/半抗定身类状态（stunned/frozen）</summary>
+    /// <summary>定身抵抗：拦截原版 addStatusEffect，按境界差免疫/半抗定身类状态（stunned/frozen/ds_rooted）</summary>
     /// <remarks>v0.26.4：BaseSimObject.addStatusEffect 有 (string,float,bool) 与 (StatusAsset,float,bool)
     /// 两个重载，只写方法名会让 Harmony 报 "Ambiguous match" 并**整类补丁失败**（游戏日志实证）。
     /// 这里显式指定参数类型，锁定 string 重载。</remarks>
     [HarmonyPatch(typeof(BaseSimObject), "addStatusEffect", new[] { typeof(string), typeof(float), typeof(bool) })]
     public static class StatusResistPatch
     {
-        internal static readonly Dictionary<Actor, AttackerContext> _lastAttacker = new Dictionary<Actor, AttackerContext>();
+        internal static readonly ConditionalWeakTable<Actor, AttackerContext> _lastAttacker =
+            new ConditionalWeakTable<Actor, AttackerContext>();
 
-        /// <summary>记录最近攻击者（getHit 时调用）</summary>
+        /// <summary>记录最近攻击者（getHit / AOE 硬控前调用）</summary>
         public static void RecordAttacker(Actor victim, Actor attacker)
         {
             if (victim == null || attacker == null) return;
-            _lastAttacker[victim] = new AttackerContext(attacker, Time.unscaledTime);
+            AttackerContext ctx = _lastAttacker.GetOrCreateValue(victim);
+            ctx.Attacker = attacker;
+            ctx.Time = Time.unscaledTime;
         }
 
         [HarmonyPrefix]
         public static bool Prefix(BaseSimObject __instance, string pID, float pOverrideTimer, bool pColorEffect)
         {
-            if (pID == null) return true;
-            // v0.25.98 只拦定身类硬控制（眩晕/冻结/束缚/石化/睡眠等全部归到这俩状态 id）：
-            //   stunned ← Stun/Knockback/Gravity/Petrify/Sleep/Fear/风雷土；frozen ← Slow/Frost/Frostbite/Entangle/TimeSlow/水
-            //   ds_rooted ← 模组自定义结根，走同一套境界差抵抗
-            bool isControl = pID == Code.Core.DSStatusManager.STATUS_ROOTED
-                || pID.IndexOf("stun", StringComparison.OrdinalIgnoreCase) >= 0
-                || pID.IndexOf("frozen", StringComparison.OrdinalIgnoreCase) >= 0;
-            if (!isControl) return true;
+            if (!IsControlStatus(pID)) return true;
             Actor victim = __instance as Actor;
             if (victim == null) return true;
 
             if (!_lastAttacker.TryGetValue(victim, out var ctx)) return true;   // 无攻击者上下文（原版/环境眩晕）放行
             if (Time.unscaledTime - ctx.Time > 1.5f) { _lastAttacker.Remove(victim); return true; }
 
-            Actor attacker = ctx.Attacker;
-            if (attacker == null) return true;
+            return !ShouldResist(ctx.Attacker, victim);
+        }
+
+        /// <summary>是否为硬控状态（眩晕/冻结/木缚）。</summary>
+        internal static bool IsControlStatus(string pID)
+        {
+            if (string.IsNullOrEmpty(pID)) return false;
+            return pID == Code.Core.DSStatusManager.STATUS_ROOTED
+                || pID.IndexOf("stun", StringComparison.OrdinalIgnoreCase) >= 0
+                || pID.IndexOf("frozen", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        /// <summary>
+        /// 境界差抵抗：高两阶免疫，高一阶 50% 免疫。
+        /// 供 getHit 链路和超能 AOE/单体状态共用，避免技能控制绕过境界系统。
+        /// </summary>
+        internal static bool ShouldResist(Actor attacker, Actor victim)
+        {
+            if (attacker == null || victim == null) return false;
             int atk = CultivationData.GetRealmTier(attacker);
             int def = CultivationData.GetRealmTier(victim);
-
-            if (def >= atk + 2) return false;                                  // 免疫（强者不被低阶眩晕）
-            if (def >= atk + 1 && UnityEngine.Random.value < 0.5f) return false; // 半抗（50% 免疫）
-            return true;                                                       // 正常受控
+            if (def >= atk + 2) return true;
+            if (def >= atk + 1) return UnityEngine.Random.value < 0.5f;
+            return false;
         }
     }
 }

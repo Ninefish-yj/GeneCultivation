@@ -3231,5 +3231,7 @@
   "plot_ds_divine_recall": "신명 강림 의식",
   "plot_ds_divine_recall_info": "의식을 열어 귀환의 못에서 신을 불러온다.",
   "religion_trait_ds_divine_recall_rite": "신명 강림 의식",
-  "religion_trait_ds_divine_recall_rite_info": "의식을 열어 이 종교의 신을 귀환의 못에서 불러온다."
+  "religion_trait_ds_divine_recall_rite_info": "의식을 열어 이 종교의 신을 귀환의 못에서 불러온다.",
+  "status_title_ds_rooted": "목박",
+  "status_description_ds_rooted": "덩굴과 뿌리가 팔다리를 묶어 움직일 수 없게 한다."
 }

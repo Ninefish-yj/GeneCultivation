@@ -3231,5 +3231,7 @@
   "plot_ds_divine_recall": "神降臨の儀",
   "plot_ds_divine_recall_info": "儀式を執り行い、回帰の池から神を呼び戻す。",
   "religion_trait_ds_divine_recall_rite": "神降臨の儀",
-  "religion_trait_ds_divine_recall_rite_info": "儀式を執り行い、回帰の池からこの宗教の神を呼び戻す。"
+  "religion_trait_ds_divine_recall_rite_info": "儀式を執り行い、回帰の池からこの宗教の神を呼び戻す。",
+  "status_title_ds_rooted": "木縛",
+  "status_description_ds_rooted": "蔓と根が四肢に絡みつき、移動できなくなる。"
 }

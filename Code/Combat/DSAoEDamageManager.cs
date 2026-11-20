@@ -212,6 +212,10 @@ namespace Code.Combat
                     float dist = Vector2.Distance(centerPosition, target.current_position);
                     if (dist > radius) continue;
 
+                    // 硬控交给 StatusResistPatch.Prefix 统一判定：先记录施法者为本次状态来源，
+                    // 避免 AOE/持续场直接 addStatusEffect 绕过境界差抵抗，也避免重复掷两次概率。
+                    if (StatusResistPatch.IsControlStatus(statusId))
+                        StatusResistPatch.RecordAttacker(target, attacker);
                     SafeAddStatus(target, statusId, duration);
                     hitCount++;
                 }

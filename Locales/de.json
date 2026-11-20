@@ -3231,5 +3231,7 @@
   "plot_ds_divine_recall": "Ritus der göttlichen Rückkehr",
   "plot_ds_divine_recall_info": "Halte einen Ritus ab, um einen Gott aus dem Rückkehrpool zu rufen.",
   "religion_trait_ds_divine_recall_rite": "Ritus der göttlichen Rückkehr",
-  "religion_trait_ds_divine_recall_rite_info": "Halte einen Ritus ab, um den Gott dieser Religion aus dem Rückkehrpool zu rufen."
+  "religion_trait_ds_divine_recall_rite_info": "Halte einen Ritus ab, um den Gott dieser Religion aus dem Rückkehrpool zu rufen.",
+  "status_title_ds_rooted": "Holzbindung",
+  "status_description_ds_rooted": "Ranken und Wurzeln fesseln die Gliedmaßen des Ziels und verhindern Bewegung."
 }

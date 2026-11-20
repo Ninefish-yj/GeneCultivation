@@ -3231,5 +3231,7 @@
   "plot_ds_divine_recall": "Rito del regreso divino",
   "plot_ds_divine_recall_info": "Celebra un rito para llamar a un dios desde el pool de retorno.",
   "religion_trait_ds_divine_recall_rite": "Rito del regreso divino",
-  "religion_trait_ds_divine_recall_rite_info": "Celebra un rito para llamar al dios de esta religión desde el pool de retorno."
+  "religion_trait_ds_divine_recall_rite_info": "Celebra un rito para llamar al dios de esta religión desde el pool de retorno.",
+  "status_title_ds_rooted": "Atadura de madera",
+  "status_description_ds_rooted": "Lianas y raíces atan las extremidades del objetivo e impiden el movimiento."
 }

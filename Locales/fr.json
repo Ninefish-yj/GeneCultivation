@@ -3231,5 +3231,7 @@
   "plot_ds_divine_recall": "Rite du retour divin",
   "plot_ds_divine_recall_info": "Accomplissez un rite pour rappeler un dieu du pool de retour.",
   "religion_trait_ds_divine_recall_rite": "Rite du retour divin",
-  "religion_trait_ds_divine_recall_rite_info": "Accomplissez un rite pour rappeler le dieu de cette religion depuis le pool de retour."
+  "religion_trait_ds_divine_recall_rite_info": "Accomplissez un rite pour rappeler le dieu de cette religion depuis le pool de retour.",
+  "status_title_ds_rooted": "Lien de bois",
+  "status_description_ds_rooted": "Des lianes et des racines enlacent les membres de la cible et l'empêchent de bouger."
 }

@@ -3231,5 +3231,7 @@
   "plot_ds_divine_recall": "Обряд явления божества",
   "plot_ds_divine_recall_info": "Проведите обряд, чтобы вернуть бога из пула возвращения.",
   "religion_trait_ds_divine_recall_rite": "Обряд явления божества",
-  "religion_trait_ds_divine_recall_rite_info": "Проведите обряд, чтобы вернуть бога этой религии из пула возвращения."
+  "religion_trait_ds_divine_recall_rite_info": "Проведите обряд, чтобы вернуть бога этой религии из пула возвращения.",
+  "status_title_ds_rooted": "Древосвяз",
+  "status_description_ds_rooted": "Лианы и корни опутывают конечности цели, лишая её возможности двигаться."
 }
