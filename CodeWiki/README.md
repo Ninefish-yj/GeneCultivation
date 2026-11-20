@@ -15,7 +15,7 @@
 | 项目属性 | 值 |
 | --- | --- |
 | 模组名 / GUID | 基因修炼（Gene Cultivation） / `GeneCultivation` |
-| 当前版本 | `0.47.89`（[mod.json](../mod.json)） |
+| 当前版本 | `0.48.4`（[mod.json](../mod.json)） |
 | 目标游戏版本 | WorldBox build `725` |
 | 语言 / 框架 | C# 11 / .NET Framework 4.8（`net48`） |
 | 宿主 | NeoModLoader（NML）+ Harmony（0Harmony） |
