@@ -114,12 +114,20 @@ namespace Code.Realm
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 if (!hostile) return;
 
+                // 交战判定：原来只要全图有 attack_target 就施法（行军路上也放），
+                // 看起来就是"技能到处乱甩"。现在必须真正贴脸交战，且射程有上限。
+                float dist = Vector2.Distance(pActor.current_position, target.current_position);
+                if (dist > 9f) return;
+                if (!pActor.isFighting() && dist > 4.5f) return;
+
                 float next;
                 if (_nextCast.TryGetValue(pActor, out next) && pNow < next) return;
                 ProtoSkill skill = ForActor(pActor);
                 if (skill == null) return;
 
-                _nextCast[pActor] = pNow + Mathf.Max(2.5f, 7f - skill.Tier * 0.3f);
+                // 冷却拉长并加抖动：避免一群单位同一时刻集体开大（同屏满屏技能）
+                float interval = Mathf.Max(3f, 8f - skill.Tier * 0.4f) * (0.85f + Random.value * 0.3f);
+                _nextCast[pActor] = pNow + interval;
                 string reason;
                 CastSpecific(pActor, skill, target, out reason);
             }
@@ -134,13 +142,20 @@ namespace Code.Realm
                 if (pNow < _nextSweep) return;
                 _nextSweep = pNow + 0.5f;
                 if (World.world == null || World.world.units == null) return;
-                var alive = World.world.units.units_only_alive;
-                if (alive == null) return;
 
-                var snapshot = new List<Actor>(alive);
+                // 只扫描镜头附近的单位（原来遍历全世界存活单位，行军中的军队也会全图放技能，
+                // 观感就是"技能一直在乱放"，而且每 0.5 秒复制一次全量列表很吃性能）。
+                Camera cam = Camera.main;
+                if (cam == null) return;
+                WorldTile centerTile = World.world.GetTileSimple(
+                    (int)cam.transform.position.x, (int)cam.transform.position.y);
+                if (centerTile == null) return;
+                var units = Code.Core.WorldQuery.SnapshotNearby(centerTile, 24, 60f, false);
+                if (units == null) return;
+
                 int guard = 0;
-                for (int i = 0; i < snapshot.Count && guard++ < 300; i++)
-                    TryCast(snapshot[i], pNow);
+                for (int i = 0; i < units.Count && guard++ < 80; i++)
+                    TryCast(units[i], pNow);
                 Prune(pNow);
             }
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
