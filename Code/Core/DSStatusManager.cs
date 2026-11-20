@@ -26,7 +26,7 @@ namespace Code.Core
         // DSStatusRegistry 注册为真状态（状态栏显示 + base_stats 生效）
         public const string STATUS_WEAKENED = "weakened";
         public const string STATUS_SLOW = "slow";
-        public const string STATUS_ROOTED = "ds_rooted";   // 结根定身（不可移动 + AI 冻结，无繁殖结束效果）
+        public const string STATUS_ROOTED = "ds_rooted";   // 木缚定身（不可移动 + AI 冻结，无繁殖结束效果）
 
         // ============================================================
         //  状态效果持续时间（秒，游戏内时间）

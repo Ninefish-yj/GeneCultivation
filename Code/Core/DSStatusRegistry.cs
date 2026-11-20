@@ -90,8 +90,8 @@ namespace Code.Core
                 allow_timer_reset = true,
                 can_be_cured = true,
                 path_icon = "ui/Icons/iconTakingRoots",
-                locale_id = "status_title_taking_roots",
-                locale_description = "status_description_taking_roots",
+                locale_id = "status_title_ds_rooted",
+                locale_description = "status_description_ds_rooted",
                 scale = 1f
             };
             a.base_stats["speed"] = -10000f;

@@ -3231,5 +3231,7 @@
   "plot_ds_divine_recall": "神明降臨儀式",
   "plot_ds_divine_recall_info": "以宗教之名舉行儀式，將回歸池中的神明召回現世。",
   "religion_trait_ds_divine_recall_rite": "神明降臨儀式",
-  "religion_trait_ds_divine_recall_rite_info": "舉行儀式，從回歸池召回本教神明。"
+  "religion_trait_ds_divine_recall_rite_info": "舉行儀式，從回歸池召回本教神明。",
+  "status_title_ds_rooted": "木縛",
+  "status_description_ds_rooted": "藤蔓與根鬚纏住四肢，無法移動。"
 }
