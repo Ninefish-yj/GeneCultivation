@@ -26,8 +26,7 @@ namespace Code.Combat.Fx
             if (frames == null || frames.Length == 0) return;
 
             float life = Life(kind) * pTime;
-            float px = kind == VanillaFxKind.Lightning ? 0.012f
-                : kind == VanillaFxKind.FireBurst ? 0.045f : 0.030f;
+            float px = kind == VanillaFxKind.FireBurst ? 0.045f : 0.030f;
             CombatFxParticle p = CombatFxCore.Spawn(frames, pPos, px, life, FxLayer.Top, 28);
             if (p == null) return;
             p.Fps = 0f;          // 整段生命均匀摊帧，条带只播一次
@@ -83,7 +82,6 @@ namespace Code.Combat.Fx
             {
                 case VanillaFxKind.FireBurst: return 0.90f;
                 case VanillaFxKind.Smoke: return 1.10f;
-                case VanillaFxKind.Lightning: return 1.00f;
                 case VanillaFxKind.SlashSword:
                 case VanillaFxKind.SlashClaw: return 0.75f;
                 default: return 0.65f;
@@ -96,7 +94,6 @@ namespace Code.Combat.Fx
             {
                 case VanillaFxKind.FireBurst: return 1.45f;
                 case VanillaFxKind.Smoke: return 1.60f;
-                case VanillaFxKind.Lightning: return 1.20f;
                 case VanillaFxKind.SlashSword:
                 case VanillaFxKind.SlashClaw: return 1.05f;
                 default: return 0.95f;

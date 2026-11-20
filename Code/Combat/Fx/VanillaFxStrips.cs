@@ -1,6 +1,6 @@
 // ============================================================
 // 文件: VanillaFxStrips.cs
-// 职责: 懒加载原版像素条带（爆炸/火花/斩击/闪电/烟/血），失败返回 null。
+// 职责: 懒加载原版像素条带（爆炸/火花/斩击/烟/血/护盾），失败返回 null。
 // 说明: 原版贴图由游戏自带资源提供，模组不复制素材；路径按常见目录做了多级回退。
 // ============================================================
 using System;
@@ -16,7 +16,6 @@ namespace Code.Combat.Fx
         Spark,
         SlashSword,
         SlashClaw,
-        Lightning,
         Smoke,
         ShieldHit,
         Blood
@@ -31,63 +30,39 @@ namespace Code.Combat.Fx
         private static readonly string[] FireBurstPaths =
         {
             "effects/fx_firebomb_explosion",
-            "effects/explosions/fx_firebomb_explosion",
-            "effects/fx_fireball_explosion",
-            "effects/fx_explosion",
-            "effects/explosion",
-            "fx_firebomb_explosion"
+            "effects/fx_fireball_explosion"
         };
 
         private static readonly string[] SparkPaths =
         {
             "effects/fx_spark_2",
             "effects/fx_spark_0",
-            "effects/fx_sparkle",
-            "effects/fx_spark",
-            "fx_spark_2"
+            "effects/fx_spark_1"
         };
 
         private static readonly string[] SwordPaths =
         {
-            "effects/slashes/slash_sword",
-            "effects/slash_sword",
-            "slash_sword"
+            "effects/slashes/slash_sword"
         };
 
         private static readonly string[] ClawPaths =
         {
-            "effects/slashes/slash_claws",
-            "effects/slash_claws",
-            "slash_claws"
-        };
-
-        private static readonly string[] LightningPaths =
-        {
-            "effects/lightning/lightning_medium",
-            "effects/lightning_medium",
-            "lightning_medium"
+            "effects/slashes/slash_claws"
         };
 
         private static readonly string[] SmokePaths =
         {
-            "effects/fx_worm_smoke",
-            "effects/fx_smoke",
-            "effects/smoke",
-            "fx_worm_smoke"
+            "effects/fx_worm_smoke"
         };
 
         private static readonly string[] ShieldPaths =
         {
-            "effects/fx_shield_hit_t",
-            "effects/shield/fx_shield_hit_t",
-            "fx_shield_hit_t"
+            "effects/fx_shield_hit_t"
         };
 
         private static readonly string[] BloodPaths =
         {
-            "effects/drops/drop_blood",
-            "effects/drop_blood",
-            "drop_blood"
+            "drops/drop_blood"
         };
 
         /// <summary>取原版条带帧；首次失败后不再重试，避免每帧刷日志。</summary>
@@ -129,7 +104,6 @@ namespace Code.Combat.Fx
                 case VanillaFxKind.Spark: return SparkPaths;
                 case VanillaFxKind.SlashSword: return SwordPaths;
                 case VanillaFxKind.SlashClaw: return ClawPaths;
-                case VanillaFxKind.Lightning: return LightningPaths;
                 case VanillaFxKind.Smoke: return SmokePaths;
                 case VanillaFxKind.ShieldHit: return ShieldPaths;
                 case VanillaFxKind.Blood: return BloodPaths;
