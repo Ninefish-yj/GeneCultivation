@@ -77,7 +77,7 @@
 |---|---|---|
 | `shake` | `none`/`light`/`medium`/`heavy` | Damage/Blast=medium~heavy；Control/Debuff=light；Heal/Buff=none |
 | `hitstop_s` | 0（无）/0.08/0.10/0.14 | 高 power 或超能阶位≥5 的 Beam/Slash 触发，随形态递进 |
-| `slowmo` | `none`/0.6x/0.4x | Control/Move 且超能阶位≥4 触发（注意：超能阶位是 1~6，非角色境界 1~13） |
+| `slowmo` | `none`/0.6x/0.4x | Control/Move 且超能阶位≥6 触发（注意：超能阶位是 1~9，非角色境界 1~13） |
 | `lens` | `none`/`push_in`/`pull_out`/`orbit` | Summon/Domain=push_in；爆发=pull_out；Field=orbit |
 
 - 受全局门禁约束（UltraLow 性能档、高倍速、离屏、法阵强度=0 时跳过），规格不绕过门禁。
@@ -86,7 +86,7 @@
 
 每段是一个完整 `stage` 对象，`evolve` 描述**相对一段的升级**：
 
-| 字段 | 一段 | 二段（进化+1） | 三段（进化+2，封顶 A级） |
+| 字段 | 一段 | 二段（进化+1） | 三段（进化+2，封顶 SSS级） |
 |---|---|---|---|
 | `art` | 能力本图元 | **同图元（语义锚定）** | **同图元（语义锚定）** |
 | `upgrade_add[]` | 无 | +同系升级图元 +`RuneRing` | +顶点图元 +`DivineCircle` |

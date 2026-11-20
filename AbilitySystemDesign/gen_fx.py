@@ -13,7 +13,7 @@ import glob, os, json, csv, collections
 BASE = os.path.dirname(os.path.abspath(__file__))
 F = "num name nameEn mech scene cost counter note effect pattern costKind costVal art subArt rgb power radius duration status statusDur tier".split()
 SERIES_ZH = ['元素','兽化','肉身','感知','心智','空间','时间','生命','死亡','命运','机械','概念']
-TIER_NAME = {1:'F级',2:'E级',3:'D级',4:'C级',5:'B级',6:'A级'}
+TIER_NAME = {1:'F级',2:'E级',3:'D级',4:'C级',5:'B级',6:'A级',7:'S级',8:'SS级',9:'SSS级'}
 
 # ===== 合法图元白名单（对齐 AbilityCodexArt.Resolve）=====
 LEGAL_ART = set('''DetailedFireVortex DetailedIceLotus DetailedStormCloud DetailedWaterSpout
@@ -149,7 +149,7 @@ def make_prompt(name,stage_idx,stage_label,tier,patt,art,sub,aux,tl,pa,cm,grad,e
     envzh=f"地面残留{ENV_ZH.get(env['residue'],env['residue'])}"+\
           (f"、破坏出{ENV_ZH.get(env['terrain'],env['terrain'])}地形" if env['terrain']!='none' else '')+\
           (f"、空气飘浮{ENV_ZH.get(env['ambient'],env['ambient'])}" if env['ambient']!='none' else '')
-    capnote='（已满阶·形态固化于A级，不叠加顶点图元）' if (stage_idx>0 and capped) else ''
+    capnote='（已满阶·形态固化于SSS级，不叠加顶点图元）' if (stage_idx>0 and capped) else ''
     parts=[
       f"【{stage_label}·{name}｜{tier}｜{stage_hint}{capnote}】",
       f"画面神韵：{scene}。机制内核：{mech}。",
@@ -188,8 +188,8 @@ def load():
 def build_stage(r, stage_idx, series, name, d2, d3):
     """为某条某段生成完整规格。stage_idx: 0/1/2"""
     tier=int(r['tier'])
-    base_tier=min(tier+stage_idx,6)
-    capped=(tier+stage_idx)>6
+    base_tier=min(tier+stage_idx,9)
+    capped=(tier+stage_idx)>9
     patt=r['pattern']; rec=PATTERN_RECIPE.get(patt,PATTERN_RECIPE['Burst'])
     power=fnum(r['power']); dur=fnum(r['duration']); radius=fnum(r['radius'])
 
@@ -221,8 +221,8 @@ def build_stage(r, stage_idx, series, name, d2, d3):
 
     # --- A 分镜时间轴 ---
     # 起手随 tier，蓄力随 pattern，释放=rec.rel，命中=rec.imp，余韵随 duration
-    wind=[0.04,0.06,0.08,0.10,0.12][min(tier-1,4)]
-    charge=fnum(0.08+0.02*min(tier,6))
+    wind=[0.04,0.05,0.06,0.07,0.08,0.09,0.10,0.11,0.12][min(tier-1,8)]
+    charge=fnum(0.08+0.015*min(tier,9))
     release=rec['rel']; impact=rec['imp']
     settle=fnum(max(0.20,min(0.80,dur*0.35)))
     tmul=[1.0,1.4,1.8][stage_idx]
@@ -252,13 +252,13 @@ def build_stage(r, stage_idx, series, name, d2, d3):
     shake=shake_base or 'none'
     if stage_idx>0 and shake!='none':
         shake={'light':'medium','medium':'heavy','heavy':'heavy'}[shake] if stage_idx==2 else shake
-    # 击停：超能阶位 1~6（非 1~13 角色境界），高 power 或高阶触发，随形态递进
+    # 击停：超能阶位 1~9（非 1~13 角色境界），高 power 或高阶触发，随形态递进
     hitstop=None
-    if hitstop_base and (power>=1.05 or base_tier>=5):
-        hitstop=0.14 if (patt in ('Beam','Slash') and base_tier>=5) else (0.10 if stage_idx==2 else 0.08)
-    # 慢动作：Control/Move 且形态达高阶（base_tier>=4）触发，随形态加深
+    if hitstop_base and (power>=1.05 or base_tier>=7):
+        hitstop=0.14 if (patt in ('Beam','Slash') and base_tier>=7) else (0.10 if stage_idx==2 else 0.08)
+    # 慢动作：Control/Move 且形态达高阶（base_tier>=6）触发，随形态加深
     slowmo=None
-    if r['effect'] in ('Control','Move') and base_tier>=4:
+    if r['effect'] in ('Control','Move') and base_tier>=6:
         slowmo='0.4x' if stage_idx==2 else '0.6x'
     lens=LENS_BY_PATTERN.get(patt,'none')
     # 三段运镜收束：终极形态常给一个推近或环绕，凸显"登场感"

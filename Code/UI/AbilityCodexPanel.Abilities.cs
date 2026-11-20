@@ -27,12 +27,14 @@ namespace Code.UI
             "Time", "Life", "Death", "Fate", "Machine", "Concept"
         };
 
-        // 超能阶 1~6（F~S 级的视觉色）
+        // 超能阶 1~9（F~SSS 的视觉色）
         private static readonly Color[] AbilityTierColors =
         {
             new Color(0.62f, 0.66f, 0.72f), new Color(0.55f, 0.72f, 0.86f),
             new Color(0.52f, 0.78f, 0.66f), new Color(0.80f, 0.76f, 0.50f),
-            new Color(0.84f, 0.62f, 0.48f), new Color(0.78f, 0.52f, 0.74f)
+            new Color(0.84f, 0.62f, 0.48f), new Color(0.78f, 0.52f, 0.74f),
+            new Color(0.94f, 0.80f, 0.38f), new Color(0.68f, 0.90f, 0.96f),
+            new Color(0.92f, 0.56f, 0.98f)
         };
 
         private static bool IsEnglishUI => UILocalization.CurrentLanguage == "en";

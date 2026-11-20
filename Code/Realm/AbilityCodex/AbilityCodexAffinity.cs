@@ -50,7 +50,7 @@ namespace Code.Realm.AbilityCodex
             return weight;
         }
 
-        /// <summary>阶位越高越稀有：1 阶最常见，6 阶极罕见。</summary>
+        /// <summary>阶位越高越稀有：1 阶最常见，9 阶极罕见。</summary>
         private static float RarityWeight(int pTier)
         {
             switch (pTier)
@@ -60,7 +60,10 @@ namespace Code.Realm.AbilityCodex
                 case 3: return 0.16f;
                 case 4: return 0.05f;
                 case 5: return 0.016f;
-                default: return 0.005f;
+                case 6: return 0.005f;
+                case 7: return 0.0015f;
+                case 8: return 0.0005f;
+                default: return 0.00015f;
             }
         }
 

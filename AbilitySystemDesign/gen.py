@@ -5,14 +5,14 @@
 读取 data/s*.txt（396条）+ names3.txt（三段独立升华名），为每条：
   1) 精配独特的(本源基因 + 机制基因 + 阶位)映射
   2) 生成完整技能体系（7维度 + 三段成长：本名/二段/三段）
-  3) 异能品质沿用超能固有 Tier(1~6)；三段成长映射真实进化链（AbilityCodexEvolution）
+  3) 异能品质沿用超能固有 Tier(1~9)；三段成长映射真实进化链（AbilityCodexEvolution）
 产出：设计文档 md / 映射表 csv+json / 结构化源数据
 
 三段成长口径（全部来自仓库真实代码，不新造境界名）：
-  - 超能阶位名 TierName：1~6 阶 = F级/E级/D级/C级/B级/A级（AbilityCodexEvolution.TierName）
+  - 超能阶位名 TierName：1~9 阶 = F级~SSS级（AbilityCodexEvolution.TierName）
   - 进化链：同系内由低阶向高阶晋升，进化到目标阶需「角色境界 ≥ MinRealm[目标]、觉醒年限 ≥ MinYears[目标]」
     MinRealm={0,0,3,5,7,9,11}  MinYears={0,0,2,5,10,20,30}（AbilityCodexEvolution）
-  - 三段切片：一段=觉醒固有品质形态；二段=进化至 Tier+1；三段=进化至 Tier+2（封顶 A级/6 阶）
+  - 三段切片：一段=觉醒固有品质形态；二段=进化至 Tier+1；三段=进化至 Tier+2（封顶 SSS级/9 阶）
   - 角色境界中文代号（Locales/cz.json Divine_N_name）：1~7=F~S级，8~13=称号/天灾/使徒/登神/真神/超神级
 """
 import glob, os, re, json, csv, collections, hashlib
@@ -22,36 +22,36 @@ F = "num name nameEn mech scene cost counter note effect pattern costKind costVa
 SERIES_ZH = ['元素','兽化','肉身','感知','心智','空间','时间','生命','死亡','命运','机械','概念']
 SERIES_EN = ['Element','Beast','Body','Perception','Mind','Space','Time','Life','Death','Fate','Machine','Concept']
 
-# 异能品质 = 超能本身的固有属性（entry.Tier 1~6，觉醒定相终身锁定），
+# 异能品质 = 超能本身的固有属性（entry.Tier 1~9，觉醒定相终身锁定），
 # 决定稀有度与战力品质乘区（SuperpowerPact.GetQualityMultiplier）——品质归超能本身，不另造品阶。
 # 三段成长 = 真实进化链（AbilityCodexEvolution）的切片，按每条超能固有 Tier 动态计算。
 # 能力进化不是"原名·后缀"，而是同源深化、换更高级的独立名字。
 
-# 超能阶位名（AbilityCodexEvolution.TierName，1~6 阶）
-TIER_NAME = {1:'F级', 2:'E级', 3:'D级', 4:'C级', 5:'B级', 6:'A级'}
+# 超能阶位名（AbilityCodexEvolution.TierName，1~9 阶）
+TIER_NAME = {1:'F级', 2:'E级', 3:'D级', 4:'C级', 5:'B级', 6:'A级', 7:'S级', 8:'SS级', 9:'SSS级'}
 # 进化到目标 Tier 的门槛（AbilityCodexEvolution.MinRealm / MinYears，索引=目标 Tier）
-MIN_REALM = {0:0, 1:0, 2:0, 3:3, 4:5, 5:7, 6:9, 7:11}
-MIN_YEARS = {0:0, 1:0, 2:2, 3:5, 4:10, 5:20, 6:30}
+MIN_REALM = {0:0, 1:0, 2:0, 3:3, 4:5, 5:7, 6:9, 7:11, 8:12, 9:13}
+MIN_YEARS = {0:0, 1:0, 2:2, 3:5, 4:10, 5:20, 6:30, 7:45, 8:65, 9:90}
 # 角色境界中文代号（Locales/cz.json · Divine_N_name），用于说明解锁门槛对应的修炼境界
 REALM_NAME = {1:'F级', 2:'E级', 3:'D级', 4:'C级', 5:'B级', 6:'A级', 7:'S级',
               8:'称号级', 9:'天灾级', 10:'使徒级', 11:'登神级', 12:'真神级', 13:'超神级'}
 
 def stage_info(base_tier, offset):
     """按超能固有 Tier + 进化偏移量，返回一段切片的真实阶位/名字定位/解锁门槛。"""
-    target = min(base_tier + offset, 6)
+    target = min(base_tier + offset, 9)
     tn = TIER_NAME[target]
     if offset == 0:
         return {'tier':target, 'tier_name':tn, 'realm_gate':'觉醒定相即得',
                 'years_gate':'—', 'desc':'觉醒即得，形态单一、代价轻微',
                 'capped':False}
-    capped = (base_tier + offset) > 6
+    capped = (base_tier + offset) > 9
     realm = MIN_REALM.get(target, 0)
     years = MIN_YEARS.get(target, 0)
     if capped:
         return {'tier':target, 'tier_name':tn,
-                'realm_gate':'进化链已满阶·A级为上限，无法再进化',
+                'realm_gate':'进化链已满阶·SSS级为上限，无法再进化',
                 'years_gate':'—',
-                'desc':'同系进化链终点，形态固化于 A级', 'capped':True}
+                'desc':'同系进化链终点，形态固化于 SSS级', 'capped':True}
     desc = ('同源进阶，威力翻倍' if offset == 1 else '触及能力本源，质变并伴随反转代价')
     return {'tier':target, 'tier_name':tn,
             'realm_gate':(f'角色境界≥{realm}阶' if realm else '无境界门槛'),
@@ -366,7 +366,7 @@ def emit_docs(rows):
         t=int(r['tier']); sm=stage_map[r['num']]
         item={k:r[k] for k in ['num','name','nameEn','series','tier','ess_gene','mech_gene','mgene','ess','rank',
                                     'passive','passive_desc','trigger','combo','combo_desc','mech_desc','effect','pattern','costKind','status']}
-        item['quality_tier']=t  # 异能品质：超能固有阶位1~6，觉醒定相终身锁定
+        item['quality_tier']=t  # 异能品质：超能固有阶位1~9，觉醒定相终身锁定
         item['tier_name']=TIER_NAME[t]
         refined=[r['mech'],r['d2'],r['d3']]
         item['stages']=[
@@ -385,10 +385,10 @@ def emit_docs(rows):
     lines=['# 超能机制与技能体系设计（396 条）','',
            '> WorldBox 基因修炼模组 · 基于最新 main 分支超能图鉴系统','',
            '> 每段含：专属基因机制映射（本源+机制+阶位）+ 完整技能体系（三段成长 + 主动/被动/触发/连招/克制/代价/彩蛋）','',
-           '> **异能品质** = 超能本身的固有阶位（Tier 1~6），觉醒定相、终身锁定，决定稀有度与战力品质乘区；品质归超能本身，不挂在三段上。',
-           '> **三段成长 = 真实进化链 `AbilityCodexEvolution` 的切片**：一段=觉醒固有品质形态，二段=同系进化至 Tier+1，三段=进化至 Tier+2（封顶 A级/6阶）。超能阶位名沿用代码 `TierName`：F级/E级/D级/C级/B级/A级。',
-           '> 进化门槛（`MinRealm`/`MinYears`）：进化到 3/4/5/6 阶需**角色境界**≥3/5/7/9 阶、觉醒满 2/5/10/20 年。',
-           '> 术语区分：本表「一段·F级」等阶位名指**超能品质阶位**（`TierName`，上限 A级）；进化门槛里的「角色境界≥3阶」指**修炼者的境界**（`Locales/cz.json`，F级→超神级）。二者同名不同物，勿混。',
+           '> **异能品质** = 超能本身的固有阶位（Tier 1~9），觉醒定相、终身锁定，决定稀有度与战力品质乘区；品质归超能本身，不挂在三段上。',
+           '> **三段成长 = 真实进化链 `AbilityCodexEvolution` 的切片**：一段=觉醒固有品质形态，二段=同系进化至 Tier+1，三段=进化至 Tier+2（封顶 SSS级/9阶）。超能阶位名沿用代码 `TierName`：F级/E级/D级/C级/B级/A级/S级/SS级/SSS级。',
+           '> 进化门槛（`MinRealm`/`MinYears`）：进化到 3~9 阶需**角色境界**≥3/5/7/9/11/12/13 阶、觉醒满 2/5/10/20/30/45/65/90 年。',
+           '> 术语区分：本表「一段·F级」等阶位名指**超能品质阶位**（`TierName`，上限 SSS级）；进化门槛里的「角色境界≥3阶」指**修炼者的境界**（`Locales/cz.json`，F级→超神级）。二者同名不同物，勿混。',
            '> 能力进化不是"原名·后缀"，而是同源深化、换用更高级的独立名字（如「余烬复燃 → 死灰燎原 → 劫火焚天」）。','',
            '> 核心哲学：**代价守恒**——力量越近神，代价越私人、越无法转嫁','',
            '---','']

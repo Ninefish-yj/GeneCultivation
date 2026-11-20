@@ -18,7 +18,7 @@ public sealed class AbilityCodexEntry {
     string Id;                 // sprite_001
     string Name;               // 中文名
     AbilitySeries Series;      // 12 系：Element/Beast/Body/Perception/Mind/Space/Time/Life/Death/Fate/Machine/Concept
-    int Tier;                  // 1~6
+    int Tier;                  // 1~9
     AbilityCostKind CostKind;  // 真实代价类型
     float CostValue;
     AbilityEffectKind EffectKind; // Damage/Dot/Heal/Shield/Buff/Debuff/Control/Summon/Move/Terrain/Utility
@@ -31,7 +31,7 @@ public sealed class AbilityCodexEntry {
 }
 ```
 
-数据规模：12 个 `AbilityCodexData.<Series>.cs`，每系 33 条，共 **396 条**，每系阶位 1~6 各 5~6 条。
+数据规模：12 个 `AbilityCodexData.<Series>.cs`，每系 33 条，共 **396 条**，每系 1~9 阶：F~A 各 4 条，S/SS/SSS 各 3 条。
 
 ## 3. 查询与索引
 
@@ -111,7 +111,7 @@ flowchart TD
 | --- | --- |
 | 基因 | 图鉴系别/图元/效果类型映射本质与机制基因；不再依赖 58 个旧标签 |
 | 战斗 | AI 站位、招式选择、光环、元素色都读当前图鉴条目 |
-| 战力 | `SuperpowerPact` 品质乘区直接取 `entry.Tier`（1~6） |
+| 战力 | `SuperpowerPact` 品质乘区直接取 `entry.Tier`（1~9） |
 | UI | 图鉴面板、单位窗行均读 `ds_codex_ability` |
 
 ## 9. 扩展指南（摘要）

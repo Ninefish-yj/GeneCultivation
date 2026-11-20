@@ -1,6 +1,6 @@
 # 基因修炼（Gene Cultivation）Code Wiki
 
-> 面向开发者与维护者的项目结构化文档。基于仓库源码静态分析整理，对应版本 **v0.51.1**。
+> 面向开发者与维护者的项目结构化文档。基于仓库源码静态分析整理，对应版本 **v0.52.0**。
 
 ## 1. 项目是什么
 
@@ -15,7 +15,7 @@
 | 项目属性 | 值 |
 | --- | --- |
 | 模组名 / GUID | 基因修炼（Gene Cultivation） / `GeneCultivation` |
-| 当前版本 | `0.51.1`（[mod.json](../mod.json)） |
+| 当前版本 | `0.52.0`（[mod.json](../mod.json)） |
 | 目标游戏版本 | WorldBox build `725` |
 | 语言 / 框架 | C# 11 / .NET Framework 4.8（`net48`） |
 | 宿主 | NeoModLoader（NML）+ Harmony（0Harmony） |
@@ -31,7 +31,7 @@
 | --- | --- | --- |
 | 13 阶境界 | 超能者 → 共振者 → … → 使徒/登神/真神/超神；每阶独立倍率、机制、技能、名额 | [04-realm-cultivation.md](./04-realm-cultivation.md) |
 | 基因系统 | 本质/机制双染色体、138 分级基因、表达层级、突变、填点进度、基因编辑器 | [05-genome.md](./05-genome.md) |
-| 超能系统 | 396 条图鉴超能、12 大系、1~6 阶、真实代价、定相/进化、召唤 | [06-prototype.md](./06-prototype.md) |
+| 超能系统 | 396 条图鉴超能、12 大系、1~9 阶（F~SSS）、真实代价、定相/进化、召唤 | [06-prototype.md](./06-prototype.md) |
 | 战斗系统 | 战力公式、境界压制、状态标签、战斗 AI、招式、全程序化特效 | [07-combat.md](./07-combat.md) |
 | 年度结算 | 以「世界年」驱动的分帧管线，含性能预算与队列削峰 | [02-runtime-core.md](./02-runtime-core.md) |
 | 维度 / 宗门 / 灾难 | 维度空间居民与修炼加成、超能组织、天地屏障与虚空裂隙 | [09-world-systems.md](./09-world-systems.md) |

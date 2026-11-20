@@ -100,7 +100,10 @@ namespace Code.Realm.AbilityCodex
                 case AbilityEffectKind.Terrain:
                     try
                     {
-                        Code.Combat.Fx.CombatFx.ApplyTerrain(pCenter, pEntry.Tier, ElementOf(pEntry.Series), pCaster, 0.6f);
+                        // 地形半径按施法者境界（1~13）算，超能阶位(1~9)只决定效果强度
+                        int realmTier = Code.Data.CultivationData.GetRealmTier(pCaster);
+                        Code.Combat.Fx.CombatFx.ApplyTerrain(pCenter, realmTier > 0 ? realmTier : 1,
+                            ElementOf(pEntry.Series), pCaster, 0.6f);
                     }
                     catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] terrain " + ex.Message); }
                     AreaDamage(pCaster, pCenter, radius, damage * 0.4f);
@@ -121,7 +124,8 @@ namespace Code.Realm.AbilityCodex
 
         internal static float DamageOf(Actor pCaster, AbilityCodexEntry pEntry)
         {
-            float damage = (70f + pEntry.Tier * 38f) * Mathf.Max(0.2f, pEntry.Power);
+            // F~SSS 9 阶：106 → 378，避免 9 阶后基础伤害随档位线性膨胀过高
+            float damage = (72f + pEntry.Tier * 34f) * Mathf.Max(0.2f, pEntry.Power);
             try
             {
                 if (pCaster != null && pCaster.stats != null)
