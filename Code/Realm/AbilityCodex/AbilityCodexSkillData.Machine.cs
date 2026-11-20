@@ -6,7 +6,7 @@
 
 namespace Code.Realm.AbilityCodex
 {
-    internal static class AbilityCodexSkillData
+    internal static partial class AbilityCodexSkillData
     {
         internal static readonly CodexSkillSet[] Machine =
         {

@@ -263,6 +263,7 @@ namespace Code.Combat
             {
                 if (tiles == null || tiles.Count == 0) return;
                 int step = Mathf.Max(1, tiles.Count / 40);   // 最多 40 个 decal，控制粒子数
+                var rnd = new System.Random((int)(center.x * 131 + center.y * 17) + 7);
 
                 // 裂纹贴花已随旧线描图元移除
 

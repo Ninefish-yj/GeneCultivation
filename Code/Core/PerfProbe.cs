@@ -313,7 +313,6 @@ namespace Code.Core
                 sb.Append("  结算队列=").Append(Safe(() => Code.Core.AnnualTickManager.PendingUnitCount));
                 sb.Append("  年龄队列=").Append(Safe(() => Code.Core.AnnualTickManager.AgeQueueCount));
                 sb.Append("  粒子=").Append(Safe(() => Code.Combat.Fx.CombatFxCore.Live)).Append('+').Append(Safe(() => Code.Combat.Fx.CombatFxCore.FreeCount));
-                sb.Append("  图元缓存=").Append(Safe(() => Code.Combat.Fx.CombatFxArt.PrototypeCacheCount));
                 sb.Append("  光环环数=").Append(Safe(() => Code.Combat.Fx.RealmAuraFx.RingCount));
                 sb.Append("  基因集缓存=").Append(Safe(() => Code.Realm.Genome.GenomeEffects.EffectiveCacheCount)).Append('+').Append(Safe(() => Code.Realm.Genome.GenomeEffects.ExpressionCacheCount));
                 sb.Append('\n');

@@ -174,9 +174,8 @@ namespace Code
             Code.Core.BootTrace.Step("Bridge挂载 " + bOk + "/10");
             }
 
-            // 2.2 初始化鼠标事件拦截器（Unity UI Overlay Canvas，防止面板点击穿透到游戏）
-            UI.MouseOverlayBlocker.EnsureInitialized();
-            Code.Core.BootTrace.Step("Step5 MouseOverlayBlocker");
+            // 2.2 鼠标事件拦截由 InputBlocker 的 Harmony Patch 负责
+
             // 常驻 UI 驱动（伤害飘字，独立于法典面板）
             try
             {
@@ -340,9 +339,6 @@ namespace Code
             // 重置纪元（每个新世界从第1纪元开始）
             Realm.RealmJudge.ResetEras();
             SectManager.Init();
-        // v0.26.108：维度空间目录随主存档——换主存档时切到对应子目录（并迁移旧共享目录）
-        try { Code.Dimension.DimensionWorldManager.RefreshSaveKey(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }
-        try { Code.Dimension.DimensionWorldManager.EnsureStateMatchesWorld(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }   // v0.26.130：校准"是否在空间"
             DisasterManager.Init();
             Code.Dimension.DimensionRealmManager.Init();
             // 读档后重建维度居民列表（Init的_initialized防重会跳过，必须显式重建，

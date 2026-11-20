@@ -45,7 +45,8 @@ namespace Code.Realm.AbilityCodex
             CultivationData.EnsureCustomDataInitialized(pActor);
             var data = ActorDataAccessor.GetData(pActor);
             if (data == null || data.custom_data_string == null) return;
-            if (!data.custom_data_string.ContainsKey(KeyBase))
+            string existingBase;
+            if (!data.custom_data_string.TryGetValue(KeyBase, out existingBase))
                 data.custom_data_string[KeyBase] = cur;
         }
 
@@ -73,7 +74,8 @@ namespace Code.Realm.AbilityCodex
             else
             {
                 // 首次赋予时锚定觉醒初始超能，进化后仍可按其找回三段名称。
-                if (!data.custom_data_string.ContainsKey(KeyBase))
+                string existingBase;
+                if (!data.custom_data_string.TryGetValue(KeyBase, out existingBase))
                     data.custom_data_string[KeyBase] = pId;
                 data.custom_data_string[KeyAbility] = pId;
             }

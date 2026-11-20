@@ -112,8 +112,7 @@ namespace Code.Core
         /// <summary>清理Combat模块的字典</summary>
         private static void PruneCombatDictionaries(HashSet<long> aliveIds)
         {
-            // StatusResistPatch._lastAttacker
-            PruneActorDict(Code.Combat.StatusResistPatch._lastAttacker, aliveIds);
+            // StatusResistPatch._lastAttacker 已改为 ConditionalWeakTable，随单位回收，无需清理
 
             // CombatMoveDirector._cooldowns
             PruneActorNestedDict(Code.Combat.Moves.CombatMoveDirector._cooldowns, aliveIds);

@@ -5,6 +5,7 @@
 // ============================================================
 
 using System.Collections.Generic;
+using Code.Combat.Fx;
 using Code.Core;
 using Code.Data;
 using UnityEngine;
@@ -14,12 +15,12 @@ namespace Code.Realm.AbilityCodex
     public static class AbilitySystemManager
     {
         private static readonly List<AbilityField> Fields = new List<AbilityField>(32);
-        private static World _boundWorld;
+        private static MapBox _boundWorld;
 
         /// <summary>世界切换/读档时清空跨世界残留：持续场与按单位缓存的运行时状态。</summary>
         private static void EnsureWorldBound()
         {
-            World current = World.world;
+            MapBox current = World.world;
             if (ReferenceEquals(current, _boundWorld)) return;
             _boundWorld = current;
             Fields.Clear();
