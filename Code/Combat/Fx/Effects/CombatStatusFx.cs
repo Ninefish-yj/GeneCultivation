@@ -54,6 +54,9 @@ namespace Code.Combat.Fx
                 _attachCd[target] = new Dictionary<string, float> { { statusId, now } };
             }
 
+            // v0.51：优先原版状态条带（燃烧/冻结/中毒），缺失时回退程序化图元
+            if (AbilityCodexVanillaFx.TrySpawnStatus(target, statusId, duration)) return;
+
             try { SpawnAttach(target, glyph, tint, alpha, duration); }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[CombatStatusFx] " + dsEx.Message); }
         }

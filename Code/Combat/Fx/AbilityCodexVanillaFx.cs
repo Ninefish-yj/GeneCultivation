@@ -3,6 +3,8 @@
 // 职责: 在原版条带可用时，为命中/爆发补一层像素动画；不可用则完全跳过。
 // 说明: 与程序化原子并存——原子负责流派色，原版条带负责"打得响"的瞬时反馈。
 // ============================================================
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using Code.Realm.AbilityCodex;
 using UnityEngine;
 
@@ -10,6 +12,9 @@ namespace Code.Combat.Fx
 {
     internal static class AbilityCodexVanillaFx
     {
+        private static readonly ConditionalWeakTable<Actor, Dictionary<string, CombatFxParticle>> StatusParticles =
+            new ConditionalWeakTable<Actor, Dictionary<string, CombatFxParticle>>();
+
         internal static void Spawn(Vector2 pPos, AbilityCodexEntry pEntry, Color pTint,
             float pSize, float pTime)
         {
@@ -37,6 +42,49 @@ namespace Code.Combat.Fx
             p.Sized(Size0(kind) * k, Size1(kind) * k);
             p.Color(new Color(1f, 1f, 1f, 0.95f), new Color(1f, 1f, 1f, 0f));
             p.Spin = kind == VanillaFxKind.SlashSword || kind == VanillaFxKind.SlashClaw ? -22f : 0f;
+        }
+
+        /// <summary>
+        /// 状态附着优先使用原版状态条带（燃烧/冻结/中毒）；任一缺失返回 false，由调用方回退程序化图元。
+        /// </summary>
+        internal static bool TrySpawnStatus(Actor pTarget, string pStatusId, float pDuration)
+        {
+            if (pTarget == null || !pTarget.isAlive() || pDuration <= 0f) return false;
+            VanillaFxKind kind;
+            float alpha;
+            switch (pStatusId)
+            {
+                case "burning": kind = VanillaFxKind.Burn; alpha = 0.85f; break;
+                case "frozen": kind = VanillaFxKind.Frost; alpha = 0.85f; break;
+                case "poisoned": kind = VanillaFxKind.Poison; alpha = 0.70f; break;
+                default: return false;
+            }
+            Sprite[] frames = VanillaFxStrips.Get(kind);
+            if (frames == null || frames.Length == 0) return false;
+
+            Dictionary<string, CombatFxParticle> active = StatusParticles.GetOrCreateValue(pTarget);
+            if (active.TryGetValue(pStatusId, out CombatFxParticle existing)
+                && existing != null && existing.Alive && existing.Age < existing.Life)
+            {
+                existing.Life = Mathf.Max(existing.Life, existing.Age + pDuration);
+                return true;
+            }
+
+            float scale = AbilityFx.UnitScale(pTarget);
+            Vector2 offset = new Vector2(0f, 0.17f * scale);
+            CombatFxParticle p = CombatFxCore.Spawn(frames,
+                pTarget.current_position + offset, 0.035f, pDuration, FxLayer.Top, 25);
+            if (p == null) return false;
+            p.FollowActor = pTarget;
+            p.FollowOffset = offset;
+            p.Loop = true;
+            p.Fps = 12f;
+            p.Snap = true;
+            p.Sized(0.85f * scale, 0.85f * scale * 0.9f);
+            p.Color(new Color(1f, 1f, 1f, alpha),
+                    new Color(1f, 1f, 1f, alpha * 0.6f));
+            active[pStatusId] = p;
+            return true;
         }
 
         private static VanillaFxKind Pick(AbilityCodexEntry pEntry, Color pTint, uint pHash)

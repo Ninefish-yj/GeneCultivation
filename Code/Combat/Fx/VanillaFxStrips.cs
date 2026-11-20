@@ -22,7 +22,10 @@ namespace Code.Combat.Fx
         PlasmaBurst,
         PlasmaTrail,
         Sparkle,
-        LifeSeed
+        LifeSeed,
+        Burn,
+        Frost,
+        Poison
     }
 
     internal static class VanillaFxStrips
@@ -89,6 +92,21 @@ namespace Code.Combat.Fx
             "drops/drop_life_seed"
         };
 
+        private static readonly string[] BurnPaths =
+        {
+            "effects/fx_status_burning_t"
+        };
+
+        private static readonly string[] FrostPaths =
+        {
+            "effects/fx_status_frozen_t"
+        };
+
+        private static readonly string[] PoisonPaths =
+        {
+            "effects/fx_status_poisoned_t"
+        };
+
         /// <summary>取原版条带帧；首次失败后不再重试，避免每帧刷日志。</summary>
         internal static Sprite[] Get(VanillaFxKind pKind)
         {
@@ -135,6 +153,9 @@ namespace Code.Combat.Fx
                 case VanillaFxKind.PlasmaTrail: return PlasmaTrailPaths;
                 case VanillaFxKind.Sparkle: return SparklePaths;
                 case VanillaFxKind.LifeSeed: return LifeSeedPaths;
+                case VanillaFxKind.Burn: return BurnPaths;
+                case VanillaFxKind.Frost: return FrostPaths;
+                case VanillaFxKind.Poison: return PoisonPaths;
                 default: return FireBurstPaths;
             }
         }
