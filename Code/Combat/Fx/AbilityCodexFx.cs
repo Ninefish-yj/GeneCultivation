@@ -83,6 +83,7 @@ namespace Code.Combat.Fx
                     ? pTarget.current_position
                     : pPos;
                 SpawnAccent(accentAt, pEntry, pEntry.Art, tint, size, time);
+                AbilityCodexVanillaFx.Spawn(accentAt, pEntry, tint, size, time);
             }
             catch (System.Exception e)
             {
