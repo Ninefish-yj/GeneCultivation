@@ -26,7 +26,9 @@ namespace Code.Combat.Fx
             if (frames == null || frames.Length == 0) return;
 
             float life = Life(kind) * pTime;
-            float px = kind == VanillaFxKind.FireBurst ? 0.045f : 0.030f;
+            float px = kind == VanillaFxKind.Sparkle ? 0.120f
+                : kind == VanillaFxKind.FireBurst || kind == VanillaFxKind.PlasmaBurst ? 0.045f
+                : 0.030f;
             CombatFxParticle p = CombatFxCore.Spawn(frames, pPos, px, life, FxLayer.Top, 28);
             if (p == null) return;
             p.Fps = 0f;          // 整段生命均匀摊帧，条带只播一次
@@ -55,6 +57,17 @@ namespace Code.Combat.Fx
                         ? VanillaFxKind.FireBurst
                         : VanillaFxKind.Spark;
                 case AbilitySeries.Machine:
+                    return (pHash & 1u) == 0u ? VanillaFxKind.Spark : VanillaFxKind.PlasmaBurst;
+                case AbilitySeries.Space:
+                    return (pHash & 1u) == 0u ? VanillaFxKind.PlasmaTrail : VanillaFxKind.PlasmaBurst;
+                case AbilitySeries.Time:
+                    return VanillaFxKind.Sparkle;
+                case AbilitySeries.Fate:
+                    return VanillaFxKind.Sparkle;
+                case AbilitySeries.Life:
+                    return (pHash & 1u) == 0u ? VanillaFxKind.LifeSeed : VanillaFxKind.Sparkle;
+                case AbilitySeries.Concept:
+                    return VanillaFxKind.PlasmaBurst;
                 case AbilitySeries.Perception:
                 case AbilitySeries.Mind:
                     return VanillaFxKind.Spark;
@@ -70,6 +83,10 @@ namespace Code.Combat.Fx
                 case VanillaFxKind.FireBurst: return 0.40f;
                 case VanillaFxKind.Smoke: return 0.50f;
                 case VanillaFxKind.Blood: return 0.32f;
+                case VanillaFxKind.PlasmaBurst: return 0.38f;
+                case VanillaFxKind.PlasmaTrail: return 0.30f;
+                case VanillaFxKind.Sparkle: return 0.34f;
+                case VanillaFxKind.LifeSeed: return 0.34f;
                 case VanillaFxKind.SlashSword:
                 case VanillaFxKind.SlashClaw: return 0.22f;
                 default: return 0.28f;
@@ -82,6 +99,10 @@ namespace Code.Combat.Fx
             {
                 case VanillaFxKind.FireBurst: return 0.90f;
                 case VanillaFxKind.Smoke: return 1.10f;
+                case VanillaFxKind.PlasmaBurst: return 0.90f;
+                case VanillaFxKind.PlasmaTrail: return 0.70f;
+                case VanillaFxKind.Sparkle: return 0.80f;
+                case VanillaFxKind.LifeSeed: return 0.70f;
                 case VanillaFxKind.SlashSword:
                 case VanillaFxKind.SlashClaw: return 0.75f;
                 default: return 0.65f;
@@ -94,6 +115,10 @@ namespace Code.Combat.Fx
             {
                 case VanillaFxKind.FireBurst: return 1.45f;
                 case VanillaFxKind.Smoke: return 1.60f;
+                case VanillaFxKind.PlasmaBurst: return 1.45f;
+                case VanillaFxKind.PlasmaTrail: return 1.10f;
+                case VanillaFxKind.Sparkle: return 1.30f;
+                case VanillaFxKind.LifeSeed: return 1.00f;
                 case VanillaFxKind.SlashSword:
                 case VanillaFxKind.SlashClaw: return 1.05f;
                 default: return 0.95f;

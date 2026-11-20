@@ -18,7 +18,11 @@ namespace Code.Combat.Fx
         SlashClaw,
         Smoke,
         ShieldHit,
-        Blood
+        Blood,
+        PlasmaBurst,
+        PlasmaTrail,
+        Sparkle,
+        LifeSeed
     }
 
     internal static class VanillaFxStrips
@@ -65,6 +69,26 @@ namespace Code.Combat.Fx
             "drops/drop_blood"
         };
 
+        private static readonly string[] PlasmaBurstPaths =
+        {
+            "effects/fx_plasma_ball_explosion"
+        };
+
+        private static readonly string[] PlasmaTrailPaths =
+        {
+            "effects/fx_plasma_trail_t"
+        };
+
+        private static readonly string[] SparklePaths =
+        {
+            "effects/fx_building_sparkle_t"
+        };
+
+        private static readonly string[] LifeSeedPaths =
+        {
+            "drops/drop_life_seed"
+        };
+
         /// <summary>取原版条带帧；首次失败后不再重试，避免每帧刷日志。</summary>
         internal static Sprite[] Get(VanillaFxKind pKind)
         {
@@ -107,6 +131,10 @@ namespace Code.Combat.Fx
                 case VanillaFxKind.Smoke: return SmokePaths;
                 case VanillaFxKind.ShieldHit: return ShieldPaths;
                 case VanillaFxKind.Blood: return BloodPaths;
+                case VanillaFxKind.PlasmaBurst: return PlasmaBurstPaths;
+                case VanillaFxKind.PlasmaTrail: return PlasmaTrailPaths;
+                case VanillaFxKind.Sparkle: return SparklePaths;
+                case VanillaFxKind.LifeSeed: return LifeSeedPaths;
                 default: return FireBurstPaths;
             }
         }
