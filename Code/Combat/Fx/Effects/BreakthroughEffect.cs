@@ -23,8 +23,6 @@ namespace Code.Combat.Fx
                 int t = Mathf.Clamp(newTier, 1, 13);
                 Vector2 pos = AnchorOf(actor, actor.current_position) + new Vector2(0f, FxAnchors.BodyCenterOffset);
                 Color c = TierColor(t);
-                EnsureArt();
-
                 // v0.35.5: 突破只看"六边形印记"——去掉满屏白条(Focus)、火花喷溅、碎片风暴
                 // v0.36.1: no vanilla explosion at all for ascension/deep awakening
 

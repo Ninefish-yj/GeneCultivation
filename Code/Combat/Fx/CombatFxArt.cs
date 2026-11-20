@@ -11,101 +11,165 @@ namespace Code.Combat.Fx
 {
     internal static partial class CombatFxArt
     {
-        // 任何图元首次被取用即完成初始化：演出可能早于 CombatFxDirector 首帧
-        //（读档后首次觉醒、首年天劫等），此时直接取 null 数组会抛 NRE。
-        static CombatFxArt() { EnsureInit(); }
-
         /// <summary>命中星形（3 档大小）。</summary>
-        internal static Sprite[] HitStars;
+        private static Sprite[] _hitStars;
+        internal static Sprite[] HitStars { get { EnsureInit(); return _hitStars; } }
         /// <summary>火花/斜条（5 变体）。</summary>
-        internal static Sprite[] Sparks;
+        private static Sprite[] _sparks;
+        internal static Sprite[] Sparks { get { EnsureInit(); return _sparks; } }
         /// <summary>碎石块（4 变体）。</summary>
-        internal static Sprite[] Debris;
+        private static Sprite[] _debris;
+        internal static Sprite[] Debris { get { EnsureInit(); return _debris; } }
         /// <summary>尘土软斑（4 档）。</summary>
-        internal static Sprite[] Dust;
+        private static Sprite[] _dust;
+        internal static Sprite[] Dust { get { EnsureInit(); return _dust; } }
         /// <summary>细圆环（小/中/大）。</summary>
-        internal static Sprite[] Rings;
+        private static Sprite[] _rings;
+        internal static Sprite[] Rings { get { EnsureInit(); return _rings; } }
         /// <summary>粗冲击波环（小/中/大）。</summary>
-        internal static Sprite[] Shocks;
+        private static Sprite[] _shocks;
+        internal static Sprite[] Shocks { get { EnsureInit(); return _shocks; } }
         /// <summary>四芒星闪（48px，原 9px 十字已重绘）。</summary>
-        internal static Sprite Glint;
+        private static Sprite _glint;
+        internal static Sprite Glint { get { EnsureInit(); return _glint; } }
         /// <summary>漫画小爆星（64px，小亮核 + 8 根长短交错的锥形芒）。</summary>
-        internal static Sprite Burst;
+        private static Sprite _burst;
+        internal static Sprite Burst { get { EnsureInit(); return _burst; } }
         /// <summary>纯白 1×1（暗幕/遮罩用）。</summary>
-        internal static Sprite White;
+        private static Sprite _white;
+        internal static Sprite White { get { EnsureInit(); return _white; } }
 
         // v0.50.1：旧线描图元库已移除，仅保留基础像素图元、Detailed* 精细图元与 Atom* 原子。
-        internal static Sprite CustomCircle;
+        private static Sprite _customCircle;
+        internal static Sprite CustomCircle { get { EnsureInit(); return _customCircle; } }
 
         // ---- v0.48.5 精细图元库（128px，主体+纹样+高光+碎屑多层构造；命名统一 Detailed*）----
         // 元素（12）
-        internal static Sprite DetailedFireVortex;      // 火焰漩涡
-        internal static Sprite DetailedIceLotus;        // 冰莲
-        internal static Sprite DetailedStormCloud;      // 雷暴云
-        internal static Sprite DetailedWaterSpout;      // 水龙卷
-        internal static Sprite DetailedWindCyclone;     // 风旋
-        internal static Sprite DetailedRockSpikes;      // 岩刺群
-        internal static Sprite DetailedMetalLotus;      // 金莲
-        internal static Sprite DetailedWorldTree;       // 世界树
-        internal static Sprite DetailedHolyWheel;       // 圣光轮
-        internal static Sprite DetailedAbyssRift;       // 深渊裂隙
-        internal static Sprite DetailedVoidDistortion;  // 空间扭曲
-        internal static Sprite DetailedSoulLantern;     // 魂灯
+        private static Sprite _detailedFireVortex;
+        internal static Sprite DetailedFireVortex { get { EnsureInit(); return _detailedFireVortex; } }      // 火焰漩涡
+        private static Sprite _detailedIceLotus;
+        internal static Sprite DetailedIceLotus { get { EnsureInit(); return _detailedIceLotus; } }        // 冰莲
+        private static Sprite _detailedStormCloud;
+        internal static Sprite DetailedStormCloud { get { EnsureInit(); return _detailedStormCloud; } }      // 雷暴云
+        private static Sprite _detailedWaterSpout;
+        internal static Sprite DetailedWaterSpout { get { EnsureInit(); return _detailedWaterSpout; } }      // 水龙卷
+        private static Sprite _detailedWindCyclone;
+        internal static Sprite DetailedWindCyclone { get { EnsureInit(); return _detailedWindCyclone; } }     // 风旋
+        private static Sprite _detailedRockSpikes;
+        internal static Sprite DetailedRockSpikes { get { EnsureInit(); return _detailedRockSpikes; } }      // 岩刺群
+        private static Sprite _detailedMetalLotus;
+        internal static Sprite DetailedMetalLotus { get { EnsureInit(); return _detailedMetalLotus; } }      // 金莲
+        private static Sprite _detailedWorldTree;
+        internal static Sprite DetailedWorldTree { get { EnsureInit(); return _detailedWorldTree; } }       // 世界树
+        private static Sprite _detailedHolyWheel;
+        internal static Sprite DetailedHolyWheel { get { EnsureInit(); return _detailedHolyWheel; } }       // 圣光轮
+        private static Sprite _detailedAbyssRift;
+        internal static Sprite DetailedAbyssRift { get { EnsureInit(); return _detailedAbyssRift; } }       // 深渊裂隙
+        private static Sprite _detailedVoidDistortion;
+        internal static Sprite DetailedVoidDistortion { get { EnsureInit(); return _detailedVoidDistortion; } }  // 空间扭曲
+        private static Sprite _detailedSoulLantern;
+        internal static Sprite DetailedSoulLantern { get { EnsureInit(); return _detailedSoulLantern; } }     // 魂灯
         // 兵器/动作（8）
-        internal static Sprite DetailedSpearThrust;     // 枪刺
-        internal static Sprite DetailedBowDraw;         // 弓张
-        internal static Sprite DetailedHammerSmash;     // 锤击
-        internal static Sprite DetailedDaggerCombo;     // 匕首连击
-        internal static Sprite DetailedWhipLash;        // 鞭击
-        internal static Sprite DetailedChainHook;       // 锁链钩
-        internal static Sprite DetailedShieldBash;      // 盾击
-        internal static Sprite DetailedSwordRain;       // 剑雨
+        private static Sprite _detailedSpearThrust;
+        internal static Sprite DetailedSpearThrust { get { EnsureInit(); return _detailedSpearThrust; } }     // 枪刺
+        private static Sprite _detailedBowDraw;
+        internal static Sprite DetailedBowDraw { get { EnsureInit(); return _detailedBowDraw; } }         // 弓张
+        private static Sprite _detailedHammerSmash;
+        internal static Sprite DetailedHammerSmash { get { EnsureInit(); return _detailedHammerSmash; } }     // 锤击
+        private static Sprite _detailedDaggerCombo;
+        internal static Sprite DetailedDaggerCombo { get { EnsureInit(); return _detailedDaggerCombo; } }     // 匕首连击
+        private static Sprite _detailedWhipLash;
+        internal static Sprite DetailedWhipLash { get { EnsureInit(); return _detailedWhipLash; } }        // 鞭击
+        private static Sprite _detailedChainHook;
+        internal static Sprite DetailedChainHook { get { EnsureInit(); return _detailedChainHook; } }       // 锁链钩
+        private static Sprite _detailedShieldBash;
+        internal static Sprite DetailedShieldBash { get { EnsureInit(); return _detailedShieldBash; } }      // 盾击
+        private static Sprite _detailedSwordRain;
+        internal static Sprite DetailedSwordRain { get { EnsureInit(); return _detailedSwordRain; } }       // 剑雨
         // 领域/状态/冲击（11）
-        internal static Sprite DetailedRuneMandal;      // 符文曼陀罗
-        internal static Sprite DetailedSealArray;       // 封印阵
-        internal static Sprite DetailedHealingBloom;    // 治疗花
-        internal static Sprite DetailedPoisonBloom;     // 毒花
-        internal static Sprite DetailedTimeHourglass;   // 时间沙漏
-        internal static Sprite DetailedSoulChain;       // 灵魂锁链
-        internal static Sprite DetailedBloodMoon;       // 血月
-        internal static Sprite DetailedStarChart;       // 星图
-        internal static Sprite DetailedGlassShatter;    // 玻璃碎裂
-        internal static Sprite DetailedCompositeShockRings; // 复合冲击环
-        internal static Sprite DetailedDebrisCone;      // 碎屑锥
+        private static Sprite _detailedRuneMandal;
+        internal static Sprite DetailedRuneMandal { get { EnsureInit(); return _detailedRuneMandal; } }      // 符文曼陀罗
+        private static Sprite _detailedSealArray;
+        internal static Sprite DetailedSealArray { get { EnsureInit(); return _detailedSealArray; } }       // 封印阵
+        private static Sprite _detailedHealingBloom;
+        internal static Sprite DetailedHealingBloom { get { EnsureInit(); return _detailedHealingBloom; } }    // 治疗花
+        private static Sprite _detailedPoisonBloom;
+        internal static Sprite DetailedPoisonBloom { get { EnsureInit(); return _detailedPoisonBloom; } }     // 毒花
+        private static Sprite _detailedTimeHourglass;
+        internal static Sprite DetailedTimeHourglass { get { EnsureInit(); return _detailedTimeHourglass; } }   // 时间沙漏
+        private static Sprite _detailedSoulChain;
+        internal static Sprite DetailedSoulChain { get { EnsureInit(); return _detailedSoulChain; } }       // 灵魂锁链
+        private static Sprite _detailedBloodMoon;
+        internal static Sprite DetailedBloodMoon { get { EnsureInit(); return _detailedBloodMoon; } }       // 血月
+        private static Sprite _detailedStarChart;
+        internal static Sprite DetailedStarChart { get { EnsureInit(); return _detailedStarChart; } }       // 星图
+        private static Sprite _detailedGlassShatter;
+        internal static Sprite DetailedGlassShatter { get { EnsureInit(); return _detailedGlassShatter; } }    // 玻璃碎裂
+        private static Sprite _detailedCompositeShockRings;
+        internal static Sprite DetailedCompositeShockRings { get { EnsureInit(); return _detailedCompositeShockRings; } } // 复合冲击环
+        private static Sprite _detailedDebrisCone;
+        internal static Sprite DetailedDebrisCone { get { EnsureInit(); return _detailedDebrisCone; } }      // 碎屑锥
 
         // ---- v0.51 原子库（12 通用 + 15 流派，作为第二层点缀）----
-        internal static Sprite AtomRing;        // 环
-        internal static Sprite AtomArc;         // 弧
-        internal static Sprite AtomShard;       // 碎片
-        internal static Sprite AtomChain;       // 锁链
-        internal static Sprite AtomBeam;        // 光束
-        internal static Sprite AtomPillar;      // 光柱
-        internal static Sprite AtomOrb;         // 光球
-        internal static Sprite AtomRune;        // 符文
-        internal static Sprite AtomSmoke;       // 烟团
-        internal static Sprite AtomSpark;       // 火花
-        internal static Sprite AtomCrack;       // 裂纹
-        internal static Sprite AtomWave;        // 波
-        internal static Sprite AtomClockHand;   // 钟针
-        internal static Sprite AtomSandFlow;    // 沙流
-        internal static Sprite AtomTimeRipple;  // 时停涟漪
-        internal static Sprite AtomPortal;      // 传送门
-        internal static Sprite AtomFoldSeam;    // 折空裂缝
-        internal static Sprite AtomGravityLens; // 引力透镜
-        internal static Sprite AtomFateThread;  // 命运丝线
-        internal static Sprite AtomConstellation; // 星象连线
-        internal static Sprite AtomDiceMark;    // 骰面印记
-        internal static Sprite AtomBoneSpike;   // 白骨突刺
-        internal static Sprite AtomUnderworldMist; // 冥河雾
-        internal static Sprite AtomSoulFlame;   // 引魂灯焰
-        internal static Sprite AtomVineWhip;    // 藤鞭
-        internal static Sprite AtomSporeCloud;  // 孢子云
-        internal static Sprite AtomHeartbeatRing; // 心跳环
+        private static Sprite _atomRing;
+        internal static Sprite AtomRing { get { EnsureInit(); return _atomRing; } }        // 环
+        private static Sprite _atomArc;
+        internal static Sprite AtomArc { get { EnsureInit(); return _atomArc; } }         // 弧
+        private static Sprite _atomShard;
+        internal static Sprite AtomShard { get { EnsureInit(); return _atomShard; } }       // 碎片
+        private static Sprite _atomChain;
+        internal static Sprite AtomChain { get { EnsureInit(); return _atomChain; } }       // 锁链
+        private static Sprite _atomBeam;
+        internal static Sprite AtomBeam { get { EnsureInit(); return _atomBeam; } }        // 光束
+        private static Sprite _atomPillar;
+        internal static Sprite AtomPillar { get { EnsureInit(); return _atomPillar; } }      // 光柱
+        private static Sprite _atomOrb;
+        internal static Sprite AtomOrb { get { EnsureInit(); return _atomOrb; } }         // 光球
+        private static Sprite _atomRune;
+        internal static Sprite AtomRune { get { EnsureInit(); return _atomRune; } }        // 符文
+        private static Sprite _atomSmoke;
+        internal static Sprite AtomSmoke { get { EnsureInit(); return _atomSmoke; } }       // 烟团
+        private static Sprite _atomSpark;
+        internal static Sprite AtomSpark { get { EnsureInit(); return _atomSpark; } }       // 火花
+        private static Sprite _atomCrack;
+        internal static Sprite AtomCrack { get { EnsureInit(); return _atomCrack; } }       // 裂纹
+        private static Sprite _atomWave;
+        internal static Sprite AtomWave { get { EnsureInit(); return _atomWave; } }        // 波
+        private static Sprite _atomClockHand;
+        internal static Sprite AtomClockHand { get { EnsureInit(); return _atomClockHand; } }   // 钟针
+        private static Sprite _atomSandFlow;
+        internal static Sprite AtomSandFlow { get { EnsureInit(); return _atomSandFlow; } }    // 沙流
+        private static Sprite _atomTimeRipple;
+        internal static Sprite AtomTimeRipple { get { EnsureInit(); return _atomTimeRipple; } }  // 时停涟漪
+        private static Sprite _atomPortal;
+        internal static Sprite AtomPortal { get { EnsureInit(); return _atomPortal; } }      // 传送门
+        private static Sprite _atomFoldSeam;
+        internal static Sprite AtomFoldSeam { get { EnsureInit(); return _atomFoldSeam; } }    // 折空裂缝
+        private static Sprite _atomGravityLens;
+        internal static Sprite AtomGravityLens { get { EnsureInit(); return _atomGravityLens; } } // 引力透镜
+        private static Sprite _atomFateThread;
+        internal static Sprite AtomFateThread { get { EnsureInit(); return _atomFateThread; } }  // 命运丝线
+        private static Sprite _atomConstellation;
+        internal static Sprite AtomConstellation { get { EnsureInit(); return _atomConstellation; } } // 星象连线
+        private static Sprite _atomDiceMark;
+        internal static Sprite AtomDiceMark { get { EnsureInit(); return _atomDiceMark; } }    // 骰面印记
+        private static Sprite _atomBoneSpike;
+        internal static Sprite AtomBoneSpike { get { EnsureInit(); return _atomBoneSpike; } }   // 白骨突刺
+        private static Sprite _atomUnderworldMist;
+        internal static Sprite AtomUnderworldMist { get { EnsureInit(); return _atomUnderworldMist; } } // 冥河雾
+        private static Sprite _atomSoulFlame;
+        internal static Sprite AtomSoulFlame { get { EnsureInit(); return _atomSoulFlame; } }   // 引魂灯焰
+        private static Sprite _atomVineWhip;
+        internal static Sprite AtomVineWhip { get { EnsureInit(); return _atomVineWhip; } }    // 藤鞭
+        private static Sprite _atomSporeCloud;
+        internal static Sprite AtomSporeCloud { get { EnsureInit(); return _atomSporeCloud; } }  // 孢子云
+        private static Sprite _atomHeartbeatRing;
+        internal static Sprite AtomHeartbeatRing { get { EnsureInit(); return _atomHeartbeatRing; } } // 心跳环
 
         private static int _initState; // 0 未初始化 / 1 初始化中 / 2 已完成
 
         /// <summary>幂等初始化：失败后允许下次重试，不会永久停留在半初始化状态。</summary>
-        internal static void EnsureInit()
+        private static void EnsureInit()
         {
             if (_initState != 0) return;
             _initState = 1;
@@ -124,13 +188,13 @@ namespace Code.Combat.Fx
         {
             try
             {
-                HitStars = new[]
+                _hitStars = new[]
                 {
                     Make(9, 9, (x, y) => Star5At(x, y, 9, 9, 4.2f)),
                     Make(13, 13, (x, y) => Star5At(x, y, 13, 13, 6.1f)),
                     Make(17, 17, (x, y) => Star5At(x, y, 17, 17, 8.0f))
                 };
-                Sparks = new[]
+                _sparks = new[]
                 {
                     Make(5, 5, (x, y) => Diamond(x, y, 5, 5, 1.6f)),
                     Make(7, 7, (x, y) => Diamond(x, y, 7, 7, 2.4f)),
@@ -138,98 +202,98 @@ namespace Code.Combat.Fx
                     Make(3, 9, (x, y) => Bar(x, y, 3, 9, 0.9f)),
                     Make(5, 13, (x, y) => Bar(x, y, 5, 13, 1.5f))
                 };
-                Debris = new[]
+                _debris = new[]
                 {
                     Make(7, 7, (x, y) => Hash(x, y, 7, 0.45f)),
                     Make(8, 8, (x, y) => Hash(x, y, 8, 0.40f)),
                     Make(9, 9, (x, y) => Hash(x, y, 9, 0.38f)),
                     Make(11, 11, (x, y) => Hash(x, y, 11, 0.34f))
                 };
-                Dust = new[]
+                _dust = new[]
                 {
                     Make(9, 9, (x, y) => SoftDot(x, y, 9, 9, 4.2f)),
                     Make(13, 13, (x, y) => SoftDot(x, y, 13, 13, 6.0f)),
                     Make(17, 17, (x, y) => SoftDot(x, y, 17, 17, 8.0f)),
                     Make(23, 23, (x, y) => SoftDot(x, y, 23, 23, 11.0f))
                 };
-                Rings = new[]
+                _rings = new[]
                 {
                     Make(17, 17, (x, y) => Ring(x, y, 17, 17, 8.0f, 0.62f, 1.0f)),
                     Make(25, 25, (x, y) => Ring(x, y, 25, 25, 12.0f, 0.66f, 1.0f)),
                     Make(33, 33, (x, y) => Ring(x, y, 33, 33, 16.0f, 0.70f, 1.0f))
                 };
-                Shocks = new[]
+                _shocks = new[]
                 {
                     Make(25, 25, (x, y) => Ring(x, y, 25, 25, 12.0f, 0.55f, 0.9f)),
                     Make(41, 41, (x, y) => Ring(x, y, 41, 41, 20.0f, 0.58f, 0.9f)),
                     Make(57, 57, (x, y) => Ring(x, y, 57, 57, 28.0f, 0.62f, 0.9f))
                 };
-                Glint = Make(48, 48, (x, y) => MangaGlintAt(x, y, 48, 48), DesignPpu(9, 48));   // 四芒星闪（原 9×9 放大后像"叉"，提分辨率+改形）
-                Burst = Make(64, 64, (x, y) => MiniBurstAt(x, y, 64, 64), DesignPpu(21, 64));   // 漫画小爆星（白核+8芒）
-                White = Make(1, 1, (x, y) => 1f);
+                _glint = Make(48, 48, (x, y) => MangaGlintAt(x, y, 48, 48), DesignPpu(9, 48));   // 四芒星闪（原 9×9 放大后像"叉"，提分辨率+改形）
+                _burst = Make(64, 64, (x, y) => MiniBurstAt(x, y, 64, 64), DesignPpu(21, 64));   // 漫画小爆星（白核+8芒）
+                _white = Make(1, 1, (x, y) => 1f);
                 // v0.48.5：精细图元库（全部 128px，世界尺寸由粒子 Px 控制，PPU 100）
-                DetailedFireVortex = MakeDetailedFireVortex(128, 128);
-                DetailedIceLotus = MakeDetailedIceLotus(128, 128);
-                DetailedStormCloud = MakeDetailedStormCloud(128, 128);
-                DetailedWaterSpout = MakeDetailedWaterSpout(128, 128);
-                DetailedWindCyclone = MakeDetailedWindCyclone(128, 128);
-                DetailedRockSpikes = MakeDetailedRockSpikes(128, 128);
-                DetailedMetalLotus = MakeDetailedMetalLotus(128, 128);
-                DetailedWorldTree = MakeDetailedWorldTree(128, 128);
-                DetailedHolyWheel = MakeDetailedHolyWheel(128, 128);
-                DetailedAbyssRift = MakeDetailedAbyssRift(128, 128);
-                DetailedVoidDistortion = MakeDetailedVoidDistortion(128, 128);
-                DetailedSoulLantern = MakeDetailedSoulLantern(128, 128);
-                DetailedSpearThrust = MakeDetailedSpearThrust(128, 128);
-                DetailedBowDraw = MakeDetailedBowDraw(128, 128);
-                DetailedHammerSmash = MakeDetailedHammerSmash(128, 128);
-                DetailedDaggerCombo = MakeDetailedDaggerCombo(128, 128);
-                DetailedWhipLash = MakeDetailedWhipLash(128, 128);
-                DetailedChainHook = MakeDetailedChainHook(128, 128);
-                DetailedShieldBash = MakeDetailedShieldBash(128, 128);
-                DetailedSwordRain = MakeDetailedSwordRain(128, 128);
-                DetailedRuneMandal = MakeDetailedRuneMandal(128, 128);
-                DetailedSealArray = MakeDetailedSealArray(128, 128);
-                DetailedHealingBloom = MakeDetailedHealingBloom(128, 128);
-                DetailedPoisonBloom = MakeDetailedPoisonBloom(128, 128);
-                DetailedTimeHourglass = MakeDetailedTimeHourglass(128, 128);
-                DetailedSoulChain = MakeDetailedSoulChain(128, 128);
-                DetailedBloodMoon = MakeDetailedBloodMoon(128, 128);
-                DetailedStarChart = MakeDetailedStarChart(128, 128);
-                DetailedGlassShatter = MakeDetailedGlassShatter(128, 128);
-                DetailedCompositeShockRings = MakeDetailedCompositeShockRings(128, 128);
-                DetailedDebrisCone = MakeDetailedDebrisCone(128, 128);
+                _detailedFireVortex = MakeDetailedFireVortex(128, 128);
+                _detailedIceLotus = MakeDetailedIceLotus(128, 128);
+                _detailedStormCloud = MakeDetailedStormCloud(128, 128);
+                _detailedWaterSpout = MakeDetailedWaterSpout(128, 128);
+                _detailedWindCyclone = MakeDetailedWindCyclone(128, 128);
+                _detailedRockSpikes = MakeDetailedRockSpikes(128, 128);
+                _detailedMetalLotus = MakeDetailedMetalLotus(128, 128);
+                _detailedWorldTree = MakeDetailedWorldTree(128, 128);
+                _detailedHolyWheel = MakeDetailedHolyWheel(128, 128);
+                _detailedAbyssRift = MakeDetailedAbyssRift(128, 128);
+                _detailedVoidDistortion = MakeDetailedVoidDistortion(128, 128);
+                _detailedSoulLantern = MakeDetailedSoulLantern(128, 128);
+                _detailedSpearThrust = MakeDetailedSpearThrust(128, 128);
+                _detailedBowDraw = MakeDetailedBowDraw(128, 128);
+                _detailedHammerSmash = MakeDetailedHammerSmash(128, 128);
+                _detailedDaggerCombo = MakeDetailedDaggerCombo(128, 128);
+                _detailedWhipLash = MakeDetailedWhipLash(128, 128);
+                _detailedChainHook = MakeDetailedChainHook(128, 128);
+                _detailedShieldBash = MakeDetailedShieldBash(128, 128);
+                _detailedSwordRain = MakeDetailedSwordRain(128, 128);
+                _detailedRuneMandal = MakeDetailedRuneMandal(128, 128);
+                _detailedSealArray = MakeDetailedSealArray(128, 128);
+                _detailedHealingBloom = MakeDetailedHealingBloom(128, 128);
+                _detailedPoisonBloom = MakeDetailedPoisonBloom(128, 128);
+                _detailedTimeHourglass = MakeDetailedTimeHourglass(128, 128);
+                _detailedSoulChain = MakeDetailedSoulChain(128, 128);
+                _detailedBloodMoon = MakeDetailedBloodMoon(128, 128);
+                _detailedStarChart = MakeDetailedStarChart(128, 128);
+                _detailedGlassShatter = MakeDetailedGlassShatter(128, 128);
+                _detailedCompositeShockRings = MakeDetailedCompositeShockRings(128, 128);
+                _detailedDebrisCone = MakeDetailedDebrisCone(128, 128);
                 // v0.51 原子库（96px 足够；作为主图元之外的第二层）
-                AtomRing = MakeAtomRing(96, 96);
-                AtomArc = MakeAtomArc(96, 96);
-                AtomShard = MakeAtomShard(96, 96);
-                AtomChain = MakeAtomChain(96, 96);
-                AtomBeam = MakeAtomBeam(96, 96);
-                AtomPillar = MakeAtomPillar(96, 96);
-                AtomOrb = MakeAtomOrb(96, 96);
-                AtomRune = MakeAtomRune(96, 96);
-                AtomSmoke = MakeAtomSmoke(96, 96);
-                AtomSpark = MakeAtomSpark(96, 96);
-                AtomCrack = MakeAtomCrack(96, 96);
-                AtomWave = MakeAtomWave(96, 96);
-                AtomClockHand = MakeAtomClockHand(96, 96);
-                AtomSandFlow = MakeAtomSandFlow(96, 96);
-                AtomTimeRipple = MakeAtomTimeRipple(96, 96);
-                AtomPortal = MakeAtomPortal(96, 96);
-                AtomFoldSeam = MakeAtomFoldSeam(96, 96);
-                AtomGravityLens = MakeAtomGravityLens(96, 96);
-                AtomFateThread = MakeAtomFateThread(96, 96);
-                AtomConstellation = MakeAtomConstellation(96, 96);
-                AtomDiceMark = MakeAtomDiceMark(96, 96);
-                AtomBoneSpike = MakeAtomBoneSpike(96, 96);
-                AtomUnderworldMist = MakeAtomUnderworldMist(96, 96);
-                AtomSoulFlame = MakeAtomSoulFlame(96, 96);
-                AtomVineWhip = MakeAtomVineWhip(96, 96);
-                AtomSporeCloud = MakeAtomSporeCloud(96, 96);
-                AtomHeartbeatRing = MakeAtomHeartbeatRing(96, 96);
+                _atomRing = MakeAtomRing(96, 96);
+                _atomArc = MakeAtomArc(96, 96);
+                _atomShard = MakeAtomShard(96, 96);
+                _atomChain = MakeAtomChain(96, 96);
+                _atomBeam = MakeAtomBeam(96, 96);
+                _atomPillar = MakeAtomPillar(96, 96);
+                _atomOrb = MakeAtomOrb(96, 96);
+                _atomRune = MakeAtomRune(96, 96);
+                _atomSmoke = MakeAtomSmoke(96, 96);
+                _atomSpark = MakeAtomSpark(96, 96);
+                _atomCrack = MakeAtomCrack(96, 96);
+                _atomWave = MakeAtomWave(96, 96);
+                _atomClockHand = MakeAtomClockHand(96, 96);
+                _atomSandFlow = MakeAtomSandFlow(96, 96);
+                _atomTimeRipple = MakeAtomTimeRipple(96, 96);
+                _atomPortal = MakeAtomPortal(96, 96);
+                _atomFoldSeam = MakeAtomFoldSeam(96, 96);
+                _atomGravityLens = MakeAtomGravityLens(96, 96);
+                _atomFateThread = MakeAtomFateThread(96, 96);
+                _atomConstellation = MakeAtomConstellation(96, 96);
+                _atomDiceMark = MakeAtomDiceMark(96, 96);
+                _atomBoneSpike = MakeAtomBoneSpike(96, 96);
+                _atomUnderworldMist = MakeAtomUnderworldMist(96, 96);
+                _atomSoulFlame = MakeAtomSoulFlame(96, 96);
+                _atomVineWhip = MakeAtomVineWhip(96, 96);
+                _atomSporeCloud = MakeAtomSporeCloud(96, 96);
+                _atomHeartbeatRing = MakeAtomHeartbeatRing(96, 96);
                 // 若玩家放了 GameResources/ui/fx_circle.png，则整张法阵直接用该图（质量等同美术图）
-                try { CustomCircle = Code.UI.GeneIconCache.GetUiIcon("ui/fx_circle"); }
-                catch (System.Exception dsEx) { CustomCircle = null; Code.Core.DSDebug.Verbose("[CombatFxArt] 可选图 ui/fx_circle 加载失败: " + dsEx.Message); }
+                try { _customCircle = Code.UI.GeneIconCache.GetUiIcon("ui/fx_circle"); }
+                catch (System.Exception dsEx) { _customCircle = null; Code.Core.DSDebug.Verbose("[CombatFxArt] 可选图 ui/fx_circle 加载失败: " + dsEx.Message); }
                 FlushAtlas();   // 静态图元全部写入图集后统一上传（避免逐张 Apply）
                 return true;
             }

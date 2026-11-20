@@ -19,7 +19,6 @@ namespace Code.Combat.Fx
             {
                 if (n <= 0) return;
                 if (!CanFull(center)) return;
-                EnsureArt();
                 Vector2 d = dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector2.right;
                 Vector2 side = new Vector2(-d.y, d.x);
                 float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg - 90f;
@@ -51,7 +50,6 @@ namespace Code.Combat.Fx
         {
             try
             {
-                EnsureArt();
                 if (attacker == null) return;
                 Vector2 from = AnchorOf(attacker, attacker.current_position);
                 if (!CanFull(targetPos) || !CanFull(from)) return;

@@ -19,7 +19,6 @@ namespace Code.Combat.Fx
         {
             try
             {
-                EnsureArt();
                 if (victim == null || !victim.isAlive()) return;
                 Vector2 pos = AnchorOf(victim, victim.current_position);
                 if (!CanFull(pos)) return;

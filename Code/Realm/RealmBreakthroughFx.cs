@@ -22,9 +22,6 @@ namespace Code.Realm
                 // 觉醒在高倍速下会连续发生，每次都要构造多段图元/精灵数组，是 GC 与单帧尖刺的来源之一。
                 if (Code.Core.AnnualTickManager.IsHighSpeed) return;
 
-                // 首次演出可能早于任意特效初始化：图元数组此时还是 null，取用即 NRE
-                Code.Combat.Fx.CombatFxArt.EnsureInit();
-
                 Vector2 pos = actor.current_position;
 
                 // v0.27.52 觉醒（1阶）：基因双螺旋初醒微光——非圆贴身，不复用冲天光柱/法阵/圆环

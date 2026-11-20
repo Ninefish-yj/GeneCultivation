@@ -134,7 +134,6 @@ namespace Code.Combat.Fx
 
             try
             {
-                CombatFxArt.EnsureInit();
                 float scale = 0.8f + Mathf.Clamp(tier, 1, 13) * 0.05f;
 
                 // 命中：麻痹白闪 + 雷暴 + 环

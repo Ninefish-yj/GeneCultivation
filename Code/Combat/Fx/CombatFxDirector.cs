@@ -39,11 +39,6 @@ namespace Code.Combat.Fx
 
         private const int MaxScheduled = 256;
 
-        private static void EnsureArt()
-        {
-            CombatFxArt.EnsureInit();
-        }
-
         /// <summary>门禁：世界运行中、相机近距、目标在屏幕内——才允许全演出。</summary>
         internal static bool CanFull(Vector2 at)
         {

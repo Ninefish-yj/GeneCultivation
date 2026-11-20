@@ -300,7 +300,6 @@ namespace Code.Realm
         {
             try
             {
-                CombatFxArt.EnsureInit();
                 if (CombatFxArt.Burst == null || CombatFxArt.Shocks == null || CombatFxArt.Rings == null) return;
                 if (World.world == null || World.world.GetTileSimple((int)target.x, (int)target.y) == null) return;
 

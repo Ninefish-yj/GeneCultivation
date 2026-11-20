@@ -19,7 +19,6 @@ namespace Code.Combat.Fx
         {
             try
             {
-                EnsureArt();
                 if (!CanFull(pos)) return;
                 if (radius < 0.5f) radius = 0.5f;
             // v0.28.2：法阵强度（0=关 1=弱 2=标准）；弱档整体缩小 + 更淡，且视觉半径封顶 14 格防糊屏

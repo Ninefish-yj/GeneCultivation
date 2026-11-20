@@ -19,7 +19,6 @@ namespace Code.Combat.Fx
         {
             try
             {
-                EnsureArt();
                 if (attacker == null) return;
                 if (!CanFull(targetPos)) return;
                 Color c = new Color(0.96f, 0.84f, 0.58f);           // 大地土黄

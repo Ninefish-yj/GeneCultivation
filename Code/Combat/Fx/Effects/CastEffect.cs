@@ -17,7 +17,6 @@ namespace Code.Combat.Fx
             if (!Code.Core.PerfGovernor.FxAllowed) return;   // v0.47.26：UltraLow 档省掉演出计算
             try
             {
-                EnsureArt();
                 if (actor != null) Code.Core.DSDebug.Verbose($"[FX] SpellBurst {actor.getName()} pos=({pos.x:F1},{pos.y:F1}) tier={tier}");
                 if (!CanFull(pos)) return;
                 // v0.18.91：技能释放从单位身体中心爆开（脚底+0.17），原贴脚底/悬头顶
@@ -79,7 +78,6 @@ namespace Code.Combat.Fx
             // 碎裂图元已随旧线描图元移除
             try
             {
-                EnsureArt();
                 if (!CanFull(pos)) return;
                 float cap = Mathf.Min(radius, 60f); // 演出尺寸封顶（v0.18.88 40→60，破坏规模同步放大，特效跟上破坏力）
             // v0.21.30 尺寸重标：Sized=世界宽起止，px×100 换算后命中爆炸环 1.2~3 世界单位（掀地不遮屏）

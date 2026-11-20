@@ -18,7 +18,6 @@ namespace Code.Combat.Fx
         /// <summary>已知图元键返回精灵，未知键（如 RuneRing/DivineCircle）返回 null。</summary>
         internal static Sprite TryResolve(string pKey)
         {
-            CombatFxArt.EnsureInit();
             switch (pKey)
             {
                 case "DetailedFireVortex": return CombatFxArt.DetailedFireVortex;

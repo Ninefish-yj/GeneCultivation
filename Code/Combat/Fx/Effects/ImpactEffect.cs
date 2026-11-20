@@ -18,7 +18,6 @@ namespace Code.Combat.Fx
             {
                 // v0.47.0：高倍速下命中演出整体跳过（命中次数按倍速放大，而演出是纯观感）
                 if (Code.Core.AnnualTickManager.IsHighSpeed) return;
-                EnsureArt();
                 if (victim == null || !victim.isAlive()) return;
                 Vector2 pos = AnchorOf(victim, victim.current_position);
                 if (!CanFull(pos)) return;
@@ -152,7 +151,6 @@ namespace Code.Combat.Fx
             try
             {
                 if (!CanFull(pos)) return;
-                EnsureArt();
                 int t = Mathf.Clamp(tier, 1, 13);
                 // 1) 白闪（盖住命中点，短促）
                 var flash = CombatFxCore.Spawn(CombatFxArt.White, pos, 0.5f, 0.06f, FxLayer.Top, 99);

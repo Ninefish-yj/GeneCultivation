@@ -15,7 +15,6 @@ namespace Code.Combat.Fx
         {
             try
             {
-                EnsureArt();
                 if (actor == null) return;
                 Vector2 pos = AnchorOf(actor, actor.current_position);
                 if (!CanFull(pos)) return;

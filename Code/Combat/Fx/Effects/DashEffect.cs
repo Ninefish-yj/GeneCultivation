@@ -19,7 +19,6 @@ namespace Code.Combat.Fx
         {
             try
             {
-                EnsureArt();
                 if (attacker == null) return;
                 Vector2 from = AnchorOf(attacker, attacker.current_position);
                 if (!CanFull(targetPos) || !CanFull(from)) return;
@@ -85,7 +84,6 @@ namespace Code.Combat.Fx
             {
                 if (a == null || a.asset == null) return;
                 if (!CanFull(pos)) return;
-                EnsureArt();
                 Sprite s = UnitSprite(a);
                 if (s == null) return;
                 float ppu = s.pixelsPerUnit > 1f ? s.pixelsPerUnit : 100f;
