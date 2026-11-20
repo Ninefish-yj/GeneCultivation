@@ -26,6 +26,7 @@ namespace Code
         private static DebugPanel _debugPanel;
         private static AbilityCodexPanel _divinePanel;
         private static Code.UI.PactCodexWindow _pactCodexPanel;
+        private static Code.UI.FxGalleryWindow _fxGallery;
         private static AnnualTickDriver _tickDriver;
         private static Harmony _harmony;
 
@@ -207,6 +208,11 @@ namespace Code
             GameObject pactObj = new GameObject("[GeneCultivation] PactCodex");
             UnityEngine.Object.DontDestroyOnLoad(pactObj);
             _pactCodexPanel = pactObj.AddComponent<Code.UI.PactCodexWindow>();
+
+            // 4.0.0b 特效图库（Shift+G 切换；图元库 + 超能三段演出预览）
+            GameObject fxObj = new GameObject("[GeneCultivation] FxGallery");
+            UnityEngine.Object.DontDestroyOnLoad(fxObj);
+            _fxGallery = fxObj.AddComponent<Code.UI.FxGalleryWindow>();
 
             // 4.0.1 基因图谱弹窗已移除（v0.25.29：用户否决，页签路径取代）
 

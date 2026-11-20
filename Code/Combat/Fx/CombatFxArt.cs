@@ -291,6 +291,22 @@ namespace Code.Combat.Fx
                 _atomVineWhip = MakeAtomVineWhip(96, 96);
                 _atomSporeCloud = MakeAtomSporeCloud(96, 96);
                 _atomHeartbeatRing = MakeAtomHeartbeatRing(96, 96);
+                // v0.54.0 手绘图元：法阵/瞳术/残留/氛围（非对称、逐笔描出）
+                _handRuneRing = MakeHandRuneRing(128, 128);
+                _handDivineCircle = MakeHandDivineCircle(128, 128);
+                _handDivineVision = MakeHandDivineVision(128, 128);
+                _handBurst = MakeHandBurst(64, 64);
+                _handCrack = MakeHandCrack(64, 64);
+                _handRuneGlow = MakeHandRuneGlow(64, 64);
+                _handAsh = MakeHandAsh(64, 64);
+                _handEmber = MakeHandEmber(64, 64);
+                _handScorch = MakeHandScorch(64, 64);
+                _handWaterStain = MakeHandWaterStain(64, 64);
+                _handVoidWarp = MakeHandVoidWarp(64, 64);
+                _handSparkAir = MakeHandSparkAir(64, 64);
+                _handMist = MakeHandMist(64, 64);
+                _handEmbersFloat = MakeHandEmbersFloat(64, 64);
+                _handSoulWisp = MakeHandSoulWisp(64, 64);
                 // 若玩家放了 GameResources/ui/fx_circle.png，则整张法阵直接用该图（质量等同美术图）
                 try { _customCircle = Code.UI.GeneIconCache.GetUiIcon("ui/fx_circle"); }
                 catch (System.Exception dsEx) { _customCircle = null; Code.Core.DSDebug.Verbose("[CombatFxArt] 可选图 ui/fx_circle 加载失败: " + dsEx.Message); }

@@ -307,12 +307,12 @@ namespace Code.Combat.Fx
         {
             switch (pKind)
             {
-                case 1: return Pick(CombatFxArt.Debris, 0);
-                case 2: return Pick(CombatFxArt.Rings, 2);
-                case 3: return Pick(CombatFxArt.Dust, 0);
-                case 4: return Pick(CombatFxArt.Sparks, 0);
-                case 5: return Pick(CombatFxArt.Dust, 1);
-                case 6: return Pick(CombatFxArt.Dust, 2);
+                case 1: return CombatFxArt.HandCrack;
+                case 2: return CombatFxArt.HandRuneGlow;
+                case 3: return CombatFxArt.HandAsh;
+                case 4: return CombatFxArt.HandEmber;
+                case 5: return CombatFxArt.HandScorch;
+                case 6: return CombatFxArt.HandWaterStain;
                 default: return null;
             }
         }
@@ -341,11 +341,11 @@ namespace Code.Combat.Fx
         {
             switch (pKind)
             {
-                case 1: return Pick(CombatFxArt.Rings, 2);
-                case 2: return Pick(CombatFxArt.Sparks, 0);
-                case 3: return Pick(CombatFxArt.Dust, 2);
-                case 4: return Pick(CombatFxArt.Sparks, 2);
-                case 5: return CombatFxArt.Glint ?? Pick(CombatFxArt.Rings, 1);
+                case 1: return CombatFxArt.HandVoidWarp;
+                case 2: return CombatFxArt.HandSparkAir;
+                case 3: return CombatFxArt.HandMist;
+                case 4: return CombatFxArt.HandEmbersFloat;
+                case 5: return CombatFxArt.HandSoulWisp;
                 default: return null;
             }
         }

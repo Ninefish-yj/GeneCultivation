@@ -92,7 +92,7 @@
 | `hitstop_s` | 已消费：命中帧调用 `CombatFxHitStop.Request` |
 | `slowmo` / `lens` | **未接入**：WorldBox 无时间缩放与镜头推拉 API |
 | `env.terrain` | 已消费：命中帧按施法者境界调用 `CombatFx.ApplyTerrain`（Magma 走火系） |
-| `env.residue` / `env.ambient` | 近似消费：裂纹/符文/灰烬/余烬映射到现有图元，非逐条新贴图 |
+| `env.residue` / `env.ambient` | 已消费：6 种残留与 5 种氛围各有手绘图元（裂纹/符文残光/灰烬/余烬/焦痕/水渍、虚空扭曲/空气火花/薄雾/浮烬/魂火） |
 
 ### E. 三段独立演变 `stage[].evolve`
 

@@ -20,6 +20,10 @@ namespace Code.Combat.Fx
         {
             switch (pKey)
             {
+                case "RuneRing": return CombatFxArt.HandRuneRing;
+                case "DivineCircle": return CombatFxArt.HandDivineCircle;
+                case "DivineVision": return CombatFxArt.HandDivineVision;
+                case "Burst": return CombatFxArt.HandBurst;
                 case "DetailedFireVortex": return CombatFxArt.DetailedFireVortex;
                 case "DetailedIceLotus": return CombatFxArt.DetailedIceLotus;
                 case "DetailedStormCloud": return CombatFxArt.DetailedStormCloud;
