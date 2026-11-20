@@ -72,8 +72,8 @@ flowchart TD
 
 文件：[AbilityCodexEvolution.cs](../Code/Realm/AbilityCodex/AbilityCodexEvolution.cs)
 
-- 同系内 1→6 阶逐级晋升，目标 = 同系第一条阶位 +1 的条目；
-- 条件：境界达标（3/5/7/9/11）、觉醒年限（2/5/10/20/30）、年度低概率；
+- 同系内 1→9 阶（F~SSS）逐级晋升，目标 = 同系第一条阶位 +1 的条目；
+- 条件：境界达标（3/5/7/9/11/12/13）、觉醒年限（2/5/10/20/30/45/65/90）、年度低概率；
 - 成功写回 `ds_codex_ability` 并累计 `ds_codex_evolve_count`；
 - 年度管线 `StepProtoEvo` 调用 `AbilityCodexEvolution.AnnualSweep()`。
 
@@ -86,16 +86,17 @@ flowchart TD
 - 另存七维度：被动、触发条件、连携对象/说明、机制读数；
 - 数据由 `AbilitySystemDesign/机制基因映射表.json` 生成，12 系各 33 条，共 396 组；
 - 查询 API：`Of(entry)` / `TryGet(id)` / `NameOf(entry, order)` / `StageAt(order)` / `StageForTier(tier)`；
-- 当前进化链仍是“条目替换”，三段表作为图鉴显示与后续多技能栏的权威数据源，不参与战斗结算。
+- 三段表不只是图鉴文案：段位经 `AbilityCastContext.Stage` 参与战斗系数（伤害/时长/范围），并作为三段特效演出（`AbilityCodexFxSpecs.Of(id, stage)`）的取表键。
 
-### 6.2 当前段位（v0.50.3）
+### 6.2 当前段位（v0.54.0 起统一到当前条目）
 
 文件：[AbilityCodexStages.cs](../Code/Realm/AbilityCodex/AbilityCodexStages.cs)
 
-- 觉醒时 `AbilityCodexIdentity.Set` 同步写入 `ds_codex_base`，锚定初始超能；旧存档在首次进化前由 `EnsureBase` 补写，真神快照恢复同时带回该键；
-- 段位上限 = `clamp(1 + ds_codex_evolve_count, 1, 3)`，再逐段校验设计门槛 `RealmMin` / `YearsMin`（境界未达标或觉醒年数不足则退回上一段）；
-- API：`BaseId` / `SetOf` / `StageOf` / `Current` / `NameOf(actor[, order])`；
-- 单位窗口「超能」行已改为显示当前段名，未进化时即觉醒名，进化后自动切换二段/三段名；进化日志同步输出段位与新名。
+- **锚点 = 当前持有的图鉴条目**（`ds_codex_ability`），不再回溯 `ds_codex_base`：进化换条目后，段名随条目一起换代，单位窗 / 超能树 / 技能栏 / 战斗 / 演出同一口径，不再出现“显示上一代超能段名”的错位；
+- 段位 = 当前条目内「境界 ≥ `RealmMin` 且 觉醒年数 ≥ `YearsMin`」的最高段（1~3），门槛严格递增，遇不满足即停，避免跳段；
+- `ds_codex_base`（`KeyBase`）保留写入，仅用于追溯觉醒初始超能与快照恢复，不参与段位/段名计算；
+- API：`BaseId`（仅追溯）/ `SetOf` / `StageOf` / `Current` / `NameOf(actor[, order])`；
+- 进化换条目瞬间段位按新条目重算（通常从一段起），属预期行为：进化买到的是更高 `Tier` 的品质乘区，三段则在新条目内重新推进。
 
 ## 7. 召唤
 

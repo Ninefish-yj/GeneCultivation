@@ -99,7 +99,7 @@ namespace Code.UI
                 string realmText = Safe(() => BuildRealmText(actor, tier));
                 ShowStatRow(__instance, UILocalization.Get("unit_realm"), realmText,
                     null, MetaType.None, -1L, false, null, null, null, false);
-                // 行1.1：超能（按当前段位显示三段名称，未进化时即觉醒名）
+                // 行1.1：超能（按当前条目的段位显示段名；进化换条目后随条目换代，与技能树/图鉴一致）
                 var codexEntry = Code.Realm.AbilityCodex.AbilityCodexIdentity.Get(actor);
                 if (codexEntry != null)
                 {

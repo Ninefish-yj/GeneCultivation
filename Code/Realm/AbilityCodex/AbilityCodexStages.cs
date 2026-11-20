@@ -1,14 +1,18 @@
 // ============================================================
-// 三段进阶状态（v0.50.3）
-// 段位 = 1 + 进化次数（夹取 1~3），名称以觉醒初始超能为锚点从多技能表读取。
-// 只读派生，不新增存档字段（依赖 ds_codex_base / ds_codex_evolve_count）。
+// 三段进阶状态（v0.54.0）
+// 口径统一：段位与段名一律以「当前持有的图鉴条目」为锚点，
+// 不再回溯觉醒初始超能——否则进化换条目后，单位窗/战斗/特效会显示上一代超能的段名，
+// 与技能树/图鉴里的当前条目对不上（视觉跳级）。
+// 段位 = 当前条目内已满足门槛（境界/觉醒年数）的最高段，1~3。
+// 进化换条目后段位按新条目重算（从该条目一段起），名字随条目一起换代。
+// 只读派生，不新增存档字段。
 // ============================================================
 
 namespace Code.Realm.AbilityCodex
 {
     public static class AbilityCodexStages
     {
-        /// <summary>觉醒初始超能 Id；旧存档缺失锚点时回退当前超能。</summary>
+        /// <summary>觉醒初始超能 Id（历史锚点，仅存档兼容/追溯用；不再参与段位与段名）。</summary>
         public static string BaseId(Actor pActor)
         {
             AbilityCodexEntry entry = AbilityCodexIdentity.Get(pActor);
@@ -17,31 +21,33 @@ namespace Code.Realm.AbilityCodex
             return string.IsNullOrEmpty(baseId) ? entry.Id : baseId;
         }
 
-        /// <summary>该单位的三段技能组；无超能或数据缺失返回 null。</summary>
+        /// <summary>当前持有条目的三段技能组；无超能或数据缺失返回 null。</summary>
         public static CodexSkillSet SetOf(Actor pActor)
         {
-            string id = BaseId(pActor);
-            return string.IsNullOrEmpty(id) ? null : AbilityCodexSkills.Of(id);
+            AbilityCodexEntry entry = AbilityCodexIdentity.Get(pActor);
+            return entry == null ? null : AbilityCodexSkills.Of(entry.Id);
         }
 
-        /// <summary>当前段位 1~3：进化次数与设计门槛（境界/觉醒年数）同时满足才进阶。</summary>
+        /// <summary>
+        /// 当前段位 1~3：取当前条目内「境界 ≥ RealmMin 且 觉醒年数 ≥ YearsMin」的最高段。
+        /// 门槛在数据里严格递增，遇到不满足即停，避免三段门槛低于二段时跳段。
+        /// </summary>
         public static int StageOf(Actor pActor)
         {
-            int max = 1 + AbilityCodexIdentity.GetEvolveCount(pActor);
-            if (max > 3) max = 3;
-            if (max < 1) max = 1;
-
             CodexSkillSet set = SetOf(pActor);
-            if (set == null) return max;
+            if (set == null) return 1;
 
             int tier = Code.Data.CultivationData.GetRealmTier(pActor);
             int years = YearsSinceAwaken(pActor);
-            for (int order = max; order > 1; order--)
+            int best = 1;
+            for (int order = 2; order <= set.Stages.Length; order++)
             {
                 CodexSkillStage stage = set.StageAt(order);
-                if (tier >= stage.RealmMin && (years < 0 || years >= stage.YearsMin)) return order;
+                if (tier < stage.RealmMin) break;
+                if (years >= 0 && years < stage.YearsMin) break;
+                best = order;
             }
-            return 1;
+            return best;
         }
 
         /// <summary>觉醒至今的年份；世界未就绪返回 -1（视为不限制年限）。</summary>
