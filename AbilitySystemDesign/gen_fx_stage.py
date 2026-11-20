@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-从 特效规格.json 生成二/三段演出参数 C# 表（Code/Combat/Fx/StageSpec/AbilityCodexFxSpecData.*.cs）。
-一段不写入（走原有逻辑，零回归）。
+从 特效规格.json 生成三段完整演出参数 C# 表（Code/Combat/Fx/StageSpec/AbilityCodexFxSpecData.*.cs）。
+
+v0.53.0：一段也写入，运行时完全按规格表吐粒子（时序五相位、粒子尺寸/透明度/寿命/
+自转/数量、震屏档位、地形/残留/氛围），不再用形态常量近似。
 
 运行顺序：rebalance_tiers.py → gen.py → gen_fx.py → gen_fx_stage.py
 """
-import glob
 import io
 import json
 import os
@@ -17,13 +18,22 @@ OUT = os.path.join(ROOT, 'Code', 'Combat', 'Fx', 'StageSpec')
 
 SERIES_ORDER = ['Element', 'Beast', 'Body', 'Perception', 'Mind', 'Space',
                 'Time', 'Life', 'Death', 'Fate', 'Machine', 'Concept']
-ZH = {'Element': '元素', 'Beast': '兽化', 'Body': '肉身', 'Perception': '感知',
-      'Mind': '心智', 'Space': '空间', 'Time': '时间', 'Life': '生命',
-      'Death': '死亡', 'Fate': '命运', 'Machine': '机械', 'Concept': '概念'}
+ZH2EN = {'元素': 'Element', '兽化': 'Beast', '肉身': 'Body', '感知': 'Perception',
+         '心智': 'Mind', '空间': 'Space', '时间': 'Time', '生命': 'Life',
+         '死亡': 'Death', '命运': 'Fate', '机械': 'Machine', '概念': 'Concept'}
+
+SHAKE = {'none': 0, 'light': 1, 'medium': 2, 'heavy': 3}
+TERRAIN = {'none': 0, 'Scorch': 1, 'Crater': 2, 'Furrow': 3, 'Magma': 4,
+           'Quake': 5, 'Corrode': 6, 'Frost': 7, 'Flood': 8}
+RESIDUE = {'': 0, 'none': 0, 'crack': 1, 'rune_glow': 2, 'ash': 3,
+           'ember': 4, 'scorch': 5, 'water_stain': 6}
+AMBIENT = {'': 0, 'none': 0, 'void_warp': 1, 'sparks_air': 2, 'mist': 3,
+           'embers_float': 4, 'soul_wisp': 5}
 
 HEADER = '''// ============================================================
 // 由 AbilitySystemDesign/gen_fx_stage.py 从 特效规格.json 生成，勿手改。
-// 内容: {series}系 33 条超能的二/三段演出参数（一段走原逻辑，不在此表）。
+// 内容: {series}系 33 条超能的三段完整演出参数（时序/粒子/震屏/环境）。
+// 字段: 尺寸与透明度均为世界单位，运行时乘 scale；f[] 顺序见 CodexStageFx。
 // ============================================================
 
 namespace Code.Combat.Fx
@@ -40,25 +50,58 @@ FOOTER = '''        };
 '''
 
 
+def row(s):
+    st = s['stage']
+    if st == 1:
+        art = s['cast']['art']
+        sub = s['cast']['sub_art'] or ''
+        scale = 1.0
+        t_mult = 1.0
+        rgb = int(s['grad']['rgb'], 16)
+        capped = False
+        extras = '|'.join(s['cast'].get('aux') or [])
+    else:
+        ev = s['evolve']
+        art = ev['art']
+        sub = s['cast']['sub_art'] or ''
+        scale = ev['scale']
+        t_mult = ev['t_mult']
+        rgb = int(ev['rgb'], 16)
+        capped = bool(ev['capped'])
+        extras = '|'.join(ev.get('upgrade_add') or [])
+
+    tl = s['timeline']
+    pa = s['particle']
+    rs = pa.get('ring_size') or [0.12, 0.55]
+    hs = s['camera'].get('hitstop_s') or 0.0
+    f = [tl['windup'], tl['charge'], tl['release'], tl['impact'], tl['settle'],
+         pa['size0'], pa['size1'], pa['alpha0'], pa['alpha1'], pa['life'],
+         pa['spin'], pa['count'], rs[0], rs[1], hs]
+    flt = ', '.join('%.2ff' % v for v in f)
+    return ('            new CodexStageFx("sprite_%s", %d, "%s", "%s", %.2ff, %.2ff, 0x%06Xu, %s,\n'
+            '                new float[] { %s },\n'
+            '                "%s", %d, %d, %d, %d),'
+            % (s['num'], st, art, sub, scale, t_mult, rgb, 'true' if capped else 'false',
+               flt, extras, SHAKE.get(s['camera']['shake'], 0),
+               TERRAIN.get(s['env']['terrain'], 0), RESIDUE.get(s['env']['residue'], 0),
+               AMBIENT.get(s['env']['ambient'], 0)))
+
+
 def main():
     spec = json.load(io.open(os.path.join(BASE, '特效规格.json'), encoding='utf-8'))
     rows = {}
     for s in spec['stages']:
-        if s['stage'] < 2:
-            continue
-        ev = s['evolve']
-        add = '|'.join(ev.get('upgrade_add') or [])
-        rows.setdefault(s['series'], []).append(
-            '            new CodexStageFx("sprite_%s", %d, "%s", "%s", %.2ff, %.2ff, 0x%06Xu, "%s", %s),'
-            % (s['num'], s['stage'], ev['art'], s['cast']['sub_art'],
-               ev['scale'], ev['t_mult'], int(ev['rgb'], 16), add, 'true' if ev['capped'] else 'false'))
+        rows.setdefault(ZH2EN.get(s['series'], s['series']), []).append(row(s))
 
     os.makedirs(OUT, exist_ok=True)
+    total = 0
     for series in SERIES_ORDER:
         path = os.path.join(OUT, 'AbilityCodexFxSpecData.%s.cs' % series)
-        body = HEADER.format(zh=ZH[series], series=series) + '\n'.join(rows.get(ZH[series], [])) + '\n' + FOOTER
+        body = HEADER.format(series=series) + '\n'.join(rows.get(series, [])) + '\n' + FOOTER
         io.open(path, 'w', encoding='utf-8', newline='\n').write(body)
-        print(path, len(rows.get(ZH[series], [])), '行')
+        total += len(rows.get(series, []))
+        print(path, len(rows.get(series, [])), '行')
+    print('合计', total, '段')
 
 
 if __name__ == '__main__':

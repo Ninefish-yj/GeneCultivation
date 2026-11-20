@@ -1,6 +1,7 @@
 // ============================================================
 // 文件: AbilityCodexFxSpec.cs
-// 职责: 二/三段演出参数表与查询。一段返回 null，走原有逻辑（零回归）。
+// 职责: 三段演出参数表与查询。数据由 AbilitySystemDesign/gen_fx_stage.py 生成。
+// v0.53.0：一段也走规格表——时序五相位、粒子参数、震屏、环境全部由文档驱动。
 // ============================================================
 
 using System.Collections.Generic;
@@ -17,11 +18,24 @@ namespace Code.Combat.Fx
         internal readonly float Scale;
         internal readonly float TimeMult;
         internal readonly uint Rgb;
-        internal readonly string[] AddArt;
         internal readonly bool Capped;
 
+        // 时序（秒，文档五相位）
+        internal readonly float Windup, Charge, Release, Impact, Settle;
+        // 粒子（尺寸为世界单位，运行时乘 Scale）
+        internal readonly float Size0, Size1, Alpha0, Alpha1, Life, Spin;
+        internal readonly int Count;
+        internal readonly float Ring0, Ring1;
+        // 附加层（二/三段 upgrade_add；一段 cast.aux）
+        internal readonly string[] Extras;
+        // 震屏档位 0~3 / 地形 0~8 / 残留 0~6 / 氛围 0~5
+        internal readonly int Shake, Terrain, Residue, Ambient;
+        // 命中停顿（秒，0 = 无）
+        internal readonly float HitStop;
+
         internal CodexStageFx(string pEntryId, int pStage, string pArt, string pSubArt,
-            float pScale, float pTimeMult, uint pRgb, string pAddArt, bool pCapped)
+            float pScale, float pTimeMult, uint pRgb, bool pCapped, float[] p, string pExtras,
+            int pShake, int pTerrain, int pResidue, int pAmbient)
         {
             EntryId = pEntryId;
             Stage = pStage;
@@ -30,8 +44,29 @@ namespace Code.Combat.Fx
             Scale = pScale;
             TimeMult = pTimeMult;
             Rgb = pRgb;
-            AddArt = string.IsNullOrEmpty(pAddArt) ? new string[0] : pAddArt.Split('|');
             Capped = pCapped;
+
+            Windup = p[0];
+            Charge = p[1];
+            Release = p[2];
+            Impact = p[3];
+            Settle = p[4];
+            Size0 = p[5];
+            Size1 = p[6];
+            Alpha0 = p[7];
+            Alpha1 = p[8];
+            Life = p[9];
+            Spin = p[10];
+            Count = Mathf.Max(1, Mathf.RoundToInt(p[11]));
+            Ring0 = p[12];
+            Ring1 = p[13];
+            HitStop = p.Length > 14 ? p[14] : 0f;
+
+            Extras = string.IsNullOrEmpty(pExtras) ? new string[0] : pExtras.Split('|');
+            Shake = pShake;
+            Terrain = pTerrain;
+            Residue = pResidue;
+            Ambient = pAmbient;
         }
 
         internal Color Tint
@@ -41,10 +76,23 @@ namespace Code.Combat.Fx
                 return new Color(((Rgb >> 16) & 255) / 255f, ((Rgb >> 8) & 255) / 255f, (Rgb & 255) / 255f, 1f);
             }
         }
+
+        /// <summary>释放前的准备时长（起手 + 蓄力）。</summary>
+        internal float LeadTime
+        {
+            get { return (Windup + Charge) * TimeMult; }
+        }
+
+        /// <summary>释放到命中开始的时长。</summary>
+        internal float ImpactDelay
+        {
+            get { return (Windup + Charge + Release) * TimeMult; }
+        }
     }
 
     internal static class AbilityCodexFxSpecs
     {
+        private const int Stages = 3;
         private static readonly Dictionary<string, CodexStageFx[]> ByEntry =
             new Dictionary<string, CodexStageFx[]>(396);
 
@@ -64,13 +112,13 @@ namespace Code.Combat.Fx
             Add(AbilityCodexFxSpecData.Concept);
         }
 
-        /// <summary>取二/三段演出参数；一段或数据缺失返回 null。</summary>
+        /// <summary>取指定段位的演出参数；数据缺失返回 null。</summary>
         internal static CodexStageFx Of(string pEntryId, int pStage)
         {
-            if (string.IsNullOrEmpty(pEntryId) || pStage < 2) return null;
+            if (string.IsNullOrEmpty(pEntryId) || pStage < 1) return null;
             CodexStageFx[] stages;
             if (!ByEntry.TryGetValue(pEntryId, out stages)) return null;
-            int index = pStage - 2;
+            int index = pStage - 1;
             return index >= 0 && index < stages.Length ? stages[index] : null;
         }
 
@@ -84,10 +132,10 @@ namespace Code.Combat.Fx
                 CodexStageFx[] stages;
                 if (!ByEntry.TryGetValue(fx.EntryId, out stages))
                 {
-                    stages = new CodexStageFx[2];
+                    stages = new CodexStageFx[Stages];
                     ByEntry[fx.EntryId] = stages;
                 }
-                int index = fx.Stage - 2;
+                int index = fx.Stage - 1;
                 if (index >= 0 && index < stages.Length) stages[index] = fx;
             }
         }

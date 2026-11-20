@@ -5,7 +5,7 @@
 读取 data/s*.txt（396条）+ names3.txt + stage_desc3.txt，为每条三段各生成一套完整特效规格：
   A 分镜时间轴 / B 图元组合配方 / C 粒子参数 / D 运镜层 / E 三段独立演变 / F 环境交互
 所有参数对齐仓库真实系统（AbilityCodexFx/Art/CombatFxCore/Locales），详见 SCHEMA.md。
-一段=现有代码真实配方；二/三段=升级蓝图（满阶 capped）。
+三段同源：一段为基线形态，二/三段为升级形态（满阶 capped）。
 产出：特效规格文档.md / 特效规格表.csv / 特效规格.json
 """
 import glob, os, json, csv, collections
@@ -326,7 +326,7 @@ def main():
 
     # ===== JSON（主，机器/AI 可消费）=====
     obj={'schema':'SCHEMA.md','count':len(allst),
-         'note':'一段=现有代码真实配方；二/三段=升级蓝图；capped=true 表示满阶不再升图元',
+         'note':'三段同源：一段基线、二三段升级；capped=true 表示满阶不再升图元',
          'stages':allst}
     json.dump(obj,open(os.path.join(BASE,'特效规格.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=1)
 

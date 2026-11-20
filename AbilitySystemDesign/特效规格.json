@@ -1,7 +1,7 @@
 {
  "schema": "SCHEMA.md",
  "count": 1188,
- "note": "一段=现有代码真实配方；二/三段=升级蓝图；capped=true 表示满阶不再升图元",
+ "note": "三段同源：一段基线、二三段升级；capped=true 表示满阶不再升图元",
  "stages": [
   {
    "num": "001",

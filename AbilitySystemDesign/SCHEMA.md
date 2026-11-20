@@ -82,6 +82,18 @@
 
 - 受全局门禁约束（UltraLow 性能档、高倍速、离屏、法阵强度=0 时跳过），规格不绕过门禁。
 
+**运行时落地状态（v0.53.0）**：
+
+| 层 | 状态 |
+|---|---|
+| 五相位 `windup/charge/release/impact/settle` | 已消费：主粒子按 `起手+蓄力` 延迟出场，命中环/震屏/地形在 `+释放` 帧触发，残留按 `余韵` 延迟 |
+| 粒子 `size0/size1/alpha0/alpha1/life/spin/count` | 已消费：逐条取值，`size × scale` 后写入粒子 |
+| `shake` | 已消费：命中帧调用 `MapBox.startShake(duration, interval, intensity)` |
+| `hitstop_s` | 已消费：命中帧调用 `CombatFxHitStop.Request` |
+| `slowmo` / `lens` | **未接入**：WorldBox 无时间缩放与镜头推拉 API |
+| `env.terrain` | 已消费：命中帧按施法者境界调用 `CombatFx.ApplyTerrain`（Magma 走火系） |
+| `env.residue` / `env.ambient` | 近似消费：裂纹/符文/灰烬/余烬映射到现有图元，非逐条新贴图 |
+
 ### E. 三段独立演变 `stage[].evolve`
 
 每段是一个完整 `stage` 对象，`evolve` 描述**相对一段的升级**：
