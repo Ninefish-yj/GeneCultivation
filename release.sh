@@ -58,6 +58,13 @@ io.open(r,'w',encoding='utf-8',newline='\n').write(s)
 m2='mod.json'; t=io.open(m2,encoding='utf-8').read()
 t=re.sub(r'"version":\s*"[\d.]+"','"version": "%s"'%ver,t,count=1)
 io.open(m2,'w',encoding='utf-8',newline='\n').write(t)
+# CodeWiki 与 mod.json 同步，避免文档版本再次漂移
+p3='CodeWiki/README.md'
+if os.path.exists(p3):
+    s3=io.open(p3,encoding='utf-8').read()
+    s3=re.sub(r'对应版本 \*\*v[\d.]+\*\*','对应版本 **v%s**'%ver,s3,count=1)
+    s3=re.sub(r'\| 当前版本 \| `[\d.]+`','| 当前版本 | `%s`'%ver,s3,count=1)
+    io.open(p3,'w',encoding='utf-8',newline='\n').write(s3)
 print('version',ver)
 PY
 

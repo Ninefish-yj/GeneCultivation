@@ -243,10 +243,6 @@ namespace Code.Combat.Fx
             _layerGround = worldLayer >= 0 ? worldLayer : Layer("MapOverlay");
             if (_layerGround < 0) _layerGround = _layerUnits;
             _layerTop = worldLayer >= 0 ? worldLayer : Layer("EffectsTop");
-            try
-            {
-            }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             if (_layerTop < 0) _layerTop = _layerUnits;
         }
 
