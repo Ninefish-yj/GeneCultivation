@@ -78,7 +78,7 @@ new AbilityCodexEntry(
 
 ### 3.2 图元与检查
 
-1. 优先复用 `AbilityCodexArt` 已登记的 `Detailed*` 图元；新图元需在 `AbilityCodexArt.Resolve` 中加回退；
+1. 优先复用 `AbilityCodexArt` 已登记的 `Detailed*` / `Atom*` 图元；新图元需在 `AbilityCodexArt.Resolve` 中加回退；
 2. 检查：觉醒可抽到、HUD 可施放、AI 会使用、详情窗字段完整、战力/进化正常；
 3. 无需再登记旧原型或绑定表。
 
@@ -105,7 +105,7 @@ new AbilityCodexEntry(
 1. 在 `Code/Realm/AbilityCodex/AbilityCodexData.<Series>.cs` 增加一条 `AbilityCodexEntry`
    （Id、系别、阶位、真实代价、效果、形态、图元、颜色、半径、状态、机制/场景/克制文案）；
 2. 不需要绑定表：觉醒/进化直接写 `ds_codex_ability`；
-3. 图元键需已在 `AbilityCodexArt` 中可解析（优先复用 `Detailed*`）；
+3. 图元键需已在 `AbilityCodexArt` 中可解析（优先复用 `Detailed*` / `Atom*`）；
 4. 施放不需要额外注册：HUD、图鉴窗、AI 与 Worldfall 都按当前持有超能自动读取；
 5. 本地化沿用条目内的中英文文案；旧 `PrototypeTags` 只用于基因元数据。
 

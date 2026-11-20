@@ -30,7 +30,7 @@ namespace Code.Combat.Fx
         /// <summary>纯白 1×1（暗幕/遮罩用）。</summary>
         internal static Sprite White;
 
-        // v0.50.1：旧线描图元库已移除，仅保留基础像素图元与 Detailed* 精细图元。
+        // v0.50.1：旧线描图元库已移除，仅保留基础像素图元、Detailed* 精细图元与 Atom* 原子。
         internal static Sprite CustomCircle;
 
         // ---- v0.48.5 精细图元库（128px，主体+纹样+高光+碎屑多层构造；命名统一 Detailed*）----
@@ -68,6 +68,35 @@ namespace Code.Combat.Fx
         internal static Sprite DetailedGlassShatter;    // 玻璃碎裂
         internal static Sprite DetailedCompositeShockRings; // 复合冲击环
         internal static Sprite DetailedDebrisCone;      // 碎屑锥
+
+        // ---- v0.51 原子库（12 通用 + 15 流派，作为第二层点缀）----
+        internal static Sprite AtomRing;        // 环
+        internal static Sprite AtomArc;         // 弧
+        internal static Sprite AtomShard;       // 碎片
+        internal static Sprite AtomChain;       // 锁链
+        internal static Sprite AtomBeam;        // 光束
+        internal static Sprite AtomPillar;      // 光柱
+        internal static Sprite AtomOrb;         // 光球
+        internal static Sprite AtomRune;        // 符文
+        internal static Sprite AtomSmoke;       // 烟团
+        internal static Sprite AtomSpark;       // 火花
+        internal static Sprite AtomCrack;       // 裂纹
+        internal static Sprite AtomWave;        // 波
+        internal static Sprite AtomClockHand;   // 钟针
+        internal static Sprite AtomSandFlow;    // 沙流
+        internal static Sprite AtomTimeRipple;  // 时停涟漪
+        internal static Sprite AtomPortal;      // 传送门
+        internal static Sprite AtomFoldSeam;    // 折空裂缝
+        internal static Sprite AtomGravityLens; // 引力透镜
+        internal static Sprite AtomFateThread;  // 命运丝线
+        internal static Sprite AtomConstellation; // 星象连线
+        internal static Sprite AtomDiceMark;    // 骰面印记
+        internal static Sprite AtomBoneSpike;   // 白骨突刺
+        internal static Sprite AtomUnderworldMist; // 冥河雾
+        internal static Sprite AtomSoulFlame;   // 引魂灯焰
+        internal static Sprite AtomVineWhip;    // 藤鞭
+        internal static Sprite AtomSporeCloud;  // 孢子云
+        internal static Sprite AtomHeartbeatRing; // 心跳环
 
         private static int _initState; // 0 未初始化 / 1 初始化中 / 2 已完成
 
@@ -166,6 +195,34 @@ namespace Code.Combat.Fx
                 DetailedGlassShatter = MakeDetailedGlassShatter(128, 128);
                 DetailedCompositeShockRings = MakeDetailedCompositeShockRings(128, 128);
                 DetailedDebrisCone = MakeDetailedDebrisCone(128, 128);
+                // v0.51 原子库（96px 足够；作为主图元之外的第二层）
+                AtomRing = MakeAtomRing(96, 96);
+                AtomArc = MakeAtomArc(96, 96);
+                AtomShard = MakeAtomShard(96, 96);
+                AtomChain = MakeAtomChain(96, 96);
+                AtomBeam = MakeAtomBeam(96, 96);
+                AtomPillar = MakeAtomPillar(96, 96);
+                AtomOrb = MakeAtomOrb(96, 96);
+                AtomRune = MakeAtomRune(96, 96);
+                AtomSmoke = MakeAtomSmoke(96, 96);
+                AtomSpark = MakeAtomSpark(96, 96);
+                AtomCrack = MakeAtomCrack(96, 96);
+                AtomWave = MakeAtomWave(96, 96);
+                AtomClockHand = MakeAtomClockHand(96, 96);
+                AtomSandFlow = MakeAtomSandFlow(96, 96);
+                AtomTimeRipple = MakeAtomTimeRipple(96, 96);
+                AtomPortal = MakeAtomPortal(96, 96);
+                AtomFoldSeam = MakeAtomFoldSeam(96, 96);
+                AtomGravityLens = MakeAtomGravityLens(96, 96);
+                AtomFateThread = MakeAtomFateThread(96, 96);
+                AtomConstellation = MakeAtomConstellation(96, 96);
+                AtomDiceMark = MakeAtomDiceMark(96, 96);
+                AtomBoneSpike = MakeAtomBoneSpike(96, 96);
+                AtomUnderworldMist = MakeAtomUnderworldMist(96, 96);
+                AtomSoulFlame = MakeAtomSoulFlame(96, 96);
+                AtomVineWhip = MakeAtomVineWhip(96, 96);
+                AtomSporeCloud = MakeAtomSporeCloud(96, 96);
+                AtomHeartbeatRing = MakeAtomHeartbeatRing(96, 96);
                 // 若玩家放了 GameResources/ui/fx_circle.png，则整张法阵直接用该图（质量等同美术图）
                 try { CustomCircle = Code.UI.GeneIconCache.GetUiIcon("ui/fx_circle"); }
                 catch (System.Exception dsEx) { CustomCircle = null; Code.Core.DSDebug.Verbose("[CombatFxArt] 可选图 ui/fx_circle 加载失败: " + dsEx.Message); }

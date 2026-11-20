@@ -77,6 +77,12 @@ namespace Code.Combat.Fx
                 }
 
                 if (fx != null) SpawnUpgradeLayers(pPos, size, tint, time, fx);
+
+                // v0.51 第二层点缀：主图元保留流派识别，原子按流派池轮换。
+                Vector2 accentAt = pEntry.Pattern == AbilityFxPattern.Attach && pTarget != null
+                    ? pTarget.current_position
+                    : pPos;
+                SpawnAccent(accentAt, pEntry, pEntry.Art, tint, size, time);
             }
             catch (System.Exception e)
             {
@@ -102,6 +108,23 @@ namespace Code.Combat.Fx
                 ring.Color(new Color(pTint.r, pTint.g, pTint.b, 0.75f), new Color(pTint.r, pTint.g, pTint.b, 0f))
                     .Sized(pSize * 0.12f, pSize * 0.55f);
             }
+        }
+
+        private static void SpawnAccent(Vector2 pPos, AbilityCodexEntry pEntry, string pBaseKey,
+            Color pTint, float pSize, float pTime)
+        {
+            Sprite accent = AbilityCodexAtoms.ResolveAccent(pEntry, pBaseKey);
+            if (accent == null) return;
+            uint h = AbilityCodexAtoms.StableHash(pEntry.Id);
+            float ox = ((h & 7u) / 7f - 0.5f) * 0.22f * pSize;
+            float oy = (((h >> 3) & 7u) / 7f - 0.5f) * 0.22f * pSize;
+            CombatFxParticle p = CombatFxCore.Spawn(accent, pPos + new Vector2(ox, oy), Px,
+                0.30f * pTime, FxLayer.Top, 24);
+            if (p == null) return;
+            p.Sized(pSize * 0.08f, pSize * 0.22f)
+                .Color(new Color(pTint.r, pTint.g, pTint.b, 0.80f),
+                    new Color(pTint.r, pTint.g, pTint.b, 0f));
+            p.Spin = (h & 1u) == 0 ? 120f : -120f;
         }
 
         private static void PlayProjectile(Actor pCaster, Vector2 pPos, Sprite pArt, Color pTint,

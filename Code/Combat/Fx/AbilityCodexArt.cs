@@ -18,6 +18,7 @@ namespace Code.Combat.Fx
         /// <summary>已知图元键返回精灵，未知键（如 RuneRing/DivineCircle）返回 null。</summary>
         internal static Sprite TryResolve(string pKey)
         {
+            CombatFxArt.EnsureInit();
             switch (pKey)
             {
                 case "DetailedFireVortex": return CombatFxArt.DetailedFireVortex;
@@ -43,6 +44,34 @@ namespace Code.Combat.Fx
                 case "DetailedSealArray": return CombatFxArt.DetailedSealArray;
                 case "DetailedGlassShatter": return CombatFxArt.DetailedGlassShatter;
                 case "DetailedDebrisCone": return CombatFxArt.DetailedDebrisCone;
+                // v0.51 原子库
+                case "AtomRing": return CombatFxArt.AtomRing;
+                case "AtomArc": return CombatFxArt.AtomArc;
+                case "AtomShard": return CombatFxArt.AtomShard;
+                case "AtomChain": return CombatFxArt.AtomChain;
+                case "AtomBeam": return CombatFxArt.AtomBeam;
+                case "AtomPillar": return CombatFxArt.AtomPillar;
+                case "AtomOrb": return CombatFxArt.AtomOrb;
+                case "AtomRune": return CombatFxArt.AtomRune;
+                case "AtomSmoke": return CombatFxArt.AtomSmoke;
+                case "AtomSpark": return CombatFxArt.AtomSpark;
+                case "AtomCrack": return CombatFxArt.AtomCrack;
+                case "AtomWave": return CombatFxArt.AtomWave;
+                case "AtomClockHand": return CombatFxArt.AtomClockHand;
+                case "AtomSandFlow": return CombatFxArt.AtomSandFlow;
+                case "AtomTimeRipple": return CombatFxArt.AtomTimeRipple;
+                case "AtomPortal": return CombatFxArt.AtomPortal;
+                case "AtomFoldSeam": return CombatFxArt.AtomFoldSeam;
+                case "AtomGravityLens": return CombatFxArt.AtomGravityLens;
+                case "AtomFateThread": return CombatFxArt.AtomFateThread;
+                case "AtomConstellation": return CombatFxArt.AtomConstellation;
+                case "AtomDiceMark": return CombatFxArt.AtomDiceMark;
+                case "AtomBoneSpike": return CombatFxArt.AtomBoneSpike;
+                case "AtomUnderworldMist": return CombatFxArt.AtomUnderworldMist;
+                case "AtomSoulFlame": return CombatFxArt.AtomSoulFlame;
+                case "AtomVineWhip": return CombatFxArt.AtomVineWhip;
+                case "AtomSporeCloud": return CombatFxArt.AtomSporeCloud;
+                case "AtomHeartbeatRing": return CombatFxArt.AtomHeartbeatRing;
                 default: return null;
             }
         }
