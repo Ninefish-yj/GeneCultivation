@@ -11,6 +11,10 @@ namespace Code.Combat.Fx
 {
     internal static partial class CombatFxArt
     {
+        // 任何图元首次被取用即完成初始化：演出可能早于 CombatFxDirector 首帧
+        //（读档后首次觉醒、首年天劫等），此时直接取 null 数组会抛 NRE。
+        static CombatFxArt() { EnsureInit(); }
+
         /// <summary>命中星形（3 档大小）。</summary>
         internal static Sprite[] HitStars;
         /// <summary>火花/斜条（5 变体）。</summary>
