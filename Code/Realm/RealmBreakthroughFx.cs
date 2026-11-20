@@ -22,6 +22,9 @@ namespace Code.Realm
                 // 觉醒在高倍速下会连续发生，每次都要构造多段图元/精灵数组，是 GC 与单帧尖刺的来源之一。
                 if (Code.Core.AnnualTickManager.IsHighSpeed) return;
 
+                // 首次演出可能早于任意特效初始化：图元数组此时还是 null，取用即 NRE
+                Code.Combat.Fx.CombatFxArt.EnsureInit();
+
                 Vector2 pos = actor.current_position;
 
                 // v0.27.52 觉醒（1阶）：基因双螺旋初醒微光——非圆贴身，不复用冲天光柱/法阵/圆环
@@ -108,12 +111,15 @@ namespace Code.Realm
         {
             try
             {
+                var sparksArr = Code.Combat.Fx.CombatFxArt.Sparks;
+                if (sparksArr == null || sparksArr.Length == 0) return;
+
                 // 双螺旋与星芒图元已随旧线描图元移除，仅保留贴身星点
                 // 3 颗基因星点贴螺旋上升（短距离，不冲天）
                 for (int i = 0; i < 3; i++)
                 {
                     var sp = Code.Combat.Fx.CombatFxCore.Spawn(
-                        Code.Combat.Fx.CombatFxArt.Sparks[UnityEngine.Random.Range(0, Code.Combat.Fx.CombatFxArt.Sparks.Length)],
+                        sparksArr[UnityEngine.Random.Range(0, sparksArr.Length)],
                         pos + new Vector2((UnityEngine.Random.value - 0.5f) * 0.30f, 0.12f),
                         0.03f, UnityEngine.Random.Range(0.5f, 0.8f), Code.Combat.Fx.FxLayer.Over, 12);
                     if (sp != null)
