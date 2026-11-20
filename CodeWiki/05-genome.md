@@ -159,7 +159,6 @@ locus     = "empty" 或 "geneId:exprLevel"（如 "gene_ess_fire_3:2"）
 | 年度突变 | `GeneMutationSystem`（按概率激活新基因/提升表达） |
 | 突破突变 | `GeneMutationSystem.MutateOnBreakthrough`（消耗能量） |
 | 基因图谱 | 节点解锁写 `ds_gene_unlocked` |
-| 登神/神创 | 10 阶+ 补神创基因（独立加成体系） |
 | 维度/事件 | 特定事件与维度奖励 |
 
 ### 6.2 修炼填点

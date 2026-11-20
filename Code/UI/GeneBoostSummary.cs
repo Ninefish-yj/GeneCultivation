@@ -5,12 +5,11 @@
 //  数值口径与 GeneEnergyAttributeApplier 完全一致（它把哪些加成写进
 //  stats，这里就把哪些展示出来），只读不写。
 //
-//  聚合五类来源：
+//  聚合四类来源：
 //    ① 基因个体效果（56基因 × 表达层级 → 攻击/护甲/速度/生命/能量上限）
 //    ② 基因能量加成（攻速/射程/速度/伤害/生命/护甲）
-//    ③ 神创基因（divine_* 13项）
-//    ④ 登神协调（ds_boost_* 8键，固定值）
-//    ⑤ 超能共鸣（ds_link_* 连锁百分比）
+//    ③ 登神协调（ds_boost_* 8键，固定值）
+//    ④ 超能共鸣（ds_link_* 连锁百分比）
 // ============================================================
 
 using System;
@@ -93,22 +92,7 @@ namespace Code.UI
             AddPct(lines, en ? "Energy: HP" : UILocalization.Get("boost_en_hp"), GeneEnergyCalculator.GetHealthBonus(actor));
             AddPct(lines, en ? "Energy: Armor" : UILocalization.Get("boost_en_armor"), GeneEnergyCalculator.GetArmorBonus(actor));
 
-            // ③ 神创基因（divine_*，13 项非零才展示）
-            AddPct(lines, en ? "Divine: DMG" : UILocalization.Get("boost_divine_dmg"), GeneEnergyCalculator.GetDivineDamageBonus(actor));
-            AddPct(lines, en ? "Divine: Armor" : UILocalization.Get("boost_divine_def"), GeneEnergyCalculator.GetDivineDefBonus(actor));
-            AddPct(lines, en ? "Divine: AtkSpd" : UILocalization.Get("boost_divine_spd"), GeneEnergyCalculator.GetDivineSpeedBonus(actor));
-            AddPct(lines, en ? "Divine: HP" : UILocalization.Get("boost_divine_hp"), GeneEnergyCalculator.GetDivineHpBonus(actor));
-            AddPct(lines, en ? "Divine: Energy Max" : UILocalization.Get("boost_divine_maxen"), GeneEnergyCalculator.GetDivineMaxEnBonus(actor));
-            AddPct(lines, en ? "Divine: Energy Regen" : UILocalization.Get("boost_divine_enrec"), GeneEnergyCalculator.GetDivineEnRecBonus(actor));
-            AddPct(lines, en ? "Divine: Cult" : UILocalization.Get("boost_divine_cult"), GeneEnergyCalculator.GetDivineCultBonus(actor));
-            AddPct(lines, en ? "Divine: Stability" : UILocalization.Get("boost_divine_stab"), GeneEnergyCalculator.GetDivineStabBonus(actor));
-            AddPct(lines, en ? "Divine: Cooldown" : UILocalization.Get("boost_divine_cd"), GeneEnergyCalculator.GetDivineCdBonus(actor));
-            AddPct(lines, en ? "Divine: DMG Red." : UILocalization.Get("boost_divine_dmgred"), GeneEnergyCalculator.GetDivineDmgRedBonus(actor));
-            AddPct(lines, en ? "Divine: Crit" : UILocalization.Get("boost_divine_crit"), GeneEnergyCalculator.GetDivineCritBonus(actor));
-            AddPct(lines, en ? "Divine: Lifesteal" : UILocalization.Get("boost_divine_lifesteal"), GeneEnergyCalculator.GetDivineLifestealBonus(actor));
-            AddPct(lines, en ? "Divine: Heal" : UILocalization.Get("boost_divine_heal"), GeneEnergyCalculator.GetDivineHealBonus(actor));
-
-            // ④ 登神协调（固定值直接加成）
+            // ③ 登神协调（固定值直接加成）
             var data = ActorDataAccessor.GetData(actor);
             if (data != null && data.custom_data_float != null)
             {
@@ -120,7 +104,7 @@ namespace Code.UI
                     }
                 }
 
-                // ⑤ 超能共鸣（连锁百分比）
+                // ④ 超能共鸣（连锁百分比）
                 float all = 0f;
                 data.custom_data_float.TryGetValue("ds_link_all", out all);
                 for (int i = 0; i < LinkKeys.Length; i++)

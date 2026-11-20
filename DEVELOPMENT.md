@@ -23,7 +23,7 @@ Code/
 ├── Data/           # 数据存取
 │   ├── CultivationData.cs         # ★ 基础读写/初始化（partial 主文件）
 │   ├── CultivationData.Realm.cs   # 境界/觉醒/掌控度/冷却
-│   ├── CultivationData.Gene.cs    # 基因图谱/表达/神创基因
+│   ├── CultivationData.Gene.cs    # 基因图谱/表达
 │   ├── CultivationData.Sect.cs    # 组织数据
 │   ├── CultivationData.Dimension.cs # 维度数据
 │   ├── CultivationData.Combat.cs  # 战斗位格

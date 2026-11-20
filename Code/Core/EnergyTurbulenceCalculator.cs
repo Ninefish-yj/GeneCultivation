@@ -164,16 +164,6 @@ namespace Code.Core
                 }
             } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleAnnualQi 异常: " + dsEx.Message); }
 
-            //  神创基因修炼效率加成：独立百分比乘（每年超能能量获取额外加成）
-            try
-            {
-                float divineCult = Code.Core.GeneEnergyCalculator.GetDivineCultBonus(actor);
-                if (divineCult > 0f) gain *= (1f + divineCult);
-                //  神创基因能量恢复加成：独立百分比乘（与修炼效率叠加）
-                float divineEnRec = Code.Core.GeneEnergyCalculator.GetDivineEnRecBonus(actor);
-                if (divineEnRec > 0f) gain *= (1f + divineEnRec);
-            } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleAnnualQi 异常: " + dsEx.Message); }
-
             //  基因个体效果·修炼效率与能量恢复（v0.16.0）：CultivationBonus/EnergyRegenBonus 基因×表达倍率聚合
             try
             {
@@ -233,9 +223,6 @@ namespace Code.Core
             if (tier < 12)
             {
                 float qiCap = RealmJudge.GetQiThreshold(tier) * 10f;
-                // 神创基因能量上限加成：独立百分比乘
-                float divineMaxEn = Code.Core.GeneEnergyCalculator.GetDivineMaxEnBonus(actor);
-                if (divineMaxEn > 0f) qiCap *= (1f + divineMaxEn);
                 newQi = Mathf.Min(newQi, qiCap);
             }
 
@@ -308,13 +295,6 @@ namespace Code.Core
             {
                 gain = 0f;
             }
-
-            //  神创基因失控减少：独立百分比降低失控增长（在压制链条之后、衰减之前）
-            try
-            {
-                float divineStab = Code.Core.GeneEnergyCalculator.GetDivineStabBonus(actor);
-                if (divineStab > 0f) gain *= Mathf.Max(0f, 1f - divineStab);
-            } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleAnnualTurbulence 异常: " + dsEx.Message); }
 
             //  基因个体效果·失控减少（v0.16.0）：CorruptionReduction 基因×表达倍率聚合（固定值，直接减失控增长）
             try

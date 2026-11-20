@@ -173,53 +173,29 @@ namespace Code.Core
             }
         }
 
-        /// <summary>获取神创基因伤害加成（读取用户自定义数值）</summary>
-        public static float GetDivineDamageBonus(Actor actor)
-        {
-            // 读用户在编辑界面保存的攻击加成数值，单位是%，比如填10就是+10%
-            return Code.Data.CultivationData.GetDivineFloat(actor, "divine_atk", 0f) / 100f;
-        }
-        // ========== 神创基因自定义加成读取 ==========
-        public static float GetDivineDefBonus(Actor actor) => Code.Data.CultivationData.GetDivineFloat(actor, "divine_def", 0f) / 100f;
-        public static float GetDivineSpeedBonus(Actor actor) => Code.Data.CultivationData.GetDivineFloat(actor, "divine_spd", 0f) / 100f;
-        public static float GetDivineHpBonus(Actor actor) => Code.Data.CultivationData.GetDivineFloat(actor, "divine_hp", 0f) / 100f;
-        public static float GetDivineMaxEnBonus(Actor actor) => Code.Data.CultivationData.GetDivineFloat(actor, "divine_maxen", 0f) / 100f;
-        public static float GetDivineEnRecBonus(Actor actor) => Code.Data.CultivationData.GetDivineFloat(actor, "divine_enrec", 0f) / 100f;
-        public static float GetDivineCultBonus(Actor actor) => Code.Data.CultivationData.GetDivineFloat(actor, "divine_cult", 0f) / 100f;
-        public static float GetDivineStabBonus(Actor actor) => Code.Data.CultivationData.GetDivineFloat(actor, "divine_stab", 0f) / 100f;
-        public static float GetDivineCdBonus(Actor actor) => Code.Data.CultivationData.GetDivineFloat(actor, "divine_cd", 0f) / 100f;
-        public static float GetDivineDmgRedBonus(Actor actor) => Code.Data.CultivationData.GetDivineFloat(actor, "divine_dmgred", 0f) / 100f;
-        public static float GetDivineCritBonus(Actor actor) => Code.Data.CultivationData.GetDivineFloat(actor, "divine_crit", 0f) / 100f;
-        public static float GetDivineLifestealBonus(Actor actor) => Code.Data.CultivationData.GetDivineFloat(actor, "divine_lifesteal", 0f) / 100f;
-        public static float GetDivineHealBonus(Actor actor) => Code.Data.CultivationData.GetDivineFloat(actor, "divine_heal", 0f) / 100f;
-
-
         /// <summary>获取伤害加成（基于基因能量）
-        /// 注意：神创基因伤害加成不混入此值（消费点 /30 会稀释），由战斗入口独立乘 GetDivineDamageBonus</summary>
+        /// 注意：神创基因伤害加成已移除，战斗入口不再有独立乘区</summary>
         public static float GetDamageBonus(Actor actor)
         {
             float gene = GetGeneEnergy(actor);
             return gene * DAMAGE_COEFF;
         }
 
-        /// <summary>获取生命加成（基于基因能量）
-        /// 注意：神创基因生命加成不混入此值（消费点 /50 会稀释），由治疗入口独立乘 GetDivineHpBonus</summary>
+        /// <summary>获取生命加成（基于基因能量）</summary>
         public static float GetHealthBonus(Actor actor)
         {
             float gene = GetGeneEnergy(actor);
             return gene * HEALTH_COEFF;
         }
 
-        /// <summary>获取防御加成（基于基因能量）
-        /// 注意：神创基因防御加成不混入此值（消费点 /100 会稀释），由战斗入口独立乘 GetDivineDefBonus</summary>
+        /// <summary>获取防御加成（基于基因能量）</summary>
         public static float GetArmorBonus(Actor actor)
         {
             float gene = GetGeneEnergy(actor);
             return gene * ARMOR_COEFF;
         }
 
-        /// <summary>获取攻速加成（基于基因能量）
-        /// 注意：神创基因攻速加成不混入此值（消费点 ×0.1 会稀释），由 AttributeApplier 独立乘 GetDivineSpeedBonus</summary>
+        /// <summary>获取攻速加成（基于基因能量）</summary>
         public static float GetAttackSpeedBonus(Actor actor)
         {
             float gene = GetGeneEnergy(actor);

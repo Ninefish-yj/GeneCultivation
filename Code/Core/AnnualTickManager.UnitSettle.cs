@@ -72,16 +72,6 @@ namespace Code.Core
                 }
             }
             catch (Exception) { }
-            // 神创基因旧存档适配：10阶以上单位自动解锁神创基因
-            try
-            {
-                int tier = CultivationData.GetRealmTier(actor);
-                if (tier >= 10 && !CultivationData.IsDivineGeneUnlocked(actor))
-                {
-                    CultivationData.UnlockDivineGene(actor);
-                }
-            }
-            catch { }
             
             //  年度统计钩子：修炼年数+1，更新历史失控峰值
             try { CultivationData.AddCultivationYear(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleSingleCultivator 异常: " + dsEx.Message); }

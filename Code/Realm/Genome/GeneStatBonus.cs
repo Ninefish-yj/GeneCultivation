@@ -56,7 +56,7 @@ namespace Code.Realm.Genome
             if (string.IsNullOrEmpty(pGeneId) || pOut == null) return;
 
             // 特殊基因不分级
-            if (pGeneId == "gene_super_source" || pGeneId == "gene_divine")
+            if (pGeneId == "gene_super_source")
             {
                 Add(pOut, "damage", 10f); Add(pOut, "health", 100f);
                 Add(pOut, "speed", 5f); Add(pOut, "armor", 6f);

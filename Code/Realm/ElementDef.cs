@@ -209,7 +209,7 @@ namespace Code
 		/// <summary>基因总数（35）</summary>
 		public static int Count => _elements.Length;
 
-		/// <summary>基因序数：本质 1..24，机制 25..36（本质末位 24 = 神创封印位）</summary>
+		/// <summary>基因序数：本质 1..23，机制 24..35</summary>
 		public static int GetNumber(ElementInfo elem)
 		{
 			if (elem == null) return 0;
@@ -274,8 +274,6 @@ namespace Code
 		{
 			return pGene != null && pGene.EffectValues != null && pGene.EffectValues.Length > 0;
 		}
-		/// <summary>神创基因 id（v0.26.0：不做旧兼容，仅保留常量供下游解锁判定引用）</summary>
-		public const string DivineGeneId = "gene_divine";
 		/// <summary>超能基因 id（原"超能本源"，SRC-α 本源；v0.26.17 起觉醒定相自动解锁）</summary>
 		public const string SuperSourceGeneId = "gene_super_source";
 	}

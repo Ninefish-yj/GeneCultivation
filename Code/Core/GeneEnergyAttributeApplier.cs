@@ -90,30 +90,6 @@ namespace Code.Core
                     if (newAttackSpeed > MAX_ATTACK_SPEED) newAttackSpeed = MAX_ATTACK_SPEED;
                     stats["attack_speed"] = newAttackSpeed;
                 }
-                // 神创基因攻速加成：独立百分比乘（不受×0.1稀释），仍受40上限约束
-                float divineSpd = GeneEnergyCalculator.GetDivineSpeedBonus(actor);
-                if (divineSpd > 0f)
-                {
-                    float newAttackSpeed = stats["attack_speed"] * (1f + divineSpd);
-                    if (newAttackSpeed > MAX_ATTACK_SPEED) newAttackSpeed = MAX_ATTACK_SPEED;
-                    stats["attack_speed"] = newAttackSpeed;
-                }
-
-                // 神创基因生命加成：独立百分比乘最大生命（写 stats["health"]，
-                // 原版 getMaxHealth() 直接返回 stats["health"]，无需再同步任何字段）
-                float divineHp = GeneEnergyCalculator.GetDivineHpBonus(actor);
-                if (divineHp > 0f)
-                {
-                    stats["health"] = stats["health"] * (1f + divineHp);
-                }
-
-                // 神创基因能量上限加成：独立百分比乘原版 mana（超能能量的容量标识）
-                float divineMaxEn = GeneEnergyCalculator.GetDivineMaxEnBonus(actor);
-                if (divineMaxEn > 0f)
-                {
-                    stats["mana"] = stats["mana"] * (1f + divineMaxEn);
-                }
-
                 // 射程加成：基因能量100=+5%，上限+30%
                 float rangeBonus = GeneEnergyCalculator.GetRangeBonus(actor);
                 if (rangeBonus > 0f)

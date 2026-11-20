@@ -227,7 +227,7 @@ flowchart TD
 
 - 凡人 → `TryAwakenSingleMortal`（补漏抽样）；
 - 超能者 → `SettleSingleCultivator`：
-  1. 高阶环境清理（飞行/溺水/燃烧）、10 阶以上补神创基因；
+  1. 高阶环境清理（飞行/溺水/燃烧）；
   2. `SettleAnnualQi`（能量）→ 基因能量缓存 → 基因连锁缓存；
   3. 真神在世的全局能量加成、12/13 阶地形创造、维度空间加成；
   4. `SettleEnlightenment`（深度觉醒）、`GeneStatBonus.ApplyAnnual`；

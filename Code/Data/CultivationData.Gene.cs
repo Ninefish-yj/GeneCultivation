@@ -1,6 +1,6 @@
 // ============================================================
 // 文件: CultivationData.Gene.cs
-// 职责: CultivationData 的 基因图谱、表达层级与神创基因 部分（v0.48.0 机械拆分）
+// 职责: CultivationData 的 基因图谱 与表达层级 部分（v0.48.0 机械拆分）
 // ============================================================
 
 using System;
@@ -271,7 +271,6 @@ namespace Code.Data
         /// <summary>检查基因是否已解锁</summary>
         public static bool IsElementUnlocked(Actor actor, string elementId)
         {
-			if (elementId == ElementDef.DivineGeneId) return true;
             return GetUnlockedElements(actor).Contains(elementId);
         }
 
@@ -446,50 +445,10 @@ namespace Code.Data
         }
 
         // ============================================================
-        //  神创基因系统（第57位，可自定义）
+        //  神创基因系统已移除（旧存档 ds_divine_* 字段保留但不再读取）
         // ============================================================
 
-        private const string K_DIVINE_GENE_UNLOCKED = "ds_divine_gene_unlocked";   // 神创基因是否已解锁
-
-        /// <summary>检查神创基因是否已解锁</summary>
-        public static bool IsDivineGeneUnlocked(Actor actor)
-        {
-                        var data = ActorDataAccessor.GetData(actor);
-            if (data == null || data.custom_data_bool == null) return false;
-            data.custom_data_bool.TryGetValue(K_DIVINE_GENE_UNLOCKED, out bool val);
-            return val;
-        }
-
-        /// <summary>解锁神创基因</summary>
-        public static void UnlockDivineGene(Actor actor)
-        {
-                        EnsureCustomDataInitialized(actor);
-            var data = ActorDataAccessor.GetData(actor);
-            if (data == null || data.custom_data_bool == null) return;
-            data.custom_data_bool[K_DIVINE_GENE_UNLOCKED] = true;
-            // 解锁时自动解锁基因节点
-            UnlockGene(actor, ElementDef.DivineGeneId);
-        }
-
-        // ========== 神创基因自定义数值存取（13个效果值，单位%） ==========
-        // 直接存到Actor的custom_data_float持久化（随存档保存，读档不丢）
-        private const string DIVINE_PREFIX = "ds_divine_";
-
-        // v0.47.14：前缀键缓存。
-        // GetDivineFloat/GetCooldown 在每次命中/每单位每年都会被调用（一次伤害要问 8~9 个神创加成），
-        // 原实现每次都拼 "ds_divine_" + key / "ds_cd_" + key → 每次命中近十个字符串分配。
-        private static readonly Dictionary<string, string> _divineKeyCache = new Dictionary<string, string>(StringComparer.Ordinal);
         private static readonly Dictionary<string, string> _cooldownKeyCache = new Dictionary<string, string>(StringComparer.Ordinal);
-
-        private static string DivineKey(string key)
-        {
-            string k;
-            if (_divineKeyCache.TryGetValue(key, out k)) return k;
-            k = DIVINE_PREFIX + key;
-            if (_divineKeyCache.Count >= 256) _divineKeyCache.Clear();
-            _divineKeyCache[key] = k;
-            return k;
-        }
 
         private static string CooldownKey(string key)
         {
@@ -499,15 +458,6 @@ namespace Code.Data
             if (_cooldownKeyCache.Count >= 512) _cooldownKeyCache.Clear();
             _cooldownKeyCache[key] = k;
             return k;
-        }
-
-        public static float GetDivineFloat(Actor actor, string key, float def = 0f)
-        {
-            return GetCustomFloat(actor, DivineKey(key), def);
-        }
-        public static void SetDivineFloat(Actor actor, string key, float value)
-        {
-            SetCustomFloat(actor, DivineKey(key), value);
         }
     }
 }

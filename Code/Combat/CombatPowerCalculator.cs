@@ -20,9 +20,9 @@ namespace Code.Combat
     public static partial class CombatPowerCalculator
     {
         /// <summary>
-        /// 计算单位战力（Actor 实例，纳入基因能量 GE 加成与神创基因加成）。
-        /// 输出 = (伤害 + GE伤害) × (1+神创伤害) × 攻速(含 GE攻速) × 总攻击次数
-        /// 有效生命 = (生命 + GE生命) × (1+神创生命) × 护甲乘区(含 GE护甲+神创防御) + 回血×时长×(1+神创治疗)
+        /// 计算单位战力（Actor 实例，纳入基因能量 GE 加成）。
+        /// 输出 = (伤害 + GE伤害) × 攻速(含 GE攻速) × 总攻击次数
+        /// 有效生命 = (生命 + GE生命) × 护甲乘区(含 GE护甲) + 回血×时长
         /// </summary>
         public static float Calculate(Actor actor)
         {
@@ -42,16 +42,10 @@ namespace Code.Combat
                 float geArmor = Code.Core.GeneEnergyCalculator.GetArmorBonus(actor);
                 float geSpeed = Code.Core.GeneEnergyCalculator.GetAttackSpeedBonus(actor);
 
-                // 神创基因加成（独立乘区，不混入 GE 稀释）
-                float divineDmg = Code.Core.GeneEnergyCalculator.GetDivineDamageBonus(actor);
-                float divineHp = Code.Core.GeneEnergyCalculator.GetDivineHpBonus(actor);
-                float divineDef = Code.Core.GeneEnergyCalculator.GetDivineDefBonus(actor);
-                float divineHeal = Code.Core.GeneEnergyCalculator.GetDivineHealBonus(actor);
-
-                float damage = (baseDamage + geDamage) * (1f + divineDmg);
-                float health = (baseHealth + geHealth) * (1f + divineHp);
-                float armor = baseArmor + geArmor + divineDef * 100f;
-                float healing = baseHealing * (1f + divineHeal);
+                float damage = baseDamage + geDamage;
+                float health = baseHealth + geHealth;
+                float armor = baseArmor + geArmor;
+                float healing = baseHealing;
                 float attackSpeed = baseAttackSpeed + geSpeed;
 
                 return CalculateCore(health, damage, attackSpeed, armor, healing);

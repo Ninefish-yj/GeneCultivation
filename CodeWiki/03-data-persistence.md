@@ -45,7 +45,7 @@ CultivationData.EnsureCustomDataInitialized(actor);
 | 元素 | `GetUnlockedElements/IsElementUnlocked/UnlockElement/ClearElements` | 元素集合 |
 | 组织 | `GetSectId/Rank/Contribution/Name/Ancestor...` | `ds_sect_*` |
 | 维度 | `IsInDimensionSpace/Set...`、`GetDimensionSpaceEnergy/Level/Size` | `ds_dim_*` |
-| 特殊 | `IsLifetimeBanned/SetLifetimeBan`、`IsDivineGeneUnlocked`、`GetMonolithDone`、`IsDomainActive` | 各标记键 |
+| 特殊 | `IsLifetimeBanned/SetLifetimeBan`、`GetMonolithDone`、`IsDomainActive` | 各标记键 |
 | 统计 | `GetCultivationYears/AddCultivationYear`、`GetBreakthroughCount`、`GetKillsTotal`、`GetDisastersSurvived` | 统计键 |
 | 兼容 | `SyncFromTraits/MigrateOldTraitIds/HasAnyModTrait` | 旧档 trait 同步 |
 | 重置 | `ClearRuntimeCaches` | 读档清缓存 |

@@ -188,9 +188,6 @@ namespace Code.Combat
                     if (elemSynergy > 0f) damage *= (1f + elemSynergy);
 //                     float buildingDamage = CultivationData.GetBuildingDamageBoost(from);
 //                     if (buildingDamage > 0f) damage *= (1f + buildingDamage);
-                    // 神创基因攻击加成：独立百分比乘（不受/30稀释）
-                    float divineAtk = GeneEnergyCalculator.GetDivineDamageBonus(from);
-                    if (divineAtk > 0f) damage *= (1f + divineAtk);
 
                     // 基因个体效果·暴击（v0.16.0）：CriticalChance 基因×表达倍率聚合为暴击率，命中翻倍伤害
                     try
@@ -233,12 +230,6 @@ namespace Code.Combat
                     if (geArmor > 0f) damage *= Mathf.Max(0.05f, 1f - geArmor / 100f);
                     float linkageArmor = GeneLinkageSystem.GetTotalDefenseBonus(__instance);
                     if (linkageArmor > 0f) damage *= Mathf.Max(0.1f, 1f - linkageArmor);
-                    // 神创基因防御加成：独立百分比减伤（不受/100稀释）
-                    float divineDef = GeneEnergyCalculator.GetDivineDefBonus(__instance);
-                    if (divineDef > 0f) damage *= Mathf.Max(0.05f, 1f - divineDef);
-                    // 神创基因伤害减免：独立乘
-                    float divineDmgRed = GeneEnergyCalculator.GetDivineDmgRedBonus(__instance);
-                    if (divineDmgRed > 0f) damage *= Mathf.Max(0.05f, 1f - divineDmgRed);
                     // 基因个体效果·伤害减免（v0.16.0）：DamageReduction 基因×表达倍率聚合减伤（上限50%）
                     try
                     {
@@ -249,30 +240,15 @@ namespace Code.Combat
 
                 }
 
-                // 神创基因暴击率：独立判定（默认0=不暴击）
+                // 基因个体效果·吸血（v0.16.0）：Lifesteal 基因×表达倍率聚合，对目标造成实际伤害后恢复生命
                 if (from != null && CultivationData.IsAscended(from))
                 {
-                    float divineCrit = GeneEnergyCalculator.GetDivineCritBonus(from);
-                    if (divineCrit > 0f && UnityEngine.Random.value < divineCrit)
-                    {
-                        damage *= 2f;
-                        critVisual = true;
-                        Code.Core.DSDebug.Verbose($"[GeneCultivation] {from.getName()} 神创暴击！伤害×2");
-                    }
-                }
-
-                // 神创基因吸血：对目标造成实际伤害后，攻击者恢复生命（按最终伤害比例）
-                if (from != null && CultivationData.IsAscended(from))
-                {
-                    float divineLifesteal = GeneEnergyCalculator.GetDivineLifestealBonus(from);
-                    // 基因个体效果·吸血（v0.16.0）：Lifesteal 基因×表达倍率聚合，与神创吸血叠加
                     float geneLifesteal = 0f;
                     try { geneLifesteal = Code.Realm.GeneExpressionSystem.GetIndividualEffectSum(from, Code.Realm.GeneEffectType.Lifesteal, 0.5f); }
                     catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 基因吸血聚合失败: " + dsEx.Message); }
-                    float lifesteal = divineLifesteal + geneLifesteal;
-                    if (lifesteal > 0f)
+                    if (geneLifesteal > 0f)
                     {
-                        float healAmount = damage * lifesteal;
+                        float healAmount = damage * geneLifesteal;
                         if (healAmount > 1f)
                         {
                             try
@@ -286,7 +262,7 @@ namespace Code.Combat
                                     fromData.health = (int)newHp;
                                 }
                             }
-                            catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 神创吸血异常: " + dsEx.Message); }
+                            catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 基因吸血异常: " + dsEx.Message); }
                         }
                     }
                 }

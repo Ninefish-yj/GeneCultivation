@@ -369,10 +369,8 @@ namespace Code.Core
                     // GE生命恢复加成（基于基因能量，上限+50%）
                     float geLifeRegenBonus = GeneEnergyCalculator.GetLifeRegenBonus(actor);
                     // 纪元生命恢复加成（直接读取纪元效果，如生命纪元+25%）
-                    // 神创基因治疗加成：独立百分比乘（影响持续生命恢复）
-				float divineHeal = GeneEnergyCalculator.GetDivineHealBonus(actor);
-                    // 总恢复速度 = 基础速度 × (1 + GE加成 + 纪元加成 + 神创治疗加成)
-                    float totalRegenRate = regenRate * (1f + geLifeRegenBonus + eraLifeRegenBonusHoisted + divineHeal);
+                    // 总恢复速度 = 基础速度 × (1 + GE加成 + 纪元加成)
+                    float totalRegenRate = regenRate * (1f + geLifeRegenBonus + eraLifeRegenBonusHoisted);
 
                     // 使用标准方法获取当前血量和最大血量
                     // 注意：当前血量存储在 actor.data.health（int类型），不是 actor.hp 字段
