@@ -36,6 +36,30 @@ namespace Code.Combat
         internal static readonly ConditionalWeakTable<Actor, AttackerContext> _lastAttacker =
             new ConditionalWeakTable<Actor, AttackerContext>();
 
+        private sealed class PowerSnapshot
+        {
+            public float Power;
+            public float Time;
+            public PowerSnapshot() { }
+        }
+
+        private static readonly ConditionalWeakTable<Actor, PowerSnapshot> _powerCache =
+            new ConditionalWeakTable<Actor, PowerSnapshot>();
+        private const float PowerCacheSeconds = 2f;
+
+        /// <summary>战力缓存：硬控判定可能每秒触发多次，2 秒内复用同一结果。</summary>
+        private static float GetPower(Actor actor)
+        {
+            PowerSnapshot snap = _powerCache.GetOrCreateValue(actor);
+            float now = Time.unscaledTime;
+            if (snap.Time <= 0f || now - snap.Time > PowerCacheSeconds)
+            {
+                snap.Power = CombatPowerCalculator.Calculate(actor);
+                snap.Time = now;
+            }
+            return snap.Power;
+        }
+
         /// <summary>记录最近攻击者（getHit / AOE 硬控前调用）</summary>
         public static void RecordAttacker(Actor victim, Actor attacker)
         {
@@ -84,8 +108,8 @@ namespace Code.Combat
             // 2 阶以上仍以境界为准，避免高阶修士被原版高属性单位反压。
             if (def <= 0 && atk <= 1)
             {
-                float attackPower = CombatPowerCalculator.Calculate(attacker);
-                float victimPower = CombatPowerCalculator.Calculate(victim);
+                float attackPower = GetPower(attacker);
+                float victimPower = GetPower(victim);
                 if (attackPower > 1f && victimPower > 1f)
                 {
                     if (victimPower >= attackPower * 3f) return true;

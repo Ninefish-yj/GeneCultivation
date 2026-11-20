@@ -73,7 +73,7 @@ namespace Code.Core
         }
 
         /// <summary>
-        /// 结根定身：复用原版 taking_roots 的不可移动/AI 冻结标签与贴图，
+        /// 木缚定身：复用原版 taking_roots 的不可移动/AI 冻结标签与贴图，
         /// 但不带 action_finish（原版扎根结束会营养繁殖，战斗控制不能触发）。
         /// </summary>
         private static StatusAsset MakeRooted()
