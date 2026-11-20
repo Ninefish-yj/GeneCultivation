@@ -69,7 +69,8 @@ namespace Code.Combat
 
         /// <summary>
         /// 境界差抵抗：高两阶免疫，高一阶 50% 免疫。
-        /// 供 getHit 链路和超能 AOE/单体状态共用，避免技能控制绕过境界系统。
+        /// 目标没有境界但属性极高时（原版巨兽/神兽/基因改造体），用战力比兜底，
+        /// 避免“无境界”被当成 0 阶而遭低阶单位无限定身。
         /// </summary>
         internal static bool ShouldResist(Actor attacker, Actor victim)
         {
@@ -78,6 +79,19 @@ namespace Code.Combat
             int def = CultivationData.GetRealmTier(victim);
             if (def >= atk + 2) return true;
             if (def >= atk + 1) return UnityEngine.Random.value < 0.5f;
+
+            // 无境界目标 vs 0/1 阶施法者：按战力补一层抵抗。
+            // 2 阶以上仍以境界为准，避免高阶修士被原版高属性单位反压。
+            if (def <= 0 && atk <= 1)
+            {
+                float attackPower = CombatPowerCalculator.Calculate(attacker);
+                float victimPower = CombatPowerCalculator.Calculate(victim);
+                if (attackPower > 1f && victimPower > 1f)
+                {
+                    if (victimPower >= attackPower * 3f) return true;
+                    if (victimPower >= attackPower * 1.8f) return UnityEngine.Random.value < 0.5f;
+                }
+            }
             return false;
         }
     }
