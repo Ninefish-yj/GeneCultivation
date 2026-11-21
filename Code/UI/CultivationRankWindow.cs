@@ -427,7 +427,8 @@ namespace Code.UI
                 if (metricW < 50f) metricW = 50f;   // 徽章最小 50px
             }
             GUI.color = selected ? DSUITheme.AccentGold : (top3 ? new Color(1f, 0.97f, 0.88f, 1f) : DSUITheme.BodyText);
-            GUI.Label(new Rect(textX, y1, textW, nameH), FitText(nameStyle, actor.getName(), textW), nameStyle);   // v0.47.41：超长名字截断
+            // v0.58.2：排行榜只显示纯本名（不带称号前缀与境界后缀）
+            GUI.Label(new Rect(textX, y1, textW, nameH), FitText(nameStyle, TitleSuffixManager.GetBaseName(actor), textW), nameStyle);   // v0.47.41：超长名字截断
             GUI.color = Color.white;
 
             // 第 1 名：名字右上方皇冠装饰（前三名专属头饰）
