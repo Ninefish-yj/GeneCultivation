@@ -141,25 +141,22 @@ namespace Code.UI
                     _selected.Substring(6, _selected.Length - 8) == n.Id.Substring(6));
                 bool hot = n.Gold || sel;
 
-                Color fill = n.Kind switch
-                {
-                    0 => Theme.PanelSoft,
-                    1 => Theme.PanelBg,
-                    2 => Theme.PanelSoft,
-                    _ => Theme.PanelSoft
-                };
-                Color border = hot ? Theme.AccentRed : Theme.Border;
+                Color fill = n.Kind == 3
+                    ? new Color(0.075f, 0.075f, 0.080f, 0.82f)
+                    : Theme.PanelSoft;
+                Color border = hot ? Theme.AccentRed : Theme.BorderDim;
 
                 DrawRect(new Rect(r.x - 1f, r.y - 1f, r.width + 2f, r.height + 2f), border);
                 DrawRect(r, fill);
-                if (n.Gold) DrawRect(new Rect(r.x, r.yMax - 2f, r.width, 2f), Theme.AccentRed);
+                if (n.Gold) DrawRect(new Rect(r.x, r.y + 3f, 2f, r.height - 6f), Theme.AccentRed);
+                if (sel) DrawBrushLine(new Rect(r.x + 6f, r.yMax - 2f, r.width - 12f, 3f), Theme.AccentRed);
 
                 if (n.Kind != 2 || _zoom >= 0.55f)
                 {
                     Color text = hot ? Theme.TitleText : (n.Kind == 3 ? Theme.FaintText : Theme.BodyText);
                     Color old = GUI.color;
                     GUI.color = text;
-                    GUI.Label(r, n.Text, _nodeStyle);
+                    GUI.Label(r, n.Text, n.Kind <= 1 ? _nodeLeadStyle : _nodeStyle);
                     GUI.color = old;
                 }
             }

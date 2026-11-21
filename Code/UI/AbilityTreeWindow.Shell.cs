@@ -21,60 +21,70 @@ namespace Code.UI
             try { tier = Code.Data.CultivationData.GetRealmTier(_actor); } catch { }
             int stage = AbilityCodexStages.StageOf(_actor);
 
-            // 圆形纹章：优先贴当前超能图元，缺失时退回首字符号
-            float emblem = 64f;
-            Rect er = new Rect(_headerRect.x, _headerRect.y + (_headerRect.height - emblem) * 0.5f, emblem, emblem);
-            DSUIRoundArt.DrawRound(er, Theme.PanelSoft, 16f);
-            DrawRect(new Rect(er.x - 1f, er.y - 1f, er.width + 2f, er.height + 2f), Theme.Border);
+            // 大字水印：当前超能首字，压在树图后方
+            string mark = cur != null && cur.Name.Length > 0 ? cur.Name.Substring(0, 1) : "道";
+            float wm = Mathf.Clamp(Screen.height * 0.34f, 170f, 280f);
+            Color oldColor = GUI.color;
+            GUI.color = Theme.InkWater;
+            GUI.Label(new Rect(_headerRect.x + 4f, Screen.height * 0.30f, wm, wm), mark, _watermarkStyle);
+            GUI.color = oldColor;
 
-            Sprite art = cur != null ? AbilityCodexArt.TryResolve(cur.Art) : null;
-            if (art != null)
-            {
-                Rect ir = new Rect(er.x + 8f, er.y + 8f, er.width - 16f, er.height - 16f);
-                DrawSprite(ir, art, new Color(1f, 1f, 1f, 0.92f));
-            }
-            else
-            {
-                string glyph = cur != null && cur.Name.Length > 0 ? cur.Name.Substring(0, 1) : "✦";
-                var glyphStyle = new GUIStyle(_titleStyle) { fontSize = 26, alignment = TextAnchor.MiddleCenter };
-                GUI.Label(er, glyph, glyphStyle);
-            }
-
-            float tx = er.xMax + 16f;
-            float tw = _headerRect.xMax - tx;
+            // 顶部小字：项目名 / 窗口名
+            GUI.Label(new Rect(_headerRect.x, _headerRect.y, _headerRect.width, 14f),
+                Bi("基因修炼 ／ 超能树", "GENE CULTIVATION  /  ABILITY TREE"), _kickerStyle);
 
             string title = cur != null ? AbilityCodexStages.NameOf(_actor) : Bi("超能体系", "Ability System");
+            float textW = _headerRect.width - 84f;
+            Rect tr = new Rect(_headerRect.x, _headerRect.y + 18f, textW, 42f);
+            GUI.Label(tr, title, _displayStyle);
+
+            // 标题下的红笔拖锋
+            float brushW = Mathf.Min(_displayStyle.CalcSize(new GUIContent(title)).x + 18f, textW * 0.9f);
+            DrawBrushLine(new Rect(_headerRect.x, tr.yMax - 3f, Mathf.Max(48f, brushW), 5f), Theme.AccentRed);
+
             string sub;
             if (cur != null)
             {
                 string tierName = "";
                 try { tierName = UILocalization.GetTierName(tier); } catch { }
-                sub = SeriesName((int)cur.Series) + (string.IsNullOrEmpty(tierName) ? "" : " · " + tierName);
+                sub = SeriesName((int)cur.Series) + (string.IsNullOrEmpty(tierName) ? "" : "　·　" + tierName);
             }
             else
             {
                 sub = Bi("尚未觉醒", "Not Awakened");
             }
 
-            Rect tr = new Rect(tx, _headerRect.y + 10f, tw, 30f);
-            GUI.color = Theme.TitleText;
-            GUI.Label(tr, title, _titleStyle);
-            GUI.color = Color.white;
-
-            Rect sr = new Rect(tx, tr.yMax + 4f, tw, 18f);
+            Rect sr = new Rect(_headerRect.x, tr.yMax + 8f, textW, 18f);
             GUI.color = Theme.DimText;
             GUI.Label(sr, sub, _smallStyle);
-            GUI.color = Color.white;
 
             int total = AbilityCodexDb.All != null ? AbilityCodexDb.All.Count : 0;
             int seriesCount = cur != null ? AbilityCodexDb.BySeries(cur.Series).Count : 0;
-            string stats = Bi("段", "Stage") + " " + stage + "/3  ·  "
-                + Bi("图鉴", "Codex") + " " + total + "  ·  "
+            string stats = Bi("段", "Stage") + " " + stage + " / 3　　"
+                + Bi("图鉴", "Codex") + " " + total + "　　"
                 + Bi("本系", "Series") + " " + seriesCount;
-            Rect ar = new Rect(tx, sr.yMax + 4f, tw, 18f);
-            GUI.color = Theme.FaintText;
-            GUI.Label(ar, stats, _smallStyle);
+            GUI.color = Theme.BodyText;
+            GUI.Label(new Rect(_headerRect.x, sr.yMax + 4f, textW, 18f), stats, _smallStyle);
             GUI.color = Color.white;
+
+            // 右上：方形墨印，贴当前超能图元
+            float emblem = 56f;
+            Rect er = new Rect(_headerRect.xMax - emblem, _headerRect.y + 6f, emblem, emblem);
+            DSUIRoundArt.DrawRound(er, Theme.PanelSoft, 4f);
+            DrawCornerMarks(new Rect(er.x - 3f, er.y - 3f, er.width + 6f, er.height + 6f), Theme.Border, 9f);
+
+            Sprite art = cur != null ? AbilityCodexArt.TryResolve(cur.Art) : null;
+            if (art != null)
+            {
+                Rect ir = new Rect(er.x + 7f, er.y + 7f, er.width - 14f, er.height - 14f);
+                DrawSprite(ir, art, new Color(1f, 1f, 1f, 0.92f));
+            }
+            else
+            {
+                string glyph = cur != null && cur.Name.Length > 0 ? cur.Name.Substring(0, 1) : "✦";
+                var glyphStyle = new GUIStyle(_titleStyle) { fontSize = 24, alignment = TextAnchor.MiddleCenter };
+                GUI.Label(er, glyph, glyphStyle);
+            }
         }
 
         #endregion
@@ -86,21 +96,27 @@ namespace Code.UI
             DrawRect(_navRect, Theme.NavBg);
             DrawRect(new Rect(_navRect.x, 0f, 1f, Screen.height), Theme.BorderDim);
 
-            GUILayout.BeginArea(_navRect);
+            float innerW = _navRect.width - 36f;
+            GUILayout.BeginArea(new Rect(_navRect.x + 18f, 22f, innerW, Screen.height - 44f));
             GUILayout.BeginVertical();
 
-            GUILayout.Space(14f);
-            GUILayout.Label(Bi("菜单", "MENU"), _navTitleStyle);
-            GUILayout.Space(10f);
+            GUILayout.Label(Bi("菜 单", "MENU"), _navMenuStyle);
+            GUILayout.Space(2f);
+            Rect headLine = GUILayoutUtility.GetRect(innerW, 4f);
+            DrawBrushLine(new Rect(headLine.x, headLine.y, 58f, 4f), Theme.AccentRed);
+            GUILayout.Space(16f);
 
             DrawNavButton(_pathMode, Bi("路径视图", "Path View"), SetPathMode);
             DrawNavButton(!_pathMode, Bi("全图视图", "Full Map"), SetFullMap);
             DrawNavButton(false, Bi("聚焦当前", "Focus Current"), FocusCurrent);
             DrawNavButton(false, Bi("重置视图", "Reset View"), ResetView);
 
-            GUILayout.Space(14f);
+            GUILayout.Space(22f);
             GUILayout.Label(Bi("十二系", "Series"), _navTitleStyle);
-            GUILayout.Space(6f);
+            GUILayout.Space(2f);
+            Rect seriesLine = GUILayoutUtility.GetRect(innerW, 3f);
+            DrawBrushLine(new Rect(seriesLine.x, seriesLine.y, 42f, 3f), Theme.LineGray);
+            GUILayout.Space(8f);
 
             AbilityCodexEntry cur = AbilityCodexIdentity.Get(_actor);
             _navScroll = GUILayout.BeginScrollView(_navScroll, false, true);
@@ -111,16 +127,20 @@ namespace Code.UI
                 bool current = cur != null && (int)cur.Series == si;
                 int count = AbilityCodexDb.BySeries((AbilitySeries)si).Count;
 
-                Rect row = GUILayoutUtility.GetRect(_navRect.width - 16f, 34f);
-                DrawRect(row, active ? Theme.PanelBg : Theme.PanelSoft);
-                if (active) DrawRect(new Rect(row.x, row.y, 3f, row.height), Theme.AccentRed);
-                if (current) DrawRect(new Rect(row.x + 10f, row.y + row.height * 0.5f - 3f, 6f, 6f), Theme.AccentRed);
+                Rect row = GUILayoutUtility.GetRect(innerW, 30f);
+                if (active)
+                {
+                    DrawRect(new Rect(row.x, row.y + 2f, 2f, row.height - 4f), Theme.AccentRed);
+                    DrawBrushLine(new Rect(row.x + 12f, row.yMax - 3f, row.width * 0.55f, 2f),
+                        new Color(Theme.AccentRed.r, Theme.AccentRed.g, Theme.AccentRed.b, 0.55f));
+                }
+                if (current) DrawRect(new Rect(row.x + 8f, row.y + row.height * 0.5f - 2.5f, 5f, 5f), Theme.AccentRed);
 
-                Rect lr = new Rect(row.x + (current ? 24f : 12f), row.y, row.width - 52f, row.height);
+                Rect lr = new Rect(row.x + (current ? 22f : 12f), row.y, row.width - 46f, row.height);
                 GUI.Label(lr, SeriesName(si), active ? _navItemActive : _navItemNormal);
 
-                Rect cr = new Rect(row.xMax - 46f, row.y, 40f, row.height);
-                GUI.color = Theme.FaintText;
+                Rect cr = new Rect(row.xMax - 34f, row.y, 34f, row.height);
+                GUI.color = active ? Theme.DimText : Theme.FaintText;
                 GUI.Label(cr, count.ToString(), _smallStyle);
                 GUI.color = Color.white;
 
@@ -134,7 +154,15 @@ namespace Code.UI
             GUILayout.EndScrollView();
 
             GUILayout.FlexibleSpace();
-            if (GUILayout.Button(Bi("关闭", "Close"), GUILayout.Height(34f))) Hide();
+            Rect closeRow = GUILayoutUtility.GetRect(innerW, 30f);
+            GUI.Label(new Rect(closeRow.x + 12f, closeRow.y, closeRow.width, closeRow.height),
+                Bi("关闭", "Close"), _navItemNormal);
+            if (Event.current.type == EventType.MouseDown && Event.current.button == 0
+                && closeRow.Contains(Event.current.mousePosition))
+            {
+                Hide();
+                Event.current.Use();
+            }
             GUILayout.Space(10f);
 
             GUILayout.EndVertical();
@@ -143,9 +171,13 @@ namespace Code.UI
 
         private void DrawNavButton(bool pActive, string pLabel, Action pOnClick)
         {
-            Rect row = GUILayoutUtility.GetRect(_navRect.width - 16f, 36f);
-            if (pActive) DrawRect(row, Theme.PanelBg);
-            if (pActive) DrawRect(new Rect(row.x, row.yMax - 2f, row.width, 2f), Theme.AccentRed);
+            Rect row = GUILayoutUtility.GetRect(_navRect.width - 36f, 32f);
+            if (pActive)
+            {
+                DrawRect(new Rect(row.x, row.y + 4f, 2f, row.height - 8f), Theme.AccentRed);
+                DrawBrushLine(new Rect(row.x + 12f, row.yMax - 4f, row.width * 0.5f, 2f),
+                    new Color(Theme.AccentRed.r, Theme.AccentRed.g, Theme.AccentRed.b, 0.5f));
+            }
 
             GUI.Label(new Rect(row.x + 12f, row.y, row.width - 24f, row.height), pLabel,
                 pActive ? _navItemActive : _navItemNormal);
@@ -215,10 +247,22 @@ namespace Code.UI
         private void DrawCard()
         {
             DrawRect(_cardRect, Theme.PanelBg);
-            DrawRect(new Rect(_cardRect.x, _cardRect.y, _cardRect.width, 2f), Theme.AccentRed);
-            DrawRect(new Rect(_cardRect.x - 1f, _cardRect.y - 1f, _cardRect.width + 2f, _cardRect.height + 2f), Theme.BorderDim);
+            DrawRect(new Rect(_cardRect.x, _cardRect.y, 2f, _cardRect.height), Theme.AccentRed);
+            DrawCornerMarks(new Rect(_cardRect.x - 4f, _cardRect.y - 4f, _cardRect.width + 8f, _cardRect.height + 8f),
+                Theme.Border, 14f);
 
-            GUILayout.BeginArea(new Rect(_cardRect.x + 12f, _cardRect.y + 10f, _cardRect.width - 24f, _cardRect.height - 20f));
+            // 条目编号水印，呼应参考图的巨大编号
+            if (_selected.StartsWith("entry:"))
+            {
+                AbilityCodexEntry e = AbilityCodexDb.Get(_selected.Substring(6));
+                if (e != null)
+                {
+                    GUI.Label(new Rect(_cardRect.xMax - 108f, _cardRect.y + 6f, 92f, 28f),
+                        "#" + NumberOf(e), _indexStyle);
+                }
+            }
+
+            GUILayout.BeginArea(new Rect(_cardRect.x + 18f, _cardRect.y + 14f, _cardRect.width - 36f, _cardRect.height - 28f));
             _cardScroll = GUILayout.BeginScrollView(_cardScroll, false, true);
             DrawCardContent();
             GUILayout.EndScrollView();
