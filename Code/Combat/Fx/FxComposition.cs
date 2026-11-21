@@ -26,6 +26,17 @@ namespace Code.Combat.Fx
                 bool heavy = pDamage >= 800f;
 
                 // ground: short crack removed with legacy glyphs
+                // v0.57.0：贴地冲击环补位——旧裂纹图元删除后这一层一直空着，
+                // 命中就"浮在空中"；压扁的环把冲击按回地面，成本只有一个粒子
+                try
+                {
+                    var gnd = FxEase.SpawnEased(CombatFxArt.Rings[heavy ? 2 : 1], pPos,
+                        0.30f * s, 0.34f, FxLayer.Ground, 8,
+                        new Color(pColor.r, pColor.g, pColor.b, 0.34f),
+                        0.12f * s, (heavy ? 1.5f : 1.0f) * s, 0.22f);
+                    if (gnd != null) gnd.YRatio = 0.38f;
+                }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
                 // core: one focal shape (never two competing cores)
                 try

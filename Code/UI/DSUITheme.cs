@@ -77,7 +77,11 @@ namespace Code.UI
             get
             {
                 if (_windowBgTexture == null)
-                    _windowBgTexture = MakeSolidTexture(WindowBg); // 实心（与基因图谱一致）
+                    // v0.57.0：纯色 → 竖向微渐变（上亮下暗）+ 顶部 1px 高光，
+                    // 大面积平涂会显得像"贴纸"，一点点明暗差就能把窗口从背景里"立"起来
+                    _windowBgTexture = MakeGradientTexture(
+                        Color.Lerp(WindowBg, PanelBg, 0.55f),
+                        new Color(WindowBg.r * 0.86f, WindowBg.g * 0.86f, WindowBg.b * 0.90f, 1f));
                 return _windowBgTexture;
             }
         }
@@ -88,7 +92,11 @@ namespace Code.UI
             get
             {
                 if (_titleBarBgTexture == null)
-                    _titleBarBgTexture = MakeSolidTexture(new Color(0.16f, 0.17f, 0.21f, 1f)); // 标题栏（基因图谱同款）
+                    // v0.57.0：标题栏改为上亮下暗的竖向渐变，并在底边压一条暗线，
+                    // 与内容区拉开层次（原来与窗口同色，标题栏"浮"不起来）
+                    _titleBarBgTexture = MakeGradientTexture(
+                        new Color(0.20f, 0.21f, 0.26f, 1f),
+                        new Color(0.13f, 0.14f, 0.17f, 1f));
                 return _titleBarBgTexture;
             }
         }
@@ -98,7 +106,10 @@ namespace Code.UI
             get
             {
                 if (_cardBgTexture == null)
-                    _cardBgTexture = MakeSolidTexture(CardBg);
+                    // v0.57.0：卡片同样给一道极浅的竖向渐变，避免一整块死色
+                    _cardBgTexture = MakeGradientTexture(
+                        new Color(CardBg.r * 1.08f, CardBg.g * 1.08f, CardBg.b * 1.08f, CardBg.a),
+                        new Color(CardBg.r * 0.94f, CardBg.g * 0.94f, CardBg.b * 0.96f, CardBg.a));
                 return _cardBgTexture;
             }
         }

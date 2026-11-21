@@ -64,6 +64,16 @@ namespace Code.UI
 			}
 			GUI.DrawTexture(_windowRect, DSUITheme.WindowBgTexture);
 			GUI.DrawTexture(titleRect, DSUITheme.TitleBarBgTexture);
+			// v0.57.0：标题栏底边压一条极淡金线，窗口四边补 1px 内描边——
+			// 原先窗口与标题栏都是纯色相接，边界糊在一起；一根线就能把层次分开，且不抢内容
+			GUI.color = new Color(DSUITheme.AccentGold.r, DSUITheme.AccentGold.g, DSUITheme.AccentGold.b, 0.26f);
+			GUI.DrawTexture(new Rect(titleRect.x, titleRect.yMax - 1f, titleRect.width, 1f), Texture2D.whiteTexture);
+			GUI.color = new Color(0f, 0f, 0f, 0.50f);
+			GUI.DrawTexture(new Rect(_windowRect.x, _windowRect.yMax - 1f, _windowRect.width, 1f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(_windowRect.xMax - 1f, _windowRect.y, 1f, _windowRect.height), Texture2D.whiteTexture);
+			GUI.color = DSUITheme.BorderDark;
+			GUI.DrawTexture(new Rect(_windowRect.x, _windowRect.y, 1f, _windowRect.height), Texture2D.whiteTexture);
+			GUI.color = Color.white;
 			GUI.color = DSUITheme.TitleText;
 			Code.UI.DSUIText.Draw(new Rect(titleRect.x + 12f, titleRect.y + 7f, titleRect.width - 60f, titleTextH), UILocalization.Get("panel_title"), titleStyle);
 			GUI.color = Color.white;
@@ -254,18 +264,27 @@ namespace Code.UI
 			bool isActive = (_currentTab == tabId);
 			Rect tabRect = GUILayoutUtility.GetRect(tabW, tabHeight);
 
-			// 背景：实心色块（分段卡）
-			Color tabBg = isActive ? new Color(0.31f, 0.29f, 0.23f, 1f) : new Color(0.15f, 0.16f, 0.20f, 1f);
+			// 背景：实心色块（分段卡）；v0.57.0 补悬停提亮，鼠标扫过时能看出"可点"
+			bool hovered = !isActive && Event.current != null && tabRect.Contains(Event.current.mousePosition);
+			Color tabBg = isActive
+				? new Color(0.31f, 0.29f, 0.23f, 1f)
+				: (hovered ? new Color(0.21f, 0.22f, 0.27f, 1f) : new Color(0.15f, 0.16f, 0.20f, 1f));
 			GUI.color = tabBg;
 			GUI.DrawTexture(tabRect, Texture2D.whiteTexture);
 			GUI.color = Color.white;
 
-			// 选中：金色描边（顶部+底部细线）
+			// 未选中：底边压 1px 暗线，页签之间不会糊成一条；选中：金色上下边线
 			if (isActive)
 			{
 				GUI.color = DSUITheme.AccentGold;
 				GUI.DrawTexture(new Rect(tabRect.x, tabRect.y, tabRect.width, 2f), Texture2D.whiteTexture);
 				GUI.DrawTexture(new Rect(tabRect.x, tabRect.yMax - 2f, tabRect.width, 2f), Texture2D.whiteTexture);
+				GUI.color = Color.white;
+			}
+			else
+			{
+				GUI.color = new Color(0f, 0f, 0f, 0.35f);
+				GUI.DrawTexture(new Rect(tabRect.x, tabRect.yMax - 1f, tabRect.width, 1f), Texture2D.whiteTexture);
 				GUI.color = Color.white;
 			}
 

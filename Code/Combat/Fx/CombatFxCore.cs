@@ -79,13 +79,23 @@ namespace Code.Combat.Fx
 
         public void Kill() { Life = 0f; }
 
-        private Color[] _g1, _g2, _g3, _g4, _g5;
+        // v0.57.0：单色也走三停靠点，_g1 不再需要（保留注释说明去向，避免有人以为漏了）
+        private Color[] _g2, _g3, _g4, _g5;
 
         public CombatFxParticle Color(params Color[] stops) { Grad = stops; return this; }
         public CombatFxParticle Color(Color a)
         {
-            Color[] g = _g1 ??= new Color[1];
-            g[0] = a;
+            // v0.57.0：单色不再"整段一个颜色"。自动展开三停靠点：
+            //   白热核心 → 本色 → 余烬（只看 RGB，保留 alpha 不变）
+            // 这是同一份图元从"贴纸"变成"有燃烧过程"最便宜的一步：
+            // 原来整段寿命恒色，粒子看起来像一块染色塑料。
+            Color[] g = _g3 ??= new Color[3];
+            g[0] = new Color(
+                Mathf.Lerp(a.r, 1f, 0.30f),
+                Mathf.Lerp(a.g, 1f, 0.30f),
+                Mathf.Lerp(a.b, 1f, 0.30f), a.a);
+            g[1] = a;
+            g[2] = new Color(a.r * 0.55f, a.g * 0.50f, a.b * 0.46f, a.a);
             Grad = g;
             return this;
         }
