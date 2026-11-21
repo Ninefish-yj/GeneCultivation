@@ -239,6 +239,36 @@
       "Callback": "GeneCultivationConfig:GodhoodFaithThresholdCallBack"
     },
     {
+      "Id": "EnableApostasy",
+      "Type": "SWITCH",
+      "BoolVal": true,
+      "Callback": "GeneCultivationConfig:EnableApostasyCallBack"
+    },
+    {
+      "Id": "ApostasyFaithPenaltyRatio",
+      "Type": "SLIDER",
+      "FloatVal": 0.5,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 3.0,
+      "Callback": "GeneCultivationConfig:ApostasyFaithPenaltyRatioCallBack"
+    },
+    {
+      "Id": "ApostasyPietySpread",
+      "Type": "SLIDER",
+      "FloatVal": 15.0,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 50.0,
+      "Callback": "GeneCultivationConfig:ApostasyPietySpreadCallBack"
+    },
+    {
+      "Id": "DivineFlawYears",
+      "Type": "SLIDER",
+      "FloatVal": 10.0,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 50.0,
+      "Callback": "GeneCultivationConfig:DivineFlawYearsCallBack"
+    },
+    {
       "Id": "MortalAwakenChance",
       "Type": "SLIDER",
       "FloatVal": 0.01,

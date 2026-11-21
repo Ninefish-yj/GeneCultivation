@@ -3252,5 +3252,18 @@
   "religion_trait_ds_divine_recall_rite": "Ritus der göttlichen Rückkehr",
   "religion_trait_ds_divine_recall_rite_info": "Halte einen Ritus ab, um den Gott dieser Religion aus dem Rückkehrpool zu rufen.",
   "status_title_ds_rooted": "Holzbindung",
-  "status_description_ds_rooted": "Ranken und Wurzeln fesseln die Gliedmaßen des Ziels und verhindern Bewegung."
+  "status_description_ds_rooted": "Ranken und Wurzeln fesseln die Gliedmaßen des Ziels und verhindern Bewegung.",
+  "EnableApostasy": "Abfall aktivieren",
+  "EnableApostasy_desc": "Ein Heiliger, dessen Gott versagt hat (Gott tot oder Gott tötete eigenen Gläubigen), fällt ab statt zu martyrern; aus = jeder Heiligentod gilt als Martyrium",
+  "EnableApostasy Description": "Ein Heiliger, dessen Gott versagt hat (Gott tot oder Gott tötete eigenen Gläubigen), fällt ab statt zu martyrern; aus = jeder Heiligentod gilt als Martyrium",
+  "ApostasyFaithPenaltyRatio": "Glaubensabzug bei Abfall",
+  "ApostasyFaithPenaltyRatio_desc": "Abgezogener Glaube = voller Martyrwert × dieses Verhältnis (Standard 0,5 = halbes Martyrium)",
+  "ApostasyFaithPenaltyRatio Description": "Abgezogener Glaube = voller Martyrwert × dieses Verhältnis (Standard 0,5 = halbes Martyrium)",
+  "ApostasyPietySpread": "Abfall-Frömmigkeitsausbreitung",
+  "ApostasyPietySpread_desc": "Frömmigkeitspunkte, die andere Gläubige derselben Religion verlieren, wenn ein Heiliger abfällt (0 = keine Ausbreitung)",
+  "ApostasyPietySpread Description": "Frömmigkeitspunkte, die andere Gläubige derselben Religion verlieren, wenn ein Heiliger abfällt (0 = keine Ausbreitung)",
+  "DivineFlawYears": "Jahre göttlicher Makel",
+  "DivineFlawYears_desc": "Jahre, die der Makel des Gottes nach einem Abfall anhält; jährliches Frömmigkeitswachstum -1 (0 = aus)",
+  "DivineFlawYears Description": "Jahre, die der Makel des Gottes nach einem Abfall anhält; jährliches Frömmigkeitswachstum -1 (0 = aus)",
+  "unit_apostate": "Abfällige {0}"
 }

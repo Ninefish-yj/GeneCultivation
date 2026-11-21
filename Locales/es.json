@@ -3252,5 +3252,18 @@
   "religion_trait_ds_divine_recall_rite": "Rito del regreso divino",
   "religion_trait_ds_divine_recall_rite_info": "Celebra un rito para llamar al dios de esta religión desde el pool de retorno.",
   "status_title_ds_rooted": "Atadura de madera",
-  "status_description_ds_rooted": "Lianas y raíces atan las extremidades del objetivo e impiden el movimiento."
+  "status_description_ds_rooted": "Lianas y raíces atan las extremidades del objetivo e impiden el movimiento.",
+  "EnableApostasy": "Activar apostasía",
+  "EnableApostasy_desc": "Un santo cuyo dios ha fallado (dios muerto, o dios mató a su propio creyente) deserta en lugar de ser mártir; desactivado = toda muerte de santo cuenta como martirio",
+  "EnableApostasy Description": "Un santo cuyo dios ha fallado (dios muerto, o dios mató a su propio creyente) deserta en lugar de ser mártir; desactivado = toda muerte de santo cuenta como martirio",
+  "ApostasyFaithPenaltyRatio": "Proporción de fe perdida por apostasía",
+  "ApostasyFaithPenaltyRatio_desc": "Fe restada al apostatar = valor total del martirio × esta proporción (0,5 por defecto = medio martirio)",
+  "ApostasyFaithPenaltyRatio Description": "Fe restada al apostatar = valor total del martirio × esta proporción (0,5 por defecto = medio martirio)",
+  "ApostasyPietySpread": "Propagación de piedad por apostasía",
+  "ApostasyPietySpread_desc": "Puntos de piedad que pierden otros creyentes de la misma religión cuando un santo deserta (0 = sin propagación)",
+  "ApostasyPietySpread Description": "Puntos de piedad que pierden otros creyentes de la misma religión cuando un santo deserta (0 = sin propagación)",
+  "DivineFlawYears": "Años de imperfección divina",
+  "DivineFlawYears_desc": "Años que dura la imperfección del dios tras una apostasía; durante ellos el crecimiento anual de piedad es -1 (0 = desactivado)",
+  "DivineFlawYears Description": "Años que dura la imperfección del dios tras una apostasía; durante ellos el crecimiento anual de piedad es -1 (0 = desactivado)",
+  "unit_apostate": "Apóstatas {0}"
 }

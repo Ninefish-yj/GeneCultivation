@@ -104,6 +104,18 @@ namespace Code.Core
         /// <summary>突破真神（12 阶）所需信仰值；0 = 不设门槛</summary>
         public static float GodhoodFaithThreshold = 200f;
 
+        // === 堕圣（v0.56.5：路西法式背叛）===
+        // 圣徒死亡时若神已失格（神死，或神亲手杀了自己信徒），不再是殉道而是堕圣：
+        // 期望越高、摔得越重——最虔诚者才最有资格失望。
+        /// <summary>是否启用堕圣事件（关掉则圣徒死亡一律按殉道结算）</summary>
+        public static bool EnableApostasy = true;
+        /// <summary>堕圣倒扣比例：信仰 -= 殉道全额 × 该比例（默认 0.5 = 倒扣半个殉道份额）</summary>
+        public static float ApostasyFaithPenaltyRatio = 0.5f;
+        /// <summary>堕圣连带：同教区信徒虔诚度集体下降的点数（0 = 不扩散）</summary>
+        public static float ApostasyPietySpread = 15f;
+        /// <summary>神性瑕疵持续年数：期间全教虔诚度年增长 -1（0 = 不施加）</summary>
+        public static float DivineFlawYears = 10f;
+
         /// <summary>v0.26.82：我们打出的岩浆多少年后自然冷却回陆地（0 = 不冷却）</summary>
         public static float LavaCoolYears = 2f;
 
@@ -359,6 +371,26 @@ namespace Code.Core
         public static void GodhoodFaithThresholdCallBack(float newValue)
         {
             GodhoodFaithThreshold = Mathf.Max(0f, newValue);
+        }
+
+        public static void EnableApostasyCallBack(bool newValue)
+        {
+            EnableApostasy = newValue;
+        }
+
+        public static void ApostasyFaithPenaltyRatioCallBack(float newValue)
+        {
+            ApostasyFaithPenaltyRatio = Mathf.Clamp(newValue, 0f, 3f);
+        }
+
+        public static void ApostasyPietySpreadCallBack(float newValue)
+        {
+            ApostasyPietySpread = Mathf.Clamp(newValue, 0f, 50f);
+        }
+
+        public static void DivineFlawYearsCallBack(float newValue)
+        {
+            DivineFlawYears = Mathf.Max(0f, newValue);
         }
 
         /// <summary>岩浆冷却年限回调（v0.26.82）</summary>

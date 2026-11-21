@@ -125,9 +125,9 @@ namespace Code.Events
                 actor => Code.Realm.HighTierFlight.Unregister(actor));
             LifecycleRegistry.RegisterActorDeath("title.invalidate_display_name",
                 actor => Code.Realm.TitleSuffixManager.InvalidateDisplayName(actor));
-            // 殉道结算：狂信徒死亡 → 一次性把信仰给其宗教的神（须在数据失效前结算）
-            LifecycleRegistry.RegisterActorDeath("faith.martyr",
-                actor => Code.Realm.VanillaIntegration.MartyrOnDeath(actor));
+            // 圣徒死亡结算：殉道（神在）或堕圣（神失格），须在数据失效前结算
+            LifecycleRegistry.RegisterActorDeath("faith.death_settlement",
+                actor => Code.Realm.VanillaIntegration.DeathSettlement(actor));
             LifecycleRegistry.RegisterActorDeath("fx.death_burst",
                 actor => Code.Combat.Fx.CombatFxDirector.DeathBurst(actor));
         }

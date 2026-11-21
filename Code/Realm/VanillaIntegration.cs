@@ -103,6 +103,10 @@ namespace Code.Realm
                     if (actor.religion == null) continue; // 没创教不收集
 
                     BelieverCounts c = CountBelievers(actor);
+
+                    // 神性瑕疵在本次结算用过之后再递减：默认 10 年正好影响 10 次年度结算
+                    int flaw = CultivationData.GetDivineFlaw(actor);
+                    if (flaw > 0) CultivationData.SetDivineFlaw(actor, flaw - 1);
                     if (c.Total <= 0) continue;
 
                     float gain = c.False * GeneCultivationConfig.FaithPerFalseBeliever
@@ -148,6 +152,19 @@ namespace Code.Realm
         }
 
         /// <summary>
+        /// 只按虔诚度分档（不涉及神，故神已死时同样可判定）。
+        /// </summary>
+        public static BelieverTier TierOfPiety(float piety)
+        {
+            if (piety >= 95f) return BelieverTier.Saint;    // 圣徒
+            if (piety >= 80f) return BelieverTier.Zealot;   // 狂信徒
+            if (piety >= 60f) return BelieverTier.Devout;   // 虔信徒
+            if (piety >= 40f) return BelieverTier.True;     // 真信徒
+            if (piety >= 20f) return BelieverTier.Lay;      // 泛信徒
+            return BelieverTier.False;                      // 伪信徒
+        }
+
+        /// <summary>
         /// 按个人虔诚度判定档位（不含神自己）。
         /// 不读境界：修为高低不等于信得深浅，9 阶强者照样可能是伪信徒。
         /// </summary>
@@ -155,14 +172,7 @@ namespace Code.Realm
         {
             if (pUnit == null || pGod == null) return BelieverTier.None;
             if (pUnit == pGod) return BelieverTier.None;
-
-            float piety = CultivationData.GetPiety(pUnit);
-            if (piety >= 95f) return BelieverTier.Saint;    // 圣徒
-            if (piety >= 80f) return BelieverTier.Zealot;   // 狂信徒
-            if (piety >= 60f) return BelieverTier.Devout;   // 虔信徒
-            if (piety >= 40f) return BelieverTier.True;     // 真信徒
-            if (piety >= 20f) return BelieverTier.Lay;      // 泛信徒
-            return BelieverTier.False;                      // 伪信徒
+            return TierOfPiety(CultivationData.GetPiety(pUnit));
         }
 
         /// <summary>
@@ -192,6 +202,8 @@ namespace Code.Realm
                 if (settled) delta += 1f;
                 if (awakened) delta += 2f;
                 if (!sameSpecies && !awakened) delta -= 2f;
+                // 神性瑕疵期间（堕圣之后），全教虔诚度年增长 -1：神格蒙尘，人心浮动
+                if (CultivationData.GetDivineFlaw(pGod) > 0) delta -= 1f;
 
                 delta *= GeneCultivationConfig.PietyGrowthMultiplier;
                 float next = cur + delta;
@@ -237,16 +249,16 @@ namespace Code.Realm
             return counts;
         }
 
-        // === 殉道结算：圣徒死亡 → 一次性转化为信仰 ===
-        // 与年度结算分离：殉道不是档位、不占人头、不年年产出，只在死亡那一刻兑现，
-        // 兑现额 = 圣徒年产 × MartyrFaithMultiplier（默认 10 年份额 = 200）。
-        public static void MartyrOnDeath(Actor pDead)
+        // === 圣徒死亡结算：殉道 or 堕圣（v0.56.5）===
+        // 殉道 = 神还在，信徒的死是献祭，一次性兑现信仰。
+        // 堕圣 = 神已失格（神死 / 神亲手杀了自己信徒），最虔诚者的死变成背叛：
+        //        信仰倒扣、叛道 +1、同教区虔诚度集体下滑、神格蒙尘若干年。
+        //        路西法的前提是"期望落空"——所以触发只认神的行为，不猜信徒内心。
+        public static void DeathSettlement(Actor pDead)
         {
             try
             {
                 if (pDead == null) return;
-                if (GeneCultivationConfig.MartyrFaithMultiplier <= 0f) return;
-
                 var religion = pDead.religion;
                 if (religion == null) return;
 
@@ -254,12 +266,68 @@ namespace Code.Realm
                 if (creatorId <= 0) return;
 
                 Actor god = ActorLookup.ById(creatorId);
-                if (god == null || god == pDead || !god.isAlive()) return;
+                if (god == pDead) return;
 
-                int godTier = CultivationData.GetRealmTier(god);
-                if (godTier != 11 && godTier != 12) return; // 只有登神/真神收殉道
+                bool godAlive = god != null && god.isAlive();
+                bool godHasDivinity = false;
+                if (godAlive)
+                {
+                    int godTier = CultivationData.GetRealmTier(god);
+                    godHasDivinity = godTier == 11 || godTier == 12;
+                    if (!godHasDivinity)
+                    {
+                        // 神格跌落：如今不是登神/真神，但有信仰或殉道积累 → 曾经是神，如今失格
+                        bool onceDivine = CultivationData.GetFaith(god) > 0f || CultivationData.GetMartyrs(god) > 0;
+                        if (!onceDivine) return; // 从没登过神，不参与结算
+                    }
+                }
 
-                if (ClassifyBeliever(pDead, god) != BelieverTier.Saint) return;
+                // 只有圣徒够格：最虔诚的人，才最有资格失望
+                if (TierOfPiety(CultivationData.GetPiety(pDead)) != BelieverTier.Saint) return;
+
+                bool godFailed = !godAlive || !godHasDivinity || TryGetKiller(pDead) == god;
+                if (godFailed)
+                {
+                    if (!GeneCultivationConfig.EnableApostasy) return;
+
+                    // 倒扣信仰：以殉道全额为基准，默认倒扣半个殉道份额
+                    float full = GeneCultivationConfig.FaithPerSaintBeliever * GeneCultivationConfig.MartyrFaithMultiplier;
+                    float penalty = full * GeneCultivationConfig.ApostasyFaithPenaltyRatio;
+
+                    if (godAlive)
+                    {
+                        if (penalty > 0f) CultivationData.AddFaith(god, -penalty);
+                        CultivationData.AddApostates(god, 1);
+                        // 瑕疵只在仍具神格时挂：年度结算只跑 11/12 阶，低阶神挂着会永不消退
+                        int flawYears = (int)GeneCultivationConfig.DivineFlawYears;
+                        if (flawYears > 0 && godHasDivinity) CultivationData.SetDivineFlaw(god, flawYears);
+                    }
+                    else
+                    {
+                        // 神已陨落：没有收益方，叛道只记在死者身上留痕
+                        CultivationData.AddApostates(pDead, 1);
+                    }
+
+                    // 教区连带：一个圣徒背教，一整个教区跟着松动
+                    float spread = GeneCultivationConfig.ApostasyPietySpread;
+                    if (spread > 0f)
+                    {
+                        foreach (Actor unit in religion.getUnits())
+                        {
+                            if (unit == null || unit == pDead || !unit.isAlive()) continue;
+                            float piety = CultivationData.GetPiety(unit);
+                            if (piety <= 0f) continue;
+                            CultivationData.SetPiety(unit, piety - spread);
+                        }
+                    }
+
+                    string godName = god != null ? god.getName() : "已陨之神";
+                    DSDebug.Verbose($"[VanillaIntegration] 堕圣：{pDead.getName()} 背弃「{godName}」，信仰 -{penalty:F1}，神格蒙尘 {GeneCultivationConfig.DivineFlawYears:F0} 年");
+                    return; // 失格者的死不产生殉道收益
+                }
+
+                if (!godHasDivinity) return; // 神格已失，没有殉道收益
+                if (GeneCultivationConfig.MartyrFaithMultiplier <= 0f) return;
 
                 float gain = GeneCultivationConfig.FaithPerSaintBeliever * GeneCultivationConfig.MartyrFaithMultiplier;
                 if (gain <= 0f) return;
@@ -270,8 +338,29 @@ namespace Code.Realm
             }
             catch (Exception e)
             {
-                DSDebug.Verbose($"[VanillaIntegration] 殉道结算失败: {e.Message}");
+                DSDebug.Verbose($"[VanillaIntegration] 圣徒死亡结算失败: {e.Message}");
             }
+        }
+
+        /// <summary>
+        /// 读取击杀者（可选增强）。原版未公开稳定接口，反射失败即返回 null，
+        /// 此时只保留"神已陨落"这一条堕圣触发，不影响主流程。
+        /// </summary>
+        private static Actor TryGetKiller(Actor pDead)
+        {
+            try
+            {
+                var t = pDead.GetType();
+                var m = t.GetMethod("getKiller",
+                    System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance,
+                    null, Type.EmptyTypes, null);
+                if (m != null && m.ReturnType == typeof(Actor)) return m.Invoke(pDead, null) as Actor;
+            }
+            catch (Exception)
+            {
+                // 反射不可用：降级为仅"神死"触发
+            }
+            return null;
         }
 
         // === 检查登神者是否满足突破真神级的信仰条件 ===

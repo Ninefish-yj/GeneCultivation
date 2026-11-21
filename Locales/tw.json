@@ -3252,5 +3252,18 @@
   "religion_trait_ds_divine_recall_rite": "神明降臨儀式",
   "religion_trait_ds_divine_recall_rite_info": "舉行儀式，從回歸池召回本教神明。",
   "status_title_ds_rooted": "木縛",
-  "status_description_ds_rooted": "藤蔓與根鬚纏住四肢，無法移動。"
+  "status_description_ds_rooted": "藤蔓與根鬚纏住四肢，無法移動。",
+  "EnableApostasy": "啟用墮聖",
+  "EnableApostasy_desc": "聖徒在神失格（神殞落，或神親手殺了自己的信徒）時背教而非殉道；關閉後聖徒之死一律按殉道結算",
+  "EnableApostasy Description": "聖徒在神失格（神殞落，或神親手殺了自己的信徒）時背教而非殉道；關閉後聖徒之死一律按殉道結算",
+  "ApostasyFaithPenaltyRatio": "墮聖信仰倒扣比例",
+  "ApostasyFaithPenaltyRatio_desc": "墮聖時倒扣的信仰 = 殉道全額 × 該比例（預設 0.5 即倒扣半個殉道份額）",
+  "ApostasyFaithPenaltyRatio Description": "墮聖時倒扣的信仰 = 殉道全額 × 該比例（預設 0.5 即倒扣半個殉道份額）",
+  "ApostasyPietySpread": "墮聖教區連帶",
+  "ApostasyPietySpread_desc": "一名聖徒背教時，同教區其他信徒虔誠度集體下降的點數（0 = 不擴散）",
+  "ApostasyPietySpread Description": "一名聖徒背教時，同教區其他信徒虔誠度集體下降的點數（0 = 不擴散）",
+  "DivineFlawYears": "神格蒙塵年數",
+  "DivineFlawYears_desc": "墮聖後神的瑕疵持續年數，期間全教虔誠度年增長 -1（0 = 不施加）",
+  "DivineFlawYears Description": "墮聖後神的瑕疵持續年數，期間全教虔誠度年增長 -1（0 = 不施加）",
+  "unit_apostate": "叛道 {0}"
 }

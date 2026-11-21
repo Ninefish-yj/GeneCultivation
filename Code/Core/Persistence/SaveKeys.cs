@@ -29,6 +29,8 @@ namespace Code.Core.Persistence
         public const string Faith = "ds_faith";                   // 信仰值（登神级收集，突破真神的门槛）
         public const string Martyrs = "ds_martyrs";               // 累计殉道者数（狂信徒死亡时 +1，只增不减）
         public const string Piety = "ds_piety";                   // 个人虔诚度 0~100（信徒档位的唯一依据）
+        public const string Apostates = "ds_apostates";           // 累计叛道者数（堕圣事件 +1，只增不减）
+        public const string DivineFlaw = "ds_divine_flaw";        // 神性瑕疵剩余年数（堕圣后神格蒙尘）
 
         // ---- 缓存（每年重算，非权威数据）----
         public const string GeneEnergyCache = "ds_ge_cache";

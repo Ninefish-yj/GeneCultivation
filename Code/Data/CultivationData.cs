@@ -39,6 +39,8 @@ namespace Code.Data
         private const string K_FAITH = Code.Core.Persistence.SaveKeys.Faith;
         private const string K_MARTYRS = Code.Core.Persistence.SaveKeys.Martyrs;
         private const string K_PIETY = Code.Core.Persistence.SaveKeys.Piety;
+        private const string K_APOSTATES = Code.Core.Persistence.SaveKeys.Apostates;
+        private const string K_DIVINE_FLAW = Code.Core.Persistence.SaveKeys.DivineFlaw;
 
         // ============================================================
         //  基础数值读写
@@ -199,6 +201,41 @@ namespace Code.Data
             if (value < 0f) value = 0f;
             if (value > 100f) value = 100f;
             SetCustomFloat(actor, K_PIETY, value);
+        }
+
+        // === 叛道与神性瑕疵（v0.56.5）===
+        // 最虔诚的人最有资格失望：圣徒在神失格（神死/神亲手杀信徒）时不是殉道，而是堕圣。
+        // 堕圣是殉道的镜像事件：信仰倒扣、教区虔诚度连带下滑、神格蒙尘若干年。
+
+        /// <summary>累计叛道者数（只增不减，纯记录）。</summary>
+        public static int GetApostates(Actor actor)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null || data.custom_data_float == null) return 0;
+            data.custom_data_float.TryGetValue(K_APOSTATES, out float val);
+            return Mathf.Max(0, Mathf.RoundToInt(val));
+        }
+
+        /// <summary>累加叛道者数。</summary>
+        public static void AddApostates(Actor actor, int amount)
+        {
+            if (amount <= 0) return;
+            SetCustomFloat(actor, K_APOSTATES, GetApostates(actor) + amount);
+        }
+
+        /// <summary>神性瑕疵剩余年数；&gt;0 期间全教虔诚度增长受限。</summary>
+        public static int GetDivineFlaw(Actor actor)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null || data.custom_data_float == null) return 0;
+            data.custom_data_float.TryGetValue(K_DIVINE_FLAW, out float val);
+            return Mathf.Max(0, Mathf.RoundToInt(val));
+        }
+
+        /// <summary>写入神性瑕疵剩余年数（负值归零）。</summary>
+        public static void SetDivineFlaw(Actor actor, int years)
+        {
+            SetCustomFloat(actor, K_DIVINE_FLAW, Mathf.Max(0, years));
         }
 
         /// <summary>获取基因能量缓存（年度Tick时计算，战斗时直接读取，减轻性能负担）</summary>

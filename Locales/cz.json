@@ -3252,5 +3252,18 @@
   "religion_trait_ds_divine_recall_rite": "神明降临仪式",
   "religion_trait_ds_divine_recall_rite_info": "举行仪式，从回归池召回本教神明。",
   "status_title_ds_rooted": "木缚",
-  "status_description_ds_rooted": "藤蔓与根须缠住四肢，无法移动。"
+  "status_description_ds_rooted": "藤蔓与根须缠住四肢，无法移动。",
+  "EnableApostasy": "Zapnout odpadlictvi",
+  "EnableApostasy_desc": "Svatý, jehož bůh selhal (bůh mrtev, nebo bůh zabil vlastního věřícího), odpadne místo mučednictví; vypnuto = každá smrt světce je mučednictví",
+  "EnableApostasy Description": "Svatý, jehož bůh selhal (bůh mrtev, nebo bůh zabil vlastního věřícího), odpadne místo mučednictví; vypnuto = každá smrt světce je mučednictví",
+  "ApostasyFaithPenaltyRatio": "Podíl ztráty víry při odpadlictví",
+  "ApostasyFaithPenaltyRatio_desc": "Víra odečtená při odpadlictví = plná mučednická hodnota × tento podíl (výchozí 0,5 = polovina)",
+  "ApostasyFaithPenaltyRatio Description": "Víra odečtená při odpadlictví = plná mučednická hodnota × tento podíl (výchozí 0,5 = polovina)",
+  "ApostasyPietySpread": "Dopad odpadlictví na obec",
+  "ApostasyPietySpread_desc": "Body, o které klesne zbožnost ostatních věřících v obci, když jeden světec odpadne (0 = žádné šíření)",
+  "ApostasyPietySpread Description": "Body, o které klesne zbožnost ostatních věřících v obci, když jeden světec odpadne (0 = žádné šíření)",
+  "DivineFlawYears": "Roky poskvrny božství",
+  "DivineFlawYears_desc": "Počet let, po které po odpadlictví trvá boží vada; po tu dobu roční růst zbožnosti -1 (0 = neaplikovat)",
+  "DivineFlawYears Description": "Počet let, po které po odpadlictví trvá boží vada; po tu dobu roční růst zbožnosti -1 (0 = neaplikovat)",
+  "unit_apostate": "Odpadlíci {0}"
 }

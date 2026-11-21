@@ -3252,5 +3252,18 @@
   "religion_trait_ds_divine_recall_rite": "신명 강림 의식",
   "religion_trait_ds_divine_recall_rite_info": "의식을 열어 이 종교의 신을 귀환의 못에서 불러온다.",
   "status_title_ds_rooted": "목박",
-  "status_description_ds_rooted": "덩굴과 뿌리가 팔다리를 묶어 움직일 수 없게 한다."
+  "status_description_ds_rooted": "덩굴과 뿌리가 팔다리를 묶어 움직일 수 없게 한다.",
+  "EnableApostasy": "배교 활성화",
+  "EnableApostasy_desc": "신이 실격한(신이 죽었거나 신이 자기 신도를 죽인) 성도는 순교 대신 배교한다. 끄면 성도의 죽음은 모두 순교로 처리",
+  "EnableApostasy Description": "신이 실격한(신이 죽었거나 신이 자기 신도를 죽인) 성도는 순교 대신 배교한다. 끄면 성도의 죽음은 모두 순교로 처리",
+  "ApostasyFaithPenaltyRatio": "배교 신앙 차감 비율",
+  "ApostasyFaithPenaltyRatio_desc": "배교 시 차감되는 신앙 = 순교 전액 × 이 비율 (기본 0.5 = 순교의 절반)",
+  "ApostasyFaithPenaltyRatio Description": "배교 시 차감되는 신앙 = 순교 전액 × 이 비율 (기본 0.5 = 순교의 절반)",
+  "ApostasyPietySpread": "배교 교구 파급",
+  "ApostasyPietySpread_desc": "성도가 배교할 때 같은 교구의 다른 신도가 잃는 경건도 (0 = 파급 없음)",
+  "ApostasyPietySpread Description": "성도가 배교할 때 같은 교구의 다른 신도가 잃는 경건도 (0 = 파급 없음)",
+  "DivineFlawYears": "신격 흠년 수",
+  "DivineFlawYears_desc": "배교 후 신의 흠이 지속되는 연수. 그동안 전교 경건도 연간 성장 -1 (0 = 미적용)",
+  "DivineFlawYears Description": "배교 후 신의 흠이 지속되는 연수. 그동안 전교 경건도 연간 성장 -1 (0 = 미적용)",
+  "unit_apostate": "배교자 {0}"
 }

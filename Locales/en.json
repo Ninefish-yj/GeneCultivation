@@ -3252,5 +3252,18 @@
   "pact_clauses_5": "Article 13 — The thirteenth stage is the realm of the Overgod; the power of this world ends there. Those who reach it are gods.\nArticle 14 — Those who ascend to godhood shall swear the Divine Covenant. They shall not bring ruin to a land, nor slaughter mortals at will.\nArticle 15 — Those deeply eroded by the Void shall be barred from breakthrough, and their divinity shall slowly rot.",
   "pact_feedback": "Feedback: QQ Group 259800725 | Email faith202400@outlook.com",
   "status_title_ds_rooted": "Woodbind",
-  "status_description_ds_rooted": "Vines and roots bind the target's limbs, preventing movement."
+  "status_description_ds_rooted": "Vines and roots bind the target's limbs, preventing movement.",
+  "EnableApostasy": "Enable Apostasy",
+  "EnableApostasy_desc": "A saint whose god has failed (god dead, or god killed his own believer) defects instead of being martyred; off = every saint death counts as martyrdom",
+  "EnableApostasy Description": "A saint whose god has failed (god dead, or god killed his own believer) defects instead of being martyred; off = every saint death counts as martyrdom",
+  "ApostasyFaithPenaltyRatio": "Apostasy Faith Penalty Ratio",
+  "ApostasyFaithPenaltyRatio_desc": "Faith deducted on apostasy = full martyrdom value x this ratio (default 0.5 = half a martyrdom)",
+  "ApostasyFaithPenaltyRatio Description": "Faith deducted on apostasy = full martyrdom value x this ratio (default 0.5 = half a martyrdom)",
+  "ApostasyPietySpread": "Apostasy Piety Spread",
+  "ApostasyPietySpread_desc": "Piety points lost by other believers in the same religion when a saint defects (0 = no spread)",
+  "ApostasyPietySpread Description": "Piety points lost by other believers in the same religion when a saint defects (0 = no spread)",
+  "DivineFlawYears": "Divine Flaw Years",
+  "DivineFlawYears_desc": "Years the god's flaw lasts after an apostasy; during it, yearly piety growth is -1 (0 = disabled)",
+  "DivineFlawYears Description": "Years the god's flaw lasts after an apostasy; during it, yearly piety growth is -1 (0 = disabled)",
+  "unit_apostate": "Apostates {0}"
 }

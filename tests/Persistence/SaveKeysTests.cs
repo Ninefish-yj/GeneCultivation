@@ -32,6 +32,8 @@ namespace GeneCultivation.Tests.Persistence
             { "Faith", "ds_faith" },
             { "Martyrs", "ds_martyrs" },
             { "Piety", "ds_piety" },
+            { "Apostates", "ds_apostates" },
+            { "DivineFlaw", "ds_divine_flaw" },
             { "GeneEnergyCache", "ds_ge_cache" },
             { "LinkageDamage", "ds_link_dmg" },
             { "LinkageDefense", "ds_link_def" },

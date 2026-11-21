@@ -3252,5 +3252,18 @@
   "religion_trait_ds_divine_recall_rite": "Rite du retour divin",
   "religion_trait_ds_divine_recall_rite_info": "Accomplissez un rite pour rappeler le dieu de cette religion depuis le pool de retour.",
   "status_title_ds_rooted": "Lien de bois",
-  "status_description_ds_rooted": "Des lianes et des racines enlacent les membres de la cible et l'empêchent de bouger."
+  "status_description_ds_rooted": "Des lianes et des racines enlacent les membres de la cible et l'empêchent de bouger.",
+  "EnableApostasy": "Activer l'apostasie",
+  "EnableApostasy_desc": "Un saint dont le dieu a failli (dieu mort, ou dieu ayant tué son propre fidèle) apostasie au lieu d'être martyrisé ; désactivé = toute mort de saint compte comme martyre",
+  "EnableApostasy Description": "Un saint dont le dieu a failli (dieu mort, ou dieu ayant tué son propre fidèle) apostasie au lieu d'être martyrisé ; désactivé = toute mort de saint compte comme martyre",
+  "ApostasyFaithPenaltyRatio": "Ratio de perte de foi en cas d'apostasie",
+  "ApostasyFaithPenaltyRatio_desc": "Foi retirée lors d'une apostasie = valeur totale du martyre × ce ratio (0,5 par défaut = un demi-martyre)",
+  "ApostasyFaithPenaltyRatio Description": "Foi retirée lors d'une apostasie = valeur totale du martyre × ce ratio (0,5 par défaut = un demi-martyre)",
+  "ApostasyPietySpread": "Propagation de piété en cas d'apostasie",
+  "ApostasyPietySpread_desc": "Points de piété perdus par les autres fidèles de la même religion quand un saint apostasie (0 = aucune propagation)",
+  "ApostasyPietySpread Description": "Points de piété perdus par les autres fidèles de la même religion quand un saint apostasie (0 = aucune propagation)",
+  "DivineFlawYears": "Années de défaut divin",
+  "DivineFlawYears_desc": "Années durant lesquelles le défaut du dieu persiste après une apostasie ; la croissance annuelle de piété est de -1 (0 = désactivé)",
+  "DivineFlawYears Description": "Années durant lesquelles le défaut du dieu persiste après une apostasie ; la croissance annuelle de piété est de -1 (0 = désactivé)",
+  "unit_apostate": "Apostats {0}"
 }

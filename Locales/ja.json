@@ -3252,5 +3252,18 @@
   "religion_trait_ds_divine_recall_rite": "神降臨の儀",
   "religion_trait_ds_divine_recall_rite_info": "儀式を執り行い、回帰の池からこの宗教の神を呼び戻す。",
   "status_title_ds_rooted": "木縛",
-  "status_description_ds_rooted": "蔓と根が四肢に絡みつき、移動できなくなる。"
+  "status_description_ds_rooted": "蔓と根が四肢に絡みつき、移動できなくなる。",
+  "EnableApostasy": "背教を有効化",
+  "EnableApostasy_desc": "神が失格した（神の死、または神が自らの信徒を殺した）聖徒は殉教せず背教する。オフ＝聖徒の死はすべて殉教扱い",
+  "EnableApostasy Description": "神が失格した（神の死、または神が自らの信徒を殺した）聖徒は殉教せず背教する。オフ＝聖徒の死はすべて殉教扱い",
+  "ApostasyFaithPenaltyRatio": "背教時の信仰減算率",
+  "ApostasyFaithPenaltyRatio_desc": "背教時に減る信仰＝殉教全額×この率（既定0.5＝殉教の半分）",
+  "ApostasyFaithPenaltyRatio Description": "背教時に減る信仰＝殉教全額×この率（既定0.5＝殉教の半分）",
+  "ApostasyPietySpread": "背教の教区波及",
+  "ApostasyPietySpread_desc": "聖徒が背教したとき、同教区の他の信徒が失う敬虔度（0＝波及なし）",
+  "ApostasyPietySpread Description": "聖徒が背教したとき、同教区の他の信徒が失う敬虔度（0＝波及なし）",
+  "DivineFlawYears": "神格の瑕年数",
+  "DivineFlawYears_desc": "背教後、神の瑕が続く年数。その間、全教の敬虔度年間成長は-1（0＝無効）",
+  "DivineFlawYears Description": "背教後、神の瑕が続く年数。その間、全教の敬虔度年間成長は-1（0＝無効）",
+  "unit_apostate": "背教者 {0}"
 }
