@@ -63,6 +63,13 @@ namespace Code.Core
         public static bool EnableFxTiering = true;              // 特效分级降级（S/A/B/C四级，按档位自动降频）
         public static bool EnablePerfProbe = false;             // 性能探针（默认关，调试用，输出到perf_log.txt）
 
+        // === UI开关（v0.56.0）===
+        /// <summary>单位窗超能能量条（本模组 unit_qi 数值的可视化；所有宿主由 AbilityEnergyBarRegistry 统一管理，关闭后不注入任何条）</summary>
+        public static bool EnableAbilityEnergyBar = true;
+
+        /// <summary>超能能量条开关变更通知（UI 层订阅后自行收条，Core 不反向依赖 UI）</summary>
+        public static System.Action OnAbilityEnergyBarSettingChanged;
+
         // === UI设置 ===
 
         // === 修炼参数（滑块）===
@@ -73,6 +80,41 @@ namespace Code.Core
 
         /// <summary>v0.26.31：超能者占「可修炼人口」的软上限（0.10 = 10%）；达到即停止自动觉醒，人口增长后再按比例补。0 = 不限制</summary>
         public static float MaxAwakenedRatio = 0.10f;
+
+        // === 信仰系统（v0.56.4：六档信徒，按虔诚度判定 + 殉道事件）===
+        // 信仰阶梯：伪信徒 < 泛信徒 < 真信徒 < 虔信徒 < 狂信徒 < 圣徒 →（死亡）殉道
+        // 档位只由个人虔诚度（ds_piety 0~100）决定，与境界无关：
+        // 20/40/60/80/95 分别对应泛/真/虔/狂/圣，低于 20 即伪信徒。
+        /// <summary>伪信徒：虔诚度 &lt; 20（挂名、逐年流失），每年产出信仰</summary>
+        public static float FaithPerFalseBeliever = 0.1f;
+        /// <summary>泛信徒：虔诚度 20~39，每年产出信仰</summary>
+        public static float FaithPerLayBeliever = 0.3f;
+        /// <summary>真信徒：虔诚度 40~59，每年产出信仰</summary>
+        public static float FaithPerTrueBeliever = 1.0f;
+        /// <summary>虔信徒：虔诚度 60~79，每年产出信仰</summary>
+        public static float FaithPerDevoutBeliever = 3.0f;
+        /// <summary>狂信徒：虔诚度 80~94，每年产出信仰</summary>
+        public static float FaithPerZealotBeliever = 8.0f;
+        /// <summary>圣徒：虔诚度 ≥ 95（神国支柱），每年产出信仰</summary>
+        public static float FaithPerSaintBeliever = 20.0f;
+        /// <summary>虔诚度年增长倍率（0.1~5）。只改积累快慢，不改判定口径</summary>
+        public static float PietyGrowthMultiplier = 1.0f;
+        /// <summary>殉道倍率：圣徒死亡时一次性给出「圣徒年产 × 该倍率」的信仰；0 = 不结算殉道</summary>
+        public static float MartyrFaithMultiplier = 10f;
+        /// <summary>突破真神（12 阶）所需信仰值；0 = 不设门槛</summary>
+        public static float GodhoodFaithThreshold = 200f;
+
+        // === 堕圣（v0.56.5：路西法式背叛）===
+        // 圣徒死亡时若神已失格（神死，或神亲手杀了自己信徒），不再是殉道而是堕圣：
+        // 期望越高、摔得越重——最虔诚者才最有资格失望。
+        /// <summary>是否启用堕圣事件（关掉则圣徒死亡一律按殉道结算）</summary>
+        public static bool EnableApostasy = true;
+        /// <summary>堕圣倒扣比例：信仰 -= 殉道全额 × 该比例（默认 0.5 = 倒扣半个殉道份额）</summary>
+        public static float ApostasyFaithPenaltyRatio = 0.5f;
+        /// <summary>堕圣连带：同教区信徒虔诚度集体下降的点数（0 = 不扩散）</summary>
+        public static float ApostasyPietySpread = 15f;
+        /// <summary>神性瑕疵持续年数：期间全教虔诚度年增长 -1（0 = 不施加）</summary>
+        public static float DivineFlawYears = 10f;
 
         /// <summary>v0.26.82：我们打出的岩浆多少年后自然冷却回陆地（0 = 不冷却）</summary>
         public static float LavaCoolYears = 2f;
@@ -136,6 +178,14 @@ namespace Code.Core
         {
             EnableDeathImmediateCleanup = newValue;
             try { DSDebug.Verbose("[GeneCultivation] 死亡即时清理: " + (newValue ? "开" : "关")); } catch { }
+        }
+
+        /// <summary>超能能量条开关回调（v0.56.0）：通知 UI 层统一收条，Core 不直接引用 UI</summary>
+        public static void EnableAbilityEnergyBarCallBack(bool newValue)
+        {
+            EnableAbilityEnergyBar = newValue;
+            try { OnAbilityEnergyBarSettingChanged?.Invoke(); } catch { }
+            try { DSDebug.Verbose("[GeneCultivation] 超能能量条: " + (newValue ? "开" : "关")); } catch { }
         }
 
         /// <summary>特效分级降级开关回调（v0.46.1）</summary>
@@ -275,6 +325,72 @@ namespace Code.Core
         public static void MaxAwakenedRatioCallBack(float newValue)
         {
             MaxAwakenedRatio = Mathf.Clamp(newValue, 0f, 1f);
+        }
+
+        // === 信仰系统回调（v0.56.3：六档信徒 + 殉道）===
+        public static void FaithPerFalseBelieverCallBack(float newValue)
+        {
+            FaithPerFalseBeliever = Mathf.Max(0f, newValue);
+        }
+
+        public static void FaithPerLayBelieverCallBack(float newValue)
+        {
+            FaithPerLayBeliever = Mathf.Max(0f, newValue);
+        }
+
+        public static void FaithPerTrueBelieverCallBack(float newValue)
+        {
+            FaithPerTrueBeliever = Mathf.Max(0f, newValue);
+        }
+
+        public static void FaithPerDevoutBelieverCallBack(float newValue)
+        {
+            FaithPerDevoutBeliever = Mathf.Max(0f, newValue);
+        }
+
+        public static void FaithPerZealotBelieverCallBack(float newValue)
+        {
+            FaithPerZealotBeliever = Mathf.Max(0f, newValue);
+        }
+
+        public static void FaithPerSaintBelieverCallBack(float newValue)
+        {
+            FaithPerSaintBeliever = Mathf.Max(0f, newValue);
+        }
+
+        public static void PietyGrowthMultiplierCallBack(float newValue)
+        {
+            PietyGrowthMultiplier = Mathf.Clamp(newValue, 0.1f, 5f);
+        }
+
+        public static void MartyrFaithMultiplierCallBack(float newValue)
+        {
+            MartyrFaithMultiplier = Mathf.Max(0f, newValue);
+        }
+
+        public static void GodhoodFaithThresholdCallBack(float newValue)
+        {
+            GodhoodFaithThreshold = Mathf.Max(0f, newValue);
+        }
+
+        public static void EnableApostasyCallBack(bool newValue)
+        {
+            EnableApostasy = newValue;
+        }
+
+        public static void ApostasyFaithPenaltyRatioCallBack(float newValue)
+        {
+            ApostasyFaithPenaltyRatio = Mathf.Clamp(newValue, 0f, 3f);
+        }
+
+        public static void ApostasyPietySpreadCallBack(float newValue)
+        {
+            ApostasyPietySpread = Mathf.Clamp(newValue, 0f, 50f);
+        }
+
+        public static void DivineFlawYearsCallBack(float newValue)
+        {
+            DivineFlawYears = Mathf.Max(0f, newValue);
         }
 
         /// <summary>岩浆冷却年限回调（v0.26.82）</summary>

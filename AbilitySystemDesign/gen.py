@@ -42,20 +42,25 @@ def stage_info(base_tier, offset):
     tn = TIER_NAME[target]
     if offset == 0:
         return {'tier':target, 'tier_name':tn, 'realm_gate':'觉醒定相即得',
-                'years_gate':'—', 'desc':'觉醒即得，形态单一、代价轻微',
+                'years_gate':'—', 'realm_min':0, 'years_min':0,
+                'desc':'觉醒即得，形态单一、代价轻微',
                 'capped':False}
     capped = (base_tier + offset) > 9
     realm = MIN_REALM.get(target, 0)
     years = MIN_YEARS.get(target, 0)
     if capped:
+        # 封顶段仍需最高门槛：0/0 会让 StageOf 从高段判定时恒真，跳过二段门槛。
+        cap_realm, cap_years = MIN_REALM[9], MIN_YEARS[9]
         return {'tier':target, 'tier_name':tn,
-                'realm_gate':'进化链已满阶·SSS级为上限，无法再进化',
-                'years_gate':'—',
+                'realm_gate':f'进化链已满阶·SSS级为上限（需境界≥{cap_realm}阶）',
+                'years_gate':f'觉醒满{cap_years}年',
+                'realm_min':cap_realm, 'years_min':cap_years,
                 'desc':'同系进化链终点，形态固化于 SSS级', 'capped':True}
     desc = ('同源进阶，威力翻倍' if offset == 1 else '触及能力本源，质变并伴随反转代价')
     return {'tier':target, 'tier_name':tn,
             'realm_gate':(f'角色境界≥{realm}阶' if realm else '无境界门槛'),
             'years_gate':(f'觉醒满{years}年' if years else '—'),
+            'realm_min':realm, 'years_min':years,
             'desc':desc, 'capped':False}
 
 STAGES = [
@@ -373,6 +378,7 @@ def emit_docs(rows):
             {'order':STAGES[i][0],'name':nm,'offset':STAGES[i][1],
              'target_tier':sm[i]['tier'],'tier_name':sm[i]['tier_name'],
              'realm_gate':sm[i]['realm_gate'],'years_gate':sm[i]['years_gate'],
+             'realm_min':sm[i]['realm_min'],'years_min':sm[i]['years_min'],
              'desc':refined[i],'capped':sm[i]['capped']}
             for i,nm in enumerate([r['n1'],r['n2'],r['n3']])
         ]

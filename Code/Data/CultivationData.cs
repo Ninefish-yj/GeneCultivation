@@ -36,6 +36,11 @@ namespace Code.Data
         private const string K_LINKAGE_DEFENSE = Code.Core.Persistence.SaveKeys.LinkageDefense;
         private const string K_LINKAGE_HEALTH = Code.Core.Persistence.SaveKeys.LinkageHealth;
         private const string K_LINKAGE_SKILL = Code.Core.Persistence.SaveKeys.LinkageSkill;
+        private const string K_FAITH = Code.Core.Persistence.SaveKeys.Faith;
+        private const string K_MARTYRS = Code.Core.Persistence.SaveKeys.Martyrs;
+        private const string K_PIETY = Code.Core.Persistence.SaveKeys.Piety;
+        private const string K_APOSTATES = Code.Core.Persistence.SaveKeys.Apostates;
+        private const string K_DIVINE_FLAW = Code.Core.Persistence.SaveKeys.DivineFlaw;
 
         // ============================================================
         //  基础数值读写
@@ -133,6 +138,104 @@ namespace Code.Data
             EnsureCustomDataInitialized(actor);
             if (data.custom_data_float == null) return;
             data.custom_data_float[K_ENERGY] = Mathf.Max(0f, value);
+        }
+
+        // === 信仰值（v0.56.1）===
+        // 独立于超能能量：登神者从信徒身上每年收集，只用于突破真神的门槛。
+        // 与能量分开存，避免"信徒产出被修炼进度稀释"和"能量抵伤把信仰打没"。
+
+        /// <summary>当前信仰值（0 起步，只增不减）。</summary>
+        public static float GetFaith(Actor actor)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null || data.custom_data_float == null) return 0f;
+            data.custom_data_float.TryGetValue(K_FAITH, out float val);
+            return val;
+        }
+
+        /// <summary>写入信仰值（负值归零）。</summary>
+        public static void SetFaith(Actor actor, float value)
+        {
+            SetCustomFloat(actor, K_FAITH, Mathf.Max(0f, value));
+        }
+
+        /// <summary>累加信仰值（年度结算用）。</summary>
+        public static void AddFaith(Actor actor, float amount)
+        {
+            if (amount == 0f) return;
+            SetFaith(actor, GetFaith(actor) + amount);
+        }
+
+        /// <summary>累计殉道者数（信仰阶梯的第五档，一次性事件计数；只增不减）。</summary>
+        public static int GetMartyrs(Actor actor)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null || data.custom_data_float == null) return 0;
+            data.custom_data_float.TryGetValue(K_MARTYRS, out float val);
+            return Mathf.Max(0, Mathf.RoundToInt(val));
+        }
+
+        /// <summary>累加殉道者数。</summary>
+        public static void AddMartyrs(Actor actor, int amount)
+        {
+            if (amount <= 0) return;
+            SetCustomFloat(actor, K_MARTYRS, GetMartyrs(actor) + amount);
+        }
+
+        // === 个人虔诚度（v0.56.4）===
+        // 0~100，信徒档位的唯一依据。不读境界、不读战力：
+        // 虔诚是"信得有多深"，由在教时间、血脉、定居、能否感知神性共同沉淀。
+
+        /// <summary>当前虔诚度；0 表示尚未登记（会被判定为伪信徒）。</summary>
+        public static float GetPiety(Actor actor)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null || data.custom_data_float == null) return 0f;
+            data.custom_data_float.TryGetValue(K_PIETY, out float val);
+            return val;
+        }
+
+        /// <summary>写入虔诚度（自动夹到 0~100）。</summary>
+        public static void SetPiety(Actor actor, float value)
+        {
+            if (value < 0f) value = 0f;
+            if (value > 100f) value = 100f;
+            SetCustomFloat(actor, K_PIETY, value);
+        }
+
+        // === 叛道与神性瑕疵（v0.56.5）===
+        // 最虔诚的人最有资格失望：圣徒在神失格（神死/神亲手杀信徒）时不是殉道，而是堕圣。
+        // 堕圣是殉道的镜像事件：信仰倒扣、教区虔诚度连带下滑、神格蒙尘若干年。
+
+        /// <summary>累计叛道者数（只增不减，纯记录）。</summary>
+        public static int GetApostates(Actor actor)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null || data.custom_data_float == null) return 0;
+            data.custom_data_float.TryGetValue(K_APOSTATES, out float val);
+            return Mathf.Max(0, Mathf.RoundToInt(val));
+        }
+
+        /// <summary>累加叛道者数。</summary>
+        public static void AddApostates(Actor actor, int amount)
+        {
+            if (amount <= 0) return;
+            SetCustomFloat(actor, K_APOSTATES, GetApostates(actor) + amount);
+        }
+
+        /// <summary>神性瑕疵剩余年数；&gt;0 期间全教虔诚度增长受限。</summary>
+        public static int GetDivineFlaw(Actor actor)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null || data.custom_data_float == null) return 0;
+            data.custom_data_float.TryGetValue(K_DIVINE_FLAW, out float val);
+            return Mathf.Max(0, Mathf.RoundToInt(val));
+        }
+
+        /// <summary>写入神性瑕疵剩余年数（负值归零）。</summary>
+        public static void SetDivineFlaw(Actor actor, int years)
+        {
+            SetCustomFloat(actor, K_DIVINE_FLAW, Mathf.Max(0, years));
         }
 
         /// <summary>获取基因能量缓存（年度Tick时计算，战斗时直接读取，减轻性能负担）</summary>

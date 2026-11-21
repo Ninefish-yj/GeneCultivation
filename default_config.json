@@ -133,6 +133,12 @@
       "Callback": "GeneCultivationConfig:EnableDeathImmediateCleanupCallBack"
     },
     {
+      "Id": "EnableAbilityEnergyBar",
+      "Type": "SWITCH",
+      "BoolVal": true,
+      "Callback": "GeneCultivationConfig:EnableAbilityEnergyBarCallBack"
+    },
+    {
       "Id": "EnableFxTiering",
       "Type": "SWITCH",
       "BoolVal": true,
@@ -159,6 +165,108 @@
       "MinFloatVal": 0.5,
       "MaxFloatVal": 10.0,
       "Callback": "GeneCultivationConfig:CultivationRateMultiplierCallBack"
+    },
+    {
+      "Id": "FaithPerFalseBeliever",
+      "Type": "SLIDER",
+      "FloatVal": 0.1,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 10.0,
+      "Callback": "GeneCultivationConfig:FaithPerFalseBelieverCallBack"
+    },
+    {
+      "Id": "FaithPerLayBeliever",
+      "Type": "SLIDER",
+      "FloatVal": 0.3,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 10.0,
+      "Callback": "GeneCultivationConfig:FaithPerLayBelieverCallBack"
+    },
+    {
+      "Id": "FaithPerTrueBeliever",
+      "Type": "SLIDER",
+      "FloatVal": 1.0,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 10.0,
+      "Callback": "GeneCultivationConfig:FaithPerTrueBelieverCallBack"
+    },
+    {
+      "Id": "FaithPerDevoutBeliever",
+      "Type": "SLIDER",
+      "FloatVal": 3.0,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 50.0,
+      "Callback": "GeneCultivationConfig:FaithPerDevoutBelieverCallBack"
+    },
+    {
+      "Id": "FaithPerZealotBeliever",
+      "Type": "SLIDER",
+      "FloatVal": 8.0,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 50.0,
+      "Callback": "GeneCultivationConfig:FaithPerZealotBelieverCallBack"
+    },
+    {
+      "Id": "FaithPerSaintBeliever",
+      "Type": "SLIDER",
+      "FloatVal": 20.0,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 100.0,
+      "Callback": "GeneCultivationConfig:FaithPerSaintBelieverCallBack"
+    },
+    {
+      "Id": "PietyGrowthMultiplier",
+      "Type": "SLIDER",
+      "FloatVal": 1.0,
+      "MinFloatVal": 0.1,
+      "MaxFloatVal": 5.0,
+      "Callback": "GeneCultivationConfig:PietyGrowthMultiplierCallBack"
+    },
+    {
+      "Id": "MartyrFaithMultiplier",
+      "Type": "SLIDER",
+      "FloatVal": 10.0,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 100.0,
+      "Callback": "GeneCultivationConfig:MartyrFaithMultiplierCallBack"
+    },
+    {
+      "Id": "GodhoodFaithThreshold",
+      "Type": "SLIDER",
+      "FloatVal": 200.0,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 5000.0,
+      "Callback": "GeneCultivationConfig:GodhoodFaithThresholdCallBack"
+    },
+    {
+      "Id": "EnableApostasy",
+      "Type": "SWITCH",
+      "BoolVal": true,
+      "Callback": "GeneCultivationConfig:EnableApostasyCallBack"
+    },
+    {
+      "Id": "ApostasyFaithPenaltyRatio",
+      "Type": "SLIDER",
+      "FloatVal": 0.5,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 3.0,
+      "Callback": "GeneCultivationConfig:ApostasyFaithPenaltyRatioCallBack"
+    },
+    {
+      "Id": "ApostasyPietySpread",
+      "Type": "SLIDER",
+      "FloatVal": 15.0,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 50.0,
+      "Callback": "GeneCultivationConfig:ApostasyPietySpreadCallBack"
+    },
+    {
+      "Id": "DivineFlawYears",
+      "Type": "SLIDER",
+      "FloatVal": 10.0,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 50.0,
+      "Callback": "GeneCultivationConfig:DivineFlawYearsCallBack"
     },
     {
       "Id": "MortalAwakenChance",

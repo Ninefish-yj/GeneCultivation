@@ -136,8 +136,10 @@ def stage_line(base_tier, offset):
     if offset == 0:
         return '%d, %d, "%s", "觉醒定相即得", "—", 0, 0, false' % (offset, target, tier_name)
     if capped:
-        return '%d, %d, "%s", "进化链已满阶·SSS级为上限，无法再进化", "—", 0, 0, true' % (
-            offset, target, tier_name)
+        # 封顶段不是"无条件解锁"：仍要求最高境界/年数，否则 StageOf 从高段往低判定时
+        # 0/0 恒真，会跳过二段的高门槛提前解锁三段。
+        return '%d, %d, "%s", "进化链已满阶·SSS级为上限（需境界≥%d阶）", "觉醒满%d年", %d, %d, true' % (
+            offset, target, tier_name, MIN_REALM[9], MIN_YEARS[9], MIN_REALM[9], MIN_YEARS[9])
     realm = MIN_REALM[target]
     years = MIN_YEARS[target]
     realm_gate = '角色境界≥%d阶' % realm if realm else '无境界门槛'
@@ -148,8 +150,12 @@ def stage_line(base_tier, offset):
 
 def patch_skill_cs(tiers):
     changed = 0
+    # 字面量必须支持 \\" 转义：旧版 "[^"]*" 会在含转义引号的描述处提前截断，
+    # 导致该行静默跳过、一段阶位停留在旧值（阶位倒挂的根因）。
+    lit = r'("(?:[^"\\]|\\.)*")'
     stage_re = re.compile(
-        r'new CodexSkillStage\((\d), ("[^"]*"), ("[^"]*"), (\d), \d+, "[^"]*", "[^"]*", "[^"]*", \d+, \d+, (?:true|false)\)')
+        r'new CodexSkillStage\((\d), ' + lit + r', ' + lit + r', (\d), \d+, ' +
+        lit + r', ' + lit + r', ' + lit + r', \d+, \d+, (?:true|false)\)')
     for path in glob.glob(os.path.join(ROOT, 'Code', 'Realm', 'AbilityCodex', 'AbilityCodexSkillData.*.cs')):
         text = open(path, encoding='utf-8').read()
         lines = []
