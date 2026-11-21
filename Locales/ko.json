@@ -616,6 +616,7 @@
   "disaster_barrier_broken_state": "파손",
   "god_death_force_2": "Gravity and repulsion all disordered, force field law loses its master.",
   "qi": "능력 에너지",
+  "energy_bar_desc": "능력 에너지 바: 유전자 수련으로 축적되는 에너지. 수련할수록 채워지며, 임계값에 도달하면 경지 돌파가 가능합니다.",
   "debug_total_energy": "총 초능력 에너지",
   "feature_tier_13": "True God: Solidifies eternal dimension space, controls complete element origin, can nurture divine blessing subordinates; the name outlives the world",
   "sect_rank_none": "종파 없음",

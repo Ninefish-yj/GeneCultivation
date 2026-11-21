@@ -244,6 +244,7 @@ namespace Code.UI
             Tint(bar);
             HideManaIcon(bar);
             CleanManaResidue(bar);
+            AttachTooltip(bar);
             NormalizeTextMetrics(bar);
 
             RectTransform parentRect = pParent as RectTransform;
@@ -366,6 +367,46 @@ namespace Code.UI
             {
                 Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 清理残留失败: " + ex.Message);
             }
+        }
+
+        // 悬浮说明在 LocalizedTextManager 里注册为 key，避免原版提示把整句中文当 key 查表报 missing text
+        private const string TooltipDescKey = "gc_ability_energy_bar_desc";
+
+        /// <summary>v0.58.2：清掉法力残留后重新挂原版悬浮提示（TipButton），说明超能能量条的来源与用途。</summary>
+        private static void AttachTooltip(StatBar pBar)
+        {
+            if (pBar == null) return;
+            try
+            {
+                EnsureTooltipDescKey();
+                TipButton tip = pBar.GetComponent<TipButton>();
+                if (tip == null) tip = pBar.gameObject.AddComponent<TipButton>();
+                if (tip == null) return;
+                tip.textOnClick = UILocalization.Get("qi");
+                tip.textOnClickDescription = TooltipDescKey;
+                tip.text_description_2 = string.Empty;
+            }
+            catch (System.Exception ex)
+            {
+                Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 挂接悬浮提示失败: " + ex.Message);
+            }
+        }
+
+        private static void EnsureTooltipDescKey()
+        {
+            try
+            {
+                if (LocalizedTextManager.stringExists(TooltipDescKey)) return;
+                string body = UILocalization.Get("energy_bar_desc");
+                if (string.IsNullOrEmpty(body) || body == "energy_bar_desc")
+                {
+                    body = UILocalization.CurrentLanguage == "en"
+                        ? "Ability energy accumulated through gene cultivation. It fills as the unit cultivates; reaching the threshold allows a realm breakthrough."
+                        : "由基因修炼累积的超能能量。修炼会持续填充，达到门槛后即可突破境界。";
+                }
+                LocalizedTextManager.add(TooltipDescKey, body, false, "", false);
+            }
+            catch { }
         }
 
         /// <summary>唯一写入点：可见性 + 数值，所有宿主都走这里。</summary>

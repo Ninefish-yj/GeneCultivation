@@ -616,6 +616,7 @@
   "disaster_barrier_broken_state": "Brisé",
   "god_death_force_2": "Gravity and repulsion all disordered, force field law loses its master.",
   "qi": "Énergie de capacité",
+  "energy_bar_desc": "Barre d'énergie de capacité : énergie accumulée par la cultivation génétique. Se remplit en cultivant ; au seuil, elle permet une percée de royaume.",
   "debug_total_energy": "Énergie Psi totale",
   "feature_tier_13": "True God: Solidifies eternal dimension space, controls complete element origin, can nurture divine blessing subordinates; the name outlives the world",
   "sect_rank_none": "Pas de secte",

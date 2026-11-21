@@ -616,6 +616,7 @@
   "disaster_barrier_broken_state": "Roto",
   "god_death_force_2": "Gravity and repulsion all disordered, force field law loses its master.",
   "qi": "Energía de habilidad",
+  "energy_bar_desc": "Barra de energía de habilidad: energía acumulada mediante el cultivo genético. Se llena al cultivar; al alcanzar el umbral permite un avance de reino.",
   "debug_total_energy": "Energía Psi total",
   "feature_tier_13": "True God: Solidifies eternal dimension space, controls complete element origin, can nurture divine blessing subordinates; the name outlives the world",
   "sect_rank_none": "Sin secta",

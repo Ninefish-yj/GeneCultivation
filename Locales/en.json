@@ -616,6 +616,7 @@
   "disaster_barrier_broken_state": "Shattered",
   "god_death_force_2": "Gravity and repulsion all disordered, force field law loses its master.",
   "qi": "Ability Energy",
+  "energy_bar_desc": "Ability Energy bar: energy accumulated through gene cultivation. It fills as the unit cultivates; reaching the threshold allows a realm breakthrough.",
   "debug_total_energy": "Total Psi Energy",
   "feature_tier_13": "True God: Solidifies eternal dimension space, controls complete element origin, can nurture divine blessing subordinates; the name outlives the world",
   "sect_rank_none": "No Sect",

@@ -616,6 +616,7 @@
   "disaster_barrier_broken_state": "Разрушен",
   "god_death_force_2": "Gravity and repulsion all disordered, force field law loses its master.",
   "qi": "Энергия способности",
+  "energy_bar_desc": "Полоса энергии способности: энергия, накопленная в ходе культивации генов. Заполняется по мере культивации; при достижении порога открывает прорыв.",
   "debug_total_energy": "Общая пси-энергия",
   "feature_tier_13": "True God: Solidifies eternal dimension space, controls complete element origin, can nurture divine blessing subordinates; the name outlives the world",
   "sect_rank_none": "Нет секты",

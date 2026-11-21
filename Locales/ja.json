@@ -616,6 +616,7 @@
   "disaster_barrier_broken_state": "破損",
   "god_death_force_2": "Gravity and repulsion all disordered, force field law loses its master.",
   "qi": "能力エネルギー",
+  "energy_bar_desc": "能力エネルギーゲージ：遺伝子修練で蓄積されるエネルギー。修練で溜まり、閾値に達すると境界突破が可能。",
   "debug_total_energy": "総超能エネルギー",
   "feature_tier_13": "True God: Solidifies eternal dimension space, controls complete element origin, can nurture divine blessing subordinates; the name outlives the world",
   "sect_rank_none": "宗派なし",

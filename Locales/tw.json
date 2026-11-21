@@ -646,6 +646,7 @@
   "stats_total_awakenings": "累計覺醒次數",
   "god_death_force_2": "引力斥力皆紊亂，力場法則失其主。",
   "qi": "超能能量",
+  "energy_bar_desc": "超能能量條：由基因修煉累積的能量，修煉會持續填充，達到門檻後即可突破境界。",
   "debug_total_energy": "總超能能量",
   "feature_tier_13": "超神：固化永恆維度空間，執掌完整基因本源，可孕育神眷從屬者，其名不隨世逝",
   "trait_ds_tier_08_lawbearer": "稱號級",

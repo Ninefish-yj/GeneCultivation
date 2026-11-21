@@ -616,6 +616,7 @@
   "disaster_barrier_broken_state": "Zerbrochen",
   "god_death_force_2": "Gravity and repulsion all disordered, force field law loses its master.",
   "qi": "Fähigkeitsenergie",
+  "energy_bar_desc": "Fähigkeitsenergie-Leiste: Energie, die durch Genkultivierung angesammelt wird. Füllt sich beim Kultivieren; bei Erreichen der Schwelle ist ein Durchbruch möglich.",
   "debug_total_energy": "Gesamte Psi-Energie",
   "feature_tier_13": "True God: Solidifies eternal dimension space, controls complete element origin, can nurture divine blessing subordinates; the name outlives the world",
   "sect_rank_none": "Keine Sekte",
