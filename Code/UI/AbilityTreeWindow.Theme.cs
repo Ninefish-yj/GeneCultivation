@@ -28,6 +28,26 @@ namespace Code.UI
             public static readonly Color InkWater  = new Color(0.930f, 0.920f, 0.890f, 0.045f);
         }
 
+        private static Font _artFont;
+        private static bool _artFontTried;
+
+        /// <summary>标题/水印用书法字体：按行楷 → 楷体 → 隶书顺序取系统字体，缺失则回退默认</summary>
+        private static Font ArtFont()
+        {
+            if (_artFontTried) return _artFont;
+            _artFontTried = true;
+            try
+            {
+                _artFont = Font.CreateDynamicFontFromOSFont(new[]
+                {
+                    "STXingkai", "华文行楷", "STKaiti", "华文楷体",
+                    "KaiTi", "楷体", "LiSu", "隶书"
+                }, 40);
+            }
+            catch { _artFont = null; }
+            return _artFont;
+        }
+
         private void InitStyles()
         {
             _nodeStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 12, wordWrap = false };
@@ -68,6 +88,15 @@ namespace Code.UI
 
             _nodeLeadStyle = new GUIStyle(_nodeStyle) { fontSize = 14, fontStyle = FontStyle.Bold };
             _nodeLeadStyle.normal.textColor = Theme.TitleText;
+
+            Font art = ArtFont();
+            if (art != null)
+            {
+                _displayStyle.font = art;
+                _watermarkStyle.font = art;
+                _navMenuStyle.font = art;
+                _titleStyle.font = art;
+            }
         }
     }
 }
