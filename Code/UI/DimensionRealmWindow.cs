@@ -11,8 +11,9 @@ using Code.Dimension;
 namespace Code.UI
 {
     /// <summary>
-    /// 宏观维度空间全屏UI
-    /// 背景是像素宇宙空间，单位在空间中显示为像素小人
+    /// 宏观维度空间全屏 UI（v0.59.4 星海星盘版）。
+    /// 深紫星海底 + 金色星盘；左侧菱形导航（概览/成员/功能）、左下信息卡、右下圆形功能键。
+    /// 单位在空间中显示为发光星点；星盘装饰全部程序化绘制，不依赖新贴图。
     /// </summary>
     public partial class DimensionRealmWindow
     {
@@ -21,41 +22,17 @@ namespace Code.UI
         public static DimensionRealmWindow Instance => _instance ?? (_instance = new DimensionRealmWindow());
         #endregion
 
-        #region 常量
-
-        private static float LEFT_PANEL_WIDTH => 280f;
-        private static float RIGHT_PANEL_WIDTH => 280f;
-        private static float BOTTOM_PANEL_HEIGHT => 60f;
-        
-        
-        private static float BUTTON_HEIGHT => 36f;
-        private static float BUTTON_SPACING => 8f;
-        #endregion
-
         #region 实例变量
         private bool _visible;
         private float _lastOnGuiErrorTime = -10f;   // v0.26.76：异常日志节流
         private Actor _selectedActor;
         private long _selectedInhabitantId = -1;
-        private Vector2 _leftScrollPosition;
-        private Vector2 _portraitScroll;   // v0.27.8：竖屏整列滚动
-        private Vector2 _rightScrollPosition;
+        private Vector2 _leftScrollPosition;   // 左侧面板滚动（三页共用）
 
         // 像素宇宙背景
         private Texture2D _cosmosBgTex;
         private float _starAnimationTime = 0f;
 
-        // UI纹理
-        private Texture2D _panelBgTex;
-        private Texture2D _titleBgTex;
-        private Texture2D _buttonBgTex;
-        private Texture2D _buttonHoverTex;
-        private Texture2D _activeButtonTex;
-        private Texture2D _inhabitantBgTex;
-        private Texture2D _selectedInhabitantBgTex;
-        private Texture2D _starTex;
-        // v0.26.88：像素小人统一着色纹理（窗口级缓存，杜绝每帧 new Texture2D）
-        private Texture2D _unitWhiteTex;
         // v0.26.89：星图相机平移/缩放（PC：滚轮缩放+空白拖拽平移；手机：双指捏合+单指拖拽）
         private float _camZoom = 1f;
         private Vector2 _camPan = Vector2.zero;
@@ -67,13 +44,6 @@ namespace Code.UI
         // v0.27.19：星图名字标签密集避让——已显示标签矩形（每帧 Clear 复用，避免每帧 new List）
         private readonly List<Rect> _nameLabelRects = new List<Rect>();
 
-        // 样式懒加载缓存（指南铁律：OnGUI 内禁止每帧 new GUIStyle；带纹理/透明背景的必须窗口级缓存，禁止共享池）
-        private GUIStyle _closeBtnStyle;
-        private float _closeStyleScale = -1f;   // v0.26.48：按钮字号对应的字体倍率
-        private GUIStyle _spaceBoundStyle;
-        // v0.26.84：功能按钮深色样式（缓存按字号，防每帧 new）；点击反馈状态
-        private GUIStyle _funcBtnStyle;
-        private float _funcBtnScale = -1f;
         private int _lastActionStamp = 0;
         private float _lastActionTime = -99f;
         private string _lastActionText = "";
@@ -95,7 +65,6 @@ namespace Code.UI
             Instance._selectedActor = actor;
             Instance._visible = true;
             Instance._leftScrollPosition = Vector2.zero;
-            Instance._rightScrollPosition = Vector2.zero;
             Instance.InitTextures();
             Instance.GenerateCosmosBackground();
         }
@@ -182,14 +151,7 @@ namespace Code.UI
 
         private void InitTextures()
         {
-            if (_panelBgTex != null) return;
-            _panelBgTex = CreateSolidTex(new Color(0.08f, 0.10f, 0.18f, 0.92f));
-            _titleBgTex = CreateSolidTex(new Color(0.15f, 0.20f, 0.35f, 0.95f));
-            _buttonBgTex = CreateSolidTex(new Color(0.20f, 0.28f, 0.45f, 0.9f));
-            _buttonHoverTex = CreateSolidTex(new Color(0.30f, 0.42f, 0.65f, 0.95f));
-            _activeButtonTex = CreateSolidTex(new Color(0.25f, 0.55f, 0.85f, 0.95f));
-            _inhabitantBgTex = CreateSolidTex(new Color(0.12f, 0.16f, 0.28f, 0.85f));
-            _selectedInhabitantBgTex = CreateSolidTex(new Color(0.25f, 0.45f, 0.75f, 0.9f));
+            InitCosmosTextures();
         }
 
         /// <summary>生成像素宇宙空间背景
@@ -204,13 +166,13 @@ namespace Code.UI
             const int height = 512;
             Color32[] px = new Color32[width * height];
 
-            // 深空背景渐变（深蓝色到黑色）
+            // 深空背景渐变（星海紫黑：上偏紫、下近黑）
             for (int y = 0; y < height; y++)
             {
                 float t = (float)y / height;
-                byte r = (byte)(Mathf.Lerp(0.02f, 0.08f, t) * 255f);
-                byte g = (byte)(Mathf.Lerp(0.02f, 0.06f, t) * 255f);
-                byte b = (byte)(Mathf.Lerp(0.08f, 0.15f, t) * 255f);
+                byte r = (byte)(Mathf.Lerp(0.018f, 0.095f, t) * 255f);
+                byte g = (byte)(Mathf.Lerp(0.012f, 0.055f, t) * 255f);
+                byte b = (byte)(Mathf.Lerp(0.048f, 0.180f, t) * 255f);
                 int row = y * width;
                 for (int x = 0; x < width; x++)
                 {
@@ -218,9 +180,9 @@ namespace Code.UI
                 }
             }
 
-            // 添加像素星星（不同大小和亮度）
+            // 添加像素星星（不同大小和亮度，少量金色星）
             System.Random rand = new System.Random(42);
-            const int starCount = 300;
+            const int starCount = 420;
             for (int i = 0; i < starCount; i++)
             {
                 int x = rand.Next(0, width);
@@ -229,6 +191,10 @@ namespace Code.UI
                 int size = rand.Next(1, 3);
                 byte sb = (byte)(brightness * 255f);
                 byte sb2 = (byte)(Mathf.Min(1f, brightness + 0.2f) * 255f);
+                bool gold = (i % 7) == 0;
+                Color32 sc = gold
+                    ? new Color32(sb, (byte)(Mathf.Min(1f, brightness * 0.92f) * 255f), (byte)(brightness * 0.55f * 255f), 255)
+                    : new Color32(sb, sb, sb2, 255);
 
                 for (int dy = 0; dy < size; dy++)
                 {
@@ -237,21 +203,21 @@ namespace Code.UI
                         int pxx = x + dx;
                         int pyy = y + dy;
                         if (pxx >= 0 && pxx < width && pyy >= 0 && pyy < height)
-                            px[pyy * width + pxx] = new Color32(sb, sb, sb2, 255);
+                            px[pyy * width + pxx] = sc;
                     }
                 }
             }
 
-            // 添加像素星云（不同颜色的像素云）
+            // 添加像素星云（紫罗兰为主，少量青蓝）
             Color[] nebulaColors = new Color[]
             {
-                new Color(0.3f, 0.1f, 0.5f, 0.15f),  // 紫色
-                new Color(0.1f, 0.3f, 0.5f, 0.15f),  // 蓝色
-                new Color(0.5f, 0.2f, 0.3f, 0.12f),  // 粉色
-                new Color(0.2f, 0.4f, 0.3f, 0.12f),  // 青色
+                new Color(0.42f, 0.18f, 0.62f, 0.18f),  // 紫罗兰
+                new Color(0.16f, 0.24f, 0.55f, 0.15f),  // 深蓝
+                new Color(0.45f, 0.16f, 0.40f, 0.14f),  // 品红
+                new Color(0.14f, 0.34f, 0.40f, 0.13f),  // 青
             };
 
-            const int nebulaCount = 8;
+            const int nebulaCount = 10;
             for (int i = 0; i < nebulaCount; i++)
             {
                 int cx = rand.Next(50, width - 50);
@@ -284,7 +250,7 @@ namespace Code.UI
             }
 
             _cosmosBgTex = new Texture2D(width, height, TextureFormat.RGBA32, false);
-            _cosmosBgTex.filterMode = FilterMode.Point;  // 像素风格
+            _cosmosBgTex.filterMode = FilterMode.Bilinear;   // v0.59.4：整幅拉伸后双线性更柔和
             _cosmosBgTex.SetPixels32(px);
             _cosmosBgTex.Apply();
             DSDebug.Verbose("[维度空间] 像素宇宙背景生成完成");
@@ -307,6 +273,9 @@ namespace Code.UI
                 return;
             }
 
+            // v0.59.4：星海版式固定字号（与参考图一致），不叠加模组字体倍率
+            bool oldSuppress = DSGUISkinHelper.SuppressFontScale;
+            DSGUISkinHelper.SuppressFontScale = true;
             try
             {
                 // 背景画布（星图）：唯一保留绝对坐标的部分——它铺满整屏，不是排版
@@ -315,27 +284,7 @@ namespace Code.UI
                 if (Event.current.type == EventType.Repaint) _starAnimationTime += Time.deltaTime;
                 DrawCosmosBackground();
 
-                // 右上关闭按钮（窗口外框，绝对坐标）；字号与尺寸跟随字体倍率
-                float closeScale = Code.Core.GeneCultivationConfig.UiFontScale;
-                if (_closeBtnStyle == null || Mathf.Abs(_closeStyleScale - closeScale) > 0.001f)
-                {
-                    _closeStyleScale = closeScale;
-                    _closeBtnStyle = new GUIStyle(GUI.skin.button)
-                    {
-                        fontSize = Code.Core.GeneCultivationConfig.ScaleFont(20),
-                        fontStyle = FontStyle.Bold,
-                        normal = { textColor = Color.white, background = _buttonBgTex },
-                        hover = { background = _buttonHoverTex }
-                    };
-                }
-                float closeBtn = IsPortrait
-                    ? Mathf.Max(48f, Code.Core.GeneCultivationConfig.ScaleFont(20) + 18f)   // v0.26.87：竖屏触控加大
-                    : Mathf.Max(38f, Code.Core.GeneCultivationConfig.ScaleFont(20) + 16f);
-                GUI.color = new Color(0.9f, 0.3f, 0.3f);
-                if (GUI.Button(new Rect(Screen.width - closeBtn - 12f, 10f, closeBtn, closeBtn), "×", _closeBtnStyle)) { Hide(); }
-                GUI.color = Color.white;
-
-                // v0.26.43：内容层全部流式布局（零绝对坐标）
+                // 内容层：顶部徽记 + 左侧导航 + 面板 + 星盘 + 信息卡 + 圆形功能键
                 DrawFlowUI();
 
                 InputBlocker.ReportWindowRect(new Rect(0f, 0f, Screen.width, Screen.height));
@@ -350,6 +299,10 @@ namespace Code.UI
                     Code.Core.DSDebug.Warning("[维度空间] OnGUI异常: " + e.Message + "\n" + e.StackTrace);
                 }
             }
+            finally
+            {
+                DSGUISkinHelper.SuppressFontScale = oldSuppress;
+            }
         }
 
         /// <summary>绘制像素宇宙背景</summary>
@@ -357,19 +310,25 @@ namespace Code.UI
         {
             if (_cosmosBgTex == null) return;
 
-            // 平铺背景
-            int tileX = Mathf.CeilToInt(Screen.width / 512f);
-            int tileY = Mathf.CeilToInt(Screen.height / 512f);
-            for (int y = 0; y < tileY; y++)
-            {
-                for (int x = 0; x < tileX; x++)
-                {
-                    GUI.DrawTexture(new Rect(x * 512, y * 512, 512, 512), _cosmosBgTex);
-                }
-            }
+            // v0.59.4：整幅拉伸而不是平铺——平铺会让竖向渐变每 512px 出现一道亮暗接缝
+            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), _cosmosBgTex, ScaleMode.StretchToFill, true);
 
             // 绘制闪烁的星星（动画效果）
             DrawTwinklingStars();
+
+            // v0.59.4：大面积紫/金柔光，营造星海纵深（只在 Repaint 画）
+            if (Event.current.type == EventType.Repaint && _glowTex != null)
+            {
+                float gw = Mathf.Max(Screen.width, Screen.height) * 1.1f;
+                float px = Screen.width * (0.30f + 0.03f * Mathf.Sin(_starAnimationTime * 0.2f));
+                float py = Screen.height * 0.62f;
+                DrawTint(new Rect(px - gw * 0.5f, py - gw * 0.5f, gw, gw), _glowTex,
+                    new Color(0.38f, 0.18f, 0.68f, 0.20f));
+                float gx = Screen.width * 0.82f;
+                float gy = Screen.height * 0.24f;
+                DrawTint(new Rect(gx - gw * 0.35f, gy - gw * 0.35f, gw * 0.7f, gw * 0.7f), _glowTex,
+                    new Color(0.95f, 0.72f, 0.35f, 0.10f));
+            }
         }
 
         /// <summary>绘制闪烁的星星（优化：单个白色Texture2D + GUI.color控制颜色，避免每帧创建50个Texture2D）</summary>
@@ -386,7 +345,7 @@ namespace Code.UI
 
         private void DrawTwinklingStars()
         {
-            if (_starTex == null) _starTex = CreateSolidTex(Color.white);
+            if (_cosWhiteTex == null) InitCosmosTextures();
 
             if (_starDefs == null || _starScreenW != Screen.width || _starScreenH != Screen.height)
             {
@@ -413,7 +372,7 @@ namespace Code.UI
                 float brightness = 0.5f + 0.5f * Mathf.Sin(_starAnimationTime * 2f + s.Phase);
 
                 GUI.color = new Color(brightness, brightness, Mathf.Min(1f, brightness + 0.3f), brightness * 0.8f);
-                GUI.DrawTexture(new Rect(s.X, s.Y, s.Size, s.Size), _starTex);
+                GUI.DrawTexture(new Rect(s.X, s.Y, s.Size, s.Size), _cosWhiteTex);
             }
             GUI.color = originalColor;
         }

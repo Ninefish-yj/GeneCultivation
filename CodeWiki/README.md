@@ -1,6 +1,6 @@
 # 基因修炼（Gene Cultivation）Code Wiki
 
-> 面向开发者与维护者的项目结构化文档。基于仓库源码静态分析整理，对应版本 **v0.59.3**。
+> 面向开发者与维护者的项目结构化文档。基于仓库源码静态分析整理，对应版本 **v0.59.4**。
 
 ## 1. 项目是什么
 
@@ -15,14 +15,14 @@
 | 项目属性 | 值 |
 | --- | --- |
 | 模组名 / GUID | 基因修炼（Gene Cultivation） / `GeneCultivation` |
-| 当前版本 | `0.59.3`（[mod.json](../mod.json)） |
+| 当前版本 | `0.59.4`（[mod.json](../mod.json)） |
 | 目标游戏版本 | WorldBox build `725` |
 | 语言 / 框架 | C# 11 / .NET Framework 4.8（`net48`） |
 | 宿主 | NeoModLoader（NML）+ Harmony（0Harmony） |
 | UI 技术 | UnityEngine IMGUI（`OnGUI`）+ 原版 uGUI 页面嵌入 |
 | 源码规模 | 225 个 `.cs` 文件，约 69,400 行 |
 | 资源 | 214 个 PNG（Trait/技能/基因图标），全部随包分发 |
-| 本地化 | 9 种语言 × 3269 个 key（`Locales/*.json`） |
+| 本地化 | 9 种语言 × 3273 个 key（`Locales/*.json`） |
 | 依赖 | 无强制第三方模组依赖（`Dependencies: []`） |
 
 ## 2. 功能速览
