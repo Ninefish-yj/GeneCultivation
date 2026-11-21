@@ -44,7 +44,10 @@ namespace Code.Combat
 
                 float damage = pDamage;
                 bool critVisual = false;   // 纯表现标记：伤害数字用红色，不参与任何结算
-                Actor from = pAttacker as Actor;
+                // v0.58.4：远程/武器攻击的 pAttacker 往往是武器或投射物（BaseSimObject，持有者在其 a 字段），
+                // 直接 as Actor 会得到 null → 远程普攻拿不到任何加成，还会被下面的"无来源环境伤害"判成 0 伤害。
+                // 与原版 attackRangeAction 的 initiator 解析保持一致，统一走 SimObjectAccess.GetActor。
+                Actor from = Code.Data.SimObjectAccess.GetActor(pAttacker);
                 // v0.47.0：高倍速（>50x）下跳过纯表现层调用。
                 // 命中次数 = 倍速 ticks × 参战单位数，演出链（命中火花/漫画冲击帧/叙事/电链/武器光效）
                 // 在高倍速下没人看，却按命中数线性放大；这里统一闸掉，伤害计算与状态效果不受影响。
@@ -61,7 +64,9 @@ namespace Code.Combat
                 }
 
                 // v0.26.116：11 阶+ 免疫"无来源环境伤害"（溺水/岩浆/燃烧）——原版这些伤害的 attacker 为 null
-                if (from == null && Code.Realm.HighTierFlight.ImmuneToEnvironment(__instance))
+                // v0.58.4：改判 pAttacker 是否为 null（而不是解析后的 from）。武器/投射物攻击的 pAttacker
+                // 不为 null 但可能解析不出 Actor，旧写法会把这类普通攻击一并当成环境伤害置零。
+                if (pAttacker == null && Code.Realm.HighTierFlight.ImmuneToEnvironment(__instance))
                 {
                     pDamage = 0f;
                     return;
