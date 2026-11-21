@@ -110,9 +110,10 @@ namespace Code.Combat.Fx
             if (y > 0) edgeA = Mathf.Min(edgeA, am[i - w]);
             if (y < h - 1) edgeA = Mathf.Min(edgeA, am[i + w]);
             bool rim = a > 0.42f && edgeA < 0.34f;
-            if (rim) tone = 1.50f;
-            // v0.58.0：第二道内缘光——描边内侧再提亮一档，形成动漫常见的双线轮廓
-            else if (a > 0.42f && edgeA < 0.62f) tone *= 1.06f;
+            // v0.58.1：主图元改实色混合后，最外 1px 压暗成轮廓线，亮背景上也能看清边界
+            if (rim) tone = 0.40f;
+            // 内缘再提亮一档，形成"暗轮廓 + 内高光"的动漫双线
+            else if (a > 0.42f && edgeA < 0.62f) tone *= 1.12f;
             // 细颗粒（只保留一点点，避免塑料感）
             float grain = (((x * 13 + y * 7) & 7) / 7f - 0.5f) * 0.03f;
             float lum = tone + grain;
@@ -144,7 +145,9 @@ namespace Code.Combat.Fx
             if (y > 0) edgeA = Mathf.Min(edgeA, am[i - w]);
             if (y < h - 1) edgeA = Mathf.Min(edgeA, am[i + w]);
             bool rim = a > 0.42f && edgeA < 0.34f;
-            if (rim) tone = 1.46f;
+            // v0.58.1：序列帧同样走暗轮廓 + 内高光，流动时边界不糊
+            if (rim) tone = 0.42f;
+            else if (a > 0.42f && edgeA < 0.62f) tone *= 1.10f;
             float grain = (((x * 13 + y * 7) & 7) / 7f - 0.5f) * 0.02f;
             float lum = tone + grain;
             float warm = Mathf.Clamp01(Mathf.InverseLerp(0.72f, 1.46f, tone));

@@ -124,6 +124,10 @@ namespace Code.Combat.Fx
             CombatFxParticle p = pFrames != null && pFrames.Length > 1
                 ? CombatFxCore.Spawn(pFrames, pPos, pPx, pLife, pLayer, pOrder)
                 : CombatFxCore.Spawn(pArt, pPos, pPx, pLife, pLayer, pOrder);
+            // v0.58.1：主图元改回实色混合。叠加混合在草地/沙漠等亮背景上会把它抬成白色，
+            // 颜色被冲淡；实色混合保留原色相与对比度，发光交给点缀原子与屏幕层。
+            if (p != null && p.R != null && CombatFxCore.NormalMaterial != null)
+                p.R.sharedMaterial = CombatFxCore.NormalMaterial;
             if (p != null && pFrames != null && pFrames.Length > 1)
             {
                 p.Fps = pFps;
