@@ -33,13 +33,13 @@ namespace Code.UI
             _nodeStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 12, wordWrap = false };
             _nodeStyle.normal.textColor = Theme.BodyText;
 
-            _titleStyle = new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold };
+            _titleStyle = new GUIStyle(GUI.skin.label) { fontSize = 20, fontStyle = FontStyle.Bold };
             _titleStyle.normal.textColor = Theme.TitleText;
 
-            _bodyStyle = new GUIStyle(GUI.skin.label) { fontSize = 12, wordWrap = true };
+            _bodyStyle = new GUIStyle(GUI.skin.label) { fontSize = 13, wordWrap = true };
             _bodyStyle.normal.textColor = Theme.BodyText;
 
-            _smallStyle = new GUIStyle(GUI.skin.label) { fontSize = 11, wordWrap = true };
+            _smallStyle = new GUIStyle(GUI.skin.label) { fontSize = 12, wordWrap = true };
             _smallStyle.normal.textColor = Theme.DimText;
 
             _navTitleStyle = new GUIStyle(_smallStyle) { fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft };

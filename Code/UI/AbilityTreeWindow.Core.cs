@@ -176,8 +176,8 @@ namespace Code.UI
             float pad = 24f;
             _headerRect = new Rect(pad, 12f, Screen.width - navW - pad * 2f, 104f);
             _navRect = new Rect(Screen.width - navW, 0f, navW, Screen.height);
-            float cardW = Mathf.Clamp(Screen.width * 0.34f, 380f, 470f);
-            float cardH = Mathf.Clamp(Screen.height * 0.36f, 240f, 310f);
+            float cardW = Mathf.Clamp(Screen.width * 0.40f, 380f, 640f);
+            float cardH = Mathf.Clamp(Screen.height * 0.55f, 300f, 560f);
             _cardRect = new Rect(pad, Screen.height - cardH - pad, cardW, cardH);
 
             BuildNodes();
@@ -240,15 +240,23 @@ namespace Code.UI
 
         #region 坐标与工具
 
+        private Vector2 ViewCenter()
+        {
+            float left = _cardRect.xMax + 20f;
+            float right = _navRect.x;
+            if (right - left < 320f) return new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+            return new Vector2((left + right) * 0.5f, Screen.height * 0.52f);
+        }
+
         private Vector2 ToWorld(Vector2 pScreen)
         {
-            var c = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+            Vector2 c = ViewCenter();
             return (pScreen - c) / _zoom - _pan;
         }
 
         private Vector2 ToScreen(Vector2 pWorld)
         {
-            var c = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+            Vector2 c = ViewCenter();
             return c + (pWorld + _pan) * _zoom;
         }
 
