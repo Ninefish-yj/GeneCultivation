@@ -1,9 +1,10 @@
 // ============================================================
 // 文件: CombatFxArt.Flipbooks.cs
-// 职责: 元素序列帧（flipbook）——火/雷/水/风/烟/爆 六类 10 帧循环。
+// 职责: 元素序列帧（flipbook）——火/雷/水/风/烟/爆 六类 12 帧循环。
 // 说明: v0.57.0。静态图元只能靠缩放旋转假装"在动"，形状本身不变；
-//       这里用相位驱动的噪声/折线/螺旋程序化出 10 帧，粒子按 Fps 翻页，
+//       这里用相位驱动的噪声/折线/螺旋程序化出 12 帧，粒子按 Fps 翻页，
 //       才是动漫特效"形状在流动"的来源。
+//       v0.58.0：128px（设计基准 96，PPU 补偿）＋12 帧，流动更顺、边缘更细。
 //       全部在 EnsureInit 里一次性烘焙，运行时只切 sprite，不 new 纹理。
 // ============================================================
 using System.Collections.Generic;
@@ -33,8 +34,8 @@ namespace Code.Combat.Fx
 
     internal static partial class CombatFxArt
     {
-        private const int FlipSize = 96;
-        private const int FlipFrames = 10;
+        private const int FlipSize = 128;
+        private const int FlipFrames = 12;
         private static readonly FxFlipbook[] _flipbooks = new FxFlipbook[(int)FxFlipKind.Count];
 
         /// <summary>取序列帧（惰性兜底：正常路径在 Init 已烘焙）。</summary>
@@ -81,7 +82,7 @@ namespace Code.Combat.Fx
                 FxFlipKind kind = pKind;
                 frames[f] = BuildSprite(FlipSize, FlipSize,
                     delegate (int x, int y) { return FlipAlpha(kind, phase, x, y, FlipSize, FlipSize); },
-                    100f, FilterMode.Bilinear, false);   // 序列帧保持平滑明暗，色阶只用形状表达
+                    DesignPpu(96, FlipSize), FilterMode.Bilinear, false);   // 序列帧保持平滑明暗，色阶只用形状表达
             }
             FxFlipbook book = default(FxFlipbook);
             book.Frames = frames;
@@ -125,7 +126,7 @@ namespace Code.Combat.Fx
             float body = Mathf.Clamp01(1f - d / halfW);
             if (body > 0f)
             {
-                float n = Fbm(x * 0.10f + pPhase * 6f, y * 0.10f - pPhase * 2.5f, 3);
+                float n = Fbm(x * 0.075f + pPhase * 4.5f, y * 0.075f - pPhase * 1.9f, 3);
                 body *= Mathf.Lerp(0.55f, 1.05f, n);
                 body *= Mathf.Lerp(0.35f, 1f, Mathf.SmoothStep(0f, 0.55f, ny + 0.35f));
             }
@@ -161,8 +162,8 @@ namespace Code.Combat.Fx
                     + Mathf.Sin(pPhase * Tau + s * 2.1f) * w * 0.085f
                     + Mathf.Sin(pPhase * Tau * 2f + s * 4.7f) * w * 0.035f;
                 float ny = Mathf.Lerp(h * 0.92f, h * 0.10f, t);
-                a = Mathf.Max(a, SegGlow(x, y, prevX, prevY, nx, ny, 2.2f));
-                a = Mathf.Max(a, SegGlow(x, y, prevX, prevY, nx, ny, 7.0f) * 0.22f);
+                a = Mathf.Max(a, SegGlow(x, y, prevX, prevY, nx, ny, 2.9f));
+                a = Mathf.Max(a, SegGlow(x, y, prevX, prevY, nx, ny, 9.3f) * 0.22f);
                 prevX = nx;
                 prevY = ny;
             }
@@ -172,7 +173,7 @@ namespace Code.Combat.Fx
             {
                 float bx = cx + Mathf.Sin(pPhase * Tau + 1.3f) * w * 0.06f;
                 float by = h * 0.50f;
-                a = Mathf.Max(a, SegGlow(x, y, bx, by, bx + w * 0.16f, by + h * 0.12f, 1.7f));
+                a = Mathf.Max(a, SegGlow(x, y, bx, by, bx + w * 0.16f, by + h * 0.12f, 2.3f));
             }
             return Mathf.Clamp01(a);
         }
@@ -220,7 +221,7 @@ namespace Code.Combat.Fx
             float dx = x - cx, dy = y - cy;
             float rr = Mathf.Sqrt(dx * dx + dy * dy) / (w * 0.48f);
             if (rr > 1f) return 0f;
-            float n = Fbm(x * 0.045f + pPhase * 3.2f, y * 0.045f - pPhase * 1.8f, 4);
+            float n = Fbm(x * 0.034f + pPhase * 3.2f, y * 0.034f - pPhase * 1.8f, 4);
             float body = Mathf.Clamp01((n - 0.34f) * 3.2f);
             return Mathf.Clamp01(body * Mathf.SmoothStep(0f, 1f, 1f - rr));
         }

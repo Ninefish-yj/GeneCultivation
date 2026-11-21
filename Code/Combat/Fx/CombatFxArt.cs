@@ -43,7 +43,7 @@ namespace Code.Combat.Fx
         private static Sprite _customCircle;
         internal static Sprite CustomCircle { get { EnsureInit(); return _customCircle; } }
 
-        // ---- v0.48.5 精细图元库（128px，主体+纹样+高光+碎屑多层构造；命名统一 Detailed*）----
+        // ---- v0.58.0 精细图元库（160px，设计基准 128，主体+纹样+高光+碎屑多层构造；命名统一 Detailed*）----
         // 元素（12）
         private static Sprite _detailedFireVortex;
         internal static Sprite DetailedFireVortex { get { EnsureInit(); return _detailedFireVortex; } }      // 火焰漩涡
@@ -231,38 +231,38 @@ namespace Code.Combat.Fx
                 _glint = Make(48, 48, (x, y) => MangaGlintAt(x, y, 48, 48), DesignPpu(9, 48));   // 四芒星闪（原 9×9 放大后像"叉"，提分辨率+改形）
                 _burst = Make(64, 64, (x, y) => MiniBurstAt(x, y, 64, 64), DesignPpu(21, 64));   // 漫画小爆星（白核+8芒）
                 _white = Make(1, 1, (x, y) => 1f);
-                // v0.48.5：精细图元库（全部 128px，世界尺寸由粒子 Px 控制，PPU 100）
-                _detailedFireVortex = MakeDetailedFireVortex(128, 128);
-                _detailedIceLotus = MakeDetailedIceLotus(128, 128);
-                _detailedStormCloud = MakeDetailedStormCloud(128, 128);
-                _detailedWaterSpout = MakeDetailedWaterSpout(128, 128);
-                _detailedWindCyclone = MakeDetailedWindCyclone(128, 128);
-                _detailedRockSpikes = MakeDetailedRockSpikes(128, 128);
-                _detailedMetalLotus = MakeDetailedMetalLotus(128, 128);
-                _detailedWorldTree = MakeDetailedWorldTree(128, 128);
-                _detailedHolyWheel = MakeDetailedHolyWheel(128, 128);
-                _detailedAbyssRift = MakeDetailedAbyssRift(128, 128);
-                _detailedVoidDistortion = MakeDetailedVoidDistortion(128, 128);
-                _detailedSoulLantern = MakeDetailedSoulLantern(128, 128);
-                _detailedSpearThrust = MakeDetailedSpearThrust(128, 128);
-                _detailedBowDraw = MakeDetailedBowDraw(128, 128);
-                _detailedHammerSmash = MakeDetailedHammerSmash(128, 128);
-                _detailedDaggerCombo = MakeDetailedDaggerCombo(128, 128);
-                _detailedWhipLash = MakeDetailedWhipLash(128, 128);
-                _detailedChainHook = MakeDetailedChainHook(128, 128);
-                _detailedShieldBash = MakeDetailedShieldBash(128, 128);
-                _detailedSwordRain = MakeDetailedSwordRain(128, 128);
-                _detailedRuneMandal = MakeDetailedRuneMandal(128, 128);
-                _detailedSealArray = MakeDetailedSealArray(128, 128);
-                _detailedHealingBloom = MakeDetailedHealingBloom(128, 128);
-                _detailedPoisonBloom = MakeDetailedPoisonBloom(128, 128);
-                _detailedTimeHourglass = MakeDetailedTimeHourglass(128, 128);
-                _detailedSoulChain = MakeDetailedSoulChain(128, 128);
-                _detailedBloodMoon = MakeDetailedBloodMoon(128, 128);
-                _detailedStarChart = MakeDetailedStarChart(128, 128);
-                _detailedGlassShatter = MakeDetailedGlassShatter(128, 128);
-                _detailedCompositeShockRings = MakeDetailedCompositeShockRings(128, 128);
-                _detailedDebrisCone = MakeDetailedDebrisCone(128, 128);
+                // v0.58.0：精细图元提高到 160px（设计基准仍 128，PPU 等比补偿，世界尺寸不变）
+                _detailedFireVortex = MakeDetailedFireVortex(160, 160);
+                _detailedIceLotus = MakeDetailedIceLotus(160, 160);
+                _detailedStormCloud = MakeDetailedStormCloud(160, 160);
+                _detailedWaterSpout = MakeDetailedWaterSpout(160, 160);
+                _detailedWindCyclone = MakeDetailedWindCyclone(160, 160);
+                _detailedRockSpikes = MakeDetailedRockSpikes(160, 160);
+                _detailedMetalLotus = MakeDetailedMetalLotus(160, 160);
+                _detailedWorldTree = MakeDetailedWorldTree(160, 160);
+                _detailedHolyWheel = MakeDetailedHolyWheel(160, 160);
+                _detailedAbyssRift = MakeDetailedAbyssRift(160, 160);
+                _detailedVoidDistortion = MakeDetailedVoidDistortion(160, 160);
+                _detailedSoulLantern = MakeDetailedSoulLantern(160, 160);
+                _detailedSpearThrust = MakeDetailedSpearThrust(160, 160);
+                _detailedBowDraw = MakeDetailedBowDraw(160, 160);
+                _detailedHammerSmash = MakeDetailedHammerSmash(160, 160);
+                _detailedDaggerCombo = MakeDetailedDaggerCombo(160, 160);
+                _detailedWhipLash = MakeDetailedWhipLash(160, 160);
+                _detailedChainHook = MakeDetailedChainHook(160, 160);
+                _detailedShieldBash = MakeDetailedShieldBash(160, 160);
+                _detailedSwordRain = MakeDetailedSwordRain(160, 160);
+                _detailedRuneMandal = MakeDetailedRuneMandal(160, 160);
+                _detailedSealArray = MakeDetailedSealArray(160, 160);
+                _detailedHealingBloom = MakeDetailedHealingBloom(160, 160);
+                _detailedPoisonBloom = MakeDetailedPoisonBloom(160, 160);
+                _detailedTimeHourglass = MakeDetailedTimeHourglass(160, 160);
+                _detailedSoulChain = MakeDetailedSoulChain(160, 160);
+                _detailedBloodMoon = MakeDetailedBloodMoon(160, 160);
+                _detailedStarChart = MakeDetailedStarChart(160, 160);
+                _detailedGlassShatter = MakeDetailedGlassShatter(160, 160);
+                _detailedCompositeShockRings = MakeDetailedCompositeShockRings(160, 160);
+                _detailedDebrisCone = MakeDetailedDebrisCone(160, 160);
                 // v0.51 原子库（96px 足够；作为主图元之外的第二层）
                 _atomRing = MakeAtomRing(96, 96);
                 _atomArc = MakeAtomArc(96, 96);

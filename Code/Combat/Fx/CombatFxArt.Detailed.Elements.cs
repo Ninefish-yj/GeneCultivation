@@ -1,7 +1,7 @@
 // ============================================================
 // 文件: CombatFxArt.Detailed.Elements.cs
 // 归属: CombatFxArt（程序化战斗图元工厂）
-// 职责: 128px 精细元素图元：火焰漩涡/冰莲/雷暴云/水龙卷/风旋/岩刺群/
+// 职责: 160px 精细元素图元（设计基准 128）：火焰漩涡/冰莲/雷暴云/水龙卷/风旋/岩刺群/
 //       金莲/世界树/圣光轮/深渊裂隙/空间扭曲/魂灯
 // 说明: 每个图元均为多层构造（主体填充 + 内部纹样 + 边缘高光 + 微粒/碎屑），
 //       只输出 alpha，颜色一律由粒子 Grad 控制。
@@ -17,7 +17,7 @@ namespace Code.Combat.Fx
         /// <summary>火焰漩涡：三条对数螺旋焰臂 + 内焰核 + 边缘侵蚀 + 余烬。</summary>
         private static Sprite MakeDetailedFireVortex(int w, int h)
         {
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
                 if (r > 1f) return 0f;
@@ -49,7 +49,7 @@ namespace Code.Combat.Fx
         /// <summary>冰莲：外 8 瓣 + 内 8 瓣（旋转 22.5°）+ 六棱花心 + 冰裂纹。</summary>
         private static Sprite MakeDetailedIceLotus(int w, int h)
         {
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
                 float a = 0f;
@@ -98,7 +98,7 @@ namespace Code.Combat.Fx
             float[] ccy = { 0.65f, 0.74f, 0.78f, 0.73f, 0.64f };
             float[] ccr = { 0.145f, 0.19f, 0.21f, 0.18f, 0.14f };
             float[] boltX = { 0.29f, 0.51f, 0.70f };
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 float u = (x + 0.5f) / w, v = (y + 0.5f) / h;
                 float cloud = 0f;
@@ -148,7 +148,7 @@ namespace Code.Combat.Fx
         /// <summary>水龙卷：上细下粗的旋转水柱 + 拧绞水带 + 底部水花环 + 水珠。</summary>
         private static Sprite MakeDetailedWaterSpout(int w, int h)
         {
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 float u = (x + 0.5f) / w, v = (y + 0.5f) / h;
                 float cx = 0.50f + 0.030f * Mathf.Sin(v * 7.5f + 0.6f);
@@ -179,7 +179,7 @@ namespace Code.Combat.Fx
         /// <summary>风旋：四条螺旋弧带（带端头卷） + 外层风晕 + 细流线。</summary>
         private static Sprite MakeDetailedWindCyclone(int w, int h)
         {
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
                 if (r > 1f) return 0f;
@@ -217,7 +217,7 @@ namespace Code.Combat.Fx
             float[] sh = { 0.32f, 0.50f, 0.66f, 0.44f, 0.56f, 0.28f };
             float[] sw = { 0.085f, 0.105f, 0.135f, 0.095f, 0.115f, 0.075f };
             float[] tilt = { -0.02f, 0.012f, -0.015f, 0.02f, -0.01f, 0.015f };
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 float u = (x + 0.5f) / w, v = (y + 0.5f) / h;
                 float a = 0f;
@@ -257,7 +257,7 @@ namespace Code.Combat.Fx
         /// <summary>金莲：六片剑形金属瓣（硬分面 + 刃缘高光） + 护环 + 六棱宝心 + 铆钉。</summary>
         private static Sprite MakeDetailedMetalLotus(int w, int h)
         {
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
                 float step = Mathf.PI * 2f / 6f;
@@ -310,7 +310,7 @@ namespace Code.Combat.Fx
                 float ex = baseX + (i - 2) * 0.11f * w;
                 segs.Add(new float[] { baseX, baseY, ex, baseY - h * 0.055f, 3.2f });
             }
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 float a = 0f;
                 for (int i = 0; i < segs.Count; i++)
@@ -356,7 +356,7 @@ namespace Code.Combat.Fx
         /// <summary>圣光轮：外环 + 24 道外芒 + 8 辐条 + 内环 + 符文刻线 + 八芒核心。</summary>
         private static Sprite MakeDetailedHolyWheel(int w, int h)
         {
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
                 if (r > 1f) return 0f;
@@ -428,7 +428,7 @@ namespace Code.Combat.Fx
             float[] shardU = { 0.10f, 0.88f, 0.16f, 0.84f, 0.22f, 0.90f, 0.30f, 0.78f };
             float[] shardV = { 0.62f, 0.72f, 0.34f, 0.42f, 0.80f, 0.28f, 0.20f, 0.56f };
             float[] shardS = { 5f, 4f, 6f, 5f, 4f, 5f, 4f, 6f };
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 float u = (x + 0.5f) / w, v = (y + 0.5f) / h;
                 float half = 0.05f + 0.16f * Mathf.Sin(Mathf.PI * v);
@@ -469,7 +469,7 @@ namespace Code.Combat.Fx
         /// <summary>空间扭曲：中心奇点 + 五圈被扭曲/断裂的同心环 + 向内旋的流线。</summary>
         private static Sprite MakeDetailedVoidDistortion(int w, int h)
         {
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
                 if (r > 1f) return 0f;
@@ -508,7 +508,7 @@ namespace Code.Combat.Fx
                 wisps.Add(new float[] { x0 * w, y0 * h, (x0 + 0.07f) * w, (y0 + 0.10f) * h,
                                         (x0 + 0.03f) * w, (y0 + 0.20f) * h });
             }
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 float u = (x + 0.5f) / w, v = (y + 0.5f) / h;
                 DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);

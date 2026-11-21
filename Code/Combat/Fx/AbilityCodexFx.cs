@@ -396,7 +396,7 @@ namespace Code.Combat.Fx
         {
             string[] extras = pFx.Extras;
             if (extras == null || extras.Length == 0) return;
-            int n = Mathf.Min(3, extras.Length);
+            int n = Mathf.Min(4, extras.Length);   // v0.58.0：三段第 4 层（DivineCircle）不再被截断
             for (int i = 0; i < n; i++)
             {
                 Sprite sprite = AddArtSprite(extras[i]);

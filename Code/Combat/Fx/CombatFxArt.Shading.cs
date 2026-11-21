@@ -72,7 +72,10 @@ namespace Code.Combat.Fx
         private static byte CelBandOf(int x, int y, int w, int h)
         {
             float r = Radius01(x, y, w, h);
-            float baseLum = Mathf.Lerp(1.30f, 0.66f, r) + (SurfacePatch(x, y, 1f) - 0.5f) * 0.16f;
+            // v0.58.0：叠第二层高频扰动，色带边界出现细碎起伏，不再是整块平滑过渡
+            float baseLum = Mathf.Lerp(1.30f, 0.66f, r)
+                + (SurfacePatch(x, y, 1f) - 0.5f) * 0.16f
+                + (ValueNoise(x * 0.66f + 13.7f, y * 0.66f + 2.9f) - 0.5f) * 0.05f;
             return (byte)Mathf.RoundToInt(Mathf.Clamp01((baseLum - 0.62f) / 0.22f) * 3f);
         }
 
@@ -89,6 +92,8 @@ namespace Code.Combat.Fx
             tone = Mathf.Lerp(tone, baseLum, 0.30f);         // 30% 连续过渡，色带之间不硬切
             // 表面斑驳：让同一色带内部有明暗变化（解决"一块大的"）
             tone += (SurfacePatch(x, y, 1f) - 0.5f) * 0.14f;
+            // v0.58.0：叠一层细纹理（约 2px 尺度），放大后仍能看到笔触级变化
+            tone += (ValueNoise(x * 0.62f + 21.3f, y * 0.62f + 9.1f) - 0.5f) * 0.06f;
             // 纯白核（加法混合下会真正发亮）
             if (r < 0.16f) tone = 1.66f;
             // 色块分界线：相邻像素跨带时压暗偏紫，模仿动画的色块描边
@@ -106,6 +111,8 @@ namespace Code.Combat.Fx
             if (y < h - 1) edgeA = Mathf.Min(edgeA, am[i + w]);
             bool rim = a > 0.42f && edgeA < 0.34f;
             if (rim) tone = 1.50f;
+            // v0.58.0：第二道内缘光——描边内侧再提亮一档，形成动漫常见的双线轮廓
+            else if (a > 0.42f && edgeA < 0.62f) tone *= 1.06f;
             // 细颗粒（只保留一点点，避免塑料感）
             float grain = (((x * 13 + y * 7) & 7) / 7f - 0.5f) * 0.03f;
             float lum = tone + grain;
@@ -129,6 +136,8 @@ namespace Code.Combat.Fx
             float r = Radius01(x, y, w, h);
             float tone = Mathf.Lerp(1.34f, 0.72f, r);
             tone += (SurfacePatch(x, y, 1.4f) - 0.5f) * 0.10f;
+            // v0.58.0：序列帧同样加细纹理，流动时不至于糊成一片
+            tone += (ValueNoise(x * 0.55f + 17.1f, y * 0.55f + 6.4f) - 0.5f) * 0.05f;
             float edgeA = 1f;
             if (x > 0) edgeA = Mathf.Min(edgeA, am[i - 1]);
             if (x < w - 1) edgeA = Mathf.Min(edgeA, am[i + 1]);

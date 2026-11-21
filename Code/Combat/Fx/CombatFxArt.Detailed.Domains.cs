@@ -1,7 +1,7 @@
 // ============================================================
 // 文件: CombatFxArt.Detailed.Domains.cs
 // 归属: CombatFxArt（程序化战斗图元工厂）
-// 职责: 128px 精细领域/状态/冲击图元：符文曼陀罗/封印阵/治疗花/毒花/
+// 职责: 160px 精细领域/状态/冲击图元（设计基准 128）：符文曼陀罗/封印阵/治疗花/毒花/
 //       时间沙漏/灵魂锁链/血月/星图/玻璃碎裂/复合冲击环/碎屑锥
 // 说明: 领域类以线描为主（环/花瓣/符文/辐条），冲击类以裂线/碎片/尘屑为主；
 //       全部只输出 alpha，颜色由粒子 Grad 控制。
@@ -16,7 +16,7 @@ namespace Code.Combat.Fx
         /// <summary>符文曼陀罗：五层环 + 十二瓣莲纹 + 24 刻度 + 八组符文短笔 + 八芒核心。</summary>
         private static Sprite MakeDetailedRuneMandal(int w, int h)
         {
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
                 if (r > 1f) return 0f;
@@ -70,7 +70,7 @@ namespace Code.Combat.Fx
         /// <summary>封印阵：方框 + 旋转内方 + 内接圆 + 四向锁链带 + 四枚大符文 + 六棱核心。</summary>
         private static Sprite MakeDetailedSealArray(int w, int h)
         {
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 float u = (x + 0.5f) / w, v = (y + 0.5f) / h;
                 float du = u - 0.5f, dv = v - 0.5f;
@@ -131,7 +131,7 @@ namespace Code.Combat.Fx
         {
             float[] sparkX = { 0.16f, 0.82f, 0.20f, 0.78f, 0.50f, 0.88f };
             float[] sparkY = { 0.66f, 0.72f, 0.30f, 0.24f, 0.86f, 0.44f };
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 float u = (x + 0.5f) / w, v = (y + 0.5f) / h;
                 DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
@@ -206,7 +206,7 @@ namespace Code.Combat.Fx
             float[] bx = { 0.20f, 0.78f, 0.30f, 0.72f, 0.86f, 0.14f };
             float[] by = { 0.78f, 0.30f, 0.22f, 0.82f, 0.50f, 0.48f };
             float[] br = { 0.024f, 0.018f, 0.015f, 0.021f, 0.013f, 0.017f };
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 float u = (x + 0.5f) / w, v = (y + 0.5f) / h;
                 DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
@@ -277,7 +277,7 @@ namespace Code.Combat.Fx
         /// <summary>时间沙漏：上下玻璃球 + 木框竖柱 + 流沙与沙堆 + 沙粒 + 外圈时间刻度。</summary>
         private static Sprite MakeDetailedTimeHourglass(int w, int h)
         {
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 float u = (x + 0.5f) / w, v = (y + 0.5f) / h;
                 float du = u - 0.5f;
@@ -366,7 +366,7 @@ namespace Code.Combat.Fx
             }
             float[] sx = { 0.17f, 0.29f, 0.72f };
             float[] sy = { 0.60f, 0.34f, 0.78f };
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 float a = 0f;
                 // 左右锁链
@@ -418,7 +418,7 @@ namespace Code.Combat.Fx
             float[] craterY = { 0.62f, 0.70f, 0.54f, 0.82f, 0.44f };
             float[] craterR = { 0.09f, 0.055f, 0.045f, 0.050f, 0.070f };
             float[] dripX = { 0.38f, 0.53f, 0.66f };
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 float u = (x + 0.5f) / w, v = (y + 0.5f) / h;
                 float du = (x - w * 0.5f) / (w * 0.5f);
@@ -482,7 +482,7 @@ namespace Code.Combat.Fx
                            3.8f, 2.2f, 2.0f, 2.0f, 2.2f, 2.4f };
             int[] edges = { 0,1, 0,2, 1,3, 1,4, 4,5, 2,5, 2,8, 5,6,
                             6,9, 8,9, 3,10, 6,11, 0,12, 1,13 };
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
                 float a = 0f;
@@ -535,7 +535,7 @@ namespace Code.Combat.Fx
             }
             float[] chipX = { 0.10f, 0.88f, 0.72f, 0.22f, 0.90f, 0.60f, 0.16f, 0.80f, 0.34f, 0.48f };
             float[] chipY = { 0.86f, 0.80f, 0.14f, 0.10f, 0.42f, 0.88f, 0.42f, 0.22f, 0.90f, 0.06f };
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 float a = 0f;
                 float rdx = x - ix, rdy = y - iy;
@@ -589,7 +589,7 @@ namespace Code.Combat.Fx
         /// <summary>复合冲击环：三层粗细不同且带断口的冲击环 + 20 道外芒 + 八芒内核 + 环间尘点。</summary>
         private static Sprite MakeDetailedCompositeShockRings(int w, int h)
         {
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
                 if (r > 1f) return 0f;
@@ -654,7 +654,7 @@ namespace Code.Combat.Fx
                 csp[i] = 1.6f + Rand01(i, 29) * 2.6f;
                 cang[i] = angDir + 0.6f;
             }
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 float a = 0f;
                 // 碎片（菱形小块，带分面）

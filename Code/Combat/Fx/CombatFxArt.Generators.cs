@@ -122,6 +122,11 @@ namespace Code.Combat.Fx
         private static Sprite Make(int w, int h, Func<int, int, float> alpha, float ppu = 100f)
             => BuildSprite(w, h, alpha, ppu);
 
+        /// <summary>v0.58.0：精细图元统一入口。设计基准 128px，实际像素可上调，
+        /// 由 DesignPpu 等比提高 PPU，世界尺寸与旧版完全一致（只增加细节）。</summary>
+        private static Sprite MakeDetailed(int w, int h, Func<int, int, float> alpha)
+            => Make(w, h, alpha, DesignPpu(128, w));
+
         // ------------------------------------------------ v0.39.32 高级图元 v4 --
         // 原则：先保证"一眼能认出是什么"（火苗/六角冰晶/锯齿闪电/放射血溅/烟团），
         // 再只在**边缘**用 FBM 侵蚀，而不是让噪声主导形状。

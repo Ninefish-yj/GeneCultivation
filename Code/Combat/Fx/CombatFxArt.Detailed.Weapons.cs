@@ -1,7 +1,7 @@
 // ============================================================
 // 文件: CombatFxArt.Detailed.Weapons.cs
 // 归属: CombatFxArt（程序化战斗图元工厂）
-// 职责: 128px 精细兵器/动作图元：枪刺/弓张/锤击/匕首连击/鞭击/锁链钩/盾击/剑雨
+// 职责: 160px 精细兵器/动作图元（设计基准 128）：枪刺/弓张/锤击/匕首连击/鞭击/锁链钩/盾击/剑雨
 // 说明: 兵刃 = 双线杆身 + 分面刃身 + 刃缘高光 + 缠绕纹；动作 = 兵刃 + 速度线 + 冲击碎屑。
 // ============================================================
 using System;
@@ -19,7 +19,7 @@ namespace Code.Combat.Fx
             float vx = bx - ax, vy = by - ay;
             float len = Mathf.Sqrt(vx * vx + vy * vy);
             float ux = vx / len, uy = vy / len;
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 float s = ((x - ax) * ux + (y - ay) * uy) / len;      // 0..1 沿枪身
                 float q = -(x - ax) * uy + (y - ay) * ux;             // 像素横向偏移
@@ -71,7 +71,7 @@ namespace Code.Combat.Fx
         /// <summary>弓张：反曲弓身双线 + 拉满的弓弦 V + 搭箭 + 箭羽 + 弦后速度线。</summary>
         private static Sprite MakeDetailedBowDraw(int w, int h)
         {
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 float u = (x + 0.5f) / w, v = (y + 0.5f) / h;
                 float a = 0f;
@@ -128,7 +128,7 @@ namespace Code.Combat.Fx
             float ix = w * 0.17f, iy = h * 0.18f;
             float[] crackAng = { 0.15f, 0.85f, 1.55f, 2.25f, 2.95f };
             float[] crackLen = { 16f, 22f, 14f, 20f, 12f };
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 float a = 0f;
                 // 锤头：旋转圆角矩形
@@ -196,7 +196,7 @@ namespace Code.Combat.Fx
             float[] ccy = { 0.30f, 0.44f, 0.70f };
             float[] cca = { -0.55f, 0.55f, 1.35f };
             float[] ccs = { 0.85f, 1.00f, 0.80f };
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 float a = 0f;
                 // 背景三道斩弧
@@ -238,7 +238,7 @@ namespace Code.Combat.Fx
         {
             float[] px = { 0.10f, 0.20f, 0.33f, 0.48f, 0.62f, 0.72f, 0.76f, 0.72f, 0.62f, 0.54f, 0.52f, 0.56f, 0.62f, 0.64f };
             float[] py = { 0.10f, 0.22f, 0.32f, 0.30f, 0.22f, 0.30f, 0.44f, 0.56f, 0.66f, 0.76f, 0.84f, 0.88f, 0.84f, 0.76f };
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 float a = 0f;
                 int n = px.Length;
@@ -288,7 +288,7 @@ namespace Code.Combat.Fx
                 float dydt = 0.70f - 0.12f * Mathf.PI * Mathf.Cos(t * Mathf.PI * 2f);
                 la[i] = Mathf.Atan2(dydt, dxdt) + (i % 2 == 0 ? Mathf.PI * 0.5f : 0f);
             }
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 float a = 0f;
                 for (int i = 0; i < n; i++)
@@ -324,7 +324,7 @@ namespace Code.Combat.Fx
         /// <summary>盾击：鸢形盾（分面盾面 + 双线盾缘 + 中央盾徽） + 左侧冲击裂纹/冲击环/速度线。</summary>
         private static Sprite MakeDetailedShieldBash(int w, int h)
         {
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 float u = (x + 0.5f) / w, v = (y + 0.5f) / h;
                 float a = 0f;
@@ -387,7 +387,7 @@ namespace Code.Combat.Fx
                 sca[i] = 0.92f + ((i % 3) - 1) * 0.10f;
                 scs[i] = 0.62f + (i % 4) * 0.13f;
             }
-            return Make(w, h, (x, y) =>
+            return MakeDetailed(w, h, (x, y) =>
             {
                 float a = 0f;
                 for (int i = 0; i < n; i++)
