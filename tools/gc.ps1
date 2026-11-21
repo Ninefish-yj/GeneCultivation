@@ -29,6 +29,18 @@ function Resolve-GitExe {
 }
 $script:GitExe = Resolve-GitExe
 
+# 统一调用 git：临时放宽 ErrorActionPreference，避免 git 进度/提示走 stderr 被 Stop 模式误判为终止异常；成败以退出码为准
+function Invoke-Git {
+    param([Parameter(ValueFromRemainingArguments = $true)][string[]]$GitArgs)
+    if ($null -eq $script:GitExe) { return [pscustomobject]@{ Code = -1; Output = @() } }
+    $prev = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    $out = & $script:GitExe @GitArgs 2>&1
+    $code = $LASTEXITCODE
+    $ErrorActionPreference = $prev
+    return [pscustomobject]@{ Code = $code; Output = @($out) }
+}
+
 # ---------- 输出工具 ----------
 $script:BoxWidth = 64
 
@@ -105,8 +117,10 @@ function Get-Targets {
 
 function Get-GitSummary {
     if ($null -eq $script:GitExe) { return @{ Changed = @(); LastCommit = '(未找到 git)'; Dirty = $false } }
-    $changed = @(& $script:GitExe -C $modDir status --short 2>$null)
-    $last = (& $script:GitExe -C $modDir log -1 --pretty=format:'%h %s' 2>$null)
+    $ch = Invoke-Git -C $modDir status --short
+    $changed = @($ch.Output | ForEach-Object { $_.ToString().Trim() } | Where-Object { $_ })
+    $lg = Invoke-Git -C $modDir log -1 --pretty=format:'%h %s'
+    $last = [string]($lg.Output | Select-Object -First 1)
     return @{ Changed = $changed; LastCommit = $last; Dirty = ($changed.Count -gt 0) }
 }
 
@@ -256,7 +270,8 @@ function Invoke-Pull {
     Push-Location $modDir
     try {
         # 1. 工作区必须干净，避免拉取时覆盖未提交改动
-        $changed = @(& $script:GitExe status --short 2>$null)
+        $ch = Invoke-Git status --short
+        $changed = @($ch.Output | ForEach-Object { $_.ToString().Trim() } | Where-Object { $_ })
         if ($changed.Count -gt 0) {
             Write-Warn ('有 ' + $changed.Count + ' 个未提交改动，为避免冲突已中止拉取')
             $changed | Select-Object -First 10 | ForEach-Object { Write-Host ('    ' + $_) -ForegroundColor Yellow }
@@ -266,13 +281,14 @@ function Invoke-Pull {
 
         # 2. 抓取远端引用
         Write-Info '正在 fetch origin ...'
-        & $script:GitExe fetch origin 2>&1 | ForEach-Object { Write-Host ('    ' + $_) -ForegroundColor DarkGray }
-        if ($LASTEXITCODE -ne 0) { Write-Err 'fetch 失败（检查网络 / SSH 凭据）'; return $false }
+        $fr = Invoke-Git fetch origin
+        $fr.Output | ForEach-Object { Write-Host ('    ' + [string]$_) -ForegroundColor DarkGray }
+        if ($fr.Code -ne 0) { Write-Err 'fetch 失败（检查网络 / SSH 凭据）'; return $false }
 
-        $local  = (& $script:GitExe rev-parse HEAD).Trim()
-        $remote = (& $script:GitExe rev-parse origin/main).Trim()
-        $behind = [int](& $script:GitExe rev-list --count HEAD..origin/main)
-        $ahead  = [int](& $script:GitExe rev-list --count origin/main..HEAD)
+        $local  = ([string]((Invoke-Git rev-parse HEAD).Output | Select-Object -First 1)).Trim()
+        $remote = ([string]((Invoke-Git rev-parse origin/main).Output | Select-Object -First 1)).Trim()
+        $behind = [int]([string]((Invoke-Git rev-list --count HEAD..origin/main).Output | Select-Object -First 1))
+        $ahead  = [int]([string]((Invoke-Git rev-list --count origin/main..HEAD).Output | Select-Object -First 1))
         Write-KV '本地提交' ($local.Substring(0, 7)) 'DarkGray'
         Write-KV '远端 main' ($remote.Substring(0, 7)) 'DarkGray'
         Write-KV '落后' $behind.ToString() 'White'
@@ -281,14 +297,16 @@ function Invoke-Pull {
         if ($local -eq $remote) { Write-Ok '已是远端最新，无需拉取'; return $true }
 
         # 3. 判断能否快进：本地必须是远端祖先且没有本地独立提交
-        & $script:GitExe merge-base --is-ancestor HEAD origin/main 2>$null
-        $canFF = ($LASTEXITCODE -eq 0)
+        $anc = Invoke-Git merge-base --is-ancestor HEAD origin/main
+        $canFF = ($anc.Code -eq 0)
 
         if ($canFF -and $ahead -eq 0) {
             Write-Info '本地为远端祖先，执行快进合并 ...'
-            & $script:GitExe merge --ff-only origin/main 2>&1 | ForEach-Object { Write-Host ('    ' + $_) -ForegroundColor DarkGray }
-            if ($LASTEXITCODE -ne 0) { Write-Err '快进合并失败'; return $false }
-            Write-Ok ('已快进到 ' + ((& $script:GitExe rev-parse --short HEAD).Trim()))
+            $mg = Invoke-Git merge --ff-only origin/main
+            $mg.Output | ForEach-Object { Write-Host ('    ' + [string]$_) -ForegroundColor DarkGray }
+            if ($mg.Code -ne 0) { Write-Err '快进合并失败'; return $false }
+            $short = ([string]((Invoke-Git rev-parse --short HEAD).Output | Select-Object -First 1)).Trim()
+            Write-Ok ('已快进到 ' + $short)
             return $true
         }
 
@@ -310,10 +328,12 @@ function Invoke-Push {
     }
     Push-Location $modDir
     try {
-        $changed = @(& $script:GitExe status --short 2>$null)
+        $ch = Invoke-Git status --short
+        $changed = @($ch.Output | ForEach-Object { $_.ToString().Trim() } | Where-Object { $_ })
         if ($changed.Count -eq 0) {
             Write-Info '没有改动，仅推送已有提交'
-            & $script:GitExe push origin main | Out-Null
+            $p = Invoke-Git push origin main
+            if ($p.Code -ne 0) { Write-Err '推送失败'; return $false }
             Write-Ok '推送完成'
             return $true
         }
@@ -322,11 +342,14 @@ function Invoke-Push {
         foreach ($c in $changed) { $i++; Write-Host ('    ' + $i.ToString().PadLeft(2) + '. ' + $c) -ForegroundColor Yellow }
         $msg = Read-Host '  提交说明（留空=取消）'
         if ([string]::IsNullOrWhiteSpace($msg)) { Write-Info '已取消'; return $false }
-        & $script:GitExe add -A
-        & $script:GitExe commit -m $msg | Out-Null
+        $null = Invoke-Git add -A
+        $cm = Invoke-Git commit -m $msg
+        if ($cm.Code -ne 0) { Write-Err '提交失败'; return $false }
         Write-Ok '已提交'
-        & $script:GitExe pull --rebase | Out-Null
-        & $script:GitExe push origin main | Out-Null
+        $rb = Invoke-Git pull --rebase
+        if ($rb.Code -ne 0) { Write-Err 'rebase 失败，请手动处理冲突'; return $false }
+        $p2 = Invoke-Git push origin main
+        if ($p2.Code -ne 0) { Write-Err '推送失败'; return $false }
         Write-Ok ('已推送：' + $msg)
         return $true
     } catch {
