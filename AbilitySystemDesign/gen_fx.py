@@ -139,8 +139,12 @@ LENS_ZH={'none':'固定机位','push_in':'镜头推近','pull_out':'镜头拉远
 def make_prompt(name,stage_idx,stage_label,tier,patt,art,sub,aux,tl,pa,cm,grad,env,scene,mech,scale,capped):
     """把六类规格串成一段可直接喂给 AI 图像/视频模型的中文演出指令。"""
     artzh=ART_ZH.get(art,art)
-    auxzh='、'.join(AUX_ZH.get(a,ART_ZH.get(a,a)) for a in aux if a!='sub') or '无'
-    subzh=ART_ZH.get(sub,sub) if sub else '无'
+    _seen=[]
+    for a in aux:
+        if a in ('sub', art, sub) or a in _seen: continue
+        _seen.append(a)
+    auxzh='、'.join(AUX_ZH.get(a,ART_ZH.get(a,a)) for a in _seen)
+    subzh=('（第二层复用主图元）' if sub==art else ART_ZH.get(sub,sub)) if sub else ''
     stage_hint=['初觉形态，形态单一、代价轻微','进化形态，同源强化、规模放大',
                 '终极形态，触及本源、质变并伴反转'][stage_idx]
     dur=f"起手{tl['windup']}秒、蓄力{tl['charge']}秒、释放{tl['release']}秒、命中{tl['impact']}秒、余韵{tl['settle']}秒（共{tl['total']}秒）"
@@ -148,12 +152,15 @@ def make_prompt(name,stage_idx,stage_label,tier,patt,art,sub,aux,tl,pa,cm,grad,e
         (f"、{cm['slowmo']}慢动作" if cm['slowmo'] else '')+f"、{LENS_ZH.get(cm['lens'],'固定机位')}"
     envzh=f"地面残留{ENV_ZH.get(env['residue'],env['residue'])}"+\
           (f"、破坏出{ENV_ZH.get(env['terrain'],env['terrain'])}地形" if env['terrain']!='none' else '')+\
-          (f"、空气飘浮{ENV_ZH.get(env['ambient'],env['ambient'])}" if env['ambient']!='none' else '')
+          (f"、空气层「{ENV_ZH.get(env['ambient'],env['ambient'])}」" if env['ambient']!='none' else '')
     capnote='（已满阶·形态固化于SSS级，不叠加顶点图元）' if (stage_idx>0 and capped) else ''
     parts=[
       f"【{stage_label}·{name}｜{tier}｜{stage_hint}{capnote}】",
       f"画面神韵：{scene}。机制内核：{mech}。",
-      f"主体：以「{artzh}」为核心图元（规模×{scale}），副图元{subzh}，叠加{auxzh}；",
+      '主体：以「%s」为核心图元（规模×%s）%s%s；' % (
+          artzh, scale,
+          ('，副图元' + subzh) if subzh else '',
+          ('，叠加' + auxzh) if auxzh else ''),
       f"主色{grad['rgb']}、高光{grad['core']}、边缘{grad['edge']}。",
       f"时序：{dur}；粒子从尺寸{pa['size0']}涨到{pa['size1']}、透明度{pa['alpha0']}渐隐至{pa['alpha1']}、寿命{pa['life']}秒、自转{pa['spin']}度每秒。",
       f"运镜：{cam}。",
@@ -322,7 +329,7 @@ def main():
         names=[r['name'],n2.get(r['num'],''),n3.get(r['num'],'')]
         for si in range(3):
             allst.append(build_stage(r,si,r['series'],names[si],d2,d3))
-    assert len(allst)==396*3, len(allst)
+    assert len(allst)==len(rows)*3, len(allst)
 
     # ===== JSON（主，机器/AI 可消费）=====
     obj={'schema':'SCHEMA.md','count':len(allst),
