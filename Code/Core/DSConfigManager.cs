@@ -63,6 +63,13 @@ namespace Code.Core
         public static bool EnableFxTiering = true;              // 特效分级降级（S/A/B/C四级，按档位自动降频）
         public static bool EnablePerfProbe = false;             // 性能探针（默认关，调试用，输出到perf_log.txt）
 
+        // === UI开关（v0.56.0）===
+        /// <summary>单位窗气力条（移植自超神机械师；所有宿主由 QiBarHub 统一管理，关闭后不注入任何条）</summary>
+        public static bool EnableQiBar = true;
+
+        /// <summary>气力条开关变更通知（UI 层订阅后自行收条，Core 不反向依赖 UI）</summary>
+        public static System.Action OnQiBarSettingChanged;
+
         // === UI设置 ===
 
         // === 修炼参数（滑块）===
@@ -136,6 +143,14 @@ namespace Code.Core
         {
             EnableDeathImmediateCleanup = newValue;
             try { DSDebug.Verbose("[GeneCultivation] 死亡即时清理: " + (newValue ? "开" : "关")); } catch { }
+        }
+
+        /// <summary>气力条开关回调（v0.56.0）：通知 UI 层统一收条，Core 不直接引用 UI</summary>
+        public static void EnableQiBarCallBack(bool newValue)
+        {
+            EnableQiBar = newValue;
+            try { OnQiBarSettingChanged?.Invoke(); } catch { }
+            try { DSDebug.Verbose("[GeneCultivation] 气力条: " + (newValue ? "开" : "关")); } catch { }
         }
 
         /// <summary>特效分级降级开关回调（v0.46.1）</summary>

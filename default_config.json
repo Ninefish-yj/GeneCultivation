@@ -133,6 +133,12 @@
       "Callback": "GeneCultivationConfig:EnableDeathImmediateCleanupCallBack"
     },
     {
+      "Id": "EnableQiBar",
+      "Type": "SWITCH",
+      "BoolVal": true,
+      "Callback": "GeneCultivationConfig:EnableQiBarCallBack"
+    },
+    {
       "Id": "EnableFxTiering",
       "Type": "SWITCH",
       "BoolVal": true,
