@@ -175,6 +175,14 @@
       "Callback": "GeneCultivationConfig:FaithPerFalseBelieverCallBack"
     },
     {
+      "Id": "FaithPerLayBeliever",
+      "Type": "SLIDER",
+      "FloatVal": 0.3,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 10.0,
+      "Callback": "GeneCultivationConfig:FaithPerLayBelieverCallBack"
+    },
+    {
       "Id": "FaithPerTrueBeliever",
       "Type": "SLIDER",
       "FloatVal": 1.0,
@@ -199,6 +207,14 @@
       "Callback": "GeneCultivationConfig:FaithPerZealotBelieverCallBack"
     },
     {
+      "Id": "FaithPerSaintBeliever",
+      "Type": "SLIDER",
+      "FloatVal": 20.0,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 100.0,
+      "Callback": "GeneCultivationConfig:FaithPerSaintBelieverCallBack"
+    },
+    {
       "Id": "ZealotRealmTier",
       "Type": "SLIDER",
       "FloatVal": 7.0,
@@ -207,9 +223,17 @@
       "Callback": "GeneCultivationConfig:ZealotRealmTierCallBack"
     },
     {
+      "Id": "SaintRealmTier",
+      "Type": "SLIDER",
+      "FloatVal": 9.0,
+      "MinFloatVal": 1.0,
+      "MaxFloatVal": 13.0,
+      "Callback": "GeneCultivationConfig:SaintRealmTierCallBack"
+    },
+    {
       "Id": "MartyrFaithMultiplier",
       "Type": "SLIDER",
-      "FloatVal": 20.0,
+      "FloatVal": 10.0,
       "MinFloatVal": 0.0,
       "MaxFloatVal": 100.0,
       "Callback": "GeneCultivationConfig:MartyrFaithMultiplierCallBack"
