@@ -418,13 +418,29 @@ namespace Code.UI
                 if (pBar.gameObject.activeSelf != pData.Visible)
                     pBar.gameObject.SetActive(pData.Visible);
                 if (!pData.Visible) return;
-                pBar.setBar(pData.Cur, pData.Max, "/" + ((int)pData.Max).ToString(),
-                    pReset: false, pFloat: false, pUpdateText: true, 0.25f);
+
+                // v0.58.5：12/13 阶门槛 15 亿 / 50 亿，原版 StatBar 的文本会按 int 格式化，
+                // 超过 2147483647 直接溢出成 -2147483648（条上显示 -2.1b / -2147483648）。
+                // 这里只给条喂 0~1000 的比例值，文本自己按 k/m/b 缩写，彻底绕开 21 亿上限。
+                float ratio = pData.Max > 0f ? Mathf.Clamp01(pData.Cur / pData.Max) : 0f;
+                pBar.setBar(ratio * 1000f, 1000f, string.Empty,
+                    pReset: false, pFloat: false, pUpdateText: false, 0.25f);
+                if (pBar.textField != null)
+                    pBar.textField.text = FormatEnergy(pData.Cur) + "/" + FormatEnergy(pData.Max);
             }
             catch (System.Exception ex)
             {
                 Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 刷新失败: " + ex.Message);
             }
+        }
+
+        /// <summary>能量数值缩写：千/百万/十亿，全程 float，不经过 int，避免 21 亿溢出。</summary>
+        private static string FormatEnergy(float pValue)
+        {
+            if (pValue >= 1e9f) return (pValue / 1e9f).ToString("0.##") + "b";
+            if (pValue >= 1e6f) return (pValue / 1e6f).ToString("0.##") + "m";
+            if (pValue >= 1e3f) return (pValue / 1e3f).ToString("0.##") + "k";
+            return Mathf.RoundToInt(pValue).ToString();
         }
     }
 }
