@@ -10,7 +10,7 @@ namespace Code.UI
 	/// v0.27.46：改为《我的世界》帕秋莉手册式翻页书——封面页/目录页/四幕正文页/封底页，
 	/// 双页展开（羊皮纸纸页），左右箭头与触屏横滑翻页，目录点击跳页，页脚页码。
 	/// </summary>
-	public class PactCodexWindow : MonoBehaviour
+	public partial class PactCodexWindow : MonoBehaviour
 	{
 		private static PactCodexWindow _instance;
 		public static PactCodexWindow Instance => _instance;
@@ -50,22 +50,6 @@ namespace Code.UI
 		private static readonly Color BookPaperEdge = new Color(0.60f, 0.51f, 0.37f, 1f);  // 纸页边缘
 		private static readonly Color BookInk = new Color(0.24f, 0.17f, 0.10f, 1f);        // 墨字（深棕墨，柔和清晰）
 		private static readonly Color BookInkNote = new Color(0.38f, 0.30f, 0.20f, 1f);    // 注释行墨棕
-
-		private sealed class BookPage
-		{
-			public string Title;
-			public int TitleFont;
-			public readonly System.Collections.Generic.List<string> Lines = new System.Collections.Generic.List<string>();
-			public bool Toc;
-			public bool Note;
-		}
-
-		private readonly System.Collections.Generic.List<BookPage> _pages = new System.Collections.Generic.List<BookPage>(32);
-		private string[] _tocNames = new string[0];
-		private int[] _tocPageNos = new int[0];
-		private bool _pagesBuilt;
-		private string _pagesLang;
-		private int _pagesW, _pagesH, _pagesFont;
 
 		private void Awake()
 		{
@@ -380,132 +364,37 @@ namespace Code.UI
 			GUILayout.EndArea();
 		}
 
-		/// <summary>按当前页宽高把正文切页；wrap 后的行高参与计算，避免任何截断</summary>
-		private void EnsurePages(float width, float height)
-		{
-			if (width < 20f || height < 20f) return;
-			int wi = (int)width, hi = (int)height;
-			string lang = UILocalization.CurrentLanguage;
-			if (_pagesBuilt && _pagesLang == lang && _pagesW == wi && _pagesH == hi && _pagesFont == _fontSize) return;
-
-			_pages.Clear();
-			var tocNames = new System.Collections.Generic.List<string>();
-			var tocNos = new System.Collections.Generic.List<int>();
-			_pages.Add(new BookPage { Toc = true });
-			_pagesW = wi;
-			_pagesH = hi;
-
-			for (int a = 1; a <= 4; a++)
-			{
-				string raw = UILocalization.Get("pact_act_" + a);
-				if (string.IsNullOrEmpty(raw)) continue;
-				string[] lines = raw.Split((char)10);
-				string title = lines[0].Trim();
-				string body = lines.Length > 1 ? string.Join("\n", lines, 1, lines.Length - 1) : "";
-				int start = _pages.Count;
-				AddFlowSection(title, body, _fontSize + 2, true);
-				tocNames.Add(title);
-				tocNos.Add(start + 1);
-			}
-
-			for (int ch = 1; ch <= 5; ch++)
-			{
-				string title = UILocalization.Get("pact_chapter_" + ch);
-				string clauses = UILocalization.Get("pact_clauses_" + ch);
-				if (string.IsNullOrEmpty(title) || string.IsNullOrEmpty(clauses)) continue;
-				int start = _pages.Count;
-				AddFlowSection(title, clauses, _fontSize + 1, false);
-				if (ch == 1 || ch == 3)
-				{
-					tocNames.Add(title);
-					tocNos.Add(start + 1);
-				}
-			}
-
-			_pages.Add(new BookPage { Note = true });
-			_tocNames = tocNames.ToArray();
-			_tocPageNos = tocNos.ToArray();
-			_pagesLang = lang;
-			_pagesFont = _fontSize;
-			_pagesBuilt = true;
-
-			if (_pageIndex >= _pages.Count) _pageIndex = Mathf.Max(0, _pages.Count - 2);
-		}
-
-		private float TitleBlockHeight(string pTitle, int pFont)
-		{
-			if (string.IsNullOrEmpty(pTitle)) return 0f;
-			GUIStyle st = DSGUIStylePool.Label(pFont, FontStyle.Bold);
-			return DSUIText.Height(pTitle, st, _pagesW) + 40f;
-		}
-
-		private void AddFlowSection(string pTitle, string pBody, int pTitleFont, bool pNoteLines)
-		{
-			string[] lines = (pBody ?? "").Split((char)10);
-			GUIStyle bodyStyle = DSGUIStylePool.Label(_fontSize, pNoteLines ? FontStyle.Italic : FontStyle.Normal);
-			float used = TitleBlockHeight(pTitle, pTitleFont);
-			var cur = new System.Collections.Generic.List<string>();
-			bool first = true;
-
-			for (int i = 0; i < lines.Length; i++)
-			{
-				string line = lines[i];
-				float h = string.IsNullOrEmpty(line)
-					? 8f
-					: DSUIText.Height(line, bodyStyle, _pagesW) + 6f;
-
-				if (used + h > _pagesH && cur.Count > 0)
-				{
-					AddFlowPage(first ? pTitle : Continuation(pTitle), pTitleFont, cur);
-					first = false;
-					cur = new System.Collections.Generic.List<string>();
-					used = TitleBlockHeight(Continuation(pTitle), pTitleFont);
-				}
-				cur.Add(line);
-				used += h;
-			}
-			AddFlowPage(first ? pTitle : Continuation(pTitle), pTitleFont, cur);
-		}
-
-		private void AddFlowPage(string pTitle, int pTitleFont, System.Collections.Generic.List<string> pLines)
-		{
-			var page = new BookPage { Title = pTitle, TitleFont = pTitleFont };
-			page.Lines.AddRange(pLines);
-			_pages.Add(page);
-		}
-
-		private static string Continuation(string pTitle)
-		{
-			if (string.IsNullOrEmpty(pTitle)) return "";
-			return pTitle + (UILocalization.CurrentLanguage == "en" ? " (cont.)" : "（续）");
-		}
-
 		private void DrawFlowPage(BookPage pPage)
 		{
 			GUILayout.Space(8f);
-			if (!string.IsNullOrEmpty(pPage.Title))
+			for (int b = 0; b < pPage.Blocks.Count; b++)
 			{
-				GUIStyle titleStyle = DSGUIStylePool.Label(pPage.TitleFont, FontStyle.Bold);
-				GUI.color = BookInk;
-				GUILayout.Label(pPage.Title, titleStyle);
-				GUI.color = Color.white;
-				GUILayout.Space(10f);
-				DrawGoldRule();
-				GUILayout.Space(14f);
-			}
-
-			for (int i = 0; i < pPage.Lines.Count; i++)
-			{
-				string line = pPage.Lines[i];
-				if (string.IsNullOrEmpty(line))
+				if (b > 0) GUILayout.Space(18f);
+				BookBlock block = pPage.Blocks[b];
+				if (!string.IsNullOrEmpty(block.Title))
 				{
-					GUILayout.Space(8f);
-					continue;
+					GUIStyle titleStyle = DSGUIStylePool.Label(block.TitleFont, FontStyle.Bold);
+					GUI.color = BookInk;
+					GUILayout.Label(block.Title, titleStyle);
+					GUI.color = Color.white;
+					GUILayout.Space(10f);
+					DrawGoldRule();
+					GUILayout.Space(14f);
 				}
-				bool isNote = line.StartsWith("▸");
-				DSGUIHelper.ColoredLabel(line, isNote ? BookInkNote : BookInk,
-					_fontSize, isNote ? FontStyle.Italic : FontStyle.Normal);
-				GUILayout.Space(6f);
+
+				for (int i = 0; i < block.Lines.Count; i++)
+				{
+					string line = block.Lines[i];
+					if (string.IsNullOrEmpty(line))
+					{
+						GUILayout.Space(8f);
+						continue;
+					}
+					bool isNote = line.StartsWith("▸");
+					DSGUIHelper.ColoredLabel(line, isNote ? BookInkNote : BookInk,
+						_fontSize, isNote ? FontStyle.Italic : FontStyle.Normal);
+					GUILayout.Space(6f);
+				}
 			}
 		}
 
