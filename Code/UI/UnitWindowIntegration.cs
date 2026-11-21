@@ -123,12 +123,8 @@ namespace Code.UI
                     ShowStatRow(__instance, UILocalization.Get("unit_god_name"), godLine,
                         null, MetaType.None, -1L, false, null, null, null, false);
                 }
-                // 行2：超能能量
-                float qi = Data.CultivationData.GetEnergy(actor);
-                float nextThreshold = GetNextRealmThreshold(tier);
-                string qiText = string.Format("{0:F0} / {1:F0}", qi, nextThreshold);
-                ShowStatRow(__instance, UILocalization.Get("unit_qi"), qiText,
-                    null, MetaType.None, -1L, false, null, null, null, false);
+                // 超能能量不再单独列行：同一份数值已由条区（AbilityEnergyBarRegistry）承载，
+                // 条上文本就是"当前值/下一境界门槛"，详情窗里再列一行属于重复。
                 // 行3：失控指数
                 float turb = Data.CultivationData.GetTurbulence(actor);
                 string turbStatus = turb >= 70 ? UILocalization.Get("turb_critical") : turb >= 50 ? UILocalization.Get("turb_warning") : UILocalization.Get("turb_stable");
@@ -361,12 +357,6 @@ namespace Code.UI
                 return "";
             }
             catch { return ""; }
-        }
-        /// <summary>获取下一境界超能能量门槛（统一调用RealmJudge，避免硬编码不一致）</summary>
-        private static float GetNextRealmThreshold(int currentTier)
-        {
-            if (currentTier >= 13) return 0f; // 已满阶无下一阶门槛
-            return Code.Realm.RealmJudge.GetQiThreshold(currentTier + 1);
         }
         // tier到特质ID的映射（与TraitManager中的特质ID一致）
 
