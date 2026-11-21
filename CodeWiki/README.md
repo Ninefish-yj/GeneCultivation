@@ -22,7 +22,7 @@
 | UI 技术 | UnityEngine IMGUI（`OnGUI`）+ 原版 uGUI 页面嵌入 |
 | 源码规模 | 225 个 `.cs` 文件，约 69,400 行 |
 | 资源 | 214 个 PNG（Trait/技能/基因图标），全部随包分发 |
-| 本地化 | 9 种语言 × 3233 个 key（`Locales/*.json`） |
+| 本地化 | 9 种语言 × 3267 个 key（`Locales/*.json`） |
 | 依赖 | 无强制第三方模组依赖（`Dependencies: []`） |
 
 ## 2. 功能速览
@@ -56,6 +56,8 @@
 | 12 | [扩展指南](./12-extension-guide.md) | 新增境界/基因/超能/招式/状态的步骤与常见坑 |
 
 > 本套文档是静态分析产物，**不会随代码自动同步**。改完代码请按 [扩展指南 §17 文档同步对照表](./12-extension-guide.md#17-文档同步对照表) 定位需要更新的篇章，或直接要求"同步 CodeWiki"。
+>
+> 本 Wiki 只讲**代码怎么运作**。超能机制、技能体系、特效规划等**设计侧文档**在 [AbilitySystemDesign](../AbilitySystemDesign/README.md)；全仓库文档的职责边界见 [文档地图](../文档地图.md)。
 
 ## 4. 目录结构总览
 
@@ -64,7 +66,7 @@
 ├── ModClass.cs                  # NeoModLoader 入口（OnModLoad / OnWorldLoaded）
 ├── GeneCultivation.csproj       # net48 类库工程
 ├── mod.json                     # 模组元数据（版本/GUID/目标构建）
-├── default_config.json          # NML 设置界面配置（37 项）
+├── default_config.json          # NML 设置界面配置（51 项）
 ├── Code/
 │   ├── Core/                    # 运行时骨架：年度 Tick、配置、性能、状态、事件
 │   │   └── Persistence/         # SaveKeys / SaveSchema
@@ -85,8 +87,8 @@
 │   ├── Compat/                  # 虫族/Worldfall/AssetLibrary 兼容
 │   ├── Integration/             # Worldfall 桥接与技能注册
 │   └── Events/                  # 死亡钩子、年度事件、失控指数
-├── GameResources/               # Trait/技能/基因图标（214 PNG）
-├── Locales/                     # 9 语言 JSON（各 3233 key）
+├── GameResources/               # Trait/技能/基因图标（212 PNG）
+├── Locales/                     # 9 语言 JSON（各 3267 key）
 ├── tools/                       # gc.ps1 / pack.ps1 / sync_game.ps1
 ├── release.sh                   # 版本递增 → 构建校验 → 提交推送 → 打包
 └── .devcontainer/               # 开发容器配置

@@ -133,7 +133,7 @@ powershell -ExecutionPolicy Bypass -File tools/gc.ps1 -Action all
 
 文件：[default_config.json](../default_config.json)
 
-- 37 项，NML 设置界面按 `ConfigGeneCultivation` 分组展示；
+- 51 项，NML 设置界面按 `ConfigGeneCultivation` 分组展示；
 - 每项 `Callback` 指向 `GeneCultivationConfig:XXXCallBack`，回写 `DSConfigManager` 静态字段；
 - 详细字段表见 [02-runtime-core.md](./02-runtime-core.md#1-配置系统dsconfigmanager--default_configjson)。
 
@@ -151,7 +151,7 @@ powershell -ExecutionPolicy Bypass -File tools/gc.ps1 -Action all
 
 ## 7. 本地化
 
-- 目录：`Locales/`（9 个语言文件，各 3233 key）；
+- 目录：`Locales/`（9 个语言文件，各 3267 key）；
 - 命名：`cz.json`（简中）、`en.json`、`tw.json` 等；
 - 新增 key 必须同步所有语言；`UILocalization.Get` 缺失时原样返回 key，便于排查；
 - Trait 名称/描述、基因、超能、技能、UI 文案都走本地化。

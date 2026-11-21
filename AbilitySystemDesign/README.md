@@ -1,7 +1,8 @@
 # 超能机制与技能体系 · 交付说明
 
-> 面向 WorldBox 基因修炼模组（GeneCultivation）v0.50.0+ 超能图鉴系统
-> 基于最新 main 分支 `391ce4c8` 的真实代码结构设计
+> 面向 WorldBox 基因修炼模组（GeneCultivation）超能图鉴系统｜文档随代码演进，当前对应 v0.57.2
+> 初版基于 `391ce4c8` 的代码结构设计，后续随代码同步修订
+> 代码实现见 [CodeWiki](../CodeWiki/README.md)；全仓库文档职责边界见 [文档地图](../文档地图.md)
 
 ## 一、这次做了什么
 
@@ -27,7 +28,7 @@
 | 技能 `cx_sprite_NNN` | `PrototypeSkillTable.cs` | 技能体系蓝图（后续多技能栏的权威设定源） |
 | 进化链 1→9 阶 | `AbilityCodexEvolution.cs` | 对应「进阶·终极技」 |
 
-**关键事实**：设计产出时（v0.50.0）代码没有「一超能多技能/进阶/被动」的承载结构。现已在 v0.50.2 完成落地：`CodexSkillSet/CodexSkillStage` 承载 396 组三段，图鉴面板、单位窗与超能树均已读取该数据；战斗演出仍按单形态播放，接入方案见 `三段战斗演出接入方案.md`。
+**关键事实**：设计产出时（v0.50.0）代码没有「一超能多技能/进阶/被动」的承载结构。v0.50.2 完成数据落地——`CodexSkillSet/CodexSkillStage` 承载 396 组三段，图鉴面板、单位窗与超能树均已读取该数据；v0.53 起完成**战斗演出接入**，二/三段按 `AbilityCodexFxSpec` 的 792 条参数播放，方案见 `三段战斗演出接入方案.md`。
 
 ## 三、基因映射规则
 
@@ -105,4 +106,3 @@
 | 2.2 三段叠加战斗演出 | ✅ 已接入 | `三段战斗演出接入方案.md`（792 条二/三段参数） |
 | 2.3 一超能一子系统 + 主系统 | ✅ P0~P3 完成 | `超能子系统架构方案.md`（`Code/Realm/AbilityCodex/Runtime/`） |
 | 2.4 独特子系统覆写 | ✅ 396/396 | `Runtime/Unique/UniqueAbilitySystems.cs` |
-| 3. 本设计产物仅本地、未改 C# | ❌ 已过时 | 产物位于 `/workspace/AbilitySystemDesign/`，相关 C# 已接入并推送远端 |

@@ -1,6 +1,6 @@
 # 07 战斗系统
 
-> 战斗层由四块组成：**数值与压制**（补丁层）、**战斗 AI**（决策层）、**招式系统**（表现与判定）、**程序化特效**（演出层）。所有内容零外部素材，全部用代码绘制。
+> 战斗层由四块组成：**数值与压制**（补丁层）、**战斗 AI**（决策层）、**招式系统**（表现与判定）、**程序化特效**（演出层）。图元主体全部由代码绘制，不依赖贴图包；部分流派会优先取原版特效条（`VanillaFxStrips`），缺失时自动回退程序化。
 
 ## 1. 战力计算
 
@@ -220,7 +220,7 @@ flowchart TD
 | --- | --- |
 | `CombatFxDirector` | 技能释放、命中、受击、死亡、领域演出编排 |
 | `CombatFxCore` | 图元批处理、生命周期、屏幕检测、层级 |
-| `CombatFxArt` | 运行时生成纹理（像素粒子、像素帧动画、31 个 `Detailed*` 精细图元）；按职责拆为 5 个 partial 文件 |
+| `CombatFxArt` | 运行时生成纹理（像素粒子、像素帧动画、31 个 `Detailed*`、16 个 `Hand*`、27 个 `Atom*`）；按职责拆为 12 个 partial 文件，分工见 §5.3 |
 | `AbilityCodexArt` / `AbilityCodexFx` | 图鉴条目主/副图元解析与专属演出编排 |
 | `ElementTraceFx` | 按基因原素上色/选图元 |
 | `CombatAuraFx` / `RealmAuraFx` / `DomainAuraFx` | 11 阶+ 常驻光环、境界法阵、领域 |
@@ -230,7 +230,24 @@ flowchart TD
 | `CombatSpotlight` | 主角聚光/镜头关注 |
 | `FxChoreography` / `FxComposition` / `FxEase` / `FxAnchors` | 编排曲线/构图/缓动/锚点 |
 
-> `CombatFxArt` 的 5 个 partial 文件：`CombatFxArt.cs`（字段/初始化/查表）、`.Generators`（基础纹理工厂）、`.Shapes`（几何形状）、`.Glyphs`（像素帧 alpha 形状）、`.Prototype`（像素帧缓存）。旧线描图元库（RuneRing/Manga/Hit/Advanced 等）已在 v0.50.1 删除。
+> `CombatFxArt` 由 **12 个 partial 文件**组成，按"图元来源"拆分，新增图元时先找对应文件再动手：
+>
+> | 文件 | 职责 |
+> |---|---|
+> | `CombatFxArt.cs` | 字段、惰性初始化、键查表 |
+> | `.Atlas.cs` | 1024² 共享图集，减少 draw call |
+> | `.Generators.cs` | 基础纹理工厂（`Make`/`MakeShaded`、噪声） |
+> | `.Shapes.cs` | 通用几何、斩击/剑气/闪电 alpha 函数 |
+> | `.Glyphs.cs` | 元素/状态专属 alpha 图元 |
+> | `.Detailed.Elements.cs` | 128px 元素图元（12） |
+> | `.Detailed.Domains.cs` | 128px 领域/状态/冲击图元（11） |
+> | `.Detailed.Weapons.cs` | 128px 兵器图元（8，**当前未接入任何调用**） |
+> | `.Atoms.cs` | 通用原子（12） |
+> | `.Atoms.Series.cs` | 流派专属原子（时间/空间/命运/死亡/生命各 3） |
+> | `.Handdrawn.cs` | 手绘件（16）+ 外部 PNG 覆盖表 `ApplyExternalOverrides` |
+> | `.Prototype.cs` | 像素帧动画与帧缓存 |
+>
+> 旧线描图元库（RuneRing/Manga/Hit/Advanced 等）已在 v0.50.1 删除。各类图元"该怎么用"见 [特效规划手册](../AbilitySystemDesign/超能特效规划手册.md)。
 
 ### 5.4 打击感反馈（v0.48.3）
 

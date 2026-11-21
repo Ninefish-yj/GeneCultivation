@@ -12,7 +12,7 @@
 - 每项通过 `Callback: "GeneCultivationConfig:XXXCallBack"` 回写到 [DSConfigManager.cs](../Code/Core/DSConfigManager.cs) 的静态字段；
 - 启动时 `DSConfigManager.LoadConfig()` 载入，`LoadCultivationConfig()` 再从 NML 配置读取并修正滑块范围。
 
-配置共 **37 项**，主要分为：
+配置共 **51 项**，主要分为：
 
 | 分组 | 代表项 | 说明 |
 | --- | --- | --- |
@@ -25,6 +25,9 @@
 | 性能 | `EnableDeathImmediateCleanup`、`EnablePerfProbe` | 死亡即时清理、性能探针 |
 | 数值 | `CultivationRateMultiplier`、`DifficultyScale`、`MortalAwakenChance`、`MaxAwakenedRatio`、`LavaCoolYears` | 修炼倍率、难度、觉醒概率、觉醒人口上限、岩浆冷却 |
 | 组织 | `EnableSectSystem` | 宗门系统总闸 |
+| 信仰/殉道 | `FaithPerSaintBeliever`、`PietyGrowthMultiplier`、`MartyrFaithMultiplier`、`GodhoodFaithThreshold` | 六档信徒年产、虔诚积累快慢、殉道倍率、真神门槛（0=不限） |
+| 堕圣 | `EnableApostasy`、`ApostasyFaithPenaltyRatio`、`ApostasyPietySpread`、`DivineFlawYears` | 圣徒死于神失格时的信仰倒扣、教区虔诚扩散、神性瑕疵年数 |
+| UI | `EnableAbilityEnergyBar` | 单位窗超能能量条；关闭后不显示该条（旧数值行已移除，不会回退） |
 
 ### 1.2 关键参数
 
