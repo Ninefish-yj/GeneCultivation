@@ -32,19 +32,12 @@ namespace Code.UI
 		private const float CloseBtnW = 40f;
 		private const float CloseBtnH = 30f;
 
-		// v0.27.46：翻页书页码规划
-		private const int PageCover = 0;    // 封面（封皮+烫金书名，独占右页）
-		private const int PageToc = 1;      // 目录（章节索引，点击跳页）
-		private const int PageAct1 = 2;     // 起源
-		private const int PageAct2 = 3;     // 混乱
-		private const int PageAct3 = 4;     // 协定
-		private const int PageAct4 = 5;     // 秩序
-		private const int PageClauses1 = 6; // 条款上（第一、二章）
-		private const int PageClauses2 = 7; // 条款下（第三、四、五章）
-		private const int PageBack = 8;     // 封底（注脚）
-		private const int PageSupport = 9;  // 支持作者（赞赏码，跨双页全幅）
-		private const int MaxPage = 9;
-		private int _pageIndex;             // 当前展开左页号：0=封面屏；1,3,5,7=双页左页
+		// v0.59.3：正文改为按内容自动分页（页满续页），不再压缩字号硬塞
+		private const int ModeCover = 0;
+		private const int ModeInterior = 1;
+		private const int ModeSupport = 2;
+		private int _mode = ModeCover;
+		private int _pageIndex;             // 内页左页索引（0 = 目录页）
 		private float _touchStartX = -1f;   // 触屏横滑翻页起点（-1 表示未按下）
 
 		// v0.27.45+46：法典书册外观色板（现实法典书籍 + 帕秋莉羊皮纸 + 原版世界盒子木色系）
@@ -57,6 +50,22 @@ namespace Code.UI
 		private static readonly Color BookPaperEdge = new Color(0.60f, 0.51f, 0.37f, 1f);  // 纸页边缘
 		private static readonly Color BookInk = new Color(0.24f, 0.17f, 0.10f, 1f);        // 墨字（深棕墨，柔和清晰）
 		private static readonly Color BookInkNote = new Color(0.38f, 0.30f, 0.20f, 1f);    // 注释行墨棕
+
+		private sealed class BookPage
+		{
+			public string Title;
+			public int TitleFont;
+			public readonly System.Collections.Generic.List<string> Lines = new System.Collections.Generic.List<string>();
+			public bool Toc;
+			public bool Note;
+		}
+
+		private readonly System.Collections.Generic.List<BookPage> _pages = new System.Collections.Generic.List<BookPage>(32);
+		private string[] _tocNames = new string[0];
+		private int[] _tocPageNos = new int[0];
+		private bool _pagesBuilt;
+		private string _pagesLang;
+		private int _pagesW, _pagesH, _pagesFont;
 
 		private void Awake()
 		{
@@ -196,7 +205,7 @@ namespace Code.UI
 				}
 			}
 			// v0.28.18：封面屏不画木衬——整屏就是那本书，不再有"书外面的框"
-			if (_pageIndex != PageCover)
+			if (_mode != ModeCover)
 			{
 				GUI.color = BookWood;
 				GUI.DrawTexture(contentRect, Texture2D.whiteTexture);
@@ -237,17 +246,25 @@ namespace Code.UI
 
 		// ============ v0.27.46：帕秋莉手册式翻页书 ============
 
-		/// <summary>翻页（dir=1 下一页，-1 上一页）；封面屏独立，正文双页 ±2</summary>
+		/// <summary>翻页（dir=1 下一页，-1 上一页）：封面 → 目录 → 正文双页 → 支持作者</summary>
 		private void TurnPage(int dir)
 		{
-			if (_pageIndex == PageCover)
+			if (_mode == ModeCover)
 			{
-				if (dir > 0) _pageIndex = PageToc;
+				if (dir > 0) { _mode = ModeInterior; _pageIndex = 0; }
+				return;
 			}
-			else
+			if (_mode == ModeSupport)
 			{
-				_pageIndex = Mathf.Clamp(_pageIndex + dir * 2, 0, PageSupport);
+				if (dir < 0) { _mode = ModeInterior; _pageIndex = Mathf.Max(0, _pages.Count - 2); }
+				return;
 			}
+
+			int next = _pageIndex + dir * 2;
+			if (_pages.Count == 0) return;
+			if (next < 0) { _mode = ModeCover; _pageIndex = 0; }
+			else if (next >= _pages.Count) { _mode = ModeSupport; }
+			else { _pageIndex = next; }
 		}
 
 		/// <summary>内容区（局部坐标）：书脊 + 双页纸页 + 封面屏/正文屏 + 翻页按钮条</summary>
@@ -255,7 +272,7 @@ namespace Code.UI
 		{
 			float barH = 36f;
 			// v0.28.19：封面屏整屏都是书皮（无外圈留白/木衬）
-			bool isCover = _pageIndex == PageCover;
+			bool isCover = _mode == ModeCover;
 			Rect pageArea = isCover
 				? new Rect(contentRect.x, contentRect.y, contentRect.width, contentRect.height - barH - 2f)
 				: new Rect(contentRect.x + 10f, contentRect.y + 10f, contentRect.width - 20f, contentRect.height - 10f - barH - 4f);
@@ -269,12 +286,13 @@ namespace Code.UI
 			{
 				DrawCoverFull(pageArea);
 			}
-			else if (_pageIndex == PageSupport)
+			else if (_mode == ModeSupport)
 			{
 				DrawSupportPage(new Rect(pageArea.x, pageArea.y, pageArea.width, pageArea.height));
 			}
 			else
 			{
+				EnsurePages(leftPage.width - 48f, leftPage.height - 40f);
 				// 内页：书脊（中间暗木条 + 两侧暗金线）
 				GUI.color = BookWoodDark;
 				GUI.DrawTexture(new Rect(spineX - 2f, pageArea.y, 4f, pageArea.height), Texture2D.whiteTexture);
@@ -282,13 +300,13 @@ namespace Code.UI
 				GUI.DrawTexture(new Rect(spineX - 4f, pageArea.y, 1f, pageArea.height), Texture2D.whiteTexture);
 				GUI.DrawTexture(new Rect(spineX + 3f, pageArea.y, 1f, pageArea.height), Texture2D.whiteTexture);
 				GUI.color = Color.white;
-				DrawParchmentPage(leftPage, _pageIndex);
-				DrawParchmentPage(rightPage, _pageIndex + 1);
+				DrawParchmentPage(leftPage, _pageIndex < _pages.Count ? _pages[_pageIndex] : null);
+				DrawParchmentPage(rightPage, _pageIndex + 1 < _pages.Count ? _pages[_pageIndex + 1] : null);
 			}
 			// v0.28.17：翻页动画——纸张从一侧掠过（带阴影），内页才有
 			{
 				float k = (Time.unscaledTime - _turnStart) / TurnDuration;
-				if (k >= 0f && k < 1f && _pageIndex != PageCover)
+				if (k >= 0f && k < 1f && _mode != ModeCover)
 				{
 					float e = 1f - (1f - k) * (1f - k);   // 缓出
 					float w = Mathf.Lerp(pageArea.width * 0.5f, 2f, e);
@@ -311,8 +329,8 @@ namespace Code.UI
 			// 翻页按钮条（◀ 页码 ▶，帕秋莉式底部导航）
 			Rect barRect = new Rect(pageArea.x, contentRect.yMax - barH - 6f, pageArea.width, barH);
 			GUIStyle navStyle = DSGUIStylePool.Button(_fontSize, FontStyle.Bold);
-			bool canPrev = _pageIndex != PageCover;
-			bool canNext = _pageIndex < PageSupport;
+			bool canPrev = _mode != ModeCover;
+			bool canNext = _mode != ModeSupport;
 			using (new GUIEnabledScope(canPrev))
 			{
 				if (GUI.Button(new Rect(barRect.x, barRect.y, 60f, barRect.height), "◀", navStyle)) TurnPage(-1);
@@ -326,21 +344,22 @@ namespace Code.UI
 			{
 				if (GUI.Button(new Rect(barRect.xMax - 40f, barRect.y, 40f, barRect.height), ">>", navStyle))
 				{
-					_pageIndex = PageSupport;
+					_mode = ModeSupport;
 					_isDragging = false;
 				}
 			}
 			GUIStyle pageNoStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Normal, true, TextAnchor.MiddleCenter);
 			GUI.color = BookGold;
-			string pageLabel = isCover
-				? ""   // v0.28.19：封面屏不显示"封面"字样
-				: _pageIndex + " – " + Mathf.Min(_pageIndex + 1, MaxPage);
+			string pageLabel;
+			if (isCover) pageLabel = "";   // v0.28.19：封面屏不显示"封面"字样
+			else if (_mode == ModeSupport) pageLabel = UILocalization.CurrentLanguage == "en" ? "Support" : "支持作者";
+			else pageLabel = (_pageIndex + 1) + " – " + Mathf.Min(_pageIndex + 2, _pages.Count) + " / " + _pages.Count;
 			GUI.Label(new Rect(barRect.x + 60f, barRect.y, barRect.width - 160f, barRect.height), pageLabel, pageNoStyle);
 			GUI.color = Color.white;
 		}
 
-		/// <summary>羊皮纸纸页 + 按页码绘内容</summary>
-		private void DrawParchmentPage(Rect r, int pageIndex)
+		/// <summary>羊皮纸纸页 + 内容页绘制</summary>
+		private void DrawParchmentPage(Rect r, BookPage page)
 		{
 			GUI.color = BookPaper;
 			GUI.DrawTexture(r, Texture2D.whiteTexture);
@@ -350,73 +369,144 @@ namespace Code.UI
 			GUI.DrawTexture(new Rect(r.x, r.y, 1f, r.height), Texture2D.whiteTexture);
 			GUI.DrawTexture(new Rect(r.xMax - 1f, r.y, 1f, r.height), Texture2D.whiteTexture);
 			GUI.color = Color.white;
-			// v0.28.21：先量后画——内容超高的页面自动缩小字号，保证整页放得下（不再截断）
-			// v0.47.2：内边距加大，避免文字右边贴边被截断
-			int savedFont = _fontSize;
-			try { _fontSize = FitFontForPage(pageIndex, r.width - 48f, r.height - 48f); }
-			catch (System.Exception) { _fontSize = savedFont; }
+
 			GUILayout.BeginArea(new Rect(r.x + 24f, r.y + 20f, r.width - 48f, r.height - 40f));
-			switch (pageIndex)
+			if (page != null)
 			{
-				case PageToc: DrawTocPage(); break;
-				case PageAct1:
-				case PageAct2:
-				case PageAct3:
-				case PageAct4: DrawActPage(pageIndex - 1); break;   // pact_act_1..4
-				case PageClauses1: DrawClausesPage(1); break;       // 条款上（第一、二章）
-				case PageClauses2: DrawClausesPage(2); break;       // 条款下（第三、四、五章）
-				case PageBack: DrawNotePage(); break;
-				default: break;
+				if (page.Toc) DrawTocPage();
+				else if (page.Note) DrawNotePage();
+				else DrawFlowPage(page);
 			}
 			GUILayout.EndArea();
-			_fontSize = savedFont;   // v0.28.21：页面测量用的临时字号用完还原
 		}
 
-		/// <summary>v0.28.21：按页内容实测高度反推能放下的最大字号（只缩不放，最低 9）</summary>
-		/// <remarks>v0.47.5：① 行拆分移到字号循环外（原来 16 个字号各 Split 一次）；
-		/// ② 结果按 (文本引用, 宽, 高, 基准字号, 语言) 缓存——OnGUI 每个事件都会调它两次，
-		///    而字号/窗口不变时结果必然相同。</remarks>
-		private string _fitTextKey;
-		private int _fitW, _fitH, _fitBase, _fitResult;
-		private string _fitLang;
-
-		private int FitFontForPage(int pageIndex, float width, float height)
+		/// <summary>按当前页宽高把正文切页；wrap 后的行高参与计算，避免任何截断</summary>
+		private void EnsurePages(float width, float height)
 		{
-			int baseFont = _fontSize;
-			string text = null;
-			if (pageIndex >= PageAct1 && pageIndex <= PageAct4) text = UILocalization.Get("pact_act_" + (pageIndex - 1));
-			else if (pageIndex == PageClauses1) text = UILocalization.Get("pact_chapter_1") + "\n" + UILocalization.Get("pact_clauses_1") + "\n" + UILocalization.Get("pact_chapter_2") + "\n" + UILocalization.Get("pact_clauses_2");
-			else if (pageIndex == PageClauses2) text = UILocalization.Get("pact_chapter_3") + "\n" + UILocalization.Get("pact_clauses_3") + "\n" + UILocalization.Get("pact_chapter_4") + "\n" + UILocalization.Get("pact_clauses_4") + "\n" + UILocalization.Get("pact_chapter_5") + "\n" + UILocalization.Get("pact_clauses_5");
-			else if (pageIndex == PageToc) text = UILocalization.Get("pact_toc_title");
-			else if (pageIndex == PageBack) text = UILocalization.Get("pact_back_title") + "\n" + UILocalization.Get("pact_note") + "\n" + UILocalization.Get("pact_feedback");
-			if (string.IsNullOrEmpty(text)) return baseFont;
-
-			int wq = (int)width, hq = (int)height;
+			if (width < 20f || height < 20f) return;
+			int wi = (int)width, hi = (int)height;
 			string lang = UILocalization.CurrentLanguage;
-			if (ReferenceEquals(_fitTextKey, text) && _fitW == wq && _fitH == hq && _fitBase == baseFont && _fitLang == lang)
+			if (_pagesBuilt && _pagesLang == lang && _pagesW == wi && _pagesH == hi && _pagesFont == _fontSize) return;
+
+			_pages.Clear();
+			var tocNames = new System.Collections.Generic.List<string>();
+			var tocNos = new System.Collections.Generic.List<int>();
+			_pages.Add(new BookPage { Toc = true });
+			_pagesW = wi;
+			_pagesH = hi;
+
+			for (int a = 1; a <= 4; a++)
 			{
-				return _fitResult;
+				string raw = UILocalization.Get("pact_act_" + a);
+				if (string.IsNullOrEmpty(raw)) continue;
+				string[] lines = raw.Split((char)10);
+				string title = lines[0].Trim();
+				string body = lines.Length > 1 ? string.Join("\n", lines, 1, lines.Length - 1) : "";
+				int start = _pages.Count;
+				AddFlowSection(title, body, _fontSize + 2, true);
+				tocNames.Add(title);
+				tocNos.Add(start + 1);
 			}
 
-			string[] lines = text.Split((char)10);
-			int result = 9;
-			for (int f = baseFont; f >= 9; f--)
+			for (int ch = 1; ch <= 5; ch++)
 			{
-				GUIStyle st = DSGUIStylePool.Label(f, FontStyle.Normal);
-				float total = 0f;
-				for (int i = 0; i < lines.Length; i++)
+				string title = UILocalization.Get("pact_chapter_" + ch);
+				string clauses = UILocalization.Get("pact_clauses_" + ch);
+				if (string.IsNullOrEmpty(title) || string.IsNullOrEmpty(clauses)) continue;
+				int start = _pages.Count;
+				AddFlowSection(title, clauses, _fontSize + 1, false);
+				if (ch == 1 || ch == 3)
 				{
-					if (string.IsNullOrEmpty(lines[i])) { total += f * 0.6f; continue; }
-					total += DSUIText.Height(lines[i], st, width) + f * 0.35f;
+					tocNames.Add(title);
+					tocNos.Add(start + 1);
 				}
-				total += f * 5f;   // 标题/金线/间距余量
-				if (total <= height) { result = f; break; }
 			}
 
-			_fitTextKey = text;
-			_fitW = wq; _fitH = hq; _fitBase = baseFont; _fitLang = lang;
-			_fitResult = result;
-			return result;
+			_pages.Add(new BookPage { Note = true });
+			_tocNames = tocNames.ToArray();
+			_tocPageNos = tocNos.ToArray();
+			_pagesLang = lang;
+			_pagesFont = _fontSize;
+			_pagesBuilt = true;
+
+			if (_pageIndex >= _pages.Count) _pageIndex = Mathf.Max(0, _pages.Count - 2);
+		}
+
+		private float TitleBlockHeight(string pTitle, int pFont)
+		{
+			if (string.IsNullOrEmpty(pTitle)) return 0f;
+			GUIStyle st = DSGUIStylePool.Label(pFont, FontStyle.Bold);
+			return DSUIText.Height(pTitle, st, _pagesW) + 40f;
+		}
+
+		private void AddFlowSection(string pTitle, string pBody, int pTitleFont, bool pNoteLines)
+		{
+			string[] lines = (pBody ?? "").Split((char)10);
+			GUIStyle bodyStyle = DSGUIStylePool.Label(_fontSize, pNoteLines ? FontStyle.Italic : FontStyle.Normal);
+			float used = TitleBlockHeight(pTitle, pTitleFont);
+			var cur = new System.Collections.Generic.List<string>();
+			bool first = true;
+
+			for (int i = 0; i < lines.Length; i++)
+			{
+				string line = lines[i];
+				float h = string.IsNullOrEmpty(line)
+					? 8f
+					: DSUIText.Height(line, bodyStyle, _pagesW) + 6f;
+
+				if (used + h > _pagesH && cur.Count > 0)
+				{
+					AddFlowPage(first ? pTitle : Continuation(pTitle), pTitleFont, cur);
+					first = false;
+					cur = new System.Collections.Generic.List<string>();
+					used = TitleBlockHeight(Continuation(pTitle), pTitleFont);
+				}
+				cur.Add(line);
+				used += h;
+			}
+			AddFlowPage(first ? pTitle : Continuation(pTitle), pTitleFont, cur);
+		}
+
+		private void AddFlowPage(string pTitle, int pTitleFont, System.Collections.Generic.List<string> pLines)
+		{
+			var page = new BookPage { Title = pTitle, TitleFont = pTitleFont };
+			page.Lines.AddRange(pLines);
+			_pages.Add(page);
+		}
+
+		private static string Continuation(string pTitle)
+		{
+			if (string.IsNullOrEmpty(pTitle)) return "";
+			return pTitle + (UILocalization.CurrentLanguage == "en" ? " (cont.)" : "（续）");
+		}
+
+		private void DrawFlowPage(BookPage pPage)
+		{
+			GUILayout.Space(8f);
+			if (!string.IsNullOrEmpty(pPage.Title))
+			{
+				GUIStyle titleStyle = DSGUIStylePool.Label(pPage.TitleFont, FontStyle.Bold);
+				GUI.color = BookInk;
+				GUILayout.Label(pPage.Title, titleStyle);
+				GUI.color = Color.white;
+				GUILayout.Space(10f);
+				DrawGoldRule();
+				GUILayout.Space(14f);
+			}
+
+			for (int i = 0; i < pPage.Lines.Count; i++)
+			{
+				string line = pPage.Lines[i];
+				if (string.IsNullOrEmpty(line))
+				{
+					GUILayout.Space(8f);
+					continue;
+				}
+				bool isNote = line.StartsWith("▸");
+				DSGUIHelper.ColoredLabel(line, isNote ? BookInkNote : BookInk,
+					_fontSize, isNote ? FontStyle.Italic : FontStyle.Normal);
+				GUILayout.Space(6f);
+			}
 		}
 
 		/// <summary>v0.27.48：目录页（书卷式索引：章名 + 点线 + 页码，纸页文字全用深棕墨色）</summary>
@@ -430,18 +520,16 @@ namespace Code.UI
 			GUILayout.Space(12f);
 			DrawGoldRule();
 			GUILayout.Space(18f);
-			string[] tocKeys = { "pact_act_1", "pact_act_2", "pact_act_3", "pact_act_4", "pact_chapter_1", "pact_chapter_3" };
-			int[] tocPages = { 2, 3, 4, 5, 6, 7 };
+			string[] tocNames = _tocNames;
+			int[] tocPages = _tocPageNos;
 			GUIStyle nameStyle = DSGUIStylePool.Label(_fontSize, FontStyle.Bold);
 			GUIStyle dotStyle = DSGUIStylePool.Label(_fontSize - 3, FontStyle.Normal, true, TextAnchor.MiddleRight);
 			GUIStyle noStyle = DSGUIStylePool.Label(_fontSize - 1, FontStyle.Bold, true, TextAnchor.MiddleRight);
-			for (int i = 0; i < tocKeys.Length; i++)
+			for (int i = 0; i < tocNames.Length; i++)
 			{
-				string raw = UILocalization.Get(tocKeys[i]);
-				string name = string.IsNullOrEmpty(raw) ? tocKeys[i] : raw.Split('\n')[0].Trim();
 				GUILayout.BeginHorizontal();
 				GUI.color = BookInk;
-				GUILayout.Label(name, nameStyle);
+				GUILayout.Label(tocNames[i], nameStyle);
 				GUI.color = BookInkNote;
 				GUILayout.FlexibleSpace();
 				GUILayout.Label("· · · · · · · · · ·", dotStyle);
@@ -452,75 +540,6 @@ namespace Code.UI
 			}
 			GUILayout.Space(14f);
 			DrawGoldRule();
-		}
-
-		/// <summary>正文页：幕名（深棕墨章题）+ 金线 + 墨字正文（▸ 注释行斜体墨棕），行距疏朗</summary>
-		private void DrawActPage(int pActIndex)
-		{
-			string raw = UILocalization.Get("pact_act_" + pActIndex);
-			if (string.IsNullOrEmpty(raw))
-			{
-				return;
-			}
-			string[] lines = raw.Split('\n');
-			GUILayout.Space(8f);
-			GUIStyle actTitle = DSGUIStylePool.Label(_fontSize + 2, FontStyle.Bold);
-			GUI.color = BookInk;
-			GUILayout.Label(lines[0].Trim(), actTitle);
-			GUI.color = Color.white;
-			GUILayout.Space(10f);
-			DrawGoldRule();
-			GUILayout.Space(14f);
-			for (int i = 1; i < lines.Length; i++)
-			{
-				string line = lines[i];
-				if (string.IsNullOrEmpty(line))
-				{
-					GUILayout.Space(8f);
-					continue;
-				}
-				bool isNote = line.StartsWith("▸");
-				DSGUIHelper.ColoredLabel(line, isNote ? BookInkNote : BookInk,
-					_fontSize, isNote ? FontStyle.Italic : FontStyle.Normal);
-				GUILayout.Space(6f);
-			}
-		}
-
-		/// <summary>条款页：章节标题 + 金线 + 条款正文，行距疏朗</summary>
-		private void DrawClausesPage(int part)
-		{
-			GUILayout.Space(8f);
-			int[] chapters = part == 1 ? new int[] { 1, 2 } : new int[] { 3, 4, 5 };
-			GUIStyle chapterTitle = DSGUIStylePool.Label(_fontSize + 1, FontStyle.Bold);
-			GUIStyle clauseStyle = DSGUIStylePool.Label(_fontSize, FontStyle.Normal);
-
-			for (int c = 0; c < chapters.Length; c++)
-			{
-				int ch = chapters[c];
-				string title = UILocalization.Get("pact_chapter_" + ch);
-				string clauses = UILocalization.Get("pact_clauses_" + ch);
-				if (string.IsNullOrEmpty(title) || string.IsNullOrEmpty(clauses)) continue;
-
-				GUI.color = BookInk;
-				GUILayout.Label(title, chapterTitle);
-				GUI.color = Color.white;
-				GUILayout.Space(6f);
-				DrawGoldRule();
-				GUILayout.Space(10f);
-
-				string[] lines = clauses.Split('\n');
-				foreach (string line in lines)
-				{
-					if (string.IsNullOrEmpty(line))
-					{
-						GUILayout.Space(6f);
-						continue;
-					}
-					DSGUIHelper.ColoredLabel(line, BookInk, _fontSize, FontStyle.Normal);
-					GUILayout.Space(4f);
-				}
-				if (c < chapters.Length - 1) GUILayout.Space(16f);
-			}
 		}
 
 		/// <summary>v0.27.47：封底页（版权页式：菱形 + 注脚居中斜体）</summary>
