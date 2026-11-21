@@ -14,6 +14,10 @@
 //
 // 宿主（UnitBarsElement / SelectedUnitTab）只报告"容器 + 模板"，
 // 不写任何数值逻辑；同一容器以 instanceId 去重，只挂一条。
+//
+// 样式只有一套规格：颜色恒取 DSUITheme.EnergyColor，条高与字号取全局基准
+// （ResolveBarHeight / NormalizeTextMetrics），后建者更高时会把先建的一并拉齐，
+// 因此不会出现"改了一边、另一边样式不一样"。
 // ============================================================
 
 using System.Collections.Generic;
@@ -38,6 +42,12 @@ namespace Code.UI
         private static readonly Dictionary<int, Entry> _bars = new Dictionary<int, Entry>(4);
         private static bool _lifecycleHooked;
         private static bool _busy;   // 防重入：布局重建可能回调 showStatsRows
+
+        // 统一规格基准：首次建条时记下条高与字号，之后所有宿主一律套用。
+        // 两处宿主的模板来自不同 prefab（选中面板 / 单位窗条区），
+        // 不锁基准就会出现"一条高一条矮、一边字大一边字小"。
+        private static float _refHeight;
+        private static int _refFontSize;
 
         /// <summary>已登记的超能能量条数量（诊断用）。</summary>
         public static int Count => _bars.Count;
@@ -204,29 +214,37 @@ namespace Code.UI
             bar.name = BarName;
             bar.transform.SetSiblingIndex(pParent.childCount - 1);
 
-            // 尺寸与布局槽位：不复制 LayoutElement 的话 LayoutGroup 不给它留位置
+            // 尺寸与布局槽位：不复制 LayoutElement 的话 LayoutGroup 不给它留位置。
+            // 宽度随各自容器（两侧面板宽度本就不同，这是对的），
+            // 高度与字号强制取统一基准（否则两个界面观感不一致）。
             RectTransform src = pTemplate.GetComponent<RectTransform>();
             RectTransform dst = bar.GetComponent<RectTransform>();
-            if (src != null && dst != null)
+            float barWidth = src != null ? src.rect.width : 0f;
+            float barHeight = ResolveBarHeight(src);
+            if (dst != null)
             {
-                dst.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, src.rect.width);
-                dst.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, src.rect.height);
+                if (barWidth > 0f) dst.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, barWidth);
+                if (barHeight > 0f) dst.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, barHeight);
             }
             LayoutElement layout = bar.GetComponent<LayoutElement>();
             if (layout == null) layout = bar.gameObject.AddComponent<LayoutElement>();
-            if (src != null)
+            if (barWidth > 0f)
             {
-                layout.minWidth = src.rect.width;
-                layout.preferredWidth = src.rect.width;
+                layout.minWidth = barWidth;
+                layout.preferredWidth = barWidth;
                 layout.flexibleWidth = 0f;
-                layout.minHeight = src.rect.height;
-                layout.preferredHeight = src.rect.height;
+            }
+            if (barHeight > 0f)
+            {
+                layout.minHeight = barHeight;
+                layout.preferredHeight = barHeight;
                 layout.flexibleHeight = 0f;
             }
 
             Tint(bar);
             HideManaIcon(bar);
             CleanManaResidue(bar);
+            NormalizeTextMetrics(bar);
 
             RectTransform parentRect = pParent as RectTransform;
             if (parentRect != null)
@@ -235,6 +253,56 @@ namespace Code.UI
                 LayoutRebuilder.ForceRebuildLayoutImmediate(parentRect);
             }
             return bar;
+        }
+
+        /// <summary>
+        /// 统一条高：模板更高时提升基准，并把已经建好的条一并拉齐；
+        /// 这样无论哪个界面先打开，两条最终都是同一高度。
+        /// </summary>
+        private static float ResolveBarHeight(RectTransform pSrc)
+        {
+            float h = pSrc != null ? pSrc.rect.height : 0f;
+            if (h <= _refHeight) return _refHeight;
+
+            _refHeight = h;
+            foreach (var kv in _bars)
+            {
+                StatBar b = kv.Value.Bar;
+                if (b == null) continue;
+                try
+                {
+                    RectTransform rt = b.GetComponent<RectTransform>();
+                    if (rt != null) rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, h);
+                    LayoutElement le = b.GetComponent<LayoutElement>();
+                    if (le != null) { le.minHeight = h; le.preferredHeight = h; }
+                }
+                catch (System.Exception) { }
+            }
+            return h;
+        }
+
+        /// <summary>统一字号：新模板字号更大时提升基准，并把已经建好的条一并拉齐。</summary>
+        private static void NormalizeTextMetrics(StatBar pBar)
+        {
+            if (pBar == null || pBar.textField == null) return;
+            try
+            {
+                int fs = pBar.textField.fontSize;
+                if (fs > _refFontSize)
+                {
+                    _refFontSize = fs;
+                    foreach (var kv in _bars)
+                    {
+                        StatBar b = kv.Value.Bar;
+                        if (b != null && b.textField != null) b.textField.fontSize = fs;
+                    }
+                }
+                if (_refFontSize > 0) pBar.textField.fontSize = _refFontSize;
+            }
+            catch (System.Exception ex)
+            {
+                Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 统一字号失败: " + ex.Message);
+            }
         }
 
         private static void Tint(StatBar pBar)
