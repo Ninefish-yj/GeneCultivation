@@ -215,20 +215,12 @@
       "Callback": "GeneCultivationConfig:FaithPerSaintBelieverCallBack"
     },
     {
-      "Id": "ZealotRealmTier",
+      "Id": "PietyGrowthMultiplier",
       "Type": "SLIDER",
-      "FloatVal": 7.0,
-      "MinFloatVal": 1.0,
-      "MaxFloatVal": 13.0,
-      "Callback": "GeneCultivationConfig:ZealotRealmTierCallBack"
-    },
-    {
-      "Id": "SaintRealmTier",
-      "Type": "SLIDER",
-      "FloatVal": 9.0,
-      "MinFloatVal": 1.0,
-      "MaxFloatVal": 13.0,
-      "Callback": "GeneCultivationConfig:SaintRealmTierCallBack"
+      "FloatVal": 1.0,
+      "MinFloatVal": 0.1,
+      "MaxFloatVal": 5.0,
+      "Callback": "GeneCultivationConfig:PietyGrowthMultiplierCallBack"
     },
     {
       "Id": "MartyrFaithMultiplier",

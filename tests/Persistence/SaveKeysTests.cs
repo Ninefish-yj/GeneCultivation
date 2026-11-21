@@ -31,6 +31,7 @@ namespace GeneCultivation.Tests.Persistence
             { "PactControl", "ds_pact_control" },
             { "Faith", "ds_faith" },
             { "Martyrs", "ds_martyrs" },
+            { "Piety", "ds_piety" },
             { "GeneEnergyCache", "ds_ge_cache" },
             { "LinkageDamage", "ds_link_dmg" },
             { "LinkageDefense", "ds_link_def" },

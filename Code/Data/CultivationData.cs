@@ -38,6 +38,7 @@ namespace Code.Data
         private const string K_LINKAGE_SKILL = Code.Core.Persistence.SaveKeys.LinkageSkill;
         private const string K_FAITH = Code.Core.Persistence.SaveKeys.Faith;
         private const string K_MARTYRS = Code.Core.Persistence.SaveKeys.Martyrs;
+        private const string K_PIETY = Code.Core.Persistence.SaveKeys.Piety;
 
         // ============================================================
         //  基础数值读写
@@ -177,6 +178,27 @@ namespace Code.Data
         {
             if (amount <= 0) return;
             SetCustomFloat(actor, K_MARTYRS, GetMartyrs(actor) + amount);
+        }
+
+        // === 个人虔诚度（v0.56.4）===
+        // 0~100，信徒档位的唯一依据。不读境界、不读战力：
+        // 虔诚是"信得有多深"，由在教时间、血脉、定居、能否感知神性共同沉淀。
+
+        /// <summary>当前虔诚度；0 表示尚未登记（会被判定为伪信徒）。</summary>
+        public static float GetPiety(Actor actor)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null || data.custom_data_float == null) return 0f;
+            data.custom_data_float.TryGetValue(K_PIETY, out float val);
+            return val;
+        }
+
+        /// <summary>写入虔诚度（自动夹到 0~100）。</summary>
+        public static void SetPiety(Actor actor, float value)
+        {
+            if (value < 0f) value = 0f;
+            if (value > 100f) value = 100f;
+            SetCustomFloat(actor, K_PIETY, value);
         }
 
         /// <summary>获取基因能量缓存（年度Tick时计算，战斗时直接读取，减轻性能负担）</summary>

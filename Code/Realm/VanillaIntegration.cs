@@ -80,16 +80,13 @@ namespace Code.Realm
         // v0.21.46 移除 SpawnTornado/SpawnMeteorite/SpawnEarthquake：原版灾难机制含原版特效贴图，
         // 且已无调用方（超能演出改走图鉴程序化特效 + DSAoEDamageManager 伤害）。
 
-        // === 年度信仰结算（v0.56.3：六档信徒 + 殉道事件）===
+        // === 年度信仰结算（v0.56.4：六档信徒，按虔诚度判定）===
         // 信仰阶梯：伪信徒 < 泛信徒 < 真信徒 < 虔信徒 < 狂信徒 < 圣徒 →（死亡）殉道
-        //   伪信徒 = 异族 + 未觉醒（征服或利益带来的挂名）
-        //   泛信徒 = 异族 + 已觉醒（能感知神性，却非我族类）
-        //   真信徒 = 同族 + 未觉醒（真信，但没有感知神性的能力）
-        //   虔信徒 = 同族 + 觉醒（未达狂信阶位）
-        //   狂信徒 = 同族 + 觉醒达到 ZealotRealmTier
-        //   圣徒   = 同族 + 觉醒达到 SaintRealmTier（神国支柱）
-        //   殉道   = 圣徒死亡时的一次性转化，不占存量，见 MartyrOnDeath
-        // 六档全部是存量、每年产出；殉道只在死亡那一刻兑现。
+        // 档位只由「个人虔诚度 ds_piety（0~100）」决定，与境界、战力无关：
+        //   境界是修为，虔诚是信得有多深，两者不该挂钩——9 阶强者可以是伪信徒，
+        //   凡人老妇也可以是圣徒。
+        // 虔诚度每年按可观测处境沉淀：在教时间、同族、定居、能否感知神性。
+        // 殉道 = 圣徒死亡时的一次性转化，不占存量，见 MartyrOnDeath。
         // 信仰独立存于 ds_faith，不混进超能能量。
         public static void AnnualFaithSettlement()
         {
@@ -150,33 +147,69 @@ namespace Code.Realm
             public int Total => False + Lay + Sincere + Devout + Zealot + Saint;
         }
 
-        /// <summary>按"同族/异族 + 觉醒阶位"判定单个信徒档位（不含神自己）。</summary>
+        /// <summary>
+        /// 按个人虔诚度判定档位（不含神自己）。
+        /// 不读境界：修为高低不等于信得深浅，9 阶强者照样可能是伪信徒。
+        /// </summary>
         public static BelieverTier ClassifyBeliever(Actor pUnit, Actor pGod)
         {
             if (pUnit == null || pGod == null) return BelieverTier.None;
             if (pUnit == pGod) return BelieverTier.None;
 
-            int unitTier = CultivationData.GetRealmTier(pUnit);
-            bool sameSpecies = pUnit.asset == pGod.asset;
-
-            if (!sameSpecies)
-            {
-                // 异族：觉醒者能感知神性，比纯挂名的伪信徒更进一步，但血缘不同到此为止
-                return unitTier > 0 ? BelieverTier.Lay : BelieverTier.False;
-            }
-
-            if (unitTier <= 0) return BelieverTier.True;    // 同族未觉醒：真信
-
-            // 圣徒门槛高于狂信门槛，避免调参时出现"低于狂信却是圣徒"的倒挂
-            int saintTier = System.Math.Max(GeneCultivationConfig.SaintRealmTier,
-                                            GeneCultivationConfig.ZealotRealmTier + 1);
-            if (unitTier >= saintTier) return BelieverTier.Saint;
-            if (unitTier >= GeneCultivationConfig.ZealotRealmTier) return BelieverTier.Zealot;
-            return BelieverTier.Devout;
+            float piety = CultivationData.GetPiety(pUnit);
+            if (piety >= 95f) return BelieverTier.Saint;    // 圣徒
+            if (piety >= 80f) return BelieverTier.Zealot;   // 狂信徒
+            if (piety >= 60f) return BelieverTier.Devout;   // 虔信徒
+            if (piety >= 40f) return BelieverTier.True;     // 真信徒
+            if (piety >= 20f) return BelieverTier.Lay;      // 泛信徒
+            return BelieverTier.False;                      // 伪信徒
         }
 
-        /// <summary>把同一宗教的存活信徒按六档统计（不含神自己；殉道由死亡事件另行计数）。</summary>
-        public static BelieverCounts CountBelievers(Actor pGod)
+        /// <summary>
+        /// 每年推进一次个人虔诚度（0~100）。
+        /// 增长来自可观测的信仰行为与处境，而不是修为：
+        ///   +1 基础（仍在教内、还活着）
+        ///   +1 同族（血脉亲和）
+        ///   +1 定居（有城市可去礼拜，游荡者难沉淀）
+        ///   +2 已觉醒（能感知神性，信仰有实证）
+        ///   -2 异族且未觉醒（纯挂名，逐年流失）
+        /// 首次登记给 40（真信徒起点），避免老存档全员伪信徒。
+        /// </summary>
+        public static void UpdatePiety(Actor pUnit, Actor pGod)
+        {
+            if (pUnit == null || pGod == null || pUnit == pGod) return;
+            try
+            {
+                float cur = CultivationData.GetPiety(pUnit);
+                if (cur <= 0f) cur = 40f;
+
+                bool sameSpecies = pUnit.asset == pGod.asset;
+                bool awakened = CultivationData.GetRealmTier(pUnit) > 0;
+                bool settled = pUnit.city != null;
+
+                float delta = 1f;
+                if (sameSpecies) delta += 1f;
+                if (settled) delta += 1f;
+                if (awakened) delta += 2f;
+                if (!sameSpecies && !awakened) delta -= 2f;
+
+                delta *= GeneCultivationConfig.PietyGrowthMultiplier;
+                float next = cur + delta;
+                if (next < 0f) next = 0f;
+                if (next > 100f) next = 100f;
+                CultivationData.SetPiety(pUnit, next);
+            }
+            catch (Exception e)
+            {
+                DSDebug.Verbose($"[VanillaIntegration] 虔诚度更新失败: {e.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 把同一宗教的存活信徒按六档统计（不含神自己；殉道由死亡事件另行计数）。
+        /// pUpdatePiety 为 true 时先推进一年虔诚度再分类，一次遍历完成。
+        /// </summary>
+        public static BelieverCounts CountBelievers(Actor pGod, bool pUpdatePiety = true)
         {
             var counts = new BelieverCounts();
             if (pGod == null || pGod.religion == null) return counts;
@@ -185,6 +218,7 @@ namespace Code.Realm
                 foreach (Actor unit in pGod.religion.getUnits())
                 {
                     if (unit == null || unit == pGod || !unit.isAlive()) continue;
+                    if (pUpdatePiety) UpdatePiety(unit, pGod);
                     switch (ClassifyBeliever(unit, pGod))
                     {
                         case BelieverTier.False: counts.False++; break;

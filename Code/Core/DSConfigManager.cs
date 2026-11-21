@@ -81,26 +81,24 @@ namespace Code.Core
         /// <summary>v0.26.31：超能者占「可修炼人口」的软上限（0.10 = 10%）；达到即停止自动觉醒，人口增长后再按比例补。0 = 不限制</summary>
         public static float MaxAwakenedRatio = 0.10f;
 
-        // === 信仰系统（v0.56.3：六档信徒 + 殉道事件）===
+        // === 信仰系统（v0.56.4：六档信徒，按虔诚度判定 + 殉道事件）===
         // 信仰阶梯：伪信徒 < 泛信徒 < 真信徒 < 虔信徒 < 狂信徒 < 圣徒 →（死亡）殉道
-        // 六档全部是「存量」，按同族/异族 + 觉醒阶位判定，每年产出信仰；
-        // 殉道不是档位，而是圣徒死亡时的一次性转化（不占人头、不年年产出）。
-        /// <summary>伪信徒：异族且未觉醒（利益或征服带来的挂名），每年产出信仰</summary>
+        // 档位只由个人虔诚度（ds_piety 0~100）决定，与境界无关：
+        // 20/40/60/80/95 分别对应泛/真/虔/狂/圣，低于 20 即伪信徒。
+        /// <summary>伪信徒：虔诚度 &lt; 20（挂名、逐年流失），每年产出信仰</summary>
         public static float FaithPerFalseBeliever = 0.1f;
-        /// <summary>泛信徒：异族但已觉醒（能感知神性，却非我族类），每年产出信仰</summary>
+        /// <summary>泛信徒：虔诚度 20~39，每年产出信仰</summary>
         public static float FaithPerLayBeliever = 0.3f;
-        /// <summary>真信徒：同族但未觉醒（真信，但没有感知神性的能力），每年产出信仰</summary>
+        /// <summary>真信徒：虔诚度 40~59，每年产出信仰</summary>
         public static float FaithPerTrueBeliever = 1.0f;
-        /// <summary>虔信徒：同族且已觉醒但未达狂信阶位，每年产出信仰</summary>
+        /// <summary>虔信徒：虔诚度 60~79，每年产出信仰</summary>
         public static float FaithPerDevoutBeliever = 3.0f;
-        /// <summary>狂信徒：同族且觉醒达到 ZealotRealmTier，每年产出信仰</summary>
+        /// <summary>狂信徒：虔诚度 80~94，每年产出信仰</summary>
         public static float FaithPerZealotBeliever = 8.0f;
-        /// <summary>圣徒：同族且觉醒达到 SaintRealmTier（神国支柱，远高于狂信），每年产出信仰</summary>
+        /// <summary>圣徒：虔诚度 ≥ 95（神国支柱），每年产出信仰</summary>
         public static float FaithPerSaintBeliever = 20.0f;
-        /// <summary>狂信徒的觉醒阶位门槛（1~13）。达到即由虔信徒升为狂信徒；默认 7 阶</summary>
-        public static int ZealotRealmTier = 7;
-        /// <summary>圣徒的觉醒阶位门槛（1~13）。达到即由狂信徒升为圣徒；默认 9 阶（不受 10 阶世界名额限制，可自然出现）</summary>
-        public static int SaintRealmTier = 9;
+        /// <summary>虔诚度年增长倍率（0.1~5）。只改积累快慢，不改判定口径</summary>
+        public static float PietyGrowthMultiplier = 1.0f;
         /// <summary>殉道倍率：圣徒死亡时一次性给出「圣徒年产 × 该倍率」的信仰；0 = 不结算殉道</summary>
         public static float MartyrFaithMultiplier = 10f;
         /// <summary>突破真神（12 阶）所需信仰值；0 = 不设门槛</summary>
@@ -348,14 +346,9 @@ namespace Code.Core
             FaithPerSaintBeliever = Mathf.Max(0f, newValue);
         }
 
-        public static void ZealotRealmTierCallBack(float newValue)
+        public static void PietyGrowthMultiplierCallBack(float newValue)
         {
-            ZealotRealmTier = Mathf.Clamp(Mathf.RoundToInt(newValue), 1, 13);
-        }
-
-        public static void SaintRealmTierCallBack(float newValue)
-        {
-            SaintRealmTier = Mathf.Clamp(Mathf.RoundToInt(newValue), 1, 13);
+            PietyGrowthMultiplier = Mathf.Clamp(newValue, 0.1f, 5f);
         }
 
         public static void MartyrFaithMultiplierCallBack(float newValue)
