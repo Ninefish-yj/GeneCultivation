@@ -1,9 +1,9 @@
 ﻿# gc.ps1 - 基因修炼 开发控制台（唯一入口）
 # 用法：
 #   powershell -ExecutionPolicy Bypass -File GeneCultivation\tools\gc.ps1
-#   powershell -ExecutionPolicy Bypass -File GeneCultivation\tools\gc.ps1 -Action build|sync|pack|status|logs|push|launch|all
+#   powershell -ExecutionPolicy Bypass -File GeneCultivation\tools\gc.ps1 -Action build|pull|sync|pack|status|logs|push|launch|all
 param(
-    [ValidateSet('menu','build','sync','pack','status','logs','push','launch','all')]
+    [ValidateSet('menu','build','pull','sync','pack','status','logs','push','launch','all')]
     [string]$Action = 'menu'
 )
 
@@ -231,6 +231,54 @@ function Show-Logs {
     }
 }
 
+function Invoke-Pull {
+    Write-Section '拉取远端最新代码'
+    Push-Location $modDir
+    try {
+        # 1. 工作区必须干净，避免拉取时覆盖未提交改动
+        $changed = @(& git status --short 2>$null)
+        if ($changed.Count -gt 0) {
+            Write-Warn ('有 ' + $changed.Count + ' 个未提交改动，为避免冲突已中止拉取')
+            $changed | Select-Object -First 10 | ForEach-Object { Write-Host ('    ' + $_) -ForegroundColor Yellow }
+            Write-Info '请先在 [6] 提交并推送，或自行 stash 后再拉取'
+            return $false
+        }
+
+        # 2. 抓取远端引用
+        Write-Info '正在 fetch origin ...'
+        & git fetch origin 2>&1 | ForEach-Object { Write-Host ('    ' + $_) -ForegroundColor DarkGray }
+        if ($LASTEXITCODE -ne 0) { Write-Err 'fetch 失败（检查网络 / SSH 凭据）'; return $false }
+
+        $local  = (& git rev-parse HEAD).Trim()
+        $remote = (& git rev-parse origin/main).Trim()
+        $behind = [int](& git rev-list --count HEAD..origin/main)
+        $ahead  = [int](& git rev-list --count origin/main..HEAD)
+        Write-KV '本地提交' ($local.Substring(0, 7)) 'DarkGray'
+        Write-KV '远端 main' ($remote.Substring(0, 7)) 'DarkGray'
+        Write-KV '落后' $behind.ToString() 'White'
+        Write-KV '领先' $ahead.ToString() 'White'
+
+        if ($local -eq $remote) { Write-Ok '已是远端最新，无需拉取'; return $true }
+
+        # 3. 判断能否快进：本地必须是远端祖先且没有本地独立提交
+        & git merge-base --is-ancestor HEAD origin/main 2>$null
+        $canFF = ($LASTEXITCODE -eq 0)
+
+        if ($canFF -and $ahead -eq 0) {
+            Write-Info '本地为远端祖先，执行快进合并 ...'
+            & git merge --ff-only origin/main 2>&1 | ForEach-Object { Write-Host ('    ' + $_) -ForegroundColor DarkGray }
+            if ($LASTEXITCODE -ne 0) { Write-Err '快进合并失败'; return $false }
+            Write-Ok ('已快进到 ' + ((& git rev-parse --short HEAD).Trim()))
+            return $true
+        }
+
+        # 4. 已分叉：不自动合并/变基，交回用户手动处理
+        Write-Warn ('本地与远端已分叉（领先 ' + $ahead + ' / 落后 ' + $behind + '），未自动合并')
+        Write-Info '可手动执行：git pull --rebase origin main（变基）或 git merge origin/main（合并）'
+        return $false
+    } finally { Pop-Location }
+}
+
 function Invoke-Push {
     Write-Section '提交并推送'
     Push-Location $modDir
@@ -283,7 +331,8 @@ function Show-Menu {
         Write-Host '   [1] 编译 + 同步        [5] 查看日志'
         Write-Host '   [2] 只同步             [6] 提交并推送'
         Write-Host '   [3] 打包 zip           [7] 启动游戏'
-        Write-Host '   [4] 查看状态           [0] 退出'
+        Write-Host '   [4] 查看状态           [8] 拉取远端'
+        Write-Host '                          [0] 退出'
         Write-Host ''
         $c = (Read-Host '  请选择').Trim()
         switch -Regex ($c) {
@@ -294,6 +343,7 @@ function Show-Menu {
             '^5|日志'       { Show-Logs }
             '^6|提交|推送'  { Invoke-Push | Out-Null }
             '^7|启动'       { Invoke-Launch | Out-Null }
+            '^8|拉取|pull'  { Invoke-Pull | Out-Null }
             '^0|退出|q|Q'   { Write-Info '再见'; return }
             default         { Write-Warn '未知选项' }
         }
@@ -303,6 +353,7 @@ function Show-Menu {
 switch ($Action) {
     'menu'   { Show-Menu }
     'build'  { Invoke-Build | Out-Null }
+    'pull'   { Invoke-Pull | Out-Null }
     'sync'   { Invoke-Sync | Out-Null }
     'pack'   { Invoke-Pack | Out-Null }
     'status' { Show-Status }
