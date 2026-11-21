@@ -1,17 +1,16 @@
 // ============================================================
-// 单位窗·气力条宿主接入（v0.56.0）
+// 单位窗·超能能量条宿主接入（v0.56.0）
 //
-// 只做两件事：找到宿主容器 + 找到模板，然后交给 QiBarHub。
-// 数值、样式、可见性、清理一律不在这里写——这是与《超神机械师》
-// 旧实现（两处各自建条、各自 update）的关键区别。
+// 这里只做两件事：找到宿主容器 + 找到模板，然后交给 Registry。
+// 数值、样式、可见性、清理一律不在这里写——避免出现两套实现。
 //
 // 宿主一：UnitWindow 内的 UnitBarsElement（当前版本单位窗的条容器）
 // 宿主二：SelectedUnitTab.showStatBars（旧版选中单位面板，兼容保留）
-// 两者同时存在时，各挂一条但共用同一份数据，值永远一致。
+// 两者同时存在时各挂一条，但共用同一份数据，值永远一致。
 //
 // 版本兼容：UnitBarsElement / SelectedUnitTab 均通过反射定位（AccessTools），
-// 不在编译期引用——避免某个游戏版本移除这两类时整个模组编译不过；
-// 类型不存在时 Prepare 直接跳过，静默降级为「无气力条」。
+// 不在编译期引用——某个游戏版本移除这两类时模组仍可编译；
+// 类型不存在时 Prepare 直接跳过，静默降级为「不显示能量条」。
 // ============================================================
 
 using System;
@@ -23,7 +22,7 @@ namespace Code.UI
 {
     /// <summary>宿主一：单位窗（UnitWindow）→ UnitBarsElement 容器。</summary>
     [HarmonyPatch(typeof(UnitWindow), "showStatsRows")]
-    public static class UnitWindowQiBarPatch
+    public static class UnitWindowAbilityEnergyBarPatch
     {
         private static Type _barsType;
         private static bool _typeResolved;
@@ -31,7 +30,7 @@ namespace Code.UI
         [HarmonyPostfix]
         public static void Postfix(UnitWindow __instance)
         {
-            if (!GeneCultivationConfig.EnableQiBar) return;
+            if (!GeneCultivationConfig.EnableAbilityEnergyBar) return;
             try
             {
                 Actor actor = UnitWindowIntegration.GetUnitActor(__instance);
@@ -40,13 +39,13 @@ namespace Code.UI
                 Component bars = FindBarsElement(__instance);
                 if (bars == null) return;
 
-                // 模板传 null：由 Hub 在容器内按 mana → stamina → 任一 统一解析
-                QiBarHub.AttachAndRefresh(bars, bars.transform, null, actor);
-                QiBarHub.RefreshAll(actor);
+                // 模板传 null：由 Registry 在容器内按 mana → stamina → 任一 统一解析
+                AbilityEnergyBarRegistry.AttachAndRefresh(bars, bars.transform, null, actor);
+                AbilityEnergyBarRegistry.RefreshAll(actor);
             }
             catch (Exception ex)
             {
-                DSDebug.Verbose("[QiBar] 单位窗接入异常: " + ex.Message);
+                DSDebug.Verbose("[AbilityEnergyBar] 单位窗接入异常: " + ex.Message);
             }
         }
 
@@ -67,7 +66,7 @@ namespace Code.UI
 
     /// <summary>宿主二：旧版选中单位面板 SelectedUnitTab（类型不存在时自动跳过）。</summary>
     [HarmonyPatch]
-    public static class SelectedUnitTabQiBarPatch
+    public static class SelectedUnitTabAbilityEnergyBarPatch
     {
         private static Type _tabType;
         private static FieldInfo _manaField;
@@ -89,7 +88,7 @@ namespace Code.UI
         [HarmonyPostfix]
         public static void Postfix(object __instance, object[] __args)
         {
-            if (!GeneCultivationConfig.EnableQiBar) return;
+            if (!GeneCultivationConfig.EnableAbilityEnergyBar) return;
             try
             {
                 Component host = __instance as Component;
@@ -101,12 +100,12 @@ namespace Code.UI
                 StatBar template = ManaTemplate(host);
                 if (template == null || template.transform.parent == null) return;
 
-                QiBarHub.AttachAndRefresh(host, template.transform.parent, template, actor);
-                QiBarHub.RefreshAll(actor);
+                AbilityEnergyBarRegistry.AttachAndRefresh(host, template.transform.parent, template, actor);
+                AbilityEnergyBarRegistry.RefreshAll(actor);
             }
             catch (Exception ex)
             {
-                DSDebug.Verbose("[QiBar] 选中单位面板接入异常: " + ex.Message);
+                DSDebug.Verbose("[AbilityEnergyBar] 选中单位面板接入异常: " + ex.Message);
             }
         }
 

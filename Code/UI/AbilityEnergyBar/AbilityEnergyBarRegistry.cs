@@ -1,14 +1,19 @@
 // ============================================================
-// 单位窗·气力条统一管理（v0.56.0）
+// 单位窗·超能能量条统一注册表（v0.56.0）
 //
-// 设计目标（针对《超神机械师》两个气力条不统一管理的问题）：
-//   1. 一处取值  —— QiBarData.Of
-//   2. 一处建条  —— EnsureBar（配色/图标/布局/tooltip 清理只在这里做）
-//   3. 一处刷新  —— RefreshAll（所有宿主的所有条同一帧同一份数据）
-//   4. 一处可见  —— QiBarData.Visible
-//   5. 一处清理  —— Detach / ClearAll（宿主销毁、切世界统一收口）
-// 宿主（SelectedUnitTab / UnitBarsElement）只报告"容器 + 模板"，不写任何数值逻辑。
-// 同一容器只挂一条（以容器 instanceId 去重），杜绝父级重复注入。
+// 为什么要有这一层：
+//   《超神机械师》把同类条写了两份（选中单位面板 / 自建单位窗），
+//   各自建条、各自取值、各自清理，切换单位或窗口后会残留旧条、
+//   两处数值不一致。本模组只保留这一套实现，五个动作各只有一个入口：
+//
+//   1. 取值  —— AbilityEnergyBarData.Of
+//   2. 建条  —— EnsureBar（尺寸/布局/配色/图标/tooltip 清理只在这里）
+//   3. 刷新  —— RefreshAll（全部宿主同一帧、同一份数据）
+//   4. 可见  —— AbilityEnergyBarData.Visible
+//   5. 清理  —— Detach / ClearAll（宿主销毁、切世界、关开关统一收口）
+//
+// 宿主（UnitBarsElement / SelectedUnitTab）只报告"容器 + 模板"，
+// 不写任何数值逻辑；同一容器以 instanceId 去重，只挂一条。
 // ============================================================
 
 using System.Collections.Generic;
@@ -17,15 +22,15 @@ using UnityEngine.UI;
 
 namespace Code.UI
 {
-    /// <summary>气力条统一注册表：宿主登记 → 建条 → 刷新 → 清理，全部单点。</summary>
-    public static class QiBarHub
+    /// <summary>超能能量条注册表：宿主登记 → 建条 → 刷新 → 清理，全部单点。</summary>
+    public static class AbilityEnergyBarRegistry
     {
-        /// <summary>气力条对象名（同一容器内以此去重）。</summary>
-        public const string BarName = "gc_qi_bar";
+        /// <summary>条对象名（同一容器内以此去重）。</summary>
+        public const string BarName = "gc_ability_energy_bar";
 
         private sealed class Entry
         {
-            public Component Host;      // 宿主（SelectedUnitTab / UnitBarsElement），仅用于 Detach 定位
+            public Component Host;      // 宿主（UnitBarsElement / SelectedUnitTab），仅用于 Detach 定位
             public Transform Parent;    // 条所在容器
             public StatBar Bar;
         }
@@ -34,12 +39,12 @@ namespace Code.UI
         private static bool _lifecycleHooked;
         private static bool _busy;   // 防重入：布局重建可能回调 showStatsRows
 
-        /// <summary>已登记的气力条数量（诊断用）。</summary>
+        /// <summary>已登记的超能能量条数量（诊断用）。</summary>
         public static int Count => _bars.Count;
 
         /// <summary>
-        /// 宿主入口：保证该容器有且仅有一条气力条，并立即用当前单位刷新。
-        /// 模板由宿主传入（优先 mana，其次 stamina），缺失时尝试从容器内自找。
+        /// 宿主入口：保证该容器有且仅有一条超能能量条，并立即用当前单位刷新。
+        /// 模板由宿主传入（优先 mana，其次 stamina），缺失时从容器内自找。
         /// </summary>
         public static void AttachAndRefresh(Component pHost, Transform pParent, StatBar pTemplate, Actor pActor)
         {
@@ -67,11 +72,11 @@ namespace Code.UI
                     entry.Host = pHost;
                 }
 
-                Apply(entry.Bar, QiBarData.Of(pActor));
+                Apply(entry.Bar, AbilityEnergyBarData.Of(pActor));
             }
             catch (System.Exception ex)
             {
-                Code.Core.DSDebug.Verbose("[QiBar] 挂载失败: " + ex.Message);
+                Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 挂载失败: " + ex.Message);
             }
             finally
             {
@@ -79,11 +84,11 @@ namespace Code.UI
             }
         }
 
-        /// <summary>统一刷新：所有宿主的所有气力条都用同一份数据，无效条目顺手摘除。</summary>
+        /// <summary>统一刷新：所有宿主的所有条都用同一份数据，无效条目顺手摘除。</summary>
         public static void RefreshAll(Actor pActor)
         {
             if (_bars.Count == 0) return;
-            QiBarData data = QiBarData.Of(pActor);
+            AbilityEnergyBarData data = AbilityEnergyBarData.Of(pActor);
             Prune();
             foreach (var entry in _bars.Values)
             {
@@ -108,7 +113,7 @@ namespace Code.UI
             }
             catch (System.Exception ex)
             {
-                Code.Core.DSDebug.Verbose("[QiBar] 摘除失败: " + ex.Message);
+                Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 摘除失败: " + ex.Message);
             }
         }
 
@@ -125,7 +130,7 @@ namespace Code.UI
             }
             catch (System.Exception ex)
             {
-                Code.Core.DSDebug.Verbose("[QiBar] 清理异常: " + ex.Message);
+                Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 清理异常: " + ex.Message);
             }
             _bars.Clear();
         }
@@ -136,17 +141,17 @@ namespace Code.UI
         {
             if (_lifecycleHooked) return;
             _lifecycleHooked = true;
-            try { Code.Core.LifecycleRegistry.RegisterWorldLoaded("qibar.clear_all", ClearAll); }
-            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[QiBar] 生命周期注册失败: " + ex.Message); }
+            try { Code.Core.LifecycleRegistry.RegisterWorldLoaded("ability_energy_bar.clear_all", ClearAll); }
+            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 生命周期注册失败: " + ex.Message); }
 
             // 配置开关：关闭时由 UI 层自己收条（Core 不反向依赖 UI）
-            try { Code.Core.GeneCultivationConfig.OnQiBarSettingChanged = HandleSettingChanged; }
-            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[QiBar] 配置订阅失败: " + ex.Message); }
+            try { Code.Core.GeneCultivationConfig.OnAbilityEnergyBarSettingChanged = HandleSettingChanged; }
+            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 配置订阅失败: " + ex.Message); }
         }
 
         private static void HandleSettingChanged()
         {
-            if (!Code.Core.GeneCultivationConfig.EnableQiBar) ClearAll();
+            if (!Code.Core.GeneCultivationConfig.EnableAbilityEnergyBar) ClearAll();
         }
 
         /// <summary>剔除已销毁的条/容器（Unity 假空判断）。</summary>
@@ -247,11 +252,11 @@ namespace Code.UI
             }
             catch (System.Exception ex)
             {
-                Code.Core.DSDebug.Verbose("[QiBar] 上色失败: " + ex.Message);
+                Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 上色失败: " + ex.Message);
             }
         }
 
-        /// <summary>隐藏复制来的法力图标（蓝瓶），避免"气力条顶着法力图标"的误导。</summary>
+        /// <summary>隐藏复制来的法力图标（蓝瓶），避免"超能能量条顶着法力图标"的误导。</summary>
         private static void HideManaIcon(StatBar pBar)
         {
             if (pBar == null) return;
@@ -291,12 +296,12 @@ namespace Code.UI
             }
             catch (System.Exception ex)
             {
-                Code.Core.DSDebug.Verbose("[QiBar] 清理残留失败: " + ex.Message);
+                Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 清理残留失败: " + ex.Message);
             }
         }
 
         /// <summary>唯一写入点：可见性 + 数值，所有宿主都走这里。</summary>
-        private static void Apply(StatBar pBar, QiBarData pData)
+        private static void Apply(StatBar pBar, AbilityEnergyBarData pData)
         {
             if (pBar == null) return;
             try
@@ -309,7 +314,7 @@ namespace Code.UI
             }
             catch (System.Exception ex)
             {
-                Code.Core.DSDebug.Verbose("[QiBar] 刷新失败: " + ex.Message);
+                Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 刷新失败: " + ex.Message);
             }
         }
     }
