@@ -88,6 +88,14 @@ namespace Code.Combat
                             __instance.getMaxHealth());
                     }
                     catch (System.Exception dsEx2) { Code.Core.DSDebug.Verbose("[Impact] " + dsEx2.Message); }
+
+                    // v0.59.0 手感层：白闪 + 受击形变 + 重击短顿帧，与位移层共用同一触发门槛
+                    try
+                    {
+                        Code.Combat.Fx.CombatFxFeel.OnHit(__instance, from, damage,
+                            __instance.getMaxHealth());
+                    }
+                    catch (System.Exception dsExF) { Code.Core.DSDebug.Verbose("[Feel] " + dsExF.Message); }
                 }
 
                 // ================= v0.21.28 觉醒衔击 =================
