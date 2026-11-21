@@ -81,6 +81,17 @@ namespace Code.Core
         /// <summary>v0.26.31：超能者占「可修炼人口」的软上限（0.10 = 10%）；达到即停止自动觉醒，人口增长后再按比例补。0 = 不限制</summary>
         public static float MaxAwakenedRatio = 0.10f;
 
+        // === 信仰系统（v0.56.1）===
+        // 信徒分三档，各自每年产出信仰值；攒够门槛即可突破真神，不再按人头卡死。
+        /// <summary>真信徒：同族且已觉醒（能感知神性），每年产出信仰</summary>
+        public static float FaithPerTrueBeliever = 1.0f;
+        /// <summary>泛信徒：同族但未觉醒（随大流），每年产出信仰</summary>
+        public static float FaithPerDevoutBeliever = 0.4f;
+        /// <summary>伪信徒：异族挂名（利益或征服带来），每年产出信仰</summary>
+        public static float FaithPerFalseBeliever = 0.1f;
+        /// <summary>突破真神（12 阶）所需信仰值；0 = 不设门槛</summary>
+        public static float GodhoodFaithThreshold = 200f;
+
         /// <summary>v0.26.82：我们打出的岩浆多少年后自然冷却回陆地（0 = 不冷却）</summary>
         public static float LavaCoolYears = 2f;
 
@@ -290,6 +301,27 @@ namespace Code.Core
         public static void MaxAwakenedRatioCallBack(float newValue)
         {
             MaxAwakenedRatio = Mathf.Clamp(newValue, 0f, 1f);
+        }
+
+        // === 信仰系统回调（v0.56.1）===
+        public static void FaithPerTrueBelieverCallBack(float newValue)
+        {
+            FaithPerTrueBeliever = Mathf.Max(0f, newValue);
+        }
+
+        public static void FaithPerDevoutBelieverCallBack(float newValue)
+        {
+            FaithPerDevoutBeliever = Mathf.Max(0f, newValue);
+        }
+
+        public static void FaithPerFalseBelieverCallBack(float newValue)
+        {
+            FaithPerFalseBeliever = Mathf.Max(0f, newValue);
+        }
+
+        public static void GodhoodFaithThresholdCallBack(float newValue)
+        {
+            GodhoodFaithThreshold = Mathf.Max(0f, newValue);
         }
 
         /// <summary>岩浆冷却年限回调（v0.26.82）</summary>

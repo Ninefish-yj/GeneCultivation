@@ -80,30 +80,36 @@ namespace Code.Realm
         // v0.21.46 移除 SpawnTornado/SpawnMeteorite/SpawnEarthquake：原版灾难机制含原版特效贴图，
         // 且已无调用方（超能演出改走图鉴程序化特效 + DSAoEDamageManager 伤害）。
 
-        // === 年度信仰结算：登神者收集信徒贡献的信仰能量 ===
+        // === 年度信仰结算（v0.56.1 信仰能量系统）===
+        // 信徒按可观测特征分三档，各自每年产出信仰值：
+        //   真信徒 = 同教 + 同族 + 已觉醒（能感知神性）
+        //   泛信徒 = 同教 + 同族 + 未觉醒（随大流）
+        //   伪信徒 = 同教 + 异族（征服或利益带来的挂名）
+        // 信仰独立存于 ds_faith，不再混进超能能量。
         public static void AnnualFaithSettlement()
         {
             try
             {
                 if (World.world == null || World.world.units == null) return;
 
-                // 遍历所有11阶登神级单位
+                // 登神级与真神级都收香火（13 阶超神已不需要）
                 foreach (var actor in World.world.units.units_only_alive)
                 {
                     if (actor == null || !actor.isAlive()) continue;
                     int tier = CultivationData.GetRealmTier(actor);
-                    if (tier != 11) continue; // 只有登神级收集信仰
+                    if (tier != 11 && tier != 12) continue;
                     if (actor.religion == null) continue; // 没创教不收集
 
-                    // 统计宗教信徒数量
-                    int followerCount = actor.religion.countUnits();
-                    if (followerCount <= 0) continue;
+                    CountBelievers(actor, out int trueCount, out int devoutCount, out int falseCount);
+                    if (trueCount + devoutCount + falseCount <= 0) continue;
 
-                    // 每个信徒贡献1信仰能量
-                    int faithEnergy = followerCount;
-                    CultivationData.SetEnergy(actor, CultivationData.GetEnergy(actor) + faithEnergy);
+                    float gain = trueCount * GeneCultivationConfig.FaithPerTrueBeliever
+                               + devoutCount * GeneCultivationConfig.FaithPerDevoutBeliever
+                               + falseCount * GeneCultivationConfig.FaithPerFalseBeliever;
+                    if (gain <= 0f) continue;
 
-                    DSDebug.Verbose($"[VanillaIntegration] {actor.getName()} 收集信仰能量: +{faithEnergy} ({followerCount}个信徒)");
+                    CultivationData.AddFaith(actor, gain);
+                    DSDebug.Verbose($"[VanillaIntegration] {actor.getName()} 收集信仰: +{gain:F1} (真{trueCount}/泛{devoutCount}/伪{falseCount})");
                 }
             }
             catch (Exception e)
@@ -112,15 +118,38 @@ namespace Code.Realm
             }
         }
 
+        /// <summary>按"同族 + 已觉醒"把同一宗教的信徒分成三档（不含神自己）。</summary>
+        public static void CountBelievers(Actor pGod, out int pTrue, out int pDevout, out int pFalse)
+        {
+            pTrue = 0;
+            pDevout = 0;
+            pFalse = 0;
+            if (pGod == null || pGod.religion == null) return;
+            try
+            {
+                foreach (Actor unit in pGod.religion.getUnits())
+                {
+                    if (unit == null || unit == pGod || !unit.isAlive()) continue;
+                    if (unit.asset != pGod.asset) { pFalse++; continue; }   // 异族：挂名
+                    if (CultivationData.GetRealmTier(unit) > 0) pTrue++;     // 同族且觉醒：真信徒
+                    else pDevout++;                                          // 同族未觉醒：随大流
+                }
+            }
+            catch (Exception e)
+            {
+                DSDebug.Verbose($"[VanillaIntegration] 信徒统计失败: {e.Message}");
+            }
+        }
+
         // === 检查登神者是否满足突破真神级的信仰条件 ===
         public static bool HasEnoughFaithForGodhood(Actor actor)
         {
             try
             {
-                if (actor == null || actor.religion == null) return false;
-                int followerCount = actor.religion.countUnits();
-                // 至少有200个信徒才能突破真神级
-                return followerCount >= 200;
+                if (actor == null) return false;
+                float need = GeneCultivationConfig.GodhoodFaithThreshold;
+                if (need <= 0f) return true; // 0 = 不设门槛
+                return CultivationData.GetFaith(actor) >= need;
             }
             catch
             {

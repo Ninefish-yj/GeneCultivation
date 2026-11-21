@@ -36,6 +36,7 @@ namespace Code.Data
         private const string K_LINKAGE_DEFENSE = Code.Core.Persistence.SaveKeys.LinkageDefense;
         private const string K_LINKAGE_HEALTH = Code.Core.Persistence.SaveKeys.LinkageHealth;
         private const string K_LINKAGE_SKILL = Code.Core.Persistence.SaveKeys.LinkageSkill;
+        private const string K_FAITH = Code.Core.Persistence.SaveKeys.Faith;
 
         // ============================================================
         //  基础数值读写
@@ -133,6 +134,32 @@ namespace Code.Data
             EnsureCustomDataInitialized(actor);
             if (data.custom_data_float == null) return;
             data.custom_data_float[K_ENERGY] = Mathf.Max(0f, value);
+        }
+
+        // === 信仰值（v0.56.1）===
+        // 独立于超能能量：登神者从信徒身上每年收集，只用于突破真神的门槛。
+        // 与能量分开存，避免"信徒产出被修炼进度稀释"和"能量抵伤把信仰打没"。
+
+        /// <summary>当前信仰值（0 起步，只增不减）。</summary>
+        public static float GetFaith(Actor actor)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null || data.custom_data_float == null) return 0f;
+            data.custom_data_float.TryGetValue(K_FAITH, out float val);
+            return val;
+        }
+
+        /// <summary>写入信仰值（负值归零）。</summary>
+        public static void SetFaith(Actor actor, float value)
+        {
+            SetCustomFloat(actor, K_FAITH, Mathf.Max(0f, value));
+        }
+
+        /// <summary>累加信仰值（年度结算用）。</summary>
+        public static void AddFaith(Actor actor, float amount)
+        {
+            if (amount == 0f) return;
+            SetFaith(actor, GetFaith(actor) + amount);
         }
 
         /// <summary>获取基因能量缓存（年度Tick时计算，战斗时直接读取，减轻性能负担）</summary>

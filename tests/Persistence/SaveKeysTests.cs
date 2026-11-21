@@ -29,6 +29,7 @@ namespace GeneCultivation.Tests.Persistence
             { "CooldownPrefix", "ds_cd_" },
             { "Mastery", "ds_mastery" },
             { "PactControl", "ds_pact_control" },
+            { "Faith", "ds_faith" },
             { "GeneEnergyCache", "ds_ge_cache" },
             { "LinkageDamage", "ds_link_dmg" },
             { "LinkageDefense", "ds_link_def" },

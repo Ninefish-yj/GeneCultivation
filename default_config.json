@@ -167,6 +167,38 @@
       "Callback": "GeneCultivationConfig:CultivationRateMultiplierCallBack"
     },
     {
+      "Id": "FaithPerTrueBeliever",
+      "Type": "SLIDER",
+      "FloatVal": 1.0,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 10.0,
+      "Callback": "GeneCultivationConfig:FaithPerTrueBelieverCallBack"
+    },
+    {
+      "Id": "FaithPerDevoutBeliever",
+      "Type": "SLIDER",
+      "FloatVal": 0.4,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 10.0,
+      "Callback": "GeneCultivationConfig:FaithPerDevoutBelieverCallBack"
+    },
+    {
+      "Id": "FaithPerFalseBeliever",
+      "Type": "SLIDER",
+      "FloatVal": 0.1,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 10.0,
+      "Callback": "GeneCultivationConfig:FaithPerFalseBelieverCallBack"
+    },
+    {
+      "Id": "GodhoodFaithThreshold",
+      "Type": "SLIDER",
+      "FloatVal": 200.0,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 5000.0,
+      "Callback": "GeneCultivationConfig:GodhoodFaithThresholdCallBack"
+    },
+    {
       "Id": "MortalAwakenChance",
       "Type": "SLIDER",
       "FloatVal": 0.01,

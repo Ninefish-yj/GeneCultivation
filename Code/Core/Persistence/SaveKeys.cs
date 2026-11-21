@@ -26,6 +26,7 @@ namespace Code.Core.Persistence
         public const string CooldownPrefix = "ds_cd_";
         public const string Mastery = "ds_mastery";               // 能力掌控度
         public const string PactControl = "ds_pact_control";      // 超能控制力
+        public const string Faith = "ds_faith";                   // 信仰值（登神级收集，突破真神的门槛）
 
         // ---- 缓存（每年重算，非权威数据）----
         public const string GeneEnergyCache = "ds_ge_cache";

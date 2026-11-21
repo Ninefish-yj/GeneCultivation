@@ -123,6 +123,17 @@ namespace Code.UI
                     ShowStatRow(__instance, UILocalization.Get("unit_god_name"), godLine,
                         null, MetaType.None, -1L, false, null, null, null, false);
                 }
+                // 行1.3：信仰（登神级以上；信仰能量系统的唯一读数，条不承载它）
+                if (tier >= 11)
+                {
+                    float faith = Data.CultivationData.GetFaith(actor);
+                    float need = Code.Core.GeneCultivationConfig.GodhoodFaithThreshold;
+                    string faithText = (tier == 11 && need > 0f)
+                        ? string.Format("{0:F0} / {1:F0}", faith, need)
+                        : string.Format("{0:F0}", faith);
+                    ShowStatRow(__instance, UILocalization.Get("unit_faith"), faithText,
+                        null, MetaType.None, -1L, false, null, null, null, false);
+                }
                 // 超能能量不再单独列行：同一份数值已由条区（AbilityEnergyBarRegistry）承载，
                 // 条上文本就是"当前值/下一境界门槛"，详情窗里再列一行属于重复。
                 // 行3：失控指数
