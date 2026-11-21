@@ -37,6 +37,7 @@ namespace Code.Data
         private const string K_LINKAGE_HEALTH = Code.Core.Persistence.SaveKeys.LinkageHealth;
         private const string K_LINKAGE_SKILL = Code.Core.Persistence.SaveKeys.LinkageSkill;
         private const string K_FAITH = Code.Core.Persistence.SaveKeys.Faith;
+        private const string K_MARTYRS = Code.Core.Persistence.SaveKeys.Martyrs;
 
         // ============================================================
         //  基础数值读写
@@ -160,6 +161,22 @@ namespace Code.Data
         {
             if (amount == 0f) return;
             SetFaith(actor, GetFaith(actor) + amount);
+        }
+
+        /// <summary>累计殉道者数（信仰阶梯的第五档，一次性事件计数；只增不减）。</summary>
+        public static int GetMartyrs(Actor actor)
+        {
+            var data = GetDataOnce(actor);
+            if (data == null || data.custom_data_float == null) return 0;
+            data.custom_data_float.TryGetValue(K_MARTYRS, out float val);
+            return Mathf.Max(0, Mathf.RoundToInt(val));
+        }
+
+        /// <summary>累加殉道者数。</summary>
+        public static void AddMartyrs(Actor actor, int amount)
+        {
+            if (amount <= 0) return;
+            SetCustomFloat(actor, K_MARTYRS, GetMartyrs(actor) + amount);
         }
 
         /// <summary>获取基因能量缓存（年度Tick时计算，战斗时直接读取，减轻性能负担）</summary>

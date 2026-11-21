@@ -80,12 +80,15 @@ namespace Code.Realm
         // v0.21.46 移除 SpawnTornado/SpawnMeteorite/SpawnEarthquake：原版灾难机制含原版特效贴图，
         // 且已无调用方（超能演出改走图鉴程序化特效 + DSAoEDamageManager 伤害）。
 
-        // === 年度信仰结算（v0.56.1 信仰能量系统）===
-        // 信徒按可观测特征分三档，各自每年产出信仰值：
-        //   真信徒 = 同教 + 同族 + 已觉醒（能感知神性）
-        //   泛信徒 = 同教 + 同族 + 未觉醒（随大流）
-        //   伪信徒 = 同教 + 异族（征服或利益带来的挂名）
-        // 信仰独立存于 ds_faith，不再混进超能能量。
+        // === 年度信仰结算（v0.56.2：五档信徒）===
+        // 信仰阶梯：伪信徒 < 真信徒 < 虔信徒 < 狂信徒 < 殉道者
+        //   伪信徒 = 异族挂名（征服或利益带来）
+        //   真信徒 = 同族 + 未觉醒（真信，但没有感知神性的能力）
+        //   虔信徒 = 同族 + 觉醒（未达狂信阶位）
+        //   狂信徒 = 同族 + 觉醒达到 ZealotRealmTier（神性共振最强）
+        //   殉道者 = 狂信徒死亡时的一次性转化，不占存量，见 MartyrOnDeath
+        // 前四档是存量、每年产出；殉道者只在死亡那一刻兑现。
+        // 信仰独立存于 ds_faith，不混进超能能量。
         public static void AnnualFaithSettlement()
         {
             try
@@ -100,16 +103,17 @@ namespace Code.Realm
                     if (tier != 11 && tier != 12) continue;
                     if (actor.religion == null) continue; // 没创教不收集
 
-                    CountBelievers(actor, out int trueCount, out int devoutCount, out int falseCount);
-                    if (trueCount + devoutCount + falseCount <= 0) continue;
+                    CountBelievers(actor, out int falseCount, out int trueCount, out int devoutCount, out int zealotCount);
+                    if (falseCount + trueCount + devoutCount + zealotCount <= 0) continue;
 
-                    float gain = trueCount * GeneCultivationConfig.FaithPerTrueBeliever
+                    float gain = falseCount * GeneCultivationConfig.FaithPerFalseBeliever
+                               + trueCount * GeneCultivationConfig.FaithPerTrueBeliever
                                + devoutCount * GeneCultivationConfig.FaithPerDevoutBeliever
-                               + falseCount * GeneCultivationConfig.FaithPerFalseBeliever;
+                               + zealotCount * GeneCultivationConfig.FaithPerZealotBeliever;
                     if (gain <= 0f) continue;
 
                     CultivationData.AddFaith(actor, gain);
-                    DSDebug.Verbose($"[VanillaIntegration] {actor.getName()} 收集信仰: +{gain:F1} (真{trueCount}/泛{devoutCount}/伪{falseCount})");
+                    DSDebug.Verbose($"[VanillaIntegration] {actor.getName()} 收集信仰: +{gain:F1} (伪{falseCount}/真{trueCount}/虔{devoutCount}/狂{zealotCount})");
                 }
             }
             catch (Exception e)
@@ -118,26 +122,90 @@ namespace Code.Realm
             }
         }
 
-        /// <summary>按"同族 + 已觉醒"把同一宗教的信徒分成三档（不含神自己）。</summary>
-        public static void CountBelievers(Actor pGod, out int pTrue, out int pDevout, out int pFalse)
+        /// <summary>信徒档位（存量四档；殉道者是一次性事件，不在枚举内）。</summary>
+        public enum BelieverTier
         {
+            None = 0,
+            False = 1,   // 伪信徒
+            True = 2,    // 真信徒
+            Devout = 3,  // 虔信徒
+            Zealot = 4,  // 狂信徒
+        }
+
+        /// <summary>按"同族 + 觉醒阶位"判定单个信徒档位（不含神自己）。</summary>
+        public static BelieverTier ClassifyBeliever(Actor pUnit, Actor pGod)
+        {
+            if (pUnit == null || pGod == null) return BelieverTier.None;
+            if (pUnit == pGod) return BelieverTier.None;
+            if (pUnit.asset != pGod.asset) return BelieverTier.False;   // 异族：挂名
+            int unitTier = CultivationData.GetRealmTier(pUnit);
+            if (unitTier <= 0) return BelieverTier.True;                // 同族未觉醒：真信
+            if (unitTier >= GeneCultivationConfig.ZealotRealmTier) return BelieverTier.Zealot;
+            return BelieverTier.Devout;                                 // 同族觉醒：感知神性，虔信
+        }
+
+        /// <summary>把同一宗教的存活信徒按四档统计（不含神自己；殉道者由死亡事件另行计数）。</summary>
+        public static void CountBelievers(Actor pGod, out int pFalse, out int pTrue, out int pDevout, out int pZealot)
+        {
+            pFalse = 0;
             pTrue = 0;
             pDevout = 0;
-            pFalse = 0;
+            pZealot = 0;
             if (pGod == null || pGod.religion == null) return;
             try
             {
                 foreach (Actor unit in pGod.religion.getUnits())
                 {
                     if (unit == null || unit == pGod || !unit.isAlive()) continue;
-                    if (unit.asset != pGod.asset) { pFalse++; continue; }   // 异族：挂名
-                    if (CultivationData.GetRealmTier(unit) > 0) pTrue++;     // 同族且觉醒：真信徒
-                    else pDevout++;                                          // 同族未觉醒：随大流
+                    switch (ClassifyBeliever(unit, pGod))
+                    {
+                        case BelieverTier.False: pFalse++; break;
+                        case BelieverTier.True: pTrue++; break;
+                        case BelieverTier.Devout: pDevout++; break;
+                        case BelieverTier.Zealot: pZealot++; break;
+                    }
                 }
             }
             catch (Exception e)
             {
                 DSDebug.Verbose($"[VanillaIntegration] 信徒统计失败: {e.Message}");
+            }
+        }
+
+        // === 殉道结算：狂信徒死亡 → 一次性转化为信仰 ===
+        // 与年度结算分离：殉道者不占人头、不年年产出，只在死亡那一刻兑现，
+        // 兑现额 = 狂信徒年产 × MartyrFaithMultiplier（默认 20 年份额）。
+        public static void MartyrOnDeath(Actor pDead)
+        {
+            try
+            {
+                if (pDead == null) return;
+                if (GeneCultivationConfig.MartyrFaithMultiplier <= 0f) return;
+
+                var religion = pDead.religion;
+                if (religion == null) return;
+
+                long creatorId = religion.data.creator_id;
+                if (creatorId <= 0) return;
+
+                Actor god = ActorLookup.ById(creatorId);
+                if (god == null || god == pDead || !god.isAlive()) return;
+
+                int godTier = CultivationData.GetRealmTier(god);
+                if (godTier != 11 && godTier != 12) return; // 只有登神/真神收殉道
+
+                if (ClassifyBeliever(pDead, god) != BelieverTier.Zealot) return;
+
+                float gain = GeneCultivationConfig.FaithPerZealotBeliever * GeneCultivationConfig.MartyrFaithMultiplier;
+                if (gain <= 0f) return;
+
+                CultivationData.AddFaith(god, gain);
+                CultivationData.AddMartyrs(god, 1);
+                DSDebug.Verbose($"[VanillaIntegration] 殉道：{pDead.getName()} 为「{religion.name}」殉道，{god.getName()} +{gain:F1} 信仰");
+            }
+            catch (Exception e)
+            {
+                DSDebug.Verbose($"[VanillaIntegration] 殉道结算失败: {e.Message}");
             }
         }
 

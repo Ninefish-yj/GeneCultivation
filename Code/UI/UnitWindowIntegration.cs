@@ -124,6 +124,7 @@ namespace Code.UI
                         null, MetaType.None, -1L, false, null, null, null, false);
                 }
                 // 行1.3：信仰（登神级以上；信仰能量系统的唯一读数，条不承载它）
+                // 五档信徒：伪 < 真 < 虔 < 狂 < 殉道；殉道者是一次性事件，只在发生时 +1
                 if (tier >= 11)
                 {
                     float faith = Data.CultivationData.GetFaith(actor);
@@ -131,6 +132,9 @@ namespace Code.UI
                     string faithText = (tier == 11 && need > 0f)
                         ? string.Format("{0:F0} / {1:F0}", faith, need)
                         : string.Format("{0:F0}", faith);
+                    int martyrs = Data.CultivationData.GetMartyrs(actor);
+                    if (martyrs > 0)
+                        faithText += "  " + string.Format(UILocalization.Get("unit_martyr"), martyrs);
                     ShowStatRow(__instance, UILocalization.Get("unit_faith"), faithText,
                         null, MetaType.None, -1L, false, null, null, null, false);
                 }
