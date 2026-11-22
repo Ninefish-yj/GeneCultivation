@@ -245,6 +245,7 @@ namespace Code.UI
             HideManaIcon(bar);
             CleanManaResidue(bar);
             AttachTooltip(bar);
+            AttachTextAnchor(bar);
             NormalizeTextMetrics(bar);
 
             RectTransform parentRect = pParent as RectTransform;
@@ -349,6 +350,8 @@ namespace Code.UI
                 {
                     MonoBehaviour mb = all[i];
                     if (mb == null) continue;
+                    // TipButton 由 AttachTooltip 统一同步重建，这里不延迟销毁，避免与新建时序打架。
+                    if (mb is TipButton) continue;
                     string typeName = mb.GetType().Name;
                     if (typeName.Contains("Tooltip") || typeName.Contains("Tip") || typeName.Contains("Hover"))
                         Object.Destroy(mb);
@@ -381,8 +384,17 @@ namespace Code.UI
             try
             {
                 EnsureTooltipDescKey();
-                TipButton tip = pBar.GetComponent<TipButton>();
-                if (tip == null) tip = pBar.gameObject.AddComponent<TipButton>();
+
+                // TipButton.Start 要靠 Button 挂悬停事件；先确保 Button 在，避免组件先于 Button 启动而漏挂 OnHover。
+                pBar.gameObject.AddOrGetComponent<Button>();
+
+                // 复制模板带来的旧 TipButton 已被 CleanManaResidue 标记延迟销毁，
+                // 同帧 GetComponent 仍会拿到它；DisallowMultipleComponent 又会拦下新建，
+                // 导致旧组件帧末销毁后条上再无提示组件。这里同步移除旧组件后再新建。
+                TipButton existing = pBar.GetComponent<TipButton>();
+                if (existing != null) Object.DestroyImmediate(existing);
+
+                TipButton tip = pBar.gameObject.AddComponent<TipButton>();
                 if (tip == null) return;
                 tip.textOnClick = "qi";
                 tip.textOnClickDescription = TooltipDescKey;
@@ -391,6 +403,22 @@ namespace Code.UI
             catch (System.Exception ex)
             {
                 Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 挂接悬浮提示失败: " + ex.Message);
+            }
+        }
+
+        /// <summary>挂文本接管锚点：锁定手写缩写文本，纠正原版 restartBar 计数器的覆盖写入。</summary>
+        private static void AttachTextAnchor(StatBar pBar)
+        {
+            if (pBar == null) return;
+            try
+            {
+                AbilityEnergyBarTextAnchor anchor = pBar.GetComponent<AbilityEnergyBarTextAnchor>();
+                if (anchor == null) anchor = pBar.gameObject.AddComponent<AbilityEnergyBarTextAnchor>();
+                if (anchor != null) anchor.Bind(pBar.textField);
+            }
+            catch (System.Exception ex)
+            {
+                Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 挂接文本锚点失败: " + ex.Message);
             }
         }
 
@@ -427,8 +455,12 @@ namespace Code.UI
                 float ratio = pData.Max > 0f ? Mathf.Clamp01(pData.Cur / pData.Max) : 0f;
                 pBar.setBar(ratio * 1000f, 1000f, string.Empty,
                     pReset: false, pFloat: false, pUpdateText: false, 0.25f);
+
+                string label = FormatEnergy(pData.Cur) + "/" + FormatEnergy(pData.Max);
+                AbilityEnergyBarTextAnchor anchor = pBar.GetComponent<AbilityEnergyBarTextAnchor>();
+                if (anchor != null) anchor.SetExpected(label);
                 if (pBar.textField != null)
-                    pBar.textField.text = FormatEnergy(pData.Cur) + "/" + FormatEnergy(pData.Max);
+                    pBar.textField.text = label;
             }
             catch (System.Exception ex)
             {
