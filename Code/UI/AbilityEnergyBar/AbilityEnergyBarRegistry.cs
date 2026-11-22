@@ -436,13 +436,12 @@ namespace Code.UI
             }
         }
 
-        /// <summary>能量数值缩写：千/百万/十亿，全程 float，不经过 int，避免 21 亿溢出。</summary>
+        /// <summary>能量数值缩写：复用原版 Toolbox.formatNumber 的分层 k/m/b 口径，与血/法条观感一致。</summary>
+        /// <remarks>取整必须走 float→long：Mathf.Round 返回 float，再强转 long；不能用 Mathf.RoundToInt（返回 int，超 21 亿会回绕成负数）。
+        /// formatNumber 内部全程 long/double，不走 int，13 阶 50 亿量级不会溢出。</remarks>
         private static string FormatEnergy(float pValue)
         {
-            if (pValue >= 1e9f) return (pValue / 1e9f).ToString("0.##") + "b";
-            if (pValue >= 1e6f) return (pValue / 1e6f).ToString("0.##") + "m";
-            if (pValue >= 1e3f) return (pValue / 1e3f).ToString("0.##") + "k";
-            return Mathf.RoundToInt(pValue).ToString();
+            return Toolbox.formatNumber((long)Mathf.Round(pValue), 4);
         }
     }
 }
