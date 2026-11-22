@@ -24,7 +24,7 @@ namespace Code.UI
             get
             {
                 if (DSGUIStylePool.SuppressFontScale) return 1f;   // 整窗用 GUI.matrix 缩放时不二次放大
-                return Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, 5f);
+                return Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, Code.Core.GeneCultivationConfig.MaxFontScale);
             }
         }
 

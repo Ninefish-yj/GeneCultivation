@@ -155,7 +155,7 @@
       "Type": "SLIDER",
       "FloatVal": 1.0,
       "MinFloatVal": 1.0,
-      "MaxFloatVal": 5.0,
+      "MaxFloatVal": 2.0,
       "Callback": "GeneCultivationConfig:UiFontScaleCallBack"
     },
     {
@@ -168,50 +168,38 @@
     },
     {
       "Id": "FaithPerFalseBeliever",
-      "Type": "SLIDER",
-      "FloatVal": 0.1,
-      "MinFloatVal": 0.0,
-      "MaxFloatVal": 10.0,
+      "Type": "TEXT",
+      "TextVal": "0.1",
       "Callback": "GeneCultivationConfig:FaithPerFalseBelieverCallBack"
     },
     {
       "Id": "FaithPerLayBeliever",
-      "Type": "SLIDER",
-      "FloatVal": 0.3,
-      "MinFloatVal": 0.0,
-      "MaxFloatVal": 10.0,
+      "Type": "TEXT",
+      "TextVal": "0.3",
       "Callback": "GeneCultivationConfig:FaithPerLayBelieverCallBack"
     },
     {
       "Id": "FaithPerTrueBeliever",
-      "Type": "SLIDER",
-      "FloatVal": 1.0,
-      "MinFloatVal": 0.0,
-      "MaxFloatVal": 10.0,
+      "Type": "TEXT",
+      "TextVal": "1",
       "Callback": "GeneCultivationConfig:FaithPerTrueBelieverCallBack"
     },
     {
       "Id": "FaithPerDevoutBeliever",
-      "Type": "SLIDER",
-      "FloatVal": 3.0,
-      "MinFloatVal": 0.0,
-      "MaxFloatVal": 50.0,
+      "Type": "TEXT",
+      "TextVal": "3",
       "Callback": "GeneCultivationConfig:FaithPerDevoutBelieverCallBack"
     },
     {
       "Id": "FaithPerZealotBeliever",
-      "Type": "SLIDER",
-      "FloatVal": 8.0,
-      "MinFloatVal": 0.0,
-      "MaxFloatVal": 50.0,
+      "Type": "TEXT",
+      "TextVal": "8",
       "Callback": "GeneCultivationConfig:FaithPerZealotBelieverCallBack"
     },
     {
       "Id": "FaithPerSaintBeliever",
-      "Type": "SLIDER",
-      "FloatVal": 20.0,
-      "MinFloatVal": 0.0,
-      "MaxFloatVal": 100.0,
+      "Type": "TEXT",
+      "TextVal": "20",
       "Callback": "GeneCultivationConfig:FaithPerSaintBelieverCallBack"
     },
     {
@@ -224,18 +212,14 @@
     },
     {
       "Id": "MartyrFaithMultiplier",
-      "Type": "SLIDER",
-      "FloatVal": 10.0,
-      "MinFloatVal": 0.0,
-      "MaxFloatVal": 100.0,
+      "Type": "TEXT",
+      "TextVal": "10",
       "Callback": "GeneCultivationConfig:MartyrFaithMultiplierCallBack"
     },
     {
       "Id": "GodhoodFaithThreshold",
-      "Type": "SLIDER",
-      "FloatVal": 200.0,
-      "MinFloatVal": 0.0,
-      "MaxFloatVal": 5000.0,
+      "Type": "TEXT",
+      "TextVal": "200",
       "Callback": "GeneCultivationConfig:GodhoodFaithThresholdCallBack"
     },
     {
@@ -254,26 +238,20 @@
     },
     {
       "Id": "ApostasyPietySpread",
-      "Type": "SLIDER",
-      "FloatVal": 15.0,
-      "MinFloatVal": 0.0,
-      "MaxFloatVal": 50.0,
+      "Type": "TEXT",
+      "TextVal": "15",
       "Callback": "GeneCultivationConfig:ApostasyPietySpreadCallBack"
     },
     {
       "Id": "DivineFlawYears",
-      "Type": "SLIDER",
-      "FloatVal": 10.0,
-      "MinFloatVal": 0.0,
-      "MaxFloatVal": 50.0,
+      "Type": "TEXT",
+      "TextVal": "10",
       "Callback": "GeneCultivationConfig:DivineFlawYearsCallBack"
     },
     {
       "Id": "MortalAwakenChance",
-      "Type": "SLIDER",
-      "FloatVal": 0.01,
-      "MinFloatVal": 0.001,
-      "MaxFloatVal": 0.1,
+      "Type": "TEXT",
+      "TextVal": "0.01",
       "Callback": "GeneCultivationConfig:MortalAwakenChanceCallBack"
     },
     {
@@ -286,10 +264,8 @@
     },
     {
       "Id": "LavaCoolYears",
-      "Type": "SLIDER",
-      "FloatVal": 2.0,
-      "MinFloatVal": 0.0,
-      "MaxFloatVal": 20.0,
+      "Type": "TEXT",
+      "TextVal": "2",
       "Callback": "GeneCultivationConfig:LavaCoolYearsCallBack"
     },
     {
@@ -308,10 +284,8 @@
     },
     {
       "Id": "TurbulenceDecayRate",
-      "Type": "SLIDER",
-      "FloatVal": 5.0,
-      "MinFloatVal": 0.0,
-      "MaxFloatVal": 50.0,
+      "Type": "TEXT",
+      "TextVal": "5",
       "Callback": "GeneCultivationConfig:TurbulenceDecayRateCallBack"
     },
     {

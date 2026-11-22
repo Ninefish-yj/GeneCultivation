@@ -51,7 +51,15 @@ namespace Code.Core
         // === 黑色方碑效果（开关：4阶突破时调用原版方碑进化）===
         public static bool EnableMonolithEffect = true;
 
-        // === UI 字体倍率（v0.26.29：模组设置滑块 1.0~5.0×，作用于模组自绘 IMGUI 界面）===
+        // === UI 字体倍率（v0.26.29：模组设置滑块，作用于模组自绘 IMGUI 界面）===
+        //
+        // v0.59.26：上限由 5.0× 收到 2.0×。
+        //   5× 从来不是可用区间——字号放大 5 倍意味着同样的内容要 5 倍面积，
+        //   而窗口最多到屏幕大小；三栏绝对布局（登神录阶位图鉴）在 2.2× 以上
+        //   根本立不住，再往上只会得到一屏互相重叠的文字。与其给一个"能拖到但没用"
+        //   的区间，不如把上限设在所有窗口都实测过的范围。
+        public const float MaxFontScale = 2f;
+
         public static float UiFontScale = 1f;
 
         // === 异能组织（宗门）系统总闸（v0.26.28：模组设置里可整块关闭）===
@@ -206,14 +214,14 @@ namespace Code.Core
         /// <summary>字体倍率回调（v0.26.29）</summary>
         public static void UiFontScaleCallBack(float newValue)
         {
-            UiFontScale = Mathf.Clamp(newValue, 1f, 5f);
+            UiFontScale = Mathf.Clamp(newValue, 1f, MaxFontScale);
         }
 
         /// <summary>把逻辑字号按倍率放大（钳 1~5 倍；结果至少 6，避免缩成不可读）</summary>
         public static int ScaleFont(int fontSize)
         {
             if (fontSize <= 0) return fontSize;
-            float scale = Mathf.Clamp(UiFontScale, 1f, 5f);
+            float scale = Mathf.Clamp(UiFontScale, 1f, MaxFontScale);
             if (scale <= 1.001f) return fontSize;
             return Mathf.Max(6, Mathf.RoundToInt(fontSize * scale));
         }
@@ -303,6 +311,41 @@ namespace Code.Core
         }
 
 
+        // ============================================================
+        //  文本输入解析（v0.59.26）
+        //  NML 的配置控件只有三种：SWITCH / SLIDER / TEXT。
+        //  滑块的问题不在"能不能调"，而在"调不准"：0~5000 的滑块里找一个 200，
+        //  或者 0~0.1 的滑块里落一个 0.01，手是拖不出来的；还有很多项本质是
+        //  "年数 / 点数 / 阈值 / 次数"，天然该直接输入。
+        //  这些项改成 TEXT，回调收到 string，在这里统一解析：
+        //    - 空串 → 回落默认值
+        //    - 容忍全角句号/中文逗号、前后空格、百分号
+        //    - 解析失败 → 回落默认值（不抛异常，不让配置界面卡死）
+        // ============================================================
+
+        /// <summary>解析文本数值；失败或空串用 fallback，最后按 [min,max] 钳制。</summary>
+        private static float ParseNum(string pText, float pFallback, float pMin, float pMax)
+        {
+            float v = pFallback;
+            if (!string.IsNullOrEmpty(pText))
+            {
+                string t = pText.Trim().Replace("。", ".").Replace("，", ".").Replace(",", ".");
+                float parsed;
+                if (float.TryParse(t, System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out parsed))
+                    v = parsed;
+            }
+            return Mathf.Clamp(v, pMin, pMax);
+        }
+
+        /// <summary>解析百分比文本（"2" 或 "2%" 都按 2% 处理），返回比例值。</summary>
+        private static float ParsePercent(string pText, float pFallbackPercent, float pMinPercent, float pMaxPercent)
+        {
+            string t = pText == null ? null : pText.Trim();
+            if (!string.IsNullOrEmpty(t) && t.EndsWith("%")) t = t.Substring(0, t.Length - 1);
+            return ParseNum(t, pFallbackPercent, pMinPercent, pMaxPercent) / 100f;
+        }
+
         // === UI设置回调 ===
 
         // === 修炼参数回调 ===
@@ -316,9 +359,16 @@ namespace Code.Core
             CultivationRateMultiplier = newValue;
         }
 
-        public static void MortalAwakenChanceCallBack(float newValue)
+        /// <summary>
+        /// TEXT 输入：支持两种写法——"2%"（百分比）或 "0.02"（比例）。
+        /// 不带 % 一律按比例解析，这样老存档里存的 0.01 迁移过来不会被误读成 0.01%。
+        /// </summary>
+        public static void MortalAwakenChanceCallBack(string newValue)
         {
-            MortalAwakenChance = newValue;
+            string t = newValue == null ? null : newValue.Trim();
+            MortalAwakenChance = (!string.IsNullOrEmpty(t) && t.EndsWith("%"))
+                ? ParsePercent(t, 1f, 0f, 50f)          // 0 ~ 50%
+                : ParseNum(t, 0.01f, 0f, 0.5f);         // 0 ~ 0.5（比例）
         }
 
         /// <summary>觉醒人口占比上限回调（v0.26.31）</summary>
@@ -328,34 +378,34 @@ namespace Code.Core
         }
 
         // === 信仰系统回调（v0.56.3：六档信徒 + 殉道）===
-        public static void FaithPerFalseBelieverCallBack(float newValue)
+        public static void FaithPerFalseBelieverCallBack(string newValue)
         {
-            FaithPerFalseBeliever = Mathf.Max(0f, newValue);
+            FaithPerFalseBeliever = ParseNum(newValue, 0.1f, 0f, 1000f);
         }
 
-        public static void FaithPerLayBelieverCallBack(float newValue)
+        public static void FaithPerLayBelieverCallBack(string newValue)
         {
-            FaithPerLayBeliever = Mathf.Max(0f, newValue);
+            FaithPerLayBeliever = ParseNum(newValue, 0.3f, 0f, 1000f);
         }
 
-        public static void FaithPerTrueBelieverCallBack(float newValue)
+        public static void FaithPerTrueBelieverCallBack(string newValue)
         {
-            FaithPerTrueBeliever = Mathf.Max(0f, newValue);
+            FaithPerTrueBeliever = ParseNum(newValue, 1f, 0f, 1000f);
         }
 
-        public static void FaithPerDevoutBelieverCallBack(float newValue)
+        public static void FaithPerDevoutBelieverCallBack(string newValue)
         {
-            FaithPerDevoutBeliever = Mathf.Max(0f, newValue);
+            FaithPerDevoutBeliever = ParseNum(newValue, 3f, 0f, 5000f);
         }
 
-        public static void FaithPerZealotBelieverCallBack(float newValue)
+        public static void FaithPerZealotBelieverCallBack(string newValue)
         {
-            FaithPerZealotBeliever = Mathf.Max(0f, newValue);
+            FaithPerZealotBeliever = ParseNum(newValue, 8f, 0f, 5000f);
         }
 
-        public static void FaithPerSaintBelieverCallBack(float newValue)
+        public static void FaithPerSaintBelieverCallBack(string newValue)
         {
-            FaithPerSaintBeliever = Mathf.Max(0f, newValue);
+            FaithPerSaintBeliever = ParseNum(newValue, 20f, 0f, 100000f);
         }
 
         public static void PietyGrowthMultiplierCallBack(float newValue)
@@ -363,14 +413,14 @@ namespace Code.Core
             PietyGrowthMultiplier = Mathf.Clamp(newValue, 0.1f, 5f);
         }
 
-        public static void MartyrFaithMultiplierCallBack(float newValue)
+        public static void MartyrFaithMultiplierCallBack(string newValue)
         {
-            MartyrFaithMultiplier = Mathf.Max(0f, newValue);
+            MartyrFaithMultiplier = ParseNum(newValue, 10f, 0f, 1000f);
         }
 
-        public static void GodhoodFaithThresholdCallBack(float newValue)
+        public static void GodhoodFaithThresholdCallBack(string newValue)
         {
-            GodhoodFaithThreshold = Mathf.Max(0f, newValue);
+            GodhoodFaithThreshold = ParseNum(newValue, 200f, 0f, 1000000f);
         }
 
         public static void EnableApostasyCallBack(bool newValue)
@@ -383,14 +433,14 @@ namespace Code.Core
             ApostasyFaithPenaltyRatio = Mathf.Clamp(newValue, 0f, 3f);
         }
 
-        public static void ApostasyPietySpreadCallBack(float newValue)
+        public static void ApostasyPietySpreadCallBack(string newValue)
         {
-            ApostasyPietySpread = Mathf.Clamp(newValue, 0f, 50f);
+            ApostasyPietySpread = ParseNum(newValue, 15f, 0f, 100f);
         }
 
-        public static void DivineFlawYearsCallBack(float newValue)
+        public static void DivineFlawYearsCallBack(string newValue)
         {
-            DivineFlawYears = Mathf.Max(0f, newValue);
+            DivineFlawYears = ParseNum(newValue, 10f, 0f, 10000f);
         }
 
         /// <summary>岩浆冷却年限回调（v0.26.82）</summary>
@@ -418,9 +468,9 @@ namespace Code.Core
             MagicCircleStrength = Mathf.Clamp(newValue, 0f, 2f);
         }
 
-        public static void LavaCoolYearsCallBack(float newValue)
+        public static void LavaCoolYearsCallBack(string newValue)
         {
-            LavaCoolYears = Mathf.Clamp(newValue, 0f, 20f);
+            LavaCoolYears = ParseNum(newValue, 2f, 0f, 10000f);
         }
 
         /// <summary>自动移入圣所开关回调（v0.26.106）</summary>
@@ -430,9 +480,9 @@ namespace Code.Core
 }
 
 
-        public static void TurbulenceDecayRateCallBack(float newValue)
+        public static void TurbulenceDecayRateCallBack(string newValue)
         {
-            TurbulenceDecayRate = newValue;
+            TurbulenceDecayRate = ParseNum(newValue, 5f, 0f, 1000f);
         }
 
         // === 调试设置回调 ===

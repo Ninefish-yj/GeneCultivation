@@ -96,7 +96,7 @@ namespace Code.UI
         /// <summary>固定窄按钮宽度随字体倍率缩放，替代写死的 60/70/80/100。</summary>
         public static float BtnWidth(float baseWidth)
         {
-            float s = SuppressFontScale ? 1f : Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, 5f);
+            float s = SuppressFontScale ? 1f : Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, Code.Core.GeneCultivationConfig.MaxFontScale);
             return baseWidth * s;
         }
 

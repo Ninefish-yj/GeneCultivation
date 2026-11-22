@@ -397,37 +397,24 @@ namespace Code
                         item.SetFloatRange(min, max);
                         if (stale) item.SetValue(def, false);
                     };
-                    fixRange("UiFontScale", 1f, 5f, 1f);
+                    fixRange("UiFontScale", 1f, GeneCultivationConfig.MaxFontScale, 1f);
                     fixRange("CultivationRateMultiplier", 0.5f, 10f, 3f);
-                    fixRange("MortalAwakenChance", 0.001f, 0.1f, 0.01f);
-                    fixRange("TurbulenceDecayRate", 0f, 50f, 5f);
                     fixRange("MaxAwakenedRatio", 0f, 1f, 0.1f);
+                    // v0.59.26：MortalAwakenChance / TurbulenceDecayRate 已改为 TEXT（直接输入），
+                    // 不是滑块，不能再对它们 SetFloatRange——否则整段 try 抛异常，
+                    // 后面的校准全部静默失效。它们的解析与钳制统一由回调负责。
                     DSDebug.Verbose("[基因修炼] 配置滑块范围已按代码口径校准（修旧缓存 0..1 问题）");
                 }
                 catch (System.Exception fx)
                 {
                     DSDebug.Warning("[基因修炼] 配置滑块范围校准失败: " + fx.Message);
                 }
-                // 界面字体倍率（v0.26.29，范围限制：1-5）
-                var fontItem = defaultSection["UiFontScale"];
-                if (fontItem != null && float.TryParse(fontItem.GetValue() as string, out float fontScale))
-                {
-                    GeneCultivationConfig.UiFontScale = Mathf.Clamp(fontScale, 1f, 5f);
-                }
-
-                // 失控指数衰减速率（范围限制：0.01-10）
-                var decayItem = defaultSection["TurbulenceDecayRate"];
-                if (decayItem != null && float.TryParse(decayItem.GetValue() as string, out float decay))
-                {
-                    CultivationConfig.TurbulenceDecayRate = Mathf.Clamp(decay, 0.01f, 10f);
-                }
-
-                // 凡人觉醒概率（范围限制：0.001-1）
-                var awakenItem = defaultSection["MortalAwakenChance"];
-                if (awakenItem != null && float.TryParse(awakenItem.GetValue() as string, out float awaken))
-                {
-                    CultivationConfig.MortalAwakenChance = Mathf.Clamp(awaken, 0.001f, 1f);
-                }
+                // v0.59.26：字体倍率只保留"一条钳制路径"——取值与解析都在配置回调里，
+                // 这里仅兜底旧缓存（曾经存过 5× 的档）超界的情况。
+                // 原来这里还有 TurbulenceDecayRate / MortalAwakenChance 的二次读取，
+                // 与回调里的范围不一致（0.01~10 vs 0~1000），等于同一个值有两套口径，已删除。
+                GeneCultivationConfig.UiFontScale = Mathf.Clamp(
+                    GeneCultivationConfig.UiFontScale, 1f, GeneCultivationConfig.MaxFontScale);
 
                 // 注意：PerformanceDiagnostics配置项已移除，默认关闭（AnnualTickManager.PerformanceDiagnosticsEnabled = false）
                 // 如果需要启用性能诊断，请在代码中手动设置，或在配置文件中添加对应配置项

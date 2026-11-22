@@ -39,9 +39,35 @@
 | `MaxAwakenedRatio` | 0.10 | 超能者占可修炼人口软上限，0=不限 |
 | `EnableRealmSuppression` | true | `getHit` 当场结算跨境界真伤/减免 |
 | `EnableGlobalHealthSuppression` | true | 战斗中拦截外部治疗 |
-| `UiFontScale` | 1.0（1~5） | 模组 IMGUI 字体倍率 |
+| `UiFontScale` | 1.0（1~2） | 模组 IMGUI 字体倍率（上限见 §1.3） |
 
 > 历史坑：旧版 `default_config.json` 用了 NML 不识别的 `MinVal/MaxVal/Step`，导致滑块全被建成 0..1；启动代码会检测 `MaxFloatVal <= 1` 并重设范围（[ModClass.cs](../ModClass.cs#L393-L414)）。
+
+### 1.3 控件类型选择（v0.59.26）
+
+NML 只提供三种控件：`SWITCH` / `SLIDER`（`FloatVal`+`MinFloatVal`+`MaxFloatVal`）/ `TEXT`（`TextVal`，
+回调收 `string`）。选型标准是**这个值能不能"拖"出来**：
+
+| 该用 `SLIDER` | 该用 `TEXT` |
+| --- | --- |
+| 连续感受型倍率：难度、修炼速度、虔诚增长、法阵强度、觉醒人口占比、堕圣倒扣比例 | 本质是计数/年数/阈值：信仰阈值、殉道倍率、教区扩散点数、神性瑕疵年数、岩浆冷却年数、湍流衰减 |
+| 取值范围窄（≤ 一个数量级）、默认值在区间中段 | 取值范围跨数量级（0~5000 里要 200），或需要 0.01 这种精度 |
+
+已改为 `TEXT` 的 13 项：六档信徒年产（`FaithPer*Believer`）、`MartyrFaithMultiplier`、
+`GodhoodFaithThreshold`、`MortalAwakenChance`、`ApostasyPietySpread`、`DivineFlawYears`、
+`LavaCoolYears`、`TurbulenceDecayRate`。它们共用 `DSConfigManager.ParseNum`：
+
+- 空串 / 解析失败 → 回落默认值（不抛异常，配置界面不会卡死）；
+- 容忍全角句号、中文逗号、前后空格；
+- 最后按 `[min,max]` 钳制，**范围只在这一处定义**（不要再在 `ModClass` 启动代码里写第二套）。
+
+`MortalAwakenChance` 额外支持两种写法：`"2%"`（百分比）或 `"0.02"`（比例）；不带 `%` 一律按比例解析，
+这样老存档里存的 `0.01` 迁移过来不会被误读成 0.01%。
+
+**字体倍率上限**：`GeneCultivationConfig.MaxFontScale = 2f`。原因不是"照顾性能"，而是
+三栏绝对布局（登神录阶位图鉴）在 2.2× 以上、窄屏下没有成立的空间——给到 5× 只会让玩家
+拖到一个必然重叠的档位。所有钳制点（`UiFontScaleCallBack`、`UIScale.Factor`、
+`DSGUIStylePool.BtnWidth`、`ModClass` 启动兜底）统一引用这个常量。
 
 ## 2. 时间驱动：`AnnualTickDriver`
 
