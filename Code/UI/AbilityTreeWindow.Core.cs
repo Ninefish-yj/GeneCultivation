@@ -68,6 +68,10 @@ namespace Code.UI
         private Rect _headerRect;
         private Rect _navRect;
         private Rect _cardRect;
+        // 详情卡折叠：无选中时自动折叠为窄栏，避免遮挡左下树节点
+        private bool _cardCollapsed;
+        private string _prevSelected = "";
+        private const float CARD_COLLAPSED_H = 46f;
 
         private GUIStyle _nodeStyle;
         private GUIStyle _titleStyle;
@@ -82,6 +86,8 @@ namespace Code.UI
         private GUIStyle _watermarkStyle;
         private GUIStyle _navMenuStyle;
         private GUIStyle _nodeLeadStyle;
+        private GUIStyle _cardHintStyle;
+        private GUIStyle _chevronStyle;
 
         #region 开关
 
@@ -100,6 +106,8 @@ namespace Code.UI
             w._pan = Vector2.zero;
             w._zoom = 1f;
             for (int i = 0; i < w._open.Length; i++) w._open[i] = false;
+            w._cardCollapsed = false;
+            w._prevSelected = "";
             try
             {
                 w._wasPaused = Config.paused;
@@ -177,7 +185,12 @@ namespace Code.UI
             _headerRect = new Rect(pad, 12f, Screen.width - navW - pad * 2f, 104f);
             _navRect = new Rect(Screen.width - navW, 0f, navW, Screen.height);
             float cardW = Mathf.Clamp(Screen.width * 0.40f, 380f, 640f);
-            float cardH = Mathf.Clamp(Screen.height * 0.55f, 300f, 560f);
+            // 未选中节点时自动折叠详情卡，避免遮挡左下树节点；选中变化时自动展开
+            bool hasSel = !string.IsNullOrEmpty(_selected);
+            if (hasSel && _selected != _prevSelected) _cardCollapsed = false;
+            _prevSelected = _selected;
+            bool collapsed = _cardCollapsed || !hasSel;
+            float cardH = collapsed ? CARD_COLLAPSED_H : Mathf.Clamp(Screen.height * 0.55f, 300f, 560f);
             _cardRect = new Rect(pad, Screen.height - cardH - pad, cardW, cardH);
 
             BuildNodes();

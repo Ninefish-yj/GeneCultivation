@@ -246,6 +246,39 @@ namespace Code.UI
 
         private void DrawCard()
         {
+            bool collapsed = _cardCollapsed || string.IsNullOrEmpty(_selected);
+            if (collapsed) DrawCardCollapsed();
+            else DrawCardExpanded();
+        }
+
+        /// <summary>折叠态：仅保留底部一条窄提示栏，腾出空间给树节点（可见且可点击）</summary>
+        private void DrawCardCollapsed()
+        {
+            DrawRect(_cardRect, Theme.PanelBg);
+            DrawRect(new Rect(_cardRect.x, _cardRect.y, 2f, _cardRect.height), Theme.AccentRed);
+            DrawCornerMarks(new Rect(_cardRect.x - 4f, _cardRect.y - 4f, _cardRect.width + 8f, _cardRect.height + 8f),
+                Theme.Border, 10f);
+
+            bool hasSel = !string.IsNullOrEmpty(_selected);
+            string hint = hasSel
+                ? Bi("详情已折叠 · 点击展开", "Detail collapsed · click to expand")
+                : Bi("未选中 · 点击树节点查看详情", "No selection · click a node for detail");
+            GUI.Label(new Rect(_cardRect.x + 16f, _cardRect.y, _cardRect.width - 56f, _cardRect.height),
+                hint, _cardHintStyle);
+            if (hasSel)
+                GUI.Label(new Rect(_cardRect.xMax - 30f, _cardRect.y, 24f, _cardRect.height), "▶", _chevronStyle);
+
+            if (hasSel && Event.current.type == EventType.MouseDown && Event.current.button == 0
+                && _cardRect.Contains(Event.current.mousePosition))
+            {
+                _cardCollapsed = false;
+                Event.current.Use();
+            }
+        }
+
+        /// <summary>展开态：完整详情 + 左上折叠按钮</summary>
+        private void DrawCardExpanded()
+        {
             DrawRect(_cardRect, Theme.PanelBg);
             DrawRect(new Rect(_cardRect.x, _cardRect.y, 2f, _cardRect.height), Theme.AccentRed);
             DrawCornerMarks(new Rect(_cardRect.x - 4f, _cardRect.y - 4f, _cardRect.width + 8f, _cardRect.height + 8f),
@@ -262,7 +295,17 @@ namespace Code.UI
                 }
             }
 
-            GUILayout.BeginArea(new Rect(_cardRect.x + 18f, _cardRect.y + 14f, _cardRect.width - 36f, _cardRect.height - 28f));
+            // 左上折叠按钮（与右侧编号水印左右分离，互不遮挡）
+            Rect collapseBtn = new Rect(_cardRect.x + 10f, _cardRect.y + 7f, 56f, 20f);
+            GUI.Label(collapseBtn, "▼ " + Bi("收起", "Hide"), _smallStyle);
+            if (Event.current.type == EventType.MouseDown && Event.current.button == 0
+                && collapseBtn.Contains(Event.current.mousePosition))
+            {
+                _cardCollapsed = true;
+                Event.current.Use();
+            }
+
+            GUILayout.BeginArea(new Rect(_cardRect.x + 18f, _cardRect.y + 30f, _cardRect.width - 36f, _cardRect.height - 44f));
             _cardScroll = GUILayout.BeginScrollView(_cardScroll, false, true);
             DrawCardContent();
             GUILayout.EndScrollView();
