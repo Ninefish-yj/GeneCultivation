@@ -12,10 +12,24 @@ cd "$REPO"
 
 SSH_REMOTE="git@github.com:Ninefish-yj/GeneCultivation.git"
 
+# 解析 dotnet 可执行文件：优先 PATH，其次本地 dotnet8 / dotnet6
+if command -v dotnet >/dev/null 2>&1; then
+  DOTNET="$(command -v dotnet)"
+elif [ -x "$HOME/dotnet8/dotnet" ]; then
+  DOTNET="$HOME/dotnet8/dotnet"
+elif [ -x "$HOME/dotnet/dotnet" ]; then
+  DOTNET="$HOME/dotnet/dotnet"
+else
+  DOTNET=dotnet
+fi
+
 CUR_REMOTE="$(git remote get-url origin 2>/dev/null || true)"
-if [ "$CUR_REMOTE" != "$SSH_REMOTE" ]; then
-  echo "[ .. ] remote 切到 SSH"
+HAS_SSH_KEY=""; [ -f "$HOME/.ssh/id_rsa" ] || [ -f "$HOME/.ssh/id_ed25519" ] && HAS_SSH_KEY=1
+if [ -n "$HAS_SSH_KEY" ] && [ "$CUR_REMOTE" != "$SSH_REMOTE" ]; then
+  echo "[ .. ] 检测到 SSH 私钥，remote 切到 SSH"
   git remote set-url origin "$SSH_REMOTE"
+elif [ -z "$HAS_SSH_KEY" ]; then
+  echo "[ .. ] 无 SSH 私钥，保留当前 remote: $CUR_REMOTE"
 fi
 echo "[ OK ] remote = $(git remote get-url origin)"
 
@@ -69,8 +83,8 @@ print('version',ver)
 PY
 
 if [ "${SKIP_BUILD:-1}" = "0" ]; then
-  dotnet build GeneCultivation.csproj -c Debug -p:UseSharedCompilation=false 2>&1 | tr -d '\r' | grep -E "error CS|个错误" | tail -3 || true
-  if dotnet build GeneCultivation.csproj -c Debug -p:UseSharedCompilation=false 2>&1 | tr -d '\r' | grep -qE "[1-9][0-9]* 个错误"; then echo BUILD_FAILED; exit 1; fi
+  "$DOTNET" build GeneCultivation.csproj -c Debug -p:UseSharedCompilation=false 2>&1 | tr -d '\r' | grep -E "error CS|个错误" | tail -3 || true
+  if "$DOTNET" build GeneCultivation.csproj -c Debug -p:UseSharedCompilation=false 2>&1 | tr -d '\r' | grep -qE "[1-9][0-9]* 个错误"; then echo BUILD_FAILED; exit 1; fi
 fi
 
 git add -A
