@@ -11,35 +11,105 @@ namespace Code.UI
     public static class DSUITheme
     {
         // === 背景层（柔和深蓝灰，低饱和护眼）===
-        public static readonly Color WindowBg = new Color(0.12f, 0.13f, 0.16f, 1f);      // 窗口底色  深蓝灰
-        public static readonly Color PanelBg = new Color(0.15f, 0.16f, 0.20f, 1f);       // 面板底色  中蓝灰
-        public static readonly Color CardBg = new Color(0.18f, 0.19f, 0.23f, 1f);        // 卡片底色  亮蓝灰
-        public static readonly Color CardBgActive = new Color(0.31f, 0.29f, 0.23f, 1f);   // 选中卡片底色  柔和金褐
-        public static readonly Color InputBg = new Color(0.10f, 0.11f, 0.14f, 1f);           // 输入框底色  深蓝灰
-        public static readonly Color HoverBg = new Color(0.23f, 0.24f, 0.29f, 1f);        // 悬停底色  亮蓝灰
+        // v0.59.13：字段改为可写，支持登神录银灰 HUD 换肤（PushSilver/Pop 快照还原）
+        public static Color WindowBg = new Color(0.12f, 0.13f, 0.16f, 1f);      // 窗口底色  深蓝灰
+        public static Color PanelBg = new Color(0.15f, 0.16f, 0.20f, 1f);       // 面板底色  中蓝灰
+        public static Color CardBg = new Color(0.18f, 0.19f, 0.23f, 1f);        // 卡片底色  亮蓝灰
+        public static Color CardBgActive = new Color(0.31f, 0.29f, 0.23f, 1f);   // 选中卡片底色  柔和金褐
+        public static Color InputBg = new Color(0.10f, 0.11f, 0.14f, 1f);           // 输入框底色  深蓝灰
+        public static Color HoverBg = new Color(0.23f, 0.24f, 0.29f, 1f);        // 悬停底色  亮蓝灰
 
         // === 体系颜色（柔和）===
-                        public static readonly Color EnergyColor = new Color(0.50f, 0.72f, 0.75f, 1f);       // 超能能量  灰青
+                        public static Color EnergyColor = new Color(0.50f, 0.72f, 0.75f, 1f);       // 超能能量  灰青
 
         // === 文本层（暖白系，替代刺眼金色）===
-        public static readonly Color TitleText = new Color(0.95f, 0.93f, 0.88f, 1f);         // 标题文字  米白
-        public static readonly Color BodyText = new Color(0.85f, 0.85f, 0.82f, 1f);          // 正文文字  暖白
-        public static readonly Color SecondaryText = new Color(0.66f, 0.67f, 0.66f, 1f);     // 次要文字  柔和灰
-        public static readonly Color DimText = new Color(0.50f, 0.51f, 0.51f, 1f);           // 最淡文字  暗灰
+        public static Color TitleText = new Color(0.95f, 0.93f, 0.88f, 1f);         // 标题文字  米白
+        public static Color BodyText = new Color(0.85f, 0.85f, 0.82f, 1f);          // 正文文字  暖白
+        public static Color SecondaryText = new Color(0.66f, 0.67f, 0.66f, 1f);     // 次要文字  柔和灰
+        public static Color DimText = new Color(0.50f, 0.51f, 0.51f, 1f);           // 最淡文字  暗灰
 
         // === 强调色（低饱和点缀，少量金色）===
-        public static readonly Color AccentBlue = new Color(0.62f, 0.72f, 0.85f, 1f);        // 主强调  柔蓝
-        public static readonly Color AccentPurple = new Color(0.58f, 0.54f, 0.74f, 1f);      // 次强调  柔紫
-        public static readonly Color AccentCyan = new Color(0.52f, 0.70f, 0.78f, 1f);        // 亮强调  灰青
-        public static readonly Color AccentGold = new Color(0.88f, 0.78f, 0.55f, 1f);        // 金色强调  柔金
-        public static readonly Color DangerRed = new Color(0.85f, 0.50f, 0.48f, 1f);         // 危险  柔和红
-        public static readonly Color SuccessGreen = new Color(0.58f, 0.78f, 0.60f, 1f);      // 成功  柔和绿
-        public static readonly Color WarningOrange = new Color(0.88f, 0.66f, 0.45f, 1f);     // 警告  柔和橙
+        public static Color AccentBlue = new Color(0.62f, 0.72f, 0.85f, 1f);        // 主强调  柔蓝
+        public static Color AccentPurple = new Color(0.58f, 0.54f, 0.74f, 1f);      // 次强调  柔紫
+        public static Color AccentCyan = new Color(0.52f, 0.70f, 0.78f, 1f);        // 亮强调  灰青
+        public static Color AccentGold = new Color(0.88f, 0.78f, 0.55f, 1f);        // 金色强调  柔金
+        public static Color DangerRed = new Color(0.85f, 0.50f, 0.48f, 1f);         // 危险  柔和红
+        public static Color SuccessGreen = new Color(0.58f, 0.78f, 0.60f, 1f);      // 成功  柔和绿
+        public static Color WarningOrange = new Color(0.88f, 0.66f, 0.45f, 1f);     // 警告  柔和橙
 
         // === 边框/分割线（柔灰）===
-        public static readonly Color BorderLight = new Color(0.40f, 0.42f, 0.48f, 1f);     // 亮色边框  柔灰
-        public static readonly Color BorderDark = new Color(0.22f, 0.23f, 0.27f, 1f);        // 深色边框  深灰
-        public static readonly Color Separator = new Color(0.32f, 0.34f, 0.38f, 0.9f);       // 分割线  中灰
+        public static Color BorderLight = new Color(0.40f, 0.42f, 0.48f, 1f);     // 亮色边框  柔灰
+        public static Color BorderDark = new Color(0.22f, 0.23f, 0.27f, 1f);        // 深色边框  深灰
+        public static Color Separator = new Color(0.32f, 0.34f, 0.38f, 0.9f);       // 分割线  中灰
+
+        // === v0.59.13 银灰 HUD 换肤（登神录）===
+        // 冷灰银 + 薄荷青绿强调，参考 STELLAR EXODUS 加载屏。仅在 AbilityCodexPanel 绘制期间
+        // PushSilver()，finally 中 Pop() 还原——其它窗口（排行榜/超能树）看到默认主题，零影响。
+        private static Color[] _skinRestore;
+        private static readonly Color Mint = new Color(0.42f, 0.75f, 0.63f, 1f);    // #6bbfa0 冷薄荷
+        private static readonly Color SilverLine = new Color(0.706f, 0.745f, 0.804f, 1f);  // 银线基色
+
+        public static void PushSilver()
+        {
+            _skinRestore = new Color[]
+            {
+                WindowBg, PanelBg, CardBg, CardBgActive, InputBg, HoverBg, EnergyColor,
+                TitleText, BodyText, SecondaryText, DimText,
+                AccentBlue, AccentPurple, AccentCyan, AccentGold, DangerRed, SuccessGreen, WarningOrange,
+                BorderLight, BorderDark, Separator
+            };
+            WindowBg      = new Color(0.051f, 0.059f, 0.071f, 1f);   // #0d0f12 近黑冷灰
+            PanelBg       = new Color(0.078f, 0.090f, 0.110f, 1f);   // #14171c
+            CardBg        = new Color(0.094f, 0.110f, 0.133f, 1f);   // #181c22
+            CardBgActive  = new Color(0.130f, 0.170f, 0.180f, 1f);   // 激活：薄荷暗染
+            InputBg       = new Color(0.039f, 0.047f, 0.059f, 1f);   // #0a0c0f
+            HoverBg       = new Color(0.118f, 0.133f, 0.161f, 1f);   // #1e2229
+            EnergyColor   = Mint;
+            TitleText     = new Color(0.875f, 0.894f, 0.925f, 1f);   // #dfe4ec 银白
+            BodyText      = new Color(0.722f, 0.753f, 0.800f, 1f);   // #b8c0cc
+            SecondaryText = new Color(0.541f, 0.565f, 0.612f, 1f);   // #8a909c
+            DimText       = new Color(0.361f, 0.380f, 0.420f, 1f);   // #5c616b
+            AccentBlue    = Mint;
+            AccentPurple  = Mint;
+            AccentCyan    = Mint;
+            AccentGold    = Mint;       // 原金色强调 → 薄荷
+            DangerRed     = new Color(0.85f, 0.50f, 0.50f, 1f);
+            SuccessGreen  = Mint;
+            WarningOrange = new Color(0.85f, 0.70f, 0.45f, 1f);
+            BorderLight   = new Color(SilverLine.r, SilverLine.g, SilverLine.b, 0.28f);  // 银发丝边
+            BorderDark    = new Color(SilverLine.r, SilverLine.g, SilverLine.b, 0.12f);
+            Separator     = new Color(SilverLine.r, SilverLine.g, SilverLine.b, 0.22f);
+            InvalidateTextures();
+        }
+
+        public static void Pop()
+        {
+            if (_skinRestore == null) return;
+            Color[] v = _skinRestore;
+            int i = 0;
+            WindowBg = v[i++]; PanelBg = v[i++]; CardBg = v[i++]; CardBgActive = v[i++];
+            InputBg = v[i++]; HoverBg = v[i++]; EnergyColor = v[i++];
+            TitleText = v[i++]; BodyText = v[i++]; SecondaryText = v[i++]; DimText = v[i++];
+            AccentBlue = v[i++]; AccentPurple = v[i++]; AccentCyan = v[i++]; AccentGold = v[i++];
+            DangerRed = v[i++]; SuccessGreen = v[i++]; WarningOrange = v[i++];
+            BorderLight = v[i++]; BorderDark = v[i++]; Separator = v[i++];
+            _skinRestore = null;
+            InvalidateTextures();
+        }
+
+        /// <summary>换肤后清空缓存纹理，使 getter 按新颜色重建（懒加载，仅重建一次）。</summary>
+        private static void InvalidateTextures()
+        {
+            _windowBgTexture = null;
+            _cardBgTexture = null;
+            _titleBarBgTexture = null;
+            _buttonNormalTexture = null;
+            _buttonHoverTexture = null;
+            _buttonActiveTexture = null;
+            _inputBgTexture = null;
+            _accentBlueTexture = null;
+            for (int k = 0; k < _tierGradientTextures.Length; k++) _tierGradientTextures[k] = null;
+        }
 
         // === 境界颜色（13阶柔和渐变，低饱和护眼）===
         public static Color GetTierColor(int tier)
@@ -94,9 +164,10 @@ namespace Code.UI
                 if (_titleBarBgTexture == null)
                     // v0.57.0：标题栏改为上亮下暗的竖向渐变，并在底边压一条暗线，
                     // 与内容区拉开层次（原来与窗口同色，标题栏"浮"不起来）
+                    // v0.59.13：改为从 PanelBg/WindowBg 字段派生，换肤时自动跟随
                     _titleBarBgTexture = MakeGradientTexture(
-                        new Color(0.20f, 0.21f, 0.26f, 1f),
-                        new Color(0.13f, 0.14f, 0.17f, 1f));
+                        new Color(PanelBg.r * 1.15f, PanelBg.g * 1.15f, PanelBg.b * 1.18f, 1f),
+                        new Color(WindowBg.r * 1.05f, WindowBg.g * 1.05f, WindowBg.b * 1.08f, 1f));
                 return _titleBarBgTexture;
             }
         }

@@ -62,7 +62,7 @@ namespace Code.UI
 				if (!string.IsNullOrEmpty(realmStatsText))
 				{
 					GUILayout.Space(6f);
-					DSGUIHelper.ColoredLabel(realmStatsText, new Color(0.75f, 0.85f, 1f, 1f), _currentFontSize - 2, (FontStyle)0);
+					DSGUIHelper.ColoredLabel(realmStatsText, DSUITheme.BodyText, _currentFontSize - 2, (FontStyle)0);
 				}
 			}
 			break;

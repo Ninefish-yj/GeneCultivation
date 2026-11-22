@@ -50,7 +50,7 @@ namespace Code.UI
 		GUI.color = DSUITheme.AccentGold;
 		// v0.18.55 修复计数错位：num2=13阶超神级 → ascended_count(超神级)；num=12阶真神级 → truegod_count(真神级)
 		GUILayout.Label(string.Format(UILocalization.Get("ascended_count"), num2), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true), GUILayout.ExpandWidth(true));
-		GUI.color = new Color(1f, 0.85f, 0.4f);
+		GUI.color = DSUITheme.AccentGold;   // v0.59.13：真神计数 金→薄荷（银灰皮肤）
 		GUILayout.Label(string.Format(UILocalization.Get("truegod_count"), num), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true), GUILayout.ExpandWidth(true));
 		GUI.color = Color.white;
 		GUILayout.EndHorizontal();

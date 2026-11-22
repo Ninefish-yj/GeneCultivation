@@ -46,7 +46,7 @@ namespace Code.UI
 			GUILayout.Width(num3),
 			GUILayout.Height(Mathf.Max((float)num2, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 10f))
 		});
-		GUI.color = new Color(0.6f, 0.8f, 1f);
+		GUI.color = DSUITheme.AccentCyan;
 		if (GUILayout.Button(UILocalization.Get("random_name"), (GUILayoutOption[])(object)new GUILayoutOption[2]
 		{
 			GUILayout.Width(DSGUIStylePool.BtnWidth(80f)),
@@ -56,7 +56,7 @@ namespace Code.UI
 			_newSectName = SectManager.GenerateRandomSectName();
 		}
 		GUI.color = Color.white;
-		GUI.color = new Color(0.4f, 1f, 0.6f);
+		GUI.color = DSUITheme.SuccessGreen;
 		if (GUILayout.Button(UILocalization.Get("random_found"), (GUILayoutOption[])(object)new GUILayoutOption[2]
 		{
 			GUILayout.Width(DSGUIStylePool.BtnWidth(100f)),
@@ -105,7 +105,7 @@ namespace Code.UI
 			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 			// 组织名可点击：点击展开/收起组织详情（含创始人完整称号）
 			bool isExpanded = _selectedSectId == item2.Id;
-			GUI.color = isExpanded ? new Color(0.4f, 0.8f, 1f) : Color.white;
+			GUI.color = isExpanded ? DSUITheme.AccentGold : Color.white;
 			if (GUILayout.Button("\ud83c\udfdb\ufe0f <b>" + item2.Name + "</b>" + (isExpanded ? " ▲" : " ▼"), GUI.skin.label, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(Mathf.Max((float)(num + 4), Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f)) }))
 			{
 				_selectedSectId = isExpanded ? null : item2.Id;
@@ -118,7 +118,7 @@ namespace Code.UI
 			GUILayout.Label(UILocalization.Get("sect_leader"), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 			if (val4 != null)
 			{
-				GUI.color = new Color(0.4f, 0.8f, 1f);
+				GUI.color = DSUITheme.AccentGold;
 				if (GUILayout.Button(val4.getName(), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(Mathf.Max((float)(num - 2), Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f)) }))
 				{
 					ActionLibrary.openUnitWindow(val4);
@@ -183,7 +183,7 @@ namespace Code.UI
 							11 => UILocalization.Get("sect_rank_founder"),
 							_ => UILocalization.Get("sect_rank_member")
 						};
-						GUI.color = new Color(0.4f, 0.8f, 1f);
+						GUI.color = DSUITheme.AccentGold;
 						if (GUILayout.Button("  " + Code.Realm.TitleSuffixManager.GetBaseName(member) + "（" + memberRankName + "）", GUI.skin.label, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(Mathf.Max((float)(num - 2), Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f)) }))
 						{
 							ActionLibrary.openUnitWindow(member);
@@ -224,7 +224,7 @@ namespace Code.UI
 				GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 				GUILayout.Label(string.Format(UILocalization.Get("rift_info_fmt"), item.Id, item.X, item.Y), DSGUIStylePool.Label(10, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 				GUILayout.FlexibleSpace();
-				GUI.color = new Color(0.4f, 0.7f, 1f);
+				GUI.color = DSUITheme.AccentGold;
 				if (GUILayout.Button(UILocalization.Get("jump_btn"), (GUILayoutOption[])(object)new GUILayoutOption[2]
 				{
 					GUILayout.Width(DSGUIStylePool.BtnWidth(70f)),
@@ -268,17 +268,18 @@ namespace Code.UI
 		GUILayout.Space(10f);
 		Rect rect = GUILayoutUtility.GetRect(0f, 1f, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
 		Color color = GUI.color;
-		GUI.color = new Color(0.4f, 0.5f, 0.7f, 0.5f);
+		GUI.color = DSUITheme.Separator;
 		GUI.DrawTexture(rect, (Texture)(object)Texture2D.whiteTexture);
 		GUI.color = color;
 		GUILayout.Space(10f);
 	}
 
-	private void DrawInfoRow(string label, string value, string valueColor = "#E8D080", int fontSize = 0)
+	private void DrawInfoRow(string label, string value, string valueColor = "#6bbfa0", int fontSize = 0)
 	{
 		// v0.26.48：走样式池（跟随字体倍率），高度由文字实测决定，不再写死 num+8
 		int num = ((fontSize > 0) ? fontSize : _currentFontSize);
-		string text = "<color=#8A8490>" + label + ":</color> <color=" + valueColor + ">" + value + "</color>";
+		// v0.59.13：标签色/默认值色改银灰副标/薄荷，匹配登神录 HUD 皮肤
+		string text = "<color=#8a909c>" + label + ":</color> <color=" + valueColor + ">" + value + "</color>";
 		GUIStyle st = Code.UI.DSGUIStylePool.Label(num, FontStyle.Normal, true);
 		st.richText = true;
 		GUILayout.Label(text, st, GUILayout.ExpandWidth(true));

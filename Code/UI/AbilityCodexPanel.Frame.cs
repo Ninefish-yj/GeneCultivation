@@ -42,11 +42,15 @@ namespace Code.UI
 
 		if (_visible)
 		{
+			try
+			{
+				// v0.59.13：登神录绘制期间切换银灰 HUD 皮肤，finally 还原（不影响排行榜/超能树）
+				DSUITheme.PushSilver();
 			// === 图谱式自绘窗口（布局仍为流式）===
 			// v0.26.41：标题栏高度按标题实际换行高度给（大字不再被 30px 裁掉）
 			GUIStyle titleStyle = DSGUIStylePool.Label(16, FontStyle.Bold);
 			float titleTextH = Code.UI.DSUIText.Height(UILocalization.Get("panel_title"), titleStyle, _windowRect.width - 60f);   // v0.26.44：量高宽度与绘制宽度保持一致
-			float titleBarH = Mathf.Max(30f, titleTextH + 14f);
+			float titleBarH = Mathf.Max(30f, titleTextH + 26f);   // v0.59.13：+副标高（HUD 双行标题）
 			_titleBarH = titleBarH;
 			Rect titleRect = new Rect(_windowRect.x, _windowRect.y, _windowRect.width, titleBarH);
 			Rect closeRect = new Rect(_windowRect.xMax - Mathf.Max(44f, titleBarH + 14f), _windowRect.y + 1f, Mathf.Max(40f, titleBarH - 4f), titleBarH - 2f);
@@ -64,18 +68,16 @@ namespace Code.UI
 			}
 			GUI.DrawTexture(_windowRect, DSUITheme.WindowBgTexture);
 			GUI.DrawTexture(titleRect, DSUITheme.TitleBarBgTexture);
-			// v0.57.0：标题栏底边压一条极淡金线，窗口四边补 1px 内描边——
-			// 原先窗口与标题栏都是纯色相接，边界糊在一起；一根线就能把层次分开，且不抢内容
-			GUI.color = new Color(DSUITheme.AccentGold.r, DSUITheme.AccentGold.g, DSUITheme.AccentGold.b, 0.26f);
+			// v0.59.13 银灰 HUD：标题栏底边薄荷强调线 + 窗口银发丝描边 + 四角直角括号（corner brackets）
+			GUI.color = new Color(DSUITheme.AccentGold.r, DSUITheme.AccentGold.g, DSUITheme.AccentGold.b, 0.55f);
 			GUI.DrawTexture(new Rect(titleRect.x, titleRect.yMax - 1f, titleRect.width, 1f), Texture2D.whiteTexture);
-			GUI.color = new Color(0f, 0f, 0f, 0.50f);
-			GUI.DrawTexture(new Rect(_windowRect.x, _windowRect.yMax - 1f, _windowRect.width, 1f), Texture2D.whiteTexture);
-			GUI.DrawTexture(new Rect(_windowRect.xMax - 1f, _windowRect.y, 1f, _windowRect.height), Texture2D.whiteTexture);
-			GUI.color = DSUITheme.BorderDark;
-			GUI.DrawTexture(new Rect(_windowRect.x, _windowRect.y, 1f, _windowRect.height), Texture2D.whiteTexture);
-			GUI.color = Color.white;
+			DrawHudFrame(_windowRect, 11f);
+			// 双行标题（截图 HORIZON / STELLAR EXODUS 式）：上方小字大写副标，下方主标题 登神录
+			GUIStyle subStyle = DSGUIStylePool.Label(Mathf.Max(9, _currentFontSize - 5), FontStyle.Normal, false, TextAnchor.UpperLeft);
+			GUI.color = DSUITheme.SecondaryText;
+			Code.UI.DSUIText.Draw(new Rect(titleRect.x + 14f, titleRect.y + 4f, titleRect.width - 60f, 16f), "DIVINE  CODEX", subStyle);
 			GUI.color = DSUITheme.TitleText;
-			Code.UI.DSUIText.Draw(new Rect(titleRect.x + 12f, titleRect.y + 7f, titleRect.width - 60f, titleTextH), UILocalization.Get("panel_title"), titleStyle);
+			Code.UI.DSUIText.Draw(new Rect(titleRect.x + 12f, titleRect.y + 20f, titleRect.width - 60f, titleTextH), UILocalization.Get("panel_title"), titleStyle);
 			GUI.color = Color.white;
 			GUI.color = new Color(0.9f, 0.3f, 0.3f);
 			if (GUI.Button(closeRect, "×", DSGUIStylePool.Button(18, FontStyle.Bold)))
@@ -149,6 +151,11 @@ namespace Code.UI
 			{
 				current.Use();
 			}
+			}
+			finally
+			{
+				DSUITheme.Pop();
+			}
 		}
 
 		// 绘制排行榜独立窗口（v0.27.41：神力栏按钮打开，可拖可关，不与法典面板互斥）
@@ -187,9 +194,9 @@ namespace Code.UI
 	{
 			Rect val = new Rect((_windowRect).x + (_windowRect).width - 22f, (_windowRect).y + (_windowRect).height - 22f, 20f, 20f); // 屏幕坐标（Area 外调用）
 		Color color = GUI.color;
-		GUI.color = new Color(0.3f, 0.4f, 0.6f, 0.3f);
+		GUI.color = new Color(DSUITheme.BorderLight.r, DSUITheme.BorderLight.g, DSUITheme.BorderLight.b, 0.3f);
 		GUI.DrawTexture(new Rect((val).x, (val).y, (val).width, (val).height), (Texture)(object)Texture2D.whiteTexture);
-		GUI.color = new Color(0.6f, 0.75f, 1f, 0.9f);
+		GUI.color = DSUITheme.AccentGold;
 		for (int i = 0; i < 3; i++)
 		{
 			GUI.DrawTexture(new Rect((val).x + 4f + (float)(i * 4), (val).yMax - 6f - (float)(i * 4), (float)(14 - i * 4), 2f), (Texture)(object)Texture2D.whiteTexture);
@@ -221,6 +228,27 @@ namespace Code.UI
 			current.Use();
 		}
 	}
+
+		/// <summary>v0.59.13 银灰 HUD：1px 银发丝描边 + 四角直角括号（corner brackets，截图签名元素）。</summary>
+		private void DrawHudFrame(Rect r, float bracket)
+		{
+			Color prev = GUI.color;
+			GUI.color = DSUITheme.BorderLight;
+			GUI.DrawTexture(new Rect(r.x, r.y, r.width, 1f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.x, r.yMax - 1f, r.width, 1f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.x, r.y, 1f, r.height), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.xMax - 1f, r.y, 1f, r.height), Texture2D.whiteTexture);
+			GUI.color = DSUITheme.AccentGold;
+			GUI.DrawTexture(new Rect(r.x, r.y, bracket, 2f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.x, r.y, 2f, bracket), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.xMax - bracket, r.y, bracket, 2f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.xMax - 2f, r.y, 2f, bracket), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.x, r.yMax - 2f, bracket, 2f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.x, r.yMax - bracket, 2f, bracket), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.xMax - bracket, r.yMax - 2f, bracket, 2f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(r.xMax - 2f, r.yMax - bracket, 2f, bracket), Texture2D.whiteTexture);
+			GUI.color = prev;
+		}
 
 	private void DrawTabBar()
 	{
@@ -266,9 +294,10 @@ namespace Code.UI
 
 			// 背景：实心色块（分段卡）；v0.57.0 补悬停提亮，鼠标扫过时能看出"可点"
 			bool hovered = !isActive && Event.current != null && tabRect.Contains(Event.current.mousePosition);
+			// v0.59.13：页签底色走银灰皮肤字段（激活=薄荷暗染，悬停/常态=冷灰卡）
 			Color tabBg = isActive
-				? new Color(0.31f, 0.29f, 0.23f, 1f)
-				: (hovered ? new Color(0.21f, 0.22f, 0.27f, 1f) : new Color(0.15f, 0.16f, 0.20f, 1f));
+				? DSUITheme.CardBgActive
+				: (hovered ? DSUITheme.HoverBg : DSUITheme.CardBg);
 			GUI.color = tabBg;
 			GUI.DrawTexture(tabRect, Texture2D.whiteTexture);
 			GUI.color = Color.white;
@@ -283,7 +312,7 @@ namespace Code.UI
 			}
 			else
 			{
-				GUI.color = new Color(0f, 0f, 0f, 0.35f);
+				GUI.color = DSUITheme.Separator;
 				GUI.DrawTexture(new Rect(tabRect.x, tabRect.yMax - 1f, tabRect.width, 1f), Texture2D.whiteTexture);
 				GUI.color = Color.white;
 			}
@@ -293,6 +322,14 @@ namespace Code.UI
 			GUI.color = isActive ? DSUITheme.TitleText : DSUITheme.BodyText;
 			GUI.Label(tabRect, UILocalization.Get(TabKeys[(int)tabId]), ts);
 			GUI.color = Color.white;
+			// v0.59.13 HUD 序号标签（截图 [00] 式）：页签够宽时左上角标薄荷序号
+			if (tabW > 56f)
+			{
+				GUIStyle idxStyle = DSGUIStylePool.Label(Mathf.Max(8, tabFont - 5), FontStyle.Normal, false, TextAnchor.UpperLeft);
+				GUI.color = DSUITheme.AccentGold;
+				GUI.Label(new Rect(tabRect.x + 5f, tabRect.y + 2f, 22f, 12f), (i + 1).ToString("00"), idxStyle);
+				GUI.color = Color.white;
+			}
 
 			// 点击检测（左键按下即切换）
 			if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && tabRect.Contains(Event.current.mousePosition))
