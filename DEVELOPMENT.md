@@ -93,7 +93,7 @@ Code/
 │   └── SectArchivePatcher.cs      # 宗门存档补丁
 │
 ├── UI/            # 界面（28个文件）
-│   ├── AbilityCodexPanel.cs       # 登神道藏（图鉴面板）
+│   ├── AbilityCodexPanel.cs       # 登神录（图鉴面板）
 │   ├── GeneEditorWindow.cs        # 基因编辑器
 │   ├── CultivationRankWindow.cs   # 排行榜窗口
 │   ├── DimensionRealmWindow.cs    # 维度空间窗口

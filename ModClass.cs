@@ -199,7 +199,7 @@ namespace Code
             UnityEngine.Object.DontDestroyOnLoad(uiObj);
             _debugPanel = uiObj.AddComponent<DebugPanel>();
 
-            // 4. 启动登神道藏综合面板（Shift+L切换显示，玩家主界面）
+            // 4. 启动登神录综合面板（Shift+L切换显示，玩家主界面）
             GameObject divineObj = new GameObject("[GeneCultivation] DivineLibrary");
             UnityEngine.Object.DontDestroyOnLoad(divineObj);
             _divinePanel = divineObj.AddComponent<AbilityCodexPanel>();
@@ -232,7 +232,7 @@ namespace Code
 //             Realm.RealmBuildings.Init();
             Realm.RealmFeatures.Init();
 
-            // 4.2 注册神力栏tab（NML TabManager，点击按钮打开登神道藏/强制结算等）
+            // 4.2 注册神力栏tab（NML TabManager，点击按钮打开登神录/强制结算等）
             UI.AbilityCodexPowerTab.Register(_divinePanel, _debugPanel);
 
             // 5. 初始化事件钩子（on_death监听，杀戮产生紊值）

@@ -107,7 +107,7 @@ flowchart TB
 | 2.2 | 常驻 UI 驱动 | `UiOverlayDriver`（战斗伤害飘字） |
 | 2.3 | 输入拦截补丁 | `InputBlocker.Patch()` |
 | 3 | 调试面板（F3） | `DebugPanel` |
-| 4 | 登神道藏主面板（Shift+L） | `AbilityCodexPanel` |
+| 4 | 登神录主面板（Shift+L） | `AbilityCodexPanel` |
 | 4.0.0 | 超能协定法典（Shift+P） | `PactCodexWindow` |
 | 4.0 | 年度 Tick 驱动 | `AnnualTickDriver` |
 | 4.0.2 | 基因编辑器调试切换器（F8） | `GenomeEditorToggler` |

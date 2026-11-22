@@ -161,7 +161,7 @@ powershell -ExecutionPolicy Bypass -File tools/gc.ps1 -Action all
 | 工具 | 位置/方式 | 用途 |
 | --- | --- | --- |
 | `F3` 调试面板 | 游戏内 | 年度管线、队列、性能、境界分布 |
-| `Shift+L` | 游戏内 | 登神道藏（查看系统状态/排行） |
+| `Shift+L` | 游戏内 | 登神录（查看系统状态/排行） |
 | `F8` | 游戏内 | 基因编辑器接管预览 |
 | `error_log.txt` | `persistentDataPath/GeneCultivation/error_log.txt` | 全局异常（`Application.logMessageReceived` 捕获 Error/Exception） |
 | `boot_trace.txt` | `.../LocalLow/mkarpenko/WorldBox/GeneCultivation/boot_trace.txt` | 启动/卡死痕迹，64KB 自动截断 |
