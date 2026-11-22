@@ -15,8 +15,9 @@ namespace Code.Combat.Fx
         /// <summary>落位时的像素→世界单位换算基准（原 1f/32f）</summary>
         public const float DefaultPx = 1f / 32f;
 
-        /// <summary>飞行抬升上限（格）：position_height 异常大时会把特效甩到天上</summary>
-        public const float MaxFlightLift = 1.2f;
+        /// <summary>飞行抬升上限（格）：position_height 异常大时会把特效甩到天上。
+        /// v0.59.11：飞行高度提到 6.0，上限同步放宽到 6.5（原 1.2 会把飞行单位特效截断到 1.2 格高，与实体分离）。</summary>
+        public const float MaxFlightLift = 6.5f;
 
         /// <summary>
         /// 单位演出锚点 = 原版渲染位置（current_position + move_jump_offset）。
