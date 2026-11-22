@@ -21,7 +21,7 @@ namespace Code.UI
         // ============================================================
         private void DrawActorDebug()
         {
-            GUILayout.Label(UILocalization.Get("debug_actor_info"), GUILayout.MinHeight(22f));
+            GUILayout.Label(UILocalization.Get("debug_actor_info"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
 
             // 游戏内选中单位
             Actor gameSelected = GetSelectedActor();
@@ -29,7 +29,7 @@ namespace Code.UI
             {
                 GUILayout.BeginHorizontal();
                 DrawStatusRow(UILocalization.Get("debug_actor_sel"), Code.Realm.TitleSuffixManager.GetBaseName(gameSelected) + " (ID:" + gameSelected.id + ")", Color.cyan);
-                if (GUILayout.Button(UILocalization.Get("debug_actor_take"), GUILayout.Width(60f), GUILayout.MinHeight(22f)))
+                if (GUILayout.Button(UILocalization.Get("debug_actor_take"), GUILayout.Width(DSGUIStylePool.BtnWidth(60f)), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
                 {
                     _debugActor = gameSelected;
                     SetStatus(gameSelected.getName());
@@ -38,9 +38,9 @@ namespace Code.UI
             }
 
             GUILayout.Space(8f);
-            GUILayout.Label(UILocalization.Get("debug_actor_list"), GUILayout.MinHeight(22f));
+            GUILayout.Label(UILocalization.Get("debug_actor_list"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(UILocalization.Get("debug_actor_refresh"), GUILayout.MinHeight(24f)))
+            if (GUILayout.Button(UILocalization.Get("debug_actor_refresh"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 RefreshActorList();
                 SetStatus(string.Format(UILocalization.Get("debug_actor_count"), _actorListCache.Count));
@@ -61,7 +61,7 @@ namespace Code.UI
                     int tier = CultivationData.GetRealmTier(a);
                     string tierName = tier > 0 ? UILocalization.GetTierName(tier) : "-";
                     GUI.color = (a == _debugActor) ? new Color(0.4f, 0.7f, 1f) : new Color(0.8f, 0.8f, 0.8f);
-                    if (GUILayout.Button(string.Format("{0}  |  {1}  |  {2:F0}", Code.Realm.TitleSuffixManager.GetBaseName(a), tierName, CultivationData.GetEnergy(a)), GUILayout.MinHeight(22f)))
+                    if (GUILayout.Button(string.Format("{0}  |  {1}  |  {2:F0}", Code.Realm.TitleSuffixManager.GetBaseName(a), tierName, CultivationData.GetEnergy(a)), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
                     {
                         _debugActor = a;
                         SetStatus(a.getName());
@@ -75,7 +75,7 @@ namespace Code.UI
             GUILayout.Space(10f);
             if (_debugActor == null || !_debugActor.isAlive())
             {
-                GUILayout.Label(UILocalization.Get("debug_actor_none"), GUILayout.MinHeight(20f));
+                GUILayout.Label(UILocalization.Get("debug_actor_none"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
                 return;
             }
 
@@ -94,18 +94,18 @@ namespace Code.UI
 
             GUILayout.Space(8f);
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(UILocalization.Get("debug_actor_awaken"), GUILayout.MinHeight(26f)))
+            if (GUILayout.Button(UILocalization.Get("debug_actor_awaken"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 bool ok = CultivationData.IsAscended(actor) || RealmJudge.AwakenMortal(actor);
                 if (ok) AnnualTickManager.RegisterCultivator(actor);
                 SetStatus(ok ? "Awaken OK" : "Awaken Fail");
             }
-            if (GUILayout.Button(UILocalization.Get("debug_actor_break"), GUILayout.MinHeight(26f)))
+            if (GUILayout.Button(UILocalization.Get("debug_actor_break"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 var result = RealmJudge.DoBreakthrough(actor);
                 SetStatus("Breakthrough: " + result);
             }
-            if (GUILayout.Button(UILocalization.Get("debug_actor_enlighten"), GUILayout.MinHeight(26f)))
+            if (GUILayout.Button(UILocalization.Get("debug_actor_enlighten"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 var result = RealmJudge.DoEnlightenmentBreakthrough(actor);
                 SetStatus("Enlighten: " + result);
@@ -116,7 +116,7 @@ namespace Code.UI
             for (int t = 1; t <= 13; t += 3)
             {
                 int tier = t;
-                if (GUILayout.Button(string.Format(UILocalization.Get("debug_actor_set_tier"), tier), GUILayout.MinHeight(26f)))
+                if (GUILayout.Button(string.Format(UILocalization.Get("debug_actor_set_tier"), tier), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
                 {
                     ForceSetTier(actor, tier);
                     SetStatus(string.Format("Tier -> {0} {1}", tier, UILocalization.GetTierName(tier)));
@@ -125,18 +125,18 @@ namespace Code.UI
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(UILocalization.Get("debug_actor_qi_100m"), GUILayout.MinHeight(26f)))
+            if (GUILayout.Button(UILocalization.Get("debug_actor_qi_100m"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 CultivationData.SetEnergy(actor, CultivationData.GetEnergy(actor) + 100000000f);
                 SetStatus("Qi +1e8");
             }
-            if (GUILayout.Button(UILocalization.Get("debug_actor_qi_fill"), GUILayout.MinHeight(26f)))
+            if (GUILayout.Button(UILocalization.Get("debug_actor_qi_fill"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 float next = RealmJudge.GetQiThreshold(curTier + 1);
                 CultivationData.SetEnergy(actor, next);
                 SetStatus("Qi -> " + next);
             }
-            if (GUILayout.Button(UILocalization.Get("debug_actor_qi_zero"), GUILayout.MinHeight(26f)))
+            if (GUILayout.Button(UILocalization.Get("debug_actor_qi_zero"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 CultivationData.SetEnergy(actor, 0f);
                 SetStatus("Qi = 0");
@@ -144,17 +144,17 @@ namespace Code.UI
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(UILocalization.Get("debug_actor_turb20"), GUILayout.MinHeight(26f)))
+            if (GUILayout.Button(UILocalization.Get("debug_actor_turb20"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 CultivationData.SetTurbulence(actor, CultivationData.GetTurbulence(actor) + 20f);
                 SetStatus("Turb +20");
             }
-            if (GUILayout.Button(UILocalization.Get("debug_actor_turb0"), GUILayout.MinHeight(26f)))
+            if (GUILayout.Button(UILocalization.Get("debug_actor_turb0"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 CultivationData.SetTurbulence(actor, 0f);
                 SetStatus("Turb = 0");
             }
-            if (GUILayout.Button(UILocalization.Get("debug_actor_mastery"), GUILayout.MinHeight(26f)))
+            if (GUILayout.Button(UILocalization.Get("debug_actor_mastery"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 CultivationData.SetMastery(actor, 100f);
                 SetStatus("Mastery = 100");
@@ -162,19 +162,19 @@ namespace Code.UI
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(UILocalization.Get("debug_actor_unlock_all"), GUILayout.MinHeight(26f)))
+            if (GUILayout.Button(UILocalization.Get("debug_actor_unlock_all"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 int cnt = UnlockAllGenes(actor);
                 SetStatus("Unlocked " + cnt + " elements");
             }
-            if (GUILayout.Button(UILocalization.Get("debug_actor_unlock_truth"), GUILayout.MinHeight(26f)))
+            if (GUILayout.Button(UILocalization.Get("debug_actor_unlock_truth"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 // v0.26.9：旧 gene_life_sublimation 已于 v0.26.0 作废（GetById 返回 null），
                 // 改解锁现役「超能本源 α」——否则按钮只是往 ds_elem_unlocked 里塞一个死 id
                 CultivationData.UnlockElement(actor, "gene_super_source");
                 SetStatus(UILocalization.CurrentLanguage == "en" ? "Source gene unlocked" : "本源基因已解锁");
             }
-            if (GUILayout.Button(UILocalization.Get("debug_actor_export"), GUILayout.MinHeight(26f)))
+            if (GUILayout.Button(UILocalization.Get("debug_actor_export"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 ExportRawData(actor);
                 SetStatus("Exported to log");
@@ -191,7 +191,7 @@ namespace Code.UI
             var snap = DSGlobalStats.GetStatsSnapshot();
 
             // ===== 全局统计卡片（顶部）=====
-            GUILayout.Label(UILocalization.Get("debug_global_overview"), GUILayout.MinHeight(22f));
+            GUILayout.Label(UILocalization.Get("debug_global_overview"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
             DrawStatusRow(UILocalization.Get("stats_total_awakened"), string.Format("{0} / {1} ({2:F1}%)",
                 snap.TotalAwakened, snap.TotalPopulation, snap.AwakenedRatio * 100f), Color.cyan);
             DrawStatusRow(UILocalization.Get("stats_total_breakthroughs"), snap.TotalBreakthroughs.ToString(), Color.yellow);
@@ -207,7 +207,7 @@ namespace Code.UI
 
             // ===== 境界分布（增强：百分比 + 分组统计）=====
             GUILayout.Space(8f);
-            GUILayout.Label(UILocalization.Get("debug_global_dist"), GUILayout.MinHeight(22f));
+            GUILayout.Label(UILocalization.Get("debug_global_dist"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
 
             // 分组统计
             int lowTier = DSGlobalStats.GetLowTierCount(snap.TierDistribution);
@@ -241,7 +241,7 @@ namespace Code.UI
 
             // ===== 基因分布（横向条形图 + 连锁数）=====
             GUILayout.Space(8f);
-            GUILayout.Label(UILocalization.Get("stats_gene_dist"), GUILayout.MinHeight(22f));
+            GUILayout.Label(UILocalization.Get("stats_gene_dist"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
 
             DrawStatusRow(UILocalization.Get("stats_total_linkages"), snap.TotalGeneLinkages.ToString(), Color.yellow);
 
@@ -273,12 +273,12 @@ namespace Code.UI
             }
             else
             {
-                GUILayout.Label(UILocalization.Get("stats_no_gene_data"), GUILayout.MinHeight(18f));
+                GUILayout.Label(UILocalization.Get("stats_no_gene_data"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
             }
 
             // ===== 组织与灾变（增强）=====
             GUILayout.Space(8f);
-            GUILayout.Label(UILocalization.Get("debug_global_sects"), GUILayout.MinHeight(22f));
+            GUILayout.Label(UILocalization.Get("debug_global_sects"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
             try
             {
                 var sects = Sect.SectManager.GetAllSects();
@@ -319,14 +319,14 @@ namespace Code.UI
                 }
                 else
                 {
-                    GUILayout.Label("(none)", GUILayout.MinHeight(18f));
+                    GUILayout.Label("(none)", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
                 }
             }
             catch (Exception e) { DSDebug.Warning("DrawGlobalData sects Error: " + e.Message); }
 
             // 灾变统计
             GUILayout.Space(4f);
-            GUILayout.Label(UILocalization.Get("stats_disaster"), GUILayout.MinHeight(22f));
+            GUILayout.Label(UILocalization.Get("stats_disaster"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
             DrawStatusRow(UILocalization.Get("stats_total_disasters"), snap.TotalDisasters.ToString(), Color.red);
             DrawStatusRow(UILocalization.Get("stats_active_rifts"), snap.ActiveRifts.ToString(), Color.yellow);
             DrawStatusRow(UILocalization.Get("stats_barrier"), string.Format("{0:F1}% ({1})",
@@ -335,7 +335,7 @@ namespace Code.UI
 
             // ===== 真神纪元系统（新增）=====
             GUILayout.Space(8f);
-            GUILayout.Label(UILocalization.Get("stats_truegod_era"), GUILayout.MinHeight(22f));
+            GUILayout.Label(UILocalization.Get("stats_truegod_era"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
             try
             {
                 int currentEra = RealmJudge.GetCurrentEra();
@@ -355,7 +355,7 @@ namespace Code.UI
 
                 // 纪元历史（最近3个纪元）
                 GUILayout.Space(4f);
-                GUILayout.Label(UILocalization.Get("debug_era_history"), GUILayout.MinHeight(18f));
+                GUILayout.Label(UILocalization.Get("debug_era_history"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
                 for (int era = currentEra; era >= Mathf.Max(1, currentEra - 2); era--)
                 {
                     var history = RealmJudge.GetEraHistory(era);
@@ -375,7 +375,7 @@ namespace Code.UI
 
             // ===== 真神神殿（已有，保留）=====
             GUILayout.Space(8f);
-            GUILayout.Label(UILocalization.Get("debug_global_pantheon"), GUILayout.MinHeight(22f));
+            GUILayout.Label(UILocalization.Get("debug_global_pantheon"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
             try
             {
                 var gods = TrueGodManager.GetAllTrueGods();
@@ -389,11 +389,11 @@ namespace Code.UI
                 }
                 else
                 {
-                    GUILayout.Label("(none)", GUILayout.MinHeight(18f));
+                    GUILayout.Label("(none)", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
                 }
 
                 GUILayout.Space(4f);
-                if (GUILayout.Button(UILocalization.Get("debug_global_clear"), GUILayout.MinHeight(24f)))
+                if (GUILayout.Button(UILocalization.Get("debug_global_clear"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
                 {
                     TrueGodManager.ClearAllTrueGods();
                     SetStatus("Pantheon cleared");
@@ -403,7 +403,7 @@ namespace Code.UI
 
             // ===== 数据导出按钮（新增）=====
             GUILayout.Space(8f);
-            if (GUILayout.Button(UILocalization.Get("stats_export"), GUILayout.MinHeight(28f)))
+            if (GUILayout.Button(UILocalization.Get("stats_export"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 ExportGlobalStats(snap);
                 SetStatus(UILocalization.Get("stats_export_done"));
@@ -545,7 +545,7 @@ namespace Code.UI
             GUILayout.BeginHorizontal();
             GUILayout.Label(label, DSGUIStylePool.Label(Code.Core.GeneCultivationConfig.ScaleFont(11), FontStyle.Normal, true), GUILayout.MinWidth(160f), GUILayout.ExpandWidth(true));
             GUI.color = valueColor;
-            GUILayout.Label(value, GUILayout.MinHeight(20f));
+            GUILayout.Label(value, GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
             GUI.color = Color.white;
             GUILayout.EndHorizontal();
         }

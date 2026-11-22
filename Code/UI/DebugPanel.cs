@@ -129,32 +129,36 @@ namespace Code.UI
 
         private void DrawWindow(int windowID)
         {
-            GUILayout.BeginVertical();
-            DrawTabBar();
-            GUILayout.Space(10f);
-
-            _scroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_scroll, GUILayout.ExpandHeight(true)),
-                new Rect(_windowRect.x + 4f, _windowRect.y + 24f, _windowRect.width - 8f, _windowRect.height - 32f));   // v0.26.95：触控滚动（窗口内容区）
-
-            switch (_currentTab)
+            // v0.59.2：整窗接入字体倍率（此前 skin.button/label 走游戏默认字号，不跟随模组倍率放大）
+            using (DSGUISkinInjector.Inject(13))
             {
-                case Tab.SystemStatus: DrawSystemStatus(); break;
-                case Tab.DebugTools: DrawDebugTools(); break;
-                case Tab.ActorDebug: DrawActorDebug(); break;
-                case Tab.GlobalData: DrawGlobalData(); break;
-                            }
-
-            Code.UI.DSUIScroll.End();
-
-            if (!string.IsNullOrEmpty(_statusMessage))
-            {
+                GUILayout.BeginVertical();
+                DrawTabBar();
                 GUILayout.Space(10f);
-                GUI.color = Color.yellow;
-                GUILayout.Label(_statusMessage, GUILayout.MinHeight(20f));
-                GUI.color = Color.white;
-            }
 
-            GUILayout.EndVertical();
+                _scroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_scroll, GUILayout.ExpandHeight(true)),
+                    new Rect(_windowRect.x + 4f, _windowRect.y + 24f, _windowRect.width - 8f, _windowRect.height - 32f));   // v0.26.95：触控滚动（窗口内容区）
+
+                switch (_currentTab)
+                {
+                    case Tab.SystemStatus: DrawSystemStatus(); break;
+                    case Tab.DebugTools: DrawDebugTools(); break;
+                    case Tab.ActorDebug: DrawActorDebug(); break;
+                    case Tab.GlobalData: DrawGlobalData(); break;
+                }
+
+                Code.UI.DSUIScroll.End();
+
+                if (!string.IsNullOrEmpty(_statusMessage))
+                {
+                    GUILayout.Space(10f);
+                    GUI.color = Color.yellow;
+                    GUILayout.Label(_statusMessage, GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 8f)));
+                    GUI.color = Color.white;
+                }
+
+                GUILayout.EndVertical();
+            }
             GUI.DragWindow();
         }
 
@@ -165,7 +169,7 @@ namespace Code.UI
             {
                 bool active = ((int)_currentTab == i);
                 GUI.color = active ? new Color(0.4f, 0.7f, 1f) : new Color(0.7f, 0.7f, 0.7f);
-                if (GUILayout.Button(TabNames[i], GUILayout.MinHeight(26f)))
+                if (GUILayout.Button(TabNames[i], GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
                     _currentTab = (Tab)i;
                 GUI.color = Color.white;
             }
@@ -177,7 +181,7 @@ namespace Code.UI
         // ============================================================
         private void DrawSystemStatus()
         {
-            GUILayout.Label(UILocalization.Get("debug_core_status"), GUILayout.MinHeight(22f));
+            GUILayout.Label(UILocalization.Get("debug_core_status"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
 
             DrawStatusRow(UILocalization.Get("debug_tick_driver"), AnnualTickDriver.TickInitialized ? UILocalization.Get("debug_running") : UILocalization.Get("debug_not_init"),
                 AnnualTickDriver.TickInitialized ? Color.green : Color.red);
@@ -196,7 +200,7 @@ namespace Code.UI
 
             // ===== v0.47.0：性能归因（最近 1 秒窗口，PerfMeter）=====
             GUILayout.Space(8f);
-            GUILayout.Label("性能归因（最近1秒 / 峰值=自上次日志以来最糟1秒）", GUILayout.MinHeight(22f));
+            GUILayout.Label("性能归因（最近1秒 / 峰值=自上次日志以来最糟1秒）", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
             DrawStatusRow("FPS / 帧时", $"{PerfGovernor.Fps:F0} / {PerfGovernor.FrameMs:F1}ms",
                 PerfGovernor.FrameMs <= 20f ? Color.green : (PerfGovernor.FrameMs <= 33f ? Color.yellow : Color.red));
             DrawStatusRow("结算队列", $"待办={PerfMeterSafe(() => AnnualTickManager.PendingUnitCount)} 丢弃累计={PerfMeterSafe(() => AnnualTickManager.DroppedUnitSettleCount)}",
@@ -230,15 +234,15 @@ namespace Code.UI
         // ============================================================
         private void DrawDebugTools()
         {
-            GUILayout.Label(UILocalization.Get("debug_annual_tick"), GUILayout.MinHeight(22f));
+            GUILayout.Label(UILocalization.Get("debug_annual_tick"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(UILocalization.Get("debug_force_settle"), GUILayout.MinHeight(26f)))
+            if (GUILayout.Button(UILocalization.Get("debug_force_settle"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 AnnualTickManager.ForceAnnualSettlement();
                 SetStatus(UILocalization.Get("debug_status_force_settle"));
             }
-            if (GUILayout.Button(UILocalization.Get("debug_rebuild_list"), GUILayout.MinHeight(26f)))
+            if (GUILayout.Button(UILocalization.Get("debug_rebuild_list"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 AnnualTickManager.RebuildActiveList();
                 SetStatus(UILocalization.Get("debug_status_list_rebuilt"));
@@ -247,15 +251,15 @@ namespace Code.UI
 
 
             GUILayout.Space(12f);
-            GUILayout.Label(UILocalization.Get("debug_batch_awaken"), GUILayout.MinHeight(22f));
+            GUILayout.Label(UILocalization.Get("debug_batch_awaken"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(UILocalization.Get("debug_awaken_10"), GUILayout.MinHeight(26f)))
+            if (GUILayout.Button(UILocalization.Get("debug_awaken_10"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 int count = ForceAwaken(10);
                 SetStatus(string.Format(UILocalization.Get("debug_status_awaken_count"), count));
             }
-            if (GUILayout.Button(UILocalization.Get("debug_awaken_50"), GUILayout.MinHeight(26f)))
+            if (GUILayout.Button(UILocalization.Get("debug_awaken_50"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 int count = ForceAwaken(50);
                 SetStatus(string.Format(UILocalization.Get("debug_status_awaken_count"), count));
@@ -263,15 +267,15 @@ namespace Code.UI
             GUILayout.EndHorizontal();
 
             GUILayout.Space(12f);
-            GUILayout.Label(UILocalization.Get("debug_log_control"), GUILayout.MinHeight(22f));
+            GUILayout.Label(UILocalization.Get("debug_log_control"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(DSDebug.EnableVerboseLog ? UILocalization.Get("debug_verbose_off") : UILocalization.Get("debug_verbose_on"), GUILayout.MinHeight(26f)))
+            if (GUILayout.Button(DSDebug.EnableVerboseLog ? UILocalization.Get("debug_verbose_off") : UILocalization.Get("debug_verbose_on"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 DSDebug.EnableVerboseLog = !DSDebug.EnableVerboseLog;
                 SetStatus(string.Format(UILocalization.Get("debug_status_verbose_toggle"), DSDebug.EnableVerboseLog ? UILocalization.Get("debug_on") : UILocalization.Get("debug_off")));
             }
-            if (GUILayout.Button(UILocalization.Get("debug_clear_log"), GUILayout.MinHeight(26f)))
+            if (GUILayout.Button(UILocalization.Get("debug_clear_log"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 DSDebug.ClearLogFile();
                 SetStatus(UILocalization.Get("debug_status_log_cleared"));
@@ -280,10 +284,10 @@ namespace Code.UI
             GUILayout.EndHorizontal();
 
             GUILayout.Space(12f);
-            GUILayout.Label(UILocalization.Get("debug_disaster"), GUILayout.MinHeight(22f));
+            GUILayout.Label(UILocalization.Get("debug_disaster"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(UILocalization.Get("debug_gen_rift"), GUILayout.MinHeight(26f)))
+            if (GUILayout.Button(UILocalization.Get("debug_gen_rift"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 // v0.27.35 随机坐标（不再硬编码100,100，小地图避免边缘生成）
                 float rx = UnityEngine.Random.Range(5f, Mathf.Max(6f, MapBox.width - 5f));
@@ -291,7 +295,7 @@ namespace Code.UI
                 Disaster.DisasterManager.SpawnDebugRift(rx, ry);
                 SetStatus(UILocalization.Get("debug_status_rift_spawned"));
             }
-            if (GUILayout.Button(UILocalization.Get("debug_repair_barrier"), GUILayout.MinHeight(26f)))
+            if (GUILayout.Button(UILocalization.Get("debug_repair_barrier"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 Disaster.DisasterManager.ForceRepairBarrier(100f);
                 SetStatus(UILocalization.Get("debug_status_barrier_repaired"));
@@ -300,7 +304,7 @@ namespace Code.UI
 
             // v0.27.35 一键破碎测试：屏障归零+立即触发完整破碎链（屏幕破碎+裂隙爆发+全图湮灭）
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(UILocalization.Get("debug_break_barrier"), GUILayout.MinHeight(26f)))
+            if (GUILayout.Button(UILocalization.Get("debug_break_barrier"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 Disaster.DisasterManager.ForceBreakBarrier();
                 SetStatus(UILocalization.Get("debug_status_barrier_broken"));
@@ -309,22 +313,22 @@ namespace Code.UI
 
             // v0.45.26：强制战斗测试——选中一个单位，让它自动攻击最近的敌人
             GUILayout.Space(12f);
-            GUILayout.Label("强制战斗测试", GUILayout.MinHeight(22f));
+            GUILayout.Label("强制战斗测试", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
 
             GUILayout.BeginHorizontal();
             Actor selected = GetSelectedActor();
             if (selected != null)
             {
-                GUILayout.Label(selected.getName() + " (ID:" + selected.id + ")", GUILayout.MinHeight(22f));
+                GUILayout.Label(selected.getName() + " (ID:" + selected.id + ")", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
             }
             else
             {
-                GUILayout.Label("（请先在游戏里选中一个单位）", GUILayout.MinHeight(22f));
+                GUILayout.Label("（请先在游戏里选中一个单位）", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
             }
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("强制攻击最近敌人", GUILayout.MinHeight(26f)))
+            if (GUILayout.Button("强制攻击最近敌人", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 if (selected != null)
                 {
@@ -332,7 +336,7 @@ namespace Code.UI
                     SetStatus("已让 " + selected.getName() + " 强制攻击最近敌人");
                 }
             }
-            if (GUILayout.Button("全场强制战斗", GUILayout.MinHeight(26f)))
+            if (GUILayout.Button("全场强制战斗", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 ForceAllUnitsFight();
                 SetStatus("已让全场单位互相战斗");

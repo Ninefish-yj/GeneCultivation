@@ -49,7 +49,7 @@ namespace Code.UI
 		GUI.color = new Color(0.6f, 0.8f, 1f);
 		if (GUILayout.Button(UILocalization.Get("random_name"), (GUILayoutOption[])(object)new GUILayoutOption[2]
 		{
-			GUILayout.Width(80f),
+			GUILayout.Width(DSGUIStylePool.BtnWidth(80f)),
 			GUILayout.Height(Mathf.Max((float)num2, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 10f))
 		}))
 		{
@@ -59,7 +59,7 @@ namespace Code.UI
 		GUI.color = new Color(0.4f, 1f, 0.6f);
 		if (GUILayout.Button(UILocalization.Get("random_found"), (GUILayoutOption[])(object)new GUILayoutOption[2]
 		{
-			GUILayout.Width(100f),
+			GUILayout.Width(DSGUIStylePool.BtnWidth(100f)),
 			GUILayout.Height(Mathf.Max((float)num2, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 10f))
 		}))
 		{
@@ -227,7 +227,7 @@ namespace Code.UI
 				GUI.color = new Color(0.4f, 0.7f, 1f);
 				if (GUILayout.Button(UILocalization.Get("jump_btn"), (GUILayoutOption[])(object)new GUILayoutOption[2]
 				{
-					GUILayout.Width(70f),
+					GUILayout.Width(DSGUIStylePool.BtnWidth(70f)),
 					GUILayout.Height(Mathf.Max(20f, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))
 				}))
 				{

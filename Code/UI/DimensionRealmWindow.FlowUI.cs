@@ -114,6 +114,8 @@ namespace Code.UI
                     fontSize = Code.Core.GeneCultivationConfig.ScaleFont(13),
                     fontStyle = FontStyle.Bold,
                     alignment = TextAnchor.MiddleCenter,
+                    wordWrap = true,
+                    padding = new RectOffset(6, 6, 3, 3),
                     normal = { textColor = Color.white, background = _buttonBgTex },
                     hover = { textColor = Color.white, background = _buttonHoverTex }
                 };
