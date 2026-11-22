@@ -1,0 +1,24 @@
+// ============================================================
+// 文件: Effects/HolyJudgmentFx.cs
+// 归属: CombatFx（元素/形态演出门面，partial）
+// 职责: 圣光审判（mv_holy_judgment）专属外部帧演出。
+// 说明: 外部序列帧优先；素材未入库/帧不足时门面返回 null，不叠加专属层，
+//       通用 BeamVisual 已在 CombatMoveDirector 的 Beam 分支跑过，此处不重复补程序化。
+// ============================================================
+using UnityEngine;
+
+namespace Code.Combat.Fx
+{
+    public static partial class CombatFx
+    {
+        /// <summary>圣光审判：在目标位置播放外部光柱帧书（素材自带金白调色，不染招式色）。</summary>
+        public static void HolyJudgment(Vector2 pPos, Color pColor, int pTier)
+        {
+            try
+            {
+                if (ExternalFxPlayer.Play("gc_holy_judgment", pPos, 3.5f) != null) return;
+            }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+        }
+    }
+}

@@ -1,0 +1,99 @@
+// ============================================================
+// 文件: ExternalFxPlayer.cs
+// 归属: Code.Combat.Fx.External
+// 职责: 外部序列帧播放门面——把 ExternalFxLibrary 加载的帧书挂到现有
+//       池化粒子核心（CombatFxCore），复用其层级/材质/跟随/回收/帧翻页，
+//       不另建播放器与 GameObject 池。
+// 回退契约: 素材缺失/帧不足时 TryGet 失败，本门面返回 null，调用方按现有
+//           程序化图元兜底；门面自身不抛异常。
+// 素材边界: 帧书为本模组原创生产；本层只做播放接入，不复制第三方素材。
+// ============================================================
+using UnityEngine;
+
+namespace Code.Combat.Fx
+{
+    /// <summary>外部序列帧播放门面。</summary>
+    internal static class ExternalFxPlayer
+    {
+        /// <summary>
+        /// 单次演出：在 pPos 播放整段帧书。
+        /// </summary>
+        /// <param name="pId">特效目录 id（清单 gc_*）。</param>
+        /// <param name="pPos">世界坐标。</param>
+        /// <param name="worldTiles">目标世界宽（格）；超大尺寸仍受核心单粒子上限门禁压缩。</param>
+        /// <param name="layerOverride">强制图层；传 null 用帧书 meta 建议图层。</param>
+        /// <param name="follow">绑定单位（非空时每帧跟随，单位死亡自动回收）。</param>
+        /// <param name="tint">染色；传 null 保持素材原色。</param>
+        /// <param name="order">同层排序偏移。</param>
+        /// <returns>挂到核心的粒子；缺素材返回 null。</returns>
+        public static CombatFxParticle Play(string pId, Vector2 pPos, float worldTiles,
+            FxLayer? layerOverride = null, Actor follow = null, Color? tint = null, int order = 0)
+        {
+            if (!ExternalFxLibrary.TryGet(pId, out ExternalFxBook book)) return null;
+            FxLayer layer = layerOverride.HasValue ? layerOverride.Value : MapLayer(book.Layer);
+            return SpawnBook(book, pPos, worldTiles, layer, follow, tint, order, looped: false);
+        }
+
+        /// <summary>
+        /// 常驻循环：跟随 follow 播放循环帧书；单位死亡由核心自动回收。
+        /// 循环场必须绑定单位，避免无主帧书常驻泄漏。
+        /// </summary>
+        public static CombatFxParticle PlayLooped(string pId, Vector2 pPos, float worldTiles, Actor follow,
+            FxLayer? layerOverride = null, int order = 0)
+        {
+            if (follow == null) return null;
+            if (!ExternalFxLibrary.TryGet(pId, out ExternalFxBook book)) return null;
+            FxLayer layer = layerOverride.HasValue ? layerOverride.Value : MapLayer(book.Layer);
+            return SpawnBook(book, pPos, worldTiles, layer, follow, null, order, looped: true);
+        }
+
+        private static CombatFxParticle SpawnBook(ExternalFxBook book, Vector2 pPos, float worldTiles,
+            FxLayer layer, Actor follow, Color? tint, int order, bool looped)
+        {
+            Code.Core.DSDebug.Verbose("[GeneCultivation] 外部特效播放: " + book.SourceId
+                + " frames=" + book.FrameCount + " layer=" + book.Layer + " blend=" + book.Blend
+                + " loop=" + looped + " tiles=" + worldTiles);
+            Sprite first = book.Frames[0];
+            float texW = Mathf.Max(1f, first.rect.width);
+            float ppu = Mathf.Max(1f, book.Ppu > 0f ? book.Ppu : first.pixelsPerUnit);
+
+            // 核心 localScale = Px*100；世界宽 = localScale × texW/ppu，反解 Px 得到目标世界宽。
+            float px = worldTiles * ppu / (texW * 100f);
+            // 单次：帧长 = 帧数 / 帧率；循环：寿命交给跟随单位，不设到期。
+            float life = looped ? float.PositiveInfinity : book.FrameCount / Mathf.Max(0.01f, book.Fps);
+
+            CombatFxParticle p = CombatFxCore.Spawn(book.Frames, pPos, px, life, layer, order);
+            if (p == null) return null;
+
+            // TakeCore 复位为 15fps/不循环，这里按帧书契约覆写。
+            p.Fps = book.Fps;
+            p.Loop = looped;
+            p.FollowActor = follow;
+            p.FollowOffset = Vector2.zero;
+
+            // 混合模式：加色用于能量核心发光，普通 alpha 用于烟尘/碎屑/血泊。
+            Material mat = book.Blend == ExternalFxBlend.Additive
+                ? CombatFxCore.AdditiveMaterial : CombatFxCore.NormalMaterial;
+            if (mat != null) p.R.sharedMaterial = mat;
+
+            if (tint.HasValue)
+            {
+                p.Grad = null;
+                p.R.color = tint.Value;
+            }
+            return p;
+        }
+
+        private static FxLayer MapLayer(ExternalFxLayer layer)
+        {
+            switch (layer)
+            {
+                case ExternalFxLayer.Ground: return FxLayer.Ground;
+                case ExternalFxLayer.Behind: return FxLayer.Behind;
+                case ExternalFxLayer.Top: return FxLayer.Top;
+                case ExternalFxLayer.Cine: return FxLayer.Cine;
+                default: return FxLayer.Over;
+            }
+        }
+    }
+}

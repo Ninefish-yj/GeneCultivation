@@ -147,7 +147,7 @@ namespace Code.UI
 			{
 				GUILayout.BeginHorizontal((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)pantheonRowH) });
 				GUILayout.Label(string.Format("{0}  |  {1}  |  {2}" + UILocalization.Get("codex_years"), g.Name, UILocalization.GetTierName(g.RealmTier), g.YearsLived), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.MinWidth(200), GUILayout.ExpandWidth(true));
-				if (GUILayout.Button(UILocalization.Get("codex_spawn"), GUILayout.Width(60), GUILayout.Height(Mathf.Max(pantheonRowH, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))))
+				if (GUILayout.Button(UILocalization.Get("codex_spawn"), GUILayout.Width(DSGUIStylePool.BtnWidth(60f)), GUILayout.Height(Mathf.Max(pantheonRowH, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))))
 				{
 					try
 					{
@@ -176,7 +176,7 @@ namespace Code.UI
 						Code.Core.DSDebug.Warning("[GeneCultivation] 圣所放置真神异常: " + dsSpawnEx.Message);
 					}
 				}
-				if (GUILayout.Button(UILocalization.Get("codex_delete"), GUILayout.Width(60), GUILayout.Height(Mathf.Max(pantheonRowH, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))))
+				if (GUILayout.Button(UILocalization.Get("codex_delete"), GUILayout.Width(DSGUIStylePool.BtnWidth(60f)), GUILayout.Height(Mathf.Max(pantheonRowH, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))))
 				{
 					Code.Realm.TrueGodManager.DeleteTrueGod(g.Name, g.OriginWorld);
 				}
@@ -200,7 +200,7 @@ namespace Code.UI
 			{
 				GUILayout.BeginHorizontal((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)pantheonRowH) });
 				GUILayout.Label(string.Format("{0}  |  {1}", g.Name, UILocalization.GetTierName(g.RealmTier)), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.MinWidth(200), GUILayout.ExpandWidth(true));
-				if (GUILayout.Button(UILocalization.Get("codex_spawn"), GUILayout.Width(60), GUILayout.Height(Mathf.Max(pantheonRowH, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))))
+				if (GUILayout.Button(UILocalization.Get("codex_spawn"), GUILayout.Width(DSGUIStylePool.BtnWidth(60f)), GUILayout.Height(Mathf.Max(pantheonRowH, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))))
 				{
 					try
 					{
@@ -229,7 +229,7 @@ namespace Code.UI
 						Code.Core.DSDebug.Warning("[GeneCultivation] 回归池召回异常: " + reinEx.Message);
 					}
 				}
-				if (GUILayout.Button(UILocalization.Get("codex_delete"), GUILayout.Width(60), GUILayout.Height(Mathf.Max(pantheonRowH, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))))
+				if (GUILayout.Button(UILocalization.Get("codex_delete"), GUILayout.Width(DSGUIStylePool.BtnWidth(60f)), GUILayout.Height(Mathf.Max(pantheonRowH, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))))
 				{
 					Code.Realm.TrueGodManager.DeleteReincarnation(g.Name, g.OriginWorld);
 				}

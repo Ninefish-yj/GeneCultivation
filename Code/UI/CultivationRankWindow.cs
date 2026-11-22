@@ -183,7 +183,7 @@ namespace Code.UI
                 GUILayout.Space(6f);
                 // v0.47.45：列表区高度不再用魔法数 58——按实际页签高度推，
                 // 否则字号放大后页签变高，列表视口起点偏低 → 第一行被页签区裁掉。
-                float tabH = Mathf.Max(24f, _fontSize + 10f);
+                float tabH = Mathf.Max(24f, DSGUIStylePool.BtnHeight(_fontSize, 10f));
                 float listTop = tabH + 10f;
                 float listH = Mathf.Max(80f, contentRect.height - listTop);
                 _scroll = DSTouchScroll.Handle(
@@ -296,7 +296,7 @@ namespace Code.UI
             float space = 2f;
             float totalW = _windowRect.width - 16f;
             float tabW = (totalW - (count - 1) * space) / count;
-            float tabHeight = Mathf.Max(24f, _fontSize + 10f);
+            float tabHeight = Mathf.Max(24f, DSGUIStylePool.BtnHeight(_fontSize, 10f));
 
             GUILayout.BeginHorizontal();
             for (int i = 0; i < count; i++)

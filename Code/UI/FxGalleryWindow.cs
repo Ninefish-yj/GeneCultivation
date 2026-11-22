@@ -16,7 +16,7 @@ using UnityEngine;
 
 namespace Code.UI
 {
-    public class FxGalleryWindow : MonoBehaviour
+    public partial class FxGalleryWindow : MonoBehaviour
     {
         private static FxGalleryWindow _instance;
 
@@ -134,10 +134,12 @@ namespace Code.UI
 
             if (GUI.Button(new Rect(_rect.x + 12f, _rect.y + 40f, 110f, 26f), _tab == 0 ? "图元库 ●" : "图元库")) _tab = 0;
             if (GUI.Button(new Rect(_rect.x + 128f, _rect.y + 40f, 110f, 26f), _tab == 1 ? "超能演出 ●" : "超能演出")) _tab = 1;
+            if (GUI.Button(new Rect(_rect.x + 244f, _rect.y + 40f, 110f, 26f), _tab == 2 ? "外部帧书 ●" : "外部帧书")) _tab = 2;
 
             Rect body = new Rect(_rect.x + 10f, _rect.y + 72f, _rect.width - 20f, _rect.height - 82f);
             if (_tab == 0) DrawArtTab(body);
-            else DrawAbilityTab(body);
+            else if (_tab == 1) DrawAbilityTab(body);
+            else DrawExternalTab(body);
         }
 
         private void HandleDrag()
