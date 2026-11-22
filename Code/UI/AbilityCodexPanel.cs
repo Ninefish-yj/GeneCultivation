@@ -197,4 +197,27 @@ public partial class AbilityCodexPanel : MonoBehaviour
 		}
 	}
 
+	// ============================================================
+	//  v0.59.24 自适应胶囊按钮
+	//  宽度 = 文字实测 + 内边距（都随字体倍率），不再出现 BtnWidth(60/70/80/100)
+	//  这种写死值——那种写法在中英文切换或倍率上调时必歪。
+	// ============================================================
+
+	/// <summary>胶囊按钮：宽度按自身文字实测，占一行。</summary>
+	private bool PillBtn(string text, int font, bool primary = false, float minW = 46f)
+	{
+		float w = CosmicWidgets.PillW(font, text, minW);
+		float h = CosmicWidgets.PillH(font);
+		Rect r = GUILayoutUtility.GetRect(w, h, GUILayout.Width(w), GUILayout.Height(h));
+		return CosmicWidgets.PillButton(r, text, font, primary);
+	}
+
+	/// <summary>胶囊按钮：撑满当前可用宽度（整行主操作）。</summary>
+	private bool PillBtnFill(string text, int font, bool primary = false)
+	{
+		float h = CosmicWidgets.PillH(font);
+		Rect r = GUILayoutUtility.GetRect(10f, h, GUILayout.ExpandWidth(true), GUILayout.Height(h));
+		return CosmicWidgets.PillButton(r, text, font, primary);
+	}
+
     }

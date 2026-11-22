@@ -70,55 +70,63 @@ namespace Code.UI
             return _panelStyle;
         }
 
-        private static readonly System.Collections.Generic.Dictionary<int, GUIStyle> _pills =
-            new System.Collections.Generic.Dictionary<int, GUIStyle>();
+        // ============================================================
+        //  v0.59.24 胶囊按钮（自绘，不用 GUIStyle 背景）
+        //  为什么不用 GUIStyle + 九段切片：切片的 border 会吃掉文字可用高度，
+        //  且 padding 是固定像素，字号一变（或中英文长度不同）就得手调按钮宽度——
+        //  之前满页的 BtnWidth(60/70/80/100) 就是这么来的。自绘之后：
+        //  宽 = 文字实测 + 内边距（内边距按倍率），高 = 行高 + 内边距，全程自适应。
+        // ============================================================
 
-        /// <summary>
-        /// v0.59.23：胶囊按钮样式（带 normal/hover/active 三态底）。
-        /// 原来页签里是 GUILayout.Button(text, Label(...)) —— 拿 label 样式当按钮，没有底，
-        /// 点起来像一行会动的文字。这里按字号缓存，随字体倍率走。
-        /// </summary>
-        public static GUIStyle Pill(int font, bool primary = false)
+        /// <summary>胶囊按钮的内容宽度：文字实测 + 左右内边距（均随字体倍率）。</summary>
+        public static float PillW(int font, string text, float minW = 46f)
         {
-            int key = Mathf.Max(8, font) * 2 + (primary ? 1 : 0);
-            GUIStyle st;
-            if (_pills.TryGetValue(key, out st)) return st;
-
-            int fs = Code.Core.GeneCultivationConfig.ScaleFont(Mathf.Max(8, font));
-            st = new GUIStyle(GUI.skin.button)
+            int f = Mathf.Max(8, font);
+            float tw = 0f;
+            if (!string.IsNullOrEmpty(text))
             {
-                fontSize = fs,
-                fontStyle = primary ? FontStyle.Bold : FontStyle.Normal,
-                alignment = TextAnchor.MiddleCenter,
-                richText = false,
-                wordWrap = false,
-                border = new RectOffset(8, 8, 8, 8),
-                padding = new RectOffset(10, 10, 5, 5),
-                margin = new RectOffset(2, 2, 0, 0),
-                clipping = TextClipping.Overflow
-            };
-            st.normal.background = CosmicCanvas.PillTex(0);
-            st.hover.background = CosmicCanvas.PillTex(1);
-            st.active.background = CosmicCanvas.PillTex(2);
-            st.focused.background = CosmicCanvas.PillTex(1);
-            st.onNormal.background = CosmicCanvas.PillTex(2);
-            st.onHover.background = CosmicCanvas.PillTex(2);
-            st.onActive.background = CosmicCanvas.PillTex(2);
-
-            st.normal.textColor = primary ? CosmicCanvas.GoldBright : CosmicCanvas.Body;
-            st.hover.textColor = CosmicCanvas.GoldBright;
-            st.active.textColor = CosmicCanvas.GoldBright;
-            st.focused.textColor = CosmicCanvas.GoldBright;
-            st.onNormal.textColor = CosmicCanvas.GoldBright;
-            st.onHover.textColor = CosmicCanvas.GoldBright;
-            st.onActive.textColor = CosmicCanvas.GoldBright;
-
-            _pills[key] = st;
-            return st;
+                GUIStyle probe = DSGUIStylePool.Label(f, FontStyle.Normal, false, TextAnchor.MiddleCenter);
+                tw = probe.CalcSize(new GUIContent(text)).x;
+            }
+            return Mathf.Max(UIScale.Px(minW), tw + UIScale.Px(20f));
         }
 
-        /// <summary>清空按字号缓存的按钮样式（字体倍率变更后调用；不调用也只是沿用旧字号）。</summary>
-        public static void InvalidatePillCache() { _pills.Clear(); }
+        /// <summary>胶囊按钮的高度：行高 + 上下内边距，且不小于设计最小高。</summary>
+        public static float PillH(int font)
+        {
+            return Mathf.Max(UIScale.Px(22f), DSGUIStylePool.LineH(Mathf.Max(8, font)) + UIScale.Px(4f));
+        }
+
+        /// <summary>
+        /// 自绘胶囊按钮：圆角 = 高度的一半（真胶囊），三态由填充/描边/文字色区分。
+        /// 返回是否被点击——调用方自己决定做什么，不做回调闭包（OnGUI 每帧零分配）。
+        /// </summary>
+        public static bool PillButton(Rect r, string text, int font, bool primary = false)
+        {
+            if (r.width < 2f || r.height < 2f) return false;
+            bool hovered = Hover(r);
+            float radius = Mathf.Min(r.height, r.width) * 0.5f;
+
+            Color fill, edge;
+            if (primary)
+            {
+                fill = hovered ? new Color(0.265f, 0.195f, 0.105f, 0.98f) : new Color(0.200f, 0.145f, 0.082f, 0.95f);
+                edge = hovered ? CosmicCanvas.GoldBright : CosmicCanvas.Gold;
+            }
+            else
+            {
+                fill = hovered ? new Color(0.160f, 0.120f, 0.245f, 0.96f) : new Color(0.100f, 0.075f, 0.165f, 0.92f);
+                edge = new Color(CosmicCanvas.Gold.r, CosmicCanvas.Gold.g, CosmicCanvas.Gold.b, hovered ? 0.62f : 0.30f);
+            }
+            CosmicCanvas.DrawGlass(r, fill, edge, radius, 1f);
+
+            GUIStyle st = DSGUIStylePool.Label(Mathf.Max(8, font),
+                primary ? FontStyle.Bold : FontStyle.Normal, false, TextAnchor.MiddleCenter);
+            Label(new Rect(r.x + UIScale.Px(6f), r.y, Mathf.Max(8f, r.width - UIScale.Px(12f)), r.height), text, st,
+                primary ? CosmicCanvas.GoldBright : (hovered ? CosmicCanvas.Text : CosmicCanvas.Body));
+
+            return Clicked(r);
+        }
 
         /// <summary>
         /// v0.59.22：页签内的区块标题——左金色竖条 + 加粗标题。

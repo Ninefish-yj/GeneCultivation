@@ -74,36 +74,6 @@ namespace Code.UI
             }
         }
 
-        private static Texture2D[] _pillTex;
-        /// <summary>
-        /// v0.59.23：胶囊按钮底（九段切片，圆角 8）：0=常态 1=悬停 2=按下。
-        /// 页签内的行内按钮原来直接拿 label 样式当按钮，等于没有底——所以才"违和"。
-        /// </summary>
-        public static Texture2D PillTex(int kind)
-        {
-            if (_pillTex == null) _pillTex = new Texture2D[3];
-            int i = Mathf.Clamp(kind, 0, 2);
-            if (_pillTex[i] != null) return _pillTex[i];
-            Color fill, edge;
-            switch (i)
-            {
-                case 1:
-                    fill = new Color(0.150f, 0.110f, 0.235f, 0.96f);
-                    edge = new Color(Gold.r, Gold.g, Gold.b, 0.62f);
-                    break;
-                case 2:
-                    fill = new Color(0.235f, 0.175f, 0.095f, 0.98f);
-                    edge = Gold;
-                    break;
-                default:
-                    fill = new Color(0.105f, 0.078f, 0.170f, 0.92f);
-                    edge = new Color(Gold.r, Gold.g, Gold.b, 0.30f);
-                    break;
-            }
-            _pillTex[i] = RoundedTex(32, 8f, fill, edge, 0.06f);
-            return _pillTex[i];
-        }
-
         /// <summary>生成一张圆角矩形贴图（9 段切片用）：填充 + 1px 边 + 可选顶部内高光。</summary>
         private static Texture2D RoundedTex(int size, float radius, Color fill, Color edge, float highLight)
         {

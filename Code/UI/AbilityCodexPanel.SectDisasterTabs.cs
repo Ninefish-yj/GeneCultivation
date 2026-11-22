@@ -48,21 +48,13 @@ namespace Code.UI
 		});
 		// v0.59.23：按钮改胶囊底（贴图自带颜色，这里必须把 GUI.color 还原，否则会被染成青/绿）
 		GUI.color = Color.white;
-		if (GUILayout.Button(UILocalization.Get("random_name"), CosmicWidgets.Pill(_currentFontSize - 2), (GUILayoutOption[])(object)new GUILayoutOption[2]
-		{
-			GUILayout.Width(DSGUIStylePool.BtnWidth(80f)),
-			GUILayout.Height(Mathf.Max((float)num2, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 10f))
-		}))
+		if (PillBtn(UILocalization.Get("random_name"), _currentFontSize - 2, false, 76f))
 		{
 			_newSectName = SectManager.GenerateRandomSectName();
 		}
 		GUI.color = Color.white;
 		GUI.color = Color.white;
-		if (GUILayout.Button(UILocalization.Get("random_found"), CosmicWidgets.Pill(_currentFontSize - 2, true), (GUILayoutOption[])(object)new GUILayoutOption[2]
-		{
-			GUILayout.Width(DSGUIStylePool.BtnWidth(100f)),
-			GUILayout.Height(Mathf.Max((float)num2, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 10f))
-		}))
+		if (PillBtn(UILocalization.Get("random_found"), _currentFontSize - 2, true, 96f))
 		{
 			List<Actor> list = new List<Actor>();
 			foreach (long activeId in GetActiveIds())
@@ -226,11 +218,7 @@ namespace Code.UI
 				GUILayout.Label(string.Format(UILocalization.Get("rift_info_fmt"), item.Id, item.X, item.Y), DSGUIStylePool.Label(10, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 				GUILayout.FlexibleSpace();
 				GUI.color = Color.white;
-				if (GUILayout.Button(UILocalization.Get("jump_btn"), CosmicWidgets.Pill(_currentFontSize - 2), (GUILayoutOption[])(object)new GUILayoutOption[2]
-				{
-					GUILayout.Width(DSGUIStylePool.BtnWidth(70f)),
-					GUILayout.Height(Mathf.Max(20f, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))
-				}))
+				if (PillBtn(UILocalization.Get("jump_btn"), _currentFontSize - 2, false, 64f))
 				{
 					JumpToPosition(item.X, item.Y);
 					SetStatus(string.Format(UILocalization.Get("jump_to_rift"), item.Id));
@@ -260,8 +248,13 @@ namespace Code.UI
 
 	private bool TipButton(string textKey, string tipKey, params GUILayoutOption[] options)
 	{
-		return GUILayout.Button(new GUIContent(UILocalization.Get(textKey), UILocalization.Get(tipKey)),
-			CosmicWidgets.Pill(_currentFontSize - 2), options);
+		// v0.59.24：改自适应胶囊（原实现把 options 转给 GUILayout.Button，宽度写死在调用方）
+		bool hit = PillBtn(UILocalization.Get(textKey), _currentFontSize - 2);
+		if (hit) return true;
+		Rect last = GUILayoutUtility.GetLastRect();
+		if (last.Contains(Event.current != null ? Event.current.mousePosition : Vector2.zero))
+			GUI.tooltip = UILocalization.Get(tipKey);
+		return false;
 	}
 
 	private void DrawSeparator()
