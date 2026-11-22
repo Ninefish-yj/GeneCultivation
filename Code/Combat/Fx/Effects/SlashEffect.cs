@@ -53,48 +53,78 @@ namespace Code.Combat.Fx
                 if (attacker == null) return;
                 Vector2 from = AnchorOf(attacker, attacker.current_position);
                 if (!CanFull(targetPos) || !CanFull(from)) return;
-                Vector2 dir = targetPos - from;
-                float dist = dir.magnitude;
-                if (dist < 0.5f) dist = 1f;
-                dir /= dist;
-                Vector2 mid = (from + targetPos) * 0.5f;
-                mid.y += FxAnchors.BodyCenterOffset;
-                float baseAng = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
-                CombatFxSound.Play(CombatFxSound.Whoosh, mid);
-                // v0.59.21：刀光图元在早前重构中被移除，斩击只剩音效和地形破坏——
-                //   这里用程序化弧光补回：扇形沿挥击方向错峰扫出（sweep）+ 命中点一下爆点。
-                int st = 0;
-                try { st = Code.Data.CultivationData.GetRealmTier(attacker); }
-                catch (System.Exception) { }
-                try
-                {
-                    Color tint = Code.Combat.Fx.ElementTraceFx.Primary(attacker);
-                    float radius = Mathf.Clamp(dist * 0.55f, 0.55f, 1.7f) + 0.2f;
-                    float sweep = 88f + st * 6f;
-                    WeaponArc(mid, dir, tint, radius, sweep, st, 0.075f);
-
-                    // 命中点：中心爆点先小后过冲（与节拍同帧，作为"刀刃落点"）
-                    var spark = CombatFxCore.Spawn(CombatFxArt.Burst, targetPos + new Vector2(0f, FxAnchors.BodyCenterOffset),
-                        1f / 21f, 0.20f, FxLayer.Top, 72);
-                    if (spark != null)
-                    {
-                        spark.Sized(0.04f, 0.22f + Mathf.Min(0.14f, st * 0.012f));
-                        spark.Punch();
-                        spark.Color(tint, new Color(tint.r, tint.g, tint.b, 0f));
-                    }
-                }
-                catch (System.Exception e2) { Code.Core.DSDebug.Verbose("[CombatFx] SlashArc art: " + e2.Message); }
-                try
-                {
-                    if (st >= 5) Code.Combat.DSTerrainDestruction.DestroyTerrain(mid, 2.2f + st * 0.12f, 0.22f,
-                        Code.Combat.TerrainDestructionType.Generic, attacker, Code.Combat.DestructionShape.Arc, baseAng);
-                }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                SlashArcCore(from, targetPos, attacker, 0.075f, true);
             }
             catch (Exception e)
             {
                 Code.Core.DSDebug.Verbose("[CombatFx] SlashArc: " + e.Message);
             }
+        }
+
+        /// <summary>
+        /// v0.59.22 指定起点的斩击弧（分身/召唤物从侧向出手用）：
+        /// 不读 attacker 的实际站位，只借它的境界与元素色，且默认不挖地形（幻影不该留下真实破坏）。
+        /// </summary>
+        public static void SlashArcAt(Vector2 from, Vector2 to, Actor owner, Color tint, int tier, bool terrain = false)
+        {
+            try
+            {
+                if (!CanFull(to) || !CanFull(from)) return;
+                SlashArcCore(from, to, owner, 0.075f, terrain, tint, tier);
+            }
+            catch (Exception e)
+            {
+                Code.Core.DSDebug.Verbose("[CombatFx] SlashArcAt: " + e.Message);
+            }
+        }
+
+        private static void SlashArcCore(Vector2 from, Vector2 targetPos, Actor attacker, float sweepTime,
+            bool terrain, Color? tintOverride = null, int tierOverride = -1)
+        {
+            Vector2 dir = targetPos - from;
+            float dist = dir.magnitude;
+            if (dist < 0.5f) dist = 1f;
+            dir /= dist;
+            Vector2 mid = (from + targetPos) * 0.5f;
+            mid.y += FxAnchors.BodyCenterOffset;
+            float baseAng = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+            CombatFxSound.Play(CombatFxSound.Whoosh, mid);
+
+            int st = tierOverride >= 0 ? tierOverride : 0;
+            if (tierOverride < 0)
+            {
+                try { st = Code.Data.CultivationData.GetRealmTier(attacker); }
+                catch (System.Exception) { }
+            }
+
+            // v0.59.21：刀光图元在早前重构中被移除，斩击只剩音效和地形破坏——
+            //   这里用程序化弧光补回：扇形沿挥击方向错峰扫出（sweep）+ 命中点一下爆点。
+            try
+            {
+                Color tint = tintOverride ?? Code.Combat.Fx.ElementTraceFx.Primary(attacker);
+                float radius = Mathf.Clamp(dist * 0.55f, 0.55f, 1.7f) + 0.2f;
+                float sweep = 88f + st * 6f;
+                WeaponArc(mid, dir, tint, radius, sweep, st, sweepTime);
+
+                // 命中点：中心爆点先小后过冲（与节拍同帧，作为"刀刃落点"）
+                var spark = CombatFxCore.Spawn(CombatFxArt.Burst, targetPos + new Vector2(0f, FxAnchors.BodyCenterOffset),
+                    1f / 21f, 0.20f, FxLayer.Top, 72);
+                if (spark != null)
+                {
+                    spark.Sized(0.04f, 0.22f + Mathf.Min(0.14f, st * 0.012f));
+                    spark.Punch();
+                    spark.Color(tint, new Color(tint.r, tint.g, tint.b, 0f));
+                }
+            }
+            catch (System.Exception e2) { Code.Core.DSDebug.Verbose("[CombatFx] SlashArc art: " + e2.Message); }
+
+            if (!terrain) return;
+            try
+            {
+                if (st >= 5) Code.Combat.DSTerrainDestruction.DestroyTerrain(mid, 2.2f + st * 0.12f, 0.22f,
+                    Code.Combat.TerrainDestructionType.Generic, attacker, Code.Combat.DestructionShape.Arc, baseAng);
+            }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
     }
 }

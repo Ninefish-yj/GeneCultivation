@@ -340,6 +340,10 @@ namespace Code.Combat.Moves
                         };
                         chainFx();
                         RhythmExtra(move, chainFx, pos, targetPos, by, tier);
+                        // v0.59.22 连锁重招：侧向分身跟着链上补刀（电链/血链"多向拉扯"的观感）
+                        if (move.Weight != MoveWeight.Light)
+                            CombatClone.Surround(by, targetPos, dir, fxColor, tier,
+                                Mathf.Max(1, CombatClone.CountFor(tier, move.Weight) - 1));
                     }
                     break;
                 case MoveKind.Domain:
@@ -411,6 +415,9 @@ namespace Code.Combat.Moves
                         // v0.27.26 演出链·召唤：施法者剪影一闪（"降临"感）+ 召唤光圈
                         CombatFxDirector.Afterimage(by, pos, 0.5f, 0.4f, TierColor(tier));
                         CombatFxDirector.DomainCircle(targetPos, 1.6f, TierColor(tier), tier);
+                        // v0.59.22 分身围斩：召唤系"唤出的东西自己出手"，从目标两侧依次斩落
+                        CombatClone.Surround(by, targetPos, dir, fxColor, tier,
+                            CombatClone.CountFor(tier, move.Weight));
                     }
                     break;
                 case MoveKind.Heal:

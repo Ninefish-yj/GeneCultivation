@@ -41,6 +41,13 @@ namespace Code.Combat.Moves
         public int AirChain;
         /// <summary>v0.21.18 滞空（平顶悬停）时长占比：抛到顶后短暂停留，形成"在天上打"的浮空观感。</summary>
         public float HangFrac;
+        /// <summary>
+        /// v0.59.22 反应延迟（真实秒）：命中瞬时先走原版受击闪光/音效，身体动作晚 40~60ms 才跟上。
+        /// 这正是"打到了"和"被打到"之间的因果层次——同帧一起出会显得像贴图突然挪位。
+        /// </summary>
+        public float Wait;
+        /// <summary>v0.59.22 起步段占比：踉跄/微颤从原点被"推着退"，而不是起点就置峰值（瞬移）。</summary>
+        public float Rise;
     }
 
     public static class CombatImpactPose
@@ -171,8 +178,29 @@ namespace Code.Combat.Moves
                     break;
             }
             s.Timer = s.Dur;
+            s.Wait = DelayFor(level);
+            // 微颤幅度只有 0.06 格，加起步段反而糊；只在踉跄/击飞上做"推出去"的过程
+            if (level == ImpactLevel.Stagger) s.Rise = 0.28f;
             _impacts[a] = s;
-            a.move_jump_offset = new Vector2(s.OriginX + s.PeakX, s.OriginY + s.PeakY);
+            // 旧版在这里直接把 offset 置到峰值——有延迟后不能这么做，
+            // 交给 Tick 从原点推出（Launch 本来 k 就从 0 起）。
+            if (s.Wait <= 0f && s.HangFrac <= 0f)
+                a.move_jump_offset = new Vector2(s.OriginX + s.PeakX, s.OriginY + s.PeakY);
+        }
+
+        /// <summary>
+        /// v0.59.22 反应延迟档位：越重的一击越晚跟手（重量感来自"先闪后动"），
+        /// 但上限压在 60ms —— 超过这个数就会被读成"掉帧"而不是"顿挫"。
+        /// </summary>
+        private static float DelayFor(ImpactLevel level)
+        {
+            switch (level)
+            {
+                case ImpactLevel.Fluster: return 0.040f;
+                case ImpactLevel.Stagger: return 0.050f;
+                case ImpactLevel.Launch: return 0.060f;
+                default: return 0f;
+            }
         }
 
         private static void Restore(Actor a)
@@ -216,13 +244,25 @@ namespace Code.Combat.Moves
                     dead.Add(kv.Key);
                     continue;
                 }
+                // v0.59.22：等待期用真实时间（不受击停 dt=0 影响，否则一击停就把反应吞掉）
+                if (s.Wait > 0f)
+                {
+                    s.Wait -= Time.unscaledDeltaTime;
+                    if (s.Wait > 0f) continue;
+                }
                 s.Timer -= dt;
                 float t = s.Dur > 0f ? Mathf.Clamp01(s.Timer / s.Dur) : 0f;
                 // v0.21.18 三段曲线：上升(0→1-2h) → 滞空平顶(1-2h→1-h) → 下落(1-h→1)+落地回弹
                 //   滞空段形成"在天上打"的浮空停留，下落段保留先快后慢的吃招感
                 float k;
                 float h = s.Level == ImpactLevel.Launch ? s.HangFrac : 0f;
-                if (t < 1f - 2f * h)
+                if (h <= 0f && s.Rise > 0f && t > 1f - s.Rise)
+                {
+                    // v0.59.22 起步段：被推着退出去（旧版起点即峰值 = 瞬移 0.22 格）
+                    float u = Mathf.Clamp01((1f - t) / s.Rise);
+                    k = 1f - Mathf.Pow(1f - u, 2.2f);
+                }
+                else if (t < 1f - 2f * h)
                 {
                     // 上升：快速冲顶（ease-out）
                     float u = t / Mathf.Max(0.001f, 1f - 2f * h);
