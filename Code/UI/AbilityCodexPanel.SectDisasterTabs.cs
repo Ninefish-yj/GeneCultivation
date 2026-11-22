@@ -27,7 +27,7 @@ namespace Code.UI
 		List<SectData> allSects = SectManager.GetAllSects();
 		int num = _currentFontSize + 6;
 		int num2 = _currentFontSize + 8;
-		float num3 = Mathf.Clamp(((_windowRect).width - 246f) * 0.25f, 100f, 200f);
+		float num3 = Mathf.Clamp(((_windowRect).width - NavWidth - LeftPanelWidth) * 0.25f, 100f, 200f);
 		GUILayout.Label(string.Format(UILocalization.Get("sect_total_fmt"), allSects.Count), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		int num4 = 0;
 		foreach (SectData item in allSects)

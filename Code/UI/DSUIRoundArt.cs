@@ -21,6 +21,8 @@ namespace Code.UI
         private static Texture2D _shadow;     // 柔和阴影
         private static Texture2D _glow;       // 径向发光
         private static Texture2D _vgrad;      // 竖向渐变（上实下虚）
+        private static Texture2D _disc;        // 实心圆
+        private static Texture2D _ring;        // 圆环描边
 
         private static Texture2D Make(int w, int h, System.Func<int, int, float> pAlpha)
         {
@@ -82,6 +84,22 @@ namespace Code.UI
                 return v * v * v;                                       // 三次衰减 = 光晕
             });
             _vgrad = Make(8, TexSize, (x, y) => 1f - y / (float)(TexSize - 1));
+
+            _disc = Make(TexSize, TexSize, (x, y) =>
+            {
+                float c = (TexSize - 1) * 0.5f;
+                float dx = (x - c) / c, dy = (y - c) / c;
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                return Mathf.Clamp01(1f - d * 1.03f);   // 边缘留 3% 抗锯齿过渡
+            });
+            _ring = Make(TexSize, TexSize, (x, y) =>
+            {
+                float c = (TexSize - 1) * 0.5f;
+                float dx = (x - c) / c, dy = (y - c) / c;
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                // 环带落在 0.62~1.0 半径区间，内外缘各留抗锯齿过渡
+                return Mathf.Clamp01(1f - Mathf.Abs(d - 0.81f) / 0.19f);
+            });
         }
 
         /// <summary>圆角面板底色（九宫格绘制，拉伸不变形）</summary>
@@ -112,6 +130,26 @@ namespace Code.UI
             Color old = GUI.color;
             GUI.color = pColor;
             GUI.DrawTexture(pRect, _glow, ScaleMode.StretchToFill);
+            GUI.color = old;
+        }
+
+        /// <summary>实心圆盘（方形矩形内按距离场裁成圆）</summary>
+        public static void DrawDisc(Rect pRect, Color pColor)
+        {
+            EnsureBuilt();
+            Color old = GUI.color;
+            GUI.color = pColor;
+            GUI.DrawTexture(pRect, _disc, ScaleMode.StretchToFill);
+            GUI.color = old;
+        }
+
+        /// <summary>圆环描边（方形矩形内按距离场裁成环带）</summary>
+        public static void DrawRing(Rect pRect, Color pColor)
+        {
+            EnsureBuilt();
+            Color old = GUI.color;
+            GUI.color = pColor;
+            GUI.DrawTexture(pRect, _ring, ScaleMode.StretchToFill);
             GUI.color = old;
         }
 

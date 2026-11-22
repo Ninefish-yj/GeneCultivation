@@ -33,6 +33,7 @@ namespace Code.UI
         public static Color AccentPurple = new Color(0.58f, 0.54f, 0.74f, 1f);      // 次强调  柔紫
         public static Color AccentCyan = new Color(0.52f, 0.70f, 0.78f, 1f);        // 亮强调  灰青
         public static Color AccentGold = new Color(0.88f, 0.78f, 0.55f, 1f);        // 金色强调  柔金
+        public static Color AccentLime = new Color(0.72f, 0.86f, 0.35f, 1f);       // 荧光黄绿  HUD 状态/进度点缀
         public static Color DangerRed = new Color(0.85f, 0.50f, 0.48f, 1f);         // 危险  柔和红
         public static Color SuccessGreen = new Color(0.58f, 0.78f, 0.60f, 1f);      // 成功  柔和绿
         public static Color WarningOrange = new Color(0.88f, 0.66f, 0.45f, 1f);     // 警告  柔和橙
@@ -42,12 +43,14 @@ namespace Code.UI
         public static Color BorderDark = new Color(0.22f, 0.23f, 0.27f, 1f);        // 深色边框  深灰
         public static Color Separator = new Color(0.32f, 0.34f, 0.38f, 0.9f);       // 分割线  中灰
 
-        // === v0.59.13 银灰 HUD 换肤（登神录）===
-        // 冷灰银 + 薄荷青绿强调，参考 STELLAR EXODUS 加载屏。仅在 AbilityCodexPanel 绘制期间
-        // PushSilver()，finally 中 Pop() 还原——其它窗口（排行榜/超能树）看到默认主题，零影响。
+        // === v0.59.15 星海紫金换肤（登神录）===
+        // 深空紫黑底 + 暖金强调，参考星海命途界面。仅在 AbilityCodexPanel 绘制期间
+        // PushSilver()，finally 中 Pop() 还原——其它窗口看到默认主题，零影响。
+        // 注：方法名沿用 PushSilver（历史调用点），实际皮肤已由银灰改为星海紫金。
         private static Color[] _skinRestore;
-        private static readonly Color Mint = new Color(0.42f, 0.75f, 0.63f, 1f);    // #6bbfa0 冷薄荷
-        private static readonly Color SilverLine = new Color(0.706f, 0.745f, 0.804f, 1f);  // 银线基色
+        private static readonly Color Mint = new Color(0.910f, 0.784f, 0.478f, 1f);    // #E8C87A 暖金
+        private static readonly Color SilverLime = new Color(0.957f, 0.875f, 0.659f, 1f); // #F4DFA8 亮金
+        private static readonly Color SilverLine = new Color(0.910f, 0.784f, 0.478f, 1f);  // 金线基色
 
         public static void PushSilver()
         {
@@ -56,29 +59,30 @@ namespace Code.UI
                 WindowBg, PanelBg, CardBg, CardBgActive, InputBg, HoverBg, EnergyColor,
                 TitleText, BodyText, SecondaryText, DimText,
                 AccentBlue, AccentPurple, AccentCyan, AccentGold, DangerRed, SuccessGreen, WarningOrange,
-                BorderLight, BorderDark, Separator
+                BorderLight, BorderDark, Separator, AccentLime
             };
-            WindowBg      = new Color(0.051f, 0.059f, 0.071f, 1f);   // #0d0f12 近黑冷灰
-            PanelBg       = new Color(0.078f, 0.090f, 0.110f, 1f);   // #14171c
-            CardBg        = new Color(0.094f, 0.110f, 0.133f, 1f);   // #181c22
-            CardBgActive  = new Color(0.130f, 0.170f, 0.180f, 1f);   // 激活：薄荷暗染
-            InputBg       = new Color(0.039f, 0.047f, 0.059f, 1f);   // #0a0c0f
-            HoverBg       = new Color(0.118f, 0.133f, 0.161f, 1f);   // #1e2229
+            WindowBg      = new Color(0.043f, 0.027f, 0.078f, 1f);   // #0B0714 深空紫黑
+            PanelBg       = new Color(0.075f, 0.051f, 0.133f, 1f);   // #130D22
+            CardBg        = new Color(0.094f, 0.063f, 0.157f, 1f);   // #181028
+            CardBgActive  = new Color(0.165f, 0.125f, 0.063f, 1f);   // 激活：金褐暗染
+            InputBg       = new Color(0.031f, 0.020f, 0.063f, 1f);   // #080510
+            HoverBg       = new Color(0.118f, 0.086f, 0.200f, 1f);   // #1E1633
             EnergyColor   = Mint;
-            TitleText     = new Color(0.875f, 0.894f, 0.925f, 1f);   // #dfe4ec 银白
-            BodyText      = new Color(0.722f, 0.753f, 0.800f, 1f);   // #b8c0cc
-            SecondaryText = new Color(0.541f, 0.565f, 0.612f, 1f);   // #8a909c
-            DimText       = new Color(0.361f, 0.380f, 0.420f, 1f);   // #5c616b
+            TitleText     = new Color(0.902f, 0.882f, 0.941f, 1f);   // #E6E1F0 米白
+            BodyText      = new Color(0.718f, 0.690f, 0.784f, 1f);   // #B7B0C8
+            SecondaryText = new Color(0.486f, 0.459f, 0.565f, 1f);   // #7C7590
+            DimText       = new Color(0.306f, 0.282f, 0.376f, 1f);   // #4E4860
             AccentBlue    = Mint;
             AccentPurple  = Mint;
             AccentCyan    = Mint;
-            AccentGold    = Mint;       // 原金色强调 → 薄荷
-            DangerRed     = new Color(0.85f, 0.50f, 0.50f, 1f);
-            SuccessGreen  = Mint;
-            WarningOrange = new Color(0.85f, 0.70f, 0.45f, 1f);
-            BorderLight   = new Color(SilverLine.r, SilverLine.g, SilverLine.b, 0.28f);  // 银发丝边
-            BorderDark    = new Color(SilverLine.r, SilverLine.g, SilverLine.b, 0.12f);
-            Separator     = new Color(SilverLine.r, SilverLine.g, SilverLine.b, 0.22f);
+            AccentGold    = Mint;
+            DangerRed     = new Color(0.831f, 0.416f, 0.416f, 1f);
+            SuccessGreen  = new Color(0.561f, 0.780f, 0.600f, 1f);
+            WarningOrange = new Color(0.878f, 0.659f, 0.416f, 1f);
+            BorderLight   = new Color(SilverLine.r, SilverLine.g, SilverLine.b, 0.24f);  // 金发丝边
+            BorderDark    = new Color(SilverLine.r, SilverLine.g, SilverLine.b, 0.10f);
+            Separator     = new Color(SilverLine.r, SilverLine.g, SilverLine.b, 0.18f);
+            AccentLime    = SilverLime;    // 状态点/进度/序号 亮金
             InvalidateTextures();
         }
 
@@ -92,7 +96,7 @@ namespace Code.UI
             TitleText = v[i++]; BodyText = v[i++]; SecondaryText = v[i++]; DimText = v[i++];
             AccentBlue = v[i++]; AccentPurple = v[i++]; AccentCyan = v[i++]; AccentGold = v[i++];
             DangerRed = v[i++]; SuccessGreen = v[i++]; WarningOrange = v[i++];
-            BorderLight = v[i++]; BorderDark = v[i++]; Separator = v[i++];
+            BorderLight = v[i++]; BorderDark = v[i++]; Separator = v[i++]; AccentLime = v[i++];
             _skinRestore = null;
             InvalidateTextures();
         }
@@ -108,6 +112,7 @@ namespace Code.UI
             _buttonActiveTexture = null;
             _inputBgTexture = null;
             _accentBlueTexture = null;
+            _accentLimeTexture = null;
             for (int k = 0; k < _tierGradientTextures.Length; k++) _tierGradientTextures[k] = null;
         }
 
@@ -234,6 +239,18 @@ namespace Code.UI
                 if (_accentBlueTexture == null)
                     _accentBlueTexture = MakeSolidTexture(AccentBlue);
                 return _accentBlueTexture;
+            }
+        }
+
+        // 荧光绿强调纹理（HUD 进度条/状态填充）
+        private static Texture2D _accentLimeTexture;
+        public static Texture2D AccentLimeTexture
+        {
+            get
+            {
+                if (_accentLimeTexture == null)
+                    _accentLimeTexture = MakeSolidTexture(AccentLime);
+                return _accentLimeTexture;
             }
         }
 

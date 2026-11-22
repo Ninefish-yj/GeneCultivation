@@ -91,10 +91,42 @@ namespace Code.UI
         {
             bool expanded = _abilityExpandedId == pEntry.Id;
             string tierName = TierNameOf(pEntry);
-            string text = (expanded ? "▼ " : "▶ ") + "#" + NumberOf(pEntry).ToString("000")
-                + "  " + DisplayNameOf(pEntry) + "   [" + tierName + "]";
-            if (GUILayout.Button(text, GUILayout.ExpandWidth(true)))
+            float rowH = Mathf.Max(36f, _currentFontSize + 18f);
+            Rect rowRect = GUILayoutUtility.GetRect(0f, rowH, GUILayout.ExpandWidth(true));
+
+            // 窄卡底色 + 细边框（选中荧光，常态暗银边）
+            GUI.color = expanded ? DSUITheme.CardBgActive : DSUITheme.CardBg;
+            GUI.DrawTexture(rowRect, Texture2D.whiteTexture);
+            GUI.color = expanded ? DSUITheme.AccentLime : DSUITheme.BorderDark;
+            DrawRectBorder(rowRect, 1f);
+            GUI.color = Color.white;
+
+            // 序号（荧光）
+            GUIStyle idxStyle = DSGUIStylePool.Label(Mathf.Max(9, _currentFontSize - 3), FontStyle.Bold, false, TextAnchor.MiddleLeft);
+            GUI.color = DSUITheme.AccentLime;
+            GUI.Label(new Rect(rowRect.x + 10f, rowRect.y, 46f, rowRect.height), "#" + NumberOf(pEntry).ToString("000"), idxStyle);
+
+            // 名称
+            GUIStyle nameStyle = DSGUIStylePool.Label(_currentFontSize, expanded ? FontStyle.Bold : FontStyle.Normal, false, TextAnchor.MiddleLeft);
+            GUI.color = DSUITheme.TitleText;
+            GUI.Label(new Rect(rowRect.x + 60f, rowRect.y, rowRect.width - 170f, rowRect.height), DisplayNameOf(pEntry), nameStyle);
+
+            // 阶位标签（右）
+            GUIStyle tierStyle = DSGUIStylePool.Label(Mathf.Max(9, _currentFontSize - 3), FontStyle.Normal, false, TextAnchor.MiddleRight);
+            GUI.color = DSUITheme.SecondaryText;
+            GUI.Label(new Rect(rowRect.xMax - 104f, rowRect.y, 84f, rowRect.height), "[" + tierName + "]", tierStyle);
+
+            // 展开三角（最右）
+            GUIStyle triStyle = DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold, false, TextAnchor.MiddleRight);
+            GUI.color = DSUITheme.AccentLime;
+            GUI.Label(new Rect(rowRect.xMax - 16f, rowRect.y, 12f, rowRect.height), expanded ? "▼" : "▶", triStyle);
+            GUI.color = Color.white;
+
+            if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && rowRect.Contains(Event.current.mousePosition))
+            {
                 _abilityExpandedId = expanded ? null : pEntry.Id;
+                Event.current.Use();
+            }
 
             if (expanded) DrawAbilityDetail(pEntry);
             GUILayout.Space(3f);

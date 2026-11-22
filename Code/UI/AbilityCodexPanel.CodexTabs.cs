@@ -28,19 +28,37 @@ namespace Code.UI
 		_leftScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_leftScroll,
 			(GUILayoutOption[])(object)new GUILayoutOption[2] { GUILayout.Width(LeftPanelWidth), GUILayout.Height(ContentHeight) }), LeftScrollArea());
 		GUILayout.BeginVertical("box", (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
-		DSGUIHelper.Title(UILocalization.Get(TabKeys[(int)_currentTab]), _currentFontSize + 1);
+		// v0.59.14 HUD 小节头：// 前缀副标 + 左对齐页签名（截图左侧档案栏式）
+		DSGUIHelper.ColoredLabel("// ARCHIVE", DSUITheme.SecondaryText, Mathf.Max(9, _currentFontSize - 4));
+		DSGUIHelper.ColoredLabel(UILocalization.Get(TabKeys[(int)_currentTab]), DSUITheme.TitleText, _currentFontSize + 1, FontStyle.Bold);
 		DSGUIHelper.Separator();
 		switch (_currentTab)
 		{
 		case Tab.RealmCodex:
 		{
 			int unlockedRealmCount = GetUnlockedRealmCount();
-			DSGUIHelper.ColoredLabel(string.Format(UILocalization.Get("collection_progress_fmt"), unlockedRealmCount, unlockedRealmCount * 100 / 13), new Color(0.8f, 0.8f, 0.8f, 1f), _currentFontSize - 1, (FontStyle)0);
+			int pct = unlockedRealmCount * 100 / 13;
+			// 计数行：左荧光方块图标 + 已解锁数，右对齐 [百分比]（截图 00 / 37.2% 式）
+			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
+			Rect iconRect = GUILayoutUtility.GetRect(14f, 14f);
+			GUI.color = DSUITheme.AccentLime;
+			GUI.DrawTexture(iconRect, Texture2D.whiteTexture);
+			GUI.color = Color.white;
+			GUIStyle countStyle = DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold, false, TextAnchor.MiddleLeft);
+			GUI.color = DSUITheme.TitleText;
+			GUILayout.Label(unlockedRealmCount + " / 13", countStyle);
+			GUI.color = Color.white;
+			GUILayout.FlexibleSpace();
+			GUIStyle pctStyle = DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold, false, TextAnchor.MiddleRight);
+			GUI.color = DSUITheme.AccentLime;
+			GUILayout.Label("[" + pct + "%]", pctStyle);
+			GUI.color = Color.white;
+			GUILayout.EndHorizontal();
+			// 进度条：暗槽 + 荧光填充
 			Rect progressBar = GUILayoutUtility.GetRect(210f, 8f);
 			GUI.Box(progressBar, "");
 			Rect progressFill = new Rect(progressBar.x, progressBar.y, progressBar.width * (float)unlockedRealmCount / 13f, progressBar.height);
-			GUI.DrawTexture(progressFill, (Texture)(object)DSUITheme.AccentBlueTexture);
-			GUILayout.Space(10f);
+			GUI.DrawTexture(progressFill, (Texture)(object)DSUITheme.AccentLimeTexture);
 			GUILayout.Space(10f);
 			DSGUIHelper.ColoredLabel(UILocalization.CurrentLanguage == "en" ? "Select a realm card to view its details" : UILocalization.Get("codex_click_tier_card"), DSUITheme.SecondaryText, _currentFontSize - 2, (FontStyle)0);
 			GUILayout.Space(12f);
@@ -91,29 +109,22 @@ namespace Code.UI
 
 	private void DrawTabRealmCodex()
 	{
-		// 顶部标题与收集进度已移入左信息栏（DrawLeftInfoPanel）
-		GUILayout.Space(4f);
-		// 图谱式：上部卡片网格（全宽2列大卡片）+ 底部详情条
-		float gridHeight = ContentHeight - 24f; // 卡片区全高（详情已移入左栏）
-		_genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll, new GUILayoutOption[] { GUILayout.ExpandWidth(true), GUILayout.Height(gridHeight) }), GenericScrollArea());
-		int num = 2;
-		for (int i = 0; i < 13; i += num)
-		{
-			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-			for (int j = 0; j < num && i + j < 13; j++)
-			{
-				int tier = i + j + 1;
-				DrawRealmCardCompact(tier);
-				if (j < num - 1 && i + j + 1 < 13)
-				{
-					GUILayout.Space(16f);
-				}
-			}
-			GUILayout.EndHorizontal();
-			GUILayout.Space(16f);
-		}
-		Code.UI.DSUIScroll.End();
+	    GUILayout.Space(2f);
+	    int progress = _selectedRealmTier > 0 ? _selectedRealmTier - 1 : Mathf.Max(0, GetUnlockedRealmCount() - 1);
+	    Rect chainRect = GUILayoutUtility.GetRect(10f, 30f, GUILayout.ExpandWidth(true), GUILayout.Height(30f));
+	    int picked = CosmicWidgets.NodeChain(chainRect, 13, progress, true);
+	    if (picked >= 0) _selectedRealmTier = picked + 1;
 
+	    float gridHeight = ContentHeight - 40f;
+	    _genericScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_genericScroll,
+	        new GUILayoutOption[] { GUILayout.ExpandWidth(true), GUILayout.Height(gridHeight) }), GenericScrollArea());
+	    for (int tier = 1; tier <= 13; tier++)
+	    {
+	        Rect rowRect = GUILayoutUtility.GetRect(10f, 58f, GUILayout.ExpandWidth(true), GUILayout.Height(58f));
+	        DrawRealmNode(rowRect, tier);
+	        GUILayout.Space(2f);
+	    }
+	    Code.UI.DSUIScroll.End();
 	}
 
 	// v0.47.0：最高阶位 1 秒缓存。原来 GetUnlockedRealmCount 被每张境界卡（13 张）在每个 GUI 事件里各调一次，
@@ -151,59 +162,16 @@ namespace Code.UI
 		return num;
 	}
 
-	private void DrawRealmCardCompact(int tier)
+	private void DrawRealmNode(Rect r, int tier)
 	{
-		Color tierColor = DSUITheme.GetTierColor(tier);
-		string tierName = UILocalization.GetTierName(tier);
-		bool flag = _selectedRealmTier == tier;
-		bool flag2 = tier <= GetUnlockedRealmCount();
-		float num = Mathf.Min(290f, ((_windowRect).width - 246f - 40f) / 2f); // 卡片宽（2列大卡片）
-		// v0.26.41：卡片高度按「阶位名 + 阶数」的实测换行高算（大字不再把卡片撑爆/裁掉）
-		GUIStyle cardBadgeStyle = DSGUIStylePool.Label(18, FontStyle.Bold, false, TextAnchor.MiddleCenter);
-		GUIStyle cardNameStyle = DSGUIStylePool.Label(16, FontStyle.Bold, false, TextAnchor.MiddleLeft);
-		GUIStyle cardSubStyle = DSGUIStylePool.Label(12, FontStyle.Normal, false, TextAnchor.MiddleLeft);
-		string cardSubText = ""; // v0.46.12：去掉"X阶"小字，只保留境界名称
-		float cardBadge = Mathf.Max(44f, Code.UI.DSUIText.Height(tier.ToString(), cardBadgeStyle, 300f) + 10f);
-		float cardNameH = Code.UI.DSUIText.Height(tierName, cardNameStyle, num - cardBadge - 24f);
-		float cardSubH = Code.UI.DSUIText.Height(cardSubText, cardSubStyle, num - cardBadge - 24f);
-		float num2 = Mathf.Max(110f, 32f + Mathf.Max(cardBadge, cardNameH + 4f + cardSubH) + 14f);
-		Color backgroundColor = GUI.backgroundColor;
-		if (flag)
-		{
-			GUI.backgroundColor = new Color(tierColor.r * 0.4f, tierColor.g * 0.4f, tierColor.b * 0.4f, 1f);
-		}
-		else if (flag2)
-		{
-			GUI.backgroundColor = new Color(0.15f, 0.15f, 0.2f, 1f);
-		}
-		else
-		{
-			GUI.backgroundColor = new Color(0.08f, 0.08f, 0.1f, 1f);
-		}
-		Rect rect = GUILayoutUtility.GetRect(num, num2);
-		GUI.Box(rect, "");
-		GUI.backgroundColor = backgroundColor;
-		Rect val = new Rect((rect).x + 12f, (rect).y + 32f, cardBadge, cardBadge);
-		GUI.DrawTexture(val, (Texture)(object)DSUITheme.GetTierGradientTexture(tier));
-		GUI.color = Color.white;
-		Rect val2 = val;
-		string text = tier.ToString();
-		GUI.color = Color.white;
-		GUI.Label(val2, text, cardBadgeStyle);
-		GUI.color = Color.white;
-		Rect val4 = new Rect((rect).x + 12f + cardBadge + 12f, (rect).y + 32f, num - cardBadge - 34f, cardNameH);
-		GUI.color = (Color)(flag2 ? tierColor : new Color(0.5f, 0.5f, 0.5f));
-		GUI.Label(val4, tierName, cardNameStyle);
-		GUI.color = Color.white;
-		Rect val5 = new Rect((rect).x + 12f + cardBadge + 12f, (rect).y + 32f + cardNameH + 4f, num - cardBadge - 34f, cardSubH);
-		GUI.color = new Color(0.6f, 0.6f, 0.6f);
-		GUI.Label(val5, cardSubText, cardSubStyle);
-		GUI.color = Color.white;
-		if ((int)Event.current.type == 0 && (rect).Contains(Event.current.mousePosition))
-		{
-			_selectedRealmTier = (flag ? (-1) : tier);
-			Event.current.Use();
-		}
+	    bool unlocked = tier <= GetUnlockedRealmCount();
+	    bool active = _selectedRealmTier == tier;
+	    string tierText = tier.ToString("00") + " / 13";
+	    string tierName = UILocalization.GetTierName(tier);
+	    string stateText = unlocked ? Bi("已解锁", "UNLOCKED") : Bi("未解锁", "LOCKED");
+	    Color accent = DSUITheme.GetTierColor(tier);
+	    if (CosmicWidgets.StageNode(r, tierText, tierName, stateText, unlocked, active, tier == 1, tier == 13, accent))
+	        _selectedRealmTier = active ? -1 : tier;
 	}
 
 	/// <summary>
@@ -281,7 +249,7 @@ namespace Code.UI
 		CultivationStats statsSnapshot = AnnualTickManager.GetStatsSnapshot();
 		int num = _currentFontSize + 8;
 		int num2 = _currentFontSize + 10;
-		float num3 = Mathf.Clamp(((_windowRect).width - 246f) * 0.4f, 180f, 380f);
+		float num3 = Mathf.Clamp(((_windowRect).width - NavWidth - LeftPanelWidth) * 0.4f, 180f, 380f);
 		GUILayout.Label(string.Format(UILocalization.Get("stats_summary_fmt"), statsSnapshot.TotalCultivators, statsSnapshot.AverageTurbulence), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		GUILayout.Label(string.Format(UILocalization.Get("last_settlement_fmt"), AnnualTickManager.LastSettledCount, AnnualTickManager.LastSettleDurationMs), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 		if (World.world != null)
@@ -323,7 +291,7 @@ namespace Code.UI
 				num7 = tierDist[i];
 			}
 		}
-		float num8 = Mathf.Clamp(((_windowRect).width - 246f) * 0.3f, 100f, 250f);
+		float num8 = Mathf.Clamp(((_windowRect).width - NavWidth - LeftPanelWidth) * 0.3f, 100f, 250f);
 		for (int j = 0; j < 13; j++)
 		{
 			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());

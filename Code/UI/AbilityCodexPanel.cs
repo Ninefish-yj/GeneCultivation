@@ -96,6 +96,9 @@ public partial class AbilityCodexPanel : MonoBehaviour
 
 	private static readonly string[] TabKeys = new string[6] { "tab_realm_codex", "tab_abilities", "tab_stats", "tab_sect", "tab_disaster", "tab_dimension" };
 
+	// v0.59.14：品牌带右上状态行用的英文短代号（截图 SECTOR // 式），不参与本地化
+	private static readonly string[] TabCodes = new string[6] { "REALM", "ABIL", "STAT", "SECT", "RIFT", "GOD" };
+
 	// v0.26.28：页签可按模组设置隐藏（异能组织关闭 → 隐藏「宗门」页签）
 	private static bool IsTabVisible(Tab tab)
 	{
@@ -131,27 +134,26 @@ public partial class AbilityCodexPanel : MonoBehaviour
 
 	/// <summary>把逻辑像素按倍率放大</summary>
 
+	private float NavWidth => 136f;       // v0.59.14：左侧竖排导航栏宽（徽章图标 + 页签名）
 	private float LeftPanelWidth => 246f;
-	// v0.26.46：标题栏/页签栏实际占高（内容区高度按它反算，避免超出 Area 被裁）
+	// v0.26.46：标题栏实际占高（内容区高度按它反算，避免超出 Area 被裁）
 	private float _titleBarH = 30f;
-	private float _tabH = 30f;
 	private Vector2 _leftScroll = Vector2.zero;
 	private Rect _contentScreenRect;   // v0.26.95：内容区屏幕坐标（触控滚动判定）
-	private float _tabBarBottom;        // v0.27.17：页签行底部（局部 y），滚动判定从页签下开始
-	private float ContentHeight => Mathf.Max(120f, (_windowRect).height - _titleBarH - _tabH - SpacingSmall * 2f - 18f);
+	private float ContentHeight => Mathf.Max(120f, (_windowRect).height - _titleBarH - SpacingSmall * 2f - 18f - 28f);   // v0.59.15：预留底部状态条
 
-	/// <summary>v0.27.17：左栏滚动判定区域（屏幕坐标）——只滚左栏，不再误触正文。</summary>
+	/// <summary>v0.27.17：信息栏滚动判定区域（屏幕坐标）——导航栏右侧，只滚信息栏，不再误触正文。</summary>
 	private Rect LeftScrollArea()
 	{
-		return new Rect(_contentScreenRect.x, _contentScreenRect.y + _tabBarBottom,
-			LeftPanelWidth, Mathf.Max(50f, _contentScreenRect.height - _tabBarBottom));
+		return new Rect(_contentScreenRect.x + NavWidth, _contentScreenRect.y,
+			LeftPanelWidth, Mathf.Max(50f, _contentScreenRect.height));
 	}
 
-	/// <summary>v0.27.17：页签正文滚动判定区域（屏幕坐标）——左栏右侧，与左栏互不干扰。</summary>
+	/// <summary>v0.27.17：页签正文滚动判定区域（屏幕坐标）——信息栏右侧，与信息栏互不干扰。</summary>
 	private Rect GenericScrollArea()
 	{
-		return new Rect(_contentScreenRect.x + LeftPanelWidth, _contentScreenRect.y + _tabBarBottom,
-			Mathf.Max(50f, _contentScreenRect.width - LeftPanelWidth), Mathf.Max(50f, _contentScreenRect.height - _tabBarBottom));
+		return new Rect(_contentScreenRect.x + NavWidth + LeftPanelWidth, _contentScreenRect.y,
+			Mathf.Max(50f, _contentScreenRect.width - NavWidth - LeftPanelWidth), Mathf.Max(50f, _contentScreenRect.height));
 	}
 
 	private float SpacingSmall => Mathf.Max(6f, (float)_currentFontSize * 0.4f);

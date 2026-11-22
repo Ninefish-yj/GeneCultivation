@@ -48,12 +48,13 @@ namespace Code.UI
 				DSUITheme.PushSilver();
 			// === 图谱式自绘窗口（布局仍为流式）===
 			// v0.26.41：标题栏高度按标题实际换行高度给（大字不再被 30px 裁掉）
-			GUIStyle titleStyle = DSGUIStylePool.Label(16, FontStyle.Bold);
-			float titleTextH = Code.UI.DSUIText.Height(UILocalization.Get("panel_title"), titleStyle, _windowRect.width - 60f);   // v0.26.44：量高宽度与绘制宽度保持一致
-			float titleBarH = Mathf.Max(30f, titleTextH + 26f);   // v0.59.13：+副标高（HUD 双行标题）
+			// v0.59.14：品牌带（参考 STELLAR EXODUS 加载屏）——左 logo 星芒 + 双行标题，右上 SECTOR 状态代号 + 关闭
+			GUIStyle titleStyle = CosmicWidgets.SerifTitle(16, TextAnchor.UpperLeft);
+			float titleTextH = Code.UI.DSUIText.Height(UILocalization.Get("panel_title"), titleStyle, _windowRect.width - 180f);
+			float titleBarH = Mathf.Max(44f, titleTextH + 24f);
 			_titleBarH = titleBarH;
 			Rect titleRect = new Rect(_windowRect.x, _windowRect.y, _windowRect.width, titleBarH);
-			Rect closeRect = new Rect(_windowRect.xMax - Mathf.Max(44f, titleBarH + 14f), _windowRect.y + 1f, Mathf.Max(40f, titleBarH - 4f), titleBarH - 2f);
+			Rect closeRect = new Rect(_windowRect.xMax - Mathf.Max(44f, titleBarH + 14f), _windowRect.y + 1f, Mathf.Max(40f, titleBarH - 2f), titleBarH - 2f);
 			Event current = Event.current;
 			// 拖动：MouseDrag/MouseUp 在绘制前处理（不影响控件）
 			if (current != null && current.type == EventType.MouseDrag && _isDragging)
@@ -66,21 +67,46 @@ namespace Code.UI
 				_isDragging = false;
 				current.Use();
 			}
-			GUI.DrawTexture(_windowRect, DSUITheme.WindowBgTexture);
-			GUI.DrawTexture(titleRect, DSUITheme.TitleBarBgTexture);
-			// v0.59.13 银灰 HUD：标题栏底边薄荷强调线 + 窗口银发丝描边 + 四角直角括号（corner brackets）
-			GUI.color = new Color(DSUITheme.AccentGold.r, DSUITheme.AccentGold.g, DSUITheme.AccentGold.b, 0.55f);
+			CosmicCanvas.DrawBackdrop(_windowRect, 0.80f, 0.16f, 0.12f);
+			// v0.59.15：品牌带不再铺独立底纹，直接透出星海底
+			// v0.59.14：内容区低调程序化星芒/点阵背景（低透明度，不占用列表空间）
+			// v0.59.15：内容区由 CosmicCanvas.DrawBackdrop 统一绘制，移除旧点阵背景
+			// （旧 DrawStarfield 已移除）
+			// 品牌带底边金强调线 + 窗口银发丝描边 + 四角直角括号
+			GUI.color = new Color(DSUITheme.AccentLime.r, DSUITheme.AccentLime.g, DSUITheme.AccentLime.b, 0.55f);
 			GUI.DrawTexture(new Rect(titleRect.x, titleRect.yMax - 1f, titleRect.width, 1f), Texture2D.whiteTexture);
 			DrawHudFrame(_windowRect, 11f);
-			// 双行标题（截图 HORIZON / STELLAR EXODUS 式）：上方小字大写副标，下方主标题 登神录
+
+			// 左侧程序化 logo 星芒
+			float logoSize = Mathf.Min(30f, titleBarH - 14f);
+			Rect logoRect = new Rect(titleRect.x + 14f, titleRect.y + (titleBarH - logoSize) / 2f, logoSize, logoSize);
+			DrawBrandMark(logoRect);
+
+			// 双行标题（logo 右侧）：上方大写副标，下方主标题
+			float textX = logoRect.xMax + 12f;
+			float textW = Mathf.Max(120f, closeRect.x - textX - 150f);
 			GUIStyle subStyle = DSGUIStylePool.Label(Mathf.Max(9, _currentFontSize - 5), FontStyle.Normal, false, TextAnchor.UpperLeft);
+			float subH = 14f;
 			GUI.color = DSUITheme.SecondaryText;
-			Code.UI.DSUIText.Draw(new Rect(titleRect.x + 14f, titleRect.y + 4f, titleRect.width - 60f, 16f), "DIVINE  CODEX", subStyle);
+			Code.UI.DSUIText.Draw(new Rect(textX, titleRect.y + 5f, textW, subH), "DIVINE  CODEX", subStyle);
 			GUI.color = DSUITheme.TitleText;
-			Code.UI.DSUIText.Draw(new Rect(titleRect.x + 12f, titleRect.y + 20f, titleRect.width - 60f, titleTextH), UILocalization.Get("panel_title"), titleStyle);
+			Code.UI.DSUIText.Draw(new Rect(textX, titleRect.y + 5f + subH, textW, titleTextH), UILocalization.Get("panel_title"), titleStyle);
 			GUI.color = Color.white;
+
+			// 右上状态行：SECTOR // 页签代号（银灰）+ 编号（荧光绿），截图 USER // GUEST-SECURE 式
+			string code = TabCodes[(int)_currentTab];
+			GUIStyle statusStyle = DSGUIStylePool.Label(Mathf.Max(9, _currentFontSize - 5), FontStyle.Normal, false, TextAnchor.UpperRight);
+			GUIStyle codeStyle = DSGUIStylePool.Label(Mathf.Max(8, _currentFontSize - 6), FontStyle.Normal, false, TextAnchor.UpperRight);
+			float statusW = Mathf.Max(120f, closeRect.x - titleRect.x - 16f);
+			Rect statusRect = new Rect(closeRect.x - statusW, titleRect.y + 6f, statusW, titleBarH - 12f);
+			GUI.color = DSUITheme.SecondaryText;
+			Code.UI.DSUIText.Draw(new Rect(statusRect.x, statusRect.y, statusRect.width, 13f), "SECTOR // " + code, statusStyle);
+			GUI.color = DSUITheme.AccentLime;
+			Code.UI.DSUIText.Draw(new Rect(statusRect.x, statusRect.y + 14f, statusRect.width, 12f), "SEI-" + ((int)_currentTab + 1).ToString("00") + "A", codeStyle);
+			GUI.color = Color.white;
+
 			GUI.color = new Color(0.9f, 0.3f, 0.3f);
-			if (GUI.Button(closeRect, "×", DSGUIStylePool.Button(18, FontStyle.Bold)))
+			if (CosmicWidgets.RoundButton(new Rect(closeRect.x + (closeRect.width - 28f) * 0.5f, closeRect.y + (closeRect.height - 28f) * 0.5f, 28f, 28f), "×", false, null))
 			{
 				_visible = false;
 				Event.current.Use();
@@ -101,6 +127,12 @@ namespace Code.UI
 				Code.Core.DSDebug.Warning("[GeneCultivation] 图鉴内容绘制异常: " + ex.Message);
 			}
 			try { GUILayout.EndArea(); } catch (Exception) { }
+
+			// v0.59.15：底部状态条（三段式收口）——页签代号 + 解锁进度
+			string footerLeft = "SECTOR " + TabCodes[(int)_currentTab] + "  ·  " + UILocalization.Get(TabKeys[(int)_currentTab]);
+			if (_currentTab == Tab.RealmCodex) footerLeft += "  ·  " + GetUnlockedRealmCount() + " / 13";
+			CosmicWidgets.InfoFooter(new Rect(_windowRect.x, _windowRect.yMax - 28f, _windowRect.width, 28f),
+				footerLeft, null, null, null);
 			// 拖动启动检测：放在所有控件绘制之后，控件优先处理点击；
 			// 若事件未被控件消费（仍为MouseDown）且鼠标在窗口空白区域（非关闭按钮/非调整手柄），则启动拖动
 			Rect resizeHandle = new Rect(_windowRect.xMax - 22f, _windowRect.yMax - 22f, 20f, 20f);
@@ -173,12 +205,10 @@ namespace Code.UI
 		using (DSGUISkinInjector.Inject(_currentFontSize))
 		{
 			GUILayout.BeginVertical(Array.Empty<GUILayoutOption>());
-			DrawTabBar();
-			// v0.27.17：记录页签行底部，滚动判定区域从页签下开始（避免拖页签误滚）
-			_tabBarBottom = GUILayoutUtility.GetLastRect().yMax;
-			GUILayout.Space(SpacingSmall);
-			// 图谱式：左侧信息栏 + 右侧内容区
+			// v0.59.14：三栏式——左侧竖排导航 + 中间信息栏 + 右侧内容区（参考金蓝主页左分层布局）
 			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
+			DrawSideNav();
+			GUILayout.Space(SpacingSmall);
 			DrawLeftInfoPanel();
 			GUILayout.Space(SpacingSmall);
 			GUILayout.BeginVertical((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
@@ -196,7 +226,7 @@ namespace Code.UI
 		Color color = GUI.color;
 		GUI.color = new Color(DSUITheme.BorderLight.r, DSUITheme.BorderLight.g, DSUITheme.BorderLight.b, 0.3f);
 		GUI.DrawTexture(new Rect((val).x, (val).y, (val).width, (val).height), (Texture)(object)Texture2D.whiteTexture);
-		GUI.color = DSUITheme.AccentGold;
+		GUI.color = DSUITheme.AccentLime;
 		for (int i = 0; i < 3; i++)
 		{
 			GUI.DrawTexture(new Rect((val).x + 4f + (float)(i * 4), (val).yMax - 6f - (float)(i * 4), (float)(14 - i * 4), 2f), (Texture)(object)Texture2D.whiteTexture);
@@ -238,7 +268,7 @@ namespace Code.UI
 			GUI.DrawTexture(new Rect(r.x, r.yMax - 1f, r.width, 1f), Texture2D.whiteTexture);
 			GUI.DrawTexture(new Rect(r.x, r.y, 1f, r.height), Texture2D.whiteTexture);
 			GUI.DrawTexture(new Rect(r.xMax - 1f, r.y, 1f, r.height), Texture2D.whiteTexture);
-			GUI.color = DSUITheme.AccentGold;
+			GUI.color = DSUITheme.AccentLime;
 			GUI.DrawTexture(new Rect(r.x, r.y, bracket, 2f), Texture2D.whiteTexture);
 			GUI.DrawTexture(new Rect(r.x, r.y, 2f, bracket), Texture2D.whiteTexture);
 			GUI.DrawTexture(new Rect(r.xMax - bracket, r.y, bracket, 2f), Texture2D.whiteTexture);
@@ -250,103 +280,71 @@ namespace Code.UI
 			GUI.color = prev;
 		}
 
-	private void DrawTabBar()
+	/// <summary>v0.59.14 矩形细边框（调用前先设好 GUI.color）。</summary>
+	private void DrawRectBorder(Rect r, float t)
 	{
-		// 页签栏：实心分段卡（基因图谱风格） 选中=金褐提亮+金色描边，未选中=深蓝灰卡
-		// v0.26.28：按模组设置过滤页签（异能组织关闭时隐藏「宗门」页签）
-		if (!IsTabVisible(_currentTab)) _currentTab = Tab.RealmCodex;
-		int tabCount = VisibleTabCount();
-		// v0.26.36：字号放大时页签高度按"实际显示字号"给（面板本身不缩放），并允许换行
-		int shownFont = Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize);
-		float space = 2f;
-		float totalW = _windowRect.width - 68f; // 预留语言切换按钮(50+2)
-		float tabW = (totalW - (tabCount - 1) * space) / tabCount;
-		// v0.26.48：页签字号自动收缩到「最多两行」——否则 5× 时每个页签被挤成 1 字 1 行、还被栏高裁掉
-		float labelW = Mathf.Max(24f, tabW - 12f);
-		int tabFont = _currentFontSize;
-		float tabLabelMaxH = 0f;
-		GUIStyle tabStyleProbe = null;
-		while (true)
-		{
-			GUIStyle probe = DSGUIStylePool.Label(tabFont, FontStyle.Bold, true, TextAnchor.MiddleCenter);
-			float lineH = probe.lineHeight > 1f ? probe.lineHeight : DSGUIStylePool.Label(tabFont, FontStyle.Bold, true).fontSize;
-			float maxH = 0f;
-			for (int ti = 0; ti < VisibleTabCount(); ti++)
-			{
-				string tn = UILocalization.Get(TabKeys[(int)VisibleTabAt(ti)]);
-				maxH = Mathf.Max(maxH, Code.UI.DSUIText.Height(tn, probe, labelW));
-			}
-			tabStyleProbe = probe;
-			tabLabelMaxH = maxH;
-			if (maxH <= lineH * 2.05f || tabFont <= 8) break;   // 两行以内（或已到最小字号）就停
-			tabFont--;
-		}
-		int tabHeight = Mathf.RoundToInt(Mathf.Max(_currentFontSize + 14f, tabLabelMaxH + 12f));
-		_tabH = tabHeight;
+		GUI.DrawTexture(new Rect(r.x, r.y, r.width, t), Texture2D.whiteTexture);
+		GUI.DrawTexture(new Rect(r.x, r.yMax - t, r.width, t), Texture2D.whiteTexture);
+		GUI.DrawTexture(new Rect(r.x, r.y, t, r.height), Texture2D.whiteTexture);
+		GUI.DrawTexture(new Rect(r.xMax - t, r.y, t, r.height), Texture2D.whiteTexture);
+	}
+
+	/// <summary>v0.59.14 品牌带左侧程序化 logo：细方框 + 中心十字星芒 + 四角刻度小块。</summary>
+	private void DrawBrandMark(Rect r)
+	{
+		Color prev = GUI.color;
+		GUI.color = new Color(DSUITheme.AccentLime.r, DSUITheme.AccentLime.g, DSUITheme.AccentLime.b, 0.85f);
+		GUI.DrawTexture(new Rect(r.x, r.y, r.width, 1f), Texture2D.whiteTexture);
+		GUI.DrawTexture(new Rect(r.x, r.yMax - 1f, r.width, 1f), Texture2D.whiteTexture);
+		GUI.DrawTexture(new Rect(r.x, r.y, 1f, r.height), Texture2D.whiteTexture);
+		GUI.DrawTexture(new Rect(r.xMax - 1f, r.y, 1f, r.height), Texture2D.whiteTexture);
+		float cx = r.center.x, cy = r.center.y;
+		float arm = r.width * 0.26f;
+		GUI.color = DSUITheme.TitleText;
+		GUI.DrawTexture(new Rect(cx - arm, cy - 0.5f, arm * 2f, 1f), Texture2D.whiteTexture);
+		GUI.DrawTexture(new Rect(cx - 0.5f, cy - arm, 1f, arm * 2f), Texture2D.whiteTexture);
+		GUI.color = DSUITheme.AccentLime;
+		float s = 2f;
+		GUI.DrawTexture(new Rect(r.x + 3f, r.y + 3f, s, s), Texture2D.whiteTexture);
+		GUI.DrawTexture(new Rect(r.xMax - 3f - s, r.y + 3f, s, s), Texture2D.whiteTexture);
+		GUI.DrawTexture(new Rect(r.x + 3f, r.yMax - 3f - s, s, s), Texture2D.whiteTexture);
+		GUI.DrawTexture(new Rect(r.xMax - 3f - s, r.yMax - 3f - s, s, s), Texture2D.whiteTexture);
+		GUI.color = prev;
+	}
 
 
-		GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-		for (int i = 0; i < tabCount; i++)
-		{
-			Tab tabId = VisibleTabAt(i);
-			bool isActive = (_currentTab == tabId);
-			Rect tabRect = GUILayoutUtility.GetRect(tabW, tabHeight);
 
-			// 背景：实心色块（分段卡）；v0.57.0 补悬停提亮，鼠标扫过时能看出"可点"
-			bool hovered = !isActive && Event.current != null && tabRect.Contains(Event.current.mousePosition);
-			// v0.59.13：页签底色走银灰皮肤字段（激活=薄荷暗染，悬停/常态=冷灰卡）
-			Color tabBg = isActive
-				? DSUITheme.CardBgActive
-				: (hovered ? DSUITheme.HoverBg : DSUITheme.CardBg);
-			GUI.color = tabBg;
-			GUI.DrawTexture(tabRect, Texture2D.whiteTexture);
-			GUI.color = Color.white;
 
-			// 未选中：底边压 1px 暗线，页签之间不会糊成一条；选中：金色上下边线
-			if (isActive)
-			{
-				GUI.color = DSUITheme.AccentGold;
-				GUI.DrawTexture(new Rect(tabRect.x, tabRect.y, tabRect.width, 2f), Texture2D.whiteTexture);
-				GUI.DrawTexture(new Rect(tabRect.x, tabRect.yMax - 2f, tabRect.width, 2f), Texture2D.whiteTexture);
-				GUI.color = Color.white;
-			}
-			else
-			{
-				GUI.color = DSUITheme.Separator;
-				GUI.DrawTexture(new Rect(tabRect.x, tabRect.yMax - 1f, tabRect.width, 1f), Texture2D.whiteTexture);
-				GUI.color = Color.white;
-			}
 
-			// 文字（样式来自池，颜色用 GUI.color）
-			GUIStyle ts = DSGUIStylePool.Label(tabFont, isActive ? FontStyle.Bold : FontStyle.Normal, true, TextAnchor.MiddleCenter);
-			GUI.color = isActive ? DSUITheme.TitleText : DSUITheme.BodyText;
-			GUI.Label(tabRect, UILocalization.Get(TabKeys[(int)tabId]), ts);
-			GUI.color = Color.white;
-			// v0.59.13 HUD 序号标签（截图 [00] 式）：页签够宽时左上角标薄荷序号
-			if (tabW > 56f)
-			{
-				GUIStyle idxStyle = DSGUIStylePool.Label(Mathf.Max(8, tabFont - 5), FontStyle.Normal, false, TextAnchor.UpperLeft);
-				GUI.color = DSUITheme.AccentGold;
-				GUI.Label(new Rect(tabRect.x + 5f, tabRect.y + 2f, 22f, 12f), (i + 1).ToString("00"), idxStyle);
-				GUI.color = Color.white;
-			}
+		/// <summary>v0.59.14：左侧竖排导航——徽章序号在左、中文页签名 + 英文代号在右（参考金蓝主页左菜单）。</summary>
+	private void DrawSideNav()
+	{
+	    if (!IsTabVisible(_currentTab)) _currentTab = Tab.RealmCodex;
+	    int tabCount = VisibleTabCount();
 
-			// 点击检测（左键按下即切换）
-			if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && tabRect.Contains(Event.current.mousePosition))
-			{
-				if (_currentTab != tabId)
-				{
-					_currentTab = tabId;
-					_genericScroll = Vector2.zero;   // v0.26.46：切页签重置滚动，避免顶部文字被上一次滚动位置截掉
-					_leftScroll = Vector2.zero;
-				}
-				Event.current.Use();
-			}
+	    GUILayout.BeginVertical(new GUILayoutOption[] { GUILayout.Width(NavWidth), GUILayout.ExpandHeight(true) });
 
-			if (i < tabCount - 1) GUILayout.Space(space);
-		}
+	    Rect capRect = GUILayoutUtility.GetRect(NavWidth, 16f, GUILayout.Width(NavWidth), GUILayout.Height(16f));
+	    CosmicWidgets.SectionLabel(capRect, "// NAV");
+	    GUILayout.Space(SpacingSmall);
 
-		GUILayout.EndHorizontal();
+	    for (int i = 0; i < tabCount; i++)
+	    {
+	        Tab tabId = VisibleTabAt(i);
+	        Rect itemRect = GUILayoutUtility.GetRect(NavWidth, 46f, GUILayout.Width(NavWidth), GUILayout.Height(46f));
+	        bool isActive = _currentTab == tabId;
+	        CosmicWidgets.NavEntry entry = new CosmicWidgets.NavEntry(
+	            UILocalization.Get(TabKeys[(int)tabId]), TabCodes[(int)tabId]);
+	        if (CosmicWidgets.NavItem(itemRect, entry, isActive, null) && _currentTab != tabId)
+	        {
+	            _currentTab = tabId;
+	            _genericScroll = Vector2.zero;
+	            _leftScroll = Vector2.zero;
+	        }
+	        GUILayout.Space(5f);
+	    }
+
+	    GUILayout.EndVertical();
 	}
 	private void DrawActiveTabContent()
 	{
