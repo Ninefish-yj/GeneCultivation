@@ -17,6 +17,12 @@ namespace Code.UI
         private static bool _patched = false;
         private static int _lastFrameCount = -1;
 
+        // 运行时自检（DIAG 开关下落盘 boot_trace，用于定位"窗口上事件漏到地图"是补丁未挂上还是判定恒 false）
+        public static int DiagnosticsPatchOk;
+        public static int DiagnosticsPatchTotal;
+        public static string DiagnosticsSnapshot = "n/a";
+        private static float _lastDiagTraceTime;
+
         // 
         //  公共 API
         // 
@@ -66,18 +72,29 @@ namespace Code.UI
                 _windowRects.Clear();
             }
 
-            if (_windowRects.Count == 0) return false;
-
             Vector3 mousePos = Input.mousePosition;
             float guiY = Screen.height - mousePos.y;
             Vector2 guiMouse = new Vector2(mousePos.x, guiY);
 
-            for (int i = 0; i < _windowRects.Count; i++)
+            bool hit = false;
+            if (_windowRects.Count > 0)
             {
-                if (_windowRects[i].Contains(guiMouse))
-                    return true;
+                for (int i = 0; i < _windowRects.Count; i++)
+                {
+                    if (_windowRects[i].Contains(guiMouse)) { hit = true; break; }
+                }
             }
-            return false;
+
+            // 诊断快照：矩形数量 / 原始鼠标 / 翻转后 GUI 坐标 / 屏幕尺寸 / 命中结果
+            string firstRect = _windowRects.Count > 0 ? _windowRects[0].ToString("F0") : "-";
+            DiagnosticsSnapshot = $"rects={_windowRects.Count} raw=({mousePos.x:F0},{mousePos.y:F0}) gui=({guiMouse.x:F0},{guiMouse.y:F0}) screen=({Screen.width},{Screen.height}) hit={hit} firstRect={firstRect}";
+            if (Time.realtimeSinceStartup - _lastDiagTraceTime > 1f)
+            {
+                _lastDiagTraceTime = Time.realtimeSinceStartup;
+                BootTrace.Write("[InputBlocker] " + DiagnosticsSnapshot);
+            }
+
+            return hit;
         }
 
         /// <summary>
@@ -90,50 +107,54 @@ namespace Code.UI
             try
             {
                 var harmony = new Harmony("GeneCultivation.InputBlocker");
+                DiagnosticsPatchTotal = 7;
+                DiagnosticsPatchOk = 0;
 
                 // 拦截点击选中（PlayerControl.checkClickTouchInspectSelect）
-                PatchExplicit(harmony,
+                if (PatchExplicit(harmony,
                     typeof(PlayerControl), "checkClickTouchInspectSelect",
-                    nameof(checkClickTouchInspectSelect_Prefix), isPostfix: false);
+                    nameof(checkClickTouchInspectSelect_Prefix), isPostfix: false)) DiagnosticsPatchOk++;
 
                 // 拦截相机缩放（MoveCamera）
-                PatchExplicit(harmony,
+                if (PatchExplicit(harmony,
                     typeof(MoveCamera), "zoomIn",
-                    nameof(MoveCamera_zoomIn_Prefix), isPostfix: false);
-                PatchExplicit(harmony,
+                    nameof(MoveCamera_zoomIn_Prefix), isPostfix: false)) DiagnosticsPatchOk++;
+                if (PatchExplicit(harmony,
                     typeof(MoveCamera), "zoomOut",
-                    nameof(MoveCamera_zoomOut_Prefix), isPostfix: false);
-                PatchExplicit(harmony,
+                    nameof(MoveCamera_zoomOut_Prefix), isPostfix: false)) DiagnosticsPatchOk++;
+                if (PatchExplicit(harmony,
                     typeof(MoveCamera), "zoomInWheel",
-                    nameof(MoveCamera_zoomInWheel_Prefix), isPostfix: false);
-                PatchExplicit(harmony,
+                    nameof(MoveCamera_zoomInWheel_Prefix), isPostfix: false)) DiagnosticsPatchOk++;
+                if (PatchExplicit(harmony,
                     typeof(MoveCamera), "zoomOutWheel",
-                    nameof(MoveCamera_zoomOutWheel_Prefix), isPostfix: false);
+                    nameof(MoveCamera_zoomOutWheel_Prefix), isPostfix: false)) DiagnosticsPatchOk++;
 
                 // 拦截地图拖动镜头（窗口内按住拖动不再平移地图）
-                PatchExplicit(harmony,
+                if (PatchExplicit(harmony,
                     typeof(MoveCamera), "updateMouseCameraDrag",
-                    nameof(MoveCamera_updateMouseCameraDrag_Prefix), isPostfix: false);
+                    nameof(MoveCamera_updateMouseCameraDrag_Prefix), isPostfix: false)) DiagnosticsPatchOk++;
 
                 // 拦截右键检视（窗口内右键不再打开单位/建筑检视）
-                PatchExplicit(harmony,
+                if (PatchExplicit(harmony,
                     typeof(PlayerControl), "canInspectWithRightClick",
-                    nameof(PlayerControl_canInspectWithRightClick_Prefix), isPostfix: false);
+                    nameof(PlayerControl_canInspectWithRightClick_Prefix), isPostfix: false)) DiagnosticsPatchOk++;
 
                 _patched = true;
+                BootTrace.Write($"[InputBlocker] 挂载自检 ok={DiagnosticsPatchOk}/{DiagnosticsPatchTotal}");
                 DSDebug.Verbose("[GeneCultivation] InputBlocker 已激活（click拦截 + MoveCamera滚轮缩放拦截）");
             }
             catch (System.Exception e)
             {
+                BootTrace.Write($"[InputBlocker] Patch 异常: {e.Message}");
                 DSDebug.Warning($"[GeneCultivation] InputBlocker Patch失败: {e.Message}");
             }
         }
 
         /// <summary>
         /// 显式注册 Harmony 补丁：手动指定原始方法（类型+方法名）与补丁方法。
-        /// 单个失败不影响其他（隔离注册）。
+        /// 单个失败不影响其他（隔离注册）。返回是否真实挂上前缀。
         /// </summary>
-        private static void PatchExplicit(Harmony harmony, System.Type targetType, string originalMethodName,
+        private static bool PatchExplicit(Harmony harmony, System.Type targetType, string originalMethodName,
             string patchMethodName, bool isPostfix)
         {
             try
@@ -142,23 +163,38 @@ namespace Code.UI
                 if (original == null)
                 {
                     DSDebug.Warning($"[GeneCultivation] InputBlocker: 找不到原始方法 {targetType.Name}.{originalMethodName}");
-                    return;
+                    BootTrace.Write($"[InputBlocker] 缺原始方法 {targetType.Name}.{originalMethodName}");
+                    return false;
                 }
                 var patchMethod = typeof(InputBlocker).GetMethod(patchMethodName,
                     System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
                 if (patchMethod == null)
                 {
                     DSDebug.Warning($"[GeneCultivation] InputBlocker: 找不到补丁方法 {patchMethodName}");
-                    return;
+                    BootTrace.Write($"[InputBlocker] 缺补丁方法 {patchMethodName}");
+                    return false;
                 }
                 if (isPostfix)
                     harmony.Patch(original, postfix: new HarmonyMethod(patchMethod));
                 else
                     harmony.Patch(original, prefix: new HarmonyMethod(patchMethod));
+
+                // 自检：确认前缀真的织入（GetPatchInfo 读不到说明被 HarmonyX 静默拒绝）
+                var pi = Harmony.GetPatchInfo(original);
+                int prefixCount = pi != null && pi.Prefixes != null ? pi.Prefixes.Count : 0;
+                if (prefixCount == 0)
+                {
+                    DSDebug.Warning($"[GeneCultivation] InputBlocker: {targetType.Name}.{originalMethodName} 前缀未生效");
+                    BootTrace.Write($"[InputBlocker] 前缀未生效 {targetType.Name}.{originalMethodName}");
+                    return false;
+                }
+                return true;
             }
             catch (System.Exception ex)
             {
                 DSDebug.Warning($"[GeneCultivation] InputBlocker: {targetType.Name}.{originalMethodName} 注册失败 ({ex.GetType().Name}: {ex.Message})，跳过");
+                BootTrace.Write($"[InputBlocker] 注册异常 {targetType.Name}.{originalMethodName}: {ex.Message}");
+                return false;
             }
         }
 

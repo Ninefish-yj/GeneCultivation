@@ -13,18 +13,18 @@ namespace Code.UI
         /// <summary>窗口局部墨韵色板</summary>
         private static class Theme
         {
-            public static readonly Color InkBg     = new Color(0.055f, 0.055f, 0.060f, 0.96f);
+            public static readonly Color InkBg     = new Color(0.050f, 0.050f, 0.055f, 1.00f);
             public static readonly Color NavBg     = new Color(0.085f, 0.085f, 0.095f, 1.00f);
-            public static readonly Color PanelBg   = new Color(0.140f, 0.140f, 0.150f, 0.95f);
-            public static readonly Color PanelSoft = new Color(0.105f, 0.105f, 0.115f, 0.95f);
-            public static readonly Color Border    = new Color(0.320f, 0.320f, 0.340f, 0.85f);
-            public static readonly Color BorderDim = new Color(0.200f, 0.200f, 0.210f, 0.80f);
+            public static readonly Color PanelBg   = new Color(0.175f, 0.175f, 0.185f, 1.00f);
+            public static readonly Color PanelSoft = new Color(0.135f, 0.135f, 0.145f, 1.00f);
+            public static readonly Color Border    = new Color(0.420f, 0.420f, 0.440f, 0.90f);
+            public static readonly Color BorderDim = new Color(0.260f, 0.260f, 0.270f, 0.80f);
             public static readonly Color TitleText = new Color(0.930f, 0.910f, 0.860f, 1.00f);
-            public static readonly Color BodyText  = new Color(0.800f, 0.800f, 0.780f, 1.00f);
-            public static readonly Color DimText   = new Color(0.550f, 0.550f, 0.560f, 1.00f);
-            public static readonly Color FaintText = new Color(0.420f, 0.420f, 0.430f, 1.00f);
+            public static readonly Color BodyText  = new Color(0.820f, 0.820f, 0.800f, 1.00f);
+            public static readonly Color DimText   = new Color(0.600f, 0.600f, 0.610f, 1.00f);
+            public static readonly Color FaintText = new Color(0.500f, 0.500f, 0.510f, 1.00f);
             public static readonly Color AccentRed = new Color(0.820f, 0.240f, 0.220f, 1.00f);
-            public static readonly Color LineGray  = new Color(0.300f, 0.300f, 0.320f, 0.55f);
+            public static readonly Color LineGray  = new Color(0.420f, 0.420f, 0.440f, 0.80f);
         }
 
         private void InitStyles()

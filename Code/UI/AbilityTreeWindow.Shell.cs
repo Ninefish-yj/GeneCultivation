@@ -36,7 +36,13 @@ namespace Code.UI
             else
             {
                 string glyph = cur != null && cur.Name.Length > 0 ? cur.Name.Substring(0, 1) : "✦";
-                var glyphStyle = new GUIStyle(_titleStyle) { fontSize = 26, alignment = TextAnchor.MiddleCenter };
+                var glyphStyle = new GUIStyle(_titleStyle)
+                {
+                    fontSize = 26,
+                    alignment = TextAnchor.MiddleCenter,
+                    wordWrap = false
+                };
+                glyphStyle.normal.textColor = Theme.TitleText;
                 GUI.Label(er, glyph, glyphStyle);
             }
 
@@ -171,8 +177,7 @@ namespace Code.UI
         private void SetFullMap()
         {
             _pathMode = false;
-            _zoom = 0.45f;
-            _pan = new Vector2(0f, 520f);
+            _pendingFit = true;
         }
 
         private void FocusCurrent()
@@ -187,8 +192,8 @@ namespace Code.UI
 
         private void ResetView()
         {
-            _zoom = _pathMode ? 1f : 0.45f;
-            _pan = _pathMode ? Vector2.zero : new Vector2(0f, 520f);
+            if (_pathMode) { _zoom = 1f; _pan = Vector2.zero; }
+            else _pendingFit = true;
         }
 
         private void OnSeriesClicked(int pSi)
@@ -199,8 +204,7 @@ namespace Code.UI
             {
                 _pathMode = false;
                 _open[pSi] = true;
-                _zoom = 0.45f;
-                _pan = new Vector2(0f, 520f);
+                _pendingFit = true;
             }
             else
             {

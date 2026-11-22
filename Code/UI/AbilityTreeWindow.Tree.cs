@@ -23,10 +23,10 @@ namespace Code.UI
 
             if (_pathMode && cur != null)
             {
-                Add("root", Bi("超能体系", "Ability System"), new Vector2(0f, 80f), 190f, 0, false);
+                Add("root", Bi("超能体系", "Ability System"), new Vector2(0f, 80f), NODE_ROOT_D, 0, false);
                 int si = (int)cur.Series;
-                Add("series:" + si, SeriesName(si), new Vector2(0f, -70f), 180f, 1, false);
-                Add("entry:" + cur.Id, "#" + NumberOf(cur) + " " + DisplayName(cur), new Vector2(0f, -220f), 250f, 2, true);
+                Add("series:" + si, SeriesName(si), new Vector2(0f, -70f), NODE_CAT_D, 1, false);
+                Add("entry:" + cur.Id, "#" + NumberOf(cur) + " " + DisplayName(cur), new Vector2(0f, -220f), NODE_CAT_D, 2, true);
                 CodexSkillSet set = AbilityCodexSkills.Of(cur);
                 if (set != null)
                 {
@@ -34,7 +34,7 @@ namespace Code.UI
                     {
                         CodexSkillStage st = set.StageAt(k + 1);
                         Add("stage:" + cur.Id + ":" + (k + 1), (k + 1) + "段 " + st.Name,
-                            new Vector2((k - 1) * 230f, -380f), 200f, 3, (k + 1) == curStage);
+                            new Vector2((k - 1) * 230f, -380f), STAGE_D, 3, (k + 1) == curStage);
                     }
                 }
                 Edge(0, 1); Edge(1, 2);
@@ -42,13 +42,12 @@ namespace Code.UI
                 return;
             }
 
-            // 全图：根 + 4×3 十二系，展开的系在下方列条目
-            Add("root", Bi("超能体系", "Ability System"), new Vector2(0f, 220f), 190f, 0, false);
+            // 全图辐射：根居中，十二系沿圆环均分；展开的系条目叶两圈环绕其系圆外侧
+            Add("root", Bi("超能体系", "Ability System"), Vector2.zero, NODE_ROOT_D, 0, false);
             for (int i = 0; i < 12; i++)
             {
-                int col = i % 4, row = i / 4;
-                var sp = new Vector2(-1050f + col * 700f, -140f - row * ROW_GAP);
-                Add("series:" + i, SeriesName(i), sp, 190f, 1, false);
+                float ang = SeriesAngle(i);
+                Add("series:" + i, SeriesName(i), Radial(ang, RADIUS_CAT), NODE_CAT_D, 1, false);
                 Edge(0, 1 + i);
             }
             // 条目节点需在父节点索引确定后追加，避免边索引偏移
@@ -57,15 +56,33 @@ namespace Code.UI
                 if (!_open[i]) continue;
                 int seriesIndex = IndexOf("series:" + i);
                 IReadOnlyList<AbilityCodexEntry> list = AbilityCodexDb.BySeries((AbilitySeries)i);
+                float catAng = SeriesAngle(i);
+                int half = (list.Count + 1) / 2;
                 for (int k = 0; k < list.Count; k++)
                 {
                     AbilityCodexEntry e = list[k];
-                    var pos = new Vector2(-1050f + (i % 4) * 700f, -220f - (i / 4) * ROW_GAP - k * 30f);
+                    bool ringOuter = k >= half;
+                    int ringCount = ringOuter ? list.Count - half : half;
+                    int ringIdx = ringOuter ? k - half : k;
+                    float t = ringCount <= 1 ? 0.5f : ringIdx / (float)(ringCount - 1);
+                    float off = Mathf.Lerp(-LEAF_FAN, LEAF_FAN, t);
+                    float orbit = ringOuter ? LEAF_ORBIT2 : LEAF_ORBIT1;
+                    Vector2 pos = Radial(catAng + off, RADIUS_CAT + orbit);
                     bool gold = cur != null && cur.Id == e.Id;
-                    Add("entry:" + e.Id, "#" + NumberOf(e) + " " + DisplayName(e), pos, 240f, 2, gold);
+                    Add("entry:" + e.Id, "#" + NumberOf(e) + " " + DisplayName(e), pos, LEAF_D, 2, gold);
                     Edge(seriesIndex, _nodes.Count - 1);
                 }
             }
+        }
+
+        /// <summary>第 i 系在圆环上的起始角（度，-90=正上方，顺时针）。</summary>
+        private static float SeriesAngle(int i) => -90f + i * (360f / 12f);
+
+        /// <summary>极坐标 → 世界中心坐标（angleDeg 度，radius 世界单位）。</summary>
+        private static Vector2 Radial(float angleDeg, float radius)
+        {
+            float rad = angleDeg * Mathf.Deg2Rad;
+            return new Vector2(Mathf.Cos(rad) * radius, Mathf.Sin(rad) * radius);
         }
 
         private void Add(string pId, string pText, Vector2 pPos, float pW, int pKind, bool pGold)
@@ -95,13 +112,15 @@ namespace Code.UI
             for (int i = _nodes.Count - 1; i >= 0; i--)
             {
                 Node n = _nodes[i];
-                if (!NodeRect(n).Contains(pMouse)) continue;
+                Vector2 c = ToScreen(n.Pos);
+                float rr = n.W * 0.5f * _zoom;
+                if ((pMouse - c).sqrMagnitude > rr * rr) continue;
                 if (n.Id == "root") return;
                 if (n.Id.StartsWith("series:"))
                 {
                     int si = int.Parse(n.Id.Substring(7));
                     _selectedSeries = si;
-                    if (_pathMode) { _pathMode = false; _zoom = 0.45f; _pan = new Vector2(0f, 520f); }
+                    if (_pathMode) { _pathMode = false; _pendingFit = true; }
                     else _open[si] = !_open[si];
                     _selected = n.Id;
                     return;
@@ -126,8 +145,16 @@ namespace Code.UI
                 Color line = hot
                     ? new Color(Theme.AccentRed.r, Theme.AccentRed.g, Theme.AccentRed.b, 0.6f)
                     : Theme.LineGray;
-                DrawLine(new Vector2(a.Pos.x, a.Pos.y - NODE_H * 0.5f), new Vector2(b.Pos.x, b.Pos.y + NODE_H * 0.5f),
-                    line, Mathf.Max(1f, 1.2f * _zoom));
+                // 圆形节点：端点沿中心连线方向缩进各自半径，连线贴合圆边
+                Vector2 fromC = ToScreen(a.Pos);
+                Vector2 toC = ToScreen(b.Pos);
+                Vector2 dir = toC - fromC;
+                float len = dir.magnitude;
+                if (len < 0.001f) continue;
+                dir /= len;
+                Vector2 from = fromC + dir * (a.W * 0.5f * _zoom);
+                Vector2 to = toC - dir * (b.W * 0.5f * _zoom);
+                DrawLine(from, to, line, Mathf.Max(1f, 1.2f * _zoom));
             }
         }
 
@@ -143,23 +170,50 @@ namespace Code.UI
 
                 Color fill = n.Kind switch
                 {
-                    0 => Theme.PanelSoft,
+                    0 => Theme.PanelBg,
                     1 => Theme.PanelBg,
                     2 => Theme.PanelSoft,
                     _ => Theme.PanelSoft
                 };
-                Color border = hot ? Theme.AccentRed : Theme.Border;
+                Color border = hot ? Theme.AccentRed : (n.Kind == 0 ? Theme.TitleText : Theme.Border);
 
-                DrawRect(new Rect(r.x - 1f, r.y - 1f, r.width + 2f, r.height + 2f), border);
-                DrawRect(r, fill);
-                if (n.Gold) DrawRect(new Rect(r.x, r.yMax - 2f, r.width, 2f), Theme.AccentRed);
+                float d = r.width;
+                // 外圈描边圆 → 内圆深底（形成墨韵彩环）
+                GUI.color = border;
+                GUI.DrawTexture(r, _circleTex);
+                float inner = d * 0.82f;
+                Rect ir = new Rect(r.x + (d - inner) * 0.5f, r.y + (d - inner) * 0.5f, inner, inner);
+                GUI.color = fill;
+                GUI.DrawTexture(ir, _circleTex);
+                GUI.color = Color.white;
 
-                if (n.Kind != 2 || _zoom >= 0.55f)
+                // 当前单位：右上角红色小圆点
+                if (n.Gold)
                 {
+                    float dot = Mathf.Max(5f, 8f * _zoom);
+                    GUI.color = Theme.AccentRed;
+                    GUI.DrawTexture(new Rect(r.xMax - dot - 1f, r.y - dot * 0.6f, dot, dot), _circleTex);
+                    GUI.color = Color.white;
+                }
+
+                // 条目叶偏小，缩放不足时不显名；字号按层级分级；叶上只显编号，全名看详情卡
+                bool showName = n.Kind != 2 || _zoom >= 0.45f;
+                if (showName)
+                {
+                    string label = n.Text;
+                    if (n.Kind == 2)
+                    {
+                        int sp = n.Text.IndexOf(' ');
+                        if (sp > 0) label = n.Text.Substring(0, sp);
+                    }
+                    float labelH = 18f;
+                    Rect lr = new Rect(r.x, r.center.y - labelH * 0.5f, r.width, labelH);
+                    int fs = n.Kind switch { 0 => 16, 1 => 13, 3 => 11, _ => 10 };
+                    if (_nodeStyle.fontSize != fs) _nodeStyle.fontSize = fs;
                     Color text = hot ? Theme.TitleText : (n.Kind == 3 ? Theme.FaintText : Theme.BodyText);
                     Color old = GUI.color;
                     GUI.color = text;
-                    GUI.Label(r, n.Text, _nodeStyle);
+                    GUI.Label(lr, label, _nodeStyle);
                     GUI.color = old;
                 }
             }
