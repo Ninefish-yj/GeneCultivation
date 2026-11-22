@@ -22,8 +22,13 @@ namespace Code.Combat.Fx
     /// <summary>外部序列帧门面：业务侧通过 <see cref="TryGet"/> 取帧书，不直接接触文件系统。</summary>
     internal static class ExternalFxLibrary
     {
+        /// <summary>常驻帧书上限（v0.59.8）：单套 24~36 帧约 5~8 MB，最多 3 套 ≈ 22 MB。</summary>
+        private const int MaxBooks = 3;
+
         private static readonly Dictionary<string, ExternalFxBook> _books = new Dictionary<string, ExternalFxBook>();
         private static readonly HashSet<string> _misses = new HashSet<string>();
+        /// <summary>LRU 顺序：头部最新。</summary>
+        private static readonly List<string> _lru = new List<string>();
 
         /// <summary>取外部帧书；无素材或帧不足时返回 false（调用方回退程序化）。</summary>
         internal static bool TryGet(string pId, out ExternalFxBook pBook)
@@ -32,18 +37,72 @@ namespace Code.Combat.Fx
             if (string.IsNullOrEmpty(pId)) return false;
 
             ExternalFxBook cached;
-            if (_books.TryGetValue(pId, out cached)) { pBook = cached; return cached.Ready; }
+            if (_books.TryGetValue(pId, out cached))
+            {
+                Touch(pId);
+                pBook = cached;
+                return cached.Ready;
+            }
             if (_misses.Contains(pId)) return false;
 
             pBook = Load(pId);
             if (pBook.Ready)
             {
                 _books[pId] = pBook;
+                _lru.Insert(0, pId);
+                Trim();
                 return true;
             }
 
             _misses.Add(pId);
             return false;
+        }
+
+        private static void Touch(string pId)
+        {
+            int i = _lru.IndexOf(pId);
+            if (i > 0)
+            {
+                _lru.RemoveAt(i);
+                _lru.Insert(0, pId);
+            }
+        }
+
+        /// <summary>超出上限时从尾部卸载；正在播放的帧书跳过（等它播完下一轮再收）。</summary>
+        private static void Trim()
+        {
+            for (int i = _lru.Count - 1; i >= MaxBooks; i--)
+            {
+                string id = _lru[i];
+                ExternalFxBook book;
+                if (!_books.TryGetValue(id, out book)) { _lru.RemoveAt(i); continue; }
+                if (CombatFxCore.FramesInUse(book.Frames)) continue;
+                Unload(book);
+                _books.Remove(id);
+                _lru.RemoveAt(i);
+            }
+        }
+
+        /// <summary>卸载帧书：销毁 Sprite 及其运行时贴图。</summary>
+        private static void Unload(ExternalFxBook pBook)
+        {
+            if (pBook.Frames == null) return;
+            for (int i = 0; i < pBook.Frames.Length; i++)
+            {
+                Sprite sp = pBook.Frames[i];
+                if (sp == null) continue;
+                Texture2D tex = sp.texture;
+                UnityEngine.Object.Destroy(sp);
+                if (tex != null) UnityEngine.Object.Destroy(tex);
+            }
+        }
+
+        /// <summary>清空全部缓存（世界切换时调用，配合 <see cref="CombatFxCore.Clear"/>）。</summary>
+        internal static void Clear()
+        {
+            foreach (ExternalFxBook book in _books.Values) Unload(book);
+            _books.Clear();
+            _lru.Clear();
         }
 
         /// <summary>诊断串（日志/图鉴用）：根目录是否命中、帧数或 miss。</summary>
@@ -68,6 +127,7 @@ namespace Code.Combat.Fx
         internal static void RefreshIds()
         {
             _cachedIds = null;
+            _misses.Clear();   // v0.59.8：允许新入库素材重试
         }
 
         private static List<string> ScanIds()

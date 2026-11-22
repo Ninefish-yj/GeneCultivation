@@ -62,12 +62,14 @@ namespace Code.Combat.Fx
             // 单次：帧长 = 帧数 / 帧率；循环：寿命交给跟随单位，不设到期。
             float life = looped ? float.PositiveInfinity : book.FrameCount / Mathf.Max(0.01f, book.Fps);
 
-            CombatFxParticle p = CombatFxCore.Spawn(book.Frames, pPos, px, life, layer, order);
+            CombatFxParticle p = CombatFxCore.Spawn(book.Frames, pPos, px, life, layer, order, ignoreBudget: true);
             if (p == null) return null;
 
             // TakeCore 复位为 15fps/不循环，这里按帧书契约覆写。
             p.Fps = book.Fps;
             p.Loop = looped;
+            // v0.59.8：单次演出按真实时间推进——大招击停时序列帧不停住；常驻循环仍随模拟时间走。
+            p.ForceRealtime = !looped;
             p.FollowActor = follow;
             p.FollowOffset = Vector2.zero;
 

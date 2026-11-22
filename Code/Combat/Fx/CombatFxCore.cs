@@ -64,6 +64,8 @@ namespace Code.Combat.Fx
         public bool Snap;
         /// <summary>电影冻结世界时仍继续运动（暗幕上演出）。</summary>
         public bool Cine;
+        /// <summary>v0.59.8：击停/冻结时仍按真实时间推进（外部序列帧演出用；暂停世界时照常停）。</summary>
+        public bool ForceRealtime;
         /// <summary>绑定单位（非空时每帧跟随单位位置，护盾/光环/神形类环绕演出用）。</summary>
         public Actor FollowActor;
         public Vector2 FollowOffset;
@@ -287,9 +289,9 @@ namespace Code.Combat.Fx
         // ----------------------------------------------------------- 生成 --
 
         /// <summary>新建特效精灵；预算耗尽返回 null（调用方直接跳过）。</summary>
-        public static CombatFxParticle Spawn(Sprite[] frames, Vector2 pos, float px, float life, FxLayer layer, int order = 0)
+        public static CombatFxParticle Spawn(Sprite[] frames, Vector2 pos, float px, float life, FxLayer layer, int order = 0, bool ignoreBudget = false)
         {
-            return frames == null || frames.Length == 0 ? null : Take(frames, pos, px, life, layer, order);
+            return frames == null || frames.Length == 0 ? null : Take(frames, pos, px, life, layer, order, ignoreBudget);
         }
 
         public static CombatFxParticle Spawn(Sprite sprite, Vector2 pos, float px, float life, FxLayer layer, int order = 0)
@@ -297,15 +299,15 @@ namespace Code.Combat.Fx
             return sprite == null ? null : Take(sprite, pos, px, life, layer, order);
         }
 
-        private static CombatFxParticle Take(Sprite[] frames, Vector2 pos, float px, float life, FxLayer layer, int order)
-            => TakeCore(frames, null, pos, px, life, layer, order);
+        private static CombatFxParticle Take(Sprite[] frames, Vector2 pos, float px, float life, FxLayer layer, int order, bool ignoreBudget)
+            => TakeCore(frames, null, pos, px, life, layer, order, ignoreBudget);
 
         private static CombatFxParticle Take(Sprite sprite, Vector2 pos, float px, float life, FxLayer layer, int order)
-            => TakeCore(null, sprite, pos, px, life, layer, order);
+            => TakeCore(null, sprite, pos, px, life, layer, order, false);
 
         /// <summary>v0.48.4：两个 Spawn 重载合并为唯一实现——池化、默认参数复位、层级排序、材质、宽高比。</summary>
         private static CombatFxParticle TakeCore(Sprite[] frames, Sprite sprite,
-            Vector2 pos, float px, float life, FxLayer layer, int order)
+            Vector2 pos, float px, float life, FxLayer layer, int order, bool ignoreBudget)
         {
             EnsureInit();
             if (_live.Count >= EffectiveMaxLive) return null;
@@ -347,8 +349,9 @@ namespace Code.Combat.Fx
             if (layer == FxLayer.Cine && Code.Compat.WorldfallCompat.SkipScreenFx) layer = FxLayer.Over;
             // v0.29.5：亮度预算——同屏粒子过多时按概率丢弃新增（降低光污染，不牺牲关键演出）
             // v0.47.0 修复池泄漏：拒绝时把已 Pop 的粒子还池，避免 _free 被抽干后无限 new。
-            if (_live.Count > BrightnessBudget && UnityEngine.Random.value > 0.45f) { _free.Push(p); return null; }
+            if (!ignoreBudget && _live.Count > BrightnessBudget && UnityEngine.Random.value > 0.45f) { _free.Push(p); return null; }
             p.Cine = layer == FxLayer.Cine;
+            p.ForceRealtime = false;
             p.MaxTiles = layer == FxLayer.Ground ? 12f : (layer == FxLayer.Cine ? 80f : (layer == FxLayer.Behind ? 16f : 20f));
             p.Px = px;
             p.Alive = true;
@@ -412,7 +415,7 @@ namespace Code.Combat.Fx
             for (int i = _live.Count - 1; i >= 0; i--)
             {
                 CombatFxParticle p = _live[i];
-                float step = p.Cine ? cineDt : dt;
+                float step = (p.Cine || p.ForceRealtime) ? cineDt : dt;
                 if (p.Delay > 0f)
                 {
                     p.Delay -= step;
@@ -556,6 +559,17 @@ namespace Code.Combat.Fx
             return false;
         }
 
+        /// <summary>v0.59.8：该帧书是否仍被存活粒子引用（外部帧书卸载前的保护检查）。</summary>
+        internal static bool FramesInUse(Sprite[] pFrames)
+        {
+            if (pFrames == null) return false;
+            for (int i = 0; i < _live.Count; i++)
+            {
+                if (_live[i] != null && ReferenceEquals(_live[i].Frames, pFrames)) return true;
+            }
+            return false;
+        }
+
         /// <summary>世界销毁/存档切换时清空全部演出。</summary>
         public static void Clear()
         {
@@ -571,6 +585,8 @@ namespace Code.Combat.Fx
                 if (p != null && p.Go != null) UnityEngine.Object.Destroy(p.Go);
             }
             _live.Clear();
+            // v0.59.8：世界切换时一并卸掉外部帧书贴图，避免换档后旧素材常驻显存
+            ExternalFxLibrary.Clear();
         }
     }
 }
