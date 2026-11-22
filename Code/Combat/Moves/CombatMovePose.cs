@@ -36,11 +36,28 @@ namespace Code.Combat.Moves
         public int Curve;
         /// <summary>是否有下砸回弹（下砸动作的落地顿挫）。</summary>
         public bool SlamBounce;
+        /// <summary>
+        /// v0.59.21：分段时间轨（x = 归一化时间 0..1，y = 位移幅度倍率）。
+        /// 为空时退回旧的单段行为（起手瞬间到峰值、再缓回原点）——那等于原地瞬移一次，
+        /// 位移到 1 格以上时肉眼可见"闪一下"。给上轨道后本体是"冲出去 → 过冲 → 收回来"。
+        /// </summary>
+        public Vector2[] Track;
     }
 
     public static class CombatMovePose
     {
         internal static readonly Dictionary<Actor, PoseState> _poses = new Dictionary<Actor, PoseState>();
+
+        // ------------------------------------------------------ 姿态轨 --
+        // 复用数组，动作触发时零分配。语义：t=0 起始位，t=1 必须回 0（否则姿态结束时单位会瞬移回原点）。
+        private static readonly Vector2[] TrackDash = { new Vector2(0f, 0f), new Vector2(0.30f, 1.10f), new Vector2(0.55f, 1f), new Vector2(1f, 0f) };
+        private static readonly Vector2[] TrackSwing = { new Vector2(0f, 0f), new Vector2(0.32f, 1f), new Vector2(0.52f, 0.84f), new Vector2(1f, 0f) };
+        private static readonly Vector2[] TrackSlam = { new Vector2(0f, 0f), new Vector2(0.34f, 1f), new Vector2(0.55f, 1f), new Vector2(1f, 0f) };
+        private static readonly Vector2[] TrackLift = { new Vector2(0f, 0f), new Vector2(0.42f, 1f), new Vector2(0.76f, 1f), new Vector2(1f, 0f) };
+        private static readonly Vector2[] TrackRecoil = { new Vector2(0f, 0f), new Vector2(0.24f, 1f), new Vector2(0.48f, 0.70f), new Vector2(1f, 0f) };
+        private static readonly Vector2[] TrackNudge = { new Vector2(0f, 0f), new Vector2(0.30f, 1f), new Vector2(1f, 0f) };
+        private static readonly Vector2[] TrackThrow = { new Vector2(0f, 0f), new Vector2(0.32f, 1f), new Vector2(0.62f, 0.74f), new Vector2(1f, 0f) };
+        private static readonly Vector2[] TrackPull = { new Vector2(0f, 0f), new Vector2(0.36f, 1.05f), new Vector2(0.60f, 0.94f), new Vector2(1f, 0f) };
 
         // ------------------------------------------------------ 对外动作 --
 
@@ -57,7 +74,8 @@ namespace Code.Combat.Moves
                 PeakY = 0.12f,          // 起跳瞬间的腾身（视觉）
                 Timer = dur,
                 Dur = dur,
-                Curve = 1               // 先快后慢：冲刺感
+                Curve = 1,              // 先快后慢：冲刺感
+                Track = TrackDash       // v0.59.21：冲出带 10% 过冲再回位
             });
         }
 
@@ -74,7 +92,8 @@ namespace Code.Combat.Moves
                 PeakY = 0.08f,
                 Timer = dur,
                 Dur = dur,
-                Curve = 2               // 先慢后快：蓄力挥出
+                Curve = 2,              // 先慢后快：蓄力挥出
+                Track = TrackSwing
             });
         }
 
@@ -92,7 +111,8 @@ namespace Code.Combat.Moves
                 Timer = dur,
                 Dur = dur,
                 Curve = 1,
-                SlamBounce = true       // 触底回弹顿挫
+                SlamBounce = true,      // 触底回弹顿挫
+                Track = TrackSlam
             });
         }
 
@@ -108,7 +128,8 @@ namespace Code.Combat.Moves
                 PeakY = height,
                 Timer = dur,
                 Dur = dur,
-                Curve = 2               // 先慢后快：缓缓升空
+                Curve = 2,              // 先慢后快：缓缓升空
+                Track = TrackLift       // 升 → 悬浮 → 落
             });
         }
 
@@ -125,7 +146,8 @@ namespace Code.Combat.Moves
                 PeakY = 0.05f,
                 Timer = dur,
                 Dur = dur,
-                Curve = 1
+                Curve = 1,
+                Track = TrackRecoil
             });
         }
 
@@ -142,7 +164,8 @@ namespace Code.Combat.Moves
                 PeakY = 0.04f,
                 Timer = dur,
                 Dur = dur,
-                Curve = 1
+                Curve = 1,
+                Track = TrackNudge
             });
         }
 
@@ -160,7 +183,8 @@ namespace Code.Combat.Moves
                 PeakY = 0.18f,          // 被拽起一点（脱离地面感）
                 Timer = dur,
                 Dur = dur,
-                Curve = 1
+                Curve = 1,
+                Track = TrackPull
             });
         }
 
@@ -177,7 +201,8 @@ namespace Code.Combat.Moves
                 PeakY = 0.55f,          // 抛高（抛物线感的峰值）
                 Timer = dur,
                 Dur = dur,
-                Curve = 0
+                Curve = 0,
+                Track = TrackThrow      // 抛起 → 顶点 → 坠落（原来是从顶点开始线性掉）
             });
         }
 
@@ -227,14 +252,18 @@ namespace Code.Combat.Moves
                     continue;
                 }
                 s.Timer -= dt;
-                float t = s.Dur > 0f ? Mathf.Clamp01(s.Timer / s.Dur) : 0f;
-                float k = CurveEase(t, s.Curve);
+                // v0.59.21：按"已过时间"采样（旧版用剩余时间，等于起手瞬间就在峰值）
+                float elapsed = s.Dur > 0f ? Mathf.Clamp01(1f - s.Timer / s.Dur) : 1f;
+                float k = s.Track != null && s.Track.Length > 1
+                    ? SampleTrack(s.Track, elapsed)
+                    : CurveEase(1f - elapsed, s.Curve);
                 float x = s.OriginX + s.PeakX * k;
                 float y = s.OriginY + s.PeakY * k;
-                if (s.SlamBounce && t < 0.12f)
+                float remain = 1f - elapsed;
+                if (s.SlamBounce && remain < 0.12f)
                 {
                     // 落地回弹顿挫：触底瞬间反向小弹
-                    float bounce = (0.12f - t) / 0.12f;
+                    float bounce = (0.12f - remain) / 0.12f;
                     y += 0.06f * bounce;
                     x -= s.PeakX * 0.18f * bounce;
                 }
@@ -246,6 +275,28 @@ namespace Code.Combat.Moves
                 }
             }
             foreach (var k in dead) _poses.Remove(k);
+        }
+
+        /// <summary>
+        /// 时间轨采样：x = 时间(0..1)、y = 幅度倍率。段内 smoothstep，避免折线在拐点"一顿"。
+        /// </summary>
+        internal static float SampleTrack(Vector2[] keys, float t)
+        {
+            if (keys == null || keys.Length == 0) return 1f;
+            if (keys.Length == 1) return keys[0].y;
+            t = Mathf.Clamp01(t);
+            if (t <= keys[0].x) return keys[0].y;
+            for (int i = 1; i < keys.Length; i++)
+            {
+                if (t <= keys[i].x)
+                {
+                    float span = keys[i].x - keys[i - 1].x;
+                    float f = span > 0.0001f ? (t - keys[i - 1].x) / span : 1f;
+                    f = f * f * (3f - 2f * f);
+                    return Mathf.Lerp(keys[i - 1].y, keys[i].y, f);
+                }
+            }
+            return keys[keys.Length - 1].y;
         }
 
         /// <summary>姿态动画曲线。</summary>

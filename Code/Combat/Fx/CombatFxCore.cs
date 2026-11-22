@@ -452,7 +452,15 @@ namespace Code.Combat.Fx
                 if (p.Delay > 0f)
                 {
                     p.Delay -= step;
-                    if (p.Delay > 0f) continue;
+                    if (p.Delay > 0f)
+                    {
+                        // v0.59.21：延迟期间必须隐藏。
+                        // 旧实现只在计时上跳过（continue），SpriteRenderer 仍是 SetActive(true)，
+                        // 于是"错峰"的粒子其实同帧全画出来了——环层错峰/火星错峰/扫掠全部形同虚设。
+                        if (p.Go != null && p.Go.activeSelf) p.Go.SetActive(false);
+                        continue;
+                    }
+                    if (p.Go != null && !p.Go.activeSelf) p.Go.SetActive(true);
                 }
                 p.Age += step;
                 if (p.Life <= 0f || p.Age >= p.Life)

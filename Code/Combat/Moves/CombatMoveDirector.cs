@@ -259,8 +259,11 @@ namespace Code.Combat.Moves
                     {
                         // v0.27.26 演出链·突进：位移残影链 + 冲刺速度线（贴脸掠过的"残影+速度感"）
                         // v0.57.0：终极技残影加密，突进更像"拉出一条影子"
+                        // v0.59.21：残影改为按姿态推进分帧留影——影子落在躯干真实路径上。
+                        //   旧版把 2~6 个影子沿直线一次性摆完，而本体那一刻还在原点（姿态是瞬间置顶的），
+                        //   看起来是"目标前面凭空多出几个自己"，不是拖影。
                         int ghostCount = move.Weight == MoveWeight.Ultimate ? 6 : (tier >= 6 ? 4 : 2);
-                        CombatFxDirector.AfterimageTrail(by, pos, targetPos, ghostCount, 0.55f, fxColor);
+                        GhostTrail(by, ghostCount, dur1 * 0.92f, 0.52f, fxColor);
                         // v0.28.25：动画式 smear 拖影（沿运动方向倾斜的本体残影）
                         try { CombatFxDirector.Smear(by, pos, targetPos, fxColor); } catch (Exception) { }
                         CombatFxDirector.SpeedLines(targetPos - dir * 0.4f, dir, tier >= 6 ? 8 : 4, 0.35f, fxColor);
@@ -287,6 +290,13 @@ namespace Code.Combat.Moves
                         CombatFxDirector.SpeedLines((pos + targetPos) * 0.5f, dir, tier >= 6 ? 8 : 4, 0.3f, fxColor);
                         CombatFxDirector.SlashArc(by, targetPos);
                         RhythmExtra(move, () => CombatFxDirector.SlashArc(by, targetPos), pos, targetPos, by, tier);
+                        // v0.59.21：重斩/终极斩跟两道半透明躯干拖影（挥击幅度 0.45~0.6 格，肉眼能看出位移了）
+                        if (move.Weight != MoveWeight.Light)
+                            GhostTrail(by, move.Weight == MoveWeight.Ultimate ? 3 : 2, 0.26f, 0.34f, fxColor);
+                        // v0.59.21 幻影连斩：终极斩在命中点前后各补一刀"分身"（残影 + 弧光错峰出现），
+                        //   把单次挥砍拉成"影随身动、连斩三刀"的分镜。
+                        if (move.Weight == MoveWeight.Ultimate && visible)
+                            PhantomSlashes(by, targetPos, dir, fxColor, tier);
                     }
                     break;
                 case MoveKind.Strike:
@@ -454,6 +464,62 @@ namespace Code.Combat.Moves
 
         /// <summary>v0.21.41 打击节奏：多段重放主特效（Double/Triple 追打、Pulse 扩散、
         /// Cascade 自施法者向目标级联推进）。延迟经 CombatFxDirector.Schedule 驱动。</summary>
+        /// <summary>
+        /// v0.59.21：跟随式残影——按姿态推进分帧，在本体真实路径上留影。
+        /// 依赖 FxAnchors.Of 读的是 current_position + move_jump_offset，即"这一帧画在哪"。
+        /// </summary>
+        private static void GhostTrail(Actor by, int count, float span, float alpha, Color tint)
+        {
+            if (by == null || count <= 0 || span <= 0f) return;
+            try
+            {
+                for (int i = 1; i <= count; i++)
+                {
+                    float delay = span * (i / (float)(count + 1));
+                    CombatFxDirector.Schedule(delay, () =>
+                    {
+                        try
+                        {
+                            CombatFxDirector.Afterimage(by, Code.Combat.Fx.FxAnchors.Of(by, by.current_position),
+                                alpha, 0.30f, tint);
+                        }
+                        catch (System.Exception e) { Code.Core.DSDebug.Verbose("[MoveDirector] ghost: " + e.Message); }
+                    });
+                }
+            }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[MoveDirector] GhostTrail: " + e.Message); }
+        }
+
+        /// <summary>
+        /// v0.59.21 幻影连斩：在命中点前后各留一个"分身"位置，错峰补弧光 + 躯干残影。
+        /// 纯表现（不追加伤害），用来把终极斩的单帧爆发拉成三连分镜。
+        /// </summary>
+        private static void PhantomSlashes(Actor by, Vector2 targetPos, Vector2 dir, Color tint, int tier)
+        {
+            try
+            {
+                const int n = 2;
+                for (int i = 0; i < n; i++)
+                {
+                    float delay = 0.085f * (i + 1);
+                    Vector2 side = dir * ((i == 0 ? 1f : -1f) * (0.30f + 0.16f * i));
+                    Vector2 at = targetPos + side;
+                    CombatFxDirector.Schedule(delay, () =>
+                    {
+                        try
+                        {
+                            if (!CombatFxDirector.CanFull(at)) return;
+                            CombatFxDirector.Afterimage(by, at, 0.34f, 0.26f, tint);
+                            CombatFxDirector.SlashArc(by, at);
+                            CombatFxDirector.Shockwave(at, 2.2f + tier * 0.35f);
+                        }
+                        catch (System.Exception e) { Code.Core.DSDebug.Verbose("[MoveDirector] phantom: " + e.Message); }
+                    });
+                }
+            }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[MoveDirector] PhantomSlashes: " + e.Message); }
+        }
+
         private static void RhythmExtra(CombatMove move, System.Action mainFx, Vector2 pos, Vector2 targetPos, Actor by, int tier)
         {
             if (move == null || mainFx == null) return;

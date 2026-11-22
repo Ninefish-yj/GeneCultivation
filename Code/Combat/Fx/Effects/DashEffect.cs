@@ -123,7 +123,8 @@ namespace Code.Combat.Fx
         }
 
         /// <summary>v0.57.0 武器弧光拖尾：沿挥击扇形铺 5~7 段加法弧，形成动漫式刀光轨迹。</summary>
-        public static void WeaponArc(Vector2 center, Vector2 dir, Color tint, float radius, float sweepDeg, int tier)
+        public static void WeaponArc(Vector2 center, Vector2 dir, Color tint, float radius, float sweepDeg, int tier,
+            float sweepTime = 0f)
         {
             try
             {
@@ -144,8 +145,19 @@ namespace Code.Combat.Fx
                     if (p == null) continue;
                     p.Rot = ang * Mathf.Rad2Deg + 90f;
                     p.Sized(radius * 0.45f, radius * (0.65f + 0.25f * t));
-                    p.Color(new Color(tint.r, tint.g, tint.b, 0.55f * (1f - t * 0.5f)),
-                            new Color(tint.r, tint.g, tint.b, 0f));
+                    // v0.59.21 扫掠模式：sweepTime>0 时按扇形顺序错峰点亮，
+                    //   前段先亮、后段跟上，读起来是"刀锋扫过"而不是"扇形同时闪一下"。
+                    if (sweepTime > 0f)
+                    {
+                        p.Delay = sweepTime * t;
+                        p.Color(new Color(tint.r, tint.g, tint.b, 0.30f + 0.40f * t),
+                                new Color(tint.r, tint.g, tint.b, 0f));
+                    }
+                    else
+                    {
+                        p.Color(new Color(tint.r, tint.g, tint.b, 0.55f * (1f - t * 0.5f)),
+                                new Color(tint.r, tint.g, tint.b, 0f));
+                    }
                 }
             }
             catch (Exception e)
