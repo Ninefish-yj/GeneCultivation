@@ -30,6 +30,7 @@ namespace Code.Combat.Fx
             public int Tier;
             public float Sway;
             public long ActorId;
+            public string Text;   // 缓存显示文本，避免 OnGUI 每帧字符串拼接
         }
 
         private const int MaxItems = 40;
@@ -65,6 +66,7 @@ namespace Code.Combat.Fx
                 existing.Kind = Priority(kind) > Priority(existing.Kind) ? kind : existing.Kind;
                 existing.Tier = Mathf.Max(existing.Tier, tier);
                 existing.Pos = SafePos(target, existing.Pos);
+                RefreshText(existing);
                 return;
             }
 
@@ -90,8 +92,21 @@ namespace Code.Combat.Fx
                 Sway = Random.Range(-0.18f, 0.18f),
                 ActorId = id
             };
+            RefreshText(item);
             _items.Add(item);
             _byActor[id] = item;
+        }
+
+        /// <summary>按类型与数值生成显示文本并缓存（命中/合并时调用，OnGUI 不再拼接字符串）</summary>
+        private static void RefreshText(Item it)
+        {
+            int rounded = Mathf.RoundToInt(it.Amount);
+            switch (it.Kind)
+            {
+                case Kind.Crit: it.Text = rounded + "!"; break;
+                case Kind.Heal: it.Text = "+" + rounded; break;
+                default: it.Text = rounded.ToString(); break;
+            }
         }
 
         private static int Priority(Kind kind)
@@ -163,32 +178,28 @@ namespace Code.Combat.Fx
 
                 GUIStyle style;
                 Color color;
-                string text;
+                string text = it.Text;
                 switch (it.Kind)
                 {
                     case Kind.Crit:
                         style = _crit;
                         style.fontSize = 18;
                         color = new Color(1f, 0.28f, 0.22f, alpha);
-                        text = Mathf.RoundToInt(it.Amount) + "!";
                         break;
                     case Kind.Suppress:
                         style = _suppress;
                         style.fontSize = 16;
                         color = new Color(1f, 0.84f, 0.32f, alpha);
-                        text = Mathf.RoundToInt(it.Amount).ToString();
                         break;
                     case Kind.Heal:
                         style = _heal;
                         style.fontSize = 14;
                         color = new Color(0.42f, 0.95f, 0.55f, alpha);
-                        text = "+" + Mathf.RoundToInt(it.Amount);
                         break;
                     default:
                         style = _normal;
                         style.fontSize = 13 + Mathf.Clamp(it.Tier / 5, 0, 2);
                         color = new Color(1f, 1f, 1f, alpha);
-                        text = Mathf.RoundToInt(it.Amount).ToString();
                         break;
                 }
 
@@ -202,6 +213,20 @@ namespace Code.Combat.Fx
                 GUI.Label(rect, text, style);
             }
             GUI.color = old;
+        }
+
+        /// <summary>移除指定单位的飘字（单位死亡/离场时调用，避免数字滞留在尸体位置）</summary>
+        public static void RemoveActor(long id)
+        {
+            if (id <= 0 || _items.Count == 0) return;
+            for (int i = _items.Count - 1; i >= 0; i--)
+            {
+                Item it = _items[i];
+                if (it.ActorId != id) continue;
+                _items.RemoveAt(i);
+                if (_byActor.TryGetValue(id, out Item mapped) && mapped == it)
+                    _byActor.Remove(id);
+            }
         }
 
         /// <summary>换世界/读档时清空</summary>

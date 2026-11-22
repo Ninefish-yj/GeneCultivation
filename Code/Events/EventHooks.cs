@@ -112,6 +112,8 @@ namespace Code.Events
                 () => Code.Core.DSGlobalStats.Reset());
             LifecycleRegistry.RegisterWorldLoaded("data.clear_runtime_caches",
                 () => Code.Data.CultivationData.ClearRuntimeCaches());
+            LifecycleRegistry.RegisterWorldLoaded("combat.damage_numbers.clear",
+                () => Code.Combat.Fx.CombatDamageNumbers.ClearAll());
 
             // ---- 单位死亡 ----
             LifecycleRegistry.RegisterActorDeath("static_dict.purge", actor =>
@@ -130,6 +132,13 @@ namespace Code.Events
                 actor => Code.Realm.VanillaIntegration.DeathSettlement(actor));
             LifecycleRegistry.RegisterActorDeath("fx.death_burst",
                 actor => Code.Combat.Fx.CombatFxDirector.DeathBurst(actor));
+            LifecycleRegistry.RegisterActorDeath("combat.damage_numbers.prune", actor =>
+            {
+                if (actor == null) return;
+                long id;
+                try { id = actor.getID(); } catch { return; }
+                Code.Combat.Fx.CombatDamageNumbers.RemoveActor(id);
+            });
         }
 
         /// <summary>
