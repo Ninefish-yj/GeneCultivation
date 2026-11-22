@@ -24,6 +24,8 @@ namespace Code.UI
         public static CultivationRankWindow Instance => _instance ?? (_instance = new CultivationRankWindow());
 
         private bool _visible;
+        // IMGUI 窗口固定 ID（与 DebugPanel 0xD5C5 区分，避免窗口互相抢占拖拽焦点）
+        private const int WindowId = 0xD5C6;
         // v0.59.12：放大容纳左侧竖排页签 + 右侧列表
         private Rect _windowRect = new Rect(120f, 80f, 620f, 580f);
         private Vector2 _scroll;
@@ -82,7 +84,7 @@ namespace Code.UI
         {
             if (!_visible) return;
             GUI.color = Color.white;
-            _windowRect = GUI.Window(GetInstanceID(), _windowRect, DrawWindow, "");
+            _windowRect = GUI.Window(WindowId, _windowRect, DrawWindow, "");
         }
 
         private void DrawWindow(int id)
@@ -337,7 +339,7 @@ namespace Code.UI
                 {
                     Actor actor = units[i];
                     if (actor == null) continue;
-                    long id = actor.getKey();
+                    long id = actor.getID();
                     if (id <= 0) continue;
                     Actor check = FindActor(id);
                     if (check == null || !check.isAlive()) continue;

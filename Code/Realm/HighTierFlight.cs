@@ -16,6 +16,7 @@
 // ============================================================
 
 using System.Collections.Generic;
+using ai;
 using Code.Data;
 using HarmonyLib;
 using UnityEngine;
