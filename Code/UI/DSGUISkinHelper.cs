@@ -49,10 +49,31 @@ namespace Code.UI
             GUIStyle style;
             if (!_buttonPool.TryGetValue(key, out style))
             {
-                style = new GUIStyle(GUI.skin.button) { fontSize = fontSize, fontStyle = fontStyle };
+                style = new GUIStyle(GUI.skin.button)
+                {
+                    fontSize = fontSize,
+                    fontStyle = fontStyle,
+                    alignment = TextAnchor.MiddleCenter,
+                    wordWrap = true,
+                    padding = new RectOffset(6, 6, 3, 3)
+                };
                 _buttonPool[key] = style;
             }
             return style;
+        }
+
+        /// <summary>按钮自适应行高：按缩放后字号 + 上下内边距给保底高度，替代写死的 22/24/26/28。</summary>
+        public static float BtnHeight(int baseFont, float pad = 10f)
+        {
+            int fs = SuppressFontScale ? baseFont : Code.Core.GeneCultivationConfig.ScaleFont(baseFont);
+            return fs + pad;
+        }
+
+        /// <summary>固定窄按钮宽度随字体倍率缩放，替代写死的 60/70/80/100。</summary>
+        public static float BtnWidth(float baseWidth)
+        {
+            float s = SuppressFontScale ? 1f : Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, 5f);
+            return baseWidth * s;
         }
 
         /// <summary>box 样式（皮肤默认，不改任何属性）</summary>
@@ -138,6 +159,9 @@ namespace Code.UI
 
             GUI.skin.label.fontSize = fontSize;
             GUI.skin.button.fontSize = fontSize;
+            GUI.skin.button.alignment = TextAnchor.MiddleCenter;
+            GUI.skin.button.wordWrap = true;
+            GUI.skin.button.padding = new RectOffset(6, 6, 3, 3);
             if (GUI.skin.box != null) GUI.skin.box.fontSize = fontSize;
             if (GUI.skin.toggle != null) GUI.skin.toggle.fontSize = fontSize;
         }
