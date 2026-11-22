@@ -13,8 +13,11 @@ namespace Code.Combat.Fx
         {
             try
             {
-                // 空间撕裂图元已随旧线描图元移除，保留吸向裂缝的碎屑
-                // 碎屑向缝里吸（不是向外炸）
+                // 外部手绘序列帧优先：帧书承担主体裂缝与碎片（素材自带紫黑调色，不再染色）；
+                // 素材未入库/帧不足时门面返回 null，回退下方程序化碎屑。
+                if (ExternalFxPlayer.Play("gc_space_tear", pPos, 3f) != null) return;
+
+                // 回退：碎屑向缝里吸（不是向外炸）
                 for (int i = 0; i < 10; i++)
                 {
                     var sh = FxEase.SpawnEased(CombatFxArt.Sparks[i % CombatFxArt.Sparks.Length],

@@ -270,6 +270,9 @@ namespace Code.Combat.Moves
                                 CombatFxDirector.GroundSlam(by, targetPos);
                         };
                         slamFx();
+                        if (move.Id == "mv_fate_verdict") CombatFx.FateVerdict(targetPos, fxColor, tier);   // 命运裁决外部帧演出
+                        if (move.Id == "mv_concept_null") CombatFx.ConceptNull(targetPos, fxColor, tier);   // 概念湮灭外部帧演出
+                        if (move.Id == "mv_blade_downfall") CombatFx.BladeDownfall(targetPos, fxColor, tier);   // 空中肘击外部帧演出
                         RhythmExtra(move, slamFx, pos, targetPos, by, tier);
                     }
                     break;
@@ -323,6 +326,7 @@ namespace Code.Combat.Moves
                             CombatFxDirector.SpellBurst(by, targetPos, tier);
                         };
                         blastFx();
+                        if (move.Id == "mv_blood_ocean") CombatFx.BloodOcean(targetPos, fxColor, tier);   // 血海无涯外部帧演出
                         // 非火系仍只重放原 SpellBurst，不能因模板接入多重复一次 Shockwave。
                         System.Action blastRhythmFx = fireTemplate
                             ? blastFx
@@ -343,6 +347,8 @@ namespace Code.Combat.Moves
                     };
                     beamFx();
                     if (move.Id == "mv_space_tear") CombatFx.SpaceTear(targetPos, fxColor, tier);   // v0.33.1：空间撕裂专属演出
+                    if (move.Id == "mv_holy_judgment") CombatFx.HolyJudgment(targetPos, fxColor, tier);   // 圣光审判外部帧演出
+                    if (move.Id == "mv_element_doom") CombatFx.ElementDoom(targetPos, fxColor, tier);   // 元素终焉外部帧演出
                     RhythmExtra(move, beamFx, pos, targetPos, by, tier);
                     break;
                 case MoveKind.Summon:
