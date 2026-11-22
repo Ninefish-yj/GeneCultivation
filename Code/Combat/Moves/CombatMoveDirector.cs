@@ -71,6 +71,30 @@ namespace Code.Combat.Moves
             return _lastMove.TryGetValue(by, out m) ? m : null;
         }
 
+        /// <summary>仅播放招式对应的外部序列帧演出——不结算伤害/地形/击停，不受镜头缩放门禁限制。
+        /// 供 AbilitySystemManager.Cast 复用：普攻满怒释放超能时，真实效果已由 AbilityKit 结算，
+        /// 不能再调 Execute（会造成双倍伤害），故单独抽离只播帧。
+        /// v0.59.10：原 Strike 内播放受 CanFull(zoom≤60) 门禁，拉远视角一个都不播；此处仅要求落点在屏。</summary>
+        public static void PlayUltimateExternalFrame(CombatMove move, Vector2 pos, int tier)
+        {
+            if (move == null || !CombatMoveRegistry.HasExternalFrame(move.Id)) return;
+            try
+            {
+                Color c = Color.white;   // 外部帧素材自带调色，不染招式色
+                switch (move.Id)
+                {
+                    case "mv_fate_verdict": CombatFx.FateVerdict(pos, c, tier); break;
+                    case "mv_concept_null": CombatFx.ConceptNull(pos, c, tier); break;
+                    case "mv_blade_downfall": CombatFx.BladeDownfall(pos, c, tier); break;
+                    case "mv_blood_ocean": CombatFx.BloodOcean(pos, c, tier); break;
+                    case "mv_space_tear": CombatFx.SpaceTear(pos, c, tier); break;
+                    case "mv_holy_judgment": CombatFx.HolyJudgment(pos, c, tier); break;
+                    case "mv_element_doom": CombatFx.ElementDoom(pos, c, tier); break;
+                }
+            }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[MoveDirector] cast external fx: " + e.Message); }
+        }
+
         /// <summary>
         /// 执行招式（编排：蓄势光效 → 主击动作+地形破坏 → 收尾/冷却）。
         /// 全部包 try，演出失败不影响战斗逻辑。

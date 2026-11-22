@@ -16,6 +16,13 @@ namespace Code.Combat.Moves
         /// <summary>超能标签 → 最贴合的招式（数据驱动匹配表）。</summary>
         private static readonly Dictionary<string, string> _tagToMove = new Dictionary<string, string>();
 
+        /// <summary>拥有外部序列帧演出的招式 id（Cast 路径与 AI 路径共用同一份白名单）。</summary>
+        private static readonly HashSet<string> _externalFrameMoves = new HashSet<string>
+        {
+            "mv_fate_verdict", "mv_concept_null", "mv_blade_downfall", "mv_blood_ocean",
+            "mv_space_tear", "mv_holy_judgment", "mv_element_doom"
+        };
+
         /// <summary>
         /// 超能十二系 → 三档技能（轻击 / 重击 / 终极）。
         /// 配对根数据：技能只从超能所属系列里取，不再按境界硬套别系大招。
@@ -495,6 +502,46 @@ namespace Code.Combat.Moves
             if (entry == null || !_seriesKit.TryGetValue(entry.Series, out kit) || kit.Length < 3) return null;
             CombatMove m = Get(kit[2]);
             return m != null && realmTier >= m.MinTier ? m : null;
+        }
+
+        /// <summary>该招式是否带外部序列帧演出（白名单）。</summary>
+        public static bool HasExternalFrame(string moveId) => moveId != null && _externalFrameMoves.Contains(moveId);
+
+        /// <summary>图鉴超能释放时应播放的外部帧终极招（普攻满怒 Cast 路径专用）。
+        /// 优先取本系终极；本系终极无外部帧时，圣光类攻击性艺术映射到 mv_holy_judgment。
+        /// 返回 null = 该超能无专属外部帧（仍走 AbilityCodexFx 程序化特效，不报错）。</summary>
+        public static CombatMove ClimaxFxFor(AbilityCodexEntry entry, int realmTier)
+        {
+            if (entry == null) return null;
+            CombatMove ult = PickClimaxFor(entry, realmTier);
+            if (ult != null && HasExternalFrame(ult.Id)) return ult;
+            // 无独立光明系：圣光视觉的攻击性超能映射到圣光审判外部帧
+            if (realmTier >= 10 && IsHolyArt(entry.Art) && IsOffensive(entry.EffectKind))
+            {
+                CombatMove holy = Get("mv_holy_judgment");
+                if (holy != null) return holy;
+            }
+            return null;
+        }
+
+        private static bool IsOffensive(AbilityEffectKind kind)
+        {
+            return kind == AbilityEffectKind.Damage || kind == AbilityEffectKind.Dot
+                || kind == AbilityEffectKind.Debuff || kind == AbilityEffectKind.Control;
+        }
+
+        private static bool IsHolyArt(string art)
+        {
+            switch (art)
+            {
+                case "DetailedHolyWheel":
+                case "DetailedHealingBloom":
+                case "DetailedRuneMandal":
+                case "DetailedSealArray":
+                case "HolyRay":
+                case "Prism": return true;
+                default: return false;
+            }
         }
 
         /// <summary>超能对应的兜底招（本系轻/重，标签全没命中时用）；无超能才走通用兜底。</summary>

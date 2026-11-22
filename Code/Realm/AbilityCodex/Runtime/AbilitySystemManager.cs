@@ -6,6 +6,7 @@
 
 using System.Collections.Generic;
 using Code.Combat.Fx;
+using Code.Combat.Moves;
 using Code.Core;
 using Code.Data;
 using UnityEngine;
@@ -129,6 +130,18 @@ namespace Code.Realm.AbilityCodex
             AbilityCostEngine.Pay(pCaster, e);
 
             AbilityCodexFx.Play(pCaster, center, e, target, stage);
+
+            // v0.59.10：普攻满怒释放超能时，同步播放该超能所属系列终极招的外部序列帧演出。
+            // 不走 CombatMoveDirector.Execute（会与 AbilityKit 的真实结算造成双倍伤害/击停），
+            // 只播帧；且放开原 zoom≤60 门禁——仅要求落点在屏，拉远视角也能看到大招演出。
+            try
+            {
+                CombatMove fxMove = CombatMoveRegistry.ClimaxFxFor(e, tier);
+                if (fxMove != null && CombatFxCore.OnScreen(center, 0.1f))
+                    CombatMoveDirector.PlayUltimateExternalFrame(fxMove, center, tier);
+            }
+            catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] cast fx " + e.Id + " " + ex.Message); }
+
             try
             {
                 if (system != null) system.OnCast(ctx);
