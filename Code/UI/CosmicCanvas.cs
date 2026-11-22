@@ -69,34 +69,63 @@ namespace Code.UI
         {
             get
             {
-                if (_panelTex != null) return _panelTex;
-                const int S = 48;
-                const float R = 10f;
-                var px = new Color32[S * S];
-                Color fill = Panel;
-                Color edge = Hairline;
-                Color hl = new Color(1f, 1f, 1f, 0.055f);
-                for (int y = 0; y < S; y++)
-                {
-                    for (int x = 0; x < S; x++)
-                    {
-                        float d = RoundDist(x, y, S, R);
-                        Color c;
-                        if (d > 0.55f) c = new Color(0f, 0f, 0f, 0f);
-                        else if (d > -1.1f) c = edge;
-                        else c = fill;
-                        // 顶部内高光：只在上边框内侧 1~6px，做"玻璃顶面反光"
-                        if (c.a > 0f && y > S - 8 && d <= -1.1f)
-                        {
-                            float k = Mathf.Clamp01((y - (S - 8)) / 6f);
-                            c = Color.Lerp(c, new Color(c.r + 0.16f, c.g + 0.14f, c.b + 0.20f, c.a), hl.a * k);
-                        }
-                        px[y * S + x] = c;
-                    }
-                }
-                _panelTex = Upload(S, S, px);
+                if (_panelTex == null) _panelTex = RoundedTex(48, 10f, Panel, Hairline, 0.055f);
                 return _panelTex;
             }
+        }
+
+        private static Texture2D[] _pillTex;
+        /// <summary>
+        /// v0.59.23：胶囊按钮底（九段切片，圆角 8）：0=常态 1=悬停 2=按下。
+        /// 页签内的行内按钮原来直接拿 label 样式当按钮，等于没有底——所以才"违和"。
+        /// </summary>
+        public static Texture2D PillTex(int kind)
+        {
+            if (_pillTex == null) _pillTex = new Texture2D[3];
+            int i = Mathf.Clamp(kind, 0, 2);
+            if (_pillTex[i] != null) return _pillTex[i];
+            Color fill, edge;
+            switch (i)
+            {
+                case 1:
+                    fill = new Color(0.150f, 0.110f, 0.235f, 0.96f);
+                    edge = new Color(Gold.r, Gold.g, Gold.b, 0.62f);
+                    break;
+                case 2:
+                    fill = new Color(0.235f, 0.175f, 0.095f, 0.98f);
+                    edge = Gold;
+                    break;
+                default:
+                    fill = new Color(0.105f, 0.078f, 0.170f, 0.92f);
+                    edge = new Color(Gold.r, Gold.g, Gold.b, 0.30f);
+                    break;
+            }
+            _pillTex[i] = RoundedTex(32, 8f, fill, edge, 0.06f);
+            return _pillTex[i];
+        }
+
+        /// <summary>生成一张圆角矩形贴图（9 段切片用）：填充 + 1px 边 + 可选顶部内高光。</summary>
+        private static Texture2D RoundedTex(int size, float radius, Color fill, Color edge, float highLight)
+        {
+            var px = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float d = RoundDist(x, y, size, radius);
+                    Color c;
+                    if (d > 0.55f) c = new Color(0f, 0f, 0f, 0f);
+                    else if (d > -1.1f) c = edge;
+                    else c = fill;
+                    if (highLight > 0f && c.a > 0f && d <= -1.1f && y > size - 8)
+                    {
+                        float k = Mathf.Clamp01((y - (size - 8)) / 6f) * highLight;
+                        c = Color.Lerp(c, new Color(c.r + 0.16f, c.g + 0.14f, c.b + 0.20f, c.a), k);
+                    }
+                    px[y * size + x] = c;
+                }
+            }
+            return Upload(size, size, px);
         }
 
         /// <summary>圆角矩形有符号距离（&lt;0 在内部）。</summary>

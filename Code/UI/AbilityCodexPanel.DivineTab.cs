@@ -88,7 +88,9 @@ namespace Code.UI
 				GUILayout.EndHorizontal();
 				// v0.26.69：每行一个「移入圣所」——原来只有单位窗口里有，且被"有技能才显示"的条件挡住
 				GUILayout.BeginHorizontal();
-				if (GUILayout.Button(UILocalization.Get("unit_move_to_sanctuary"), DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold, true, TextAnchor.MiddleCenter), GUILayout.ExpandWidth(true)))
+				if (GUILayout.Button(UILocalization.Get("unit_move_to_sanctuary"),
+					CosmicWidgets.Pill(_currentFontSize - 1, true),
+					GUILayout.ExpandWidth(true), GUILayout.Height(Mathf.Max(24f, DSGUIStylePool.LineH(_currentFontSize - 1) + 12f))))
 				{
 					try
 					{
@@ -109,7 +111,8 @@ namespace Code.UI
 		}
 		// v0.26.67：一键补录——把世界内现役 12~13 阶补进跨存档回归池（修复历史数据丢失/未入池）
 		if (GUILayout.Button(UILocalization.Get("codex_rebackfill_pool"),
-			DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold, true, TextAnchor.MiddleCenter), GUILayout.ExpandWidth(true)))
+			CosmicWidgets.Pill(_currentFontSize - 1), GUILayout.ExpandWidth(true),
+			GUILayout.Height(Mathf.Max(24f, DSGUIStylePool.LineH(_currentFontSize - 1) + 12f))))
 		{
 			int backfilled = 0;
 			try
@@ -151,7 +154,8 @@ namespace Code.UI
 			{
 				GUILayout.BeginHorizontal((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)pantheonRowH) });
 				GUILayout.Label(string.Format("{0}  |  {1}  |  {2}" + UILocalization.Get("codex_years"), g.Name, UILocalization.GetTierName(g.RealmTier), g.YearsLived), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.MinWidth(200), GUILayout.ExpandWidth(true));
-				if (GUILayout.Button(UILocalization.Get("codex_spawn"), GUILayout.Width(DSGUIStylePool.BtnWidth(60f)), GUILayout.Height(Mathf.Max(pantheonRowH, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))))
+				if (GUILayout.Button(UILocalization.Get("codex_spawn"), CosmicWidgets.Pill(_currentFontSize - 2, true),
+					GUILayout.Width(DSGUIStylePool.BtnWidth(64f)), GUILayout.Height(Mathf.Max(pantheonRowH, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))))
 				{
 					try
 					{
@@ -180,7 +184,8 @@ namespace Code.UI
 						Code.Core.DSDebug.Warning("[GeneCultivation] 圣所放置真神异常: " + dsSpawnEx.Message);
 					}
 				}
-				if (GUILayout.Button(UILocalization.Get("codex_delete"), GUILayout.Width(DSGUIStylePool.BtnWidth(60f)), GUILayout.Height(Mathf.Max(pantheonRowH, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))))
+				if (GUILayout.Button(UILocalization.Get("codex_delete"), CosmicWidgets.Pill(_currentFontSize - 2),
+					GUILayout.Width(DSGUIStylePool.BtnWidth(64f)), GUILayout.Height(Mathf.Max(pantheonRowH, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))))
 				{
 					Code.Realm.TrueGodManager.DeleteTrueGod(g.Name, g.OriginWorld);
 				}
@@ -206,7 +211,8 @@ namespace Code.UI
 			{
 				GUILayout.BeginHorizontal((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)pantheonRowH) });
 				GUILayout.Label(string.Format("{0}  |  {1}", g.Name, UILocalization.GetTierName(g.RealmTier)), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.MinWidth(200), GUILayout.ExpandWidth(true));
-				if (GUILayout.Button(UILocalization.Get("codex_spawn"), GUILayout.Width(DSGUIStylePool.BtnWidth(60f)), GUILayout.Height(Mathf.Max(pantheonRowH, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))))
+				if (GUILayout.Button(UILocalization.Get("codex_spawn"), CosmicWidgets.Pill(_currentFontSize - 2, true),
+					GUILayout.Width(DSGUIStylePool.BtnWidth(64f)), GUILayout.Height(Mathf.Max(pantheonRowH, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))))
 				{
 					try
 					{
@@ -235,7 +241,8 @@ namespace Code.UI
 						Code.Core.DSDebug.Warning("[GeneCultivation] 回归池召回异常: " + reinEx.Message);
 					}
 				}
-				if (GUILayout.Button(UILocalization.Get("codex_delete"), GUILayout.Width(DSGUIStylePool.BtnWidth(60f)), GUILayout.Height(Mathf.Max(pantheonRowH, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))))
+				if (GUILayout.Button(UILocalization.Get("codex_delete"), CosmicWidgets.Pill(_currentFontSize - 2),
+					GUILayout.Width(DSGUIStylePool.BtnWidth(64f)), GUILayout.Height(Mathf.Max(pantheonRowH, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))))
 				{
 					Code.Realm.TrueGodManager.DeleteReincarnation(g.Name, g.OriginWorld);
 				}

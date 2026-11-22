@@ -60,8 +60,11 @@ namespace Code.UI
 
         private void DrawAbilityFilterButton(int pFilter, string pLabel, int pCount)
         {
-            string text = (_abilitySeriesFilter == pFilter ? "● " : "") + pLabel + "  (" + pCount + ")";
-            if (GUILayout.Button(text))
+            bool on = _abilitySeriesFilter == pFilter;
+            string text = (on ? "● " : "") + pLabel + "  (" + pCount + ")";
+            // v0.59.23：13 个筛选按钮改胶囊（选中为主金色底），原来全是默认皮肤
+            if (GUILayout.Button(text, CosmicWidgets.Pill(_currentFontSize - 2, on),
+                GUILayout.Height(Mathf.Max(24f, DSGUIStylePool.LineH(_currentFontSize - 2) + 10f))))
             {
                 if (_abilitySeriesFilter != pFilter)
                 {

@@ -46,8 +46,9 @@ namespace Code.UI
 			GUILayout.Width(num3),
 			GUILayout.Height(Mathf.Max((float)num2, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 10f))
 		});
-		GUI.color = DSUITheme.AccentCyan;
-		if (GUILayout.Button(UILocalization.Get("random_name"), (GUILayoutOption[])(object)new GUILayoutOption[2]
+		// v0.59.23：按钮改胶囊底（贴图自带颜色，这里必须把 GUI.color 还原，否则会被染成青/绿）
+		GUI.color = Color.white;
+		if (GUILayout.Button(UILocalization.Get("random_name"), CosmicWidgets.Pill(_currentFontSize - 2), (GUILayoutOption[])(object)new GUILayoutOption[2]
 		{
 			GUILayout.Width(DSGUIStylePool.BtnWidth(80f)),
 			GUILayout.Height(Mathf.Max((float)num2, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 10f))
@@ -56,8 +57,8 @@ namespace Code.UI
 			_newSectName = SectManager.GenerateRandomSectName();
 		}
 		GUI.color = Color.white;
-		GUI.color = DSUITheme.SuccessGreen;
-		if (GUILayout.Button(UILocalization.Get("random_found"), (GUILayoutOption[])(object)new GUILayoutOption[2]
+		GUI.color = Color.white;
+		if (GUILayout.Button(UILocalization.Get("random_found"), CosmicWidgets.Pill(_currentFontSize - 2, true), (GUILayoutOption[])(object)new GUILayoutOption[2]
 		{
 			GUILayout.Width(DSGUIStylePool.BtnWidth(100f)),
 			GUILayout.Height(Mathf.Max((float)num2, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 10f))
@@ -224,8 +225,8 @@ namespace Code.UI
 				GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 				GUILayout.Label(string.Format(UILocalization.Get("rift_info_fmt"), item.Id, item.X, item.Y), DSGUIStylePool.Label(10, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 				GUILayout.FlexibleSpace();
-				GUI.color = DSUITheme.AccentGold;
-				if (GUILayout.Button(UILocalization.Get("jump_btn"), (GUILayoutOption[])(object)new GUILayoutOption[2]
+				GUI.color = Color.white;
+				if (GUILayout.Button(UILocalization.Get("jump_btn"), CosmicWidgets.Pill(_currentFontSize - 2), (GUILayoutOption[])(object)new GUILayoutOption[2]
 				{
 					GUILayout.Width(DSGUIStylePool.BtnWidth(70f)),
 					GUILayout.Height(Mathf.Max(20f, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f))
@@ -259,7 +260,8 @@ namespace Code.UI
 
 	private bool TipButton(string textKey, string tipKey, params GUILayoutOption[] options)
 	{
-		return GUILayout.Button(new GUIContent(UILocalization.Get(textKey), UILocalization.Get(tipKey)), options);
+		return GUILayout.Button(new GUIContent(UILocalization.Get(textKey), UILocalization.Get(tipKey)),
+			CosmicWidgets.Pill(_currentFontSize - 2), options);
 	}
 
 	private void DrawSeparator()

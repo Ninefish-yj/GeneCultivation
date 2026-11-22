@@ -70,6 +70,56 @@ namespace Code.UI
             return _panelStyle;
         }
 
+        private static readonly System.Collections.Generic.Dictionary<int, GUIStyle> _pills =
+            new System.Collections.Generic.Dictionary<int, GUIStyle>();
+
+        /// <summary>
+        /// v0.59.23：胶囊按钮样式（带 normal/hover/active 三态底）。
+        /// 原来页签里是 GUILayout.Button(text, Label(...)) —— 拿 label 样式当按钮，没有底，
+        /// 点起来像一行会动的文字。这里按字号缓存，随字体倍率走。
+        /// </summary>
+        public static GUIStyle Pill(int font, bool primary = false)
+        {
+            int key = Mathf.Max(8, font) * 2 + (primary ? 1 : 0);
+            GUIStyle st;
+            if (_pills.TryGetValue(key, out st)) return st;
+
+            int fs = Code.Core.GeneCultivationConfig.ScaleFont(Mathf.Max(8, font));
+            st = new GUIStyle(GUI.skin.button)
+            {
+                fontSize = fs,
+                fontStyle = primary ? FontStyle.Bold : FontStyle.Normal,
+                alignment = TextAnchor.MiddleCenter,
+                richText = false,
+                wordWrap = false,
+                border = new RectOffset(8, 8, 8, 8),
+                padding = new RectOffset(10, 10, 5, 5),
+                margin = new RectOffset(2, 2, 0, 0),
+                clipping = TextClipping.Overflow
+            };
+            st.normal.background = CosmicCanvas.PillTex(0);
+            st.hover.background = CosmicCanvas.PillTex(1);
+            st.active.background = CosmicCanvas.PillTex(2);
+            st.focused.background = CosmicCanvas.PillTex(1);
+            st.onNormal.background = CosmicCanvas.PillTex(2);
+            st.onHover.background = CosmicCanvas.PillTex(2);
+            st.onActive.background = CosmicCanvas.PillTex(2);
+
+            st.normal.textColor = primary ? CosmicCanvas.GoldBright : CosmicCanvas.Body;
+            st.hover.textColor = CosmicCanvas.GoldBright;
+            st.active.textColor = CosmicCanvas.GoldBright;
+            st.focused.textColor = CosmicCanvas.GoldBright;
+            st.onNormal.textColor = CosmicCanvas.GoldBright;
+            st.onHover.textColor = CosmicCanvas.GoldBright;
+            st.onActive.textColor = CosmicCanvas.GoldBright;
+
+            _pills[key] = st;
+            return st;
+        }
+
+        /// <summary>清空按字号缓存的按钮样式（字体倍率变更后调用；不调用也只是沿用旧字号）。</summary>
+        public static void InvalidatePillCache() { _pills.Clear(); }
+
         /// <summary>
         /// v0.59.22：页签内的区块标题——左金色竖条 + 加粗标题。
         /// 替换原来直接甩一行 ColoredLabel 的做法（没有层级，看久了所有行都是一个重量）。
