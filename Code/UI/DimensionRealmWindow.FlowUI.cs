@@ -166,18 +166,18 @@ namespace Code.UI
             int titleSize = textW >= 330f ? 34 : (textW >= 240f ? 27 : 21);
             if (_cosArtTitleStyle.fontSize != titleSize) _cosArtTitleStyle.fontSize = titleSize;
             GUI.color = Cosmic.Text;
-            GUI.Label(new Rect(textX, r.y - 2f, textW, 44f), UILocalization.Get("dim_ui_title"), _cosArtTitleStyle);
+            GUI.Label(new Rect(textX, r.y - UIScale.Px(2f), textW, Mathf.Max(UIScale.Px(44f), _cosArtTitleStyle.fontSize * 1.5f)), UILocalization.Get("dim_ui_title"), _cosArtTitleStyle);
 
             GUI.color = Cosmic.Body;
             string stats = string.Format(UILocalization.Get("dim_window_level"), DimensionRealmManager.GetRealmLevel())
                 + "    " + string.Format(UILocalization.Get("dim_window_energy"), DimensionRealmManager.GetRealmEnergy());
-            GUI.Label(new Rect(textX + 2f, r.y + 38f, textW, 20f), stats,
+            GUI.Label(new Rect(textX + UIScale.Px(2f), r.y + UIScale.Px(38f), textW, DSGUIStylePool.LineH(11)), stats,
                 DSGUIStylePool.Label(11, FontStyle.Normal, false, TextAnchor.MiddleLeft));
 
             string ownerName = DimensionRealmManager.GetOwnerName();
             if (string.IsNullOrEmpty(ownerName)) ownerName = UILocalization.Get("dim_window_owner_none");
             GUI.color = Cosmic.Muted;
-            GUI.Label(new Rect(textX + 2f, r.y + 58f, textW, 20f),
+            GUI.Label(new Rect(textX + UIScale.Px(2f), r.y + UIScale.Px(58f), textW, DSGUIStylePool.LineH(11)),
                 string.Format(UILocalization.Get("dim_window_owner"), ownerName),
                 DSGUIStylePool.Label(11, FontStyle.Normal, false, TextAnchor.MiddleLeft));
             GUI.color = Color.white;
@@ -249,7 +249,7 @@ namespace Code.UI
                 DrawTint(new Rect(dia.x + 9f, dia.y + 9f, 12f, 12f), _diamondTex, new Color(0.03f, 0.02f, 0.06f, 0.95f));
 
             GUI.color = active ? Cosmic.Gold : (hover ? Cosmic.Text : Cosmic.Muted);
-            GUI.Label(new Rect(r.x, r.y + 34f, r.width, 20f), label,
+            GUI.Label(new Rect(r.x, r.y + UIScale.Px(34f), r.width, DSGUIStylePool.LineH(12)), label,
                 DSGUIStylePool.Label(12, active ? FontStyle.Bold : FontStyle.Normal, false, TextAnchor.MiddleCenter));
             GUI.color = Color.white;
 
@@ -284,10 +284,11 @@ namespace Code.UI
             }
 
             GUI.color = Cosmic.Gold;
-            GUI.Label(new Rect(r.x + 16f, r.y + 9f, r.width - 58f, 26f), title, _cosCardTitleStyle);
+            GUI.Label(new Rect(r.x + UIScale.Px(16f), r.y + UIScale.Px(9f), r.width - UIScale.Px(58f), Mathf.Max(UIScale.Px(26f), _cosCardTitleStyle.fontSize * 1.5f)), title, _cosCardTitleStyle);
             GUI.color = Cosmic.Body;
-            float bodyH = Mathf.Min(DSUIText.Height(body, _cosSmallStyle, r.width - 32f), r.height - 74f);
-            GUI.Label(new Rect(r.x + 16f, r.y + 38f, r.width - 32f, bodyH), body, _cosSmallStyle);
+            float bodyTop = UIScale.Px(38f);
+            float bodyH = Mathf.Max(0f, Mathf.Min(DSUIText.Height(body, _cosSmallStyle, r.width - UIScale.Px(32f)), r.height - bodyTop - UIScale.Px(36f)));
+            GUI.Label(new Rect(r.x + UIScale.Px(16f), r.y + bodyTop, r.width - UIScale.Px(32f), bodyH), body, _cosSmallStyle);
             GUI.color = Color.white;
             DrawTint(new Rect(r.x, r.y + 10f, 2f, r.height - 20f), _cosWhiteTex, Cosmic.GoldDim);
 
@@ -298,7 +299,7 @@ namespace Code.UI
                 if (recent != null && recent.Count > 0)
                 {
                     GUI.color = new Color(0.95f, 0.90f, 0.60f);
-                    GUI.Label(new Rect(r.x + 16f, r.y + r.height - 26f, r.width - 32f, 20f), recent[0],
+                    GUI.Label(new Rect(r.x + UIScale.Px(16f), r.y + r.height - UIScale.Px(26f), r.width - UIScale.Px(32f), DSGUIStylePool.LineH(11)), recent[0],
                         DSGUIStylePool.Label(11, FontStyle.Normal, false, TextAnchor.MiddleLeft));
                     GUI.color = Color.white;
                 }

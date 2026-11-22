@@ -67,7 +67,8 @@ namespace Code.UI
 				_isDragging = false;
 				current.Use();
 			}
-			CosmicCanvas.DrawBackdrop(_windowRect, 0.80f, 0.16f, 0.12f);
+			// 阶位图鉴页自带一枚主星芒，窗口级星芒关掉，避免两团光环叠加
+			CosmicCanvas.DrawBackdrop(_windowRect, 0.86f, 0.12f, 0.10f, _currentTab != Tab.RealmCodex);
 			// v0.59.15：品牌带不再铺独立底纹，直接透出星海底
 			// v0.59.14：内容区低调程序化星芒/点阵背景（低透明度，不占用列表空间）
 			// v0.59.15：内容区由 CosmicCanvas.DrawBackdrop 统一绘制，移除旧点阵背景
@@ -75,7 +76,7 @@ namespace Code.UI
 			// 品牌带底边金强调线 + 窗口银发丝描边 + 四角直角括号
 			GUI.color = new Color(DSUITheme.AccentLime.r, DSUITheme.AccentLime.g, DSUITheme.AccentLime.b, 0.55f);
 			GUI.DrawTexture(new Rect(titleRect.x, titleRect.yMax - 1f, titleRect.width, 1f), Texture2D.whiteTexture);
-			DrawHudFrame(_windowRect, 11f);
+			DrawHudFrame(_windowRect);
 
 			// 左侧程序化 logo 星芒
 			float logoSize = Mathf.Min(30f, titleBarH - 14f);
@@ -86,7 +87,7 @@ namespace Code.UI
 			float textX = logoRect.xMax + 12f;
 			float textW = Mathf.Max(120f, closeRect.x - textX - 150f);
 			GUIStyle subStyle = DSGUIStylePool.Label(Mathf.Max(9, _currentFontSize - 5), FontStyle.Normal, false, TextAnchor.UpperLeft);
-			float subH = 14f;
+			float subH = DSGUIStylePool.LineH(Mathf.Max(9, _currentFontSize - 5));
 			GUI.color = DSUITheme.SecondaryText;
 			Code.UI.DSUIText.Draw(new Rect(textX, titleRect.y + 5f, textW, subH), "DIVINE  CODEX", subStyle);
 			GUI.color = DSUITheme.TitleText;
@@ -98,11 +99,14 @@ namespace Code.UI
 			GUIStyle statusStyle = DSGUIStylePool.Label(Mathf.Max(9, _currentFontSize - 5), FontStyle.Normal, false, TextAnchor.UpperRight);
 			GUIStyle codeStyle = DSGUIStylePool.Label(Mathf.Max(8, _currentFontSize - 6), FontStyle.Normal, false, TextAnchor.UpperRight);
 			float statusW = Mathf.Max(120f, closeRect.x - titleRect.x - 16f);
-			Rect statusRect = new Rect(closeRect.x - statusW, titleRect.y + 6f, statusW, titleBarH - 12f);
+			float statusLh = DSGUIStylePool.LineH(Mathf.Max(9, _currentFontSize - 5));
+			float codeLh = DSGUIStylePool.LineH(Mathf.Max(8, _currentFontSize - 6));
+			float statusTotal = statusLh + codeLh;
+			Rect statusRect = new Rect(closeRect.x - statusW, titleRect.y + (titleBarH - statusTotal) * 0.5f, statusW, statusTotal);
 			GUI.color = DSUITheme.SecondaryText;
-			Code.UI.DSUIText.Draw(new Rect(statusRect.x, statusRect.y, statusRect.width, 13f), "SECTOR // " + code, statusStyle);
+			Code.UI.DSUIText.Draw(new Rect(statusRect.x, statusRect.y, statusRect.width, statusLh), "SECTOR // " + code, statusStyle);
 			GUI.color = DSUITheme.AccentLime;
-			Code.UI.DSUIText.Draw(new Rect(statusRect.x, statusRect.y + 14f, statusRect.width, 12f), "SEI-" + ((int)_currentTab + 1).ToString("00") + "A", codeStyle);
+			Code.UI.DSUIText.Draw(new Rect(statusRect.x, statusRect.y + statusLh, statusRect.width, codeLh), "SEI-" + ((int)_currentTab + 1).ToString("00") + "A", codeStyle);
 			GUI.color = Color.white;
 
 			GUI.color = new Color(0.9f, 0.3f, 0.3f);
@@ -112,7 +116,8 @@ namespace Code.UI
 				Event.current.Use();
 			}
 			GUI.color = Color.white;
-			Rect contentRect = new Rect(_windowRect.x, _windowRect.y + titleBarH, _windowRect.width, _windowRect.height - titleBarH);
+			Rect contentRect = new Rect(_windowRect.x, _windowRect.y + titleBarH, _windowRect.width,
+				Mathf.Max(80f, _windowRect.height - titleBarH - FooterH));
 			_contentScreenRect = contentRect;   // v0.26.95：触控滚动判定区域
 			GUILayout.BeginArea(contentRect);
 			// v0.26.115：内容绘制异常隔离——异常时先关掉所有已开的滚动裁剪，
@@ -204,6 +209,13 @@ namespace Code.UI
 		_currentFontSize = Mathf.Min(num, num2);
 		using (DSGUISkinInjector.Inject(_currentFontSize))
 		{
+			// v0.59.16：阶位图鉴改为整页绝对坐标布局（左导航/中详情/右命途链），
+			// 与其它页签的 GUILayout 流式布局分开，避免"内容被 Area 硬裁 + 面板无边界"。
+			if (_currentTab == Tab.RealmCodex)
+			{
+				DrawRealmCodexPage(new Rect(0f, 0f, _contentScreenRect.width, _contentScreenRect.height));
+				return;
+			}
 			GUILayout.BeginVertical(Array.Empty<GUILayoutOption>());
 			// v0.59.14：三栏式——左侧竖排导航 + 中间信息栏 + 右侧内容区（参考金蓝主页左分层布局）
 			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
@@ -223,13 +235,15 @@ namespace Code.UI
 	private void DrawResizeHandle()
 	{
 			Rect val = new Rect((_windowRect).x + (_windowRect).width - 22f, (_windowRect).y + (_windowRect).height - 22f, 20f, 20f); // 屏幕坐标（Area 外调用）
+		// v0.59.18：去掉原来那块半透明方块（看起来像多出来的一个小面板），
+		// 只留右下角三级阶梯短线——通用"可拖拽缩放"暗示，悬停时才提亮。
 		Color color = GUI.color;
-		GUI.color = new Color(DSUITheme.BorderLight.r, DSUITheme.BorderLight.g, DSUITheme.BorderLight.b, 0.3f);
-		GUI.DrawTexture(new Rect((val).x, (val).y, (val).width, (val).height), (Texture)(object)Texture2D.whiteTexture);
-		GUI.color = DSUITheme.AccentLime;
+		bool hot = val.Contains(Event.current != null ? Event.current.mousePosition : Vector2.zero);
+		GUI.color = hot ? CosmicCanvas.Gold : new Color(CosmicCanvas.Gold.r, CosmicCanvas.Gold.g, CosmicCanvas.Gold.b, 0.35f);
 		for (int i = 0; i < 3; i++)
 		{
-			GUI.DrawTexture(new Rect((val).x + 4f + (float)(i * 4), (val).yMax - 6f - (float)(i * 4), (float)(14 - i * 4), 2f), (Texture)(object)Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(val.xMax - 4f - (float)(i * 5), val.yMax - 4f - (float)(i * 5), (float)(4 + i * 5), 1f), Texture2D.whiteTexture);
+			GUI.DrawTexture(new Rect(val.xMax - 4f - (float)(i * 5), val.yMax - 4f - (float)(i * 5), 1f, (float)(4 + i * 5)), Texture2D.whiteTexture);
 		}
 		GUI.color = color;
 		Event current = Event.current;
@@ -259,24 +273,19 @@ namespace Code.UI
 		}
 	}
 
-		/// <summary>v0.59.13 银灰 HUD：1px 银发丝描边 + 四角直角括号（corner brackets，截图签名元素）。</summary>
-		private void DrawHudFrame(Rect r, float bracket)
+		/// <summary>
+		/// v0.59.18：窗口描边只保留 1px 发丝线。
+		/// 原实现的四角金色直角括号（v0.59.13 银灰 HUD 的"截图签名元素"）既无功能、也与星海底色不搭，
+		/// 用户反馈"四角有意味不明的东西"——直接删掉。
+		/// </summary>
+		private void DrawHudFrame(Rect r)
 		{
 			Color prev = GUI.color;
-			GUI.color = DSUITheme.BorderLight;
+			GUI.color = new Color(CosmicCanvas.Gold.r, CosmicCanvas.Gold.g, CosmicCanvas.Gold.b, 0.22f);
 			GUI.DrawTexture(new Rect(r.x, r.y, r.width, 1f), Texture2D.whiteTexture);
 			GUI.DrawTexture(new Rect(r.x, r.yMax - 1f, r.width, 1f), Texture2D.whiteTexture);
 			GUI.DrawTexture(new Rect(r.x, r.y, 1f, r.height), Texture2D.whiteTexture);
 			GUI.DrawTexture(new Rect(r.xMax - 1f, r.y, 1f, r.height), Texture2D.whiteTexture);
-			GUI.color = DSUITheme.AccentLime;
-			GUI.DrawTexture(new Rect(r.x, r.y, bracket, 2f), Texture2D.whiteTexture);
-			GUI.DrawTexture(new Rect(r.x, r.y, 2f, bracket), Texture2D.whiteTexture);
-			GUI.DrawTexture(new Rect(r.xMax - bracket, r.y, bracket, 2f), Texture2D.whiteTexture);
-			GUI.DrawTexture(new Rect(r.xMax - 2f, r.y, 2f, bracket), Texture2D.whiteTexture);
-			GUI.DrawTexture(new Rect(r.x, r.yMax - 2f, bracket, 2f), Texture2D.whiteTexture);
-			GUI.DrawTexture(new Rect(r.x, r.yMax - bracket, 2f, bracket), Texture2D.whiteTexture);
-			GUI.DrawTexture(new Rect(r.xMax - bracket, r.yMax - 2f, bracket, 2f), Texture2D.whiteTexture);
-			GUI.DrawTexture(new Rect(r.xMax - 2f, r.yMax - bracket, 2f, bracket), Texture2D.whiteTexture);
 			GUI.color = prev;
 		}
 
@@ -289,32 +298,19 @@ namespace Code.UI
 		GUI.DrawTexture(new Rect(r.xMax - t, r.y, t, r.height), Texture2D.whiteTexture);
 	}
 
-	/// <summary>v0.59.14 品牌带左侧程序化 logo：细方框 + 中心十字星芒 + 四角刻度小块。</summary>
+	/// <summary>
+	/// v0.59.18：品牌标记改为菱形徽记（与排行榜 BrandBar 同源）。
+	/// 原实现是"细方框 + 中心十字 + 四角刻度小块"，看起来像裁切/套准标记而不是 logo，已废弃。
+	/// </summary>
 	private void DrawBrandMark(Rect r)
 	{
-		Color prev = GUI.color;
-		GUI.color = new Color(DSUITheme.AccentLime.r, DSUITheme.AccentLime.g, DSUITheme.AccentLime.b, 0.85f);
-		GUI.DrawTexture(new Rect(r.x, r.y, r.width, 1f), Texture2D.whiteTexture);
-		GUI.DrawTexture(new Rect(r.x, r.yMax - 1f, r.width, 1f), Texture2D.whiteTexture);
-		GUI.DrawTexture(new Rect(r.x, r.y, 1f, r.height), Texture2D.whiteTexture);
-		GUI.DrawTexture(new Rect(r.xMax - 1f, r.y, 1f, r.height), Texture2D.whiteTexture);
-		float cx = r.center.x, cy = r.center.y;
-		float arm = r.width * 0.26f;
-		GUI.color = DSUITheme.TitleText;
-		GUI.DrawTexture(new Rect(cx - arm, cy - 0.5f, arm * 2f, 1f), Texture2D.whiteTexture);
-		GUI.DrawTexture(new Rect(cx - 0.5f, cy - arm, 1f, arm * 2f), Texture2D.whiteTexture);
-		GUI.color = DSUITheme.AccentLime;
-		float s = 2f;
-		GUI.DrawTexture(new Rect(r.x + 3f, r.y + 3f, s, s), Texture2D.whiteTexture);
-		GUI.DrawTexture(new Rect(r.xMax - 3f - s, r.y + 3f, s, s), Texture2D.whiteTexture);
-		GUI.DrawTexture(new Rect(r.x + 3f, r.yMax - 3f - s, s, s), Texture2D.whiteTexture);
-		GUI.DrawTexture(new Rect(r.xMax - 3f - s, r.yMax - 3f - s, s, s), Texture2D.whiteTexture);
-		GUI.color = prev;
+		float s = Mathf.Min(r.width, r.height);
+		Rect mark = new Rect(r.center.x - s * 0.42f, r.center.y - s * 0.42f, s * 0.84f, s * 0.84f);
+		CosmicCanvas.DrawDiamondGlow(mark, CosmicCanvas.Gold,
+			new Color(CosmicCanvas.Gold.r, CosmicCanvas.Gold.g, CosmicCanvas.Gold.b, 0.22f));
+		CosmicCanvas.DrawDiamond(new Rect(mark.center.x - s * 0.14f, mark.center.y - s * 0.14f, s * 0.28f, s * 0.28f),
+			CosmicCanvas.VoidDeep);
 	}
-
-
-
-
 
 		/// <summary>v0.59.14：左侧竖排导航——徽章序号在左、中文页签名 + 英文代号在右（参考金蓝主页左菜单）。</summary>
 	private void DrawSideNav()
@@ -324,18 +320,20 @@ namespace Code.UI
 
 	    GUILayout.BeginVertical(new GUILayoutOption[] { GUILayout.Width(NavWidth), GUILayout.ExpandHeight(true) });
 
-	    Rect capRect = GUILayoutUtility.GetRect(NavWidth, 16f, GUILayout.Width(NavWidth), GUILayout.Height(16f));
+	    Rect capRect = GUILayoutUtility.GetRect(NavWidth, Mathf.Max(16f, DSGUIStylePool.LineH(9)),
+	        GUILayout.Width(NavWidth), GUILayout.Height(Mathf.Max(16f, DSGUIStylePool.LineH(9))));
 	    CosmicWidgets.SectionLabel(capRect, "// NAV");
 	    GUILayout.Space(SpacingSmall);
 
+	    float navItemH = Mathf.Max(46f, DSGUIStylePool.LineH(13) + DSGUIStylePool.LineH(8) + 18f);
 	    for (int i = 0; i < tabCount; i++)
 	    {
 	        Tab tabId = VisibleTabAt(i);
-	        Rect itemRect = GUILayoutUtility.GetRect(NavWidth, 46f, GUILayout.Width(NavWidth), GUILayout.Height(46f));
+	        Rect itemRect = GUILayoutUtility.GetRect(NavWidth, navItemH, GUILayout.Width(NavWidth), GUILayout.Height(navItemH));
 	        bool isActive = _currentTab == tabId;
 	        CosmicWidgets.NavEntry entry = new CosmicWidgets.NavEntry(
 	            UILocalization.Get(TabKeys[(int)tabId]), TabCodes[(int)tabId]);
-	        if (CosmicWidgets.NavItem(itemRect, entry, isActive, null) && _currentTab != tabId)
+	        if (CosmicWidgets.NavItem(itemRect, entry, isActive, i, null) && _currentTab != tabId)
 	        {
 	            _currentTab = tabId;
 	            _genericScroll = Vector2.zero;

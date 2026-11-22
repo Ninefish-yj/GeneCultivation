@@ -58,7 +58,7 @@ namespace Code.UI
 
 		// === 当前世界真神列表 ===
 		DSGUIHelper.ColoredLabel("当前世界真神级", DSUITheme.AccentGold, _currentFontSize, (FontStyle)0);
-		int rowH = _currentFontSize + 6;
+		int rowH = Mathf.CeilToInt(UIScale.RowH(_currentFontSize, 6f));   // v0.59.17：按字体倍率给行高，不再写死
 		bool hasActiveGods = false;
 		var seenGodIds = new HashSet<long>();   // v0.26.74：同一条记录/同一个单位只渲染一次（防列表重复行）
 		GUILayout.BeginVertical((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
@@ -139,7 +139,7 @@ namespace Code.UI
 		List<Code.Realm.TrueGodManager.TrueGodData> godsList = Code.Realm.TrueGodManager.GetAllTrueGods();
 		DSGUIHelper.ColoredLabel(string.Format(UILocalization.Get("pantheon_sanctuary_fmt"), godsList?.Count ?? 0), DSUITheme.AccentGold, _currentFontSize, (FontStyle)0);
 		DSGUIHelper.ColoredLabel(UILocalization.Get("pantheon_sanctuary_hint"), DSUITheme.SecondaryText, _currentFontSize - 2, (FontStyle)0);
-		int pantheonRowH = _currentFontSize + 6;
+		int pantheonRowH = Mathf.CeilToInt(UIScale.RowH(_currentFontSize, 6f));   // v0.59.17
 		if (godsList != null && godsList.Count > 0)
 		{
 			GUILayout.BeginVertical((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });

@@ -301,6 +301,11 @@ namespace Code.UI
                 margin = new RectOffset(0, 0, 0, 0)
             };
             _cosRuleStyle.normal.background = _cosWhiteTex;
+
+            // v0.59.16：字体倍率放大后不再上下裁字（自建样式统一允许溢出）
+            DSGUISkinHelper.AllowOverflow(_cosArtTitleStyle, _cosPanelTitleStyle, _cosBodyStyle, _cosSmallStyle,
+                _cosGlyphStyle, _cosNavStyle, _cosCardTitleStyle, _cosButtonStyle, _cosRowStyle,
+                _cosRowActiveStyle, _cosDangerStyle);
         }
         #endregion
 

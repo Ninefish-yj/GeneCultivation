@@ -118,6 +118,8 @@ namespace Code.UI
             _rowStyle.normal.textColor = Color.white;
             _smallStyle = new GUIStyle(GUI.skin.label) { fontSize = 12, wordWrap = true };
             _smallStyle.normal.textColor = new Color(0.78f, 0.82f, 0.9f);
+            // v0.59.16：字体倍率放大后不再上下裁字
+            DSGUISkinHelper.AllowOverflow(_titleStyle, _rowStyle, _smallStyle);
         }
 
         private void DoGUI()

@@ -35,8 +35,14 @@ namespace Code.UI
                     fontSize = fontSize,
                     fontStyle = fontStyle,
                     wordWrap = wordWrap,
-                    alignment = alignment
+                    alignment = alignment,
+                    // v0.59.16：固定 rect 高度普遍按 1.0 倍字号写死，字体倍率调大后会被上下裁切；
+                    // 统一改为允许溢出绘制（宁可压到相邻元素，也不吃掉笔画）。
+                    clipping = TextClipping.Overflow
                 };
+                // 只清掉排版内边距，避免 skin 默认 padding 把可绘区再压小一圈
+                style.padding = new RectOffset(0, 0, 0, 0);
+                style.margin = new RectOffset(0, 0, 0, 0);
                 _labelPool[key] = style;
             }
             return style;
@@ -67,6 +73,24 @@ namespace Code.UI
         {
             int fs = SuppressFontScale ? baseFont : Code.Core.GeneCultivationConfig.ScaleFont(baseFont);
             return fs + pad;
+        }
+
+        /// <summary>
+        /// v0.59.16：单行文字实际占高（含行距）。所有「固定高度 rect + 文字」的地方都应该用它算高度，
+        /// 不要再写死 12/14/16/18——字体倍率放大后写死高度就是上下截断的直接原因。
+        /// </summary>
+        public static float LineH(int baseFont)
+        {
+            int fs = SuppressFontScale ? baseFont : Code.Core.GeneCultivationConfig.ScaleFont(baseFont);
+            return Mathf.Ceil(fs * 1.45f) + 1f;
+        }
+
+        /// <summary>v0.59.16：在固定 rect 内按「实测高度」给文字留够空间（高度不足时向下扩展）。</summary>
+        public static Rect Fit(Rect r, string text, GUIStyle style)
+        {
+            if (string.IsNullOrEmpty(text) || style == null) return r;
+            float h = DSUIText.Height(text, style, r.width);
+            return new Rect(r.x, r.y, r.width, Mathf.Max(r.height, h + 2f));
         }
 
         /// <summary>固定窄按钮宽度随字体倍率缩放，替代写死的 60/70/80/100。</summary>
@@ -196,6 +220,20 @@ namespace Code.UI
         {
             get { return DSGUIStylePool.SuppressFontScale; }
             set { DSGUIStylePool.SuppressFontScale = value; }
+        }
+
+        /// <summary>
+        /// v0.59.16：给自建样式批量开「允许溢出」。字体倍率调大后，写死高度的 rect 会把
+        /// 中文笔画上下切掉；开启后宁可压到相邻元素也不丢字。自建样式的窗口在初始化末尾调一次即可。
+        /// </summary>
+        public static void AllowOverflow(params GUIStyle[] styles)
+        {
+            if (styles == null) return;
+            for (int i = 0; i < styles.Length; i++)
+            {
+                if (styles[i] == null) continue;
+                styles[i].clipping = TextClipping.Overflow;
+            }
         }
     }
 }

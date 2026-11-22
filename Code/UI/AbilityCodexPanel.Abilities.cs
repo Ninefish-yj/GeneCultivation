@@ -91,7 +91,7 @@ namespace Code.UI
         {
             bool expanded = _abilityExpandedId == pEntry.Id;
             string tierName = TierNameOf(pEntry);
-            float rowH = Mathf.Max(36f, _currentFontSize + 18f);
+            float rowH = UIScale.AtLeast(36f, _currentFontSize, 12f);   // v0.59.17：行高跟随字体倍率
             Rect rowRect = GUILayoutUtility.GetRect(0f, rowH, GUILayout.ExpandWidth(true));
 
             // 窄卡底色 + 细边框（选中荧光，常态暗银边）
@@ -104,22 +104,22 @@ namespace Code.UI
             // 序号（荧光）
             GUIStyle idxStyle = DSGUIStylePool.Label(Mathf.Max(9, _currentFontSize - 3), FontStyle.Bold, false, TextAnchor.MiddleLeft);
             GUI.color = DSUITheme.AccentLime;
-            GUI.Label(new Rect(rowRect.x + 10f, rowRect.y, 46f, rowRect.height), "#" + NumberOf(pEntry).ToString("000"), idxStyle);
+            GUI.Label(new Rect(rowRect.x + UIScale.Px(10f), rowRect.y, UIScale.Px(46f), rowRect.height), "#" + NumberOf(pEntry).ToString("000"), idxStyle);
 
             // 名称
             GUIStyle nameStyle = DSGUIStylePool.Label(_currentFontSize, expanded ? FontStyle.Bold : FontStyle.Normal, false, TextAnchor.MiddleLeft);
             GUI.color = DSUITheme.TitleText;
-            GUI.Label(new Rect(rowRect.x + 60f, rowRect.y, rowRect.width - 170f, rowRect.height), DisplayNameOf(pEntry), nameStyle);
+            GUI.Label(new Rect(rowRect.x + UIScale.Px(60f), rowRect.y, Mathf.Max(UIScale.Px(60f), rowRect.width - UIScale.Px(170f)), rowRect.height), DisplayNameOf(pEntry), nameStyle);
 
             // 阶位标签（右）
             GUIStyle tierStyle = DSGUIStylePool.Label(Mathf.Max(9, _currentFontSize - 3), FontStyle.Normal, false, TextAnchor.MiddleRight);
             GUI.color = DSUITheme.SecondaryText;
-            GUI.Label(new Rect(rowRect.xMax - 104f, rowRect.y, 84f, rowRect.height), "[" + tierName + "]", tierStyle);
+            GUI.Label(new Rect(rowRect.xMax - UIScale.Px(104f), rowRect.y, UIScale.Px(84f), rowRect.height), "[" + tierName + "]", tierStyle);
 
             // 展开三角（最右）
             GUIStyle triStyle = DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold, false, TextAnchor.MiddleRight);
             GUI.color = DSUITheme.AccentLime;
-            GUI.Label(new Rect(rowRect.xMax - 16f, rowRect.y, 12f, rowRect.height), expanded ? "▼" : "▶", triStyle);
+            GUI.Label(new Rect(rowRect.xMax - UIScale.Px(16f), rowRect.y, UIScale.Px(12f), rowRect.height), expanded ? "▼" : "▶", triStyle);
             GUI.color = Color.white;
 
             if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && rowRect.Contains(Event.current.mousePosition))

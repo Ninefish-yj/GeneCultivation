@@ -136,11 +136,13 @@ public partial class AbilityCodexPanel : MonoBehaviour
 
 	private float NavWidth => 136f;       // v0.59.14：左侧竖排导航栏宽（徽章图标 + 页签名）
 	private float LeftPanelWidth => 246f;
+	// v0.59.16：底部状态条固定占高，内容区不再与之重叠
+	private const float FooterH = 28f;
 	// v0.26.46：标题栏实际占高（内容区高度按它反算，避免超出 Area 被裁）
 	private float _titleBarH = 30f;
 	private Vector2 _leftScroll = Vector2.zero;
 	private Rect _contentScreenRect;   // v0.26.95：内容区屏幕坐标（触控滚动判定）
-	private float ContentHeight => Mathf.Max(120f, (_windowRect).height - _titleBarH - SpacingSmall * 2f - 18f - 28f);   // v0.59.15：预留底部状态条
+	private float ContentHeight => Mathf.Max(120f, (_windowRect).height - _titleBarH - FooterH - 12f);   // v0.59.16：扣掉底部状态条
 
 	/// <summary>v0.27.17：信息栏滚动判定区域（屏幕坐标）——导航栏右侧，只滚信息栏，不再误触正文。</summary>
 	private Rect LeftScrollArea()

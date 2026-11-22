@@ -106,6 +106,11 @@ namespace Code.UI
                 _navMenuStyle.font = art;
                 _titleStyle.font = art;
             }
+
+            // v0.59.16：字体倍率放大后不再上下裁字（自建样式统一允许溢出）
+            DSGUISkinHelper.AllowOverflow(_nodeStyle, _titleStyle, _bodyStyle, _smallStyle, _navTitleStyle,
+                _navItemActive, _navItemNormal, _displayStyle, _kickerStyle, _indexStyle, _watermarkStyle,
+                _navMenuStyle, _nodeLeadStyle, _nodeStyleLeft, _nodeStyleRight, _cardHintStyle, _chevronStyle);
         }
     }
 }
