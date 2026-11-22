@@ -48,6 +48,54 @@ namespace Code.UI
         }
 
         /// <summary>供页面复用的衬线标题样式（字号按模组字体倍率缩放）。</summary>
+        private static GUIStyle _panelStyle;
+
+        /// <summary>
+        /// v0.59.22：星海玻璃面板的容器样式——给 GUILayout.BeginVertical(PanelStyle()) 用。
+        /// 替换 Unity 默认 "box"（深灰方角 + 默认内边距），让流式页签与阶位图鉴同一套观感。
+        /// </summary>
+        public static GUIStyle PanelStyle()
+        {
+            if (_panelStyle == null)
+            {
+                _panelStyle = new GUIStyle(GUI.skin.box);
+                _panelStyle.normal.background = CosmicCanvas.PanelTex;
+                _panelStyle.border = new RectOffset(12, 12, 12, 12);
+                _panelStyle.padding = new RectOffset(12, 12, 12, 12);
+                _panelStyle.margin = new RectOffset(0, 0, 0, 6);
+                _panelStyle.overflow = new RectOffset(0, 0, 0, 0);
+                _panelStyle.richText = true;
+                _panelStyle.normal.textColor = CosmicCanvas.Body;
+            }
+            return _panelStyle;
+        }
+
+        /// <summary>
+        /// v0.59.22：页签内的区块标题——左金色竖条 + 加粗标题。
+        /// 替换原来直接甩一行 ColoredLabel 的做法（没有层级，看久了所有行都是一个重量）。
+        /// </summary>
+        public static void BlockTitle(Rect r, string text, Color c)
+        {
+            GUIStyle s = DSGUIStylePool.Label(13, FontStyle.Bold, false, TextAnchor.MiddleLeft);
+            float lh = DSGUIStylePool.LineH(13);
+            CosmicCanvas.DrawVLine(new Rect(r.x, r.y + (r.height - lh) * 0.5f, 2f, lh), c);
+            Label(new Rect(r.x + UIScale.Px(10f), r.y, Mathf.Max(20f, r.width - UIScale.Px(10f)), r.height), text, s, c);
+        }
+
+        /// <summary>
+        /// v0.59.22：列表卡行（圆角玻璃 + 左侧竖条）。超能图鉴等页签原来是无圆角纯色块 + 方角描边。
+        /// </summary>
+        public static void CardRow(Rect r, bool active)
+        {
+            if (active)
+                CosmicCanvas.DrawGlass(r, CosmicCanvas.PanelActive,
+                    new Color(CosmicCanvas.Gold.r, CosmicCanvas.Gold.g, CosmicCanvas.Gold.b, 0.34f), 7f, 1f);
+            else
+                CosmicCanvas.DrawGlass(r, CosmicCanvas.Panel, CosmicCanvas.Hairline, 7f, 1f);
+            CosmicCanvas.DrawVLine(new Rect(r.x + 2f, r.y + UIScale.Px(5f), 2f, Mathf.Max(6f, r.height - UIScale.Px(10f))),
+                active ? CosmicCanvas.Gold : CosmicCanvas.GoldDim);
+        }
+
         public static GUIStyle SerifTitle(int size, TextAnchor anchor = TextAnchor.UpperLeft)
         {
             return Serif(size, anchor);

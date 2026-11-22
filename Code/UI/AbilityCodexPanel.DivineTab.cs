@@ -57,11 +57,13 @@ namespace Code.UI
 		GUILayout.Space(SpacingMedium);
 
 		// === 当前世界真神列表 ===
-		DSGUIHelper.ColoredLabel("当前世界真神级", DSUITheme.AccentGold, _currentFontSize, (FontStyle)0);
+		Rect __tGod = GUILayoutUtility.GetRect(10f, Mathf.Max(20f, DSGUIStylePool.LineH(13)),
+			GUILayout.ExpandWidth(true), GUILayout.Height(Mathf.Max(20f, DSGUIStylePool.LineH(13))));
+		CosmicWidgets.BlockTitle(__tGod, "当前世界真神级", CosmicCanvas.Gold);
 		int rowH = Mathf.CeilToInt(UIScale.RowH(_currentFontSize, 6f));   // v0.59.17：按字体倍率给行高，不再写死
 		bool hasActiveGods = false;
 		var seenGodIds = new HashSet<long>();   // v0.26.74：同一条记录/同一个单位只渲染一次（防列表重复行）
-		GUILayout.BeginVertical((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
+		GUILayout.BeginVertical(CosmicWidgets.PanelStyle(), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
 		foreach (long activeId in GetActiveIds())
 		{
 			Actor god = FindActor(activeId);
@@ -137,12 +139,14 @@ namespace Code.UI
 
 		// 圣所（真神名单）展示面板唯一归属，调试面板已移除重复
 		List<Code.Realm.TrueGodManager.TrueGodData> godsList = Code.Realm.TrueGodManager.GetAllTrueGods();
-		DSGUIHelper.ColoredLabel(string.Format(UILocalization.Get("pantheon_sanctuary_fmt"), godsList?.Count ?? 0), DSUITheme.AccentGold, _currentFontSize, (FontStyle)0);
+		Rect __tPan = GUILayoutUtility.GetRect(10f, Mathf.Max(20f, DSGUIStylePool.LineH(13)),
+			GUILayout.ExpandWidth(true), GUILayout.Height(Mathf.Max(20f, DSGUIStylePool.LineH(13))));
+		CosmicWidgets.BlockTitle(__tPan, string.Format(UILocalization.Get("pantheon_sanctuary_fmt"), godsList?.Count ?? 0), CosmicCanvas.Gold);
 		DSGUIHelper.ColoredLabel(UILocalization.Get("pantheon_sanctuary_hint"), DSUITheme.SecondaryText, _currentFontSize - 2, (FontStyle)0);
 		int pantheonRowH = Mathf.CeilToInt(UIScale.RowH(_currentFontSize, 6f));   // v0.59.17
 		if (godsList != null && godsList.Count > 0)
 		{
-			GUILayout.BeginVertical((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
+			GUILayout.BeginVertical(CosmicWidgets.PanelStyle(), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
 			foreach (Code.Realm.TrueGodManager.TrueGodData g in godsList)
 			{
 				GUILayout.BeginHorizontal((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)pantheonRowH) });
@@ -192,10 +196,12 @@ namespace Code.UI
 		// v0.18.85 神系回归池（跨存档神名记忆）子区块：展示池内单位，可召回/删除
 		// （删除圣所单位时已联动清理回归池同名记录，此处提供独立管理入口）
 		List<Code.Realm.TrueGodManager.TrueGodData> reinList = Code.Realm.TrueGodManager.GetReincarnations();
-		DSGUIHelper.ColoredLabel(string.Format(UILocalization.Get("pantheon_reincarnation_fmt"), reinList?.Count ?? 0), DSUITheme.AccentGold, _currentFontSize, (FontStyle)0);
+		Rect __tRein = GUILayoutUtility.GetRect(10f, Mathf.Max(20f, DSGUIStylePool.LineH(13)),
+			GUILayout.ExpandWidth(true), GUILayout.Height(Mathf.Max(20f, DSGUIStylePool.LineH(13))));
+		CosmicWidgets.BlockTitle(__tRein, string.Format(UILocalization.Get("pantheon_reincarnation_fmt"), reinList?.Count ?? 0), CosmicCanvas.Gold);
 		if (reinList != null && reinList.Count > 0)
 		{
-			GUILayout.BeginVertical((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
+			GUILayout.BeginVertical(CosmicWidgets.PanelStyle(), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
 			foreach (Code.Realm.TrueGodManager.TrueGodData g in reinList)
 			{
 				GUILayout.BeginHorizontal((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height((float)pantheonRowH) });

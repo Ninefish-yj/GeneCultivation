@@ -58,6 +58,57 @@ namespace Code.UI
         }
 
         // === 纹理（懒加载 + 缓存）===
+        private static Texture2D _panelTex;
+        /// <summary>
+        /// v0.59.22：9 段切片用的玻璃面板贴图（48×48，圆角 10，1px 金色发丝边 + 顶部内高光）。
+        /// 供 GUIStyle 当 normal.background 用——GUILayout 流式页签（超能/统计/宗门/灾变/神力）
+        /// 之前用的是 Unity 默认 "box"（深灰方角），和星海主题完全不是一套。
+        /// 注意：必须带真实颜色（不能只做 alpha 遮罩），因为 9 段切片不能被 GUI.color 染出边框色。
+        /// </summary>
+        public static Texture2D PanelTex
+        {
+            get
+            {
+                if (_panelTex != null) return _panelTex;
+                const int S = 48;
+                const float R = 10f;
+                var px = new Color32[S * S];
+                Color fill = Panel;
+                Color edge = Hairline;
+                Color hl = new Color(1f, 1f, 1f, 0.055f);
+                for (int y = 0; y < S; y++)
+                {
+                    for (int x = 0; x < S; x++)
+                    {
+                        float d = RoundDist(x, y, S, R);
+                        Color c;
+                        if (d > 0.55f) c = new Color(0f, 0f, 0f, 0f);
+                        else if (d > -1.1f) c = edge;
+                        else c = fill;
+                        // 顶部内高光：只在上边框内侧 1~6px，做"玻璃顶面反光"
+                        if (c.a > 0f && y > S - 8 && d <= -1.1f)
+                        {
+                            float k = Mathf.Clamp01((y - (S - 8)) / 6f);
+                            c = Color.Lerp(c, new Color(c.r + 0.16f, c.g + 0.14f, c.b + 0.20f, c.a), hl.a * k);
+                        }
+                        px[y * S + x] = c;
+                    }
+                }
+                _panelTex = Upload(S, S, px);
+                return _panelTex;
+            }
+        }
+
+        /// <summary>圆角矩形有符号距离（&lt;0 在内部）。</summary>
+        private static float RoundDist(int x, int y, int size, float radius)
+        {
+            float half = size * 0.5f;
+            float cxp = Mathf.Abs(x + 0.5f - half) - (half - radius);
+            float cyp = Mathf.Abs(y + 0.5f - half) - (half - radius);
+            float ox = Mathf.Max(cxp, 0f), oy = Mathf.Max(cyp, 0f);
+            return Mathf.Sqrt(ox * ox + oy * oy) + Mathf.Min(Mathf.Max(cxp, cyp), 0f) - radius;
+        }
+
         public static Texture2D White
         {
             get { if (_white == null) _white = Solid(); return _white; }

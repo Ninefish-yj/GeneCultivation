@@ -94,12 +94,8 @@ namespace Code.UI
             float rowH = UIScale.AtLeast(36f, _currentFontSize, 12f);   // v0.59.17：行高跟随字体倍率
             Rect rowRect = GUILayoutUtility.GetRect(0f, rowH, GUILayout.ExpandWidth(true));
 
-            // 窄卡底色 + 细边框（选中荧光，常态暗银边）
-            GUI.color = expanded ? DSUITheme.CardBgActive : DSUITheme.CardBg;
-            GUI.DrawTexture(rowRect, Texture2D.whiteTexture);
-            GUI.color = expanded ? DSUITheme.AccentLime : DSUITheme.BorderDark;
-            DrawRectBorder(rowRect, 1f);
-            GUI.color = Color.white;
+            // v0.59.22：无圆角纯色块 + 方角描边 → 与阶位图鉴/排行榜同源的圆角玻璃卡 + 左侧竖条
+            CosmicWidgets.CardRow(rowRect, expanded);
 
             // 序号（荧光）
             GUIStyle idxStyle = DSGUIStylePool.Label(Mathf.Max(9, _currentFontSize - 3), FontStyle.Bold, false, TextAnchor.MiddleLeft);
@@ -134,10 +130,12 @@ namespace Code.UI
 
         private void DrawAbilityDetail(AbilityCodexEntry pEntry)
         {
-            GUILayout.BeginVertical("box");
-            DSGUIHelper.ColoredLabel("#" + NumberOf(pEntry).ToString("000") + "  " + DisplayNameOf(pEntry)
-                + "  ·  " + SeriesNameOf(pEntry.Series) + "  ·  " + TierNameOf(pEntry),
-                DSUITheme.AccentGold, _currentFontSize, FontStyle.Bold);
+            GUILayout.BeginVertical(CosmicWidgets.PanelStyle());
+            // v0.59.22：详情标题改区块标题（左金色竖条 + 加粗），与其它页签层级一致
+            float __dh = Mathf.Max(20f, DSGUIStylePool.LineH(13));
+            Rect __dr = GUILayoutUtility.GetRect(10f, __dh, GUILayout.ExpandWidth(true), GUILayout.Height(__dh));
+            CosmicWidgets.BlockTitle(__dr, "#" + NumberOf(pEntry).ToString("000") + "  " + DisplayNameOf(pEntry)
+                + "  ·  " + SeriesNameOf(pEntry.Series) + "  ·  " + TierNameOf(pEntry), CosmicCanvas.Gold);
 
             DrawAbilityField(Bi("机制", "Mechanism"), pEntry.Mechanism);
             DrawAbilityField(Bi("画面", "Scene"), pEntry.Scene);

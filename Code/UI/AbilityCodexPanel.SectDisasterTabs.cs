@@ -101,7 +101,7 @@ namespace Code.UI
 		}
 		foreach (SectData item2 in allSects)
 		{
-			GUILayout.BeginVertical(GUI.skin.box, Array.Empty<GUILayoutOption>());
+			GUILayout.BeginVertical(CosmicWidgets.PanelStyle(), Array.Empty<GUILayoutOption>());
 			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 			// 组织名可点击：点击展开/收起组织详情（含创始人完整称号）
 			bool isExpanded = _selectedSectId == item2.Id;
@@ -220,7 +220,7 @@ namespace Code.UI
 		{
 			foreach (VoidRift item in activeRifts)
 			{
-				GUILayout.BeginVertical(GUI.skin.box, Array.Empty<GUILayoutOption>());
+				GUILayout.BeginVertical(CosmicWidgets.PanelStyle(), Array.Empty<GUILayoutOption>());
 				GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 				GUILayout.Label(string.Format(UILocalization.Get("rift_info_fmt"), item.Id, item.X, item.Y), DSGUIStylePool.Label(10, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 				GUILayout.FlexibleSpace();
@@ -238,12 +238,11 @@ namespace Code.UI
 				GUILayout.EndHorizontal();
 				GUILayout.Label(string.Format(UILocalization.Get("rift_detail_fmt"), item.Power, item.Duration, item.BirthYear), DSGUIStylePool.Label(10, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 				float num = Mathf.Clamp01(item.Power / 100f);
-				Rect rect = GUILayoutUtility.GetRect(0f, 6f, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
-				GUI.color = new Color(0.2f, 0.1f, 0.3f);
-				GUI.DrawTexture(rect, (Texture)(object)Texture2D.whiteTexture);
-				GUI.color = Color.Lerp(new Color(0.5f, 0f, 0.8f), new Color(1f, 0.2f, 0.2f), num);
-				GUI.DrawTexture(new Rect((rect).x, (rect).y, (rect).width * num, (rect).height), (Texture)(object)Texture2D.whiteTexture);
-				GUI.color = Color.white;
+				float rH = Mathf.Max(5f, UIScale.Px(6f));
+				Rect rect = GUILayoutUtility.GetRect(0f, rH, GUILayout.ExpandWidth(true), GUILayout.Height(rH));
+				// v0.59.22：白色方块拼的进度条 → 部件进度轨（颜色随强度紫→红）
+				CosmicWidgets.ProgressTrack(rect, num,
+					Color.Lerp(new Color(0.62f, 0.35f, 0.92f), CosmicCanvas.Danger, num));
 				GUILayout.EndVertical();
 				GUILayout.Space(10f);
 			}
@@ -268,7 +267,7 @@ namespace Code.UI
 		GUILayout.Space(10f);
 		Rect rect = GUILayoutUtility.GetRect(0f, 1f, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
 		Color color = GUI.color;
-		GUI.color = DSUITheme.Separator;
+		GUI.color = CosmicCanvas.Hairline;   // v0.59.22：银灰分隔线 → 金色发丝线
 		GUI.DrawTexture(rect, (Texture)(object)Texture2D.whiteTexture);
 		GUI.color = color;
 		GUILayout.Space(10f);
@@ -288,16 +287,12 @@ namespace Code.UI
 	private void DrawBar(float ratio, Color color)
 	{
 		ratio = Mathf.Clamp01(ratio);
+		// v0.59.22：GUILayout.Box 的默认皮肤是灰方块 → 改部件进度轨（圆角槽 + 填充 + 末端菱形）
 		GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-		GUILayout.Box("", (GUILayoutOption[])(object)new GUILayoutOption[2]
-		{
-			GUILayout.Width(150f),
-			GUILayout.Height(8f)
-		});
-		Rect lastRect = GUILayoutUtility.GetLastRect();
-		GUI.color = color;
-		GUI.DrawTexture(new Rect((lastRect).x + 1f, (lastRect).y + 1f, ((lastRect).width - 2f) * ratio, (lastRect).height - 2f), (Texture)(object)Texture2D.whiteTexture);
-		GUI.color = Color.white;
+		float h = Mathf.Max(5f, UIScale.Px(6f));
+		float w = Mathf.Min(150f, Mathf.Max(60f, UIScale.Px(150f)));
+		Rect slot = GUILayoutUtility.GetRect(w, h, GUILayout.Width(w), GUILayout.Height(h));
+		CosmicWidgets.ProgressTrack(slot, ratio, color);
 		GUILayout.EndHorizontal();
 	}
 

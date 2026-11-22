@@ -27,9 +27,11 @@ namespace Code.UI
 		// v0.26.46：左栏内容可能超出可见高度（大字），包一层滚动，不再被 Area 裁掉
 		_leftScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_leftScroll,
 			(GUILayoutOption[])(object)new GUILayoutOption[2] { GUILayout.Width(LeftPanelWidth), GUILayout.Height(ContentHeight) }), LeftScrollArea());
-		GUILayout.BeginVertical("box", (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
-		// v0.59.14 HUD 小节头：// 前缀副标 + 左对齐页签名（截图左侧档案栏式）
-		DSGUIHelper.ColoredLabel("// ARCHIVE", DSUITheme.SecondaryText, Mathf.Max(9, _currentFontSize - 4));
+		// v0.59.22：Unity 默认 "box"（深灰方角）换成星海玻璃面板，与阶位图鉴同源
+		GUILayout.BeginVertical(CosmicWidgets.PanelStyle(), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
+		Rect archiveCap = GUILayoutUtility.GetRect(10f, Mathf.Max(16f, DSGUIStylePool.LineH(9)),
+			GUILayout.ExpandWidth(true), GUILayout.Height(Mathf.Max(16f, DSGUIStylePool.LineH(9))));
+		CosmicWidgets.SectionLabel(archiveCap, "// ARCHIVE");
 		DSGUIHelper.ColoredLabel(UILocalization.Get(TabKeys[(int)_currentTab]), DSUITheme.TitleText, _currentFontSize + 1, FontStyle.Bold);
 		DSGUIHelper.Separator();
 		switch (_currentTab)
@@ -54,11 +56,10 @@ namespace Code.UI
 			GUILayout.Label("[" + pct + "%]", pctStyle);
 			GUI.color = Color.white;
 			GUILayout.EndHorizontal();
-			// 进度条：暗槽 + 荧光填充
-			Rect progressBar = GUILayoutUtility.GetRect(210f, 8f);
-			GUI.Box(progressBar, "");
-			Rect progressFill = new Rect(progressBar.x, progressBar.y, progressBar.width * (float)unlockedRealmCount / 13f, progressBar.height);
-			GUI.DrawTexture(progressFill, (Texture)(object)DSUITheme.AccentLimeTexture);
+			// v0.59.22：进度条改部件（圆角槽 + 金色填充 + 末端菱形），原来用 GUI.Box 的默认皮肤，是个灰方块
+			Rect progressBar = GUILayoutUtility.GetRect(210f, Mathf.Max(4f, UIScale.Px(5f)),
+				GUILayout.ExpandWidth(true), GUILayout.Height(Mathf.Max(4f, UIScale.Px(5f))));
+			CosmicWidgets.ProgressTrack(progressBar, (float)unlockedRealmCount / 13f, CosmicCanvas.Gold);
 			GUILayout.Space(10f);
 			DSGUIHelper.ColoredLabel(UILocalization.CurrentLanguage == "en" ? "Select a realm card to view its details" : UILocalization.Get("codex_click_tier_card"), DSUITheme.SecondaryText, _currentFontSize - 2, (FontStyle)0);
 			GUILayout.Space(12f);
@@ -524,13 +525,10 @@ namespace Code.UI
 		{
 			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 			GUILayout.Label($"{j + 1,2}. {array[j]}: {tierDist[j]}", DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
-			GUI.color = DSUITheme.GetTierColor(j + 1);
-			GUILayout.Box("", (GUILayoutOption[])(object)new GUILayoutOption[2]
-			{
-				GUILayout.Width((float)tierDist[j] / (float)num7 * num8),
-				GUILayout.Height(Mathf.Max(8f, (float)(num2 - 6)))
-			});
-			GUI.color = Color.white;
+			float distW = Mathf.Max(2f, (float)tierDist[j] / (float)num7 * num8);
+			float distH = Mathf.Max(5f, (float)(num2 - 6));
+			Rect distBar = GUILayoutUtility.GetRect(distW, distH, GUILayout.Width(distW), GUILayout.Height(distH));
+			CosmicWidgets.ProgressTrack(distBar, 1f, DSUITheme.GetTierColor(j + 1));
 			GUILayout.EndHorizontal();
 		}
 		GUILayout.Space(SpacingMedium);
