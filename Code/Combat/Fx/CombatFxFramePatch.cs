@@ -95,6 +95,18 @@ namespace Code.Combat.Fx
                 // v0.46.0：特效分级降级计时器
                 try { FxGovernor.Tick(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
+                // v0.59.27：姿态层改为每帧驱动（原在下面"非核心系统每 3 帧一次"的块里）。
+                //   那个块给的是单帧 elapsed，等于时间轴只跑 1/3 速度——0.46s 的击飞被拉成 ~1.4s；
+                //   而且 move_jump_offset 每 3 帧才写一次，动作是 3 帧一跳；更糟的是
+                //   CombatMovePose.Apply 会先把偏移置到峰值、等下一次 Tick 才纠正，
+                //   起手最多 3 帧停在峰值（正是 v0.59.21 要消掉的"闪一下"）。
+                //   两个字典只装"当前正在做动作/挨打"的单位，常态个位数，每帧跑可忽略。
+                if (!highSpeed)
+                {
+                    try { Code.Combat.Moves.CombatMovePose.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("MovePose", e); }      // v0.21.5 招式动作姿态
+                    try { Code.Combat.Moves.CombatImpactPose.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("ImpactPose", e); }    // v0.21.11 受击反应姿态
+                }
+
                 // v0.45.6：非核心系统每3帧跑一次，人口多了也不卡
                 _frameCounter++;
                 if (!highSpeed && _frameCounter % 3 == 0)
@@ -118,13 +130,13 @@ namespace Code.Combat.Fx
                         {
                             try { Code.Combat.Fx.CombatAuraFx.EnsureForAllHighTier(UnityEngine.Time.realtimeSinceStartup); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                             try { Code.Combat.Fx.CombatAuraFx.Prune(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                            // v0.59.27：清掉死亡单位遗落在地上的能量刃（虚体武器不该留实体贴图）
+                            try { Code.Combat.VirtualWeaponSystem.SweepDroppedBlades(UnityEngine.Time.realtimeSinceStartup); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                             try { Code.Combat.Fx.CombatAuraFx.TickOrbiters(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }   // v0.35.0：环绕光点
                             try { Code.Combat.Fx.RealmAuraFx.Tick(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }         // v0.45.0：境界常驻描边光环
                         }
                         finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxAura, auraT0); }
 
-                        try { Code.Combat.Moves.CombatMovePose.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("MovePose", e); }      // v0.21.5 招式动作姿态衰减
-                        try { Code.Combat.Moves.CombatImpactPose.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("ImpactPose", e); }    // v0.21.11 受击反应姿态衰减
                         try { Code.Realm.Prototype.SummonEngine.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("SummonEngine", e); }   // v0.18.99 召唤物生命周期（与演出同节奏）
                         // v0.56.0：图鉴超能改为"普攻攒怒、满怒施放"（RageSystem），不再定时扫描自动施法
                         try { Code.Combat.Moves.CombatMoveDirector.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("MoveDirector", e); }  // v0.21.0 招式冷却

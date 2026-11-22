@@ -58,7 +58,6 @@ namespace Code.Combat.Fx
         private static Transform _root;
         private static float _nextScan;
         private static int _frame;
-        private static Sprite _haloSprite; // 预生成的圆形光环sprite
 
         /// <summary>4 方向偏移（像素），真神再加 2 像素外圈。</summary>
         private static readonly Vector2[] Offsets =
@@ -78,36 +77,6 @@ namespace Code.Combat.Fx
                 case 12: return new Color(0.85f, 0.75f, 1.00f);  // 真神：紫
                 default: return new Color(1.00f, 1.00f, 1.00f); // 超神及以上：白
             }
-        }
-
-        /// <summary>预生成圆形光环sprite。</summary>
-        private static void EnsureHaloSprite()
-        {
-            if (_haloSprite != null) return;
-            // 生成一个32x32的半透明圆
-            int size = 32;
-            Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
-            tex.filterMode = FilterMode.Bilinear;
-            Color[] pixels = new Color[size * size];
-            float center = size / 2f;
-            float radius = size / 2f - 1f;
-            for (int y = 0; y < size; y++)
-            {
-                for (int x = 0; x < size; x++)
-                {
-                    float dx = x - center + 0.5f;
-                    float dy = y - center + 0.5f;
-                    float dist = Mathf.Sqrt(dx * dx + dy * dy);
-                    // 边缘渐变：中心不透明，边缘透明
-                    float alpha = Mathf.Clamp01(1f - dist / radius);
-                    // 让边缘更柔和
-                    alpha = alpha * alpha;
-                    pixels[y * size + x] = new Color(1f, 1f, 1f, alpha);
-                }
-            }
-            tex.SetPixels(pixels);
-            tex.Apply();
-            _haloSprite = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
         }
 
         /// <summary>每帧驱动。由 CombatFxFramePatch 调用。</summary>
@@ -153,6 +122,12 @@ namespace Code.Combat.Fx
             {
                 Actor a = vis.array[i];
                 if (a == null || !rd.has_normal_render[i]) continue;
+                // v0.59.27：尸体不维护描边/脚环/修炼纹。
+                //   visible_units 里**包含死亡单位**（ActorManager.fillVisibleObjects 只筛 visible + is_visible），
+                //   而这里原来只看"本帧是否可见"就续命，于是 11 阶+ 死亡后那 4~8 个金色描边 + 金色脚环
+                //   会继续套在尸体上，直到尸体消失才被回收——看起来就是"登神级死了还留着一圈贴图"。
+                //   Scan() 建环时是查了 isAlive 的，维护时漏了；这里补齐，死亡当帧即释放（Seen 保持 -1）。
+                if (!a.isAlive()) continue;
                 long id = a.data != null ? a.data.id : -1;
                 if (id < 0) continue;
                 Ring r;
@@ -243,13 +218,13 @@ namespace Code.Combat.Fx
         /// <summary>摆放/更新单个描边。</summary>
         private static void Place(Ring r, Sprite s, Vector3 pos, Vector3 sc, Vector3 rot, bool fight, float time)
         {
-            EnsureHaloSprite();
             bool high = r.Tier >= 10;
 
             // v0.45.29：登神三阶分层特效（三层旋转符文环）
-            // 登神（11阶）：4个描边 + 1层脚下金色光环（简单圆环，缓慢旋转）
-            // 真神（12阶）：6个描边 + 2层脚下紫色光环（内层旋转 + 外层反向旋转）
-            // 超神（13阶）：8个描边 + 3层脚下白色光环（三层旋转，像天体符文环）
+            // 登神（11阶）：4个描边 + 1层法阵环
+            // 真神（12阶）：6个描边 + 2层法阵环（内层核心正转 + 外层符文带反转）
+            // 超神（13阶）：8个描边 + 3层法阵环（心层六芒 / 中层双刻度 / 外层符文带）
+            // v0.59.28：环本体改由 RealmHaloArt 按时阶分别生成（镂空法阵），不再是同一张柔光圆盘叠层。
             int want = !high ? 0 : (r.Tier >= 13 ? 8 : (r.Tier >= 12 ? 6 : 4));
             while (r.N < want)
             {
@@ -259,14 +234,14 @@ namespace Code.Combat.Fx
                 r.R[r.N++] = sr;
             }
 
-            // 脚下光环：登神1层/真神2层/超神3层
+            // 脚下法阵环：登神1层/真神2层/超神3层（每层一张不同的镂空法阵，见 RealmHaloArt）
             int wantHalo = !high ? 0 : (r.Tier >= 13 ? 3 : (r.Tier >= 12 ? 2 : (r.Tier >= 11 ? 1 : 0)));
             while (r.HaloN < wantHalo)
             {
                 SpriteRenderer sr = TakeHalo();
                 if (sr == null) break;
                 sr.sortingOrder = 870;
-                sr.sprite = _haloSprite;
+                sr.sprite = RealmHaloArt.Get(r.Tier, r.HaloN);
                 r.Halo[r.HaloN++] = sr;
             }
 
@@ -327,6 +302,9 @@ namespace Code.Combat.Fx
             {
                 SpriteRenderer sr = r.Halo[k];
                 if (sr == null) continue;
+                // 升/降阶时换图（环按"阶位+层号"取，层号不变但阶位会变）
+                Sprite wantSprite = RealmHaloArt.Get(r.Tier, k);
+                if ((object)sr.sprite != wantSprite) sr.sprite = wantSprite;
                 // 光环大小：相对本体高度（登神1.5倍/真神1.55~1.85/超神1.5~2.1，内层小外层大）
                 float haloScale;
                 float rotSpeed;
@@ -354,8 +332,10 @@ namespace Code.Combat.Fx
                 sr.transform.localScale = new Vector3(haloScale, haloScale, 1f);
                 // 光环颜色：登神金/真神紫/超神白
                 Color haloColor = TierColor(r.Tier);
-                // 光环透明度：内层更亮，外层更淡
-                float haloAlpha = k == 0 ? a * 0.4f : (k == 1 ? a * 0.25f : a * 0.15f);
+                // 透明度：内层更亮、外层更淡。
+                // v0.59.28：法阵环是 1~2px 的细线（旧版是实心柔光圆盘），同样的 alpha 会淡到看不见，
+                // 所以整体上调一档；实心面上糊成一片的问题反而没了，视觉亮度不会过。
+                float haloAlpha = k == 0 ? a * 0.62f : (k == 1 ? a * 0.40f : a * 0.26f);
                 haloColor.a = Mathf.Clamp01(haloAlpha);
                 sr.color = haloColor;
                 if (!sr.enabled) sr.enabled = true;

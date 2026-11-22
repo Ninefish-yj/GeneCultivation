@@ -50,6 +50,7 @@ namespace Code.Combat.Fx
                 float s1 = Mathf.Max(0.08f, fx.Size1 * scale);
                 float life = Mathf.Max(0.12f, fx.Life * time);
                 float lead = fx.LeadTime;
+                float impactDelay = fx.ImpactDelay;   // 命中帧：爆发/震屏/停帧/环同刻锚点
                 float alpha0 = Mathf.Clamp01(fx.Alpha0);
                 float alpha1 = Mathf.Clamp01(fx.Alpha1);
                 float spin = fx.Spin;
@@ -65,7 +66,7 @@ namespace Code.Combat.Fx
                         break;
                     case AbilityFxPattern.Summon:
                         SpawnField(pPos, art, frames, flipFps, flipLoop, sub, tint, s0, s1, life, lead, alpha0, alpha1, spin);
-                        SpawnBurst(pPos, sub ?? art, null, 15f, false, tint, s0 * 0.7f, s1 * 0.7f, life, lead, alpha0, alpha1, spin, count);
+                        SpawnBurst(pPos, sub ?? art, null, 15f, false, tint, s0 * 0.7f, s1 * 0.7f, life, impactDelay, alpha0, alpha1, spin, count);
                         break;
                     case AbilityFxPattern.Attach:
                         SpawnAttach(pTarget != null ? pTarget : pCaster, art, tint, s1, lead, life, alpha0, alpha1, spin);
@@ -74,13 +75,13 @@ namespace Code.Combat.Fx
                         SpawnBuff(pCaster, art, tint, s0, s1, lead, life, alpha0, alpha1, spin);
                         break;
                     case AbilityFxPattern.Wave:
-                        SpawnWave(pPos, art, frames, flipFps, flipLoop, tint, s0, s1, lead, life, alpha0, alpha1, spin);
+                        SpawnWave(pPos, art, frames, flipFps, flipLoop, tint, s0, s1, impactDelay, life, alpha0, alpha1, spin);
                         break;
                     default:
-                        SpawnBurst(pPos, art, frames, flipFps, flipLoop, tint, s0, s1, life, lead, alpha0, alpha1, spin, count);
+                        SpawnBurst(pPos, art, frames, flipFps, flipLoop, tint, s0, s1, life, impactDelay, alpha0, alpha1, spin, count);
                         if (sub != null)
                             SpawnBurst(pPos, sub, null, 15f, false, ShiftHue(tint, -16f), s0 * 0.8f, s1 * 0.65f, life * 0.9f,
-                                lead + fx.Release * time * 0.3f, alpha0 * 0.85f, alpha1, -spin, 1);
+                                impactDelay + fx.Release * time * 0.15f, alpha0 * 0.85f, alpha1, -spin, 1);
                         break;
                 }
 
@@ -101,9 +102,34 @@ namespace Code.Combat.Fx
             }
         }
 
-        private static Color A(Color pTint, float pAlpha)
+        /// <summary>
+        /// 五段演出包络：透明淡入 → 本色 → 高光 → 本色保持 → 淡出。
+        /// 替代原来两段 Color(a0→a1) 的硬起手：第一站透明先淡入到规格亮度，主体保持后再淡出，
+        /// 消除"啪地蹦出来"与寿命末帧硬消失。RGB 高光口径与 FxEase 一致。
+        /// </summary>
+        private static void ApplyEnvelope(CombatFxParticle p, Color pTint, float pA0, float pA1)
         {
-            return new Color(pTint.r, pTint.g, pTint.b, pAlpha);
+            if (p == null) return;
+            float a0 = Mathf.Clamp01(pA0);
+            float a1 = Mathf.Clamp01(pA1);
+            Color clear = new Color(pTint.r, pTint.g, pTint.b, 0f);
+            Color mid = new Color(pTint.r, pTint.g, pTint.b, a0);
+            Color hi = new Color(
+                Mathf.Min(1f, pTint.r * 0.35f + 0.65f),
+                Mathf.Min(1f, pTint.g * 0.35f + 0.65f),
+                Mathf.Min(1f, pTint.b * 0.35f + 0.65f), a0);
+            Color end = new Color(pTint.r, pTint.g, pTint.b, a1);
+            p.Color(clear, mid, hi, mid, end);
+        }
+
+        /// <summary>三段淡入淡出包络：透明 → 主体亮度 → 淡出。用于环/残留/氛围/点缀等低透明层。</summary>
+        private static void ApplyFade(CombatFxParticle p, Color pTint, float pA0, float pA1)
+        {
+            if (p == null) return;
+            Color clear = new Color(pTint.r, pTint.g, pTint.b, 0f);
+            Color mid = new Color(pTint.r, pTint.g, pTint.b, Mathf.Clamp01(pA0));
+            Color end = new Color(pTint.r, pTint.g, pTint.b, Mathf.Clamp01(pA1));
+            p.Color(clear, mid, end);
         }
 
         /// <summary>v0.57.1：色相偏移，给第二层/点缀层制造冷暖对比（低饱和的图元保持不变）。</summary>
@@ -150,7 +176,8 @@ namespace Code.Combat.Fx
                 if (p == null) continue;
                 p.Delay = pDelay + i * 0.02f;
                 p.Sized(pS0 * (1f + 0.06f * i), pS1);
-                p.Color(A(pTint, pA0), A(pTint, pA1));
+                ApplyEnvelope(p, pTint, pA0, pA1);
+                p.Punch();
                 p.Spin = (i & 1) == 0 ? pSpin : -pSpin;
             }
         }
@@ -171,9 +198,8 @@ namespace Code.Combat.Fx
             if (p != null)
             {
                 p.Delay = pDelay;
-                p.Moving(dir * speed, 0f, flight, 0f)
-                    .Sized(pS0, pS1)
-                    .Color(A(pTint, pA0), A(pTint, pA1));
+                p.Moving(dir * speed, 0f, flight, 0f).Sized(pS0, pS1);
+                ApplyEnvelope(p, pTint, pA0, pA1);
                 p.FaceVel = true;
                 p.Rot = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
                 p.Spin = pSpin;
@@ -192,7 +218,7 @@ namespace Code.Combat.Fx
                 {
                     p.Delay = pDelay;
                     p.Sized(pS0, pS1);
-                    p.Color(A(pTint, pA0), A(pTint, pA1));
+                    ApplyEnvelope(p, pTint, pA0, pA1);
                     p.Spin = pSpin;
                 }
             }
@@ -203,7 +229,7 @@ namespace Code.Combat.Fx
                 {
                     s.Delay = pDelay + pLife * 0.1f;
                     s.Sized(pS0 * 0.6f, pS1 * 0.7f);
-                    s.Color(A(pTint, pA0 * 0.8f), A(pTint, pA1));
+                    ApplyFade(s, pTint, pA0 * 0.8f, pA1);
                     s.Spin = -pSpin;
                 }
             }
@@ -220,7 +246,7 @@ namespace Code.Combat.Fx
             p.FollowActor = pTarget;
             p.FollowOffset = new Vector2(0f, 0.3f);
             p.Sized(pS1 * 0.35f, pS1 * 0.55f);
-            p.Color(A(pTint, pA0), A(pTint, pA1));
+            ApplyEnvelope(p, pTint, pA0, pA1);
             p.Spin = pSpin;
         }
 
@@ -236,7 +262,7 @@ namespace Code.Combat.Fx
                 p.FollowActor = pCaster;
                 p.FollowOffset = new Vector2(0f, 0.2f);
                 p.Sized(pS0, pS1);
-                p.Color(A(pTint, pA0), A(pTint, pA1));
+                ApplyEnvelope(p, pTint, pA0, pA1);
                 p.Spin = pSpin;
             }
         }
@@ -254,7 +280,7 @@ namespace Code.Combat.Fx
                 {
                     p.Delay = pDelay;
                     p.Sized(pS0 * 0.8f, pS1 * 1.1f);
-                    p.Color(A(pTint, Mathf.Min(1f, pA0 + 0.05f)), A(pTint, pA1));
+                    ApplyFade(p, pTint, Mathf.Min(1f, pA0 + 0.05f), pA1);
                     p.Spin = 0f;
                 }
             }
@@ -287,7 +313,7 @@ namespace Code.Combat.Fx
                     if (p != null)
                     {
                         p.Sized(r0, r1);
-                        p.Color(new Color(pTint.r, pTint.g, pTint.b, 0.75f), new Color(pTint.r, pTint.g, pTint.b, 0f));
+                        ApplyFade(p, pTint, 0.75f, 0f);
                         p.Spin = 20f;
                     }
                     ApplyShake(shake);
@@ -320,7 +346,7 @@ namespace Code.Combat.Fx
                 case 2: dur = 0.22f; intensity = 0.22f; break;
                 default: dur = 0.30f; intensity = 0.45f; break;
             }
-            World.world.startShake(dur, 0.04f, intensity);
+            FxShakeGate.Request(dur, 0.04f, intensity);
         }
 
         private static void ApplyTerrain(Actor pCaster, Vector2 pPos, int pTerrain)
@@ -343,7 +369,7 @@ namespace Code.Combat.Fx
             CombatFxParticle p = CombatFxCore.Spawn(sprite, pPos, Px, life, FxLayer.Ground, 6);
             if (p == null) return;
             p.Sized(0.28f * pScale, 0.55f * pScale);
-            p.Color(new Color(pTint.r, pTint.g, pTint.b, 0.42f), new Color(pTint.r, pTint.g, pTint.b, 0.02f));
+            ApplyFade(p, pTint, 0.42f, 0.02f);
             p.Spin = 0f;
         }
 
@@ -377,7 +403,7 @@ namespace Code.Combat.Fx
                 p.Delay = pFx.LeadTime + i * 0.08f;
                 p.Moving(new Vector2(i == 0 ? -0.15f : 0.15f, 0.45f), 0f, 0f, 0f);
                 p.Sized(0.16f, 0.04f);
-                p.Color(A(pTint, 0.35f), A(pTint, 0f));
+                ApplyFade(p, pTint, 0.35f, 0f);
             }
         }
 
@@ -409,7 +435,7 @@ namespace Code.Combat.Fx
                 if (p == null) continue;
                 p.Delay = pFx.LeadTime + i * 0.05f;
                 p.Sized(pS1 * (0.22f + 0.06f * i), pS1 * (0.9f + 0.15f * i));
-                p.Color(A(pTint, 0.75f), A(pTint, 0f));
+                ApplyFade(p, pTint, 0.75f, 0f);
                 p.Spin = (i & 1) == 0 ? 18f : -18f;
             }
         }
@@ -449,8 +475,8 @@ namespace Code.Combat.Fx
                 0.30f * pTime, FxLayer.Top, 24);
             if (p == null) return;
             p.Delay = 0.04f;
-            p.Sized(pSize * 0.08f, pSize * 0.22f)
-                .Color(A(pTint, 0.80f), A(pTint, 0f));
+            p.Sized(pSize * 0.08f, pSize * 0.22f);
+            ApplyFade(p, pTint, 0.80f, 0f);
             p.Spin = (h & 1u) == 0 ? 120f : -120f;
         }
     }

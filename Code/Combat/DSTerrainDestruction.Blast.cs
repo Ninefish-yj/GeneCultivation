@@ -205,6 +205,7 @@ namespace Code.Combat
         public static void Quake(int force, Vector2 at)
         {
             if (World.world == null || force <= 0) return;
+            if (!Code.Combat.Fx.FxShakeGate.Enabled) return;   // v0.59.27：屏幕震动总闸关闭
             try
             {
                 Camera cam = Camera.main;
@@ -222,12 +223,12 @@ namespace Code.Combat
                     if (intensity <= _lastQuakeIntensity) return;
                     _lastQuakeIntensity = intensity;
                     _lastQuakeReal = now;
-                    World.world.startShake(duration, 0.04f, intensity);
+                    Code.Combat.Fx.FxShakeGate.Request(duration, 0.04f, intensity);
                     return;
                 }
                 _lastQuakeReal = now;
                 _lastQuakeIntensity = intensity;
-                World.world.startShake(duration, 0.04f, intensity);
+                Code.Combat.Fx.FxShakeGate.Request(duration, 0.04f, intensity);
             }
             catch (Exception e)
             {

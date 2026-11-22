@@ -192,7 +192,7 @@ namespace Code.Combat.Fx
         private static Material _normal;
         /// <summary>v0.48.4：叠加混合材质（顶层/电影层），让白核真正发光而不是糊成白块。</summary>
         private static Material _additive;
-        private static int _layerGround, _layerUnits, _layerTop;
+        private static int _layerGround, _layerUnits, _layerTop, _layerScreen;
 
         public static int Live => _live.Count;
         /// <summary>v0.47.9：池中空闲粒子数（诊断用）</summary>
@@ -201,6 +201,9 @@ namespace Code.Combat.Fx
         /// <summary>v0.57.0：屏幕演出层复用的材质（EnsureInit 后有效）。</summary>
         internal static Material AdditiveMaterial { get { EnsureInit(); return _additive; } }
         internal static Material NormalMaterial { get { EnsureInit(); return _normal; } }
+
+        /// <summary>v0.59.27：屏幕演出（全屏白闪/集中线）排序层 ID——贴相机的全屏覆盖，取最高世界层压过地块/单位/覆盖物。</summary>
+        internal static int ScreenLayerId { get { EnsureInit(); return _layerScreen; } }
 
         /// <summary>原版 fx 特效帧宽归一化：把 EffectsLibrary 特效缩放到「目标世界宽」。
         /// 原版 fx 素材帧宽大（256px+），EffectsLibrary 的 prepare(scale) 是精灵缩放倍数
@@ -279,6 +282,11 @@ namespace Code.Combat.Fx
             if (_layerGround < 0) _layerGround = _layerUnits;
             _layerTop = worldLayer >= 0 ? worldLayer : Layer("EffectsTop");
             if (_layerTop < 0) _layerTop = _layerUnits;
+            // v0.59.27：屏幕演出层（贴相机全屏白闪/集中线）——取最高世界层 MapOverlay，压过地块/单位/覆盖物；
+            // 不存在再回落 EffectsTop / _layerTop，绝不回落默认层 0（在地形之下 → 完全看不见）
+            _layerScreen = Layer("MapOverlay");
+            if (_layerScreen < 0) _layerScreen = Layer("EffectsTop");
+            if (_layerScreen < 0) _layerScreen = _layerTop;
         }
 
         private static int Layer(string name)
@@ -570,7 +578,14 @@ namespace Code.Combat.Fx
                 {
                     p.Rot = Mathf.Atan2(p.Vel.y, p.Vel.x) * Mathf.Rad2Deg - 90f;
                 }
-                p.Rot += p.Spin * step;
+                // 角速度起收缓动：有限寿命件首尾减速到 0、中段满速，消除匀速机械转；
+                // 常驻循环件（Life=∞）保持恒定转速，不套用起收窗。
+                float spin = p.Spin;
+                if (p.Life < float.PositiveInfinity && p.Spin != 0f)
+                {
+                    spin *= k * (1f - k) * 4f;
+                }
+                p.Rot += spin * step;
                 p.Tr.localRotation = Quaternion.Euler(0f, 0f, p.Rot);
                 p.R.enabled = true;
             }

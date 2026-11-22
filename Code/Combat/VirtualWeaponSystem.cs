@@ -304,5 +304,80 @@ namespace Code.Combat
                 DSDebug.Verbose($"[GeneCultivation] 虚拟武器攻击特效播放失败: {e.Message}");
             }
         }
+
+        // ============================================================
+        //  v0.59.27 死亡收刃（修"登神级死后留下一条淡蓝刃形贴图"）
+        //
+        //  用户截图的真相：那不是特效残留，是**掉落在地上的能量刃物品**。
+        //  原版 Actor.die() → takeAwayItems() 把装备槽里的物品全丢出来：
+        //    · 在城里 → 进城市仓库（看不见）
+        //    · 不在城里（荒野/海面）→ 就地落地成 Item 实体，渲染就是
+        //      items/weapons/w_ds_energy_blade 那张淡蓝刃形贴图，躺在那儿不会消失
+        //  而能量刃是模组发给每个觉醒单位的虚体武器（EnsureEnergyWeapon 空槽自动装），
+        //  人人有份、死后必掉 → 战场上满地/满海都是这种蓝条。
+        //
+        //  处理：死前把刃从槽里摘掉并标记销毁（这样 die() 的 takeAwayItems 收不到它），
+        //        再低频扫一遍已经掉在地上的旧残留。
+        // ============================================================
+        private static float _nextBladeSweep;
+        private static readonly List<Item> _bladeSweepBuf = new List<Item>(16);
+
+        /// <summary>死亡前收走能量刃：先摘槽（不进掉落列表）再标记销毁（不留实体）。</summary>
+        public static void DissolveEnergyBlade(Actor a)
+        {
+            try
+            {
+                if (a == null || a.equipment == null) return;
+                ActorEquipmentSlot slot = a.equipment.weapon;
+                if (slot == null || slot.isEmpty()) return;
+                Item item = slot.getItem();
+                if (item == null) return;
+                EquipmentAsset asset = item.getAsset();
+                if (asset == null || asset.id != WEAPON_ITEM_ID) return;   // 玩家自定义武器照常掉落
+                slot.takeAwayItem();        // 先摘槽：后面 die() 的 takeAwayItems() 就收不到它
+                item.setShouldBeRemoved();  // 虚体消散，不留贴图
+            }
+            catch (Exception e) { DSDebug.Verbose("[虚拟武器] 收刃异常: " + e.Message); }
+        }
+
+        /// <summary>低频清理已经掉在地上的能量刃（旧存档里死亡单位留下的那些）。</summary>
+        public static void SweepDroppedBlades(float pNow)
+        {
+            try
+            {
+                if (pNow < _nextBladeSweep) return;
+                _nextBladeSweep = pNow + 10f;
+                if (World.world == null || World.world.items == null) return;
+                _bladeSweepBuf.Clear();
+                foreach (Item it in World.world.items)
+                {
+                    if (it == null || it.shouldbe_removed) continue;
+                    if (it.unit_has_it || it.city_has_it) continue;   // 还在人手里/进了城，不动
+                    EquipmentAsset asset = it.getAsset();
+                    if (asset == null || asset.id != WEAPON_ITEM_ID) continue;
+                    _bladeSweepBuf.Add(it);
+                }
+                for (int i = 0; i < _bladeSweepBuf.Count; i++)
+                {
+                    try { _bladeSweepBuf[i].setShouldBeRemoved(); } catch { }
+                }
+            }
+            catch (Exception e) { DSDebug.Verbose("[虚拟武器] 残留清理异常: " + e.Message); }
+        }
+    }
+
+    /// <summary>
+    /// 死亡前收刃（v0.59.27）：原版 die() 会把装备当战利品丢到地上，
+    /// 能量刃这种模组发的虚体武器不该留实体——否则每死一个觉醒/登神单位，海上就多一条淡蓝刃贴图。
+    /// </summary>
+    [HarmonyPatch(typeof(Actor), "die")]
+    internal static class EnergyBladeDeathPatch
+    {
+        [HarmonyPrefix]
+        [HarmonyPriority(Priority.First)]
+        private static void Prefix(Actor __instance)
+        {
+            try { VirtualWeaponSystem.DissolveEnergyBlade(__instance); } catch { }
+        }
     }
 }

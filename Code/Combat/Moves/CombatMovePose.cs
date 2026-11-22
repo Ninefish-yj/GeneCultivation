@@ -47,6 +47,7 @@ namespace Code.Combat.Moves
     public static class CombatMovePose
     {
         internal static readonly Dictionary<Actor, PoseState> _poses = new Dictionary<Actor, PoseState>();
+        private static readonly List<Actor> _deadBuffer = new List<Actor>();
 
         // ------------------------------------------------------ 姿态轨 --
         // 复用数组，动作触发时零分配。语义：t=0 起始位，t=1 必须回 0（否则姿态结束时单位会瞬移回原点）。
@@ -227,7 +228,10 @@ namespace Code.Combat.Moves
         {
             if (_poses.ContainsKey(a)) Restore(a);       // 先还原旧姿态
             _poses[a] = s;
-            a.move_jump_offset = new Vector2(s.OriginX + s.PeakX, s.OriginY + s.PeakY);
+            // v0.59.27：起手写原点而不是峰值。姿态层现在每帧跑，下一次 Tick 就会按轨道采样，
+            // 而原来先置峰值要等下一次 Tick 才纠正——中间那几帧就是"闪一下"（v0.59.21 想消掉的）。
+            // 轨道的 t=0 采样值恒为 0，所以写原点与 Tick 的第一帧一致。
+            a.move_jump_offset = new Vector2(s.OriginX, s.OriginY);
         }
 
         private static void Restore(Actor a)
@@ -237,11 +241,13 @@ namespace Code.Combat.Moves
             _poses.Remove(a);
         }
 
-        /// <summary>每帧驱动：姿态衰减 + 清除死亡单位（由 CombatFxFramePatch 调用）。</summary>
+        /// <summary>每帧驱动：姿态衰减 + 清除死亡单位（由 CombatFxFramePatch 调用）。
+        /// v0.59.27：改为每帧驱动后不再每帧 new List，改用复用缓冲（PERF.md 零分配要求）。</summary>
         public static void Tick(float dt)
         {
             if (_poses.Count == 0) return;
-            var dead = new List<Actor>();
+            List<Actor> dead = _deadBuffer;
+            dead.Clear();
             foreach (var kv in _poses)
             {
                 Actor a = kv.Key;

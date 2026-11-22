@@ -313,6 +313,12 @@
       "Callback": "GeneCultivationConfig:EnableRichFxCallBack"
     },
     {
+      "Id": "EnableScreenShake",
+      "Type": "SWITCH",
+      "BoolVal": true,
+      "Callback": "GeneCultivationConfig:EnableScreenShakeCallBack"
+    },
+    {
       "Id": "DifficultyScale",
       "Type": "SLIDER",
       "FloatVal": 1.0,

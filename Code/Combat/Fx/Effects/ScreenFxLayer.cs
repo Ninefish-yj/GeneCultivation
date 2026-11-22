@@ -135,8 +135,9 @@ namespace Code.Combat.Fx
             _flash = go.AddComponent<SpriteRenderer>();
             _flash.sprite = CombatFxArt.White;
             _flash.sharedMaterial = CombatFxCore.AdditiveMaterial;
-            // 与暗幕同一排序层（Default），order 压在 Cine(30000+) 与暗幕(29000) 之上
-            _flash.sortingLayerID = 0;
+            // v0.59.27：落在屏幕演出层（最高世界层），order 压在 Cine(30000+) 与暗幕(29000) 之上；
+            // 旧版落默认层 0，会被 Tiles/MapLayer/Objects/MapOverlay 所有世界层压住（全屏闪被地块盖住）
+            _flash.sortingLayerID = CombatFxCore.ScreenLayerId;
             _flash.sortingOrder = 31500;
             _flash.enabled = false;
         }
@@ -156,7 +157,7 @@ namespace Code.Combat.Fx
             if (_lineSprite == null) _lineSprite = BuildLineSprite(256);
             _lines.sprite = _lineSprite;
             _lines.sharedMaterial = CombatFxCore.NormalMaterial;
-            _lines.sortingLayerID = 0;
+            _lines.sortingLayerID = CombatFxCore.ScreenLayerId;
             _lines.sortingOrder = 31501;
             _lines.enabled = false;
         }

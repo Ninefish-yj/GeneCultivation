@@ -3115,6 +3115,8 @@
   "EnableGeneEditorDebug Description": "開啟基因編輯器的除錯資訊（染色體/位點/按鈕掛載與佈局日誌），排錯時用，正常遊玩保持關閉",
   "EnableRichFx": "豐富特效模式",
   "EnableRichFx Description": "開：多層圖元疊加（命中星/閃光點/更大尺寸上限）；關：更省效能",
+  "EnableScreenShake": "螢幕震動",
+  "EnableScreenShake Description": "相機震動總開關：命中、地形崩裂、突破儀式、屏障破碎、領域大場面的震屏；單位/建築自身受擊抖動不受影響",
   "DifficultyScale": "難度倍率",
   "DifficultyScale Description": "0.5 簡單 / 1.0 標準 / 3.0 極難：影響深度覺醒速度、突破經驗門檻、成神所需基因數（簡單 10 / 標準 12 / 極難 20）",
   "gene_ess_fire_1_name": "火Ⅰ",

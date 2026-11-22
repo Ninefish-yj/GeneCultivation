@@ -24,10 +24,7 @@ namespace Code.Realm
             catch (Exception e) { DSDebug.Verbose("[异常] " + e.Message); }
             try
             {
-                var m = typeof(World).GetMethod("startShake",
-                    System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance,
-                    null, new[] { typeof(float), typeof(float), typeof(float), typeof(bool), typeof(bool) }, null);
-                if (m != null) m.Invoke(World.world, new object[] { 0.55f, 0.02f, 9f, true, true });
+                Code.Combat.Fx.FxShakeGate.Request(0.55f, 0.02f, 9f, true, true);
             }
             catch (Exception e) { DSDebug.Verbose("[异常] " + e.Message); }
         }

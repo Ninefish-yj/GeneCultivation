@@ -78,10 +78,20 @@ namespace Code.Combat.Fx
                 ? CombatFxCore.AdditiveMaterial : CombatFxCore.NormalMaterial;
             if (mat != null) p.R.sharedMaterial = mat;
 
-            if (tint.HasValue)
+            Color baseC = tint.HasValue ? tint.Value : Color.white;
+            if (looped)
             {
+                // 常驻循环：寿命交给跟随单位，不做淡入淡出，单位死亡由核心回收。
                 p.Grad = null;
-                p.R.color = tint.Value;
+                p.R.color = baseC;
+            }
+            else
+            {
+                // 单次演出：首尾补透明停靠点，避免末帧寿命到直接硬藏造成的跳变。
+                Color clear = new Color(baseC.r, baseC.g, baseC.b, 0f);
+                Color mid = new Color(baseC.r, baseC.g, baseC.b, baseC.a);
+                p.Color(clear, mid, clear);
+                p.R.color = mid;
             }
             return p;
         }

@@ -106,6 +106,34 @@ namespace Code.Combat.Fx
                 float sweep = 88f + st * 6f;
                 WeaponArc(mid, dir, tint, radius, sweep, st, sweepTime);
 
+                // v0.59.27：连续主刀光帧书——薄而锋利的弧刃，起笔生长→最亮带电光→散逸淡出，
+                // 叠在 WeaponArc 拖尾弧之上；帧间连续、末帧全透明，不做静态弧段错峰式的形状跳变。
+                // 外部手绘帧书优先：按主导原素选换色目录；素材未入库 Play 返回 null，回退程序化帧书。
+                string extFxId = SelectSlashArcFxId(attacker);
+                bool extBlade = extFxId != null
+                    && ExternalFxPlayer.Play(extFxId, mid, radius * 1.2f, order: 35) != null;
+
+                if (!extBlade)
+                {
+                    var slash = CombatFxArt.Flipbook(FxFlipKind.SlashArc);
+                    if (slash.Ready)
+                    {
+                        Sprite f0 = slash.Frames[0];
+                        float designW = f0.rect.width * 100f / Mathf.Max(1f, f0.pixelsPerUnit);
+                        float px = designW > 1f ? 1f / designW : 0.1f;
+                        float slashLife = slash.Frames.Length / Mathf.Max(0.01f, slash.Fps);
+                        var blade = CombatFxCore.Spawn(slash.Frames, mid, px, slashLife, FxLayer.Top, 35);
+                        if (blade != null)
+                        {
+                            blade.Fps = slash.Fps;
+                            blade.Loop = slash.Loop;
+                            blade.Rot = baseAng;
+                            blade.Sized(radius * 0.62f, radius * 0.62f);
+                            blade.Color(tint);
+                        }
+                    }
+                }
+
                 // 命中点：中心爆点先小后过冲（与节拍同帧，作为"刀刃落点"）
                 var spark = CombatFxCore.Spawn(CombatFxArt.Burst, targetPos + new Vector2(0f, FxAnchors.BodyCenterOffset),
                     1f / 21f, 0.20f, FxLayer.Top, 72);
@@ -125,6 +153,29 @@ namespace Code.Combat.Fx
                     Code.Combat.TerrainDestructionType.Generic, attacker, Code.Combat.DestructionShape.Arc, baseAng);
             }
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+        }
+
+        /// <summary>
+        /// 弧形斩外部手绘帧书选色：按主导原素映射换色目录。素材未入库时 Play 返回 null，自动回退程序化帧书。
+        /// 青系（风/冰/水）→ cyan；血 → red；魂/暗/雷 → purple；金 → gray；其余不挂外部帧书。
+        /// </summary>
+        private static string SelectSlashArcFxId(Actor attacker)
+        {
+            string el;
+            try { el = ElementTraceFx.ElementId(attacker); }
+            catch (System.Exception) { return null; }
+            switch (el)
+            {
+                case "wind":
+                case "ice":
+                case "water": return "gc_slash_arc_cyan";
+                case "blood": return "gc_slash_arc_red";
+                case "spirit":
+                case "dark":
+                case "thunder": return "gc_slash_arc_purple";
+                case "metal": return "gc_slash_arc_gray";
+                default: return null;
+            }
         }
     }
 }

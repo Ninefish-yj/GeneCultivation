@@ -7,6 +7,10 @@
 //   · ActorMove.goTo Prefix：飞行单位清空路径只加目标点 → 直线飞越山/水/建筑
 //   · setFlying 状态位低频保持（1s），维持原版"飞行单位"判定
 //   · 岩浆/火焰/溺水：getHit 里把 11 阶+ 的"无来源伤害"归零（ImmuneToEnvironment）
+// v0.59.27 修"御空单位不走动"：
+//   · b1_checkUnderForce Prefix：原版把 position_height != 0 当成"跳跃中"→ 每帧
+//     skipBehaviour()，而御空高度是常驻的 → AI/路径永久停摆。只保留 under_forces 分支。
+//   · 外力收尾：under_forces 的原版出口是"落地"，御空单位永远落不了地 → 超时主动复位。
 // v0.59.11 删除"战斗中落地"逻辑（原 v0.27.28）：
 //   旧逻辑在镜头外不刷新战斗标志 → 永久落地；0.4s 翻转 → 起降抽搐；特效位置错乱。
 //   三个参考模组（玄门/启源/鬼谷）均为"一直飞"，原版能正常处理飞行单位间的战斗。
@@ -63,6 +67,7 @@ namespace Code.Realm
         {
             if (a == null) return;
             try { _highTier.Remove(a); } catch { }
+            try { _forceSince.Remove(a); } catch { }
         }
 
         /// <summary>全量重建登记表（世界加载/读档时调用，一次性 O(单位数)）</summary>
@@ -71,6 +76,7 @@ namespace Code.Realm
             try
             {
                 _highTier.Clear();
+                _forceSince.Clear();
                 if (World.world == null || World.world.units == null) return;
                 var units = World.world.units.units_only_alive;
                 if (units == null) return;
@@ -98,6 +104,47 @@ namespace Code.Realm
                 a.position_height += step;
             }
             else a.position_height = FLY_HEIGHT;
+        }
+
+        // ============================================================
+        //  v0.59.27 外力收尾
+        //  原版 under_forces 只有一个正常出口：stopForce()，而它的触发条件是
+        //  "落地（updateVelocity 里 position_height <= 0）"。御空单位高度被钉在
+        //  FLY_HEIGHT 永远落不了地 → under_forces 永久为真，后果是双杀：
+        //    · b1_checkUnderForce 每帧 skipBehaviour() → AI/路径推进全停
+        //    · u4_deadCheck 每帧 skipUpdates() → 连计时器、移动插值都停
+        //  表现就是"被打一下就彻底僵住"。这里给外力设上限时长，到点主动收尾。
+        // ============================================================
+        private static readonly Dictionary<Actor, float> _forceSince = new Dictionary<Actor, float>();
+
+        /// <summary>外力最长持续（真实秒）。原版靠落地结束，通常 &lt;0.5s；这里留一点余量。</summary>
+        private const float MAX_FORCE_SECONDS = 0.45f;
+
+        /// <summary>
+        /// 外力超时收尾：清速度、退出 under_forces、把高度按回御空值。
+        /// 只做 stopForce() 的"状态复位"部分，不走 c_action_landed 回调——
+        /// 御空单位本来就不该触发落地地块动作（踩火/踩岩浆）。
+        /// </summary>
+        public static void ReleaseOverdueForce(Actor a)
+        {
+            if (a == null) return;
+            if (!a.under_forces) { _forceSince.Remove(a); return; }
+            float now = Time.unscaledTime;
+            if (!_forceSince.TryGetValue(a, out float since))
+            {
+                _forceSince[a] = now;
+                return;
+            }
+            if (now - since < MAX_FORCE_SECONDS) return;
+            _forceSince.Remove(a);
+            try
+            {
+                a.velocity = Vector3.zero;
+                a.under_forces = false;
+                a.position_height = FLY_HEIGHT;
+                a.dirty_current_tile = true;
+            }
+            catch { }
         }
 
         /// <summary>低频（1s）维持 setFlying 状态位。setFlying 是 public（ZergEvolution 已直接调用），无需反射。</summary>
@@ -166,6 +213,8 @@ namespace Code.Realm
 
                 // 用世界模拟时间：击停冻结时 elapsed=0 → 高度不动，与 CombatMoveDirector 演出同步
                 float dt = World.world != null ? (float)World.world.elapsed : 0f;
+                // v0.59.27：外力（击退/爆炸）落不了地就收不了尾，先兜住这个死循环
+                try { HighTierFlight.ReleaseOverdueForce(__instance); } catch { }
                 try { HighTierFlight.MaintainHeight(__instance, dt); } catch { }
 
                 // setFlying 状态位低频刷新，避免每帧调用
@@ -249,6 +298,106 @@ namespace Code.Realm
                 __result = false;
             }
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+        }
+    }
+
+    /// <summary>
+    /// 行为解冻（v0.59.27）——"御空单位不走动"的根因就在这里。
+    ///
+    /// 原版 b1_checkUnderForce：
+    ///   if (under_forces)                             skipBehaviour();
+    ///   else if (asset.update_z &amp;&amp; position_height != 0f) skipBehaviour();
+    /// 第二个分支是给"跳跃/被抛飞中"用的——离地 == 短暂失控，落地即恢复。
+    /// 但 11 阶+ 的高度是常驻的 6.0，这个分支就变成**每帧无条件**冻结行为：
+    ///   b2 目标检查 / b3 寻敌 / b4 任务校验 / b5 路径推进 / b6_0 决策 / b6 AI
+    /// 全都带 !_beh_skip 前置条件，于是单位悬停后永久不决策、不推进路径——
+    /// 看起来就是"飞起来就不动了"（它永远不会落地，所以永远等不到解锁）。
+    ///
+    /// 这里只跳过高度分支，under_forces 分支照旧（真被外力抛飞时仍按原版失控）。
+    /// </summary>
+    [HarmonyPatch(typeof(Actor), "b1_checkUnderForce")]
+    public static class FlightBehaviourPatch
+    {
+        [HarmonyPrefix]
+        [HarmonyPriority(Priority.First)]
+        public static bool Prefix(Actor __instance)
+        {
+            try
+            {
+                if (HighTierFlight.HighTierCount == 0) return true;
+                if (__instance == null || !__instance.isAlive()) return true;
+                if (!HighTierFlight.IsHighTier(__instance)) return true;
+                if (__instance.under_forces) __instance.skipBehaviour();   // 外力抛飞：维持原版失控
+                return false;                                              // 高度不是"跳跃中"：不冻结行为
+            }
+            catch { return true; }
+        }
+    }
+
+    /// <summary>
+    /// 近战够得着御空单位（v0.59.27）——补上"地面近战永远打不到天上的神"这个洞。
+    ///
+    /// 原版 Actor.tryToAttack 第一道闸：
+    ///   if (hasMeleeAttack() &amp;&amp; pTarget != null &amp;&amp; pTarget.position_height > 0f) return false;
+    /// 语义是"跳起来的单位砍不到"，对原版那些 0.3s 的跳跃是合理的；但 11 阶+ 是常驻 6 格高，
+    /// 这条闸等于给御空单位发了一张永久近战免疫。
+    ///
+    /// 做法：**只在贴脸时把高度临时折平**（不改原版判定逻辑，也不动远程）。
+    /// 具体是 Prefix 里把目标的 position_height 归零、hitbox_bonus_height 折回地面值，
+    /// 让原方法用"打地面单位"的算法算完攻击点，再由 Finalizer 原样还原（异常也能还原）。
+    ///   · 为什么要折 hitbox：getHeight() = position_height + hitbox_bonus_height，
+    ///     只归零高度还剩 setFlying 写的 8 → 攻击点会被 Toolbox.getNewPoint 甩到目标身后 7 格外。
+    ///   · 为什么要判水平距离：够不着就不该折，远处仍按原版拦截（空中单位仍有"你打不到我"的价值）。
+    ///   · 远程单位（hasMeleeAttack()==false）原本就不受这条闸限制，这里完全不放行也不干预。
+    /// </summary>
+    [HarmonyPatch(typeof(Actor), "tryToAttack")]
+    public static class FlightMeleeReachPatch
+    {
+        private static Actor _folded;
+        private static float _savedHeight;
+        private static float _savedHitbox;
+
+        [HarmonyPrefix]
+        [HarmonyPriority(Priority.First)]
+        public static void Prefix(Actor __instance, BaseSimObject pTarget, bool pDoChecks)
+        {
+            try
+            {
+                if (_folded != null) return;                       // 重入保护：上一次还没还原
+                if (!pDoChecks || __instance == null || pTarget == null) return;
+                if (HighTierFlight.HighTierCount == 0) return;
+                if (pTarget.position_height <= 0f) return;
+                Actor target = pTarget as Actor;
+                if (target == null || !target.isAlive() || !HighTierFlight.IsHighTier(target)) return;
+                if (!__instance.hasMeleeAttack()) return;          // 远程本来就能打，不干预
+                float reach = __instance.getAttackRange() + target.stats["size"];
+                if (Toolbox.SquaredDistVec2Float(__instance.current_position, target.current_position) >= reach * reach)
+                    return;                                        // 还没贴身：维持原版拦截
+                float ground = target.asset != null && target.asset.default_height > 0f ? target.asset.default_height : 2f;
+                _savedHeight = target.position_height;
+                _savedHitbox = target.hitbox_bonus_height;
+                target.position_height = 0f;
+                target.hitbox_bonus_height = ground;
+                _folded = target;
+            }
+            catch { _folded = null; }
+        }
+
+        /// <summary>无论原方法正常返回还是抛异常，都要把高度还原——否则目标会永久掉到地上。</summary>
+        [HarmonyFinalizer]
+        public static System.Exception Finalizer(System.Exception __exception)
+        {
+            if (_folded != null)
+            {
+                try
+                {
+                    _folded.position_height = _savedHeight;
+                    _folded.hitbox_bonus_height = _savedHitbox;
+                }
+                catch { }
+                _folded = null;
+            }
+            return __exception;
         }
     }
 }

@@ -137,7 +137,7 @@ namespace Code.Combat.Fx
             float dur = 0.05f + 0.06f * p;
             try
             {
-                World.world.startShake(Mathf.Min(dur, 0.12f), Mathf.Min(amp, 0.045f), 0.3f);
+                FxShakeGate.Request(Mathf.Min(dur, 0.12f), Mathf.Min(amp, 0.045f), 0.3f);
             }
             catch (Exception e)
             {

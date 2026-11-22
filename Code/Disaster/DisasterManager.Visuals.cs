@@ -122,8 +122,8 @@ namespace Code.Disaster
         {
             try
             {
-                // 1. 全局屏幕震动效果（通过相机震动）
-                if (Camera.main != null)
+                // 1. 全局屏幕震动效果（通过相机震动）；v0.59.27：屏幕震动总闸关闭时跳过
+                if (Camera.main != null && Code.Combat.Fx.FxShakeGate.Enabled)
                 {
                     var shaker = Camera.main.gameObject.GetComponent<ScreenShaker>();
                     if (shaker == null)

@@ -53,6 +53,7 @@ namespace Code.Combat.Moves
     public static class CombatImpactPose
     {
         internal static readonly Dictionary<Actor, ImpactState> _impacts = new Dictionary<Actor, ImpactState>();
+        private static readonly List<Actor> _deadBuffer = new List<Actor>();
         /// <summary>受击防抖：同一受击者最近一次触发时刻（真实时间），防倍速/群战高频打飞乱姿态。
         /// v0.21.35 0.12s→0.07s：命中反应更密——"每刀都有反应"是爽快节奏来源之一。</summary>
         internal static readonly Dictionary<Actor, float> _lastHitAt = new Dictionary<Actor, float>();
@@ -182,10 +183,9 @@ namespace Code.Combat.Moves
             // 微颤幅度只有 0.06 格，加起步段反而糊；只在踉跄/击飞上做"推出去"的过程
             if (level == ImpactLevel.Stagger) s.Rise = 0.28f;
             _impacts[a] = s;
-            // 旧版在这里直接把 offset 置到峰值——有延迟后不能这么做，
-            // 交给 Tick 从原点推出（Launch 本来 k 就从 0 起）。
-            if (s.Wait <= 0f && s.HangFrac <= 0f)
-                a.move_jump_offset = new Vector2(s.OriginX + s.PeakX, s.OriginY + s.PeakY);
+            // v0.59.27：不再在这里把 offset 预置到峰值。姿态层已改为每帧 Tick，
+            // 下一帧就会按时间轴采样（Fluster 当帧即到峰值，Stagger/Launch 从原点推出）；
+            // 预置峰值只会在"置峰值→纠正回原点"之间闪一帧，正是要消掉的瞬移感。
         }
 
         /// <summary>
@@ -230,11 +230,13 @@ namespace Code.Combat.Moves
             return _impacts.TryGetValue(a, out var s) && s.Level == ImpactLevel.Launch && s.Timer > 0f && s.Timer / s.Dur < 1f - s.HangFrac * 0.5f;
         }
 
-        /// <summary>每帧驱动：受击姿态衰减 + 击飞落地回弹 + 清除死亡单位（FramePatch 调用）。</summary>
+        /// <summary>每帧驱动：受击姿态衰减 + 击飞落地回弹 + 清除死亡单位（FramePatch 调用）。
+        /// v0.59.27：改为每帧驱动后不再每帧 new List，改用复用缓冲（PERF.md 零分配要求）。</summary>
         public static void Tick(float dt)
         {
             if (_impacts.Count == 0) return;
-            var dead = new List<Actor>();
+            List<Actor> dead = _deadBuffer;
+            dead.Clear();
             foreach (var kv in _impacts)
             {
                 Actor a = kv.Key;

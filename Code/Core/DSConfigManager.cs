@@ -133,11 +133,21 @@ namespace Code.Core
         /// <summary>v0.28.86：丰富特效模式（多层叠加 + 更大尺寸上限），关掉更省性能</summary>
         public static bool EnableRichFx = true;
 
+        /// <summary>v0.59.27：屏幕震动总闸。关闭后所有相机震屏（命中/地形崩裂/突破仪式/灾难屏障/领域大场面）均不触发；单位/建筑自身受击抖动不受影响。</summary>
+        public static bool EnableScreenShake = true;
+
         /// <summary>v0.28.62：范围/单体伤害是否误伤同阵营（默认关）</summary>
         public static bool EnableFriendlyFire = false;
 
         /// <summary>v0.28.86：丰富特效开关回调</summary>
         public static void EnableRichFxCallBack(bool newValue) { EnableRichFx = newValue; }
+
+        /// <summary>v0.59.27：屏幕震动总闸回调</summary>
+        public static void EnableScreenShakeCallBack(bool newValue)
+        {
+            EnableScreenShake = newValue;
+            try { DSDebug.Verbose("[GeneCultivation] 屏幕震动: " + (newValue ? "开" : "关")); } catch { }
+        }
 
         /// <summary>v0.28.44：虫族（Zerg 模组单位）是否允许觉醒修炼</summary>
         public static bool EnableZergAwakening = true;
