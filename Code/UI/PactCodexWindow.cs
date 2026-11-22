@@ -163,7 +163,7 @@ namespace Code.UI
 				UILocalization.Get("pact_title"), pactTitleStyle);
 			GUI.color = Color.white;
 			GUI.color = new Color(0.9f, 0.3f, 0.3f);
-			Rect closeRect = new Rect(_windowRect.xMax - CloseBtnW - 4f, _windowRect.y + 1f, CloseBtnW, Mathf.Max(CloseBtnH, pactBarH - 2f));
+			Rect closeRect = new Rect(_windowRect.xMax - DSGUIStylePool.BtnWidth(CloseBtnW) - 4f, _windowRect.y + 1f, DSGUIStylePool.BtnWidth(CloseBtnW), Mathf.Max(CloseBtnH, pactBarH - 2f, DSGUIStylePool.BtnHeight(18)));
 			if (GUI.Button(closeRect, "×", DSGUIStylePool.Button(18, FontStyle.Bold)))
 			{
 				_visible = false;
@@ -254,7 +254,7 @@ namespace Code.UI
 		/// <summary>内容区（局部坐标）：书脊 + 双页纸页 + 封面屏/正文屏 + 翻页按钮条</summary>
 		private void DrawBookContent(Rect contentRect)
 		{
-			float barH = 36f;
+			float barH = Mathf.Max(36f, DSGUIStylePool.BtnHeight(15));   // 翻页条高度随字体倍率自适应，避免放大后按钮文字被裁
 			// v0.28.19：封面屏整屏都是书皮（无外圈留白/木衬）
 			bool isCover = _mode == ModeCover;
 			Rect pageArea = isCover
@@ -317,16 +317,16 @@ namespace Code.UI
 			bool canNext = _mode != ModeSupport;
 			using (new GUIEnabledScope(canPrev))
 			{
-				if (GUI.Button(new Rect(barRect.x, barRect.y, 60f, barRect.height), "◀", navStyle)) TurnPage(-1);
+				if (GUI.Button(new Rect(barRect.x, barRect.y, DSGUIStylePool.BtnWidth(60f), barRect.height), "◀", navStyle)) TurnPage(-1);
 			}
 			using (new GUIEnabledScope(canNext))
 			{
-				if (GUI.Button(new Rect(barRect.xMax - 100f, barRect.y, 60f, barRect.height), "▶", navStyle)) TurnPage(1);
+				if (GUI.Button(new Rect(barRect.xMax - DSGUIStylePool.BtnWidth(100f), barRect.y, DSGUIStylePool.BtnWidth(60f), barRect.height), "▶", navStyle)) TurnPage(1);
 			}
 			// v0.47.92：直达最后一页按钮
 			using (new GUIEnabledScope(canNext))
 			{
-				if (GUI.Button(new Rect(barRect.xMax - 40f, barRect.y, 40f, barRect.height), ">>", navStyle))
+				if (GUI.Button(new Rect(barRect.xMax - DSGUIStylePool.BtnWidth(40f), barRect.y, DSGUIStylePool.BtnWidth(40f), barRect.height), ">>", navStyle))
 				{
 					_mode = ModeSupport;
 					_isDragging = false;
@@ -338,7 +338,7 @@ namespace Code.UI
 			if (isCover) pageLabel = "";   // v0.28.19：封面屏不显示"封面"字样
 			else if (_mode == ModeSupport) pageLabel = UILocalization.CurrentLanguage == "en" ? "Support" : "支持作者";
 			else pageLabel = (_pageIndex + 1) + " – " + Mathf.Min(_pageIndex + 2, _pages.Count) + " / " + _pages.Count;
-			GUI.Label(new Rect(barRect.x + 60f, barRect.y, barRect.width - 160f, barRect.height), pageLabel, pageNoStyle);
+			GUI.Label(new Rect(barRect.x + DSGUIStylePool.BtnWidth(60f), barRect.y, barRect.width - DSGUIStylePool.BtnWidth(160f), barRect.height), pageLabel, pageNoStyle);
 			GUI.color = Color.white;
 		}
 
