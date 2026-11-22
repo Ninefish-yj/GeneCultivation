@@ -150,15 +150,7 @@ namespace Code.Combat
                 int maxHp = actor.getMaxHealth();
                 int newHp = Mathf.Min(current + (int)amount, maxHp);
                 actor.setHealth(newHp);
-                int healed = newHp - current;
-                if (healed > 0)
-                {
-                    try
-                    {
-                        Code.Combat.Fx.CombatDamageNumbers.Show(actor, healed, false, CultivationData.GetRealmTier(actor), true);
-                    }
-                    catch { /* 表现层失败不影响治疗 */ }
-                }
+                // 治疗数值已写入血量；治疗飘字按需求移除，不再产生表现层数字
             }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] HealActor 异常: " + dsEx.Message); }
         }

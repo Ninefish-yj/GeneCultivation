@@ -77,13 +77,6 @@ namespace Code.Combat.Fx
                 // v0.45.3 高倍速极致优化：>50倍速时完全跳过每帧演出/战斗系统，只保留核心结算，
                 // 用户开高倍速是为了看世界演化，不是看战斗演出，演出全跳才能10000倍速不卡
                 bool highSpeed = Code.Core.AnnualTickManager.IsHighSpeed;
-                // v0.48.3：伤害飘字推进；高倍速下直接清空，避免冻结残影
-                try
-                {
-                    if (highSpeed) CombatDamageNumbers.ClearAll();
-                    else CombatDamageNumbers.Tick(dt);
-                }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
                 // v0.47.0：高倍速下粒子改为每 4 帧更新一次（时间步 ×4），省掉 3/4 的 Transform/颜色写入；
                 // 高倍速下画面本就是快进的，观感无差别。
@@ -150,7 +143,6 @@ namespace Code.Combat.Fx
                     Code.Combat.Moves.CombatMoveDirector.ClearAll();
                     Code.Combat.Moves.CombatMovePose.ClearAll();   // v0.21.5
                     Code.Combat.Moves.CombatImpactPose.ClearAll(); // v0.21.11
-                    CombatDamageNumbers.ClearAll();                // v0.48.3
                 }
             }
             catch (Exception e)

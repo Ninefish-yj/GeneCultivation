@@ -203,8 +203,8 @@ namespace Code.UI
         private void SetFullMap()
         {
             _pathMode = false;
-            _zoom = 0.45f;
-            _pan = new Vector2(0f, 520f);
+            _zoom = 0.55f;
+            _pan = Vector2.zero;
         }
 
         private void FocusCurrent()
@@ -219,8 +219,8 @@ namespace Code.UI
 
         private void ResetView()
         {
-            _zoom = _pathMode ? 1f : 0.45f;
-            _pan = _pathMode ? Vector2.zero : new Vector2(0f, 520f);
+            _zoom = _pathMode ? 1f : 0.55f;
+            _pan = Vector2.zero;
         }
 
         private void OnSeriesClicked(int pSi)
@@ -231,8 +231,8 @@ namespace Code.UI
             {
                 _pathMode = false;
                 _open[pSi] = true;
-                _zoom = 0.45f;
-                _pan = new Vector2(0f, 520f);
+                _zoom = 0.55f;
+                _pan = Vector2.zero;
             }
             else
             {

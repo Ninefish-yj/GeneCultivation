@@ -177,15 +177,6 @@ namespace Code
 
             // 2.2 鼠标事件拦截由 InputBlocker 的 Harmony Patch 负责
 
-            // 常驻 UI 驱动（伤害飘字，独立于法典面板）
-            try
-            {
-                var uiOverlay = new UnityEngine.GameObject("GeneCultivation_UiOverlay");
-                UnityEngine.Object.DontDestroyOnLoad(uiOverlay);
-                uiOverlay.AddComponent<Code.UI.UiOverlayDriver>();
-            Code.Core.BootTrace.Step("Step6 UiOverlayDriver");
-            }
-            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }
             try { Code.Compat.ZergMutationLocaleFix.Apply(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }   // v0.36.3: 虫族缺失本地化键
             // v0.32.4：提前注册原版提示文本 key
             try { Code.UI.UnitGeneTab.EnsureTooltipKey(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[ModClass] 已忽略异常: " + __dsEx.Message); }

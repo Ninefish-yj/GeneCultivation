@@ -43,7 +43,6 @@ namespace Code.Combat
                     return;
 
                 float damage = pDamage;
-                bool critVisual = false;   // 纯表现标记：伤害数字用红色，不参与任何结算
                 // v0.58.4：远程/武器攻击的 pAttacker 往往是武器或投射物（BaseSimObject，持有者在其 a 字段），
                 // 直接 as Actor 会得到 null → 远程普攻拿不到任何加成，还会被下面的"无来源环境伤害"判成 0 伤害。
                 // 与原版 attackRangeAction 的 initiator 解析保持一致，统一走 SimObjectAccess.GetActor。
@@ -209,7 +208,6 @@ namespace Code.Combat
                         if (critChance > 0f && UnityEngine.Random.value < critChance)
                         {
                             damage *= 2f;
-                            critVisual = true;
                         }
                     }
                     catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 暴击应用失败: " + dsEx.Message); }
@@ -331,17 +329,16 @@ namespace Code.Combat
                 }
                 catch (System.Exception dsFxEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 命中演出失败: " + dsFxEx.Message); }
 
-                // v0.48.3 战斗表现：伤害数字 + 命中震屏（纯表现，不影响伤害/状态）
+                // 战斗表现：命中震屏（纯表现，不影响伤害/状态）；伤害数字飘字已按需求移除
                 try
                 {
                     if (cosmetic && from != null && __instance != null && CultivationData.IsAscended(from))
                     {
                         int attackerTier = CultivationData.GetRealmTier(from);
-                        Code.Combat.Fx.CombatDamageNumbers.Show(__instance, damage, critVisual, attackerTier, false);
                         Code.Combat.Fx.CombatFxDirector.HitShake(damage, attackerTier);
                     }
                 }
-                catch (System.Exception dsNumEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 伤害数字失败: " + dsNumEx.Message); }
+                catch (System.Exception dsNumEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 命中震屏失败: " + dsNumEx.Message); }
 
                 // v0.21.43 战斗叙事层：全部伤害计算完成后，按情境触发
                 //   对峙/绝境爆发/斩杀终幕/援护救援（纯表现层，零每帧成本）

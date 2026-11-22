@@ -89,6 +89,9 @@ namespace Code.UI
             _nodeLeadStyle = new GUIStyle(_nodeStyle) { fontSize = 14, fontStyle = FontStyle.Bold };
             _nodeLeadStyle.normal.textColor = Theme.TitleText;
 
+            _nodeStyleLeft = new GUIStyle(_nodeStyle) { alignment = TextAnchor.MiddleLeft };
+            _nodeStyleRight = new GUIStyle(_nodeStyle) { alignment = TextAnchor.MiddleRight };
+
             _cardHintStyle = new GUIStyle(_bodyStyle) { alignment = TextAnchor.MiddleLeft, fontSize = 12, wordWrap = false };
             _cardHintStyle.normal.textColor = Theme.DimText;
 

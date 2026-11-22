@@ -253,12 +253,11 @@ flowchart TD
 
 | 反馈 | 实现 | 说明 |
 | --- | --- | --- |
-| 伤害飘字 | [CombatDamageNumbers.cs](../Code/Combat/Fx/Effects/CombatDamageNumbers.cs) | 普通白色、暴击红色、境界压制金色、治疗绿色；同角色 0.25 秒内合并，高倍速关闭；由 `UiOverlayDriver` 绘制 |
 | 命中震屏 | `CombatFxDirector.HitShake` | 按伤害/境界计算极轻幅度，全局 0.12 秒节流，避免眩晕 |
 | 死亡爆发 | `CombatFxDirector.DeathBurst` | 通过 `LifecycleRegistry.RegisterActorDeath` 注册；6 阶+ 冲击波，10 阶+ 震屏 |
 | 元素/境界差异 | `AbilityCodexFx`、`FxChoreography` | 命中图元按基因原素与境界缩放，攻击形态按图鉴条目/招式区分 |
 
-> 命中入口统一在 `AbilityStatusPatch` 的 `getHit` 前缀：伤害结算完成后才触发飘字与震屏，**不改动任何伤害数值**。
+> 命中入口统一在 `AbilityStatusPatch` 的 `getHit` 前缀：伤害结算完成后才触发震屏，**不改动任何伤害数值**。伤害数字飘字已按需求移除。
 
 ### 5.5 锚点规则
 

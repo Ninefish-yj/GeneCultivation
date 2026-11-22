@@ -18,9 +18,16 @@ namespace Code.UI
 
         private const float ZOOM_MIN = 0.25f;
         private const float ZOOM_MAX = 1.6f;
-        private const float NODE_H = 30f;
-        // 全图模式行距：单系展开 33 条时条目列高约 990px，行距需大于它才能避免压到下一行系节点
-        private const float ROW_GAP = 1120f;
+        private const float LABEL_H = 26f;
+        // 放射星图几何（世界坐标，原点为星图中心）
+        private const float RING_SERIES = 360f;   // 内环：十二系环绕半径
+        private const float RING_ENTRY_A = 700f; // 外环条目内圈半径（交错排布）
+        private const float RING_ENTRY_B = 764f; // 外环条目外圈半径
+        private const float R_ROOT = 54f;         // 中心体系节点半径
+        private const float R_SERIES = 34f;      // 系节点半径
+        private const float R_ENTRY = 11f;       // 条目节点半径
+        private const float R_STAGE = 16f;       // 段节点半径
+        private const float SERIES_FAN = 12f;     // 单系条目扇区半角（度），留边界间隙
 
         private static readonly string[] SeriesCz =
         {
@@ -38,7 +45,8 @@ namespace Code.UI
             public string Id;
             public string Text;
             public Vector2 Pos;
-            public float W;
+            public float W;       // 标签文字外接框宽度
+            public float R;       // 节点半径（世界单位）
             public int Kind;      // 0 体系 1 系 2 条目 3 段
             public bool Gold;
         }
@@ -86,6 +94,8 @@ namespace Code.UI
         private GUIStyle _watermarkStyle;
         private GUIStyle _navMenuStyle;
         private GUIStyle _nodeLeadStyle;
+        private GUIStyle _nodeStyleLeft;
+        private GUIStyle _nodeStyleRight;
         private GUIStyle _cardHintStyle;
         private GUIStyle _chevronStyle;
 
@@ -273,12 +283,16 @@ namespace Code.UI
             return c + (pWorld + _pan) * _zoom;
         }
 
-        private Rect NodeRect(Node pNode)
+        /// <summary>节点中心的屏幕坐标</summary>
+        private Vector2 NodeCenter(Node pNode)
         {
-            Vector2 s = ToScreen(pNode.Pos);
-            float w = pNode.W * _zoom;
-            float h = NODE_H * _zoom;
-            return new Rect(s.x - w * 0.5f, s.y - h * 0.5f, w, h);
+            return ToScreen(pNode.Pos);
+        }
+
+        /// <summary>节点屏幕半径（含缩放）</summary>
+        private float NodeRadius(Node pNode)
+        {
+            return pNode.R * _zoom;
         }
 
         private static void DrawRect(Rect pRect, Color pColor)
