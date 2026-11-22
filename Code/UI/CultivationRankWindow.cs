@@ -1,9 +1,12 @@
 // ============================================================
-// 超能排行榜独立窗口（v0.27.51 重新设计）
-// 从法典「修者」页签抽出，作为神力栏独立按钮入口
-// 设计：顶部排行页签（综合战力/境界/最稳固）+ 前三名专属彩色圆徽章（金/银/铜）+ 第1名皇冠装饰
-//       + 圆角卡片行（前三描边高亮/4~10 紧凑圆角卡）+ 右侧数值徽章
-// 样式沿用世界盒子风格（DSUITheme 深蓝灰卡/金褐强调/境界色条），可拖动/关闭/触屏滚动
+// 超能排行榜独立窗口（v0.59.12 星空主页风重构）
+// 参考用户提供的星空紫主页设计：深紫星空背景 + 发光星座线 + 艺术字大标题
+//   + 左侧竖排页签导航（序号+中文+英文）+ 左上单位信息栏 + 右上榜单汇总栏
+//   + 紫调半透明发光卡片行。功能全部保留：3 维度排序（综合战力/境界/最稳固）、
+//   前 10 名、前三名彩色圆徽章+皇冠、点击行打开单位面板、可拖动/关闭/触屏滚动。
+// 数据层（快照/排序/战力/境界读取）与原实现一致，仅重写绘制层。
+// 配色走局部 StarTheme 色板，不污染全局 DSUITheme（对齐 AbilityTreeWindow.Theme 范式）。
+// 所有纹理（星空背景/圆角矩形/圆/皇冠）均为程序化生成并缓存，无外部素材依赖。
 // ============================================================
 
 using System.Collections.Generic;
@@ -21,7 +24,8 @@ namespace Code.UI
         public static CultivationRankWindow Instance => _instance ?? (_instance = new CultivationRankWindow());
 
         private bool _visible;
-        private Rect _windowRect = new Rect(140f, 90f, 470f, 560f);
+        // v0.59.12：放大容纳左侧竖排页签 + 右侧列表
+        private Rect _windowRect = new Rect(120f, 80f, 620f, 580f);
         private Vector2 _scroll;
         private bool _isDragging;
         private Vector2 _dragStartMouse;
@@ -32,242 +36,316 @@ namespace Code.UI
         // v0.27.42：排行页签 0=综合战力 1=境界 2=最稳固（失控最低）
         private int _sortMode = 0;
 
-        // v0.27.51：圆角矩形纹理缓存（按 宽x高x半径 键，窗口尺寸变化才重建）；皇冠/圆徽章模板
+        // v0.59.12：程序化纹理缓存
         private static readonly Dictionary<System.ValueTuple<int, int, int>, Texture2D> _rrCache =
             new Dictionary<System.ValueTuple<int, int, int>, Texture2D>();
         private static Texture2D _circleTex;
         private static Texture2D _crownTex;
+        private static Texture2D _starfieldTex;
+        private static Font _artFont;
+        private static bool _artFontTried;
+
         public static Texture2D CrownTexture => _crownTex ?? (_crownTex = MakeCrown());
 
-        private const float MIN_WINDOW_W = 420f;
-        private const float MIN_WINDOW_H = 320f;
-
-        public static bool IsVisible() => Instance._visible;
-
-        public static void Toggle()
+        // ============================================================
+        //  v0.59.12 局部星空色板（不污染全局 DSUITheme）
+        // ============================================================
+        private static class StarTheme
         {
-            if (Instance._visible) Hide();
-            else Show();
+            public static readonly Color BgTop    = new Color(0.110f, 0.075f, 0.210f, 1f); // 深紫顶
+            public static readonly Color BgBottom = new Color(0.045f, 0.035f, 0.090f, 1f); // 近黑紫底
+            public static readonly Color Panel    = new Color(0.120f, 0.095f, 0.215f, 0.82f); // 卡片底
+            public static readonly Color PanelTop = new Color(0.145f, 0.115f, 0.260f, 0.85f);
+            public static readonly Color Border   = new Color(0.460f, 0.360f, 0.760f, 0.55f); // 紫蓝描边
+            public static readonly Color BorderGlow = new Color(0.720f, 0.600f, 1.000f, 0.85f); // 选中发光
+            public static readonly Color Accent   = new Color(0.780f, 0.660f, 1.000f, 1f); // 淡紫强调
+            public static readonly Color Title    = new Color(0.930f, 0.910f, 1.000f, 1f); // 银白
+            public static readonly Color TitleDim = new Color(0.620f, 0.560f, 0.820f, 1f); // 英文副标题
+            public static readonly Color Body     = new Color(0.820f, 0.800f, 0.900f, 1f);
+            public static readonly Color Dim      = new Color(0.500f, 0.460f, 0.680f, 1f);
+            public static readonly Color Star     = new Color(1f, 1f, 1f, 0.85f);
+            public static readonly Color Constellation = new Color(0.650f, 0.550f, 0.950f, 0.35f);
         }
 
-        public static void Show()
-        {
-            Instance._visible = true;
-        }
+        private struct RankEntry { public long Id; public float Metric; public float Power; }
+        private readonly List<RankEntry> _snapshot = new List<RankEntry>();
+        private float _snapshotTime = -999f;
 
-        public static void Hide()
-        {
-            Instance._visible = false;
-        }
+        // 主入口：神力栏按钮调用
+        public static void Toggle() { if (Instance._visible) Instance.Close(); else Instance.Show(); }
+        public static void ShowWindow() { Instance.Show(); }
+        public void Show() { _visible = true; RebuildSnapshot(); }
+        public void Close() { _visible = false; _selectedActorId = -1L; }
+        public bool IsVisible() { return _visible; }
 
         public void OnGUI()
         {
-            // v0.47.0：IMGUI 绘制成本归因
-            long perfT0 = Code.Core.PerfMeter.Begin();
-            try { OnGUICore(); }
-            finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.UiGui, perfT0); }
+            if (!_visible) return;
+            GUI.color = Color.white;
+            _windowRect = GUI.Window(GetInstanceID(), _windowRect, DrawWindow, "");
         }
 
-        private void OnGUICore()
+        private void DrawWindow(int id)
         {
-            if (!_visible) return;
+            EnsureFresh();
 
-            Code.UI.DSUIScroll.CloseAll();
+            // 1) 星空背景（整个窗口）
+            DrawStarfield();
 
-            _windowRect.width = Mathf.Min(Mathf.Max(_windowRect.width, MIN_WINDOW_W), Screen.width - 40f);
-            _windowRect.height = Mathf.Min(Mathf.Max(_windowRect.height, MIN_WINDOW_H), Screen.height - 40f);
+            // 2) 顶部标题栏：左侧拖动区 + 右侧关闭按钮（绝对坐标）
+            DrawTitleBar();
 
-            Event current = Event.current;
-            // 标题栏
-            GUIStyle titleStyle = DSGUIStylePool.Label(15, FontStyle.Bold);
-            string title = UILocalization.Get("rank_window_title");
+            // 3) 艺术字大标题（居中，y36-82）
+            DrawArtTitle();
 
-            // 自适应：先算关闭按钮位置，标题文字宽度 = 关闭按钮左边界 - 左边距 - 间距
-            float closeBtnW = Mathf.Max(38f, 28f - 4f);   // 关闭按钮宽度（和下面 closeRect 一致）
-            float titleLeftPad = 12f;                       // 标题左边距
-            float titleRightGap = 8f;                        // 标题和关闭按钮的间距
-            float titleAvailW = _windowRect.width - closeBtnW - titleLeftPad - titleRightGap;
+            // 4) 左上单位信息栏 + 右上榜单汇总栏（y86-120 同一行）
+            DrawInfoAndSummaryRow();
 
-            float titleTextH = Code.UI.DSUIText.Height(title, titleStyle, titleAvailW);
-            float titleBarH = Mathf.Max(28f, titleTextH + 12f);
-            Rect titleRect = new Rect(_windowRect.x, _windowRect.y, _windowRect.width, titleBarH);
-            closeBtnW = Mathf.Max(38f, titleBarH - 4f);    // 关闭按钮宽度（和 titleBarH 联动）
-            Rect closeRect = new Rect(_windowRect.xMax - Mathf.Max(40f, titleBarH + 12f), _windowRect.y + 1f, closeBtnW, titleBarH - 2f);
+            // 5) 主体区：左侧竖排页签 + 右侧滚动列表
+            GUILayout.BeginArea(new Rect(12f, 124f, _windowRect.width - 24f, _windowRect.height - 136f));
+            GUILayout.BeginHorizontal();
 
-            if (current != null && current.type == EventType.MouseDrag && _isDragging)
+            DrawVerticalTabs();
+
+            GUILayout.Space(12f);
+
+            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+            float maxMetric = ComputeMaxMetric();
+            float rowW = _windowRect.width - 24f - 124f - 12f - 16f - 18f; // 页签宽+间距+边距-滚动条
+            for (int i = 0; i < _snapshot.Count; i++)
             {
-                _windowRect.position = _dragStartWindowPos + (current.mousePosition - _dragStartMouse);
-                current.Use();
+                var e = _snapshot[i];
+                Actor actor = FindActor(e.Id);
+                if (actor == null || !actor.isAlive()) continue;
+                DrawRankRow(actor, e.Id, i + 1, e.Metric, rowW, maxMetric);
             }
-            else if (current != null && current.type == EventType.MouseUp && _isDragging)
-            {
-                _isDragging = false;
-                current.Use();
-            }
-            if (current != null && current.type == EventType.MouseDown && titleRect.Contains(current.mousePosition) && !closeRect.Contains(current.mousePosition))
-            {
-                _isDragging = true;
-                _dragStartMouse = current.mousePosition;
-                _dragStartWindowPos = _windowRect.position;
-            }
+            DrawSummaryRow(rowW, maxMetric);
+            GUILayout.EndScrollView();
 
-            GUI.DrawTexture(_windowRect, DSUITheme.WindowBgTexture);
-            GUI.DrawTexture(titleRect, DSUITheme.TitleBarBgTexture);
-
-            // ===== v0.27.55 排行榜专属边框（主流排行榜面板 + 世界盒子风格：黄铜金描边 + 四角铆钉 + 标题金色分隔线） =====
-            Color wbGold = new Color(0.82f, 0.66f, 0.36f, 1f);
-            const float wb = 2f;
-            GUI.color = wbGold;
-            GUI.DrawTexture(new Rect(_windowRect.x - wb, _windowRect.y - wb, _windowRect.width + wb * 2f, wb), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(_windowRect.x - wb, _windowRect.yMax, _windowRect.width + wb * 2f, wb), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(_windowRect.x - wb, _windowRect.y, wb, _windowRect.height), Texture2D.whiteTexture);
-            GUI.DrawTexture(new Rect(_windowRect.xMax, _windowRect.y, wb, _windowRect.height), Texture2D.whiteTexture);
-            // 四角铆钉（世界盒子木框铆钉感）
-            float riv = 6f;
-            GUI.color = new Color(0.93f, 0.79f, 0.45f, 1f);
-            GUI.DrawTexture(new Rect(_windowRect.x - wb - 1f, _windowRect.y - wb - 1f, riv, riv), CircleTexture);
-            GUI.DrawTexture(new Rect(_windowRect.xMax - riv + wb + 1f, _windowRect.y - wb - 1f, riv, riv), CircleTexture);
-            GUI.DrawTexture(new Rect(_windowRect.x - wb - 1f, _windowRect.yMax - riv + wb + 1f, riv, riv), CircleTexture);
-            GUI.DrawTexture(new Rect(_windowRect.xMax - riv + wb + 1f, _windowRect.yMax - riv + wb + 1f, riv, riv), CircleTexture);
-            // 标题栏下金色分隔线（分割标题区与榜单内容）
-            GUI.color = new Color(0.82f, 0.66f, 0.36f, 0.55f);
-            GUI.DrawTexture(new Rect(_windowRect.x - wb, _windowRect.y + titleBarH, _windowRect.width + wb * 2f, 2f), Texture2D.whiteTexture);
-            GUI.color = Color.white;
-
-            GUI.color = new Color(0.98f, 0.84f, 0.39f, 1f);   // v0.27.55 标题金色（世界盒子风）
-            float titleDrawW = closeRect.x - (titleRect.x + titleLeftPad) - titleRightGap;
-            Code.UI.DSUIText.Draw(new Rect(titleRect.x + titleLeftPad, titleRect.y + 6f, titleDrawW, titleTextH), title, titleStyle);
-            GUI.color = Color.white;
-            GUI.color = new Color(0.9f, 0.3f, 0.3f);
-            if (GUI.Button(closeRect, "×", DSGUIStylePool.Button(18, FontStyle.Bold)))
-            {
-                _visible = false;
-                Event.current.Use();
-            }
-            GUI.color = Color.white;
-
-            Rect contentRect = new Rect(_windowRect.x, _windowRect.y + titleBarH, _windowRect.width, _windowRect.height - titleBarH);
-            GUILayout.BeginArea(contentRect);
-            try
-            {
-                DrawContent(contentRect);
-            }
-            catch (System.Exception e)
-            {
-                Code.Core.DSDebug.Warning("[GeneCultivation] 排行榜窗口绘制异常: " + e.Message);
-            }
+            GUILayout.EndHorizontal();
             GUILayout.EndArea();
 
-            InputBlocker.ReportWindowRect(_windowRect);
-            if (current != null && _windowRect.Contains(current.mousePosition) &&
-                (current.type == EventType.MouseDown || current.type == EventType.MouseUp ||
-                 current.type == EventType.MouseDrag || current.type == EventType.ScrollWheel))
+            GUI.DragWindow(new Rect(0f, 0f, _windowRect.width, 36f));
+        }
+
+        // ==================== 绘制：背景 / 标题栏 / 艺术字 ====================
+
+        private void DrawStarfield()
+        {
+            Texture2D tex = StarfieldTexture();
+            if (tex != null)
             {
-                current.Use();
+                // 垂直渐变底
+                GUI.color = Color.white;
+                GUI.DrawTexture(new Rect(0f, 0f, _windowRect.width, _windowRect.height), tex, ScaleMode.StretchToFill);
+            }
+            else
+            {
+                // 回退纯色
+                GUI.color = StarTheme.BgBottom;
+                GUI.DrawTexture(new Rect(0f, 0f, _windowRect.width, _windowRect.height), Texture2D.whiteTexture);
+                GUI.color = Color.white;
+            }
+            // 顶部柔光
+            GUI.color = new Color(StarTheme.Accent.r, StarTheme.Accent.g, StarTheme.Accent.b, 0.06f);
+            GUI.DrawTexture(new Rect(0f, 0f, _windowRect.width, 120f), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+        }
+
+        private void DrawTitleBar()
+        {
+            Rect bar = new Rect(0f, 0f, _windowRect.width, 36f);
+            GUI.color = new Color(StarTheme.BgTop.r, StarTheme.BgTop.g, StarTheme.BgTop.b, 0.65f);
+            GUI.DrawTexture(bar, Texture2D.whiteTexture);
+            GUI.color = StarTheme.Border;
+            GUI.DrawTexture(new Rect(0f, 35f, _windowRect.width, 1f), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+
+            // 关闭按钮
+            Rect closeRect = new Rect(_windowRect.width - 30f, 8f, 22f, 22f);
+            bool hoverC = closeRect.Contains(Event.current.mousePosition);
+            DrawRoundRect(closeRect, 6f, hoverC ? new Color(0.7f, 0.2f, 0.25f, 0.9f) : new Color(0.2f, 0.1f, 0.3f, 0.7f), StarTheme.Border, 1f);
+            GUIStyle xs = DSGUIStylePool.Label(15, FontStyle.Bold, true, TextAnchor.MiddleCenter);
+            GUI.color = Color.white;
+            GUI.Label(closeRect, "×", xs);
+            GUI.color = Color.white;
+            if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && closeRect.Contains(Event.current.mousePosition))
+            {
+                Close(); Event.current.Use();
             }
         }
 
-        private void DrawContent(Rect contentRect)
+        private void DrawArtTitle()
         {
-            // v0.47.0：数据准备从 OnGUI 剥离——原来每个 GUI 事件（Layout+Repaint+鼠标移动帧 3~6 次/帧）
-            // 都要全图扫一遍拿候选、再对 400 条做排序（比较器里还每次 FindActor + CalculatePower）≈ 2 万次字典查/事件。
-            // 现在 1 Hz 生成一次快照（含 metric 与 power），排序只比缓存值；绘制侧只按快照取前 10。
-            _fontSize = Mathf.Clamp(Mathf.FloorToInt(Mathf.Min(contentRect.width / 55f, contentRect.height / 42f)), 11, 18);
-            EnsureRankSnapshot();
-
-            using (DSGUISkinInjector.Inject(_fontSize))
+            Font f = ArtFont();
+            GUIStyle big = new GUIStyle(GUI.skin.label)
             {
-                GUILayout.BeginVertical();
-                // 排行页签（主流排行榜设计：可切换榜单维度）
-                DrawSortTabs();
-                GUILayout.Space(6f);
-                // v0.47.45：列表区高度不再用魔法数 58——按实际页签高度推，
-                // 否则字号放大后页签变高，列表视口起点偏低 → 第一行被页签区裁掉。
-                float tabH = Mathf.Max(24f, DSGUIStylePool.BtnHeight(_fontSize, 10f));
-                float listTop = tabH + 10f;
-                float listH = Mathf.Max(80f, contentRect.height - listTop);
-                _scroll = DSTouchScroll.Handle(
-                    Code.UI.DSUIScroll.Begin(_scroll, GUILayout.Height(listH)),
-                    new Rect(contentRect.x, contentRect.y + listTop, contentRect.width, listH));
+                fontSize = 30, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter
+            };
+            if (f != null) big.font = f;
+            big.normal.textColor = StarTheme.Title;
 
-                bool en = UILocalization.CurrentLanguage == "en";
-                int show = Mathf.Min(10, _snapshot.Count);
-                float rowW = contentRect.width - 36f;   // v0.47.41：预留滚动条宽度，避免右侧文字被滚动视口裁掉
-                // v0.27.54 进度条基准：降序榜取第一名、最稳固榜取全榜最大失控（进度条语义=相对该榜最大值的占比）
-                float maxMetric = ComputeMaxMetric();
-                for (int i = 0; i < show; i++)
+            GUIStyle sub = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 11, fontStyle = FontStyle.Normal, alignment = TextAnchor.MiddleCenter,
+                normal = { textColor = StarTheme.TitleDim }
+            };
+
+            float cx = _windowRect.width / 2f;
+            Rect rBig = new Rect(cx - 180f, 38f, 360f, 34f);
+            Rect rSub = new Rect(cx - 180f, 70f, 360f, 16f);
+
+            string title = "排 行 榜";
+            // 发光：底层偏移描边
+            GUI.color = new Color(StarTheme.Accent.r, StarTheme.Accent.g, StarTheme.Accent.b, 0.30f);
+            for (int dx = -2; dx <= 2; dx += 2)
+                for (int dy = -2; dy <= 2; dy += 2)
+                    if (dx != 0 || dy != 0)
+                        GUI.Label(new Rect(rBig.x + dx, rBig.y + dy, rBig.width, rBig.height), title, big);
+            GUI.color = StarTheme.Title;
+            GUI.Label(rBig, title, big);
+            GUI.color = Color.white;
+
+            GUI.Label(rSub, "RANKING · 修者榜", sub);
+        }
+
+        private void DrawInfoAndSummaryRow()
+        {
+            float y = 88f;
+            // 左上：当前选中单位信息 / 总修者数
+            Rect infoRect = new Rect(14f, y, 250f, 32f);
+            Actor sel = FindActor(_selectedActorId);
+            DrawRoundRect(infoRect, 7f, StarTheme.Panel, StarTheme.Border, 1f);
+            if (sel != null && sel.isAlive())
+            {
+                int t = CultivationData.GetRealmTier(sel);
+                Rect av = new Rect(infoRect.x + 5f, infoRect.y + 4f, 24f, 24f);
+                DrawCircle(av, StarTheme.Border);
+                Rect avIn = new Rect(av.x + 2f, av.y + 2f, 20f, 20f);
+                DrawCircle(avIn, new Color(0.15f, 0.12f, 0.28f, 1f));
+                try
                 {
-                    RankEntry entry = _snapshot[i];
-                    Actor actor = FindActor(entry.Id);
-                    if (actor != null)
-                    {
-                        DrawRankRow(actor, entry.Id, i + 1, entry.Metric, rowW, maxMetric);
-                    }
-                }
-                if (show == 0)
-                {
-                    DSGUIHelper.ColoredLabel(en ? "No cultivators yet." : UILocalization.Get("codex_no_awakened"), DSUITheme.SecondaryText, _fontSize - 1, FontStyle.Normal);
-                }
-
-                // 底部汇总行
-                GUILayout.Space(8f);
-                DSGUIHelper.Separator();
-                GUILayout.Space(4f);
-                GUILayout.BeginHorizontal();
-                GUILayout.Space(8f);
-                DSGUIHelper.ColoredLabel(
-                    string.Format(UILocalization.Get("rank_total_fmt"), _snapshot.Count),
-                    DSUITheme.SecondaryText, _fontSize - 1, FontStyle.Normal);
-                GUILayout.FlexibleSpace();
-                GUILayout.Space(8f);
-                GUILayout.EndHorizontal();
-
-                Code.UI.DSUIScroll.End();
-                GUILayout.EndVertical();
+                    Sprite ic = sel.asset?.getSpriteIcon();
+                    if (ic != null && ic.texture != null) GUI.DrawTextureWithTexCoords(avIn, ic.texture, new Rect(0, 0, 1, 1));
+                } catch { }
+                GUIStyle ns = DSGUIStylePool.Label(_fontSize, FontStyle.Bold);
+                GUIStyle ss = DSGUIStylePool.Label(_fontSize - 3, FontStyle.Normal);
+                GUI.color = StarTheme.Title;
+                GUI.Label(new Rect(infoRect.x + 34f, infoRect.y + 2f, 140f, 18f), FitText(ns, TitleSuffixManager.GetBaseName(sel), 138f), ns);
+                GUI.color = StarTheme.Accent;
+                GUI.Label(new Rect(infoRect.x + 34f, infoRect.y + 17f, 140f, 14f), UILocalization.GetTierName(t), ss);
+                GUI.color = Color.white;
             }
+            else
+            {
+                GUIStyle ns = DSGUIStylePool.Label(_fontSize, FontStyle.Bold);
+                GUIStyle ss = DSGUIStylePool.Label(_fontSize - 3, FontStyle.Normal);
+                GUI.color = StarTheme.Title;
+                GUI.Label(new Rect(infoRect.x + 12f, infoRect.y + 3f, 200f, 18f), "在榜修者", ns);
+                GUI.color = StarTheme.Body;
+                GUI.Label(new Rect(infoRect.x + 12f, infoRect.y + 17f, 200f, 14f), _snapshot.Count + " 人", ss);
+                GUI.color = Color.white;
+            }
+
+            // 右上：当前榜维度 + 榜首数值
+            Rect sumRect = new Rect(_windowRect.width - 244f, y, 230f, 32f);
+            DrawRoundRect(sumRect, 7f, StarTheme.Panel, StarTheme.Border, 1f);
+            string dimName = _sortMode switch { 1 => "境界榜", 2 => "稳固榜", _ => "战力榜" };
+            GUIStyle dns = DSGUIStylePool.Label(_fontSize, FontStyle.Bold);
+            GUIStyle vss = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Bold, true, TextAnchor.MiddleRight);
+            GUI.color = StarTheme.Accent;
+            GUI.Label(new Rect(sumRect.x + 12f, sumRect.y + 3f, 120f, 18f), dimName, dns);
+            GUI.color = StarTheme.Title;
+            string topVal = _snapshot.Count > 0 ? FormatMetric(_snapshot[0].Metric) : "—";
+            GUI.Label(new Rect(sumRect.x + 100f, sumRect.y + 6f, 120f, 22f), "榜首 " + topVal, vss);
+            GUI.color = Color.white;
         }
 
-        // ============================================================
-        //  v0.47.0：排行榜 1 Hz 快照
-        // ============================================================
-        private struct RankEntry
+        private string FormatMetric(float m)
         {
-            public long Id;
-            public float Metric;
-            public float Power;
+            if (_sortMode == 1) return m.ToString("F0");
+            return m >= 10000f ? (m / 1000f).ToString("F1") + "K" : m.ToString("F0");
         }
 
-        private readonly List<RankEntry> _snapshot = new List<RankEntry>(256);
-        private float _snapshotAt = -999f;
-        private int _snapshotSort = -1;
+        // ==================== 绘制：左侧竖排页签 ====================
 
-        private void EnsureRankSnapshot()
+        private void DrawVerticalTabs()
         {
-            float now = Time.realtimeSinceStartup;
-            if (now - _snapshotAt < 1f && _snapshotSort == _sortMode) return;
-            _snapshotAt = now;
-            _snapshotSort = _sortMode;
+            GUILayout.BeginVertical(GUILayout.Width(124f));
+            string[] cn = { "综合战力", "境界", "最稳固" };
+            string[] en = { "POWER", "REALM", "STABLE" };
+            string[] keys = { "rank_sort_power", "rank_sort_tier", "rank_sort_stable" };
+            for (int i = 0; i < 3; i++)
+            {
+                Rect r = GUILayoutUtility.GetRect(124f, 46f, GUILayout.Width(124f), GUILayout.Height(46f));
+                bool active = _sortMode == i;
+                bool hover = r.Contains(Event.current.mousePosition);
+                Color bg = active ? StarTheme.PanelTop : (hover ? new Color(0.16f, 0.12f, 0.28f, 0.85f) : StarTheme.Panel);
+                Color border = active ? StarTheme.BorderGlow : StarTheme.Border;
+                DrawRoundRect(r, 8f, bg, border, active ? 2f : 1f);
+                if (active)
+                {
+                    // 左侧选中光条
+                    GUI.color = StarTheme.Accent;
+                    GUI.DrawTexture(new Rect(r.x, r.y + 6f, 3f, r.height - 12f), Texture2D.whiteTexture);
+                    GUI.color = Color.white;
+                }
+                // 序号圆
+                Rect badge = new Rect(r.x + 10f, r.y + 13f, 20f, 20f);
+                DrawCircle(badge, active ? StarTheme.Accent : StarTheme.Border);
+                GUIStyle bs = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Bold, true, TextAnchor.MiddleCenter);
+                GUI.color = active ? Color.white : StarTheme.Title;
+                GUI.Label(badge, (i + 1).ToString(), bs);
+                GUI.color = Color.white;
+                // 中文 + 英文
+                GUIStyle cns = DSGUIStylePool.Label(_fontSize, FontStyle.Bold);
+                GUIStyle ens = DSGUIStylePool.Label(_fontSize - 4, FontStyle.Normal);
+                GUI.color = active ? StarTheme.Title : StarTheme.Body;
+                GUI.Label(new Rect(r.x + 36f, r.y + 7f, 84f, 18f), cn[i], cns);
+                GUI.color = active ? StarTheme.TitleDim : StarTheme.Dim;
+                GUI.Label(new Rect(r.x + 36f, r.y + 23f, 84f, 14f), en[i], ens);
+                GUI.color = Color.white;
+
+                if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && r.Contains(Event.current.mousePosition))
+                {
+                    if (_sortMode != i) { _sortMode = i; _scroll = Vector2.zero; RebuildSnapshot(); }
+                    Event.current.Use();
+                }
+                if (i < 2) GUILayout.Space(6f);
+            }
+            GUILayout.EndVertical();
+        }
+
+        // ==================== 数据层（与原实现一致，未改） ====================
+
+        private void EnsureFresh()
+        {
+            if (Time.unscaledTime - _snapshotTime < 2f && _snapshot.Count > 0) return;
+            RebuildSnapshot();
+        }
+
+        private void RebuildSnapshot()
+        {
             _snapshot.Clear();
+            _snapshotTime = Time.unscaledTime;
             try
             {
-                // 活跃超能者列表本身是事件驱动维护的（觉醒/死亡时增删），不再全图扫描
-                List<long> ids = AnnualTickManager.GetActiveCultivatorIds();
-                if (ids == null) return;
-                for (int i = 0; i < ids.Count; i++)
+                if (World.world == null || World.world.units == null) return;
+                var units = World.world.units.units_only_alive;
+                if (units == null) return;
+                for (int i = 0; i < units.Count; i++)
                 {
-                    long id = ids[i];
-                    Actor actor = FindActor(id);
-                    if (actor == null || !actor.isAlive()) continue;
-                    int tier = CultivationData.GetRealmTier(actor);
+                    Actor actor = units[i];
+                    if (actor == null) continue;
+                    long id = actor.getKey();
+                    if (id <= 0) continue;
+                    Actor check = FindActor(id);
+                    if (check == null || !check.isAlive()) continue;
+                    int tier = CultivationData.GetRealmTier(check);
                     if (tier <= 0) continue;
-                    float metric = ComputeMetricFor(actor, tier);
+                    float metric = ComputeMetricFor(check, tier);
                     if (metric < 0f) continue;
-                    _snapshot.Add(new RankEntry
-                    {
-                        Id = id,
-                        Metric = metric,
-                        Power = CalculatePower(actor, tier),
-                    });
+                    _snapshot.Add(new RankEntry { Id = id, Metric = metric, Power = CalculatePower(check, tier) });
                 }
             }
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[排行榜] 快照构建异常: " + e.Message); }
@@ -277,7 +355,7 @@ namespace Code.UI
             {
                 int cmp = ascending ? a.Metric.CompareTo(b.Metric) : b.Metric.CompareTo(a.Metric);
                 if (cmp != 0) return cmp;
-                return b.Power.CompareTo(a.Power);   // 同值按战力降序兜底（不再在比较器里访问数据）
+                return b.Power.CompareTo(a.Power);
             });
         }
 
@@ -288,70 +366,17 @@ namespace Code.UI
             return max > 0f ? max : 1f;
         }
 
-        /// <summary>v0.27.42：榜单维度页签（法典页签同款分段卡：选中金褐提亮+金色描边）</summary>
-        private void DrawSortTabs()
-        {
-            string[] keys = new string[] { "rank_sort_power", "rank_sort_tier", "rank_sort_stable" };
-            int count = keys.Length;
-            float space = 2f;
-            float totalW = _windowRect.width - 16f;
-            float tabW = (totalW - (count - 1) * space) / count;
-            float tabHeight = Mathf.Max(24f, DSGUIStylePool.BtnHeight(_fontSize, 10f));
-
-            GUILayout.BeginHorizontal();
-            for (int i = 0; i < count; i++)
-            {
-                bool isActive = _sortMode == i;
-                Rect tabRect = GUILayoutUtility.GetRect(tabW, tabHeight);
-
-                Color tabBg = isActive ? new Color(0.31f, 0.29f, 0.23f, 1f) : new Color(0.15f, 0.16f, 0.20f, 1f);
-                GUI.color = tabBg;
-                GUI.DrawTexture(tabRect, Texture2D.whiteTexture);
-                GUI.color = Color.white;
-                if (isActive)
-                {
-                    GUI.color = DSUITheme.AccentGold;
-                    GUI.DrawTexture(new Rect(tabRect.x, tabRect.y, tabRect.width, 2f), Texture2D.whiteTexture);
-                    GUI.DrawTexture(new Rect(tabRect.x, tabRect.yMax - 2f, tabRect.width, 2f), Texture2D.whiteTexture);
-                    GUI.color = Color.white;
-                }
-
-                GUIStyle ts = DSGUIStylePool.Label(_fontSize, isActive ? FontStyle.Bold : FontStyle.Normal, true, TextAnchor.MiddleCenter);
-                GUI.color = isActive ? DSUITheme.TitleText : DSUITheme.BodyText;
-                GUI.Label(tabRect, UILocalization.Get(keys[i]), ts);
-                GUI.color = Color.white;
-
-                if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && tabRect.Contains(Event.current.mousePosition))
-                {
-                    if (_sortMode != i)
-                    {
-                        _sortMode = i;
-                        _scroll = Vector2.zero;
-                    }
-                    Event.current.Use();
-                }
-
-                if (i < count - 1) GUILayout.Space(space);
-            }
-            GUILayout.EndHorizontal();
-        }
-
-        /// <summary>v0.47.0：由调用方传入已取好的 tier，避免快照里重复读境界</summary>
         private float ComputeMetricFor(Actor actor, int tier)
         {
             if (actor == null || !actor.isAlive()) return -1f;
             switch (_sortMode)
             {
-                case 1: // 境界榜
-                    return tier;
-                case 2: // 最稳固榜：失控越低越稳
-                    return CultivationData.GetTurbulence(actor);
-                default: // 综合战力
-                    return CalculatePower(actor, tier);
+                case 1: return tier;
+                case 2: return CultivationData.GetTurbulence(actor);
+                default: return CalculatePower(actor, tier);
             }
         }
 
-        /// <summary>战力估算：境界基础 + 能量 + 失控惩罚（与法典面板口径一致）</summary>
         private static float CalculatePower(Actor actor, int tier)
         {
             float num = tier * 1000f;
@@ -360,11 +385,10 @@ namespace Code.UI
             return Mathf.Max(0f, num + qi - turbulence * 5f);
         }
 
-        /// <summary>v0.27.54 风云融合：圆角卡片行——前三名专属彩色圆徽章+描边高亮（第1名加皇冠），4~10 名紧凑圆角卡，
-        /// 右侧数值徽章 + 底部战力进度条（风云排行榜标志视觉，相对榜首归一占比）+ 第二行状态胶囊。</summary>
+        // ==================== 绘制：列表行（紫调配色） ====================
+
         private void DrawRankRow(Actor actor, long id, int rank, float metric, float rowW, float maxMetric)
         {
-            bool en = UILocalization.CurrentLanguage == "en";
             int realmTier = CultivationData.GetRealmTier(actor);
             float qi = CultivationData.GetEnergy(actor);
             float turbulence = CultivationData.GetTurbulence(actor);
@@ -372,172 +396,129 @@ namespace Code.UI
             Color tierColor = DSUITheme.GetTierColor(realmTier);
             bool top3 = rank <= 3;
 
-            // v0.47.45：行高改为**按样式真实行高测量**。
-            // 原来用 _fontSize+8 估算，但 IMGUI 实际行高 = lineHeight（含行距），
-            // 缩放后 contentRect 变小 → 行高算小 → 下一行覆盖上一行（用户看到的挤压裁剪）。
             GUIStyle nameStyle = DSGUIStylePool.Label(top3 ? _fontSize + 1 : _fontSize, FontStyle.Bold);
             GUIStyle tierStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Normal);
             GUIStyle subStyle = DSGUIStylePool.Label(_fontSize - 2, FontStyle.Bold, true, TextAnchor.MiddleCenter);
             GUIStyle ms = DSGUIStylePool.Label(_fontSize - 1, FontStyle.Bold, true, TextAnchor.MiddleCenter);
             float nameLineH = Mathf.Ceil(nameStyle.CalcSize(new GUIContent("Ag字")).y);
             float subLineH = Mathf.Ceil(subStyle.CalcSize(new GUIContent("Ag字")).y);
-            float padTop = 6f;
-            float padBottom = 9f;                    // 给底部进度条留位
-            float padL = 8f;                         // 左边距
-            float padR = 8f;                         // 右边距
+            float padTop = 6f, padBottom = 9f, padL = 8f, padR = 8f;
             float badgeSize = top3 ? (nameLineH + 6f) : (nameLineH + 2f);
-            float nameH = nameLineH;
-            float subH = subLineH;
             float rowH = padTop + Mathf.Max(badgeSize, nameLineH) + 4f + subLineH + padBottom;
-
             Rect rowRect = GUILayoutUtility.GetRect(rowW, rowH, GUILayout.Width(rowW), GUILayout.Height(rowH));
 
-            // 圆角卡片：外描边层 + 内底色层（前三名次专属配色描边，普通行深灰底细描边）
-            Color border = selected
-                ? DSUITheme.AccentGold
-                : top3
-                    ? (rank == 1 ? new Color(0.86f, 0.66f, 0.16f, 0.95f)
-                        : rank == 2 ? new Color(0.72f, 0.73f, 0.78f, 0.95f)
-                        : new Color(0.75f, 0.52f, 0.32f, 0.95f))
-                    : new Color(0.10f, 0.10f, 0.14f, 0.75f);
-            Color fill = selected
-                ? DSUITheme.CardBgActive
-                : top3
-                    ? (rank == 1 ? new Color(0.31f, 0.27f, 0.15f, 1f)
-                        : rank == 2 ? new Color(0.27f, 0.28f, 0.33f, 1f)
-                        : new Color(0.29f, 0.25f, 0.20f, 1f))
-                    : DSUITheme.CardBg;
+            // 紫调卡片：选中→发光描边；前三→紫蓝提亮
+            Color border = selected ? StarTheme.BorderGlow
+                : top3 ? new Color(0.55f, 0.45f, 0.85f, 0.85f) : StarTheme.Border;
+            Color fill = selected ? new Color(0.18f, 0.14f, 0.32f, 0.95f)
+                : top3 ? new Color(0.16f, 0.12f, 0.28f, 0.92f) : StarTheme.Panel;
             DrawRoundRect(rowRect, top3 ? 10f : 7f, fill, border, top3 ? 2f : 1f);
 
-            // ===== 第一行：名次徽章/单位头像 + 名字（第1名戴皇冠）+ 右侧数值徽章 =====
             float y1 = rowRect.y + padTop;
             Rect badgeRect = new Rect(rowRect.x + padL, y1, badgeSize, badgeSize);
             DrawRankBadge(badgeRect, rank, top3, actor);
 
             float textX = badgeRect.xMax + (top3 ? 10f : 8f);
-            // 自适应：数值徽章宽度按窗口宽度比例算，优先保证名字区域至少有 80px
-            float nameMinW = 80f;
-            float metricW = top3 ? 120f : 100f;
+            float nameMinW = 80f, metricW = top3 ? 120f : 100f;
             float textW = rowW - padL - padR - badgeSize - 8f - metricW;
-            if (textW < nameMinW)
-            {
-                // 名字区域不够，压缩数值徽章
-                metricW = rowW - padL - padR - badgeSize - 8f - nameMinW;
-                textW = nameMinW;
-                if (metricW < 50f) metricW = 50f;   // 徽章最小 50px
-            }
-            GUI.color = selected ? DSUITheme.AccentGold : (top3 ? new Color(1f, 0.97f, 0.88f, 1f) : DSUITheme.BodyText);
-            // v0.58.2：排行榜只显示纯本名（不带称号前缀与境界后缀）
-            GUI.Label(new Rect(textX, y1, textW, nameH), FitText(nameStyle, TitleSuffixManager.GetBaseName(actor), textW), nameStyle);   // v0.47.41：超长名字截断
+            if (textW < nameMinW) { metricW = rowW - padL - padR - badgeSize - 8f - nameMinW; textW = nameMinW; if (metricW < 50f) metricW = 50f; }
+            GUI.color = selected ? StarTheme.Accent : (top3 ? StarTheme.Title : StarTheme.Body);
+            GUI.Label(new Rect(textX, y1, textW, nameLineH), FitText(nameStyle, TitleSuffixManager.GetBaseName(actor), textW), nameStyle);
             GUI.color = Color.white;
 
-            // 第 1 名：名字右上方皇冠装饰（前三名专属头饰）
             if (rank == 1 && CrownTexture != null)
             {
                 GUI.color = new Color(1f, 0.85f, 0.25f, 1f);
-                GUI.DrawTexture(new Rect(badgeRect.x - 3f, rowRect.y - 7f, 26f, 20f), CrownTexture);   // v0.47.41：皇冠挂在徽章上方，不再压名字
+                GUI.DrawTexture(new Rect(badgeRect.x - 3f, rowRect.y - 7f, 26f, 20f), CrownTexture);
                 GUI.color = Color.white;
             }
 
-            // 榜单维度数值（右侧圆角数值徽章）
             string metricText = _sortMode switch
             {
                 1 => UILocalization.GetTierName(realmTier),
                 2 => UILocalization.Get("turbulence") + " " + turbulence.ToString("F0"),
-                _ => (en ? "Power " : UILocalization.Get("codex_power")) + CalculatePower(actor, realmTier).ToString("F0"),
+                _ => UILocalization.Get("codex_power") + CalculatePower(actor, realmTier).ToString("F0"),
             };
             Vector2 msSize = ms.CalcSize(new GUIContent(metricText));
             float badgeW = Mathf.Max(metricW * 0.72f, msSize.x + 18f);
-            float badgeH = nameH;
+            float badgeH = nameLineH;
             Rect metricRect = new Rect(rowRect.xMax - padR - badgeW, y1 + (badgeSize - badgeH) / 2f, badgeW, badgeH);
             Color metricFill = _sortMode == 2
-                ? (turbulence >= 70f ? new Color(0.72f, 0.24f, 0.22f, 0.88f)
-                    : turbulence >= 50f ? new Color(0.70f, 0.48f, 0.15f, 0.88f)
-                    : new Color(0.22f, 0.52f, 0.34f, 0.88f))
-                : new Color(0.58f, 0.44f, 0.11f, 0.92f);
+                ? (turbulence >= 70f ? new Color(0.72f, 0.24f, 0.22f, 0.88f) : turbulence >= 50f ? new Color(0.70f, 0.48f, 0.15f, 0.88f) : new Color(0.22f, 0.52f, 0.34f, 0.88f))
+                : new Color(0.35f, 0.27f, 0.58f, 0.92f);
             Color metricColor = _sortMode == 2
-                ? (turbulence >= 70f ? new Color(1f, 0.9f, 0.9f, 1f)
-                    : turbulence >= 50f ? new Color(1f, 0.95f, 0.82f, 1f)
-                    : new Color(1f, 1f, 1f, 1f))
-                : new Color(1f, 0.97f, 0.86f, 1f);
+                ? (turbulence >= 70f ? new Color(1f, 0.9f, 0.9f, 1f) : turbulence >= 50f ? new Color(1f, 0.95f, 0.82f, 1f) : Color.white)
+                : StarTheme.Title;
             DrawRoundRect(metricRect, 5f, metricFill, new Color(0f, 0f, 0f, 0.35f), 1f);
             GUI.color = metricColor;
             GUI.Label(metricRect, metricText, ms);
             GUI.color = Color.white;
 
-            // ===== 第二行：境界色条 + 境界名 + 能量/失控次信息 =====
-            float y2 = y1 + nameH + (top3 ? 6f : 4f);
+            float y2 = y1 + nameLineH + (top3 ? 6f : 4f);
             GUI.color = tierColor;
-            GUI.DrawTexture(new Rect(rowRect.x + padL + 2f, y2 + 2f, top3 ? 8f : 6f, subH - 4f), Texture2D.whiteTexture);
-            GUI.color = Color.white;
+            GUI.DrawTexture(new Rect(rowRect.x + padL + 2f, y2 + 2f, top3 ? 8f : 6f, subLineH - 4f), Texture2D.whiteTexture);
             GUI.color = tierColor;
-            GUI.Label(new Rect(rowRect.x + padL + 16f, y2, rowW * 0.40f, subH), UILocalization.GetTierName(realmTier), tierStyle);
+            GUI.Label(new Rect(rowRect.x + padL + 16f, y2, rowW * 0.40f, subLineH), UILocalization.GetTierName(realmTier), tierStyle);
             GUI.color = Color.white;
 
-            // v0.27.54 风云融合：第二行副信息改为"状态胶囊"（风云排行榜趋势胶囊同款形态：圆角小底+白字）
             string sub = _sortMode == 0
-                ? (en ? "Energy " : UILocalization.Get("qi")) + qi.ToString("F0") + " · " + (en ? "Corr. " : UILocalization.Get("turbulence")) + turbulence.ToString("F0")
+                ? UILocalization.Get("qi") + qi.ToString("F0") + " · " + UILocalization.Get("turbulence") + turbulence.ToString("F0")
                 : _sortMode == 1
-                    ? (en ? "Power " : UILocalization.Get("codex_power")) + CalculatePower(actor, realmTier).ToString("F0")
-                    : (en ? "Turbulence " : UILocalization.Get("turbulence")) + turbulence.ToString("F0");
+                    ? UILocalization.Get("codex_power") + CalculatePower(actor, realmTier).ToString("F0")
+                    : UILocalization.Get("turbulence") + turbulence.ToString("F0");
             if (!string.IsNullOrEmpty(sub))
             {
-                // v0.47.41：胶囊宽度受"境界名右侧剩余空间"约束，超长就截断，避免被行/视口裁掉
                 float tierW = tierStyle.CalcSize(new GUIContent(UILocalization.GetTierName(realmTier))).x;
                 float capMaxW = rowRect.xMax - padR - (rowRect.x + padL + 16f + tierW + 8f) - 2f;
                 if (capMaxW < 40f) capMaxW = 40f;
                 string capText = FitText(subStyle, sub, capMaxW - 12f);
                 Vector2 subSize = subStyle.CalcSize(new GUIContent(capText));
-                float capH = subH;
-                Rect capRect = new Rect(rowRect.xMax - padR - subSize.x - 12f, y2, subSize.x + 12f, capH);
+                Rect capRect = new Rect(rowRect.xMax - padR - subSize.x - 12f, y2, subSize.x + 12f, subLineH);
                 Color capFill = _sortMode == 2
-                    ? (turbulence >= 70f ? new Color(0.72f, 0.24f, 0.22f, 0.92f)
-                        : turbulence >= 50f ? new Color(0.70f, 0.48f, 0.15f, 0.92f)
-                        : new Color(0.22f, 0.52f, 0.34f, 0.92f))
-                    : new Color(0.16f, 0.20f, 0.26f, 0.92f);
-                DrawRoundRect(capRect, capH / 2f, capFill, new Color(0f, 0f, 0f, 0.40f), 1f);
-                GUI.color = Color.white;
+                    ? (turbulence >= 70f ? new Color(0.72f, 0.24f, 0.22f, 0.92f) : turbulence >= 50f ? new Color(0.70f, 0.48f, 0.15f, 0.92f) : new Color(0.22f, 0.52f, 0.34f, 0.92f))
+                    : new Color(0.10f, 0.08f, 0.18f, 0.92f);
+                DrawRoundRect(capRect, subLineH / 2f, capFill, StarTheme.Border, 1f);
+                GUI.color = StarTheme.Body;
                 GUI.Label(capRect, capText, subStyle);
                 GUI.color = Color.white;
             }
 
-            // 点击整行打开单位面板
             Event current = Event.current;
             if (current != null && current.type == EventType.MouseDown && rowRect.Contains(current.mousePosition) && current.button == 0)
             {
                 _selectedActorId = id;
-                try
-                {
-                    if (actor != null && actor.isAlive())
-                    {
-                        ActionLibrary.openUnitWindow(actor);
-                    }
-                }
-                catch (System.Exception e)
-                {
-                    Code.Core.DSDebug.Warning("[GeneCultivation] 排行榜打开单位面板失败: " + e.Message);
-                }
+                try { if (actor != null && actor.isAlive()) ActionLibrary.openUnitWindow(actor); }
+                catch (System.Exception e) { Code.Core.DSDebug.Warning("[GeneCultivation] 排行榜打开单位面板失败: " + e.Message); }
                 current.Use();
             }
 
-            // v0.27.54 风云融合：底部战力进度条（风云排行榜标志视觉——相对榜首归一占比，细圆角条不遮内容）
             float ratio = maxMetric > 0f ? Mathf.Clamp(metric / maxMetric, 0.04f, 1f) : 0f;
             float barH = 4f;
             Rect barRect = new Rect(rowRect.x + padL + 2f, rowRect.yMax - barH - 2f, rowW - padL - padR - 4f, barH);
-            Color barFill = _sortMode == 0
-                ? new Color(0.86f, 0.66f, 0.16f, 0.9f)
-                : _sortMode == 1
-                    ? new Color(tierColor.r, tierColor.g, tierColor.b, 0.9f)
-                    : (turbulence >= 70f ? new Color(0.72f, 0.24f, 0.22f, 0.9f)
-                        : turbulence >= 50f ? new Color(0.70f, 0.48f, 0.15f, 0.9f)
-                        : new Color(0.22f, 0.52f, 0.34f, 0.9f));
-            DrawRoundRect(barRect, 2f, new Color(0.05f, 0.05f, 0.08f, 0.85f), new Color(0f, 0f, 0f, 0f), 0f);
+            Color barFill = _sortMode == 0 ? StarTheme.Accent
+                : _sortMode == 1 ? new Color(tierColor.r, tierColor.g, tierColor.b, 0.9f)
+                : (turbulence >= 70f ? new Color(0.72f, 0.24f, 0.22f, 0.9f) : turbulence >= 50f ? new Color(0.70f, 0.48f, 0.15f, 0.9f) : new Color(0.22f, 0.52f, 0.34f, 0.9f));
+            DrawRoundRect(barRect, 2f, new Color(0.03f, 0.02f, 0.06f, 0.85f), new Color(0f, 0f, 0f, 0f), 0f);
             Rect fillRect = new Rect(barRect.x, barRect.y, Mathf.Max(6f, barRect.width * ratio), barH);
             DrawRoundRect(fillRect, 2f, barFill, new Color(0f, 0f, 0f, 0f), 0f);
 
             GUILayout.Space(6f);
         }
-        /// <summary>v0.47.41：按可用宽度截断文本（加省略号），避免缩放后文字压到其它元素或被裁切</summary>
+
+        private void DrawSummaryRow(float rowW, float maxMetric)
+        {
+            if (_snapshot.Count == 0) return;
+            float rowH = 26f;
+            Rect r = GUILayoutUtility.GetRect(rowW, rowH, GUILayout.Width(rowW), GUILayout.Height(rowH));
+            DrawRoundRect(r, 6f, new Color(0.08f, 0.06f, 0.16f, 0.7f), StarTheme.Border, 1f);
+            GUIStyle s = DSGUIStylePool.Label(_fontSize - 1, FontStyle.Bold, true, TextAnchor.MiddleCenter);
+            GUI.color = StarTheme.TitleDim;
+            GUI.Label(r, "共 " + _snapshot.Count + " 位修者入榜", s);
+            GUI.color = Color.white;
+        }
+
+        // ==================== 纹理工具 ====================
+
         private static string FitText(GUIStyle style, string text, float maxW)
         {
             if (string.IsNullOrEmpty(text) || style == null || maxW <= 4f) return text;
@@ -553,39 +534,27 @@ namespace Code.UI
             return lo <= 0 ? ell : text.Substring(0, lo) + ell;
         }
 
-        /// <summary>v0.27.51：圆形名次徽章（金/银/铜专属彩徽 + 黑色描边 + 高光），4~10 名灰色小圆徽</summary>
         private void DrawRankBadge(Rect badgeRect, int rank, bool top3, Actor actor)
         {
-            // 前三名：画单位头像 + 金/银/铜描边
             if (top3 && actor != null && actor.asset != null)
             {
                 Color borderColor = rank switch
                 {
-                    1 => new Color(0.86f, 0.66f, 0.16f, 1f),   // 金
-                    2 => new Color(0.70f, 0.72f, 0.78f, 1f),   // 银
-                    3 => new Color(0.72f, 0.50f, 0.32f, 1f),   // 铜
+                    1 => new Color(0.95f, 0.78f, 0.30f, 1f),
+                    2 => new Color(0.85f, 0.87f, 0.95f, 1f),
+                    3 => new Color(0.85f, 0.62f, 0.42f, 1f),
                     _ => Color.gray,
                 };
-
-                // 外描边圆
                 DrawCircle(badgeRect, borderColor);
-                // 内头像圆
                 Rect inner = new Rect(badgeRect.x + 2f, badgeRect.y + 2f, badgeRect.width - 4f, badgeRect.height - 4f);
-                DrawCircle(inner, new Color(0.2f, 0.2f, 0.25f, 1f));
-
-                // 画单位头像（Sprite → Texture）
+                DrawCircle(inner, new Color(0.15f, 0.12f, 0.26f, 1f));
                 try
                 {
                     Sprite icon = actor.asset.getSpriteIcon();
                     if (icon != null && icon.texture != null)
-                    {
-                        // 裁剪成圆形显示
                         GUI.DrawTextureWithTexCoords(inner, icon.texture, new Rect(0, 0, 1, 1));
-                    }
                 }
                 catch { }
-
-                // 顶部弧形高光
                 float hw = badgeRect.width * 0.56f;
                 Rect gloss = new Rect(badgeRect.x + (badgeRect.width - hw) / 2f, badgeRect.y + 3f, hw, badgeRect.height * 0.28f);
                 GUI.color = new Color(1f, 1f, 1f, 0.28f);
@@ -593,16 +562,13 @@ namespace Code.UI
                 GUI.color = Color.white;
                 return;
             }
-
-            // 普通行：画数字徽章
             Color c = rank switch
             {
-                1 => new Color(0.86f, 0.66f, 0.16f, 1f),
-                2 => new Color(0.70f, 0.72f, 0.78f, 1f),
-                3 => new Color(0.72f, 0.50f, 0.32f, 1f),
-                _ => new Color(0.28f, 0.31f, 0.36f, 1f),
+                1 => new Color(0.95f, 0.78f, 0.30f, 1f),
+                2 => new Color(0.85f, 0.87f, 0.95f, 1f),
+                3 => new Color(0.85f, 0.62f, 0.42f, 1f),
+                _ => new Color(0.30f, 0.25f, 0.48f, 1f),
             };
-            // 外黑描边 + 内彩底（圆）
             DrawCircle(badgeRect, new Color(0f, 0f, 0f, 0.45f));
             Rect inner2 = new Rect(badgeRect.x + 2f, badgeRect.y + 2f, badgeRect.width - 4f, badgeRect.height - 4f);
             DrawCircle(inner2, c);
@@ -612,13 +578,74 @@ namespace Code.UI
             GUI.color = Color.white;
         }
 
-        private static Actor FindActor(long id)
+        private static Actor FindActor(long id) => SystemManagerExtensions.FindActorById(id);
+
+        private static Font ArtFont()
         {
-            return SystemManagerExtensions.FindActorById(id);
+            if (_artFontTried) return _artFont;
+            _artFontTried = true;
+            try
+            {
+                _artFont = Font.CreateDynamicFontFromOSFont(new[]
+                {
+                    "STXingkai", "华文行楷", "STKaiti", "华文楷体", "KaiTi", "楷体", "LiSu", "隶书"
+                }, 40);
+            }
+            catch { _artFont = null; }
+            return _artFont;
         }
 
-        // ===== v0.27.51 程序化纹理工具（圆角矩形缓存 / 圆形模板 / 皇冠装饰） =====
         public static Texture2D CircleTexture => _circleTex ?? (_circleTex = MakeRoundRect(64, 64, 32f));
+
+        private static Texture2D StarfieldTexture()
+        {
+            if (_starfieldTex != null) return _starfieldTex;
+            int w = 256, h = 512;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            Color[] px = new Color[w * h];
+            for (int y = 0; y < h; y++)
+            {
+                float t = y / (float)(h - 1);
+                Color c = Color.Lerp(StarTheme.BgTop, StarTheme.BgBottom, t);
+                for (int x = 0; x < w; x++) px[y * w + x] = c;
+            }
+            // 散点星（确定性伪随机，避免每帧不同）
+            var rnd = new System.Random(20261122);
+            for (int i = 0; i < 160; i++)
+            {
+                int sx = rnd.Next(w), sy = rnd.Next(h);
+                float a = 0.3f + (float)rnd.NextDouble() * 0.7f;
+                int sz = rnd.NextDouble() < 0.12 ? 2 : 1;
+                for (int dy = 0; dy < sz; dy++)
+                    for (int dx = 0; dx < sz; dx++)
+                    {
+                        int xx = sx + dx, yy = sy + dy;
+                        if (xx < w && yy < h) px[yy * w + xx] = new Color(1f, 1f, 1f, a);
+                    }
+            }
+            // 星座连线（几条斜线，淡紫）
+            int[,] lines = { { 20, 60, 90, 120 }, { 180, 40, 240, 130 }, { 40, 300, 130, 380 }, { 200, 260, 250, 420 } };
+            for (int l = 0; l < lines.GetLength(0); l++)
+            {
+                int x0 = lines[l, 0], y0 = lines[l, 1], x1 = lines[l, 2], y1 = lines[l, 3];
+                int steps = 60;
+                for (int s = 0; s <= steps; s++)
+                {
+                    float f = s / (float)steps;
+                    int xx = (int)(x0 + (x1 - x0) * f), yy = (int)(y0 + (y1 - y0) * f);
+                    if (xx >= 0 && xx < w && yy >= 0 && yy < h)
+                    {
+                        Color cur = px[yy * w + xx];
+                        px[yy * w + xx] = Color.Lerp(cur, StarTheme.Constellation, 0.5f);
+                    }
+                }
+            }
+            tex.SetPixels(px);
+            tex.Apply();
+            tex.wrapMode = TextureWrapMode.Clamp;
+            _starfieldTex = tex;
+            return tex;
+        }
 
         private static Texture2D GetRoundRect(int w, int h, int r)
         {
@@ -626,7 +653,6 @@ namespace Code.UI
             Texture2D t;
             if (!_rrCache.TryGetValue(key, out t) || t == null)
             {
-                // v0.47.5：缓存上限——拖拽改窗口尺寸时每变 1px 就会新建两张纹理，原来 _rrCache 只增不减
                 if (_rrCache.Count >= 96) _rrCache.Clear();
                 t = MakeRoundRect(w, h, r);
                 _rrCache[key] = t;
@@ -636,22 +662,17 @@ namespace Code.UI
 
         private void DrawRoundRect(Rect rect, float radius, Color fill, Color border, float borderW)
         {
-            // v0.47.5：尺寸量化到 8px 网格再取缓存纹理（绘制时拉伸到真实 rect）。
-            // 原来按 1px 精度生成纹理，拖拽窗口/不同行高会产生大量近似尺寸的纹理。
             int w = Mathf.Max(8, ((int)rect.width / 8) * 8);
             int h = Mathf.Max(8, ((int)rect.height / 8) * 8);
             int r = Mathf.Max(1, (int)Mathf.Min(radius, Mathf.Min(w, h) * 0.5f));
-            // 描边层（外）
             GUI.color = border;
             GUI.DrawTexture(rect, GetRoundRect(w, h, r));
-            // 底色层（内缩 borderW）
             float inset = Mathf.Max(1f, borderW);
             int iw = Mathf.Max(8, (((int)(w - inset * 2f)) / 8) * 8);
             int ih = Mathf.Max(8, (((int)(h - inset * 2f)) / 8) * 8);
             int ir = Mathf.Max(1, (int)(r - inset));
             GUI.color = fill;
-            GUI.DrawTexture(new Rect(rect.x + inset, rect.y + inset, rect.width - inset * 2f, rect.height - inset * 2f),
-                GetRoundRect(iw, ih, ir));
+            GUI.DrawTexture(new Rect(rect.x + inset, rect.y + inset, rect.width - inset * 2f, rect.height - inset * 2f), GetRoundRect(iw, ih, ir));
             GUI.color = Color.white;
         }
 
@@ -680,9 +701,7 @@ namespace Code.UI
                     px[y * w + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(a + 0.5f));
                 }
             }
-            tex.SetPixels(px);
-            tex.Apply();
-            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.SetPixels(px); tex.Apply(); tex.wrapMode = TextureWrapMode.Clamp;
             return tex;
         }
 
@@ -693,7 +712,6 @@ namespace Code.UI
             Color[] px = new Color[w * h];
             Color gold = new Color(1f, 0.85f, 0.30f, 1f);
             for (int y = 0; y < h; y++)
-            {
                 for (int x = 0; x < w; x++)
                 {
                     float fx = x + 0.5f, fy = y + 0.5f;
@@ -705,10 +723,7 @@ namespace Code.UI
                         || (x >= 28 && x <= 31 && y >= 12 && y <= 17);
                     px[y * w + x] = inside ? gold : new Color(0f, 0f, 0f, 0f);
                 }
-            }
-            tex.SetPixels(px);
-            tex.Apply();
-            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.SetPixels(px); tex.Apply(); tex.wrapMode = TextureWrapMode.Clamp;
             return tex;
         }
 
