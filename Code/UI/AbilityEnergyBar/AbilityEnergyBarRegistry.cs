@@ -369,7 +369,9 @@ namespace Code.UI
             }
         }
 
-        // 悬浮说明在 LocalizedTextManager 里注册为 key，避免原版提示把整句中文当 key 查表报 missing text
+        // 注意：showNormal 会把标题/描述字段再当本地化 key 调 Localize() 查表，
+        // 因此这里只能传 key，不能传 UILocalization.Get(...) 已本地化的译文——
+        // 否则含空格语言会被 Underscore 转成带下划线的串查不到，无空格语言也会刷 missing text。
         private const string TooltipDescKey = "gc_ability_energy_bar_desc";
 
         /// <summary>v0.58.2：清掉法力残留后重新挂原版悬浮提示（TipButton），说明超能能量条的来源与用途。</summary>
@@ -382,7 +384,7 @@ namespace Code.UI
                 TipButton tip = pBar.GetComponent<TipButton>();
                 if (tip == null) tip = pBar.gameObject.AddComponent<TipButton>();
                 if (tip == null) return;
-                tip.textOnClick = UILocalization.Get("qi");
+                tip.textOnClick = "qi";
                 tip.textOnClickDescription = TooltipDescKey;
                 tip.text_description_2 = string.Empty;
             }
