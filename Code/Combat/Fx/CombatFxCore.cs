@@ -53,6 +53,11 @@ namespace Code.Combat.Fx
         /// <summary>生命期颜色渐变（均匀分布，含 alpha）。</summary>
         public Color[] Grad;
         public float Size0 = 1f, Size1 = 1f;
+        /// <summary>
+        /// 尺寸关键帧（v0.59.20）：非空时覆盖 Size0→Size1 的线性插值，按生命进度采样，
+        /// 值 = Size1 的倍率。用来做"起手小→过冲→回落到常态"的打击弹性（参考天人武道逐帧缩放曲线）。
+        /// </summary>
+        public float[] SizeKeys;
         public float Rot, Spin;
         /// <summary>素材宽高比（高/宽，来自 sprite.rect，v0.18.72 竖素材防竖拉）。</summary>
         public float Aspect = 1f;
@@ -131,6 +136,20 @@ namespace Code.Combat.Fx
         }
 
         public CombatFxParticle Sized(float from, float to) { Size0 = from; Size1 = to; return this; }
+
+        /// <summary>尺寸关键帧：值按 Size1 的倍率，覆盖线性插值。</summary>
+        public CombatFxParticle SizeCurve(params float[] keys) { SizeKeys = keys; return this; }
+
+        /// <summary>
+        /// 打击弹性预设：先小（蓄）→ 过冲 1.16 倍（命中那一下）→ 回落。
+        /// 单个圆形图元加这一条曲线，就从"匀速放大"变成"有力的一下"。
+        /// </summary>
+        public CombatFxParticle Punch()
+        {
+            SizeKeys = _punchKeys ??= new[] { 0.42f, 1.18f, 1.04f, 0.86f };
+            return this;
+        }
+        private static float[] _punchKeys;
 
         public CombatFxParticle Moving(Vector2 vel, float vz = 0f, float drag = 0f, float gravity = 0f)
         {
@@ -294,6 +313,19 @@ namespace Code.Combat.Fx
             return frames == null || frames.Length == 0 ? null : Take(frames, pos, px, life, layer, order, ignoreBudget);
         }
 
+        /// <summary>关键帧采样（段内 smoothstep，避免逐段折线看起来"一顿一顿"）。</summary>
+        internal static float SampleKeys(float[] keys, float k)
+        {
+            if (keys == null || keys.Length == 0) return 1f;
+            if (keys.Length == 1) return keys[0];
+            k = Mathf.Clamp01(k);
+            float t = k * (keys.Length - 1);
+            int i0 = Mathf.Min((int)t, keys.Length - 2);
+            float f = t - i0;
+            f = f * f * (3f - 2f * f);
+            return Mathf.Lerp(keys[i0], keys[i0 + 1], f);
+        }
+
         public static CombatFxParticle Spawn(Sprite sprite, Vector2 pos, float px, float life, FxLayer layer, int order = 0)
         {
             return sprite == null ? null : Take(sprite, pos, px, life, layer, order);
@@ -341,6 +373,7 @@ namespace Code.Combat.Fx
             p.Delay = 0f;
             p.Grad = null;
             p.Size0 = p.Size1 = 1f;
+            p.SizeKeys = null;
             p.Rot = 0f;
             p.Spin = 0f;
             p.FaceVel = false;
@@ -508,7 +541,9 @@ namespace Code.Combat.Fx
                 // 尺寸（Px 语义=每像素世界单位；精灵 PPU 已按 DesignPpu 补偿 → 缩放 = px*100）
                 // v0.18.72：Y 按目标高宽比缩放——默认 YRatio=Aspect（=素材原始比，行为不变）；
                 // 护盾等竖素材可单独压扁（96x128 护盾原高=1.33×宽会显大，YRatio=0.75 → 高≈0.32）
-                float size = Mathf.Lerp(p.Size0, p.Size1, k);
+                float size = p.SizeKeys != null && p.SizeKeys.Length > 0
+                    ? SampleKeys(p.SizeKeys, k) * Mathf.Max(0.0001f, p.Size1)
+                    : Mathf.Lerp(p.Size0, p.Size1, k);
                 float sx = p.Px * 100f * size;
                 // v0.28.60：单个粒子世界直径上限（默认 5 格）——防止任何图元因 px 误设被放大成整屏贴图
                 float texW = 100f, ppu = 100f;

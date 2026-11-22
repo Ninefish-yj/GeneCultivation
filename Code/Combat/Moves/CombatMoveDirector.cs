@@ -146,6 +146,21 @@ namespace Code.Combat.Moves
                 // v0.21.39 决斗聚焦：重招/终极招把交战从混战里"提出来"（暗场+焦点光环）
                 if (move.Weight == MoveWeight.Ultimate) CombatSpotlight.Focus(by, target, 1.8f);
                 else if (move.Weight == MoveWeight.Heavy) CombatSpotlight.Pulse(by, 1.1f);
+                // v0.59.20 收势拍：重招落地后补一圈余波，把"一击"拉成"一击+回响"，
+                // 间隔按境界收缩（高阶余波来得更快，形成连击感而不是回声感）。
+                if (move.Weight != MoveWeight.Light)
+                {
+                    float echo = move.Weight == MoveWeight.Ultimate ? 0.20f : 0.14f;
+                    MoveScript.Append(by, tier, new MoveCue(echo, MoveTempo.Follow, () =>
+                    {
+                        try
+                        {
+                            if (!CombatFxDirector.CanFull(targetPos)) return;
+                            CombatFxDirector.Shockwave(targetPos, 3f + tier * 0.55f);
+                        }
+                        catch (System.Exception e2) { Code.Core.DSDebug.Verbose("[MoveDirector] echo: " + e2.Message); }
+                    }));
+                }
                 // 收尾：冷却登记
                 PutOnCooldown(by, move.Id, move.Cooldown);
             }
@@ -444,41 +459,46 @@ namespace Code.Combat.Moves
             if (move == null || mainFx == null) return;
             try
             {
-                if (move.Rhythm == FxRhythm.Double)
+                // v0.59.20：多段追打改走节拍表——间隔按招式轻重取基准，再按境界的 Follow 缩放，
+                // 高阶不再和低阶用同一个固定 0.10/0.12 秒（原来高境界连打会糊成一团）。
+                float gap = MoveScript.BeatGap(move.Weight);
+                switch (move.Rhythm)
                 {
-                    CombatFxDirector.Schedule(0.12f, mainFx);
-                }
-                else if (move.Rhythm == FxRhythm.Triple)
-                {
-                    CombatFxDirector.Schedule(0.10f, mainFx);
-                    CombatFxDirector.Schedule(0.20f, mainFx);
-                }
-                else if (move.Rhythm == FxRhythm.Pulse)
-                {
-                    // 先小后大扩散：主击后 0.18s 补一圈更大冲击波（蓄→放）
-                    CombatFxDirector.Schedule(0.18f, () =>
-                    {
-                        if (CombatFxDirector.CanFull(targetPos))
-                            CombatFxDirector.Shockwave(targetPos, 4f + tier * 0.9f);
-                    });
-                }
-                else if (move.Rhythm == FxRhythm.Cascade)
-                {
-                    // 级联：自施法者向目标 1/3、2/3 处各放一次命中爆（链式推进）
-                    for (int i = 1; i <= 2; i++)
-                    {
-                        float frac = i / 3f;
-                        Vector2 mid = Vector2.Lerp(pos, targetPos, frac);
-                        float delay = 0.08f * i;
-                        CombatFxDirector.Schedule(delay, () =>
+                    case FxRhythm.Double:
+                        MoveScript.Append(by, tier, new MoveCue(gap, MoveTempo.Follow, mainFx));
+                        break;
+                    case FxRhythm.Triple:
+                        MoveScript.Append(by, tier,
+                            new MoveCue(gap, MoveTempo.Follow, mainFx),
+                            new MoveCue(gap * 0.85f, MoveTempo.Follow, mainFx));
+                        break;
+                    case FxRhythm.Pulse:
+                        // 先小后大扩散：主击后补一圈更大冲击波（蓄→放）
+                        MoveScript.Append(by, tier, new MoveCue(gap * 1.8f, MoveTempo.Follow, () =>
                         {
-                            if (CombatFxDirector.CanFull(mid))
-                                CombatFxDirector.SpellBurst(by, mid, tier);
-                        });
-                    }
+                            if (CombatFxDirector.CanFull(targetPos))
+                                CombatFxDirector.Shockwave(targetPos, 4f + tier * 0.9f);
+                        }));
+                        break;
+                    case FxRhythm.Cascade:
+                        // 级联：自施法者向目标 1/3、2/3 处各放一次命中爆（链式推进）
+                        MoveScript.Append(by, tier,
+                            CascadeCue(pos, targetPos, by, tier, 1f / 3f, gap),
+                            CascadeCue(pos, targetPos, by, tier, 2f / 3f, gap * 0.85f));
+                        break;
                 }
             }
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+        }
+
+        private static MoveCue CascadeCue(Vector2 pos, Vector2 targetPos, Actor by, int tier, float frac, float delay)
+        {
+            Vector2 mid = Vector2.Lerp(pos, targetPos, frac);
+            return new MoveCue(delay, MoveTempo.Follow, () =>
+            {
+                if (CombatFxDirector.CanFull(mid))
+                    CombatFxDirector.SpellBurst(by, mid, tier);
+            });
         }
 
         /// <summary>擒拿演出：目标被拉到攻击者身前 → 短暂持有（失衡=擒拿）→ 摔投抛出。</summary>

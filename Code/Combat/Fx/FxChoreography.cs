@@ -85,9 +85,15 @@ namespace Code.Combat.Fx
         // ---------- 积木 ----------
         private static float S(float v) { return v * _p.Scale * (Code.Combat.CombatBalance.Of(_tier).FxScale / 1f); }   // v0.28.82：乘定义表倍率
 
-        private static void Ring(Vector2 pos, Color c, float from, float to, float life)
+        private static void Ring(Vector2 pos, Color c, float from, float to, float life, float delay = 0f)
         {
-            FxEase.Ring(ElementFxArt.Ring(_el), pos, 0f, life, FxLayer.Ground, 60, c, S(from), S(to));   // v0.28.63：原素专属环
+            // v0.59.20：环起手也带一点过冲（0.35→1.06→1），不是匀速摊开
+            var p = FxEase.Ring(ElementFxArt.Ring(_el), pos, 0f, life, FxLayer.Ground, 60, c, S(from), S(to));
+            if (p != null)
+            {
+                p.SizeCurve(0.35f, 1.06f, 1f);
+                if (delay > 0f) p.Delay = delay;
+            }
         }
 
         private static void Rings(Vector2 pos, Color c, float from, float to)
@@ -95,8 +101,14 @@ namespace Code.Combat.Fx
             for (int i = 0; i < _p.Layers; i++)
             {
                 float k = 1f - i * 0.22f;
-                    FxEase.Ring(ElementFxArt.Ring(_el), pos, 0f, 0.5f + i * 0.12f, i == 0 ? FxLayer.Ground : FxLayer.Over,
-                    60 - i, c, S(from) * k, S(to) * k);
+                // v0.59.20：层间错开 45ms（原来同一帧叠三圈，看起来是一圈粗环而不是三次冲击）
+                var p = FxEase.Ring(ElementFxArt.Ring(_el), pos, 0f, 0.5f + i * 0.12f,
+                    i == 0 ? FxLayer.Ground : FxLayer.Over, 60 - i, c, S(from) * k, S(to) * k);
+                if (p != null)
+                {
+                    p.SizeCurve(0.35f, 1.06f, 1f);
+                    if (i > 0) p.Delay = 0.045f * i;
+                }
             }
         }
 
@@ -108,7 +120,11 @@ namespace Code.Combat.Fx
                 Sprite[] es = ElementFxArt.Sparks(_el);
                 var s = FxEase.SpawnEased(es[UnityEngine.Random.Range(0, es.Length)],
                     pos, 0f, 0.3f, FxLayer.Top, 45, c, S(0.055f), S(0.018f), 0.3f);   // v0.29.1：粒子收小，别像放大贴图
-                if (s != null) s.Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * speed, 0f, 2.2f, 0f);
+                if (s != null)
+                {
+                    s.Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * speed, 0f, 2.2f, 0f);
+                    s.Delay = UnityEngine.Random.Range(0f, 0.05f);   // v0.59.20：火星错峰，不再一帧齐喷
+                }
             }
         }
 
@@ -128,7 +144,11 @@ namespace Code.Combat.Fx
         private static void Burst(Vector2 pos, Color c, float size)
         {
             var b = FxEase.SpawnEased(ElementFxArt.Burst(_el), pos, 0f, 0.3f, FxLayer.Top, 70, c, S(size) * 0.5f, S(size), 0.35f);
-            if (b != null) b.Spin = UnityEngine.Random.Range(-40f, 40f);
+            if (b != null)
+            {
+                b.Spin = UnityEngine.Random.Range(-40f, 40f);
+                b.Punch();   // v0.59.20：命中那一下过冲，再回落
+            }
         }
 
         private static void Accents(Vector2 pos, Color c)
