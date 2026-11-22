@@ -173,9 +173,13 @@ namespace Code.UI
             return true;
         }
 
-        private static void Label(Rect r, string text, GUIStyle style, Color c)
+        private static void Label(Rect r, string text, GUIStyle style, Color c,
+            [System.Runtime.CompilerServices.CallerFilePath] string file = "",
+            [System.Runtime.CompilerServices.CallerLineNumber] int line = 0)
         {
             if (string.IsNullOrEmpty(text)) return;
+            // v0.59.25：字体倍率适配检测——每个调用点只测一次，超限写一条 [UI-LAYOUT] 日志
+            Code.UI.UiLayoutAudit.Check(r, style, text, file, line);
             Color prev = GUI.color;
             GUI.color = c;
             GUI.Label(r, text, style);

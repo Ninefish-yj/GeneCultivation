@@ -34,9 +34,13 @@ public partial class AbilityCodexPanel : MonoBehaviour
 		private Vector2 _resizeStartMouse;
 		private Vector2 _resizeStartSize;
 
-	private const float MIN_WINDOW_W = 600f;
+	// v0.59.25：最小窗口尺寸随字体倍率提高。
+	//   字号调到 2× 时，同样的三栏内容需要约 2× 的画布；仍把下限锁在 600×500，
+	//   内容就只能靠溢出/重叠来"挤"——这是高倍率下布局被破坏的结构性原因。
+	//   上限仍受屏幕约束（Mathf.Min），手机屏上不会撑出屏幕外。
+	private static float MIN_WINDOW_W { get { return Mathf.Min(UIScale.Px(600f), Mathf.Max(320f, Screen.width - 40f)); } }
 
-	private const float MIN_WINDOW_H = 500f;
+	private static float MIN_WINDOW_H { get { return Mathf.Min(UIScale.Px(500f), Mathf.Max(280f, Screen.height - 40f)); } }
 
 	private const float MAX_WINDOW_W = 1600f;
 

@@ -276,7 +276,9 @@ namespace Code.UI
 			}
 			else
 			{
-				EnsurePages(leftPage.width - 48f, leftPage.height - 40f);
+				// v0.59.25：页内留白按倍率（必须与 DrawParchmentPage 的 BeginArea 同口径，
+				//   否则"分页按的面积"和"实际画的面积"不一致，会出现内容压到页脚）
+				EnsurePages(leftPage.width - UIScale.Px(48f), leftPage.height - UIScale.Px(40f));
 				// 内页：书脊（中间暗木条 + 两侧暗金线）
 				GUI.color = BookWoodDark;
 				GUI.DrawTexture(new Rect(spineX - 2f, pageArea.y, 4f, pageArea.height), Texture2D.whiteTexture);
@@ -354,7 +356,8 @@ namespace Code.UI
 			GUI.DrawTexture(new Rect(r.xMax - 1f, r.y, 1f, r.height), Texture2D.whiteTexture);
 			GUI.color = Color.white;
 
-			GUILayout.BeginArea(new Rect(r.x + 24f, r.y + 20f, r.width - 48f, r.height - 40f));
+			GUILayout.BeginArea(new Rect(r.x + UIScale.Px(24f), r.y + UIScale.Px(20f),
+				r.width - UIScale.Px(48f), r.height - UIScale.Px(40f)));
 			if (page != null)
 			{
 				if (page.Toc) DrawTocPage();
