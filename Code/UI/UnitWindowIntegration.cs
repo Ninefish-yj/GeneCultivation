@@ -514,6 +514,18 @@ namespace Code.UI
                 }
                 catch (Exception e) { DSDebug.Verbose("[GeneCultivation] 超能树按钮 TipButton 失败: " + e.Message); }
 
+                // 挂载拖拽处理器：按钮可在单位窗内拖动摆放，位置按前缀独立持久化（沿用历史前缀，兼容旧存档已保存位置）
+                try
+                {
+                    var dragHandler = buttonObj.AddComponent<DraggableUguiButton>();
+                    if (dragHandler != null)
+                    {
+                        dragHandler.PrefsPrefix = "DS_PrototypeButton";
+                        dragHandler.DefaultPosition = new Vector2(buttonX, -buttonY);
+                    }
+                }
+                catch (Exception e) { DSDebug.Verbose("[GeneCultivation] 超能树按钮拖拽脚本失败: " + e.Message); }
+
                 _treeButton = buttonObj;
                 DSDebug.Verbose("[GeneCultivation] 单位窗口超能树按钮已创建");
             }
