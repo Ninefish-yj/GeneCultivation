@@ -93,7 +93,7 @@ namespace Code.Combat.Fx
             a = Mathf.Max(a, Ring(d, 0.822f, aa * 1.9f));                          // 主环
             a = Mathf.Max(a, Nodes(d, ang, 4, 0.731f, 0.042f, aa, 0f) * 0.95f);    // 4 菱形节点
             a = Mathf.Max(a, Ring(d, 0.640f, aa * 1.5f) * 0.9f);                   // 次环
-            a = Mathf.Max(a, Polygon(d, ang, 4, 0.575f, aa * 1.7f, 0f) * 0.9f);    // 菱形轮廓（法阵骨架）
+            a = Mathf.Max(a, Polygon(d, ang, 4, 0.575f, aa * 1.7f, Mathf.PI * 0.25f) * 0.82f); // 菱形骨架（转 45° 才是菱，否则是方框）
             a = Mathf.Max(a, Ring(d, 0.300f, aa * 1.4f) * 0.7f);                   // 内环
             a = Mathf.Max(a, Ring(d, 0.120f, aa * 1.2f) * 0.45f);                  // 芯点
             return a;
@@ -105,7 +105,7 @@ namespace Code.Combat.Fx
             float a = 0f;
             a = Mathf.Max(a, Ring(d, 0.900f, aa * 1.6f));
             a = Mathf.Max(a, Ring(d, 0.760f, aa * 1.5f) * 0.85f);
-            a = Mathf.Max(a, Polygon(d, ang, 6, 0.620f, aa * 1.7f, 0f) * 0.95f);   // 六边形轮廓
+            a = Mathf.Max(a, Polygon(d, ang, 6, 0.620f, aa * 1.7f, 0f) * 0.82f);   // 六边形轮廓
             a = Mathf.Max(a, Nodes(d, ang, 8, 0.830f, 0.040f, aa, 0.15f));
             a = Mathf.Max(a, Ring(d, 0.430f, aa * 1.4f) * 0.7f);
             a = Mathf.Max(a, Ring(d, 0.200f, aa * 1.2f) * 0.45f);
