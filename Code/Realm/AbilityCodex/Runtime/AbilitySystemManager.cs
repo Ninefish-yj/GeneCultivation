@@ -26,6 +26,7 @@ namespace Code.Realm.AbilityCodex
             _boundWorld = current;
             Fields.Clear();
             AbilityRuntimeState.Reset();
+            Prototype.TemporaryMorph.ClearAll();
         }
 
         internal static void AddField(AbilityField pField)
