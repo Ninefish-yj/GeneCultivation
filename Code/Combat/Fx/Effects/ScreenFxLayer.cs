@@ -62,7 +62,9 @@ namespace Code.Combat.Fx
             if (World.world == null || World.world.isPaused()) return 0;
             if (!MapBox.isRenderGameplay()) return 0;
             Camera cam = Camera.main;
-            if (cam == null || cam.orthographicSize > 60f) return 0;
+            // v0.59.30：重招/大招的宽门禁期间同步放宽，否则拉远时"大招有粒子、屏幕层却没有"
+            float limit = CombatFxDirector.WideGateActive ? CombatFxDirector.MaxCoreZoom : 60f;
+            if (cam == null || cam.orthographicSize > limit) return 0;
             switch (Code.Core.PerfGovernor.Current)
             {
                 case Code.Core.PerfGovernor.Tier.UltraLow: return 0;

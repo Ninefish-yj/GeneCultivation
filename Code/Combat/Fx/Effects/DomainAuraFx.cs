@@ -7,10 +7,10 @@
 //   新版：11 阶登神以上才有，且**只在战斗时展开**，脱战 1.1 秒淡出
 //
 // 构成（战斗时脚下半径 4 格）：
-//   ① 贴地光盘：半透明元素色圆，随单位移动；
-//   ② 外环法环：分段圆环缓慢旋转；
+//   ① 贴地光盘：半透明元素色圆，**脱体留地**（v0.59.31：人走出 0.85 半径才重立）；
+//   ② 外环法环：分段圆环缓慢旋转，同心盘；
 //   ③ 周期脉冲：每 1.2 秒往外扩散一圈淡环；
-//   ④ 上升光点：从边缘往上飘的小像素。
+//   ④ 上升光点：从领域边缘往上飘的小像素。
 //
 // 性能控制（防手机闪退）：
 //   - 同屏上限按世界人口分档：24/18/12/8；
@@ -44,6 +44,8 @@ namespace Code.Combat.Fx
             public float Alpha;         // 当前透明度 0..1
             public float NextPulse;
             public float NextMote;
+            /// <summary>v0.59.31：领域展开的位置。法阵脱体留地，人走出半径才重立。</summary>
+            public Vector2 Anchor;
             public CombatFxParticle Disk;   // 贴地光盘
             public CombatFxParticle Ring;   // 外环法环
         }
@@ -65,7 +67,7 @@ namespace Code.Combat.Fx
                 if (_tracked.Count >= MaxActive()) return;
                 int tier = Code.Data.CultivationData.GetRealmTier(actor);
                 if (tier < MIN_TIER) return;
-                st = new TrackState { Actor = actor, Id = id, Tier = tier };
+                st = new TrackState { Actor = actor, Id = id, Tier = tier, Anchor = actor.current_position };
                 _tracked[id] = st;
             }
             st.CombatUntil = Time.unscaledTime + COMBAT_MEMORY;
@@ -138,7 +140,7 @@ namespace Code.Combat.Fx
                     if (!CombatFxCore.OnScreen(a.current_position, 4f)) continue;
                     // 只给正在战斗的单位建领域（脱战不常驻）
                     if (!a.isFighting()) continue;
-                    var st = new TrackState { Actor = a, Id = id, Tier = tier, CombatUntil = now + COMBAT_MEMORY };
+                    var st = new TrackState { Actor = a, Id = id, Tier = tier, CombatUntil = now + COMBAT_MEMORY, Anchor = a.current_position };
                     _tracked[id] = st;
                 }
             }
@@ -158,6 +160,16 @@ namespace Code.Combat.Fx
             float targetAlpha = fighting ? 1f : 0f;
             st.Alpha = Mathf.MoveTowards(st.Alpha, targetAlpha, Time.deltaTime / FADE_SECONDS);
             if (!fighting && st.Alpha <= 0.01f) return false;   // 完全淡出，移除
+
+            // v0.59.31：领域脱体留地——法阵扎在展开的位置，人走出 0.85 半径才重立。
+            //   旧版 FollowActor 把 8 格大圆粘在脚下，读起来是"人物身上贴了一张大圆盘"，
+            //   而且人一动整片法阵跟着平移，完全没有"领域"是该在地面上的东西。
+            float stay = RADIUS_TILES * 0.85f;
+            if ((st.Actor.current_position - st.Anchor).sqrMagnitude > stay * stay)
+            {
+                KillParticles(st);
+                st.Anchor = st.Actor.current_position;
+            }
 
             // 粒子丢了就重建
             if (st.Disk == null || st.Disk.Life <= 0.01f)
@@ -204,7 +216,7 @@ namespace Code.Combat.Fx
             if (st.NextPulse <= 0f && st.Alpha > 0.3f && CombatFxCore.OnScreen(st.Actor.current_position, 5f))
             {
                 st.NextPulse = PULSE_EVERY;
-                SpawnPulse(st.Actor, c, st.Alpha);
+                SpawnPulse(st.Anchor, c, st.Alpha);
             }
 
             // 上升光点（屏幕外不生成，省性能）
@@ -212,7 +224,7 @@ namespace Code.Combat.Fx
             if (st.NextMote <= 0f && st.Alpha > 0.3f && CombatFxCore.OnScreen(st.Actor.current_position, 5f))
             {
                 st.NextMote = MOTE_EVERY;
-                SpawnMote(st.Actor, c);
+                SpawnMote(st.Anchor, c);
             }
             return true;
         }
@@ -224,9 +236,8 @@ namespace Code.Combat.Fx
             {
                 Sprite sp = ElementSigilFx.GetSprite(st.Element ?? "", tier);
                 if (sp == null) return;
-                var p = CombatFxCore.Spawn(sp, st.Actor.current_position, 1f / 160f, 9999f, FxLayer.Ground, 5);
+                var p = CombatFxCore.Spawn(sp, st.Anchor, 1f / 160f, 9999f, FxLayer.Ground, 5);
                 if (p == null) return;
-                p.FollowActor = st.Actor;
                 p.Sized(RADIUS_TILES * 2f, RADIUS_TILES * 2f);
                 st.Disk = p;
             }
@@ -240,9 +251,8 @@ namespace Code.Combat.Fx
             {
                 Sprite sp = CombatFxArt.Rings != null && CombatFxArt.Rings.Length > 1 ? CombatFxArt.Rings[1] : null;
                 if (sp == null) return;
-                var p = CombatFxCore.Spawn(sp, st.Actor.current_position, 1f / 100f, 9999f, FxLayer.Ground, 6);
+                var p = CombatFxCore.Spawn(sp, st.Anchor, 1f / 100f, 9999f, FxLayer.Ground, 6);
                 if (p == null) return;
-                p.FollowActor = st.Actor;
                 p.Sized(RADIUS_TILES * 2f, RADIUS_TILES * 2f);
                 p.Spin = 1.5f;
                 st.Ring = p;
@@ -251,13 +261,13 @@ namespace Code.Combat.Fx
         }
 
         /// <summary>脉冲扩散环（临时粒子，从中心往外扩然后消失）。</summary>
-        private static void SpawnPulse(Actor a, Color c, float alpha)
+        private static void SpawnPulse(Vector2 center, Color c, float alpha)
         {
             try
             {
                 Sprite sp = CombatFxArt.Rings != null && CombatFxArt.Rings.Length > 0 ? CombatFxArt.Rings[0] : null;
                 if (sp == null) return;
-                var p = CombatFxCore.Spawn(sp, a.current_position, 1f / 100f, 0.9f, FxLayer.Ground, 7);
+                var p = CombatFxCore.Spawn(sp, center, 1f / 100f, 0.9f, FxLayer.Ground, 7);
                 if (p == null) return;
                 p.Sized(0.5f, RADIUS_TILES * 2.2f);
                 p.Color(new Color(c.r, c.g, c.b, 0.5f * alpha), new Color(c.r, c.g, c.b, 0f));
@@ -266,12 +276,12 @@ namespace Code.Combat.Fx
         }
 
         /// <summary>上升光点。</summary>
-        private static void SpawnMote(Actor a, Color c)
+        private static void SpawnMote(Vector2 center, Color c)
         {
             try
             {
                 float side = Random.value < 0.5f ? -1f : 1f;
-                Vector2 at = a.current_position + new Vector2(side * RADIUS_TILES * 0.5f, Random.Range(-0.2f, 0.3f));
+                Vector2 at = center + new Vector2(side * RADIUS_TILES * 0.5f, Random.Range(-0.2f, 0.3f));
                 var p = CombatFxCore.Spawn(CombatFxArt.Rings != null && CombatFxArt.Rings.Length > 2 ? CombatFxArt.Rings[2] : null, at, 1f / 100f, 0.6f, FxLayer.Ground, 8);
                 if (p == null) return;
                 p.Sized(0.15f, 0.15f);

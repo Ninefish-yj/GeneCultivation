@@ -5,7 +5,9 @@
 //   ImpactEffect / CastEffect / DeathEffect / DashEffect / SlashEffect /
 //   GroundSlamEffect / ChainEffect / DomainEffect / BreakthroughEffect / AscensionEffect
 // 业务侧仍只调用 CombatFxDirector，不直接依赖各分部。
-// 门禁策略：近距（相机缩放 ≤ 60）才全演出；击停独立冷却；粒子总量预算。
+// 门禁策略：近距（相机缩放 ≤ 60）全演出；重招/大招走"宽门禁"（≤ 130），
+//   保证拉远看国战时仍能看到技能轮廓，而不是只剩受击闪白与常驻光环。
+//   击停独立冷却；粒子总量预算。
 // ============================================================
 using System;
 using System.Collections.Generic;
@@ -17,7 +19,19 @@ namespace Code.Combat.Fx
     {
         /// <summary>登神暗幕自动恢复的计时器（秒）。</summary>
         private static float _ascendVeilTimer;
-        private const float MaxFullZoom = 60f;
+        /// <summary>全演出门禁：相机缩放超过此值只保留受击/光环。</summary>
+        private const float MaxFullZoom = 85f;
+        /// <summary>宽门禁：重招/大招可用。拉远看国战时仍给技能留轮廓（v0.59.30）。
+        /// 放到 260 而非某个"合理距离"，是因为存量有硬上限兜底（CombatFxCore.MaxLive = 1500），
+        /// 真正需要拒绝的是"屏外"，不是"看得远"。</summary>
+        internal const float MaxCoreZoom = 260f;
+
+        /// <summary>宽门禁计数器：&gt;0 期间 CanFull 改用 MaxCoreZoom。
+        /// 由 Execute 对 Heavy/Ultimate 包一层，内部所有特效无需各自判断重量。</summary>
+        private static int _wideGate;
+        internal static bool WideGateActive { get { return _wideGate > 0; } }
+        public static void BeginWideGate() { _wideGate++; }
+        public static void EndWideGate() { if (_wideGate > 0) _wideGate--; }
 
         // v0.21.41 单招编排·延迟调度：多段打击节奏（双击/三连/级联）的第二段、第三段特效。
         private static readonly List<Action> _scheduled = new List<Action>();
@@ -39,13 +53,32 @@ namespace Code.Combat.Fx
 
         private const int MaxScheduled = 256;
 
-        /// <summary>门禁：世界运行中、相机近距、目标在屏幕内——才允许全演出。</summary>
+        /// <summary>门禁：世界运行中、相机距离够近、目标在屏幕内——才允许全演出。
+        /// 宽门禁开启时（重招/大招）距离上限放宽到 MaxCoreZoom，避免拉远即全灭。</summary>
         internal static bool CanFull(Vector2 at)
         {
             if (World.world == null || World.world.isPaused()) return false;
             Camera cam = Camera.main;
-            if (cam == null || cam.orthographicSize > MaxFullZoom) return false;
+            if (cam == null) return false;
+            float limit = _wideGate > 0 ? MaxCoreZoom : MaxFullZoom;
+            if (cam.orthographicSize > limit)
+            {
+                LogGateReject(cam.orthographicSize, limit);
+                return false;
+            }
             return CombatFxCore.OnScreen(at, 0.1f);
+        }
+
+        private static float _lastGateLog;
+        /// <summary>5s 一次的距离拒绝日志（仅 EnableVerboseLog）：排查"只有受击没有技能特效"。</summary>
+        private static void LogGateReject(float zoom, float limit)
+        {
+            if (!Code.Core.GeneCultivationConfig.EnableVerboseLog) return;
+            float now = Time.unscaledTime;
+            if (now - _lastGateLog < 5f) return;
+            _lastGateLog = now;
+            Code.Core.DSDebug.Verbose("[FxGate] 相机缩放 " + zoom.ToString("F1") + " > 上限 "
+                + limit.ToString("F1") + "，主动特效被跳过（受击/光环不受此限）");
         }
 
         /// <summary>按境界档选择主色。</summary>

@@ -139,25 +139,20 @@ namespace Code.Combat.Fx
                 {
                     float t = n > 1 ? i / (n - 1f) : 0f;
                     float ang = (baseAng - sweepDeg * 0.5f + sweepDeg * t) * Mathf.Deg2Rad;
-                    Vector2 off = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * radius * 0.55f;
-                    CombatFxParticle p = CombatFxCore.Spawn(arc, center + off, px, 0.10f + 0.12f * (1f - t),
-                        FxLayer.Top, 40 + i);
+                    Vector2 radial = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+                    Vector2 off = radial * radius * 0.55f;
+                    // v0.59.31：弧段带径向初速 + 阻力，刀光"扫出去"而不是"原地胀大"。
+                    //   速度随扇形顺序递增（后段甩得更远），末段自然形成拖尾收梢。
+                    float alpha = sweepTime > 0f ? 0.30f + 0.40f * t : 0.55f * (1f - t * 0.5f);
+                    CombatFxParticle p = FxEase.SpawnThrow(arc, center + off, px, 0.10f + 0.12f * (1f - t),
+                        FxLayer.Top, 40 + i, new Color(tint.r, tint.g, tint.b, alpha),
+                        radius * 0.45f, radius * (0.65f + 0.25f * t),
+                        radial * (2.6f + 2.2f * t), 0.25f, 2.8f, 0f);
                     if (p == null) continue;
                     p.Rot = ang * Mathf.Rad2Deg + 90f;
-                    p.Sized(radius * 0.45f, radius * (0.65f + 0.25f * t));
                     // v0.59.21 扫掠模式：sweepTime>0 时按扇形顺序错峰点亮，
                     //   前段先亮、后段跟上，读起来是"刀锋扫过"而不是"扇形同时闪一下"。
-                    if (sweepTime > 0f)
-                    {
-                        p.Delay = sweepTime * t;
-                        p.Color(new Color(tint.r, tint.g, tint.b, 0.30f + 0.40f * t),
-                                new Color(tint.r, tint.g, tint.b, 0f));
-                    }
-                    else
-                    {
-                        p.Color(new Color(tint.r, tint.g, tint.b, 0.55f * (1f - t * 0.5f)),
-                                new Color(tint.r, tint.g, tint.b, 0f));
-                    }
+                    if (sweepTime > 0f) p.Delay = sweepTime * t;
                 }
             }
             catch (Exception e)

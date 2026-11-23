@@ -122,26 +122,39 @@ namespace Code.Combat.Fx
                         float designW = f0.rect.width * 100f / Mathf.Max(1f, f0.pixelsPerUnit);
                         float px = designW > 1f ? 1f / designW : 0.1f;
                         float slashLife = slash.Frames.Length / Mathf.Max(0.01f, slash.Fps);
-                        var blade = CombatFxCore.Spawn(slash.Frames, mid, px, slashLife, FxLayer.Top, 35);
+                        // v0.59.31：剑气从攻击者身前往目标飞（带初速+阻力），
+                        //   不再钉在中点原地播放——"飞出去"是贴纸感最直接的解法。
+                        Vector2 start = from + dir * Mathf.Min(dist * 0.25f, 1.2f);
+                        float flySpd = Mathf.Clamp(dist * 2.2f, 3f, 14f);
+                        var blade = FxEase.SpawnThrow(slash.Frames, start, px, slashLife, FxLayer.Top, 35, tint,
+                            radius * 0.55f, radius * 0.68f, dir * flySpd, 0.15f, 2.6f, 0f);
                         if (blade != null)
                         {
                             blade.Fps = slash.Fps;
                             blade.Loop = slash.Loop;
                             blade.Rot = baseAng;
-                            blade.Sized(radius * 0.62f, radius * 0.62f);
-                            blade.Color(tint);
                         }
                     }
                 }
 
-                // 命中点：中心爆点先小后过冲（与节拍同帧，作为"刀刃落点"）
-                var spark = CombatFxCore.Spawn(CombatFxArt.Burst, targetPos + new Vector2(0f, FxAnchors.BodyCenterOffset),
-                    1f / 21f, 0.20f, FxLayer.Top, 72);
-                if (spark != null)
+                // 命中点：v0.59.33 外部帧书优先（gc_blast_burst，Additive 中性白底，
+                // 运行时按元素 tint 染色）；素材缺失回退程序化 BlastBurst 帧书，再回退静态 Burst。
+                Vector2 sparkPos = targetPos + new Vector2(0f, FxAnchors.BodyCenterOffset);
+                if (ExternalFxPlayer.Play("gc_blast_burst", sparkPos, 0.85f, FxLayer.Top, tint: tint, order: 72) == null)
                 {
-                    spark.Sized(0.04f, 0.22f + Mathf.Min(0.14f, st * 0.012f));
-                    spark.Punch();
-                    spark.Color(tint, new Color(tint.r, tint.g, tint.b, 0f));
+                    var sparkBook = CombatFxArt.Flipbook(FxFlipKind.BlastBurst);
+                    CombatFxParticle spark = sparkBook.Ready
+                        ? CombatFxCore.Spawn(sparkBook.Frames, sparkPos, 1f / 21f, 0.20f, FxLayer.Top, 72)
+                        : CombatFxCore.Spawn(CombatFxArt.Burst, sparkPos, 1f / 21f, 0.20f, FxLayer.Top, 72);
+                    if (spark != null)
+                    {
+                        spark.Fps = 0f;   // 帧书全长贴合 0.20s 寿命
+                        spark.Sized(0.04f, 0.22f + Mathf.Min(0.14f, st * 0.012f));
+                        spark.Punch();
+                        spark.Color(tint, new Color(tint.r, tint.g, tint.b, 0f));
+                        // 落点火花顺着刀势推一下：接上"刀锋还在往前走"的动量
+                        spark.Moving(dir * 1.4f, 0.45f, 3.2f, 0f);
+                    }
                 }
             }
             catch (System.Exception e2) { Code.Core.DSDebug.Verbose("[CombatFx] SlashArc art: " + e2.Message); }

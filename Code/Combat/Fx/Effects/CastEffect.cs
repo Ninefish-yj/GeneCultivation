@@ -34,9 +34,18 @@ namespace Code.Combat.Fx
                 }
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             // v0.28.0：基因原素路线——纹路 + 元素残留
-                // 中心光斑（快速收缩；px=0.08×帧宽21→1.68×size，目标 1.6→0.6 世界单位，v0.26.18 ×2）
-                CombatFxCore.Spawn(CombatFxArt.Burst, pos, 0.08f, 0.25f, FxLayer.Over, 30)
-                    .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.2f, 0.12f);
+                // 中心光斑（v0.59.31：带上浮初速——施法气势是"往上冲"，不是原地缩一下）
+                FxEase.SpawnThrow(CombatFxArt.Burst, pos, 0.08f, 0.30f, FxLayer.Over, 30, c,
+                    0.20f, 0.30f, Vector2.zero, 1.8f, 1.6f, 0f);
+                // 贴地气浪：压扁的环往外推一圈，把"爆发"按回地面（否则整段演出浮在膝盖高度）
+                if (CombatFxArt.Rings != null && CombatFxArt.Rings.Length > 1)
+                {
+                    var gnd = FxEase.SpawnThrow(CombatFxArt.Rings[1],
+                        new Vector2(pos.x, pos.y - FxAnchors.BodyCenterOffset), 0.30f, 0.42f,
+                        FxLayer.Ground, 9, new Color(c.r, c.g, c.b, 0.30f),
+                        0.22f, 1.1f + tier * 0.05f, Vector2.zero, 0f, 0f, 0f);
+                    if (gnd != null) gnd.YRatio = 0.38f;
+                }
                 // 命中星 2-3 颗（旋转发散；px=0.1×帧宽17→1.7×size，目标 1.0→0.4，v0.26.18 ×2）
                 int stars = 2 + Mathf.Min(1, tier / 6);
                 for (int i = 0; i < stars; i++)

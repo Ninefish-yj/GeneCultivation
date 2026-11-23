@@ -94,12 +94,15 @@ namespace Code.Combat.Fx
                             ring0.Loop = true;
                             ring0.FollowActor = actor;
                             ring0.FollowOffset = new Vector2(0f, 0.08f * sc0);
+                            // v0.59.31：死区跟随——站在原地转圈，走出一格才换位置（旧位置留残环）
+                            ring0.Stepped(0.62f);
                             ring0.Sized(sc0 * 0.8f, sc0 * 0.8f);
                             ring0.Color(new Color(tint0.r, tint0.g, tint0.b, 0.26f),
                                         new Color(tint0.r, tint0.g, tint0.b, 0.06f));
                             ring0.Spin = -16f;
                             Track(actor, ring0);
                         }
+                        SpawnMembrane(actor, sc0, tint0);
                         SpawnOrbiters(actor, actor.current_position, sc0, tint0);
                     }
                     catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
@@ -127,12 +130,18 @@ namespace Code.Combat.Fx
                     ring.Loop = true;
                     ring.FollowActor = actor;
                     ring.FollowOffset = new Vector2(0f, 0.08f * scale);
+                    // v0.59.31：死区跟随——光环踩在地上，走出一格才换位置，不像被胶水粘在脚底
+                    ring.Stepped(0.62f);
                     ring.Sized(scale * 0.75f, scale * 0.75f);
                     ring.Color(new Color(tint.r, tint.g, tint.b, 0.30f),
                                new Color(tint.r, tint.g, tint.b, 0.08f));
                     ring.Spin = -20f;                       // 与膜反旋，双层动感
                     Track(actor, ring);
                 }
+
+                // v0.59.31：补回"膜"——不是 v0.35.0 删掉的那种循环帧动画（会一直闪），
+                //   而是一枚贴在躯干后的软光斑，呼吸式明暗，迟滞跟随。
+                SpawnMembrane(actor, scale, tint);
 
                 // 3) v0.35.0：删除头顶星芒（同上，闪烁无意义）→ 改为"环绕光点"，见 SpawnOrbiters
                 SpawnOrbiters(actor, pos, scale, tint);
@@ -209,6 +218,74 @@ namespace Code.Combat.Fx
 
         private static readonly List<Orbiter> _orbiters = new List<Orbiter>();
 
+        // ============================================================
+        // v0.59.31：常驻三层拆开——膜跟随 / 脚下环留地 / 星芒迟滞
+        //   膜：软光斑贴躯干，呼吸明暗，近乎严格跟随（迟滞 0.03s，抵消急停硬切）
+        //   环：死区跟随（CombatFxParticle.Stepped），踩在地上不粘脚
+        //   星：迟滞跟随（CombatFxParticle.Lagged），环绕时被甩出拖影
+        // ============================================================
+        private sealed class Membrane
+        {
+            public Actor A;
+            public CombatFxParticle P;
+            public Color Tint;
+            public float Scale;
+            public float Phase;
+        }
+
+        private static readonly List<Membrane> _membranes = new List<Membrane>();
+
+        /// <summary>全身浮光膜：躯干后一枚软光斑，呼吸式明暗。</summary>
+        private static void SpawnMembrane(Actor actor, float scale, Color tint)
+        {
+            try
+            {
+                if (CombatFxArt.Dust == null || CombatFxArt.Dust.Length == 0) return;
+                Sprite sp = CombatFxArt.Dust[CombatFxArt.Dust.Length - 1];
+                if (sp == null) return;
+                // 让 Sized 的单位就是世界格：Px = ppu/(100×帧宽)
+                float px = sp.pixelsPerUnit / (100f * Mathf.Max(1f, sp.rect.width));
+                var p = CombatFxCore.Spawn(sp, actor.current_position, px, 9999f, FxLayer.Behind, -12);
+                if (p == null) return;
+                p.FollowActor = actor;
+                p.FollowOffset = new Vector2(0f, 0.26f * scale);
+                p.Lagged(0.03f);
+                float sz = scale * 1.15f;
+                p.Sized(sz, sz);
+                p.YRatio = 1.2f;                                  // 略竖，像罩着躯干而不是脚下一团
+                p.Color(new Color(tint.r, tint.g, tint.b, 0.15f),
+                        new Color(tint.r, tint.g, tint.b, 0.06f));
+                _membranes.Add(new Membrane
+                {
+                    A = actor, P = p, Tint = tint, Scale = sz,
+                    Phase = UnityEngine.Random.Range(0f, 6.28f)
+                });
+                Track(actor, p);
+            }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+        }
+
+        /// <summary>膜呼吸（每帧）：尺寸 ±6%、透明度 0.10~0.16，周期约 3.1s——比动作慢，才像体表辉光。</summary>
+        private static void TickMembranes()
+        {
+            if (_membranes.Count == 0) return;
+            float now = UnityEngine.Time.unscaledTime;
+            for (int i = _membranes.Count - 1; i >= 0; i--)
+            {
+                var m = _membranes[i];
+                if (m == null || m.P == null || m.A == null || !m.A.isAlive() || !m.P.Alive)
+                {
+                    _membranes.RemoveAt(i);
+                    continue;
+                }
+                float s = Mathf.Sin(now * 2f + m.Phase);
+                float sz = m.Scale * (1f + 0.06f * s);
+                m.P.Sized(sz, sz);
+                m.P.Color(new Color(m.Tint.r, m.Tint.g, m.Tint.b, 0.13f + 0.03f * s),
+                          new Color(m.Tint.r, m.Tint.g, m.Tint.b, 0.05f));
+            }
+        }
+
         /// <summary>v0.36.1: 修炼流常驻配色的阶位映射（7 阶以下不挂，已在上游判断）。</summary>
         private static Color RealmAuraColor(int pTier)
         {
@@ -232,6 +309,8 @@ namespace Code.Combat.Fx
                     p.Loop = true;
                     p.FollowActor = actor;
                     p.FollowOffset = Vector2.zero;
+                    // v0.59.31：迟滞跟随——星点被甩在身后再追上来，读起来是绕体飞行而不是三颗钉子
+                    p.Lagged(0.085f);
                     float sz = scale * (0.11f + 0.015f * i);
                     p.Sized(sz, sz);
                     p.Color(new Color(tint.r, tint.g, tint.b, 0.62f), new Color(tint.r, tint.g, tint.b, 0.10f));
@@ -255,6 +334,7 @@ namespace Code.Combat.Fx
         /// <summary>每帧推进环绕角度并写回 FollowOffset（粒子本身跟人，只改偏移 → 不会错位）。</summary>
         public static void TickOrbiters(float pDt)
         {
+            TickMembranes();
             if (_orbiters.Count == 0) return;
             for (int i = _orbiters.Count - 1; i >= 0; i--)
             {
@@ -282,6 +362,17 @@ namespace Code.Combat.Fx
             for (int i = 0; i < dead.Count; i++)
             {
                 try { Code.Realm.Genome.GeneStatBonus.Forget(dead[i]); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }   // v0.35.3：清掉基因属性记录
+                // v0.59.31：显式回收该单位的常驻粒子。跟随件本来会随单位死亡自回收，
+                //   但死区跟随/脱体件（环、膜）在极端时序下可能残留 9999 秒。
+                List<CombatFxParticle> parts;
+                if (_auraParts.TryGetValue(dead[i], out parts) && parts != null)
+                {
+                    for (int j = 0; j < parts.Count; j++)
+                    {
+                        try { if (parts[j] != null) parts[j].Kill(); } catch (System.Exception) { }
+                    }
+                    parts.Clear();
+                }
                 _attached.Remove(dead[i]);
                 // v0.45.1：之前只清了_attached，_auraParts和_auraKey残留死单位条目，16年累积内存泄漏
                 _auraParts.Remove(dead[i]);

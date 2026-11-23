@@ -38,7 +38,9 @@ namespace Code.Combat.Fx
     internal static partial class CombatFxArt
     {
         private const int FlipSize = 128;
-        private const int FlipFrames = 12;
+        // v0.59.32：循环帧 12→16。火焰的摆动/噪声侵蚀是双频叠加，12 帧在 14fps 下
+        // 第二频（相位×2）会出现可感知的顿挫；16 帧后帧间步进角从 30° 收窄到 22.5°。
+        private const int FlipFrames = 16;
         private const int SlashArcFrames = 14;
         private const int BlastBurstFrames = 16;
         private const int LightningStrikeFrames = 16;
@@ -55,8 +57,7 @@ namespace Code.Combat.Fx
 
         /// <summary>图元键 → 序列帧；不是元素类图元返回 false。</summary>
         internal static bool TryFlipForKey(string pKey, out FxFlipbook pBook)
-        {
-            pBook = default(FxFlipbook);
+        {            pBook = default(FxFlipbook);
             if (_externalKeys.Contains(pKey)) return false;   // 玩家放了外部 PNG → 尊重自定义静态图
             switch (pKey)
             {
@@ -68,6 +69,21 @@ namespace Code.Combat.Fx
                 case "DetailedCompositeShockRings": pBook = Flipbook(FxFlipKind.Blast); return pBook.Ready;
                 default: return false;
             }
+        }
+
+        /// <summary>v0.59.32：全部帧书按约定键名解析（含非循环三种），
+        /// 供图库窗口实播与业务侧直接取用；未命中返回 false。</summary>
+        internal static bool TryFlipAny(string pKey, out FxFlipbook pBook)
+        {
+            pBook = default(FxFlipbook);
+            switch (pKey)
+            {
+                case "FlipSlashArc": pBook = Flipbook(FxFlipKind.SlashArc); break;
+                case "FlipBlastBurst": pBook = Flipbook(FxFlipKind.BlastBurst); break;
+                case "FlipLightningStrike": pBook = Flipbook(FxFlipKind.LightningStrike); break;
+                default: return TryFlipForKey(pKey, out pBook);
+            }
+            return pBook.Ready;
         }
 
         /// <summary>启动时一次性烘焙全部序列帧（在 Init 的 FlushAtlas 之前调用）。</summary>

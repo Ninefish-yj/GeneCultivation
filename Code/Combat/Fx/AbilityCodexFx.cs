@@ -158,6 +158,8 @@ namespace Code.Combat.Fx
             {
                 p.Fps = pFps;
                 p.Loop = pLoop;
+                // v0.59.32：循环帧书随机起始相位——同屏多个火焰/旋风不再锁步扇动
+                if (pLoop) p.FramePhase = UnityEngine.Random.value;
             }
             return p;
         }
@@ -171,7 +173,8 @@ namespace Code.Combat.Fx
             for (int i = 0; i < pCount; i++)
             {
                 float ang = (i / (float)pCount) * Mathf.PI * 2f;
-                Vector2 off = pCount > 1 ? new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * (pS1 * 0.35f) : Vector2.zero;
+                Vector2 radial = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+                Vector2 off = pCount > 1 ? radial * (pS1 * 0.35f) : Vector2.zero;
                 CombatFxParticle p = SpawnArt(pPos + off, pArt, pFrames, pFps, pLoop, pLife, FxLayer.Top, 30 + i, Px);
                 if (p == null) continue;
                 p.Delay = pDelay + i * 0.02f;
@@ -179,6 +182,10 @@ namespace Code.Combat.Fx
                 ApplyEnvelope(p, pTint, pA0, pA1);
                 p.Punch();
                 p.Spin = (i & 1) == 0 ? pSpin : -pSpin;
+                // v0.59.31：爆发带一点外扩初速（阻力快速吃掉），读起来是"炸开"而不是"原地胀大"；
+                //   单发时改为轻微上浮，让中心核有一股"顶上去"的势。
+                if (pCount > 1) p.Moving(radial * (1.2f + pS1 * 0.35f), 0f, 3.2f, 0f);
+                else p.Moving(Vector2.zero, 0.35f, 3.2f, 0f);
             }
         }
 

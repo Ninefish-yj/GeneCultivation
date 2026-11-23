@@ -39,11 +39,31 @@ namespace Code.Combat.Fx
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
                 // core: one focal shape (never two competing cores)
+                // v0.59.32：重击核心改 BlastBurst 帧书（扩散环+8 向尖刺，Fps=0 贴合寿命）；
+                //   轻击仍用 HitStars 静态星形，控制粒子预算。
                 try
                 {
-                    var core = FxEase.SpawnEased(CombatFxArt.HitStars[0], pPos, 0.05f, 0.18f, FxLayer.Top, 34,
-                        pColor, 0.12f * s, 0.45f * s, 0.1f);
-                    if (core != null) core.Spin = 25f;
+                    CombatFxParticle coreF = null;
+                    if (heavy)
+                    {
+                        var bb = CombatFxArt.Flipbook(FxFlipKind.BlastBurst);
+                        if (bb.Ready)
+                        {
+                            coreF = CombatFxCore.Spawn(bb.Frames, pPos, 0.05f, 0.24f, FxLayer.Top, 34);
+                            if (coreF != null)
+                            {
+                                coreF.Fps = 0f;
+                                coreF.Sized(0.12f * s, 0.55f * s);
+                                coreF.Color(pColor, new Color(pColor.r, pColor.g, pColor.b, 0f));
+                            }
+                        }
+                    }
+                    if (coreF == null)
+                    {
+                        var core = FxEase.SpawnEased(CombatFxArt.HitStars[0], pPos, 0.05f, 0.18f, FxLayer.Top, 34,
+                            pColor, 0.12f * s, 0.45f * s, 0.1f);
+                        if (core != null) core.Spin = 25f;
+                    }
                 }
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
@@ -89,9 +109,10 @@ namespace Code.Combat.Fx
                 // core: single focal burst at the body
                 try
                 {
-                    var core = FxEase.SpawnEased(CombatFxArt.HitStars[0], pPos + new Vector2(0f, 0.2f),
-                        0.05f, 0.30f, FxLayer.Top, 30, pColor, 0.15f * s, 0.55f * s, 0.15f);
-                    if (core != null) core.Color(new Color(pColor.r, pColor.g, pColor.b, 0.8f), new Color(pColor.r, pColor.g, pColor.b, 0f));
+                    // v0.59.31：焦点带上浮初速，施法核"顶上去"而不是原地胀大
+                    FxEase.SpawnThrow(CombatFxArt.HitStars[0], pPos + new Vector2(0f, 0.2f),
+                        0.05f, 0.30f, FxLayer.Top, 30, new Color(pColor.r, pColor.g, pColor.b, 0.8f),
+                        0.15f * s, 0.55f * s, Vector2.zero, 1.1f, 2.4f, 0f);
                 }
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 

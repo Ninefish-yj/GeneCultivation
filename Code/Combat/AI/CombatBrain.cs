@@ -1,11 +1,15 @@
 // ============================================================
-// 战斗AI·招式决策器（v0.21.0）
+// 战斗AI·招式决策器（v0.21.0；v0.59.29 改由普攻驱动）
 // 让登神/使徒级超能单位在战斗中"像会打架"：
-//   找目标 → 按超能标签选招式 → 残血/威胁比决定轻重 → 出招。
+//   普攻命中 → 按超能标签选招式 → 残血/威胁比决定轻重 → 接招。
 // 克制原则（延续全模组"纯表现不碰 AI"）：
 //   —— 不修改单位的移动/寻路/攻击数据（原版行为树仍主导）；
 //   —— 只触发招式演出 + 地形破坏 + 击停，做顶级战斗观感。
-// 节流决策（0.4s 一拍），由 CombatFxFramePatch.Postfix 驱动。
+//
+// 触发（v0.59.29）：CombatActionLibrary.attackMeleeAction / attackRangeAction
+//   的 Postfix → OnNormalAttack。打中这一下，才可能接一招，不再自己找时机。
+// 降级：若本局从未收到普攻回调（钩子未装配成功），Tick 退回 0.4s 全图轮询，
+//   保证"最差也只是回到旧行为"，不会一个招式都不放。
 // ============================================================
 using System;
 using System.Collections.Generic;
@@ -42,12 +46,23 @@ namespace Code.Combat.AI
         /// <summary>最近决策时间。</summary>
         private static float _lastDecision;
 
+        /// <summary>v0.59.29：本局是否收到过普攻回调。false=钩子未生效，Tick 退回轮询。</summary>
+        private static bool _attackHookSeen;
+
+        /// <summary>v0.59.29：每个单位最近一次接招时间（秒），防止一次冲锋连放三招。</summary>
+        private static readonly Dictionary<Actor, float> _lastMoveAt = new Dictionary<Actor, float>();
+
+        /// <summary>接招最短间隔（秒）。招式自带冷却之外的第二道闸：两次接招至少隔这么久。</summary>
+        private const float MoveMinInterval = 1.2f;
+
         /// <summary>参与战斗决策的最低境界（v0.21.5 放宽：凡/玄 2 阶以上超能单位也会用超能招式）。
         /// 世界观：凡人觉醒超能后战斗即会显化超能，不必等到 6 阶灵级——轻重随境界分级，
         /// 低阶只有轻招（Nudge/Slash/Chain），高阶才上重招与大招。</summary>
         private const int MinFightTier = 2;
 
-        /// <summary>每帧驱动（FramePatch Postfix 调用；dt=0 时跳过=击停/冻结中不决策）。</summary>
+        /// <summary>每帧驱动（FramePatch Postfix 调用；dt=0 时跳过=击停/冻结中不决策）。
+        /// v0.59.29：招式决策已移到 OnNormalAttack，这里只剩常驻浮光与清理；
+        /// 仅在"本局从未收到普攻回调"时，才退回旧的轮询决策。</summary>
         public static void Tick(float dt)
         {
             try
@@ -56,13 +71,63 @@ namespace Code.Combat.AI
                 float now = Time.unscaledTime;
                 if (now - _lastDecision < CurrentInterval) return;
                 _lastDecision = now;
-                RunDecisions();
+                if (!_attackHookSeen) RunDecisions();
                 EnsureAmbientAuras();
+                Code.Combat.Fx.CombatAuraFx.Prune();   // 清理已死单位记录（粒子由跟随机制自动回收）
+                CombatStanceAI.Prune();                // 清理已死单位的走位冷却记录
+                PruneMoveTimes(now);
             }
             catch (Exception e)
             {
                 Code.Core.DSDebug.Verbose("[CombatBrain] Tick: " + e.Message);
             }
+        }
+
+        /// <summary>v0.59.29 普攻接招入口：由 attackMeleeAction / attackRangeAction 的 Postfix 调用。
+        /// 语义 = "这一下打中了，顺势接一招"，不再是"定时器认为该放了"。
+        /// 与图鉴超能（RageSystem 攒怒）共用同一个攻击信号，但互不影响：招式有独立冷却表。</summary>
+        public static void OnNormalAttack(Actor self, Actor enemy)
+        {
+            _attackHookSeen = true;
+            try
+            {
+                if (World.world == null || World.world.isPaused()) return;
+                if (self == null || !self.isAlive()) return;
+                if (enemy == null || !enemy.isAlive() || enemy == self) return;
+
+                int tier = CultivationData.GetRealmTier(self);
+                if (tier < MinFightTier) return;
+                // 与轮询路径同一门槛：超能觉醒单位，或 11 阶+ 的无原型修行流
+                if (!AbilityCodexIdentity.Has(self) && tier < 11) return;
+
+                float now = Time.unscaledTime;
+                float last;
+                if (_lastMoveAt.TryGetValue(self, out last) && now - last < MoveMinInterval) return;
+
+                // 只有真的出招才占用间隔：被距离/冷却挡下的普攻，下一次仍可尝试
+                if (DecideFor(self, enemy)) _lastMoveAt[self] = now;
+            }
+            catch (Exception e)
+            {
+                Code.Core.DSDebug.Verbose("[CombatBrain] OnNormalAttack: " + e.Message);
+            }
+        }
+
+        /// <summary>清理已死单位的接招时间记录。</summary>
+        private static void PruneMoveTimes(float now)
+        {
+            if (_lastMoveAt.Count == 0) return;
+            List<Actor> dead = null;
+            foreach (var kv in _lastMoveAt)
+            {
+                if (kv.Key == null || !kv.Key.isAlive() || now - kv.Value > 30f)
+                {
+                    if (dead == null) dead = new List<Actor>();
+                    dead.Add(kv.Key);
+                }
+            }
+            if (dead == null) return;
+            for (int i = 0; i < dead.Count; i++) _lastMoveAt.Remove(dead[i]);
         }
 
         private static void RunDecisions()
@@ -85,10 +150,8 @@ namespace Code.Combat.AI
                 // v0.27.29 放开修炼流高阶：11 阶+ 无超能原型的登神/真神/超神单位也进招式系统
                 //   （此前只有超能觉醒单位能出招，修炼流 13 阶只靠境界大招，观感"就两个效果"）
                 if (!AbilityCodexIdentity.Has(unit) && CultivationData.GetRealmTier(unit) < 11) continue;
-                DecideFor(unit);
+                DecideFor(unit, null);
             }
-            Code.Combat.Fx.CombatAuraFx.Prune();   // 清理已死单位记录（粒子由跟随机制自动回收）
-            CombatStanceAI.Prune();                // 清理已死单位的走位冷却记录
         }
 
         /// <summary>常驻浮光（v0.26.101）：给视野内 11 阶+ 超能单位挂辨识光晕。
@@ -123,10 +186,15 @@ namespace Code.Combat.AI
             }
         }
 
-        private static void DecideFor(Actor self)
+        /// <summary>为 self 决定这一下接什么招。enemy 由普攻回调直接给（打谁就接谁）；
+        /// 轮询降级路径传 null，退回视野内最近敌人。
+        /// 返回 true 表示这一下真的出招了（已 Execute），用于记录接招间隔。</summary>
+        private static bool DecideFor(Actor self, Actor enemy)
         {
-            Actor enemy = FindBestEnemy(self, out int enemyCount);
-            if (enemy == null) return;
+            int enemyCount;
+            Actor nearest = FindBestEnemy(self, out enemyCount);
+            if (enemy == null || !enemy.isAlive() || enemy == self) enemy = nearest;
+            if (enemy == null) return false;
 
             // v0.21.23 真走位：先按超能风格调整站位（投射拉开/近战贴脸/控制游走），再出招
             //  —— 走原版 Actor.moveTo 寻路、每单位 2s 冷却、目标格校验、全 try-catch（防崩溃）
@@ -138,7 +206,7 @@ namespace Code.Combat.AI
             // 标签全没命中时退回本系兜底招；无超能的修行流才走通用兜底
             if (move == null)
                 move = CombatMoveRegistry.FallbackFor(codex, realmTierSelf);
-            if (move == null) return;
+            if (move == null) return false;
 
             // ================= v0.21.28 觉醒衔击 =================
             // 世界观：每次得手都是下次攻击的起点——
@@ -195,19 +263,20 @@ namespace Code.Combat.AI
                 if (ult != null && CombatMoveDirector.CanUse(self, ult)) move = ult;
             }
 
-            if (!CombatMoveDirector.CanUse(self, move)) return;
+            if (!CombatMoveDirector.CanUse(self, move)) return false;
 
         DistanceCheck:
             // 距离克制：近战招式只在贴脸时用；远程招式拉开才用
             float dist = Vector2.Distance(self.current_position, enemy.current_position);
             if (move.Kind == MoveKind.Slash || move.Kind == MoveKind.Strike || move.Kind == MoveKind.Lunge)
             {
-                if (dist > 4.5f) return;
+                if (dist > 4.5f) return false;
             }
-            if (move.Kind == MoveKind.Beam && dist < 1.2f) return;
+            if (move.Kind == MoveKind.Beam && dist < 1.2f) return false;
 
             // 出招（演出+地形破坏+冷却）
             CombatMoveDirector.Execute(move, self, enemy);
+            return true;
         }
 
         /// <summary>群战 AOE 招：只从本系超能标签里挑领域/爆破/连锁，不跨系硬套。</summary>

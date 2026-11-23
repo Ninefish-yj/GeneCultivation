@@ -37,6 +37,9 @@ namespace Code.Combat.Fx
         /// <summary>每秒帧数；0 = 整段生命均匀摊帧。</summary>
         public float Fps;
         public bool Loop;
+        /// <summary>循环帧起始相位 0..1：并发同类帧书错开翻页起点，
+        /// 避免满屏火焰/旋风按同一帧率同步扇动（锁步感）。</summary>
+        public float FramePhase;
 
         public Vector2 Pos;
         public float Z;
@@ -74,6 +77,20 @@ namespace Code.Combat.Fx
         /// <summary>绑定单位（非空时每帧跟随单位位置，护盾/光环/神形类环绕演出用）。</summary>
         public Actor FollowActor;
         public Vector2 FollowOffset;
+        /// <summary>
+        /// 跟随迟滞（秒，v0.59.31）：0 = 每帧严格贴合；&gt;0 = 指数追随，
+        /// 值越大越"被单位甩在后面再追上来"。环绕光点/头顶星芒用——
+        /// 严格跟随会让三颗星看起来像钉在身上的贴图，迟滞一下才有绕体飞行的拖影。
+        /// </summary>
+        public float FollowLag;
+        /// <summary>
+        /// 跟随死区（世界格，v0.59.31）：走出该距离才重新贴到脚下，期间钉在原地。
+        /// 脚下光环用——单位迈步时光环留在地面上、跨步后才换位置，
+        /// 而不是像被胶水粘在脚底（配合 GhostDecal 留一枚渐隐残环）。
+        /// </summary>
+        public float FollowStep;
+        /// <summary>死区跟随的当前锚点（世界坐标）。</summary>
+        internal Vector2 FollowAnchor;
         public float Px = 0.1f;
         /// <summary>v0.28.95：该粒子允许的最大世界直径（格）；-1 按图层默认（地表12/单位层16/顶层20/电影层80）</summary>
         public float MaxTiles = -1f;
@@ -159,6 +176,11 @@ namespace Code.Combat.Fx
             Gravity = gravity;
             return this;
         }
+
+        /// <summary>迟滞跟随：环绕光点被单位甩开再追上来（v0.59.31）。</summary>
+        public CombatFxParticle Lagged(float pLag) { FollowLag = pLag; return this; }
+        /// <summary>死区跟随：脚下光环走出一格才重锚，期间留在地面（v0.59.31）。</summary>
+        public CombatFxParticle Stepped(float pStep) { FollowStep = pStep; return this; }
     }
 
     /// <summary>粒子池 + 渲染核心。单例静态，游戏世界生命周期由 CombatFxDirector.ClearAll 管理。</summary>
@@ -368,6 +390,7 @@ namespace Code.Combat.Fx
                 p.Fps = (frames != null && frames.Length > 1) ? 15f : 0f;
             }
             p.Loop = false;
+            p.FramePhase = 0f;
             p.Pos = pos;
             p.Z = 0f;
             p.Vel = Vector2.zero;
@@ -386,6 +409,9 @@ namespace Code.Combat.Fx
             p.Spin = 0f;
             p.FaceVel = false;
             p.Snap = false;
+            p.FollowLag = 0f;
+            p.FollowStep = 0f;
+            p.FollowAnchor = pos;
             // v0.29.0：安装了 Worldfall（3D）时，屏幕层特效会糊住 3D 画面 → 直接降级为世界层
             if (layer == FxLayer.Cine && Code.Compat.WorldfallCompat.SkipScreenFx) layer = FxLayer.Over;
             // v0.29.5：亮度预算——同屏粒子过多时按概率丢弃新增（降低光污染，不牺牲关键演出）
@@ -436,6 +462,35 @@ namespace Code.Combat.Fx
             p.Go.SetActive(true);
             _live.Add(p);
             return p;
+        }
+
+        /// <summary>
+        /// 死区跟随重锚时，在旧锚点留一枚短命残环（v0.59.31）。
+        /// 只复制原粒子的图元/尺寸/朝向，寿命 0.5s 指数淡出——
+        /// 让"光环留在走过的地方"有可见痕迹，而不是凭空瞬移。
+        /// </summary>
+        private static void GhostDecal(CombatFxParticle p)
+        {
+            try
+            {
+                if (p.Frames == null || p.Frames.Length == 0) return;
+                if (_live.Count >= EffectiveMaxLive - 40) return;   // 池紧张时不加料
+                Sprite spr = p.Frames[0];
+                if (spr == null) return;
+                CombatFxParticle g = p.Frames.Length > 1
+                    ? TakeCore(p.Frames, null, p.FollowAnchor, p.Px, 0.5f, FxLayer.Ground, 0, true)
+                    : TakeCore(null, spr, p.FollowAnchor, p.Px, 0.5f, FxLayer.Ground, 0, true);
+                if (g == null) return;
+                float cur = p.SizeKeys != null
+                    ? p.Size1 * SampleKeys(p.SizeKeys, p.K)
+                    : Mathf.Lerp(p.Size0, p.Size1, p.K);
+                g.Sized(cur, cur * 0.96f);
+                Color c = p.R != null ? p.R.color : Color.white;
+                g.Color(new Color(c.r, c.g, c.b, Mathf.Min(0.35f, c.a * 0.8f)), new Color(c.r, c.g, c.b, 0f));
+                g.Rot = p.Rot;
+                if (p.R != null) g.R.sortingOrder = p.R.sortingOrder;
+            }
+            catch (System.Exception) { /* 残环纯装饰，出问题静默跳过 */ }
         }
 
         private static CombatFxParticle Create()
@@ -501,19 +556,35 @@ namespace Code.Combat.Fx
                 }
                 float k = p.K;
                 // 绑定单位跟随（护盾/光环/神形环绕：位置每帧贴合单位，单位死亡即结束）
+                // v0.59.31：三种跟随模式——严格贴合（默认）/ 迟滞（FollowLag）/ 死区留地（FollowStep）
                 if (p.FollowActor != null)
                 {
-                    if (p.FollowActor.isAlive())
-                    {
-                        // 与单位本体渲染位置同源（含招式位移/真实飞行高度），
-                        // 避免突进/腾空时护盾、光环、附着特效被甩在原地。
-                        p.Pos = FxAnchors.Of(p.FollowActor, p.FollowActor.current_position) + p.FollowOffset;
-                    }
-                    else
+                    if (!p.FollowActor.isAlive())
                     {
                         Recycle(p, i);
                         continue;
                     }
+                    // 与单位本体渲染位置同源（含招式位移/真实飞行高度），
+                    // 避免突进/腾空时护盾、光环、附着特效被甩在原地。
+                    Vector2 want = FxAnchors.Of(p.FollowActor, p.FollowActor.current_position) + p.FollowOffset;
+                    if (p.FollowLag > 0f)
+                    {
+                        // 迟滞：帧率无关的指数逼近。起步被甩开、随后追平，读起来是绕体飞行而非贴图。
+                        float f = step > 0f ? 1f - Mathf.Exp(-step / p.FollowLag) : 0f;
+                        p.Pos = Vector2.Lerp(p.Pos, want, Mathf.Clamp01(f));
+                        p.FollowAnchor = p.Pos;
+                    }
+                    else if (p.FollowStep > 0f)
+                    {
+                        // 死区：走出一格才重锚；旧位置留一枚渐隐残环，读起来是"踩过去"而不是"贴上去"。
+                        if ((want - p.FollowAnchor).sqrMagnitude > p.FollowStep * p.FollowStep)
+                        {
+                            GhostDecal(p);
+                            p.FollowAnchor = want;
+                        }
+                        p.Pos = p.FollowAnchor;
+                    }
+                    else p.Pos = want;
                 }
                 Vector3 pos = new Vector3(p.Pos.x, p.Pos.y + p.Z, 0f);
                 if (p.Snap)
@@ -530,7 +601,8 @@ namespace Code.Combat.Fx
                     {
                         if (p.Fps > 0f)
                         {
-                            int f = (int)(p.Age * p.Fps);
+                            // FramePhase：循环帧书按相位错开起点；非循环帧书相位为 0，必须从第 0 帧起播。
+                            int f = (int)(p.Age * p.Fps + p.FramePhase * p.Frames.Length);
                             spr = p.Loop ? p.Frames[f % p.Frames.Length] : p.Frames[Mathf.Min(f, p.Frames.Length - 1)];
                         }
                         else

@@ -209,14 +209,26 @@ namespace Code.UI
             if (_artIndex < 0 || _artIndex >= _arts.Count) return;
             string key = _arts[_artIndex];
             Sprite sp = AbilityCodexArt.TryResolve(key);
+            // v0.59.32：帧书实播——元素类/剑弧/爆闪/落雷直接翻页播放，
+            // 不再拿静态帧旋转假装"在动"。
+            FxFlipbook flip;
+            bool isFlip = Code.Combat.Fx.CombatFxArt.TryFlipAny(key, out flip) && flip.Ready;
             GUI.DrawTexture(new Rect(view.x, view.y, view.width, view.height), DSUITheme.WindowBgTexture);
 
             float box = Mathf.Min(view.width - 40f, view.height - 185f);
             Rect boxRect = new Rect(view.x + (view.width - box) * 0.5f, view.y + 16f, box, box);
             GUI.DrawTexture(boxRect, Texture2D.blackTexture);
-            if (sp != null)
+            float t = Time.realtimeSinceStartup - _artStart;
+            int flipFrame = -1;
+            if (isFlip)
             {
-                float t = Time.realtimeSinceStartup - _artStart;
+                int len = flip.Frames.Length;
+                flipFrame = flip.Loop ? (int)(t * flip.Fps) % len : Mathf.Min((int)(t * flip.Fps), len - 1);
+                // 单次帧书播完后回到第 0 帧静止，选中其它图元或双击重播由 _artStart 重置
+                DrawSprite(boxRect, flip.Frames[flipFrame], Color.white);
+            }
+            else if (sp != null)
+            {
                 float pulse = 0.86f + 0.06f * Mathf.Sin(t * 2.2f);
                 Matrix4x4 old = GUI.matrix;
                 GUIUtility.RotateAroundPivot((t * 24f) % 360f, boxRect.center);
@@ -231,7 +243,13 @@ namespace Code.UI
             float y = view.y + 20f + box;
             GUI.Label(new Rect(view.x + 20f, y, view.width - 40f, 24f), key, _titleStyle);
             y += 26f;
-            if (sp != null)
+            if (isFlip)
+            {
+                GUI.Label(new Rect(view.x + 20f, y, view.width - 40f, 22f), string.Format(
+                    "序列帧 {0} 帧 @ {1:0} fps · {2}", flip.Frames.Length, flip.Fps, flip.Loop ? "循环" : "单次"), _smallStyle);
+                y += 22f;
+            }
+            else if (sp != null)
             {
                 Texture2D tex = sp.texture;
                 Rect tr = sp.textureRect;
@@ -242,10 +260,34 @@ namespace Code.UI
             GUI.Label(new Rect(view.x + 20f, y, view.width - 40f, 44f),
                 "← → 切换图元；窗口可拖动标题栏移动。图元只存 alpha，颜色由粒子或技能主色染出。", _smallStyle);
 
+            // 胶片条：帧书逐帧缩略图，当前帧高亮（静态图元不画）
+            if (isFlip) DrawFilmstrip(new Rect(view.x + 16f, view.yMax - 74f, view.width - 190f, 48f), flip, flipFrame);
+
             if (GUI.Button(new Rect(view.x + 20f, view.yMax - 34f, 150f, 26f), "导出全部图元 PNG"))
                 _exportMsg = ExportAll();
             if (!string.IsNullOrEmpty(_exportMsg))
                 GUI.Label(new Rect(view.x + 178f, view.yMax - 32f, view.width - 198f, 40f), _exportMsg, _smallStyle);
+        }
+
+        /// <summary>v0.59.32：帧书胶片条——逐帧缩略 + 当前帧描金。</summary>
+        private void DrawFilmstrip(Rect area, FxFlipbook pBook, int pCurrent)
+        {
+            int len = pBook.Frames.Length;
+            float thumb = Mathf.Min(42f, area.height);
+            float step = Mathf.Min(thumb + 4f, area.width / Mathf.Max(1, len));
+            float x0 = area.x + Mathf.Max(0f, (area.width - len * step) * 0.5f);
+            for (int i = 0; i < len; i++)
+            {
+                Rect r = new Rect(x0 + i * step, area.y, thumb, thumb);
+                if (i == pCurrent)
+                {
+                    GUI.backgroundColor = new Color(0.45f, 0.38f, 0.18f);
+                    GUI.Box(new Rect(r.x - 2f, r.y - 2f, r.width + 4f, r.height + 4f), GUIContent.none);
+                    GUI.backgroundColor = Color.white;
+                }
+                GUI.DrawTexture(r, Texture2D.blackTexture);
+                DrawSprite(r, pBook.Frames[i], Color.white);
+            }
         }
 
         // ---------------------------------------------------------------- 超能演出
@@ -374,8 +416,21 @@ namespace Code.UI
                     DrawSprite(er, ex, new Color(tint.r, tint.g, tint.b, draw.a * 0.45f));
                 }
             }
+            // v0.59.32：主图元若为帧书则实播（循环按帧率翻页 / 单次按相位归一），
+            // 不再叠加假旋转；静态图元保留旋转脉动。
+            FxFlipbook mainFlip;
+            bool mainIsFlip = Code.Combat.Fx.CombatFxArt.TryFlipAny(fx.Art, out mainFlip) && mainFlip.Ready;
             Sprite main = AbilityCodexArt.TryResolve(fx.Art);
-            if (main != null)
+            if (mainIsFlip)
+            {
+                int len = mainFlip.Frames.Length;
+                int f = mainFlip.Loop
+                    ? (int)(t * mainFlip.Fps) % len
+                    : Mathf.Min((int)(Mathf.Clamp01((t - lead) / Mathf.Max(0.01f, total - lead)) * len), len - 1);
+                Rect r = new Rect(boxRect.center.x - px * 0.5f, boxRect.center.y - px * 0.5f, px, px);
+                DrawSprite(r, mainFlip.Frames[f], draw);
+            }
+            else if (main != null)
             {
                 Rect r = new Rect(boxRect.center.x - px * 0.5f, boxRect.center.y - px * 0.5f, px, px);
                 Matrix4x4 old = GUI.matrix;

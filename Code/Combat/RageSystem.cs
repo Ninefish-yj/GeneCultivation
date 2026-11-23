@@ -1,6 +1,8 @@
 // ============================================================
 // 文件: Code/Combat/RageSystem.cs
-// 职责: 怒气系统——普通攻击积累怒气，满怒时释放当前图鉴超能。
+// 职责: 普攻信号的两个消费方（都在 attackMeleeAction / attackRangeAction 的 Postfix 里）：
+//   1. CombatBrain.OnNormalAttack —— 招式层：打中这一下，顺势接一招（v0.59.29）
+//   2. RageSystem.OnNormalAttack  —— 怒气层：攒怒，满怒释放当前图鉴超能
 // 设计: 取代原先"定时扫描自动施法"。技能只在单位真的打出普攻时触发，
 //       不再出现行军/待机时全图乱放技能。
 // ============================================================
@@ -73,25 +75,31 @@ namespace Code.Combat
         }
     }
 
-    /// <summary>远程普攻命中后积怒。</summary>
+    /// <summary>远程普攻命中后：先接招式，再积怒。</summary>
     [HarmonyPatch(typeof(CombatActionLibrary), "attackRangeAction")]
     public static class RageRangeAttackHook
     {
         [HarmonyPostfix]
         public static void Postfix(AttackData pData)
         {
-            RageSystem.OnNormalAttack(SimObjectAccess.GetActor(pData.initiator), pData.target as Actor);
+            Actor attacker = SimObjectAccess.GetActor(pData.initiator);
+            Actor target = pData.target as Actor;
+            Code.Combat.AI.CombatBrain.OnNormalAttack(attacker, target);   // v0.59.29 招式挂普攻
+            RageSystem.OnNormalAttack(attacker, target);
         }
     }
 
-    /// <summary>近战普攻命中后积怒。</summary>
+    /// <summary>近战普攻命中后：先接招式，再积怒。</summary>
     [HarmonyPatch(typeof(CombatActionLibrary), "attackMeleeAction")]
     public static class RageMeleeAttackHook
     {
         [HarmonyPostfix]
         public static void Postfix(AttackData pData)
         {
-            RageSystem.OnNormalAttack(SimObjectAccess.GetActor(pData.initiator), pData.target as Actor);
+            Actor attacker = SimObjectAccess.GetActor(pData.initiator);
+            Actor target = pData.target as Actor;
+            Code.Combat.AI.CombatBrain.OnNormalAttack(attacker, target);   // v0.59.29 招式挂普攻
+            RageSystem.OnNormalAttack(attacker, target);
         }
     }
 }

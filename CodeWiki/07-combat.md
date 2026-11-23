@@ -90,32 +90,39 @@
 ## 3. 战斗 AI
 
 目录：`Code/Combat/AI`
-驱动：`CombatFxFramePatch` Postfix → `CombatBrain.Tick(dt)`
+驱动：普攻命中（`attackMeleeAction` / `attackRangeAction` 的 Postfix，见 `RageSystem.cs`）
+→ `CombatBrain.OnNormalAttack( attacker, target )`
 
-### 3.1 决策节奏
+### 3.1 触发与降级
 
 文件：[CombatBrain.cs](../Code/Combat/AI/CombatBrain.cs#L49-L124)
 
 ```text
-Tick(dt):
-  世界暂停 / dt==0（击停/冻结） → 返回
-  距离上次决策 < CurrentInterval → 返回（按性能档位节流）
-  RunDecisions()
-  EnsureAmbientAuras()   // 11 阶+ 常驻浮光
+OnNormalAttack(self, enemy):        // 打中这一下才决策
+  世界暂停 / 一方已死 → 返回
+  境界 < 2，且无超能且境界 < 11 → 返回
+  距上次接招 < 1.2s → 返回（防连放）
+  DecideFor(self, enemy)
+
+Tick(dt):                           // 每帧，只剩常驻表现
+  世界暂停 → 返回
+  距上次 < CurrentInterval → 返回（按性能档位节流）
+  若本局从未收到普攻回调（钩子未生效）→ RunDecisions() 退回轮询
+  EnsureAmbientAuras()              // 11 阶+ 常驻浮光
+  清理死亡单位记录
 ```
 
-- `RunDecisions` 用 `WorldQuery.SnapshotNearby(centerTile, 24, 60f)` 只取**镜头附近**单位（chunk 分区）；
+- 轮询降级路径用 `WorldQuery.SnapshotNearby(centerTile, 24, 60f)` 只取**镜头附近**单位（chunk 分区）；
 - 每拍最多 80 个单位，避免人口爆炸；
 - 参与门槛：已有超能，或境界 ≥11；
-- 每次决策后清理已死单位的 AI/走位/飞行记录，防静态字典膨胀。
+- 招式冷却（`CombatMoveDirector.CanUse`）+ 1.2s 接招间隔构成双闸。
 
 ### 3.2 单单位决策
 
 文件：[CombatBrain.cs](../Code/Combat/AI/CombatBrain.cs#L126-L214)
 
 ```text
-找最佳敌人（含威胁评估）
-11 阶+：有敌人落地、无敌人御空
+用普攻打中的目标（轮询降级时取最近敌人，含威胁评估）
 选招式：按图鉴效果/形态 + 境界 + 距离 + 冷却
 处理：衔击/群战/残血/威胁比/距离克制
 执行 CombatMoveDirector.Execute
@@ -209,7 +216,10 @@ flowchart TD
 
 文件：[CombatFxDirector.cs](../Code/Combat/Fx/CombatFxDirector.cs#L48-L65)、[FxGovernor.cs](../Code/Combat/Fx/FxGovernor.cs#L37-L84)
 
-- 全演出条件：世界运行中 + 相机缩放 ≤ `MaxFullZoom` + 目标在屏幕内（`CombatFxCore.OnScreen`）；
+- 全演出条件：世界运行中 + 相机缩放 ≤ `MaxFullZoom`（85）+ 目标在屏幕内（`CombatFxCore.OnScreen`）；
+- **宽门禁**（v0.59.30）：重招/大招在 `Execute` 期间 `BeginWideGate`，缩放上限放宽到 `MaxCoreZoom`（260），
+  拉远看国战时仍能看到技能轮廓；轻招仍受 85 限制。受击（`FxComposition.HitImpact`）与常驻光环不走门禁，所以
+  "只剩受击和装饰"= 相机缩放超过上限，开 `EnableVerboseLog` 会打印 `[FxGate] 相机缩放 X > 上限 Y`；
 - `PerfGovernor.FxAllowed` 为假（UltraLow）直接跳过；
 - `FxGovernor` 将特效分 S/A/B/C 级，按帧健康度决定「生成 / 更新 / 跳过」；
 - 高倍速（>50×）整体关闭演出，只保留结算。
@@ -263,6 +273,42 @@ flowchart TD
 
 - `AnchorOf` 对齐 `current_position + move_jump_offset`，并按 `position_height` 抬升（限制在 -0.5~1.2 格，防止飞行单位特效飘天）；
 - 所有演出以**单位身体中心**为基准（`FxAnchors.BodyCenterOffset`），不贴脚底/头顶。
+
+### 5.6 运动语法（v0.59.31）
+
+引擎层一直有速度积分（`CombatFxParticle.Vel / VZ / Drag / Gravity / Bounce`），差别只在业务层用不用。
+
+| 生成方式 | 结果 | 用在哪 |
+| --- | --- | --- |
+| `FxEase.SpawnEased` | 定点：位置不动，尺寸与透明度缓动 | 环、法阵、地面残留、残影 |
+| `FxEase.SpawnThrow` | 抛射：初速 + 阻力（+ 重力）+ 可选 `FaceVel` | 剑弧、剑气、碎石、尘浪、施法光核 |
+
+- 剑弧（`CombatFxDirector.WeaponArc`）每段带径向初速 + 阻力，速度随扇形顺序递增 → "扫出去"；
+- 剑气（`SlashArcCore` 帧书）从攻击者身前起飞，阻力衰减，读作"飞向目标"；
+- 震地（`GroundSlam`）补贴地尘浪 4 团外推，补上环与碎石之间缺失的那层；
+- 超能中心爆发（`AbilityCodexFx.SpawnBurst`）带外扩/上浮初速，多段时按径向散开。
+
+跟随也有三种模式（`CombatFxParticle`）：
+
+| 模式 | 字段 | 行为 |
+| --- | --- | --- |
+| 严格贴合 | 默认 | 每帧重设坐标（护盾、神形、附着特效） |
+| 迟滞 | `Lagged(0.085f)` | 指数追随，被单位甩开再追平（环绕光点、浮光膜） |
+
+帧书（v0.59.32）：
+
+- 循环帧 12→**16** 帧（`FlipFrames`），帧间步进角 30°→22.5°，火焰双频摆动不再顿挫；
+- `CombatFxParticle.FramePhase`：循环帧书随机起始相位，满屏同类粒子不再锁步扇动；
+- `Fps = 0` = 帧书全长按粒子寿命均摊（帧数贴合寿命，不受固定帧率限制）；
+- 帧书接线：`BlastBurst` → 剑击落点 / 重击核心（原静态 `Burst`）；`LightningStrike` → 雷系贯穿落雷；
+- 图库窗口（Shift+G）图元/超能演出页对帧书**实播翻页** + 胶片条逐帧预览，不再旋转静态帧假装动画。
+
+外部帧书入库（v0.59.33）：`gc_slash_arc_red/purple/gray`、`gc_blast_burst`、`gc_lightning_strike` 共 76 帧落盘
+（程序化烘焙导出，`GameResources/effects/<id>/`）；命中点爆裂与雷系贯穿改为**外部优先、程序化兜底**，
+素材可直接手绘覆盖同名 PNG。
+| 死区留地 | `Stepped(0.62f)` | 走出该距离才重锚，并对旧位置 `GhostDecal` 留一枚渐隐残环（脚下光环） |
+
+领域法阵（`DomainAuraFx`）**脱体**：法阵扎在展开位置，人走出 0.85 半径才重立，脉冲与上升光点都从锚点发，而不是从人物脚下发。
 
 ## 6. 范围伤害与地形破坏
 

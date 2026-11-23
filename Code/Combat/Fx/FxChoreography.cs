@@ -143,7 +143,10 @@ namespace Code.Combat.Fx
 
         private static void Burst(Vector2 pos, Color c, float size)
         {
-            var b = FxEase.SpawnEased(ElementFxArt.Burst(_el), pos, 0f, 0.3f, FxLayer.Top, 70, c, S(size) * 0.5f, S(size), 0.35f);
+            // v0.59.31：核心爆点带上浮初速（阻力快速吃掉 0.15 格左右）——
+            //   从"原地胀大"变成"顶一下再散开"，与 SpawnBurst 的改动同一套语言。
+            var b = FxEase.SpawnThrow(ElementFxArt.Burst(_el), pos, 0f, 0.3f, FxLayer.Top, 70, c,
+                S(size) * 0.5f, S(size), Vector2.zero, 0.55f, 3.2f, 0f, false, 0.35f);
             if (b != null)
             {
                 b.Spin = UnityEngine.Random.Range(-40f, 40f);

@@ -2,6 +2,7 @@
 // 平滑过渡工具（v0.28.34）
 // 目的：让特效"淡入 → 保持 → 淡出"，而不是突然出现又突然消失。
 //   SpawnEased —— 透明→本色→透明 三段渐变（带缓动尺寸）
+//   SpawnThrow —— 同渐变 + 初速/重力/阻力（v0.59.31：会"飞出去"的那一版）
 //   SpawnFadeIn —— 只淡入（法阵/光柱这类需要"长出来"的）
 //   SpawnFadeOut —— 只淡出（已存在的环/尘）
 // 所有方法只是包装 CombatFxCore.Spawn，不改变其签名。
@@ -36,15 +37,8 @@ namespace Code.Combat.Fx
         {
             var p = CombatFxCore.Spawn(pSprite, pPos, PxFor(pSprite), pLife, pLayer, pOrder);
             if (p == null) return null;
-            float peak = Mathf.Clamp01(pHold);
-            Color clear = new Color(pColor.r, pColor.g, pColor.b, 0f);
-            Color mid = new Color(pColor.r, pColor.g, pColor.b, pColor.a);
-            Color hi = new Color(Mathf.Min(1f, pColor.r * 0.35f + 0.65f),
-                                 Mathf.Min(1f, pColor.g * 0.35f + 0.65f),
-                                 Mathf.Min(1f, pColor.b * 0.35f + 0.65f), pColor.a);
             // 5 段：透明 → 本色 → 高光 → 本色 → 透明（中间更亮，像真正"亮起来"）
-            p.Color(clear, mid, hi, mid, clear);
-            p.Sized(pSizeFrom, pSizeTo);
+            ApplyEased(p, pColor, pSizeFrom, pSizeTo, pHold);
             return p;
         }
 
@@ -58,6 +52,54 @@ namespace Code.Combat.Fx
             p.Color(clear, pColor, pColor, clear);
             p.Sized(pSizeFrom, pSizeTo);
             return p;
+        }
+
+        /// <summary>
+        /// 抛射式生成（v0.59.31）：三段渐变 + 初速 / 垂直初速 / 阻力 / 重力，可选按速度朝向。
+        /// 引擎本来就支持速度积分（CombatFxParticle 的 Vel/VZ/Drag/Gravity），
+        /// 但业务层过去全走 SpawnEased 把速度留空，于是九成技能特效 = 一张图原地胀大再淡出。
+        /// 凡是要"打出去 / 抛出去 / 甩出去"的图元都该走这里，而不是 SpawnEased。
+        /// </summary>
+        public static CombatFxParticle SpawnThrow(Sprite pSprite, Vector2 pPos, float pPx, float pLife,
+            FxLayer pLayer, int pOrder, Color pColor, float pSizeFrom, float pSizeTo,
+            Vector2 pVel, float pVz = 0f, float pDrag = 1.2f, float pGravity = 0f,
+            bool pFaceVel = false, float pHold = 0.35f)
+        {
+            var p = CombatFxCore.Spawn(pSprite, pPos, PxFor(pSprite), pLife, pLayer, pOrder);
+            if (p == null) return null;
+            ApplyEased(p, pColor, pSizeFrom, pSizeTo, pHold);
+            p.Moving(pVel, pVz, pDrag, pGravity);
+            p.FaceVel = pFaceVel;
+            return p;
+        }
+
+        /// <summary>多帧（逐帧动画）抛射重载。</summary>
+        public static CombatFxParticle SpawnThrow(Sprite[] pFrames, Vector2 pPos, float pPx, float pLife,
+            FxLayer pLayer, int pOrder, Color pColor, float pSizeFrom, float pSizeTo,
+            Vector2 pVel, float pVz = 0f, float pDrag = 1.2f, float pGravity = 0f,
+            bool pFaceVel = false, float pHold = 0.35f)
+        {
+            var p = CombatFxCore.Spawn(pFrames, pPos, PxFor(pFrames), pLife, pLayer, pOrder);
+            if (p == null) return null;
+            ApplyEased(p, pColor, pSizeFrom, pSizeTo, pHold);
+            p.Moving(pVel, pVz, pDrag, pGravity);
+            p.FaceVel = pFaceVel;
+            return p;
+        }
+
+        /// <summary>五段渐变（透明→本色→高光→本色→透明）的公共写法，避免三条路径各抄一遍。</summary>
+        private static void ApplyEased(CombatFxParticle p, Color pColor, float pSizeFrom, float pSizeTo, float pHold)
+        {
+            // pHold 是 v0.28.34 起的保留参数（各调用点仍在传）：颜色停靠点是均匀五分，
+            // 位置无法按比例偏移，所以它目前只作为接口兼容保留，不参与插值。
+            _ = pHold;
+            Color clear = new Color(pColor.r, pColor.g, pColor.b, 0f);
+            Color mid = new Color(pColor.r, pColor.g, pColor.b, pColor.a);
+            Color hi = new Color(Mathf.Min(1f, pColor.r * 0.35f + 0.65f),
+                                 Mathf.Min(1f, pColor.g * 0.35f + 0.65f),
+                                 Mathf.Min(1f, pColor.b * 0.35f + 0.65f), pColor.a);
+            p.Color(clear, mid, hi, mid, clear);
+            p.Sized(pSizeFrom, pSizeTo);
         }
 
         /// <summary>淡出（一开始最亮，逐渐消失）</summary>
@@ -78,13 +120,7 @@ namespace Code.Combat.Fx
         {
             var p = CombatFxCore.Spawn(pFrames, pPos, PxFor(pFrames), pLife, pLayer, pOrder);
             if (p == null) return null;
-            Color clear = new Color(pColor.r, pColor.g, pColor.b, 0f);
-            Color mid = new Color(pColor.r, pColor.g, pColor.b, pColor.a);
-            Color hi = new Color(Mathf.Min(1f, pColor.r * 0.35f + 0.65f),
-                                 Mathf.Min(1f, pColor.g * 0.35f + 0.65f),
-                                 Mathf.Min(1f, pColor.b * 0.35f + 0.65f), pColor.a);
-            p.Color(clear, mid, hi, mid, clear);
-            p.Sized(pSizeFrom, pSizeTo);
+            ApplyEased(p, pColor, pSizeFrom, pSizeTo, pHold);
             return p;
         }
 

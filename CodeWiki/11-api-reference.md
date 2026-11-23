@@ -142,7 +142,7 @@
 | `HealthSuppressionPatch` | `Code/Combat/HealthSuppressionPatch.cs` | 治疗压制 |
 | `StatusResistPatch` | `Code/Combat/StatusResistPatch.cs` | 状态抗性 |
 | `EnergyAbsorbPatch` | `Code/Combat/EnergyAbsorbPatch.cs` | 能量抵伤 |
-| `CombatBrain.Tick/RunDecisions` | [CombatBrain.cs](../Code/Combat/AI/CombatBrain.cs#L49) | 战斗 AI |
+| `CombatBrain.OnNormalAttack / Tick` | [CombatBrain.cs](../Code/Combat/AI/CombatBrain.cs#L49) | 战斗 AI（普攻接招；Tick 只剩浮光与降级轮询） |
 | `CombatRead` | [CombatRead.cs](../Code/Combat/AI/CombatRead.cs#L46) | 读招反击 |
 | `CombatThreat` | [CombatThreat.cs](../Code/Combat/AI/CombatThreat.cs) | 威胁评估 |
 | `CombatStanceAI` | `Code/Combat/AI/CombatStanceAI.cs` | 走位 |
