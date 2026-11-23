@@ -279,7 +279,7 @@ namespace Code.Combat.Fx
                 "DetailedBloodMoon|RuneRing", 0, 1, 3, 5, ""),
             new CodexStageFx("sprite_294", 3, "DetailedBloodMoon", "DetailedSoulChain", 1.45f, 1.80f, 0xDD5C55u, true,
                 new float[] { 0.22f, 0.40f, 1.08f, 0.54f, 1.44f, 0.77f, 0.94f, 0.95f, 0.00f, 7.20f, 16.80f, 1.00f, 0.28f, 0.77f, 0.10f },
-                "DetailedBloodMoon|RuneRing|Burst", 0, 1, 3, 5, ""),
+                "DetailedBloodMoon|RuneRing|Burst", 0, 1, 3, 5, "gc_undead_tide"),
             new CodexStageFx("sprite_295", 1, "DetailedSoulLantern", "DetailedTimeHourglass", 1.00f, 1.00f, 0x8FC8C0u, false,
                 new float[] { 0.11f, 0.20f, 0.60f, 0.20f, 0.80f, 0.66f, 0.66f, 0.95f, 0.00f, 3.00f, 25.00f, 1.00f, 0.12f, 0.55f, 0.08f },
                 "", 1, 0, 2, 5, ""),
