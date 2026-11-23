@@ -252,7 +252,7 @@ namespace Code.Combat.Fx
                 "DetailedGlassShatter|RuneRing", 0, 1, 4, 4, ""),
             new CodexStageFx("sprite_093", 3, "DetailedBloodMoon", "DetailedSoulChain", 1.70f, 1.80f, 0xD96A44u, false,
                 new float[] { 0.18f, 0.32f, 1.08f, 0.63f, 1.44f, 0.71f, 0.87f, 0.95f, 0.00f, 5.40f, 16.80f, 1.00f, 0.26f, 0.71f, 0.10f },
-                "DetailedGlassShatter|RuneRing|DetailedDebrisCone|DivineCircle", 0, 1, 4, 4, ""),
+                "DetailedGlassShatter|RuneRing|DetailedDebrisCone|DivineCircle", 0, 1, 4, 4, "gc_blood_clone"),
             new CodexStageFx("sprite_094", 1, "DetailedWorldTree", "DetailedRockSpikes", 1.00f, 1.00f, 0xB8A060u, false,
                 new float[] { 0.11f, 0.20f, 0.60f, 0.30f, 0.80f, 0.45f, 0.54f, 0.95f, 0.00f, 3.50f, 12.00f, 1.00f, 0.16f, 0.45f, 0.00f },
                 "DetailedRockSpikes", 0, 0, 4, 4, ""),

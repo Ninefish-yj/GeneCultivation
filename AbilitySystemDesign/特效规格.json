@@ -24509,7 +24509,7 @@
     "capped": false,
     "art": "DetailedBloodMoon",
     "sub_art": "DetailedSoulChain",
-    "framebook": "",
+    "framebook": "gc_blood_clone",
     "rgb": "0xD96A44",
     "scale": 1.7,
     "t_mult": 1.8,

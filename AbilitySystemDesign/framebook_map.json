@@ -12,5 +12,6 @@
   "264": { "3": "gc_construct_awaken" },
   "163": { "3": "gc_split_self" },
   "065": { "3": "gc_beast_aura" },
-  "047": { "3": "gc_wolf_pack" }
+  "047": { "3": "gc_wolf_pack" },
+  "093": { "3": "gc_blood_clone" }
 }
