@@ -177,6 +177,8 @@ namespace Code.Combat.Fx
         internal static Sprite AtomSporeCloud { get { EnsureInit(); return _atomSporeCloud; } }  // 孢子云
         private static Sprite _atomHeartbeatRing;
         internal static Sprite AtomHeartbeatRing { get { EnsureInit(); return _atomHeartbeatRing; } } // 心跳环
+        private static Sprite _domainVeil;
+        internal static Sprite DomainVeil { get { EnsureInit(); return _domainVeil; } } // 领域罩内柔辉盘
 
         private static int _initState; // 0 未初始化 / 1 初始化中 / 2 已完成
 
@@ -309,6 +311,7 @@ namespace Code.Combat.Fx
                 _atomVineWhip = MakeAtomVineWhip(96, 96);
                 _atomSporeCloud = MakeAtomSporeCloud(96, 96);
                 _atomHeartbeatRing = MakeAtomHeartbeatRing(96, 96);
+                _domainVeil = MakeDomainVeil(96, 96);
                 // v0.54.0 手绘图元：法阵/瞳术/残留/氛围（非对称、逐笔描出）
                 _handRuneRing = MakeHandRuneRing(128, 128);
                 _handDivineCircle = MakeHandDivineCircle(128, 128);

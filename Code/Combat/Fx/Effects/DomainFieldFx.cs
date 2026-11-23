@@ -7,10 +7,13 @@
 //   - 本服务只给 DSDomainSystem 活跃的 6 阶+ 单位画领域边界/核心/脉冲/微粒。
 //
 // 构成（围绕单位，视觉半径 VisualRadius，跟随单位）：
-//   ① 边界环：Ground 层慢旋法环，入场撑开淡入、脱战淡出；
-//   ② 领域核心：脚下 AtomOrb 呼吸缩放；
-//   ③ 脉冲环：节流外扩淡环；
-//   ④ 微粒：按元素方向上浮/沉降。
+//   ① 罩内染色盘：低透明元素色覆盖圆，压在边界环之下；
+//   ② 边界环：Ground 层慢旋法环，入场撑开淡入、脱战淡出；
+//   ③ 领域核心：脚下 AtomOrb 呼吸缩放；
+//   ④ 脉冲环：节流外扩淡环；
+//   ⑤ 边界碎光：沿环切向漂移的短寿命火花；
+//   ⑥ 微粒：按元素方向上浮/沉降；
+//   ⑦ 压制态：整体压暗并轻微抖动。
 //
 // 性能：活跃名单由 DSDomainSystem.CopyActive 提供，本服务不扫全图；
 //   屏幕外不建；同屏上限按人口分档；ShowUnitAura 闸关闭即清空；
@@ -31,6 +34,7 @@ namespace Code.Combat.Fx
         private const float ENTER_SECONDS = 0.4f;    // 入场撑开时长
         private const float PULSE_EVERY = 1.6f;      // 脉冲扩散环间隔
         private const float MOTE_EVERY = 0.45f;      // 微粒生成间隔
+        private const float EDGE_EVERY = 0.5f;       // 边界游走碎光间隔
 
         internal sealed class TrackState
         {
@@ -40,10 +44,12 @@ namespace Code.Combat.Fx
             public float Alpha;          // 当前透明度 0..1
             public float BornAt;         // 入场时间（撑开包络用）
             public bool Suppressed;
-            public CombatFxParticle Ring;   // 边界环
-            public CombatFxParticle Core;  // 领域核心
+            public CombatFxParticle Veil;    // 罩内染色盘
+            public CombatFxParticle Ring;    // 边界环
+            public CombatFxParticle Core;   // 领域核心
             public float NextPulse;
             public float NextMote;
+            public float NextEdge;
         }
 
         internal static readonly Dictionary<long, TrackState> _tracked = new Dictionary<long, TrackState>();
@@ -142,24 +148,35 @@ namespace Code.Combat.Fx
 
             Color c = ElementTraceFx.ColorFor(a, new Color(0.95f, 0.82f, 0.42f));
             Vector2 pos = a.current_position;
+            // 压制态轻微抖动，领域不稳。
+            Vector2 jitter = st.Suppressed
+                ? new Vector2(Random.Range(-0.05f, 0.05f), Random.Range(-0.05f, 0.05f))
+                : Vector2.zero;
 
             // 粒子丢了就重建
+            if (st.Veil == null || st.Veil.Life <= 0.01f) SpawnVeil(st, c);
             if (st.Ring == null || st.Ring.Life <= 0.01f) SpawnRing(st, c);
             if (st.Core == null || st.Core.Life <= 0.01f) SpawnCore(st, c);
 
             float diameter = VISUAL_RADIUS * 2f;
             float breathe = 1f + 0.06f * Mathf.Sin(now * 2.3f);
 
+            if (st.Veil != null && st.Veil.Alive)
+            {
+                st.Veil.Pos = pos;
+                st.Veil.Sized(diameter * (0.5f + 0.5f * enter), diameter);
+                st.Veil.Color(new Color(c.r, c.g, c.b, 0.12f * alpha), new Color(c.r, c.g, c.b, 0.05f * alpha));
+            }
             if (st.Ring != null && st.Ring.Alive)
             {
-                st.Ring.Pos = pos;
+                st.Ring.Pos = pos + jitter;
                 st.Ring.Sized(diameter * (0.5f + 0.5f * enter), diameter);
                 st.Ring.Color(new Color(c.r, c.g, c.b, 0.55f * alpha), new Color(c.r, c.g, c.b, 0f));
                 st.Ring.Spin = 1.2f;
             }
             if (st.Core != null && st.Core.Alive)
             {
-                st.Core.Pos = pos;
+                st.Core.Pos = pos + jitter;
                 st.Core.Sized(0.55f * breathe, 0.55f * breathe);
                 st.Core.Color(new Color(c.r, c.g, c.b, 0.8f * alpha), new Color(c.r, c.g, c.b, 0f));
             }
@@ -172,6 +189,14 @@ namespace Code.Combat.Fx
                 SpawnPulse(pos, c, alpha);
             }
 
+            // 边界游走碎光（沿环切向漂移）
+            st.NextEdge -= Time.deltaTime;
+            if (st.NextEdge <= 0f && alpha > 0.3f && CombatFxCore.OnScreen(pos, 5f))
+            {
+                st.NextEdge = EDGE_EVERY;
+                SpawnEdgeSpark(pos, c, alpha);
+            }
+
             // 微粒（屏幕外不生成，省性能）
             st.NextMote -= Time.deltaTime;
             if (st.NextMote <= 0f && alpha > 0.3f && CombatFxCore.OnScreen(pos, 5f))
@@ -180,6 +205,43 @@ namespace Code.Combat.Fx
                 SpawnMote(pos, c, st.Element, alpha);
             }
             return true;
+        }
+
+        /// <summary>建罩内染色盘（低透明元素色柔辉圆，压在边界环之下）。</summary>
+        private static void SpawnVeil(TrackState st, Color c)
+        {
+            try
+            {
+                Sprite sp = CombatFxArt.DomainVeil;
+                if (sp == null) return;
+                var p = CombatFxCore.Spawn(sp, st.Actor.current_position, 1f / 100f, 9999f, FxLayer.Ground, 4);
+                if (p == null) return;
+                p.Sized(VISUAL_RADIUS * 2f, VISUAL_RADIUS * 2f);
+                st.Veil = p;
+            }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+        }
+
+        /// <summary>边界游走碎光：沿边界环切向漂移的短寿命火花。</summary>
+        private static void SpawnEdgeSpark(Vector2 center, Color c, float alpha)
+        {
+            try
+            {
+                Sprite sp = CombatFxArt.AtomSpark;
+                if (sp == null) return;
+                float ang = Random.Range(0f, Mathf.PI * 2f);
+                Vector2 dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+                Vector2 at = center + dir * VISUAL_RADIUS;
+                // 切向（垂直于径向），随机转向
+                float turn = Random.value < 0.5f ? 1f : -1f;
+                Vector2 tangent = new Vector2(-dir.y, dir.x) * turn;
+                var p = CombatFxCore.Spawn(sp, at, 1f / 100f, 0.7f, FxLayer.Ground, 8);
+                if (p == null) return;
+                p.Sized(0.14f, 0.14f);
+                p.Moving(tangent * 1.4f, 0f, 1.5f, 0f);
+                p.Color(new Color(c.r, c.g, c.b, 0.75f * alpha), new Color(c.r, c.g, c.b, 0f));
+            }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
         /// <summary>建边界环（Ground 层慢旋法环）。</summary>
@@ -273,8 +335,10 @@ namespace Code.Combat.Fx
 
         private static void KillParticles(TrackState st)
         {
+            try { if (st.Veil != null) st.Veil.Kill(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             try { if (st.Ring != null) st.Ring.Kill(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             try { if (st.Core != null) st.Core.Kill(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            st.Veil = null;
             st.Ring = null;
             st.Core = null;
         }

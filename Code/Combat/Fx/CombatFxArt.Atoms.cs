@@ -176,6 +176,24 @@ namespace Code.Combat.Fx
             });
         }
 
+        /// <summary>领域罩内柔辉盘：低透明径向渐变软圆 + 外缘弱描边，整体明度压在量化阈值之下。</summary>
+        private static Sprite MakeDomainVeil(int w, int h)
+        {
+            return Make(w, h, (x, y) =>
+            {
+                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
+                // 软圆遮罩：外缘 0.72→1.0 渐隐
+                float mask = Mathf.SmoothStep(1f, 0.72f, r);
+                // 内部径向柔辉：中心略亮、向外变淡，整体压低避免实心硬色带
+                float body = mask * (0.30f + 0.10f * (1f - r));
+                // 外缘一圈弱描边，兜住罩面轮廓
+                float edge = Mathf.Clamp01(1f - Mathf.Abs(r - 0.90f) / 0.05f) * 0.45f;
+                // 中心微亮核
+                float core = Mathf.Clamp01(1f - r / 0.25f) * 0.12f;
+                return Mathf.Clamp01(Mathf.Max(body, edge, core));
+            });
+        }
+
         private static Sprite MakeAtomSpark(int w, int h)
         {
             return Make(w, h, (x, y) =>
