@@ -314,32 +314,37 @@ flowchart TD
 
 **改造对象界定（重要，勿混改）**
 
-- 本次"领域"指图鉴条目 **`Pattern = Field`** 的超能场域演出：181 领域展开、217 静止领域、289 死亡领域等（约 90 条，全系覆盖）。逻辑载体 `AbilityField`，视觉入口 `AbilityCodexFx.SpawnField`。
-- **排除**：`DomainAuraFx`（11 阶登神常驻光环/法阵）与 `DSDomainSystem`（6 阶领域脉冲压制逻辑）是另两套既有体系，**不属于**本次吞噬星空方向改造，不要把新领域层挂到这两套上。
+- **领域 = `DSDomainSystem`**：6 阶+ 参战单位的领域（展开/维持/范围压制/14 系差异化/被同阶以上敌人压制减半）。本次吞噬星空视觉方向作用于这套逻辑领域。
+- **身份象征（保持不动）**：`DomainAuraFx`，11 阶+ 脚下光环法阵，是登神身份标识，**不纳入**领域改造。
+- **另一套（勿混）**：`Pattern = Field` 超能场域演出（`AbilityField` / `AbilityCodexFx.SpawnField`）是技能形态，与本领域体系无关。
 
 **现状（代码事实）**
 
-- 逻辑：`AbilitySystemManager.Fields` 持有 `AbilityField`（`Radius/Remaining/TickEvery`），`Tick(pDt)` 逐场推进，到点调 `OnExpire` 移除；专属系统在 `OnCast` 调 `AbilityKit.SpawnField` 注册。
-- 视觉：`AbilityCodexFx.Play` 派发一次 → `SpawnField`：`FxLayer.Ground` 主图元/帧书（序 18）+ `FxLayer.Top` sub 副图元（序 24）；寿命 `life = fx.Life * time`（规格表时间），尺寸 S0→S1 包络、alpha 包络、可自旋；段级外部帧书 `TryPlayStageBook` 命中则 Ground 层帧书为主演出。
-- 缺口：视觉寿命绑规格 `fx.Life`，与逻辑 `Remaining` 不绑定，领域持续期内视觉可能先熄灭；主/sub 均为贴地图元，无竖向罩面/边界描边/罩内染色；无"撑开—呼吸—塌缩"的场域时序；无领域核心；微粒与边界游走未按场域语义组织。
+- 逻辑 `DSDomainSystem`：`s_active` 参战登记，6 秒无战斗过期；`TickAuras` 按 `PulseInterval`（2.5s，高倍速 5s）节流遍历活跃 6 阶+、屏幕内单位跑 `Pulse`；半径 `GetRadiusTiles`（12 起步，9/11/12/13 阶加成）；`IsSuppressed` 近邻扫描判定压制；14 系对敌人/自身差异化。
+- 视觉现状：6~10 阶领域**无专属常驻视觉**，脉冲只在命中时走通用 `ImpactEffect`；`DomainAuraFx` 是 11 阶光环、门槛独立，不复用给低阶领域。
+- 可复用钩子：`RegisterActive`（参战登记）、`TickAuras`（节流节拍，可挂领域视觉刷新）、`Pulse`（脉冲节拍 + 压制结果）、`ACTIVE_TIMEOUT`（脱战过期）。
 
-**动漫语言 → 2D 像素落地映射**（只取符号语言，不照搬全屏 3D 特效；接入点对应 SpawnField 主层 Ground 18 / sub Top 24 / Ambient 微粒 / Impact 环 / Accent 原子）
+**缺口（相对吞噬星空领域）**：无领域边界罩/环、无罩内染色、无领域核心、无展开撑开/收束时序；微粒与边界游走未按场域组织；压制态无视觉反馈；6~10 阶领域在画面上读不出来。
+
+**动漫语言 → 2D 像素落地映射**（建议新建独立领域视觉服务 `DomainFieldFx`，单一职责，不污染身份光环；只取符号语言，不照搬全屏 3D 特效）
 
 | 吞噬星空表现 | 落地接入点 | 依赖 | 优先级 |
 | --- | --- | --- | --- |
-| 领域从脚下光圈撑开成光幕，退场塌缩 | 主图元入场 S0→S1 撑开包络 + 淡入；退场 S1→0.5 塌缩淡出 | 纯代码，复用 `Sized`/`ApplyEnvelope` | P0 |
+| 参战领域从脚下光圈撑开成边界，脱战塌缩 | 新视觉服务遍历活跃名单，按 `GetRadiusTiles` 建边界环，入场撑开包络 + 淡出 | 纯代码，复用 Rings/粒子池 | P0 |
 | 领域核心呼吸脉动 | 中心 Atom 光核，呼吸缩放 | 复用现有 Atom 图元 | P0 |
-| 边界描边环 + 能量碎光游走 | sub 环反向旋 + 少量 Atom 沿环切向漂移 | 复用 Rings/Atom；边界帧书单列 | P0 / P1 |
-| 微粒按场域属性方向：火/光/风上浮，土/水/重沉降 | Ambient 微粒方向向量按 `PrimaryElement` 分上下 | 纯代码 | P0 |
-| 竖向领域罩：半透明半圆/圆柱光幕 + 边缘能量描边 | 新增罩面图元/帧书，Over 层随半径缩放 | 待素材（`domain_dome`） | P1 |
-| 罩内空间染色：低透明领域色覆盖盘，压暗外界对比 | 加一层 Over 半透明色盘 | 图元/参数 | P1 |
+| 脉冲节拍扩散环 | 挂 `Pulse` 节拍（2.5s）外扩淡环，不另起定时器 | 纯代码复用 Pulse 节奏 | P0 |
+| 微粒按元素方向：火/光/风上浮，土/水/重沉降 | 微粒方向向量按 `PrimaryElement` 分上下 | 纯代码 | P0 |
+| 被高阶压入时领域变暗/轻抖 | 复用 Pulse 算出的压制结果缓存，降 alpha + 轻抖；视觉层**禁止**每帧调 `IsSuppressed` 近邻扫描 | 纯代码 | P0 |
+| 竖向领域罩：半透明半圆/圆柱光幕 + 边缘描边 | 新增罩面图元/帧书，随半径缩放 | 待素材（`domain_dome`） | P1 |
+| 罩内空间染色：低透明领域色覆盖盘 | 加一层低透明领域色盘 | 图元/参数 | P1 |
 
-**性能约束（沿用现有门禁，不另开口子）**：新增罩面/核心/游走原子计入每场域粒子预算；屏幕外裁剪、UltraLow 跳过、高倍速不补细节保持；与 `DomainAuraFx` 的同屏上限互不干扰。
+**性能约束（沿用现有门禁，不另开口子）**：活跃名单上限 64，视觉需二次裁剪——屏幕外不建、UltraLow/Minimal 跳过、按人口分档设视觉同屏上限；领域视觉与 11 阶光环各自计数、互不叠加失控；高倍速不补细节。压制判定沿用 Pulse 节拍缓存结果，不在视觉层做近邻扫描。
 
 **待对齐项**
 
-- 视觉寿命是否绑 `AbilityField.Remaining`：领域逻辑持续期内视觉常驻，到期随 `OnExpire` 收束；现状绑 `fx.Life` 可能提前熄灭，需评估常驻绑定。
-- 90 条 Field 是全量套用新演出，还是只改造"领域/囚笼/界门/壁/井"等具名场域条目，其余维持现状。
+- 11 阶单位：领域视觉与身份光环叠加共存，还是领域视觉到 11 阶被光环取代？
+- 领域罩视觉半径：用 `GetRadiusTiles`（12 格起步，偏大）还是另设视觉半径（4~6 格）。
+- 新建独立 `DomainFieldFx` 服务，还是在 `DomainAuraFx` 内按阶分流（倾向新建，保持身份光环单一职责）。
 
 **版本同步约定**：领域视觉改造落地并发版时，`mod.json` 的 `version` 按规则 +1；更新日志走纯列表、无版本号无特殊符号；`description` 固定世界观文案保持不动。本轮方向梳理不改版本、不发版。
 
@@ -350,8 +355,8 @@ flowchart TD
 | `DSAoEDamageManager` | 范围伤害收集/去重/分帧应用，防同帧递归 |
 | `DSTerrainDestruction` | 按境界平衡表破坏地形（半径来自 `CombatBalance`），带纹理遮罩 alpha 收缩 |
 | `AbilityCodexEffect` | 图鉴超能统一执行（代价/伤害/治疗/控制/地形） |
-| `DSDomainSystem` | 领域展开/维持/范围压制 |
-| `DSDomainVisuals`（UI/Fx） | 领域可视化 |
+| `DSDomainSystem` | 领域展开/维持/范围压制（6 阶+ 逻辑，无专属常驻视觉，见 §5.7） |
+| 领域视觉 | 待新建独立领域视觉服务；`DomainAuraFx` 为 11 阶身份光环，另计，不属领域演出 |
 
 ## 7. 状态与抗性
 
