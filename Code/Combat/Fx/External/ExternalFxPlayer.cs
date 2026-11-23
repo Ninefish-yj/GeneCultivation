@@ -8,6 +8,7 @@
 //           程序化图元兜底；门面自身不抛异常。
 // 素材边界: 帧书为本模组原创生产；本层只做播放接入，不复制第三方素材。
 // ============================================================
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Code.Combat.Fx
@@ -15,6 +16,15 @@ namespace Code.Combat.Fx
     /// <summary>外部序列帧播放门面。</summary>
     internal static class ExternalFxPlayer
     {
+        /// <summary>
+        /// 常驻循环去重表（v0.59.34）：同一单位同一种常驻帧书只保留一层。
+        /// 之前每次施法都新建一个 Life=∞ 的循环粒子，反复叠 Buff 会越叠越亮，
+        /// 且这些粒子永不到期、把帧书永久钉在缓存里。
+        /// </summary>
+        private static readonly Dictionary<string, Dictionary<Actor, CombatFxParticle>> _looped =
+            new Dictionary<string, Dictionary<Actor, CombatFxParticle>>();
+        private static int _loopOps;
+        private static readonly List<string> _loopRemoveBuf = new List<string>();
         /// <summary>
         /// 单次演出：在 pPos 播放整段帧书。
         /// </summary>
@@ -44,7 +54,51 @@ namespace Code.Combat.Fx
             if (follow == null) return null;
             if (!ExternalFxLibrary.TryGet(pId, out ExternalFxBook book)) return null;
             FxLayer layer = layerOverride.HasValue ? layerOverride.Value : MapLayer(book.Layer);
-            return SpawnBook(book, pPos, worldTiles, layer, follow, null, order, looped: true);
+            CombatFxParticle p = SpawnBook(book, pPos, worldTiles, layer, follow, null, order, looped: true);
+            if (p != null) Remember(pId, follow, p);
+            return p;
+        }
+
+        /// <summary>记录常驻粒子，并把同单位同 id 的旧层收掉。</summary>
+        private static void Remember(string pId, Actor pFollow, CombatFxParticle pNew)
+        {
+            Dictionary<Actor, CombatFxParticle> byActor;
+            if (!_looped.TryGetValue(pId, out byActor))
+            {
+                byActor = new Dictionary<Actor, CombatFxParticle>();
+                _looped[pId] = byActor;
+            }
+            CombatFxParticle old;
+            if (byActor.TryGetValue(pFollow, out old) && old != null && old.Alive) old.Kill();
+            byActor[pFollow] = pNew;
+
+            // 每 128 次顺手清一遍死单位，避免字典随历史施法者无限膨胀。
+            if (++_loopOps < 128) return;
+            _loopOps = 0;
+            _loopRemoveBuf.Clear();
+            foreach (var kv in _looped)
+            {
+                List<Actor> dead = null;
+                foreach (var pair in kv.Value)
+                {
+                    if (pair.Key == null || !pair.Key.isAlive() || pair.Value == null || !pair.Value.Alive)
+                    {
+                        if (dead == null) dead = new List<Actor>();
+                        dead.Add(pair.Key);
+                    }
+                }
+                if (dead == null) continue;
+                for (int i = 0; i < dead.Count; i++) kv.Value.Remove(dead[i]);
+                if (kv.Value.Count == 0) _loopRemoveBuf.Add(kv.Key);
+            }
+            for (int i = 0; i < _loopRemoveBuf.Count; i++) _looped.Remove(_loopRemoveBuf[i]);
+        }
+
+        /// <summary>清空常驻去重表（换世界/换档）；粒子本身由 CombatFxCore.Clear 统一回收。</summary>
+        internal static void ClearLooped()
+        {
+            _looped.Clear();
+            _loopOps = 0;
         }
 
         private static CombatFxParticle SpawnBook(ExternalFxBook book, Vector2 pPos, float worldTiles,

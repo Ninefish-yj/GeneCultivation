@@ -2,21 +2,26 @@
 // 文件: Code/Combat/Fx/Effects/DomainFieldFx.cs
 // 职责: 六阶+ 逻辑领域（DSDomainSystem）的常驻视觉演出
 //
-// 与 DomainAuraFx 的区分（勿混）：
-//   - DomainAuraFx 是 11 阶登神身份光环/法阵，本服务不替代、不合并；
-//   - 本服务只给 DSDomainSystem 活跃的 6 阶+ 单位画领域边界/核心/脉冲/微粒。
+// 与 DomainAuraFx / CombatAuraFx 的分工（v0.59.34 去重）：
+//   - DomainAuraFx 是 11 阶登神身份法阵，CombatAuraFx 是 11 阶+ 超能光环；
+//   - 本服务只负责 6~10 阶：11 阶起把画面让给上面两套，避免同一位置
+//     三个盘/三条环/三组脉冲叠在一起（旧版同 order 还会闪烁互盖）。
 //
 // 构成（围绕单位，视觉半径 VisualRadius，跟随单位）：
-//   ① 罩内染色盘：低透明元素色覆盖圆，压在边界环之下；
-//   ② 边界环：Ground 层慢旋法环，入场撑开淡入、脱战淡出；
-//   ③ 领域核心：脚下 AtomOrb 呼吸缩放；
-//   ④ 脉冲环：节流外扩淡环；
-//   ⑤ 边界碎光：沿环切向漂移的短寿命火花；
-//   ⑥ 微粒：按元素方向上浮/沉降；
-//   ⑦ 压制态：整体压暗并轻微抖动。
+//   ① 元素领域帧书：GameResources/effects/gc_domain_<element>（24 帧循环，
+//      自带环带与内盘），命中即由它承担盘面；缺素材回退下面的程序化三层；
+//   ② 罩内染色盘（兜底）：低透明元素色覆盖圆，压在边界环之下；
+//   ③ 边界环（兜底）：Ground 层慢旋法环，入场撑开淡入、脱战淡出；
+//   ④ 领域核心（兜底）：脚下 AtomOrb 呼吸缩放；
+//   ⑤ 脉冲环：节流外扩淡环（帧书自带脉动时不再叠）；
+//   ⑥ 边界碎光：沿环切向漂移的短寿命火花；
+//   ⑦ 微粒：按元素方向上浮/沉降；
+//   ⑧ 压制态：整体压暗并轻微抖动。
 //
 // 性能：活跃名单由 DSDomainSystem.CopyActive 提供，本服务不扫全图；
 //   屏幕外不建；同屏上限按人口分档；ShowUnitAura 闸关闭即清空；
+//   帧书按元素种类限量驻留（MAX_BOOK_ELEMENTS），超出回退程序化，
+//   避免 13 系大图同时常驻把移动端显存打爆；
 //   压制态只读 DSDomainSystem 节拍缓存，视觉层不做近邻扫描。
 // ============================================================
 
@@ -29,12 +34,18 @@ namespace Code.Combat.Fx
     public static class DomainFieldFx
     {
         private const int MIN_TIER = 6;              // 与 DSDomainSystem 领域门槛一致
+        private const int AURA_TAKEOVER_TIER = 11;   // 11 阶起只保留帧书底纹，环/核/脉冲交给 DomainAuraFx
         private const float VISUAL_RADIUS = 4f;      // 视觉半径（格），独立于逻辑 GetRadiusTiles
         private const float FADE_SECONDS = 1.1f;     // 淡出时间
         private const float ENTER_SECONDS = 0.4f;    // 入场撑开时长
         private const float PULSE_EVERY = 1.6f;      // 脉冲扩散环间隔
         private const float MOTE_EVERY = 0.45f;      // 微粒生成间隔
         private const float EDGE_EVERY = 0.5f;       // 边界游走碎光间隔
+
+        /// <summary>常驻帧书最多占用几种元素（其余回退程序化）。13 系各 24 帧 242px，全驻留约 73MB，移动端吃不消。</summary>
+        private const int MAX_BOOK_ELEMENTS = 4;
+
+        private const string BOOK_PREFIX = "gc_domain_";
 
         internal sealed class TrackState
         {
@@ -44,6 +55,10 @@ namespace Code.Combat.Fx
             public float Alpha;          // 当前透明度 0..1
             public float BornAt;         // 入场时间（撑开包络用）
             public bool Suppressed;
+            public CombatFxParticle Book;   // 元素领域帧书（命中素材时取代下面三层）
+            public string BookId;           // 占用的帧书 id（用于释放配额）
+            public string BookElement;      // 建立时的元素（换元素要重建）
+            public float NextBookRetry;     // 帧书建失败后的重试时刻（高速档粒子会被概率丢弃，避免每帧重试）
             public CombatFxParticle Veil;    // 罩内染色盘
             public CombatFxParticle Ring;    // 边界环
             public CombatFxParticle Core;   // 领域核心
@@ -56,6 +71,8 @@ namespace Code.Combat.Fx
         private static readonly List<long> _removeBuf = new List<long>();
         private static readonly List<Actor> _activeBuf = new List<Actor>(64);
         private static readonly HashSet<long> _activeIds = new HashSet<long>();
+        /// <summary>元素帧书占用计数（id → 使用者数）；用于限制同屏常驻的帧书种类。</summary>
+        private static readonly Dictionary<string, int> _bookUsers = new Dictionary<string, int>();
 
         /// <summary>每帧驱动。由 CombatFxDirector.Tick 调用。</summary>
         public static void Tick()
@@ -71,7 +88,10 @@ namespace Code.Combat.Fx
                 if (a == null || !a.isAlive() || a.data == null) continue;
                 long id = a.data.id;
                 if (id < 0) continue;
-                if (Code.Data.CultivationData.GetRealmTier(a) < MIN_TIER) continue;
+                int tier = Code.Data.CultivationData.GetRealmTier(a);
+                if (tier < MIN_TIER) continue;
+                // 11 阶+ 也进名单：本层只提供元素帧书底纹（不画环/核/脉冲），
+                // 上层由 DomainAuraFx/CombatAuraFx 承担，观感是"元素领域 + 登神法阵"。
                 _activeIds.Add(id);
 
                 if (!_tracked.TryGetValue(id, out TrackState st))
@@ -111,6 +131,29 @@ namespace Code.Combat.Fx
             foreach (var kv in _tracked) KillParticles(kv.Value);
             _tracked.Clear();
             _activeIds.Clear();
+            _bookUsers.Clear();
+        }
+
+        /// <summary>
+        /// 按存活名单清理（StaticDictionaryCleaner 每 60s 调用）。
+        /// 必须走 KillParticles：life=∞ 的常驻粒子不会自然到期，直接删字典会留下
+        /// 永不回收的粒子，并让帧书配额（_bookUsers）永久偏大。
+        /// </summary>
+        internal static void PruneDead(HashSet<long> pAliveIds)
+        {
+            if (_tracked.Count == 0) return;
+            _removeBuf.Clear();
+            foreach (var kv in _tracked)
+            {
+                if (!pAliveIds.Contains(kv.Key)) _removeBuf.Add(kv.Key);
+            }
+            for (int i = 0; i < _removeBuf.Count; i++)
+            {
+                TrackState st;
+                if (!_tracked.TryGetValue(_removeBuf[i], out st)) continue;
+                KillParticles(st);
+                _tracked.Remove(_removeBuf[i]);
+            }
         }
 
         // ------------------------------------------------------------ 内部
@@ -136,8 +179,18 @@ namespace Code.Combat.Fx
             int tier = Code.Data.CultivationData.GetRealmTier(a);
             if (tier < MIN_TIER) return false;
 
+            // 11 阶起：上层（DomainAuraFx 法阵 + CombatAuraFx 光环）负责环/脉冲/光点，
+            // 本层只留元素帧书底纹——素材缺失就什么也不画，不叠第二套盘。
+            bool bookOnly = tier >= AURA_TAKEOVER_TIER;
+
             st.Suppressed = DSDomainSystem.IsSuppressedCached(a);
-            st.Element = ElementTraceFx.PrimaryElement(a);
+            string el = ElementTraceFx.PrimaryElement(a);
+            if (st.Element != el)
+            {
+                // 元素变了（觉醒/进化）：旧帧书释放，稍后按新元素重建。
+                KillBook(st);
+                st.Element = el;
+            }
 
             // 入场撑开：0→1 透明度 + 尺寸 0.5→满；脱战由名单移除后整体淡出移除。
             float now = Time.unscaledTime;
@@ -153,13 +206,41 @@ namespace Code.Combat.Fx
                 ? new Vector2(Random.Range(-0.05f, 0.05f), Random.Range(-0.05f, 0.05f))
                 : Vector2.zero;
 
+            // 帧书优先：命中素材就只播帧书（盘/环/脉动都在帧里），
+            // 缺素材或配额满则回退程序化三层（Veil/Ring/Core）。
+            if (st.Book == null || !st.Book.Alive) SpawnBook(st, el);
+            bool hasBook = st.Book != null && st.Book.Alive;
+
+            if (bookOnly)
+            {
+                KillProgrammatic(st);
+                if (hasBook)
+                {
+                    st.Book.Pos = pos;
+                    // 11 阶+ 底下还压着登神光盘，帧书压到 0.85 亮度避免两层加起来过曝。
+                    st.Book.R.color = new Color(1f, 1f, 1f, Mathf.Clamp01(alpha * 0.85f));
+                }
+                return true;
+            }
+
             // 粒子丢了就重建
-            if (st.Veil == null || st.Veil.Life <= 0.01f) SpawnVeil(st, c);
-            if (st.Ring == null || st.Ring.Life <= 0.01f) SpawnRing(st, c);
-            if (st.Core == null || st.Core.Life <= 0.01f) SpawnCore(st, c);
+            if (!hasBook)
+            {
+                if (st.Veil == null || st.Veil.Life <= 0.01f) SpawnVeil(st, c);
+                if (st.Ring == null || st.Ring.Life <= 0.01f) SpawnRing(st, c);
+                if (st.Core == null || st.Core.Life <= 0.01f) SpawnCore(st, c);
+            }
 
             float diameter = VISUAL_RADIUS * 2f;
             float breathe = 1f + 0.06f * Mathf.Sin(now * 2.3f);
+
+            if (hasBook)
+            {
+                // 常驻循环帧书：位置手写（不加 FollowOffset），颜色用白色乘算 alpha，
+                // 保持素材原色不被染色，同时能随入场/压制做明暗。
+                st.Book.Pos = pos;
+                st.Book.R.color = new Color(1f, 1f, 1f, Mathf.Clamp01(alpha));
+            }
 
             if (st.Veil != null && st.Veil.Alive)
             {
@@ -181,9 +262,9 @@ namespace Code.Combat.Fx
                 st.Core.Color(new Color(c.r, c.g, c.b, 0.8f * alpha), new Color(c.r, c.g, c.b, 0f));
             }
 
-            // 脉冲扩散环（屏幕内、有透明度时生成）
+            // 脉冲扩散环（屏幕内、有透明度时生成）；帧书自带脉动，不再叠程序环。
             st.NextPulse -= Time.deltaTime;
-            if (st.NextPulse <= 0f && alpha > 0.3f && CombatFxCore.OnScreen(pos, 5f))
+            if (!hasBook && st.NextPulse <= 0f && alpha > 0.3f && CombatFxCore.OnScreen(pos, 5f))
             {
                 st.NextPulse = PULSE_EVERY;
                 SpawnPulse(pos, c, alpha);
@@ -207,6 +288,111 @@ namespace Code.Combat.Fx
             return true;
         }
 
+        /// <summary>
+        /// 建元素领域帧书（GameResources/effects/gc_domain_&lt;element&gt;）。
+        /// 命中素材返回 true，盘面由 24 帧循环承担；素材缺失或配额满返回 false，调用方回退程序化三层。
+        /// 帧书按元素限量占用（MAX_BOOK_ELEMENTS），超出时后来的元素先用程序化，避免显存失控。
+        /// </summary>
+        private static void SpawnBook(TrackState st, string pElement)
+        {
+            if (string.IsNullOrEmpty(pElement)) return;
+            // 高速档（>50 倍速）核心会按 90% 概率丢弃新粒子；建失败后冷却 0.5s 再试，
+            // 避免每帧“失败→重试”在 24 个单位上叠成开销。
+            if (Time.unscaledTime < st.NextBookRetry) return;
+            string id = BOOK_PREFIX + pElement;
+            try
+            {
+                ExternalFxBook book;
+                if (!ExternalFxLibrary.TryGet(id, out book)) return;
+                if (!AcquireBook(id)) return;
+
+                Sprite first = book.Frames[0];
+                float texW = Mathf.Max(1f, first.rect.width);
+                float ppu = Mathf.Max(1f, book.Ppu > 0f ? book.Ppu : first.pixelsPerUnit);
+                // 核心 localScale = Px*100；世界宽 = Px*100*texW/ppu → 反解 Px。
+                float px = (VISUAL_RADIUS * 2f) * ppu / (texW * 100f);
+
+                // 图层强制 Ground：清单 meta 写的是 Over（单次演出的建议层），
+                // 但领域是铺在脚下的环带，盖到单位身上会挡住立绘。
+                var p = CombatFxCore.Spawn(book.Frames, st.Actor.current_position, px,
+                    float.PositiveInfinity, FxLayer.Ground, 2, ignoreBudget: true);
+                if (p == null)
+                {
+                    ReleaseBook(id);
+                    st.NextBookRetry = Time.unscaledTime + 0.5f;
+                    return;
+                }
+                p.Fps = book.Fps > 0f ? book.Fps : 24f;
+                p.Loop = true;
+                // 相位错开：同屏多个同系领域不会同步呼吸成一整块。
+                p.FramePhase = Random.value;
+                // 13 系为黑底 Additive：必须用加色材质，否则普通 alpha 会把黑底画成黑方块。
+                Material mat = book.Blend == ExternalFxBlend.Additive
+                    ? CombatFxCore.AdditiveMaterial : CombatFxCore.NormalMaterial;
+                if (mat == null)
+                {
+                    // 加色着色器缺失时黑底素材不可用，宁可回退程序化也不要铺一块黑盘。
+                    p.Kill();
+                    st.Book = null;
+                    ReleaseBook(id);
+                    st.NextBookRetry = Time.unscaledTime + 5f;
+                    return;
+                }
+                p.R.sharedMaterial = mat;
+                p.Grad = null;
+                p.R.color = new Color(1f, 1f, 1f, 0f);
+                st.Book = p;
+                st.BookId = id;
+                st.BookElement = pElement;
+            }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+        }
+
+        /// <summary>占用一帧书配额；超过种类上限返回 false。</summary>
+        private static bool AcquireBook(string pId)
+        {
+            int n;
+            if (_bookUsers.TryGetValue(pId, out n))
+            {
+                _bookUsers[pId] = n + 1;
+                return true;
+            }
+            if (_bookUsers.Count >= MAX_BOOK_ELEMENTS) return false;
+            _bookUsers[pId] = 1;
+            return true;
+        }
+
+        private static void ReleaseBook(string pId)
+        {
+            int n;
+            if (string.IsNullOrEmpty(pId) || !_bookUsers.TryGetValue(pId, out n)) return;
+            if (n <= 1) _bookUsers.Remove(pId);
+            else _bookUsers[pId] = n - 1;
+        }
+
+        /// <summary>只收程序化三层（保留帧书），用于 11 阶+ 只留底纹的场景。</summary>
+        private static void KillProgrammatic(TrackState st)
+        {
+            if (st.Veil == null && st.Ring == null && st.Core == null) return;
+            try { if (st.Veil != null) st.Veil.Kill(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            try { if (st.Ring != null) st.Ring.Kill(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            try { if (st.Core != null) st.Core.Kill(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            st.Veil = null;
+            st.Ring = null;
+            st.Core = null;
+        }
+
+        /// <summary>只收帧书（保留程序化三层），用于元素变更重建。</summary>
+        private static void KillBook(TrackState st)
+        {
+            try { if (st.Book != null) st.Book.Kill(); }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            st.Book = null;
+            ReleaseBook(st.BookId);
+            st.BookId = null;
+            st.BookElement = null;
+        }
+
         /// <summary>建罩内染色盘（低透明元素色柔辉圆，压在边界环之下）。</summary>
         private static void SpawnVeil(TrackState st, Color c)
         {
@@ -214,7 +400,7 @@ namespace Code.Combat.Fx
             {
                 Sprite sp = CombatFxArt.DomainVeil;
                 if (sp == null) return;
-                var p = CombatFxCore.Spawn(sp, st.Actor.current_position, 1f / 100f, 9999f, FxLayer.Ground, 4);
+                var p = CombatFxCore.Spawn(sp, st.Actor.current_position, 1f / 100f, 9999f, FxLayer.Ground, 2);
                 if (p == null) return;
                 p.Sized(VISUAL_RADIUS * 2f, VISUAL_RADIUS * 2f);
                 st.Veil = p;
@@ -235,7 +421,7 @@ namespace Code.Combat.Fx
                 // 切向（垂直于径向），随机转向
                 float turn = Random.value < 0.5f ? 1f : -1f;
                 Vector2 tangent = new Vector2(-dir.y, dir.x) * turn;
-                var p = CombatFxCore.Spawn(sp, at, 1f / 100f, 0.7f, FxLayer.Ground, 8);
+                var p = CombatFxCore.Spawn(sp, at, 1f / 100f, 0.7f, FxLayer.Ground, 4);
                 if (p == null) return;
                 p.Sized(0.14f, 0.14f);
                 p.Moving(tangent * 1.4f, 0f, 1.5f, 0f);
@@ -251,7 +437,7 @@ namespace Code.Combat.Fx
             {
                 Sprite sp = CombatFxArt.Rings != null && CombatFxArt.Rings.Length > 1 ? CombatFxArt.Rings[1] : null;
                 if (sp == null) return;
-                var p = CombatFxCore.Spawn(sp, st.Actor.current_position, 1f / 100f, 9999f, FxLayer.Ground, 6);
+                var p = CombatFxCore.Spawn(sp, st.Actor.current_position, 1f / 100f, 9999f, FxLayer.Ground, 3);
                 if (p == null) return;
                 p.Sized(VISUAL_RADIUS, VISUAL_RADIUS * 2f);
                 st.Ring = p;
@@ -266,7 +452,7 @@ namespace Code.Combat.Fx
             {
                 Sprite sp = CombatFxArt.AtomOrb;
                 if (sp == null) return;
-                var p = CombatFxCore.Spawn(sp, st.Actor.current_position, 1f / 100f, 9999f, FxLayer.Ground, 5);
+                var p = CombatFxCore.Spawn(sp, st.Actor.current_position, 1f / 100f, 9999f, FxLayer.Ground, 2);
                 if (p == null) return;
                 p.Sized(0.55f, 0.55f);
                 st.Core = p;
@@ -281,7 +467,7 @@ namespace Code.Combat.Fx
             {
                 Sprite sp = CombatFxArt.Rings != null && CombatFxArt.Rings.Length > 0 ? CombatFxArt.Rings[0] : null;
                 if (sp == null) return;
-                var p = CombatFxCore.Spawn(sp, center, 1f / 100f, 0.9f, FxLayer.Ground, 7);
+                var p = CombatFxCore.Spawn(sp, center, 1f / 100f, 0.9f, FxLayer.Ground, 3);
                 if (p == null) return;
                 p.Sized(0.5f, VISUAL_RADIUS * 2.2f);
                 p.Color(new Color(c.r, c.g, c.b, 0.5f * alpha), new Color(c.r, c.g, c.b, 0f));
@@ -298,7 +484,7 @@ namespace Code.Combat.Fx
                 if (sp == null) return;
                 float side = Random.value < 0.5f ? -1f : 1f;
                 Vector2 at = center + new Vector2(side * VISUAL_RADIUS * 0.5f, Random.Range(-0.2f, 0.3f));
-                var p = CombatFxCore.Spawn(sp, at, 1f / 100f, 0.6f, FxLayer.Ground, 8);
+                var p = CombatFxCore.Spawn(sp, at, 1f / 100f, 0.6f, FxLayer.Ground, 4);
                 if (p == null) return;
                 p.Sized(0.15f, 0.15f);
                 float vertical = MoteVertical(element);
@@ -335,6 +521,8 @@ namespace Code.Combat.Fx
 
         private static void KillParticles(TrackState st)
         {
+            if (st.Book == null && st.Veil == null && st.Ring == null && st.Core == null && st.BookId == null) return;
+            KillBook(st);
             try { if (st.Veil != null) st.Veil.Kill(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             try { if (st.Ring != null) st.Ring.Kill(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             try { if (st.Core != null) st.Core.Kill(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }

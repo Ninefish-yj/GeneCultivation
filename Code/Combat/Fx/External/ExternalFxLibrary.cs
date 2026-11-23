@@ -22,8 +22,13 @@ namespace Code.Combat.Fx
     /// <summary>外部序列帧门面：业务侧通过 <see cref="TryGet"/> 取帧书，不直接接触文件系统。</summary>
     internal static class ExternalFxLibrary
     {
-        /// <summary>常驻帧书上限（v0.59.8）：单套 24~36 帧约 5~8 MB，最多 3 套 ≈ 22 MB。</summary>
-        private const int MaxBooks = 3;
+        /// <summary>
+        /// 常驻帧书上限（v0.59.34）：单套 24 帧 242px ≈ 5.6 MB。
+        /// 6 套 ≈ 34 MB，够 4 套元素领域常驻 + 2 套单次演出轮转。
+        /// 注意：life=∞ 的常驻粒子会让 <see cref="CombatFxCore.FramesInUse"/> 恒为 true，
+        /// 因此常驻帧书不会被 Trim 掉——种类上限改由调用方（DomainFieldFx.MAX_BOOK_ELEMENTS）控制。
+        /// </summary>
+        private const int MaxBooks = 6;
 
         private static readonly Dictionary<string, ExternalFxBook> _books = new Dictionary<string, ExternalFxBook>();
         private static readonly HashSet<string> _misses = new HashSet<string>();

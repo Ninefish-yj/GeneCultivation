@@ -715,6 +715,8 @@ namespace Code.Combat.Fx
                 if (p != null && p.Go != null) UnityEngine.Object.Destroy(p.Go);
             }
             _live.Clear();
+            // v0.59.34：常驻帧书去重表随世界清空（粒子已在上面的循环里销毁，不必再 Kill）
+            ExternalFxPlayer.ClearLooped();
             // v0.59.8：世界切换时一并卸掉外部帧书贴图，避免换档后旧素材常驻显存
             ExternalFxLibrary.Clear();
         }

@@ -27,6 +27,15 @@
 
 ## 更新记录
 
+### v0.59.34（2026-11-23）— 13 系领域帧书接入 + 常驻特效三层去重
+
+- `DomainFieldFx`（六阶逻辑领域）接入 `gc_domain_<element>` 13 系帧书：按 `ElementTraceFx.PrimaryElement` 取元素，24 帧循环铺地，白色乘算 alpha 做入场/压制明暗，素材缺失或配额满自动回退程序化盘/环/核；
+- **让位**：11 阶起由 `DomainAuraFx`（登神法阵）+ `CombatAuraFx`（超能光环）承担，`DomainFieldFx` 不再建粒子，也不占同屏名额——此前三套同处、同 order，两个盘/三条环/三组脉冲互盖并闪烁；
+- 排序下移：领域层 order 4/5/6/7/8 → 2/3/4，避开登神法阵的 5~8；
+- 帧书配额：同屏最多 4 种元素常驻（约 22 MB），超出用程序化；`ExternalFxLibrary.MaxBooks` 3 → 6；
+- 清理链修正：`StaticDictionaryCleaner` 不再直接删 `DomainFieldFx/_tracked` 与 `DomainAuraFx/_tracked`，改走 `PruneDead`，避免 life=∞ 的常驻粒子与帧书配额永久泄漏；
+- `CombatFxArt.Detailed.Elements.cs` 833 行拆分，世界树/圣光轮/深渊裂隙/空间扭曲/魂灯移至 `Elements.Plants.cs`。
+
 ### v0.59.33（2026-11-23）— 补齐外部帧书素材：剑弧三色 / 元素爆裂 / 落雷入库
 
 - 新增 `GameResources/effects/` 五套素材 76 帧（程序化烘焙落盘，242×242 Additive，sprites.json 全配）；

@@ -149,11 +149,11 @@ namespace Code.Core
             // ElementTraceFx._elemCache
             PruneActorDict(Code.Combat.Fx.ElementTraceFx._elemCache, aliveIds);
 
-            // DomainAuraFx._tracked
-            PruneLongDict(Code.Combat.Fx.DomainAuraFx._tracked, aliveIds);
+            // DomainAuraFx._tracked：走 KillParticles，脱体法阵不会自然到期
+            Code.Combat.Fx.DomainAuraFx.PruneDead(aliveIds);
 
-            // DomainFieldFx._tracked
-            PruneLongDict(Code.Combat.Fx.DomainFieldFx._tracked, aliveIds);
+            // DomainFieldFx._tracked：走 KillParticles，释放常驻粒子与元素帧书配额
+            Code.Combat.Fx.DomainFieldFx.PruneDead(aliveIds);
 
             // CombatStatusFx._attachCd
             PruneActorNestedDict(Code.Combat.Fx.CombatStatusFx._attachCd, aliveIds);

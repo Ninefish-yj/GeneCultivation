@@ -294,6 +294,7 @@ flowchart TD
 | --- | --- | --- |
 | 严格贴合 | 默认 | 每帧重设坐标（护盾、神形、附着特效） |
 | 迟滞 | `Lagged(0.085f)` | 指数追随，被单位甩开再追平（环绕光点、浮光膜） |
+| 死区留地 | `Stepped(0.62f)` | 走出该距离才重锚，并对旧位置 `GhostDecal` 留一枚渐隐残环（脚下光环） |
 
 帧书（v0.59.32）：
 
@@ -306,9 +307,23 @@ flowchart TD
 外部帧书入库（v0.59.33）：`gc_slash_arc_red/purple/gray`、`gc_blast_burst`、`gc_lightning_strike` 共 76 帧落盘
 （程序化烘焙导出，`GameResources/effects/<id>/`）；命中点爆裂与雷系贯穿改为**外部优先、程序化兜底**，
 素材可直接手绘覆盖同名 PNG。
-| 死区留地 | `Stepped(0.62f)` | 走出该距离才重锚，并对旧位置 `GhostDecal` 留一枚渐隐残环（脚下光环） |
 
 领域法阵（`DomainAuraFx`）**脱体**：法阵扎在展开位置，人走出 0.85 半径才重立，脉冲与上升光点都从锚点发，而不是从人物脚下发。
+
+### 5.6.1 领域帧书与三层让位（v0.59.34）
+
+三套常驻视觉按境界分层，**同一位置只允许一套**：
+
+| 境界 | 承担者 | 图层/order | 内容 |
+| --- | --- | --- | --- |
+| 6~10 阶 | `DomainFieldFx` | Ground / 2~4 | `gc_domain_<element>` 24 帧循环帧书（缺素材回退 Veil+Ring+Core） |
+| 11 阶+ | `DomainAuraFx` | Ground / 5~8 | 登神法阵：脱体盘 + 外环 + 脉冲 + 上升光点 |
+| 11 阶+ | `CombatAuraFx` | Ground / 12、Behind / -12 | 超能身份光环：脚下环 + 浮光膜 + 环绕光点 |
+
+- `DomainFieldFx` 在 `tier >= 11` 时**不建粒子、不占同屏名额**，降阶后自动恢复（v0.59.34 前两套同处、同 order，两个盘互相盖且闪烁）；
+- 帧书按 `ElementTraceFx.PrimaryElement` 取 `gc_domain_<element>`，材质强制 `Particles/Additive`（黑底素材用 alpha 混合会变成黑方块），图层强制 Ground（清单 meta 的 Over 是单次演出建议层，会挡住立绘）；
+- 同屏最多 `MAX_BOOK_ELEMENTS = 4` 种元素常驻帧书（约 22 MB），超出回退程序化；`ExternalFxLibrary.MaxBooks = 6` 只管一次性演出轮转；
+- 常驻粒子 `Life = ∞` 不会自然到期，`StaticDictionaryCleaner` 必须走 `DomainFieldFx.PruneDead` / `DomainAuraFx.PruneDead`，直接删字典会泄漏粒子与帧书配额。
 
 ### 5.7 领域视觉方向（参考《吞噬星空》动漫表现）
 
@@ -348,14 +363,15 @@ flowchart TD
 - 数据源：`DSDomainSystem.CopyActive` 提供活跃单位，视觉层不扫全图；压制态读 `IsSuppressedCached` 节拍缓存。
 - 已落地（P0）：边界环入场撑开/慢旋、核心 AtomOrb 呼吸、脉冲扩散环、微粒按元素分上浮/沉降、压制态 alpha 压暗。
 - 已落地（P1）：罩内柔辉盘 `DomainVeil` 低透明染色、边界碎光切向游走、压制态位置轻抖；新图元走程序化工厂自写 alpha，未引入外部 PNG。
-- 本轮默认取值（均可调）：独立服务（不并入光环）；视觉半径 `VisualRadius = 4f`（独立于逻辑 `GetRadiusTiles`）；11 阶单位领域视觉与身份光环叠加共存，不取代光环。
+- 本轮默认取值（均可调）：独立服务（不并入光环）；视觉半径 `VisualRadius = 4f`（独立于逻辑 `GetRadiusTiles`）；**v0.59.34 起 11 阶不再叠加**，本层只服务 6~10 阶。
 - 未做（P1 剩余）：竖向罩面 `domain_dome`（半透明半圆/圆柱光幕），路线定为手绘帧书（AI 透明底 → 像素化 → 帧书接入），素材待生产。
 - 突破演出不请求相机震屏：10 阶+ 仅保留慢动作仪式感，13 阶保留压暗；高强度天地震屏（`BigSceneFxAt` 9f）只留给陨石落点、撕裂演出等场景，不再被突破复用。
 
 **待对齐项**
 
-- 11 阶叠加共存为当前默认；若要领域视觉到 11 阶被光环取代，再分流。
+- ~~11 阶叠加共存为当前默认~~ → **v0.59.34 已分流**：11 阶起 `DomainFieldFx` 让位给 `DomainAuraFx` + `CombatAuraFx`，见 §5.6.1。
 - 视觉半径 4 格为当前默认，实机观感偏大/偏小再调。
+- 13 系领域帧书已接入（`gc_domain_*`）；首帧自检结论：fire/wind 通透，water/wood/thunder/light/spirit 内部偏亮（叠浅色地表易泛白），ice/metal/blood 结构需重出——实机叠加后再决定返工范围。
 
 **版本同步约定**：领域视觉改造落地并发版时，`mod.json` 的 `version` 按规则 +1；更新日志走纯列表、无版本号无特殊符号；`description` 固定世界观文案保持不动。本轮方向梳理不改版本、不发版。
 
@@ -367,7 +383,7 @@ flowchart TD
 | `DSTerrainDestruction` | 按境界平衡表破坏地形（半径来自 `CombatBalance`），带纹理遮罩 alpha 收缩 |
 | `AbilityCodexEffect` | 图鉴超能统一执行（代价/伤害/治疗/控制/地形） |
 | `DSDomainSystem` | 领域展开/维持/范围压制（6 阶+ 逻辑，无专属常驻视觉，见 §5.7） |
-| 领域视觉 | 待新建独立领域视觉服务；`DomainAuraFx` 为 11 阶身份光环，另计，不属领域演出 |
+| 领域视觉 | `DomainFieldFx`（6~10 阶，元素帧书/程序化兜底）；`DomainAuraFx` 为 11 阶身份光环，另计，不属领域演出 |
 
 ## 7. 状态与抗性
 

@@ -29,7 +29,12 @@ namespace Code.Combat.Fx
             try
             {
                 CodexStageFx fx = AbilityCodexFxSpecs.Of(pEntry.Id, pStage);
-                if (fx == null) return;
+                if (fx == null)
+                {
+                    if (Code.Core.GeneCultivationConfig.EnableVerboseLog)
+                        Code.Core.DSDebug.Verbose("[CodexFx] 无规格 entry=" + pEntry.Id + " stage=" + pStage);
+                    return;
+                }
 
                 Sprite art = AbilityCodexArt.TryResolve(fx.Art) ?? AbilityCodexArt.Resolve(pEntry.Art);
                 Sprite sub = string.IsNullOrEmpty(fx.SubArt) ? null : AbilityCodexArt.TryResolve(fx.SubArt);
@@ -59,7 +64,14 @@ namespace Code.Combat.Fx
                 // 段级外部手绘帧书：命中则以帧书为主演出，跳过程序化主图元层；
                 // 素材缺失/帧不足时 Play 返回 null，回退下方程序化图元流程。
                 bool bookPlayed = TryPlayStageBook(fx, pEntry, pCaster, pTarget, pPos,
-                    tint, s1, scale, out Actor bookFollow);
+                    tint, s1, scale);
+
+                // 诊断：一条超能"有没有演出、用的是哪个图元/帧书"一目了然，
+                // 排查"技能打出去没特效"时不必猜是 spec 缺、图元缺还是帧书缺。
+                if (Code.Core.GeneCultivationConfig.EnableVerboseLog)
+                    Code.Core.DSDebug.Verbose("[CodexFx] " + pEntry.Id + " s" + pStage
+                        + " art=" + fx.Art + " frames=" + (frames != null ? frames.Length : 0)
+                        + " book=" + (bookPlayed ? fx.FrameBook : "-"));
 
                 if (!bookPlayed) switch (pEntry.Pattern)
                 {
@@ -113,9 +125,9 @@ namespace Code.Combat.Fx
         /// 其余单次爆发/场域走单次帧书。
         /// </summary>
         private static bool TryPlayStageBook(CodexStageFx pFx, AbilityCodexEntry pEntry, Actor pCaster, Actor pTarget,
-            Vector2 pPos, Color pTint, float pS1, float pScale, out Actor pFollow)
+            Vector2 pPos, Color pTint, float pS1, float pScale)
         {
-            pFollow = null;
+            Actor pFollow = null;
             if (string.IsNullOrEmpty(pFx.FrameBook)) return false;
 
             FxLayer layer = FxLayer.Top;

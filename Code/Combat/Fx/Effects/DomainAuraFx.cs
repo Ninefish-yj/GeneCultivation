@@ -104,6 +104,27 @@ namespace Code.Combat.Fx
             _nextScan = 0f;
         }
 
+        /// <summary>
+        /// 按存活名单清理（StaticDictionaryCleaner 每 60s 调用）。
+        /// 法阵脱体留地、life=∞，直接删字典会留下永不回收的盘/环。
+        /// </summary>
+        internal static void PruneDead(HashSet<long> pAliveIds)
+        {
+            if (_tracked.Count == 0) return;
+            _removeBuf.Clear();
+            foreach (var kv in _tracked)
+            {
+                if (!pAliveIds.Contains(kv.Key)) _removeBuf.Add(kv.Key);
+            }
+            for (int i = 0; i < _removeBuf.Count; i++)
+            {
+                TrackState st;
+                if (!_tracked.TryGetValue(_removeBuf[i], out st)) continue;
+                KillParticles(st);
+                _tracked.Remove(_removeBuf[i]);
+            }
+        }
+
         // ------------------------------------------------------------ 内部
 
         /// <summary>同屏上限按世界人口分档。</summary>
