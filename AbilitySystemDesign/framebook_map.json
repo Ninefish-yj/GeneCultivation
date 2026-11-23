@@ -3,5 +3,7 @@
   "030": { "3": "gc_inferno_sky" },
   "021": { "3": "gc_blood_flame_form" },
   "003": { "3": "gc_lightning_strike" },
-  "032": { "3": "gc_lightning_strike" }
+  "032": { "3": "gc_lightning_strike" },
+  "031": { "3": "gc_absolute_zero" },
+  "033": { "3": "gc_dust_void" }
 }

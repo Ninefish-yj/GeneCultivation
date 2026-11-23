@@ -288,7 +288,7 @@ namespace Code.Combat.Fx
                 "DetailedCompositeShockRings|RuneRing", 1, 7, 3, 2, ""),
             new CodexStageFx("sprite_031", 3, "DetailedTimeHourglass", "DetailedVoidDistortion", 1.45f, 1.80f, 0xEBF9FFu, true,
                 new float[] { 0.22f, 0.40f, 1.08f, 0.54f, 1.44f, 0.77f, 0.94f, 0.95f, 0.00f, 4.50f, 16.80f, 1.00f, 0.28f, 0.77f, 0.10f },
-                "DetailedCompositeShockRings|RuneRing|Burst", 2, 7, 3, 2, ""),
+                "DetailedCompositeShockRings|RuneRing|Burst", 2, 7, 3, 2, "gc_absolute_zero"),
             new CodexStageFx("sprite_032", 1, "DetailedStormCloud", "DetailedHolyWheel", 1.00f, 1.00f, 0xFFE23Cu, false,
                 new float[] { 0.11f, 0.20f, 0.28f, 0.28f, 0.80f, 0.34f, 0.23f, 0.95f, 0.00f, 0.56f, 0.00f, 1.00f, 0.23f, 1.04f, 0.14f },
                 "Rings[0]", 2, 1, 1, 2, ""),
@@ -306,7 +306,7 @@ namespace Code.Combat.Fx
                 "DetailedCompositeShockRings|RuneRing", 3, 2, 3, 2, ""),
             new CodexStageFx("sprite_033", 3, "DetailedVoidDistortion", "DetailedRockSpikes", 1.45f, 1.80f, 0xC2AE8Du, true,
                 new float[] { 0.22f, 0.40f, 0.81f, 0.50f, 1.44f, 0.41f, 2.75f, 0.95f, 0.00f, 1.31f, 0.00f, 1.00f, 0.33f, 1.52f, 0.10f },
-                "DetailedCompositeShockRings|RuneRing|Burst", 3, 2, 3, 2, ""),
+                "DetailedCompositeShockRings|RuneRing|Burst", 3, 2, 3, 2, "gc_dust_void"),
         };
     }
 }
