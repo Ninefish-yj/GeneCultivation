@@ -106,6 +106,33 @@ flowchart TD
 - 召唤物外形按系别选择原版生物：兽→wolf/bear，躯→bear，精神/时空/命运/概念→ghost/bee，生命→bee/crab，机械→crab；
 - 同时存活 4 只、存活 8 秒，召唤物不写模组数据。
 
+### 7.1 自定义单位（L2 骨架）与图集规格
+
+文件：[CustomUnitRegistry.cs](../Code/Realm/Prototype/CustomUnitRegistry.cs)、[TemporaryMorph.cs](../Code/Realm/Prototype/TemporaryMorph.cs)
+
+- `CustomUnitRegistry.RegisterClone(newId, fromId)`：以原版单位为基底 `actor_library.clone` 克隆注册；贴图子资产独立 `Clone()`，避免与基底共享 `dict_mains` 污染原版单位；`AttachMainFrames(asset, Sprite[])` 把外部帧挂到主贴图路径字典，命中后跳过 Resources 图集加载。
+- `TemporaryMorph`：自身临时变身（留存原 asset 弱引用，`Morph`/`Revert`/`ClearAll`），到期还原；021 三段借原版 `fire_elemental` 走此链路。
+- `SummonEngine.TrySummon` 支持 `overrideAssetId`：库内存在则绕过系别随机映射，缺失回退原映射。
+
+**帧契约（反编译 719 核实）**
+
+- 运行时 `ActorAnimationLoader` 把路径下 `Sprite[]` 收进 `Dictionary(name → Sprite)`；`createAnim` 按 `animation_idle/walk/swim` 帧名数组用 **Sprite.name** 查字典组帧，播放再按帧序下标取帧——**Sprite.name 是权威取帧键**，单帧数组顺序无关。
+- 帧名序列：`idle_0..3`（≤4）、`walk_0..5`、`swim_0..5`；同名后缀 `_head`/`_item` 为附加部件。
+- 动态兜底 `Sprite.Create`：pivot `(0.5,0.5)`、PPU `1`；单位实体贴图 `filterMode=Point` 硬边像素（区别于特效帧书 Bilinear）。
+
+**实测图集规格（提取 PNG + 反编译）**
+
+- 人形文明单位：4 列，主体行 + 阴影行（57×34，格约 14×17，本体 8-9 宽 × 9-13 高）；`shadow=false` 单位（如火元素）无阴影行。
+- 兽形：4 帧横排，格约 8×10，本体矮横。
+- 出图要求：帧间留透明间隔，避免相邻帧粘连；连续横身帧用 `--trim` 裁 bbox 后居中贴回统一画布。
+- 切片工具：`tools/unit_atlas_slice.py`，等格切帧 + 出 `unit_sprites.json`（pivot/PPU/格尺寸/动画帧名序/明细 bbox）；产物默认 `GameResources/units/<id>/`。
+
+**待办**
+
+- 运行时单位帧加载器：磁盘 PNG → Sprite（Point 过滤、按清单赋 Sprite.name、注入 `dict_mains`），当前骨架仅接收已构造好的 `Sprite[]`。
+- 首件实体 PPU / pivotY 需实机对照原版单位校准（现默认 PPU=1、pivot 中心，站立脚落地可改 pivotY≈0.15）。
+- 首批原创外形选型与配色待定。
+
 ## 8. 与基因/战斗的关系
 
 | 系统 | 关系 |
