@@ -110,7 +110,8 @@ flowchart TD
 
 文件：[CustomUnitRegistry.cs](../Code/Realm/Prototype/CustomUnitRegistry.cs)、[TemporaryMorph.cs](../Code/Realm/Prototype/TemporaryMorph.cs)
 
-- `CustomUnitRegistry.RegisterClone(newId, fromId)`：以原版单位为基底 `actor_library.clone` 克隆注册；贴图子资产独立 `Clone()`，避免与基底共享 `dict_mains` 污染原版单位；`AttachMainFrames(asset, Sprite[])` 把外部帧挂到主贴图路径字典，命中后跳过 Resources 图集加载。
+- `CustomUnitRegistry.RegisterClone(newId, fromId)`：以原版单位为基底 `actor_library.clone` 克隆注册；贴图子资产独立 `Clone()`，避免与基底共享 `dict_mains` 污染原版单位；`AttachMainFrames(asset, Sprite[])` 把外部帧挂到主贴图路径字典。
+- **链路边界（反编译 719 核实）**：`dict_mains` 只是预加载检查与副本——`preloadSpritePath` 见 `ContainsKey(path)` 即跳过 Resources 预加载；但运行时 `AnimationContainerUnit` 构造时用 `SpriteTextureLoader.getSpriteList(path)`（私有全局 `_cached_sprite_list`，未命中走 `Resources.LoadAll<Sprite>(path)`）收帧，**并不读 `dict_mains`**。因此仅把 Sprite[] 塞进 `dict_mains` 不足以让外部帧显示，还需让全局缓存/Resources 在该路径命中外部帧（接入点见待办）。
 - `TemporaryMorph`：自身临时变身（留存原 asset 弱引用，`Morph`/`Revert`/`ClearAll`），到期还原；021 三段借原版 `fire_elemental` 走此链路。
 - `SummonEngine.TrySummon` 支持 `overrideAssetId`：库内存在则绕过系别随机映射，缺失回退原映射。
 
@@ -119,6 +120,7 @@ flowchart TD
 - 运行时 `ActorAnimationLoader` 把路径下 `Sprite[]` 收进 `Dictionary(name → Sprite)`；`createAnim` 按 `animation_idle/walk/swim` 帧名数组用 **Sprite.name** 查字典组帧，播放再按帧序下标取帧——**Sprite.name 是权威取帧键**，单帧数组顺序无关。
 - 帧名序列：`idle_0..3`（≤4）、`walk_0..5`、`swim_0..5`；同名后缀 `_head`/`_item` 为附加部件。
 - 动态兜底 `Sprite.Create`：pivot `(0.5,0.5)`、PPU `1`；单位实体贴图 `filterMode=Point` 硬边像素（区别于特效帧书 Bilinear）。
+- 取帧源：`AnimationContainerUnit` 构造按 `pTexturePath` 调 `getSpriteList` 收帧进 `sprites` 字典；`getSpriteList` 先查私有全局 `_cached_sprite_list`，未命中 `Resources.LoadAll<Sprite>(path)`。`SpriteTextureLoader.addSprite` 只写单帧 `_cached_sprites`，无公开的 `Sprite[]` 列表注入入口。
 
 **实测图集规格（提取 PNG + 反编译）**
 
@@ -129,7 +131,7 @@ flowchart TD
 
 **待办**
 
-- 运行时单位帧加载器：磁盘 PNG → Sprite（Point 过滤、按清单赋 Sprite.name、注入 `dict_mains`），当前骨架仅接收已构造好的 `Sprite[]`。
+- 运行时单位帧加载器（接入点待专题定夺，勿只注入 `dict_mains`）：磁盘 PNG → Sprite（Point 过滤、按 `unit_sprites.json` 清单赋 Sprite.name=`idle_N/walk_N/swim_N`），再让全局取帧命中。候选路径：① 反射/Harmony 写 `SpriteTextureLoader._cached_sprite_list[path]=Sprite[]`；② 复用已缓存原版路径 + `has_override_sprite`/`get_override_sprite` 逐帧替换；③ 外部 PNG 放 `GameResources/units/<id>/` 走 Resources 兜底（同特效帧书双路），需确认 NML 打包把单位目录挂入 Resources 且多帧 Sprite.name 正确。三选一待首件素材落地后实机对照验证。
 - 首件实体 PPU / pivotY 需实机对照原版单位校准（现默认 PPU=1、pivot 中心，站立脚落地可改 pivotY≈0.15）。
 - 首批原创外形选型与配色待定。
 
