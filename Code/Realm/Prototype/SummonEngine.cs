@@ -62,7 +62,8 @@ namespace Code.Realm.Prototype
         /// </summary>
         /// <param name="count">本次尝试召唤数量，受 MAX_ACTIVE 存活上限截断。</param>
         /// <param name="atPos">目标为空时的落点锚点（领域类超能以领域中心为锚）。</param>
-        public static void TrySummon(Actor owner, Actor target, AbilityCodexEntry pEntry, int count = 1, Vector2? atPos = null)
+        /// <param name="overrideAssetId">指定单位 asset id；非空则绕过按系别的随机映射。</param>
+        public static void TrySummon(Actor owner, Actor target, AbilityCodexEntry pEntry, int count = 1, Vector2? atPos = null, string overrideAssetId = null)
         {
             if (owner == null || pEntry == null) return;
             if (!owner.isAlive()) return;
@@ -76,12 +77,12 @@ namespace Code.Realm.Prototype
             for (int i = 0; i < count; i++)
             {
                 if (_active.Count >= MAX_ACTIVE) return;
-                if (!SpawnOne(owner, target, anchor, pEntry)) return;
+                if (!SpawnOne(owner, target, anchor, pEntry, overrideAssetId)) return;
             }
         }
 
         /// <summary>在锚点相邻格生成一只召唤物并登记生命周期；失败返回 false。</summary>
-        private static bool SpawnOne(Actor owner, Actor target, Vector2 anchor, AbilityCodexEntry pEntry)
+        private static bool SpawnOne(Actor owner, Actor target, Vector2 anchor, AbilityCodexEntry pEntry, string overrideAssetId = null)
         {
             WorldTile tile = FindAdjacentTile(anchor);
             if (tile == null) return false;
@@ -89,6 +90,9 @@ namespace Code.Realm.Prototype
             try
             {
                 string asset = PickAsset(pEntry);
+                // 专属单位 id 优先；库内不存在时回退按系别映射，避免传错 id 生成空单位
+                if (!string.IsNullOrEmpty(overrideAssetId) && AssetManager.actor_library.has(overrideAssetId))
+                    asset = overrideAssetId;
                 Actor summoned = World.world.units.spawnNewUnit(asset, tile, false, false, 0.6f, null);
                 if (summoned == null) return false;
 
