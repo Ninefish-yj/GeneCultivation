@@ -102,9 +102,28 @@ flowchart TD
 
 文件：[SummonEngine.cs](../Code/Realm/Prototype/SummonEngine.cs)
 
-- 图鉴条目 `EffectKind == Summon` → `AbilityCodexEffect` → `SummonEngine.TrySummon`；
+- 图鉴条目 `EffectKind == Summon` → `AbilityCodexEffect` → `SummonEngine.TrySummon`；**注意**：条目被专属系统 `Override` 后只走 `system.OnCast`，不再进通用 `ExecuteDefault`，实体随从必须由专属系统主动调 `TrySummon`，通用兜底对已 Override 条目不生效。
 - 召唤物外形按系别选择原版生物：兽→wolf/bear，躯→bear，精神/时空/命运/概念→ghost/bee，生命→bee/crab，机械→crab；
 - 同时存活 4 只、存活 8 秒，召唤物不写模组数据。
+
+**已接实体随从（专属系统内调 TrySummon）**：047 狼群契约、066 兽王降临、093 血影分身（覆写 ghost）、163 人格分裂（覆写 ghost，人形替身待 L2 骨架）、264 造物、285 亡者军团、294 亡灵天灾。
+
+**data 标 Summon 但专属系统尚未出实体随从（领域/状态化表现，待复核设计意图后再定）**：
+
+| 编号 | 名称 | 初步候选 asset | 备注 |
+| --- | --- | --- | --- |
+| 036 | 壁虎断尾 | — | 偏断尾再生/自身机制，可不召实体 |
+| 040 | 乌鸦衔信 | 待选 | 原版无鸟类野生单位，需另找贴合外形 |
+| 044 | 蜂群 | bee | 语义即蜂群围蜇 |
+| 188 | 双身 | ghost | 分身错位，与 163 同类 |
+| 241 | 种子库 | — | 植物系，可能走地形/造物而非动物随从 |
+| 246 | 护花 | — | 植物系守护，待判 |
+| 260 | 世界树 | — | 植物系领域，待判 |
+| 275 | 尸变 | skeleton | 尸体化骷髅/丧尸 |
+| 281 | 还魂 | — | 偏自我回血复活，可不召实体 |
+| 282 | 怨灵 | ghost | 怨念成形扑敌 |
+
+候选 asset 均为库内已验证野生单位；人形 civ（human）野生生成链路未验证，本轮未采用。
 
 ### 7.1 自定义单位（L2 骨架）与图集规格
 
