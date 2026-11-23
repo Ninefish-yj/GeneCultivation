@@ -87,8 +87,9 @@ namespace Code.Realm
                 case 7: return "Element Materialization: Immune to low-level mental disturbance, element combos can condense into physical form for attack, can unlock mind/information elements";
                 case 8: return "Origin Touch: Touches element origin level, attacks deal origin damage, element combos produce qualitative effects [Element Origin Awakening]";
                 case 9: return "Origin Return: Returns to element origin, ability cost secondarily reduced, energy regeneration accelerated, can unlock ultimate elements";
-                case 10: return "Dimension Break: Breaks dimension boundaries, resonates with environmental element energy at long range, attack range +50%, can sense elements across space";
-                case 11: return "Element Sanctification: Corruption auto-dissipates (-5 per year), can condense element avatar for independent combat, element combos produce domain-level effects";
+                // v0.59.28：case 10/11 原文案与实装互换（使徒级=独立种族+翻倍+空间感知；登神级=失控消解+御空+化身+创教），与 Locales/en.json 对齐
+                case 10: return "Apostle: becomes an independent species with a perfect-life constitution, all gene effects doubled, spatial perception breaks dimensional limits (senses every ability user on the map)";
+                case 11: return "Ascension: turbulence auto-dissipates (-5/year), flies the skies permanently, can condense a gene avatar for remote combat, may found a religion";
                 case 12: return "Ascension Realm: Corruption stops growing, immortal body, personal dimensional space projection activated, element combos nearly infinite possibilities";
                 case 13: return "True God: Solidifies eternal dimensional space, wields complete element origin, can birth divine subordinate beings, exists across save files";
                 default: return "Mortal: No ability powers";
