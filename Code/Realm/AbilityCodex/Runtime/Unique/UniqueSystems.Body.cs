@@ -431,6 +431,7 @@ namespace Code.Realm.AbilityCodex
         {
             AbilityKit.SelfStatus(pCtx.Caster, "rage", 3.5f + pCtx.Stage * 0.8f); // 血影联动，本体出手更凶
             AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), 3f + pCtx.Stage, 1f);
+            Code.Realm.Prototype.SummonEngine.TrySummon(pCtx.Caster, pCtx.Target, pCtx.Entry, pCtx.Stage, pCtx.Center, "ghost"); // 血影分身落地围敌
             if (pCtx.Stage >= 3)
                 AbilityKit.SelfStatus(pCtx.Caster, "weakened", 6f); // 分身皆由本体精血所化
         }
