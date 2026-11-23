@@ -43,7 +43,7 @@ namespace Code.Realm.Prototype
                 case AbilitySeries.Space:
                 case AbilitySeries.Time: return "ghost";
                 case AbilitySeries.Life: return RandomUnit("bee", "crab");
-                case AbilitySeries.Death: return "ghost";
+                case AbilitySeries.Death: return RandomUnit("skeleton", "ghost");
                 case AbilitySeries.Fate: return RandomUnit("ghost", "bee");
                 case AbilitySeries.Machine: return "crab";
                 case AbilitySeries.Concept: return RandomUnit("ghost", "bee");
@@ -58,23 +58,39 @@ namespace Code.Realm.Prototype
 
         /// <summary>
         /// 召唤入口（由图鉴效果等共享玩法调用）。
-        /// 在目标相邻格生成一只野生召唤物，专注攻击当前目标。
+        /// 在锚点相邻格生成野生召唤物，专注攻击当前目标。
         /// </summary>
-        public static void TrySummon(Actor owner, Actor target, AbilityCodexEntry pEntry)
+        /// <param name="count">本次尝试召唤数量，受 MAX_ACTIVE 存活上限截断。</param>
+        /// <param name="atPos">目标为空时的落点锚点（领域类超能以领域中心为锚）。</param>
+        public static void TrySummon(Actor owner, Actor target, AbilityCodexEntry pEntry, int count = 1, Vector2? atPos = null)
         {
-            if (owner == null || target == null || pEntry == null) return;
-            if (!owner.isAlive() || !target.isAlive()) return;
+            if (owner == null || pEntry == null) return;
+            if (!owner.isAlive()) return;
             if (World.world == null || World.world.units == null) return;
-            if (_active.Count >= MAX_ACTIVE) return;
+            count = Mathf.Max(1, count);
 
-            WorldTile tile = FindAdjacentTile(target.current_position);
-            if (tile == null) return;
+            Vector2 anchor = target != null ? target.current_position
+                : atPos.HasValue ? atPos.Value
+                : owner.current_position;
+
+            for (int i = 0; i < count; i++)
+            {
+                if (_active.Count >= MAX_ACTIVE) return;
+                if (!SpawnOne(owner, target, anchor, pEntry)) return;
+            }
+        }
+
+        /// <summary>在锚点相邻格生成一只召唤物并登记生命周期；失败返回 false。</summary>
+        private static bool SpawnOne(Actor owner, Actor target, Vector2 anchor, AbilityCodexEntry pEntry)
+        {
+            WorldTile tile = FindAdjacentTile(anchor);
+            if (tile == null) return false;
 
             try
             {
                 string asset = PickAsset(pEntry);
                 Actor summoned = World.world.units.spawnNewUnit(asset, tile, false, false, 0.6f, null);
-                if (summoned == null) return;
+                if (summoned == null) return false;
 
                 // v0.45.48：修复NullReferenceException——确保召唤物有kingdom，否则prepareForMetaChecks会崩
                 if (summoned.kingdom == null)
@@ -101,12 +117,17 @@ namespace Code.Realm.Prototype
                 sumData.custom_data_float["ds_summoned"] = 1f;
                 _active.Add(new SummonedUnit { Actor = summoned, Remaining = LIFETIME });
 
-                // 专注攻击当前目标（野生生物会与周围卷入战斗，短寿命限幅影响）
-                try { summoned.addAggro(target); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[Summon] aggro: " + dsEx.Message); }
+                // 专注攻击当前目标（野生生物会与周围卷入战斗，短寿命限幅影响；目标缺失时不绑仇恨）
+                if (target != null)
+                {
+                    try { summoned.addAggro(target); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[Summon] aggro: " + dsEx.Message); }
+                }
+                return true;
             }
             catch (System.Exception dsEx)
             {
                 Code.Core.DSDebug.Verbose("[Summon] 召唤失败: " + dsEx.Message);
+                return false;
             }
         }
 

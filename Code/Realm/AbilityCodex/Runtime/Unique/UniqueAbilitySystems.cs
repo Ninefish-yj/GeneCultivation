@@ -587,6 +587,7 @@ namespace Code.Realm.AbilityCodex
         {
             AbilityKit.SelfStatus(pCtx.Caster, "rage", 2f + pCtx.Stage);
             AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 7f), 4f + pCtx.Stage, 1f);
+            Code.Realm.Prototype.SummonEngine.TrySummon(pCtx.Caster, pCtx.Target, pCtx.Entry, pCtx.Stage, pCtx.Center); // 骨兵随从列阵
             if (pCtx.Stage >= 3) AbilityKit.SelfStatus(pCtx.Caster, "weakened", 7f);
         }
         internal override void OnTick(AbilityCastContext pCtx, float pDt)

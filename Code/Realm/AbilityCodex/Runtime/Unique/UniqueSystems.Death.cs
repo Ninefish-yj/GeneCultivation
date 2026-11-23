@@ -529,6 +529,7 @@ namespace Code.Realm.AbilityCodex
         {
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.5f, 2f, 9f);
             AbilityKit.SpawnField(pCtx, radius, 4f + pCtx.Stage, 1f);
+            Code.Realm.Prototype.SummonEngine.TrySummon(pCtx.Caster, pCtx.Target, pCtx.Entry, pCtx.Stage, pCtx.Center); // 亡灵随从自战场爬出
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1f + pCtx.Stage * 0.4f);
             if (pCtx.Stage >= 3)
                 AbilityKit.SelfStatus(pCtx.Caster, "weakened", 10f); // 被亡灵大潮吞没

@@ -254,6 +254,7 @@ namespace Code.Realm.AbilityCodex
         {
             float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
             AbilityKit.SpawnField(pCtx, radius, 5f + pCtx.Stage, 1.2f); // 狼群在四周游走合围
+            Code.Realm.Prototype.SummonEngine.TrySummon(pCtx.Caster, pCtx.Target, pCtx.Entry, pCtx.Stage, pCtx.Center); // 狼随从围拢
             AbilityKit.SelfStatus(pCtx.Caster, "rage", 4f + pCtx.Stage); // 血性被狼群点燃
             if (pCtx.Stage >= 3)
                 AbilityKit.SelfStatus(pCtx.Caster, "weakened", 8f); // 渐染狼性，难再与人亲近
@@ -620,6 +621,7 @@ namespace Code.Realm.AbilityCodex
         {
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.25f, 1.6f, 8f);
             AbilityKit.SpawnField(pCtx, radius, 6f + pCtx.Stage, 1.4f); // 兽群列阵
+            Code.Realm.Prototype.SummonEngine.TrySummon(pCtx.Caster, pCtx.Target, pCtx.Entry, pCtx.Stage, pCtx.Center); // 兽随从列阵
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.2f + pCtx.Stage * 0.4f); // 王威震慑
             AbilityKit.SelfStatus(pCtx.Caster, "rage", 4f + pCtx.Stage); // 万兽听令，自身血性大涨
             if (pCtx.Stage >= 3)

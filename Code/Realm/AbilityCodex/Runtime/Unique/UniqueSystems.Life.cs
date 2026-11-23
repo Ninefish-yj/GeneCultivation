@@ -716,6 +716,7 @@ namespace Code.Realm.AbilityCodex
         {
             float radius = Mathf.Clamp(pCtx.Entry.Radius * (1.05f + pCtx.Stage * 0.1f), 1.2f, 7.5f);
             AbilityKit.SpawnField(pCtx, radius, 5f + pCtx.Stage * 0.5f, 1f);
+            Code.Realm.Prototype.SummonEngine.TrySummon(pCtx.Caster, pCtx.Target, pCtx.Entry, pCtx.Stage, pCtx.Center); // 造物仆从活化
             AbilityKit.SelfStatus(pCtx.Caster, "rage", 3f + pCtx.Stage); // 造物受命，施法者随之亢奋
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.08f + pCtx.Stage * 0.03f));
