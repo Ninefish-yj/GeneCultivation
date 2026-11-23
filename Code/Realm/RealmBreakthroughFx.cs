@@ -33,14 +33,14 @@ namespace Code.Realm
 
                 float scale;
                 Color pillar;
-                bool domain = false, shock = false, shake = false;
+                bool domain = false, shock = false, slowMo = false;
 
                 // 五级境界演出（贴合境界名与定义；v0.27.58 整体缩小两倍）
                 if (tier <= 3)      { scale = 0.275f; pillar = new Color(1f, 0.9f, 0.5f); }   // 2-3 入门·E级/D级：小光柱（1阶觉醒走 PlayAwakeningGlimmer）
                 else if (tier <= 6) { scale = 0.5f;   pillar = new Color(0.55f, 0.8f, 1f); domain = true; }  // 4-6 蜕变·基因突变/B级/场域：蓝柱+场域环
                 else if (tier <= 9) { scale = 0.625f; pillar = new Color(1f, 0.95f, 0.7f); shock = true; }   // 7-9 升华·具象/加冕/天灾：金白大柱+冲击波
-                else if (tier <= 12){ scale = 0.75f;  pillar = new Color(0.75f, 0.7f, 1f); shock = true; shake = true; } // 10-12 权能·使徒/登神/不朽：紫金柱+震屏慢动作
-                else                { scale = 0.95f; pillar = new Color(1f, 0.85f, 0.25f); shock = true; shake = true; } // 13 超神降世：白金光柱+天地级
+                else if (tier <= 12){ scale = 0.75f;  pillar = new Color(0.75f, 0.7f, 1f); shock = true; slowMo = true; } // 10-12 权能·使徒/登神/不朽：紫金柱+慢动作
+                else                { scale = 0.95f; pillar = new Color(1f, 0.85f, 0.25f); shock = true; slowMo = true; } // 13 超神降世：白金光柱+慢动作
 
                 // 中央白核光柱（Burst 竖直拉伸，光柱核心）
                 var core = Code.Combat.Fx.CombatFxCore.Spawn(Code.Combat.Fx.CombatFxArt.Burst,
@@ -81,10 +81,11 @@ namespace Code.Realm
                     Code.Combat.Fx.CombatFxDirector.Shockwave(pos, 1.6f * scale);
                 }
 
-                // 震屏+慢动作（10阶+：使徒进化/登神圣化/真神不朽/超神降世 → 天地异象级）
-                if (shake)
+                // 慢动作仪式感（10阶+：使徒进化/登神圣化/真神不朽/超神降世）。
+                // 突破不再请求相机震屏；天地异象级震屏仅留给陨石/撕裂等大场面。
+                if (slowMo)
                 {
-                    Code.Realm.RealmWorldFx.BigSceneFxAt(pos, 1.8f * scale);
+                    Code.Combat.Fx.CombatFxCinema.SlowMo(0.35f, 0.28f);
                 }
 
                 // 13阶超神降世：二次冲击波错开（天地级威压）

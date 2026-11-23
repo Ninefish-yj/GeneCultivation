@@ -34,11 +34,10 @@ namespace Code.Combat.Fx
                 }
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
-                // 13 阶保留"超神"仪式感（压暗 + 轻震），不再叠加天灾/碎片
+                // 13 阶保留"超神"仪式感（压暗），不再叠加天灾/碎片；突破不请求相机震屏
                 if (t >= 13)
                 {
                     try { CombatFxCinema.Dim(0.35f, Color.white, 0.25f); CombatFxCinema.Undim(0.45f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                    try { FxShakeGate.Request(0.18f, 0.05f, 0.3f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 }
             }
             catch (Exception e)
