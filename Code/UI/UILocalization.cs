@@ -67,7 +67,8 @@ namespace Code.UI
             {
                 return Get($"Divine_{tier}_name");
             }
-            return "凡人";
+            // v0.59.28：越界回退不再硬编码中文，改走本地化键（英文界面此前会漏出"凡人"）
+            return Get("graph_mortal");
         }
 
 
