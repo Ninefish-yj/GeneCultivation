@@ -297,7 +297,7 @@ namespace Code.Combat.Fx
                 "DetailedSoulChain|RuneRing", 0, 1, 1, 3, ""),
             new CodexStageFx("sprite_065", 3, "DetailedBloodMoon", "DetailedSoulChain", 1.45f, 1.80f, 0xC95C8Du, true,
                 new float[] { 0.22f, 0.40f, 0.90f, 0.54f, 1.44f, 0.49f, 1.11f, 0.95f, 0.00f, 1.44f, 56.00f, 5.00f, 0.12f, 0.55f, 0.00f },
-                "DetailedSoulChain|RuneRing|Burst", 0, 1, 1, 3, ""),
+                "DetailedSoulChain|RuneRing|Burst", 0, 1, 1, 3, "gc_beast_aura"),
             new CodexStageFx("sprite_066", 1, "DetailedBloodMoon", "DetailedSoulChain", 1.00f, 1.00f, 0xFF3C2Au, false,
                 new float[] { 0.12f, 0.22f, 0.60f, 0.30f, 0.80f, 0.53f, 0.65f, 0.95f, 0.00f, 4.00f, 12.00f, 1.00f, 0.19f, 0.53f, 0.08f },
                 "DetailedSoulChain", 0, 0, 1, 3, ""),

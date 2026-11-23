@@ -17239,7 +17239,7 @@
     "capped": true,
     "art": "DetailedBloodMoon",
     "sub_art": "DetailedSoulChain",
-    "framebook": "",
+    "framebook": "gc_beast_aura",
     "rgb": "0xC95C8D",
     "scale": 1.45,
     "t_mult": 1.8,
