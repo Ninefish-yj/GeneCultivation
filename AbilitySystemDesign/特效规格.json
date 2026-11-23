@@ -34144,7 +34144,7 @@
     "capped": true,
     "art": "DetailedStarChart",
     "sub_art": "DetailedTimeHourglass",
-    "framebook": "",
+    "framebook": "gc_omniscient_eye",
     "rgb": "0x9BB5EB",
     "scale": 1.45,
     "t_mult": 1.8,
