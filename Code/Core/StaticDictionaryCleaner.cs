@@ -152,6 +152,9 @@ namespace Code.Core
             // DomainAuraFx._tracked
             PruneLongDict(Code.Combat.Fx.DomainAuraFx._tracked, aliveIds);
 
+            // DomainFieldFx._tracked
+            PruneLongDict(Code.Combat.Fx.DomainFieldFx._tracked, aliveIds);
+
             // CombatStatusFx._attachCd
             PruneActorNestedDict(Code.Combat.Fx.CombatStatusFx._attachCd, aliveIds);
 
@@ -246,6 +249,8 @@ namespace Code.Core
                     Code.Combat.Fx.ElementTraceFx._elemCache.Remove(deadActor);
                 if (Code.Combat.Fx.DomainAuraFx._tracked != null)
                     Code.Combat.Fx.DomainAuraFx._tracked.Remove(id);
+                if (Code.Combat.Fx.DomainFieldFx._tracked != null)
+                    Code.Combat.Fx.DomainFieldFx._tracked.Remove(id);
                 if (Code.Combat.Fx.CombatStatusFx._attachCd != null)
                     Code.Combat.Fx.CombatStatusFx._attachCd.Remove(deadActor);
                 if (Code.Combat.Fx.CombatNarrative._cd != null)

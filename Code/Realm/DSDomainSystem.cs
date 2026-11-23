@@ -21,6 +21,8 @@ namespace Code.Realm
 
         internal static readonly Dictionary<Actor, float> s_active = new Dictionary<Actor, float>();
         private static readonly List<Actor> s_activeBuf = new List<Actor>();
+        /// <summary>按 Pulse 节拍刷新的压制结果缓存；视觉层只读缓存，不做近邻扫描。</summary>
+        internal static readonly Dictionary<Actor, bool> s_suppressed = new Dictionary<Actor, bool>();
         private static float s_nextPulse;
 
         /// <summary>脉冲间隔：高倍速下进一步降频，避免疯狂扫描卡死。v0.45.2。</summary>
@@ -72,6 +74,7 @@ namespace Code.Realm
         {
             s_active.Clear();
             s_activeBuf.Clear();
+            s_suppressed.Clear();
             s_nextPulse = 0f;
         }
 
@@ -83,8 +86,25 @@ namespace Code.Realm
                 if (kv.Key == null || !kv.Key.isAlive() || now - kv.Value > ACTIVE_TIMEOUT)
                     s_activeBuf.Add(kv.Key);
             }
-            for (int i = 0; i < s_activeBuf.Count; i++) s_active.Remove(s_activeBuf[i]);
+            for (int i = 0; i < s_activeBuf.Count; i++)
+            {
+                s_active.Remove(s_activeBuf[i]);
+                s_suppressed.Remove(s_activeBuf[i]);
+            }
             s_activeBuf.Clear();
+        }
+
+        /// <summary>把当前活跃单位填入缓冲（视觉服务遍历用，避免视觉层再扫全图）。</summary>
+        internal static void CopyActive(List<Actor> pBuf)
+        {
+            pBuf.Clear();
+            foreach (var kv in s_active) pBuf.Add(kv.Key);
+        }
+
+        /// <summary>读取 Pulse 节拍刷新的压制缓存；无记录视为未压制。视觉层禁止自行调 <see cref="IsSuppressed"/>。</summary>
+        internal static bool IsSuppressedCached(Actor pActor)
+        {
+            return pActor != null && s_suppressed.TryGetValue(pActor, out bool v) && v;
         }
 
         /// <summary>
@@ -159,14 +179,9 @@ namespace Code.Realm
             int tier = CultivationData.GetRealmTier(caster);
             if (tier < 6) return; // 6阶以下没有领域
             
-            if (IsSuppressed(caster))
-            {
-                s_pulseDamageMul = 0.5f; // 被压制时伤害减半
-            }
-            else
-            {
-                s_pulseDamageMul = 1f;
-            }
+            bool suppressed = IsSuppressed(caster);
+            s_pulseDamageMul = suppressed ? 0.5f : 1f; // 被压制时伤害减半
+            s_suppressed[caster] = suppressed;          // 视觉层只读此缓存，不重复近邻扫描
 
             s_pulseElement = Code.Combat.Fx.ElementTraceFx.PrimaryElement(caster);
             s_pulseDamageDone = 0f;

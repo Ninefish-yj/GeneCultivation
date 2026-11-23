@@ -92,6 +92,8 @@ namespace Code.Combat.Fx
             ScreenFxLayer.Tick();   // v0.57.0 屏幕层：白闪/集中线按真实时间衰减
             long tAura = Code.Core.PerfMeter.Begin();
             try { DomainAuraFx.Tick(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxDomainAura, tAura); }      // v0.39.38 高阶单位脚下持续场域纹路
+            long tField = Code.Core.PerfMeter.Begin();
+            try { DomainFieldFx.Tick(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxDomainAura, tField); }       // 六阶逻辑领域常驻视觉（边界环/核心/脉冲/微粒）
             long tDom = Code.Core.PerfMeter.Begin();
             try { Code.Realm.DSDomainSystem.TickAuras(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxDomainPulse, tDom); }   // v0.39.42：领域脉冲每秒一次（原接在年度结算里）
             Code.Integration.WorldfallBridge.DeferredTick();   // v0.40.1：Worldfall 兼容检测延后到进场后
@@ -157,6 +159,7 @@ namespace Code.Combat.Fx
             CombatFxCore.Clear();
             CombatFxHitStop.Clear();
             DomainAuraFx.Clear();     // v0.39.38 换档/世界销毁：清空场域跟踪名单
+            DomainFieldFx.Clear();    // 六阶领域视觉跟踪名单一并清空
             ParticleFieldDirector.Clear();   // 持续粒子场注册表
             UltimateDirector.Clear();         // 大招时间轴注册表
             AmbientDirector.Clear();          // 环境氛围状态
