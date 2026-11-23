@@ -50,5 +50,5 @@ push.log
 /Locales/*.py
 /Locales/untranslated.csv
 /Locales/_translation_gaps.txt
-/tools/__pycache__/
+__pycache__/
 /tools/dev_panel*.log
