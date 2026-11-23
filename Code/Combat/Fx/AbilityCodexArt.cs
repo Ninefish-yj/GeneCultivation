@@ -62,6 +62,9 @@ namespace Code.Combat.Fx
                 case "DetailedIceBladeArray": return CombatFxArt.DetailedIceBladeArray;
                 case "DetailedMagnetField": return CombatFxArt.DetailedMagnetField;
                 case "DetailedTectonicRift": return CombatFxArt.DetailedTectonicRift;
+                case "DetailedSeaUpsideDown": return CombatFxArt.DetailedSeaUpsideDown;
+                case "DetailedThunderPrison": return CombatFxArt.DetailedThunderPrison;
+                case "DetailedSilentBurst": return CombatFxArt.DetailedSilentBurst;
                 // v0.51 原子库
                 case "AtomRing": return CombatFxArt.AtomRing;
                 case "AtomArc": return CombatFxArt.AtomArc;

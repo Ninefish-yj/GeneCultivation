@@ -401,6 +401,95 @@ namespace Code.Combat.Fx
             });
         }
 
+        /// <summary>沧海倒悬：顶部宽幕下垂收尖（水龙卷上下镜像）+ 顶幕环 + 下垂水珠。</summary>
+        private static Sprite MakeDetailedSeaUpsideDown(int w, int h)
+        {
+            return MakeDetailed(w, h, (x, y) =>
+            {
+                float u = (x + 0.5f) / w, v = (y + 0.5f) / h;
+                float cx = 0.50f + 0.030f * Mathf.Sin((1f - v) * 7.5f + 0.6f);
+                float hw = 0.050f + 0.33f * Mathf.Pow(Mathf.Clamp01(1f - v), 1.45f);
+                float nd = (u - cx) / hw;
+                float a = 0f;
+                if (Mathf.Abs(nd) < 1.05f)
+                {
+                    float fill = Mathf.Clamp01((1f - Mathf.Abs(nd)) / 0.18f);
+                    float twist = 0.55f + 0.45f * Mathf.Cos(nd * 4.2f + (1f - v) * 11f);
+                    float streak = 0.78f + 0.22f * Mathf.Sin(u * 60f + (1f - v) * 4f);
+                    a = fill * twist * streak * (0.55f + 0.35f * v);
+                    a = Mathf.Max(a, DBand(Mathf.Abs(nd), 0.84f, 0.09f) * fill * 0.9f);
+                }
+                // 顶部倒悬水幕环
+                float bx = (u - 0.5f) / 0.46f;
+                float by = (v - 0.95f) / 0.085f;
+                float br = Mathf.Sqrt(bx * bx + by * by);
+                a = Mathf.Max(a, Mathf.Clamp01(1f - Mathf.Abs(br - 0.85f) / 0.18f) * 0.70f);
+                // 下垂水珠
+                float hsh = Fbm(u * 18f + 2f, v * 18f - 3f, 2);
+                if (hsh > 0.72f && v > 0.08f) a = Mathf.Max(a, (hsh - 0.72f) * 2.4f);
+                return Mathf.Clamp01(a);
+            });
+        }
+
+        /// <summary>雷狱囚笼：内外双环笼框 + 十二向锁链辐条 + 框沿节点 + 笼内悬停电屑。</summary>
+        private static Sprite MakeDetailedThunderPrison(int w, int h)
+        {
+            return MakeDetailed(w, h, (x, y) =>
+            {
+                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
+                float a = 0f;
+                // 笼框双环
+                a = Mathf.Max(a, DBand(r, 0.30f, 0.020f) * 0.92f);
+                a = Mathf.Max(a, DBand(r, 0.86f, 0.026f) * 0.95f);
+                // 十二向锁链辐条（断续电芒）
+                const int m = 12;
+                float step = Mathf.PI * 2f / m;
+                for (int i = 0; i < m; i++)
+                {
+                    float rel = AngDelta(ang, i * step);
+                    if (Mathf.Abs(rel) > 0.014f) continue;
+                    if (r < 0.30f || r > 0.86f) continue;
+                    float chain = Fbm(dx * 13f + i * 2.1f, dy * 13f - i * 1.7f, 3);
+                    if (chain < 0.38f) continue;
+                    float strip = Mathf.Clamp01(1f - Mathf.Abs(rel) / 0.014f);
+                    a = Mathf.Max(a, strip * 0.80f);
+                }
+                // 笼框节点
+                for (int i = 0; i < m; i++)
+                {
+                    float eAng = i * step;
+                    float ex = Mathf.Cos(eAng) * 0.86f;
+                    float ey = Mathf.Sin(eAng) * 0.86f;
+                    float dd = Mathf.Sqrt((dx - ex) * (dx - ex) + (dy - ey) * (dy - ey));
+                    a = Mathf.Max(a, Mathf.Clamp01(1f - dd / 0.030f) * 0.95f);
+                }
+                // 笼内悬停电屑
+                float spark = Fbm(dx * 20f + 9.4f, dy * 20f + 3.6f, 2);
+                if (r < 0.30f && spark > 0.74f) a = Mathf.Max(a, (spark - 0.74f) * 2.0f);
+                return Mathf.Clamp01(a);
+            });
+        }
+
+        /// <summary>静默域：单道完整细外环 + 极弱内晕，中心空寂无核无芒，仅零星悬停微粒。</summary>
+        private static Sprite MakeDetailedSilentBurst(int w, int h)
+        {
+            return MakeDetailed(w, h, (x, y) =>
+            {
+                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
+                if (r > 1f) return 0f;
+                float a = 0f;
+                // 单道极细完整外环 + 一圈淡晕
+                a = Mathf.Max(a, DBand(r, 0.90f, 0.014f) * 0.90f);
+                a = Mathf.Max(a, DBand(r, 0.90f, 0.050f) * 0.16f);
+                // 内圈极弱晕（空寂，无内核无芒）
+                a = Mathf.Max(a, Mathf.Clamp01(1f - r / 0.70f) * 0.10f);
+                // 零星悬停微粒
+                float mote = Fbm(dx * 17f + 4.9f, dy * 17f + 7.2f, 2);
+                if (mote > 0.78f && r < 0.85f) a = Mathf.Max(a, (mote - 0.78f) * 1.6f);
+                return Mathf.Clamp01(a);
+            });
+        }
+
         /// <summary>世界树：主干 + 两级递归分枝 + 根系 + 树冠光斑 + 枝端灵光。</summary>
         private static Sprite MakeDetailedWorldTree(int w, int h)
         {

@@ -65,6 +65,12 @@ namespace Code.Combat.Fx
         internal static Sprite DetailedMagnetField { get { EnsureInit(); return _detailedMagnetField; } }     // 磁极镇域
         private static Sprite _detailedTectonicRift;
         internal static Sprite DetailedTectonicRift { get { EnsureInit(); return _detailedTectonicRift; } }   // 大地裂变
+        private static Sprite _detailedSeaUpsideDown;
+        internal static Sprite DetailedSeaUpsideDown { get { EnsureInit(); return _detailedSeaUpsideDown; } } // 沧海倒悬
+        private static Sprite _detailedThunderPrison;
+        internal static Sprite DetailedThunderPrison { get { EnsureInit(); return _detailedThunderPrison; } } // 雷狱囚笼
+        private static Sprite _detailedSilentBurst;
+        internal static Sprite DetailedSilentBurst { get { EnsureInit(); return _detailedSilentBurst; } }     // 静默域
         private static Sprite _detailedWorldTree;
         internal static Sprite DetailedWorldTree { get { EnsureInit(); return _detailedWorldTree; } }       // 世界树
         private static Sprite _detailedHolyWheel;
@@ -272,6 +278,9 @@ namespace Code.Combat.Fx
                 _detailedIceBladeArray = MakeDetailedIceBladeArray(160, 160);
                 _detailedMagnetField = MakeDetailedMagnetField(160, 160);
                 _detailedTectonicRift = MakeDetailedTectonicRift(160, 160);
+                _detailedSeaUpsideDown = MakeDetailedSeaUpsideDown(160, 160);
+                _detailedThunderPrison = MakeDetailedThunderPrison(160, 160);
+                _detailedSilentBurst = MakeDetailedSilentBurst(160, 160);
                 // v0.51 原子库（96px 足够；作为主图元之外的第二层）
                 _atomRing = MakeAtomRing(96, 96);
                 _atomArc = MakeAtomArc(96, 96);

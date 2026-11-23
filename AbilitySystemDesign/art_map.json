@@ -8,7 +8,7 @@
   "026": { "1": { "art": "AtomSpark" }, "2": { "art": "DetailedFireVortex" }, "3": { "art": "AtomSoulFlame" } },
   "028": { "1": { "art": "AtomSmoke" }, "2": { "art": "DetailedWindCyclone" }, "3": { "art": "DetailedWindCyclone" } },
   "030": { "2": { "art": "AtomPillar" }, "3": { "art": "DetailedFireVortex" } },
-  "002": { "2": { "art": "AtomWave" }, "3": { "art": "DetailedWaterSpout" } },
+  "002": { "2": { "art": "AtomWave" }, "3": { "art": "DetailedSeaUpsideDown" } },
   "005": { "2": { "art": "DetailedGlassShatter" }, "3": { "art": "DetailedGlassShatter" } },
   "025": { "2": { "art": "DetailedPoisonBloom" }, "3": { "art": "DetailedPoisonBloom" } },
   "014": { "2": { "art": "AtomShard" }, "3": { "art": "DetailedIceBladeArray" } },
@@ -24,9 +24,9 @@
   "016": { "2": { "art": "AtomShard" }, "3": { "art": "AtomShard" } },
   "033": { "2": { "art": "DetailedRockSpikes" }, "3": { "art": "DetailedVoidDistortion" } },
   "003": { "2": { "art": "AtomChain" }, "3": { "art": "DetailedStormCloud" } },
-  "027": { "2": { "art": "DetailedSoulChain" }, "3": { "art": "DetailedStormCloud" } },
+  "027": { "2": { "art": "DetailedSoulChain" }, "3": { "art": "DetailedThunderPrison" } },
   "032": { "2": { "art": "AtomBeam" }, "3": { "art": "DetailedStormCloud" } },
   "015": { "2": { "art": "AtomSporeCloud" }, "3": { "art": "DetailedPoisonBloom" } },
   "019": { "2": { "art": "AtomPortal" }, "3": { "art": "AtomPortal" } },
-  "020": { "2": { "art": "DetailedGlassShatter" }, "3": { "art": "DetailedCompositeShockRings" } }
+  "020": { "2": { "art": "DetailedGlassShatter" }, "3": { "art": "DetailedSilentBurst" } }
 }
