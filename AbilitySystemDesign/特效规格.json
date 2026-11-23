@@ -17506,7 +17506,7 @@
     "capped": true,
     "art": "DetailedBloodMoon",
     "sub_art": "DetailedSoulChain",
-    "framebook": "",
+    "framebook": "gc_beast_lord",
     "rgb": "0xFF5949",
     "scale": 1.45,
     "t_mult": 1.8,
