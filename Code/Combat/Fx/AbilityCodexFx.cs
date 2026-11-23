@@ -56,7 +56,12 @@ namespace Code.Combat.Fx
                 float spin = fx.Spin;
                 int count = Mathf.Clamp(fx.Count, 1, 6);
 
-                switch (pEntry.Pattern)
+                // 段级外部手绘帧书：命中则以帧书为主演出，跳过程序化主图元层；
+                // 素材缺失/帧不足时 Play 返回 null，回退下方程序化图元流程。
+                bool bookPlayed = TryPlayStageBook(fx, pEntry, pCaster, pTarget, pPos,
+                    tint, s1, scale, out Actor bookFollow);
+
+                if (!bookPlayed) switch (pEntry.Pattern)
                 {
                     case AbilityFxPattern.Projectile:
                         SpawnProjectile(pCaster, pPos, art, frames, flipFps, flipLoop, tint, s0, s1, life, lead, alpha0, alpha1, spin, fx, time);
@@ -100,6 +105,45 @@ namespace Code.Combat.Fx
             {
                 Code.Core.DSDebug.Verbose("[AbilityCodexFx] " + e.Message);
             }
+        }
+
+        /// <summary>
+        /// 段级外部手绘帧书派发。命中素材返回 true（主演出由帧书承担）；
+        /// 帧书缺失/帧不足返回 false，调用方回退程序化图元。跟随型（Attach/Buff）走常驻循环，
+        /// 其余单次爆发/场域走单次帧书。
+        /// </summary>
+        private static bool TryPlayStageBook(CodexStageFx pFx, AbilityCodexEntry pEntry, Actor pCaster, Actor pTarget,
+            Vector2 pPos, Color pTint, float pS1, float pScale, out Actor pFollow)
+        {
+            pFollow = null;
+            if (string.IsNullOrEmpty(pFx.FrameBook)) return false;
+
+            FxLayer layer = FxLayer.Top;
+            switch (pEntry.Pattern)
+            {
+                case AbilityFxPattern.Field:
+                case AbilityFxPattern.Summon:
+                case AbilityFxPattern.Wave:
+                    layer = FxLayer.Ground;
+                    break;
+                case AbilityFxPattern.Attach:
+                    pFollow = pTarget != null ? pTarget : pCaster;
+                    layer = FxLayer.Over;
+                    break;
+                case AbilityFxPattern.Buff:
+                    pFollow = pCaster;
+                    layer = FxLayer.Over;
+                    break;
+                default:
+                    layer = FxLayer.Top;
+                    break;
+            }
+
+            float tiles = Mathf.Max(0.8f, pS1 * pScale * 1.6f);
+            CombatFxParticle book = pFollow != null
+                ? ExternalFxPlayer.PlayLooped(pFx.FrameBook, pPos, tiles, pFollow, layer, 30)
+                : ExternalFxPlayer.Play(pFx.FrameBook, pPos, tiles, layer, null, pTint, 30);
+            return book != null;
         }
 
         /// <summary>

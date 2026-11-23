@@ -12,6 +12,26 @@ import glob, os, json, csv, collections
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 F = "num name nameEn mech scene cost counter note effect pattern costKind costVal art subArt rgb power radius duration status statusDur tier".split()
+
+# ===== 段级外部手绘帧书指派（独立于 data txt，重跑管线不覆盖）=====
+# 结构: { 编号: { 段号(1/2/3): 帧书id } }；仅高阶/终极三段挂手绘帧书。
+FRAMEBOOK_MAP = {}
+try:
+    _mb = os.path.join(BASE, 'framebook_map.json')
+    if os.path.isfile(_mb):
+        FRAMEBOOK_MAP = json.load(open(_mb, encoding='utf-8'))
+except Exception:
+    FRAMEBOOK_MAP = {}
+
+# ===== 段级主/副图元指派（独立于 data txt，重跑管线不覆盖）=====
+# 结构: { 编号: { 段号(1/2/3): { "art": 键, "sub": 键(可空) } } }；仅覆盖本表列出的段。
+ART_MAP = {}
+try:
+    _ma = os.path.join(BASE, 'art_map.json')
+    if os.path.isfile(_ma):
+        ART_MAP = json.load(open(_ma, encoding='utf-8'))
+except Exception:
+    ART_MAP = {}
 SERIES_ZH = ['元素','兽化','肉身','感知','心智','空间','时间','生命','死亡','命运','机械','概念']
 TIER_NAME = {1:'F级',2:'E级',3:'D级',4:'C级',5:'B级',6:'A级',7:'S级',8:'SS级',9:'SSS级'}
 
@@ -20,7 +40,14 @@ LEGAL_ART = set('''DetailedFireVortex DetailedIceLotus DetailedStormCloud Detail
 DetailedWindCyclone DetailedRockSpikes DetailedMetalLotus DetailedWorldTree DetailedHolyWheel
 DetailedAbyssRift DetailedVoidDistortion DetailedSoulLantern DetailedBloodMoon DetailedTimeHourglass
 DetailedStarChart DetailedSoulChain DetailedCompositeShockRings DetailedPoisonBloom
-DetailedHealingBloom DetailedRuneMandal DetailedSealArray DetailedGlassShatter DetailedDebrisCone'''.split())
+DetailedHealingBloom DetailedRuneMandal DetailedSealArray DetailedGlassShatter DetailedDebrisCone
+DetailedIceBladeArray DetailedMagnetField DetailedTectonicRift
+HandCrack HandRuneGlow HandAsh HandEmber HandScorch HandWaterStain HandVoidWarp HandSparkAir
+HandMist HandEmbersFloat HandSoulWisp HandCultivatorMark
+AtomRing AtomArc AtomShard AtomChain AtomBeam AtomPillar AtomOrb AtomRune AtomSmoke AtomSpark
+AtomCrack AtomWave AtomClockHand AtomSandFlow AtomTimeRipple AtomPortal AtomFoldSeam AtomGravityLens
+AtomFateThread AtomConstellation AtomDiceMark AtomBoneSpike AtomUnderworldMist AtomSoulFlame
+AtomVineWhip AtomSporeCloud AtomHeartbeatRing'''.split())
 AUX_LEGAL = set('''Rings[0] Rings[1] Rings[2] Shocks[0] Shocks[1] Shocks[2] Burst White Zap Blade
 Slash Debris Sparks Dust Glint ToonBolt HitStars[0] HitStars[1] HitStars[2]
 DivineCircle RuneRing DivineVision'''.split())
@@ -205,6 +232,10 @@ def build_stage(r, stage_idx, series, name, d2, d3):
     # 不因"升阶"换成不相干的冲击波/神形。升级感来自叠加层 + 规模 + 配色 + 时长递进。
     art=r['art']
     sub=r['subArt'] if (r['subArt'] in LEGAL_ART) else None
+    # 段级图元指派覆盖（art_map.json）；未列出的段沿用 data txt 本图元。
+    _seg = ART_MAP.get(r['num'], {}).get(str(stage_idx + 1), {})
+    if _seg.get('art'): art = _seg['art']
+    if 'sub' in _seg: sub = _seg['sub'] if _seg['sub'] in LEGAL_ART else None
     scale=[1.0,1.35,1.70][stage_idx] if not capped else [1.0,1.25,1.45][stage_idx]
 
     # 辅助图元：一段按 Pattern 模板；二/三段叠加同系升级图元 + 法阵（语义增强层）
@@ -280,9 +311,11 @@ def build_stage(r, stage_idx, series, name, d2, d3):
     else: stage_rgb=goldedge(brighten(rgb,1.15)) if not capped else brighten(rgb,1.15)
     grad={'rgb':rgb2hex(stage_rgb),'core':rgb2hex(brighten(stage_rgb,1.32)),
           'edge':rgb2hex(tuple(min(255,v+36) if i==2 else v*0.94 for i,v in enumerate(stage_rgb)))}
+    fb = FRAMEBOOK_MAP.get(r['num'], {}).get(str(stage_idx + 1), '') or ''
     evolve={'stage':['一段','二段','三段'][stage_idx],'name':name,
             'tier':TIER_NAME[base_tier],'capped':capped,
-            'art':art,'rgb':grad['rgb'],'scale':scale,'t_mult':tmul,
+            'art':art,'sub_art':sub,'framebook': fb if stage_idx >= 1 else '',
+            'rgb':grad['rgb'],'scale':scale,'t_mult':tmul,
             'upgrade_add':upgrade_add,
             'desc':[r['mech'],d2.get(r['num'],''),d3.get(r['num'],'')][stage_idx]}
 
@@ -317,7 +350,7 @@ def build_stage(r, stage_idx, series, name, d2, d3):
 
     return {'num':r['num'],'stage':stage_idx+1,'name':name,'series':series,
             'pattern':patt,'tier':TIER_NAME[base_tier],'capped':capped,
-            'timeline':timeline,'cast':{'art':art,'sub_art':sub,'aux':aux,
+            'timeline':timeline,'cast':{'art':art,'sub_art':sub,'framebook': fb if stage_idx == 0 else '','aux':aux,
                                         'layers':rec['layers'],'order':rec['order']},
             'particle':particle,'camera':camera,'evolve':evolve,'grad':grad,'env':env,'anchor':anchor,
             'ai_prompt':ai_prompt}

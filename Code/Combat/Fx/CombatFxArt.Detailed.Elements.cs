@@ -295,6 +295,112 @@ namespace Code.Combat.Fx
             });
         }
 
+        /// <summary>玄冰万刃剑阵：十二柄长短交替的放射冰刃（硬分面 + 棱线高光 + 尖部收锋）+ 中心棱核。</summary>
+        private static Sprite MakeDetailedIceBladeArray(int w, int h)
+        {
+            return MakeDetailed(w, h, (x, y) =>
+            {
+                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
+                float a = 0f;
+                const int n = 12;
+                float step = Mathf.PI * 2f / n;
+                for (int i = 0; i < n; i++)
+                {
+                    float baseAng = i * step;
+                    bool longBlade = i % 2 == 0;
+                    float r1 = longBlade ? 0.92f : 0.60f;
+                    const float r0 = 0.13f;
+                    if (r < r0 || r > r1) continue;
+                    float rel = AngDelta(ang, baseAng);
+                    float t = (r - r0) / Mathf.Max(1e-4f, r1 - r0);
+                    float hw = 0.085f * (1f - t) + 0.004f;
+                    float pc = Mathf.Abs(rel);
+                    if (pc > hw) continue;
+                    float body = Mathf.Clamp01(1f - pc / hw);
+                    float facet = rel < 0f ? 1.0f : 0.62f;
+                    float edge = DBand(pc, hw * 0.92f, 0.010f);
+                    float spine = DBand(rel, 0f, 0.008f) * 0.40f;
+                    // 刃尖收锋
+                    float tip = Mathf.Clamp01((1f - t) / 0.18f);
+                    a = Mathf.Max(a, (body * facet * 0.80f + edge * 0.85f + spine) * tip);
+                }
+                // 中心棱核
+                a = Mathf.Max(a, Mathf.Clamp01(1f - r / 0.13f) * 0.95f);
+                return Mathf.Clamp01(a);
+            });
+        }
+
+        /// <summary>磁极镇域：中心磁极核 + 双护环 + 十八向铁屑辐条汇聚 + 外围散落碎屑。</summary>
+        private static Sprite MakeDetailedMagnetField(int w, int h)
+        {
+            return MakeDetailed(w, h, (x, y) =>
+            {
+                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
+                float a = 0f;
+                // 双护环
+                a = Mathf.Max(a, DBand(r, 0.20f, 0.020f) * 0.90f);
+                a = Mathf.Max(a, DBand(r, 0.30f, 0.016f) * 0.70f);
+                // 十八向铁屑辐条（断续汇聚，外侧渐弱）
+                const int m = 18;
+                float step = Mathf.PI * 2f / m;
+                for (int i = 0; i < m; i++)
+                {
+                    float baseAng = i * step;
+                    float rel = AngDelta(ang, baseAng);
+                    if (Mathf.Abs(rel) > 0.016f) continue;
+                    if (r < 0.24f || r > 0.82f) continue;
+                    float t = (r - 0.24f) / 0.58f;
+                    float iron = Fbm(dx * 14f + i * 1.9f, dy * 14f - i * 1.3f, 3);
+                    if (iron < 0.42f) continue;                       // 断续铁屑
+                    float strip = Mathf.Clamp01(1f - Mathf.Abs(rel) / 0.016f);
+                    a = Mathf.Max(a, strip * (1f - t * 0.55f) * 0.80f);
+                }
+                // 外围散落碎屑
+                float rub = Fbm(dx * 22f + 4.1f, dy * 22f + 8.3f, 2);
+                if (r > 0.55f && rub > 0.70f)
+                    a = Mathf.Max(a, (rub - 0.70f) * 2.0f * (1f - r));
+                // 中心磁极核
+                a = Mathf.Max(a, Mathf.Clamp01(1f - r / 0.10f) * 0.95f);
+                return Mathf.Clamp01(a);
+            });
+        }
+
+        /// <summary>大地裂变：主裂横贯穿 + 两条放射分叉 + 缝缘高光 + 两侧隆起岩块与碎石。</summary>
+        private static Sprite MakeDetailedTectonicRift(int w, int h)
+        {
+            return MakeDetailed(w, h, (x, y) =>
+            {
+                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
+                float a = 0f;
+                // 三条裂缝：主轴（横向 0/π）+ 上下分叉
+                float[] cracks = { 0f, Mathf.PI, 0.55f, -0.55f, Mathf.PI - 0.55f, Mathf.PI + 0.55f };
+                for (int i = 0; i < cracks.Length; i++)
+                {
+                    float rel = Mathf.Abs(AngDelta(ang, cracks[i]));
+                    if (rel > 0.10f) continue;
+                    if (r < 0.10f || r > 0.95f) continue;
+                    // 裂缝宽度随径向噪声蜿蜒
+                    float wig = Fbm(dx * 9f + i * 2.2f, dy * 9f - i * 1.1f, 3);
+                    float half = 0.030f + 0.028f * wig;
+                    if (rel > half) continue;
+                    float seam = Mathf.Clamp01(1f - rel / half);
+                    float edge = DBand(rel, half * 0.86f, 0.012f);
+                    a = Mathf.Max(a, seam * 0.34f + edge * 0.85f);
+                }
+                // 两侧隆起岩块（噪声团）
+                float mound = Fbm(dx * 7f + 1.7f, dy * 7f + 5.3f, 4);
+                if (r > 0.50f)
+                {
+                    float rise = Mathf.Clamp01((mound - 0.40f) / 0.60f) * Mathf.SmoothStep(0.50f, 0.95f, r);
+                    a = Mathf.Max(a, rise * 0.55f);
+                }
+                // 碎石
+                float rub = Fbm(dx * 24f + 6.2f, dy * 24f + 2.9f, 2);
+                if (rub > 0.74f) a = Mathf.Max(a, (rub - 0.74f) * 2.2f);
+                return Mathf.Clamp01(a);
+            });
+        }
+
         /// <summary>世界树：主干 + 两级递归分枝 + 根系 + 树冠光斑 + 枝端灵光。</summary>
         private static Sprite MakeDetailedWorldTree(int w, int h)
         {

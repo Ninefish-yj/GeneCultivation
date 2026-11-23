@@ -60,15 +60,17 @@ def row(s):
         rgb = int(s['grad']['rgb'], 16)
         capped = False
         extras = '|'.join(s['cast'].get('aux') or [])
+        fb = s['cast'].get('framebook') or ''
     else:
         ev = s['evolve']
         art = ev['art']
-        sub = s['cast']['sub_art'] or ''
+        sub = (ev.get('sub_art') or '') or s['cast']['sub_art'] or ''
         scale = ev['scale']
         t_mult = ev['t_mult']
         rgb = int(ev['rgb'], 16)
         capped = bool(ev['capped'])
         extras = '|'.join(ev.get('upgrade_add') or [])
+        fb = ev.get('framebook') or ''
 
     tl = s['timeline']
     pa = s['particle']
@@ -80,11 +82,11 @@ def row(s):
     flt = ', '.join('%.2ff' % v for v in f)
     return ('            new CodexStageFx("sprite_%s", %d, "%s", "%s", %.2ff, %.2ff, 0x%06Xu, %s,\n'
             '                new float[] { %s },\n'
-            '                "%s", %d, %d, %d, %d),'
+            '                "%s", %d, %d, %d, %d, "%s"),'
             % (s['num'], st, art, sub, scale, t_mult, rgb, 'true' if capped else 'false',
                flt, extras, SHAKE.get(s['camera']['shake'], 0),
                TERRAIN.get(s['env']['terrain'], 0), RESIDUE.get(s['env']['residue'], 0),
-               AMBIENT.get(s['env']['ambient'], 0)))
+               AMBIENT.get(s['env']['ambient'], 0), fb))
 
 
 def main():

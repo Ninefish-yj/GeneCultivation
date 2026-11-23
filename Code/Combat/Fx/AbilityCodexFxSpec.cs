@@ -15,6 +15,8 @@ namespace Code.Combat.Fx
         internal readonly int Stage;
         internal readonly string Art;
         internal readonly string SubArt;
+        /// <summary>段级外部帧书 id（GameResources/effects/&lt;id&gt;）；空串表示无外部帧书，走程序化/静态图元。</summary>
+        internal readonly string FrameBook;
         internal readonly float Scale;
         internal readonly float TimeMult;
         internal readonly uint Rgb;
@@ -35,12 +37,13 @@ namespace Code.Combat.Fx
 
         internal CodexStageFx(string pEntryId, int pStage, string pArt, string pSubArt,
             float pScale, float pTimeMult, uint pRgb, bool pCapped, float[] p, string pExtras,
-            int pShake, int pTerrain, int pResidue, int pAmbient)
+            int pShake, int pTerrain, int pResidue, int pAmbient, string pFrameBook = null)
         {
             EntryId = pEntryId;
             Stage = pStage;
             Art = pArt;
             SubArt = pSubArt;
+            FrameBook = pFrameBook ?? "";
             Scale = pScale;
             TimeMult = pTimeMult;
             Rgb = pRgb;
