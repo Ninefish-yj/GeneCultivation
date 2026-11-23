@@ -73931,7 +73931,7 @@
     "capped": true,
     "art": "DetailedBloodMoon",
     "sub_art": "DetailedSoulChain",
-    "framebook": "",
+    "framebook": "gc_dead_legion",
     "rgb": "0xDD5C55",
     "scale": 1.45,
     "t_mult": 1.8,
