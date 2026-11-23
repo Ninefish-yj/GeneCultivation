@@ -288,7 +288,7 @@ namespace Code.Combat.Fx
                 "DetailedSealArray|RuneRing", 0, 2, 1, 1, ""),
             new CodexStageFx("sprite_163", 3, "DetailedVoidDistortion", "DetailedBloodMoon", 1.45f, 1.80f, 0xA992DDu, true,
                 new float[] { 0.22f, 0.40f, 1.08f, 0.63f, 1.44f, 0.73f, 0.89f, 0.95f, 0.00f, 5.40f, 16.80f, 1.00f, 0.26f, 0.73f, 0.10f },
-                "DetailedSealArray|RuneRing|Burst", 0, 2, 1, 1, ""),
+                "DetailedSealArray|RuneRing|Burst", 0, 2, 1, 1, "gc_split_self"),
             new CodexStageFx("sprite_164", 1, "DetailedVoidDistortion", "DetailedTimeHourglass", 1.00f, 1.00f, 0x9A7FD8u, false,
                 new float[] { 0.12f, 0.22f, 0.60f, 0.30f, 0.80f, 0.53f, 0.65f, 0.95f, 0.00f, 3.00f, 12.00f, 1.00f, 0.19f, 0.53f, 0.00f },
                 "DetailedTimeHourglass", 1, 0, 3, 1, ""),

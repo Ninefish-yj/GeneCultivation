@@ -42187,7 +42187,7 @@
     "capped": true,
     "art": "DetailedVoidDistortion",
     "sub_art": "DetailedBloodMoon",
-    "framebook": "",
+    "framebook": "gc_split_self",
     "rgb": "0xA992DD",
     "scale": 1.45,
     "t_mult": 1.8,
