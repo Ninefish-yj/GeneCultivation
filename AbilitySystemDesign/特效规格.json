@@ -58627,7 +58627,7 @@
     "capped": false,
     "art": "DetailedTimeHourglass",
     "sub_art": "DetailedStarChart",
-    "framebook": "",
+    "framebook": "gc_time_reverse",
     "rgb": "0xD9C685",
     "scale": 1.7,
     "t_mult": 1.8,

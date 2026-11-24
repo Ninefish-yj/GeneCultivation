@@ -261,7 +261,7 @@ namespace Code.Combat.Fx
                 "DetailedStarChart|RuneRing", 1, 0, 2, 3, ""),
             new CodexStageFx("sprite_226", 3, "DetailedTimeHourglass", "DetailedStarChart", 1.70f, 1.80f, 0xD9C685u, false,
                 new float[] { 0.18f, 0.32f, 1.08f, 0.54f, 1.44f, 0.90f, 1.10f, 0.95f, 0.00f, 4.50f, 16.80f, 1.00f, 0.32f, 0.90f, 0.00f },
-                "DetailedStarChart|RuneRing|DetailedVoidDistortion|DivineCircle", 2, 0, 2, 3, ""),
+                "DetailedStarChart|RuneRing|DetailedVoidDistortion|DivineCircle", 2, 0, 2, 3, "gc_time_reverse"),
             new CodexStageFx("sprite_227", 1, "DetailedTimeHourglass", "DetailedStarChart", 1.00f, 1.00f, 0xC8B898u, false,
                 new float[] { 0.10f, 0.18f, 0.60f, 0.20f, 0.70f, 0.66f, 0.66f, 0.95f, 0.00f, 2.00f, 25.00f, 1.00f, 0.12f, 0.55f, 0.00f },
                 "", 1, 0, 1, 3, ""),
