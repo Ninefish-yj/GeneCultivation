@@ -160,7 +160,7 @@
 | 编号 | 名称 | 系 / Pattern | 层 | 语义主题 | 配色（段1 → 段2/3 高光） | 帧型 | 拟目录 |
 |---|---|---|---|---|---|---|---|
 | 060 | 象踏 | Beast / Wave | Ground | 单跺震地，环形震波外扩，碎石尘烟翻涌，岩土灰暗 | 0x9A9AA8 → 0xA9A9B5 | 16 帧单次 | gc_elephant_stomp |
-| 091 | 裂地击 | Body / Slash | Top | 斜向斩光劈裂地面，地缝绽开、碎石迸射，土褐黄 | 0xB89868 → 0xCEB065 | 16 帧单次 | gc_earth_sunder |
+| 091 | 裂地击 | Body / Slash | Top | 斜向斩光劈裂地面，地缝绽开、碎石迸射，土褐黄 | 0xB89868 → 0xCEB065 | **已落地**（8e40e12b 素材 / 506b1895 代码）：`gc_earth_sunder` 16 帧单次 Top/Additive |
 | 096 | 大地震 | Body / Wave | Ground | 大范围地裂起伏，多环尘烟碎石持续震颤，土黄褐 | 0xA88A68 → 0xB59B7E | 24 帧循环 | gc_major_quake |
 | 097 | 万钧 | Body / Burst | Top | 重压砸下地陷，碎石尘烟向上爆发翻卷，冷灰 | 0x8A8A98 → 0x9B9BA7 | 16 帧单次 | gc_heavy_smite |
 | 251 | 万藤 | Life / Field | Ground | 青绿卷须藤蔓蔓延缠绕，小叶卷须束缚，嫩绿 | 0x7FC890 → 0xA7D180 | 24 帧循环 | gc_tangle_vines |
