@@ -306,7 +306,7 @@ namespace Code.Combat.Fx
                 "DetailedGlassShatter|RuneRing", 0, 1, 3, 4, ""),
             new CodexStageFx("sprite_099", 3, "DetailedHolyWheel", "DetailedWorldTree", 1.45f, 1.80f, 0xFFDD80u, true,
                 new float[] { 0.22f, 0.40f, 0.90f, 0.54f, 1.44f, 0.55f, 1.24f, 0.95f, 0.00f, 1.44f, 56.00f, 5.00f, 0.12f, 0.55f, 0.00f },
-                "DetailedGlassShatter|RuneRing|Burst", 0, 1, 3, 4, ""),
+                "DetailedGlassShatter|RuneRing|Burst", 0, 1, 3, 4, "gc_saint_flesh"),
         };
     }
 }

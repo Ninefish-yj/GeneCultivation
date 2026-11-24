@@ -26076,7 +26076,7 @@
     "capped": true,
     "art": "DetailedHolyWheel",
     "sub_art": "DetailedWorldTree",
-    "framebook": "",
+    "framebook": "gc_saint_flesh",
     "rgb": "0xFFDD80",
     "scale": 1.45,
     "t_mult": 1.8,
