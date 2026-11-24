@@ -49,7 +49,10 @@ namespace Code.Disaster
                         try
                         {
                             // v0.59.37：主地形与顶植被都要记录——消散时 terraformTile 一次还原两者
-                            TileType original = tile.Type;
+                            // tile.Type 声明为基类 TileTypeBase，主地形运行时即 TileType，显式向下转型；
+                            // 取不出 TileType 的格子跳过，避免把顶植被实例当成主地形记录。
+                            TileType original = tile.Type as TileType;
+                            if (original == null) continue;
                             if (original == riftTile) continue;
                             TopTileType originalTop = tile.top_type;
                             // v0.59.36：原实现传 skipTerraform=true，MapAction 会整段跳过 setTileTypes，
