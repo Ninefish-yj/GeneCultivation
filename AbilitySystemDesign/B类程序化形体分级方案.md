@@ -124,7 +124,7 @@
 | 160 | 集体潜意识的低语 | Mind | ~~SoulChain / StarChart~~ → SoulChain / GlassShatter | 副跨系星图 | **已落地**（c28fe39c）：副 `GlassShatter`（Mind 副池碎玻璃） |
 | 186 | 重力井 | Space | ~~VoidDistortion / RockSpikes~~ → VoidDistortion / GlassShatter | 副跨系岩刺（非中性件） | **已落地**（c28fe39c）：副 `GlassShatter`（Space 副池碎玻璃） |
 | 224 | 岁月无声 | Time | ~~Hourglass / WorldTree~~ → Hourglass / VoidDistortion | 副跨系树 | **已落地**（b6b3a85b）：副 `VoidDistortion`（Time 副池） |
-| 257 | 花海 | Life | HealingBloom / WorldTree | 与 261 撞脸；Life 池第三件毒花不贴花海 | 随 261 升手绘后区分度自解；低优先，必要时主副对调 |
+| 257 | 花海 | Life | HealingBloom / WorldTree | 与 261 撞脸；Life 池第三件毒花不贴花海 | **已解套**：261 生命之泉段3 升手绘 `gc_fountain_of_life`，257 保留程序化 Bloom/Tree 池件复用，不再分流 |
 | 262 | 万物复苏 | Life | ~~WorldTree / HolyWheel~~ → WorldTree / SoulChain | 副跨系圣轮 | **已落地**（b6b3a85b）：副 `SoulChain`（Life 副池魂链） |
 | 317 | 命运之轮 | Fate | ~~StarChart / ShockRings~~ → RuneMandal / ShockRings | 与 124 撞脸；"轮"语义星图不贴 | **已落地**（b017a305）：主 `RuneMandal`（轮盘符文），副 ShockRings 保留 |
 | 351 | 电磁网 | Machine | ~~StormCloud / SoulChain~~ → StormCloud / GlassShatter | 副跨系链 | **已落地**（b6b3a85b）：副 `GlassShatter`（Machine 副池碎玻璃） |
@@ -136,7 +136,7 @@
 
 1. **381 归一 ↔ 387 世界重写**（Concept，主副全同）：分流后 381 走封印阵收拢、387 走碎玻璃崩解，形态对立，优先处理。
 2. **124 全知一瞬 ↔ 317 命运之轮**（跨 Perception/Fate，主副全同）：317 主转曼陀罗轮盘，124 副转碎玻璃。
-3. **257 花海 ↔ 261 生命之泉**（Life，主副全同）：261 升手绘，257 随之解套。
+3. **257 花海 ↔ 261 生命之泉**（Life，主副全同）：261 已升手绘 `gc_fountain_of_life`，257 解套保留程序化池件。
 
 ---
 
@@ -169,8 +169,8 @@
 
 ## 7. 下一步建议顺序
 
-1. B 档 11 条分流 + C 档 261 手绘 + A 档 Death 两条分流均已落地推送；257 花海随 261 已拉开，低优先收尾。
-2. A 档 5 条手绘候选（§6.2 蓝图）按队列逐条生产：盛幅样张确认 → 收幅/回收 → 规整补帧 → 挂接 → build/test → 分批推送。
+1. B 档 11 条分流 + C 档 261 手绘 + A 档 Death 两条分流 + A 档 5 条手绘候选均已落地推送；257 花海随 261 手绘解套，保留程序化池件复用。
+2. A 档 5 条手绘候选（§6.2 蓝图）已全部闭环：091 裂地击、060 象踏、096 大地震、097 万钧、251 万藤。
 3. 9 条实机复核暂不动条目（156/165/198/226/253/259/297/330/396）结合离线预览页实机再过一遍。
 
 ---
