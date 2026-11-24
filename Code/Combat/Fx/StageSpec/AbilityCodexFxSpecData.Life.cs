@@ -189,7 +189,7 @@ namespace Code.Combat.Fx
                 "DetailedHealingBloom|RuneRing", 1, 3, 3, 2, ""),
             new CodexStageFx("sprite_251", 3, "DetailedWorldTree", "DetailedSoulChain", 1.70f, 1.80f, 0xA7D180u, false,
                 new float[] { 0.18f, 0.32f, 1.08f, 0.54f, 1.44f, 0.67f, 0.81f, 0.95f, 0.00f, 6.30f, 16.80f, 1.00f, 0.24f, 0.67f, 0.10f },
-                "DetailedHealingBloom|RuneRing|DetailedHolyWheel|DivineCircle", 2, 3, 3, 2, ""),
+                "DetailedHealingBloom|RuneRing|DetailedHolyWheel|DivineCircle", 2, 3, 3, 2, "gc_tangle_vines"),
             new CodexStageFx("sprite_252", 1, "DetailedWorldTree", "DetailedTimeHourglass", 1.00f, 1.00f, 0x7FC890u, false,
                 new float[] { 0.08f, 0.15f, 0.50f, 0.30f, 0.80f, 0.26f, 0.59f, 0.95f, 0.00f, 0.80f, 40.00f, 5.00f, 0.12f, 0.55f, 0.00f },
                 "Sparks", 0, 0, 3, 2, ""),

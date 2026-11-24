@@ -65116,7 +65116,7 @@
     "capped": false,
     "art": "DetailedWorldTree",
     "sub_art": "DetailedSoulChain",
-    "framebook": "",
+    "framebook": "gc_tangle_vines",
     "rgb": "0xA7D180",
     "scale": 1.7,
     "t_mult": 1.8,
