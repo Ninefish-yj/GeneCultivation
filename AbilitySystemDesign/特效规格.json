@@ -67454,7 +67454,7 @@
     "capped": true,
     "art": "DetailedWorldTree",
     "sub_art": "DetailedHolyWheel",
-    "framebook": "",
+    "framebook": "gc_world_tree",
     "rgb": "0x92D0A0",
     "scale": 1.45,
     "t_mult": 1.8,
