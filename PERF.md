@@ -121,3 +121,46 @@
 
 **新增补丁前先回答**：它是每帧/每 tick/每单位调用吗？第一行能不能用计数或集合早退？会不会分配？
 如果答案不确定，就在 `PerfMeter` 加一段再上线。
+
+## 9. 移动端内存与闪退（v0.59.39）
+
+安卓上"闪退"绝大多数不是逻辑崩溃，而是**进程被系统杀掉**：内存超限（OOM）或主线程卡死被判 ANR。
+这一节记录本模组在这两条链上的口径和已经做过的止血。
+
+### 9.1 贴图预算表（估算，单套 24 帧 242×242）
+
+| 项 | 单份 | 常驻量 | 说明 |
+|---|---|---|---|
+| 帧书 GPU 纹理 | 5.6 MB/套 | 8 套上限 | `ExternalFxLibrary.MaxBooks`，硬顶 10 |
+| 帧书 CPU 副本 | ~~5.6 MB/套~~ → **0** | 0 | v0.59.39 起 `Apply(false, true)` 丢弃；外部帧书不做 `GetPixels` |
+| 静态图元图集 | 8 MB（2 页 1024²） | 8 MB + 8 MB CPU | 运行时还要往里写新图元，**必须保持可读**，不要再对图集关可读 |
+| UI/特质 | 9.3 MB | 9.3 MB | 与帧书无关 |
+
+结论：帧书整体从"GPU 45 MB + CPU 45 MB"降到"GPU 45 MB"。2~3 GB 机型的主要影响因素仍是 WorldBox 本体
+（400~600 MB），模组侧从 ~90 MB 峰值压到 ~55 MB。
+
+### 9.2 帧书加载策略（为什么不再抖）
+
+- 目录里有 40 套，代码引用 35 套；LRU 8 套是**软上限**，超出先回收"最久未用且不在播"的一本；
+- `life=∞` 的常驻粒子会让帧书被 `FramesInUse` 钉住、无法回收。若 8 个位置全被钉住，
+  新请求**直接回退程序化**并进入 3 秒静默期——宁可少一个特效，也不让内存无界上涨；
+- 进场时按 `gc_domain_*` 前缀预载 4 套（每帧最多 1 套，`PerfMeter.Section.FxWarmUp` 可查），
+  把"开战第一发读 24 个 PNG"的 30~100 ms 尖峰分散掉；
+- 单套加载仍是主线程同步（`File.ReadAllBytes` + `LoadImage` × 24），这是已知上限：
+  真要做异步，需要把 `TryGet` 改成状态机，收益不如先把并发套数压住。
+
+### 9.3 崩溃取证（闪退后看这里）
+
+| 文件 | 内容 | 什么时候写 |
+|---|---|---|
+| `persistentDataPath/GeneCultivation/breadcrumb.txt` | 最近 200 条 Warning/Error | 每 60 秒覆盖写一次；进场、`Error` 时立即写 |
+| `persistentDataPath/GeneCultivation/debug_log_*.txt` | Error 全文 | 每次 `DSDebug.Error` |
+| `Android/data/<包名>/files/Player.log` | Unity 引擎日志 | 系统写，含 OOM/ANR 关键字 |
+
+闪退后重启游戏 → 打开 `breadcrumb.txt` 看最后 200 条 → 对照 `adb logcat -s Unity:V` 里的
+`OutOfMemoryException` / `ANR in` / `StackOverflowException`。
+
+### 9.4 移动端怎么开面板
+
+手机没有 F3。**设置 → 模组设置 → 「性能诊断面板」**（`ShowPerfPanel`）打开后常驻显示，
+可看：FPS/帧时、性能档位与帧预算、特效帧书占用（在册/在播/峰值/回收/预载待办）、存活粒子、各段耗时。

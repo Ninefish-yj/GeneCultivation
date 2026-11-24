@@ -23,17 +23,31 @@ namespace Code.Combat.Fx
     internal static class ExternalFxLibrary
     {
         /// <summary>
-        /// 常驻帧书上限（v0.59.34）：单套 24 帧 242px ≈ 5.6 MB。
-        /// 6 套 ≈ 34 MB，够 4 套元素领域常驻 + 2 套单次演出轮转。
+        /// 常驻帧书上限（v0.59.39）：单套 24 帧 242px ≈ 5.6 MB（v0.59.39 起纹理不再留 CPU 副本，只有 GPU 侧）。
+        /// 8 套 ≈ 45 MB，够 4 套元素领域常驻 + 4 套单次演出轮转，比原来的 6 套少一轮整本重读。
         /// 注意：life=∞ 的常驻粒子会让 <see cref="CombatFxCore.FramesInUse"/> 恒为 true，
-        /// 因此常驻帧书不会被 Trim 掉——种类上限改由调用方（DomainFieldFx.MAX_BOOK_ELEMENTS）控制。
+        /// 因此常驻帧书不会被 Trim 掉——若全部被钉住，新请求直接回退程序化（见 <see cref="ReserveSlot"/>）。
         /// </summary>
-        private const int MaxBooks = 6;
+        private const int MaxBooks = 8;
+
+        /// <summary>绝对硬顶：软上限用尽且一本都回收不了时也不能再涨，否则内存无界。</summary>
+        private const int HardCap = 10;
+
+        /// <summary>腾不出位置后的静默期（秒）：期间新请求直接回退程序化，避免每帧反复读盘。</summary>
+        private const float RefuseCoolDown = 3f;
 
         private static readonly Dictionary<string, ExternalFxBook> _books = new Dictionary<string, ExternalFxBook>();
         private static readonly HashSet<string> _misses = new HashSet<string>();
         /// <summary>LRU 顺序：头部最新。</summary>
         private static readonly List<string> _lru = new List<string>();
+
+        /// <summary>进场预载队列：每帧最多装 1 套，把开战第一发的读盘尖峰挪到进场。</summary>
+        private static readonly Queue<string> _warmQueue = new Queue<string>();
+        private static World _warmWorld;
+        private static float _refuseUntil;
+        private static int _peakBooks;
+        private static int _evictions;
+        private static int _loads;
 
         /// <summary>取外部帧书；无素材或帧不足时返回 false（调用方回退程序化）。</summary>
         internal static bool TryGet(string pId, out ExternalFxBook pBook)
@@ -50,16 +64,34 @@ namespace Code.Combat.Fx
             }
             if (_misses.Contains(pId)) return false;
 
+            // v0.59.39：位置不够就先回收；一本都回收不了（全被 life=∞ 钉住）→ 本次回退程序化，
+            // 而不是继续加载把内存顶爆。静默期内不再尝试，避免每帧读盘。
+            if (Time.unscaledTime < _refuseUntil) return false;
+            if (!ReserveSlot()) return false;
+
             pBook = Load(pId);
             if (pBook.Ready)
             {
                 _books[pId] = pBook;
                 _lru.Insert(0, pId);
+                _loads++;
+                if (_books.Count > _peakBooks) _peakBooks = _books.Count;
                 Trim();
                 return true;
             }
 
             _misses.Add(pId);
+            return false;
+        }
+
+        /// <summary>为即将加载的新书腾位置；返回 false 表示已到硬顶且无可回收，调用方应回退。</summary>
+        private static bool ReserveSlot()
+        {
+            if (_books.Count < MaxBooks) return true;
+            if (_books.Count >= HardCap) return false;
+            // 超出软上限：先试着回收一本（最久未用且不在播）
+            if (EvictOne()) return true;
+            _refuseUntil = Time.unscaledTime + RefuseCoolDown;
             return false;
         }
 
@@ -76,7 +108,17 @@ namespace Code.Combat.Fx
         /// <summary>超出上限时从尾部卸载；正在播放的帧书跳过（等它播完下一轮再收）。</summary>
         private static void Trim()
         {
-            for (int i = _lru.Count - 1; i >= MaxBooks; i--)
+            int guard = 0;
+            while (_books.Count > MaxBooks && guard++ <= HardCap + 4)
+            {
+                if (!EvictOne()) break;
+            }
+        }
+
+        /// <summary>从 LRU 尾部回收一本"不在播"的帧书；全部被钉住时返回 false。</summary>
+        private static bool EvictOne()
+        {
+            for (int i = _lru.Count - 1; i >= 0; i--)
             {
                 string id = _lru[i];
                 ExternalFxBook book;
@@ -85,7 +127,10 @@ namespace Code.Combat.Fx
                 Unload(book);
                 _books.Remove(id);
                 _lru.RemoveAt(i);
+                _evictions++;
+                return true;
             }
+            return false;
         }
 
         /// <summary>卸载帧书：销毁 Sprite 及其运行时贴图。</summary>
@@ -108,6 +153,61 @@ namespace Code.Combat.Fx
             foreach (ExternalFxBook book in _books.Values) Unload(book);
             _books.Clear();
             _lru.Clear();
+            _warmQueue.Clear();
+            _warmWorld = null;
+            _refuseUntil = 0f;
+            _peakBooks = 0;
+        }
+
+        // ---------------------------------------------------------- 预载 --
+
+        /// <summary>
+        /// v0.59.39：世界进场后排入常驻帧书的预载队列（每帧最多装 1 套，见 <see cref="TickWarmUp"/>）。
+        /// 只排入实际存在的目录，且不超过 <see cref="MaxBooks"/> 的一半——预载占满会把战斗特效挤出去。
+        /// </summary>
+        internal static void QueueDomainWarmUp()
+        {
+            _warmQueue.Clear();
+            List<string> ids = ListIds();
+            int budget = MaxBooks / 2;
+            for (int i = 0; i < ids.Count && budget > 0; i++)
+            {
+                if (!ids[i].StartsWith("gc_domain_", StringComparison.Ordinal)) continue;
+                if (_books.ContainsKey(ids[i])) continue;
+                _warmQueue.Enqueue(ids[i]);
+                budget--;
+            }
+        }
+
+        /// <summary>每帧推进预载队列（CombatFxDirector.Tick 调用）：单帧只装 1 套，避免进场卡顿堆积。</summary>
+        internal static void TickWarmUp()
+        {
+            World w = World.world;
+            if (w != _warmWorld)
+            {
+                _warmWorld = w;          // 换世界：重新排队，避免上一张图的预载待办留到新图
+                _warmQueue.Clear();
+                if (w != null) QueueDomainWarmUp();
+            }
+            if (_warmQueue.Count == 0) return;
+            if (Time.unscaledTime < _refuseUntil) return;
+            string id = _warmQueue.Dequeue();
+            if (_books.ContainsKey(id) || _misses.Contains(id)) return;
+            ExternalFxBook book;
+            TryGet(id, out book);
+        }
+
+        /// <summary>诊断串（性能面板/日志用）：在册套数、峰值、回收次数、预载剩余。</summary>
+        internal static string Stats()
+        {
+            int inUse = 0;
+            foreach (ExternalFxBook book in _books.Values)
+            {
+                if (CombatFxCore.FramesInUse(book.Frames)) inUse++;
+            }
+            return "帧书 " + _books.Count + "/" + MaxBooks + "（在播 " + inUse
+                + "，峰值 " + _peakBooks + "，累计加载 " + _loads + "，回收 " + _evictions
+                + "，预载待办 " + _warmQueue.Count + "）";
         }
 
         /// <summary>诊断串（日志/图鉴用）：根目录是否命中、帧数或 miss。</summary>
@@ -268,6 +368,11 @@ namespace Code.Combat.Fx
                     UnityEngine.Object.Destroy(tex);
                     return null;
                 }
+                // v0.59.39：上传后立刻丢弃 CPU 侧像素副本（makeNoLongerReadable=true）。
+                // LoadImage 会在托管堆外留一份和贴图等大的缓冲区：242×242 RGBA32 ≈ 234 KB/帧，
+                // 8 套 24 帧 ≈ 45 MB 白占。外部帧书只用于渲染、从不 GetPixels，所以可以安全丢弃。
+                // （图集 CombatFxArt.Atlas 仍保持可读——运行时还要往里写新图元。）
+                tex.Apply(false, true);
                 Rect rect = new Rect(0f, 0f, tex.width, tex.height);
                 return Sprite.Create(tex, rect, pPivot, pPpu, 0, SpriteMeshType.FullRect);
             }

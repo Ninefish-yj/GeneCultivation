@@ -138,6 +138,7 @@ namespace Code.Events
         private static void OnWorldLoaded()
         {
             _hookedActors.Clear();
+            DSDebug.FlushBreadNow();   // v0.59.39：进场先把上次崩溃/退出前的轨迹落盘，再开始新一局
             if (World.world == null || World.world.units == null) return;
 
             // 每次世界加载：重建组织系统（清空旧存档残留）+ 重置灾变/维度（读档即重置，纯随档不跨档）+ 启用战斗加成

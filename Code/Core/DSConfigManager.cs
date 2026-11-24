@@ -160,6 +160,13 @@ namespace Code.Core
         // === 调试设置 ===
         public static bool EnableVerboseLog = false;
 
+        /// <summary>
+        /// v0.59.39：显示性能诊断面板。PC 端 F3 可以切换，但手机没有键盘——
+        /// 这是移动端唯一的面板入口。打开后常驻显示，用来现场看
+        /// 「性能档位 / FPS / 帧书占用 / 各段耗时」，是定位卡顿与闪退的第一手证据。
+        /// </summary>
+        public static bool ShowPerfPanel = false;
+
         // === 基因编辑器调试模式（P3 v0.24.0：手机无 F8，改由设置开关驱动；
         //    开启时亚种编辑器基因页签渲染示例基因组（只读预览渲染管线），默认关闭保持零污染）===
         public static bool EnableGeneEditorDebug = false;
@@ -506,6 +513,13 @@ namespace Code.Core
         public static void EnableGeneEditorDebugCallBack(bool newValue)
         {
             EnableGeneEditorDebug = newValue;
+        }
+
+        /// <summary>v0.59.39：性能诊断面板开关回调（手机端唯一入口）</summary>
+        public static void ShowPerfPanelCallBack(bool newValue)
+        {
+            ShowPerfPanel = newValue;
+            try { DSDebug.Verbose("[GeneCultivation] 性能诊断面板: " + (newValue ? "开" : "关")); } catch { }
         }
 
     }

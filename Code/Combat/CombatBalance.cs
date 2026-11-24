@@ -14,6 +14,9 @@ namespace Code.Combat
         // ---------------- 交手节奏：打一下就后撤半步 ----------------
         internal struct Impulse { public Vector2 Offset; public float Remain; public float Duration; public Vector2 Applied; }
         internal static readonly Dictionary<Actor, Impulse> _impulses = new Dictionary<Actor, Impulse>();
+        /// <summary>v0.59.39：后撤推进用的临时表，跨帧复用。</summary>
+        private static readonly List<Actor> _skirmishKeys = new List<Actor>(64);
+        private static readonly List<Actor> _skirmishDead = new List<Actor>(16);
 
         /// <summary>v0.28.92：近战交手时给双方一个**短暂后撤位移**（衰减到 0），
         /// 让「贴近—挥击—弹开—再贴近」形成节奏，而不是两个人贴着不动。</summary>
@@ -57,8 +60,12 @@ namespace Code.Combat
             try
             {
                 if (_impulses.Count == 0) return;
-                var dead = new List<Actor>();
-                var keys = new List<Actor>(_impulses.Keys);
+                // v0.59.39：两个临时 List 改为静态复用（原来每帧 new 两个，交战时持续产生垃圾）
+                List<Actor> dead = _skirmishDead;
+                List<Actor> keys = _skirmishKeys;
+                dead.Clear();
+                keys.Clear();
+                keys.AddRange(_impulses.Keys);
                 foreach (var a in keys)
                 {
                     Impulse imp = _impulses[a];
@@ -88,6 +95,9 @@ namespace Code.Combat
         private static readonly List<Actor> _buf = new List<Actor>(128);
         internal static readonly Dictionary<Actor, Vector2> _applied = new Dictionary<Actor, Vector2>();
         internal static readonly Dictionary<Actor, Vector2> _pending = new Dictionary<Actor, Vector2>();
+        /// <summary>v0.59.39：存活单位快照缓冲，只增不减（原来每 0.2 s new Actor[alive.Count]，
+        /// 万人图每次 40 KB、约 200 KB/s 纯垃圾）。</summary>
+        private static Actor[] _snapBuf = new Actor[512];
 
         /// <summary>v0.28.90：战斗中/起飞时把重叠单位推开。
         /// 关键：每帧先撤回上一帧的推力再重新计算，否则 move_jump_offset 会累积，
@@ -102,8 +112,15 @@ namespace Code.Combat
 
                 // v0.40.9：先复制到临时数组再遍历——原版 units_only_alive 在遍历时可能被修改（单位出生/死亡），
                 // 直接 foreach 会抛 "Collection was modified" 异常
-                var snapshot = new Actor[alive.Count];
-                alive.CopyTo(snapshot, 0);
+                // v0.59.39：改为复用缓冲，只用前 aliveCount 个有效槽位
+                int aliveCount = alive.Count;
+                if (_snapBuf.Length < aliveCount)
+                {
+                    int cap = _snapBuf.Length;
+                    while (cap < aliveCount) cap <<= 1;      // 二倍增长，避免每次都扩容
+                    _snapBuf = new Actor[cap];
+                }
+                alive.CopyTo(_snapBuf, 0);
 
                 // ① 撤回上一帧推力
                 foreach (var kv in _applied)
@@ -116,9 +133,10 @@ namespace Code.Combat
 
                 // ② 收集参与计算单位
                 _buf.Clear();
-                foreach (var a in snapshot)
+                for (int i = 0; i < aliveCount; i++)
                 {
                     if (_buf.Count >= 96) break;
+                    Actor a = _snapBuf[i];
                     if (a == null || !a.isAlive()) continue;
                     _buf.Add(a);
                 }
