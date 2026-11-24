@@ -16,7 +16,6 @@ namespace Code.UI
         private Vector2 _abilityScroll;
         /// <summary>v0.59.39：分页（每页 36 条），避免"全部"视图一次布局 396 行。</summary>
         private const int AbilityPageSize = 36;
-        private const float PagerHeight = 34f;
         private int _abilityPage;
 
         private static readonly string[] SeriesZh =
@@ -95,7 +94,9 @@ namespace Code.UI
             if (_abilityPage < 0) _abilityPage = 0;
             int from = _abilityPage * AbilityPageSize;
             int to = Mathf.Min(total, from + AbilityPageSize);
-            float listH = ContentHeight - 24f - (pages > 1 ? PagerHeight : 0f);
+            // v0.59.39：翻页条高度跟随字号倍率，避免大字号下压出面板底部
+            float pagerH = pages > 1 ? CosmicWidgets.PillH(_currentFontSize - 2) + 10f : 0f;
+            float listH = ContentHeight - 24f - pagerH;
 
             _abilityScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_abilityScroll,
                 new GUILayoutOption[] { GUILayout.ExpandWidth(true), GUILayout.Height(listH) }), GenericScrollArea());
