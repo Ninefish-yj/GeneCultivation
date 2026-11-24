@@ -288,7 +288,7 @@ namespace Code.Combat.Fx
                 "DetailedGlassShatter|RuneRing", 2, 2, 4, 4, ""),
             new CodexStageFx("sprite_097", 3, "DetailedRockSpikes", "DetailedDebrisCone", 1.45f, 1.80f, 0x9B9BA7u, true,
                 new float[] { 0.22f, 0.40f, 0.81f, 0.50f, 1.26f, 0.50f, 1.52f, 0.95f, 0.00f, 1.31f, 126.00f, 1.00f, 0.33f, 1.52f, 0.10f },
-                "DetailedGlassShatter|RuneRing|Burst", 3, 2, 4, 4, ""),
+                "DetailedGlassShatter|RuneRing|Burst", 3, 2, 4, 4, "gc_heavy_smite"),
             new CodexStageFx("sprite_098", 1, "DetailedWorldTree", "DetailedTimeHourglass", 1.00f, 1.00f, 0xD8C8A0u, false,
                 new float[] { 0.11f, 0.20f, 0.50f, 0.30f, 0.80f, 0.36f, 0.81f, 0.95f, 0.00f, 0.80f, 40.00f, 5.00f, 0.12f, 0.55f, 0.00f },
                 "Sparks", 0, 0, 3, 4, ""),

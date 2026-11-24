@@ -25566,7 +25566,7 @@
     "capped": true,
     "art": "DetailedRockSpikes",
     "sub_art": "DetailedDebrisCone",
-    "framebook": "",
+    "framebook": "gc_heavy_smite",
     "rgb": "0x9B9BA7",
     "scale": 1.45,
     "t_mult": 1.8,
