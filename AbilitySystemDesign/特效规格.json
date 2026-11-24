@@ -23974,7 +23974,7 @@
     "capped": false,
     "art": "DetailedDebrisCone",
     "sub_art": "DetailedRockSpikes",
-    "framebook": "",
+    "framebook": "gc_earth_sunder",
     "rgb": "0xCEB065",
     "scale": 1.7,
     "t_mult": 1.8,

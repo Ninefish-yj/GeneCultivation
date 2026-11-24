@@ -234,7 +234,7 @@ namespace Code.Combat.Fx
                 "DetailedGlassShatter|RuneRing", 2, 2, 4, 4, ""),
             new CodexStageFx("sprite_091", 3, "DetailedDebrisCone", "DetailedRockSpikes", 1.70f, 1.80f, 0xCEB065u, false,
                 new float[] { 0.18f, 0.32f, 0.50f, 0.50f, 1.26f, 1.36f, 1.36f, 0.95f, 0.00f, 1.01f, 0.00f, 1.00f, 0.33f, 1.50f, 0.14f },
-                "DetailedGlassShatter|RuneRing|DetailedDebrisCone|DivineCircle", 3, 2, 4, 4, ""),
+                "DetailedGlassShatter|RuneRing|DetailedDebrisCone|DivineCircle", 3, 2, 4, 4, "gc_earth_sunder"),
             new CodexStageFx("sprite_092", 1, "DetailedVoidDistortion", "DetailedGlassShatter", 1.00f, 1.00f, 0xA898C8u, false,
                 new float[] { 0.08f, 0.15f, 0.50f, 0.30f, 0.80f, 0.24f, 0.54f, 0.95f, 0.00f, 0.80f, 40.00f, 5.00f, 0.12f, 0.55f, 0.00f },
                 "Sparks", 0, 0, 1, 4, ""),
