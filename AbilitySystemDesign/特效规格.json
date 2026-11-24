@@ -51448,7 +51448,7 @@
     "capped": true,
     "art": "DetailedVoidDistortion",
     "sub_art": "DetailedCompositeShockRings",
-    "framebook": "",
+    "framebook": "gc_sky_turn",
     "rgb": "0xA992DD",
     "scale": 1.45,
     "t_mult": 1.8,
