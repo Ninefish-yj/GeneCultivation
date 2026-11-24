@@ -118,18 +118,25 @@ fi
 echo "[ OK ] pushed $(git rev-parse --short HEAD)"
 
 python - "$VER" <<'PY'
-import zipfile,os,sys
+import zipfile,os,sys,glob
 ver=sys.argv[1]
+os.makedirs('dist',exist_ok=True)
 out='dist/GeneCultivation_v%s.zip'%ver
 if os.path.exists(out): os.remove(out)
 z=zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED)
-for d in ['Code','GameResources','Locales']:
-    for root,_,files in os.walk(d):
+n=0
+# 目录整体入包，但跳过任何开发残留（__pycache__/pyc/隐藏文件/备份）
+for d in ['Code','GameResources']:
+    for root,dirs,files in os.walk(d):
+        dirs[:] = [x for x in dirs if x not in ('__pycache__','bin','obj','.git','.vs')]
         for f in files:
-            p=os.path.join(root,f)
-            z.write(p,p.replace(os.sep,'/'))
+            if f.startswith('.') or f.endswith(('.pyc','.pyo','.bak','.orig','.tmp','.psd','.xcf')): continue
+            p=os.path.join(root,f); z.write(p,p.replace(os.sep,'/')); n+=1
+# 语言文件只收 json：Locales 下的脚本/CSV/报告属开发物料，禁止入包
+for p in sorted(glob.glob('Locales'+os.sep+'*.json')):
+    z.write(p,p.replace(os.sep,'/')); n+=1
 for f in ['default_config.json','icon.png','LICENSE','mod.json','ModClass.cs','README.md']:
-    if os.path.exists(f): z.write(f,f)
+    if os.path.exists(f): z.write(f,f); n+=1
 z.close()
-print('zip',out,round(os.path.getsize(out)/1024,1),'KB')
+print('zip',out,round(os.path.getsize(out)/1024,1),'KB','files',n)
 PY

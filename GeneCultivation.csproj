@@ -22,7 +22,7 @@
         <Content Include="default_config.json"/>
         <Content Include="icon.png"/>
         <Content Include="Locales\en.json"/>
-        <Content Include="Locales\zh.json"/>
+        <Content Include="Locales\cz.json"/>
         <Content Include="mod.json"/>
     </ItemGroup>
     <ItemGroup>
