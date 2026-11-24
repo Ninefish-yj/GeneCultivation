@@ -25299,7 +25299,7 @@
     "capped": true,
     "art": "DetailedDebrisCone",
     "sub_art": "DetailedCompositeShockRings",
-    "framebook": "",
+    "framebook": "gc_major_quake",
     "rgb": "0xB59B7E",
     "scale": 1.45,
     "t_mult": 1.8,

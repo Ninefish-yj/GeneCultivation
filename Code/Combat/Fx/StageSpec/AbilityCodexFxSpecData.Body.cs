@@ -279,7 +279,7 @@ namespace Code.Combat.Fx
                 "DetailedGlassShatter|RuneRing", 2, 2, 4, 4, ""),
             new CodexStageFx("sprite_096", 3, "DetailedDebrisCone", "DetailedCompositeShockRings", 1.45f, 1.80f, 0xB59B7Eu, true,
                 new float[] { 0.22f, 0.40f, 0.81f, 0.50f, 1.44f, 0.41f, 2.75f, 0.95f, 0.00f, 1.31f, 0.00f, 1.00f, 0.33f, 1.52f, 0.10f },
-                "DetailedGlassShatter|RuneRing|Burst", 3, 2, 4, 4, ""),
+                "DetailedGlassShatter|RuneRing|Burst", 3, 2, 4, 4, "gc_major_quake"),
             new CodexStageFx("sprite_097", 1, "DetailedRockSpikes", "DetailedDebrisCone", 1.00f, 1.00f, 0x8A8A98u, false,
                 new float[] { 0.12f, 0.22f, 0.45f, 0.28f, 0.70f, 0.34f, 1.04f, 0.95f, 0.00f, 0.73f, 90.00f, 1.00f, 0.23f, 1.04f, 0.08f },
                 "Rings[0]", 2, 2, 4, 4, ""),
