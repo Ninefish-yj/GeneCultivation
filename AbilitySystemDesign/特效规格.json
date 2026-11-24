@@ -16984,7 +16984,7 @@
     "capped": true,
     "art": "DetailedBloodMoon",
     "sub_art": "DetailedWindCyclone",
-    "framebook": "",
+    "framebook": "gc_tiger_pounce",
     "rgb": "0xFF8049",
     "scale": 1.45,
     "t_mult": 1.8,
