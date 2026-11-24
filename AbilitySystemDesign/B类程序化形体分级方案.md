@@ -1,0 +1,194 @@
+# B 类程序化形体分级方案
+
+> 范围：图鉴 396 条中被划入 B 类的 30 条常驻/控制型超能（清单见文末附表）。
+> 目的：按"系池合规 + 主副撞脸 + 语义覆盖 + 实机雷同度"把 30 条分层，明确哪些例外保留、哪些改挂既有池件、哪些升入 A 类手绘帧书。
+> 链路口径（已核代码 `AbilityCodexFx.cs:39-42`）：演出主图元读 Spec `fx.Art`（解析失败回退条目源 `pEntry.Art`），副图元读 Spec `fx.SubArt`（回退条目源 `SecondaryArt`）；第二层点缀原子由 `AbilityCodexAtoms.ResolveAccent` 按系池 + 条目稳定哈希自动轮换，不在 Spec 手配。
+> 本方案为分级与挂接依据；除已确认项外不改代码，落地顺序与每批 2~3 个另行确认。
+
+## 0. 已拍板决策
+
+1. **205 停秒**：冰莲副图元作冻结语义例外保留，不改挂（跨系但贴合 frozen 状态，实机观感成立）。
+2. **261 生命之泉**：不做程序化烘焙，直接升入 A 类手绘帧书队列（池内无泉涌形体，程序化样板仍需补手绘）。**已落地** `gc_fountain_of_life` 循环帧书（0125c3dc）。
+3. **原 A 档 16 条**：实机雷同度高，不能靠 pattern/尺寸节奏/自动原子拉开，全部转入"待重判"，下一轮按"池内可分流优先，不足升手绘"逐条过。
+
+---
+
+## 1. 判定口径
+
+### 1.1 三层与系池
+
+- 主体：1 个 `Detailed*` 主图元；副图元同族 1 个 `Detailed*`。
+- 附加：`RuneRing / DivineCircle / DivineVision / CompositeShockRings`。
+- 空气：`Hand*` 氛围 + `Atom*` 原子（自动轮换）。
+- **主图元必须落在本系池内**；跨系借图只允许三个中性件：`CompositeShockRings`（纯力量）、`DebrisCone`（纯物理）、`GlassShatter`（纯崩解）。其余 Detailed 件跨系即记为违规借主/借副；语义贴合的跨系例外需逐条标注（如 205 冰莲）。
+
+### 1.2 各系主/副图元池（摘自规划手册 §2）
+
+| 系 | 主图元池 | 副图元池 |
+|---|---|---|
+| Beast | 血月 / 金莲 / 风旋 / 岩刺 | 冲击环 / 碎屑锥 / 碎玻璃 |
+| Body | 血月 / 岩刺 / 金莲 / 碎屑锥 | 冲击环 / 碎玻璃 |
+| Perception | 星图 / 虚空扭曲 / 碎玻璃 | 曼陀罗 / 魂灯 |
+| Mind | 虚空扭曲 / 魂链 / 圣光轮 / 深渊裂隙 | 碎玻璃 / 封印阵 |
+| Space | 虚空扭曲 / 封印阵 / 深渊裂隙 | 风旋 / 碎玻璃 |
+| Time | 沙漏 / 星图 | 虚空扭曲 / 魂灯 |
+| Life | 世界树 / 治疗花 / 毒花 | 魂链 / 血月 |
+| Death | 魂灯 / 深渊裂隙 / 血月 | 毒花 / 虚空扭曲 |
+| Fate | 星图 / 曼陀罗 / 魂链 | 深渊裂隙 / 圣光轮 |
+| Machine | 金莲 / 火旋 / 雷云 / 封印阵 | 碎玻璃 / 沙漏 |
+| Concept | 曼陀罗 / 封印阵 / 碎玻璃 / 虚空扭曲 | 圣光轮 / 星图 |
+
+### 1.3 分层定义
+
+- **例外保留**：跨系但语义/状态贴合，实机观感成立，不改挂，仅记录理由。
+- **A 待重判（实机雷同偏高）**：主副落池但同系主复用严重，实机区分度不足；下一轮先尝试池内既有件分流，池内无对应语义者升 A 手绘。
+- **B 既有池件分流**：主/副存在跨系违规，或与另一条主副完全撞脸；只需把 Spec 主/副键改挂到本系池既有件，零新烘焙。
+- **C 升 A 手绘**：条目语义在本系池内无对应形体，既有件与程序化形体均不足以表达，直接进手绘帧书生产队列。
+
+---
+
+## 2. 分级总览（30 条）
+
+| 层 | 数量 | 编号 |
+|---|---|---|
+| 例外保留 | 1 | 205 |
+| A 待重判（雷同偏高） | 16 | 060 091 096 097 156 165 198 226 251 253 259 289 291 297 330 396 |
+| B 既有池件分流 | 12 | 124 126 160 186 224 257 262 317 351 381 387 392 |
+| C 升 A 手绘 | 1 | 261 |
+
+---
+
+## 3. 例外保留（1 条）
+
+| 编号 | 名称 | 系 | 演出主 / 副 | 保留理由 |
+|---|---|---|---|---|
+| 205 | 停秒 | Time | Hourglass / IceLotus | frozen 冻结状态，冰莲贴冻结语义；跨系副图元作为状态例外，实机观感成立，不改挂。 |
+
+---
+
+## 4. A 待重判：实机雷同偏高（16 条）
+
+> 现状主副落池，但同系主复用在实机拉不开差异。下一轮处置顺序：先看能否在本系池内换件分流；池内三件都不贴语义的，升 A 手绘。分组与初步倾向如下，最终以实机预览逐条确认。
+
+### 4.1 物理冲击组（Body/Beast，4 条，雷同最集中）
+
+| 编号 | 名称 | 系 | 演出主 / 副 | 初步倾向 |
+|---|---|---|---|---|
+| 060 | 象踏 | Beast | RockSpikes / ShockRings | 跺地震荡；Body/Beast 池内血月/金莲不贴砸地，手绘候选优先 |
+| 091 | 裂地击 | Body | DebrisCone / RockSpikes | 砸地开裂；与 096/097 物理形交叉复用，手绘候选 |
+| 096 | 大地震 | Body | DebrisCone / ShockRings | 大范围地震；池内可分流空间小，手绘候选 |
+| 097 | 万钧 | Body | RockSpikes / DebrisCone | 重压地陷；与 060 主同岩刺，手绘候选 |
+
+### 4.2 死亡组（Death，3 条，主全为深渊裂隙）
+
+| 编号 | 名称 | 系 | 演出主 / 副 | 初步倾向 |
+|---|---|---|---|---|
+| 289 | 死亡领域 | Death | AbyssRift / SoulLantern | 领域笼罩；可先池内分流主 → 魂灯（引魂笼罩），不足再手绘 |
+| 291 | 万物凋敝 | Death | AbyssRift / PoisonBloom | 枯败衰亡；可先分流主 → 血月（枯败血色），不足再手绘 |
+| 297 | 万物终结 | Death | AbyssRift / DebrisCone | 崩解归寂；裂隙主件保留，副碎屑锥中性；按实机定 |
+
+### 4.3 生命组（Life，3 条，树/花/毒花交叉）
+
+| 编号 | 名称 | 系 | 演出主 / 副 | 初步倾向 |
+|---|---|---|---|---|
+| 251 | 万藤 | Life | WorldTree / SoulChain | 藤蔓缠绕生长；池内毒花/治疗花不贴藤，手绘候选 |
+| 253 | 菌毯 | Life | PoisonBloom / WorldTree | 菌丝铺地；毒花主件贴合度待实机，不足手绘 |
+| 259 | 生生不息 | Life | WorldTree / HealingBloom | 持续回复；可先分流主 → 治疗花，不足再手绘 |
+
+### 4.4 散条（6 条）
+
+| 编号 | 名称 | 系 | 演出主 / 副 | 初步倾向 |
+|---|---|---|---|---|
+| 156 | 幻觉 | Mind | VoidDistortion / GlassShatter | 感知扭曲 + 碎玻璃，组合已有区分；实机复核 |
+| 165 | 万物归心 | Mind | SoulChain / HolyWheel | 魂链 + 圣光轮；实机复核 |
+| 198 | 天地逆转 | Space | VoidDistortion / ShockRings | 空间扭曲 + 中性冲击环；实机复核 |
+| 226 | 逆流 | Time | Hourglass / StarChart | 沙漏 + 星图；实机复核 |
+| 330 | 命运主宰 | Fate | StarChart / HolyWheel | 星图 + 圣光轮；与 317 分流后复核 |
+| 396 | 万物有价 | Concept | RuneMandal / HolyWheel | 曼陀罗 + 圣光轮；实机复核 |
+
+---
+
+## 5. B 档：既有池件分流（12 条）
+
+> 动作均为改 Spec 主/副键到本系池既有已注册件；条目源 `art/sec` 为回退与图鉴图标，落地时建议同步，避免回退与演出不一致。
+
+| 编号 | 名称 | 系 | 现状主 / 副 | 问题 | 建议挂接 |
+|---|---|---|---|---|---|
+| 124 | 全知一瞬 | Perception | ~~StarChart / ShockRings~~ → StarChart / GlassShatter | 与 317 主副完全撞脸 | **已落地**（b017a305）：副 `GlassShatter`（感知超载、碎裂失聪） |
+| 126 | 天地耳目 | Perception | ~~WorldTree / StarChart~~ → VoidDistortion / RuneMandal | 主跨系借树（Perception 池无树） | **已落地**（c28fe39c）：主 `VoidDistortion`，副 `RuneMandal` |
+| 160 | 集体潜意识的低语 | Mind | ~~SoulChain / StarChart~~ → SoulChain / GlassShatter | 副跨系星图 | **已落地**（c28fe39c）：副 `GlassShatter`（Mind 副池碎玻璃） |
+| 186 | 重力井 | Space | ~~VoidDistortion / RockSpikes~~ → VoidDistortion / GlassShatter | 副跨系岩刺（非中性件） | **已落地**（c28fe39c）：副 `GlassShatter`（Space 副池碎玻璃） |
+| 224 | 岁月无声 | Time | ~~Hourglass / WorldTree~~ → Hourglass / VoidDistortion | 副跨系树 | **已落地**（b6b3a85b）：副 `VoidDistortion`（Time 副池） |
+| 257 | 花海 | Life | HealingBloom / WorldTree | 与 261 撞脸；Life 池第三件毒花不贴花海 | 随 261 升手绘后区分度自解；低优先，必要时主副对调 |
+| 262 | 万物复苏 | Life | ~~WorldTree / HolyWheel~~ → WorldTree / SoulChain | 副跨系圣轮 | **已落地**（b6b3a85b）：副 `SoulChain`（Life 副池魂链） |
+| 317 | 命运之轮 | Fate | ~~StarChart / ShockRings~~ → RuneMandal / ShockRings | 与 124 撞脸；"轮"语义星图不贴 | **已落地**（b017a305）：主 `RuneMandal`（轮盘符文），副 ShockRings 保留 |
+| 351 | 电磁网 | Machine | ~~StormCloud / SoulChain~~ → StormCloud / GlassShatter | 副跨系链 | **已落地**（b6b3a85b）：副 `GlassShatter`（Machine 副池碎玻璃） |
+| 381 | 归一 | Concept | ~~RuneMandal / WorldTree~~ → SealArray / StarChart | 副跨系树；与 387 撞脸 | **已落地**（42bac8fe）：主 `SealArray`（向心收拢），副 `StarChart` |
+| 387 | 世界重写 | Concept | ~~RuneMandal / WorldTree~~ → GlassShatter / VoidDistortion | 与 381 撞脸；"改写崩解"曼陀罗不贴 | **已落地**（42bac8fe）：主 `GlassShatter`（碎裂重排），副 `VoidDistortion`（扭曲改写） |
+| 392 | 万物归一 | Concept | ~~VoidDistortion / WorldTree~~ → VoidDistortion / HolyWheel | 副跨系树 | **已落地**（b6b3a85b）：副 `HolyWheel`（Concept 副池圣光轮） |
+
+### 5.1 撞脸对处理顺序
+
+1. **381 归一 ↔ 387 世界重写**（Concept，主副全同）：分流后 381 走封印阵收拢、387 走碎玻璃崩解，形态对立，优先处理。
+2. **124 全知一瞬 ↔ 317 命运之轮**（跨 Perception/Fate，主副全同）：317 主转曼陀罗轮盘，124 副转碎玻璃。
+3. **257 花海 ↔ 261 生命之泉**（Life，主副全同）：261 升手绘，257 随之解套。
+
+---
+
+## 6. C 档：升 A 手绘（1 条）
+
+| 编号 | 名称 | 系 | 状态 | 颜色 | 演出主 / 副 | Loop | 备货规格 |
+|---|---|---|---|---|---|---|---|
+| 261 | 生命之泉 | Life | Heal / Field / shield | 0x8FE0A8 → 0x9FE4B5 | HealingBloom / WorldTree | 一段 false、二段 false、三段 true | **已落地**（0125c3dc 素材 / 代码批）：`gc_fountain_of_life` 循环常驻 24 帧 / 24fps / Over / Additive，仅三段挂接；主题：清泉涌出、泉柱 + 环形水纹 + 上升治愈光点 + 花叶孢子，纯氛围无实体人物 |
+
+### 6.1 手绘落地链路（沿用 A 类已闭环流程）
+
+1. `image_gen` 透明底三关键帧（起幅薄泉 → 盛幅泉涌 → 回收凋零），落 `fx_work/fountain_of_life/raw/`，核验 alpha 透明占比与半透梯度。
+2. `fx_normalize.py`（循环 `--loop`，Over / Additive）→ `fx_interpolate.py --frames 24` → 末帧复制首帧闭合（MAE=0）。
+3. `framebook_map.json` 加 `"261": { "3": "gc_fountain_of_life" }`，重跑 `gen_fx.py / gen_fx_stage.py`。
+4. 核验 Spec 三段 book 字段与 diff 范围，build 0 error、test 绿后素材批 + 代码批分批提交推送。
+
+---
+
+## 7. 下一步建议顺序
+
+1. 先做 B 档撞脸对分流（381/387 → 124/317 → 其余跨系副图元），每批 2~3 条，纯 Spec 改挂、零烘焙。
+2. 261 生命之泉进 A 类手绘队列，与后续 A 类候选同流程生产。
+3. A 待重判 16 条结合离线预览页逐条过：池内可分流的并入 B 档处理，池内无对应语义的列入下一批手绘候选（物理组 4 条、生命组 251 优先）。
+
+---
+
+## 附：30 条原始清单（条目源 art / sec 与演出 Spec 主/副对照）
+
+| 编号 | 名称 | 系 | 状态 | 条目主 | 条目副 | 演出主 | 演出副 | 层 |
+|---|---|---|---|---|---|---|---|---|
+| 060 | 象踏 | Beast | stunned | RockSpikes | ShockRings | RockSpikes | ShockRings | A 待重判 |
+| 091 | 裂地击 | Body | stunned | DebrisCone | RockSpikes | DebrisCone | RockSpikes | A 待重判 |
+| 096 | 大地震 | Body | stunned | DebrisCone | ShockRings | DebrisCone | ShockRings | A 待重判 |
+| 097 | 万钧 | Body | stunned | RockSpikes | DebrisCone | RockSpikes | DebrisCone | A 待重判 |
+| 124 | 全知一瞬 | Perception | dodge | AtomArc | ShockRings | StarChart | ShockRings | B 分流 |
+| 126 | 天地耳目 | Perception | dodge | WorldTree | StarChart | WorldTree | StarChart | B 分流 |
+| 156 | 幻觉 | Mind | stunned | VoidDistortion | GlassShatter | VoidDistortion | GlassShatter | A 待重判 |
+| 160 | 集体潜意识的低语 | Mind | rage | SoulChain | StarChart | SoulChain | StarChart | B 分流 |
+| 165 | 万物归心 | Mind | stunned | AtomOrb | HolyWheel | SoulChain | HolyWheel | A 待重判 |
+| 186 | 重力井 | Space | slowness | AtomFoldSeam | RockSpikes | VoidDistortion | RockSpikes | B 分流 |
+| 198 | 天地逆转 | Space | stunned | AtomGravityLens | ShockRings | VoidDistortion | ShockRings | A 待重判 |
+| 205 | 停秒 | Time | frozen | AtomRune | IceLotus | Hourglass | IceLotus | 例外保留 |
+| 224 | 岁月无声 | Time | weakened | AtomTimeRipple | WorldTree | Hourglass | WorldTree | B 分流 |
+| 226 | 逆流 | Time | dodge | AtomArc | StarChart | Hourglass | StarChart | A 待重判 |
+| 251 | 万藤 | Life | ds_rooted | AtomVineWhip | SoulChain | WorldTree | SoulChain | A 待重判 |
+| 253 | 菌毯 | Life | ds_rooted | PoisonBloom | WorldTree | PoisonBloom | WorldTree | A 待重判 |
+| 257 | 花海 | Life | dodge | AtomHeartbeatRing | WorldTree | HealingBloom | WorldTree | B 分流 |
+| 259 | 生生不息 | Life | shield | AtomVineWhip | HealingBloom | WorldTree | HealingBloom | A 待重判 |
+| 261 | 生命之泉 | Life | shield | AtomHeartbeatRing | WorldTree | HealingBloom | WorldTree | C 升手绘 |
+| 262 | 万物复苏 | Life | shield | AtomSporeCloud | HolyWheel | WorldTree | HolyWheel | B 分流 |
+| 289 | 死亡领域 | Death | weakened | AtomSoulFlame | SoulLantern | AbyssRift | SoulLantern | A 待重判 |
+| 291 | 万物凋敝 | Death | weakened | AtomSoulFlame | PoisonBloom | AbyssRift | PoisonBloom | A 待重判 |
+| 297 | 万物终结 | Death | weakened | AtomSoulFlame | DebrisCone | AbyssRift | DebrisCone | A 待重判 |
+| 317 | 命运之轮 | Fate | stunned | AtomConstellation | ShockRings | StarChart | ShockRings | B 分流 |
+| 330 | 命运主宰 | Fate | stunned | AtomDiceMark | HolyWheel | StarChart | HolyWheel | A 待重判 |
+| 351 | 电磁网 | Machine | stunned | StormCloud | SoulChain | StormCloud | SoulChain | B 分流 |
+| 381 | 归一 | Concept | weakened | AtomCrack | WorldTree | RuneMandal | WorldTree | B 分流 |
+| 387 | 世界重写 | Concept | stunned | AtomCrack | WorldTree | RuneMandal | WorldTree | B 分流 |
+| 392 | 万物归一 | Concept | stunned | VoidDistortion | WorldTree | VoidDistortion | WorldTree | B 分流 |
+| 396 | 万物有价 | Concept | weakened | AtomShard | HolyWheel | RuneMandal | HolyWheel | A 待重判 |

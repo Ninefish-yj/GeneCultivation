@@ -67721,7 +67721,7 @@
     "capped": true,
     "art": "DetailedHealingBloom",
     "sub_art": "DetailedWorldTree",
-    "framebook": "",
+    "framebook": "gc_fountain_of_life",
     "rgb": "0x9FE4B5",
     "scale": 1.45,
     "t_mult": 1.8,

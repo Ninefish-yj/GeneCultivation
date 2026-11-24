@@ -279,7 +279,7 @@ namespace Code.Combat.Fx
                 "DetailedHealingBloom|RuneRing", 0, 0, 3, 2, ""),
             new CodexStageFx("sprite_261", 3, "DetailedHealingBloom", "DetailedWorldTree", 1.45f, 1.80f, 0x9FE4B5u, true,
                 new float[] { 0.20f, 0.36f, 1.08f, 0.54f, 1.44f, 0.77f, 0.94f, 0.95f, 0.00f, 7.20f, 16.80f, 1.00f, 0.28f, 0.77f, 0.00f },
-                "DetailedHealingBloom|RuneRing|Burst", 0, 0, 3, 2, ""),
+                "DetailedHealingBloom|RuneRing|Burst", 0, 0, 3, 2, "gc_fountain_of_life"),
             new CodexStageFx("sprite_262", 1, "DetailedWorldTree", "DetailedSoulChain", 1.00f, 1.00f, 0x7FC890u, false,
                 new float[] { 0.11f, 0.20f, 0.60f, 0.30f, 0.80f, 0.53f, 0.65f, 0.95f, 0.00f, 3.00f, 12.00f, 1.00f, 0.19f, 0.53f, 0.00f },
                 "DetailedSoulChain", 0, 0, 3, 2, ""),
