@@ -11,12 +11,16 @@ using UnityEngine;
 
 namespace Code.Disaster
 {
-    /// <summary>被虚空裂隙修改的地块记录（用于裂隙消散后恢复原始地形）</summary>
+    /// <summary>被虚空裂隙修改的地块记录（用于裂隙消散后恢复原始地形）。
+    /// v0.59.37：OriginalType 存的就是原版 TileType 实例（不再是"枚举值"），
+    /// 还原直接走 MapAction.terraformTile——旧实现反射 tile 字段 "type" 永远取不到
+    /// （WorldTile.Type 是属性，反编译 WorldTile.cs:111），还原从未生效过。</summary>
     public class RiftModifiedTile
     {
         public int X;
         public int Y;
-        public object OriginalType; // 原始地块类型枚举值
+        public TileType OriginalType;    // 原始主地形（原版 TileType 实例）
+        public TopTileType OriginalTop;  // 原始顶植被（可能为 null）
     }
 
     /// <summary>虚空裂隙数据</summary>
@@ -381,74 +385,48 @@ namespace Code.Disaster
                 if (currentYear - r.BirthYear >= r.Duration)
                 {
                     // 裂隙消散：恢复被修改的原始地块类型
-                    RestoreRiftVisualEffect(r);
-                    DSDebug.Verbose(string.Format("[GeneCultivation] 虚空裂隙#{0} 已消散，已恢复{1}个地块", r.Id, r.ModifiedTiles.Count));
+                    int restoredTiles = RestoreRiftVisualEffect(r);
+                    DSDebug.Verbose(string.Format("[GeneCultivation] 虚空裂隙#{0} 已消散，已恢复{1}个地块", r.Id, restoredTiles));
                     return true;
                 }
                 return false;
             });
         }
 
-        /// <summary>恢复裂隙修改的地块为原始类型</summary>
-        private static void RestoreRiftVisualEffect(VoidRift rift)
+        /// <summary>恢复裂隙修改的地块为原始类型。
+        /// v0.59.37：重写——旧实现反射 map/tile 再手写字段 "type"，三处全落空：
+        /// World.world.map 是字段但 tile 的类型承载是属性 Type（背后 cur_tile_type 私有字段），
+        /// GetField("type") 恒为 null，还原从未生效。现在直接走原版合法通道：
+        /// World.world.GetTileSimple + MapAction.terraformTile（带 zone 登记 / dirty / 重渲染）。</summary>
+        private static int RestoreRiftVisualEffect(VoidRift rift)
         {
-            if (rift == null) return;
+            if (rift == null || rift.ModifiedTiles == null || rift.ModifiedTiles.Count == 0) return 0;
+            if (World.world == null) return 0;
 
-            try
+            int restored = 0;
+            TerraformOptions opt = null;
+            try { opt = AssetManager.terraform.get("nothing"); } catch { }
+            if (opt == null) return 0;   // 原版资产缺失时不硬写
+
+            for (int i = 0; i < rift.ModifiedTiles.Count; i++)
             {
-                if (rift.ModifiedTiles == null || rift.ModifiedTiles.Count == 0) return;
-
-                if (World.world == null) return;
-
-                // 获取map引用
-                object map = null;
-                var mapProp = World.world.GetType().GetProperty("map",
-                    System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
-                if (mapProp != null)
+                RiftModifiedTile mt = rift.ModifiedTiles[i];
+                if (mt == null || mt.OriginalType == null) continue;
+                try
                 {
-                    map = mapProp.GetValue(World.world);
+                    WorldTile tile = World.world.GetTileSimple(mt.X, mt.Y);
+                    if (tile == null) continue;
+                    if (tile.hasBuilding()) continue;   // 还原期间被建了城/房子就不动它，避免拆玩家建筑
+                    if (tile.Type == mt.OriginalType && tile.top_type == mt.OriginalTop) continue;   // 已是原样
+
+                    MapAction.terraformTile(tile, mt.OriginalType, mt.OriginalTop, opt);
+                    restored++;
                 }
-                else
-                {
-                    var mapField = World.world.GetType().GetField("map",
-                        System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
-                    if (mapField != null)
-                    {
-                        map = mapField.GetValue(World.world);
-                    }
-                }
-
-                if (map == null) return;
-
-                var getTileMethod = map.GetType().GetMethod("GetTile",
-                    new Type[] { typeof(int), typeof(int) });
-                if (getTileMethod == null) return;
-
-                int restored = 0;
-                foreach (var mt in rift.ModifiedTiles)
-                {
-                    try
-                    {
-                        var tile = getTileMethod.Invoke(map, new object[] { mt.X, mt.Y });
-                        if (tile == null) continue;
-
-                        var typeField = tile.GetType().GetField("type",
-                            System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
-                        if (typeField != null && mt.OriginalType != null)
-                        {
-                            typeField.SetValue(tile, mt.OriginalType);
-                            restored++;
-                        }
-                    }
-                    catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] RestoreRiftVisualEffect 异常: " + dsEx.Message); }
-                }
-
-                rift.ModifiedTiles.Clear();
+                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] RestoreRiftVisualEffect 异常: " + dsEx.Message); }
             }
-            catch (Exception e)
-            {
-                DSDebug.Warning($"[GeneCultivation] RestoreRiftVisualEffect异常: {e.Message}");
-            }
+
+            rift.ModifiedTiles.Clear();
+            return restored;
         }
 
         /// <summary>裂隙对附近单位造成伤害（所有单位，不仅仅是超能者）</summary>

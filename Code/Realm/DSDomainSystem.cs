@@ -317,6 +317,11 @@ namespace Code.Realm
                     break;                                      // 纯回复型
                 case "metal":
                     SafeStatus(target, "weakened", 4f);         // 破甲：虚弱
+                    if (UnityEngine.Random.value < 0.25f)       // 概率额外打击（金属/机巧系）
+                    {
+                        try { target.getHit(damage * 0.5f, false, AttackType.Other, caster, false, false, true); }
+                        catch { }
+                    }
                     break;
                 case "light":
                     SafeStatus(target, "weakened", 3f);         // 减攻击
@@ -332,13 +337,6 @@ namespace Code.Realm
                 case "blood":
                     // 血偿法则（v0.59.35）：按最大生命抽血，抽到的血回给领域主人（见 self）
                     DrainHealth(caster, target, 0.012f);
-                    break;
-                case "metal":
-                    if (UnityEngine.Random.value < 0.25f)       // 概率额外打击（金属/机巧系）
-                    {
-                        try { target.getHit(damage * 0.5f, false, AttackType.Other, caster, false, false, true); }
-                        catch { }
-                    }
                     break;
                 default:
                     break;

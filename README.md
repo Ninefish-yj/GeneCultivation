@@ -27,6 +27,13 @@
 
 ## 更新记录
 
+### v0.59.37（2026-11-24）— 评审修复：金属领域合并 case + 裂隙还原重写
+
+- **修 CS0152 编译错误**：`ApplyDomainEnemyEffect` 里 `case "metal":` 出现两次（0.59.35 把 `machine` 改名 `metal` 时撞了已有的破甲分支）——真实 Unity 编译必失败。两处合并：破甲虚弱 + 25% 概率额外打击共用一个分支；
+- **重写裂隙消散还原**（`RestoreRiftVisualEffect`）：旧实现反射手写 tile 字段 `"type"`——`WorldTile.Type` 是属性（背后 `cur_tile_type` 私有字段），反射恒为 null，**还原从未生效过**。0.59.36 修好地形写入后这个隐患会变成"裂隙永久吃地形"。现在直接走原版合法通道：`World.world.GetTileSimple` + `MapAction.terraformTile`（带 zone 登记/dirty/重渲染），主地形与顶植被一并还原；还原期间被建了房子的格子跳过不拆；
+- **记录端同步**：`RiftModifiedTile` 增加 `OriginalTop`，记录原始顶植被，消散时一次还原两者；
+- 顺手修掉消散日志永远显示 0 格的问题（原来在还原清空列表之后才取 Count）。
+
 ### v0.59.36（2026-11-24）— 领域地形法则扩到 13 系，修掉地形写入空转
 
 - **纠正一个错误前提**：原版能写的远不止岩浆。`MapAction.terraformMain/top` 接受任意 `TileType` / `TopTileType`，`TileLibrary` + `TopTileLibrary` 已覆盖每一系；

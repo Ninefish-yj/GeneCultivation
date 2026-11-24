@@ -48,13 +48,15 @@ namespace Code.Disaster
                         if (tile == null || tile.Type == null) continue;
                         try
                         {
-                            object original = tile.Type;   // 存原始地形引用，消散时反射还原
+                            // v0.59.37：主地形与顶植被都要记录——消散时 terraformTile 一次还原两者
+                            TileType original = tile.Type;
                             if (original == riftTile) continue;
+                            TopTileType originalTop = tile.top_type;
                             // v0.59.36：原实现传 skipTerraform=true，MapAction 会整段跳过 setTileTypes，
                             // 等于裂隙从来没真正改过地形。这里改传 TerraformOptions（nothing=不闪白）。
                             MapAction.terraformMain(tile, riftTile, AssetManager.terraform.get("nothing"));
                             if (tile.top_type != null) MapAction.removeGreens(tile);
-                            rift.ModifiedTiles.Add(new RiftModifiedTile { X = cx + dx, Y = cy + dy, OriginalType = original });
+                            rift.ModifiedTiles.Add(new RiftModifiedTile { X = tx, Y = ty, OriginalType = original, OriginalTop = originalTop });
                             changed++;
                         }
                         catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
