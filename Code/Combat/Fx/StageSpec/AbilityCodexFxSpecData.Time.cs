@@ -288,7 +288,7 @@ namespace Code.Combat.Fx
                 "DetailedStarChart|RuneRing", 2, 0, 2, 3, ""),
             new CodexStageFx("sprite_229", 3, "DetailedSoulLantern", "DetailedTimeHourglass", 1.45f, 1.80f, 0x9FD0C9u, true,
                 new float[] { 0.22f, 0.40f, 1.08f, 0.36f, 1.44f, 0.96f, 0.96f, 0.95f, 0.00f, 4.50f, 35.00f, 1.00f, 0.12f, 0.55f, 0.10f },
-                "DetailedStarChart|RuneRing|Burst", 3, 0, 2, 3, ""),
+                "DetailedStarChart|RuneRing|Burst", 3, 0, 2, 3, "gc_samsara_eye"),
             new CodexStageFx("sprite_230", 1, "DetailedTimeHourglass", "DetailedAbyssRift", 1.00f, 1.00f, 0xC8B898u, false,
                 new float[] { 0.12f, 0.22f, 0.60f, 0.20f, 0.70f, 0.66f, 0.66f, 0.95f, 0.00f, 2.00f, 25.00f, 1.00f, 0.12f, 0.55f, 0.00f },
                 "", 1, 0, 1, 3, ""),

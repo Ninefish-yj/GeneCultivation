@@ -59389,7 +59389,7 @@
     "capped": true,
     "art": "DetailedSoulLantern",
     "sub_art": "DetailedTimeHourglass",
-    "framebook": "",
+    "framebook": "gc_samsara_eye",
     "rgb": "0x9FD0C9",
     "scale": 1.45,
     "t_mult": 1.8,
