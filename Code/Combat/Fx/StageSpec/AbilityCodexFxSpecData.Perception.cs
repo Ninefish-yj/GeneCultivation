@@ -306,7 +306,7 @@ namespace Code.Combat.Fx
                 "DetailedStarChart|RuneRing", 1, 3, 1, 5, ""),
             new CodexStageFx("sprite_132", 3, "DetailedWorldTree", "DetailedStarChart", 1.45f, 1.80f, 0x92D0A0u, true,
                 new float[] { 0.22f, 0.40f, 1.08f, 0.54f, 1.44f, 0.77f, 0.94f, 0.95f, 0.00f, 4.50f, 16.80f, 1.00f, 0.28f, 0.77f, 0.00f },
-                "DetailedStarChart|RuneRing|Burst", 2, 3, 1, 5, ""),
+                "DetailedStarChart|RuneRing|Burst", 2, 3, 1, 5, "gc_eye_world"),
         };
     }
 }
