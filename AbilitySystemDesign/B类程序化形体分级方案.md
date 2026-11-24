@@ -162,7 +162,7 @@
 | 060 | 象踏 | Beast / Wave | Ground | 灵象虚影重踏落点，前倾下压、象鼻甩动，环形震波外扩，碎石尘烟翻涌，岩土灰暗 | 0x9A9AA8 → 0xA9A9B5 | **已落地**（5cdd038a 素材 / e7ff3461 代码）：`gc_elephant_stomp` 16 帧单次 Ground/Additive |
 | 091 | 裂地击 | Body / Slash | Top | 斜向斩光劈裂地面，地缝绽开、碎石迸射，土褐黄 | 0xB89868 → 0xCEB065 | **已落地**（8e40e12b 素材 / 506b1895 代码）：`gc_earth_sunder` 16 帧单次 Top/Additive |
 | 096 | 大地震 | Body / Wave | Ground | 大范围地裂起伏，多环尘烟碎石持续震颤，土黄褐 | 0xA88A68 → 0xB59B7E | **已落地**（9bcb645e 素材 / 2cb847d7 代码）：`gc_major_quake` 24 帧循环 Ground/Additive，首尾闭合 MAE=0 |
-| 097 | 万钧 | Body / Burst | Top | 重压砸下地陷，碎石尘烟向上爆发翻卷，冷灰 | 0x8A8A98 → 0x9B9BA7 | 16 帧单次 | gc_heavy_smite |
+| 097 | 万钧 | Body / Burst | Top | 重压砸下地陷，碎石尘烟向上爆发翻卷，冷灰 | 0x8A8A98 → 0x9B9BA7 | **已落地**（468bb9ac 素材 / 3be878a9 代码）：`gc_heavy_smite` 16 帧单次 Top/Additive |
 | 251 | 万藤 | Life / Field | Ground | 青绿卷须藤蔓蔓延缠绕，小叶卷须束缚，嫩绿 | 0x7FC890 → 0xA7D180 | 24 帧循环 | gc_tangle_vines |
 
 ---
