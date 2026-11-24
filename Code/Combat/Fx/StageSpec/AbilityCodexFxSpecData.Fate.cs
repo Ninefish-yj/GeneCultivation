@@ -306,7 +306,7 @@ namespace Code.Combat.Fx
                 "DetailedRuneMandal|RuneRing", 1, 0, 2, 1, ""),
             new CodexStageFx("sprite_330", 3, "DetailedStarChart", "DetailedHolyWheel", 1.45f, 1.80f, 0x9BB5EBu, true,
                 new float[] { 0.22f, 0.40f, 1.08f, 0.54f, 1.44f, 0.77f, 0.94f, 0.95f, 0.00f, 5.40f, 16.80f, 1.00f, 0.28f, 0.77f, 0.10f },
-                "DetailedRuneMandal|RuneRing|Burst", 2, 0, 2, 1, ""),
+                "DetailedRuneMandal|RuneRing|Burst", 2, 0, 2, 1, "gc_fate_master"),
         };
     }
 }

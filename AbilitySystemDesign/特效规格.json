@@ -85350,7 +85350,7 @@
     "capped": true,
     "art": "DetailedStarChart",
     "sub_art": "DetailedHolyWheel",
-    "framebook": "",
+    "framebook": "gc_fate_master",
     "rgb": "0x9BB5EB",
     "scale": 1.45,
     "t_mult": 1.8,
