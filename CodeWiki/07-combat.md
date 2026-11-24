@@ -398,7 +398,7 @@ flowchart TD
 | wind | `savanna_low/high` | 植被层 | 风化 |
 
 - 坑：暗系原版字段叫 `corruption_low`，但资产 id 是 `corrupted_low`；按 id 取，别按字段名。
-- 安全门（`DomainTerrainLaw.CanRewrite`）：不改城市地块、道路、建筑、坑洞（`pit*`）、边水（`border*`）、灰蛊、熔岩；只写 `ground` 地块；水面只有冰系能冻。
+- 安全门（`DomainTerrainLaw.CanRewrite`）：不改城市地块、道路、建筑、坑洞（`pit*`）、边水（`border*`）、灰蛊、熔岩、农田（`field` top tile）；只写 `ground` 地块；水面只有冰系能冻；玩家开启"盖亚契约"世界法则时整体跳过。
 - 预算：每个领域主 ≥18s 写一格、同格 ≥90s 不重复、全场累计上限 3000 格、高倍速档跳过——领域走过留一条"地貌路"，不会把地图换皮。
 - 冰系刻意**不改主地形**（只盖 `permafrost` 壳），否则冻土无法随季节回暖。
 

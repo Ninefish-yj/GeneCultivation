@@ -52,6 +52,9 @@ namespace Code.Realm
             if (AnnualTickManager.IsHighSpeed) return;
             if (s_totalTiles >= MAX_TOTAL_TILES) return;
 
+            // 玩家开了"盖亚契约"（地块不可破坏）时，领域不写地形——尊重世界法则设定
+            try { if (WorldLawLibrary.world_law_gaias_covenant.isEnabled()) return; } catch { }
+
             float now = Time.unscaledTime;
             long id = caster.getID();
             float next;
