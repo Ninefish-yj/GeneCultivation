@@ -335,69 +335,118 @@ namespace Code.Realm
     }
 
     /// <summary>
-    /// 近战够得着御空单位（v0.59.27）——补上"地面近战永远打不到天上的神"这个洞。
+    /// <summary>
+    /// 空中单位互相够得着（v0.59.40 重写，替代 v0.59.27 的"只折目标"）。
     ///
-    /// 原版 Actor.tryToAttack 第一道闸：
+    /// 原版 Actor.tryToAttack 的高度相关判定（反编译口径）：
     ///   if (hasMeleeAttack() &amp;&amp; pTarget != null &amp;&amp; pTarget.position_height > 0f) return false;
-    /// 语义是"跳起来的单位砍不到"，对原版那些 0.3s 的跳跃是合理的；但 11 阶+ 是常驻 6 格高，
-    /// 这条闸等于给御空单位发了一张永久近战免疫。
+    ///   ……
+    ///   float dist = 2D 距离 + target.getHeight();        // getHeight = position_height + hitbox_bonus_height
+    ///   new_point = Toolbox.getNewPoint(..., dist - target_size, true);
     ///
-    /// 做法：**只在贴脸时把高度临时折平**（不改原版判定逻辑，也不动远程）。
-    /// 具体是 Prefix 里把目标的 position_height 归零、hitbox_bonus_height 折回地面值，
-    /// 让原方法用"打地面单位"的算法算完攻击点，再由 Finalizer 原样还原（异常也能还原）。
-    ///   · 为什么要折 hitbox：getHeight() = position_height + hitbox_bonus_height，
-    ///     只归零高度还剩 setFlying 写的 8 → 攻击点会被 Toolbox.getNewPoint 甩到目标身后 7 格外。
-    ///   · 为什么要判水平距离：够不着就不该折，远处仍按原版拦截（空中单位仍有"你打不到我"的价值）。
-    ///   · 远程单位（hasMeleeAttack()==false）原本就不受这条闸限制，这里完全不放行也不干预。
+    /// v0.59.27 只把"目标"的高度折平，解决了地面近战打不到天上的问题；但两个 11 阶+ 单位对打
+    /// 仍然打不着：攻击者自己也在 6 格高、hitbox 还被 setFlying 顶到 8，
+    /// 算出的出手点比目标高出一整截 → 近战挥空 / 射程按 3D 算永远差一截。
+    ///
+    /// 现在的做法：在 tryToAttack 这一次调用内把双方高度一起折平，算完立刻还原。
+    ///   · 攻击者是 11 阶+ 且在空中 → 折自己（"空中打空中"失败的关键就在这里）；
+    ///   · 目标是 11 阶+ 且在空中、并且已经贴脸 → 折目标；
+    ///   · 贴脸才折目标：远处仍按原版"够不着"，空中单位保留"你打不到我"的价值。
+    /// 折叠只在同步调用内存在，帧渲染前已还原，玩家看不到高度跳变。
+    /// 用 _depth 计数处理 tryToAttack 的重入（普攻回调 → 招式 → 连锁攻击）。
     /// </summary>
     [HarmonyPatch(typeof(Actor), "tryToAttack")]
     public static class FlightMeleeReachPatch
     {
-        private static Actor _folded;
-        private static float _savedHeight;
-        private static float _savedHitbox;
+        /// <summary>贴脸判定的宽容量（格）：寻路落点有小误差，卡死在边界会偶发"贴脸不出手"。</summary>
+        private const float ReachSlack = 0.4f;
+
+        private static int _depth;
+        private static Actor _self;
+        private static float _selfHeight, _selfHitbox;
+        private static Actor _target;
+        private static float _targetHeight, _targetHitbox;
 
         [HarmonyPrefix]
         [HarmonyPriority(Priority.First)]
         public static void Prefix(Actor __instance, BaseSimObject pTarget, bool pDoChecks)
         {
+            _depth++;
+            if (_depth > 6) Restore();               // 兜底：Finalizer 若因版本差异没绑上，别让深度无限涨
+            if (_depth > 1) return;                  // 重入：外层折叠仍生效，内层不再动
             try
             {
-                if (_folded != null) return;                       // 重入保护：上一次还没还原
                 if (!pDoChecks || __instance == null || pTarget == null) return;
                 if (HighTierFlight.HighTierCount == 0) return;
-                if (pTarget.position_height <= 0f) return;
+
+                // ① 攻击者自己在空中：折平自身高度与命中盒，避免"我在空中"被当成跳跃中/3D 距离不够
+                if (HighTierFlight.IsHighTier(__instance) && __instance.position_height > 0f)
+                {
+                    _self = __instance;
+                    _selfHeight = __instance.position_height;
+                    _selfHitbox = __instance.hitbox_bonus_height;
+                    __instance.position_height = 0f;
+                    __instance.hitbox_bonus_height = GroundHeightOf(__instance);
+                }
+
+                // ② 目标在空中：只有贴脸才折（远处维持原版拦截）
                 Actor target = pTarget as Actor;
-                if (target == null || !target.isAlive() || !HighTierFlight.IsHighTier(target)) return;
-                if (!__instance.hasMeleeAttack()) return;          // 远程本来就能打，不干预
-                float reach = __instance.getAttackRange() + target.stats["size"];
+                if (target == null || !target.isAlive() || target.position_height <= 0f) return;
+                if (!HighTierFlight.IsHighTier(target)) return;
+
+                float reach = __instance.getAttackRange() + target.stats["size"] + ReachSlack;
                 if (Toolbox.SquaredDistVec2Float(__instance.current_position, target.current_position) >= reach * reach)
-                    return;                                        // 还没贴身：维持原版拦截
-                float ground = target.asset != null && target.asset.default_height > 0f ? target.asset.default_height : 2f;
-                _savedHeight = target.position_height;
-                _savedHitbox = target.hitbox_bonus_height;
+                    return;
+
+                _target = target;
+                _targetHeight = target.position_height;
+                _targetHitbox = target.hitbox_bonus_height;
                 target.position_height = 0f;
-                target.hitbox_bonus_height = ground;
-                _folded = target;
+                target.hitbox_bonus_height = GroundHeightOf(target);
             }
-            catch { _folded = null; }
+            catch
+            {
+                Restore();                            // 折叠中途出错：先还原，别把高度留在 0
+            }
         }
 
-        /// <summary>无论原方法正常返回还是抛异常，都要把高度还原——否则目标会永久掉到地上。</summary>
+        /// <summary>无论原方法正常返回还是抛异常，都要还原——否则单位会永久掉到地上。</summary>
         [HarmonyFinalizer]
         public static System.Exception Finalizer(System.Exception __exception)
         {
-            if (_folded != null)
-            {
-                try
-                {
-                    _folded.position_height = _savedHeight;
-                    _folded.hitbox_bonus_height = _savedHitbox;
-                }
-                catch { }
-                _folded = null;
-            }
+            if (_depth > 0) _depth--;
+            if (_depth == 0) Restore();
             return __exception;
+        }
+
+        private static float GroundHeightOf(Actor a)
+        {
+            return a.asset != null && a.asset.default_height > 0f ? a.asset.default_height : 2f;
+        }
+
+        private static void Restore()
+        {
+            try
+            {
+                if (_self != null)
+                {
+                    _self.position_height = _selfHeight;
+                    _self.hitbox_bonus_height = _selfHitbox;
+                }
+            }
+            catch { }
+            try
+            {
+                if (_target != null)
+                {
+                    _target.position_height = _targetHeight;
+                    _target.hitbox_bonus_height = _targetHitbox;
+                }
+            }
+            catch { }
+            _self = null;
+            _target = null;
+            _depth = 0;
         }
     }
 }

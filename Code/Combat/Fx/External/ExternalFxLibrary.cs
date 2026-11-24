@@ -23,15 +23,17 @@ namespace Code.Combat.Fx
     internal static class ExternalFxLibrary
     {
         /// <summary>
-        /// 常驻帧书上限（v0.59.39）：单套 24 帧 242px ≈ 5.6 MB（v0.59.39 起纹理不再留 CPU 副本，只有 GPU 侧）。
-        /// 8 套 ≈ 45 MB，够 4 套元素领域常驻 + 4 套单次演出轮转，比原来的 6 套少一轮整本重读。
+        /// 常驻帧书上限（v0.59.40）：单套 24 帧 242px ≈ 5.6 MB（v0.59.39 起纹理不留 CPU 副本，只有 GPU 侧）。
+        /// 8 → 10 的原因：v0.59.40 起 1188 条段规格也改用帧书，而领域帧书是 life=∞ 的常驻粒子、
+        /// 一旦在播就回收不掉。领域最多占 6 本，若总量只有 8，就只剩 2 个位置给几十本单次演出帧书，
+        /// 会每次施法都整本重读 24 张 PNG。10 本 ≈ 56 MB，给领域 6 + 演出轮转 4。
         /// 注意：life=∞ 的常驻粒子会让 <see cref="CombatFxCore.FramesInUse"/> 恒为 true，
         /// 因此常驻帧书不会被 Trim 掉——若全部被钉住，新请求直接回退程序化（见 <see cref="ReserveSlot"/>）。
         /// </summary>
-        private const int MaxBooks = 8;
+        private const int MaxBooks = 10;
 
         /// <summary>绝对硬顶：软上限用尽且一本都回收不了时也不能再涨，否则内存无界。</summary>
-        private const int HardCap = 10;
+        private const int HardCap = 12;
 
         /// <summary>腾不出位置后的静默期（秒）：期间新请求直接回退程序化，避免每帧反复读盘。</summary>
         private const float RefuseCoolDown = 3f;
@@ -169,7 +171,7 @@ namespace Code.Combat.Fx
         {
             _warmQueue.Clear();
             List<string> ids = ListIds();
-            int budget = MaxBooks / 2;
+            int budget = 4;      // 领域预载固定 4 本：留出至少 6 个位置给单次演出帧书
             for (int i = 0; i < ids.Count && budget > 0; i++)
             {
                 if (!ids[i].StartsWith("gc_domain_", StringComparison.Ordinal)) continue;
@@ -177,6 +179,15 @@ namespace Code.Combat.Fx
                 _warmQueue.Enqueue(ids[i]);
                 budget--;
             }
+        }
+
+        /// <summary>把一本帧书排进预载队列（去重、限量）。供领域帧书与超能帧书预载共用。</summary>
+        internal static void QueueWarmUp(string pId)
+        {
+            if (string.IsNullOrEmpty(pId)) return;
+            if (_books.ContainsKey(pId) || _misses.Contains(pId) || _warmQueue.Contains(pId)) return;
+            if (_warmQueue.Count >= MaxBooks) return;
+            _warmQueue.Enqueue(pId);
         }
 
         /// <summary>每帧推进预载队列（CombatFxDirector.Tick 调用）：单帧只装 1 套，避免进场卡顿堆积。</summary>
@@ -187,7 +198,11 @@ namespace Code.Combat.Fx
             {
                 _warmWorld = w;          // 换世界：重新排队，避免上一张图的预载待办留到新图
                 _warmQueue.Clear();
-                if (w != null) QueueDomainWarmUp();
+                if (w != null)
+                {
+                    QueueDomainWarmUp();
+                    ExternalFxWarmUp.QueueWorld();   // v0.59.40：这张图上真会出现的超能帧书
+                }
             }
             if (_warmQueue.Count == 0) return;
             if (Time.unscaledTime < _refuseUntil) return;
@@ -219,6 +234,7 @@ namespace Code.Combat.Fx
         }
 
         private static List<string> _cachedIds;
+        private static HashSet<string> _cachedIdSet;
 
         /// <summary>枚举已入库的外部帧书 id（effects 下含 PNG 的子目录），按名排序；结果缓存。</summary>
         internal static List<string> ListIds()
@@ -228,10 +244,27 @@ namespace Code.Combat.Fx
             return _cachedIds;
         }
 
+        /// <summary>
+        /// v0.59.40：帧书 id 是否真的存在（只看目录，不加载、不进 miss 表）。
+        /// 帧书自动匹配用：匹配器给一串候选，取第一个存在的，避免"匹配到不存在的 id → 回退程序化"。
+        /// </summary>
+        internal static bool Exists(string pId)
+        {
+            if (string.IsNullOrEmpty(pId)) return false;
+            if (_books.ContainsKey(pId)) return true;
+            if (_cachedIdSet == null)
+            {
+                List<string> ids = ListIds();
+                _cachedIdSet = new HashSet<string>(ids, StringComparer.Ordinal);
+            }
+            return _cachedIdSet.Contains(pId);
+        }
+
         /// <summary>清掉目录枚举缓存，下次 <see cref="ListIds"/> 重新扫描（新素材入库后刷新用）。</summary>
         internal static void RefreshIds()
         {
             _cachedIds = null;
+            _cachedIdSet = null;
             _misses.Clear();   // v0.59.8：允许新入库素材重试
         }
 
