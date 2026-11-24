@@ -102275,7 +102275,7 @@
     "capped": true,
     "art": "DetailedRuneMandal",
     "sub_art": "DetailedHolyWheel",
-    "framebook": "",
+    "framebook": "gc_equal_price",
     "rgb": "0xBF9DDD",
     "scale": 1.45,
     "t_mult": 1.8,
