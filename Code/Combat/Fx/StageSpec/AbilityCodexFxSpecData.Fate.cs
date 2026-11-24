@@ -288,7 +288,7 @@ namespace Code.Combat.Fx
                 "DetailedRuneMandal|RuneRing", 1, 1, 2, 1, ""),
             new CodexStageFx("sprite_328", 3, "DetailedHolyWheel", "DetailedStarChart", 1.45f, 1.80f, 0xFFDD80u, true,
                 new float[] { 0.20f, 0.36f, 1.08f, 0.36f, 1.44f, 0.96f, 0.96f, 0.95f, 0.00f, 5.40f, 35.00f, 1.00f, 0.12f, 0.55f, 0.10f },
-                "DetailedRuneMandal|RuneRing|Burst", 2, 1, 2, 1, ""),
+                "DetailedRuneMandal|RuneRing|Burst", 2, 1, 2, 1, "gc_scale_of_fate"),
             new CodexStageFx("sprite_329", 1, "DetailedSoulLantern", "DetailedStarChart", 1.00f, 1.00f, 0x8FC8C0u, false,
                 new float[] { 0.09f, 0.17f, 0.60f, 0.20f, 0.70f, 0.66f, 0.66f, 0.95f, 0.00f, 2.00f, 25.00f, 1.00f, 0.12f, 0.55f, 0.08f },
                 "", 2, 0, 2, 1, ""),

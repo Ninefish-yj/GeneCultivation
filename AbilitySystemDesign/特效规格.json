@@ -84836,7 +84836,7 @@
     "capped": true,
     "art": "DetailedHolyWheel",
     "sub_art": "DetailedStarChart",
-    "framebook": "",
+    "framebook": "gc_scale_of_fate",
     "rgb": "0xFFDD80",
     "scale": 1.45,
     "t_mult": 1.8,
