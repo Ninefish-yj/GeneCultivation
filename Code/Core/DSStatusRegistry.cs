@@ -46,6 +46,28 @@ namespace Code.Core
                 {
                     AssetManager.status.add(MakeRooted());
                 }
+
+                // v0.59.38：《万物有价》代价反噬（浅/深两档 × 血肉/心灵/感官三账户）
+                // 深档持续 240s，心灵账户因账本不衰减会被反复刷新，近似永久（反噬律：不可逆）
+                EnsureCostStatus("ds_cost_flesh", "ui/ability_icons/ds_ability_body_boost",
+                    "status_title_ds_cost_flesh", "status_description_ds_cost_flesh",
+                    ("multiplier_damage", -0.12f));
+                EnsureCostStatus("ds_cost_flesh_deep", "ui/ability_icons/ds_ability_body_boost",
+                    "status_title_ds_cost_flesh_deep", "status_description_ds_cost_flesh_deep",
+                    ("multiplier_damage", -0.30f), ("multiplier_speed", -0.10f));
+                EnsureCostStatus("ds_cost_mind", "otherAssets/iconAgeTrueGod",
+                    "status_title_ds_cost_mind", "status_description_ds_cost_mind",
+                    ("multiplier_damage", -0.18f));
+                EnsureCostStatus("ds_cost_mind_deep", "otherAssets/iconAgeTrueGod",
+                    "status_title_ds_cost_mind_deep", "status_description_ds_cost_mind_deep",
+                    ("multiplier_damage", -0.40f), ("multiplier_speed", -0.15f));
+                EnsureCostStatus("ds_cost_sense", "ui/Icons/iconSlowness",
+                    "status_title_ds_cost_sense", "status_description_ds_cost_sense",
+                    ("multiplier_speed", -0.18f));
+                EnsureCostStatus("ds_cost_sense_deep", "ui/Icons/iconSlowness",
+                    "status_title_ds_cost_sense_deep", "status_description_ds_cost_sense_deep",
+                    ("multiplier_speed", -0.40f), ("multiplier_damage", -0.10f));
+
                 DSDebug.Verbose("[GeneCultivation] 状态资产注册入口完成");
             }
             catch (System.Exception dsEx)
@@ -70,6 +92,18 @@ namespace Code.Core
             for (int i = 0; i < stats.Length; i++)
                 a.base_stats[stats[i].key] = stats[i].val;
             return a;
+        }
+
+        /// <summary>代价反噬状态：存在即跳过（幂等），带标题/描述本地化键。</summary>
+        private static void EnsureCostStatus(string id, string icon,
+            string pLocaleTitle, string pLocaleDesc,
+            params (string key, float val)[] stats)
+        {
+            if (AssetManager.status.get(id) != null) return;
+            var a = Make(id, icon, stats);
+            a.locale_id = pLocaleTitle;
+            a.locale_description = pLocaleDesc;
+            AssetManager.status.add(a);
         }
 
         /// <summary>

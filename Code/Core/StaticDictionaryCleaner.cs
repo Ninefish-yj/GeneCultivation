@@ -101,6 +101,8 @@ namespace Code.Core
         {
             // DSDomainSystem.s_active
             PruneActorDict(Code.Realm.DSDomainSystem.s_active, aliveIds);
+            // v0.59.38 代价账本：死单位的《万物有价》欠账一并清走
+            PruneActorDict(Code.Realm.AbilityCodex.AbilityCostLedger._ledger, aliveIds);
         }
 
         /// <summary>清理Combat模块的字典</summary>

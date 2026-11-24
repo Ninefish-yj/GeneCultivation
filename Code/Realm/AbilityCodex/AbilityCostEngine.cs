@@ -55,9 +55,15 @@ namespace Code.Realm.AbilityCodex
             {
                 DSDebug.Verbose("[AbilityCost] " + e.Message);
             }
+
+            // v0.59.38 代价账本：即时代价落地后，把这笔账记进《万物有价》三类账户；
+            // 欠账跨档触发反噬（血肉/心灵/感官，见 AbilityCostLedger）。
+            try { AbilityCostLedger.Charge(pSelf, pEntry); }
+            catch (System.Exception e) { DSDebug.Verbose("[AbilityCost] ledger " + e.Message); }
         }
 
-        private static void LoseHealth(Actor pSelf, float pRatio)
+        /// <summary>按最大生命比例扣血（供代价账本的档3致命回索复用）。</summary>
+        internal static void LoseHealth(Actor pSelf, float pRatio)
         {
             if (float.IsNaN(pRatio) || float.IsInfinity(pRatio)) return;
             var data = ActorDataAccessor.GetData(pSelf);

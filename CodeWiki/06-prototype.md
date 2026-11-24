@@ -49,6 +49,17 @@ AbilityCodexDb.BySeries(AbilitySeries.Fire);// 按系别
 - `CastSpecific` 校验技能 Id 必须等于单位当前 `ds_codex_ability`，跨系/别人的超能无法施放；
 - 玩家 HUD、AI、Worldfall 魔法面板共用这条管线。
 
+### 4.1 代价账本与反噬（v0.59.38，《万物有价》落地）
+
+文件：[AbilityCostLedger.Core.cs](../Code/Realm/AbilityCodex/AbilityCostLedger.Core.cs)（纯逻辑核）· [AbilityCostLedger.cs](../Code/Realm/AbilityCodex/AbilityCostLedger.cs)（Actor 侧）
+
+- `Pay` 在即时代价（扣血/状态）落地后调用 `AbilityCostLedger.Charge` 记账；
+- 14 种代价折进三个账户：**血肉**（Health/Blood/Soul/Lifespan/Time）、**心灵**（Memory/Emotion/Sanity/Freedom/Identity）、**感官**（Sense/BodyHeat/Environment/Fate）；
+- 欠账档位：≥0.5 轻度反噬（浅层状态 45s）→ ≥1.5 深度反噬（深层状态 240s）→ ≥3.0 深度反噬 + 致命回索（血肉扣 5% 上限血 / 心灵 confused+cursed / 感官 cursed）；封顶 6.0；
+- 衰减惰性结算：血肉 0.012/s、感官 0.016/s、**心灵永不衰减**（反噬律：不可逆——滥用心灵系超能的深档会被持续刷新，近似永久）；
+- 反噬状态资产在 `DSStatusRegistry.EnsureRegistered` 注册（`ds_cost_flesh(_deep)` / `ds_cost_mind(_deep)` / `ds_cost_sense(_deep)`，浅层 modifier、深层叠双 modifier）；
+- 生命周期：世界销毁 `CombatFxDirector.ClearAll` 清账；死单位由 `StaticDictionaryCleaner` 分片清走；无常驻 Update。
+
 ## 5. 觉醒定相
 
 文件：[AbilityCodexAffinity.cs](../Code/Realm/AbilityCodex/AbilityCodexAffinity.cs)、[RealmJudge.Awakening.cs](../Code/Realm/RealmJudge.Awakening.cs)
