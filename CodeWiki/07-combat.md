@@ -310,18 +310,19 @@ flowchart TD
 
 领域法阵（`DomainAuraFx`）**脱体**：法阵扎在展开位置，人走出 0.85 半径才重立，脉冲与上升光点都从锚点发，而不是从人物脚下发。
 
-### 5.6.1 领域帧书与三层让位（v0.59.34）
+### 5.6.1 领域帧书与三层分工（v0.59.36）
 
-三套常驻视觉按境界分层，**同一位置只允许一套**：
+三套常驻视觉按境界分工，**同一位置只允许一套负责"环/脉冲"**：
 
 | 境界 | 承担者 | 图层/order | 内容 |
 | --- | --- | --- | --- |
-| 6~10 阶 | `DomainFieldFx` | Ground / 2~4 | `gc_domain_<element>` 24 帧循环帧书（缺素材回退 Veil+Ring+Core） |
+| 6~10 阶 | `DomainFieldFx` | Ground / 2~4 | `gc_domain_<element>` 24 帧循环帧书（缺素材回退 Veil+Ring+Core）+ 环/核/脉冲 |
+| 11 阶+ | `DomainFieldFx`（仅底纹） | Ground / 2 | 同一套帧书压到 0.85 亮度当元素底纹，**不画环/核/脉冲** |
 | 11 阶+ | `DomainAuraFx` | Ground / 5~8 | 登神法阵：脱体盘 + 外环 + 脉冲 + 上升光点 |
 | 11 阶+ | `CombatAuraFx` | Ground / 12、Behind / -12 | 超能身份光环：脚下环 + 浮光膜 + 环绕光点 |
 
-- `DomainFieldFx` 在 `tier >= 11` 时**不建粒子、不占同屏名额**，降阶后自动恢复（v0.59.34 前两套同处、同 order，两个盘互相盖且闪烁）；
-- 帧书按 `ElementTraceFx.PrimaryElement` 取 `gc_domain_<element>`，材质强制 `Particles/Additive`（黑底素材用 alpha 混合会变成黑方块），图层强制 Ground（清单 meta 的 Over 是单次演出建议层，会挡住立绘）；
+- 11 阶+ 是**分层共处**而非让位：帧书留作地面元素底纹，环/脉冲交给 `DomainAuraFx`。材质强制 `Particles/Additive`（黑底素材用 alpha 混合会变成黑方块），图层强制 Ground（清单 meta 的 Over 是单次演出建议层，会挡住立绘）；
+- 11 阶+ 素材缺失时**什么都不画**（不回落程序化盘），避免和登神光盘叠成两层盘；
 - 同屏最多 `MAX_BOOK_ELEMENTS = 4` 种元素常驻帧书（约 22 MB），超出回退程序化；`ExternalFxLibrary.MaxBooks = 6` 只管一次性演出轮转；
 - 常驻粒子 `Life = ∞` 不会自然到期，`StaticDictionaryCleaner` 必须走 `DomainFieldFx.PruneDead` / `DomainAuraFx.PruneDead`，直接删字典会泄漏粒子与帧书配额。
 
@@ -336,7 +337,7 @@ flowchart TD
 **现状（代码事实）**
 
 - 逻辑 `DSDomainSystem`：`s_active` 参战登记，6 秒无战斗过期；`TickAuras` 按 `PulseInterval`（2.5s，高倍速 5s）节流遍历活跃 6 阶+、屏幕内单位跑 `Pulse`；半径 `GetRadiusTiles`（12 起步，9/11/12/13 阶加成）；`IsSuppressed` 近邻扫描判定压制；14 系对敌人/自身差异化。
-- 视觉现状：6~10 阶领域**无专属常驻视觉**，脉冲只在命中时走通用 `ImpactEffect`；`DomainAuraFx` 是 11 阶光环、门槛独立，不复用给低阶领域。
+- 视觉现状（改造前，v0.59.34 起已由 `DomainFieldFx` 补齐，见 §5.6.1）：6~10 阶领域**无专属常驻视觉**，脉冲只在命中时走通用 `ImpactEffect`；`DomainAuraFx` 是 11 阶光环、门槛独立，不复用给低阶领域。
 - 可复用钩子：`RegisterActive`（参战登记）、`TickAuras`（节流节拍，可挂领域视觉刷新）、`Pulse`（脉冲节拍 + 压制结果）、`ACTIVE_TIMEOUT`（脱战过期）。
 
 **缺口（相对吞噬星空领域）**：无领域边界罩/环、无罩内染色、无领域核心、无展开撑开/收束时序；微粒与边界游走未按场域组织；压制态无视觉反馈；6~10 阶领域在画面上读不出来。
@@ -363,7 +364,7 @@ flowchart TD
 - 数据源：`DSDomainSystem.CopyActive` 提供活跃单位，视觉层不扫全图；压制态读 `IsSuppressedCached` 节拍缓存。
 - 已落地（P0）：边界环入场撑开/慢旋、核心 AtomOrb 呼吸、脉冲扩散环、微粒按元素分上浮/沉降、压制态 alpha 压暗。
 - 已落地（P1）：罩内柔辉盘 `DomainVeil` 低透明染色、边界碎光切向游走、压制态位置轻抖；新图元走程序化工厂自写 alpha，未引入外部 PNG。
-- 本轮默认取值（均可调）：独立服务（不并入光环）；视觉半径 `VisualRadius = 4f`（独立于逻辑 `GetRadiusTiles`）；**v0.59.34 起 11 阶不再叠加**，本层只服务 6~10 阶。
+- 本轮默认取值（均可调）：独立服务（不并入光环）；视觉半径 `VisualRadius = 4f`（独立于逻辑 `GetRadiusTiles`）；**v0.59.36 起 11 阶+ 保留帧书底纹、环/脉冲交给 `DomainAuraFx`**（不再整层让位，也不再叠第二套盘）。
 - 未做（P1 剩余）：竖向罩面 `domain_dome`（半透明半圆/圆柱光幕），路线定为手绘帧书（AI 透明底 → 像素化 → 帧书接入），素材待生产。
 - 突破演出不请求相机震屏：10 阶+ 仅保留慢动作仪式感，13 阶保留压暗；高强度天地震屏（`BigSceneFxAt` 9f）只留给陨石落点、撕裂演出等场景，不再被突破复用。
 
@@ -373,19 +374,50 @@ flowchart TD
 - 视觉半径 4 格为当前默认，实机观感偏大/偏小再调。
 - 13 系领域帧书已接入（`gc_domain_*`）；首帧自检结论：fire/wind 通透，water/wood/thunder/light/spirit 内部偏亮（叠浅色地表易泛白），ice/metal/blood 结构需重出——实机叠加后再决定返工范围。
 
-**领域法则（v0.59.35）**：领域不再只是"减伤光环"，而是改写脚下这块地的规则。
+**领域法则（v0.59.36）**：领域不再只是"减伤光环"，而是改写脚下这块地的规则。
+
+### 地形法则：13 系各写一种原版地形
+
+原版能写的地形远不止岩浆：`MapAction.terraformMain/top` 接受任意 `TileType` / `TopTileType` 资产，
+`TileLibrary`（主地形）+ `TopTileLibrary`（植被/覆盖层）已覆盖每一系：
+
+| 系 | 改写目标（原版资产 id） | 层 | 读感 |
+| --- | --- | --- | --- |
+| fire | `lava0`（`LavaHelper.addLava`） | 主地形 | 熔地 |
+| ice | 水面→`ice`；沙地→`snow_sand`；丘陵→`snow_hills`；其余→`permafrost_low/high` | 主/顶 | 冻土、结冰 |
+| water | `swamp_low/high` | 植被层 | 沼泽化 |
+| wood | `jungle_low/high` | 植被层 | 蔓生 |
+| earth | `desert_low/high` | 植被层 | 沙化 |
+| metal | `cybertile_low/high` | 植被层 | 金属/机巧化 |
+| thunder | `crystal_low/high` | 植被层 | 晶簇 |
+| light | `celestial_low/high` | 植被层 | 圣辉 |
+| dark | `corrupted_low/high` | 植被层 | 腐化 |
+| blood | `biomass_low/high` | 植被层 | 血肉增生 |
+| space | `singularity_low/high` | 植被层 | 奇点 |
+| spirit | `enchanted_low/high` | 植被层 | 附魔 |
+| wind | `savanna_low/high` | 植被层 | 风化 |
+
+- 坑：暗系原版字段叫 `corruption_low`，但资产 id 是 `corrupted_low`；按 id 取，别按字段名。
+- 安全门（`DomainTerrainLaw.CanRewrite`）：不改城市地块、道路、建筑、坑洞（`pit*`）、边水（`border*`）、灰蛊、熔岩；只写 `ground` 地块；水面只有冰系能冻。
+- 预算：每个领域主 ≥18s 写一格、同格 ≥90s 不重复、全场累计上限 3000 格、高倍速档跳过——领域走过留一条"地貌路"，不会把地图换皮。
+- 冰系刻意**不改主地形**（只盖 `permafrost` 壳），否则冻土无法随季节回暖。
 
 | 法则 | 系 | 具体规则 | 实现 |
 | --- | --- | --- | --- |
 | 熔地 | fire | 领域内地面真的转成岩浆（原版火系地形） | `ApplyLawOnPulse` → `CombatFx.ApplyTerrain`，按 id+时间错峰约 15s 一次 |
+| 冻土/沼泽/蔓生/沙化… | 其余 12 系 | 见上表 | `DomainTerrainLaw.OnPulse` |
 | 血偿 | blood | 每次脉冲按目标最大生命 1.2% 抽血，抽到的量回给领域主人 | `DrainHealth` + `HealFlat` |
-| 静默 | machine | 站进械域，出招被打断（60%），只能普攻 | `IsMoveLocked` → `CombatBrain.DecideFor` 前置门 |
+| 静默 | metal | 站进金属/机巧域，出招被打断（60%），只能普攻 | `IsMoveLocked` → `CombatBrain.DecideFor` 前置门 |
 | 失神 | spirit | 出招被打断（45%） | 同上 |
 | 迟滞 | space | 出招被打断（35%） | 同上 |
 
 - 封锁只对 **8 阶+** 的领域主人生效，且要求敌对；概率写在 `IsMoveLocked` 内，读作"领域在压你"，不是"技能坏了"。
-- 其余系维持状态法则（灼烧/冻结/破甲/缠绕/吸血），不为每个系硬造不确定的原版 API。
+- `PrimaryElement` 只会返回图鉴映射后的 13 系 id（金属系是 `metal`，不存在 `machine`）；v0.59.36 已把法则与脉冲里遗留的 `machine` 分支改成 `metal`。
 - **同轮修复**：11/12 阶旧实现每个脉冲把敌人 `damage/strength/intelligence` ×0.95，永久累积且不恢复；现改为限时 `weakened`/`slowness`/`stunned` 状态。
+
+**同轮修复的地形写入空转（v0.59.36）**：`MapAction.terraformMain(tile, type, true)` 传的是 `pSkipTerraform=true`，
+内部整段 `setTileTypes` 被跳过——等于"虚空裂隙填地形"和"造陆技能"从来没真正改过地形，只闪了一下。
+两处改为传 `TerraformOptions`（`nothing`，不闪白），现在真的会写。
 
 **觉醒预览（v0.59.35）**：`AbilityCodexAffinity.PeekForActor` 只读返回当前亲和下最可能的 3 条超能（不写入、不解锁，按单位缓存 8s），单位窗对未觉醒单位显示"可觉醒"一行——把"基因 → 超能"的因果放到第一屏。同时低阶（1~3 阶）把机械/概念/命运/时空/时间五系权重 ×1.9，4~6 阶 ×1.3，避免第一印象只剩火水风雷。
 
@@ -398,7 +430,8 @@ flowchart TD
 | `DSAoEDamageManager` | 范围伤害收集/去重/分帧应用，防同帧递归 |
 | `DSTerrainDestruction` | 按境界平衡表破坏地形（半径来自 `CombatBalance`），带纹理遮罩 alpha 收缩 |
 | `AbilityCodexEffect` | 图鉴超能统一执行（代价/伤害/治疗/控制/地形） |
-| `DSDomainSystem` | 领域展开/维持/范围压制 + 法则层（熔地/血偿/械灵空封锁，见 §5.7） |
+| `DSDomainSystem` | 领域展开/维持/范围压制 + 法则层（地形/血偿/金属·灵·空封锁，见 §5.7） |
+| `DomainTerrainLaw` | 领域内 13 系地形改写（原版 `TileLibrary` / `TopTileLibrary` 资产），带安全门与预算 |
 | 领域视觉 | `DomainFieldFx`（6~10 阶，元素帧书/程序化兜底）；`DomainAuraFx` 为 11 阶身份光环，另计，不属领域演出 |
 
 ## 7. 状态与抗性

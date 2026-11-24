@@ -102,7 +102,8 @@ namespace Code.Realm
                             bool liquidish = tile.Type.liquid;
                             bool tooLow = tile.Type.id != null && (tile.Type.id.Contains("pit") || tile.Type.id.Contains("ocean") || tile.Type.id.Contains("deep"));
                             if (!liquidish && !tooLow) continue;
-                            MapAction.terraformMain(tile, land, true);
+                            // v0.59.36：同样修掉 skipTerraform=true 的空转（原来造陆只闪不改地形）
+                            MapAction.terraformMain(tile, land, AssetManager.terraform.get("nothing"));
                             if (tile.top_type != null) MapAction.removeGreens(tile);
                             changed++;
                         }

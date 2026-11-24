@@ -50,7 +50,9 @@ namespace Code.Disaster
                         {
                             object original = tile.Type;   // 存原始地形引用，消散时反射还原
                             if (original == riftTile) continue;
-                            MapAction.terraformMain(tile, riftTile, true);
+                            // v0.59.36：原实现传 skipTerraform=true，MapAction 会整段跳过 setTileTypes，
+                            // 等于裂隙从来没真正改过地形。这里改传 TerraformOptions（nothing=不闪白）。
+                            MapAction.terraformMain(tile, riftTile, AssetManager.terraform.get("nothing"));
                             if (tile.top_type != null) MapAction.removeGreens(tile);
                             rift.ModifiedTiles.Add(new RiftModifiedTile { X = cx + dx, Y = cy + dy, OriginalType = original });
                             changed++;

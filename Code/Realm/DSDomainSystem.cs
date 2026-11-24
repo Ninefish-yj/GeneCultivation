@@ -83,6 +83,7 @@ namespace Code.Realm
             s_suppressed.Clear();
             s_pulseDrain = 0f;
             s_nextPulse = 0f;
+            DomainTerrainLaw.Clear();
         }
 
         private static void PurgeStale(float now)
@@ -332,8 +333,8 @@ namespace Code.Realm
                     // 血偿法则（v0.59.35）：按最大生命抽血，抽到的血回给领域主人（见 self）
                     DrainHealth(caster, target, 0.012f);
                     break;
-                case "machine":
-                    if (UnityEngine.Random.value < 0.25f)       // 概率额外打击
+                case "metal":
+                    if (UnityEngine.Random.value < 0.25f)       // 概率额外打击（金属/机巧系）
                     {
                         try { target.getHit(damage * 0.5f, false, AttackType.Other, caster, false, false, true); }
                         catch { }
@@ -393,11 +394,19 @@ namespace Code.Realm
         private static void ApplyLawOnPulse(Actor caster, string element, int tier)
         {
             if (caster == null || string.IsNullOrEmpty(element)) return;
-            if (element != "fire") return;                 // 只有火系有原版熔岩地形可写
-            int phase = (int)(Time.unscaledTime / Mathf.Max(1f, PulseInterval) + caster.getID()) % 6;
-            if (phase != 0) return;
-            try { Code.Combat.Fx.CombatFx.ApplyTerrain(caster.current_position, tier, element, caster, 0.9f); }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[DomainLaw] terrain: " + e.Message); }
+
+            if (element == "fire")
+            {
+                // 火系走既有的半径遮罩破坏（真的出岩浆+焦痕），节奏由相位错峰控制
+                int phase = (int)(Time.unscaledTime / Mathf.Max(1f, PulseInterval) + caster.getID()) % 6;
+                if (phase != 0) return;
+                try { Code.Combat.Fx.CombatFx.ApplyTerrain(caster.current_position, tier, element, caster, 0.9f); }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[DomainLaw] terrain: " + e.Message); }
+                return;
+            }
+
+            // 其余 12 系写原版地形/植被资产（冻土/沼泽/丛林/沙地/赛博/晶簇/圣辉/腐化/血肉/奇点/附魔/稀树草原）
+            DomainTerrainLaw.OnPulse(caster, element, tier);
         }
 
         /// <summary>
@@ -419,7 +428,8 @@ namespace Code.Realm
 
                 string el = Code.Combat.Fx.ElementTraceFx.PrimaryElement(owner);
                 float chance;
-                if (el == "machine") chance = 0.60f;
+                // 注意：PrimaryElement 只会返回图鉴映射后的 13 系 id（金属系是 "metal"，没有 "machine"）
+                if (el == "metal") chance = 0.60f;
                 else if (el == "spirit") chance = 0.45f;
                 else if (el == "space") chance = 0.35f;
                 else continue;
