@@ -11944,7 +11944,7 @@
     "capped": false,
     "art": "DetailedStormCloud",
     "sub_art": "DetailedDebrisCone",
-    "framebook": "",
+    "framebook": "gc_eagle_dive",
     "rgb": "0xE4D18B",
     "scale": 1.7,
     "t_mult": 1.8,

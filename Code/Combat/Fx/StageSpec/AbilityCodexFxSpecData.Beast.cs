@@ -117,7 +117,7 @@ namespace Code.Combat.Fx
                 "DetailedSoulChain|RuneRing", 2, 1, 4, 3, ""),
             new CodexStageFx("sprite_045", 3, "DetailedStormCloud", "DetailedDebrisCone", 1.70f, 1.80f, 0xE4D18Bu, false,
                 new float[] { 0.18f, 0.32f, 0.76f, 0.50f, 0.94f, 0.41f, 0.76f, 0.95f, 0.00f, 1.26f, 0.00f, 1.00f, 0.31f, 1.40f, 0.10f },
-                "DetailedSoulChain|RuneRing|DetailedAbyssRift|DivineCircle", 3, 1, 4, 3, ""),
+                "DetailedSoulChain|RuneRing|DetailedAbyssRift|DivineCircle", 3, 1, 4, 3, "gc_eagle_dive"),
             new CodexStageFx("sprite_046", 1, "DetailedRockSpikes", "DetailedSoulChain", 1.00f, 1.00f, 0xA8B898u, false,
                 new float[] { 0.05f, 0.11f, 0.60f, 0.20f, 0.80f, 0.28f, 0.28f, 0.95f, 0.00f, 3.00f, 25.00f, 1.00f, 0.12f, 0.55f, 0.00f },
                 "", 1, 0, 5, 3, ""),
