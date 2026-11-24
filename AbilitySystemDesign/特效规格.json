@@ -65642,7 +65642,7 @@
     "capped": false,
     "art": "DetailedPoisonBloom",
     "sub_art": "DetailedWorldTree",
-    "framebook": "",
+    "framebook": "gc_fungal_mat",
     "rgb": "0xB2D166",
     "scale": 1.7,
     "t_mult": 1.8,

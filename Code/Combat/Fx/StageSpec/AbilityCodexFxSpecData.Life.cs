@@ -207,7 +207,7 @@ namespace Code.Combat.Fx
                 "DetailedHealingBloom|RuneRing", 1, 6, 3, 2, ""),
             new CodexStageFx("sprite_253", 3, "DetailedPoisonBloom", "DetailedWorldTree", 1.70f, 1.80f, 0xB2D166u, false,
                 new float[] { 0.18f, 0.32f, 1.08f, 0.54f, 1.44f, 0.67f, 0.81f, 0.95f, 0.00f, 6.30f, 16.80f, 1.00f, 0.24f, 0.67f, 0.10f },
-                "DetailedHealingBloom|RuneRing|DetailedHolyWheel|DivineCircle", 2, 6, 3, 2, ""),
+                "DetailedHealingBloom|RuneRing|DetailedHolyWheel|DivineCircle", 2, 6, 3, 2, "gc_fungal_mat"),
             new CodexStageFx("sprite_254", 1, "DetailedBloodMoon", "DetailedPoisonBloom", 1.00f, 1.00f, 0xD84038u, false,
                 new float[] { 0.09f, 0.17f, 0.60f, 0.20f, 0.80f, 0.45f, 0.45f, 0.95f, 0.00f, 3.50f, 25.00f, 1.00f, 0.12f, 0.55f, 0.00f },
                 "", 1, 0, 3, 2, ""),
