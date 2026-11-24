@@ -196,6 +196,10 @@ namespace Code.Combat.AI
             if (enemy == null || !enemy.isAlive() || enemy == self) enemy = nearest;
             if (enemy == null) return false;
 
+            // v0.59.35 领域封锁法则：站在敌方械域/灵域/空域里，出招被打断——这一下只能普攻。
+            // 与「领域减伤」区分：这是"规则"（放不出来），不是"数值"（放出来但不疼）。
+            if (Code.Realm.DSDomainSystem.IsMoveLocked(self)) return false;
+
             // v0.21.23 真走位：先按超能风格调整站位（投射拉开/近战贴脸/控制游走），再出招
             //  —— 走原版 Actor.moveTo 寻路、每单位 2s 冷却、目标格校验、全 try-catch（防崩溃）
             CombatStanceAI.AdjustStance(self, enemy);

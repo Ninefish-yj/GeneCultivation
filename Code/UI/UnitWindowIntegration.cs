@@ -113,6 +113,18 @@ namespace Code.UI
                         Mathf.RoundToInt(rage) + " / " + Mathf.RoundToInt(Code.Combat.RageSystem.MaxRage),
                         null, MetaType.None, -1L, false, null, null, null, false);
                 }
+                else
+                {
+                    // 行1.1：尚未觉醒——把"基因 → 可觉醒超能"的因果摆到第一屏（v0.59.35）。
+                    // 玩家先看到"我会变成什么"，而不是先看到一堆属性加成；
+                    // 这也是与"刷词条堆数值"的武道模组最直观的分界。
+                    string peek = Safe(() => Code.Realm.AbilityCodex.AbilityCodexAffinity.PeekForActor(actor, 3));
+                    if (!string.IsNullOrEmpty(peek))
+                    {
+                        ShowStatRow(__instance, UILocalization.Get("unit_awaken_preview"), peek,
+                            null, MetaType.None, -1L, false, null, null, null, false);
+                    }
+                }
                 // 行1.2：登神级种族（11阶以上脱离原种族成为独立种族，种族名=前缀称号+之裔；真神用神名）
                 if (Code.Realm.TranscendentSpeciesSystem.IsTranscendent(actor))
                 {

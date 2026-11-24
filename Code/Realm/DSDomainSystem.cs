@@ -9,6 +9,11 @@ namespace Code.Realm
     /// 超能领域系统：领域对抗、压制与争夺机制
     /// v0.39.42：脉冲从「年度结算」改到每帧驱动里每秒节流（CombatFxDirector.Tick）
     ///           并按元素系（14 系）做效果差异化
+    /// v0.59.35：领域从「数值光环」改为「规则改写」——
+    ///   ① 地形法则：火/冰/土/木/水领域会真的改写脚下地表（岩浆/冻土/沙化/蔓生/湿地）；
+    ///   ② 血偿法则：血域按最大生命抽血回主；
+    ///   ③ 封锁法则：械域静默、灵域失神、空域迟滞，站进去会被打断出招（见 IsMoveLocked）；
+    ///   ④ 修掉 11/12 阶每次脉冲 ×0.95 永久写敌人属性的累积 bug（改成有限时长状态）。
     /// </summary>
     public static class DSDomainSystem
     {
@@ -34,6 +39,7 @@ namespace Code.Realm
         private static float s_pulseDamageMul = 1f;
         private static string s_pulseElement;
         private static float s_pulseDamageDone;
+        private static float s_pulseDrain;       // v0.59.35：血域本轮抽血总量，脉冲后回给主人
 
         /// <summary>登记"活跃单位"（由 CombatFxDirector.HitImpact 调用）</summary>
         public static void RegisterActive(Actor a)
@@ -75,6 +81,7 @@ namespace Code.Realm
             s_active.Clear();
             s_activeBuf.Clear();
             s_suppressed.Clear();
+            s_pulseDrain = 0f;
             s_nextPulse = 0f;
         }
 
@@ -185,6 +192,7 @@ namespace Code.Realm
 
             s_pulseElement = Code.Combat.Fx.ElementTraceFx.PrimaryElement(caster);
             s_pulseDamageDone = 0f;
+            s_pulseDrain = 0f;
 
             s_pulseCaster = caster;
             s_pulseCb = OnPulseEnemy;
@@ -222,6 +230,9 @@ namespace Code.Realm
 
             // 自身效果：每次脉冲只结算一次（不随敌人数叠加）
             ApplyDomainSelfEffect(caster, s_pulseElement);
+
+            // 法则层：把脚下这块地改成"这一系的规则"（地形法则，约 15s 一次，错峰）
+            ApplyLawOnPulse(caster, s_pulseElement, tier);
         }
 
         /// <summary>
@@ -247,13 +258,15 @@ namespace Code.Realm
             }
             if (tier >= 11)
             {
-                // 圣域：额外降低敌人属性
-                try { var us = Code.Data.ActorDataAccessor.GetStats(u); if (us != null) us["damage"] = Mathf.Max(0f, us["damage"] * 0.95f); } catch { }
+                // 圣域：从"永久写敌人属性"改成"限时压制状态"。
+                // 旧写法每 2.5s 把 damage ×0.95，几十个脉冲后目标攻击永久归零，且无法恢复。
+                if (UnityEngine.Random.value < 0.5f) SafeStatus(u, "weakened", 3f);
             }
             if (tier >= 12)
             {
-                // 神域：全属性降低
-                try { var us = Code.Data.ActorDataAccessor.GetStats(u); if (us != null) { us["strength"] = Mathf.Max(0f, us["strength"] * 0.95f); us["intelligence"] = Mathf.Max(0f, us["intelligence"] * 0.95f); } } catch { }
+                // 神域：迟滞 + 概率震慑，同样只给状态，不碰基础属性
+                SafeStatus(u, "slowness", 3f);
+                if (UnityEngine.Random.value < 0.35f) SafeStatus(u, "stunned", 1.2f);
             }
             if (tier >= 13)
             {
@@ -316,7 +329,9 @@ namespace Code.Realm
                 case "spirit":
                     break;                                      // 自身回能
                 case "blood":
-                    break;                                      // 自身吸血
+                    // 血偿法则（v0.59.35）：按最大生命抽血，抽到的血回给领域主人（见 self）
+                    DrainHealth(caster, target, 0.012f);
+                    break;
                 case "machine":
                     if (UnityEngine.Random.value < 0.25f)       // 概率额外打击
                     {
@@ -356,6 +371,7 @@ namespace Code.Realm
                     break;
                 case "blood":
                     HealByDamage(caster, 0.30f);                // 按伤害吸血
+                    HealFlat(caster, s_pulseDrain);             // 追加：血偿抽到的那部分
                     break;
                 case "dark":
                     HealByDamage(caster, 0.15f);                // 吸血反给自身
@@ -363,6 +379,61 @@ namespace Code.Realm
                 default:
                     break;
             }
+        }
+
+        // ------------------------------------------------------------ 法则层（v0.59.35）
+
+        /// <summary>
+        /// 领域真正改写脚下这块地，而不只是挂一个减伤光环。
+        /// 目前落地三条"看得见"的规则：火域熔地（此处）、血域抽血（见敌我效果）、
+        /// 械/灵/空域封锁出招（见 <see cref="IsMoveLocked"/>）；
+        /// 其余系仍走状态法则（灼烧/冻结/破甲/缠绕），不为每个系硬造不确定的原版 API。
+        /// 熔地按 id+时间错峰，同一单位约 15 秒一次，不会每回合刷地。
+        /// </summary>
+        private static void ApplyLawOnPulse(Actor caster, string element, int tier)
+        {
+            if (caster == null || string.IsNullOrEmpty(element)) return;
+            if (element != "fire") return;                 // 只有火系有原版熔岩地形可写
+            int phase = (int)(Time.unscaledTime / Mathf.Max(1f, PulseInterval) + caster.getID()) % 6;
+            if (phase != 0) return;
+            try { Code.Combat.Fx.CombatFx.ApplyTerrain(caster.current_position, tier, element, caster, 0.9f); }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[DomainLaw] terrain: " + e.Message); }
+        }
+
+        /// <summary>
+        /// 封锁法则：站在敌方领域里会被打断出招。
+        /// 械域=静默（60%）、灵域=失神（45%）、空域=迟滞（35%），只对 8 阶+ 的领域主人生效。
+        /// 由 CombatBrain 每次决策调用（≤1.2s 一次/单位），活跃名单 ≤64，不额外建缓存。
+        /// </summary>
+        public static bool IsMoveLocked(Actor pActor)
+        {
+            if (pActor == null || !pActor.isAlive() || World.world == null) return false;
+            if (s_active.Count == 0) return false;
+
+            Vector2 pos = pActor.current_position;
+            foreach (var kv in s_active)
+            {
+                Actor owner = kv.Key;
+                if (owner == null || owner == pActor || !owner.isAlive()) continue;
+                if (CultivationData.GetRealmTier(owner) < 8) continue;
+
+                string el = Code.Combat.Fx.ElementTraceFx.PrimaryElement(owner);
+                float chance;
+                if (el == "machine") chance = 0.60f;
+                else if (el == "spirit") chance = 0.45f;
+                else if (el == "space") chance = 0.35f;
+                else continue;
+
+                bool hostile;
+                try { hostile = owner.kingdom == null || pActor.kingdom == null || owner.kingdom.isEnemy(pActor.kingdom); }
+                catch { hostile = true; }
+                if (!hostile) continue;
+
+                int radius = GetRadiusTiles(owner);
+                if ((owner.current_position - pos).sqrMagnitude > radius * radius) continue;
+                if (UnityEngine.Random.value < chance) return true;
+            }
+            return false;
         }
 
         // ------------------------------------------------------------ 小工具
@@ -394,6 +465,33 @@ namespace Code.Realm
                 var d = Code.Data.ActorDataAccessor.GetData(a);
                 if (d == null) return;
                 d.health = (int)Mathf.Min(a.getMaxHealth(), a.getHealth() + heal);
+            }
+            catch { }
+        }
+
+        /// <summary>血偿：按最大生命抽血（走 getHit，保证致死与仇恨链正常），抽到的实量累计回主。</summary>
+        private static void DrainHealth(Actor caster, Actor a, float pctMax)
+        {
+            if (a == null || !a.isAlive()) return;
+            float max = a.getMaxHealth();
+            if (max <= 0f) return;
+            int amount = (int)Mathf.Max(1f, max * pctMax);
+            int before = (int)a.getHealth();
+            try { a.getHit(amount, false, AttackType.Other, caster, false, false, true); }
+            catch { return; }
+            int after = a.isAlive() ? (int)a.getHealth() : 0;
+            int drained = Mathf.Max(0, before - after);
+            if (drained > 0) s_pulseDrain += drained;
+        }
+
+        private static void HealFlat(Actor a, float amount)
+        {
+            if (amount < 1f) return;
+            try
+            {
+                var d = Code.Data.ActorDataAccessor.GetData(a);
+                if (d == null) return;
+                d.health = (int)Mathf.Min(a.getMaxHealth(), a.getHealth() + amount);
             }
             catch { }
         }

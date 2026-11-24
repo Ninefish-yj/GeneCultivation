@@ -373,6 +373,22 @@ flowchart TD
 - 视觉半径 4 格为当前默认，实机观感偏大/偏小再调。
 - 13 系领域帧书已接入（`gc_domain_*`）；首帧自检结论：fire/wind 通透，water/wood/thunder/light/spirit 内部偏亮（叠浅色地表易泛白），ice/metal/blood 结构需重出——实机叠加后再决定返工范围。
 
+**领域法则（v0.59.35）**：领域不再只是"减伤光环"，而是改写脚下这块地的规则。
+
+| 法则 | 系 | 具体规则 | 实现 |
+| --- | --- | --- | --- |
+| 熔地 | fire | 领域内地面真的转成岩浆（原版火系地形） | `ApplyLawOnPulse` → `CombatFx.ApplyTerrain`，按 id+时间错峰约 15s 一次 |
+| 血偿 | blood | 每次脉冲按目标最大生命 1.2% 抽血，抽到的量回给领域主人 | `DrainHealth` + `HealFlat` |
+| 静默 | machine | 站进械域，出招被打断（60%），只能普攻 | `IsMoveLocked` → `CombatBrain.DecideFor` 前置门 |
+| 失神 | spirit | 出招被打断（45%） | 同上 |
+| 迟滞 | space | 出招被打断（35%） | 同上 |
+
+- 封锁只对 **8 阶+** 的领域主人生效，且要求敌对；概率写在 `IsMoveLocked` 内，读作"领域在压你"，不是"技能坏了"。
+- 其余系维持状态法则（灼烧/冻结/破甲/缠绕/吸血），不为每个系硬造不确定的原版 API。
+- **同轮修复**：11/12 阶旧实现每个脉冲把敌人 `damage/strength/intelligence` ×0.95，永久累积且不恢复；现改为限时 `weakened`/`slowness`/`stunned` 状态。
+
+**觉醒预览（v0.59.35）**：`AbilityCodexAffinity.PeekForActor` 只读返回当前亲和下最可能的 3 条超能（不写入、不解锁，按单位缓存 8s），单位窗对未觉醒单位显示"可觉醒"一行——把"基因 → 超能"的因果放到第一屏。同时低阶（1~3 阶）把机械/概念/命运/时空/时间五系权重 ×1.9，4~6 阶 ×1.3，避免第一印象只剩火水风雷。
+
 **版本同步约定**：领域视觉改造落地并发版时，`mod.json` 的 `version` 按规则 +1；更新日志走纯列表、无版本号无特殊符号；`description` 固定世界观文案保持不动。本轮方向梳理不改版本、不发版。
 
 ## 6. 范围伤害与地形破坏
@@ -382,7 +398,7 @@ flowchart TD
 | `DSAoEDamageManager` | 范围伤害收集/去重/分帧应用，防同帧递归 |
 | `DSTerrainDestruction` | 按境界平衡表破坏地形（半径来自 `CombatBalance`），带纹理遮罩 alpha 收缩 |
 | `AbilityCodexEffect` | 图鉴超能统一执行（代价/伤害/治疗/控制/地形） |
-| `DSDomainSystem` | 领域展开/维持/范围压制（6 阶+ 逻辑，无专属常驻视觉，见 §5.7） |
+| `DSDomainSystem` | 领域展开/维持/范围压制 + 法则层（熔地/血偿/械灵空封锁，见 §5.7） |
 | 领域视觉 | `DomainFieldFx`（6~10 阶，元素帧书/程序化兜底）；`DomainAuraFx` 为 11 阶身份光环，另计，不属领域演出 |
 
 ## 7. 状态与抗性

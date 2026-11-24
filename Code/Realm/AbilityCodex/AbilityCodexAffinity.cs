@@ -3,12 +3,16 @@
 // v0.50.0 起取代 GeneAffinityBridge.RollPrototype 的 398 原型抽取。
 // ============================================================
 
+using System.Collections.Generic;
 using Code.Data;
 
 namespace Code.Realm.AbilityCodex
 {
     public static class AbilityCodexAffinity
     {
+        private struct PeekEntry { public float At; public string Text; public int Count; }
+        private static readonly Dictionary<long, PeekEntry> _peekCache = new Dictionary<long, PeekEntry>();
+
         /// <summary>已定相则原样返回；否则抽取并写入单位，同时解锁对应本源/机制基因。</summary>
         public static AbilityCodexEntry RollForActor(Actor pActor)
         {
@@ -21,14 +25,15 @@ namespace Code.Realm.AbilityCodex
             if (all == null || all.Count == 0) return null;
 
             float total = 0f;
-            for (int i = 0; i < all.Count; i++) total += WeightOf(pActor, all[i]);
+            int realmTier = CultivationData.GetRealmTier(pActor);
+            for (int i = 0; i < all.Count; i++) total += WeightOf(pActor, all[i], realmTier);
             if (total <= 0f) total = all.Count;
 
             float roll = UnityEngine.Random.value * total;
             AbilityCodexEntry picked = all[all.Count - 1];
             for (int i = 0; i < all.Count; i++)
             {
-                roll -= WeightOf(pActor, all[i]);
+                roll -= WeightOf(pActor, all[i], realmTier);
                 if (roll <= 0f) { picked = all[i]; break; }
             }
 
@@ -41,13 +46,81 @@ namespace Code.Realm.AbilityCodex
             return picked;
         }
 
-        private static float WeightOf(Actor pActor, AbilityCodexEntry pEntry)
+        private static float WeightOf(Actor pActor, AbilityCodexEntry pEntry, int pRealmTier)
         {
             if (pEntry == null) return 0f;
             float weight = RarityWeight(pEntry.Tier);
             if (CultivationData.IsElementUnlocked(pActor, AbilityCodexGenes.EssenceGeneOf(pEntry))) weight *= 2.2f;
             if (CultivationData.IsElementUnlocked(pActor, AbilityCodexGenes.MechanismGeneOf(pEntry))) weight *= 1.6f;
+
+            // v0.59.35：低阶先把"本模组独有"的系推到台前。
+            // 火水风雷是所有修仙/武道 mod 共有的第一印象；机械/概念/命运/时空/时间才是这里的辨识度。
+            // 1~3 阶 ×1.9，4~6 阶 ×1.3，7 阶起回到 1（高境界按稀有度正常抽）。
+            if (IsSignatureSeries(pEntry.Series))
+            {
+                if (pRealmTier <= 3) weight *= 1.9f;
+                else if (pRealmTier <= 6) weight *= 1.3f;
+            }
             return weight;
+        }
+
+        /// <summary>本模组独有、且其他修仙/武道模组基本没有的系。</summary>
+        private static bool IsSignatureSeries(AbilitySeries pSeries)
+        {
+            return pSeries == AbilitySeries.Machine
+                || pSeries == AbilitySeries.Concept
+                || pSeries == AbilitySeries.Fate
+                || pSeries == AbilitySeries.Space
+                || pSeries == AbilitySeries.Time;
+        }
+
+        /// <summary>
+        /// 只读预览：按当前亲和返回最可能觉醒的前 N 条超能（不写入、不解锁）。
+        /// 单位窗用它把"基因 → 超能"的因果摆在第一屏，而不是让玩家先看属性。
+        /// 结果按单位缓存 8 秒，避免窗口刷新时反复排序 396 条。
+        /// </summary>
+        public static string PeekForActor(Actor pActor, int pCount)
+        {
+            if (pActor == null || pCount <= 0) return string.Empty;
+            float now = UnityEngine.Time.unscaledTime;
+            long id = pActor.getID();
+
+            PeekEntry cached;
+            if (_peekCache.TryGetValue(id, out cached) && cached.Count == pCount && now - cached.At < 8f)
+                return cached.Text;
+
+            var all = AbilityCodexDb.All;
+            if (all == null || all.Count == 0) return string.Empty;
+
+            int tier = CultivationData.GetRealmTier(pActor);
+            var scored = new List<KeyValuePair<float, AbilityCodexEntry>>(all.Count);
+            for (int i = 0; i < all.Count; i++)
+            {
+                float w = WeightOf(pActor, all[i], tier);
+                if (w > 0f) scored.Add(new KeyValuePair<float, AbilityCodexEntry>(w, all[i]));
+            }
+            scored.Sort((a, b) => b.Key.CompareTo(a.Key));
+
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < scored.Count && i < pCount; i++)
+            {
+                if (i > 0) sb.Append(" / ");
+                sb.Append(scored[i].Value.Name);
+            }
+            string text = sb.ToString();
+
+            if (_peekCache.Count > 256) PrunePeek(now);
+            _peekCache[id] = new PeekEntry { At = now, Text = text, Count = pCount };
+            return text;
+        }
+
+        private static void PrunePeek(float pNow)
+        {
+            var dead = new List<long>();
+            foreach (var kv in _peekCache)
+                if (pNow - kv.Value.At > 60f) dead.Add(kv.Key);
+            for (int i = 0; i < dead.Count; i++) _peekCache.Remove(dead[i]);
+            if (_peekCache.Count > 512) _peekCache.Clear();   // 兜底：极端人口下不无限长
         }
 
         /// <summary>阶位越高越稀有：1 阶最常见，9 阶极罕见。</summary>
