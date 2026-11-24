@@ -40412,7 +40412,7 @@
     "capped": false,
     "art": "DetailedVoidDistortion",
     "sub_art": "DetailedGlassShatter",
-    "framebook": "",
+    "framebook": "gc_hallucination",
     "rgb": "0xBA9FB1",
     "scale": 1.7,
     "t_mult": 1.8,

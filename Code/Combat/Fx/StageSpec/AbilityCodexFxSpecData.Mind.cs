@@ -225,7 +225,7 @@ namespace Code.Combat.Fx
                 "DetailedSealArray|RuneRing", 1, 2, 1, 1, ""),
             new CodexStageFx("sprite_156", 3, "DetailedVoidDistortion", "DetailedGlassShatter", 1.70f, 1.80f, 0xBA9FB1u, false,
                 new float[] { 0.18f, 0.32f, 1.08f, 0.54f, 1.44f, 0.62f, 0.75f, 0.95f, 0.00f, 5.40f, 16.80f, 1.00f, 0.22f, 0.62f, 0.00f },
-                "DetailedSealArray|RuneRing|DetailedStarChart|DivineCircle", 2, 2, 1, 1, ""),
+                "DetailedSealArray|RuneRing|DetailedStarChart|DivineCircle", 2, 2, 1, 1, "gc_hallucination"),
             new CodexStageFx("sprite_157", 1, "DetailedSoulLantern", "DetailedVoidDistortion", 1.00f, 1.00f, 0x8FC8C0u, false,
                 new float[] { 0.10f, 0.18f, 0.60f, 0.20f, 0.70f, 0.52f, 0.52f, 0.95f, 0.00f, 2.00f, 25.00f, 1.00f, 0.12f, 0.55f, 0.08f },
                 "", 1, 0, 1, 1, ""),
