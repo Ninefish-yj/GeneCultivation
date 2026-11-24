@@ -73,7 +73,7 @@
 **复核归类（本轮）**：
 - 池内分流已落地（2）：289、291（见 §4.2）。
 - 手绘候选，池内无专属形（5）：060 象踏、091 裂地击、096 大地震、097 万钧（物理冲击组）、251 万藤。
-- 实机复核暂不动（9）：156 幻觉、165 万物归心、198 天地逆转、226 逆流、253 菌毯、259 生生不息、297 万物终结、330 命运主宰、396 万物有价。
+- 实机复核升手绘已落地（9）：156 幻觉、165 万物归心、198 天地逆转、226 逆流、253 菌毯、259 生生不息、297 万物终结、330 命运主宰、396 万物有价（落地明细见 §6.3）。
 
 ### 4.1 物理冲击组（Body/Beast，4 条，雷同最集中）
 
@@ -90,26 +90,26 @@
 |---|---|---|---|---|
 | 289 | 死亡领域 | Death | ~~AbyssRift / SoulLantern~~ → SoulLantern / VoidDistortion | **已落地**（7595dec0）：主 `SoulLantern`（引魂笼罩），副 `VoidDistortion`（Death 副池虚空弥漫） |
 | 291 | 万物凋敝 | Death | ~~AbyssRift / PoisonBloom~~ → BloodMoon / PoisonBloom | **已落地**（7595dec0）：主 `BloodMoon`（枯败血色），副毒花保留 |
-| 297 | 万物终结 | Death | AbyssRift / DebrisCone | 崩解归寂；裂隙主件保留，副碎屑锥中性；实机复核暂不动 |
+| 297 | 万物终结 | Death | AbyssRift / DebrisCone | **已落地**（f7e27b88 素材 / 07a44c88 代码）：`gc_ending_all` 24 帧循环 Ground/Additive，深渊裂隙崩解归寂 |
 
 ### 4.3 生命组（Life，3 条，树/花/毒花交叉）
 
 | 编号 | 名称 | 系 | 演出主 / 副 | 初步倾向 |
 |---|---|---|---|---|
 | 251 | 万藤 | Life | WorldTree / SoulChain | 藤蔓缠绕生长；池内毒花/治疗花不贴藤，手绘候选 |
-| 253 | 菌毯 | Life | PoisonBloom / WorldTree | 菌丝铺地；毒花主件贴合度待实机，不足手绘 |
-| 259 | 生生不息 | Life | WorldTree / HealingBloom | 持续回复；可先分流主 → 治疗花，不足再手绘 |
+| 253 | 菌毯 | Life | PoisonBloom / WorldTree | **已落地**（337549e3 素材 / d7f11875 代码）：`gc_fungal_mat` 24 帧循环 Ground/Additive，放射菌丝脉络铺地 |
+| 259 | 生生不息 | Life | WorldTree / HealingBloom | **已落地**（ce160c77 素材 / 6f4c4f4b 代码）：`gc_everlife` 24 帧循环 Ground/Additive，生命光垫草木萌发 |
 
 ### 4.4 散条（6 条）
 
 | 编号 | 名称 | 系 | 演出主 / 副 | 初步倾向 |
 |---|---|---|---|---|
-| 156 | 幻觉 | Mind | VoidDistortion / GlassShatter | 感知扭曲 + 碎玻璃，组合已有区分；实机复核 |
-| 165 | 万物归心 | Mind | SoulChain / HolyWheel | 魂链 + 圣光轮；实机复核 |
-| 198 | 天地逆转 | Space | VoidDistortion / ShockRings | 空间扭曲 + 中性冲击环；实机复核 |
-| 226 | 逆流 | Time | Hourglass / StarChart | 沙漏 + 星图；实机复核 |
-| 330 | 命运主宰 | Fate | StarChart / HolyWheel | 星图 + 圣光轮；与 317 分流后复核 |
-| 396 | 万物有价 | Concept | RuneMandal / HolyWheel | 曼陀罗 + 圣光轮；实机复核 |
+| 156 | 幻觉 | Mind | VoidDistortion / GlassShatter | **已落地**（a4998f24 素材 / 32c0da91 代码）：`gc_hallucination` 24 帧循环 Ground/Additive，紫雾扭曲旋涡 + 碎晶虚影 |
+| 165 | 万物归心 | Mind | SoulChain / HolyWheel | **已落地**（8408b735 素材 / 830afdd3 代码）：`gc_minds_unite` 24 帧循环 Ground/Additive，魂链光丝向心收拢 |
+| 198 | 天地逆转 | Space | VoidDistortion / ShockRings | **已落地**（9820b481 素材 / 56182fd0 代码）：`gc_sky_turn` 24 帧循环 Ground/Additive，逆旋旋涡 + 空间碎片冲击环 |
+| 226 | 逆流 | Time | Hourglass / StarChart | **已落地**（87146f53 素材 / 8efa7384 代码）：`gc_time_reverse` 24 帧循环 Ground/Additive，沙漏光团逆旋回卷 |
+| 330 | 命运主宰 | Fate | StarChart / HolyWheel | **已落地**（a399c7c2 素材 / 53b96634 代码）：`gc_fate_master` 24 帧循环 Ground/Additive，命运星盘符文轮转 |
+| 396 | 万物有价 | Concept | RuneMandal / HolyWheel | **已落地**（41fbbc09 素材 / e1046fc7 代码）：`gc_equal_price` 24 帧循环 Ground/Additive，法则天平符文轮盘 |
 
 ---
 
@@ -165,13 +165,29 @@
 | 097 | 万钧 | Body / Burst | Top | 重压砸下地陷，碎石尘烟向上爆发翻卷，冷灰 | 0x8A8A98 → 0x9B9BA7 | **已落地**（468bb9ac 素材 / 3be878a9 代码）：`gc_heavy_smite` 16 帧单次 Top/Additive |
 | 251 | 万藤 | Life / Field | Ground | 青绿卷须藤蔓蔓延缠绕，小叶卷须束缚，嫩绿 | 0x7FC890 → 0xA7D180 | **已落地**（3f347e33 素材 / a39f18c7 代码）：`gc_tangle_vines` 24 帧循环 Ground/Additive，首尾闭合 MAE=0 |
 
+### 6.3 复核组升手绘落地（9 条，全 Field / Ground 24 帧循环）
+
+> 出图标准：三关键帧保持同一形体轮廓与构图对齐，仅变亮度 / 内部细节密度 / 外扩幅度（同形体渐显渐隐）；半透明柔辉体积感，盘内间隙透明、不蒙底色；Blend Additive，24fps，首尾闭合 MAE=0，仅三段挂接。
+
+| 编号 | 名称 | 系 / Pattern | 层 | 语义主题 | 配色（段1 → 段3 高光） | 落地帧书 |
+|---|---|---|---|---|---|---|
+| 156 | 幻觉 | Mind / Field | Ground | 紫雾扭曲旋涡 + 碎玻璃虚影环绕，迷离虚实 | 0x9A7FD8 → 0xBA9FB1 | **已落地**（a4998f24 素材 / 32c0da91 代码）：`gc_hallucination` 24 帧循环 Ground/Additive |
+| 165 | 万物归心 | Mind / Field | Ground | 魂链光丝四周向心收拢成旋涡光核 + 淡圣光环 | 0xA898C8 → 0xB5A7D0 | **已落地**（8408b735 素材 / 830afdd3 代码）：`gc_minds_unite` 24 帧循环 Ground/Additive |
+| 198 | 天地逆转 | Space / Field | Ground | 上下颠倒逆旋旋涡 + 冲击环外扩 + 虚空碎片 | 0x9A7FD8 → 0xA992DD | **已落地**（9820b481 素材 / 56182fd0 代码）：`gc_sky_turn` 24 帧循环 Ground/Additive |
+| 226 | 逆流 | Time / Field | Ground | 沙漏光团逆螺旋回卷，金褐时光星点回流 | 0xC8B898 → 0xD9C685 | **已落地**（87146f53 素材 / 8efa7384 代码）：`gc_time_reverse` 24 帧循环 Ground/Additive |
+| 253 | 菌毯 | Life / Field | Ground | 放射菌丝脉络铺地织网，孢子光点散布 | 0x8FC86A → 0xB2D166 | **已落地**（337549e3 素材 / d7f11875 代码）：`gc_fungal_mat` 24 帧循环 Ground/Additive |
+| 259 | 生生不息 | Life / Field | Ground | 生命光垫上茎叶光丝萌发舒展，生机光点上浮 | 0x7FC890 → 0x92D0A0 | **已落地**（ce160c77 素材 / 6f4c4f4b 代码）：`gc_everlife` 24 帧循环 Ground/Additive |
+| 297 | 万物终结 | Death / Field | Ground | 深渊裂隙裂开，碎屑凋零下沉，归寂暗紫幽辉 | 0x7A5AA8 → 0x8D72B5 | **已落地**（f7e27b88 素材 / 07a44c88 代码）：`gc_ending_all` 24 帧循环 Ground/Additive |
+| 330 | 命运主宰 | Fate / Field | Ground | 命运星盘双层符文环 + 轨道丝线，执掌乾坤 | 0x8AA8E8 → 0x9BB5EB | **已落地**（a399c7c2 素材 / 53b96634 代码）：`gc_fate_master` 24 帧循环 Ground/Additive |
+| 396 | 万物有价 | Concept / Field | Ground | 等价法则天平符文轮盘，两侧对称法则刻度 | 0xB48CD8 → 0xBF9DDD | **已落地**（41fbbc09 素材 / e1046fc7 代码）：`gc_equal_price` 24 帧循环 Ground/Additive |
+
 ---
 
 ## 7. 下一步建议顺序
 
 1. B 档 11 条分流 + C 档 261 手绘 + A 档 Death 两条分流 + A 档 5 条手绘候选均已落地推送；257 花海随 261 手绘解套，保留程序化池件复用。
 2. A 档 5 条手绘候选（§6.2 蓝图）已全部闭环：091 裂地击、060 象踏、096 大地震、097 万钧、251 万藤。
-3. 9 条实机复核暂不动条目（156/165/198/226/253/259/297/330/396）结合离线预览页实机再过一遍。
+3. 原 9 条实机复核条目（156/165/198/226/253/259/297/330/396）已全部升手绘落地（§6.3），复核组清零。
 
 ---
 
@@ -185,27 +201,27 @@
 | 097 | 万钧 | Body | stunned | RockSpikes | DebrisCone | RockSpikes | DebrisCone | A 待重判 |
 | 124 | 全知一瞬 | Perception | dodge | AtomArc | ShockRings | StarChart | ShockRings | B 分流 |
 | 126 | 天地耳目 | Perception | dodge | WorldTree | StarChart | WorldTree | StarChart | B 分流 |
-| 156 | 幻觉 | Mind | stunned | VoidDistortion | GlassShatter | VoidDistortion | GlassShatter | A 待重判 |
+| 156 | 幻觉 | Mind | stunned | VoidDistortion | GlassShatter | VoidDistortion | GlassShatter | 升手绘 |
 | 160 | 集体潜意识的低语 | Mind | rage | SoulChain | StarChart | SoulChain | StarChart | B 分流 |
-| 165 | 万物归心 | Mind | stunned | AtomOrb | HolyWheel | SoulChain | HolyWheel | A 待重判 |
+| 165 | 万物归心 | Mind | stunned | AtomOrb | HolyWheel | SoulChain | HolyWheel | 升手绘 |
 | 186 | 重力井 | Space | slowness | AtomFoldSeam | RockSpikes | VoidDistortion | RockSpikes | B 分流 |
-| 198 | 天地逆转 | Space | stunned | AtomGravityLens | ShockRings | VoidDistortion | ShockRings | A 待重判 |
+| 198 | 天地逆转 | Space | stunned | AtomGravityLens | ShockRings | VoidDistortion | ShockRings | 升手绘 |
 | 205 | 停秒 | Time | frozen | AtomRune | IceLotus | Hourglass | IceLotus | 例外保留 |
 | 224 | 岁月无声 | Time | weakened | AtomTimeRipple | WorldTree | Hourglass | WorldTree | B 分流 |
-| 226 | 逆流 | Time | dodge | AtomArc | StarChart | Hourglass | StarChart | A 待重判 |
+| 226 | 逆流 | Time | dodge | AtomArc | StarChart | Hourglass | StarChart | 升手绘 |
 | 251 | 万藤 | Life | ds_rooted | AtomVineWhip | SoulChain | WorldTree | SoulChain | A 待重判 |
-| 253 | 菌毯 | Life | ds_rooted | PoisonBloom | WorldTree | PoisonBloom | WorldTree | A 待重判 |
+| 253 | 菌毯 | Life | ds_rooted | PoisonBloom | WorldTree | PoisonBloom | WorldTree | 升手绘 |
 | 257 | 花海 | Life | dodge | AtomHeartbeatRing | WorldTree | HealingBloom | WorldTree | B 分流 |
-| 259 | 生生不息 | Life | shield | AtomVineWhip | HealingBloom | WorldTree | HealingBloom | A 待重判 |
+| 259 | 生生不息 | Life | shield | AtomVineWhip | HealingBloom | WorldTree | HealingBloom | 升手绘 |
 | 261 | 生命之泉 | Life | shield | AtomHeartbeatRing | WorldTree | HealingBloom | WorldTree | C 升手绘 |
 | 262 | 万物复苏 | Life | shield | AtomSporeCloud | HolyWheel | WorldTree | HolyWheel | B 分流 |
 | 289 | 死亡领域 | Death | weakened | AtomSoulFlame | SoulLantern | AbyssRift | SoulLantern | A 待重判 |
 | 291 | 万物凋敝 | Death | weakened | AtomSoulFlame | PoisonBloom | AbyssRift | PoisonBloom | A 待重判 |
-| 297 | 万物终结 | Death | weakened | AtomSoulFlame | DebrisCone | AbyssRift | DebrisCone | A 待重判 |
+| 297 | 万物终结 | Death | weakened | AtomSoulFlame | DebrisCone | AbyssRift | DebrisCone | 升手绘 |
 | 317 | 命运之轮 | Fate | stunned | AtomConstellation | ShockRings | StarChart | ShockRings | B 分流 |
-| 330 | 命运主宰 | Fate | stunned | AtomDiceMark | HolyWheel | StarChart | HolyWheel | A 待重判 |
+| 330 | 命运主宰 | Fate | stunned | AtomDiceMark | HolyWheel | StarChart | HolyWheel | 升手绘 |
 | 351 | 电磁网 | Machine | stunned | StormCloud | SoulChain | StormCloud | SoulChain | B 分流 |
 | 381 | 归一 | Concept | weakened | AtomCrack | WorldTree | RuneMandal | WorldTree | B 分流 |
 | 387 | 世界重写 | Concept | stunned | AtomCrack | WorldTree | RuneMandal | WorldTree | B 分流 |
 | 392 | 万物归一 | Concept | stunned | VoidDistortion | WorldTree | VoidDistortion | WorldTree | B 分流 |
-| 396 | 万物有价 | Concept | weakened | AtomShard | HolyWheel | RuneMandal | HolyWheel | A 待重判 |
+| 396 | 万物有价 | Concept | weakened | AtomShard | HolyWheel | RuneMandal | HolyWheel | 升手绘 |
