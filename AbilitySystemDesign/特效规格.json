@@ -83563,7 +83563,7 @@
     "capped": true,
     "art": "DetailedHolyWheel",
     "sub_art": "DetailedSoulChain",
-    "framebook": "",
+    "framebook": "gc_karmic_judgment",
     "rgb": "0xFFDD80",
     "scale": 1.45,
     "t_mult": 1.8,

@@ -243,7 +243,7 @@ namespace Code.Combat.Fx
                 "DetailedRuneMandal|RuneRing", 2, 1, 2, 1, ""),
             new CodexStageFx("sprite_323", 3, "DetailedHolyWheel", "DetailedSoulChain", 1.45f, 1.80f, 0xFFDD80u, true,
                 new float[] { 0.22f, 0.40f, 1.08f, 0.36f, 1.44f, 0.96f, 0.96f, 0.95f, 0.00f, 5.40f, 35.00f, 1.00f, 0.12f, 0.55f, 0.10f },
-                "DetailedRuneMandal|RuneRing|Burst", 3, 1, 2, 1, ""),
+                "DetailedRuneMandal|RuneRing|Burst", 3, 1, 2, 1, "gc_karmic_judgment"),
             new CodexStageFx("sprite_324", 1, "DetailedStarChart", "DetailedVoidDistortion", 1.00f, 1.00f, 0x8AA8E8u, false,
                 new float[] { 0.12f, 0.22f, 0.60f, 0.20f, 0.80f, 0.66f, 0.66f, 0.95f, 0.00f, 3.00f, 25.00f, 1.00f, 0.12f, 0.55f, 0.08f },
                 "", 1, 0, 2, 1, ""),
