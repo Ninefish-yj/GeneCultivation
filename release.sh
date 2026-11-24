@@ -117,26 +117,14 @@ if [ "${PUSHED:-0}" != "1" ]; then
 fi
 echo "[ OK ] pushed $(git rev-parse --short HEAD)"
 
-python - "$VER" <<'PY'
-import zipfile,os,sys,glob
-ver=sys.argv[1]
-os.makedirs('dist',exist_ok=True)
-out='dist/GeneCultivation_v%s.zip'%ver
-if os.path.exists(out): os.remove(out)
-z=zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED)
-n=0
-# 目录整体入包，但跳过任何开发残留（__pycache__/pyc/隐藏文件/备份）
-for d in ['Code','GameResources']:
-    for root,dirs,files in os.walk(d):
-        dirs[:] = [x for x in dirs if x not in ('__pycache__','bin','obj','.git','.vs')]
-        for f in files:
-            if f.startswith('.') or f.endswith(('.pyc','.pyo','.bak','.orig','.tmp','.psd','.xcf')): continue
-            p=os.path.join(root,f); z.write(p,p.replace(os.sep,'/')); n+=1
-# 语言文件只收 json：Locales 下的脚本/CSV/报告属开发物料，禁止入包
-for p in sorted(glob.glob('Locales'+os.sep+'*.json')):
-    z.write(p,p.replace(os.sep,'/')); n+=1
-for f in ['default_config.json','icon.png','LICENSE','mod.json','ModClass.cs','README.md']:
-    if os.path.exists(f): z.write(f,f); n+=1
-z.close()
-print('zip',out,round(os.path.getsize(out)/1024,1),'KB','files',n)
-PY
+# 打包：统一交给 tools/pack.ps1（唯一真源），
+# 避免"命令行发的包"和"菜单打的包"结构/内容不一致（历史上正是这里分叉的）
+mkdir -p dist
+PACK_PS="$REPO/tools/pack.ps1"
+OUT_PS="$REPO/dist"
+if command -v cygpath >/dev/null 2>&1; then
+  PACK_PS="$(cygpath -w "$PACK_PS")"
+  OUT_PS="$(cygpath -w "$OUT_PS")"
+fi
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PACK_PS" -OutDir "$OUT_PS"
+echo "[ OK ] 打包完成 -> dist/GeneCultivation_v$VER.zip"

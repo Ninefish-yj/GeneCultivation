@@ -63,7 +63,7 @@ dotnet build GeneCultivation.csproj -c Debug -p:UseSharedCompilation=false
 ├── default_config.json
 ├── icon.png
 ├── Code/                 # 全部 .cs 源码（NML 运行时编译）
-├── GameResources/        # 214 个 PNG
+├── GameResources/        # 904 个 PNG + 26 份 sprites.json
 ├── Locales/              # 9 个语言 JSON
 └── README.md / LICENSE
 ```
@@ -85,7 +85,7 @@ powershell -ExecutionPolicy Bypass -File tools/gc.ps1 -Action all
 | `logs` | 打开/查看日志 |
 | `push` | 提交并推送 |
 | `launch` | 启动游戏 |
-| `all` | build → sync → launch |
+| `all` | build → sync → pack |
 
 ### 4.3 方式 B：手动
 
@@ -94,7 +94,7 @@ powershell -ExecutionPolicy Bypass -File tools/gc.ps1 -Action all
 3. 启动游戏，在 NML 模组列表启用；
 4. 进入世界，按 `F3` 检查运行时状态。
 
-> NML 首次加载会编译 225 个 `.cs`，启动时间会明显变长；编译失败会写入 `error_log.txt`。
+> NML 首次加载会编译 380 个 `.cs`，启动时间会明显变长；编译失败会写入 `error_log.txt`。
 
 ## 5. 发布流程
 
@@ -117,17 +117,27 @@ powershell -ExecutionPolicy Bypass -File tools/gc.ps1 -Action all
 5. 可选编译校验（`SKIP_BUILD=0` 时执行）；
 6. `git add -A && git commit -m "vX.Y.Z"`；
 7. 推送 `main`，失败自动 rebase 重试 3 次；
-8. 打包 `dist/GeneCultivation_vX.Y.Z.zip`：
-   - 目录：`Code/`、`GameResources/`、`Locales/`；
-   - 根文件：`default_config.json`、`icon.png`、`LICENSE`、`mod.json`、`ModClass.cs`、`README.md`。
+8. 打包 `dist/GeneCultivation_vX.Y.Z.zip`：**转调 `tools/pack.ps1`**（唯一打包实现，见 5.2）。
+   以前这里自带一套 python 打包逻辑，与开发菜单的 `pack.ps1` 结构不一致（包内少了 `GeneCultivation/` 外壳、
+   多了 `README.md`），现统一到同一份实现，两条路径产出的包完全一致。
 
 > 脚本内**不含 token**，凭据走 `~/.ssh`（`Host github.com`）。
 
-### 5.2 `tools/pack.ps1` / `sync_game.ps1`
+### 5.2 打包与同步脚本
 
-- `pack.ps1`：Windows 侧打包；
-- `sync_game.ps1`：把开发目录同步到游戏 mods 目录（排除 `.git`/`bin`/`obj`）；
-- `gc.ps1`：上述能力的统一入口。
+- `tools/pack.ps1`：**唯一打包实现**，`gc.ps1` 的 `[3]` 与 `release.sh` 第 8 步都调用它。
+  - 包结构：一层 `GeneCultivation/` 外壳 + `Code/`、`GameResources/`、`Locales/`（只收 `*.json`）
+    + 根文件（`mod.json`、`ModClass.cs`、`default_config.json`、`icon.png`、`LICENSE`、`README.md`）；
+  - 白名单式清理：`*.py / *.csv / *.txt / *.log / *.ps1`、`__pycache__`、`bin`、`obj` 一律不入包，
+    `Locales/README.md` 等内嵌 `.md` 也会被剔除；`sprites.json`（帧书元数据）属运行期必需，保留；
+  - 产出前自检：缺 `mod.json` / `ModClass.cs` / `.cs` / 9 个语言 json / `sprites.json` 直接失败，不产出坏包；
+  - `-OutDir` 指定输出目录，默认 `E:\...\世界盒子mod\基因修炼压缩包`；结尾打印版本/体积/条目数/退出码。
+- `tools/sync_game.ps1`：把开发目录 `/MIR` 镜像到各游戏 mod 目录
+  （排除 `.git` / `bin` / `obj` / `tools` / `dist`）；robocopy 退出码 ≥ 8 视为失败并 `exit 1`
+  ——以前无论成败都打印 `[sync] ok`，改完没生效也看不出来。
+- `tools/menu.ps1`：桌面快捷方式入口（纳入版本控制）；`tools/setup-dev.ps1`：换机/重新 clone 后
+  一键重建 `.git/hooks` 钩子与桌面快捷方式。
+- `tools/gc.ps1`：上述能力的统一入口。
 
 ## 6. 配置项
 

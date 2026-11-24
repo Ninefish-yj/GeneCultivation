@@ -89,7 +89,7 @@
 │   └── Events/                  # 死亡钩子、年度事件、失控指数
 ├── GameResources/               # Trait/技能/基因图标（212 PNG）
 ├── Locales/                     # 9 语言 JSON（各 3267 key）
-├── tools/                       # gc.ps1 / pack.ps1 / sync_game.ps1
+├── tools/                       # gc.ps1 / menu.ps1 / pack.ps1 / sync_game.ps1 / setup-dev.ps1
 ├── release.sh                   # 版本递增 → 构建校验 → 提交推送 → 打包
 └── .devcontainer/               # 开发容器配置
 ```

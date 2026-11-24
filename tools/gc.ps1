@@ -34,10 +34,19 @@ function Invoke-Git {
     param([Parameter(ValueFromRemainingArguments = $true)][string[]]$GitArgs)
     if ($null -eq $script:GitExe) { return [pscustomobject]@{ Code = -1; Output = @() } }
     $prev = $ErrorActionPreference
-    $ErrorActionPreference = 'Continue'
-    $out = & $script:GitExe @GitArgs 2>&1
-    $code = $LASTEXITCODE
-    $ErrorActionPreference = $prev
+    $prevEnc = [Console]::OutputEncoding
+    $code = -1
+    $out = @()
+    try {
+        # git 输出是 UTF-8；控制台默认 OEM 代码页（936）会把中文提交信息解成乱码
+        try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
+        $ErrorActionPreference = 'Continue'
+        $out = & $script:GitExe @GitArgs 2>&1
+        $code = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $prev
+        try { [Console]::OutputEncoding = $prevEnc } catch { }
+    }
     return [pscustomobject]@{ Code = $code; Output = @($out) }
 }
 
@@ -108,11 +117,20 @@ function Get-Version {
 }
 
 function Get-Targets {
-    return @(
+    $list = @(
         @{ Name = 'LocalLow（实际编译）'; Path = (Join-Path $env:USERPROFILE 'AppData\LocalLow\mkarpenko\WorldBox\workshop_upload_mod\GENECULTIVATION') },
-        @{ Name = 'OWL 启动器';           Path = 'C:/Users/<user>\AppData\Local\OWL_worldboxGameLuncher\gameversion\worldbox-4382996bde78\mods\GeneCultivation' },
         @{ Name = 'Steam 旧路径';         Path = 'E:/<steam>\STEAM\steamapps\common\worldbox\mods\基因修炼（Gene Cultivation）' }
     )
+    # OWL 启动器的世界版本目录带随机后缀（worldbox-<hash>），不能写死
+    foreach ($luncherName in @('OWL_worldboxGameLuncher', 'OWL_worldboxGameLauncher')) {
+        $gv = Join-Path $env:USERPROFILE ('AppData\Local\' + $luncherName + '\gameversion')
+        if (-not (Test-Path -LiteralPath $gv)) { continue }
+        $ver = Get-ChildItem -LiteralPath $gv -Directory -Filter 'worldbox-*' -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+        if ($ver) { $list += @{ Name = 'OWL 启动器'; Path = (Join-Path $ver.FullName 'mods\GeneCultivation') } }
+        break
+    }
+    return $list
 }
 
 function Get-GitSummary {
@@ -146,8 +164,11 @@ function Invoke-Sync {
     $script = Join-Path $toolsDir 'sync_game.ps1'
     if (-not (Test-Path $script)) { Write-Err '缺少 tools\sync_game.ps1'; return $false }
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
-    & powershell -NoProfile -ExecutionPolicy Bypass -File $script | Out-Null
+    # 同引擎内直接调用（不再退回 5.1），并检查退出码：robocopy 失败会以 1 返回
+    $syncOut = & $script 2>&1
+    $rc = $LASTEXITCODE
     $sw.Stop()
+    $syncOut | Where-Object { $_ -match '^\[sync\]' } | Select-Object -First 12 | ForEach-Object { Write-Info ([string]$_) }
 
     $ver = Get-Version
     $okCount = 0; $badCount = 0
@@ -162,6 +183,10 @@ function Invoke-Sync {
         else { Write-Warn ((Format-Pad $t.Name 20) + ' 版本=' + $tv + '  残留=' + $stale + '（需检查）'); $badCount++ }
     }
     Write-Rule
+    if ($rc -ne 0) {
+        Write-Err '同步脚本报告失败（robocopy 未写入，常见原因：文件被占用/权限不足）'
+        return $false
+    }
     Write-Info ('同步完成：' + $okCount + ' 个一致 / ' + $badCount + ' 个需检查（' + $sw.ElapsedMilliseconds + ' ms）')
     return ($badCount -eq 0)
 }
@@ -172,31 +197,41 @@ function Invoke-Pack {
     if (-not (Test-Path $script)) { Write-Err '缺少 tools\pack.ps1'; return $false }
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
     # 不再吞掉打包输出：失败时把原因打出来，避免只看到"未找到生成的 zip"
-    $packOut = & powershell -NoProfile -ExecutionPolicy Bypass -File $script 2>&1
+    $global:LASTEXITCODE = 0
+    $packOut = & $script 2>&1
+    $packRc = $LASTEXITCODE
     $sw.Stop()
-    $packOut | Where-Object { $_ -match '^\[pack\]|error|Exception|拒绝|denied|找不到' } | Select-Object -First 8 | ForEach-Object { Write-Info ([string]$_) }
+    $packOut | Where-Object { $_ -match '^\[pack\]|error|Exception|拒绝|denied|找不到' } | Select-Object -First 10 | ForEach-Object {
+        $line = [string]$_
+        if ($line -match 'FAIL') { Write-Err $line } elseif ($line -match '^\[pack\]') { Write-Info $line } else { Write-Warn $line }
+    }
+    if ($packRc -ne 0) { return $false }
 
     $ver = Get-Version
     $dirs = @('E:/<steam>\STEAM\steamapps\common\世界盒子mod\基因修炼压缩包', (Join-Path $modDir 'dist'))
+    # 跨目录取"最新生成的包"，避免只认第一个目录里的旧包而报错版本
+    $zips = @()
     foreach ($dir in $dirs) {
         if (-not (Test-Path -LiteralPath $dir)) { Write-Info ('目录不存在：' + $dir); continue }
-        $zip = Get-ChildItem $dir -Filter 'GeneCultivation_v*.zip' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
-        if ($zip -and $zip.Name -notmatch [regex]::Escape($ver)) { Write-Warn ('最新 zip 是 ' + $zip.Name + '，与 mod.json 版本 ' + $ver + ' 不一致') }
-        if ($zip) {
-            $count = 0
-            try {
-                Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction SilentlyContinue
-                $z = [System.IO.Compression.ZipFile]::OpenRead($zip.FullName)
-                $count = $z.Entries.Count
-                $z.Dispose()
-            } catch { }
-            Write-Ok ('生成：' + $zip.Name)
-            Write-KV '大小' (Format-Size $zip.Length)
-            Write-KV '文件数' ($count.ToString())
-            Write-KV '位置' (Shorten-Path $zip.DirectoryName 52) 'DarkGray'
-            Write-Info ('耗时 ' + $sw.ElapsedMilliseconds + ' ms')
-            return $true
-        }
+        $zips += @(Get-ChildItem -LiteralPath $dir -Filter 'GeneCultivation_v*.zip' -File -ErrorAction SilentlyContinue)
+    }
+    if ($zips.Count -gt 0) {
+        $zip = $zips | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+        if ($zip.Name -notmatch [regex]::Escape($ver)) { Write-Warn ('最新 zip 是 ' + $zip.Name + '，与 mod.json 版本 ' + $ver + ' 不一致') }
+        $count = 0
+        try {
+            Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction SilentlyContinue
+            $z = [System.IO.Compression.ZipFile]::OpenRead($zip.FullName)
+            $count = $z.Entries.Count
+            $z.Dispose()
+        } catch { }
+        Write-Ok ('生成：' + $zip.Name)
+        Write-KV '大小' (Format-Size $zip.Length)
+        Write-KV '文件数' ($count.ToString())
+        Write-KV '位置' (Shorten-Path $zip.DirectoryName 52) 'DarkGray'
+        Write-KV '时间' ($zip.LastWriteTime.ToString('MM-dd HH:mm:ss')) 'DarkGray'
+        Write-Info ('耗时 ' + $sw.ElapsedMilliseconds + ' ms')
+        return $true
     }
     Write-Err '未找到生成的 zip（下面列出实际搜索位置的最新文件）'
     foreach ($dir in $dirs) {
@@ -212,8 +247,19 @@ function Invoke-Pack {
 function Show-Status {
     Write-Section '状态总览'
     Write-KV '版本' (Get-Version) 'Green'
-    Write-KV '仓库' (Shorten-Path $repo 50) 'DarkGray'
-    Write-KV '模组' (Shorten-Path $modDir 50) 'DarkGray'
+    # “仓库”以前显示的是父目录，真实 git 根就是模组目录本身，从 git 取才准
+    $rootPath = $modDir
+    $branch = ''
+    if ($null -ne $script:GitExe) {
+        $r = Invoke-Git -C $modDir rev-parse --show-toplevel
+        $line = [string]($r.Output | Select-Object -First 1)
+        if ($r.Code -eq 0 -and $line) { $rootPath = $line.Trim() }
+        $br = Invoke-Git -C $modDir rev-parse --abbrev-ref HEAD
+        $bl = [string]($br.Output | Select-Object -First 1)
+        if ($br.Code -eq 0 -and $bl) { $branch = $bl.Trim() }
+    }
+    Write-KV '仓库根' (Shorten-Path $rootPath 50) 'DarkGray'
+    if ($branch) { Write-KV '分支' $branch 'DarkGray' }
 
     $g = Get-GitSummary
     if ($g.Dirty) { Write-KV '改动' ($g.Changed.Count.ToString() + ' 个文件') 'Yellow' }
@@ -340,9 +386,21 @@ function Invoke-Push {
         Write-Info ('待提交 ' + $changed.Count + ' 个文件：')
         $i = 0
         foreach ($c in $changed) { $i++; Write-Host ('    ' + $i.ToString().PadLeft(2) + '. ' + $c) -ForegroundColor Yellow }
+
+        # 未跟踪项（?? 开头）默认不提交：可能含临时目录、辅助工程（如 website/）
+        $untracked = @($changed | Where-Object { $_ -like '??*' })
+        $addAll = $true
+        if ($untracked.Count -gt 0) {
+            Write-Warn ('其中 ' + $untracked.Count + ' 个是未跟踪项（新文件/新目录）：')
+            $untracked | Select-Object -First 8 | ForEach-Object { Write-Host ('      ' + $_) -ForegroundColor DarkYellow }
+            $ans = Read-Host '  是否一并提交这些未跟踪项？(y=一并提交 / 回车=只提交已跟踪文件的改动)'
+            if ($ans -notmatch '^[yY]') { $addAll = $false }
+        }
+
         $msg = Read-Host '  提交说明（留空=取消）'
         if ([string]::IsNullOrWhiteSpace($msg)) { Write-Info '已取消'; return $false }
-        $null = Invoke-Git add -A
+        if ($addAll) { $null = Invoke-Git add -A; Write-Info '已暂存全部改动（含未跟踪项）' }
+        else { $null = Invoke-Git add -u; Write-Info '仅暂存已跟踪文件的修改/删除' }
         $cm = Invoke-Git commit -m $msg
         if ($cm.Code -ne 0) { Write-Err '提交失败'; return $false }
         Write-Ok '已提交'
@@ -360,10 +418,16 @@ function Invoke-Push {
 
 function Invoke-Launch {
     Write-Section '启动游戏'
-    $candidates = @(
-        'E:/<steam>\STEAM\steamapps\common\WorldBox\worldbox.exe',
-        'C:/Users/<user>\AppData\Local\OWL_worldboxGameLuncher\gameversion\worldbox-4382996bde78\worldbox.exe'
-    )
+    $candidates = @('E:/<steam>\STEAM\steamapps\common\WorldBox\worldbox.exe')
+    # OWL 启动器的世界版本目录带随机后缀，按通配展开，别写死
+    foreach ($luncherName in @('OWL_worldboxGameLuncher', 'OWL_worldboxGameLauncher')) {
+        $gv = Join-Path $env:USERPROFILE ('AppData\Local\' + $luncherName + '\gameversion')
+        if (-not (Test-Path -LiteralPath $gv)) { continue }
+        $ver = Get-ChildItem -LiteralPath $gv -Directory -Filter 'worldbox-*' -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+        if ($ver) { $candidates += (Join-Path $ver.FullName 'worldbox.exe') }
+        break
+    }
     foreach ($exe in $candidates) {
         if (Test-Path $exe) {
             Write-Ok ('启动：' + (Shorten-Path $exe 52))
