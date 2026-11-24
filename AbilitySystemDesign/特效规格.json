@@ -42721,7 +42721,7 @@
     "capped": true,
     "art": "DetailedSoulChain",
     "sub_art": "DetailedHolyWheel",
-    "framebook": "",
+    "framebook": "gc_minds_unite",
     "rgb": "0xB5A7D0",
     "scale": 1.45,
     "t_mult": 1.8,
