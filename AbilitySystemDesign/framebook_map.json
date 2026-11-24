@@ -1,28 +1,81 @@
 {
   "_comment": "段级外部手绘帧书指派。结构: { 编号: { 段号(1/2/3): 帧书id } }。仅高阶/终极三段挂手绘帧书；此表独立于 data txt，重跑 gen_fx.py 不会被清空。帧书目录 GameResources/effects/<id>/。",
-  "030": { "3": "gc_inferno_sky" },
-  "021": { "3": "gc_blood_flame_form" },
-  "003": { "3": "gc_lightning_strike" },
-  "032": { "3": "gc_lightning_strike" },
-  "031": { "3": "gc_absolute_zero" },
-  "033": { "3": "gc_dust_void" },
-  "066": { "3": "gc_beast_lord" },
-  "294": { "3": "gc_undead_tide" },
-  "131": { "3": "gc_omniscient_eye" },
-  "264": { "3": "gc_construct_awaken" },
-  "163": { "3": "gc_split_self" },
-  "065": { "3": "gc_beast_aura" },
-  "047": { "3": "gc_wolf_pack" },
-  "093": { "3": "gc_blood_clone" },
-  "285": { "3": "gc_dead_legion" },
-  "045": { "3": "gc_eagle_dive" },
-  "064": { "3": "gc_tiger_pounce" },
-  "099": { "3": "gc_saint_flesh" },
-  "132": { "3": "gc_eye_world" },
-  "229": { "3": "gc_samsara_eye" },
-  "260": { "3": "gc_world_tree" },
-  "323": { "3": "gc_karmic_judgment" },
-  "328": { "3": "gc_scale_of_fate" },
-  "261": { "3": "gc_fountain_of_life" },
-  "091": { "3": "gc_earth_sunder" }
+  "030": {
+    "3": "gc_inferno_sky"
+  },
+  "021": {
+    "3": "gc_blood_flame_form"
+  },
+  "003": {
+    "3": "gc_lightning_strike"
+  },
+  "032": {
+    "3": "gc_lightning_strike"
+  },
+  "031": {
+    "3": "gc_absolute_zero"
+  },
+  "033": {
+    "3": "gc_dust_void"
+  },
+  "066": {
+    "3": "gc_beast_lord"
+  },
+  "294": {
+    "3": "gc_undead_tide"
+  },
+  "131": {
+    "3": "gc_omniscient_eye"
+  },
+  "264": {
+    "3": "gc_construct_awaken"
+  },
+  "163": {
+    "3": "gc_split_self"
+  },
+  "065": {
+    "3": "gc_beast_aura"
+  },
+  "047": {
+    "3": "gc_wolf_pack"
+  },
+  "093": {
+    "3": "gc_blood_clone"
+  },
+  "285": {
+    "3": "gc_dead_legion"
+  },
+  "045": {
+    "3": "gc_eagle_dive"
+  },
+  "064": {
+    "3": "gc_tiger_pounce"
+  },
+  "099": {
+    "3": "gc_saint_flesh"
+  },
+  "132": {
+    "3": "gc_eye_world"
+  },
+  "229": {
+    "3": "gc_samsara_eye"
+  },
+  "260": {
+    "3": "gc_world_tree"
+  },
+  "323": {
+    "3": "gc_karmic_judgment"
+  },
+  "328": {
+    "3": "gc_scale_of_fate"
+  },
+  "261": {
+    "3": "gc_fountain_of_life"
+  },
+  "091": {
+    "3": "gc_earth_sunder"
+  },
+  "060": {
+    "3": "gc_elephant_stomp"
+  }
 }

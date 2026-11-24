@@ -252,7 +252,7 @@ namespace Code.Combat.Fx
                 "DetailedSoulChain|RuneRing", 2, 2, 4, 3, ""),
             new CodexStageFx("sprite_060", 3, "DetailedRockSpikes", "DetailedCompositeShockRings", 1.45f, 1.80f, 0xA9A9B5u, true,
                 new float[] { 0.22f, 0.40f, 0.81f, 0.50f, 0.94f, 0.35f, 2.32f, 0.95f, 0.00f, 1.31f, 0.00f, 1.00f, 0.28f, 1.28f, 0.10f },
-                "DetailedSoulChain|RuneRing|Burst", 3, 2, 4, 3, ""),
+                "DetailedSoulChain|RuneRing|Burst", 3, 2, 4, 3, "gc_elephant_stomp"),
             new CodexStageFx("sprite_061", 1, "DetailedVoidDistortion", "DetailedWindCyclone", 1.00f, 1.00f, 0xA8A0C8u, false,
                 new float[] { 0.06f, 0.12f, 0.50f, 0.30f, 0.80f, 0.18f, 0.41f, 0.95f, 0.00f, 0.80f, 40.00f, 5.00f, 0.12f, 0.55f, 0.00f },
                 "Sparks", 0, 0, 2, 3, ""),

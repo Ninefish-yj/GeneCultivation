@@ -15936,7 +15936,7 @@
     "capped": true,
     "art": "DetailedRockSpikes",
     "sub_art": "DetailedCompositeShockRings",
-    "framebook": "",
+    "framebook": "gc_elephant_stomp",
     "rgb": "0xA9A9B5",
     "scale": 1.45,
     "t_mult": 1.8,
