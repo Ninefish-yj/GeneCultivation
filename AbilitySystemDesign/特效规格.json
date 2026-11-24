@@ -77005,7 +77005,7 @@
     "capped": true,
     "art": "DetailedAbyssRift",
     "sub_art": "DetailedDebrisCone",
-    "framebook": "",
+    "framebook": "gc_ending_all",
     "rgb": "0x8D72B5",
     "scale": 1.45,
     "t_mult": 1.8,
