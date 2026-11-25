@@ -346,8 +346,8 @@ namespace Code.Disaster
             try { FillRiftTerrain(rift); }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 空间撕裂地形异常: " + dsEx.Message); }
 
-            // v0.27.34 生成瞬间虚空涌动（此后由 TickRiftPulse 每秒持续重放）
-            try { PlayRiftVoid(rift); }
+            // v0.59.40 生成瞬间播破开动画并挂定格帧（持续期定格，消散时播收拢段）
+            try { PlayRiftOpening(rift); }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 空间撕裂虚空涌动异常: " + dsEx.Message); }
 
             DSDebug.Verbose($"[GeneCultivation] 虚空裂隙生成(技能触发)! 位置=({x:F0},{y:F0}) 强度={rift.Power:F1} 尺寸={rift.VisualScale:F2}");

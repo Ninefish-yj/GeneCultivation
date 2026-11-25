@@ -7,6 +7,7 @@ using Code.Core;
 using Code.Data;
 using Code.Realm;
 using Code.Traits;
+using Code.Combat.Fx;
 using UnityEngine;
 
 namespace Code.Disaster
@@ -37,6 +38,8 @@ namespace Code.Disaster
         public float VisualScale = 1f; // v0.27.34 裂隙视觉尺寸（随机大小）
         public int NextPulseTime; // 下次脉冲时间（年）
         public List<RiftModifiedTile> ModifiedTiles = new List<RiftModifiedTile>(); // 被修改的地块记录
+        /// <summary>持续期定格在"最大张开帧"的常驻图元；消散时主动回收并播收拢段。</summary>
+        public CombatFxParticle AnchorVisual;
     }
 
     public static partial class DisasterManager
@@ -128,68 +131,111 @@ namespace Code.Disaster
             UpdateRifts();
         }
 
-        /// <summary>v0.27.34 虚空涌动脉冲：对单个裂隙重放虚空旋涡+紫黑能量喷涌（随机大小，持续到裂隙消散）。</summary>
-        private static void PlayRiftVoid(VoidRift rift)
+        // === 空间裂隙三段演出：破开动画 → 持续期定格最大张开帧 → 消散收拢动画 ===
+        // gc_space_tear 共 32 帧、24fps：0-9 裂纹破开成缝；15 为最大张开竖缝（定格帧）；24-31 雾化收拢消散。
+        private const string TearBookId = "gc_space_tear";
+        private const int TearOpenStart = 0;
+        private const int TearOpenEnd = 9;
+        private const int TearHoldFrame = 15;
+        private const int TearCloseStart = 24;
+        private const int TearCloseEnd = 31;
+
+        /// <summary>生成瞬间：先播破开段，随后把最大张开帧挂成常驻定格（持续期不再周期重放）。</summary>
+        private static void PlayRiftOpening(VoidRift rift)
         {
             if (rift == null || World.world == null) return;
             Vector2 pos = new Vector2(rift.X, rift.Y);
-            float scale = Mathf.Max(0.8f, rift.VisualScale) * UnityEngine.Random.Range(0.9f, 1.25f);   // 随机大小+每次抖动
+            float scale = Mathf.Max(0.8f, rift.VisualScale);
 
-            // v0.59.40：手绘帧书优先——空间裂隙用 gc_space_tear（素材自带的撕裂/电弧比程序化旋涡更像"裂隙"）。
-            // 帧书缺失（素材没装/帧不足）才回退下面的程序化旋涡，所以老版本存档不会突然变空白。
-            try
-            {
-                var book = Code.Combat.Fx.ExternalFxPlayer.Play(
-                    "gc_space_tear", pos, scale * 4.6f, Code.Combat.Fx.FxLayer.Ground, null, null, 8);
-                if (book != null) return;
-            }
-            catch (System.Exception fxEx)
-            {
-                Code.Core.DSDebug.Verbose("[虚空涌动] 帧书播放失败，回退程序化: " + fxEx.Message);
-            }
+            ExternalFxBook book;
+            bool hasBook = ExternalFxLibrary.TryGet(TearBookId, out book) && book.Ready;
 
-            // 虚空旋涡：纯黑核心+紫边（吞噬感），自转升腾，持续重放
-            var vortexFrames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames((int)(rift.X * 17 + rift.Y * 31) + 7, Code.Combat.Fx.GlyphShape.Moon, Code.Combat.Fx.GlyphShape.ShadowArc, 5);
-            if (vortexFrames != null && vortexFrames.Length > 0)
+            if (hasBook)
             {
-                float fw = vortexFrames[0].rect.width; if (fw <= 0f) fw = 64f;
-                var vortex = Code.Combat.Fx.CombatFxCore.Spawn(vortexFrames,
-                    pos + new Vector2(0f, 0.15f), 1f / fw, 1.5f,
-                    Code.Combat.Fx.FxLayer.Over, 8);
-                if (vortex != null)
+                float fps = Mathf.Max(1f, book.Fps);
+
+                // 第一段：破开动画（裂纹展开成缝，单次播完即隐）
+                var open = SliceTearFrames(book.Frames, TearOpenStart, TearOpenEnd);
+                if (open != null)
                 {
-                    vortex.Sized(scale * 4.6f, scale * 7.4f);   // v0.28.95：空间裂缝放大（之前太小看不见）
-                    vortex.Spin = 260f;
-                    vortex.Color(new Color(0.05f, 0f, 0.1f, 0.95f), new Color(0.35f, 0.1f, 0.55f, 0.6f), new Color(0f, 0f, 0f, 0f));
-                    vortex.Fps = 12f;
+                    float life = (TearOpenEnd - TearOpenStart + 1) / fps;
+                    SpawnTearFrames(open, pos, scale * 4.6f, life, fps);
+                }
+
+                // 第二段：持续期定格在最大张开帧（单帧常驻，直到裂隙消散）
+                Sprite hold = book.Frames[Mathf.Clamp(TearHoldFrame, 0, book.FrameCount - 1)];
+                if (hold != null)
+                {
+                    rift.AnchorVisual = SpawnTearFrames(new Sprite[] { hold }, pos, scale * 4.6f, 9999f, fps);
                 }
             }
-
-            // 紫黑能量喷涌已随旧线描图元移除
+            else
+            {
+                // 帧书缺失回退：程序化旋涡常驻定格（老版本存档不突然变空白）
+                rift.AnchorVisual = SpawnFallbackVortex(rift, pos, scale);
+            }
         }
 
-        /// <summary>v0.27.34 持续虚空涌动：每 1.2s 对所有存活裂隙重放虚空演出（特效持续=裂隙持续，世界暂停不重放）。</summary>
-        private static float _lastPulseTick = 0f;
+        /// <summary>消散：摘掉定格帧，播收拢段淡出（裂隙闭合、雾化消散）。</summary>
+        private static void PlayRiftClosing(VoidRift rift)
+        {
+            if (rift == null) return;
+            try { if (rift.AnchorVisual != null) { rift.AnchorVisual.Kill(); rift.AnchorVisual = null; } } catch (System.Exception) { }
+
+            if (World.world == null) return;
+            ExternalFxBook book;
+            if (!ExternalFxLibrary.TryGet(TearBookId, out book) || !book.Ready) return;
+
+            float fps = Mathf.Max(1f, book.Fps);
+            var close = SliceTearFrames(book.Frames, TearCloseStart, TearCloseEnd);
+            if (close == null) return;
+            float life = (TearCloseEnd - TearCloseStart + 1) / fps;
+            SpawnTearFrames(close, new Vector2(rift.X, rift.Y), Mathf.Max(0.8f, rift.VisualScale) * 4.6f, life, fps);
+        }
+
+        private static Sprite[] SliceTearFrames(Sprite[] all, int start, int end)
+        {
+            if (all == null) return null;
+            start = Mathf.Clamp(start, 0, all.Length - 1);
+            end = Mathf.Clamp(end, 0, all.Length - 1);
+            if (end < start) return null;
+            var arr = new Sprite[end - start + 1];
+            Array.Copy(all, start, arr, 0, arr.Length);
+            return arr;
+        }
+
+        private static CombatFxParticle SpawnTearFrames(Sprite[] frames, Vector2 pos, float worldTiles, float life, float fps)
+        {
+            if (frames == null || frames.Length == 0) return null;
+            Sprite first = frames[0];
+            float texW = Mathf.Max(1f, first.rect.width);
+            float ppu = Mathf.Max(1f, first.pixelsPerUnit);
+            float px = worldTiles * ppu / (texW * 100f);
+            var p = CombatFxCore.Spawn(frames, pos, px, life, FxLayer.Ground, 8);
+            if (p == null) return null;
+            p.Fps = fps;
+            return p;
+        }
+
+        /// <summary>帧书缺失时的程序化回退：紫黑旋涡常驻定格。</summary>
+        private static CombatFxParticle SpawnFallbackVortex(VoidRift rift, Vector2 pos, float scale)
+        {
+            var vortexFrames = CombatFxArt.MakePrototypeFrames((int)(rift.X * 17 + rift.Y * 31) + 7, GlyphShape.Moon, GlyphShape.ShadowArc, 5);
+            if (vortexFrames == null || vortexFrames.Length == 0) return null;
+            float fw = vortexFrames[0].rect.width; if (fw <= 0f) fw = 64f;
+            var vortex = CombatFxCore.Spawn(vortexFrames, pos + new Vector2(0f, 0.15f), 1f / fw, 9999f, FxLayer.Over, 8);
+            if (vortex == null) return null;
+            vortex.Loop = true;
+            vortex.Sized(scale * 4.6f, scale * 7.4f);
+            vortex.Spin = 260f;
+            vortex.Color(new Color(0.05f, 0f, 0.1f, 0.95f), new Color(0.35f, 0.1f, 0.55f, 0.6f), new Color(0f, 0f, 0f, 0f));
+            vortex.Fps = 12f;
+            return vortex;
+        }
+
+        /// <summary>定格常驻后无需周期重放；保留空壳以兼容年度驱动调用。</summary>
         public static void TickRiftPulse()
         {
-            try
-            {
-                if (World.world == null || World.world.isPaused()) return;
-                if (_rifts == null || _rifts.Count == 0) return;
-                float now = UnityEngine.Time.unscaledTime;
-                if (now - _lastPulseTick < 1.2f) return;
-                _lastPulseTick = now;
-                for (int i = 0; i < _rifts.Count; i++)
-                {
-                    VoidRift rift = _rifts[i];
-                    if (rift == null || !rift.IsActive) continue;
-                    PlayRiftVoid(rift);
-                }
-            }
-            catch (System.Exception dsEx)
-            {
-                Code.Core.DSDebug.Verbose("[虚空涌动] " + dsEx.Message);
-            }
         }
 
         /// <summary>计算高阶超能者自动修复量（8阶+，境界越高修复越多：0.04×(境界-7)/人/年）</summary>
@@ -381,8 +427,8 @@ namespace Code.Disaster
             try { FillRiftTerrain(rift); }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 裂隙地形撕裂异常: " + dsEx.Message); }
 
-            // v0.27.34 生成瞬间虚空涌动（此后由 TickRiftPulse 每秒持续重放，特效持续=裂隙持续）
-            try { PlayRiftVoid(rift); }
+            // v0.59.40 生成瞬间播破开动画并挂定格帧（持续期定格，消散时播收拢段）
+            try { PlayRiftOpening(rift); }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 裂隙虚空涌动异常: " + dsEx.Message); }
 
             DSDebug.Verbose(string.Format("[GeneCultivation] 虚空裂隙生成! 位置=({0:F0},{1:F0}) 强度={2:F1} 尺寸={3:F2} 屏障={4:F1}%",
@@ -397,7 +443,8 @@ namespace Code.Disaster
             {
                 if (currentYear - r.BirthYear >= r.Duration)
                 {
-                    // 裂隙消散：恢复被修改的原始地块类型
+                    // 裂隙消散：先摘定格帧并播收拢动画，再恢复被修改的原始地块类型
+                    try { PlayRiftClosing(r); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[裂隙收拢] " + dsEx.Message); }
                     int restoredTiles = RestoreRiftVisualEffect(r);
                     DSDebug.Verbose(string.Format("[GeneCultivation] 虚空裂隙#{0} 已消散，已恢复{1}个地块", r.Id, restoredTiles));
                     return true;
