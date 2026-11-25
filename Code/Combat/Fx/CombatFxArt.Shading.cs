@@ -17,11 +17,12 @@ namespace Code.Combat.Fx
             float maxR = Mathf.Max(1f, Mathf.Min(cx, cy));
             float dx = (x - cx) / maxR, dy = (y - cy) / maxR;
             float r = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy));
-            float core = Mathf.Lerp(1.32f, 0.94f, r);
+            // v0.59.44：中间调基线小幅下探（核心 1.32→1.26、外缘 0.94→0.90），灰度乘色后颜色更沉、不发飘。
+            float core = Mathf.Lerp(1.26f, 0.90f, r);
             float rim = Mathf.Clamp01(1f - Mathf.Abs(a - 0.55f) / 0.2f) * 0.5f;
             float edge = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, r)) * 0.14f;
             float grain = (((x * 13 + y * 7) & 7) / 7f - 0.5f) * 0.05f;
-            float lum = Mathf.Clamp(core + rim + edge + grain, 0.72f, 1.5f);
+            float lum = Mathf.Clamp(core + rim + edge + grain, 0.70f, 1.5f);
             return new Color32(
                 (byte)Mathf.Clamp(255f * lum, 0f, 255f),
                 (byte)Mathf.Clamp(255f * (lum - edge * 0.55f), 0f, 255f),
@@ -41,11 +42,12 @@ namespace Code.Combat.Fx
             float maxR = Mathf.Max(1f, Mathf.Min(cx, cy));
             float dx = (x - cx) / maxR, dy = (y - cy) / maxR;
             float r = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy));
-            float tone = Mathf.Lerp(1.42f, 1.16f, r);
-            if (r < 0.12f) tone = 1.60f;
+            // v0.59.44：线描整体下探一档（1.42/1.16→1.36/1.10，白核 1.60→1.54），高光不再顶白。
+            float tone = Mathf.Lerp(1.36f, 1.10f, r);
+            if (r < 0.12f) tone = 1.54f;
             float grain = (((x * 13 + y * 7) & 7) / 7f - 0.5f) * 0.03f;
             float lum = tone + grain;
-            float warm = Mathf.Clamp01(Mathf.InverseLerp(1.16f, 1.60f, tone));
+            float warm = Mathf.Clamp01(Mathf.InverseLerp(1.10f, 1.54f, tone));
             return new Color32(
                 (byte)Mathf.Clamp(255f * lum * (0.95f + 0.09f * warm), 0f, 255f),
                 (byte)Mathf.Clamp(255f * lum * (0.97f + 0.03f * warm), 0f, 255f),
@@ -87,8 +89,9 @@ namespace Code.Combat.Fx
             int i = y * w + x;
             float r = Radius01(x, y, w, h);
             int q = qm[i];
-            float baseLum = Mathf.Lerp(1.30f, 0.66f, r);
-            float tone = 0.66f + q * 0.235f;                 // 0.66 / 0.895 / 1.13 / 1.365
+            // v0.59.44：色阶基准下探 0.04（1.30/0.66→1.24/0.62，tone 基准 0.66→0.62），白核 1.66 与暗轮廓 0.40 不动。
+            float baseLum = Mathf.Lerp(1.24f, 0.62f, r);
+            float tone = 0.62f + q * 0.235f;                 // 0.62 / 0.855 / 1.09 / 1.325
             tone = Mathf.Lerp(tone, baseLum, 0.30f);         // 30% 连续过渡，色带之间不硬切
             // 表面斑驳：让同一色带内部有明暗变化（解决"一块大的"）
             tone += (SurfacePatch(x, y, 1f) - 0.5f) * 0.14f;
@@ -118,7 +121,7 @@ namespace Code.Combat.Fx
             float grain = (((x * 13 + y * 7) & 7) / 7f - 0.5f) * 0.03f;
             float lum = tone + grain;
             // 三色冷暖：暗部偏蓝紫、中间色、亮部偏金
-            float warm = Mathf.Clamp01(Mathf.InverseLerp(0.66f, 1.66f, tone));
+            float warm = Mathf.Clamp01(Mathf.InverseLerp(0.62f, 1.66f, tone));
             float R = 255f * lum * Mathf.Lerp(0.88f, 1.06f, warm);
             float G = 255f * lum * Mathf.Lerp(0.95f, 1.02f, warm);
             float B = 255f * lum * Mathf.Lerp(1.16f, 0.90f, warm);
@@ -135,7 +138,8 @@ namespace Code.Combat.Fx
             if (a <= 0.004f) return new Color32(255, 255, 255, 0);
             int i = y * w + x;
             float r = Radius01(x, y, w, h);
-            float tone = Mathf.Lerp(1.34f, 0.72f, r);
+            // v0.59.44：序列帧中间调下探一档（1.34/0.72→1.28/0.68），流动图元不发飘。
+            float tone = Mathf.Lerp(1.28f, 0.68f, r);
             tone += (SurfacePatch(x, y, 1.4f) - 0.5f) * 0.10f;
             // v0.58.0：序列帧同样加细纹理，流动时不至于糊成一片
             tone += (ValueNoise(x * 0.55f + 17.1f, y * 0.55f + 6.4f) - 0.5f) * 0.05f;
@@ -150,7 +154,7 @@ namespace Code.Combat.Fx
             else if (a > 0.42f && edgeA < 0.62f) tone *= 1.10f;
             float grain = (((x * 13 + y * 7) & 7) / 7f - 0.5f) * 0.02f;
             float lum = tone + grain;
-            float warm = Mathf.Clamp01(Mathf.InverseLerp(0.72f, 1.46f, tone));
+            float warm = Mathf.Clamp01(Mathf.InverseLerp(0.68f, 1.40f, tone));
             float R = 255f * lum * Mathf.Lerp(0.90f, 1.05f, warm);
             float G = 255f * lum * Mathf.Lerp(0.96f, 1.01f, warm);
             float B = 255f * lum * Mathf.Lerp(1.14f, 0.92f, warm);

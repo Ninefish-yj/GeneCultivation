@@ -114,10 +114,12 @@ namespace Code.Combat.Fx
             // 这是同一份图元从"贴纸"变成"有燃烧过程"最便宜的一步：
             // 原来整段寿命恒色，粒子看起来像一块染色塑料。
             Color[] g = _g3 ??= new Color[3];
+            // v0.59.44：核心提白系数由 0.30 收到 0.18——原口径爆发帧朝白混 30%，
+            // 饱和本色被冲成浅粉/浅亮，整体发淡；保留少量白核高光即可，本色站不受影响。
             g[0] = new Color(
-                Mathf.Lerp(a.r, 1f, 0.30f),
-                Mathf.Lerp(a.g, 1f, 0.30f),
-                Mathf.Lerp(a.b, 1f, 0.30f), a.a);
+                Mathf.Lerp(a.r, 1f, 0.18f),
+                Mathf.Lerp(a.g, 1f, 0.18f),
+                Mathf.Lerp(a.b, 1f, 0.18f), a.a);
             g[1] = a;
             g[2] = new Color(a.r * 0.55f, a.g * 0.50f, a.b * 0.46f, a.a);
             Grad = g;

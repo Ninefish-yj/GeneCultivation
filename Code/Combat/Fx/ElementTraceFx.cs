@@ -22,17 +22,17 @@ namespace Code.Combat.Fx
         private static readonly Dictionary<string, Palette> _palette = new Dictionary<string, Palette>
         {
             { "fire",     new Palette { Main = new Color(1.00f, 0.42f, 0.16f), Accent = new Color(1.00f, 0.82f, 0.35f) } },
-            { "ice",      new Palette { Main = new Color(0.55f, 0.85f, 1.00f), Accent = new Color(0.85f, 0.97f, 1.00f) } },
-            { "thunder",  new Palette { Main = new Color(0.72f, 0.55f, 1.00f), Accent = new Color(0.95f, 0.90f, 1.00f) } },
-            { "wood",     new Palette { Main = new Color(0.45f, 0.85f, 0.45f), Accent = new Color(0.78f, 0.95f, 0.55f) } },
+            { "ice",      new Palette { Main = new Color(0.42f, 0.80f, 1.00f), Accent = new Color(0.85f, 0.97f, 1.00f) } },
+            { "thunder",  new Palette { Main = new Color(0.62f, 0.42f, 1.00f), Accent = new Color(0.95f, 0.90f, 1.00f) } },
+            { "wood",     new Palette { Main = new Color(0.32f, 0.82f, 0.30f), Accent = new Color(0.78f, 0.95f, 0.55f) } },
             { "earth",    new Palette { Main = new Color(0.72f, 0.55f, 0.32f), Accent = new Color(0.92f, 0.80f, 0.52f) } },
             { "metal",    new Palette { Main = new Color(0.80f, 0.84f, 0.90f), Accent = new Color(0.97f, 0.98f, 1.00f) } },
             { "water",    new Palette { Main = new Color(0.35f, 0.65f, 1.00f), Accent = new Color(0.70f, 0.90f, 1.00f) } },
-            { "wind",     new Palette { Main = new Color(0.70f, 0.95f, 0.90f), Accent = new Color(0.92f, 1.00f, 0.98f) } },
-            { "light",    new Palette { Main = new Color(1.00f, 0.92f, 0.55f), Accent = new Color(1.00f, 1.00f, 0.85f) } },
+            { "wind",     new Palette { Main = new Color(0.55f, 0.92f, 0.82f), Accent = new Color(0.92f, 1.00f, 0.98f) } },
+            { "light",    new Palette { Main = new Color(1.00f, 0.85f, 0.40f), Accent = new Color(1.00f, 1.00f, 0.85f) } },
             { "dark",     new Palette { Main = new Color(0.45f, 0.30f, 0.65f), Accent = new Color(0.72f, 0.55f, 0.95f) } },
             { "space",    new Palette { Main = new Color(0.45f, 0.45f, 0.95f), Accent = new Color(0.80f, 0.75f, 1.00f) } },
-            { "spirit",   new Palette { Main = new Color(0.60f, 0.85f, 0.85f), Accent = new Color(0.88f, 0.98f, 0.98f) } },
+            { "spirit",   new Palette { Main = new Color(0.45f, 0.85f, 0.85f), Accent = new Color(0.88f, 0.98f, 0.98f) } },
             { "blood",    new Palette { Main = new Color(0.85f, 0.20f, 0.28f), Accent = new Color(1.00f, 0.55f, 0.55f) } },
             { "machine",  new Palette { Main = new Color(0.70f, 0.72f, 0.78f), Accent = new Color(0.55f, 0.95f, 1.00f) } }
         };

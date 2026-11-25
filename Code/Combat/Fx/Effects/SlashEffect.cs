@@ -46,14 +46,14 @@ namespace Code.Combat.Fx
         /// 再向目标飞射 2 道剑气。适配 MultiShot/Execute 等斩系标签，
         /// 纯特效模拟不碰 AI，与 DashStrike 同级门禁。
         /// </summary>
-        public static void SlashArc(Actor attacker, Vector2 targetPos)
+        public static void SlashArc(Actor attacker, Vector2 targetPos, float pScale = 1f)
         {
             try
             {
                 if (attacker == null) return;
                 Vector2 from = AnchorOf(attacker, attacker.current_position);
                 if (!CanFull(targetPos) || !CanFull(from)) return;
-                SlashArcCore(from, targetPos, attacker, 0.075f, true);
+                SlashArcCore(from, targetPos, attacker, 0.075f, true, null, -1, pScale);
             }
             catch (Exception e)
             {
@@ -79,7 +79,7 @@ namespace Code.Combat.Fx
         }
 
         private static void SlashArcCore(Vector2 from, Vector2 targetPos, Actor attacker, float sweepTime,
-            bool terrain, Color? tintOverride = null, int tierOverride = -1)
+            bool terrain, Color? tintOverride = null, int tierOverride = -1, float pScale = 1f)
         {
             Vector2 dir = targetPos - from;
             float dist = dir.magnitude;
@@ -102,7 +102,7 @@ namespace Code.Combat.Fx
             try
             {
                 Color tint = tintOverride ?? Code.Combat.Fx.ElementTraceFx.Primary(attacker);
-                float radius = Mathf.Clamp(dist * 0.55f, 0.55f, 1.7f) + 0.2f;
+                float radius = (Mathf.Clamp(dist * 0.55f, 0.55f, 1.7f) + 0.2f) * pScale;
                 float sweep = 88f + st * 6f;
                 WeaponArc(mid, dir, tint, radius, sweep, st, sweepTime);
 

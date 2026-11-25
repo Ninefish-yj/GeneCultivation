@@ -11,8 +11,9 @@ namespace Code.Combat.Fx
 {
     public static partial class CombatFxDirector
     {
-        public static void SpellBurst(Actor actor, Vector2 pos, int tier)
+        public static void SpellBurst(Actor actor, Vector2 pos, int tier, float pScale = 1f)
         {
+            if (pScale <= 0f) pScale = 1f;
             if (_suppressSpellBurst > 0) return;
             if (!Code.Core.PerfGovernor.FxAllowed) return;   // v0.47.26：UltraLow 档省掉演出计算
             try
@@ -36,14 +37,14 @@ namespace Code.Combat.Fx
             // v0.28.0：基因原素路线——纹路 + 元素残留
                 // 中心光斑（v0.59.31：带上浮初速——施法气势是"往上冲"，不是原地缩一下）
                 FxEase.SpawnThrow(CombatFxArt.Burst, pos, 0.08f, 0.30f, FxLayer.Over, 30, c,
-                    0.20f, 0.30f, Vector2.zero, 1.8f, 1.6f, 0f);
+                    0.20f * pScale, 0.30f * pScale, Vector2.zero, 1.8f, 1.6f, 0f);
                 // 贴地气浪：压扁的环往外推一圈，把"爆发"按回地面（否则整段演出浮在膝盖高度）
                 if (CombatFxArt.Rings != null && CombatFxArt.Rings.Length > 1)
                 {
                     var gnd = FxEase.SpawnThrow(CombatFxArt.Rings[1],
                         new Vector2(pos.x, pos.y - FxAnchors.BodyCenterOffset), 0.30f, 0.42f,
                         FxLayer.Ground, 9, new Color(c.r, c.g, c.b, 0.30f),
-                        0.22f, 1.1f + tier * 0.05f, Vector2.zero, 0f, 0f, 0f);
+                        0.22f * pScale, (1.1f + tier * 0.05f) * pScale, Vector2.zero, 0f, 0f, 0f);
                     if (gnd != null) gnd.YRatio = 0.38f;
                 }
                 // 命中星 2-3 颗（旋转发散；px=0.1×帧宽17→1.7×size，目标 1.0→0.4，v0.26.18 ×2）

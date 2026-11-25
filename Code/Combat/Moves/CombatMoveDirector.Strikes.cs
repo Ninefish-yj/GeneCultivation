@@ -16,9 +16,21 @@ namespace Code.Combat.Moves
 {
     public static partial class CombatMoveDirector
     {
+        /// <summary>
+        /// 招式重量档尺寸乘子：实战图元此前只按境界 tier 缩放，同境界轻招/重招/终极招
+        /// 爆炸、法阵、刀弧一样大。这里补重量档维度——轻击 1.00、重击 1.25、终极 1.50，
+        /// 与伤害系数（0.8/1.5/3.0）同一三档口径。
+        /// </summary>
+        private static float WeightScale(MoveWeight pWeight)
+        {
+            return pWeight == MoveWeight.Ultimate ? 1.50f
+                : pWeight == MoveWeight.Heavy ? 1.25f : 1.00f;
+        }
+
         private static void Strike(CombatMove move, Actor by, Vector2 pos, Vector2 targetPos, int tier, Actor target = null)
         {
             bool visible = CanFull(targetPos);
+            float wScale = WeightScale(move.Weight);
             // v0.21.11 动画语言分层：重招/终极给击停+慢动作（神战级顿挫节奏）；
             // 凡级以下（tier<6）只做普通节奏——低境界搏杀、高境界毁天灭地的观感梯度
             CinematicBeat(move, by, targetPos, tier);
@@ -69,7 +81,7 @@ namespace Code.Combat.Moves
             {
                 bool ult = move.Weight == MoveWeight.Ultimate;
                 CombatFxDirector.WeaponArc(pos + dir * 0.22f, dir, fxColor,
-                    ult ? 1.5f : 1.0f, ult ? 150f : 110f, tier);
+                    (ult ? 1.5f : 1.0f) * wScale, ult ? 150f : 110f, tier);
             }
             switch (move.Kind)
             {
@@ -114,8 +126,8 @@ namespace Code.Combat.Moves
                     {
                         // v0.27.26 演出链·斩击：斩向速度线（挥砍的方向冲击感）
                         CombatFxDirector.SpeedLines((pos + targetPos) * 0.5f, dir, tier >= 6 ? 8 : 4, 0.3f, fxColor);
-                        CombatFxDirector.SlashArc(by, targetPos);
-                        RhythmExtra(move, () => CombatFxDirector.SlashArc(by, targetPos), pos, targetPos, by, tier);
+                        CombatFxDirector.SlashArc(by, targetPos, wScale);
+                        RhythmExtra(move, () => CombatFxDirector.SlashArc(by, targetPos, wScale), pos, targetPos, by, tier);
                         // v0.59.21：重斩/终极斩跟两道半透明躯干拖影（挥击幅度 0.45~0.6 格，肉眼能看出位移了）
                         if (move.Weight != MoveWeight.Light)
                             GhostTrail(by, move.Weight == MoveWeight.Ultimate ? 3 : 2, 0.26f, 0.34f, fxColor);
@@ -142,7 +154,7 @@ namespace Code.Combat.Moves
                         System.Action slamFx = () =>
                         {
                             if (!thunderTemplate || !Code.Combat.Fx.AttackTemplateManager.TryThunderStrike(by, pos, targetPos, tier))
-                                CombatFxDirector.GroundSlam(by, targetPos);
+                                CombatFxDirector.GroundSlam(by, targetPos, wScale);
                         };
                         slamFx();
                         if (move.Id == "mv_fate_verdict") CombatFx.FateVerdict(targetPos, fxColor, tier);   // 命运裁决外部帧演出
@@ -177,7 +189,7 @@ namespace Code.Combat.Moves
                     float liftH = 0.5f, liftD = 0.7f;
                     if (move.Pose == PoseVariation.Aerial) { liftH = 0.7f; liftD = 0.85f; }
                     CombatMovePose.Lift(by, liftH, liftD);
-                    float r = 1.2f + Mathf.Min(4f, tier * 0.25f);
+                    float r = (1.2f + Mathf.Min(4f, tier * 0.25f)) * wScale;
                     if (visible)
                     {
                         // v0.27.26 演出链·领域：上升速度线（领域展开的张力）+ 领域环
@@ -201,15 +213,15 @@ namespace Code.Combat.Moves
                         System.Action blastFx = () =>
                         {
                             if (fireTemplate && Code.Combat.Fx.AttackTemplateManager.TryFireBlast(by, pos, targetPos, tier)) return;
-                            CombatFxDirector.Shockwave(targetPos, 3f + tier * 0.8f);
-                            CombatFxDirector.SpellBurst(by, targetPos, tier);
+                            CombatFxDirector.Shockwave(targetPos, (3f + tier * 0.8f) * wScale);
+                            CombatFxDirector.SpellBurst(by, targetPos, tier, wScale);
                         };
                         blastFx();
                         if (move.Id == "mv_blood_ocean") CombatFx.BloodOcean(targetPos, fxColor, tier);   // 血海无涯外部帧演出
                         // 非火系仍只重放原 SpellBurst，不能因模板接入多重复一次 Shockwave。
                         System.Action blastRhythmFx = fireTemplate
                             ? blastFx
-                            : () => CombatFxDirector.SpellBurst(by, targetPos, tier);
+                            : () => CombatFxDirector.SpellBurst(by, targetPos, tier, wScale);
                         RhythmExtra(move, blastRhythmFx, pos, targetPos, by, tier);
                     }
                     break;
@@ -240,7 +252,7 @@ namespace Code.Combat.Moves
                     {
                         // v0.27.26 演出链·召唤：施法者剪影一闪（"降临"感）+ 召唤光圈
                         CombatFxDirector.Afterimage(by, pos, 0.5f, 0.4f, TierColor(tier));
-                        CombatFxDirector.DomainCircle(targetPos, 1.6f, TierColor(tier), tier);
+                        CombatFxDirector.DomainCircle(targetPos, 1.6f * wScale, TierColor(tier), tier);
                         // v0.59.22 分身围斩：召唤系"唤出的东西自己出手"，从目标两侧依次斩落
                         CombatClone.Surround(by, targetPos, dir, fxColor, tier,
                             CombatClone.CountFor(tier, move.Weight));

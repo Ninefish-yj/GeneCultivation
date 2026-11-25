@@ -15,8 +15,9 @@ namespace Code.Combat.Fx
         /// 震地重击：命中点击停定帧 + 地面放射裂纹 + 粗冲击波环 + 碎石飞溅。
         /// 适配 Knockback/Gravity/Petrify 等重击系标签。
         /// </summary>
-        public static void GroundSlam(Actor attacker, Vector2 targetPos)
+        public static void GroundSlam(Actor attacker, Vector2 targetPos, float pScale = 1f)
         {
+            if (pScale <= 0f) pScale = 1f;
             try
             {
                 if (attacker == null) return;
@@ -26,7 +27,7 @@ namespace Code.Combat.Fx
                 CombatFxHitStop.Request(targetPos, 0.1f);
                 // 粗冲击波环（扩张淡出）
                 CombatFxCore.Spawn(CombatFxArt.Shocks[2], targetPos, 0.09f, 0.55f, FxLayer.Over, 30)
-                    .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.12f, 0.26f);
+                    .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.12f * pScale, 0.26f * pScale);
                 // 碎石飞溅（4 块，抛物线）
                 for (int i = 0; i < 4; i++)
                 {
@@ -49,7 +50,7 @@ namespace Code.Combat.Fx
                         Vector2 outv = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
                         var dust = FxEase.SpawnThrow(puff, targetPos + outv * 0.2f, 0.3f, 0.5f,
                             FxLayer.Behind, 6, new Color(0.78f, 0.70f, 0.55f, 0.30f),
-                            0.22f, 0.75f, outv * (1.6f + UnityEngine.Random.Range(0f, 1f)),
+                            0.22f * pScale, 0.75f * pScale, outv * (1.6f + UnityEngine.Random.Range(0f, 1f)),
                             0.35f, 2.4f, 0f);
                         if (dust != null) dust.YRatio = 0.72f;
                     }

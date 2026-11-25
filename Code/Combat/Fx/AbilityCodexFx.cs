@@ -49,7 +49,9 @@ namespace Code.Combat.Fx
                 bool flipLoop = hasFlip && flip.Loop;
 
                 Color tint = fx.Tint;
-                float scale = fx.Scale > 0f ? fx.Scale : 1f;
+                // v0.59.44：段级阶梯之外，再按品质 Tier 叠体型乘子——同段内 S/SS/SSS 明显比低阶大，
+                // F~C 保持基准 1.0；乘子同时作用于主图元、冲击环、残留与帧书 tiles。
+                float scale = (fx.Scale > 0f ? fx.Scale : 1f) * TierScale(pEntry.Tier);
                 float time = fx.TimeMult > 0f ? fx.TimeMult : 1f;
                 float s0 = Mathf.Max(0.04f, fx.Size0 * scale);
                 float s1 = Mathf.Max(0.08f, fx.Size1 * scale);
@@ -203,10 +205,11 @@ namespace Code.Combat.Fx
             float a1 = Mathf.Clamp01(pA1);
             Color clear = new Color(pTint.r, pTint.g, pTint.b, 0f);
             Color mid = new Color(pTint.r, pTint.g, pTint.b, a0);
+            // v0.59.44：高光站朝白混由 0.65 收到 0.45（本色权重 0.35→0.55），避免主图元中段被抬成浅色。
             Color hi = new Color(
-                Mathf.Min(1f, pTint.r * 0.35f + 0.65f),
-                Mathf.Min(1f, pTint.g * 0.35f + 0.65f),
-                Mathf.Min(1f, pTint.b * 0.35f + 0.65f), a0);
+                Mathf.Min(1f, pTint.r * 0.55f + 0.45f),
+                Mathf.Min(1f, pTint.g * 0.55f + 0.45f),
+                Mathf.Min(1f, pTint.b * 0.55f + 0.45f), a0);
             Color end = new Color(pTint.r, pTint.g, pTint.b, a1);
             p.Color(clear, mid, hi, mid, end);
         }
@@ -230,6 +233,23 @@ namespace Code.Combat.Fx
             Color c = Color.HSVToRGB(h, s, v);
             c.a = pTint.a;
             return c;
+        }
+
+        /// <summary>
+        /// 品质 Tier 体型乘子（1..9 = F/E/D/C/B/A/S/SS/SSS）。段级尺寸阶梯之外的品质维度加码：
+        /// 低阶(F~C)基准 1.0 不动，B/A 微提，S/SS/SSS 逐级放大；保守档，实机观感偏小时再上调。
+        /// </summary>
+        private static float TierScale(int pTier)
+        {
+            switch (pTier)
+            {
+                case 5: return 1.05f;
+                case 6: return 1.10f;
+                case 7: return 1.18f;
+                case 8: return 1.28f;
+                case 9: return 1.40f;
+                default: return 1.00f;
+            }
         }
 
         /// <summary>序列帧或单图元二选一生成（v0.57.0）。</summary>
@@ -294,7 +314,9 @@ namespace Code.Combat.Fx
             if (p != null)
             {
                 p.Delay = pDelay;
-                p.Moving(dir * speed, 0f, flight, 0f).Sized(pS0, pS1);
+                // 匀速弹道：drag=0（指数衰减系数），由 flight 时长控制抵达；旧版把 flight 当 drag 传入，
+                // 长距离/长飞行时速度指数衰减，弹道半程减速飞不到目标点。
+                p.Moving(dir * speed, 0f, 0f, 0f).Sized(pS0, pS1);
                 ApplyEnvelope(p, pTint, pA0, pA1);
                 p.FaceVel = true;
                 p.Rot = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
