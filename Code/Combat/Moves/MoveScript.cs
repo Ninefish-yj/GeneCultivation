@@ -2,11 +2,9 @@
 // 文件: MoveScript.cs
 // 职责: 招式演出节拍表——把「一次性喷完」的特效拆成按时间推进的拍子
 //
-// 参考:
-//   仙道纪元 Code/Choreo/Beat.cs：Beat + Tempo（Wind/Act/Follow/Impact/Recover）
-//     + Cue（拍内 0..1 的回调点）；高境界起手更快、命中定格更久。
-//   天人武道 MartialFxSlashLease：hitFrameIndex 命中帧回调 + 逐帧缩放曲线
-//     + 租约看门狗（超时强杀、世界重置清理）。
+// 节拍阶段：Wind 起手 / Act 出招 / Follow 跟随 / Impact 命中 / Recover 收势，
+//   拍内带 0..1 的回调点；命中帧回调 + 逐帧缩放曲线；租约看门狗超时强杀、
+//   世界重置时由 Director 统一清理。
 //
 // 本类只解决"什么时候放"，不放"放什么"——具体图元仍由 CombatFxDirector 负责，
 // 保持表现层分层：数据（CombatMove）→ 节拍（本类）→ 图元（Fx*）。

@@ -64,7 +64,7 @@ namespace Code.Combat.Fx
                 // 段级外部手绘帧书：命中则以帧书为主演出，跳过程序化主图元层；
                 // 素材缺失/帧不足时 Play 返回 null，回退下方程序化图元流程。
                 bool bookPlayed = TryPlayStageBook(fx, pEntry, pCaster, pTarget, pPos,
-                    tint, s1, scale);
+                    tint, s1, scale, time);
 
                 // 诊断：一条超能"有没有演出、用的是哪个图元/帧书"一目了然，
                 // 排查"技能打出去没特效"时不必猜是 spec 缺、图元缺还是帧书缺。
@@ -93,6 +93,15 @@ namespace Code.Combat.Fx
                         break;
                     case AbilityFxPattern.Wave:
                         SpawnWave(pPos, art, frames, flipFps, flipLoop, tint, s0, s1, impactDelay, life, alpha0, alpha1, spin);
+                        break;
+                    case AbilityFxPattern.Beam:
+                        SpawnBeam(pCaster, pPos, art, frames, flipFps, flipLoop, tint, s0, s1, life, lead, alpha0, alpha1, spin, fx, time);
+                        break;
+                    case AbilityFxPattern.Chain:
+                        SpawnChain(pCaster, pPos, art, frames, flipFps, flipLoop, tint, s0, s1, life, lead, alpha0, alpha1, spin, fx, time);
+                        break;
+                    case AbilityFxPattern.Slash:
+                        SpawnSlash(pCaster, pPos, art, frames, flipFps, flipLoop, tint, s0, s1, life, lead, alpha0, alpha1, spin, fx, time);
                         break;
                     default:
                         SpawnBurst(pPos, art, frames, flipFps, flipLoop, tint, s0, s1, life, impactDelay, alpha0, alpha1, spin, count);
@@ -125,7 +134,7 @@ namespace Code.Combat.Fx
         /// 其余单次爆发/场域走单次帧书。
         /// </summary>
         private static bool TryPlayStageBook(CodexStageFx pFx, AbilityCodexEntry pEntry, Actor pCaster, Actor pTarget,
-            Vector2 pPos, Color pTint, float pS1, float pScale)
+            Vector2 pPos, Color pTint, float pS1, float pScale, float pTime)
         {
             Actor pFollow = null;
             if (string.IsNullOrEmpty(pFx.FrameBook)) return false;
@@ -151,10 +160,20 @@ namespace Code.Combat.Fx
                     break;
             }
 
+            // 弹道帧书：Projectile 且施法者在场时，帧书从施法者锚点起飞飞向目标点；
+            // 其余形态仍在目标点原地单次播放。
+            Vector2? from = null;
+            float flightTime = 0f;
+            if (pEntry.Pattern == AbilityFxPattern.Projectile && pCaster != null && pFollow == null)
+            {
+                from = FxAnchors.Of(pCaster, pPos) + new Vector2(0f, 0.25f);
+                flightTime = pFx.Release * pTime;
+            }
+
             float tiles = Mathf.Max(0.8f, pS1 * pScale * 1.6f);
             CombatFxParticle book = pFollow != null
                 ? ExternalFxPlayer.PlayLooped(pFx.FrameBook, pPos, tiles, pFollow, layer, 30)
-                : ExternalFxPlayer.Play(pFx.FrameBook, pPos, tiles, layer, null, pTint, 30);
+                : ExternalFxPlayer.Play(pFx.FrameBook, pPos, tiles, layer, null, pTint, 30, from, flightTime);
             return book != null;
         }
 
@@ -346,6 +365,122 @@ namespace Code.Combat.Fx
                     ApplyFade(p, pTint, Mathf.Min(1f, pA0 + 0.05f), pA1);
                     p.Spin = 0f;
                 }
+            }
+            SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0 * 0.8f, pS1 * 0.85f, pLife, pDelay, pA0, pA1, pSpin, 1);
+        }
+
+        /// <summary>
+        /// 光束贯穿：施法者→目标拉一条定向细光主线（White 1×1 沿连线拉伸，口径同 SpeedLines），
+        /// 叠光束原子高光芯，命中点补爆发。基准贴图朝上，Rot 按连线角 -90 修正。
+        /// </summary>
+        private static void SpawnBeam(Actor pCaster, Vector2 pPos, Sprite pArt, Sprite[] pFrames,
+            float pFps, bool pLoop, Color pTint, float pS0, float pS1,
+            float pLife, float pDelay, float pA0, float pA1, float pSpin, CodexStageFx pFx, float pTime)
+        {
+            Vector2 from = pCaster != null ? FxAnchors.Of(pCaster, pPos) + new Vector2(0f, 0.25f) : pPos;
+            Vector2 delta = pPos - from;
+            float dist = delta.magnitude;
+            if (dist < 0.05f)
+            {
+                SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0, pS1, pLife, pDelay, pA0, pA1, pSpin, 1);
+                return;
+            }
+            Vector2 dir = delta / dist;
+            float ang = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
+            float beamLife = Mathf.Max(0.18f, (pFx.Release + pFx.Impact) * pTime);
+            Vector2 mid = (from + pPos) * 0.5f;
+
+            CombatFxParticle line = CombatFxCore.Spawn(CombatFxArt.White, mid, Px, beamLife, FxLayer.Top, 34);
+            if (line != null)
+            {
+                line.Delay = pDelay;
+                line.Sized(dist, dist);
+                line.YRatio = 0.14f;
+                line.Rot = ang;
+                ApplyFade(line, pTint, pA0, pA1);
+            }
+            Sprite core = CombatFxArt.AtomBeam ?? pArt;
+            if (core != null)
+            {
+                CombatFxParticle c = SpawnArt(mid, core, null, 15f, false, beamLife, FxLayer.Top, 35, Px);
+                if (c != null)
+                {
+                    c.Delay = pDelay;
+                    c.Rot = ang;
+                    c.Sized(dist * 0.8f, pS1 * 0.5f);
+                    ApplyFade(c, pTint, Mathf.Min(1f, pA0 + 0.1f), pA1);
+                }
+            }
+            SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0, pS1, pLife, pDelay + beamLife * 0.6f, pA0, pA1, pSpin, 1);
+        }
+
+        /// <summary>
+        /// 锁链/电流折线：施法者→目标均分 count 段，段间侧向交替错折；链/电原子朝右基准，
+        /// Rot 按段方向角。命中点补爆发。
+        /// </summary>
+        private static void SpawnChain(Actor pCaster, Vector2 pPos, Sprite pArt, Sprite[] pFrames,
+            float pFps, bool pLoop, Color pTint, float pS0, float pS1,
+            float pLife, float pDelay, float pA0, float pA1, float pSpin, CodexStageFx pFx, float pTime)
+        {
+            Vector2 from = pCaster != null ? FxAnchors.Of(pCaster, pPos) + new Vector2(0f, 0.25f) : pPos;
+            Vector2 delta = pPos - from;
+            float dist = delta.magnitude;
+            int count = Mathf.Max(1, pFx.Count);
+            Sprite link = CombatFxArt.AtomCurrent ?? CombatFxArt.AtomChain ?? pArt;
+            if (dist < 0.05f || link == null)
+            {
+                SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0, pS1, pLife, pDelay, pA0, pA1, pSpin, count);
+                return;
+            }
+            Vector2 dir = delta / dist;
+            Vector2 side = new Vector2(-dir.y, dir.x);
+            float chainLife = Mathf.Max(0.18f, (pFx.Release + pFx.Impact) * pTime);
+            for (int i = 0; i < count; i++)
+            {
+                float t0 = i / (float)count;
+                float t1 = (i + 1) / (float)count;
+                Vector2 a = Vector2.Lerp(from, pPos, t0);
+                Vector2 b = Vector2.Lerp(from, pPos, t1);
+                float sway = (i & 1) == 0 ? 1f : -1f;
+                Vector2 segMid = (a + b) * 0.5f + side * sway * pS1 * 0.12f;
+                Vector2 seg = b - a;
+                float segAng = Mathf.Atan2(seg.y, seg.x) * Mathf.Rad2Deg;
+                CombatFxParticle p = SpawnArt(segMid, link, null, 15f, false, chainLife, FxLayer.Top, 31 + i, Px);
+                if (p == null) continue;
+                p.Delay = pDelay + i * 0.02f;
+                p.Rot = segAng;
+                p.Sized(pS0, pS1);
+                ApplyFade(p, pTint, pA0, pA1);
+            }
+            SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0, pS1, pLife, pDelay + chainLife * 0.6f, pA0, pA1, pSpin, 1);
+        }
+
+        /// <summary>
+        /// 斩弧横扫：目标点月牙弧朝攻击方向摆出，短起收横扫；月牙弧朝右基准，Rot 按攻击角。
+        /// 命中点补爆发。
+        /// </summary>
+        private static void SpawnSlash(Actor pCaster, Vector2 pPos, Sprite pArt, Sprite[] pFrames,
+            float pFps, bool pLoop, Color pTint, float pS0, float pS1,
+            float pLife, float pDelay, float pA0, float pA1, float pSpin, CodexStageFx pFx, float pTime)
+        {
+            Vector2 from = pCaster != null ? FxAnchors.Of(pCaster, pPos) : pPos;
+            Vector2 delta = pPos - from;
+            float ang = delta.sqrMagnitude > 0.0001f
+                ? Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg : 0f;
+            Sprite arc = CombatFxArt.AtomCrescent ?? pArt;
+            if (arc == null)
+            {
+                SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0, pS1, pLife, pDelay, pA0, pA1, pSpin, 1);
+                return;
+            }
+            CombatFxParticle p = SpawnArt(pPos, arc, null, 15f, false, pLife, FxLayer.Top, 33, Px);
+            if (p != null)
+            {
+                p.Delay = pDelay;
+                p.Rot = ang;
+                p.Sized(pS0, pS1);
+                ApplyEnvelope(p, pTint, pA0, pA1);
+                p.Spin = pSpin;
             }
             SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0 * 0.8f, pS1 * 0.85f, pLife, pDelay, pA0, pA1, pSpin, 1);
         }

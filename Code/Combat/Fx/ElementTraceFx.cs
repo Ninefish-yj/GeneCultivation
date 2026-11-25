@@ -38,7 +38,6 @@ namespace Code.Combat.Fx
         };
 
         private static readonly Color Fallback = new Color(0.80f, 0.85f, 1.00f);
-        private static Sprite[] _veinFrames;
 
         // ---- v0.39.37：按单位缓存主导原素 ----
         // 为什么要缓存：ActorDataAccessor.GetData 是 FieldInfo.GetValue（反射），
@@ -260,8 +259,8 @@ namespace Code.Combat.Fx
         }
 
         /// <summary>
-        /// 命中演出（血脉纹路 + 元素残留）。
-        /// 与通用星爆的区别：纹路是**分叉折线**（先直后分叉），且不依赖"命中星"贴图。
+        /// 命中演出（元素残留）。
+        /// 只在地面留残留色斑 + 上浮微尘，不再画血脉分叉折线。
         /// </summary>
         public static void OnHit(Actor pAttacker, Vector2 pPos, int pTier)
         {
@@ -270,39 +269,7 @@ namespace Code.Combat.Fx
                 if (!CombatFxCore.OnScreen(pPos, 0.5f)) return;
                 Color main = Primary(pAttacker);
                 Color accent = Accent(pAttacker);
-                VeinBurst(pPos, main, accent, pTier);
                 Residue(pPos, main, accent, pTier);
-            }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-        }
-
-        /// <summary>血脉纹路：数条分叉折线，向外扩散并迅速淡出</summary>
-        private static void VeinBurst(Vector2 pPos, Color pMain, Color pAccent, int pTier)
-        {
-            int arms = 3 + Mathf.Min(4, pTier / 4);
-            for (int i = 0; i < arms; i++)
-            {
-                float ang = (Mathf.PI * 2f / arms) * i + UnityEngine.Random.Range(-0.25f, 0.25f);
-                Vector2 dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
-                // 主链：一条短线
-                SpawnVeinSegment(pPos, dir, 0.55f + pTier * 0.02f, pMain, 0.05f);
-                // 分叉：两条斜向短枝
-                float branch = 0.45f;
-                SpawnVeinSegment(pPos + dir * 0.35f, Rotate(dir, branch), 0.35f, pAccent, 0.04f);
-                SpawnVeinSegment(pPos + dir * 0.35f, Rotate(dir, -branch), 0.35f, pAccent, 0.04f);
-            }
-        }
-
-        private static void SpawnVeinSegment(Vector2 pFrom, Vector2 pDir, float pLen, Color pColor, float pThick)
-        {
-            try
-            {
-                Sprite s = VeinFrames()[UnityEngine.Random.Range(0, VeinFrames().Length)];
-                var p = CombatFxCore.Spawn(s, pFrom, 0.1f, 0.22f + pLen * 0.1f, FxLayer.Top, 44);
-                if (p == null) return;
-                p.Color(pColor, new Color(pColor.r, pColor.g, pColor.b, 0f))
-                 .Sized(pLen, pLen * 1.15f)
-                 .Moving(pDir * (1.5f + pLen), 0f, 6f, 0f);
             }
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
@@ -331,21 +298,6 @@ namespace Code.Combat.Fx
                 }
             }
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-        }
-
-        private static Vector2 Rotate(Vector2 pDir, float pRad)
-        {
-            float c = Mathf.Cos(pRad), s = Mathf.Sin(pRad);
-            return new Vector2(pDir.x * c - pDir.y * s, pDir.x * s + pDir.y * c);
-        }
-
-        private static Sprite[] VeinFrames()
-        {
-            if (_veinFrames == null || _veinFrames.Length == 0)
-            {
-                _veinFrames = CombatFxArt.HitStars;   // 复用"星"图元做纹路节点（不新增贴图）
-            }
-            return _veinFrames;
         }
     }
 }

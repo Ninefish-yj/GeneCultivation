@@ -35,13 +35,16 @@ namespace Code.Combat.Fx
         /// <param name="follow">绑定单位（非空时每帧跟随，单位死亡自动回收）。</param>
         /// <param name="tint">染色；传 null 保持素材原色。</param>
         /// <param name="order">同层排序偏移。</param>
+        /// <param name="from">弹道起点（世界坐标）；非空且无跟随/非循环时，帧书从起点匀速飞向目标点。</param>
+        /// <param name="flightTime">弹道飞行时长（秒）；速度按距离/时长夹紧到 2~18 格/秒。</param>
         /// <returns>挂到核心的粒子；缺素材返回 null。</returns>
         public static CombatFxParticle Play(string pId, Vector2 pPos, float worldTiles,
-            FxLayer? layerOverride = null, Actor follow = null, Color? tint = null, int order = 0)
+            FxLayer? layerOverride = null, Actor follow = null, Color? tint = null, int order = 0,
+            Vector2? from = null, float flightTime = 0f)
         {
             if (!ExternalFxLibrary.TryGet(pId, out ExternalFxBook book)) return null;
             FxLayer layer = layerOverride.HasValue ? layerOverride.Value : MapLayer(book.Layer);
-            return SpawnBook(book, pPos, worldTiles, layer, follow, tint, order, looped: false);
+            return SpawnBook(book, pPos, worldTiles, layer, follow, tint, order, looped: false, from, flightTime);
         }
 
         /// <summary>
@@ -102,7 +105,8 @@ namespace Code.Combat.Fx
         }
 
         private static CombatFxParticle SpawnBook(ExternalFxBook book, Vector2 pPos, float worldTiles,
-            FxLayer layer, Actor follow, Color? tint, int order, bool looped)
+            FxLayer layer, Actor follow, Color? tint, int order, bool looped,
+            Vector2? from = null, float flightTime = 0f)
         {
             Code.Core.DSDebug.Verbose("[GeneCultivation] 外部特效播放: " + book.SourceId
                 + " frames=" + book.FrameCount + " layer=" + book.Layer + " blend=" + book.Blend
@@ -116,7 +120,28 @@ namespace Code.Combat.Fx
             // 单次：帧长 = 帧数 / 帧率；循环：寿命交给跟随单位，不设到期。
             float life = looped ? float.PositiveInfinity : book.FrameCount / Mathf.Max(0.01f, book.Fps);
 
-            CombatFxParticle p = CombatFxCore.Spawn(book.Frames, pPos, px, life, layer, order, ignoreBudget: true);
+            // 弹道飞行：仅单次、无跟随、给起点时，从起点匀速直线飞向目标点（口径与程序化
+            // SpawnProjectile 一致：时长 Release×TimeMult，速度按距离夹紧 2~18 格/秒）。
+            // 手绘帧书姿态已含俯冲/扑击角度，保留原朝向，不按速度翻转。
+            Vector2 start = pPos;
+            Vector2 vel = Vector2.zero;
+            bool ballistic = !looped && follow == null && from.HasValue;
+            if (ballistic)
+            {
+                start = from.Value;
+                Vector2 delta = pPos - start;
+                float dist = delta.magnitude;
+                if (dist > 0.0001f)
+                {
+                    float flight = Mathf.Max(0.12f, flightTime);
+                    // 帧长可能短于飞行段：寿命覆盖到飞行结束，避免帧播完提前回收、断在半空。
+                    life = Mathf.Max(life, flight);
+                    vel = delta.normalized * Mathf.Clamp(dist / Mathf.Max(0.01f, flight), 2f, 18f);
+                }
+                else ballistic = false;
+            }
+
+            CombatFxParticle p = CombatFxCore.Spawn(book.Frames, start, px, life, layer, order, ignoreBudget: true);
             if (p == null) return null;
 
             // TakeCore 复位为 15fps/不循环，这里按帧书契约覆写。
@@ -126,6 +151,7 @@ namespace Code.Combat.Fx
             p.ForceRealtime = !looped;
             p.FollowActor = follow;
             p.FollowOffset = Vector2.zero;
+            if (ballistic) p.Moving(vel, 0f, 0f, 0f);
 
             // 混合模式：加色用于能量核心发光，普通 alpha 用于烟尘/碎屑/血泊。
             Material mat = book.Blend == ExternalFxBlend.Additive

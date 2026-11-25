@@ -132,7 +132,7 @@ namespace Code.Combat.Fx
                             try { Code.Combat.Fx.CombatAuraFx.Prune(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                             // v0.59.27：清掉死亡单位遗落在地上的能量刃（虚体武器不该留实体贴图）
                             try { Code.Combat.VirtualWeaponSystem.SweepDroppedBlades(UnityEngine.Time.realtimeSinceStartup); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                            try { Code.Combat.Fx.CombatAuraFx.TickOrbiters(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }   // v0.35.0：环绕光点
+                            try { Code.Combat.Fx.CombatAuraFx.Tick(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }   // 常驻膜呼吸 + 几何拖尾
                             try { Code.Combat.Fx.RealmAuraFx.Tick(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }         // v0.45.0：境界常驻描边光环
                         }
                         finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxAura, auraT0); }

@@ -58,7 +58,7 @@ namespace Code.Combat.Fx
         public float Size0 = 1f, Size1 = 1f;
         /// <summary>
         /// 尺寸关键帧（v0.59.20）：非空时覆盖 Size0→Size1 的线性插值，按生命进度采样，
-        /// 值 = Size1 的倍率。用来做"起手小→过冲→回落到常态"的打击弹性（参考天人武道逐帧缩放曲线）。
+        /// 值 = Size1 的倍率。用来做"起手小→过冲→回落到常态"的打击弹性。
         /// </summary>
         public float[] SizeKeys;
         public float Rot, Spin;

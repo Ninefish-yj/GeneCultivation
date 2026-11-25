@@ -103,7 +103,7 @@ namespace Code.Combat.Fx
                             Track(actor, ring0);
                         }
                         SpawnMembrane(actor, sc0, tint0);
-                        SpawnOrbiters(actor, actor.current_position, sc0, tint0);
+                        SpawnTrail(actor, sc0, tint0);
                     }
                     catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                     _attached[actor] = true;
@@ -143,8 +143,8 @@ namespace Code.Combat.Fx
                 //   而是一枚贴在躯干后的软光斑，呼吸式明暗，迟滞跟随。
                 SpawnMembrane(actor, scale, tint);
 
-                // 3) v0.35.0：删除头顶星芒（同上，闪烁无意义）→ 改为"环绕光点"，见 SpawnOrbiters
-                SpawnOrbiters(actor, pos, scale, tint);
+                // 3) 身后几何拖尾（逐级迟滞跟随，染色绑超能），见 SpawnTrail
+                SpawnTrail(actor, scale, tint);
 
                 _attached[actor] = true;
                 _auraKey[actor] = AuraKey(actor, entry);
@@ -201,29 +201,15 @@ namespace Code.Combat.Fx
 
 
         // ============================================================
-        // v0.35.0：常驻"环绕光点"——替代原来会闪的浮光膜/星芒
-        //   被动（常驻）用这一套：环绕 + 背后法阵 + 身体泛光，静默不闪
-        //   主动（施法）/ 受击 / 突破 各自走 CombatFx.Play / OnHit / Ceremony，互不共用
-        // ============================================================
-        private sealed class Orbiter
-        {
-            public Actor A;
-            public CombatFxParticle P;
-            public float Angle;
-            public float Speed;      // 弧度/秒
-            public float Radius;
-            public float Height;
-            public float Bob;        // 上下浮动幅度
-        }
-
-        private static readonly List<Orbiter> _orbiters = new List<Orbiter>();
-
-        // ============================================================
-        // v0.59.31：常驻三层拆开——膜跟随 / 脚下环留地 / 星芒迟滞
+        // v0.59.31：常驻三层拆开——膜跟随 / 脚下环留地 / 身后拖尾
         //   膜：软光斑贴躯干，呼吸明暗，近乎严格跟随（迟滞 0.03s，抵消急停硬切）
         //   环：死区跟随（CombatFxParticle.Stepped），踩在地上不粘脚
-        //   星：迟滞跟随（CombatFxParticle.Lagged），环绕时被甩出拖影
+        //   尾：几何原子逐级迟滞跟随（CombatFxParticle.Lagged），移动时落在身后成尾迹
         // ============================================================
+        // 拖尾几何形轮换（环/弧/碎片）；染色绑定单位超能派生色，形不随流派变。
+        private static readonly Sprite[] _trailShapes =
+            { CombatFxArt.AtomRing, CombatFxArt.AtomArc, CombatFxArt.AtomShard };
+
         private sealed class Membrane
         {
             public Actor A;
@@ -296,59 +282,42 @@ namespace Code.Combat.Fx
             return new Color(0.75f, 0.85f, 1f);
         }
 
-        private static void SpawnOrbiters(Actor actor, Vector2 pos, float scale, Color tint)
+        /// <summary>身后几何拖尾：3 枚几何原子绑同一单位，FollowLag 逐级增大，
+        /// 单位移动时依次滞后落在身后形成尾迹；形体取 _trailShapes 轮换，染色绑超能派生色，
+        /// 尺寸/透明度沿尾迹递减。静止时全部汇聚到身上、压低透明度。</summary>
+        private static void SpawnTrail(Actor actor, float scale, Color tint)
         {
             try
             {
-                int count = 3;
+                int count = _trailShapes.Length;
                 for (int i = 0; i < count; i++)
                 {
-                    Sprite sp = CombatFxArt.Sparks[i % CombatFxArt.Sparks.Length];
-                    var p = CombatFxCore.Spawn(sp, pos, 0.05f, 9999f, FxLayer.Top, 24);
-                    if (p == null) break;
+                    Sprite sp = _trailShapes[i];
+                    if (sp == null) continue;
+                    float px = sp.pixelsPerUnit / (100f * Mathf.Max(1f, sp.rect.width));
+                    var p = CombatFxCore.Spawn(sp, actor.current_position, px, 9999f, FxLayer.Top, 24 + i);
+                    if (p == null) continue;
                     p.Loop = true;
                     p.FollowActor = actor;
-                    p.FollowOffset = Vector2.zero;
-                    // v0.59.31：迟滞跟随——星点被甩在身后再追上来，读起来是绕体飞行而不是三颗钉子
-                    p.Lagged(0.085f);
-                    float sz = scale * (0.11f + 0.015f * i);
+                    p.FollowOffset = new Vector2(0f, 0.15f * scale);
+                    // 逐级更滞后：越靠后落得越远，尾迹从身上向外展开
+                    p.Lagged(0.03f + i * 0.03f);
+                    float sz = scale * (0.16f - 0.035f * i);
                     p.Sized(sz, sz);
-                    p.Color(new Color(tint.r, tint.g, tint.b, 0.62f), new Color(tint.r, tint.g, tint.b, 0.10f));
-                    var o = new Orbiter
-                    {
-                        A = actor,
-                        P = p,
-                        Angle = i * (Mathf.PI * 2f / count),
-                        Speed = 1.15f + i * 0.28f,
-                        Radius = scale * (0.52f + 0.05f * i),
-                        Height = scale * (0.42f + 0.03f * i),
-                        Bob = 0.06f
-                    };
-                    _orbiters.Add(o);
+                    float a = 0.50f - 0.15f * i;
+                    p.Color(new Color(tint.r, tint.g, tint.b, a),
+                            new Color(tint.r, tint.g, tint.b, a * 0.4f));
+                    p.Spin = 12f;
                     Track(actor, p);
                 }
             }
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
-        /// <summary>每帧推进环绕角度并写回 FollowOffset（粒子本身跟人，只改偏移 → 不会错位）。</summary>
-        public static void TickOrbiters(float pDt)
+        /// <summary>每帧推进常驻膜呼吸；拖尾为纯迟滞跟随，位置由粒子内核插值，无需状态推进。</summary>
+        public static void Tick(float pDt)
         {
             TickMembranes();
-            if (_orbiters.Count == 0) return;
-            for (int i = _orbiters.Count - 1; i >= 0; i--)
-            {
-                var o = _orbiters[i];
-                if (o == null || o.P == null || o.A == null || !o.A.isAlive() || !o.P.Alive)
-                {
-                    _orbiters.RemoveAt(i);
-                    continue;
-                }
-                o.Angle += o.Speed * (pDt <= 0f ? UnityEngine.Time.unscaledDeltaTime : pDt);
-                float bob = Mathf.Sin(o.Angle * 2f) * o.Bob;
-                o.P.FollowOffset = new Vector2(Mathf.Cos(o.Angle) * o.Radius,
-                                               o.Height + bob + Mathf.Sin(o.Angle) * o.Radius * 0.35f);
-            }
         }
 
         /// <summary>清掉已死亡/已离开视野单位的记录（防字典膨胀；粒子本身由跟随机制自动回收）</summary>
