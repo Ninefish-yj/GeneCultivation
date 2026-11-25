@@ -9,7 +9,7 @@
 //   （旧做法是"代理渲染"：位点里画库内第一个原版基因，图标与实际基因不符）
 //
 // 注册字段：
-//   id                        = ElementDef 基因 id（gene_ess_* / gene_mech_* / gene_super_source）
+//   id                        = ElementDef 基因 id（gene_ess_* / gene_super_source）
 //   path_icon + cached_sprite  = GameResources/ui/gene_icons/<id>.png（GeneIconCache，文件加载 + 缓存）
 //   special_locale_id          = "<id>_name"    → Locales/<lang>.json
 //   special_locale_description = "<id>_desc"    → Locales/<lang>.json
@@ -174,10 +174,30 @@ namespace Code.Realm.Genome
         // ============================================================
         // v0.34.1：基因原版属性加成（base_stats）
         // 设计原则：
-        //   - 本质基因（22个）：每个元素对应一种主属性微幅提升（+5~10 基础值）
-        //   - 机制基因（12个）：按 EffectType 直接对应原版属性
+        //   - 本质基因：按所属元素系加一种主属性微幅提升（静态层不区分条目等级，等级后缀不影响 base_stats）
         //   - multiplier_* 是加法值（0.1=+10%），不是倍率
+        // 映射以「元素系前缀」为键，新增本质系只需在此登记一行；条目 _1.._6 自动复用同一档位。
         // ============================================================
+        private static readonly Dictionary<string, (string stat, float value)> _essenceStatic =
+            new Dictionary<string, (string, float)>(StringComparer.Ordinal)
+        {
+            // 攻击向：火/雷/金/血族/兽化/死亡；新系 毒/晶/音
+            { "fire",    ("damage", 5f) }, { "thunder", ("damage", 5f) }, { "metal",   ("damage", 5f) },
+            { "blood",   ("damage", 5f) }, { "beast",   ("damage", 5f) }, { "death",   ("damage", 5f) },
+            { "poison",  ("damage", 5f) }, { "crystal", ("damage", 5f) }, { "sound",   ("damage", 5f) },
+            // 生存向：水/木/生命/自然/冰
+            { "water",   ("health", 50f) }, { "wood",   ("health", 50f) }, { "life",    ("health", 50f) },
+            { "nature",  ("health", 50f) }, { "frost",  ("health", 50f) },
+            // 速度向：风/影/时空
+            { "wind",    ("speed", 3f) }, { "shadow",  ("speed", 3f) }, { "spacetime", ("speed", 3f) },
+            // 防御向：土/强化；新系 砂
+            { "earth",   ("armor", 4f) }, { "fortify", ("armor", 4f) }, { "sand",    ("armor", 4f) },
+            // 特殊向：光/精神/星辰/神话/命运/召唤；新系 幻
+            { "light",   ("intelligence", 3f) }, { "psychic",  ("intelligence", 3f) }, { "celestial", ("intelligence", 3f) },
+            { "myth",    ("intelligence", 3f) }, { "fate",     ("intelligence", 3f) }, { "summon",   ("intelligence", 3f) },
+            { "illusion",("intelligence", 3f) },
+        };
+
         private static void ApplyBaseStats(GeneAsset gene, ElementDef.ElementInfo info)
         {
             try
@@ -185,103 +205,38 @@ namespace Code.Realm.Genome
                 var bs = gene.base_stats;
                 if (bs == null) return;
 
-                // ===== 机制基因：按 EffectType 直接加对应属性 =====
-                if (info.Group == ElementDef.MechanismGroup)
+                // 超能基因 α → 全属性微幅提升
+                if (info.Id == "gene_super_source")
                 {
-                    float val = info.EffectValue;
-                    switch (info.EffectType)
-                    {
-                        case GeneEffectType.AttackBonus:
-                            bs["damage"] = val;           // 攻击力 +val
-                            break;
-                        case GeneEffectType.DefenseBonus:
-                            bs["armor"] = val;            // 护甲 +val
-                            break;
-                        case GeneEffectType.SpeedBonus:
-                            bs["speed"] = val;            // 移速 +val
-                            break;
-                        case GeneEffectType.HealthBonus:
-                            bs["health"] = val * Code.Combat.GeneStats.HealthPerPoint;
-                            break;
-                        case GeneEffectType.DamageReduction:
-                            bs["armor"] = val * Code.Combat.GeneStats.ArmorPerReduction;
-                            break;
-                        case GeneEffectType.Lifesteal:
-                            // v0.35.3 (P5): vanilla has no "lifesteal" stat key, the write was a no-op.
-                        // Fold it into health so the gene is visible in the unit panel and actually applies.
-                        bs["health"] = val * Code.Combat.GeneStats.HealthPerPoint * 0.5f;
-                            break;
-                        // v0.34.7：特殊能力型基因给一个**可见**的副属性，避免面板一片空白（主效果仍由模组系统提供）
-                    case GeneEffectType.SpecialAbility:
-                        float vis = Code.Combat.GeneStats.SpecialAbilityVisibleStat;
-                        if ((info.Id == "gene_mech_summon_1" || info.Id == "gene_mech_summon_2" || info.Id == "gene_mech_summon_3" || info.Id == "gene_mech_summon_4")) bs["intelligence"] = vis;
-                        else if ((info.Id == "gene_mech_control_1" || info.Id == "gene_mech_control_2" || info.Id == "gene_mech_control_3" || info.Id == "gene_mech_control_4")) bs["intelligence"] = vis;
-                        else bs["health"] = vis * Code.Combat.GeneStats.HealthPerPoint;   // domain
-                        break;
-                    }
+                    bs["damage"] = 3f;
+                    bs["health"] = 30f;
+                    bs["speed"] = 2f;
+                    bs["armor"] = 2f;
                     return;
                 }
 
-                // ===== 本质基因：按元素属性加对应主属性 =====
-                // 数值对齐：原版普通基因大概 +5~15 基础属性，模组基因给 +5 左右（不喧宾夺主）
-                switch (info.Id)
+                // 本质基因：按元素系前缀取静态档位（忽略 _1.._6 等级后缀）
+                string elem = EssenceElementOf(info.Id);
+                if (string.IsNullOrEmpty(elem)) return;
+                if (_essenceStatic.TryGetValue(elem, out var sv))
                 {
-                    // 火/雷/金/血族/兽化/死亡 → 攻击向
-                    case "gene_ess_fire_1": case "gene_ess_fire_2": case "gene_ess_fire_3": case "gene_ess_fire_4":
-                    case "gene_ess_thunder_1": case "gene_ess_thunder_2": case "gene_ess_thunder_3": case "gene_ess_thunder_4":
-                    case "gene_ess_metal_1": case "gene_ess_metal_2": case "gene_ess_metal_3": case "gene_ess_metal_4":
-                    case "gene_ess_blood_1": case "gene_ess_blood_2": case "gene_ess_blood_3": case "gene_ess_blood_4":
-                    case "gene_ess_beast_1": case "gene_ess_beast_2": case "gene_ess_beast_3": case "gene_ess_beast_4":
-                    case "gene_ess_death_1": case "gene_ess_death_2": case "gene_ess_death_3": case "gene_ess_death_4":
-                        bs["damage"] = 5f;
-                        break;
-
-                    // 水/木/生命/自然/冰 → 生存向
-                    // v0.34.7：冰（gene_ess_frost）此前漏映射，导致该基因零加成
-                    case "gene_ess_water_1": case "gene_ess_water_2": case "gene_ess_water_3": case "gene_ess_water_4":
-                    case "gene_ess_wood_1": case "gene_ess_wood_2": case "gene_ess_wood_3": case "gene_ess_wood_4":
-                    case "gene_ess_life_1": case "gene_ess_life_2": case "gene_ess_life_3": case "gene_ess_life_4":
-                    case "gene_ess_nature_1": case "gene_ess_nature_2": case "gene_ess_nature_3": case "gene_ess_nature_4":
-                    case "gene_ess_frost_1": case "gene_ess_frost_2": case "gene_ess_frost_3": case "gene_ess_frost_4":
-                        bs["health"] = 50f;
-                        break;
-
-                    // 风/影/时空 → 速度向
-                    case "gene_ess_wind_1": case "gene_ess_wind_2": case "gene_ess_wind_3": case "gene_ess_wind_4":
-                    case "gene_ess_shadow_1": case "gene_ess_shadow_2": case "gene_ess_shadow_3": case "gene_ess_shadow_4":
-                    case "gene_ess_spacetime_1": case "gene_ess_spacetime_2": case "gene_ess_spacetime_3": case "gene_ess_spacetime_4":
-                        bs["speed"] = 3f;
-                        break;
-
-                    // 土/强化 → 防御向
-                    case "gene_ess_earth_1": case "gene_ess_earth_2": case "gene_ess_earth_3": case "gene_ess_earth_4":
-                    case "gene_ess_fortify_1": case "gene_ess_fortify_2": case "gene_ess_fortify_3": case "gene_ess_fortify_4":
-                        bs["armor"] = 4f;
-                        break;
-
-                    // 光/精神/星辰/神话/命运/召唤 → 特殊（微幅全属性）
-                    case "gene_ess_light_1": case "gene_ess_light_2": case "gene_ess_light_3": case "gene_ess_light_4":
-                    case "gene_ess_psychic_1": case "gene_ess_psychic_2": case "gene_ess_psychic_3": case "gene_ess_psychic_4":
-                    case "gene_ess_celestial_1": case "gene_ess_celestial_2": case "gene_ess_celestial_3": case "gene_ess_celestial_4":
-                    case "gene_ess_myth_1": case "gene_ess_myth_2": case "gene_ess_myth_3": case "gene_ess_myth_4":
-                    case "gene_ess_fate_1": case "gene_ess_fate_2": case "gene_ess_fate_3": case "gene_ess_fate_4":
-                    case "gene_ess_summon_1": case "gene_ess_summon_2": case "gene_ess_summon_3": case "gene_ess_summon_4":
-                        bs["intelligence"] = 3f;
-                        break;
-
-                    // 超能基因 α → 全属性微幅提升
-                    case "gene_super_source":
-                        bs["damage"] = 3f;
-                        bs["health"] = 30f;
-                        bs["speed"] = 2f;
-                        bs["armor"] = 2f;
-                        break;
+                    bs[sv.stat] = sv.value;
                 }
             }
             catch (Exception e)
             {
                 Code.Core.DSDebug.Verbose("[GeneCultivation] ApplyBaseStats 失败 " + info.Id + ": " + e.Message);
             }
+        }
+
+        /// <summary>解析本质基因 id 的元素系名：gene_ess_fire_2 → fire；非本质基因返回 null。</summary>
+        private static string EssenceElementOf(string id)
+        {
+            const string prefix = "gene_ess_";
+            if (string.IsNullOrEmpty(id) || !id.StartsWith(prefix)) return null;
+            int us = id.LastIndexOf('_');
+            if (us <= prefix.Length) return null;
+            return id.Substring(prefix.Length, us - prefix.Length);
         }
     }
 }

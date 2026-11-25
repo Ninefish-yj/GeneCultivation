@@ -305,6 +305,40 @@ namespace Code.Data
             }
         }
 
+        /// <summary>
+        /// C2 旧档清洗：从业务源与图谱源解锁串中剔除已下线/作废的基因 id（GetById 返回 null），
+        /// 幂等回写两串并失效本单位缓存；染色体位点上的残留 id 在基因组迁移落位时一并丢弃。
+        /// </summary>
+        public static void PurgeUnlockedMissingGenes(Actor actor)
+        {
+            if (actor == null) return;
+            var data = GetDataOnce(actor);
+            if (data == null || data.custom_data_string == null) return;
+
+            PurgeUnlockedKey(data, K_ELEMENTS_UNLOCKED);
+            PurgeUnlockedKey(data, K_GENE_UNLOCKED);
+
+            _unlockedCache.Remove(actor.getID());
+            try { Code.Realm.Genome.GenomeEffects.InvalidateCache(actor); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+        }
+
+        /// <summary>清洗单个解锁串：仅保留定义表中仍存在的 id，去重保序后回写。</summary>
+        private static void PurgeUnlockedKey(ActorData data, string key)
+        {
+            string val;
+            if (!data.custom_data_string.TryGetValue(key, out val) || string.IsNullOrEmpty(val)) return;
+            var kept = new List<string>();
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var raw in val.Split(','))
+            {
+                var id = raw == null ? null : raw.Trim();
+                if (string.IsNullOrEmpty(id)) continue;
+                if (ElementDef.GetById(id) == null) continue;   // 已下线/作废 id 剔除，不落位不结算
+                if (seen.Add(id)) kept.Add(id);
+            }
+            data.custom_data_string[key] = string.Join(",", kept);
+        }
+
         /// <summary>检查是否已基因觉醒</summary>
         public static bool IsAwakened(Actor actor)
         {

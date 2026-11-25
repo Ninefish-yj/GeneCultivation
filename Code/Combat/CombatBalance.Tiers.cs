@@ -65,7 +65,7 @@ namespace Code.Combat
 
     /// <summary>
     /// v0.34.7：基因 base_stats 的换算系数（原先是散落在注册器里的魔数）。
-    /// 语义：机制基因的 EffectValue 是"效果点"，这里定义 1 效果点折算成多少原版属性。
+    /// 语义：EffectValue 是"效果点"，这里定义 1 效果点折算成多少原版属性。
     /// </summary>
     public static class GeneStats
     {

@@ -108,7 +108,7 @@ namespace Code.Realm.Genome
                       (CurrentNucleus != null ? CurrentNucleus.chromosomes.Count : 0));
         }
 
-        /// <summary>调试示例基因组：按规范布局（本质 medium / 机制 small）填前若干个真实模组基因</summary>
+        /// <summary>调试示例基因组：按规范布局（本质组 medium / 次本质组 small）填前若干个真实模组基因</summary>
         private static Nucleus BuildDebugNucleus()
         {
             var nucleus = new Nucleus();

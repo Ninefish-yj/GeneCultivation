@@ -7,7 +7,7 @@
 //     → 突破判定/效果聚合语义与迁移前完全一致（关卡：同单位同境界同结果）
 //   - 表达层级：位点优先（LocusSlot.ExprLevel，迁移时搬入），回退旧键（待挂基因）
 //   - 写入：双写（位点更新 + 旧键），旧 API 调用方兼容垫片（P4 退役前不删旧键）
-//   - 落位（v0.26.7）：本质基因 → chromosome_medium、机制基因 → chromosome_small，
+//   - 落位（v0.26.7）：本质组 → chromosome_medium、次本质组 → chromosome_small，
 //     位点 = 基因 Period - 1（原版染色体型别承载，不设"链"结构，见 GenomeLayout）
 // ============================================================
 
@@ -217,7 +217,7 @@ namespace Code.Realm.Genome
         // ---------- 落位（v0.26.7：按基因分组落到对应原版染色体，位点=Period） ----------
 
         /// <summary>
-        /// 落位：本质基因进 medium 条、机制基因进 small 条，优先规范位点（Period-1），
+        /// 落位：本质组进 medium 条、次本质组进 small 条，优先规范位点（Period-1），
         /// 该位点被占则取本组下一个空位；本组满则退回另一条的空位（不再新开染色体）。
         /// </summary>
         public static bool TryMountGene(Actor actor, string geneId)

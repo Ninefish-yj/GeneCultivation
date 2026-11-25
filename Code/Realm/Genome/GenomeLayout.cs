@@ -3,11 +3,11 @@
 // 模组: 基因修炼 (GeneCultivation)
 // 职责: v0.26.7 —— 基因承载布局（只用原版染色体型别，不设"链"结构）
 //
-// 承载（用户定稿）：
-//   本质基因 → chromosome_medium（24 位点）
-//              位点 1..22 = 22 本质基因，位点 23 = 超能基因 α，位点 24 = 神创封印位（虚空，不可放置）
-//   机制基因 → chromosome_small（18 位点）
-//              位点 1..12 = 12 机制基因，位点 13..18 空置（原版小型染色体自带容量，不另造资产）
+// 承载（#285 机制下线后复用空位，不新建染色体/不扩位点）：
+//   本质组(Group0) → chromosome_medium（24 位点）
+//              位点 1..22 = 22 旧本质系，位点 23 = 超能基因 α，位点 24 = 神创封印位（虚空，不可放置）
+//   次本质组(Group1，常量名沿用 MechanismGroup) → chromosome_small（18 位点）
+//              位点 1..5 = 5 新本质系（毒/砂/晶/幻/音），余位空置（原版小型染色体自带容量，不另造资产）
 //
 // 位点 = 基因 Period - 1（与原版 6 列网格、Chromosome.getXYFromIndex 一致）
 // 该文件只做"布局与落位"，不读写存档（存档走 GenomeData / GenomeCodec）
@@ -23,7 +23,7 @@ namespace Code.Realm.Genome
     {
         /// <summary>本质基因承载型别（原版 chromosome_medium = 24 位点）</summary>
         public const string EssenceTypeCode = "m";
-        /// <summary>机制基因承载型别（原版 chromosome_small = 18 位点）</summary>
+        /// <summary>次本质组承载型别（原版 chromosome_small = 18 位点；原机制组复用）</summary>
         public const string MechanismTypeCode = "s";
 
         /// <summary>中型染色体位点数（原版 ChromosomeTypeLibrary：amount_loci = 24）</summary>
@@ -49,7 +49,7 @@ namespace Code.Realm.Genome
             return group == ElementDef.MechanismGroup ? MechanismTypeCode : EssenceTypeCode;
         }
 
-        /// <summary>基因分组 → 承载染色体在列表中的序号（0=本质 / 1=机制）</summary>
+        /// <summary>基因分组 → 承载染色体在列表中的序号（0=本质组 medium / 1=次本质组 small）</summary>
         public static int ChromosomeIndexOfGroup(int group)
         {
             return group == ElementDef.MechanismGroup ? 1 : 0;

@@ -97,8 +97,6 @@ namespace Code.Combat.Fx
                             damage >= 1200f ? 0.9f : 0.6f, damage >= 1200f ? 1.8f : 1.2f);
                         if (eb != null) eb.Spin = UnityEngine.Random.Range(-40f, 40f);
                     }
-                    // v0.44.0：机制基因命中特效——让玩家视觉上看到基因联动效果
-                    MechanicGeneHitFx.OnHit(hitBy, pos, hitC, atkTier);
                 }
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 if (damage >= 800f)

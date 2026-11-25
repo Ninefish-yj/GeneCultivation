@@ -13,7 +13,7 @@ namespace Code.Realm.AbilityCodex
         private struct PeekEntry { public float At; public string Text; public int Count; }
         private static readonly Dictionary<long, PeekEntry> _peekCache = new Dictionary<long, PeekEntry>();
 
-        /// <summary>已定相则原样返回；否则抽取并写入单位，同时解锁对应本源/机制基因。</summary>
+        /// <summary>已定相则原样返回；否则抽取并写入单位，同时解锁对应本质基因。</summary>
         public static AbilityCodexEntry RollForActor(Actor pActor)
         {
             if (pActor == null) return null;
@@ -51,7 +51,6 @@ namespace Code.Realm.AbilityCodex
             if (pEntry == null) return 0f;
             float weight = RarityWeight(pEntry.Tier);
             if (CultivationData.IsElementUnlocked(pActor, AbilityCodexGenes.EssenceGeneOf(pEntry))) weight *= 2.2f;
-            if (CultivationData.IsElementUnlocked(pActor, AbilityCodexGenes.MechanismGeneOf(pEntry))) weight *= 1.6f;
 
             // v0.59.35：低阶先把"本模组独有"的系推到台前。
             // 火水风雷是所有修仙/武道 mod 共有的第一印象；机械/概念/命运/时空/时间才是这里的辨识度。
@@ -146,9 +145,6 @@ namespace Code.Realm.AbilityCodex
             {
                 string essence = AbilityCodexGenes.EssenceGeneOf(pEntry);
                 if (!string.IsNullOrEmpty(essence)) CultivationData.UnlockElement(pActor, essence);
-
-                string mechanism = AbilityCodexGenes.MechanismGeneOf(pEntry);
-                if (!string.IsNullOrEmpty(mechanism)) CultivationData.UnlockElement(pActor, mechanism);
             }
             catch (System.Exception e) { Code.Core.DSDebug.Warning("[GeneCultivation] 超能基因解锁异常: " + e.Message); }
 

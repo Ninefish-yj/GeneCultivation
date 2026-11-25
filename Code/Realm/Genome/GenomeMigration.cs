@@ -11,8 +11,9 @@
 // 迁移版本：
 //   v1/v2（v0.22.x）：12 位点 medium 染色体，填满开下一条（最多 8 条）——已废弃
 //   v3（v0.26.7）：改为原版染色体型别固定承载（GenomeLayout）：
-//       本质基因 → chromosome_medium（24 位点），机制基因 → chromosome_small（18 位点）
+//       本质组 → chromosome_medium（24 位点），次本质组 → chromosome_small（18 位点）
 //       位点 = 基因 Period - 1；旧档已填基因按 id 重新落位，表达层级沿用（旧位点优先，回退旧键）
+//   v4（#285）：机制基因下线——清洗解锁串与染色体位点残留的 gene_mech_* id（GetById 返回 null 即剔除）
 //
 // 迁移原则：只保留仍有效的基因 id（旧 gene_* 作废于 v0.26.0，GetById 返回 null 直接丢弃）；
 //   迁移后写 gc_genome_version，旧键保留（只读兼容回滚，不删）
@@ -37,6 +38,10 @@ namespace Code.Realm.Genome
             string existing = null;
             data.custom_data_string.TryGetValue(GenomeData.GC_GENOME_VERSION, out existing);
             if (!string.IsNullOrEmpty(existing) && existing == GenomeData.CURRENT_VERSION) return;
+
+            // ⓪ C2 旧档清洗：先剔除业务源/图谱源解锁串中已下线的 gene_mech_*（及作废 id），
+            // 后续落位只保留定义表仍存在的 id；染色体位点残留随 ③ 重建布局一并丢弃。
+            CultivationData.PurgeUnlockedMissingGenes(actor);
 
             // ① 旧档已填位点（直接解码，避开 GetChromosomes 的递归迁移）
             var oldLevels = new Dictionary<string, int>();

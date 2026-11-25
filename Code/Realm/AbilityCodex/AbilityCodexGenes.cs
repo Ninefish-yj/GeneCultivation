@@ -1,6 +1,6 @@
 // ============================================================
 // 图鉴超能 → 基因映射：不再依赖旧原型的 MainTag/SubTag。
-// 觉醒定相时据此解锁本源基因与机制基因，基因协同也读这里。
+// 觉醒定相时据此解锁本质基因，基因协同也读这里。
 // ============================================================
 
 using System;
@@ -12,8 +12,8 @@ namespace Code.Realm.AbilityCodex
         public static string EssenceGeneOf(AbilityCodexEntry pEntry)
         {
             if (pEntry == null) return "gene_ess_nature_2";
-            string designEss, designMech;
-            if (TryDesignGenes(pEntry, out designEss, out designMech)) return designEss;
+            string designEss;
+            if (TryDesignGenes(pEntry, out designEss)) return designEss;
             string art = pEntry.Art ?? string.Empty;
             string sec = pEntry.SecondaryArt ?? string.Empty;
 
@@ -54,55 +54,17 @@ namespace Code.Realm.AbilityCodex
             }
         }
 
-        public static string MechanismGeneOf(AbilityCodexEntry pEntry)
-        {
-            if (pEntry == null) return "gene_mech_strike_2";
-            string designEss, designMech;
-            if (TryDesignGenes(pEntry, out designEss, out designMech)) return designMech;
-
-            switch (pEntry.EffectKind)
-            {
-                case AbilityEffectKind.Dot: return "gene_mech_burn_2";
-                case AbilityEffectKind.Heal: return "gene_mech_heal_2";
-                case AbilityEffectKind.Shield: return "gene_mech_guard_2";
-                case AbilityEffectKind.Buff: return "gene_mech_domain_2";
-                case AbilityEffectKind.Debuff: return "gene_mech_erode_2";
-                case AbilityEffectKind.Control: return "gene_mech_control_2";
-                case AbilityEffectKind.Summon: return "gene_mech_summon_2";
-                case AbilityEffectKind.Move: return "gene_mech_evade_2";
-                case AbilityEffectKind.Terrain: return "gene_mech_domain_2";
-            }
-
-            switch (pEntry.Pattern)
-            {
-                case AbilityFxPattern.Chain: return "gene_mech_chain_2";
-                case AbilityFxPattern.Wave: return "gene_mech_chain_2";
-                case AbilityFxPattern.Field: return "gene_mech_domain_2";
-                case AbilityFxPattern.Attach: return "gene_mech_drain_2";
-                case AbilityFxPattern.Summon: return "gene_mech_summon_2";
-            }
-
-            string status = pEntry.StatusId ?? string.Empty;
-            if (status.IndexOf("burn", StringComparison.OrdinalIgnoreCase) >= 0) return "gene_mech_burn_2";
-            if (status.IndexOf("poison", StringComparison.OrdinalIgnoreCase) >= 0) return "gene_mech_erode_2";
-            if (status.IndexOf("bleed", StringComparison.OrdinalIgnoreCase) >= 0) return "gene_mech_drain_2";
-            if (status.IndexOf("stun", StringComparison.OrdinalIgnoreCase) >= 0) return "gene_mech_control_2";
-            return "gene_mech_strike_2";
-        }
-
-        /// <summary>设计表覆盖：按 sprite_NNN 编号取锁定的本质/机制基因；无编号时回退启发式。</summary>
-        private static bool TryDesignGenes(AbilityCodexEntry pEntry, out string pEssence, out string pMechanism)
+        /// <summary>设计表覆盖：按 sprite_NNN 编号取锁定的本质基因；无编号时回退启发式。</summary>
+        private static bool TryDesignGenes(AbilityCodexEntry pEntry, out string pEssence)
         {
             pEssence = null;
-            pMechanism = null;
             string id = pEntry != null ? pEntry.Id : null;
             if (string.IsNullOrEmpty(id) || id.Length <= 7) return false;
             int num;
             if (!int.TryParse(id.Substring(7), out num)) return false;
             if (num <= 0 || num >= AbilityCodexGeneDesign.Essence.Length) return false;
             pEssence = AbilityCodexGeneDesign.Essence[num];
-            pMechanism = AbilityCodexGeneDesign.Mechanism[num];
-            return !string.IsNullOrEmpty(pEssence) && !string.IsNullOrEmpty(pMechanism);
+            return !string.IsNullOrEmpty(pEssence);
         }
 
         private static bool Has(string pText, params string[] pKeywords)

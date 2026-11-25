@@ -124,22 +124,19 @@ namespace Code.Realm
                 return false;
             }
 
-            //  条件6：本质+机制基因分布要求（新基因组系统核心）
-            // 基因是随机挂载的，正规突破要求本质和机制都要有足够数量（不能偏科）
+            //  条件6：本质基因数量要求（#285 机制基因下线：原机制分布门禁并入本质侧，额度待本质补足后复算）
             int essenceCount = Code.Realm.Genome.GenomeEffects.GetGroupGeneCount(actor, 0, 0);   // 本质基因数量
-            int mechanismCount = Code.Realm.Genome.GenomeEffects.GetGroupGeneCount(actor, 1, 0); // 机制基因数量
 
             int requiredEssence = 0;
-            int requiredMechanism = 0;
-            if (nextTier >= 7) { requiredEssence = 2; requiredMechanism = 1; }
-            if (nextTier >= 8) { requiredEssence = 3; requiredMechanism = 2; }
-            if (nextTier >= 9) { requiredEssence = 4; requiredMechanism = 3; }
-            if (nextTier >= 10) { requiredEssence = 5; requiredMechanism = 4; }
-            if (nextTier >= 11) { requiredEssence = 7; requiredMechanism = 5; }
-            if (nextTier >= 12) { requiredEssence = 10; requiredMechanism = 7; }
-            if (nextTier >= 13) { requiredEssence = 15; requiredMechanism = 10; }
+            if (nextTier >= 7) { requiredEssence = 2; }
+            if (nextTier >= 8) { requiredEssence = 3; }
+            if (nextTier >= 9) { requiredEssence = 4; }
+            if (nextTier >= 10) { requiredEssence = 5; }
+            if (nextTier >= 11) { requiredEssence = 7; }
+            if (nextTier >= 12) { requiredEssence = 10; }
+            if (nextTier >= 13) { requiredEssence = 15; }
 
-            if (essenceCount < requiredEssence || mechanismCount < requiredMechanism)
+            if (essenceCount < requiredEssence)
             {
                 failReason = BreakthroughResult.Fail_GeneGraph;
                 return false;

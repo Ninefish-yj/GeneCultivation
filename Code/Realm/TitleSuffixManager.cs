@@ -75,18 +75,6 @@ namespace Code.Realm
             {"gene_ess_summon_2", new[]{"召唤", "通灵", "唤灵", "法阵", "契约", "召唤"}},
             {"gene_ess_fortify_2", new[]{"强化", "坚壁", "铁躯", "铸体", "固守", "强化"}},
             {"gene_super_source", new[]{"本源", "超能", "根源", "源初", "α", "本源"}},
-            {"gene_mech_strike_2", new[]{"疾刃", "连击", "破军", "裂空", "斩击", "击"}},
-            {"gene_mech_chain_2", new[]{"扩散", "连锁", "涟漪", "波及", "涌动", "溅"}},
-            {"gene_mech_burn_2", new[]{"灼烧", "燃烬", "焚身", "烈灼", "焦痕", "灼"}},
-            {"gene_mech_erode_2", new[]{"腐蚀", "侵蚀", "溃烂", "消解", "锈蚀", "蚀"}},
-            {"gene_mech_control_2", new[]{"束缚", "定身", "锁链", "禁锢", "滞缓", "控"}},
-            {"gene_mech_guard_2", new[]{"御守", "壁垒", "铁壁", "护盾", "坚守", "御"}},
-            {"gene_mech_evade_2", new[]{"闪避", "残影", "疾影", "踏虚", "游走", "避"}},
-            {"gene_mech_heal_2", new[]{"治愈", "回春", "再生", "润养", "愈光", "愈"}},
-            {"gene_mech_reflect_2", new[]{"反弹", "镜面", "映照", "逆流", "归返", "反"}},
-            {"gene_mech_drain_2", new[]{"摄取", "汲取", "虹吸", "掠夺", "吞噬", "摄"}},
-            {"gene_mech_summon_2", new[]{"召来", "役灵", "唤魂", "驱使", "召唤", "召"}},
-            {"gene_mech_domain_2", new[]{"领域", "结界", "疆域", "场域", "疆界", "域"}},
         };
 
         private static readonly Dictionary<string, string[]> _elementStemMapEn = new Dictionary<string, string[]>
@@ -114,18 +102,6 @@ namespace Code.Realm
             {"gene_ess_summon_2", new[]{"Summon", "Conjure", "Spirit", "Circle", "Bond", "Call"}},
             {"gene_ess_fortify_2", new[]{"Fortify", "Bulwark", "Steelform", "Barrier", "Guard", "Temper"}},
             {"gene_super_source", new[]{"Source", "Origin", "Alpha", "Prime", "Genesis", "Wellspring"}},
-            {"gene_mech_strike_2", new[]{"Strike", "Slash", "Cleave", "Rive", "Cut", "Lance"}},
-            {"gene_mech_chain_2", new[]{"Splash", "Chain", "Ripple", "Spread", "Surge", "Pulse"}},
-            {"gene_mech_burn_2", new[]{"Burn", "Scorch", "Ember", "Char", "Flare", "Sear"}},
-            {"gene_mech_erode_2", new[]{"Erode", "Corrode", "Rot", "Rust", "Decay", "Wither"}},
-            {"gene_mech_control_2", new[]{"Bind", "Control", "Chain", "Freeze", "Halt", "Grasp"}},
-            {"gene_mech_guard_2", new[]{"Guard", "Ward", "Aegis", "Bulwark", "Shield", "Hold"}},
-            {"gene_mech_evade_2", new[]{"Evade", "Blur", "Phantom", "Nimble", "Slip", "Step"}},
-            {"gene_mech_heal_2", new[]{"Heal", "Mend", "Renew", "Soothe", "Recover", "Bloom"}},
-            {"gene_mech_reflect_2", new[]{"Reflect", "Mirror", "Revert", "Rebound", "Echo", "Prism"}},
-            {"gene_mech_drain_2", new[]{"Drain", "Siphon", "Devour", "Leech", "Quaff", "Reap"}},
-            {"gene_mech_summon_2", new[]{"Summon", "Call", "Beckon", "Conjure", "Muster", "Raise"}},
-            {"gene_mech_domain_2", new[]{"Domain", "Field", "Realm", "Zone", "Terrain", "Pale"}},
         };
         private const string SECT_TITLE_KEY = "ds_sect_title";
         private const string SECT_TITLE_SECT_KEY = "ds_sect_title_sect";

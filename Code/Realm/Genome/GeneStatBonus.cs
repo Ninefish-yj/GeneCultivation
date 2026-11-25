@@ -21,7 +21,7 @@ namespace Code.Realm.Genome
         public const float CapSpeed = 50f;
         public const float CapIntelligence = 60f;
 
-        // ---- 基因等级倍率：Ⅰ级50% / Ⅱ级100% / Ⅲ级160% / Ⅳ级250% ----
+        // ---- 基因等级倍率：Ⅰ0.5 / Ⅱ1.0 / Ⅲ1.6 / Ⅳ2.5 / Ⅴ3.6 / Ⅵ5.0（外推 A 平滑加速）----
         private static float LevelScale(int level)
         {
             switch (level)
@@ -30,6 +30,8 @@ namespace Code.Realm.Genome
                 case 2: return 1.0f;
                 case 3: return 1.6f;
                 case 4: return 2.5f;
+                case 5: return 3.6f;
+                case 6: return 5.0f;
                 default: return 1.0f;
             }
         }
@@ -67,8 +69,8 @@ namespace Code.Realm.Genome
             int underscoreIdx = pGeneId.LastIndexOf('_');
             if (underscoreIdx <= 0 || underscoreIdx >= pGeneId.Length - 1) return;
             int level;
-            if (!int.TryParse(pGeneId.Substring(underscoreIdx + 1), out level) || level < 1 || level > 4) return;
-            string type = pGeneId.Substring(0, underscoreIdx); // e.g. "gene_ess_fire" / "gene_mech_strike"
+            if (!int.TryParse(pGeneId.Substring(underscoreIdx + 1), out level) || level < 1 || level > 6) return;
+            string type = pGeneId.Substring(0, underscoreIdx); // e.g. "gene_ess_fire"
 
             float scale = LevelScale(level);
 
@@ -78,47 +80,25 @@ namespace Code.Realm.Genome
                 string elem = type.Substring("gene_ess_".Length);
                 switch (elem)
                 {
-                    // 攻击向：火/雷/金/血/兽/死亡
+                    // 攻击向：火/雷/金/血/兽/死亡；新系 毒/晶/音（#285 A1-a：吸收击/溅/灼机制缺口，12→15）
                     case "fire": case "thunder": case "metal":
                     case "blood": case "beast": case "death":
-                        Add(pOut, "damage", 12f * scale); return;
-                    // 生存向：水/木/生命/自然/冰
+                    case "poison": case "crystal": case "sound":
+                        Add(pOut, "damage", 15f * scale); return;
+                    // 生存向：水/木/生命/自然/冰（摄/域偏低，基准 120 不上浮）
                     case "water": case "wood": case "life":
                     case "nature": case "frost":
                         Add(pOut, "health", 120f * scale); return;
-                    // 速度向：风/影/时空
+                    // 速度向：风/影/时空（吸收避机制缺口，8→10）
                     case "wind": case "shadow": case "spacetime":
-                        Add(pOut, "speed", 8f * scale); return;
-                    // 防御向：土/强化
-                    case "earth": case "fortify":
-                        Add(pOut, "armor", 10f * scale); return;
-                    // 特殊向：光/精神/星辰/神话/命运/召唤
-                    case "light": case "psychic": case "celestial":
-                    case "myth": case "fate": case "summon":
-                        Add(pOut, "intelligence", 7f * scale); return;
-                }
-            }
-
-            // ---- 机制基因（gene_mech_*）----
-            if (type.StartsWith("gene_mech_"))
-            {
-                string mech = type.Substring("gene_mech_".Length);
-                switch (mech)
-                {
-                    case "strike": case "chain": case "burn":
-                        Add(pOut, "damage", 15f * scale); return;
-                    case "guard": case "erode": case "reflect":
+                        Add(pOut, "speed", 10f * scale); return;
+                    // 防御向：土/强化；新系 砂（吸收御/蚀/反机制缺口，10→12）
+                    case "earth": case "fortify": case "sand":
                         Add(pOut, "armor", 12f * scale); return;
-                    case "evade":
-                        Add(pOut, "speed", 12f * scale); return;
-                    case "heal":
-                        Add(pOut, "health", 120f * scale); return;
-                    case "drain":
-                        Add(pOut, "health", 60f * scale); return;
-                    case "control": case "summon":
+                    // 特殊向：光/精神/星辰/神话/命运/召唤；新系 幻（吸收控/召机制缺口，7→8）
+                    case "light": case "psychic": case "celestial":
+                    case "myth": case "fate": case "summon": case "illusion":
                         Add(pOut, "intelligence", 8f * scale); return;
-                    case "domain":
-                        Add(pOut, "health", 80f * scale); return;
                 }
             }
         }
