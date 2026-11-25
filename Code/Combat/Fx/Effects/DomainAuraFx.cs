@@ -125,6 +125,19 @@ namespace Code.Combat.Fx
             }
         }
 
+        /// <summary>
+        /// 单位死亡时立即摘掉其领域法阵（脱体留地的 Disk/Ring 不绑跟随，内核释放抓不到，需在此主动回收）。
+        /// </summary>
+        internal static void ClearForActor(Actor actor)
+        {
+            if (actor == null || actor.data == null) return;
+            long id = actor.data.id;
+            TrackState st;
+            if (!_tracked.TryGetValue(id, out st)) return;
+            KillParticles(st);
+            _tracked.Remove(id);
+        }
+
         // ------------------------------------------------------------ 内部
 
         /// <summary>同屏上限按世界人口分档。</summary>

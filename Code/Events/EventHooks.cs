@@ -128,6 +128,9 @@ namespace Code.Events
             // 圣徒死亡结算：殉道（神在）或堕圣（神失格），须在数据失效前结算
             LifecycleRegistry.RegisterActorDeath("faith.death_settlement",
                 actor => Code.Realm.VanillaIntegration.DeathSettlement(actor));
+            // 摘掉死亡单位身上的全部贴身特效（光环/状态附着/领域法阵/循环帧书），防残留尸体或原地
+            LifecycleRegistry.RegisterActorDeath("fx.actor_detach",
+                actor => Code.Combat.Fx.CombatFxDirector.ReleaseActorFx(actor));
             LifecycleRegistry.RegisterActorDeath("fx.death_burst",
                 actor => Code.Combat.Fx.CombatFxDirector.DeathBurst(actor));
         }

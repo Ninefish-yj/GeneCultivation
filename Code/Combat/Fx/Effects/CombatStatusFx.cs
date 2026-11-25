@@ -58,6 +58,13 @@ namespace Code.Combat.Fx
             catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[CombatStatusFx] " + dsEx.Message); }
         }
 
+        /// <summary>单位死亡时清掉其附着冷却记录；跟随粒子由内核 ReleaseActorFx 统一回收。</summary>
+        internal static void ClearForActor(Actor target)
+        {
+            if (target == null) return;
+            _attachCd.Remove(target);
+        }
+
         private static void SpawnAttach(Actor target, Sprite art, Color tint, float alpha, float duration)
         {
             // 全程序化：状态专属精细图元（零素材）

@@ -220,6 +220,25 @@ namespace Code.Combat.Fx
         /// <summary>v0.47.9：池中空闲粒子数（诊断用）</summary>
         public static int FreeCount => _free.Count;
 
+        /// <summary>
+        /// 单位死亡时立即释放所有跟随该单位的粒子（光环/膜/拖尾/状态附着/循环帧书等）。
+        /// 跟随件本会在下一帧更新时按 FollowActor.isAlive() 回收；这里在死亡钩子同步主动 Kill，
+        /// 避免脱体/极端时序下长寿命（9999s）图元留在尸体或原地成为残留。仅标记 Life=0，真正回收走主循环。
+        /// </summary>
+        internal static void ReleaseActorFx(Actor actor)
+        {
+            if (actor == null) return;
+            try
+            {
+                for (int i = _live.Count - 1; i >= 0; i--)
+                {
+                    CombatFxParticle p = _live[i];
+                    if (p != null && ReferenceEquals(p.FollowActor, actor)) p.Kill();
+                }
+            }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[CombatFxCore] ReleaseActorFx: " + e.Message); }
+        }
+
         /// <summary>v0.57.0：屏幕演出层复用的材质（EnsureInit 后有效）。</summary>
         internal static Material AdditiveMaterial { get { EnsureInit(); return _additive; } }
         internal static Material NormalMaterial { get { EnsureInit(); return _normal; } }

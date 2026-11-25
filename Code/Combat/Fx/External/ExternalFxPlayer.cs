@@ -104,6 +104,20 @@ namespace Code.Combat.Fx
             _loopOps = 0;
         }
 
+        /// <summary>单位死亡时从循环去重表摘除（粒子由内核 ReleaseActorFx 主动 Kill）。</summary>
+        internal static void ClearForActor(Actor actor)
+        {
+            if (actor == null) return;
+            try
+            {
+                foreach (var kv in _looped)
+                {
+                    if (kv.Value != null) kv.Value.Remove(actor);
+                }
+            }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[ExternalFxPlayer] ClearForActor: " + e.Message); }
+        }
+
         private static CombatFxParticle SpawnBook(ExternalFxBook book, Vector2 pPos, float worldTiles,
             FxLayer layer, Actor follow, Color? tint, int order, bool looped,
             Vector2? from = null, float flightTime = 0f)

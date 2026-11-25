@@ -172,6 +172,13 @@ namespace Code.Combat.Fx
             catch (System.Exception) { return "x"; }
         }
 
+        /// <summary>单位死亡时立即回收其常驻外表特效（环/膜/拖尾）；与 Prune 的延迟兜底互补。</summary>
+        internal static void ClearForActor(Actor actor)
+        {
+            if (actor == null) return;
+            KillAura(actor);
+        }
+
         /// <summary>回收该单位的全部常驻粒子</summary>
         private static void KillAura(Actor a)
         {

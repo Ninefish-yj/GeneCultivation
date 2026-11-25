@@ -39,5 +39,19 @@ namespace Code.Combat.Fx
                 HitShake(2500f + fxTier * 220f, fxTier);
             }
         }
+
+        /// <summary>
+        /// 单位死亡时立即摘掉其全部贴身特效：跟随粒子（内核）+ 常驻光环 + 状态附着 + 领域法阵 + 循环帧书。
+        /// 由死亡钩子同步调用，不依赖每帧 Prune/扫描的延迟兜底，避免长寿命图元残留尸体或原地。
+        /// </summary>
+        public static void ReleaseActorFx(Actor victim)
+        {
+            if (victim == null) return;
+            try { CombatFxCore.ReleaseActorFx(victim); } catch (Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] ReleaseActorFx core: " + e.Message); }
+            try { CombatAuraFx.ClearForActor(victim); } catch (Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] ReleaseActorFx aura: " + e.Message); }
+            try { CombatStatusFx.ClearForActor(victim); } catch (Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] ReleaseActorFx status: " + e.Message); }
+            try { DomainAuraFx.ClearForActor(victim); } catch (Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] ReleaseActorFx domain: " + e.Message); }
+            try { ExternalFxPlayer.ClearForActor(victim); } catch (Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] ReleaseActorFx looped: " + e.Message); }
+        }
     }
 }
