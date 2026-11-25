@@ -1,6 +1,20 @@
-MIT License
+Gene Cultivation（基因修炼）模组 — 双许可声明
+=============================================
+
+本仓库内容分为「源代码」与「美术资源」两部分，分别适用不同许可。
+
+============================================================
+第一部分　源代码：MIT License
+============================================================
 
 Copyright (c) 2026 阿鱼要吃书 and contributors
+
+下列目录与文件中的源代码、脚本、文档与本地化文案，按 MIT License 发布：
+
+- Code/、tests/ 目录下的全部 C# 源代码
+- tools/ 目录下的脚本
+- Locales/ 目录下的本地化文案
+- 各 *.md 文档、*.csproj 工程文件与 *.json 配置文件
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,3 +33,24 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+============================================================
+第二部分　美术资源：All Rights Reserved（版权所有，保留全部权利）
+============================================================
+
+Copyright (c) 2026 阿鱼要吃书. All rights reserved.
+
+下列美术资源不属于上述 MIT 开源范围，版权归作者所有：
+
+- GameResources/ 目录下的全部图像、帧书、图标与图元（含 .png 与 sprites.json 元数据）
+- 仓库根目录的 icon.png
+
+未经作者书面许可，任何人不得对上述美术资源进行：
+
+- 复制、截图、提取或原样再分发
+- 修改、二次创作、重绘或衍生
+- 打包、搬运到其他模组或作品中
+- 商用、出售、授权或用于任何营利用途
+
+仅允许玩家在《世界盒子》(WorldBox) 内随本模组正常使用上述资源，以及个人
+学习与欣赏。MIT 许可授予源代码的任何权利，均不延伸至上述美术资源。
