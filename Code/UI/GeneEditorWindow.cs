@@ -56,6 +56,9 @@ namespace Code.UI
                 var stats = _window.GetComponentsInChildren<StatsWindow>(true);
                 foreach (var c in stats) UnityEngine.Object.Destroy(c);
 
+                // 挂接模组高清星云背景 + 纯色兜底（窗口仍 inactive，改层级/sprite 不触发 OnEnable）
+                GeneEditorWindowBackground.Apply(_window);
+
                 // 只保留 Genetics 页签：其余页签按钮透明隐藏
                 var tabs = _window.tabs.transform.FindAllRecursive<WindowMetaTab>();
                 foreach (var tab in tabs)
