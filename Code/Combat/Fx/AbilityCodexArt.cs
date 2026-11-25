@@ -78,6 +78,14 @@ namespace Code.Combat.Fx
                 case "AtomSpark": return CombatFxArt.AtomSpark;
                 case "AtomCrack": return CombatFxArt.AtomCrack;
                 case "AtomWave": return CombatFxArt.AtomWave;
+                case "AtomBlade": return CombatFxArt.AtomBlade;
+                case "AtomCrescent": return CombatFxArt.AtomCrescent;
+                case "AtomHalfMoon": return CombatFxArt.AtomHalfMoon;
+                case "AtomArrow": return CombatFxArt.AtomArrow;
+                case "AtomDiscBlade": return CombatFxArt.AtomDiscBlade;
+                case "AtomCurrent": return CombatFxArt.AtomCurrent;
+                case "AtomLink": return CombatFxArt.AtomLink;
+                case "AtomStrand": return CombatFxArt.AtomStrand;
                 case "AtomClockHand": return CombatFxArt.AtomClockHand;
                 case "AtomSandFlow": return CombatFxArt.AtomSandFlow;
                 case "AtomTimeRipple": return CombatFxArt.AtomTimeRipple;

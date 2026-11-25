@@ -235,5 +235,170 @@ namespace Code.Combat.Fx
                 return a * Mathf.Clamp01((dy + 1.0f) / 0.35f);
             });
         }
+
+        /// <summary>直刃：水平短刃，尖朝右、护手在左；中脊亮、两侧分面渐隐、尖端收针。
+        /// 朝向基准为水平，演出层按攻击方向旋转。</summary>
+        private static Sprite MakeAtomBlade(int w, int h)
+        {
+            return Make(w, h, (x, y) =>
+            {
+                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
+                // 刃身轴向：根 -0.55 → 尖 0.85
+                float t = Mathf.Clamp01((dx + 0.55f) / 1.40f);
+                // 半宽包络：根部略宽、中段饱满、近尖收窄
+                float profile = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t * 0.92f));
+                float half = 0.035f + 0.115f * profile;
+                if (t > 0.88f) half *= Mathf.Clamp01((1f - t) / 0.12f);
+                float body = Mathf.Clamp01(1f - Mathf.Abs(dy) / Mathf.Max(1e-4f, half));
+                // 根部与尖端软切
+                float xGate = Mathf.Clamp01((dx + 0.55f) / 0.10f)
+                             * Mathf.Clamp01((0.85f - dx) / 0.10f);
+                body *= xGate;
+                // 中脊亮线
+                float spine = ALine(dx, dy, -0.55f, 0f, 0.80f, 0f, 0.022f) * xGate;
+                // 根部护手短竖条
+                float guard = ALine(dx, dy, -0.55f, -0.22f, -0.55f, 0.22f, 0.035f);
+                return Mathf.Max(body * 0.85f, Mathf.Max(spine, guard * 0.9f));
+            });
+        }
+
+        /// <summary>月牙弧：右半椭圆边带，开口朝左；外沿 rim 亮、内圈渐隐，两端自然收尖。
+        /// 用于横斩/月相类斩击。</summary>
+        private static Sprite MakeAtomCrescent(int w, int h)
+        {
+            return Make(w, h, (x, y) =>
+            {
+                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
+                float v = dy;
+                if (Mathf.Abs(v) > 1f) return 0f;
+                float outer = 0.72f * Mathf.Sqrt(Mathf.Max(0f, 1f - v * v));
+                float thick = 0.16f * (1f - v * v);
+                float d = dx;
+                if (d > outer + 0.03f || d < outer - thick - 0.03f) return 0f;
+                bool rim = d > outer - 0.06f;
+                float inner = Mathf.Lerp(0.55f, 0.92f, 1f - Mathf.Abs(v));
+                return rim ? 1f : inner;
+            });
+        }
+
+        /// <summary>贴地半弧：只保留月牙下半，弧身加厚、贴地侧更亮，用于前推的斩击预兆。
+        /// pivot 居中，贴地摆放由演出层完成。</summary>
+        private static Sprite MakeAtomHalfMoon(int w, int h)
+        {
+            return Make(w, h, (x, y) =>
+            {
+                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
+                float v = dy;
+                if (v > 0.05f || v < -1.02f) return 0f;
+                float outer = 0.62f * Mathf.Sqrt(Mathf.Max(0f, 1f - v * v));
+                // 下半弧加厚，剑气感更足
+                float thick = 0.16f * (0.85f + 0.55f * (1f - v * v));
+                float d = dx;
+                if (d > outer + 0.04f || d < outer - thick - 0.04f) return 0f;
+                bool rim = d > outer - 0.06f;
+                // 贴地一侧（v 偏负中段）更亮
+                float tip = Mathf.Clamp01(1f - Mathf.Abs(v - 0.55f) * 1.1f);
+                float inner = Mathf.Lerp(0.40f, 0.88f, tip) * Mathf.Lerp(0.7f, 1f, 1f - Mathf.Abs(v));
+                return rim ? Mathf.Lerp(0.65f, 1f, tip) : inner;
+            });
+        }
+
+        /// <summary>箭矢：水平箭杆 + 三角箭头 + 尾部 V 形尾羽，尖朝右。基准水平，演出层按朝向旋转。</summary>
+        private static Sprite MakeAtomArrow(int w, int h)
+        {
+            return Make(w, h, (x, y) =>
+            {
+                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
+                // 箭杆
+                float shaft = ALine(dx, dy, -0.72f, 0f, 0.34f, 0f, 0.025f);
+                // 三角箭头：0.34 → 0.86，半宽外窄内宽
+                float head = 0f;
+                if (dx > 0.34f && dx <= 0.86f)
+                {
+                    float t = (dx - 0.34f) / 0.52f;
+                    float half = 0.13f * (1f - t) + 0.012f;
+                    head = Mathf.Clamp01(1f - Mathf.Abs(dy) / Mathf.Max(1e-4f, half));
+                    head *= Mathf.Clamp01((0.86f - dx) / 0.06f);
+                }
+                // 尾羽：尾端上下两片斜羽
+                float featherTop = ALine(dx, dy, -0.72f, 0f, -0.50f, 0.13f, 0.030f);
+                float featherBot = ALine(dx, dy, -0.72f, 0f, -0.50f, -0.13f, 0.030f);
+                return Mathf.Max(shaft, Mathf.Max(head, Mathf.Max(featherTop, featherBot)));
+            });
+        }
+
+        /// <summary>回旋刃（手里剑）：四叶实体三角刃绕中心，外宽内窄，中心小核。旋转对称，可随演出层自转。</summary>
+        private static Sprite MakeAtomDiscBlade(int w, int h)
+        {
+            return Make(w, h, (x, y) =>
+            {
+                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
+                float leaf = 0f;
+                for (int i = 0; i < 4; i++)
+                {
+                    float a0 = i * Mathf.PI * 0.5f;
+                    float da = Mathf.Abs(AngDelta(ang, a0));
+                    if (r < 0.14f || r > 0.86f) continue;
+                    float halfAng = 0.10f + 0.16f * r;
+                    if (da > halfAng) continue;
+                    float radial = 1f - r * 0.25f;
+                    leaf = Mathf.Max(leaf, (1f - da / halfAng) * radial);
+                }
+                float core = ADot(dx, dy, 0f, 0f, 0.12f);
+                return Mathf.Max(leaf, core * 0.9f);
+            });
+        }
+
+        /// <summary>电流折线：固定折点的水平锯齿闪电主链 + 两条细分叉，亮芯收针。静态烘焙，演出层按朝向旋转。</summary>
+        private static Sprite MakeAtomCurrent(int w, int h)
+        {
+            return Make(w, h, (x, y) =>
+            {
+                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
+                float[] px = { -0.86f, -0.50f, -0.18f, 0.18f, 0.52f, 0.86f };
+                float[] py = { 0.02f, 0.18f, -0.16f, 0.14f, -0.12f, 0.04f };
+                float a = 0f;
+                for (int i = 0; i < px.Length - 1; i++)
+                {
+                    a = Mathf.Max(a, ALine(dx, dy, px[i], py[i], px[i + 1], py[i + 1], 0.038f));
+                    a = Mathf.Max(a, ALine(dx, dy, px[i], py[i], px[i + 1], py[i + 1], 0.016f) * 0.85f);
+                }
+                // 两条侧分叉
+                a = Mathf.Max(a, ALine(dx, dy, -0.18f, -0.16f, -0.02f, 0.34f, 0.022f));
+                a = Mathf.Max(a, ALine(dx, dy, 0.18f, 0.14f, 0.32f, -0.30f, 0.022f));
+                // 端点光点
+                a = Mathf.Max(a, ADot(dx, dy, -0.86f, 0.02f, 0.05f));
+                a = Mathf.Max(a, ADot(dx, dy, 0.86f, 0.04f, 0.05f));
+                return a;
+            });
+        }
+
+        /// <summary>单链环：空心椭圆环 + 上下铰接点，供演出层逐段拼接链臂；横置可单独成环。</summary>
+        private static Sprite MakeAtomLink(int w, int h)
+        {
+            return Make(w, h, (x, y) =>
+            {
+                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
+                float ex = dx / 0.30f, ey = dy / 0.20f;
+                float d = Mathf.Sqrt(ex * ex + ey * ey);
+                float ring = DBand(d, 1f, 0.20f);
+                float hingeTop = ADot(dx, dy, 0f, 0.20f, 0.05f);
+                float hingeBot = ADot(dx, dy, 0f, -0.20f, 0.05f);
+                return Mathf.Max(ring, Mathf.Max(hingeTop, hingeBot) * 0.8f);
+            });
+        }
+
+        /// <summary>单根细丝：一条微弯细丝线，两端渐隐、中点小结，用于蛛丝/捆缚；与多正弦柔线的命运丝线区分。</summary>
+        private static Sprite MakeAtomStrand(int w, int h)
+        {
+            return Make(w, h, (x, y) =>
+            {
+                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
+                float cy = 0.12f * Mathf.Sin(dx * 2.2f);
+                float strand = DBand(dy, cy, 0.018f) * Mathf.Clamp01(1f - Mathf.Abs(dx) / 0.95f);
+                float knot = ADot(dx, dy, 0f, 0f, 0.05f) * 0.7f;
+                return Mathf.Max(strand, knot);
+            });
+        }
     }
 }

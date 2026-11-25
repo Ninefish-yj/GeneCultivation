@@ -147,6 +147,22 @@ namespace Code.Combat.Fx
         internal static Sprite AtomCrack { get { EnsureInit(); return _atomCrack; } }       // 裂纹
         private static Sprite _atomWave;
         internal static Sprite AtomWave { get { EnsureInit(); return _atomWave; } }        // 波
+        private static Sprite _atomBlade;
+        internal static Sprite AtomBlade { get { EnsureInit(); return _atomBlade; } }      // 直刃
+        private static Sprite _atomCrescent;
+        internal static Sprite AtomCrescent { get { EnsureInit(); return _atomCrescent; } }  // 月牙弧
+        private static Sprite _atomHalfMoon;
+        internal static Sprite AtomHalfMoon { get { EnsureInit(); return _atomHalfMoon; } }  // 贴地半弧
+        private static Sprite _atomArrow;
+        internal static Sprite AtomArrow { get { EnsureInit(); return _atomArrow; } }       // 箭矢
+        private static Sprite _atomDiscBlade;
+        internal static Sprite AtomDiscBlade { get { EnsureInit(); return _atomDiscBlade; } }  // 回旋刃
+        private static Sprite _atomCurrent;
+        internal static Sprite AtomCurrent { get { EnsureInit(); return _atomCurrent; } }       // 电流折线
+        private static Sprite _atomLink;
+        internal static Sprite AtomLink { get { EnsureInit(); return _atomLink; } }          // 单链环
+        private static Sprite _atomStrand;
+        internal static Sprite AtomStrand { get { EnsureInit(); return _atomStrand; } }      // 细丝
         private static Sprite _atomClockHand;
         internal static Sprite AtomClockHand { get { EnsureInit(); return _atomClockHand; } }   // 钟针
         private static Sprite _atomSandFlow;
@@ -296,6 +312,14 @@ namespace Code.Combat.Fx
                 _atomSpark = MakeAtomSpark(96, 96);
                 _atomCrack = MakeAtomCrack(96, 96);
                 _atomWave = MakeAtomWave(96, 96);
+                _atomBlade = MakeAtomBlade(96, 96);
+                _atomCrescent = MakeAtomCrescent(96, 96);
+                _atomHalfMoon = MakeAtomHalfMoon(96, 96);
+                _atomArrow = MakeAtomArrow(96, 96);
+                _atomDiscBlade = MakeAtomDiscBlade(96, 96);
+                _atomCurrent = MakeAtomCurrent(96, 96);
+                _atomLink = MakeAtomLink(96, 96);
+                _atomStrand = MakeAtomStrand(96, 96);
                 _atomClockHand = MakeAtomClockHand(96, 96);
                 _atomSandFlow = MakeAtomSandFlow(96, 96);
                 _atomTimeRipple = MakeAtomTimeRipple(96, 96);
