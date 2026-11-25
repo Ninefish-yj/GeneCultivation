@@ -24,6 +24,7 @@ namespace Code.Realm.AbilityCodex
             MapBox current = World.world;
             if (ReferenceEquals(current, _boundWorld)) return;
             _boundWorld = current;
+            for (int i = 0; i < Fields.Count; i++) ReleaseFieldVisual(Fields[i]);
             Fields.Clear();
             AbilityRuntimeState.Reset();
             Prototype.TemporaryMorph.ClearAll();
@@ -32,7 +33,23 @@ namespace Code.Realm.AbilityCodex
 
         internal static void AddField(AbilityField pField)
         {
-            if (pField != null) Fields.Add(pField);
+            if (pField == null) return;
+            Fields.Add(pField);
+            TrackFieldVisual(pField);
+        }
+
+        private static void TrackFieldVisual(AbilityField pField)
+        {
+            if (pField == null || !pField.DomainVisual) return;
+            if (pField.Ctx == null) return;
+            DSDomainSystem.RegisterFieldVisual(pField.Ctx.Caster);
+        }
+
+        private static void ReleaseFieldVisual(AbilityField pField)
+        {
+            if (pField == null || !pField.DomainVisual) return;
+            if (pField.Ctx == null) return;
+            DSDomainSystem.ReleaseFieldVisual(pField.Ctx.Caster);
         }
 
         /// <summary>由战斗帧驱动调用；推进所有持续力场。</summary>
@@ -46,6 +63,7 @@ namespace Code.Realm.AbilityCodex
                 if (field == null || field.Ctx == null || field.Ctx.System == null
                     || field.Ctx.Caster == null || !field.Ctx.Caster.isAlive())
                 {
+                    ReleaseFieldVisual(field);
                     Fields.RemoveAt(i);
                     continue;
                 }
@@ -62,6 +80,7 @@ namespace Code.Realm.AbilityCodex
                 {
                     try { field.Ctx.System.OnExpire(field.Ctx); }
                     catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] expire " + field.Ctx.Entry.Id + " " + ex.Message); }
+                    ReleaseFieldVisual(field);
                     Fields.RemoveAt(i);
                 }
             }

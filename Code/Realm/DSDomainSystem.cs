@@ -26,6 +26,10 @@ namespace Code.Realm
 
         internal static readonly Dictionary<Actor, float> s_active = new Dictionary<Actor, float>();
         private static readonly List<Actor> s_activeBuf = new List<Actor>();
+
+        /// <summary>v0.59.44：超能领域场域(AbilityField)强制视觉名单。仅喂领域视觉层持续显示，
+        /// 不参与 Pulse 逻辑脉冲；施法者同时存活多个场域时按引用计数，归零才移出。</summary>
+        internal static readonly Dictionary<Actor, int> s_fieldVisual = new Dictionary<Actor, int>();
         /// <summary>按 Pulse 节拍刷新的压制结果缓存；视觉层只读缓存，不做近邻扫描。</summary>
         internal static readonly Dictionary<Actor, bool> s_suppressed = new Dictionary<Actor, bool>();
         private static float s_nextPulse;
@@ -48,6 +52,23 @@ namespace Code.Realm
             float now = Time.unscaledTime;
             if (s_active.Count > MAX_ACTIVE) PurgeStale(now);
             s_active[a] = now;
+        }
+
+        /// <summary>登记一个存活的超能领域场域视觉（引用计数 +1）。仅驱动领域视觉持续显示，不触发逻辑脉冲。</summary>
+        public static void RegisterFieldVisual(Actor a)
+        {
+            if (a == null) return;
+            s_fieldVisual.TryGetValue(a, out int count);
+            s_fieldVisual[a] = count + 1;
+        }
+
+        /// <summary>释放一个超能领域场域视觉（引用计数 -1，归零移出名单）。</summary>
+        public static void ReleaseFieldVisual(Actor a)
+        {
+            if (a == null) return;
+            if (!s_fieldVisual.TryGetValue(a, out int count)) return;
+            if (count <= 1) s_fieldVisual.Remove(a);
+            else s_fieldVisual[a] = count - 1;
         }
 
         /// <summary>每秒节流：只对活跃的 6 阶以上单位跑一次领域脉冲</summary>
@@ -81,6 +102,7 @@ namespace Code.Realm
             s_active.Clear();
             s_activeBuf.Clear();
             s_suppressed.Clear();
+            s_fieldVisual.Clear();
             s_pulseDrain = 0f;
             s_nextPulse = 0f;
             DomainTerrainLaw.Clear();
@@ -99,6 +121,13 @@ namespace Code.Realm
                 s_active.Remove(s_activeBuf[i]);
                 s_suppressed.Remove(s_activeBuf[i]);
             }
+            // 场域视觉名单顺带清掉已死单位，避免字典滞留
+            s_activeBuf.Clear();
+            foreach (var kv in s_fieldVisual)
+            {
+                if (kv.Key == null || !kv.Key.isAlive()) s_activeBuf.Add(kv.Key);
+            }
+            for (int i = 0; i < s_activeBuf.Count; i++) s_fieldVisual.Remove(s_activeBuf[i]);
             s_activeBuf.Clear();
         }
 
@@ -107,6 +136,8 @@ namespace Code.Realm
         {
             pBuf.Clear();
             foreach (var kv in s_active) pBuf.Add(kv.Key);
+            // 并入存活超能领域场域的施法者（仅视觉，不含逻辑脉冲）
+            foreach (var kv in s_fieldVisual) pBuf.Add(kv.Key);
         }
 
         /// <summary>读取 Pulse 节拍刷新的压制缓存；无记录视为未压制。视觉层禁止自行调 <see cref="IsSuppressed"/>。</summary>

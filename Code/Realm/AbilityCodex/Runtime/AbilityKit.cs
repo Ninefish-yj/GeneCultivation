@@ -174,10 +174,11 @@ namespace Code.Realm.AbilityCodex
         }
 
         /// <summary>注册一个持续力场；由主系统按帧推进 tick 与结束。</summary>
-        internal static AbilityField SpawnField(AbilityCastContext pCtx, float pRadius, float pDuration, float pTickEvery)
+        /// <param name="pDomainVisual">是否领域/壁类场域：存活期内挂领域视觉盘面。</param>
+        internal static AbilityField SpawnField(AbilityCastContext pCtx, float pRadius, float pDuration, float pTickEvery, bool pDomainVisual = false)
         {
             if (pCtx == null) return null;
-            AbilityField field = new AbilityField(pCtx, pRadius, pDuration, pTickEvery);
+            AbilityField field = new AbilityField(pCtx, pRadius, pDuration, pTickEvery, pDomainVisual);
             AbilitySystemManager.AddField(field);
             return field;
         }

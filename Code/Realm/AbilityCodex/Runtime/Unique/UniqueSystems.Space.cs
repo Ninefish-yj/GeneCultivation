@@ -319,7 +319,7 @@ namespace Code.Realm.AbilityCodex
         {
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.1f, 1.5f, 7f);
             AbilityKit.SelfStatus(pCtx.Caster, "rage", 4f + pCtx.Stage);
-            AbilityKit.SpawnField(pCtx, radius, 6f, 1f);
+            AbilityKit.SpawnField(pCtx, radius, 6f, 1f, true); // 领域展开：存活期内挂领域视觉盘面
             if (pCtx.Stage >= 2)
                 AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 3f); // 域内一切被己方节奏拖住
             if (pCtx.Stage >= 3)
