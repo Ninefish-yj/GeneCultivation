@@ -28,5 +28,8 @@
   "032": { "2": { "art": "AtomBeam" }, "3": { "art": "DetailedStormCloud" } },
   "015": { "2": { "art": "AtomSporeCloud" }, "3": { "art": "DetailedPoisonBloom" } },
   "019": { "2": { "art": "AtomPortal" }, "3": { "art": "AtomPortal" } },
-  "020": { "2": { "art": "DetailedGlassShatter" }, "3": { "art": "DetailedSilentBurst" } }
+  "020": { "2": { "art": "DetailedGlassShatter" }, "3": { "art": "DetailedSilentBurst" } },
+  "039": { "1": { "art": "AtomOrb" }, "2": { "art": "AtomOrb" }, "3": { "art": "AtomOrb" } },
+  "270": { "1": { "art": "AtomSoulFlame" }, "2": { "art": "AtomSoulFlame" }, "3": { "art": "AtomSoulFlame" } },
+  "355": { "1": { "art": "AtomOrb" }, "2": { "art": "AtomOrb" }, "3": { "art": "AtomOrb" } }
 }
