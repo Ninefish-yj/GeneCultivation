@@ -23,8 +23,13 @@ namespace Code.Realm.AbilityCodex
             if (Has(art, "Storm", "Lightning", "Thunder", "Bolt", "Zap")) return "gene_ess_thunder_2";
             if (Has(art, "Wind", "Cyclone", "Gale")) return "gene_ess_wind_2";
             if (Has(art, "Rock", "Earth", "Stone", "Quake", "Spike")) return "gene_ess_earth_2";
-            if (Has(art, "Poison", "Bloom", "Thorn", "Vine", "Leaf")) return "gene_ess_wood_2";
-            if (Has(art, "Light", "Holy", "Prism", "Radiance", "Dawn")) return "gene_ess_light_2";
+            if (Has(art, "Poison", "Venom", "Toxin", "Blight")) return "gene_ess_poison_2";
+            if (Has(art, "Bloom", "Thorn", "Vine", "Leaf")) return "gene_ess_wood_2";
+            if (Has(art, "Sand", "Dune", "Quicksand", "Grit")) return "gene_ess_sand_2";
+            if (Has(art, "Crystal", "Prism", "Shard", "Gem")) return "gene_ess_crystal_2";
+            if (Has(art, "Illusion", "Mirage", "Phantom", "Delusion")) return "gene_ess_illusion_2";
+            if (Has(art, "Sound", "Resonance", "Chord", "Shriek", "Buzz")) return "gene_ess_sound_2";
+            if (Has(art, "Light", "Holy", "Radiance", "Dawn")) return "gene_ess_light_2";
             if (Has(art, "Shadow", "Dark", "Night")) return "gene_ess_shadow_2";
             if (Has(art, "Metal", "Steel", "Iron", "Blade", "Edge")) return "gene_ess_metal_2";
             if (Has(art, "Blood", "Crimson")) return "gene_ess_blood_2";

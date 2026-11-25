@@ -16,7 +16,7 @@ namespace Code.Realm
     public static partial class TitleSuffixManager
     {
         /// <summary>
-        /// v0.47.1：把基因id的等级后缀（_1/_2/_3/_4）统一映射到词干表的 _2 key。
+        /// 把基因id的等级后缀（_1.._6）统一映射到词干表的 _2 key。
         /// 比如 gene_ess_psychic_4 → gene_ess_psychic_2，保证所有等级的基因都用同一套词干。
         /// </summary>
         private static string NormalizeGeneIdForStem(string geneId)
@@ -26,9 +26,9 @@ namespace Code.Realm
             int lastUnderscore = geneId.LastIndexOf('_');
             if (lastUnderscore <= 0) return geneId;
             string suffix = geneId.Substring(lastUnderscore + 1);
-            // 检查后缀是不是纯数字（1-4）
+            // 检查后缀是不是纯数字（1-6）
             int num;
-            if (int.TryParse(suffix, out num) && num >= 1 && num <= 4)
+            if (int.TryParse(suffix, out num) && num >= 1 && num <= 6)
             {
                 // 把最后一个 _数字 替换成 _2
                 return geneId.Substring(0, lastUnderscore) + "_2";

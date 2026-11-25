@@ -74,6 +74,11 @@ namespace Code.Realm
             {"gene_ess_fate_2", new[]{"命途", "宿命", "因果", "织命", "天机", "命运"}},
             {"gene_ess_summon_2", new[]{"召唤", "通灵", "唤灵", "法阵", "契约", "召唤"}},
             {"gene_ess_fortify_2", new[]{"强化", "坚壁", "铁躯", "铸体", "固守", "强化"}},
+            {"gene_ess_poison_2", new[]{"毒瘴", "腐毒", "蛊毒", "蚀骨", "瘴气", "毒"}},
+            {"gene_ess_sand_2", new[]{"流沙", "砾石", "尘暴", "荒砂", "沉沙", "砂"}},
+            {"gene_ess_crystal_2", new[]{"棱晶", "晶芒", "碎晶", "琉璃", "晶簇", "晶"}},
+            {"gene_ess_illusion_2", new[]{"幻影", "蜃楼", "残影", "迷障", "虚像", "幻"}},
+            {"gene_ess_sound_2", new[]{"音波", "震鸣", "啸声", "回响", "颤音", "音"}},
             {"gene_super_source", new[]{"本源", "超能", "根源", "源初", "α", "本源"}},
         };
 
@@ -101,6 +106,11 @@ namespace Code.Realm
             {"gene_ess_fate_2", new[]{"Fate", "Doom", "Thread", "Karma", "Fortune", "Loom"}},
             {"gene_ess_summon_2", new[]{"Summon", "Conjure", "Spirit", "Circle", "Bond", "Call"}},
             {"gene_ess_fortify_2", new[]{"Fortify", "Bulwark", "Steelform", "Barrier", "Guard", "Temper"}},
+            {"gene_ess_poison_2", new[]{"Poison", "Venom", "Toxin", "Blight", "Virulent", "Venom"}},
+            {"gene_ess_sand_2", new[]{"Sand", "Dune", "Grit", "Quicksand", "Dust", "Sand"}},
+            {"gene_ess_crystal_2", new[]{"Crystal", "Prism", "Shard", "Lattice", "Gem", "Crystal"}},
+            {"gene_ess_illusion_2", new[]{"Illusion", "Mirage", "Phantom", "Delusion", "Echo", "Illusion"}},
+            {"gene_ess_sound_2", new[]{"Sound", "Resonance", "Wave", "Echo", "Chord", "Tone"}},
             {"gene_super_source", new[]{"Source", "Origin", "Alpha", "Prime", "Genesis", "Wellspring"}},
         };
         private const string SECT_TITLE_KEY = "ds_sect_title";

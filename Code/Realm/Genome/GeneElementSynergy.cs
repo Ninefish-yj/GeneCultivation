@@ -10,6 +10,8 @@
 //     Ⅱ级基因 → +25% 伤害
 //     Ⅲ级基因 → +45% 伤害
 //     Ⅳ级基因 → +80% 伤害
+//     Ⅴ级基因 → +115% 伤害
+//     Ⅵ级基因 → +160% 伤害
 //
 //   缓存：和 ElementTraceFx 一样按单位缓存 2 秒，避免每次命中都遍历基因
 // ============================================================
@@ -23,7 +25,7 @@ namespace Code.Realm.Genome
 {
     public static class GeneElementSynergy
     {
-        // 元素系 → 伤害加成（按最高基因等级）
+        // 元素系 → 伤害加成（按最高基因等级，Ⅰ..Ⅵ 平滑外推）
         private static float LevelToDamageBonus(int level)
         {
             switch (level)
@@ -32,6 +34,8 @@ namespace Code.Realm.Genome
                 case 2: return 0.25f;  // +25%
                 case 3: return 0.45f;  // +45%
                 case 4: return 0.80f;  // +80%
+                case 5: return 1.15f;  // +115%
+                case 6: return 1.60f;  // +160%
                 default: return 0f;
             }
         }
@@ -108,7 +112,7 @@ namespace Code.Realm.Genome
                 if (entry == null) return 1f;
                 string protoGene = Code.Realm.AbilityCodex.AbilityCodexGenes.EssenceGeneOf(entry);
                 if (string.IsNullOrEmpty(protoGene)) return 1f;
-                // 比较前缀（忽略后面的 _1/_2/_3/_4 等级后缀）
+                // 比较前缀（忽略后面的 _1.._6 等级后缀）
                 // 比如 baseGeneId="gene_ess_fire"，protoGene="gene_ess_fire_2" → 同系
                 if (protoGene.StartsWith(baseGeneId + "_"))
                     return 1.5f;
@@ -142,7 +146,7 @@ namespace Code.Realm.Genome
             }
         }
 
-        /// <summary>查单位身上带的某类基因的最高等级（比如 gene_ess_fire → 找 fire_1/2/3/4 中最高的）</summary>
+        /// <summary>查单位身上带的某类基因的最高等级（比如 gene_ess_fire → 找 fire_1..6 中最高的）</summary>
         private static int GetHighestGeneLevel(Actor actor, string baseGeneId)
         {
             try
