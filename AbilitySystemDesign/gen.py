@@ -76,8 +76,13 @@ ART_GENE = [
  (['Storm','Lightning','Thunder','Bolt','Zap'],'thunder'),
  (['Wind','Cyclone','Gale'],'wind'),
  (['Rock','Earth','Stone','Quake','Spike'],'earth'),
- (['Poison','Bloom','Thorn','Vine','Leaf','Wood','Mycelium'],'wood'),
- (['Light','Holy','Prism','Radiance','Dawn'],'light'),
+ (['Poison','Venom','Toxin','Blight'],'poison'),
+ (['Bloom','Thorn','Vine','Leaf','Wood','Mycelium'],'wood'),
+ (['Sand','Dune','Quicksand','Grit'],'sand'),
+ (['Crystal','Prism','Shard','Gem','Lattice'],'crystal'),
+ (['Illusion','Mirage','Phantom','Delusion'],'illusion'),
+ (['Sound','Resonance','Chord','Shriek','Buzz','Wave'],'sound'),
+ (['Light','Holy','Radiance','Dawn'],'light'),
  (['Shadow','Dark','Night','Ghost','Soul'],'shadow'),
  (['Metal','Steel','Iron','Blade','Edge','Gear'],'metal'),
  (['Blood','Crimson'],'blood'),
@@ -91,19 +96,22 @@ MECH_ZH = {'strike':'击','burn':'灼','chain':'溅','control':'控','domain':'�
 ESS_ZH = {'fire':'火','water':'水','frost':'冰','thunder':'雷','wind':'风','earth':'土','wood':'木',
           'metal':'金','light':'光','shadow':'暗','blood':'血','death':'死','life':'生','fortify':'强',
           'beast':'兽','psychic':'精','spacetime':'空','fate':'命','celestial':'星','myth':'神',
-          'nature':'然','summon':'召'}
+          'nature':'然','summon':'召','poison':'毒','sand':'砂','crystal':'晶','illusion':'幻','sound':'音'}
 ESS_EFFECT = {
  'fire':'攻击吸血','water':'损血回蓝','frost':'攻击减速','thunder':'概率连锁闪电','wind':'护甲转攻速',
  'earth':'法力转护甲','wood':'每秒回血','metal':'无视护甲','light':'治疗增强','shadow':'暴伤增强',
  'blood':'吸血增强','death':'击杀回血','life':'最大生命提升','fortify':'护甲提升','beast':'狂暴增伤',
  'psychic':'感知范围提升','spacetime':'时间减速增强','fate':'幸运提升','celestial':'经验获取提升',
  'myth':'全属性提升','nature':'全属性提升','summon':'召唤物增强',
+ 'poison':'攻击附带持续侵蚀','sand':'流沙卸力护甲提升','crystal':'棱晶折射无视部分护甲',
+ 'illusion':'幻象扰乱判断','sound':'声波概率震慑',
 }
 PASSIVE_BY_ESS = {
  'fire':'浴火','water':'润物','frost':'凝霜','thunder':'引雷','wind':'御风','earth':'磐石',
  'wood':'生息','metal':'锐金','light':'圣辉','shadow':'匿影','blood':'嗜血','death':'摄魄',
  'life':'长生','fortify':'金刚','beast':'兽性','psychic':'灵觉','spacetime':'时滞','fate':'天缘',
  'celestial':'星耀','myth':'神谕','nature':'造化','summon':'唤灵',
+ 'poison':'蚀毒','sand':'流砂','crystal':'棱晶','illusion':'迷幻','sound':'鸣音',
 }
 MECH_EFFECT = {
  'strike':'攻击力增强','burn':'持续灼烧伤害增强','chain':'溅射伤害增强','control':'控制时长增强',
@@ -161,6 +169,9 @@ PASSIVE_DESC = {
  'psychic':'直觉格外灵敏，易察觉窥视','spacetime':'周身寸许总有些许错位感','fate':'偶有巧合护身，逢凶常能化吉',
  'celestial':'眉眼清朗，似被星光映过','myth':'气度沉静，诸邪近身稍缓','nature':'亲近草木，走入林间格外安宁',
  'summon':'意念所及，器械与兽类更易响应',
+ 'poison':'气息带腥甜毒气，皮肉偏易溃烂','sand':'步履带起细沙，落脚沉稳干燥',
+ 'crystal':'体表偶透棱光，指尖冷硬','illusion':'身影偶尔重影，看人时若有恍惚',
+ 'sound':'呼吸间自带低鸣，周遭微有共振',
 }
 # 效果/演出中文映射（机制解读句子里不直接暴露英文字段值）
 EFF_ZH = {'Damage':'伤害','Move':'位移','Control':'控制','Debuff':'减益','Shield':'护盾','Buff':'增益',
@@ -219,22 +230,22 @@ def pick_essence(r, used_counter, pair_counter, mech, rank):
     g=art_gene(r)
     if g:add(g)
     SER_POOL={
-      'Element':['fire','water','frost','thunder','wind','earth','light'],
+      'Element':['fire','water','frost','thunder','wind','earth','light','poison','crystal','sound'],
       'Beast':['beast','wind','wood','psychic','blood','nature'],
-      'Body':['fortify','metal','blood','life','earth','beast'],
-      'Perception':['psychic','fate','light','spacetime','celestial'],
-      'Mind':['psychic','shadow','fate','celestial','blood'],
+      'Body':['fortify','metal','blood','life','earth','beast','sand'],
+      'Perception':['psychic','fate','light','spacetime','celestial','illusion'],
+      'Mind':['psychic','shadow','fate','celestial','blood','illusion'],
       'Space':['spacetime','psychic','wind','celestial'],
       'Time':['spacetime','fate','celestial','frost'],
       'Life':['life','wood','nature','light','water'],
-      'Death':['death','blood','shadow','frost','earth'],
+      'Death':['death','blood','shadow','frost','earth','poison'],
       'Fate':['fate','celestial','spacetime','light','myth'],
       'Machine':['metal','thunder','fortify','earth','light'],
-      'Concept':['myth','celestial','psychic','fate','spacetime'],
+      'Concept':['myth','celestial','psychic','fate','spacetime','illusion'],
     }
     for x in SER_POOL.get(ser,[]):add(x)
     if r['status']=='burning':add('fire')
-    if r['status']=='poisoned':add('wood');add('nature')
+    if r['status']=='poisoned':add('poison')
     if r['status']=='frozen':add('frost')
     if r['effect']=='Heal':add('life');add('light')
     if r['effect']=='Summon':add('summon')
@@ -300,7 +311,7 @@ def build():
     for r in rows:
         mgene=pick_mechanism(r)
         t=int(r['tier'])
-        base_rank = 1 if t<=2 else 2 if t==3 else 3 if t==4 else 4
+        base_rank = 1 if t<=2 else 2 if t==3 else 3 if t==4 else 4 if t==5 else 5 if t==6 else 6
         jitter = int(hashlib.md5(r['num'].encode()).hexdigest(),16) % 3
         gene_rank = base_rank-1 if (jitter==0 and base_rank>1) else base_rank
         ess=pick_essence(r,used,pair_counter,mgene,gene_rank)
