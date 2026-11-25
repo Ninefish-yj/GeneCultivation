@@ -51,7 +51,9 @@ namespace Code.Combat.Fx
         private static void TickDashes(float dt)
         {
             if (_dashes.Count == 0) return;
-            var dead = new List<Actor>();
+            // v0.59.39：复用 _dashDeadBuf（原来每帧 new List<Actor>，注释写着复用却没接上）
+            List<Actor> dead = _dashDeadBuf;
+            dead.Clear();
             foreach (var kv in _dashes)
             {
                 Actor a = kv.Key;
@@ -66,8 +68,8 @@ namespace Code.Combat.Fx
                 a.move_jump_offset = new Vector2(s.OriginX + s.Peak * t, a.move_jump_offset.y);
                 if (s.Timer <= 0f) dead.Add(kv.Key);
             }
-            foreach (var k in dead) _dashes.Remove(k);
-            _dashDeadBuf.Clear();
+            for (int i = 0; i < dead.Count; i++) _dashes.Remove(dead[i]);
+            dead.Clear();
         }
 
         // ---------------------------------------------------------- 驱动 --
@@ -85,6 +87,9 @@ namespace Code.Combat.Fx
             }
             long tSched = Code.Core.PerfMeter.Begin();
             try { TickScheduled(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxScheduled, tSched); }
+            // v0.59.39：常驻帧书分帧预载（每帧最多 1 套），把开战第一发的读盘尖峰挪到进场
+            long tWarm = Code.Core.PerfMeter.Begin();
+            try { ExternalFxLibrary.TickWarmUp(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxWarmUp, tWarm); }
             long tDash = Code.Core.PerfMeter.Begin();
             try { TickDashes(Time.unscaledDeltaTime); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxDash, tDash); }
             long tSpot = Code.Core.PerfMeter.Begin();
@@ -131,23 +136,24 @@ namespace Code.Combat.Fx
         {
             if (_scheduled.Count == 0) return;
             float now = Time.unscaledTime;
-            List<Action> due = null;
+            // v0.59.39：复用到期缓冲（原来有到期任务时每次 new List<Action>）
+            _dueBuf.Clear();
             for (int i = _scheduled.Count - 1; i >= 0; i--)
             {
                 if (_scheduledAt[i] <= now)
                 {
-                    if (due == null) due = new List<Action>();
-                    due.Add(_scheduled[i]);
+                    _dueBuf.Add(_scheduled[i]);
                     _scheduled.RemoveAt(i);
                     _scheduledAt.RemoveAt(i);
                 }
             }
-            if (due == null) return;
-            for (int i = 0; i < due.Count; i++)
+            if (_dueBuf.Count == 0) return;
+            for (int i = 0; i < _dueBuf.Count; i++)
             {
-                try { due[i](); }
+                try { _dueBuf[i](); }
                 catch (Exception e) { Code.Core.DSDebug.Verbose("[ScheduledFx] " + e.Message); }
             }
+            _dueBuf.Clear();
         }
 
         /// <summary>世界销毁/存档切换：清空全部演出状态。</summary>
@@ -156,6 +162,7 @@ namespace Code.Combat.Fx
             _scheduled.Clear();       // v0.21.41 单招编排：清空延迟调度队列
             Code.Combat.Moves.MoveScript.ClearAll();   // v0.59.20：清空招式节拍表
             _scheduledAt.Clear();
+            _dueBuf.Clear();          // v0.59.39：到期缓冲一并清，避免持有已销毁世界的闭包
             CombatFxCore.Clear();
             CombatFxHitStop.Clear();
             DomainAuraFx.Clear();     // v0.39.38 换档/世界销毁：清空场域跟踪名单
@@ -165,6 +172,7 @@ namespace Code.Combat.Fx
             AmbientDirector.Clear();          // 环境氛围状态
             Code.Realm.DSDomainSystem.ClearActive();   // v0.39.42：清空领域活跃名单
             Code.Realm.AbilityCodex.AbilityCostLedger.Clear();   // v0.59.38：清空代价账本（《万物有价》欠账不跨世界）
+            Code.Realm.AbilityCodex.AbilityShift.Clear();        // v0.59.41：清空瞬移冷却表（旧世界的单位引用不该留到新图）
             CombatFxCinema.Clear();
             ScreenFxLayer.Clear();    // v0.57.0：屏幕层白闪/集中线随世界销毁
             CombatSpotlight.Clear();  // v0.21.39 决斗聚焦：清空焦点标记与暗场

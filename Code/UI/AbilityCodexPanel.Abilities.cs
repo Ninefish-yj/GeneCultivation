@@ -14,6 +14,9 @@ namespace Code.UI
         private int _abilitySeriesFilter = 1;   // 0=全部，1~12 对应 AbilitySeries 顺序
         private string _abilityExpandedId;
         private Vector2 _abilityScroll;
+        /// <summary>v0.59.39：分页（每页 36 条），避免"全部"视图一次布局 396 行。</summary>
+        private const int AbilityPageSize = 36;
+        private int _abilityPage;
 
         private static readonly string[] SeriesZh =
         {
@@ -70,6 +73,7 @@ namespace Code.UI
                     _abilitySeriesFilter = pFilter;
                     _abilityExpandedId = null;
                     _abilityScroll = Vector2.zero;
+                    _abilityPage = 0;   // v0.59.39：换系列回到第一页，避免停在空页
                 }
             }
         }
@@ -78,15 +82,53 @@ namespace Code.UI
         private void DrawTabAbilities()
         {
             GUILayout.Space(4f);
-            _abilityScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_abilityScroll,
-                new GUILayoutOption[] { GUILayout.ExpandWidth(true), GUILayout.Height(ContentHeight - 24f) }), GenericScrollArea());
-
             IReadOnlyList<AbilityCodexEntry> list = _abilitySeriesFilter <= 0
                 ? AbilityCodexDb.All
                 : AbilityCodexDb.BySeries((AbilitySeries)(_abilitySeriesFilter - 1));
-            for (int i = 0; i < list.Count; i++) DrawAbilityRow(list[i]);
+
+            // v0.59.39：分页。原来"全部"视图一次把 396 条全丢给 IMGUI 布局+绘制，
+            // 手机上一开图鉴就掉帧。分页后每帧最多 36 行，绘制成本与条目总数解耦。
+            int total = list.Count;
+            int pages = total <= AbilityPageSize ? 1 : (total + AbilityPageSize - 1) / AbilityPageSize;
+            if (_abilityPage >= pages) _abilityPage = pages - 1;
+            if (_abilityPage < 0) _abilityPage = 0;
+            int from = _abilityPage * AbilityPageSize;
+            int to = Mathf.Min(total, from + AbilityPageSize);
+            // v0.59.39：翻页条高度跟随字号倍率，避免大字号下压出面板底部
+            float pagerH = pages > 1 ? CosmicWidgets.PillH(_currentFontSize - 2) + 10f : 0f;
+            float listH = ContentHeight - 24f - pagerH;
+
+            _abilityScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_abilityScroll,
+                new GUILayoutOption[] { GUILayout.ExpandWidth(true), GUILayout.Height(listH) }), GenericScrollArea());
+
+            for (int i = from; i < to; i++) DrawAbilityRow(list[i]);
 
             Code.UI.DSUIScroll.End();
+
+            if (pages > 1) DrawAbilityPager(pages);
+        }
+
+        /// <summary>v0.59.39：翻页条（上一页 / 页码 / 下一页），只在总条数超过一页时出现。</summary>
+        private void DrawAbilityPager(int pPages)
+        {
+            GUILayout.Space(4f);
+            GUILayout.BeginHorizontal();
+            if (PillBtnFill(Bi("‹ 上一页", "< Prev"), _currentFontSize - 2, false) && _abilityPage > 0)
+            {
+                _abilityPage--;
+                _abilityScroll = Vector2.zero;
+                _abilityExpandedId = null;
+            }
+            DSGUIHelper.ColoredLabel(
+                Bi("第 " + (_abilityPage + 1) + "/" + pPages + " 页", "page " + (_abilityPage + 1) + "/" + pPages),
+                DSUITheme.SecondaryText, _currentFontSize - 2);
+            if (PillBtnFill(Bi("下一页 ›", "Next >"), _currentFontSize - 2, false) && _abilityPage < pPages - 1)
+            {
+                _abilityPage++;
+                _abilityScroll = Vector2.zero;
+                _abilityExpandedId = null;
+            }
+            GUILayout.EndHorizontal();
         }
 
         private void DrawAbilityRow(AbilityCodexEntry pEntry)

@@ -63,15 +63,18 @@ namespace Code.Combat.Fx
 
                 // 段级外部手绘帧书：命中则以帧书为主演出，跳过程序化主图元层；
                 // 素材缺失/帧不足时 Play 返回 null，回退下方程序化图元流程。
+                // v0.59.40：规格表没写 FrameBook 时按图元名自动匹配"最像的一本"，
+                // 否则 1188 条规格全部落在程序化分支上（帧书等于没接入）。
+                string bookId;
                 bool bookPlayed = TryPlayStageBook(fx, pEntry, pCaster, pTarget, pPos,
-                    tint, s1, scale, time);
+                    tint, s1, scale, time, out bookId);
 
                 // 诊断：一条超能"有没有演出、用的是哪个图元/帧书"一目了然，
                 // 排查"技能打出去没特效"时不必猜是 spec 缺、图元缺还是帧书缺。
                 if (Code.Core.GeneCultivationConfig.EnableVerboseLog)
                     Code.Core.DSDebug.Verbose("[CodexFx] " + pEntry.Id + " s" + pStage
                         + " art=" + fx.Art + " frames=" + (frames != null ? frames.Length : 0)
-                        + " book=" + (bookPlayed ? fx.FrameBook : "-"));
+                        + " book=" + (bookPlayed ? bookId : "-"));
 
                 if (!bookPlayed) switch (pEntry.Pattern)
                 {
@@ -134,10 +137,16 @@ namespace Code.Combat.Fx
         /// 其余单次爆发/场域走单次帧书。
         /// </summary>
         private static bool TryPlayStageBook(CodexStageFx pFx, AbilityCodexEntry pEntry, Actor pCaster, Actor pTarget,
-            Vector2 pPos, Color pTint, float pS1, float pScale, float pTime)
+            Vector2 pPos, Color pTint, float pS1, float pScale, float pTime, out string pBookId)
         {
+            pBookId = null;
             Actor pFollow = null;
-            if (string.IsNullOrEmpty(pFx.FrameBook)) return false;
+
+            // 规格显式指定优先；没写则按图元名/系列自动匹配现有 40 套里最像的一本。
+            string id = pFx.FrameBook;
+            if (string.IsNullOrEmpty(id)) id = ExternalFxMatcher.Resolve(pFx, pEntry);
+            if (string.IsNullOrEmpty(id)) return false;
+            pBookId = id;
 
             FxLayer layer = FxLayer.Top;
             switch (pEntry.Pattern)
@@ -172,9 +181,14 @@ namespace Code.Combat.Fx
 
             float tiles = Mathf.Max(0.8f, pS1 * pScale * 1.6f);
             CombatFxParticle book = pFollow != null
-                ? ExternalFxPlayer.PlayLooped(pFx.FrameBook, pPos, tiles, pFollow, layer, 30)
-                : ExternalFxPlayer.Play(pFx.FrameBook, pPos, tiles, layer, null, pTint, 30, from, flightTime);
-            return book != null;
+                ? ExternalFxPlayer.PlayLooped(id, pPos, tiles, pFollow, layer, 30)
+                : ExternalFxPlayer.Play(id, pPos, tiles, layer, null, pTint, 30, from, flightTime);
+            if (book == null)
+            {
+                pBookId = null;   // 素材存在但播放失败（池满/超预算）：诊断串如实显示回退
+                return false;
+            }
+            return true;
         }
 
         /// <summary>

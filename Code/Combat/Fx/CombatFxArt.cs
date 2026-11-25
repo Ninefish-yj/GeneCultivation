@@ -336,6 +336,8 @@ namespace Code.Combat.Fx
                 _atomSporeCloud = MakeAtomSporeCloud(96, 96);
                 _atomHeartbeatRing = MakeAtomHeartbeatRing(96, 96);
                 _domainVeil = MakeDomainVeil(96, 96);
+                // v0.59.42：位移断口环（落点涟漪专用，纯几何、不占帧书）
+                _shiftRings = MakeShiftRings(160);
                 // v0.54.0 手绘图元：法阵/瞳术/残留/氛围（非对称、逐笔描出）
                 _handRuneRing = MakeHandRuneRing(128, 128);
                 _handDivineCircle = MakeHandDivineCircle(128, 128);

@@ -36,6 +36,8 @@ namespace Code.Combat.Fx
         // v0.21.41 单招编排·延迟调度：多段打击节奏（双击/三连/级联）的第二段、第三段特效。
         private static readonly List<Action> _scheduled = new List<Action>();
         private static readonly List<float> _scheduledAt = new List<float>();
+        /// <summary>v0.59.39：到期任务缓冲，跨帧复用（原来有到期任务时每帧新建 List）。</summary>
+        private static readonly List<Action> _dueBuf = new List<Action>(16);
 
         /// <summary>延迟调度：delay 秒后执行 fn（Tick 每帧驱动；世界暂停/销毁自动跳过）。</summary>
         public static void Schedule(float delay, Action fn)

@@ -486,12 +486,29 @@ namespace Code.Core
 
             // 等待战斗结束：不死不休，一直打到一方死亡为止
             // 但是挑战者血量低于10%且和防御者差距太大时，可以逃跑（逃跑=终身不能突破）
+            // v0.59.39：加 120 s 真实时间硬超时。原来 while(true) 在"双方回血 ≥ 伤害"
+            // 或"被领域压制卡住"时永不退出，协程会一直占着两个 Actor 引用。
+            float duelDeadline = Time.realtimeSinceStartup + 120f;
+            bool duelTimedOut = false;
             while (true)
             {
                 yield return new WaitForSeconds(0.5f);
 
                 if (challenger == null || defender == null) break;
                 if (!challenger.isAlive() || !defender.isAlive()) break;
+
+                if (Time.realtimeSinceStartup > duelDeadline)
+                {
+                    duelTimedOut = true;
+                    Code.Core.DSDebug.Verbose($"[GeneCultivation] 席位挑战 {challengerName} vs {defenderName} 僵持超时，判平");
+                    try
+                    {
+                        if (challenger != null) challenger.clearAttackTarget();
+                        if (defender != null) defender.clearAttackTarget();
+                    }
+                    catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
+                    break;
+                }
 
                 // 检查挑战者是不是在逃跑（原版逃跑任务：task_unit_flee 逃亡中）
                 try
@@ -627,6 +644,12 @@ namespace Code.Core
                         Code.Data.CultivationData.SetLifetimeBan(challenger);
                         Code.Core.DSDebug.Verbose($"[GeneCultivation] 同阶挑战逃跑，{challengerName} 终身不能再突破");
                     }
+                }
+                else if (duelTimedOut)
+                {
+                    // v0.59.39：僵持超时判平——双方都活着、都没逃，谁也没输。
+                    // 不降级、不禁赛（回退一阶会让"两个都打不死对方"变成单方面的惩罚）。
+                    Code.Core.DSDebug.Verbose($"[GeneCultivation] 席位挑战 {challengerName} 与 {defenderName} 僵持超时，本轮挑战作废");
                 }
                 else if (challenger != null && challenger.isAlive())
                 {

@@ -135,6 +135,19 @@ namespace Code.Disaster
             Vector2 pos = new Vector2(rift.X, rift.Y);
             float scale = Mathf.Max(0.8f, rift.VisualScale) * UnityEngine.Random.Range(0.9f, 1.25f);   // 随机大小+每次抖动
 
+            // v0.59.40：手绘帧书优先——空间裂隙用 gc_space_tear（素材自带的撕裂/电弧比程序化旋涡更像"裂隙"）。
+            // 帧书缺失（素材没装/帧不足）才回退下面的程序化旋涡，所以老版本存档不会突然变空白。
+            try
+            {
+                var book = Code.Combat.Fx.ExternalFxPlayer.Play(
+                    "gc_space_tear", pos, scale * 4.6f, Code.Combat.Fx.FxLayer.Ground, null, null, 8);
+                if (book != null) return;
+            }
+            catch (System.Exception fxEx)
+            {
+                Code.Core.DSDebug.Verbose("[虚空涌动] 帧书播放失败，回退程序化: " + fxEx.Message);
+            }
+
             // 虚空旋涡：纯黑核心+紫边（吞噬感），自转升腾，持续重放
             var vortexFrames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames((int)(rift.X * 17 + rift.Y * 31) + 7, Code.Combat.Fx.GlyphShape.Moon, Code.Combat.Fx.GlyphShape.ShadowArc, 5);
             if (vortexFrames != null && vortexFrames.Length > 0)

@@ -197,6 +197,10 @@ namespace Code.Realm.AbilityCodex
                 return;
             }
             float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
+            // v0.59.41：二段才真正换位——此前只挂了减速，"交换"从来没有发生过。
+            // 换位失败（目标死亡/落点全是水）时保持原样，不影响下面的余波结算。
+            try { AbilityShift.Swap(pCtx.Caster, pCtx.Target, AbilityShift.TintOf(pCtx.Entry)); }
+            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[S174] swap " + ex.Message); }
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 2.8f);
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.14f);
             AbilityKit.SelfStatus(pCtx.Caster, "dodge", 2.2f);
@@ -595,6 +599,9 @@ namespace Code.Realm.AbilityCodex
             float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
             AbilityKit.SpawnField(pCtx, radius, 3f + pCtx.Stage, 1f);
             AbilityKit.SelfStatus(pCtx.Caster, "dodge", 2.5f);
+            // v0.59.41："整体换位"以前只挂状态，谁都没动。这里真的把整片站位重排。
+            try { AbilityShift.ScrambleInRadius(pCtx.Caster, pCtx.Center, radius); }
+            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[S193] scramble " + ex.Message); }
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.2f); // 换位瞬间失据
             if (pCtx.Stage >= 2)
                 AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 3f); // 天地易位，立足不稳

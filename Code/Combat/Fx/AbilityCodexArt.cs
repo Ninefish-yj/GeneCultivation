@@ -101,6 +101,10 @@ namespace Code.Combat.Fx
                 case "AtomVineWhip": return CombatFxArt.AtomVineWhip;
                 case "AtomSporeCloud": return CombatFxArt.AtomSporeCloud;
                 case "AtomHeartbeatRing": return CombatFxArt.AtomHeartbeatRing;
+                // v0.59.42：位移断口环（图库实机预览与导出用；不在技能规格表里，属效果图元）
+                case "ShiftRing0": return CombatFxArt.ShiftRings != null && CombatFxArt.ShiftRings.Length > 0 ? CombatFxArt.ShiftRings[0] : null;
+                case "ShiftRing1": return CombatFxArt.ShiftRings != null && CombatFxArt.ShiftRings.Length > 1 ? CombatFxArt.ShiftRings[1] : null;
+                case "ShiftRing2": return CombatFxArt.ShiftRings != null && CombatFxArt.ShiftRings.Length > 2 ? CombatFxArt.ShiftRings[2] : null;
                 default: return null;
             }
         }

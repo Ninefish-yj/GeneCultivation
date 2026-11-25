@@ -228,6 +228,9 @@ namespace Code.Core
             string suffix = n > 1 ? $"（近 {WARN_THROTTLE_SEC:F0}s 共 {n} 次）" : "";
             Debug.LogWarning(Prefix(message) + message + suffix);
 
+            PushBread("WARN", message + suffix);
+            FlushBread(false);   // v0.59.39：有警告就按 60 s 节流滚动落盘，崩溃后能看最后发生了什么
+
             if (_warnNextAt.Count > WARN_KEY_MAX) PruneWarnKeys(now);
         }
 
@@ -243,11 +246,90 @@ namespace Code.Core
             }
         }
 
-        /// <summary>输出错误日志（始终输出）</summary>
+        /// <summary>输出错误日志（始终输出，并落盘 + 记面包屑）</summary>
         public static void Error(string message)
         {
+            if (string.IsNullOrEmpty(message)) return;
             Debug.LogError(Prefix(message) + message);
-            // WriteToFile("ERROR", message);
+            // v0.59.39：恢复落盘。原来这行被注释掉，手机上出事（闪退前最后一条错误）根本没有本地记录，
+            // 这是"为什么查不出闪退原因"的直接原因。Error 本身频次极低，写入成本可忽略。
+            WriteToFile("ERROR", message);
+            PushBread("ERROR", message);
+            FlushBread(true);
+        }
+
+        // -------------------------------------------------- 崩溃面包屑 --
+
+        // v0.59.39：环形缓冲记录最近 200 条 Warning/Error，按 60 s 节流覆盖写到 breadcrumb.txt。
+        // 目的：闪退是"进程被系统杀掉"，来不及写日志；但下一次启动/出事前 60 秒的轨迹能落到盘上，
+        // 足够判断"最后在干什么"。写的是覆盖（不是追加），所以文件大小恒定，不会自己把存储写满。
+
+        private const int BreadCap = 200;
+        private const float BreadFlushSec = 60f;
+        private static readonly string[] _breadRing = new string[BreadCap];
+        private static int _breadHead;
+        private static int _breadCount;
+        private static float _breadLastFlush = -999f;
+        private static string _breadPath;
+
+        private static void PushBread(string level, string message)
+        {
+            if (string.IsNullOrEmpty(message)) return;
+            _breadRing[_breadHead] = "[" + System.DateTime.Now.ToString("HH:mm:ss.fff")
+                + "] [" + level + "] " + message;
+            _breadHead = (_breadHead + 1) % BreadCap;
+            if (_breadCount < BreadCap) _breadCount++;
+        }
+
+        /// <summary>把环形缓冲覆盖写盘；force=true 立即写，否则 60 s 节流一次。</summary>
+        private static void FlushBread(bool force)
+        {
+            float now = System.Environment.TickCount / 1000f;
+            if (!force && now - _breadLastFlush < BreadFlushSec) return;
+            _breadLastFlush = now;
+            try
+            {
+                if (_breadCount == 0) return;
+                if (string.IsNullOrEmpty(_breadPath))
+                {
+                    InitFileLog();
+                    if (string.IsNullOrEmpty(_logFilePath)) return;
+                    _breadPath = Path.Combine(Path.GetDirectoryName(_logFilePath), "breadcrumb.txt");
+                }
+
+                var sb = new System.Text.StringBuilder(_breadCount * 64 + 128);
+                sb.Append("=== GeneCultivation 崩溃面包屑（最近 ").Append(_breadCount).Append(" 条，")
+                  .Append(System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")).Append("）===\n");
+                sb.Append("提示：闪退后重启游戏，本文件保留崩溃前最后一段轨迹。\n\n");
+                int start = _breadCount < BreadCap ? 0 : _breadHead;
+                for (int i = 0; i < _breadCount; i++)
+                {
+                    string line = _breadRing[(start + i) % BreadCap];
+                    if (!string.IsNullOrEmpty(line)) sb.Append(line).Append('\n');
+                }
+                File.WriteAllText(_breadPath, sb.ToString());
+            }
+            catch (System.Exception)
+            {
+                // 面包屑失败绝不影响游戏
+            }
+        }
+
+        /// <summary>强制把面包屑落盘（世界加载/退出、设置面板"导出诊断"时调用）。</summary>
+        public static void FlushBreadNow() { FlushBread(true); }
+
+        /// <summary>面包屑文件路径（不存在或未初始化时为 null），供设置面板提示用户去取。</summary>
+        public static string BreadcrumbPath
+        {
+            get
+            {
+                try
+                {
+                    FlushBread(true);
+                    return System.IO.File.Exists(_breadPath) ? _breadPath : null;
+                }
+                catch { return null; }
+            }
         }
 
         /// <summary>清空当前日志文件（保留文件与日志头，供后续继续写入）</summary>

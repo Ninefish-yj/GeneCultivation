@@ -93,9 +93,18 @@ namespace Code.Realm.AbilityCodex
                     break;
 
                 case AbilityEffectKind.Move:
-                    AreaStatus(pCaster, pCenter, radius, status ?? "slowness", statusDuration);
-                    AreaDamage(pCaster, pCenter, radius, damage * 0.2f);
+                {
+                    // v0.59.41：位移类此前只有"范围减速+伤害"，坐标一步没动。
+                    // 这里兜底搬人（有自定义系统的走 AbilitySystemManager 的统一入口），
+                    // 余波以落点为中心——"落点余波"才成立。
+                    bool shifted = false;
+                    try { shifted = AbilityShift.ShiftForAbility(pCaster, pTarget, pCenter, pEntry); }
+                    catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] shift " + ex.Message); }
+                    Vector2 moveCenter = shifted && pCaster != null ? pCaster.current_position : pCenter;
+                    AreaStatus(pCaster, moveCenter, radius, status ?? "slowness", statusDuration);
+                    AreaDamage(pCaster, moveCenter, radius, damage * 0.2f);
                     break;
+                }
 
                 case AbilityEffectKind.Terrain:
                     try

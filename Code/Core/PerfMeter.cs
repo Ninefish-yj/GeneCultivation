@@ -56,6 +56,7 @@ namespace Code.Core
             FxCombatRead,      // 导演子项·读招反击
             FxDomainAura,      // 导演子项·脚下场域（DomainAuraFx.Tick）
             FxDash,            // 导演子项·突进滑回（TickDashes）
+            FxWarmUp,          // 导演子项·帧书预载（每帧最多 1 套）
             Count
         }
 
@@ -221,6 +222,7 @@ namespace Code.Core
                 case Section.FxCombatRead: return "导演·读招反击";
                 case Section.FxDomainAura: return "导演·脚下场域";
                 case Section.FxDash: return "导演·突进滑回";
+                case Section.FxWarmUp: return "导演·帧书预载";
                 default: return section.ToString();
             }
         }

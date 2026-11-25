@@ -533,6 +533,10 @@ namespace Code.UI
                 "HandWaterStain", "HandVoidWarp", "HandSparkAir", "HandMist", "HandEmbersFloat",
                 "HandSoulWisp", "HandCultivatorMark" };
             for (int i = 0; i < hand.Length; i++) AddArt(set, hand[i]);
+            // 效果图元（不在技能规格表里，手动登记）：位移落点断口环
+            AddArt(set, "ShiftRing0");
+            AddArt(set, "ShiftRing1");
+            AddArt(set, "ShiftRing2");
             foreach (AbilityCodexEntry e in AbilityCodexDb.All)
             {
                 for (int st = 1; st <= 3; st++)

@@ -16,6 +16,7 @@ namespace Code.UI
         private enum Tab { SystemStatus, DebugTools, ActorDebug, GlobalData }
 
         private bool _visible = false;
+        private bool _cfgPerfPanel = false;
         private Rect _windowRect = new Rect(20, 20, 520f, 500f);
         private Tab _currentTab = Tab.SystemStatus;
 
@@ -38,6 +39,14 @@ namespace Code.UI
         {
             if (Input.GetKeyDown(KeyCode.F3))
                 _visible = !_visible;
+
+            // v0.59.39：设置页开关（手机端唯一入口）。切到开 → 面板出现；切到关 → 面板收起。
+            bool cfg = GeneCultivationConfig.ShowPerfPanel;
+            if (cfg != _cfgPerfPanel)
+            {
+                _cfgPerfPanel = cfg;
+                _visible = cfg;
+            }
 
             if (_statusTimer > 0f)
             {
@@ -203,6 +212,11 @@ namespace Code.UI
             GUILayout.Label("性能归因（最近1秒 / 峰值=自上次日志以来最糟1秒）", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
             DrawStatusRow("FPS / 帧时", $"{PerfGovernor.Fps:F0} / {PerfGovernor.FrameMs:F1}ms",
                 PerfGovernor.FrameMs <= 20f ? Color.green : (PerfGovernor.FrameMs <= 33f ? Color.yellow : Color.red));
+            // v0.59.39：手机端唯一入口就在这里——先看档位，判断是不是已经被自动降级
+            DrawStatusRow("性能档位", $"{PerfGovernor.Current}（预算 {PerfGovernor.ProcessBudget} 单位/帧）"
+                + (PerfGovernor.IsInFreezeHold ? " · 冻结保持中" : ""),
+                PerfGovernor.Current == PerfGovernor.Tier.Full ? Color.green : (PerfGovernor.Current == PerfGovernor.Tier.UltraLow ? Color.red : Color.yellow));
+            DrawStatusRow("特效帧书", SafeBookStats(), Color.white);
             DrawStatusRow("结算队列", $"待办={PerfMeterSafe(() => AnnualTickManager.PendingUnitCount)} 丢弃累计={PerfMeterSafe(() => AnnualTickManager.DroppedUnitSettleCount)}",
                 AnnualTickManager.PendingUnitCount > 600 ? Color.yellow : Color.white);
             DrawStatusRow("年度管线", AnnualTickManager.HasPendingAnnualSteps ? $"进行中 step={AnnualTickManager.AnnualStepIndex}/8" : "空闲",
@@ -227,6 +241,12 @@ namespace Code.UI
         private static int PerfMeterSafe(System.Func<int> getter)
         {
             try { return getter(); } catch { return -1; }
+        }
+
+        /// <summary>v0.59.39：帧书占用诊断（真机排查闪退/卡顿时看"在播"是否顶满）。</summary>
+        private static string SafeBookStats()
+        {
+            try { return Code.Combat.Fx.ExternalFxLibrary.Stats(); } catch { return "-"; }
         }
 
         // ============================================================

@@ -42,8 +42,13 @@ namespace Code.Combat.Fx
         private const float MOTE_EVERY = 0.45f;      // 微粒生成间隔
         private const float EDGE_EVERY = 0.5f;       // 边界游走碎光间隔
 
-        /// <summary>常驻帧书最多占用几种元素（其余回退程序化）。13 系各 24 帧 242px，全驻留约 73MB，移动端吃不消。</summary>
-        private const int MAX_BOOK_ELEMENTS = 4;
+        /// <summary>
+        /// 常驻帧书最多占用几种元素（其余回退程序化）。
+        /// v0.59.40：4 → 6。原先 4 种在混编战场上经常先被火/冰/雷/暗占满，
+        /// 后面进场的元素（风/水/土/木）全程只能看程序化环——用户观感就是"帧书没接入"。
+        /// 单套 24 帧 242px 在 v0.59.39 起只剩 GPU 5.6MB（CPU 副本已丢弃），6 套 ≈ 34MB 仍可接受。
+        /// </summary>
+        private const int MAX_BOOK_ELEMENTS = 6;
 
         private const string BOOK_PREFIX = "gc_domain_";
 
@@ -303,7 +308,14 @@ namespace Code.Combat.Fx
             try
             {
                 ExternalFxBook book;
-                if (!ExternalFxLibrary.TryGet(id, out book)) return;
+                if (!ExternalFxLibrary.TryGet(id, out book))
+                {
+                    // v0.59.40：取书失败（配额满/素材缺失/静默期）也要记重试时刻。
+                    // 原实现直接 return，NextBookRetry 不变 → 每个跟踪单位每帧都再试一次，
+                    // 6 种元素打满后同屏几十个单位把这里的失败路径打成每帧数百次。
+                    st.NextBookRetry = Time.unscaledTime + 0.5f;
+                    return;
+                }
                 if (!AcquireBook(id)) return;
 
                 Sprite first = book.Frames[0];
