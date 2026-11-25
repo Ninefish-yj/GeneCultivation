@@ -259,6 +259,11 @@ flowchart TD
 - 结算：[AbilityCodexEffect.cs](../Code/Realm/AbilityCodex/AbilityCodexEffect.cs) 依次执行真实代价、图鉴演出与玩法效果；
 - 施放入口：AI `PrototypeSkillTable.TryCastAll`、Worldfall 魔法面板；
 - 每个单位只能使用自己当前持有的一条 `cx_sprite_NNN`，未定相时不提供替代技能。
+- 位移：[AbilityShift.cs](../Code/Realm/AbilityCodex/Runtime/AbilityShift.cs)——`Move` 类超能**真的改 `current_position`**
+  （三件一起写：坐标/格子/脏标记，先 `stopMovement()` 清路径；0.6 s 冷却；落点拒绝液体/岩浆/墙与建筑）。
+  174 位置交换走 `Swap`，193 大挪移走 `ScrambleInRadius`（半径内站位随机重排）。
+- 位移演出：[ShiftRippleFx.cs](../Code/Combat/Fx/Effects/ShiftRippleFx.cs)——起点塌缩环 + 落点断口涟漪，
+  图元来自 `CombatFxArt.ShiftRings`（极坐标现画的三档断口环），**不占外部帧书**。
 
 ## 7. 高阶机制
 

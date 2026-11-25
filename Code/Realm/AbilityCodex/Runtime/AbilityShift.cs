@@ -187,12 +187,12 @@ namespace Code.Realm.AbilityCodex
             if (!TryPickLanding(pCaster, toward, dist, walls, out landing)) return false;
             if (!TryShiftTo(pCaster, landing, walls)) return false;
 
-            PlayShiftFx(from, landing, TintOf(pEntry));
+            PlayShiftFx(from, landing, TintOf(pEntry), pEntry.Series == AbilitySeries.Space);
             return true;
         }
 
         /// <summary>两个单位互换位置（174 位阶交换那类）。</summary>
-        internal static bool Swap(Actor pA, Actor pB)
+        internal static bool Swap(Actor pA, Actor pB, Color pTint)
         {
             if (pA == null || pB == null || !pA.isAlive() || !pB.isAlive()) return false;
             Vector2 a = pA.current_position;
@@ -204,6 +204,7 @@ namespace Code.Realm.AbilityCodex
                 TryShiftTo(pA, a, true);
                 return false;
             }
+            ShiftRippleFx.PlaySwap(a, b, pTint);
             return true;
         }
 
@@ -261,47 +262,29 @@ namespace Code.Realm.AbilityCodex
                 Vector2 to = _posBuf[i];
                 WorldTile tile = w.GetTileSimple(Mathf.RoundToInt(to.x), Mathf.RoundToInt(to.y));
                 if (!CanLand(tile, true)) continue;
-                if (TryShiftTo(_scrambleBuf[i], to, true)) moved++;
+                if (!TryShiftTo(_scrambleBuf[i], to, true))
+                {
+                    continue;
+                }
+                if (moved < 6) ShiftRippleFx.PlayLight(to, new Color(0.66f, 0.55f, 0.85f, 1f));   // 整片重排只给前几个落点留痕
+                moved++;
             }
             return moved;
         }
 
         // ---------------- 演出 ----------------
 
-        private static Color TintOf(AbilityCodexEntry pEntry)
+        /// <summary>起点收缩一环、落点断口涟漪——全部程序化几何图元，不占外部帧书。</summary>
+        internal static void PlayShiftFx(Vector2 pFrom, Vector2 pTo, Color pTint, bool pSpace)
         {
-            uint rgb = pEntry != null ? pEntry.Rgb : 0xA88CD8u;
-            return new Color(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, 1f);
-        }
-
-        /// <summary>起点收缩一环、落点散开三环——对标参考视频里"消失 → 落地涟漪"的读法。</summary>
-        internal static void PlayShiftFx(Vector2 pFrom, Vector2 pTo, Color pTint)
-        {
-            try
-            {
-                if (!CombatFxCore.OnScreen(pFrom, 8f) && !CombatFxCore.OnScreen(pTo, 8f)) return;
-                Rings(pFrom, pTint, 0.8f, true);
-                Rings(pTo, pTint, 1.0f, false);
-            }
+            try { ShiftRippleFx.Play(pFrom, pTo, pTint, pSpace); }
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[Shift] fx " + e.Message); }
         }
 
-        private static void Rings(Vector2 pPos, Color pTint, float pScale, bool pCollapse)
+        internal static Color TintOf(AbilityCodexEntry pEntry)
         {
-            Sprite ring = CombatFxArt.Rings != null && CombatFxArt.Rings.Length > 0 ? CombatFxArt.Rings[0] : null;
-            if (ring == null) return;
-
-            for (int i = 0; i < 3; i++)
-            {
-                float life = 0.42f + i * 0.16f;
-                float to = (pCollapse ? 1.0f : 2.6f - i * 0.45f) * pScale;
-                CombatFxParticle p = CombatFxCore.Spawn(ring, pPos, 1f / 100f, life, FxLayer.Ground, 6);
-                if (p == null) continue;
-                p.Sized(pCollapse ? 0.75f * pScale : 0.35f * pScale, to);
-                float a = 0.55f - i * 0.12f;
-                p.Color(new Color(pTint.r, pTint.g, pTint.b, a),
-                        new Color(pTint.r, pTint.g, pTint.b, 0f));
-            }
+            uint rgb = pEntry != null ? pEntry.Rgb : 0xA88CD8u;
+            return new Color(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, 1f);
         }
     }
 }

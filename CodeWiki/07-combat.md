@@ -230,7 +230,7 @@ flowchart TD
 | --- | --- |
 | `CombatFxDirector` | 技能释放、命中、受击、死亡、领域演出编排 |
 | `CombatFxCore` | 图元批处理、生命周期、屏幕检测、层级 |
-| `CombatFxArt` | 运行时生成纹理（像素粒子、像素帧动画、31 个 `Detailed*`、16 个 `Hand*`、27 个 `Atom*`）；按职责拆为 12 个 partial 文件，分工见 §5.3 |
+| `CombatFxArt` | 运行时生成纹理（像素粒子、像素帧动画、34 个 `Detailed*`、16 个 `Hand*`、27 个 `Atom*`）；按职责拆为 13 个 partial 文件，分工见 §5.3 |
 | `AbilityCodexArt` / `AbilityCodexFx` | 图鉴条目主/副图元解析与专属演出编排 |
 | `ElementTraceFx` | 按基因原素上色/选图元 |
 | `CombatAuraFx` / `RealmAuraFx` / `DomainAuraFx` | 11 阶+ 常驻光环、境界法阵、领域 |
@@ -240,7 +240,7 @@ flowchart TD
 | `CombatSpotlight` | 主角聚光/镜头关注 |
 | `FxChoreography` / `FxComposition` / `FxEase` / `FxAnchors` | 编排曲线/构图/缓动/锚点 |
 
-> `CombatFxArt` 由 **12 个 partial 文件**组成，按"图元来源"拆分，新增图元时先找对应文件再动手：
+> `CombatFxArt` 由 **13 个 partial 文件**组成，按"图元来源"拆分，新增图元时先找对应文件再动手：
 >
 > | 文件 | 职责 |
 > |---|---|
@@ -252,6 +252,7 @@ flowchart TD
 > | `.Detailed.Elements.cs` | 128px 元素图元（12） |
 > | `.Detailed.Domains.cs` | 128px 领域/状态/冲击图元（11） |
 > | `.Detailed.Weapons.cs` | 128px 兵器图元（8，**当前未接入任何调用**） |
+> | `.Detailed.Shift.cs` | 位移断口环（3：主环/内环/外淡环），极坐标现画，落点涟漪专用 |
 > | `.Atoms.cs` | 通用原子（12） |
 > | `.Atoms.Series.cs` | 流派专属原子（时间/空间/命运/死亡/生命各 3） |
 > | `.Handdrawn.cs` | 手绘件（16）+ 外部 PNG 覆盖表 `ApplyExternalOverrides` |

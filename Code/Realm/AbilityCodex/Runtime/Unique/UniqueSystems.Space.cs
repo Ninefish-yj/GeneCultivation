@@ -199,7 +199,7 @@ namespace Code.Realm.AbilityCodex
             float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
             // v0.59.41：二段才真正换位——此前只挂了减速，"交换"从来没有发生过。
             // 换位失败（目标死亡/落点全是水）时保持原样，不影响下面的余波结算。
-            try { AbilityShift.Swap(pCtx.Caster, pCtx.Target); }
+            try { AbilityShift.Swap(pCtx.Caster, pCtx.Target, AbilityShift.TintOf(pCtx.Entry)); }
             catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[S174] swap " + ex.Message); }
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 2.8f);
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.14f);

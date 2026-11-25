@@ -37,6 +37,8 @@ namespace Code.UI
                 Sprite dimSpaceIcon = TryLoadSprite("ui/ds_dimension_space", "ui/iconBook");
                 Sprite rankIcon = TryLoadSprite("ui/ds_rank_icon", "ui/iconBook");
                 Sprite pactIcon = TryLoadSprite("ui/ds_codex_icon", "ui/iconBook");
+                // v0.59.43：特效图库入口（原来只有 Shift+G，手机上没法按）
+                Sprite fxGalleryIcon = TryLoadSprite("ui/ds_fx_gallery", "ui/ds_tab_icon", "ui/iconBook");
 
                 // NML封装API创建tab（第2、3参数是本地化key，不是直接文字）
                 // 第5参数为tooltip底部灰字本地化key（不传会使用默认hotkey_tip_tab_other，显示"热键: [Tab]"误导玩家）
@@ -109,6 +111,16 @@ namespace Code.UI
                 SetPowerButtonTooltip(pactBtn, UILocalization.Get("ds_open_pact"), "Open Superpower Pact [Shift+P]");
                 _tab.AddPowerButton("tools", pactBtn);
                 DSDebug.Verbose("添加超能协定按钮成功");
+
+                // 特效图库（v0.59.43）：图元库 + 超能演出实机预览，等同 Shift+G
+                PowerButton fxGalleryBtn = PowerButtonCreator.CreateSimpleButton(
+                    "ds_open_fx_gallery",
+                    () => ToggleFxGallery(),
+                    fxGalleryIcon
+                );
+                SetPowerButtonTooltip(fxGalleryBtn, UILocalization.Get("ds_open_fx_gallery"), "Open FX Gallery [Shift+G]");
+                _tab.AddPowerButton("tools", fxGalleryBtn);
+                DSDebug.Verbose("添加特效图库按钮成功");
 
                 // 建筑放置按钮（已删除建筑系统）
                 // try
@@ -213,6 +225,19 @@ namespace Code.UI
             catch (System.Exception e)
             {
                 DSDebug.Warning("[GeneCultivation] 切换超能协定窗口异常: " + e.Message);
+            }
+        }
+
+        /// <summary>切换特效图库窗口（v0.59.43，与 Shift+G 同入口；手机端只能靠这个按钮）</summary>
+        private static void ToggleFxGallery()
+        {
+            try
+            {
+                Code.UI.FxGalleryWindow.Toggle();
+            }
+            catch (System.Exception e)
+            {
+                DSDebug.Warning("[GeneCultivation] 切换特效图库窗口异常: " + e.Message);
             }
         }
 
