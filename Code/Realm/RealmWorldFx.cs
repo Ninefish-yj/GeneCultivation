@@ -13,8 +13,9 @@ namespace Code.Realm
 {
     public static class RealmWorldFx
     {
-        /// <summary>任意坐标版大场面：冲击波 + 慢动作 + 震屏（天地异象/陨石落点复用）。</summary>
-        public static void BigSceneFxAt(Vector2 pos, float shockRadius)
+        /// <summary>任意坐标版大场面：冲击波 + 慢动作 + 震屏（天地异象/陨石落点复用）。
+        /// v0.59.41：shake=false 时只保留冲击波与慢动作，不请求相机震屏（突破异象不再抖屏）。</summary>
+        public static void BigSceneFxAt(Vector2 pos, float shockRadius, bool shake = true)
         {
             try
             {
@@ -22,6 +23,7 @@ namespace Code.Realm
                 Code.Combat.Fx.CombatFxCinema.SlowMo(0.35f, 0.28f);
             }
             catch (Exception e) { DSDebug.Verbose("[异常] " + e.Message); }
+            if (!shake) return;
             try
             {
                 Code.Combat.Fx.FxShakeGate.Request(0.55f, 0.02f, 9f, true, true);

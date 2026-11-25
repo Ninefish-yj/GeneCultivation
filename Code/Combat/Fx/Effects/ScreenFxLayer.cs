@@ -58,6 +58,7 @@ namespace Code.Combat.Fx
         /// <summary>0 = 关闭；1 = 仅白闪；2 = 白闪 + 集中线；3 = 全力。</summary>
         private static int AllowedLevel()
         {
+            if (!Code.Core.GeneCultivationConfig.EnableScreenFlash) return 0;
             if (Code.Compat.WorldfallCompat.SkipScreenFx) return 0;
             if (World.world == null || World.world.isPaused()) return 0;
             if (!MapBox.isRenderGameplay()) return 0;

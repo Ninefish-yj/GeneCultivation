@@ -344,8 +344,8 @@ namespace Code.Realm
                 Color fire1 = new Color(1f, 0.25f, 0.05f);
                 Color fire2 = new Color(0.9f, 0.1f, 0.02f);
 
-                // 大场面：冲击波 + 慢动作 + 震屏
-                Code.Realm.RealmWorldFx.BigSceneFxAt(target, 10f);
+                // 大场面：冲击波 + 慢动作；v0.59.41 突破陨石异象不再请求相机震屏
+                Code.Realm.RealmWorldFx.BigSceneFxAt(target, 10f, false);
 
                 // 撞击爆点：冲击环 + 火光大爆 + 碎石
                 var ring = CombatFxCore.Spawn(CombatFxArt.Shocks, target, 1f / 64f, 0.55f, FxLayer.Top, 50);
@@ -442,10 +442,10 @@ namespace Code.Realm
                     // 空间撕裂：在单位位置生成虚空裂隙（v0.27.31 裂隙真的撕裂地形）
                     Disaster.DisasterManager.SpawnDebugRift(actor.current_position.x, actor.current_position.y);
 
-                    // v0.27.31 撕裂演出：小震屏（裂纹图元已随旧线描图元移除）
+                    // v0.27.31 撕裂演出：冲击环 + 慢动作；v0.59.41 突破异象不再请求相机震屏。
                     try
                     {
-                        Code.Realm.RealmWorldFx.BigSceneFxAt(actor.current_position, 7f);
+                        Code.Realm.RealmWorldFx.BigSceneFxAt(actor.current_position, 7f, false);
                     }
                     catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[空间撕裂演出] " + dsEx.Message); }
                     break;

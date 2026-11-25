@@ -147,8 +147,9 @@ namespace Code.Traits
             RegisterStatusTrait(STATUS_BODY_BOOST, UILocalization.Get(STATUS_BODY_BOOST), UILocalization.Get(STATUS_BODY_BOOST + "_desc"), false);
             RegisterStatusTrait(STATUS_ENERGY_WEAPON, UILocalization.Get(STATUS_ENERGY_WEAPON), UILocalization.Get(STATUS_ENERGY_WEAPON + "_desc"), false);
             RegisterStatusTrait(STATUS_GENE_MUTATION, UILocalization.Get(STATUS_GENE_MUTATION), UILocalization.Get(STATUS_GENE_MUTATION + "_desc"), false);
-            // 破境之势已改为原版状态栏系统，不再作为特质
-            // RegisterStatusTrait(STATUS_BREAKTHROUGH_MOMENTUM, ...);
+            // 破境之势：席位挑战时挂给挑战者的临时战力爆发特质（图标/locale/属性分支已备）；
+            // 挑战协程收尾主动 removeTrait（见 AnnualTickDriver.ChallengeDuelRealCoroutine），不残留。
+            RegisterStatusTrait(STATUS_BREAKTHROUGH_MOMENTUM, UILocalization.Get(STATUS_BREAKTHROUGH_MOMENTUM), UILocalization.Get(STATUS_BREAKTHROUGH_MOMENTUM + "_desc"), true);
 
             // === 超能状态已改为状态栏系统，不再作为特质 ===
             // 限时状态（深度觉醒、能力失控、能量过载、虚空侵蚀等）使用游戏原生 addStatusEffect API

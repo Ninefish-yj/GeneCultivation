@@ -677,8 +677,15 @@ namespace Code.Core
             }
             catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
 
-            // 移除破境之势状态
-            // 状态效果持续5秒后自动消失，不用主动移除
+            // 移除破境之势特质：临时爆发不随挑战残留（特质无自动到期，须在收尾主动摘掉）
+            try
+            {
+                if (challenger != null && challenger.hasTrait(Code.Traits.TraitManager.STATUS_BREAKTHROUGH_MOMENTUM))
+                {
+                    challenger.removeTrait(Code.Traits.TraitManager.STATUS_BREAKTHROUGH_MOMENTUM);
+                }
+            }
+            catch (System.Exception __dsExM) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 移除破境之势失败: " + __dsExM.Message); }
 
             // 战斗结束后，恢复原始位置
             try

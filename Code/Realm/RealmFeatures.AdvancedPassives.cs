@@ -320,6 +320,8 @@ namespace Code.Realm
                     foreach (var unit in units)
                     {
                         if (unit == null || !unit.isAlive() || unit == actor) continue;
+                        // 仅敌对单位：注释既定为"对周围敌人施加引力"，同王国友军/召唤物不应被卷入
+                        if (!Code.Combat.AI.CombatBrain.IsEnemy(actor, unit)) continue;
                         float dist = Vector2.Distance(actor.current_position, unit.current_position);
                         if (dist > 15f) continue;
 
