@@ -154,6 +154,15 @@ namespace Code.Realm.AbilityCodex
                 DSDebug.Verbose("[AbilitySystem] cast " + e.Id + " " + ex.Message);
             }
 
+            // v0.59.41：Move 类此前只挂范围减速/伤害，单位的 current_position 一步没动——
+            // "短距闪现"不躲伤害、"瞬步"不进身、"大挪移"挪不动人。这里在系统结算后统一搬人。
+            // 系统自己搬过的（174 换位）在 AbilityShift.ShouldShift 里白名单排除，0.6s 冷却兜底去重。
+            if (e.EffectKind == AbilityEffectKind.Move)
+            {
+                try { AbilityShift.ShiftForAbility(pCaster, target, center, e); }
+                catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] shift " + e.Id + " " + ex.Message); }
+            }
+
             if (state != null)
             {
                 state.CastCount++;

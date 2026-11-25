@@ -172,6 +172,7 @@ namespace Code.Combat.Fx
             AmbientDirector.Clear();          // 环境氛围状态
             Code.Realm.DSDomainSystem.ClearActive();   // v0.39.42：清空领域活跃名单
             Code.Realm.AbilityCodex.AbilityCostLedger.Clear();   // v0.59.38：清空代价账本（《万物有价》欠账不跨世界）
+            Code.Realm.AbilityCodex.AbilityShift.Clear();        // v0.59.41：清空瞬移冷却表（旧世界的单位引用不该留到新图）
             CombatFxCinema.Clear();
             ScreenFxLayer.Clear();    // v0.57.0：屏幕层白闪/集中线随世界销毁
             CombatSpotlight.Clear();  // v0.21.39 决斗聚焦：清空焦点标记与暗场
