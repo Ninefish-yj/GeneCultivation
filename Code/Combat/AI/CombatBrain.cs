@@ -339,13 +339,25 @@ namespace Code.Combat.AI
             try
             {
                 if (a.kingdom != null && b.kingdom != null)
-                    return a.kingdom.isEnemy(b.kingdom);
+                {
+                    if (a.kingdom.isEnemy(b.kingdom)) return true;
+                    if (ReferenceEquals(a.kingdom, b.kingdom)) return false;
+                }
+                // v0.59.44：高阶超能者之间强制互视为敌。野生/未入伍强者原版按物种派系判非敌，
+                // 这里兜底让我方选敌/招式 AI 也能识别彼此；与 HighTierAggroService 仇恨列表互补。
+                if (IsHighTier(a) && IsHighTier(b) && !ReferenceEquals(a.kingdom, b.kingdom)) return true;
                 return a.kingdom != b.kingdom;
             }
             catch
             {
                 return false;
             }
+        }
+
+        /// <summary>是否达到强制仇恨门槛（登神级及以上）。</summary>
+        private static bool IsHighTier(Actor x)
+        {
+            return x != null && CultivationData.GetRealmTier(x) >= Code.Core.GeneCultivationConfig.HighTierAggroTier;
         }
 
         /// <summary>终极招：严格取超能所属系列的终极技；无超能的修行流才按境界兜底。</summary>

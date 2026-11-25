@@ -136,6 +136,24 @@ namespace Code.Core
         /// <summary>v0.59.27：屏幕震动总闸。关闭后所有相机震屏（命中/地形崩裂/突破仪式/灾难屏障/领域大场面）均不触发；单位/建筑自身受击抖动不受影响。</summary>
         public static bool EnableScreenShake = true;
 
+        /// <summary>v0.59.40：全屏闪烁总闸（白闪 + 集中线冲击帧）。默认关：命中/大招不再整屏闪白或出漫画速度线；其余粒子/光柱特效不受影响。</summary>
+        public static bool EnableScreenFlash = false;
+
+        /// <summary>v0.59.41：高阶境界强制入伍总闸。开启后登神级(11阶+)无王国强者自动归属王国（优先编入最近文明王国，无文明王国时立国）；仅做归属，不主动宣战，高阶交火走个体仇恨链与原版自然战争演化。</summary>
+        public static bool EnableConscription = true;
+
+        /// <summary>v0.59.41：强制入伍触发境界门槛（11阶=登神级）</summary>
+        public const int ConscriptionTier = 11;
+
+        /// <summary>v0.59.44：高阶强制仇恨总闸。开启后年度扫描把附近高阶超能者互相加入原版仇恨列表(addAggro)，使野生/未入伍强者之间也能被行为树选中追击普攻，不再互不可敌。</summary>
+        public static bool EnableHighTierAggro = true;
+
+        /// <summary>v0.59.44：强制仇恨触发境界门槛（11阶=登神级）</summary>
+        public const int HighTierAggroTier = 11;
+
+        /// <summary>v0.59.44：强制仇恨配对半径（格）。仅把该距离内的高阶强者互相加入仇恨，避免全图乱战。</summary>
+        public const float HighTierAggroRange = 12f;
+
         /// <summary>v0.28.62：范围/单体伤害是否误伤同阵营（默认关）</summary>
         public static bool EnableFriendlyFire = false;
 
@@ -147,6 +165,27 @@ namespace Code.Core
         {
             EnableScreenShake = newValue;
             try { DSDebug.Verbose("[GeneCultivation] 屏幕震动: " + (newValue ? "开" : "关")); } catch { }
+        }
+
+        /// <summary>v0.59.40：全屏闪烁总闸回调</summary>
+        public static void EnableScreenFlashCallBack(bool newValue)
+        {
+            EnableScreenFlash = newValue;
+            try { DSDebug.Verbose("[GeneCultivation] 全屏闪烁: " + (newValue ? "开" : "关")); } catch { }
+        }
+
+        /// <summary>v0.59.41：强制入伍总闸回调</summary>
+        public static void EnableConscriptionCallBack(bool newValue)
+        {
+            EnableConscription = newValue;
+            try { DSDebug.Verbose("[GeneCultivation] 强制入伍: " + (newValue ? "开" : "关")); } catch { }
+        }
+
+        /// <summary>v0.59.44：高阶强制仇恨总闸回调</summary>
+        public static void EnableHighTierAggroCallBack(bool newValue)
+        {
+            EnableHighTierAggro = newValue;
+            try { DSDebug.Verbose("[GeneCultivation] 高阶强制仇恨: " + (newValue ? "开" : "关")); } catch { }
         }
 
         /// <summary>v0.28.44：虫族（Zerg 模组单位）是否允许觉醒修炼</summary>

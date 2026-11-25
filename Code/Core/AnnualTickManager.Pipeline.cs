@@ -265,6 +265,18 @@ namespace Code.Core
 
                 // 自动创办组织（高阶无组织超能者有概率自行组建组织）
                 AutoFoundSects();
+
+                // v0.59.41：高阶强制入伍（登神级无王国强者归属王国，仅归属不主动宣战）
+                try { Realm.ConscriptionService.OnAnnualTick(new List<long>(_activeCultivatorIds)); }
+                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 强制入伍年度扫描异常: " + dsEx.Message); }
+
+                // v0.59.44：高阶强制仇恨（半径内高阶强者互相加入原版仇恨列表，野生强者也能被选中开战）
+                try { Realm.HighTierAggroService.OnAnnualTick(new List<long>(_activeCultivatorIds)); }
+                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 高阶强制仇恨年度扫描异常: " + dsEx.Message); }
+
+                // v0.59.44：存量坏单位王国兜底（王国为空的存活单位回退野生王国，避免原版遍历 NRE）
+                try { Realm.OrphanKingdomService.OnAnnualTick(); }
+                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 王国兜底年度扫描异常: " + dsEx.Message); }
             }
             finally { PerfMeter.End(PerfMeter.Section.AnnualTitle, t0); }
         }

@@ -383,9 +383,9 @@ namespace Code.UI
                 }
                 if (best != null)
                 {
-                    // 让两个单位都变成敌对关系（取消王国归属）
-                    self.kingdom = null;
-                    best.kingdom = null;
+                    // 强制敌对：双向进仇恨列表。不剥王国——kingdom=null 的存活单位会让原版
+                    // prepareForMetaChecks / recalcActors 遍历到 kingdom.wild、current_tile 时 NRE。
+                    ForceHostile(self, best);
                 }
             }
             catch (Exception e)
@@ -406,16 +406,50 @@ namespace Code.UI
                 if (centerTile == null) return;
                 var units = Code.Core.WorldQuery.SnapshotNearby(centerTile, 24, 60f, false);
                 if (units == null) return;
+                var list = new List<Actor>();
                 foreach (Actor unit in units)
                 {
                     if (unit == null || !unit.isAlive()) continue;
-                    unit.kingdom = null;
+                    EnsureWildKingdom(unit);
+                    list.Add(unit);
+                }
+                // 两两进仇恨列表；调试按钮加配对上限，避免高人口下 O(n²) 失控
+                int cap = Math.Min(list.Count, 64);
+                for (int i = 0; i < cap; i++)
+                {
+                    for (int j = i + 1; j < cap; j++)
+                    {
+                        ForceHostile(list[i], list[j]);
+                    }
                 }
             }
             catch (Exception e)
             {
                 DSDebug.Warning("[DebugPanel] 全场强制战斗异常: " + e.Message);
             }
+        }
+
+        /// <summary>王国为空的遗留单位回退到对应野生王国，避免原版遍历到 kingdom=null 时 NRE。</summary>
+        private static void EnsureWildKingdom(Actor unit)
+        {
+            if (unit == null || unit.kingdom != null) return;
+            try
+            {
+                if (unit.asset == null) return;
+                var wild = World.world.kingdoms_wild.get(unit.asset.kingdom_id_wild);
+                if (wild != null) unit.setKingdom(wild);
+            }
+            catch (Exception e) { DSDebug.Verbose("[DebugPanel] 回退野生王国: " + e.Message); }
+        }
+
+        /// <summary>双向进仇恨列表强制敌对；不剥王国（kingdom=null 会触发原版遍历 NRE）。</summary>
+        private static void ForceHostile(Actor a, Actor b)
+        {
+            if (a == null || b == null || a == b) return;
+            EnsureWildKingdom(a);
+            EnsureWildKingdom(b);
+            try { if (!a.isInAggroList(b)) a.addAggro(b); } catch (Exception) { }
+            try { if (!b.isInAggroList(a)) b.addAggro(a); } catch (Exception) { }
         }
 
     }
