@@ -113,5 +113,17 @@
   },
   "396": {
     "3": "gc_equal_price"
+  },
+  "013": {
+    "3": "gc_inferno_wasteland"
+  },
+  "018": {
+    "3": "gc_sulfur_flame"
+  },
+  "025": {
+    "3": "gc_turbid_world"
+  },
+  "023": {
+    "3": "gc_soul_frost"
   }
 }
