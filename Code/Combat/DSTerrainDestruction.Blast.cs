@@ -279,7 +279,7 @@ namespace Code.Combat
             }
             if (magma && tile != null && IsTileRenderSafe(tile) && !tile.Type.liquid && UnityEngine.Random.value < 0.45f)
             {
-                try { LavaHelper.addLava(tile); changed = true; } catch { }
+                try { LavaHelper.addLava(tile); RegisterOurLava(tile); changed = true; } catch { }
             }
             if (force >= 4 && tile != null && CanDecrease(tile))
             {

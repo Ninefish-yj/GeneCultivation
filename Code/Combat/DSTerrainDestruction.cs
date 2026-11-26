@@ -527,7 +527,7 @@ namespace Code.Combat
                     int tier = Code.Data.CultivationData.GetRealmTier(caster);
                     if (tier >= 5 && UnityEngine.Random.value < 0.3f)
                     {
-                        try { LavaHelper.addLava(tile, "lava3"); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                        try { LavaHelper.addLava(tile, "lava3"); RegisterOurLava(tile); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                     }
                 }
 
