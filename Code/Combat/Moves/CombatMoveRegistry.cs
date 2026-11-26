@@ -34,14 +34,14 @@ namespace Code.Combat.Moves
             { AbilitySeries.Beast,      new[] { "mv_beast_frenzy",  "mv_body_slam",      "mv_beast_avatar"  } },
             { AbilitySeries.Body,       new[] { "mv_headbutt",      "mv_blood_sacrifice","mv_blood_ocean"   } },
             { AbilitySeries.Perception, new[] { "mv_seal_point",    "mv_mind_storm",     "mv_spirit_sense"  } },
-            { AbilitySeries.Mind,       new[] { "mv_seal_point",    "mv_mind_storm",     "mv_mind_abyss"    } },
+            { AbilitySeries.Mind,       new[] { "mv_mind_prick",    "mv_mind_storm",     "mv_mind_abyss"    } },
             { AbilitySeries.Space,      new[] { "mv_wind_uppercut", "mv_gravity_warp",   "mv_space_tear"    } },
-            { AbilitySeries.Time,       new[] { "mv_wind_reap",     "mv_gravity_warp",   "mv_time_freeze"   } },
+            { AbilitySeries.Time,       new[] { "mv_time_flick",    "mv_gravity_warp",   "mv_time_freeze"   } },
             { AbilitySeries.Life,       new[] { "mv_regen_field",   "mv_thorn_bind",     "mv_life_bloom"    } },
             { AbilitySeries.Death,      new[] { "mv_poison_palm",   "mv_soul_harvest",   "mv_death_ferry"   } },
-            { AbilitySeries.Fate,       new[] { "mv_seal_point",    "mv_light_reflect",  "mv_fate_verdict"  } },
+            { AbilitySeries.Fate,       new[] { "mv_fate_pluck",    "mv_light_reflect",  "mv_fate_verdict"  } },
             { AbilitySeries.Machine,    new[] { "mv_jab",           "mv_metal_storm",    "mv_machine_flood" } },
-            { AbilitySeries.Concept,    new[] { "mv_seal_point",    "mv_steel_guard",    "mv_concept_null"  } },
+            { AbilitySeries.Concept,    new[] { "mv_concept_touch",  "mv_steel_guard",    "mv_concept_null"  } },
         };
 
         /// <summary>全部招式（只读）。</summary>
@@ -411,6 +411,24 @@ namespace Code.Combat.Moves
                 "抹去\"存在\"这一概念，因果与护体一并失效（概念系终极）。",
                 "Curse", "Reflect", "Execute", "Cleanse")
                 .WithChoreo(PoseVariation.Aerial, FxRhythm.Single, HitFeel.Launcher));
+
+            // ---- 跨系共用拆分：Mind/Fate/Concept/Time 各配本系轻击，不再借用封穴指/风镰回旋 ----
+            Register(new CombatMove("mv_mind_prick", "念锋刺", MoveWeight.Light, MoveKind.Slash,
+                MoveTerrain.None, 2, 3f,
+                "念力凝作细锋点刺心神，令对手思绪一滞（精神系轻击）。", "Telekinesis", "Illusion")
+                .WithChoreo(PoseVariation.Stealth, FxRhythm.Double, HitFeel.Soft));
+            Register(new CombatMove("mv_fate_pluck", "命线拨", MoveWeight.Light, MoveKind.Slash,
+                MoveTerrain.None, 2, 3f,
+                "指尖轻拨命轨，牵起一线反噬扰向敌手（命运系轻击）。", "Curse", "Reflect")
+                .WithChoreo(PoseVariation.Stealth, FxRhythm.Single, HitFeel.Soft));
+            Register(new CombatMove("mv_concept_touch", "概念点触", MoveWeight.Light, MoveKind.Strike,
+                MoveTerrain.None, 2, 3f,
+                "以概念之力轻点敌手，短暂剥落其护身之势（概念系轻击）。", "Curse", "Reflect", "Cleanse")
+                .WithChoreo(PoseVariation.Standard, FxRhythm.Single, HitFeel.Medium));
+            Register(new CombatMove("mv_time_flick", "时光拂刃", MoveWeight.Light, MoveKind.Slash,
+                MoveTerrain.None, 2, 3f,
+                "刃势裹着时缓拂出，斩落之际周遭慢上半拍（时间系轻击）。", "TimeSlow", "Gravity")
+                .WithChoreo(PoseVariation.Flow, FxRhythm.Double, HitFeel.Soft));
 
             // ---- 标签 → 招式映射（标签优先，多个标签取权重最大的招）----
             _tagToMove["Plasma"] = "mv_fire_blast";
