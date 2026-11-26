@@ -3198,5 +3198,18 @@
   "DivineFlawYears": "신격 흠년 수",
   "DivineFlawYears_desc": "배교 후 신의 흠이 지속되는 연수. 그동안 전교 경건도 연간 성장 -1 (0 = 미적용)",
   "DivineFlawYears Description": "배교 후 신의 흠이 지속되는 연수. 그동안 전교 경건도 연간 성장 -1 (0 = 미적용)",
-  "unit_apostate": "배교자 {0}"
+  "unit_apostate": "배교자 {0}",
+  "unit_awaken_preview": "각성 가능",
+  "status_title_ds_cost_flesh": "육체의 빚",
+  "status_description_ds_cost_flesh": "육체로 치른 빚——갚기 전까지 공격이 점점 힘을 잃는다.",
+  "status_title_ds_cost_flesh_deep": "반격·육체",
+  "status_description_ds_cost_flesh_deep": "육체가 빚을 독촉한다——힘이 크게 쇠퇴하고 몸도 둔해진다.",
+  "status_title_ds_cost_mind": "정신의 빚",
+  "status_description_ds_cost_mind": "기억과 감정으로 치른 대가——매 타격마다 망설임이 따른다.",
+  "status_title_ds_cost_mind_deep": "반격·정신",
+  "status_description_ds_cost_mind_deep": "자아가 빚에 녹아내린다——힘이 거의 응답하지 않는다.",
+  "status_title_ds_cost_sense": "감각의 빚",
+  "status_description_ds_cost_sense": "감각과 환경으로 치른 대가——세상이 본래보다 느리게 느껴진다.",
+  "status_title_ds_cost_sense_deep": "반격·감각",
+  "status_description_ds_cost_sense_deep": "감각이 결산을 시작한다——모든 것이 멀고 둔하게 느껴진다."
 }

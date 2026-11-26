@@ -3198,5 +3198,18 @@
   "DivineFlawYears": "Jahre göttlicher Makel",
   "DivineFlawYears_desc": "Jahre, die der Makel des Gottes nach einem Abfall anhält; jährliches Frömmigkeitswachstum -1 (0 = aus)",
   "DivineFlawYears Description": "Jahre, die der Makel des Gottes nach einem Abfall anhält; jährliches Frömmigkeitswachstum -1 (0 = aus)",
-  "unit_apostate": "Abfällige {0}"
+  "unit_apostate": "Abfällige {0}",
+  "unit_awaken_preview": "Erweckbar",
+  "status_title_ds_cost_flesh": "Fleischschuld",
+  "status_description_ds_cost_flesh": "Mit Fleisch bezahlte Schuld — solange das Konto rot läuft, werden die Angriffe schwächer.",
+  "status_title_ds_cost_flesh_deep": "Rückstoß: Fleisch",
+  "status_description_ds_cost_flesh_deep": "Das Fleisch fordert Rückzahlung — die Kraft schwindet, der Körper wird langsamer.",
+  "status_title_ds_cost_mind": "Geistschuld",
+  "status_description_ds_cost_mind": "Mit Erinnerung und Gefühl bezahlt — jeder Schlag trägt Zögern mit sich.",
+  "status_title_ds_cost_mind_deep": "Rückstoß: Geist",
+  "status_description_ds_cost_mind_deep": "Das Selbst löst sich in der Schuld auf — die Kraft antwortet kaum noch.",
+  "status_title_ds_cost_sense": "Sinnesschuld",
+  "status_description_ds_cost_sense": "Mit Sinnen und Umgebung bezahlt — die Welt wirkt langsamer als sie sollte.",
+  "status_title_ds_cost_sense_deep": "Rückstoß: Sinne",
+  "status_description_ds_cost_sense_deep": "Die Sinne begleichen ihre Rechnung — alles wirkt fern und stumpf."
 }

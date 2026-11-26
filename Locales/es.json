@@ -3198,5 +3198,18 @@
   "DivineFlawYears": "Años de imperfección divina",
   "DivineFlawYears_desc": "Años que dura la imperfección del dios tras una apostasía; durante ellos el crecimiento anual de piedad es -1 (0 = desactivado)",
   "DivineFlawYears Description": "Años que dura la imperfección del dios tras una apostasía; durante ellos el crecimiento anual de piedad es -1 (0 = desactivado)",
-  "unit_apostate": "Apóstatas {0}"
+  "unit_apostate": "Apóstatas {0}",
+  "unit_awaken_preview": "Despierto",
+  "status_title_ds_cost_flesh": "Deuda de Carne",
+  "status_description_ds_cost_flesh": "Deuda pagada con carne — mientras la cuenta siga en rojo, los ataques debilitan.",
+  "status_title_ds_cost_flesh_deep": "Contragolpe: Carne",
+  "status_description_ds_cost_flesh_deep": "La carne exige el pago — la fuerza decae y el cuerpo se vuelve lento.",
+  "status_title_ds_cost_mind": "Deuda Mental",
+  "status_description_ds_cost_mind": "Pagada con memoria y sentimiento — cada golpe lleva consigo la duda.",
+  "status_title_ds_cost_mind_deep": "Contragolpe: Mente",
+  "status_description_ds_cost_mind_deep": "El yo se disuelve por la deuda — el poder apenas responde.",
+  "status_title_ds_cost_sense": "Deuda Sensorial",
+  "status_description_ds_cost_sense": "Pagada con sentidos y entorno — el mundo se siente más lento de lo debido.",
+  "status_title_ds_cost_sense_deep": "Contragolpe: Sentidos",
+  "status_description_ds_cost_sense_deep": "Los sentidos liquidan su cuenta — todo se siente lejano y apagado."
 }

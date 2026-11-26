@@ -3198,5 +3198,18 @@
   "DivineFlawYears": "Годы божьего изъяна",
   "DivineFlawYears_desc": "Сколько лет длится изъян бога после отступничества; в это время годовой рост набожности -1 (0 = отключено)",
   "DivineFlawYears Description": "Сколько лет длится изъян бога после отступничества; в это время годовой рост набожности -1 (0 = отключено)",
-  "unit_apostate": "Отступники {0}"
+  "unit_apostate": "Отступники {0}",
+  "unit_awaken_preview": "Пробуждение",
+  "status_title_ds_cost_flesh": "Долг плоти",
+  "status_description_ds_cost_flesh": "Долг, уплаченный плотью — пока счёт не погашен, удары слабеют.",
+  "status_title_ds_cost_flesh_deep": "Отпор: Плоть",
+  "status_description_ds_cost_flesh_deep": "Плоть требует расплаты — силы убывают, тело тяжелеет.",
+  "status_title_ds_cost_mind": "Долг разума",
+  "status_description_ds_cost_mind": "Уплаченный памятью и чувствами — каждый удар несёт колебание.",
+  "status_title_ds_cost_mind_deep": "Отпор: Разум",
+  "status_description_ds_cost_mind_deep": "Само растворяется в долге — сила почти не отвечает.",
+  "status_title_ds_cost_sense": "Долг чувств",
+  "status_description_ds_cost_sense": "Уплаченный чувствами и окружением — мир кажется медленнее, чем должен.",
+  "status_title_ds_cost_sense_deep": "Отпор: Чувства",
+  "status_description_ds_cost_sense_deep": "Чувства сводят счёты — всё кажется далёким и тусклым."
 }

@@ -3198,5 +3198,18 @@
   "DivineFlawYears": "Années de défaut divin",
   "DivineFlawYears_desc": "Années durant lesquelles le défaut du dieu persiste après une apostasie ; la croissance annuelle de piété est de -1 (0 = désactivé)",
   "DivineFlawYears Description": "Années durant lesquelles le défaut du dieu persiste après une apostasie ; la croissance annuelle de piété est de -1 (0 = désactivé)",
-  "unit_apostate": "Apostats {0}"
+  "unit_apostate": "Apostats {0}",
+  "unit_awaken_preview": "Éveillable",
+  "status_title_ds_cost_flesh": "Dette de Chair",
+  "status_description_ds_cost_flesh": "Dette payée en chair — tant que le compte est à découvert, les attaques faiblissent.",
+  "status_title_ds_cost_flesh_deep": "Contre-coup : Chair",
+  "status_description_ds_cost_flesh_deep": "La chair réclame son dû — la force décline et le corps ralentit.",
+  "status_title_ds_cost_mind": "Dette Mentale",
+  "status_description_ds_cost_mind": "Payée par la mémoire et le sentiment — chaque coup porte l'hésitation.",
+  "status_title_ds_cost_mind_deep": "Contre-coup : Esprit",
+  "status_description_ds_cost_mind_deep": "Le soi se dissout sous la dette — le pouvoir répond à peine.",
+  "status_title_ds_cost_sense": "Dette Sensorielle",
+  "status_description_ds_cost_sense": "Payée par les sens et l'environnement — le monde paraît plus lent qu'il ne devrait.",
+  "status_title_ds_cost_sense_deep": "Contre-coup : Sens",
+  "status_description_ds_cost_sense_deep": "Les sens soldent leur compte — tout paraît lointain et émoussé."
 }

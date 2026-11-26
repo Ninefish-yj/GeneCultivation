@@ -3198,5 +3198,18 @@
   "DivineFlawYears": "神格の瑕年数",
   "DivineFlawYears_desc": "背教後、神の瑕が続く年数。その間、全教の敬虔度年間成長は-1（0＝無効）",
   "DivineFlawYears Description": "背教後、神の瑕が続く年数。その間、全教の敬虔度年間成長は-1（0＝無効）",
-  "unit_apostate": "背教者 {0}"
+  "unit_apostate": "背教者 {0}",
+  "unit_awaken_preview": "覚醒可能",
+  "status_title_ds_cost_flesh": "血肉の借金",
+  "status_description_ds_cost_flesh": "血肉で支払った負債——返済が済むまで、攻撃が次第に鈍る。",
+  "status_title_ds_cost_flesh_deep": "反撃・血肉",
+  "status_description_ds_cost_flesh_deep": "血肉が返済を迫る——力は大きく衰え、体も鈍重になる。",
+  "status_title_ds_cost_mind": "心霊の借金",
+  "status_description_ds_cost_mind": "記憶と感情で支払った代償——一撃ごとにためらいが伴う。",
+  "status_title_ds_cost_mind_deep": "反撃・心霊",
+  "status_description_ds_cost_mind_deep": "自我が債務に溶かされていく——力がほとんど応えなくなる。",
+  "status_title_ds_cost_sense": "感覚の借金",
+  "status_description_ds_cost_sense": "感覚と環境で支払った代償——世界が本来より遅く感じられる。",
+  "status_title_ds_cost_sense_deep": "反撃・感覚",
+  "status_description_ds_cost_sense_deep": "感覚が決済を始める——すべてが遠く鈍く感じられる。"
 }
