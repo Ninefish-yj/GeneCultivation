@@ -39,6 +39,24 @@ namespace Code.Combat.Fx
 
         private static readonly Color Fallback = new Color(0.80f, 0.85f, 1.00f);
 
+        // 冷色系白名单：主色在取色出口统一加法提饱和，避免偏浅发灰；metal/machine 保留中性灰不提。
+        private static readonly HashSet<string> _boostSaturation = new HashSet<string>
+        {
+            "ice", "thunder", "wood", "wind", "light", "spirit"
+        };
+        private const float BOOST_SAT = 0.18f;   // 饱和度加法增量（0.18 = +18%），向高饱和拉近
+
+        /// <summary>冷色主色提饱和：仅白名单元素在 HSV 空间叠加饱和度；灰系与其余元素原样返回。副色（高光近白）不走这里。</summary>
+        private static Color BoostSaturation(string pElement, Color pColor)
+        {
+            if (string.IsNullOrEmpty(pElement) || !_boostSaturation.Contains(pElement)) return pColor;
+            Color.RGBToHSV(pColor, out float h, out float s, out float v);
+            s = Mathf.Clamp01(s + BOOST_SAT);
+            Color c = Color.HSVToRGB(h, s, v);
+            c.a = pColor.a;
+            return c;
+        }
+
         // ---- v0.39.37：按单位缓存主导原素 ----
         // 为什么要缓存：ActorDataAccessor.GetData 是 FieldInfo.GetValue（反射），
         // 每次 PrimaryElement 都要走一次反射 + 字典 + 标签映射；而命中/地形/场域/取色都会调它。
@@ -81,7 +99,7 @@ namespace Code.Combat.Fx
             Palette pal;
             if (!string.IsNullOrEmpty(e.Element) && _palette.TryGetValue(e.Element, out pal))
             {
-                e.Color = pal.Main;
+                e.Color = BoostSaturation(e.Element, pal.Main);
                 e.HasColor = true;
             }
 
@@ -201,7 +219,7 @@ namespace Code.Combat.Fx
             {
                 Palette pal;
                 var entry = GetCacheEntry(pActor);
-                if (!string.IsNullOrEmpty(entry.Element) && _palette.TryGetValue(entry.Element, out pal)) return pal.Main;
+                if (!string.IsNullOrEmpty(entry.Element) && _palette.TryGetValue(entry.Element, out pal)) return BoostSaturation(entry.Element, pal.Main);
             }
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
@@ -216,7 +234,7 @@ namespace Code.Combat.Fx
                         string id = raw.ToLowerInvariant();
                         foreach (var kv in _palette)
                         {
-                            if (id.IndexOf(kv.Key, System.StringComparison.Ordinal) >= 0) return kv.Value.Main;
+                            if (id.IndexOf(kv.Key, System.StringComparison.Ordinal) >= 0) return BoostSaturation(id, kv.Value.Main);
                         }
                     }
                 }
