@@ -35,8 +35,32 @@ namespace Code.UI
             if (_cache.TryGetValue(pGeneId, out cached)) return cached;
 
             Sprite sp = Load(pGeneId);
+            if (sp == null) sp = FallbackWithinFamily(pGeneId);
             _cache[pGeneId] = sp;
             return sp;
+        }
+
+        /// <summary>
+        /// 同系兜底：本阶图标缺失时，回退同系更低一阶已有的图标（gene_ess_&lt;fam&gt;_&lt;lvl&gt;）。
+        /// 非 essence 格式或已是 1 级则返回 null，交调用方走单字符号兜底。
+        /// </summary>
+        private static Sprite FallbackWithinFamily(string pGeneId)
+        {
+            var parts = pGeneId.Split('_');
+            if (parts.Length < 4) return null;
+            if (!int.TryParse(parts[parts.Length - 1], out int lvl) || lvl <= 1) return null;
+            string fam = string.Join("_", parts, 2, parts.Length - 3);
+            for (int k = lvl - 1; k >= 1; k--)
+            {
+                string fbId = parts[0] + "_" + parts[1] + "_" + fam + "_" + k;
+                Sprite sp = Load(fbId);
+                if (sp != null)
+                {
+                    _cache[fbId] = sp;
+                    return sp;
+                }
+            }
+            return null;
         }
 
         /// <summary>诊断串（图鉴/日志用）：图标根目录是否找到</summary>
