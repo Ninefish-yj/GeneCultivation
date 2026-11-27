@@ -106,7 +106,7 @@ namespace Code.Combat.Moves
                         try { CombatFxDirector.Smear(by, pos, targetPos, fxColor); } catch (Exception) { }
                         CombatFxDirector.SpeedLines(targetPos - dir * 0.4f, dir, tier >= 6 ? 8 : 4, 0.35f, fxColor);
                         CombatFxDirector.DashStrike(by, targetPos);
-                        RhythmExtra(move, () => CombatFxDirector.DashStrike(by, targetPos), pos, targetPos, by, tier);
+                        RhythmExtra(move, () => CombatFxDirector.DashStrike(by, targetPos), pos, targetPos, by, tier, wScale);
                     }
                     break;
                 case MoveKind.Slash:
@@ -127,14 +127,16 @@ namespace Code.Combat.Moves
                         // v0.27.26 演出链·斩击：斩向速度线（挥砍的方向冲击感）
                         CombatFxDirector.SpeedLines((pos + targetPos) * 0.5f, dir, tier >= 6 ? 8 : 4, 0.3f, fxColor);
                         CombatFxDirector.SlashArc(by, targetPos, wScale);
-                        RhythmExtra(move, () => CombatFxDirector.SlashArc(by, targetPos, wScale), pos, targetPos, by, tier);
+                        // 刀光轨迹拖尾：挥击期记录单位锚点轨迹，收尾后线段残影自然淡出
+                        TrailSystem.Start(by, null, fxColor, wScale * 0.1f, 0.26f, 0.3f);
+                        RhythmExtra(move, () => CombatFxDirector.SlashArc(by, targetPos, wScale), pos, targetPos, by, tier, wScale);
                         // v0.59.21：重斩/终极斩跟两道半透明躯干拖影（挥击幅度 0.45~0.6 格，肉眼能看出位移了）
                         if (move.Weight != MoveWeight.Light)
                             GhostTrail(by, move.Weight == MoveWeight.Ultimate ? 3 : 2, 0.26f, 0.34f, fxColor);
                         // v0.59.21 幻影连斩：终极斩在命中点前后各补一刀"分身"（残影 + 弧光错峰出现），
                         //   把单次挥砍拉成"影随身动、连斩三刀"的分镜。
                         if (move.Weight == MoveWeight.Ultimate && visible)
-                            PhantomSlashes(by, targetPos, dir, fxColor, tier);
+                            PhantomSlashes(by, targetPos, dir, fxColor, tier, wScale);
                     }
                     break;
                 case MoveKind.Strike:
@@ -160,7 +162,7 @@ namespace Code.Combat.Moves
                         if (move.Id == "mv_fate_verdict") CombatFx.FateVerdict(targetPos, fxColor, tier);   // 命运裁决外部帧演出
                         if (move.Id == "mv_concept_null") CombatFx.ConceptNull(targetPos, fxColor, tier);   // 概念湮灭外部帧演出
                         if (move.Id == "mv_blade_downfall") CombatFx.BladeDownfall(targetPos, fxColor, tier);   // 空中肘击外部帧演出
-                        RhythmExtra(move, slamFx, pos, targetPos, by, tier);
+                        RhythmExtra(move, slamFx, pos, targetPos, by, tier, wScale);
                     }
                     break;
                 case MoveKind.Chain:
@@ -177,7 +179,7 @@ namespace Code.Combat.Moves
                                 CombatFxDirector.ChainArc(by);
                         };
                         chainFx();
-                        RhythmExtra(move, chainFx, pos, targetPos, by, tier);
+                        RhythmExtra(move, chainFx, pos, targetPos, by, tier, wScale);
                         // v0.59.22 连锁重招：侧向分身跟着链上补刀（电链/血链"多向拉扯"的观感）
                         if (move.Weight != MoveWeight.Light)
                             CombatClone.Surround(by, targetPos, dir, fxColor, tier,
@@ -195,7 +197,7 @@ namespace Code.Combat.Moves
                         // v0.27.26 演出链·领域：上升速度线（领域展开的张力）+ 领域环
                         CombatFxDirector.SpeedLines(targetPos, Vector2.up, tier >= 6 ? 6 : 3, 0.4f, fxColor);
                         CombatFxDirector.DomainCircle(targetPos, r, fxColor, tier);
-                        RhythmExtra(move, () => CombatFxDirector.DomainCircle(targetPos, r, fxColor, tier), pos, targetPos, by, tier);
+                        RhythmExtra(move, () => CombatFxDirector.DomainCircle(targetPos, r, fxColor, tier), pos, targetPos, by, tier, wScale);
                     }
                     break;
                 case MoveKind.Blast:
@@ -213,6 +215,8 @@ namespace Code.Combat.Moves
                         System.Action blastFx = () =>
                         {
                             if (fireTemplate && Code.Combat.Fx.AttackTemplateManager.TryFireBlast(by, pos, targetPos, tier)) return;
+                            // 非火系：补一枚通用元素弹丸匀速飞向目标（纯表现弹道，不改伤害）。
+                            Code.Combat.Fx.AttackTemplateManager.TryElementProjectile(by, pos, targetPos, tier);
                             CombatFxDirector.Shockwave(targetPos, (3f + tier * 0.8f) * wScale);
                             CombatFxDirector.SpellBurst(by, targetPos, tier, wScale);
                         };
@@ -222,7 +226,7 @@ namespace Code.Combat.Moves
                         System.Action blastRhythmFx = fireTemplate
                             ? blastFx
                             : () => CombatFxDirector.SpellBurst(by, targetPos, tier, wScale);
-                        RhythmExtra(move, blastRhythmFx, pos, targetPos, by, tier);
+                        RhythmExtra(move, blastRhythmFx, pos, targetPos, by, tier, wScale);
                     }
                     break;
                 case MoveKind.Beam:
@@ -240,7 +244,7 @@ namespace Code.Combat.Moves
                     if (move.Id == "mv_space_tear") CombatFx.SpaceTear(targetPos, fxColor, tier);   // v0.33.1：空间撕裂专属演出
                     if (move.Id == "mv_holy_judgment") CombatFx.HolyJudgment(targetPos, fxColor, tier);   // 圣光审判外部帧演出
                     if (move.Id == "mv_element_doom") CombatFx.ElementDoom(targetPos, fxColor, tier);   // 元素终焉外部帧演出
-                    RhythmExtra(move, beamFx, pos, targetPos, by, tier);
+                    RhythmExtra(move, beamFx, pos, targetPos, by, tier, wScale);
                     break;
                 case MoveKind.Summon:
                     float liftS = 0.32f;
@@ -339,7 +343,7 @@ namespace Code.Combat.Moves
         /// v0.59.21 幻影连斩：在命中点前后各留一个"分身"位置，错峰补弧光 + 躯干残影。
         /// 纯表现（不追加伤害），用来把终极斩的单帧爆发拉成三连分镜。
         /// </summary>
-        private static void PhantomSlashes(Actor by, Vector2 targetPos, Vector2 dir, Color tint, int tier)
+        private static void PhantomSlashes(Actor by, Vector2 targetPos, Vector2 dir, Color tint, int tier, float pScale)
         {
             try
             {
@@ -355,8 +359,8 @@ namespace Code.Combat.Moves
                         {
                             if (!CombatFxDirector.CanFull(at)) return;
                             CombatFxDirector.Afterimage(by, at, 0.34f, 0.26f, tint);
-                            CombatFxDirector.SlashArc(by, at);
-                            CombatFxDirector.Shockwave(at, 2.2f + tier * 0.35f);
+                            CombatFxDirector.SlashArc(by, at, pScale);
+                            CombatFxDirector.Shockwave(at, (2.2f + tier * 0.35f) * pScale);
                         }
                         catch (System.Exception e) { Code.Core.DSDebug.Verbose("[MoveDirector] phantom: " + e.Message); }
                     });
@@ -365,7 +369,7 @@ namespace Code.Combat.Moves
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[MoveDirector] PhantomSlashes: " + e.Message); }
         }
 
-        private static void RhythmExtra(CombatMove move, System.Action mainFx, Vector2 pos, Vector2 targetPos, Actor by, int tier)
+        private static void RhythmExtra(CombatMove move, System.Action mainFx, Vector2 pos, Vector2 targetPos, Actor by, int tier, float pScale)
         {
             if (move == null || mainFx == null) return;
             try
@@ -384,31 +388,31 @@ namespace Code.Combat.Moves
                             new MoveCue(gap * 0.85f, MoveTempo.Follow, mainFx));
                         break;
                     case FxRhythm.Pulse:
-                        // 先小后大扩散：主击后补一圈更大冲击波（蓄→放）
+                        // 先小后大扩散：主击后补一圈更大冲击波（蓄→放）；半径同主链路乘重量档。
                         MoveScript.Append(by, tier, new MoveCue(gap * 1.8f, MoveTempo.Follow, () =>
                         {
                             if (CombatFxDirector.CanFull(targetPos))
-                                CombatFxDirector.Shockwave(targetPos, 4f + tier * 0.9f);
+                                CombatFxDirector.Shockwave(targetPos, (4f + tier * 0.9f) * pScale);
                         }));
                         break;
                     case FxRhythm.Cascade:
                         // 级联：自施法者向目标 1/3、2/3 处各放一次命中爆（链式推进）
                         MoveScript.Append(by, tier,
-                            CascadeCue(pos, targetPos, by, tier, 1f / 3f, gap),
-                            CascadeCue(pos, targetPos, by, tier, 2f / 3f, gap * 0.85f));
+                            CascadeCue(pos, targetPos, by, tier, 1f / 3f, gap, pScale),
+                            CascadeCue(pos, targetPos, by, tier, 2f / 3f, gap * 0.85f, pScale));
                         break;
                 }
             }
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
-        private static MoveCue CascadeCue(Vector2 pos, Vector2 targetPos, Actor by, int tier, float frac, float delay)
+        private static MoveCue CascadeCue(Vector2 pos, Vector2 targetPos, Actor by, int tier, float frac, float delay, float pScale)
         {
             Vector2 mid = Vector2.Lerp(pos, targetPos, frac);
             return new MoveCue(delay, MoveTempo.Follow, () =>
             {
                 if (CombatFxDirector.CanFull(mid))
-                    CombatFxDirector.SpellBurst(by, mid, tier);
+                    CombatFxDirector.SpellBurst(by, mid, tier, pScale);
             });
         }
 

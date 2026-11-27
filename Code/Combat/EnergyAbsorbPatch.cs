@@ -16,6 +16,7 @@
 using System.Reflection;
 using HarmonyLib;
 using Code.Data;
+using Code.Combat.Fx;
 using UnityEngine;
 
 namespace Code.Combat
@@ -83,6 +84,14 @@ namespace Code.Combat
                 float cost = absorb * energyPerPoint;
                 CultivationData.SetEnergy(actor, energy - cost);
                 pValue += (int)absorb; // 少扣（pValue 为负，加上正值=减伤）
+
+                // 抵伤专项表现：向内收拢旋涡环（纯表现，不参与能量/减伤结算；高倍速跳过演出）。
+                if (!Code.Core.AnnualTickManager.IsHighSpeed)
+                {
+                    float sizeA = 1f + Mathf.Min(0.8f, tier * 0.05f);
+                    FxInteractionHooks.Spawn(FxInteractionKind.Absorb, actor.current_position,
+                        null, actor, ElementTraceFx.ColorFor(actor, Color.white), sizeA);
+                }
 
                 Code.Core.DSDebug.Verbose(string.Format("[GeneCultivation] 能量抵伤: {0}({1}阶) 耗能量{2:F0} 抵伤{3:F0}",
                     actor.getName(), tier, cost, absorb));

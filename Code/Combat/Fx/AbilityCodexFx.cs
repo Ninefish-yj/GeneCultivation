@@ -81,23 +81,23 @@ namespace Code.Combat.Fx
                 if (!bookPlayed) switch (pEntry.Pattern)
                 {
                     case AbilityFxPattern.Projectile:
-                        SpawnProjectile(pCaster, pPos, art, frames, flipFps, flipLoop, tint, s0, s1, life, lead, alpha0, alpha1, spin, fx, time);
+                        SpawnProjectile(pCaster, pPos, art, frames, flipFps, flipLoop, tint, s0, s1, life, lead, alpha0, alpha1, spin, fx, time, pTarget);
                         break;
                     case AbilityFxPattern.Field:
-                        SpawnField(pPos, art, frames, flipFps, flipLoop, sub, tint, s0, s1, life, lead, alpha0, alpha1, spin);
+                        SpawnField(pPos, art, frames, flipFps, flipLoop, sub, tint, s0, s1, life, lead, alpha0, alpha1, spin, fx);
                         break;
                     case AbilityFxPattern.Summon:
-                        SpawnField(pPos, art, frames, flipFps, flipLoop, sub, tint, s0, s1, life, lead, alpha0, alpha1, spin);
+                        SpawnField(pPos, art, frames, flipFps, flipLoop, sub, tint, s0, s1, life, lead, alpha0, alpha1, spin, fx);
                         SpawnBurst(pPos, sub ?? art, null, 15f, false, tint, s0 * 0.7f, s1 * 0.7f, life, impactDelay, alpha0, alpha1, spin, count);
                         break;
                     case AbilityFxPattern.Attach:
-                        SpawnAttach(pTarget != null ? pTarget : pCaster, art, tint, s1, lead, life, alpha0, alpha1, spin);
+                        SpawnAttach(pTarget != null ? pTarget : pCaster, art, tint, s1, lead, life, alpha0, alpha1, spin, fx);
                         break;
                     case AbilityFxPattern.Buff:
-                        SpawnBuff(pCaster, art, tint, s0, s1, lead, life, alpha0, alpha1, spin);
+                        SpawnBuff(pCaster, art, tint, s0, s1, lead, life, alpha0, alpha1, spin, fx);
                         break;
                     case AbilityFxPattern.Wave:
-                        SpawnWave(pPos, art, frames, flipFps, flipLoop, tint, s0, s1, impactDelay, life, alpha0, alpha1, spin);
+                        SpawnWave(pPos, art, frames, flipFps, flipLoop, tint, s0, s1, impactDelay, life, alpha0, alpha1, spin, fx);
                         break;
                     case AbilityFxPattern.Beam:
                         SpawnBeam(pCaster, pPos, art, frames, flipFps, flipLoop, tint, s0, s1, life, lead, alpha0, alpha1, spin, fx, time);
@@ -224,6 +224,31 @@ namespace Code.Combat.Fx
             p.Color(clear, mid, end);
         }
 
+        /// <summary>把规格表补全通道（亮度/强度/波动/形态/混合/锚点）写到粒子；缺列字段为默认值。</summary>
+        private static void ApplySpecChannels(CombatFxParticle p, CodexStageFx fx)
+        {
+            if (p == null || fx == null) return;
+            p.Brightness = fx.Brightness;
+            p.Intensity = fx.Intensity;
+            p.PulseFreq = fx.PulseFreq;
+            p.WaveAmp = fx.WaveAmp;
+            p.LengthScale = fx.LengthScale;
+            p.WidthScale = fx.WidthScale;
+            p.Twist = fx.Twist;
+            p.BlendMode = fx.Blend;
+            p.AnchorBone = fx.Anchor;
+            // 曲率：弹道非直线时横向偏移走 curve_bend，否则走形态 curve
+            p.Curve = fx.Ballistic != BallisticKind.Straight ? fx.CurveBend : fx.Curve;
+        }
+
+        /// <summary>按规格构造弹道；Straight 或全默认时返回 null（现状直线匀速）。</summary>
+        private static BallisticSpec BuildBallistic(CodexStageFx fx, Actor pTarget, float pDuration)
+        {
+            if (fx == null || fx.Ballistic == BallisticKind.Straight) return null;
+            return new BallisticSpec(fx.Ballistic, pTarget, fx.HomingTurn, fx.ArcHeight,
+                fx.CurveBend, pDuration);
+        }
+
         /// <summary>v0.57.1：色相偏移，给第二层/点缀层制造冷暖对比（低饱和的图元保持不变）。</summary>
         private static Color ShiftHue(Color pTint, float pDeg)
         {
@@ -301,7 +326,7 @@ namespace Code.Combat.Fx
         private static void SpawnProjectile(Actor pCaster, Vector2 pPos, Sprite pArt, Sprite[] pFrames,
             float pFps, bool pLoop, Color pTint,
             float pS0, float pS1, float pLife, float pDelay, float pA0, float pA1, float pSpin,
-            CodexStageFx pFx, float pTime)
+            CodexStageFx pFx, float pTime, Actor pTarget = null, BallisticSpec pBallistic = null)
         {
             if (pArt == null && (pFrames == null || pFrames.Length == 0)) return;
             Vector2 from = pCaster != null ? FxAnchors.Of(pCaster, pPos) + new Vector2(0f, 0.25f) : pPos;
@@ -318,16 +343,19 @@ namespace Code.Combat.Fx
                 // 长距离/长飞行时速度指数衰减，弹道半程减速飞不到目标点。
                 p.Moving(dir * speed, 0f, 0f, 0f).Sized(pS0, pS1);
                 ApplyEnvelope(p, pTint, pA0, pA1);
+                ApplySpecChannels(p, pFx);
                 p.FaceVel = true;
                 p.Rot = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
                 p.Spin = pSpin;
+                p.SetBallistic(pBallistic ?? BuildBallistic(pFx, pTarget, flight));
             }
             SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0 * 0.9f, pS1, pLife * 0.8f, pDelay + flight, pA0, pA1, pSpin, 1);
         }
 
         private static void SpawnField(Vector2 pPos, Sprite pArt, Sprite[] pFrames, float pFps, bool pLoop,
             Sprite pSub, Color pTint,
-            float pS0, float pS1, float pLife, float pDelay, float pA0, float pA1, float pSpin)
+            float pS0, float pS1, float pLife, float pDelay, float pA0, float pA1, float pSpin,
+            CodexStageFx pFx = null)
         {
             if (pArt != null || (pFrames != null && pFrames.Length > 0))
             {
@@ -337,6 +365,7 @@ namespace Code.Combat.Fx
                     p.Delay = pDelay;
                     p.Sized(pS0, pS1);
                     ApplyEnvelope(p, pTint, pA0, pA1);
+                    ApplySpecChannels(p, pFx);
                     p.Spin = pSpin;
                 }
             }
@@ -354,7 +383,7 @@ namespace Code.Combat.Fx
         }
 
         private static void SpawnAttach(Actor pTarget, Sprite pArt, Color pTint, float pS1,
-            float pDelay, float pLife, float pA0, float pA1, float pSpin)
+            float pDelay, float pLife, float pA0, float pA1, float pSpin, CodexStageFx pFx = null)
         {
             if (pTarget == null || pArt == null) return;
             CombatFxParticle p = CombatFxCore.Spawn(pArt, FxAnchors.Of(pTarget, pTarget.current_position) + new Vector2(0f, 0.3f), Px,
@@ -365,11 +394,12 @@ namespace Code.Combat.Fx
             p.FollowOffset = new Vector2(0f, 0.3f);
             p.Sized(pS1 * 0.35f, pS1 * 0.55f);
             ApplyEnvelope(p, pTint, pA0, pA1);
+            ApplySpecChannels(p, pFx);
             p.Spin = pSpin;
         }
 
         private static void SpawnBuff(Actor pCaster, Sprite pArt, Color pTint, float pS0, float pS1,
-            float pDelay, float pLife, float pA0, float pA1, float pSpin)
+            float pDelay, float pLife, float pA0, float pA1, float pSpin, CodexStageFx pFx = null)
         {
             if (pCaster == null || pArt == null) return;
             Vector2 at = FxAnchors.Of(pCaster, pCaster.current_position) + new Vector2(0f, 0.2f);
@@ -381,13 +411,14 @@ namespace Code.Combat.Fx
                 p.FollowOffset = new Vector2(0f, 0.2f);
                 p.Sized(pS0, pS1);
                 ApplyEnvelope(p, pTint, pA0, pA1);
+                ApplySpecChannels(p, pFx);
                 p.Spin = pSpin;
             }
         }
 
         private static void SpawnWave(Vector2 pPos, Sprite pArt, Sprite[] pFrames, float pFps, bool pLoop,
             Color pTint, float pS0, float pS1,
-            float pDelay, float pLife, float pA0, float pA1, float pSpin)
+            float pDelay, float pLife, float pA0, float pA1, float pSpin, CodexStageFx pFx = null)
         {
             Sprite ring = CombatFxArt.Shocks != null && CombatFxArt.Shocks.Length > 1
                 ? CombatFxArt.Shocks[1] : pArt;
@@ -399,6 +430,7 @@ namespace Code.Combat.Fx
                     p.Delay = pDelay;
                     p.Sized(pS0 * 0.8f, pS1 * 1.1f);
                     ApplyFade(p, pTint, Mathf.Min(1f, pA0 + 0.05f), pA1);
+                    ApplySpecChannels(p, pFx);
                     p.Spin = 0f;
                 }
             }
@@ -445,6 +477,7 @@ namespace Code.Combat.Fx
                     c.Rot = ang;
                     c.Sized(dist * 0.8f, pS1 * 0.5f);
                     ApplyFade(c, pTint, Mathf.Min(1f, pA0 + 0.1f), pA1);
+                    ApplySpecChannels(c, pFx);
                 }
             }
             SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0, pS1, pLife, pDelay + beamLife * 0.6f, pA0, pA1, pSpin, 1);
@@ -487,6 +520,7 @@ namespace Code.Combat.Fx
                 p.Rot = segAng;
                 p.Sized(pS0, pS1);
                 ApplyFade(p, pTint, pA0, pA1);
+                ApplySpecChannels(p, pFx);
             }
             SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0, pS1, pLife, pDelay + chainLife * 0.6f, pA0, pA1, pSpin, 1);
         }
@@ -516,6 +550,7 @@ namespace Code.Combat.Fx
                 p.Rot = ang;
                 p.Sized(pS0, pS1);
                 ApplyEnvelope(p, pTint, pA0, pA1);
+                ApplySpecChannels(p, pFx);
                 p.Spin = pSpin;
             }
             SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0 * 0.8f, pS1 * 0.85f, pLife, pDelay, pA0, pA1, pSpin, 1);

@@ -151,6 +151,15 @@ namespace Code.Combat
                                 }
                                 CombatFxDirector.SpellBurst(__instance, __instance.current_position,
                                     CultivationData.GetRealmTier(__instance));
+                                // 反震专项表现：受击方身前向外两段反射弧光（纯表现，不参与反伤结算）。
+                                if (cosmetic)
+                                {
+                                    int tierR = CultivationData.GetRealmTier(__instance);
+                                    float sizeR = 1f + Mathf.Min(0.8f, tierR * 0.05f);
+                                    FxInteractionHooks.Spawn(FxInteractionKind.Reflect,
+                                        __instance.current_position, from, __instance,
+                                        ElementTraceFx.ColorFor(__instance, Color.white), sizeR);
+                                }
                             }
                         }
                     }

@@ -95,6 +95,56 @@ namespace Code.Combat.Fx
             return true;
         }
 
+        /// <summary>
+        /// 通用元素弹道：非火/雷专属模板时，补一枚元素弹丸匀速飞向目标 + 拖尾火星。
+        /// 纯表现，不改伤害；抵达命中爆发由编排层现有演出承担。返回 true 表示已补飞行体。
+        /// </summary>
+        public static bool TryElementProjectile(Actor by, Vector2 from, Vector2 to, int tier)
+        {
+            if (by == null || !Allowed(to)) return false;
+            try
+            {
+                string el = ElementTraceFx.ElementId(by);
+                Sprite body = ElementFxArt.Burst(el);
+                if (body == null) return false;
+
+                Vector2 delta = to - from;
+                float dist = Mathf.Max(0.5f, delta.magnitude);
+                Vector2 dir = delta / dist;
+                float travel = Mathf.Clamp(dist / 14f, 0.08f, 0.28f);
+                float scale = 0.75f + Mathf.Clamp(tier, 1, 13) * 0.06f;
+                Color c = ElementTraceFx.ColorFor(by, new Color(0.85f, 0.90f, 1f));
+                Color edge = new Color(c.r, c.g, c.b, 1f);
+                Color tail = new Color(c.r, c.g, c.b, 0f);
+
+                var ball = CombatFxCore.Spawn(body, from, WorldPx(body), travel + 0.04f, FxLayer.Top, 92);
+                if (ball != null)
+                {
+                    ball.Moving(dir * (dist / travel));
+                    ball.FaceVel = true;
+                    ball.Sized(0.22f * scale, 0.34f * scale);
+                    ball.Color(c, edge, tail);
+                }
+
+                Sprite[] sparks = ElementFxArt.Sparks(el);
+                int embers = Mathf.Clamp(3 + tier / 3, 3, 7);
+                for (int i = 0; i < embers; i++)
+                {
+                    Vector2 jitter = new Vector2(UnityEngine.Random.Range(-0.08f, 0.08f), UnityEngine.Random.Range(-0.08f, 0.08f));
+                    var spark = CombatFxCore.Spawn(sparks, from + jitter, WorldPx(sparks),
+                        UnityEngine.Random.Range(travel * 0.5f, travel), FxLayer.Over, 60);
+                    if (spark == null) continue;
+                    spark.Moving(dir * (dist / travel) * UnityEngine.Random.Range(0.55f, 0.85f)
+                                 + new Vector2(-dir.y, dir.x) * UnityEngine.Random.Range(-0.6f, 0.6f));
+                    spark.Sized(0.10f * scale, 0.02f);
+                    spark.Color(c, edge);
+                }
+                return true;
+            }
+            catch (Exception e) { Code.Core.DSDebug.Verbose("[AttackTemplate] ElementProjectile: " + e.Message); }
+            return false;
+        }
+
         private static void FireExplosion(Vector2 at, float scale)
         {
             if (!Allowed(at)) return;
