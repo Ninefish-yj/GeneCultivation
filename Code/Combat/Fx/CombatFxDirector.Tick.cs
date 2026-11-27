@@ -107,6 +107,8 @@ namespace Code.Combat.Fx
 
             // 新特效系统骨架：持续粒子场 / 大招时间轴 / 环境氛围
             try { ParticleFieldDirector.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] ParticleFieldDirector: " + e.Message); }
+            try { ForceFieldDirector.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] ForceFieldDirector: " + e.Message); }
+            try { TrailSystem.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] TrailSystem: " + e.Message); }
             try { UltimateDirector.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] UltimateDirector: " + e.Message); }
             // v0.59.20：招式节拍表（起手→主击→余波按时间推进，境界决定节奏快慢）
             try { Code.Combat.Moves.MoveScript.Tick(Time.unscaledDeltaTime); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] MoveScript: " + e.Message); }
@@ -168,6 +170,8 @@ namespace Code.Combat.Fx
             DomainAuraFx.Clear();     // v0.39.38 换档/世界销毁：清空场域跟踪名单
             DomainFieldFx.Clear();    // 六阶领域视觉跟踪名单一并清空
             ParticleFieldDirector.Clear();   // 持续粒子场注册表
+            ForceFieldDirector.Clear();      // Fx 物理场注册表
+            TrailSystem.Clear();             // 刀光拖尾注册表
             UltimateDirector.Clear();         // 大招时间轴注册表
             AmbientDirector.Clear();          // 环境氛围状态
             Code.Realm.DSDomainSystem.ClearActive();   // v0.39.42：清空领域活跃名单
