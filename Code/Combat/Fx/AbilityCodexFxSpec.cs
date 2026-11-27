@@ -35,6 +35,14 @@ namespace Code.Combat.Fx
         // 命中停顿（秒，0 = 无）
         internal readonly float HitStop;
 
+        // ---- 补全参数通道（方案第 10 节；缺列走默认值 = 现状行为） ----
+        internal readonly float Brightness, Intensity, PulseFreq, WaveAmp;
+        internal readonly float LengthScale, WidthScale, Curve, Twist;
+        internal readonly BallisticKind Ballistic;
+        internal readonly float HomingTurn, ArcHeight, CurveBend;
+        internal readonly FxBlend Blend;
+        internal readonly FxAnchor Anchor;
+
         internal CodexStageFx(string pEntryId, int pStage, string pArt, string pSubArt,
             float pScale, float pTimeMult, uint pRgb, bool pCapped, float[] p, string pExtras,
             int pShake, int pTerrain, int pResidue, int pAmbient, string pFrameBook = null)
@@ -64,6 +72,22 @@ namespace Code.Combat.Fx
             Ring0 = p[12];
             Ring1 = p[13];
             HitStop = p.Length > 14 ? p[14] : 0f;
+
+            // 补全通道：数组缺列（老规格）走默认值，不报错
+            Brightness = p.Length > 15 ? Mathf.Max(0f, p[15]) : 1f;
+            Intensity = p.Length > 16 ? Mathf.Max(0f, p[16]) : 1f;
+            PulseFreq = p.Length > 17 ? Mathf.Max(0f, p[17]) : 0f;
+            WaveAmp = p.Length > 18 ? Mathf.Clamp01(p[18]) : 0f;
+            LengthScale = p.Length > 19 ? Mathf.Max(0.05f, p[19]) : 1f;
+            WidthScale = p.Length > 20 ? Mathf.Max(0.05f, p[20]) : 1f;
+            Curve = p.Length > 21 ? p[21] : 0f;
+            Twist = p.Length > 22 ? p[22] : 0f;
+            Ballistic = p.Length > 23 ? (BallisticKind)Mathf.Clamp(Mathf.RoundToInt(p[23]), 0, 3) : BallisticKind.Straight;
+            HomingTurn = p.Length > 24 ? Mathf.Max(0f, p[24]) : 0f;
+            ArcHeight = p.Length > 25 ? p[25] : 0f;
+            CurveBend = p.Length > 26 ? p[26] : 0f;
+            Blend = p.Length > 27 ? (FxBlend)Mathf.Clamp(Mathf.RoundToInt(p[27]), 0, 2) : FxBlend.Auto;
+            Anchor = p.Length > 28 ? (FxAnchor)Mathf.Clamp(Mathf.RoundToInt(p[28]), 0, 3) : FxAnchor.Center;
 
             Extras = string.IsNullOrEmpty(pExtras) ? new string[0] : pExtras.Split('|');
             Shake = pShake;

@@ -76,9 +76,18 @@ def row(s):
     pa = s['particle']
     rs = pa.get('ring_size') or [0.12, 0.55]
     hs = s['camera'].get('hitstop_s') or 0.0
+    # 补全通道（索引 15~28）：缺省走现状默认值；JSON 后续补键后在此取值
+    ex = pa.get('extra') or {}
     f = [tl['windup'], tl['charge'], tl['release'], tl['impact'], tl['settle'],
          pa['size0'], pa['size1'], pa['alpha0'], pa['alpha1'], pa['life'],
-         pa['spin'], pa['count'], rs[0], rs[1], hs]
+         pa['spin'], pa['count'], rs[0], rs[1], hs,
+         ex.get('brightness', 1.0), ex.get('intensity', 1.0),
+         ex.get('pulse_freq', 0.0), ex.get('wave_amp', 0.0),
+         ex.get('length_scale', 1.0), ex.get('width_scale', 1.0),
+         ex.get('curve', 0.0), ex.get('twist', 0.0),
+         ex.get('ballistic', 0), ex.get('homing_turn', 0.0),
+         ex.get('arc_height', 0.0), ex.get('curve_bend', 0.0),
+         ex.get('blend', 0), ex.get('anchor', 0)]
     flt = ', '.join('%.2ff' % v for v in f)
     return ('            new CodexStageFx("sprite_%s", %d, "%s", "%s", %.2ff, %.2ff, 0x%06Xu, %s,\n'
             '                new float[] { %s },\n'
