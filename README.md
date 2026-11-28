@@ -30,6 +30,17 @@
 > 只保留 v0.41.0 起的记录。更早的 **426 个版本（v0.11.x ~ v0.39.6）** 已归档到
 > [docs/CHANGELOG-archive.md](./docs/CHANGELOG-archive.md)（从 git 历史原样摘出，未改写措辞）。
 
+### v1.0.4（2026-11-28）— 高境界突破镜头推近
+
+**新增**
+- 10 阶以上突破时镜头单程推向突破者：10-12 阶视野收到 62%（0.55s 到位、停留 1.5s），13 阶收到 46%（0.8s、停留 2.6s），**到位后不回拉**，机位留在推近处交还玩家
+- 推近期间屏蔽滚轮缩放与拖拽平移，避免与镜头动画互相拉扯；屏外单位直接跳过，不推空镜
+- 开关 `EnableBreakthroughCamera`（设置页「突破镜头推近」，默认开）
+
+**工程**
+- 新 `Code/Combat/Fx/Effects/BreakthroughCameraFx.cs`：优先写 MoveCamera 的目标机位/缩放字段，找不到时退回直写相机；zoom 语义（越大越近/越远）跨版本不一致，开始 0.15s 采样一次 orthographicSize 自校正
+- 输入层经 `Code.Core.FxBridge.CameraFree` 判断镜头占用，不反向引用 `Code.Combat.Fx`
+
 ### v1.0.3（2026-11-28）— 表现层倒置与超长文件拆分
 
 **工程**

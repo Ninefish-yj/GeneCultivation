@@ -127,7 +127,9 @@ namespace Code.Realm.AbilityCodex
             int stage = 1;
             try { stage = AbilityCodexStages.StageOf(pCaster); }
             catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] stage " + e.Id + " " + ex.Message); }
-            AbilitySystem system = AbilitySystemRegistry.Resolve(e.Id);
+            AbilitySystem system = GeneCultivationConfig.EnableAbilitySystems
+                ? AbilitySystemRegistry.Resolve(e.Id)
+                : null;
             AbilityRuntimeState state = AbilityRuntimeState.Of(pCaster, e.Id);
             var ctx = new AbilityCastContext(pCaster, target, center, e, system, state, stage);
 
@@ -163,9 +165,8 @@ namespace Code.Realm.AbilityCodex
 
             try
             {
-                // 唯一结算入口：子系统基类默认 OnCast 承担通用 EffectKind 结算，
-                // 独特条目由 Registry 内的覆写工厂提供新机制；不再保留独立旧旁路。
                 if (system != null) system.OnCast(ctx);
+                else AbilityKit.ExecuteDefault(ctx);
             }
             catch (System.Exception ex)
             {

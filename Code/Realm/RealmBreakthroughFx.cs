@@ -86,6 +86,9 @@ namespace Code.Realm
                 if (slowMo)
                 {
                     Code.Combat.Fx.CombatFxCinema.SlowMo(0.35f, 0.28f);
+                    // v1.0.4：镜头单程推近到突破者身上，到位即停、结束不回拉（配置可关）。
+                    // 屏外单位由 Play 内部自行跳过，避免把镜头推到一个空画面。
+                    Code.Combat.Fx.BreakthroughCameraFx.Play(actor, tier);
                 }
 
                 // 13阶超神降世：二次冲击波错开（天地级威压）

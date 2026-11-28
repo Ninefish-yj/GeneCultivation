@@ -327,6 +327,12 @@
       "Callback": "GeneCultivationConfig:EnableScreenShakeCallBack"
     },
     {
+      "Id": "EnableBreakthroughCamera",
+      "Type": "SWITCH",
+      "BoolVal": true,
+      "Callback": "GeneCultivationConfig:EnableBreakthroughCameraCallBack"
+    },
+    {
       "Id": "DifficultyScale",
       "Type": "SLIDER",
       "FloatVal": 1.0,

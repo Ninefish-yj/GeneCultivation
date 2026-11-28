@@ -60,11 +60,17 @@ namespace Code.Core
         /// <summary>屏幕震动总闸（表现层按用户配置回填；未装配时视为允许）。</summary>
         public static Func<bool> ShakeAllowed;
 
+        /// <summary>镜头是否正被演出占用（突破推近等）。输入层据此屏蔽滚轮缩放与拖拽平移。</summary>
+        public static Func<bool> InputLocked;
+
         /// <summary>当前是否已装配表现层（诊断用）。</summary>
         public static bool Wired => RiftOpening != null || RiftClosing != null || VoidBurst != null;
 
         /// <summary>屏幕震动是否放行（未装配表现层时放行，行为与旧版一致）。</summary>
         public static bool ShakeOn => ShakeAllowed == null || ShakeAllowed();
+
+        /// <summary>玩家能否操作镜头（未装配表现层时恒可操作）。</summary>
+        public static bool CameraFree => InputLocked == null || !InputLocked();
 
         /// <summary>卸载全部实现（世界销毁/换档时由表现层调用，避免持有旧世界的委托）。</summary>
         public static void Unwire()
@@ -74,6 +80,7 @@ namespace Code.Core
             VoidBurst = null;
             SpaceTear = null;
             ShakeAllowed = null;
+            InputLocked = null;
         }
     }
 }

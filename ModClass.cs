@@ -211,6 +211,11 @@ namespace Code
             try { Code.Combat.Fx.VoidRiftFx.Register(); }
             catch (System.Exception regEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 空间系演出装配失败: " + regEx.Message); }
 
+            // 4.0.2 输入层认识"镜头正被演出占用"（v1.0.4）：突破推近期间屏蔽滚轮/拖拽，
+            //       判断本身留在表现层，输入层只问 FxBridge，不反向 using Code.Combat.Fx。
+            try { Code.Core.FxBridge.InputLocked = () => Code.Combat.Fx.BreakthroughCameraFx.LocksInput; }
+            catch (System.Exception lockEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 镜头输入锁装配失败: " + lockEx.Message); }
+
             // 4.0.1 基因图谱弹窗已移除（v0.25.29：用户否决，页签路径取代）
 
             // 4.0 启动全局年度Tick驱动（MonoBehaviour，每帧检查时间，不遍历单位）

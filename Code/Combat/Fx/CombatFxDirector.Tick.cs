@@ -94,6 +94,8 @@ namespace Code.Combat.Fx
             try { TickDashes(Time.unscaledDeltaTime); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxDash, tDash); }
             long tSpot = Code.Core.PerfMeter.Begin();
             try { CombatSpotlight.Tick(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxSpotlight, tSpot); }   // v0.21.39 决斗聚焦：焦点标记跟随 + 窗口结束恢复
+            // v1.0.4：突破镜头单程推近（无回拉）。独立于聚光：聚光只压暗场，本模块动机位。
+            try { BreakthroughCameraFx.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] BreakthroughCameraFx: " + e.Message); }
             ScreenFxLayer.Tick();   // v0.57.0 屏幕层：白闪/集中线按真实时间衰减
             long tAura = Code.Core.PerfMeter.Begin();
             try { DomainAuraFx.Tick(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxDomainAura, tAura); }      // v0.39.38 高阶单位脚下持续场域纹路
@@ -167,6 +169,7 @@ namespace Code.Combat.Fx
             _scheduledAt.Clear();
             _dueBuf.Clear();          // v0.59.39：到期缓冲一并清，避免持有已销毁世界的闭包
             CombatFxCore.Clear();
+            BreakthroughCameraFx.Cancel();   // v1.0.4：换档/世界销毁，镜头演出不再写机位
             CombatFxHitStop.Clear();
             DomainAuraFx.Clear();     // v0.39.38 换档/世界销毁：清空场域跟踪名单
             DomainFieldFx.Clear();    // 六阶领域视觉跟踪名单一并清空

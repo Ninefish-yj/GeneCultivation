@@ -3024,6 +3024,8 @@
   "EnableRichFx Description": "開：多層圖元疊加（命中星/閃光點/更大尺寸上限）；關：更省效能",
   "EnableScreenShake": "螢幕震動",
   "EnableScreenShake Description": "螢幕震動總開關：命中、地形開裂、突破儀式、壁障崩塌、領域高潮都會觸發；不影響單位與建築自身的擊退動畫。",
+  "EnableBreakthroughCamera": "突破鏡頭推近",
+  "EnableBreakthroughCamera Description": "10 階以上突破時鏡頭單程推向突破者並停住，不回拉；關閉後機位完全不動。",
   "DifficultyScale": "難度倍率",
   "DifficultyScale Description": "0.5 簡單 / 1.0 標準 / 3.0 極難：影響深度覺醒速度、突破經驗門檻、成神所需基因數（簡單 10 / 標準 12 / 極難 20）",
   "gene_ess_fire_1_name": "火Ⅰ",

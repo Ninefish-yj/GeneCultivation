@@ -219,19 +219,19 @@ namespace Code.UI
         /// </summary>
         [HarmonyPrefix]
         [HarmonyPatch(typeof(MoveCamera), "zoomIn")]
-        private static bool MoveCamera_zoomIn_Prefix() => !IsMouseOverModWindow();
+        private static bool MoveCamera_zoomIn_Prefix() => !IsMouseOverModWindow() && FxBridge.CameraFree;
 
         [HarmonyPrefix]
         [HarmonyPatch(typeof(MoveCamera), "zoomOut")]
-        private static bool MoveCamera_zoomOut_Prefix() => !IsMouseOverModWindow();
+        private static bool MoveCamera_zoomOut_Prefix() => !IsMouseOverModWindow() && FxBridge.CameraFree;
 
         [HarmonyPrefix]
         [HarmonyPatch(typeof(MoveCamera), "zoomInWheel")]
-        private static bool MoveCamera_zoomInWheel_Prefix() => !IsMouseOverModWindow();
+        private static bool MoveCamera_zoomInWheel_Prefix() => !IsMouseOverModWindow() && FxBridge.CameraFree;
 
         [HarmonyPrefix]
         [HarmonyPatch(typeof(MoveCamera), "zoomOutWheel")]
-        private static bool MoveCamera_zoomOutWheel_Prefix() => !IsMouseOverModWindow();
+        private static bool MoveCamera_zoomOutWheel_Prefix() => !IsMouseOverModWindow() && FxBridge.CameraFree;
 
         /// <summary>
         /// 拦截地图拖动镜头（MoveCamera.updateMouseCameraDrag）
@@ -239,7 +239,7 @@ namespace Code.UI
         /// </summary>
         [HarmonyPrefix]
         [HarmonyPatch(typeof(MoveCamera), "updateMouseCameraDrag")]
-        private static bool MoveCamera_updateMouseCameraDrag_Prefix() => !IsMouseOverModWindow();
+        private static bool MoveCamera_updateMouseCameraDrag_Prefix() => !IsMouseOverModWindow() && FxBridge.CameraFree;
 
         /// <summary>
         /// 拦截右键检视（PlayerControl.canInspectWithRightClick）

@@ -3023,6 +3023,8 @@
   "EnableRichFx Description": "On: layered extra sprites (hit star, sparkles, larger size cap). Off: better performance.",
   "EnableScreenShake": "Secousse d'écran",
   "EnableScreenShake Description": "Master camera-shake toggle: hits, terrain cracks, breakthrough rites, barrier collapse, domain crescendo. Does not affect unit/building self-knockback.",
+  "EnableBreakthroughCamera": "Zoom camera a la percee",
+  "EnableBreakthroughCamera Description": "A partir du palier 10, la camera avance une fois vers l'ascendant et y reste ; aucun retour. Desactive : camera inchangee.",
   "DifficultyScale": "Échelle de difficulté",
   "DifficultyScale Description": "0.5 easy / 1.0 normal / 3.0 brutal: scales deep-enlightenment gain, breakthrough exp requirements, and the gene count needed for ascension (10 / 12 / 20).",
   "gene_ess_beast_1_name": "Bête Ⅰ",

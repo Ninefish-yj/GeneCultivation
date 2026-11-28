@@ -14,6 +14,7 @@ namespace Code.Core
         // === 称号和境界后缀 ===
         public static bool EnableTitleSuffix = true;
         public static bool EnableUnitAura = true;   // v0.26.101：常驻浮光（11阶+超能单位视野内派生色光晕）
+        public static bool EnableAbilitySystems = true;   // v0.50.4：一超能一子系统（关闭后走旧 EffectKind 路径）
         public static bool EnableStageFx = true;   // v0.50.4：二/三段演出升级（关闭后全段位按一段播放）
 
         // === 自动收藏（按具体境界分开，删除笼统的"高境界/突破"和组织收藏）===
@@ -141,6 +142,9 @@ namespace Code.Core
         /// <summary>v0.59.40：全屏闪烁总闸（白闪 + 集中线冲击帧）。默认关：命中/大招不再整屏闪白或出漫画速度线；其余粒子/光柱特效不受影响。</summary>
         public static bool EnableScreenFlash = false;
 
+        /// <summary>v1.0.4：高境界突破镜头推近（10 阶+）。开启后突破瞬间镜头单程推向突破者并停住，不回拉；关闭后机位完全不动。</summary>
+        public static bool EnableBreakthroughCamera = true;
+
         /// <summary>v0.59.41：高阶境界强制入伍总闸。开启后登神级(11阶+)无王国强者自动归属王国（优先编入最近文明王国，无文明王国时立国）；仅做归属，不主动宣战，高阶交火走个体仇恨链与原版自然战争演化。</summary>
         public static bool EnableConscription = true;
 
@@ -174,6 +178,13 @@ namespace Code.Core
         {
             EnableScreenFlash = newValue;
             try { DSDebug.Verbose("[GeneCultivation] 全屏闪烁: " + (newValue ? "开" : "关")); } catch { }
+        }
+
+        /// <summary>v1.0.4：突破镜头推近回调。关闭后由表现层自己在下一帧发现并交还机位（Core 不反向引用表现层）。</summary>
+        public static void EnableBreakthroughCameraCallBack(bool newValue)
+        {
+            EnableBreakthroughCamera = newValue;
+            try { DSDebug.Verbose("[GeneCultivation] 突破镜头推近: " + (newValue ? "开" : "关")); } catch { }
         }
 
         /// <summary>v0.59.41：强制入伍总闸回调</summary>

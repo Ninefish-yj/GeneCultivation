@@ -3023,6 +3023,8 @@
   "EnableRichFx Description": "On: layered extra sprites (hit star, sparkles, larger size cap). Off: better performance.",
   "EnableScreenShake": "Sacudida de pantalla",
   "EnableScreenShake Description": "Master camera-shake toggle: hits, terrain cracks, breakthrough rites, barrier collapse, domain crescendo. Does not affect unit/building self-knockback.",
+  "EnableBreakthroughCamera": "Zoom de camara en avance",
+  "EnableBreakthroughCamera Description": "Desde el nivel 10, la camara se acerca una vez al ascendido y se queda ahi; nunca retrocede. Desactivado: la camara no se mueve.",
   "DifficultyScale": "Escala de dificultad",
   "DifficultyScale Description": "0.5 easy / 1.0 normal / 3.0 brutal: scales deep-enlightenment gain, breakthrough exp requirements, and the gene count needed for ascension (10 / 12 / 20).",
   "gene_ess_beast_1_name": "Bestia Ⅰ",
