@@ -305,10 +305,12 @@ namespace Code.UI
         private void ApplyZoomAt(Vector2 anchor, float factor)
         {
             float before = _zoom;
+            // 锚点世界坐标必须在改 _zoom 之前取：否则 beforeW 与 afterW 用的是同一缩放，
+            // 差值恒为 0，_pan 永远不动，捏合/滚轮就退化成"绕视口中心缩放"。
+            Vector2 beforeW = ToWorld(anchor);
             _zoom = Mathf.Clamp(_zoom * factor, ZOOM_MIN, ZOOM_MAX);
             if (Mathf.Abs(_zoom - before) > 0.0001f)
             {
-                Vector2 beforeW = ToWorld(anchor);
                 Vector2 afterW = ToWorld(anchor);
                 _pan += afterW - beforeW;
             }
