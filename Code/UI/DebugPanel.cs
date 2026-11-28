@@ -204,6 +204,8 @@ namespace Code.UI
             DrawStatusRow(UILocalization.Get("debug_awaken_chance"), $"{CultivationConfig.MortalAwakenChance * 100:F1}%", Color.white);
             // v0.26.31：觉醒人口占比软上限（0 = 不限制）
             DrawStatusRow(UILocalization.Get("debug_awaken_cap"), GeneCultivationConfig.MaxAwakenedRatio <= 0f ? UILocalization.Get("debug_off") : $"{GeneCultivationConfig.MaxAwakenedRatio * 100:F0}%", Color.cyan);
+            // 突破阶位上限（0 = 不限制）
+            DrawStatusRow(UILocalization.Get("MaxBreakthroughTier"), GeneCultivationConfig.MaxBreakthroughTier <= 0f ? UILocalization.Get("debug_off") : GeneCultivationConfig.MaxBreakthroughTier.ToString(), Color.cyan);
             DrawStatusRow(UILocalization.Get("debug_verbose_log"), DSDebug.EnableVerboseLog ? UILocalization.Get("debug_on") : UILocalization.Get("debug_off"),
                 DSDebug.EnableVerboseLog ? Color.yellow : Color.gray);
 
