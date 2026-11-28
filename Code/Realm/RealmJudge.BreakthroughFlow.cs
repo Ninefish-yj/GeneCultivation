@@ -47,6 +47,10 @@ namespace Code.Realm
             int nextTier = currentTier + 1;
             if (nextTier > 13) return BreakthroughResult.AlreadyMax;
 
+            // 配置阶位上限：0 = 不限制；nextTier 超过设置上限则拦截
+            if (GeneCultivationConfig.MaxBreakthroughTier > 0 && nextTier > GeneCultivationConfig.MaxBreakthroughTier)
+                return BreakthroughResult.Fail_TierCap;
+
             // 11阶以上不支持顿悟突破（必须正规突破）
             if (nextTier >= 11) return BreakthroughResult.Fail_Enlightenment;
 

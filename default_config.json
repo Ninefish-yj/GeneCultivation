@@ -263,6 +263,14 @@
       "Callback": "GeneCultivationConfig:MaxAwakenedRatioCallBack"
     },
     {
+      "Id": "MaxBreakthroughTier",
+      "Type": "SLIDER",
+      "FloatVal": 0.0,
+      "MinFloatVal": 0.0,
+      "MaxFloatVal": 13.0,
+      "Callback": "GeneCultivationConfig:MaxBreakthroughTierCallBack"
+    },
+    {
       "Id": "LavaCoolYears",
       "Type": "TEXT",
       "TextVal": "2",

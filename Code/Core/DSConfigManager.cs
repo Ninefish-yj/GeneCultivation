@@ -86,6 +86,9 @@ namespace Code.Core
         public static float DifficultyScale = 1.0f;
         public static float MortalAwakenChance = 0.01f;
 
+        /// <summary>突破阶位上限（0 = 不限制；1–13 限制单位最高突破到该阶）。配置滑块 0–13。</summary>
+        public static int MaxBreakthroughTier = 0;
+
         /// <summary>v0.26.31：超能者占「可修炼人口」的软上限（0.10 = 10%）；达到即停止自动觉醒，人口增长后再按比例补。0 = 不限制</summary>
         public static float MaxAwakenedRatio = 0.10f;
 
@@ -467,6 +470,12 @@ namespace Code.Core
         public static void PietyGrowthMultiplierCallBack(float newValue)
         {
             PietyGrowthMultiplier = Mathf.Clamp(newValue, 0.1f, 5f);
+        }
+
+        /// <summary>突破阶位上限回调：滑块值取整并夹到 0–13，0 = 不限制。</summary>
+        public static void MaxBreakthroughTierCallBack(float newValue)
+        {
+            MaxBreakthroughTier = Mathf.Clamp(Mathf.RoundToInt(newValue), 0, 13);
         }
 
         public static void MartyrFaithMultiplierCallBack(string newValue)

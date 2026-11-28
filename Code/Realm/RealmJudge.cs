@@ -23,6 +23,7 @@ namespace Code.Realm
         Fail_AscensionLocked, // 成神被锁：成神条件未满足（≥12个基因、失控<50、深度觉醒经验≥500000）
         Fail_GeneCollapse,    // 基因崩溃：突破失败时基因序列彻底崩溃，单位死亡
         Fail_LifetimeBanned,  // 终身禁赛：同阶挑战逃跑过，终身不能再突破
+        Fail_TierCap,        // 配置阶位上限：超出设置的最高突破阶位
         AlreadyMax,
         Invalid
     }

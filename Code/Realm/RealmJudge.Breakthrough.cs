@@ -52,6 +52,14 @@ namespace Code.Realm
                 return false;
             }
 
+            // 配置阶位上限：0 = 不限制；nextTier 超过设置上限则拦截
+            if (GeneCultivationConfig.MaxBreakthroughTier > 0 && nextTier > GeneCultivationConfig.MaxBreakthroughTier)
+            {
+                failReason = BreakthroughResult.Fail_TierCap;
+                DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 受配置阶位上限（{GeneCultivationConfig.MaxBreakthroughTier}阶）限制，无法突破到 {nextTier} 阶");
+                return false;
+            }
+
             // 条件：突破到12阶（真神级）需要足够信仰值（阈值可配，0 = 不限制）
             if (nextTier == 12 && !VanillaIntegration.HasEnoughFaithForGodhood(actor))
             {
