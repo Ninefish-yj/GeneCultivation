@@ -34,6 +34,16 @@ namespace Code.Combat.Fx
                 }
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
+                // 11 阶及以上（登神/超神）：程序化样条光龙盘旋环绕，纯几何图元无手绘帧书
+                if (t >= 11)
+                {
+                    try
+                    {
+                        DragonSerpentFx.Start(actor, c, new Color(1f, 0.95f, 0.75f), 2.0f);
+                    }
+                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                }
+
                 // 13 阶保留"超神"仪式感（压暗），不再叠加天灾/碎片；突破不请求相机震屏
                 if (t >= 13)
                 {

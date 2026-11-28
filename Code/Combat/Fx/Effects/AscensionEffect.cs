@@ -43,6 +43,8 @@ namespace Code.Combat.Fx
                         .Color(gold, new Color(gold.r, gold.g, gold.b, 0f)).Sized(0.035f, 0.012f)
                         .Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * spd, UnityEngine.Random.Range(2f, 5f), 0.5f, 0f);
                 }
+                // 程序化样条光龙：金白头部 + 淡青白长身环绕，纯几何图元无手绘帧书
+                DragonSerpentFx.Start(actor, new Color(0.75f, 0.9f, 1f), gold, 2.4f);
                 CombatFxSound.Play(CombatFxSound.Inspiration, pos);
                 CombatFxSound.Play(CombatFxSound.ExplosionMeteorite, pos);
             }
