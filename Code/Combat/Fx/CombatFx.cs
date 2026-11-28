@@ -11,9 +11,6 @@ namespace Code.Combat.Fx
 {
     public static partial class CombatFx
     {
-        /// <summary>能力职能（v0.28.68）：决定"这套特效该不该出现"</summary>
-        public enum Role { Attack, Heal, Buff, Shield, Summon, Domain, Mobility }
-
         /// <summary>场域/纹路解锁阶位：6 阶"场域者"起才有场地类表现</summary>
         public const int DomainUnlockTier = 6;
     }

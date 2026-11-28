@@ -23,13 +23,6 @@ namespace Code.Combat.Fx
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
-        public static void Focus(Vector2 pPos, Color pColor, int pTier, string pElement, float pScale = 1.6f)
-        {
-            // v0.37.2: "集中线"改成真正的冲击波——两圈由内向外扩散的环，不再画放射白线
-            Shockwave(pPos, pColor, pTier, pScale);
-            Shockwave(pPos, pColor, pTier, pScale * 0.62f);
-        }
-
         /// <summary>
         /// v0.37.2: 冲击波（扩散环）。半径从 0.2 格扩到 pScale，0.45 秒内淡出，两层厚度不同。
         /// 这才是"爆炸/重击"该有的形状：环向外推，而不是从中心射出一堆直线。

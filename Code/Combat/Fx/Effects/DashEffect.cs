@@ -101,27 +101,6 @@ namespace Code.Combat.Fx
             }
         }
 
-        public static void AfterimageTrail(Actor a, Vector2 from, Vector2 to, int count, float alpha, Color tint)
-        {
-            try
-            {
-                if (a == null || count <= 0) return;
-                float dist = Vector2.Distance(from, to);
-                if (dist < 0.35f) return;
-                int n = Mathf.Min(count, 5);
-                for (int i = 0; i < n; i++)
-                {
-                    float t = 1f - (float)i / n;
-                    Vector2 p = Vector2.Lerp(from, to, t);
-                    Afterimage(a, p, alpha * (0.22f + 0.78f * t), 0.3f + 0.18f * t, tint);
-                }
-            }
-            catch (Exception e)
-            {
-                Code.Core.DSDebug.Verbose("[CombatFx] AfterimageTrail: " + e.Message);
-            }
-        }
-
         /// <summary>v0.57.0 武器弧光拖尾：沿挥击扇形铺 5~7 段加法弧，形成动漫式刀光轨迹。</summary>
         public static void WeaponArc(Vector2 center, Vector2 dir, Color tint, float radius, float sweepDeg, int tier,
             float sweepTime = 0f)
