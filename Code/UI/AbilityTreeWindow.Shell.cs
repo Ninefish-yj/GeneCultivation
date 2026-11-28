@@ -197,7 +197,7 @@ namespace Code.UI
             _zoom = 1f;
             _pan = Vector2.zero;
             AbilityCodexEntry cur = AbilityCodexIdentity.Get(_actor);
-            _selected = cur != null ? "entry:" + cur.Id : "";
+            QueueSelect(cur != null ? "entry:" + cur.Id : "");
             _selectedSeries = cur != null ? (int)cur.Series : -1;
         }
 
@@ -214,7 +214,7 @@ namespace Code.UI
             _pathMode = true;
             _zoom = 1f;
             _pan = Vector2.zero;
-            _selected = cur != null ? "entry:" + cur.Id : "";
+            QueueSelect(cur != null ? "entry:" + cur.Id : "");
             _selectedSeries = cur != null ? (int)cur.Series : -1;
         }
 
@@ -227,7 +227,7 @@ namespace Code.UI
         private void OnSeriesClicked(int pSi)
         {
             _selectedSeries = pSi;
-            _selected = "series:" + pSi;
+            QueueSelect("series:" + pSi);
             if (_pathMode)
             {
                 _pathMode = false;
@@ -272,7 +272,7 @@ namespace Code.UI
             if (hasSel && Event.current.type == EventType.MouseDown && Event.current.button == 0
                 && _cardRect.Contains(Event.current.mousePosition))
             {
-                _cardCollapsed = false;
+                QueueCollapse(false);
                 Event.current.Use();
             }
         }
@@ -302,7 +302,7 @@ namespace Code.UI
             if (Event.current.type == EventType.MouseDown && Event.current.button == 0
                 && collapseBtn.Contains(Event.current.mousePosition))
             {
-                _cardCollapsed = true;
+                QueueCollapse(true);
                 Event.current.Use();
             }
 

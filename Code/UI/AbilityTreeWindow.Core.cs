@@ -82,6 +82,39 @@ namespace Code.UI
         private string _prevSelected = "";
         private const float CARD_COLLAPSED_H = 46f;
 
+        // IMGUI 约束：在 OnGUI 里直接改"选中/折叠"会让 Layout 与 Repaint 的控件组结构不一致，
+        // GUILayout 会抛 "Mismatched LayoutGroup.Repaint" / "Getting control N's position"，
+        // 随后被 OnGUI 的兜底 catch 吞成"绘制异常自动关闭"——表现为点一下就退。
+        // 故所有由点击引发的状态变更排队到下一帧 Update（早于 OnGUI）统一落地。
+        private string _queuedSelected;
+        private bool _hasQueuedSelected;
+        private int _queuedCollapse;   // 0 不变 1 收起 2 展开
+
+        private void QueueSelect(string pId)
+        {
+            _queuedSelected = pId ?? "";
+            _hasQueuedSelected = true;
+        }
+
+        private void QueueCollapse(bool pCollapsed)
+        {
+            _queuedCollapse = pCollapsed ? 1 : 2;
+        }
+
+        private void ApplyQueuedInput()
+        {
+            if (_hasQueuedSelected)
+            {
+                _selected = _queuedSelected;
+                _hasQueuedSelected = false;
+            }
+            if (_queuedCollapse != 0)
+            {
+                _cardCollapsed = _queuedCollapse == 1;
+                _queuedCollapse = 0;
+            }
+        }
+
         private GUIStyle _nodeStyle;
         private GUIStyle _titleStyle;
         private GUIStyle _bodyStyle;
@@ -160,6 +193,7 @@ namespace Code.UI
 
         private void Update()
         {
+            ApplyQueuedInput();
             if (_visible && Input.GetKeyDown(KeyCode.Escape)) Hide();
         }
 

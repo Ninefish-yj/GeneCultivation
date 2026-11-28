@@ -119,13 +119,13 @@ namespace Code.UI
                     _selectedSeries = si;
                     if (_pathMode) { _pathMode = false; _zoom = 0.5f; _pan = Vector2.zero; }
                     else _open[si] = !_open[si];
-                    _selected = n.Id;
+                    QueueSelect(n.Id);
                     return;
                 }
-                _selected = n.Id;
+                QueueSelect(n.Id);
                 return;
             }
-            _selected = "";
+            QueueSelect("");
         }
 
         #endregion
