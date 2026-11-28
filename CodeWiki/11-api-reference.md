@@ -150,7 +150,9 @@
 | `CombatMoveDirector.Execute/Tick` | [CombatMoveDirector.cs](../Code/Combat/Moves/CombatMoveDirector.cs) | 招式执行 |
 | `CombatFxDirector` | [CombatFxDirector.cs](../Code/Combat/Fx/CombatFxDirector.cs#L48) | 演出编排 |
 | `FxGovernor` | [FxGovernor.cs](../Code/Combat/Fx/FxGovernor.cs#L37) | 特效分级 |
-| `CombatFxCore` | `Code/Combat/Fx/CombatFxCore.cs` | 图元/生命周期 |
+| `CombatFxCore` | `Code/Combat/Fx/CombatFxCore.cs` + `CombatFxCore.Tick.cs` | 粒子池/生成回收 + 逐帧驱动 |
+| `CombatFxParticle` | `Code/Combat/Fx/CombatFxParticle.cs` | 粒子状态与链式配置 |
+| `Code.Core.FxBridge` | `Code/Core/FxBridge.cs` | 内容层 → 表现层的演出门面（裂隙/空间撕裂/震屏总闸） |
 | `DSAoEDamageManager` | `Code/Combat/DSAoEDamageManager.cs` | 范围伤害 |
 | `DSTerrainDestruction` | `Code/Combat/DSTerrainDestruction.cs` | 地形破坏 |
 

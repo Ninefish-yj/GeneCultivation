@@ -194,7 +194,7 @@ Tick(dt):                           // 每帧，只剩常驻表现
 
 ## 5. 程序化特效
 
-目录：`Code/Combat/Fx`（约 30 个文件）
+目录：`Code/Combat/Fx`（约 32 个文件）
 
 ### 5.1 分层
 
@@ -229,7 +229,9 @@ flowchart TD
 | 文件 | 内容 |
 | --- | --- |
 | `CombatFxDirector` | 技能释放、命中、受击、死亡、领域演出编排 |
-| `CombatFxCore` | 图元批处理、生命周期、屏幕检测、层级 |
+| `CombatFxCore` | 粒子池、生成/回收、材质与排序层、屏幕检测（v1.0.3 与逐帧驱动分文件：`CombatFxCore.cs` + `CombatFxCore.Tick.cs`） |
+| `CombatFxParticle` | 单个粒子的状态与链式配置 API（`Sized/Color/Moving/Bend/...`，v1.0.3 独立成文件） |
+| `VoidRiftFx` | 虚空裂隙/空间撕裂演出（破开—定格—收拢三段 + 程序化回退），由内容层经 `Code.Core.FxBridge` 调用 |
 | `CombatFxArt` | 运行时生成纹理（像素粒子、像素帧动画、34 个 `Detailed*`、16 个 `Hand*`、27 个 `Atom*`）；按职责拆为 13 个 partial 文件，分工见 §5.3 |
 | `AbilityCodexArt` / `AbilityCodexFx` | 图鉴条目主/副图元解析与专属演出编排 |
 | `ElementTraceFx` | 按基因原素上色/选图元 |

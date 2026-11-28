@@ -7,7 +7,6 @@ using Code.Core;
 using Code.Data;
 using Code.Realm;
 using Code.Traits;
-using Code.Combat.Fx;
 using UnityEngine;
 
 namespace Code.Disaster
@@ -39,7 +38,7 @@ namespace Code.Disaster
         public int NextPulseTime; // 下次脉冲时间（年）
         public List<RiftModifiedTile> ModifiedTiles = new List<RiftModifiedTile>(); // 被修改的地块记录
         /// <summary>持续期定格在"最大张开帧"的常驻图元；消散时主动回收并播收拢段。</summary>
-        public CombatFxParticle AnchorVisual;
+        public Code.Core.IFxHandle AnchorVisual;
     }
 
     public static partial class DisasterManager
@@ -131,106 +130,27 @@ namespace Code.Disaster
             UpdateRifts();
         }
 
-        // === 空间裂隙三段演出：破开动画 → 持续期定格最大张开帧 → 消散收拢动画 ===
-        // gc_space_tear 共 32 帧、24fps：0-9 裂纹破开成缝；15 为最大张开竖缝（定格帧）；24-31 雾化收拢消散。
-        private const string TearBookId = "gc_space_tear";
-        private const int TearOpenStart = 0;
-        private const int TearOpenEnd = 9;
-        private const int TearHoldFrame = 15;
-        private const int TearCloseStart = 24;
-        private const int TearCloseEnd = 31;
+        // === 空间裂隙三段演出（v1.0.3 上移到表现层）===
+        // 破开/定格/收拢的帧书切片、程序化回退旋涡全部在 Code/Combat/Fx/Effects/VoidRiftFx.cs；
+        // 这里只描述"在哪、多大"，实现经 Code.Core.FxBridge 装配，未装配时静默跳过。
 
         /// <summary>生成瞬间：先播破开段，随后把最大张开帧挂成常驻定格（持续期不再周期重放）。</summary>
         private static void PlayRiftOpening(VoidRift rift)
         {
             if (rift == null || World.world == null) return;
-            Vector2 pos = new Vector2(rift.X, rift.Y);
-            float scale = Mathf.Max(0.8f, rift.VisualScale);
-
-            ExternalFxBook book;
-            bool hasBook = ExternalFxLibrary.TryGet(TearBookId, out book) && book.Ready;
-
-            if (hasBook)
-            {
-                float fps = Mathf.Max(1f, book.Fps);
-
-                // 第一段：破开动画（裂纹展开成缝，单次播完即隐）
-                var open = SliceTearFrames(book.Frames, TearOpenStart, TearOpenEnd);
-                if (open != null)
-                {
-                    float life = (TearOpenEnd - TearOpenStart + 1) / fps;
-                    SpawnTearFrames(open, pos, scale * 4.6f, life, fps);
-                }
-
-                // 第二段：持续期定格在最大张开帧（单帧常驻，直到裂隙消散）
-                Sprite hold = book.Frames[Mathf.Clamp(TearHoldFrame, 0, book.FrameCount - 1)];
-                if (hold != null)
-                {
-                    rift.AnchorVisual = SpawnTearFrames(new Sprite[] { hold }, pos, scale * 4.6f, 9999f, fps);
-                }
-            }
-            else
-            {
-                // 帧书缺失回退：程序化旋涡常驻定格（老版本存档不突然变空白）
-                rift.AnchorVisual = SpawnFallbackVortex(rift, pos, scale);
-            }
+            RiftLook look = new RiftLook(rift.X, rift.Y, Mathf.Max(0.8f, rift.VisualScale));
+            rift.AnchorVisual = FxBridge.RiftOpening != null ? FxBridge.RiftOpening(look) : null;
         }
 
         /// <summary>消散：摘掉定格帧，播收拢段淡出（裂隙闭合、雾化消散）。</summary>
         private static void PlayRiftClosing(VoidRift rift)
         {
             if (rift == null) return;
-            try { if (rift.AnchorVisual != null) { rift.AnchorVisual.Kill(); rift.AnchorVisual = null; } } catch (System.Exception) { }
-
+            try { if (rift.AnchorVisual != null) { rift.AnchorVisual.Kill(); rift.AnchorVisual = null; } }
+            catch (System.Exception) { /* 句柄失效静默 */ }
             if (World.world == null) return;
-            ExternalFxBook book;
-            if (!ExternalFxLibrary.TryGet(TearBookId, out book) || !book.Ready) return;
-
-            float fps = Mathf.Max(1f, book.Fps);
-            var close = SliceTearFrames(book.Frames, TearCloseStart, TearCloseEnd);
-            if (close == null) return;
-            float life = (TearCloseEnd - TearCloseStart + 1) / fps;
-            SpawnTearFrames(close, new Vector2(rift.X, rift.Y), Mathf.Max(0.8f, rift.VisualScale) * 4.6f, life, fps);
-        }
-
-        private static Sprite[] SliceTearFrames(Sprite[] all, int start, int end)
-        {
-            if (all == null) return null;
-            start = Mathf.Clamp(start, 0, all.Length - 1);
-            end = Mathf.Clamp(end, 0, all.Length - 1);
-            if (end < start) return null;
-            var arr = new Sprite[end - start + 1];
-            Array.Copy(all, start, arr, 0, arr.Length);
-            return arr;
-        }
-
-        private static CombatFxParticle SpawnTearFrames(Sprite[] frames, Vector2 pos, float worldTiles, float life, float fps)
-        {
-            if (frames == null || frames.Length == 0) return null;
-            Sprite first = frames[0];
-            float texW = Mathf.Max(1f, first.rect.width);
-            float ppu = Mathf.Max(1f, first.pixelsPerUnit);
-            float px = worldTiles * ppu / (texW * 100f);
-            var p = CombatFxCore.Spawn(frames, pos, px, life, FxLayer.Ground, 8);
-            if (p == null) return null;
-            p.Fps = fps;
-            return p;
-        }
-
-        /// <summary>帧书缺失时的程序化回退：紫黑旋涡常驻定格。</summary>
-        private static CombatFxParticle SpawnFallbackVortex(VoidRift rift, Vector2 pos, float scale)
-        {
-            var vortexFrames = CombatFxArt.MakePrototypeFrames((int)(rift.X * 17 + rift.Y * 31) + 7, GlyphShape.Moon, GlyphShape.ShadowArc, 5);
-            if (vortexFrames == null || vortexFrames.Length == 0) return null;
-            float fw = vortexFrames[0].rect.width; if (fw <= 0f) fw = 64f;
-            var vortex = CombatFxCore.Spawn(vortexFrames, pos + new Vector2(0f, 0.15f), 1f / fw, 9999f, FxLayer.Over, 8);
-            if (vortex == null) return null;
-            vortex.Loop = true;
-            vortex.Sized(scale * 4.6f, scale * 7.4f);
-            vortex.Spin = 260f;
-            vortex.Color(new Color(0.05f, 0f, 0.1f, 0.95f), new Color(0.35f, 0.1f, 0.55f, 0.6f), new Color(0f, 0f, 0f, 0f));
-            vortex.Fps = 12f;
-            return vortex;
+            RiftLook look = new RiftLook(rift.X, rift.Y, Mathf.Max(0.8f, rift.VisualScale));
+            if (FxBridge.RiftClosing != null) FxBridge.RiftClosing(look);
         }
 
         /// <summary>定格常驻后无需周期重放；保留空壳以兼容年度驱动调用。</summary>
@@ -348,52 +268,11 @@ namespace Code.Disaster
         }
 
         /// <summary>v0.21.46 全程序化虚空能量爆发：替代原版 fx_cast_ground_purple / fx_cast_top_purple。
-        /// 地面暗紫涟漪环 + 上升虚空旋涡，零素材零原版 fx_*。</summary>
+        /// 具体图元与混合参数在表现层（VoidRiftFx.PlayVoidBurst）；此处只转发坐标与倍率。</summary>
         private static void PlayVoidBurst(Vector2 position, float scale = 1f)
         {
-            try
-            {
-                if (World.world == null) return;
-                float worldW = scale * 0.5f;   // 目标世界宽（原 scale×0.25，程序化放大2倍更醒目）
-                int seed = (int)(position.x * 17 + position.y * 31);
-
-                // 地面涟漪环（暗紫，贴地扩散）
-                var ringFrames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames(seed, Code.Combat.Fx.GlyphShape.Ripple, null, 4);
-                if (ringFrames != null && ringFrames.Length > 0)
-                {
-                    float fw = ringFrames[0].rect.width; if (fw <= 0f) fw = 64f;
-                    var ring = Code.Combat.Fx.CombatFxCore.Spawn(ringFrames,
-                        position + new Vector2(0f, 0.02f), 1f / fw, 2.5f,
-                        Code.Combat.Fx.FxLayer.Behind, 4);
-                    if (ring != null)
-                    {
-                        ring.Sized(worldW * 1.5f, worldW * 0.6f);
-                        ring.Color(new Color(0.45f, 0.2f, 0.7f, 0.7f), new Color(0.3f, 0.1f, 0.5f, 0f));
-                        ring.Fps = 8f;
-                    }
-                }
-
-                // 上升虚空旋涡（深紫，自转升腾）
-                var vortexFrames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames(seed + 7, Code.Combat.Fx.GlyphShape.Moon, Code.Combat.Fx.GlyphShape.ShadowArc, 5);
-                if (vortexFrames != null && vortexFrames.Length > 0)
-                {
-                    float fw = vortexFrames[0].rect.width; if (fw <= 0f) fw = 64f;
-                    var vortex = Code.Combat.Fx.CombatFxCore.Spawn(vortexFrames,
-                        position + new Vector2(0f, 0.17f), 1f / fw, 2.0f,
-                        Code.Combat.Fx.FxLayer.Over, 6);
-                    if (vortex != null)
-                    {
-                        vortex.Sized(worldW, worldW * 1.8f);
-                        vortex.Spin = 150f;
-                        vortex.Color(new Color(0.55f, 0.25f, 0.8f, 0.8f), new Color(0.4f, 0.15f, 0.6f, 0f));
-                        vortex.Fps = 10f;
-                    }
-                }
-            }
-            catch (System.Exception e)
-            {
-                DSDebug.Warning($"[灾变特效] 虚空爆发失败: {e.Message}");
-            }
+            if (World.world == null) return;
+            if (FxBridge.VoidBurst != null) FxBridge.VoidBurst(position, scale);
         }
 
         private static void SpawnRift()

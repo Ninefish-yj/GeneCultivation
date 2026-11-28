@@ -205,6 +205,12 @@ namespace Code
             UnityEngine.Object.DontDestroyOnLoad(fxObj);
             _fxGallery = fxObj.AddComponent<Code.UI.FxGalleryWindow>();
 
+            // 4.0.0c 装配空间系演出（v1.0.3）：内容层（灾变/维度）只描述"在哪、多大"，
+            //       具体图元由 Combat/Fx 实现并挂到 Code.Core.FxBridge。
+            //       这是唯一接线点——漏了不会崩，但裂隙会只剩数据没有画面。
+            try { Code.Combat.Fx.VoidRiftFx.Register(); }
+            catch (System.Exception regEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 空间系演出装配失败: " + regEx.Message); }
+
             // 4.0.1 基因图谱弹窗已移除（v0.25.29：用户否决，页签路径取代）
 
             // 4.0 启动全局年度Tick驱动（MonoBehaviour，每帧检查时间，不遍历单位）

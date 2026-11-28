@@ -465,7 +465,7 @@ namespace Code.Dimension
                 Actor a0 = FindActorById(inh.ActorId);
                 if (a0 != null && a0.isAlive())
                 {
-                    Code.Combat.Fx.CombatFx.SpaceTear(a0.current_position, new Color(0.75f, 0.55f, 1f), 10);
+                    if (Code.Core.FxBridge.SpaceTear != null) Code.Core.FxBridge.SpaceTear(a0.current_position, new Color(0.75f, 0.55f, 1f), 10);
                     break;
                 }
             }

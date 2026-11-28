@@ -142,7 +142,9 @@ class SectData {
 | 消散 | 恢复原始地形 |
 
 - `BarrierSavePatcher` 把屏障状态写入存档；
-- 裂隙视觉为程序化虚空旋涡 + 紫黑能量喷涌（`CombatFxCore`）。
+- 裂隙视觉为程序化虚空旋涡 + 紫黑能量喷涌，实现在 `Code/Combat/Fx/Effects/VoidRiftFx.cs`；
+- 灾变侧不直接引用特效命名空间：裂隙生成/消散只发 `Code.Core.FxBridge`（`RiftOpening/RiftClosing/VoidBurst`），
+  由 `ModClass` 启动时把表现层实现装配进来——缺表现层时只剩数据流转，逻辑不受影响。
 
 ### 3.3 开关
 

@@ -264,7 +264,10 @@ flowchart TD
 - **Core 不反向依赖玩法层**（只有少量条件回调），保证运行时骨架可独立测试；
 - **Data 是唯一的数据真源**，玩法层不直接拼 `custom_data` 键；
 - **Combat 依赖最重**：同时读境界、基因、超能、状态与特效；
-- **UI 只读数据 + 调管理器**，不持有业务状态（基因页签为「纯视图」）。
+- **UI 只读数据 + 调管理器**，不持有业务状态（基因页签为「纯视图」）；
+- **表现层被内容层反向依赖是不允许的**：灾变/维度要播演出时只调 `Code.Core.FxBridge`
+  （`RiftOpening/RiftClosing/VoidBurst/SpaceTear/ShakeOn`），具体实现在 `Combat/Fx`，
+  由 `ModClass` 启动时装配——World 目录对 `Code.Combat` 的 using 已清零（v1.0.3）。
 
 ## 7. 目录与职责速查
 
