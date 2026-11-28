@@ -87,26 +87,14 @@ namespace Code.Combat
                 // v0.21.11 受击反应（动画语言）：被超能/登神体系攻击命中的单位做身体演出
                 //   （微颤/踉跄/击飞按伤害占比与境界差定档）。仅超能战斗触发——普通单位
                 //   之间的原版伤害不做演出，防止"路人缘"问题（不干扰原版观感）。
+                // 段 A：双方修行者 → 身体反应 + 手感层（通用反馈层收口）
+                CombatHitFeedback.Reaction(from, __instance, damage, cosmetic);
+
+                // 阶段 1 承接层：通知攻击者当前超能子系统命中目标（基类空实现，专属表现由覆写条目提供）
                 if (cosmetic && from != null && __instance != null &&
                     (CultivationData.IsAscended(from) || Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(from)) &&
                     (CultivationData.IsAscended(__instance) || Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(__instance)))
                 {
-                    try
-                    {
-                        CombatImpactPose.OnHit(__instance, from, damage,
-                            __instance.getMaxHealth());
-                    }
-                    catch (System.Exception dsEx2) { Code.Core.DSDebug.Verbose("[Impact] " + dsEx2.Message); }
-
-                    // v0.59.0 手感层：白闪 + 受击形变 + 重击短顿帧，与位移层共用同一触发门槛
-                    try
-                    {
-                        Code.Combat.Fx.CombatFxFeel.OnHit(__instance, from, damage,
-                            __instance.getMaxHealth());
-                    }
-                    catch (System.Exception dsExF) { Code.Core.DSDebug.Verbose("[Feel] " + dsExF.Message); }
-
-                    // 阶段 1 承接层：通知攻击者当前超能子系统命中目标（基类空实现，专属表现由覆写条目提供）
                     try { Code.Realm.AbilityCodex.AbilitySystemManager.NotifyHit(from, __instance); }
                     catch (System.Exception dsNx) { Code.Core.DSDebug.Verbose("[AbilitySystem] " + dsNx.Message); }
                 }
@@ -341,35 +329,8 @@ namespace Code.Combat
                     }
                 }
 
-                // 战斗表现层（v0.18.47）：伤害命中演出——登神单位出手时触发星形/火花/碎片/音效，大伤害追加击停
-                // （仅登神攻击者触发，避免原版生物互殴被演出刷屏）
-                try
-                {
-                    if (cosmetic && from != null && CultivationData.IsAscended(from))
-                    {
-                        Code.Combat.Fx.CombatFxDirector.HitImpact(__instance, damage);
-                    }
-                }
-                catch (System.Exception dsFxEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 命中演出失败: " + dsFxEx.Message); }
-
-                // 战斗表现：命中震屏（纯表现，不影响伤害/状态）；伤害数字飘字已按需求移除
-                try
-                {
-                    if (cosmetic && from != null && __instance != null && CultivationData.IsAscended(from))
-                    {
-                        int attackerTier = CultivationData.GetRealmTier(from);
-                        Code.Combat.Fx.CombatFxDirector.HitShake(damage, attackerTier);
-                    }
-                }
-                catch (System.Exception dsNumEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 命中震屏失败: " + dsNumEx.Message); }
-
-                // v0.21.43 战斗叙事层：全部伤害计算完成后，按情境触发
-                //   对峙/绝境爆发/斩杀终幕/援护救援（纯表现层，零每帧成本）
-                if (cosmetic && from != null)
-                {
-                    try { Code.Combat.Fx.CombatNarrative.OnHit(from, __instance, damage); }
-                    catch (System.Exception dsNEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 叙事演出失败: " + dsNEx.Message); }
-                }
+                // 段 B/C：登神命中组合 + 震屏 + 战斗叙事（通用反馈层收口，用乘算后最终伤害）
+                CombatHitFeedback.Impact(from, __instance, damage, cosmetic);
 
                 if (damage <= 0f) DiagGetHit(__instance, pAttacker, damage, "内部乘算后伤害<=0");
                 pDamage = damage;
