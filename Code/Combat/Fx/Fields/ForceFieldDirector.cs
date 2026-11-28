@@ -16,6 +16,9 @@ namespace Code.Combat.Fx
         private static readonly List<int> _removeBuf = new List<int>();
         private static int _nextId;
 
+        /// <summary>当前存活物理场数量（调试面板只读监控）。</summary>
+        public static int LiveCount => _fields.Count;
+
         /// <summary>挂到跟随单位身上的力场。返回场 id；门禁/上限不足返回 -1。</summary>
         public static int Attach(Actor actor, ForceFieldKind kind, float radius,
             float strength, float falloff, float life)

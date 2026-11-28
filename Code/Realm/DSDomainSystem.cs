@@ -27,6 +27,13 @@ namespace Code.Realm
         internal static readonly Dictionary<Actor, float> s_active = new Dictionary<Actor, float>();
         private static readonly List<Actor> s_activeBuf = new List<Actor>();
 
+        /// <summary>当前参战活跃单位数（调试面板只读监控）。</summary>
+        public static int LiveActiveCount => s_active.Count;
+        /// <summary>当前挂在场域视觉名单上的单位数（调试面板只读监控）。</summary>
+        public static int LiveFieldVisualCount => s_fieldVisual.Count;
+        /// <summary>当前压制结果缓存条数（调试面板只读监控）。</summary>
+        public static int LiveSuppressedCount => s_suppressed.Count;
+
         /// <summary>v0.59.44：超能领域场域(AbilityField)强制视觉名单。仅喂领域视觉层持续显示，
         /// 不参与 Pulse 逻辑脉冲；施法者同时存活多个场域时按引用计数，归零才移出。</summary>
         internal static readonly Dictionary<Actor, int> s_fieldVisual = new Dictionary<Actor, int>();

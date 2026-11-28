@@ -37,6 +37,18 @@ namespace Code.Realm.AbilityCodex
         private static readonly System.Collections.Generic.Dictionary<Actor, float> _lastAt =
             new System.Collections.Generic.Dictionary<Actor, float>();
 
+        /// <summary>当前在冷却表内的单位数（调试面板只读监控）。</summary>
+        internal static int LiveCount => _lastAt.Count;
+
+        /// <summary>某单位剩余瞬移冷却秒数；不在冷却表返回 0（调试面板只读）。</summary>
+        internal static float RemainingCooldown(Actor pActor)
+        {
+            if (pActor == null) return 0f;
+            if (!_lastAt.TryGetValue(pActor, out float last)) return 0f;
+            float remain = CooldownSec - (Time.unscaledTime - last);
+            return remain > 0f ? remain : 0f;
+        }
+
         // ---------------- 决策 ----------------
 
         /// <summary>

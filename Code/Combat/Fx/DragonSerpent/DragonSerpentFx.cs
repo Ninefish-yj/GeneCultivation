@@ -19,6 +19,9 @@ namespace Code.Combat.Fx
         private static readonly List<int> _removeBuf = new List<int>();
         private static int _nextId;
 
+        /// <summary>当前存活光龙数量（调试面板只读监控）。</summary>
+        public static int LiveCount => _dragons.Count;
+
         /// <summary>在单位处升起一条光龙。返回实例 id；单位死亡 / 池满返回 -1。</summary>
         public static int Start(Actor actor, Color bodyColor, Color headColor, float life = DefaultLife)
         {

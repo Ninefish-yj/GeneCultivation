@@ -73,6 +73,16 @@ namespace Code.Realm.AbilityCodex
         internal static readonly Dictionary<Actor, CostLedgerEntry> _ledger =
             new Dictionary<Actor, CostLedgerEntry>(64);
 
+        /// <summary>当前在册记账单位数（调试面板只读监控）。</summary>
+        internal static int LedgerCount => _ledger.Count;
+
+        /// <summary>读取某单位的账本条目；无账返回 false（调试面板只读，不写账）。</summary>
+        internal static bool TryGetLedger(Actor pActor, out CostLedgerEntry pEntry)
+        {
+            if (pActor == null) { pEntry = null; return false; }
+            return _ledger.TryGetValue(pActor, out pEntry);
+        }
+
         /// <summary>世界切换/清场（CombatFxDirector.ClearAll 调用）。</summary>
         internal static void Clear()
         {

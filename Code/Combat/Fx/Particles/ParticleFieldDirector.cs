@@ -17,6 +17,9 @@ namespace Code.Combat.Fx
         private static readonly List<int> _removeBuf = new List<int>();
         private static int _nextId;
 
+        /// <summary>当前存活粒子场数量（调试面板只读监控）。</summary>
+        public static int LiveCount => _fields.Count;
+
         /// <summary>挂到单位身上（跟随）。返回场 id；门禁/上限不足时返回 -1。</summary>
         public static int Attach(Actor actor, ParticleFieldProfile profile, Color color)
         {

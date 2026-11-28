@@ -54,6 +54,9 @@ namespace Code.Combat.Fx
         private static readonly List<long> _removeBuf = new List<long>();
         private static float _nextScan;
 
+        /// <summary>当前被场域纹路跟踪的单位数量（调试面板只读监控）。</summary>
+        public static int LiveCount => _tracked.Count;
+
         /// <summary>记录一次战斗（挨打/打人都算）。由 CombatFxDirector 在伤害时调用。</summary>
         public static void Track(Actor actor)
         {

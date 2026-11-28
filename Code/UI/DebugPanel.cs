@@ -25,6 +25,7 @@ namespace Code.UI
         private List<Actor> _actorListCache = new List<Actor>();
         private bool _actorListDirty = true;
         private Vector2 _actorListScroll = Vector2.zero;
+        private string _morphAssetId = "fire_elemental";
         private string _statusMessage = "";
         private float _statusTimer = 0f;
 
@@ -200,6 +201,11 @@ namespace Code.UI
             DrawStatusRow(UILocalization.Get("debug_void_rifts"), Disaster.DisasterManager.GetRiftCount().ToString(), Color.red);
             DrawStatusRow(UILocalization.Get("debug_barrier"), $"{Disaster.DisasterManager.GetBarrierIntegrity():F1}%",
                 Disaster.DisasterManager.GetBarrierIntegrity() > 50 ? Color.green : Color.red);
+            // 纪元 / 主宰 / 真神 / 维度空间 观测
+            var dominator = RealmJudge.GetCurrentDominator();
+            DrawStatusRow("纪元", $"{RealmJudge.GetCurrentEra()} {RealmJudge.GetEraName(RealmJudge.GetCurrentEra())} · 主宰{(dominator != null ? dominator.Name : "无")}", Color.magenta);
+            DrawStatusRow("真神在册", TrueGodManager.GetTrueGodCount().ToString(), Color.yellow);
+            DrawStatusRow("维度空间", $"{(Code.Dimension.DimensionRealmManager.GetRealmEnergyStable() ? "能量稳定" : "能量不稳")} · 等级 {Code.Dimension.DimensionRealmManager.GetRealmLevel()} · 总修炼倍率 {Code.Dimension.DimensionRealmManager.GetTotalCultivationMultiplier():F2}x", Color.cyan);
             DrawStatusRow(UILocalization.Get("debug_cult_rate"), $"{CultivationConfig.CultivationRateMultiplier:F1}x", Color.white);
             DrawStatusRow(UILocalization.Get("debug_awaken_chance"), $"{CultivationConfig.MortalAwakenChance * 100:F1}%", Color.white);
             // v0.26.31：觉醒人口占比软上限（0 = 不限制）
@@ -225,6 +231,25 @@ namespace Code.UI
                 AnnualTickManager.HasPendingAnnualSteps ? Color.yellow : Color.white);
             DrawStatusRow("存活粒子", PerfMeterSafe(() => Code.Combat.Fx.CombatFxCore.Live).ToString(),
                 Code.Combat.Fx.CombatFxCore.Live > 400 ? Color.yellow : Color.white);
+
+            // ===== 子系统存活注册表（排查特效残留 / 漏清 / 高占用）=====
+            GUILayout.Space(6f);
+            GUILayout.Label("子系统存活（注册表计数）", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
+            DrawStatusRow("领域活跃单位", PerfMeterSafe(() => Code.Realm.DSDomainSystem.LiveActiveCount).ToString(), Color.white);
+            DrawStatusRow("领域场域视觉", PerfMeterSafe(() => Code.Realm.DSDomainSystem.LiveFieldVisualCount).ToString(), Color.white);
+            DrawStatusRow("领域压制缓存", PerfMeterSafe(() => Code.Realm.DSDomainSystem.LiveSuppressedCount).ToString(), Color.gray);
+            DrawStatusRow("粒子场", PerfMeterSafe(() => Code.Combat.Fx.ParticleFieldDirector.LiveCount).ToString(), Color.white);
+            DrawStatusRow("物理场", PerfMeterSafe(() => Code.Combat.Fx.ForceFieldDirector.LiveCount).ToString(), Color.white);
+            DrawStatusRow("拖尾", PerfMeterSafe(() => Code.Combat.Fx.TrailSystem.LiveCount).ToString(), Color.white);
+            DrawStatusRow("光龙", PerfMeterSafe(() => Code.Combat.Fx.DragonSerpentFx.LiveCount).ToString(), Color.white);
+            DrawStatusRow("大招序列", PerfMeterSafe(() => Code.Combat.Fx.UltimateDirector.LiveCount).ToString(), Color.white);
+            DrawStatusRow("领域光环", PerfMeterSafe(() => Code.Combat.Fx.DomainAuraFx.LiveCount).ToString(), Color.white);
+            DrawStatusRow("领域场域", PerfMeterSafe(() => Code.Combat.Fx.DomainFieldFx.LiveCount).ToString(), Color.white);
+            DrawStatusRow("代价账本在册", PerfMeterSafe(() => Code.Realm.AbilityCodex.AbilityCostLedger.LedgerCount).ToString(), Color.cyan);
+            DrawStatusRow("瞬移冷却在册", PerfMeterSafe(() => Code.Realm.AbilityCodex.AbilityShift.LiveCount).ToString(), Color.gray);
+            DrawStatusRow("环境氛围", Code.Combat.Fx.AmbientDirector.IsActive ? UILocalization.Get("debug_on") : UILocalization.Get("debug_off"),
+                Code.Combat.Fx.AmbientDirector.IsActive ? Color.yellow : Color.gray);
+
             for (int i = 0; i < (int)PerfMeter.Section.Count; i++)
             {
                 PerfMeter.Section s = (PerfMeter.Section)i;
@@ -362,6 +387,136 @@ namespace Code.UI
             {
                 ForceAllUnitsFight();
                 SetStatus("已让全场单位互相战斗");
+            }
+            GUILayout.EndHorizontal();
+
+            // ===== 特效与运行时表清理（排查残留 / 漏清 / 高占用）=====
+            GUILayout.Space(12f);
+            GUILayout.Label("特效与状态清理", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("清空全部特效演出", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                try
+                {
+                    Code.Combat.Fx.CombatFxDirector.ClearAll();
+                    SetStatus("已清空全部特效演出");
+                }
+                catch (Exception e) { DSDebug.Warning("[DebugPanel] 清空特效异常: " + e.Message); SetStatus("清空特效失败"); }
+            }
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("清空领域名单", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                try { Code.Realm.DSDomainSystem.ClearActive(); SetStatus("已清空领域活跃名单"); }
+                catch (Exception e) { DSDebug.Warning("[DebugPanel] 清领域名单异常: " + e.Message); }
+            }
+            if (GUILayout.Button("清空代价账本", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                try { Code.Realm.AbilityCodex.AbilityCostLedger.Clear(); SetStatus("已清空代价账本"); }
+                catch (Exception e) { DSDebug.Warning("[DebugPanel] 清账本异常: " + e.Message); }
+            }
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("清空瞬移冷却表", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                try { Code.Realm.AbilityCodex.AbilityShift.Clear(); SetStatus("已清空瞬移冷却表"); }
+                catch (Exception e) { DSDebug.Warning("[DebugPanel] 清冷却表异常: " + e.Message); }
+            }
+            GUILayout.EndHorizontal();
+
+            // ===== 纪元 / 神殿 / 组织 / 统计 复位与触发 =====
+            GUILayout.Space(12f);
+            GUILayout.Label("纪元 / 神殿 / 组织 / 统计", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("复位年度管线", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                try { AnnualTickManager.ResetYearTracker(); SetStatus("年度管线已复位"); }
+                catch (Exception e) { DSDebug.Warning("[DebugPanel] 复位年度管线异常: " + e.Message); }
+            }
+            if (GUILayout.Button("重置纪元", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                try { RealmJudge.ResetEras(); SetStatus("纪元历史已重置"); }
+                catch (Exception e) { DSDebug.Warning("[DebugPanel] 重置纪元异常: " + e.Message); }
+            }
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("切换超神纪元", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                try { RealmJudge.SwitchToTrueGodEra(); SetStatus("已尝试切换超神纪元（无真神则锁定）"); }
+                catch (Exception e) { DSDebug.Warning("[DebugPanel] 切换纪元异常: " + e.Message); }
+            }
+            if (GUILayout.Button("召神下凡×1", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                try
+                {
+                    int n = Code.Realm.TrueGodManager.ReturnGodToWorld(1);
+                    SetStatus(n > 0 ? $"已召回 {n} 位神下凡" : "召回失败（归档池为空）");
+                }
+                catch (Exception e) { DSDebug.Warning("[DebugPanel] 召神下凡异常: " + e.Message); }
+            }
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("随机召神", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                try
+                {
+                    string name = Code.Realm.TrueGodManager.TrySummonRandomGod();
+                    SetStatus(!string.IsNullOrEmpty(name) ? $"已召出: {name}" : "召神失败（归档池为空）");
+                }
+                catch (Exception e) { DSDebug.Warning("[DebugPanel] 随机召神异常: " + e.Message); }
+            }
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("重建组织列表", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                try { Code.Sect.SectManager.RebuildFromActors(); SetStatus("组织列表已按单位重建"); }
+                catch (Exception e) { DSDebug.Warning("[DebugPanel] 重建组织异常: " + e.Message); }
+            }
+            if (GUILayout.Button("清空运行时组织", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                try { Code.Sect.SectManager.ClearRuntime(); SetStatus("运行时组织已清空"); }
+                catch (Exception e) { DSDebug.Warning("[DebugPanel] 清空组织异常: " + e.Message); }
+            }
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("重置全局统计", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                try { DSGlobalStats.Reset(); SetStatus("全局统计计数器已重置"); }
+                catch (Exception e) { DSDebug.Warning("[DebugPanel] 重置统计异常: " + e.Message); }
+            }
+            if (GUILayout.Button("复位先驱名录", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                try { RealmJudge.ResetPioneers(); SetStatus("先驱名录已复位"); }
+                catch (Exception e) { DSDebug.Warning("[DebugPanel] 复位先驱异常: " + e.Message); }
+            }
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("清空所有真神", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                try { Code.Realm.TrueGodManager.ClearAllTrueGods(); SetStatus("所有真神已清空"); }
+                catch (Exception e) { DSDebug.Warning("[DebugPanel] 清空真神异常: " + e.Message); }
+            }
+            if (GUILayout.Button("重建维度居民", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                try { Code.Dimension.DimensionRealmManager.RebuildInhabitants(); SetStatus("维度居民列表已重建"); }
+                catch (Exception e) { DSDebug.Warning("[DebugPanel] 重建维度居民异常: " + e.Message); }
+            }
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("重建阶位名额缓存", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                try { RealmJudge.RebuildTierCountCache(); SetStatus("阶位名额缓存已重建"); }
+                catch (Exception e) { DSDebug.Warning("[DebugPanel] 重建名额缓存异常: " + e.Message); }
             }
             GUILayout.EndHorizontal();
         }

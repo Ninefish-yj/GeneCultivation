@@ -38,6 +38,9 @@ namespace Code.Combat.Fx
         private static readonly List<Vector2> _pts = new List<Vector2>(DefaultPoints);
         private static int _nextId;
 
+        /// <summary>当前存活拖尾数量（调试面板只读监控）。</summary>
+        public static int LiveCount => _trails.Count;
+
         /// <summary>挂单位拖尾（挥击期跟随武器/单位锚点近似）。返回拖尾 id；失败返回 -1。</summary>
         public static int Start(Actor pActor, Sprite pArt, Color pTint, float pWidth, float pSegLife, float pRecordDur)
         {

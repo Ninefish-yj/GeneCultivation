@@ -17,6 +17,9 @@ namespace Code.Combat.Fx
         private static readonly List<UltimateSequence> _sequences = new List<UltimateSequence>(8);
         private static readonly List<UltimateSequence> _removeBuf = new List<UltimateSequence>(8);
 
+        /// <summary>当前在播大招时间轴数量（调试面板只读监控）。</summary>
+        public static int LiveCount => _sequences.Count;
+
         /// <summary>播放一条大招时间轴。超出并发上限时丢弃。</summary>
         public static void Play(Actor actor, Vector2 point, Color color, int tier, PhaseTrack[] tracks)
         {

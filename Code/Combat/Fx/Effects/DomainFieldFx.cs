@@ -76,6 +76,9 @@ namespace Code.Combat.Fx
         private static readonly List<long> _removeBuf = new List<long>();
         private static readonly List<Actor> _activeBuf = new List<Actor>(64);
         private static readonly HashSet<long> _activeIds = new HashSet<long>();
+
+        /// <summary>当前被领域场域视觉跟踪的单位数量（调试面板只读监控）。</summary>
+        public static int LiveCount => _tracked.Count;
         /// <summary>元素帧书占用计数（id → 使用者数）；用于限制同屏常驻的帧书种类。</summary>
         private static readonly Dictionary<string, int> _bookUsers = new Dictionary<string, int>();
 
