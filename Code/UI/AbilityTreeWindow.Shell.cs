@@ -119,7 +119,8 @@ namespace Code.UI
             GUILayout.Space(8f);
 
             AbilityCodexEntry cur = AbilityCodexIdentity.Get(_actor);
-            _navScroll = GUILayout.BeginScrollView(_navScroll, false, true);
+            Rect navArea = new Rect(_navRect.x + 18f, 22f, innerW, Screen.height - 44f);
+            _navScroll = DSTouchScroll.Handle(GUILayout.BeginScrollView(_navScroll, false, true), navArea);
             for (int i = 0; i < 12; i++)
             {
                 int si = i;
@@ -305,8 +306,9 @@ namespace Code.UI
                 Event.current.Use();
             }
 
-            GUILayout.BeginArea(new Rect(_cardRect.x + 18f, _cardRect.y + 30f, _cardRect.width - 36f, _cardRect.height - 44f));
-            _cardScroll = GUILayout.BeginScrollView(_cardScroll, false, true);
+            Rect cardArea = new Rect(_cardRect.x + 18f, _cardRect.y + 30f, _cardRect.width - 36f, _cardRect.height - 44f);
+            GUILayout.BeginArea(cardArea);
+            _cardScroll = DSTouchScroll.Handle(GUILayout.BeginScrollView(_cardScroll, false, true), cardArea);
             DrawCardContent();
             GUILayout.EndScrollView();
             GUILayout.EndArea();

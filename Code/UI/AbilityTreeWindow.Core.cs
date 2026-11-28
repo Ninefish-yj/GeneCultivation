@@ -63,6 +63,7 @@ namespace Code.UI
         private bool _dragMoved;
         private Vector2 _dragStart;
         private Vector2 _panStart;
+        private float _prevPinchDist = 0f;
 
         private bool[] _open = new bool[12];
         private string _selected = "";
@@ -205,6 +206,7 @@ namespace Code.UI
 
             BuildNodes();
             HandleInput();
+            if (Event.current.type == EventType.Repaint) HandleTouchPolledInput();
             DrawEdges();
             DrawNodes();
             DrawHeader();
@@ -218,24 +220,23 @@ namespace Code.UI
 
         private void HandleInput()
         {
+            // 有触摸触点时交给轮询分支，避免触摸合成鼠标事件造成双轨
+            if (Input.touchCount > 0) return;
+
             Event e = Event.current;
             if (e == null) return;
 
             if (e.type == EventType.ScrollWheel)
             {
-                if (_cardRect.Contains(e.mousePosition) || _navRect.Contains(e.mousePosition)) return;
-                Vector2 before = ToWorld(e.mousePosition);
-                _zoom = Mathf.Clamp(_zoom * (1f - e.delta.y * 0.08f), ZOOM_MIN, ZOOM_MAX);
-                Vector2 after = ToWorld(e.mousePosition);
-                _pan += after - before;
+                if (IsOverChrome(e.mousePosition)) return;
+                ApplyZoomAt(e.mousePosition, 1f - e.delta.y * 0.08f);
                 e.Use();
                 return;
             }
 
             if (e.type == EventType.MouseDown && e.button == 0)
             {
-                if (_headerRect.Contains(e.mousePosition) || _navRect.Contains(e.mousePosition)
-                    || _cardRect.Contains(e.mousePosition)) return;
+                if (IsOverChrome(e.mousePosition)) return;
                 _dragging = true;
                 _dragMoved = false;
                 _dragStart = e.mousePosition;
@@ -256,6 +257,74 @@ namespace Code.UI
                 _dragging = false;
                 if (!_dragMoved) ClickAt(e.mousePosition);
                 e.Use();
+            }
+        }
+
+        /// <summary>点落在标题/导航/详情卡等控件区，不接管星图平移缩放</summary>
+        private bool IsOverChrome(Vector2 p)
+        {
+            return _headerRect.Contains(p) || _navRect.Contains(p) || _cardRect.Contains(p);
+        }
+
+        /// <summary>以锚点（GUI 屏幕坐标）为中心缩放，滚轮与捏合共用</summary>
+        private void ApplyZoomAt(Vector2 anchor, float factor)
+        {
+            float before = _zoom;
+            _zoom = Mathf.Clamp(_zoom * factor, ZOOM_MIN, ZOOM_MAX);
+            if (Mathf.Abs(_zoom - before) > 0.0001f)
+            {
+                Vector2 beforeW = ToWorld(anchor);
+                Vector2 afterW = ToWorld(anchor);
+                _pan += afterW - beforeW;
+            }
+        }
+
+        /// <summary>触屏轮询（Repaint 一帧一次）：双指捏合缩放 + 单指拖拽平移/点选</summary>
+        private void HandleTouchPolledInput()
+        {
+            if (Input.touchCount >= 2)
+            {
+                _dragging = false;
+                _dragMoved = false;
+                Touch t0 = Input.GetTouch(0), t1 = Input.GetTouch(1);
+                Vector2 mid = (t0.position + t1.position) * 0.5f;
+                mid.y = Screen.height - mid.y; // 触摸原点左下 → GUI 原点左上
+                if (!IsOverChrome(mid))
+                {
+                    float d = Vector2.Distance(t0.position, t1.position);
+                    if (_prevPinchDist > 0f && Mathf.Abs(d - _prevPinchDist) > 1f)
+                        ApplyZoomAt(mid, d / _prevPinchDist);
+                    _prevPinchDist = d;
+                }
+                else _prevPinchDist = 0f;
+                return;
+            }
+
+            _prevPinchDist = 0f;
+            if (Input.touchCount != 1) return;
+
+            Touch t = Input.GetTouch(0);
+            Vector2 p = t.position;
+            p.y = Screen.height - p.y;
+            if (IsOverChrome(p)) { _dragging = false; return; }
+
+            if (t.phase == TouchPhase.Began)
+            {
+                _dragging = true;
+                _dragMoved = false;
+                _dragStart = p;
+                _panStart = _pan;
+            }
+            else if (t.phase == TouchPhase.Moved && _dragging)
+            {
+                Vector2 d = p - _dragStart;
+                if (d.sqrMagnitude > 12f) _dragMoved = true;
+                _pan = _panStart + d / _zoom;
+            }
+            else if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled)
+            {
+                _dragging = false;
+                if (!_dragMoved) ClickAt(p);
             }
         }
 
