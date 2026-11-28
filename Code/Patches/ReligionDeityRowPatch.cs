@@ -62,38 +62,10 @@ namespace Code.Patches
             }
         }
 
-        /// <summary>解析神明显示文本；summonKey 非空表示可从回归池召回</summary>
+        /// <summary>解析神明显示文本；summonKey 非空表示可从回归池召回。解析逻辑见 ReligionDeityResolver。</summary>
         private static void ResolveDeity(Religion religion, out string text, out string summonKey)
         {
-            text = null;
-            summonKey = null;
-
-            Actor creator = Code.Data.ActorLookup.ById(religion.data.creator_id);
-            if (creator != null)
-            {
-                // v0.47.75：只要单位身上存有神名就优先显示神名（不再限定 13 阶；
-                // 12 阶真神若通过回归/其他途径已有神名，也应显示神名）
-                string divine = Code.Realm.RealmMechanics.GetLocalizedDivineName(creator);
-                if (!string.IsNullOrEmpty(divine)) { text = divine; return; }
-
-                int tier = Code.Data.CultivationData.GetRealmTier(creator);
-                if (tier >= 11) { text = creator.getName(); return; }
-                return;   // 非修炼单位：保持 ??
-            }
-
-            // 创建者已陨落：在神系回归池里按单位名找（创教时记录的是 creator_name）
-            string creatorName = religion.data.creator_name;
-            if (string.IsNullOrEmpty(creatorName)) return;
-            var pool = Code.Realm.TrueGodManager.GetReincarnations();
-            if (pool == null) return;
-            for (int i = 0; i < pool.Count; i++)
-            {
-                var god = pool[i];
-                if (god == null || !string.Equals(god.Name, creatorName, StringComparison.Ordinal)) continue;
-                text = !string.IsNullOrEmpty(god.DivineName) ? god.DivineName : god.Name;
-                summonKey = !string.IsNullOrEmpty(god.DivineName) ? god.DivineName : god.Name;
-                return;
-            }
+            text = Code.Realm.ReligionDeityResolver.ResolveDeityName(religion, out summonKey);
         }
 
         /// <summary>召回仪式：从回归池拉回该神明并提示</summary>

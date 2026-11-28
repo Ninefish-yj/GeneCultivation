@@ -158,6 +158,20 @@ namespace Code.UI
                     ShowStatRow(__instance, UILocalization.Get("unit_faith"), faithText,
                         null, MetaType.None, -1L, false, null, null, null, false);
                 }
+                // 行1.35：信徒虔诚度与档位（在教的低阶单位；神自己走上面的信仰行，不重复列信徒档位）
+                string pietyText = Safe(() => BuildPietyText(actor, tier));
+                if (!string.IsNullOrEmpty(pietyText))
+                {
+                    ShowStatRow(__instance, UILocalization.Get("unit_piety"), pietyText,
+                        null, MetaType.None, -1L, false, null, null, null, false);
+                }
+                // 行1.36：信仰对象（所信神明；凡人创教回退宗教名，取不到不挂行）
+                string deityText = Safe(() => BuildDeityText(actor, tier));
+                if (!string.IsNullOrEmpty(deityText))
+                {
+                    ShowStatRow(__instance, UILocalization.Get("unit_deity"), deityText,
+                        null, MetaType.None, -1L, false, null, null, null, false);
+                }
                 // 超能能量不再单独列行：同一份数值已由条区（AbilityEnergyBarRegistry）承载，
                 // 条上文本就是"当前值/下一境界门槛"，详情窗里再列一行属于重复。
                 // 行3：失控指数
@@ -434,6 +448,54 @@ namespace Code.UI
             catch
             {
                 return "";
+            }
+        }
+
+        /// <summary>信徒虔诚度档位文本；未入教或高阶神自己返回空串（神走信仰行，不重复列信徒档位）。</summary>
+        private static string BuildPietyText(Actor actor, int tier)
+        {
+            try
+            {
+                if (actor == null || actor.religion == null) return "";
+                if (tier >= 11) return ""; // 登神级及以上是神，不按信徒列档位
+                float piety = Data.CultivationData.GetPiety(actor);
+                var believerTier = VanillaIntegration.TierOfPiety(piety);
+                return string.Format("{0} {1:F0}", PietyTierName(believerTier), piety);
+            }
+            catch
+            {
+                return "";
+            }
+        }
+
+        /// <summary>信仰对象文本：神明名优先，凡人创教回退宗教名；未入教、高阶神自己或对象取不到时返回空串。</summary>
+        private static string BuildDeityText(Actor actor, int tier)
+        {
+            try
+            {
+                if (actor == null || actor.religion == null) return "";
+                if (tier >= 11) return "";
+                string deity = Code.Realm.ReligionDeityResolver.ResolveDeityName(actor.religion, out _);
+                return !string.IsNullOrEmpty(deity) ? deity : actor.religion.name;
+            }
+            catch
+            {
+                return "";
+            }
+        }
+
+        /// <summary>六档信徒档位名（中/英双语，按当前语言取；与基因层级同口径，档位名不进本地化 JSON）。</summary>
+        private static string PietyTierName(VanillaIntegration.BelieverTier tier)
+        {
+            bool isEnglish = UILocalization.CurrentLanguage == "en";
+            switch (tier)
+            {
+                case VanillaIntegration.BelieverTier.Saint:   return isEnglish ? "Saint"          : "圣徒";
+                case VanillaIntegration.BelieverTier.Zealot: return isEnglish ? "Zealot"        : "狂信徒";
+                case VanillaIntegration.BelieverTier.Devout: return isEnglish ? "Devout"       : "虔信徒";
+                case VanillaIntegration.BelieverTier.True:   return isEnglish ? "True Believer" : "真信徒";
+                case VanillaIntegration.BelieverTier.Lay:    return isEnglish ? "Lay Believer"  : "泛信徒";
+                default:                                      return isEnglish ? "Nominal"      : "伪信徒";
             }
         }
         /// <summary>构建称号信息文本（当前称号 + 境界后缀）</summary>
