@@ -181,7 +181,8 @@ namespace Code.UI
             }
             catch (Exception e)
             {
-                DSDebug.Error("[超能树] 绘制异常，自动关闭: " + e.Message);
+                // 落盘完整堆栈（ToString 含异常类型与行号），否则实机只看到一句 Message 无法定位崩溃点
+                DSDebug.Error("[超能树] 绘制异常，自动关闭: " + e.ToString());
                 Hide();
             }
         }
