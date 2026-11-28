@@ -105,6 +105,10 @@ namespace Code.Combat
                             __instance.getMaxHealth());
                     }
                     catch (System.Exception dsExF) { Code.Core.DSDebug.Verbose("[Feel] " + dsExF.Message); }
+
+                    // 阶段 1 承接层：通知攻击者当前超能子系统命中目标（基类空实现，专属表现由覆写条目提供）
+                    try { Code.Realm.AbilityCodex.AbilitySystemManager.NotifyHit(from, __instance); }
+                    catch (System.Exception dsNx) { Code.Core.DSDebug.Verbose("[AbilitySystem] " + dsNx.Message); }
                 }
 
                 // ================= v0.21.28 觉醒衔击 =================

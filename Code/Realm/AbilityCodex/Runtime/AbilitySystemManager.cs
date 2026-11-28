@@ -188,5 +188,31 @@ namespace Code.Realm.AbilityCodex
             }
             return true;
         }
+
+        /// <summary>受击命中回调：把攻击者当前持有的超能子系统通知到命中目标（阶段 1 承接层入口）。
+        /// 基类 <see cref="AbilitySystem.OnHit"/> 默认为空，专属命中表现由覆写条目实现；本入口不触发任何伤害/状态结算。</summary>
+        public static void NotifyHit(Actor pAttacker, Actor pVictim)
+        {
+            if (pAttacker == null || pVictim == null || !pAttacker.isAlive()) return;
+            try
+            {
+                AbilityCodexEntry entry = AbilityCodexIdentity.Get(pAttacker);
+                if (entry == null) return;
+                AbilitySystem system = AbilitySystemRegistry.Resolve(entry.Id);
+                if (system == null) return;
+
+                int stage = 1;
+                try { stage = AbilityCodexStages.StageOf(pAttacker); }
+                catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] hit stage " + entry.Id + " " + ex.Message); }
+
+                Vector2 center = FxAnchors.Of(pVictim, pVictim.current_position);
+                AbilityRuntimeState state = AbilityRuntimeState.Of(pAttacker, entry.Id);
+                var ctx = new AbilityCastContext(pAttacker, pVictim, center, entry, system, state, stage);
+
+                try { system.OnHit(ctx, pVictim); }
+                catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] hit " + entry.Id + " " + ex.Message); }
+            }
+            catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] notifyHit " + ex.Message); }
+        }
     }
 }
