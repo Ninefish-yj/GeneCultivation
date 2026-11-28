@@ -3,6 +3,7 @@
 using UnityEngine;
 using System.IO;
 using System.Linq;
+using System.Collections.Generic;
 
 namespace Code.Core
 {
@@ -256,6 +257,38 @@ namespace Code.Core
             WriteToFile("ERROR", message);
             PushBread("ERROR", message);
             FlushBread(true);
+        }
+
+        // -------------------------------------------------- 诊断埋点 --
+        // 只读观测用：始终落盘到 debug_log（不受 Verbose 开关控制），带同类 2s / 每秒上限的轻量限频。
+        // 仅记录攻击/受伤链路的可疑样本，不参与任何业务数值计算。
+        private const float DIAG_THROTTLE_SEC = 2f;
+        private const int DIAG_MAX_PER_SEC = 12;
+        private static readonly Dictionary<string, float> _diagNextAt = new Dictionary<string, float>();
+        private static float _diagWindowAt;
+        private static int _diagWindowCount;
+
+        public static void Diagnostic(string message)
+        {
+            if (string.IsNullOrEmpty(message)) return;
+            try
+            {
+                float now = System.Environment.TickCount / 1000f;
+                if (now - _diagWindowAt >= 1f) { _diagWindowAt = now; _diagWindowCount = 0; }
+                if (_diagWindowCount >= DIAG_MAX_PER_SEC) return;
+
+                string key = message.Length <= 96 ? message : message.Substring(0, 96);
+                if (_diagNextAt.TryGetValue(key, out float nextAt) && now < nextAt) return;
+                _diagNextAt[key] = now + DIAG_THROTTLE_SEC;
+                _diagWindowCount++;
+
+                WriteToFile("DIAG", message);
+                Debug.Log("[GeneCultivation] " + message);
+            }
+            catch (System.Exception)
+            {
+                // 诊断失败绝不影响战斗
+            }
         }
 
         // -------------------------------------------------- 崩溃面包屑 --

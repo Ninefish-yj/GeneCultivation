@@ -49,6 +49,35 @@ namespace Code.Data
                 return false;
             }
         }
+        /// <summary>只读读取原版 stats["key"]（BaseSimObject.stats 是 internal，必须反射）。诊断埋点专用，不写回。</summary>
+        public static bool TryGetStat(BaseSimObject pObject, string pKey, out float pValue)
+        {
+            pValue = 0f;
+            if (pObject == null || string.IsNullOrEmpty(pKey)) return false;
+            try
+            {
+                if (_statsField == null)
+                    _statsField = typeof(BaseSimObject).GetField("stats",
+                        BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                if (_statsField == null) return false;
+
+                object stats = _statsField.GetValue(pObject);
+                if (stats == null) return false;
+
+                if (_statsIndexer == null)
+                    _statsIndexer = stats.GetType().GetProperty("Item", new[] { typeof(string) });
+                if (_statsIndexer == null) return false;
+
+                object cur = _statsIndexer.GetValue(stats, new object[] { pKey });
+                pValue = cur is float f2 ? f2 : System.Convert.ToSingle(cur);
+                return true;
+            }
+            catch (System.Exception)
+            {
+                return false;
+            }
+        }
+
         /// <summary>取 BaseSimObject 内部持有的 Actor（BaseSimObject.a）。非 Actor 型 sim 对象返回 null。</summary>
         public static Actor GetActor(BaseSimObject pObject)
         {

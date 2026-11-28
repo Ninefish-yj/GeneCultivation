@@ -27,8 +27,16 @@ namespace Code.Combat
             bool pSkipIfShake,
             bool pMetallicWeapon)
         {
-            if (pDamage <= 0f) return;
-            if (float.IsNaN(pDamage) || float.IsInfinity(pDamage)) { pDamage = 0f; return; }
+            if (pDamage <= 0f)
+            {
+                DiagGetHit(__instance, pAttacker, pDamage, "入口伤害<=0");
+                return;
+            }
+            if (float.IsNaN(pDamage) || float.IsInfinity(pDamage))
+            {
+                DiagGetHit(__instance, pAttacker, pDamage, "NaN/Inf 已置零");
+                pDamage = 0f; return;
+            }
             try
             {
                 if (__instance == null)
@@ -58,6 +66,7 @@ namespace Code.Combat
                 if (from != null && from == __instance)
                 {
                     Code.Core.DSDebug.Verbose($"[自伤拦截] {__instance.getName()} 被自己的效果命中，已置零");
+                    DiagGetHit(__instance, pAttacker, damage, "自伤拦截置零");
                     pDamage = 0f;
                     return;
                 }
@@ -67,6 +76,7 @@ namespace Code.Combat
                 // 不为 null 但可能解析不出 Actor，旧写法会把这类普通攻击一并当成环境伤害置零。
                 if (pAttacker == null && Code.Realm.HighTierFlight.ImmuneToEnvironment(__instance))
                 {
+                    DiagGetHit(__instance, pAttacker, damage, "高阶环境伤害免疫置零");
                     pDamage = 0f;
                     return;
                 }
@@ -357,11 +367,37 @@ namespace Code.Combat
                     catch (System.Exception dsNEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 叙事演出失败: " + dsNEx.Message); }
                 }
 
+                if (damage <= 0f) DiagGetHit(__instance, pAttacker, damage, "内部乘算后伤害<=0");
                 pDamage = damage;
             }
             catch (Exception dsEx)
             {
                 DSDebug.Warning("[GeneCultivation] GetHit_Prefix 异常: " + dsEx.Message);
+            }
+        }
+
+        /// <summary>诊断埋点：记录一次可疑受伤样本（只读采集，不参与任何业务数值计算）。</summary>
+        private static void DiagGetHit(Actor victim, BaseSimObject pAttacker, float damage, string reason)
+        {
+            try
+            {
+                Actor from = Code.Data.SimObjectAccess.GetActor(pAttacker);
+                string victimName = victim != null ? victim.getName() : "<null>";
+                string fromName = from != null ? from.getName() : "<null>";
+                float atkDmg = 0f, atkMaxHp = 0f, defMaxHp = 0f;
+                if (from != null)
+                {
+                    Code.Data.SimObjectAccess.TryGetStat(from, "damage", out atkDmg);
+                    atkMaxHp = from.getMaxHealth();
+                }
+                if (victim != null) defMaxHp = victim.getMaxHealth();
+                string attackerType = pAttacker != null ? pAttacker.GetType().Name : "<null>";
+                Code.Core.DSDebug.Diagnostic(
+                    $"[受伤诊断] {reason} | 目标={victimName}(maxHp={defMaxHp:0}) 攻击者={fromName}({attackerType},dmg={atkDmg:0},maxHp={atkMaxHp:0}) 原始伤害={damage:0.##}");
+            }
+            catch (System.Exception diagEx)
+            {
+                Code.Core.DSDebug.Verbose("[受伤诊断] 采集失败: " + diagEx.Message);
             }
         }
     }
