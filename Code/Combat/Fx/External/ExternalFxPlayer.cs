@@ -163,8 +163,18 @@ namespace Code.Combat.Fx
             p.Loop = looped;
             // v0.59.8：单次演出按真实时间推进——大招击停时序列帧不停住；常驻循环仍随模拟时间走。
             p.ForceRealtime = !looped;
+
+            // 跟随型帧书：避免单层贴皮——地面类贴地，其余按头部锚点悬浮周身/头顶；
+            // 短滞后跟随形成绕体飞行感，低频脉冲做尺寸/明暗呼吸起伏。单次无跟随件不套用。
             p.FollowActor = follow;
             p.FollowOffset = Vector2.zero;
+            if (follow != null)
+            {
+                bool grounded = book.Layer == ExternalFxLayer.Ground;
+                p.Anchor(grounded ? FxAnchor.Center : FxAnchor.Head);
+                p.Lagged(0.12f);
+                p.Pulse(1.6f, 0.18f);
+            }
             if (ballistic) p.Moving(vel, 0f, 0f, 0f);
 
             // 混合模式：加色用于能量核心发光，普通 alpha 用于烟尘/碎屑/血泊。
