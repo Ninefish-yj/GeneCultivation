@@ -436,6 +436,14 @@ namespace Code.Realm.AbilityCodex
             if (pCtx.Stage >= 3)
                 AbilityKit.SelfStatus(pCtx.Caster, "burning", 4f);
         }
+
+        internal override void OnTick(AbilityCastContext pCtx, float pDt)
+        {
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.75f, 1.2f, 5f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "burning", 1.2f); // 熔池持续灼烧
+            if (pCtx.Stage >= 2)
+                AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.04f);
+        }
     }
 
     /// <summary>356 静电场：脚下处处惊雷，触碰即麻；施法者也带着电。</summary>

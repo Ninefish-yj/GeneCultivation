@@ -371,6 +371,14 @@ namespace Code.Realm.AbilityCodex
             if (pCtx.Stage >= 3)
                 AbilityKit.SelfStatus(pCtx.Caster, "slow", 4f); // 难逃宿命对决
         }
+
+        internal override void OnTick(AbilityCastContext pCtx, float pDt)
+        {
+            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 0.8f); // 对决场内受制无法脱身
+            if (pCtx.Stage >= 2)
+                AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.02f);
+        }
     }
 
     /// <summary>321 命运共享：与敌同命，伤敌一分自损半分。</summary>
