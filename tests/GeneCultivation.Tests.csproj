@@ -28,6 +28,12 @@
     <Compile Include="../Code/Combat/CombatBalance.Tiers.cs" Link="Source/CombatBalance.Tiers.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTypes.cs" Link="Source/AbilityCodexTypes.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCostLedger.Core.cs" Link="Source/AbilityCostLedger.Core.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Variants/CodexVariant.cs" Link="Source/CodexVariant.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Variants/CodexVariants.cs" Link="Source/CodexVariants.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Variants/VariantResolver.cs" Link="Source/VariantResolver.cs" />
+    <Compile Include="../Code/Combat/Fx/Ambience/ResidueKind.cs" Link="Source/ResidueKind.cs" />
+    <Compile Include="../Code/Combat/Fx/Style/SeriesStyle.cs" Link="Source/SeriesStyle.cs" />
+    <Compile Include="../Code/Combat/Fx/Style/SeriesStyleResolver.cs" Link="Source/SeriesStyleResolver.cs" />
   </ItemGroup>
 
 </Project>
