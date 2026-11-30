@@ -200,7 +200,7 @@ powershell -ExecutionPolicy Bypass -File tools/check-full.ps1
 
 ## Git 工作流
 
-完整规则见 [docs/GIT_WORKFLOW.md](./docs/GIT_WORKFLOW.md)：分支模型、提交粒度、rebase / cherry-pick、冲突处理、PR 模板、代理协作。
+完整规则见 [docs/GIT_WORKFLOW.md](GIT_WORKFLOW.md)：分支模型、提交粒度、rebase / cherry-pick、冲突处理、PR 模板、代理协作。
 
 日常三条：
 

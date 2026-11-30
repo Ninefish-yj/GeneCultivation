@@ -57,7 +57,7 @@
 
 > 本套文档是静态分析产物，**不会随代码自动同步**。改完代码请按 [扩展指南 §17 文档同步对照表](./12-extension-guide.md#17-文档同步对照表) 定位需要更新的篇章，或直接要求"同步 CodeWiki"。
 >
-> 本 Wiki 只讲**代码怎么运作**。超能机制、技能体系、特效规划等**设计侧文档**在 [AbilitySystemDesign](../AbilitySystemDesign/README.md)；全仓库文档的职责边界见 [文档地图](../文档地图.md)。
+> 本 Wiki 只讲**代码怎么运作**。超能机制、技能体系、特效规划等**设计侧文档**在 [AbilitySystemDesign](../AbilitySystemDesign/README.md)；全仓库文档的职责边界见 [文档地图](../docs/文档地图.md)。
 
 ## 4. 目录结构总览
 

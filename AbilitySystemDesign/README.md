@@ -2,7 +2,7 @@
 
 > 面向 WorldBox 基因修炼模组（GeneCultivation）超能图鉴系统｜文档随代码演进，当前对应 v0.57.2
 > 初版基于 `391ce4c8` 的代码结构设计，后续随代码同步修订
-> 代码实现见 [CodeWiki](../CodeWiki/README.md)；全仓库文档职责边界见 [文档地图](../文档地图.md)
+> 代码实现见 [CodeWiki](../CodeWiki/README.md)；全仓库文档职责边界见 [文档地图](../docs/文档地图.md)
 
 ## 一、这次做了什么
 

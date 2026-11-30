@@ -16,11 +16,11 @@
 
 ## 开发者文档
 
-- [文档地图](./文档地图.md)：**先看这份**——全仓库 27 份文档的职责、状态与阅读路径；
+- [文档地图](./docs/文档地图.md)：**先看这份**——全仓库 27 份文档的职责、状态与阅读路径；
 - [CodeWiki](./CodeWiki/README.md)：完整代码 Wiki（整体架构、模块职责、关键类与函数、依赖关系、构建运行方式）；
 - [AbilitySystemDesign](./AbilitySystemDesign/README.md)：超能系统的设计与数据（机制映射、技能体系、特效规划、参数规格）；
-- [DEVELOPMENT.md](./DEVELOPMENT.md)：开发指南（项目结构、核心模块速查、代码风格、提问模板）；
-- [PERF.md](./PERF.md)：性能设计说明（热路径规则、分层调度、缓存与测量）；
+- [DEVELOPMENT.md](./docs/DEVELOPMENT.md)：开发指南（项目结构、核心模块速查、代码风格、提问模板）；
+- [PERF.md](./docs/PERF.md)：性能设计说明（热路径规则、分层调度、缓存与测量）；
 - 脚本：[tools/gc.ps1](./tools/gc.ps1)（构建/同步/打包菜单）、[tools/pack.ps1](./tools/pack.ps1)（唯一打包实现，桌面「快捷操作」与 release.sh 都调它）、[tools/push.ps1](./tools/push.ps1)（一键构建并推送）、[release.sh](./release.sh)（发布流程）、[tools/setup-dev.ps1](./tools/setup-dev.ps1)（换机后重建钩子与快捷方式）。
 
 ---
