@@ -83,8 +83,7 @@ namespace Code.Combat.Fx
         {
             const int S = RingSize;
             var px = new Color32[S * S];
-            // int 与 uint 混算会提升到 long，必须显式转 uint（否则编译期报无隐式转换）
-            var rng = new Rng(unchecked((uint)pSpec.Seed * 1103515245u + (pFront ? 0x9E3779B9u : 0u)));
+            var rng = new Rng(pSpec.Seed * 1103515245u + (pFront ? 0x9E3779B9u : 0u));
             float half = S * 0.5f;
             float R = S * 0.452f;
             Color body = PaletteColor(pSpec.Palette);
@@ -114,8 +113,8 @@ namespace Code.Combat.Fx
                 float hot = d < 1f ? Mathf.Pow(1f - d, 1.3f) : 0f;
                 float lit = Mathf.Min(1f, 0.40f + 0.28f * bodyRoll + 0.35f * hot);
 
-                float len = (11f + 8f * lenRoll) * (0.70f + 0.52f * hot);
-                float th = (3.6f + 2.2f * thRoll) * (0.85f + 0.28f * hot);
+                float len = (4.4f + 3.4f * lenRoll) * (0.70f + 0.52f * hot);
+                float th = (2.0f + 1.4f * thRoll) * (0.85f + 0.28f * hot);
                 float ang = Mathf.Atan2(Mathf.Cos(a) * R * pSpec.Squash, -Mathf.Sin(a) * R) + pSpec.Tilt;
 
                 PlotDash(px, S, half + ex * ct - ey * st, half + ex * st + ey * ct,
