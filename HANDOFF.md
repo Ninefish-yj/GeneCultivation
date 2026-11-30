@@ -1,7 +1,7 @@
 # 交接文档 · GeneCultivation 超能机制深化 + 程序化特效分化
 
-> 版本：v1.0.8　|　分支：`trae/agent-LuPkRZ`（领先 `origin/main` 1 个提交，落后 0，可干净快进）
-> 状态：**本地已提交、待推送**；`dist/` 产物被 `.gitignore` 忽略，不入库
+> 版本：v1.0.9　|　分支：`trae/agent-LuPkRZ`（v1.0.8 已推送 main；v1.0.9 本地改动待提交推送）
+> 状态：**v1.0.9 本地改动未提交、待推送**；`dist/` 产物被 `.gitignore` 忽略，不入库
 > 沙箱限制：**无 dotnet / 无 refs/**，无法本地编译，所有校验为静态；真实编译依赖 GitHub CI / 用户本地构建
 
 ---
@@ -29,9 +29,9 @@
 | [AbilityStruckKit.cs](file:///workspace/Code/Realm/AbilityCodex/Runtime/AbilityStruckKit.cs)（新建） | 封装 `Reflect` / `NegateLethal` / 节流特效，仅用已编译验证的安全 API |
 | [AbilityRuntimeState.cs](file:///workspace/Code/Realm/AbilityCodex/Runtime/AbilityRuntimeState.cs) | 新增 `LastFxAt` / `LastNegateAt` 节流字段 |
 
-**落地 15 个条目**（数值保守：反弹 5%~45%、减伤 5%~35%、免死冷却 18~30s）：
+**落地 16 个条目**（数值保守：反弹 5%~45%、减伤 5%~35%、免死冷却 18~30s）：
 
-- 反弹 / 偏转 10：冥镜 287、镜面反射 347、报应 310、荆棘甲 249、沸血护体 087、骨刺 072、障壁 170、力场 353、次元壁 182、绝对防御 194
+- 反弹 / 偏转 11：冥镜 287、镜面反射 347、报应 310、荆棘甲 249、沸血护体 087、骨刺 072、障壁 170、力场 353、次元壁 182、绝对防御 194、**能量护盾 335**（v1.0.9 补，reduceMul 0.92 / reflect 0.25）
 - 致命豁免 5：猫九命 052、替死符 319、天命护体 313、回光 209、换心 090
 
 > 087 / 170 / 182 已有 `OnTick`（持续场结算），与受击瞬时反应正交，确认不叠盾、不冲突。
@@ -48,14 +48,14 @@
 
 ### 2.3 版本与文档同步
 
-- `mod.json`：1.0.7 → **1.0.8**
-- [README.md](file:///workspace/README.md)：新增 v1.0.8 改动记录
+- `mod.json`：1.0.7 → 1.0.8 → **1.0.9**
+- [README.md](file:///workspace/README.md)：新增 v1.0.8 / v1.0.9 改动记录
 - [CodeWiki/README.md](file:///workspace/CodeWiki/README.md)：版本号同步
 - [CodeWiki/07-combat.md](file:///workspace/CodeWiki/07-combat.md)：新增「2.2 受击方反应 OnStruck」一节
 
 ### 2.4 产物
 
-- `dist/GeneCultivation_v1.0.8.zip`（约 4.0 MB，按 `tools/pack.ps1` 同款规则打包，外层 `GeneCultivation/`）—— **未入库**，在用户本地 / CI 构建后生成。
+- `dist/GeneCultivation_v1.0.9.zip`（按 `tools/pack.ps1` 同款规则打包，外层 `GeneCultivation/`）—— **未入库**，在用户本地 / CI 构建后生成。
 
 ---
 
@@ -66,7 +66,7 @@
 | 文件行数 | `python3 tools/check-file-size.py` | ✅ 0 超限（最大 666 行） |
 | 模块边界 | `python3 tools/check-boundaries.py --strict` | ✅ 0 跨模块违规 |
 | 文档链接 | `python3 tools/check-wiki-links.py` | ✅ 0 坏链 |
-| OnStruck 落地数 | grep `override float OnStruck` | ✅ 15/15 |
+| OnStruck 落地数 | grep `override float OnStruck` | ✅ 16/16 |
 | 特效通道覆盖 | python 校验 `特效规格.json` | ✅ 1188/1188 非默认 |
 | 打包泄漏 | unzip -l 检查 | ✅ 无 .py / .csproj / .csv / .txt 泄漏 |
 
@@ -77,7 +77,7 @@
 ## 4. 已知 / 遗留
 
 1. **既有数据错误（非本次引入）**：`data/s02_therian.txt` 第 31 行 `nameEn` 含非法字符，`ai_fx.py check` 会提示（exit 0，仅提醒）。`data/` 本次未触碰，留给用户处理。
-2. **未覆盖的反应候选**：结构化解析还筛出约 25 个 `effect=Shield` 条目（铁布衫 / 兽皮 / 巨盾 / 钢铁之躯 / 合金皮肤 …）。它们的减伤已被原生 `shield` 状态覆盖，若再加 `OnStruck` 会重复叠减。**待用户确认**：是否给它们补「反弹 / 反伤」风味，还是保持不动。
+2. **剩余 Shield 条目反弹风味（已决策）**：精确统计 `effect=Shield` 共 24 个，已落地 16 个有明确受击反应设计依据的；剩余 10 个（铁布衫/兽皮/巨盾/合金皮肤/合金骨/撑天柱/静水镜/镇定/心智护壁/钢铁之躯）逐条目核对《超能机制与技能体系设计.md》后确认**均为纯减伤/纯免疫、无反弹设计依据**，按「不臆造」原则保持原生 `shield` 不动。
 3. **数值区间**：反弹 5~45%、免死冷却 18~30s 为保守初值，建议实机观察后微调。
 4. **可选引擎级升级（高风险，需用户点头才动）**：整合 WorldBoxVFX 的 6 种混合模式 / Verlet 链、CombatGods 的受击形态匹配——本地无编译器，只能靠本地构建验证。
 
@@ -95,6 +95,6 @@
 ## 6. 下一步
 
 1. ✅ 推送 `trae/agent-LuPkRZ` → `main`（干净快进）。
-2. 用户本地构建 + 实机测试：观察 15 个反应能力是否触发、数值是否合适、1188 stage 特效是否视觉分化。
-3. 根据反馈决定是否扩展到剩余 ~25 个 Shield 条目、是否调数值、是否上引擎级 VFX 升级。
+2. 用户本地构建 + 实机测试：观察 16 个反应能力是否触发、数值是否合适、1188 stage 特效是否视觉分化。
+3. 根据反馈决定是否调数值、是否上引擎级 VFX 升级（剩余 Shield 条目已确认无反弹设计依据，不再扩展）。
 4. 测试通过后按 `release.sh` 流程发版。
