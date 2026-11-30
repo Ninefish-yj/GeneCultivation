@@ -97,6 +97,9 @@ namespace Code.Combat.Fx
                 {
                     try { CelestialAuraFx.Tick(dt); }
                     catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                    // v1.0.6：领域星云（深空盘/星云带/天体/流星）同样逐帧，星云带旋转与流星靠它推进
+                    try { CosmicDomainFx.Tick(dt); }
+                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 }
 
                 // v0.46.0：特效分级降级计时器

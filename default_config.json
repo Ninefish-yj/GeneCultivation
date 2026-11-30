@@ -339,6 +339,12 @@
       "Callback": "GeneCultivationConfig:EnableCelestialAuraCallBack"
     },
     {
+      "Id": "EnableCosmicDomain",
+      "Type": "SWITCH",
+      "BoolVal": true,
+      "Callback": "GeneCultivationConfig:EnableCosmicDomainCallBack"
+    },
+    {
       "Id": "DifficultyScale",
       "Type": "SLIDER",
       "FloatVal": 1.0,

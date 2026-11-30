@@ -3028,7 +3028,7 @@
   "EnableCelestialAura": "Звёздные орбиты",
   "EnableCelestialAura Description": "12-й ранг: две орбиты; 13-й: три орбиты и планета с кольцом. Выкл.: 13-й ранг снова использует три кольца.",
   "EnableCosmicDomain": "Domain nebula",
-  "EnableCosmicDomain Description": "Tier 12 true gods unfold a 22–30 tile deep-space field in combat — nebula bands, a sun, ringed planets and meteors. Off: only the foot sigil and close star orbits remain.",
+  "EnableCosmicDomain Description": "Tier 12 true gods unfold a 22–30 tile deep-space field in combat — nebula bands, a sun and meteors. Off: only the foot sigil and close star orbits remain.",
   "EnableBreakthroughCamera": "Приближение камеры при прорыве",
   "EnableBreakthroughCamera Description": "С 10-го ранга камера один раз приближается к прорывающемуся и остаётся там - без отъезда. Выкл.: камера не двигается.",
   "DifficultyScale": "Шкала сложности",

@@ -3028,7 +3028,7 @@
   "EnableCelestialAura": "Sternenbahnen",
   "EnableCelestialAura Description": "Stufe 12: zwei Sternbahnen, Stufe 13: drei Bahnen plus Ringplanet. Aus: Stufe 13 nutzt wieder die drei Sigill-Ringe.",
   "EnableCosmicDomain": "Domain nebula",
-  "EnableCosmicDomain Description": "Tier 12 true gods unfold a 22–30 tile deep-space field in combat — nebula bands, a sun, ringed planets and meteors. Off: only the foot sigil and close star orbits remain.",
+  "EnableCosmicDomain Description": "Tier 12 true gods unfold a 22–30 tile deep-space field in combat — nebula bands, a sun and meteors. Off: only the foot sigil and close star orbits remain.",
   "EnableBreakthroughCamera": "Kamera-Zoom bei Durchbruch",
   "EnableBreakthroughCamera Description": "Ab Stufe 10 faehrt die Kamera einmalig auf den Aufsteiger zu und bleibt dort - kein Zurueckziehen. Aus: Kamera bleibt unveraendert.",
   "DifficultyScale": "Schwierigkeitsskala",

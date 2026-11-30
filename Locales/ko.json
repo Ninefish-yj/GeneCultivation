@@ -3028,7 +3028,7 @@
   "EnableCelestialAura": "별 궤도",
   "EnableCelestialAura Description": "12단계는 별 궤도 2개, 13단계는 궤도 3개와 고리 행성. 끄면 13단계는 삼중 법진 고리로 돌아갑니다.",
   "EnableCosmicDomain": "영역 성운",
-  "EnableCosmicDomain Description": "12계 진신은 전투 중 22~30칸의 심우주를 펼친다 — 성운 띠, 항성, 고리가 있는 행성, 유성. 끄면 발밑 법진과 근접 성궤만 남는다.",
+  "EnableCosmicDomain Description": "12계 진신은 전투 중 22~30칸의 심우주를 펼친다 — 성운 띠, 항성, 유성. 끄면 발밑 법진과 근접 성궤만 남는다.",
   "EnableBreakthroughCamera": "돌파 카메라 접근",
   "EnableBreakthroughCamera Description": "10단계 이상 돌파 시 카메라가 돌파자에게 한 번 다가가 그대로 멈추며 되돌아오지 않습니다. 끄면 카메라가 전혀 움직이지 않습니다.",
   "DifficultyScale": "난이도 스케일",
