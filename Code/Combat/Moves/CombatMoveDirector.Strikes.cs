@@ -21,16 +21,24 @@ namespace Code.Combat.Moves
             float wScale = WeightScale(move.Weight);
             CinematicBeat(move, by, targetPos, tier);
 
+            // 伤害基数先算出来：范围结算即使没有单体目标（例如只打空地）也要用。
+            float ultDamage = 0f;
+            if (by != null)
+            {
+                float weightMul = move.Weight == MoveWeight.Ultimate ? 3.0f
+                    : move.Weight == MoveWeight.Heavy ? 1.5f : 0.8f;
+                ultDamage = by.getMaxHealth() * 0.15f * weightMul * (1f + tier * 0.1f);
+            }
+            UltimateMechanic mech = UltimateMechanic.Get(move.Id);
+
             if (target != null && target.isAlive() && move.Kind != MoveKind.Heal && move.Kind != MoveKind.Buff)
             {
                 try
                 {
-                    float weightMul = move.Weight == MoveWeight.Ultimate ? 3.0f
-                        : move.Weight == MoveWeight.Heavy ? 1.5f : 0.8f;
-                    float tierMul = 1f + tier * 0.1f;
-                    float baseDamage = by.getMaxHealth() * 0.15f;
-                    float finalDamage = baseDamage * weightMul * tierMul;
-                    target.getHit(finalDamage, false, AttackType.Other, by, false, false, true);
+                    // 有专属机制的终极技，单体这一下只保留 62%，其余交给下面的范围结算。
+                    // 若仍按 100% 打单体再扫一圈，主目标会白吃一份额外伤害。
+                    float soloMul = mech != null ? UltimateMechanic.SoloMul : 1f;
+                    target.getHit(ultDamage * soloMul, false, AttackType.Other, by, false, false, true);
                 }
                 catch (System.Exception dsEx)
                 {
@@ -42,6 +50,11 @@ namespace Code.Combat.Moves
             Vector2 dir = targetPos - pos;
             if (dir.sqrMagnitude < 0.0001f) dir = new Vector2(1f, 0f);
             dir.Normalize();
+
+            // 机制在表现之前结算：先让伤害/状态真的落下去，再播招式动画。
+            if (mech != null && by != null)
+                ApplyUltimateMechanic(mech, by, pos, targetPos, wScale, ultDamage);
+
             bool rangedStyle = IsRangedStyle(by);
             bool fireTemplate = Code.Combat.Fx.AttackTemplateManager.IsFire(by);
             bool thunderTemplate = Code.Combat.Fx.AttackTemplateManager.IsThunder(by);
@@ -242,6 +255,111 @@ namespace Code.Combat.Moves
                 }
             }
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+        }
+
+        /// <summary>
+        /// 终极技的专属机制。十二招共用一套单体公式时，Domain 分支的半径只用来画圈、
+        /// tags 只参与选招打分，玩家读到「吞没四周」「界内迟滞」却打不到第二个人。
+        /// 这里把交付方式、半径、状态真正接进结算。
+        /// </summary>
+        private static void ApplyUltimateMechanic(UltimateMechanic pMech, Actor by, Vector2 pos,
+            Vector2 targetPos, float pScale, float pDamage)
+        {
+            try
+            {
+                if (pDamage <= 0f) return;
+                float r = Mathf.Clamp(pMech.Radius * Mathf.Max(0.85f, pScale), 1.2f, 7f);
+                switch (pMech.Deliver)
+                {
+                    case UltDeliver.Area:
+                        AreaHit(by, targetPos, r, pDamage * pMech.DamageMul, pMech, true);
+                        break;
+
+                    case UltDeliver.Burst:
+                        // 周身爆发：圆心在施法者脚下，向外推开
+                        AreaHit(by, pos, r, pDamage * pMech.DamageMul, pMech, true);
+                        SelfRally(by, pMech);
+                        break;
+
+                    case UltDeliver.Path:
+                    case UltDeliver.Chain:
+                    {
+                        // 沿施法者→目标采样。每段只打五折：若按段数均摊，末端目标
+                        // 只能被最后两段够到，反而比原来的单体重击弱两成。
+                        int n = Mathf.Max(2, pMech.Samples);
+                        float seg = pDamage * pMech.DamageMul * 0.5f;
+                        float segR = pMech.Deliver == UltDeliver.Chain ? r * 0.85f : r;
+                        for (int i = 0; i < n; i++)
+                        {
+                            float t = (i + 1f) / n;
+                            Vector2 at = Vector2.Lerp(pos, targetPos, t);
+                            AreaHit(by, at, segR, seg, pMech, i == n - 1);
+                        }
+                        break;
+                    }
+
+                    case UltDeliver.Rally:
+                        SelfRally(by, pMech);
+                        AreaHit(by, pos, r, pDamage * pMech.DamageMul, pMech, true);
+                        break;
+                }
+            }
+            catch (System.Exception e)
+            {
+                Code.Core.DSDebug.Verbose("[MoveDirector] 终极技机制异常: " + e.Message);
+            }
+        }
+
+        private static void AreaHit(Actor by, Vector2 center, float radius, float damage,
+            UltimateMechanic pMech, bool pStatus)
+        {
+            if (damage <= 0f || radius <= 0f) return;
+            try
+            {
+                DSAoEDamageManager.ApplyAreaDamage(by, center, radius, damage, 0, true, false,
+                    UltimateMechanic.EdgeDecay);
+            }
+            catch (System.Exception e)
+            {
+                Code.Core.DSDebug.Verbose("[MoveDirector] 范围伤害异常: " + e.Message);
+            }
+
+            if (!pStatus || string.IsNullOrEmpty(pMech.Status)) return;
+            try
+            {
+                DSAoEDamageManager.ApplyAreaStatus(by, center, radius, pMech.Status, pMech.StatusDuration);
+            }
+            catch (System.Exception e)
+            {
+                Code.Core.DSDebug.Verbose("[MoveDirector] 范围状态异常: " + e.Message);
+            }
+        }
+
+        private static void SelfRally(Actor by, UltimateMechanic pMech)
+        {
+            if (by == null || !by.isAlive()) return;
+            if (pMech.SelfHealPct > 0f)
+            {
+                try
+                {
+                    int amount = Mathf.RoundToInt(by.getMaxHealth() * pMech.SelfHealPct);
+                    if (amount > 0) by.changeHealth(amount);
+                }
+                catch (System.Exception e)
+                {
+                    Code.Core.DSDebug.Verbose("[MoveDirector] 终极技自愈异常: " + e.Message);
+                }
+            }
+            if (string.IsNullOrEmpty(pMech.SelfStatus)) return;
+            try
+            {
+                Code.Core.DSStatusManager.SafeAddStatusEffect(by, pMech.SelfStatus,
+                    Mathf.Clamp(pMech.SelfDuration, 0.5f, 30f));
+            }
+            catch (System.Exception e)
+            {
+                Code.Core.DSDebug.Verbose("[MoveDirector] 终极技自身状态异常: " + e.Message);
+            }
         }
 
         private static void GhostTrail(Actor by, int count, float span, float alpha, Color tint)

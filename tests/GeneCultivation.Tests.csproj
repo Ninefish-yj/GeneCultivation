@@ -37,6 +37,7 @@
     <Compile Include="../Code/Combat/Fx/Celestial/CelestialOrbits.cs" Link="Source/CelestialOrbits.cs" />
     <Compile Include="../Code/Combat/Fx/Cosmic/CosmicDomainLayout.cs" Link="Source/CosmicDomainLayout.cs" />
     <Compile Include="../Code/Combat/Fx/Dharma/DharmaFigure.cs" Link="Source/DharmaFigure.cs" />
+    <Compile Include="../Code/Combat/Moves/UltimateMechanic.cs" Link="Source/UltimateMechanic.cs" />
   </ItemGroup>
 
 </Project>

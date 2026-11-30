@@ -17,7 +17,8 @@ namespace Code.Combat
             float baseDamage,
             int damageType = 0,
             bool distanceDecay = true,
-            bool hitAllies = false)
+            bool hitAllies = false,
+            float minDecay = 0f)
         {
             if (attacker == null || World.world == null) return 0;
             if (radius <= 0f || baseDamage <= 0f) return 0;
@@ -46,7 +47,10 @@ namespace Code.Combat
                     float finalDamage = baseDamage;
                     if (distanceDecay && radius > 0f)
                     {
-                        finalDamage *= Mathf.Max(0f, 1f - dist / radius);
+                        // minDecay 给大范围技能留伤害保底：1-d/r 在边缘归零，
+                        // 半径 5 格的领域技会把外圈打成个位数，等于白放。
+                        float floor = minDecay > 0f ? Mathf.Clamp01(minDecay) : 0f;
+                        finalDamage *= Mathf.Max(floor, 1f - dist / radius);
                     }
 
                     if (finalDamage <= 0f) continue;
