@@ -283,8 +283,8 @@ namespace Code.Combat.Fx
                 if (band == null) continue;
                 float d = CosmicDomainLayout.BandDiameter(tier) * (0.60f + 0.40f * enter);
                 float rot = t * CosmicDomainLayout.BandSpin(i) * Mathf.Rad2Deg + (i == 0 ? 0f : 118f);
-                float a = (i == 0 ? 0.40f : 0.30f) * alpha * breath;
-                PlaceSR(band, anchor, 0.02f, d, rot, a);
+                float bandA = (i == 0 ? 0.40f : 0.30f) * alpha * breath;
+                PlaceSR(band, anchor, 0.02f, d, rot, bandA);
             }
             if (b.Vortex != null)
             {
@@ -314,9 +314,9 @@ namespace Code.Combat.Fx
                     continue;
                 }
                 Vector2 pos = anchor + new Vector2((x0 + dx * k) * radius, (y0 + dy * k) * radius);
-                float a = Mathf.Sin(Mathf.Clamp01(k) * Mathf.PI);
+                float meteorA = Mathf.Sin(Mathf.Clamp01(k) * Mathf.PI);
                 float rot = Mathf.Atan2(dy, dx) * Mathf.Rad2Deg;
-                PlaceSR(m, pos, 0.06f, radius * 0.16f, rot, a * 0.85f * alpha);
+                PlaceSR(m, pos, 0.06f, radius * 0.16f, rot, meteorA * 0.85f * alpha);
             }
             if (b.Star != null)
             {
