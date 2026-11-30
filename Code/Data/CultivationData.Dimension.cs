@@ -10,19 +10,6 @@ namespace Code.Data
 {
     public static partial class CultivationData
     {
-        private const string K_DIVINE_PROJ = "ds_divine_proj";
-        private const string K_DIVINE_X = "ds_divine_x";
-        private const string K_DIVINE_Y = "ds_divine_y";
-        private const string K_DIVINE_POWER = "ds_divine_power";
-
-        public static bool IsDimensionProjectionActive(Actor actor)
-        {
-            if (actor == null) return false;
-            var d0 = ActorDataAccessor.GetData(actor);
-            if (d0 == null) return false;
-            d0.custom_data_bool.TryGetValue(K_DIVINE_PROJ, out bool val);
-            return val;
-        }
         private const string K_DIM_SPACE_ACTIVE = "ds_dim_space_active";
         private const string K_DIM_SPACE_ENERGY = "ds_dim_space_energy";
         private const string K_DIM_SPACE_LEVEL = "ds_dim_space_level";

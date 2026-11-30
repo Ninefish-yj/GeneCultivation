@@ -388,13 +388,6 @@ namespace Code.Realm
                     DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 达到{tier}阶，登神化身标记");
                 }
 
-                if (tier >= 12)
-                {
-            Code.Data.CultivationData.EnsureCustomDataInitialized(actor);
-                    ActorDataAccessor.GetData(actor).custom_data_string["ds_divine_projection"] = "true";
-                    DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 达到{tier}阶，维度投影标记");
-                }
-
                 if (tier >= 13 && !actor.hasTrait(TraitManager.STATUS_DIVINE_BLESSING))
                 {
                     DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 达到真神，可孕育神眷从属者");
