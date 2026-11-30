@@ -11,7 +11,7 @@ namespace Code.Combat.Fx
             FxBridge.RiftOpening = PlayOpening;
             FxBridge.RiftClosing = PlayClosing;
             FxBridge.VoidBurst = PlayVoidBurst;
-            FxBridge.SpaceTear = CombatFx.SpaceTear;
+            FxBridge.SpaceTear = SpaceTearFx.Play;
             FxBridge.ShakeAllowed = () => FxShakeGate.Enabled;
         }
 

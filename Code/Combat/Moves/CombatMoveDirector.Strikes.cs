@@ -112,8 +112,8 @@ namespace Code.Combat.Moves
                                 CombatFxDirector.GroundSlam(by, targetPos, wScale);
                         };
                         slamFx();
-                        if (move.Id == "mv_fate_verdict") CombatFx.FateVerdict(targetPos, fxColor, tier);
-                        if (move.Id == "mv_concept_null") CombatFx.ConceptNull(targetPos, fxColor, tier);
+                        if (move.Id == "mv_fate_verdict") FateVerdictFx.Play(targetPos, fxColor, tier);
+                        if (move.Id == "mv_concept_null") ConceptNullFx.Play(targetPos, fxColor, tier);
                         if (move.Id == "mv_blade_downfall") CombatFx.BladeDownfall(targetPos, fxColor, tier);
                         RhythmExtra(move, slamFx, pos, targetPos, by, tier, wScale);
                     }
@@ -165,7 +165,7 @@ namespace Code.Combat.Moves
                             CombatFxDirector.SpellBurst(by, targetPos, tier, wScale);
                         };
                         blastFx();
-                        if (move.Id == "mv_blood_ocean") CombatFx.BloodOcean(targetPos, fxColor, tier);
+                        if (move.Id == "mv_blood_ocean") BloodOceanFx.Play(targetPos, fxColor, tier);
                         System.Action blastRhythmFx = fireTemplate
                             ? blastFx
                             : () => CombatFxDirector.SpellBurst(by, targetPos, tier, wScale);
@@ -183,9 +183,9 @@ namespace Code.Combat.Moves
                         BeamVisual(by, pos, targetPos, tier);
                     };
                     beamFx();
-                    if (move.Id == "mv_space_tear") CombatFx.SpaceTear(targetPos, fxColor, tier);
-                    if (move.Id == "mv_holy_judgment") CombatFx.HolyJudgment(targetPos, fxColor, tier);
-                    if (move.Id == "mv_element_doom") CombatFx.ElementDoom(targetPos, fxColor, tier);
+                    if (move.Id == "mv_space_tear") SpaceTearFx.Play(targetPos, fxColor, tier);
+                    if (move.Id == "mv_holy_judgment") HolyJudgmentFx.Play(targetPos, fxColor, tier);
+                    if (move.Id == "mv_element_doom") ElementDoomFx.Play(targetPos, fxColor, tier);
                     RhythmExtra(move, beamFx, pos, targetPos, by, tier, wScale);
                     break;
                 case MoveKind.Summon:

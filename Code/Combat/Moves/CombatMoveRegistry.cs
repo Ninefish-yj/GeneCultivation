@@ -12,7 +12,9 @@ namespace Code.Combat.Moves
         private static readonly HashSet<string> _externalFrameMoves = new HashSet<string>
         {
             "mv_fate_verdict", "mv_concept_null", "mv_blade_downfall", "mv_blood_ocean",
-            "mv_space_tear", "mv_holy_judgment", "mv_element_doom"
+            "mv_space_tear", "mv_holy_judgment", "mv_element_doom",
+            "mv_beast_avatar", "mv_spirit_sense", "mv_mind_abyss", "mv_time_freeze",
+            "mv_life_bloom", "mv_death_ferry", "mv_machine_flood"
         };
 
         private static readonly Dictionary<AbilitySeries, string[]> _seriesKit =
