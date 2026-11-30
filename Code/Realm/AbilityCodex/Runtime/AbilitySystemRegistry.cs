@@ -1,7 +1,3 @@
-// ============================================================
-// 文件: AbilitySystemRegistry.cs
-// 职责: 为 396 条图鉴各建一个子系统实例；独特条目可登记覆写工厂。
-// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -34,7 +30,6 @@ namespace Code.Realm.AbilityCodex
             return Systems.TryGetValue(pEntryId, out system) ? system : null;
         }
 
-        /// <summary>独特条目：登记 / 替换某条超能的子系统工厂（P4 批次接入时使用）。</summary>
         internal static void Override(string pEntryId, Func<AbilityCodexEntry, AbilitySystem> pFactory)
         {
             if (string.IsNullOrEmpty(pEntryId) || pFactory == null) return;

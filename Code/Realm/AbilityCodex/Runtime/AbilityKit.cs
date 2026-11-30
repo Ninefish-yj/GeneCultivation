@@ -1,8 +1,3 @@
-// ============================================================
-// 文件: AbilityKit.cs
-// 职责: 超能通用原语（范围伤害/状态/治疗/召唤/地形）。
-//       由旧 AbilityCodexEffect 迁移而来，行为逐行保持一致。
-// ============================================================
 
 using Code.Combat;
 using Code.Data;
@@ -12,7 +7,6 @@ namespace Code.Realm.AbilityCodex
 {
     internal static class AbilityKit
     {
-        /// <summary>该条目会真实扣除的最大生命比例（非气血代价返回 0）。</summary>
         internal static float HealthCostRatio(AbilityCodexEntry pEntry)
         {
             switch (pEntry.CostKind)
@@ -29,7 +23,6 @@ namespace Code.Realm.AbilityCodex
             }
         }
 
-        /// <summary>旧版默认结算：按 EffectKind 分发。</summary>
         internal static void ExecuteDefault(AbilityCastContext pCtx)
         {
             Actor pCaster = pCtx.Caster;
@@ -51,7 +44,6 @@ namespace Code.Realm.AbilityCodex
                     break;
 
                 case AbilityEffectKind.Dot:
-                    // 立即伤害较低，剩余强度交给持续状态（burning/poisoned 自带持续伤害）
                     AreaDamage(pCaster, pCenter, radius, damage * 0.35f);
                     AreaStatus(pCaster, pCenter, radius, status, statusDuration);
                     break;
@@ -81,7 +73,6 @@ namespace Code.Realm.AbilityCodex
                     break;
 
                 case AbilityEffectKind.Summon:
-                    // 真正尝试召唤；没有可召唤目标时退化为落点压制
                     AreaDamage(pCaster, pCenter, radius, damage * 0.6f);
                     AreaStatus(pCaster, pCenter, radius, status, statusDuration);
                     try
@@ -94,9 +85,6 @@ namespace Code.Realm.AbilityCodex
 
                 case AbilityEffectKind.Move:
                 {
-                    // v0.59.41：位移类此前只有"范围减速+伤害"，坐标一步没动。
-                    // 这里兜底搬人（有自定义系统的走 AbilitySystemManager 的统一入口），
-                    // 余波以落点为中心——"落点余波"才成立。
                     bool shifted = false;
                     try { shifted = AbilityShift.ShiftForAbility(pCaster, pTarget, pCenter, pEntry); }
                     catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] shift " + ex.Message); }
@@ -109,7 +97,6 @@ namespace Code.Realm.AbilityCodex
                 case AbilityEffectKind.Terrain:
                     try
                     {
-                        // 地形半径按施法者境界（1~13）算，超能阶位(1~9)只决定效果强度
                         int realmTier = Code.Data.CultivationData.GetRealmTier(pCaster);
                         Code.Combat.Fx.CombatFx.ApplyTerrain(pCenter, realmTier > 0 ? realmTier : 1,
                             ElementOf(pEntry.Series), pCaster, 0.6f);
@@ -119,7 +106,7 @@ namespace Code.Realm.AbilityCodex
                     AreaStatus(pCaster, pCenter, radius, status, statusDuration);
                     break;
 
-                default: // Utility
+                default:
                     if (!string.IsNullOrEmpty(status))
                     {
                         if (status == "shield" || status == "rage" || status == "dodge") SelfStatus(pCaster, status, statusDuration);
@@ -133,7 +120,6 @@ namespace Code.Realm.AbilityCodex
 
         internal static float DamageOf(Actor pCaster, AbilityCodexEntry pEntry)
         {
-            // F~SSS 9 阶：106 → 378，避免 9 阶后基础伤害随档位线性膨胀过高
             float damage = (72f + pEntry.Tier * 34f) * Mathf.Max(0.2f, pEntry.Power);
             try
             {
@@ -165,7 +151,6 @@ namespace Code.Realm.AbilityCodex
             catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] heal " + ex.Message); }
         }
 
-        /// <summary>自身治疗；原版没有 heal(float,bool)，统一走 changeHealth。</summary>
         internal static void SelfHeal(Actor pActor, float pAmount)
         {
             if (pActor == null || pAmount <= 0f || !pActor.isAlive()) return;
@@ -173,8 +158,6 @@ namespace Code.Realm.AbilityCodex
             pActor.changeHealth(Mathf.RoundToInt(pAmount));
         }
 
-        /// <summary>注册一个持续力场；由主系统按帧推进 tick 与结束。</summary>
-        /// <param name="pDomainVisual">是否领域/壁类场域：存活期内挂领域视觉盘面。</param>
         internal static AbilityField SpawnField(AbilityCastContext pCtx, float pRadius, float pDuration, float pTickEvery, bool pDomainVisual = false)
         {
             if (pCtx == null) return null;
@@ -201,7 +184,6 @@ namespace Code.Realm.AbilityCodex
             catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] self status " + ex.Message); }
         }
 
-        /// <summary>只允许已知状态 id，避免图鉴文案里的描述词被当成状态写入。</summary>
         internal static string SafeStatus(string pStatusId)
         {
             if (string.IsNullOrEmpty(pStatusId)) return null;

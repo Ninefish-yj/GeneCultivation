@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_356.cs
-// 职责: 356 静电场：脚下处处惊雷，触碰即麻；施法者也带着电。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>356 静电场：脚下处处惊雷，触碰即麻；施法者也带着电。</summary>
     internal sealed class S356System : AbilitySystem
     {
         internal S356System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -17,7 +12,7 @@ namespace Code.Realm.AbilityCodex
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.15f, 1.6f, 8f);
             AbilityKit.SpawnField(pCtx, radius, 3.5f + pCtx.Stage, 0.9f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "stunned", 1.2f); // 静电缠身
+                AbilityKit.SelfStatus(pCtx.Caster, "stunned", 1.2f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)

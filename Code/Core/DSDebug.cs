@@ -1,4 +1,3 @@
-// ============================================================
 
 using UnityEngine;
 using System.IO;
@@ -7,49 +6,35 @@ using System.Collections.Generic;
 
 namespace Code.Core
 {
-    /// <summary>
-    /// 基因修炼调试日志控制
-    /// 全局开关，控制是否输出详细调试信息
-    /// </summary>
     public static class DSDebug
     {
-        /// <summary>是否启用详细调试日志（默认关闭，避免刷屏）</summary>
         public static bool EnableVerboseLog = false;
 
-        /// <summary>是否启用基本日志（模组加载/错误等，默认开启）</summary>
 
-        /// <summary>心跳日志输出间隔（帧），默认600帧约10秒</summary>
         public const int HeartbeatLogInterval = 600;
 
-        /// <summary>文件日志路径</summary>
         private static string _logFilePath = null;
 
-        /// <summary>文件日志是否已初始化</summary>
         private static bool _fileLogInitialized = false;
 
-        /// <summary>初始化文件日志</summary>
         private static void InitFileLog()
         {
             if (_fileLogInitialized) return;
 
             try
             {
-                // 获取模组目录
                 string modDir = Path.Combine(Application.persistentDataPath, "GeneCultivation");
                 if (!Directory.Exists(modDir))
                 {
                     Directory.CreateDirectory(modDir);
                 }
 
-                // 清理旧日志文件（只保留最近20个，删除超过7天的）
                 CleanOldLogFiles(modDir);
 
-                // 日志文件路径（按日期命名）
                 string logFileName = $"debug_log_{System.DateTime.Now:yyyyMMdd_HHmmss}.txt";
                 _logFilePath = Path.Combine(modDir, logFileName);
 
-                // 写入日志头
-                File.WriteAllText(_logFilePath, 
+                File.WriteAllText(_logFilePath,
                     $"=== GeneCultivation Debug Log ===\n" +
                     $"时间: {System.DateTime.Now:yyyy-MM-dd HH:mm:ss}\n" +
                     $"游戏版本: {Application.version}\n" +
@@ -61,11 +46,10 @@ namespace Code.Core
             catch (System.Exception e)
             {
                 Debug.LogWarning($"[GeneCultivation] 文件日志初始化失败: {e.Message}");
-                _fileLogInitialized = true; // 标记为已初始化，避免重复尝试
+                _fileLogInitialized = true;
             }
         }
 
-        /// <summary>清理旧日志文件（只保留最近20个，删除超过7天的）</summary>
         private static void CleanOldLogFiles(string modDir)
         {
             try
@@ -73,13 +57,11 @@ namespace Code.Core
                 string[] logFiles = Directory.GetFiles(modDir, "debug_log_*.txt");
                 if (logFiles.Length <= 20) return;
 
-                // 按修改时间排序（最新的在前）
                 var sortedFiles = logFiles
                     .Select(f => new FileInfo(f))
                     .OrderByDescending(fi => fi.LastWriteTime)
                     .ToList();
 
-                // 删除超过20个的旧文件
                 for (int i = 20; i < sortedFiles.Count; i++)
                 {
                     try
@@ -89,7 +71,6 @@ namespace Code.Core
                     catch { }
                 }
 
-                // 同时删除超过7天的文件
                 System.DateTime sevenDaysAgo = System.DateTime.Now.AddDays(-7);
                 foreach (var fi in sortedFiles)
                 {
@@ -102,7 +83,6 @@ namespace Code.Core
             catch { }
         }
 
-        /// <summary>写入文件日志</summary>
         private static void WriteToFile(string level, string message)
         {
             try
@@ -118,12 +98,9 @@ namespace Code.Core
             }
             catch (System.Exception)
             {
-                // 文件日志失败时静默处理，不影响游戏
             }
         }
 
-        /// <summary>输出详细调试日志（仅在GeneCultivationConfig.EnableVerboseLog=true时输出）</summary>
-        /// <summary>v0.26.78：消息里已经自带 [GeneCultivation] 前缀时不再重复加，避免 "[GeneCultivation] [GeneCultivation] …"</summary>
         private static string Prefix(string message)
         {
             if (string.IsNullOrEmpty(message)) return "[GeneCultivation] ";
@@ -136,8 +113,6 @@ namespace Code.Core
 
             float now = System.Environment.TickCount / 1000f;
 
-            // v0.48.1：Verbose 两级节流——同一消息 2 秒内只出一条；全局每秒最多 20 条。
-            // 详细日志常被每帧/每单位调用冲爆，节流后仍能看清"发生了什么"，但不会刷屏。
             if (now - _verboseWindowAt >= 1f)
             {
                 if (_verboseSuppressed > 0)
@@ -184,7 +159,6 @@ namespace Code.Core
         private static int _verboseWindowCount;
         private static int _verboseSuppressed;
 
-        /// <summary>累计被节流抑制的 Verbose 条数（调试面板可读）</summary>
         public static int VerboseSuppressedTotal { get; private set; }
 
         private static void PruneVerboseKeys(float now)
@@ -198,11 +172,7 @@ namespace Code.Core
             }
         }
 
-        /// <summary>输出基本日志（在EnableBasicLog=true时输出）</summary>
 
-        /// <summary>输出警告日志（始终输出）</summary>
-        // v0.47.47：警告按"消息内容"节流——同一类警告 10 秒内只出一条并附累计次数。
-        // 之前每次命中都 LogWarning（实测单条刷到 667 次），把 Player.log 冲爆、反而掩盖真错误。
         private const float WARN_THROTTLE_SEC = 10f;
         private const int WARN_KEY_MAX = 256;
         private static readonly System.Collections.Generic.Dictionary<string, float> _warnNextAt =
@@ -213,14 +183,14 @@ namespace Code.Core
         public static void Warning(string message)
         {
             if (string.IsNullOrEmpty(message)) return;
-            float now = System.Environment.TickCount / 1000f;   // v0.47.49：托管时钟，可在任意线程安全调用
+            float now = System.Environment.TickCount / 1000f;
             string key = message.Length <= 96 ? message : message.Substring(0, 96);
 
             _warnCount.TryGetValue(key, out int n);
             n++;
             if (_warnNextAt.TryGetValue(key, out float nextAt) && now < nextAt)
             {
-                _warnCount[key] = n;   // 被节流：只累计
+                _warnCount[key] = n;
                 return;
             }
 
@@ -230,12 +200,11 @@ namespace Code.Core
             Debug.LogWarning(Prefix(message) + message + suffix);
 
             PushBread("WARN", message + suffix);
-            FlushBread(false);   // v0.59.39：有警告就按 60 s 节流滚动落盘，崩溃后能看最后发生了什么
+            FlushBread(false);
 
             if (_warnNextAt.Count > WARN_KEY_MAX) PruneWarnKeys(now);
         }
 
-        /// <summary>清理已过期的节流键，防止字典无限增长</summary>
         private static void PruneWarnKeys(float now)
         {
             var dead = new System.Collections.Generic.List<string>();
@@ -247,21 +216,15 @@ namespace Code.Core
             }
         }
 
-        /// <summary>输出错误日志（始终输出，并落盘 + 记面包屑）</summary>
         public static void Error(string message)
         {
             if (string.IsNullOrEmpty(message)) return;
             Debug.LogError(Prefix(message) + message);
-            // v0.59.39：恢复落盘。原来这行被注释掉，手机上出事（闪退前最后一条错误）根本没有本地记录，
-            // 这是"为什么查不出闪退原因"的直接原因。Error 本身频次极低，写入成本可忽略。
             WriteToFile("ERROR", message);
             PushBread("ERROR", message);
             FlushBread(true);
         }
 
-        // -------------------------------------------------- 诊断埋点 --
-        // 只读观测用：始终落盘到 debug_log（不受 Verbose 开关控制），带同类 2s / 每秒上限的轻量限频。
-        // 仅记录攻击/受伤链路的可疑样本，不参与任何业务数值计算。
         private const float DIAG_THROTTLE_SEC = 2f;
         private const int DIAG_MAX_PER_SEC = 12;
         private static readonly Dictionary<string, float> _diagNextAt = new Dictionary<string, float>();
@@ -287,15 +250,10 @@ namespace Code.Core
             }
             catch (System.Exception)
             {
-                // 诊断失败绝不影响战斗
             }
         }
 
-        // -------------------------------------------------- 崩溃面包屑 --
 
-        // v0.59.39：环形缓冲记录最近 200 条 Warning/Error，按 60 s 节流覆盖写到 breadcrumb.txt。
-        // 目的：闪退是"进程被系统杀掉"，来不及写日志；但下一次启动/出事前 60 秒的轨迹能落到盘上，
-        // 足够判断"最后在干什么"。写的是覆盖（不是追加），所以文件大小恒定，不会自己把存储写满。
 
         private const int BreadCap = 200;
         private const float BreadFlushSec = 60f;
@@ -314,7 +272,6 @@ namespace Code.Core
             if (_breadCount < BreadCap) _breadCount++;
         }
 
-        /// <summary>把环形缓冲覆盖写盘；force=true 立即写，否则 60 s 节流一次。</summary>
         private static void FlushBread(bool force)
         {
             float now = System.Environment.TickCount / 1000f;
@@ -344,14 +301,11 @@ namespace Code.Core
             }
             catch (System.Exception)
             {
-                // 面包屑失败绝不影响游戏
             }
         }
 
-        /// <summary>强制把面包屑落盘（世界加载/退出、设置面板"导出诊断"时调用）。</summary>
         public static void FlushBreadNow() { FlushBread(true); }
 
-        /// <summary>面包屑文件路径（不存在或未初始化时为 null），供设置面板提示用户去取。</summary>
         public static string BreadcrumbPath
         {
             get
@@ -365,7 +319,6 @@ namespace Code.Core
             }
         }
 
-        /// <summary>清空当前日志文件（保留文件与日志头，供后续继续写入）</summary>
         public static void ClearLogFile()
         {
             try

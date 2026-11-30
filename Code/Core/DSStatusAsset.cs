@@ -1,19 +1,13 @@
-﻿// ============================================================
-
+﻿
 using UnityEngine;
 using NeoModLoader.api;
 
 namespace Code.Core
 {
-    /// <summary>
-    /// 技能状态效果注册
-    /// 使用游戏原生 StatusAsset API 注册每个技能的状态效果
-    /// </summary>
     public static class DSStatusAsset
     {
         private static bool _initialized = false;
 
-        /// <summary>初始化所有技能状态效果</summary>
         public static void Init()
         {
             if (_initialized) return;
@@ -21,7 +15,6 @@ namespace Code.Core
 
             try
             {
-                // 深度觉醒（修炼速度+100%，持续3年）
                 RegisterStatus(
                     "ds_deep_awakening",
                     "trait/ds_status_enlightenment",
@@ -30,7 +23,6 @@ namespace Code.Core
                     180f
                 );
 
-                // 能力失控（攻击+30%，防御-50%，持续3年）
                 RegisterStatus(
                     "ds_status_out_of_control",
                     "trait/ds_status_demonic_obsession",
@@ -40,7 +32,6 @@ namespace Code.Core
                 );
 
 
-                // 虚空侵蚀（防御-30%，速度-20%，持续5年）
                 RegisterStatus(
                     "ds_void_corruption",
                     "trait/ds_status_void_corruption",
@@ -49,7 +40,6 @@ namespace Code.Core
                     300f
                 );
 
-                // 能力根基受损（修炼速度-50%，持续10年）
                 RegisterStatus(
                     "ds_foundation_damaged",
                     "trait/ds_status_damaged_foundation",
@@ -57,7 +47,6 @@ namespace Code.Core
                     "status_desc_foundation_damaged",
                     600f
                 );
-// 真神纪元主宰加成（永久状态，攻击+20%，防御+20%，速度+10%）
                 RegisterStatus(
                     "ds_era_dominator",
                     "otherAssets/iconAgeTrueGod",
@@ -66,7 +55,6 @@ namespace Code.Core
                     999999f
                 );
 
-                // 虚弱期状态（挑战主宰失败，持续20年，全属性降低50%，期间无法再次挑战）
                 RegisterStatus(
                     "ds_era_weakened",
                     "ui/ability_icons/ds_ability_energy_shield",
@@ -75,7 +63,6 @@ namespace Code.Core
                     1200f
                 );
 
-                // 能量生命体状态（真神在维度空间创造，全属性+20%，持续1年）
                 RegisterStatus(
                     "ds_energy_lifeform",
                     "ui/ability_icons/ds_ability_body_boost",
@@ -84,7 +71,6 @@ namespace Code.Core
                     60f
                 );
 
-                // 维度空间状态（单位进入维度空间，半透明、无敌、不可选中、AI暂停）
                 RegisterStatus(
                     "ds_in_dimension",
                     "otherAssets/iconAgeTrueGod",
@@ -101,16 +87,12 @@ namespace Code.Core
             }
         }
 
-        /// <summary>注册单个状态效果</summary>
         private static void RegisterStatus(string id, string iconPath, string localeId, string localeDesc, float defaultDuration)
         {
             try
             {
-                // v0.21.34 直连注册（模组引用 Assembly-CSharp-Publicized，StatusAsset 全 public）。
-                // 原反射路径 GetType("StatusAsset, Assembly-CSharp") 在部分环境取不到类型，
-                // 导致状态从未注册 → addStatusEffect 静默失败、状态 Buff 加成一直不生效。
                 if (AssetManager.status == null) return;
-                if (AssetManager.status.get(id) != null) return;   // 幂等（重载/多次初始化安全）
+                if (AssetManager.status.get(id) != null) return;
                 var a = new StatusAsset
                 {
                     id = id,

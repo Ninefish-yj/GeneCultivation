@@ -1,13 +1,3 @@
-// ============================================================
-// 文件: Code/Integration/WorldfallSkillRegistry.cs
-// 职责: 把当前单位显式绑定的 cx_ 图鉴超能接进 Worldfall 魔法面板。
-// 核实要点（对照 _refs/Worldfall/FirstPerson 反编译源码）:
-//   1) 自定义 SpellId 没有对应 SpellAsset，不能仅靠原版法术列表注入。
-//   2) Abilities.Known 同时服务面板与技能选择，必须在这里追加能力。
-//   3) Ability.Effect = Func<AbilityUse,bool>；AbilityUse 是 internal struct，
-//      因此用 DynamicMethod 装箱后转发到本类的 HandleCast。
-//   4) Motion 设为 Cast 即视为法术；真实消耗完全由图鉴代价引擎执行。
-// ============================================================
 
 using System;
 using System.Collections;
@@ -48,7 +38,6 @@ namespace Code.Integration
         private static readonly Dictionary<string, object> _abilities =
             new Dictionary<string, object>();
 
-        /// <summary>准备反射元数据并安装 Known Postfix；具体能力按当前单位懒加载。</summary>
         public static void Init()
         {
             if (_initialized || _failed) return;
@@ -156,7 +145,6 @@ namespace Code.Integration
             if (field != null) field.SetValue(ability, value);
         }
 
-        /// <summary>生成 Func&lt;AbilityUse,bool&gt;，同时携带当前图鉴技能 Id。</summary>
         private static Delegate BuildEffect(string skillId)
         {
             try
@@ -228,7 +216,6 @@ namespace Code.Integration
             harmony.Patch(known, postfix: new HarmonyMethod(postfix));
         }
 
-        /// <summary>只向 Worldfall 当前操控单位追加其当前绑定的图鉴能力。</summary>
         private static void KnownPostfix(Actor __0, object __result)
         {
             try

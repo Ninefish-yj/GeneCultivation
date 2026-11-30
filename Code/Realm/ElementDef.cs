@@ -1,16 +1,3 @@
-// ============================================================
-// 文件: ElementDef.cs
-// 模组: 基因修炼 (GeneCultivation)
-// 职责: 基因（超能原素）定义 —— v0.26.0 重构：56 平铺能力 → 35 原素基因
-//
-// 承载（#285：机制基因下线，小型染色体空位复用给新本质系；不设链式结构，直接落原版染色体型别）：
-//   中型染色体 chromosome_medium（24 位点）：22 旧本质系（Period 1..22，各 6 级）+ 超能基因 α(23) + 神创封印位(索引 23)
-//   小型染色体 chromosome_small（18 位点）：5 新本质系 毒/砂/晶/幻/音（Period 1..5，各 6 级），余位空置
-//   id 段：gene_ess_*（本质，含新系）/ gene_super_source；gene_mech_* 机制基因已整体下线移除
-//
-// 数值来源：EffectType/EffectValue/UnlockType/意象 照原方案表格与既有本质系模板派生；
-//   Desc/UnlockHint/UnlockParam 为模板派生（见文件内注释）。
-// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -18,10 +5,8 @@ using Code.Realm;
 
 namespace Code
 {
-	/// <summary>基因（超能原素）定义表 —— #285：27 本质系（22 旧 + 5 新）各 6 级 + 1 超能 α；机制基因已下线</summary>
 	public static class ElementDef
 	{
-		/// <summary>基因序列信息（字段与 v0.25.x 完全一致，保证下游零改动）</summary>
 		public class ElementInfo
 		{
 			public string Id;
@@ -36,34 +21,27 @@ namespace Code
 			public string UnlockHintEn;
 			public GeneEffectType EffectType;
 			public float EffectValue;
-			/// <summary>6 档强度曲线（显形→顶点，对应 ExpressionLevel 0..5）；预留字段，当前本质系均为 null=用 EffectValue×层级系数</summary>
 			public float[] EffectValues;
 			public GeneNodeType NodeType = GeneNodeType.Main;
-			public int Profile;   // 原素基因不再用 8 分类，保留字段供旧代码/神创基因兼容
-			public int Period;    // 染色体内位点序（medium 本质 1..23 / small 新系 1..5）
-			public int Group;     // 0=本质组(medium) 1=次本质组(small，原机制组复用承载新本质系)
+			public int Profile;
+			public int Period;
+			public int Group;
 			public bool UseAutoStats = false;
 		}
 
-		/// <summary>本质组（0）= 中型染色体承载；次本质组（1，常量名沿用 MechanismGroup）= 小型染色体承载新本质系</summary>
 		public const int EssenceGroup = 0;
 		public const int MechanismGroup = 1;
-		/// <summary>中型染色体位点数（原版 chromosome_medium）</summary>
 		public const int EssenceLociCount = 24;
-		/// <summary>小型染色体位点数（原版 chromosome_small）</summary>
 		public const int MechanismLociCount = 18;
 
 		private static readonly ElementInfo[] _elements = new ElementInfo[]
 		{
-			// ===== 本质基因（22种×4级 = 88）：决定超能「是什么」 =====
-			// —— 火（Ⅰ/Ⅱ/Ⅲ/Ⅳ）——
 			new ElementInfo { Id = "gene_ess_fire_1", NameZh = "火Ⅰ", NameEn = "Fire I", Symbol = "火", DescZh = "体表浮现微弱烈焰纹路。攻击时将5%伤害转化为自身生命值。", DescEn = "ESS-01-I Fire: weak flame rune ball.", UnlockType = GeneUnlockType.None, UnlockParam = 0f, UnlockHintZh = "", UnlockHintEn = "", EffectType = GeneEffectType.SpecialAbility, EffectValue = 2f, Profile = 0, Period = 1, Group = 0, UseAutoStats = false },
 			new ElementInfo { Id = "gene_ess_fire_2", NameZh = "火Ⅱ", NameEn = "Fire II", Symbol = "火", DescZh = "烈焰纹路稳定燃烧。攻击时将10%伤害转化为自身生命值。", DescEn = "ESS-01-II Fire: stable flame rune ball.", UnlockType = GeneUnlockType.None, UnlockParam = 0f, UnlockHintZh = "", UnlockHintEn = "", EffectType = GeneEffectType.SpecialAbility, EffectValue = 4f, Profile = 0, Period = 1, Group = 0, UseAutoStats = false },
 			new ElementInfo { Id = "gene_ess_fire_3", NameZh = "火Ⅲ", NameEn = "Fire III", Symbol = "火", DescZh = "烈焰浸染血肉骨骼。攻击时将16%伤害转化为自身生命值。", DescEn = "ESS-01-III Fire: intense flame rune ball.", UnlockType = GeneUnlockType.None, UnlockParam = 0f, UnlockHintZh = "", UnlockHintEn = "", EffectType = GeneEffectType.SpecialAbility, EffectValue = 7f, Profile = 0, Period = 1, Group = 0, UseAutoStats = false },
 			new ElementInfo { Id = "gene_ess_fire_4", NameZh = "火Ⅳ", NameEn = "Fire IV", Symbol = "火", DescZh = "烈焰焚尽周身一切。攻击时将25%伤害转化为自身生命值。", DescEn = "ESS-01-IV Fire: devastating flame rune ball.", UnlockType = GeneUnlockType.None, UnlockParam = 0f, UnlockHintZh = "", UnlockHintEn = "", EffectType = GeneEffectType.SpecialAbility, EffectValue = 12f, Profile = 0, Period = 1, Group = 0, UseAutoStats = false },
 			new ElementInfo { Id = "gene_ess_fire_5", NameZh = "火Ⅴ", NameEn = "Fire V", Symbol = "火", DescZh = "烈焰焚尽周身一切。攻击时将36%伤害转化为自身生命值。", DescEn = "ESS-01-V Fire: devastating flame rune ball.", UnlockType = GeneUnlockType.None, UnlockParam = 0f, UnlockHintZh = "", UnlockHintEn = "", EffectType = GeneEffectType.SpecialAbility, EffectValue = 14.4f, Profile = 0, Period = 1, Group = 0, UseAutoStats = false },
 			new ElementInfo { Id = "gene_ess_fire_6", NameZh = "火Ⅵ", NameEn = "Fire VI", Symbol = "火", DescZh = "烈焰焚尽周身一切。攻击时将50%伤害转化为自身生命值。", DescEn = "ESS-01-VI Fire: devastating flame rune ball.", UnlockType = GeneUnlockType.None, UnlockParam = 0f, UnlockHintZh = "", UnlockHintEn = "", EffectType = GeneEffectType.SpecialAbility, EffectValue = 20.0f, Profile = 0, Period = 1, Group = 0, UseAutoStats = false },
-			// —— 水（Ⅰ/Ⅱ/Ⅲ/Ⅳ）——
 			new ElementInfo { Id = "gene_ess_water_1", NameZh = "水Ⅰ", NameEn = "Water I", Symbol = "水", DescZh = "体液中流淌着微弱水之精华。损失生命值时，按5%比例恢复法力。", DescEn = "ESS-02-I Water: weak water ripple.", UnlockType = GeneUnlockType.None, UnlockParam = 0f, UnlockHintZh = "", UnlockHintEn = "", EffectType = GeneEffectType.SpecialAbility, EffectValue = 2f, Profile = 0, Period = 2, Group = 0, UseAutoStats = false },
 			new ElementInfo { Id = "gene_ess_water_2", NameZh = "水Ⅱ", NameEn = "Water II", Symbol = "水", DescZh = "水之精华稳定循环。损失生命值时，按10%比例恢复法力。", DescEn = "ESS-02-II Water: stable water ripple.", UnlockType = GeneUnlockType.None, UnlockParam = 0f, UnlockHintZh = "", UnlockHintEn = "", EffectType = GeneEffectType.SpecialAbility, EffectValue = 4f, Profile = 0, Period = 2, Group = 0, UseAutoStats = false },
 			new ElementInfo { Id = "gene_ess_water_3", NameZh = "水Ⅲ", NameEn = "Water III", Symbol = "水", DescZh = "体液化为深邃水流。损失生命值时，按16%比例恢复法力。", DescEn = "ESS-02-III Water: deep water ripple.", UnlockType = GeneUnlockType.None, UnlockParam = 0f, UnlockHintZh = "", UnlockHintEn = "", EffectType = GeneEffectType.SpecialAbility, EffectValue = 7f, Profile = 0, Period = 2, Group = 0, UseAutoStats = false },
@@ -190,7 +168,6 @@ namespace Code
 			new ElementInfo { Id = "gene_ess_fortify_4", NameZh = "强化Ⅳ", NameEn = "Fortify Ⅳ", Symbol = "强化", DescZh = "化为不灭堡垒。护甲提升25%。", DescEn = "ESS-22 Fortify: the manifestation of armor rune Tier Ⅳ.", UnlockType = GeneUnlockType.None, UnlockParam = 0f, UnlockHintZh = "", UnlockHintEn = "", EffectType = GeneEffectType.SpecialAbility, EffectValue = 10.0f, Profile = 0, Period = 22, Group = 0, UseAutoStats = false },
 			new ElementInfo { Id = "gene_ess_fortify_5", NameZh = "强化Ⅴ", NameEn = "Fortify Ⅴ", Symbol = "强化", DescZh = "化为不灭堡垒。护甲提升36%。", DescEn = "ESS-22 Fortify: the manifestation of armor rune Tier Ⅴ.", UnlockType = GeneUnlockType.None, UnlockParam = 0f, UnlockHintZh = "", UnlockHintEn = "", EffectType = GeneEffectType.SpecialAbility, EffectValue = 14.4f, Profile = 0, Period = 22, Group = 0, UseAutoStats = false },
 			new ElementInfo { Id = "gene_ess_fortify_6", NameZh = "强化Ⅵ", NameEn = "Fortify Ⅵ", Symbol = "强化", DescZh = "化为不灭堡垒。护甲提升50%。", DescEn = "ESS-22 Fortify: the manifestation of armor rune Tier Ⅵ.", UnlockType = GeneUnlockType.None, UnlockParam = 0f, UnlockHintZh = "", UnlockHintEn = "", EffectType = GeneEffectType.SpecialAbility, EffectValue = 20.0f, Profile = 0, Period = 22, Group = 0, UseAutoStats = false },
-			// ===== 新本质系（毒/砂/晶/幻/音，Group1 复用小型染色体空位） =====
 			new ElementInfo { Id = "gene_ess_poison_1", NameZh = "毒Ⅰ", NameEn = "Poison Ⅰ", Symbol = "毒", DescZh = "体表沾着淡淡毒雾。攻击附带5%持续侵蚀。", DescEn = "ESS-23 Poison: corrosive poison mist Tier Ⅰ.", UnlockType = GeneUnlockType.None, UnlockParam = 0f, UnlockHintZh = "", UnlockHintEn = "", EffectType = GeneEffectType.SpecialAbility, EffectValue = 2.0f, Profile = 0, Period = 1, Group = 1, UseAutoStats = false },
 			new ElementInfo { Id = "gene_ess_poison_2", NameZh = "毒Ⅱ", NameEn = "Poison Ⅱ", Symbol = "毒", DescZh = "毒雾稳定缭绕周身。攻击附带10%持续侵蚀。", DescEn = "ESS-23 Poison: corrosive poison mist Tier Ⅱ.", UnlockType = GeneUnlockType.None, UnlockParam = 0f, UnlockHintZh = "", UnlockHintEn = "", EffectType = GeneEffectType.SpecialAbility, EffectValue = 4.0f, Profile = 0, Period = 1, Group = 1, UseAutoStats = false },
 			new ElementInfo { Id = "gene_ess_poison_3", NameZh = "毒Ⅲ", NameEn = "Poison Ⅲ", Symbol = "毒", DescZh = "毒素浸染血脉筋骨。攻击附带16%持续侵蚀。", DescEn = "ESS-23 Poison: corrosive poison mist Tier Ⅲ.", UnlockType = GeneUnlockType.None, UnlockParam = 0f, UnlockHintZh = "", UnlockHintEn = "", EffectType = GeneEffectType.SpecialAbility, EffectValue = 6.4f, Profile = 0, Period = 1, Group = 1, UseAutoStats = false },
@@ -221,26 +198,20 @@ namespace Code
 			new ElementInfo { Id = "gene_ess_sound_4", NameZh = "音Ⅳ", NameEn = "Sound Ⅳ", Symbol = "音", DescZh = "一声震彻四方。攻击时有25%概率震慑敌人。", DescEn = "ESS-27 Sound: resonant shockwave Tier Ⅳ.", UnlockType = GeneUnlockType.None, UnlockParam = 0f, UnlockHintZh = "", UnlockHintEn = "", EffectType = GeneEffectType.SpecialAbility, EffectValue = 10.0f, Profile = 0, Period = 5, Group = 1, UseAutoStats = false },
 			new ElementInfo { Id = "gene_ess_sound_5", NameZh = "音Ⅴ", NameEn = "Sound Ⅴ", Symbol = "音", DescZh = "一声震彻四方。攻击时有36%概率震慑敌人。", DescEn = "ESS-27 Sound: resonant shockwave Tier Ⅴ.", UnlockType = GeneUnlockType.None, UnlockParam = 0f, UnlockHintZh = "", UnlockHintEn = "", EffectType = GeneEffectType.SpecialAbility, EffectValue = 14.4f, Profile = 0, Period = 5, Group = 1, UseAutoStats = false },
 			new ElementInfo { Id = "gene_ess_sound_6", NameZh = "音Ⅵ", NameEn = "Sound Ⅵ", Symbol = "音", DescZh = "一声震彻四方。攻击时有50%概率震慑敌人。", DescEn = "ESS-27 Sound: resonant shockwave Tier Ⅵ.", UnlockType = GeneUnlockType.None, UnlockParam = 0f, UnlockHintZh = "", UnlockHintEn = "", EffectType = GeneEffectType.SpecialAbility, EffectValue = 20.0f, Profile = 0, Period = 5, Group = 1, UseAutoStats = false },
-			// ===== 本质组顶点：超能基因 α（不可主动获得） =====
 			new ElementInfo { Id = SuperSourceGeneId, NameZh = "超能基因", NameEn = "Superpower Gene", Symbol = "超能基因", DescZh = "SRC-α 超能基因：本源 α的显现。", DescEn = "SRC-α Superpower Gene: the manifestation of the prime α.", UnlockType = GeneUnlockType.SourceUnknown, UnlockParam = 60f, UnlockHintZh = "觉醒定相时显现（本源条件）", UnlockHintEn = "Manifests on awakening (source condition)", EffectType = GeneEffectType.SpecialAbility, EffectValue = 0f, Profile = 0, Period = 23, Group = 0, UseAutoStats = false },
 
 		};
 
-		/// <summary>全部基因（数组顺序 = 本质 1..23 → 机制 1..12）</summary>
 		public static IReadOnlyList<ElementInfo> AllElements => _elements;
 
-		/// <summary>基因总数（定义表动态长度）</summary>
 		public static int Count => _elements.Length;
 
-		/// <summary>基因序数：本质按 Period 排序</summary>
 		public static int GetNumber(ElementInfo elem)
 		{
 			if (elem == null) return 0;
 			return elem.Group == EssenceGroup ? elem.Period : EssenceLociCount + elem.Period;
 		}
 
-		// v0.47.0：id → 基因的字典索引。GetById 原来每次线性扫 35 项数组，
-		// 而它在单位结算/连锁计算里被按「基因数 × 节点数 × 单位数」的规模反复调用（O(9·G·35) 的主要常数项）。
 		private static Dictionary<string, ElementInfo> _byId;
 
 		private static Dictionary<string, ElementInfo> ById
@@ -260,15 +231,13 @@ namespace Code
 			}
 		}
 
-		/// <summary>按 id 取基因：先查 35 原素基因，再回退旧表（v0.25.x 旧档 id 不报空）</summary>
 		public static ElementInfo GetById(string id)
 		{
 			if (string.IsNullOrEmpty(id)) return null;
 			ElementInfo found;
-			return ById.TryGetValue(id, out found) ? found : null;   // v0.26.0：不做旧兼容（旧 gene_* 作废）
+			return ById.TryGetValue(id, out found) ? found : null;
 		}
 
-		/// <summary>按（分组, 位点序）取基因（仅新表；旧表为 8×7 布局不再参与）</summary>
 		public static ElementInfo GetByGroupPeriod(int group, int period)
 		{
 			for (int i = 0; i < _elements.Length; i++)
@@ -278,7 +247,6 @@ namespace Code
 			return null;
 		}
 
-		/// <summary>按表达层级取基因效果值。带分级曲线（EffectValues 非空）的基因按 6 档曲线（0..5=显形→顶点）直接取该档；其余返回基础 EffectValue。</summary>
 		public static float GetEffectValueAt(ElementInfo pGene, int pExprLevel)
 		{
 			if (pGene == null) return 0f;
@@ -292,12 +260,10 @@ namespace Code
 			return pGene.EffectValue;
 		}
 
-		/// <summary>是否有分级效果曲线（EffectValues 非空）</summary>
 		public static bool HasTierCurve(ElementInfo pGene)
 		{
 			return pGene != null && pGene.EffectValues != null && pGene.EffectValues.Length > 0;
 		}
-		/// <summary>超能基因 id（原"超能本源"，SRC-α 本源；v0.26.17 起觉醒定相自动解锁）</summary>
 		public const string SuperSourceGeneId = "gene_super_source";
 	}
 }

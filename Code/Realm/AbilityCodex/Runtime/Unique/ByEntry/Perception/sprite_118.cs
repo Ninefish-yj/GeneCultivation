@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_118.cs
-// 职责: 118 威压：气机外放震慑削韧，三段气势反伤自身。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>118 威压：气机外放震慑削韧，三段气势反伤自身。</summary>
     internal sealed class IntimidateSystem : AbilitySystem
     {
         internal IntimidateSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

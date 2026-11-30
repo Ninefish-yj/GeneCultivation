@@ -1,19 +1,4 @@
-// ============================================================
-// 超神·法相图元（v1.0.7）
-//
-// 参考《执道境·诸星绕身》21 秒那尊人形：高瘦、窄肩、双臂在腹前交叠，
-// 通体灰白长袍，腰束金带、垂一条金穗，裙摆碎成几十条布幅，半透明可透地面。
-//
-// 拆件烘焙：
 
-//   · Torso   256×384  腰 → 头顶（头/冠/肩披/内襟/双臂/腰带），pivot 在底边
-//   · Ribbon  128×512  单条布幅（顶窄、中宽、底收尖，边缘破碎），pivot 在顶边
-//   · Tassel   32×320  腰间金穗 + 坠子，pivot 在顶边
-//   · Core    128×128  胸口光核
-//
-// ppu 取贴图高度，因此「1 张 = 1 世界单位高」，宽度按宽高比自动换算；
-// 运行时躯干 scale=12、飘带 scale.y=9 就直接是格数。
-// ============================================================
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -38,7 +23,6 @@ namespace Code.Combat.Fx
         private static Sprite _core;
         private static readonly Sprite[] _ribbons = new Sprite[RibbonVariants];
 
-        // ---------------------------------------------------------- 对外 --
 
         internal static Sprite Torso
         {
@@ -68,7 +52,6 @@ namespace Code.Combat.Fx
             get { if (_core == null) _core = BuildCore(); return _core; }
         }
 
-        /// <summary>释放缓存（换世界/销毁时调用）。</summary>
         internal static void Clear()
         {
             _torso = null;
@@ -78,19 +61,14 @@ namespace Code.Combat.Fx
             for (int i = 0; i < _ribbons.Length; i++) _ribbons[i] = null;
         }
 
-        // ---------------------------------------------------------- 躯干 --
 
-        /// <summary>
-        /// 躯干半宽：腰 30 → 胸 40 → 腋 46 → 肩峰 60（突然展宽）→ 颈根 20 → 0。
-        /// 关键是肩那一档要给"平台"，否则整件袍子会变成一个三角帐篷。
-        /// </summary>
         private static float TorsoHalfWidth(float pY)
         {
             if (pY >= 300f) return 0f;
             if (pY >= 280f) return Mathf.Lerp(24f, 0f, (pY - 280f) / 20f);
             if (pY >= 262f) return Mathf.Lerp(30f, 24f, (pY - 262f) / 18f);
-            if (pY >= 246f) return Mathf.Lerp(52f, 38f, (pY - 246f) / 16f);   // 肩 → 颈
-            if (pY >= 230f) return 56f;                                        // 肩峰平台
+            if (pY >= 246f) return Mathf.Lerp(52f, 38f, (pY - 246f) / 16f);
+            if (pY >= 230f) return 56f;
             if (pY >= 200f) return Mathf.Lerp(54f, 56f, (pY - 200f) / 30f);
             if (pY >= 160f) return Mathf.Lerp(51f, 54f, (pY - 160f) / 40f);
             if (pY >= 100f) return Mathf.Lerp(48f, 51f, (pY - 100f) / 60f);
@@ -117,36 +95,29 @@ namespace Code.Combat.Fx
 
                     float feather = Mathf.Clamp01((1f - Mathf.Abs(d)) * hw / 2.4f);
 
-                    // 内襟：窄而深，像对襟内袍（原来是 30px 太宽，像一道门缝）
                     if (Mathf.Abs(dx) < 14f && y > 16f && y < 250f)
                     {
                         Write(px, TorsoW, TorsoH, x, y, 0.16f, 0.18f, 0.21f, 0.72f * feather);
                         continue;
                     }
-                    // 门襟：内襟两侧各一条更亮的宽边，像外袍翻出来的领口
                     if (Mathf.Abs(dx) >= 14f && Mathf.Abs(dx) < 32f && y > 16f && y < 198f)
                     {
                         Write(px, TorsoW, TorsoH, x, y, 0.82f, 0.84f, 0.80f, 0.66f * feather);
                         continue;
                     }
 
-                    // 腰带：贴在底边，位置就是"腰"
                     if (y >= 0 && y <= 16 && Mathf.Abs(dx) < hw * 0.98f)
                     {
                         Write(px, TorsoW, TorsoH, x, y, 0.86f, 0.70f, 0.34f, 0.90f * feather);
                         continue;
                     }
 
-                    // 肩披：肩峰一段更亮，边界用平滑过渡而不是硬切
                     float cape = Mathf.Clamp01(1f - Mathf.Abs(y - 236f) / 22f);
                     float lum = Mathf.Lerp(0.52f, 0.74f, t);
                     if (cape > 0.01f) lum = Mathf.Lerp(lum, 0.74f, cape * 0.55f);
 
-                    // 纵向布褶：亮的褶皱和暗的沟交替
                     float fold = 0.78f + 0.22f * Mathf.Abs(Mathf.Sin(d * 21f + t * 3.4f));
-                    // 吃水线：侧缘提亮一圈，让剪影不糊在背景里
                     float rim = Mathf.Abs(d) > 0.86f ? 1.18f : 1f;
-                    // 中央实、侧缘透，避免整块像纸板
                     float body = 0.58f + 0.26f * (1f - Mathf.Abs(d));
 
                     Write(px, TorsoW, TorsoH, x, y,
@@ -155,37 +126,28 @@ namespace Code.Combat.Fx
                 }
             }
 
-            // 双臂：上臂外张、前臂内收，双手在腹前交叠
             DrawArm(px, TorsoW, TorsoH, cx - 50f, 232f, cx - 60f, 144f, cx - 11f, 86f);
             DrawArm(px, TorsoW, TorsoH, cx + 50f, 232f, cx + 60f, 144f, cx + 11f, 86f);
 
-            // 头与冠
             DrawHead(px, TorsoW, TorsoH, cx, 270f);
 
             return Build(px, TorsoW, TorsoH, 0.5f, 0f);
         }
 
-        /// <summary>一条手臂：肩 → 肘 → 手三段胶囊 + 袖口。</summary>
         private static void DrawArm(Color32[] pPx, int pW, int pH,
             float pX0, float pY0, float pX1, float pY1, float pX2, float pY2)
         {
             Capsule(pPx, pW, pH, pX0, pY0, pX1, pY1, 15f, 0.46f);
             Capsule(pPx, pW, pH, pX1, pY1, pX2, pY2, 12f, 0.44f);
-            // 袖口：手后方一团略亮的布，形成宽袖（原先太大太亮，像两只白护腕）
             Ellipse(pPx, pW, pH, pX2, pY2 + 7f, 13f, 18f, 0.66f, 0.68f, 0.65f, 0.30f);
-            // 手：深色小团
             Ellipse(pPx, pW, pH, pX2, pY2 + 1f, 5.5f, 7f, 0.13f, 0.15f, 0.18f, 0.82f);
         }
 
         private static void DrawHead(Color32[] pPx, int pW, int pH, float pCx, float pCy)
         {
-            // 颈
             Capsule(pPx, pW, pH, pCx, 238f, pCx, 262f, 9f, 0.55f);
-            // 头：略长的椭圆
             Ellipse(pPx, pW, pH, pCx, pCy, 27f, 34f, 0.13f, 0.15f, 0.18f, 0.90f);
-            // 面部受光的一侧
             Ellipse(pPx, pW, pH, pCx - 8f, pCy + 2f, 13f, 18f, 0.27f, 0.28f, 0.30f, 0.42f);
-            // 冠：八条向上的细线，长短交错
             for (int i = 0; i < 5; i++)
             {
                 float u = i / 4f * 2f - 1f;
@@ -197,12 +159,7 @@ namespace Code.Combat.Fx
             }
         }
 
-        // ---------------------------------------------------------- 裙底 --
 
-        /// <summary>
-        /// 钟形底布：顶部贴腰（30px 半宽）、底部铺到 112px 半宽，边缘碎成絮。
-        /// 只铺一层很淡的布，让 12 条飘带之间不再是"空架子"。
-        /// </summary>
         private static Sprite BuildSkirt()
         {
             var px = new Color32[SkirtW * SkirtH];
@@ -210,13 +167,12 @@ namespace Code.Combat.Fx
 
             for (int y = 0; y < SkirtH; y++)
             {
-                float t = 1f - y / (float)SkirtH;   // 0 顶 1 底
+                float t = 1f - y / (float)SkirtH;
                 float hw = 50f + 92f * Mathf.Pow(t, 1.45f);
                 float jag = 0.92f + 0.16f * Noise1(t * 7f, 3);
 
                 for (int x = 0; x < SkirtW; x++)
                 {
-                    // 底边按列错落，避免裙摆被一刀切平
                     if (t > 0.88f + 0.12f * Noise1(x * 0.07f, 9)) continue;
 
                     float dx = x + 0.5f - cx;
@@ -224,7 +180,6 @@ namespace Code.Combat.Fx
 
                     float e = 1f - Mathf.Abs(dx) / (hw * jag);
                     float feather = Mathf.Clamp01(e * 5f);
-                    // 纵向布褶：越往下越明显
                     float fold = 0.84f + 0.16f * Mathf.Abs(Mathf.Sin(dx * 0.13f + t * 2.1f));
                     float lum = Mathf.Lerp(0.70f, 0.52f, t);
                     float a = (0.56f - 0.16f * t) * feather * fold;
@@ -234,7 +189,6 @@ namespace Code.Combat.Fx
             return Build(px, SkirtW, SkirtH, 0.5f, 1f);
         }
 
-        // ---------------------------------------------------------- 飘带 --
 
         private static Sprite BuildRibbon(int pSeed)
         {
@@ -243,17 +197,14 @@ namespace Code.Combat.Fx
 
             for (int y = 0; y < RibbonH; y++)
             {
-                float t = 1f - y / (float)RibbonH;   // 0 顶 1 底
-                // 顶部窄、中部最宽、底部收尖
+                float t = 1f - y / (float)RibbonH;
                 float w = 6f + 46f * Mathf.Pow(Mathf.Sin(t * Mathf.PI), 0.66f);
                 if (w < 0.6f) continue;
 
-                // 布幅自然弯：越往下摆得越开
                 float dir = (pSeed % 2 == 0) ? 1f : -1f;
                 float bend = dir * (pSeed * 9f % 23f) + dir * 46f * t * t + Mathf.Sin(t * 4.2f + pSeed) * 7f * t;
                 float center = cx + bend;
 
-                // 边缘破碎：沿纵向的确定性噪声
                 float jag = 0.80f + 0.34f * Noise1(t * 11f, pSeed);
 
                 for (int x = 0; x < RibbonW; x++)
@@ -262,11 +213,9 @@ namespace Code.Combat.Fx
                     float halfW = w * jag * 0.5f;
                     if (Mathf.Abs(dx) > halfW) continue;
 
-                    float edge = 1f - Mathf.Abs(dx) / halfW;     // 0 边缘 1 中轴
+                    float edge = 1f - Mathf.Abs(dx) / halfW;
                     float feather = Mathf.Clamp01(edge * 6f);
-                    // 边缘提亮：布幅翻卷处受光
                     float lum = Mathf.Lerp(0.74f, 0.52f, Mathf.Clamp01(edge * 1.5f));
-                    // 底部化雾：尾端渐隐
                     float tail = t > 0.82f ? Mathf.Clamp01((1f - t) / 0.18f) : 1f;
                     float a = 0.60f * feather * tail;
                     Write(px, RibbonW, RibbonH, x, y, lum, lum * 1.01f, lum * 0.98f, a);
@@ -275,14 +224,12 @@ namespace Code.Combat.Fx
             return Build(px, RibbonW, RibbonH, 0.5f, 1f);
         }
 
-        // ---------------------------------------------------------- 金穗 --
 
         private static Sprite BuildTassel()
         {
             var px = new Color32[TasselW * TasselH];
             float cx = TasselW * 0.5f;
 
-            // 主线：顶端系在腰带上，微微收细
             for (int y = 0; y < TasselH - 26; y++)
             {
                 float t = y / (float)TasselH;
@@ -296,7 +243,6 @@ namespace Code.Combat.Fx
                 }
             }
 
-            // 坠子：菱形，比线亮
             float ty = 30f;
             float tw = 9f, th = 20f;
             for (int y = 0; y < TasselH; y++)
@@ -313,7 +259,6 @@ namespace Code.Combat.Fx
             return Build(px, TasselW, TasselH, 0.5f, 1f);
         }
 
-        // ---------------------------------------------------------- 光核 --
 
         private static Sprite BuildCore()
         {
@@ -346,7 +291,6 @@ namespace Code.Combat.Fx
             return Build(px, S, S, 0.5f, 0.5f);
         }
 
-        // ---------------------------------------------------------- 工具 --
 
         private static void Capsule(Color32[] pPx, int pW, int pH,
             float pX0, float pY0, float pX1, float pY1, float pRadius, float pAlpha)

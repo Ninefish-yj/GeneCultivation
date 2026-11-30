@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_396.cs
-// 职责: 396 万物有价：领域内一切力量都要付代价，施法者也不例外。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>396 万物有价：领域内一切力量都要付代价，施法者也不例外。</summary>
     internal sealed class S396System : AbilitySystem
     {
         internal S396System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -18,7 +13,7 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.SpawnField(pCtx, radius, 4f + pCtx.Stage, 1f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 4f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 8f); // 无有例外
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 8f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)

@@ -1,12 +1,3 @@
-// ============================================================
-// 单位窗·基因页签生命周期补丁（v0.18.4 新增）
-//
-//  挂 UnitWindow 开/关/刷新入口：
-//    OnEnable / showInfo / showStatsRows Postfix → 创建/刷新页签
-//    OnDisable Postfix → 强制回退默认页签并隐藏内容
-//  与 UnitWindowIntegration（属性行）/ UnitWindowGeneButtonPatch（图标按钮）
-//  共存——同方法多补丁由 Harmony 依次执行，互不覆盖。
-// ============================================================
 
 using System;
 using HarmonyLib;
@@ -20,19 +11,19 @@ namespace Code.UI
 
         public static void OnEnable_Postfix(UnitWindow __instance)
         {
-            Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] OnEnable触发"; // v0.25.30 探针
+            Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] OnEnable触发";
             try { TryRefresh(__instance); } catch { }
         }
 
         public static void ShowInfo_Postfix(UnitWindow __instance)
         {
-            Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] showInfo触发"; // v0.25.30 探针
+            Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] showInfo触发";
             try { TryRefresh(__instance); } catch { }
         }
 
         public static void ShowStatsRows_Postfix(UnitWindow __instance)
         {
-            Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] showStatsRows触发"; // v0.25.30 探针
+            Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] showStatsRows触发";
             try { TryRefresh(__instance); } catch { }
         }
 
@@ -40,10 +31,9 @@ namespace Code.UI
         {
             try { UnitGeneTab.ForceDefaultTab(__instance); } catch { }
             try { UnitGeneTabPanel.Hide(); } catch { }
-            try { UnitOwnStatsRows.ClearOwnRows(); } catch { } // v0.18.67: 清理模组自建统计行（原版只清 stats_rows）
+            try { UnitOwnStatsRows.ClearOwnRows(); } catch { }
         }
 
-        /// <summary>同帧同单位去重刷新（防抖）</summary>
         private static void TryRefresh(UnitWindow window)
         {
             try
@@ -51,7 +41,7 @@ namespace Code.UI
                 Actor actor = UnitWindowIntegration.GetUnitActor(window);
                 if (actor == null)
                 {
-                    Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] TryRefresh actor=null"; // v0.25.30 探针
+                    Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] TryRefresh actor=null";
                     return;
                 }
                 if (!actor.isAlive())

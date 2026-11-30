@@ -1,16 +1,3 @@
-// ============================================================
-// 超神·法相驱动（v1.0.7）
-//
-// 13 阶成道瞬间演一次，约 5.4 秒：
-//   0.0s  脚下先亮一圈金光，腰间金穗垂落
-//   0.0~1.5s  灰白长袍从地里撑起（躯干 scale 0.22 → 1.0，底边贴地）
-//   0.3~1.8s  12 条布幅自腰部依次甩开成扇形，各自轻摆
-//   1.5~3.8s  悬停：光核脉动、金穗微晃
-//   3.8~5.4s  整体淡出并轻微放大，像化进星空
-//
-// 与领域星云的分工：本层是一次性演出，不常驻、不扫描、不占名额；
-// 结束即销毁 GameObject（贴图缓存留着，下次复用）。
-// ============================================================
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -45,12 +32,9 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>当前正在演出的法相数量（调试只读）。</summary>
         public static int LiveCount { get { return _shows.Count; } }
 
-        // ---------------------------------------------------------- 触发 --
 
-        /// <summary>13 阶成道：在单位脚下立一尊法相。重复调用不会叠两层。</summary>
         public static void Begin(Actor pActor)
         {
             if (!Enabled || pActor == null) return;
@@ -127,7 +111,6 @@ namespace Code.Combat.Fx
             return sr;
         }
 
-        // ---------------------------------------------------------- 驱动 --
 
         public static void Tick(float pDt)
         {
@@ -152,7 +135,6 @@ namespace Code.Combat.Fx
             float alpha = DharmaFigure.Alpha(age);
             if (alpha <= 0.001f) return true;
 
-            // 中心缓慢跟随主人（0.8 秒时间常数）：成道后若走开，法相不跟着瞬移
             if (pShow.Actor != null && pShow.Actor.isAlive())
             {
                 float follow = 1f - Mathf.Exp(-pDt * 1.2f);
@@ -163,34 +145,27 @@ namespace Code.Combat.Fx
             float expand = DharmaFigure.Expand(age);
             Vector2 anchor = pShow.Anchor;
 
-            // 脚下积光：从 0 撑到 9 格，随整体一起淡
             if (pShow.Glow != null)
             {
                 float gs = 9f * Mathf.Clamp01(age / 1.2f) * expand;
                 Place(pShow.Glow, anchor, gs, 0f, 0.30f * alpha);
             }
 
-            // 躯干：底边踩在腰线上，从 0.22 倍撑到满
             if (pShow.Torso != null)
             {
                 float h = DharmaFigure.Height * grow * expand;
-                // 贴图 256×384：宽 = 高 × 0.667；生长时宽度也跟着收，避免"先变宽再长高"
                 float w = h * 0.667f;
                 PlaceSized(pShow.Torso, anchor + new Vector2(0f, DharmaFigure.WaistHeight * grow),
                     w, h, 0f, alpha);
             }
 
-            // 裙底：一层钟形布，让 12 条飘带之间不是空架子
             if (pShow.Skirt != null)
             {
-                // 裙底跟着躯干一起长，不能先长裙后长人
                 float h = DharmaFigure.RibbonLength * 1.02f * grow * expand;
-                // 贴图宽 0.5 单位：scale.x = 18 就是 9 格宽
                 PlaceSized(pShow.Skirt, anchor + new Vector2(0f, DharmaFigure.WaistHeight * grow),
                     18f, h, 0f, 0.94f * alpha);
             }
 
-            // 飘带：扇形依次甩开，各自轻摆
             if (pShow.Ribbons != null)
             {
                 for (int i = 0; i < pShow.Ribbons.Length; i++)
@@ -208,7 +183,6 @@ namespace Code.Combat.Fx
                 }
             }
 
-            // 金穗：从腰带垂下，整体微摆
             if (pShow.Tassel != null)
             {
                 float k = Mathf.Clamp01(age / 0.9f);
@@ -218,7 +192,6 @@ namespace Code.Combat.Fx
                     4f, len, rot, 0.95f * alpha);
             }
 
-            // 光核：胸口，随脉动胀缩
             if (pShow.Core != null)
             {
                 float pulse = DharmaFigure.CorePulse(age);
@@ -230,13 +203,11 @@ namespace Code.Combat.Fx
             return true;
         }
 
-        /// <summary>等比摆放（宽度 = 高度）。</summary>
         private static void Place(SpriteRenderer pSR, Vector2 pPos, float pSize, float pRot, float pAlpha)
         {
             PlaceSized(pSR, pPos, pSize, pSize, pRot, pAlpha);
         }
 
-        /// <summary>分别指定宽高（飘带/金穗是非方形贴图，宽度要单独给）。</summary>
         private static void PlaceSized(SpriteRenderer pSR, Vector2 pPos, float pWidth, float pHeight,
             float pRot, float pAlpha)
         {
@@ -254,7 +225,6 @@ namespace Code.Combat.Fx
             if (pSR != null && pSR.enabled != pOn) pSR.enabled = pOn;
         }
 
-        // ---------------------------------------------------------- 清场 --
 
         public static void Clear()
         {

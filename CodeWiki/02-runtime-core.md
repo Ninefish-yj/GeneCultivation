@@ -41,7 +41,7 @@
 | `EnableGlobalHealthSuppression` | true | 战斗中拦截外部治疗 |
 | `UiFontScale` | 1.0（1~2） | 模组 IMGUI 字体倍率（上限见 §1.3） |
 
-> 历史坑：旧版 `default_config.json` 用了 NML 不识别的 `MinVal/MaxVal/Step`，导致滑块全被建成 0..1；启动代码会检测 `MaxFloatVal <= 1` 并重设范围（[ModClass.cs](../ModClass.cs#L393-L414)）。
+> 历史坑：旧版 `default_config.json` 用了 NML 不识别的 `MinVal/MaxVal/Step`，导致滑块全被建成 0..1；启动代码会检测 `MaxFloatVal <= 1` 并重设范围（[ModClass.cs](../ModClass.cs#L320-L338)）。
 
 ### 1.3 控件类型选择（v0.59.26）
 
@@ -209,7 +209,7 @@ NML 只提供三种控件：`SWITCH` / `SLIDER`（`FloatVal`+`MinFloatVal`+`MaxF
 
 ### 7.3 与 Trait 的状态映射
 
-文件：[TraitManager.cs](../Code/Traits/TraitManager.cs#L54-L67)（常量定义）、`RegisterAllTraits`（L103-L184，注册逻辑）
+文件：[TraitManager.cs](../Code/Traits/TraitManager.cs#L40-L53)（常量定义）、`RegisterAllTraits`（L103-L184，注册逻辑）
 
 状态在模组里走两条路，**不要混用**：
 
@@ -299,7 +299,7 @@ DSEventManager.RecordEvent(
 
 ### 9.1 基因能量公式
 
-文件：[GeneEnergyCalculator.cs](../Code/Core/GeneEnergyCalculator.cs#L5-L35)
+文件：[GeneEnergyCalculator.cs](../Code/Core/GeneEnergyCalculator.cs#L8-L37)
 
 ```text
 基因能量 = √(超能能量) × 境界系数 × (1 + 基因加成) × 纪元乘数

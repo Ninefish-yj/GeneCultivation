@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_201.cs
-// 职责: 201 回息：倒回几息，三段回息后身体僵冷。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>201 回息：倒回几息，三段回息后身体僵冷。</summary>
     internal sealed class BreathReturnSystem : AbilitySystem
     {
         internal BreathReturnSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

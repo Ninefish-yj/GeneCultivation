@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_394.cs
-// 职责: 394 因果律：先种因果，业报应验时定身重创；三段业力反噬。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>394 因果律：先种因果，业报应验时定身重创；三段业力反噬。</summary>
     internal sealed class CausalitySystem : AbilitySystem
     {
         internal CausalitySystem(AbilityCodexEntry pEntry) : base(pEntry) { }

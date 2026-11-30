@@ -1,9 +1,3 @@
-// ============================================================
-// 招式注册表（v0.21.0）
-// 所有世界观招式的唯一数据源（单一职责：数据与匹配）。
-// 招式与超能标签的对应关系集中在这里，AI 只问"该用哪招"。
-// 名称全部为本模组超能世界观原创。
-// ============================================================
 using System.Collections.Generic;
 using Code.Realm.AbilityCodex;
 
@@ -13,20 +7,14 @@ namespace Code.Combat.Moves
     {
         private static readonly List<CombatMove> _all = new List<CombatMove>();
 
-        /// <summary>超能标签 → 最贴合的招式（数据驱动匹配表）。</summary>
         private static readonly Dictionary<string, string> _tagToMove = new Dictionary<string, string>();
 
-        /// <summary>拥有外部序列帧演出的招式 id（Cast 路径与 AI 路径共用同一份白名单）。</summary>
         private static readonly HashSet<string> _externalFrameMoves = new HashSet<string>
         {
             "mv_fate_verdict", "mv_concept_null", "mv_blade_downfall", "mv_blood_ocean",
             "mv_space_tear", "mv_holy_judgment", "mv_element_doom"
         };
 
-        /// <summary>
-        /// 超能十二系 → 三档技能（轻击 / 重击 / 终极）。
-        /// 配对根数据：技能只从超能所属系列里取，不再按境界硬套别系大招。
-        /// </summary>
         private static readonly Dictionary<AbilitySeries, string[]> _seriesKit =
             new Dictionary<AbilitySeries, string[]>
         {
@@ -44,12 +32,10 @@ namespace Code.Combat.Moves
             { AbilitySeries.Concept,    new[] { "mv_concept_touch",  "mv_steel_guard",    "mv_concept_null"  } },
         };
 
-        /// <summary>全部招式（只读）。</summary>
         public static IReadOnlyList<CombatMove> All => _all;
 
         static CombatMoveRegistry()
         {
-            // ---- 元素系 ----
             Register(new CombatMove("mv_fire_blast", "焰爆术", MoveWeight.Heavy, MoveKind.Blast,
                 MoveTerrain.Magma, 4, 6f,
                 "凝聚烈焰轰爆大地，灼烧成岩浆（火系重击）。", "Plasma", "Burn", "Fire")
@@ -74,17 +60,14 @@ namespace Code.Combat.Moves
                 MoveTerrain.None, 2, 4f,
                 "水幕合拢成牢，困锁目标（水系控制）。", "Water", "Entangle", "Slow")
                 .WithChoreo(PoseVariation.Stealth, FxRhythm.Single, HitFeel.Soft));
-            // ---- 血神系 ----
             Register(new CombatMove("mv_blood_moon", "血月斩", MoveWeight.Heavy, MoveKind.Slash,
                 MoveTerrain.Crater, 5, 8f,
                 "血月弯刃横斩，饮血成坑（血神系重击）。", "Blood", "Lifesteal", "Berserk")
                 .WithChoreo(PoseVariation.Fierce, FxRhythm.Double, HitFeel.Hard));
-            // ---- 机械系 ----
             Register(new CombatMove("mv_metal_storm", "机械风暴", MoveWeight.Heavy, MoveKind.Chain,
                 MoveTerrain.Scorch, 4, 7f,
                 "金属碎片风暴连锁扫射（机械系重击）。", "Metal", "Magnetism", "Chain")
                 .WithChoreo(PoseVariation.Flow, FxRhythm.Triple, HitFeel.Medium));
-            // ---- 时空系 ----
             Register(new CombatMove("mv_space_tear", "空间撕裂", MoveWeight.Ultimate, MoveKind.Beam,
                 MoveTerrain.Furrow, 9, 20f,
                 "撕裂空间，裂缝吞噬大地（时空系终极）。", "Teleport", "Gravity", "Execute")
@@ -93,12 +76,10 @@ namespace Code.Combat.Moves
                 MoveTerrain.None, 9, 22f,
                 "领域内时间凝滞，万物迟滞（时间系终极）。", "TimeSlow", "Domain")
                 .WithChoreo(PoseVariation.Aerial, FxRhythm.Single, HitFeel.Medium));
-            // ---- 召唤系 ----
             Register(new CombatMove("mv_call_legion", "万灵召唤", MoveWeight.Heavy, MoveKind.Summon,
                 MoveTerrain.None, 4, 9f,
                 "开启万灵之门，召出助战军团（召唤系重击）。", "Summon")
                 .WithChoreo(PoseVariation.Aerial, FxRhythm.Pulse, HitFeel.Medium));
-            // ---- 光明/黑暗系 ----
             Register(new CombatMove("mv_holy_judgment", "圣光审判", MoveWeight.Ultimate, MoveKind.Beam,
                 MoveTerrain.Scorch, 10, 24f,
                 "圣光天罚贯穿，焦土百里（光明系终极）。", "Light", "Execute", "Cleanse")
@@ -107,7 +88,6 @@ namespace Code.Combat.Moves
                 MoveTerrain.Crater, 6, 10f,
                 "夜幕笼罩，暗影侵蚀大地（黑暗系重击）。", "Shadow", "Domain", "Fear")
                 .WithChoreo(PoseVariation.Stealth, FxRhythm.Single, HitFeel.Medium));
-            // ---- 精神/命运/死亡系 ----
             Register(new CombatMove("mv_mind_storm", "精神风暴", MoveWeight.Heavy, MoveKind.Domain,
                 MoveTerrain.None, 6, 9f,
                 "精神风暴席卷全场（精神系重击）。", "Telekinesis", "Illusion", "Fear")
@@ -121,7 +101,6 @@ namespace Code.Combat.Moves
                 "收割灵魂，地面随镰刀崩裂（死亡系重击）。", "Soul", "Execute", "Aging")
                 .WithChoreo(PoseVariation.Flow, FxRhythm.Triple, HitFeel.Hard));
 
-            // ---- v0.21.11 补全：强化/血肉/自然系（世界观原创命名）----
             Register(new CombatMove("mv_beast_frenzy", "狂兽冲撞", MoveWeight.Light, MoveKind.Lunge,
                 MoveTerrain.None, 3, 3.5f,
                 "兽性觉醒，四肢伏地猛冲撕咬（强化系突进）。", "Berserk", "MultiShot")
@@ -147,8 +126,6 @@ namespace Code.Combat.Moves
                 "藤蔓长鞭连抽，缚缠横扫（自然系轻击）。", "Thorns", "Entangle", "Water")
                 .WithChoreo(PoseVariation.Flow, FxRhythm.Double, HitFeel.Soft));
 
-            // ---- v0.21.28 战斗本能连击：现实格斗逻辑（挑空起手→追击→擒抱→防反）----
-            // 挑空系：命中后把目标送入腾空（Launched）
             Register(new CombatMove("mv_wind_uppercut", "上勾拳", MoveWeight.Light, MoveKind.Slash,
                 MoveTerrain.None, 2, 4f,
                 "贴身近战时自下而上挥拳，将目标挑离地面——腾空失去重心，是连招起手（风系发力加持）。", "Wind", "Crit")
@@ -161,7 +138,6 @@ namespace Code.Combat.Moves
                 .WithChoreo(PoseVariation.Fierce, FxRhythm.Single, HitFeel.Hard));
             CombatMove cmSoulLift = Get("mv_soul_lift");
             if (cmSoulLift != null) cmSoulLift.LinkOut = LinkState.Launched;
-            // 追击系：目标处于失衡状态才可衔接（衔击 ×1.5）
             Register(new CombatMove("mv_blade_downfall", "空中肘击", MoveWeight.Ultimate, MoveKind.Strike,
                 MoveTerrain.Crater, 9, 22f,
                 "跃起对腾空目标迎头肘击，砸回地面——空中追击的实战动作（空间系瞬身跃击）。", "Execute", "Teleport", "Space")
@@ -174,7 +150,6 @@ namespace Code.Combat.Moves
                 .WithChoreo(PoseVariation.Fierce, FxRhythm.Single, HitFeel.Hard));
             CombatMove cmEarthDent = Get("mv_earth_dent");
             if (cmEarthDent != null) cmEarthDent.LinkIn = LinkState.Down;
-            // 擒拿系：抓取目标摔投（控制衔接）
             Register(new CombatMove("mv_thorn_grapple", "擒拿", MoveWeight.Heavy, MoveKind.Chain,
                 MoveTerrain.None, 4, 9f,
                 "藤蔓缠住目标手臂拽近，顺势擒拿制住——近战缠斗抓取（自然系荆棘借力）。", "Thorns", "Entangle")
@@ -187,7 +162,6 @@ namespace Code.Combat.Moves
                 .WithChoreo(PoseVariation.Flow, FxRhythm.Single, HitFeel.Hard));
             CombatMove cmPsychicGrip = Get("mv_psychic_grip");
             if (cmPsychicGrip != null) cmPsychicGrip.IsGrapple = true;
-            // 反震系：防御超能受击时弹开攻击并反伤
             Register(new CombatMove("mv_light_reflect", "格挡反击", MoveWeight.Heavy, MoveKind.Buff,
                 MoveTerrain.None, 7, 11f,
                 "正面格挡后立刻反击弹开攻击者——防反实战动作（光明系圣光护体）。", "Light", "Shield", "Buff")
@@ -201,10 +175,6 @@ namespace Code.Combat.Moves
             CombatMove cmGravityWarp = Get("mv_gravity_warp");
             if (cmGravityWarp != null) cmGravityWarp.IsCounter = true;
 
-            // ---- v0.21.35 通用格斗招扩充：现实格斗逻辑（近战系超能选招不再走兜底）----
-            // 挑空/倒地/震慑三态闭环：勾拳挑空→飞踢追击→扫堂腿绊倒→背摔压制。
-            // 命名全部为现实格斗术语（刺拳/摆拳/勾拳/扫堂腿/侧踢/回旋踢/肩撞/背摔/头槌/推掌），
-            // 全程序化零素材。
             Register(new CombatMove("mv_jab", "刺拳", MoveWeight.Light, MoveKind.Slash,
                 MoveTerrain.None, 2, 2.5f,
                 "试探刺拳，快而轻，为连招开路（近战通用轻击）。",
@@ -286,11 +256,6 @@ namespace Code.Combat.Moves
             CombatMove cmPushPalm = Get("mv_push_palm");
             if (cmPushPalm != null) cmPushPalm.LinkOut = LinkState.Down;
 
-            // ---- v0.21.36 防御/状态系招式补全：堵住"0命中走兜底"缺口 ----
-            // 上轮统计：Poison/Stun/Blessing/Dodge/Invisibility/Sleep/Petrify/Vibration/
-            // Mark/ManaDrain/Weakness/ArmorBreak/Clone 主标签无任何招式覆盖，
-            // 对应超能（毒/麻痹/睡眠/石化/幻隐/震/标记/吸能系几十个）选招只能靠副标签或风镰兜底。
-            // 本批用现实武术术语补齐，13 个缺口标签全部有招式可命。
             Register(new CombatMove("mv_poison_palm", "淬毒掌", MoveWeight.Light, MoveKind.Slash,
                 MoveTerrain.None, 2, 3.5f,
                 "掌中蕴毒，中者蚀骨——毒系超能贴身近战（淬毒/破甲/虚弱）。",
@@ -339,33 +304,23 @@ namespace Code.Combat.Moves
             CombatMove cmProbe = Get("mv_probe_hand");
             if (cmProbe != null) cmProbe.LinkOut = LinkState.Stunned;
 
-            // ---- v0.21.28 已有招式补失衡属性（原招式保持，只加连招语义）----
-            // 大地崩裂：掀地 → 腾空起手
             CombatMove cmEarth = Get("mv_earth_rend");
             if (cmEarth != null) cmEarth.LinkOut = LinkState.Launched;
-            // 冰霜新星：冻结 → 震慑
             CombatMove cmIce = Get("mv_ice_nova");
             if (cmIce != null) cmIce.LinkOut = LinkState.Stunned;
-            // 雷劫轰顶：劈腾空目标 → 震慑（追击腾空）
             CombatMove cmThunder = Get("mv_thunder_judge");
             if (cmThunder != null) { cmThunder.LinkOut = LinkState.Stunned; cmThunder.LinkIn = LinkState.Launched; }
-            // 狂兽冲撞：撞倒 → 失衡倒地
             CombatMove cmBeast = Get("mv_beast_frenzy");
             if (cmBeast != null) cmBeast.LinkOut = LinkState.Down;
-            // 血月斩：倒地追斩
             CombatMove cmBlood = Get("mv_blood_moon");
             if (cmBlood != null) cmBlood.LinkIn = LinkState.Down;
-            // 空间撕裂：撕裂腾空目标
             CombatMove cmSpace = Get("mv_space_tear");
             if (cmSpace != null) cmSpace.LinkIn = LinkState.Launched;
-            // 机械风暴：震慑追击
             CombatMove cmMetal = Get("mv_metal_storm");
             if (cmMetal != null) cmMetal.LinkIn = LinkState.Stunned;
-            // 命运裁决：倒地追斩
             CombatMove cmFate = Get("mv_fate_verdict");
             if (cmFate != null) cmFate.LinkIn = LinkState.Down;
 
-            // ================= v0.56.1 十二系终极（一系一招，与超能严格配对）=================
             Register(new CombatMove("mv_element_doom", "元素终焉", MoveWeight.Ultimate, MoveKind.Beam,
                 MoveTerrain.Scorch, 9, 22f,
                 "四大元素在掌心坍缩成线，所过之处同时焦裂冻碎（元素系终极）。",
@@ -412,7 +367,6 @@ namespace Code.Combat.Moves
                 "Curse", "Reflect", "Execute", "Cleanse")
                 .WithChoreo(PoseVariation.Aerial, FxRhythm.Single, HitFeel.Launcher));
 
-            // ---- 跨系共用拆分：Mind/Fate/Concept/Time 各配本系轻击，不再借用封穴指/风镰回旋 ----
             Register(new CombatMove("mv_mind_prick", "念锋刺", MoveWeight.Light, MoveKind.Slash,
                 MoveTerrain.None, 2, 3f,
                 "念力凝作细锋点刺心神，令对手思绪一滞（精神系轻击）。", "Telekinesis", "Illusion")
@@ -430,7 +384,6 @@ namespace Code.Combat.Moves
                 "刃势裹着时缓拂出，斩落之际周遭慢上半拍（时间系轻击）。", "TimeSlow", "Gravity")
                 .WithChoreo(PoseVariation.Flow, FxRhythm.Double, HitFeel.Soft));
 
-            // ---- 标签 → 招式映射（标签优先，多个标签取权重最大的招）----
             _tagToMove["Plasma"] = "mv_fire_blast";
             _tagToMove["Burn"] = "mv_fire_blast";
             _tagToMove["Frost"] = "mv_ice_nova";
@@ -458,7 +411,6 @@ namespace Code.Combat.Moves
             _tagToMove["Reflect"] = "mv_fate_verdict";
             _tagToMove["Soul"] = "mv_soul_harvest";
             _tagToMove["Aging"] = "mv_soul_harvest";
-            // v0.21.11 补全映射：强化/血肉/自然系
             _tagToMove["Berserk"] = "mv_beast_frenzy";
             _tagToMove["MultiShot"] = "mv_beast_frenzy";
             _tagToMove["Buff"] = "mv_steel_guard";
@@ -475,7 +427,6 @@ namespace Code.Combat.Moves
             _all.Add(move);
         }
 
-        /// <summary>按 id 取招式。</summary>
         public static CombatMove Get(string id)
         {
             for (int i = 0; i < _all.Count; i++)
@@ -483,14 +434,11 @@ namespace Code.Combat.Moves
             return null;
         }
 
-        /// <summary>按图鉴超能选常规招式（轻击/重击，终极留给 PickClimaxFor）。
-        /// 门槛用境界 tier 判定，标签用超能判定——两套数值不再混用。</summary>
         public static CombatMove PickForCodex(AbilityCodexEntry entry, int realmTier)
         {
             return PickByTags(entry, realmTier, MoveWeight.Light, MoveWeight.Heavy);
         }
 
-        /// <summary>按超能标签在指定动作类型中选招（AOE/治疗等场景复用）。</summary>
         public static CombatMove PickCompatible(AbilityCodexEntry entry, int realmTier, params MoveKind[] kinds)
         {
             if (entry == null || kinds == null || kinds.Length == 0) return null;
@@ -513,7 +461,6 @@ namespace Code.Combat.Moves
             return candidates[UnityEngine.Random.Range(0, candidates.Count)];
         }
 
-        /// <summary>超能终极技：严格按所属系列取，境界不够则返回 null（不跨系硬套）。</summary>
         public static CombatMove PickClimaxFor(AbilityCodexEntry entry, int realmTier)
         {
             string[] kit;
@@ -522,18 +469,13 @@ namespace Code.Combat.Moves
             return m != null && realmTier >= m.MinTier ? m : null;
         }
 
-        /// <summary>该招式是否带外部序列帧演出（白名单）。</summary>
         public static bool HasExternalFrame(string moveId) => moveId != null && _externalFrameMoves.Contains(moveId);
 
-        /// <summary>图鉴超能释放时应播放的外部帧终极招（普攻满怒 Cast 路径专用）。
-        /// 优先取本系终极；本系终极无外部帧时，圣光类攻击性艺术映射到 mv_holy_judgment。
-        /// 返回 null = 该超能无专属外部帧（仍走 AbilityCodexFx 程序化特效，不报错）。</summary>
         public static CombatMove ClimaxFxFor(AbilityCodexEntry entry, int realmTier)
         {
             if (entry == null) return null;
             CombatMove ult = PickClimaxFor(entry, realmTier);
             if (ult != null && HasExternalFrame(ult.Id)) return ult;
-            // 无独立光明系：圣光视觉的攻击性超能映射到圣光审判外部帧
             if (realmTier >= 10 && IsHolyArt(entry.Art) && IsOffensive(entry.EffectKind))
             {
                 CombatMove holy = Get("mv_holy_judgment");
@@ -562,7 +504,6 @@ namespace Code.Combat.Moves
             }
         }
 
-        /// <summary>超能对应的兜底招（本系轻/重，标签全没命中时用）；无超能才走通用兜底。</summary>
         public static CombatMove FallbackFor(AbilityCodexEntry entry, int realmTier)
         {
             if (entry == null) return DefaultMove(realmTier);
@@ -606,7 +547,6 @@ namespace Code.Combat.Moves
             return hits;
         }
 
-        /// <summary>图鉴条目 → 招式匹配用标签（与 CombatMove.Tags 的字符串约定一致）。</summary>
         private static string[] CodexTags(AbilityCodexEntry entry)
         {
             var tags = new List<string>(5);
@@ -681,14 +621,11 @@ namespace Code.Combat.Moves
             return tags.ToArray();
         }
 
-        /// <summary>取一个势力的默认通用招式（无标签命中时的兜底）。</summary>
         public static CombatMove DefaultMove(int tier)
         {
             return tier >= 9 ? Get("mv_space_tear") : Get("mv_wind_reap");
         }
 
-        // ================= v0.21.28 战斗本能连击查询 =================
-        /// <summary>挑空起手：可把目标送入腾空的招式（目标未失衡时开启衔击链）。</summary>
         public static CombatMove LauncherFor(int tier)
         {
             CombatMove best = null;
@@ -701,7 +638,6 @@ namespace Code.Combat.Moves
             return best;
         }
 
-        /// <summary>衔击追击：目标处于指定失衡状态时的追击招式（取最重）。</summary>
         public static CombatMove LinkFinisherFor(LinkState state, int tier)
         {
             if (state == LinkState.None) return null;
@@ -715,7 +651,6 @@ namespace Code.Combat.Moves
             return best;
         }
 
-        /// <summary>擒拿技（控制衔接，目标未失衡时使用）。</summary>
         public static CombatMove GrappleFor(int tier)
         {
             CombatMove best = null;

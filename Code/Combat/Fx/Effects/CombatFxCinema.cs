@@ -1,11 +1,3 @@
-// ============================================================
-// 战斗表现层·电影化（CinemaLite，v0.18.47）
-// 世界的「屏息」时刻：
-//   - Freeze：冻结世界（跳过模拟帧）
-//   - SlowMo：慢动作（按比例跳帧）
-//   - Dim/Undim：全屏暗幕（演出压过暗幕继续发光）
-// 所有计时用真实时间（unscaled），暂停游戏时一并停止。
-// ============================================================
 using UnityEngine;
 
 namespace Code.Combat.Fx
@@ -14,29 +6,23 @@ namespace Code.Combat.Fx
     {
         private static float _freezeLeft;
         private static float _rate = 1f, _rateLeft, _acc;
-        /// <summary>慢动作触发冷却（真实时间）：防倍速下招式密集导致慢镜常驻。</summary>
         private static float _nextSlow;
 
         private static SpriteRenderer _veil;
         private static float _veilA, _veilTarget, _veilSpeed;
         private static Color _veilColor = Color.black;
 
-        /// <summary>世界是否正被冻结。</summary>
         public static bool Frozen => _freezeLeft > 0f;
 
-        /// <summary>世界速度倍率（慢动作时 &lt;1，正常为 1）。</summary>
         public static float Rate => _rateLeft > 0f ? _rate : 1f;
 
-        /// <summary>本帧电影实时步（真实时间，暂停时为 0）。</summary>
         public static float Dt;
 
-        /// <summary>冻结世界 'seconds' 秒（真实时间）。</summary>
         public static void Freeze(float seconds)
         {
             _freezeLeft = Mathf.Max(_freezeLeft, seconds);
         }
 
-        /// <summary>世界以 'rate'（0.05..1）运行 'seconds' 秒真实时间。</summary>
         public static void SlowMo(float rate, float seconds)
         {
             float now = Time.unscaledTime;
@@ -46,7 +32,6 @@ namespace Code.Combat.Fx
             _rateLeft = seconds;
         }
 
-        /// <summary>本帧模拟是否应跳过（冻结，或慢动作的「空帧」）。</summary>
         public static bool SkipFrame()
         {
             if (Frozen) return true;
@@ -60,7 +45,6 @@ namespace Code.Combat.Fx
             return true;
         }
 
-        /// <summary>暗幕压到 alpha（0..1），fade 秒渐变。</summary>
         public static void Dim(float alpha, Color color, float fade)
         {
             _veilTarget = Mathf.Clamp01(alpha);
@@ -74,7 +58,6 @@ namespace Code.Combat.Fx
             _veilSpeed = fade <= 0f ? 1000f : Mathf.Max(0.01f, _veilA) / fade;
         }
 
-        /// <summary>每帧驱动：倒计时 + 暗幕渐变。先于粒子 Tick 调用。</summary>
         public static void Tick()
         {
             float real = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
@@ -91,8 +74,6 @@ namespace Code.Combat.Fx
 
         private static void UpdateVeil()
         {
-            // v0.47.4：暗幕没在用时先早退，别再每帧 Camera.main（tag 查找）+ MapBox 判定。
-            // 暗幕只在电影化演出期短暂出现，平时 _veilA=0。
             if (_veilA <= 0.001f)
             {
                 if (_veil != null && _veil.enabled) _veil.enabled = false;
@@ -108,7 +89,6 @@ namespace Code.Combat.Fx
             float h = cam.orthographicSize * 2f;
             float w = h * cam.aspect;
             _veil.transform.position = new Vector3(cam.transform.position.x, cam.transform.position.y, 0f);
-            // v0.57.0：白图元只有 0.01 世界单位，按 sprite 实际尺寸换算（原来直接当世界宽 → 暗幕几乎不可见）
             Vector3 vs = _veil.sprite != null ? _veil.sprite.bounds.size : Vector3.one;
             _veil.transform.localScale = new Vector3((w + 2f) / Mathf.Max(0.0001f, vs.x),
                 (h + 2f) / Mathf.Max(0.0001f, vs.y), 1f);
@@ -126,7 +106,7 @@ namespace Code.Combat.Fx
             _veil = go.AddComponent<SpriteRenderer>();
             if (CombatFxArt.White != null) _veil.sprite = CombatFxArt.White;
             _veil.sortingLayerID = 0;
-            _veil.sortingOrder = 29000; // 低于 Cine 粒子（30000+），高于一切世界内容
+            _veil.sortingOrder = 29000;
         }
 
         public static void Clear()

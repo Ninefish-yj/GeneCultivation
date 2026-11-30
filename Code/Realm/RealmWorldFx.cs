@@ -1,7 +1,3 @@
-// ============================================================
-// 境界世界演出与造陆：从旧境界技能体系中保留下来的共享世界效果。
-// 不包含任何技能、能量或冷却逻辑。
-// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -13,8 +9,6 @@ namespace Code.Realm
 {
     public static class RealmWorldFx
     {
-        /// <summary>任意坐标版大场面：冲击波 + 慢动作 + 震屏（天地异象/陨石落点复用）。
-        /// v0.59.41：shake=false 时只保留冲击波与慢动作，不请求相机震屏（突破异象不再抖屏）。</summary>
         public static void BigSceneFxAt(Vector2 pos, float shockRadius, bool shake = true)
         {
             try
@@ -35,7 +29,6 @@ namespace Code.Realm
         private const int ReshapeSliceSize = 200;
         private static float _lastReshapeTick;
 
-        /// <summary>秒级批量造陆：高阶修行者站在液体/深坑里时逐步抬成陆地。</summary>
         public static void TickLandReshape()
         {
             try
@@ -73,7 +66,6 @@ namespace Code.Realm
             catch (Exception e) { DSDebug.Verbose("[造陆] 秒级处理失败: " + e.Message); }
         }
 
-        /// <summary>按阶位给出造陆半径（不再借用旧技能的伤害半径）。</summary>
         public static int LandRadiusForTier(int pTier)
         {
             if (pTier >= 13) return 12;
@@ -82,7 +74,6 @@ namespace Code.Realm
             return 4;
         }
 
-        /// <summary>任意坐标版造陆：把 pos 周围 radius 格内的液体/岩浆/坑抬成陆地。</summary>
         public static void ReshapeLandAt(Vector2 pos, int radius)
         {
             try
@@ -104,7 +95,6 @@ namespace Code.Realm
                             bool liquidish = tile.Type.liquid;
                             bool tooLow = tile.Type.id != null && (tile.Type.id.Contains("pit") || tile.Type.id.Contains("ocean") || tile.Type.id.Contains("deep"));
                             if (!liquidish && !tooLow) continue;
-                            // v0.59.36：同样修掉 skipTerraform=true 的空转（原来造陆只闪不改地形）
                             MapAction.terraformMain(tile, land, AssetManager.terraform.get("nothing"));
                             if (tile.top_type != null) MapAction.removeGreens(tile);
                             changed++;

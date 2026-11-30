@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_052.cs
-// 职责: 052 猫九命：回血、护盾、闪避齐上；三段九命将尽。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>052 猫九命：回血、护盾、闪避齐上；三段九命将尽。</summary>
     internal sealed class CatNineLivesSystem : AbilitySystem
     {
         internal CatNineLivesSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_131.cs
-// 职责: 131 全知之眼：过去、现在与可能未来在域内同时铺开，知见太多反失实感。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>131 全知之眼：过去、现在与可能未来在域内同时铺开，知见太多反失实感。</summary>
     internal sealed class S131System : AbilitySystem
     {
         internal S131System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -20,7 +15,7 @@ namespace Code.Realm.AbilityCodex
             if (pCtx.Stage >= 2)
                 AbilityKit.Mark(pCtx, pCtx.Target);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 8f); // 知见太多，反失却生活的实感
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 8f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)

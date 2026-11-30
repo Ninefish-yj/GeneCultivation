@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_301.cs
-// 职责: 301 押注：押上筹码与命运对赌，赢面随段位变大，输面也一样。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>301 押注：押上筹码与命运对赌，赢面随段位变大，输面也一样。</summary>
     internal sealed class S301System : AbilitySystem
     {
         internal S301System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -23,7 +18,7 @@ namespace Code.Realm.AbilityCodex
             }
             else
             {
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 3f); // 押注落空
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 3f);
                 AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 2f);
             }
         }

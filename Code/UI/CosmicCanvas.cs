@@ -1,13 +1,3 @@
-// ============================================================
-// 文件: CosmicCanvas.cs
-// 职责: 星海视觉原子层——色板、程序化纹理、基础绘制
-// 说明: 无业务、无状态查询；所有纹理所首次调用生成并缓存，OnGUI 内零 new Texture2D。
-//       供排行榜（CultivationRankWindow）与登神录（AbilityCodexPanel）共用。
-// v0.59.16 重做：
-//   1) 所有背景绘制统一进 GUI.BeginClip，星云/星芒不再溢出窗口盖到地图上（此前外扩 rect 直接画到屏幕）；
-//   2) 星海底改为「纵向渐变 + 三团星云 + 双层星点 + 大星芒（环 + 十字光 + 亮核）」，明度层次拉开；
-//   3) 新增玻璃面板（含顶部高光/四角刻度）、半环、发丝分隔带菱形等母题。
-// ============================================================
 
 using System;
 using UnityEngine;
@@ -16,15 +6,14 @@ namespace Code.UI
 {
     public static class CosmicCanvas
     {
-        // === 色板（深空蓝紫 + 暖金）===
-        public static readonly Color Void        = new Color(0.031f, 0.027f, 0.063f, 1f);  // #080710 天顶
-        public static readonly Color VoidDeep    = new Color(0.016f, 0.012f, 0.035f, 1f);  // 更暗的底
-        public static readonly Color VoidLift    = new Color(0.086f, 0.055f, 0.145f, 1f);  // #160E25 近地平线提亮
+        public static readonly Color Void        = new Color(0.031f, 0.027f, 0.063f, 1f);
+        public static readonly Color VoidDeep    = new Color(0.016f, 0.012f, 0.035f, 1f);
+        public static readonly Color VoidLift    = new Color(0.086f, 0.055f, 0.145f, 1f);
         public static readonly Color Panel       = new Color(0.075f, 0.055f, 0.125f, 0.92f);
         public static readonly Color PanelSoft   = new Color(0.125f, 0.090f, 0.200f, 0.70f);
-        public static readonly Color PanelActive = new Color(0.180f, 0.135f, 0.075f, 0.92f); // 选中：金褐暗染
-        public static readonly Color Gold        = new Color(0.910f, 0.784f, 0.478f, 1f);   // #E8C87A
-        public static readonly Color GoldBright  = new Color(0.980f, 0.902f, 0.690f, 1f);   // #FAE6B0
+        public static readonly Color PanelActive = new Color(0.180f, 0.135f, 0.075f, 0.92f);
+        public static readonly Color Gold        = new Color(0.910f, 0.784f, 0.478f, 1f);
+        public static readonly Color GoldBright  = new Color(0.980f, 0.902f, 0.690f, 1f);
         public static readonly Color GoldDim     = new Color(0.529f, 0.435f, 0.255f, 1f);
         public static readonly Color Text        = new Color(0.933f, 0.914f, 0.965f, 1f);
         public static readonly Color Body        = new Color(0.741f, 0.714f, 0.804f, 1f);
@@ -43,7 +32,6 @@ namespace Code.UI
         private static Font _serif;
         private static bool _serifTried;
 
-        // === 裁剪作用域：保证成对 EndClip，异常也不会泄漏 GUIClip ===
         public struct ClipScope : IDisposable
         {
             private readonly bool _on;
@@ -57,14 +45,7 @@ namespace Code.UI
             public void Dispose() { if (_on) GUI.EndClip(); }
         }
 
-        // === 纹理（懒加载 + 缓存）===
         private static Texture2D _panelTex;
-        /// <summary>
-        /// v0.59.22：9 段切片用的玻璃面板贴图（48×48，圆角 10，1px 金色发丝边 + 顶部内高光）。
-        /// 供 GUIStyle 当 normal.background 用——GUILayout 流式页签（超能/统计/宗门/灾变/神力）
-        /// 之前用的是 Unity 默认 "box"（深灰方角），和星海主题完全不是一套。
-        /// 注意：必须带真实颜色（不能只做 alpha 遮罩），因为 9 段切片不能被 GUI.color 染出边框色。
-        /// </summary>
         public static Texture2D PanelTex
         {
             get
@@ -74,7 +55,6 @@ namespace Code.UI
             }
         }
 
-        /// <summary>生成一张圆角矩形贴图（9 段切片用）：填充 + 1px 边 + 可选顶部内高光。</summary>
         private static Texture2D RoundedTex(int size, float radius, Color fill, Color edge, float highLight)
         {
             var px = new Color32[size * size];
@@ -98,7 +78,6 @@ namespace Code.UI
             return Upload(size, size, px);
         }
 
-        /// <summary>圆角矩形有符号距离（&lt;0 在内部）。</summary>
         private static float RoundDist(int x, int y, int size, float radius)
         {
             float half = size * 0.5f;
@@ -202,14 +181,11 @@ namespace Code.UI
         {
             get { if (_skyline == null) _skyline = BuildSkyline(512, 128); return _skyline; }
         }
-        /// <summary>纵向渐变（天顶暗 → 地平线提亮），叠在星云下面拉开层次。</summary>
         public static Texture2D VGrad
         {
-            // Unity 纹理 (0,0) 在左下：y=0 行是画面底部，故用 (h-1-y) 让底部更亮
             get { if (_vgGrad == null) _vgGrad = Build(4, 128, (x, y) => (127f - y) / 127f); return _vgGrad; }
         }
 
-        /// <summary>标题用衬线字体（宋体优先），失败回退默认字体。</summary>
         public static Font SerifFont
         {
             get
@@ -229,9 +205,7 @@ namespace Code.UI
             }
         }
 
-        // === 绘制原语 ===
 
-        /// <summary>整窗星海底（自动裁剪到 r 内，绝不外溢）：渐变 → 三团星云 → 星点 → 大星芒 → 剪影 → 暗角。</summary>
         public static void DrawBackdrop(Rect r, float starX01 = 0.74f, float starY01 = 0.20f, float dim = 0f, bool withBurst = true)
         {
             if (r.width <= 1f || r.height <= 1f) return;
@@ -242,13 +216,11 @@ namespace Code.UI
                 GUI.color = VoidDeep;
                 GUI.DrawTexture(local, White);
 
-                // 纵向渐变：底部抬起一点紫，避免整片死黑
                 GUI.color = new Color(VoidLift.r, VoidLift.g, VoidLift.b, 0.85f);
                 GUI.DrawTexture(local, VGrad);
 
                 DrawNebulae(local);
                 DrawStars(local);
-                // v0.59.18：允许关掉窗口级星芒——页面自己要画主徽记时，两团叠在一起会变成"双眼"
                 if (withBurst)
                 {
                     DrawStarBurst(new Vector2(local.width * starX01, local.height * starY01),
@@ -266,7 +238,6 @@ namespace Code.UI
             GUI.color = prev;
         }
 
-        /// <summary>三团星云：左上紫、右上蓝、右下暖金（对应星芒位置，形成冷暖对比）。</summary>
         public static void DrawNebulae(Rect r)
         {
             if (Nebula == null) return;
@@ -284,7 +255,6 @@ namespace Code.UI
             GUI.color = prev;
         }
 
-        /// <summary>确定性星点（不随时间闪烁）；两层：细密小星 + 少量亮星。</summary>
         public static void DrawStars(Rect r)
         {
             Color prev = GUI.color;
@@ -310,13 +280,11 @@ namespace Code.UI
             GUI.color = prev;
         }
 
-        /// <summary>金色星芒：三层同心环 + 大型十字/斜向光芒 + 亮核 + 环绕光点。</summary>
         public static void DrawStarBurst(Vector2 center, float radius, float alpha)
         {
             if (radius <= 1f) return;
             Color prev = GUI.color;
 
-            // 外发光（大范围柔和）
             GUI.color = new Color(Gold.r, Gold.g, Gold.b, 0.055f * alpha);
             float halo = radius * 1.55f;
             GUI.DrawTexture(new Rect(center.x - halo, center.y - halo, halo * 2f, halo * 2f), Glow);
@@ -325,18 +293,15 @@ namespace Code.UI
             DrawHalo(center, radius * 0.74f, new Color(Gold.r, Gold.g, Gold.b, 0.22f * alpha));
             DrawHalo(center, radius * 0.48f, new Color(GoldBright.r, GoldBright.g, GoldBright.b, 0.30f * alpha));
 
-            // 光芒本体（Spark 自带十字 + 斜向臂，拉伸后即长光芒）
             GUI.color = new Color(Gold.r, Gold.g, Gold.b, 0.28f * alpha);
             GUI.DrawTexture(new Rect(center.x - radius * 1.35f, center.y - radius * 1.35f, radius * 2.7f, radius * 2.7f), Spark);
             GUI.color = new Color(GoldBright.r, GoldBright.g, GoldBright.b, 0.55f * alpha);
             GUI.DrawTexture(new Rect(center.x - radius * 0.62f, center.y - radius * 0.62f, radius * 1.24f, radius * 1.24f), Spark);
 
-            // 亮核
             GUI.color = new Color(1f, 0.96f, 0.86f, 0.92f * alpha);
             float core = Mathf.Max(3f, radius * 0.14f);
             GUI.DrawTexture(new Rect(center.x - core, center.y - core, core * 2f, core * 2f), Glow);
 
-            // 环绕光点（命途感）
             for (int i = 0; i < 8; i++)
             {
                 float ang = (i / 8f) * Mathf.PI * 2f + 0.35f;
@@ -358,7 +323,6 @@ namespace Code.UI
             GUI.color = prev;
         }
 
-        /// <summary>半环（上/下半圆），用作节点链上方的轨道装饰。</summary>
         public static void DrawHalfRing(Rect r, Color c, bool top)
         {
             if (r.width <= 2f || r.height <= 2f) return;
@@ -375,7 +339,6 @@ namespace Code.UI
             GUI.color = prev;
         }
 
-        /// <summary>底部建筑剪影：塔柱 + 拱门 + 地平线（带一圈极淡金色轮廓光）。</summary>
         public static void DrawSkyline(Rect r)
         {
             if (Skyline == null) return;
@@ -396,7 +359,6 @@ namespace Code.UI
             GUI.color = prev;
         }
 
-        /// <summary>玻璃卡：外层描边 + 内层填充，圆角由 DSUIRoundArt 九宫格保证。</summary>
         public static void DrawGlass(Rect r, Color fill, Color border, float radius = 8f, float borderW = 1f)
         {
             if (border.a > 0.001f) DSUIRoundArt.DrawRound(r, border, radius + 0.5f, 16);
@@ -405,7 +367,6 @@ namespace Code.UI
                 DSUIRoundArt.DrawRound(inner, fill, radius, 16);
         }
 
-        /// <summary>玻璃面板：描边 + 填充 + 顶部内高光，比纯色块多一层体积感。</summary>
         public static void DrawGlassPanel(Rect r, Color fill, Color border, float radius = 10f)
         {
             DrawGlass(r, fill, border, radius, 1f);
@@ -415,7 +376,6 @@ namespace Code.UI
             GUI.color = prev;
         }
 
-        /// <summary>发丝线中央带一枚小菱形（参考图的制表线母题）。</summary>
         public static void DrawHairlineWithDiamond(Rect r, Color c, float diamondSize = 5f)
         {
             float cy = r.y + r.height * 0.5f;
@@ -429,7 +389,6 @@ namespace Code.UI
             DrawDiamond(new Rect(r.center.x - diamondSize * 0.5f, cy - diamondSize * 0.5f, diamondSize, diamondSize), c);
         }
 
-        /// <summary>四角直角刻度（HUD 边框签名元素）。</summary>
         public static void DrawCornerBrackets(Rect r, Color c, float len, float t = 2f)
         {
             Color prev = GUI.color;
@@ -453,7 +412,6 @@ namespace Code.UI
             GUI.color = prev;
         }
 
-        /// <summary>菱形 + 背部柔光（选中态用）。</summary>
         public static void DrawDiamondGlow(Rect r, Color c, Color glow)
         {
             Color prev = GUI.color;
@@ -466,7 +424,6 @@ namespace Code.UI
 
         public static void DrawDiamondOutline(Rect r, Color c, float thickness = 1f)
         {
-            // 用两层菱形叠出空心效果：外层描边色，内层底色调
             Color prev = GUI.color;
             GUI.color = c;
             GUI.DrawTexture(r, Diamond);
@@ -495,7 +452,6 @@ namespace Code.UI
             GUI.color = prev;
         }
 
-        // === 纹理生成 ===
 
         private static Texture2D Solid()
         {
@@ -550,7 +506,6 @@ namespace Code.UI
                     float dy = ny - 0.30f;
                     float d = Mathf.Sqrt(dx * dx + dy * dy);
                     float mask = Mathf.Clamp01(1f - d / 0.92f);
-                    // 提高中段对比，让星云有"丝"的走向而不是一片灰雾
                     float a = Mathf.Clamp01((n - 0.24f) * 2.6f) * mask;
                     a = a * a * (3f - 2f * a);
                     px[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
@@ -588,7 +543,6 @@ namespace Code.UI
         private static Texture2D BuildSkyline(int w, int h)
         {
             var px = new Color32[w * h];
-            // 塔：中心 x、半宽、高、是否拱门
             int[,] towers =
             {
                 { 30, 20, 92, 0 }, { 82, 34, 64, 1 }, { 168, 12, 56, 0 },
@@ -617,7 +571,6 @@ namespace Code.UI
                         int cx = towers[t, 0], half = towers[t, 1], th = towers[t, 2];
                         if (Mathf.Abs(x - cx) > half) continue;
                         if (yy < th) solid = true;
-                        // 塔尖三角
                         float peakBase = th - half * 0.9f;
                         if (yy >= peakBase && yy < th + 6f)
                         {
@@ -625,7 +578,6 @@ namespace Code.UI
                             if (Mathf.Abs(x - cx) <= half * k) solid = true;
                         }
                     }
-                    // 挖拱门（塔身下部椭圆）
                     solid = ArchCut(x, y, archTowerCx, archTowerHalf, archTowerH, solid);
                     solid = ArchCut(x, y, archCx2, archHalf2, archH2, solid);
                     px[y * w + x] = solid

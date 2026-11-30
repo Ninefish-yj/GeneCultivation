@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_248.cs
-// 职责: 248 群体治愈：治愈领域持续回血，三段以自身虚弱供养。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>248 群体治愈：治愈领域持续回血，三段以自身虚弱供养。</summary>
     internal sealed class GroupHealSystem : AbilitySystem
     {
         internal GroupHealSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

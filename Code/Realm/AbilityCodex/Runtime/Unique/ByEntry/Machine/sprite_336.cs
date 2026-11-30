@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_336.cs
-// 职责: 336 电磁脉冲：范围瘫痪并拖慢，三段自身线路也烧了。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>336 电磁脉冲：范围瘫痪并拖慢，三段自身线路也烧了。</summary>
     internal sealed class EmpSystem : AbilitySystem
     {
         internal EmpSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_344.cs
-// 职责: 344 合金骨：骨骼换成合金，坚不可摧却压得行动艰难。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>344 合金骨：骨骼换成合金，坚不可摧却压得行动艰难。</summary>
     internal sealed class S344System : AbilitySystem
     {
         internal S344System(AbilityCodexEntry pEntry) : base(pEntry) { }

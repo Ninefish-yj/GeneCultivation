@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_337.cs
-// 职责: 337 合金皮肤：覆盖轻质合金，防护周全但压得行动迟缓。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>337 合金皮肤：覆盖轻质合金，防护周全但压得行动迟缓。</summary>
     internal sealed class S337System : AbilitySystem
     {
         internal S337System(AbilityCodexEntry pEntry) : base(pEntry) { }

@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_289.cs
-// 职责: 289 死亡领域：生者踏入即被抽走寿命，领域越大越难维持。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>289 死亡领域：生者踏入即被抽走寿命，领域越大越难维持。</summary>
     internal sealed class S289System : AbilitySystem
     {
         internal S289System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -17,7 +12,7 @@ namespace Code.Realm.AbilityCodex
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.4f, 2f, 9f);
             AbilityKit.SpawnField(pCtx, radius, 4f + pCtx.Stage, 1f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 9f); // 死国反噬
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 9f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)

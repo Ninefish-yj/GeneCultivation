@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_173.cs
-// 职责: 173 囚笼：空间闭合成牢，三段施法者也被关在外面。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>173 囚笼：空间闭合成牢，三段施法者也被关在外面。</summary>
     internal sealed class CageSystem : AbilitySystem
     {
         internal CageSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

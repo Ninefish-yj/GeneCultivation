@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_383.cs
-// 职责: 383 解析：把目标拆成概念要素，拆得越细看得越碎。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>383 解析：把目标拆成概念要素，拆得越细看得越碎。</summary>
     internal sealed class S383System : AbilitySystem
     {
         internal S383System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -20,7 +15,7 @@ namespace Code.Realm.AbilityCodex
             if (pCtx.Stage >= 2)
                 AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.2f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 4f); // 把万物看得支离破碎
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 4f);
         }
     }
 }

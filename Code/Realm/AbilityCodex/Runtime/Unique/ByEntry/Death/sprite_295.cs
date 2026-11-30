@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_295.cs
-// 职责: 295 轮回之门：强行送目标重入六道，抹去当前身份。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>295 轮回之门：强行送目标重入六道，抹去当前身份。</summary>
     internal sealed class S295System : AbilitySystem
     {
         internal S295System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -20,7 +15,7 @@ namespace Code.Realm.AbilityCodex
             if (pCtx.Stage >= 2)
                 AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.12f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 7f); // 六道缠身
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 7f);
         }
     }
 }

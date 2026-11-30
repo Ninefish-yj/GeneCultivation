@@ -1,20 +1,3 @@
-// ============================================================
-// 领域星云·全屏宇宙（v1.0.6）
-//
-// 参考《执道境·诸星绕身》后半段「维度宇宙」：
-//   真神在战斗中展开领域，脚下不再是 4 格法阵，而是铺到视野边缘的一片深空——
-//   深空盘压住地表颜色，两条反向旋转的星云带从中心甩出去，恒星悬在上方，
-//   星尘与流星点缀其间。
-//
-// 与既有三层的分工：
-//   · DomainFieldFx  6~10 阶，4 格小场域；
-//   · DomainAuraFx   11 阶+，4 格法阵；
-//   · CelestialAuraFx 12 阶+，贴身 2~3 格星轨；
-//   · 本服务 12 阶+，22~30 格星云底 + 远景天体。四层尺寸递进，不互相遮挡。
-//
-// 触发：12 阶真神，且正在战斗（或 3.5 秒内打过）。脱战 1.6 秒淡出并回收。
-// 性能：同屏最多 2 片；屏幕外不建；扫描 0.8 秒一次；每片 22 个 SpriteRenderer。
-// ============================================================
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -33,10 +16,10 @@ namespace Code.Combat.Fx
         private sealed class DustMote
         {
             public SpriteRenderer SR;
-            public float Rad;      // 相对星云半径 0..1
+            public float Rad;
             public float Ang;
             public float Phase;
-            public float Size;     // 世界格
+            public float Size;
             public float Speed;
         }
 
@@ -45,7 +28,7 @@ namespace Code.Combat.Fx
             public long Id;
             public Actor Actor;
             public int Tier;
-            public Vector2 Anchor;       // 星云中心（缓慢追随主人）
+            public Vector2 Anchor;
             public float BornAt;
             public float Age;
             public float Alpha;
@@ -78,17 +61,13 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>当前展开星云的单位数（调试面板只读）。</summary>
         public static int LiveCount { get { return _bodies.Count; } }
 
-        // ---------------------------------------------------------- 驱动 --
 
-        /// <summary>每帧驱动（由 CombatFxFramePatch 在星辰绕身之后调用）。</summary>
         public static void Tick(float pDt)
         {
             if (!Enabled || World.world == null || World.world.units == null)
             {
-                // 关闭开关/换世界时连烘焙贴图一起释放（约 4MB），下次开启重新烘焙一次
                 Clear();
                 return;
             }
@@ -98,7 +77,6 @@ namespace Code.Combat.Fx
                 ReleaseAll();
                 return;
             }
-            // 常驻光环闸关闭（UltraLow/Minimal）时不铺大场面
             try { if (!Code.Core.PerfGovernor.ShowUnitAura) { ReleaseAll(); return; } }
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
@@ -124,14 +102,12 @@ namespace Code.Combat.Fx
             _drop.Clear();
         }
 
-        /// <summary>清空（换世界/关闭开关）。</summary>
         public static void Clear()
         {
             ReleaseAll();
             CosmicDomainArt.Clear();
         }
 
-        // ---------------------------------------------------------- 扫描 --
 
         private static void Scan(float pNow)
         {
@@ -155,18 +131,16 @@ namespace Code.Combat.Fx
                 Body exist;
                 if (_bodies.TryGetValue(id, out exist))
                 {
-                    // 已在名单：打斗就续战斗记忆，不打就让它自然淡出
                     if (a.isFighting()) exist.CombatUntil = pNow + CombatMemory;
                     continue;
                 }
-                if (!a.isFighting()) continue;   // 不在战斗的新单位不展开
+                if (!a.isFighting()) continue;
 
                 _candIdx.Add(i);
                 _candTier.Add(tier);
                 if (_candIdx.Count >= MaxBodies * 3) break;
             }
 
-            // 阶位高的优先（同屏名额极少，插入排序足够）
             for (int i = 1; i < _candIdx.Count; i++)
             {
                 int ci = _candIdx[i], ti = _candTier[i], j = i - 1;
@@ -263,7 +237,6 @@ namespace Code.Combat.Fx
             return b;
         }
 
-        // ---------------------------------------------------------- 摆放 --
 
         private static bool Place(Body b, float pDt, float pNow)
         {
@@ -278,8 +251,6 @@ namespace Code.Combat.Fx
             b.Alpha = Mathf.MoveTowards(b.Alpha, fighting ? 1f : 0f, pDt / FadeSeconds);
             if (!fighting && b.Alpha <= 0.01f) return false;
 
-            // 星云中心缓慢追随主人：22~30 格的大盘若"留地"，人一走就整片瞬移；
-            // 指数跟随（≈0.6s 时间常数）让盘面像被拖着走，又不会像贴纸粘在脚上。
             float follow = 1f - Mathf.Exp(-pDt * 1.6f);
             b.Anchor = Vector2.Lerp(b.Anchor, a.current_position, follow);
             b.Age += pDt;
@@ -295,20 +266,17 @@ namespace Code.Combat.Fx
                 if (b.Visible) { SetVisible(b, false); b.Visible = false; }
                 return true;
             }
-            // 从屏幕外回到屏幕内：先整层打开，再由下面各元素自行决定隐藏（流星不在飞行段等）
             if (!b.Visible) { SetVisible(b, true); b.Visible = true; }
 
             float t = b.Age + b.Phase;
             float breath = CosmicDomainLayout.Breath(t, b.Phase);
             Vector2 anchor = b.Anchor;
 
-            // 深空盘：入场从 0.55 倍撑到满
             if (b.Disk != null)
             {
                 float d = CosmicDomainLayout.DiskDiameter(tier) * (0.55f + 0.45f * enter);
                 PlaceSR(b.Disk, anchor, 0f, d, t * 4f, 0.62f * alpha * breath);
             }
-            // 星云带：两条反向慢转
             for (int i = 0; i < 2; i++)
             {
                 SpriteRenderer band = b.Bands[i];
@@ -318,7 +286,6 @@ namespace Code.Combat.Fx
                 float a = (i == 0 ? 0.40f : 0.30f) * alpha * breath;
                 PlaceSR(band, anchor, 0.02f, d, rot, a);
             }
-            // 漩涡：偏左下，自转出旋臂
             if (b.Vortex != null)
             {
                 float vx, vy;
@@ -326,7 +293,6 @@ namespace Code.Combat.Fx
                 PlaceSR(b.Vortex, anchor + new Vector2(vx, vy), 0.03f, radius * 0.66f,
                     t * 6.5f, 0.60f * alpha);
             }
-            // 星尘：固定极坐标 + 明暗闪烁
             for (int i = 0; i < DustPerBody; i++)
             {
                 DustMote d = b.Dust[i];
@@ -337,7 +303,6 @@ namespace Code.Combat.Fx
                 float twinkle = 0.22f + 0.62f * Mathf.Abs(Mathf.Sin(t * d.Speed + d.Phase));
                 PlaceSR(d.SR, pos, 0.04f, d.Size, 0f, twinkle * alpha);
             }
-            // 流星：三条错峰，头尾淡入淡出
             for (int i = 0; i < CosmicDomainLayout.MeteorCount; i++)
             {
                 SpriteRenderer m = b.Meteors[i];
@@ -353,7 +318,6 @@ namespace Code.Combat.Fx
                 float rot = Mathf.Atan2(dy, dx) * Mathf.Rad2Deg;
                 PlaceSR(m, pos, 0.06f, radius * 0.16f, rot, a * 0.85f * alpha);
             }
-            // 恒星：中心偏上缓慢漂浮
             if (b.Star != null)
             {
                 float sx, sy;
@@ -366,7 +330,6 @@ namespace Code.Combat.Fx
             return true;
         }
 
-        /// <summary>摆放一个贴地/贴单位元素。pZ 只用于同层内错开，排序仍由 sortingOrder 决定。</summary>
         private static void PlaceSR(SpriteRenderer pSR, Vector2 pPos, float pZ, float pSize,
             float pRot, float pAlpha)
         {
@@ -395,7 +358,6 @@ namespace Code.Combat.Fx
             if (pSR != null && pSR.enabled != pOn) pSR.enabled = pOn;
         }
 
-        // ---------------------------------------------------------- 池 --
 
         private static void ReleaseAll()
         {
@@ -448,7 +410,7 @@ namespace Code.Combat.Fx
         {
             if (pSR == null) return;
             pSR.sortingLayerID = GroundLayer();
-            pSR.sortingOrder = 30000 + pOrder;   // 与 CombatFxCore 的 Ground 层同口径：压在地形之上
+            pSR.sortingOrder = 30000 + pOrder;
         }
 
         private static int GroundLayer()

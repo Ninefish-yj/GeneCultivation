@@ -1,7 +1,3 @@
-// ============================================================
-// 文件: AbilityCodexPanel.Abilities.cs
-// 职责: 「超能」页签——12 系筛选、396 条只读浏览、三段形态与七维度详情
-// ============================================================
 
 using System.Collections.Generic;
 using Code.Realm.AbilityCodex;
@@ -11,10 +7,9 @@ namespace Code.UI
 {
     public partial class AbilityCodexPanel
     {
-        private int _abilitySeriesFilter = 1;   // 0=全部，1~12 对应 AbilitySeries 顺序
+        private int _abilitySeriesFilter = 1;
         private string _abilityExpandedId;
         private Vector2 _abilityScroll;
-        /// <summary>v0.59.39：分页（每页 36 条），避免"全部"视图一次布局 396 行。</summary>
         private const int AbilityPageSize = 36;
         private int _abilityPage;
 
@@ -30,7 +25,6 @@ namespace Code.UI
             "Time", "Life", "Death", "Fate", "Machine", "Concept"
         };
 
-        // 超能阶 1~9（F~SSS 的视觉色）
         private static readonly Color[] AbilityTierColors =
         {
             new Color(0.62f, 0.66f, 0.72f), new Color(0.55f, 0.72f, 0.86f),
@@ -44,7 +38,6 @@ namespace Code.UI
 
         private static string Bi(string pZh, string pEn) => IsEnglishUI ? pEn : pZh;
 
-        /// <summary>左栏：十二系筛选列表</summary>
         private void DrawAbilityFilterPanel()
         {
             DSGUIHelper.ColoredLabel(Bi("十二系 × 33 条，共 396 条", "12 series × 33 = 396 entries"),
@@ -65,7 +58,6 @@ namespace Code.UI
         {
             bool on = _abilitySeriesFilter == pFilter;
             string text = (on ? "● " : "") + pLabel + "  (" + pCount + ")";
-            // v0.59.23：13 个筛选按钮改胶囊（选中为主金色底），原来全是默认皮肤
             if (PillBtnFill(text, _currentFontSize - 2, on))
             {
                 if (_abilitySeriesFilter != pFilter)
@@ -73,12 +65,11 @@ namespace Code.UI
                     _abilitySeriesFilter = pFilter;
                     _abilityExpandedId = null;
                     _abilityScroll = Vector2.zero;
-                    _abilityPage = 0;   // v0.59.39：换系列回到第一页，避免停在空页
+                    _abilityPage = 0;
                 }
             }
         }
 
-        /// <summary>右栏：当前系列的条目列表（点击展开详情）</summary>
         private void DrawTabAbilities()
         {
             GUILayout.Space(4f);
@@ -86,15 +77,12 @@ namespace Code.UI
                 ? AbilityCodexDb.All
                 : AbilityCodexDb.BySeries((AbilitySeries)(_abilitySeriesFilter - 1));
 
-            // v0.59.39：分页。原来"全部"视图一次把 396 条全丢给 IMGUI 布局+绘制，
-            // 手机上一开图鉴就掉帧。分页后每帧最多 36 行，绘制成本与条目总数解耦。
             int total = list.Count;
             int pages = total <= AbilityPageSize ? 1 : (total + AbilityPageSize - 1) / AbilityPageSize;
             if (_abilityPage >= pages) _abilityPage = pages - 1;
             if (_abilityPage < 0) _abilityPage = 0;
             int from = _abilityPage * AbilityPageSize;
             int to = Mathf.Min(total, from + AbilityPageSize);
-            // v0.59.39：翻页条高度跟随字号倍率，避免大字号下压出面板底部
             float pagerH = pages > 1 ? CosmicWidgets.PillH(_currentFontSize - 2) + 10f : 0f;
             float listH = ContentHeight - 24f - pagerH;
 
@@ -108,7 +96,6 @@ namespace Code.UI
             if (pages > 1) DrawAbilityPager(pages);
         }
 
-        /// <summary>v0.59.39：翻页条（上一页 / 页码 / 下一页），只在总条数超过一页时出现。</summary>
         private void DrawAbilityPager(int pPages)
         {
             GUILayout.Space(4f);
@@ -135,28 +122,23 @@ namespace Code.UI
         {
             bool expanded = _abilityExpandedId == pEntry.Id;
             string tierName = TierNameOf(pEntry);
-            float rowH = UIScale.AtLeast(36f, _currentFontSize, 12f);   // v0.59.17：行高跟随字体倍率
+            float rowH = UIScale.AtLeast(36f, _currentFontSize, 12f);
             Rect rowRect = GUILayoutUtility.GetRect(0f, rowH, GUILayout.ExpandWidth(true));
 
-            // v0.59.22：无圆角纯色块 + 方角描边 → 与阶位图鉴/排行榜同源的圆角玻璃卡 + 左侧竖条
             CosmicWidgets.CardRow(rowRect, expanded);
 
-            // 序号（荧光）
             GUIStyle idxStyle = DSGUIStylePool.Label(Mathf.Max(9, _currentFontSize - 3), FontStyle.Bold, false, TextAnchor.MiddleLeft);
             GUI.color = DSUITheme.AccentLime;
             GUI.Label(new Rect(rowRect.x + UIScale.Px(10f), rowRect.y, UIScale.Px(46f), rowRect.height), "#" + NumberOf(pEntry).ToString("000"), idxStyle);
 
-            // 名称
             GUIStyle nameStyle = DSGUIStylePool.Label(_currentFontSize, expanded ? FontStyle.Bold : FontStyle.Normal, false, TextAnchor.MiddleLeft);
             GUI.color = DSUITheme.TitleText;
             GUI.Label(new Rect(rowRect.x + UIScale.Px(60f), rowRect.y, Mathf.Max(UIScale.Px(60f), rowRect.width - UIScale.Px(170f)), rowRect.height), DisplayNameOf(pEntry), nameStyle);
 
-            // 阶位标签（右）
             GUIStyle tierStyle = DSGUIStylePool.Label(Mathf.Max(9, _currentFontSize - 3), FontStyle.Normal, false, TextAnchor.MiddleRight);
             GUI.color = DSUITheme.SecondaryText;
             GUI.Label(new Rect(rowRect.xMax - UIScale.Px(104f), rowRect.y, UIScale.Px(84f), rowRect.height), "[" + tierName + "]", tierStyle);
 
-            // 展开三角（最右）
             GUIStyle triStyle = DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold, false, TextAnchor.MiddleRight);
             GUI.color = DSUITheme.AccentLime;
             GUI.Label(new Rect(rowRect.xMax - UIScale.Px(16f), rowRect.y, UIScale.Px(12f), rowRect.height), expanded ? "▼" : "▶", triStyle);
@@ -175,7 +157,6 @@ namespace Code.UI
         private void DrawAbilityDetail(AbilityCodexEntry pEntry)
         {
             GUILayout.BeginVertical(CosmicWidgets.PanelStyle());
-            // v0.59.22：详情标题改区块标题（左金色竖条 + 加粗），与其它页签层级一致
             float __dh = Mathf.Max(20f, DSGUIStylePool.LineH(13));
             Rect __dr = GUILayoutUtility.GetRect(10f, __dh, GUILayout.ExpandWidth(true), GUILayout.Height(__dh));
             CosmicWidgets.BlockTitle(__dr, "#" + NumberOf(pEntry).ToString("000") + "  " + DisplayNameOf(pEntry)

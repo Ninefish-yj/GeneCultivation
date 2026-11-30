@@ -1,11 +1,3 @@
-// ============================================================
-// 文件: Effects/ScreenFxLayer.cs
-// 职责: 屏幕层演出（v0.57.0）——白闪 / 集中线 / 冲击帧。
-// 说明: WorldBox 没有后处理栈，这里用一张贴着相机的全屏 Sprite 伪造：
-//       白闪 = 加法混合纯色；集中线 = 程序化径向黑线（普通混合）。
-//       只在演出瞬间存在（0.05~0.25s），平时整层 disabled，常驻开销为 0。
-//       低端机按 PerfGovernor 档位自动降级；Worldfall（3D）下整层禁用。
-// ============================================================
 using UnityEngine;
 
 namespace Code.Combat.Fx
@@ -21,7 +13,6 @@ namespace Code.Combat.Fx
         private static float _linesLeft, _linesDur, _linesSpin;
         private static Color _linesColor = Color.black;
 
-        /// <summary>冲击帧：闪白 + 集中线；level 1~3（2 以上出集中线，3 更强）。</summary>
         internal static void Impact(Color pTint, int pLevel)
         {
             if (pLevel <= 0) return;
@@ -35,7 +26,6 @@ namespace Code.Combat.Fx
             if (level >= 2) Lines(new Color(0.02f, 0.02f, 0.04f, 0.62f), 0.16f + 0.04f * level);
         }
 
-        /// <summary>纯白闪（可带色）。</summary>
         internal static void Flash(Color pColor, float pDur)
         {
             if (AllowedLevel() <= 0) return;
@@ -45,7 +35,6 @@ namespace Code.Combat.Fx
             _flashLeft = _flashDur;
         }
 
-        /// <summary>集中线（漫画速度线）。</summary>
         internal static void Lines(Color pColor, float pDur)
         {
             if (AllowedLevel() < 2) return;
@@ -55,7 +44,6 @@ namespace Code.Combat.Fx
             _linesSpin = 0f;
         }
 
-        /// <summary>0 = 关闭；1 = 仅白闪；2 = 白闪 + 集中线；3 = 全力。</summary>
         private static int AllowedLevel()
         {
             if (!Code.Core.GeneCultivationConfig.EnableScreenFlash) return 0;
@@ -63,7 +51,6 @@ namespace Code.Combat.Fx
             if (World.world == null || World.world.isPaused()) return 0;
             if (!MapBox.isRenderGameplay()) return 0;
             Camera cam = Camera.main;
-            // v0.59.30：重招/大招的宽门禁期间同步放宽，否则拉远时"大招有粒子、屏幕层却没有"
             float limit = CombatFxDirector.WideGateActive ? CombatFxDirector.MaxCoreZoom : 60f;
             if (cam == null || cam.orthographicSize > limit) return 0;
             switch (Code.Core.PerfGovernor.Current)
@@ -75,7 +62,6 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>每帧推进（CombatFxDirector.Tick 调用；真实时间）。</summary>
         internal static void Tick()
         {
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
@@ -117,7 +103,6 @@ namespace Code.Combat.Fx
             else if (_lines != null) _lines.enabled = false;
         }
 
-        /// <summary>按 sprite 实际世界尺寸铺满视口（白图元只有 0.01 世界单位，不能直接当世界宽度用）。</summary>
         private static void Fit(SpriteRenderer pSr, Camera pCam, float pPadX, float pPadY)
         {
             if (pSr == null || pSr.sprite == null) return;
@@ -138,14 +123,11 @@ namespace Code.Combat.Fx
             _flash = go.AddComponent<SpriteRenderer>();
             _flash.sprite = CombatFxArt.White;
             _flash.sharedMaterial = CombatFxCore.AdditiveMaterial;
-            // v0.59.27：落在屏幕演出层（最高世界层），order 压在 Cine(30000+) 与暗幕(29000) 之上；
-            // 旧版落默认层 0，会被 Tiles/MapLayer/Objects/MapOverlay 所有世界层压住（全屏闪被地块盖住）
             _flash.sortingLayerID = CombatFxCore.ScreenLayerId;
             _flash.sortingOrder = 31500;
             _flash.enabled = false;
         }
 
-        /// <summary>启动时预烘焙集中线贴图，避免第一次冲击帧在战斗中上传图集造成卡顿。</summary>
         internal static void Warmup()
         {
             if (_lineSprite == null) _lineSprite = BuildLineSprite(256);
@@ -165,7 +147,6 @@ namespace Code.Combat.Fx
             _lines.enabled = false;
         }
 
-        /// <summary>径向集中线：中心留空，外圈细长楔形，带确定性粗细抖动。</summary>
         private static Sprite BuildLineSprite(int pSize)
         {
             return CombatFxArt.BuildSprite(pSize, pSize, delegate (int x, int y)
@@ -175,7 +156,6 @@ namespace Code.Combat.Fx
                 float rr = Mathf.Sqrt(dx * dx + dy * dy) / (pSize * 0.5f);
                 if (rr < 0.20f || rr > 1.02f) return 0f;
                 float ang = Mathf.Atan2(dy, dx);
-                // 37 条主辐条 + 角度哈希决定粗细
                 float k = ang * 18f / Mathf.PI;
                 float frac = Mathf.Abs(k - Mathf.Round(k));
                 float thickness = 0.030f + 0.045f * Hash01(Mathf.Round(k) + 7f);

@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_283.cs
-// 职责: 283 死亡标记：先落印，再在印上收命。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>283 死亡标记：先落印，再在印上收命。</summary>
     internal sealed class S283System : AbilitySystem
     {
         internal S283System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -25,7 +20,7 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.2f + pCtx.Stage * 0.1f));
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 2f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 5f); // 印记反噬
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 5f);
         }
     }
 }

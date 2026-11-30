@@ -1,7 +1,3 @@
-// ============================================================
-// 图鉴超能技能表：396 条 cx_ 技能的薄适配器。
-// 每个单位只能使用自己持有的当前图鉴能力（ds_codex_ability）。
-// ============================================================
 
 using System.Collections.Generic;
 using Code.Data;
@@ -10,7 +6,6 @@ using UnityEngine;
 
 namespace Code.Realm
 {
-    /// <summary>图鉴技能视图：直接持有条目，不再复制名称/描述，避免与数据源漂移。</summary>
     public sealed class ProtoSkill
     {
         internal readonly AbilityCodexEntry Entry;
@@ -46,7 +41,6 @@ namespace Code.Realm
             }
         }
 
-        /// <summary>返回单位当前显式绑定的图鉴技能；无绑定时不提供替代技能。</summary>
         public static ProtoSkill ForActor(Actor pActor)
         {
             try
@@ -74,7 +68,6 @@ namespace Code.Realm
             return CastSpecific(pActor, pSkill, null, out pReason);
         }
 
-        /// <summary>校验当前归属后，进入唯一的图鉴代价、演出与玩法结算管线。</summary>
         public static bool CastSpecific(Actor pActor, ProtoSkill pSkill, Actor pTarget, out string pReason)
         {
             pReason = null;

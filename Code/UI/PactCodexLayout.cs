@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace Code.UI
 {
-	/// <summary>《超能协定》分页排版：以「标题 + 正文」为区块，整块放不下才顺延到下一页。</summary>
 	public partial class PactCodexWindow : MonoBehaviour
 	{
 		private sealed class BookBlock
@@ -22,7 +21,7 @@ namespace Code.UI
 		}
 
 		private readonly List<BookPage> _pages = new List<BookPage>(32);
-		private BookPage _buildPage;   // 分页过程中的当前页（可继续追加区块）
+		private BookPage _buildPage;
 		private float _buildUsed;
 		private string[] _tocNames = new string[0];
 		private int[] _tocPageNos = new int[0];
@@ -30,7 +29,6 @@ namespace Code.UI
 		private string _pagesLang;
 		private int _pagesW, _pagesH, _pagesFont;
 
-		/// <summary>按“标题 + 正文”为区块分页：区块放不下整块顺延；能挤下两三个区块就同页排列</summary>
 		private void EnsurePages(float width, float height)
 		{
 			if (width < 20f || height < 20f) return;
@@ -91,7 +89,6 @@ namespace Code.UI
 			return new BookBlock { Title = pTitle, TitleFont = pFont, NoteLines = pNoteLines };
 		}
 
-		/// <summary>把区块放进当前页；放不下则另起一页。返回区块起始页索引（0 基）</summary>
 		private int PushBlock(BookBlock pBlock)
 		{
 			float blockH = BlockHeight(pBlock);
@@ -111,7 +108,6 @@ namespace Code.UI
 			return start;
 		}
 
-		/// <summary>整块超过一页时才按行切开，续页标题带「（续）」</summary>
 		private void SplitBlock(BookBlock pBlock)
 		{
 			GUIStyle bodyStyle = DSGUIStylePool.Label(_fontSize, pBlock.NoteLines ? FontStyle.Italic : FontStyle.Normal);

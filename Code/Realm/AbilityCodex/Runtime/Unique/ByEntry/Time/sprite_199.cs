@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_199.cs
-// 职责: 199 缓速：拖慢的力场，三段连自己也陷在里面。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>199 缓速：拖慢的力场，三段连自己也陷在里面。</summary>
     internal sealed class SlowFieldSystem : AbilitySystem
     {
         internal SlowFieldSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

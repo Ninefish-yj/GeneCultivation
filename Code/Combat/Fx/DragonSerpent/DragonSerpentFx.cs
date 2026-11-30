@@ -1,15 +1,8 @@
-// ============================================================
-// 文件: DragonSerpent/DragonSerpentFx.cs
-// 职责: 程序化样条光龙注册表与每帧驱动。在单位/锚点上方盘旋一条发光长身虚影：
-//       身体由沿样条相邻节点拉伸的光束线段串成，头部为光球，鬃毛为后掠细丝。
-// 边界: 全部图元走 CombatFxCore 对象池；不建独立 GameObject，不依赖手绘帧书。
-// ============================================================
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace Code.Combat.Fx
 {
-    /// <summary>程序化样条光龙编排器（挂 CombatFxDirector.Tick 驱动）。</summary>
     public static class DragonSerpentFx
     {
         private const int DefaultSegments = 16;
@@ -19,10 +12,8 @@ namespace Code.Combat.Fx
         private static readonly List<int> _removeBuf = new List<int>();
         private static int _nextId;
 
-        /// <summary>当前存活光龙数量（调试面板只读监控）。</summary>
         public static int LiveCount => _dragons.Count;
 
-        /// <summary>在单位处升起一条光龙。返回实例 id；单位死亡 / 池满返回 -1。</summary>
         public static int Start(Actor actor, Color bodyColor, Color headColor, float life = DefaultLife)
         {
             if (actor == null || !actor.isAlive()) return -1;
@@ -31,7 +22,6 @@ namespace Code.Combat.Fx
             return SpawnInstance(actor, anchor, bodyColor, headColor, life);
         }
 
-        /// <summary>在固定锚点升起一条光龙。返回实例 id；池满返回 -1。</summary>
         public static int StartPoint(Vector2 anchor, Color bodyColor, Color headColor, float life = DefaultLife)
             => SpawnInstance(null, anchor, bodyColor, headColor, life);
 
@@ -56,7 +46,6 @@ namespace Code.Combat.Fx
             return inst.Id;
         }
 
-        // ----------------------------------------------------- 粒子生成 --
 
         private static bool CreateParticles(DragonSerpentInstance inst)
         {
@@ -88,7 +77,6 @@ namespace Code.Combat.Fx
             return true;
         }
 
-        /// <summary>共享初始化：关闭物理 / 跟随，Cine 层叠加发光。</summary>
         private static void Configure(CombatFxParticle p)
         {
             p.Vel = Vector2.zero;
@@ -101,9 +89,7 @@ namespace Code.Combat.Fx
             p.AnchorBone = FxAnchor.Center;
         }
 
-        // ----------------------------------------------------- 每帧驱动 --
 
-        /// <summary>每帧驱动（CombatFxDirector.Tick 调用）。</summary>
         public static void Tick()
         {
             if (_dragons.Count == 0) return;
@@ -141,14 +127,12 @@ namespace Code.Combat.Fx
             _removeBuf.Clear();
         }
 
-        /// <summary>按当前样条节点重定位身体 / 头 / 鬃毛。</summary>
         private static void ApplyPose(DragonSerpentInstance inst)
         {
             float env = inst.Envelope;
             Sprite beam = CombatFxArt.AtomBeam;
             Sprite strand = CombatFxArt.AtomStrand;
 
-            // 身体线段：尾细透 → 头粗亮，颜色由体色过渡到头色
             for (int i = 0; i < inst.Body.Length; i++)
             {
                 CombatFxParticle p = inst.Body[i];
@@ -161,7 +145,6 @@ namespace Code.Combat.Fx
                     0.045f * (0.35f + 0.65f * u));
             }
 
-            // 头部光球
             CombatFxParticle head = inst.Head;
             if (head != null)
             {
@@ -175,7 +158,6 @@ namespace Code.Combat.Fx
                 head.LockTransform = true;
             }
 
-            // 鬃毛：沿头部切线后掠张开三根细丝
             Vector2 hp = inst.Nodes[inst.Segments - 1];
             Vector2 prev = inst.Nodes[inst.Segments - 2];
             float baseAng = Mathf.Atan2(hp.y - prev.y, hp.x - prev.x) + Mathf.PI;
@@ -193,7 +175,6 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>线段沿图元 +x 轴拉伸：中点 / 角度 / 长度 / 宽度，锁定后 Core 不覆盖。</summary>
         private static void LayoutSegment(CombatFxParticle p, Sprite art, Vector2 a, Vector2 b, float width)
         {
             Vector2 d = b - a;
@@ -214,7 +195,6 @@ namespace Code.Combat.Fx
             p.LockTransform = true;
         }
 
-        /// <summary>三段生命渐变：透明 → 实色 → 透明（首尾缓入缓出）。</summary>
         private static void SetEnvelopeColor(CombatFxParticle p, Color color)
         {
             Color c0 = color; c0.a = 0f;
@@ -223,7 +203,6 @@ namespace Code.Combat.Fx
             p.Grad = new[] { c0, c1, c2 };
         }
 
-        // ----------------------------------------------------- 清理 --
 
         private static void ReleaseInstance(DragonSerpentInstance inst)
         {
@@ -234,7 +213,6 @@ namespace Code.Combat.Fx
 
         private static void Kill(CombatFxParticle p) { if (p != null) p.Kill(); }
 
-        /// <summary>换世界 / 存档切换 / 换档清空。</summary>
         public static void Clear()
         {
             foreach (var kv in _dragons) ReleaseInstance(kv.Value);

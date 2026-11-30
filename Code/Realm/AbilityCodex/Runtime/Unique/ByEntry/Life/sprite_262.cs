@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_262.cs
-// 职责: 262 万物复苏：先落复苏浪潮再留续愈领域；三段耗尽生机，瞬息衰老。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>262 万物复苏：先落复苏浪潮再留续愈领域；三段耗尽生机，瞬息衰老。</summary>
     internal sealed class S262System : AbilitySystem
     {
         internal S262System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -20,9 +15,9 @@ namespace Code.Realm.AbilityCodex
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.18f + missing * 0.12f));
             AbilityKit.SpawnField(pCtx, radius, 4f, 1f);
             if (pCtx.Stage >= 2)
-                AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.06f); // 二段：自己也被浪潮拉起
+                AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.06f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 9f); // 复苏他人，自身瞬息衰老
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 9f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)

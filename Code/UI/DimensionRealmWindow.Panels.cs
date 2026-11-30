@@ -1,8 +1,3 @@
-// ============================================================
-// 文件: DimensionRealmWindow.Panels.cs
-// 职责: 维度窗左侧面板内容——概览 / 成员 / 功能三页
-// 说明: 面板为滚动区；卡片、行按钮统一用星海主题样式
-// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -16,7 +11,6 @@ namespace Code.UI
 {
     public partial class DimensionRealmWindow
     {
-        /// <summary>面板外框 + 滚动区，按 _navIndex 路由三页内容</summary>
         private void DrawPanelContent(Rect pPanel)
         {
             if (pPanel.width <= 1f) return;
@@ -246,7 +240,6 @@ namespace Code.UI
                 () => { DimensionRealmManager.CycleCultivationBonus(); });
         }
 
-        /// <summary>功能卡：标题 + 说明 + 状态 + 执行按钮，高度随文字增长</summary>
         private void DrawFunctionCardFlow(string pTitle, string pDesc, bool pIsActive, Action pOnClick,
             bool pPassive = false, bool pNeedSelection = false)
         {

@@ -1,8 +1,3 @@
-// ============================================================
-// 单位窗·战力行（v0.18.82）
-// 在单位窗统计列表追加"战力"行，显示开方压缩的基础战力。
-// 使用 UnitOwnStatsRows.AddRow 自建行方案（与原版行视觉一致、规避竞态）。
-// ============================================================
 
 using System;
 using HarmonyLib;
@@ -11,7 +6,6 @@ using Code.Core;
 
 namespace Code.UI
 {
-    /// <summary>单位窗战力行：Postfix 于 showStatsRows。</summary>
     [HarmonyPatch(typeof(UnitWindow), "showStatsRows")]
     public static class UnitWindowPowerRow
     {

@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_342.cs
-// 职责: 342 铁流：固态金属像水一样流淌，把战场变成泥沼。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>342 铁流：固态金属像水一样流淌，把战场变成泥沼。</summary>
     internal sealed class S342System : AbilitySystem
     {
         internal S342System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -18,7 +13,7 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.SpawnField(pCtx, radius, 3.5f + pCtx.Stage, 1f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 3f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "slowness", 6f); // 险被铁流吞没
+                AbilityKit.SelfStatus(pCtx.Caster, "slowness", 6f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)

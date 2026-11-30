@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_243.cs
-// 职责: 243 抗菌：封闭创口加厚护盾，再把免疫分给周围；三段失去免疫弹性。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>243 抗菌：封闭创口加厚护盾，再把免疫分给周围；三段失去免疫弹性。</summary>
     internal sealed class S243System : AbilitySystem
     {
         internal S243System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -20,9 +15,9 @@ namespace Code.Realm.AbilityCodex
             if (pCtx.Stage >= 2)
                 AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center,
                     Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 6f),
-                    AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.06f); // 二段：免疫外溢
+                    AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.06f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 7f); // 失去弹性，对新病格外脆弱
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 7f);
         }
     }
 }

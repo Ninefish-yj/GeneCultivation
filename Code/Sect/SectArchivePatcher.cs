@@ -9,25 +9,22 @@ using Code.Realm;
 
 namespace Code.Sect
 {
-    /// <summary>灭门组织档案（可序列化）</summary>
     [Serializable]
     public class SectArchive
     {
-        public string Name;          // 组织名
-        public string AncestorName;  // 创始人姓名（可能已失传）
-        public int AncestorTier;     // 创始人境界
-        public int Breaks;           // 传承断裂次数
-        public int BreakYear;        // 最近断裂年份
-        public int DeathYear;        // 灭门年份（限时复燃窗口起点）
+        public string Name;
+        public string AncestorName;
+        public int AncestorTier;
+        public int Breaks;
+        public int BreakYear;
+        public int DeathYear;
     }
 
-    /// <summary>组织档案存档补丁（随存档独立存储）</summary>
     public static class SectArchivePatcher
     {
         private static Harmony _harmony;
         private static bool _initialized = false;
 
-        /// <summary>初始化补丁（只调用一次，ModClass.OnModLoad）</summary>
         public static void Init()
         {
             if (_initialized) return;
@@ -67,7 +64,6 @@ namespace Code.Sect
             }
         }
 
-        /// <summary>加载世界后读取组织档案</summary>
         private static void LoadWorldPostfix(string pPath)
         {
             try
@@ -87,7 +83,6 @@ namespace Code.Sect
                             loaded = wrapper.archives;
                     }
                 }
-                // 过滤超时档案（超时永久湮灭）
                 SectManager.SetArchives(SectManager.PruneArchives(loaded));
                 DSDebug.Verbose("[SectArchive] 从存档加载组织档案: " + loaded.Count + "条");
             }
@@ -97,7 +92,6 @@ namespace Code.Sect
             }
         }
 
-        /// <summary>保存地图时写入组织档案（只写未超时的）</summary>
         private static void SaveMapDataPostfix(string pFolder)
         {
             try
@@ -122,7 +116,6 @@ namespace Code.Sect
             }
         }
 
-        /// <summary>获取存档文件夹路径（复用与 PioneerSavePatcher 相同的回退逻辑）</summary>
         private static string GetSaveFolderPath(string path)
         {
             try
@@ -146,7 +139,6 @@ namespace Code.Sect
             catch { return null; }
         }
 
-        /// <summary>可序列化的档案列表包装（JsonUtility不支持顶层数组）</summary>
         [Serializable]
         private class SerializableSectArchiveList
         {

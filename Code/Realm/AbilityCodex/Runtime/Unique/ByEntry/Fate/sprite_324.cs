@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_324.cs
-// 职责: 324 命运改写：把目标的一段前路直接改写，改得越深反噬越强。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>324 命运改写：把目标的一段前路直接改写，改得越深反噬越强。</summary>
     internal sealed class S324System : AbilitySystem
     {
         internal S324System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -20,7 +15,7 @@ namespace Code.Realm.AbilityCodex
             if (pCtx.Stage >= 2)
                 AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.1f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "stunned", 1.2f); // 遭天遣
+                AbilityKit.SelfStatus(pCtx.Caster, "stunned", 1.2f);
         }
     }
 }

@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_254.cs
-// 职责: 254 盛宴：令目标储备狂耗、迅速消瘦，消耗的养分反哺施法者；三段饕餮之欲难填。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>254 盛宴：令目标储备狂耗、迅速消瘦，消耗的养分反哺施法者；三段饕餮之欲难填。</summary>
     internal sealed class S254System : AbilitySystem
     {
         internal S254System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -21,9 +16,9 @@ namespace Code.Realm.AbilityCodex
             float missing = 1f - pCtx.Caster.getHealthRatio();
             AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * (0.03f + missing * 0.06f));
             if (pCtx.Stage >= 2)
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "poisoned", 3f); // 二段：消耗过狠，体虚成疾
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "poisoned", 3f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 7f); // 被饕餮之欲吞掉自己
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 7f);
         }
     }
 }

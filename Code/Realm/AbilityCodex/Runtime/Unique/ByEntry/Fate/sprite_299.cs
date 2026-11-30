@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_299.cs
-// 职责: 299 厄运：先标后爆，三段霉运也缠上自己。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>299 厄运：先标后爆，三段霉运也缠上自己。</summary>
     internal sealed class MisfortuneSystem : AbilitySystem
     {
         internal MisfortuneSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

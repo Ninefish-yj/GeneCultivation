@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_166.cs
-// 职责: 166 短距闪现：瞬移脱离，三段落点余波震伤自身。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>166 短距闪现：瞬移脱离，三段落点余波震伤自身。</summary>
     internal sealed class BlinkSystem : AbilitySystem
     {
         internal BlinkSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

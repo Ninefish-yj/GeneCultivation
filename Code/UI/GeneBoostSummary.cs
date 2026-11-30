@@ -1,16 +1,3 @@
-// ============================================================
-// 基因属性加成总览（v0.18.3 新增）——三系统桥接"战斗实感"A
-//
-//  让玩家直接看到当前单位从基因体系获得的全部真实加成。
-//  数值口径与 GeneEnergyAttributeApplier 完全一致（它把哪些加成写进
-//  stats，这里就把哪些展示出来），只读不写。
-//
-//  聚合四类来源：
-//    ① 基因个体效果（56基因 × 表达层级 → 攻击/护甲/速度/生命/能量上限）
-//    ② 基因能量加成（攻速/射程/速度/伤害/生命/护甲）
-//    ③ 登神协调（ds_boost_* 8键，固定值）
-//    ④ 超能共鸣（ds_link_* 连锁百分比）
-// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -21,15 +8,13 @@ using Code.Realm;
 
 namespace Code.UI
 {
-    /// <summary>基因属性加成总览：聚合 + 绘制（静态，无状态）</summary>
     public static class GeneBoostSummary
     {
-        /// <summary>单条加成行</summary>
         public struct BoostLine
         {
-            public string Label;   // 加成名称（本地化文案）
-            public string Value;   // 数值文本（+X% / +X）
-            public bool Active;    // 是否实际生效（>0）
+            public string Label;
+            public string Value;
+            public bool Active;
         }
 
         private static readonly string[] BoostKeys = { "health", "damage", "speed", "mana", "stamina", "intelligence", "armor", "warfare" };
@@ -37,7 +22,6 @@ namespace Code.UI
         private static readonly string[] CoreStatIds = { "damage", "armor", "health", "attack_speed", "range", "speed" };
         private static readonly string[] CoreStatKeys = { "boost_en_dmg", "boost_en_armor", "boost_en_hp", "boost_en_atkspd", "boost_en_range", "boost_en_speed" };
 
-        /// <summary>读 actor.stats 的实际数值；缺键则跳过；整体失败返回 null 走旧口径</summary>
         private static List<BoostLine> TrySummarizeStats(Actor actor)
         {
             try
@@ -62,14 +46,12 @@ namespace Code.UI
             catch (Exception) { return null; }
         }
 
-        /// <summary>聚合全部加成行（数值与 AttributeApplier 同口径）</summary>
         public static List<BoostLine> Summarize(Actor actor)
         {
             var lines = new List<BoostLine>();
             if (actor == null) return lines;
             bool en = UILocalization.CurrentLanguage == "en";
 
-            // ① 基因个体效果（cap 0.5，与 GeneExpressionSystem 默认一致）
             AddPct(lines, en ? "Gene: ATK" : UILocalization.Get("boost_gene_atk"),
                 GeneExpressionSystem.GetIndividualEffectSum(actor, GeneEffectType.AttackBonus));
             AddPct(lines, en ? "Gene: DEF" : UILocalization.Get("boost_gene_def"),
@@ -81,7 +63,6 @@ namespace Code.UI
             AddPct(lines, en ? "Gene: Energy Max" : UILocalization.Get("boost_gene_enmax"),
                 GeneExpressionSystem.GetIndividualEffectSum(actor, GeneEffectType.EnergyMaxBonus));
 
-            // ② 基因能量加成（与应用处同 clamp）
             float atkSpd = Mathf.Min(0.5f, GeneEnergyCalculator.GetAttackSpeedBonus(actor) * 0.1f);
             float rng = Mathf.Min(0.3f, GeneEnergyCalculator.GetRangeBonus(actor) * 0.05f);
             float spd = Mathf.Min(0.3f, GeneEnergyCalculator.GetSpeedBonus(actor) * 0.05f);
@@ -92,7 +73,6 @@ namespace Code.UI
             AddPct(lines, en ? "Energy: HP" : UILocalization.Get("boost_en_hp"), GeneEnergyCalculator.GetHealthBonus(actor));
             AddPct(lines, en ? "Energy: Armor" : UILocalization.Get("boost_en_armor"), GeneEnergyCalculator.GetArmorBonus(actor));
 
-            // ③ 登神协调（固定值直接加成）
             var data = ActorDataAccessor.GetData(actor);
             if (data != null && data.custom_data_float != null)
             {
@@ -104,7 +84,6 @@ namespace Code.UI
                     }
                 }
 
-                // ④ 超能共鸣（连锁百分比）
                 float all = 0f;
                 data.custom_data_float.TryGetValue("ds_link_all", out all);
                 for (int i = 0; i < LinkKeys.Length; i++)
@@ -119,7 +98,6 @@ namespace Code.UI
             return lines;
         }
 
-        /// <summary>v0.47.60：去掉来源前缀（"基因: 攻擊" → "攻擊"），显示与亚种面板一致的纯属性名</summary>
         private static string StripSource(string label)
         {
             if (string.IsNullOrEmpty(label)) return label;
@@ -129,21 +107,18 @@ namespace Code.UI
             return k >= 0 && k + 1 < label.Length ? label.Substring(k + 1).Trim() : label;
         }
 
-        /// <summary>百分比行（0.15 → "+15"，不再带 % 号）</summary>
         private static void AddPct(List<BoostLine> lines, string label, float value)
         {
             if (value <= 0.0005f) return;
             lines.Add(new BoostLine { Label = StripSource(label), Value = "+" + (value * 100f).ToString("0.#"), Active = true });
         }
 
-        /// <summary>固定值行</summary>
         private static void AddValue(List<BoostLine> lines, string label, float value)
         {
             if (value <= 0.0005f) return;
             lines.Add(new BoostLine { Label = StripSource(label), Value = "+" + value.ToString("0.#"), Active = true });
         }
 
-        /// <summary>绘制加成总览（供基因图谱/超能窗中栏调用）</summary>
         public static void Draw(Actor actor)
         {
             if (actor == null) return;
@@ -161,8 +136,6 @@ namespace Code.UI
             Rect sepRect = GUILayoutUtility.GetRect(1f, 1f, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
             GUI.DrawTexture(sepRect, Texture2D.whiteTexture);
             GUILayout.Space(6f);
-            // v0.47.60：去掉"基因屬性加成總覽"标题行（用户要求）
-// 最多展示 14 条，超出折叠提示
             int show = Mathf.Min(14, lines.Count);
             for (int i = 0; i < show; i++)
             {

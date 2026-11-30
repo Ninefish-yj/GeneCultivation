@@ -1,8 +1,3 @@
-// ============================================================
-// 战斗数值定义表 + 单位碰撞分离（v0.28.90 整理版）
-// 特效尺寸 / 地形破坏半径 / 伤害半径统一由 Tiers 表决定。
-// 数值表已拆到 CombatBalance.Tiers.cs；本文件保留单位推挤与交手位移。
-// ============================================================
 
 using System.Collections.Generic;
 using UnityEngine;
@@ -11,26 +6,21 @@ namespace Code.Combat
 {
     public static partial class CombatBalance
     {
-        // ---------------- 交手节奏：打一下就后撤半步 ----------------
         internal struct Impulse { public Vector2 Offset; public float Remain; public float Duration; public Vector2 Applied; }
         internal static readonly Dictionary<Actor, Impulse> _impulses = new Dictionary<Actor, Impulse>();
-        /// <summary>v0.59.39：后撤推进用的临时表，跨帧复用。</summary>
         private static readonly List<Actor> _skirmishKeys = new List<Actor>(64);
         private static readonly List<Actor> _skirmishDead = new List<Actor>(16);
 
-        /// <summary>v0.28.92：近战交手时给双方一个**短暂后撤位移**（衰减到 0），
-        /// 让「贴近—挥击—弹开—再贴近」形成节奏，而不是两个人贴着不动。</summary>
         public static void SkirmishPulse(Actor pAttacker, Actor pVictim, float pStrength = 0.45f)
         {
             try
             {
-                if (pAttacker == null || pVictim == null || pAttacker == pVictim) return;   // v0.28.94：不打自己
+                if (pAttacker == null || pVictim == null || pAttacker == pVictim) return;
                 if (pAttacker.isFlying() || pVictim.isFlying()) return;
                 Vector2 dir = pVictim.current_position - pAttacker.current_position;
                 if (dir.sqrMagnitude < 0.0001f) dir = Vector2.up;
                 dir.Normalize();
 
-                // v0.28.97：只做**水平**后撤——竖直分量会把单位"抬到天上"（就是你看到的空中攻击）
                 Vector2 backDir = new Vector2(-dir.x, 0f);
                 Vector2 pushDir = new Vector2(dir.x, 0f);
                 AddImpulse(pAttacker, backDir * pStrength * 1.2f, 0.28f);
@@ -54,13 +44,11 @@ namespace Code.Combat
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
-        /// <summary>v0.28.92：每帧推进后撤位移（撤回上帧、按剩余时间缓出、再应用）</summary>
         public static void StepSkirmish(float pDt)
         {
             try
             {
                 if (_impulses.Count == 0) return;
-                // v0.59.39：两个临时 List 改为静态复用（原来每帧 new 两个，交战时持续产生垃圾）
                 List<Actor> dead = _skirmishDead;
                 List<Actor> keys = _skirmishKeys;
                 dead.Clear();
@@ -77,7 +65,7 @@ namespace Code.Combat
                     }
                     imp.Remain -= pDt;
                     float k = Mathf.Clamp01(imp.Remain / ImpulseDurationSafe(imp));
-                    imp.Applied = imp.Offset * (k * k);   // 末段收得干净
+                    imp.Applied = imp.Offset * (k * k);
                     try { a.move_jump_offset += imp.Applied; } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                     _impulses[a] = imp;
                 }
@@ -90,18 +78,12 @@ namespace Code.Combat
         {
             return imp.Duration > 0.01f ? imp.Duration : 0.28f;
         }
-        // ---------------- 单位碰撞分离 ----------------
         private static float _nextSep;
         private static readonly List<Actor> _buf = new List<Actor>(128);
         internal static readonly Dictionary<Actor, Vector2> _applied = new Dictionary<Actor, Vector2>();
         internal static readonly Dictionary<Actor, Vector2> _pending = new Dictionary<Actor, Vector2>();
-        /// <summary>v0.59.39：存活单位快照缓冲，只增不减（原来每 0.2 s new Actor[alive.Count]，
-        /// 万人图每次 40 KB、约 200 KB/s 纯垃圾）。</summary>
         private static Actor[] _snapBuf = new Actor[512];
 
-        /// <summary>v0.28.90：战斗中/起飞时把重叠单位推开。
-        /// 关键：每帧先撤回上一帧的推力再重新计算，否则 move_jump_offset 会累积，
-        /// 单位被永久顶偏（表现为贴图偏移、常驻法阵留在原地）。</summary>
         public static void StepSeparation(float pNow)
         {
             try
@@ -110,19 +92,15 @@ namespace Code.Combat
                 _nextSep = pNow + 0.2f;
                 if (!Code.Core.WorldSafe.TryGetAliveUnits(out var alive)) return;
 
-                // v0.40.9：先复制到临时数组再遍历——原版 units_only_alive 在遍历时可能被修改（单位出生/死亡），
-                // 直接 foreach 会抛 "Collection was modified" 异常
-                // v0.59.39：改为复用缓冲，只用前 aliveCount 个有效槽位
                 int aliveCount = alive.Count;
                 if (_snapBuf.Length < aliveCount)
                 {
                     int cap = _snapBuf.Length;
-                    while (cap < aliveCount) cap <<= 1;      // 二倍增长，避免每次都扩容
+                    while (cap < aliveCount) cap <<= 1;
                     _snapBuf = new Actor[cap];
                 }
                 alive.CopyTo(_snapBuf, 0);
 
-                // ① 撤回上一帧推力
                 foreach (var kv in _applied)
                 {
                     try { if (kv.Key != null) kv.Key.move_jump_offset -= kv.Value; }
@@ -131,7 +109,6 @@ namespace Code.Combat
                 _applied.Clear();
                 _pending.Clear();
 
-                // ② 收集参与计算单位
                 _buf.Clear();
                 for (int i = 0; i < aliveCount; i++)
                 {
@@ -141,7 +118,6 @@ namespace Code.Combat
                     _buf.Add(a);
                 }
 
-                // ③ 计算本帧推力
                 float minDist = 0.55f;
                 for (int i = 0; i < _buf.Count; i++)
                 {
@@ -158,12 +134,10 @@ namespace Code.Combat
                         float dist = d.magnitude;
                         if (dist < 0.0001f) continue;
 
-                        // v0.28.91：飞行单位不参与地面推挤（否则会干扰 flying 的贴图高度）
                         if (a.isFlying() || b.isFlying()) continue;
                         float need = minDist;
                         if (dist >= need) continue;
 
-                        // v0.28.97：分离同样只走水平方向，避免把单位顶到空中
                         Vector2 push = new Vector2(d.x, 0f);
                         if (push.sqrMagnitude > 0.0001f) push.Normalize();
                         push *= ((need - dist) * 0.5f) * 0.35f;
@@ -173,7 +147,6 @@ namespace Code.Combat
                     }
                 }
 
-                // ④ 应用并记账
                 foreach (var kv in _pending)
                 {
                     try

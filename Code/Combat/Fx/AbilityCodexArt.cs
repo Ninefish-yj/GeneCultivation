@@ -1,7 +1,3 @@
-// ============================================================
-// 文件: AbilityCodexArt.cs
-// 职责: 图鉴图元键 → CombatFxArt 精灵；每条超能显式指定自己的图元键。
-// ============================================================
 
 using Code.Realm.AbilityCodex;
 using UnityEngine;
@@ -15,7 +11,6 @@ namespace Code.Combat.Fx
             return TryResolve(pKey) ?? CombatFxArt.DetailedRuneMandal;
         }
 
-        /// <summary>已知图元键返回精灵，未知键（如 RuneRing/DivineCircle）返回 null。</summary>
         internal static Sprite TryResolve(string pKey)
         {
             switch (pKey)
@@ -65,7 +60,6 @@ namespace Code.Combat.Fx
                 case "DetailedSeaUpsideDown": return CombatFxArt.DetailedSeaUpsideDown;
                 case "DetailedThunderPrison": return CombatFxArt.DetailedThunderPrison;
                 case "DetailedSilentBurst": return CombatFxArt.DetailedSilentBurst;
-                // v0.51 原子库
                 case "AtomRing": return CombatFxArt.AtomRing;
                 case "AtomArc": return CombatFxArt.AtomArc;
                 case "AtomShard": return CombatFxArt.AtomShard;
@@ -101,7 +95,6 @@ namespace Code.Combat.Fx
                 case "AtomVineWhip": return CombatFxArt.AtomVineWhip;
                 case "AtomSporeCloud": return CombatFxArt.AtomSporeCloud;
                 case "AtomHeartbeatRing": return CombatFxArt.AtomHeartbeatRing;
-                // v0.59.42：位移断口环（图库实机预览与导出用；不在技能规格表里，属效果图元）
                 case "ShiftRing0": return CombatFxArt.ShiftRings != null && CombatFxArt.ShiftRings.Length > 0 ? CombatFxArt.ShiftRings[0] : null;
                 case "ShiftRing1": return CombatFxArt.ShiftRings != null && CombatFxArt.ShiftRings.Length > 1 ? CombatFxArt.ShiftRings[1] : null;
                 case "ShiftRing2": return CombatFxArt.ShiftRings != null && CombatFxArt.ShiftRings.Length > 2 ? CombatFxArt.ShiftRings[2] : null;
@@ -109,7 +102,6 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>v0.57.0：元素类图元（火/雷/水/风/烟/爆）返回循环序列帧。</summary>
         internal static bool TryResolveFrames(string pKey, out FxFlipbook pBook)
         {
             return CombatFxArt.TryFlipForKey(pKey, out pBook);

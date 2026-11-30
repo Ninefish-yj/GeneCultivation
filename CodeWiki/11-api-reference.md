@@ -6,11 +6,11 @@
 
 | 类 / 方法 | 文件 | 说明 |
 | --- | --- | --- |
-| `ModClass.OnModLoad()` | [ModClass.cs](../ModClass.cs#L40) | 模组初始化总入口 |
-| `ModClass.OnWorldLoaded()` | [ModClass.cs](../ModClass.cs#L335) | 读档/新世界重置 |
-| `ModClass.OnLogReceived()` | [ModClass.cs](../ModClass.cs#L315) | 全局异常落盘 |
-| `BootTrace.SafeMode` | [BootTrace.cs](../Code/Core/BootTrace.cs#L24) | `SAFE_MODE` 文件检测 |
-| `BootTrace.Enabled` | [BootTrace.cs](../Code/Core/BootTrace.cs#L38) | `DIAG` 文件检测 |
+| `ModClass.OnModLoad()` | [ModClass.cs](../ModClass.cs#L32) | 模组初始化总入口 |
+| `ModClass.OnWorldLoaded()` | [ModClass.cs](../ModClass.cs#L282) | 读档/新世界重置 |
+| `ModClass.OnLogReceived()` | [ModClass.cs](../ModClass.cs#L263) | 全局异常落盘 |
+| `BootTrace.SafeMode` | [BootTrace.cs](../Code/Core/BootTrace.cs#L19) | `SAFE_MODE` 文件检测 |
+| `BootTrace.Enabled` | [BootTrace.cs](../Code/Core/BootTrace.cs#L36) | `DIAG` 文件检测 |
 | `LifecycleRegistry.RegisterWorldLoaded/RegisterActorDeath` | [LifecycleRegistry.cs](../Code/Core/LifecycleRegistry.cs) | 登记读档/死亡清理回调（key 幂等） |
 | `LifecycleRegistry.RunWorldLoaded/RunActorDeath` | 同上 | 统一执行，单项失败不影响其余 |
 
@@ -18,7 +18,7 @@
 
 | 类 / 方法 | 文件 | 说明 |
 | --- | --- | --- |
-| `CultivationData.EnsureCustomDataInitialized(actor)` | [CultivationData.cs](../Code/Data/CultivationData.cs#L52) | 确保四容器存在并执行 schema 迁移 |
+| `CultivationData.EnsureCustomDataInitialized(actor)` | [CultivationData.cs](../Code/Data/CultivationData.cs#L46) | 确保四容器存在并执行 schema 迁移 |
 | `GetEnergy/SetEnergy` | [CultivationData.cs](../Code/Data/CultivationData.cs) | 超能能量 |
 | `GetRealmTier/SetRealmTier/ForceRealmTier` | [CultivationData.Realm.cs](../Code/Data/CultivationData.Realm.cs) | 境界 |
 | `GetMastery/SetMastery/AddMastery/HasCompleteMastery` | [CultivationData.Realm.cs](../Code/Data/CultivationData.Realm.cs) | 掌控度 |
@@ -28,9 +28,9 @@
 | `IsGeneUnlocked/UnlockGene/GetUnlockedGenes` | [CultivationData.Gene.cs](../Code/Data/CultivationData.Gene.cs) | 基因解锁 |
 | `IsInDimensionSpace/Set...` | [CultivationData.Dimension.cs](../Code/Data/CultivationData.Dimension.cs) | 维度标记 |
 | `ClearRuntimeCaches()` | [CultivationData.Gene.cs](../Code/Data/CultivationData.Gene.cs) | 读档清缓存 |
-| `ActorDataAccessor.GetData(actor)` | [UtilityHelpers.cs](../Code/Core/UtilityHelpers.cs#L35) | 反射取 `ActorData`（缓存+加锁） |
-| `ActorLookup.Get(long id)` | [ActorLookup.cs](../Code/Data/ActorLookup.cs#L10) | 按 id 找单位 |
-| `SimObjectAccess.TryAddStat(...)` | [SimObjectAccess.cs](../Code/Data/SimObjectAccess.cs#L22) | 安全写原版属性 |
+| `ActorDataAccessor.GetData(actor)` | [UtilityHelpers.cs](../Code/Core/UtilityHelpers.cs#L26) | 反射取 `ActorData`（缓存+加锁） |
+| `ActorLookup.Get(long id)` | [ActorLookup.cs](../Code/Data/ActorLookup.cs#L4) | 按 id 找单位 |
+| `SimObjectAccess.TryAddStat(...)` | [SimObjectAccess.cs](../Code/Data/SimObjectAccess.cs#L15) | 安全写原版属性 |
 | `SaveSchema.Migrate(data)` | [SaveSchema.cs](../Code/Core/Persistence/SaveSchema.cs) | 存档迁移 |
 | `SaveKeys` | [SaveKeys.cs](../Code/Core/Persistence/SaveKeys.cs) | 核心键常量 |
 
@@ -38,7 +38,7 @@
 
 | 类 / 方法 | 文件 | 说明 |
 | --- | --- | --- |
-| `AnnualTickDriver.Update()` | [AnnualTickDriver.cs](../Code/Core/AnnualTickDriver.cs#L127) | 每帧时间驱动 |
+| `AnnualTickDriver.Update()` | [AnnualTickDriver.cs](../Code/Core/AnnualTickDriver.cs#L103) | 每帧时间驱动 |
 | `AnnualTickDriver.TriggerGlobalAnnualSettlement()` | 同上 | 每年触发（只标记） |
 | `AnnualTickManager.DrainAnnualSteps(ms)` | [AnnualTickManager.Pipeline.cs](../Code/Core/AnnualTickManager.Pipeline.cs) | 分帧推进全局管线 |
 | `AnnualTickManager.ExecuteUnitAnnualSettlement(actor)` | 同上 L572 | 单位年度结算 |
@@ -73,21 +73,21 @@
 
 | 类 / 方法 | 文件 | 说明 |
 | --- | --- | --- |
-| `RealmJudge.CanAwaken(actor)` | [RealmJudge.Awakening.cs](../Code/Realm/RealmJudge.Awakening.cs#L25) | 觉醒资格 |
-| `RealmJudge.AwakenMortal(actor)` | [RealmJudge.Awakening.cs](../Code/Realm/RealmJudge.Awakening.cs#L39) | 觉醒副作用链 |
-| `RealmJudge.CanBreakthrough(actor, out reason)` | [RealmJudge.Breakthrough.cs](../Code/Realm/RealmJudge.Breakthrough.cs#L29) | 突破条件 |
-| `RealmJudge.DoBreakthrough(actor)` | [RealmJudge.Breakthrough.cs](../Code/Realm/RealmJudge.Breakthrough.cs#L157) | 执行突破 |
-| `RealmJudge.GetBreakthroughRiskChance(actor)` | [RealmJudge.Breakthrough.cs](../Code/Realm/RealmJudge.Breakthrough.cs#L432) | 失败风险 |
-| `RealmJudge.EnsureTierSlot(actor)` | [RealmJudge.Tiers.cs](../Code/Realm/RealmJudge.Tiers.cs#L184) | 名额挑战 |
-| `RealmJudge.TrimTierOverflow()` | [RealmJudge.Tiers.cs](../Code/Realm/RealmJudge.Tiers.cs#L41) | 超限裁剪 |
+| `RealmJudge.CanAwaken(actor)` | [RealmJudge.Awakening.cs](../Code/Realm/RealmJudge.Awakening.cs#L16) | 觉醒资格 |
+| `RealmJudge.AwakenMortal(actor)` | [RealmJudge.Awakening.cs](../Code/Realm/RealmJudge.Awakening.cs#L25) | 觉醒副作用链 |
+| `RealmJudge.CanBreakthrough(actor, out reason)` | [RealmJudge.Breakthrough.cs](../Code/Realm/RealmJudge.Breakthrough.cs#L16) | 突破条件 |
+| `RealmJudge.DoBreakthrough(actor)` | [RealmJudge.Breakthrough.cs](../Code/Realm/RealmJudge.Breakthrough.cs#L127) | 执行突破 |
+| `RealmJudge.GetBreakthroughRiskChance(actor)` | [RealmJudge.Breakthrough.cs](../Code/Realm/RealmJudge.Breakthrough.cs#L339) | 失败风险 |
+| `RealmJudge.EnsureTierSlot(actor)` | [RealmJudge.Tiers.cs](../Code/Realm/RealmJudge.Tiers.cs#L153) | 名额挑战 |
+| `RealmJudge.TrimTierOverflow()` | [RealmJudge.Tiers.cs](../Code/Realm/RealmJudge.Tiers.cs#L34) | 超限裁剪 |
 | `RealmJudge.RebuildTierCountCache()` | [RealmJudge.cs](../Code/Realm/RealmJudge.cs) | 重建计数 |
 | `RealmJudge.CanAscendToGod(actor)` | [TraitManager.cs](../Code/Traits/TraitManager.cs) | 成神条件 |
-| `RealmFeatures.ApplyAnnualRealmFeatures(actor)` | [RealmFeatures.cs](../Code/Realm/RealmFeatures.cs#L113) | 年度机制 |
+| `RealmFeatures.ApplyAnnualRealmFeatures(actor)` | [RealmFeatures.cs](../Code/Realm/RealmFeatures.cs#L83) | 年度机制 |
 | `RealmFeatures.ApplyAllRealmFeaturesUpTo(actor, tier)` | 同上 | 跳阶补齐 |
 | `AbilityCodexDb.Get(id)/BySeries(series)` | [AbilityCodexDb.cs](../Code/Realm/AbilityCodex/AbilityCodexDb.cs) | 396 条图鉴数据 |
 | `AbilityCodexIdentity.Get/Has/Set` | [AbilityCodexIdentity.cs](../Code/Realm/AbilityCodex/AbilityCodexIdentity.cs) | 单位当前超能（`ds_codex_ability`）读写 |
 | `AbilityCodexEffect.Cast(caster, skill, target, out reason)` | [AbilityCodexEffect.cs](../Code/Realm/AbilityCodex/AbilityCodexEffect.cs) | 代价/演出/结算 |
-| `TraitManager.SetRealmTrait/GetRealmTraitId` | [TraitManager.cs](../Code/Traits/TraitManager.cs#L18) | Trait 映射 |
+| `TraitManager.SetRealmTrait/GetRealmTraitId` | [TraitManager.cs](../Code/Traits/TraitManager.cs) | Trait 映射 |
 | `TrueGodManager.MoveGodToSanctuary(actor)` | [TrueGodManager.Sanctuary.cs](../Code/Realm/TrueGodManager.Sanctuary.cs) | 入圣所 |
 | `TrueGodManager.ReturnGodToWorld(count)` | [TrueGodManager.Reincarnation.cs](../Code/Realm/TrueGodManager.Reincarnation.cs) | 神回归 |
 | `DivineNameRegistry.Claim(name, god)` | [DivineNameRegistry.cs](../Code/Realm/DivineNameRegistry.cs) | 唯一神名 |
@@ -103,16 +103,16 @@
 | `GenomeData.SaveChromosomes(actor, list)` | 同上 | 编码写回 |
 | `GenomeCodec.EncodeNucleus/DecodeNucleus` | [GenomeCodec.cs](../Code/Realm/Genome/GenomeCodec.cs) | 染色体字符串 |
 | `GenomeLayout.BuildEmpty/CanonicalLocusOf` | [GenomeLayout.cs](../Code/Realm/Genome/GenomeLayout.cs) | 35 基因布局 |
-| `GenomeEffects.GetEffectiveGeneIds(actor)` | [GenomeEffects.cs](../Code/Realm/Genome/GenomeEffects.cs#L22) | 有效基因集 |
+| `GenomeEffects.GetEffectiveGeneIds(actor)` | [GenomeEffects.cs](../Code/Realm/Genome/GenomeEffects.cs#L41) | 有效基因集 |
 | `GenomeEffects.GetExpressionLevel(actor, geneId)` | 同上 | 表达层级 |
-| `GeneExpressionSystem` | [GeneExpressionSystem.cs](../Code/Realm/GeneExpressionSystem.cs#L38) | 层级倍率 |
+| `GeneExpressionSystem` | [GeneExpressionSystem.cs](../Code/Realm/GeneExpressionSystem.cs#L22) | 层级倍率 |
 | `GeneStatBonus.ApplyAnnual` | [GeneStatBonus.cs](../Code/Realm/Genome/GeneStatBonus.cs) | 属性加成 |
-| `GeneElementSynergy.GetDamageBonus(attacker)` | [GeneElementSynergy.cs](../Code/Realm/Genome/GeneElementSynergy.cs#L51) | 元素伤害联动 |
+| `GeneElementSynergy.GetDamageBonus(attacker)` | [GeneElementSynergy.cs](../Code/Realm/Genome/GeneElementSynergy.cs#L35) | 元素伤害联动 |
 | `GeneLinkageSystem.CheckAllLinkages` | [GeneLinkageSystem.cs](../Code/Realm/GeneLinkageSystem.cs) | 连锁组合 |
 | `GeneGraphManager.CalculateEffects` | [GeneGraphManager.cs](../Code/Realm/GeneGraphManager.cs) | 图谱效果 |
 | `GeneMutationSystem.MutateOnBreakthrough` | [GeneMutationSystem.cs](../Code/Core/GeneMutationSystem.cs) | 突破突变 |
 | `GenomeCultivationProgress.AddProgress` | [GenomeCultivationProgress.cs](../Code/Realm/Genome/GenomeCultivationProgress.cs) | 填点进度 |
-| `GenomeMigration.Migrate(actor)` | [GenomeMigration.cs](../Code/Realm/Genome/GenomeMigration.cs#L30) | 旧格式迁移 |
+| `GenomeMigration.Migrate(actor)` | [GenomeMigration.cs](../Code/Realm/Genome/GenomeMigration.cs#L9) | 旧格式迁移 |
 | `GeneLibraryRegistrar.EnsureRegistered()` | [GeneLibraryRegistrar.cs](../Code/Realm/Genome/GeneLibraryRegistrar.cs) | 注册原版基因库 |
 | `GenomeEditorSession.SetTarget/EndSession` | [GenomeEditorSession.cs](../Code/Realm/Genome/GenomeEditorSession.cs) | 编辑器会话 |
 | `GenomeEditorHost.Show(actor)` | [GenomeEditorHost.cs](../Code/UI/GenomeEditorHost.cs) | 挂载基因页 |
@@ -122,11 +122,11 @@
 | 类 / 方法 | 文件 | 说明 |
 | --- | --- | --- |
 | `AbilityCodexDb.All/Get/BySeries` | [AbilityCodexDb.cs](../Code/Realm/AbilityCodex/AbilityCodexDb.cs) | 396 条图鉴查询 |
-| `AbilityCodexIdentity.Get/Has/Set` | [AbilityCodexIdentity.cs](../Code/Realm/AbilityCodex/AbilityCodexIdentity.cs#L16) | 单位超能身份读写 |
-| `AbilityCodexAffinity.RollForActor` | [AbilityCodexAffinity.cs](../Code/Realm/AbilityCodex/AbilityCodexAffinity.cs#L15) | 觉醒定相（稀有度 × 基因亲和） |
-| `AbilityCodexGenes.EssenceGeneOf/MechanismGeneOf` | [AbilityCodexGenes.cs](../Code/Realm/AbilityCodex/AbilityCodexGenes.cs#L12) | 超能 → 本质/机制基因 |
-| `AbilityCodexEvolution.GetTier/GetEvolveTarget/AnnualSweep` | [AbilityCodexEvolution.cs](../Code/Realm/AbilityCodex/AbilityCodexEvolution.cs#L14) | 同系 1→6 阶进化 |
-| `SummonEngine.TrySummon/Tick` | [SummonEngine.cs](../Code/Realm/Prototype/SummonEngine.cs#L32) | 召唤（按图鉴系别选外形） |
+| `AbilityCodexIdentity.Get/Has/Set` | [AbilityCodexIdentity.cs](../Code/Realm/AbilityCodex/AbilityCodexIdentity.cs) | 单位超能身份读写 |
+| `AbilityCodexAffinity.RollForActor` | [AbilityCodexAffinity.cs](../Code/Realm/AbilityCodex/AbilityCodexAffinity.cs#L12) | 觉醒定相（稀有度 × 基因亲和） |
+| `AbilityCodexGenes.EssenceGeneOf/MechanismGeneOf` | [AbilityCodexGenes.cs](../Code/Realm/AbilityCodex/AbilityCodexGenes.cs#L8) | 超能 → 本质/机制基因 |
+| `AbilityCodexEvolution.GetTier/GetEvolveTarget/AnnualSweep` | [AbilityCodexEvolution.cs](../Code/Realm/AbilityCodex/AbilityCodexEvolution.cs) | 同系 1→6 阶进化 |
+| `SummonEngine.TrySummon/Tick` | [SummonEngine.cs](../Code/Realm/Prototype/SummonEngine.cs) | 召唤（按图鉴系别选外形） |
 | `PrototypeTags.Get(tag)` | [PrototypeTags.cs](../Code/Realm/Prototype/PrototypeTags.cs) | 基因元数据标签（不驱动战斗） |
 | `AbilityCodexFx.Play/AbilityCodexArt.Resolve` | [AbilityCodexFx.cs](../Code/Combat/Fx/AbilityCodexFx.cs) | 图鉴演出 |
 
@@ -134,22 +134,22 @@
 
 | 类 / 方法 | 文件 | 说明 |
 | --- | --- | --- |
-| `CombatPowerCalculator.Calculate(actor)` | [CombatPowerCalculator.cs](../Code/Combat/CombatPowerCalculator.cs#L30) | 战力 |
-| `CombatPowerCalculator.CalculateFromSnapshot(...)` | [CombatPowerCalculator.Core.cs](../Code/Combat/CombatPowerCalculator.Core.cs#L29) | 快照战力（纯函数） |
+| `CombatPowerCalculator.Calculate(actor)` | [CombatPowerCalculator.cs](../Code/Combat/CombatPowerCalculator.cs#L9) | 战力 |
+| `CombatPowerCalculator.CalculateFromSnapshot(...)` | [CombatPowerCalculator.Core.cs](../Code/Combat/CombatPowerCalculator.Core.cs#L17) | 快照战力（纯函数） |
 | `CombatRank` | [CombatRank.cs](../Code/Combat/CombatRank.cs) | 境界压制等级 |
-| `CombatBalance` | [CombatBalance.Tiers.cs](../Code/Combat/CombatBalance.Tiers.cs#L11) | 演出/判定半径 |
+| `CombatBalance` | [CombatBalance.Tiers.cs](../Code/Combat/CombatBalance.Tiers.cs#L6) | 演出/判定半径 |
 | `AbilityStatusPatch` | [AbilityStatusPatch.cs](../Code/Combat/AbilityStatusPatch.cs) | `getHit` 总入口 |
 | `HealthSuppressionPatch` | `Code/Combat/HealthSuppressionPatch.cs` | 治疗压制 |
 | `StatusResistPatch` | `Code/Combat/StatusResistPatch.cs` | 状态抗性 |
 | `EnergyAbsorbPatch` | `Code/Combat/EnergyAbsorbPatch.cs` | 能量抵伤 |
-| `CombatBrain.OnNormalAttack / Tick` | [CombatBrain.cs](../Code/Combat/AI/CombatBrain.cs#L49) | 战斗 AI（普攻接招；Tick 只剩浮光与降级轮询） |
-| `CombatRead` | [CombatRead.cs](../Code/Combat/AI/CombatRead.cs#L46) | 读招反击 |
+| `CombatBrain.OnNormalAttack / Tick` | [CombatBrain.cs](../Code/Combat/AI/CombatBrain.cs) | 战斗 AI（普攻接招；Tick 只剩浮光与降级轮询） |
+| `CombatRead` | [CombatRead.cs](../Code/Combat/AI/CombatRead.cs#L31) | 读招反击 |
 | `CombatThreat` | [CombatThreat.cs](../Code/Combat/AI/CombatThreat.cs) | 威胁评估 |
 | `CombatStanceAI` | `Code/Combat/AI/CombatStanceAI.cs` | 走位 |
-| `CombatMoveRegistry.All` | [CombatMoveRegistry.cs](../Code/Combat/Moves/CombatMoveRegistry.cs#L22) | 49 招式 |
+| `CombatMoveRegistry.All` | [CombatMoveRegistry.cs](../Code/Combat/Moves/CombatMoveRegistry.cs#L35) | 49 招式 |
 | `CombatMoveDirector.Execute/Tick` | [CombatMoveDirector.cs](../Code/Combat/Moves/CombatMoveDirector.cs) | 招式执行 |
-| `CombatFxDirector` | [CombatFxDirector.cs](../Code/Combat/Fx/CombatFxDirector.cs#L48) | 演出编排 |
-| `FxGovernor` | [FxGovernor.cs](../Code/Combat/Fx/FxGovernor.cs#L37) | 特效分级 |
+| `CombatFxDirector` | [CombatFxDirector.cs](../Code/Combat/Fx/CombatFxDirector.cs#L22) | 演出编排 |
+| `FxGovernor` | [FxGovernor.cs](../Code/Combat/Fx/FxGovernor.cs#L23) | 特效分级 |
 | `CombatFxCore` | `Code/Combat/Fx/CombatFxCore.cs` + `CombatFxCore.Tick.cs` | 粒子池/生成回收 + 逐帧驱动 |
 | `CombatFxParticle` | `Code/Combat/Fx/CombatFxParticle.cs` | 粒子状态与链式配置 |
 | `Code.Core.FxBridge` | `Code/Core/FxBridge.cs` | 内容层 → 表现层的演出门面（裂隙/空间撕裂/震屏总闸） |
@@ -160,13 +160,13 @@
 
 | 类 / 方法 | 文件 | 说明 |
 | --- | --- | --- |
-| `DimensionRealmManager.Init/RebuildInhabitants` | [DimensionRealmManager.cs](../Code/Dimension/DimensionRealmManager.cs#L28) | 维度空间 |
+| `DimensionRealmManager.Init/RebuildInhabitants` | [DimensionRealmManager.cs](../Code/Dimension/DimensionRealmManager.cs#L24) | 维度空间 |
 | `DimensionRealmManager.AddMember/GetMemberIds` | 同上 | 居民 |
 | `DimensionRealmManager.LoadMetaFromDisk/SaveMetaToDisk` | 同上 | 元数据 |
 | `DimensionWorldManager.MetaFilePath` | [DimensionWorldManager.cs](../Code/Dimension/DimensionWorldManager.cs) | 存档目录 |
 | `SectManager.Init/RebuildFromActors` | [SectManager.cs](../Code/Sect/SectManager.cs) | 宗门 |
 | `SectManager.FoundSect/JoinSect/EnsureSectMembership` | [SectManager.cs](../Code/Sect/SectManager.cs) | 组织操作 |
-| `DisasterManager.Init/OnAnnualTick` | [DisasterManager.cs](../Code/Disaster/DisasterManager.cs#L54) | 灾难 |
+| `DisasterManager.Init/OnAnnualTick` | [DisasterManager.cs](../Code/Disaster/DisasterManager.cs#L46) | 灾难 |
 | `DisasterManager.GetBarrierIntegrity/ForceRepairBarrier` | 同上 | 天地屏障 |
 | `DaVoidRift`（内部） | 同上 | 虚空裂隙 |
 | `ZergCompat.AllowAwaken/IsZerg` | [ZergCompat.cs](../Code/Compat/ZergCompat.cs) | 虫族兼容 |
@@ -181,7 +181,7 @@
 | `AbilityCodexPanel.Update/OnGUI` | [AbilityCodexPanel.cs](../Code/UI/AbilityCodexPanel.cs) | Shift+L 主面板 |
 | `PactCodexWindow` | [PactCodexWindow.cs](../Code/UI/PactCodexWindow.cs) | Shift+P |
 | `DimensionRealmWindow` | [DimensionRealmWindow.cs](../Code/UI/DimensionRealmWindow.cs) | Shift+B |
-| `DebugPanel.OnGUI` | [DebugPanel.cs](../Code/UI/DebugPanel.cs#L59) | F3 |
+| `DebugPanel.OnGUI` | [DebugPanel.cs](../Code/UI/DebugPanel.cs#L65) | F3 |
 | `UnitWindowIntegration` | [UnitWindowIntegration.cs](../Code/UI/UnitWindowIntegration.cs) | 单位窗 |
 | `UnitWindowPowerRow` | [UnitWindowPowerRow.cs](../Code/UI/UnitWindowPowerRow.cs) | 战力行 |
 | `UnitOwnStatsRows.AddRow/ClearOwnRows` | `Code/UI/UnitOwnStatsRows.cs` | 自建行 |

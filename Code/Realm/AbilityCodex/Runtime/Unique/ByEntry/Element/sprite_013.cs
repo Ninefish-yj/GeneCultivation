@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_013.cs
-// 职责: 013 熔岩：熔岩领域持续灼烧，三段自身也站在岩浆里。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>013 熔岩：熔岩领域持续灼烧，三段自身也站在岩浆里。</summary>
     internal sealed class LavaFieldSystem : AbilitySystem
     {
         internal LavaFieldSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

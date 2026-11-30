@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_329.cs
-// 职责: 329 命定之死：为目标定下死期，越接近死期伤害越重。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>329 命定之死：为目标定下死期，越接近死期伤害越重。</summary>
     internal sealed class S329System : AbilitySystem
     {
         internal S329System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -20,7 +15,7 @@ namespace Code.Realm.AbilityCodex
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (doomed ? 0.45f : 0.16f) * pCtx.Stage);
             if (doomed) AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 2f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 5f); // 听见大限脚步
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 5f);
         }
     }
 }

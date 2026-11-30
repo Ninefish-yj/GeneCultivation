@@ -34,10 +34,6 @@ public partial class AbilityCodexPanel : MonoBehaviour
 		private Vector2 _resizeStartMouse;
 		private Vector2 _resizeStartSize;
 
-	// v0.59.25：最小窗口尺寸随字体倍率提高。
-	//   字号调到 2× 时，同样的三栏内容需要约 2× 的画布；仍把下限锁在 600×500，
-	//   内容就只能靠溢出/重叠来"挤"——这是高倍率下布局被破坏的结构性原因。
-	//   上限仍受屏幕约束（Mathf.Min），手机屏上不会撑出屏幕外。
 	private static float MIN_WINDOW_W { get { return Mathf.Min(UIScale.Px(600f), Mathf.Max(320f, Screen.width - 40f)); } }
 
 	private static float MIN_WINDOW_H { get { return Mathf.Min(UIScale.Px(500f), Mathf.Max(280f, Screen.height - 40f)); } }
@@ -73,7 +69,7 @@ public partial class AbilityCodexPanel : MonoBehaviour
 
 	private string _newSectName;
 
-	private string _selectedSectId;  // 当前选中展开详情的组织ID
+	private string _selectedSectId;
 
 	private string _statusMessage;
 
@@ -81,7 +77,6 @@ public partial class AbilityCodexPanel : MonoBehaviour
 
 	private int _currentFontSize;
 
-	// 自绘窗口拖动状态（基因图谱同款）
 	private bool _isDragging;
 
 	private Vector2 _dragStartMouse;
@@ -100,17 +95,13 @@ public partial class AbilityCodexPanel : MonoBehaviour
 
 	private static readonly string[] TabKeys = new string[6] { "tab_realm_codex", "tab_abilities", "tab_stats", "tab_sect", "tab_disaster", "tab_dimension" };
 
-	// v0.59.14：品牌带右上状态行用的英文短代号（截图 SECTOR // 式），不参与本地化
 	private static readonly string[] TabCodes = new string[6] { "REALM", "ABIL", "STAT", "SECT", "RIFT", "GOD" };
 
-	// v0.26.28：页签可按模组设置隐藏（异能组织关闭 → 隐藏「宗门」页签）
 	private static bool IsTabVisible(Tab tab)
 	{
 		return tab != Tab.Sect || Code.Core.GeneCultivationConfig.EnableSectSystem;
 	}
 
-	// v0.47.0：页签枚举静态缓存。原来 VisibleTabCount/VisibleTabAt 每次都 Enum.GetValues（新建数组 + 逐项装箱），
-	// 页签字号自适应循环里每轮要调十几次，是 OnGUI 里的高频小分配。
 	private static readonly Tab[] AllTabs = (Tab[])Enum.GetValues(typeof(Tab));
 
 	private static int VisibleTabCount()
@@ -136,26 +127,21 @@ public partial class AbilityCodexPanel : MonoBehaviour
 		return Tab.RealmCodex;
 	}
 
-	/// <summary>把逻辑像素按倍率放大</summary>
 
-	private float NavWidth => 136f;       // v0.59.14：左侧竖排导航栏宽（徽章图标 + 页签名）
+	private float NavWidth => 136f;
 	private float LeftPanelWidth => 246f;
-	// v0.59.16：底部状态条固定占高，内容区不再与之重叠
 	private const float FooterH = 28f;
-	// v0.26.46：标题栏实际占高（内容区高度按它反算，避免超出 Area 被裁）
 	private float _titleBarH = 30f;
 	private Vector2 _leftScroll = Vector2.zero;
-	private Rect _contentScreenRect;   // v0.26.95：内容区屏幕坐标（触控滚动判定）
-	private float ContentHeight => Mathf.Max(120f, (_windowRect).height - _titleBarH - FooterH - 12f);   // v0.59.16：扣掉底部状态条
+	private Rect _contentScreenRect;
+	private float ContentHeight => Mathf.Max(120f, (_windowRect).height - _titleBarH - FooterH - 12f);
 
-	/// <summary>v0.27.17：信息栏滚动判定区域（屏幕坐标）——导航栏右侧，只滚信息栏，不再误触正文。</summary>
 	private Rect LeftScrollArea()
 	{
 		return new Rect(_contentScreenRect.x + NavWidth, _contentScreenRect.y,
 			LeftPanelWidth, Mathf.Max(50f, _contentScreenRect.height));
 	}
 
-	/// <summary>v0.27.17：页签正文滚动判定区域（屏幕坐标）——信息栏右侧，与信息栏互不干扰。</summary>
 	private Rect GenericScrollArea()
 	{
 		return new Rect(_contentScreenRect.x + NavWidth + LeftPanelWidth, _contentScreenRect.y,
@@ -179,7 +165,6 @@ public partial class AbilityCodexPanel : MonoBehaviour
 
 	private void Update()
 	{
-		// Android返回键(=Esc)关闭（优先于其他快捷键，避免返回键误触开关）
 		if (Input.GetKeyDown(KeyCode.Escape) && _visible)
 		{
 			_visible = false;
@@ -188,7 +173,6 @@ public partial class AbilityCodexPanel : MonoBehaviour
 		{
 			_visible = !_visible;
 		}
-		// 维度空间快捷键检测（Shift+B，原在ModClass.Update中但BasicMod非MonoBehaviour不执行）
 		try { Code.UI.DimensionRealmWindow.CheckHotkey(); } catch { }
 
 		if (_statusTimer > 0f)
@@ -201,13 +185,7 @@ public partial class AbilityCodexPanel : MonoBehaviour
 		}
 	}
 
-	// ============================================================
-	//  v0.59.24 自适应胶囊按钮
-	//  宽度 = 文字实测 + 内边距（都随字体倍率），不再出现 BtnWidth(60/70/80/100)
-	//  这种写死值——那种写法在中英文切换或倍率上调时必歪。
-	// ============================================================
 
-	/// <summary>胶囊按钮：宽度按自身文字实测，占一行。</summary>
 	private bool PillBtn(string text, int font, bool primary = false, float minW = 46f)
 	{
 		float w = CosmicWidgets.PillW(font, text, minW);
@@ -216,7 +194,6 @@ public partial class AbilityCodexPanel : MonoBehaviour
 		return CosmicWidgets.PillButton(r, text, font, primary);
 	}
 
-	/// <summary>胶囊按钮：撑满当前可用宽度（整行主操作）。</summary>
 	private bool PillBtnFill(string text, int font, bool primary = false)
 	{
 		float h = CosmicWidgets.PillH(font);

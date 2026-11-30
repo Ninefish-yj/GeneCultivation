@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_298.cs
-// 职责: 298 幸运转轮：一次随机增益，三段赌运反噬。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>298 幸运转轮：一次随机增益，三段赌运反噬。</summary>
     internal sealed class FortuneWheelSystem : AbilitySystem
     {
         internal FortuneWheelSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

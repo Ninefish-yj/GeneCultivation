@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_003.cs
-// 职责: 003 引雷针：标记引雷，三段自身也被雷击。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>003 引雷针：标记引雷，三段自身也被雷击。</summary>
     internal sealed class LightningRodSystem : AbilitySystem
     {
         internal LightningRodSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

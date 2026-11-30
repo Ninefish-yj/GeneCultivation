@@ -1,9 +1,3 @@
-// ============================================================
-// 战斗表现层 · 碎片风暴（v0.28.32）
-// 原创实现：程序化生成"碎片"图元（三角棱片/长针/碎块），
-// 以「环状悬停 → 螺旋向内汇聚 → 命中爆散」三段式演出，
-// 全部使用本项目自有的池化粒子，不引用任何第三方代码或素材。
-// ============================================================
 
 using UnityEngine;
 
@@ -22,7 +16,6 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>生成 4 种碎片：三角棱片 / 长针 / 碎块 / 弯刃</summary>
         private static void Build()
         {
             var list = new Sprite[4];
@@ -36,28 +29,25 @@ namespace Code.Combat.Fx
         private static Sprite Make(int w, int h, System.Func<int, int, float> pAlpha)
             => CombatFxArt.BuildSprite(w, h, pAlpha, 100f, FilterMode.Point);
 
-        // ---- 碎片形状（距离/多边形内判定，全部纯计算） ----
         private static float ShardTri(int x, int y, int w, int h)
         {
             float nx = x / (float)(w - 1), ny = y / (float)(h - 1);
-            // 顶点 (0.5,1) 底边 (0.15,0)-(0.85,0)
             float left = 0.15f + (0.5f - 0.15f) * ny;
             float right = 0.85f - (0.85f - 0.5f) * ny;
             if (ny < 0f || ny > 1f) return 0f;
             if (nx < left || nx > right) return 0f;
             float edge = Mathf.Min(nx - left, right - nx);
-            // 中脊高光
             if (Mathf.Abs(nx - 0.5f) < 0.04f) return 1f;
             return edge < 0.03f ? 1f : 0.72f;
         }
 
         private static float ShardNeedle(int x, int y, int w, int h)
         {
-            float nx = Mathf.Abs(x / (float)(w - 1) - 0.5f) * 2f;   // 0 中心 → 1 边
+            float nx = Mathf.Abs(x / (float)(w - 1) - 0.5f) * 2f;
             float ny = y / (float)(h - 1);
-            float halfW = 1f - ny;                                   // 上宽下尖
+            float halfW = 1f - ny;
             float body = nx < halfW ? 1f : 0f;
-            if (body > 0f && nx > halfW - 0.25f) return 1f;           // 边光
+            if (body > 0f && nx > halfW - 0.25f) return 1f;
             return body * 0.8f;
         }
 
@@ -67,7 +57,7 @@ namespace Code.Combat.Fx
             float d = Mathf.Sqrt((nx - 0.5f) * (nx - 0.5f) + (ny - 0.5f) * (ny - 0.5f));
             float jag = 0.05f * Mathf.Sin(Mathf.Atan2(ny - 0.5f, nx - 0.5f) * 5f);
             if (d > 0.46f + jag) return 0f;
-            if (d > 0.34f) return 1f;                                 // 棱边
+            if (d > 0.34f) return 1f;
             return 0.65f;
         }
 
@@ -81,7 +71,6 @@ namespace Code.Combat.Fx
             return 0f;
         }
 
-        /// <summary>碎片风暴主体：环状悬停 → 螺旋汇聚 → 命中爆散</summary>
         public static void Play(Vector2 center, Color c, int tier)
         {
             try
@@ -104,11 +93,9 @@ namespace Code.Combat.Fx
                     sh.Spin = UnityEngine.Random.Range(-160f, 160f);
                     sh.Color(new Color(1f, 1f, 1f, 0.95f), new Color(c.r, c.g, c.b, 0.85f))
                       .Sized(0.28f + t * 0.012f, 0.42f + t * 0.016f)
-                      // 螺旋汇聚：法向初速 + 强向心速度（drag 让它减速停在中心附近）
                       .Moving(dir * (3.2f + t * 0.1f) - dir * (7f + t * 0.35f), 0f, 2.2f, 0f);
                 }
 
-                // v0.28.39：地形破坏跟着碎片——8 条放射辐条，而不是一个圆
                 try
                 {
                     if (t >= 9) Code.Combat.DSTerrainDestruction.DestroyTerrain(center, radius * 1.15f, 0.3f,
@@ -116,12 +103,10 @@ namespace Code.Combat.Fx
                 }
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
-                // 汇聚完成的中心爆散（延迟 0.42s，与粒子到点时间对齐）
                 CombatFxDirector.Schedule(0.42f, () =>
                 {
                     try
                     {
-                        // 中心漫画爆散已随旧线描图元移除，保留碎片外抛
                         for (int i = 0; i < 6 + Mathf.Min(6, t); i++)
                         {
                             float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);

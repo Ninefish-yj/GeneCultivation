@@ -1,8 +1,3 @@
-// ============================================================
-// 文件: Effects/SealEffect.cs
-// 归属: CombatFx（元素/形态演出门面，partial）
-// 职责: 六芒封印与空间撕裂。
-// ============================================================
 using UnityEngine;
 
 namespace Code.Combat.Fx
@@ -13,9 +8,7 @@ namespace Code.Combat.Fx
         {
             try
             {
-                // 手绘帧书已隔离出模组（2026-11-29）：直接走程序化碎屑。
 
-                // 回退：碎屑向缝里吸（不是向外炸）
                 for (int i = 0; i < 10; i++)
                 {
                     var sh = FxEase.SpawnEased(CombatFxArt.Sparks[i % CombatFxArt.Sparks.Length],

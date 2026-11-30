@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_233.cs
-// 职责: 233 生长：催生力场持续愈合，三段催生透支自身。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>233 生长：催生力场持续愈合，三段催生透支自身。</summary>
     internal sealed class GrowthSystem : AbilitySystem
     {
         internal GrowthSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

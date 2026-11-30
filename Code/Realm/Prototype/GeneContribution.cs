@@ -1,12 +1,3 @@
-// ============================================================
-// 原版基因贡献明细（v0.18.2 新增）——三系统桥接的"显性效果层"
-//
-//  背景：标签亲和一直有隐性效果（战斗/觉醒），但玩家不可感知。
-//  本层把"单位实际携带的原版基因 → 正在生效的标签亲和"采集成
-//  可展示明细，供 UI 呈现（原版基因不再只是文案，看得见摸得着）。
-//
-//  只读采集：复用 GeneVanillaMapping 数据知识，绝不写回原版基因。
-// ============================================================
 
 using System.Collections.Generic;
 using UnityEngine;
@@ -14,24 +5,17 @@ using Code.Core;
 
 namespace Code.Realm.Prototype
 {
-    /// <summary>单条原版基因的生效贡献明细（供 UI 展示）</summary>
     public class VanillaGeneContribution
     {
-        public string GeneId;               // 原版基因 id，如 damage_3
-        public int Level;                   // 强度等级 1-5
-        public string Keyword;              // 匹配关键词，如 damage（无匹配为 null）
-        public float Weight;                // 亲和权重 = 1 + level*0.5
-        public List<PrototypeTag> Tags;     // 关联标签（无映射为 null）
+        public string GeneId;
+        public int Level;
+        public string Keyword;
+        public float Weight;
+        public List<PrototypeTag> Tags;
     }
 
-    /// <summary>
-    /// 明细采集器：遍历单位原版基因一次，产出贡献明细 + 聚合亲和。
-    /// 聚合口径与旧 GeneAffinityBridge 一致（同一公式），
-    /// 便于 UI 同时展示"明细"与"生效缓存"而不会对不上。
-    /// </summary>
     public static class GeneContributionCollector
     {
-        /// <summary>采集明细（无基因返回空表）</summary>
         public static List<VanillaGeneContribution> Collect(Actor actor)
         {
             var result = new List<VanillaGeneContribution>();
@@ -64,7 +48,6 @@ namespace Code.Realm.Prototype
             return result;
         }
 
-        /// <summary>聚合标签亲和（与桥C缓存同公式）</summary>
         public static float[] AggregateTags(List<VanillaGeneContribution> contributions)
         {
             int count = System.Enum.GetValues(typeof(PrototypeTag)).Length;
@@ -82,7 +65,6 @@ namespace Code.Realm.Prototype
             return aff;
         }
 
-        /// <summary>展示用标签名（前3个最高亲和标签）</summary>
         public static string TopTagsSummary(List<VanillaGeneContribution> contributions)
         {
             if (contributions == null || contributions.Count == 0) return "";

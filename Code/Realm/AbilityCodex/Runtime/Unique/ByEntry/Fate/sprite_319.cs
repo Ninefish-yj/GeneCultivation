@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_319.cs
-// 职责: 319 替死符：以符代死，三段符纸烧尽反噬。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>319 替死符：以符代死，三段符纸烧尽反噬。</summary>
     internal sealed class DeathWardSystem : AbilitySystem
     {
         internal DeathWardSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

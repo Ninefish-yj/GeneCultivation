@@ -1,17 +1,3 @@
-// ============================================================
-// 星辰绕身·常驻光环（v1.0.5）
-//
-// 替换 13 阶原来的「三层镂空法阵环」：超神不该踩着一块地砖，
-// 而是星辰绕体——三圈倾斜的像素虚线椭圆，轨道前半压在本体之上、
-// 后半藏在本体之下，亮头沿轨道掠过，行星与星尘点缀其间。
-//
-// 结构：每个单位一份 Body（3 环 × 前后 × 亮头 + 行星 + 雾 + 星尘），
-// 全部 SpriteRenderer 走对象池；同屏最多 6 个单位（12 阶起），
-// 相机拉远或换世界整层回收。
-//
-// 为什么不用粒子池：这条特效是「常驻 + 逐帧改位置」，用池粒子会被
-// 生命周期/颜色包络每帧覆盖一遍，反而需要绕过它；独立渲染器更省也更稳。
-// ============================================================
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -19,11 +5,9 @@ namespace Code.Combat.Fx
 {
     public static class CelestialAuraFx
     {
-        /// <summary>挂载门槛：12 阶（真神）两条轨道，13 阶（超神）三条轨道 + 行星。</summary>
         internal const int MinTier = 12;
         private const int MaxBodies = 6;
         private const float ScanEvery = 0.5f;
-        /// <summary>相机拉远到此值以上整层跳过（此时轨道只有几像素宽）。</summary>
         private const float FarZoom = 34f;
         private const int SparksPerBody = 8;
 
@@ -82,12 +66,9 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>当前挂载星辰的单位数（调试面板只读）。</summary>
         public static int LiveCount { get { return _bodies.Count; } }
 
-        // ---------------------------------------------------------- 驱动 --
 
-        /// <summary>每帧驱动（由 CombatFxFramePatch 在粒子更新之后调用）。</summary>
         public static void Tick(float pDt)
         {
             _frame++;
@@ -144,7 +125,6 @@ namespace Code.Combat.Fx
             TickLoose(pDt);
         }
 
-        /// <summary>扫描可见单位，给 12 阶+ 建轨道（超过上限时只留阶位最高的）。</summary>
         private static void Scan()
         {
             ActorVisibleDataArray vis = World.world.units.visible_units;
@@ -166,7 +146,6 @@ namespace Code.Combat.Fx
                 if (_candIdx.Count >= MaxBodies * 2) break;
             }
 
-            // 候选很少（12 阶+ 本就稀缺），插入排序足够；阶位高的优先
             for (int i = 1; i < _candIdx.Count; i++)
             {
                 int ci = _candIdx[i], ti = _candTier[i], j = i - 1;
@@ -271,14 +250,12 @@ namespace Code.Combat.Fx
             {
                 CelestialOrbitSpec spec = CelestialOrbits.Spec(pBody.Tier, i);
                 float r = Mathf.Max(0.05f, spec.RadiusMul * unitH);
-                // 贴图里轨道外径占画布 0.904，缩放换算回"世界直径"
                 float diameter = 2f * r / 0.904f;
                 float ringRot = spec.Tilt * Mathf.Rad2Deg;
 
                 PlaceRing(pBody.Back[i], center, pPos.z - 0.1f, diameter, ringRot, 0.55f * pulse);
                 PlaceRing(pBody.Front[i], center, pPos.z + 0.05f, diameter, ringRot, 0.95f * pulse);
 
-                // 亮头：沿轨道快速掠过（速度是环的 1 倍，环本身不转）
                 float ang = spec.Phase + t * spec.Speed * Mathf.PI * 2f;
                 float hx, hy;
                 CelestialOrbits.Evaluate(spec, ang, unitH, out hx, out hy);
@@ -316,7 +293,6 @@ namespace Code.Combat.Fx
 
             TickSparks(pBody, center, pPos.z, unitH, pDt);
 
-            // 星爆：一次 0.6 秒的扇面 + 核心闪光
             if (pBody.Burst != null)
             {
                 if (pBody.BurstAge < 0.6f)
@@ -358,7 +334,6 @@ namespace Code.Combat.Fx
                 sp.Age += pDt;
                 if (sp.Age >= sp.Life)
                 {
-                    // 重生：随机落在轨道外侧，缓慢上升
                     float a = Hash01(i * 97 + pBody.Id.GetHashCode() + _frame / 30) * Mathf.PI * 2f;
                     float rad = pUnitH * (1.5f + 2.2f * Hash01(i * 41 + _frame / 17));
                     sp.Pos = pCenter + new Vector2(Mathf.Cos(a) * rad, Mathf.Sin(a) * rad * 0.55f);
@@ -378,9 +353,7 @@ namespace Code.Combat.Fx
             }
         }
 
-        // ---------------------------------------------------------- 事件 --
 
-        /// <summary>触发一次星爆（突破/登神瞬间）。单位当前没有轨道时也照样爆一次。</summary>
         public static void Burst(Actor pActor)
         {
             if (pActor == null) return;
@@ -428,7 +401,6 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>换世界/关闭开关：整层回收。</summary>
         public static void Clear()
         {
             ReleaseAll();

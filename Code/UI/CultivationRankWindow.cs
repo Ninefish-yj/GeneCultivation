@@ -1,13 +1,3 @@
-// ============================================================
-// 文件: CultivationRankWindow.cs
-// 职责: 修者排行榜——数据快照 + 页面编排（绘制交由 CosmicWidgets）
-// v0.59.15 星海重构：
-//   布局 = 品牌带 44 + 命途节点链 26 + 左图标轨 96 + 玻璃卡榜行 + 底部信息条 46
-//   视觉 = CosmicCanvas（星云/星芒/剪影/暗角），无外部素材
-//   部件 = CosmicWidgets（BrandBar / NodeChain / NavItem / GlassRow / InfoFooter / RoundButton）
-//   本轮删除旧实现中重复的星空纹理、圆角/皇冠/圆形纹理生成（约 180 行），统一走部件层。
-// 功能保留：3 维度排序、前 10 名、点击行开单位面板、拖动/关闭/触屏滚动。
-// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -25,7 +15,6 @@ namespace Code.UI
         public static CultivationRankWindow Instance => _instance ?? (_instance = new CultivationRankWindow());
 
         private const int WindowId = 0xD5C6;
-        // v0.59.17：尺寸全部走 UIScale，字体倍率放大后行高/栏宽同步放大，文字不再被截断
         private static float BrandH => Mathf.Max(UIScale.Px(44f), DSGUIStylePool.LineH(10) + DSGUIStylePool.LineH(17) + UIScale.Px(8f));
         private static float ChainH => Mathf.Max(UIScale.Px(26f), DSGUIStylePool.LineH(10) + UIScale.Px(8f));
         private static float FooterH => Mathf.Max(UIScale.Px(46f), DSGUIStylePool.LineH(11) + UIScale.Px(16f));
@@ -36,7 +25,7 @@ namespace Code.UI
         private Rect _windowRect = new Rect(120f, 80f, 760f, 600f);
         private Vector2 _scroll;
         private long _selectedActorId = -1L;
-        private int _sortMode; // 0=综合战力 1=境界 2=最稳固（失控最低）
+        private int _sortMode;
 
         private readonly Action _closeAction;
         private readonly Action _refreshAction;
@@ -94,24 +83,19 @@ namespace Code.UI
             float w = _windowRect.width;
             float h = _windowRect.height;
 
-            // 1) 星海底
             CosmicCanvas.DrawBackdrop(new Rect(0f, 0f, w, h), 0.76f, 0.20f, 0.08f);
 
-            // 2) 品牌带
             CosmicWidgets.BrandBar(new Rect(0f, 0f, w, BrandH),
                 "RANKING · PATH OF ASCENSION", "排 行 榜",
                 "RANKING // " + (_sortMode + 1).ToString("00"), "LIVE SNAPSHOT", _closeAction);
 
-            // 3) 命途节点链（3 个维度，可点击切换）
             int picked = CosmicWidgets.NodeChain(new Rect(UIScale.Px(96f), BrandH + UIScale.Px(6f), Mathf.Max(60f, w - UIScale.Px(136f)), ChainH), 3, _sortMode, true);
             if (picked >= 0) SwitchSort(picked);
 
-            // 4) 榜单表头：维度名 + 在榜人数 + 榜首（v0.59.19 补回，之前只有一行无标签数字）
             float headH = Mathf.Max(UIScale.Px(26f), DSGUIStylePool.LineH(11) + UIScale.Px(10f));
-            float headY = BrandH + UIScale.Px(6f) + ChainH + UIScale.Px(2f);   // 节点链从 BrandH+6 起，表头要让开
+            float headY = BrandH + UIScale.Px(6f) + ChainH + UIScale.Px(2f);
             DrawListHeader(new Rect(UIScale.Px(9f), headY, w - UIScale.Px(18f), headH));
 
-            // 5) 主体：左图标轨 + 榜单
             float bodyTop = headY + headH;
             float bodyH = h - bodyTop - FooterH - UIScale.Px(6f);
             GUILayout.BeginArea(new Rect(UIScale.Px(9f), bodyTop, w - UIScale.Px(18f), bodyH));
@@ -137,7 +121,6 @@ namespace Code.UI
             GUILayout.EndHorizontal();
             GUILayout.EndArea();
 
-            // 6) 底部信息条
             string topVal = _snapshot.Count > 0 ? FormatMetric(TopMetric()) : "—";
             CosmicWidgets.InfoFooter(new Rect(0f, h - FooterH, w, FooterH),
                 "在榜 " + _snapshot.Count + " 人 · 榜首 " + topVal, null, _refreshAction, _closeAction);
@@ -145,7 +128,6 @@ namespace Code.UI
             GUI.DragWindow(new Rect(0f, 0f, w, BrandH));
         }
 
-        // ==================== 表头 / 空状态 ====================
 
         private static string Bi(string zh, string en)
         {
@@ -162,14 +144,12 @@ namespace Code.UI
             }
         }
 
-        /// <summary>榜单排序方向不同，榜首在头还是在尾。</summary>
         private float TopMetric()
         {
             if (_snapshot.Count == 0) return 0f;
             return _sortMode == 2 ? _snapshot[_snapshot.Count - 1].Metric : _snapshot[0].Metric;
         }
 
-        /// <summary>表头：// LIST + 当前维度名（左），在榜人数 / 榜首（右）。</summary>
         private void DrawListHeader(Rect r)
         {
             GUIStyle cap = DSGUIStylePool.Label(10, FontStyle.Normal, false, TextAnchor.MiddleLeft);
@@ -197,7 +177,6 @@ namespace Code.UI
             CosmicCanvas.DrawHLine(new Rect(r.x, r.yMax - 1f, r.width, 1f), CosmicCanvas.Hairline);
         }
 
-        /// <summary>空列表提示：说明"榜单只收录已觉醒单位"，避免被当成"战力没了"。</summary>
         private void DrawEmptyState(float rowW)
         {
             GUIStyle t = DSGUIStylePool.Label(13, FontStyle.Bold, false, TextAnchor.MiddleCenter);
@@ -219,7 +198,6 @@ namespace Code.UI
             GUI.color = prev;
         }
 
-        // ==================== 左图标轨 ====================
 
         private void DrawNavRail()
         {
@@ -244,7 +222,6 @@ namespace Code.UI
             GUILayout.EndVertical();
         }
 
-        // ==================== 榜单行 ====================
 
         private void DrawRankRow(Actor actor, long id, int rank, float metric, float rowW, float maxMetric)
         {
@@ -267,8 +244,6 @@ namespace Code.UI
 
             string value;
             Color accent;
-            // v0.59.19：恢复数值前缀（旧版是"战力 12345 / 失控 62"），
-            // 之前只剩裸数字，看起来像"战力不显示了"。
             if (_sortMode == 1)
             {
                 value = UILocalization.GetTierName(tier);
@@ -300,7 +275,6 @@ namespace Code.UI
             GUILayout.Space(5f);
         }
 
-        // ==================== 数据层（与原实现一致） ====================
 
         private void EnsureFresh()
         {
@@ -369,7 +343,6 @@ namespace Code.UI
             return Mathf.Max(0f, num + qi - turbulence * 5f);
         }
 
-        // ==================== 工具 ====================
 
         private string FormatMetric(float m)
         {

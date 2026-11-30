@@ -1,11 +1,3 @@
-// ============================================================
-// 文件: CosmicWidgets.cs
-// 职责: 星海组合部件层——品牌带、节点链、图标轨、玻璃卡行、阶位节点、底部信息条
-// 说明: 只接收数据与回调，不查询任何业务状态；页面负责取数、坐标与事件分发。
-//       依赖 CosmicCanvas 提供色板/纹理/基础绘制，保证两个窗口视觉同源。
-// v0.59.16：所有文字 rect 高度改用 DSGUIStylePool.LineH 计算（不再写死 12/14/16），
-//           配合样式池的 TextClipping.Overflow，字体倍率放大后不再上下/左右截断。
-// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -24,7 +16,6 @@ namespace Code.UI
 
         private static readonly Dictionary<int, GUIStyle> _serifCache = new Dictionary<int, GUIStyle>(16);
 
-        // === 基础：衬线标题样式（缓存，不污染 DSGUIStylePool）===
         private static GUIStyle Serif(int size, TextAnchor anchor)
         {
             int px = Mathf.Clamp(Code.Core.GeneCultivationConfig.ScaleFont(size), 9, 72);
@@ -47,13 +38,8 @@ namespace Code.UI
             return s;
         }
 
-        /// <summary>供页面复用的衬线标题样式（字号按模组字体倍率缩放）。</summary>
         private static GUIStyle _panelStyle;
 
-        /// <summary>
-        /// v0.59.22：星海玻璃面板的容器样式——给 GUILayout.BeginVertical(PanelStyle()) 用。
-        /// 替换 Unity 默认 "box"（深灰方角 + 默认内边距），让流式页签与阶位图鉴同一套观感。
-        /// </summary>
         public static GUIStyle PanelStyle()
         {
             if (_panelStyle == null)
@@ -70,15 +56,7 @@ namespace Code.UI
             return _panelStyle;
         }
 
-        // ============================================================
-        //  v0.59.24 胶囊按钮（自绘，不用 GUIStyle 背景）
-        //  为什么不用 GUIStyle + 九段切片：切片的 border 会吃掉文字可用高度，
-        //  且 padding 是固定像素，字号一变（或中英文长度不同）就得手调按钮宽度——
-        //  之前满页的 BtnWidth(60/70/80/100) 就是这么来的。自绘之后：
-        //  宽 = 文字实测 + 内边距（内边距按倍率），高 = 行高 + 内边距，全程自适应。
-        // ============================================================
 
-        /// <summary>胶囊按钮的内容宽度：文字实测 + 左右内边距（均随字体倍率）。</summary>
         public static float PillW(int font, string text, float minW = 46f)
         {
             int f = Mathf.Max(8, font);
@@ -91,16 +69,11 @@ namespace Code.UI
             return Mathf.Max(UIScale.Px(minW), tw + UIScale.Px(20f));
         }
 
-        /// <summary>胶囊按钮的高度：行高 + 上下内边距，且不小于设计最小高。</summary>
         public static float PillH(int font)
         {
             return Mathf.Max(UIScale.Px(22f), DSGUIStylePool.LineH(Mathf.Max(8, font)) + UIScale.Px(4f));
         }
 
-        /// <summary>
-        /// 自绘胶囊按钮：圆角 = 高度的一半（真胶囊），三态由填充/描边/文字色区分。
-        /// 返回是否被点击——调用方自己决定做什么，不做回调闭包（OnGUI 每帧零分配）。
-        /// </summary>
         public static bool PillButton(Rect r, string text, int font, bool primary = false)
         {
             if (r.width < 2f || r.height < 2f) return false;
@@ -128,10 +101,6 @@ namespace Code.UI
             return Clicked(r);
         }
 
-        /// <summary>
-        /// v0.59.22：页签内的区块标题——左金色竖条 + 加粗标题。
-        /// 替换原来直接甩一行 ColoredLabel 的做法（没有层级，看久了所有行都是一个重量）。
-        /// </summary>
         public static void BlockTitle(Rect r, string text, Color c)
         {
             GUIStyle s = DSGUIStylePool.Label(13, FontStyle.Bold, false, TextAnchor.MiddleLeft);
@@ -140,9 +109,6 @@ namespace Code.UI
             Label(new Rect(r.x + UIScale.Px(10f), r.y, Mathf.Max(20f, r.width - UIScale.Px(10f)), r.height), text, s, c);
         }
 
-        /// <summary>
-        /// v0.59.22：列表卡行（圆角玻璃 + 左侧竖条）。超能图鉴等页签原来是无圆角纯色块 + 方角描边。
-        /// </summary>
         public static void CardRow(Rect r, bool active)
         {
             if (active)
@@ -178,7 +144,6 @@ namespace Code.UI
             [System.Runtime.CompilerServices.CallerLineNumber] int line = 0)
         {
             if (string.IsNullOrEmpty(text)) return;
-            // v0.59.25：字体倍率适配检测——每个调用点只测一次，超限写一条 [UI-LAYOUT] 日志
             Code.UI.UiLayoutAudit.Check(r, style, text, file, line);
             Color prev = GUI.color;
             GUI.color = c;
@@ -186,10 +151,6 @@ namespace Code.UI
             GUI.color = prev;
         }
 
-        /// <summary>
-        /// 按可用宽度选字号：中文按全角估算（font × 1.05 × 字数），不够就降档；
-        /// 避免窄轨（如排行榜 96px 导航）在字体倍率放大后横向溢出或截断。
-        /// </summary>
         private static GUIStyle FitLabel(int font, FontStyle fs, TextAnchor anchor, string text, float maxW)
         {
             if (string.IsNullOrEmpty(text) || maxW <= 4f) return DSGUIStylePool.Label(font, fs, false, anchor);
@@ -199,16 +160,11 @@ namespace Code.UI
             return DSGUIStylePool.Label(f, fs, false, anchor);
         }
 
-        // ============================================================
-        //  品牌带：左侧菱形标记 + 双行标题，右侧状态代号 + 圆形关闭
-        // ============================================================
         public static void BrandBar(Rect r, string eyebrow, string title, string rightTop, string rightBottom, Action onClose)
         {
-            // 底边：发丝线 + 中央菱形
             CosmicCanvas.DrawHairlineWithDiamond(new Rect(r.x + 16f, r.yMax - 1f, r.width - 32f, 1f),
                 CosmicCanvas.Hairline, 5f);
 
-            // 左侧竖向金色短标记（品牌带签名）
             CosmicCanvas.DrawVLine(new Rect(r.x + 12f, r.y + r.height * 0.26f, 2f, r.height * 0.48f), CosmicCanvas.Gold);
 
             Rect mark = new Rect(r.x + UIScale.Px(24f), r.y + (r.height - UIScale.Px(16f)) * 0.5f, UIScale.Px(16f), UIScale.Px(16f));
@@ -243,9 +199,6 @@ namespace Code.UI
             }
         }
 
-        // ============================================================
-        //  节点链：细线串菱形，<=active 实心，>active 空心；可点击
-        // ============================================================
         public static int NodeChain(Rect r, int count, int active, bool clickable)
         {
             if (count <= 0) return -1;
@@ -281,16 +234,12 @@ namespace Code.UI
             return picked;
         }
 
-        // ============================================================
-        //  图标轨单项：菱形 + 中文 + 英文代号，选中金色左线
-        // ============================================================
         public static bool NavItem(Rect r, NavEntry entry, bool active, int index, Action onClick)
         {
             bool hovered = Hover(r);
 
             if (active)
             {
-                // 选中：上方 1px 金线 + 玻璃底 + 左侧 3px 竖条
                 Color prev = GUI.color;
                 GUI.color = CosmicCanvas.PanelActive;
                 GUI.DrawTexture(new Rect(r.x + 6f, r.y + 2f, r.width - 6f, r.height - 4f), CosmicCanvas.White);
@@ -326,7 +275,6 @@ namespace Code.UI
             Label(new Rect(tx, ty + lh + 2f, tw, ch), entry.Code, cs,
                 active ? CosmicCanvas.GoldDim : CosmicCanvas.Muted);
 
-            // 右侧序号（01…06），小字弱化，形成"档案编号"感；窄轨不画
             if (showIndex)
             {
                 GUIStyle isx = DSGUIStylePool.Label(9, FontStyle.Normal, false, TextAnchor.MiddleRight);
@@ -339,9 +287,6 @@ namespace Code.UI
             return clicked;
         }
 
-        // ============================================================
-        //  玻璃卡行：序号 + 标题/副标 + 数值胶囊 + 进度轨
-        // ============================================================
         public static bool GlassRow(Rect r, string index, Color indexColor, string title, string subtitle,
             string value, float progress, bool active, bool top3, Color accent)
         {
@@ -360,7 +305,6 @@ namespace Code.UI
             Label(idx, index, istyle, indexColor);
 
             float tx = idx.xMax + 4f;
-            // 数值胶囊按文字实际宽度算（含"战力 "前缀），避免长文本被压缩截断
             GUIStyle vs = DSGUIStylePool.Label(11, FontStyle.Bold, false, TextAnchor.MiddleCenter);
             float vTextW = string.IsNullOrEmpty(value) ? 0f : vs.CalcSize(new GUIContent(value)).x;
             float valueW = Mathf.Clamp(vTextW + UIScale.Px(20f),
@@ -392,9 +336,6 @@ namespace Code.UI
             return false;
         }
 
-        // ============================================================
-        //  进度轨：暗槽 + 亮填充 + 末端小菱形
-        // ============================================================
         public static void ProgressTrack(Rect r, float ratio, Color accent)
         {
             ratio = Mathf.Clamp01(ratio);
@@ -409,10 +350,6 @@ namespace Code.UI
                 CosmicCanvas.DrawDiamond(new Rect(r.x + w - 3f, r.center.y - 3f, 6f, 6f), CosmicCanvas.GoldBright);
         }
 
-        // ============================================================
-        //  阶位节点：纵向脊线 + 菱形 + 阶名/状态；选中玻璃底
-        //  高度自适应：>=54 三行；40~54 两行；<40 单行，保证任何窗口高度都不截断
-        // ============================================================
         public static bool StageNode(Rect r, string tierText, string name, string state,
             bool unlocked, bool active, bool first, bool last, Color accent)
         {
@@ -422,7 +359,6 @@ namespace Code.UI
             if (active)
             {
                 Rect card = new Rect(r.x + 6f, r.y + 1f, r.width - 8f, r.height - 2f);
-                // 选中卡：金褐底 + 低对比发丝边（原来用 HairlineLit 0.65，整条边框太抢眼）
                 CosmicCanvas.DrawGlass(card, CosmicCanvas.PanelActive,
                     new Color(CosmicCanvas.Gold.r, CosmicCanvas.Gold.g, CosmicCanvas.Gold.b, 0.34f), 7f, 1f);
                 CosmicCanvas.DrawVLine(new Rect(card.x + 1f, card.y + 7f, 2f, card.height - 14f), CosmicCanvas.Gold);
@@ -456,7 +392,6 @@ namespace Code.UI
 
             if (r.height >= 54f)
             {
-                // 三行：编号 / 阶名 / 状态左对齐
                 float total = th + nh + sh;
                 float ty = r.y + (r.height - total) * 0.5f;
                 Label(new Rect(tx, ty, tw, th), tierText, ts, unlocked ? CosmicCanvas.GoldDim : CosmicCanvas.Muted);
@@ -467,7 +402,6 @@ namespace Code.UI
             }
             else if (r.height >= 40f)
             {
-                // 两行：阶名 / 编号 + 状态右对齐
                 float total = nh + th;
                 float ty = r.y + (r.height - total) * 0.5f;
                 Label(new Rect(tx, ty, tw, nh), name, ns,
@@ -478,7 +412,6 @@ namespace Code.UI
             }
             else
             {
-                // 单行：阶名 + 状态右对齐
                 Label(new Rect(tx, r.y, tw * 0.7f, r.height), name, ns,
                     active ? CosmicCanvas.GoldBright : (unlocked ? CosmicCanvas.Text : CosmicCanvas.Muted));
                 Label(new Rect(tx + tw * 0.6f, r.y, tw * 0.4f, r.height), state, ss,
@@ -487,7 +420,6 @@ namespace Code.UI
 
             if (active && r.height >= 54f)
             {
-                // 当前阶右侧刻度块（非文字，避免与状态行打架）
                 CosmicCanvas.DrawVLine(new Rect(r.xMax - 9f, r.y + 10f, 2f, r.height - 20f), CosmicCanvas.Gold);
             }
 
@@ -495,9 +427,6 @@ namespace Code.UI
             return false;
         }
 
-        // ============================================================
-        //  属性行：左标签 + 右金色数值（中栏详情用）
-        // ============================================================
         public static void StatRow(Rect r, string label, string value, Color accent)
         {
             GUIStyle ls = DSGUIStylePool.Label(11, FontStyle.Normal, false, TextAnchor.MiddleLeft);
@@ -507,9 +436,6 @@ namespace Code.UI
             CosmicCanvas.DrawHLine(new Rect(r.x, r.yMax - 1f, r.width, 1f), new Color(1f, 1f, 1f, 0.05f));
         }
 
-        // ============================================================
-        //  底部信息条：左数据 + 右圆形按钮
-        // ============================================================
         public static void InfoFooter(Rect r, string left, string right, Action onRefresh, Action onClose)
         {
             CosmicCanvas.DrawHLine(new Rect(r.x, r.y, r.width, 1f), CosmicCanvas.Hairline);
@@ -534,9 +460,6 @@ namespace Code.UI
                 RoundButton(new Rect(bx, r.y + (r.height - 24f) * 0.5f, 24f, 24f), "↻", false, onRefresh);
         }
 
-        // ============================================================
-        //  圆形按钮：主按钮金底深字，次按钮透明金边
-        // ============================================================
         public static bool RoundButton(Rect r, string glyph, bool primary, Action onClick)
         {
             bool hovered = Hover(r);
@@ -558,7 +481,6 @@ namespace Code.UI
             return clicked;
         }
 
-        /// <summary>小节头：左侧 6px 金色短竖条 + 全大写副标。</summary>
         public static void SectionLabel(Rect r, string text)
         {
             GUIStyle s = DSGUIStylePool.Label(10, FontStyle.Normal, false, TextAnchor.MiddleLeft);

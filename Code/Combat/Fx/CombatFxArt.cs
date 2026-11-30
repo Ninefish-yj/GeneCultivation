@@ -1,9 +1,3 @@
-// ============================================================
-// 战斗表现层·程序化精灵工厂（v0.48.5）
-// 运行时用 Texture2D 生成像素美术，零素材文件依赖。
-// 统一由 BuildSprite 生成（带明暗/描边，Bilinear），
-// 颜色由粒子的 Grad 渐变控制；alpha 由图元函数给出。
-// ============================================================
 using System;
 using UnityEngine;
 
@@ -11,177 +5,162 @@ namespace Code.Combat.Fx
 {
     internal static partial class CombatFxArt
     {
-        /// <summary>命中星形（3 档大小）。</summary>
         private static Sprite[] _hitStars;
         internal static Sprite[] HitStars { get { EnsureInit(); return _hitStars; } }
-        /// <summary>火花/斜条（5 变体）。</summary>
         private static Sprite[] _sparks;
         internal static Sprite[] Sparks { get { EnsureInit(); return _sparks; } }
-        /// <summary>碎石块（4 变体）。</summary>
         private static Sprite[] _debris;
         internal static Sprite[] Debris { get { EnsureInit(); return _debris; } }
-        /// <summary>尘土软斑（4 档）。</summary>
         private static Sprite[] _dust;
         internal static Sprite[] Dust { get { EnsureInit(); return _dust; } }
-        /// <summary>细圆环（小/中/大）。</summary>
         private static Sprite[] _rings;
         internal static Sprite[] Rings { get { EnsureInit(); return _rings; } }
-        /// <summary>粗冲击波环（小/中/大）。</summary>
         private static Sprite[] _shocks;
         internal static Sprite[] Shocks { get { EnsureInit(); return _shocks; } }
-        /// <summary>四芒星闪（48px，原 9px 十字已重绘）。</summary>
         private static Sprite _glint;
         internal static Sprite Glint { get { EnsureInit(); return _glint; } }
-        /// <summary>漫画小爆星（64px，小亮核 + 8 根长短交错的锥形芒）。</summary>
         private static Sprite _burst;
         internal static Sprite Burst { get { EnsureInit(); return _burst; } }
-        /// <summary>纯白 1×1（暗幕/遮罩用）。</summary>
         private static Sprite _white;
         internal static Sprite White { get { EnsureInit(); return _white; } }
 
-        // v0.50.1：旧线描图元库已移除，仅保留基础像素图元、Detailed* 精细图元与 Atom* 原子。
         private static Sprite _customCircle;
         internal static Sprite CustomCircle { get { EnsureInit(); return _customCircle; } }
 
-        // ---- v0.58.0 精细图元库（160px，设计基准 128，主体+纹样+高光+碎屑多层构造；命名统一 Detailed*）----
-        // 元素（12）
         private static Sprite _detailedFireVortex;
-        internal static Sprite DetailedFireVortex { get { EnsureInit(); return _detailedFireVortex; } }      // 火焰漩涡
+        internal static Sprite DetailedFireVortex { get { EnsureInit(); return _detailedFireVortex; } }
         private static Sprite _detailedIceLotus;
-        internal static Sprite DetailedIceLotus { get { EnsureInit(); return _detailedIceLotus; } }        // 冰莲
+        internal static Sprite DetailedIceLotus { get { EnsureInit(); return _detailedIceLotus; } }
         private static Sprite _detailedStormCloud;
-        internal static Sprite DetailedStormCloud { get { EnsureInit(); return _detailedStormCloud; } }      // 雷暴云
+        internal static Sprite DetailedStormCloud { get { EnsureInit(); return _detailedStormCloud; } }
         private static Sprite _detailedWaterSpout;
-        internal static Sprite DetailedWaterSpout { get { EnsureInit(); return _detailedWaterSpout; } }      // 水龙卷
+        internal static Sprite DetailedWaterSpout { get { EnsureInit(); return _detailedWaterSpout; } }
         private static Sprite _detailedWindCyclone;
-        internal static Sprite DetailedWindCyclone { get { EnsureInit(); return _detailedWindCyclone; } }     // 风旋
+        internal static Sprite DetailedWindCyclone { get { EnsureInit(); return _detailedWindCyclone; } }
         private static Sprite _detailedRockSpikes;
-        internal static Sprite DetailedRockSpikes { get { EnsureInit(); return _detailedRockSpikes; } }      // 岩刺群
+        internal static Sprite DetailedRockSpikes { get { EnsureInit(); return _detailedRockSpikes; } }
         private static Sprite _detailedMetalLotus;
-        internal static Sprite DetailedMetalLotus { get { EnsureInit(); return _detailedMetalLotus; } }      // 金莲
+        internal static Sprite DetailedMetalLotus { get { EnsureInit(); return _detailedMetalLotus; } }
         private static Sprite _detailedIceBladeArray;
-        internal static Sprite DetailedIceBladeArray { get { EnsureInit(); return _detailedIceBladeArray; } } // 万刃剑阵
+        internal static Sprite DetailedIceBladeArray { get { EnsureInit(); return _detailedIceBladeArray; } }
         private static Sprite _detailedMagnetField;
-        internal static Sprite DetailedMagnetField { get { EnsureInit(); return _detailedMagnetField; } }     // 磁极镇域
+        internal static Sprite DetailedMagnetField { get { EnsureInit(); return _detailedMagnetField; } }
         private static Sprite _detailedTectonicRift;
-        internal static Sprite DetailedTectonicRift { get { EnsureInit(); return _detailedTectonicRift; } }   // 大地裂变
+        internal static Sprite DetailedTectonicRift { get { EnsureInit(); return _detailedTectonicRift; } }
         private static Sprite _detailedSeaUpsideDown;
-        internal static Sprite DetailedSeaUpsideDown { get { EnsureInit(); return _detailedSeaUpsideDown; } } // 沧海倒悬
+        internal static Sprite DetailedSeaUpsideDown { get { EnsureInit(); return _detailedSeaUpsideDown; } }
         private static Sprite _detailedThunderPrison;
-        internal static Sprite DetailedThunderPrison { get { EnsureInit(); return _detailedThunderPrison; } } // 雷狱囚笼
+        internal static Sprite DetailedThunderPrison { get { EnsureInit(); return _detailedThunderPrison; } }
         private static Sprite _detailedSilentBurst;
-        internal static Sprite DetailedSilentBurst { get { EnsureInit(); return _detailedSilentBurst; } }     // 静默域
+        internal static Sprite DetailedSilentBurst { get { EnsureInit(); return _detailedSilentBurst; } }
         private static Sprite _detailedWorldTree;
-        internal static Sprite DetailedWorldTree { get { EnsureInit(); return _detailedWorldTree; } }       // 世界树
+        internal static Sprite DetailedWorldTree { get { EnsureInit(); return _detailedWorldTree; } }
         private static Sprite _detailedHolyWheel;
-        internal static Sprite DetailedHolyWheel { get { EnsureInit(); return _detailedHolyWheel; } }       // 圣光轮
+        internal static Sprite DetailedHolyWheel { get { EnsureInit(); return _detailedHolyWheel; } }
         private static Sprite _detailedAbyssRift;
-        internal static Sprite DetailedAbyssRift { get { EnsureInit(); return _detailedAbyssRift; } }       // 深渊裂隙
+        internal static Sprite DetailedAbyssRift { get { EnsureInit(); return _detailedAbyssRift; } }
         private static Sprite _detailedVoidDistortion;
-        internal static Sprite DetailedVoidDistortion { get { EnsureInit(); return _detailedVoidDistortion; } }  // 空间扭曲
+        internal static Sprite DetailedVoidDistortion { get { EnsureInit(); return _detailedVoidDistortion; } }
         private static Sprite _detailedSoulLantern;
-        internal static Sprite DetailedSoulLantern { get { EnsureInit(); return _detailedSoulLantern; } }     // 魂灯
-        // 领域/状态/冲击（11）
+        internal static Sprite DetailedSoulLantern { get { EnsureInit(); return _detailedSoulLantern; } }
         private static Sprite _detailedRuneMandal;
-        internal static Sprite DetailedRuneMandal { get { EnsureInit(); return _detailedRuneMandal; } }      // 符文曼陀罗
+        internal static Sprite DetailedRuneMandal { get { EnsureInit(); return _detailedRuneMandal; } }
         private static Sprite _detailedSealArray;
-        internal static Sprite DetailedSealArray { get { EnsureInit(); return _detailedSealArray; } }       // 封印阵
+        internal static Sprite DetailedSealArray { get { EnsureInit(); return _detailedSealArray; } }
         private static Sprite _detailedHealingBloom;
-        internal static Sprite DetailedHealingBloom { get { EnsureInit(); return _detailedHealingBloom; } }    // 治疗花
+        internal static Sprite DetailedHealingBloom { get { EnsureInit(); return _detailedHealingBloom; } }
         private static Sprite _detailedPoisonBloom;
-        internal static Sprite DetailedPoisonBloom { get { EnsureInit(); return _detailedPoisonBloom; } }     // 毒花
+        internal static Sprite DetailedPoisonBloom { get { EnsureInit(); return _detailedPoisonBloom; } }
         private static Sprite _detailedTimeHourglass;
-        internal static Sprite DetailedTimeHourglass { get { EnsureInit(); return _detailedTimeHourglass; } }   // 时间沙漏
+        internal static Sprite DetailedTimeHourglass { get { EnsureInit(); return _detailedTimeHourglass; } }
         private static Sprite _detailedSoulChain;
-        internal static Sprite DetailedSoulChain { get { EnsureInit(); return _detailedSoulChain; } }       // 灵魂锁链
+        internal static Sprite DetailedSoulChain { get { EnsureInit(); return _detailedSoulChain; } }
         private static Sprite _detailedBloodMoon;
-        internal static Sprite DetailedBloodMoon { get { EnsureInit(); return _detailedBloodMoon; } }       // 血月
+        internal static Sprite DetailedBloodMoon { get { EnsureInit(); return _detailedBloodMoon; } }
         private static Sprite _detailedStarChart;
-        internal static Sprite DetailedStarChart { get { EnsureInit(); return _detailedStarChart; } }       // 星图
+        internal static Sprite DetailedStarChart { get { EnsureInit(); return _detailedStarChart; } }
         private static Sprite _detailedGlassShatter;
-        internal static Sprite DetailedGlassShatter { get { EnsureInit(); return _detailedGlassShatter; } }    // 玻璃碎裂
+        internal static Sprite DetailedGlassShatter { get { EnsureInit(); return _detailedGlassShatter; } }
         private static Sprite _detailedCompositeShockRings;
-        internal static Sprite DetailedCompositeShockRings { get { EnsureInit(); return _detailedCompositeShockRings; } } // 复合冲击环
+        internal static Sprite DetailedCompositeShockRings { get { EnsureInit(); return _detailedCompositeShockRings; } }
         private static Sprite _detailedDebrisCone;
-        internal static Sprite DetailedDebrisCone { get { EnsureInit(); return _detailedDebrisCone; } }      // 碎屑锥
+        internal static Sprite DetailedDebrisCone { get { EnsureInit(); return _detailedDebrisCone; } }
 
-        // ---- v0.51 原子库（12 通用 + 15 流派，作为第二层点缀）----
         private static Sprite _atomRing;
-        internal static Sprite AtomRing { get { EnsureInit(); return _atomRing; } }        // 环
+        internal static Sprite AtomRing { get { EnsureInit(); return _atomRing; } }
         private static Sprite _atomArc;
-        internal static Sprite AtomArc { get { EnsureInit(); return _atomArc; } }         // 弧
+        internal static Sprite AtomArc { get { EnsureInit(); return _atomArc; } }
         private static Sprite _atomShard;
-        internal static Sprite AtomShard { get { EnsureInit(); return _atomShard; } }       // 碎片
+        internal static Sprite AtomShard { get { EnsureInit(); return _atomShard; } }
         private static Sprite _atomChain;
-        internal static Sprite AtomChain { get { EnsureInit(); return _atomChain; } }       // 锁链
+        internal static Sprite AtomChain { get { EnsureInit(); return _atomChain; } }
         private static Sprite _atomBeam;
-        internal static Sprite AtomBeam { get { EnsureInit(); return _atomBeam; } }        // 光束
+        internal static Sprite AtomBeam { get { EnsureInit(); return _atomBeam; } }
         private static Sprite _atomPillar;
-        internal static Sprite AtomPillar { get { EnsureInit(); return _atomPillar; } }      // 光柱
+        internal static Sprite AtomPillar { get { EnsureInit(); return _atomPillar; } }
         private static Sprite _atomOrb;
-        internal static Sprite AtomOrb { get { EnsureInit(); return _atomOrb; } }         // 光球
+        internal static Sprite AtomOrb { get { EnsureInit(); return _atomOrb; } }
         private static Sprite _atomRune;
-        internal static Sprite AtomRune { get { EnsureInit(); return _atomRune; } }        // 符文
+        internal static Sprite AtomRune { get { EnsureInit(); return _atomRune; } }
         private static Sprite _atomSmoke;
-        internal static Sprite AtomSmoke { get { EnsureInit(); return _atomSmoke; } }       // 烟团
+        internal static Sprite AtomSmoke { get { EnsureInit(); return _atomSmoke; } }
         private static Sprite _atomSpark;
-        internal static Sprite AtomSpark { get { EnsureInit(); return _atomSpark; } }       // 火花
+        internal static Sprite AtomSpark { get { EnsureInit(); return _atomSpark; } }
         private static Sprite _atomCrack;
-        internal static Sprite AtomCrack { get { EnsureInit(); return _atomCrack; } }       // 裂纹
+        internal static Sprite AtomCrack { get { EnsureInit(); return _atomCrack; } }
         private static Sprite _atomWave;
-        internal static Sprite AtomWave { get { EnsureInit(); return _atomWave; } }        // 波
+        internal static Sprite AtomWave { get { EnsureInit(); return _atomWave; } }
         private static Sprite _atomBlade;
-        internal static Sprite AtomBlade { get { EnsureInit(); return _atomBlade; } }      // 直刃
+        internal static Sprite AtomBlade { get { EnsureInit(); return _atomBlade; } }
         private static Sprite _atomCrescent;
-        internal static Sprite AtomCrescent { get { EnsureInit(); return _atomCrescent; } }  // 月牙弧
+        internal static Sprite AtomCrescent { get { EnsureInit(); return _atomCrescent; } }
         private static Sprite _atomHalfMoon;
-        internal static Sprite AtomHalfMoon { get { EnsureInit(); return _atomHalfMoon; } }  // 贴地半弧
+        internal static Sprite AtomHalfMoon { get { EnsureInit(); return _atomHalfMoon; } }
         private static Sprite _atomArrow;
-        internal static Sprite AtomArrow { get { EnsureInit(); return _atomArrow; } }       // 箭矢
+        internal static Sprite AtomArrow { get { EnsureInit(); return _atomArrow; } }
         private static Sprite _atomDiscBlade;
-        internal static Sprite AtomDiscBlade { get { EnsureInit(); return _atomDiscBlade; } }  // 回旋刃
+        internal static Sprite AtomDiscBlade { get { EnsureInit(); return _atomDiscBlade; } }
         private static Sprite _atomCurrent;
-        internal static Sprite AtomCurrent { get { EnsureInit(); return _atomCurrent; } }       // 电流折线
+        internal static Sprite AtomCurrent { get { EnsureInit(); return _atomCurrent; } }
         private static Sprite _atomLink;
-        internal static Sprite AtomLink { get { EnsureInit(); return _atomLink; } }          // 单链环
+        internal static Sprite AtomLink { get { EnsureInit(); return _atomLink; } }
         private static Sprite _atomStrand;
-        internal static Sprite AtomStrand { get { EnsureInit(); return _atomStrand; } }      // 细丝
+        internal static Sprite AtomStrand { get { EnsureInit(); return _atomStrand; } }
         private static Sprite _atomClockHand;
-        internal static Sprite AtomClockHand { get { EnsureInit(); return _atomClockHand; } }   // 钟针
+        internal static Sprite AtomClockHand { get { EnsureInit(); return _atomClockHand; } }
         private static Sprite _atomSandFlow;
-        internal static Sprite AtomSandFlow { get { EnsureInit(); return _atomSandFlow; } }    // 沙流
+        internal static Sprite AtomSandFlow { get { EnsureInit(); return _atomSandFlow; } }
         private static Sprite _atomTimeRipple;
-        internal static Sprite AtomTimeRipple { get { EnsureInit(); return _atomTimeRipple; } }  // 时停涟漪
+        internal static Sprite AtomTimeRipple { get { EnsureInit(); return _atomTimeRipple; } }
         private static Sprite _atomPortal;
-        internal static Sprite AtomPortal { get { EnsureInit(); return _atomPortal; } }      // 传送门
+        internal static Sprite AtomPortal { get { EnsureInit(); return _atomPortal; } }
         private static Sprite _atomFoldSeam;
-        internal static Sprite AtomFoldSeam { get { EnsureInit(); return _atomFoldSeam; } }    // 折空裂缝
+        internal static Sprite AtomFoldSeam { get { EnsureInit(); return _atomFoldSeam; } }
         private static Sprite _atomGravityLens;
-        internal static Sprite AtomGravityLens { get { EnsureInit(); return _atomGravityLens; } } // 引力透镜
+        internal static Sprite AtomGravityLens { get { EnsureInit(); return _atomGravityLens; } }
         private static Sprite _atomFateThread;
-        internal static Sprite AtomFateThread { get { EnsureInit(); return _atomFateThread; } }  // 命运丝线
+        internal static Sprite AtomFateThread { get { EnsureInit(); return _atomFateThread; } }
         private static Sprite _atomConstellation;
-        internal static Sprite AtomConstellation { get { EnsureInit(); return _atomConstellation; } } // 星象连线
+        internal static Sprite AtomConstellation { get { EnsureInit(); return _atomConstellation; } }
         private static Sprite _atomDiceMark;
-        internal static Sprite AtomDiceMark { get { EnsureInit(); return _atomDiceMark; } }    // 骰面印记
+        internal static Sprite AtomDiceMark { get { EnsureInit(); return _atomDiceMark; } }
         private static Sprite _atomBoneSpike;
-        internal static Sprite AtomBoneSpike { get { EnsureInit(); return _atomBoneSpike; } }   // 白骨突刺
+        internal static Sprite AtomBoneSpike { get { EnsureInit(); return _atomBoneSpike; } }
         private static Sprite _atomUnderworldMist;
-        internal static Sprite AtomUnderworldMist { get { EnsureInit(); return _atomUnderworldMist; } } // 冥河雾
+        internal static Sprite AtomUnderworldMist { get { EnsureInit(); return _atomUnderworldMist; } }
         private static Sprite _atomSoulFlame;
-        internal static Sprite AtomSoulFlame { get { EnsureInit(); return _atomSoulFlame; } }   // 引魂灯焰
+        internal static Sprite AtomSoulFlame { get { EnsureInit(); return _atomSoulFlame; } }
         private static Sprite _atomVineWhip;
-        internal static Sprite AtomVineWhip { get { EnsureInit(); return _atomVineWhip; } }    // 藤鞭
+        internal static Sprite AtomVineWhip { get { EnsureInit(); return _atomVineWhip; } }
         private static Sprite _atomSporeCloud;
-        internal static Sprite AtomSporeCloud { get { EnsureInit(); return _atomSporeCloud; } }  // 孢子云
+        internal static Sprite AtomSporeCloud { get { EnsureInit(); return _atomSporeCloud; } }
         private static Sprite _atomHeartbeatRing;
-        internal static Sprite AtomHeartbeatRing { get { EnsureInit(); return _atomHeartbeatRing; } } // 心跳环
+        internal static Sprite AtomHeartbeatRing { get { EnsureInit(); return _atomHeartbeatRing; } }
         private static Sprite _domainVeil;
-        internal static Sprite DomainVeil { get { EnsureInit(); return _domainVeil; } } // 领域罩内柔辉盘
+        internal static Sprite DomainVeil { get { EnsureInit(); return _domainVeil; } }
 
-        private static int _initState; // 0 未初始化 / 1 初始化中 / 2 已完成
+        private static int _initState;
 
-        /// <summary>幂等初始化：失败后允许下次重试，不会永久停留在半初始化状态。</summary>
         private static void EnsureInit()
         {
             if (_initState != 0) return;
@@ -241,10 +220,9 @@ namespace Code.Combat.Fx
                     Make(41, 41, (x, y) => Ring(x, y, 41, 41, 20.0f, 0.58f, 0.9f)),
                     Make(57, 57, (x, y) => Ring(x, y, 57, 57, 28.0f, 0.62f, 0.9f))
                 };
-                _glint = Make(48, 48, (x, y) => MangaGlintAt(x, y, 48, 48), DesignPpu(9, 48));   // 四芒星闪（原 9×9 放大后像"叉"，提分辨率+改形）
-                _burst = Make(64, 64, (x, y) => MiniBurstAt(x, y, 64, 64), DesignPpu(21, 64));   // 漫画小爆星（白核+8芒）
+                _glint = Make(48, 48, (x, y) => MangaGlintAt(x, y, 48, 48), DesignPpu(9, 48));
+                _burst = Make(64, 64, (x, y) => MiniBurstAt(x, y, 64, 64), DesignPpu(21, 64));
                 _white = Make(1, 1, (x, y) => 1f);
-                // v0.58.0：精细图元提高到 160px（设计基准仍 128，PPU 等比补偿，世界尺寸不变）
                 _detailedFireVortex = MakeDetailedFireVortex(160, 160);
                 _detailedIceLotus = MakeDetailedIceLotus(160, 160);
                 _detailedStormCloud = MakeDetailedStormCloud(160, 160);
@@ -274,7 +252,6 @@ namespace Code.Combat.Fx
                 _detailedSeaUpsideDown = MakeDetailedSeaUpsideDown(160, 160);
                 _detailedThunderPrison = MakeDetailedThunderPrison(160, 160);
                 _detailedSilentBurst = MakeDetailedSilentBurst(160, 160);
-                // v0.51 原子库（96px 足够；作为主图元之外的第二层）
                 _atomRing = MakeAtomRing(96, 96);
                 _atomArc = MakeAtomArc(96, 96);
                 _atomShard = MakeAtomShard(96, 96);
@@ -311,9 +288,7 @@ namespace Code.Combat.Fx
                 _atomSporeCloud = MakeAtomSporeCloud(96, 96);
                 _atomHeartbeatRing = MakeAtomHeartbeatRing(96, 96);
                 _domainVeil = MakeDomainVeil(96, 96);
-                // v0.59.42：位移断口环（落点涟漪专用，纯几何、不占帧书）
                 _shiftRings = MakeShiftRings(160);
-                // v0.54.0 手绘图元：法阵/瞳术/残留/氛围（非对称、逐笔描出）
                 _handRuneRing = MakeHandRuneRing(128, 128);
                 _handDivineCircle = MakeHandDivineCircle(128, 128);
                 _handDivineVision = MakeHandDivineVision(128, 128);
@@ -330,13 +305,12 @@ namespace Code.Combat.Fx
                 _handEmbersFloat = MakeHandEmbersFloat(64, 64);
                 _handSoulWisp = MakeHandSoulWisp(64, 64);
                 _handCultivatorMark = MakeHandCultivatorMark(64, 64);
-                WarmFlipbooks();   // v0.57.0：火/雷/水/风/烟/爆 六类循环序列帧（启动时一次性烘焙）
-                ScreenFxLayer.Warmup();   // v0.57.0：集中线贴图随图元一起上传
-                // 若玩家放了 GameResources/ui/fx_circle.png，则整张法阵直接用该图（质量等同美术图）
+                WarmFlipbooks();
+                ScreenFxLayer.Warmup();
                 try { _customCircle = Code.UI.GeneIconCache.GetUiIcon("ui/fx_circle"); }
                 catch (System.Exception dsEx) { _customCircle = null; Code.Core.DSDebug.Verbose("[CombatFxArt] 可选图 ui/fx_circle 加载失败: " + dsEx.Message); }
-                ApplyExternalOverrides();   // GameResources/fx/<key>.png 优先于程序化图元
-                FlushAtlas();   // 静态图元全部写入图集后统一上传（避免逐张 Apply）
+                ApplyExternalOverrides();
+                FlushAtlas();
                 return true;
             }
             catch (Exception e)

@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_322.cs
-// 职责: 322 时来运转：运势在领域内整体反转，敌衰己盛。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>322 时来运转：运势在领域内整体反转，敌衰己盛。</summary>
     internal sealed class S322System : AbilitySystem
     {
         internal S322System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -19,7 +14,7 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.SelfStatus(pCtx.Caster, "dodge", 3f + pCtx.Stage);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 2f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 4f); // 运势反转不定
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 4f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)

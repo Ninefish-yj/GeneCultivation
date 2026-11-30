@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_261.cs
-// 职责: 261 生命之泉：泉眼高频喷涌，域内快速回血；三段泉眼反吸施法者生机。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>261 生命之泉：泉眼高频喷涌，域内快速回血；三段泉眼反吸施法者生机。</summary>
     internal sealed class S261System : AbilitySystem
     {
         internal S261System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -20,9 +15,9 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center, radius,
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.12f + missing * 0.1f));
             if (pCtx.Stage >= 2)
-                AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.04f); // 二段：泉眼也滋养自己
+                AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.04f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 8f); // 泉眼反吸，生机外泄
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 8f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
@@ -31,7 +26,7 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center, radius,
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.1f);
             if (pCtx.Stage >= 2)
-                AbilityKit.SelfStatus(pCtx.Caster, "rage", 1.2f); // 泉涌催动自身
+                AbilityKit.SelfStatus(pCtx.Caster, "rage", 1.2f);
         }
     }
 }

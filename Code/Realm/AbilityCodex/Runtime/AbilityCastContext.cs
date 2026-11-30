@@ -1,7 +1,3 @@
-// ============================================================
-// 文件: AbilityCastContext.cs
-// 职责: 一次超能施法的只读上下文，由主系统构造、子系统消费。
-// ============================================================
 
 using UnityEngine;
 
@@ -15,7 +11,7 @@ namespace Code.Realm.AbilityCodex
         internal readonly AbilityCodexEntry Entry;
         internal readonly AbilitySystem System;
         internal readonly AbilityRuntimeState State;
-        internal readonly int Stage;   // 1~3，由主系统解析
+        internal readonly int Stage;
 
         internal AbilityCastContext(Actor pCaster, Actor pTarget, Vector2 pCenter,
             AbilityCodexEntry pEntry, AbilitySystem pSystem, AbilityRuntimeState pState, int pStage)

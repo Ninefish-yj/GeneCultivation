@@ -1,8 +1,3 @@
-// ============================================================
-// 文件: DimensionRealmWindow.FlowUI.cs
-// 职责: 维度窗「星海星盘」版式——顶部徽记、左侧菱形导航、信息卡与圆形功能键
-// 说明: 面板内容见 Panels.cs，星盘与单位见 Canvas.cs
-// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -16,7 +11,7 @@ namespace Code.UI
 {
     public partial class DimensionRealmWindow
     {
-        private int _navIndex;   // 0 概览 / 1 成员 / 2 功能
+        private int _navIndex;
 
         private Rect _uiHeaderRect;
         private Rect _uiRailRect;
@@ -25,7 +20,6 @@ namespace Code.UI
         private Rect _uiInfoRect;
         private readonly List<Rect> _uiChromeRects = new List<Rect>(10);
 
-        /// <summary>竖屏（高显著大于宽）：手机竖持/窄屏窗口</summary>
         private static bool IsPortrait => Screen.height > Screen.width * 1.05f;
 
         private Rect CloseOrbRect()
@@ -44,21 +38,18 @@ namespace Code.UI
             }
         }
 
-        /// <summary>手机触控滚动：单指在面板内拖动时直接改滚动位置（IMGUI ScrollView 触屏拖动不可靠）</summary>
         private void HandleTouchScroll()
         {
             if (Input.touchCount != 1) return;
             Touch t = Input.GetTouch(0);
             if (t.phase != TouchPhase.Moved && t.phase != TouchPhase.Stationary) return;
-            Vector2 local = new Vector2(t.position.x, Screen.height - t.position.y);   // GUI 屏幕坐标（y 向下）
+            Vector2 local = new Vector2(t.position.x, Screen.height - t.position.y);
             if (!_uiPanelRect.Contains(local)) return;
             if (Event.current.type == EventType.MouseDrag) Event.current.Use();
             if (Event.current.type != EventType.Repaint) return;
-            // 触屏 deltaPosition.y 向上为正，与 GUI 滚动坐标相反：上滑 = 增大滚动量
             _leftScrollPosition.y = Mathf.Max(0f, _leftScrollPosition.y + t.deltaPosition.y);
         }
 
-        /// <summary>指针是否落在窗口外框/面板上（星图拖拽/缩放的排除区）</summary>
         private bool IsPointerOverChrome(Vector2 p)
         {
             for (int i = 0; i < _uiChromeRects.Count; i++)
@@ -66,7 +57,6 @@ namespace Code.UI
             return false;
         }
 
-        /// <summary>星海版式主入口：横屏 = 左导航 + 面板 + 星盘；竖屏 = 顶栏 + 横导航 + 整列面板</summary>
         private void DrawFlowUI()
         {
             EnsureCosmosStyles();
@@ -113,7 +103,6 @@ namespace Code.UI
             _uiChromeRects.Add(_uiRailRect);
             _uiChromeRects.Add(_uiPanelRect);
 
-            // 右下圆形功能键：空间够宽横排，窄屏竖排，避免压住左下信息卡
             bool vstack = _uiMainRect.width < 620f;
             const float btn = 58f;
             const float gap = 10f;
@@ -133,7 +122,7 @@ namespace Code.UI
             float cardRight = (vstack ? orbs[0].x : orbs[2].x) - 14f;
             float cardW = Mathf.Clamp(cardRight - (_uiMainRect.x + 16f), 180f, 340f);
             _uiInfoRect = cardRight - (_uiMainRect.x + 16f) < 160f
-                ? new Rect(0f, 0f, 0f, 0f)   // 极窄横屏：让位给功能键，不显示信息卡
+                ? new Rect(0f, 0f, 0f, 0f)
                 : new Rect(_uiMainRect.x + 16f, _uiMainRect.yMax - 132f - 16f, cardW, 132f);
             _uiChromeRects.Add(_uiInfoRect);
             for (int i = 0; i < 3; i++) _uiChromeRects.Add(orbs[i]);
@@ -162,7 +151,6 @@ namespace Code.UI
 
             float textX = emblem.xMax + 12f;
             float textW = Mathf.Max(160f, r.width - (textX - r.x) - 80f);
-            // 窄屏（手机竖持）自动缩小书法标题，避免长语言标题被裁切
             int titleSize = textW >= 330f ? 34 : (textW >= 240f ? 27 : 21);
             if (_cosArtTitleStyle.fontSize != titleSize) _cosArtTitleStyle.fontSize = titleSize;
             GUI.color = Cosmic.Text;
@@ -292,7 +280,6 @@ namespace Code.UI
             GUI.color = Color.white;
             DrawTint(new Rect(r.x, r.y + 10f, 2f, r.height - 20f), _cosWhiteTex, Cosmic.GoldDim);
 
-            // 保留旧版底栏的播报：面板铺满屏幕时仍能看到最近一条
             try
             {
                 var recent = Code.Core.DSNotificationManager.GetRecent(1, 30f);
@@ -397,7 +384,6 @@ namespace Code.UI
         private static bool Fresh(string pKey) { return _fbKey == pKey && Time.time - _fbTime < 1.2f; }
         private static string Mark(string pKey, string pText) { return Fresh(pKey) ? "✓ " + pText : pText; }
 
-        /// <summary>Actor 是否仍可用（世界切换后 Unity 对象可能已销毁，getName 会 NRE）</summary>
         private static bool IsActorUsable(Actor pActor)
         {
             try

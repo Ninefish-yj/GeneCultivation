@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_278.cs
-// 职责: 278 抽魂：从活体直接抽走本源，抽得越狠自身越虚。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>278 抽魂：从活体直接抽走本源，抽得越狠自身越虚。</summary>
     internal sealed class S278System : AbilitySystem
     {
         internal S278System(AbilityCodexEntry pEntry) : base(pEntry) { }

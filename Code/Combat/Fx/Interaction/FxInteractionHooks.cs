@@ -1,26 +1,11 @@
-// ============================================================
-// 文件: Code/Combat/Fx/Interaction/FxInteractionHooks.cs
-// 职责: 命中帧交互表现钩子。按类型在命中处补表现图元；纯表现层，不做伤害结算。
-// 说明: 反射/吸收的结算仍在状态/吸收 Patch；融合/切割/传导当前无玩法结算，先出表现占位。
-// ============================================================
 using UnityEngine;
 
 namespace Code.Combat.Fx
 {
-    /// <summary>命中交互表现生成器。</summary>
     public static class FxInteractionHooks
     {
         private const float Px = 0.1f;
 
-        /// <summary>
-        /// 在命中帧生成交互表现。
-        /// </summary>
-        /// <param name="pKind">交互类型。</param>
-        /// <param name="pAt">命中点（世界坐标）。</param>
-        /// <param name="pAttacker">攻击方（可空，用于连线/方向）。</param>
-        /// <param name="pTarget">受击方（可空，用于追踪方向/连线）。</param>
-        /// <param name="pTint">表现配色。</param>
-        /// <param name="pSize">表现基准尺寸（格 / 倍率）。</param>
         public static void Spawn(FxInteractionKind pKind, Vector2 pAt, Actor pAttacker,
             Actor pTarget, Color pTint, float pSize)
         {
@@ -36,7 +21,6 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>解析主方向：优先受击方方位，其次攻击方→命中点；兜底朝右。</summary>
         private static Vector2 ResolveDir(Vector2 pAt, Actor pAttacker, Actor pTarget)
         {
             if (pTarget != null && pTarget.isAlive())
@@ -52,7 +36,6 @@ namespace Code.Combat.Fx
             return Vector2.right;
         }
 
-        /// <summary>Reflect：命中处向外对称两段弧光短线。</summary>
         private static void SpawnReflect(Vector2 pAt, Vector2 pDir, Color pTint, float pSize)
         {
             Sprite beam = CombatFxArt.AtomBeam;
@@ -67,7 +50,6 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>Absorb：向内收拢旋涡环（尺寸由大到小 + 自转）。</summary>
         private static void SpawnAbsorb(Vector2 pAt, Color pTint, float pSize)
         {
             Sprite ring = CombatFxArt.AtomRing;
@@ -79,7 +61,6 @@ namespace Code.Combat.Fx
             FadeOut(p, pTint, 0.9f, 0f);
         }
 
-        /// <summary>Fuse：两侧光斑向中心叠合渐隐（双色占位：本色 + 提亮色）。</summary>
         private static void SpawnFuse(Vector2 pAt, Vector2 pDir, Color pTint, float pSize)
         {
             Sprite orb = CombatFxArt.AtomOrb;
@@ -93,7 +74,6 @@ namespace Code.Combat.Fx
             SpawnOrb(orb, pAt + side * pSize * 0.2f, hi, pSize);
         }
 
-        /// <summary>Cut：一条沿方向快速淡出的直线切割光痕。</summary>
         private static void SpawnCut(Vector2 pAt, Vector2 pDir, Color pTint, float pSize)
         {
             Sprite beam = CombatFxArt.AtomBeam;
@@ -102,7 +82,6 @@ namespace Code.Combat.Fx
             SpawnSegment(pAt, ang, pSize * 1.2f, pSize * 0.06f, beam, pTint, 0.15f, 36);
         }
 
-        /// <summary>Conduct：沿攻击方→受击方连线的短链电弧（复用 Chain 原子）。</summary>
         private static void SpawnConduct(Vector2 pAt, Actor pAttacker, Actor pTarget,
             Vector2 pDir, Color pTint, float pSize)
         {
@@ -143,7 +122,6 @@ namespace Code.Combat.Fx
             FadeOut(p, pTint, 0.9f, 0f);
         }
 
-        /// <summary>一枚沿连线拉伸的线段残影（锁定位姿，Core 不覆盖）。</summary>
         private static void SpawnSegment(Vector2 pMid, float pAngDeg, float pLen, float pWidth,
             Sprite pArt, Color pTint, float pLife, int pOrder)
         {
@@ -164,7 +142,6 @@ namespace Code.Combat.Fx
             p.LockTransform = true;
         }
 
-        /// <summary>透明 → 主体 → 全透明 三段淡出。</summary>
         private static void FadeOut(CombatFxParticle p, Color pTint, float pA0, float pA1)
         {
             Color clear = new Color(pTint.r, pTint.g, pTint.b, 0f);

@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_328.cs
-// 职责: 328 命运之秤：称量双方命数，重者胜、轻者受创。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>328 命运之秤：称量双方命数，重者胜、轻者受创。</summary>
     internal sealed class S328System : AbilitySystem
     {
         internal S328System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -24,7 +19,7 @@ namespace Code.Realm.AbilityCodex
             }
             else
             {
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 5f); // 自己被称轻
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 5f);
                 AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.03f);
             }
         }

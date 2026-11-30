@@ -4,24 +4,15 @@ using UnityEngine;
 
 namespace Code.Core
 {
-    /// <summary>
-    /// 静态字典清理器
-    /// 定期清理所有静态字典中的死单位条目，防止内存泄漏
-    /// v0.45.34：解决人数到300-400时卡死、到100多年就卡的问题
-    /// </summary>
     public static class StaticDictionaryCleaner
     {
         private static float _lastPruneTime = 0f;
-        private const float PruneInterval = 30f; // 每30秒启动一次清理
-        // v0.47.8：分片清理。实测一次完整清理出现过 29.24ms（单个帧尖刺），
-        // 现在把「建存活集合 + 5 个模块」拆成 6 个阶段，每次调用最多花 2ms，
-        // 整个清扫在几次 A 级调度内完成，不再有单帧 29ms 的尖刺。
+        private const float PruneInterval = 30f;
         private const float StageBudgetSec = 0.002f;
         private static int _stage = 6;
         private static bool _sweepRunning;
         private static readonly HashSet<long> _aliveIdsCache = new HashSet<long>();
 
-        /// <summary>每帧调用，分片完成清理</summary>
         public static void Update()
         {
             float now = Time.unscaledTime;
@@ -83,7 +74,6 @@ namespace Code.Core
             }
         }
 
-        /// <summary>获取所有活着的单位ID集合（分片阶段 0）</summary>
         private static void BuildAliveIds()
         {
             _aliveIdsCache.Clear();
@@ -96,111 +86,72 @@ namespace Code.Core
             }
         }
 
-        /// <summary>清理Realm模块的字典</summary>
         private static void PruneRealmDictionaries(HashSet<long> aliveIds)
         {
-            // DSDomainSystem.s_active
             PruneActorDict(Code.Realm.DSDomainSystem.s_active, aliveIds);
-            // v0.59.38 代价账本：死单位的《万物有价》欠账一并清走
             PruneActorDict(Code.Realm.AbilityCodex.AbilityCostLedger._ledger, aliveIds);
         }
 
-        /// <summary>清理Combat模块的字典</summary>
         private static void PruneCombatDictionaries(HashSet<long> aliveIds)
         {
-            // StatusResistPatch._lastAttacker 已改为 ConditionalWeakTable，随单位回收，无需清理
 
-            // CombatMoveDirector._cooldowns
             PruneActorNestedDict(Code.Combat.Moves.CombatMoveDirector._cooldowns, aliveIds);
-            // CombatMoveDirector._lastMove
             PruneActorDict(Code.Combat.Moves.CombatMoveDirector._lastMove, aliveIds);
 
-            // CombatLink._links
             PruneActorDict(Code.Combat.Moves.CombatLink._links, aliveIds);
 
-            // CombatImpactPose._impacts
             PruneActorDict(Code.Combat.Moves.CombatImpactPose._impacts, aliveIds);
-            // CombatImpactPose._lastHitAt
             PruneActorDict(Code.Combat.Moves.CombatImpactPose._lastHitAt, aliveIds);
 
-            // CombatMovePose._poses
             PruneActorDict(Code.Combat.Moves.CombatMovePose._poses, aliveIds);
 
-            // CombatBalance._impulses
             PruneActorDict(Code.Combat.CombatBalance._impulses, aliveIds);
-            // CombatBalance._applied
             PruneActorDict(Code.Combat.CombatBalance._applied, aliveIds);
-            // CombatBalance._pending
             PruneActorDict(Code.Combat.CombatBalance._pending, aliveIds);
 
-            // CombatStanceAI._nextMove
             PruneActorDict(Code.Combat.AI.CombatStanceAI._nextMove, aliveIds);
 
-            // CombatRead._readCooldown
             PruneActorDict(Code.Combat.AI.CombatRead._readCooldown, aliveIds);
-            // CombatRead._counters
             PruneActorDict(Code.Combat.AI.CombatRead._counters, aliveIds);
         }
 
-        /// <summary>清理Fx模块的字典</summary>
         private static void PruneFxDictionaries(HashSet<long> aliveIds)
         {
-            // RealmAuraFx._rings
             PruneLongDict(Code.Combat.Fx.RealmAuraFx._rings, aliveIds);
 
-            // ElementTraceFx._elemCache
             PruneActorDict(Code.Combat.Fx.ElementTraceFx._elemCache, aliveIds);
 
-            // DomainAuraFx._tracked：走 KillParticles，脱体法阵不会自然到期
             Code.Combat.Fx.DomainAuraFx.PruneDead(aliveIds);
 
-            // DomainFieldFx._tracked：走 KillParticles，释放常驻粒子与元素帧书配额
             Code.Combat.Fx.DomainFieldFx.PruneDead(aliveIds);
 
-            // CombatStatusFx._attachCd
             PruneActorNestedDict(Code.Combat.Fx.CombatStatusFx._attachCd, aliveIds);
 
-            // CombatNarrative._cd
             PruneActorDict(Code.Combat.Fx.CombatNarrative._cd, aliveIds);
 
-            // CombatFxDirector._hitCooldown
             PruneActorDict(Code.Combat.Fx.CombatFxDirector._hitCooldown, aliveIds);
-            // CombatFxDirector._dashes
             PruneActorDict(Code.Combat.Fx.CombatFxDirector._dashes, aliveIds);
 
-            // CombatAuraFx._attached
             PruneActorDict(Code.Combat.Fx.CombatAuraFx._attached, aliveIds);
-            // CombatAuraFx._auraKey
             PruneActorDict(Code.Combat.Fx.CombatAuraFx._auraKey, aliveIds);
-            // CombatAuraFx._auraParts
             PruneActorListDict(Code.Combat.Fx.CombatAuraFx._auraParts, aliveIds);
         }
 
-        /// <summary>清理Genome模块的字典</summary>
         private static void PruneGenomeDictionaries(HashSet<long> aliveIds)
         {
-            // GeneStatBonus._applied
             PruneLongNestedDict(Code.Realm.Genome.GeneStatBonus._applied, aliveIds);
 
-            // GeneElementSynergy._cache
             PruneLongDict(Code.Realm.Genome.GeneElementSynergy._cache, aliveIds);
 
-            // CultivationData._unlockedCache
             PruneLongListDict(Code.Data.CultivationData._unlockedCache, aliveIds);
         }
 
-        /// <summary>清理Core模块的字典</summary>
         private static void PruneCoreDictionaries(HashSet<long> aliveIds)
         {
-            // AnnualTickDriver._lastKnownHealth
             PruneLongDict(Code.Core.AnnualTickDriver._lastKnownHealth, aliveIds);
-            // AnnualTickDriver._lastDamagedTime
             PruneLongDict(Code.Core.AnnualTickDriver._lastDamagedTime, aliveIds);
         }
 
-        /// <summary>
-        /// 死亡即时清理：单位死亡时立即清理所有相关字典，不用等30秒周期清理
-        /// </summary>
         public static void PurgeOnActorDeath(Actor deadActor)
         {
             if (deadActor == null) return;
@@ -212,11 +163,9 @@ namespace Code.Core
 
             try
             {
-                // Realm 模块
                 if (Code.Realm.DSDomainSystem.s_active != null)
                     Code.Realm.DSDomainSystem.s_active.Remove(deadActor);
 
-                // Combat 模块
                 if (Code.Combat.StatusResistPatch._lastAttacker != null)
                     Code.Combat.StatusResistPatch._lastAttacker.Remove(deadActor);
                 if (Code.Combat.Moves.CombatMoveDirector._cooldowns != null)
@@ -244,7 +193,6 @@ namespace Code.Core
                 if (Code.Combat.AI.CombatRead._counters != null)
                     Code.Combat.AI.CombatRead._counters.Remove(deadActor);
 
-                // Fx 模块
                 if (Code.Combat.Fx.RealmAuraFx._rings != null)
                     Code.Combat.Fx.RealmAuraFx._rings.Remove(id);
                 if (Code.Combat.Fx.ElementTraceFx._elemCache != null)
@@ -268,7 +216,6 @@ namespace Code.Core
                 if (Code.Combat.Fx.CombatAuraFx._auraParts != null)
                     Code.Combat.Fx.CombatAuraFx._auraParts.Remove(deadActor);
 
-                // Genome 模块
                 if (Code.Realm.Genome.GeneStatBonus._applied != null)
                     Code.Realm.Genome.GeneStatBonus._applied.Remove(id);
                 if (Code.Realm.Genome.GeneElementSynergy._cache != null)
@@ -276,17 +223,13 @@ namespace Code.Core
                 if (Code.Data.CultivationData._unlockedCache != null)
                     Code.Data.CultivationData._unlockedCache.Remove(id);
 
-                // Core 模块
                 if (Code.Core.AnnualTickDriver._lastKnownHealth != null)
                     Code.Core.AnnualTickDriver._lastKnownHealth.Remove(id);
                 if (Code.Core.AnnualTickDriver._lastDamagedTime != null)
                     Code.Core.AnnualTickDriver._lastDamagedTime.Remove(id);
 
-                // v0.47.0：高阶位登记表（飞行/悬浮热路径 O(1) 早退依赖）
                 try { Code.Realm.HighTierFlight.Unregister(deadActor); } catch { }
-                // v0.47.0：基因连锁缓存脏标记
                 try { Code.GeneLinkageSystem.ForgetActor(deadActor); } catch { }
-                // v0.47.3：基因有效集/表达缓存
                 try { Code.Realm.Genome.GenomeEffects.InvalidateCache(deadActor); } catch { }
             }
             catch (Exception e)
@@ -295,7 +238,6 @@ namespace Code.Core
             }
         }
 
-        // 辅助方法：清理Dictionary<Actor, T>
         internal static void PruneActorDict<T>(Dictionary<Actor, T> dict, HashSet<long> aliveIds)
         {
             if (dict == null || dict.Count == 0) return;
@@ -313,7 +255,6 @@ namespace Code.Core
             catch (Exception) { }
         }
 
-        // 辅助方法：清理Dictionary<long, T>
         internal static void PruneLongDict<T>(Dictionary<long, T> dict, HashSet<long> aliveIds)
         {
             if (dict == null || dict.Count == 0) return;
@@ -331,7 +272,6 @@ namespace Code.Core
             catch (Exception) { }
         }
 
-        // 辅助方法：清理Dictionary<Actor, Dictionary<string, float>>
         private static void PruneActorNestedDict(Dictionary<Actor, Dictionary<string, float>> dict, HashSet<long> aliveIds)
         {
             if (dict == null || dict.Count == 0) return;
@@ -349,7 +289,6 @@ namespace Code.Core
             catch (Exception) { }
         }
 
-        // 辅助方法：清理Dictionary<long, Dictionary<string, float>>
         private static void PruneLongNestedDict(Dictionary<long, Dictionary<string, float>> dict, HashSet<long> aliveIds)
         {
             if (dict == null || dict.Count == 0) return;
@@ -367,7 +306,6 @@ namespace Code.Core
             catch (Exception) { }
         }
 
-        // 辅助方法：清理Dictionary<Actor, List<T>>
         private static void PruneActorListDict<T>(Dictionary<Actor, List<T>> dict, HashSet<long> aliveIds)
         {
             if (dict == null || dict.Count == 0) return;
@@ -385,7 +323,6 @@ namespace Code.Core
             catch (Exception) { }
         }
 
-        // 辅助方法：清理Dictionary<long, List<string>>
         private static void PruneLongListDict(Dictionary<long, List<string>> dict, HashSet<long> aliveIds)
         {
             if (dict == null || dict.Count == 0) return;

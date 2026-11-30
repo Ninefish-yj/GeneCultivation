@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_388.cs
-// 职责: 388 命名：赋予新名改变本质，名字被改，身份也随之飘摇。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>388 命名：赋予新名改变本质，名字被改，身份也随之飘摇。</summary>
     internal sealed class S388System : AbilitySystem
     {
         internal S388System(AbilityCodexEntry pEntry) : base(pEntry) { }

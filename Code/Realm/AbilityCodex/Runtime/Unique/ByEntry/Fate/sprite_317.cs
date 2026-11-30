@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_317.cs
-// 职责: 317 命运之轮：转动一次随机改写局势，起落不由人。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>317 命运之轮：转动一次随机改写局势，起落不由人。</summary>
     internal sealed class S317System : AbilitySystem
     {
         internal S317System(AbilityCodexEntry pEntry) : base(pEntry) { }

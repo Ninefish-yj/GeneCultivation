@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_004.cs
-// 职责: 004 霜降：寒霜领域持续冻结，三段自身也结霜。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>004 霜降：寒霜领域持续冻结，三段自身也结霜。</summary>
     internal sealed class FrostfallSystem : AbilitySystem
     {
         internal FrostfallSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

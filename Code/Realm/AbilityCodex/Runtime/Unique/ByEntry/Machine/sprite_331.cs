@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_331.cs
-// 职责: 331 磁暴：强磁场让铁磁失控飞旋，连施法者也被撕扯。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>331 磁暴：强磁场让铁磁失控飞旋，连施法者也被撕扯。</summary>
     internal sealed class S331System : AbilitySystem
     {
         internal S331System(AbilityCodexEntry pEntry) : base(pEntry) { }

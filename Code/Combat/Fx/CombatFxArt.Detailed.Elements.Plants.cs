@@ -1,10 +1,3 @@
-// ============================================================
-// 文件: CombatFxArt.Detailed.Elements.Plants.cs
-// 归属: CombatFxArt（程序化战斗图元工厂）
-// 职责: 元素图元的“生命/神圣/深渊”组：世界树/圣光轮/深渊裂隙/空间扭曲/魂灯。
-// 说明: 由 CombatFxArt.Detailed.Elements.cs 拆出（v0.59.34，原文件 833 行超 800 上限）。
-//       同属 partial class，私有静态工厂方法跨文件可见。
-// ============================================================
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -13,7 +6,6 @@ namespace Code.Combat.Fx
 {
     internal static partial class CombatFxArt
     {
-        /// <summary>世界树：主干 + 两级递归分枝 + 根系 + 树冠光斑 + 枝端灵光。</summary>
         private static Sprite MakeDetailedWorldTree(int w, int h)
         {
             var segs = new List<float[]>();
@@ -22,7 +14,6 @@ namespace Code.Combat.Fx
             float baseY = h * 0.12f;
             segs.Add(new float[] { baseX, baseY, baseX, h * 0.46f, 9.5f });
             GrowTreeBranch(segs, tips, baseX, h * 0.46f, 0f, h * 0.20f, 3, 5.8f);
-            // 根系（五股外张）
             for (int i = 0; i < 5; i++)
             {
                 float ex = baseX + (i - 2) * 0.11f * w;
@@ -38,12 +29,10 @@ namespace Code.Combat.Fx
                     float wide = s[4];
                     float body = Mathf.Clamp01(1f - d / wide);
                     if (body <= 0f) continue;
-                    // 树皮纵向纹理（沿枝干走向）
                     float grain = 0.82f + 0.18f * Mathf.Sin((x - s[0]) * 0.75f + (y - s[1]) * 0.12f);
                     a = Mathf.Max(a, body * 0.82f * grain);
                     a = Mathf.Max(a, DBand(d, wide * 0.86f, wide * 0.16f) * 0.95f);
                 }
-                // 树冠：五团噪声叶簇 + 椭圆冠幅 + 枝端光斑与灵光
                 float fx = (x - w * 0.5f) / (w * 0.33f);
                 float fy = (y - h * 0.78f) / (h * 0.20f);
                 float fd = Mathf.Sqrt(fx * fx + fy * fy);
@@ -71,7 +60,6 @@ namespace Code.Combat.Fx
             });
         }
 
-        /// <summary>圣光轮：外环 + 24 道外芒 + 8 辐条 + 内环 + 符文刻线 + 八芒核心。</summary>
         private static Sprite MakeDetailedHolyWheel(int w, int h)
         {
             return MakeDetailed(w, h, (x, y) =>
@@ -79,17 +67,14 @@ namespace Code.Combat.Fx
                 DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
                 if (r > 1f) return 0f;
                 float a = 0f;
-                // 三层环
                 a = Mathf.Max(a, DBand(r, 0.90f, 0.012f));
                 a = Mathf.Max(a, DBand(r, 0.72f, 0.024f) * 0.90f);
                 a = Mathf.Max(a, DBand(r, 0.30f, 0.016f));
-                // 24 道外芒（从外环射出）
                 float step24 = Mathf.PI * 2f / 24f;
                 float k24 = Mathf.Repeat(ang + Mathf.PI, step24);
                 float lane24 = Mathf.Min(k24, step24 - k24);
                 if (r > 0.90f && r < 1.0f && lane24 < 0.020f)
                     a = Mathf.Max(a, (1f - (r - 0.90f) / 0.10f) * 0.90f);
-                // 8 根辐条（由内环到外环，向心收窄）
                 float step8 = Mathf.PI * 2f / 8f;
                 float k8 = Mathf.Repeat(ang + Mathf.PI, step8);
                 float lane8 = Mathf.Min(k8, step8 - k8) * r;
@@ -98,7 +83,6 @@ namespace Code.Combat.Fx
                     float w8 = 0.026f - 0.012f * (r - 0.30f) / 0.42f;
                     a = Mathf.Max(a, Mathf.Clamp01(1f - lane8 / w8) * 0.88f);
                 }
-                // 辐条之间的光点
                 for (int i = 0; i < 8; i++)
                 {
                     float eAng = (i + 0.5f) * step8 + Mathf.PI;
@@ -107,13 +91,11 @@ namespace Code.Combat.Fx
                     float dd = Mathf.Sqrt((dx - ex) * (dx - ex) + (dy - ey) * (dy - ey));
                     a = Mathf.Max(a, Mathf.Clamp01(1f - dd / 0.026f) * 0.85f);
                 }
-                // 符文刻线（16 条短刻线）
                 float step16 = Mathf.PI * 2f / 16f;
                 float k16 = Mathf.Repeat(ang + Mathf.PI, step16);
                 float lane16 = Mathf.Min(k16, step16 - k16) * r;
                 if (r > 0.755f && r < 0.845f && lane16 < 0.008f)
                     a = Mathf.Max(a, 0.55f);
-                // 核心八芒
                 if (r < 0.20f)
                 {
                     for (int i = 0; i < 8; i++)
@@ -128,7 +110,6 @@ namespace Code.Combat.Fx
             });
         }
 
-        /// <summary>深渊裂隙：噪声撕开的竖向裂口 + 亮裂缘 + 外侧触须 + 悬浮碎片。</summary>
         private static Sprite MakeDetailedAbyssRift(int w, int h)
         {
             var tendrils = new List<float[]>();
@@ -157,14 +138,12 @@ namespace Code.Combat.Fx
                 float a = 0f;
                 if (u > l && u < rr)
                 {
-                    // 内部暗腔（低 alpha）+ 竖向脉络
                     a = 0.16f + 0.10f * Mathf.Sin(v * Mathf.PI);
                     if (Mathf.Abs(Mathf.Sin(v * 23f + u * 7f)) > 0.94f) a = 0.30f;
                 }
                 float dEdge = Mathf.Min(Mathf.Abs(u - l), Mathf.Abs(rr - u)) * w;
                 a = Mathf.Max(a, Mathf.Clamp01(1f - dEdge / 1.4f) * 0.95f);
                 a = Mathf.Max(a, Mathf.Clamp01(1f - dEdge / 4.5f) * 0.32f);
-                // 外侧触须
                 for (int i = 0; i < tendrils.Count; i++)
                 {
                     float[] t = tendrils[i];
@@ -172,7 +151,6 @@ namespace Code.Combat.Fx
                     float d2 = SegDist(x, y, t[2], t[3], t[4], t[5]);
                     a = Mathf.Max(a, Mathf.Clamp01(1f - Mathf.Min(d1, d2) / 1.3f) * 0.65f);
                 }
-                // 悬浮碎片
                 for (int i = 0; i < shardU.Length; i++)
                 {
                     float pxp = shardU[i] * w, pyp = shardV[i] * h;
@@ -184,7 +162,6 @@ namespace Code.Combat.Fx
             });
         }
 
-        /// <summary>空间扭曲：中心奇点 + 五圈被扭曲/断裂的同心环 + 向内旋的流线。</summary>
         private static Sprite MakeDetailedVoidDistortion(int w, int h)
         {
             return MakeDetailed(w, h, (x, y) =>
@@ -203,7 +180,6 @@ namespace Code.Combat.Fx
                     a = Mathf.Max(a, DBand(r, rr, 0.013f + 0.003f * i) * gate * (0.90f - i * 0.12f));
                     a = Mathf.Max(a, DBand(r, rr, 0.032f) * gate * 0.20f);
                 }
-                // 向内旋的流线（角度随半径扭转）
                 for (int i = 0; i < 10; i++)
                 {
                     float a0 = i * Mathf.PI * 0.2f + r * 2.6f;
@@ -215,7 +191,6 @@ namespace Code.Combat.Fx
             });
         }
 
-        /// <summary>魂灯：提环/灯盖/灯笼骨架/内焰/流苏 + 外围魂火飘带与光晕。</summary>
         private static Sprite MakeDetailedSoulLantern(int w, int h)
         {
             var wisps = new List<float[]>();
@@ -231,10 +206,8 @@ namespace Code.Combat.Fx
                 float u = (x + 0.5f) / w, v = (y + 0.5f) / h;
                 DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
                 float a = 0f;
-                // 光晕（两层淡环）
                 a = Mathf.Max(a, DBand(r, 0.36f, 0.020f) * 0.22f);
                 a = Mathf.Max(a, DBand(r, 0.42f, 0.012f) * 0.16f);
-                // 灯笼主体（腰鼓形，内部透光）
                 if (v > 0.50f && v < 0.80f)
                 {
                     float t = (v - 0.50f) / 0.30f;
@@ -243,27 +216,23 @@ namespace Code.Combat.Fx
                     if (off < hw)
                     {
                         a = Mathf.Max(a, 0.30f);
-                        a = Mathf.Max(a, DBand(off, hw - 0.008f, 0.012f) * 0.95f);   // 骨架边
+                        a = Mathf.Max(a, DBand(off, hw - 0.008f, 0.012f) * 0.95f);
                     }
-                    // 三根竖骨
                     for (int i = -1; i <= 1; i++)
                     {
                         float rx = 0.5f + i * 0.072f;
                         if (off < hw && Mathf.Abs(u - rx) < 0.007f)
                             a = Mathf.Max(a, 0.80f);
                     }
-                    // 横向灯箍
                     if (Mathf.Abs(v - 0.565f) < 0.006f || Mathf.Abs(v - 0.735f) < 0.006f)
                         if (off < hw + 0.006f) a = Mathf.Max(a, 0.85f);
                 }
-                // 内焰（水滴形 + 焰尾）
                 float fx = (u - 0.5f) / 0.052f;
                 float fy = (v - 0.650f) / 0.080f;
                 float fd = Mathf.Sqrt(fx * fx + fy * fy);
                 if (fd < 1f) a = Mathf.Max(a, 0.75f + 0.25f * (1f - fd));
                 if (Mathf.Abs(u - 0.5f) < 0.012f && v > 0.66f && v < 0.76f)
                     a = Mathf.Max(a, 0.90f);
-                // 上盖（梯形） + 提环
                 if (v > 0.80f && v < 0.855f)
                 {
                     float t = (v - 0.80f) / 0.055f;
@@ -273,7 +242,6 @@ namespace Code.Combat.Fx
                 }
                 float loopR = Mathf.Sqrt((u - 0.5f) * (u - 0.5f) + (v - 0.885f) * (v - 0.885f));
                 a = Mathf.Max(a, DBand(loopR, 0.030f, 0.008f) * 0.95f);
-                // 下盖 + 流苏
                 if (v > 0.455f && v < 0.505f)
                 {
                     float t = (v - 0.455f) / 0.05f;
@@ -286,7 +254,6 @@ namespace Code.Combat.Fx
                     float d2 = SegDist(x, y, tx * w, 0.455f * h, tx * w, 0.300f * h);
                     a = Mathf.Max(a, Mathf.Clamp01(1f - d2 / 1.2f) * 0.75f);
                 }
-                // 魂火飘带
                 for (int i = 0; i < wisps.Count; i++)
                 {
                     float[] t = wisps[i];
@@ -298,11 +265,7 @@ namespace Code.Combat.Fx
             });
         }
 
-        // ---------------------------------------------------------------
-        // 精细图元公共几何（v0.48.5）
-        // ---------------------------------------------------------------
 
-        /// <summary>归一化极坐标：dx/dy ∈ [-1,1]，r 为归一化半径，ang ∈ [-π,π]。</summary>
         private static void DPolar(int x, int y, int w, int h, out float dx, out float dy, out float r, out float ang)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
@@ -312,14 +275,12 @@ namespace Code.Combat.Fx
             ang = Mathf.Atan2(dy, dx);
         }
 
-        /// <summary>软带：|v-c| ≤ half 内线性衰减到 0。</summary>
         private static float DBand(float v, float c, float half)
         {
             if (half <= 1e-5f) return 0f;
             return Mathf.Clamp01(1f - Mathf.Abs(v - c) / half);
         }
 
-        /// <summary>莲花瓣：n 瓣（rot 旋转），r0→r1 伸展，halfAng 为根部半角，peak 为峰值 alpha。</summary>
         private static float DLotusPetal(float r, float ang, int n, float rot, float r0, float r1, float halfAng, float peak)
         {
             if (r < r0 || r > r1) return 0f;
@@ -334,7 +295,6 @@ namespace Code.Combat.Fx
             return across * facet * peak;
         }
 
-        /// <summary>递归生长世界树枝条（像素坐标，角度 0 = 正上方）。</summary>
         private static void GrowTreeBranch(List<float[]> segs, List<Vector2> tips,
             float x0, float y0, float ang, float len, int depth, float wide)
         {

@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_126.cs
-// 职责: 126 天地耳目：感知借草木延伸成场，万物皆为耳目。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>126 天地耳目：感知借草木延伸成场，万物皆为耳目。</summary>
     internal sealed class S126System : AbilitySystem
     {
         internal S126System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -18,7 +13,7 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.SpawnField(pCtx, radius, 3f + pCtx.Stage, 1f);
             AbilityKit.SelfStatus(pCtx.Caster, "dodge", 2f + pCtx.Stage * 0.5f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 6f); // 天地嘈杂，心神难宁
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 6f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)

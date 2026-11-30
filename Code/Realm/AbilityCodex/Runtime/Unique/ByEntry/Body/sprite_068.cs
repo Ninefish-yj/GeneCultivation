@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_068.cs
-// 职责: 068 轻身：失重踏风，自身闪避并拖慢周围；三段难落回地面。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>068 轻身：失重踏风，自身闪避并拖慢周围；三段难落回地面。</summary>
     internal sealed class LightBodySystem : AbilitySystem
     {
         internal LightBodySystem(AbilityCodexEntry pEntry) : base(pEntry) { }

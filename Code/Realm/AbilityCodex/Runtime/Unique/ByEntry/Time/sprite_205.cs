@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_205.cs
-// 职责: 205 停秒：冻结一瞬脱身，领域内时间停滞；三段自身也失时。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>205 停秒：冻结一瞬脱身，领域内时间停滞；三段自身也失时。</summary>
     internal sealed class TimeStopSystem : AbilitySystem
     {
         internal TimeStopSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_001.cs
-// 职责: 001 余烬复燃：起手爆燃，余烬成场；三段自身也成火种。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>001 余烬复燃：起手爆燃，余烬成场；三段自身也成火种。</summary>
     internal sealed class EmberKindleSystem : AbilitySystem
     {
         internal EmberKindleSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

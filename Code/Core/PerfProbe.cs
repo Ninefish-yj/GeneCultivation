@@ -1,15 +1,3 @@
-// ============================================================
-// 轻量性能探针（PerfProbe）
-//
-// 核心功能：
-//   · 帧耗时分布：avg/p50/p95/p99/worst + 卡顿次数统计
-//   · 模块耗时统计：年度结算、特效更新、死亡清理
-//   · GC 内存占用
-//   · 静态字典体积快照
-//
-// 输出：Application.persistentDataPath 下的 perf_log.txt，每 10 秒追加一段汇总
-// 默认关，调试用（GeneCultivationConfig.EnablePerfProbe 控制）
-// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -21,11 +9,6 @@ using UnityEngine;
 
 namespace Code.Core
 {
-    /// <summary>
-    /// 性能探针（默认关闭，由 GeneCultivationConfig.EnablePerfProbe 控制）。
-    /// 目的：把「掉帧/卡顿」和「越玩越卡」从体感变成数据。
-    /// 关闭开关后本类不做任何事（所有入口第一行都是 Enabled 判断）。
-    /// </summary>
     public static class PerfProbe
     {
         private const float REPORT_INTERVAL = 10f;
@@ -35,7 +18,6 @@ namespace Code.Core
         private const float HITCH_50 = 50f;
         private const float HITCH_100 = 100f;
 
-        // ====== 帧采样 ======
         private static readonly float[] _frameSamples = new float[MAX_SAMPLES];
         private static int _sampleCount;
         private static int _sampleCursor;
@@ -45,7 +27,6 @@ namespace Code.Core
         private static int _hitch33, _hitch50, _hitch100;
         private static float _worstFrameMs;
 
-        // ====== 模块耗时（Stopwatch 滴答） ======
         private static long _annualTickTicksTotal;
         private static int _annualTickCalls;
         private static double _annualTickWorstMs;
@@ -58,7 +39,6 @@ namespace Code.Core
         private static int _deathCleanupCalls;
         private static double _deathCleanupWorstMs;
 
-        // ====== GC 指标 ======
         private static int _prevGc0, _prevGc1, _prevGc2;
         private static long _prevGcMem = -1L;
         private static bool _gcInitialized;
@@ -66,14 +46,9 @@ namespace Code.Core
         private static string _logPath;
         private static bool _pathLogged;
 
-        /// <summary>是否启用性能探针（默认关，调试用）</summary>
         public static bool Enabled => GeneCultivationConfig.EnablePerfProbe;
 
-        // ============================================================
-        //  对外接口
-        // ============================================================
 
-        /// <summary>记录年度结算耗时（毫秒）</summary>
         public static void RecordAnnualTick(float ms)
         {
             if (!Enabled) return;
@@ -83,7 +58,6 @@ namespace Code.Core
             if (ms > _annualTickWorstMs) _annualTickWorstMs = ms;
         }
 
-        /// <summary>记录特效更新耗时（毫秒）</summary>
         public static void RecordFxUpdate(float ms)
         {
             if (!Enabled) return;
@@ -93,7 +67,6 @@ namespace Code.Core
             if (ms > _fxUpdateWorstMs) _fxUpdateWorstMs = ms;
         }
 
-        /// <summary>记录死亡即时清理耗时（毫秒）</summary>
         public static void RecordDeathCleanup(float ms)
         {
             if (!Enabled) return;
@@ -103,7 +76,6 @@ namespace Code.Core
             if (ms > _deathCleanupWorstMs) _deathCleanupWorstMs = ms;
         }
 
-        /// <summary>每帧调用一次（在AnnualTickDriver.Update里挂）</summary>
         public static void Tick()
         {
             if (!Enabled) return;
@@ -136,9 +108,6 @@ namespace Code.Core
             }
         }
 
-        // ============================================================
-        //  内部方法
-        // ============================================================
 
         private static long MsToTicks(float ms)
         {
@@ -207,7 +176,6 @@ namespace Code.Core
             }
         }
 
-        /// <summary>v0.47.0：PerfMeter 归因段——每个子系统"最糟 1 秒窗口"的累计耗时与单次最差</summary>
         private static string BuildMeterLines()
         {
             StringBuilder sb = new StringBuilder(768);
@@ -236,14 +204,12 @@ namespace Code.Core
                 sb.Append("  突破队列=").Append(Safe(() => AnnualTickManager.PendingBreakthroughCount));
                 sb.Append('\n');
 
-                // v0.47.15：Top3 汇总——一行直接给出本窗口最贵的三个子系统，不用再自己扫全表
                 sb.Append("  最贵 · ").Append(BuildTopSections()).Append('\n');
             }
             catch { }
             return sb.ToString();
         }
 
-        /// <summary>v0.47.15：本窗口最贵的三个子系统（一行摘要）</summary>
         private static string BuildTopSections()
         {
             try
@@ -308,7 +274,6 @@ namespace Code.Core
                 if (World.world == null || World.world.units == null) return "  表体积  n/a\n";
                 int unitCount = World.world.units.getSimpleList() != null ? World.world.units.getSimpleList().Count : -1;
                 sb.Append("  表体积  单位数=").Append(unitCount);
-                // v0.47.9：模组侧主要容器的条目数——用于判断 400MB 托管堆是不是本模组缓存造成的
                 sb.Append("  死亡回调=").Append(Safe(() => Code.Events.EventHooks.HookedActorCount));
                 sb.Append("  结算队列=").Append(Safe(() => Code.Core.AnnualTickManager.PendingUnitCount));
                 sb.Append("  年龄队列=").Append(Safe(() => Code.Core.AnnualTickManager.AgeQueueCount));
@@ -372,7 +337,6 @@ namespace Code.Core
                 sb.Append(BuildGcLine());
                 sb.Append(BuildMeterLines());
 
-                // 模块耗时
                 if (_annualTickCalls > 0)
                 {
                     sb.Append("  年度结算  calls=").Append(_annualTickCalls);
@@ -400,7 +364,6 @@ namespace Code.Core
                 sb.Append(TableStatsSnapshot());
 
                 AppendToFile(sb.ToString());
-                // v0.47.0：读完峰值后清零，下个 10 秒窗口重新统计
                 PerfMeter.ResetPeaks();
             }
             catch (Exception e)
@@ -409,10 +372,6 @@ namespace Code.Core
             }
         }
 
-        /// <summary>
-        /// 给其它子系统往同一个诊断日志里追加一行。
-        /// 受 EnablePerfProbe 开关约束，且整段包了 try/catch——诊断写日志永远不能影响游戏。
-        /// </summary>
         public static void WriteLine(string text)
         {
             if (!Enabled) return;
@@ -426,9 +385,8 @@ namespace Code.Core
             }
         }
 
-        // v0.47.29：日志轮转，防止长期开启把 perf_log.txt 写爆（原来只追加、永不清理）
-        private const long MAX_LOG_BYTES = 2L * 1024 * 1024;   // 单文件 2MB
-        private const int ROTATE_KEEP = 2;                      // 保留 .1/.2 两个历史
+        private const long MAX_LOG_BYTES = 2L * 1024 * 1024;
+        private const int ROTATE_KEEP = 2;
         private static long _logBytes = -1;
 
         private static void AppendToFile(string text)
@@ -463,7 +421,6 @@ namespace Code.Core
             }
         }
 
-        /// <summary>轮转：perf_log.txt → .1 → .2，最旧的删除</summary>
         private static void RotateLog()
         {
             try

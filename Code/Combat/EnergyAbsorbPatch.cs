@@ -1,17 +1,3 @@
-// ============================================================
-// 能量抵伤（v0.18.3 新增）——三系统桥接"战斗实感"C
-//
-//  实现：受伤扣血前，有境界者先消耗
-//  修炼资源抵伤（护盾结算之后、真正掉血之前）。
-//  本模组修炼资源为「超能能量」（CultivationData.GetEnergy/SetEnergy）。
-//
-//  规则：
-//    防御者无境界（tier<=0）→ 完全放行原版
-//    抵伤比例随境界提升：ratio = min(0.8, 0.10 + tier*0.05)
-//    能量效率随境界提升：每抵1点伤害耗能 = max(0.5, 1.5 - tier*0.08)
-//      低境界 1 点能量换 0.7 伤害，高境界 1 点能量换 2 点伤害
-//    能量不足时按剩余能量部分抵伤，绝不透支
-// ============================================================
 
 using System.Reflection;
 using HarmonyLib;
@@ -21,19 +7,16 @@ using UnityEngine;
 
 namespace Code.Combat
 {
-    /// <summary>能量抵伤：changeHealth 前缀，扣血前消耗超能能量吸收部分伤害</summary>
     [HarmonyPatch]
     public static class EnergyAbsorbPatch
     {
-        public const float BASE_ABSORB_RATIO = 0.10f;   // 每阶+5%，1阶起
+        public const float BASE_ABSORB_RATIO = 0.10f;
         public const float ABSORB_RATIO_PER_TIER = 0.05f;
-        public const float MAX_ABSORB_RATIO = 0.80f;    // 上限 80%
-        public const float BASE_ENERGY_COST = 1.5f;     // 每点抵伤基准耗能
-        public const float ENERGY_COST_STEP = 0.08f;    // 每阶降 0.08
-        public const float MIN_ENERGY_COST = 0.5f;      // 能耗下限（1点能量抵2伤害）
+        public const float MAX_ABSORB_RATIO = 0.80f;
+        public const float BASE_ENERGY_COST = 1.5f;
+        public const float ENERGY_COST_STEP = 0.08f;
+        public const float MIN_ENERGY_COST = 0.5f;
 
-        // Harmony 动态方法运行时无法直接访问 BaseSimObject.a（internal 字段，publicized 引用只编译期可见），
-        // 直接读会抛 FieldAccessException；改用反射读取并缓存 FieldInfo，避免热路径重复反射。
         private static readonly FieldInfo _instanceActorField =
             AccessTools.Field(typeof(BaseSimObject), "a");
 
@@ -55,7 +38,6 @@ namespace Code.Combat
         {
             try
             {
-                // 只拦扣血方向；护盾/无敌等先于本补丁已结算
                 if (pValue >= 0) return;
                 if (__instance == null || !__instance.isActor()) return;
                 Actor actor = (Actor)_instanceActorField.GetValue(__instance);
@@ -63,7 +45,7 @@ namespace Code.Combat
                 if (!Code.Core.DSConfigManager.EnableEnergyAbsorb) return;
 
                 int tier = CultivationData.GetRealmTier(actor);
-                if (tier <= 0) return; // 无境界不触发
+                if (tier <= 0) return;
 
                 float energy = CultivationData.GetEnergy(actor);
                 if (energy <= 0f) return;
@@ -71,11 +53,9 @@ namespace Code.Combat
                 float damage = -pValue;
                 if (damage <= 0f) return;
 
-                // 抵伤比例与能量效率随境界提升
                 float ratio = Mathf.Min(MAX_ABSORB_RATIO, BASE_ABSORB_RATIO + tier * ABSORB_RATIO_PER_TIER);
                 float energyPerPoint = Mathf.Max(MIN_ENERGY_COST, BASE_ENERGY_COST - tier * ENERGY_COST_STEP);
 
-                // 想抵的部分 vs 能量能换的部分，取小
                 float wantAbsorb = damage * ratio;
                 float canAbsorb = energy / energyPerPoint;
                 float absorb = Mathf.Min(wantAbsorb, canAbsorb);
@@ -83,9 +63,8 @@ namespace Code.Combat
 
                 float cost = absorb * energyPerPoint;
                 CultivationData.SetEnergy(actor, energy - cost);
-                pValue += (int)absorb; // 少扣（pValue 为负，加上正值=减伤）
+                pValue += (int)absorb;
 
-                // 抵伤专项表现：向内收拢旋涡环（纯表现，不参与能量/减伤结算；高倍速跳过演出）。
                 if (!Code.Core.AnnualTickManager.IsHighSpeed)
                 {
                     float sizeA = 1f + Mathf.Min(0.8f, tier * 0.05f);

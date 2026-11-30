@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_135.cs
-// 职责: 135 定身：意志按住目标，自身也被反困，三段反困更久。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>135 定身：意志按住目标，自身也被反困，三段反困更久。</summary>
     internal sealed class ImmobilizeSystem : AbilitySystem
     {
         internal ImmobilizeSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

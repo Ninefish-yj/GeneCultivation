@@ -1,7 +1,3 @@
-// ============================================================
-// 文件: AbilityRuntimeState.cs
-// 职责: 每（单位 × 子系统）一份运行时状态，隔离各单位的独立机制数据。
-// ============================================================
 
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
@@ -31,8 +27,6 @@ namespace Code.Realm.AbilityCodex
             return _marks.Remove(pVictimId);
         }
 
-        // 参考蛊真人模组的缓存生命周期：按单位对象弱引用，单位被回收时状态自动释放；
-        // 避免旧世界单位的 id 在新世界复用后继承错误的施法计数/印记。
         private static ConditionalWeakTable<Actor, Dictionary<string, AbilityRuntimeState>> ByActor =
             new ConditionalWeakTable<Actor, Dictionary<string, AbilityRuntimeState>>();
 

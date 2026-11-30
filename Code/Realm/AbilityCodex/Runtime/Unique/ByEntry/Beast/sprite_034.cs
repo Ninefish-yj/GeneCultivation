@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_034.cs
-// 职责: 034 虎啸：一吼立威，再吼破胆；三段吼伤自身咽喉。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>034 虎啸：一吼立威，再吼破胆；三段吼伤自身咽喉。</summary>
     internal sealed class TigerRoarSystem : AbilitySystem
     {
         internal TigerRoarSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

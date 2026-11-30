@@ -1,8 +1,3 @@
-// ============================================================
-// 文件: DimensionRealmWindow.Canvas.cs
-// 职责: 维度窗中央星盘与空间内单位绘制、相机平移缩放、点击选中
-// 说明: 星盘装饰只在 Repaint 阶段绘制；命中检测独立于绘制
-// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -81,7 +76,6 @@ namespace Code.UI
             }
         }
 
-        /// <summary>金色星盘：三层环 + 十二条辐线 + 缓慢旋转的星点 + 中心星芒</summary>
         private void DrawAstrolabe(Rect pCanvas)
         {
             if (_glowTex == null) return;
@@ -114,7 +108,6 @@ namespace Code.UI
                 _sparkTex, new Color(1f, 0.90f, 0.60f, 0.95f));
         }
 
-        /// <summary>空间内单位 = 星点（光晕 + 核心 + 星芒），主人额外套金环</summary>
         private void DrawStarUnit(Vector2 center, float size, Color color, bool isOwner)
         {
             if (Event.current.type != EventType.Repaint) return;
@@ -130,7 +123,6 @@ namespace Code.UI
                 _sparkTex, new Color(1f, 1f, 1f, 0.92f));
         }
 
-        /// <summary>单位在画布上的矩形（相机映射）：等比缩放 + 平移</summary>
         private Rect CanvasUnitRect(DimensionInhabitant inhabitant, Rect pCanvas, float realmSize)
         {
             float scale = Mathf.Min(pCanvas.width, pCanvas.height) * _camZoom / realmSize;
@@ -142,14 +134,13 @@ namespace Code.UI
             return new Rect(px - unitSize * 0.5f, py - unitSize * 0.5f, unitSize, unitSize);
         }
 
-        /// <summary>命中检测：返回命中的单位 id（-1 = 未命中）</summary>
         private long HitTestCanvasUnit(Vector2 p)
         {
             float realmSize = Mathf.Max(1f, DimensionRealmManager.GetRealmSize());
             foreach (var inhabitant in DimensionRealmManager.GetAllInhabitants())
             {
                 Rect r = CanvasUnitRect(inhabitant, _lastCanvasRect, realmSize);
-                Rect rBig = new Rect(r.x - 12f, r.y - 12f, r.width + 24f, r.height + 24f);   // 手机点选吸附
+                Rect rBig = new Rect(r.x - 12f, r.y - 12f, r.width + 24f, r.height + 24f);
                 if (rBig.Contains(p)) return inhabitant.ActorId;
             }
             return -1;
@@ -162,7 +153,6 @@ namespace Code.UI
             _selectedActor = SystemManagerExtensions.FindActorById(actorId);
         }
 
-        /// <summary>根据境界获取颜色</summary>
         private Color GetTierColor(int tier)
         {
             if (tier >= 13) return new Color(1f, 0.5f, 1f);
@@ -175,13 +165,11 @@ namespace Code.UI
         #endregion
 
         #region 相机输入
-        /// <summary>PC 鼠标：空白处拖拽平移；左键点单位 → 选中（不与拖拽冲突）</summary>
         private void HandleCanvasMouse(Event e, Rect area)
         {
             if (e == null) return;
             bool inside = area.Contains(e.mousePosition);
 
-            // 落在信息卡/功能键上时不接管，交给 IMGUI 控件
             if (e.type == EventType.MouseDown && inside && IsPointerOverChrome(e.mousePosition)) return;
 
             if (e.type == EventType.MouseDown && inside
@@ -216,7 +204,6 @@ namespace Code.UI
             }
         }
 
-        /// <summary>轮询输入（Repaint 一帧一次）：PC 滚轮缩放 + 手机双指捏合 + 单指拖拽平移</summary>
         private void HandleCanvasPolledInput(Rect area)
         {
             float wheel = Input.mouseScrollDelta.y;
@@ -267,7 +254,6 @@ namespace Code.UI
             else _prevPinchDist = 0f;
         }
 
-        /// <summary>以锚点（GUI 屏幕坐标）为中心的缩放</summary>
         private void ApplyCanvasZoomAt(Vector2 anchor, float factor)
         {
             float before = _camZoom;

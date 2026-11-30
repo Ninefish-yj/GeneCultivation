@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_260.cs
-// 职责: 260 世界树：通天巨树撑开最大庇护域，域中众生持续回血；三段被树根缠住。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>260 世界树：通天巨树撑开最大庇护域，域中众生持续回血；三段被树根缠住。</summary>
     internal sealed class S260System : AbilitySystem
     {
         internal S260System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -22,9 +17,9 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.SelfStatus(pCtx.Caster, "shield", 6f + pCtx.Stage);
             if (pCtx.Stage >= 2)
                 AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center, radius,
-                    AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.08f); // 二段：树冠再扩一圈
+                    AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.08f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "slowness", 8f); // 被树根缠住，难以移动
+                AbilityKit.SelfStatus(pCtx.Caster, "slowness", 8f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
@@ -33,7 +28,7 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center, radius,
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.09f);
             if (pCtx.Stage >= 2)
-                AbilityKit.SelfStatus(pCtx.Caster, "shield", 1.2f); // 树荫层层覆盖
+                AbilityKit.SelfStatus(pCtx.Caster, "shield", 1.2f);
         }
     }
 }

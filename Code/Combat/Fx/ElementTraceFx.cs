@@ -1,11 +1,3 @@
-// ============================================================
-// 战斗表现层 · 基因原素路线（v0.28.0）
-// 与"通用战斗演出"的区别：
-//   1) 颜色不是按境界给，而是读该单位的**原素基因**（火/冰/雷/木/土/金/水/风/光/暗/空间/灵/血/机）
-//   2) 命中不画通用星爆，而是画**血脉纹路**（分叉折线，像基因链扩散）
-//   3) 命中之后不再"世界冻结"，而是在地面留**元素残留**（余韵）：一圈残留色斑 + 缓慢上浮的元素微尘
-// 设计约束：全部走 CombatFxCore 池化粒子，无新贴图、无新纹理。
-// ============================================================
 
 using System.Collections.Generic;
 using UnityEngine;
@@ -16,7 +8,6 @@ namespace Code.Combat.Fx
 {
     public static class ElementTraceFx
     {
-        // ---- 原素 → 主色/副色（基因原素的视觉语言） ----
         private struct Palette { public Color Main; public Color Accent; }
 
         private static readonly Dictionary<string, Palette> _palette = new Dictionary<string, Palette>
@@ -39,14 +30,12 @@ namespace Code.Combat.Fx
 
         private static readonly Color Fallback = new Color(0.80f, 0.85f, 1.00f);
 
-        // 冷色系白名单：主色在取色出口统一加法提饱和，避免偏浅发灰；metal/machine 保留中性灰不提。
         private static readonly HashSet<string> _boostSaturation = new HashSet<string>
         {
             "ice", "thunder", "wood", "wind", "light", "spirit"
         };
-        private const float BOOST_SAT = 0.18f;   // 饱和度加法增量（0.18 = +18%），向高饱和拉近
+        private const float BOOST_SAT = 0.18f;
 
-        /// <summary>冷色主色提饱和：仅白名单元素在 HSV 空间叠加饱和度；灰系与其余元素原样返回。副色（高光近白）不走这里。</summary>
         private static Color BoostSaturation(string pElement, Color pColor)
         {
             if (string.IsNullOrEmpty(pElement) || !_boostSaturation.Contains(pElement)) return pColor;
@@ -57,16 +46,12 @@ namespace Code.Combat.Fx
             return c;
         }
 
-        // ---- v0.39.37：按单位缓存主导原素 ----
-        // 为什么要缓存：ActorDataAccessor.GetData 是 FieldInfo.GetValue（反射），
-        // 每次 PrimaryElement 都要走一次反射 + 字典 + 标签映射；而命中/地形/场域/取色都会调它。
-        // 缓存 2 秒（超能觉醒/进化变化是低频事件，2 秒的延迟对视觉无感）。
         internal sealed class ElemCacheEntry
         {
             public string Element;
             public Color Color;
             public bool HasColor;
-            public int ProtoVersion;   // v0.48.6：原型版本变更立即失效，避免切换超能后仍放旧元素
+            public int ProtoVersion;
             public float Expire;
         }
 
@@ -77,19 +62,16 @@ namespace Code.Combat.Fx
             new Dictionary<Actor, ElemCacheEntry>();
         private static readonly List<Actor> _pruneBuf = new List<Actor>();
 
-        /// <summary>v0.39.36：**主导原素**——先看单位的超能（异能）小类，映射到 14 元素系；
-        /// 没有超能才退回基因原素。多原素的单位仍按出现最多的那一系取。v0.39.37：结果按单位缓存 2 秒。</summary>
         public static string PrimaryElement(Actor pActor)
         {
             if (pActor == null) return null;
             return GetCacheEntry(pActor).Element;
         }
 
-        /// <summary>取缓存条目（过期或未命中则重算并写回）</summary>
         private static ElemCacheEntry GetCacheEntry(Actor pActor)
         {
             float now = Time.unscaledTime;
-            int ver = AbilityCodexIdentity.Version;   // 静态计数器，比每次反查图鉴便宜
+            int ver = AbilityCodexIdentity.Version;
             ElemCacheEntry e;
             if (_elemCache.TryGetValue(pActor, out e) && now < e.Expire && e.ProtoVersion == ver) return e;
 
@@ -108,13 +90,11 @@ namespace Code.Combat.Fx
             return e;
         }
 
-        /// <summary>清理已销毁单位与过期条目；极端膨胀时整体丢弃</summary>
         private static void PruneElemCache(float now)
         {
             _pruneBuf.Clear();
             foreach (var kv in _elemCache)
             {
-                // Unity 已销毁对象的 == null 判定为 true（伪空引用）
                 if (kv.Key == null || now >= kv.Value.Expire) _pruneBuf.Add(kv.Key);
             }
             for (int i = 0; i < _pruneBuf.Count; i++) _elemCache.Remove(_pruneBuf[i]);
@@ -123,7 +103,6 @@ namespace Code.Combat.Fx
             if (_elemCache.Count > ELEM_CACHE_PRUNE_AT * 2) _elemCache.Clear();
         }
 
-        /// <summary>真正的计算路径（不做缓存）：只认单位当前绑定的图鉴能力。</summary>
         private static string ComputePrimaryElement(Actor pActor)
         {
             try
@@ -135,7 +114,6 @@ namespace Code.Combat.Fx
             catch (System.Exception) { return null; }
         }
 
-        /// <summary>图鉴图元 → 元素系 id；不属于元素表现的能力返回 null。</summary>
         private static string CodexElement(AbilityCodexEntry e)
         {
             switch (e.Art ?? "")
@@ -191,30 +169,25 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>v0.28.37：取单位首个原素 id（小写，如 "fire"/"ice"），没有则 null</summary>
         public static string ElementId(Actor pActor)
         {
             try
             {
-                    // v0.28.52：统一走主导原素（原来"第一个匹配"导致多原素单位特效错配）
                 return PrimaryElement(pActor);
             }
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             return null;
         }
 
-        /// <summary>v0.28.37：演出取色——有原素用原素主色，没有才回退（境界色）。v0.39.37：与主导原素共用缓存。</summary>
         public static Color ColorFor(Actor pActor, Color pFallback)
         {
             if (pActor == null) return pFallback;
             var e = GetCacheEntry(pActor);
             return e.HasColor ? e.Color : pFallback;
         }
-        /// <summary>单位当前的主色（读原素基因；没有则用中性色）</summary>
         public static Color Primary(Actor pActor)
         {
             if (pActor == null) return Fallback;
-            // v0.40.3：先走"主导原素"（异能小类优先），命中/拖影才和命中图元同色
             try
             {
                 Palette pal;
@@ -243,11 +216,9 @@ namespace Code.Combat.Fx
             return Fallback;
         }
 
-        /// <summary>单位当前的副色</summary>
         public static Color Accent(Actor pActor)
         {
             if (pActor == null) return Fallback;
-            // v0.40.3：与 Primary 同源（异能小类 → 调色板副色）
             try
             {
                 Palette pal;
@@ -276,10 +247,6 @@ namespace Code.Combat.Fx
             return Fallback;
         }
 
-        /// <summary>
-        /// 命中演出（元素残留）。
-        /// 只在地面留残留色斑 + 上浮微尘，不再画血脉分叉折线。
-        /// </summary>
         public static void OnHit(Actor pAttacker, Vector2 pPos, int pTier)
         {
             try
@@ -292,17 +259,14 @@ namespace Code.Combat.Fx
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
-        /// <summary>元素残留：地面色斑 + 缓慢上浮的微尘（"慢速余韵"的承接物）</summary>
         public static void Residue(Vector2 pPos, Color pMain, Color pAccent, int pTier)
         {
             try
             {
-                // 地面残留（贴地，长寿命、低透明度）
                 CombatFxCore.Spawn(CombatFxArt.Rings[0], pPos, 0.09f, 1.4f, FxLayer.Ground, 60)
                     .Color(pMain, new Color(pMain.r, pMain.g, pMain.b, 0f))
                     .Sized(0.35f + pTier * 0.03f, 0.10f);
 
-                // 上升微尘：慢，且带一点左右漂移（余韵感）
                 int motes = 2 + Mathf.Min(3, pTier / 5);
                 for (int i = 0; i < motes; i++)
                 {

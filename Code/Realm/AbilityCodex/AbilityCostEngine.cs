@@ -1,8 +1,3 @@
-// ============================================================
-// 文件: AbilityCostEngine.cs
-// 职责: 代价守恒——释放图鉴超能时，按条目定义真实扣除生命/体温/感官/环境等。
-// 说明: 代价不是文案，必须落到角色状态或血量上。
-// ============================================================
 
 using Code.Core;
 using Code.Data;
@@ -56,13 +51,10 @@ namespace Code.Realm.AbilityCodex
                 DSDebug.Verbose("[AbilityCost] " + e.Message);
             }
 
-            // v0.59.38 代价账本：即时代价落地后，把这笔账记进《万物有价》三类账户；
-            // 欠账跨档触发反噬（血肉/心灵/感官，见 AbilityCostLedger）。
             try { AbilityCostLedger.Charge(pSelf, pEntry); }
             catch (System.Exception e) { DSDebug.Verbose("[AbilityCost] ledger " + e.Message); }
         }
 
-        /// <summary>按最大生命比例扣血（供代价账本的档3致命回索复用）。</summary>
         internal static void LoseHealth(Actor pSelf, float pRatio)
         {
             if (float.IsNaN(pRatio) || float.IsInfinity(pRatio)) return;
@@ -70,7 +62,6 @@ namespace Code.Realm.AbilityCodex
             if (data == null) return;
             int maxHp = Mathf.Max(1, (int)pSelf.getMaxHealth());
             int loss = Mathf.Clamp(Mathf.RoundToInt(maxHp * pRatio), 1, Mathf.Max(1, data.health - 1));
-            // 走原版 setHealth：统一做 0~最大生命收敛，并触发原生生命变更路径。
             pSelf.setHealth(Mathf.Max(1, data.health - loss));
         }
 

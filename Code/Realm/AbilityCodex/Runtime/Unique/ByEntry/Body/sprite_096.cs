@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_096.cs
-// 职责: 096 大地震：全身力量灌入大地，广域震荡，二段余波持续，三段自身也站不稳。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>096 大地震：全身力量灌入大地，广域震荡，二段余波持续，三段自身也站不稳。</summary>
     internal sealed class S096System : AbilitySystem
     {
         internal S096System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -18,9 +13,9 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.SpawnField(pCtx, radius, 3f + pCtx.Stage, 1f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.2f + pCtx.Stage * 0.5f);
             if (pCtx.Stage >= 2)
-                AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.10f); // 首轮塌陷
+                AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.10f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "slowness", 5f); // 随地震颠簸，难以站稳
+                AbilityKit.SelfStatus(pCtx.Caster, "slowness", 5f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)

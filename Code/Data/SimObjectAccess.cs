@@ -1,10 +1,3 @@
-// ============================================================
-// 原版私有/内部字段访问辅助（v0.26.104）
-// 背景：本模组编译时引用的是 publicized 程序集，运行时的程序集里
-// `BaseSimObject.a`（internal Actor）这类字段不可见，直接点访问会在运行时
-// 抛 FieldAccessException（日志表现：Field `BaseSimObject:a' is inaccessible ...）。
-// 统一走反射缓存，避免每次异常 / 每次反射查找。
-// ============================================================
 
 using System.Reflection;
 using UnityEngine;
@@ -19,7 +12,6 @@ namespace Code.Data
         private static FieldInfo _statsField;
         private static PropertyInfo _statsIndexer;
 
-        /// <summary>v0.28.85：读写原版 stats["key"]（BaseSimObject.stats 是 internal，必须反射）。</summary>
         public static bool TryAddStat(BaseSimObject pObject, string pKey, float pDelta, out float pResult)
         {
             pResult = 0f;
@@ -49,7 +41,6 @@ namespace Code.Data
                 return false;
             }
         }
-        /// <summary>只读读取原版 stats["key"]（BaseSimObject.stats 是 internal，必须反射）。诊断埋点专用，不写回。</summary>
         public static bool TryGetStat(BaseSimObject pObject, string pKey, out float pValue)
         {
             pValue = 0f;
@@ -78,7 +69,6 @@ namespace Code.Data
             }
         }
 
-        /// <summary>取 BaseSimObject 内部持有的 Actor（BaseSimObject.a）。非 Actor 型 sim 对象返回 null。</summary>
         public static Actor GetActor(BaseSimObject pObject)
         {
             if (pObject == null) return null;

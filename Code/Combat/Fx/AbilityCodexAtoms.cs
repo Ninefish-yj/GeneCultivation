@@ -1,8 +1,3 @@
-// ============================================================
-// 文件: AbilityCodexAtoms.cs
-// 职责: 为每条超能挑选第二层"点缀原子"，按流派池 + 稳定哈希轮换。
-// 说明: 主图元保留流派识别，原子负责把同一流派的 33 条超能拉开差异。
-// ============================================================
 using Code.Realm.AbilityCodex;
 using UnityEngine;
 
@@ -43,7 +38,6 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>FNV-1a：跨会话稳定的轻量哈希，避免 GetHashCode 随机化导致特效每次登录变样。</summary>
         internal static uint StableHash(string pText)
         {
             uint h = 2166136261u;
@@ -56,7 +50,6 @@ namespace Code.Combat.Fx
             return h;
         }
 
-        /// <summary>按条目 id 稳定轮换；跳过与主图元相同的键。</summary>
         internal static Sprite ResolveAccent(AbilityCodexEntry pEntry, string pBaseKey)
         {
             if (pEntry == null) return null;

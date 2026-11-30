@@ -6,10 +6,10 @@
 
 定义位置：
 
-- Trait ID 常量：[TraitManager.cs](../Code/Traits/TraitManager.cs#L18-L48)
-- 能量门槛：[RealmJudge.cs](../Code/Realm/RealmJudge.cs#L46-L61)
+- Trait ID 常量：[TraitManager.cs](../Code/Traits/TraitManager.cs#L13-L38)
+- 能量门槛：[RealmJudge.cs](../Code/Realm/RealmJudge.cs#L45-L56)
 - 倍率系数：[GeneEnergyCalculator.cs](../Code/Core/GeneEnergyCalculator.cs)
-- 阶位名额：[RealmJudge.Era.cs](../Code/Realm/RealmJudge.Era.cs#L29-L34)
+- 阶位名额：[RealmJudge.Era.cs](../Code/Realm/RealmJudge.Era.cs#L25-L29)
 - 称号显示名：[Locales/cz.json](../Locales/cz.json)（`ds_tier_XX_*`）
 
 | 阶 | 游戏内称号 | 机制名 | Trait ID | 能量门槛 | 战力系数 | 世界名额 | 基础修炼/年 |
@@ -31,14 +31,14 @@
 补充规则：
 
 - 能量上限 = 当前阶门槛 × 10（12 阶及以上无上限）；
-- 名额满时，后来者可「挑战上位」随机击杀同阶一人腾位（[EnsureTierSlot](../Code/Realm/RealmJudge.Tiers.cs#L184)）；
-- 世界容量按软上限修剪：超过上限 +3 时杀最弱者（[TrimTierOverflow](../Code/Realm/RealmJudge.Tiers.cs#L41)）。
+- 名额满时，后来者可「挑战上位」随机击杀同阶一人腾位（[EnsureTierSlot](../Code/Realm/RealmJudge.Tiers.cs#L153)）；
+- 世界容量按软上限修剪：超过上限 +3 时杀最弱者（[TrimTierOverflow](../Code/Realm/RealmJudge.Tiers.cs#L34)）。
 
 ## 2. 觉醒流程
 
 ### 2.1 谁会觉醒
 
-`CanAwaken(actor)`（[RealmJudge.Awakening.cs](../Code/Realm/RealmJudge.Awakening.cs#L20-L34)）：
+`CanAwaken(actor)`（[RealmJudge.Awakening.cs](../Code/Realm/RealmJudge.Awakening.cs#L16-L23)）：
 
 - 智慧人形生物 → 可觉醒；
 - 动物 → 受 `EnableAnimalAwakening` 控制；
@@ -53,7 +53,7 @@
 
 ### 2.2 `AwakenMortal(actor)` 副作用链
 
-文件：[RealmJudge.Awakening.cs](../Code/Realm/RealmJudge.Awakening.cs#L37-L186)
+文件：[RealmJudge.Awakening.cs](../Code/Realm/RealmJudge.Awakening.cs#L25-L149)
 
 ```mermaid
 flowchart TD
@@ -85,7 +85,7 @@ flowchart TD
 
 ### 3.1 超能能量（`SettleAnnualQi`）
 
-文件：[EnergyTurbulenceCalculator.cs](../Code/Core/EnergyTurbulenceCalculator.cs#L58-L246)
+文件：[EnergyTurbulenceCalculator.cs](../Code/Core/EnergyTurbulenceCalculator.cs#L41-L175)
 
 ```text
 gain = 基础速度[tier]
@@ -131,7 +131,7 @@ cost = 场域维持(6阶+, 基础×10%)
 
 ### 3.3 深度觉醒（`SettleEnlightenment`）
 
-文件：[EnergyTurbulenceCalculator.cs](../Code/Core/EnergyTurbulenceCalculator.cs#L399-L441)
+文件：[EnergyTurbulenceCalculator.cs](../Code/Core/EnergyTurbulenceCalculator.cs#L273-L300)
 
 - 增长概率随经验下降：<1000 → 100%、<5000 → 80%、<10000 → 60%、<20000 → 40%、以上 35%；
 - 增量 = `50 × tier² ÷ DifficultyScale`；
@@ -139,7 +139,7 @@ cost = 场域维持(6阶+, 基础×10%)
 
 ### 3.4 失控指数（`SettleAnnualTurbulence`）
 
-文件：[EnergyTurbulenceCalculator.cs](../Code/Core/EnergyTurbulenceCalculator.cs#L280-L344)
+文件：[EnergyTurbulenceCalculator.cs](../Code/Core/EnergyTurbulenceCalculator.cs#L200-L242)
 
 - 增长来源：击杀（每次 +2）、年度大规模杀戮（+5）、战乱/灾难等地形事件；
 - 压制：5~10 阶增长减半；12 阶+停止增长；11 阶每年额外 -8；维度空间额外 -15；
@@ -166,7 +166,7 @@ cost = 场域维持(6阶+, 基础×10%)
 
 ### 4.1 六大条件（`CanBreakthrough`）
 
-文件：[RealmJudge.Breakthrough.cs](../Code/Realm/RealmJudge.Breakthrough.cs#L24-L152)
+文件：[RealmJudge.Breakthrough.cs](../Code/Realm/RealmJudge.Breakthrough.cs#L16-L124)
 
 | # | 条件 | 细节 |
 | --- | --- | --- |
@@ -183,7 +183,7 @@ cost = 场域维持(6阶+, 基础×10%)
 
 ### 4.2 失败风险
 
-文件：[RealmJudge.Breakthrough.cs](../Code/Realm/RealmJudge.Breakthrough.cs#L429-L457)
+文件：[RealmJudge.Breakthrough.cs](../Code/Realm/RealmJudge.Breakthrough.cs#L339-L358)
 
 ```text
 风险 = 基础风险[目标阶] + (失控/10)×3% + 同阶存活人数×4%（8阶+）
@@ -205,7 +205,7 @@ cost = 场域维持(6阶+, 基础×10%)
 
 ### 4.4 成功副作用链（`DoBreakthrough`）
 
-文件：[RealmJudge.Breakthrough.cs](../Code/Realm/RealmJudge.Breakthrough.cs#L153-L357)
+文件：[RealmJudge.Breakthrough.cs](../Code/Realm/RealmJudge.Breakthrough.cs#L127-L280)
 
 ```mermaid
 flowchart TD
@@ -226,7 +226,7 @@ flowchart TD
 
 ## 5. 境界特色机制
 
-文件：[RealmFeatures.cs](../Code/Realm/RealmFeatures.cs#L76-L96)
+文件：[RealmFeatures.cs](../Code/Realm/RealmFeatures.cs#L56-L75)
 
 | 阶 | 机制 |
 | --- | --- |

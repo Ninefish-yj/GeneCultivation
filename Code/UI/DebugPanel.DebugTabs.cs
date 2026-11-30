@@ -1,8 +1,3 @@
-// ============================================================
-// 文件: DebugPanel.DebugTabs.cs
-// 职责: 单位调试页、单位选中/查询工具与强制修改开关
-//       （全局快照与导出已拆至 DebugPanel.DebugTabs.Global.cs，v1.0.3）
-// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -17,14 +12,10 @@ namespace Code.UI
 {
     public partial class DebugPanel
     {
-        // ============================================================
-        //  Tab3: 单位调试
-        // ============================================================
         private void DrawActorDebug()
         {
             GUILayout.Label(UILocalization.Get("debug_actor_info"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
 
-            // 游戏内选中单位
             Actor gameSelected = GetSelectedActor();
             if (gameSelected != null)
             {
@@ -48,13 +39,12 @@ namespace Code.UI
             }
             GUILayout.EndHorizontal();
 
-            // 单位列表（滚动选择）
             if (_actorListDirty) RefreshActorList();
             if (_actorListCache.Count > 0)
             {
                 GUILayout.BeginVertical(GUI.skin.box);
                 _actorListScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_actorListScroll, GUILayout.Height(180f), GUILayout.ExpandHeight(false)),
-                    new Rect(_windowRect.x + 4f, _windowRect.y + 24f, _windowRect.width - 8f, _windowRect.height - 32f));   // v0.26.95：触控滚动
+                    new Rect(_windowRect.x + 4f, _windowRect.y + 24f, _windowRect.width - 8f, _windowRect.height - 32f));
                 for (int i = 0; i < _actorListCache.Count; i++)
                 {
                     Actor a = _actorListCache[i];
@@ -93,7 +83,6 @@ namespace Code.UI
             DrawStatusRow("DeepAwaken", CultivationData.GetEnlightenmentExp(actor).ToString("F0"), new Color(0.7f, 0.55f, 1f));
             DrawStatusRow("Genes", geneCount.ToString(), Color.white);
 
-            // ===== 信仰与信徒 =====
             DrawStatusRow("Faith", CultivationData.GetFaith(actor).ToString("F0"), Color.yellow);
             float piety = CultivationData.GetPiety(actor);
             var pietyTier = Code.Realm.VanillaIntegration.TierOfPiety(piety);
@@ -105,7 +94,6 @@ namespace Code.UI
             try { deity = Code.Realm.ReligionDeityResolver.ResolveDeityName(actor.religion, out _); } catch { }
             if (!string.IsNullOrEmpty(deity)) DrawStatusRow("Deity", deity, Color.yellow);
 
-            // 名下信徒六档分布（只统计、不推进虔诚度；非神/无宗教则无信徒）
             if (actor.religion != null)
             {
                 var believers = Code.Realm.VanillaIntegration.CountBelievers(actor, false);
@@ -115,13 +103,11 @@ namespace Code.UI
                     DrawStatusRow("信徒六档", "无信徒", Color.gray);
             }
 
-            // ===== 怒气 / 瞬移冷却 =====
             float rage = Code.Combat.RageSystem.Current(actor, Time.realtimeSinceStartup);
             DrawStatusRow("Rage", $"{rage:F0}/100", rage >= 100f ? Color.red : new Color(1f, 0.65f, 0.2f));
             float shiftCd = Code.Realm.AbilityCodex.AbilityShift.RemainingCooldown(actor);
             DrawStatusRow("ShiftCD", shiftCd > 0f ? $"{shiftCd:F2}s" : "-", Color.gray);
 
-            // ===== 代价账本（万物有价）=====
             if (Code.Realm.AbilityCodex.AbilityCostLedger.TryGetLedger(actor, out var ledger))
             {
                 bool deep = ledger.TierFlesh >= 2 || ledger.TierMind >= 2 || ledger.TierSense >= 2;
@@ -130,7 +116,6 @@ namespace Code.UI
                     deep ? Color.red : Color.white);
             }
 
-            // ===== 信仰 / 怒气 调试操作 =====
             GUILayout.Space(8f);
             GUILayout.Label("信仰 / 怒气调试", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
 
@@ -201,8 +186,6 @@ namespace Code.UI
             }
             GUILayout.EndHorizontal();
 
-            // 1~13 全阶设档（每行 5 个；含 11/12/13 登神阶）。设阶后回读实际阶位，
-            // 名额门禁/满员时会被回退旧境界，状态条据此反馈是否真的达成。
             GUILayout.BeginHorizontal();
             for (int t = 1; t <= 13; t++)
             {
@@ -269,8 +252,6 @@ namespace Code.UI
             }
             if (GUILayout.Button(UILocalization.Get("debug_actor_unlock_truth"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
-                // v0.26.9：旧 gene_life_sublimation 已于 v0.26.0 作废（GetById 返回 null），
-                // 改解锁现役「超能本源 α」——否则按钮只是往 ds_elem_unlocked 里塞一个死 id
                 CultivationData.UnlockElement(actor, "gene_super_source");
                 SetStatus(UILocalization.CurrentLanguage == "en" ? "Source gene unlocked" : "本源基因已解锁");
             }
@@ -281,13 +262,11 @@ namespace Code.UI
             }
             GUILayout.EndHorizontal();
 
-            // ===== 归属状态（只读）=====
             GUILayout.Space(8f);
             DrawStatusRow("维度空间", CultivationData.IsInDimensionSpace(actor) ? "在空间内" : "-", Color.cyan);
             DrawStatusRow("圣所", CultivationData.IsSanctuaryActive(actor) ? "在圣所" : "-", Color.yellow);
             DrawStatusRow("神域", CultivationData.IsInDivineRealm(actor) ? "在神域" : "-", Color.magenta);
 
-            // ===== 进阶 / 维度 / 教派 调试操作 =====
             GUILayout.Space(8f);
             GUILayout.Label("进阶 / 维度 / 教派", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
 
@@ -355,7 +334,6 @@ namespace Code.UI
             }
             GUILayout.EndHorizontal();
 
-            // ===== 特质 / 状态 / 装备 调试操作 =====
             GUILayout.Space(8f);
             GUILayout.Label("特质 / 状态 / 装备", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
 
@@ -406,7 +384,6 @@ namespace Code.UI
             }
             GUILayout.EndHorizontal();
 
-            // ===== 临时变形（换原版单位外形，到期/还原回原 asset）=====
             GUILayout.Space(8f);
             GUILayout.Label("临时变形", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
             DrawStatusRow("Morph", Code.Realm.Prototype.TemporaryMorph.IsMorphed(actor) ? "变身中" : "原形",
@@ -435,13 +412,7 @@ namespace Code.UI
             GUILayout.EndHorizontal();
         }
 
-        // ============================================================
-        //  Tab4: 全局数据
-        // ============================================================
 
-        // ============================================================
-        //  辅助方法
-        // ============================================================
         private string FindActorNameById(long id)
         {
             try
@@ -504,8 +475,6 @@ namespace Code.UI
             if (actor == null) return;
             try
             {
-                // 设阶前先记是否凡人：SetRealmTier 写入后 IsAscended 即变 true，
-                // 若事后再判断会漏掉补能量/觉醒登记。
                 bool wasMortal = !CultivationData.IsAscended(actor);
                 CultivationData.SetRealmTier(actor, tier, allowBigJump: true);
                 TraitManager.SetRealmTrait(actor, tier);
@@ -518,7 +487,6 @@ namespace Code.UI
             }
             catch (Exception e) { DSDebug.Warning("ForceSetTier Error: " + e.Message); }
         }
-        /// <summary>信徒六档档位名（中/英双语，按当前语言取；与单位窗信徒行同口径）。</summary>
         private static string DebugPietyTierName(Code.Realm.VanillaIntegration.BelieverTier tier)
         {
             bool isEnglish = UILocalization.CurrentLanguage == "en";

@@ -21,7 +21,7 @@
 - `gene_super_source`：超能本源；
 - 旧 `gene_*` 命名在 v0.26.0 全部作废（不兼容旧档）。
 
-每个 `ElementInfo` 字段（[ElementDef.cs](../Code/Realm/ElementDef.cs#L26-L47)）：
+每个 `ElementInfo` 字段（[ElementDef.cs](../Code/Realm/ElementDef.cs#L10-L30)）：
 
 | 字段 | 含义 |
 | --- | --- |
@@ -51,7 +51,7 @@
 
 ### 3.1 存储键
 
-文件：[GenomeData.cs](../Code/Realm/Genome/GenomeData.cs#L20-L25)
+文件：[GenomeData.cs](../Code/Realm/Genome/GenomeData.cs#L9-L12)
 
 | 键 | 类型 | 含义 |
 | --- | --- | --- |
@@ -63,7 +63,7 @@
 
 ### 3.2 编码格式
 
-文件：[GenomeCodec.cs](../Code/Realm/Genome/GenomeCodec.cs#L5-L13)
+文件：[GenomeCodec.cs](../Code/Realm/Genome/GenomeCodec.cs)
 
 ```text
 gc_genome = "条1编码|条2编码|..."
@@ -80,7 +80,7 @@ locus     = "empty" 或 "geneId:exprLevel"（如 "gene_ess_fire_3:2"）
 
 ## 4. 表达层级
 
-文件：[GeneExpressionSystem.cs](../Code/Realm/GeneExpressionSystem.cs#L38-L60)
+文件：[GeneExpressionSystem.cs](../Code/Realm/GeneExpressionSystem.cs#L22-L35)
 
 | 层级 | 名称 | 效果倍率 |
 | --- | --- | --- |
@@ -99,7 +99,7 @@ locus     = "empty" 或 "geneId:exprLevel"（如 "gene_ess_fire_3:2"）
 
 ### 5.1 有效基因集
 
-文件：[GenomeEffects.cs](../Code/Realm/Genome/GenomeEffects.cs#L22-L70)
+文件：[GenomeEffects.cs](../Code/Realm/Genome/GenomeEffects.cs#L41-L51)
 
 ```text
 有效基因 = 位点基因（按位点序） ∪ 待挂基因（已激活但未入位点，按激活序）
@@ -120,7 +120,7 @@ locus     = "empty" 或 "geneId:exprLevel"（如 "gene_ess_fire_3:2"）
 
 ### 5.3 元素伤害联动
 
-文件：[GeneElementSynergy.cs](../Code/Realm/Genome/GeneElementSynergy.cs#L6-L51)
+文件：[GeneElementSynergy.cs](../Code/Realm/Genome/GeneElementSynergy.cs#L35-L49)
 
 ```text
 攻击者主元素 = 其最高等级的本质基因系

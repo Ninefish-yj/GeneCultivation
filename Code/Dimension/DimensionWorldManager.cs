@@ -1,11 +1,3 @@
-// ============================================================
-// 维度空间（v0.27.0：**移除世界切换**）
-// 旧实现把维度空间做成"第二张地图 + 存档热切换"，维护成本高、单位丢失问题多，
-// 已整体废弃。现在维度空间回归"位面增益场"：
-//   · 不再备份/切图/化身重建/模板/星空地图
-//   · 单位通过 DimensionRealmManager.MarkInhabitant 登记为"空间成员"，在主世界内享受空间增益
-// 本类只保留维度元数据路径与造陆技能用地皮查询，不再触碰存档与世界切换。
-// ============================================================
 
 using System;
 using System.IO;
@@ -17,7 +9,6 @@ namespace Code.Dimension
     {
         private static bool _logged;
 
-        /// <summary>维度元数据路径（随主存档：<save>/GeneCultivationDim/meta.json）</summary>
         public static string MetaFilePath
         {
             get
@@ -44,7 +35,6 @@ namespace Code.Dimension
             Code.Core.DSDebug.Verbose("[维度空间] 已切换为『位面增益场』模式（世界切换功能已移除）");
         }
 
-        /// <summary>造陆技能用地皮：遍历 tile 库挑一块非液体陆地（沼泽优先）</summary>
         public static TileType ResolveLandTileForAbility()
         {
             try

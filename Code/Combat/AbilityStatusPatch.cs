@@ -1,4 +1,3 @@
-// ============================================================
 
 using System;
 using System.Reflection;
@@ -41,28 +40,15 @@ namespace Code.Combat
             {
                 if (__instance == null)
                     return;
-                
-                // 用ActorDataAccessor访问data字段（避免直接访问private字段导致FieldAccessException）
+
                 var actorData = ActorDataAccessor.GetData(__instance);
-                // v0.47.0 性能：原来是 AccessTools.Field(...).GetValue() 反射读 stats，但 stats 全程只做判空、
-                // 没有任何后续读取。每次 getHit 都做一次反射查找+取值（每人每次命中的固定开销，高倍速下按命中数放大），
-                // 这里直接去掉；data 为空就足够早退。
                 if (actorData == null)
                     return;
 
                 float damage = pDamage;
-                // v0.58.4：远程/武器攻击的 pAttacker 往往是武器或投射物（BaseSimObject，持有者在其 a 字段），
-                // 直接 as Actor 会得到 null → 远程普攻拿不到任何加成，还会被下面的"无来源环境伤害"判成 0 伤害。
-                // 与原版 attackRangeAction 的 initiator 解析保持一致，统一走 SimObjectAccess.GetActor。
                 Actor from = Code.Data.SimObjectAccess.GetActor(pAttacker);
-                // v0.47.0：高倍速（>50x）下跳过纯表现层调用。
-                // 命中次数 = 倍速 ticks × 参战单位数，演出链（命中火花/漫画冲击帧/叙事/电链/武器光效）
-                // 在高倍速下没人看，却按命中数线性放大；这里统一闸掉，伤害计算与状态效果不受影响。
                 bool cosmetic = !Code.Core.AnnualTickManager.IsHighSpeed;
 
-                // v0.41.0：自伤拦截——释放者不该被自己的技能命中（击晕/击飞/掉血）。
-                // 正常伤害链里 attacker 与 victim 不会相同；出现相同只可能是 AOE/状态/反射把施法者自己算进去了，
-                // 这里统一掐掉并留一条日志便于定位具体技能。
                 if (from != null && from == __instance)
                 {
                     Code.Core.DSDebug.Verbose($"[自伤拦截] {__instance.getName()} 被自己的效果命中，已置零");
@@ -71,9 +57,6 @@ namespace Code.Combat
                     return;
                 }
 
-                // v0.26.116：11 阶+ 免疫"无来源环境伤害"（溺水/岩浆/燃烧）——原版这些伤害的 attacker 为 null
-                // v0.58.4：改判 pAttacker 是否为 null（而不是解析后的 from）。武器/投射物攻击的 pAttacker
-                // 不为 null 但可能解析不出 Actor，旧写法会把这类普通攻击一并当成环境伤害置零。
                 if (pAttacker == null && Code.Realm.HighTierFlight.ImmuneToEnvironment(__instance))
                 {
                     DiagGetHit(__instance, pAttacker, damage, "高阶环境伤害免疫置零");
@@ -81,16 +64,10 @@ namespace Code.Combat
                     return;
                 }
 
-                // v0.25.97 眩晕抵抗：记录最近攻击者（供 StatusResistPatch 拦截 stunned 时做境界差判定）
                 if (from != null) StatusResistPatch.RecordAttacker(__instance, from);
 
-                // v0.21.11 受击反应（动画语言）：被超能/登神体系攻击命中的单位做身体演出
-                //   （微颤/踉跄/击飞按伤害占比与境界差定档）。仅超能战斗触发——普通单位
-                //   之间的原版伤害不做演出，防止"路人缘"问题（不干扰原版观感）。
-                // 段 A：双方修行者 → 身体反应 + 手感层（通用反馈层收口）
                 CombatHitFeedback.Reaction(from, __instance, damage, cosmetic);
 
-                // 阶段 1 承接层：通知攻击者当前超能子系统命中目标（基类空实现，专属表现由覆写条目提供）
                 if (cosmetic && from != null && __instance != null &&
                     (CultivationData.IsAscended(from) || Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(from)) &&
                     (CultivationData.IsAscended(__instance) || Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(__instance)))
@@ -99,9 +76,6 @@ namespace Code.Combat
                     catch (System.Exception dsNx) { Code.Core.DSDebug.Verbose("[AbilitySystem] " + dsNx.Message); }
                 }
 
-                // ================= v0.21.28 觉醒衔击 =================
-                // 1) 衔击伤害放大：攻击者最近招式是追击招（LinkIn）且目标正处失衡 → ×1.5
-                //    （世界观：趁失衡之势补刀，战斗本能抓住破绽）
                 if (from != null && damage > 0f && pDamage > 0f)
                 {
                     try
@@ -116,8 +90,6 @@ namespace Code.Combat
                     catch (System.Exception dsExL) { Code.Core.DSDebug.Verbose("[LinkBonus] " + dsExL.Message); }
                 }
 
-                // v0.21.40 读招反击·反震格挡：受击方境界≥攻击者 → 概率格挡卸力（伤害×0.6）
-                //   并开后撤格挡姿态+反击窗口（世界观：高境界"接下"来势，拆完反打）
                 if (from != null && damage > 0f)
                 {
                     try
@@ -129,8 +101,6 @@ namespace Code.Combat
                     catch (System.Exception dsExR) { Code.Core.DSDebug.Verbose("[ReadBlock] " + dsExR.Message); }
                 }
 
-                // 2) 反震：受击方最近用过反震技（圣光反震/引力扭曲）→ 概率弹开攻击者并反伤
-                //    （世界观：护体超能受击时反震——金刚护体弹开刀兵、引力扭曲弹回来袭之势）
                 if (from != null && from.isAlive())
                 {
                     try
@@ -141,7 +111,6 @@ namespace Code.Combat
                             float reflectChance = CultivationData.IsAscended(__instance) ? 0.4f : 0.25f;
                             if (UnityEngine.Random.value < reflectChance)
                             {
-                                // 弹开攻击者（表现位移）+ 反伤（伤害回弹）
                                 Code.Combat.Moves.CombatMovePose.Recoil(from,
                                     from.current_position - __instance.current_position, 0.5f, 0.2f);
                                 float reflectDmg = damage * 0.25f;
@@ -153,7 +122,6 @@ namespace Code.Combat
                                 }
                                 CombatFxDirector.SpellBurst(__instance, __instance.current_position,
                                     CultivationData.GetRealmTier(__instance));
-                                // 反震专项表现：受击方身前向外两段反射弧光（纯表现，不参与反伤结算）。
                                 if (cosmetic)
                                 {
                                     int tierR = CultivationData.GetRealmTier(__instance);
@@ -195,7 +163,6 @@ namespace Code.Combat
                     }
                 }
 
-                // 纪元战斗加成：真神/超神纪元的主宰染色体赋予全世界战斗增幅（对所有攻击者生效，无纪元时为0）
                 float eraCombat = GeneEnergyCalculator.GetEraCombatBonus();
                 if (eraCombat > 0f) damage *= (1f + eraCombat);
 
@@ -206,13 +173,9 @@ namespace Code.Combat
                     if (geDamage > 0f) damage *= (1f + geDamage / 30f);
                     float linkageDamage = GeneLinkageSystem.GetTotalDamageBonus(from);
                     if (linkageDamage > 0f) damage *= (1f + linkageDamage);
-                    // v0.43.0: 元素基因联动——主元素系的基因等级越高，伤害越高
                     float elemSynergy = Code.Realm.Genome.GeneElementSynergy.GetDamageBonus(from);
                     if (elemSynergy > 0f) damage *= (1f + elemSynergy);
-//                     float buildingDamage = CultivationData.GetBuildingDamageBoost(from);
-//                     if (buildingDamage > 0f) damage *= (1f + buildingDamage);
 
-                    // 基因个体效果·暴击（v0.16.0）：CriticalChance 基因×表达倍率聚合为暴击率，命中翻倍伤害
                     try
                     {
                         float critChance = Code.Realm.GeneExpressionSystem.GetIndividualEffectSum(from, Code.Realm.GeneEffectType.CriticalChance, 0.5f);
@@ -223,12 +186,9 @@ namespace Code.Combat
                     }
                     catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 暴击应用失败: " + dsEx.Message); }
 
-                    // 基因个体效果·潜能暴走（SpecialAbility 基因，v0.16.0）：
-                    // 每激活1个潜能基因，濒死（生命<30%）暴走伤害+10%（上限+50%）——特殊能力的真实落点
                     try
                     {
                         int specialGenes = Code.Realm.GeneExpressionSystem.CountGenesOfType(from, Code.Realm.GeneEffectType.SpecialAbility);
-                        // 连锁·特殊能力（v0.16.0）：激活任意特殊能力连锁视为额外1个潜能基因（ds_link_special 此前无消费方）
                         var fromData2 = ActorDataAccessor.GetData(from);
                         if (fromData2 != null && fromData2.custom_data_float != null &&
                             fromData2.custom_data_float.TryGetValue("ds_link_special", out float linkSpecial) && linkSpecial > 0f)
@@ -252,7 +212,6 @@ namespace Code.Combat
                     if (geArmor > 0f) damage *= Mathf.Max(0.05f, 1f - geArmor / 100f);
                     float linkageArmor = GeneLinkageSystem.GetTotalDefenseBonus(__instance);
                     if (linkageArmor > 0f) damage *= Mathf.Max(0.1f, 1f - linkageArmor);
-                    // 基因个体效果·伤害减免（v0.16.0）：DamageReduction 基因×表达倍率聚合减伤（上限50%）
                     try
                     {
                         float geneDmgRed = Code.Realm.GeneExpressionSystem.GetIndividualEffectSum(__instance, Code.Realm.GeneEffectType.DamageReduction, 0.5f);
@@ -262,7 +221,6 @@ namespace Code.Combat
 
                 }
 
-                // 基因个体效果·吸血（v0.16.0）：Lifesteal 基因×表达倍率聚合，对目标造成实际伤害后恢复生命
                 if (from != null && CultivationData.IsAscended(from))
                 {
                     float geneLifesteal = 0f;
@@ -306,7 +264,6 @@ namespace Code.Combat
                     }
                 }
 
-                // 副手武器槽（v0.18.78）：副手能量刃每击追加固定能量伤害（不随特质翻倍）
                 if (from != null)
                 {
                     float offhandBonus = Code.Combat.OffhandWeaponSystem.GetOffhandBonusDamage(from);
@@ -316,9 +273,6 @@ namespace Code.Combat
                     }
                 }
 
-                // 抗击退锁定（v0.18.80）：能量/登神单位攻击命中 → 目标短定身 0.3s。
-                // 原版含 knockback 字段与击飞行为（v0.25.97 已更正此前的错误注释）；此处轻定身让目标站桩挨打不远离，仇恨稳定
-                // 轻定身让目标站桩挨打不远离，仇恨稳定（已有 stunned 状态时不覆盖，避免顶掉击退超能标签 2.5s）
                 if (from != null && __instance != null && __instance.isAlive())
                 {
                     bool isLockAttacker = Code.Combat.VirtualWeaponSystem.HasVirtualEnergyWeapon(from)
@@ -329,7 +283,6 @@ namespace Code.Combat
                     }
                 }
 
-                // 段 B/C：登神命中组合 + 震屏 + 战斗叙事（通用反馈层收口，用乘算后最终伤害）
                 CombatHitFeedback.Impact(from, __instance, damage, cosmetic);
 
                 if (damage <= 0f) DiagGetHit(__instance, pAttacker, damage, "内部乘算后伤害<=0");
@@ -341,7 +294,6 @@ namespace Code.Combat
             }
         }
 
-        /// <summary>诊断埋点：记录一次可疑受伤样本（只读采集，不参与任何业务数值计算）。</summary>
         private static void DiagGetHit(Actor victim, BaseSimObject pAttacker, float damage, string reason)
         {
             try

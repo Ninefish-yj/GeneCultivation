@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_267.cs
-// 职责: 267 腐化：腐毒附着，再命中则扩散；三段自身染毒。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>267 腐化：腐毒附着，再命中则扩散；三段自身染毒。</summary>
     internal sealed class CorruptionSystem : AbilitySystem
     {
         internal CorruptionSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

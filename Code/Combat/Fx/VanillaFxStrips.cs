@@ -1,8 +1,3 @@
-// ============================================================
-// 文件: VanillaFxStrips.cs
-// 职责: 懒加载原版像素条带（爆炸/火花/斩击/烟/血/护盾），失败返回 null。
-// 说明: 原版贴图由游戏自带资源提供，模组不复制素材；路径按常见目录做了多级回退。
-// ============================================================
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -89,7 +84,6 @@ namespace Code.Combat.Fx
             "drops/drop_life_seed"
         };
 
-        /// <summary>取原版条带帧；首次失败后不再重试，避免每帧刷日志。</summary>
         internal static Sprite[] Get(VanillaFxKind pKind)
         {
             if (pKind == VanillaFxKind.None) return null;

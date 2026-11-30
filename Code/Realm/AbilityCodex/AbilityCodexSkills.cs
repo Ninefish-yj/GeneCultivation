@@ -1,27 +1,21 @@
-// ============================================================
-// 图鉴多技能数据模型（v0.50.2）
-// 与 AbilityCodexEntry 解耦：一条超能 = 一段（初始）+ 二段 + 三段。
-// 数据源为 AbilityCodexSkillData.*（由 AbilitySystemDesign 映射表生成）。
-// ============================================================
 
 using System.Collections.Generic;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>一个进阶形态。一段即觉醒时的初始形态。</summary>
     public sealed class CodexSkillStage
     {
-        public readonly int Order;          // 1~3
+        public readonly int Order;
         public readonly string Name;
         public readonly string Desc;
-        public readonly int Offset;         // 相对基础超能的进化偏移（0~2）
-        public readonly int TargetTier;     // 该段对应的超能阶（1~6）
-        public readonly string TierName;    // F~S 级
-        public readonly string RealmGate;   // 境界门槛（显示文本）
-        public readonly string YearsGate;   // 觉醒年数门槛（显示文本）
-        public readonly int RealmMin;       // 境界门槛（数值）
-        public readonly int YearsMin;       // 觉醒年数门槛（数值）
-        public readonly bool Capped;        // 是否为该超能的封顶段
+        public readonly int Offset;
+        public readonly int TargetTier;
+        public readonly string TierName;
+        public readonly string RealmGate;
+        public readonly string YearsGate;
+        public readonly int RealmMin;
+        public readonly int YearsMin;
+        public readonly bool Capped;
 
         public CodexSkillStage(int pOrder, string pName, string pDesc, int pOffset, int pTargetTier,
             string pTierName, string pRealmGate, string pYearsGate,
@@ -41,14 +35,13 @@ namespace Code.Realm.AbilityCodex
         }
     }
 
-    /// <summary>一条超能的完整技能组：三段形态 + 被动/触发/连携/机制读数。</summary>
     public sealed class CodexSkillSet
     {
-        public readonly string EntryId;     // 关联键：AbilityCodexEntry.Id
-        public readonly int Number;         // 1~396
-        public readonly int QualityTier;    // 图鉴品质阶
+        public readonly string EntryId;
+        public readonly int Number;
+        public readonly int QualityTier;
         public readonly string TierName;
-        public readonly CodexSkillStage[] Stages;   // 固定 3 段，按 Order 升序
+        public readonly CodexSkillStage[] Stages;
         public readonly string Passive;
         public readonly string PassiveDesc;
         public readonly string Trigger;
@@ -74,7 +67,6 @@ namespace Code.Realm.AbilityCodex
             MechanismRead = pMechanismRead;
         }
 
-        /// <summary>按段号取形态（1~3，越界自动夹取）。</summary>
         public CodexSkillStage StageAt(int pOrder)
         {
             int i = pOrder - 1;
@@ -83,7 +75,6 @@ namespace Code.Realm.AbilityCodex
             return Stages[i];
         }
 
-        /// <summary>按角色境界阶取当前可达的最高形态（TargetTier ≤ 境界阶）。</summary>
         public CodexSkillStage StageForTier(int pTier)
         {
             CodexSkillStage best = Stages[0];
@@ -92,11 +83,9 @@ namespace Code.Realm.AbilityCodex
             return best;
         }
 
-        /// <summary>该超能是否还有未达成的进阶段。</summary>
         public bool HasNextStage(int pCurrentOrder) => pCurrentOrder < Stages.Length;
     }
 
-    /// <summary>独立多技能表：以图鉴条目 id 为键，不依赖 AbilityCodexEntry 的生命周期。</summary>
     public static class AbilityCodexSkills
     {
         private static readonly Dictionary<string, CodexSkillSet> _byId =
@@ -138,7 +127,6 @@ namespace Code.Realm.AbilityCodex
             return pEntry != null ? Of(pEntry.Id) : null;
         }
 
-        /// <summary>取第 N 段名称；数据缺失时回退条目本名。</summary>
         public static string NameOf(AbilityCodexEntry pEntry, int pOrder)
         {
             CodexSkillSet set = Of(pEntry);

@@ -1,8 +1,3 @@
-// ============================================================
-// 职责: uGUI 悬浮按钮可拖拽处理器——按住拖动改变 anchoredPosition，松手后位置独立持久化到 PlayerPrefs。
-// 说明: 由旧 GeneButtonDragHandler 泛化而来（基因悬浮按钮已移除，现仅超能树入口按钮使用）；
-//       不同按钮用不同 PrefsPrefix 实例化，位置互不覆盖。
-// ============================================================
 
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -11,20 +6,14 @@ using Code.Core;
 
 namespace Code.UI
 {
-    /// <summary>
-    /// 挂在 uGUI 按钮（RectTransform）上，使其可被鼠标/触摸拖动，位置按前缀独立保存。
-    /// 短按仍触发按钮自身 onClick，不与点击事件冲突。
-    /// </summary>
     public class DraggableUguiButton : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
         private RectTransform _rectTransform;
         private Vector2 _dragOffset;
         private bool _isDragging;
 
-        /// <summary>PlayerPrefs 键名前缀（不同按钮用不同前缀，防止位置互相覆盖）</summary>
         public string PrefsPrefix = "DS_GeneButton";
 
-        /// <summary>无已保存位置时的默认锚点位置</summary>
         public Vector2 DefaultPosition = new Vector2(156f, -84f);
 
         private void Awake()
@@ -43,7 +32,6 @@ namespace Code.UI
 
             _isDragging = true;
 
-            // 记录鼠标相对按钮自身的偏移，拖动时按钮保持在抓手位置
             RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 _rectTransform, eventData.position, eventData.pressEventCamera, out Vector2 localPoint);
             _dragOffset = localPoint;
@@ -70,7 +58,6 @@ namespace Code.UI
             SavePosition();
         }
 
-        /// <summary>保存位置到 PlayerPrefs</summary>
         private void SavePosition()
         {
             if (_rectTransform == null) return;
@@ -87,7 +74,6 @@ namespace Code.UI
             }
         }
 
-        /// <summary>从 PlayerPrefs 加载位置；无存档则回默认位置</summary>
         private void LoadPosition()
         {
             if (_rectTransform == null) return;

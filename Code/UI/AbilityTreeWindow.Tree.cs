@@ -1,8 +1,3 @@
-// ============================================================
-// 文件: AbilityTreeWindow.Tree.cs
-// 职责: 放射星图本体——节点/连线构建、圆形命中、墨韵圆点/圆环节点与径向连线绘制
-// 布局: 中心体系节点 → 内环十二系环绕 → 展开系条目沿扇区外环交错排布
-// ============================================================
 
 using System.Collections.Generic;
 using Code.Realm.AbilityCodex;
@@ -24,7 +19,6 @@ namespace Code.UI
 
             if (_pathMode && cur != null)
             {
-                // 聚焦链路：中心体系 → 当前系（上）→ 当前条目 → 三段（外侧横排）
                 Add("root", Bi("超能体系", "Ability System"), new Vector2(0f, 0f), 170f, R_ROOT, 0, false);
                 int si = (int)cur.Series;
                 var seriesPos = new Vector2(0f, -RING_SERIES * 0.72f);
@@ -47,7 +41,6 @@ namespace Code.UI
                 return;
             }
 
-            // 全图放射：中心根节点 + 内环十二系
             Add("root", Bi("超能体系", "Ability System"), new Vector2(0f, 0f), 170f, R_ROOT, 0, false);
             for (int i = 0; i < 12; i++)
             {
@@ -55,7 +48,6 @@ namespace Code.UI
                 Add("series:" + i, SeriesName(i), Polar(RING_SERIES, deg), 130f, R_SERIES, 1, false);
                 Edge(0, 1 + i);
             }
-            // 条目节点需在父节点索引确定后追加，避免边索引偏移
             for (int i = 0; i < 12; i++)
             {
                 if (!_open[i]) continue;
@@ -76,7 +68,6 @@ namespace Code.UI
             }
         }
 
-        /// <summary>极坐标 → 世界坐标（角度 0° 朝右，-90° 朝上）</summary>
         private static Vector2 Polar(float pRadius, float pDeg)
         {
             float rad = pDeg * Mathf.Deg2Rad;
@@ -175,7 +166,6 @@ namespace Code.UI
             }
         }
 
-        /// <summary>中心体系：实心圆盘 + 描边，名称标签置于圆盘下方</summary>
         private void DrawRootNode(Node n, Vector2 c, float r, bool hot)
         {
             Color border = hot ? Theme.AccentRed : Theme.Border;
@@ -191,7 +181,6 @@ namespace Code.UI
             LabelText(n, label, Theme.TitleText, _nodeLeadStyle);
         }
 
-        /// <summary>内环系节点：圆环 + 半透明填充，名称沿径向外侧标注</summary>
         private void DrawSeriesNode(Node n, Vector2 c, float r, bool hot)
         {
             Color border = hot ? Theme.AccentRed : Theme.BorderDim;
@@ -199,7 +188,6 @@ namespace Code.UI
             DSUIRoundArt.DrawDisc(box, Theme.PanelSoft);
             DSUIRoundArt.DrawRing(box, border);
 
-            // 径向方向（世界坐标归一化）决定标签朝向与对齐
             Vector2 dir = n.Pos.sqrMagnitude > 0.001f ? n.Pos.normalized : Vector2.up;
             float side = dir.x;
             TextAnchor anchor = side > 0.25f ? TextAnchor.MiddleLeft : side < -0.25f ? TextAnchor.MiddleRight : TextAnchor.MiddleCenter;
@@ -216,7 +204,6 @@ namespace Code.UI
             LabelText(n, label, hot ? Theme.TitleText : Theme.BodyText, _nodeLeadStyle);
         }
 
-        /// <summary>外环条目：实心小圆点，金/选中加红圈；低缩放仅显编号，高缩放显全名</summary>
         private void DrawEntryNode(Node n, Vector2 c, float r, bool hot)
         {
             Color fill = n.Gold ? Theme.AccentRed : Theme.PanelSoft;
@@ -228,7 +215,6 @@ namespace Code.UI
                 DSUIRoundArt.DrawRing(halo, Theme.AccentRed);
             }
 
-            // 低缩放只保留圆点，避免外环标签互相挤压
             if (_zoom < 0.6f && !hot) return;
 
             Vector2 dir = n.Pos.sqrMagnitude > 0.001f ? n.Pos.normalized : Vector2.right;
@@ -242,7 +228,6 @@ namespace Code.UI
             LabelText(n, label, hot ? Theme.TitleText : Theme.BodyText, _nodeStyle, text, left ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft);
         }
 
-        /// <summary>段节点：深色实心 + 描边，名称旁注</summary>
         private void DrawStageNode(Node n, Vector2 c, float r, bool hot)
         {
             var box = new Rect(c.x - r, c.y - r, r * 2f, r * 2f);
@@ -265,7 +250,6 @@ namespace Code.UI
             GUI.color = old;
         }
 
-        /// <summary>条目短标签：仅编号，供低缩放外环使用</summary>
         private static string ShortLabel(Node n)
         {
             int colon = n.Text.IndexOf(' ');

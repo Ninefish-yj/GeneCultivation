@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_234.cs
-// 职责: 234 止血：按缺失生命凝血，三段凝血后行动迟缓。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>234 止血：按缺失生命凝血，三段凝血后行动迟缓。</summary>
     internal sealed class StaunchSystem : AbilitySystem
     {
         internal StaunchSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

@@ -1,7 +1,3 @@
-// ============================================================
-// 图鉴超能 → 基因映射：不再依赖旧原型的 MainTag/SubTag。
-// 觉醒定相时据此解锁本质基因，基因协同也读这里。
-// ============================================================
 
 using System;
 
@@ -59,7 +55,6 @@ namespace Code.Realm.AbilityCodex
             }
         }
 
-        /// <summary>设计表覆盖：按 sprite_NNN 编号取锁定的本质基因；无编号时回退启发式。</summary>
         private static bool TryDesignGenes(AbilityCodexEntry pEntry, out string pEssence)
         {
             pEssence = null;

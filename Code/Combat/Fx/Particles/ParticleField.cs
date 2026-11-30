@@ -1,11 +1,3 @@
-// ============================================================
-// 文件: Code/Combat/Fx/Particles/ParticleField.cs
-// 归属: CombatFx（通用持续粒子场）
-// 职责: 单个持续粒子场实例——锚点可绑定单位，也可固定在区域/大招残留点；
-//       按间隔持续吐粒子，随场整体淡入淡出，锚点失效或寿命耗尽后结束。
-// 说明: 粒子本体由 CombatFxCore 池化管理、到期自动回收；本实例只维护生成节奏、
-//       锚点与透明度，不持有粒子引用（避免泄漏与手动回收）。
-// ============================================================
 using UnityEngine;
 
 namespace Code.Combat.Fx
@@ -13,7 +5,6 @@ namespace Code.Combat.Fx
     public sealed class ParticleField
     {
         public int Id;
-        /// <summary>绑定单位（非空则每帧跟随；为空时用 AnchorPoint 固定区域锚点）。</summary>
         public Actor AnchorActor;
         public Vector2 AnchorPoint;
         public ParticleFieldProfile Profile;
@@ -35,7 +26,6 @@ namespace Code.Combat.Fx
             return AnchorPoint;
         }
 
-        /// <summary>每帧推进；返回 false 表示该移出注册表。</summary>
         public bool Update(float dt)
         {
             if (!Active) return false;
@@ -47,7 +37,6 @@ namespace Code.Combat.Fx
                 if (Age >= Profile.FieldLife) return false;
             }
 
-            // 整体淡入；临近寿命结束按 FadeOut 淡出。
             float target = 1f;
             if (Profile.FieldLife >= 0f)
             {
@@ -61,7 +50,6 @@ namespace Code.Combat.Fx
             if (_nextSpawn > 0f || Alpha <= 0.1f) return true;
 
             Vector2 at = AnchorPos();
-            // 屏幕外降频探测，不生成粒子。
             if (!CombatFxCore.OnScreen(at, Profile.AnchorRadius + 2f))
             {
                 _nextSpawn = Profile.Interval * 0.5f;
@@ -73,7 +61,6 @@ namespace Code.Combat.Fx
             return true;
         }
 
-        // ---------------------------------------------------------- 出粒子 --
 
         private void SpawnOne(Vector2 anchor)
         {
@@ -124,7 +111,6 @@ namespace Code.Combat.Fx
             return v * radius;
         }
 
-        /// <summary>光点/碎屑图元：优先取环序列里的小点，兜底实心白核（具体美术替换在 Art 工厂层）。</summary>
         private static Sprite PickSprite()
         {
             if (CombatFxArt.Rings != null && CombatFxArt.Rings.Length > 2) return CombatFxArt.Rings[2];

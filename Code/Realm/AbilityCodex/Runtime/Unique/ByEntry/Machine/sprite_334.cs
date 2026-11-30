@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_334.cs
-// 职责: 334 念力操控：以精神力拆装机械，操控越深精神越痛。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>334 念力操控：以精神力拆装机械，操控越深精神越痛。</summary>
     internal sealed class S334System : AbilitySystem
     {
         internal S334System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -18,7 +13,7 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.SpawnField(pCtx, radius, 3f, 1f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.2f + pCtx.Stage * 0.6f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "stunned", 1.5f); // 精神被机械反噬
+                AbilityKit.SelfStatus(pCtx.Caster, "stunned", 1.5f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)

@@ -1,10 +1,3 @@
-// ============================================================
-// 兼容层 · 虫族[重构]（Zerg，作者 456Kingo8）
-// v0.28.53：修正识别方式
-//   虫族单位的资产 id 是 "Larva"/"Drone"/"Zergling"…（不是 zerg_ 前缀），
-//   原实现用它做前缀判断 → 永远识别不到 → 虫子无法修炼。
-//   现改为：资产 id 白名单 + kingdom_id_wild == "Zerg" + 特质含「异虫」三重判定。
-// ============================================================
 
 using System.Collections.Generic;
 
@@ -14,7 +7,6 @@ namespace Code.Compat
     {
         private static int _present = -1;
 
-        // 虫族单位资产 id（来自对方 SZ.cs 的常量值，不含前缀）
         private static readonly HashSet<string> _ids = new HashSet<string>
         {
             "Larva", "Drone", "Queen", "Overlord", "Overseer", "Changeling",
@@ -25,7 +17,6 @@ namespace Code.Compat
             "SuperLeviathan", "Scourge", "BileSwarm"
         };
 
-        /// <summary>虫族模组是否已加载（判断其核心单位资产是否存在）</summary>
         public static bool Present
         {
             get
@@ -44,7 +35,6 @@ namespace Code.Compat
             }
         }
 
-        /// <summary>是否虫族单位（资产 id 白名单 / 野生王国 Zerg / 自带「异虫」特质）</summary>
         public static bool IsZerg(Actor pActor)
         {
             try
@@ -55,7 +45,6 @@ namespace Code.Compat
                 {
                     if (_ids.Contains(id)) return true;
                     if (id.StartsWith("zerg_", System.StringComparison.Ordinal)) return true;
-                    // v0.28.53：兼容命名空间化 id（如 "Zerg.Larva" / "zerg_Larva"）
                     foreach (string known in _ids)
                     {
                         if (id.EndsWith(known, System.StringComparison.Ordinal)) return true;
@@ -79,7 +68,6 @@ namespace Code.Compat
         private static bool _firstAnnounced;
         private static object _worldRef;
 
-        /// <summary>v0.28.56：只有"第一只进化/觉醒的虫族"做全局播报，之后静默（避免刷屏）</summary>
         public static bool TryConsumeFirstAnnounce()
         {
             try
@@ -92,7 +80,6 @@ namespace Code.Compat
             _firstAnnounced = true;
             return true;
         }
-        /// <summary>虫族是否可觉醒（配置开关 + 模组存在）</summary>
         public static bool AllowAwaken(Actor pActor)
         {
             if (!Present) return false;
@@ -102,7 +89,6 @@ namespace Code.Compat
             return allow;
         }
 
-        /// <summary>虫族没有原素基因时的默认元素（血系）</summary>
         public static string DefaultElement(Actor pActor)
         {
             return IsZerg(pActor) ? "blood" : null;
@@ -110,11 +96,6 @@ namespace Code.Compat
     }
 
 
-    /// <summary>
-    /// v0.36.3: the zerg mod ships the trait id "Zerg_Mutation" but no locale keys,
-    /// so vanilla tooltips log "missing text: Zerg_Mutation_id/_des" every hover.
-    /// Register them once when the zerg mod is present (text only, no behaviour change).
-    /// </summary>
     internal static class ZergMutationLocaleFix
     {
         private static bool _done;
@@ -126,7 +107,7 @@ namespace Code.Compat
             try
             {
                 if (!ZergCompat.Present) return;
-                var mgr = typeof(LocalizedTextManager);   // 已有 using，避免命名空间猜错
+                var mgr = typeof(LocalizedTextManager);
                 var exists = mgr.GetMethod("stringExists", new[] { typeof(string) });
                 var add = mgr.GetMethod("add", new[] { typeof(string), typeof(string), typeof(bool), typeof(string), typeof(bool) });
                 if (exists == null || add == null) return;

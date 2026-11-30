@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_309.cs
-// 职责: 309 命运之骰：一击强弱由骰点决定，段位提高骰面下限。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>309 命运之骰：一击强弱由骰点决定，段位提高骰面下限。</summary>
     internal sealed class S309System : AbilitySystem
     {
         internal S309System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -20,7 +15,7 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.18f * scale);
             if (roll >= 5) AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.5f);
             if (pCtx.Stage >= 3 && roll == 1)
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 5f); // 骰运不佳
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 5f);
         }
     }
 }

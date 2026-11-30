@@ -1,16 +1,3 @@
-// ============================================================
-// 领域星云·图元烘焙（v1.0.6）
-//
-// 参考《执道境·诸星绕身》后半段「维度宇宙」：
-//   · 深空盘——不是纯黑圆，中心偏蓝紫、外圈发暗，洒着细碎星点；
-//   · 星云带——两条反向缓慢旋转的絮状雾带，一紫一青；
-//   · 恒星——金白核心、八芒、日冕环；
-//   · 星云漩涡——三条对数螺旋臂，紫青渐变；
-//   · 流星——亮头 + 渐隐长尾。
-//
-// 所有贴图只烘焙一次并缓存，运行时按世界直径缩放；ppu = 边长，
-// 因此「一张贴图 = 1 世界单位」，与 CelestialArt 同一约定。
-// ============================================================
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -33,9 +20,8 @@ namespace Code.Combat.Fx
         private const int KeyVortex = 3;
         private const int KeyMeteor = 4;
         private const int KeyDust = 5;
-        private const int KeyBandBase = 100;    // +variant
+        private const int KeyBandBase = 100;
 
-        // ---------------------------------------------------------- 对外 --
 
         internal static Sprite Disk { get { return Get(KeyDisk, BuildDisk); } }
         internal static Sprite Star { get { return Get(KeyStar, BuildStar); } }
@@ -54,7 +40,6 @@ namespace Code.Combat.Fx
             return s;
         }
 
-        /// <summary>释放缓存贴图（换世界/销毁时调用）。</summary>
         internal static void Clear()
         {
             _cache.Clear();
@@ -74,7 +59,6 @@ namespace Code.Combat.Fx
             return s;
         }
 
-        // ---------------------------------------------------------- 深空盘 --
 
         private static Sprite BuildDisk()
         {
@@ -92,16 +76,12 @@ namespace Code.Combat.Fx
                     float r = Mathf.Sqrt(dx * dx + dy * dy);
                     if (r >= 1f) continue;
 
-                    // 暗角而不是黑幕：中心留亮（角色脚下仍要看得清），0.5R 最暗，
-                    // 边缘羽化归零。叠在地图上只是"压暗 + 偏蓝"，不是把地图涂黑。
                     float a = 0.22f + 0.20f * Mathf.Sin(r * Mathf.PI);
                     a *= Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((1f - r) / 0.11f));
 
-                    // 大尺度云斑：三层平滑噪声叠出"星云不是均匀圆"的斑驳感
                     float n = Fbm(dx * 2.7f, dy * 2.7f, 3);
                     a *= 0.72f + 0.52f * n;
 
-                    // 极坐标暗纹：让盘面有缓慢的旋涡走向，而不是一张静态渐变
                     float th = Mathf.Atan2(dy, dx);
                     a *= 0.90f + 0.10f * Mathf.Sin(th * 3f + r * 6.5f);
 
@@ -115,7 +95,6 @@ namespace Code.Combat.Fx
                 }
             }
 
-            // 星点：内密外疏，少数给点冷色，让深空有"远近"层次
             for (int i = 0; i < 560; i++)
             {
                 float rr = 0.06f + 0.90f * Mathf.Pow(rng.Next(), 0.62f);
@@ -131,7 +110,6 @@ namespace Code.Combat.Fx
             return Build(px, S);
         }
 
-        // ---------------------------------------------------------- 星云带 --
 
         private static Sprite BuildBand(int pVariant)
         {
@@ -157,11 +135,9 @@ namespace Code.Combat.Fx
                     if (r >= 1f || r < 0.03f) continue;
 
                     float th = Mathf.Atan2(dy, dx);
-                    // 角度扰动：把规则的对数螺旋掰弯，避免看起来像三条等分的几何臂
                     float wander = (Fbm(dx * 3.4f + 5.0f, dy * 3.4f, 2) - 0.5f) * 1.65f;
                     float thW = th + wander;
 
-                    // 两条对数螺旋臂 + 弥漫云底
                     float best = 0f;
                     for (int arm = 0; arm < 2; arm++)
                     {
@@ -174,13 +150,11 @@ namespace Code.Combat.Fx
                         if (v > best) best = v;
                     }
 
-                    // 弥漫云底：低频噪声铺满全盘，臂只是"更浓的那几道"
                     float n = Fbm(dx * 3.1f + pVariant * 11f, dy * 3.1f, 4);
                     float cloud = Mathf.Max(0f, (n - 0.46f) * 1.7f);
 
                     float a = (best * 0.42f + cloud * 0.40f) * (0.50f + 0.50f * (1f - r));
                     a *= Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((1f - r) / 0.14f));
-                    // 中心留空：角色脚下不该被一团雾糊住
                     a *= Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((r - 0.13f) / 0.18f));
                     if (a <= 0.004f) continue;
 
@@ -193,7 +167,6 @@ namespace Code.Combat.Fx
                 }
             }
 
-            // 雾带里再撒一层星点，让"星云"和"星"是同一层东西
             for (int i = 0; i < 220; i++)
             {
                 float rr = 0.10f + 0.84f * Mathf.Pow(rng.Next(), 0.7f);
@@ -206,7 +179,6 @@ namespace Code.Combat.Fx
             return Build(px, S);
         }
 
-        // ------------------------------------------------------------ 恒星 --
 
         private static Sprite BuildStar()
         {
@@ -237,7 +209,6 @@ namespace Code.Combat.Fx
                 }
             }
 
-            // 八芒：四长四短交替，短芒负责把核心"钉"在视觉中心
             for (int i = 0; i < 8; i++)
             {
                 float ang = i * (Mathf.PI / 4f) + 0.06f;
@@ -254,7 +225,6 @@ namespace Code.Combat.Fx
                 }
             }
 
-            // 日冕环：一圈很淡的细环，呼吸时像恒星在"胀缩"
             for (float a2 = 0f; a2 < Mathf.PI * 2f; a2 += 0.0025f)
             {
                 float rr = 0.305f + 0.012f * Mathf.Sin(a2 * 11f);
@@ -265,7 +235,6 @@ namespace Code.Combat.Fx
             return Build(px, S);
         }
 
-        // -------------------------------------------------------- 星云漩涡 --
 
         private static Sprite BuildVortex()
         {
@@ -300,7 +269,6 @@ namespace Code.Combat.Fx
                     a *= Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((1f - r) / 0.14f));
                     if (a <= 0.004f) continue;
 
-                    // 内圈偏青白，外圈偏紫
                     float inner = Mathf.Clamp01(1f - r / 0.45f);
                     Write(px, S, x, y,
                           Mathf.Lerp(0.62f, 0.92f, inner),
@@ -310,7 +278,6 @@ namespace Code.Combat.Fx
                 }
             }
 
-            // 中心亮核
             for (int y = 0; y < S; y++)
             {
                 for (int x = 0; x < S; x++)
@@ -324,7 +291,6 @@ namespace Code.Combat.Fx
             return Build(px, S);
         }
 
-        // ------------------------------------------------------------ 流星 --
 
         private static Sprite BuildMeteor()
         {
@@ -354,7 +320,6 @@ namespace Code.Combat.Fx
                 }
             }
 
-            // 亮头
             for (int y = 0; y < S; y++)
             {
                 for (int x = 0; x < S; x++)
@@ -368,7 +333,6 @@ namespace Code.Combat.Fx
             return Build(px, S);
         }
 
-        // ------------------------------------------------------------ 星点 --
 
         private static Sprite BuildDust()
         {
@@ -388,9 +352,7 @@ namespace Code.Combat.Fx
             return Build(px, S);
         }
 
-        // ---------------------------------------------------------- 工具 --
 
-        /// <summary>平滑值噪声（两层 hash 插值），给云斑/絮状结构用。</summary>
         private static float Fbm(float pX, float pY, int pOctaves)
         {
             float sum = 0f, amp = 0.5f, norm = 0f;
@@ -431,7 +393,7 @@ namespace Code.Combat.Fx
             if (pX < 0 || pY < 0 || pX >= pSize || pY >= pSize) return;
             if (pA <= 0.004f) return;
             int i = pY * pSize + pX;
-            if (pPx[i].a >= (byte)Mathf.Clamp(pA * 255f, 0f, 255f)) return;   // 已有更实的像素不覆盖
+            if (pPx[i].a >= (byte)Mathf.Clamp(pA * 255f, 0f, 255f)) return;
             pPx[i] = new Color32(
                 (byte)Mathf.Clamp(pR * 255f, 0f, 255f),
                 (byte)Mathf.Clamp(pG * 255f, 0f, 255f),
@@ -474,7 +436,6 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>确定性线性同余：同一 seed 在任何设备上烘焙出同一套星点。</summary>
         private sealed class Rng
         {
             private uint _s;

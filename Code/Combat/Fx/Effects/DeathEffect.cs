@@ -1,8 +1,3 @@
-// ============================================================
-// 文件: Effects/DeathEffect.cs
-// 归属: CombatFxDirector（战斗演出门面，partial）
-// 职责: 死亡爆发。
-// ============================================================
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -19,7 +14,7 @@ namespace Code.Combat.Fx
             if (!(Code.Data.CultivationData.IsAscended(victim) || Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(victim))) return;
 
             float now = Time.unscaledTime;
-            if (now - _lastDeathBurstTime < 0.08f) return;   // 大规模死亡风暴时只保留少量收尾
+            if (now - _lastDeathBurstTime < 0.08f) return;
             _lastDeathBurstTime = now;
 
             int tier = Code.Data.CultivationData.GetRealmTier(victim);
@@ -40,10 +35,6 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>
-        /// 单位死亡时立即摘掉其全部贴身特效：跟随粒子（内核）+ 常驻光环 + 状态附着 + 领域法阵 + 循环帧书。
-        /// 由死亡钩子同步调用，不依赖每帧 Prune/扫描的延迟兜底，避免长寿命图元残留尸体或原地。
-        /// </summary>
         public static void ReleaseActorFx(Actor victim)
         {
             if (victim == null) return;

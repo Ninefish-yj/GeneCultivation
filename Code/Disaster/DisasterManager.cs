@@ -1,4 +1,3 @@
-// ============================================================
 
 using System;
 using Code.UI;
@@ -11,52 +10,43 @@ using UnityEngine;
 
 namespace Code.Disaster
 {
-    /// <summary>被虚空裂隙修改的地块记录（用于裂隙消散后恢复原始地形）。
-    /// v0.59.37：OriginalType 存的就是原版 TileType 实例（不再是"枚举值"），
-    /// 还原直接走 MapAction.terraformTile——旧实现反射 tile 字段 "type" 永远取不到
-    /// （WorldTile.Type 是属性，反编译 WorldTile.cs:111），还原从未生效过。</summary>
     public class RiftModifiedTile
     {
         public int X;
         public int Y;
-        public TileType OriginalType;    // 原始主地形（原版 TileType 实例）
-        public TopTileType OriginalTop;  // 原始顶植被（可能为 null）
+        public TileType OriginalType;
+        public TopTileType OriginalTop;
     }
 
-    /// <summary>虚空裂隙数据</summary>
     public class VoidRift
     {
         public int Id;
         public float X;
         public float Y;
-        public float Power;       // 裂隙强度
-        public int BirthYear;     // 生成年份
-        public int Duration;      // 持续年数
+        public float Power;
+        public int BirthYear;
+        public int Duration;
         public bool IsActive;
-        public bool VisualApplied; // 视觉效果是否已应用
-        public float VisualScale = 1f; // v0.27.34 裂隙视觉尺寸（随机大小）
-        public int NextPulseTime; // 下次脉冲时间（年）
-        public List<RiftModifiedTile> ModifiedTiles = new List<RiftModifiedTile>(); // 被修改的地块记录
-        /// <summary>持续期定格在"最大张开帧"的常驻图元；消散时主动回收并播收拢段。</summary>
+        public bool VisualApplied;
+        public float VisualScale = 1f;
+        public int NextPulseTime;
+        public List<RiftModifiedTile> ModifiedTiles = new List<RiftModifiedTile>();
         public Code.Core.IFxHandle AnchorVisual;
     }
 
     public static partial class DisasterManager
     {
-        // 天地屏障完整度（全局，0~100）
         private static float _barrierIntegrity = 100f;
         private static float _barrierDecayRate = 0f;
         private static readonly List<VoidRift> _rifts = new List<VoidRift>();
         private static int _riftIdCounter = 0;
         private static bool _initialized = false;
-        private static bool _barrierBrokenApplied = false; // 破碎瞬间的炸弹特效+全图伤害只触发一次
+        private static bool _barrierBrokenApplied = false;
 
-        // 阈值
-        private const float RIFT_SPAWN_THRESHOLD = 80f;   // 屏障低于80%开始生成裂隙
-        private const float RIFT_CRITICAL_THRESHOLD = 30f; // 屏障低于30%裂隙频繁生成
-        private const int MAX_RIFTS = 10;                   // 最大同时存在裂隙数
+        private const float RIFT_SPAWN_THRESHOLD = 80f;
+        private const float RIFT_CRITICAL_THRESHOLD = 30f;
+        private const int MAX_RIFTS = 10;
 
-        /// <summary>初始化灾变系统</summary>
         public static void Init()
         {
             _barrierIntegrity = 100f;
@@ -68,40 +58,32 @@ namespace Code.Disaster
             DSDebug.Verbose("灾变系统初始化完成，天地屏障完整度=100%");
         }
 
-        /// <summary>年度结算：更新屏障完整度，管理虚空裂隙</summary>
 
-        /// <summary>裂隙生成阈值（屏障完整度低于该值时开始生成裂隙）</summary>
         public static float GetRiftSpawnThreshold() { return RIFT_SPAWN_THRESHOLD; }
         public static void OnAnnualTick()
         {
             if (!_initialized) Init();
 
-            // 1. 计算屏障衰减率
             CalculateBarrierDecay();
 
-            // 2. 应用衰减
             _barrierIntegrity = Mathf.Clamp(_barrierIntegrity - _barrierDecayRate, 0f, 100f);
 
-            // 3. 屏障自然恢复（如果没有高阶超能者失控指数压力）
             if (_barrierDecayRate < 0.5f && _barrierIntegrity < 100f)
             {
                 _barrierIntegrity = Mathf.Clamp(_barrierIntegrity + 0.3f, 0f, 100f);
             }
 
-            // 3.5 高阶超能者自动修复屏障（8阶+，境界越高修复越多：0.1×(境界-7)/人/年）
             float activeRepair = CalculateActiveRepair();
             if (activeRepair > 0f && _barrierIntegrity < 100f)
             {
                 _barrierIntegrity = Mathf.Clamp(_barrierIntegrity + activeRepair, 0f, 100f);
             }
 
-            // 3.6 天地狂乱：屏障破碎且衰减无法被压制（自然恢复不触发）时，高阶超能者互相仇恨残杀，直到屏障能增长
             if (_barrierIntegrity <= 0f && _barrierDecayRate >= 0.5f)
             {
                 ApplyWorldMadness();
             }
 
-            // 4. 虚空裂隙生成（受NML配置开关控制）
             if (Code.Core.GeneCultivationConfig.EnableVoidRifts)
             {
                 if (_barrierIntegrity < RIFT_SPAWN_THRESHOLD && _rifts.Count < MAX_RIFTS)
@@ -110,7 +92,6 @@ namespace Code.Disaster
                     if (_barrierIntegrity < RIFT_CRITICAL_THRESHOLD)
                         spawnChance *= 2f;
 
-                    //  13阶超神级全局影响：全球灾变发生概率-20%
                     if (Realm.RealmFeatures.HasTrueGodInWorld())
                     {
                         spawnChance *= 0.80f;
@@ -122,19 +103,13 @@ namespace Code.Disaster
                     }
                 }
 
-                // 6. 裂隙伤害（对附近单位）
                 ApplyRiftDamage();
             }
 
-            // 5. 更新现有裂隙（移到if外面，确保即使关闭了虚空裂隙功能，已有的裂隙也会被更新和移除）
             UpdateRifts();
         }
 
-        // === 空间裂隙三段演出（v1.0.3 上移到表现层）===
-        // 破开/定格/收拢的帧书切片、程序化回退旋涡全部在 Code/Combat/Fx/Effects/VoidRiftFx.cs；
-        // 这里只描述"在哪、多大"，实现经 Code.Core.FxBridge 装配，未装配时静默跳过。
 
-        /// <summary>生成瞬间：先播破开段，随后把最大张开帧挂成常驻定格（持续期不再周期重放）。</summary>
         private static void PlayRiftOpening(VoidRift rift)
         {
             if (rift == null || World.world == null) return;
@@ -142,23 +117,20 @@ namespace Code.Disaster
             rift.AnchorVisual = FxBridge.RiftOpening != null ? FxBridge.RiftOpening(look) : null;
         }
 
-        /// <summary>消散：摘掉定格帧，播收拢段淡出（裂隙闭合、雾化消散）。</summary>
         private static void PlayRiftClosing(VoidRift rift)
         {
             if (rift == null) return;
             try { if (rift.AnchorVisual != null) { rift.AnchorVisual.Kill(); rift.AnchorVisual = null; } }
-            catch (System.Exception) { /* 句柄失效静默 */ }
+            catch (System.Exception) {              }
             if (World.world == null) return;
             RiftLook look = new RiftLook(rift.X, rift.Y, Mathf.Max(0.8f, rift.VisualScale));
             if (FxBridge.RiftClosing != null) FxBridge.RiftClosing(look);
         }
 
-        /// <summary>定格常驻后无需周期重放；保留空壳以兼容年度驱动调用。</summary>
         public static void TickRiftPulse()
         {
         }
 
-        /// <summary>计算高阶超能者自动修复量（8阶+，境界越高修复越多：0.04×(境界-7)/人/年）</summary>
         private static float CalculateActiveRepair()
         {
             float repair = 0f;
@@ -174,15 +146,10 @@ namespace Code.Disaster
             return repair;
         }
 
-        /// <summary>
-        /// 天地狂乱：屏障破碎且衰减率≥0.5（自然恢复被压制）时，所有8阶+超能者互相建立仇恨，
-        /// 失控最高者成为众矢之的（所有人锁定攻击它），由原版AI驱动自相残杀，直到屏障能增长
-        /// </summary>
         private static void ApplyWorldMadness()
         {
             if (World.world == null || World.world.units == null) return;
 
-            // 收集存活的8阶+超能者
             var highTiers = new List<Actor>();
             var ids = GetActiveCultivatorIds();
             foreach (long id in ids)
@@ -194,7 +161,6 @@ namespace Code.Disaster
             }
             if (highTiers.Count < 2) return;
 
-            // 失控最高的单位成为众矢之的
             Actor primeTarget = null;
             float worstTurb = -1f;
             foreach (Actor a in highTiers)
@@ -203,7 +169,6 @@ namespace Code.Disaster
                 if (turb > worstTurb) { worstTurb = turb; primeTarget = a; }
             }
 
-            // 互相建立仇恨 + 锁定攻击目标
             foreach (Actor a in highTiers)
             {
                 foreach (Actor b in highTiers)
@@ -219,7 +184,6 @@ namespace Code.Disaster
             DSDebug.Warning($"[GeneCultivation] 天地狂乱：{highTiers.Count}名高阶超能者陷入互相仇恨，失控最严重的{primeTarget?.getName()}被全员围杀，直至屏障恢复");
         }
 
-        /// <summary>反射设置攻击目标（attack_target字段运行时非public，避免FieldAccess异常）</summary>
         private static void SetAttackTargetViaReflection(Actor attacker, Actor target)
         {
             try
@@ -235,7 +199,6 @@ namespace Code.Disaster
             }
         }
 
-        /// <summary>计算屏障衰减率（基于高阶超能者数量和失控指数）</summary>
         private static void CalculateBarrierDecay()
         {
             float decay = 0f;
@@ -248,16 +211,13 @@ namespace Code.Disaster
                 int tier = CultivationData.GetRealmTier(actor);
                 float turb = CultivationData.GetTurbulence(actor);
 
-                // 高阶超能者对屏障的压力（8阶以上开始有显著影响）
                 if (tier >= 8)
                 {
                     decay += (tier - 7) * 0.05f;
-                    // 失控指数加剧屏障衰减
                     if (turb > 50f)
                         decay += (turb - 50f) * 0.01f;
                 }
 
-                // 奇点以上超能者如果失控指数失控，大幅削弱屏障
                 if (tier >= 12 && turb > 70f)
                 {
                     decay += (turb - 70f) * 0.05f;
@@ -267,8 +227,6 @@ namespace Code.Disaster
             _barrierDecayRate = decay;
         }
 
-        /// <summary>v0.21.46 全程序化虚空能量爆发：替代原版 fx_cast_ground_purple / fx_cast_top_purple。
-        /// 具体图元与混合参数在表现层（VoidRiftFx.PlayVoidBurst）；此处只转发坐标与倍率。</summary>
         private static void PlayVoidBurst(Vector2 position, float scale = 1f)
         {
             if (World.world == null) return;
@@ -279,7 +237,6 @@ namespace Code.Disaster
         {
             if (World.world == null) return;
 
-            // 在地图随机位置生成（M-12修复：动态获取地图大小，不再硬编码100f）
             float x = UnityEngine.Random.Range(0, Mathf.Max(1f, MapBox.width));
             float y = UnityEngine.Random.Range(0, Mathf.Max(1f, MapBox.height));
 
@@ -292,21 +249,17 @@ namespace Code.Disaster
                 BirthYear = GetCurrentYear(),
                 Duration = UnityEngine.Random.Range(3, 10),
                 IsActive = true,
-                VisualScale = UnityEngine.Random.Range(0.9f, 2.6f)   // v0.27.34 随机大小（大裂隙/小裂隙）
+                VisualScale = UnityEngine.Random.Range(0.9f, 2.6f)
             };
             _rifts.Add(rift);
 
-            //  全局统计钩子：灾变计数+1
             try { Code.Core.DSGlobalStats.IncrementDisasterCount(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SpawnRift 异常: " + dsEx.Message); }
 
-            // 应用裂隙视觉效果
             ApplyRiftVisualEffect(rift);
 
-            // v0.27.31 真正的空间裂隙：落点地形撕裂成裂隙/深坑（消散后自动恢复）
             try { FillRiftTerrain(rift); }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 裂隙地形撕裂异常: " + dsEx.Message); }
 
-            // v0.59.40 生成瞬间播破开动画并挂定格帧（持续期定格，消散时播收拢段）
             try { PlayRiftOpening(rift); }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 裂隙虚空涌动异常: " + dsEx.Message); }
 
@@ -314,7 +267,6 @@ namespace Code.Disaster
                 x, y, rift.Power, rift.VisualScale, _barrierIntegrity));
         }
 
-        /// <summary>更新现有裂隙（过期移除，恢复被修改的地块）</summary>
         private static void UpdateRifts()
         {
             int currentYear = GetCurrentYear();
@@ -322,7 +274,6 @@ namespace Code.Disaster
             {
                 if (currentYear - r.BirthYear >= r.Duration)
                 {
-                    // 裂隙消散：先摘定格帧并播收拢动画，再恢复被修改的原始地块类型
                     try { PlayRiftClosing(r); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[裂隙收拢] " + dsEx.Message); }
                     int restoredTiles = RestoreRiftVisualEffect(r);
                     DSDebug.Verbose(string.Format("[GeneCultivation] 虚空裂隙#{0} 已消散，已恢复{1}个地块", r.Id, restoredTiles));
@@ -332,11 +283,6 @@ namespace Code.Disaster
             });
         }
 
-        /// <summary>恢复裂隙修改的地块为原始类型。
-        /// v0.59.37：重写——旧实现反射 map/tile 再手写字段 "type"，三处全落空：
-        /// World.world.map 是字段但 tile 的类型承载是属性 Type（背后 cur_tile_type 私有字段），
-        /// GetField("type") 恒为 null，还原从未生效。现在直接走原版合法通道：
-        /// World.world.GetTileSimple + MapAction.terraformTile（带 zone 登记 / dirty / 重渲染）。</summary>
         private static int RestoreRiftVisualEffect(VoidRift rift)
         {
             if (rift == null || rift.ModifiedTiles == null || rift.ModifiedTiles.Count == 0) return 0;
@@ -345,7 +291,7 @@ namespace Code.Disaster
             int restored = 0;
             TerraformOptions opt = null;
             try { opt = AssetManager.terraform.get("nothing"); } catch { }
-            if (opt == null) return 0;   // 原版资产缺失时不硬写
+            if (opt == null) return 0;
 
             for (int i = 0; i < rift.ModifiedTiles.Count; i++)
             {
@@ -355,8 +301,8 @@ namespace Code.Disaster
                 {
                     WorldTile tile = World.world.GetTileSimple(mt.X, mt.Y);
                     if (tile == null) continue;
-                    if (tile.hasBuilding()) continue;   // 还原期间被建了城/房子就不动它，避免拆玩家建筑
-                    if (tile.Type == mt.OriginalType && tile.top_type == mt.OriginalTop) continue;   // 已是原样
+                    if (tile.hasBuilding()) continue;
+                    if (tile.Type == mt.OriginalType && tile.top_type == mt.OriginalTop) continue;
 
                     MapAction.terraformTile(tile, mt.OriginalType, mt.OriginalTop, opt);
                     restored++;
@@ -368,10 +314,6 @@ namespace Code.Disaster
             return restored;
         }
 
-        /// <summary>裂隙对附近单位造成伤害（所有单位，不仅仅是超能者）</summary>
-        // v0.47.4：改为「单位外层 / 裂隙内层」的单趟遍历，并用平方距离先筛。
-        // 原来是 裂隙×单位 的嵌套（O(R×N)）且每对都算一次 sqrt + 读属性；
-        // 现在每个单位只取一次坐标，30 格外的裂隙在开方前就被平方比较筛掉。
         private static readonly List<(float X, float Y, float Power)> _activeRiftSnapshot =
             new List<(float, float, float)>(16);
 
@@ -405,16 +347,13 @@ namespace Code.Disaster
                         float dx = r.X - p.x;
                         float dy = r.Y - p.y;
                         float sq = dx * dx + dy * dy;
-                        if (sq > 900f) continue;          // 30 格平方，先粗筛
+                        if (sq > 900f) continue;
                         float dist = Mathf.Sqrt(sq);
 
-                        // 裂隙影响范围30格（扩大范围，增强效果）
-                        float damage = r.Power * (1f - dist / 30f) * 2f; // 伤害翻倍
+                        float damage = r.Power * (1f - dist / 30f) * 2f;
 
-                        // 获取境界（用于后面的虚空侵蚀状态和统计判断）
                         int tier = CultivationData.GetRealmTier(actor);
 
-                        // 接入GE公式（基因能量统一公式）：基因能量越高，对虚空裂隙伤害的抗性越高
                         float geArmorBonus = Code.Core.GeneEnergyCalculator.GetArmorBonus(actor);
                         damage *= Mathf.Max(0.1f, 1f - geArmorBonus * 0.5f);
 
@@ -424,23 +363,20 @@ namespace Code.Disaster
                             damagedCount++;
                         }
 
-                        // 裂隙附近的单位自动获得虚空侵蚀状态（15格以内）
                         if (dist < 15f && tier > 0)
                         {
                             DSStatusManager.AddVoidCorruption(actor);
                             corruptedCount++;
-                            // 虚空侵蚀增加失控指数
                             float currentTurb = CultivationData.GetTurbulence(actor);
                             CultivationData.SetTurbulence(actor, Mathf.Min(100f, currentTurb + 2f));
                         }
 
-                        //  统计钩子：裂隙影响范围内（30格）的超能者记录经历灾变
                         if (tier > 0)
                         {
                             try { CultivationData.AddDisasterSurvived(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ApplyRiftDamage 异常: " + dsEx.Message); }
                         }
 
-                        if (!actor.isAlive()) break;   // 已被裂隙打死，不再吃剩余裂隙
+                        if (!actor.isAlive()) break;
                     }
                 }
             }
@@ -450,7 +386,6 @@ namespace Code.Disaster
                 DSDebug.Verbose($"[GeneCultivation] 虚空裂隙伤害: 伤害{damagedCount}个单位, 虚空侵蚀{corruptedCount}个超能者");
             }
 
-            // 天地屏障破碎后的全局效果
             if (_barrierIntegrity <= 0f)
             {
                 ApplyBarrierBrokenEffect();

@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_279.cs
-// 职责: 279 冥界之门：地面裂开，靠近者被拖向另一侧。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>279 冥界之门：地面裂开，靠近者被拖向另一侧。</summary>
     internal sealed class S279System : AbilitySystem
     {
         internal S279System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -18,7 +13,7 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.SpawnField(pCtx, radius, 3.5f, 0.8f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 2f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "slowness", 4f); // 自身也可能被拖入
+                AbilityKit.SelfStatus(pCtx.Caster, "slowness", 4f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)

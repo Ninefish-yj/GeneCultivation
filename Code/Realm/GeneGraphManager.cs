@@ -1,5 +1,4 @@
-﻿// ============================================================
-
+﻿
 using System;
 using System.Collections.Generic;
 using Code.UI;
@@ -9,102 +8,78 @@ using Code.Core;
 
 namespace Code.Realm
 {
-    /// <summary>
-    /// 基因节点解锁条件类型
-    /// </summary>
     public enum GeneUnlockType
     {
-        None,                   // 无解锁条件（原版风格：编辑器直接选）
-        EnergyThreshold,        // 超能能量达到阈值
-        ContinuousCultivation,  // 连续修炼年数
-        CombatKills,            // 战斗击杀数
-        CombatDefense,          // 战斗承受攻击数
-        AbilityUses,            // 超能使用次数
-        LowCorruption,          // 低失控指数持续年数
-        AgeRequirement,         // 年龄要求
-        DeepEnlightenment,      // 深度觉醒次数
-        DomainMaintain,         // 场域维持天数
-        Ritual,                 // 晋升仪式（特殊条件）
-        Special,                // 其他特殊条件
-        SourceUnknown,          // 未知（表达层级>6：本源未展开，无法主动获得）
+        None,
+        EnergyThreshold,
+        ContinuousCultivation,
+        CombatKills,
+        CombatDefense,
+        AbilityUses,
+        LowCorruption,
+        AgeRequirement,
+        DeepEnlightenment,
+        DomainMaintain,
+        Ritual,
+        Special,
+        SourceUnknown,
     }
 
-    /// <summary>
-    /// 基因节点效果类型
-    /// </summary>
     public enum GeneEffectType
     {
-        AttackBonus,        // 攻击加成（百分比）
-        DefenseBonus,       // 防御加成（百分比）
-        SpeedBonus,         // 速度加成（百分比）
-        HealthBonus,        // 生命加成（百分比）
-        EnergyMaxBonus,     // 能量上限加成（百分比）
-        EnergyRegenBonus,   // 能量恢复加成（百分比）
-        CultivationBonus,   // 修炼效率加成（百分比）
-        CorruptionReduction, // 失控指数减少（固定值）
-        CooldownReduction,   // 技能冷却减少（百分比）
-        DamageReduction,     // 伤害减免（百分比）
-        CriticalChance,      // 暴击率（百分比）
-        Lifesteal,           // 吸血（百分比）
-        HealBonus,           // 治疗效果加成（百分比）
-        SpecialAbility       // 特殊能力（解锁被动能力）
+        AttackBonus,
+        DefenseBonus,
+        SpeedBonus,
+        HealthBonus,
+        EnergyMaxBonus,
+        EnergyRegenBonus,
+        CultivationBonus,
+        CorruptionReduction,
+        CooldownReduction,
+        DamageReduction,
+        CriticalChance,
+        Lifesteal,
+        HealBonus,
+        SpecialAbility
     }
 
-    /// <summary>
-    /// 基因节点类型
-    /// </summary>
     public enum GeneNodeType
     {
-        Core,      // 核心节点（必须解锁才能晋升）
-        Main,      // 普通主干节点（非核心，但是主干）
-        Branch     // 分支节点（可选，提供额外效果）
+        Core,
+        Main,
+        Branch
     }
 
-    /// <summary>
-    /// 基因节点定义
-    /// </summary>
     [Serializable]
     public class GeneNode
     {
-        public string Id;              // 节点ID
-        public int Tier;               // 所属境界（1-13）
-        public string NameZh;          // 中文名称
-        public string NameEn;          // 英文名称
-        public string DescZh;          // 中文描述
-        public string DescEn;          // 英文描述
-        public GeneUnlockType UnlockType;  // 解锁条件类型
-        public float UnlockParam1;     // 解锁参数1
-        public float UnlockParam2;     // 解锁参数2
-        public string UnlockHintZh;    // 解锁提示（中文）
-        public string UnlockHintEn;    // 解锁提示（英文）
+        public string Id;
+        public int Tier;
+        public string NameZh;
+        public string NameEn;
+        public string DescZh;
+        public string DescEn;
+        public GeneUnlockType UnlockType;
+        public float UnlockParam1;
+        public float UnlockParam2;
+        public string UnlockHintZh;
+        public string UnlockHintEn;
 
-        // 基因节点效果（解锁后永久生效）
-        public GeneEffectType EffectType;  // 效果类型
-        public float EffectValue;          // 效果值
-        public string EffectDescZh;        // 效果描述（中文）
-        public string EffectDescEn;        // 效果描述（英文）
+        public GeneEffectType EffectType;
+        public float EffectValue;
+        public string EffectDescZh;
+        public string EffectDescEn;
 
-        // 节点类型
-        public GeneNodeType NodeType;      // 核心节点/分支节点
+        public GeneNodeType NodeType;
     }
 
-    /// <summary>
-    /// 基因图谱管理器
-    /// </summary>
     public static class GeneGraphManager
     {
-        // 所有基因节点定义
         private static readonly Dictionary<string, GeneNode> _allNodes = new Dictionary<string, GeneNode>();
         private static readonly Dictionary<int, List<GeneNode>> _nodesByTier = new Dictionary<int, List<GeneNode>>();
         private static bool _initialized = false;
 
-        // ============================================================
-        //  初始化
-        // ============================================================
 
-        /// <summary>
-        /// 初始化基因图谱，定义13阶境界的所有基因节点
-        /// </summary>
         public static void Init()
         {
             if (_initialized) return;
@@ -113,30 +88,18 @@ namespace Code.Realm
             _allNodes.Clear();
             _nodesByTier.Clear();
 
-            // 
-            //  基因图谱
-            //  每个基因自带解锁条件与效果配置（ElementDef）
-            //  基因组合可以产生各种超能效果（ElementCombinationSystem）
-            // 
 
-            // 
-            //  中心节点：基因觉醒（所有超能的起点）
-            // 
             AddNode(MakeNode("gene_center_awakening", 0, UILocalization.Get("graph_gene_awakening_title"), "Gene Awakening",
                 UILocalization.Get("graph_gene_awakening_desc"), "The dormant ability gene begins to awaken, the origin of all abilities",
                 GeneUnlockType.EnergyThreshold, 50f, GeneEffectType.EnergyMaxBonus, 5f, GeneNodeType.Core));
 
-            // 
-            //  48个基因节点：遍历ElementDef，为每个基因创建节点
-            //  解锁条件/效果直接取自元素自身配置
-            // 
             var allElements = ElementDef.AllElements;
             foreach (var elem in allElements)
             {
                 string nodeId = "gene_elem_" + elem.Id.Replace("elem_", "");
                 string descZh = elem.DescZh + UILocalization.Get("graph_element_unlock_desc");
                 string descEn = elem.DescEn + " Can combine with other elements to produce abilities.";
-                
+
                 AddNode(MakeNode(nodeId, 0, elem.NameZh, elem.NameEn,
                     descZh, descEn,
                     elem.UnlockType, elem.UnlockParam, elem.EffectType, elem.EffectValue, elem.NodeType,
@@ -154,9 +117,6 @@ private static void AddNode(GeneNode node)
             _nodesByTier[node.Tier].Add(node);
         }
 
-        /// <summary>
-        /// 简化节点创建（带unlockParam2）
-        /// </summary>
         private static GeneNode MakeNode(string id, int tier, string nameZh, string nameEn,
             string descZh, string descEn,
             GeneUnlockType unlockType, float unlockParam1, float unlockParam2,
@@ -181,9 +141,6 @@ private static void AddNode(GeneNode node)
             };
         }
 
-        /// <summary>
-        /// 简化节点创建（不带unlockParam2）
-        /// </summary>
         private static GeneNode MakeNode(string id, int tier, string nameZh, string nameEn,
             string descZh, string descEn,
             GeneUnlockType unlockType, float unlockParam1,
@@ -195,7 +152,6 @@ private static void AddNode(GeneNode node)
                 customUnlockHintZh, customUnlockHintEn);
         }
 
-        /// <summary>获取效果描述</summary>
         private static string GetEffectDesc(GeneEffectType type, float value, bool zh)
         {
             switch (type)
@@ -217,10 +173,8 @@ private static void AddNode(GeneNode node)
             }
         }
 
-        /// <summary>获取解锁提示（基因系统版）</summary>
         private static string GetUnlockHint(GeneUnlockType type, float p1, float p2, bool zh)
         {
-            // 基因节点：根据解锁类型返回更符合基因系统的描述
             switch (type)
             {
                 case GeneUnlockType.CombatDefense: return zh ? UILocalization.Get("graph_unlock_defense") : "Unlock through defense combat";
@@ -235,9 +189,6 @@ private static void AddNode(GeneNode node)
             }
         }
 
-        /// <summary>
-        /// 获取指定境界的所有基因节点
-        /// </summary>
         public static List<GeneNode> GetNodesByTier(int tier)
         {
             if (!_initialized) Init();
@@ -246,9 +197,6 @@ private static void AddNode(GeneNode node)
             return new List<GeneNode>();
         }
 
-        /// <summary>
-        /// 获取指定ID的基因节点
-        /// </summary>
         public static GeneNode GetNode(string id)
         {
             if (!_initialized) Init();
@@ -257,9 +205,6 @@ private static void AddNode(GeneNode node)
             return null;
         }
 
-        /// <summary>
-        /// 基因节点效果汇总
-        /// </summary>
         public class GeneEffectSummary
         {
             public float AttackBonus = 0f;
@@ -278,9 +223,6 @@ private static void AddNode(GeneNode node)
             public int UnlockedNodeCount = 0;
         }
 
-        /// <summary>
-        /// 计算单位所有已解锁基因节点的效果汇总
-        /// </summary>
         public static GeneEffectSummary CalculateEffects(Actor actor)
         {
             var summary = new GeneEffectSummary();
@@ -343,40 +285,21 @@ private static void AddNode(GeneNode node)
             return summary;
         }
 
-        /// <summary>
-        /// 检查晋升条件：基于基因解锁数量和基因组合数量
-        /// 修炼的一切起始就是基因觉醒和基因
-        /// 低境界需要少量基因，高境界需要多个基因组合
-        /// </summary>
         public static bool AreAllCoreNodesUnlocked(Actor actor, int tier)
         {
-            // 方案B：完全移除基因数量限制，突破条件由深度觉醒/掌控度/能量/失控指数控制
-            // 成神条件在TraitManager.CanAscendToGod中单独判断
-            // 基因是同级的，不靠数量堆砌，靠对超越的深度理解
             return true;
         }
-        
-        /// <summary>
-        /// 获取晋升所需的基因数量（用于UI显示）
-        /// </summary>
+
         public static int GetRequiredElementsForTier(int tier)
         {
-            // 方案B：不再限制基因数量，返回0
-            return 0;
-        }
-        
-        /// <summary>
-        /// 获取晋升所需的组合数量（用于UI显示）
-        /// </summary>
-        public static int GetRequiredCombosForTier(int tier)
-        {
-            // 方案B：不再限制基因组合数量，返回0
             return 0;
         }
 
-        /// <summary>
-        /// 获取所有基因节点
-        /// </summary>
+        public static int GetRequiredCombosForTier(int tier)
+        {
+            return 0;
+        }
+
         public static Dictionary<string, GeneNode> GetAllNodes()
         {
             if (!_initialized) Init();

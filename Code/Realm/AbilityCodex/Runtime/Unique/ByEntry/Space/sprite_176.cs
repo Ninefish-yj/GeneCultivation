@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_176.cs
-// 职责: 176 投影：替身吸引攻击，三段本体也因分神而虚。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>176 投影：替身吸引攻击，三段本体也因分神而虚。</summary>
     internal sealed class ProjectionSystem : AbilitySystem
     {
         internal ProjectionSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

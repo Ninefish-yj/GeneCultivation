@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_300.cs
-// 职责: 300 预言：先立预言，应验时重创脱身；三段预言反噬。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>300 预言：先立预言，应验时重创脱身；三段预言反噬。</summary>
     internal sealed class ProphecySystem : AbilitySystem
     {
         internal ProphecySystem(AbilityCodexEntry pEntry) : base(pEntry) { }

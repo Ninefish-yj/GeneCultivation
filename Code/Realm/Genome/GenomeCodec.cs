@@ -1,17 +1,3 @@
-// ============================================================
-// 文件: GenomeCodec.cs
-// 模组: 基因修炼 (GeneCultivation)
-// 职责: P1 数据层编码/解码（纯函数，无状态）——编码规约见 §4.1
-// 规约（§4.1 编码规约表，必须与实现一致；v0.22.0 实现注记：locus 内分隔用 ':' 避免与字段分隔 '@' 二义）：
-//   - 主数据键 gc_genome，值："条1编码|条2编码|..."
-//   - 每条："type@locus1,locus2,...@superIdx1;idx2@voidIdx1;idx2"
-//     - type：b=大 / m=中 / s=小
-//     - locus：empty=空位点 / "geneId:exprLevel"（如 regen:3）
-//     - superIdx：扩增位点索引列表（分号分隔，可为空）
-//     - voidIdx：虚空位点索引列表（可为空）
-//   - 元数据键 gc_genome_meta："unlocked;fillProgress;seed"（§4.1：解锁条数/填点进度/位阶种子）
-// 健壮性（§5.2）：try-catch + 损坏片段丢弃 + 上限校验（位点≤64、条数≤8）
-// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -19,12 +5,9 @@ using System.Globalization;
 
 namespace Code.Realm.Genome
 {
-    /// <summary>基因组编解码（纯函数，损坏回退，不炸档）</summary>
     public static class GenomeCodec
     {
-        // ---------- 主数据 ----------
 
-        /// <summary>编码染色体列表 → gc_genome 字符串</summary>
         public static string EncodeNucleus(List<GenomeChromosome> chromosomes)
         {
             if (chromosomes == null || chromosomes.Count == 0) return "";
@@ -37,7 +20,6 @@ namespace Code.Realm.Genome
             return string.Join("|", parts);
         }
 
-        /// <summary>解码 gc_genome 字符串 → 染色体列表（损坏片段丢弃，超限截断修复）</summary>
         public static List<GenomeChromosome> DecodeNucleus(string raw)
         {
             var result = new List<GenomeChromosome>();
@@ -50,9 +32,9 @@ namespace Code.Realm.Genome
                 {
                     if (string.IsNullOrEmpty(block)) continue;
                     var chrom = DecodeChromosome(block);
-                    if (chrom == null) continue;                       // 损坏片段丢弃（§5.2）
+                    if (chrom == null) continue;
                     result.Add(chrom);
-                    if (result.Count >= GenomeDef.MaxChromosomeCount) break;  // 条数上限（§5.2）
+                    if (result.Count >= GenomeDef.MaxChromosomeCount) break;
                 }
             }
             catch (Exception e)
@@ -65,14 +47,12 @@ namespace Code.Realm.Genome
 
         private static string EncodeChromosome(GenomeChromosome c)
         {
-            // loci：逗号分隔（locus 内 geneId:exprLevel，':' 见实现注记）
             var loci = new List<string>();
             foreach (var slot in c.Loci)
             {
                 if (slot.IsEmpty) loci.Add("empty");
                 else loci.Add(slot.GeneId + ":" + slot.ExprLevel);
             }
-            // 索引列表：分号分隔
             string amps = string.Join(";", c.AmplifierIndices);
             string voids = string.Join(";", c.VoidIndices);
             return c.TypeCode + "@" + string.Join(",", loci) + "@" + amps + "@" + voids;
@@ -90,15 +70,14 @@ namespace Code.Realm.Genome
 
                 var chrom = new GenomeChromosome(typeCode);
 
-                // loci
                 string[] lociTokens = fields[1].Split(',');
-                if (lociTokens.Length > GenomeDef.MaxLociPerChromosome) return null;   // 位点上限（§5.2）
+                if (lociTokens.Length > GenomeDef.MaxLociPerChromosome) return null;
                 foreach (var tok in lociTokens)
                 {
                     if (string.IsNullOrEmpty(tok)) { chrom.Loci.Add(LocusSlot.Empty()); continue; }
                     if (tok == "empty") { chrom.Loci.Add(LocusSlot.Empty()); continue; }
                     int atIdx = tok.IndexOf(':');
-                    if (atIdx <= 0) return null;   // 非法 locus 格式，整条丢弃
+                    if (atIdx <= 0) return null;
                     string geneId = tok.Substring(0, atIdx);
                     int level;
                     if (!int.TryParse(tok.Substring(atIdx + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out level))
@@ -106,7 +85,6 @@ namespace Code.Realm.Genome
                     chrom.Loci.Add(new LocusSlot(geneId, level));
                 }
 
-                // amplifier / void 索引（可能缺字段，空则无）
                 if (fields.Length >= 3) ParseIndices(fields[2], chrom.AmplifierIndices);
                 if (fields.Length >= 4) ParseIndices(fields[3], chrom.VoidIndices);
 
@@ -133,14 +111,12 @@ namespace Code.Realm.Genome
             }
         }
 
-        // ---------- 元数据 ----------
 
-        /// <summary>基因组元数据（§4.1：解锁条数 / 填点进度 / 位阶种子）</summary>
         public struct GenomeMeta
         {
-            public int UnlockedCount;   // 已解锁染色体条数
-            public float FillProgress;  // 当前填点进度（0~1 区间）
-            public int Seed;            // 位阶种子（染色体生成确定性）
+            public int UnlockedCount;
+            public float FillProgress;
+            public int Seed;
 
             public static GenomeMeta Default() => new GenomeMeta { UnlockedCount = 1, FillProgress = 0f, Seed = 0 };
         }

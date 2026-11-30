@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_259.cs
-// 职责: 259 生生不息：大地自我繁衍，域内持续回血与护体；三段被生命长河裹挟。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>259 生生不息：大地自我繁衍，域内持续回血与护体；三段被生命长河裹挟。</summary>
     internal sealed class S259System : AbilitySystem
     {
         internal S259System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -22,9 +17,9 @@ namespace Code.Realm.AbilityCodex
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.07f + missing * 0.05f));
             if (pCtx.Stage >= 2)
                 AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center, radius,
-                    AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.05f); // 二段：繁衍更快，再生一波
+                    AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.05f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "slowness", 7f); // 被生命长河裹挟，身不由己
+                AbilityKit.SelfStatus(pCtx.Caster, "slowness", 7f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
@@ -33,7 +28,7 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center, radius,
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.06f);
             if (pCtx.Stage >= 2)
-                AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.008f); // 长河也流经自身
+                AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.008f);
         }
     }
 }

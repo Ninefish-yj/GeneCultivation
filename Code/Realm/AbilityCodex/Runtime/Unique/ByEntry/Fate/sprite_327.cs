@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_327.cs
-// 职责: 327 福祸相依：福祸在目标身上快速翻转，连施法者也难辨。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>327 福祸相依：福祸在目标身上快速翻转，连施法者也难辨。</summary>
     internal sealed class S327System : AbilitySystem
     {
         internal S327System(AbilityCodexEntry pEntry) : base(pEntry) { }

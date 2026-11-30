@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_350.cs
-// 职责: 350 解构：看透机械结构，一击瘫痪；看清自己也心神不宁。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>350 解构：看透机械结构，一击瘫痪；看清自己也心神不宁。</summary>
     internal sealed class S350System : AbilitySystem
     {
         internal S350System(AbilityCodexEntry pEntry) : base(pEntry) { }

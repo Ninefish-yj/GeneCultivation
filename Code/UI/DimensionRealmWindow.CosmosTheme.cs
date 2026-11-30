@@ -1,8 +1,3 @@
-// ============================================================
-// 文件: DimensionRealmWindow.CosmosTheme.cs
-// 职责: 维度空间「星海星盘」外观——色板、程序化贴图、样式与基础绘制
-// 说明: 贴图/样式全部窗口级缓存；OnGUI 内不再 new Texture2D / GUIStyle
-// ============================================================
 
 using UnityEngine;
 
@@ -10,7 +5,6 @@ namespace Code.UI
 {
     public partial class DimensionRealmWindow
     {
-        /// <summary>星海色板：深紫黑底 + 金色星盘</summary>
         private static class Cosmic
         {
             public static readonly Color Void       = new Color(0.030f, 0.020f, 0.060f, 1f);
@@ -302,7 +296,6 @@ namespace Code.UI
             };
             _cosRuleStyle.normal.background = _cosWhiteTex;
 
-            // v0.59.16：字体倍率放大后不再上下裁字（自建样式统一允许溢出）
             DSGUISkinHelper.AllowOverflow(_cosArtTitleStyle, _cosPanelTitleStyle, _cosBodyStyle, _cosSmallStyle,
                 _cosGlyphStyle, _cosNavStyle, _cosCardTitleStyle, _cosButtonStyle, _cosRowStyle,
                 _cosRowActiveStyle, _cosDangerStyle);
@@ -324,7 +317,6 @@ namespace Code.UI
             GUI.color = old;
         }
 
-        /// <summary>深紫玻璃面板 + 金色发丝描边 + 四角金饰</summary>
         private void DrawGlassPanel(Rect pRect)
         {
             DrawTint(pRect, _cosWhiteTex, Cosmic.Glass);

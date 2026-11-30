@@ -3,10 +3,6 @@ using Code.Core;
 
 namespace Code.Realm
 {
-    /// <summary>
-    /// 纪元桥接：把我们模组的纪元系统和原版WorldAge系统对接
-    /// （v0.21.47 起用 DSReflectionHelper 反射访问 era_manager，兼容非 publicized 环境）
-    /// </summary>
     public static class EraBridge
     {
         private static bool _initialized = false;
@@ -30,7 +26,6 @@ namespace Code.Realm
             }
         }
 
-                /// <summary>切换到超神纪元（age_ds_transcendent）</summary>
         public static bool SwitchToTranscendentAge()
         {
             try
@@ -45,7 +40,6 @@ namespace Code.Realm
                     return false;
                 }
 
-                // 槽位0 = 当前纪元槽
                 mgr.setAgeToSlot(trueGodAge, 0);
                 DSDebug.Verbose("[EraBridge] 已切换到超神纪元（age_ds_transcendent）");
                 return true;
@@ -57,7 +51,6 @@ namespace Code.Realm
             }
         }
 
-        /// <summary>突破到真神级/超神级时，自动切换到超神纪元</summary>
         public static void OnTranscendenceBreakthrough(int newTier)
         {
             try

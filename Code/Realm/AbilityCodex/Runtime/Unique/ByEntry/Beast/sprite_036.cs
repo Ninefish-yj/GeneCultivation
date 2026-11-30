@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_036.cs
-// 职责: 036 壁虎断尾：断尾求生，三段连本体也虚弱。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>036 壁虎断尾：断尾求生，三段连本体也虚弱。</summary>
     internal sealed class GeckoTailSystem : AbilitySystem
     {
         internal GeckoTailSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

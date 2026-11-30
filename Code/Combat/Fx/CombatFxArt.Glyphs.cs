@@ -1,10 +1,4 @@
-﻿// ============================================================
-// 文件: CombatFxArt.Glyphs.cs
-// 归属: CombatFxArt（程序化战斗图元工厂）
-// 职责: 元素/状态专属 alpha 图元
-// 说明: 由原 CombatFxArt.cs 按职责拆分，方法体与行为未改动。
-// ============================================================
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -12,17 +6,11 @@ namespace Code.Combat.Fx
 {
     internal static partial class CombatFxArt
     {
-        // ================================================================
-        // v0.21.6 形态图元库：程序化生成，按图鉴条目的 Art 名称取用。
-        // 全部 64×64、白膜 alpha（颜色由 AbilityCodexArt.Tint 运行时叠加）。
-        // seed 只改变形变细节（尖角数/环数/刃数/弯曲度），不改变大众认知意象。
-        // ================================================================
 
-        /// <summary>火苗：下宽上尖焰体，seed 控制焰尖摆动角度。</summary>
         private static float GlyphFlameAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
-            float bend = ((seed % 5) - 2) * 0.06f;           // 焰尖左右摆
+            float bend = ((seed % 5) - 2) * 0.06f;
             float a = 0f;
             for (int i = -1; i <= 1; i++)
             {
@@ -37,7 +25,6 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>六角冰晶：主棱×6 + 次级棱，seed 控制次级棱长度。</summary>
         private static float GlyphIceCrystalAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
@@ -48,7 +35,6 @@ namespace Code.Combat.Fx
                 float ang = i * Mathf.PI / 3f + ((seed % 2) * 0.05f);
                 float ex = cx + Mathf.Cos(ang) * R, ey = cy + Mathf.Sin(ang) * R;
                 a = Mathf.Max(a, SegGlow(x, y, cx, cy, ex, ey, 2.6f));
-                // 次级棱（v 形分支）
                 float bx = cx + Mathf.Cos(ang) * R * 0.55f, by = cy + Mathf.Sin(ang) * R * 0.55f;
                 float off = ang + Mathf.PI / 2f;
                 float br = R * (0.3f + (seed % 4) * 0.06f);
@@ -58,7 +44,6 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>Z 闪电：多段折线，seed 控制折点数量。</summary>
         private static float GlyphBoltAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
@@ -74,13 +59,11 @@ namespace Code.Combat.Fx
                 if (i > 0) a = Mathf.Max(a, SegGlow(x, y, px, py, nx, ny, 3.4f));
                 px = nx; py = ny;
             }
-            // 侧支闪电
             float sx = cx - 4f, sy = cy;
             a = Mathf.Max(a, SegGlow(x, y, sx, sy, sx - 12f, sy - 8f, 2.2f));
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>三斜刃：三片风刃绕中心，seed 控制刃夹角。</summary>
         private static float GlyphWindEdgeAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
@@ -92,7 +75,6 @@ namespace Code.Combat.Fx
                 float sx = cx + Mathf.Cos(ang) * 6f, sy = cy + Mathf.Sin(ang) * 6f;
                 float ex = cx + Mathf.Cos(ang) * 24f, ey = cy + Mathf.Sin(ang) * 24f;
                 a = Mathf.Max(a, SegGlow(x, y, sx, sy, ex, ey, 4f));
-                // 刃尖三角
                 float txa = ex + Mathf.Cos(ang + 0.5f) * 6f, tya = ey + Mathf.Sin(ang + 0.5f) * 6f;
                 float txb = ex + Mathf.Cos(ang - 0.5f) * 6f, tyb = ey + Mathf.Sin(ang - 0.5f) * 6f;
                 a = Mathf.Max(a, TriGlow(x, y, ex, ey, txa, tya, txb, tyb));
@@ -100,7 +82,6 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>波纹+水滴：同心波纹与一滴水珠，seed 控制波数。</summary>
         private static float GlyphWaveAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
@@ -113,7 +94,6 @@ namespace Code.Combat.Fx
                 float edge = Mathf.Abs(d - r);
                 if (edge < 2.2f) a = Mathf.Max(a, (1f - edge / 2.2f) * 0.8f);
             }
-            // 水滴（泪形）
             float dx = cx - 8f + (seed % 3), dy = cy - 14f;
             float dDrop = Mathf.Sqrt((x - dx) * (x - dx) + (y - dy) * (y - dy));
             if (dDrop < 6f) a = Mathf.Max(a, 0.9f * (1f - dDrop / 6f * 0.4f));
@@ -122,7 +102,6 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>菱形岩：粗棱菱形+内裂，seed 控制棱角。</summary>
         private static float GlyphRockAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
@@ -135,19 +114,16 @@ namespace Code.Combat.Fx
             float d4 = SegDist(x, y, cx + 18f, cy + 6f, cx - 8f, cy + 22f);
             float t = 3.2f;
             a = Mathf.Max(Mathf.Max(a, 1f - Mathf.Min(d1, d3) / t), 1f - Mathf.Min(d2, d4) / t);
-            // 内裂
             float cr = ((seed / 5) % 3) * 0.3f + 0.5f;
             a = Mathf.Max(a, SegGlow(x, y, cx - cr * 8f, cy - cr * 6f, cx + cr * 6f, cy + cr * 4f, 2f));
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>冷刃弧：双刃弧形交错，seed 控制弧向。</summary>
         private static float GlyphMetalEdgeAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
             float a = 0f;
             int dir = (seed % 2) == 0 ? 1 : -1;
-            // 两道弧刃（贝塞尔式：用多段折线近似）
             for (int i = 0; i <= 12; i++)
             {
                 float t = i / 12f;
@@ -163,9 +139,8 @@ namespace Code.Combat.Fx
             }
             return Mathf.Clamp01(a);
         }
-        private static float prev1x, prev1y, prev2x, prev2y;   // 弧线折点暂存
+        private static float prev1x, prev1y, prev2x, prev2y;
 
-        /// <summary>光芒星：核心星芒（8~16 芒），seed 控制芒数。</summary>
         private static float GlyphHolyRayAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
@@ -183,7 +158,6 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>暗弧+瞳：弧带环抱瞳点，seed 控制瞳位。</summary>
         private static float GlyphShadowArcAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
@@ -197,7 +171,6 @@ namespace Code.Combat.Fx
                 if (i > 0) a = Mathf.Max(a, SegGlow(x, y, prevArcX, prevArcY, px, py, 2.8f));
                 prevArcX = px; prevArcY = py;
             }
-            // 瞳（中心竖瞳）
             float dx = cx + ((seed % 5) - 2) * 2f, dy = cy;
             float dEye = Mathf.Sqrt((x - dx) * (x - dx) + ((y - dy) * 0.45f) * ((y - dy) * 0.45f));
             if (dEye < 6f) a = Mathf.Max(a, 0.95f * (1f - dEye / 6f * 0.3f));
@@ -205,7 +178,6 @@ namespace Code.Combat.Fx
         }
         private static float prevArcX, prevArcY;
 
-        /// <summary>血滴：悬垂血滴+溅点，seed 控制滴数。</summary>
         private static float GlyphBloodDropAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
@@ -217,20 +189,17 @@ namespace Code.Combat.Fx
                 float dy = cy - (i == 0 ? 6f : -6f);
                 float d = Mathf.Sqrt((x - dx) * (x - dx) + (y - dy) * (y - dy));
                 if (d < 8f) a = Mathf.Max(a, 0.9f * (1f - d / 8f * 0.35f));
-                // 滴尾
                 float seg = SegDist(x, y, dx, dy + 2f, dx + 2f, dy + 13f);
                 if (seg < 3f) a = Mathf.Max(a, (1f - seg / 3f) * 0.85f);
             }
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>骨镰：镰刃弧+柄，seed 控制刃弯。</summary>
         private static float GlyphBoneScytheAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
             float a = 0f;
             float bend = 0.15f + (seed % 4) * 0.05f;
-            // 刃弧（上半圆弧）
             for (int i = 0; i <= 18; i++)
             {
                 float t = i / 18f;
@@ -239,21 +208,18 @@ namespace Code.Combat.Fx
                 if (i > 0) a = Mathf.Max(a, SegGlow(x, y, prevSx, prevSy, px, py, 3.4f));
                 prevSx = px; prevSy = py;
             }
-            // 柄
             float hx1 = cx - 14f, hy1 = cy + 14f, hx2 = cx + 16f, hy2 = cy - 6f;
             a = Mathf.Max(a, SegGlow(x, y, hx1, hy1, hx2, hy2, 2.8f));
             return Mathf.Clamp01(a);
         }
         private static float prevSx, prevSy;
 
-        /// <summary>心：经典心形，seed 控制比例。</summary>
         private static float GlyphHeartAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
             float a = 0f;
-            float k = 0.8f + (seed % 3) * 0.1f;    // 心尖长度
+            float k = 0.8f + (seed % 3) * 0.1f;
             float nx = (x - cx) / 24f, ny = (y - cy) / 24f;
-            // 隐式心形曲线 x²+(y-k√|x|)²=1 的近似：到曲面的距离
             float fx = Mathf.Abs(nx);
             float yy = ny * 1.15f - k * 0.35f * Mathf.Sqrt(fx);
             float curve = fx * fx + yy * yy;
@@ -266,7 +232,6 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>眼瞳：眼型+瞳孔，seed 控制瞳偏移。</summary>
         private static float GlyphEyeAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
@@ -280,14 +245,12 @@ namespace Code.Combat.Fx
                 else if (d < 0.72f) a = Mathf.Max(a, 0.6f);
                 else a = Mathf.Max(a, 0.15f);
             }
-            // 瞳孔
             float pox = cx + ((seed % 5) - 2) * 3f, poy = cy + ((seed / 5) % 3 - 1) * 3f;
             float pd = Mathf.Sqrt((x - pox) * (x - pox) + (y - poy) * (y - poy));
             if (pd < 5f) a = Mathf.Max(a, 0.95f * (1f - pd / 5f * 0.2f));
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>爪印：三道爪痕，seed 控制间距。</summary>
         private static float GlyphClawAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
@@ -298,13 +261,11 @@ namespace Code.Combat.Fx
                 float bx = cx + i * gap, by = cy + 16f;
                 float ex = bx + (i * 3f) + ((seed % 2) * 2f), ey = cy - 14f - Mathf.Abs(i) * 3f;
                 a = Mathf.Max(a, SegGlow(x, y, bx, by, ex, ey, 4f));
-                // 爪尖三角
                 a = Mathf.Max(a, TriGlow(x, y, ex, ey, ex + 5f, ey + 4f, ex - 3f, ey + 6f));
             }
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>沙漏：双三角+中腰，seed 控制沙量。</summary>
         private static float GlyphHourglassAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
@@ -314,7 +275,6 @@ namespace Code.Combat.Fx
             a = Mathf.Max(a, SegGlow(x, y, topX, topY, cx + 14f, cy, 3f));
             a = Mathf.Max(a, SegGlow(x, y, cx - 14f, cy, botX, botY, 3f));
             a = Mathf.Max(a, SegGlow(x, y, cx + 14f, cy, botX, botY, 3f));
-            // 沙（下半填充点）
             float sandY = cy + 4f + (seed % 4) * 2f;
             for (int sy = (int)cy + 6; sy < (int)(cy + 18f); sy += 4)
             {
@@ -324,13 +284,11 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>月牙：新月弧，seed 控制弯度。</summary>
         private static float GlyphMoonAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
             float a = 0f;
             float bend = 10f + (seed % 3) * 2f;
-            // 外弧与内弧之间的月牙带
             float dOut = Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
             float innerCx = cx + bend, innerCy = cy;
             float dIn = Mathf.Sqrt((x - innerCx) * (x - innerCx) + (y - innerCy) * (y - innerCy));
@@ -343,14 +301,12 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>毒滴+气泡：毒液滴与升腾气泡，seed 控制泡数。</summary>
         private static float GlyphToxicAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
             float a = 0f;
             float d = Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
             if (d < 10f) a = Mathf.Max(a, 0.75f * (1f - d / 10f * 0.3f));
-            // 升腾气泡
             int bubbles = 2 + (seed % 3);
             for (int i = 0; i < bubbles; i++)
             {
@@ -362,7 +318,6 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>雾团：多斑雾云，seed 控制斑点数。</summary>
         private static float GlyphVaporAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
@@ -379,7 +334,6 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>链环：双环相扣，seed 控制环径。</summary>
         private static float GlyphChainAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
@@ -394,13 +348,11 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>光翼：展翅双翼，seed 控制翼展。</summary>
         private static float GlyphWingAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
             float a = 0f;
             float span = 20f + (seed % 3) * 4f;
-            // 左翼（肩→翼尖，羽状三层）
             for (int i = 0; i < 3; i++)
             {
                 float y0 = cy - 6f + i * 6f;
@@ -416,19 +368,18 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>星芒：粗星（五角星形），seed 控制星角。</summary>
         private static float GlyphStarAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
             float a = 0f;
             float r = 22f;
-            int pts = 5 + (seed % 2) * 2;    // 5 或 7 角星
+            int pts = 5 + (seed % 2) * 2;
             float d = Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
             if (d > r) return 0f;
             float theta = Mathf.Atan2(y - cy, x - cx) + Mathf.PI / 2f;
             float step = Mathf.PI * 2f / pts;
             float k = theta / step - Mathf.Floor(theta / step);
-            float inSeg = Mathf.Min(k, 1f - k) * step;   // 0~step/2
+            float inSeg = Mathf.Min(k, 1f - k) * step;
             float halfStep = step * 0.5f;
             float inR = r * (0.62f + (seed % 4) * 0.03f);
             float edge = inR + (r - inR) * (inSeg / halfStep);
@@ -436,7 +387,6 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>符环：外环+符文短线，seed 控制符数。</summary>
         private static float GlyphSigilAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
@@ -445,7 +395,6 @@ namespace Code.Combat.Fx
             float d = Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
             float edge = Mathf.Abs(d - r);
             if (edge < 3f) a = Mathf.Max(a, (1f - edge / 3f) * 0.9f);
-            // 内符短线
             int glyphs = 4 + (seed % 4);
             for (int i = 0; i < glyphs; i++)
             {
@@ -457,7 +406,6 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>冲击双环：两同心环，seed 控制环距。</summary>
         private static float GlyphRippleAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
@@ -470,12 +418,10 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>盾形：圆盾+中脊，seed 控制盾宽。</summary>
         private static float GlyphShieldAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
             float a = 0f;
-            // 盾外缘（下半圆+上收）
             float nx = (x - cx) / 22f, ny = (y - cy) / 24f;
             float d = nx * nx + ny * ny;
             if (d < 1.05f)
@@ -484,13 +430,11 @@ namespace Code.Combat.Fx
                 if (band < 0.2f) a = Mathf.Max(a, (0.2f - band) / 0.2f);
                 else if (d < 0.8f) a = Mathf.Max(a, 0.25f);
             }
-            // 中脊
             float seg = SegDist(x, y, cx, cy - 20f, cx, cy + 20f);
             if (seg < 3f) a = Mathf.Max(a, (1f - seg / 3f) * 0.8f);
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>藤蔓：卷曲藤枝，seed 控制卷数。</summary>
         private static float GlyphVineAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
@@ -507,7 +451,6 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>结晶：多面晶体（菱形柱+边），seed 控制切面。</summary>
         private static float GlyphPrismAt(int x, int y, int w, int h, int seed)
         {
             float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
@@ -518,13 +461,10 @@ namespace Code.Combat.Fx
             a = Mathf.Max(a, SegGlow(x, y, tx, cy - 22f, cx + 16f, cy + 12f, 3.2f));
             a = Mathf.Max(a, SegGlow(x, y, cx - 14f, cy + 16f, cx + 6f, cy + 22f, 3f));
             a = Mathf.Max(a, SegGlow(x, y, cx + 16f, cy + 12f, cx - 6f, cy + 22f, 3f));
-            // 内切面
             a = Mathf.Max(a, SegGlow(x, y, tx, cy - 22f, cx, cy, 1.8f));
             return Mathf.Clamp01(a);
         }
 
-        // ---- 几何助手 ----
-        /// <summary>线段距离（点-线段最近距离）。</summary>
         private static float SegDist(float x, float y, float x1, float y1, float x2, float y2)
         {
             float dx = x2 - x1, dy = y2 - y1;
@@ -534,7 +474,6 @@ namespace Code.Combat.Fx
             return Mathf.Sqrt((x - px) * (x - px) + (y - py) * (y - py));
         }
 
-        /// <summary>线段辉光（带核心亮度）。</summary>
         private static float SegGlow(float x, float y, float x1, float y1, float x2, float y2, float thick)
         {
             float d = SegDist(x, y, x1, y1, x2, y2);
@@ -542,7 +481,6 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(1f - d / thick);
         }
 
-        /// <summary>三角形内亮度（点 P 到三角形三边最近距离衰减）。</summary>
         private static float TriGlow(float x, float y, float ax, float ay, float bx, float by, float cx2, float cy2)
         {
             float d = Mathf.Min(
@@ -553,6 +491,5 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(1f - d / t);
         }
 
-        // ================================================================
     }
 }

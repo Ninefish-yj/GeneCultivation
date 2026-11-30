@@ -1,7 +1,3 @@
-// ============================================================
-// 文件: AbilityCodexPanel.Frame.cs
-// 职责: 窗口框架——OnGUI 生命周期、缩放拖拽、页签栏与页面分发
-// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -23,7 +19,6 @@ namespace Code.UI
     {
 	private void OnGUI()
 	{
-		// v0.47.0：IMGUI 绘制成本归因（Layout/Repaint 每帧都会进）
 		long perfT0 = Code.Core.PerfMeter.Begin();
 		try { OnGUICore(); }
 		finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.UiGui, perfT0); }
@@ -31,11 +26,9 @@ namespace Code.UI
 
 	private void OnGUICore()
 	{
-            Code.UI.DSUIScroll.CloseAll();   // v0.26.115：清掉上一帧异常残留的滚动裁剪
-		// 如果维度空间窗口可见，跳过超能图鉴面板的绘制，避免上下两层重叠
+            Code.UI.DSUIScroll.CloseAll();
 		if (Code.UI.DimensionRealmWindow.IsVisible())
 		{
-			// v0.26.90：基因图谱窗口已删除（用户否决，孤儿窗口）
 			try { Code.UI.DimensionRealmWindow.Instance.OnGUI(); } catch { }
 			return;
 		}
@@ -44,11 +37,7 @@ namespace Code.UI
 		{
 			try
 			{
-				// v0.59.13：登神录绘制期间切换银灰 HUD 皮肤，finally 还原（不影响排行榜/超能树）
 				DSUITheme.PushSilver();
-			// === 图谱式自绘窗口（布局仍为流式）===
-			// v0.26.41：标题栏高度按标题实际换行高度给（大字不再被 30px 裁掉）
-			// v0.59.14：品牌带（参考 STELLAR EXODUS 加载屏）——左 logo 星芒 + 双行标题，右上 SECTOR 状态代号 + 关闭
 			GUIStyle titleStyle = CosmicWidgets.SerifTitle(16, TextAnchor.UpperLeft);
 			float titleTextH = Code.UI.DSUIText.Height(UILocalization.Get("panel_title"), titleStyle, _windowRect.width - 180f);
 			float titleBarH = Mathf.Max(44f, titleTextH + 24f);
@@ -56,7 +45,6 @@ namespace Code.UI
 			Rect titleRect = new Rect(_windowRect.x, _windowRect.y, _windowRect.width, titleBarH);
 			Rect closeRect = new Rect(_windowRect.xMax - Mathf.Max(44f, titleBarH + 14f), _windowRect.y + 1f, Mathf.Max(40f, titleBarH - 2f), titleBarH - 2f);
 			Event current = Event.current;
-			// 拖动：MouseDrag/MouseUp 在绘制前处理（不影响控件）
 			if (current != null && current.type == EventType.MouseDrag && _isDragging)
 			{
 				_windowRect.position = _dragStartWindowPos + (current.mousePosition - _dragStartMouse);
@@ -67,23 +55,15 @@ namespace Code.UI
 				_isDragging = false;
 				current.Use();
 			}
-			// 阶位图鉴页自带一枚主星芒，窗口级星芒关掉，避免两团光环叠加
 			CosmicCanvas.DrawBackdrop(_windowRect, 0.86f, 0.12f, 0.10f, _currentTab != Tab.RealmCodex);
-			// v0.59.15：品牌带不再铺独立底纹，直接透出星海底
-			// v0.59.14：内容区低调程序化星芒/点阵背景（低透明度，不占用列表空间）
-			// v0.59.15：内容区由 CosmicCanvas.DrawBackdrop 统一绘制，移除旧点阵背景
-			// （旧 DrawStarfield 已移除）
-			// 品牌带底边金强调线 + 窗口银发丝描边 + 四角直角括号
 			GUI.color = new Color(DSUITheme.AccentLime.r, DSUITheme.AccentLime.g, DSUITheme.AccentLime.b, 0.55f);
 			GUI.DrawTexture(new Rect(titleRect.x, titleRect.yMax - 1f, titleRect.width, 1f), Texture2D.whiteTexture);
 			DrawHudFrame(_windowRect);
 
-			// 左侧程序化 logo 星芒
 			float logoSize = Mathf.Min(30f, titleBarH - 14f);
 			Rect logoRect = new Rect(titleRect.x + 14f, titleRect.y + (titleBarH - logoSize) / 2f, logoSize, logoSize);
 			DrawBrandMark(logoRect);
 
-			// 双行标题（logo 右侧）：上方大写副标，下方主标题
 			float textX = logoRect.xMax + 12f;
 			float textW = Mathf.Max(120f, closeRect.x - textX - 150f);
 			GUIStyle subStyle = DSGUIStylePool.Label(Mathf.Max(9, _currentFontSize - 5), FontStyle.Normal, false, TextAnchor.UpperLeft);
@@ -94,7 +74,6 @@ namespace Code.UI
 			Code.UI.DSUIText.Draw(new Rect(textX, titleRect.y + 5f + subH, textW, titleTextH), UILocalization.Get("panel_title"), titleStyle);
 			GUI.color = Color.white;
 
-			// 右上状态行：SECTOR // 页签代号（银灰）+ 编号（荧光绿），截图 USER // GUEST-SECURE 式
 			string code = TabCodes[(int)_currentTab];
 			GUIStyle statusStyle = DSGUIStylePool.Label(Mathf.Max(9, _currentFontSize - 5), FontStyle.Normal, false, TextAnchor.UpperRight);
 			GUIStyle codeStyle = DSGUIStylePool.Label(Mathf.Max(8, _currentFontSize - 6), FontStyle.Normal, false, TextAnchor.UpperRight);
@@ -118,10 +97,8 @@ namespace Code.UI
 			GUI.color = Color.white;
 			Rect contentRect = new Rect(_windowRect.x, _windowRect.y + titleBarH, _windowRect.width,
 				Mathf.Max(80f, _windowRect.height - titleBarH - FooterH));
-			_contentScreenRect = contentRect;   // v0.26.95：触控滚动判定区域
+			_contentScreenRect = contentRect;
 			GUILayout.BeginArea(contentRect);
-			// v0.26.115：内容绘制异常隔离——异常时先关掉所有已开的滚动裁剪，
-			// 再关 Area（两者都 try，避免"pushing more GUIClips than popping"每帧刷屏）
 			try
 			{
 				DrawWindowContent();
@@ -133,13 +110,10 @@ namespace Code.UI
 			}
 			try { GUILayout.EndArea(); } catch (Exception) { }
 
-			// v0.59.15：底部状态条（三段式收口）——页签代号 + 解锁进度
 			string footerLeft = "SECTOR " + TabCodes[(int)_currentTab] + "  ·  " + UILocalization.Get(TabKeys[(int)_currentTab]);
 			if (_currentTab == Tab.RealmCodex) footerLeft += "  ·  " + GetUnlockedRealmCount() + " / 13";
 			CosmicWidgets.InfoFooter(new Rect(_windowRect.x, _windowRect.yMax - 28f, _windowRect.width, 28f),
 				footerLeft, null, null, null);
-			// 拖动启动检测：放在所有控件绘制之后，控件优先处理点击；
-			// 若事件未被控件消费（仍为MouseDown）且鼠标在窗口空白区域（非关闭按钮/非调整手柄），则启动拖动
 			Rect resizeHandle = new Rect(_windowRect.xMax - 22f, _windowRect.yMax - 22f, 20f, 20f);
 			if (current != null && current.type == EventType.MouseDown && current.button == 0
 			    && titleRect.Contains(current.mousePosition)
@@ -150,7 +124,6 @@ namespace Code.UI
 				_dragStartWindowPos = _windowRect.position;
 				current.Use();
 			}
-			// tooltip（屏幕坐标，Area 外绘制）
 			if (!string.IsNullOrEmpty(GUI.tooltip))
 			{
 				Vector2 mousePosition = Event.current.mousePosition;
@@ -158,7 +131,6 @@ namespace Code.UI
 				GUIContent val = new GUIContent(tooltip);
 				Vector2 val2 = GUI.skin.label.CalcSize(val);
 				float num3 = Mathf.Min(val2.x + 16f, (_windowRect).width - 20f);
-				// v0.26.37：按实测换行高度算提示框高度（字体倍率放大后不再裁字）
 				float num4 = Code.UI.DSUIText.Height(tooltip, GUI.skin.label, num3 - 16f) + 10f;
 				float num5 = mousePosition.x + 12f;
 				float num6 = mousePosition.y + 12f;
@@ -195,29 +167,22 @@ namespace Code.UI
 			}
 		}
 
-		// 绘制排行榜独立窗口（v0.27.41：神力栏按钮打开，可拖可关，不与法典面板互斥）
 		try { Code.UI.CultivationRankWindow.Instance.OnGUI(); } catch { }
 	}
 
 	private void DrawWindowContent()
 	{
-		// v0.47.0：删掉这里 1 Hz 的 AnnualTickManager.RebuildActiveList()（全图扫描）。
-		// 活跃列表已由觉醒/死亡事件增量维护，且排行榜窗口也有自己的 1 Hz 快照；
-		// 两个窗口各自重建会造成每秒 2 次全图扫描。
 		int num = Mathf.Clamp(Mathf.FloorToInt((_windowRect).width / 60f), 10, 24);
 		int num2 = Mathf.Clamp(Mathf.FloorToInt((_windowRect).height / 50f), 10, 24);
 		_currentFontSize = Mathf.Min(num, num2);
 		using (DSGUISkinInjector.Inject(_currentFontSize))
 		{
-			// v0.59.16：阶位图鉴改为整页绝对坐标布局（左导航/中详情/右命途链），
-			// 与其它页签的 GUILayout 流式布局分开，避免"内容被 Area 硬裁 + 面板无边界"。
 			if (_currentTab == Tab.RealmCodex)
 			{
 				DrawRealmCodexPage(new Rect(0f, 0f, _contentScreenRect.width, _contentScreenRect.height));
 				return;
 			}
 			GUILayout.BeginVertical(Array.Empty<GUILayoutOption>());
-			// v0.59.14：三栏式——左侧竖排导航 + 中间信息栏 + 右侧内容区（参考金蓝主页左分层布局）
 			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 			DrawSideNav();
 			GUILayout.Space(SpacingSmall);
@@ -234,9 +199,7 @@ namespace Code.UI
 
 	private void DrawResizeHandle()
 	{
-			Rect val = new Rect((_windowRect).x + (_windowRect).width - 22f, (_windowRect).y + (_windowRect).height - 22f, 20f, 20f); // 屏幕坐标（Area 外调用）
-		// v0.59.18：去掉原来那块半透明方块（看起来像多出来的一个小面板），
-		// 只留右下角三级阶梯短线——通用"可拖拽缩放"暗示，悬停时才提亮。
+			Rect val = new Rect((_windowRect).x + (_windowRect).width - 22f, (_windowRect).y + (_windowRect).height - 22f, 20f, 20f);
 		Color color = GUI.color;
 		bool hot = val.Contains(Event.current != null ? Event.current.mousePosition : Vector2.zero);
 		GUI.color = hot ? CosmicCanvas.Gold : new Color(CosmicCanvas.Gold.r, CosmicCanvas.Gold.g, CosmicCanvas.Gold.b, 0.35f);
@@ -256,7 +219,6 @@ namespace Code.UI
 		}
 		else if ((int)current.type == 3 && _isResizing)
 		{
-			// 修复：窗口宽高 = 起点宽高 + 鼠标相对增量（原实现把鼠标绝对坐标当宽高  窗口被拉至鼠标位置，巨大窗口盖住地图并被InputBlocker拦截）
 			float maxW = Mathf.Max(MIN_WINDOW_W, Screen.width - (_windowRect).x - 20f);
 			float maxH = Mathf.Max(MIN_WINDOW_H, Screen.height - (_windowRect).y - 20f);
 			(_windowRect).width = Mathf.Clamp(_resizeStartSize.x + (current.mousePosition.x - _resizeStartMouse.x), MIN_WINDOW_W, maxW);
@@ -273,11 +235,6 @@ namespace Code.UI
 		}
 	}
 
-		/// <summary>
-		/// v0.59.18：窗口描边只保留 1px 发丝线。
-		/// 原实现的四角金色直角括号（v0.59.13 银灰 HUD 的"截图签名元素"）既无功能、也与星海底色不搭，
-		/// 用户反馈"四角有意味不明的东西"——直接删掉。
-		/// </summary>
 		private void DrawHudFrame(Rect r)
 		{
 			Color prev = GUI.color;
@@ -289,7 +246,6 @@ namespace Code.UI
 			GUI.color = prev;
 		}
 
-	/// <summary>v0.59.14 矩形细边框（调用前先设好 GUI.color）。</summary>
 	private void DrawRectBorder(Rect r, float t)
 	{
 		GUI.DrawTexture(new Rect(r.x, r.y, r.width, t), Texture2D.whiteTexture);
@@ -298,10 +254,6 @@ namespace Code.UI
 		GUI.DrawTexture(new Rect(r.xMax - t, r.y, t, r.height), Texture2D.whiteTexture);
 	}
 
-	/// <summary>
-	/// v0.59.18：品牌标记改为菱形徽记（与排行榜 BrandBar 同源）。
-	/// 原实现是"细方框 + 中心十字 + 四角刻度小块"，看起来像裁切/套准标记而不是 logo，已废弃。
-	/// </summary>
 	private void DrawBrandMark(Rect r)
 	{
 		float s = Mathf.Min(r.width, r.height);
@@ -312,7 +264,6 @@ namespace Code.UI
 			CosmicCanvas.VoidDeep);
 	}
 
-		/// <summary>v0.59.14：左侧竖排导航——徽章序号在左、中文页签名 + 英文代号在右（参考金蓝主页左菜单）。</summary>
 	private void DrawSideNav()
 	{
 	    if (!IsTabVisible(_currentTab)) _currentTab = Tab.RealmCodex;
@@ -358,7 +309,7 @@ namespace Code.UI
 			DrawTabStats();
 			break;
 		case Tab.Sect:
-			if (!IsTabVisible(Tab.Sect)) break;   // v0.26.28：组织系统关闭时不绘制
+			if (!IsTabVisible(Tab.Sect)) break;
 			DrawTabSect();
 			break;
 		case Tab.Disaster:

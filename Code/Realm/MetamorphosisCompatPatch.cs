@@ -8,14 +8,6 @@ using Code.Core;
 
 namespace Code.Realm
 {
-    /// <summary>
-    /// 变身/重生兼容性补丁。
-    /// 原版 ActionLibrary.metamorphInto 调用 ActorTool.copyUnitToOtherUnit 复制单位数据，
-    /// 但 copyImportantData 不复制 custom_data（custom_data_int/float/string/bool），
-    /// 导致凤凰重生或变身成动物后，境界、基因、能量等模组数据全部丢失。
-    /// 本补丁在 copyUnitToOtherUnit 后追加 custom_data 复制。
-    /// 注意：Actor.data 和 custom_data_* 都是 private/protected 字段，必须用反射访问。
-    /// </summary>
     [HarmonyPatch(typeof(ActorTool), nameof(ActorTool.copyUnitToOtherUnit))]
     public static class MetamorphosisCompatPatch
     {
@@ -32,7 +24,6 @@ namespace Code.Realm
             {
                 if (pParent == null || pCloneTarget == null) return;
 
-                // 缓存反射字段（只初始化一次）
                 if (_dataField == null)
                 {
                     _dataField = typeof(Actor).GetField("data",
@@ -54,7 +45,6 @@ namespace Code.Realm
                 object cloneData = _dataField.GetValue(pCloneTarget);
                 if (parentData == null || cloneData == null) return;
 
-                // 只有当源单位有模组自定义数据时才复制（避免给普通单位创建空容器）
                 bool hasDsData = false;
                 if (_customIntField != null && _customIntField.GetValue(parentData) != null) hasDsData = true;
                 if (_customFloatField != null && _customFloatField.GetValue(parentData) != null) hasDsData = true;
@@ -63,7 +53,6 @@ namespace Code.Realm
 
                 if (!hasDsData) return;
 
-                // 复制 custom_data（引用赋值，CustomDataContainer 是引用类型）
                 if (_customIntField != null)
                 {
                     object val = _customIntField.GetValue(parentData);
@@ -85,7 +74,6 @@ namespace Code.Realm
                     if (val != null) _customBoolField.SetValue(cloneData, val);
                 }
 
-                // 确保新单位的境界特质与数据同步（变身时特质已被 copyUnitToOtherUnit 复制）
                 CultivationData.SyncFromTraits(pCloneTarget);
             }
             catch (Exception e)

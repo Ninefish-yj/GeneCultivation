@@ -1,8 +1,3 @@
-// ============================================================
-// 文件: AbilityTreeWindow.Core.cs
-// 职责: 窗口生命周期、布局、输入与通用绘制工具
-// 说明: 墨韵重设计拆分为 Core / Shell / Theme / Tree 四个 partial
-// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -19,15 +14,14 @@ namespace Code.UI
         private const float ZOOM_MIN = 0.25f;
         private const float ZOOM_MAX = 1.6f;
         private const float LABEL_H = 26f;
-        // 放射星图几何（世界坐标，原点为星图中心）
-        private const float RING_SERIES = 360f;   // 内环：十二系环绕半径
-        private const float RING_ENTRY_A = 700f; // 外环条目内圈半径（交错排布）
-        private const float RING_ENTRY_B = 764f; // 外环条目外圈半径
-        private const float R_ROOT = 54f;         // 中心体系节点半径
-        private const float R_SERIES = 34f;      // 系节点半径
-        private const float R_ENTRY = 11f;       // 条目节点半径
-        private const float R_STAGE = 16f;       // 段节点半径
-        private const float SERIES_FAN = 12f;     // 单系条目扇区半角（度），留边界间隙
+        private const float RING_SERIES = 360f;
+        private const float RING_ENTRY_A = 700f;
+        private const float RING_ENTRY_B = 764f;
+        private const float R_ROOT = 54f;
+        private const float R_SERIES = 34f;
+        private const float R_ENTRY = 11f;
+        private const float R_STAGE = 16f;
+        private const float SERIES_FAN = 12f;
 
         private static readonly string[] SeriesCz =
         {
@@ -45,9 +39,9 @@ namespace Code.UI
             public string Id;
             public string Text;
             public Vector2 Pos;
-            public float W;       // 标签文字外接框宽度
-            public float R;       // 节点半径（世界单位）
-            public int Kind;      // 0 体系 1 系 2 条目 3 段
+            public float W;
+            public float R;
+            public int Kind;
             public bool Gold;
         }
 
@@ -77,18 +71,13 @@ namespace Code.UI
         private Rect _headerRect;
         private Rect _navRect;
         private Rect _cardRect;
-        // 详情卡折叠：无选中时自动折叠为窄栏，避免遮挡左下树节点
         private bool _cardCollapsed;
         private string _prevSelected = "";
         private const float CARD_COLLAPSED_H = 46f;
 
-        // IMGUI 约束：在 OnGUI 里直接改"选中/折叠"会让 Layout 与 Repaint 的控件组结构不一致，
-        // GUILayout 会抛 "Mismatched LayoutGroup.Repaint" / "Getting control N's position"，
-        // 随后被 OnGUI 的兜底 catch 吞成"绘制异常自动关闭"——表现为点一下就退。
-        // 故所有由点击引发的状态变更排队到下一帧 Update（早于 OnGUI）统一落地。
         private string _queuedSelected;
         private bool _hasQueuedSelected;
-        private int _queuedCollapse;   // 0 不变 1 收起 2 展开
+        private int _queuedCollapse;
 
         private void QueueSelect(string pId)
         {
@@ -144,7 +133,6 @@ namespace Code.UI
             w._visible = true;
             if (wasVisible) return;
 
-            // 默认路径视图：聚焦当前单位所在链路
             w._pathMode = true;
             w._selected = "";
             w._pan = Vector2.zero;
@@ -215,7 +203,6 @@ namespace Code.UI
             }
             catch (Exception e)
             {
-                // 落盘完整堆栈（ToString 含异常类型与行号），否则实机只看到一句 Message 无法定位崩溃点
                 DSDebug.Error("[超能树] 绘制异常，自动关闭: " + e.ToString());
                 Hide();
             }
@@ -231,7 +218,6 @@ namespace Code.UI
             _headerRect = new Rect(pad, 12f, Screen.width - navW - pad * 2f, 104f);
             _navRect = new Rect(Screen.width - navW, 0f, navW, Screen.height);
             float cardW = Mathf.Clamp(Screen.width * 0.40f, 380f, 640f);
-            // 未选中节点时自动折叠详情卡，避免遮挡左下树节点；选中变化时自动展开
             bool hasSel = !string.IsNullOrEmpty(_selected);
             if (hasSel && _selected != _prevSelected) _cardCollapsed = false;
             _prevSelected = _selected;
@@ -255,7 +241,6 @@ namespace Code.UI
 
         private void HandleInput()
         {
-            // 有触摸触点时交给轮询分支，避免触摸合成鼠标事件造成双轨
             if (Input.touchCount > 0) return;
 
             Event e = Event.current;
@@ -295,18 +280,14 @@ namespace Code.UI
             }
         }
 
-        /// <summary>点落在标题/导航/详情卡等控件区，不接管星图平移缩放</summary>
         private bool IsOverChrome(Vector2 p)
         {
             return _headerRect.Contains(p) || _navRect.Contains(p) || _cardRect.Contains(p);
         }
 
-        /// <summary>以锚点（GUI 屏幕坐标）为中心缩放，滚轮与捏合共用</summary>
         private void ApplyZoomAt(Vector2 anchor, float factor)
         {
             float before = _zoom;
-            // 锚点世界坐标必须在改 _zoom 之前取：否则 beforeW 与 afterW 用的是同一缩放，
-            // 差值恒为 0，_pan 永远不动，捏合/滚轮就退化成"绕视口中心缩放"。
             Vector2 beforeW = ToWorld(anchor);
             _zoom = Mathf.Clamp(_zoom * factor, ZOOM_MIN, ZOOM_MAX);
             if (Mathf.Abs(_zoom - before) > 0.0001f)
@@ -316,7 +297,6 @@ namespace Code.UI
             }
         }
 
-        /// <summary>触屏轮询（Repaint 一帧一次）：双指捏合缩放 + 单指拖拽平移/点选</summary>
         private void HandleTouchPolledInput()
         {
             if (Input.touchCount >= 2)
@@ -325,7 +305,7 @@ namespace Code.UI
                 _dragMoved = false;
                 Touch t0 = Input.GetTouch(0), t1 = Input.GetTouch(1);
                 Vector2 mid = (t0.position + t1.position) * 0.5f;
-                mid.y = Screen.height - mid.y; // 触摸原点左下 → GUI 原点左上
+                mid.y = Screen.height - mid.y;
                 if (!IsOverChrome(mid))
                 {
                     float d = Vector2.Distance(t0.position, t1.position);
@@ -389,13 +369,11 @@ namespace Code.UI
             return c + (pWorld + _pan) * _zoom;
         }
 
-        /// <summary>节点中心的屏幕坐标</summary>
         private Vector2 NodeCenter(Node pNode)
         {
             return ToScreen(pNode.Pos);
         }
 
-        /// <summary>节点屏幕半径（含缩放）</summary>
         private float NodeRadius(Node pNode)
         {
             return pNode.R * _zoom;
@@ -418,7 +396,6 @@ namespace Code.UI
             GUI.matrix = save;
         }
 
-        /// <summary>毛笔拖锋：三段不等宽的横线叠出收笔感</summary>
         private static void DrawBrushLine(Rect pRect, Color pColor)
         {
             float h = Mathf.Max(1f, pRect.height);
@@ -427,7 +404,6 @@ namespace Code.UI
             DrawRect(new Rect(pRect.x + pRect.width * 0.06f, pRect.y, h * 0.9f, h), pColor);
         }
 
-        /// <summary>四角裁切标记，替代整框描边</summary>
         private static void DrawCornerMarks(Rect pRect, Color pColor, float pLen)
         {
             DrawRect(new Rect(pRect.x, pRect.y, pLen, 1f), pColor);

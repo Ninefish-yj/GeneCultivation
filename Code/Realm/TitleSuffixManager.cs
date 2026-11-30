@@ -1,4 +1,3 @@
-// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -10,46 +9,27 @@ using Code.UI;
 
 namespace Code.Realm
 {
-    /// <summary>
-    /// 称号和境界后缀管理器
-    /// 自动更新超能者的名称，添加称号和境界后缀
-    /// </summary>
     public static partial class TitleSuffixManager
     {
-        // ============================================================
-        //  基因称号词库（48基因 × 6词：掌握基因后随机取一个，终身缓存）
-        //  v0.26.27：词干表按 35 原素基因重建（旧 56 基因 id 已全部作废，称号曾整体失效）
-        // ============================================================
         private const string ELEMENT_TITLE_KEY = "ds_element_title";
-    // v0.28.50：境界标签像称号一样"存起来"（存档里只存本名 + 标签字段，展示时再拼）
     private const string REALM_LABEL_KEY = "ds_realm_label";
-    // v0.28.51：称号存"种子"（基因 id|词干下标|后缀下标），文字按语言实时渲染
     private const string ELEMENT_TITLE_SEED_KEY = "ds_element_title_seed";
 
-        // 前缀称号（基因称号）解锁门槛：高境界（8阶起）
         public const int TITLE_UNLOCK_TIER = 8;
 
-        /// <summary>称号后缀池：词干 × 后缀组合（中文 50 种 / 英文 50 种）。严肃史诗为主，掺古典狂狷 + 现代网络梗调剂。</summary>
         private static readonly string[] _titleSuffixPool = new[]
         {
             "宗师", "尊者", "大能", "行者", "掌控者", "超能者", "先驱者", "引路人", "守夜人", "百晓生", "弄潮儿", "独行侠", "先知", "传人", "奇人", "神", "仙", "圣", "王", "皇", "帝", "尊", "灵", "魔", "侠", "手", "眼", "心", "魂", "祖",
-            // v0.33.5：古典狂狷之士
             "怪客", "逸士", "散人", "狂徒", "醉客", "痴人", "隐士", "游侠", "浪子", "狂生",
-            // v0.33.7：现代网络梗外号（奇奇怪怪，调剂用）
             "卷王", "打工人", "干饭人", "社恐", "欧皇", "非酋", "肝帝", "狗托", "锦鲤", "显眼包"
         };
 
         private static readonly string[] _titleSuffixPoolEn = new[]
         {
             "Grandmaster", "Sage", "Powerhouse", "Walker", "Controller", "Awakened", "Pioneer", "Guide", "Nightwatch", "Knower", "Riser", "LoneWolf", "Seer", "Heir", "Prodigy", "God", "Immortal", "Saint", "King", "Emperor", "Sovereign", "Venerable", "Spirit", "Demon", "Hero", "Hand", "Eye", "Heart", "Soul", "Ancestor",
-            // v0.33.5: eccentric wanderers
             "Oddity", "Hermit", "Wanderer", "Madman", "Drunkard", "Fool", "Recluse", "Ranger", "Rogue", "Zealot",
-            // v0.33.7: modern internet memes
             "Hustler", "Worker", "Foodie", "Introvert", "LuckyDevil", "Unlucky", "Grinder", "Whale", "Charm", "AttentionSeeker"
         };
-        // v0.26.27：称号词干表按现役 35 原素基因重建（本质 22 + 本源 1 + 机制 12）。
-        // 旧表是 56 基因时代的 id（gene_muscle_growth 等），v0.26.0 后 GetById 一律返回 null，
-        // 于是 GetElementTitle 永远取不到词 → 称号系统整体失效。现在 id 与 ElementDef 一一对应。
         private static readonly Dictionary<string, string[]> _elementStemMap = new Dictionary<string, string[]>
         {
             {"gene_ess_fire_2", new[]{"烈焰", "焚天", "炽炎", "赤焰", "燎原", "炎"}},
@@ -117,15 +97,9 @@ namespace Code.Realm
         private const string SECT_TITLE_SECT_KEY = "ds_sect_title_sect";
         private const string BASE_NAME_KEY = "ds_base_name";
 
-        // v0.33.7：阶位之王标记（每年结算时，1-11阶每阶战力第一自动获得）
         private const string RANK_KING_KEY = "ds_rank_king_tier";
 
-        // ============================================================
-        //  公共API
-        // ============================================================
 
-        /// <summary>更新单位的称号（进阶时调用，触发基因称号生成）</summary>
-        /// <remarks>v0.6.1 重构：不再直接修改 actor.name，展示名通过 getName() Postfix 动态添加</remarks>
         public static void UpdateTitleSuffix(Actor actor)
         {
             if (actor == null) return;
@@ -133,9 +107,7 @@ namespace Code.Realm
             {
                 int tier = CultivationData.GetRealmTier(actor);
                 if (tier <= 0) return;
-                // 触发基因称号生成（满足8阶解锁条件且尚未生成时自动生成）
                 GetElementTitle(actor);
-                // v0.47.0：称号/阶位变化 → 展示名缓存失效
                 InvalidateDisplayName(actor);
             }
             catch (System.Exception e)
@@ -144,20 +116,16 @@ namespace Code.Realm
             }
         }
 
-        // v0.33.7：阶位之王系统——年度结算时，1-11阶每阶战力第一自动获得"X级之王"称号
         private static readonly int[] RANK_KING_TIERS = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 };
 
-        /// <summary>年度结算：更新阶位之王标记（1-11阶每阶战力第一）</summary>
         public static void OnAnnualTick()
         {
             try
             {
-                // 1. 取所有活跃修者 ID（复用 AnnualTickManager 的列表）
                 var field = typeof(Code.Core.AnnualTickManager).GetField("_activeCultivatorIds",
                     System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
                 var activeIds = field != null ? (field.GetValue(null) as List<long>) ?? new List<long>() : new List<long>();
 
-                // 2. 按阶位分组，找每阶战力最高
                 Dictionary<int, long> kingByTier = new Dictionary<int, long>();
                 Dictionary<int, float> powerByTier = new Dictionary<int, float>();
 
@@ -166,7 +134,7 @@ namespace Code.Realm
                     Actor actor = SystemManagerExtensions.FindActorById(id);
                     if (actor == null) continue;
                     int tier = CultivationData.GetRealmTier(actor);
-                    if (tier < 1 || tier > 11) continue; // 只处理 1-11 阶（12/13 已有神名）
+                    if (tier < 1 || tier > 11) continue;
                     float power = Code.Combat.CombatPowerCalculator.Calculate(actor);
 
                     if (!powerByTier.ContainsKey(tier) || power > powerByTier[tier])
@@ -176,17 +144,15 @@ namespace Code.Realm
                     }
                 }
 
-                // 3. 清除旧的阶位之王标记（遍历所有活跃单位，删掉不是国王的旧标记）
                 foreach (long id in activeIds)
                 {
                     Actor actor = SystemManagerExtensions.FindActorById(id);
                     if (actor == null) continue;
                     var data = ActorDataAccessor.GetData(actor);
                     if (data == null || data.custom_data_string == null) continue;
-                    string _rankProbe;   // v0.34.6：该 NML 版本的 CustomDataContainer 没有 ContainsKey，用 TryGetValue 等价替代
+                    string _rankProbe;
             if (data.custom_data_string.TryGetValue(RANK_KING_KEY, out _rankProbe))
                     {
-                        // 检查这个单位是不是新国王
                         bool isKing = false;
                         foreach (var kv in kingByTier)
                         {
@@ -199,7 +165,6 @@ namespace Code.Realm
                     }
                 }
 
-                // 4. 给新国王打标记
                 foreach (var kv in kingByTier)
                 {
                     Actor actor = SystemManagerExtensions.FindActorById(kv.Value);
@@ -210,7 +175,6 @@ namespace Code.Realm
                 }
 
                 DSDebug.Verbose($"[RankKing] 年度结算完成，{kingByTier.Count} 个阶位之王已更新");
-                // v0.47.0：阶位之王变化 → 展示名缓存整体失效（每年一次，成本可忽略）
                 InvalidateAllDisplayNames();
             }
             catch (System.Exception e)
@@ -219,7 +183,6 @@ namespace Code.Realm
             }
         }
 
-        /// <summary>获取单位的阶位之王称号（如果有）</summary>
         public static string GetRankKingTitle(Actor actor)
         {
             if (actor == null) return "";
@@ -234,7 +197,6 @@ namespace Code.Realm
                 if (!int.TryParse(tierStr, out tier)) return "";
                 if (tier < 1 || tier > 11) return "";
 
-                // 用阶位名 + "之王"
                 string tierName = UILocalization.GetTierName(tier);
                 bool en = UILocalization.CurrentLanguage == "en";
                 return en ? $"{tierName} King" : $"{tierName}之王";
@@ -242,7 +204,6 @@ namespace Code.Realm
             catch { return ""; }
         }
 
-        /// <summary>展示称号：真神（13阶且有神名）直接用神名（v0.26.83 按游戏语言单显），其余用基因称号（v0.18.31 神名系统与单位一致）。v0.33.7：阶位之王称号前置。</summary>
         public static string GetDisplayTitle(Actor actor)
         {
             if (actor == null) return "";
@@ -261,7 +222,6 @@ namespace Code.Realm
                     baseTitle = GetElementTitle(actor);
                 }
 
-                // v0.33.7：阶位之王称号前置（1-11阶每阶战力第一）
                 string rankKing = GetRankKingTitle(actor);
                 if (!string.IsNullOrEmpty(rankKing))
                 {
@@ -275,14 +235,12 @@ namespace Code.Realm
             catch { return GetElementTitle(actor); }
         }
 
-        /// <summary>v0.28.50：读取已存储的境界标签（没有则按当前阶位生成并写回）</summary>
     public static string GetStoredRealmLabel(Actor actor)
     {
         try
         {
             var data = ActorDataAccessor.GetData(actor);
             if (data == null) return "";
-                // v0.28.55：字段可能被旧版本写成纯数字（"1"）→ 必须本地化成"F级"，不能原样显示
                 string raw;
                 int tier = CultivationData.GetRealmTier(actor);
                 if (data.custom_data_string.TryGetValue(REALM_LABEL_KEY, out raw) && !string.IsNullOrEmpty(raw))
@@ -292,9 +250,8 @@ namespace Code.Realm
                         return UILocalization.GetTierName(parsed) ?? "";
                     for (int t = 1; t <= 13; t++)
                     {
-                        if (UILocalization.GetTierName(t) == raw) return raw;   // 已是正确文字
+                        if (UILocalization.GetTierName(t) == raw) return raw;
                     }
-                    // 既不是数字也不是合法境界名 → 丢弃并重写
                     data.custom_data_string[REALM_LABEL_KEY] = tier > 0 ? tier.ToString() : "";
                 }
                 if (tier <= 0) return "";
@@ -305,41 +262,28 @@ namespace Code.Realm
         }
 
 
-    /// <summary>v0.28.50：写入境界标签（升阶/降阶时调用，与称号同一种存储方式）</summary>
     public static void StoreRealmLabel(Actor actor, int tier)
     {
         try
         {
             var data = ActorDataAccessor.GetData(actor);
             if (data == null) return;
-            // v0.28.51：只存数字（语义），文字在展示时本地化渲染
             data.custom_data_string[REALM_LABEL_KEY] = tier <= 0 ? "" : tier.ToString();
         }
         catch { }
     }
-    /// <summary>获取带后缀的展示名（供 getName() Postfix 调用，不修改存档）</summary>
-        // ============================================================
-        //  v0.47.0：展示名缓存
-        //  getName 是原版超热接口（AI 选目标、UI、日志、其它模组都会调）。原实现每次调用要做：
-        //    反射取 data → StripOurDecorations（内部再算一次 GetDisplayTitle + 13 阶后缀比对）
-        //    → 再取一次 GetDisplayTitle / 境界名 → 拼 "称号 - 本名-境界"，
-        //  一次调用至少 3~6 个新字符串。高倍速下名单类代码把它放大成 GC 风暴。
-        //  做法：按单位缓存结果，仅在「阶位/称号/名字/语言/开关」变化时失效。
-        // ============================================================
         private static readonly Dictionary<Actor, string> _displayNameCache = new Dictionary<Actor, string>();
         private const int DisplayNameCacheMax = 4096;
         private static string _displayCacheLang;
         private static bool _displayCacheTitleOn;
         private static bool _displayCacheFresh;
 
-        /// <summary>某单位展示名失效（阶位/称号/名字变化时调用）</summary>
         public static void InvalidateDisplayName(Actor actor)
         {
             if (actor == null) return;
             try { _displayNameCache.Remove(actor); } catch { }
         }
 
-        /// <summary>全部展示名失效（读档/换世界/语言或开关变化时调用）</summary>
         public static void InvalidateAllDisplayNames()
         {
             _displayCacheFresh = false;
@@ -348,7 +292,6 @@ namespace Code.Realm
         private static bool TryGetCachedDisplayName(Actor actor, out string cached)
         {
             cached = null;
-            // 语言 / 称号开关变化 → 全清（读字段即可，不需要谁去调用失效）
             if (!_displayCacheFresh
                 || _displayCacheLang != UILocalization.CurrentLanguage
                 || _displayCacheTitleOn != Code.Core.GeneCultivationConfig.EnableTitleSuffix)
@@ -385,22 +328,15 @@ namespace Code.Realm
             if (data == null) return "";
             try
             {
-                // 存档里的本名（旧存档可能带旧后缀/旧称号前缀，按当前称号精确剥离）
                 string baseName = StripOurDecorations(data.name, actor);
                 if (string.IsNullOrEmpty(baseName)) baseName = data.name;
 
                 int tier = CultivationData.GetRealmTier(actor);
-                if (tier <= 0) return baseName; // 未觉醒不添加后缀
+                if (tier <= 0) return baseName;
 
-                // 展示称号（真神=神名，其余=基因称号）；v0.26.57：与境界后缀共用同一个开关——
-                // 与其他模组读名字的冲突无解时，用户可以把装饰整体关掉（存档里本来就只存本名）
                 string geneTitle = Code.Core.GeneCultivationConfig.EnableTitleSuffix ? GetDisplayTitle(actor) : "";
-                // 境界后缀
-                // v0.28.50：境界标签从存档字段读（与称号一致），不再每次从阶位重算
-                // v0.28.54：回退为"按阶位实时取名"（存储字段仅保留给外部查询，展示不再依赖它）
                 string realmSuffix = Code.Core.GeneCultivationConfig.EnableTitleSuffix ? GetRealmSuffix(tier) : "";
 
-                // v0.28.54：恢复原有排版——称号在前缀、境界在后缀（v0.28.49 的"前置标签"是我擅自改的，已回退）
                 string result = baseName;
                 bool titleAlreadyInName = !string.IsNullOrEmpty(geneTitle) &&
                     (baseName == geneTitle || baseName.StartsWith(geneTitle + " - ", StringComparison.Ordinal));
@@ -411,13 +347,11 @@ namespace Code.Realm
             catch { return data.name; }
         }
 
-        /// <summary>获取境界后缀</summary>
         public static string GetRealmSuffix(int tier)
         {
             return UILocalization.GetTierName(tier);
         }
 
-        /// <summary>前缀称号解锁判定：高境界（8阶干涉者起），8阶之前没有称号</summary>
         private static bool HasElementTitleUnlocked(Actor actor)
         {
             try
@@ -428,7 +362,6 @@ namespace Code.Realm
             catch { return false; }
         }
 
-        /// <summary>v0.28.51：按种子渲染称号（当前语言）</summary>
     private static string RenderTitleFromSeed(string pSeed)
     {
         try
@@ -460,10 +393,8 @@ namespace Code.Realm
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return "";
             try
             {
-                // 即使有缓存，也要检查是否满足8阶解锁条件（防止旧缓存的称号在8阶前显示）
                 if (!HasElementTitleUnlocked(actor)) return "";
 
-                // v0.28.54：优先用存档里的称号文本（与以前完全一致）；seed 仅作为无文本时的重建兜底
                 string titleCached;
                 if (ActorDataAccessor.GetData(actor).custom_data_string != null &&
                     ActorDataAccessor.GetData(actor).custom_data_string.TryGetValue(ELEMENT_TITLE_KEY, out titleCached) &&
@@ -471,17 +402,14 @@ namespace Code.Realm
                 {
                     return titleCached;
                 }
-                //  前缀称号解锁门槛：高境界（8阶干涉者）才拥有名号
                 if (!HasElementTitleUnlocked(actor)) return "";
 
-                // 根据主要基因来生成称号（从已解锁基因中选择出现最多的染色体的第一个基因）
                 var unlockedForTitle = CultivationData.GetUnlockedElements(actor);
                 if (unlockedForTitle == null || unlockedForTitle.Count == 0)
                 {
                     return "";
                 }
 
-                // 获取主要基因染色体
                 int[] groupCountForTitle = new int[8];
                 foreach (string eid in unlockedForTitle)
                 {
@@ -494,7 +422,6 @@ namespace Code.Realm
                     if (groupCountForTitle[i] > maxCountForTitle) { maxCountForTitle = groupCountForTitle[i]; dominantGroupForTitle = i; }
                 }
 
-                // v0.26.27：从主导分组里**随机**取一个已解锁基因（旧实现固定取第一个 → 称号永远同一个）
                 var pool = new List<string>();
                 foreach (string eid in unlockedForTitle)
                 {
@@ -505,8 +432,6 @@ namespace Code.Realm
 
                 string chosenId = pool[UnityEngine.Random.Range(0, pool.Count)];
 
-                // 词干 → 后缀；词干表缺失时退回基因自身名称（保证任何现役基因都能出称号）
-                // v0.47.1：基因等级（_1/_2/_3/_4）统一映射到词干表的 _2 key，避免出现"精神Ⅳ"这种带等级的称号
                 bool en = UILocalization.CurrentLanguage == "en";
                 var stemMap = en ? _elementStemMapEn : _elementStemMap;
                 string[] stems;
@@ -514,7 +439,7 @@ namespace Code.Realm
                 if (!stemMap.TryGetValue(stemKey, out stems) || stems == null || stems.Length == 0)
                 {
                     var info = ElementDef.GetById(chosenId);
-                    if (info == null) return "";            // 原版基因/旧 id：不产出称号
+                    if (info == null) return "";
                     stems = new[] { en ? info.NameEn : info.NameZh };
                 }
 
@@ -522,7 +447,6 @@ namespace Code.Realm
                 int stemIdx = UnityEngine.Random.Range(0, stems.Length);
                 int sufIdx = UnityEngine.Random.Range(0, suffixPool.Length);
                 string title = stems[stemIdx] + suffixPool[sufIdx];
-                // v0.28.51：存种子（基因|词干|后缀），文字仅作旧版兼容
                 try { ActorDataAccessor.GetData(actor).custom_data_string[ELEMENT_TITLE_SEED_KEY] = chosenId + "|" + stemIdx + "|" + sufIdx; } catch { }
                 SetElementTitle(actor, title);
                 return title;
@@ -532,22 +456,16 @@ namespace Code.Realm
 
     }
 
-    // ============================================================
-    //  Harmony Patch：getName 加后缀 / setName 剥后缀
-    //  实现方式：简化的 getName 后缀补丁
-    // ============================================================
     [HarmonyPatch]
     public static class TitleSuffixPatch
     {
         [ThreadStatic]
         private static bool _updating;
 
-        /// <summary>getName Postfix：显示时动态添加称号和境界后缀（不修改存档）</summary>
-        // v0.28.52：Priority.Last —— 在其它模组的 getName 改写之后再补我们的标签，避免被覆盖
         [HarmonyPostfix, HarmonyPatch(typeof(Actor), nameof(Actor.getName)), HarmonyPriority(Priority.Last)]
         static void GetNamePostfix(Actor __instance, ref string __result)
         {
-            if (_updating) return; // 防递归
+            if (_updating) return;
             if (__instance == null) return;
             if (ActorDataAccessor.GetData(__instance) == null) return;
 
@@ -560,25 +478,23 @@ namespace Code.Realm
             finally { _updating = false; }
         }
 
-        /// <summary>setName Prefix：写回名字前剥掉我们的称号和后缀，只存本名（后缀不进存档）</summary>
         [HarmonyPrefix, HarmonyPatch(typeof(NanoObject), nameof(NanoObject.setName))]
         static bool SetNamePrefix(NanoObject __instance, ref string pName)
         {
-            if (_updating) return true; // 防递归
+            if (_updating) return true;
             if (string.IsNullOrEmpty(pName)) return true;
 
             _updating = true;
             try
             {
                 pName = (__instance is Actor asActor)
-                    ? TitleSuffixManager.StripOurDecorations(pName, asActor)   // v0.26.56：按该单位当前称号精确剥离
+                    ? TitleSuffixManager.StripOurDecorations(pName, asActor)
                     : TitleSuffixManager.StripOurDecorations(pName);
-                // v0.47.0：存档名被改写 → 展示名缓存失效
                 if (__instance is Actor namedActor) TitleSuffixManager.InvalidateDisplayName(namedActor);
             }
             catch { }
             finally { _updating = false; }
-            return true; // 继续执行原方法
+            return true;
         }
     }
 }

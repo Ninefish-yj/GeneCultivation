@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_086.cs
-// 职责: 086 通背：力从背部反向发出，角度无从预判，二段回震催身，三段常误伤自己。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>086 通背：力从背部反向发出，角度无从预判，二段回震催身，三段常误伤自己。</summary>
     internal sealed class S086System : AbilitySystem
     {
         internal S086System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -19,10 +14,10 @@ namespace Code.Realm.AbilityCodex
             if (pCtx.Stage >= 2)
             {
                 AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.2f + pCtx.Stage * 0.4f);
-                AbilityKit.SelfStatus(pCtx.Caster, "rage", 2.5f + pCtx.Stage * 0.5f); // 背力回震，反倒催动自身
+                AbilityKit.SelfStatus(pCtx.Caster, "rage", 2.5f + pCtx.Stage * 0.5f);
             }
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 4f); // 力向难控，时时误伤自己
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 4f);
         }
     }
 }

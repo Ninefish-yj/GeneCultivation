@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_314.cs
-// 职责: 314 厄运缠身：厄运像火一样附着，持续削弱目标运势。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>314 厄运缠身：厄运像火一样附着，持续削弱目标运势。</summary>
     internal sealed class S314System : AbilitySystem
     {
         internal S314System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -18,7 +13,7 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 5f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "burning", 3f);
             if (pCtx.Stage >= 2)
-                AbilityKit.SpawnField(pCtx, radius, 3f, 1.1f); // 挥之不去
+                AbilityKit.SpawnField(pCtx, radius, 3f, 1.1f);
             if (pCtx.Stage >= 3)
                 AbilityKit.SelfStatus(pCtx.Caster, "weakened", 5f);
         }

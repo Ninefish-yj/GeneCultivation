@@ -1,10 +1,3 @@
-// ============================================================
-// 调试面板·全局视图与导出（v1.0.3 从 DebugPanel.DebugTabs.cs 拆出）
-//
-// 职责：世界级只读快照（人口/基因/境界/势力分布）的渲染，
-// 以及「导出全局统计 / 导出选中单位原始数据」两条落盘路径。
-// 单位详情页（DrawActorDebug）与开关工具仍在 DebugPanel.DebugTabs.cs。
-// ============================================================
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -20,10 +13,8 @@ namespace Code.UI
     {
         private void DrawGlobalData()
         {
-            //  使用全局统计快照，一次性遍历计算所有数据，避免UI多次遍历
             var snap = DSGlobalStats.GetStatsSnapshot();
 
-            // ===== 全局统计卡片（顶部）=====
             GUILayout.Label(UILocalization.Get("debug_global_overview"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
             DrawStatusRow(UILocalization.Get("stats_total_awakened"), string.Format("{0} / {1} ({2:F1}%)",
                 snap.TotalAwakened, snap.TotalPopulation, snap.AwakenedRatio * 100f), Color.cyan);
@@ -38,11 +29,9 @@ namespace Code.UI
                 : "无", Color.yellow);
             DrawStatusRow(UILocalization.Get("stats_total_kills"), string.Format("{0} / {1}", snap.TotalKills, snap.TotalAbilityKills), Color.white);
 
-            // ===== 境界分布（增强：百分比 + 分组统计）=====
             GUILayout.Space(8f);
             GUILayout.Label(UILocalization.Get("debug_global_dist"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
 
-            // 分组统计
             int lowTier = DSGlobalStats.GetLowTierCount(snap.TierDistribution);
             int midTier = DSGlobalStats.GetMidTierCount(snap.TierDistribution);
             int highTier = DSGlobalStats.GetHighTierCount(snap.TierDistribution);
@@ -72,7 +61,6 @@ namespace Code.UI
                 GUILayout.EndHorizontal();
             }
 
-            // ===== 基因分布（横向条形图 + 连锁数）=====
             GUILayout.Space(8f);
             GUILayout.Label(UILocalization.Get("stats_gene_dist"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
 
@@ -81,12 +69,10 @@ namespace Code.UI
             GUILayout.Space(4f);
             if (snap.GeneDistribution != null && snap.GeneDistribution.Count > 0)
             {
-                // 找出最大值用于条形图缩放
                 int maxElemCount = 1;
                 foreach (var kv in snap.GeneDistribution)
                     if (kv.Value > maxElemCount) maxElemCount = kv.Value;
 
-                // 按掌握人数降序排列
                 var sortedElems = new List<KeyValuePair<string, int>>(snap.GeneDistribution);
                 sortedElems.Sort((a, b) => b.Value.CompareTo(a.Value));
 
@@ -109,7 +95,6 @@ namespace Code.UI
                 GUILayout.Label(UILocalization.Get("stats_no_gene_data"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
             }
 
-            // ===== 组织与灾变（增强）=====
             GUILayout.Space(8f);
             GUILayout.Label(UILocalization.Get("debug_global_sects"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
             try
@@ -117,7 +102,6 @@ namespace Code.UI
                 var sects = Sect.SectManager.GetAllSects();
                 if (sects != null && sects.Count > 0)
                 {
-                    // 组织总人数/平均境界统计
                     int totalSectMembers = 0;
                     float totalSectTier = 0f;
                     int sectTierCount = 0;
@@ -157,7 +141,6 @@ namespace Code.UI
             }
             catch (Exception e) { DSDebug.Warning("DrawGlobalData sects Error: " + e.Message); }
 
-            // 灾变统计
             GUILayout.Space(4f);
             GUILayout.Label(UILocalization.Get("stats_disaster"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
             DrawStatusRow(UILocalization.Get("stats_total_disasters"), snap.TotalDisasters.ToString(), Color.red);
@@ -166,7 +149,6 @@ namespace Code.UI
                 snap.BarrierIntegrity, Disaster.DisasterManager.GetBarrierStatus()),
                 snap.BarrierIntegrity > 50f ? Color.green : Color.red);
 
-            // ===== 真神纪元系统（新增）=====
             GUILayout.Space(8f);
             GUILayout.Label(UILocalization.Get("stats_truegod_era"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
             try
@@ -186,7 +168,6 @@ namespace Code.UI
                     DrawStatusRow(UILocalization.Get("stats_era_dominator"), UILocalization.Get("stats_chaos_no_master"), Color.gray);
                 }
 
-                // 纪元历史（最近3个纪元）
                 GUILayout.Space(4f);
                 GUILayout.Label(UILocalization.Get("debug_era_history"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
                 for (int era = currentEra; era >= Mathf.Max(1, currentEra - 2); era--)
@@ -206,7 +187,6 @@ namespace Code.UI
             }
             catch (Exception e) { DSDebug.Warning("DrawGlobalData era Error: " + e.Message); }
 
-            // ===== 真神神殿（已有，保留）=====
             GUILayout.Space(8f);
             GUILayout.Label(UILocalization.Get("debug_global_pantheon"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
             try
@@ -234,7 +214,6 @@ namespace Code.UI
             }
             catch (Exception e) { DSDebug.Warning("DrawGlobalData pantheon Error: " + e.Message); }
 
-            // ===== 数据导出按钮（新增）=====
             GUILayout.Space(8f);
             if (GUILayout.Button(UILocalization.Get("stats_export"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
@@ -243,7 +222,6 @@ namespace Code.UI
             }
         }
 
-        /// <summary>导出全局统计数据到控制台日志</summary>
         private void ExportGlobalStats(GlobalStatsSnapshot snap)
         {
             try

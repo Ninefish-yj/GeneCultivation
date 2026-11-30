@@ -1,8 +1,3 @@
-// ============================================================
-// 文件: AbilityCodexFxSpec.cs
-// 职责: 三段演出参数表与查询。数据由 AbilitySystemDesign/gen_fx_stage.py 生成。
-// v0.53.0：一段也走规格表——时序五相位、粒子参数、震屏、环境全部由文档驱动。
-// ============================================================
 
 using System.Collections.Generic;
 using UnityEngine;
@@ -15,30 +10,20 @@ namespace Code.Combat.Fx
         internal readonly int Stage;
         internal readonly string Art;
         internal readonly string SubArt;
-        /// <summary>
-        /// 段级外部帧书 id（历史字段）。手绘帧书已于 2026-11-29 隔离出模组，
-        /// 生成数据仍保留该列以兼容旧规格，运行时**不再消费**；演出统一走程序化图元。
-        /// </summary>
         internal readonly string FrameBook;
         internal readonly float Scale;
         internal readonly float TimeMult;
         internal readonly uint Rgb;
         internal readonly bool Capped;
 
-        // 时序（秒，文档五相位）
         internal readonly float Windup, Charge, Release, Impact, Settle;
-        // 粒子（尺寸为世界单位，运行时乘 Scale）
         internal readonly float Size0, Size1, Alpha0, Alpha1, Life, Spin;
         internal readonly int Count;
         internal readonly float Ring0, Ring1;
-        // 附加层（二/三段 upgrade_add；一段 cast.aux）
         internal readonly string[] Extras;
-        // 震屏档位 0~3 / 地形 0~8 / 残留 0~6 / 氛围 0~5
         internal readonly int Shake, Terrain, Residue, Ambient;
-        // 命中停顿（秒，0 = 无）
         internal readonly float HitStop;
 
-        // ---- 补全参数通道（方案第 10 节；缺列走默认值 = 现状行为） ----
         internal readonly float Brightness, Intensity, PulseFreq, WaveAmp;
         internal readonly float LengthScale, WidthScale, Curve, Twist;
         internal readonly BallisticKind Ballistic;
@@ -76,7 +61,6 @@ namespace Code.Combat.Fx
             Ring1 = p[13];
             HitStop = p.Length > 14 ? p[14] : 0f;
 
-            // 补全通道：数组缺列（老规格）走默认值，不报错
             Brightness = p.Length > 15 ? Mathf.Max(0f, p[15]) : 1f;
             Intensity = p.Length > 16 ? Mathf.Max(0f, p[16]) : 1f;
             PulseFreq = p.Length > 17 ? Mathf.Max(0f, p[17]) : 0f;
@@ -107,13 +91,11 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>释放前的准备时长（起手 + 蓄力）。</summary>
         internal float LeadTime
         {
             get { return (Windup + Charge) * TimeMult; }
         }
 
-        /// <summary>释放到命中开始的时长。</summary>
         internal float ImpactDelay
         {
             get { return (Windup + Charge + Release) * TimeMult; }
@@ -142,7 +124,6 @@ namespace Code.Combat.Fx
             Add(AbilityCodexFxSpecData.Concept);
         }
 
-        /// <summary>取指定段位的演出参数；数据缺失返回 null。</summary>
         internal static CodexStageFx Of(string pEntryId, int pStage)
         {
             if (string.IsNullOrEmpty(pEntryId) || pStage < 1) return null;

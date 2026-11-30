@@ -146,7 +146,7 @@ flowchart TB
 
 ### 4.1 年度/性能主循环：`AnnualTickDriver.Update()`
 
-文件：[AnnualTickDriver.cs](../Code/Core/AnnualTickDriver.cs#L127-L220)
+文件：[AnnualTickDriver.cs](../Code/Core/AnnualTickDriver.cs#L103-L260)
 
 ```mermaid
 flowchart TD

@@ -1,15 +1,9 @@
-// ============================================================
-// 文件: Code/Realm/EraEffects.cs
-// 职责: 纪元效果（9 组染色体加成）的数据表 + 按语言分缓存。
-// 说明: v0.47.20 从 RealmJudge 抽出；RealmJudge.GetEraEffect 保留为门面。
-// ============================================================
 
 using Code.Core;
 using Code.UI;
 
 namespace Code.Realm
 {
-    /// <summary>纪元效果数据</summary>
     public class EraEffect
     {
         public string Name;
@@ -35,7 +29,7 @@ namespace Code.Realm
                 _lang = lang;
             }
             int g = elementGroup;
-            if (g < 0 || g > 7) g = 8;   // 8 = 混沌/默认
+            if (g < 0 || g > 7) g = 8;
             EraEffect cached = _cache[g];
             if (cached != null) return cached;
             cached = Create(g);

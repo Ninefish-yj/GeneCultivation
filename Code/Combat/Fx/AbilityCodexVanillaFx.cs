@@ -1,8 +1,3 @@
-// ============================================================
-// 文件: AbilityCodexVanillaFx.cs
-// 职责: 在原版条带可用时，为命中/爆发补一层像素动画；不可用则完全跳过。
-// 说明: 与程序化原子并存——原子负责流派色，原版条带负责"打得响"的瞬时反馈。
-// ============================================================
 using Code.Realm.AbilityCodex;
 using UnityEngine;
 
@@ -31,8 +26,8 @@ namespace Code.Combat.Fx
                 : 0.030f;
             CombatFxParticle p = CombatFxCore.Spawn(frames, pPos, px, life, FxLayer.Top, 28);
             if (p == null) return;
-            p.Fps = 0f;          // 整段生命均匀摊帧，条带只播一次
-            p.Snap = true;       // 像素图对齐 texel，避免放大后发糊
+            p.Fps = 0f;
+            p.Snap = true;
             float k = Mathf.Clamp(pSize / 6f, 0.75f, 1.35f);
             p.Sized(Size0(kind) * k, Size1(kind) * k);
             p.Color(new Color(1f, 1f, 1f, 0.95f), new Color(1f, 1f, 1f, 0f));

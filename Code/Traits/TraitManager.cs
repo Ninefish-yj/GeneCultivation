@@ -1,9 +1,4 @@
-// ============================================================
 using HarmonyLib;
-//   [禁令4] 不逐帧遍历  所有操作均为事件驱动/年度Tick调用
-//   [禁令1] 不覆写原生底层  仅注册新ActorTrait，操作原生immortal特质
-//   [禁令8] 不直接改写原生血量/攻击  仅微量倍率修正
-// ============================================================
 
 using System;
 using Code.Core;
@@ -15,9 +10,6 @@ namespace Code.Traits
 {
     public static class TraitManager
     {
-        // ============================================================
-        //  境界Trait ID常量（两位数编号，确保排序正确：01,02...10,11,12,13）
-        // ============================================================
         public const string TIER_1_AWAKENED    = "ds_tier_01_awakened";
         public const string TIER_2_INITIATE   = "ds_tier_02_initiate";
         public const string TIER_3_REFINED  = "ds_tier_03_refined";
@@ -32,12 +24,10 @@ namespace Code.Traits
         public const string TIER_12_ASCENDED = "ds_tier_12_ascended";
         public const string TIER_13_TRUEGOD = "ds_tier_13_truegod";
 
-        /// <summary>被黑色方碑标记：4阶突破时获得，标记单位已受过方碑辐射影响</summary>
-        
-        // 纪元主宰专属唯一特质（只有当前纪元主宰才能拥有）
+
         public const string ERA_DOMINATOR_TRAIT = "ds_era_dominator_trait";
-        public const string TIER_AWAKENED_HEART = "ds_trait_awakened_heart";   // 觉醒之心（9阶+联动）
-        public const string TIER_GENE_RESONANCE = "ds_trait_gene_resonance";   // 基因共鸣（12阶+联动）
+        public const string TIER_AWAKENED_HEART = "ds_trait_awakened_heart";
+        public const string TIER_GENE_RESONANCE = "ds_trait_gene_resonance";
 
         private static readonly string[] _realmTraits =
         {
@@ -47,10 +37,6 @@ namespace Code.Traits
             TIER_13_TRUEGOD
         };
 
-        // ============================================================
-        //  特殊状态Trait ID常量（能力失控、顿悟、能力根基受损等，增加游戏丰富度）
-        //  禁令7遵守：仅作身份标识+微量属性加成，不存储结构化数据
-        // ============================================================
         public const string STATUS_DEMONIC_OBSESSION   = "ds_status_demonic_obsession";
         public const string STATUS_ENLIGHTENMENT        = "ds_status_enlightenment";
         public const string STATUS_DAMAGED_FOUNDATION   = "ds_status_damaged_foundation";
@@ -63,13 +49,9 @@ namespace Code.Traits
         public const string STATUS_ENERGY_SHIELD      = "ds_status_energy_shield";
         public const string STATUS_BODY_BOOST        = "ds_status_body_boost";
         public const string STATUS_ENERGY_WEAPON    = "ds_status_energy_weapon";
-        public const string STATUS_GENE_MUTATION     = "ds_status_gene_mutation";  // 4阶专属：基因突变者
-        public const string STATUS_BREAKTHROUGH_MOMENTUM = "ds_status_breakthrough_momentum";  // 破境之势：挑战上位时的临时战力爆发状态
+        public const string STATUS_GENE_MUTATION     = "ds_status_gene_mutation";
+        public const string STATUS_BREAKTHROUGH_MOMENTUM = "ds_status_breakthrough_momentum";
 
-        // ============================================================
-        //  超能组织Trait ID常量（组织身份）
-        // ============================================================
-        // 纵向等级身份（7级）
         public const string SECT_LEADER     = "ds_sect_leader";
         public const string SECT_DEPUTY     = "ds_sect_deputy";
         public const string SECT_ELDER      = "ds_sect_elder";
@@ -78,7 +60,6 @@ namespace Code.Traits
         public const string SECT_MEMBER     = "ds_sect_member";
         public const string SECT_PROBATION  = "ds_sect_probation";
 
-        // 横向同级/荣誉身份（4个，可与等级身份叠加）
         public const string SECT_FOUNDER    = "ds_sect_founder";
         public const string SECT_HERITAGE   = "ds_sect_heritage";
         public const string SECT_GUARDIAN   = "ds_sect_guardian";
@@ -89,25 +70,18 @@ namespace Code.Traits
             SECT_FOUNDER, SECT_HERITAGE, SECT_GUARDIAN, SECT_GUEST
         };
 
-        // ============================================================
 
-        // WorldBox原生不朽特质ID
         private const string NATIVE_IMMORTAL = "immortal";
 
         private static bool _registered = false;
 
-        // ============================================================
-        //  注册入口
-        // ============================================================
 
         public static void RegisterAllTraits()
         {
             if (_registered) return;
 
-            // 先创建特质分组（ActorTraitGroupAsset）
             RegisterTraitGroups();
 
-            // === 13阶超能境界（基因超能体系，每个名字对应实际机制）===
             RegisterRealmTrait(TIER_1_AWAKENED,     UILocalization.Get(TIER_1_AWAKENED),  UILocalization.Get(TIER_1_AWAKENED + "_desc"), 1);
             RegisterRealmTrait(TIER_2_INITIATE,    UILocalization.Get(TIER_2_INITIATE),  UILocalization.Get(TIER_2_INITIATE + "_desc"), 2);
             RegisterRealmTrait(TIER_3_REFINED,   UILocalization.Get(TIER_3_REFINED),  UILocalization.Get(TIER_3_REFINED + "_desc"), 3);
@@ -122,51 +96,25 @@ namespace Code.Traits
             RegisterRealmTrait(TIER_12_ASCENDED, UILocalization.Get(TIER_12_ASCENDED),  UILocalization.Get(TIER_12_ASCENDED + "_desc"), 12);
             RegisterRealmTrait(TIER_13_TRUEGOD, UILocalization.Get(TIER_13_TRUEGOD),  UILocalization.Get(TIER_13_TRUEGOD + "_desc"), 13);
 
-            
-            // === 超能觉醒标志特质（v0.15.0 重构）===
-            // 觉醒之心 = 基因觉醒的标志，由觉醒流程（RealmJudge.AwakenMortal）在 1 阶觉醒时授予，
-            // 不再随 9 阶境界自动发放。数值按 1 阶起点强度收敛（原 9 阶版本 +8000/+80000 等已废弃）。
+
             var awakenedStats = new BaseStats();
             awakenedStats["damage"] = 300; awakenedStats["health"] = 3000; awakenedStats["speed"] = 0.05f;
             awakenedStats["armor"] = 30f; awakenedStats["mana"] = 50;
             RegisterAwakeningTrait(TIER_AWAKENED_HEART, awakenedStats);
 
-            // 基因共鸣数值特质（12阶自动发放版）已废弃（v0.15.0）：
-            // 超能共鸣的正体改为"基因连锁"（GeneLinkageSystem）——同染色体/跨染色体基因共鸣按连锁等级
-            // 真实加成对应属性（GeneEnergyAttributeApplier 应用），不再用数值特质粗暴叠加。
-            // 保留注册定义仅为兼容旧存档已持有单位（避免 trait 引用悬空），不再自动授予新单位。
             var resonanceStats = new BaseStats();
             resonanceStats["damage"] = 80000; resonanceStats["health"] = 800000; resonanceStats["armor"] = 2000f;
             resonanceStats["attack_speed"] = 15f; resonanceStats["range"] = 2f;
             RegisterAwakeningTrait(TIER_GENE_RESONANCE, resonanceStats);
 
-            // 纪元主宰专属唯一特质（只有当前纪元主宰才能拥有，主宰变更时自动转移）
             RegisterStatusTrait(ERA_DOMINATOR_TRAIT, UILocalization.Get(ERA_DOMINATOR_TRAIT), UILocalization.Get(ERA_DOMINATOR_TRAIT + "_desc"), false);
-            // === Buff技能改为被动特质（达到对应境界自动获得）===
             RegisterStatusTrait(STATUS_ENERGY_SHIELD, UILocalization.Get(STATUS_ENERGY_SHIELD), UILocalization.Get(STATUS_ENERGY_SHIELD + "_desc"), false);
             RegisterStatusTrait(STATUS_BODY_BOOST, UILocalization.Get(STATUS_BODY_BOOST), UILocalization.Get(STATUS_BODY_BOOST + "_desc"), false);
             RegisterStatusTrait(STATUS_ENERGY_WEAPON, UILocalization.Get(STATUS_ENERGY_WEAPON), UILocalization.Get(STATUS_ENERGY_WEAPON + "_desc"), false);
             RegisterStatusTrait(STATUS_GENE_MUTATION, UILocalization.Get(STATUS_GENE_MUTATION), UILocalization.Get(STATUS_GENE_MUTATION + "_desc"), false);
-            // 破境之势：席位挑战时挂给挑战者的临时战力爆发特质（图标/locale/属性分支已备）；
-            // 挑战协程收尾主动 removeTrait（见 AnnualTickDriver.ChallengeDuelRealCoroutine），不残留。
             RegisterStatusTrait(STATUS_BREAKTHROUGH_MOMENTUM, UILocalization.Get(STATUS_BREAKTHROUGH_MOMENTUM), UILocalization.Get(STATUS_BREAKTHROUGH_MOMENTUM + "_desc"), true);
 
-            // === 超能状态已改为状态栏系统，不再作为特质 ===
-            // 限时状态（深度觉醒、能力失控、能量过载、虚空侵蚀等）使用游戏原生 addStatusEffect API
-            // 非限时状态（登神化身、维度投影、不朽之躯等）存储在元数据中
-            // RegisterStatusTrait(STATUS_DEMONIC_OBSESSION, "能力失控", "...", true);
-            // RegisterStatusTrait(STATUS_DAMAGED_FOUNDATION, "能力根基受损", "...", true);
-            // RegisterStatusTrait(STATUS_SANCTUARY_AVATAR, "登神化身", "...", false);
-            // RegisterStatusTrait(STATUS_DIVINE_PROJECTION, "维度投影", "...", false);
-            // RegisterStatusTrait(STATUS_DIVINE_BLESSING, "神眷", "...", false);
-            // RegisterStatusTrait(STATUS_VOID_CORRUPTION, "虚空侵蚀", "...", true);
-            // RegisterStatusTrait(STATUS_ENERGY_OVERLOAD, "能量过载", "...", true);
-            // RegisterStatusTrait(STATUS_IMMORTAL_BODY, "不朽之躯", "...", false);
-            // RegisterStatusTrait(STATUS_DIVINE_PUNISHMENT, "神罚降临", "...", false);
-            // RegisterStatusTrait(STATUS_ENLIGHTENMENT, "深度觉醒", "...", true);
 
-            // === 超能组织特质（11个，纵向7级+横向4同级/荣誉身份）===
-            // 纵向等级身份（7级）
             RegisterSectTrait(SECT_LEADER, UILocalization.Get(SECT_LEADER), UILocalization.Get(SECT_LEADER + "_desc"), false);
             RegisterSectTrait(SECT_DEPUTY, UILocalization.Get(SECT_DEPUTY), UILocalization.Get(SECT_DEPUTY + "_desc"), false);
             RegisterSectTrait(SECT_ELDER, UILocalization.Get(SECT_ELDER), UILocalization.Get(SECT_ELDER + "_desc"), false);
@@ -174,7 +122,6 @@ namespace Code.Traits
             RegisterSectTrait(SECT_ELITE, UILocalization.Get(SECT_ELITE), UILocalization.Get(SECT_ELITE + "_desc"), false);
             RegisterSectTrait(SECT_MEMBER, UILocalization.Get(SECT_MEMBER), UILocalization.Get(SECT_MEMBER + "_desc"), false);
             RegisterSectTrait(SECT_PROBATION, UILocalization.Get(SECT_PROBATION), UILocalization.Get(SECT_PROBATION + "_desc"), false);
-            // 横向同级/荣誉身份（4个，可与等级身份叠加）
             RegisterSectTrait(SECT_FOUNDER, UILocalization.Get(SECT_FOUNDER), UILocalization.Get(SECT_FOUNDER + "_desc"), false);
             RegisterSectTrait(SECT_HERITAGE, UILocalization.Get(SECT_HERITAGE), UILocalization.Get(SECT_HERITAGE + "_desc"), false);
             RegisterSectTrait(SECT_GUARDIAN, UILocalization.Get(SECT_GUARDIAN), UILocalization.Get(SECT_GUARDIAN + "_desc"), false);
@@ -184,12 +131,10 @@ namespace Code.Traits
             DSDebug.Verbose("25个超能Trait注册完成（13境界+11组织+1纪元主宰），已创建3个特质分组");
         }
 
-        /// <summary>创建基因修炼特质分组（境界组+超能体系组）</summary>
         private static void RegisterTraitGroups()
         {
             try
             {
-                // 境界组（name用trait_group_<id>格式，游戏原生本地化系统自动查找）
                 var realmGroup = new ActorTraitGroupAsset();
                 realmGroup.id = "ds_realm_group";
                 realmGroup.name = "trait_group_ds_realm_group";
@@ -197,7 +142,6 @@ namespace Code.Traits
                 AssetManager.trait_groups.add(realmGroup);
                 DSDebug.Verbose("特质分组创建成功: ds_realm_group (超能境界)");
 
-                // 特殊状态组
                 var statusGroup = new ActorTraitGroupAsset();
                 statusGroup.id = "ds_status_group";
                 statusGroup.name = "trait_group_ds_status_group";
@@ -205,7 +149,6 @@ namespace Code.Traits
                 AssetManager.trait_groups.add(statusGroup);
                 DSDebug.Verbose("特质分组创建成功: ds_status_group (超能状态)");
 
-                // 超能组织组
                 var sectGroup = new ActorTraitGroupAsset();
                 sectGroup.id = "ds_sect_group";
                 sectGroup.name = "trait_group_ds_sect_group";
@@ -213,7 +156,6 @@ namespace Code.Traits
                 AssetManager.trait_groups.add(sectGroup);
                 DSDebug.Verbose("特质分组创建成功: ds_sect_group (超能组织)");
 
-                // 觉醒联动组（觉醒之心/基因共鸣——系统级联动特质，不属于阶位）
                 var awakeningGroup = new ActorTraitGroupAsset();
                 awakeningGroup.id = "ds_awakening_group";
                 awakeningGroup.name = "trait_group_ds_awakening_group";
@@ -228,25 +170,17 @@ namespace Code.Traits
             }
         }
 
-        // ============================================================
-        //  内部注册方法
-        // ============================================================
 
         private static void RegisterRealmTrait(string id, string name, string desc, int tier)
         {
             try
             {
-                // 境界属性加成（v0.18.46：主属性统一指数公式生成——函数式上升，替代手写硬编码表）
-                // damage/health：base 40 × 2.3^(tier-1)（13阶≈88万，全阶比旧表略强）
-                // armor：base 30 × 1.85^(tier-4)（10阶起对齐旧表，高阶更强）
-                // speed：base 0.2 × 1.18^(tier-1)
                 var stats = new BaseStats();
                 float dmg = 40f * Mathf.Pow(2.3f, tier - 1);
                 stats["damage"] = Mathf.RoundToInt(dmg);
                 stats["health"] = Mathf.RoundToInt(dmg * 10f);
                 if (tier >= 4) stats["armor"] = Mathf.RoundToInt(30f * Mathf.Pow(1.85f, tier - 4));
                 stats["speed"] = 0.2f * Mathf.Pow(1.18f, tier - 1);
-                // 其余字段保持原有阶位配置（不强行公式化，避免破坏次要属性平衡）
                 switch (tier)
                 {
                     case 1: stats["mana"]=20; stats["lifespan"]=20f; break;
@@ -271,10 +205,10 @@ namespace Code.Traits
                     can_be_removed = tier < 12,
                     can_be_given = true,
                     needs_to_be_explored = false,
-                    has_locales = true,  // 使用游戏本地化系统，根据特质id查找翻译
+                    has_locales = true,
                     has_description_1 = true,
-                    base_stats = stats,  // 实际属性加成
-                    path_icon = "trait/" + id,  // 自定义境界图标
+                    base_stats = stats,
+                    path_icon = "trait/" + id,
                 };
 
                 AssetManager.traits.add(trait);
@@ -286,7 +220,6 @@ namespace Code.Traits
             }
         }
 
-/// <summary>注册天赋觉醒联动特质（觉醒之心/基因共鸣）</summary>
         private static void RegisterAwakeningTrait(string id, BaseStats stats)
         {
             try
@@ -312,59 +245,56 @@ namespace Code.Traits
             }
         }
 
-/// <summary>注册特殊状态特质</summary>
         private static void RegisterStatusTrait(string id, string name, string desc, bool canBeRemoved)
         {
             try
             {
-                // 特殊状态属性加成（每个状态都有实际效果）
                 var stats = new BaseStats();
                 switch (id)
                 {
-                    case STATUS_DEMONIC_OBSESSION:  // 能力失控：攻击大增，防御大降
+                    case STATUS_DEMONIC_OBSESSION:
                         stats["damage"] = 10; stats["health"] = -10; stats["speed"] = 0.3f;
                         stats["intelligence"] = -2; stats["stamina"] = -10; break;
-                    case STATUS_ENLIGHTENMENT:  // 顿悟：智力法术大增
+                    case STATUS_ENLIGHTENMENT:
                         stats["intelligence"] = 5; stats["mana"] = 20; stats["skill_spell"] = 0.2f;
                         stats["speed"] = 0.2f; break;
-                    case STATUS_DAMAGED_FOUNDATION:  // 能力根基受损：全属性下降
+                    case STATUS_DAMAGED_FOUNDATION:
                         stats["damage"] = -5; stats["health"] = -15; stats["speed"] = -0.2f;
                         stats["mana"] = -10; stats["stamina"] = -5; break;
-                    case STATUS_SANCTUARY_AVATAR:  // 登神化身：攻击生命大增
+                    case STATUS_SANCTUARY_AVATAR:
                         stats["damage"] = 15; stats["health"] = 50; stats["range"] = 0.5f;
                         stats["stamina"] = 20; break;
-                    case STATUS_DIVINE_PROJECTION:  // 维度投影：全属性大增
+                    case STATUS_DIVINE_PROJECTION:
                         stats["damage"] = 25; stats["health"] = 100; stats["mana"] = 50;
                         stats["scale"] = 0.1f; stats["speed"] = 0.3f; stats["range"] = 1f; break;
-                    case STATUS_DIVINE_BLESSING:  // 神眷：全面提升
+                    case STATUS_DIVINE_BLESSING:
                         stats["damage"] = 10; stats["health"] = 50; stats["intelligence"] = 2;
                         stats["warfare"] = 2; stats["mana"] = 30; stats["stamina"] = 15; break;
-                    case STATUS_VOID_CORRUPTION:  // 虚空侵蚀：攻击微增，防御大降
+                    case STATUS_VOID_CORRUPTION:
                         stats["damage"] = 5; stats["health"] = -20; stats["stamina"] = -10;
                         stats["speed"] = -0.2f; stats["intelligence"] = -1; break;
-                    case STATUS_IMMORTAL_BODY:  // 不朽之躯：生命防御大增，免疫疾病
+                    case STATUS_IMMORTAL_BODY:
                         stats["health"] = 200; stats["armor"] = 200f; stats["stamina"] = 50;
                         stats["damage"] = 10; stats["speed"] = 0.3f; break;
-                    case STATUS_DIVINE_PUNISHMENT:  // 神罚降临：全属性大增
+                    case STATUS_DIVINE_PUNISHMENT:
                         stats["damage"] = 50; stats["health"] = 200; stats["range"] = 2f;
                         stats["attack_speed"] = 10f; stats["mana"] = 100; stats["intelligence"] = 5; break;
-                    case STATUS_ENERGY_SHIELD:  // 能量护盾（2阶）：防御大增
+                    case STATUS_ENERGY_SHIELD:
                         stats["armor"] = 500f; stats["health"] = 300; stats["stamina"] = 100; break;
-                    case STATUS_BODY_BOOST:  // 身体强化（3阶）：攻击速度大增
+                    case STATUS_BODY_BOOST:
                         stats["damage"] = 200; stats["speed"] = 1.0f; stats["attack_speed"] = 8f; stats["stamina"] = 150; break;
-                    case STATUS_ENERGY_WEAPON:  // 能量具象化（7阶）：攻击射程大增
+                    case STATUS_ENERGY_WEAPON:
                         stats["damage"] = 500; stats["range"] = 5f; stats["attack_speed"] = 15f; stats["speed"] = 0.8f; break;
-                    case STATUS_GENE_MUTATION:  // 基因突变者（4阶专属）：全属性提升
+                    case STATUS_GENE_MUTATION:
                         stats["health"] = 100; stats["damage"] = 20; stats["armor"] = 30f;
                         stats["mana"] = 50; stats["stamina"] = 50; stats["speed"] = 0.3f;
                         stats["intelligence"] = 3; stats["warfare"] = 2; break;
-                    case STATUS_BREAKTHROUGH_MOMENTUM:  // 破境之势：挑战上位时的临时战力爆发
+                    case STATUS_BREAKTHROUGH_MOMENTUM:
                         stats["damage"] = 250000; stats["health"] = 2500000; stats["armor"] = 1500f;
                         stats["attack_speed"] = 15f; stats["speed"] = 0.5f; stats["stamina"] = 500;
                         break;
                 }
 
-                // 所有状态特质都用状态组
                 string groupId = "ds_status_group";
 
                 var trait = new ActorTrait
@@ -374,10 +304,10 @@ namespace Code.Traits
                     can_be_removed = canBeRemoved,
                     can_be_given = true,
                     needs_to_be_explored = false,
-                    has_locales = true,  // 使用游戏本地化系统，根据特质id查找翻译
+                    has_locales = true,
                     has_description_1 = true,
                     base_stats = stats,
-                    path_icon = "trait/" + id,  // 自定义状态图标
+                    path_icon = "trait/" + id,
                 };
 
                 AssetManager.traits.add(trait);
@@ -389,71 +319,56 @@ namespace Code.Traits
             }
         }
 
-        /// <summary>
-        /// 成神条件判定（纯基因系统）：
-        /// - 所有基因同级，不存在顶级基因，无需"真理"基因
-        /// - 觉醒时100%获得初始基因（细胞分裂），5%概率额外获得觉醒第二基因（天赋异禀）
-        /// - 成神条件：深度觉醒经验>=50000（对超越的深度理解）+ 失控指数<50（精神状态稳定）+ >=12个基因
-        /// </summary>
         public static bool CanAscendToGod(Actor actor)
         {
             if (actor == null) return false;
 
-            // 获取已解锁的基因
             var unlockedElements = CultivationData.GetUnlockedElements(actor);
             if (unlockedElements == null || unlockedElements.Count == 0) return false;
 
-            // 成神条件（纯基因系统）：
-            // 条件1：深度觉醒经验 >= 500000（v0.19.16 高难度，原50000）
-            // 条件2：失控指数 < 50（成神需要稳定的精神状态）
-            // 条件3：至少拥有12个基因（基因觉醒达到一定程度）
             if (CultivationData.GetTurbulence(actor) >= 50f) return false;
-            int geneNeed = 12 + Mathf.RoundToInt((Mathf.Clamp(Code.Core.GeneCultivationConfig.DifficultyScale, 0.5f, 3.0f) - 1f) * 4f);   // v0.33.0：简单 10 / 默认 12 / 极难 20
+            int geneNeed = 12 + Mathf.RoundToInt((Mathf.Clamp(Code.Core.GeneCultivationConfig.DifficultyScale, 0.5f, 3.0f) - 1f) * 4f);
             if (unlockedElements.Count < geneNeed) return false;
-            return CultivationData.GetEnlightenmentExp(actor) >= 400000f * Mathf.Clamp(Code.Core.GeneCultivationConfig.DifficultyScale, 0.5f, 3.0f);   // v0.33.0：难度缩放
+            return CultivationData.GetEnlightenmentExp(actor) >= 400000f * Mathf.Clamp(Code.Core.GeneCultivationConfig.DifficultyScale, 0.5f, 3.0f);
         }
-        /// <summary>注册超能组织特质</summary>
         private static void RegisterSectTrait(string id, string name, string desc, bool canBeRemoved)
         {
             try
             {
-                // 组织特质属性加成（每个身份都有实际效果）
                 var stats = new BaseStats();
                 switch (id)
                 {
-                    // 纵向等级身份
-                    case SECT_LEADER:  // 领袖：管理军事外交全面提升
+                    case SECT_LEADER:
                         stats["diplomacy"] = 8; stats["stewardship"] = 8; stats["warfare"] = 5;
                         stats["damage"] = 15; stats["health"] = 80; stats["intelligence"] = 5; break;
-                    case SECT_DEPUTY:  // 副领袖：管理外交提升
+                    case SECT_DEPUTY:
                         stats["diplomacy"] = 6; stats["stewardship"] = 6; stats["warfare"] = 3;
                         stats["damage"] = 10; stats["health"] = 60; stats["intelligence"] = 4; break;
-                    case SECT_ELDER:  // 理事：外交管理修炼提升
+                    case SECT_ELDER:
                         stats["diplomacy"] = 5; stats["stewardship"] = 4; stats["intelligence"] = 4;
                         stats["damage"] = 5; stats["health"] = 40; stats["mana"] = 30; break;
-                    case SECT_CADRE:  // 主管：管理战斗提升
+                    case SECT_CADRE:
                         stats["diplomacy"] = 3; stats["stewardship"] = 4; stats["warfare"] = 3;
                         stats["damage"] = 8; stats["health"] = 40; stats["intelligence"] = 2; break;
-                    case SECT_ELITE:  // 精英：战斗修炼大幅提升
+                    case SECT_ELITE:
                         stats["damage"] = 12; stats["health"] = 30; stats["speed"] = 0.3f;
                         stats["intelligence"] = 3; stats["mana"] = 25; stats["stamina"] = 15; break;
-                    case SECT_MEMBER:  // 正式成员：修炼速度提升
+                    case SECT_MEMBER:
                         stats["damage"] = 5; stats["health"] = 15; stats["stamina"] = 8;
                         stats["mana"] = 15; break;
-                    case SECT_PROBATION:  // 预备成员：少量加成
+                    case SECT_PROBATION:
                         stats["damage"] = 2; stats["health"] = 8; stats["stamina"] = 3;
                         stats["mana"] = 5; break;
-                    // 横向同级/荣誉身份
-                    case SECT_FOUNDER:  // 缔造者：永久荣誉，修炼速度提升
+                    case SECT_FOUNDER:
                         stats["intelligence"] = 5; stats["diplomacy"] = 5; stats["mana"] = 40;
                         stats["damage"] = 5; stats["health"] = 50; break;
-                    case SECT_HERITAGE:  // 继承者：能力图谱维护，修炼提升
+                    case SECT_HERITAGE:
                         stats["intelligence"] = 8; stats["stewardship"] = 3; stats["mana"] = 50;
                         stats["damage"] = 3; stats["health"] = 30; break;
-                    case SECT_GUARDIAN:  // 捍卫者：组织防御，防御生命提升
+                    case SECT_GUARDIAN:
                         stats["warfare"] = 4; stats["damage"] = 8; stats["health"] = 100;
                         stats["armor"] = 20; stats["stamina"] = 20; break;
-                    case SECT_GUEST:  // 顾问：外部顾问，外交提升
+                    case SECT_GUEST:
                         stats["diplomacy"] = 6; stats["intelligence"] = 4; stats["mana"] = 30;
                         stats["damage"] = 5; stats["health"] = 40; break;
                 }
@@ -465,7 +380,7 @@ namespace Code.Traits
                     can_be_removed = canBeRemoved,
                     can_be_given = true,
                     needs_to_be_explored = false,
-                    has_locales = true,  // 使用游戏本地化系统，根据特质id查找翻译
+                    has_locales = true,
                     has_description_1 = true,
                     base_stats = stats,
                     path_icon = "trait/" + id,
@@ -480,13 +395,7 @@ namespace Code.Traits
             }
         }
 
-        // ============================================================
-        //  境界Trait操作（互斥保证）
-        // ============================================================
 
-        /// <summary>
-        /// 设置单位境界Trait。自动移除所有其他境界Trait（互斥）。
-        /// </summary>
         public static void SetRealmTrait(Actor actor, int tier)
         {
             if (actor == null || tier < 1 || tier > 13) return;
@@ -495,21 +404,15 @@ namespace Code.Traits
             if (actor.hasTrait(target)) return;
 
             RemoveAllRealmTraits(actor);
-            actor.addTrait(target, false); // false=不检查opposite（境界间互斥由代码控制）
+            actor.addTrait(target, false);
 
-            // 奇点自动绑定原生不朽特质（文档8.3节）
             if (tier >= 12)
             {
                 GrantImmortal(actor);
             }
 
-            // 天赋觉醒联动已废弃（v0.15.0）：
-            // 觉醒之心改由觉醒流程授予（RealmJudge.AwakenMortal，1阶觉醒即获得）；
-            // 超能共鸣由基因连锁（GeneLinkageSystem）真实机制替代——不再随境界自动发放。
-            // 旧档已持有者不受影响（trait 定义保留），新单位不再自动获得。
         }
 
-        /// <summary>移除单位身上全部境界Trait</summary>
         public static void RemoveAllRealmTraits(Actor actor)
         {
             if (actor == null) return;
@@ -520,20 +423,12 @@ namespace Code.Traits
                     actor.removeTrait(traitId);
                 }
             }
-            // 移除已废弃的 12 阶"基因共鸣"数值特质（旧档遗留清理；新单位不再自动获得）
             if (actor.hasTrait(TIER_GENE_RESONANCE)) actor.removeTrait(TIER_GENE_RESONANCE);
-            // 觉醒之心是基因觉醒的标志（觉醒不可逆），不随境界降级移除（v0.15.0）
         }
 
-        /// <summary>
-        /// 按组织职位授予/刷新组织身份特质（职位变化时先清旧再授新）。
-        /// 组织系统与特质系统接轨：加入组织即获得对应职位特质，单位面板可见组织身份。
-        /// 创始人额外获得 SECT_FOUNDER（与职位特质并存）。
-        /// </summary>
         public static void ApplySectTrait(Actor actor, int rank, bool isFounder)
         {
             if (actor == null) return;
-            // 先移除旧组织特质
             foreach (string traitId in _sectTraits)
             {
                 if (actor.hasTrait(traitId)) actor.removeTrait(traitId);
@@ -560,9 +455,7 @@ namespace Code.Traits
                 actor.addTrait(SECT_FOUNDER, false);
         }
 
-        /// <summary>移除全部组织特质（离开组织/组织解散时）</summary>
 
-        /// <summary>获取当前境界阶位（1~13），返回0表示未超能</summary>
         public static int GetCurrentRealmTier(Actor actor)
         {
             if (actor == null) return 0;
@@ -573,20 +466,13 @@ namespace Code.Traits
             return 0;
         }
 
-        /// <summary>获取指定境界（1~13）的特质ID，供图鉴等UI读取境界属性加成</summary>
         public static string GetRealmTraitId(int tier)
         {
             if (tier < 1 || tier > 13) return null;
             return _realmTraits[tier - 1];
         }
 
-        // ============================================================
-        //  体系归属操作（元数据存储，不再作为特质）
-        // ============================================================
 
-        // ============================================================
-        //  原生不朽特质操作
-        // ============================================================
 
         public static void GrantImmortal(Actor actor)
         {
@@ -595,14 +481,7 @@ namespace Code.Traits
                 actor.addTrait(NATIVE_IMMORTAL, false);
         }
 
-        // ============================================================
-        //  工具方法
-        // ============================================================
 
     }
 }
 
-        /// <summary>
-        /// 注册"被黑色方碑标记"特质：4阶突破时获得，标记单位已受过方碑辐射影响。
-        /// 效果：免疫新的突变特质（与4阶境界特质的免疫效果叠加），作为方碑进化的视觉标记。
-        /// </summary>

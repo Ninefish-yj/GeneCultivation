@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_132.cs
-// 职责: 132 世界之眼：感知与天地短暂合一，无处不在；三段时消散于世界。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>132 世界之眼：感知与天地短暂合一，无处不在；三段时消散于世界。</summary>
     internal sealed class S132System : AbilitySystem
     {
         internal S132System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -18,9 +13,9 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.SpawnField(pCtx, radius, 5f + pCtx.Stage, 1f);
             AbilityKit.SelfStatus(pCtx.Caster, "dodge", 2f + pCtx.Stage * 0.5f);
             if (pCtx.Stage >= 2)
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 2f); // 万物皆在注视之下，举步维艰
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 2f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "stunned", 2f); // 消散于世界，寻不回自我
+                AbilityKit.SelfStatus(pCtx.Caster, "stunned", 2f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)

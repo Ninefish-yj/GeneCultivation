@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_110.cs
-// 职责: 110 共鸣：共鸣场周期震慑，三段震荡伤及自身。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>110 共鸣：共鸣场周期震慑，三段震荡伤及自身。</summary>
     internal sealed class ResonanceSystem : AbilitySystem
     {
         internal ResonanceSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

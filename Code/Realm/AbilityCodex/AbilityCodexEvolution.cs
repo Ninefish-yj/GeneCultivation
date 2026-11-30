@@ -1,7 +1,3 @@
-// ============================================================
-// 图鉴超能进化：同系内由低阶向高阶晋升（1→9 阶，F~SSS）。
-// v0.50.0 起取代旧 PrototypeEvolution 的分类进化链。
-// ============================================================
 
 using System.Collections.Generic;
 
@@ -37,7 +33,6 @@ namespace Code.Realm.AbilityCodex
             }
         }
 
-        /// <summary>同系下一条阶位 +1 的图鉴条目；已满阶返回 null。</summary>
         public static AbilityCodexEntry GetEvolveTarget(AbilityCodexEntry pEntry)
         {
             if (pEntry == null || pEntry.Tier >= MaxTier) return null;
@@ -83,7 +78,6 @@ namespace Code.Realm.AbilityCodex
             return true;
         }
 
-        /// <summary>年度扫掠：只做概率判定与身份替换，不参与特效与战斗结算。</summary>
         public static void AnnualSweep()
         {
             try

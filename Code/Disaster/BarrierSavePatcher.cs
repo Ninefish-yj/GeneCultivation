@@ -7,7 +7,6 @@ using Code.Core;
 
 namespace Code.Disaster
 {
-    /// <summary>屏障存档数据结构</summary>
     [Serializable]
     public class BarrierSaveData
     {
@@ -16,13 +15,11 @@ namespace Code.Disaster
         public bool BarrierBrokenApplied = false;
     }
 
-    /// <summary>屏障存档补丁（随存档独立存储）</summary>
     public static class BarrierSavePatcher
     {
         private static Harmony _harmony;
         private static bool _initialized = false;
 
-        /// <summary>初始化补丁（只调用一次，ModClass.OnModLoad）</summary>
         public static void Init()
         {
             if (_initialized) return;
@@ -54,7 +51,6 @@ namespace Code.Disaster
             }
         }
 
-        /// <summary>加载世界后读取屏障数据</summary>
         private static void LoadWorldPostfix(string pPath)
         {
             try
@@ -65,7 +61,6 @@ namespace Code.Disaster
                 string saveFile = Path.Combine(saveFolder, "divine_ascension_barrier.json");
                 if (!File.Exists(saveFile))
                 {
-                    // 新存档：保持默认100%
                     DSDebug.Verbose("[BarrierSave] 新存档，屏障默认100%");
                     return;
                 }
@@ -76,7 +71,6 @@ namespace Code.Disaster
                 var data = JsonUtility.FromJson<BarrierSaveData>(json);
                 if (data == null) return;
 
-                // 恢复屏障数据（覆盖Init的100%默认值）
                 DisasterManager.SetBarrierIntegrity(data.BarrierIntegrity);
                 DisasterManager.SetBarrierBrokenApplied(data.BarrierBrokenApplied);
                 DSDebug.Verbose($"[BarrierSave] 从存档加载屏障完整度: {data.BarrierIntegrity:F1}%");
@@ -87,7 +81,6 @@ namespace Code.Disaster
             }
         }
 
-        /// <summary>保存地图时写入屏障数据</summary>
         private static void SaveMapDataPostfix(string pFolder)
         {
             try
@@ -113,7 +106,6 @@ namespace Code.Disaster
             }
         }
 
-        /// <summary>获取存档文件夹路径（复用与SectArchivePatcher相同的逻辑）</summary>
         private static string GetSaveFolderPath(string path)
         {
             try

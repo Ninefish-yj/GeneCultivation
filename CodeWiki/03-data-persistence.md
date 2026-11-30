@@ -21,7 +21,7 @@
 
 ### 1.1 初始化与读取语义
 
-文件：[CultivationData.cs](../Code/Data/CultivationData.cs#L52-L104)
+文件：[CultivationData.cs](../Code/Data/CultivationData.cs#L46-L91)
 
 ```csharp
 CultivationData.EnsureCustomDataInitialized(actor);
@@ -110,7 +110,7 @@ public interface IDataMigration {
 
 ## 4. 读档 / 新世界重置
 
-原版 `MapBox.on_world_loaded` 通过反射挂到 `ModClass.OnWorldLoaded`（[ModClass.cs](../ModClass.cs#L335-L373)）。
+原版 `MapBox.on_world_loaded` 通过反射挂到 `ModClass.OnWorldLoaded`（[ModClass.cs](../ModClass.cs#L282-L302)）。
 
 ### 4.1 静态运行时 → 必须重置
 
@@ -147,7 +147,7 @@ public interface IDataMigration {
 
 | 数据 | 路径 | 管理者 |
 | --- | --- | --- |
-| 真神圣所 | `Application.persistentDataPath/GeneCultivation/data/true_gods_global.json` | [TrueGodManager](../Code/Realm/TrueGodManager.cs#L178-L202) |
+| 真神圣所 | `Application.persistentDataPath/GeneCultivation/data/true_gods_global.json` | [TrueGodManager](../Code/Realm/TrueGodManager.cs#L143-L164) |
 | 神名占用表 | `.../GeneCultivation/data/divine_names.json` | [DivineNameRegistry](../Code/Realm/DivineNameRegistry.cs) |
 | 先驱者记录 | `<当前存档目录>/divine_ascension_pioneers.json` | `PioneerSavePatcher` |
 | 维度空间元数据 | `<存档>/GeneCultivationDim/meta.json` | `DimensionWorldManager` |

@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_091.cs
-// 职责: 091 裂地击：近处重击、外围震荡，三段裂缝反噬施法者。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>091 裂地击：近处重击、外围震荡，三段裂缝反噬施法者。</summary>
     internal sealed class EarthSplitSystem : AbilitySystem
     {
         internal EarthSplitSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

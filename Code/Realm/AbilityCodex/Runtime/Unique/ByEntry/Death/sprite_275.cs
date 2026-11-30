@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_275.cs
-// 职责: 275 尸变：刚死者被强行拉起，围着施法者撕咬。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>275 尸变：刚死者被强行拉起，围着施法者撕咬。</summary>
     internal sealed class S275System : AbilitySystem
     {
         internal S275System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -18,7 +13,7 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.SpawnField(pCtx, radius, 3f + pCtx.Stage, 1f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.5f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "poisoned", 8f); // 自身也被尸气侵染
+                AbilityKit.SelfStatus(pCtx.Caster, "poisoned", 8f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)

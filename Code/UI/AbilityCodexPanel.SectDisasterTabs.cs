@@ -1,7 +1,3 @@
-// ============================================================
-// 文件: AbilityCodexPanel.SectDisasterTabs.cs
-// 职责: 宗门页、灾难页，以及面板通用绘制组件（分隔线/信息行/进度条/跳转）
-// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -46,7 +42,6 @@ namespace Code.UI
 			GUILayout.Width(num3),
 			GUILayout.Height(Mathf.Max((float)num2, Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 10f))
 		});
-		// v0.59.23：按钮改胶囊底（贴图自带颜色，这里必须把 GUI.color 还原，否则会被染成青/绿）
 		GUI.color = Color.white;
 		if (PillBtn(UILocalization.Get("random_name"), _currentFontSize - 2, false, 76f))
 		{
@@ -96,7 +91,6 @@ namespace Code.UI
 		{
 			GUILayout.BeginVertical(CosmicWidgets.PanelStyle(), Array.Empty<GUILayoutOption>());
 			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
-			// 组织名可点击：点击展开/收起组织详情（含创始人完整称号）
 			bool isExpanded = _selectedSectId == item2.Id;
 			GUI.color = isExpanded ? DSUITheme.AccentGold : Color.white;
 			if (GUILayout.Button("\ud83c\udfdb\ufe0f <b>" + item2.Name + "</b>" + (isExpanded ? " ▲" : " ▼"), GUI.skin.label, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Height(Mathf.Max((float)(num + 4), Code.Core.GeneCultivationConfig.ScaleFont(_currentFontSize) + 8f)) }))
@@ -125,7 +119,6 @@ namespace Code.UI
 			GUILayout.FlexibleSpace();
 			if (!string.IsNullOrEmpty(item2.AncestorName))
 			{
-				// 列表简洁显示：纯名字+境界，不显示称号（称号在组织详情中显示）
 				string founderBaseName = Code.Realm.TitleSuffixManager.ExtractBaseName(item2.AncestorName);
 				string founderTierName = (item2.AncestorTier > 0) ? UILocalization.GetTierName(item2.AncestorTier) : "";
 				string founderDisplay = string.IsNullOrEmpty(founderTierName) ? founderBaseName : string.Format("{0}（{1}）", founderBaseName, founderTierName);
@@ -133,7 +126,6 @@ namespace Code.UI
 			}
 			else
 			{
-				// 传承断裂：创始人名已失传，显示世界观标记（含断裂次数）
 				GUILayout.Label(string.Format(UILocalization.Get("sect_founder_lost"), Mathf.Max(1, item2.Breaks)), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 			}
 			GUILayout.Label(string.Format(UILocalization.Get("sect_founded"), item2.FoundingYear), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
@@ -143,17 +135,14 @@ namespace Code.UI
 			GUILayout.Label(string.Format(UILocalization.Get("sect_members"), item2.MemberIds.Count), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 			GUILayout.Label(string.Format(UILocalization.Get("sect_contribution"), item2.TotalContribution), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 			GUILayout.EndHorizontal();
-			// 展开详情：创始人完整称号（含称号）+ 成员列表
 			if (_selectedSectId == item2.Id)
 			{
 				GUILayout.Space(4f);
 				DrawSeparator();
-				// 创始人完整称号（含称号，列表中不显示的在这里显示）
 				if (!string.IsNullOrEmpty(item2.AncestorName))
 				{
 					GUILayout.Label(string.Format(UILocalization.Get("sect_founder_full"), item2.AncestorName), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 				}
-				// 成员列表
 				GUILayout.Label(UILocalization.Get("sect_member_list"), DSGUIStylePool.Label(_currentFontSize, FontStyle.Normal, true), GUILayout.ExpandWidth(true));
 				foreach (long memberId in item2.MemberIds)
 				{
@@ -229,7 +218,6 @@ namespace Code.UI
 				float num = Mathf.Clamp01(item.Power / 100f);
 				float rH = Mathf.Max(5f, UIScale.Px(6f));
 				Rect rect = GUILayoutUtility.GetRect(0f, rH, GUILayout.ExpandWidth(true), GUILayout.Height(rH));
-				// v0.59.22：白色方块拼的进度条 → 部件进度轨（颜色随强度紫→红）
 				CosmicWidgets.ProgressTrack(rect, num,
 					Color.Lerp(new Color(0.62f, 0.35f, 0.92f), CosmicCanvas.Danger, num));
 				GUILayout.EndVertical();
@@ -248,7 +236,6 @@ namespace Code.UI
 
 	private bool TipButton(string textKey, string tipKey, params GUILayoutOption[] options)
 	{
-		// v0.59.24：改自适应胶囊（原实现把 options 转给 GUILayout.Button，宽度写死在调用方）
 		bool hit = PillBtn(UILocalization.Get(textKey), _currentFontSize - 2);
 		if (hit) return true;
 		Rect last = GUILayoutUtility.GetLastRect();
@@ -262,7 +249,7 @@ namespace Code.UI
 		GUILayout.Space(10f);
 		Rect rect = GUILayoutUtility.GetRect(0f, 1f, (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
 		Color color = GUI.color;
-		GUI.color = CosmicCanvas.Hairline;   // v0.59.22：银灰分隔线 → 金色发丝线
+		GUI.color = CosmicCanvas.Hairline;
 		GUI.DrawTexture(rect, (Texture)(object)Texture2D.whiteTexture);
 		GUI.color = color;
 		GUILayout.Space(10f);
@@ -270,9 +257,7 @@ namespace Code.UI
 
 	private void DrawInfoRow(string label, string value, string valueColor = "#6bbfa0", int fontSize = 0)
 	{
-		// v0.26.48：走样式池（跟随字体倍率），高度由文字实测决定，不再写死 num+8
 		int num = ((fontSize > 0) ? fontSize : _currentFontSize);
-		// v0.59.13：标签色/默认值色改银灰副标/薄荷，匹配登神录 HUD 皮肤
 		string text = "<color=#8a909c>" + label + ":</color> <color=" + valueColor + ">" + value + "</color>";
 		GUIStyle st = Code.UI.DSGUIStylePool.Label(num, FontStyle.Normal, true);
 		st.richText = true;
@@ -282,7 +267,6 @@ namespace Code.UI
 	private void DrawBar(float ratio, Color color)
 	{
 		ratio = Mathf.Clamp01(ratio);
-		// v0.59.22：GUILayout.Box 的默认皮肤是灰方块 → 改部件进度轨（圆角槽 + 填充 + 末端菱形）
 		GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 		float h = Mathf.Max(5f, UIScale.Px(6f));
 		float w = Mathf.Min(150f, Mathf.Max(60f, UIScale.Px(150f)));
@@ -300,7 +284,6 @@ namespace Code.UI
 
 	private static List<long> GetActiveIds()
 	{
-		// v0.47.0：走公开 API，不再每次反射 GetField（原来每个 GUI 事件 2~3 次 GetField + 可能 new List）
 		return AnnualTickManager.GetActiveCultivatorIds() ?? new List<long>();
 	}
 

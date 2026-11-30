@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_200.cs
-// 职责: 200 加速：主观时间加快，三段透支后加倍迟钝。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>200 加速：主观时间加快，三段透支后加倍迟钝。</summary>
     internal sealed class HasteSystem : AbilitySystem
     {
         internal HasteSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

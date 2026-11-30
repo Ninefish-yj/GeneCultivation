@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_069.cs
-// 职责: 069 巨力：范围随蛮力扩大，三段关节承受不住。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>069 巨力：范围随蛮力扩大，三段关节承受不住。</summary>
     internal sealed class GiantStrengthSystem : AbilitySystem
     {
         internal GiantStrengthSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

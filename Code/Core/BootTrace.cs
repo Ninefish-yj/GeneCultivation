@@ -1,9 +1,3 @@
-// ============================================================
-// 文件: Code/Core/BootTrace.cs
-// 职责: 启动/运行痕迹落盘。用于定位"卡死/闪退但 Player.log 无堆栈"这类问题。
-// 特点: 纯托管 IO（不碰 Unity API），可在任意线程调用；单文件 64KB 自动截断重置。
-// 位置: %AppData%/../LocalLow/mkarpenko/WorldBox/GeneCultivation/boot_trace.txt
-// ============================================================
 
 using System;
 using System.IO;
@@ -22,7 +16,6 @@ namespace Code.Core
         public static string Path { get { return _path; } }
 
         private static int _safeMode = -1;
-        /// <summary>紧急安全模式：存在 GeneCultivation/SAFE_MODE 文件时跳过所有 Harmony 挂载（用于二分定位）</summary>
         public static bool SafeMode
         {
             get
@@ -40,7 +33,6 @@ namespace Code.Core
 
         private static int _enabled = -1;
 
-        /// <summary>是否落盘：默认关闭（正式发布不生成任何文件）；调试时在 GeneCultivation/ 下建 DIAG 空文件即可开启</summary>
         public static bool Enabled
         {
             get
@@ -62,12 +54,11 @@ namespace Code.Core
             Write("STEP " + pTag);
         }
 
-        /// <summary>每 N 帧一次心跳（证明主循环还活着）</summary>
         public static void Beat(string pTag)
         {
             if (!Enabled) return;
             _beatFrame++;
-            if ((_beatFrame % 60) != 0) return;   // v0.47.53：约 1 秒一条，便于定位卡死时刻
+            if ((_beatFrame % 60) != 0) return;
             Write("BEAT " + pTag);
         }
 

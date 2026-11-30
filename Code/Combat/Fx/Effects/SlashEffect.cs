@@ -1,8 +1,3 @@
-// ============================================================
-// 文件: Effects/SlashEffect.cs
-// 归属: CombatFxDirector（战斗演出门面，partial）
-// 职责: 速度线与挥击刀光。
-// ============================================================
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -11,8 +6,6 @@ namespace Code.Combat.Fx
 {
     public static partial class CombatFxDirector
     {
-        /// <summary>速度线（CineKit.SpeedLines）：沿打击方向拉出细长光线并反向掠动，冲击速度感。
-        /// White 1×1 拉伸 + YRatio 压扁成细条，Rot 定向，Moving 反向制造"高速掠过"。</summary>
         public static void SpeedLines(Vector2 center, Vector2 dir, int n, float life, Color c)
         {
             try
@@ -25,15 +18,15 @@ namespace Code.Combat.Fx
                 int count = Mathf.Min(n, 10);
                 for (int i = 0; i < count; i++)
                 {
-                    float off = ((i / (float)count) - 0.5f) * 0.5f;   // 垂直方向散布（世界单位）
+                    float off = ((i / (float)count) - 0.5f) * 0.5f;
                     Vector2 p0 = center + side * off - d * UnityEngine.Random.Range(0f, 0.45f);
                     var ln = CombatFxCore.Spawn(CombatFxArt.White, p0, 1f, life * UnityEngine.Random.Range(0.7f, 1.1f), FxLayer.Over, 4);
                     if (ln == null) continue;
                     ln.Color(c, new Color(c.r, c.g, c.b, 0f));
-                    ln.Sized(0.55f + UnityEngine.Random.Range(0f, 0.3f), 0.1f);   // X 长度 0.55~0.85 世界单位
-                    ln.YRatio = 0.16f;                                             // Y 压扁成细条
+                    ln.Sized(0.55f + UnityEngine.Random.Range(0f, 0.3f), 0.1f);
+                    ln.YRatio = 0.16f;
                     ln.Rot = ang;
-                    ln.Moving(-d * (6f + UnityEngine.Random.Range(0f, 3f)), 0f, 2.5f, 0f);  // 朝反向掠过
+                    ln.Moving(-d * (6f + UnityEngine.Random.Range(0f, 3f)), 0f, 2.5f, 0f);
                 }
             }
             catch (Exception e)
@@ -42,10 +35,6 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>御剑剑气斩：攻击者→目标中点横扫月牙剑弧（旋转扫过，修仙剑光），
-        /// 再向目标飞射 2 道剑气。适配 MultiShot/Execute 等斩系标签，
-        /// 纯特效模拟不碰 AI，与 DashStrike 同级门禁。
-        /// </summary>
         public static void SlashArc(Actor attacker, Vector2 targetPos, float pScale = 1f)
         {
             try
@@ -61,10 +50,6 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>
-        /// v0.59.22 指定起点的斩击弧（分身/召唤物从侧向出手用）：
-        /// 不读 attacker 的实际站位，只借它的境界与元素色，且默认不挖地形（幻影不该留下真实破坏）。
-        /// </summary>
         public static void SlashArcAt(Vector2 from, Vector2 to, Actor owner, Color tint, int tier, bool terrain = false)
         {
             try
@@ -97,8 +82,6 @@ namespace Code.Combat.Fx
                 catch (System.Exception) { }
             }
 
-            // v0.59.21：刀光图元在早前重构中被移除，斩击只剩音效和地形破坏——
-            //   这里用程序化弧光补回：扇形沿挥击方向错峰扫出（sweep）+ 命中点一下爆点。
             try
             {
                 Color tint = tintOverride ?? Code.Combat.Fx.ElementTraceFx.Primary(attacker);
@@ -106,9 +89,6 @@ namespace Code.Combat.Fx
                 float sweep = 88f + st * 6f;
                 WeaponArc(mid, dir, tint, radius, sweep, st, sweepTime);
 
-                // v0.59.27：连续主刀光帧书——薄而锋利的弧刃，起笔生长→最亮带电光→散逸淡出，
-                // 叠在 WeaponArc 拖尾弧之上；帧间连续、末帧全透明，不做静态弧段错峰式的形状跳变。
-                // 外部手绘帧书已隔离出模组（2026-11-29）：直接走程序化刀光帧书。
                 {
                     var slash = CombatFxArt.Flipbook(FxFlipKind.SlashArc);
                     if (slash.Ready)
@@ -117,8 +97,6 @@ namespace Code.Combat.Fx
                         float designW = f0.rect.width * 100f / Mathf.Max(1f, f0.pixelsPerUnit);
                         float px = designW > 1f ? 1f / designW : 0.1f;
                         float slashLife = slash.Frames.Length / Mathf.Max(0.01f, slash.Fps);
-                        // v0.59.31：剑气从攻击者身前往目标飞（带初速+阻力），
-                        //   不再钉在中点原地播放——"飞出去"是贴纸感最直接的解法。
                         Vector2 start = from + dir * Mathf.Min(dist * 0.25f, 1.2f);
                         float flySpd = Mathf.Clamp(dist * 2.2f, 3f, 14f);
                         var blade = FxEase.SpawnThrow(slash.Frames, start, px, slashLife, FxLayer.Top, 35, tint,
@@ -132,7 +110,6 @@ namespace Code.Combat.Fx
                     }
                 }
 
-                // 命中点：手绘帧书已隔离，直接走程序化 BlastBurst 帧书，再回退静态 Burst。
                 Vector2 sparkPos = targetPos + new Vector2(0f, FxAnchors.BodyCenterOffset);
                 {
                     var sparkBook = CombatFxArt.Flipbook(FxFlipKind.BlastBurst);
@@ -141,11 +118,10 @@ namespace Code.Combat.Fx
                         : CombatFxCore.Spawn(CombatFxArt.Burst, sparkPos, 1f / 21f, 0.20f, FxLayer.Top, 72);
                     if (spark != null)
                     {
-                        spark.Fps = 0f;   // 帧书全长贴合 0.20s 寿命
+                        spark.Fps = 0f;
                         spark.Sized(0.04f, 0.22f + Mathf.Min(0.14f, st * 0.012f));
                         spark.Punch();
                         spark.Color(tint, new Color(tint.r, tint.g, tint.b, 0f));
-                        // 落点火花顺着刀势推一下：接上"刀锋还在往前走"的动量
                         spark.Moving(dir * 1.4f, 0.45f, 3.2f, 0f);
                     }
                 }

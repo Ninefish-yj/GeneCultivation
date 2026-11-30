@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_206.cs
-// 职责: 206 岁月痕：先在目标身上刻下旧伤，再次触碰时旧伤尽发。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>206 岁月痕：先在目标身上刻下旧伤，再次触碰时旧伤尽发。</summary>
     internal sealed class S206System : AbilitySystem
     {
         internal S206System(AbilityCodexEntry pEntry) : base(pEntry) { }
@@ -21,15 +16,15 @@ namespace Code.Realm.AbilityCodex
                 AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.16f + pCtx.Stage * 0.07f));
                 AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 4f + pCtx.Stage);
                 if (pCtx.Stage >= 2)
-                    AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "poisoned", 3f); // 裂开的旧伤溃烂
+                    AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "poisoned", 3f);
             }
             else
             {
-                AbilityKit.Mark(pCtx, pCtx.Target); // 一层岁月的刻痕
+                AbilityKit.Mark(pCtx, pCtx.Target);
                 AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 3f + pCtx.Stage);
             }
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 5f); // 皱纹也爬上自己的脸
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 5f);
         }
     }
 }

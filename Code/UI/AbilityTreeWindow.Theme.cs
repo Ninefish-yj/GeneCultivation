@@ -1,8 +1,3 @@
-// ============================================================
-// 文件: AbilityTreeWindow.Theme.cs
-// 职责: 墨韵黑白 + 红线高亮的局部色板与 GUIStyle 初始化
-// 说明: 色板仅作用于超能树窗口，不改动全局 DSUITheme，避免影响其他面板
-// ============================================================
 
 using UnityEngine;
 
@@ -10,7 +5,6 @@ namespace Code.UI
 {
     public partial class AbilityTreeWindow
     {
-        /// <summary>窗口局部墨韵色板</summary>
         private static class Theme
         {
             public static readonly Color InkBg     = new Color(0.050f, 0.050f, 0.054f, 0.97f);
@@ -31,7 +25,6 @@ namespace Code.UI
         private static Font _artFont;
         private static bool _artFontTried;
 
-        /// <summary>标题/水印用书法字体：按行楷 → 楷体 → 隶书顺序取系统字体，缺失则回退默认</summary>
         private static Font ArtFont()
         {
             if (_artFontTried) return _artFont;
@@ -107,7 +100,6 @@ namespace Code.UI
                 _titleStyle.font = art;
             }
 
-            // v0.59.16：字体倍率放大后不再上下裁字（自建样式统一允许溢出）
             DSGUISkinHelper.AllowOverflow(_nodeStyle, _titleStyle, _bodyStyle, _smallStyle, _navTitleStyle,
                 _navItemActive, _navItemNormal, _displayStyle, _kickerStyle, _indexStyle, _watermarkStyle,
                 _navMenuStyle, _nodeLeadStyle, _nodeStyleLeft, _nodeStyleRight, _cardHintStyle, _chevronStyle);

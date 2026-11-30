@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_291.cs
-// 职责: 291 万物凋敝：区域内一切加速衰亡，连施法者的生机也在流失。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>291 万物凋敝：区域内一切加速衰亡，连施法者的生机也在流失。</summary>
     internal sealed class S291System : AbilitySystem
     {
         internal S291System(AbilityCodexEntry pEntry) : base(pEntry) { }

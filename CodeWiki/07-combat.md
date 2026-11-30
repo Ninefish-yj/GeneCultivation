@@ -95,7 +95,7 @@
 
 ### 3.1 触发与降级
 
-文件：[CombatBrain.cs](../Code/Combat/AI/CombatBrain.cs#L49-L124)
+文件：[CombatBrain.cs](../Code/Combat/AI/CombatBrain.cs#L40-L83)
 
 ```text
 OnNormalAttack(self, enemy):        // 打中这一下才决策
@@ -119,7 +119,7 @@ Tick(dt):                           // 每帧，只剩常驻表现
 
 ### 3.2 单单位决策
 
-文件：[CombatBrain.cs](../Code/Combat/AI/CombatBrain.cs#L126-L214)
+文件：[CombatBrain.cs](../Code/Combat/AI/CombatBrain.cs#L101-L224)
 
 ```text
 用普攻打中的目标（轮询降级时取最近敌人，含威胁评估）
@@ -144,7 +144,7 @@ Tick(dt):                           // 每帧，只剩常驻表现
 
 ### 4.1 数据模型
 
-文件：[CombatMove.cs](../Code/Combat/Moves/CombatMove.cs#L83-L110)
+文件：[CombatMove.cs](../Code/Combat/Moves/CombatMove.cs#L62-L94)
 
 `CombatMove` 字段：`Id/Name/Desc/Cooldown`、触发距离/范围、伤害倍率、标签、`LinkIn/LinkOut`、`IsGrapple/IsCounter`、演出参数。
 
@@ -214,7 +214,7 @@ flowchart TD
 
 ### 5.2 门禁与预算
 
-文件：[CombatFxDirector.cs](../Code/Combat/Fx/CombatFxDirector.cs#L48-L65)、[FxGovernor.cs](../Code/Combat/Fx/FxGovernor.cs#L37-L84)
+文件：[CombatFxDirector.cs](../Code/Combat/Fx/CombatFxDirector.cs#L22-L45)、[FxGovernor.cs](../Code/Combat/Fx/FxGovernor.cs#L23-L55)
 
 - 全演出条件：世界运行中 + 相机缩放 ≤ `MaxFullZoom`（85）+ 目标在屏幕内（`CombatFxCore.OnScreen`）；
 - **宽门禁**（v0.59.30）：重招/大招在 `Execute` 期间 `BeginWideGate`，缩放上限放宽到 `MaxCoreZoom`（260），

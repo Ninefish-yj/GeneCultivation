@@ -1,17 +1,3 @@
-// ============================================================
-// 文件: Code/Patches/ReligionDeityRowPatch.cs
-// 职责: 宗教面板「神明」行 = 真实神明；若神明已陨落且在神系回归池中，
-//       点击该行 = 举行"召回仪式"，把它从回归池拉回当前世界。
-//
-// 原版 ReligionWindow.showStatsRows 最后一行是硬编码占位：
-//   showStatRow("deity", "??", ...);   // 原版尚未实现神明机制
-//
-// 判定规则：
-//   创建者存活：>=13 且有神名 → 神名；>=11 → 创建者名字
-//   创建者已陨落：回归池里存在同名记录 → 显示其神名/名字，并支持点击召回
-//   其它 → 保持原版 "??"
-// 只改显示 + 主动召回，不写存档、不影响原版逻辑。
-// ============================================================
 
 using System;
 using HarmonyLib;
@@ -42,7 +28,6 @@ namespace Code.Patches
                 if (row == null || row.value == null) return;
 
                 row.value.text = deity;
-                // 已陨落→金色（可召回）；存活→正常白
                 row.value.color = string.IsNullOrEmpty(summonKey) ? Color.white : new Color(1f, 0.85f, 0.35f);
 
                 if (!string.IsNullOrEmpty(summonKey))
@@ -62,13 +47,11 @@ namespace Code.Patches
             }
         }
 
-        /// <summary>解析神明显示文本；summonKey 非空表示可从回归池召回。解析逻辑见 ReligionDeityResolver。</summary>
         private static void ResolveDeity(Religion religion, out string text, out string summonKey)
         {
             text = Code.Realm.ReligionDeityResolver.ResolveDeityName(religion, out summonKey);
         }
 
-        /// <summary>召回仪式：从回归池拉回该神明并提示</summary>
         private static void PerformRecallRitual(string summonKey, string religionName)
         {
             try

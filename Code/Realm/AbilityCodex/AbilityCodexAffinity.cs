@@ -1,7 +1,3 @@
-// ============================================================
-// 图鉴超能定相：觉醒时按基因亲和与阶位稀有度抽取一条超能。
-// v0.50.0 起取代 GeneAffinityBridge.RollPrototype 的 398 原型抽取。
-// ============================================================
 
 using System.Collections.Generic;
 using Code.Data;
@@ -13,7 +9,6 @@ namespace Code.Realm.AbilityCodex
         private struct PeekEntry { public float At; public string Text; public int Count; }
         private static readonly Dictionary<long, PeekEntry> _peekCache = new Dictionary<long, PeekEntry>();
 
-        /// <summary>已定相则原样返回；否则抽取并写入单位，同时解锁对应本质基因。</summary>
         public static AbilityCodexEntry RollForActor(Actor pActor)
         {
             if (pActor == null) return null;
@@ -52,9 +47,6 @@ namespace Code.Realm.AbilityCodex
             float weight = RarityWeight(pEntry.Tier);
             if (CultivationData.IsElementUnlocked(pActor, AbilityCodexGenes.EssenceGeneOf(pEntry))) weight *= 2.2f;
 
-            // v0.59.35：低阶先把"本模组独有"的系推到台前。
-            // 火水风雷是所有修仙/武道 mod 共有的第一印象；机械/概念/命运/时空/时间才是这里的辨识度。
-            // 1~3 阶 ×1.9，4~6 阶 ×1.3，7 阶起回到 1（高境界按稀有度正常抽）。
             if (IsSignatureSeries(pEntry.Series))
             {
                 if (pRealmTier <= 3) weight *= 1.9f;
@@ -63,7 +55,6 @@ namespace Code.Realm.AbilityCodex
             return weight;
         }
 
-        /// <summary>本模组独有、且其他修仙/武道模组基本没有的系。</summary>
         private static bool IsSignatureSeries(AbilitySeries pSeries)
         {
             return pSeries == AbilitySeries.Machine
@@ -73,11 +64,6 @@ namespace Code.Realm.AbilityCodex
                 || pSeries == AbilitySeries.Time;
         }
 
-        /// <summary>
-        /// 只读预览：按当前亲和返回最可能觉醒的前 N 条超能（不写入、不解锁）。
-        /// 单位窗用它把"基因 → 超能"的因果摆在第一屏，而不是让玩家先看属性。
-        /// 结果按单位缓存 8 秒，避免窗口刷新时反复排序 396 条。
-        /// </summary>
         public static string PeekForActor(Actor pActor, int pCount)
         {
             if (pActor == null || pCount <= 0) return string.Empty;
@@ -119,10 +105,9 @@ namespace Code.Realm.AbilityCodex
             foreach (var kv in _peekCache)
                 if (pNow - kv.Value.At > 60f) dead.Add(kv.Key);
             for (int i = 0; i < dead.Count; i++) _peekCache.Remove(dead[i]);
-            if (_peekCache.Count > 512) _peekCache.Clear();   // 兜底：极端人口下不无限长
+            if (_peekCache.Count > 512) _peekCache.Clear();
         }
 
-        /// <summary>阶位越高越稀有：1 阶最常见，9 阶极罕见。</summary>
         private static float RarityWeight(int pTier)
         {
             switch (pTier)

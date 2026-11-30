@@ -1,7 +1,3 @@
-// ============================================================
-// 文件: AbilityCodexPanel.CodexTabs.cs
-// 职责: 图鉴页与统计页——境界卡片、解锁统计、属性概览
-// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -24,10 +20,8 @@ namespace Code.UI
 	private void DrawLeftInfoPanel()
 	{
 		GUILayout.BeginVertical((GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.Width(LeftPanelWidth) });
-		// v0.26.46：左栏内容可能超出可见高度（大字），包一层滚动，不再被 Area 裁掉
 		_leftScroll = DSTouchScroll.Handle(Code.UI.DSUIScroll.Begin(_leftScroll,
 			(GUILayoutOption[])(object)new GUILayoutOption[2] { GUILayout.Width(LeftPanelWidth), GUILayout.Height(ContentHeight) }), LeftScrollArea());
-		// v0.59.22：Unity 默认 "box"（深灰方角）换成星海玻璃面板，与阶位图鉴同源
 		GUILayout.BeginVertical(CosmicWidgets.PanelStyle(), (GUILayoutOption[])(object)new GUILayoutOption[1] { GUILayout.ExpandWidth(true) });
 		Rect archiveCap = GUILayoutUtility.GetRect(10f, Mathf.Max(16f, DSGUIStylePool.LineH(9)),
 			GUILayout.ExpandWidth(true), GUILayout.Height(Mathf.Max(16f, DSGUIStylePool.LineH(9))));
@@ -40,7 +34,6 @@ namespace Code.UI
 		{
 			int unlockedRealmCount = GetUnlockedRealmCount();
 			int pct = unlockedRealmCount * 100 / 13;
-			// 计数行：左荧光方块图标 + 已解锁数，右对齐 [百分比]（截图 00 / 37.2% 式）
 			GUILayout.BeginHorizontal(Array.Empty<GUILayoutOption>());
 			Rect iconRect = GUILayoutUtility.GetRect(14f, 14f);
 			GUI.color = DSUITheme.AccentLime;
@@ -56,7 +49,6 @@ namespace Code.UI
 			GUILayout.Label("[" + pct + "%]", pctStyle);
 			GUI.color = Color.white;
 			GUILayout.EndHorizontal();
-			// v0.59.22：进度条改部件（圆角槽 + 金色填充 + 末端菱形），原来用 GUI.Box 的默认皮肤，是个灰方块
 			Rect progressBar = GUILayoutUtility.GetRect(210f, Mathf.Max(4f, UIScale.Px(5f)),
 				GUILayout.ExpandWidth(true), GUILayout.Height(Mathf.Max(4f, UIScale.Px(5f))));
 			CosmicWidgets.ProgressTrack(progressBar, (float)unlockedRealmCount / 13f, CosmicCanvas.Gold);
@@ -93,7 +85,7 @@ namespace Code.UI
 			DrawAbilityFilterPanel();
 			break;
 		case Tab.Sect:
-			if (!IsTabVisible(Tab.Sect)) break;   // v0.26.28：组织系统关闭时不绘制左栏
+			if (!IsTabVisible(Tab.Sect)) break;
 			DSGUIHelper.ColoredLabel(UILocalization.CurrentLanguage == "en" ? "Factions and camps across the map" : UILocalization.Get("codex_factions"), DSUITheme.BodyText, _currentFontSize - 1, (FontStyle)0);
 			break;
 		case Tab.Disaster:
@@ -110,18 +102,12 @@ namespace Code.UI
 
 	private void DrawTabRealmCodex()
 	{
-	    // 兜底路径：正常情况下 Frame 会对本页走 DrawRealmCodexPage 的绝对坐标布局
 	    DrawRealmCodexPage(new Rect(0f, 0f, _contentScreenRect.width, ContentHeight));
 	}
 
-	// ============================================================
-	//  v0.59.16 阶位图鉴整页：左导航轨 / 中详情栏 / 右命途链
-	//  全部绝对坐标绘制 + 面板内 BeginClip，避免内容溢出到窗口其它区域
-	// ============================================================
 	private void DrawRealmCodexPage(Rect area)
 	{
 	    if (area.width < 120f || area.height < 100f) return;
-	    // v0.59.17：栏宽随字体倍率增长（文字变大了，栏也必须变宽，否则横向被压扁/截断）
 	    float padX = UIScale.Px(14f), padY = UIScale.Px(10f), gap = UIScale.Px(12f);
 	    float navMin = Mathf.Max(UIScale.Px(112f), DSGUIStylePool.LineH(13) * 3.6f + UIScale.Px(30f));
 	    float navW = Mathf.Clamp(Mathf.Max(area.width * 0.16f, navMin), UIScale.Px(112f), area.width * 0.26f);
@@ -132,8 +118,6 @@ namespace Code.UI
 	    Rect mid = new Rect(nav.xMax + gap, nav.y, midW, nav.height);
 	    Rect right = new Rect(mid.xMax + gap, nav.y, Mathf.Max(120f, area.xMax - padX - (mid.xMax + gap)), nav.height);
 
-	    // v0.59.18：整页只画一枚主星芒，压在中栏/右栏接缝处、面板之下；
-	    // 与窗口级星芒二选一，否则两团光环叠成"双眼"。
 	    using (CosmicCanvas.ClipScope.Begin(new Rect(area.x, area.y, area.width, area.height)))
 	    {
 	        Vector2 burst = new Vector2(mid.xMax + midW * 0.42f - area.x, nav.y + nav.height * 0.34f - area.y);
@@ -142,7 +126,6 @@ namespace Code.UI
 
 	    DrawRealmNavRail(nav);
 
-	    // 中栏拆成两张卡：上=进度，下=阶位详情（整栏一张卡内容偏上时会留出大片空白）
 	    float cardGap = UIScale.Px(10f);
 	    float topH = Mathf.Min(nav.height * 0.46f, UIScale.Px(206f));
 	    Rect midTop = new Rect(mid.x, mid.y, mid.width, topH);
@@ -160,10 +143,8 @@ namespace Code.UI
 
 	    int tabCount = VisibleTabCount();
 	    float top = r.y + DSGUIStylePool.LineH(10) + UIScale.Px(8f);
-	    // 行高 = 文字两行（中文 13 + 代号 9）+ 内边距，随倍率增长
 	    float itemIdeal = Mathf.Max(UIScale.Px(54f),
 	        DSGUIStylePool.LineH(13) + DSGUIStylePool.LineH(9) + UIScale.Px(18f));
-	    // 倍率很大时 6 项可能塞不下：按可用高度压缩行高（下限 40），保证 6 个页签都点得到
 	    float itemRoom = Mathf.Max(40f, (r.yMax - top - DSGUIStylePool.LineH(9) - UIScale.Px(16f)) / Mathf.Max(1, tabCount) - UIScale.Px(4f));
 	    float itemH = Mathf.Min(itemIdeal, itemRoom);
 	    for (int i = 0; i < tabCount; i++)
@@ -182,14 +163,12 @@ namespace Code.UI
 	        }
 	    }
 
-	    // 底部铭牌：当前页签代号，弱化处理
 	    GUIStyle foot = DSGUIStylePool.Label(9, FontStyle.Normal, false, TextAnchor.MiddleLeft);
 	    float lh = DSGUIStylePool.LineH(9);
 	    CosmicCanvas.DrawHLine(new Rect(r.x, r.yMax - lh - 10f, r.width, 1f), CosmicCanvas.Hairline);
 	    Label2(new Rect(r.x, r.yMax - lh - 6f, r.width, lh), "PATH // " + TabCodes[(int)_currentTab], foot, CosmicCanvas.Muted);
 	}
 
-	/// <summary>中栏上卡：总进度（大数字 + 进度轨 + 引导语）。</summary>
 	private void DrawRealmProgressCard(Rect r)
 	{
 	    CosmicCanvas.DrawGlassPanel(r, CosmicCanvas.Panel, CosmicCanvas.Hairline, 10f);
@@ -231,7 +210,6 @@ namespace Code.UI
 	    }
 	}
 
-	/// <summary>中栏下卡：选中阶位的名称 / 描述 / 三倍率 / 基础属性。</summary>
 	private void DrawRealmTierCard(Rect r)
 	{
 	    CosmicCanvas.DrawGlassPanel(r, CosmicCanvas.Panel, CosmicCanvas.Hairline, 10f);
@@ -292,18 +270,14 @@ namespace Code.UI
 
 	private void DrawRealmPathPanel(Rect r)
 	{
-	    // 面板内裁剪：命途链与装饰绝不溢出到中栏
 	    using (CosmicCanvas.ClipScope.Begin(r))
 	    {
 	        Rect local = new Rect(0f, 0f, r.width, r.height);
 
-	        // v0.59.18：主星芒已由 DrawRealmCodexPage 统一画在面板之下，这里只留极淡的轨道环，
-	        // 避免同一区域出现两团光环。
 	        Vector2 c = new Vector2(local.width * 0.72f, local.height * 0.34f);
 	        float rad = Mathf.Min(local.width, local.height) * 0.30f;
 	        CosmicCanvas.DrawHalo(c, rad * 1.10f, new Color(CosmicCanvas.Gold.r, CosmicCanvas.Gold.g, CosmicCanvas.Gold.b, 0.07f));
 
-	        // 左侧竖向发丝 + 顶部小节头
 	        CosmicCanvas.DrawVLine(new Rect(0f, 0f, 1f, local.height), new Color(1f, 1f, 1f, 0.05f));
 
 	        float headH = Mathf.Max(18f, DSGUIStylePool.LineH(10) + UIScale.Px(6f));
@@ -314,10 +288,8 @@ namespace Code.UI
 	        Label2(new Rect(local.width * 0.4f, (headH - lh) * 0.5f, local.width * 0.6f - 4f, lh),
 	            cur.ToString("00") + " / 13", cnt, CosmicCanvas.GoldDim);
 
-	        // 13 阶纵向链：按可用高度均分，行高不低于 34（低于则文字降为单行模式）
 	        float top = headH + 8f;
 	        float avail = Mathf.Max(13f * 26f, local.height - top - 6f);
-	        // 下限 26：窗口被拉到最小高度时 13 行也要全部塞下（低于 40 时节点自动降为单行模式）
 	        float rowH = Mathf.Clamp(avail / 13f, 26f, 68f);
 	        int unlocked = GetUnlockedRealmCount();
 	        int activeTier = _selectedRealmTier > 0 ? _selectedRealmTier : Mathf.Clamp(unlocked, 1, 13);
@@ -346,7 +318,6 @@ namespace Code.UI
 	    }
 	}
 
-	/// <summary>按宽度换行绘制，返回占用高度并推进 y。</summary>
 	private void DrawWrapped(float x, ref float y, float w, string text, int font, Color color)
 	{
 	    if (string.IsNullOrEmpty(text)) return;
@@ -368,8 +339,6 @@ namespace Code.UI
 	    GUI.color = prev;
 	}
 
-	// v0.47.0：最高阶位 1 秒缓存。原来 GetUnlockedRealmCount 被每张境界卡（13 张）在每个 GUI 事件里各调一次，
-	// 每次都是「全图存活单位遍历 + GetRealmTier」，等于每事件 13 遍全图扫描。
 	private static float _unlockedRealmCacheAt = -999f;
 	private static int _unlockedRealmCache;
 
@@ -403,9 +372,6 @@ namespace Code.UI
 		return num;
 	}
 
-	/// <summary>
-	/// 构建境界属性加成文本（读取境界特质的 base_stats，反射兼容原版BaseStats固定属性类）
-	/// </summary>
 	private string BuildRealmStatsText(int tier)
 	{
 		try
@@ -449,7 +415,6 @@ namespace Code.UI
 		}
 	}
 
-	/// <summary>用反射读取BaseStats中指定属性值（BaseStats不是字典，是固定属性类）</summary>
 	private float GetBaseStatValue(object stats, string key)
 	{
 		try

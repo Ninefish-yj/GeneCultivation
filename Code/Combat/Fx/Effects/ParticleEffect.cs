@@ -1,8 +1,3 @@
-// ============================================================
-// 文件: Effects/ParticleEffect.cs
-// 归属: CombatFx（元素/形态演出门面，partial）
-// 职责: 碎裂、聚焦与冲击波。
-// ============================================================
 using UnityEngine;
 
 namespace Code.Combat.Fx
@@ -23,10 +18,6 @@ namespace Code.Combat.Fx
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
-        /// <summary>
-        /// v0.37.2: 冲击波（扩散环）。半径从 0.2 格扩到 pScale，0.45 秒内淡出，两层厚度不同。
-        /// 这才是"爆炸/重击"该有的形状：环向外推，而不是从中心射出一堆直线。
-        /// </summary>
         public static void Shockwave(Vector2 pPos, Color pColor, int pTier, float pScale = 1.6f)
         {
             try

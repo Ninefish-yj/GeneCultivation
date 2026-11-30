@@ -1,9 +1,3 @@
-// ============================================================
-// 文件: CombatFxArt.Generators.cs
-// 归属: CombatFxArt（程序化战斗图元工厂）
-// 职责: 基础图元生成：Make/MakeShaded、噪声、进阶命中图元与通用 alpha 函数
-// 说明: 由原 CombatFxArt.cs 按职责拆分，方法体与行为未改动。
-// ============================================================
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -12,7 +6,6 @@ namespace Code.Combat.Fx
 {
     internal static partial class CombatFxArt
     {
-        /// <summary>v0.28.39：带自定义明暗的精灵（逐帧动画用）</summary>
         private static Sprite MakeShaded(int w, int h, System.Func<int, int, float> pAlpha, System.Func<int, int, float> pShade)
         {
             var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
@@ -29,8 +22,8 @@ namespace Code.Combat.Fx
                     float a = Mathf.Clamp01(pAlpha(x, y));
                     if (a <= 0f) { px[y * w + x] = new Color32(255, 255, 255, 0); continue; }
                     float s = Mathf.Clamp01(pShade(x, y));
-                    int noise = ((x * 73856093) ^ (y * 19349663)) & 15;      // 0~15
-                    float grain = 1f - noise / 15f * 0.08f;                    // ±8% 颗粒
+                    int noise = ((x * 73856093) ^ (y * 19349663)) & 15;
+                    float grain = 1f - noise / 15f * 0.08f;
                     byte v = (byte)Mathf.RoundToInt(Mathf.Clamp01(s * grain) * 255f);
                     px[y * w + x] = new Color32(v, v, v, (byte)Mathf.RoundToInt(a * 255f));
                 }
@@ -39,21 +32,14 @@ namespace Code.Combat.Fx
             tex.Apply(false, false);
             return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
         }
-        /// <summary>v0.57.0：alpha 缓冲复用，避免每次生成图元都 new（运行时懒生成路径也会走这里）。</summary>
         private static float[] _alphaBuf;
-        /// <summary>v0.57.0：色阶带缓冲复用（0..3），供带边界检测使用。</summary>
         private static byte[] _bandBuf;
 
-        /// <summary>v0.48.4：全工程唯一的程序化精灵工厂。
-        /// v0.57.0：改为动漫色阶（四阶量化 + 白核 + 描边高光），不再有"纯白剪影"的分叉实现。
-        /// ppu 与像素宽度等比：提高分辨率时传 DesignPpu(设计宽, 实际宽)，世界尺寸保持不变。</summary>
         internal static Sprite BuildSprite(int w, int h, Func<int, int, float> alpha,
             float ppu = 100f, FilterMode filter = FilterMode.Bilinear, bool pCel = true)
         {
-            // 任何路径首次生成图元都保证整套库已就绪（Init 内部重入由 _initState=1 挡住）
             EnsureInit();
             int n = w * h;
-            // 小图元（火花/碎石/细环，5~25px）：四阶色阶会退化成纯白块，保留原细明暗
             if (w < 32 || h < 32)
             {
                 Color32[] small = new Color32[n];
@@ -80,10 +66,8 @@ namespace Code.Combat.Fx
                     if (v > 0.5f) solid++;
                 }
             }
-            // 线描图元（法阵/纹章，覆盖率高但实心像素少）：不做四阶量化，避免细线被压成白块
             bool lineArt = solid < n * 0.22f;
             bool cel = pCel && !lineArt;
-            // 色阶带预计算：带边界由噪声扰动，避免出现同心圆式的"一大块"
             byte[] bands = null;
             if (cel)
             {
@@ -109,28 +93,19 @@ namespace Code.Combat.Fx
                 }
             }
             Sprite sp = PackSprite(px, w, h, ppu, filter);
-            // 运行时惰性生成的图元不在 Init 内，写入后立即上传
             if (_initState == 2) FlushAtlas();
             return sp;
         }
 
-        /// <summary>提高分辨率时保持世界尺寸不变：PPU 按像素宽度等比放大。</summary>
         internal static float DesignPpu(int designWidth, int actualWidth)
             => 100f * actualWidth / Mathf.Max(1, designWidth);
 
-        /// <summary>按像素 alpha 生成精灵（标准明暗版，PPU 默认 100）。</summary>
         private static Sprite Make(int w, int h, Func<int, int, float> alpha, float ppu = 100f)
             => BuildSprite(w, h, alpha, ppu);
 
-        /// <summary>v0.58.0：精细图元统一入口。设计基准 128px，实际像素可上调，
-        /// 由 DesignPpu 等比提高 PPU，世界尺寸与旧版完全一致（只增加细节）。</summary>
         private static Sprite MakeDetailed(int w, int h, Func<int, int, float> alpha)
             => Make(w, h, alpha, DesignPpu(128, w));
 
-        // ------------------------------------------------ v0.39.32 高级图元 v4 --
-        // 原则：先保证"一眼能认出是什么"（火苗/六角冰晶/锯齿闪电/放射血溅/烟团），
-        // 再只在**边缘**用 FBM 侵蚀，而不是让噪声主导形状。
-        // 噪声源仍是自写 value noise（跨平台稳定，且与 preview_art.py 一致）。
 
         private static float Hash2(int xi, int yi)
         {
@@ -138,7 +113,6 @@ namespace Code.Combat.Fx
             return n - Mathf.Floor(n);
         }
 
-        /// <summary>双线性 value noise（0..1）。</summary>
         private static float ValueNoise(float x, float y)
         {
             int xi = Mathf.FloorToInt(x), yi = Mathf.FloorToInt(y);
@@ -150,7 +124,6 @@ namespace Code.Combat.Fx
             return (a * (1f - u) + b * u) * (1f - v) + (c * (1f - u) + d * u) * v;
         }
 
-        /// <summary>FBM：多层噪声叠加（振幅减半、频率翻倍）。</summary>
         private static float Fbm(float x, float y, int octaves)
         {
             float value = 0f;
@@ -165,7 +138,6 @@ namespace Code.Combat.Fx
             return value;
         }
 
-        /// <summary>域扭曲：噪声扰动坐标后再采样，只用于打散边缘。</summary>
         private static void Warp(ref float x, ref float y, float strength)
         {
             float dx = Fbm(x + 5.2f, y + 1.3f, 4) - 0.5f;
@@ -174,27 +146,22 @@ namespace Code.Combat.Fx
             y += dy * strength;
         }
 
-        /// <summary>火焰 v4：水滴形火苗（下宽上尖、轻微摆动）+ 边缘侵蚀 + 纵向明暗。</summary>
         private static Sprite MakeAdvancedFlame(int w, int h)
         {
             return Make(w, h, (x, y) =>
             {
-                float u = (y + 0.5f) / h;                     // 0=底 1=顶
+                float u = (y + 0.5f) / h;
                 float nx = (x + 0.5f) / w;
 
-                // 中轴随高度轻微摆动，火焰才不像柱子
                 float cx = 0.5f + 0.035f * Mathf.Sin(u * 5.5f);
-                // 半宽：两端收 0，最宽处在中下部
                 float hw = 0.33f * Mathf.Pow(Mathf.Max(Mathf.Sin(Mathf.PI * Mathf.Pow(u, 0.72f)), 0f), 0.65f);
                 if (hw <= 1e-4f) return 0f;
 
                 float shape = Mathf.Clamp01(1f - Mathf.Abs(nx - cx) / hw);
 
-                // 只在边缘侵蚀：噪声低的地方把边界啃掉
                 float n = Fbm(nx * 7f, u * 7f, 4);
                 shape = Mathf.Clamp01(shape - (1f - n) * 0.35f);
 
-                // 火芯：中轴窄条，越往上越弱
                 float core = Mathf.Clamp01(1f - Mathf.Abs(nx - cx) / (hw * 0.45f)) *
                              Mathf.Clamp01(1f - u / 0.6f);
 
@@ -203,7 +170,6 @@ namespace Code.Combat.Fx
             });
         }
 
-        /// <summary>冰晶 v4：实心六角星（尖棱 3θ 四次方）+ 分面 + 裂纹 + 边缘侵蚀。</summary>
         private static Sprite MakeAdvancedIceShard(int w, int h)
         {
             float[] crackAng = { 0.6f, 2.2f, 4.0f };
@@ -215,18 +181,14 @@ namespace Code.Combat.Fx
                 float r = Mathf.Sqrt(dx * dx + dy * dy);
                 float ang = Mathf.Atan2(dy, dx);
 
-                // 六根尖棱：四次方让峰变窄，内部填实（不是圆环）
                 float edge = 0.26f + 0.62f * Mathf.Pow(Mathf.Abs(Mathf.Cos(ang * 3f)), 4f);
                 float body = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((edge - r) / 0.05f));
 
-                // 分面：亮暗相间，像结晶切面
                 body *= 0.72f + 0.28f * Mathf.Cos(ang * 6f);
 
-                // 边缘侵蚀
                 float n = Fbm(dx * 9f, dy * 9f, 3);
                 body = Mathf.Clamp01(body - (1f - n) * 0.18f);
 
-                // 三条内部裂纹
                 float crack = 0f;
                 for (int i = 0; i < 3; i++)
                 {
@@ -240,7 +202,6 @@ namespace Code.Combat.Fx
             });
         }
 
-        /// <summary>闪电 v4：FBM 锯齿主路 + 辉光 + 两条支路（路径只随 x 变化）。</summary>
         private static Sprite MakeAdvancedLightning(int w, int h)
         {
             return Make(w, h, (x, y) =>
@@ -268,7 +229,6 @@ namespace Code.Combat.Fx
             });
         }
 
-        /// <summary>血溅 v4：实心血团 + 8 条锥形血臂（噪声定长）+ 软阈值血滴。</summary>
         private static Sprite MakeAdvancedBloodSplash(int w, int h)
         {
             return Make(w, h, (x, y) =>
@@ -283,14 +243,12 @@ namespace Code.Combat.Fx
 
                 float core = Mathf.Clamp01(1f - r / 0.26f);
 
-                // 8 条血臂：槽内衰减 + 长度由噪声决定
                 float slot = ang / (Mathf.PI * 2f) * 8f;
                 float frac = Mathf.Abs(slot - Mathf.Floor(slot) - 0.5f) * 2f;
                 float arm = 0.55f + 0.35f * n;
                 float spoke = Mathf.Clamp01(1f - frac * frac * 7f) *
                               Mathf.Clamp01(1f - Mathf.Abs(r - arm * 0.55f) / (arm * 0.55f));
 
-                // 血滴：软阈值 + 只在外圈
                 float drops = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((n - 0.60f) * 5f)) *
                               Mathf.Clamp01((r - 0.35f) * 3f) *
                               Mathf.Clamp01(1.10f - r);
@@ -301,7 +259,6 @@ namespace Code.Combat.Fx
             });
         }
 
-        /// <summary>暗雾 v4：实心烟团（软圆遮罩）+ FBM 密度，整体半透明。</summary>
         private static Sprite MakeAdvancedDarkMist(int w, int h)
         {
             return Make(w, h, (x, y) =>
@@ -321,9 +278,7 @@ namespace Code.Combat.Fx
             });
         }
 
-        // ------------------------------------------------ v0.39.33 命中专用图元 --
 
-        /// <summary>战斗火焰：保形火苗（水滴形）+ 中轴亮线。纯线描会读成"三根棍"，所以实心+亮芯。</summary>
         private static float HitFlameAt(int x, int y, int w, int h)
         {
             float u = (y + 0.5f) / h;
@@ -341,14 +296,12 @@ namespace Code.Combat.Fx
             float core = Mathf.Clamp01(1f - Mathf.Abs(nx - cx) / (hw * 0.45f)) *
                          Mathf.Clamp01(1f - u / 0.6f);
 
-            // 中轴亮线：让火有"芯"
             float line = SegGlow(px, py, cx * w, 0.08f * h, cx * w, 0.90f * h, 1.8f);
 
             float a = Mathf.Max(shape, core * 0.9f) * (1.25f - 0.55f * u);
             return Mathf.Clamp01(Mathf.Max(a, line));
         }
 
-        /// <summary>战斗冰晶：六主枝 + 两层侧枝（雪花线描）。</summary>
         private static float HitIceCrystalAt(int x, int y, int w, int h, int seed)
         {
             float px = x + 0.5f, py = y + 0.5f;
@@ -365,7 +318,6 @@ namespace Code.Combat.Fx
 
                 float sideAng = ang + Mathf.PI / 3f;
 
-                // 第一层侧枝（主枝 50% 处，左右对称）
                 float t1 = 0.5f;
                 float qx = cx + Mathf.Cos(ang) * R * t1;
                 float qy = cy + Mathf.Sin(ang) * R * t1;
@@ -373,7 +325,6 @@ namespace Code.Combat.Fx
                 a = Mathf.Max(a, SegGlow(px, py, qx, qy, qx + Mathf.Cos(sideAng) * s1, qy + Mathf.Sin(sideAng) * s1, 1.8f));
                 a = Mathf.Max(a, SegGlow(px, py, qx, qy, qx - Mathf.Cos(sideAng) * s1, qy - Mathf.Sin(sideAng) * s1, 1.8f));
 
-                // 第二层侧枝（75% 处，更短）
                 float t2 = 0.75f;
                 float rx = cx + Mathf.Cos(ang) * R * t2;
                 float ry = cy + Mathf.Sin(ang) * R * t2;
@@ -384,7 +335,6 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>战斗闪电：主通道锯齿 + 上下两条侧支。</summary>
         private static float HitBoltAt(int x, int y, int w, int h, int seed)
         {
             float px = x + 0.5f, py = y + 0.5f;
@@ -414,14 +364,12 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>战斗血溅：中心血团 + 8 条折线血臂 + 端点血滴。</summary>
         private static float HitBloodSplashAt(int x, int y, int w, int h, int seed)
         {
             float px = x + 0.5f, py = y + 0.5f;
             float cx = w * 0.5f, cy = h * 0.5f;
             float R = w * 0.40f;
 
-            // 中心血团
             float a = SegGlow(px, py, cx - 3f, cy, cx + 3f, cy, 4.0f);
 
             for (int i = 0; i < 8; i++)
@@ -431,7 +379,6 @@ namespace Code.Combat.Fx
                           + 0.15f * Mathf.Sin(i * 2.1f);
                 float len = R * (0.62f + 0.16f * ((seed + i * 3) % 4) / 3f);
 
-                // 两段折线：先直线再轻微拐弯，比纯放射更像喷溅
                 float mx = cx + Mathf.Cos(ang) * len * 0.55f;
                 float my = cy + Mathf.Sin(ang) * len * 0.55f;
                 float ex = cx + Mathf.Cos(ang + 0.12f) * len;
@@ -439,13 +386,11 @@ namespace Code.Combat.Fx
 
                 a = Mathf.Max(a, SegGlow(px, py, cx, cy, mx, my, 2.6f));
                 a = Mathf.Max(a, SegGlow(px, py, mx, my, ex, ey, 1.8f));
-                // 端点血滴
                 a = Mathf.Max(a, SegGlow(px, py, ex, ey, ex + 0.5f, ey, 1.9f));
             }
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>战斗暗雾：半透明填充团（雾本来就是模糊的，不用线描）。</summary>
         private static float HitMistAt(int x, int y, int w, int h, int seed)
         {
             float nx = (x + 0.5f - w * 0.5f) / (w * 0.5f);
@@ -457,9 +402,7 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(circle * (0.35f + 1.4f * noise) * 0.85f);
         }
 
-        // ------------------------------------------------ v0.39.34 其余 9 系命中图元 --
 
-        /// <summary>水：三层同心波纹 + 中心水滴。</summary>
         private static float HitWaveAt(int x, int y, int w, int h, int seed)
         {
             float cx = w * 0.5f, cy = h * 0.5f;
@@ -480,13 +423,11 @@ namespace Code.Combat.Fx
                 }
             }
 
-            // 中心水滴：两段斜线收成小三角
             a = Mathf.Max(a, SegGlow(px, py, cx, cy - w * 0.08f, cx - w * 0.06f, cy + w * 0.04f, 1.5f));
             a = Mathf.Max(a, SegGlow(px, py, cx, cy - w * 0.08f, cx + w * 0.06f, cy + w * 0.04f, 1.5f));
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>风：三条斜风刃（长度递减）。</summary>
         private static float HitWindEdgeAt(int x, int y, int w, int h, int seed)
         {
             float px = x + 0.5f, py = y + 0.5f;
@@ -497,7 +438,6 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>土：菱形碎岩 + 两块碎石。</summary>
         private static float HitRockAt(int x, int y, int w, int h, int seed)
         {
             float cx = w * 0.5f, cy = h * 0.5f;
@@ -510,7 +450,6 @@ namespace Code.Combat.Fx
             a = Mathf.Max(a, SegGlow(px, py, cx, cy + R, cx - R, cy, 2.8f));
             a = Mathf.Max(a, SegGlow(px, py, cx - R, cy, cx, cy - R, 2.8f));
 
-            // 碎石：十字小点
             float sx1 = cx + w * 0.35f, sy1 = cy - h * 0.30f;
             a = Mathf.Max(a, SegGlow(px, py, sx1 - 4f, sy1, sx1 + 4f, sy1, 1.5f));
             a = Mathf.Max(a, SegGlow(px, py, sx1, sy1 - 4f, sx1, sy1 + 4f, 1.5f));
@@ -522,7 +461,6 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>金：一道长斩刃 + 一道短副刃。</summary>
         private static float HitMetalEdgeAt(int x, int y, int w, int h, int seed)
         {
             float px = x + 0.5f, py = y + 0.5f;
@@ -532,7 +470,6 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>木：两条反向缠绕的藤蔓（折线）。</summary>
         private static float HitVineAt(int x, int y, int w, int h, int seed)
         {
             float cx = w * 0.5f, cy = h * 0.5f;
@@ -561,7 +498,6 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>光：八向放射光芒。</summary>
         private static float HitHolyRayAt(int x, int y, int w, int h, int seed)
         {
             float cx = w * 0.5f, cy = h * 0.5f;
@@ -577,7 +513,6 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>空间：两圈向内收的螺旋。</summary>
         private static float HitVoidAt(int x, int y, int w, int h, int seed)
         {
             float cx = w * 0.5f, cy = h * 0.5f;
@@ -602,15 +537,13 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>灵：魂火（折线 S 形主体 + 两道侧缕 + 顶端鬼火点）。</summary>
         private static float HitSoulAt(int x, int y, int w, int h, int seed)
         {
             float cx = w * 0.5f;
-            float by = h * 0.18f;                    // y=0 是底边，魂火从下方升起
+            float by = h * 0.18f;
             float px = x + 0.5f, py = y + 0.5f;
             float a = 0f;
 
-            // 主体：四段折线，越往上越细
             float[] bx = { cx, cx - w * 0.10f, cx + w * 0.09f, cx - w * 0.02f };
             float[] byy = { by, by + h * 0.26f, by + h * 0.50f, by + h * 0.76f };
             for (int i = 0; i < 3; i++)
@@ -618,7 +551,6 @@ namespace Code.Combat.Fx
                 a = Mathf.Max(a, SegGlow(px, py, bx[i], byy[i], bx[i + 1], byy[i + 1], 2.6f - i * 0.4f));
             }
 
-            // 两道侧缕
             float[] lx = { cx - w * 0.13f, cx - w * 0.20f, cx - w * 0.12f };
             float[] ly = { by + h * 0.10f, by + h * 0.30f, by + h * 0.46f };
             for (int i = 0; i < 2; i++) a = Mathf.Max(a, SegGlow(px, py, lx[i], ly[i], lx[i + 1], ly[i + 1], 1.6f));
@@ -627,14 +559,12 @@ namespace Code.Combat.Fx
             float[] ry = { by + h * 0.14f, by + h * 0.34f, by + h * 0.50f };
             for (int i = 0; i < 2; i++) a = Mathf.Max(a, SegGlow(px, py, rx[i], ry[i], rx[i + 1], ry[i + 1], 1.6f));
 
-            // 顶端鬼火点
             float tx = bx[3], ty = byy[3];
             a = Mathf.Max(a, SegGlow(px, py, tx - 2f, ty, tx + 2f, ty, 2.2f));
 
             return Mathf.Clamp01(a);
         }
 
-        /// <summary>机械：齿轮（内圈 + 8 齿 + 轴心）。</summary>
         private static float HitGearAt(int x, int y, int w, int h, int seed)
         {
             float cx = w * 0.5f, cy = h * 0.5f;

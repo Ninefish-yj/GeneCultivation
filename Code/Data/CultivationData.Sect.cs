@@ -1,7 +1,3 @@
-// ============================================================
-// 文件: CultivationData.Sect.cs
-// 职责: CultivationData 的 组织系统数据 部分（v0.48.0 机械拆分）
-// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -14,19 +10,16 @@ namespace Code.Data
 {
     public static partial class CultivationData
     {
-        // ============================================================
-        //  组织系统数据
-        // ============================================================
         private const string K_SECT_ID = "ds_sect_id";
         private const string K_SECT_RANK = "ds_sect_rank";
         private const string K_SECT_CONTRIB = "ds_sect_contrib";
         private const string K_HERITAGE_GEN = "ds_heritage_gen";
         private const string K_MASTER_ID = "ds_master_id";
-        private const string K_SECT_NAME = "ds_sect_name";       // 组织名（随首领单位存档，纯随档不跨档）
-        private const string K_SECT_FOUNDED = "ds_sect_founded"; // 组织创立年份
-        private const string K_SECT_ANCESTOR = "ds_sect_ancestor"; // 组织创始人姓名
-        private const string K_SECT_BREAKS = "ds_sect_breaks";       // 传承断裂次数
-        private const string K_SECT_BREAK_YEAR = "ds_sect_break_year"; // 最近断裂年份（防重复计数）
+        private const string K_SECT_NAME = "ds_sect_name";
+        private const string K_SECT_FOUNDED = "ds_sect_founded";
+        private const string K_SECT_ANCESTOR = "ds_sect_ancestor";
+        private const string K_SECT_BREAKS = "ds_sect_breaks";
+        private const string K_SECT_BREAK_YEAR = "ds_sect_break_year";
 
         public static string GetSectId(Actor actor)
         {
@@ -76,7 +69,6 @@ namespace Code.Data
             EnsureCustomDataInitialized(actor);
             d0.custom_data_float[K_SECT_CONTRIB] = v;
         }
-        /// <summary>累加组织贡献（年度职位贡献 + 突破奖励）</summary>
         public static void AddSectContribution(Actor actor, float amount)
         {
             if (actor == null || ActorDataAccessor.GetData(actor) == null) return;
@@ -108,7 +100,6 @@ namespace Code.Data
             d0.custom_data_string[K_MASTER_ID] = v ?? "";
         }
 
-        //  组织元数据（随首领单位存档  组织纯随档，绝不跨存档）
         public static string GetSectName(Actor actor)
         {
             if (actor == null) return null;

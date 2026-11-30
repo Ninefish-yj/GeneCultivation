@@ -1,8 +1,3 @@
-// ============================================================
-// 招式 → 图元编排（v0.28.47：13 阶 13 套）
-// 结构：TierProfile[13] 定义每阶的"演出配方"（层数/数量/是否白闪等），
-//       7 种招式形式各自消费该配方 → 同阶不同招、不同阶同招都不一样。
-// ============================================================
 
 using UnityEngine;
 
@@ -10,54 +5,39 @@ namespace Code.Combat.Fx
 {
     public enum FxForm { Light, Heavy, Lunge, Slash, Ranged, Domain, Ultimate }
 
-    /// <summary>单阶演出配方</summary>
     internal struct TierProfile
     {
-        public float Scale;      // 尺寸倍率
-        public int Count;        // 粒子数量基准
-        public int Layers;       // 环层数 0~3
-        public bool Flash;       // 白闪 + 集中线
-        public bool Beam;        // 竖向光束
-        public bool Shatter;     // 碎裂图元
-        public bool Emphasis;    // 强调记号
-        public bool Shards;      // 碎片风暴
-        public bool Sigil;       // 地面血脉纹路
+        public float Scale;
+        public int Count;
+        public int Layers;
+        public bool Flash;
+        public bool Beam;
+        public bool Shatter;
+        public bool Emphasis;
+        public bool Shards;
+        public bool Sigil;
     }
 
     public static class FxChoreography
     {
         private static int _tier;
         private static TierProfile _p;
-        private static string _el = "";   // v0.28.58：本招式的原素（决定火星/爆点形状）
+        private static string _el = "";
 
-        // 13 阶配方（逐阶不同：低阶只有 1~2 层，高阶叠满）
         private static readonly TierProfile[] Profiles =
         {
-            // 1  微醒
             new TierProfile { Scale = 0.85f, Count = 2, Layers = 1 },
-            // 2
             new TierProfile { Scale = 0.88f, Count = 3, Layers = 1, Sigil = true },
-            // 3
             new TierProfile { Scale = 0.92f, Count = 3, Layers = 1, Sigil = true, Emphasis = true },
-            // 4  觉醒
             new TierProfile { Scale = 0.96f, Count = 4, Layers = 1, Sigil = true, Emphasis = true },
-            // 5
             new TierProfile { Scale = 1.00f, Count = 5, Layers = 2, Sigil = true, Emphasis = true },
-            // 6
             new TierProfile { Scale = 1.04f, Count = 6, Layers = 2, Sigil = true },
-            // 7
             new TierProfile { Scale = 1.08f, Count = 7, Layers = 2, Sigil = true, Emphasis = true },
-            // 8  蜕变
             new TierProfile { Scale = 1.12f, Count = 8, Layers = 2, Sigil = true, Shatter = true },
-            // 9
             new TierProfile { Scale = 1.16f, Count = 9, Layers = 3, Sigil = true, Shatter = true, Emphasis = true },
-            // 10
             new TierProfile { Scale = 1.20f, Count = 10, Layers = 3, Sigil = true, Shatter = true, Flash = true },
-            // 11 升华
             new TierProfile { Scale = 1.24f, Count = 11, Layers = 3, Sigil = true, Shatter = true, Flash = true, Beam = true },
-            // 12
             new TierProfile { Scale = 1.30f, Count = 12, Layers = 3, Sigil = true, Shatter = true, Flash = true, Beam = true, Shards = true },
-            // 13  超神：全套
             new TierProfile { Scale = 1.38f, Count = 14, Layers = 3, Sigil = true, Shatter = true, Flash = true, Beam = true, Shards = true, Emphasis = true },
         };
 
@@ -82,12 +62,10 @@ namespace Code.Combat.Fx
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
-        // ---------- 积木 ----------
-        private static float S(float v) { return v * _p.Scale * (Code.Combat.CombatBalance.Of(_tier).FxScale / 1f); }   // v0.28.82：乘定义表倍率
+        private static float S(float v) { return v * _p.Scale * (Code.Combat.CombatBalance.Of(_tier).FxScale / 1f); }
 
         private static void Ring(Vector2 pos, Color c, float from, float to, float life, float delay = 0f)
         {
-            // v0.59.20：环起手也带一点过冲（0.35→1.06→1），不是匀速摊开
             var p = FxEase.Ring(ElementFxArt.Ring(_el), pos, 0f, life, FxLayer.Ground, 60, c, S(from), S(to));
             if (p != null)
             {
@@ -101,7 +79,6 @@ namespace Code.Combat.Fx
             for (int i = 0; i < _p.Layers; i++)
             {
                 float k = 1f - i * 0.22f;
-                // v0.59.20：层间错开 45ms（原来同一帧叠三圈，看起来是一圈粗环而不是三次冲击）
                 var p = FxEase.Ring(ElementFxArt.Ring(_el), pos, 0f, 0.5f + i * 0.12f,
                     i == 0 ? FxLayer.Ground : FxLayer.Over, 60 - i, c, S(from) * k, S(to) * k);
                 if (p != null)
@@ -119,11 +96,11 @@ namespace Code.Combat.Fx
                 float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
                 Sprite[] es = ElementFxArt.Sparks(_el);
                 var s = FxEase.SpawnEased(es[UnityEngine.Random.Range(0, es.Length)],
-                    pos, 0f, 0.3f, FxLayer.Top, 45, c, S(0.055f), S(0.018f), 0.3f);   // v0.29.1：粒子收小，别像放大贴图
+                    pos, 0f, 0.3f, FxLayer.Top, 45, c, S(0.055f), S(0.018f), 0.3f);
                 if (s != null)
                 {
                     s.Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * speed, 0f, 2.2f, 0f);
-                    s.Delay = UnityEngine.Random.Range(0f, 0.05f);   // v0.59.20：火星错峰，不再一帧齐喷
+                    s.Delay = UnityEngine.Random.Range(0f, 0.05f);
                 }
             }
         }
@@ -143,27 +120,24 @@ namespace Code.Combat.Fx
 
         private static void Burst(Vector2 pos, Color c, float size)
         {
-            // v0.59.31：核心爆点带上浮初速（阻力快速吃掉 0.15 格左右）——
-            //   从"原地胀大"变成"顶一下再散开"，与 SpawnBurst 的改动同一套语言。
             var b = FxEase.SpawnThrow(ElementFxArt.Burst(_el), pos, 0f, 0.3f, FxLayer.Top, 70, c,
                 S(size) * 0.5f, S(size), Vector2.zero, 0.55f, 3.2f, 0f, false, 0.35f);
             if (b != null)
             {
                 b.Spin = UnityEngine.Random.Range(-40f, 40f);
-                b.Punch();   // v0.59.20：命中那一下过冲，再回落
+                b.Punch();
             }
         }
 
         private static void Accents(Vector2 pos, Color c)
         {
-            if (_p.Shatter) CombatFx.Shatter(pos, c, _tier, _el, S(1.8f));   // v0.28.67：原素碎裂
-            if (_p.Flash) { FxComposition.Cast(pos, c, _tier, _el, true); }   // v0.37.2: 意象组合，不再是白闪/放射线
+            if (_p.Shatter) CombatFx.Shatter(pos, c, _tier, _el, S(1.8f));
+            if (_p.Flash) { FxComposition.Cast(pos, c, _tier, _el, true); }
             if (_p.Shards) CombatFxDirector.Schedule(0.1f, () => ShardStormFx.Play(pos, c, _tier));
-            if (_tier >= 11) CombatFxDirector.Schedule(0.15f, () => CombatFx.VanillaDisasterByElement(pos, _tier, _el, null));   // v0.29.5：按原素借天灾
-            if (_p.Sigil && _tier >= CombatFx.DomainUnlockTier) ElementSigilFx.Show(pos, null, c, _tier, 0.8f);   // v0.28.72：场域 6 阶才开
+            if (_tier >= 11) CombatFxDirector.Schedule(0.15f, () => CombatFx.VanillaDisasterByElement(pos, _tier, _el, null));
+            if (_p.Sigil && _tier >= CombatFx.DomainUnlockTier) ElementSigilFx.Show(pos, null, c, _tier, 0.8f);
         }
 
-        // ---------- 轻击 ----------
         private static void DoLight(Vector2 pos, Color c)
         {
             Burst(pos, c, 0.5f + _tier * 0.04f);
@@ -173,7 +147,6 @@ namespace Code.Combat.Fx
             Accents(pos, c);
         }
 
-        // ---------- 重击 ----------
         private static void DoHeavy(Vector2 pos, Color c)
         {
             Burst(pos, c, 0.8f + _tier * 0.07f);
@@ -183,7 +156,6 @@ namespace Code.Combat.Fx
             Accents(pos, c);
         }
 
-        // ---------- 突进 ----------
         private static void DoLunge(Vector2 pos, Color c)
         {
             if (_tier >= 4) CombatFxDirector.SpeedLines(pos, new Vector2(1f, 0f), 3 + _tier / 3, 0.3f, c);
@@ -192,13 +164,11 @@ namespace Code.Combat.Fx
             Accents(pos, c);
         }
 
-        // ---------- 斩击 ----------
         private static void DoSlash(Vector2 pos, Color c)
         {
             Accents(pos, c);
         }
 
-        // ---------- 远程 ----------
         private static void DoRanged(Vector2 pos, Color c)
         {
             FxEase.SpawnEased(CombatFxArt.Burst, pos, 0.08f, 0.22f, FxLayer.Over, 40, c, S(0.08f), S(0.26f + _tier * 0.01f), 0.3f);
@@ -216,7 +186,6 @@ namespace Code.Combat.Fx
             Accents(pos, c);
         }
 
-        // ---------- 领域 ----------
         private static void DoDomain(Vector2 pos, Color c)
         {
             Rings(pos, c, 0.25f, 1.3f + _tier * 0.07f);
@@ -231,10 +200,9 @@ namespace Code.Combat.Fx
             Accents(pos, c);
         }
 
-        // ---------- 大招 ----------
         private static void DoUltimate(Vector2 pos, Color c)
         {
-            if (_p.Flash) { FxComposition.Cast(pos, c, _tier, _el, true); }   // v0.37.2: 意象组合，不再是白闪/放射线
+            if (_p.Flash) { FxComposition.Cast(pos, c, _tier, _el, true); }
             Rings(pos, c, 0.4f, 1.6f + _tier * 0.12f);
             Rubble(pos, c, 3 + _p.Count / 2);
             Sparks(pos, c, _p.Count, 6f + _tier * 0.3f);

@@ -1,22 +1,14 @@
-// ============================================================
 
 using System;
 using UnityEngine;
 
 namespace Code.Core
 {
-    /// <summary>
-    /// 屏幕通知管理器
-    /// 通过WorldBox原生WorldTip系统显示大事件屏幕通知
-    /// </summary>
     public static class DSNotificationManager
     {
-        // 节流控制
-        // v0.27.2：最近播报环形缓冲——全屏 UI（如维度空间）盖住地图时也能在面板里回看
         private static readonly System.Collections.Generic.List<string> _recent = new System.Collections.Generic.List<string>();
         private static readonly System.Collections.Generic.List<float> _recentTime = new System.Collections.Generic.List<float>();
 
-        /// <summary>记录一条播报（内部用）</summary>
         private static void Remember(string pText)
         {
             try
@@ -29,7 +21,6 @@ namespace Code.Core
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
-        /// <summary>取最近 n 条仍在有效期内的播报（默认 60 秒）</summary>
         public static System.Collections.Generic.List<string> GetRecent(int pCount, float pMaxAge = 60f)
         {
             var list = new System.Collections.Generic.List<string>();
@@ -48,17 +39,14 @@ namespace Code.Core
         private static float _lastInfoNotifyTime = -100f;
         private static float _lastWarningNotifyTime = -100f;
 
-        // 节流间隔（秒）
-        private const float MAJOR_COOLDOWN = 1.5f;    // 大事件最小间隔
-        private const float INFO_COOLDOWN = 0.8f;      // 信息最小间隔
-        private const float WARNING_COOLDOWN = 0.5f;   // 警告最小间隔
+        private const float MAJOR_COOLDOWN = 1.5f;
+        private const float INFO_COOLDOWN = 0.8f;
+        private const float WARNING_COOLDOWN = 0.5f;
 
-        // 通知显示时长（秒）
         private const float MAJOR_DURATION = 5.0f;
         private const float INFO_DURATION = 3.0f;
         private const float WARNING_DURATION = 4.0f;
 
-        /// <summary>初始化通知管理器</summary>
         public static void Init()
         {
             try
@@ -71,23 +59,15 @@ namespace Code.Core
             }
         }
 
-        /// <summary>
-        /// 大事件中央通知（高阶突破、灾变、真神诞生等）
-        /// 注意：全局提示只显示标题，不显示描述
-        /// </summary>
         public static void NotifyMajor(string title, string description, string color = null)
         {
             Remember(title + "：" + description);
             try
             {
-                // 检查全局通知开关
                 if (!Code.Core.GeneCultivationConfig.EnableGlobalNotifications) return;
 
                 if (!CheckCooldown(ref _lastMajorNotifyTime, MAJOR_COOLDOWN)) return;
 
-                // 全局提示只显示标题，不显示描述
-                // 直接调用WorldTip.showNow
-                // 参数：文本, 是否显示图标, 位置(top/center/bottom), 显示时长
                 WorldTip.showNow(title, false, "top", MAJOR_DURATION, color ?? "#F3961F");
             }
             catch (Exception e)
@@ -96,20 +76,15 @@ namespace Code.Core
             }
         }
 
-        /// <summary>
-        /// 普通信息顶部提示
-        /// </summary>
         public static void NotifyInfo(string message, string color = null)
         {
             Remember(message);
             try
             {
-                // 检查全局通知开关
                 if (!Code.Core.GeneCultivationConfig.EnableGlobalNotifications) return;
 
                 if (!CheckCooldown(ref _lastInfoNotifyTime, INFO_COOLDOWN)) return;
 
-                // 直接调用WorldTip.showNow
                 WorldTip.showNow(message, false, "top", INFO_DURATION, color ?? "#F3961F");
             }
             catch (Exception e)
@@ -118,20 +93,14 @@ namespace Code.Core
             }
         }
 
-        /// <summary>
-        /// 警告提示（规则反噬、错误等）
-        /// </summary>
         public static void NotifyWarning(string message)
         {
             Remember("[警告] " + message);
             try
             {
-                // 检查全局通知开关（警告通知不受开关限制，总是显示）
-                // if (!Code.Core.GeneCultivationConfig.EnableGlobalNotifications) return;
 
                 if (!CheckCooldown(ref _lastWarningNotifyTime, WARNING_COOLDOWN)) return;
 
-                // 警告使用顶部提示
                 WorldTip.showNow(message, false, "top", WARNING_DURATION);
             }
             catch (Exception e)
@@ -140,11 +109,7 @@ namespace Code.Core
             }
         }
 
-        // ============================================================
-        // 内部实现
-        // ============================================================
 
-        /// <summary>检查节流冷却，返回true表示可以发送</summary>
         private static bool CheckCooldown(ref float lastTime, float cooldown)
         {
             float now = Time.realtimeSinceStartup;

@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_269.cs
-// 职责: 269 摄魄：伤敌回己，三段阴气入体。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>269 摄魄：伤敌回己，三段阴气入体。</summary>
     internal sealed class SoulDrainSystem : AbilitySystem
     {
         internal SoulDrainSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

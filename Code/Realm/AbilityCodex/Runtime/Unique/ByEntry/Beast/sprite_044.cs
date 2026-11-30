@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_044.cs
-// 职责: 044 蜂群：蜂群盘踞施毒，三段蜂毒也进了自己血里。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>044 蜂群：蜂群盘踞施毒，三段蜂毒也进了自己血里。</summary>
     internal sealed class SwarmSystem : AbilitySystem
     {
         internal SwarmSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

@@ -1,8 +1,3 @@
-// ============================================================
-// 文件: AbilityCodexSkillData.Machine.cs
-// 职责: Machine 系 33 条超能的多技能数据（一段/二段/三段 + 七维度）
-// 数据源: AbilitySystemDesign/机制基因映射表.json（生成，勿手改）
-// ============================================================
 
 namespace Code.Realm.AbilityCodex
 {

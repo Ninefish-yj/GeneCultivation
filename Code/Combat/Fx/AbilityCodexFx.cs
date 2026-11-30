@@ -1,10 +1,3 @@
-// ============================================================
-// 文件: AbilityCodexFx.cs
-// 职责: 图鉴超能演出。v0.53.0 起完全由 特效规格.json 驱动：
-//       五相位时序（起手/蓄力/释放/命中/余韵）、粒子尺寸/透明度/寿命/自转/数量、
-//       震屏档位、命中停顿、地形/残留/氛围全部按段位取表，不再用形态常量近似。
-// 说明: 慢动作(slowmo)与镜头推拉(lens) WorldBox 无对应 API，未接入。
-// ============================================================
 
 using Code.Data;
 using Code.Realm.AbilityCodex;
@@ -16,13 +9,11 @@ namespace Code.Combat.Fx
     {
         private const float Px = 1f / 128f;
 
-        /// <summary>按图鉴条目播放一次超能演出（一段）。</summary>
         public static void Play(Actor pCaster, Vector2 pPos, AbilityCodexEntry pEntry, Actor pTarget = null)
         {
             Play(pCaster, pPos, pEntry, pTarget, 1);
         }
 
-        /// <summary>按当前段位播放；所有参数取自规格表。</summary>
         public static void Play(Actor pCaster, Vector2 pPos, AbilityCodexEntry pEntry, Actor pTarget, int pStage)
         {
             if (pEntry == null) return;
@@ -41,7 +32,6 @@ namespace Code.Combat.Fx
                 if (sub == null && !string.IsNullOrEmpty(pEntry.SecondaryArt))
                     sub = AbilityCodexArt.TryResolve(pEntry.SecondaryArt);
 
-                // v0.57.0：元素类主图元改用循环序列帧（形状真的在流动）
                 FxFlipbook flip;
                 bool hasFlip = AbilityCodexArt.TryResolveFrames(fx.Art, out flip);
                 Sprite[] frames = hasFlip ? flip.Frames : null;
@@ -49,25 +39,19 @@ namespace Code.Combat.Fx
                 bool flipLoop = hasFlip && flip.Loop;
 
                 Color tint = fx.Tint;
-                // v0.59.44：段级阶梯之外，再按品质 Tier 叠体型乘子——同段内 S/SS/SSS 明显比低阶大，
-                // F~C 保持基准 1.0；乘子同时作用于主图元、冲击环、残留与帧书 tiles。
                 float scale = (fx.Scale > 0f ? fx.Scale : 1f) * TierScale(pEntry.Tier);
                 float time = fx.TimeMult > 0f ? fx.TimeMult : 1f;
                 float s0 = Mathf.Max(0.04f, fx.Size0 * scale);
                 float s1 = Mathf.Max(0.08f, fx.Size1 * scale);
                 float life = Mathf.Max(0.12f, fx.Life * time);
                 float lead = fx.LeadTime;
-                float impactDelay = fx.ImpactDelay;   // 命中帧：爆发/震屏/停帧/环同刻锚点
+                float impactDelay = fx.ImpactDelay;
                 float alpha0 = Mathf.Clamp01(fx.Alpha0);
                 float alpha1 = Mathf.Clamp01(fx.Alpha1);
                 float spin = fx.Spin;
                 int count = Mathf.Clamp(fx.Count, 1, 6);
 
-                // 手绘帧书链路已隔离出模组（2026-11-29）：主演出一律走程序化图元，
-                // 规格里的 FrameBook 字段保留兼容但不再消费，素材已迁至 HandDrawn/ 不入包。
 
-                // 诊断：一条超能"有没有演出、用的是哪个图元"一目了然，
-                // 排查"技能打出去没特效"时不必猜是 spec 缺还是图元缺。
                 if (Code.Core.GeneCultivationConfig.EnableVerboseLog)
                     Code.Core.DSDebug.Verbose("[CodexFx] " + pEntry.Id + " s" + pStage
                         + " art=" + fx.Art + " frames=" + (frames != null ? frames.Length : 0));
@@ -114,7 +98,6 @@ namespace Code.Combat.Fx
                 SpawnAmbient(pPos, tint, fx, scale, time);
                 SpawnExtras(pPos, tint, fx, s1, time);
 
-                // 第二层点缀：主图元保留流派识别，原子按流派池轮换，色相偏冷拉开层次。
                 Vector2 accentAt = pEntry.Pattern == AbilityFxPattern.Attach && pTarget != null
                     ? pTarget.current_position
                     : pPos;
@@ -127,11 +110,6 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>
-        /// 五段演出包络：透明淡入 → 本色 → 高光 → 本色保持 → 淡出。
-        /// 替代原来两段 Color(a0→a1) 的硬起手：第一站透明先淡入到规格亮度，主体保持后再淡出，
-        /// 消除"啪地蹦出来"与寿命末帧硬消失。RGB 高光口径与 FxEase 一致。
-        /// </summary>
         private static void ApplyEnvelope(CombatFxParticle p, Color pTint, float pA0, float pA1)
         {
             if (p == null) return;
@@ -139,7 +117,6 @@ namespace Code.Combat.Fx
             float a1 = Mathf.Clamp01(pA1);
             Color clear = new Color(pTint.r, pTint.g, pTint.b, 0f);
             Color mid = new Color(pTint.r, pTint.g, pTint.b, a0);
-            // v0.59.44：高光站朝白混由 0.65 收到 0.45（本色权重 0.35→0.55），避免主图元中段被抬成浅色。
             Color hi = new Color(
                 Mathf.Min(1f, pTint.r * 0.55f + 0.45f),
                 Mathf.Min(1f, pTint.g * 0.55f + 0.45f),
@@ -148,7 +125,6 @@ namespace Code.Combat.Fx
             p.Color(clear, mid, hi, mid, end);
         }
 
-        /// <summary>三段淡入淡出包络：透明 → 主体亮度 → 淡出。用于环/残留/氛围/点缀等低透明层。</summary>
         private static void ApplyFade(CombatFxParticle p, Color pTint, float pA0, float pA1)
         {
             if (p == null) return;
@@ -158,7 +134,6 @@ namespace Code.Combat.Fx
             p.Color(clear, mid, end);
         }
 
-        /// <summary>把规格表补全通道（亮度/强度/波动/形态/混合/锚点）写到粒子；缺列字段为默认值。</summary>
         private static void ApplySpecChannels(CombatFxParticle p, CodexStageFx fx)
         {
             if (p == null || fx == null) return;
@@ -171,11 +146,9 @@ namespace Code.Combat.Fx
             p.Twist = fx.Twist;
             p.BlendMode = fx.Blend;
             p.AnchorBone = fx.Anchor;
-            // 曲率：弹道非直线时横向偏移走 curve_bend，否则走形态 curve
             p.Curve = fx.Ballistic != BallisticKind.Straight ? fx.CurveBend : fx.Curve;
         }
 
-        /// <summary>按规格构造弹道；Straight 或全默认时返回 null（现状直线匀速）。</summary>
         private static BallisticSpec BuildBallistic(CodexStageFx fx, Actor pTarget, float pDuration)
         {
             if (fx == null || fx.Ballistic == BallisticKind.Straight) return null;
@@ -183,7 +156,6 @@ namespace Code.Combat.Fx
                 fx.CurveBend, pDuration);
         }
 
-        /// <summary>v0.57.1：色相偏移，给第二层/点缀层制造冷暖对比（低饱和的图元保持不变）。</summary>
         private static Color ShiftHue(Color pTint, float pDeg)
         {
             Color.RGBToHSV(pTint, out float h, out float s, out float v);
@@ -194,10 +166,6 @@ namespace Code.Combat.Fx
             return c;
         }
 
-        /// <summary>
-        /// 品质 Tier 体型乘子（1..9 = F/E/D/C/B/A/S/SS/SSS）。段级尺寸阶梯之外的品质维度加码：
-        /// 低阶(F~C)基准 1.0 不动，B/A 微提，S/SS/SSS 逐级放大；保守档，实机观感偏小时再上调。
-        /// </summary>
         private static float TierScale(int pTier)
         {
             switch (pTier)
@@ -211,28 +179,23 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>序列帧或单图元二选一生成（v0.57.0）。</summary>
         private static CombatFxParticle SpawnArt(Vector2 pPos, Sprite pArt, Sprite[] pFrames, float pFps, bool pLoop,
             float pLife, FxLayer pLayer, int pOrder, float pPx)
         {
             CombatFxParticle p = pFrames != null && pFrames.Length > 1
                 ? CombatFxCore.Spawn(pFrames, pPos, pPx, pLife, pLayer, pOrder)
                 : CombatFxCore.Spawn(pArt, pPos, pPx, pLife, pLayer, pOrder);
-            // v0.58.1：主图元改回实色混合。叠加混合在草地/沙漠等亮背景上会把它抬成白色，
-            // 颜色被冲淡；实色混合保留原色相与对比度，发光交给点缀原子与屏幕层。
             if (p != null && p.R != null && CombatFxCore.NormalMaterial != null)
                 p.R.sharedMaterial = CombatFxCore.NormalMaterial;
             if (p != null && pFrames != null && pFrames.Length > 1)
             {
                 p.Fps = pFps;
                 p.Loop = pLoop;
-                // v0.59.32：循环帧书随机起始相位——同屏多个火焰/旋风不再锁步扇动
                 if (pLoop) p.FramePhase = UnityEngine.Random.value;
             }
             return p;
         }
 
-        /// <summary>中心爆发：按规格数量散布，带起手延迟。</summary>
         private static void SpawnBurst(Vector2 pPos, Sprite pArt, Sprite[] pFrames, float pFps, bool pLoop,
             Color pTint, float pS0, float pS1,
             float pLife, float pDelay, float pA0, float pA1, float pSpin, int pCount)
@@ -250,8 +213,6 @@ namespace Code.Combat.Fx
                 ApplyEnvelope(p, pTint, pA0, pA1);
                 p.Punch();
                 p.Spin = (i & 1) == 0 ? pSpin : -pSpin;
-                // v0.59.31：爆发带一点外扩初速（阻力快速吃掉），读起来是"炸开"而不是"原地胀大"；
-                //   单发时改为轻微上浮，让中心核有一股"顶上去"的势。
                 if (pCount > 1) p.Moving(radial * (1.2f + pS1 * 0.35f), 0f, 3.2f, 0f);
                 else p.Moving(Vector2.zero, 0.35f, 3.2f, 0f);
             }
@@ -273,8 +234,6 @@ namespace Code.Combat.Fx
             if (p != null)
             {
                 p.Delay = pDelay;
-                // 匀速弹道：drag=0（指数衰减系数），由 flight 时长控制抵达；旧版把 flight 当 drag 传入，
-                // 长距离/长飞行时速度指数衰减，弹道半程减速飞不到目标点。
                 p.Moving(dir * speed, 0f, 0f, 0f).Sized(pS0, pS1);
                 ApplyEnvelope(p, pTint, pA0, pA1);
                 ApplySpecChannels(p, pFx);
@@ -371,10 +330,6 @@ namespace Code.Combat.Fx
             SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0 * 0.8f, pS1 * 0.85f, pLife, pDelay, pA0, pA1, pSpin, 1);
         }
 
-        /// <summary>
-        /// 光束贯穿：施法者→目标拉一条定向细光主线（White 1×1 沿连线拉伸，口径同 SpeedLines），
-        /// 叠光束原子高光芯，命中点补爆发。基准贴图朝上，Rot 按连线角 -90 修正。
-        /// </summary>
         private static void SpawnBeam(Actor pCaster, Vector2 pPos, Sprite pArt, Sprite[] pFrames,
             float pFps, bool pLoop, Color pTint, float pS0, float pS1,
             float pLife, float pDelay, float pA0, float pA1, float pSpin, CodexStageFx pFx, float pTime)
@@ -417,10 +372,6 @@ namespace Code.Combat.Fx
             SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0, pS1, pLife, pDelay + beamLife * 0.6f, pA0, pA1, pSpin, 1);
         }
 
-        /// <summary>
-        /// 锁链/电流折线：施法者→目标均分 count 段，段间侧向交替错折；链/电原子朝右基准，
-        /// Rot 按段方向角。命中点补爆发。
-        /// </summary>
         private static void SpawnChain(Actor pCaster, Vector2 pPos, Sprite pArt, Sprite[] pFrames,
             float pFps, bool pLoop, Color pTint, float pS0, float pS1,
             float pLife, float pDelay, float pA0, float pA1, float pSpin, CodexStageFx pFx, float pTime)
@@ -459,10 +410,6 @@ namespace Code.Combat.Fx
             SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0, pS1, pLife, pDelay + chainLife * 0.6f, pA0, pA1, pSpin, 1);
         }
 
-        /// <summary>
-        /// 斩弧横扫：目标点月牙弧朝攻击方向摆出，短起收横扫；月牙弧朝右基准，Rot 按攻击角。
-        /// 命中点补爆发。
-        /// </summary>
         private static void SpawnSlash(Actor pCaster, Vector2 pPos, Sprite pArt, Sprite[] pFrames,
             float pFps, bool pLoop, Color pTint, float pS0, float pS1,
             float pLife, float pDelay, float pA0, float pA1, float pSpin, CodexStageFx pFx, float pTime)
@@ -490,7 +437,6 @@ namespace Code.Combat.Fx
             SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0 * 0.8f, pS1 * 0.85f, pLife, pDelay, pA0, pA1, pSpin, 1);
         }
 
-        /// <summary>命中帧：扩散环 + 震屏 + 地形。</summary>
         private static void SpawnImpact(Actor pCaster, Vector2 pPos, Color pTint, CodexStageFx pFx,
             float pScale, float pTime)
         {
@@ -520,7 +466,6 @@ namespace Code.Combat.Fx
                         p.Spin = 20f;
                     }
                     ApplyShake(shake);
-                    // v0.57.0：屏幕层冲击帧（白闪 + 集中线）。普通招不出屏效，避免连续闪烁
                     int screenLvl = shake >= 3 ? 3 : (shake >= 2 || hitStop > 0f ? 2 : 0);
                     if (screenLvl > 0) ScreenFxLayer.Impact(pTint, screenLvl);
                     if (hitStop > 0f) CombatFxHitStop.Request(pPos, hitStop);
@@ -563,7 +508,6 @@ namespace Code.Combat.Fx
             CombatFx.ApplyTerrain(pPos, realmTier, element, pCaster, 0.5f);
         }
 
-        /// <summary>地面残留：焦痕/裂纹/符文光/灰烬等，低透明长存。</summary>
         private static void SpawnResidue(Vector2 pPos, Color pTint, int pKind, float pScale, float pSettle)
         {
             Sprite sprite = ResidueSprite(pKind);
@@ -590,7 +534,6 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>空气氛围：施法当下在四周缓慢飘散的微粒。</summary>
         private static void SpawnAmbient(Vector2 pPos, Color pTint, CodexStageFx pFx,
             float pScale, float pTime)
         {
@@ -623,13 +566,12 @@ namespace Code.Combat.Fx
             }
         }
 
-        /// <summary>规格附加层：一段 aux / 二三段 upgrade_add。</summary>
         private static void SpawnExtras(Vector2 pPos, Color pTint, CodexStageFx pFx,
             float pS1, float pTime)
         {
             string[] extras = pFx.Extras;
             if (extras == null || extras.Length == 0) return;
-            int n = Mathf.Min(4, extras.Length);   // v0.58.0：三段第 4 层（DivineCircle）不再被截断
+            int n = Mathf.Min(4, extras.Length);
             for (int i = 0; i < n; i++)
             {
                 Sprite sprite = AddArtSprite(extras[i]);

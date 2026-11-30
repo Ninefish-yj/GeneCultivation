@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_067.cs
-// 职责: 067 铁布衫：护体越硬关节越死，三段几乎挪不动。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>067 铁布衫：护体越硬关节越死，三段几乎挪不动。</summary>
     internal sealed class IronShirtSystem : AbilitySystem
     {
         internal IronShirtSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

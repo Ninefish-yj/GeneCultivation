@@ -1,11 +1,3 @@
-// ============================================================
-// v0.35.3: gene stat bonus - expression-level scaling + per-stat caps
-//   P2: base_stats are static; here we reconcile by expression level
-//       (low expression subtracts, high expression adds)
-//   P4: every stat has a total cap so stacking all 35 genes stays sane
-//   Only touches vanilla stats via SimObjectAccess.TryAddStat,
-//   never rewrites the gene assets themselves.
-// ============================================================
 using System.Collections.Generic;
 using UnityEngine;
 using Code.Data;
@@ -14,14 +6,12 @@ namespace Code.Realm.Genome
 {
     public static class GeneStatBonus
     {
-        // ---- v0.43.0: 总上限大幅提升——基因是build核心，不是小补丁 ----
         public const float CapDamage = 150f;
         public const float CapArmor = 80f;
         public const float CapHealth = 2000f;
         public const float CapSpeed = 50f;
         public const float CapIntelligence = 60f;
 
-        // ---- 基因等级倍率：Ⅰ0.5 / Ⅱ1.0 / Ⅲ1.6 / Ⅳ2.5 / Ⅴ3.6 / Ⅵ5.0（外推 A 平滑加速）----
         private static float LevelScale(int level)
         {
             switch (level)
@@ -36,7 +26,6 @@ namespace Code.Realm.Genome
             }
         }
 
-        // ---- P2: expression level 0..5 -> 0.40 / 0.55 / 0.70 / 0.85 / 1.00 / 1.15 ----
         public static float ExpressionScale(int pLevel)
         {
             return 0.40f + 0.15f * Mathf.Clamp(pLevel, 0, 5);
@@ -52,12 +41,10 @@ namespace Code.Realm.Genome
             p[k] = cur + v;
         }
 
-        /// <summary>v0.43.0: 重构为「类型分组 × 等级倍率」，数值大幅放大，等级差距拉开</summary>
         private static void BaseOf(string pGeneId, Dictionary<string, float> pOut)
         {
             if (string.IsNullOrEmpty(pGeneId) || pOut == null) return;
 
-            // 特殊基因不分级
             if (pGeneId == "gene_super_source")
             {
                 Add(pOut, "damage", 10f); Add(pOut, "health", 100f);
@@ -65,37 +52,30 @@ namespace Code.Realm.Genome
                 return;
             }
 
-            // 解析基因 id：gene_ess_fire_3 → 类型="fire"，等级=3
             int underscoreIdx = pGeneId.LastIndexOf('_');
             if (underscoreIdx <= 0 || underscoreIdx >= pGeneId.Length - 1) return;
             int level;
             if (!int.TryParse(pGeneId.Substring(underscoreIdx + 1), out level) || level < 1 || level > 6) return;
-            string type = pGeneId.Substring(0, underscoreIdx); // e.g. "gene_ess_fire"
+            string type = pGeneId.Substring(0, underscoreIdx);
 
             float scale = LevelScale(level);
 
-            // ---- 本质基因（gene_ess_*）----
             if (type.StartsWith("gene_ess_"))
             {
                 string elem = type.Substring("gene_ess_".Length);
                 switch (elem)
                 {
-                    // 攻击向：火/雷/金/血/兽/死亡；新系 毒/晶/音（#285 A1-a：吸收击/溅/灼机制缺口，12→15）
                     case "fire": case "thunder": case "metal":
                     case "blood": case "beast": case "death":
                     case "poison": case "crystal": case "sound":
                         Add(pOut, "damage", 15f * scale); return;
-                    // 生存向：水/木/生命/自然/冰（摄/域偏低，基准 120 不上浮）
                     case "water": case "wood": case "life":
                     case "nature": case "frost":
                         Add(pOut, "health", 120f * scale); return;
-                    // 速度向：风/影/时空（吸收避机制缺口，8→10）
                     case "wind": case "shadow": case "spacetime":
                         Add(pOut, "speed", 10f * scale); return;
-                    // 防御向：土/强化；新系 砂（吸收御/蚀/反机制缺口，10→12）
                     case "earth": case "fortify": case "sand":
                         Add(pOut, "armor", 12f * scale); return;
-                    // 特殊向：光/精神/星辰/神话/命运/召唤；新系 幻（吸收控/召机制缺口，7→8）
                     case "light": case "psychic": case "celestial":
                     case "myth": case "fate": case "summon": case "illusion":
                         Add(pOut, "intelligence", 8f * scale); return;
@@ -116,12 +96,9 @@ namespace Code.Realm.Genome
             }
         }
 
-        // v0.47.0：复用缓冲。原来每个单位每年为每个基因 new 一个 Dictionary（G+1 个/单位），
-        // 年度结算 1000 单位就是上万次字典分配。
         private static readonly Dictionary<string, float> _desiredBuf = new Dictionary<string, float>();
         private static readonly Dictionary<string, float> _oneBuf = new Dictionary<string, float>();
 
-        /// <summary>Annual reconcile: recompute by current expression level and write the delta into vanilla stats.</summary>
         public static void ApplyAnnual(Actor pActor)
         {
             if (pActor == null || !pActor.isAlive()) return;
@@ -169,7 +146,6 @@ namespace Code.Realm.Genome
             }
         }
 
-        /// <summary>Drop the record on death / body swap so reused ids never inherit stale deltas.</summary>
         public static void Forget(Actor pActor)
         {
             if (pActor == null) return;

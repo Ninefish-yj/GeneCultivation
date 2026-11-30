@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_232.cs
-// 职责: 232 愈伤：伤越重愈合越多，三段以自身虚弱换治疗。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>232 愈伤：伤越重愈合越多，三段以自身虚弱换治疗。</summary>
     internal sealed class HealingTouchSystem : AbilitySystem
     {
         internal HealingTouchSystem(AbilityCodexEntry pEntry) : base(pEntry) { }

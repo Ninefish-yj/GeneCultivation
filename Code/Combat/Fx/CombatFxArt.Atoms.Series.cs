@@ -1,9 +1,3 @@
-// ============================================================
-// 文件: CombatFxArt.Atoms.Series.cs
-// 归属: CombatFxArt（程序化战斗图元工厂）
-// 职责: 流派专属原子——时间/空间/命运/死亡/生命各 3 种
-// 说明: 只在对应流派的 33 条超能内轮换，解决沙漏 82%、扭曲 61% 这类单图元垄断。
-// ============================================================
 using System;
 using UnityEngine;
 
@@ -14,7 +8,6 @@ namespace Code.Combat.Fx
         private static readonly float[] ConstellationX = { -0.66f, -0.36f, -0.02f, 0.24f, 0.54f, 0.72f };
         private static readonly float[] ConstellationY = { 0.34f, -0.30f, 0.06f, 0.56f, 0.10f, -0.56f };
 
-        // ------------------------------------------------ 时间系 --
         private static Sprite MakeAtomClockHand(int w, int h)
         {
             return Make(w, h, (x, y) =>
@@ -63,7 +56,6 @@ namespace Code.Combat.Fx
             });
         }
 
-        // ------------------------------------------------ 空间系 --
         private static Sprite MakeAtomPortal(int w, int h)
         {
             return Make(w, h, (x, y) =>
@@ -105,7 +97,6 @@ namespace Code.Combat.Fx
             });
         }
 
-        // ------------------------------------------------ 命运系 --
         private static Sprite MakeAtomFateThread(int w, int h)
         {
             return Make(w, h, (x, y) =>
@@ -154,7 +145,6 @@ namespace Code.Combat.Fx
             });
         }
 
-        // ------------------------------------------------ 死亡系 --
         private static Sprite MakeAtomBoneSpike(int w, int h)
         {
             return Make(w, h, (x, y) =>
@@ -207,7 +197,6 @@ namespace Code.Combat.Fx
             });
         }
 
-        // ------------------------------------------------ 生命系 --
         private static Sprite MakeAtomVineWhip(int w, int h)
         {
             return Make(w, h, (x, y) =>

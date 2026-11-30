@@ -1,19 +1,3 @@
-// ============================================================
-// 文件: Code/Realm/ReligionRecallRite.cs
-// 职责: 注册"神明降临"宗教仪式（原版 PlotAsset + ReligionTrait），
-//       并把它挂到由修炼者创建的宗教上。
-//
-// 原版链路：
-//   Religion.recalcBaseStats() 遍历宗教特质 → trait.hasPlotAsset() → possible_rites
-//   BehTryNewPlot.fillRandomPlots() 取 religion.possible_rites（需 world_law_rites 开启）
-//   PlotManager.tryStartPlot() → Plot 完成时调用 PlotAsset.action(actor)
-//
-// 因此只需要：
-//   1) 往 AssetManager.plots_library 注册一个 PlotAsset（带 action / check_is_possible）
-//   2) 往 AssetManager.religion_traits 注册一个 ReligionTrait，plot_id 指向它
-//   3) 创教时把该特质加到宗教上
-// 不需要改任何原版代码。
-// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -28,7 +12,6 @@ namespace Code.Realm
 
         private static bool _registered;
 
-        /// <summary>模组加载时调用；可重复调用（幂等）</summary>
         public static void Register()
         {
             if (_registered) return;
@@ -41,9 +24,9 @@ namespace Code.Realm
                     PlotAsset plot = new PlotAsset();
                     plot.id = PlotId;
                     plot.group_id = ResolvePlotGroup();
-                    plot.has_locales = false;            // 名称/描述走 plot_<id> 本地化键
+                    plot.has_locales = false;
                     plot.is_basic_plot = false;
-                    plot.can_be_done_by_leader = true;   // 城主/宗教领袖可发起
+                    plot.can_be_done_by_leader = true;
                     plot.can_be_done_by_king = true;
                     plot.progress_needed = 15f;
                     plot.money_cost = 0;
@@ -58,10 +41,8 @@ namespace Code.Realm
                     plot.min_stewardship = 0;
                     plot.check_is_possible = new PlotCheckerDelegate(CanPerformRite);
                     plot.action = new PlotAction(PerformRite);
-                    // v0.47.89：原版 PlotButton.load → getSprite() → SpriteTextureLoader.getSprite(path_icon)，
-                    // path_icon=null 会在剧情页签/编辑器里抛 ArgumentNullException: key
                     plot.path_icon = "otherAssets/ds_divine_recall_rite.png";
-                    plot.show_in_meta_editor = false;     // 不显示在剧情编辑器（只作为宗教仪式）
+                    plot.show_in_meta_editor = false;
                     plot.show_for_unlockables_ui = false;
                     AssetManager.plots_library.add(plot);
                 }
@@ -71,21 +52,18 @@ namespace Code.Realm
                     string traitGroup = ResolveTraitGroup();
                     if (string.IsNullOrEmpty(traitGroup))
                     {
-                        // 没有可用的宗教特质分组 → 宁可不注册，也不让原版 TraitsEditor 用空 group 崩溃
                         DSDebug.Warning("[ReligionRecallRite] 找不到宗教特质分组，跳过仪式特质注册");
                         _registered = true;
                         return;
                     }
                     ReligionTrait trait = new ReligionTrait();
                     trait.id = TraitId;
-                    trait.plot_id = PlotId;              // BaseTrait.plot_asset => plots_library.get(plot_id)
+                    trait.plot_id = PlotId;
                     trait.group_id = traitGroup;
-                    // 原版 TraitButton.load → getSprite() → SpriteTextureLoader.getSprite(path_icon)；
-                    // path_icon=null 时字典 TryGetValue(null) 抛 ArgumentNullException: key
                     trait.path_icon = "trait/ds_divine_recall_rite.png";
                     trait.show_for_unlockables_ui = false;
                     trait.has_locales = false;
-                    trait.show_in_meta_editor = false;   // 不在特质编辑器显示，避免原版 loadAugmentationGroups 空 key 崩溃
+                    trait.show_in_meta_editor = false;
                     trait.spawn_random_trait_allowed = false;
                     trait.can_be_given = true;
                     trait.can_be_removed = false;
@@ -94,7 +72,6 @@ namespace Code.Realm
                 }
 
                 _registered = true;
-                // 成功注册不输出日志（避免"成功的也刷出来"）
             }
             catch (Exception e)
             {
@@ -102,7 +79,6 @@ namespace Code.Realm
             }
         }
 
-        /// <summary>把仪式特质挂到宗教上（创教时调用）</summary>
         public static void AttachTo(Religion religion)
         {
             try
@@ -120,7 +96,6 @@ namespace Code.Realm
             }
         }
 
-        /// <summary>老存档补齐：给已存在、且创建者是修炼者的宗教补挂仪式（每年一次）</summary>
         public static void BackfillAll()
         {
             try
@@ -145,13 +120,12 @@ namespace Code.Realm
                 DSDebug.Verbose("[ReligionRecallRite] 补齐失败: " + e.Message);
             }
         }
-        /// <summary>仪式条件：宗教有本仪式 + 该宗教的创建者正在回归池中</summary>
         private static bool CanPerformRite(Actor actor)
         {
             try
             {
                 if (actor == null || actor.religion == null) return false;
-                if (actor.kingdom == null) return false;          // 原版 checkIsPossible 后面会读 kingdom.getRenown
+                if (actor.kingdom == null) return false;
                 if (!actor.religion.hasTrait(TraitId)) return false;
                 return FindPoolGod(actor.religion) != null;
             }
@@ -161,7 +135,6 @@ namespace Code.Realm
             }
         }
 
-        /// <summary>仪式完成：从回归池召回该宗教的神明</summary>
         private static bool PerformRite(Actor actor)
         {
             try
@@ -201,7 +174,6 @@ namespace Code.Realm
             return null;
         }
 
-        /// <summary>从已有剧情资产复制一个合法图标路径（避免 path_icon=null 崩原版 PlotButton）</summary>
         private static string PickPlotIcon()
         {
             try
@@ -218,7 +190,6 @@ namespace Code.Realm
             catch (Exception) { }
             return null;
         }
-        /// <summary>从已有宗教特质里取一个合法图标路径（避免 path_icon=null 崩原版编辑器）</summary>
         private static string PickTemplateIcon()
         {
             try
@@ -235,7 +206,6 @@ namespace Code.Realm
             catch (Exception) { }
             return null;
         }
-        /// <summary>取一个已存在的宗教特质分组，避免原版 TraitsEditor 用空 group_id 查字典崩溃</summary>
         private static string ResolveTraitGroup()
         {
             try
@@ -257,7 +227,6 @@ namespace Code.Realm
                 return string.Empty;
             }
         }
-        /// <summary>挑选一个已存在的剧情分类，避免 getPlotGroup() 返回 null</summary>
         private static string ResolvePlotGroup()
         {
             try

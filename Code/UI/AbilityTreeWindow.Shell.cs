@@ -1,7 +1,3 @@
-// ============================================================
-// 文件: AbilityTreeWindow.Shell.cs
-// 职责: 窗口外壳——左上标题区、右侧竖排导航（视图菜单 + 十二系）、左下详情卡
-// ============================================================
 
 using System;
 using Code.Combat.Fx;
@@ -21,7 +17,6 @@ namespace Code.UI
             try { tier = Code.Data.CultivationData.GetRealmTier(_actor); } catch { }
             int stage = AbilityCodexStages.StageOf(_actor);
 
-            // 大字水印：当前超能首字，压在树图后方
             string mark = cur != null && cur.Name.Length > 0 ? cur.Name.Substring(0, 1) : "道";
             float wm = Mathf.Clamp(Screen.height * 0.34f, 170f, 280f);
             Color oldColor = GUI.color;
@@ -29,7 +24,6 @@ namespace Code.UI
             GUI.Label(new Rect(_headerRect.x + 4f, Screen.height * 0.30f, wm, wm), mark, _watermarkStyle);
             GUI.color = oldColor;
 
-            // 顶部小字：项目名 / 窗口名
             GUI.Label(new Rect(_headerRect.x, _headerRect.y, _headerRect.width, 14f),
                 Bi("基因修炼 ／ 超能树", "GENE CULTIVATION  /  ABILITY TREE"), _kickerStyle);
 
@@ -38,7 +32,6 @@ namespace Code.UI
             Rect tr = new Rect(_headerRect.x, _headerRect.y + 18f, textW, 42f);
             GUI.Label(tr, title, _displayStyle);
 
-            // 标题下的红笔拖锋
             float brushW = Mathf.Min(_displayStyle.CalcSize(new GUIContent(title)).x + 18f, textW * 0.9f);
             DrawBrushLine(new Rect(_headerRect.x, tr.yMax - 3f, Mathf.Max(48f, brushW), 5f), Theme.AccentRed);
 
@@ -67,7 +60,6 @@ namespace Code.UI
             GUI.Label(new Rect(_headerRect.x, sr.yMax + 4f, textW, 18f), stats, _smallStyle);
             GUI.color = Color.white;
 
-            // 右上：方形墨印，贴当前超能图元
             float emblem = 56f;
             Rect er = new Rect(_headerRect.xMax - emblem, _headerRect.y + 6f, emblem, emblem);
             DSUIRoundArt.DrawRound(er, Theme.PanelSoft, 4f);
@@ -252,7 +244,6 @@ namespace Code.UI
             else DrawCardExpanded();
         }
 
-        /// <summary>折叠态：仅保留底部一条窄提示栏，腾出空间给树节点（可见且可点击）</summary>
         private void DrawCardCollapsed()
         {
             DrawRect(_cardRect, Theme.PanelBg);
@@ -277,7 +268,6 @@ namespace Code.UI
             }
         }
 
-        /// <summary>展开态：完整详情 + 左上折叠按钮</summary>
         private void DrawCardExpanded()
         {
             DrawRect(_cardRect, Theme.PanelBg);
@@ -285,7 +275,6 @@ namespace Code.UI
             DrawCornerMarks(new Rect(_cardRect.x - 4f, _cardRect.y - 4f, _cardRect.width + 8f, _cardRect.height + 8f),
                 Theme.Border, 14f);
 
-            // 条目编号水印，呼应参考图的巨大编号
             if (_selected.StartsWith("entry:"))
             {
                 AbilityCodexEntry e = AbilityCodexDb.Get(_selected.Substring(6));
@@ -296,7 +285,6 @@ namespace Code.UI
                 }
             }
 
-            // 左上折叠按钮（与右侧编号水印左右分离，互不遮挡）
             Rect collapseBtn = new Rect(_cardRect.x + 10f, _cardRect.y + 7f, 56f, 20f);
             GUI.Label(collapseBtn, "▼ " + Bi("收起", "Hide"), _smallStyle);
             if (Event.current.type == EventType.MouseDown && Event.current.button == 0

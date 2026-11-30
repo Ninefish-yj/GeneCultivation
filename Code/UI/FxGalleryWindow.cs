@@ -1,10 +1,3 @@
-// ============================================================
-// 文件: FxGalleryWindow.cs
-// 职责: 特效图库——图元库与超能演出的游戏内预览窗口。
-// 入口: Shift+G；ESC 关闭。
-// 数据: 图元取自三段规格表用到的全部 art / sub_art / 附加层键；
-//       超能取自 AbilityCodexDb，演出按 AbilityCodexFxSpecs 参数实时模拟。
-// ============================================================
 
 using System;
 using System.Collections.Generic;
@@ -36,7 +29,7 @@ namespace Code.UI
         private bool _dragging;
         private Vector2 _dragOffset;
 
-        private int _tab;                       // 0 图元库 / 1 超能演出
+        private int _tab;
         private readonly List<string> _arts = new List<string>();
         private readonly List<AbilityCodexEntry> _entries = new List<AbilityCodexEntry>();
         private bool _catalogReady;
@@ -46,7 +39,7 @@ namespace Code.UI
         private float _artStart;
         private string _exportMsg = "";
 
-        private int _seriesFilter;              // 0 = 全部
+        private int _seriesFilter;
         private int _entryIndex;
         private Vector2 _entryScroll;
         private int _stage = 1;
@@ -118,7 +111,6 @@ namespace Code.UI
             _rowStyle.normal.textColor = Color.white;
             _smallStyle = new GUIStyle(GUI.skin.label) { fontSize = 12, wordWrap = true };
             _smallStyle.normal.textColor = new Color(0.78f, 0.82f, 0.9f);
-            // v0.59.16：字体倍率放大后不再上下裁字
             DSGUISkinHelper.AllowOverflow(_titleStyle, _rowStyle, _smallStyle);
         }
 
@@ -165,7 +157,6 @@ namespace Code.UI
             }
         }
 
-        // ---------------------------------------------------------------- 图元库
 
         private void DrawArtTab(Rect body)
         {
@@ -207,8 +198,6 @@ namespace Code.UI
             if (_artIndex < 0 || _artIndex >= _arts.Count) return;
             string key = _arts[_artIndex];
             Sprite sp = AbilityCodexArt.TryResolve(key);
-            // v0.59.32：帧书实播——元素类/剑弧/爆闪/落雷直接翻页播放，
-            // 不再拿静态帧旋转假装"在动"。
             FxFlipbook flip;
             bool isFlip = Code.Combat.Fx.CombatFxArt.TryFlipAny(key, out flip) && flip.Ready;
             GUI.DrawTexture(new Rect(view.x, view.y, view.width, view.height), DSUITheme.WindowBgTexture);
@@ -222,7 +211,6 @@ namespace Code.UI
             {
                 int len = flip.Frames.Length;
                 flipFrame = flip.Loop ? (int)(t * flip.Fps) % len : Mathf.Min((int)(t * flip.Fps), len - 1);
-                // 单次帧书播完后回到第 0 帧静止，选中其它图元或双击重播由 _artStart 重置
                 DrawSprite(boxRect, flip.Frames[flipFrame], Color.white);
             }
             else if (sp != null)
@@ -258,7 +246,6 @@ namespace Code.UI
             GUI.Label(new Rect(view.x + 20f, y, view.width - 40f, 44f),
                 "← → 切换图元；窗口可拖动标题栏移动。图元只存 alpha，颜色由粒子或技能主色染出。", _smallStyle);
 
-            // 胶片条：帧书逐帧缩略图，当前帧高亮（静态图元不画）
             if (isFlip) DrawFilmstrip(new Rect(view.x + 16f, view.yMax - 74f, view.width - 190f, 48f), flip, flipFrame);
 
             if (GUI.Button(new Rect(view.x + 20f, view.yMax - 34f, 150f, 26f), "导出全部图元 PNG"))
@@ -267,7 +254,6 @@ namespace Code.UI
                 GUI.Label(new Rect(view.x + 178f, view.yMax - 32f, view.width - 198f, 40f), _exportMsg, _smallStyle);
         }
 
-        /// <summary>v0.59.32：帧书胶片条——逐帧缩略 + 当前帧描金。</summary>
         private void DrawFilmstrip(Rect area, FxFlipbook pBook, int pCurrent)
         {
             int len = pBook.Frames.Length;
@@ -288,7 +274,6 @@ namespace Code.UI
             }
         }
 
-        // ---------------------------------------------------------------- 超能演出
 
         private void DrawAbilityTab(Rect body)
         {
@@ -346,7 +331,6 @@ namespace Code.UI
             CodexStageFx fx = AbilityCodexFxSpecs.Of(entry.Id, _stage);
             GUI.DrawTexture(new Rect(view.x, view.y, view.width, view.height), DSUITheme.WindowBgTexture);
 
-            // 顶部：名称 / 品阶 / 三段切换
             GUI.Label(new Rect(view.x + 16f, view.y + 10f, view.width - 140f, 26f),
                 "#" + NumberOf(entry) + " " + entry.Name, _titleStyle);
             GUI.color = DSUITheme.GetTierColor(entry.Tier);
@@ -374,7 +358,6 @@ namespace Code.UI
                 return;
             }
 
-            // 画布：按相位实时模拟
             float box = Mathf.Min(view.width - 40f, view.height - 250f);
             Rect boxRect = new Rect(view.x + (view.width - box) * 0.5f, view.y + 74f, box, box);
             GUI.DrawTexture(boxRect, Texture2D.blackTexture);
@@ -402,7 +385,6 @@ namespace Code.UI
             Color tint = fx.Tint;
             Color draw = new Color(tint.r, tint.g, tint.b, Mathf.Clamp01(alpha));
 
-            // 附加层（后画）
             if (fx.Extras != null)
             {
                 for (int i = 0; i < Mathf.Min(2, fx.Extras.Length); i++)
@@ -414,8 +396,6 @@ namespace Code.UI
                     DrawSprite(er, ex, new Color(tint.r, tint.g, tint.b, draw.a * 0.45f));
                 }
             }
-            // v0.59.32：主图元若为帧书则实播（循环按帧率翻页 / 单次按相位归一），
-            // 不再叠加假旋转；静态图元保留旋转脉动。
             FxFlipbook mainFlip;
             bool mainIsFlip = Code.Combat.Fx.CombatFxArt.TryFlipAny(fx.Art, out mainFlip) && mainFlip.Ready;
             Sprite main = AbilityCodexArt.TryResolve(fx.Art);
@@ -444,12 +424,10 @@ namespace Code.UI
                 DrawSprite(r, sub, new Color(tint.r, tint.g, tint.b, draw.a * 0.22f));
             }
 
-            // 时间轴
             Rect bar = new Rect(boxRect.x, boxRect.yMax + 8f, boxRect.width, 6f);
             GUI.DrawTexture(bar, Texture2D.blackTexture);
             GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * Mathf.Clamp01(t / total), bar.height), DSUITheme.AccentBlueTexture);
 
-            // 参数
             float y = bar.yMax + 10f;
             GUI.Label(new Rect(view.x + 16f, y, view.width - 32f, 22f), string.Format(
                 "相位 起手 {0:0.00}s / 蓄力 {1:0.00}s / 释放 {2:0.00}s / 命中 {3:0.00}s / 余韵 {4:0.00}s   ×{5:0.00}",
@@ -471,9 +449,7 @@ namespace Code.UI
             GUI.Label(new Rect(view.x + 16f, y, view.width - 32f, 22f), "附加层 " + extras, _smallStyle);
         }
 
-        // ---------------------------------------------------------------- 数据与工具
 
-        /// <summary>把图库里的全部图元导出成 PNG，便于美术直接替换（放回 GameResources/fx/ 即生效）。</summary>
         private string ExportAll()
         {
             try
@@ -531,7 +507,6 @@ namespace Code.UI
                 "HandWaterStain", "HandVoidWarp", "HandSparkAir", "HandMist", "HandEmbersFloat",
                 "HandSoulWisp", "HandCultivatorMark" };
             for (int i = 0; i < hand.Length; i++) AddArt(set, hand[i]);
-            // 效果图元（不在技能规格表里，手动登记）：位移落点断口环
             AddArt(set, "ShiftRing0");
             AddArt(set, "ShiftRing1");
             AddArt(set, "ShiftRing2");

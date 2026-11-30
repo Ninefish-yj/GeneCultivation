@@ -1,13 +1,8 @@
-// ============================================================
-// 文件: sprite_276.cs
-// 职责: 276 冥火：来自冥界的黑火，一次爆开，烧穿生命本源。
-// ============================================================
 
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>276 冥火：来自冥界的黑火，一次爆开，烧穿生命本源。</summary>
     internal sealed class S276System : AbilitySystem
     {
         internal S276System(AbilityCodexEntry pEntry) : base(pEntry) { }
