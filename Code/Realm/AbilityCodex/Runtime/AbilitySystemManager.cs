@@ -191,5 +191,37 @@ namespace Code.Realm.AbilityCodex
             }
             catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] notifyHit " + ex.Message); }
         }
+
+        // 受击反应递归深度：反弹/反击会再次触发 getHit，深度>1 时不再连锁反应，避免乒乓死循环
+        private static int _struckDepth;
+
+        public static float NotifyStruck(Actor pVictim, Actor pAttacker, float pIncomingDamage)
+        {
+            if (_struckDepth > 0) return 1f;
+            if (pVictim == null || pAttacker == null || !pVictim.isAlive()) return 1f;
+            try
+            {
+                AbilityCodexEntry entry = AbilityCodexIdentity.Get(pVictim);
+                if (entry == null) return 1f;
+                AbilitySystem system = AbilitySystemRegistry.Resolve(entry.Id);
+                if (system == null) return 1f;
+
+                int stage = 1;
+                try { stage = AbilityCodexStages.StageOf(pVictim); }
+                catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] struck stage " + entry.Id + " " + ex.Message); }
+
+                Vector2 center = FxAnchors.Of(pVictim, pVictim.current_position);
+                AbilityRuntimeState state = AbilityRuntimeState.Of(pVictim, entry.Id);
+                var ctx = new AbilityCastContext(pVictim, pAttacker, center, entry, system, state, stage);
+
+                float mult = 1f;
+                _struckDepth++;
+                try { mult = system.OnStruck(ctx, pAttacker, pIncomingDamage); }
+                catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] struck " + entry.Id + " " + ex.Message); }
+                finally { _struckDepth--; }
+                return mult;
+            }
+            catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] notifyStruck " + ex.Message); return 1f; }
+        }
     }
 }

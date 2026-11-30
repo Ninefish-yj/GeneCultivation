@@ -87,6 +87,16 @@
 | `OffhandAttackHook` | `CombatActionLibrary` | 副手/虚拟武器攻击插入 |
 | `OffhandWeaponSystem` / `VirtualWeaponSystem` | — | 双持与无形武器（气刃/元素爪） |
 
+### 2.2 受击方超能反应（`OnStruck`）
+
+文件：[AbilitySystemManager.cs](../Code/Realm/AbilityCodex/Runtime/AbilitySystemManager.cs) / [AbilityStruckKit.cs](../Code/Realm/AbilityCodex/Runtime/AbilityStruckKit.cs)
+
+与 `NotifyHit`（攻方「我打中了谁」→ `OnHit`）正交的**受击方**派发：`GetHit_Prefix` 在前述全部伤害乘算完成、`pDamage = damage` 写回之前，调用 `AbilitySystemManager.NotifyStruck(受击者, 攻击者, 最终伤害)`，解析受击者的图鉴条目并调用 `AbilitySystem.OnStruck`，把返回的伤害倍率（0~1）乘进最终 `damage`。
+
+- **高速模拟下也生效**：不像 `NotifyHit` 被 `cosmetic` 门控，减伤/反弹/免死是结算逻辑，必须在快进中也成立；仅受击特效按 `AbilityRuntimeState.LastFxAt` 节流（每单位每能力 0.25s）避免国战刷屏。
+- **递归守卫**：反弹会对攻击者再次触发 `getHit`，`_struckDepth > 0` 时直接返回 1f，杜绝两个反应单位乒乓死循环。
+- **覆盖设定行为**（v1.0.8 起，15 条）：反弹/偏转（冥镜 287、镜面反射 347、报应 310、荆棘甲 249、沸血护体 087、骨刺 072、障壁 170、力场 353、次元壁 182、绝对防御 194）由 `AbilityStruckKit.Reflect` 落地；致命豁免（猫九命 052、替死符 319、天命护体 313、回光 209、换心 090）由 `AbilityStruckKit.NegateLethal` 落地（仅 incoming≥当前气血触发，带冷却）。
+
 ## 3. 战斗 AI
 
 目录：`Code/Combat/AI`

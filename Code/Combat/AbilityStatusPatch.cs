@@ -285,6 +285,21 @@ namespace Code.Combat
 
                 CombatHitFeedback.Impact(from, __instance, damage, cosmetic);
 
+                // 受击方超能反应（格挡/护盾/反弹/免死）：始终生效（含高速模拟），返回伤害倍率 0~1。
+                // 与 NotifyHit 正交：OnHit 是“我打中了谁”，OnStruck 是“谁打中了我”。
+                // 反弹会再次触发 getHit，由 AbilitySystemManager._struckDepth 防止乒乓死循环。
+                float strkMul = 1f;
+                if (from != null && __instance != null && damage > 0f)
+                {
+                    try { strkMul = Code.Realm.AbilityCodex.AbilitySystemManager.NotifyStruck(__instance, from, damage); }
+                    catch (System.Exception dsExS) { Code.Core.DSDebug.Verbose("[AbilitySystem] struck " + dsExS.Message); strkMul = 1f; }
+                    if (!float.IsNaN(strkMul) && !float.IsInfinity(strkMul))
+                    {
+                        strkMul = Mathf.Clamp(strkMul, 0f, 1f);
+                        damage *= strkMul;
+                    }
+                }
+
                 if (damage <= 0f) DiagGetHit(__instance, pAttacker, damage, "内部乘算后伤害<=0");
                 pDamage = damage;
             }

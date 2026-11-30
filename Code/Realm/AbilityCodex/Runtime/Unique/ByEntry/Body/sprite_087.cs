@@ -26,5 +26,10 @@ namespace Code.Realm.AbilityCodex
                 AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "burning", 1f);
             }
         }
+
+        internal override float OnStruck(AbilityCastContext pCtx, Actor pAttacker, float pIncomingDamage)
+        {
+            return AbilityStruckKit.Reflect(pCtx, pAttacker, pIncomingDamage, 0.80f, 0.25f);
+        }
     }
 }

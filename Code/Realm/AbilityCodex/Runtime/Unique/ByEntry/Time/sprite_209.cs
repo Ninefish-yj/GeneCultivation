@@ -17,5 +17,10 @@ namespace Code.Realm.AbilityCodex
             if (pCtx.Stage >= 3)
                 AbilityKit.SelfStatus(pCtx.Caster, "slowness", 3f);
         }
+
+        internal override float OnStruck(AbilityCastContext pCtx, Actor pAttacker, float pIncomingDamage)
+        {
+            return AbilityStruckKit.NegateLethal(pCtx, pIncomingDamage, 18f, 0.20f);
+        }
     }
 }

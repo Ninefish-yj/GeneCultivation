@@ -18,5 +18,10 @@ namespace Code.Realm.AbilityCodex
                 AbilityKit.SelfStatus(pCtx.Caster, "weakened", 9f);
             }
         }
+
+        internal override float OnStruck(AbilityCastContext pCtx, Actor pAttacker, float pIncomingDamage)
+        {
+            return AbilityStruckKit.Reflect(pCtx, pAttacker, pIncomingDamage, 0.65f, 0.05f);
+        }
     }
 }

@@ -15,5 +15,10 @@ namespace Code.Realm.AbilityCodex
             if (pCtx.Stage >= 3)
                 AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.5f);
         }
+
+        internal override float OnStruck(AbilityCastContext pCtx, Actor pAttacker, float pIncomingDamage)
+        {
+            return AbilityStruckKit.Reflect(pCtx, pAttacker, pIncomingDamage, 0.80f, 0.30f);
+        }
     }
 }

@@ -30,6 +30,22 @@
 > 只保留 v0.41.0 起的记录。更早的 **426 个版本（v0.11.x ~ v0.39.6）** 已归档到
 > [docs/CHANGELOG-archive.md](./docs/CHANGELOG-archive.md)（从 git 历史原样摘出，未改写措辞）。
 
+### v1.0.8（2026-11-30）— 超能受击反应 + 程序化特效分化
+
+**新增**
+- 超能「受击方反应」派发（`OnStruck`）：与既有 `OnHit`（我打中谁）正交，新增「谁打中我」钩子。`AbilityStatusPatch.GetHit_Prefix` 在最终伤害写回 `pDamage` 前调用 `AbilitySystemManager.NotifyStruck`，把返回倍率乘进最终伤害；含递归深度守卫 `_struckDepth`，防止反弹/反击乒乓死循环。**高速模拟下也生效**（只把 VFX 节流），不再仅限非高速表现帧
+- 15 条图鉴超能落地设定里描述、但此前无法触发的受击行为：
+  - 反弹/偏转（10）：冥镜(287)·镜面反射(347)·报应(310)·荆棘甲(249)·沸血护体(087)·骨刺(072)·障壁(170)·力场(353)·次元壁(182)·绝对防御(194)
+  - 致命豁免（5）：猫九命(052)·替死符(319)·天命护体(313)·回光(209)·换心(090)，致命伤触发、带冷却、回少量气血
+- 1188 个 stage 特效规格补全 14 个高级通道（亮度/脉冲/波幅/扭曲/弹道/混合模式/锚点等）。此前 91% 的规格这 14 项全是默认值，导致不同超能视觉雷同；现由 `AbilitySystemDesign/fx_enrich_extra.py` 按 pattern/effect/mgene/series/tier 确定性派生，幂等不覆盖已手填项，纯数据零逻辑、运行时全部 clamp
+
+**工程**
+- 新 `Code/Realm/AbilityCodex/Runtime/AbilityStruckKit.cs`：封装反弹/免死/受击特效，只依赖已编译验证的安全 API（`getHit`/`AbilityKit`/`FxInteractionHooks`/`CombatFxCore`）
+- `AbilityRuntimeState` 增加 `LastFxAt`（特效节流，每单位每能力独立）、`LastNegateAt`（免死冷却）两个字段
+- `AbilitySystem` 新增虚方法 `OnStruck`；`AbilitySystemManager` 新增 `NotifyStruck` + `_struckDepth` 守卫
+- 再生成全部 12 个 `Code/Combat/Fx/StageSpec/AbilityCodexFxSpecData.*.cs`（仅由 json 派生的 extra 通道数据变化）
+- 数值取保守区间（反弹 5%~45%、减伤 5%~35%、免死冷却 18~30s），实现「设定描述的行为」而非改平衡；不提交不推送，待本地实机验证
+
 ### v1.0.7（2026-11-30）— 超神·法相
 
 **新增**
