@@ -87,9 +87,6 @@ namespace Code.Combat.Fx
             }
             long tSched = Code.Core.PerfMeter.Begin();
             try { TickScheduled(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxScheduled, tSched); }
-            // v0.59.39：常驻帧书分帧预载（每帧最多 1 套），把开战第一发的读盘尖峰挪到进场
-            long tWarm = Code.Core.PerfMeter.Begin();
-            try { ExternalFxLibrary.TickWarmUp(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxWarmUp, tWarm); }
             long tDash = Code.Core.PerfMeter.Begin();
             try { TickDashes(Time.unscaledDeltaTime); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxDash, tDash); }
             long tSpot = Code.Core.PerfMeter.Begin();

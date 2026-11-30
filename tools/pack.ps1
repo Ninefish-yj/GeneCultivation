@@ -73,8 +73,7 @@ try {
     if ($csCount -le 0) { $problems += 'Code 下没有 .cs' }
     $locCount = @(Get-ChildItem -LiteralPath (Join-Path $pkgDir 'Locales') -File -Filter '*.json' -ErrorAction SilentlyContinue).Count
     if ($locCount -lt 9) { $problems += ('Locales 只有 ' + $locCount + ' 个 json（应为 9）') }
-    $sprites = @(Get-ChildItem -LiteralPath (Join-Path $pkgDir 'GameResources') -Recurse -File -Filter 'sprites.json' -ErrorAction SilentlyContinue).Count
-    if ($sprites -le 0) { $problems += '缺 GameResources 下的 sprites.json（帧书元数据）' }
+    # 手绘帧书已隔离到 HandDrawn/（不在 Code/Locales/GameResources 内），包里不再有 sprites.json 属正常
     if ($problems.Count -gt 0) {
         foreach ($p in $problems) { Write-Host ('[pack] FAIL: ' + $p) -ForegroundColor Red }
         Write-Host '[pack] 已中止，未生成 zip'

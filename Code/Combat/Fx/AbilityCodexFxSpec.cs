@@ -15,7 +15,10 @@ namespace Code.Combat.Fx
         internal readonly int Stage;
         internal readonly string Art;
         internal readonly string SubArt;
-        /// <summary>段级外部帧书 id（GameResources/effects/&lt;id&gt;）；空串表示无外部帧书，走程序化/静态图元。</summary>
+        /// <summary>
+        /// 段级外部帧书 id（历史字段）。手绘帧书已于 2026-11-29 隔离出模组，
+        /// 生成数据仍保留该列以兼容旧规格，运行时**不再消费**；演出统一走程序化图元。
+        /// </summary>
         internal readonly string FrameBook;
         internal readonly float Scale;
         internal readonly float TimeMult;

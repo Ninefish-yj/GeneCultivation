@@ -1,5 +1,5 @@
 {
-  "_comment": "段级外部手绘帧书指派。结构: { 编号: { 段号(1/2/3): 帧书id } }。仅高阶/终极三段挂手绘帧书；此表独立于 data txt，重跑 gen_fx.py 不会被清空。帧书目录 GameResources/effects/<id>/。",
+  "_comment": "段级外部手绘帧书指派。结构: { 编号: { 段号(1/2/3): 帧书id } }。仅高阶/终极三段挂手绘帧书；此表独立于 data txt，重跑 gen_fx.py 不会被清空。帧书目录 HandDrawn/effects/<id>/（已隔离出模组包）。",
   "030": {
     "3": "gc_inferno_sky"
   },

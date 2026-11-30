@@ -108,12 +108,7 @@ namespace Code.Combat.Fx
 
                 // v0.59.27：连续主刀光帧书——薄而锋利的弧刃，起笔生长→最亮带电光→散逸淡出，
                 // 叠在 WeaponArc 拖尾弧之上；帧间连续、末帧全透明，不做静态弧段错峰式的形状跳变。
-                // 外部手绘帧书优先：按主导原素选换色目录；素材未入库 Play 返回 null，回退程序化帧书。
-                string extFxId = SelectSlashArcFxId(attacker);
-                bool extBlade = extFxId != null
-                    && ExternalFxPlayer.Play(extFxId, mid, radius * 1.2f, order: 35) != null;
-
-                if (!extBlade)
+                // 外部手绘帧书已隔离出模组（2026-11-29）：直接走程序化刀光帧书。
                 {
                     var slash = CombatFxArt.Flipbook(FxFlipKind.SlashArc);
                     if (slash.Ready)
@@ -137,10 +132,8 @@ namespace Code.Combat.Fx
                     }
                 }
 
-                // 命中点：v0.59.33 外部帧书优先（gc_blast_burst，Additive 中性白底，
-                // 运行时按元素 tint 染色）；素材缺失回退程序化 BlastBurst 帧书，再回退静态 Burst。
+                // 命中点：手绘帧书已隔离，直接走程序化 BlastBurst 帧书，再回退静态 Burst。
                 Vector2 sparkPos = targetPos + new Vector2(0f, FxAnchors.BodyCenterOffset);
-                if (ExternalFxPlayer.Play("gc_blast_burst", sparkPos, 0.85f, FxLayer.Top, tint: tint, order: 72) == null)
                 {
                     var sparkBook = CombatFxArt.Flipbook(FxFlipKind.BlastBurst);
                     CombatFxParticle spark = sparkBook.Ready
@@ -166,29 +159,6 @@ namespace Code.Combat.Fx
                     Code.Combat.TerrainDestructionType.Generic, attacker, Code.Combat.DestructionShape.Arc, baseAng);
             }
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-        }
-
-        /// <summary>
-        /// 弧形斩外部手绘帧书选色：按主导原素映射换色目录。素材未入库时 Play 返回 null，自动回退程序化帧书。
-        /// 青系（风/冰/水）→ cyan；血 → red；魂/暗/雷 → purple；金 → gray；其余不挂外部帧书。
-        /// </summary>
-        private static string SelectSlashArcFxId(Actor attacker)
-        {
-            string el;
-            try { el = ElementTraceFx.ElementId(attacker); }
-            catch (System.Exception) { return null; }
-            switch (el)
-            {
-                case "wind":
-                case "ice":
-                case "water": return "gc_slash_arc_cyan";
-                case "blood": return "gc_slash_arc_red";
-                case "spirit":
-                case "dark":
-                case "thunder": return "gc_slash_arc_purple";
-                case "metal": return "gc_slash_arc_gray";
-                default: return null;
-            }
         }
     }
 }

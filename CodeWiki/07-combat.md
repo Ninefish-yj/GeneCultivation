@@ -307,9 +307,10 @@ flowchart TD
 - 帧书接线：`BlastBurst` → 剑击落点 / 重击核心（原静态 `Burst`）；`LightningStrike` → 雷系贯穿落雷；
 - 图库窗口（Shift+G）图元/超能演出页对帧书**实播翻页** + 胶片条逐帧预览，不再旋转静态帧假装动画。
 
-外部帧书入库（v0.59.33）：`gc_slash_arc_red/purple/gray`、`gc_blast_burst`、`gc_lightning_strike` 共 76 帧落盘
-（程序化烘焙导出，`GameResources/effects/<id>/`）；命中点爆裂与雷系贯穿改为**外部优先、程序化兜底**，
-素材可直接手绘覆盖同名 PNG。
+外部帧书已下线（2026-11-29）：`gc_slash_arc_*`、`gc_blast_burst`、`gc_lightning_strike`、`gc_space_tear`、
+`gc_domain_*` 等 66 套手绘素材整体迁至仓库 `HandDrawn/effects/`，**不进入模组包**；
+`AbilityCodexFx`、`VoidRiftFx`、`DomainFieldFx`、`SlashEffect` 与专用招式 Fx 全部改为程序化演出，
+段规格里的 `FrameBook` 列保留兼容但运行时不再消费。
 
 领域法阵（`DomainAuraFx`）**脱体**：法阵扎在展开位置，人走出 0.85 半径才重立，脉冲与上升光点都从锚点发，而不是从人物脚下发。
 

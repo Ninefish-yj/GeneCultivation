@@ -1,8 +1,7 @@
 // ============================================================
 // 虚空裂隙演出（v1.0.3 从 Code/Disaster/DisasterManager.cs 上移）
 //
-// 三段演出：破开动画 → 持续期定格最大张开帧 → 消散收拢动画；
-// 帧书缺失时回退到程序化旋涡（老存档不会突然变空白）。
+// 三段演出：破开 → 持续期定格 → 收拢；全部程序化旋涡（手绘帧书已于 2026-11-29 隔离出模组）。
 // 另有虚空能量爆发（贴地暗紫涟漪环 + 上升旋涡），全程序化，零原版 fx_* 素材。
 //
 // 内容层（Code/Disaster）只通过 Code.Core.FxBridge 描述意图，
@@ -16,13 +15,7 @@ namespace Code.Combat.Fx
     /// <summary>虚空裂隙的表现层实现：由 ModClass 启动时装配到 FxBridge。</summary>
     public static class VoidRiftFx
     {
-        // gc_space_tear 共 32 帧、24fps：0-9 裂纹破开成缝；15 为最大张开竖缝（定格帧）；24-31 雾化收拢消散。
-        private const string TearBookId = "gc_space_tear";
-        private const int TearOpenStart = 0;
-        private const int TearOpenEnd = 9;
-        private const int TearHoldFrame = 15;
-        private const int TearCloseStart = 24;
-        private const int TearCloseEnd = 31;
+        // 手绘帧书（gc_space_tear）已隔离出模组，破开/定格/收拢三段全部程序化重建。
 
         /// <summary>把三个演出入口挂到 Code.Core.FxBridge（幂等，重复调用无副作用）。</summary>
         public static void Register()
@@ -42,67 +35,31 @@ namespace Code.Combat.Fx
             Vector2 pos = new Vector2(look.X, look.Y);
             float scale = Mathf.Max(0.8f, look.Scale);
 
-            ExternalFxBook book;
-            if (ExternalFxLibrary.TryGet(TearBookId, out book) && book.Ready)
-            {
-                float fps = Mathf.Max(1f, book.Fps);
-
-                // 第一段：破开动画（裂纹展开成缝，单次播完即隐）
-                Sprite[] open = SliceTearFrames(book.Frames, TearOpenStart, TearOpenEnd);
-                if (open != null)
-                {
-                    float life = (TearOpenEnd - TearOpenStart + 1) / fps;
-                    SpawnTearFrames(open, pos, scale * 4.6f, life, fps);
-                }
-
-                // 第二段：持续期定格在最大张开帧（单帧常驻，直到裂隙消散）
-                Sprite hold = book.Frames[Mathf.Clamp(TearHoldFrame, 0, book.FrameCount - 1)];
-                if (hold != null) return SpawnTearFrames(new Sprite[] { hold }, pos, scale * 4.6f, 9999f, fps);
-                return null;
-            }
-
-            // 帧书缺失回退：程序化旋涡常驻定格（老版本存档不突然变空白）
+            // 手绘帧书已隔离出模组（2026-11-29）：裂隙一律走程序化旋涡常驻定格。
             return SpawnFallbackVortex(look, pos, scale);
         }
 
-        /// <summary>消散：播收拢段淡出（裂隙闭合、雾化消散）。定格帧由内容层先行 Kill。</summary>
+        /// <summary>消散：程序化旋涡收拢淡出（替代原帧书的雾化收拢段）。定格由内容层先行 Kill。</summary>
         public static void PlayClosing(RiftLook look)
         {
-            ExternalFxBook book;
-            if (!ExternalFxLibrary.TryGet(TearBookId, out book) || !book.Ready) return;
+            Vector2 pos = new Vector2(look.X, look.Y);
+            float scale = Mathf.Max(0.8f, look.Scale);
+            Sprite[] frames = CombatFxArt.MakePrototypeFrames(
+                (int)(look.X * 17 + look.Y * 31) + 7, GlyphShape.Moon, GlyphShape.ShadowArc, 5);
+            if (frames == null || frames.Length == 0) return;
+            float fw = frames[0].rect.width; if (fw <= 0f) fw = 64f;
 
-            float fps = Mathf.Max(1f, book.Fps);
-            Sprite[] close = SliceTearFrames(book.Frames, TearCloseStart, TearCloseEnd);
+            CombatFxParticle close = CombatFxCore.Spawn(
+                frames, pos + new Vector2(0f, 0.15f), 1f / fw, 0.55f, FxLayer.Over, 8);
             if (close == null) return;
-            float life = (TearCloseEnd - TearCloseStart + 1) / fps;
-            SpawnTearFrames(close, new Vector2(look.X, look.Y), Mathf.Max(0.8f, look.Scale) * 4.6f, life, fps);
+            close.Loop = true;
+            close.Sized(scale * 4.6f, scale * 0.9f);   // 由张开缩到近乎闭合
+            close.Spin = 320f;
+            close.Color(new Color(0.05f, 0f, 0.1f, 0.95f), new Color(0.35f, 0.1f, 0.55f, 0f));
+            close.Fps = 12f;
         }
 
-        private static Sprite[] SliceTearFrames(Sprite[] all, int start, int end)
-        {
-            if (all == null) return null;
-            start = Mathf.Clamp(start, 0, all.Length - 1);
-            end = Mathf.Clamp(end, 0, all.Length - 1);
-            if (end < start) return null;
-            var arr = new Sprite[end - start + 1];
-            System.Array.Copy(all, start, arr, 0, arr.Length);
-            return arr;
-        }
-
-        private static CombatFxParticle SpawnTearFrames(Sprite[] frames, Vector2 pos, float worldTiles, float life, float fps)
-        {
-            if (frames == null || frames.Length == 0) return null;
-            Sprite first = frames[0];
-            float texW = Mathf.Max(1f, first.rect.width);
-            float ppu = Mathf.Max(1f, first.pixelsPerUnit);
-            float px = worldTiles * ppu / (texW * 100f);
-            CombatFxParticle p = CombatFxCore.Spawn(frames, pos, px, life, FxLayer.Ground, 8);
-            if (p == null) return null;
-            p.Fps = fps;
-            return p;
-        }
-
-        /// <summary>帧书缺失时的程序化回退：紫黑旋涡常驻定格。</summary>
+        /// <summary>程序化旋涡：紫黑常驻定格（原帧书回退路径，现为唯一实现）。</summary>
         private static CombatFxParticle SpawnFallbackVortex(RiftLook look, Vector2 pos, float scale)
         {
             Sprite[] vortexFrames = CombatFxArt.MakePrototypeFrames((int)(look.X * 17 + look.Y * 31) + 7, GlyphShape.Moon, GlyphShape.ShadowArc, 5);

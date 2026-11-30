@@ -16,7 +16,8 @@ namespace Code.Combat.Fx
         {
             try
             {
-                if (ExternalFxPlayer.Play("gc_blood_ocean", pPos, 3.5f) != null) return;
+                // 手绘帧书已隔离出模组：暂用程序化冲击波兜底，避免该招式完全无演出。
+                Shockwave(pPos, pColor, pTier, 1.8f);
             }
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }

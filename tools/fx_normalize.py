@@ -102,7 +102,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", required=True, help="原始帧目录（PNG）")
     ap.add_argument("--id", required=True, help="特效 id（目录名与帧名前缀）")
-    ap.add_argument("--dst-root", default=None, help="输出根目录（默认 仓库 GameResources/effects）")
+    ap.add_argument("--dst-root", default=None, help="输出根目录（默认 仓库 HandDrawn/effects）")
     ap.add_argument("--pivot-y", type=float, default=0.5, help="轴心 Y：中心 0.5，地面 0.15")
     ap.add_argument("--loop", action="store_true", help="循环特效：额外报告首末帧闭合差异")
     ap.add_argument("--ppu", type=float, default=DEFAULT_PPU)
@@ -121,7 +121,7 @@ def main():
         dst_root = args.dst_root
     else:
         repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        dst_root = os.path.join(repo, "GameResources", "effects")
+        dst_root = os.path.join(repo, "HandDrawn", "effects")
     out_dir = os.path.join(dst_root, args.id)
     os.makedirs(out_dir, exist_ok=True)
 

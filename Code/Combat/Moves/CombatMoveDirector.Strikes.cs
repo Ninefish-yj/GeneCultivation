@@ -499,11 +499,7 @@ namespace Code.Combat.Moves
                     .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.3f, 0.12f)
                     .Moving(new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 7f, 0f, 2f, 0f);
             }
-            // v0.59.33：雷系贯穿落雷——外部帧书优先（gc_lightning_strike，中性白底运行时按
-            // 招式主色染色，锚点 PivotY=0.15 让雷体从落点向上展开）；
-            // 素材缺失回退程序化 LightningStrike 帧书（Fps=0 全长贴合 0.38s）。
-            if (ExternalFxPlayer.Play("gc_lightning_strike", targetPos + new Vector2(0f, 0.10f), 1.5f,
-                FxLayer.Top, tint: c) == null)
+            // 雷系贯穿落雷：手绘帧书已隔离，直接走程序化 LightningStrike 帧书（Fps=0 全长贴合 0.38s）。
             {
                 var bolt = CombatFxArt.Flipbook(FxFlipKind.LightningStrike);
                 if (bolt.Ready)

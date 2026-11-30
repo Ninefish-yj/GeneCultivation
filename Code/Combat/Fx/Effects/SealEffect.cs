@@ -13,9 +13,7 @@ namespace Code.Combat.Fx
         {
             try
             {
-                // 外部手绘序列帧优先：帧书承担主体裂缝与碎片（素材自带紫黑调色，不再染色）；
-                // 素材未入库/帧不足时门面返回 null，回退下方程序化碎屑。
-                if (ExternalFxPlayer.Play("gc_space_tear", pPos, 3f) != null) return;
+                // 手绘帧书已隔离出模组（2026-11-29）：直接走程序化碎屑。
 
                 // 回退：碎屑向缝里吸（不是向外炸）
                 for (int i = 0; i < 10; i++)

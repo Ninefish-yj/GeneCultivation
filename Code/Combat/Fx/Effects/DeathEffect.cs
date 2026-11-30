@@ -51,7 +51,6 @@ namespace Code.Combat.Fx
             try { CombatAuraFx.ClearForActor(victim); } catch (Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] ReleaseActorFx aura: " + e.Message); }
             try { CombatStatusFx.ClearForActor(victim); } catch (Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] ReleaseActorFx status: " + e.Message); }
             try { DomainAuraFx.ClearForActor(victim); } catch (Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] ReleaseActorFx domain: " + e.Message); }
-            try { ExternalFxPlayer.ClearForActor(victim); } catch (Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] ReleaseActorFx looped: " + e.Message); }
         }
     }
 }

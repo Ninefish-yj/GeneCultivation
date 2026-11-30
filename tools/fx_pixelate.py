@@ -60,7 +60,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ids", required=True, help="帧书 id 列表，逗号分隔（对应 effects 下目录名）")
     ap.add_argument("--size", type=int, default=DEFAULT_SIZE, help="像素化粒度（边长 px，默认 80）")
-    ap.add_argument("--dst-root", default=None, help="effects 根目录（默认仓库 GameResources/effects）")
+    ap.add_argument("--dst-root", default=None, help="effects 根目录（默认仓库 HandDrawn/effects）")
     ap.add_argument("--dry-run", action="store_true", help="只报告将处理的帧，不写盘")
     args = ap.parse_args()
 
@@ -68,7 +68,7 @@ def main():
         dst_root = args.dst_root
     else:
         repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        dst_root = os.path.join(repo, "GameResources", "effects")
+        dst_root = os.path.join(repo, "HandDrawn", "effects")
 
     ids = [x.strip() for x in args.ids.split(",") if x.strip()]
     total = 0

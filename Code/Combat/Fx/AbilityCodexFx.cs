@@ -63,22 +63,16 @@ namespace Code.Combat.Fx
                 float spin = fx.Spin;
                 int count = Mathf.Clamp(fx.Count, 1, 6);
 
-                // 段级外部手绘帧书：命中则以帧书为主演出，跳过程序化主图元层；
-                // 素材缺失/帧不足时 Play 返回 null，回退下方程序化图元流程。
-                // v0.59.40：规格表没写 FrameBook 时按图元名自动匹配"最像的一本"，
-                // 否则 1188 条规格全部落在程序化分支上（帧书等于没接入）。
-                string bookId;
-                bool bookPlayed = TryPlayStageBook(fx, pEntry, pCaster, pTarget, pPos,
-                    tint, s1, scale, time, out bookId);
+                // 手绘帧书链路已隔离出模组（2026-11-29）：主演出一律走程序化图元，
+                // 规格里的 FrameBook 字段保留兼容但不再消费，素材已迁至 HandDrawn/ 不入包。
 
-                // 诊断：一条超能"有没有演出、用的是哪个图元/帧书"一目了然，
-                // 排查"技能打出去没特效"时不必猜是 spec 缺、图元缺还是帧书缺。
+                // 诊断：一条超能"有没有演出、用的是哪个图元"一目了然，
+                // 排查"技能打出去没特效"时不必猜是 spec 缺还是图元缺。
                 if (Code.Core.GeneCultivationConfig.EnableVerboseLog)
                     Code.Core.DSDebug.Verbose("[CodexFx] " + pEntry.Id + " s" + pStage
-                        + " art=" + fx.Art + " frames=" + (frames != null ? frames.Length : 0)
-                        + " book=" + (bookPlayed ? bookId : "-"));
+                        + " art=" + fx.Art + " frames=" + (frames != null ? frames.Length : 0));
 
-                if (!bookPlayed) switch (pEntry.Pattern)
+                switch (pEntry.Pattern)
                 {
                     case AbilityFxPattern.Projectile:
                         SpawnProjectile(pCaster, pPos, art, frames, flipFps, flipLoop, tint, s0, s1, life, lead, alpha0, alpha1, spin, fx, time, pTarget);
@@ -131,66 +125,6 @@ namespace Code.Combat.Fx
             {
                 Code.Core.DSDebug.Verbose("[AbilityCodexFx] " + e.Message);
             }
-        }
-
-        /// <summary>
-        /// 段级外部手绘帧书派发。命中素材返回 true（主演出由帧书承担）；
-        /// 帧书缺失/帧不足返回 false，调用方回退程序化图元。跟随型（Attach/Buff）走常驻循环，
-        /// 其余单次爆发/场域走单次帧书。
-        /// </summary>
-        private static bool TryPlayStageBook(CodexStageFx pFx, AbilityCodexEntry pEntry, Actor pCaster, Actor pTarget,
-            Vector2 pPos, Color pTint, float pS1, float pScale, float pTime, out string pBookId)
-        {
-            pBookId = null;
-            Actor pFollow = null;
-
-            // 规格显式指定优先；没写则按图元名/系列自动匹配现有 40 套里最像的一本。
-            string id = pFx.FrameBook;
-            if (string.IsNullOrEmpty(id)) id = ExternalFxMatcher.Resolve(pFx, pEntry);
-            if (string.IsNullOrEmpty(id)) return false;
-            pBookId = id;
-
-            FxLayer layer = FxLayer.Top;
-            switch (pEntry.Pattern)
-            {
-                case AbilityFxPattern.Field:
-                case AbilityFxPattern.Summon:
-                case AbilityFxPattern.Wave:
-                    layer = FxLayer.Ground;
-                    break;
-                case AbilityFxPattern.Attach:
-                    pFollow = pTarget != null ? pTarget : pCaster;
-                    layer = FxLayer.Over;
-                    break;
-                case AbilityFxPattern.Buff:
-                    pFollow = pCaster;
-                    layer = FxLayer.Over;
-                    break;
-                default:
-                    layer = FxLayer.Top;
-                    break;
-            }
-
-            // 弹道帧书：Projectile 且施法者在场时，帧书从施法者锚点起飞飞向目标点；
-            // 其余形态仍在目标点原地单次播放。
-            Vector2? from = null;
-            float flightTime = 0f;
-            if (pEntry.Pattern == AbilityFxPattern.Projectile && pCaster != null && pFollow == null)
-            {
-                from = FxAnchors.Of(pCaster, pPos) + new Vector2(0f, 0.25f);
-                flightTime = pFx.Release * pTime;
-            }
-
-            float tiles = Mathf.Max(0.8f, pS1 * pScale * 1.6f);
-            CombatFxParticle book = pFollow != null
-                ? ExternalFxPlayer.PlayLooped(id, pPos, tiles, pFollow, layer, 30)
-                : ExternalFxPlayer.Play(id, pPos, tiles, layer, null, pTint, 30, from, flightTime);
-            if (book == null)
-            {
-                pBookId = null;   // 素材存在但播放失败（池满/超预算）：诊断串如实显示回退
-                return false;
-            }
-            return true;
         }
 
         /// <summary>

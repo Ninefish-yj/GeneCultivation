@@ -224,7 +224,6 @@ namespace Code.UI
             DrawStatusRow("性能档位", $"{PerfGovernor.Current}（预算 {PerfGovernor.ProcessBudget} 单位/帧）"
                 + (PerfGovernor.IsInFreezeHold ? " · 冻结保持中" : ""),
                 PerfGovernor.Current == PerfGovernor.Tier.Full ? Color.green : (PerfGovernor.Current == PerfGovernor.Tier.UltraLow ? Color.red : Color.yellow));
-            DrawStatusRow("特效帧书", SafeBookStats(), Color.white);
             DrawStatusRow("结算队列", $"待办={PerfMeterSafe(() => AnnualTickManager.PendingUnitCount)} 丢弃累计={PerfMeterSafe(() => AnnualTickManager.DroppedUnitSettleCount)}",
                 AnnualTickManager.PendingUnitCount > 600 ? Color.yellow : Color.white);
             DrawStatusRow("年度管线", AnnualTickManager.HasPendingAnnualSteps ? $"进行中 step={AnnualTickManager.AnnualStepIndex}/8" : "空闲",
@@ -271,10 +270,7 @@ namespace Code.UI
         }
 
         /// <summary>v0.59.39：帧书占用诊断（真机排查闪退/卡顿时看"在播"是否顶满）。</summary>
-        private static string SafeBookStats()
-        {
-            try { return Code.Combat.Fx.ExternalFxLibrary.Stats(); } catch { return "-"; }
-        }
+        // 外部帧书链路已隔离出模组（2026-11-29），诊断行一并移除。
 
         // ============================================================
         //  Tab2: 调试工具
