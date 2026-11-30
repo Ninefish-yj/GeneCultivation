@@ -3023,6 +3023,8 @@
   "EnableRichFx Description": "オン：多層の図元を重ねる（命中星/閃光点/より大きいサイズ上限）；オフ：省性能",
   "EnableScreenShake": "画面シェイク",
   "EnableScreenShake Description": "画面振動の総スイッチ：命中・地形開裂・突破儀式・障壁崩壊・領域高潮で発動；ユニットと建物自体のノックバック演出には影響しない。",
+  "EnableCelestialAura": "星の周回",
+  "EnableCelestialAura Description": "12階は星軌2本、13階は星軌3本と環を持つ惑星。オフにすると13階は三重法陣環に戻ります。",
   "EnableBreakthroughCamera": "突破時のカメラ寄り",
   "EnableBreakthroughCamera Description": "10階以上の突破時、カメラは突破者へ一度だけ寄ってそのまま止まり、戻りません。オフにするとカメラは一切動きません。",
   "DifficultyScale": "難易度スケール",

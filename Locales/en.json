@@ -3013,6 +3013,8 @@
   "EnableRichFx Description": "On: layered extra sprites (hit star, sparkles, larger size cap). Off: better performance.",
   "EnableScreenShake": "Screen shake",
   "EnableScreenShake Description": "Master camera-shake toggle: hits, terrain cracks, breakthrough rites, barrier collapse, domain crescendo. Does not affect unit/building self-knockback.",
+  "EnableCelestialAura": "Star orbits",
+  "EnableCelestialAura Description": "Tier 12 true gods carry two star orbits; tier 13 overlords carry three plus a ringed planet. Off: tier 13 falls back to the three-ring sigil.",
   "EnableBreakthroughCamera": "Breakthrough camera push",
   "EnableBreakthroughCamera Description": "For tiers 10+, the camera pushes in on the ascender once and stays there - it never pulls back. Turn off to leave the camera untouched.",
   "DifficultyScale": "Difficulty scale",

@@ -3023,6 +3023,8 @@
   "EnableRichFx Description": "On: layered extra sprites (hit star, sparkles, larger size cap). Off: better performance.",
   "EnableScreenShake": "Bildschirmwackeln",
   "EnableScreenShake Description": "Master camera-shake toggle: hits, terrain cracks, breakthrough rites, barrier collapse, domain crescendo. Does not affect unit/building self-knockback.",
+  "EnableCelestialAura": "Sternenbahnen",
+  "EnableCelestialAura Description": "Stufe 12: zwei Sternbahnen, Stufe 13: drei Bahnen plus Ringplanet. Aus: Stufe 13 nutzt wieder die drei Sigill-Ringe.",
   "EnableBreakthroughCamera": "Kamera-Zoom bei Durchbruch",
   "EnableBreakthroughCamera Description": "Ab Stufe 10 faehrt die Kamera einmalig auf den Aufsteiger zu und bleibt dort - kein Zurueckziehen. Aus: Kamera bleibt unveraendert.",
   "DifficultyScale": "Schwierigkeitsskala",

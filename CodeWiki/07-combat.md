@@ -316,19 +316,41 @@ flowchart TD
 
 ### 5.6.1 领域帧书与三层分工（v0.59.36）
 
-三套常驻视觉按境界分工，**同一位置只允许一套负责"环/脉冲"**：
+高阶单位脚下的常驻视觉按境界分工，**同一位置只允许一套负责"环/脉冲"**：
 
 | 境界 | 承担者 | 图层/order | 内容 |
 | --- | --- | --- | --- |
-| 6~10 阶 | `DomainFieldFx` | Ground / 2~4 | `gc_domain_<element>` 24 帧循环帧书（缺素材回退 Veil+Ring+Core）+ 环/核/脉冲 |
-| 11 阶+ | `DomainFieldFx`（仅底纹） | Ground / 2 | 同一套帧书压到 0.85 亮度当元素底纹，**不画环/核/脉冲** |
-| 11 阶+ | `DomainAuraFx` | Ground / 5~8 | 登神法阵：脱体盘 + 外环 + 脉冲 + 上升光点 |
-| 11 阶+ | `CombatAuraFx` | Ground / 12、Behind / -12 | 超能身份光环：脚下环 + 浮光膜 + 环绕光点 |
+| 1~9 阶 | `RealmAuraFx` | Objects / 880~890 | 修炼纹覆盖层（不替换本体） |
+| 6~10 阶 | `DomainFieldFx` | Ground / 2~4 | 程序化三层：罩内染色盘 + 边界环 + 核心呼吸 |
+| 11 阶 | `DomainAuraFx` + `CombatAuraFx` | Ground / 5~12 | 登神法阵（脱体盘 + 外环 + 脉冲）+ 超能身份光环（脚下环 + 浮光膜 + 环绕光点） |
+| 12 阶 | 以上 + `CelestialAuraFx`（2 条星轨） | Objects / 856~874 | 真神：两圈倾斜星轨随身 |
+| 13 阶 | 以上 + `CelestialAuraFx`（3 条星轨 + 行星） | Objects / 856~874 | 执道境：诸星绕身，脚下三层法阵环交棒，只保留描边 |
 
-- 11 阶+ 是**分层共处**而非让位：帧书留作地面元素底纹，环/脉冲交给 `DomainAuraFx`。材质强制 `Particles/Additive`（黑底素材用 alpha 混合会变成黑方块），图层强制 Ground（清单 meta 的 Over 是单次演出建议层，会挡住立绘）；
-- 11 阶+ 素材缺失时**什么都不画**（不回落程序化盘），避免和登神光盘叠成两层盘；
-- 同屏最多 `MAX_BOOK_ELEMENTS = 4` 种元素常驻帧书（约 22 MB），超出回退程序化；`ExternalFxLibrary.MaxBooks = 6` 只管一次性演出轮转；
-- 常驻粒子 `Life = ∞` 不会自然到期，`StaticDictionaryCleaner` 必须走 `DomainFieldFx.PruneDead` / `DomainAuraFx.PruneDead`，直接删字典会泄漏粒子与帧书配额。
+- 11 阶+ 是**分层共处**而非让位：脚下元素底纹、登神法阵、身份光环各管一层，互不重复画环；
+- 手绘序列帧书已于 v1.0.4 整体隔离出模组包（`HandDrawn/effects/`，源码不再引用），
+  领域底纹全部走 `CombatFxArt` 的程序化图元；
+- 常驻粒子 `Life = ∞` 不会自然到期，`StaticDictionaryCleaner` 必须走
+  `DomainAuraFx.PruneDead` 等清理入口，直接删字典会泄漏粒子。
+
+### 5.6.2 星辰绕身（v1.0.5，参考《执道境·诸星绕身》）
+
+**观感**：不是一圈线框光环，而是三圈**像素虚线椭圆**——每块虚线都带三阶明暗（上亮/体/下暗），
+块长与亮度沿轨道起伏；亮头是一枚四芒星，沿轨道掠过并按远近侧改变明暗；13 阶另带一颗带环行星。
+
+**分层**：每圈轨道烘焙成两张贴图（`front` / `back`），按椭圆在屏幕上的上下半环分流，
+前半 order 866、后半 order 860——星轨因此真的从角色身后穿过，而不是整圈浮在身前。
+
+**实现**：
+
+| 文件 | 职责 |
+| --- | --- |
+| `Celestial/CelestialOrbits.cs` | 纯数学：阶位→轨道数、`Evaluate` 椭圆求值、`TangentDegrees` 切线角、`IsNearSide` |
+| `Celestial/CelestialArt.cs` | 烘焙：虚线环（320px）、四芒星、带环行星、星尘雾、星爆扇面；同种子虚线恒定 |
+| `Celestial/CelestialAuraFx.cs` | 常驻渲染：每单位一份 Body（3 环 × 前后 + 亮头 + 行星 + 8 星尘），对象池复用 |
+
+- 驱动点在 `CombatFxFramePatch` 的**逐帧**段（不能塞进 20Hz 的光环块，否则公转一顿一顿）；
+- 同屏上限 6 个单位（12 阶起本就稀缺），相机 `orthographicSize > 34` 或换世界整层回收；
+- 开关 `EnableCelestialAura` 关闭时 `RealmAuraFx` 恢复 13 阶三层法阵环，不会变成"什么都没有"。
 
 ### 5.7 领域视觉方向（参考《吞噬星空》动漫表现）
 

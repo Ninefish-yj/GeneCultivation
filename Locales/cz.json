@@ -3024,6 +3024,8 @@
   "EnableRichFx Description": "开：多层图元叠加（命中星/闪光点/更大尺寸上限）；关：更省性能",
   "EnableScreenShake": "屏幕震动",
   "EnableScreenShake Description": "屏幕震动总开关：命中、地形开裂、突破仪式、壁障崩塌、领域高潮都会触发；不影响单位与建筑自身的击退动画。",
+  "EnableCelestialAura": "星辰绕身",
+  "EnableCelestialAura Description": "12 阶真神两圈星轨、13 阶超神三圈星轨并附行星；关闭后 13 阶回到三层法阵环。",
   "EnableBreakthroughCamera": "突破镜头推近",
   "EnableBreakthroughCamera Description": "10 阶以上突破时镜头单程推向突破者并停住，不回拉；关闭后机位完全不动。",
   "DifficultyScale": "难度倍率",

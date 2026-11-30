@@ -174,6 +174,7 @@ namespace Code.Combat.Fx
             ForceFieldDirector.Clear();      // Fx 物理场注册表
             TrailSystem.Clear();             // 刀光拖尾注册表
             DragonSerpentFx.Clear();          // 程序化样条光龙注册表
+            CelestialAuraFx.Clear();          // v1.0.5 星辰绕身（环/亮头/行星/星尘）
             UltimateDirector.Clear();         // 大招时间轴注册表
             AmbientDirector.Clear();          // 环境氛围状态
             Code.Realm.DSDomainSystem.ClearActive();   // v0.39.42：清空领域活跃名单

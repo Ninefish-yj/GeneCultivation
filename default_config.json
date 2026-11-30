@@ -333,6 +333,12 @@
       "Callback": "GeneCultivationConfig:EnableBreakthroughCameraCallBack"
     },
     {
+      "Id": "EnableCelestialAura",
+      "Type": "SWITCH",
+      "BoolVal": true,
+      "Callback": "GeneCultivationConfig:EnableCelestialAuraCallBack"
+    },
+    {
       "Id": "DifficultyScale",
       "Type": "SLIDER",
       "FloatVal": 1.0,

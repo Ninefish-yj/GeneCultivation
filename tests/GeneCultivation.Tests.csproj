@@ -34,6 +34,7 @@
     <Compile Include="../Code/Combat/Fx/Ambience/ResidueKind.cs" Link="Source/ResidueKind.cs" />
     <Compile Include="../Code/Combat/Fx/Style/SeriesStyle.cs" Link="Source/SeriesStyle.cs" />
     <Compile Include="../Code/Combat/Fx/Style/SeriesStyleResolver.cs" Link="Source/SeriesStyleResolver.cs" />
+    <Compile Include="../Code/Combat/Fx/Celestial/CelestialOrbits.cs" Link="Source/CelestialOrbits.cs" />
   </ItemGroup>
 
 </Project>

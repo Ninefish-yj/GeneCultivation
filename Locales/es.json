@@ -3023,6 +3023,8 @@
   "EnableRichFx Description": "On: layered extra sprites (hit star, sparkles, larger size cap). Off: better performance.",
   "EnableScreenShake": "Sacudida de pantalla",
   "EnableScreenShake Description": "Master camera-shake toggle: hits, terrain cracks, breakthrough rites, barrier collapse, domain crescendo. Does not affect unit/building self-knockback.",
+  "EnableCelestialAura": "Orbitas estelares",
+  "EnableCelestialAura Description": "Nivel 12: dos orbitas; nivel 13: tres orbitas y un planeta con anillo. Desactivado: el nivel 13 vuelve a los tres anillos.",
   "EnableBreakthroughCamera": "Zoom de camara en avance",
   "EnableBreakthroughCamera Description": "Desde el nivel 10, la camara se acerca una vez al ascendido y se queda ahi; nunca retrocede. Desactivado: la camara no se mueve.",
   "DifficultyScale": "Escala de dificultad",

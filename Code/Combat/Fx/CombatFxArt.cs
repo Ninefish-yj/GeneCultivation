@@ -81,23 +81,6 @@ namespace Code.Combat.Fx
         internal static Sprite DetailedVoidDistortion { get { EnsureInit(); return _detailedVoidDistortion; } }  // 空间扭曲
         private static Sprite _detailedSoulLantern;
         internal static Sprite DetailedSoulLantern { get { EnsureInit(); return _detailedSoulLantern; } }     // 魂灯
-        // 兵器/动作（8）
-        private static Sprite _detailedSpearThrust;
-        internal static Sprite DetailedSpearThrust { get { EnsureInit(); return _detailedSpearThrust; } }     // 枪刺
-        private static Sprite _detailedBowDraw;
-        internal static Sprite DetailedBowDraw { get { EnsureInit(); return _detailedBowDraw; } }         // 弓张
-        private static Sprite _detailedHammerSmash;
-        internal static Sprite DetailedHammerSmash { get { EnsureInit(); return _detailedHammerSmash; } }     // 锤击
-        private static Sprite _detailedDaggerCombo;
-        internal static Sprite DetailedDaggerCombo { get { EnsureInit(); return _detailedDaggerCombo; } }     // 匕首连击
-        private static Sprite _detailedWhipLash;
-        internal static Sprite DetailedWhipLash { get { EnsureInit(); return _detailedWhipLash; } }        // 鞭击
-        private static Sprite _detailedChainHook;
-        internal static Sprite DetailedChainHook { get { EnsureInit(); return _detailedChainHook; } }       // 锁链钩
-        private static Sprite _detailedShieldBash;
-        internal static Sprite DetailedShieldBash { get { EnsureInit(); return _detailedShieldBash; } }      // 盾击
-        private static Sprite _detailedSwordRain;
-        internal static Sprite DetailedSwordRain { get { EnsureInit(); return _detailedSwordRain; } }       // 剑雨
         // 领域/状态/冲击（11）
         private static Sprite _detailedRuneMandal;
         internal static Sprite DetailedRuneMandal { get { EnsureInit(); return _detailedRuneMandal; } }      // 符文曼陀罗
@@ -274,14 +257,6 @@ namespace Code.Combat.Fx
                 _detailedAbyssRift = MakeDetailedAbyssRift(160, 160);
                 _detailedVoidDistortion = MakeDetailedVoidDistortion(160, 160);
                 _detailedSoulLantern = MakeDetailedSoulLantern(160, 160);
-                _detailedSpearThrust = MakeDetailedSpearThrust(160, 160);
-                _detailedBowDraw = MakeDetailedBowDraw(160, 160);
-                _detailedHammerSmash = MakeDetailedHammerSmash(160, 160);
-                _detailedDaggerCombo = MakeDetailedDaggerCombo(160, 160);
-                _detailedWhipLash = MakeDetailedWhipLash(160, 160);
-                _detailedChainHook = MakeDetailedChainHook(160, 160);
-                _detailedShieldBash = MakeDetailedShieldBash(160, 160);
-                _detailedSwordRain = MakeDetailedSwordRain(160, 160);
                 _detailedRuneMandal = MakeDetailedRuneMandal(160, 160);
                 _detailedSealArray = MakeDetailedSealArray(160, 160);
                 _detailedHealingBloom = MakeDetailedHealingBloom(160, 160);

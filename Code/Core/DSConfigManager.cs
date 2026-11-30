@@ -141,6 +141,9 @@ namespace Code.Core
         /// <summary>v0.59.40：全屏闪烁总闸（白闪 + 集中线冲击帧）。默认关：命中/大招不再整屏闪白或出漫画速度线；其余粒子/光柱特效不受影响。</summary>
         public static bool EnableScreenFlash = false;
 
+        /// <summary>v1.0.5：高阶星辰绕身（12 阶真神两条轨道 / 13 阶超神三条轨道 + 带环行星）。关闭后 13 阶回到三层法阵环。</summary>
+        public static bool EnableCelestialAura = true;
+
         /// <summary>v1.0.4：高境界突破镜头推近（10 阶+）。开启后突破瞬间镜头单程推向突破者并停住，不回拉；关闭后机位完全不动。</summary>
         public static bool EnableBreakthroughCamera = true;
 
@@ -177,6 +180,13 @@ namespace Code.Core
         {
             EnableScreenFlash = newValue;
             try { DSDebug.Verbose("[GeneCultivation] 全屏闪烁: " + (newValue ? "开" : "关")); } catch { }
+        }
+
+        /// <summary>v1.0.5：星辰绕身回调。关闭后表现层下一帧自行回收，不保留半截轨道。</summary>
+        public static void EnableCelestialAuraCallBack(bool newValue)
+        {
+            EnableCelestialAura = newValue;
+            try { DSDebug.Verbose("[GeneCultivation] 星辰绕身: " + (newValue ? "开" : "关")); } catch { }
         }
 
         /// <summary>v1.0.4：突破镜头推近回调。关闭后由表现层自己在下一帧发现并交还机位（Core 不反向引用表现层）。</summary>

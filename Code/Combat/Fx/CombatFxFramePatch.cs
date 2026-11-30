@@ -92,6 +92,13 @@ namespace Code.Combat.Fx
                     finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxCore, fxT0); }
                 }
 
+                // v1.0.5：星辰绕身必须逐帧驱动——放进下面"每 3 帧一次"的光环块会让公转一顿一顿
+                if (!highSpeed)
+                {
+                    try { CelestialAuraFx.Tick(dt); }
+                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                }
+
                 // v0.46.0：特效分级降级计时器
                 try { FxGovernor.Tick(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 

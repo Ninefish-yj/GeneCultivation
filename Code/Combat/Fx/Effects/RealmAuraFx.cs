@@ -235,7 +235,10 @@ namespace Code.Combat.Fx
             }
 
             // 脚下法阵环：登神1层/真神2层/超神3层（每层一张不同的镂空法阵，见 RealmHaloArt）
+            // v1.0.5：13 阶改由 CelestialAuraFx 接管（星辰绕身），不再叠三层法阵环；
+            // 开关关闭时仍回落到原来的三层环，保证关掉新特效不会变成"什么都没有"。
             int wantHalo = !high ? 0 : (r.Tier >= 13 ? 3 : (r.Tier >= 12 ? 2 : (r.Tier >= 11 ? 1 : 0)));
+            if (r.Tier >= 13 && CelestialAuraFx.Enabled) wantHalo = 0;
             while (r.HaloN < wantHalo)
             {
                 SpriteRenderer sr = TakeHalo();
@@ -243,6 +246,17 @@ namespace Code.Combat.Fx
                 sr.sortingOrder = 870;
                 sr.sprite = RealmHaloArt.Get(r.Tier, r.HaloN);
                 r.Halo[r.HaloN++] = sr;
+            }
+            // 目标层数变少（13 阶交给星辰 / 开关切换）：多出来的环必须收回，
+            // 否则最后一次 enabled=true 会永远留在场上。
+            while (r.HaloN > wantHalo)
+            {
+                r.HaloN--;
+                SpriteRenderer sr = r.Halo[r.HaloN];
+                r.Halo[r.HaloN] = null;
+                if (sr == null) continue;
+                sr.enabled = false;
+                _freeHalo.Push(sr);
             }
 
             float texel = Mathf.Abs(sc.y) / Mathf.Max(1f, s.pixelsPerUnit);

@@ -3023,6 +3023,8 @@
   "EnableRichFx Description": "켜기: 다층 도형 겹침(명중별/반짝임/더 큰 크기 상한); 끄기: 성능 절약",
   "EnableScreenShake": "화면 흔들림",
   "EnableScreenShake Description": "화면 흔들림 총 스위치: 명중, 지형 갈라짐, 돌파 의식, 장벽 붕괴, 영역 절정에서 발동; 유닛과 건물 자체의 넉백 연출에는 영향 없음.",
+  "EnableCelestialAura": "별 궤도",
+  "EnableCelestialAura Description": "12단계는 별 궤도 2개, 13단계는 궤도 3개와 고리 행성. 끄면 13단계는 삼중 법진 고리로 돌아갑니다.",
   "EnableBreakthroughCamera": "돌파 카메라 접근",
   "EnableBreakthroughCamera Description": "10단계 이상 돌파 시 카메라가 돌파자에게 한 번 다가가 그대로 멈추며 되돌아오지 않습니다. 끄면 카메라가 전혀 움직이지 않습니다.",
   "DifficultyScale": "난이도 스케일",

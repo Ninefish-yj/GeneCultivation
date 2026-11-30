@@ -3023,6 +3023,8 @@
   "EnableRichFx Description": "On: layered extra sprites (hit star, sparkles, larger size cap). Off: better performance.",
   "EnableScreenShake": "Secousse d'écran",
   "EnableScreenShake Description": "Master camera-shake toggle: hits, terrain cracks, breakthrough rites, barrier collapse, domain crescendo. Does not affect unit/building self-knockback.",
+  "EnableCelestialAura": "Orbites stellaires",
+  "EnableCelestialAura Description": "Palier 12 : deux orbites ; palier 13 : trois orbites et une planete a anneau. Desactive : retour aux trois anneaux.",
   "EnableBreakthroughCamera": "Zoom camera a la percee",
   "EnableBreakthroughCamera Description": "A partir du palier 10, la camera avance une fois vers l'ascendant et y reste ; aucun retour. Desactive : camera inchangee.",
   "DifficultyScale": "Échelle de difficulté",
