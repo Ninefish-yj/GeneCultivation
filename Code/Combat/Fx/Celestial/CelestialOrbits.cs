@@ -78,7 +78,7 @@ namespace Code.Combat.Fx
                         Tilt = 0.54f,
                         Speed = -0.30f,
                         Phase = 2.35f,
-                        Dashes = 78,
+                        Dashes = 38,
                         Seed = 2207,
                         RingedPlanet = top,
                         Palette = CelestialPalette.Ivory
@@ -91,7 +91,7 @@ namespace Code.Combat.Fx
                         Tilt = -0.38f,
                         Speed = 0.22f,
                         Phase = 4.45f,
-                        Dashes = 60,
+                        Dashes = 30,
                         Seed = 3301,
                         RingedPlanet = false,
                         Palette = CelestialPalette.Violet
@@ -104,7 +104,7 @@ namespace Code.Combat.Fx
                         Tilt = 0.04f,
                         Speed = 0.42f,
                         Phase = 0.55f,
-                        Dashes = 68,
+                        Dashes = 34,
                         Seed = 1101,
                         RingedPlanet = false,
                         Palette = CelestialPalette.Gold

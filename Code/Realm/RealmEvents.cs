@@ -199,8 +199,8 @@ namespace Code.Realm
             else
             {
                 // 普通事件：用突破格式（{2} 用突破名而非阶名，避免"超神级突破至超神级"同级观感）。
-                // v0.18.68：{0} 传纯本名（剥掉基因称号与境界后缀），配合文案"{0}突破至{1}阶，{2}…"
-                // 避免显示成"Stettetaus-登神级登神圣化"这类重复拗口。
+                // v0.18.68：{0} 传纯本名（剥掉基因称号与境界后缀），避免"Stettetaus-登神级登神圣化"的重复拗口。
+                // 2026-11-29：中文模板为"{0}突破至 {2}"（只取境界名），英文模板"{0} broke through to tier {1} {2}"——两语用词不同但都传 3 个参数。
                 eventDesc = string.Format(UILocalization.Get("event_breakthrough"),
                     TitleSuffixManager.ExtractBaseName(actor.getName()), evt.RequiredTier,
                     UILocalization.Get($"Divine_{evt.RequiredTier}_breakthrough"));

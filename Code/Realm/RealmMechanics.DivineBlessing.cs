@@ -96,13 +96,14 @@ namespace Code.Realm
                 _divineBlessings.Add(record);
 
                 // 全局通知 + 历史记录（宏大叙事+个人史诗风格）
+                // 2026-11-29：屏幕与纪事统一用同一标题，避免回看面板出现「神眷链接 / 神眷赐下」两种叫法
                 DSNotificationManager.NotifyMajor(UILocalization.Get("divine_blessing_link_title"), string.Format(UILocalization.Get("realm_divine_blessing_link"), Code.Realm.TitleSuffixManager.GetBaseName(god), Code.Realm.TitleSuffixManager.GetBaseName(target)));
                 DSEventManager.RecordEvent(
                     DSEventType.Divine,
-                    UILocalization.Get("divine_blessing_grant_title"),
+                    UILocalization.Get("divine_blessing_link_title"),
                     string.Format(UILocalization.Get("realm_divine_blessing_grant"), Code.Realm.TitleSuffixManager.GetBaseName(god), Code.Realm.TitleSuffixManager.GetBaseName(target)),
                     Code.Realm.TitleSuffixManager.GetBaseName(target),
-                    target.getID(), 0, target);
+                    target.getID(), 0, target, true);
 
                 DSDebug.Verbose($"[GeneCultivation] {god.getName()} 赐予 {target.getName()} 神眷！");
                 return true;

@@ -66,15 +66,26 @@ namespace Code.Core
         /// <summary>获取跳阶先驱者完整通知标题</summary>
         public static string GetSkipPioneerFullTitle(string actorName, int tier, int fromTier)
         {
-            return string.Format(UILocalization.Get("skip_pioneer_full_title"), actorName, fromTier, tier, GetBreakthroughTitle(tier));
+            // 格式：{单位名}自{原阶}擢升至{新阶}·{突破标题}
+            // 2026-11-29：原模板只用 {3}，跳阶播报与普通突破无异；补 {1}/{2} 并统一阶数标签（0=凡人）
+            return string.Format(UILocalization.Get("skip_pioneer_full_title"),
+                actorName, TierLabel(fromTier), TierLabel(tier), GetBreakthroughTitle(tier));
         }
 
         /// <summary>获取跳阶先驱者历史记录描述</summary>
         public static string GetSkipPioneerHistoryDesc(string actorName, int tier, string tierName, int fromTier)
         {
-            // 格式：{单位名}从{fromTier}阶擢升至{tier}阶，{突破标题}
-            string fromLabel = fromTier <= 0 ? UILocalization.Get("mortal") : (fromTier + " 阶");
-            return string.Format(UILocalization.Get("skip_pioneer_history_desc"), actorName, fromLabel, tier, GetBreakthroughTitle(tier));
+            // 格式：{单位名}自{fromTier}跃升至{tier}，{突破标题}
+            return string.Format(UILocalization.Get("skip_pioneer_history_desc"),
+                actorName, TierLabel(fromTier), TierLabel(tier), GetBreakthroughTitle(tier));
+        }
+
+        /// <summary>阶数标签：0 或负数显示"凡人"，其余走本地化格式（不再硬编码"阶"字）</summary>
+        private static string TierLabel(int pTier)
+        {
+            return pTier <= 0
+                ? UILocalization.Get("mortal")
+                : string.Format(UILocalization.Get("realm_tier_fmt"), pTier);
         }
 
         // ============================================================
@@ -87,10 +98,12 @@ namespace Code.Core
         //  key格式：god_birth_{group}_{index} / god_death_{group}_{index}
         // ============================================================
 
-        /// <summary>真神诞生标题</summary>
+        /// <summary>真神诞生标题（12 阶真神级；13 阶超神另走 judge_true_god_* 文案）</summary>
         public static string GetTrueGodBirthTitle()
         {
-            return GetBreakthroughTitle(13);
+            // 2026-11-29：原为 13（历史遗留）——12 阶加冕时播的是「超神降世」，与 13 阶撞车。
+            // 加冕发生在 12 阶（CultivationData.Realm.cs ⩾12 分支），标题必须取 12。
+            return GetBreakthroughTitle(12);
         }
 
         /// <summary>获取真神诞生判词（按主要基因染色体随机选择，每条染色体3套）</summary>

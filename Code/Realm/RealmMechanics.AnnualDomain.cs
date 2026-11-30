@@ -498,16 +498,28 @@ namespace Code.Realm
                 // 使用判词系统（按神名组分类，每条染色体3套，简短有力有气势）
                 string birthDesc = DSEventTexts.GetTrueGodBirthDesc(god.getName(), elementGroup);
 
+                // 2026-11-29：神眷候选为 0 时不再拼出「0 名神眷归位」，改走无神眷文案
+                string birthLine = blessedCount > 0
+                    ? string.Format(UILocalization.Get("realm_true_god_birth1"), divineName, blessedCount)
+                    : string.Format(UILocalization.Get("realm_true_god_birth1_none"), divineName);
+                string chronicleLine = blessedCount > 0
+                    ? string.Format(UILocalization.Get("realm_true_god_birth2"), divineName, blessedCount)
+                    : string.Format(UILocalization.Get("realm_true_god_birth2_none"), divineName);
+
+                // 加冕发生在 12 阶；事件阶数按单位实际境界写，不再写死 13
+                int godTier = CultivationData.GetRealmTier(god);
+
                 // 全局通知（宏大叙事风格，使用新判词）
                 DSNotificationManager.NotifyMajor(DSEventTexts.GetTrueGodBirthTitle(),
-                    birthDesc + string.Format(UILocalization.Get("realm_true_god_birth1"), divineName, blessedCount));
+                    birthDesc + birthLine);
+                // suppressNotification：标题「真神不朽」含「真神」标签，不抑制会被 TriggerNotification 再弹一次
                 DSEventManager.RecordEvent(
                     DSEventType.Divine,
                     DSEventTexts.GetTrueGodBirthTitle(),
-                    birthDesc + string.Format(UILocalization.Get("realm_true_god_birth2"), divineName, blessedCount),
+                    birthDesc + chronicleLine,
                     Code.Realm.TitleSuffixManager.GetBaseName(god),
                     god.getID(),
-                    13
+                    godTier, null, true
                 );
                 DSDebug.Verbose($"[GeneCultivation] 真神 {god.getName()} 立教：神名={divineName}，神眷者={blessedCount}");
             }
