@@ -9,12 +9,14 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            AbilityKit.SelfStatus(pCtx.Caster, "dodge", 2f + pCtx.Stage * 0.5f);
-            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.8f, 1.2f, 6f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "burning", 3f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.1f);
-            if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "burning", 4f);
+            // 蒸汽：喷汽把自己推走，同时用余汽烫开并推开敌人
+            bool shifted = AbilityShift.ShiftForAbility(pCtx.Caster, pCtx.Target, pCtx.Center, pCtx.Entry);
+            Vector2 origin = shifted ? pCtx.Caster.current_position : pCtx.Center;
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.8f, 1.3f, 6f);
+            AbilityKit.Knockback(pCtx.Caster, origin, radius, 1.8f);
+            AbilityKit.AreaStatus(pCtx.Caster, origin, radius, "burning", 2.5f);
+            AbilityKit.AreaDamage(pCtx.Caster, origin, radius,
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.14f);
         }
     }
 }

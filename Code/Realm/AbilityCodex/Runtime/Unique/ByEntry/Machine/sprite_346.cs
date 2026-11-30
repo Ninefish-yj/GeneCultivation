@@ -9,11 +9,20 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            AbilityKit.SelfStatus(pCtx.Caster, "rage", 5f + pCtx.Stage);
-            if (pCtx.Stage >= 2)
-                AbilityKit.SelfStatus(pCtx.Caster, "dodge", 3f);
-            if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "slowness", 8f);
+            // 发条：上紧后不停手，场里的发条机关持续补刀
+            AbilityKit.SelfStatus(pCtx.Caster, "rage", 4f + pCtx.Stage);
+            AbilityKit.SelfStatus(pCtx.Caster, "dodge", 2f + pCtx.Stage * 0.4f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.7f, 1.2f, 5f);
+            AbilityKit.SpawnField(pCtx, radius, 2.5f + pCtx.Stage * 0.5f, 0.6f);
+        }
+
+        internal override void OnTick(AbilityCastContext pCtx, float pDt)
+        {
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.7f, 1.2f, 5f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.05f);
+            if (pCtx.Target != null)
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Target.current_position, 2f, "slowness", 1f);
         }
     }
 }

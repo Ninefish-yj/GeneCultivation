@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
@@ -10,16 +9,33 @@ namespace Code.Realm.AbilityCodex
         internal override void OnCast(AbilityCastContext pCtx)
         {
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.75f, 1.2f, 6f);
+            float damage = AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry);
+            float dist = pCtx.Target != null && pCtx.Target.isAlive()
+                ? Vector2.Distance(pCtx.Caster.current_position, pCtx.Target.current_position)
+                : 0f;
+            // 冲刺距离越长，撞上去的那一下越重
+            bool sprint = dist > 3f;
+
+            AbilityShift.ShiftForAbility(pCtx.Caster, pCtx.Target, pCtx.Center, pCtx.Entry);
             AbilityKit.SelfStatus(pCtx.Caster, "dodge", 5f + pCtx.Stage);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.06f);
-            if (pCtx.Stage >= 2)
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 2.5f);
-            if (pCtx.Stage >= 3)
+            AbilityKit.SelfStatus(pCtx.Caster, "rage", 1.5f + pCtx.Stage * 0.3f);
+
+            if (sprint)
             {
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 9f);
-                AbilityKit.SelfStatus(pCtx.Caster, "slowness", 5f);
+                // 一串残影掠过，正面撞开
+                AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+                    damage * (0.14f + pCtx.Stage * 0.02f));
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1f + pCtx.Stage * 0.2f);
+                AbilityKit.Knockback(pCtx.Caster, pCtx.Center, radius, 1.4f);
             }
+            else
+            {
+                // 贴脸起速不了，只能绕着人打转
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 2f + pCtx.Stage);
+            }
+
+            // 爆发过后双腿酸软
+            AbilityKit.SelfStatus(pCtx.Caster, "slowness", 2f + pCtx.Stage * 0.5f);
         }
     }
 }

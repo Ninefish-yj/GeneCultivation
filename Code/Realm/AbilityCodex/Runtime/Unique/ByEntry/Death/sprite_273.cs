@@ -9,14 +9,17 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            float duration = Mathf.Max(3f, pCtx.Entry.Duration) + pCtx.Stage;
-            AbilityKit.SelfStatus(pCtx.Caster, "dodge", duration);
-            AbilityKit.SelfStatus(pCtx.Caster, "rage", Mathf.Max(2f, duration * 0.6f));
+            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 6f);
+            // 幽步是真实位移：先飘到目标身侧，再震开周围的敌人
+            bool shifted = AbilityShift.ShiftForAbility(pCtx.Caster, pCtx.Target, pCtx.Center, pCtx.Entry);
+            AbilityKit.Knockback(pCtx.Caster, pCtx.Center, radius, 1.6f);
+            AbilityKit.SelfStatus(pCtx.Caster, "dodge", 3f + pCtx.Stage);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 2.5f + pCtx.Stage * 0.5f);
+            // 没能飘成（被圣物困住）时退回养魂，攒一口气
+            if (!shifted)
+                AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.04f);
             if (pCtx.Stage >= 3)
-            {
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 4f);
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 5f), "slowness", 2f);
-            }
+                AbilityKit.SelfStatus(pCtx.Caster, "rage", 4f);
         }
     }
 }

@@ -9,11 +9,17 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            AbilityKit.SelfStatus(pCtx.Caster, "shield", 5f + pCtx.Stage * 2f);
-            if (pCtx.Stage >= 2)
-                AbilityKit.SelfStatus(pCtx.Caster, "rage", 3f);
-            if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "slowness", 5f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 4f + pCtx.Stage * 1.6f);
+            AbilityKit.SelfStatus(pCtx.Caster, "rage", 2.5f + pCtx.Stage);
+            if (pCtx.Caster.getHealthRatio() < 0.4f)
+                AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.05f);
+        }
+
+        internal override float OnStruck(AbilityCastContext pCtx, Actor pAttacker, float pIncomingDamage)
+        {
+            // 金属化躯体把钝击硬顶回去：重击减伤少、反弹多
+            float reduce = pIncomingDamage > pCtx.Caster.getMaxHealth() * 0.2f ? 0.60f : 0.78f;
+            return AbilityStruckKit.Reflect(pCtx, pAttacker, pIncomingDamage, reduce, 0.35f);
         }
     }
 }

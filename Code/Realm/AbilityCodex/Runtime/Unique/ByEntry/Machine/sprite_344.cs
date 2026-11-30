@@ -9,10 +9,12 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            AbilityKit.SelfStatus(pCtx.Caster, "shield", 6f + pCtx.Stage * 1.5f);
-            AbilityKit.SelfStatus(pCtx.Caster, "slow", 3f + pCtx.Stage);
-            if (pCtx.Stage >= 2)
-                AbilityKit.SelfStatus(pCtx.Caster, "rage", 2f);
+            // 合金骨：沉重换防御，落地时把周围拖慢
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 5f + pCtx.Stage * 1.4f);
+            AbilityKit.SelfStatus(pCtx.Caster, "slow", 2f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center,
+                Mathf.Clamp(pCtx.Entry.Radius * 0.6f, 1.2f, 4f), "slowness", 2f);
+            AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.04f);
         }
     }
 }

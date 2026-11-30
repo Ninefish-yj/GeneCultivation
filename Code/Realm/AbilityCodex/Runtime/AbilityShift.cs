@@ -173,6 +173,49 @@ namespace Code.Realm.AbilityCodex
             return true;
         }
 
+        /// <summary>
+        /// 把半径内的敌人沿径向推开。此前「击退 / 震开 / 排开」这类语义只能靠
+        /// slowness 假装，敌人站在原地不动，玩家读不出「被推开」。
+        /// 推距按距离衰减：贴脸的最远，圈边的最小，避免边缘目标被推出视野。
+        /// </summary>
+        internal static int Knockback(Actor pCaster, Vector2 pCenter, float pRadius, float pStrength,
+            int pMax = 24)
+        {
+            MapBox w = World.world;
+            if (w == null || w.units == null || pRadius <= 0.2f || pStrength <= 0f) return 0;
+
+            _scrambleBuf.Clear();
+            float r2 = pRadius * pRadius;
+            System.Collections.Generic.List<Actor> alive = w.units.units_only_alive;
+            for (int i = 0; i < alive.Count && _scrambleBuf.Count < pMax; i++)
+            {
+                Actor a = alive[i];
+                if (a == null || !a.isAlive() || a == pCaster) continue;
+                if ((a.current_position - pCenter).sqrMagnitude > r2) continue;
+                if (a.isFlying()) continue;
+                _scrambleBuf.Add(a);
+            }
+
+            int moved = 0;
+            for (int i = 0; i < _scrambleBuf.Count; i++)
+            {
+                Actor a = _scrambleBuf[i];
+                Vector2 d = a.current_position - pCenter;
+                if (d.sqrMagnitude < 0.0001f) d = new Vector2(UnityEngine.Random.value - 0.5f, UnityEngine.Random.value - 0.5f);
+                if (d.sqrMagnitude < 0.0001f) d = new Vector2(1f, 0f);
+                d.Normalize();
+                float dist = (a.current_position - pCenter).magnitude;
+                float falloff = 1f - Mathf.Clamp01(dist / pRadius);
+                float push = Mathf.Clamp(pStrength * (0.40f + 0.60f * falloff), 0.8f, 4.5f);
+                Vector2 to = a.current_position + d * push;
+                if (!TryShiftTo(a, to, true)) continue;
+                if (moved < 6) ShiftRippleFx.PlayLight(to, new Color(0.95f, 0.86f, 0.62f, 1f));
+                moved++;
+            }
+            _scrambleBuf.Clear();
+            return moved;
+        }
+
         internal static void Clear()
         {
             _lastAt.Clear();

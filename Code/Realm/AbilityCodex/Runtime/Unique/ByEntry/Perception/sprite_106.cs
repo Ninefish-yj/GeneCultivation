@@ -10,21 +10,29 @@ namespace Code.Realm.AbilityCodex
         internal override void OnCast(AbilityCastContext pCtx)
         {
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.05f, 1.2f, 8f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 2f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 4f + pCtx.Stage);
-            if (pCtx.Stage >= 2)
-                AbilityKit.SpawnField(pCtx, radius, 3f, 1.2f);
-            if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 7f);
+            bool hasTarget = pCtx.Target != null && pCtx.Target.isAlive();
+
+            // 第一段：把这一片空间变成"听得见谎"的地方。
+            bool caught = hasTarget && AbilityKit.ConsumeMark(pCtx, pCtx.Target);
+            if (hasTarget && !caught) AbilityKit.Mark(pCtx, pCtx.Target);
+
+            AbilityKit.SpawnField(pCtx, radius, 4f + pCtx.Stage * 0.5f, 1f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 3.5f + pCtx.Stage * 0.4f);
+
+            if (!caught) return;
+
+            // 第二段：那一句"失拍"被抓住，谎言当场断在喉咙里。
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.4f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.18f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.05f, 1.2f, 8f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 1f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 0.8f);
-            if (pCtx.Stage >= 2)
-                AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.03f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.02f);
         }
     }
 }

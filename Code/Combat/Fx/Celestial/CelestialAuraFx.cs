@@ -107,7 +107,7 @@ namespace Code.Combat.Fx
                 b.Seen = _frame;
                 Sprite s = rd.main_sprite_colored[i] != null ? rd.main_sprite_colored[i] : rd.main_sprites[i];
                 if (s == null) continue;
-                Place(b, s, rd.positions[i], rd.scales[i], rd.rotations[i].z, pDt);
+                Place(b, s, rd.positions[i], rd.scales[i], rd.rotations[i], pDt);
             }
 
             _drop.Clear();

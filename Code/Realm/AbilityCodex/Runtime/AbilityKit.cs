@@ -184,6 +184,29 @@ namespace Code.Realm.AbilityCodex
             catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] self status " + ex.Message); }
         }
 
+        /// <summary>把半径内敌人沿径向推开；强度单位为世界格。</summary>
+        internal static int Knockback(Actor pCaster, Vector2 pCenter, float pRadius, float pStrength)
+        {
+            if (pCaster == null || pStrength <= 0f) return 0;
+            try { return AbilityShift.Knockback(pCaster, pCenter, Mathf.Clamp(pRadius, 1f, 8f), pStrength); }
+            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityKit] knockback " + ex.Message); return 0; }
+        }
+
+        /// <summary>
+        /// 改写地形。396 条里有 7 条 EffectKind 是 Terrain，但此前没有一条调用
+        /// ApplyTerrain，地形语义完全丢失，只剩一圈范围伤害。
+        /// </summary>
+        internal static void Terrain(Actor pCaster, Vector2 pCenter, string pElement, float pScale = 0.8f)
+        {
+            if (pCaster == null || World.world == null) return;
+            try
+            {
+                Code.Combat.Fx.CombatFx.ApplyTerrain(pCenter, Code.Data.CultivationData.GetRealmTier(pCaster),
+                    pElement, pCaster, pScale);
+            }
+            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityKit] terrain " + ex.Message); }
+        }
+
         internal static string SafeStatus(string pStatusId)
         {
             if (string.IsNullOrEmpty(pStatusId)) return null;

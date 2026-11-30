@@ -9,12 +9,24 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            float duration = Mathf.Max(2.5f, pCtx.Entry.Duration);
-            AbilityKit.SelfStatus(pCtx.Caster, "dodge", duration + pCtx.Stage);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 5f);
+            float gap = Vector2.Distance(pCtx.Caster.current_position, pCtx.Center);
+            AbilityKit.SelfStatus(pCtx.Caster, "dodge", 2.5f + pCtx.Stage);
+            // 离得远就化为暗影挪过去；贴脸则在原地布下阴影拖住敌人
+            if (gap > 2.5f)
+            {
+                AbilityShift.ShiftForAbility(pCtx.Caster, pCtx.Target, pCtx.Center, pCtx.Entry);
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 2f);
+            }
+            else
+            {
+                AbilityKit.Knockback(pCtx.Caster, pCtx.Center, radius, 1.2f);
+                AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.03f);
+            }
             if (pCtx.Stage >= 2)
-                AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 5f), 3f, 1f);
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 3f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 6f);
+                AbilityKit.SelfStatus(pCtx.Caster, "rage", 4f);
         }
     }
 }

@@ -9,18 +9,25 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            bool marked = AbilityKit.ConsumeMark(pCtx, pCtx.Target);
-            if (!marked)
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.9f, 1.2f, 6f);
+            float ratio = pCtx.Target != null ? pCtx.Target.getHealthRatio() : 1f;
+            bool primed = AbilityKit.ConsumeMark(pCtx, pCtx.Target);
+
+            if (!primed)
             {
                 AbilityKit.Mark(pCtx, pCtx.Target);
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 6f), "weakened", 2f);
+                AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+                    AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.12f);
+                AbilityKit.Knockback(pCtx.Caster, pCtx.Center, radius, 1.6f);
                 return;
             }
-            float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.3f, 1.6f, 8f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.25f + pCtx.Stage * 0.1f));
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.5f);
-            if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 5f);
+
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (ratio < 0.45f ? 0.52f : 0.3f));
+            if (ratio < 0.45f)
+            {
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.8f);
+            }
         }
     }
 }

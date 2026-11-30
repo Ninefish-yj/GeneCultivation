@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
@@ -8,15 +7,27 @@ namespace Code.Realm.AbilityCodex
         internal SwarmSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            AbilityKit.SpawnField(pCtx, Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 7f), 3.5f + pCtx.Stage, 1f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 7f), "poisoned", 3f);
-            if (pCtx.Stage >= 3) AbilityKit.SelfStatus(pCtx.Caster, "poisoned", 5f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 7f);
+            // 敌人越虚，蜂群越是穷追：伤重的多分一窝
+            bool weak = pCtx.Target != null && pCtx.Target.isAlive() && pCtx.Target.getHealthRatio() < 0.5f;
+            Code.Realm.Prototype.SummonEngine.TrySummon(pCtx.Caster, pCtx.Target, pCtx.Entry, weak ? 3 : 2, pCtx.Center);
+
+            AbilityKit.SpawnField(pCtx, radius, 3.5f + pCtx.Stage, 1f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "poisoned", 3f + pCtx.Stage * 0.5f);
+            AbilityKit.Knockback(pCtx.Caster, pCtx.Center, radius, 0.8f);
+
+            // 收蜂时他也被蜇得满头包
+            if (pCtx.Stage >= 2 || weak)
+                AbilityKit.SelfStatus(pCtx.Caster, "poisoned", 4f);
+            else
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 2f);
         }
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
             float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 7f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "poisoned", 1.2f);
-            if (pCtx.Stage >= 2) AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.03f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.03f);
         }
     }
 }

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Code.Combat.Fx
 {
-    public static class AbilityCodexFx
+    public static partial class AbilityCodexFx
     {
         private const float Px = 1f / 128f;
 
@@ -65,8 +65,8 @@ namespace Code.Combat.Fx
                         SpawnField(pPos, art, frames, flipFps, flipLoop, sub, tint, s0, s1, life, lead, alpha0, alpha1, spin, fx);
                         break;
                     case AbilityFxPattern.Summon:
-                        SpawnField(pPos, art, frames, flipFps, flipLoop, sub, tint, s0, s1, life, lead, alpha0, alpha1, spin, fx);
-                        SpawnBurst(pPos, sub ?? art, null, 15f, false, tint, s0 * 0.7f, s1 * 0.7f, life, impactDelay, alpha0, alpha1, spin, count);
+                        SpawnSummon(pCaster, pPos, art, frames, flipFps, flipLoop, sub, tint,
+                            s0, s1, life, lead, alpha0, alpha1, spin, fx, time);
                         break;
                     case AbilityFxPattern.Attach:
                         SpawnAttach(pTarget != null ? pTarget : pCaster, art, tint, s1, lead, life, alpha0, alpha1, spin, fx);
@@ -94,7 +94,7 @@ namespace Code.Combat.Fx
                         break;
                 }
 
-                SpawnImpact(pCaster, pPos, tint, fx, scale, time);
+                SpawnImpact(pCaster, pPos, tint, fx, scale, time, pEntry.Pattern);
                 SpawnAmbient(pPos, tint, fx, scale, time);
                 SpawnExtras(pPos, tint, fx, s1, time);
 
@@ -275,12 +275,73 @@ namespace Code.Combat.Fx
             }
         }
 
+        /// <summary>
+        /// 召唤形态。此前是"Field 原样复制一遍 + 补一颗爆"，没有召唤物、没有生成过程，
+        /// 11 条条目之间的差别只剩尺寸。改成：双层逆向法阵 → 上升光柱 → 落地印记，
+        /// 三层叠出"从地里升起一个东西"的读法。
+        /// </summary>
+        private static void SpawnSummon(Actor pCaster, Vector2 pPos, Sprite pArt, Sprite[] pFrames,
+            float pFps, bool pLoop, Sprite pSub, Color pTint, float pS0, float pS1,
+            float pLife, float pDelay, float pA0, float pA1, float pSpin, CodexStageFx pFx, float pTime)
+        {
+            Sprite ring = CombatFxArt.RuneRing ?? pArt;
+            if (ring != null)
+            {
+                for (int i = 0; i < 2; i++)
+                {
+                    CombatFxParticle r = CombatFxCore.Spawn(ring, pPos, Px,
+                        pLife * (0.92f - i * 0.12f), FxLayer.Ground, 20 + i);
+                    if (r == null) continue;
+                    r.Delay = pDelay + i * 0.05f;
+                    r.Sized(pS0 * (0.85f + i * 0.32f), pS1 * (0.95f + i * 0.28f));
+                    ApplyFade(r, pTint, pA0 * (0.90f - i * 0.20f), pA1);
+                    ApplySpecChannels(r, pFx);
+                    r.Spin = (i == 0 ? 1f : -1f) * (pSpin + 18f);
+                }
+            }
+
+            Sprite pillar = CombatFxArt.AtomPillar ?? pSub;
+            if (pillar != null)
+            {
+                CombatFxParticle c = CombatFxCore.Spawn(pillar, pPos, Px, pLife * 0.75f, FxLayer.Over, 29);
+                if (c != null)
+                {
+                    c.Delay = pDelay + 0.06f;
+                    c.Sized(pS1 * 0.24f, pS0 * 0.42f);
+                    ApplyFade(c, pTint, pA0 * 0.75f, pA1);
+                    c.Spin = pSpin * 0.5f;
+                }
+            }
+
+            SpawnBurst(pPos, pSub ?? pArt, pFrames, pFps, pLoop, pTint,
+                pS0 * 0.72f, pS1 * 0.88f, pLife, pDelay + 0.12f, pA0, pA1, pSpin, 2);
+        }
+
         private static void SpawnAttach(Actor pTarget, Sprite pArt, Color pTint, float pS1,
             float pDelay, float pLife, float pA0, float pA1, float pSpin, CodexStageFx pFx = null)
         {
             if (pTarget == null || pArt == null) return;
-            CombatFxParticle p = CombatFxCore.Spawn(pArt, FxAnchors.Of(pTarget, pTarget.current_position) + new Vector2(0f, 0.3f), Px,
-                pLife, FxLayer.Over, 26);
+            Vector2 at = FxAnchors.Of(pTarget, pTarget.current_position) + new Vector2(0f, 0.3f);
+
+            // 此前走 CombatFxCore.Spawn，条目的帧书完全不生效，3 秒只靠 alpha 曲线撑着。
+            Sprite[] frames = null;
+            float fps = 15f;
+            bool loop = false;
+            if (pFx != null && !string.IsNullOrEmpty(pFx.Art))
+            {
+                FxFlipbook book;
+                if (AbilityCodexArt.TryResolveFrames(pFx.Art, out book)
+                    && book.Frames != null && book.Frames.Length > 1)
+                {
+                    frames = book.Frames;
+                    fps = book.Fps;
+                    loop = book.Loop;
+                }
+            }
+
+            CombatFxParticle p = frames != null
+                ? SpawnArt(at, pArt, frames, fps, loop, pLife, FxLayer.Over, 26, Px)
+                : CombatFxCore.Spawn(pArt, at, Px, pLife, FxLayer.Over, 26);
             if (p == null) return;
             p.Delay = pDelay;
             p.FollowActor = pTarget;
@@ -289,6 +350,22 @@ namespace Code.Combat.Fx
             ApplyEnvelope(p, pTint, pA0, pA1);
             ApplySpecChannels(p, pFx);
             p.Spin = pSpin;
+
+            // 贴身的负向效果需要"在跳"的证据，否则看不出是持续伤害还是挂着好看。
+            Sprite ring = CombatFxArt.Shocks != null && CombatFxArt.Shocks.Length > 0
+                ? CombatFxArt.Shocks[0] : null;
+            if (ring == null) return;
+            for (int i = 0; i < 2; i++)
+            {
+                CombatFxParticle r = CombatFxCore.Spawn(ring, at, Px, pLife * 0.30f, FxLayer.Ground, 24);
+                if (r == null) continue;
+                r.Delay = pDelay + pLife * (0.22f + i * 0.34f);
+                r.FollowActor = pTarget;
+                r.FollowOffset = new Vector2(0f, 0f);
+                r.Sized(pS1 * 0.30f, pS1 * 0.62f);
+                ApplyFade(r, pTint, pA0 * 0.55f, 0f);
+                r.Spin = 0f;
+            }
         }
 
         private static void SpawnBuff(Actor pCaster, Sprite pArt, Color pTint, float pS0, float pS1,
@@ -307,6 +384,40 @@ namespace Code.Combat.Fx
                 ApplySpecChannels(p, pFx);
                 p.Spin = pSpin;
             }
+
+            // 增益此前只有一颗静态贴图，67 条条目看起来完全一样。
+            // 补三颗不同相位的环绕光点：贴图本身不转，但三颗的相位差能读出"在绕"。
+            Sprite mote = CombatFxArt.HandSparkAir ?? pArt;
+            for (int i = 0; i < 3; i++)
+            {
+                float a = i * Mathf.PI * 2f / 3f;
+                Vector2 off = new Vector2(Mathf.Cos(a) * pS1 * 0.52f, 0.16f + Mathf.Sin(a) * 0.10f);
+                CombatFxParticle m = CombatFxCore.Spawn(mote, at + off, Px * 0.6f, pLife * 0.92f, FxLayer.Over, 28);
+                if (m == null) continue;
+                m.Delay = pDelay + i * 0.055f;
+                m.FollowActor = pCaster;
+                m.FollowOffset = off;
+                m.Sized(pS1 * 0.16f, pS1 * 0.04f);
+                ApplyFade(m, pTint, pA0 * 0.85f, 0f);
+                m.Spin = 110f + i * 45f;
+            }
+
+            // 脚下脉动环：给增益一个落地锚点，否则光只浮在半空。
+            Sprite ring = CombatFxArt.Shocks != null && CombatFxArt.Shocks.Length > 1
+                ? CombatFxArt.Shocks[1] : null;
+            if (ring != null)
+            {
+                CombatFxParticle r = CombatFxCore.Spawn(ring, at, Px, pLife * 0.85f, FxLayer.Ground, 19);
+                if (r != null)
+                {
+                    r.Delay = pDelay;
+                    r.FollowActor = pCaster;
+                    r.FollowOffset = Vector2.zero;
+                    r.Sized(pS0 * 0.55f, pS1 * 0.95f);
+                    ApplyFade(r, pTint, pA0 * 0.5f, 0f);
+                    r.Spin = 0f;
+                }
+            }
         }
 
         private static void SpawnWave(Vector2 pPos, Sprite pArt, Sprite[] pFrames, float pFps, bool pLoop,
@@ -317,12 +428,16 @@ namespace Code.Combat.Fx
                 ? CombatFxArt.Shocks[1] : pArt;
             if (ring != null)
             {
-                CombatFxParticle p = CombatFxCore.Spawn(ring, pPos, Px, pLife, FxLayer.Ground, 22);
-                if (p != null)
+                // 单环只是"换大一圈的单帧贴图"，读不出扩散。三圈错开起始半径与延迟，
+                // 才是波前一层层推出去的样子。
+                for (int i = 0; i < 3; i++)
                 {
-                    p.Delay = pDelay;
-                    p.Sized(pS0 * 0.8f, pS1 * 1.1f);
-                    ApplyFade(p, pTint, Mathf.Min(1f, pA0 + 0.05f), pA1);
+                    CombatFxParticle p = CombatFxCore.Spawn(ring, pPos, Px,
+                        pLife * (1f + i * 0.16f), FxLayer.Ground, 22 + i);
+                    if (p == null) continue;
+                    p.Delay = pDelay + i * 0.085f;
+                    p.Sized(pS0 * (0.55f + i * 0.24f), pS1 * (0.72f + i * 0.24f));
+                    ApplyFade(p, pTint, Mathf.Min(1f, pA0 * (0.95f - i * 0.18f) + 0.05f), pA1);
                     ApplySpecChannels(p, pFx);
                     p.Spin = 0f;
                 }
@@ -424,21 +539,25 @@ namespace Code.Combat.Fx
                 SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0, pS1, pLife, pDelay, pA0, pA1, pSpin, 1);
                 return;
             }
-            CombatFxParticle p = SpawnArt(pPos, arc, null, 15f, false, pLife, FxLayer.Top, 33, Px);
-            if (p != null)
+            // 单张按方向角定住，本质是"旋转了一次的贴图"。三段错开 16 度、逐段延迟，
+            // 才能读出刀刃扫过去的过程。
+            for (int i = 0; i < 3; i++)
             {
-                p.Delay = pDelay;
-                p.Rot = ang;
-                p.Sized(pS0, pS1);
-                ApplyEnvelope(p, pTint, pA0, pA1);
+                CombatFxParticle p = SpawnArt(pPos, arc, null, 15f, false,
+                    pLife * (1f - i * 0.10f), FxLayer.Top, 33 + i, Px);
+                if (p == null) continue;
+                p.Delay = pDelay + i * 0.05f;
+                p.Rot = ang + (i - 1) * 16f;
+                p.Sized(pS0 * (0.90f + i * 0.07f), pS1 * (0.92f + i * 0.06f));
+                ApplyEnvelope(p, pTint, pA0 * (1f - i * 0.15f), pA1);
                 ApplySpecChannels(p, pFx);
-                p.Spin = pSpin;
+                p.Spin = pSpin * (i == 2 ? 1.4f : 1f);
             }
             SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0 * 0.8f, pS1 * 0.85f, pLife, pDelay, pA0, pA1, pSpin, 1);
         }
 
         private static void SpawnImpact(Actor pCaster, Vector2 pPos, Color pTint, CodexStageFx pFx,
-            float pScale, float pTime)
+            float pScale, float pTime, AbilityFxPattern pPattern)
         {
             float delay = pFx.ImpactDelay;
             float ringLife = Mathf.Max(0.22f, (pFx.Impact + pFx.Settle * 0.6f) * pTime);
@@ -470,6 +589,8 @@ namespace Code.Combat.Fx
                     if (screenLvl > 0) ScreenFxLayer.Impact(pTint, screenLvl);
                     if (hitStop > 0f) CombatFxHitStop.Request(pPos, hitStop);
                     ApplyTerrain(pCaster, pPos, terrain);
+                    // 九种形态此前共用这一段，玩家分辨不出"被箭射中"和"被刀劈中"。
+                    PatternImpact(pCaster, pPos, pTint, pFx, pScale, pTime, pPattern);
                 }
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[AbilityCodexFx] impact " + e.Message); }
             });
@@ -599,13 +720,9 @@ namespace Code.Combat.Fx
                 string inner = pKey.Substring(6, pKey.Length - 7);
                 if (int.TryParse(inner, out idx)) return Pick(CombatFxArt.Rings, Mathf.Clamp(idx, 0, 2));
             }
-            switch (pKey)
-            {
-                case "RuneRing": return Pick(CombatFxArt.Rings, 1);
-                case "DivineCircle": return Pick(CombatFxArt.Rings, 2);
-                case "Burst": return Pick(CombatFxArt.Shocks, 1);
-                default: return AbilityCodexArt.TryResolve(pKey);
-            }
+            // 这三个键此前在 Extras 路径解析到 Rings/Shocks，在 Art 路径解析到 Hand*，
+            // 同名不同图。统一走 TryResolve，避免"主图和附加层长得不一样"。
+            return AbilityCodexArt.TryResolve(pKey);
         }
 
         private static void SpawnAccent(Vector2 pPos, AbilityCodexEntry pEntry, string pBaseKey,

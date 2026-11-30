@@ -10,15 +10,18 @@ namespace Code.Realm.AbilityCodex
         internal override void OnCast(AbilityCastContext pCtx)
         {
             float radius = Mathf.Clamp(pCtx.Entry.Radius * (1.05f + pCtx.Stage * 0.1f), 1.2f, 7.5f);
-            AbilityKit.SpawnField(pCtx, radius, 5f + pCtx.Stage * 0.5f, 1f);
-            Code.Realm.Prototype.SummonEngine.TrySummon(pCtx.Caster, pCtx.Target, pCtx.Entry, pCtx.Stage, pCtx.Center);
-            AbilityKit.SelfStatus(pCtx.Caster, "rage", 3f + pCtx.Stage);
+            float missing = 1f - pCtx.Caster.getHealthRatio();
+            // 分出自己的一部分命，泥塑木偶就活了
+            Code.Realm.Prototype.SummonEngine.TrySummon(pCtx.Caster, pCtx.Target, pCtx.Entry,
+                pCtx.Stage, pCtx.Center);
+            // 造物落地的地方，土里立刻泛起生气
+            AbilityKit.SpawnField(pCtx, radius, 5f + pCtx.Stage * 0.5f, 1f, true);
+            AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * (0.02f + missing * 0.04f));
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.08f + pCtx.Stage * 0.03f));
             if (pCtx.Stage >= 2)
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 2f);
-            if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 8f);
+                // 造物初生时的震荡，让周围的人都站不稳
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 2f + pCtx.Stage * 0.5f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)

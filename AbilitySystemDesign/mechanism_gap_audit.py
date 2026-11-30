@@ -54,11 +54,9 @@ def load_meta():
 
 def read_sources():
     out = {}
-    for root, _, files in os.walk(UNIQUE_DIR):
-        for fn in sorted(files):
-            if fn.endswith('.cs'):
-                path = os.path.join(root, fn)
-                out[path] = open(path, encoding='utf-8').read()
+    for fn in sorted(os.listdir(UNIQUE_DIR)):
+        if fn.endswith('.cs'):
+            out[fn] = open(os.path.join(UNIQUE_DIR, fn), encoding='utf-8').read()
     return out
 
 

@@ -102,10 +102,14 @@ namespace Code.Realm.AbilityCodex
                 target = pCaster.attack_target as Actor;
             if (target == null || target == pCaster || !target.isAlive()) target = null;
 
+            // Utility 此前被无条件判为"以自身为中心"。但 55 条 Utility 里大量是标记、
+            // 投掷、位移类，落点应该在目标身上；一律按自身算会让"贴到敌人身上"的
+            // 特效铺在自己脚下。按 Pattern 拆：Buff/Field 才是自身铺场，其余打目标。
             bool selfCentered = e.EffectKind == AbilityEffectKind.Heal
                 || e.EffectKind == AbilityEffectKind.Shield
                 || e.EffectKind == AbilityEffectKind.Buff
-                || e.EffectKind == AbilityEffectKind.Utility;
+                || (e.EffectKind == AbilityEffectKind.Utility
+                    && (e.Pattern == AbilityFxPattern.Buff || e.Pattern == AbilityFxPattern.Field));
 
             Vector2 center = selfCentered
                 ? FxAnchors.Of(pCaster, pCaster.current_position)

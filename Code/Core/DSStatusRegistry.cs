@@ -42,6 +42,22 @@ namespace Code.Core
                 EnsureCostStatus("ds_cost_mind_deep", "otherAssets/iconAgeTrueGod",
                     "status_title_ds_cost_mind_deep", "status_description_ds_cost_mind_deep",
                     ("multiplier_damage", -0.40f), ("multiplier_speed", -0.15f));
+                // 战斗状态补齐：396 条超能里 80.8% 用到 stunned/frozen/slowness/
+                // burning/poisoned/rage/dodge/shield，而模组此前只注册了 weakened /
+                // slow / ds_rooted 三个，其余 addStatusEffect 静默失败——技能只剩
+                // 伤害数字，控制、增益全部空转。这里按"不存在才注册"补齐，不覆盖
+                // 原版定义；只用 multiplier_damage / multiplier_speed / speed 三个
+                // 已在本文件验证过的键，避免写进无效属性造成"看起来注册了"。
+                EnsureCombatStatus("stunned", ("speed", -10000f), ("multiplier_speed", -0.30f));
+                EnsureCombatStatus("frozen", ("speed", -10000f), ("multiplier_speed", -0.30f),
+                    ("multiplier_damage", -0.15f));
+                EnsureCombatStatus("slowness", ("multiplier_speed", -0.35f));
+                EnsureCombatStatus("burning", ("multiplier_speed", -0.10f), ("multiplier_damage", -0.06f));
+                EnsureCombatStatus("poisoned", ("multiplier_damage", -0.16f), ("multiplier_speed", -0.08f));
+                EnsureCombatStatus("rage", ("multiplier_damage", 0.30f), ("multiplier_speed", 0.15f));
+                EnsureCombatStatus("dodge", ("multiplier_speed", 0.12f));
+                EnsureCombatStatus("shield", ("multiplier_damage", -0.30f));
+
                 EnsureCostStatus("ds_cost_sense", "ui/Icons/iconSlowness",
                     "status_title_ds_cost_sense", "status_description_ds_cost_sense",
                     ("multiplier_speed", -0.18f));
@@ -83,6 +99,17 @@ namespace Code.Core
             var a = Make(id, icon, stats);
             a.locale_id = pLocaleTitle;
             a.locale_description = pLocaleDesc;
+            AssetManager.status.add(a);
+        }
+
+        /// <summary>战斗状态：只在资产缺失时注册，已有定义一律不碰。</summary>
+        private static void EnsureCombatStatus(string pId, params (string key, float val)[] pStats)
+        {
+            if (AssetManager.status == null) return;
+            if (AssetManager.status.get(pId) != null) return;
+            var a = Make(pId, "ui/Icons/iconSlowness", pStats);
+            a.can_be_cured = true;
+            a.duration = 4f;
             AssetManager.status.add(a);
         }
 

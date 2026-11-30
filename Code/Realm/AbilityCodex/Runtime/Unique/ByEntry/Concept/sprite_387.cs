@@ -9,16 +9,25 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.2f, 1.6f, 8f);
-            AbilityKit.SpawnField(pCtx, radius, 4f + pCtx.Stage, 1f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.5f);
-            if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "slowness", 6f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.95f, 1.4f, 6.5f);
+            AbilityKit.Terrain(pCtx.Caster, pCtx.Center, AbilityKit.ElementOf(pCtx.Entry.Series), 0.85f);
+            AbilityKit.SpawnField(pCtx, radius, 3f + pCtx.Stage, 1f, true);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.2f + pCtx.Stage * 0.4f);
+
+            if (pCtx.Target != null)
+            {
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 2f);
+                AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+                    AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.1f);
+            }
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.4f, 7f), "weakened", 1f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.9f, 1.3f, 6f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.03f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 1f);
         }
     }
 }

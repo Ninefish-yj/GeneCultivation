@@ -9,9 +9,18 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.45f, 2f, 9f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.35f, 2f, 10f);
             AbilityKit.SpawnField(pCtx, radius, 4f + pCtx.Stage, 1f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.5f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.5f);
+            // 主宰一瞬：随意安排众人的位置与结局。
+            AbilityShift.ScrambleInRadius(pCtx.Caster, pCtx.Center, radius);
+            if (pCtx.Caster.getHealthRatio() > 0.5f)
+                AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+                    AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.16f);
+            else
+                // 他自己也被命运称量，此刻只能先护住自身。
+                AbilityKit.SelfStatus(pCtx.Caster, "shield", 4f);
             if (pCtx.Stage >= 3)
                 AbilityKit.SelfStatus(pCtx.Caster, "weakened", 9f);
         }

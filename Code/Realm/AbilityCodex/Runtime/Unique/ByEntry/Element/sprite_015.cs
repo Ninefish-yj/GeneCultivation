@@ -9,8 +9,17 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            float radius = Mathf.Clamp(pCtx.Entry.Radius * (1f + pCtx.Stage * 0.1f), 1.2f, 9f);
+            // 毒雾同样侵蚀自己：血越差，吐出来的雾反而越浓，这是它最不讲道理的地方。
+            float taint = 1f - pCtx.Caster.getHealthRatio();
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * (1f + pCtx.Stage * 0.08f) * (0.85f + taint * 0.35f), 1.2f, 9f);
+
+            // 从自身呼出一团缓慢扩散的毒雾：雾贴地爬，走得越慢吸得越多。
             AbilityKit.SpawnField(pCtx, radius, 5f + pCtx.Stage, 1.1f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "poisoned", 2.5f + taint);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 2f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 2f);
+
+            // 毒雾同样侵蚀自己，用后连咳数日
             if (pCtx.Stage >= 3)
                 AbilityKit.SelfStatus(pCtx.Caster, "poisoned", 7f);
         }

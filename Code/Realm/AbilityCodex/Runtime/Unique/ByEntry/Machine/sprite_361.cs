@@ -9,12 +9,17 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
+            // 自动修复：缺口越大修得越多，并留一层自愈护盾
             float missing = 1f - pCtx.Caster.getHealthRatio();
-            float amount = pCtx.Caster.getMaxHealth() * (0.06f + missing * 0.12f) * (0.8f + pCtx.Stage * 0.15f);
-            AbilityKit.SelfHeal(pCtx.Caster, amount);
+            AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * (0.05f + missing * 0.12f));
             AbilityKit.SelfStatus(pCtx.Caster, "shield", 2f + pCtx.Stage);
-            if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 4f);
+            AbilityKit.SpawnField(pCtx, 2f, 3f + pCtx.Stage * 0.4f, 1f);
+        }
+
+        internal override void OnTick(AbilityCastContext pCtx, float pDt)
+        {
+            AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.015f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 1.2f);
         }
     }
 }

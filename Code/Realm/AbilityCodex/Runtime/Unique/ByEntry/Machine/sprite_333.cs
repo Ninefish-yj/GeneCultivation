@@ -9,10 +9,21 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            AbilityKit.SelfStatus(pCtx.Caster, "rage", 3f + pCtx.Stage * 1.2f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 6f), AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.12f);
-            if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "burning", 5f);
+            // 过载：把自身脉冲频率推到极限，短时间内高频多段输出
+            AbilityKit.SelfStatus(pCtx.Caster, "rage", 3f + pCtx.Stage * 1.3f);
+            AbilityKit.SelfStatus(pCtx.Caster, "dodge", 1.8f + pCtx.Stage * 0.4f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.9f, 1.2f, 5.5f);
+            AbilityKit.SpawnField(pCtx, radius, 1.8f + pCtx.Stage * 0.35f, 0.32f);
+            if (pCtx.Caster.getHealthRatio() < 0.45f)
+                AbilityKit.SelfStatus(pCtx.Caster, "rage", 1.5f);
+        }
+
+        internal override void OnTick(AbilityCastContext pCtx, float pDt)
+        {
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.9f, 1.2f, 5.5f);
+            float rate = pCtx.Caster.getHealthRatio() < 0.45f ? 0.055f : 0.032f;
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * rate);
         }
     }
 }

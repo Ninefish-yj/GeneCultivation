@@ -19,6 +19,10 @@ namespace Code.Combat.Fx
                 case "DivineCircle": return CombatFxArt.HandDivineCircle;
                 case "DivineVision": return CombatFxArt.HandDivineVision;
                 case "Burst": return CombatFxArt.HandBurst;
+                // 这两个名字在 1188 条规格里出现 71 次（Sparks 67 / Zap 4），
+                // 但从来没进过白名单，一直静默丢弃——只在 Extras 里各少一层。
+                case "Sparks": return CombatFxArt.HandSparkAir;
+                case "Zap": return CombatFxArt.AtomArc;
                 case "HandCrack": return CombatFxArt.HandCrack;
                 case "HandRuneGlow": return CombatFxArt.HandRuneGlow;
                 case "HandAsh": return CombatFxArt.HandAsh;

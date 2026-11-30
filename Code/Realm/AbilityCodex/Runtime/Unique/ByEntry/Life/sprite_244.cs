@@ -10,15 +10,16 @@ namespace Code.Realm.AbilityCodex
         internal override void OnCast(AbilityCastContext pCtx)
         {
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.15f + pCtx.Stage * 0.15f, 1.4f, 8f);
-            AbilityKit.SpawnField(pCtx, radius, 5f, 1f);
             float missing = 1f - pCtx.Caster.getHealthRatio();
+            // 脚印所过之处青草鲜花疯长：这是真的改写地面
+            AbilityKit.Terrain(pCtx.Caster, pCtx.Center,
+                AbilityKit.ElementOf(pCtx.Entry.Series), 1.1f);
+            AbilityKit.SpawnField(pCtx, radius, 5f + pCtx.Stage * 0.4f, 1f, true);
             AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.08f + missing * 0.06f));
-            AbilityKit.SelfStatus(pCtx.Caster, "shield", 3f + pCtx.Stage);
-            if (pCtx.Stage >= 2)
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 1.8f);
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.09f + missing * 0.06f));
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.2f + pCtx.Stage * 0.3f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 8f);
+                AbilityKit.SelfStatus(pCtx.Caster, "shield", 5f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)

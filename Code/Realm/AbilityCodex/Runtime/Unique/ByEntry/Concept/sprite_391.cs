@@ -9,12 +9,21 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            AbilityKit.Mark(pCtx, pCtx.Target);
-            AbilityKit.SelfStatus(pCtx.Caster, "rage", 3f + pCtx.Stage);
-            AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.03f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 6f), AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.1f);
-            if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "poisoned", 5f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.9f, 1.2f, 6f);
+            bool weak = pCtx.Target != null && pCtx.Target.getHealthRatio() < 0.6f;
+            AbilityKit.SelfStatus(pCtx.Caster, "rage", 3f + pCtx.Stage * 0.5f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (weak ? 0.22f : 0.12f));
+
+            if (weak)
+            {
+                AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.06f);
+            }
+            else
+            {
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 2f);
+            }
+            AbilityKit.SelfStatus(pCtx.Caster, "poisoned", 2f);
         }
     }
 }

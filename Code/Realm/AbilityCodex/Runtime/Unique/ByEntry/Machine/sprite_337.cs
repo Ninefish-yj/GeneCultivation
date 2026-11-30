@@ -9,10 +9,11 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            AbilityKit.SelfStatus(pCtx.Caster, "shield", 4.5f + pCtx.Stage * 1.5f);
-            AbilityKit.SelfStatus(pCtx.Caster, "slowness", 2f + pCtx.Stage);
-            if (pCtx.Stage >= 2)
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius * 0.6f, 1.2f, 4f), "weakened", 2f);
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 4f + pCtx.Stage * 1.4f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center,
+                Mathf.Clamp(pCtx.Entry.Radius * 0.7f, 1.2f, 5f), "slowness", 2f);
+            if (pCtx.Caster.getHealthRatio() < 0.35f)
+                AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.04f);
         }
     }
 }

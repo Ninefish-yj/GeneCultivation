@@ -9,11 +9,16 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            AbilityKit.SelfStatus(pCtx.Caster, "shield", 4f + pCtx.Stage * 1.5f);
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.9f, 1.2f, 6f);
+            // 冥镜：护盾 + 反打，镜面附近的敌人先被照得定住
+            AbilityKit.SelfStatus(pCtx.Caster, "shield", 4f + pCtx.Stage * 1.5f);
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.1f + pCtx.Stage * 0.04f));
+            if (pCtx.Target != null && Vector2.Distance(pCtx.Caster.current_position, pCtx.Center) < 4f)
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.2f);
+            else
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 2f);
             if (pCtx.Stage >= 3)
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.5f);
+                AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.05f);
         }
 
         internal override float OnStruck(AbilityCastContext pCtx, Actor pAttacker, float pIncomingDamage)

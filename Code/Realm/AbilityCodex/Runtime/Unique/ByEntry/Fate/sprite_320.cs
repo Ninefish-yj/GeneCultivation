@@ -9,10 +9,19 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.15f, 1.6f, 9f);
             AbilityKit.SpawnField(pCtx, radius, 3f + pCtx.Stage, 1f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.2f);
-            AbilityKit.SelfStatus(pCtx.Caster, "weakened", 2f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 2f);
+            // 把双方拉入场中，位置重排——只准凭武艺决胜。
+            AbilityShift.ScrambleInRadius(pCtx.Caster, pCtx.Center, radius);
+            float mine = pCtx.Caster.getHealthRatio();
+            float theirs = pCtx.Target != null && pCtx.Target.isAlive() ? pCtx.Target.getHealthRatio() : 0.5f;
+            if (theirs > mine)
+                // 强者被宿命压制，双方被拉平。
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 4f);
+            else
+                AbilityKit.SelfStatus(pCtx.Caster, "rage", 3f);
             if (pCtx.Stage >= 3)
                 AbilityKit.SelfStatus(pCtx.Caster, "slow", 4f);
         }
@@ -20,9 +29,8 @@ namespace Code.Realm.AbilityCodex
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
             float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 0.8f);
-            if (pCtx.Stage >= 2)
-                AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.02f);
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.02f);
         }
     }
 }

@@ -9,13 +9,27 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.7f, 1.2f, 5f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.5f + pCtx.Stage);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 4f + pCtx.Stage * 1.5f);
+            float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.9f, 1.2f, 7f);
+            float damage = AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 2f);
+            // 轮回之门把目标拖过门去，位置交换；换不动则直接震开
+            bool banished = false;
+            try { banished = AbilityShift.Swap(pCtx.Caster, pCtx.Target, AbilityShift.TintOf(pCtx.Entry)); }
+            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[S295] swap " + ex.Message); }
+            if (banished)
+            {
+                AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, damage * 0.2f);
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 3f);
+            }
+            else
+            {
+                AbilityKit.Knockback(pCtx.Caster, pCtx.Center, radius, 1.6f);
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 3f);
+            }
             if (pCtx.Stage >= 2)
-                AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.12f);
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.2f);
             if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 7f);
+                AbilityKit.SelfStatus(pCtx.Caster, "weakened", 5f);
         }
     }
 }

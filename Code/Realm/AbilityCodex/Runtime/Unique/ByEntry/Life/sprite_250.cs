@@ -9,25 +9,27 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
-            float radius = Mathf.Clamp(pCtx.Entry.Radius * (1f + pCtx.Stage * 0.1f), 1.2f, 8f);
-            bool marked = AbilityKit.ConsumeMark(pCtx, pCtx.Target);
-            if (!marked)
+            bool armed = AbilityKit.ConsumeMark(pCtx, pCtx.Target);
+            bool onBody = pCtx.Target != null && pCtx.Target.isAlive();
+            Vector2 at = onBody ? pCtx.Target.current_position : pCtx.Center;
+            float radius = onBody ? 2.6f : Mathf.Clamp(pCtx.Entry.Radius * (1f + pCtx.Stage * 0.1f), 1.2f, 8f);
+            // 埋在体内的种子一旦长成，爆开时连人都被掀飞
+            float damage = AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry)
+                * (armed ? 0.32f : 0.12f) * (1f + pCtx.Stage * 0.08f);
+            AbilityKit.AreaDamage(pCtx.Caster, at, radius, damage);
+            AbilityKit.Knockback(pCtx.Caster, at, radius, armed ? 1.4f : 0.7f);
+            if (armed)
             {
-                AbilityKit.Mark(pCtx, pCtx.Target);
-                AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                    AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.1f);
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 3f);
+                AbilityKit.AreaStatus(pCtx.Caster, at, radius, "slowness", 2.5f + pCtx.Stage * 0.4f);
                 if (pCtx.Stage >= 3)
-                    AbilityKit.SelfStatus(pCtx.Caster, "poisoned", 5f);
-                return;
+                    // 藤蔓余势未消，还在往下钻
+                    AbilityKit.AreaStatus(pCtx.Caster, at, radius, "poisoned", 3f);
             }
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
-                AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.24f + pCtx.Stage * 0.1f));
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 4f + pCtx.Stage);
-            if (pCtx.Stage >= 2)
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 2f);
-            if (pCtx.Stage >= 3)
-                AbilityKit.SelfStatus(pCtx.Caster, "poisoned", 7f);
+            else
+            {
+                // 先弹一粒种子进去，等它生根
+                AbilityKit.Mark(pCtx, pCtx.Target);
+            }
         }
     }
 }

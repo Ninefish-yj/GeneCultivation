@@ -10,11 +10,17 @@ namespace Code.Realm.AbilityCodex
         {
             float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
             bool marked = AbilityKit.ConsumeMark(pCtx, pCtx.Target);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "poisoned", 5f);
-            if (!marked) { AbilityKit.Mark(pCtx, pCtx.Target); return; }
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius * 1.4f, "poisoned", 5f + pCtx.Stage);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius * 1.4f, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.2f);
-            if (pCtx.Stage >= 3) AbilityKit.SelfStatus(pCtx.Caster, "poisoned", 6f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "poisoned", 4f + pCtx.Stage);
+            if (!marked)
+            {
+                // 先在目标身上埋下腐化的根，下一次才会烂成一片
+                AbilityKit.Mark(pCtx, pCtx.Target);
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 3f);
+                return;
+            }
+            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius * 1.25f, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.22f + pCtx.Stage * 0.05f));
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius * 1.25f, "slowness", 3f + pCtx.Stage);
+            AbilityKit.SelfStatus(pCtx.Caster, "poisoned", 3f);
         }
     }
 }
