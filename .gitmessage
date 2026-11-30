@@ -1,0 +1,17 @@
+<type>(<scope>): <动词开头的短句，不超过 50 字>
+
+为什么：
+- 说清动机，以及旧行为哪里不对
+
+影响：
+- 配置项 / 存档 / 文案 / 性能，只写对外可见的
+
+验证：
+- python tools/check-boundaries.py --strict
+- python tools/check-wiki-links.py
+- python tools/check-file-size.py
+
+# type: feat fix refactor perf docs test chore
+# scope: fx core realm combat ui i18n wiki tools tests
+# 代理提交在最后加一行：Agent: <name>
+# 详细规则见 docs/GIT_WORKFLOW.md

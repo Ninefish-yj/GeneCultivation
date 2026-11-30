@@ -198,6 +198,30 @@ powershell -ExecutionPolicy Bypass -File tools/check-full.ps1
 全量检查会额外运行 `dotnet test tests/GeneCultivation.Tests.csproj`（纯逻辑测试）与模组编译（需 `refs/`）。
 远端 CI（`.github/workflows/ci.yml`）会跑三项静态检查与纯逻辑测试，不依赖游戏 DLL。
 
+## Git 工作流
+
+完整规则见 [docs/GIT_WORKFLOW.md](./docs/GIT_WORKFLOW.md)：分支模型、提交粒度、rebase / cherry-pick、冲突处理、PR 模板、代理协作。
+
+日常三条：
+
+```bash
+python tools/git/flow.py status    # 领先/落后、脏文件、冲突
+python tools/git/flow.py sync      # fetch + rebase（--autostash 可带未提交改动）
+python tools/git/flow.py ship -m "feat(fx): ..." --test   # 门禁 → 提交；加 --push 才推
+```
+
+本仓库一次性配置：
+
+```bash
+git config --local pull.rebase true
+git config --local rebase.autoStash true
+git config --local rerere.enabled true
+git config --local merge.conflictStyle zdiff3
+git config --local commit.template .gitmessage
+```
+
+约束：`main` 不直接开发；一个提交只回答一个问题；代理只推 `agent/*`，禁止 push `main`。
+
 ### 数据表
 
 超能已统一为图鉴体系：396 条条目定义在 `Code/Realm/AbilityCodex/AbilityCodexData.*.cs`（12 系 × 33 条），
