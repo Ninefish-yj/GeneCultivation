@@ -298,7 +298,7 @@
   "god_death_matter_1": "Gold and stone crumble, matter returns to dust.",
   "sect_rank_probation_desc": "New member who just joined, under probation",
   "graph_advance_success": "Unit {0} advance successful! Tier {1} -> Tier {2}",
-  "dim_window_cultivation_buff": "Cultivate in dimension space, speed +100%\nAutomatically effective after entering dimension space",
+  "dim_window_cultivation_buff": "Energy grows each year in dimension space (scaled by stability and ruler multiplier)\nAutomatically effective after entering",
   "realm_feature": "[Feature] {0}",
   "sect_rank_leader_desc": "Highest leader of the sect, making major decisions",
   "codex_source_locked": "Source not unfolded, cannot be actively obtained.",

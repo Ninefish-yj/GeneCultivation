@@ -316,7 +316,7 @@
   "god_death_matter_1": "金石崩解，物质归尘。",
   "sect_rank_probation_desc": "刚加入组织，正在考察期的新人",
   "graph_advance_success": "单位 {0} 晋升成功！",
-  "dim_window_cultivation_buff": "在维度空间内修炼，速度提升100%\n进入维度空间后自动生效",
+  "dim_window_cultivation_buff": "维度内能量逐年增长（受空间稳定性与主宰倍率影响）\n进入维度空间后自动生效",
   "realm_feature": "【特色】{0}",
   "sect_rank_leader_desc": "组织最高领导人，决策组织重大事务",
   "codex_source_locked": "本源未展开，无法主动获得。",
