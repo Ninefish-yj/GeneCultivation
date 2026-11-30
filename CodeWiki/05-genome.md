@@ -17,7 +17,7 @@
 基因 ID 规则：
 
 - `gene_ess_*`：本质基因（如 `gene_ess_fire_1` ~ `gene_ess_fire_4`）；
-- `gene_mech_*`：机制基因；
+- ~~`gene_mech_*`~~：机制基因（#285 已整体下线，仅剩旧档迁移时的清洗逻辑）；
 - `gene_super_source`：超能本源；
 - 旧 `gene_*` 命名在 v0.26.0 全部作废（不兼容旧档）。
 

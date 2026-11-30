@@ -337,7 +337,6 @@ def build():
             **r,
             'ess':ess,'mgene':mgene,'rank':gene_rank,
             'ess_gene':f'gene_ess_{ess}_{gene_rank}',
-            'mech_gene':f'gene_mech_{mgene}_{gene_rank}',
             'n1':n1,'n2':n2,'n3':n3,
             'passive':passive,'passive_desc':passive_desc,'trigger':trigger,
             'mech_desc':mech_desc,'d2':d2,'d3':d3,
@@ -364,14 +363,14 @@ def emit_docs(rows):
     # CSV
     with open(os.path.join(BASE,'机制基因映射表.csv'),'w',newline='',encoding='utf-8-sig') as f:
         w=csv.writer(f)
-        w.writerow(['编号','名称','英文名','系列','异能品质Tier','本源基因','机制基因','基因阶位',
+        w.writerow(['编号','名称','英文名','系列','异能品质Tier','本源基因','基因阶位',
                     '一段名','一段阶位','一段解锁','一段机制文案',
                     '二段名','二段阶位','二段解锁','二段升华描述',
                     '三段名','三段阶位','三段解锁','三段升华描述',
                     '被动','被动常驻','触发条件','连招配合','机制解读'])
         for r in rows:
             s1,s2,s3=stage_map[r['num']]
-            w.writerow([r['num'],r['name'],r['nameEn'],r['series'],r['tier'],r['ess_gene'],r['mech_gene'],r['rank'],
+            w.writerow([r['num'],r['name'],r['nameEn'],r['series'],r['tier'],r['ess_gene'],r['rank'],
                         r['n1'],s1['tier_name'],s1['realm_gate'],r['mech'],
                         r['n2'],s2['tier_name'],s2['realm_gate'],r['d2'],
                         r['n3'],s3['tier_name'],s3['realm_gate'],r['d3'],
@@ -380,7 +379,7 @@ def emit_docs(rows):
     js=[]
     for r in rows:
         t=int(r['tier']); sm=stage_map[r['num']]
-        item={k:r[k] for k in ['num','name','nameEn','series','tier','ess_gene','mech_gene','mgene','ess','rank',
+        item={k:r[k] for k in ['num','name','nameEn','series','tier','ess_gene','mgene','ess','rank',
                                     'passive','passive_desc','trigger','combo','combo_desc','mech_desc','effect','pattern','costKind','status']}
         item['quality_tier']=t  # 异能品质：超能固有阶位1~9，觉醒定相终身锁定
         item['tier_name']=TIER_NAME[t]
@@ -428,7 +427,7 @@ def emit_docs(rows):
             '',
             f"### 专属基因机制映射",
             f"- 本源基因：`{r['ess_gene']}`（{eszh}·{r['rank']}阶）　→ {ESS_EFFECT.get(r['ess'],'属性增益')}",
-            f"- 机制基因：`{r['mech_gene']}`（{eff}·{r['rank']}阶）　→ {MECH_EFFECT.get(r['mgene'],'战斗效能提升')}",
+            f"- 机制基因：{eff}·{r['rank']}阶　→ {MECH_EFFECT.get(r['mgene'],'战斗效能提升')}",
             f"- 机制解读：{r['mech_desc']}",
             '',
             f"### 三段成长（进化链切片）",
