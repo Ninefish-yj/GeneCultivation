@@ -3029,6 +3029,8 @@
   "EnableCelestialAura Description": "Nivel 12: dos orbitas; nivel 13: tres orbitas y un planeta con anillo. Desactivado: el nivel 13 vuelve a los tres anillos.",
   "EnableCosmicDomain": "Domain nebula",
   "EnableCosmicDomain Description": "Tier 12 true gods unfold a 22–30 tile deep-space field in combat — nebula bands, a sun and meteors. Off: only the foot sigil and close star orbits remain.",
+  "EnableDharmaFigure": "Overgod Dharma form",
+  "EnableDharmaFigure Description": "On reaching tier 13 a ~11-tile robed figure rises from the ground — skirt unfolding, a core of light in its chest — then dissolves after ~5 seconds. One-shot on breakthrough, never persistent.",
   "EnableBreakthroughCamera": "Zoom de camara en avance",
   "EnableBreakthroughCamera Description": "Desde el nivel 10, la camara se acerca una vez al ascendido y se queda ahi; nunca retrocede. Desactivado: la camara no se mueve.",
   "DifficultyScale": "Escala de dificultad",

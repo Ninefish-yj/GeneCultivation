@@ -1,7 +1,7 @@
 // ============================================================
 // 星辰绕身·常驻光环（v1.0.5）
 //
-// 替换 13 阶原来的「三层镂空法阵环」：执道境不该踩着一块地砖，
+// 替换 13 阶原来的「三层镂空法阵环」：超神不该踩着一块地砖，
 // 而是星辰绕体——三圈倾斜的像素虚线椭圆，轨道前半压在本体之上、
 // 后半藏在本体之下，亮头沿轨道掠过，行星与星尘点缀其间。
 //
@@ -19,7 +19,7 @@ namespace Code.Combat.Fx
 {
     public static class CelestialAuraFx
     {
-        /// <summary>挂载门槛：12 阶（真神）两条轨道，13 阶（超神/执道境）三条轨道 + 行星。</summary>
+        /// <summary>挂载门槛：12 阶（真神）两条轨道，13 阶（超神）三条轨道 + 行星。</summary>
         internal const int MinTier = 12;
         private const int MaxBodies = 6;
         private const float ScanEvery = 0.5f;

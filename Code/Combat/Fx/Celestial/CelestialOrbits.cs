@@ -63,7 +63,7 @@ namespace Code.Combat.Fx
         /// <summary>
         /// 取某阶位第 index 条轨道。半径按阶位微调：
         /// 12 阶两条轨道收得较紧（真神只是"星尘随身"），
-        /// 13 阶三条轨道铺到约 2.9 倍身高（执道境的"诸星绕身"）。
+        /// 13 阶三条轨道铺到约 2.9 倍身高（超神的"诸星绕身"）。
         /// </summary>
         internal static CelestialOrbitSpec Spec(int pTier, int pIndex)
         {

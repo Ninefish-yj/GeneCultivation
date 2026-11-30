@@ -3029,6 +3029,8 @@
   "EnableCelestialAura Description": "Stufe 12: zwei Sternbahnen, Stufe 13: drei Bahnen plus Ringplanet. Aus: Stufe 13 nutzt wieder die drei Sigill-Ringe.",
   "EnableCosmicDomain": "Domain nebula",
   "EnableCosmicDomain Description": "Tier 12 true gods unfold a 22–30 tile deep-space field in combat — nebula bands, a sun and meteors. Off: only the foot sigil and close star orbits remain.",
+  "EnableDharmaFigure": "Overgod Dharma form",
+  "EnableDharmaFigure Description": "On reaching tier 13 a ~11-tile robed figure rises from the ground — skirt unfolding, a core of light in its chest — then dissolves after ~5 seconds. One-shot on breakthrough, never persistent.",
   "EnableBreakthroughCamera": "Kamera-Zoom bei Durchbruch",
   "EnableBreakthroughCamera Description": "Ab Stufe 10 faehrt die Kamera einmalig auf den Aufsteiger zu und bleibt dort - kein Zurueckziehen. Aus: Kamera bleibt unveraendert.",
   "DifficultyScale": "Schwierigkeitsskala",

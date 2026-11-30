@@ -3030,6 +3030,8 @@
   "EnableCelestialAura Description": "12 階真神兩圈星軌、13 階超神三圈星軌並附行星；關閉後 13 階回到三層法陣環。",
   "EnableCosmicDomain": "領域星雲",
   "EnableCosmicDomain Description": "12 階真神戰鬥中鋪開 22~30 格深空：兩條星雲帶、恆星與流星；關閉後只保留腳下法陣與貼身星軌。",
+  "EnableDharmaFigure": "超神法相",
+  "EnableDharmaFigure Description": "13 階成道瞬間從地裡立起一尊約 11 格高的長袍人影：裙襬層層鋪開，胸口亮起光核，約 5 秒後化散。只在突破時演一次，不常駐。",
   "EnableBreakthroughCamera": "突破鏡頭推近",
   "EnableBreakthroughCamera Description": "10 階以上突破時鏡頭單程推向突破者並停住，不回拉；關閉後機位完全不動。",
   "DifficultyScale": "難度倍率",

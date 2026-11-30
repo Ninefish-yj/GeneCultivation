@@ -3029,6 +3029,8 @@
   "EnableCelestialAura Description": "12-й ранг: две орбиты; 13-й: три орбиты и планета с кольцом. Выкл.: 13-й ранг снова использует три кольца.",
   "EnableCosmicDomain": "Domain nebula",
   "EnableCosmicDomain Description": "Tier 12 true gods unfold a 22–30 tile deep-space field in combat — nebula bands, a sun and meteors. Off: only the foot sigil and close star orbits remain.",
+  "EnableDharmaFigure": "Overgod Dharma form",
+  "EnableDharmaFigure Description": "On reaching tier 13 a ~11-tile robed figure rises from the ground — skirt unfolding, a core of light in its chest — then dissolves after ~5 seconds. One-shot on breakthrough, never persistent.",
   "EnableBreakthroughCamera": "Приближение камеры при прорыве",
   "EnableBreakthroughCamera Description": "С 10-го ранга камера один раз приближается к прорывающемуся и остаётся там - без отъезда. Выкл.: камера не двигается.",
   "DifficultyScale": "Шкала сложности",

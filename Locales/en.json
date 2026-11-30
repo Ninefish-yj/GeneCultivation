@@ -3019,6 +3019,8 @@
   "EnableCelestialAura Description": "Tier 12 true gods carry two star orbits; tier 13 overlords carry three plus a ringed planet. Off: tier 13 falls back to the three-ring sigil.",
   "EnableCosmicDomain": "Domain nebula",
   "EnableCosmicDomain Description": "Tier 12 true gods unfold a 22–30 tile deep-space field in combat — nebula bands, a sun and meteors. Off: only the foot sigil and close star orbits remain.",
+  "EnableDharmaFigure": "Overgod Dharma form",
+  "EnableDharmaFigure Description": "On reaching tier 13 a ~11-tile robed figure rises from the ground — skirt unfolding, a core of light in its chest — then dissolves after ~5 seconds. One-shot on breakthrough, never persistent.",
   "EnableBreakthroughCamera": "Breakthrough camera push",
   "EnableBreakthroughCamera Description": "For tiers 10+, the camera pushes in on the ascender once and stays there - it never pulls back. Turn off to leave the camera untouched.",
   "DifficultyScale": "Difficulty scale",

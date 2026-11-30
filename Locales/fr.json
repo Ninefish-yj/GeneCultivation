@@ -3029,6 +3029,8 @@
   "EnableCelestialAura Description": "Palier 12 : deux orbites ; palier 13 : trois orbites et une planete a anneau. Desactive : retour aux trois anneaux.",
   "EnableCosmicDomain": "Domain nebula",
   "EnableCosmicDomain Description": "Tier 12 true gods unfold a 22–30 tile deep-space field in combat — nebula bands, a sun and meteors. Off: only the foot sigil and close star orbits remain.",
+  "EnableDharmaFigure": "Overgod Dharma form",
+  "EnableDharmaFigure Description": "On reaching tier 13 a ~11-tile robed figure rises from the ground — skirt unfolding, a core of light in its chest — then dissolves after ~5 seconds. One-shot on breakthrough, never persistent.",
   "EnableBreakthroughCamera": "Zoom camera a la percee",
   "EnableBreakthroughCamera Description": "A partir du palier 10, la camera avance une fois vers l'ascendant et y reste ; aucun retour. Desactive : camera inchangee.",
   "DifficultyScale": "Échelle de difficulté",

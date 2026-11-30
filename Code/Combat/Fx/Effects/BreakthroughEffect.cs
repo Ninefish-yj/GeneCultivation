@@ -48,8 +48,10 @@ namespace Code.Combat.Fx
                 if (t >= 13)
                 {
                     try { CombatFxCinema.Dim(0.35f, Color.white, 0.25f); CombatFxCinema.Undim(0.45f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                    // v1.0.5：执道境成道瞬间，诸星自体内炸开一圈（之后转为常驻绕身）
+                    // v1.0.5：超神成道瞬间，诸星自体内炸开一圈（之后转为常驻绕身）
                     try { CelestialAuraFx.Burst(actor); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                    // v1.0.7：长袍法相从地里撑起，5.4 秒后化散（一次性，不常驻）
+                    try { DharmaFx.Begin(actor); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 }
             }
             catch (Exception e)

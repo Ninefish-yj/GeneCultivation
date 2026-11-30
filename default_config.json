@@ -345,6 +345,12 @@
       "Callback": "GeneCultivationConfig:EnableCosmicDomainCallBack"
     },
     {
+      "Id": "EnableDharmaFigure",
+      "Type": "SWITCH",
+      "BoolVal": true,
+      "Callback": "GeneCultivationConfig:EnableDharmaFigureCallBack"
+    },
+    {
       "Id": "DifficultyScale",
       "Type": "SLIDER",
       "FloatVal": 1.0,

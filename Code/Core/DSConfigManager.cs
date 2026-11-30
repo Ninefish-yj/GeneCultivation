@@ -144,8 +144,11 @@ namespace Code.Core
         /// <summary>v1.0.5：高阶星辰绕身（12 阶真神两条轨道 / 13 阶超神三条轨道 + 带环行星）。关闭后 13 阶回到三层法阵环。</summary>
         public static bool EnableCelestialAura = true;
 
-        /// <summary>v1.0.6：领域全屏星云（12 阶真神战斗中铺开 22~30 格深空盘 + 星云带 + 恒星/行星/流星）。关闭后只保留脚下法阵与贴身星轨。</summary>
+        /// <summary>v1.0.6：领域全屏星云（12 阶真神战斗中铺开 22~30 格深空盘 + 星云带 + 恒星/流星，不画行星）。关闭后只保留脚下法阵与贴身星轨。</summary>
         public static bool EnableCosmicDomain = true;
+
+        /// <summary>v1.0.7：13 阶超神法相（成道瞬间立起一尊 11 格高的长袍人影，约 5.4 秒后化散）。关闭后只保留星爆与常驻星轨。</summary>
+        public static bool EnableDharmaFigure = true;
 
         /// <summary>v1.0.4：高境界突破镜头推近（10 阶+）。开启后突破瞬间镜头单程推向突破者并停住，不回拉；关闭后机位完全不动。</summary>
         public static bool EnableBreakthroughCamera = true;
@@ -197,6 +200,13 @@ namespace Code.Core
         {
             EnableCosmicDomain = newValue;
             try { DSDebug.Verbose("[GeneCultivation] 领域星云: " + (newValue ? "开" : "关")); } catch { }
+        }
+
+        /// <summary>v1.0.7：法相回调。关闭后正在演出的法相会自然播完，不再触发新的。</summary>
+        public static void EnableDharmaFigureCallBack(bool newValue)
+        {
+            EnableDharmaFigure = newValue;
+            try { DSDebug.Verbose("[GeneCultivation] 超神法相: " + (newValue ? "开" : "关")); } catch { }
         }
 
         /// <summary>v1.0.4：突破镜头推近回调。关闭后由表现层自己在下一帧发现并交还机位（Core 不反向引用表现层）。</summary>
