@@ -31,8 +31,9 @@ namespace Code.Combat.Fx
         /// <summary>开始退场的时刻。</summary>
         internal const float FadeStart = 4.2f;
 
-        /// <summary>飘带条数。</summary>
-        internal const int RibbonCount = 12;
+        /// <summary>飘带条数。用 readonly 而非 const：Spread 里保留了 RibbonCount≤1 的除零防御，
+        /// 写成 const 会让编译器把该分支判为不可达（CS0162）。</summary>
+        internal static readonly int RibbonCount = 12;
 
         /// <summary>躯干高度（腰 → 头顶，格）。</summary>
         internal const float Height = 11f;
