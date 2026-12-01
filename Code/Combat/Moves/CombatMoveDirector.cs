@@ -165,12 +165,9 @@ namespace Code.Combat.Moves
         private static void Charge(CombatMove move, Actor by, Vector2 pos, int tier)
         {
             if (!CanFull(pos)) return;
-            pos.y += 0.17f;
-            Color c = TierColor(tier);
-            float chargeSize = move.Weight == MoveWeight.Ultimate ? 0.32f : 0.2f;
-            CombatFxCore.Spawn(CombatFxArt.Burst, pos, 1f / 21f, 0.3f, FxLayer.Over, 28)
-                .Color(c, new Color(c.r, c.g, c.b, 0f))
-                .Sized(chargeSize, chargeSize * 0.38f);
+            float pScale = move.Weight == MoveWeight.Ultimate ? 1.5f
+                : move.Weight == MoveWeight.Heavy ? 1.25f : 1f;
+            CombatFxDirector.ChargeOrb(by, pos, tier, pScale);
             try { Code.Combat.AI.CombatRead.NotifyCharge(by, pos, tier); }
             catch (System.Exception dsExI) { Code.Core.DSDebug.Verbose("[Interrupt] " + dsExI.Message); }
         }
