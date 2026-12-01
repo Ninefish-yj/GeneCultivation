@@ -55,3 +55,8 @@ push.log
 /Locales/_translation_gaps.txt
 __pycache__/
 /tools/dev_panel*.log
+
+# 技巧层审计过程稿：仅两个证据 csv 随方案稿入库追溯，其余脚本/转储本地留存
+/AbilitySystemDesign/skill-fx-audit/*
+!/AbilitySystemDesign/skill-fx-audit/technique_mapping.csv
+!/AbilitySystemDesign/skill-fx-audit/all_entries.csv
