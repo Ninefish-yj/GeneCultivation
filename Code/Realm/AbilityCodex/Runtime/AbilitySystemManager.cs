@@ -167,7 +167,7 @@ namespace Code.Realm.AbilityCodex
 
             if (!AbilityCastLifecycle.ShouldCharge(e, tier, highSpeed))
             {
-                ReleaseCast(ctx, system, state, e, target, center, stage, techniqueSkill, variantPlan);
+                ReleaseCast(ctx, system, state, e, target, center, stage, techniqueSkill, variantPlan, tier);
                 return true;
             }
 
@@ -204,7 +204,7 @@ namespace Code.Realm.AbilityCodex
         /// 同步路径与蓄力延迟路径共用，保持现行顺序。</summary>
         private static void ReleaseCast(AbilityCastContext pCtx, AbilitySystem pSystem,
             AbilityRuntimeState pState, AbilityCodexEntry pEntry, Actor pTarget, Vector2 pCenter,
-            int pStage, CodexSkill pTechniqueSkill, CodexVariantPlan pPlan)
+            int pStage, CodexSkill pTechniqueSkill, CodexVariantPlan pPlan, int pTier)
         {
             Actor caster = pCtx != null ? pCtx.Caster : null;
 
@@ -233,6 +233,10 @@ namespace Code.Realm.AbilityCodex
                 pState.CastCount++;
                 pState.LastCastAt = Time.realtimeSinceStartup;
             }
+
+            // 条目层连招演出链（#397）：释放结算完成后追加 Fx-only 后续 cue；资格/段数/中断校验在链内自决。
+            try { CodexComboChain.OnReleased(pCtx, pTier); }
+            catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] combo " + (pEntry != null ? pEntry.Id : "?") + " " + ex.Message); }
         }
 
         /// <summary>蓄力 cue 回调桥接：登记册校验通过后交回释放结算。</summary>
@@ -240,8 +244,11 @@ namespace Code.Realm.AbilityCodex
         {
             if (pPending == null || pPending.Ctx == null) return;
             AbilityCastContext ctx = pPending.Ctx;
+            int relTier = 0;
+            try { relTier = CultivationData.GetRealmTier(ctx.Caster); }
+            catch (System.Exception) { }
             ReleaseCast(ctx, pPending.System, pPending.State, pPending.Entry, pPending.Target,
-                ctx.Center, ctx.Stage, ctx.TechniqueSkill, pPending.VariantPlan);
+                ctx.Center, ctx.Stage, ctx.TechniqueSkill, pPending.VariantPlan, relTier);
         }
 
         /// <summary>外部取消待施放蓄力（中断接线入口）。</summary>
