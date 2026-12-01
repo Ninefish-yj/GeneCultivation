@@ -5,12 +5,15 @@ namespace Code.Combat.Fx
 {
     public sealed class UltimateSequence
     {
+        // 不可变快照：构造时定，运行期不变。
         public Actor AnchorActor;
         public Vector2 AnchorPoint;
         public Color Color;
         public int Tier;
 
         private readonly PhaseTrack[] _tracks;
+
+        // 推进器状态：游标 / 阶段年龄 / 结束标记。
         private int _cursor;
         private float _phaseAge;
         private bool _done;
@@ -37,7 +40,7 @@ namespace Code.Combat.Fx
         {
             if (_done) return false;
             if (_tracks.Length == 0) { _done = true; return false; }
-            if (AnchorActor != null && !AnchorActor.isAlive()) { Finish(); return false; }
+            if (AnchorActor != null && !AnchorActor.isAlive()) { FinishSequence(); return false; }
 
             PhaseTrack track = _tracks[_cursor];
             _phaseAge += dt;
@@ -45,9 +48,9 @@ namespace Code.Combat.Fx
             if (_phaseAge >= track.Duration)
             {
                 _cursor++;
-                if (_cursor >= _tracks.Length) { Finish(); return false; }
+                if (_cursor >= _tracks.Length) { FinishSequence(); return false; }
                 _phaseAge = 0f;
-                EnterTrack(_tracks[_cursor]);
+                PlayTrackCinema(_tracks[_cursor]);
             }
             return true;
         }
@@ -55,10 +58,13 @@ namespace Code.Combat.Fx
         public void Start()
         {
             if (_tracks.Length == 0) { _done = true; return; }
-            EnterTrack(_tracks[0]);
+            PlayTrackCinema(_tracks[0]);
         }
 
-        private void EnterTrack(PhaseTrack track)
+        /// <summary>
+        /// 消费方：单条 track 进入时的 cinema 副作用与 OnEnter 回调。
+        /// </summary>
+        private void PlayTrackCinema(PhaseTrack track)
         {
             try
             {
@@ -73,7 +79,10 @@ namespace Code.Combat.Fx
             catch (Exception e) { Code.Core.DSDebug.Verbose("[UltimateSeq] " + e.Message); }
         }
 
-        private void Finish()
+        /// <summary>
+        /// 消费方：序列结束时的 Undim 收尾。
+        /// </summary>
+        private void FinishSequence()
         {
             _done = true;
             try { CombatFxCinema.Undim(0.5f); }
