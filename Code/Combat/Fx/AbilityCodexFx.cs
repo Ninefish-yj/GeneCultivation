@@ -122,6 +122,10 @@ namespace Code.Combat.Fx
                         break;
                 }
 
+                // 条目层普及原语：出手残像(#393) 与破空风线(#394)，选型与分级各自封闭在分部文件内。
+                EntryTrail(pCaster, pPos, pEntry, pTarget, pStage, pPlan);
+                EntrySwoosh(pCaster, pPos, pEntry, pTarget, pStage, pPlan);
+
                 // 收敛：一个技能只跑一套连贯特效 = 主形态(上方switch) + 命中反馈 + 细节层。
                 // 不再叠加 Ambient/Extras/Accent/Vanilla 四套独立系统，避免画面糊成一团。
                 SpawnImpact(pCaster, pPos, tint, fx, scale, time, pEntry.Pattern);
