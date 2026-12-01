@@ -6,6 +6,10 @@ namespace Code.Combat.Fx
 {
     public static partial class CombatFxDirector
     {
+        // 突破仪式演出（#319）：现有 t≥11 / t≥13 程序化链保持不动——t≥11 走 DragonSerpentFx.Start；
+        // t≥13 走 CelestialAuraFx.Burst + DharmaFx.Begin + 成道白幕。高阶人形演出（人形虚影 /
+        // 人形手绘帧书）属美术资源线：外部 HandDrawn 目录已出包，本轮不产资源、不新造图元/帧书；
+        // 后续若强化程序化虚影，只复用既有 DragonSerpent / Celestial / Dharma 链等原语。
         public static void BreakthroughCeremony(Actor actor, int newTier, bool force = false)
         {
             try

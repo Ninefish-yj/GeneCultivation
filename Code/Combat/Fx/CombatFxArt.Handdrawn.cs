@@ -7,6 +7,10 @@ namespace Code.Combat.Fx
 {
     internal static partial class CombatFxArt
     {
+        // Hand* 贴图（#346）：以下 16 张均为加载期程序化烘焙的单帧 Sprite（Make* 原语生成），
+        // 不是外部手绘帧书。运行时被 StageSpec 段规格、SkillData 技巧选型、残留/环境/召唤/增益
+        // 等多条路径在用（经 AbilityCodexArt.TryResolve 按键路由，或属性直引）；
+        // 禁止误删、替换、改名。与 gc_* 外部死绑定帧书 id 严格区分：gc_* 目录已出包、运行时不消费。
 
         private static Sprite _handRuneRing;
         internal static Sprite HandRuneRing { get { EnsureInit(); return _handRuneRing; } }
@@ -45,6 +49,9 @@ namespace Code.Combat.Fx
         private static Sprite _handCultivatorMark;
         internal static Sprite HandCultivatorMark { get { EnsureInit(); return _handCultivatorMark; } }
 
+        // 外部覆写尝试：按 fx/<key> 查包内 GameResources/fx/ 图标。HandDrawn/ 源目录不进包，
+        // 发行包内该查找恒 miss，返回程序化烘焙兜底；命中时才把键记入 _externalKeys（供帧书路径避让）。
+        // 注意：这里覆写的仍是上面的 Hand* / Detailed* 单帧贴图，与 gc_* 帧书死字段无关。
         private static void ApplyExternalOverrides()
         {
             _detailedFireVortex = Ext("DetailedFireVortex", _detailedFireVortex);

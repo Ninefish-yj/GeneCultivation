@@ -3,6 +3,17 @@ using UnityEngine;
 
 namespace Code.Combat.Fx
 {
+    // 内置程序化帧书（9 种 FxFlipKind）：加载期按像素原语烘焙帧序列，运行时由
+    // TryFlipForKey / TryFlipAny 按 art 键匹配消费，是当前帧书演出的唯一实际来源。
+    //
+    // 与外部手绘素材的分界（#307 / #346）：
+    // - gc_* 外部帧书 id：源素材在 HandDrawn/effects/<id>/，目录已隔离出模组包，
+    //   运行时不接通；Spec.FrameBook 与 framebook_map.json 仅作蓝图留档，不会进入本类。
+    // - Hand* 贴图：见 CombatFxArt.Handdrawn.cs，是加载期程序化烘焙单帧贴图，被多处在用，
+    //   与 gc_* 死绑定帧书不是同一类，禁止误删/替换/改名。
+    //
+    // #319：本轮不新增人形手绘帧书（美术资源线，外部目录已出包）；高阶突破复用既有
+    // DragonSerpent / Celestial / Dharma 链；如需强化程序化虚影，只复用既有原语，不新造图元/帧书。
     internal enum FxFlipKind
     {
         Flame = 0,
@@ -44,6 +55,8 @@ namespace Code.Combat.Fx
 
         internal static bool TryFlipForKey(string pKey, out FxFlipbook pBook)
         {            pBook = default(FxFlipbook);
+            // 外部图标键（Ext 命中过的）不进内置帧书；gc_* 死绑定帧书 id 同样匹配不到任何
+            // case，走 default 返回 false——本类不做外部目录查找，外部素材已出包（#307）。
             if (_externalKeys.Contains(pKey)) return false;
             switch (pKey)
             {

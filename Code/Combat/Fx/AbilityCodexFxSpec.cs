@@ -10,6 +10,10 @@ namespace Code.Combat.Fx
         internal readonly int Stage;
         internal readonly string Art;
         internal readonly string SubArt;
+        // [帧书蓝图·死字段] (#307) 运行时无读取方：gc_* 外部手绘帧书目录 HandDrawn/effects/<id>/
+        // 已隔离出模组包（打包仅含 Code/Locales/GameResources），运行时不接通；本字段与
+        // AbilitySystemDesign/framebook_map.json 仅作指派蓝图留档，不参与演出结算。
+        // 帧书实际解析走 fx.Art / Skill.Art 键匹配内置程序化帧书（AbilityCodexArt.TryResolveFrames）。
         internal readonly string FrameBook;
         internal readonly float Scale;
         internal readonly float TimeMult;
@@ -39,6 +43,7 @@ namespace Code.Combat.Fx
             Stage = pStage;
             Art = pArt;
             SubArt = pSubArt;
+            // pFrameBook：蓝图留档值，运行时不消费（见 FrameBook 字段注释 #307）。
             FrameBook = pFrameBook ?? "";
             Scale = pScale;
             TimeMult = pTimeMult;
