@@ -20,7 +20,7 @@ namespace Code.Combat.Fx
                 new float[] { 0.23f, 0.40f, 0.79f, 0.52f, 1.18f, 0.38f, 1.46f, 0.95f, 0.00f, 1.25f, 43.09f, 2.00f, 0.35f, 1.58f, 0.13f, 1.07f, 1.37f, 1.70f, 0.67f, 0.92f, 1.03f, 0.25f, 0.51f, 0.00f, 0.00f, 0.56f, 0.10f, 1.00f, 3.00f },
                 "DetailedSealArray|RuneRing|DetailedCompositeShockRings|Burst", 3, 0, 3, 4, ""),
             new CodexStageFx("sprite_332", 1, "AtomRing", "DetailedMetalLotus", 1.00f, 1.00f, 0xA8B8C8u, false,
-                new float[] { 0.11f, 0.17f, 0.41f, 0.28f, 0.63f, 0.51f, 0.46f, 0.95f, 0.00f, 0.86f, 12.00f, 1.00f, 0.40f, 0.69f, 0.05f, 1.17f, 0.91f, 2.60f, 0.27f, 1.19f, 1.55f, -0.26f, 1.09f, 0.00f, 0.00f, 0.64f, 0.00f, 2.00f, 1.00f },
+                new float[] { 0.11f, 0.17f, 0.41f, 0.28f, 0.63f, 0.51f, 0.510f, 0.95f, 0.00f, 0.86f, 12.00f, 1.00f, 0.40f, 0.69f, 0.05f, 1.17f, 0.91f, 2.60f, 0.27f, 1.19f, 1.55f, -0.26f, 1.09f, 0.00f, 0.00f, 0.64f, 0.00f, 2.00f, 1.00f },
                 "", 0, 0, 1, 4, ""),
             new CodexStageFx("sprite_332", 2, "AtomRing", "DetailedMetalLotus", 1.36f, 1.30f, 0xACBCCBu, false,
                 new float[] { 0.14f, 0.22f, 0.54f, 0.37f, 0.83f, 0.57f, 0.62f, 0.95f, 0.00f, 1.13f, 20.29f, 2.00f, 0.47f, 0.98f, 0.07f, 1.21f, 0.97f, 2.85f, 0.39f, 1.31f, 1.66f, -0.32f, 1.25f, 0.00f, 0.00f, 0.72f, 0.05f, 2.00f, 1.00f },
