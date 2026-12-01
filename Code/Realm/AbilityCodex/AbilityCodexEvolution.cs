@@ -71,6 +71,7 @@ namespace Code.Realm.AbilityCodex
             AbilityCodexIdentity.EnsureBase(pActor);
             AbilityCodexIdentity.Set(pActor, target);
             AbilityCodexIdentity.RecordOrigin(pActor, true);
+            AbilityCodexTechniqueAffinity.BindForActor(pActor, target);
             pResult = target;
             Code.Core.DSDebug.Verbose("[GeneCultivation] " + pActor.getName() + " 超能进化=" + current.Name
                 + " → " + target.Name + "（" + AbilityCodexStages.StageOf(pActor) + "段："

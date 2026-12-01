@@ -12,9 +12,12 @@ namespace Code.Realm.AbilityCodex
         internal readonly AbilitySystem System;
         internal readonly AbilityRuntimeState State;
         internal readonly int Stage;
+        internal readonly TechniqueId Technique;
+        internal readonly CodexSkill TechniqueSkill;
 
         internal AbilityCastContext(Actor pCaster, Actor pTarget, Vector2 pCenter,
-            AbilityCodexEntry pEntry, AbilitySystem pSystem, AbilityRuntimeState pState, int pStage)
+            AbilityCodexEntry pEntry, AbilitySystem pSystem, AbilityRuntimeState pState, int pStage,
+            TechniqueId pTechnique = TechniqueId.None, CodexSkill pTechniqueSkill = null)
         {
             Caster = pCaster;
             Target = pTarget;
@@ -23,6 +26,8 @@ namespace Code.Realm.AbilityCodex
             System = pSystem;
             State = pState;
             Stage = pStage;
+            Technique = pTechnique;
+            TechniqueSkill = pTechniqueSkill;
         }
     }
 }

@@ -10,6 +10,7 @@ namespace Code.Realm.AbilityCodex
         public const string KeyOrigin = "ds_codex_origin";
         public const string KeyEvolveCount = "ds_codex_evolve_count";
         public const string KeyAwakenYear = "ds_codex_awaken_year";
+        public const string KeyTechnique = "ds_codex_technique";
 
         public static string GetId(Actor pActor)
         {
@@ -121,6 +122,18 @@ namespace Code.Realm.AbilityCodex
             string raw = GetString(pActor, KeyAwakenYear);
             int value;
             return int.TryParse(raw, out value) ? value : 0;
+        }
+
+        /// <summary>读取单位已绑技巧；读不到/无法解析/空白回落 <see cref="TechniqueId.None"/>。事实来源即本 key。</summary>
+        public static TechniqueId GetTechnique(Actor pActor)
+        {
+            return TechniqueIds.Parse(GetString(pActor, KeyTechnique));
+        }
+
+        /// <summary>写入技巧；<see cref="TechniqueId.None"/> 时移除 key（未绑定）。</summary>
+        public static void SetTechnique(Actor pActor, TechniqueId pTechnique)
+        {
+            SetRaw(pActor, KeyTechnique, TechniqueIds.ToIdString(pTechnique));
         }
 
         private static string GetString(Actor pActor, string pKey)

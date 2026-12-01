@@ -34,6 +34,7 @@ namespace Code.Realm.AbilityCodex
 
             AbilityCodexIdentity.Set(pActor, picked);
             AbilityCodexIdentity.RecordOrigin(pActor, false);
+            AbilityCodexTechniqueAffinity.BindForActor(pActor, picked);
             UnlockGenes(pActor, picked);
 
             Code.Core.DSDebug.Verbose("[GeneCultivation] " + pActor.getName() + " 觉醒超能=" + picked.Name
@@ -41,7 +42,7 @@ namespace Code.Realm.AbilityCodex
             return picked;
         }
 
-        private static float WeightOf(Actor pActor, AbilityCodexEntry pEntry, int pRealmTier)
+        internal static float WeightOf(Actor pActor, AbilityCodexEntry pEntry, int pRealmTier)
         {
             if (pEntry == null) return 0f;
             float weight = RarityWeight(pEntry.Tier);

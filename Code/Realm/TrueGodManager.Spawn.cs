@@ -173,6 +173,9 @@ namespace Code.Realm
 					{
 						Code.Realm.AbilityCodex.AbilityCodexAffinity.RollForActor(god);
 					}
+					Code.Realm.AbilityCodex.AbilityCodexEntry godEntry = Code.Realm.AbilityCodex.AbilityCodexIdentity.Get(god);
+					if (godEntry != null)
+						Code.Realm.AbilityCodex.AbilityCodexTechniqueAffinity.BindForActor(god, godEntry);
 				}
 				catch (System.Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 放置超能恢复异常: " + ex.Message); }
 

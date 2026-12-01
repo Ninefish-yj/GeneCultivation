@@ -13,10 +13,20 @@ namespace Code.Combat.Fx
 
         public static void Play(Actor pCaster, Vector2 pPos, AbilityCodexEntry pEntry, Actor pTarget = null)
         {
-            Play(pCaster, pPos, pEntry, pTarget, 1);
+            Play(pCaster, pPos, pEntry, pTarget, 1, null);
         }
 
         public static void Play(Actor pCaster, Vector2 pPos, AbilityCodexEntry pEntry, Actor pTarget, int pStage)
+        {
+            Play(pCaster, pPos, pEntry, pTarget, pStage, null);
+        }
+
+        /// <summary>
+        /// pSkill 为技巧层 × 段位选型技能；逐字段独立回退：Skill 选型 → 条目级 StageSpec → 条目兜底。
+        /// pSkill 为 null 时现有演出行为逐字段不变。Pattern 形态跟随 entry.Pattern 不覆盖；
+        /// Skill.EffectKind/StatusId/TargetTier 属机制字段，本期不进 Fx 结算。
+        /// </summary>
+        public static void Play(Actor pCaster, Vector2 pPos, AbilityCodexEntry pEntry, Actor pTarget, int pStage, CodexSkill pSkill)
         {
             if (pEntry == null) return;
             try
@@ -29,22 +39,28 @@ namespace Code.Combat.Fx
                     return;
                 }
 
-                Sprite art = AbilityCodexArt.TryResolve(fx.Art) ?? AbilityCodexArt.Resolve(pEntry.Art);
-                Sprite sub = string.IsNullOrEmpty(fx.SubArt) ? null : AbilityCodexArt.TryResolve(fx.SubArt);
-                if (sub == null && !string.IsNullOrEmpty(pEntry.SecondaryArt))
-                    sub = AbilityCodexArt.TryResolve(pEntry.SecondaryArt);
+                Sprite art = ResolveSkillArt(pSkill, fx, pEntry);
+                Sprite sub = ResolveSkillSubArt(pSkill, fx, pEntry);
 
+                string frameKey = pSkill != null && !string.IsNullOrEmpty(pSkill.Art) ? pSkill.Art : fx.Art;
                 FxFlipbook flip;
-                bool hasFlip = AbilityCodexArt.TryResolveFrames(fx.Art, out flip);
+                bool hasFlip = AbilityCodexArt.TryResolveFrames(frameKey, out flip);
                 Sprite[] frames = hasFlip ? flip.Frames : null;
                 float flipFps = hasFlip ? flip.Fps : 15f;
                 bool flipLoop = hasFlip && flip.Loop;
 
-                Color tint = fx.Tint;
-                float scale = (fx.Scale > 0f ? fx.Scale : 1f) * TierScale(pEntry.Tier) * ScaleBoost;
+                Color tint;
+                if (pSkill != null && pSkill.Rgb != 0u) tint = RgbColor(pSkill.Rgb);
+                else if (fx.Rgb != 0u) tint = fx.Tint;
+                else tint = AbilityCodexArt.Tint(pEntry);
+
+                // Power/Radius 仅作附加乘区，不替换 StageSpec 寿命/延迟/亮度/弹道等信封参数。
+                float skillPower = pSkill != null && pSkill.Power > 0f ? pSkill.Power : 1f;
+                float skillRadius = pSkill != null && pSkill.Radius > 0f ? pSkill.Radius : 1f;
+                float scale = (fx.Scale > 0f ? fx.Scale : 1f) * TierScale(pEntry.Tier) * ScaleBoost * skillPower;
                 float time = fx.TimeMult > 0f ? fx.TimeMult : 1f;
-                float s0 = Mathf.Max(0.04f, fx.Size0 * scale);
-                float s1 = Mathf.Max(0.08f, fx.Size1 * scale);
+                float s0 = Mathf.Max(0.04f, fx.Size0 * scale * skillRadius);
+                float s1 = Mathf.Max(0.08f, fx.Size1 * scale * skillRadius);
                 float life = Mathf.Max(0.12f, fx.Life * time);
                 float lead = fx.LeadTime;
                 float impactDelay = fx.ImpactDelay;
@@ -161,6 +177,29 @@ namespace Code.Combat.Fx
             Color c = Color.HSVToRGB(h, s, v);
             c.a = pTint.a;
             return c;
+        }
+
+        private static Sprite ResolveSkillArt(CodexSkill pSkill, CodexStageFx pFx, AbilityCodexEntry pEntry)
+        {
+            Sprite art = null;
+            if (pSkill != null && !string.IsNullOrEmpty(pSkill.Art)) art = AbilityCodexArt.TryResolve(pSkill.Art);
+            if (art == null) art = AbilityCodexArt.TryResolve(pFx.Art);
+            if (art == null) art = AbilityCodexArt.Resolve(pEntry.Art);
+            return art;
+        }
+
+        private static Sprite ResolveSkillSubArt(CodexSkill pSkill, CodexStageFx pFx, AbilityCodexEntry pEntry)
+        {
+            Sprite sub = null;
+            if (pSkill != null && !string.IsNullOrEmpty(pSkill.SecondaryArt)) sub = AbilityCodexArt.TryResolve(pSkill.SecondaryArt);
+            if (sub == null && !string.IsNullOrEmpty(pFx.SubArt)) sub = AbilityCodexArt.TryResolve(pFx.SubArt);
+            if (sub == null && pEntry != null && !string.IsNullOrEmpty(pEntry.SecondaryArt)) sub = AbilityCodexArt.TryResolve(pEntry.SecondaryArt);
+            return sub;
+        }
+
+        private static Color RgbColor(uint pRgb)
+        {
+            return new Color(((pRgb >> 16) & 255) / 255f, ((pRgb >> 8) & 255) / 255f, (pRgb & 255) / 255f, 1f);
         }
 
         private static float TierScale(int pTier)

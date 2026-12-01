@@ -122,7 +122,23 @@ namespace Code.Realm.AbilityCodex
             catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] stage " + e.Id + " " + ex.Message); }
             AbilitySystem system = AbilitySystemRegistry.Resolve(e.Id);
             AbilityRuntimeState state = AbilityRuntimeState.Of(pCaster, e.Id);
-            var ctx = new AbilityCastContext(pCaster, target, center, e, system, state, stage);
+
+            TechniqueId technique = TechniqueId.None;
+            CodexSkill techniqueSkill = null;
+            try
+            {
+                technique = AbilityCodexIdentity.GetTechnique(pCaster);
+                if (technique != TechniqueId.None)
+                    techniqueSkill = AbilityCodexTechniques.SkillAt(e.Id, technique, stage - 1);
+            }
+            catch (System.Exception ex)
+            {
+                DSDebug.Verbose("[AbilitySystem] technique " + e.Id + " " + ex.Message);
+                technique = TechniqueId.None;
+                techniqueSkill = null;
+            }
+
+            var ctx = new AbilityCastContext(pCaster, target, center, e, system, state, stage, technique, techniqueSkill);
 
             if (system != null)
             {
@@ -139,7 +155,7 @@ namespace Code.Realm.AbilityCodex
 
             AbilityCostEngine.Pay(pCaster, e);
 
-            AbilityCodexFx.Play(pCaster, center, e, target, stage);
+            AbilityCodexFx.Play(pCaster, center, e, target, stage, techniqueSkill);
 
             // 终极技特效不再随普通超能施法白送：此前 ClimaxFxFor + PlayUltimateExternalFrame
             // 会让 9 阶以上角色每次施法都附带终极技演出，绕过 CombatThreat/CanUse 的冷却与门槛。
