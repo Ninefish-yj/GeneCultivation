@@ -9,6 +9,10 @@ namespace Code.Combat.Fx
     {
         internal static bool Skipped;
 
+        // 特效收敛：持续氛围光环（天光/宇宙/法相/战斗/境界）不再常驻渲染，
+        // 把视觉资源集中给“技能 + 突破演出”。改为 true 可恢复旧的光环氛围。
+        internal static bool EnableAmbientAuras = false;
+
         private static float _lastTickReal = -1f;
         private static int _frameCounter = 0;
 
@@ -69,12 +73,15 @@ namespace Code.Combat.Fx
 
                 if (!highSpeed)
                 {
-                    try { CelestialAuraFx.Tick(dt); }
-                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                    try { CosmicDomainFx.Tick(dt); }
-                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                    try { DharmaFx.Tick(dt); }
-                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                    if (EnableAmbientAuras)
+                    {
+                        try { CelestialAuraFx.Tick(dt); }
+                        catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                        try { CosmicDomainFx.Tick(dt); }
+                        catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                        try { DharmaFx.Tick(dt); }
+                        catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                    }
                     try { ElementDoomFx.Tick(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                     try { BeastAvatarFx.Tick(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                     try { BloodOceanFx.Tick(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
@@ -117,11 +124,14 @@ namespace Code.Combat.Fx
                         long auraT0 = Code.Core.PerfMeter.Begin();
                         try
                         {
-                            try { Code.Combat.Fx.CombatAuraFx.EnsureForAllHighTier(UnityEngine.Time.realtimeSinceStartup); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                            if (EnableAmbientAuras)
+                            {
+                                try { Code.Combat.Fx.CombatAuraFx.EnsureForAllHighTier(UnityEngine.Time.realtimeSinceStartup); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                                try { Code.Combat.Fx.CombatAuraFx.Tick(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                                try { Code.Combat.Fx.RealmAuraFx.Tick(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                            }
                             try { Code.Combat.Fx.CombatAuraFx.Prune(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                             try { Code.Combat.VirtualWeaponSystem.SweepDroppedBlades(UnityEngine.Time.realtimeSinceStartup); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                            try { Code.Combat.Fx.CombatAuraFx.Tick(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                            try { Code.Combat.Fx.RealmAuraFx.Tick(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                         }
                         finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxAura, auraT0); }
 
