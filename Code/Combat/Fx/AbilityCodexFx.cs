@@ -505,17 +505,16 @@ namespace Code.Combat.Fx
             float pLife, float pDelay, float pA0, float pA1, float pSpin, CodexStageFx pFx, float pTime)
         {
             Vector2 from = pCaster != null ? FxAnchors.Of(pCaster, pPos) + new Vector2(0f, 0.25f) : pPos;
-            Vector2 delta = pPos - from;
-            float dist = delta.magnitude;
-            if (dist < 0.05f)
+            FxLinePath path = FxLinePath.Straight(from, pPos);
+            if (path.IsDegenerate)
             {
                 SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0, pS1, pLife, pDelay, pA0, pA1, pSpin, 1);
                 return;
             }
-            Vector2 dir = delta / dist;
-            float ang = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
+            float dist = path.Length;
+            float ang = path.RectAngle;
             float beamLife = Mathf.Max(0.18f, (pFx.Release + pFx.Impact) * pTime);
-            Vector2 mid = (from + pPos) * 0.5f;
+            Vector2 mid = path.Mid;
 
             CombatFxParticle line = CombatFxCore.Spawn(CombatFxArt.White, mid, Px, beamLife, FxLayer.Top, 34);
             if (line != null)
@@ -547,28 +546,19 @@ namespace Code.Combat.Fx
             float pLife, float pDelay, float pA0, float pA1, float pSpin, CodexStageFx pFx, float pTime)
         {
             Vector2 from = pCaster != null ? FxAnchors.Of(pCaster, pPos) + new Vector2(0f, 0.25f) : pPos;
-            Vector2 delta = pPos - from;
-            float dist = delta.magnitude;
             int count = Mathf.Max(1, pFx.Count);
             Sprite link = CombatFxArt.AtomCurrent ?? CombatFxArt.AtomChain ?? pArt;
-            if (dist < 0.05f || link == null)
+            FxLinePath path = FxLinePath.ChainSegments(from, pPos, count, pS1 * 0.12f);
+            if (path.IsDegenerate || link == null)
             {
                 SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0, pS1, pLife, pDelay, pA0, pA1, pSpin, count);
                 return;
             }
-            Vector2 dir = delta / dist;
-            Vector2 side = new Vector2(-dir.y, dir.x);
             float chainLife = Mathf.Max(0.18f, (pFx.Release + pFx.Impact) * pTime);
             for (int i = 0; i < count; i++)
             {
-                float t0 = i / (float)count;
-                float t1 = (i + 1) / (float)count;
-                Vector2 a = Vector2.Lerp(from, pPos, t0);
-                Vector2 b = Vector2.Lerp(from, pPos, t1);
-                float sway = (i & 1) == 0 ? 1f : -1f;
-                Vector2 segMid = (a + b) * 0.5f + side * sway * pS1 * 0.12f;
-                Vector2 seg = b - a;
-                float segAng = Mathf.Atan2(seg.y, seg.x) * Mathf.Rad2Deg;
+                Vector2 segMid = path.SegmentMid(i);
+                float segAng = path.SegmentAngleAt(i);
                 CombatFxParticle p = SpawnArt(segMid, link, null, 15f, false, chainLife, FxLayer.Top, 31 + i, Px);
                 if (p == null) continue;
                 p.Delay = pDelay + i * 0.02f;
@@ -587,7 +577,7 @@ namespace Code.Combat.Fx
             Vector2 from = pCaster != null ? FxAnchors.Of(pCaster, pPos) : pPos;
             Vector2 delta = pPos - from;
             float ang = delta.sqrMagnitude > 0.0001f
-                ? Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg : 0f;
+                ? FxLinePath.SegmentAngle(from, pPos) : 0f;
             Sprite arc = CombatFxArt.AtomCrescent ?? pArt;
             if (arc == null)
             {
