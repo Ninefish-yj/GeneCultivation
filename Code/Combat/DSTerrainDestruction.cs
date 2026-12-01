@@ -33,6 +33,20 @@ namespace Code.Combat
         public static readonly Dictionary<Texture2D, Color32[]> MaskPixelCache = new Dictionary<Texture2D, Color32[]>();
         public static readonly Dictionary<int, float> TerrainCooldown = new Dictionary<int, float>();
 
+        /// <summary>
+        /// 世界换绑/清场回收（#386）：清空地形破坏持有的世界相关运行期表，由 CombatFxDirector.ClearAll 接线。
+        /// MaskPixelCache 的键为模组图集 Texture2D（HideAndDontSave，随模组生命周期常驻，不随世界销毁），
+        /// 跨世界不存在悬空引用；此处仅释放其 CPU 侧像素拷贝备忘，下次遮罩打击时按需重建，图集纹理本身不在销毁范围。
+        /// TerrainCooldown / _recentlyDestroyed 为旧世界坐标键，换绑后失效，一并清空，避免旧键滞留到下一轮 60s 自剪窗口。
+        /// </summary>
+        public static void ClearRuntimeCaches()
+        {
+            MaskPixelCache.Clear();
+            TerrainCooldown.Clear();
+            _recentlyDestroyed.Clear();
+            _cooldownPruneBuf.Clear();
+        }
+
 
         public static int DestroyTerrain(
             Vector2 center,

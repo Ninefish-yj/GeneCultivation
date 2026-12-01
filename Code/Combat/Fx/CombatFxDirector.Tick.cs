@@ -153,6 +153,7 @@ namespace Code.Combat.Fx
             ParticleFieldDirector.Clear();
             ForceFieldDirector.Clear();
             TrailSystem.Clear();
+            Code.Combat.DSTerrainDestruction.ClearRuntimeCaches();
             DragonSerpentFx.Clear();
             CelestialAuraFx.Clear();
             CosmicDomainFx.Clear();

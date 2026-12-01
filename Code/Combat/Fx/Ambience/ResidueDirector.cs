@@ -7,6 +7,8 @@ namespace Code.Combat.Fx
     /// 分四档缩放寿命 / 半径 / 尺寸。图元只取 CombatFxArt 既有池内美术，不新增贴图。
     /// 寿命到期由 ParticleFieldDirector 按 FieldLife 回收，贴片走 CombatFxCore 对象池，
     /// 世界换绑走 ClearAll；本 director 不持有常驻字典。
+    /// <para>预留分级门面（#386）：当前条目残留演出由 AbilityCodexFx.SpawnResidue → CombatFxCore 对象池
+    /// 直接承载，本类 Spawn 在 Code/ 内暂无调用方；四类 kind 实现保留不删，待相位链路统一收口时再接线，本期不做门面替换。</para>
     /// </summary>
     public static class ResidueDirector
     {
@@ -19,6 +21,10 @@ namespace Code.Combat.Fx
         // 地面贴片起始 alpha（BrightnessBudget 口径，避免与法阵/残像抢亮度）。
         private const float PatchAlpha = 0.40f;
 
+        /// <summary>
+        /// 预留分级门面入口：当前残留演出由 CombatFxCore.SpawnResidue 池承载，本方法暂未接线（0 调用方），
+        /// 四类 kind 实现保留，待相位链路统一收口时接入；内部寿命/回收口径与上述类头注释一致。
+        /// </summary>
         public static void Spawn(ResidueKind kind, Vector2 point, Color color, int tier)
         {
             if (!Code.Core.PerfGovernor.FxAllowed) return;
