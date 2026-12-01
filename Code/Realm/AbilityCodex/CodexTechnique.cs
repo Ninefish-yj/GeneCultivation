@@ -103,4 +103,23 @@ namespace Code.Realm.AbilityCodex
             return best;
         }
     }
+
+    /// <summary>
+    /// 槽位技能引用 A 套既有 <see cref="CodexSkill"/> 实例，避免在技巧层重复抄写构造参数。
+    /// 按 EntryId + 流派下标(0/1/2) + 阶段下标(0/1/2) 查找；任一环节缺失/越界返回 null，不做首尾钳制。
+    /// </summary>
+    internal static class TechniqueSkillRef
+    {
+        public static CodexSkill SchoolSkill(string pEntryId, int pSchoolIdx, int pSkillIdx)
+        {
+            if (string.IsNullOrEmpty(pEntryId)) return null;
+            CodexSchoolSet set = AbilityCodexSchools.Of(pEntryId);
+            if (set == null || set.Schools == null) return null;
+            if (pSchoolIdx < 0 || pSchoolIdx >= set.Schools.Length) return null;
+            CodexSchool school = set.Schools[pSchoolIdx];
+            if (school == null || school.Skills == null) return null;
+            if (pSkillIdx < 0 || pSkillIdx >= school.Skills.Length) return null;
+            return school.Skills[pSkillIdx];
+        }
+    }
 }
