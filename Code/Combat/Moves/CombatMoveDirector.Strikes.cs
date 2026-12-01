@@ -119,6 +119,12 @@ namespace Code.Combat.Moves
                     if (visible)
                     {
                         CombatFxDirector.SpeedLines(targetPos, dir, tier >= 6 ? 8 : 4, 0.32f, fxColor);
+                        // 残像普及（B4）：重击/终极技在出手段留一抹涂抹与短暂残像；轻击不堆量。
+                        if (move.Weight != MoveWeight.Light)
+                        {
+                            try { CombatFxDirector.Smear(by, pos, targetPos, fxColor); } catch (Exception) { }
+                            GhostTrail(by, move.Weight == MoveWeight.Ultimate ? 2 : 1, 0.26f, 0.30f, fxColor);
+                        }
                         System.Action slamFx = () =>
                         {
                             if (!thunderTemplate || !Code.Combat.Fx.AttackTemplateManager.TryThunderStrike(by, pos, targetPos, tier))
@@ -137,6 +143,11 @@ namespace Code.Combat.Moves
                     if (visible)
                     {
                         CombatFxDirector.SpeedLines(targetPos, dir, tier >= 6 ? 6 : 3, 0.28f, fxColor);
+                        // 残像普及（B4）：非轻击补一抹淡残像；连击分身（CombatClone）已有环绕残像，此处不堆量。
+                        if (move.Weight != MoveWeight.Light)
+                        {
+                            try { CombatFxDirector.Afterimage(by, pos, 0.28f, 0.28f, fxColor); } catch (Exception) { }
+                        }
                         System.Action chainFx = () =>
                         {
                             if (!thunderTemplate || !Code.Combat.Fx.AttackTemplateManager.TryThunderStrike(by, pos, targetPos, tier))
