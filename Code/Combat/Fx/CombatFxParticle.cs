@@ -57,6 +57,8 @@ namespace Code.Combat.Fx
         public Actor HomingTarget;
         public float TurnRate;
         public float ArcHeight;
+        /// <summary>Curve 弹道的水平曲率强度（有符号）；仅由积分器 StepCurve 读取，与 Tick 渲染层的 p.Curve 分开。</summary>
+        public float CurveBend;
         public float BallisticDuration;
         public bool RespondToForce;
         public bool LockTransform;
@@ -174,8 +176,11 @@ namespace Code.Combat.Fx
             HomingTarget = pSpec.Target;
             TurnRate = pSpec.TurnRate;
             ArcHeight = pSpec.ArcHeight;
-            Curve = pSpec.CurveBend;
+            CurveBend = pSpec.CurveBend;
             BallisticDuration = pSpec.Duration;
+            // 职责拆分：Curve 的水平路径弯曲归积分器（读 CurveBend）；p.Curve 只服务 Tick 渲染层正弦起伏，
+            // Curve 形态置零，避免积分转向与 Tick 侧向偏移在同一方向叠加。Homing/Arc 不覆盖 ApplySpecChannels 写入的 p.Curve。
+            if (pSpec.Kind == BallisticKind.Curve) Curve = 0f;
             return this;
         }
         public CombatFxParticle Respond(bool pOn) { RespondToForce = pOn; return this; }

@@ -270,6 +270,7 @@ namespace Code.Combat.Fx
             p.HomingTarget = null;
             p.TurnRate = 0f;
             p.ArcHeight = 0f;
+            p.CurveBend = 0f;
             p.BallisticDuration = 0f;
             p.RespondToForce = false;
             p.LockTransform = false;

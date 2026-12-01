@@ -178,7 +178,10 @@ namespace Code.Combat.Fx
             p.Twist = fx.Twist;
             p.BlendMode = fx.Blend;
             p.AnchorBone = fx.Anchor;
-            p.Curve = fx.Ballistic != BallisticKind.Straight ? fx.CurveBend : fx.Curve;
+            // Curve 形态的水平弯曲由积分器按 CurveBend 接管，p.Curve（Tick 渲染层正弦起伏）置零，避免两套侧向偏移叠加；
+            // Homing/Arc 沿用原口径写 CurveBend，Straight 沿用 fx.Curve。
+            p.Curve = fx.Ballistic == BallisticKind.Curve ? 0f
+                : fx.Ballistic != BallisticKind.Straight ? fx.CurveBend : fx.Curve;
         }
 
         private static BallisticSpec BuildBallistic(CodexStageFx fx, Actor pTarget, float pDuration)
