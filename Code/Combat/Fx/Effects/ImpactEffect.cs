@@ -89,7 +89,10 @@ namespace Code.Combat.Fx
                     }
                     CombatFxHitStop.Request(pos, Mathf.Min(0.22f, 0.05f + damage / 40000f));
                 }
-                CombatFxSound.Play(damage >= 2000f ? CombatFxSound.HitStone : CombatFxSound.HitGeneric, pos);
+                if (!Code.Realm.DSDomainSystem.HitSoundSuppressed)
+                {
+                    CombatFxSound.Play(damage >= 2000f ? CombatFxSound.HitStone : CombatFxSound.HitGeneric, pos);
+                }
             }
             catch (Exception e)
             {
