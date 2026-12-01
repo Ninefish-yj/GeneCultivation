@@ -99,6 +99,7 @@ namespace Code.Combat.Moves
                     if (visible)
                     {
                         CombatFxDirector.SpeedLines((pos + targetPos) * 0.5f, dir, tier >= 6 ? 8 : 4, 0.3f, fxColor);
+                        CombatFxDirector.SwooshLine(by, pos, targetPos, fxColor, tier, wScale);
                         CombatFxDirector.SlashArc(by, targetPos, wScale);
                         TrailSystem.Start(by, null, fxColor, wScale * 0.1f, 0.26f, 0.3f);
                         RhythmExtra(move, () => CombatFxDirector.SlashArc(by, targetPos, wScale), pos, targetPos, by, tier, wScale);
@@ -125,6 +126,7 @@ namespace Code.Combat.Moves
                             try { CombatFxDirector.Smear(by, pos, targetPos, fxColor); } catch (Exception) { }
                             GhostTrail(by, move.Weight == MoveWeight.Ultimate ? 2 : 1, 0.26f, 0.30f, fxColor);
                         }
+                        CombatFxDirector.SwooshLine(by, pos, targetPos, fxColor, tier, wScale);
                         System.Action slamFx = () =>
                         {
                             if (!thunderTemplate || !Code.Combat.Fx.AttackTemplateManager.TryThunderStrike(by, pos, targetPos, tier))
@@ -148,6 +150,7 @@ namespace Code.Combat.Moves
                         {
                             try { CombatFxDirector.Afterimage(by, pos, 0.28f, 0.28f, fxColor); } catch (Exception) { }
                         }
+                        CombatFxDirector.SwooshLine(by, pos, targetPos, fxColor, tier, wScale);
                         System.Action chainFx = () =>
                         {
                             if (!thunderTemplate || !Code.Combat.Fx.AttackTemplateManager.TryThunderStrike(by, pos, targetPos, tier))
