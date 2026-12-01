@@ -73,7 +73,6 @@ namespace Code.Combat.Fx
             Vector2 mid = (from + targetPos) * 0.5f;
             mid.y += FxAnchors.BodyCenterOffset;
             float baseAng = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
-            MusicBox.playSound("event:/SFX/UNIQUE/SpawnWhoosh", mid.x, mid.y, false, false);
 
             int st = tierOverride >= 0 ? tierOverride : 0;
             if (tierOverride < 0)

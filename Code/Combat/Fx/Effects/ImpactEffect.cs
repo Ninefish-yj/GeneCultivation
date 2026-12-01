@@ -89,10 +89,6 @@ namespace Code.Combat.Fx
                     }
                     CombatFxHitStop.Request(pos, Mathf.Min(0.22f, 0.05f + damage / 40000f));
                 }
-                if (!Code.Realm.DSDomainSystem.HitSoundSuppressed)
-                {
-                    MusicBox.playSound(damage >= 2000f ? "event:/SFX/HIT/HitStone" : "event:/SFX/HIT/HitGeneric", pos.x, pos.y, false, false);
-                }
             }
             catch (Exception e)
             {

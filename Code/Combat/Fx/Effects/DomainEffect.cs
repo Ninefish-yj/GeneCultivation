@@ -37,11 +37,7 @@ namespace Code.Combat.Fx
                     ring.Rot = layer * 12f;
                     ring.Spin = (layer == 1 ? -18f : 22f);
                 }
-                if (!isHighTier)
-                {
-                    MusicBox.playSound("event:/SFX/POWERS/Powerup", pos.x, pos.y, false, false);
-                    return;
-                }
+                if (!isHighTier) return;
             int ringMotes = circleStrength >= 1.5f ? 12 : 8;
             for (int i = 0; i < ringMotes; i++)
             {
@@ -55,7 +51,6 @@ namespace Code.Combat.Fx
                     .Sized(0.05f * alpha, 0.02f)
                     .Moving(tangent * (2.2f + radius * 0.12f), 0f, 2.5f, 0f);
             }
-                MusicBox.playSound("event:/SFX/POWERS/Powerup", pos.x, pos.y, false, false);
             }
             catch (Exception e)
             {

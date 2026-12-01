@@ -153,8 +153,8 @@ namespace Code.Combat.Moves
                         CombatFxDirector.SwooshLine(by, pos, targetPos, fxColor, tier, wScale);
                         System.Action chainFx = () =>
                         {
-                            if (!thunderTemplate || !Code.Combat.Fx.AttackTemplateManager.TryThunderStrike(by, pos, targetPos, tier))
-                                CombatFxDirector.ChainArc(by);
+                            if (thunderTemplate)
+                                Code.Combat.Fx.AttackTemplateManager.TryThunderStrike(by, pos, targetPos, tier);
                         };
                         chainFx();
                         RhythmExtra(move, chainFx, pos, targetPos, by, tier, wScale);
@@ -523,8 +523,6 @@ namespace Code.Combat.Moves
             if (!CanFull(targetPos) || !CanFull(pos)) return;
             Vector2 d = targetPos - pos;
             if (d.magnitude < 0.5f) return;
-            Vector2 mid = (pos + targetPos) * 0.5f;
-            mid.y += 0.17f;
             Color c = TierColor(tier);
             for (int i = 0; i < 6; i++)
             {
@@ -548,7 +546,6 @@ namespace Code.Combat.Moves
                     }
                 }
             }
-            MusicBox.playSound(tier >= 10 ? "event:/SFX/EXPLOSIONS/ExplosionMeteorite" : "event:/SFX/UNIQUE/SpawnWhoosh", mid.x, mid.y, false, false);
             if (tier >= 10) CombatFxHitStop.Request(targetPos, 0.14f);
         }
 

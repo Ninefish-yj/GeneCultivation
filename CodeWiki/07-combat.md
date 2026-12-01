@@ -217,7 +217,7 @@ flowchart TD
     D --> MANGA[CombatFxArt 像素帧<br/>程序化像素动画]
     D --> ELEM[AbilityCodexArt<br/>图鉴图元]
     D --> AURA[CombatAuraFx / RealmAuraFx / DomainAuraFx<br/>常驻光环/领域]
-    D --> SND[MusicBox 原版音效 / HitStop / Narrative<br/>音效/顿帧/叙事]
+    D --> SND[HitStop / Narrative<br/>顿帧/叙事]
     M[Moves/CombatMoveDirector] --> D
     B[AbilityCodex/AbilityCodexFx] --> D
 ```
@@ -246,7 +246,6 @@ flowchart TD
 | `AbilityCodexArt` / `AbilityCodexFx` | 图鉴条目主/副图元解析与专属演出编排 |
 | `ElementTraceFx` | 按基因原素上色/选图元 |
 | `CombatAuraFx` / `RealmAuraFx` / `DomainAuraFx` | 11 阶+ 常驻光环、境界法阵、领域 |
-| `MusicBox`（原版音频） | 各 `Effects/*` 直接调用 `MusicBox.playSound` 播音效（无音频文件） |
 | `CombatFxHitStop` | 顿帧/击停（高阶轻击停） |
 | `CombatNarrative` | 叙事化文字（受击/击杀小字） |
 | `CombatSpotlight` | 主角聚光/镜头关注 |

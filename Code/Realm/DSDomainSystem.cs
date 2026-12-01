@@ -23,8 +23,6 @@ namespace Code.Realm
         internal static readonly Dictionary<Actor, int> s_fieldVisual = new Dictionary<Actor, int>();
         internal static readonly Dictionary<Actor, bool> s_suppressed = new Dictionary<Actor, bool>();
         private static float s_nextPulse;
-        internal static int s_suppressHitSoundDepth;
-        internal static bool HitSoundSuppressed => s_suppressHitSoundDepth > 0;
 
         private static float PulseInterval => Code.Core.AnnualTickManager.IsHighSpeed ? 5f : 2.5f;
 
@@ -235,17 +233,12 @@ namespace Code.Realm
 
         private static bool SilentHit(Actor target, float damage, Actor caster)
         {
-            s_suppressHitSoundDepth++;
             try
             {
                 target.getHit(damage, false, AttackType.Other, caster, false, false, true);
                 return true;
             }
             catch { return false; }
-            finally
-            {
-                s_suppressHitSoundDepth--;
-            }
         }
 
         private static void OnPulseEnemy(Actor u)
@@ -458,10 +451,8 @@ namespace Code.Realm
             if (max <= 0f) return;
             int amount = (int)Mathf.Max(1f, max * pctMax);
             int before = (int)a.getHealth();
-            s_suppressHitSoundDepth++;
             try { a.getHit(amount, false, AttackType.Other, caster, false, false, true); }
             catch { return; }
-            finally { s_suppressHitSoundDepth--; }
             int after = a.isAlive() ? (int)a.getHealth() : 0;
             int drained = Mathf.Max(0, before - after);
             if (drained > 0) s_pulseDrain += drained;
