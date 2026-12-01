@@ -5601,7 +5601,7 @@ showGenes 追加 LocusEl（位点元素总数）/act（激活数）/lociH（位�
 - TitleSuffixManager 字段类型声明补全（CS1519 连锁 14 处 CS0117）；DivineNameRegistry ActorData.id long→int 强转（CS0266）
 
 ### v0.18.47 — 战斗表现层（演出层自立门户）
-- 新增 `Code/Combat/Fx/` 独立表现层：CombatFxCore 粒子池+SpriteRenderer 五层渲染、CombatFxArt 程序化像素精灵（零素材依赖）、CombatFxHitStop 击停、CombatFxCinema 电影化（慢动作/冻结/暗幕）、CombatFxSound 原版 FMOD 音效、CombatFxDirector 门禁+演出 API、CombatFxFramePatch 帧驱动
+- 新增 `Code/Combat/Fx/` 独立表现层：CombatFxCore 粒子池+SpriteRenderer 五层渲染、CombatFxArt 程序化像素精灵（零素材依赖）、CombatFxHitStop 击停、CombatFxCinema 电影化（慢动作/冻结/暗幕）、CombatFxDirector 门禁+演出 API、CombatFxFramePatch 帧驱动
 - 接入 4 点：技能释放 SpellBurst、地形破坏 Shockwave、登神升华 AscensionCeremony、伤害命中 HitImpact
 
 ### v0.18.46 — 统一公式函数
