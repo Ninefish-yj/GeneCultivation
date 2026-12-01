@@ -1,7 +1,7 @@
 # 交接文档 · GeneCultivation 超能机制深化 + 程序化特效分化
 
-> 版本：v1.0.9　|　分支：`trae/agent-LuPkRZ`（v1.0.9 已提交 `4b04ddb4` 并推送 main，本地 main / origin/main / HEAD 三方同步）
-> 状态：**v1.0.9 已推送**；`dist/` 产物被 `.gitignore` 忽略，不入库
+> 版本：v1.0.10　|　分支：`trae/agent-LuPkRZ`（v1.0.9 已推送 main；v1.0.10 移除战斗音效层）
+> 状态：**v1.0.10 已收尾**；`dist/` 产物被 `.gitignore` 忽略，不入库
 > 沙箱限制：**无 dotnet / 无 refs/**，无法本地编译，所有校验为静态；真实编译依赖 GitHub CI / 用户本地构建
 
 ---
@@ -48,14 +48,14 @@
 
 ### 2.3 版本与文档同步
 
-- `mod.json`：1.0.7 → 1.0.8 → **1.0.9**
+- `mod.json`：1.0.7 → 1.0.8 → 1.0.9 → **1.0.10**
 - [README.md](file:///workspace/README.md)：新增 v1.0.8 / v1.0.9 改动记录
 - [CodeWiki/README.md](file:///workspace/CodeWiki/README.md)：版本号同步
 - [CodeWiki/07-combat.md](file:///workspace/CodeWiki/07-combat.md)：新增「2.2 受击方反应 OnStruck」一节
 
 ### 2.4 产物
 
-- `dist/GeneCultivation_v1.0.9.zip`（按 `tools/pack.ps1` 同款规则打包，外层 `GeneCultivation/`）—— **未入库**，在用户本地 / CI 构建后生成。
+- `dist/GeneCultivation_v1.0.10.zip`（按 `tools/pack.ps1` 同款规则打包，外层 `GeneCultivation/`）—— **未入库**，在用户本地 / CI 构建后生成。
 
 ---
 

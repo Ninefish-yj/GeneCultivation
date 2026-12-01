@@ -30,6 +30,16 @@
 > 只保留 v0.41.0 起的记录。更早的 **426 个版本（v0.11.x ~ v0.39.6）** 已归档到
 > [docs/CHANGELOG-archive.md](./docs/CHANGELOG-archive.md)（从 git 历史原样摘出，未改写措辞）。
 
+### v1.0.10（2026-12-01）— 移除战斗音效层（MusicBox 封装）
+
+**移除**
+- 删除 `Code/Combat/Fx/Effects/CombatFxSound.cs`（11 个音效常量 + `MusicBox.playSound` 的 try/catch 兼容壳）
+- 12 处调用点移除音效调用；`ChainArc`（仅做连击音效）整个删除，`CombatMoveDirector.Strikes` 连击派生闭包保留雷击表现
+- 移除 `DSDomainSystem` 中仅为静音服务的 `s_suppressHitSoundDepth` / `HitSoundSuppressed` 管道
+
+**同步**
+- `CodeWiki/07-combat.md`、`docs/特效架构外部借鉴落地方案.md` 去掉音效相关描述
+
 ### v1.0.9（2026-12-01）— 能量护盾补反弹风味
 
 **新增**
