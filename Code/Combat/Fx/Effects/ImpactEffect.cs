@@ -152,15 +152,32 @@ namespace Code.Combat.Fx
                         halo.Sized(scale * 2.0f, scale * 2.0f);
                     }
                 }
-                if (tier >= 12 && CombatFxArt.Rings != null && CombatFxArt.Rings.Length > 1)
+                // tier≥12 贴地符文环已下线：改为低位瞬时冲击环（Over 层）+ 碎屑，短促扩散、非常驻底盘；上方 Rings[0] 为 Top 层顶光 halo，保留
+                if (tier >= 12 && CombatFxArt.Shocks != null && CombatFxArt.Shocks.Length > 0)
                 {
-                    var rune = CombatFxCore.Spawn(CombatFxArt.Rings[1], pos, 0.1f, 0.15f, FxLayer.Ground, 5);
-                    if (rune != null)
+                    float brightness = tier >= 13 ? 1.0f : 0.8f;
+                    float sizeMult = tier >= 13 ? 1.3f : 1.0f;
+                    int shockIdx = Mathf.Min(tier >= 13 ? 1 : 0, CombatFxArt.Shocks.Length - 1);
+                    var shock = CombatFxCore.Spawn(CombatFxArt.Shocks[shockIdx], pos, 0.1f, 0.2f, FxLayer.Over, 95);
+                    if (shock != null)
                     {
-                        float brightness = tier >= 13 ? 1.0f : 0.8f;
-                        float sizeMult = tier >= 13 ? 1.3f : 1.0f;
-                        rune.Color(new Color(1f, 0.9f * brightness, 0.5f * brightness, 0.6f), new Color(1f, 0.8f * brightness, 0.2f * brightness, 0f));
-                        rune.Sized(scale * 1.5f * sizeMult, scale * 1.5f * sizeMult);
+                        shock.Color(new Color(1f, 0.9f * brightness, 0.5f * brightness, 0.5f), new Color(1f, 0.8f * brightness, 0.2f * brightness, 0f));
+                        shock.Sized(scale * 1.2f * sizeMult, scale * 1.8f * sizeMult);
+                    }
+                    if (CombatFxArt.Debris != null && CombatFxArt.Debris.Length > 0)
+                    {
+                        int debrisN = tier >= 13 ? 3 : 2;
+                        for (int i = 0; i < debrisN; i++)
+                        {
+                            float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+                            var db = CombatFxCore.Spawn(CombatFxArt.Debris[UnityEngine.Random.Range(0, CombatFxArt.Debris.Length)],
+                                pos, 0.09f, UnityEngine.Random.Range(0.25f, 0.4f), FxLayer.Top, 46);
+                            if (db != null)
+                                db.Color(new Color(0.75f, 0.7f, 0.55f))
+                                  .Sized(0.1f, 0.05f)
+                                  .Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * UnityEngine.Random.Range(2f, 4f),
+                                      UnityEngine.Random.Range(2f, 4f), 1f, 6f);
+                        }
                     }
                 }
                 if (tier >= 13)

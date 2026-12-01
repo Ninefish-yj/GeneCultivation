@@ -11,13 +11,36 @@ namespace Code.Combat.Fx
                 float s = 0.55f + Mathf.Clamp(pTier, 1, 13) * 0.05f;
                 bool heavy = pDamage >= 800f;
 
+                // 贴地法阵环已下线：受击瞬间改为低位瞬时扩散环（Over 层）+ 碎屑，短促寿命、随档位/伤害分级，非常驻底盘
                 try
                 {
-                    var gnd = FxEase.SpawnEased(CombatFxArt.Rings[heavy ? 2 : 1], pPos,
-                        0.30f * s, 0.34f, FxLayer.Ground, 8,
-                        new Color(pColor.r, pColor.g, pColor.b, 0.34f),
-                        0.12f * s, (heavy ? 1.5f : 1.0f) * s, 0.22f);
-                    if (gnd != null) gnd.YRatio = 0.38f;
+                    if (CombatFxArt.Shocks != null && CombatFxArt.Shocks.Length > 0)
+                    {
+                        int shockIdx = heavy ? Mathf.Min(1, CombatFxArt.Shocks.Length - 1) : 0;
+                        FxEase.Ring(CombatFxArt.Shocks[shockIdx], pPos, 0.05f, 0.22f, FxLayer.Over, 18,
+                            new Color(pColor.r, pColor.g, pColor.b, 0.4f),
+                            0.15f * s, (heavy ? 1.6f : 1.1f) * s);
+                    }
+                }
+                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+
+                try
+                {
+                    if (CombatFxArt.Debris != null && CombatFxArt.Debris.Length > 0)
+                    {
+                        int debrisN = heavy ? 2 : 1;
+                        for (int i = 0; i < debrisN; i++)
+                        {
+                            float ang = Mathf.PI * 2f * i / debrisN + UnityEngine.Random.Range(-0.4f, 0.4f);
+                            var d = CombatFxCore.Spawn(CombatFxArt.Debris[UnityEngine.Random.Range(0, CombatFxArt.Debris.Length)],
+                                pPos, 0.05f, UnityEngine.Random.Range(0.22f, 0.34f), FxLayer.Top, 26);
+                            if (d != null)
+                                d.Color(new Color(0.75f, 0.7f, 0.55f))
+                                 .Sized(0.08f * s, 0.03f)
+                                 .Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * (1.6f + s),
+                                     UnityEngine.Random.Range(1.5f, 2.5f), 1f, 5f);
+                        }
+                    }
                 }
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 
