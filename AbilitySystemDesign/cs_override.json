@@ -49861,7 +49861,7 @@
    "residue": 3,
    "rgb": "A8B0C8",
    "scale": "1.62",
-   "shake": 4,
+   "shake": 3,
    "sub": "DetailedVoidDistortion",
    "terrain": 2,
    "tmul": "1.00"
@@ -50683,7 +50683,7 @@
    "residue": 3,
    "rgb": "C8B8E8",
    "scale": "1.68",
-   "shake": 4,
+   "shake": 3,
    "sub": "DetailedRuneMandal",
    "terrain": 0,
    "tmul": "1.00"
@@ -51094,7 +51094,7 @@
    "residue": 3,
    "rgb": "B8A860",
    "scale": "1.86",
-   "shake": 4,
+   "shake": 3,
    "sub": "DetailedRuneMandal",
    "terrain": 2,
    "tmul": "1.00"
@@ -51368,7 +51368,7 @@
    "residue": 3,
    "rgb": "D8C878",
    "scale": "1.68",
-   "shake": 4,
+   "shake": 3,
    "sub": "DetailedDebrisCone",
    "terrain": 0,
    "tmul": "1.00"
@@ -51779,7 +51779,7 @@
    "residue": 3,
    "rgb": "C8B8A8",
    "scale": "1.86",
-   "shake": 4,
+   "shake": 3,
    "sub": "DetailedSealArray",
    "terrain": 0,
    "tmul": "1.00"
@@ -52053,7 +52053,7 @@
    "residue": 3,
    "rgb": "C8A860",
    "scale": "1.68",
-   "shake": 4,
+   "shake": 3,
    "sub": "DetailedSoulChain",
    "terrain": 0,
    "tmul": "1.00"
@@ -52190,7 +52190,7 @@
    "residue": 3,
    "rgb": "B48CD8",
    "scale": "1.74",
-   "shake": 4,
+   "shake": 3,
    "sub": "DetailedStarChart",
    "terrain": 0,
    "tmul": "1.00"
@@ -52327,7 +52327,7 @@
    "residue": 3,
    "rgb": "9A7FD8",
    "scale": "1.80",
-   "shake": 4,
+   "shake": 3,
    "sub": "DetailedStarChart",
    "terrain": 0,
    "tmul": "1.00"
@@ -52738,7 +52738,7 @@
    "residue": 3,
    "rgb": "C8A860",
    "scale": "1.68",
-   "shake": 4,
+   "shake": 3,
    "sub": "DetailedVoidDistortion",
    "terrain": 0,
    "tmul": "1.00"
@@ -53012,7 +53012,7 @@
    "residue": 3,
    "rgb": "B48CD8",
    "scale": "1.80",
-   "shake": 4,
+   "shake": 3,
    "sub": "DetailedVoidDistortion",
    "terrain": 2,
    "tmul": "1.00"
@@ -53423,7 +53423,7 @@
    "residue": 3,
    "rgb": "FFD86A",
    "scale": "1.68",
-   "shake": 4,
+   "shake": 3,
    "sub": "DetailedRuneMandal",
    "terrain": 0,
    "tmul": "1.00"
@@ -53560,7 +53560,7 @@
    "residue": 3,
    "rgb": "7A5AA8",
    "scale": "1.74",
-   "shake": 4,
+   "shake": 3,
    "sub": "DetailedRuneMandal",
    "terrain": 0,
    "tmul": "1.00"
@@ -53697,7 +53697,7 @@
    "residue": 3,
    "rgb": "9A7FD8",
    "scale": "1.80",
-   "shake": 4,
+   "shake": 3,
    "sub": "DetailedHolyWheel",
    "terrain": 0,
    "tmul": "1.00"
@@ -53971,7 +53971,7 @@
    "residue": 3,
    "rgb": "8AA8E8",
    "scale": "1.62",
-   "shake": 4,
+   "shake": 3,
    "sub": "DetailedRuneMandal",
    "terrain": 0,
    "tmul": "1.00"
@@ -54108,7 +54108,7 @@
    "residue": 3,
    "rgb": "D8E8F0",
    "scale": "1.68",
-   "shake": 4,
+   "shake": 3,
    "sub": "DetailedVoidDistortion",
    "terrain": 0,
    "tmul": "1.00"
@@ -54245,7 +54245,7 @@
    "residue": 3,
    "rgb": "B48CD8",
    "scale": "1.74",
-   "shake": 4,
+   "shake": 3,
    "sub": "DetailedStarChart",
    "terrain": 0,
    "tmul": "1.00"
