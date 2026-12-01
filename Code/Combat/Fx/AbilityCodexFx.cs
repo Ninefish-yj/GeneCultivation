@@ -122,7 +122,12 @@ namespace Code.Combat.Fx
                         break;
                 }
 
+                // 出手阶段订阅点：主形态 spawn 完成后广播 Enter。
+                FxTimelineBus.Publish(FxTimelinePhase.Enter, new FxTimelineEvent(
+                    pCaster, pTarget, pPos, tint, scale, time, pEntry.Pattern, fx, pEntry.Tier, null));
+
                 // 条目层普及原语：出手残像(#393) 与破空风线(#394)，选型与分级各自封闭在分部文件内。
+                // 二者与 SpawnDetail 本期保留条目选型直调（非副作用耦合），后续可迁入 Enter 相位订阅。
                 EntryTrail(pCaster, pPos, pEntry, pTarget, pStage, pPlan);
                 EntrySwoosh(pCaster, pPos, pEntry, pTarget, pStage, pPlan);
 
@@ -605,47 +610,25 @@ namespace Code.Combat.Fx
             float pScale, float pTime, AbilityFxPattern pPattern)
         {
             float delay = pFx.ImpactDelay;
-            float ringLife = Mathf.Max(0.22f, (pFx.Impact + pFx.Settle * 0.6f) * pTime);
-            float r0 = Mathf.Max(0.04f, pFx.Ring0 * pScale);
-            float r1 = Mathf.Max(0.08f, pFx.Ring1 * pScale);
-            int shake = pFx.Shake;
-            int terrain = pFx.Terrain;
             int residue = pFx.Residue;
-            float settle = pFx.Settle * pTime;
             float impact = pFx.Impact * pTime;
-            float hitStop = pFx.HitStop;
+
+            // 命中/残留副作用已迁到 FxTimelineBus 的 Impact/Residue 订阅方。
+            // Schedule 门禁（World 空/暂停/高倍速/超预算丢弃）与延迟参数沿用
+            // CombatFxDirector.Schedule 既有口径，发布层不绕过；错误隔离由总线逐订阅方兜底。
+            var evt = new FxTimelineEvent(pCaster, null, pPos, pTint, pScale, pTime,
+                pPattern, pFx, 0, null);
 
             CombatFxDirector.Schedule(delay, delegate
             {
-                try
-                {
-                    Sprite ring = CombatFxArt.Rings != null && CombatFxArt.Rings.Length > 0
-                        ? CombatFxArt.Rings[Mathf.Clamp(r1 > 1.2f ? 2 : (r1 > 0.6f ? 1 : 0), 0, CombatFxArt.Rings.Length - 1)]
-                        : null;
-                    CombatFxParticle p = CombatFxCore.Spawn(ring, pPos, Px, ringLife, FxLayer.Ground, 20);
-                    if (p != null)
-                    {
-                        p.Sized(r0, r1);
-                        ApplyFade(p, pTint, 0.75f, 0f);
-                        p.Spin = 20f;
-                    }
-                    ApplyShake(shake);
-                    int screenLvl = shake >= 3 ? 3 : (shake >= 2 || hitStop > 0f ? 2 : 0);
-                    if (screenLvl > 0) ScreenFxLayer.Impact(pTint, screenLvl);
-                    if (hitStop > 0f) CombatFxHitStop.Request(pPos, hitStop);
-                    ApplyTerrain(pCaster, pPos, terrain);
-                    // 九种形态此前共用这一段，玩家分辨不出"被箭射中"和"被刀劈中"。
-                    PatternImpact(pCaster, pPos, pTint, pFx, pScale, pTime, pPattern);
-                }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[AbilityCodexFx] impact " + e.Message); }
+                FxTimelineBus.Publish(FxTimelinePhase.Impact, evt);
             });
 
             if (residue > 0)
             {
                 CombatFxDirector.Schedule(delay + impact * 0.5f, delegate
                 {
-                    try { SpawnResidue(pPos, pTint, residue, pScale, settle); }
-                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[AbilityCodexFx] residue " + e.Message); }
+                    FxTimelineBus.Publish(FxTimelinePhase.Residue, evt);
                 });
             }
         }

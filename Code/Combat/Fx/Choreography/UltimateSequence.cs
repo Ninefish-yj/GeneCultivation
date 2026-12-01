@@ -1,4 +1,5 @@
 using System;
+using Code.Realm.AbilityCodex;
 using UnityEngine;
 
 namespace Code.Combat.Fx
@@ -68,6 +69,12 @@ namespace Code.Combat.Fx
         {
             try
             {
+                // cinema 副作用与 OnEnter 回调仍由本方法执行；bus 仅在执行前广播 TrackEnter，
+                // 不反向接管 cinema。
+                FxTimelineBus.Publish(FxTimelinePhase.TrackEnter, new FxTimelineEvent(
+                    AnchorActor, null, AnchorPos(), Color, 0f, 0f,
+                    default(AbilityFxPattern), null, Tier, track));
+
                 if (track.FreezeSeconds > 0f) CombatFxCinema.Freeze(track.FreezeSeconds);
                 if (track.SlowMoRate > 0f && track.SlowMoSeconds > 0f)
                     CombatFxCinema.SlowMo(track.SlowMoRate, track.SlowMoSeconds);
@@ -85,7 +92,14 @@ namespace Code.Combat.Fx
         private void FinishSequence()
         {
             _done = true;
-            try { CombatFxCinema.Undim(0.5f); }
+            try
+            {
+                // 收尾广播 Finish；Undim 收尾仍由序列自身执行，bus 只做事件广播。
+                FxTimelineBus.Publish(FxTimelinePhase.Finish, new FxTimelineEvent(
+                    AnchorActor, null, AnchorPoint, Color, 0f, 0f,
+                    default(AbilityFxPattern), null, Tier, null));
+                CombatFxCinema.Undim(0.5f);
+            }
             catch (Exception e) { Code.Core.DSDebug.Verbose("[UltimateSeq] " + e.Message); }
         }
     }
