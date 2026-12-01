@@ -93,8 +93,8 @@ namespace Code.Realm.AbilityCodex
                 TechniqueId id = pScored[i].Key;
                 if (id == TechniqueId.None) continue;
                 float score = pScored[i].Value;
-                // 严格大于才替换；入参按枚举序给出时，平分保留靠前（枚举序更小）的技巧。
-                if (score > bestScore)
+                // 打分更高则替换；平分按枚举序（ordinal 更小）确定性落定，与入参顺序无关。
+                if (score > bestScore || (score == bestScore && (int)id < (int)best))
                 {
                     best = id;
                     bestScore = score;
