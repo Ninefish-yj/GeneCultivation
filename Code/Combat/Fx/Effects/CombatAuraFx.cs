@@ -77,7 +77,6 @@ namespace Code.Combat.Fx
                             ring0.Spin = -16f;
                             Track(actor, ring0);
                         }
-                        SpawnMembrane(actor, sc0, tint0);
                         SpawnTrail(actor, sc0, tint0);
                     }
                     catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
@@ -109,8 +108,6 @@ namespace Code.Combat.Fx
                     ring.Spin = -20f;
                     Track(actor, ring);
                 }
-
-                SpawnMembrane(actor, scale, tint);
 
                 SpawnTrail(actor, scale, tint);
 
@@ -173,65 +170,6 @@ namespace Code.Combat.Fx
         private static readonly Sprite[] _trailShapes =
             { CombatFxArt.AtomRing, CombatFxArt.AtomArc, CombatFxArt.AtomShard };
 
-        private sealed class Membrane
-        {
-            public Actor A;
-            public CombatFxParticle P;
-            public Color Tint;
-            public float Scale;
-            public float Phase;
-        }
-
-        private static readonly List<Membrane> _membranes = new List<Membrane>();
-
-        private static void SpawnMembrane(Actor actor, float scale, Color tint)
-        {
-            try
-            {
-                if (CombatFxArt.Dust == null || CombatFxArt.Dust.Length == 0) return;
-                Sprite sp = CombatFxArt.Dust[CombatFxArt.Dust.Length - 1];
-                if (sp == null) return;
-                float px = sp.pixelsPerUnit / (100f * Mathf.Max(1f, sp.rect.width));
-                var p = CombatFxCore.Spawn(sp, actor.current_position, px, 9999f, FxLayer.Behind, -12);
-                if (p == null) return;
-                p.FollowActor = actor;
-                p.FollowOffset = new Vector2(0f, 0.26f * scale);
-                p.Lagged(0.03f);
-                float sz = scale * 1.15f;
-                p.Sized(sz, sz);
-                p.YRatio = 1.2f;
-                p.Color(new Color(tint.r, tint.g, tint.b, 0.15f),
-                        new Color(tint.r, tint.g, tint.b, 0.06f));
-                _membranes.Add(new Membrane
-                {
-                    A = actor, P = p, Tint = tint, Scale = sz,
-                    Phase = UnityEngine.Random.Range(0f, 6.28f)
-                });
-                Track(actor, p);
-            }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-        }
-
-        private static void TickMembranes()
-        {
-            if (_membranes.Count == 0) return;
-            float now = UnityEngine.Time.unscaledTime;
-            for (int i = _membranes.Count - 1; i >= 0; i--)
-            {
-                var m = _membranes[i];
-                if (m == null || m.P == null || m.A == null || !m.A.isAlive() || !m.P.Alive)
-                {
-                    _membranes.RemoveAt(i);
-                    continue;
-                }
-                float s = Mathf.Sin(now * 2f + m.Phase);
-                float sz = m.Scale * (1f + 0.06f * s);
-                m.P.Sized(sz, sz);
-                m.P.Color(new Color(m.Tint.r, m.Tint.g, m.Tint.b, 0.13f + 0.03f * s),
-                          new Color(m.Tint.r, m.Tint.g, m.Tint.b, 0.05f));
-            }
-        }
-
         private static Color RealmAuraColor(int pTier)
         {
             if (pTier >= 13) return new Color(1f, 0.85f, 0.30f);
@@ -271,7 +209,6 @@ namespace Code.Combat.Fx
 
         public static void Tick(float pDt)
         {
-            TickMembranes();
         }
 
         public static void Prune()
