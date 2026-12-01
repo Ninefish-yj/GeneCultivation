@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S218System : AbilitySystem
+    internal sealed class YesterdayOnceMoreSystem : AbilitySystem
     {
-        internal S218System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal YesterdayOnceMoreSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

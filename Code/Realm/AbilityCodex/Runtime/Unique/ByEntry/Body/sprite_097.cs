@@ -3,9 +3,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>万钧：身重如山，一落足便地陷；悬空时反而轻得被人一推就走。</summary>
-    internal sealed class S097System : AbilitySystem
+    internal sealed class UltimateWeightSystem : AbilitySystem
     {
-        internal S097System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal UltimateWeightSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

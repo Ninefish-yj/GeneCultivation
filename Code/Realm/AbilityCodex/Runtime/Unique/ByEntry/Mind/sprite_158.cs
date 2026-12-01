@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S158System : AbilitySystem
+    internal sealed class HeartstringSystem : AbilitySystem
     {
-        internal S158System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal HeartstringSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

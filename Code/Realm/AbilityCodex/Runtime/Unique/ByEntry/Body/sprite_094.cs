@@ -3,9 +3,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>撑天柱：身体拔高数丈顶住横梁，骨架撑开的力道把人顶出去；代价是全身骨裂。</summary>
-    internal sealed class S094System : AbilitySystem
+    internal sealed class SkyPillarSystem : AbilitySystem
     {
-        internal S094System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal SkyPillarSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

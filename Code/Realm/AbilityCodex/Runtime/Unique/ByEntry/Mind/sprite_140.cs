@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S140System : AbilitySystem
+    internal sealed class SharedPainSystem : AbilitySystem
     {
-        internal S140System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal SharedPainSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

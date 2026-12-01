@@ -3,9 +3,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>大地震：力灌大地，方圆数里地动山摇；反噬之力把自己的骨头先震裂。</summary>
-    internal sealed class S096System : AbilitySystem
+    internal sealed class GreatQuakeSystem : AbilitySystem
     {
-        internal S096System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal GreatQuakeSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

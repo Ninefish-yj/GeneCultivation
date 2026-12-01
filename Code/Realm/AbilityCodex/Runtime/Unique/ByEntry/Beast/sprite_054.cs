@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S054System : AbilitySystem
+    internal sealed class SilkCocoonSystem : AbilitySystem
     {
-        internal S054System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal SilkCocoonSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

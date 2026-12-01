@@ -4,9 +4,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>换血：隔空把自己的血与对方对流，稀释对方体力；血亏的一方会被反稀释。</summary>
-    internal sealed class S085System : AbilitySystem
+    internal sealed class BloodExchangeSystem : AbilitySystem
     {
-        internal S085System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal BloodExchangeSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

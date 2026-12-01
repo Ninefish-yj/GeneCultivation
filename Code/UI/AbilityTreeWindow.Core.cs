@@ -212,7 +212,6 @@ namespace Code.UI
         {
             InitStyles();
             DrawRect(new Rect(0f, 0f, Screen.width, Screen.height), Theme.InkBg);
-            InputBlocker.ReportWindowRect(new Rect(0f, 0f, Screen.width, Screen.height));
 
             float navW = Mathf.Clamp(Screen.width * 0.19f, 200f, 250f);
             float pad = 24f;

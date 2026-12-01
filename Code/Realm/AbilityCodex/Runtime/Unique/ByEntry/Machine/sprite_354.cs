@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S354System : AbilitySystem
+    internal sealed class MaglevFlightSystem : AbilitySystem
     {
-        internal S354System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal MaglevFlightSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

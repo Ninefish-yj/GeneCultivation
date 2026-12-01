@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S167System : AbilitySystem
+    internal sealed class ShrinkDistanceSystem : AbilitySystem
     {
-        internal S167System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal ShrinkDistanceSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

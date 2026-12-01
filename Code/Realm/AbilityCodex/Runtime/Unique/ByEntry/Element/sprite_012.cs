@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S012System : AbilitySystem
+    internal sealed class QuicksandSystem : AbilitySystem
     {
-        internal S012System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal QuicksandSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

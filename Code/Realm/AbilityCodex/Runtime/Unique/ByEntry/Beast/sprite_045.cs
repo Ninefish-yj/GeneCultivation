@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S045System : AbilitySystem
+    internal sealed class EagleStrikeSystem : AbilitySystem
     {
-        internal S045System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal EagleStrikeSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

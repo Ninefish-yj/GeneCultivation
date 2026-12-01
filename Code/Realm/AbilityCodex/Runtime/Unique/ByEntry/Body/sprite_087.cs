@@ -3,9 +3,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>沸血护体：血在皮下烧开，周身一层热浪，近身者先被烫退。</summary>
-    internal sealed class S087System : AbilitySystem
+    internal sealed class BoilingAegisSystem : AbilitySystem
     {
-        internal S087System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal BoilingAegisSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

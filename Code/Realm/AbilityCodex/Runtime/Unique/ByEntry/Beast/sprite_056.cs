@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S056System : AbilitySystem
+    internal sealed class WebTrapSystem : AbilitySystem
     {
-        internal S056System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal WebTrapSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

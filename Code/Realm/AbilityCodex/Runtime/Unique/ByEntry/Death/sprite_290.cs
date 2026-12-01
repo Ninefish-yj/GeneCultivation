@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S290System : AbilitySystem
+    internal sealed class FerryToYellowSpringsSystem : AbilitySystem
     {
-        internal S290System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal FerryToYellowSpringsSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

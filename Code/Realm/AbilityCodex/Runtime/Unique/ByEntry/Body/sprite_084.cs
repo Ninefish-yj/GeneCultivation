@@ -4,9 +4,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>影缚：脚下影子无声蔓延缠住对方的影；拽住别人时自己的动作也被拖住。</summary>
-    internal sealed class S084System : AbilitySystem
+    internal sealed class ShadowBindSystem : AbilitySystem
     {
-        internal S084System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal ShadowBindSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

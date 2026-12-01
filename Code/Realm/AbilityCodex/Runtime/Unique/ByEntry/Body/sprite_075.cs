@@ -4,9 +4,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>兽皮：皮肉粗厚，钝击砸上来只留一片白痕；厚到连冷热都觉不出。</summary>
-    internal sealed class S075System : AbilitySystem
+    internal sealed class BeastHideSystem : AbilitySystem
     {
-        internal S075System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal BeastHideSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

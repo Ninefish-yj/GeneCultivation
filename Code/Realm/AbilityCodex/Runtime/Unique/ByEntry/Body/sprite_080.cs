@@ -4,9 +4,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>巨盾：体表拱起厚重角质，正面箭雨全钉在盾上；背面仍是空门。</summary>
-    internal sealed class S080System : AbilitySystem
+    internal sealed class LivingShieldSystem : AbilitySystem
     {
-        internal S080System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal LivingShieldSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

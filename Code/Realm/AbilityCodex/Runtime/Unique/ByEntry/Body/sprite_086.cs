@@ -4,9 +4,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>通背：劲力从后背反常发出，角度刁钻到对手完全料不到；代价是脊背剧痛。</summary>
-    internal sealed class S086System : AbilitySystem
+    internal sealed class BackChannelSystem : AbilitySystem
     {
-        internal S086System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal BackChannelSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

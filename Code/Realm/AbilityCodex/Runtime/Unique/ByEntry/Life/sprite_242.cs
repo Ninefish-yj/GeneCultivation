@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S242System : AbilitySystem
+    internal sealed class PulseResonanceSystem : AbilitySystem
     {
-        internal S242System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal PulseResonanceSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

@@ -119,7 +119,6 @@ namespace Code.UI
             EnsureStyles();
             HandleDrag();
             GUI.DrawTexture(_rect, DSUITheme.WindowBgTexture);
-            InputBlocker.ReportWindowRect(_rect);
 
             Rect title = new Rect(_rect.x, _rect.y, _rect.width, 34f);
             GUI.DrawTexture(title, DSUITheme.TitleBarBgTexture);

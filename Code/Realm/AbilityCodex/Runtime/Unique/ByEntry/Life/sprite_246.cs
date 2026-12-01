@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S246System : AbilitySystem
+    internal sealed class FlowerGuardSystem : AbilitySystem
     {
-        internal S246System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal FlowerGuardSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

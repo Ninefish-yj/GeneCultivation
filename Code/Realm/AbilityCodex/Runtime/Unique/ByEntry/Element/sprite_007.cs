@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S007System : AbilitySystem
+    internal sealed class MagneticPolesSystem : AbilitySystem
     {
-        internal S007System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal MagneticPolesSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

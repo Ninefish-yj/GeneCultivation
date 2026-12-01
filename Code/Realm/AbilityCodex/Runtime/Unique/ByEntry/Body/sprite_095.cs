@@ -4,9 +4,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>不灭躯：焦黑的皮肤瞬间新生，一步步从火里走出来；事后要睡到像死过去。</summary>
-    internal sealed class S095System : AbilitySystem
+    internal sealed class IndestructibleBodySystem : AbilitySystem
     {
-        internal S095System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal IndestructibleBodySystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

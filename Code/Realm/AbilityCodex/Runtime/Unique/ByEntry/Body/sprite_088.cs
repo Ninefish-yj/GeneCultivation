@@ -3,9 +3,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>铜筋铁骨：筋骨一齐强化，硬接重锤只退半步，反手把人顶开；代价是沉得像块铁。</summary>
-    internal sealed class S088System : AbilitySystem
+    internal sealed class BronzeSinewSystem : AbilitySystem
     {
-        internal S088System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal BronzeSinewSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

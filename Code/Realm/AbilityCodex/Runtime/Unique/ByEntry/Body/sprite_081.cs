@@ -4,9 +4,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>寸劲：全身之力压于一点透甲而入，劲力回冲时自己的经络先麻。</summary>
-    internal sealed class S081System : AbilitySystem
+    internal sealed class FocusedStrikeSystem : AbilitySystem
     {
-        internal S081System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal FocusedStrikeSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

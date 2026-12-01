@@ -3,9 +3,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>轮回身：濒死时重塑回壮年巅峰，伤口收拢；代价是把这一生的痕迹都忘了。</summary>
-    internal sealed class S098System : AbilitySystem
+    internal sealed class CycleBodySystem : AbilitySystem
     {
-        internal S098System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal CycleBodySystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

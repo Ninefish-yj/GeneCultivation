@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S343System : AbilitySystem
+    internal sealed class GearHeartSystem : AbilitySystem
     {
-        internal S343System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal GearHeartSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

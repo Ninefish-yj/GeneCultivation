@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S037System : AbilitySystem
+    internal sealed class SpiderThreadSystem : AbilitySystem
     {
-        internal S037System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal SpiderThreadSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S198System : AbilitySystem
+    internal sealed class HeavenAndEarthReversalSystem : AbilitySystem
     {
-        internal S198System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal HeavenAndEarthReversalSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

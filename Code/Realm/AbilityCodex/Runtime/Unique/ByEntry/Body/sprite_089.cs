@@ -3,9 +3,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>百会：肩、肘、膝一齐发难，四面八方都是落点；用完全是肌肉的酸胀。</summary>
-    internal sealed class S089System : AbilitySystem
+    internal sealed class HundredMeetingsSystem : AbilitySystem
     {
-        internal S089System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal HundredMeetingsSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

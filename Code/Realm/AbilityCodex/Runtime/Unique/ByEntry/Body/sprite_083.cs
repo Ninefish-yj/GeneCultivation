@@ -4,9 +4,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>千钧力：托起千斤石梁，也把敌人整条抓起来扔出去；用完全身肌肉纤维透支。</summary>
-    internal sealed class S083System : AbilitySystem
+    internal sealed class MyriadMightSystem : AbilitySystem
     {
-        internal S083System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal MyriadMightSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

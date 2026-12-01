@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S120System : AbilitySystem
+    internal sealed class RainListenerSystem : AbilitySystem
     {
-        internal S120System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal RainListenerSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

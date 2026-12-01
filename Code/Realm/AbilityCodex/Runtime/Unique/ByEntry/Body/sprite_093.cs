@@ -3,9 +3,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>血影分身：咬破指尖一甩，几道血影落地随本体围攻；血不够就分不出几道。</summary>
-    internal sealed class S093System : AbilitySystem
+    internal sealed class BloodPhantomSystem : AbilitySystem
     {
-        internal S093System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal BloodPhantomSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

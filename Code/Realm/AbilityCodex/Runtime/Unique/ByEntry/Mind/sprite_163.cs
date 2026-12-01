@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S163System : AbilitySystem
+    internal sealed class SplitPersonalitySystem : AbilitySystem
     {
-        internal S163System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal SplitPersonalitySystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

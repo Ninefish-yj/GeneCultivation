@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S138System : AbilitySystem
+    internal sealed class MirroringSystem : AbilitySystem
     {
-        internal S138System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal MirroringSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

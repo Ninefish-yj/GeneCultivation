@@ -4,9 +4,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>裂骨：把骨节拧到不可能的角度，反手绕到敌人背后，一肘砸在要害上。</summary>
-    internal sealed class S076System : AbilitySystem
+    internal sealed class BoneBreakSystem : AbilitySystem
     {
-        internal S076System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal BoneBreakSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

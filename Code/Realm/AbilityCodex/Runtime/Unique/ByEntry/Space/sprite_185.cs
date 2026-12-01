@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S185System : AbilitySystem
+    internal sealed class MirrorSpaceSystem : AbilitySystem
     {
-        internal S185System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal MirrorSpaceSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

@@ -4,9 +4,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>钢牙：牙与指甲硬化如钢，咬碎兵器也咬下血肉；代价是牙床先遭殃。</summary>
-    internal sealed class S078System : AbilitySystem
+    internal sealed class SteelTeethSystem : AbilitySystem
     {
-        internal S078System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal SteelTeethSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

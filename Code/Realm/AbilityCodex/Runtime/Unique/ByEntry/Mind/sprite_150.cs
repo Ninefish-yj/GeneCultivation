@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S150System : AbilitySystem
+    internal sealed class FanaticismSystem : AbilitySystem
     {
-        internal S150System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal FanaticismSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

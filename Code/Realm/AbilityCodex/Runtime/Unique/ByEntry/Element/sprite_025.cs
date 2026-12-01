@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S025System : AbilitySystem
+    internal sealed class MuddyFlowSystem : AbilitySystem
     {
-        internal S025System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal MuddyFlowSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S040System : AbilitySystem
+    internal sealed class RavenCourierSystem : AbilitySystem
     {
-        internal S040System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal RavenCourierSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

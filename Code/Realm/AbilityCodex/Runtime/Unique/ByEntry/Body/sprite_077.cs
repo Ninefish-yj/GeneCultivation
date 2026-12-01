@@ -4,9 +4,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>血怒：伤越重眼越亮，痛觉被怒火盖住；怒火退时旧伤一起发作。</summary>
-    internal sealed class S077System : AbilitySystem
+    internal sealed class BloodRageSystem : AbilitySystem
     {
-        internal S077System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal BloodRageSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

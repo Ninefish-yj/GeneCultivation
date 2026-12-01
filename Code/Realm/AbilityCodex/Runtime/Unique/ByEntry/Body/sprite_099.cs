@@ -3,9 +3,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>肉身成圣：金身一成，刀劈剑刺都留不下痕迹；烧完之后只剩一具空壳。</summary>
-    internal sealed class S099System : AbilitySystem
+    internal sealed class SaintFleshSystem : AbilitySystem
     {
-        internal S099System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal SaintFleshSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

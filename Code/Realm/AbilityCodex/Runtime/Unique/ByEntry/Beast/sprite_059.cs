@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S059System : AbilitySystem
+    internal sealed class PantherSpeedSystem : AbilitySystem
     {
-        internal S059System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal PantherSpeedSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

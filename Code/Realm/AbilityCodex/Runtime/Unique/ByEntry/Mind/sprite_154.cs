@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S154System : AbilitySystem
+    internal sealed class MassSuggestionSystem : AbilitySystem
     {
-        internal S154System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal MassSuggestionSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

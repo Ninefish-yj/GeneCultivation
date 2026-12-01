@@ -4,9 +4,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>铁胃：吞得下炭火与毒物，胃里翻搅后吐出一片酸雾。</summary>
-    internal sealed class S074System : AbilitySystem
+    internal sealed class IronStomachSystem : AbilitySystem
     {
-        internal S074System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal IronStomachSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S172System : AbilitySystem
+    internal sealed class FlashStepSystem : AbilitySystem
     {
-        internal S172System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal FlashStepSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

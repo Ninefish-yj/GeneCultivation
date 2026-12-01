@@ -4,9 +4,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>铁血：血浓如浆，破口处即刻凝痂；血太稠，四肢发麻、动作变慢。</summary>
-    internal sealed class S082System : AbilitySystem
+    internal sealed class SanguineIronSystem : AbilitySystem
     {
-        internal S082System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal SanguineIronSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

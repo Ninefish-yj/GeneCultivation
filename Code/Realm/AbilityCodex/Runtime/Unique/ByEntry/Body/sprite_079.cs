@@ -4,9 +4,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>缩骨：吸气缩身钻进拳头大的孔洞，再从另一侧探出来。</summary>
-    internal sealed class S079System : AbilitySystem
+    internal sealed class BoneShrinkSystem : AbilitySystem
     {
-        internal S079System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal BoneShrinkSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

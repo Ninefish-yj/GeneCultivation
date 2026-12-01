@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S322System : AbilitySystem
+    internal sealed class FortuneTurnSystem : AbilitySystem
     {
-        internal S322System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal FortuneTurnSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

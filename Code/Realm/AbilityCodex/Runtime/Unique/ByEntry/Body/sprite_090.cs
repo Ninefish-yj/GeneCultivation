@@ -3,9 +3,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>换心：把心脏与致命伤对换，刀口出现在无关紧要处；心跳从此乱了套。</summary>
-    internal sealed class S090System : AbilitySystem
+    internal sealed class HeartSwapSystem : AbilitySystem
     {
-        internal S090System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal HeartSwapSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

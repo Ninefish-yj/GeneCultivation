@@ -4,9 +4,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>神经加速：看清箭羽的纹路，抢在别人动之前出手；代价是神经透支。</summary>
-    internal sealed class S071System : AbilitySystem
+    internal sealed class NeuralSpeedSystem : AbilitySystem
     {
-        internal S071System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal NeuralSpeedSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

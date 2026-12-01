@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S276System : AbilitySystem
+    internal sealed class NetherFlameSystem : AbilitySystem
     {
-        internal S276System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal NetherFlameSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

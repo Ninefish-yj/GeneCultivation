@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S022System : AbilitySystem
+    internal sealed class MistVeilSystem : AbilitySystem
     {
-        internal S022System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal MistVeilSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

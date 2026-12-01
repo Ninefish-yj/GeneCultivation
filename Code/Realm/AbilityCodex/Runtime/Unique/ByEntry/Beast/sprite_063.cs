@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S063System : AbilitySystem
+    internal sealed class DolphinSongSystem : AbilitySystem
     {
-        internal S063System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal DolphinSongSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

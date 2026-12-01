@@ -3,9 +3,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>无相：身形随时可改，靠墙一贴就成了石柱；分神便退回原形。</summary>
-    internal sealed class S092System : AbilitySystem
+    internal sealed class FormlessSystem : AbilitySystem
     {
-        internal S092System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal FormlessSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

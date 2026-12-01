@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S133System : AbilitySystem
+    internal sealed class TranquilitySystem : AbilitySystem
     {
-        internal S133System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal TranquilitySystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

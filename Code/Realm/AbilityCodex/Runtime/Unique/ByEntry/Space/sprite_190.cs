@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S190System : AbilitySystem
+    internal sealed class CoordinatePinSystem : AbilitySystem
     {
-        internal S190System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal CoordinatePinSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

@@ -4,9 +4,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>骨刺：骨针从皮肉里顶出来，既当兵器又当甲，扎得近身者站不住。</summary>
-    internal sealed class S072System : AbilitySystem
+    internal sealed class BoneSpikeSystem : AbilitySystem
     {
-        internal S072System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal BoneSpikeSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

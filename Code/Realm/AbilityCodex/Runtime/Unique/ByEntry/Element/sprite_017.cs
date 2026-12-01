@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S017System : AbilitySystem
+    internal sealed class FrostFlowerSystem : AbilitySystem
     {
-        internal S017System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal FrostFlowerSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

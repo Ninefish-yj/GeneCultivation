@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S216System : AbilitySystem
+    internal sealed class LifespanClockSystem : AbilitySystem
     {
-        internal S216System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal LifespanClockSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

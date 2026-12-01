@@ -3,11 +3,11 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S021System : AbilitySystem
+    internal sealed class BoilingBloodSystem : AbilitySystem
     {
         private const string MorphAssetFireElemental = "fire_elemental";
 
-        internal S021System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal BoilingBloodSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

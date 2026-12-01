@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S221System : AbilitySystem
+    internal sealed class TimeReversalSystem : AbilitySystem
     {
-        internal S221System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal TimeReversalSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

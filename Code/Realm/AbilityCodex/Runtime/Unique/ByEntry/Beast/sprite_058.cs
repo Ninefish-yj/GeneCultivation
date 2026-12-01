@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S058System : AbilitySystem
+    internal sealed class WhaleBreathSystem : AbilitySystem
     {
-        internal S058System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal WhaleBreathSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

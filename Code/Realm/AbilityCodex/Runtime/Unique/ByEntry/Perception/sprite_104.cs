@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S104System : AbilitySystem
+    internal sealed class MicroSightSystem : AbilitySystem
     {
-        internal S104System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal MicroSightSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

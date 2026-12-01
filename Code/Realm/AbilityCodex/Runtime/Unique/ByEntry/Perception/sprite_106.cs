@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S106System : AbilitySystem
+    internal sealed class LieDetectorSystem : AbilitySystem
     {
-        internal S106System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal LieDetectorSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

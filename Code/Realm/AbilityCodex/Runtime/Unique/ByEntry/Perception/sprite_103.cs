@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S103System : AbilitySystem
+    internal sealed class TouchReadSystem : AbilitySystem
     {
-        internal S103System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal TouchReadSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

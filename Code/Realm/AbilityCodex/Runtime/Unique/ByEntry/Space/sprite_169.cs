@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S169System : AbilitySystem
+    internal sealed class PhaseSystem : AbilitySystem
     {
-        internal S169System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal PhaseSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

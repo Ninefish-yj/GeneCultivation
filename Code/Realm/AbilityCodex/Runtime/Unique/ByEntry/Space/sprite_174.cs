@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S174System : AbilitySystem
+    internal sealed class PositionSwapSystem : AbilitySystem
     {
-        internal S174System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal PositionSwapSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

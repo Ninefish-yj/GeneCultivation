@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S046System : AbilitySystem
+    internal sealed class GeckoClingSystem : AbilitySystem
     {
-        internal S046System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal GeckoClingSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

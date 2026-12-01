@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S162System : AbilitySystem
+    internal sealed class MindPrisonSystem : AbilitySystem
     {
-        internal S162System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal MindPrisonSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

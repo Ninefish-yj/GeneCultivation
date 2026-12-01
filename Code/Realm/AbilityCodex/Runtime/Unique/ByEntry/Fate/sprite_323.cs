@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S323System : AbilitySystem
+    internal sealed class KarmicJudgmentSystem : AbilitySystem
     {
-        internal S323System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal KarmicJudgmentSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

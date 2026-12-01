@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S129System : AbilitySystem
+    internal sealed class UniversalSilenceSystem : AbilitySystem
     {
-        internal S129System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal UniversalSilenceSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

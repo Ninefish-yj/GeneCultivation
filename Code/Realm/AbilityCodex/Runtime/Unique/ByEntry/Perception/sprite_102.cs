@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S102System : AbilitySystem
+    internal sealed class ScentTraceSystem : AbilitySystem
     {
-        internal S102System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal ScentTraceSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

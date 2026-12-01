@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    internal sealed class S247System : AbilitySystem
+    internal sealed class RevivalHerbSystem : AbilitySystem
     {
-        internal S247System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal RevivalHerbSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {

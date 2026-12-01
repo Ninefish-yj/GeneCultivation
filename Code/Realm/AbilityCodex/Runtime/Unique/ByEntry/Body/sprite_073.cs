@@ -4,9 +4,9 @@ using UnityEngine;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>灵敏：腰身一拧从夹缝里滑出去，人群被他搅得站位全乱。</summary>
-    internal sealed class S073System : AbilitySystem
+    internal sealed class AgilitySystem : AbilitySystem
     {
-        internal S073System(AbilityCodexEntry pEntry) : base(pEntry) { }
+        internal AgilitySystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
         internal override void OnCast(AbilityCastContext pCtx)
         {
