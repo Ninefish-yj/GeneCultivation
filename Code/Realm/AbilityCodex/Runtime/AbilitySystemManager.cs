@@ -21,6 +21,7 @@ namespace Code.Realm.AbilityCodex
             for (int i = 0; i < Fields.Count; i++) ReleaseFieldVisual(Fields[i]);
             Fields.Clear();
             AbilityRuntimeState.Reset();
+            AbilityCastLifecycle.ClearAll();
             Prototype.TemporaryMorph.ClearAll();
             Prototype.CustomUnitRegistry.ClearAll();
         }
@@ -143,6 +144,10 @@ namespace Code.Realm.AbilityCodex
 
             var ctx = new AbilityCastContext(pCaster, target, center, e, system, state, stage, technique, techniqueSkill);
 
+            // 每施法者至多一条待施放：蓄力中重复触发不重复扣费、不重复出图
+            if (AbilityCastLifecycle.HasPending(pCaster))
+            { pReason = "蓄力中"; return false; }
+
             if (system != null)
             {
                 try
@@ -158,33 +163,91 @@ namespace Code.Realm.AbilityCodex
 
             AbilityCostEngine.Pay(pCaster, e);
 
-            AbilityCodexFx.Play(pCaster, center, e, target, stage, techniqueSkill, variantPlan);
+            bool highSpeed = AnnualTickManager.IsHighSpeed;
+
+            if (!AbilityCastLifecycle.ShouldCharge(e, tier, highSpeed))
+            {
+                ReleaseCast(ctx, system, state, e, target, center, stage, techniqueSkill, variantPlan);
+                return true;
+            }
+
+            // 蓄力路径：起手钩子 + 蓄力光球演出 + 登记待施放 + Wind cue 延迟释放
+            try
+            {
+                if (system != null) system.OnChargeStart(ctx);
+            }
+            catch (System.Exception ex)
+            {
+                DSDebug.Verbose("[AbilitySystem] chargeStart " + e.Id + " " + ex.Message);
+            }
+
+            try
+            {
+                CombatFxDirector.ChargeOrb(pCaster, center, tier, AbilityCastLifecycle.ChargeScale(e));
+            }
+            catch (System.Exception ex)
+            {
+                DSDebug.Verbose("[AbilitySystem] chargeOrb " + e.Id + " " + ex.Message);
+            }
+
+            var pending = new AbilityCastLifecycle.PendingCast(ctx, variantPlan, selfCentered);
+            AbilityCastLifecycle.Register(pending);
+
+            MoveScript.Play(pCaster, tier, new MoveCue(
+                AbilityCastLifecycle.ChargeSeconds(e, tier),
+                MoveTempo.Wind,
+                () => AbilityCastLifecycle.FireRelease(pCaster)));
+            return true;
+        }
+
+        /// <summary>释放结算统一出口：特效演出 → OnRelease → Move 条目位移 → state 记账。
+        /// 同步路径与蓄力延迟路径共用，保持现行顺序。</summary>
+        private static void ReleaseCast(AbilityCastContext pCtx, AbilitySystem pSystem,
+            AbilityRuntimeState pState, AbilityCodexEntry pEntry, Actor pTarget, Vector2 pCenter,
+            int pStage, CodexSkill pTechniqueSkill, CodexVariantPlan pPlan)
+        {
+            Actor caster = pCtx != null ? pCtx.Caster : null;
 
             // 终极技特效不再随普通超能施法白送：此前 ClimaxFxFor + PlayUltimateExternalFrame
             // 会让 9 阶以上角色每次施法都附带终极技演出，绕过 CombatThreat/CanUse 的冷却与门槛。
             // 终极技现在只由 CombatBrain → CombatMoveDirector.Execute 独立触发。
+            AbilityCodexFx.Play(caster, pCenter, pEntry, pTarget, pStage, pTechniqueSkill, pPlan);
 
             try
             {
-                if (system != null) system.OnCast(ctx);
+                if (pSystem != null) pSystem.OnRelease(pCtx);
             }
             catch (System.Exception ex)
             {
-                DSDebug.Verbose("[AbilitySystem] cast " + e.Id + " " + ex.Message);
+                DSDebug.Verbose("[AbilitySystem] cast " + (pEntry != null ? pEntry.Id : "?") + " " + ex.Message);
             }
 
-            if (e.EffectKind == AbilityEffectKind.Move)
+            if (pEntry != null && pEntry.EffectKind == AbilityEffectKind.Move)
             {
-                try { AbilityShift.ShiftForAbility(pCaster, target, center, e); }
-                catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] shift " + e.Id + " " + ex.Message); }
+                try { AbilityShift.ShiftForAbility(caster, pTarget, pCenter, pEntry); }
+                catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] shift " + pEntry.Id + " " + ex.Message); }
             }
 
-            if (state != null)
+            if (pState != null)
             {
-                state.CastCount++;
-                state.LastCastAt = Time.realtimeSinceStartup;
+                pState.CastCount++;
+                pState.LastCastAt = Time.realtimeSinceStartup;
             }
-            return true;
+        }
+
+        /// <summary>蓄力 cue 回调桥接：登记册校验通过后交回释放结算。</summary>
+        internal static void CompleteRelease(AbilityCastLifecycle.PendingCast pPending)
+        {
+            if (pPending == null || pPending.Ctx == null) return;
+            AbilityCastContext ctx = pPending.Ctx;
+            ReleaseCast(ctx, pPending.System, pPending.State, pPending.Entry, pPending.Target,
+                ctx.Center, ctx.Stage, ctx.TechniqueSkill, pPending.VariantPlan);
+        }
+
+        /// <summary>外部取消待施放蓄力（中断接线入口）。</summary>
+        public static void CancelCharge(Actor pCaster)
+        {
+            AbilityCastLifecycle.CancelCharge(pCaster);
         }
 
         public static void NotifyHit(Actor pAttacker, Actor pVictim)
