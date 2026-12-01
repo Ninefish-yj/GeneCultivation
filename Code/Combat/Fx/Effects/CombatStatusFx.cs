@@ -68,6 +68,15 @@ namespace Code.Combat.Fx
 
             if (sprite != null) return true;
 
+            // #407 束缚状态：注册表不再挂原版结根图标，直接贴自研魂链图元（中性束缚表现）。
+            if (statusId == Code.Core.DSStatusManager.STATUS_ROOTED)
+            {
+                sprite = CombatFxArt.DetailedSoulChain;
+                tint = new Color(0.72f, 0.68f, 0.82f);
+                alpha = 0.8f;
+                return sprite != null;
+            }
+
             // 兜底：既有烘焙 glyph（原三例；本轮被 vanilla 门禁短路，保留作无注册图标时的回退）
             switch (statusId)
             {

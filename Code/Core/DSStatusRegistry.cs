@@ -119,14 +119,14 @@ namespace Code.Core
             {
                 id = DSStatusManager.STATUS_ROOTED,
                 duration = 3f,
-                texture = "fx_status_taking_roots_t",
-                animated = true,
+                texture = null,
+                animated = false,
                 use_parent_rotation = false,
                 loop = true,
                 render_priority = 10,
                 allow_timer_reset = true,
                 can_be_cured = true,
-                path_icon = "ui/Icons/iconTakingRoots",
+                path_icon = null,
                 locale_id = "status_title_ds_rooted",
                 locale_description = "status_description_ds_rooted",
                 scale = 1f
@@ -136,24 +136,10 @@ namespace Code.Core
             a.base_stats.addTag("immovable");
             a.base_stats.addTag("frozen_ai");
             a.base_stats.addTag("stop_idle_animation");
-            try
-            {
-                Sprite[] frames = SpriteTextureLoader.getSpriteList("effects/fx_status_taking_roots_t");
-                if (frames != null && frames.Length > 0)
-                {
-                    a.sprite_list = frames;
-                }
-                else
-                {
-                    a.animated = false;
-                    a.texture = null;
-                }
-            }
-            catch
-            {
-                a.animated = false;
-                a.texture = null;
-            }
+            // #407 不再复用原版结根（taking roots）帧书与图标；附着表现由 CombatStatusFx 贴自研魂链图元。
+            a.sprite_list = null;
+            // 面板小图复用自研魂链烘焙图元（无磁盘贴图路径），与身上附着精灵一致。
+            a.cached_sprite = Code.Combat.Fx.CombatFxArt.DetailedSoulChain;
             return a;
         }
     }

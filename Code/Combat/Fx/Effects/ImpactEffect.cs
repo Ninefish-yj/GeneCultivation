@@ -21,74 +21,24 @@ namespace Code.Combat.Fx
                     if (Time.unscaledTime - last < 0.12f) return;
                 }
                 _hitCooldown[victim] = Time.unscaledTime;
-                float scale = Mathf.Min(1f, damage / 3000f);
                 pos.y += FxAnchors.BodyCenterOffset + Code.Combat.Moves.CombatImpactPose.AirOffsetY(victim);
-                try
-                {
-                    FxEase.SpawnEased(CombatFxArt.White, pos, 0f, 0.1f, FxLayer.Top, 70,
-                        new Color(1f, 1f, 1f, 0.5f), 0.22f, 0.55f, 0f);
-                }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 Actor hitBy = victim.attack_target as Actor;
                 Color neutral = new Color(0.85f, 0.90f, 1f);
                 Color c = hitBy != null
                     ? ElementTraceFx.ColorFor(hitBy, ElementTraceFx.ColorFor(victim, neutral))
                     : ElementTraceFx.ColorFor(victim, neutral);
+
+                // #406 受击只留火花：元素取色后交 FxComposition.HitImpact 出少量火花；元素爆发帧书、人形定格、冲击环、地形破坏、碎屑、顿帧等招式级反馈全部摘除。
                 FxComposition.HitImpact(pos, c, Code.Data.CultivationData.GetRealmTier(victim), damage);
+
                 try
                 {
-                    Actor atk = hitBy;
-                    if (atk != null && atk != victim)
-                    {
-                        try { ElementTraceFx.OnHit(atk, pos, Code.Data.CultivationData.GetRealmTier(atk)); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                    }
-                }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                try
-                {
-                    Actor terrainBy = hitBy ?? victim;
-                    CombatFx.ApplyTerrain(pos, Code.Data.CultivationData.GetRealmTier(terrainBy),
-                        ElementTraceFx.PrimaryElement(terrainBy), hitBy, 0.8f);
-                }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                try
-                {
-                    int vTier = Code.Data.CultivationData.GetRealmTier(victim);
-                    int atkTier = hitBy != null ? Code.Data.CultivationData.GetRealmTier(hitBy) : vTier;
-                    if (atkTier >= 11)
-                    {
-                        Vector2 atkPos = hitBy != null ? hitBy.current_position : pos;
-                        ImpactFrame(hitBy, atkPos, atkTier);
-                        CombatFx.Shockwave(pos, c, atkTier, 1.8f);
-                    }
                     Code.Realm.DSDomainSystem.RegisterActive(victim);
                     Code.Realm.DSDomainSystem.RegisterActive(hitBy);
                     DomainAuraFx.Track(victim);
                     DomainAuraFx.Track(hitBy);
-                    string vEl = ElementTraceFx.PrimaryElement(hitBy);
-                    Color hitC = c;
-                    if (!string.IsNullOrEmpty(vEl))
-                    {
-                        hitC = ElementTraceFx.ColorFor(hitBy, c);
-                        var eb = FxEase.SpawnEased(ElementFxArt.Burst(vEl), pos, 0f, 0.26f, FxLayer.Top, 96, hitC,
-                            damage >= 1200f ? 0.9f : 0.6f, damage >= 1200f ? 1.8f : 1.2f);
-                        if (eb != null) eb.Spin = UnityEngine.Random.Range(-40f, 40f);
-                    }
                 }
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                if (damage >= 800f)
-                {
-                    for (int i = 0; i < 3 + (int)(scale * 3f); i++)
-                    {
-                        float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
-                        float spd = UnityEngine.Random.Range(2f, 5f);
-                        CombatFxCore.Spawn(CombatFxArt.Debris[UnityEngine.Random.Range(0, CombatFxArt.Debris.Length)],
-                            pos, 0.09f, UnityEngine.Random.Range(0.25f, 0.5f), FxLayer.Top, 46)
-                            .Color(new Color(0.75f, 0.7f, 0.55f)).Sized(0.1f, 0.056f)
-                            .Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * spd, UnityEngine.Random.Range(2f, 5f), 1f, 6f);
-                    }
-                    CombatFxHitStop.Request(pos, Mathf.Min(0.22f, 0.05f + damage / 40000f));
-                }
             }
             catch (Exception e)
             {

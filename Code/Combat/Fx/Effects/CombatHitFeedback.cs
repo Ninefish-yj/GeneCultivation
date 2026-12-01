@@ -27,10 +27,6 @@ namespace Code.Combat.Fx
             {
                 try { CombatFxDirector.HitImpact(victim, finalDamage); }
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[GeneCultivation] 命中演出失败: " + e.Message); }
-
-                int attackerTier = CultivationData.GetRealmTier(attacker);
-                try { CombatFxDirector.HitShake(finalDamage, attackerTier); }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[GeneCultivation] 命中震屏失败: " + e.Message); }
             }
 
             try { CombatNarrative.OnHit(attacker, victim, finalDamage); }
