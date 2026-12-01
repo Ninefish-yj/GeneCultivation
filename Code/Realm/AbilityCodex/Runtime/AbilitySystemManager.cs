@@ -141,13 +141,9 @@ namespace Code.Realm.AbilityCodex
 
             AbilityCodexFx.Play(pCaster, center, e, target, stage);
 
-            try
-            {
-                CombatMove fxMove = CombatMoveRegistry.ClimaxFxFor(e, tier);
-                if (fxMove != null && CombatFxCore.OnScreen(center, 0.1f))
-                    CombatMoveDirector.PlayUltimateExternalFrame(fxMove, center, tier);
-            }
-            catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] cast fx " + e.Id + " " + ex.Message); }
+            // 终极技特效不再随普通超能施法白送：此前 ClimaxFxFor + PlayUltimateExternalFrame
+            // 会让 9 阶以上角色每次施法都附带终极技演出，绕过 CombatThreat/CanUse 的冷却与门槛。
+            // 终极技现在只由 CombatBrain → CombatMoveDirector.Execute 独立触发。
 
             try
             {

@@ -7,13 +7,13 @@ using UnityEngine;
 namespace Code.Realm
 {
     public static class RealmBreakthroughFx
-    {        public static void PlayBreakthroughAscension(Actor actor, int tier)
+    {        public static void PlayBreakthroughAscension(Actor actor, int tier, bool force = false)
         {
             try
             {
                 if (actor == null || !actor.isAlive()) return;
                 if (World.world == null || !MapBox.isRenderGameplay()) return;
-                if (Code.Core.AnnualTickManager.IsHighSpeed) return;
+                if (!force && Code.Core.AnnualTickManager.IsHighSpeed) return;
 
                 Vector2 pos = actor.current_position;
 

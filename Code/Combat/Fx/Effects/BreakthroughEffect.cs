@@ -6,12 +6,12 @@ namespace Code.Combat.Fx
 {
     public static partial class CombatFxDirector
     {
-        public static void BreakthroughCeremony(Actor actor, int newTier)
+        public static void BreakthroughCeremony(Actor actor, int newTier, bool force = false)
         {
             try
             {
                 if (actor == null || newTier < 1) return;
-                if (Code.Core.AnnualTickManager.IsHighSpeed) return;
+                if (!force && Code.Core.AnnualTickManager.IsHighSpeed) return;
                 int t = Mathf.Clamp(newTier, 1, 13);
                 Vector2 pos = AnchorOf(actor, actor.current_position) + new Vector2(0f, FxAnchors.BodyCenterOffset);
                 Color c = TierColor(t);

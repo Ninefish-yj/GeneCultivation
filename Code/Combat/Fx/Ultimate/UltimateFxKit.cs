@@ -234,7 +234,7 @@ namespace Code.Combat.Fx
         internal const int OrderFront = 30015;
         internal const int OrderTop = 30017;
 
-        internal const float GlobalScale = 1.45f;
+        internal const float GlobalScale = 2.05f;
         internal const float AlphaBoost = 1.18f;
 
         private static Transform _root;

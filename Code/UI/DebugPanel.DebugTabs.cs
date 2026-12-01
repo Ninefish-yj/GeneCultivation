@@ -176,8 +176,8 @@ namespace Code.UI
             }
             if (GUILayout.Button(UILocalization.Get("debug_actor_break"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
-                var result = RealmJudge.DoBreakthrough(actor);
-                SetStatus("Breakthrough: " + result);
+                var result = RealmJudge.ForceBreakthrough(actor);
+                SetStatus("强制突破: " + result);
             }
             if (GUILayout.Button(UILocalization.Get("debug_actor_enlighten"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {

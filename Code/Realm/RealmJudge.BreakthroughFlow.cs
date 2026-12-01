@@ -267,6 +267,6 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
             }
         }
 
-        public static void PlayBreakthroughAscension(Actor actor, int tier) { RealmBreakthroughFx.PlayBreakthroughAscension(actor, tier); }
+        public static void PlayBreakthroughAscension(Actor actor, int tier, bool force = false) { RealmBreakthroughFx.PlayBreakthroughAscension(actor, tier, force); }
     }
 }

@@ -279,6 +279,46 @@ namespace Code.Realm
             return BreakthroughResult.Success;
         }
 
+        /// <summary>
+        /// 调试/演出用：绕过突破条件与失败概率，直接升一阶并强制播放完整突破演出。
+        /// 供调试面板“强制突破”按钮使用，保证随时能触发演出观察效果。
+        /// </summary>
+        public static BreakthroughResult ForceBreakthrough(Actor actor)
+        {
+            if (actor == null || !actor.isAlive()) return BreakthroughResult.Invalid;
+            int currentTier = CultivationData.GetRealmTier(actor);
+            if (currentTier <= 0) return BreakthroughResult.Invalid;
+            int nextTier = currentTier + 1;
+            if (nextTier > 13) return BreakthroughResult.AlreadyMax;
+
+            try
+            {
+                CultivationData.SetRealmTier(actor, nextTier);
+                try { Code.Combat.Fx.CombatFxDirector.BreakthroughCeremony(actor, nextTier, true); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                try { Code.Compat.ZergEvolution.TryEvolve(actor, nextTier); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                TraitManager.SetRealmTrait(actor, nextTier);
+                RealmFeatures.ApplyAllRealmFeaturesUpTo(actor, nextTier);
+                try { if (CultivationData.GetSectRank(actor) > 0) CultivationData.AddSectContribution(actor, 100f); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ForceBreakthrough 组织贡献异常: " + dsEx.Message); }
+                RealmEvents.OnBreakthrough(actor, nextTier);
+                try { Code.Core.GeneMutationSystem.MutateOnBreakthrough(actor, nextTier); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ForceBreakthrough 异常: " + dsEx.Message); }
+                VanillaInteractionManager.GrantVanillaTraitsForRealm(actor, nextTier);
+                VanillaInteractionManager.ApplyLifespanBonus(actor, nextTier);
+                CultivationData.ResetMasteryOnBreakthrough(actor);
+                GrantTierLinkedStatusTraits(actor, nextTier);
+                GrantAnimalIntelligence(actor, nextTier);
+                if (nextTier >= 12) HandleTrueGodCoronation(actor);
+                if (nextTier >= 13) HandleOvergodBirth(actor);
+                PlayBreakthroughAscension(actor, nextTier, true);
+                DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 强制突破到{nextTier}阶 {UILocalization.GetTierName(nextTier)}！");
+                return BreakthroughResult.Success;
+            }
+            catch (Exception e)
+            {
+                DSDebug.Warning($"[GeneCultivation] ForceBreakthrough 失败: {e.Message}");
+                return BreakthroughResult.Invalid;
+            }
+        }
+
         public static void DemoteActor(Actor actor, int targetTier)
         {
             if (actor == null) return;

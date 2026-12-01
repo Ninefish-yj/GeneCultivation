@@ -8,6 +8,8 @@ namespace Code.Combat.Fx
     public static partial class AbilityCodexFx
     {
         private const float Px = 1f / 128f;
+        // 普通超能全局放大系数：把此前偏小的主美术抬到接近终极技的醒目量级
+        private const float ScaleBoost = 1.8f;
 
         public static void Play(Actor pCaster, Vector2 pPos, AbilityCodexEntry pEntry, Actor pTarget = null)
         {
@@ -39,7 +41,7 @@ namespace Code.Combat.Fx
                 bool flipLoop = hasFlip && flip.Loop;
 
                 Color tint = fx.Tint;
-                float scale = (fx.Scale > 0f ? fx.Scale : 1f) * TierScale(pEntry.Tier);
+                float scale = (fx.Scale > 0f ? fx.Scale : 1f) * TierScale(pEntry.Tier) * ScaleBoost;
                 float time = fx.TimeMult > 0f ? fx.TimeMult : 1f;
                 float s0 = Mathf.Max(0.04f, fx.Size0 * scale);
                 float s1 = Mathf.Max(0.08f, fx.Size1 * scale);
@@ -94,16 +96,10 @@ namespace Code.Combat.Fx
                         break;
                 }
 
+                // 收敛：一个技能只跑一套连贯特效 = 主形态(上方switch) + 命中反馈 + 细节层。
+                // 不再叠加 Ambient/Extras/Accent/Vanilla 四套独立系统，避免画面糊成一团。
                 SpawnImpact(pCaster, pPos, tint, fx, scale, time, pEntry.Pattern);
-                SpawnAmbient(pPos, tint, fx, scale, time);
-                SpawnExtras(pPos, tint, fx, s1, time);
                 SpawnDetail(pCaster, pPos, tint, fx, scale, time, pEntry.Pattern);
-
-                Vector2 accentAt = pEntry.Pattern == AbilityFxPattern.Attach && pTarget != null
-                    ? pTarget.current_position
-                    : pPos;
-                SpawnAccent(accentAt, pEntry, pEntry.Art, ShiftHue(tint, 18f), s1 * 2f, time);
-                AbilityCodexVanillaFx.Spawn(accentAt, pEntry, tint, s1 * 2f, time);
             }
             catch (System.Exception e)
             {
