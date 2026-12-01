@@ -241,6 +241,9 @@ namespace Code.Combat.Fx
                 p.Rot = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
                 p.Spin = pSpin;
                 p.SetBallistic(pBallistic ?? BuildBallistic(pFx, pTarget, flight));
+                // 在途段拖尾：跟随飞行体实时位置，落地/回收时随粒子淡出（复用 Slash 的 TrailSystem）
+                Color trailTint = new Color(pTint.r, pTint.g, pTint.b, Mathf.Clamp01(pA0) * 0.7f);
+                TrailSystem.StartParticle(p, null, trailTint, Mathf.Max(0.03f, pS1 * 0.16f), 0.22f, flight + pDelay);
             }
             SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0 * 0.9f, pS1, pLife * 0.8f, pDelay + flight, pA0, pA1, pSpin, 1);
         }

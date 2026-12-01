@@ -7,6 +7,7 @@ namespace Code.Combat.Fx
     {
         public int Id;
         public Actor AnchorActor;
+        public CombatFxParticle AnchorParticle;
         public Vector2 AnchorPoint;
         public Sprite Art;
         public Color Tint;
@@ -71,6 +72,26 @@ namespace Code.Combat.Fx
             return t.Id;
         }
 
+        public static int StartParticle(CombatFxParticle pParticle, Sprite pArt, Color pTint, float pWidth, float pSegLife, float pRecordDur)
+        {
+            if (pParticle == null || !pParticle.Alive) return -1;
+            var t = new TrailInstance
+            {
+                Id = ++_nextId,
+                AnchorParticle = pParticle,
+                AnchorPoint = pParticle.Pos,
+                Art = pArt ?? CombatFxArt.AtomBeam,
+                Tint = pTint,
+                Width = Mathf.Max(0.02f, pWidth),
+                SegLife = Mathf.Max(0.05f, pSegLife),
+                Recording = true,
+                RecordTimer = Mathf.Max(0.05f, pRecordDur),
+                Recorder = new TrailRecorder(DefaultPoints)
+            };
+            _trails[t.Id] = t;
+            return t.Id;
+        }
+
         public static void Stop(int pId)
         {
             if (pId < 0 || !_trails.TryGetValue(pId, out var t)) return;
@@ -96,7 +117,8 @@ namespace Code.Combat.Fx
             {
                 TrailInstance t = kv.Value;
 
-                if (t.AnchorActor != null && !t.AnchorActor.isAlive())
+                if ((t.AnchorActor != null && !t.AnchorActor.isAlive())
+                    || (t.AnchorParticle != null && !t.AnchorParticle.Alive))
                 {
                     _removeBuf.Add(kv.Key);
                     continue;
@@ -108,7 +130,7 @@ namespace Code.Combat.Fx
                     if (t.RecordTimer <= 0f) Stop(t.Id);
                     Vector2 anchor = t.AnchorActor != null
                         ? FxAnchors.Of(t.AnchorActor, t.AnchorActor.current_position)
-                        : t.AnchorPoint;
+                        : (t.AnchorParticle != null ? t.AnchorParticle.Pos : t.AnchorPoint);
                     if (!t.HasLast || (anchor - t.LastPos).sqrMagnitude >= MinStep * MinStep)
                     {
                         t.Recorder.Sample(anchor, now);
