@@ -284,7 +284,7 @@ namespace Code.Combat.Fx
             float pFps, bool pLoop, Sprite pSub, Color pTint, float pS0, float pS1,
             float pLife, float pDelay, float pA0, float pA1, float pSpin, CodexStageFx pFx, float pTime)
         {
-            Sprite ring = CombatFxArt.RuneRing ?? pArt;
+            Sprite ring = CombatFxArt.HandRuneRing ?? pArt;
             if (ring != null)
             {
                 for (int i = 0; i < 2; i++)
