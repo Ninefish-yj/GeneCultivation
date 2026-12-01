@@ -39,7 +39,7 @@ namespace Code.Combat.Fx
                 }
                 if (!isHighTier)
                 {
-                    CombatFxSound.Play(CombatFxSound.Powerup, pos);
+                    MusicBox.playSound("event:/SFX/POWERS/Powerup", pos.x, pos.y, false, false);
                     return;
                 }
             int ringMotes = circleStrength >= 1.5f ? 12 : 8;
@@ -55,7 +55,7 @@ namespace Code.Combat.Fx
                     .Sized(0.05f * alpha, 0.02f)
                     .Moving(tangent * (2.2f + radius * 0.12f), 0f, 2.5f, 0f);
             }
-                CombatFxSound.Play(CombatFxSound.Powerup, pos);
+                MusicBox.playSound("event:/SFX/POWERS/Powerup", pos.x, pos.y, false, false);
             }
             catch (Exception e)
             {

@@ -41,7 +41,7 @@ namespace Code.Combat.Fx
                         if (dust != null) dust.YRatio = 0.72f;
                     }
                 }
-                CombatFxSound.Play(CombatFxSound.DropImpact, targetPos);
+                MusicBox.playSound("event:/SFX/DESTRUCTION/DropSimpleImpact", targetPos.x, targetPos.y, false, false);
             }
             catch (Exception e)
             {

@@ -35,8 +35,8 @@ namespace Code.Combat.Fx
                         .Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * spd, UnityEngine.Random.Range(2f, 5f), 0.5f, 0f);
                 }
                 DragonSerpentFx.Start(actor, new Color(0.75f, 0.9f, 1f), gold, 2.4f);
-                CombatFxSound.Play(CombatFxSound.Inspiration, pos);
-                CombatFxSound.Play(CombatFxSound.ExplosionMeteorite, pos);
+                MusicBox.playSound("event:/SFX/POWERS/Inspiration", pos.x, pos.y, false, false);
+                MusicBox.playSound("event:/SFX/EXPLOSIONS/ExplosionMeteorite", pos.x, pos.y, false, false);
             }
             catch (Exception e)
             {

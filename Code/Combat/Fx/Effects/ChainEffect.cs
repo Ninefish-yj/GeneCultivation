@@ -14,7 +14,7 @@ namespace Code.Combat.Fx
                 Vector2 pos = AnchorOf(victim, victim.current_position);
                 if (!CanFull(pos)) return;
                 pos.y += FxAnchors.BodyCenterOffset;
-                CombatFxSound.Play(CombatFxSound.HitMetal, pos);
+                MusicBox.playSound("event:/SFX/HIT/HitMetal", pos.x, pos.y, false, false);
             }
             catch (Exception e)
             {

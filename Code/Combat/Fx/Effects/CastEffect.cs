@@ -55,7 +55,7 @@ namespace Code.Combat.Fx
                         .Sized(0.02f, 0.01f)
                         .Moving(new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * spd, UnityEngine.Random.Range(1f, 3f), 1.5f, 0f);
                 }
-                CombatFxSound.Play(tier >= 6 ? CombatFxSound.Powerup : CombatFxSound.Whoosh, pos);
+                MusicBox.playSound(tier >= 6 ? "event:/SFX/POWERS/Powerup" : "event:/SFX/UNIQUE/SpawnWhoosh", pos.x, pos.y, false, false);
                 if (tier >= 8)
                 {
                     CombatFxHitStop.Request(pos, Mathf.Min(0.16f, 0.06f + 0.01f * tier));
@@ -94,7 +94,7 @@ namespace Code.Combat.Fx
                 CombatFxCore.Spawn(CombatFxArt.Dust[3], pos, 0.1f, 0.7f, FxLayer.Behind, 5)
                     .Color(new Color(0.8f, 0.75f, 0.65f, 0f), new Color(0.6f, 0.55f, 0.45f, 0f))
                     .Sized(capW * 0.1f, capW * 0.2f);
-                CombatFxSound.Play(radius >= 20f ? CombatFxSound.ExplosionSmall : CombatFxSound.DropImpact, pos);
+                MusicBox.playSound(radius >= 20f ? "event:/SFX/EXPLOSIONS/ExplosionSmall" : "event:/SFX/DESTRUCTION/DropSimpleImpact", pos.x, pos.y, false, false);
                 if (radius >= 20f) CombatFxHitStop.Request(pos, 0.12f);
             }
             catch (Exception e)

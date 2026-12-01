@@ -18,7 +18,7 @@ namespace Code.Combat.Fx
                 Color c = ElementTraceFx.ColorFor(attacker, new Color(1f, 0.95f, 0.75f));
                 CombatFx.Play(FxForm.Lunge, targetPos, c, Code.Data.CultivationData.GetRealmTier(attacker), ElementTraceFx.ElementId(attacker));
                 try { CombatFx.ApplyTerrain(targetPos, Code.Data.CultivationData.GetRealmTier(attacker), ElementTraceFx.PrimaryElement(attacker), attacker, 1f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                CombatFxSound.Play(CombatFxSound.Whoosh, targetPos);
+                MusicBox.playSound("event:/SFX/UNIQUE/SpawnWhoosh", targetPos.x, targetPos.y, false, false);
                 try
                 {
                     int dt = Code.Data.CultivationData.GetRealmTier(attacker);

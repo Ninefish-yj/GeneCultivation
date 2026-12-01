@@ -548,7 +548,7 @@ namespace Code.Combat.Moves
                     }
                 }
             }
-            CombatFxSound.Play(tier >= 10 ? CombatFxSound.ExplosionMeteorite : CombatFxSound.Whoosh, mid);
+            MusicBox.playSound(tier >= 10 ? "event:/SFX/EXPLOSIONS/ExplosionMeteorite" : "event:/SFX/UNIQUE/SpawnWhoosh", mid.x, mid.y, false, false);
             if (tier >= 10) CombatFxHitStop.Request(targetPos, 0.14f);
         }
 
