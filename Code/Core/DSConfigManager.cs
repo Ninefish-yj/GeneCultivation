@@ -91,6 +91,10 @@ namespace Code.Core
 
         public static bool EnableBreakthroughCamera = true;
 
+        /// <summary>高光聚焦演出总开关：主体聚光、背景压暗暗角、慢放/定格、镜头推近统一门控。
+        /// 旧 EnableBreakthroughCamera 仅作存档兼容保留，镜头推近已并入本开关。</summary>
+        public static bool EnableFocusCinema = true;
+
         public static bool EnableConscription = true;
 
         public const int ConscriptionTier = 11;
@@ -139,6 +143,12 @@ namespace Code.Core
         {
             EnableBreakthroughCamera = newValue;
             try { DSDebug.Verbose("[GeneCultivation] 突破镜头推近: " + (newValue ? "开" : "关")); } catch { }
+        }
+
+        public static void EnableFocusCinemaCallBack(bool newValue)
+        {
+            EnableFocusCinema = newValue;
+            try { DSDebug.Verbose("[GeneCultivation] 高光聚焦演出: " + (newValue ? "开" : "关")); } catch { }
         }
 
         public static void EnableConscriptionCallBack(bool newValue)

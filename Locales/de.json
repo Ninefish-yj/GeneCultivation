@@ -3033,6 +3033,8 @@
   "EnableDharmaFigure Description": "On reaching tier 13 a ~11-tile robed figure rises from the ground — skirt unfolding, a core of light in its chest — then dissolves after ~5 seconds. One-shot on breakthrough, never persistent.",
   "EnableBreakthroughCamera": "Kamera-Zoom bei Durchbruch",
   "EnableBreakthroughCamera Description": "Ab Stufe 10 faehrt die Kamera einmalig auf den Aufsteiger zu und bleibt dort - kein Zurueckziehen. Aus: Kamera bleibt unveraendert.",
+  "EnableFocusCinema": "Fokus-Kino",
+  "EnableFocusCinema Description": "Kinematischer Fokus bei hohen Durchbruechen und Ultimates: Spotlight-Ring, radiale Vignette, Zeitlupe/Einfrieren und Kamera-Zoom, alles in einem Schalter. Aus: keine Kamerabewegung, keine Abdunklung, keine Zeitlupe.",
   "DifficultyScale": "Schwierigkeitsskala",
   "DifficultyScale Description": "0.5 easy / 1.0 normal / 3.0 brutal: scales deep-enlightenment gain, breakthrough exp requirements, and the gene count needed for ascension (10 / 12 / 20).",
   "gene_ess_beast_1_name": "Bestialis Ⅰ",

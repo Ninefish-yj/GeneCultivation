@@ -17,7 +17,7 @@ namespace Code.Combat.Fx
                 Color gold = new Color(1f, 0.85f, 0.3f);
                 CombatFxCinema.SlowMo(0.25f, 1.2f);
                 CombatFxCinema.Freeze(0.35f);
-                CombatFxCinema.Dim(0.5f, new Color(0.02f, 0.02f, 0.06f), 0.5f);
+                CombatFxCinema.Dim(0.5f, new Color(0.02f, 0.02f, 0.06f), 0.5f, vignette: true);
                 _ascendVeilTimer = 1.1f;
                 CombatFxCore.Spawn(CombatFxArt.Shocks[2], pos, 0.12f, 0.9f, FxLayer.Cine, 10)
                     .Color(gold, new Color(gold.r, gold.g, gold.b, 0f))

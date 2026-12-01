@@ -34,7 +34,8 @@ namespace Code.Combat.Fx
 
                 if (t >= 13)
                 {
-                    try { CombatFxCinema.Dim(0.35f, Color.white, 0.25f); CombatFxCinema.Undim(0.45f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                    // 13 阶成道白幕闪光：非聚焦压暗，绕过聚焦总开关，走全屏白幕（非径向暗角）。
+                    try { CombatFxCinema.Dim(0.35f, Color.white, 0.25f, vignette: false, gate: false); CombatFxCinema.Undim(0.45f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                     try { CelestialAuraFx.Burst(actor); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                     try { DharmaFx.Begin(actor); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 }

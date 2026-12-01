@@ -129,7 +129,7 @@ namespace Code.Combat.Moves
                     // 终极技全屏氛围：压暗全场 + 轻微慢动作，突出"大招降临"的沉浸感
                     try
                     {
-                        CombatFxCinema.Dim(0.52f, new Color(0.02f, 0.02f, 0.08f), 0.22f);
+                        CombatFxCinema.Dim(0.52f, new Color(0.02f, 0.02f, 0.08f), 0.22f, vignette: true);
                         CombatFxCinema.Undim(0.55f);
                         CombatFxCinema.SlowMo(0.55f, 0.5f);
                     }

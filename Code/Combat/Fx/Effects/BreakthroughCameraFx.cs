@@ -50,7 +50,7 @@ namespace Code.Combat.Fx
             {
                 if (actor == null || !actor.isAlive()) return;
                 if (tier < 10) return;
-                if (!Code.Core.GeneCultivationConfig.EnableBreakthroughCamera) return;
+                if (!Code.Core.GeneCultivationConfig.EnableFocusCinema) return;
                 if (Code.Core.AnnualTickManager.IsHighSpeed) return;
                 if (World.world == null || !MapBox.isRenderGameplay()) return;
 
@@ -107,7 +107,7 @@ namespace Code.Combat.Fx
         public static void Tick()
         {
             if (_phase == Phase.Idle) return;
-            if (!Code.Core.GeneCultivationConfig.EnableBreakthroughCamera)
+            if (!Code.Core.GeneCultivationConfig.EnableFocusCinema)
             {
                 Reset();
                 return;

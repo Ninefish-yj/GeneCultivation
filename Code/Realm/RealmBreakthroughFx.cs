@@ -70,6 +70,7 @@ namespace Code.Realm
 
                 if (slowMo)
                 {
+                    Code.Combat.Fx.CombatSpotlight.Focus(actor, null, tier >= 13 ? 2.2f : 1.4f);
                     Code.Combat.Fx.CombatFxCinema.SlowMo(0.35f, 0.28f);
                     Code.Combat.Fx.BreakthroughCameraFx.Play(actor, tier);
                 }

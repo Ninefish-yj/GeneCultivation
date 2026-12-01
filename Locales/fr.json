@@ -3033,6 +3033,8 @@
   "EnableDharmaFigure Description": "On reaching tier 13 a ~11-tile robed figure rises from the ground — skirt unfolding, a core of light in its chest — then dissolves after ~5 seconds. One-shot on breakthrough, never persistent.",
   "EnableBreakthroughCamera": "Zoom camera a la percee",
   "EnableBreakthroughCamera Description": "A partir du palier 10, la camera avance une fois vers l'ascendant et y reste ; aucun retour. Desactive : camera inchangee.",
+  "EnableFocusCinema": "Cinematique de focus",
+  "EnableFocusCinema Description": "Focus cinematique pour les percees de haut palier et les ultimes : anneau de projecteur, vignette radiale, slow motion/gel et zoom camera, reunis dans un seul interrupteur. Off : camera immobile, sans obscurcissement ni slow motion.",
   "DifficultyScale": "Échelle de difficulté",
   "DifficultyScale Description": "0.5 easy / 1.0 normal / 3.0 brutal: scales deep-enlightenment gain, breakthrough exp requirements, and the gene count needed for ascension (10 / 12 / 20).",
   "gene_ess_beast_1_name": "Bête Ⅰ",

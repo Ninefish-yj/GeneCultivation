@@ -66,7 +66,7 @@ namespace Code.Combat.Fx
                 if (track.SlowMoRate > 0f && track.SlowMoSeconds > 0f)
                     CombatFxCinema.SlowMo(track.SlowMoRate, track.SlowMoSeconds);
                 if (track.DimAlpha > 0f)
-                    CombatFxCinema.Dim(track.DimAlpha, Color, track.DimFade);
+                    CombatFxCinema.Dim(track.DimAlpha, Color, track.DimFade, vignette: true);
 
                 track.OnEnter?.Invoke(AnchorPos(), Color, Tier);
             }

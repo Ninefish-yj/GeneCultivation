@@ -327,10 +327,10 @@
       "Callback": "GeneCultivationConfig:EnableScreenShakeCallBack"
     },
     {
-      "Id": "EnableBreakthroughCamera",
+      "Id": "EnableFocusCinema",
       "Type": "SWITCH",
       "BoolVal": true,
-      "Callback": "GeneCultivationConfig:EnableBreakthroughCameraCallBack"
+      "Callback": "GeneCultivationConfig:EnableFocusCinemaCallBack"
     },
     {
       "Id": "EnableCelestialAura",

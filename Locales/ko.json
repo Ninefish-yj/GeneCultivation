@@ -3033,6 +3033,8 @@
   "EnableDharmaFigure Description": "13계 성도 순간 약 11칸 높이의 긴 옷을 입은 인영이 땅에서 일어난다 — 치맛자락이 겹겹이 펼쳐지고 가슴에 광핵이 밝아지며 약 5초 뒤 흩어진다. 돌파 시 한 번만.",
   "EnableBreakthroughCamera": "돌파 카메라 접근",
   "EnableBreakthroughCamera Description": "10단계 이상 돌파 시 카메라가 돌파자에게 한 번 다가가 그대로 멈추며 되돌아오지 않습니다. 끄면 카메라가 전혀 움직이지 않습니다.",
+  "EnableFocusCinema": "하이라이트 포커스 연출",
+  "EnableFocusCinema Description": "고위 돌파와 궁극기의 포커스 연출: 주체 스포트라이트 링, 배경 비네트 어둡게, 슬로모/정지, 카메라 접근을 하나로 제어. 끄면 카메라 불동·어둡게 없음·슬로모 없음.",
   "DifficultyScale": "난이도 스케일",
   "DifficultyScale Description": "0.5 쉬움 / 1.0 보통 / 3.0 가혹: 심층 각성 속도, 돌파 경험 문턱, 신이 되는 데 필요한 유전자 수(쉬움 10 / 보통 12 / 가혹 20)에 영향",
   "gene_ess_beast_1_name": "야수화 Ⅰ",

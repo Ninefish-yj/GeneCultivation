@@ -3023,6 +3023,8 @@
   "EnableDharmaFigure Description": "On reaching tier 13 a ~11-tile robed figure rises from the ground — skirt unfolding, a core of light in its chest — then dissolves after ~5 seconds. One-shot on breakthrough, never persistent.",
   "EnableBreakthroughCamera": "Breakthrough camera push",
   "EnableBreakthroughCamera Description": "For tiers 10+, the camera pushes in on the ascender once and stays there - it never pulls back. Turn off to leave the camera untouched.",
+  "EnableFocusCinema": "Focus cinema",
+  "EnableFocusCinema Description": "Cinematic focus for high-tier breakthroughs and ultimate moves: subject spotlight ring, radial vignette dimming, slow motion/freeze and camera push-in, all in one switch. Off: no camera move, no dim, no slow motion.",
   "DifficultyScale": "Difficulty scale",
   "DifficultyScale Description": "0.5 easy / 1.0 normal / 3.0 brutal: scales deep-enlightenment gain, breakthrough exp requirements, and the gene count needed for ascension (10 / 12 / 20).",
   "gene_ess_fire_1_name": "Fire I",

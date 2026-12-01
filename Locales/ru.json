@@ -3033,6 +3033,8 @@
   "EnableDharmaFigure Description": "On reaching tier 13 a ~11-tile robed figure rises from the ground — skirt unfolding, a core of light in its chest — then dissolves after ~5 seconds. One-shot on breakthrough, never persistent.",
   "EnableBreakthroughCamera": "Приближение камеры при прорыве",
   "EnableBreakthroughCamera Description": "С 10-го ранга камера один раз приближается к прорывающемуся и остаётся там - без отъезда. Выкл.: камера не двигается.",
+  "EnableFocusCinema": "Кинематографичный фокус",
+  "EnableFocusCinema Description": "Кинематографичный фокус для высоких прорывов и ультимейтов: кольцо прожектора, радиальная виньетка, замедление/стоп и приближение камеры — всё одним переключателем. Выкл.: камера не двигается, без затемнения и замедления.",
   "DifficultyScale": "Шкала сложности",
   "DifficultyScale Description": "0.5 easy / 1.0 normal / 3.0 brutal: scales deep-enlightenment gain, breakthrough exp requirements, and the gene count needed for ascension (10 / 12 / 20).",
   "gene_ess_beast_1_name": "Зверь Ⅰ",

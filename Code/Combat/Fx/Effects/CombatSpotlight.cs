@@ -25,6 +25,8 @@ namespace Code.Combat.Fx
         public static void Focus(Actor a, Actor b, float seconds)
         {
             if (a == null && b == null) return;
+            Actor anchor = a != null ? a : b;
+            if (!GatePass(anchor)) return;
             SetWindow(seconds);
             Add(a);
             Add(b);
@@ -33,15 +35,25 @@ namespace Code.Combat.Fx
         public static void Pulse(Actor actor, float seconds)
         {
             if (actor == null) return;
+            if (!GatePass(actor)) return;
             SetWindow(seconds);
             Add(actor);
+        }
+
+        /// <summary>聚焦演出门禁：总开关、非高速档、在屏内且镜头未拉太远；不通过则降级不聚光。</summary>
+        private static bool GatePass(Actor actor)
+        {
+            if (!CombatFxCinema.FocusEnabled) return false;
+            if (Code.Core.AnnualTickManager.IsHighSpeed) return false;
+            if (actor == null || !actor.isAlive()) return false;
+            return CombatFxDirector.CanFull(actor.current_position);
         }
 
 
         private static void SetWindow(float seconds)
         {
             _left = Mathf.Max(_left, Mathf.Max(seconds, 0.6f));
-            CombatFxCinema.Dim(VeilAlpha, new Color(0.03f, 0.03f, 0.08f), 0.22f);
+            CombatFxCinema.Dim(VeilAlpha, new Color(0.03f, 0.03f, 0.08f), 0.22f, vignette: true);
         }
 
         private static void Add(Actor actor)
