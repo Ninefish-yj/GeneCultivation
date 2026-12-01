@@ -60,3 +60,6 @@ __pycache__/
 /AbilitySystemDesign/skill-fx-audit/*
 !/AbilitySystemDesign/skill-fx-audit/technique_mapping.csv
 !/AbilitySystemDesign/skill-fx-audit/all_entries.csv
+
+# 文档合并临时脚本（本地留存，不入库不打包）
+/AbilitySystemDesign/_merge_docs.py
