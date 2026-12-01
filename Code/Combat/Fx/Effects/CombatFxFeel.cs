@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using HarmonyLib;
 using UnityEngine;
+using Code.Combat.Moves;
 
 namespace Code.Combat.Fx
 {
@@ -23,9 +24,10 @@ namespace Code.Combat.Fx
             public float Dur;
             public EnvelopeKind Kind;
 
-            // 命中专用：受击倾侧角（度）与重伤档
+            // 命中专用：受击倾侧角（度）、重伤档与振幅系数（1 = 基准）
             public float Lean;
             public bool Heavy;
+            public float Amp = 1f;
 
             // 落地专用：y 压扁幅度 / x 拉伸幅度
             public float LandSquash;
@@ -85,11 +87,50 @@ namespace Code.Combat.Fx
                 Dur = heavy ? HitDurHeavy : HitDurLight,
                 Kind = EnvelopeKind.Hit,
                 Lean = lean,
-                Heavy = heavy
+                Heavy = heavy,
+                Amp = heavy ? 1f : 0.6f
             };
 
             if (heavy)
                 CombatFxHitStop.Request(pVictim.current_position, 0.06f);
+        }
+
+        /// <summary>
+        /// 姿态层（弹飞 / 击退 / 慌乱）触发的命中包络：不挂白闪与顿帧（伤害帧 OnHit 已负责），
+        /// 只按冲击等级给挤压拉伸与倾侧。供 CombatImpactPose 在 Force / 连段起手时转发，
+        /// 保证姿态与包络同帧落地，不依赖伤害帧 Reaction 是否命中守卫。
+        /// 振幅分级：Launch = 重伤档基准；Stagger = 0.8；Fluster = 0.45。
+        /// </summary>
+        public static void OnImpact(Actor pVictim, Vector2 pAwayDir, ImpactLevel pLevel)
+        {
+            if (!IsApplicable(pVictim)) return;
+
+            HookLifecycle();
+
+            bool heavy;
+            float amp;
+            switch (pLevel)
+            {
+                case ImpactLevel.Launch: heavy = true; amp = 1f; break;
+                case ImpactLevel.Stagger: heavy = false; amp = 0.8f; break;
+                default: heavy = false; amp = 0.45f; break;
+            }
+
+            Vector2 dir = pAwayDir;
+            if (dir.sqrMagnitude < 0.0001f) dir = new Vector2(1f, 0f);
+            dir.Normalize();
+            float lean = (dir.x >= 0f ? 1f : -1f) * (heavy ? HitLeanHeavy : HitLeanLight);
+
+            float now = Time.unscaledTime;
+            _states[pVictim] = new State
+            {
+                StartAt = now,
+                Dur = heavy ? HitDurHeavy : HitDurLight,
+                Kind = EnvelopeKind.Hit,
+                Lean = lean,
+                Heavy = heavy,
+                Amp = amp
+            };
         }
 
         /// <summary>
@@ -180,7 +221,7 @@ namespace Code.Combat.Fx
         private static void ApplyHit(Actor pActor, State pState, float pK)
         {
             float punch = Mathf.Sin(pK * Mathf.PI);
-            float amp = pState.Heavy ? 1f : 0.6f;
+            float amp = pState.Amp > 0f ? pState.Amp : (pState.Heavy ? 1f : 0.6f);
             float squash = 1f - HitSquashAmp * amp * punch;
             float stretch = 1f + HitStretchAmp * amp * punch;
             float rot = pState.Lean * punch;

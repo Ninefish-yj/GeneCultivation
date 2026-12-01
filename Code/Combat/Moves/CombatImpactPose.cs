@@ -96,6 +96,7 @@ namespace Code.Combat.Moves
             s.Timer = s.Dur;
             _impacts[a] = s;
             a.move_jump_offset = new Vector2(s.OriginX + s.PeakX, s.OriginY + s.PeakY);
+            NotifyFeelImpact(a, hitDir, ImpactLevel.Launch);
         }
 
         public static void Force(Actor victim, Vector2 awayDir, ImpactLevel level)
@@ -140,6 +141,7 @@ namespace Code.Combat.Moves
             s.Wait = DelayFor(level);
             if (level == ImpactLevel.Stagger) s.Rise = 0.28f;
             _impacts[a] = s;
+            NotifyFeelImpact(a, away, level);
         }
 
         private static float DelayFor(ImpactLevel level)
@@ -158,6 +160,15 @@ namespace Code.Combat.Moves
             if (_impacts.TryGetValue(a, out var old))
                 a.move_jump_offset = new Vector2(old.OriginX, old.OriginY);
             _impacts.Remove(a);
+        }
+
+        // 姿态起手同帧转发命中包络：Force / 连段不一定经过伤害帧 Reaction，
+        // 这里按冲击等级兜底，保证弹飞、击退、慌乱都有对应的挤压拉伸。
+        private static void NotifyFeelImpact(Actor a, Vector2 away, ImpactLevel level)
+        {
+            if (a == null || !a.isAlive()) return;
+            try { CombatFxFeel.OnImpact(a, away, level); }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[Impact] 命中包络转发失败: " + e.Message); }
         }
 
         private static float LandIntensity(ImpactLevel level)
