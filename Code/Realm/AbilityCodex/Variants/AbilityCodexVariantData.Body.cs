@@ -105,10 +105,10 @@ namespace Code.Realm.AbilityCodex
                 CodexVariantBallistic.Inherit,
                 CodexVariantLink.None, CodexVariantLink.None, 0),
             new CodexVariant(
-                "sprite_077", "sprite_077-guard", "血怒·守势", "",
-                CodexVariantRole.Guard,
+                "sprite_077", "sprite_077-strike", "血怒·强攻", "",
+                CodexVariantRole.Strike,
                 CodexVariantRoute.None, null,
-                CodexVariantCondition.None, null, null,
+                CodexVariantCondition.Melee, null, null,
                 CodexVariantBallistic.Inherit,
                 CodexVariantLink.None, CodexVariantLink.None, 0),
             new CodexVariant(

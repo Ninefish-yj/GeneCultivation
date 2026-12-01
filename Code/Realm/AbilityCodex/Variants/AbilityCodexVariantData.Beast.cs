@@ -238,10 +238,10 @@ namespace Code.Realm.AbilityCodex
                 CodexVariantBallistic.Inherit,
                 CodexVariantLink.None, CodexVariantLink.None, 0),
             new CodexVariant(
-                "sprite_062", "sprite_062-guard", "公牛怒·守势", "",
-                CodexVariantRole.Guard,
+                "sprite_062", "sprite_062-strike", "公牛怒·强攻", "",
+                CodexVariantRole.Strike,
                 CodexVariantRoute.None, null,
-                CodexVariantCondition.None, null, null,
+                CodexVariantCondition.Melee, null, null,
                 CodexVariantBallistic.Inherit,
                 CodexVariantLink.None, CodexVariantLink.None, 0),
             new CodexVariant(
