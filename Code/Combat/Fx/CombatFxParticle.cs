@@ -61,7 +61,16 @@ namespace Code.Combat.Fx
         public bool RespondToForce;
         public bool LockTransform;
 
+        /// <summary>常驻标记：为 true 时不按寿命回收，直到主动 Kill；跟随单位死亡等既有清理路径仍生效。</summary>
+        public bool Held;
+
+        /// <summary>每帧推进回调（句柄 + 本帧步长）；复用池时清空，回调内可用 Gen 比对是否同一代。</summary>
+        public System.Action<CombatFxParticle, float> Step;
+
         internal bool Alive;
+
+        /// <summary>代际号：每次从池里取出复用自增，外部记录后比对可判断句柄是否仍是同一对象代际，防止旧引用串到复用后的新特效。</summary>
+        internal int Gen;
 
         internal readonly Sprite[] One = new Sprite[1];
 
@@ -171,5 +180,6 @@ namespace Code.Combat.Fx
         }
         public CombatFxParticle Respond(bool pOn) { RespondToForce = pOn; return this; }
         public CombatFxParticle Locked() { LockTransform = true; return this; }
+        public CombatFxParticle Hold() { Held = true; return this; }
     }
 }

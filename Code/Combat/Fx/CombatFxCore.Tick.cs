@@ -23,7 +23,7 @@ namespace Code.Combat.Fx
                     if (p.Go != null && !p.Go.activeSelf) p.Go.SetActive(true);
                 }
                 p.Age += step;
-                if (p.Life <= 0f || p.Age >= p.Life)
+                if (!p.Held && (p.Life <= 0f || p.Age >= p.Life))
                 {
                     Recycle(p, i);
                     continue;
@@ -78,6 +78,11 @@ namespace Code.Combat.Fx
                         p.Pos = p.FollowAnchor;
                     }
                     else p.Pos = want;
+                }
+                if (p.Step != null)
+                {
+                    try { p.Step.Invoke(p, step); }
+                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[CombatFxCore] Step: " + e.Message); }
                 }
                 Vector2 bendOffset = Vector2.zero;
                 if (p.Curve != 0f)

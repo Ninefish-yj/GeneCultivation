@@ -273,6 +273,9 @@ namespace Code.Combat.Fx
             p.BallisticDuration = 0f;
             p.RespondToForce = false;
             p.LockTransform = false;
+            p.Held = false;
+            p.Step = null;
+            p.Gen++;
             if (layer == FxLayer.Cine && Code.Compat.WorldfallCompat.SkipScreenFx) layer = FxLayer.Over;
             if (!ignoreBudget && _live.Count > BrightnessBudget && UnityEngine.Random.value > 0.45f) { _free.Push(p); return null; }
             p.Cine = layer == FxLayer.Cine;
