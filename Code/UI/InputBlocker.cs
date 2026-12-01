@@ -73,7 +73,7 @@ namespace Code.UI
             try
             {
                 var harmony = new Harmony("GeneCultivation.InputBlocker");
-                DiagnosticsPatchTotal = 7;
+                DiagnosticsPatchTotal = 10;
                 DiagnosticsPatchOk = 0;
 
                 if (PatchExplicit(harmony,
@@ -100,6 +100,18 @@ namespace Code.UI
                 if (PatchExplicit(harmony,
                     typeof(PlayerControl), "canInspectWithRightClick",
                     nameof(PlayerControl_canInspectWithRightClick_Prefix), isPostfix: false)) DiagnosticsPatchOk++;
+
+                if (PatchExplicit(harmony,
+                    typeof(PlayerControl), "checkSquareMultiSelection",
+                    nameof(checkSquareMultiSelection_Prefix), isPostfix: false)) DiagnosticsPatchOk++;
+
+                if (PatchExplicit(harmony,
+                    typeof(PlayerControl), "tryToMoveSelectedUnits",
+                    nameof(tryToMoveSelectedUnits_Prefix), isPostfix: false)) DiagnosticsPatchOk++;
+
+                if (PatchExplicit(harmony,
+                    typeof(PlayerControl), "checkEmptyClick",
+                    nameof(checkEmptyClick_Prefix), isPostfix: false)) DiagnosticsPatchOk++;
 
                 _patched = true;
                 BootTrace.Write($"[InputBlocker] 挂载自检 ok={DiagnosticsPatchOk}/{DiagnosticsPatchTotal}");
@@ -186,6 +198,18 @@ namespace Code.UI
         [HarmonyPrefix]
         [HarmonyPatch(typeof(PlayerControl), "canInspectWithRightClick")]
         private static bool PlayerControl_canInspectWithRightClick_Prefix() => !IsMouseOverModWindow();
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(PlayerControl), "checkSquareMultiSelection")]
+        private static bool checkSquareMultiSelection_Prefix() => !IsMouseOverModWindow();
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(PlayerControl), "tryToMoveSelectedUnits")]
+        private static bool tryToMoveSelectedUnits_Prefix() => !IsMouseOverModWindow();
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(PlayerControl), "checkEmptyClick")]
+        private static bool checkEmptyClick_Prefix() => !IsMouseOverModWindow();
     }
 }
 
