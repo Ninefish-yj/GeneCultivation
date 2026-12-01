@@ -149,6 +149,7 @@ namespace Code.Combat.Fx
             CombatFxHitStop.Clear();
             DomainAuraFx.Clear();
             DomainFieldFx.Clear();
+            RealmAuraFx.Clear();
             ParticleFieldDirector.Clear();
             ForceFieldDirector.Clear();
             TrailSystem.Clear();
@@ -177,6 +178,7 @@ namespace Code.Combat.Fx
             CombatFxCinema.Clear();
             ScreenFxLayer.Clear();
             CombatSpotlight.Clear();
+            CombatNarrative.Clear();
             foreach (var kv in _dashes)
             {
                 if (kv.Key != null)

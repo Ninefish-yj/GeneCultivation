@@ -170,6 +170,15 @@ namespace Code.Combat.Fx
         private static readonly List<Actor> _cleanupBuf = new List<Actor>(32);
         private static float _lastCleanup = -999f;
 
+        /// <summary>世界重开清场：清空冷却表并复位决斗进行态；解除 _duelActive 的定时回调随 ClearAll 一并丢弃，
+        /// 若不在此复位，世界重开后 _duelActive 会永久滞留 true，后续对峙演出被全部挡掉。</summary>
+        internal static void Clear()
+        {
+            _cd.Clear();
+            _duelActive = false;
+            _duelEnd = 0f;
+        }
+
         private static void Cleanup(float now)
         {
             if (_cd.Count <= 16) return;

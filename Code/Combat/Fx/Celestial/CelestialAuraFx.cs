@@ -75,6 +75,7 @@ namespace Code.Combat.Fx
             if (!Enabled || World.world == null || World.world.units == null)
             {
                 ReleaseAll();
+                ReleaseLoose();
                 return;
             }
             Camera cam = Camera.main;
@@ -82,6 +83,7 @@ namespace Code.Combat.Fx
             if (cam.orthographicSize > FarZoom)
             {
                 ReleaseAll();
+                ReleaseLoose();
                 return;
             }
 
@@ -404,6 +406,11 @@ namespace Code.Combat.Fx
         public static void Clear()
         {
             ReleaseAll();
+            ReleaseLoose();
+        }
+
+        private static void ReleaseLoose()
+        {
             for (int i = 0; i < _loose.Count; i++)
             {
                 Return(_loose[i].SR);
