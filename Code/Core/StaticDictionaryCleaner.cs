@@ -117,7 +117,7 @@ namespace Code.Core
 
         private static void PruneFxDictionaries(HashSet<long> aliveIds)
         {
-            PruneLongDict(Code.Combat.Fx.RealmAuraFx._rings, aliveIds);
+            Code.Combat.Fx.RealmAuraFx.PruneDead(aliveIds);
 
             PruneActorDict(Code.Combat.Fx.ElementTraceFx._elemCache, aliveIds);
 
@@ -193,8 +193,7 @@ namespace Code.Core
                 if (Code.Combat.AI.CombatRead._counters != null)
                     Code.Combat.AI.CombatRead._counters.Remove(deadActor);
 
-                if (Code.Combat.Fx.RealmAuraFx._rings != null)
-                    Code.Combat.Fx.RealmAuraFx._rings.Remove(id);
+                Code.Combat.Fx.RealmAuraFx.Purge(id);
                 if (Code.Combat.Fx.ElementTraceFx._elemCache != null)
                     Code.Combat.Fx.ElementTraceFx._elemCache.Remove(deadActor);
                 if (Code.Combat.Fx.DomainAuraFx._tracked != null)

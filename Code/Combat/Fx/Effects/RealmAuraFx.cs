@@ -423,6 +423,44 @@ namespace Code.Combat.Fx
             _rings.Clear();
         }
 
+        /// <summary>世界重开清场：释放全部光环句柄并清空实例表（对齐 DomainAuraFx.Clear 口径）。</summary>
+        public static void Clear()
+        {
+            ReleaseAll();
+        }
+
+        /// <summary>备用周期清理：先释放不在存活集合内实例持有的池内句柄，再移除条目（对齐 DomainAuraFx.PruneDead 口径）。</summary>
+        internal static void PruneDead(HashSet<long> pAliveIds)
+        {
+            if (_rings.Count == 0) return;
+            _drop.Clear();
+            foreach (var kv in _rings)
+            {
+                if (pAliveIds == null || !pAliveIds.Contains(kv.Key)) _drop.Add(kv.Key);
+            }
+            for (int i = 0; i < _drop.Count; i++)
+            {
+                Ring r;
+                if (_rings.TryGetValue(_drop[i], out r))
+                {
+                    Release(r);
+                    _rings.Remove(_drop[i]);
+                }
+            }
+            _drop.Clear();
+        }
+
+        /// <summary>死亡即时清理：释放该实例持有的池内句柄后移除条目。</summary>
+        internal static void Purge(long pId)
+        {
+            Ring r;
+            if (_rings.TryGetValue(pId, out r))
+            {
+                Release(r);
+                _rings.Remove(pId);
+            }
+        }
+
         internal static int RingCount => _rings.Count;
     }
 }
