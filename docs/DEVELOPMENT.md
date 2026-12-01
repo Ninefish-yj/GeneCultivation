@@ -158,6 +158,15 @@ Code/
 
 **不要读：** 战斗、基因、维度
 
+**鼠标穿透拦截（自建 IMGUI 窗口必须做）：**
+
+- 模组自建的 IMGUI 窗口（带 `OnGUI`，用 `GUI.Window` 或自绘背景的浮窗 / 全屏窗），在可见分支里、矩形确定后必须调 `InputBlocker.ReportWindowRect(rect)` 上报自己的矩形；漏报的话，鼠标点在面板上仍会穿透到世界（选中生物、拖拽地图、滚轮缩放、右键检查）。
+- 可拖拽浮窗报自身矩形（`_windowRect` / `_rect`）；模态全屏窗报 `new Rect(0, 0, Screen.width, Screen.height)`。
+- 上报放在 `if (!_visible) return;` **之后**；矩形用 OnGUI 的 IMGUI 坐标（左上角原点），不要传世界坐标。
+- **豁免（不要再上报）：** 嵌入原版 `UnitWindow` 的页签、克隆原版 `ScrollWindow` 的窗口（如基因编辑器），原版窗口自身已遮挡世界。
+- 机制：`Code/UI/InputBlocker.cs` 用 Harmony 前缀拦截原版点击 / 右键检查 / 地图拖拽 / 滚轮缩放，按上报矩形判定鼠标是否在模组窗口内。
+- 参考实现：`Code/UI/DebugPanel.cs`（浮窗）、`Code/UI/AbilityCodexPanel.Frame.cs`（浮窗）、`Code/UI/DimensionRealmWindow.cs`（全屏）。
+
 ---
 
 ### 6. 兼容其他模组
@@ -350,3 +359,4 @@ tool_return_max_chars: 8000
 - `attack_speed` 是**攻击间隔加法值**，攻速倍率要用 `multiplier_attack_speed`
 - 写代码前先查反编译源码确认 API 语义，不要臆造
 - 所有境界数据（能量/掌控度/失控/深度觉醒经验/境界阶位）都通过 `CultivationData` 类读写，不要直接操作 Actor
+- 自建 IMGUI 窗口必须 `InputBlocker.ReportWindowRect` 上报矩形，否则鼠标穿透到世界；判定范围与豁免见上文「改 UI · 鼠标穿透拦截」
