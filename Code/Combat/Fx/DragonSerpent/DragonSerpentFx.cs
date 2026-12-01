@@ -8,7 +8,13 @@ namespace Code.Combat.Fx
         private const int DefaultSegments = 16;
         private const float DefaultLife = 2.2f;
 
-        private static readonly Dictionary<int, DragonSerpentInstance> _dragons = new Dictionary<int, DragonSerpentInstance>();
+        private sealed class Entry
+        {
+            public DragonSerpentState State;
+            public DragonSerpentRig Rig;
+        }
+
+        private static readonly Dictionary<int, Entry> _dragons = new Dictionary<int, Entry>();
         private static readonly List<int> _removeBuf = new List<int>();
         private static int _nextId;
 
@@ -27,53 +33,46 @@ namespace Code.Combat.Fx
 
         private static int SpawnInstance(Actor actor, Vector2 anchor, Color bodyColor, Color headColor, float life)
         {
-            var inst = new DragonSerpentInstance(DefaultSegments)
+            var state = new DragonSerpentState(DefaultSegments, 1.6f, 0.85f, 0.9f, 2.2f, 0.6f, life, bodyColor, headColor)
             {
-                Id = ++_nextId,
                 AnchorActor = actor,
-                AnchorPoint = anchor,
-                BodyColor = bodyColor,
-                HeadColor = headColor,
-                Life = Mathf.Max(0.5f, life),
-                Turns = 1.6f,
-                BaseRadius = 0.85f,
-                SpinSpeed = 0.9f,
-                WaveSpeed = 2.2f,
-                Flatten = 0.6f
+                AnchorPoint = anchor
             };
-            if (!CreateParticles(inst)) return -1;
-            _dragons[inst.Id] = inst;
-            return inst.Id;
+            var rig = new DragonSerpentRig(state.Segments);
+            if (!CreateParticles(state, rig)) return -1;
+            int id = ++_nextId;
+            _dragons[id] = new Entry { State = state, Rig = rig };
+            return id;
         }
 
 
-        private static bool CreateParticles(DragonSerpentInstance inst)
+        private static bool CreateParticles(DragonSerpentState state, DragonSerpentRig rig)
         {
-            inst.ComputeNodes(inst.AnchorPoint);
+            state.ComputeNodes(state.AnchorPoint);
             Sprite beam = CombatFxArt.AtomBeam;
             Sprite orb = CombatFxArt.AtomOrb;
             Sprite strand = CombatFxArt.AtomStrand;
 
-            for (int i = 0; i < inst.Body.Length; i++)
+            for (int i = 0; i < rig.Body.Length; i++)
             {
-                CombatFxParticle p = CombatFxCore.Spawn(beam, (inst.Nodes[i] + inst.Nodes[i + 1]) * 0.5f,
-                    0.1f, inst.Life, FxLayer.Cine, 30);
-                if (p == null) { ReleaseInstance(inst); return false; }
+                CombatFxParticle p = CombatFxCore.Spawn(beam, (state.Nodes[i] + state.Nodes[i + 1]) * 0.5f,
+                    0.1f, state.Life, FxLayer.Cine, 30);
+                if (p == null) { ReleaseRig(rig); return false; }
                 Configure(p);
-                inst.Body[i] = p;
+                rig.Body[i] = p;
             }
 
-            inst.Head = CombatFxCore.Spawn(orb, inst.Nodes[inst.Segments - 1], 0.1f, inst.Life, FxLayer.Cine, 31);
-            if (inst.Head == null) { ReleaseInstance(inst); return false; }
-            Configure(inst.Head);
+            rig.Head = CombatFxCore.Spawn(orb, state.Nodes[state.Segments - 1], 0.1f, state.Life, FxLayer.Cine, 31);
+            if (rig.Head == null) { ReleaseRig(rig); return false; }
+            Configure(rig.Head);
 
-            for (int m = 0; m < inst.Mane.Length; m++)
+            for (int m = 0; m < rig.Mane.Length; m++)
             {
-                inst.Mane[m] = CombatFxCore.Spawn(strand, inst.Nodes[inst.Segments - 1], 0.1f, inst.Life, FxLayer.Cine, 29);
-                if (inst.Mane[m] == null) { ReleaseInstance(inst); return false; }
-                Configure(inst.Mane[m]);
+                rig.Mane[m] = CombatFxCore.Spawn(strand, state.Nodes[state.Segments - 1], 0.1f, state.Life, FxLayer.Cine, 29);
+                if (rig.Mane[m] == null) { ReleaseRig(rig); return false; }
+                Configure(rig.Mane[m]);
             }
-            ApplyPose(inst);
+            ApplyPose(state, rig);
             return true;
         }
 
@@ -98,58 +97,59 @@ namespace Code.Combat.Fx
 
             foreach (var kv in _dragons)
             {
-                DragonSerpentInstance inst = kv.Value;
+                Entry entry = kv.Value;
+                DragonSerpentState state = entry.State;
 
-                if (inst.AnchorActor != null && !inst.AnchorActor.isAlive())
+                if (state.AnchorActor != null && !state.AnchorActor.isAlive())
                 {
-                    ReleaseInstance(inst);
+                    ReleaseRig(entry.Rig);
                     _removeBuf.Add(kv.Key);
                     continue;
                 }
 
-                inst.Age += dt;
-                if (inst.Age >= inst.Life)
+                state.Age += dt;
+                if (state.Age >= state.Life)
                 {
-                    ReleaseInstance(inst);
+                    ReleaseRig(entry.Rig);
                     _removeBuf.Add(kv.Key);
                     continue;
                 }
 
-                Vector2 anchor = inst.AnchorActor != null
-                    ? FxAnchors.Of(inst.AnchorActor, inst.AnchorActor.current_position)
+                Vector2 anchor = state.AnchorActor != null
+                    ? FxAnchors.Of(state.AnchorActor, state.AnchorActor.current_position)
                       + new Vector2(0f, FxAnchors.BodyCenterOffset)
-                    : inst.AnchorPoint;
-                inst.ComputeNodes(anchor);
-                ApplyPose(inst);
+                    : state.AnchorPoint;
+                state.ComputeNodes(anchor);
+                ApplyPose(state, entry.Rig);
             }
 
             for (int i = 0; i < _removeBuf.Count; i++) _dragons.Remove(_removeBuf[i]);
             _removeBuf.Clear();
         }
 
-        private static void ApplyPose(DragonSerpentInstance inst)
+        private static void ApplyPose(DragonSerpentState state, DragonSerpentRig rig)
         {
-            float env = inst.Envelope;
+            float env = state.Envelope;
             Sprite beam = CombatFxArt.AtomBeam;
             Sprite strand = CombatFxArt.AtomStrand;
 
-            for (int i = 0; i < inst.Body.Length; i++)
+            for (int i = 0; i < rig.Body.Length; i++)
             {
-                CombatFxParticle p = inst.Body[i];
+                CombatFxParticle p = rig.Body[i];
                 if (p == null) continue;
-                float u = (float)i / inst.Body.Length;
-                Color col = Color.Lerp(inst.BodyColor, inst.HeadColor, u);
+                float u = (float)i / rig.Body.Length;
+                Color col = Color.Lerp(state.BodyColor, state.HeadColor, u);
                 col.a *= Mathf.Lerp(0.55f, 0.95f, u) * env;
                 SetEnvelopeColor(p, col);
-                LayoutSegment(p, beam, inst.Nodes[i], inst.Nodes[i + 1],
+                LayoutSegment(p, beam, state.Nodes[i], state.Nodes[i + 1],
                     0.045f * (0.35f + 0.65f * u));
             }
 
-            CombatFxParticle head = inst.Head;
+            CombatFxParticle head = rig.Head;
             if (head != null)
             {
-                SetEnvelopeColor(head, inst.HeadColor);
-                head.Pos = inst.Nodes[inst.Segments - 1];
+                SetEnvelopeColor(head, state.HeadColor);
+                head.Pos = state.Nodes[state.Segments - 1];
                 Sprite orb = CombatFxArt.AtomOrb;
                 float texW = Mathf.Max(1f, orb.rect.width);
                 float ppu = Mathf.Max(1f, orb.pixelsPerUnit);
@@ -158,17 +158,17 @@ namespace Code.Combat.Fx
                 head.LockTransform = true;
             }
 
-            Vector2 hp = inst.Nodes[inst.Segments - 1];
-            Vector2 prev = inst.Nodes[inst.Segments - 2];
+            Vector2 hp = state.Nodes[state.Segments - 1];
+            Vector2 prev = state.Nodes[state.Segments - 2];
             float baseAng = Mathf.Atan2(hp.y - prev.y, hp.x - prev.x) + Mathf.PI;
             float[] spreads = { -0.35f, 0f, 0.35f };
-            for (int m = 0; m < inst.Mane.Length; m++)
+            for (int m = 0; m < rig.Mane.Length; m++)
             {
-                CombatFxParticle p = inst.Mane[m];
+                CombatFxParticle p = rig.Mane[m];
                 if (p == null) continue;
                 float ang = baseAng + spreads[m];
                 Vector2 tip = hp + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * 0.12f;
-                Color col = inst.BodyColor;
+                Color col = state.BodyColor;
                 col.a *= 0.5f * env;
                 SetEnvelopeColor(p, col);
                 LayoutSegment(p, strand, hp, tip, 0.014f);
@@ -204,18 +204,18 @@ namespace Code.Combat.Fx
         }
 
 
-        private static void ReleaseInstance(DragonSerpentInstance inst)
+        private static void ReleaseRig(DragonSerpentRig rig)
         {
-            for (int i = 0; i < inst.Body.Length; i++) { Kill(inst.Body[i]); inst.Body[i] = null; }
-            Kill(inst.Head); inst.Head = null;
-            for (int m = 0; m < inst.Mane.Length; m++) { Kill(inst.Mane[m]); inst.Mane[m] = null; }
+            for (int i = 0; i < rig.Body.Length; i++) { Kill(rig.Body[i]); rig.Body[i] = null; }
+            Kill(rig.Head); rig.Head = null;
+            for (int m = 0; m < rig.Mane.Length; m++) { Kill(rig.Mane[m]); rig.Mane[m] = null; }
         }
 
         private static void Kill(CombatFxParticle p) { if (p != null) p.Kill(); }
 
         public static void Clear()
         {
-            foreach (var kv in _dragons) ReleaseInstance(kv.Value);
+            foreach (var kv in _dragons) ReleaseRig(kv.Value.Rig);
             _dragons.Clear();
             _removeBuf.Clear();
         }
