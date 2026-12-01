@@ -219,6 +219,13 @@ python tools/git/flow.py sync      # fetch + rebase（--autostash 可带未提�
 python tools/git/flow.py ship -m "feat(fx): ..." --test   # 门禁 → 提交；加 --push 才推
 ```
 
+**防覆盖红线（动手前 / 提交前都要做）：**
+
+- 改任何文件前先 `flow.py sync`（fetch + rebase）对齐 `origin/main`，确认本地是远端最新；不要拿过期副本改完整体写回，覆盖别人刚推的改动。
+- 改某个文件前先读远端该文件的最新内容再动手；提交前再 `git fetch` 复查一次，确认远端没有新提交。
+- 推送被拒（non-fast-forward）时先 rebase 再推；**禁止 force push 共享分支**，禁止用本地旧基线整体覆盖远端。
+- 解冲突后重点复查删除行，确认没把他人改动误删。
+
 本仓库一次性配置：
 
 ```bash

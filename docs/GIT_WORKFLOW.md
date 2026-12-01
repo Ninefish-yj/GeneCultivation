@@ -116,6 +116,7 @@ git rebase origin/main          # 或 python tools/git/flow.py sync
 
 - 本地分支**不要** `git merge main`，否则历史出现菱形，`git log` 再也读不清；
 - rebase 前工作区必须干净；有未提交改动时用 `--autostash`；
+- **开工前先对齐基线**：改文件前先 fetch + rebase 到 `origin/main` 最新，不凭过期副本改完整体写回，避免覆盖他人新提交；提交前再 fetch 复查一次远端有无新提交；
 - rebase 后复查一遍，确认没在解冲突时丢东西：
 
 ```bash
