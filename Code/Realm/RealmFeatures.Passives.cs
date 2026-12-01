@@ -12,7 +12,6 @@ namespace Code.Realm
     {
         public static void ApplyRealmFeaturesForTier(Actor actor, int tier)
         {
-            if (tier >= 11) { try { HighTierFlight.EnsureFlying(actor); } catch (Exception) { } }
             try
             {
                 switch (tier)
