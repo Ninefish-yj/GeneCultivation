@@ -160,6 +160,23 @@ namespace Code.Combat.Moves
             _impacts.Remove(a);
         }
 
+        private static float LandIntensity(ImpactLevel level)
+        {
+            switch (level)
+            {
+                case ImpactLevel.Launch: return 1f;
+                case ImpactLevel.Stagger: return 0.7f;
+                default: return 0.4f; // Fluster
+            }
+        }
+
+        private static void TriggerLand(Actor a, ImpactLevel level)
+        {
+            if (a == null || !a.isAlive()) return;
+            try { CombatFxFeel.OnLand(a, LandIntensity(level)); }
+            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[Impact] 落地包络失败: " + e.Message); }
+        }
+
         public static float AirOffsetY(Actor a)
         {
             if (a == null) return 0f;
@@ -232,6 +249,7 @@ namespace Code.Combat.Moves
                 {
                     a.move_jump_offset = new Vector2(s.OriginX, s.OriginY);
                     dead.Add(kv.Key);
+                    TriggerLand(a, s.Level);
                 }
             }
             foreach (var k in dead)
