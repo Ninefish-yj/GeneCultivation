@@ -2,7 +2,219 @@ namespace Code.Realm.AbilityCodex
 {
     internal static partial class AbilityCodexTechniqueData
     {
-        // 技巧层 12 系空壳：后续各系并行填充 CodexTechniqueSet 条目，地基阶段保持空数组。
-        internal static readonly CodexTechniqueSet[] Machine = System.Array.Empty<CodexTechniqueSet>();
+        // Machine 系技巧子集：槽位技能引用 A 套 SchoolData 既有 CodexSkill 实例，不重复抄写图元参数。
+        internal static readonly CodexTechniqueSet[] Machine =
+        {
+            CodexTechniqueSet.Of("sprite_331",
+                new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
+                    TechniqueSkillRef.SchoolSkill("sprite_331", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_331", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_331", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_332",
+                new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
+                    TechniqueSkillRef.SchoolSkill("sprite_332", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_332", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_332", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_333",
+                new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
+                    TechniqueSkillRef.SchoolSkill("sprite_333", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_333", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_333", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_334",
+                new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
+                    TechniqueSkillRef.SchoolSkill("sprite_334", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_334", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_334", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_335",
+                new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
+                    TechniqueSkillRef.SchoolSkill("sprite_335", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_335", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_335", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_336",
+                new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
+                    TechniqueSkillRef.SchoolSkill("sprite_336", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_336", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_336", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_337",
+                new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
+                    TechniqueSkillRef.SchoolSkill("sprite_337", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_337", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_337", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_338",
+                new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
+                    TechniqueSkillRef.SchoolSkill("sprite_338", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_338", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_338", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_339",
+                new CodexTechniqueSlot(TechniqueId.Ranged, TechniqueIds.DisplayName(TechniqueId.Ranged),
+                    TechniqueSkillRef.SchoolSkill("sprite_339", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_339", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_339", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_340",
+                new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
+                    TechniqueSkillRef.SchoolSkill("sprite_340", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_340", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_340", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_341",
+                new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
+                    TechniqueSkillRef.SchoolSkill("sprite_341", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_341", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_341", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_342",
+                new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
+                    TechniqueSkillRef.SchoolSkill("sprite_342", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_342", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_342", 0, 2)),
+                new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
+                    TechniqueSkillRef.SchoolSkill("sprite_342", 1, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_342", 1, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_342", 1, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_343",
+                new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
+                    TechniqueSkillRef.SchoolSkill("sprite_343", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_343", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_343", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_344",
+                new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
+                    TechniqueSkillRef.SchoolSkill("sprite_344", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_344", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_344", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_345",
+                new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
+                    TechniqueSkillRef.SchoolSkill("sprite_345", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_345", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_345", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_346",
+                new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
+                    TechniqueSkillRef.SchoolSkill("sprite_346", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_346", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_346", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_347",
+                new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
+                    TechniqueSkillRef.SchoolSkill("sprite_347", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_347", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_347", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_348",
+                new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
+                    TechniqueSkillRef.SchoolSkill("sprite_348", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_348", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_348", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_349",
+                new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
+                    TechniqueSkillRef.SchoolSkill("sprite_349", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_349", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_349", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_350",
+                new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
+                    TechniqueSkillRef.SchoolSkill("sprite_350", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_350", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_350", 0, 2)),
+                new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
+                    TechniqueSkillRef.SchoolSkill("sprite_350", 1, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_350", 1, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_350", 1, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_351",
+                new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
+                    TechniqueSkillRef.SchoolSkill("sprite_351", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_351", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_351", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_352",
+                new CodexTechniqueSlot(TechniqueId.Melee, TechniqueIds.DisplayName(TechniqueId.Melee),
+                    TechniqueSkillRef.SchoolSkill("sprite_352", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_352", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_352", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_353",
+                new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
+                    TechniqueSkillRef.SchoolSkill("sprite_353", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_353", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_353", 0, 2)),
+                new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
+                    TechniqueSkillRef.SchoolSkill("sprite_353", 2, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_353", 2, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_353", 2, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_354",
+                new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
+                    TechniqueSkillRef.SchoolSkill("sprite_354", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_354", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_354", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_355",
+                new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
+                    TechniqueSkillRef.SchoolSkill("sprite_355", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_355", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_355", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_356",
+                new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
+                    TechniqueSkillRef.SchoolSkill("sprite_356", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_356", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_356", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_357",
+                new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
+                    TechniqueSkillRef.SchoolSkill("sprite_357", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_357", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_357", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_358",
+                new CodexTechniqueSlot(TechniqueId.Ranged, TechniqueIds.DisplayName(TechniqueId.Ranged),
+                    TechniqueSkillRef.SchoolSkill("sprite_358", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_358", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_358", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_359",
+                new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
+                    TechniqueSkillRef.SchoolSkill("sprite_359", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_359", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_359", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_360",
+                new CodexTechniqueSlot(TechniqueId.Melee, TechniqueIds.DisplayName(TechniqueId.Melee),
+                    TechniqueSkillRef.SchoolSkill("sprite_360", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_360", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_360", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_361",
+                new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
+                    TechniqueSkillRef.SchoolSkill("sprite_361", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_361", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_361", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_362",
+                new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
+                    TechniqueSkillRef.SchoolSkill("sprite_362", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_362", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_362", 0, 2))
+            ),
+            CodexTechniqueSet.Of("sprite_363",
+                new CodexTechniqueSlot(TechniqueId.Melee, TechniqueIds.DisplayName(TechniqueId.Melee),
+                    TechniqueSkillRef.SchoolSkill("sprite_363", 0, 0),
+                    TechniqueSkillRef.SchoolSkill("sprite_363", 0, 1),
+                    TechniqueSkillRef.SchoolSkill("sprite_363", 0, 2))
+            ),
+        };
     }
 }
