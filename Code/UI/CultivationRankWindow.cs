@@ -75,6 +75,7 @@ namespace Code.UI
 
             GUI.color = Color.white;
             _windowRect = GUI.Window(WindowId, _windowRect, DrawWindow, "");
+            InputBlocker.ReportWindowRect(_windowRect);
         }
 
         private void DrawWindow(int id)

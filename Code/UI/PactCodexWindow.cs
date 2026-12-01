@@ -125,6 +125,7 @@ namespace Code.UI
 			}
 			GUI.color = BookCoverBg;
 			GUI.DrawTexture(_windowRect, Texture2D.whiteTexture);
+			InputBlocker.ReportWindowRect(_windowRect);
 			GUI.color = BookGoldDim;
 			GUI.DrawTexture(new Rect(_windowRect.x + 4f, _windowRect.y + 4f, _windowRect.width - 8f, 2f), Texture2D.whiteTexture);
 			GUI.DrawTexture(new Rect(_windowRect.x + 4f, _windowRect.yMax - 6f, _windowRect.width - 8f, 2f), Texture2D.whiteTexture);
