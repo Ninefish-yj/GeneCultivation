@@ -30,6 +30,13 @@ RESIDUE = {'': 0, 'none': 0, 'crack': 1, 'rune_glow': 2, 'ash': 3,
 AMBIENT = {'': 0, 'none': 0, 'void_warp': 1, 'sparks_air': 2, 'mist': 3,
            'embers_float': 4, 'soul_wisp': 5}
 
+# cs 精修覆盖表：HEAD 基线 cs 的图元指派与轨迹/数量/震屏调优，转写时优先取用；
+# 未覆盖到的段回落到 json 推导。缺失文件时静默兜底，不阻断生成。
+OVERRIDE_PATH = os.path.join(BASE, 'cs_override.json')
+OVERRIDE = {}
+if os.path.exists(OVERRIDE_PATH):
+    OVERRIDE = json.load(io.open(OVERRIDE_PATH, encoding='utf-8'))
+
 HEADER = '''// ============================================================
 // 由 AbilitySystemDesign/gen_fx_stage.py 从 特效规格.json 生成，勿手改。
 // 内容: {series}系 33 条超能的三段完整演出参数（时序/粒子/震屏/环境）。
@@ -50,7 +57,7 @@ FOOTER = '''        };
 '''
 
 
-def row(s):
+def row(s, ov=None):
     st = s['stage']
     if st == 1:
         art = s['cast']['art']
@@ -89,20 +96,43 @@ def row(s):
          ex.get('arc_height', 0.0), ex.get('curve_bend', 0.0),
          ex.get('blend', 0), ex.get('anchor', 0)]
     flt = ', '.join('%.2ff' % v for v in f)
-    return ('            new CodexStageFx("sprite_%s", %d, "%s", "%s", %.2ff, %.2ff, 0x%06Xu, %s,\n'
+
+    shake = SHAKE.get(s['camera']['shake'], 0)
+    terrain = TERRAIN.get(s['env']['terrain'], 0)
+    residue = RESIDUE.get(s['env']['residue'], 0)
+    ambient = AMBIENT.get(s['env']['ambient'], 0)
+
+    # 覆盖表命中：以 HEAD 精修基线为准，图元/规模/通道/环境档全覆盖；未命中回落 json 推导。
+    if ov:
+        art = ov['art']
+        sub = ov['sub']
+        scale = ov['scale']
+        t_mult = ov['tmul']
+        rgb = int(ov['rgb'], 16)
+        capped = ov['capped']
+        extras = ov['extra']
+        fb = ov['fb']
+        shake = ov['shake']
+        terrain = ov['terrain']
+        residue = ov['residue']
+        ambient = ov['ambient']
+        flt = ', '.join(ov['flt'])
+
+    scale_s = scale if isinstance(scale, str) else '%.2f' % scale
+    tmul_s = t_mult if isinstance(t_mult, str) else '%.2f' % t_mult
+    return ('            new CodexStageFx("sprite_%s", %d, "%s", "%s", %sf, %sf, 0x%06Xu, %s,\n'
             '                new float[] { %s },\n'
             '                "%s", %d, %d, %d, %d, "%s"),'
-            % (s['num'], st, art, sub, scale, t_mult, rgb, 'true' if capped else 'false',
-               flt, extras, SHAKE.get(s['camera']['shake'], 0),
-               TERRAIN.get(s['env']['terrain'], 0), RESIDUE.get(s['env']['residue'], 0),
-               AMBIENT.get(s['env']['ambient'], 0), fb))
+            % (s['num'], st, art, sub, scale_s, tmul_s, rgb, 'true' if capped else 'false',
+               flt, extras, shake, terrain, residue, ambient, fb))
 
 
 def main():
     spec = json.load(io.open(os.path.join(BASE, '特效规格.json'), encoding='utf-8'))
     rows = {}
     for s in spec['stages']:
-        rows.setdefault(ZH2EN.get(s['series'], s['series']), []).append(row(s))
+        ov = OVERRIDE.get(s['num'], {}).get(str(s['stage']))
+        rows.setdefault(ZH2EN.get(s['series'], s['series']), []).append(row(s, ov))
 
     os.makedirs(OUT, exist_ok=True)
     total = 0
