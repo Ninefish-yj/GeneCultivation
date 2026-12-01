@@ -28,7 +28,11 @@ foreach ($luncherName in @('OWL_worldboxGameLuncher', 'OWL_worldboxGameLauncher'
     if (-not (Test-Path -LiteralPath $gv)) { continue }
     $ver = Get-ChildItem -LiteralPath $gv -Directory -Filter 'worldbox-*' -ErrorAction SilentlyContinue |
         Select-Object -First 1
-    if ($ver) { $targets += (Join-Path $ver.FullName 'mods\GeneCultivation') }
+    if ($ver) {
+        $owlMod = Get-ChildItem -LiteralPath (Join-Path $ver.FullName 'mods') -Directory -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -match 'Gene|基因' } | Select-Object -First 1
+        if ($owlMod) { $targets += $owlMod.FullName }
+    }
     break
 }
 

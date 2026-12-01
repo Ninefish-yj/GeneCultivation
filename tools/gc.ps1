@@ -127,7 +127,11 @@ function Get-Targets {
         if (-not (Test-Path -LiteralPath $gv)) { continue }
         $ver = Get-ChildItem -LiteralPath $gv -Directory -Filter 'worldbox-*' -ErrorAction SilentlyContinue |
             Select-Object -First 1
-        if ($ver) { $list += @{ Name = 'OWL 启动器'; Path = (Join-Path $ver.FullName 'mods\GeneCultivation') } }
+        if ($ver) {
+            $owlMod = Get-ChildItem -LiteralPath (Join-Path $ver.FullName 'mods') -Directory -ErrorAction SilentlyContinue |
+                Where-Object { $_.Name -match 'Gene|基因' } | Select-Object -First 1
+            if ($owlMod) { $list += @{ Name = 'OWL 启动器'; Path = $owlMod.FullName } }
+        }
         break
     }
     return $list
