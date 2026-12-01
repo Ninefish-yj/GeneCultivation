@@ -97,6 +97,7 @@ namespace Code.Combat.Fx
                 SpawnImpact(pCaster, pPos, tint, fx, scale, time, pEntry.Pattern);
                 SpawnAmbient(pPos, tint, fx, scale, time);
                 SpawnExtras(pPos, tint, fx, s1, time);
+                SpawnDetail(pCaster, pPos, tint, fx, scale, time, pEntry.Pattern);
 
                 Vector2 accentAt = pEntry.Pattern == AbilityFxPattern.Attach && pTarget != null
                     ? pTarget.current_position
