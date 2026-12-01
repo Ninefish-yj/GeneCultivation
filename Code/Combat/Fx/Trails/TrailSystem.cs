@@ -13,6 +13,7 @@ namespace Code.Combat.Fx
         public Color Tint;
         public float Width;
         public float SegLife;
+        public int Order = 34;
         public bool Recording;
         public float FadeTimer;
         public float RecordTimer;
@@ -84,6 +85,7 @@ namespace Code.Combat.Fx
                 Tint = pTint,
                 Width = Mathf.Max(0.02f, pWidth),
                 SegLife = Mathf.Max(0.05f, pSegLife),
+                Order = 31,
                 Recording = true,
                 RecordTimer = Mathf.Max(0.05f, pRecordDur),
                 Recorder = new TrailRecorder(DefaultPoints)
@@ -164,7 +166,7 @@ namespace Code.Combat.Fx
             Vector2 mid = (a + b) * 0.5f;
             float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
 
-            CombatFxParticle p = CombatFxCore.Spawn(art, mid, 0.1f, t.SegLife, FxLayer.Top, 34);
+            CombatFxParticle p = CombatFxCore.Spawn(art, mid, 0.1f, t.SegLife, FxLayer.Top, t.Order);
             if (p == null) return;
 
             p.Vel = Vector2.zero;

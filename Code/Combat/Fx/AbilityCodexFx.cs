@@ -229,8 +229,10 @@ namespace Code.Combat.Fx
             Vector2 dir = delta.sqrMagnitude > 0.0001f ? delta.normalized : Vector2.right;
             float flight = Mathf.Max(0.12f, pFx.Release * pTime);
             float speed = Mathf.Clamp(delta.magnitude / flight, 2f, 18f);
+            // 飞行体寿命对齐飞行时长，避免 Drag=0 匀速飞到目标后继续穿过（超射）
+            float flightLife = Mathf.Min(pLife, flight);
 
-            CombatFxParticle p = SpawnArt(from, pArt, pFrames, pFps, pLoop, pLife, FxLayer.Top, 32, Px);
+            CombatFxParticle p = SpawnArt(from, pArt, pFrames, pFps, pLoop, flightLife, FxLayer.Top, 32, Px);
             if (p != null)
             {
                 p.Delay = pDelay;
@@ -242,8 +244,8 @@ namespace Code.Combat.Fx
                 p.Spin = pSpin;
                 p.SetBallistic(pBallistic ?? BuildBallistic(pFx, pTarget, flight));
                 // 在途段拖尾：跟随飞行体实时位置，落地/回收时随粒子淡出（复用 Slash 的 TrailSystem）
-                Color trailTint = new Color(pTint.r, pTint.g, pTint.b, Mathf.Clamp01(pA0) * 0.7f);
-                TrailSystem.StartParticle(p, null, trailTint, Mathf.Max(0.03f, pS1 * 0.16f), 0.22f, flight + pDelay);
+                Color trailTint = new Color(pTint.r, pTint.g, pTint.b, Mathf.Clamp01(pA0) * 0.5f);
+                TrailSystem.StartParticle(p, null, trailTint, Mathf.Max(0.02f, pS1 * 0.12f), 0.2f, flight + pDelay);
             }
             SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0 * 0.9f, pS1, pLife * 0.8f, pDelay + flight, pA0, pA1, pSpin, 1);
         }
