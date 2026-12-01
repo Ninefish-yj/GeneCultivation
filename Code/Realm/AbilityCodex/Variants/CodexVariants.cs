@@ -20,6 +20,24 @@ namespace Code.Realm.AbilityCodex
 
         private static void Register()
         {
+            Register(AbilityCodexVariantData.Element);
+            Register(AbilityCodexVariantData.Beast);
+            Register(AbilityCodexVariantData.Body);
+            Register(AbilityCodexVariantData.Perception);
+            Register(AbilityCodexVariantData.Mind);
+            Register(AbilityCodexVariantData.Space);
+            Register(AbilityCodexVariantData.Time);
+            Register(AbilityCodexVariantData.Life);
+            Register(AbilityCodexVariantData.Death);
+            Register(AbilityCodexVariantData.Fate);
+            Register(AbilityCodexVariantData.Machine);
+            Register(AbilityCodexVariantData.Concept);
+        }
+
+        private static void Register(CodexVariant[] pVariants)
+        {
+            if (pVariants == null) return;
+            for (int i = 0; i < pVariants.Length; i++) Add(pVariants[i]);
         }
 
         private static void Add(CodexVariant pVariant)

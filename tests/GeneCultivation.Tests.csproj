@@ -43,6 +43,18 @@
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTechniqueData.Fate.cs" Link="Source/AbilityCodexTechniqueData.Fate.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTechniqueData.Machine.cs" Link="Source/AbilityCodexTechniqueData.Machine.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTechniqueData.Concept.cs" Link="Source/AbilityCodexTechniqueData.Concept.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Element.cs" Link="Source/AbilityCodexVariantData.Element.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Beast.cs" Link="Source/AbilityCodexVariantData.Beast.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Body.cs" Link="Source/AbilityCodexVariantData.Body.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Perception.cs" Link="Source/AbilityCodexVariantData.Perception.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Mind.cs" Link="Source/AbilityCodexVariantData.Mind.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Space.cs" Link="Source/AbilityCodexVariantData.Space.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Time.cs" Link="Source/AbilityCodexVariantData.Time.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Life.cs" Link="Source/AbilityCodexVariantData.Life.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Death.cs" Link="Source/AbilityCodexVariantData.Death.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Fate.cs" Link="Source/AbilityCodexVariantData.Fate.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Machine.cs" Link="Source/AbilityCodexVariantData.Machine.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Concept.cs" Link="Source/AbilityCodexVariantData.Concept.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCostLedger.Core.cs" Link="Source/AbilityCostLedger.Core.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Variants/CodexVariant.cs" Link="Source/CodexVariant.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Variants/CodexVariants.cs" Link="Source/CodexVariants.cs" />

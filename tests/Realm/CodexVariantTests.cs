@@ -52,14 +52,13 @@ namespace GeneCultivation.Tests.Realm
         }
 
         [Fact]
-        public void Resolve_RegisteredTableIsEmpty_StillPrimary()
+        public void Resolve_EntryWithoutVariant_StillPrimary()
         {
             AbilityCodexEntry e = Entry();
 
             CodexVariantPlan plan = VariantResolver.Resolve(e, 1, CodexVariantCondition.None);
 
             Assert.False(plan.HasVariant);
-            Assert.Equal(0, CodexVariants.Count);
             Assert.Equal(AbilityFxPattern.Burst, plan.Pattern);
         }
 

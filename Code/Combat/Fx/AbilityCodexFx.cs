@@ -18,15 +18,21 @@ namespace Code.Combat.Fx
 
         public static void Play(Actor pCaster, Vector2 pPos, AbilityCodexEntry pEntry, Actor pTarget, int pStage)
         {
-            Play(pCaster, pPos, pEntry, pTarget, pStage, null);
+            Play(pCaster, pPos, pEntry, pTarget, pStage, null, default(CodexVariantPlan));
         }
 
         /// <summary>
         /// pSkill 为技巧层 × 段位选型技能；逐字段独立回退：Skill 选型 → 条目级 StageSpec → 条目兜底。
         /// pSkill 为 null 时现有演出行为逐字段不变。Pattern 形态跟随 entry.Pattern 不覆盖；
         /// Skill.EffectKind/StatusId/TargetTier 属机制字段，本期不进 Fx 结算。
+        /// pPlan 为变体解析结果；HasVariant=false 时逐字段回退条目原值，演出行为不变。
         /// </summary>
         public static void Play(Actor pCaster, Vector2 pPos, AbilityCodexEntry pEntry, Actor pTarget, int pStage, CodexSkill pSkill)
+        {
+            Play(pCaster, pPos, pEntry, pTarget, pStage, pSkill, default(CodexVariantPlan));
+        }
+
+        public static void Play(Actor pCaster, Vector2 pPos, AbilityCodexEntry pEntry, Actor pTarget, int pStage, CodexSkill pSkill, CodexVariantPlan pPlan)
         {
             if (pEntry == null) return;
             try
@@ -38,6 +44,8 @@ namespace Code.Combat.Fx
                         Code.Core.DSDebug.Verbose("[CodexFx] 无规格 entry=" + pEntry.Id + " stage=" + pStage);
                     return;
                 }
+
+                SeriesStyleResolved style = SeriesStyleResolver.Resolve(pEntry.Series, pPlan);
 
                 Sprite art = ResolveSkillArt(pSkill, fx, pEntry);
                 Sprite sub = ResolveSkillSubArt(pSkill, fx, pEntry);
@@ -72,6 +80,8 @@ namespace Code.Combat.Fx
 
                 if (Code.Core.GeneCultivationConfig.EnableVerboseLog)
                     Code.Core.DSDebug.Verbose("[CodexFx] " + pEntry.Id + " s" + pStage
+                        + (pPlan.HasVariant ? " variant=" + pPlan.VariantId : "")
+                        + (style.HasVariantFamily ? " family=" + style.VariantFamily : "")
                         + " art=" + fx.Art + " frames=" + (frames != null ? frames.Length : 0));
 
                 switch (pEntry.Pattern)
