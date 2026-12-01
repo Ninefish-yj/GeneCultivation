@@ -72,15 +72,9 @@ namespace Code.Core
 
         public static void SafeAddStatusEffect(Actor actor, string statusId, float duration, bool addToUI = true)
         {
-            if (actor == null) return;
-            try
-            {
-                actor.addStatusEffect(statusId, duration, addToUI);
-            }
-            catch (System.Exception e)
-            {
-                DSDebug.Verbose($"SafeAddStatusEffect失败: {e.Message}");
-            }
+            // 收口到 DSStatusManager 唯一入口：EnsureRegistered → addStatusEffect → hasStatus 复核 → 附着精灵接线；
+            // 本方法仅保留薄包装兼容既有调用点，不再直调 addStatusEffect 旁路。
+            DSStatusManager.SafeAddStatusEffect(actor, statusId, duration, addToUI);
         }
     }
 }
