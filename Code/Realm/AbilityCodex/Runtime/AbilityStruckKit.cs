@@ -1,6 +1,7 @@
 
 using UnityEngine;
 using Code.Combat.Fx;
+using Code.Data;
 
 namespace Code.Realm.AbilityCodex
 {
