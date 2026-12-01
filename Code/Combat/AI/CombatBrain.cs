@@ -68,7 +68,8 @@ namespace Code.Combat.AI
 
                 int tier = CultivationData.GetRealmTier(self);
                 if (tier < MinFightTier) return;
-                if (!AbilityCodexIdentity.Has(self) && tier < 11) return;
+                // #408 无身份（未绑定图鉴超能）单位全禁模组招式，只保留原版普攻；不再因高境界放行回退招。
+                if (!AbilityCodexIdentity.Has(self)) return;
 
                 float now = Time.unscaledTime;
                 float last;
@@ -114,7 +115,8 @@ namespace Code.Combat.AI
                 if (++budget > 80) break;
                 if (unit == null || !unit.isAlive()) continue;
                 if (CultivationData.GetRealmTier(unit) < MinFightTier) continue;
-                if (!AbilityCodexIdentity.Has(unit) && CultivationData.GetRealmTier(unit) < 11) continue;
+                // #408 无身份单位全禁模组招式，视野决策循环同样不放行。
+                if (!AbilityCodexIdentity.Has(unit)) continue;
                 DecideFor(unit, null);
             }
         }
@@ -156,6 +158,9 @@ namespace Code.Combat.AI
             if (enemy == null) return false;
 
             if (Code.Realm.DSDomainSystem.IsMoveLocked(self)) return false;
+
+            // #408 纵深兜底：无身份单位不进入任何模组选招回退池。
+            if (!AbilityCodexIdentity.Has(self)) return false;
 
             CombatStanceAI.AdjustStance(self, enemy);
             AbilityCodexEntry codex = AbilityCodexIdentity.Get(self);

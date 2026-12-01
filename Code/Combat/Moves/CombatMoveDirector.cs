@@ -30,6 +30,8 @@ namespace Code.Combat.Moves
         public static bool CanUse(Actor by, CombatMove move)
         {
             if (by == null || !by.isAlive() || move == null) return false;
+            // #408 无身份（未绑定图鉴超能）单位不可用任何模组招式。
+            if (!Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(by)) return false;
             if (CultivationData.GetRealmTier(by) < move.MinTier) return false;
             return !IsOnCooldown(by, move.Id);
         }

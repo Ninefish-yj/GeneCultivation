@@ -94,6 +94,11 @@ namespace Code.Realm.AbilityCodex
             int tier = CultivationData.GetRealmTier(pCaster);
             if (tier <= 0) { pReason = "尚未踏入修行"; return false; }
 
+            // #408 纵深兜底：施法者绑定身份必须与本条目录录一致，未绑定或绑了别的超能一律拒放。
+            string boundId = AbilityCodexIdentity.GetId(pCaster);
+            if (string.IsNullOrEmpty(boundId) || !string.Equals(boundId, e.Id, System.StringComparison.Ordinal))
+            { pReason = "未绑定该图鉴超能"; return false; }
+
             float hpCost = AbilityKit.HealthCostRatio(e);
             if (hpCost > 0f && pCaster.getHealthRatio() <= hpCost + 0.12f)
             { pReason = "气血不足，无法支付代价"; return false; }
