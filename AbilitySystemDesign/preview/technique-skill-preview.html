@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>技巧槽技能演出样板预览 · #424 · 程序化版</title>
+<style>
+  :root{
+    --bg:#12101c; --panel:#1c1828; --line:#2e2840; --txt:#e8e3f5;
+    --sub:#9a90b8; --accent:#b07cff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:"Noto Sans SC",system-ui,-apple-system,"Microsoft YaHei",sans-serif;
+    min-height:100vh; padding:18px 20px 40px;
+  }
+  header.topbar{margin-bottom:14px}
+  header h1{font-size:19px;font-weight:700;letter-spacing:.5px}
+  header .sub{color:var(--sub);font-size:13px;margin-top:4px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:8px;
+    padding:7px 11px;font-size:12.5px;color:var(--sub)}
+  .chip b{color:var(--txt)}
+  .group-title{font-size:14px;font-weight:600;margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+  .group-title .tag{font-size:11px;border-radius:6px;padding:2px 8px;color:#12101c;font-weight:700;background:var(--accent)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;
+    display:flex;flex-direction:column;gap:8px}
+  .canvas-wrap{position:relative;border:1px solid var(--line);border-radius:10px;
+    aspect-ratio:1/1;overflow:hidden;
+    background-image:linear-gradient(#221d33 1px,transparent 1px),linear-gradient(90deg,#221d33 1px,transparent 1px);
+    background-size:22px 22px;background-color:#0d0b15;}
+  canvas{width:100%;height:100%;display:block}
+  .meta .name{font-size:13.5px;font-weight:600}
+  .meta .kv{font-size:11.5px;color:var(--sub);margin-top:2px}
+  .kv .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+  .params{font-size:11px;color:var(--sub);border-top:1px dashed var(--line);padding-top:7px;line-height:1.6}
+  details.about{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  details.about summary{cursor:pointer;font-size:13px;color:var(--sub)}
+  details.about ul{margin:10px 0 0 18px;font-size:12px;color:var(--sub);line-height:1.7}
+  table{border-collapse:collapse;margin-top:8px;font-size:11.5px;color:var(--sub)}
+  th,td{border:1px solid var(--line);padding:4px 9px;text-align:left}
+  th{color:var(--txt)}
+  code{background:#2a2340;border-radius:4px;padding:1px 5px;font-size:11px}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>基因修炼 · 技巧槽技能演出样板（#424 技巧门面编排 · 程序化版）</h1>
+    <span class="sub">纯 Canvas 程序化几何原语编排（环 / 弧 / 链 / 星芒 / 粒子），复刻实机 CombatFxArt 烘焙观感。五段时序 · 命中组合 · 粒子行为 · 观感以实机为准</span>
+  </header>
+
+  <div class="chips">
+    <div class="chip">技巧覆盖：<b>Art / SubArt / Rgb / Power / Radius</b>；Pattern 跟随条目，<b>不覆盖</b></div>
+    <div class="chip">五段对齐实机规格：<code>Windup / Charge / Release / Impact / Settle</code></div>
+    <div class="chip">图元：程序化几何原语分层叠压；拓扑按 Pattern 分化（Wave / Projectile / Chain / Attach / Burst / Field / Buff）</div>
+    <div class="chip">命中组合：白帧 + 冲击星 + 火花扇 + 碎屑 + 双环 + 聚焦速度线</div>
+  </div>
+
+  <div class="group-title"><span class="tag">样例</span>跨 Pattern 技巧槽演出（数据取自技巧槽记录）</div>
+  <div class="grid" id="grid"></div>
+
+  <details class="about">
+    <summary>选型 / 时序 / 分层 / 烘焙口径（复刻 AbilityCodexFx 编排链）</summary>
+    <ul>
+      <li><b>五段时序</b>：比例对齐 sprite_001 段1 规格 <code>0.06 / 0.12 / 0.35 / 0.20 / 0.50</code> —— 起手(Windup) → 蓄力(Charge，内吸聚光+升腾摩特) → 释放(Release，预警弹道/形态) → 命中(Impact，白帧+冲击星+火花扇+碎屑+双环) → 沉降(Settle，余烬烟尘上浮淡出)。</li>
+      <li><b>三层笔触</b>：外辉光(大柔低透) → 本体(中实) → 硬芯(近白热核)；发光只给热核与命中边缘。</li>
+      <li><b>粒子行为</b>：火花放射初速+轻重力+拖拽+沿速度翻面；碎屑重力自旋+方形块；余烬上升拖拽；摩特蓄力升腾。轨迹/参数走种子 hash，不用 <code>Math.random()</code>，可暂停可回放。</li>
+      <li><b>体积明暗</b>：核心高光偏左上；单位脚下接触暗影椭圆接地。</li>
+      <li><b>出手残像 #393</b>：仅 <code>Slash / Projectile / Wave</code> 挂；Burst/Field/Buff/Attach/Chain/Beam/Summon 不挂。</li>
+      <li><b>破空风线 #394</b>：通用仅 <code>Slash / Projectile</code>；Wave 仅样板条目 <code>sprite_028 焚风</code> 经 EntryWaveLine 单独接通。</li>
+      <li><b>残像分级</b>：Tier≥8 寿命 0.38 / 透明度 0.42；≥6 为 0.32 / 0.36；≥3 为 0.26 / 0.30；低档 0.20 / 0.22。Tier≥7 双条错位残像。</li>
+      <li><b>TierScale</b>：T5 1.05 · T6 1.10 · T7 1.18 · T8 1.28 · T9 1.40 · 其余 1.00。</li>
+      <li><b>图元口径</b>：纯 Canvas 程序化几何原语（环 / 弧 / 折线 / 星芒 / 点团 / 粒子）分层叠压，复刻实机 <code>CombatFxArt</code> 像素函数烘焙的三层笔触与配色；不引用任何外部手绘贴图。像素造型厚度在 C# 烘焙通道落地，本样板为 2D 编排观感基准。</li>
+      <li><b>合规边界</b>：仅借鉴分层/组合/节奏模式；未搬对标模组像素图案、帧书、数值与命名。像素造型厚度在 C# <code>CombatFxArt</code> 烘焙通道落地，本样板为 2D 编排观感基准。</li>
+    </ul>
+    <table>
+      <tr><th>Pattern</th><th>拓扑剪影</th><th>命中组合</th><th>余波</th></tr>
+      <tr><td>Wave</td><td>前缘厚涌浪弧（三层扁弧）</td><td>环脉冲 + 火花扇</td><td>烟尘上浮</td></tr>
+      <tr><td>Projectile</td><td>直线弹轨 + 渐隐拖尾</td><td>弹丸爆闪 + 碎屑</td><td>碎屑缓落</td></tr>
+      <tr><td>Chain</td><td>悬链锯齿折线 + 节点星芒</td><td>节点炸亮 + 火花</td><td>链丝余辉</td></tr>
+      <tr><td>Attach</td><td>头顶菱形星图</td><td>星图点亮 + 小星闪</td><td>微光留存</td></tr>
+      <tr><td>Burst</td><td>放射裂隙爆团</td><td>白热爆点 + 碎屑 + 速度线</td><td>余烬飞散</td></tr>
+      <tr><td>Field</td><td>不规则多边形场域</td><td>轮廓点亮 + 环</td><td>浮尘沉降</td></tr>
+      <tr><td>Buff</td><td>两段不闭合弧光环</td><td>光环铺开 + 星芒</td><td>光团缓浮</td></tr>
+    </table>
+  </details>
+
+<script>
+/* ================= 基础工具（复刻 Generators.cs Hash2/ValueNoise） ================= */
+const clamp01=v=>Math.max(0,Math.min(1,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const hexRgb=h=>{const n=parseInt(h.slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255];};
+function hash2(x,y){const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n);}
+/* 提饱和：朝远离灰阶方向拉（amt>1 更艳，1 不变），保留明度 */
+function saturate(base,amt){
+  const mx=Math.max(base[0],base[1],base[2]), mn=Math.min(base[0],base[1],base[2]);
+  if(mx===mn) return base.slice();
+  const l=(mx+mn)/2;
+  return base.map(c=>Math.round(Math.max(0,Math.min(255,l+(c-l)*amt))));
+}
+/* 配色三档：暗部 / 中身 / 热核（对齐 Shading.cs 核心亮外圈暗） */
+function tintColor(base,lum){
+  const dark=base.map(c=>c*0.6), mid=base.slice(), bright=base.map(c=>Math.min(255,c+(255-c)*0.72));
+  const t=clamp01((lum-0.62)/(1.66-0.62)); let out;
+  if(t<0.5){const u=t/0.5;out=dark.map((c,i)=>lerp(c,mid[i],u));}
+  else{const u=(t-0.5)/0.5;out=mid.map((c,i)=>lerp(c,bright[i],u));}
+  return out;
+}
+const TIER_SCALE={5:1.05,6:1.10,7:1.18,8:1.28,9:1.40};
+const tierScale=t=>TIER_SCALE[t]||1.00;
+
+/* ================= 样例（取自技巧槽 CodexSkill 记录） ================= */
+const SAMPLES=[
+  {name:"焚风",   series:"Element",  kind:"Wave",      color:"#FF7A1F", power:0.80, radius:3.50, tier:1, status:"burning", note:"样板条目 · 唯一接通定向风线的 Wave"},
+  {name:"震慑吼", series:"Beast",    kind:"Wave",      color:"#E8C46A", power:0.90, radius:2.50, tier:1, status:"stunned",  note:"控制波前 · 群体失神"},
+  {name:"锐视",   series:"Perception",kind:"Attach",    color:"#7FD8E8", power:0.70, radius:4.00, tier:1, status:"dodge",    note:"附着星图 · 视野收窄"},
+  {name:"断尾",   series:"Beast",    kind:"Burst",     color:"#9F795B", power:0.80, radius:2.50, tier:1, status:"dodge",    note:"爆裂点团 · 断肢引开"},
+  {name:"抽丝",   series:"Fate",     kind:"Chain",     color:"#D8DCE0", power:0.80, radius:3.00, tier:1, status:"slowness", note:"折线链丝 · 黏附牵引"},
+  {name:"蛇眼",   series:"Death",    kind:"Projectile",color:"#7FC86A", power:0.80, radius:2.00, tier:1, status:"poisoned", note:"弹丸投射 · 蛊毒目光"},
+  {name:"蛛网封", series:"Fate",     kind:"Field",     color:"#D8DCE0", power:1.30, radius:4.50, tier:7, status:"slowness", note:"地面法阵 · 丝网封锁"},
+  {name:"熊力",   series:"Body",     kind:"Buff",      color:"#9BD7D2", power:0.90, radius:1.50, tier:1, status:"rage",    note:"环绕光环 · 体魄强化"}
+];
+const TRAIL_KIND=new Set(["Slash","Projectile","Wave"]);
+const SWOOSH_KIND=new Set(["Slash","Projectile"]);
+const WAVE_DIRECTED=new Set(["sprite_028"]);
+
+/* ================= 五段时序（比例对齐 sprite_001: .06/.12/.35/.20/.50） ================= */
+const SEG=[
+  {key:"windup", label:"起手", p:0.05},
+  {key:"charge", label:"蓄力", p:0.10},
+  {key:"release",label:"释放", p:0.28},
+  {key:"impact", label:"命中", p:0.16},
+  {key:"settle", label:"沉降", p:0.41}
+];
+function stageAt(t){
+  let acc=0;
+  for(const s of SEG){ if(t<acc+s.p) return {key:s.key,label:s.label,f:clamp01((t-acc)/s.p)}; acc+=s.p; }
+  return {key:"settle",label:"沉降",f:1};
+}
+function stageEnv(stg,f){
+  switch(stg){
+    case "windup":  return {charge:0.55*f,            main:0,    impact:0,     embers:0};
+    case "charge":  return {charge:0.55+0.30*f,        main:0,    impact:0,     embers:0};
+    case "release": return {charge:0,                  main:0.55+0.45*f, impact:0,   embers:0};
+    case "impact":  return {charge:0,                 main:1.0,  impact:f<0.35?1:0.55, embers:0};
+    default:        return {charge:0,                  main:0.7*(1-f*f), impact:0, embers:f};
+  }
+}
+
+/* ================= 确定性粒子预生成（种子 hash，无 Math.random） ================= */
+function makeParticles(seed){
+  const r=(i,k)=>hash2(i,seed+k);
+  const sparks=[];
+  for(let i=0;i<10;i++) sparks.push({ang:r(i,1)*Math.PI*2, sp:0.35+0.65*r(i,2), sz:r(i,3)<0.5?1:2, life:0.5+0.5*r(i,4)});
+  const chunks=[];
+  for(let i=0;i<5;i++) chunks.push({ang:r(i,11)*Math.PI*2, sp:0.25+0.5*r(i,12), rot:r(i,13)*Math.PI*2, vrot:(r(i,14)-0.5)*0.6, life:0.7+0.5*r(i,15)});
+  const embers=[];
+  for(let i=0;i<5;i++) embers.push({dx:(r(i,21)-0.5)*18, rise:8+10*r(i,22), sz:1, life:0.6+0.4*r(i,23), ph:r(i,24)});
+  const motes=[];
+  for(let i=0;i<5;i++) motes.push({dx:(r(i,31)-0.5)*10, rise:10+8*r(i,32), sz:1, ph:r(i,33)});
+  return {sparks,chunks,embers,motes};
+}
+
+/* ================= 离屏烘焙像素画布（OFF 低清 → 主画布最近邻放大） ================= */
+const OFF=64, SCALE=2;
+
+/* 三层笔触：辉光 / 本体 / 硬芯（白芯只作小高光，不抢主色） */
+function blob3(ctx,cx,cy,rx,ry,base,mainA,coreA){
+  const [r,g,b]=base;
+  // 辉光层
+  let gr=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(rx,ry,1));
+  gr.addColorStop(0,`rgba(${r},${g},${b},${Math.min(1,mainA*0.65)})`);
+  gr.addColorStop(1,`rgba(${r},${g},${b},0)`);
+  ctx.fillStyle=gr;
+  ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.fill();
+  // 本体层（主色主体）
+  ctx.fillStyle=`rgba(${r},${g},${b},${Math.min(1,mainA)})`;
+  ctx.beginPath();ctx.ellipse(cx,cy,rx*0.7,ry*0.7,0,0,Math.PI*2);ctx.fill();
+  // 硬芯（小高光偏左上，降亮避免成白球）
+  ctx.fillStyle=`rgba(255,255,255,${Math.min(0.7,coreA*0.55)})`;
+  ctx.beginPath();ctx.ellipse(cx-rx*0.1,cy-ry*0.1,Math.max(1,rx*0.14),Math.max(1,ry*0.14),0,0,Math.PI*2);ctx.fill();
+}
+function ring(ctx,cx,cy,rx,ry,base,a,w,rot=0){
+  const [r,g,b]=base;
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);
+  ctx.strokeStyle=`rgba(${r},${g},${b},${a})`;ctx.lineWidth=w;
+  ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);ctx.stroke();
+  ctx.restore();
+}
+function ticks(ctx,cx,cy,rx,ry,n,base,a,rot,len=0.12){
+  const [r,g,b]=base;
+  for(let i=0;i<n;i++){
+    const ang=rot+i*Math.PI*2/n;
+    const x1=cx+Math.cos(ang)*rx*(1-len), y1=cy+Math.sin(ang)*ry*(1-len);
+    const x2=cx+Math.cos(ang)*rx,        y2=cy+Math.sin(ang)*ry;
+    ctx.strokeStyle=`rgba(${r},${g},${b},${a})`;ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  }
+}
+/* 四角像素星芒 */
+function star(ctx,x,y,L,base,a,rot=0){
+  const [r,g,b]=base; const w=Math.max(1,L*0.22);
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot);
+  ctx.fillStyle=`rgba(${r},${g},${b},${a})`;
+  for(let k=0;k<4;k++){
+    ctx.rotate(Math.PI/2);
+    ctx.fillRect(-w*0.4,-L,w*0.8,Math.max(1,L-w));
+  }
+  ctx.fillStyle=`rgba(255,255,255,${Math.min(0.95,a*0.9)})`;
+  ctx.fillRect(-1,-1,2,2);
+  ctx.restore();
+}
+function stars(ctx,cx,cy,spread,base,count,env,seed){
+  for(let i=0;i<count;i++){
+    const ang=hash2(i,seed)*Math.PI*2;
+    const d=spread*(0.25+0.75*hash2(seed,i+11));
+    const x=cx+Math.cos(ang)*d, y=cy+Math.sin(ang)*d*0.72;
+    const L=(1.6+1.6*hash2(i,seed+3))*(0.7+0.3*env);
+    const a=env*(0.35+0.55*hash2(i,seed+7));
+    star(ctx,x,y,L,base,a,hash2(i,seed+5)*Math.PI);
+  }
+}
+function zigzag(ctx,x1,y1,x2,y2,segs,base,a,w,seed){
+  const [r,g,b]=base;
+  const dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy)||1;
+  const nx=-dy/len, ny=dx/len;
+  const pts=[[x1,y1]];
+  for(let i=1;i<segs;i++){
+    const f=i/segs, off=(hash2(i,seed)-0.5)*len*0.22;
+    pts.push([x1+dx*f+nx*off, y1+dy*f+ny*off]);
+  }
+  pts.push([x2,y2]);
+  ctx.lineJoin="round";
+  ctx.strokeStyle=`rgba(${r},${g},${b},${a*0.45})`;ctx.lineWidth=w+1;
+  ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);pts.forEach(p=>ctx.lineTo(p[0],p[1]));ctx.stroke();
+  ctx.strokeStyle=`rgba(${Math.min(255,r+90)},${Math.min(255,g+90)},${Math.min(255,b+90)},${a})`;ctx.lineWidth=Math.max(1,w*0.5);
+  ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);pts.forEach(p=>ctx.lineTo(p[0],p[1]));ctx.stroke();
+}
+function softStroke(ctx,x1,y1,x2,y2,base,w,a,light){
+  const [r,g,b]=base;
+  ctx.lineCap="round";
+  ctx.strokeStyle=`rgba(${r},${g},${b},${a*0.5})`;ctx.lineWidth=w;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  ctx.strokeStyle=`rgba(${Math.min(255,r+light)},${Math.min(255,g+light)},${Math.min(255,b+light)},${a})`;ctx.lineWidth=Math.max(1,w*0.45);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+}
+function polyField(ctx,cx,cy,rx,ry,n,base,a,w,seed){
+  const [r,g,b]=base;
+  ctx.beginPath();
+  for(let i=0;i<n;i++){
+    const ang=i*Math.PI*2/n;
+    const rr=0.85+0.30*hash2(i,seed);
+    const x=cx+Math.cos(ang)*rx*rr, y=cy+Math.sin(ang)*ry*rr;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+  ctx.strokeStyle=`rgba(${r},${g},${b},${a})`;ctx.lineWidth=w;ctx.stroke();
+}
+
+/* ================= 主形态（拓扑分化，64 空间） ================= */
+function drawPattern(ctx,kind,cx,cy,base,main,impact,t,seed){
+  const [r,g,b]=base;
+  ctx.save();ctx.globalCompositeOperation="lighter";
+  ctx.translate(cx,cy);ctx.scale(1.55,1.55);ctx.translate(-cx,-cy);
+  switch(kind){
+    case "Wave":{
+      for(let i=0;i<3;i++){
+        const rr=(6+i*6)*(0.85+0.15*main);
+        const a=(0.62-i*0.18)*main;
+        ring(ctx,cx,cy,rr,rr*0.42,base,a,1.6-i*0.4);
+      }
+      stars(ctx,cx,cy,12,base,3,main,t,seed);
+      break;}
+    case "Projectile":{
+      softStroke(ctx,cx-13,cy+3,cx-2,cy,base,2,0.35*main,60);
+      const hr=4*(0.9+0.1*main);
+      blob3(ctx,cx,cy,hr*1.7,hr*1.3,base,0.5*main,0.95*main);
+      star(ctx,cx,cy,2,base,0.8*main,t);
+      break;}
+    case "Chain":{
+      const px=[cx-11,cx-4,cx+3,cx+10], py=[cy-4,cy+3,cy-3,cy+2];
+      for(let i=1;i<px.length;i++) zigzag(ctx,px[i-1],py[i-1],px[i],py[i],3,base,0.7*main,1.6,seed+i);
+      for(let i=0;i<px.length;i++) star(ctx,px[i],py[i],1.6,base,0.7*main,0);
+      break;}
+    case "Attach":{
+      const rot=t*0.6;
+      blob3(ctx,cx,cy,7,5,base,0.22*main,0.9*main);
+      ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);
+      ctx.strokeStyle=`rgba(${r},${g},${b},${0.6*main})`;ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(4,0);ctx.lineTo(0,5);ctx.lineTo(-4,0);ctx.closePath();ctx.stroke();
+      ctx.restore();
+      for(let i=0;i<4;i++){const a=i*Math.PI/2;
+        softStroke(ctx,cx+Math.cos(a)*2,cy+Math.sin(a)*2,cx+Math.cos(a)*4,cy+Math.sin(a)*4,base,1,0.5*main,90);}
+      break;}
+    case "Burst":{
+      blob3(ctx,cx,cy,9,9,base,0.4*main,0.95*main);
+      for(let i=0;i<8;i++){
+        const a=i*Math.PI/4+t*0.4;
+        const len=(i%2===0?9:6)*main;
+        ctx.lineCap="round";
+        ctx.strokeStyle=`rgba(${r},${g},${b},${0.6*main})`;ctx.lineWidth=1.6;
+        ctx.beginPath();ctx.moveTo(cx,cy);
+        ctx.lineTo(cx+Math.cos(a)*len,cy+Math.sin(a)*len*0.8);ctx.stroke();
+      }
+      star(ctx,cx,cy,3,base,0.85*main,0);
+      stars(ctx,cx,cy,9,base,8,main,t,seed+2);
+      break;}
+    case "Field":{
+      const rot=t*0.4;
+      blob3(ctx,cx,cy,15,6,base,0.22*main,0.8*main);
+      polyField(ctx,cx,cy,15,6,8,base,0.55*main,1.4,seed);
+      polyField(ctx,cx,cy,10,4.5,8,base,0.26*main,1,seed+5);
+      ticks(ctx,cx,cy,15,6,8,base,0.4*main,rot);
+      stars(ctx,cx,cy,8,base,3,main,t,seed+4);
+      break;}
+    case "Buff":{
+      blob3(ctx,cx,cy,9,5,base,0.26*main,0.85*main);
+      ctx.strokeStyle=`rgba(${r},${g},${b},${0.6*main})`;ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.ellipse(cx,cy,8,4.5,0,Math.PI*0.15,Math.PI*0.85);ctx.stroke();
+      ctx.beginPath();ctx.ellipse(cx,cy,8,4.5,0,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
+      for(let i=0;i<3;i++){
+        const a=i*Math.PI*2/3+t*0.8;
+        star(ctx,cx+Math.cos(a)*8,cy+Math.sin(a)*4.5,1.6,base,0.7*main,a);
+      }
+      break;}
+  }
+  ctx.restore();
+}
+
+/* ================= 命中组合包（Impact 段） ================= */
+function impactPack(ctx,part,cx,cy,base,f,scale){
+  const [r,g,b]=base;
+  ctx.save();ctx.globalCompositeOperation="lighter";
+  // 白帧（首段近白闪）
+  if(f<0.18){
+    ctx.fillStyle=`rgba(255,255,255,${0.5*(1-f/0.18)})`;
+    ctx.fillRect(0,0,OFF,OFF);
+  }
+  // 聚焦速度线（漫画放射短线，初段显）
+  const lineA=Math.max(0,0.5*(1-f*1.4));
+  if(lineA>0){
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4+0.2;
+      const x1=cx+Math.cos(a)*6, y1=cy+Math.sin(a)*6;
+      const x2=cx+Math.cos(a)*(14+4*f), y2=cy+Math.sin(a)*(10+3*f);
+      ctx.strokeStyle=`rgba(${r},${g},${b},${lineA*0.5})`;ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+    }
+  }
+  // 双冲击环（先快后慢，边扩边淡）
+  ring(ctx,cx,cy,(5+9*f)*scale,(2.5+4*f)*scale,base,0.6*(1-f),1.4);
+  ring(ctx,cx,cy,(4+7*Math.max(0,f-0.2))*scale,(2+3*Math.max(0,f-0.2))*scale,base,0.4*(1-f),1);
+  // 火花扇：放射初速 + 轻重力 + 沿速度翻面
+  for(const s of part.sparks){
+    const pf=clamp01(f/s.life);
+    const dx=Math.cos(s.ang)*s.sp*16*pf, dy=Math.sin(s.ang)*s.sp*12*pf+2*pf*pf;
+    const a=(1-pf)*0.9;
+    ctx.strokeStyle=`rgba(${Math.min(255,r+80)},${Math.min(255,g+80)},${Math.min(255,b+80)},${a})`;
+    ctx.lineWidth=s.sz;
+    ctx.beginPath();
+    ctx.moveTo(cx+Math.cos(s.ang)*1,cy+Math.sin(s.ang)*1);
+    ctx.lineTo(cx+dx,cy+dy);ctx.stroke();
+  }
+  // 碎屑：重力自旋方形块
+  for(const c of part.chunks){
+    const pf=clamp01(f/c.life);
+    const dx=Math.cos(c.ang)*c.sp*12*pf, dy=Math.sin(c.ang)*c.sp*9*pf+4*pf*pf;
+    ctx.save();ctx.translate(cx+dx,cy+dy);ctx.rotate(c.rot+c.vrot*pf);
+    ctx.fillStyle=`rgba(${r},${g},${b},${(1-pf)*0.8})`;
+    ctx.fillRect(-1,-1,2,2);
+    ctx.restore();
+  }
+  // 中心冲击星 + 白热核
+  star(ctx,cx,cy,3.5,base,0.9*(1-f*0.4),0);
+  blob3(ctx,cx,cy,3,3,base,0.85,0.95*(1-f*0.3));
+  ctx.restore();
+}
+
+/* ================= 建卡片 ================= */
+const cards=[];
+function buildCard(sample,grid,idx){
+  const card=document.createElement("div");card.className="card";
+  const wrap=document.createElement("div");wrap.className="canvas-wrap";
+  const cv=document.createElement("canvas");cv.width=OFF*SCALE;cv.height=OFF*SCALE;
+  wrap.appendChild(cv);
+  const meta=document.createElement("div");meta.className="meta";
+  meta.innerHTML=
+    `<div class="name">${sample.name}</div>
+     <div class="kv"><span class="dot" style="background:${sample.color}"></span>${sample.series} · ${sample.kind} · ${sample.status}</div>
+     <div class="kv">${sample.note}</div>`;
+  const params=document.createElement("div");params.className="params";
+  params.textContent=`Power ${sample.power} · Radius ${sample.radius} · Tier ${sample.tier} · TierScale ${tierScale(sample.tier).toFixed(2)}`;
+  card.appendChild(wrap);card.appendChild(meta);card.appendChild(params);
+  grid.appendChild(card);
+  cards.push({cv,part:makeParticles(idx+1),sample,phase:idx*0.13});
+}
+const grid=document.getElementById("grid");
+SAMPLES.forEach((s,i)=>buildCard(s,grid,i));
+
+/* ================= 演出循环 ================= */
+const CYCLE=2.0;
+const FREEZE=(()=>{const v=parseFloat(new URLSearchParams(location.search).get("freeze"));return isNaN(v)?-1:v;})();
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(0.1,(now-last)/1000);last=now;
+  cards.forEach((c,idx)=>{
+    const mctx=c.cv.getContext("2d");
+    mctx.setTransform(SCALE,0,0,SCALE,0,0);
+    mctx.globalCompositeOperation="source-over";
+    mctx.clearRect(0,0,OFF,OFF);
+    const ctx=mctx;
+    const s=c.sample, base=saturate(hexRgb(s.color),1.35);
+    let t=((now/1000)+c.phase)%CYCLE;
+    const frozen=typeof window.__freeze==="number" || FREEZE>=0;
+    const tn=typeof window.__freeze==="number"?window.__freeze:FREEZE;
+    if(frozen) t=tn*CYCLE;
+    const p=frozen?tn:t/CYCLE;   // 归一化相位（自然播放含各卡错开 phase；冻结时取定格值）
+    const stg=stageAt(p), env=stageEnv(stg.key,stg.f);
+    const ux=19, uy=42, tx=45, ty=29, cx=36, cy=32;
+    const seed=idx+1;
+    const scale=tierScale(s.tier);
+
+    // 接触暗影（接地）
+    ctx.fillStyle="rgba(0,0,0,0.35)";
+    ctx.beginPath();ctx.ellipse(ux,uy+3,6,2,0,0,Math.PI*2);ctx.fill();
+
+    // 出手残像（#393）
+    if(TRAIL_KIND.has(s.kind)){
+      const trailA=(s.tier>=8?0.42:s.tier>=6?0.36:s.tier>=3?0.30:0.22);
+      ctx.globalCompositeOperation="lighter";
+      blob3(ctx,ux-3,uy+2,5,3,base,trailA*0.5*env.main,0);
+      if(s.tier>=7) blob3(ctx,ux-6,uy+4,4,2.5,base,trailA*0.3*env.main,0);
+      ctx.globalCompositeOperation="source-over";
+    }
+
+    // 蓄力段：内核生长 + 外焰环慢旋 + 升腾摩特（对齐实机 ChargeOrbFx）
+    if(env.charge>0){
+      ctx.globalCompositeOperation="lighter";
+      const grow=stg.f, pulse=1+0.12*Math.sin(t*10);
+      const coreR=lerp(2.2,4.0,grow)*pulse;
+      ring(ctx,ux,uy-3,lerp(3.6,5.4,grow),lerp(2.0,3.0,grow),base,0.5*env.charge,1.2,t*1.5);
+      blob3(ctx,ux,uy-3,coreR,coreR,base,env.charge*0.7,env.charge*0.8);
+      for(const m of c.part.motes){
+        const my=uy-3-m.rise*stg.f, mx=ux+m.dx*stg.f;
+        ctx.fillStyle=`rgba(${base[0]},${base[1]},${base[2]},${env.charge*0.6*(1-stg.f)})`;
+        ctx.fillRect(mx|0,my|0,2,2);
+      }
+      ctx.globalCompositeOperation="source-over";
+    }
+
+    // 破空风线（#394 / 焚风样板）
+    const swoosh = SWOOSH_KIND.has(s.kind) || (s.kind==="Wave" && WAVE_DIRECTED.has("sprite_028"));
+    if(swoosh && env.main>0){
+      ctx.globalCompositeOperation="lighter";
+      softStroke(ctx,ux,uy,tx,ty,base,2,0.5*env.main,80);
+      ctx.globalCompositeOperation="source-over";
+    }
+
+    // 主形态（程序化拓扑分化）
+    drawPattern(ctx,s.kind,cx,cy,tintColor(base,0.95),env.main,env.impact,t,seed);
+
+    // 命中组合包
+    if(env.impact>0) impactPack(ctx,c.part,cx,cy,base,stg.f,scale);
+
+    // 沉降余波：余烬 + 烟尘上浮淡出
+    if(env.embers>0){
+      ctx.globalCompositeOperation="lighter";
+      for(const e of c.part.embers){
+        const ex=cx+e.dx*env.embers, ey=cy-e.rise*env.embers;
+        ctx.fillStyle=`rgba(${base[0]},${base[1]},${base[2]},${0.55*env.embers*e.life})`;
+        ctx.fillRect(ex|0,ey|0,2,2);
+      }
+      ctx.globalCompositeOperation="source-over";
+    }
+
+    // 单位锚点（极淡小点，不抢特效）
+    const sq=1+0.08*Math.sin(t*10);
+    ctx.fillStyle="rgba(232,227,245,0.16)";
+    ctx.beginPath();ctx.ellipse(ux,uy,2/sq,2*sq,0,0,Math.PI*2);ctx.fill();
+
+    // 阶段标签（逻辑空间矢量文字）
+    ctx.fillStyle="rgba(154,144,184,0.9)";
+    ctx.font="10px system-ui,sans-serif";
+    ctx.fillText(stg.label,8,16);
+  });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

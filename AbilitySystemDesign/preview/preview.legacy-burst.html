@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>#413 特效预览器 MVP</title>
+  <link rel="stylesheet" href="preview.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>基因修炼 · 离线程序化特效预览器</h1>
+    <span class="sub">MVP 占位几何预览 · 不追求像素一致 · 以实机为准</span>
+  </header>
+
+  <div class="layout">
+    <!-- 左侧：系别筛选 + 搜索 + 条目列表 -->
+    <aside class="sidebar">
+      <select id="seriesFilter" title="系别筛选（MVP 仅 Element，预留下拉）"></select>
+      <input type="text" id="search" placeholder="搜索 名称 / 编号 / ID / Pattern">
+      <div class="entry-list" id="entryList"></div>
+    </aside>
+
+    <!-- 右侧：信息栏 + 画布 + 控件 -->
+    <main class="stage">
+      <div class="info-bar" id="infoBar"></div>
+
+      <div class="canvas-wrap" id="mainWrap">
+        <canvas id="mainCanvas"></canvas>
+      </div>
+      <div class="compare-area" id="compareArea">
+        <canvas id="cmp1"></canvas>
+        <canvas id="cmp2"></canvas>
+        <canvas id="cmp3"></canvas>
+      </div>
+
+      <div class="controls">
+        <div class="group">
+          <button id="stage1">段位 1</button>
+          <button id="stage2">段位 2</button>
+          <button id="stage3">段位 3</button>
+        </div>
+        <div class="group">
+          <button id="playBtn">暂停</button>
+          <button id="stepBtn">单步</button>
+        </div>
+        <label><input type="checkbox" id="loopChk" checked> 循环</label>
+        <label>倍速
+          <select id="speedSel">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="compareChk"> 三段并排对比</label>
+        <button id="recordBtn">录制 WebM</button>
+      </div>
+
+      <details class="about">
+        <summary>关于 / 口径与未复刻项</summary>
+        <ul id="aboutList"></ul>
+        <div class="note">本工具为开发预览，图元为占位几何；下列未复刻项与实机存在差异，观感验收以实机为准。数据读取路径按 preview_data.js / preview_data.json 契约，字段名以导出端为准。</div>
+      </details>
+    </main>
+  </div>
+
+  <!-- 数据契约：preview_data.js 直载 window.PREVIEW_DATA；缺失时 preview.js 兜底 fetch preview_data.json -->
+  <script src="preview_data.js"></script>
+  <script src="preview.js"></script>
+</body>
+</html>
