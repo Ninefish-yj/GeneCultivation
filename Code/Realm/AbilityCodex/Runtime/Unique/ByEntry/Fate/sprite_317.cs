@@ -12,7 +12,7 @@ namespace Code.Realm.AbilityCodex
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.1f, 1.5f, 8f);
             AbilityKit.SpawnField(pCtx, radius, 3f + pCtx.Stage, 1f);
             // 轮子先"停住"全场，保证这一转一定控得住。
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.4f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.4f);
             int roll = Random.Range(0, 3);
             if (roll == 0)
             {

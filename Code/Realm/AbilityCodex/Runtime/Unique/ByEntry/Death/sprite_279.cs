@@ -21,7 +21,7 @@ namespace Code.Realm.AbilityCodex
             else
                 AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, damage * 0.15f);
             if (pCtx.Stage >= 3)
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.5f);
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.5f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)

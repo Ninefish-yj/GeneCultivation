@@ -2,238 +2,238 @@ namespace Code.Realm.AbilityCodex
 {
     internal static partial class AbilityCodexTechniqueData
     {
-        // Life 系技巧子集：槽位技能引用 A 套 SchoolData 既有 CodexSkill 实例，不重复抄写图元参数。
+        // Life 系技巧子集：槽位直接持有 CodexSkill 记录（语义 + 特效选型）。
         internal static readonly CodexTechniqueSet[] Life =
         {
             CodexTechniqueSet.Of("sprite_232",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_232", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_232", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_232", 0, 2))
+                    new CodexSkill("合口", "浅伤皮肉即刻合拢，代价是自身饿得发虚", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedHealingBloom", "DetailedWorldTree", 0x8FE0A8, 0.60f, 2.00f, "shield", 1),
+                    new CodexSkill("愈生", "深可见骨的伤口长出新肉，用后疲惫苍白", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedHealingBloom", "DetailedWorldTree", 0x8FE0A8, 0.90f, 2.50f, "shield", 3),
+                    new CodexSkill("续命", "将濒死者从鬼门关拉回，代价是自身寿命", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedHealingBloom", "DetailedWorldTree", 0x8FE0A8, 1.20f, 3.00f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_233",
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_233", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_233", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_233", 0, 2)),
+                    new CodexSkill("破土", "一粒种子数息抽芽，反噬令人面黄", AbilityEffectKind.Terrain, AbilityFxPattern.Field, "DetailedWorldTree", "DetailedHealingBloom", 0x7FC890, 0.60f, 3.00f, "shield", 1),
+                    new CodexSkill("攀缠", "藤蔓破土攀上高墙，自身像被抽了魂", AbilityEffectKind.Terrain, AbilityFxPattern.Field, "DetailedWorldTree", "DetailedHealingBloom", 0x7FC890, 0.90f, 4.00f, "shield", 3),
+                    new CodexSkill("成林", "种子到参天只在数息，反噬耗尽生机", AbilityEffectKind.Terrain, AbilityFxPattern.Field, "DetailedWorldTree", "DetailedHealingBloom", 0x7FC890, 1.20f, 5.00f, "shield", 5)),
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_233", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_233", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_233", 1, 2))
+                    new CodexSkill("藤牢", "唤藤结成牢笼困敌，代价是自身疲累", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedWorldTree", "DetailedSoulChain", 0x7FC890, 0.90f, 3.50f, "ds_rooted", 3),
+                    new CodexSkill("藤卫", "召藤蔓护住自身，催生令人体虚", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "DetailedWorldTree", "DetailedHealingBloom", 0x7FC890, 1.10f, 3.00f, "shield", 5),
+                    new CodexSkill("木缚", "地底树根破土缠绞，用后瘫软难支", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedWorldTree", "DetailedSoulChain", 0x7FC890, 1.30f, 4.50f, "ds_rooted", 7))
             ),
             CodexTechniqueSet.Of("sprite_234",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_234", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_234", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_234", 0, 2))
+                    new CodexSkill("凝血", "伤口瞬间凝血封口，自身血液变稠", AbilityEffectKind.Heal, AbilityFxPattern.Attach, "DetailedHealingBloom", "DetailedBloodMoon", 0xE8A8A8, 0.50f, 2.00f, "shield", 1),
+                    new CodexSkill("封脉", "断血立止痂速结，反噬四肢发麻", AbilityEffectKind.Heal, AbilityFxPattern.Attach, "DetailedHealingBloom", "DetailedBloodMoon", 0xE8A8A8, 0.80f, 2.50f, "shield", 3),
+                    new CodexSkill("回血", "将流失之血逼回体内，代价是自身血稠", AbilityEffectKind.Heal, AbilityFxPattern.Attach, "DetailedHealingBloom", "DetailedBloodMoon", 0xE8A8A8, 1.10f, 3.00f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_235",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_235", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_235", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_235", 0, 2))
+                    new CodexSkill("连命", "握手共担伤情，自身也一同虚弱", AbilityEffectKind.Heal, AbilityFxPattern.Attach, "DetailedWorldTree", "DetailedSoulChain", 0x8FD8A8, 0.60f, 2.50f, "shield", 1),
+                    new CodexSkill("分命", "将命分予重伤者，自身元气大伤", AbilityEffectKind.Heal, AbilityFxPattern.Attach, "DetailedWorldTree", "DetailedSoulChain", 0x8FD8A8, 0.90f, 2.50f, "shield", 3),
+                    new CodexSkill("共命", "与众生共享生命恢复，代价是己身先虚", AbilityEffectKind.Heal, AbilityFxPattern.Attach, "DetailedWorldTree", "DetailedSoulChain", 0x8FD8A8, 1.20f, 3.00f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_236",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_236", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_236", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_236", 0, 2))
+                    new CodexSkill("祛毒", "抽出体内毒素，毒污留在己身", AbilityEffectKind.Heal, AbilityFxPattern.Attach, "DetailedHealingBloom", "DetailedPoisonBloom", 0xB8E8D8, 0.60f, 2.50f, "shield", 1),
+                    new CodexSkill("涤净", "净化深层污秽，反噬令人上吐下泻", AbilityEffectKind.Heal, AbilityFxPattern.Attach, "DetailedHealingBloom", "DetailedPoisonBloom", 0xB8E8D8, 0.90f, 2.50f, "shield", 3),
+                    new CodexSkill("净魂", "涤荡身心诸毒，代价是毒入己身", AbilityEffectKind.Heal, AbilityFxPattern.Attach, "DetailedHealingBloom", "DetailedPoisonBloom", 0xB8E8D8, 1.20f, 3.00f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_237",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_237", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_237", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_237", 0, 2))
+                    new CodexSkill("焕颜", "驱散疲惫恢复气色，自身寿命暗扣", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedWorldTree", "DetailedTimeHourglass", 0xA8E0B8, 0.60f, 2.00f, "shield", 1),
+                    new CodexSkill("还少", "皱纹舒展、腰背挺直，代价是等量寿数", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedWorldTree", "DetailedTimeHourglass", 0xA8E0B8, 0.90f, 2.50f, "shield", 3),
+                    new CodexSkill("返童", "令老躯重返青春，反噬折损自身寿命", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedWorldTree", "DetailedTimeHourglass", 0xA8E0B8, 1.20f, 3.00f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_238",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_238", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_238", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_238", 0, 2))
+                    new CodexSkill("缠足", "藤蔓缠住敌人双脚，用后疲累", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedWorldTree", "DetailedSoulChain", 0x7FC86A, 0.70f, 3.50f, "ds_rooted", 1),
+                    new CodexSkill("绞身", "藤蔓缠身越挣越紧，催生令人力竭", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedWorldTree", "DetailedSoulChain", 0x7FC86A, 1.00f, 3.50f, "ds_rooted", 3),
+                    new CodexSkill("捆锁", "藤蔓捆成死结封住敌人，自身瘫软", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedWorldTree", "DetailedSoulChain", 0x7FC86A, 1.30f, 4.00f, "ds_rooted", 5))
             ),
             CodexTechniqueSet.Of("sprite_239",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_239", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_239", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_239", 0, 2))
+                    new CodexSkill("散孢", "吐出一团孢子侵入敌身，己身也吸入", AbilityEffectKind.Dot, AbilityFxPattern.Field, "DetailedPoisonBloom", "DetailedWorldTree", 0xB8D878, 0.60f, 3.50f, "poisoned", 1),
+                    new CodexSkill("菌生", "孢子落地长出菌丝侵体，反噬咳嗽", AbilityEffectKind.Dot, AbilityFxPattern.Field, "DetailedPoisonBloom", "DetailedWorldTree", 0xB8D878, 0.90f, 3.50f, "poisoned", 3),
+                    new CodexSkill("寄生", "孢子扎根血肉缓慢噬体，代价是自身染病", AbilityEffectKind.Dot, AbilityFxPattern.Field, "DetailedPoisonBloom", "DetailedWorldTree", 0xB8D878, 1.20f, 4.00f, "poisoned", 5))
             ),
             CodexTechniqueSet.Of("sprite_240",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_240", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_240", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_240", 0, 2))
+                    new CodexSkill("微光", "掌心柔光照抚一人，用后虚弱", AbilityEffectKind.Heal, AbilityFxPattern.Field, "DetailedHealingBloom", "DetailedHolyWheel", 0xFFE8A8, 0.70f, 3.50f, "shield", 1),
+                    new CodexSkill("普照", "光晕铺开持续疗伤，反噬嗜睡", AbilityEffectKind.Heal, AbilityFxPattern.Field, "DetailedHealingBloom", "DetailedHolyWheel", 0xFFE8A8, 1.00f, 3.50f, "shield", 3),
+                    new CodexSkill("圣辉", "圣光笼罩伤者快速复原，用后虚脱", AbilityEffectKind.Heal, AbilityFxPattern.Field, "DetailedHealingBloom", "DetailedHolyWheel", 0xFFE8A8, 1.30f, 4.00f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_241",
                 new CodexTechniqueSlot(TechniqueId.Summon, TechniqueIds.DisplayName(TechniqueId.Summon),
-                    TechniqueSkillRef.SchoolSkill("sprite_241", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_241", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_241", 0, 2)),
+                    new CodexSkill("吐种", "吐出一把种子落地发芽，反噬腹胀", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "DetailedWorldTree", "DetailedHealingBloom", 0x9AD878, 0.60f, 3.00f, "shield", 1),
+                    new CodexSkill("育藤", "催生所需藤蔓药草，用后食欲不振", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "DetailedWorldTree", "DetailedHealingBloom", 0x9AD878, 0.90f, 3.00f, "shield", 3),
+                    new CodexSkill("撒种", "随手撒下一片种子化林，反噬久虚", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "DetailedWorldTree", "DetailedHealingBloom", 0x9AD878, 1.20f, 3.50f, "shield", 5)),
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_241", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_241", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_241", 2, 2))
+                    new CodexSkill("种海", "万千种子倾泻化林，己身元气大伤", AbilityEffectKind.Summon, AbilityFxPattern.Field, "DetailedWorldTree", "DetailedHealingBloom", 0x9AD878, 1.50f, 4.50f, "shield", 7),
+                    new CodexSkill("万种生", "万物种子一并催发，反噬几乎枯竭", AbilityEffectKind.Terrain, AbilityFxPattern.Wave, "DetailedWorldTree", "DetailedHealingBloom", 0x9AD878, 1.80f, 5.00f, "shield", 8),
+                    new CodexSkill("生命宝库", "开启体内生命宝库，代价是己身将亡", AbilityEffectKind.Summon, AbilityFxPattern.Field, "DetailedWorldTree", "DetailedHolyWheel", 0x9AD878, 2.00f, 5.50f, "shield", 9))
             ),
             CodexTechniqueSet.Of("sprite_242",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_242", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_242", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_242", 0, 2))
+                    new CodexSkill("同频", "令敌心跳随己同频，反噬心悸", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedSoulChain", "DetailedBloodMoon", 0xE88898, 0.60f, 2.50f, "slowness", 1),
+                    new CodexSkill("牵脉", "牵动敌脉门扰乱其息，自身心乱", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedSoulChain", "DetailedBloodMoon", 0xE88898, 0.90f, 2.50f, "slowness", 3),
+                    new CodexSkill("乱心", "令敌心律紊乱难支，代价是己身绞痛", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedSoulChain", "DetailedBloodMoon", 0xE88898, 1.20f, 3.00f, "slowness", 5))
             ),
             CodexTechniqueSet.Of("sprite_243",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_243", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_243", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_243", 0, 2))
+                    new CodexSkill("净体", "令自身伤口不再化脓，反噬发炎", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedHealingBloom", "DetailedWorldTree", 0xB8E8C8, 0.60f, 2.00f, "shield", 1),
+                    new CodexSkill("抗菌体", "对疾病感染完全免疫，自身组织受损", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedHealingBloom", "DetailedWorldTree", 0xB8E8C8, 0.90f, 2.00f, "shield", 3),
+                    new CodexSkill("百毒不侵", "百病不侵之体，代价是免疫失控", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedHealingBloom", "DetailedWorldTree", 0xB8E8C8, 1.20f, 2.50f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_244",
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_244", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_244", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_244", 0, 2))
+                    new CodexSkill("萌发", "脚边青草鲜花疯长，反噬饥饿", AbilityEffectKind.Terrain, AbilityFxPattern.Field, "DetailedWorldTree", "DetailedHealingBloom", 0x8FD868, 0.70f, 4.00f, "shield", 1),
+                    new CodexSkill("繁花", "所过之处百花竞放，用后虚脱", AbilityEffectKind.Terrain, AbilityFxPattern.Field, "DetailedWorldTree", "DetailedHealingBloom", 0x8FD868, 1.00f, 4.20f, "shield", 3),
+                    new CodexSkill("绿野", "令一片荒原化作沃野，反噬地力枯竭", AbilityEffectKind.Terrain, AbilityFxPattern.Field, "DetailedWorldTree", "DetailedHealingBloom", 0x8FD868, 1.30f, 4.50f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_245",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_245", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_245", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_245", 0, 2))
+                    new CodexSkill("汲生", "按肩抽取敌人生命，己身作呕", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedBloodMoon", "DetailedWorldTree", 0xC8A0D8, 0.70f, 2.50f, "weakened", 1),
+                    new CodexSkill("噬命", "大口吞噬敌之生机，反噬杂质入体", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedBloodMoon", "DetailedWorldTree", 0xC8A0D8, 1.10f, 2.50f, "weakened", 3),
+                    new CodexSkill("夺魄", "将敌人生命抽为己用，代价是不洁", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedBloodMoon", "DetailedWorldTree", 0xC8A0D8, 1.40f, 3.00f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_246",
                 new CodexTechniqueSlot(TechniqueId.Summon, TechniqueIds.DisplayName(TechniqueId.Summon),
-                    TechniqueSkillRef.SchoolSkill("sprite_246", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_246", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_246", 0, 2))
+                    new CodexSkill("花芽", "脚边钻出小食人花护身，反噬心慌", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "DetailedPoisonBloom", "DetailedWorldTree", 0xE88CA8, 0.80f, 3.00f, "stunned", 1),
+                    new CodexSkill("食人花", "召出巨花咬住近身者，用后疲惫", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "DetailedPoisonBloom", "DetailedWorldTree", 0xE88CA8, 1.10f, 3.00f, "stunned", 3),
+                    new CodexSkill("花侍", "唤出数朵灵花随侍护卫，代价是心血耗尽", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "DetailedPoisonBloom", "DetailedWorldTree", 0xE88CA8, 1.40f, 3.50f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_247",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_247", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_247", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_247", 0, 2))
+                    new CodexSkill("灵草", "催生一株发光草吊住气息，反噬耗命", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedHealingBloom", "DetailedWorldTree", 0xB8E8A0, 0.80f, 2.00f, "shield", 1),
+                    new CodexSkill("续命草", "灵草服下稳住伤势，代价是大量生命", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedHealingBloom", "DetailedWorldTree", 0xB8E8A0, 1.20f, 2.00f, "shield", 3),
+                    new CodexSkill("回魂草", "催生回魂草吊住一命，反噬元气大伤", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedHealingBloom", "DetailedWorldTree", 0xB8E8A0, 1.50f, 2.50f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_248",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_248", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_248", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_248", 0, 2))
+                    new CodexSkill("绿波", "治愈之力如水波荡开，反噬虚脱", AbilityEffectKind.Heal, AbilityFxPattern.Field, "AtomHeartbeatRing", "DetailedWorldTree", 0x8FE0A8, 0.90f, 4.00f, "shield", 1),
+                    new CodexSkill("群愈", "绿光铺开同时疗伤多人，代价是脱力", AbilityEffectKind.Heal, AbilityFxPattern.Field, "AtomHeartbeatRing", "DetailedWorldTree", 0x8FE0A8, 1.20f, 4.00f, "shield", 3),
+                    new CodexSkill("济世", "治愈之力广济众生，反噬几近虚脱", AbilityEffectKind.Heal, AbilityFxPattern.Field, "AtomHeartbeatRing", "DetailedWorldTree", 0x8FE0A8, 1.50f, 4.50f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_249",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_249", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_249", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_249", 0, 2)),
+                    new CodexSkill("荆棘甲", "藤蔓织成带刺护甲，反噬刺痛", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "AtomVineWhip", "DetailedRockSpikes", 0x8FB868, 0.80f, 2.00f, "shield", 1),
+                    new CodexSkill("棘铠", "荆棘爬满全身反弹近敌，脱下血肉模糊", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "AtomVineWhip", "DetailedRockSpikes", 0x8FB868, 1.10f, 2.00f, "shield", 3),
+                    new CodexSkill("棘甲阵", "为众人披上荆棘护甲，代价是己身刺痛", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "AtomVineWhip", "DetailedRockSpikes", 0x8FB868, 1.40f, 2.50f, "shield", 5)),
                 new CodexTechniqueSlot(TechniqueId.Melee, TechniqueIds.DisplayName(TechniqueId.Melee),
-                    TechniqueSkillRef.SchoolSkill("sprite_249", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_249", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_249", 1, 2))
+                    new CodexSkill("棘刺", "弹出荆棘刺伤敌人，己身亦被扎", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "AtomVineWhip", "DetailedRockSpikes", 0x8FB868, 0.90f, 3.00f, "weakened", 3),
+                    new CodexSkill("棘鞭", "挥动荆棘长鞭抽打敌群，反噬伤身", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "AtomVineWhip", "DetailedRockSpikes", 0x8FB868, 1.10f, 3.50f, "weakened", 5),
+                    new CodexSkill("荆棘缠", "唤荆棘缠缚敌人，代价是自身出血", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomVineWhip", "DetailedRockSpikes", 0x8FB868, 1.30f, 4.00f, "ds_rooted", 7))
             ),
             CodexTechniqueSet.Of("sprite_250",
                 new CodexTechniqueSlot(TechniqueId.Melee, TechniqueIds.DisplayName(TechniqueId.Melee),
-                    TechniqueSkillRef.SchoolSkill("sprite_250", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_250", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_250", 0, 2)),
+                    new CodexSkill("种爆", "弹入种子在敌体内爆裂，反噬胸痛", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "DetailedPoisonBloom", "DetailedWorldTree", 0x8FC86A, 0.90f, 2.50f, "weakened", 1),
+                    new CodexSkill("藤爆", "种子生根爆出藤蔓撕裂敌身，代价是隐痛", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "DetailedPoisonBloom", "DetailedWorldTree", 0x8FC86A, 1.30f, 2.50f, "weakened", 3),
+                    new CodexSkill("连环爆", "多粒种子连环爆开，反噬胸口剧痛", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "DetailedPoisonBloom", "DetailedWorldTree", 0x8FC86A, 1.60f, 3.00f, "weakened", 5)),
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_250", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_250", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_250", 1, 2))
+                    new CodexSkill("寄生种", "种子寄生令敌持续衰弱，己身也受染", AbilityEffectKind.Dot, AbilityFxPattern.Attach, "DetailedPoisonBloom", "DetailedWorldTree", 0x8FC86A, 0.90f, 2.50f, "poisoned", 3),
+                    new CodexSkill("生根缚", "种子在敌体内生根困锁，反噬伤身", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedPoisonBloom", "DetailedSoulChain", 0x8FC86A, 1.10f, 3.00f, "ds_rooted", 5),
+                    new CodexSkill("蚀种", "蚀骨之种削弱敌群，代价是己身隐痛", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedPoisonBloom", "DetailedWorldTree", 0x8FC86A, 1.30f, 3.50f, "weakened", 7))
             ),
             CodexTechniqueSet.Of("sprite_251",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_251", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_251", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_251", 0, 2))
+                    new CodexSkill("群藤", "唤出数条藤蔓缠敌，反噬疲累", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomVineWhip", "DetailedSoulChain", 0x7FC890, 1.00f, 4.00f, "ds_rooted", 1),
+                    new CodexSkill("藤浪", "藤蔓如浪涌向敌群，用后瘫软", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomVineWhip", "DetailedSoulChain", 0x7FC890, 1.40f, 4.50f, "ds_rooted", 3),
+                    new CodexSkill("荆棘牢", "漫天藤蔓织成牢笼困敌，反噬力竭", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomVineWhip", "DetailedSoulChain", 0x7FC890, 1.70f, 5.00f, "ds_rooted", 5))
             ),
             CodexTechniqueSet.Of("sprite_252",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_252", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_252", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_252", 0, 2))
+                    new CodexSkill("循环", "令伤口愈而复裂陷入拉锯，反噬反复", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "AtomVineWhip", "DetailedTimeHourglass", 0x7FC890, 0.90f, 2.00f, "shield", 1),
+                    new CodexSkill("往复", "在受伤与自愈间往复难倒，代价是己身反复", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "AtomVineWhip", "DetailedTimeHourglass", 0x7FC890, 1.30f, 2.00f, "shield", 3),
+                    new CodexSkill("轮回", "令目标陷入生死轮回难以击倒，反噬伤难愈", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "AtomVineWhip", "DetailedTimeHourglass", 0x7FC890, 1.60f, 2.50f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_253",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_253", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_253", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_253", 0, 2))
+                    new CodexSkill("菌毯", "菌丝无声铺开缠住踩入者，反噬发痒", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedPoisonBloom", "DetailedWorldTree", 0x8FC86A, 1.00f, 4.00f, "ds_rooted", 1),
+                    new CodexSkill("菌网", "菌丝织网感知并束缚敌人，用后虚弱", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedPoisonBloom", "DetailedWorldTree", 0x8FC86A, 1.40f, 4.50f, "ds_rooted", 3),
+                    new CodexSkill("菌域", "菌毯铺满整片区域困敌，反噬持续衰", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedPoisonBloom", "DetailedWorldTree", 0x8FC86A, 1.70f, 5.00f, "ds_rooted", 5))
             ),
             CodexTechniqueSet.Of("sprite_254",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_254", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_254", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_254", 0, 2))
+                    new CodexSkill("噬储", "令目标疯狂消耗储存变瘦，反噬饥饿", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedBloodMoon", "DetailedPoisonBloom", 0xD84038, 0.90f, 2.50f, "weakened", 1),
+                    new CodexSkill("掏空", "让敌人短时消瘦力竭，代价是己身饥", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedBloodMoon", "DetailedPoisonBloom", 0xD84038, 1.30f, 2.50f, "weakened", 3),
+                    new CodexSkill("盛宴", "令目标被自身饥饿吞噬，反噬手抖", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedBloodMoon", "DetailedPoisonBloom", 0xD84038, 1.60f, 3.00f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_255",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_255", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_255", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_255", 0, 2))
+                    new CodexSkill("连命", "与敌连起生命线伤敌伤己，反噬遍伤", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedSoulChain", "DetailedBloodMoon", 0xA898C8, 1.00f, 2.50f, "weakened", 1),
+                    new CodexSkill("同伤", "敌伤我亦伤，将痛楚回赠敌人，代价是己痛", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedSoulChain", "DetailedBloodMoon", 0xA898C8, 1.40f, 2.50f, "weakened", 3),
+                    new CodexSkill("共死", "与敌绑定生死同担，反噬遍体鳞伤", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedSoulChain", "DetailedBloodMoon", 0xA898C8, 1.70f, 3.00f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_256",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_256", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_256", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_256", 0, 2))
+                    new CodexSkill("萌愈", "伤口钻出嫩芽化作新肤，反噬僵硬", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "AtomVineWhip", "DetailedHealingBloom", 0x7FC890, 0.90f, 2.00f, "shield", 1),
+                    new CodexSkill("植愈", "以植物方式愈合创伤，代价是木化", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "AtomVineWhip", "DetailedHealingBloom", 0x7FC890, 1.30f, 2.00f, "shield", 3),
+                    new CodexSkill("新生", "断裂处萌发新组织重生，反噬失觉", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "AtomVineWhip", "DetailedHealingBloom", 0x7FC890, 1.60f, 2.50f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_257",
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_257", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_257", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_257", 0, 2)),
+                    new CodexSkill("花幕", "催生花幕遮掩行踪，反噬头晕", AbilityEffectKind.Buff, AbilityFxPattern.Field, "AtomHeartbeatRing", "DetailedWorldTree", 0x8FE0A8, 0.90f, 4.00f, "dodge", 1),
+                    new CodexSkill("花阵", "花海迷惑敌人隐匿己身，用后疲惫", AbilityEffectKind.Buff, AbilityFxPattern.Field, "AtomHeartbeatRing", "DetailedWorldTree", 0x8FE0A8, 1.40f, 4.50f, "dodge", 3),
+                    new CodexSkill("迷花海", "大片花海令追兵沉醉迷途，反噬薰晕", AbilityEffectKind.Buff, AbilityFxPattern.Field, "AtomHeartbeatRing", "DetailedWorldTree", 0x8FE0A8, 1.70f, 5.00f, "dodge", 5)),
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_257", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_257", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_257", 1, 2))
+                    new CodexSkill("迷香", "花香令敌人沉醉失神，己身亦晕", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomHeartbeatRing", "DetailedPoisonBloom", 0x8FE0A8, 0.90f, 4.00f, "stunned", 3),
+                    new CodexSkill("花缚", "花藤缠住沉醉之敌，反噬己身迷", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomHeartbeatRing", "DetailedSoulChain", 0x8FE0A8, 1.10f, 4.00f, "ds_rooted", 5),
+                    new CodexSkill("花疗", "花海滋养疗愈同伴，代价是己身晕", AbilityEffectKind.Heal, AbilityFxPattern.Field, "AtomHeartbeatRing", "DetailedHealingBloom", 0x8FE0A8, 1.30f, 4.50f, "shield", 7))
             ),
             CodexTechniqueSet.Of("sprite_258",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_258", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_258", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_258", 0, 2))
+                    new CodexSkill("肉生", "伤口血肉翻涌快速长好，反噬虚弱", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedBloodMoon", "DetailedWorldTree", 0xD84038, 1.20f, 2.00f, "shield", 1),
+                    new CodexSkill("塑肉", "断肢处血肉重塑，代价是折寿", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedBloodMoon", "DetailedWorldTree", 0xD84038, 1.60f, 2.00f, "shield", 3),
+                    new CodexSkill("重生", "濒死时血肉重塑瞬间恢复，反噬折损寿命", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedBloodMoon", "DetailedWorldTree", 0xD84038, 1.90f, 2.50f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_259",
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_259", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_259", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_259", 0, 2)),
+                    new CodexSkill("生机", "让一方土地充满生机，反噬苍老", AbilityEffectKind.Terrain, AbilityFxPattern.Field, "AtomVineWhip", "DetailedHealingBloom", 0x7FC890, 1.30f, 4.50f, "shield", 1),
+                    new CodexSkill("繁衍", "草木疯长虫兽繁衍，代价是抽干生气", AbilityEffectKind.Terrain, AbilityFxPattern.Field, "AtomVineWhip", "DetailedHealingBloom", 0x7FC890, 1.90f, 4.50f, "shield", 3),
+                    new CodexSkill("生生不息", "生机如潮扩散万物繁衍，反噬苍老虚弱", AbilityEffectKind.Terrain, AbilityFxPattern.Field, "AtomVineWhip", "DetailedHealingBloom", 0x7FC890, 2.00f, 5.00f, "shield", 5)),
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_259", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_259", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_259", 1, 2))
+                    new CodexSkill("生机蔓", "唤生机藤蔓缠困敌人，代价是己身老", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomVineWhip", "DetailedSoulChain", 0x7FC890, 1.20f, 4.00f, "ds_rooted", 3),
+                    new CodexSkill("生灵卫", "召出生灵守护己方，反噬生气被抽", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "AtomVineWhip", "DetailedWorldTree", 0x7FC890, 1.40f, 4.00f, "shield", 5),
+                    new CodexSkill("生机愈", "以不竭生机疗愈同伴，代价是己身枯", AbilityEffectKind.Heal, AbilityFxPattern.Field, "AtomVineWhip", "DetailedHealingBloom", 0x7FC890, 1.60f, 4.50f, "shield", 7))
             ),
             CodexTechniqueSet.Of("sprite_260",
                 new CodexTechniqueSlot(TechniqueId.Summon, TechniqueIds.DisplayName(TechniqueId.Summon),
-                    TechniqueSkillRef.SchoolSkill("sprite_260", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_260", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_260", 0, 2))
+                    new CodexSkill("树苗", "唤出一棵巨树雏形庇护，反噬耗命", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "AtomSporeCloud", "DetailedHolyWheel", 0x7FC890, 1.30f, 4.00f, "shield", 1),
+                    new CodexSkill("巨树", "召出参天巨树庇护一方，代价是生命力", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "AtomSporeCloud", "DetailedHolyWheel", 0x7FC890, 1.90f, 4.50f, "shield", 3),
+                    new CodexSkill("世界树", "通天世界树拔地而起，反噬几乎枯竭", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "AtomSporeCloud", "DetailedHolyWheel", 0x7FC890, 2.00f, 5.00f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_261",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_261", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_261", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_261", 0, 2)),
+                    new CodexSkill("清泉", "点地涌出清泉疗伤，反噬失血色", AbilityEffectKind.Heal, AbilityFxPattern.Field, "AtomHeartbeatRing", "DetailedWorldTree", 0x8FE0A8, 1.30f, 4.00f, "shield", 1),
+                    new CodexSkill("生命泉", "生命之泉涌现饮者立愈，代价是元气大伤", AbilityEffectKind.Heal, AbilityFxPattern.Field, "AtomHeartbeatRing", "DetailedWorldTree", 0x8FE0A8, 1.90f, 4.00f, "shield", 3),
+                    new CodexSkill("活命泉", "活命泉水救回濒死之人，反噬面色憔悴", AbilityEffectKind.Heal, AbilityFxPattern.Field, "AtomHeartbeatRing", "DetailedWorldTree", 0x8FE0A8, 2.00f, 4.50f, "shield", 5)),
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_261", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_261", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_261", 2, 2))
+                    new CodexSkill("泉涌域", "生命泉水涌满战场，己身将枯", AbilityEffectKind.Heal, AbilityFxPattern.Field, "AtomHeartbeatRing", "DetailedWorldTree", 0x8FE0A8, 1.70f, 5.00f, "shield", 7),
+                    new CodexSkill("生命泉潮", "生命之泉潮涌众生，代价是己身垂危", AbilityEffectKind.Heal, AbilityFxPattern.Wave, "AtomHeartbeatRing", "DetailedWorldTree", 0x8FE0A8, 1.90f, 5.50f, "shield", 8),
+                    new CodexSkill("万泉归源", "万泉归源滋养天地，反噬令己身油尽", AbilityEffectKind.Heal, AbilityFxPattern.Field, "AtomHeartbeatRing", "DetailedHolyWheel", 0x8FE0A8, 2.00f, 6.00f, "shield", 9))
             ),
             CodexTechniqueSet.Of("sprite_262",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_262", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_262", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_262", 0, 2)),
+                    new CodexSkill("复苏", "让濒死者生机重燃，反噬耗命", AbilityEffectKind.Heal, AbilityFxPattern.Field, "AtomSporeCloud", "DetailedSoulChain", 0x7FC890, 1.30f, 4.00f, "shield", 1),
+                    new CodexSkill("回生", "倒下者重新站起气息恢复，代价是生命本源", AbilityEffectKind.Heal, AbilityFxPattern.Field, "AtomSporeCloud", "DetailedSoulChain", 0x7FC890, 1.90f, 4.50f, "shield", 3),
+                    new CodexSkill("万物复苏", "一片濒死者全部复苏，反噬几近昏迷", AbilityEffectKind.Heal, AbilityFxPattern.Field, "AtomSporeCloud", "DetailedSoulChain", 0x7FC890, 2.00f, 5.00f, "shield", 5)),
                 new CodexTechniqueSlot(TechniqueId.Summon, TechniqueIds.DisplayName(TechniqueId.Summon),
-                    TechniqueSkillRef.SchoolSkill("sprite_262", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_262", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_262", 1, 2))
+                    new CodexSkill("唤灵", "唤醒沉睡生灵为己所用，反噬耗神", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "AtomSporeCloud", "DetailedSoulChain", 0x7FC890, 1.20f, 4.00f, "shield", 3),
+                    new CodexSkill("复苏盾", "以复苏之力结护盾，代价是己身弱", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "AtomSporeCloud", "DetailedHealingBloom", 0x7FC890, 1.40f, 3.50f, "shield", 5),
+                    new CodexSkill("唤生", "唤起生机强化同伴，反噬己身虚脱", AbilityEffectKind.Buff, AbilityFxPattern.Field, "AtomSporeCloud", "DetailedHealingBloom", 0x7FC890, 1.60f, 4.50f, "shield", 7))
             ),
             CodexTechniqueSet.Of("sprite_263",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_263", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_263", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_263", 0, 2))
+                    new CodexSkill("延寿", "锚定生命状态延缓衰老，反噬心枯", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomSporeCloud", "DetailedTimeHourglass", 0x7FC890, 1.30f, 2.00f, "shield", 1),
+                    new CodexSkill("不朽", "令自身难以衰老死亡，代价是心如枯木", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomSporeCloud", "DetailedTimeHourglass", 0x7FC890, 1.90f, 2.00f, "shield", 3),
+                    new CodexSkill("永生", "锚定永生之态岁月难侵，反噬再无波澜", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomSporeCloud", "DetailedTimeHourglass", 0x7FC890, 2.00f, 2.50f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_264",
                 new CodexTechniqueSlot(TechniqueId.Summon, TechniqueIds.DisplayName(TechniqueId.Summon),
-                    TechniqueSkillRef.SchoolSkill("sprite_264", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_264", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_264", 0, 2))
+                    new CodexSkill("点化", "捏泥成小活物听候号令，反噬虚弱", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "AtomSporeCloud", "DetailedRuneMandal", 0x7FC890, 1.30f, 3.50f, "rage", 1),
+                    new CodexSkill("赋灵", "赋予木偶真正生命，代价是分走己命", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "AtomSporeCloud", "DetailedRuneMandal", 0x7FC890, 1.90f, 3.50f, "rage", 3),
+                    new CodexSkill("造物", "以己身为魂捏造活物，反噬元气大伤", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "AtomSporeCloud", "DetailedRuneMandal", 0x7FC890, 2.00f, 4.00f, "rage", 5))
             )
         };
     }

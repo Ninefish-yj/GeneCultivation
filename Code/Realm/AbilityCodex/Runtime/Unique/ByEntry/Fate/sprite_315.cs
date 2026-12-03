@@ -12,7 +12,7 @@ namespace Code.Realm.AbilityCodex
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.2f, 1.6f, 8f);
             AbilityKit.SpawnField(pCtx, radius, 3.5f + pCtx.Stage, 0.9f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.6f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.2f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.2f);
             // 命运线重排：场上单位被重新编织到别处。
             int rewoven = AbilityShift.ScrambleInRadius(pCtx.Caster, pCtx.Center, radius);
             if (rewoven > 0)

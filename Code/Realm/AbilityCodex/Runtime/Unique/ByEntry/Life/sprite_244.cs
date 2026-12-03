@@ -17,7 +17,7 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.SpawnField(pCtx, radius, 5f + pCtx.Stage * 0.4f, 1f, true);
             AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center, radius,
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.09f + missing * 0.06f));
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.2f + pCtx.Stage * 0.3f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.2f + pCtx.Stage * 0.3f);
             if (pCtx.Stage >= 3)
                 AbilityKit.SelfStatus(pCtx.Caster, "shield", 5f);
         }

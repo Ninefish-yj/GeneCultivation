@@ -2,242 +2,242 @@ namespace Code.Realm.AbilityCodex
 {
     internal static partial class AbilityCodexTechniqueData
     {
-        // Perception 系技巧子集：槽位技能引用 A 套 SchoolData 既有 CodexSkill 实例，不重复抄写图元参数。
+        // Perception 系技巧子集：槽位直接持有 CodexSkill 记录（语义 + 特效选型）。
         internal static readonly CodexTechniqueSet[] Perception =
         {
             CodexTechniqueSet.Of("sprite_100",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_100", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_100", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_100", 0, 2))
+                    new CodexSkill("察异", "一眼锁定人群中最异常者，用后眼涩偏头痛", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedGlassShatter", 0x8AC8E8, 0.60f, 3.00f, "dodge", 1),
+                    new CodexSkill("破隐", "识破伪装与隐踪，看得太透反被真相灼眼", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedGlassShatter", 0x8AC8E8, 0.80f, 3.50f, "dodge", 3),
+                    new CodexSkill("洞微", "洞悉一切破绽与伪装，代价是再也无法忽略瑕疵", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedGlassShatter", 0x8AC8E8, 1.00f, 4.00f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_101",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_101", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_101", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_101", 0, 2))
+                    new CodexSkill("入微", "听力放大到墙后私语，用后耳鸣不止", AbilityEffectKind.Utility, AbilityFxPattern.Wave, "DetailedCompositeShockRings", "DetailedWindCyclone", 0xA8D8E8, 0.60f, 3.00f, "stunned", 1),
+                    new CodexSkill("听墙", "隔墙辨出呼吸与心跳，怕吵令他寝食难安", AbilityEffectKind.Utility, AbilityFxPattern.Wave, "DetailedCompositeShockRings", "DetailedWindCyclone", 0xA8D8E8, 0.80f, 3.50f, "stunned", 3),
+                    new CodexSkill("闻心", "连心跳节奏都听得清，代价是再也享受不了安静", AbilityEffectKind.Utility, AbilityFxPattern.Wave, "DetailedCompositeShockRings", "DetailedWindCyclone", 0xA8D8E8, 1.00f, 4.00f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_102",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_102", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_102", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_102", 0, 2))
+                    new CodexSkill("嗅迹", "从气味辨出情绪与来路，用后情绪跟着乱", AbilityEffectKind.Utility, AbilityFxPattern.Field, "DetailedWindCyclone", "DetailedPoisonBloom", 0xD8C8A8, 0.60f, 3.50f, "slowness", 1),
+                    new CodexSkill("辨情", "恐惧与谎言都带着味道，闻多了自己心也乱", AbilityEffectKind.Utility, AbilityFxPattern.Field, "DetailedWindCyclone", "DetailedPoisonBloom", 0xD8C8A8, 0.80f, 4.00f, "slowness", 3),
+                    new CodexSkill("追香", "循着气味一路追踪，代价是嗅觉中枢先麻痹", AbilityEffectKind.Utility, AbilityFxPattern.Field, "DetailedWindCyclone", "DetailedPoisonBloom", 0xD8C8A8, 1.00f, 4.50f, "slowness", 5))
             ),
             CodexTechniqueSet.Of("sprite_103",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_103", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_103", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_103", 0, 2))
+                    new CodexSkill("触迹", "触碰物体读出最近经历，用后记忆被挤占", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedRuneMandal", "DetailedSoulChain", 0xC8B8D8, 0.60f, 2.50f, "slowness", 1),
+                    new CodexSkill("摸史", "按住门把浮现他人过往，代价是记忆渐乱", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedRuneMandal", "DetailedSoulChain", 0xC8B8D8, 0.80f, 3.00f, "slowness", 3),
+                    new CodexSkill("溯往", "顺藤摸瓜回溯整段经历，用后自己都不记得来路", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedRuneMandal", "DetailedSoulChain", 0xC8B8D8, 1.00f, 3.50f, "slowness", 5))
             ),
             CodexTechniqueSet.Of("sprite_104",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_104", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_104", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_104", 0, 2))
+                    new CodexSkill("显微", "视力放大到看清毛发尘埃，用后眼酸流泪", AbilityEffectKind.Utility, AbilityFxPattern.Beam, "DetailedStarChart", "DetailedGlassShatter", 0x9AD8E8, 0.60f, 2.50f, "slowness", 1),
+                    new CodexSkill("察毫", "从细纤维认出织坊来路，代价是视野极窄", AbilityEffectKind.Utility, AbilityFxPattern.Beam, "DetailedStarChart", "DetailedGlassShatter", 0x9AD8E8, 0.80f, 3.00f, "slowness", 3),
+                    new CodexSkill("观尘", "看得清一粒尘埃，却看不见眼前的人", AbilityEffectKind.Utility, AbilityFxPattern.Beam, "DetailedStarChart", "DetailedGlassShatter", 0x9AD8E8, 1.00f, 3.50f, "slowness", 5))
             ),
             CodexTechniqueSet.Of("sprite_105",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_105", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_105", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_105", 0, 2)),
+                    new CodexSkill("透墙", "视线穿透墙壁看见伏兵，用后眼前发黑", AbilityEffectKind.Utility, AbilityFxPattern.Beam, "DetailedGlassShatter", "DetailedVoidDistortion", 0xA8C8E8, 0.60f, 2.50f, "dodge", 1),
+                    new CodexSkill("穿壁", "穿透更厚墙壁洞悉敌情，代价是眼睛干涩刺痛", AbilityEffectKind.Utility, AbilityFxPattern.Beam, "DetailedGlassShatter", "DetailedVoidDistortion", 0xA8C8E8, 0.80f, 3.00f, "dodge", 3),
+                    new CodexSkill("洞障", "连金属板后的动静都看得见，用后眼冒金星", AbilityEffectKind.Utility, AbilityFxPattern.Beam, "DetailedGlassShatter", "DetailedVoidDistortion", 0xA8C8E8, 1.00f, 3.50f, "dodge", 5)),
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_105", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_105", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_105", 1, 2))
+                    new CodexSkill("穿墙步", "借穿透之力穿墙而行，代价是身体一阵虚脱", AbilityEffectKind.Move, AbilityFxPattern.Beam, "DetailedGlassShatter", "DetailedVoidDistortion", 0xA8C8E8, 0.80f, 2.50f, "dodge", 3),
+                    new CodexSkill("透影", "身形如影穿过障碍，用后眼前天旋地转", AbilityEffectKind.Move, AbilityFxPattern.Beam, "DetailedGlassShatter", "DetailedVoidDistortion", 0xA8C8E8, 1.00f, 3.00f, "dodge", 5),
+                    new CodexSkill("无碍", "无碍穿行，代价是穿过时魂魄几乎离体", AbilityEffectKind.Move, AbilityFxPattern.Beam, "DetailedGlassShatter", "DetailedVoidDistortion", 0xA8C8E8, 1.20f, 3.50f, "dodge", 7))
             ),
             CodexTechniqueSet.Of("sprite_106",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_106", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_106", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_106", 0, 2))
+                    new CodexSkill("辨谎", "听出话语中的虚假，用后多疑难眠", AbilityEffectKind.Utility, AbilityFxPattern.Field, "DetailedRuneMandal", "DetailedCompositeShockRings", 0xD8B8E8, 0.60f, 2.50f, "slowness", 1),
+                    new CodexSkill("察伪", "说谎者气息失拍，一耳便知真假", AbilityEffectKind.Utility, AbilityFxPattern.Field, "DetailedRuneMandal", "DetailedCompositeShockRings", 0xD8B8E8, 0.80f, 3.00f, "slowness", 3),
+                    new CodexSkill("洞心", "听尽虚言，代价是他自己不再相信真话", AbilityEffectKind.Utility, AbilityFxPattern.Field, "DetailedRuneMandal", "DetailedCompositeShockRings", 0xD8B8E8, 1.00f, 3.50f, "slowness", 5))
             ),
             CodexTechniqueSet.Of("sprite_107",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_107", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_107", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_107", 0, 2)),
+                    new CodexSkill("预兆", "对危险生出模糊预感，用后剧烈头痛", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedStarChart", "DetailedVoidDistortion", 0xC8A8E8, 0.60f, 2.00f, "dodge", 1),
+                    new CodexSkill("先觉", "比危险快半息反应，代价是脑袋先一步疼", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedStarChart", "DetailedVoidDistortion", 0xC8A8E8, 0.80f, 2.50f, "dodge", 3),
+                    new CodexSkill("闪避", "预感如潮护体，用后眩晕呕吐难止", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedStarChart", "DetailedVoidDistortion", 0xC8A8E8, 1.00f, 3.00f, "dodge", 5)),
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_107", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_107", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_107", 1, 2))
+                    new CodexSkill("预护", "预感化为护盾，格挡将至的冷箭", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedStarChart", "DivineCircle", 0xC8A8E8, 0.80f, 2.50f, "shield", 3),
+                    new CodexSkill("危盾", "危盾护体，代价是每次预警都心跳如鼓", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedStarChart", "DivineCircle", 0xC8A8E8, 1.00f, 3.00f, "shield", 5),
+                    new CodexSkill("天佑", "天佑之盾庇护友军，用后他自己脱力倒地", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedStarChart", "DivineCircle", 0xC8A8E8, 1.20f, 3.50f, "shield", 7))
             ),
             CodexTechniqueSet.Of("sprite_108",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_108", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_108", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_108", 0, 2))
+                    new CodexSkill("幻语", "让目标听见不存在的低语，用后分不清真假", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedCompositeShockRings", 0xB8A8D8, 0.70f, 2.50f, "stunned", 1),
+                    new CodexSkill("乱耳", "在敌耳边制造幻声，代价是自己的耳先乱", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedCompositeShockRings", 0xB8A8D8, 0.90f, 3.00f, "stunned", 3),
+                    new CodexSkill("魔音", "魔音灌耳令其挥刀劈空，用后耳鸣不止", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedCompositeShockRings", 0xB8A8D8, 1.10f, 3.50f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_109",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_109", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_109", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_109", 0, 2)),
+                    new CodexSkill("锁踪", "锁定目标感知其方位，用后心神被拴住", AbilityEffectKind.Utility, AbilityFxPattern.Chain, "DetailedSoulChain", "DetailedStarChart", 0xA8C8D8, 0.60f, 3.50f, "slowness", 1),
+                    new CodexSkill("循迹", "如影随形循迹而去，代价是心神越绷越紧", AbilityEffectKind.Utility, AbilityFxPattern.Chain, "DetailedSoulChain", "DetailedStarChart", 0xA8C8D8, 0.80f, 4.00f, "slowness", 3),
+                    new CodexSkill("索命", "天涯海角也追得到，用后精神被掏空", AbilityEffectKind.Utility, AbilityFxPattern.Chain, "DetailedSoulChain", "DetailedStarChart", 0xA8C8D8, 1.00f, 4.50f, "slowness", 5)),
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_109", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_109", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_109", 1, 2))
+                    new CodexSkill("追影", "锁定猎物后疾行如风，代价是气息难平", AbilityEffectKind.Move, AbilityFxPattern.Chain, "DetailedSoulChain", "AtomCurrent", 0xA8C8D8, 0.80f, 3.50f, "dodge", 3),
+                    new CodexSkill("疾行", "循着锁链残影疾追，用后双腿如灌了铅", AbilityEffectKind.Move, AbilityFxPattern.Chain, "DetailedSoulChain", "AtomCurrent", 0xA8C8D8, 1.00f, 4.00f, "dodge", 5),
+                    new CodexSkill("如影", "如影随形贴身而至，代价是筋疲力尽", AbilityEffectKind.Move, AbilityFxPattern.Chain, "DetailedSoulChain", "AtomCurrent", 0xA8C8D8, 1.20f, 4.50f, "dodge", 7))
             ),
             CodexTechniqueSet.Of("sprite_110",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_110", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_110", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_110", 0, 2)),
+                    new CodexSkill("感心", "感知范围内生命的情绪，用后喜怒无常", AbilityEffectKind.Utility, AbilityFxPattern.Field, "DetailedSoulChain", "DetailedStarChart", 0xC8A8D8, 0.60f, 3.50f, "stunned", 1),
+                    new CodexSkill("共情", "喜怒哀乐如潮水涌来，代价是自己的心先乱", AbilityEffectKind.Utility, AbilityFxPattern.Field, "DetailedSoulChain", "DetailedStarChart", 0xC8A8D8, 0.80f, 4.00f, "stunned", 3),
+                    new CodexSkill("同频", "与众人同频共振，用后久久平静不下来", AbilityEffectKind.Utility, AbilityFxPattern.Field, "DetailedSoulChain", "DetailedStarChart", 0xC8A8D8, 1.00f, 4.50f, "stunned", 5)),
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_110", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_110", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_110", 1, 2))
+                    new CodexSkill("谐律", "以谐律安抚友军心神，代价是自己被情绪冲刷", AbilityEffectKind.Buff, AbilityFxPattern.Field, "DetailedSoulChain", "RuneRing", 0xC8A8D8, 0.80f, 3.50f, "dodge", 3),
+                    new CodexSkill("同心", "令友军同心同频，用后他情绪久久难平", AbilityEffectKind.Buff, AbilityFxPattern.Field, "DetailedSoulChain", "RuneRing", 0xC8A8D8, 1.00f, 4.00f, "dodge", 5),
+                    new CodexSkill("齐鸣", "众人齐鸣共鸣护心，代价是他几近失神", AbilityEffectKind.Buff, AbilityFxPattern.Field, "DetailedSoulChain", "RuneRing", 0xC8A8D8, 1.20f, 4.50f, "dodge", 7))
             ),
             CodexTechniqueSet.Of("sprite_111",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_111", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_111", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_111", 0, 2)),
+                    new CodexSkill("远观", "意识飞到视线之外观察，回归时剧烈眩晕", AbilityEffectKind.Utility, AbilityFxPattern.Projectile, "DetailedStarChart", "DetailedVoidDistortion", 0xA8B8E8, 0.70f, 3.50f, "dodge", 1),
+                    new CodexSkill("神游", "神游数里看清守军部署，代价是身体毫无防备", AbilityEffectKind.Utility, AbilityFxPattern.Projectile, "DetailedStarChart", "DetailedVoidDistortion", 0xA8B8E8, 0.90f, 4.00f, "dodge", 3),
+                    new CodexSkill("出窍", "意识远遁千里，用后几乎回不来", AbilityEffectKind.Utility, AbilityFxPattern.Projectile, "DetailedStarChart", "DetailedVoidDistortion", 0xA8B8E8, 1.10f, 4.50f, "dodge", 5)),
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_111", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_111", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_111", 1, 2))
+                    new CodexSkill("瞬移", "意识投射牵引身形瞬至，代价是魂魄险些离体", AbilityEffectKind.Move, AbilityFxPattern.Projectile, "DetailedStarChart", "AtomPortal", 0xA8B8E8, 0.80f, 3.50f, "dodge", 3),
+                    new CodexSkill("影遁", "借遥视之隙影遁移位，用后头晕目眩", AbilityEffectKind.Move, AbilityFxPattern.Projectile, "DetailedStarChart", "AtomPortal", 0xA8B8E8, 1.00f, 4.00f, "dodge", 5),
+                    new CodexSkill("神行", "神行千里投影而至，代价是回归时几乎失忆", AbilityEffectKind.Move, AbilityFxPattern.Projectile, "DetailedStarChart", "AtomPortal", 0xA8B8E8, 1.20f, 4.50f, "dodge", 7))
             ),
             CodexTechniqueSet.Of("sprite_112",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_112", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_112", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_112", 0, 2)),
+                    new CodexSkill("寻隙", "看穿敌人招式破绽，用后反应变慢", AbilityEffectKind.Buff, AbilityFxPattern.Attach, "DetailedGlassShatter", "DetailedRuneMandal", 0xE8C898, 0.80f, 2.50f, "weakened", 1),
+                    new CodexSkill("破招", "一眼看穿护甲缝隙，代价是自己的节奏也乱", AbilityEffectKind.Buff, AbilityFxPattern.Attach, "DetailedGlassShatter", "DetailedRuneMandal", 0xE8C898, 1.00f, 3.00f, "weakened", 3),
+                    new CodexSkill("致命", "命中要害伤害大增，用后动作如照本宣科", AbilityEffectKind.Buff, AbilityFxPattern.Attach, "DetailedGlassShatter", "DetailedRuneMandal", 0xE8C898, 1.20f, 3.50f, "weakened", 5)),
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_112", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_112", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_112", 1, 2))
+                    new CodexSkill("守隙", "看破自身破绽以守，疗愈周身旧伤", AbilityEffectKind.Heal, AbilityFxPattern.Field, "DetailedGlassShatter", "DetailedHealingBloom", 0xE8C898, 0.80f, 3.00f, "", 3),
+                    new CodexSkill("固身", "洞察伤势破绽精准疗愈，代价是精神疲惫", AbilityEffectKind.Heal, AbilityFxPattern.Field, "DetailedGlassShatter", "DetailedHealingBloom", 0xE8C898, 1.00f, 3.50f, "", 5),
+                    new CodexSkill("无懈", "无懈可击亦无漏可寻，用后脑力被掏空", AbilityEffectKind.Heal, AbilityFxPattern.Field, "DetailedGlassShatter", "DetailedHealingBloom", 0xE8C898, 1.20f, 4.00f, "", 7))
             ),
             CodexTechniqueSet.Of("sprite_113",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_113", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_113", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_113", 0, 2)),
+                    new CodexSkill("复忆", "复制目击者脑中一个画面，用后真假难辨", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedGlassShatter", "DetailedSoulChain", 0xB8C8E8, 0.70f, 2.50f, "slowness", 1),
+                    new CodexSkill("映像", "凶手面容清晰浮现眼前，代价是记忆开始混淆", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedGlassShatter", "DetailedSoulChain", 0xB8C8E8, 0.90f, 3.00f, "slowness", 3),
+                    new CodexSkill("窃忆", "强行窃取他人记忆，用后头痛欲裂", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedGlassShatter", "DetailedSoulChain", 0xB8C8E8, 1.10f, 3.50f, "slowness", 5)),
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_113", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_113", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_113", 1, 2))
+                    new CodexSkill("忆盾", "以他人记忆碎片筑起心防，代价是记忆更乱", AbilityEffectKind.Buff, AbilityFxPattern.Attach, "DetailedGlassShatter", "RuneRing", 0xB8C8E8, 0.80f, 2.50f, "shield", 3),
+                    new CodexSkill("心镜", "心镜映照反制窥探，用后他自己也恍神", AbilityEffectKind.Buff, AbilityFxPattern.Attach, "DetailedGlassShatter", "RuneRing", 0xB8C8E8, 1.00f, 3.00f, "shield", 5),
+                    new CodexSkill("反照", "反照心像护住友军，代价是记忆碎片四散", AbilityEffectKind.Buff, AbilityFxPattern.Attach, "DetailedGlassShatter", "RuneRing", 0xB8C8E8, 1.20f, 3.50f, "shield", 7))
             ),
             CodexTechniqueSet.Of("sprite_114",
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_114", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_114", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_114", 1, 2)),
+                    new CodexSkill("疾行", "敛息的同时疾行如风，代价是气息紊乱", AbilityEffectKind.Move, AbilityFxPattern.Buff, "DetailedVoidDistortion", "AtomCurrent", 0xA8B0C8, 0.80f, 3.00f, "dodge", 3),
+                    new CodexSkill("鬼步", "鬼魅无声步步逼近，用后双腿如灌铅", AbilityEffectKind.Move, AbilityFxPattern.Buff, "DetailedVoidDistortion", "AtomCurrent", 0xA8B0C8, 1.00f, 3.50f, "dodge", 5),
+                    new CodexSkill("影驰", "影驰无痕穿越敌阵，代价是神志恍惚", AbilityEffectKind.Move, AbilityFxPattern.Buff, "DetailedVoidDistortion", "AtomCurrent", 0xA8B0C8, 1.20f, 4.00f, "dodge", 7)),
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_114", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_114", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_114", 0, 2))
+                    new CodexSkill("敛息", "感知并抹去自身踪迹，用后注意力涣散", AbilityEffectKind.Utility, AbilityFxPattern.Buff, "DetailedVoidDistortion", "DetailedWindCyclone", 0xA8B0C8, 0.60f, 2.50f, "dodge", 1),
+                    new CodexSkill("无痕", "走过泥地不留脚印，代价是脑子跟着空了", AbilityEffectKind.Utility, AbilityFxPattern.Buff, "DetailedVoidDistortion", "DetailedWindCyclone", 0xA8B0C8, 0.80f, 3.00f, "dodge", 3),
+                    new CodexSkill("隐形", "抹尽声息与踪迹，用后头疼欲裂", AbilityEffectKind.Utility, AbilityFxPattern.Buff, "DetailedVoidDistortion", "DetailedWindCyclone", 0xA8B0C8, 1.00f, 3.50f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_115",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_115", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_115", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_115", 0, 2))
+                    new CodexSkill("读念", "读到目标此刻一个念头，用后心神不宁", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedSoulChain", 0xB898D8, 0.70f, 2.50f, "stunned", 1),
+                    new CodexSkill("窥心", "窥见敌人心中埋伏，代价是情绪倒灌", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedSoulChain", 0xB898D8, 0.90f, 3.00f, "stunned", 3),
+                    new CodexSkill("洞神", "洞悉此刻所有念头，用后自己心也不平静", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedSoulChain", 0xB898D8, 1.10f, 3.50f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_116",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_116", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_116", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_116", 0, 2))
+                    new CodexSkill("远眺", "视线延伸到极远，用后眼眶发黑畏光", AbilityEffectKind.Utility, AbilityFxPattern.Beam, "DetailedStarChart", "DetailedGlassShatter", 0x8AC8E8, 0.70f, 3.50f, "dodge", 1),
+                    new CodexSkill("极目", "越过山峦看清城头旗帜，代价是眼睛干涩", AbilityEffectKind.Utility, AbilityFxPattern.Beam, "DetailedStarChart", "DetailedGlassShatter", 0x8AC8E8, 0.90f, 4.00f, "dodge", 3),
+                    new CodexSkill("千里", "千里之外纤毫可见，用后数日畏光", AbilityEffectKind.Utility, AbilityFxPattern.Beam, "DetailedStarChart", "DetailedGlassShatter", 0x8AC8E8, 1.10f, 4.50f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_117",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_117", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_117", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_117", 0, 2))
+                    new CodexSkill("推演", "看见动作即将引发的直接后果，用后陷入犹豫", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedTimeHourglass", 0xC8A8E8, 0.80f, 2.50f, "dodge", 1),
+                    new CodexSkill("前知", "看见几息后的未来，代价是选择越来越难", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedTimeHourglass", 0xC8A8E8, 1.00f, 3.00f, "dodge", 3),
+                    new CodexSkill("因果", "看清每一步后果，用后陷入选择瘫痪", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedTimeHourglass", 0xC8A8E8, 1.20f, 3.50f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_118",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_118", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_118", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_118", 0, 2))
+                    new CodexSkill("威慑", "释放威压令弱者退避，用后心跳加速", AbilityEffectKind.Debuff, AbilityFxPattern.Wave, "DetailedBloodMoon", "DetailedVoidDistortion", 0xD87878, 0.80f, 3.00f, "stunned", 1),
+                    new CodexSkill("镇压", "目光一沉镇住众人，代价是自己的心跳先乱", AbilityEffectKind.Debuff, AbilityFxPattern.Wave, "DetailedBloodMoon", "DetailedVoidDistortion", 0xD87878, 1.00f, 3.50f, "stunned", 3),
+                    new CodexSkill("君临", "君临之势压垮敌志，用后久久难以平复", AbilityEffectKind.Debuff, AbilityFxPattern.Wave, "DetailedBloodMoon", "DetailedVoidDistortion", 0xD87878, 1.20f, 4.00f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_119",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_119", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_119", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_119", 0, 2))
+                    new CodexSkill("夺视", "切断目标一种感官，用后自己短暂失明", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedSealArray", 0x9080A8, 0.80f, 2.50f, "stunned", 1),
+                    new CodexSkill("封感", "封住敌眼令其慌乱，代价是自己的感官迟钝", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedSealArray", 0x9080A8, 1.00f, 3.00f, "stunned", 3),
+                    new CodexSkill("五绝", "五感齐封令敌失能，用后自己短暂失聪", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedSealArray", 0x9080A8, 1.20f, 3.50f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_120",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_120", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_120", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_120", 0, 2))
+                    new CodexSkill("听雨", "从雨声里辨出远处动静，用后耳边回响", AbilityEffectKind.Utility, AbilityFxPattern.Field, "DetailedWaterSpout", "DetailedCompositeShockRings", 0x8AC8E8, 0.60f, 4.00f, "slowness", 1),
+                    new CodexSkill("辨声", "雨夜里听出涉水来敌，代价是再也听不清人话", AbilityEffectKind.Utility, AbilityFxPattern.Field, "DetailedWaterSpout", "DetailedCompositeShockRings", 0x8AC8E8, 0.80f, 4.50f, "slowness", 3),
+                    new CodexSkill("闻远", "风声雨声皆成情报，用后耳中久久嗡鸣", AbilityEffectKind.Utility, AbilityFxPattern.Field, "DetailedWaterSpout", "DetailedCompositeShockRings", 0x8AC8E8, 1.00f, 5.00f, "slowness", 5))
             ),
             CodexTechniqueSet.Of("sprite_121",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_121", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_121", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_121", 0, 2))
+                    new CodexSkill("破解", "看穿机关规则找到破解法，用后头疼欲裂", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedRuneMandal", "DetailedStarChart", 0xB8A8D8, 0.70f, 2.50f, "weakened", 1),
+                    new CodexSkill("寻隙", "一眼指出机关薄弱点，代价是脑力被抽干", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedRuneMandal", "DetailedStarChart", 0xB8A8D8, 0.90f, 3.00f, "weakened", 3),
+                    new CodexSkill("洞玄", "洞玄通法无所不解，用后思维迟缓", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedRuneMandal", "DetailedStarChart", 0xB8A8D8, 1.10f, 3.50f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_122",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_122", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_122", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_122", 0, 2))
+                    new CodexSkill("致盲", "令一片区域的人视觉失灵，用后自己眼前发黑", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedSealArray", 0x9A88B8, 0.90f, 3.50f, "stunned", 1),
+                    new CodexSkill("蔽目", "一整队弓手眼前一黑，代价是他自己站不稳", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedSealArray", 0x9A88B8, 1.10f, 4.00f, "stunned", 3),
+                    new CodexSkill("群暗", "群暗降临遮蔽众敌，用后他险些失明", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedSealArray", 0x9A88B8, 1.30f, 4.50f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_123",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_123", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_123", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_123", 0, 2))
+                    new CodexSkill("映幻", "把自己看到的画面投射进敌脑，用后噩梦连连", AbilityEffectKind.Debuff, AbilityFxPattern.Projectile, "DetailedGlassShatter", "DetailedVoidDistortion", 0xA8B8D8, 0.80f, 3.00f, "stunned", 1),
+                    new CodexSkill("投像", "火海之像令敌惊慌乱躲，代价是画面残留己脑", AbilityEffectKind.Debuff, AbilityFxPattern.Projectile, "DetailedGlassShatter", "DetailedVoidDistortion", 0xA8B8D8, 1.00f, 3.50f, "stunned", 3),
+                    new CodexSkill("夺神", "夺神幻象扰乱判断，用后他自己也分不清真假", AbilityEffectKind.Debuff, AbilityFxPattern.Projectile, "DetailedGlassShatter", "DetailedVoidDistortion", 0xA8B8D8, 1.20f, 4.00f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_124",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_124", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_124", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_124", 0, 2))
+                    new CodexSkill("一瞬", "极短一瞬感知周围一切，用后短暂失明失聪", AbilityEffectKind.Utility, AbilityFxPattern.Field, "AtomArc", "DetailedGlassShatter", 0x8AA8E8, 0.90f, 3.50f, "dodge", 1),
+                    new CodexSkill("洞彻", "闭眼一瞬洞悉全场，代价是大脑超载", AbilityEffectKind.Utility, AbilityFxPattern.Field, "AtomArc", "DetailedGlassShatter", 0x8AA8E8, 1.10f, 4.00f, "dodge", 3),
+                    new CodexSkill("全知", "一瞬全知避开所有攻击，用后脑子一片空白", AbilityEffectKind.Utility, AbilityFxPattern.Field, "AtomArc", "DetailedGlassShatter", 0x8AA8E8, 1.30f, 4.50f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_125",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_125", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_125", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_125", 0, 2))
+                    new CodexSkill("摄魂", "与人对视令其失神，用后心口发闷", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedSoulLantern", "DetailedVoidDistortion", 0x8FC8C0, 0.90f, 2.50f, "stunned", 1),
+                    new CodexSkill("迷心", "四目相对敌刀停在半空，代价是情绪倒灌", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedSoulLantern", "DetailedVoidDistortion", 0x8FC8C0, 1.10f, 3.00f, "stunned", 3),
+                    new CodexSkill("夺魄", "夺魄对视令敌彻底失神，用后自己的魂也被拽", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedSoulLantern", "DetailedVoidDistortion", 0x8FC8C0, 1.30f, 3.50f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_126",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_126", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_126", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_126", 0, 2))
+                    new CodexSkill("地听", "感知铺开连虫蚁爬动都清晰，用后虚脱", AbilityEffectKind.Utility, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedRuneMandal", 0x7FC890, 0.90f, 4.00f, "dodge", 1),
+                    new CodexSkill("天视", "天视地闻连地下动静都辨得出，代价是心神被拉远", AbilityEffectKind.Utility, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedRuneMandal", 0x7FC890, 1.10f, 4.50f, "dodge", 3),
+                    new CodexSkill("合道", "与世界相连感知数里，用后灵魂像被拽回", AbilityEffectKind.Utility, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedRuneMandal", 0x7FC890, 1.30f, 5.00f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_127",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_127", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_127", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_127", 0, 2))
+                    new CodexSkill("洞真", "看穿表象直达本质，用后分不清真假", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedGlassShatter", "DetailedHolyWheel", 0xD8E8F0, 0.90f, 3.00f, "weakened", 1),
+                    new CodexSkill("破妄", "一眼道破伪装刺客身份，代价是精神负荷巨大", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedGlassShatter", "DetailedHolyWheel", 0xD8E8F0, 1.10f, 3.50f, "weakened", 3),
+                    new CodexSkill("绝察", "绝察本质无物可藏，用后短暂迷失", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedGlassShatter", "DetailedHolyWheel", 0xD8E8F0, 1.30f, 4.00f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_128",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_128", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_128", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_128", 0, 2)),
+                    new CodexSkill("预轨", "看见敌人行动的轨迹，用后失去自主感", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomSpark", "DetailedTimeHourglass", 0x8AA8E8, 0.80f, 2.50f, "dodge", 1),
+                    new CodexSkill("占先", "提前站在敌人必经之路，代价是自己的路也像被写好", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomSpark", "DetailedTimeHourglass", 0x8AA8E8, 1.00f, 3.00f, "dodge", 3),
+                    new CodexSkill("命定", "命定轨迹无可逃脱，用后失去临场应变", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomSpark", "DetailedTimeHourglass", 0x8AA8E8, 1.20f, 3.50f, "dodge", 5)),
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_128", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_128", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_128", 1, 2))
+                    new CodexSkill("命运盾", "以命轨之视构筑命运之盾，代价是心神透支", AbilityEffectKind.Shield, AbilityFxPattern.Field, "AtomSpark", "DivineCircle", 0x8AA8E8, 0.80f, 2.50f, "shield", 3),
+                    new CodexSkill("护轨", "护住友军的命轨不被斩断，用后他头晕", AbilityEffectKind.Shield, AbilityFxPattern.Field, "AtomSpark", "DivineCircle", 0x8AA8E8, 1.00f, 3.00f, "shield", 5),
+                    new CodexSkill("天佑", "天佑之轨庇护众人，代价是因果缠身", AbilityEffectKind.Shield, AbilityFxPattern.Field, "AtomSpark", "DivineCircle", 0x8AA8E8, 1.20f, 3.50f, "shield", 7))
             ),
             CodexTechniqueSet.Of("sprite_129",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_129", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_129", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_129", 0, 2))
+                    new CodexSkill("静默", "指定范围内归于死寂，用后久久聋哑", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedSealArray", 0x9A7FD8, 1.00f, 3.50f, "stunned", 1),
+                    new CodexSkill("封声", "战场像被按了静音，代价是他自己也失声", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedSealArray", 0x9A7FD8, 1.20f, 4.00f, "stunned", 3),
+                    new CodexSkill("死寂", "死寂压住一切声息，用后他久久难闻人声", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedSealArray", 0x9A7FD8, 1.40f, 4.50f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_130",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_130", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_130", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_130", 0, 2))
+                    new CodexSkill("透魂", "视线穿透肉体直视灵魂，用后眼冒金星", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedSoulLantern", "DetailedGlassShatter", 0x8FC8C0, 0.90f, 2.50f, "weakened", 1),
+                    new CodexSkill("见性", "看见灵魂深处的本性，代价是精神被灼伤", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedSoulLantern", "DetailedGlassShatter", 0x8FC8C0, 1.10f, 3.00f, "weakened", 3),
+                    new CodexSkill("观心", "观心见性辨善恶，用后彻夜难眠", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedSoulLantern", "DetailedGlassShatter", 0x8FC8C0, 1.30f, 3.50f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_131",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_131", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_131", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_131", 0, 2))
+                    new CodexSkill("回溯", "感知一地的过去，用后陷入恍惚", AbilityEffectKind.Utility, AbilityFxPattern.Field, "AtomRune", "DetailedTimeHourglass", 0x8AA8E8, 0.90f, 4.00f, "stunned", 1),
+                    new CodexSkill("现察", "过去现在同时浮现，代价是心智被压垮", AbilityEffectKind.Utility, AbilityFxPattern.Field, "AtomRune", "DetailedTimeHourglass", 0x8AA8E8, 1.10f, 4.50f, "stunned", 3),
+                    new CodexSkill("前瞻", "看尽过去现在与可能未来，用后久久恍惚", AbilityEffectKind.Utility, AbilityFxPattern.Field, "AtomRune", "DetailedTimeHourglass", 0x8AA8E8, 1.30f, 5.00f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_132",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_132", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_132", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_132", 0, 2))
+                    new CodexSkill("合一", "感知与世界短暂合一，用后分不清我", AbilityEffectKind.Utility, AbilityFxPattern.Field, "DetailedWorldTree", "DetailedStarChart", 0x7FC890, 0.90f, 4.00f, "dodge", 1),
+                    new CodexSkill("无界", "世界在脑海中展开，代价是回归自我极痛苦", AbilityEffectKind.Utility, AbilityFxPattern.Field, "DetailedWorldTree", "DetailedStarChart", 0x7FC890, 1.10f, 4.50f, "dodge", 3),
+                    new CodexSkill("寰宇", "寰宇万象尽收眼底，用后久久分不清\"我\"是谁", AbilityEffectKind.Utility, AbilityFxPattern.Field, "DetailedWorldTree", "DetailedStarChart", 0x7FC890, 1.30f, 5.00f, "dodge", 5))
             ),
         };
     }

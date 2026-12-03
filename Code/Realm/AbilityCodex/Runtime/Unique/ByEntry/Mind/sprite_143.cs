@@ -23,7 +23,7 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.SelfStatus(pCtx.Caster, "weakened", 2.5f);
 
             if (terror)
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.8f);
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.8f);
 
             if (pCtx.Stage >= 2)
                 AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,

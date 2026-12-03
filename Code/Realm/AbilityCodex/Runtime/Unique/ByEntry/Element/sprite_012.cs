@@ -13,7 +13,7 @@ namespace Code.Realm.AbilityCodex
 
             // 固态地面短暂失去支撑力：陷进去的人不是变慢，是根本拔不出脚。
             AbilityKit.SpawnField(pCtx, radius, 4f + pCtx.Stage, 0.9f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.6f + pCtx.Stage * 0.4f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.6f + pCtx.Stage * 0.4f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slow", 3f);
             // 脚下石板忽然变软，站不稳的人被推得趔趄
             AbilityKit.Knockback(pCtx.Caster, pCtx.Center, radius, 0.8f);

@@ -22,7 +22,7 @@ namespace Code.Realm.AbilityCodex
             {
                 AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 2f + pCtx.Stage * 0.4f);
                 // 忘了自己原本的步法，脚就钉在原地
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.4f);
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.4f);
             }
             else
             {

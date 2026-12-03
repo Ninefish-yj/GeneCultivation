@@ -32,7 +32,7 @@ namespace Code.Realm.AbilityCodex
 
             float radius = Mathf.Clamp(pEntry.Radius, 1.2f, 7f);
             float damage = DamageOf(pCaster, pEntry);
-            string status = SafeStatus(pEntry.StatusId);
+            string status = RootedStatusResolver.Derive(pEntry, SafeStatus(pEntry.StatusId));
             float statusDuration = Mathf.Clamp(pEntry.StatusDuration, 0.5f, 12f);
             if (statusDuration <= 0f) statusDuration = Mathf.Clamp(pEntry.Duration, 1f, 12f);
 

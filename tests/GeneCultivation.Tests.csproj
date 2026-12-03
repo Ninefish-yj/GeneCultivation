@@ -27,7 +27,9 @@
     <Compile Include="../Code/Combat/CombatPowerCalculator.Core.cs" Link="Source/CombatPowerCalculator.Core.cs" />
     <Compile Include="../Code/Combat/CombatBalance.Tiers.cs" Link="Source/CombatBalance.Tiers.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTypes.cs" Link="Source/AbilityCodexTypes.cs" />
-    <Compile Include="../Code/Realm/AbilityCodex/CodexSchools.cs" Link="Source/CodexSchools.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/CodexSkill.cs" Link="Source/CodexSkill.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/CodexDomainRecord.cs" Link="Source/CodexDomainRecord.cs" />
+    <Compile Include="../Code/Combat/Fx/CodexFxEnvelope.cs" Link="Source/CodexFxEnvelope.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTechniqueTypes.cs" Link="Source/AbilityCodexTechniqueTypes.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/CodexTechnique.cs" Link="Source/CodexTechnique.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTechniques.cs" Link="Source/AbilityCodexTechniques.cs" />
@@ -66,6 +68,7 @@
     <Compile Include="../Code/Combat/Fx/Cosmic/CosmicDomainLayout.cs" Link="Source/CosmicDomainLayout.cs" />
     <Compile Include="../Code/Combat/Fx/Dharma/DharmaFigure.cs" Link="Source/DharmaFigure.cs" />
     <Compile Include="../Code/Combat/Moves/UltimateMechanic.cs" Link="Source/UltimateMechanic.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Runtime/RootedStatusResolver.cs" Link="Source/RootedStatusResolver.cs" />
   </ItemGroup>
 
 </Project>

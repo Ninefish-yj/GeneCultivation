@@ -14,7 +14,7 @@ namespace Code.Realm.AbilityCodex
                 AbilityKit.ElementOf(pCtx.Entry.Series), 0.9f);
             AbilityKit.SpawnField(pCtx, radius, 4f + pCtx.Stage, 1f);
             // 破土的根系当场缠住脚踝
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.4f + pCtx.Stage * 0.4f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.4f + pCtx.Stage * 0.4f);
             AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center, radius,
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.08f);
             if (pCtx.Stage >= 3)

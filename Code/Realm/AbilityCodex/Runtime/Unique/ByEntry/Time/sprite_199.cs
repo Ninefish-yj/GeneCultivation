@@ -16,7 +16,7 @@ namespace Code.Realm.AbilityCodex
             // 非阶段差异：目标体弱则时间胶着更深，直接钉住
             if (pCtx.Target != null && pCtx.Target.isAlive() && pCtx.Target.getHealthRatio() < 0.4f)
             {
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius * 0.7f, "ds_rooted", 1.2f);
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius * 0.7f, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.2f);
                 AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius * 0.7f, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.08f);
             }
             else

@@ -24,7 +24,7 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.SelfStatus(pCtx.Caster, "slowness", 2f + pCtx.Stage * 0.5f);
 
             if (broken)
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.6f);
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.6f);
 
             if (pCtx.Stage >= 2)
                 AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,

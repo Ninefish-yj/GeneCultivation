@@ -2,240 +2,240 @@ namespace Code.Realm.AbilityCodex
 {
     internal static partial class AbilityCodexTechniqueData
     {
-        // Fate 系技巧子集：槽位技能引用 A 套 SchoolData 既有 CodexSkill 实例，不重复抄写图元参数。
+        // Fate 系技巧子集：槽位直接持有 CodexSkill 记录（语义 + 特效选型）。
         internal static readonly CodexTechniqueSet[] Fate =
         {
             CodexTechniqueSet.Of("sprite_298",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_298", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_298", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_298", 1, 2))
+                    new CodexSkill("转运", "在身周铺开福运，令近身之厄无从下手", AbilityEffectKind.Buff, AbilityFxPattern.Field, "DetailedHolyWheel", "DetailedStarChart", 0xFFE8A8, 1.00f, 3.00f, "dodge", 3),
+                    new CodexSkill("时来", "福运成阵，逆势渐转，代价是自身也受牵引", AbilityEffectKind.Buff, AbilityFxPattern.Field, "DetailedHolyWheel", "DetailedStarChart", 0xFFE8A8, 1.20f, 3.40f, "dodge", 4),
+                    new CodexSkill("福至", "吉光笼罩一域，代价是之后须以厄偿还", AbilityEffectKind.Buff, AbilityFxPattern.Field, "DetailedHolyWheel", "DetailedStarChart", 0xFFE8A8, 1.40f, 3.80f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_299",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_299", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_299", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_299", 0, 2))
+                    new CodexSkill("厄运", "把霉运引到目标身上，让他处处碰壁", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedAbyssRift", "DetailedStarChart", 0xA898C8, 0.90f, 2.50f, "weakened", 2),
+                    new CodexSkill("厄运降临", "祸不单行，霉运更重地压向目标", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedAbyssRift", "DetailedStarChart", 0xA898C8, 1.10f, 2.80f, "weakened", 3),
+                    new CodexSkill("诸事不顺", "万般皆逆；代价是他自己也被厄运沾染", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedAbyssRift", "DetailedStarChart", 0xA898C8, 1.30f, 3.00f, "weakened", 4))
             ),
             CodexTechniqueSet.Of("sprite_300",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_300", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_300", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_300", 0, 2))
+                    new CodexSkill("预言", "说出一句简短预言，并使其大概率成真", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedRuneMandal", 0xC8B8E8, 0.90f, 3.00f, "slowness", 1),
+                    new CodexSkill("神谕", "所言即真，成真概率更高一筹", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedRuneMandal", 0xC8B8E8, 1.10f, 3.20f, "slowness", 2),
+                    new CodexSkill("一语中的", "言出法随；代价是自己也被预言束缚", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedRuneMandal", 0xC8B8E8, 1.30f, 3.40f, "slowness", 3))
             ),
             CodexTechniqueSet.Of("sprite_301",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_301", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_301", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_301", 0, 2))
+                    new CodexSkill("押注", "与命运对赌：押上一样东西赌另一样结果", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedSoulChain", 0xD8C878, 0.90f, 2.50f, "dodge", 1),
+                    new CodexSkill("与命对赌", "赌注越大回报越大，命运也越当真", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedSoulChain", 0xD8C878, 1.10f, 2.80f, "dodge", 2),
+                    new CodexSkill("豪赌天地", "以天地为注；代价是自己也可能输掉一切", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedSoulChain", 0xD8C878, 1.30f, 3.00f, "dodge", 3))
             ),
             CodexTechniqueSet.Of("sprite_302",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_302", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_302", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_302", 0, 2))
+                    new CodexSkill("因缘", "让目标过去的善恶在此刻显现出报应", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedSoulChain", 0xC8B8A8, 0.90f, 3.00f, "weakened", 1),
+                    new CodexSkill("因果显现", "报应不爽，旧账更早现前", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedSoulChain", 0xC8B8A8, 1.10f, 3.20f, "weakened", 2),
+                    new CodexSkill("因缘果报", "万般因果皆清算；代价是自己的因果也翻出", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedSoulChain", 0xC8B8A8, 1.30f, 3.40f, "weakened", 3))
             ),
             CodexTechniqueSet.Of("sprite_303",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_303", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_303", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_303", 0, 2))
+                    new CodexSkill("契约", "与目标订立强制契约，违反者遭受惩罚", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedRuneMandal", "DetailedSoulChain", 0xC8A860, 1.00f, 2.50f, "stunned", 4),
+                    new CodexSkill("契约成立", "一诺千金，约束之力更加强硬", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedRuneMandal", "DetailedSoulChain", 0xC8A860, 1.20f, 2.80f, "stunned", 5),
+                    new CodexSkill("契约枷锁", "违约即受重罚；代价是自己也须守诺", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedRuneMandal", "DetailedSoulChain", 0xC8A860, 1.40f, 3.00f, "stunned", 6))
             ),
             CodexTechniqueSet.Of("sprite_304",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_304", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_304", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_304", 0, 2)),
+                    new CodexSkill("命运线", "看见并轻轻拨动目标命运的一根线，改其小走向", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedSoulChain", 0xB8A8D8, 0.90f, 3.00f, "dodge", 3),
+                    new CodexSkill("拨动命运", "走向随之而改，拨动得更加精细", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedSoulChain", 0xB8A8D8, 1.10f, 3.20f, "dodge", 4),
+                    new CodexSkill("命线万千", "万般命运皆在指间；代价是自己的命线也乱", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedSoulChain", 0xB8A8D8, 1.30f, 3.40f, "dodge", 5)),
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_304", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_304", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_304", 1, 2))
+                    new CodexSkill("牵线", "命运线化作无形丝线，牵引目标动作", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedSoulChain", "DetailedStarChart", 0xB8A8D8, 1.20f, 3.00f, "stunned", 5),
+                    new CodexSkill("丝缚", "命丝缠住目标手足，令其寸步难移", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedSoulChain", "DetailedStarChart", 0xB8A8D8, 1.40f, 3.20f, "stunned", 6),
+                    new CodexSkill("提线", "如提木偶般摆布目标，代价是己命亦被牵动", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedSoulChain", "DetailedStarChart", 0xB8A8D8, 1.60f, 3.40f, "stunned", 7))
             ),
             CodexTechniqueSet.Of("sprite_305",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_305", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_305", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_305", 0, 2))
+                    new CodexSkill("庇护", "为目标召唤一次好运，让其逢凶化吉一次", AbilityEffectKind.Buff, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedHolyWheel", 0xFFE8A8, 1.00f, 2.50f, "dodge", 3),
+                    new CodexSkill("命运庇护", "逢凶化吉，庇护更久一层", AbilityEffectKind.Buff, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedHolyWheel", 0xFFE8A8, 1.20f, 2.80f, "dodge", 4),
+                    new CodexSkill("吉星高照", "万厄不侵；代价是自己替人挡灾、灾厄缠身", AbilityEffectKind.Buff, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedHolyWheel", 0xFFE8A8, 1.40f, 3.00f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_306",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_306", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_306", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_306", 0, 2))
+                    new CodexSkill("代价转移", "把他人要付出的代价暂时转嫁到自己或第三方身上", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedRuneMandal", "DetailedSoulChain", 0xC8A8D8, 1.00f, 2.50f, "weakened", 2),
+                    new CodexSkill("移祸江东", "代人受过，转嫁得更远更巧", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedRuneMandal", "DetailedSoulChain", 0xC8A8D8, 1.20f, 2.80f, "weakened", 3),
+                    new CodexSkill("祸水东引", "万祸皆引向别处；代价是己承接的代价越积越重", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedRuneMandal", "DetailedSoulChain", 0xC8A8D8, 1.40f, 3.00f, "weakened", 4))
             ),
             CodexTechniqueSet.Of("sprite_307",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_307", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_307", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_307", 0, 2))
+                    new CodexSkill("因果倒置", "让结果先于原因发生，制造短暂的因果悖论", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "AtomRune", "DetailedVoidDistortion", 0xB898D8, 1.10f, 2.50f, "stunned", 2),
+                    new CodexSkill("因果倒转", "果先于因，悖论维持得更久", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "AtomRune", "DetailedVoidDistortion", 0xB898D8, 1.30f, 2.80f, "stunned", 3),
+                    new CodexSkill("颠倒因果", "万般因果皆倒置；代价是自己也困于倒置因果", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "AtomRune", "DetailedVoidDistortion", 0xB898D8, 1.50f, 3.00f, "stunned", 4))
             ),
             CodexTechniqueSet.Of("sprite_308",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_308", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_308", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_308", 0, 2))
+                    new CodexSkill("兑运", "把积攒的好运一次性兑现，换取一次必然的成功", AbilityEffectKind.Buff, AbilityFxPattern.Attach, "AtomFateThread", "DetailedRuneMandal", 0xFFE078, 1.20f, 2.50f, "dodge", 3),
+                    new CodexSkill("洪福齐天", "好运爆发，兑现得更多更足", AbilityEffectKind.Buff, AbilityFxPattern.Attach, "AtomFateThread", "DetailedRuneMandal", 0xFFE078, 1.40f, 2.80f, "dodge", 4),
+                    new CodexSkill("气运加身", "万福齐聚；代价是运气被掏空、日后厄运", AbilityEffectKind.Buff, AbilityFxPattern.Attach, "AtomFateThread", "DetailedRuneMandal", 0xFFE078, 1.60f, 3.00f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_309",
                 new CodexTechniqueSlot(TechniqueId.Melee, TechniqueIds.DisplayName(TechniqueId.Melee),
-                    TechniqueSkillRef.SchoolSkill("sprite_309", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_309", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_309", 0, 2))
+                    new CodexSkill("命运之骰", "掷出无形的骰子，结果决定这一击的强弱", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "AtomFateThread", "DetailedRuneMandal", 0xE8D878, 1.20f, 3.00f, "stunned", 5),
+                    new CodexSkill("掷出命运", "骰点即命数，点数愈发可期", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "AtomFateThread", "DetailedRuneMandal", 0xE8D878, 1.40f, 3.20f, "stunned", 6),
+                    new CodexSkill("命运裁决", "一掷定生死；代价是自己也活在骰子的不定中", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "AtomFateThread", "DetailedRuneMandal", 0xE8D878, 1.60f, 3.40f, "stunned", 7))
             ),
             CodexTechniqueSet.Of("sprite_310",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_310", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_310", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_310", 0, 2)),
+                    new CodexSkill("报应", "把敌人施加的伤害按一定比例返还给本人", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedSoulChain", "DetailedHolyWheel", 0xD8B8A8, 1.20f, 2.50f, "stunned", 4),
+                    new CodexSkill("伤害返还", "以彼之道还施彼身，返还比例更高", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedSoulChain", "DetailedHolyWheel", 0xD8B8A8, 1.40f, 2.80f, "stunned", 5),
+                    new CodexSkill("报应不爽", "万般恶行皆回报；代价是自己也须承受返还之痛", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedSoulChain", "DetailedHolyWheel", 0xD8B8A8, 1.60f, 3.00f, "stunned", 6)),
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
                     null, null, null)
             ),
             CodexTechniqueSet.Of("sprite_311",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_311", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_311", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_311", 0, 2))
+                    new CodexSkill("命定", "让目标注定在短时间内失败，无论怎么努力", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "AtomFateThread", "DetailedSoulChain", 0xB8A8C8, 1.10f, 2.50f, "weakened", 3),
+                    new CodexSkill("命中注定", "败局已定，注定维持得更久", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "AtomFateThread", "DetailedSoulChain", 0xB8A8C8, 1.30f, 2.80f, "weakened", 4),
+                    new CodexSkill("大势已去", "万般努力皆徒劳；代价是己也失去斗志", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "AtomFateThread", "DetailedSoulChain", 0xB8A8C8, 1.50f, 3.00f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_312",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_312", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_312", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_312", 0, 2))
+                    new CodexSkill("交换", "与命运做一次公平交易：失去A换取B", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedRuneMandal", "DetailedSoulChain", 0xC8B8D8, 1.20f, 2.50f, "weakened", 4),
+                    new CodexSkill("以物易物", "等价交换，可易之物范围更广", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedRuneMandal", "DetailedSoulChain", 0xC8B8D8, 1.40f, 2.80f, "weakened", 5),
+                    new CodexSkill("各取所需", "万物皆可易；代价是自己也常被命运索取代价", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedRuneMandal", "DetailedSoulChain", 0xC8B8D8, 1.60f, 3.00f, "weakened", 6))
             ),
             CodexTechniqueSet.Of("sprite_313",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_313", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_313", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_313", 0, 2))
+                    new CodexSkill("天命护体", "让命运保佑自己一次，化解必死之灾", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "AtomFateThread", "DetailedHolyWheel", 0x8AA8E8, 1.20f, 2.00f, "shield", 2),
+                    new CodexSkill("天命护佑", "逢凶化吉，护佑更久一层", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "AtomFateThread", "DetailedHolyWheel", 0x8AA8E8, 1.40f, 2.30f, "shield", 3),
+                    new CodexSkill("天不绝我", "万死不死；代价是自己的天命一次次消耗", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "AtomFateThread", "DetailedHolyWheel", 0x8AA8E8, 1.60f, 2.60f, "shield", 4))
             ),
             CodexTechniqueSet.Of("sprite_314",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_314", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_314", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_314", 0, 2))
+                    new CodexSkill("厄运缠身", "把厄运死死缠在目标身上，持续削弱其运势", AbilityEffectKind.Dot, AbilityFxPattern.Attach, "DetailedAbyssRift", "DetailedStarChart", 0x7A5AA8, 1.20f, 2.50f, "weakened", 5),
+                    new CodexSkill("厄运笼罩", "挥之不去，削弱得更加狠辣", AbilityEffectKind.Dot, AbilityFxPattern.Attach, "DetailedAbyssRift", "DetailedStarChart", 0x7A5AA8, 1.40f, 2.80f, "weakened", 6),
+                    new CodexSkill("厄运深渊", "永堕厄运；代价是自己也被厄运深渊沾染", AbilityEffectKind.Dot, AbilityFxPattern.Attach, "DetailedAbyssRift", "DetailedStarChart", 0x7A5AA8, 1.60f, 3.00f, "weakened", 7))
             ),
             CodexTechniqueSet.Of("sprite_315",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_315", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_315", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_315", 0, 2)),
+                    new CodexSkill("命运编织", "短暂编织一片区域的命运走向，安排谁胜谁败", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomConstellation", "DetailedSoulChain", 0x8AA8E8, 1.50f, 4.50f, "stunned", 5),
+                    new CodexSkill("编织命运", "胜败由己，编织得更加宽广", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomConstellation", "DetailedSoulChain", 0x8AA8E8, 1.70f, 4.80f, "stunned", 6),
+                    new CodexSkill("命运之网", "万般命运皆在网中；代价是自己也被命运之网缠住", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomConstellation", "DetailedSoulChain", 0x8AA8E8, 1.90f, 5.20f, "stunned", 7)),
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_315", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_315", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_315", 1, 2))
+                    new CodexSkill("织刃", "命运线化作利刃，割向困于网中的敌人", AbilityEffectKind.Damage, AbilityFxPattern.Field, "AtomFateThread", "DetailedSoulChain", 0x8AA8E8, 1.60f, 4.50f, "stunned", 6),
+                    new CodexSkill("命网绞", "命运之网收紧绞杀，代价是己命亦被牵扯", AbilityEffectKind.Damage, AbilityFxPattern.Field, "AtomFateThread", "DetailedSoulChain", 0x8AA8E8, 1.80f, 5.00f, "stunned", 7),
+                    new CodexSkill("织杀", "万缕命线织成杀阵，代价是自身也被缠进去", AbilityEffectKind.Damage, AbilityFxPattern.Field, "AtomFateThread", "DetailedSoulChain", 0x8AA8E8, 2.00f, 5.40f, "stunned", 8))
             ),
             CodexTechniqueSet.Of("sprite_316",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_316", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_316", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_316", 0, 2)),
+                    new CodexSkill("等价交换", "严格按照等价原则，用自己的一样东西换取等量回报", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedRuneMandal", "DetailedBloodMoon", 0xB48CD8, 1.40f, 2.00f, "rage", 5),
+                    new CodexSkill("价值交换", "分毫不差，交换得更加精准", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedRuneMandal", "DetailedBloodMoon", 0xB48CD8, 1.60f, 2.30f, "rage", 6),
+                    new CodexSkill("交易法则", "化为铁律；代价是自己也必须遵守等价", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedRuneMandal", "DetailedBloodMoon", 0xB48CD8, 1.80f, 2.60f, "rage", 7)),
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_316", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_316", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_316", 1, 2))
+                    new CodexSkill("血价", "以己之血为价，换来一面坚实的护盾", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "DetailedRuneMandal", "DetailedBloodMoon", 0x8AA8E8, 1.60f, 2.30f, "shield", 6),
+                    new CodexSkill("偿盾", "以代价换守护，盾坚如铁，代价是血痕累累", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "DetailedRuneMandal", "DetailedBloodMoon", 0x8AA8E8, 1.80f, 2.60f, "shield", 7),
+                    new CodexSkill("等价守护", "等价换来的守护不可破，代价是分毫必付", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "DetailedRuneMandal", "DetailedBloodMoon", 0x8AA8E8, 2.00f, 2.90f, "shield", 8))
             ),
             CodexTechniqueSet.Of("sprite_317",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_317", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_317", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_317", 0, 2))
+                    new CodexSkill("命运之轮", "转动命运之轮，随机改写战场局势", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomConstellation", "DetailedCompositeShockRings", 0x8AA8E8, 1.50f, 4.50f, "stunned", 5),
+                    new CodexSkill("命运转动", "局势翻新，转动得更快更烈", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomConstellation", "DetailedCompositeShockRings", 0x8AA8E8, 1.70f, 4.80f, "stunned", 6),
+                    new CodexSkill("命运轮回", "盛衰交替；代价是自己也被命运之轮碾压", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomConstellation", "DetailedCompositeShockRings", 0x8AA8E8, 1.90f, 5.20f, "stunned", 7))
             ),
             CodexTechniqueSet.Of("sprite_318",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_318", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_318", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_318", 0, 2))
+                    new CodexSkill("因果锁链", "把目标的因果锁住，让其无法逃避即将到来的报应", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedSoulChain", "DetailedRuneMandal", 0xA898C8, 1.40f, 2.50f, "stunned", 5),
+                    new CodexSkill("因果枷锁", "报应难逃，锁得更加牢固", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedSoulChain", "DetailedRuneMandal", 0xA898C8, 1.60f, 2.80f, "stunned", 6),
+                    new CodexSkill("因果牢笼", "万般因果皆锁；代价是自己也被因果锁链缚住", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedSoulChain", "DetailedRuneMandal", 0xA898C8, 1.80f, 3.00f, "stunned", 7))
             ),
             CodexTechniqueSet.Of("sprite_319",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_319", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_319", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_319", 0, 2))
+                    new CodexSkill("替死符", "准备一个替身，在自己遭遇致命伤时代为受死", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "DetailedRuneMandal", "DetailedBloodMoon", 0xB48CD8, 1.40f, 2.00f, "shield", 4),
+                    new CodexSkill("替身代死", "屡免于难，替身备得更多", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "DetailedRuneMandal", "DetailedBloodMoon", 0xB48CD8, 1.60f, 2.30f, "shield", 5),
+                    new CodexSkill("替死再生", "死而复生；代价是替身耗尽后灾祸反噬自身", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "DetailedRuneMandal", "DetailedBloodMoon", 0xB48CD8, 1.80f, 2.60f, "shield", 6))
             ),
             CodexTechniqueSet.Of("sprite_320",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_320", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_320", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_320", 0, 2))
+                    new CodexSkill("宿命对决", "强制与目标进行一场宿命对决，双方能力都被限定在同一水平", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomConstellation", "DetailedHolyWheel", 0x8AA8E8, 1.60f, 4.00f, "stunned", 5),
+                    new CodexSkill("宿命之战", "生死相搏，限定得更加严苛", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomConstellation", "DetailedHolyWheel", 0x8AA8E8, 1.80f, 4.30f, "stunned", 6),
+                    new CodexSkill("宿命相逢", "胜负早定；代价是自己也难逃宿命的对决", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomConstellation", "DetailedHolyWheel", 0x8AA8E8, 2.00f, 4.60f, "stunned", 7))
             ),
             CodexTechniqueSet.Of("sprite_321",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_321", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_321", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_321", 0, 2))
+                    new CodexSkill("命运共享", "把敌人的命运与自己相连，一损俱损", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedSoulChain", "DetailedBloodMoon", 0xA898C8, 1.60f, 2.50f, "weakened", 5),
+                    new CodexSkill("命运相连", "休戚与共，绑定得更加紧密", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedSoulChain", "DetailedBloodMoon", 0xA898C8, 1.80f, 2.80f, "weakened", 6),
+                    new CodexSkill("命运与共", "万命归一；代价是自己也与敌同命、难以独善", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedSoulChain", "DetailedBloodMoon", 0xA898C8, 2.00f, 3.00f, "weakened", 7))
             ),
             CodexTechniqueSet.Of("sprite_322",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_322", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_322", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_322", 0, 2)),
+                    new CodexSkill("时来运转", "让运势彻底反转——敌人的好运变成厄运，己方的厄运变成好运", AbilityEffectKind.Buff, AbilityFxPattern.Field, "AtomConstellation", "DetailedCompositeShockRings", 0x8AA8E8, 1.90f, 4.50f, "dodge", 5),
+                    new CodexSkill("否极泰来", "厄尽福至，反转得更加彻底", AbilityEffectKind.Buff, AbilityFxPattern.Field, "AtomConstellation", "DetailedCompositeShockRings", 0x8AA8E8, 2.00f, 4.80f, "dodge", 6),
+                    new CodexSkill("时运颠倒", "乾坤运势皆逆；代价是自己的运势也起伏不定", AbilityEffectKind.Buff, AbilityFxPattern.Field, "AtomConstellation", "DetailedCompositeShockRings", 0x8AA8E8, 2.00f, 5.20f, "dodge", 7)),
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_322", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_322", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_322", 2, 2))
+                    new CodexSkill("乾坤转", "一域运势彻底颠倒，强弱之势瞬间翻转", AbilityEffectKind.Buff, AbilityFxPattern.Field, "AtomConstellation", "DetailedCompositeShockRings", 0x8AA8E8, 2.00f, 5.50f, "dodge", 7),
+                    new CodexSkill("颠乾坤", "颠倒整片战场的运势，代价是己运跌入谷底", AbilityEffectKind.Buff, AbilityFxPattern.Field, "AtomConstellation", "DetailedCompositeShockRings", 0x8AA8E8, 2.00f, 5.80f, "dodge", 8),
+                    new CodexSkill("乾坤倒转", "乾坤倒转、福祸相易，代价是自己那面朝下", AbilityEffectKind.Buff, AbilityFxPattern.Field, "AtomConstellation", "DetailedCompositeShockRings", 0x8AA8E8, 2.00f, 6.00f, "dodge", 9))
             ),
             CodexTechniqueSet.Of("sprite_323",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_323", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_323", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_323", 0, 2))
+                    new CodexSkill("因果审判", "对目标一生的因果做出审判，按其罪行给予报应", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedHolyWheel", "DetailedSoulChain", 0xFFD86A, 1.90f, 2.50f, "stunned", 5),
+                    new CodexSkill("审判因果", "罪行昭彰，审判得更加严厉", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedHolyWheel", "DetailedSoulChain", 0xFFD86A, 2.00f, 2.80f, "stunned", 6),
+                    new CodexSkill("因果裁决", "一判定生死；代价是自己也受因果审判", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedHolyWheel", "DetailedSoulChain", 0xFFD86A, 2.00f, 3.00f, "stunned", 7))
             ),
             CodexTechniqueSet.Of("sprite_324",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_324", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_324", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_324", 0, 2))
+                    new CodexSkill("命运改写", "彻底改写目标的一段命运，让其走上截然不同的路", AbilityEffectKind.Control, AbilityFxPattern.Attach, "AtomDiceMark", "DetailedVoidDistortion", 0x8AA8E8, 1.90f, 2.50f, "stunned", 5),
+                    new CodexSkill("改写命运", "前路重开，改写得更加深入", AbilityEffectKind.Control, AbilityFxPattern.Attach, "AtomDiceMark", "DetailedVoidDistortion", 0x8AA8E8, 2.00f, 2.80f, "stunned", 6),
+                    new CodexSkill("逆天改命", "与天争命；代价是自己也遭天遣、命运反噬", AbilityEffectKind.Control, AbilityFxPattern.Attach, "AtomDiceMark", "DetailedVoidDistortion", 0x8AA8E8, 2.00f, 3.00f, "stunned", 7))
             ),
             CodexTechniqueSet.Of("sprite_325",
                 new CodexTechniqueSlot(TechniqueId.Melee, TechniqueIds.DisplayName(TechniqueId.Melee),
-                    TechniqueSkillRef.SchoolSkill("sprite_325", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_325", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_325", 0, 2)),
+                    new CodexSkill("孤注", "押上自己的一切，换取一次必定成功的终结一击", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "AtomDiceMark", "DetailedBloodMoon", 0x8AA8E8, 1.90f, 3.00f, "stunned", 5),
+                    new CodexSkill("押上一生", "孤注一掷，筹码下得更大", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "AtomDiceMark", "DetailedBloodMoon", 0x8AA8E8, 2.00f, 3.30f, "stunned", 6),
+                    new CodexSkill("最后一搏", "成败在此一举；代价是自己押上的一切难再回头", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "AtomDiceMark", "DetailedBloodMoon", 0x8AA8E8, 2.00f, 3.60f, "stunned", 7)),
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_325", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_325", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_325", 1, 2))
+                    new CodexSkill("孤注势", "孤注一掷换来一时的无匹之势", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomDiceMark", "DetailedBloodMoon", 0x8AA8E8, 1.90f, 2.50f, "rage", 6),
+                    new CodexSkill("豁出", "豁出一切换攻势大涨，代价是输不起", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomDiceMark", "DetailedBloodMoon", 0x8AA8E8, 2.00f, 2.80f, "rage", 7),
+                    new CodexSkill("尽押", "倾尽所有换一时无敌，代价是万劫不复", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomDiceMark", "DetailedBloodMoon", 0x8AA8E8, 2.00f, 3.00f, "rage", 8))
             ),
             CodexTechniqueSet.Of("sprite_326",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_326", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_326", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_326", 0, 2)),
+                    new CodexSkill("命运闭环", "让一段时间陷入闭环，无论怎么努力都回到起点", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedTimeHourglass", "DetailedSoulChain", 0xC8B898, 1.90f, 4.00f, "stunned", 5),
+                    new CodexSkill("闭环囚笼", "循环不尽，闭环维持得更久", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedTimeHourglass", "DetailedSoulChain", 0xC8B898, 2.00f, 4.40f, "stunned", 6),
+                    new CodexSkill("宿命之环", "万般努力皆循环；代价是自己也困在宿命环中", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedTimeHourglass", "DetailedSoulChain", 0xC8B898, 2.00f, 4.80f, "stunned", 7)),
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_326", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_326", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_326", 2, 2))
+                    new CodexSkill("闭环域", "让一片区域陷入循环，众生皆回原点", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedTimeHourglass", "DetailedCompositeShockRings", 0xC8B898, 2.00f, 5.50f, "stunned", 7),
+                    new CodexSkill("轮回域", "轮回之域笼罩战场，代价是己身亦困其中", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedTimeHourglass", "DetailedCompositeShockRings", 0xC8B898, 2.00f, 5.80f, "stunned", 8),
+                    new CodexSkill("命运之环", "一域命运成环无解，代价是自己也在原地打转", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedTimeHourglass", "DetailedCompositeShockRings", 0xC8B898, 2.00f, 6.00f, "stunned", 9))
             ),
             CodexTechniqueSet.Of("sprite_327",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_327", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_327", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_327", 0, 2))
+                    new CodexSkill("福祸相依", "让福与祸在目标身上快速转换，难以预测", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "AtomDiceMark", "DetailedAbyssRift", 0x8AA8E8, 1.90f, 2.50f, "weakened", 5),
+                    new CodexSkill("福祸转换", "瞬息反转，转换得更快更难料", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "AtomDiceMark", "DetailedAbyssRift", 0x8AA8E8, 2.00f, 2.80f, "weakened", 6),
+                    new CodexSkill("福祸轮回", "循环不息；代价是自己也难辨福祸、患得患失", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "AtomDiceMark", "DetailedAbyssRift", 0x8AA8E8, 2.00f, 3.00f, "weakened", 7))
             ),
             CodexTechniqueSet.Of("sprite_328",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_328", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_328", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_328", 0, 2)),
+                    new CodexSkill("命运之秤", "称量双方命运的重量，重者胜、轻者败", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedHolyWheel", "DetailedStarChart", 0xFFD86A, 1.90f, 3.00f, "weakened", 5),
+                    new CodexSkill("称量命运", "轻重立判，衡量得更加精准", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedHolyWheel", "DetailedStarChart", 0xFFD86A, 2.00f, 3.30f, "weakened", 6),
+                    new CodexSkill("命运天平", "一秤定乾坤；代价是自己也被放上天平", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedHolyWheel", "DetailedStarChart", 0xFFD86A, 2.00f, 3.60f, "weakened", 7)),
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_328", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_328", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_328", 2, 2))
+                    new CodexSkill("天秤域", "升起一域天秤，称量众生命运定胜负", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedHolyWheel", "DetailedStarChart", 0xFFD86A, 2.00f, 5.50f, "weakened", 7),
+                    new CodexSkill("称量乾坤", "以天秤称量一域乾坤，代价是己亦上秤", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedHolyWheel", "DetailedStarChart", 0xFFD86A, 2.00f, 5.80f, "weakened", 8),
+                    new CodexSkill("命运天秤", "天秤定一域胜负，代价是自己也逃不过称量", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedHolyWheel", "DetailedStarChart", 0xFFD86A, 2.00f, 6.00f, "weakened", 9))
             ),
             CodexTechniqueSet.Of("sprite_329",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_329", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_329", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_329", 0, 2))
+                    new CodexSkill("命定之死", "让目标注定死于此刻，命运本身成为凶器", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedSoulLantern", "DetailedStarChart", 0x8FC8C0, 1.90f, 2.50f, "stunned", 5),
+                    new CodexSkill("命定死亡", "在劫难逃，注定得更加确凿", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedSoulLantern", "DetailedStarChart", 0x8FC8C0, 2.00f, 2.80f, "stunned", 6),
+                    new CodexSkill("大限已至", "命数已尽；代价是自己也听见大限的脚步", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedSoulLantern", "DetailedStarChart", 0x8FC8C0, 2.00f, 3.00f, "stunned", 7))
             ),
             CodexTechniqueSet.Of("sprite_330",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_330", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_330", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_330", 0, 2)),
+                    new CodexSkill("命运主宰", "在短时间内成为一片区域命运的主宰，随意安排众人结局", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomDiceMark", "DetailedHolyWheel", 0x8AA8E8, 1.90f, 4.50f, "stunned", 5),
+                    new CodexSkill("命运之主", "众生结局由己，主宰得更加宽广", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomDiceMark", "DetailedHolyWheel", 0x8AA8E8, 2.00f, 4.80f, "stunned", 6),
+                    new CodexSkill("主宰乾坤", "天地命运皆在手；代价是自己也被命运反噬", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomDiceMark", "DetailedHolyWheel", 0x8AA8E8, 2.00f, 5.20f, "stunned", 7)),
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_330", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_330", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_330", 2, 2))
+                    new CodexSkill("主宰域", "成为一域命运的唯一主宰，众生皆听命", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomDiceMark", "DetailedHolyWheel", 0x8AA8E8, 2.00f, 5.50f, "stunned", 7),
+                    new CodexSkill("乾坤主宰", "主宰一域乾坤，代价是己身命运也被反噬", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomDiceMark", "DetailedHolyWheel", 0x8AA8E8, 2.00f, 5.80f, "stunned", 8),
+                    new CodexSkill("命运终章", "为众生写下命运终章，代价是此后长久被命运支配", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomDiceMark", "DetailedHolyWheel", 0x8AA8E8, 2.00f, 6.00f, "stunned", 9))
             ),
         };
     }

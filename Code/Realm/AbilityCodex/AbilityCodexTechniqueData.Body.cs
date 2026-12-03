@@ -2,242 +2,242 @@ namespace Code.Realm.AbilityCodex
 {
     internal static partial class AbilityCodexTechniqueData
     {
-        // Body 系技巧子集：槽位技能引用 A 套 SchoolData 既有 CodexSkill 实例，不重复抄写图元参数。
+        // Body 系技巧子集：槽位直接持有 CodexSkill 记录（语义 + 特效选型）。
         internal static readonly CodexTechniqueSet[] Body =
         {
             CodexTechniqueSet.Of("sprite_067",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_067", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_067", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_067", 0, 2))
+                    new CodexSkill("铁肤", "绷紧肌肤硬如铁皮，关节却愈发迟滞", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedMetalLotus", "DetailedRockSpikes", 0x9AA8B8, 0.80f, 2.50f, "shield", 1),
+                    new CodexSkill("钢躯", "全身坚如精钢，代价是肌肉僵成木桩", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedMetalLotus", "DetailedRockSpikes", 0x9AA8B8, 1.00f, 3.00f, "shield", 3),
+                    new CodexSkill("金刚", "刀枪不入的金刚身，事后酸痛数日", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedMetalLotus", "DetailedRockSpikes", 0x9AA8B8, 1.20f, 3.50f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_068",
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_068", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_068", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_068", 0, 2))
+                    new CodexSkill("踏水", "身轻如羽可踏水而立，落地却头晕目眩", AbilityEffectKind.Move, AbilityFxPattern.Projectile, "DetailedWindCyclone", "DetailedWaterSpout", 0xE8F0D8, 0.80f, 1.50f, "dodge", 1),
+                    new CodexSkill("御风", "借风势飘起丈许，方向感随之大乱", AbilityEffectKind.Move, AbilityFxPattern.Projectile, "DetailedWindCyclone", "DetailedWaterSpout", 0xE8F0D8, 1.00f, 2.00f, "dodge", 3),
+                    new CodexSkill("凌空", "腾空踏步如履平地，高处反而危险", AbilityEffectKind.Move, AbilityFxPattern.Projectile, "DetailedWindCyclone", "DetailedWaterSpout", 0xE8F0D8, 1.20f, 2.50f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_069",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_069", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_069", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_069", 0, 2))
+                    new CodexSkill("鼓劲", "肌肉暴涨气力翻倍，身形却愈发笨重", AbilityEffectKind.Buff, AbilityFxPattern.Wave, "DetailedBloodMoon", "DetailedRockSpikes", 0xC88A6A, 0.80f, 2.50f, "rage", 1),
+                    new CodexSkill("蛮力", "一拳掀翻石碾，却挤不进窄门", AbilityEffectKind.Buff, AbilityFxPattern.Wave, "DetailedBloodMoon", "DetailedRockSpikes", 0xC88A6A, 1.00f, 3.00f, "rage", 3),
+                    new CodexSkill("拔山", "气力大到能拔山，事后肌肉酸痛难忍", AbilityEffectKind.Buff, AbilityFxPattern.Wave, "DetailedBloodMoon", "DetailedRockSpikes", 0xC88A6A, 1.20f, 3.50f, "rage", 5))
             ),
             CodexTechniqueSet.Of("sprite_070",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_070", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_070", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_070", 0, 2))
+                    new CodexSkill("凝血", "伤口转眼凝结，却掏空营养储备", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedHealingBloom", "DetailedWorldTree", 0x8FE0A8, 0.80f, 1.50f, "shield", 1),
+                    new CodexSkill("生肌", "皮肉蠕动着合拢，用后饥肠辘辘", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedHealingBloom", "DetailedWorldTree", 0x8FE0A8, 1.00f, 2.00f, "shield", 3),
+                    new CodexSkill("还童", "重伤瞬间复原，代价是面色苍白如纸", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedHealingBloom", "DetailedWorldTree", 0x8FE0A8, 1.20f, 2.50f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_071",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_071", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_071", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_071", 0, 2)),
+                    new CodexSkill("醒神", "神经传导翻倍，快得能看清飞箭", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedCompositeShockRings", "DetailedStarChart", 0xE8D878, 0.80f, 1.50f, "dodge", 1),
+                    new CodexSkill("疾念", "一念未落身已先动，用后彻夜难眠", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedCompositeShockRings", "DetailedStarChart", 0xE8D878, 1.00f, 2.00f, "dodge", 3),
+                    new CodexSkill("观微", "万物如慢镜般清晰，代价是手抖不止", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedCompositeShockRings", "DetailedStarChart", 0xE8D878, 1.20f, 2.50f, "dodge", 5)),
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_071", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_071", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_071", 2, 2))
+                    new CodexSkill("神域", "神速领域笼罩四周，久持则神经烧灼", AbilityEffectKind.Buff, AbilityFxPattern.Field, "DetailedStarChart", "RuneRing", 0xE8D878, 1.60f, 4.50f, "dodge", 7),
+                    new CodexSkill("万念", "万千念头同时运转，代价是头痛欲裂", AbilityEffectKind.Buff, AbilityFxPattern.Field, "DetailedStarChart", "RuneRing", 0xE8D878, 1.80f, 5.00f, "dodge", 8),
+                    new CodexSkill("通神", "一念通神洞察万物，事后昏睡数日", AbilityEffectKind.Buff, AbilityFxPattern.Field, "DetailedStarChart", "RuneRing", 0xE8D878, 2.00f, 6.00f, "dodge", 9))
             ),
             CodexTechniqueSet.Of("sprite_072",
                 new CodexTechniqueSlot(TechniqueId.Melee, TechniqueIds.DisplayName(TechniqueId.Melee),
-                    TechniqueSkillRef.SchoolSkill("sprite_072", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_072", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_072", 0, 2)),
+                    new CodexSkill("刺骨", "小臂钻出尖骨格挡，长出时剧痛钻心", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "DetailedRockSpikes", "DetailedBloodMoon", 0xE0D8C8, 0.80f, 1.50f, "stunned", 1),
+                    new CodexSkill("骨枪", "骨刺化枪刺出，用后骨头酥软如被抽髓", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "DetailedRockSpikes", "DetailedBloodMoon", 0xE0D8C8, 1.00f, 2.00f, "stunned", 3),
+                    new CodexSkill("骨林", "周身骨刺如林绽放，代价是全身酸痛", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "DetailedRockSpikes", "DetailedBloodMoon", 0xE0D8C8, 1.20f, 2.50f, "stunned", 5)),
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_072", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_072", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_072", 2, 2))
+                    new CodexSkill("骨暴", "骨刺漫天爆发，反震令骨骼欲裂", AbilityEffectKind.Damage, AbilityFxPattern.Field, "DetailedRockSpikes", "DetailedDebrisCone", 0xE0D8C8, 1.60f, 4.00f, "stunned", 7),
+                    new CodexSkill("万骨", "万骨穿空如狱，代价是散架般的剧痛", AbilityEffectKind.Damage, AbilityFxPattern.Field, "DetailedRockSpikes", "DetailedDebrisCone", 0xE0D8C8, 1.80f, 4.50f, "stunned", 8),
+                    new CodexSkill("骨狱", "以身为狱吞没群敌，用后几近瘫痪", AbilityEffectKind.Damage, AbilityFxPattern.Field, "DetailedRockSpikes", "DetailedDebrisCone", 0xE0D8C8, 2.00f, 5.00f, "stunned", 9))
             ),
             CodexTechniqueSet.Of("sprite_073",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_073", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_073", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_073", 0, 2)),
+                    new CodexSkill("灵巧", "身形灵巧如泥鳅，用后手脚发软", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedWindCyclone", "DetailedStarChart", 0xA8E0C8, 0.80f, 1.50f, "dodge", 1),
+                    new CodexSkill("游身", "于刀光中游走自如，代价是动作走样", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedWindCyclone", "DetailedStarChart", 0xA8E0C8, 1.00f, 2.00f, "dodge", 3),
+                    new CodexSkill("无影", "快得只剩残影，事后手脚不听使唤", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedWindCyclone", "DetailedStarChart", 0xA8E0C8, 1.20f, 2.50f, "dodge", 5)),
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_073", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_073", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_073", 2, 2))
+                    new CodexSkill("灵动域", "灵动领域笼罩四周，久持则身体失控", AbilityEffectKind.Buff, AbilityFxPattern.Field, "DetailedWindCyclone", "RuneRing", 0xA8E0C8, 1.60f, 4.00f, "dodge", 7),
+                    new CodexSkill("万影", "身化万影迷乱群敌，代价是心神涣散", AbilityEffectKind.Buff, AbilityFxPattern.Field, "DetailedWindCyclone", "RuneRing", 0xA8E0C8, 1.80f, 4.50f, "dodge", 8),
+                    new CodexSkill("化影", "身形彻底融入影中，事后连自己都难辨", AbilityEffectKind.Buff, AbilityFxPattern.Field, "DetailedWindCyclone", "RuneRing", 0xA8E0C8, 2.00f, 5.00f, "dodge", 9))
             ),
             CodexTechniqueSet.Of("sprite_074",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_074", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_074", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_074", 1, 2)),
+                    new CodexSkill("护腑", "吞噬之力凝成护脏，反致脾胃虚弱", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "DetailedMetalLotus", "DetailedRockSpikes", 0xA8B878, 1.10f, 2.00f, "shield", 3),
+                    new CodexSkill("炼气", "将吞下的杂物炼成精气，一时燥热", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedMetalLotus", "DetailedRockSpikes", 0xA8B878, 1.30f, 2.50f, "rage", 5),
+                    new CodexSkill("强脏", "五脏如铁百毒不侵，代价是胀痛难当", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "DetailedMetalLotus", "DetailedRockSpikes", 0xA8B878, 1.50f, 3.00f, "shield", 7)),
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_074", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_074", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_074", 0, 2))
+                    new CodexSkill("吞金", "吞金咽铁亦不伤，胃里却翻江倒海", AbilityEffectKind.Heal, AbilityFxPattern.Field, "DetailedPoisonBloom", "DetailedRockSpikes", 0xA8B878, 0.80f, 2.50f, "shield", 1),
+                    new CodexSkill("噬毒", "剧毒入口化为养分，用后胃痛数日", AbilityEffectKind.Heal, AbilityFxPattern.Field, "DetailedPoisonBloom", "DetailedRockSpikes", 0xA8B878, 1.00f, 3.00f, "shield", 3),
+                    new CodexSkill("化煞", "吞下煞气反哺自身，代价是反胃难忍", AbilityEffectKind.Heal, AbilityFxPattern.Field, "DetailedPoisonBloom", "DetailedRockSpikes", 0xA8B878, 1.20f, 3.50f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_075",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_075", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_075", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_075", 0, 2))
+                    new CodexSkill("粗皮", "皮肤粗厚抗寒暑，却憋得浑身燥热", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "DetailedRockSpikes", "DetailedWorldTree", 0xB8A080, 0.80f, 1.50f, "shield", 1),
+                    new CodexSkill("韧肤", "皮肉坚韧抗钝击，代价是失了触觉", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "DetailedRockSpikes", "DetailedWorldTree", 0xB8A080, 1.00f, 2.00f, "shield", 3),
+                    new CodexSkill("兽甲", "厚皮如兽甲护体，久持则体温失衡", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "DetailedRockSpikes", "DetailedWorldTree", 0xB8A080, 1.20f, 2.50f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_076",
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_076", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_076", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_076", 0, 2))
+                    new CodexSkill("折骨", "骨骼错位反折出招，复位时痛彻心扉", AbilityEffectKind.Move, AbilityFxPattern.Attach, "DetailedRockSpikes", "DetailedVoidDistortion", 0xC8B8A8, 0.80f, 1.50f, "dodge", 1),
+                    new CodexSkill("错位", "关节反折绕到敌后，用后关节松脱", AbilityEffectKind.Move, AbilityFxPattern.Attach, "DetailedRockSpikes", "DetailedVoidDistortion", 0xC8B8A8, 1.00f, 2.00f, "dodge", 3),
+                    new CodexSkill("无骨", "全身如无骨般扭曲，代价是永久畸形之险", AbilityEffectKind.Move, AbilityFxPattern.Attach, "DetailedRockSpikes", "DetailedVoidDistortion", 0xC8B8A8, 1.20f, 2.50f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_077",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_077", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_077", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_077", 0, 2))
+                    new CodexSkill("燃血", "以血为柴点燃战意，伤却越积越多", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedBloodMoon", "DetailedFireVortex", 0xFF5A3A, 0.80f, 1.50f, "rage", 1),
+                    new CodexSkill("狂怒", "越伤越勇痛觉钝化，代价是伤势暗藏", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedBloodMoon", "DetailedFireVortex", 0xFF5A3A, 1.00f, 2.00f, "rage", 3),
+                    new CodexSkill("血沸", "血液沸腾战意冲天，事后一齐发作", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedBloodMoon", "DetailedFireVortex", 0xFF5A3A, 1.20f, 2.50f, "rage", 5))
             ),
             CodexTechniqueSet.Of("sprite_078",
                 new CodexTechniqueSlot(TechniqueId.Melee, TechniqueIds.DisplayName(TechniqueId.Melee),
-                    TechniqueSkillRef.SchoolSkill("sprite_078", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_078", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_078", 0, 2))
+                    new CodexSkill("钢咬", "牙齿硬如钢咬碎兵刃，牙床却先遭殃", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "DetailedMetalLotus", "DetailedBloodMoon", 0xD8D8D0, 0.80f, 1.50f, "stunned", 1),
+                    new CodexSkill("撕钢", "爪牙齐下撕开钢甲，代价是牙龈剧痛", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "DetailedMetalLotus", "DetailedBloodMoon", 0xD8D8D0, 1.00f, 2.00f, "stunned", 3),
+                    new CodexSkill("裂金", "一口咬崩精钢，用后牙齿松动", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "DetailedMetalLotus", "DetailedBloodMoon", 0xD8D8D0, 1.20f, 2.50f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_079",
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_079", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_079", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_079", 0, 2))
+                    new CodexSkill("缩身", "骨骼压缩身形骤小，胸腔却闷痛难当", AbilityEffectKind.Move, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedRockSpikes", 0xB8A8C8, 0.80f, 1.50f, "dodge", 1),
+                    new CodexSkill("缩骨", "全身缩进拳头大孔洞，代价是内脏被挤", AbilityEffectKind.Move, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedRockSpikes", 0xB8A8C8, 1.00f, 2.00f, "dodge", 3),
+                    new CodexSkill("入微", "缩到极致钻入缝隙，用后呼吸困难", AbilityEffectKind.Move, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedRockSpikes", 0xB8A8C8, 1.20f, 2.50f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_080",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_080", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_080", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_080", 0, 2))
+                    new CodexSkill("角质", "体表隆起角质抗箭，久撑则行动迟缓", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedRockSpikes", "DetailedMetalLotus", 0xA89878, 0.80f, 2.50f, "shield", 1),
+                    new CodexSkill("甲盾", "正面甲盾坚不可摧，背后却是空门", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedRockSpikes", "DetailedMetalLotus", 0xA89878, 1.00f, 3.00f, "shield", 3),
+                    new CodexSkill("巨壁", "如壁横亘护住同伴，代价是转身困难", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedRockSpikes", "DetailedMetalLotus", 0xA89878, 1.20f, 3.50f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_081",
                 new CodexTechniqueSlot(TechniqueId.Melee, TechniqueIds.DisplayName(TechniqueId.Melee),
-                    TechniqueSkillRef.SchoolSkill("sprite_081", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_081", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_081", 0, 2))
+                    new CodexSkill("寸劲", "全身之力聚于一点，反震令手臂发麻", AbilityEffectKind.Damage, AbilityFxPattern.Projectile, "DetailedCompositeShockRings", "DetailedRockSpikes", 0xE8C878, 0.80f, 1.50f, "stunned", 1),
+                    new CodexSkill("透劲", "劲力透甲而入，代价是经络隐痛", AbilityEffectKind.Damage, AbilityFxPattern.Projectile, "DetailedCompositeShockRings", "DetailedRockSpikes", 0xE8C878, 1.00f, 2.00f, "stunned", 3),
+                    new CodexSkill("崩劲", "一触即崩的爆发劲，用后手臂麻木", AbilityEffectKind.Damage, AbilityFxPattern.Projectile, "DetailedCompositeShockRings", "DetailedRockSpikes", 0xE8C878, 1.20f, 2.50f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_082",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_082", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_082", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_082", 0, 2))
+                    new CodexSkill("凝痂", "鲜血流出即凝成硬痂，循环却变慢", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedBloodMoon", "DetailedRockSpikes", 0xC84038, 0.80f, 1.50f, "shield", 1),
+                    new CodexSkill("铁血", "浓稠铁血封住伤口，代价是四肢发麻", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedBloodMoon", "DetailedRockSpikes", 0xC84038, 1.00f, 2.00f, "shield", 3),
+                    new CodexSkill("血封", "伤口瞬间血封，用后极易血栓", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedBloodMoon", "DetailedRockSpikes", 0xC84038, 1.20f, 2.50f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_083",
                 new CodexTechniqueSlot(TechniqueId.Melee, TechniqueIds.DisplayName(TechniqueId.Melee),
-                    TechniqueSkillRef.SchoolSkill("sprite_083", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_083", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_083", 0, 2))
+                    new CodexSkill("千钧", "气力陡增千钧，用后连水桶都提不动", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "DetailedDebrisCone", "DetailedBloodMoon", 0xC08858, 0.80f, 1.50f, "stunned", 1),
+                    new CodexSkill("扛鼎", "徒手扛起千斤，代价是肌肉撕裂", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "DetailedDebrisCone", "DetailedBloodMoon", 0xC08858, 1.00f, 2.00f, "stunned", 3),
+                    new CodexSkill("荡岳", "一击荡平一片，用后手抖端不起碗", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "DetailedDebrisCone", "DetailedBloodMoon", 0xC08858, 1.20f, 2.50f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_084",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_084", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_084", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_084", 0, 2))
+                    new CodexSkill("缠影", "影子缠住敌人影子，自身动作也被拖住", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedSoulChain", 0x9080A8, 0.80f, 2.00f, "slowness", 1),
+                    new CodexSkill("缚影", "影如锁链缚住目标，代价是神经牵扯", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedSoulChain", 0x9080A8, 1.00f, 2.50f, "slowness", 3),
+                    new CodexSkill("锁魂", "影子深锁敌人魂魄，用后心神俱疲", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedSoulChain", 0x9080A8, 1.20f, 3.00f, "ds_rooted", 5))
             ),
             CodexTechniqueSet.Of("sprite_085",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_085", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_085", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_085", 0, 2)),
+                    new CodexSkill("换血", "与敌隔空换血，自己却如中毒般虚弱", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedBloodMoon", "DetailedSoulChain", 0xD84038, 0.80f, 2.00f, "weakened", 1),
+                    new CodexSkill("稀释", "稀释敌人气血，代价是上吐下泻", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedBloodMoon", "DetailedSoulChain", 0xD84038, 1.00f, 2.50f, "weakened", 3),
+                    new CodexSkill("夺血", "强行夺取敌人血气，用后脸色惨白", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedBloodMoon", "DetailedSoulChain", 0xD84038, 1.20f, 3.00f, "weakened", 5)),
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_085", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_085", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_085", 2, 2))
+                    new CodexSkill("血灾", "血灾降临抽干群敌气血，自己也几近干涸", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedBloodMoon", "DetailedAbyssRift", 0xD84038, 1.60f, 4.00f, "weakened", 7),
+                    new CodexSkill("血渊", "血渊吞没万物生机，代价是气血倒流", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedBloodMoon", "DetailedAbyssRift", 0xD84038, 1.80f, 4.50f, "weakened", 8),
+                    new CodexSkill("血劫", "以血为引降下血劫，用后昏迷数日", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedBloodMoon", "DetailedAbyssRift", 0xD84038, 2.00f, 5.00f, "weakened", 9))
             ),
             CodexTechniqueSet.Of("sprite_086",
                 new CodexTechniqueSlot(TechniqueId.Melee, TechniqueIds.DisplayName(TechniqueId.Melee),
-                    TechniqueSkillRef.SchoolSkill("sprite_086", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_086", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_086", 0, 2))
+                    new CodexSkill("通背", "力量从背部反常发出，代价是脊背剧痛", AbilityEffectKind.Damage, AbilityFxPattern.Projectile, "DetailedRockSpikes", "DetailedVoidDistortion", 0xB8A878, 0.80f, 1.50f, "stunned", 1),
+                    new CodexSkill("反肘", "背对敌人反肘一击，用后久久弯不下腰", AbilityEffectKind.Damage, AbilityFxPattern.Projectile, "DetailedRockSpikes", "DetailedVoidDistortion", 0xB8A878, 1.00f, 2.00f, "stunned", 3),
+                    new CodexSkill("背崩", "背部经脉逆行崩出劲力，代价是背痛", AbilityEffectKind.Damage, AbilityFxPattern.Projectile, "DetailedRockSpikes", "DetailedVoidDistortion", 0xB8A878, 1.20f, 2.50f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_087",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_087", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_087", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_087", 0, 2)),
+                    new CodexSkill("沸血", "血液沸腾化作高温护体，血却快被烧干", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedFireVortex", "DetailedBloodMoon", 0xFF6A2A, 0.80f, 2.50f, "burning", 1),
+                    new CodexSkill("灼甲", "周身热浪逼退近敌，代价是头晕目眩", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedFireVortex", "DetailedBloodMoon", 0xFF6A2A, 1.00f, 3.00f, "burning", 3),
+                    new CodexSkill("焚躯", "把自己烧成火炉，用后极度虚弱", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedFireVortex", "DetailedBloodMoon", 0xFF6A2A, 1.20f, 3.50f, "burning", 5)),
                 new CodexTechniqueSlot(TechniqueId.Melee, TechniqueIds.DisplayName(TechniqueId.Melee),
-                    TechniqueSkillRef.SchoolSkill("sprite_087", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_087", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_087", 2, 2))
+                    new CodexSkill("炎壁", "炎壁横空护住四方，灼敌亦灼己", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedFireVortex", "RuneRing", 0xFF6A2A, 1.60f, 4.50f, "burning", 7),
+                    new CodexSkill("血炎", "血炎滔天焚尽来敌，代价是血气枯竭", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedFireVortex", "RuneRing", 0xFF6A2A, 1.80f, 5.00f, "burning", 8),
+                    new CodexSkill("焚天", "焚天血焰燃尽八方，用后血几乎烧干", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedFireVortex", "RuneRing", 0xFF6A2A, 2.00f, 6.00f, "burning", 9))
             ),
             CodexTechniqueSet.Of("sprite_088",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_088", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_088", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_088", 0, 2))
+                    new CodexSkill("铜筋", "筋如铜铸力量倍增，代价是沉重迟钝", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedMetalLotus", "DetailedRockSpikes", 0xC8A050, 0.80f, 1.50f, "shield", 1),
+                    new CodexSkill("铁骨", "骨如铁铸硬接重锤，用后行动如背山", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedMetalLotus", "DetailedRockSpikes", 0xC8A050, 1.00f, 2.00f, "shield", 3),
+                    new CodexSkill("金刚躯", "攻防兼备金刚之躯，代价是灵活大降", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedMetalLotus", "DetailedRockSpikes", 0xC8A050, 1.20f, 2.50f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_089",
                 new CodexTechniqueSlot(TechniqueId.Melee, TechniqueIds.DisplayName(TechniqueId.Melee),
-                    TechniqueSkillRef.SchoolSkill("sprite_089", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_089", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_089", 0, 2))
+                    new CodexSkill("百会", "全身处处可为发力点，代价是浑身都疼", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "DetailedCompositeShockRings", "DetailedBloodMoon", 0xD8A868, 0.80f, 1.50f, "stunned", 1),
+                    new CodexSkill("齐发", "肩肘膝同时发难，用后肌肉透支", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "DetailedCompositeShockRings", "DetailedBloodMoon", 0xD8A868, 1.00f, 2.00f, "stunned", 3),
+                    new CodexSkill("无死角", "四面八方的敌人都被击中，代价是散架", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "DetailedCompositeShockRings", "DetailedBloodMoon", 0xD8A868, 1.20f, 2.50f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_090",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_090", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_090", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_090", 2, 2)),
+                    new CodexSkill("心壁", "心之壁护住四方，代价是心口剧痛", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedBloodMoon", "RuneRing", 0xC84050, 1.60f, 4.00f, "shield", 7),
+                    new CodexSkill("命盾", "以命为盾庇护众人，用后几近心竭", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedBloodMoon", "RuneRing", 0xC84050, 1.80f, 4.50f, "shield", 8),
+                    new CodexSkill("不灭心", "不灭之心撑起结界，代价是心跳几近停止", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedBloodMoon", "RuneRing", 0xC84050, 2.00f, 5.00f, "shield", 9)),
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_090", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_090", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_090", 0, 2))
+                    new CodexSkill("换心", "以心脏代受伤势，用后心律不齐", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "DetailedBloodMoon", "DetailedSoulChain", 0xC84050, 0.80f, 1.50f, "shield", 1),
+                    new CodexSkill("移伤", "将致命伤移到别处，代价是心跳紊乱", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "DetailedBloodMoon", "DetailedSoulChain", 0xC84050, 1.00f, 2.00f, "shield", 3),
+                    new CodexSkill("代死", "以心脏代受必死之伤，用后随时可能停跳", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "DetailedBloodMoon", "DetailedSoulChain", 0xC84050, 1.20f, 2.50f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_091",
                 new CodexTechniqueSlot(TechniqueId.Melee, TechniqueIds.DisplayName(TechniqueId.Melee),
-                    TechniqueSkillRef.SchoolSkill("sprite_091", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_091", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_091", 0, 2)),
+                    new CodexSkill("裂地", "双拳砸地裂开石板，反震令双臂骨裂", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "DetailedDebrisCone", "DetailedRockSpikes", 0xB89868, 0.80f, 1.50f, "stunned", 1),
+                    new CodexSkill("崩地", "一拳崩裂地面，代价是手抖握不住筷", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "DetailedDebrisCone", "DetailedRockSpikes", 0xB89868, 1.00f, 2.00f, "stunned", 3),
+                    new CodexSkill("碎地", "劲力碎地追兵尽陷，用后双臂尽麻", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "DetailedDebrisCone", "DetailedRockSpikes", 0xB89868, 1.20f, 2.50f, "stunned", 5)),
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_091", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_091", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_091", 2, 2))
+                    new CodexSkill("山崩", "一拳引发山崩，代价是双臂尽折", AbilityEffectKind.Damage, AbilityFxPattern.Wave, "DetailedDebrisCone", "DetailedTectonicRift", 0xB89868, 1.60f, 4.00f, "stunned", 7),
+                    new CodexSkill("地裂", "大地应声而裂吞没群敌，用后骨头欲碎", AbilityEffectKind.Damage, AbilityFxPattern.Wave, "DetailedDebrisCone", "DetailedTectonicRift", 0xB89868, 1.80f, 4.50f, "stunned", 8),
+                    new CodexSkill("崩天", "崩天裂地的一击，代价是全身骨裂", AbilityEffectKind.Damage, AbilityFxPattern.Wave, "DetailedDebrisCone", "DetailedTectonicRift", 0xB89868, 2.00f, 5.00f, "stunned", 9))
             ),
             CodexTechniqueSet.Of("sprite_092",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_092", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_092", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_092", 0, 2))
+                    new CodexSkill("拟形", "身形化入柱石伪装，代价是骨骼错位", AbilityEffectKind.Buff, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedGlassShatter", 0xA898C8, 0.80f, 2.50f, "dodge", 1),
+                    new CodexSkill("化形", "随心化形骗过敌人，用后浑身酸痛", AbilityEffectKind.Buff, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedGlassShatter", 0xA898C8, 1.00f, 3.00f, "dodge", 3),
+                    new CodexSkill("无相", "无固定之相千变万化，代价是一阵眩晕", AbilityEffectKind.Buff, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedGlassShatter", 0xA898C8, 1.20f, 3.50f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_093",
                 new CodexTechniqueSlot(TechniqueId.Summon, TechniqueIds.DisplayName(TechniqueId.Summon),
-                    TechniqueSkillRef.SchoolSkill("sprite_093", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_093", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_093", 0, 2))
+                    new CodexSkill("血影", "血影落地协同作战，代价是贫血眩晕", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "DetailedBloodMoon", "DetailedSoulChain", 0xC83038, 0.80f, 2.50f, "rage", 1),
+                    new CodexSkill("分身", "分出数道血影围敌，用后脸色惨白", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "DetailedBloodMoon", "DetailedSoulChain", 0xC83038, 1.00f, 3.00f, "rage", 3),
+                    new CodexSkill("血众", "血影成众围攻群敌，代价是血快不够用", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "DetailedBloodMoon", "DetailedSoulChain", 0xC83038, 1.20f, 3.50f, "rage", 5))
             ),
             CodexTechniqueSet.Of("sprite_094",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_094", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_094", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_094", 0, 2))
+                    new CodexSkill("撑柱", "身形拔高撑住重物，代价是骨骼剧痛", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedWorldTree", "DetailedRockSpikes", 0xB8A060, 0.80f, 2.50f, "shield", 1),
+                    new CodexSkill("顶天", "顶住坍塌横梁，用后全身几近散架", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedWorldTree", "DetailedRockSpikes", 0xB8A060, 1.00f, 3.00f, "shield", 3),
+                    new CodexSkill("撑天", "身体拔高数丈撑住天幕，代价是骨头先裂", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedWorldTree", "DetailedRockSpikes", 0xB8A060, 1.20f, 3.50f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_095",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_095", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_095", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_095", 0, 2))
+                    new CodexSkill("新生", "伤口瞬间新生，代价是体力不支", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedHealingBloom", "DetailedWorldTree", 0xE8D8A0, 0.80f, 1.50f, "shield", 1),
+                    new CodexSkill("不灭", "皮肉焦黑又瞬间新生，用后虚弱昏睡", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedHealingBloom", "DetailedWorldTree", 0xE8D8A0, 1.00f, 2.00f, "shield", 3),
+                    new CodexSkill("涅槃", "濒死之际涅槃重生，代价是长久虚弱", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedHealingBloom", "DetailedWorldTree", 0xE8D8A0, 1.20f, 2.50f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_096",
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_096", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_096", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_096", 0, 2))
+                    new CodexSkill("撼地", "双拳砸地引发地震，代价是骨骼反噬", AbilityEffectKind.Terrain, AbilityFxPattern.Wave, "DetailedDebrisCone", "DetailedCompositeShockRings", 0xA88A68, 0.80f, 2.50f, "stunned", 1),
+                    new CodexSkill("震岳", "地动山摇震倒建筑，用后浑身骨裂", AbilityEffectKind.Terrain, AbilityFxPattern.Wave, "DetailedDebrisCone", "DetailedCompositeShockRings", 0xA88A68, 1.00f, 3.00f, "stunned", 3),
+                    new CodexSkill("大地震", "方圆数里地动山摇，代价是几乎散架", AbilityEffectKind.Terrain, AbilityFxPattern.Wave, "DetailedDebrisCone", "DetailedCompositeShockRings", 0xA88A68, 1.20f, 3.50f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_097",
                 new CodexTechniqueSlot(TechniqueId.Melee, TechniqueIds.DisplayName(TechniqueId.Melee),
-                    TechniqueSkillRef.SchoolSkill("sprite_097", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_097", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_097", 0, 2)),
+                    new CodexSkill("万钧", "身重万钧压得地面凹陷，代价是站不起来", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "DetailedRockSpikes", "DetailedDebrisCone", 0x8A8A98, 0.80f, 1.50f, "stunned", 1),
+                    new CodexSkill("压顶", "凌空落下压塌一切，用后需被人拉起", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "DetailedRockSpikes", "DetailedDebrisCone", 0x8A8A98, 1.00f, 2.00f, "stunned", 3),
+                    new CodexSkill("地陷", "一落足便地陷三尺，代价是自己先沉底", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "DetailedRockSpikes", "DetailedDebrisCone", 0x8A8A98, 1.20f, 2.50f, "stunned", 5)),
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_097", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_097", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_097", 2, 2))
+                    new CodexSkill("落星", "如星辰坠落压塌四方，代价是难以自起", AbilityEffectKind.Damage, AbilityFxPattern.Field, "DetailedDebrisCone", "DetailedRockSpikes", 0x8A8A98, 1.60f, 4.00f, "stunned", 7),
+                    new CodexSkill("压岳", "万钧压下如岳崩顶，用后浑身欲碎", AbilityEffectKind.Damage, AbilityFxPattern.Field, "DetailedDebrisCone", "DetailedRockSpikes", 0x8A8A98, 1.80f, 4.50f, "stunned", 8),
+                    new CodexSkill("万钧狱", "万钧狱压塌天地，代价是自己先站不起来", AbilityEffectKind.Damage, AbilityFxPattern.Field, "DetailedDebrisCone", "DetailedRockSpikes", 0x8A8A98, 2.00f, 5.00f, "stunned", 9))
             ),
             CodexTechniqueSet.Of("sprite_098",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_098", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_098", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_098", 0, 2))
+                    new CodexSkill("回春", "肉身重回壮年，代价是遗忘旧事", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedWorldTree", "DetailedTimeHourglass", 0xD8C8A0, 0.80f, 1.50f, "shield", 1),
+                    new CodexSkill("轮回", "濒死重塑回巅峰，用后记忆模糊", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedWorldTree", "DetailedTimeHourglass", 0xD8C8A0, 1.00f, 2.00f, "shield", 3),
+                    new CodexSkill("重生", "伤口愈合并重获新生，代价是忘了旧识", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "DetailedWorldTree", "DetailedTimeHourglass", 0xD8C8A0, 1.20f, 2.50f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_099",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_099", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_099", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_099", 0, 2))
+                    new CodexSkill("圣化", "肉身初显圣光，代价是虚弱难立", AbilityEffectKind.Buff, AbilityFxPattern.Field, "DetailedHolyWheel", "DetailedWorldTree", 0xFFD86A, 0.80f, 2.50f, "shield", 1),
+                    new CodexSkill("金身", "金身渐成攻防兼备，用后身体发虚", AbilityEffectKind.Buff, AbilityFxPattern.Field, "DetailedHolyWheel", "DetailedWorldTree", 0xFFD86A, 1.00f, 3.00f, "shield", 3),
+                    new CodexSkill("成圣", "肉身升华超凡入圣，代价是燃烧己身", AbilityEffectKind.Buff, AbilityFxPattern.Field, "DetailedHolyWheel", "DetailedWorldTree", 0xFFD86A, 1.20f, 3.50f, "shield", 5))
             )
         };
     }

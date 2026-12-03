@@ -12,7 +12,7 @@ namespace Code.Realm.AbilityCodex
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.1f, 1.5f, 8f);
             AbilityKit.SpawnField(pCtx, radius, 4f + pCtx.Stage, 1f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.8f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.5f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.5f);
             // 闭环：所有单位被拉回重排，等于"回到起点"。
             int looped = AbilityShift.ScrambleInRadius(pCtx.Caster, pCtx.Center, radius);
             if (looped > 0)

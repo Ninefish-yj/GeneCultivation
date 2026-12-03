@@ -21,7 +21,7 @@ namespace Code.Realm.AbilityCodex
             if (cracked)
             {
                 // 跪地痛哭，把藏了多年的事全倒出来
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.8f);
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.8f);
                 AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.2f);
             }
             else

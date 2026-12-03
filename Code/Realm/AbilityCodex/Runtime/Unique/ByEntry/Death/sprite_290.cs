@@ -18,7 +18,7 @@ namespace Code.Realm.AbilityCodex
             if (pCtx.Target != null && pCtx.Target.getHealthRatio() < 0.4f)
             {
                 AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, damage * 0.22f);
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.5f);
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.5f);
             }
             else
             {

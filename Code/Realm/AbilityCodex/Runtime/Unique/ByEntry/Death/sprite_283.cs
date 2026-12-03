@@ -23,7 +23,7 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius * 1.1f, "stunned", 2f);
             // 印记兑现时伤口难愈，被钉在原地
             if (pCtx.Stage >= 3)
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.2f);
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.2f);
         }
     }
 }

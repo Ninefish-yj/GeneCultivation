@@ -12,7 +12,7 @@ namespace Code.Realm.AbilityCodex
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.35f, 2f, 10f);
             AbilityKit.SpawnField(pCtx, radius, 4f + pCtx.Stage, 1f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.5f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.5f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.5f);
             // 主宰一瞬：随意安排众人的位置与结局。
             AbilityShift.ScrambleInRadius(pCtx.Caster, pCtx.Center, radius);
             if (pCtx.Caster.getHealthRatio() > 0.5f)

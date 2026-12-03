@@ -27,7 +27,9 @@ namespace Code.Realm.AbilityCodex
             for (int i = 1; i < set.Slots.Length; i++)
             {
                 CodexTechniqueSlot slot = set.Slots[i];
-                if (slot == null || slot.Technique == TechniqueId.None) continue;
+                // 全空槽（三阶段技能均未填）永不落定：绑定后 SkillAt 必回落 null，等价未绑定，
+                // 不如直接跳过，把亲和名额让给子集内已填技能的槽位。
+                if (slot == null || slot.Technique == TechniqueId.None || !slot.HasAnySkill) continue;
                 scored.Add(new KeyValuePair<TechniqueId, float>(
                     slot.Technique, AbilityCodexAffinity.WeightOf(pActor, pEntry, realmTier)));
             }

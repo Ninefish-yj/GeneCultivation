@@ -3,7 +3,6 @@ namespace Code.Realm.AbilityCodex
 {
     /// <summary>
     /// 技巧层（使用方式平行分类）枚举。枚举序即槽位序；<see cref="None"/> 位不占用技巧槽。
-    /// 注意：与 A 套流派 <c>CodexSchool</c>（本源/变式/奥义）是两套独立维度，互不替代。
     /// </summary>
     public enum TechniqueId
     {

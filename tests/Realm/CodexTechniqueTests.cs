@@ -111,6 +111,34 @@ namespace GeneCultivation.Tests.Realm
             };
             Assert.Equal(TechniqueId.None, TechniqueAffinityRules.Pick(onlyNone));
         }
+
+        [Fact]
+        public void RealData_AllSlotsHaveInlineSkills()
+        {
+            int sets = 0, slots = 0, skills = 0;
+            foreach (CodexTechniqueSet set in AbilityCodexTechniques.All)
+            {
+                Assert.NotNull(set);
+                sets++;
+                if (set.Slots == null) continue;
+                foreach (CodexTechniqueSlot slot in set.Slots)
+                {
+                    if (slot == null) continue;
+                    slots++;
+                    Assert.Equal(3, slot.Skills.Length);
+                    foreach (CodexSkill skill in slot.Skills)
+                    {
+                        // 空槽允许整段留空（运行时 SkillAt 空安全回落 null）；配置了技能的段图元不可空。
+                        if (skill == null) continue;
+                        Assert.False(string.IsNullOrEmpty(skill.Art));
+                        skills++;
+                    }
+                }
+            }
+            Assert.True(sets > 0, "技巧注册表为空");
+            Assert.True(slots > 0, "无任何技巧槽");
+            Assert.True(skills > 0, "无任何内联技能");
+        }
     }
 }
 #endif

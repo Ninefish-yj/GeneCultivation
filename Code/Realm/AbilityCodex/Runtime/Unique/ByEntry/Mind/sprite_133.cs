@@ -22,7 +22,7 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.SelfStatus(pCtx.Caster, "slowness", 1.5f + pCtx.Stage * 0.4f);
 
             if (frantic)
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius * 0.7f, "ds_rooted", 1.6f + pCtx.Stage * 0.4f);
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius * 0.7f, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.6f + pCtx.Stage * 0.4f);
 
             if (pCtx.Stage >= 2)
                 AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 2.5f + pCtx.Stage * 0.5f);

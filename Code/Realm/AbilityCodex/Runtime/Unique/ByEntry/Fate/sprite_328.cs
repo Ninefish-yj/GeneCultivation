@@ -14,7 +14,7 @@ namespace Code.Realm.AbilityCodex
             float theirs = pCtx.Target != null && pCtx.Target.isAlive() ? pCtx.Target.getHealthRatio() : 0.5f;
             // 秤盘落下，双方先被定住，再论轻重。
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.2f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1f);
             if (mine + 0.08f * pCtx.Stage >= theirs)
             {
                 // 重者胜：那一端沉了下去。

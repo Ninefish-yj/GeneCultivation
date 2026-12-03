@@ -2,242 +2,242 @@ namespace Code.Realm.AbilityCodex
 {
     internal static partial class AbilityCodexTechniqueData
     {
-        // Time 系技巧子集：槽位技能引用 A 套 SchoolData 既有 CodexSkill 实例，不重复抄写图元参数。
+        // Time 系技巧子集：槽位直接持有 CodexSkill 记录（语义 + 特效选型）。
         internal static readonly CodexTechniqueSet[] Time =
         {
             CodexTechniqueSet.Of("sprite_199",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_199", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_199", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_199", 0, 2))
+                    new CodexSkill("缓步", "让敌人脚下时间凝滞，行动迟缓如陷泥沼", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedTimeHourglass", "DetailedVoidDistortion", 0xC8B898, 0.5f, 3.00f, "slowness", 1),
+                    new CodexSkill("滞流", "目标周身时间减速，动作与呼吸一同变慢", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedTimeHourglass", "DetailedVoidDistortion", 0xC8B898, 0.7f, 3.00f, "slowness", 3),
+                    new CodexSkill("时陷", "一片区域坠入慢时，众人如行走于水中", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedTimeHourglass", "DetailedVoidDistortion", 0xC8B898, 1.0f, 3.00f, "slowness", 5))
             ),
             CodexTechniqueSet.Of("sprite_200",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_200", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_200", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_200", 0, 2))
+                    new CodexSkill("快意", "让主观时间略快，一瞬之间多出一念", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedTimeHourglass", "DetailedFireVortex", 0xE8C878, 0.5f, 2.00f, "dodge", 1),
+                    new CodexSkill("疾影", "主观时间加速，旁人只见残影闪动", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedTimeHourglass", "DetailedFireVortex", 0xE8C878, 0.8f, 2.00f, "dodge", 3),
+                    new CodexSkill("瞬息", "时间快如奔流，一息之间连出数招", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomClockHand", "DetailedFireVortex", 0xE8C878, 1.1f, 2.00f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_201",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_201", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_201", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_201", 0, 2)),
+                    new CodexSkill("倒回", "把一息前的事退回，撤销刚发生的动作", AbilityEffectKind.Utility, AbilityFxPattern.Burst, "DetailedTimeHourglass", "DetailedVoidDistortion", 0xB8A8E8, 0.5f, 2.00f, "dodge", 1),
+                    new CodexSkill("回朔", "身体一晃退回几息前，伤口如未发生", AbilityEffectKind.Utility, AbilityFxPattern.Burst, "DetailedTimeHourglass", "DetailedVoidDistortion", 0xB8A8E8, 0.8f, 2.00f, "dodge", 3),
+                    new CodexSkill("重来", "把这一小段时光退回，代价是记忆留白", AbilityEffectKind.Utility, AbilityFxPattern.Burst, "AtomTimeRipple", "DetailedVoidDistortion", 0xB8A8E8, 1.1f, 2.50f, "dodge", 5)),
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_201", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_201", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_201", 2, 2))
+                    new CodexSkill("退时", "大范围倒回数息，刚发生的事就此抹去", AbilityEffectKind.Utility, AbilityFxPattern.Field, "AtomSandFlow", "DetailedVoidDistortion", 0xB8A8E8, 1.4f, 4.00f, "dodge", 7),
+                    new CodexSkill("回天", "逆转战场局势，众人状态退回开战之前", AbilityEffectKind.Utility, AbilityFxPattern.Field, "AtomTimeRipple", "DetailedVoidDistortion", 0xB8A8E8, 1.7f, 4.50f, "dodge", 8),
+                    new CodexSkill("溯光", "逆着时间长河回溯，代价是记忆错乱如麻", AbilityEffectKind.Utility, AbilityFxPattern.Wave, "AtomTimeRipple", "DetailedStarChart", 0xB8A8E8, 2.0f, 5.00f, "dodge", 9))
             ),
             CodexTechniqueSet.Of("sprite_202",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_202", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_202", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_202", 0, 2))
+                    new CodexSkill("慢半拍", "让目标感觉与动作错位，反应总是慢一截", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedTimeHourglass", "DetailedCompositeShockRings", 0xA8A0C8, 0.5f, 2.50f, "slowness", 1),
+                    new CodexSkill("脱节", "感官与肢体错开，出手总跟不上念头", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedTimeHourglass", "DetailedCompositeShockRings", 0xA8A0C8, 0.7f, 2.50f, "slowness", 3),
+                    new CodexSkill("错拍", "动作与意识彻底脱节，节节落后于人", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "AtomClockHand", "DetailedCompositeShockRings", 0xA8A0C8, 1.0f, 2.50f, "slowness", 5))
             ),
             CodexTechniqueSet.Of("sprite_203",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_203", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_203", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_203", 0, 2))
+                    new CodexSkill("皱肤", "让目标肌肤皱起、关节僵硬，气力渐衰", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedTimeHourglass", "DetailedRockSpikes", 0xB8A898, 0.6f, 2.50f, "weakened", 1),
+                    new CodexSkill("枯骨", "血肉干瘪、骨质脆化，力量随之流失", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedTimeHourglass", "DetailedRockSpikes", 0xB8A898, 0.9f, 2.50f, "weakened", 3),
+                    new CodexSkill("老朽", "数十年风霜灌入其身，须臾之间垂垂老矣", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "AtomClockHand", "DetailedRockSpikes", 0xB8A898, 1.2f, 2.50f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_204",
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_204", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_204", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_204", 0, 2))
+                    new CodexSkill("瞬步", "跳过一小段过程，身影凭空前进数尺", AbilityEffectKind.Move, AbilityFxPattern.Projectile, "DetailedTimeHourglass", "DetailedVoidDistortion", 0xC8A8E8, 0.6f, 3.00f, "dodge", 1),
+                    new CodexSkill("跳时", "省略中间的时间，直接出现在落点", AbilityEffectKind.Move, AbilityFxPattern.Projectile, "DetailedTimeHourglass", "DetailedVoidDistortion", 0xC8A8E8, 0.9f, 3.00f, "dodge", 3),
+                    new CodexSkill("跃迁", "跨越更长距离，代价是途中记忆断档", AbilityEffectKind.Move, AbilityFxPattern.Projectile, "AtomClockHand", "DetailedVoidDistortion", 0xC8A8E8, 1.2f, 3.00f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_205",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_205", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_205", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_205", 0, 2))
+                    new CodexSkill("顿一秒", "让一息时光凝固，箭矢悬停在半空", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomRune", "DetailedIceLotus", 0xB8D8E8, 0.6f, 3.00f, "frozen", 1),
+                    new CodexSkill("凝一刻", "世界静止一瞬，唯有念头仍在流转", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomRune", "DetailedIceLotus", 0xB8D8E8, 0.9f, 3.00f, "frozen", 3),
+                    new CodexSkill("停秒", "一秒时间完全静止，万物凝固如冰", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomClockHand", "DetailedIceLotus", 0xB8D8E8, 1.2f, 3.00f, "frozen", 5))
             ),
             CodexTechniqueSet.Of("sprite_206",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_206", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_206", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_206", 0, 2))
+                    new CodexSkill("旧伤唤", "让敌人旧伤隐隐作痛，动作稍显迟滞", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "AtomClockHand", "DetailedBloodMoon", 0xB8A888, 0.5f, 2.50f, "weakened", 1),
+                    new CodexSkill("岁月刻", "在目标身上刻下岁月，陈年伤痛齐齐复发", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "AtomClockHand", "DetailedBloodMoon", 0xB8A888, 0.8f, 2.50f, "weakened", 3),
+                    new CodexSkill("沧桑印", "岁月之痕深入骨髓，令其气力迅速衰退", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "AtomClockHand", "DetailedBloodMoon", 0xB8A888, 1.1f, 2.50f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_207",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_207", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_207", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_207", 0, 2)),
+                    new CodexSkill("先看一步", "预见数息后的动作，提前挪到安全处", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedStarChart", "DetailedTimeHourglass", 0xB8A8E8, 0.5f, 2.00f, "dodge", 1),
+                    new CodexSkill("先知", "眼前浮现几息后的画面，从容避让", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedStarChart", "DetailedTimeHourglass", 0xB8A8E8, 0.8f, 2.00f, "dodge", 3),
+                    new CodexSkill("预兆", "未来之影清晰浮现，处处料敌先机", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedStarChart", "DetailedTimeHourglass", 0xB8A8E8, 1.1f, 2.50f, "dodge", 5)),
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_207", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_207", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_207", 1, 2))
+                    new CodexSkill("预知之盾", "预见来袭轨迹，凝成护盾挡在身前", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "DetailedStarChart", "DetailedHolyWheel", 0xB8A8E8, 0.8f, 2.00f, "shield", 3),
+                    new CodexSkill("先机壁", "预判攻击方向，时间之壁先一步立起", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "DetailedStarChart", "DetailedHolyWheel", 0xB8A8E8, 1.0f, 2.50f, "shield", 5),
+                    new CodexSkill("万全之阵", "预见千般杀招，布下层层护佑", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedStarChart", "DetailedSealArray", 0xB8A8E8, 1.2f, 3.00f, "shield", 7))
             ),
             CodexTechniqueSet.Of("sprite_208",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_208", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_208", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_208", 0, 2))
+                    new CodexSkill("刻时", "在目标身上种下一道无形倒计时", AbilityEffectKind.Dot, AbilityFxPattern.Attach, "AtomClockHand", "DetailedRuneMandal", 0xC8A8D8, 0.6f, 2.50f, "stunned", 1),
+                    new CodexSkill("数息", "倒计时归零时，目标被时间冲击一震", AbilityEffectKind.Dot, AbilityFxPattern.Attach, "AtomClockHand", "DetailedRuneMandal", 0xC8A8D8, 0.9f, 2.50f, "stunned", 3),
+                    new CodexSkill("归零", "计时归零，时间之力轰然炸开", AbilityEffectKind.Dot, AbilityFxPattern.Attach, "AtomClockHand", "DetailedRuneMandal", 0xC8A8D8, 1.2f, 2.50f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_209",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_209", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_209", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_209", 0, 2))
+                    new CodexSkill("定姿", "被击退时定住身形，保住最后一口气", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "AtomClockHand", "DetailedHolyWheel", 0xE8C8A0, 0.6f, 2.00f, "shield", 1),
+                    new CodexSkill("回光", "倒下前一刻被定格，身体停在半空不坠", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "AtomClockHand", "DetailedHolyWheel", 0xE8C8A0, 0.9f, 2.00f, "shield", 3),
+                    new CodexSkill("定魂", "把状态钉在生前一刻，伤势暂不结算", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "AtomClockHand", "DetailedHolyWheel", 0xE8C8A0, 1.2f, 2.00f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_210",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_210", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_210", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_210", 1, 2)),
+                    new CodexSkill("相位盾", "错开的相位化作屏障，挡下致命一击", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "AtomClockHand", "DetailedHolyWheel", 0xA8A0C8, 0.8f, 2.00f, "shield", 3),
+                    new CodexSkill("时隙壁", "藏在时间的缝隙里，攻击无从着力", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "AtomTimeRipple", "DetailedHolyWheel", 0xA8A0C8, 1.0f, 2.50f, "shield", 5),
+                    new CodexSkill("错相护体", "多重错相护身，伤害被分散到别的时间", AbilityEffectKind.Shield, AbilityFxPattern.Field, "AtomTimeRipple", "DetailedSealArray", 0xA8A0C8, 1.2f, 3.00f, "shield", 7)),
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_210", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_210", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_210", 2, 2))
+                    new CodexSkill("游离", "长时间游离于时间之外，敌人无从下手", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomTimeRipple", "DetailedVoidDistortion", 0xA8A0C8, 1.4f, 2.50f, "dodge", 7),
+                    new CodexSkill("时外身", "几乎脱离此世，刀剑如穿虚影", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomTimeRipple", "DetailedVoidDistortion", 0xA8A0C8, 1.7f, 2.50f, "dodge", 8),
+                    new CodexSkill("不入轮回", "彻底错开此世时间，代价是几乎忘了归路", AbilityEffectKind.Buff, AbilityFxPattern.Wave, "AtomTimeRipple", "DetailedVoidDistortion", 0xA8A0C8, 2.0f, 3.00f, "dodge", 9))
             ),
             CodexTechniqueSet.Of("sprite_211",
                 new CodexTechniqueSlot(TechniqueId.Melee, TechniqueIds.DisplayName(TechniqueId.Melee),
-                    TechniqueSkillRef.SchoolSkill("sprite_211", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_211", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_211", 0, 2))
+                    new CodexSkill("岁月斩", "把时间压成薄刃，斩中处皮肤微皱", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "AtomClockHand", "DetailedGlassShatter", 0xC8A8B8, 0.7f, 2.50f, "weakened", 1),
+                    new CodexSkill("光阴刃", "时光之刃划过，伤口瞬间染上岁月", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "AtomClockHand", "DetailedGlassShatter", 0xC8A8B8, 1.1f, 2.50f, "weakened", 3),
+                    new CodexSkill("斩光阴", "一刀斩断光阴，被斩者须臾老去数分", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "AtomClockHand", "DetailedGlassShatter", 0xC8A8B8, 1.4f, 2.50f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_212",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_212", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_212", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_212", 0, 2))
+                    new CodexSkill("困一息", "把目标困进一息循环，反复经历同一刻", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomSandFlow", "DetailedSealArray", 0xB098C8, 0.7f, 2.50f, "stunned", 1),
+                    new CodexSkill("时光牢", "敌人被困在循环里，出拳便回到原点", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomSandFlow", "DetailedSealArray", 0xB098C8, 1.1f, 2.50f, "stunned", 3),
+                    new CodexSkill("轮回狱", "把目标锁进时间的牢狱，挣扎无门", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomSandFlow", "DetailedSealArray", 0xB098C8, 1.4f, 3.00f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_213",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_213", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_213", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_213", 0, 2))
+                    new CodexSkill("皱发", "目标发丝瞬间花白、皮肤松弛数分", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "AtomSandFlow", "DetailedBloodMoon", 0xB8A888, 0.7f, 2.50f, "weakened", 1),
+                    new CodexSkill("瞬老", "数十年光阴灌顶，身体须臾间老去", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "AtomSandFlow", "DetailedBloodMoon", 0xB8A888, 1.1f, 2.50f, "weakened", 3),
+                    new CodexSkill("一夜暮年", "让目标一瞬跨入暮年，站都站不稳", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "AtomSandFlow", "DetailedBloodMoon", 0xB8A888, 1.4f, 2.50f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_214",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_214", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_214", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_214", 0, 2))
+                    new CodexSkill("窥一线", "瞥见未来一瞬，趋吉避凶", AbilityEffectKind.Utility, AbilityFxPattern.Buff, "DetailedStarChart", "DetailedTimeHourglass", 0xB8A8E8, 0.6f, 3.00f, "dodge", 1),
+                    new CodexSkill("观分支", "眼前分出数条未来，择其善者而行", AbilityEffectKind.Utility, AbilityFxPattern.Buff, "DetailedStarChart", "DetailedTimeHourglass", 0xB8A8E8, 0.9f, 3.00f, "dodge", 3),
+                    new CodexSkill("预见未来", "看清未来多种可能，踏向唯一的胜机", AbilityEffectKind.Utility, AbilityFxPattern.Buff, "DetailedStarChart", "DetailedTimeHourglass", 0xB8A8E8, 1.2f, 3.00f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_215",
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_215", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_215", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_215", 0, 2)),
+                    new CodexSkill("退数息", "让身边数息的时间倒流，局势回拨", AbilityEffectKind.Utility, AbilityFxPattern.Field, "AtomSandFlow", "DetailedVoidDistortion", 0xC8B898, 0.8f, 4.00f, "dodge", 1),
+                    new CodexSkill("倒转", "战场倒退几息，攻击回到手中", AbilityEffectKind.Utility, AbilityFxPattern.Field, "AtomSandFlow", "DetailedVoidDistortion", 0xC8B898, 1.3f, 4.00f, "dodge", 3),
+                    new CodexSkill("时光回溯", "一定范围的时间倒回数息，局势重来", AbilityEffectKind.Utility, AbilityFxPattern.Field, "AtomSandFlow", "DetailedVoidDistortion", 0xC8B898, 1.7f, 4.00f, "dodge", 5)),
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_215", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_215", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_215", 1, 2))
+                    new CodexSkill("回溯步", "让自身退回数息前的位置，出其不意", AbilityEffectKind.Move, AbilityFxPattern.Projectile, "AtomClockHand", "DetailedVoidDistortion", 0xC8B898, 1.3f, 3.00f, "dodge", 3),
+                    new CodexSkill("折返影", "身影在时间线来回折跃，捉摸不定", AbilityEffectKind.Move, AbilityFxPattern.Projectile, "AtomTimeRipple", "DetailedVoidDistortion", 0xC8B898, 1.5f, 3.50f, "dodge", 5),
+                    new CodexSkill("逆流身", "逆着时间流瞬移，绕到敌人身后", AbilityEffectKind.Move, AbilityFxPattern.Burst, "AtomTimeRipple", "DetailedVoidDistortion", 0xC8B898, 1.8f, 4.00f, "dodge", 7))
             ),
             CodexTechniqueSet.Of("sprite_216",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_216", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_216", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_216", 0, 2))
+                    new CodexSkill("拨钟", "悄悄拨快目标寿命之钟，气息略衰", AbilityEffectKind.Dot, AbilityFxPattern.Attach, "AtomSandFlow", "DetailedSoulLantern", 0xC8B898, 0.8f, 2.50f, "weakened", 1),
+                    new CodexSkill("倒计时", "寿命之钟飞速转动，身体随之衰弱", AbilityEffectKind.Dot, AbilityFxPattern.Attach, "AtomSandFlow", "DetailedSoulLantern", 0xC8B898, 1.2f, 2.50f, "weakened", 3),
+                    new CodexSkill("催寿", "寿元如沙漏倾泻，气息肉眼可见地萎靡", AbilityEffectKind.Dot, AbilityFxPattern.Attach, "AtomSandFlow", "DetailedSoulLantern", 0xC8B898, 1.6f, 2.50f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_217",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_217", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_217", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_217", 0, 2)),
+                    new CodexSkill("小凝滞", "身周时间变慢，飞矢如游丝", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomSandFlow", "DetailedIceLotus", 0xC8B898, 1.0f, 4.00f, "frozen", 1),
+                    new CodexSkill("凝滞域", "领域内时间近乎凝固，万物迟缓", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomSandFlow", "DetailedIceLotus", 0xC8B898, 1.4f, 4.00f, "frozen", 3),
+                    new CodexSkill("静止领域", "展开一片时间静止的领域，其中万物停滞", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomSandFlow", "DetailedIceLotus", 0xC8B898, 1.9f, 4.00f, "frozen", 5)),
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_217", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_217", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_217", 1, 2))
+                    new CodexSkill("时压", "领域内时间压顶，众人行动迟缓、气力难提", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "AtomSandFlow", "DetailedIceLotus", 0xC8B898, 1.4f, 3.50f, "slowness", 3),
+                    new CodexSkill("凝压", "凝滞之力压身，敌人举步维艰", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "AtomSandFlow", "DetailedIceLotus", 0xC8B898, 1.8f, 3.50f, "slowness", 5),
+                    new CodexSkill("滞域", "领域之内时间如铅，磨去敌人的锋芒", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "AtomTimeRipple", "DetailedIceLotus", 0xC8B898, 2.0f, 4.00f, "slowness", 7))
             ),
             CodexTechniqueSet.Of("sprite_218",
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_218", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_218", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_218", 0, 2)),
+                    new CodexSkill("还物", "让一小片区域回到昨日此刻", AbilityEffectKind.Utility, AbilityFxPattern.Field, "AtomTimeRipple", "DetailedWorldTree", 0xC8B898, 1.0f, 4.50f, "dodge", 1),
+                    new CodexSkill("昨日重现", "区域回到昨日，人与物归位如初", AbilityEffectKind.Utility, AbilityFxPattern.Field, "AtomTimeRipple", "DetailedWorldTree", 0xC8B898, 1.5f, 4.50f, "dodge", 3),
+                    new CodexSkill("还天", "令战场回到昨日此刻，敌阵未成", AbilityEffectKind.Utility, AbilityFxPattern.Field, "AtomTimeRipple", "DetailedWorldTree", 0xC8B898, 2.0f, 4.50f, "dodge", 5)),
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_218", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_218", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_218", 1, 2))
+                    new CodexSkill("还气", "把状态退回昨日，气力重新充盈", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomTimeRipple", "DetailedHealingBloom", 0xC8B898, 1.5f, 2.50f, "shield", 3),
+                    new CodexSkill("还神", "精神退回未疲之时，重新抖擞", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomTimeRipple", "DetailedHealingBloom", 0xC8B898, 1.9f, 2.50f, "shield", 5),
+                    new CodexSkill("还全", "让全队退回昨日鼎盛，代价是疲惫席卷", AbilityEffectKind.Buff, AbilityFxPattern.Field, "AtomTimeRipple", "DetailedHealingBloom", 0xC8B898, 2.0f, 3.00f, "shield", 7))
             ),
             CodexTechniqueSet.Of("sprite_219",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_219", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_219", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_219", 0, 2))
+                    new CodexSkill("催一瞬", "让目标体验数载风霜，脚步微乱", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "AtomTimeRipple", "DetailedBloodMoon", 0xC8B898, 1.0f, 2.50f, "weakened", 1),
+                    new CodexSkill("岁月杀", "把半生岁月压进一瞬，令其轰然受创", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "AtomTimeRipple", "DetailedBloodMoon", 0xC8B898, 1.5f, 2.50f, "weakened", 3),
+                    new CodexSkill("杀一生", "一生岁月压顶，从青年到垂暮只一瞬", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "AtomTimeRipple", "DetailedBloodMoon", 0xC8B898, 2.0f, 2.50f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_220",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_220", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_220", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_220", 0, 2))
+                    new CodexSkill("撕缝", "撕开一道时间裂缝，目标身形一晃", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedTimeHourglass", 0x9A7FD8, 1.0f, 3.00f, "stunned", 1),
+                    new CodexSkill("时空断裂", "目标被卷入裂缝，迷失于时间长河", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedTimeHourglass", 0x9A7FD8, 1.5f, 3.00f, "stunned", 3),
+                    new CodexSkill("裂长河", "撕开深缝，敌人坠入乱流难返", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedTimeHourglass", 0x9A7FD8, 2.0f, 3.00f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_221",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_221", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_221", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_221", 1, 2)),
+                    new CodexSkill("逆伤盾", "把伤害倒流回去，化作护身之盾", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "AtomTimeRipple", "DetailedHolyWheel", 0xC8B898, 1.7f, 2.00f, "shield", 3),
+                    new CodexSkill("返壁", "来袭之力被倒流弹回，反伤其身", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "AtomTimeRipple", "DetailedHolyWheel", 0xC8B898, 2.0f, 2.50f, "shield", 5),
+                    new CodexSkill("逆流护阵", "撑起逆流护阵，伤害尽数退回", AbilityEffectKind.Shield, AbilityFxPattern.Field, "AtomTimeRipple", "DetailedHolyWheel", 0xC8B898, 2.0f, 3.00f, "shield", 7)),
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_221", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_221", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_221", 0, 2))
+                    new CodexSkill("还伤", "让一处伤口倒回未伤之时", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "AtomTimeRipple", "DetailedHolyWheel", 0xC8B898, 1.1f, 2.00f, "shield", 1),
+                    new CodexSkill("时光倒流", "把已发生的事逆转，伤痕如未存在", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "AtomTimeRipple", "DetailedHolyWheel", 0xC8B898, 1.7f, 2.00f, "shield", 3),
+                    new CodexSkill("还完好", "胸膛的伤口彻底复原，如从未被击穿", AbilityEffectKind.Heal, AbilityFxPattern.Buff, "AtomTimeRipple", "DetailedHolyWheel", 0xC8B898, 2.0f, 2.00f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_222",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_222", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_222", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_222", 0, 2))
+                    new CodexSkill("拨弦", "轻拨命运之弦，让结局悄然临近", AbilityEffectKind.Dot, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedTimeHourglass", 0x8AA8E8, 1.1f, 2.50f, "weakened", 1),
+                    new CodexSkill("命数加速", "命运进程加速，敌人走向注定败亡", AbilityEffectKind.Dot, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedTimeHourglass", 0x8AA8E8, 1.7f, 2.50f, "weakened", 3),
+                    new CodexSkill("催尽命", "命运线飞速收束，气息随之衰败", AbilityEffectKind.Dot, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedTimeHourglass", 0x8AA8E8, 2.0f, 2.50f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_223",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_223", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_223", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_223", 0, 2))
+                    new CodexSkill("拉长一瞬", "把一瞬拉长，多出几个念头的时间", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomTimeRipple", "DetailedVoidDistortion", 0xC8B898, 1.1f, 2.00f, "dodge", 1),
+                    new CodexSkill("永恒一瞬", "一瞬之内完成数招，敌人应接不暇", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomTimeRipple", "DetailedVoidDistortion", 0xC8B898, 1.7f, 2.00f, "dodge", 3),
+                    new CodexSkill("刹那永恒", "把一瞬活成永恒，动作如潮水连绵", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomTimeRipple", "DetailedVoidDistortion", 0xC8B898, 2.0f, 2.00f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_224",
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_224", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_224", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_224", 0, 2))
+                    new CodexSkill("蒙尘", "让一小片区域悄然老去，器物蒙尘", AbilityEffectKind.Terrain, AbilityFxPattern.Field, "AtomTimeRipple", "DetailedVoidDistortion", 0xC8B898, 1.1f, 4.50f, "weakened", 1),
+                    new CodexSkill("荒芜", "区域内草木枯黄、蛛网密布", AbilityEffectKind.Terrain, AbilityFxPattern.Field, "AtomTimeRipple", "DetailedVoidDistortion", 0xC8B898, 1.7f, 4.50f, "weakened", 3),
+                    new CodexSkill("岁月无声", "一方庭院数息间荒草丛生、岁月斑驳", AbilityEffectKind.Terrain, AbilityFxPattern.Field, "AtomTimeRipple", "DetailedVoidDistortion", 0xC8B898, 2.0f, 4.50f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_225",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_225", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_225", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_225", 0, 2))
+                    new CodexSkill("小悖论", "制造小小时间矛盾，令目标认知一乱", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedTimeHourglass", 0x9A7FD8, 1.1f, 2.50f, "stunned", 1),
+                    new CodexSkill("时光倒错", "让目标的存在产生矛盾，开始崩解", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedTimeHourglass", 0x9A7FD8, 1.7f, 2.50f, "stunned", 3),
+                    new CodexSkill("悖论崩解", "被击中者深陷矛盾，存在逐渐溃散", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedTimeHourglass", 0x9A7FD8, 2.0f, 2.50f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_226",
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_226", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_226", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_226", 0, 2)),
+                    new CodexSkill("小逆流", "让身周时间微微倒流，器物回归", AbilityEffectKind.Utility, AbilityFxPattern.Field, "AtomArc", "DetailedStarChart", 0xC8B898, 1.1f, 4.50f, "dodge", 1),
+                    new CodexSkill("逆流", "区域内时间整体倒流，万物逆行", AbilityEffectKind.Utility, AbilityFxPattern.Field, "AtomArc", "DetailedStarChart", 0xC8B898, 1.7f, 4.50f, "dodge", 3),
+                    new CodexSkill("倒转乾坤", "箭倒飞回弦，破碎重归完整，敌人倒退", AbilityEffectKind.Utility, AbilityFxPattern.Field, "AtomArc", "DetailedStarChart", 0xC8B898, 2.0f, 4.50f, "dodge", 5)),
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_226", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_226", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_226", 1, 2))
+                    new CodexSkill("逆步", "逆着时间流动，身影向后漂移", AbilityEffectKind.Move, AbilityFxPattern.Projectile, "AtomArc", "DetailedStarChart", 0xC8B898, 1.7f, 3.00f, "dodge", 3),
+                    new CodexSkill("逆流身", "借逆流之力瞬移，绕到敌人身后", AbilityEffectKind.Move, AbilityFxPattern.Projectile, "AtomArc", "DetailedStarChart", 0xC8B898, 2.0f, 3.50f, "dodge", 5),
+                    new CodexSkill("逆河跃", "逆着时间长河跃迁，来去无踪", AbilityEffectKind.Move, AbilityFxPattern.Burst, "AtomArc", "DetailedStarChart", 0xC8B898, 2.0f, 4.00f, "dodge", 7))
             ),
             CodexTechniqueSet.Of("sprite_227",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_227", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_227", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_227", 0, 2))
+                    new CodexSkill("瞥一眼", "瞥见眼前之物的片刻过去", AbilityEffectKind.Utility, AbilityFxPattern.Buff, "AtomArc", "DetailedStarChart", 0xC8B898, 1.1f, 4.50f, "stunned", 1),
+                    new CodexSkill("观往昔", "看见一地的过往，寻到蛛丝马迹", AbilityEffectKind.Utility, AbilityFxPattern.Buff, "AtomArc", "DetailedStarChart", 0xC8B898, 1.7f, 4.50f, "stunned", 3),
+                    new CodexSkill("时间之眼", "一眼看尽某地的过去与未来", AbilityEffectKind.Utility, AbilityFxPattern.Buff, "AtomArc", "DetailedStarChart", 0xC8B898, 2.0f, 4.50f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_228",
                 new CodexTechniqueSlot(TechniqueId.Melee, TechniqueIds.DisplayName(TechniqueId.Melee),
-                    TechniqueSkillRef.SchoolSkill("sprite_228", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_228", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_228", 0, 2))
+                    new CodexSkill("岁月斩", "凝一柄锈迹古刃，斩处微显衰败", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "AtomArc", "DetailedDebrisCone", 0xC8B898, 1.1f, 3.00f, "weakened", 1),
+                    new CodexSkill("岁月之刃", "古刃承载岁月之重，斩处腐朽崩解", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "AtomArc", "DetailedDebrisCone", 0xC8B898, 1.7f, 3.00f, "weakened", 3),
+                    new CodexSkill("古刃一斩", "岁月之刃轰然斩下，万物皆衰", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "AtomArc", "DetailedDebrisCone", 0xC8B898, 2.0f, 3.00f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_229",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_229", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_229", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_229", 0, 2)),
+                    new CodexSkill("窥因果", "看见敌人前世今生的牵绊", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedSoulLantern", "DetailedTimeHourglass", 0x8FC8C0, 1.1f, 3.00f, "stunned", 1),
+                    new CodexSkill("轮回眼", "看穿轮回，一击命中其命门", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedSoulLantern", "DetailedTimeHourglass", 0x8FC8C0, 1.7f, 3.00f, "stunned", 3),
+                    new CodexSkill("前世今生", "攻其前世今生的弱点，直捣因果", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedSoulLantern", "DetailedTimeHourglass", 0x8FC8C0, 2.0f, 3.00f, "stunned", 5)),
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_229", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_229", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_229", 1, 2))
+                    new CodexSkill("因果蚀", "扰动因果，令其前世旧伤反噬", AbilityEffectKind.Dot, AbilityFxPattern.Attach, "DetailedSoulLantern", "DetailedTimeHourglass", 0x8FC8C0, 1.7f, 2.50f, "weakened", 3),
+                    new CodexSkill("轮回蚀", "让目标陷入轮回的痛楚，绵绵不绝", AbilityEffectKind.Dot, AbilityFxPattern.Attach, "DetailedSoulLantern", "DetailedTimeHourglass", 0x8FC8C0, 2.0f, 2.50f, "weakened", 5),
+                    new CodexSkill("宿业燃", "点燃其宿世业力，灼烧不熄", AbilityEffectKind.Dot, AbilityFxPattern.Field, "DetailedSoulLantern", "DetailedTimeHourglass", 0x8FC8C0, 2.0f, 3.00f, "weakened", 7))
             ),
             CodexTechniqueSet.Of("sprite_230",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_230", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_230", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_230", 0, 2))
+                    new CodexSkill("窥尽头", "让目标瞥见时间尽头的一丝虚无", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "AtomArc", "DetailedAbyssRift", 0xC8B898, 1.1f, 3.00f, "stunned", 1),
+                    new CodexSkill("时光尽头", "敌人眼中闪过世界终结的景象，意志动摇", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "AtomArc", "DetailedAbyssRift", 0xC8B898, 1.7f, 3.00f, "stunned", 3),
+                    new CodexSkill("坠虚无", "让目标坠入终结的虚无，心神崩溃", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "AtomArc", "DetailedAbyssRift", 0xC8B898, 2.0f, 3.00f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_231",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_231", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_231", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_231", 0, 2))
+                    new CodexSkill("定一息", "把状态锚定一刻，容颜气息不改", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomArc", "DetailedHolyWheel", 0xC8B898, 1.1f, 2.00f, "shield", 1),
+                    new CodexSkill("岁月永恒", "锚定在永恒的一刻，数十年不改", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomArc", "DetailedHolyWheel", 0xC8B898, 1.7f, 2.00f, "shield", 3),
+                    new CodexSkill("不老身", "将存在锚定，时光再难侵染分毫", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomArc", "DetailedHolyWheel", 0xC8B898, 2.0f, 2.00f, "shield", 5))
             ),
         };
     }

@@ -14,7 +14,7 @@ namespace Code.Realm.AbilityCodex
             bool chained = AbilityKit.ConsumeMark(pCtx, pCtx.Target);
             AbilityKit.Mark(pCtx, pCtx.Target);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 2f + pCtx.Stage * 0.4f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.6f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.6f);
             if (chained)
             {
                 // 旧账已被锁死，此刻一并结算。

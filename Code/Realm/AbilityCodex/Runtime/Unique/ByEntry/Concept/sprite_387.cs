@@ -16,7 +16,7 @@ namespace Code.Realm.AbilityCodex
 
             if (pCtx.Target != null)
             {
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 2f);
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 2f);
                 AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
                     AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.1f);
             }

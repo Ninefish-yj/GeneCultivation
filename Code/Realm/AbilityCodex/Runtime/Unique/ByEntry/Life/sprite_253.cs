@@ -12,7 +12,7 @@ namespace Code.Realm.AbilityCodex
             float radius = Mathf.Clamp(pCtx.Entry.Radius * (1.1f + pCtx.Stage * 0.1f), 1.4f, 8f);
             // 菌丝无声铺开，成一张能感知也能束缚的网
             AbilityKit.SpawnField(pCtx, radius, 5f + pCtx.Stage * 0.5f, 0.8f, true);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.6f + pCtx.Stage * 0.4f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.6f + pCtx.Stage * 0.4f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 2f);
             if (pCtx.Target != null && pCtx.Target.isAlive())
                 // 踩上去的人位置就暴露了

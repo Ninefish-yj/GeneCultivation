@@ -18,7 +18,7 @@ namespace Code.Realm.AbilityCodex
                 return;
             }
 
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 2.5f + pCtx.Stage * 0.5f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 2.5f + pCtx.Stage * 0.5f);
             AbilityKit.SelfStatus(pCtx.Caster, "slowness", 1.5f);
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.18f);

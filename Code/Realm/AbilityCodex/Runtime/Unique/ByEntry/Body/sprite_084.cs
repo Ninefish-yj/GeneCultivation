@@ -15,7 +15,7 @@ namespace Code.Realm.AbilityCodex
             // 影子上一次已经搭上了，这一次就能把它钉死（标记循环，非 Stage）
             bool bound = AbilityKit.ConsumeMark(pCtx, pCtx.Target);
 
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted",
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"),
                 (bound ? 2.2f : 1.5f) + pCtx.Stage * 0.6f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius * 0.9f, "slowness", 3f + pCtx.Stage);
 

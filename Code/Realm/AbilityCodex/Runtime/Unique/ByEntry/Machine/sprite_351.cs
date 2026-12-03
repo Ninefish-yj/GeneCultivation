@@ -13,7 +13,7 @@ namespace Code.Realm.AbilityCodex
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.15f, 1.6f, 8f);
             AbilityKit.SpawnField(pCtx, radius, 2.6f + pCtx.Stage * 0.4f, 0.7f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.6f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.4f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.4f);
         }
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)

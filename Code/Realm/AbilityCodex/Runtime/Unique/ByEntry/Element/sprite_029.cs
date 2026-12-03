@@ -14,7 +14,7 @@ namespace Code.Realm.AbilityCodex
 
             // 一层温度极低、看不见的薄冰：透明度极高，踩上去才知道。
             AbilityKit.SpawnField(pCtx, radius, 5f + pCtx.Stage, 1f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.2f + pCtx.Stage * 0.3f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.2f + pCtx.Stage * 0.3f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "frozen", 1.4f);
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, damage * 0.05f);
 

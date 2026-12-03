@@ -11,7 +11,7 @@ namespace Code.Realm.AbilityCodex
         {
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.05f, 1.5f, 7f);
             AbilityKit.SpawnField(pCtx, radius, 4f + pCtx.Stage, 1f, true);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 2f + pCtx.Stage * 0.4f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 2f + pCtx.Stage * 0.4f);
             if (pCtx.Target != null)
             {
                 AbilityKit.Mark(pCtx, pCtx.Target);

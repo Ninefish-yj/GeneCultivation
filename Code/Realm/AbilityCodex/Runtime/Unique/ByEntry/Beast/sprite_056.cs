@@ -19,14 +19,14 @@ namespace Code.Realm.AbilityCodex
             if (dist < 2.5f)
             {
                 // 踩在网心：越挣越紧，直接被粘死当场
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 2f + pCtx.Stage * 0.5f);
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 2f + pCtx.Stage * 0.5f);
                 AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.5f);
                 AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, damage * 0.1f);
             }
             else
             {
                 // 只是蹚到网边：粘住脚踝，挣脱得费些力气
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1f + pCtx.Stage * 0.3f);
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1f + pCtx.Stage * 0.3f);
                 AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 2f + pCtx.Stage);
                 AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 2f);
             }

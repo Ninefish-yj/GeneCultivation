@@ -16,7 +16,7 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 3f);
             // 已近衰亡者在领域里被钉在原地
             if (pCtx.Target != null && pCtx.Target.getHealthRatio() < 0.5f)
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.5f);
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.5f);
             if (pCtx.Stage >= 3)
                 AbilityKit.SelfStatus(pCtx.Caster, "weakened", 9f);
         }

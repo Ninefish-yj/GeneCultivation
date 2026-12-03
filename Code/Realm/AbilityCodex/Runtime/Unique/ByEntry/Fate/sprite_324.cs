@@ -13,7 +13,7 @@ namespace Code.Realm.AbilityCodex
             float power = AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry);
             bool rewritten = AbilityKit.ConsumeMark(pCtx, pCtx.Target);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", rewritten ? 2.2f : 1.2f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.2f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.2f);
             if (!rewritten)
             {
                 // 第一层：先刻下可被改写的命格。

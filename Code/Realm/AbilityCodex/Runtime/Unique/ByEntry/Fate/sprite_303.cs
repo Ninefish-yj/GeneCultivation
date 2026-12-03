@@ -15,7 +15,7 @@ namespace Code.Realm.AbilityCodex
             bool bound = pCtx.Target != null && pCtx.Target.isAlive()
                 && Vector2.Distance(pCtx.Target.current_position, pCtx.Center) <= radius;
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.5f + pCtx.Stage * 0.4f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 2f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 2f);
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, power * 0.12f);
             if (bound)
             {

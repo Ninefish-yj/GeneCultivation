@@ -2,222 +2,222 @@ namespace Code.Realm.AbilityCodex
 {
     internal static partial class AbilityCodexTechniqueData
     {
-        // Element 系技巧子集：槽位技能引用 A 套 SchoolData 既有 CodexSkill 实例，不重复抄写图元参数。
+        // Element 系技巧子集：槽位直接持有 CodexSkill 记录（语义 + 特效选型）。
         internal static readonly CodexTechniqueSet[] Element =
         {
             CodexTechniqueSet.Of("sprite_001",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_001", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_001", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_001", 1, 2))
+                    new CodexSkill("闷烧", "火星钻入皮肉缓缓闷烧", AbilityEffectKind.Dot, AbilityFxPattern.Attach, "HandEmber", "HandScorch", 0xFF6B2A, 0.70f, 1.00f, "burning", 3),
+                    new CodexSkill("阴燃", "无焰阴燃在暗处啃食生机", AbilityEffectKind.Dot, AbilityFxPattern.Field, "DetailedFireVortex", "AtomSmoke", 0xFF6B2A, 1.00f, 2.80f, "burning", 5),
+                    new CodexSkill("蚀烬", "余烬蚀体，灰飞骨冷", AbilityEffectKind.Dot, AbilityFxPattern.Field, "DetailedFireVortex", "DetailedBloodMoon", 0xFF6B2A, 1.40f, 3.20f, "burning", 7))
             ),
             CodexTechniqueSet.Of("sprite_002",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_002", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_002", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_002", 0, 2))
+                    new CodexSkill("引潮", "牵引水流改向奔流而去", AbilityEffectKind.Move, AbilityFxPattern.Wave, "DetailedWaterSpout", "DetailedWaterSpout", 0x2090FF, 0.50f, 3.00f, "slowness", 1),
+                    new CodexSkill("逆流", "命令河水逆势倒流而上", AbilityEffectKind.Move, AbilityFxPattern.Wave, "DetailedWaterSpout", "HandWaterStain", 0x2090FF, 0.80f, 3.50f, "slowness", 3),
+                    new CodexSkill("海啸", "掀起巨浪冲垮迎面来敌", AbilityEffectKind.Move, AbilityFxPattern.Wave, "DetailedWaterSpout", "DetailedSeaUpsideDown", 0x2090FF, 1.20f, 4.00f, "slowness", 5))
             ),
             CodexTechniqueSet.Of("sprite_003",
                 new CodexTechniqueSlot(TechniqueId.Ranged, TechniqueIds.DisplayName(TechniqueId.Ranged),
-                    TechniqueSkillRef.SchoolSkill("sprite_003", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_003", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_003", 1, 2))
+                    new CodexSkill("落雷", "引一道天雷当头劈下", AbilityEffectKind.Damage, AbilityFxPattern.Projectile, "DetailedStormCloud", "AtomArc", 0xFFE758, 0.80f, 1.50f, "stunned", 3),
+                    new CodexSkill("连环雷", "雷光连环轰击同一目标", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "DetailedStormCloud", "AtomCurrent", 0xFFE758, 1.10f, 2.00f, "stunned", 5),
+                    new CodexSkill("雷暴", "唤来小型雷暴倾泻而下", AbilityEffectKind.Damage, AbilityFxPattern.Field, "DetailedStormCloud", "DetailedThunderPrison", 0xFFE758, 1.40f, 3.00f, "stunned", 7))
             ),
             CodexTechniqueSet.Of("sprite_004",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_004", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_004", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_004", 0, 2))
+                    new CodexSkill("霜降", "触碰之物瞬间覆上白霜", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedIceLotus", "DetailedIceLotus", 0x9AD8FF, 0.60f, 3.50f, "frozen", 1),
+                    new CodexSkill("凝霜", "寒气凝结冻僵敌人关节", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedIceLotus", "DetailedGlassShatter", 0x9AD8FF, 0.85f, 4.00f, "frozen", 3),
+                    new CodexSkill("霜锁", "厚霜锁住一切活动之物", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedIceLotus", "DetailedIceBladeArray", 0x9AD8FF, 1.15f, 4.50f, "frozen", 5))
             ),
             CodexTechniqueSet.Of("sprite_005",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_005", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_005", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_005", 0, 2)),
+                    new CodexSkill("静水", "让水面静止映出此地过去", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "DetailedWaterSpout", "DetailedGlassShatter", 0x44A5FC, 0.60f, 2.00f, "shield", 1),
+                    new CodexSkill("镜影", "镜中幻影挡下迎面一击", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "DetailedWaterSpout", "DetailedGlassShatter", 0x44A5FC, 0.90f, 2.50f, "shield", 3),
+                    new CodexSkill("水镜壁", "升起水镜护住身后之人", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "DetailedWaterSpout", "DetailedGlassShatter", 0x44A5FC, 1.20f, 3.00f, "shield", 5)),
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_005", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_005", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_005", 1, 2))
+                    new CodexSkill("净泉", "镜中清泉涤去一身伤痛", AbilityEffectKind.Heal, AbilityFxPattern.Field, "DetailedWaterSpout", "DetailedHealingBloom", 0x44A5FC, 0.70f, 2.50f, "shield", 3),
+                    new CodexSkill("活水", "活水淌过伤口悄然愈合", AbilityEffectKind.Heal, AbilityFxPattern.Field, "DetailedWaterSpout", "DetailedHealingBloom", 0x44A5FC, 1.00f, 3.00f, "shield", 5),
+                    new CodexSkill("甘霖", "甘霖普降滋润整支队伍", AbilityEffectKind.Heal, AbilityFxPattern.Field, "DetailedWaterSpout", "DetailedHealingBloom", 0x44A5FC, 1.30f, 3.50f, "shield", 7))
             ),
             CodexTechniqueSet.Of("sprite_006",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_006", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_006", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_006", 0, 2))
+                    new CodexSkill("风化", "把岁月压缩成几秒侵蚀", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedRockSpikes", "DetailedDebrisCone", 0xA97E58, 0.60f, 3.00f, "weakened", 1),
+                    new CodexSkill("腐朽", "令金属生锈木材腐朽崩裂", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedRockSpikes", "DetailedDebrisCone", 0xA97E58, 0.90f, 3.50f, "weakened", 3),
+                    new CodexSkill("岁月蚀", "岁月碾过万物化为残渣", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedRockSpikes", "DetailedTectonicRift", 0xA97E58, 1.20f, 4.00f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_007",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_007", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_007", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_007", 0, 2))
+                    new CodexSkill("磁引", "唤起铁器悬浮投向一方", AbilityEffectKind.Control, AbilityFxPattern.Burst, "DetailedMagnetField", "DetailedMetalLotus", 0xFFEB56, 0.60f, 3.00f, "stunned", 1),
+                    new CodexSkill("磁暴", "铁器齐刷刷射向同一方向", AbilityEffectKind.Control, AbilityFxPattern.Burst, "DetailedMagnetField", "DetailedMetalLotus", 0xFFEB56, 0.90f, 3.50f, "stunned", 3),
+                    new CodexSkill("磁涡", "磁力漩涡绞住一切铁器", AbilityEffectKind.Control, AbilityFxPattern.Burst, "DetailedMagnetField", "AtomCurrent", 0xFFEB56, 1.20f, 4.00f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_008",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_008", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_008", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_008", 1, 2)),
+                    new CodexSkill("铁甲", "熔化的铁水凝成护体甲", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "DetailedMetalLotus", "DetailedFireVortex", 0xEC6031, 0.70f, 1.50f, "shield", 3),
+                    new CodexSkill("金甲", "液态金属裹身化作金甲", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "DetailedMetalLotus", "DetailedFireVortex", 0xEC6031, 1.00f, 2.00f, "shield", 5),
+                    new CodexSkill("不坏甲", "熔炉淬炼出不坏之身", AbilityEffectKind.Shield, AbilityFxPattern.Buff, "DetailedMetalLotus", "DetailedBloodMoon", 0xEC6031, 1.30f, 2.50f, "shield", 7)),
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_008", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_008", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_008", 0, 2))
+                    new CodexSkill("熔掌", "掌心发红熔化近身金属", AbilityEffectKind.Buff, AbilityFxPattern.Burst, "DetailedFireVortex", "DetailedBloodMoon", 0xEC6031, 0.60f, 2.00f, "rage", 1),
+                    new CodexSkill("炽心", "愤怒升温燃起炽热战意", AbilityEffectKind.Buff, AbilityFxPattern.Burst, "DetailedFireVortex", "DetailedBloodMoon", 0xEC6031, 0.90f, 2.50f, "rage", 3),
+                    new CodexSkill("熔炉怒", "心火燃到极致化作熔炉", AbilityEffectKind.Buff, AbilityFxPattern.Burst, "DetailedFireVortex", "DetailedBloodMoon", 0xEC6031, 1.20f, 3.00f, "rage", 5))
             ),
             CodexTechniqueSet.Of("sprite_009",
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_009", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_009", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_009", 0, 2))
+                    new CodexSkill("风道", "划出固定路径的定向风道", AbilityEffectKind.Move, AbilityFxPattern.Field, "DetailedWindCyclone", "DetailedWindCyclone", 0xFFED54, 0.50f, 3.50f, "dodge", 1),
+                    new CodexSkill("回廊", "风沿弧线卷走飞来之物", AbilityEffectKind.Move, AbilityFxPattern.Field, "DetailedWindCyclone", "DetailedWindCyclone", 0xFFED54, 0.80f, 4.00f, "dodge", 3),
+                    new CodexSkill("风廊", "风廊交错搅乱敌人阵脚", AbilityEffectKind.Move, AbilityFxPattern.Field, "DetailedWindCyclone", "DetailedDebrisCone", 0xFFED54, 1.10f, 4.50f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_010",
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_010", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_010", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_010", 0, 2))
+                    new CodexSkill("地脉", "唤醒地脉隆起成一道石墙", AbilityEffectKind.Terrain, AbilityFxPattern.Field, "DetailedRockSpikes", "DetailedRockSpikes", 0xC2A06A, 0.60f, 3.50f, "shield", 1),
+                    new CodexSkill("石脊", "沿地纹拱起石脊挡下冲锋", AbilityEffectKind.Terrain, AbilityFxPattern.Field, "DetailedRockSpikes", "DetailedRockSpikes", 0xC2A06A, 0.90f, 4.00f, "shield", 3),
+                    new CodexSkill("裂谷", "大地裂开深谷吞没来敌", AbilityEffectKind.Terrain, AbilityFxPattern.Field, "DetailedRockSpikes", "DetailedTectonicRift", 0xC2A06A, 1.20f, 4.50f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_011",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_011", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_011", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_011", 0, 2))
+                    new CodexSkill("沸点", "接触液体一瞬轰然沸腾", AbilityEffectKind.Dot, AbilityFxPattern.Burst, "DetailedFireVortex", "DetailedWaterSpout", 0xFF9A3C, 0.60f, 2.00f, "burning", 1),
+                    new CodexSkill("滚水", "滚水翻腾成雾灼伤来敌", AbilityEffectKind.Dot, AbilityFxPattern.Burst, "DetailedFireVortex", "DetailedWaterSpout", 0xFF9A3C, 0.90f, 2.50f, "burning", 3),
+                    new CodexSkill("蒸雾", "蒸腾白雾包裹灼烧目标", AbilityEffectKind.Dot, AbilityFxPattern.Burst, "DetailedFireVortex", "AtomSmoke", 0xFF9A3C, 1.20f, 3.00f, "burning", 5))
             ),
             CodexTechniqueSet.Of("sprite_012",
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_012", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_012", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_012", 0, 2))
+                    new CodexSkill("流沙", "固态地面短暂失去支撑", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedRockSpikes", "DetailedWaterSpout", 0xD2A860, 0.60f, 3.00f, "slowness", 1),
+                    new CodexSkill("陷地", "脚下石板柔软如面糊", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedRockSpikes", "AtomSandFlow", 0xD2A860, 0.90f, 3.50f, "slowness", 3),
+                    new CodexSkill("吞噬", "流沙吞噬陷入者直至没顶", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedRockSpikes", "AtomSandFlow", 0xD2A860, 1.20f, 4.00f, "slowness", 5))
             ),
             CodexTechniqueSet.Of("sprite_013",
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_013", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_013", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_013", 0, 2))
+                    new CodexSkill("熔流", "引出一条灼热熔流顺坡而下", AbilityEffectKind.Damage, AbilityFxPattern.Field, "DetailedFireVortex", "DetailedRockSpikes", 0xFF6B22, 0.70f, 3.00f, "burning", 1),
+                    new CodexSkill("熔河", "熔岩汇成河流逼退敌军", AbilityEffectKind.Damage, AbilityFxPattern.Field, "DetailedFireVortex", "DetailedRockSpikes", 0xFF6B22, 1.00f, 3.50f, "burning", 3),
+                    new CodexSkill("熔流奔", "灼热熔流奔涌吞噬来敌", AbilityEffectKind.Damage, AbilityFxPattern.Field, "DetailedFireVortex", "DetailedRockSpikes", 0xFF6B22, 1.30f, 4.00f, "burning", 5))
             ),
             CodexTechniqueSet.Of("sprite_014",
                 new CodexTechniqueSlot(TechniqueId.Ranged, TechniqueIds.DisplayName(TechniqueId.Ranged),
-                    TechniqueSkillRef.SchoolSkill("sprite_014", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_014", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_014", 0, 2))
+                    new CodexSkill("冰锥", "从空气中凝结冰锥射出", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "DetailedIceLotus", "DetailedIceLotus", 0x8FD8FF, 0.70f, 2.00f, "frozen", 1),
+                    new CodexSkill("三连锥", "三根冰锥破空连射而出", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "DetailedIceLotus", "DetailedIceBladeArray", 0x8FD8FF, 1.00f, 2.50f, "frozen", 3),
+                    new CodexSkill("冰锥雨", "漫天冰锥如暴雨倾泻", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "DetailedIceBladeArray", "DetailedIceLotus", 0x8FD8FF, 1.30f, 3.00f, "frozen", 5))
             ),
             CodexTechniqueSet.Of("sprite_015",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_015", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_015", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_015", 0, 2))
+                    new CodexSkill("瘴气", "呼出一团缓慢扩散的毒雾", AbilityEffectKind.Dot, AbilityFxPattern.Field, "DetailedPoisonBloom", "DetailedPoisonBloom", 0x8FC96A, 0.70f, 3.00f, "poisoned", 1),
+                    new CodexSkill("毒雾爬", "毒雾贴地爬开侵蚀来敌", AbilityEffectKind.Dot, AbilityFxPattern.Field, "DetailedPoisonBloom", "DetailedPoisonBloom", 0x8FC96A, 1.00f, 3.50f, "poisoned", 3),
+                    new CodexSkill("瘴海", "毒瘴如海淹没过境之地", AbilityEffectKind.Dot, AbilityFxPattern.Field, "DetailedPoisonBloom", "AtomSporeCloud", 0x8FC96A, 1.30f, 4.00f, "poisoned", 5))
             ),
             CodexTechniqueSet.Of("sprite_016",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_016", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_016", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_016", 0, 2))
+                    new CodexSkill("盐蚀", "析出盐分令金属脆化", AbilityEffectKind.Debuff, AbilityFxPattern.Burst, "DetailedRockSpikes", "DetailedMetalLotus", 0xE8E4D8, 0.60f, 2.50f, "weakened", 1),
+                    new CodexSkill("盐霜", "细白盐霜落满敌方兵刃", AbilityEffectKind.Debuff, AbilityFxPattern.Burst, "DetailedRockSpikes", "DetailedMetalLotus", 0xE8E4D8, 0.90f, 3.00f, "weakened", 3),
+                    new CodexSkill("盐裂", "盐晶侵入裂缝崩碎钢铁", AbilityEffectKind.Debuff, AbilityFxPattern.Burst, "DetailedRockSpikes", "DetailedMetalLotus", 0xE8E4D8, 1.20f, 3.50f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_017",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_017", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_017", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_017", 0, 2))
+                    new CodexSkill("霜花", "脚下绽放冻结其下的冰花", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedIceLotus", "DetailedIceLotus", 0xA8E4FF, 0.60f, 3.00f, "frozen", 1),
+                    new CodexSkill("六瓣花", "六瓣冰花冻住敌人双脚", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedIceLotus", "DetailedIceLotus", 0xA8E4FF, 0.90f, 3.50f, "frozen", 3),
+                    new CodexSkill("花海", "冰花成海冻结一方土地", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedIceLotus", "DetailedGlassShatter", 0xA8E4FF, 1.20f, 4.00f, "frozen", 5))
             ),
             CodexTechniqueSet.Of("sprite_018",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_018", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_018", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_018", 0, 2))
+                    new CodexSkill("硫焰", "点燃带硫的黄色火焰", AbilityEffectKind.Dot, AbilityFxPattern.Burst, "DetailedFireVortex", "DetailedPoisonBloom", 0xFFD23C, 0.70f, 2.00f, "poisoned", 1),
+                    new CodexSkill("黄焰", "黄焰灼烧令伤口难愈", AbilityEffectKind.Dot, AbilityFxPattern.Burst, "DetailedFireVortex", "DetailedPoisonBloom", 0xFFD23C, 1.00f, 2.50f, "poisoned", 3),
+                    new CodexSkill("硫火海", "硫火连片烧尽敌阵", AbilityEffectKind.Dot, AbilityFxPattern.Burst, "DetailedFireVortex", "DetailedPoisonBloom", 0xFFD23C, 1.30f, 3.00f, "poisoned", 5))
             ),
             CodexTechniqueSet.Of("sprite_019",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_019", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_019", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_019", 0, 2))
+                    new CodexSkill("虹吸", "架起压力差抽取能量", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedRuneMandal", 0xB48CFF, 0.60f, 2.50f, "weakened", 1),
+                    new CodexSkill("抽取", "把一侧能量抽向另一侧", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedRuneMandal", 0xB48CFF, 0.90f, 3.00f, "weakened", 3),
+                    new CodexSkill("虹桥", "虹吸架桥远距离转运能量", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedRuneMandal", 0xB48CFF, 1.20f, 3.50f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_020",
                 new CodexTechniqueSlot(TechniqueId.Melee, TechniqueIds.DisplayName(TechniqueId.Melee),
-                    TechniqueSkillRef.SchoolSkill("sprite_020", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_020", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_020", 0, 2)),
+                    new CodexSkill("静爆", "引爆一圈无声冲击波", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "DetailedCompositeShockRings", "DetailedVoidDistortion", 0xCFE8FF, 0.70f, 2.50f, "stunned", 1),
+                    new CodexSkill("无声波", "无形冲击把敌人掀翻", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "DetailedCompositeShockRings", "DetailedVoidDistortion", 0xCFE8FF, 1.00f, 3.00f, "stunned", 3),
+                    new CodexSkill("连环爆", "连环静爆震荡整片区域", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "DetailedCompositeShockRings", "DetailedSilentBurst", 0xCFE8FF, 1.30f, 3.50f, "stunned", 5)),
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_020", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_020", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_020", 2, 2))
+                    new CodexSkill("无声天崩", "无声冲击震塌一方天地", AbilityEffectKind.Damage, AbilityFxPattern.Field, "DetailedCompositeShockRings", "DetailedSilentBurst", 0xCFE8FF, 1.60f, 4.00f, "stunned", 7),
+                    new CodexSkill("湮灭波", "湮灭之波无声席卷战场", AbilityEffectKind.Damage, AbilityFxPattern.Wave, "DetailedCompositeShockRings", "DetailedVoidDistortion", 0xCFE8FF, 1.85f, 4.50f, "stunned", 8),
+                    new CodexSkill("万象静灭", "万象在无声中归于寂静", AbilityEffectKind.Damage, AbilityFxPattern.Wave, "DetailedCompositeShockRings", "DetailedSilentBurst", 0xCFE8FF, 2.00f, 5.00f, "stunned", 9))
             ),
             CodexTechniqueSet.Of("sprite_021",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_021", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_021", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_021", 0, 2))
+                    new CodexSkill("沸血", "血液沸腾换来爆发之力", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedBloodMoon", "DetailedFireVortex", 0xFF4433, 0.70f, 1.50f, "rage", 1),
+                    new CodexSkill("热血", "热血翻涌速度力量大涨", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedBloodMoon", "DetailedFireVortex", 0xFF4433, 1.00f, 1.80f, "rage", 3),
+                    new CodexSkill("血燃", "血燃到极致战力飙升", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedBloodMoon", "DetailedFireVortex", 0xFF4433, 1.30f, 2.00f, "rage", 5))
             ),
             CodexTechniqueSet.Of("sprite_022",
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_022", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_022", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_022", 0, 2))
+                    new CodexSkill("雾隐", "融入薄雾身形模糊难辨", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedWindCyclone", "DetailedWaterSpout", 0xD8E8F0, 0.60f, 2.50f, "dodge", 1),
+                    new CodexSkill("迷雾", "迷雾裹身闪避来箭", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedWindCyclone", "HandMist", 0xD8E8F0, 0.90f, 3.00f, "dodge", 3),
+                    new CodexSkill("雾身", "身形化雾穿梭战场", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedWindCyclone", "HandMist", 0xD8E8F0, 1.20f, 3.50f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_023",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_023", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_023", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_023", 0, 2))
+                    new CodexSkill("霜噬", "以血为引结出蔓延冻伤", AbilityEffectKind.Dot, AbilityFxPattern.Attach, "DetailedIceLotus", "DetailedBloodMoon", 0x7FC8FF, 0.70f, 2.00f, "frozen", 1),
+                    new CodexSkill("血霜", "血珠落下寒霜爬满全身", AbilityEffectKind.Dot, AbilityFxPattern.Attach, "DetailedIceLotus", "DetailedBloodMoon", 0x7FC8FF, 1.00f, 2.50f, "frozen", 3),
+                    new CodexSkill("霜蔓延", "冻伤蔓延侵蚀整具躯体", AbilityEffectKind.Dot, AbilityFxPattern.Attach, "DetailedIceLotus", "DetailedBloodMoon", 0x7FC8FF, 1.30f, 3.00f, "frozen", 5))
             ),
             CodexTechniqueSet.Of("sprite_024",
                 new CodexTechniqueSlot(TechniqueId.Melee, TechniqueIds.DisplayName(TechniqueId.Melee),
-                    TechniqueSkillRef.SchoolSkill("sprite_024", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_024", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_024", 0, 2))
+                    new CodexSkill("风刃", "气流压成薄刃斩出", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "DetailedWindCyclone", "DetailedGlassShatter", 0xE8F4FF, 0.70f, 2.50f, "stunned", 1),
+                    new CodexSkill("风斩", "无形风刃贴地掠过", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "DetailedWindCyclone", "DetailedGlassShatter", 0xE8F4FF, 1.00f, 3.00f, "stunned", 3),
+                    new CodexSkill("连环刃", "数道风刃交错斩出", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "DetailedWindCyclone", "DetailedGlassShatter", 0xE8F4FF, 1.30f, 3.50f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_025",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_025", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_025", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_025", 0, 2))
+                    new CodexSkill("浊流", "搅动水源使其浑浊", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedWaterSpout", "DetailedPoisonBloom", 0x8A7150, 0.60f, 3.50f, "slowness", 1),
+                    new CodexSkill("浑水", "清水翻成泥浆搅乱视线", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedWaterSpout", "DetailedPoisonBloom", 0x8A7150, 0.90f, 4.00f, "slowness", 3),
+                    new CodexSkill("泥流", "泥流翻涌淹没一片区域", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedWaterSpout", "DetailedPoisonBloom", 0x8A7150, 1.20f, 4.50f, "slowness", 5))
             ),
             CodexTechniqueSet.Of("sprite_026",
                 new CodexTechniqueSlot(TechniqueId.Ranged, TechniqueIds.DisplayName(TechniqueId.Ranged),
-                    TechniqueSkillRef.SchoolSkill("sprite_026", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_026", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_026", 0, 2))
+                    new CodexSkill("引燃", "隔空点燃目标身上火种", AbilityEffectKind.Damage, AbilityFxPattern.Projectile, "DetailedFireVortex", "DetailedSoulChain", 0xFF8A2A, 0.70f, 2.50f, "burning", 1),
+                    new CodexSkill("窜焰", "火种猛窜成火炬烧身", AbilityEffectKind.Damage, AbilityFxPattern.Projectile, "DetailedFireVortex", "HandEmber", 0xFF8A2A, 1.00f, 3.00f, "burning", 3),
+                    new CodexSkill("引火线", "火线蔓延点燃一片敌阵", AbilityEffectKind.Damage, AbilityFxPattern.Projectile, "DetailedFireVortex", "DetailedSoulChain", 0xFF8A2A, 1.30f, 3.50f, "burning", 5))
             ),
             CodexTechniqueSet.Of("sprite_027",
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_027", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_027", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_027", 0, 2))
+                    new CodexSkill("雷网", "布下雷网电击入内者", AbilityEffectKind.Damage, AbilityFxPattern.Field, "DetailedStormCloud", "DetailedSoulChain", 0xFFE23C, 0.80f, 3.50f, "stunned", 1),
+                    new CodexSkill("电弧笼", "电弧织成笼困住目标", AbilityEffectKind.Damage, AbilityFxPattern.Field, "DetailedStormCloud", "DetailedThunderPrison", 0xFFE23C, 1.10f, 4.00f, "stunned", 3),
+                    new CodexSkill("雷狱", "雷狱收紧电击愈发猛烈", AbilityEffectKind.Damage, AbilityFxPattern.Field, "DetailedStormCloud", "DetailedThunderPrison", 0xFFE23C, 1.40f, 4.50f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_028",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_028", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_028", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_028", 0, 2))
+                    new CodexSkill("焚风", "高温干风抽干路过万物", AbilityEffectKind.Dot, AbilityFxPattern.Wave, "AtomSmoke", "DetailedWindCyclone", 0xFF7A1F, 0.80f, 3.50f, "burning", 1),
+                    new CodexSkill("热浪", "热浪贴地扑出焦枯草木", AbilityEffectKind.Dot, AbilityFxPattern.Wave, "AtomSmoke", "DetailedWindCyclone", 0xFF7A1F, 1.10f, 4.00f, "burning", 3),
+                    new CodexSkill("干风", "干风过处万物焦枯", AbilityEffectKind.Dot, AbilityFxPattern.Wave, "AtomSmoke", "DetailedFireVortex", 0xFF7A1F, 1.40f, 4.50f, "burning", 5))
             ),
             CodexTechniqueSet.Of("sprite_029",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_029", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_029", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_029", 0, 2))
+                    new CodexSkill("玄冰", "召出一层看不见的薄冰", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedIceLotus", "DetailedGlassShatter", 0xBFE8FF, 0.70f, 3.50f, "frozen", 1),
+                    new CodexSkill("透明冰", "透明薄冰令人接连滑倒", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedIceLotus", "DetailedGlassShatter", 0xBFE8FF, 1.00f, 4.00f, "frozen", 3),
+                    new CodexSkill("冰镜地", "冰镜地面困住一方之敌", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedIceLotus", "DetailedGlassShatter", 0xBFE8FF, 1.30f, 4.50f, "frozen", 5))
             ),
             CodexTechniqueSet.Of("sprite_030",
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_030", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_030", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_030", 0, 2))
+                    new CodexSkill("熔天", "云层化作坠落的火雨", AbilityEffectKind.Damage, AbilityFxPattern.Field, "AtomWave", "DetailedBloodMoon", 0xFF5A1F, 0.90f, 4.00f, "burning", 1),
+                    new CodexSkill("火雨", "无数火点坠落烧成火海", AbilityEffectKind.Damage, AbilityFxPattern.Field, "AtomWave", "DetailedBloodMoon", 0xFF5A1F, 1.20f, 4.50f, "burning", 3),
+                    new CodexSkill("天火", "天火倾泻覆盖大片区域", AbilityEffectKind.Damage, AbilityFxPattern.Field, "AtomWave", "DetailedFireVortex", 0xFF5A1F, 1.50f, 5.00f, "burning", 5))
             ),
             CodexTechniqueSet.Of("sprite_031",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_031", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_031", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_031", 0, 2)),
+                    new CodexSkill("寂灭", "区域温度逼近绝对零度", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedIceLotus", "DetailedVoidDistortion", 0xE8F8FF, 0.90f, 4.00f, "frozen", 1),
+                    new CodexSkill("寒潮", "寒潮过处分子近乎停止", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedIceLotus", "DetailedVoidDistortion", 0xE8F8FF, 1.20f, 4.50f, "frozen", 3),
+                    new CodexSkill("停滞", "万物停滞直至定格不动", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedIceLotus", "DetailedVoidDistortion", 0xE8F8FF, 1.50f, 5.00f, "frozen", 5)),
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_031", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_031", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_031", 2, 2))
+                    new CodexSkill("绝对零度", "令整片区域逼近绝对零度", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedIceLotus", "DetailedVoidDistortion", 0xE8F8FF, 1.80f, 5.00f, "frozen", 7),
+                    new CodexSkill("冰封纪元", "冰封纪元冻住整片战场", AbilityEffectKind.Control, AbilityFxPattern.Wave, "DetailedIceLotus", "DetailedVoidDistortion", 0xE8F8FF, 1.95f, 5.50f, "frozen", 8),
+                    new CodexSkill("寂灭永冬", "寂灭永冬令万物永冻", AbilityEffectKind.Control, AbilityFxPattern.Wave, "DetailedIceLotus", "DetailedVoidDistortion", 0xE8F8FF, 2.00f, 6.00f, "frozen", 9))
             ),
             CodexTechniqueSet.Of("sprite_032",
                 new CodexTechniqueSlot(TechniqueId.Ranged, TechniqueIds.DisplayName(TechniqueId.Ranged),
-                    TechniqueSkillRef.SchoolSkill("sprite_032", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_032", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_032", 0, 2))
+                    new CodexSkill("雷劫", "引天雷连续轰击一处", AbilityEffectKind.Damage, AbilityFxPattern.Beam, "DetailedStormCloud", "DetailedHolyWheel", 0xFFE23C, 0.90f, 3.00f, "stunned", 1),
+                    new CodexSkill("天雷", "数道粗雷接连劈下", AbilityEffectKind.Damage, AbilityFxPattern.Beam, "DetailedStormCloud", "DetailedHolyWheel", 0xFFE23C, 1.20f, 3.50f, "stunned", 3),
+                    new CodexSkill("连环劫", "连环天劫轰碎目标", AbilityEffectKind.Damage, AbilityFxPattern.Beam, "DetailedStormCloud", "DetailedThunderPrison", 0xFFE23C, 1.50f, 4.00f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_033",
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_033", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_033", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_033", 0, 2))
+                    new CodexSkill("归尘", "加速物质崩解为尘土", AbilityEffectKind.Terrain, AbilityFxPattern.Wave, "DetailedDebrisCone", "DetailedRockSpikes", 0xB8A07A, 0.90f, 4.00f, "weakened", 1),
+                    new CodexSkill("崩解", "复杂结构应声崩裂坍塌", AbilityEffectKind.Terrain, AbilityFxPattern.Wave, "DetailedDebrisCone", "DetailedRockSpikes", 0xB8A07A, 1.20f, 4.50f, "weakened", 3),
+                    new CodexSkill("尘海", "万物风化化作灰白尘海", AbilityEffectKind.Terrain, AbilityFxPattern.Wave, "DetailedDebrisCone", "DetailedRockSpikes", 0xB8A07A, 1.50f, 5.00f, "weakened", 5))
             ),
         };
     }

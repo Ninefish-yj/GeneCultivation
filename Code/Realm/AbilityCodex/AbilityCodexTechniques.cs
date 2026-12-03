@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>
-    /// 396 个超能的技巧子集注册表（技巧层，平行于 A 套 <see cref="AbilityCodexSchools"/>，互不替代）。
+    /// 396 个超能的技巧子集注册表（使用方式平行层）。
     /// 12 系数据数组 concat 入字典；缺条目/空槽/空技能全链空安全返回 null。
     /// </summary>
     public static class AbilityCodexTechniques

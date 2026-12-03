@@ -31,7 +31,7 @@ namespace Code.Realm.AbilityCodex
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.08f);
             if (pCtx.Stage >= 2)
                 // 根须从地下探出，缠住树荫下的敌人
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1f);
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1f);
         }
     }
 }

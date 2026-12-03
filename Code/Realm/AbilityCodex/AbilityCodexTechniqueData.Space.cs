@@ -2,222 +2,222 @@ namespace Code.Realm.AbilityCodex
 {
     internal static partial class AbilityCodexTechniqueData
     {
-        // Space 系技巧子集：槽位技能引用 A 套 SchoolData 既有 CodexSkill 实例，不重复抄写图元参数。
+        // Space 系技巧子集：槽位直接持有 CodexSkill 记录（语义 + 特效选型）。
         internal static readonly CodexTechniqueSet[] Space =
         {
             CodexTechniqueSet.Of("sprite_166",
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_166", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_166", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_166", 0, 2))
+                    new CodexSkill("微闪", "瞬息横移半步，躲开迎面一击", AbilityEffectKind.Move, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedCompositeShockRings", 0xA88CD8, 0.8f, 1.0f, "dodge", 1),
+                    new CodexSkill("跃闪", "身形三连闪，残影惑敌难辨", AbilityEffectKind.Move, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedStarChart", 0xA98CDE, 1.0f, 1.5f, "dodge", 3),
+                    new CodexSkill("虚空步", "跨入虚空再显形，如鬼魅难测", AbilityEffectKind.Move, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedSealArray", 0xAA8CE4, 1.2f, 2.0f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_167",
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_167", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_167", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_167", 0, 2))
+                    new CodexSkill("折步", "折叠脚下十丈，一步跨到敌前", AbilityEffectKind.Move, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedStarChart", 0xB098D8, 0.9f, 2.0f, "dodge", 1),
+                    new CodexSkill("缩地", "把长路折成寸许，转瞬近身", AbilityEffectKind.Move, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedSealArray", 0xB1A0DE, 1.1f, 2.5f, "dodge", 3),
+                    new CodexSkill("千里尺", "缩千里于一尺，随心即至", AbilityEffectKind.Move, AbilityFxPattern.Field, "DetailedStarChart", "DetailedVoidDistortion", 0xB2A8E4, 1.3f, 3.0f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_168",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_168", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_168", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_168", 0, 2))
+                    new CodexSkill("拾物", "隔空取起小物，稳稳入手", AbilityEffectKind.Move, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedMetalLotus", 0xB8A8E8, 0.8f, 1.5f, "slowness", 1),
+                    new CodexSkill("御器", "隔空驾驭刀剑，飞掠伤敌", AbilityEffectKind.Move, AbilityFxPattern.Projectile, "DetailedMetalLotus", "DetailedVoidDistortion", 0xBAA8EC, 1.0f, 2.0f, "slowness", 3),
+                    new CodexSkill("摄物", "隔空摄拿重物，如臂使指", AbilityEffectKind.Move, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedSealArray", 0xBCA8F0, 1.2f, 2.5f, "slowness", 5))
             ),
             CodexTechniqueSet.Of("sprite_169",
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_169", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_169", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_169", 0, 2))
+                    new CodexSkill("虚身", "身化虚影，穿过薄墙", AbilityEffectKind.Move, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedGlassShatter", 0xA898D8, 0.8f, 1.5f, "dodge", 1),
+                    new CodexSkill("穿壁", "穿过石壁，如幽灵浮现", AbilityEffectKind.Move, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedSealArray", 0xA99CDE, 1.0f, 2.0f, "dodge", 3),
+                    new CodexSkill("透障", "穿透层层障碍，无物可拦", AbilityEffectKind.Move, AbilityFxPattern.Field, "DetailedGlassShatter", "DetailedVoidDistortion", 0xAA9CE4, 1.2f, 2.5f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_170",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_170", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_170", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_170", 0, 2))
+                    new CodexSkill("气墙", "身前凝出一面无形势墙", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedSealArray", "DetailedHolyWheel", 0xB8C8E8, 0.9f, 2.0f, "shield", 1),
+                    new CodexSkill("障壁", "展开坚固力场，挡下来袭", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedSealArray", "DetailedVoidDistortion", 0xB8CCEC, 1.1f, 2.5f, "shield", 3),
+                    new CodexSkill("空间墙", "竖起空间之墙，割断攻势", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedHolyWheel", "DetailedSealArray", 0xB8D0F0, 1.3f, 3.0f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_171",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_171", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_171", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_171", 0, 2))
+                    new CodexSkill("折地", "把一小片地面折起，绊住敌步", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedSealArray", 0xA888D8, 1.0f, 2.5f, "stunned", 1),
+                    new CodexSkill("折空", "折叠空间成缝，困住来人", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedStarChart", 0xA98EDE, 1.2f, 3.0f, "stunned", 3),
+                    new CodexSkill("折界", "折起整片区域，令敌陷折缝", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedSealArray", "DetailedVoidDistortion", 0xAA94E4, 1.4f, 3.5f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_172",
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_172", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_172", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_172", 0, 2))
+                    new CodexSkill("点步", "脚尖一点，已跨数丈", AbilityEffectKind.Move, AbilityFxPattern.Projectile, "DetailedWindCyclone", "DetailedVoidDistortion", 0xC8B8E8, 0.9f, 1.5f, "dodge", 1),
+                    new CodexSkill("瞬步", "步步跨空，残影未散人已至", AbilityEffectKind.Move, AbilityFxPattern.Projectile, "DetailedWindCyclone", "DetailedStarChart", 0xC9BAEC, 1.1f, 2.0f, "dodge", 3),
+                    new CodexSkill("连踏", "连续瞬踏，快得只留虚影", AbilityEffectKind.Move, AbilityFxPattern.Projectile, "DetailedVoidDistortion", "DetailedWindCyclone", 0xCABCF0, 1.3f, 2.5f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_173",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_173", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_173", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_173", 0, 2))
+                    new CodexSkill("困笼", "合拢空间，囚住单人之身", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedSealArray", "DetailedVoidDistortion", 0x9A88C8, 1.0f, 2.5f, "stunned", 1),
+                    new CodexSkill("囚笼", "四壁空间封闭成笼，无处可逃", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedSealArray", "DetailedStarChart", 0x9B8ECE, 1.2f, 3.0f, "stunned", 3),
+                    new CodexSkill("空狱", "以空间为狱，禁锢群敌", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedSealArray", "DetailedAbyssRift", 0x9C94D4, 1.4f, 3.5f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_174",
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_174", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_174", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_174", 0, 2))
+                    new CodexSkill("换位", "与视野内一人交换位置", AbilityEffectKind.Move, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedStarChart", 0xB0A0E8, 1.0f, 2.0f, "dodge", 1),
+                    new CodexSkill("移形", "与远方目标瞬间对调", AbilityEffectKind.Move, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedSealArray", 0xB2A2EC, 1.2f, 2.5f, "dodge", 3),
+                    new CodexSkill("换影", "连换多位，扰乱敌我阵型", AbilityEffectKind.Move, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedVoidDistortion", 0xB4A4F0, 1.4f, 3.0f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_175",
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_175", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_175", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_175", 0, 2))
+                    new CodexSkill("藏身", "躲入空间夹层，隐去身形", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomRing", "DetailedAbyssRift", 0x9080B8, 0.9f, 1.5f, "dodge", 1),
+                    new CodexSkill("夹层", "藏进空间之缝，外界难侵", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomRing", "DetailedVoidDistortion", 0x9282BE, 1.1f, 2.0f, "dodge", 3),
+                    new CodexSkill("缝隙", "深藏层层夹缝，如人间蒸发", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomRing", "DetailedSealArray", 0x9484C4, 1.3f, 2.0f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_176",
                 new CodexTechniqueSlot(TechniqueId.Summon, TechniqueIds.DisplayName(TechniqueId.Summon),
-                    TechniqueSkillRef.SchoolSkill("sprite_176", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_176", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_176", 0, 2))
+                    new CodexSkill("影像", "投出自身影像，吸引火力", AbilityEffectKind.Utility, AbilityFxPattern.Summon, "AtomPortal", "DetailedGlassShatter", 0xB8A8E8, 0.9f, 2.5f, "dodge", 1),
+                    new CodexSkill("投影", "分身投影远处，暂代行动", AbilityEffectKind.Utility, AbilityFxPattern.Summon, "AtomPortal", "DetailedStarChart", 0xBAA8EC, 1.1f, 3.0f, "dodge", 3),
+                    new CodexSkill("幻身", "投影化形为战，乱敌耳目", AbilityEffectKind.Utility, AbilityFxPattern.Summon, "AtomPortal", "DetailedVoidDistortion", 0xBCA8F0, 1.3f, 3.5f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_177",
                 new CodexTechniqueSlot(TechniqueId.Melee, TechniqueIds.DisplayName(TechniqueId.Melee),
-                    TechniqueSkillRef.SchoolSkill("sprite_177", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_177", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_177", 0, 2))
+                    new CodexSkill("空刃", "凝空间为薄刃，斩开护甲", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "AtomPortal", "DetailedGlassShatter", 0xC8B8F0, 1.2f, 1.5f, "stunned", 1),
+                    new CodexSkill("空间刃", "空间成刃，无物不斩", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "AtomPortal", "DetailedVoidDistortion", 0xCABAEC, 1.4f, 2.0f, "stunned", 3),
+                    new CodexSkill("虚空刃", "划出虚空之刃，隔空斩敌", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "DetailedVoidDistortion", "AtomPortal", 0xCCBCE8, 1.6f, 2.5f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_178",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_178", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_178", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_178", 0, 2))
+                    new CodexSkill("缩点", "压缩身形，避过攻击", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomPortal", "DetailedStarChart", 0xA8A0D8, 0.9f, 1.0f, "dodge", 1),
+                    new CodexSkill("质点", "缩成极小光点，免疫拳脚", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomPortal", "DetailedVoidDistortion", 0xAAA2DE, 1.1f, 1.0f, "dodge", 3),
+                    new CodexSkill("微尘", "化为一粒微尘，难寻难伤", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomRing", "DetailedStarChart", 0xACA4E4, 1.3f, 1.5f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_179",
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_179", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_179", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_179", 0, 2))
+                    new CodexSkill("开洞", "开出小洞，连通咫尺之遥", AbilityEffectKind.Move, AbilityFxPattern.Field, "DetailedAbyssRift", "DetailedVoidDistortion", 0xA090D0, 1.0f, 2.5f, "dodge", 1),
+                    new CodexSkill("定向门", "开一扇门，穿到到过之处", AbilityEffectKind.Move, AbilityFxPattern.Field, "DetailedAbyssRift", "DetailedStarChart", 0xA292D6, 1.2f, 3.0f, "dodge", 3),
+                    new CodexSkill("连门", "多门相连，往返自如", AbilityEffectKind.Move, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedAbyssRift", 0xA494DC, 1.4f, 3.5f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_180",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_180", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_180", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_180", 0, 2))
+                    new CodexSkill("错臂", "错移敌臂，令其挥击落空", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "AtomPortal", "DetailedRockSpikes", 0xB098D8, 1.0f, 2.0f, "weakened", 1),
+                    new CodexSkill("错位", "令敌肢体错位，动作扭曲", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "AtomPortal", "DetailedVoidDistortion", 0xB29ADE, 1.2f, 2.5f, "weakened", 3),
+                    new CodexSkill("错骨", "错乱筋骨空间，令敌瘫软", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedVoidDistortion", "AtomPortal", 0xB49CE4, 1.4f, 2.5f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_181",
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_181", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_181", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_181", 0, 2))
+                    new CodexSkill("小域", "展开小片领域，占据主动", AbilityEffectKind.Buff, AbilityFxPattern.Field, "AtomPortal", "DetailedHolyWheel", 0x9A7FD8, 1.3f, 3.0f, "rage", 1),
+                    new CodexSkill("领域", "撑开自己的空间，占尽优势", AbilityEffectKind.Buff, AbilityFxPattern.Field, "AtomPortal", "DetailedStarChart", 0x9B82DE, 1.5f, 3.5f, "rage", 3),
+                    new CodexSkill("主场", "领域中他就是规则，无人可敌", AbilityEffectKind.Buff, AbilityFxPattern.Field, "DetailedHolyWheel", "AtomPortal", 0x9C85E4, 1.7f, 4.0f, "rage", 5))
             ),
             CodexTechniqueSet.Of("sprite_182",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_182", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_182", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_182", 0, 2))
+                    new CodexSkill("隔墙", "隔出小片次元，挡下攻击", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedSealArray", "DetailedVoidDistortion", 0xC8A860, 1.2f, 2.0f, "shield", 1),
+                    new CodexSkill("次元壁", "立起次元屏障，隔开两界", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedSealArray", "DetailedAbyssRift", 0xC8AC64, 1.4f, 2.5f, "shield", 3),
+                    new CodexSkill("界隔", "隔断空间，万物不可侵", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedAbyssRift", "DetailedSealArray", 0xC8B068, 1.6f, 3.0f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_183",
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_183", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_183", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_183", 0, 2))
+                    new CodexSkill("跃迁", "瞬间传送到远处，无视阻挡", AbilityEffectKind.Move, AbilityFxPattern.Attach, "AtomFoldSeam", "DetailedStarChart", 0x9A7FD8, 1.3f, 2.0f, "dodge", 1),
+                    new CodexSkill("长跃", "长距离跃迁，脱出重围", AbilityEffectKind.Move, AbilityFxPattern.Attach, "AtomFoldSeam", "DetailedVoidDistortion", 0x9B82DE, 1.5f, 2.5f, "dodge", 3),
+                    new CodexSkill("星跃", "跨越星野，遁入天边", AbilityEffectKind.Move, AbilityFxPattern.Attach, "DetailedVoidDistortion", "AtomFoldSeam", 0x9C85E4, 1.7f, 3.0f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_184",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_184", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_184", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_184", 0, 2))
+                    new CodexSkill("逐空", "把目标放逐到虚空一瞬", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedAbyssRift", "DetailedVoidDistortion", 0x7A5AA8, 1.2f, 2.5f, "stunned", 1),
+                    new CodexSkill("放逐", "将敌放逐夹层，暂离战场", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedAbyssRift", "DetailedSealArray", 0x7B5CAE, 1.4f, 3.0f, "stunned", 3),
+                    new CodexSkill("逐界", "把敌逐出此界，抛入虚无", AbilityEffectKind.Control, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedAbyssRift", 0x7C5EB4, 1.6f, 3.0f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_185",
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_185", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_185", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_185", 0, 2))
+                    new CodexSkill("镜像", "自身与敌如镜像般翻转", AbilityEffectKind.Move, AbilityFxPattern.Field, "DetailedGlassShatter", "DetailedVoidDistortion", 0xD8E8F0, 1.2f, 2.0f, "dodge", 1),
+                    new CodexSkill("镜面空间", "空间如镜，左右上下翻转", AbilityEffectKind.Move, AbilityFxPattern.Field, "DetailedGlassShatter", "DetailedStarChart", 0xD9EAF2, 1.4f, 2.5f, "dodge", 3),
+                    new CodexSkill("镜移", "镜面翻转，瞬间换位", AbilityEffectKind.Move, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedGlassShatter", 0xDAECF4, 1.6f, 3.0f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_186",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_186", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_186", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_186", 0, 2)),
+                    new CodexSkill("陷井", "一点凹陷，吸附周围之物", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomFoldSeam", "DetailedGlassShatter", 0x9A7FD8, 1.2f, 3.0f, "slowness", 1),
+                    new CodexSkill("重力井", "空间凹陷成井，万物坠向中心", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomGravityLens", "DetailedVoidDistortion", 0x9B82DE, 1.4f, 3.5f, "slowness", 3),
+                    new CodexSkill("深井", "重力深井，吸住群敌难逃", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomFoldSeam", "DetailedSealArray", 0x9C85E4, 1.6f, 4.0f, "slowness", 5)),
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_186", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_186", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_186", 2, 2))
+                    new CodexSkill("坠星", "重力井骤塌，如星坠地", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomGravityLens", "DetailedVoidDistortion", 0x9A70D0, 1.9f, 5.0f, "stunned", 7),
+                    new CodexSkill("万钧", "万钧重力，压垮一切之敌", AbilityEffectKind.Control, AbilityFxPattern.Wave, "DetailedCompositeShockRings", "AtomGravityLens", 0x9468C8, 2.0f, 5.5f, "stunned", 8),
+                    new CodexSkill("归墟", "万物归墟，尽数坠入深渊", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedAbyssRift", "AtomGravityLens", 0x8E60C0, 2.0f, 6.0f, "stunned", 9))
             ),
             CodexTechniqueSet.Of("sprite_187",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_187", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_187", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_187", 0, 2))
+                    new CodexSkill("夹巷", "空间收窄，夹住来犯之敌", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedSealArray", "DetailedVoidDistortion", 0xC8A860, 1.2f, 2.5f, "stunned", 1),
+                    new CodexSkill("狭间", "空间压得极窄，令敌动弹不得", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedSealArray", 0xC8AC64, 1.4f, 3.0f, "stunned", 3),
+                    new CodexSkill("窄界", "压缩整片空间，困住群敌", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedSealArray", "DetailedAbyssRift", 0xC8B068, 1.6f, 3.5f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_188",
                 new CodexTechniqueSlot(TechniqueId.Summon, TechniqueIds.DisplayName(TechniqueId.Summon),
-                    TechniqueSkillRef.SchoolSkill("sprite_188", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_188", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_188", 0, 2))
+                    new CodexSkill("分身", "生成一个分身，共享意识", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "AtomFoldSeam", "DetailedBloodMoon", 0x9A7FD8, 1.3f, 2.5f, "rage", 1),
+                    new CodexSkill("双身", "一分为二，两身夹击敌人", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "AtomFoldSeam", "DetailedVoidDistortion", 0x9B82DE, 1.5f, 3.0f, "rage", 3),
+                    new CodexSkill("双生", "两身呼应，攻防一体", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "AtomFoldSeam", "DetailedStarChart", 0x9C85E4, 1.7f, 3.0f, "rage", 5))
             ),
             CodexTechniqueSet.Of("sprite_189",
                 new CodexTechniqueSlot(TechniqueId.Melee, TechniqueIds.DisplayName(TechniqueId.Melee),
-                    TechniqueSkillRef.SchoolSkill("sprite_189", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_189", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_189", 0, 2))
+                    new CodexSkill("裂痕", "撕开一道空间裂缝", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "DetailedAbyssRift", "DetailedGlassShatter", 0x7A5AA8, 1.4f, 2.0f, "stunned", 1),
+                    new CodexSkill("空间切割", "空间裂缝吞噬所触之物", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "DetailedAbyssRift", "DetailedVoidDistortion", 0x7B5CAE, 1.6f, 2.5f, "stunned", 3),
+                    new CodexSkill("裂空", "撕开裂空之痕，斩断万物", AbilityEffectKind.Damage, AbilityFxPattern.Slash, "DetailedVoidDistortion", "DetailedAbyssRift", 0x7C5EB4, 1.8f, 3.0f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_190",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_190", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_190", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_190", 0, 2))
+                    new CodexSkill("刻印", "在目标身上刻下空间印记", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedSoulChain", 0x8AA8E8, 1.2f, 2.5f, "slowness", 1),
+                    new CodexSkill("坐标钉", "钉下坐标，无论多远皆可定位", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedVoidDistortion", 0x8BA8EE, 1.4f, 3.0f, "slowness", 3),
+                    new CodexSkill("定星", "如星辰定位，逃到哪都被寻", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "DetailedStarChart", "DetailedSealArray", 0x8CA8F4, 1.6f, 3.0f, "slowness", 5))
             ),
             CodexTechniqueSet.Of("sprite_191",
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_191", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_191", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_191", 0, 2))
+                    new CodexSkill("标记", "留下空间标记，危时归位", AbilityEffectKind.Move, AbilityFxPattern.Attach, "AtomFoldSeam", "DetailedRuneMandal", 0x9A7FD8, 1.3f, 2.0f, "dodge", 1),
+                    new CodexSkill("归位", "心念一动，回到标记之处", AbilityEffectKind.Move, AbilityFxPattern.Attach, "AtomFoldSeam", "DetailedStarChart", 0x9B82DE, 1.5f, 2.5f, "dodge", 3),
+                    new CodexSkill("归途", "无论多远，一步回到原点", AbilityEffectKind.Move, AbilityFxPattern.Attach, "DetailedRuneMandal", "AtomFoldSeam", 0x9C85E4, 1.7f, 2.5f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_192",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_192", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_192", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_192", 0, 2))
+                    new CodexSkill("缩盒", "把敌封进小盒，四壁渐收", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedSealArray", "DetailedAbyssRift", 0xC8A860, 1.4f, 2.5f, "stunned", 1),
+                    new CodexSkill("空间囚徒", "困入缩小之盒，直到屈服", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedSealArray", "DetailedVoidDistortion", 0xC8AC64, 1.6f, 3.0f, "stunned", 3),
+                    new CodexSkill("囚盒", "多盒并起，囚禁群敌", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedAbyssRift", "DetailedSealArray", 0xC8B068, 1.8f, 3.5f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_193",
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_193", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_193", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_193", 0, 2)),
+                    new CodexSkill("移形", "小范围挪移，调换敌我位置", AbilityEffectKind.Move, AbilityFxPattern.Field, "AtomGravityLens", "DetailedStarChart", 0x9A7FD8, 1.5f, 3.0f, "stunned", 1),
+                    new CodexSkill("大挪移", "大范围换位，打乱战局", AbilityEffectKind.Move, AbilityFxPattern.Field, "AtomGravityLens", "DetailedVoidDistortion", 0x9B82DE, 1.7f, 3.5f, "stunned", 3),
+                    new CodexSkill("挪乾坤", "挪动乾坤，重排敌我阵型", AbilityEffectKind.Move, AbilityFxPattern.Field, "DetailedVoidDistortion", "AtomGravityLens", 0x9C85E4, 1.9f, 4.0f, "stunned", 5)),
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_193", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_193", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_193", 1, 2))
+                    new CodexSkill("挪乱", "挪乱敌阵，令其自乱阵脚", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomGravityLens", "DetailedStarChart", 0xA888D8, 1.5f, 3.5f, "stunned", 3),
+                    new CodexSkill("挪困", "把敌挪进绝地，困于死局", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedSealArray", "AtomGravityLens", 0xAA8CDE, 1.7f, 4.0f, "stunned", 5),
+                    new CodexSkill("挪杀", "挪移敌我，令其自相残杀", AbilityEffectKind.Control, AbilityFxPattern.Wave, "DetailedCompositeShockRings", "DetailedVoidDistortion", 0xAC90E4, 1.9f, 4.0f, "stunned", 7))
             ),
             CodexTechniqueSet.Of("sprite_194",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_194", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_194", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_194", 0, 2))
+                    new CodexSkill("护球", "凝出小片封闭空间护体", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedSealArray", "DetailedHolyWheel", 0xC8A860, 1.5f, 1.5f, "shield", 1),
+                    new CodexSkill("绝对防御", "展开封闭空间球，内部不可侵", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedSealArray", "DetailedVoidDistortion", 0xC8AC64, 1.7f, 2.0f, "shield", 3),
+                    new CodexSkill("空界", "身陷封闭空界，万法不侵", AbilityEffectKind.Shield, AbilityFxPattern.Field, "DetailedHolyWheel", "DetailedSealArray", 0xC8B068, 1.9f, 2.5f, "shield", 5))
             ),
             CodexTechniqueSet.Of("sprite_195",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_195", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_195", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_195", 0, 2))
+                    new CodexSkill("打空", "把攻击落点转移，令其打空", AbilityEffectKind.Buff, AbilityFxPattern.Attach, "AtomGravityLens", "DetailedGlassShatter", 0x9A7FD8, 1.4f, 2.0f, "dodge", 1),
+                    new CodexSkill("虚位", "让攻击落点偏到别处", AbilityEffectKind.Buff, AbilityFxPattern.Attach, "AtomGravityLens", "DetailedVoidDistortion", 0x9B82DE, 1.6f, 2.5f, "dodge", 3),
+                    new CodexSkill("空受", "受击处化为虚空，毫发无伤", AbilityEffectKind.Buff, AbilityFxPattern.Attach, "DetailedVoidDistortion", "AtomGravityLens", 0x9C85E4, 1.8f, 2.5f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_196",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_196", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_196", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_196", 0, 2))
+                    new CodexSkill("小门", "开一小门，连通两地", AbilityEffectKind.Utility, AbilityFxPattern.Field, "DetailedAbyssRift", "DetailedVoidDistortion", 0x7A5AA8, 1.5f, 3.0f, "dodge", 1),
+                    new CodexSkill("界门", "两处之间开道，反复穿行", AbilityEffectKind.Utility, AbilityFxPattern.Field, "DetailedAbyssRift", "DetailedSealArray", 0x7B5CAE, 1.7f, 3.5f, "dodge", 3),
+                    new CodexSkill("通道", "构建稳定通道，援军不断", AbilityEffectKind.Utility, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedAbyssRift", 0x7C5EB4, 1.9f, 4.0f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_197",
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_197", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_197", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_197", 2, 2)),
+                    new CodexSkill("创世", "创造一方世界，困尽强敌", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomGravityLens", "DetailedStarChart", 0x9A70D0, 2.0f, 5.0f, "stunned", 7),
+                    new CodexSkill("大宇宙", "展开大宇宙，隔绝天地", AbilityEffectKind.Control, AbilityFxPattern.Wave, "DetailedVoidDistortion", "AtomGravityLens", 0x9468C8, 2.0f, 5.5f, "stunned", 8),
+                    new CodexSkill("太初泡", "重归太初之泡，万物归墟", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedAbyssRift", "DetailedStarChart", 0x8E60C0, 2.0f, 6.0f, "stunned", 9)),
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_197", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_197", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_197", 0, 2))
+                    new CodexSkill("小泡", "凝出小宇宙泡，隔离敌我", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomGravityLens", "DetailedStarChart", 0x9A7FD8, 1.5f, 3.0f, "stunned", 1),
+                    new CodexSkill("宇宙泡", "造微型宇宙，困敌其中", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomGravityLens", "DetailedVoidDistortion", 0x9B82DE, 1.7f, 3.5f, "stunned", 3),
+                    new CodexSkill("小宇宙", "独立小宇宙，规则由我定", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedVoidDistortion", "AtomGravityLens", 0x9C85E4, 1.9f, 4.0f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_198",
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_198", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_198", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_198", 1, 2)),
+                    new CodexSkill("坠杀", "令敌坠向天空，摔个粉身碎骨", AbilityEffectKind.Damage, AbilityFxPattern.Field, "AtomGravityLens", "DetailedCompositeShockRings", 0xA888D8, 1.5f, 3.5f, "weakened", 3),
+                    new CodexSkill("颠倒杀", "颠倒之势，化为无形杀机", AbilityEffectKind.Damage, AbilityFxPattern.Wave, "DetailedCompositeShockRings", "AtomGravityLens", 0xAA8CDE, 1.7f, 4.0f, "stunned", 5),
+                    new CodexSkill("乱坠", "天翻地覆，万物乱坠如雨", AbilityEffectKind.Damage, AbilityFxPattern.Burst, "DetailedTectonicRift", "DetailedVoidDistortion", 0xAC90E4, 1.9f, 4.0f, "stunned", 7)),
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_198", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_198", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_198", 0, 2))
+                    new CodexSkill("颠倒", "翻转小片空间，上下颠倒", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomGravityLens", "DetailedCompositeShockRings", 0x9A7FD8, 1.5f, 3.0f, "stunned", 1),
+                    new CodexSkill("逆转", "翻转区域，令敌人坠向天空", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomGravityLens", "DetailedVoidDistortion", 0x9B82DE, 1.7f, 3.5f, "stunned", 3),
+                    new CodexSkill("天地逆转", "天地颠倒，上下左右全乱", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedVoidDistortion", "AtomGravityLens", 0x9C85E4, 1.9f, 4.0f, "stunned", 5))
             ),
         };
     }

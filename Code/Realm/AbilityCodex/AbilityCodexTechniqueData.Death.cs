@@ -2,242 +2,242 @@ namespace Code.Realm.AbilityCodex
 {
     internal static partial class AbilityCodexTechniqueData
     {
-        // Death 系技巧子集：槽位技能引用 A 套 SchoolData 既有 CodexSkill 实例，不重复抄写图元参数。
+        // Death 系技巧子集：槽位直接持有 CodexSkill 记录（语义 + 特效选型）。
         internal static readonly CodexTechniqueSet[] Death =
         {
             CodexTechniqueSet.Of("sprite_265",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_265", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_265", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_265", 0, 2))
+                    new CodexSkill("凋零", "触碰之处生机断绝，植物枯萎、伤口溃烂", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedSoulLantern", "DetailedPoisonBloom", 0x9A8A78, 0.90f, 2.00f, "weakened", 1),
+                    new CodexSkill("生机断绝", "枯萎蔓延更快，所触之物尽失生机", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedSoulLantern", "DetailedPoisonBloom", 0x9A8A78, 1.10f, 2.50f, "weakened", 3),
+                    new CodexSkill("寸草不生", "一方成死地，寸草难生，自身亦被死气侵染", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedSoulLantern", "DetailedPoisonBloom", 0x9A8A78, 1.30f, 3.50f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_266",
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_266", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_266", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_266", 0, 2))
+                    new CodexSkill("阴影", "融入阴影，暗处移动难被察觉", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedAbyssRift", "DetailedVoidDistortion", 0x8A8098, 0.80f, 2.00f, "dodge", 1),
+                    new CodexSkill("暗隐", "影中无形，可在影间瞬移", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedAbyssRift", "DetailedVoidDistortion", 0x8A8098, 0.90f, 2.50f, "dodge", 3),
+                    new CodexSkill("与影合一", "化身为影，自身亦失去实体、畏惧强光", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "DetailedAbyssRift", "DetailedVoidDistortion", 0x8A8098, 1.10f, 3.00f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_267",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_267", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_267", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_267", 0, 2))
+                    new CodexSkill("腐化", "加速腐败，金属锈蚀、食物腐坏", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedPoisonBloom", "DetailedAbyssRift", 0x8A9A68, 0.80f, 2.00f, "poisoned", 1),
+                    new CodexSkill("锈蚀", "腐朽蔓延，器物迅速朽坏", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedPoisonBloom", "DetailedAbyssRift", 0x8A9A68, 1.00f, 2.50f, "poisoned", 3),
+                    new CodexSkill("腐朽", "一念万物朽坏，自身亦被腐气侵蚀", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedPoisonBloom", "DetailedAbyssRift", 0x8A9A68, 1.20f, 3.00f, "poisoned", 5))
             ),
             CodexTechniqueSet.Of("sprite_268",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_268", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_268", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_268", 0, 2))
+                    new CodexSkill("亡者之眼", "看见生者死期将至之兆，能预判行动", AbilityEffectKind.Utility, AbilityFxPattern.Beam, "DetailedSoulLantern", "DetailedStarChart", 0xA8A0B8, 0.80f, 2.50f, "slowness", 1),
+                    new CodexSkill("预见死期", "生死在目，可判多人", AbilityEffectKind.Utility, AbilityFxPattern.Beam, "DetailedSoulLantern", "DetailedStarChart", 0xA8A0B8, 0.90f, 3.00f, "slowness", 3),
+                    new CodexSkill("死亡之眼", "一眼看穿生死，自身亦见己之死期", AbilityEffectKind.Utility, AbilityFxPattern.Beam, "DetailedSoulLantern", "DetailedStarChart", 0xA8A0B8, 1.10f, 3.50f, "slowness", 5))
             ),
             CodexTechniqueSet.Of("sprite_269",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_269", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_269", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_269", 0, 2))
+                    new CodexSkill("摄魄", "濒死时抽取魂魄，化为己力", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedSoulLantern", "DetailedSoulChain", 0xB8A8C8, 1.00f, 2.00f, "weakened", 1),
+                    new CodexSkill("摄魂", "万魂供己，抽取更易", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedSoulLantern", "DetailedSoulChain", 0xB8A8C8, 1.20f, 2.50f, "weakened", 3),
+                    new CodexSkill("万魂归一", "万魂之力集一身，众魂怨念缠身", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedSoulLantern", "DetailedSoulChain", 0xB8A8C8, 1.40f, 3.00f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_270",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_270", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_270", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_270", 0, 2)),
+                    new CodexSkill("鬼火", "召出幽蓝鬼火，灼烧敌人灵魂", AbilityEffectKind.Dot, AbilityFxPattern.Projectile, "DetailedSoulLantern", "DetailedFireVortex", 0x7FD8E8, 1.00f, 2.50f, "burning", 1),
+                    new CodexSkill("幽火", "直烧魂魄，火势更烈", AbilityEffectKind.Dot, AbilityFxPattern.Projectile, "DetailedSoulLantern", "DetailedFireVortex", 0x7FD8E8, 1.20f, 3.00f, "burning", 3),
+                    new CodexSkill("万鬼夜行", "鬼火漫天，自身神魂亦被灼", AbilityEffectKind.Dot, AbilityFxPattern.Projectile, "DetailedSoulLantern", "DetailedFireVortex", 0x7FD8E8, 1.40f, 3.50f, "burning", 5)),
                 new CodexTechniqueSlot(TechniqueId.Summon, TechniqueIds.DisplayName(TechniqueId.Summon),
-                    TechniqueSkillRef.SchoolSkill("sprite_270", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_270", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_270", 2, 2))
+                    new CodexSkill("鬼火燎原", "鬼火成海，席卷战场灼魂", AbilityEffectKind.Dot, AbilityFxPattern.Wave, "DetailedSoulLantern", "DetailedFireVortex", 0x7FD8E8, 1.50f, 4.00f, "burning", 7),
+                    new CodexSkill("幽火滔天", "幽蓝火浪吞没群敌", AbilityEffectKind.Dot, AbilityFxPattern.Wave, "DetailedSoulLantern", "DetailedFireVortex", 0x7FD8E8, 1.70f, 4.50f, "burning", 8),
+                    new CodexSkill("冥火焚世", "以自身魂魄为薪，焚尽战场", AbilityEffectKind.Dot, AbilityFxPattern.Wave, "DetailedSoulLantern", "DetailedFireVortex", 0x7FD8E8, 1.90f, 5.00f, "burning", 9))
             ),
             CodexTechniqueSet.Of("sprite_271",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_271", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_271", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_271", 0, 2))
+                    new CodexSkill("安魂", "让亡灵平静，或令生者安眠", AbilityEffectKind.Debuff, AbilityFxPattern.Wave, "DetailedSoulLantern", "DetailedHolyWheel", 0xC8C8E0, 0.80f, 3.00f, "stunned", 1),
+                    new CodexSkill("亡灵安息", "万魂皆静，平息更强", AbilityEffectKind.Debuff, AbilityFxPattern.Wave, "DetailedSoulLantern", "DetailedHolyWheel", 0xC8C8E0, 0.90f, 3.50f, "stunned", 3),
+                    new CodexSkill("万魂归寂", "阴阳皆宁，自身亦昏沉欲睡", AbilityEffectKind.Debuff, AbilityFxPattern.Wave, "DetailedSoulLantern", "DetailedHolyWheel", 0xC8C8E0, 1.10f, 4.00f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_272",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_272", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_272", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_272", 0, 2))
+                    new CodexSkill("枯骨", "让目标骨骼变脆、易碎", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedSoulLantern", "DetailedRockSpikes", 0xD8D0C0, 0.90f, 2.00f, "weakened", 1),
+                    new CodexSkill("骨骼脆化", "一触即碎，可及深处", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedSoulLantern", "DetailedRockSpikes", 0xD8D0C0, 1.00f, 2.50f, "weakened", 3),
+                    new CodexSkill("枯骨成灰", "浑身骨化齑粉，自身骨骼亦脆", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedSoulLantern", "DetailedRockSpikes", 0xD8D0C0, 1.20f, 3.00f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_273",
                 new CodexTechniqueSlot(TechniqueId.Mobility, TechniqueIds.DisplayName(TechniqueId.Mobility),
-                    TechniqueSkillRef.SchoolSkill("sprite_273", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_273", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_273", 0, 2))
+                    new CodexSkill("幽步", "脚步如幽灵无声，飘过泥沼不留痕", AbilityEffectKind.Move, AbilityFxPattern.Buff, "DetailedAbyssRift", "DetailedWindCyclone", 0xA8A8C8, 0.80f, 2.50f, "dodge", 1),
+                    new CodexSkill("幽灵漫步", "踏水无痕，行过不留踪", AbilityEffectKind.Move, AbilityFxPattern.Buff, "DetailedAbyssRift", "DetailedWindCyclone", 0xA8A8C8, 0.90f, 3.00f, "dodge", 3),
+                    new CodexSkill("影行千里", "一念幽行万里，自身存在感稀薄", AbilityEffectKind.Move, AbilityFxPattern.Buff, "DetailedAbyssRift", "DetailedWindCyclone", 0xA8A8C8, 1.10f, 3.50f, "dodge", 5))
             ),
             CodexTechniqueSet.Of("sprite_274",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_274", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_274", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_274", 0, 2))
+                    new CodexSkill("丧钟", "敲响无形丧钟，削弱范围内生者", AbilityEffectKind.Debuff, AbilityFxPattern.Wave, "AtomBoneSpike", "DetailedCompositeShockRings", 0xA89AB8, 0.90f, 3.00f, "weakened", 1),
+                    new CodexSkill("丧钟长鸣", "万命凋零，削弱更广", AbilityEffectKind.Debuff, AbilityFxPattern.Wave, "AtomBoneSpike", "DetailedCompositeShockRings", 0xA89AB8, 1.10f, 3.50f, "weakened", 3),
+                    new CodexSkill("死亡警钟", "敲响即死，自身也听见警钟", AbilityEffectKind.Debuff, AbilityFxPattern.Wave, "AtomBoneSpike", "DetailedCompositeShockRings", 0xA89AB8, 1.30f, 4.00f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_275",
                 new CodexTechniqueSlot(TechniqueId.Summon, TechniqueIds.DisplayName(TechniqueId.Summon),
-                    TechniqueSkillRef.SchoolSkill("sprite_275", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_275", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_275", 0, 2))
+                    new CodexSkill("尸变", "让刚死尸体短暂站立听令", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "DetailedBloodMoon", "DetailedSoulChain", 0x9AA898, 1.10f, 2.50f, "stunned", 1),
+                    new CodexSkill("尸体复生", "死者复起，可控更久", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "DetailedBloodMoon", "DetailedSoulChain", 0x9AA898, 1.20f, 3.00f, "stunned", 3),
+                    new CodexSkill("尸山血海", "万尸如潮，自身被尸气侵染", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "DetailedBloodMoon", "DetailedSoulChain", 0x9AA898, 1.40f, 3.50f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_276",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_276", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_276", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_276", 0, 2)),
+                    new CodexSkill("冥火", "召出来自冥界的黑火，燃烧生命本源", AbilityEffectKind.Dot, AbilityFxPattern.Burst, "DetailedAbyssRift", "DetailedFireVortex", 0x8A5AA8, 1.20f, 2.50f, "burning", 1),
+                    new CodexSkill("冥界之火", "幽冥烈焰，烧得更深", AbilityEffectKind.Dot, AbilityFxPattern.Burst, "DetailedAbyssRift", "DetailedFireVortex", 0x8A5AA8, 1.30f, 3.00f, "burning", 3),
+                    new CodexSkill("冥火炼魂", "焚尽魂魄，自身本源亦被灼", AbilityEffectKind.Dot, AbilityFxPattern.Burst, "DetailedAbyssRift", "DetailedFireVortex", 0x8A5AA8, 1.50f, 3.50f, "burning", 5)),
                 new CodexTechniqueSlot(TechniqueId.Summon, TechniqueIds.DisplayName(TechniqueId.Summon),
-                    TechniqueSkillRef.SchoolSkill("sprite_276", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_276", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_276", 2, 2))
+                    new CodexSkill("冥火之海", "冥火成海，吞没战场", AbilityEffectKind.Dot, AbilityFxPattern.Wave, "DetailedAbyssRift", "DetailedFireVortex", 0x8A5AA8, 1.60f, 4.50f, "burning", 7),
+                    new CodexSkill("冥焰滔天", "黑焰滔天，众生皆焚", AbilityEffectKind.Dot, AbilityFxPattern.Wave, "DetailedAbyssRift", "DetailedFireVortex", 0x8A5AA8, 1.80f, 5.00f, "burning", 8),
+                    new CodexSkill("冥火焚世", "以命燃火，焚尽一方", AbilityEffectKind.Dot, AbilityFxPattern.Wave, "DetailedAbyssRift", "DetailedFireVortex", 0x8A5AA8, 2.00f, 5.50f, "burning", 9))
             ),
             CodexTechniqueSet.Of("sprite_277",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_277", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_277", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_277", 0, 2))
+                    new CodexSkill("听魂", "听见死者残留话语，获取情报", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "AtomBoneSpike", "DetailedSoulChain", 0xA8B0C8, 0.80f, 2.00f, "slowness", 1),
+                    new CodexSkill("聆听亡语", "死者低诉，可问更多", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "AtomBoneSpike", "DetailedSoulChain", 0xA8B0C8, 0.90f, 2.50f, "slowness", 3),
+                    new CodexSkill("听尽阴阳", "生死两界皆闻，亡语缠耳", AbilityEffectKind.Utility, AbilityFxPattern.Attach, "AtomBoneSpike", "DetailedSoulChain", 0xA8B0C8, 1.10f, 3.00f, "slowness", 5))
             ),
             CodexTechniqueSet.Of("sprite_278",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_278", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_278", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_278", 0, 2))
+                    new CodexSkill("抽魂", "从活体抽取生命本源，令其衰弱", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "AtomBoneSpike", "DetailedBloodMoon", 0xB890C8, 1.20f, 2.00f, "weakened", 1),
+                    new CodexSkill("抽魂夺魄", "活人失魂，抽取更狠", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "AtomBoneSpike", "DetailedBloodMoon", 0xB890C8, 1.40f, 2.50f, "weakened", 3),
+                    new CodexSkill("魂飞魄散", "一抽即散，自身魂亦被牵动", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "AtomBoneSpike", "DetailedBloodMoon", 0xB890C8, 1.60f, 3.00f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_279",
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_279", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_279", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_279", 1, 2)),
+                    new CodexSkill("裂隙绞杀", "冥界裂隙撕扯，绞杀靠近者", AbilityEffectKind.Damage, AbilityFxPattern.Field, "DetailedAbyssRift", "DetailedVoidDistortion", 0x7A5AA8, 1.20f, 3.00f, "weakened", 3),
+                    new CodexSkill("深渊吞噬", "裂隙张开，吞噬万物的生机", AbilityEffectKind.Damage, AbilityFxPattern.Field, "DetailedAbyssRift", "DetailedVoidDistortion", 0x7A5AA8, 1.40f, 3.50f, "weakened", 5),
+                    new CodexSkill("黄泉绞刑", "冥渊绞杀，魂断黄泉", AbilityEffectKind.Damage, AbilityFxPattern.Field, "DetailedAbyssRift", "DetailedVoidDistortion", 0x7A5AA8, 1.60f, 4.00f, "weakened", 7)),
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_279", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_279", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_279", 0, 2))
+                    new CodexSkill("冥界之门", "地面裂开冥界之门，靠近者被拖入", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedAbyssRift", "DetailedSoulLantern", 0x7A5AA8, 1.50f, 3.00f, "stunned", 1),
+                    new CodexSkill("冥界裂隙", "阴阳相通，裂隙更稳", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedAbyssRift", "DetailedSoulLantern", 0x7A5AA8, 1.60f, 3.50f, "stunned", 3),
+                    new CodexSkill("阴阳之门", "生死两界任意往来，自身也可能被拖入", AbilityEffectKind.Control, AbilityFxPattern.Field, "DetailedAbyssRift", "DetailedSoulLantern", 0x7A5AA8, 1.80f, 4.00f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_280",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_280", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_280", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_280", 0, 2))
+                    new CodexSkill("死寂", "让一片区域失去生机，万物停止生长", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedAbyssRift", "DetailedSoulLantern", 0x7A5AA8, 1.40f, 3.50f, "weakened", 1),
+                    new CodexSkill("死气沉沉", "万物无生，范围更广", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedAbyssRift", "DetailedSoulLantern", 0x7A5AA8, 1.50f, 4.00f, "weakened", 3),
+                    new CodexSkill("生命禁区", "生者入之即死，自身生机亦稀薄", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "DetailedAbyssRift", "DetailedSoulLantern", 0x7A5AA8, 1.70f, 4.50f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_281",
                 new CodexTechniqueSlot(TechniqueId.Summon, TechniqueIds.DisplayName(TechniqueId.Summon),
-                    TechniqueSkillRef.SchoolSkill("sprite_281", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_281", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_281", 0, 2))
+                    new CodexSkill("还魂", "让刚死之人短暂还魂，维持片刻清醒", AbilityEffectKind.Summon, AbilityFxPattern.Attach, "AtomBoneSpike", "DetailedTimeHourglass", 0x8FC8C0, 1.40f, 2.00f, "stunned", 1),
+                    new CodexSkill("死者复生", "起死回生，维持更久", AbilityEffectKind.Summon, AbilityFxPattern.Attach, "AtomBoneSpike", "DetailedTimeHourglass", 0x8FC8C0, 1.50f, 2.50f, "stunned", 3),
+                    new CodexSkill("借尸还魂", "借躯重生，自身半死不活", AbilityEffectKind.Summon, AbilityFxPattern.Attach, "AtomBoneSpike", "DetailedTimeHourglass", 0x8FC8C0, 1.70f, 3.00f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_282",
                 new CodexTechniqueSlot(TechniqueId.Summon, TechniqueIds.DisplayName(TechniqueId.Summon),
-                    TechniqueSkillRef.SchoolSkill("sprite_282", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_282", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_282", 0, 2))
+                    new CodexSkill("怨灵", "召唤死者怨念化为怨灵，攻击其生前所恨", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "DetailedAbyssRift", "DetailedSoulChain", 0x7A5AA8, 1.40f, 3.00f, "rage", 1),
+                    new CodexSkill("怨念化灵", "万怨成形，怨灵更强", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "DetailedAbyssRift", "DetailedSoulChain", 0x7A5AA8, 1.50f, 3.50f, "rage", 3),
+                    new CodexSkill("万怨噬城", "怨灵如潮，自身心绪亦阴暗", AbilityEffectKind.Summon, AbilityFxPattern.Summon, "DetailedAbyssRift", "DetailedSoulChain", 0x7A5AA8, 1.70f, 4.00f, "rage", 5))
             ),
             CodexTechniqueSet.Of("sprite_283",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_283", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_283", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_283", 0, 2))
+                    new CodexSkill("死亡标记", "留下死亡印记，使其更易被杀", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedBloodMoon", "DetailedSoulChain", 0xD84038, 1.40f, 2.00f, "weakened", 1),
+                    new CodexSkill("死亡烙印", "烙入魂魄，更难移除", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedBloodMoon", "DetailedSoulChain", 0xD84038, 1.50f, 2.50f, "weakened", 3),
+                    new CodexSkill("必死无疑", "一印定死，自身亦背负反噬", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedBloodMoon", "DetailedSoulChain", 0xD84038, 1.70f, 3.00f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_284",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_284", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_284", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_284", 0, 2))
+                    new CodexSkill("枯荣", "半边枯萎半边增生，扭曲失衡", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedBloodMoon", "DetailedWorldTree", 0xD84038, 1.40f, 2.00f, "weakened", 1),
+                    new CodexSkill("半枯半荣", "生死并存，扭曲更甚", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedBloodMoon", "DetailedWorldTree", 0xD84038, 1.50f, 2.50f, "weakened", 3),
+                    new CodexSkill("枯荣转换", "死生易位，自身亦枯荣不定", AbilityEffectKind.Debuff, AbilityFxPattern.Attach, "DetailedBloodMoon", "DetailedWorldTree", 0xD84038, 1.70f, 3.00f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_285",
                 new CodexTechniqueSlot(TechniqueId.Summon, TechniqueIds.DisplayName(TechniqueId.Summon),
-                    TechniqueSkillRef.SchoolSkill("sprite_285", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_285", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_285", 0, 2))
+                    new CodexSkill("亡者军团", "唤醒大量尸体，组成不死大军", AbilityEffectKind.Summon, AbilityFxPattern.Field, "DetailedBloodMoon", "DetailedSoulChain", 0xD84038, 1.70f, 4.00f, "stunned", 1),
+                    new CodexSkill("万尸列阵", "军势如山，数量更多", AbilityEffectKind.Summon, AbilityFxPattern.Field, "DetailedBloodMoon", "DetailedSoulChain", 0xD84038, 1.80f, 4.50f, "stunned", 3),
+                    new CodexSkill("不死军团", "万死不灭，自身如行尸走肉", AbilityEffectKind.Summon, AbilityFxPattern.Field, "DetailedBloodMoon", "DetailedSoulChain", 0xD84038, 1.90f, 5.00f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_286",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_286", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_286", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_286", 1, 2))
+                    new CodexSkill("缚魂之镰", "死镰扫过，魂魄被缚，身形迟滞", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomBoneSpike", "DetailedSoulChain", 0x8FC8C0, 1.30f, 3.50f, "stunned", 3),
+                    new CodexSkill("收割领域", "域内魂魄皆被牵引", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomBoneSpike", "DetailedSoulChain", 0x8FC8C0, 1.50f, 4.00f, "stunned", 5),
+                    new CodexSkill("万魂束缚", "万魂纠缠，群敌寸步难行", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomBoneSpike", "DetailedSoulChain", 0x8FC8C0, 1.70f, 4.50f, "stunned", 7))
             ),
             CodexTechniqueSet.Of("sprite_287",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_287", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_287", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_287", 0, 2))
+                    new CodexSkill("冥镜", "召出冥界之镜，复制并反打敌人攻击", AbilityEffectKind.Shield, AbilityFxPattern.Attach, "AtomSoulFlame", "DetailedGlassShatter", 0x7A5AA8, 1.50f, 2.00f, "stunned", 1),
+                    new CodexSkill("冥界之镜", "万法可映，反打更强", AbilityEffectKind.Shield, AbilityFxPattern.Attach, "AtomSoulFlame", "DetailedGlassShatter", 0x7A5AA8, 1.60f, 2.50f, "stunned", 3),
+                    new CodexSkill("镜中亡魂", "镜里亡者代战，自身被亡魂窥视", AbilityEffectKind.Shield, AbilityFxPattern.Attach, "AtomSoulFlame", "DetailedGlassShatter", 0x7A5AA8, 1.80f, 3.00f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_288",
                 new CodexTechniqueSlot(TechniqueId.Boon, TechniqueIds.DisplayName(TechniqueId.Boon),
-                    TechniqueSkillRef.SchoolSkill("sprite_288", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_288", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_288", 0, 2)),
+                    new CodexSkill("招魂", "召来亡者残魂附身，借其经验与力量", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomUnderworldMist", "DetailedBloodMoon", 0x8FC8C0, 1.50f, 2.00f, "rage", 1),
+                    new CodexSkill("借魂附体", "亡者之力为我用，附身更久", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomUnderworldMist", "DetailedBloodMoon", 0x8FC8C0, 1.60f, 2.50f, "rage", 3),
+                    new CodexSkill("亡魂附身", "万魂集于一躯，自身自我消隐", AbilityEffectKind.Buff, AbilityFxPattern.Buff, "AtomUnderworldMist", "DetailedBloodMoon", 0x8FC8C0, 1.80f, 3.00f, "rage", 5)),
                 new CodexTechniqueSlot(TechniqueId.Summon, TechniqueIds.DisplayName(TechniqueId.Summon),
-                    TechniqueSkillRef.SchoolSkill("sprite_288", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_288", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_288", 2, 2))
+                    new CodexSkill("招魂大阵", "布下招魂阵，群魂附于众友", AbilityEffectKind.Buff, AbilityFxPattern.Wave, "AtomUnderworldMist", "DetailedBloodMoon", 0x8FC8C0, 1.80f, 3.50f, "rage", 7),
+                    new CodexSkill("万魂加身", "万魂加持，众友战力暴涨", AbilityEffectKind.Buff, AbilityFxPattern.Wave, "AtomUnderworldMist", "DetailedBloodMoon", 0x8FC8C0, 1.90f, 4.00f, "rage", 8),
+                    new CodexSkill("百鬼夜行阵", "百鬼助阵，自身差点被顶替", AbilityEffectKind.Buff, AbilityFxPattern.Wave, "AtomUnderworldMist", "DetailedBloodMoon", 0x8FC8C0, 2.00f, 4.50f, "rage", 9))
             ),
             CodexTechniqueSet.Of("sprite_289",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_289", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_289", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_289", 0, 2)),
+                    new CodexSkill("死亡领域", "展开死亡领域，域内生者生机飞速流失", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "AtomSoulFlame", "DetailedVoidDistortion", 0x7A5AA8, 1.70f, 4.00f, "weakened", 1),
+                    new CodexSkill("死域扩张", "一方化死国，范围更广", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "AtomSoulFlame", "DetailedVoidDistortion", 0x7A5AA8, 1.80f, 4.50f, "weakened", 3),
+                    new CodexSkill("死亡国度", "国中生者皆亡，自身被死国反噬", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "AtomSoulFlame", "DetailedVoidDistortion", 0x7A5AA8, 1.90f, 5.00f, "weakened", 5)),
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_289", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_289", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_289", 2, 2))
+                    new CodexSkill("死亡神域", "死亡神域降临，众生皆为鱼肉", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "AtomSoulFlame", "DetailedVoidDistortion", 0x7A5AA8, 1.90f, 5.50f, "weakened", 7),
+                    new CodexSkill("死国降临", "死国降临战场，生机尽断", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "AtomSoulFlame", "DetailedVoidDistortion", 0x7A5AA8, 2.00f, 6.00f, "weakened", 8),
+                    new CodexSkill("死神领域", "死神亲自展开领域，自身也在其中", AbilityEffectKind.Debuff, AbilityFxPattern.Field, "AtomSoulFlame", "DetailedVoidDistortion", 0x7A5AA8, 2.00f, 6.00f, "weakened", 9))
             ),
             CodexTechniqueSet.Of("sprite_290",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_290", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_290", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_290", 0, 2))
+                    new CodexSkill("黄泉引", "强行将魂魄引向黄泉，昏迷与生命力崩塌", AbilityEffectKind.Control, AbilityFxPattern.Beam, "AtomUnderworldMist", "DetailedAbyssRift", 0x8FC8C0, 1.70f, 2.00f, "stunned", 1),
+                    new CodexSkill("引魂黄泉", "一引即赴，牵引更强", AbilityEffectKind.Control, AbilityFxPattern.Beam, "AtomUnderworldMist", "DetailedAbyssRift", 0x8FC8C0, 1.80f, 2.50f, "stunned", 3),
+                    new CodexSkill("黄泉路开", "万魂赴黄泉，自身也听见召唤", AbilityEffectKind.Control, AbilityFxPattern.Beam, "AtomUnderworldMist", "DetailedAbyssRift", 0x8FC8C0, 1.90f, 3.00f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_291",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_291", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_291", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_291", 0, 2)),
+                    new CodexSkill("万物凋敝", "一片区域的生命全部加速衰亡", AbilityEffectKind.Dot, AbilityFxPattern.Field, "AtomSoulFlame", "DetailedPoisonBloom", 0x7A5AA8, 1.90f, 4.00f, "weakened", 1),
+                    new CodexSkill("万物衰亡", "生机断绝，衰亡更快", AbilityEffectKind.Dot, AbilityFxPattern.Field, "AtomSoulFlame", "DetailedPoisonBloom", 0x7A5AA8, 1.90f, 4.50f, "weakened", 3),
+                    new CodexSkill("生灵灭绝", "寸草不留，自身生机亦凋敝", AbilityEffectKind.Dot, AbilityFxPattern.Field, "AtomSoulFlame", "DetailedPoisonBloom", 0x7A5AA8, 2.00f, 5.00f, "weakened", 5)),
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_291", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_291", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_291", 2, 2))
+                    new CodexSkill("凋敝天灾", "凋敝天灾降下，生机如潮退尽", AbilityEffectKind.Dot, AbilityFxPattern.Field, "AtomSoulFlame", "DetailedPoisonBloom", 0x7A5AA8, 2.00f, 5.50f, "weakened", 7),
+                    new CodexSkill("万物尽枯", "万物尽枯，一方死绝", AbilityEffectKind.Dot, AbilityFxPattern.Field, "AtomSoulFlame", "DetailedPoisonBloom", 0x7A5AA8, 2.00f, 6.00f, "weakened", 8),
+                    new CodexSkill("生灵绝迹", "生灵绝迹，自身也被岁月啃咬", AbilityEffectKind.Dot, AbilityFxPattern.Field, "AtomSoulFlame", "DetailedPoisonBloom", 0x7A5AA8, 2.00f, 6.00f, "weakened", 9))
             ),
             CodexTechniqueSet.Of("sprite_292",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_292", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_292", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_292", 1, 2))
+                    new CodexSkill("炼狱幻境", "炼狱幻境展开，群敌陷入噩梦", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomSoulFlame", "DetailedFireVortex", 0x7A5AA8, 1.40f, 3.00f, "stunned", 3),
+                    new CodexSkill("万魂梦魇", "梦魇缠身，群敌失神", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomSoulFlame", "DetailedFireVortex", 0x7A5AA8, 1.60f, 3.50f, "stunned", 5),
+                    new CodexSkill("无间地狱", "无间地狱，众生受刑", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomSoulFlame", "DetailedFireVortex", 0x7A5AA8, 1.80f, 4.00f, "stunned", 7))
             ),
             CodexTechniqueSet.Of("sprite_293",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_293", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_293", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_293", 1, 2)),
+                    new CodexSkill("死气缠身", "死气缠身，侵蚀生机", AbilityEffectKind.Dot, AbilityFxPattern.Field, "AtomUnderworldMist", "DetailedBloodMoon", 0x8FC8C0, 1.40f, 2.50f, "poisoned", 3),
+                    new CodexSkill("死亡缠绕", "死亡之气缠绕众生", AbilityEffectKind.Dot, AbilityFxPattern.Field, "AtomUnderworldMist", "DetailedBloodMoon", 0x8FC8C0, 1.60f, 3.00f, "poisoned", 5),
+                    new CodexSkill("死域缠身", "死域扩散，死气缠满战场", AbilityEffectKind.Dot, AbilityFxPattern.Field, "AtomUnderworldMist", "DetailedBloodMoon", 0x8FC8C0, 1.80f, 3.50f, "poisoned", 7)),
                 new CodexTechniqueSlot(TechniqueId.Melee, TechniqueIds.DisplayName(TechniqueId.Melee),
-                    TechniqueSkillRef.SchoolSkill("sprite_293", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_293", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_293", 0, 2))
+                    new CodexSkill("死神之触", "一触即死，以自身寿命为代价", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "AtomUnderworldMist", "DetailedBloodMoon", 0x8FC8C0, 1.90f, 2.00f, "stunned", 1),
+                    new CodexSkill("触之即亡", "一指断魂，触杀更远", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "AtomUnderworldMist", "DetailedBloodMoon", 0x8FC8C0, 1.90f, 2.50f, "stunned", 3),
+                    new CodexSkill("死神裁决", "代死神行刑，自身生命流逝", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "AtomUnderworldMist", "DetailedBloodMoon", 0x8FC8C0, 2.00f, 3.00f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_294",
                 new CodexTechniqueSlot(TechniqueId.Summon, TechniqueIds.DisplayName(TechniqueId.Summon),
-                    TechniqueSkillRef.SchoolSkill("sprite_294", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_294", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_294", 0, 2))
+                    new CodexSkill("亡灵天灾", "唤起无边亡者，化作席卷战场的天灾", AbilityEffectKind.Summon, AbilityFxPattern.Field, "DetailedBloodMoon", "DetailedSoulChain", 0xD84038, 1.90f, 4.50f, "stunned", 1),
+                    new CodexSkill("亡者如潮", "尸山血海，浪潮更广", AbilityEffectKind.Summon, AbilityFxPattern.Field, "DetailedBloodMoon", "DetailedSoulChain", 0xD84038, 1.90f, 5.00f, "stunned", 3),
+                    new CodexSkill("亡灵灭世", "天下皆尸，自身被亡灵吞没", AbilityEffectKind.Summon, AbilityFxPattern.Field, "DetailedBloodMoon", "DetailedSoulChain", 0xD84038, 2.00f, 5.50f, "stunned", 5))
             ),
             CodexTechniqueSet.Of("sprite_295",
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_295", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_295", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_295", 0, 2))
+                    new CodexSkill("轮回之门", "强行送目标入轮回，抹去其身份与力量", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomUnderworldMist", "DetailedTimeHourglass", 0x8FC8C0, 1.90f, 2.50f, "weakened", 1),
+                    new CodexSkill("轮回转世", "重入六道，抹除更彻底", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomUnderworldMist", "DetailedTimeHourglass", 0x8FC8C0, 1.90f, 3.00f, "weakened", 3),
+                    new CodexSkill("六道轮回", "生死流转由他定，自身难脱轮回", AbilityEffectKind.Control, AbilityFxPattern.Field, "AtomUnderworldMist", "DetailedTimeHourglass", 0x8FC8C0, 2.00f, 3.50f, "weakened", 5))
             ),
             CodexTechniqueSet.Of("sprite_296",
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_296", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_296", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_296", 0, 2)),
+                    new CodexSkill("寂灭", "让目标存在逐渐归于虚无", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedAbyssRift", 0x9A7FD8, 1.90f, 2.00f, "weakened", 1),
+                    new CodexSkill("归于虚无", "存在消解，抹除更快", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedAbyssRift", 0x9A7FD8, 1.90f, 2.50f, "weakened", 3),
+                    new CodexSkill("万有归无", "一切化为虚无，自身也在消失", AbilityEffectKind.Damage, AbilityFxPattern.Attach, "DetailedVoidDistortion", "DetailedAbyssRift", 0x9A7FD8, 2.00f, 3.00f, "weakened", 5)),
                 new CodexTechniqueSlot(TechniqueId.Hex, TechniqueIds.DisplayName(TechniqueId.Hex),
-                    TechniqueSkillRef.SchoolSkill("sprite_296", 1, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_296", 1, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_296", 1, 2))
+                    new CodexSkill("虚无侵蚀", "虚无之力，侵蚀整片存在", AbilityEffectKind.Dot, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedAbyssRift", 0x9A7FD8, 1.40f, 2.50f, "poisoned", 3),
+                    new CodexSkill("存在消解", "域内众生的存在被消解", AbilityEffectKind.Dot, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedAbyssRift", 0x9A7FD8, 1.60f, 3.00f, "poisoned", 5),
+                    new CodexSkill("归于沉寂", "万有归寂，存在淡去", AbilityEffectKind.Dot, AbilityFxPattern.Field, "DetailedVoidDistortion", "DetailedAbyssRift", 0x9A7FD8, 1.80f, 3.50f, "poisoned", 7))
             ),
             CodexTechniqueSet.Of("sprite_297",
                 new CodexTechniqueSlot(TechniqueId.Field, TechniqueIds.DisplayName(TechniqueId.Field),
-                    TechniqueSkillRef.SchoolSkill("sprite_297", 0, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_297", 0, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_297", 0, 2)),
+                    new CodexSkill("万物终结", "让一片区域的一切走向终结与虚无", AbilityEffectKind.Terrain, AbilityFxPattern.Field, "AtomSoulFlame", "DetailedDebrisCone", 0x7A5AA8, 1.90f, 4.00f, "weakened", 1),
+                    new CodexSkill("万物终焉", "万事皆休，终结更广", AbilityEffectKind.Terrain, AbilityFxPattern.Field, "AtomSoulFlame", "DetailedDebrisCone", 0x7A5AA8, 1.90f, 4.50f, "weakened", 3),
+                    new CodexSkill("终结万象", "万有皆终，自身渐归沉寂", AbilityEffectKind.Terrain, AbilityFxPattern.Field, "AtomSoulFlame", "DetailedDebrisCone", 0x7A5AA8, 2.00f, 5.00f, "weakened", 5)),
                 new CodexTechniqueSlot(TechniqueId.Oracle, TechniqueIds.DisplayName(TechniqueId.Oracle),
-                    TechniqueSkillRef.SchoolSkill("sprite_297", 2, 0),
-                    TechniqueSkillRef.SchoolSkill("sprite_297", 2, 1),
-                    TechniqueSkillRef.SchoolSkill("sprite_297", 2, 2))
+                    new CodexSkill("终结领域", "终结领域展开，万物走向终点", AbilityEffectKind.Terrain, AbilityFxPattern.Field, "AtomSoulFlame", "DetailedDebrisCone", 0x7A5AA8, 2.00f, 5.50f, "weakened", 7),
+                    new CodexSkill("万有终结", "万有终结，战场归于虚无", AbilityEffectKind.Terrain, AbilityFxPattern.Field, "AtomSoulFlame", "DetailedDebrisCone", 0x7A5AA8, 2.00f, 6.00f, "weakened", 8),
+                    new CodexSkill("万物归墟", "万物归墟，自身也摸到终点", AbilityEffectKind.Terrain, AbilityFxPattern.Field, "AtomSoulFlame", "DetailedDebrisCone", 0x7A5AA8, 2.00f, 6.00f, "weakened", 9))
             )
         };
     }

@@ -19,7 +19,7 @@ namespace Code.Realm.AbilityCodex
                 (2f + pCtx.Stage * 0.6f) * (fearful ? 1.5f : 1f));
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 3f + pCtx.Stage * 0.8f);
             // 幻境里无处可逃
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.4f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.4f);
 
             if (fearful)
                 AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,

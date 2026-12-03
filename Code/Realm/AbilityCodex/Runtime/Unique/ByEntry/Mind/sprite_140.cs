@@ -22,7 +22,7 @@ namespace Code.Realm.AbilityCodex
             if (agonized)
             {
                 AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.3f + pCtx.Stage * 0.3f);
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.5f);
+                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.5f);
             }
 
             if (pCtx.Stage >= 2)

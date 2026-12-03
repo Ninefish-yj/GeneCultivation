@@ -3,7 +3,7 @@ namespace Code.Realm.AbilityCodex
 {
     /// <summary>
     /// 单个技巧槽：承载一个使用方式及其 3 个境界阶段技能（元素可 null）。
-    /// 技能记录复用 A 套 <see cref="CodexSkill"/>，不重复定义技能字段。
+    /// 槽位直接持有 <see cref="CodexSkill"/> 记录，不跨层引用。
     /// </summary>
     public sealed class CodexTechniqueSlot
     {
@@ -19,9 +19,21 @@ namespace Code.Realm.AbilityCodex
             Skills = new[] { pS1, pS2, pS3 };
         }
 
+        /// <summary>槽内是否存在任一非空阶段技能；全空槽不参与亲和绑定，运行时 <see cref="SkillAt"/> 仍空安全回落 null。</summary>
+        public bool HasAnySkill
+        {
+            get
+            {
+                if (Skills == null) return false;
+                for (int i = 0; i < Skills.Length; i++)
+                    if (Skills[i] != null) return true;
+                return false;
+            }
+        }
+
         /// <summary>
         /// 按阶段下标（0/1/2）取技能。空槽/空技能/越界一律返回 null；
-        /// 技巧层不沿用 A 套流派的首尾越界钳制，空值不跨技巧顶替。
+        /// 技巧层不做首尾越界钳制，空值不跨技巧顶替。
         /// </summary>
         public CodexSkill SkillAt(int pStageIndex)
         {
@@ -101,25 +113,6 @@ namespace Code.Realm.AbilityCodex
                 }
             }
             return best;
-        }
-    }
-
-    /// <summary>
-    /// 槽位技能引用 A 套既有 <see cref="CodexSkill"/> 实例，避免在技巧层重复抄写构造参数。
-    /// 按 EntryId + 流派下标(0/1/2) + 阶段下标(0/1/2) 查找；任一环节缺失/越界返回 null，不做首尾钳制。
-    /// </summary>
-    internal static class TechniqueSkillRef
-    {
-        public static CodexSkill SchoolSkill(string pEntryId, int pSchoolIdx, int pSkillIdx)
-        {
-            if (string.IsNullOrEmpty(pEntryId)) return null;
-            CodexSchoolSet set = AbilityCodexSchools.Of(pEntryId);
-            if (set == null || set.Schools == null) return null;
-            if (pSchoolIdx < 0 || pSchoolIdx >= set.Schools.Length) return null;
-            CodexSchool school = set.Schools[pSchoolIdx];
-            if (school == null || school.Skills == null) return null;
-            if (pSkillIdx < 0 || pSkillIdx >= school.Skills.Length) return null;
-            return school.Skills[pSkillIdx];
         }
     }
 }

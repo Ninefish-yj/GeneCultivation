@@ -18,7 +18,7 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center, radius,
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.09f + missing * 0.05f));
             // 疯长的草木把脚下锁死
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "ds_rooted", 1.4f + pCtx.Stage * 0.3f);
+            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.4f + pCtx.Stage * 0.3f);
             if (pCtx.Stage >= 3)
                 // 生机反噬：他自己的生气被抽走
                 AbilityKit.SelfStatus(pCtx.Caster, "slowness", 5f);
