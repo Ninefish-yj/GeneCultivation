@@ -116,7 +116,7 @@ namespace Code.UI
                 if (actor == null || !actor.isAlive()) continue;
                 DrawRankRow(actor, e.Id, i + 1, e.Metric, rowW, maxMetric);
             }
-            GUILayout.Space(6f);
+            GUILayout.Space(UIScale.Px(6f));
             GUILayout.EndScrollView();
 
             GUILayout.EndHorizontal();
@@ -206,7 +206,7 @@ namespace Code.UI
 
             Rect cap = GUILayoutUtility.GetRect(NavW, DSGUIStylePool.LineH(10), GUILayout.Width(NavW), GUILayout.Height(DSGUIStylePool.LineH(10)));
             CosmicWidgets.SectionLabel(cap, "// NAV");
-            GUILayout.Space(6f);
+            GUILayout.Space(UIScale.Px(6f));
 
             string[] cn = { "综合战力", "境界", "最稳固" };
             string[] en = { "POWER", "REALM", "STABLE" };
@@ -217,7 +217,7 @@ namespace Code.UI
                 int mode = i;
                 if (CosmicWidgets.NavItem(r, new CosmicWidgets.NavEntry(cn[i], en[i]), _sortMode == i, i, null))
                     SwitchSort(mode);
-                GUILayout.Space(4f);
+                GUILayout.Space(UIScale.Px(4f));
             }
 
             GUILayout.EndVertical();
@@ -235,8 +235,8 @@ namespace Code.UI
             Rect r = GUILayoutUtility.GetRect(rowW, RowH, GUILayout.Width(rowW), GUILayout.Height(RowH));
 
             Color indexColor = rank == 1 ? CosmicCanvas.GoldBright
-                : rank == 2 ? new Color(0.82f, 0.84f, 0.90f)
-                : rank == 3 ? new Color(0.76f, 0.56f, 0.36f)
+                : rank == 2 ? DSUITheme.AccentBlue
+                : rank == 3 ? CosmicCanvas.GoldDim
                 : CosmicCanvas.Muted;
 
             string title = TitleSuffixManager.GetBaseName(actor);
@@ -254,7 +254,7 @@ namespace Code.UI
             {
                 value = UILocalization.Get("turbulence") + " " + turbulence.ToString("F0");
                 accent = turbulence >= 70f ? CosmicCanvas.Danger
-                    : turbulence >= 50f ? new Color(0.88f, 0.66f, 0.35f)
+                    : turbulence >= 50f ? DSUITheme.WarningOrange
                     : CosmicCanvas.Success;
             }
             else
@@ -273,7 +273,7 @@ namespace Code.UI
                 catch (Exception e) { DSDebug.Warning("[排行榜] 打开单位面板失败: " + e.Message); }
             }
 
-            GUILayout.Space(5f);
+            GUILayout.Space(UIScale.Px(5f));
         }
 
 

@@ -504,6 +504,24 @@ namespace Code.UI
 		Code.UI.DSUIScroll.End();
 	}
 
+	private int[] GetTierDist()
+	{
+		int[] array = new int[13];
+		foreach (long activeId in GetActiveIds())
+		{
+			Actor val = FindActor(activeId);
+			if (val != null)
+			{
+				int realmTier = CultivationData.GetRealmTier(val);
+				if (realmTier >= 1 && realmTier <= 13)
+				{
+					array[realmTier - 1]++;
+				}
+			}
+		}
+		return array;
+	}
+
 
     }
 }

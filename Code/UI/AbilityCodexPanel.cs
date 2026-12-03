@@ -77,6 +77,24 @@ public partial class AbilityCodexPanel : MonoBehaviour
 
 	private int _currentFontSize;
 
+	public AbilityCodexPanel()
+	{
+		_visible = false;
+		float w0 = Mathf.Min(DEFAULT_W, Screen.width - 40f);
+		float h0 = Mathf.Min(DEFAULT_H, Screen.height - 40f);
+		_windowRect = new Rect(20f, 20f, Mathf.Max(MIN_WINDOW_W, w0), Mathf.Max(MIN_WINDOW_H, h0));
+		_isResizing = false;
+		_currentTab = Tab.RealmCodex;
+		_listScroll = Vector2.zero;
+		_detailScroll = Vector2.zero;
+		_genericScroll = Vector2.zero;
+		_selectedRealmTier = -1;
+		_newSectName = UILocalization.Get("new_sect_name");
+		_statusMessage = "";
+		_statusTimer = 0f;
+		_currentFontSize = 14;
+	}
+
 	private bool _isDragging;
 
 	private Vector2 _dragStartMouse;

@@ -175,7 +175,8 @@ namespace Code.UI
             for (int order = 1; order <= 3; order++) DrawSkillStage(set.StageAt(order));
 
             DSGUIHelper.Separator();
-            DrawAbilityField(Bi("被动", "Passive"), set.Passive);
+            Sprite passiveIcon = GeneIconCache.Get(AbilityCodexGenes.EssenceGeneOf(pEntry));
+            DrawAbilityField(Bi("被动", "Passive"), set.Passive, passiveIcon);
             DrawAbilityField(Bi("被动说明", "Passive detail"), set.PassiveDesc);
             DrawAbilityField(Bi("触发", "Trigger"), set.Trigger);
             DrawAbilityField(Bi("连携", "Combo"), set.Combo);
@@ -207,6 +208,35 @@ namespace Code.UI
             if (string.IsNullOrEmpty(pValue)) return;
             DSGUIHelper.ColoredLabel(pLabel + "：" + pValue, DSUITheme.BodyText, _currentFontSize - 2);
             GUILayout.Space(2f);
+        }
+
+        private void DrawAbilityField(string pLabel, string pValue, Sprite pIcon)
+        {
+            if (string.IsNullOrEmpty(pValue)) return;
+            if (pIcon == null) { DrawAbilityField(pLabel, pValue); return; }
+
+            GUILayout.BeginHorizontal();
+            float iconSize = UIScale.Px(14f);
+            Rect iconRect = GUILayoutUtility.GetRect(iconSize, iconSize,
+                GUILayout.Width(iconSize), GUILayout.Height(iconSize));
+            DrawFieldIcon(iconRect, pIcon);
+            DSGUIHelper.ColoredLabel(pLabel + "：" + pValue, DSUITheme.BodyText, _currentFontSize - 2,
+                FontStyle.Normal, GUILayout.ExpandWidth(true));
+            GUILayout.EndHorizontal();
+            GUILayout.Space(2f);
+        }
+
+        private static void DrawFieldIcon(Rect pRect, Sprite pSprite)
+        {
+            if (pSprite == null) return;
+            Texture2D tex = pSprite.texture;
+            if (tex == null) return;
+            Rect tr = pSprite.textureRect;
+            Rect uv = new Rect(tr.x / tex.width, tr.y / tex.height, tr.width / tex.width, tr.height / tex.height);
+            Color old = GUI.color;
+            GUI.color = Color.white;
+            GUI.DrawTextureWithTexCoords(pRect, tex, uv);
+            GUI.color = old;
         }
 
         private static string DisplayNameOf(AbilityCodexEntry pEntry)

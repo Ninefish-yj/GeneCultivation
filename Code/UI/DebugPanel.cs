@@ -82,7 +82,10 @@ namespace Code.UI
                         var oldColor = GUI.color;
                         GUI.color = new Color(1f, 0.85f, 0.3f);
                         var st = new GUIStyle(GUI.skin.label) { fontSize = Code.Core.GeneCultivationConfig.ScaleFont(22), fontStyle = FontStyle.Bold };
-                        Code.UI.DSUIText.Draw(new Rect(16f, 60f, 900f, 40f), p3, st);
+                        var diagRect = new Rect(16f, 60f, 900f, 40f);
+                        Code.UI.DSUIText.Draw(diagRect, p3, st);
+                        // 纯展示文本浮层（无交互控件）；登记矩形仅为屏蔽其覆盖区域内的世界输入，避免点击穿透到浮层下方。
+                        InputBlocker.ReportWindowRect(diagRect);
                         GUI.color = oldColor;
                     }
                 }

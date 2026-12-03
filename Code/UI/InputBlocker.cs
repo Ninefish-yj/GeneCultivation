@@ -73,7 +73,7 @@ namespace Code.UI
             try
             {
                 var harmony = new Harmony("GeneCultivation.InputBlocker");
-                DiagnosticsPatchTotal = 10;
+                DiagnosticsPatchTotal = 12;
                 DiagnosticsPatchOk = 0;
 
                 if (PatchExplicit(harmony,
@@ -112,6 +112,14 @@ namespace Code.UI
                 if (PatchExplicit(harmony,
                     typeof(PlayerControl), "checkEmptyClick",
                     nameof(checkEmptyClick_Prefix), isPostfix: false)) DiagnosticsPatchOk++;
+
+                if (PatchExplicit(harmony,
+                    typeof(PlayerControl), "clickedStart",
+                    nameof(PlayerControl_clickedStart_Prefix), isPostfix: false)) DiagnosticsPatchOk++;
+
+                if (PatchExplicit(harmony,
+                    typeof(PlayerControl), "updateTouch",
+                    nameof(PlayerControl_updateTouch_Prefix), isPostfix: false)) DiagnosticsPatchOk++;
 
                 _patched = true;
                 BootTrace.Write($"[InputBlocker] 挂载自检 ok={DiagnosticsPatchOk}/{DiagnosticsPatchTotal}");
@@ -210,6 +218,14 @@ namespace Code.UI
         [HarmonyPrefix]
         [HarmonyPatch(typeof(PlayerControl), "checkEmptyClick")]
         private static bool checkEmptyClick_Prefix() => !IsMouseOverModWindow();
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(PlayerControl), "clickedStart")]
+        private static bool PlayerControl_clickedStart_Prefix() => !IsMouseOverModWindow();
+
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(PlayerControl), "updateTouch")]
+        private static bool PlayerControl_updateTouch_Prefix() => !IsMouseOverModWindow();
     }
 }
 
