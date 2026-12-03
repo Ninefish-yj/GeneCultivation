@@ -74,6 +74,13 @@ namespace Code.Combat.Fx
         /// <summary>代际号：每次从池里取出复用自增，外部记录后比对可判断句柄是否仍是同一对象代际，防止旧引用串到复用后的新特效。</summary>
         internal int Gen;
 
+        /// <summary>只读代际快照入口：捕获句柄时记录 <see cref="Generation"/>，后续取用前用 <see cref="IsCurrent"/> 比对。</summary>
+        public int Generation => Gen;
+
+        /// <summary>快照代际与当前代际相等才视为同一对象代际；不等说明句柄已被回收后复用给新特效，调用方须放弃对该句柄的后续写操作。
+        /// 回收未复用时代际尚未变，存活判定仍走既有 Alive/Go 路径，本助手不新增存活判定、不绕过既有回收。</summary>
+        public bool IsCurrent(int pGen) => pGen == Gen;
+
         internal readonly Sprite[] One = new Sprite[1];
 
         public float K => Life > 0f ? Mathf.Clamp01(Age / Life) : 1f;

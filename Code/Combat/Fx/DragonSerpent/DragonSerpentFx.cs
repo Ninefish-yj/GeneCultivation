@@ -60,17 +60,20 @@ namespace Code.Combat.Fx
                 if (p == null) { ReleaseRig(rig); return false; }
                 Configure(p);
                 rig.Body[i] = p;
+                rig.BodyGen[i] = p.Generation;
             }
 
             rig.Head = CombatFxCore.Spawn(orb, state.Nodes[state.Segments - 1], 0.1f, state.Life, FxLayer.Cine, 31);
             if (rig.Head == null) { ReleaseRig(rig); return false; }
             Configure(rig.Head);
+            rig.HeadGen = rig.Head.Generation;
 
             for (int m = 0; m < rig.Mane.Length; m++)
             {
                 rig.Mane[m] = CombatFxCore.Spawn(strand, state.Nodes[state.Segments - 1], 0.1f, state.Life, FxLayer.Cine, 29);
                 if (rig.Mane[m] == null) { ReleaseRig(rig); return false; }
                 Configure(rig.Mane[m]);
+                rig.ManeGen[m] = rig.Mane[m].Generation;
             }
             ApplyPose(state, rig);
             return true;
@@ -136,7 +139,7 @@ namespace Code.Combat.Fx
             for (int i = 0; i < rig.Body.Length; i++)
             {
                 CombatFxParticle p = rig.Body[i];
-                if (p == null) continue;
+                if (p == null || !p.IsCurrent(rig.BodyGen[i])) continue;
                 float u = (float)i / rig.Body.Length;
                 Color col = Color.Lerp(state.BodyColor, state.HeadColor, u);
                 col.a *= Mathf.Lerp(0.55f, 0.95f, u) * env;
@@ -146,7 +149,7 @@ namespace Code.Combat.Fx
             }
 
             CombatFxParticle head = rig.Head;
-            if (head != null)
+            if (head != null && head.IsCurrent(rig.HeadGen))
             {
                 SetEnvelopeColor(head, state.HeadColor);
                 head.Pos = state.Nodes[state.Segments - 1];
@@ -165,7 +168,7 @@ namespace Code.Combat.Fx
             for (int m = 0; m < rig.Mane.Length; m++)
             {
                 CombatFxParticle p = rig.Mane[m];
-                if (p == null) continue;
+                if (p == null || !p.IsCurrent(rig.ManeGen[m])) continue;
                 float ang = baseAng + spreads[m];
                 Vector2 tip = hp + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * 0.12f;
                 Color col = state.BodyColor;
@@ -206,12 +209,13 @@ namespace Code.Combat.Fx
 
         private static void ReleaseRig(DragonSerpentRig rig)
         {
-            for (int i = 0; i < rig.Body.Length; i++) { Kill(rig.Body[i]); rig.Body[i] = null; }
-            Kill(rig.Head); rig.Head = null;
-            for (int m = 0; m < rig.Mane.Length; m++) { Kill(rig.Mane[m]); rig.Mane[m] = null; }
+            for (int i = 0; i < rig.Body.Length; i++) { Kill(rig.Body[i], rig.BodyGen[i]); rig.Body[i] = null; }
+            Kill(rig.Head, rig.HeadGen); rig.Head = null;
+            for (int m = 0; m < rig.Mane.Length; m++) { Kill(rig.Mane[m], rig.ManeGen[m]); rig.Mane[m] = null; }
         }
 
-        private static void Kill(CombatFxParticle p) { if (p != null) p.Kill(); }
+        // 仅当代际仍匹配时才 Kill：句柄已被回收复用给新特效时，不得把新特效误杀。
+        private static void Kill(CombatFxParticle p, int gen) { if (p != null && p.IsCurrent(gen)) p.Kill(); }
 
         public static void Clear()
         {

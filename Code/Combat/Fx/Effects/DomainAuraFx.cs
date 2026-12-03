@@ -6,6 +6,13 @@ namespace Code.Combat.Fx
 {
     public static class DomainAuraFx
     {
+        // #422 挂账（领域层实机接入，本切片 #425 不落地）：
+        // 光环遍历同样按单位身份 + 段位解析专属领域规格——
+        //   AbilityCodexIdentity.Get(a) 取绑定条目、AbilityCodexStages.StageOf(a) 取段位，
+        //   经 CodexDomainRecordCache.Get((entryId, stage)) 取领域记录；条目为空或无规格时，
+        //   回落现有 ElementTraceFx 元素通用门面（兜底路径保留）。
+        // 此处只预留接口位/注释位，不写实机光环/环绕件编排逻辑。
+
         private const int MIN_TIER = 11;
         private const float COMBAT_MEMORY = 3.5f;
         private const float FADE_SECONDS = 1.1f;

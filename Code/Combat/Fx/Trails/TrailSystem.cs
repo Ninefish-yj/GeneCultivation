@@ -8,6 +8,7 @@ namespace Code.Combat.Fx
         public int Id;
         public Actor AnchorActor;
         public CombatFxParticle AnchorParticle;
+        public int AnchorParticleGen;
         public Vector2 AnchorPoint;
         public Sprite Art;
         public Color Tint;
@@ -80,6 +81,7 @@ namespace Code.Combat.Fx
             {
                 Id = ++_nextId,
                 AnchorParticle = pParticle,
+                AnchorParticleGen = pParticle.Generation,
                 AnchorPoint = pParticle.Pos,
                 Art = pArt ?? CombatFxArt.AtomBeam,
                 Tint = pTint,
@@ -120,7 +122,8 @@ namespace Code.Combat.Fx
                 TrailInstance t = kv.Value;
 
                 if ((t.AnchorActor != null && !t.AnchorActor.isAlive())
-                    || (t.AnchorParticle != null && !t.AnchorParticle.Alive))
+                    || (t.AnchorParticle != null && (!t.AnchorParticle.Alive
+                        || !t.AnchorParticle.IsCurrent(t.AnchorParticleGen))))
                 {
                     _removeBuf.Add(kv.Key);
                     continue;

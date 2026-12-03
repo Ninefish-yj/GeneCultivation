@@ -37,7 +37,7 @@ namespace Code.Combat.Fx
                 try
                 {
                     DebrisBurst(pPos, pTint, pScale, Rich(5, 3), 0.6f * pTime);
-                    DustPuff(pPos, pTint, pScale, Rich(3, 2), 0.9f * pTime);
+                    DustPuff(pPos, pTint, pScale, DetailDustCount(pFx, 3, 2), DetailDustLife(pFx, pTime));
                 }
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[CodexFx] burst detail " + e.Message); }
             });

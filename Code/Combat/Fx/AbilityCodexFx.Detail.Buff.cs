@@ -15,11 +15,9 @@ namespace Code.Combat.Fx
             // 1) 上身瞬间：柔和光晕铺开
             GlowHalo(pPos, pTint, pScale * 0.9f, 0.5f * pTime);
 
-            // 2) 浮光：尘埃缓慢上浮，如圣光微粒
-            DustPuff(pPos, pTint, pScale, Rich(3, 2), 0.9f * pTime + lead * 0.3f);
-
-            // 3) 极少量火花：慢速柔光点，仅点睛
-            SparkBurst(pPos, pTint, pScale, Rich(2, 1), 1.5f, 0.5f * pTime + lead * 0.3f);
+            // 2) 浮光：尘埃缓慢上浮，如圣光微粒。计数/寿命走共享预算助手对齐信封；
+            //    Buff 特有 LeadTime 附加存留保留在助手基值之上。
+            DustPuff(pPos, pTint, pScale, DetailDustCount(pFx, 3, 2), DetailDustLife(pFx, pTime) + lead * 0.3f);
         }
     }
 }

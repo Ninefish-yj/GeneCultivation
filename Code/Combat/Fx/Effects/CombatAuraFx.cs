@@ -6,10 +6,18 @@ namespace Code.Combat.Fx
 {
     public static class CombatAuraFx
     {
+        /// <summary>光环句柄登记：粒子句柄 + 捕获时刻的代际快照；句柄被回收复用后旧快照与新代际不符，
+        /// 此时放弃对该旧引用的 Kill，避免误杀池化复用后的新特效。</summary>
+        internal sealed class AuraPart
+        {
+            public CombatFxParticle P;
+            public int Gen;
+        }
+
         private static readonly List<Actor> _pruneBuf = new List<Actor>(32);
         internal static readonly Dictionary<Actor, bool> _attached = new Dictionary<Actor, bool>();
         internal static readonly Dictionary<Actor, string> _auraKey = new Dictionary<Actor, string>();
-        internal static readonly Dictionary<Actor, List<CombatFxParticle>> _auraParts = new Dictionary<Actor, List<CombatFxParticle>>();
+        internal static readonly Dictionary<Actor, List<AuraPart>> _auraParts = new Dictionary<Actor, List<AuraPart>>();
         private const int MaxAuras = 128;
 
         private static float _nextSweep;
@@ -145,10 +153,10 @@ namespace Code.Combat.Fx
         {
             try
             {
-                List<CombatFxParticle> list;
+                List<AuraPart> list;
                 if (_auraParts.TryGetValue(a, out list) && list != null)
                 {
-                    for (int i = 0; i < list.Count; i++) { try { if (list[i] != null) list[i].Kill(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); } }
+                    for (int i = 0; i < list.Count; i++) { try { if (list[i] != null && list[i].P != null && list[i].P.IsCurrent(list[i].Gen)) list[i].P.Kill(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); } }
                     list.Clear();
                 }
                 _auraParts.Remove(a);
@@ -161,9 +169,9 @@ namespace Code.Combat.Fx
         private static void Track(Actor a, CombatFxParticle p)
         {
             if (a == null || p == null) return;
-            List<CombatFxParticle> list;
-            if (!_auraParts.TryGetValue(a, out list)) { list = new List<CombatFxParticle>(); _auraParts[a] = list; }
-            list.Add(p);
+            List<AuraPart> list;
+            if (!_auraParts.TryGetValue(a, out list)) { list = new List<AuraPart>(); _auraParts[a] = list; }
+            list.Add(new AuraPart { P = p, Gen = p.Generation });
         }
 
 
@@ -221,12 +229,12 @@ namespace Code.Combat.Fx
             for (int i = 0; i < dead.Count; i++)
             {
                 try { Code.Realm.Genome.GeneStatBonus.Forget(dead[i]); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                List<CombatFxParticle> parts;
+                List<AuraPart> parts;
                 if (_auraParts.TryGetValue(dead[i], out parts) && parts != null)
                 {
                     for (int j = 0; j < parts.Count; j++)
                     {
-                        try { if (parts[j] != null) parts[j].Kill(); } catch (System.Exception) { }
+                        try { if (parts[j] != null && parts[j].P != null && parts[j].P.IsCurrent(parts[j].Gen)) parts[j].P.Kill(); } catch (System.Exception) { }
                     }
                     parts.Clear();
                 }

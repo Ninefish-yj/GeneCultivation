@@ -9,7 +9,8 @@ namespace Code.Combat.Fx
         /// 条目层「破空风线」普及：挥砍(Slash)/突进(Projectile)类出手沿施法者→目标方向补一条
         /// 短寿命破空线，只负责破空速度感；月牙弧刃由既有 SpawnSlash/SlashArc 路径负责，
         /// 本方法不叠画斩弧，也不改既有弧面生成。
-        /// Field/Attach/Buff/Burst/Beam/Chain/Wave/Summon 为原地自面或已有专属方向线体，不挂风线。
+        /// 其余 Pattern（Field/Attach/Buff/Burst/Beam/Chain/Summon）为原地自面，不挂风线；
+        /// Wave 并无专属方向线体，当前仅 sprite_028「焚风」一条样板经 EntryWaveLine 单独接通风线，尚未普及。
         /// 节流(PerfGovernor.FxAllowed)、高倍速跳过(IsHighSpeed)、短方向向量判空、点位判空
         /// 均由 CombatFxDirector.SwooshLine 门面内部完成，这里不重复判定。
         /// pStage/pPlan 本期不参与风线结算，仅保留给后续段位/变体差异化扩展。

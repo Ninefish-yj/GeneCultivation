@@ -24,6 +24,9 @@ namespace Code.Combat.Fx
         private static Sprite _white;
         internal static Sprite White { get { EnsureInit(); return _white; } }
 
+        private static Sprite _deepAwakenHex;
+        internal static Sprite DeepAwakenHexRings { get { EnsureInit(); return _deepAwakenHex; } }
+
         private static Sprite _customCircle;
         internal static Sprite CustomCircle { get { EnsureInit(); return _customCircle; } }
 
@@ -223,6 +226,7 @@ namespace Code.Combat.Fx
                 _glint = Make(48, 48, (x, y) => MangaGlintAt(x, y, 48, 48), DesignPpu(9, 48));
                 _burst = Make(64, 64, (x, y) => MiniBurstAt(x, y, 64, 64), DesignPpu(21, 64));
                 _white = Make(1, 1, (x, y) => 1f);
+                _deepAwakenHex = Make(48, 48, (x, y) => HexRingsAt(x, y, 48, 48), DesignPpu(16, 48));
                 _detailedFireVortex = MakeDetailedFireVortex(160, 160);
                 _detailedIceLotus = MakeDetailedIceLotus(160, 160);
                 _detailedStormCloud = MakeDetailedStormCloud(160, 160);
@@ -287,6 +291,8 @@ namespace Code.Combat.Fx
                 _atomVineWhip = MakeAtomVineWhip(96, 96);
                 _atomSporeCloud = MakeAtomSporeCloud(96, 96);
                 _atomHeartbeatRing = MakeAtomHeartbeatRing(96, 96);
+                _atomGroundDisc = MakeAtomGroundDisc(96, 96);
+                _atomLightVolume = MakeAtomLightVolume(96, 96);
                 _domainVeil = MakeDomainVeil(96, 96);
                 _shiftRings = MakeShiftRings(160);
                 _handRuneRing = MakeHandRuneRing(128, 128);

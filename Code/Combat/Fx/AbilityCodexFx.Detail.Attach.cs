@@ -9,15 +9,15 @@ namespace Code.Combat.Fx
         {
             if (pFx == null) return;
 
-            // 贴上瞬间：命中星形 + 白热小核，强调"打实了"
-            HitStarBurst(pPos, pTint, pScale, Rich(3, 2), 0.35f * pTime);
-            CoreFlash(pPos, pTint, pScale * 0.5f, 0.18f * pTime);
+            // Attach 是贴身持续附着（与 Buff/Field 同属非蓄力持续形态），细节偏持续/低亮：
+            // 主形态已由 FollowActor 主图 + 两圈周期 Shocks 承担"在挂着"的证据，这里只补
+            // 一枚中心柔辉 + 缓慢上浮微粒；不堆一次性命中反馈。
 
-            // 迸溅：火花径向散射
-            SparkBurst(pPos, pTint, pScale, Rich(4, 2), 3.0f, 0.4f * pTime);
+            // 贴上一瞬：中心柔辉低亮标记，口径对齐 Buff/Field 开口
+            GlowHalo(pPos, pTint, pScale * 0.9f, 0.5f * pTime);
 
-            // 少量尘埃：气浪铺底
-            DustPuff(pPos, pTint, pScale, Rich(2, 1), 0.6f * pTime);
+            // 浮尘：柔点缓慢上浮，如附着微粒持续弥散；计数/寿命走共享预算助手对齐信封。
+            DustPuff(pPos, pTint, pScale, DetailDustCount(pFx, 3, 2), DetailDustLife(pFx, pTime));
         }
     }
 }

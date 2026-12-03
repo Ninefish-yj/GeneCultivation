@@ -22,7 +22,7 @@ namespace Code.Combat.Fx
         }
 
         /// <summary>
-        /// pSkill 为技巧层 × 段位选型技能；逐字段独立回退：Skill 选型 → 条目级 StageSpec → 条目兜底。
+        /// pSkill 为技巧层 × 段位选型技能（CodexSkill）；逐字段独立回退：Skill 选型 → 条目级 CodexStageFx 段规格 → 条目兜底。
         /// pSkill 为 null 时现有演出行为逐字段不变。Pattern 形态跟随 entry.Pattern 不覆盖；
         /// Skill.EffectKind/StatusId/TargetTier 属机制字段，本期不进 Fx 结算。
         /// pPlan 为变体解析结果；HasVariant=false 时逐字段回退条目原值，演出行为不变。
@@ -37,6 +37,12 @@ namespace Code.Combat.Fx
             if (pEntry == null) return;
             try
             {
+                // 境界门禁（#418）：>= 高阶境界才激活高阶轨迹奇观；信封来源切换随 #419 数据迁移逐系落地。
+                int realmTier = 0;
+                try { realmTier = Code.Data.CultivationData.GetRealmTier(pCaster); }
+                catch (System.Exception) { realmTier = 0; }
+                bool highTier = realmTier >= HighTierRealm;
+
                 CodexStageFx fx = AbilityCodexFxSpecs.Of(pEntry.Id, pStage);
                 if (fx == null)
                 {
@@ -62,7 +68,7 @@ namespace Code.Combat.Fx
                 else if (fx.Rgb != 0u) tint = fx.Tint;
                 else tint = AbilityCodexArt.Tint(pEntry);
 
-                // Power/Radius 仅作附加乘区，不替换 StageSpec 寿命/延迟/亮度/弹道等信封参数。
+                // Power/Radius 仅作附加乘区，不替换 CodexStageFx 寿命/延迟/亮度/弹道等信封参数。
                 float skillPower = pSkill != null && pSkill.Power > 0f ? pSkill.Power : 1f;
                 float skillRadius = pSkill != null && pSkill.Radius > 0f ? pSkill.Radius : 1f;
                 float scale = (fx.Scale > 0f ? fx.Scale : 1f) * TierScale(pEntry.Tier) * ScaleBoost * skillPower;
@@ -130,6 +136,8 @@ namespace Code.Combat.Fx
                 // 二者与 SpawnDetail 本期保留条目选型直调（非副作用耦合），后续可迁入 Enter 相位订阅。
                 EntryTrail(pCaster, pPos, pEntry, pTarget, pStage, pPlan);
                 EntrySwoosh(pCaster, pPos, pEntry, pTarget, pStage, pPlan);
+                EntryWaveLine(pCaster, pPos, pEntry, pTarget, pStage, pPlan);
+                EntryLotusTrail(pCaster, pPos, pEntry, pTarget, pStage, pPlan, highTier);
 
                 // 收敛：一个技能只跑一套连贯特效 = 主形态(上方switch) + 命中反馈 + 细节层。
                 // 不再叠加 Ambient/Extras/Accent/Vanilla 四套独立系统，避免画面糊成一团。

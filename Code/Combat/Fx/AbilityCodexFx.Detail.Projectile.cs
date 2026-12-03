@@ -15,12 +15,17 @@ namespace Code.Combat.Fx
             CoreFlash(pPos, pTint, pScale * 0.7f, 0.22f * pTime);
             HitStarBurst(pPos, pTint, pScale, Rich(3, 2), 0.4f * pTime);
 
-            // 2) 反溅：火花 + 碎屑（工具径向散射，天然覆盖来向反方向）
-            SparkBurst(pPos, pTint, pScale, Rich(6, 3), 3.5f, 0.45f * pTime);
-            DebrisBurst(pPos, pTint, pScale, Rich(4, 2), 0.55f * pTime);
+            // 2) 反溅：火花 + 碎屑，沿来向窄扇（1.05 弧度，约 60°）偏置；
+            //    pCaster 为 null 或退化为零向量时门面自动回落全向。
+            //    火花速度对齐单体打击落点（Slash 4.0），体现飞弹抵达时的动能，而非冲击波推土的慢散。
+            Vector2 from = pCaster != null ? FxAnchors.Of(pCaster, pPos) : pPos;
+            Vector2 delta = pPos - from;
+            Vector2 dir = delta.sqrMagnitude > 1e-4f ? delta.normalized : Vector2.zero;
+            DirectionalSparkBurst(pPos, pTint, pScale, Rich(6, 3), dir, 1.05f, 4.0f, 0.45f * pTime);
+            DirectionalDebrisBurst(pPos, pTint, pScale, Rich(4, 2), dir, 1.05f, 0.55f * pTime);
 
-            // 3) 气浪：尘埃上浮扩散
-            DustPuff(pPos, pTint, pScale, Rich(2, 1), 0.7f * pTime);
+            // 3) 气浪：尘埃上浮扩散；计数/寿命走共享预算助手对齐信封
+            DustPuff(pPos, pTint, pScale, DetailDustCount(pFx, 2, 1), DetailDustLife(pFx, pTime));
         }
     }
 }

@@ -123,13 +123,6 @@ namespace Code.Combat.Fx
             return Mathf.Clamp01(a);
         }
 
-        private static float LinHash(int seed)
-        {
-            float h = Mathf.Sin(seed * 12.9898f + 78.233f) * 43758.5453f;
-            h = h - Mathf.Floor(h);
-            return h;
-        }
-
         private static float Rand01(int a, int seed)
         {
             float h = Mathf.Sin(a * 12.9898f + seed * 78.233f) * 43758.5453f;
@@ -143,6 +136,32 @@ namespace Code.Combat.Fx
             while (d > Mathf.PI) d -= Mathf.PI * 2f;
             while (d < -Mathf.PI) d += Mathf.PI * 2f;
             return d;
+        }
+
+        // 三圈同心六边形线框：外/中/内三圈，每圈 6 条边；供深度觉醒状态附着的极小白色印记使用。
+        private static float HexRingsAt(int x, int y, int w, int h)
+        {
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float px = x + 0.5f, py = y + 0.5f;
+            float a = 0f;
+            // 半径比（相对半宽）与线宽、透明度：内圈更细更亮，外圈略粗更淡。
+            float[] ratios = { 0.90f, 0.66f, 0.42f };
+            float[] widths = { 1.5f, 1.3f, 1.1f };
+            float[] alphas = { 0.55f, 0.70f, 0.90f };
+            float R = w * 0.5f;
+            for (int ring = 0; ring < ratios.Length; ring++)
+            {
+                float rr = R * ratios[ring];
+                for (int i = 0; i < 6; i++)
+                {
+                    float a1 = Mathf.PI / 6f + i * Mathf.PI / 3f;
+                    float a2 = Mathf.PI / 6f + (i + 1) * Mathf.PI / 3f;
+                    float x1 = cx + Mathf.Cos(a1) * rr, y1 = cy + Mathf.Sin(a1) * rr;
+                    float x2 = cx + Mathf.Cos(a2) * rr, y2 = cy + Mathf.Sin(a2) * rr;
+                    a = Mathf.Max(a, SegGlow(px, py, x1, y1, x2, y2, widths[ring]) * alphas[ring]);
+                }
+            }
+            return Mathf.Clamp01(a);
         }
     }
 }

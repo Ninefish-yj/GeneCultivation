@@ -8,7 +8,7 @@ namespace Code.Combat.Fx
     internal static partial class CombatFxArt
     {
         // Hand* 贴图（#346）：以下 16 张均为加载期程序化烘焙的单帧 Sprite（Make* 原语生成），
-        // 不是外部手绘帧书。运行时被 StageSpec 段规格、SkillData 技巧选型、残留/环境/召唤/增益
+        // 不是外部手绘帧书。运行时被 CodexStageFx 段规格、CodexSkill 技巧选型、残留/环境/召唤/增益
         // 等多条路径在用（经 AbilityCodexArt.TryResolve 按键路由，或属性直引）；
         // 禁止误删、替换、改名。与 gc_* 外部死绑定帧书 id 严格区分：gc_* 目录已出包、运行时不消费。
 

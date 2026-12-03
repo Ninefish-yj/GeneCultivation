@@ -6,32 +6,6 @@ namespace Code.Combat.Fx
 {
     internal static partial class CombatFxArt
     {
-        private static Sprite MakeShaded(int w, int h, System.Func<int, int, float> pAlpha, System.Func<int, int, float> pShade)
-        {
-            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false)
-            {
-                filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Clamp,
-                hideFlags = HideFlags.HideAndDontSave
-            };
-            var px = new Color32[w * h];
-            for (int y = 0; y < h; y++)
-            {
-                for (int x = 0; x < w; x++)
-                {
-                    float a = Mathf.Clamp01(pAlpha(x, y));
-                    if (a <= 0f) { px[y * w + x] = new Color32(255, 255, 255, 0); continue; }
-                    float s = Mathf.Clamp01(pShade(x, y));
-                    int noise = ((x * 73856093) ^ (y * 19349663)) & 15;
-                    float grain = 1f - noise / 15f * 0.08f;
-                    byte v = (byte)Mathf.RoundToInt(Mathf.Clamp01(s * grain) * 255f);
-                    px[y * w + x] = new Color32(v, v, v, (byte)Mathf.RoundToInt(a * 255f));
-                }
-            }
-            tex.SetPixels32(px);
-            tex.Apply(false, false);
-            return Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
-        }
         private static float[] _alphaBuf;
         private static byte[] _bandBuf;
 
@@ -106,7 +80,6 @@ namespace Code.Combat.Fx
         private static Sprite MakeDetailed(int w, int h, Func<int, int, float> alpha)
             => Make(w, h, alpha, DesignPpu(128, w));
 
-
         private static float Hash2(int xi, int yi)
         {
             float n = Mathf.Sin(xi * 127.1f + yi * 311.7f) * 43758.5453f;
@@ -137,147 +110,6 @@ namespace Code.Combat.Fx
             }
             return value;
         }
-
-        private static void Warp(ref float x, ref float y, float strength)
-        {
-            float dx = Fbm(x + 5.2f, y + 1.3f, 4) - 0.5f;
-            float dy = Fbm(x + 8.3f, y + 2.8f, 4) - 0.5f;
-            x += dx * strength;
-            y += dy * strength;
-        }
-
-        private static Sprite MakeAdvancedFlame(int w, int h)
-        {
-            return Make(w, h, (x, y) =>
-            {
-                float u = (y + 0.5f) / h;
-                float nx = (x + 0.5f) / w;
-
-                float cx = 0.5f + 0.035f * Mathf.Sin(u * 5.5f);
-                float hw = 0.33f * Mathf.Pow(Mathf.Max(Mathf.Sin(Mathf.PI * Mathf.Pow(u, 0.72f)), 0f), 0.65f);
-                if (hw <= 1e-4f) return 0f;
-
-                float shape = Mathf.Clamp01(1f - Mathf.Abs(nx - cx) / hw);
-
-                float n = Fbm(nx * 7f, u * 7f, 4);
-                shape = Mathf.Clamp01(shape - (1f - n) * 0.35f);
-
-                float core = Mathf.Clamp01(1f - Mathf.Abs(nx - cx) / (hw * 0.45f)) *
-                             Mathf.Clamp01(1f - u / 0.6f);
-
-                float a = Mathf.Max(shape, core * 0.9f) * (1.25f - 0.55f * u);
-                return Mathf.Clamp01(a);
-            });
-        }
-
-        private static Sprite MakeAdvancedIceShard(int w, int h)
-        {
-            float[] crackAng = { 0.6f, 2.2f, 4.0f };
-
-            return Make(w, h, (x, y) =>
-            {
-                float dx = ((x + 0.5f) - w * 0.5f) / (w * 0.5f);
-                float dy = ((y + 0.5f) - h * 0.5f) / (h * 0.5f);
-                float r = Mathf.Sqrt(dx * dx + dy * dy);
-                float ang = Mathf.Atan2(dy, dx);
-
-                float edge = 0.26f + 0.62f * Mathf.Pow(Mathf.Abs(Mathf.Cos(ang * 3f)), 4f);
-                float body = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((edge - r) / 0.05f));
-
-                body *= 0.72f + 0.28f * Mathf.Cos(ang * 6f);
-
-                float n = Fbm(dx * 9f, dy * 9f, 3);
-                body = Mathf.Clamp01(body - (1f - n) * 0.18f);
-
-                float crack = 0f;
-                for (int i = 0; i < 3; i++)
-                {
-                    float d = Mathf.Abs(Mathf.Sin(ang - crackAng[i])) * r;
-                    crack = Mathf.Max(crack, Mathf.Clamp01(1f - d / 0.025f) *
-                                              Mathf.Clamp01(1f - Mathf.Abs(r - 0.38f) / 0.40f));
-                }
-
-                float a = body * (1.05f - 0.35f * Mathf.Clamp01(r)) + crack * 0.35f;
-                return Mathf.Clamp01(a);
-            });
-        }
-
-        private static Sprite MakeAdvancedLightning(int w, int h)
-        {
-            return Make(w, h, (x, y) =>
-            {
-                float nx = (x + 0.5f) / w;
-                float ny = (y + 0.5f) / h;
-
-                float main = 0.5f + (Fbm(nx * 6.5f, 0.37f, 4) - 0.5f) * 0.95f;
-                float a = Mathf.Clamp01(1f - Mathf.Abs(ny - main) / 0.050f)
-                        + Mathf.Clamp01(1f - Mathf.Abs(ny - main) / 0.15f) * 0.35f;
-
-                if (nx > 0.28f)
-                {
-                    float t = (nx - 0.28f) / 0.72f;
-                    float b1 = main * (1f - t) + 0.16f * t + (Fbm(nx * 10f, 1.7f, 3) - 0.5f) * 0.12f;
-                    a = Mathf.Max(a, Mathf.Clamp01(1f - Mathf.Abs(ny - b1) / 0.028f));
-                }
-                if (nx > 0.55f)
-                {
-                    float t = (nx - 0.55f) / 0.45f;
-                    float b2 = main * (1f - t) + 0.84f * t + (Fbm(nx * 12f, 3.1f, 3) - 0.5f) * 0.12f;
-                    a = Mathf.Max(a, Mathf.Clamp01(1f - Mathf.Abs(ny - b2) / 0.024f));
-                }
-                return Mathf.Clamp01(a);
-            });
-        }
-
-        private static Sprite MakeAdvancedBloodSplash(int w, int h)
-        {
-            return Make(w, h, (x, y) =>
-            {
-                float dx = ((x + 0.5f) - w * 0.5f) / (w * 0.5f);
-                float dy = ((y + 0.5f) - h * 0.5f) / (h * 0.5f);
-                float r = Mathf.Sqrt(dx * dx + dy * dy);
-                float ang = Mathf.Atan2(dy, dx);
-                if (ang < 0f) ang += Mathf.PI * 2f;
-
-                float n = Fbm(dx * 5f, dy * 5f, 4);
-
-                float core = Mathf.Clamp01(1f - r / 0.26f);
-
-                float slot = ang / (Mathf.PI * 2f) * 8f;
-                float frac = Mathf.Abs(slot - Mathf.Floor(slot) - 0.5f) * 2f;
-                float arm = 0.55f + 0.35f * n;
-                float spoke = Mathf.Clamp01(1f - frac * frac * 7f) *
-                              Mathf.Clamp01(1f - Mathf.Abs(r - arm * 0.55f) / (arm * 0.55f));
-
-                float drops = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((n - 0.60f) * 5f)) *
-                              Mathf.Clamp01((r - 0.35f) * 3f) *
-                              Mathf.Clamp01(1.10f - r);
-
-                float a = Mathf.Max(core, Mathf.Max(spoke * 0.85f, drops));
-                a *= 1.10f - 0.42f * Mathf.Clamp01(r);
-                return Mathf.Clamp01(a);
-            });
-        }
-
-        private static Sprite MakeAdvancedDarkMist(int w, int h)
-        {
-            return Make(w, h, (x, y) =>
-            {
-                float dx = ((x + 0.5f) - w * 0.5f) / (w * 0.5f);
-                float dy = ((y + 0.5f) - h * 0.5f) / (h * 0.5f);
-                float r = Mathf.Sqrt(dx * dx + dy * dy);
-
-                float wx = dx * 2.4f, wy = dy * 2.4f;
-                Warp(ref wx, ref wy, 0.9f);
-                float n = Fbm(wx * 4f, wy * 4f, 5);
-
-                float mask = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((0.95f - r) / 0.35f));
-                float density = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((n - 0.22f) * 2.6f));
-
-                return Mathf.Clamp01(mask * density * 1.1f);
-            });
-        }
-
 
         private static float HitFlameAt(int x, int y, int w, int h)
         {
@@ -401,7 +233,6 @@ namespace Code.Combat.Fx
             float noise = Fbm(x * 0.12f + seed, y * 0.12f, 4);
             return Mathf.Clamp01(circle * (0.35f + 1.4f * noise) * 0.85f);
         }
-
 
         private static float HitWaveAt(int x, int y, int w, int h, int seed)
         {

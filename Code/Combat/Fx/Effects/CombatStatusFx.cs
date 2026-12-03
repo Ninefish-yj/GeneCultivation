@@ -40,14 +40,14 @@ namespace Code.Combat.Fx
                 _attachCd[target] = new Dictionary<string, float> { { statusId, now } };
             }
 
-            try { SpawnAttach(target, sprite, tint, alpha, duration); }
+            bool tiny = statusId == Code.Core.DSStatusManager.STATUS_DEEP_AWAKENING;
+            try { SpawnAttach(target, sprite, tint, alpha, duration, tiny); }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[CombatStatusFx] " + dsEx.Message); }
         }
 
         /// <summary>
-        /// 图标解析（与附着 spawn 分层）：先取注册表 StatusAsset.path_icon 经
-        /// getSprite() 加载；无注册图标时回退既有 CombatFxArt 烘焙 glyph；
-        /// 两者皆无则返回 false，不画图标。
+        /// 附着图元解析：只挂程序化烘焙图元（深度觉醒六边形、束缚魂链）；
+        /// 不再使用注册表 StatusAsset 贴图作跟随精灵，其余状态返回 false 不画。
         /// </summary>
         private static bool TryResolveArt(string statusId, out Sprite sprite, out Color tint, out float alpha)
         {
@@ -55,21 +55,18 @@ namespace Code.Combat.Fx
             tint = Color.white;
             alpha = 0.85f;
 
-            try
+            // 深度觉醒：程序化三圈白色六边形小印记（极小、慢自旋）。
+            if (statusId == Code.Core.DSStatusManager.STATUS_DEEP_AWAKENING)
             {
-                var asset = AssetManager.status != null ? AssetManager.status.get(statusId) : null;
-                if (asset != null) sprite = asset.getSprite();
-            }
-            catch (System.Exception e)
-            {
-                Code.Core.DSDebug.Verbose("[CombatStatusFx] 状态图标解析异常: " + e.Message);
-                sprite = null;
+                sprite = CombatFxArt.DeepAwakenHexRings;
+                tint = Color.white;
+                alpha = 0.55f;
+                return sprite != null;
             }
 
-            if (sprite != null) return true;
-
-            // #407 束缚状态：注册表不再挂原版结根图标，直接贴自研魂链图元（中性束缚表现）。
-            if (statusId == Code.Core.DSStatusManager.STATUS_ROOTED)
+            // 束缚状态（通用 ds_rooted 及系别派生 ds_rooted_<系别>）。
+            // 专用系别图元未补前统一回落自研魂链淡紫；后续按 TryParseSeries 解析系别选型。
+            if (Code.Realm.AbilityCodex.RootedStatusResolver.IsRooted(statusId))
             {
                 sprite = CombatFxArt.DetailedSoulChain;
                 tint = new Color(0.72f, 0.68f, 0.82f);
@@ -77,15 +74,7 @@ namespace Code.Combat.Fx
                 return sprite != null;
             }
 
-            // 兜底：既有烘焙 glyph（原三例；本轮被 vanilla 门禁短路，保留作无注册图标时的回退）
-            switch (statusId)
-            {
-                case "burning":  sprite = CombatFxArt.DetailedFireVortex;    tint = new Color(1f, 0.5f, 0.2f);  alpha = 0.55f; break;
-                case "frozen":   sprite = CombatFxArt.DetailedIceLotus;     tint = new Color(0.6f, 0.85f, 1f); alpha = 0.7f;  break;
-                case "poisoned": sprite = CombatFxArt.DetailedPoisonBloom;  tint = new Color(0.4f, 0.8f, 0.3f); alpha = 0.3f;  break;
-                default: return false;
-            }
-            return sprite != null;
+            return false;
         }
 
         internal static void ClearForActor(Actor target)
@@ -94,7 +83,7 @@ namespace Code.Combat.Fx
             _attachCd.Remove(target);
         }
 
-        private static void SpawnAttach(Actor target, Sprite art, Color tint, float alpha, float duration)
+        private static void SpawnAttach(Actor target, Sprite art, Color tint, float alpha, float duration, bool tiny = false)
         {
             if (art == null) return;
             int seed = target != null ? (int)(target.getID() * 131 + 7) : 0;
@@ -107,8 +96,8 @@ namespace Code.Combat.Fx
             p.FollowActor = target;
             p.FollowOffset = new Vector2(0f, 0.17f * scale);
             p.Loop = true;
-            p.Spin = 8f + (seed % 3) * 3f;
-            float s = 0.85f * scale;
+            p.Spin = tiny ? 5f : 8f + (seed % 3) * 3f;
+            float s = (tiny ? 0.42f : 0.85f) * scale;
             p.Sized(s, s * 0.9f);
             tint.a = alpha;
             p.Color(tint, new Color(tint.r, tint.g, tint.b, alpha * 0.5f));
