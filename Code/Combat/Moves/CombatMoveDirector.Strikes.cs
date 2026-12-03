@@ -341,7 +341,8 @@ namespace Code.Combat.Moves
             if (!pStatus || string.IsNullOrEmpty(pMech.Status)) return;
             try
             {
-                DSAoEDamageManager.ApplyAreaStatus(by, center, radius, pMech.Status, pMech.StatusDuration);
+                string statusId = Code.Realm.AbilityCodex.RootedStatusResolver.Derive(pMech.Series, pMech.Status);
+                DSAoEDamageManager.ApplyAreaStatus(by, center, radius, statusId, pMech.StatusDuration);
             }
             catch (System.Exception e)
             {

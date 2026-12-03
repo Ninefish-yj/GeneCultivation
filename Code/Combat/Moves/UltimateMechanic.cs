@@ -42,6 +42,9 @@ namespace Code.Combat.Moves
         /// <summary>命中后附加的状态 id；空表示不加。</summary>
         public string Status;
 
+        /// <summary>招式所属系别；束缚状态按系别派生为系别专属状态。</summary>
+        public Code.Realm.AbilityCodex.AbilitySeries Series;
+
         public float StatusDuration;
 
         /// <summary>施法者自身的增益状态 id。</summary>
@@ -105,7 +108,7 @@ namespace Code.Combat.Moves
                 t["mv_spirit_sense"] = new UltimateMechanic
                 {
                     Deliver = UltDeliver.Area, Radius = 5.0f, DamageMul = 0.45f,
-                    Status = "ds_rooted", StatusDuration = 2.5f
+                    Status = "ds_rooted", Series = Code.Realm.AbilityCodex.AbilitySeries.Perception, StatusDuration = 2.5f
                 };
 
                 // ── 心系：精神压垮，长时间虚弱 ──
@@ -147,7 +150,7 @@ namespace Code.Combat.Moves
                 t["mv_fate_verdict"] = new UltimateMechanic
                 {
                     Deliver = UltDeliver.Area, Radius = 3.4f, DamageMul = 0.65f,
-                    Status = "ds_rooted", StatusDuration = 1.6f
+                    Status = "ds_rooted", Series = Code.Realm.AbilityCodex.AbilitySeries.Fate, StatusDuration = 1.6f
                 };
 
                 // ── 机械：金属洪流连锁贯穿，每段更窄但覆盖更远 ──
@@ -161,7 +164,7 @@ namespace Code.Combat.Moves
                 t["mv_concept_null"] = new UltimateMechanic
                 {
                     Deliver = UltDeliver.Area, Radius = 4.0f, DamageMul = 0.62f,
-                    Status = "ds_rooted", StatusDuration = 2.0f
+                    Status = "ds_rooted", Series = Code.Realm.AbilityCodex.AbilitySeries.Concept, StatusDuration = 2.0f
                 };
 
                 _table = t;

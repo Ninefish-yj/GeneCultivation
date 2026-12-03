@@ -32,6 +32,7 @@ namespace Code.Disaster
         public int NextPulseTime;
         public List<RiftModifiedTile> ModifiedTiles = new List<RiftModifiedTile>();
         public Code.Core.IFxHandle AnchorVisual;
+        public int AnchorGen;
     }
 
     public static partial class DisasterManager
@@ -115,12 +116,23 @@ namespace Code.Disaster
             if (rift == null || World.world == null) return;
             RiftLook look = new RiftLook(rift.X, rift.Y, Mathf.Max(0.8f, rift.VisualScale));
             rift.AnchorVisual = FxBridge.RiftOpening != null ? FxBridge.RiftOpening(look) : null;
+            // 记录开场句柄代际；句柄为空时代际置 0，收口时不触发 Kill。
+            rift.AnchorGen = rift.AnchorVisual != null ? rift.AnchorVisual.Generation : 0;
         }
 
         private static void PlayRiftClosing(VoidRift rift)
         {
             if (rift == null) return;
-            try { if (rift.AnchorVisual != null) { rift.AnchorVisual.Kill(); rift.AnchorVisual = null; } }
+            try
+            {
+                // 代际防串：仅当当前句柄代际与开场记录一致才收口；代际不符说明槽位已被复用为新特效，
+                // 不得误杀。代际只经 IFxHandle 接口成员读取，不强转 Fx 内部类型。
+                if (rift.AnchorVisual != null && rift.AnchorVisual.Generation == rift.AnchorGen)
+                {
+                    rift.AnchorVisual.Kill();
+                }
+                rift.AnchorVisual = null;
+            }
             catch (System.Exception) {              }
             if (World.world == null) return;
             RiftLook look = new RiftLook(rift.X, rift.Y, Mathf.Max(0.8f, rift.VisualScale));

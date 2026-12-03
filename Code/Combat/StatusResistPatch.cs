@@ -68,7 +68,7 @@ namespace Code.Combat
         internal static bool IsControlStatus(string pID)
         {
             if (string.IsNullOrEmpty(pID)) return false;
-            return pID == Code.Core.DSStatusManager.STATUS_ROOTED
+            return pID.StartsWith(Code.Core.DSStatusManager.STATUS_ROOTED, StringComparison.Ordinal)
                 || pID.IndexOf("stun", StringComparison.OrdinalIgnoreCase) >= 0
                 || pID.IndexOf("frozen", StringComparison.OrdinalIgnoreCase) >= 0;
         }

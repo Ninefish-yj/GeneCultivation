@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Code.Core
@@ -27,7 +28,17 @@ namespace Code.Core
                 }
                 if (AssetManager.status.get(DSStatusManager.STATUS_ROOTED) == null)
                 {
-                    AssetManager.status.add(MakeRooted());
+                    AssetManager.status.add(MakeRootedAsset(DSStatusManager.STATUS_ROOTED));
+                }
+                // 束缚按系别派生：数值/标签与通用一致，附着图元样板阶段回落通用魂链，
+                // 后续逐系别补专用图元。未带系别的旧路径仍挂通用 ds_rooted。
+                foreach (Code.Realm.AbilityCodex.AbilitySeries series in Enum.GetValues(typeof(Code.Realm.AbilityCodex.AbilitySeries)))
+                {
+                    string rootedId = Code.Realm.AbilityCodex.RootedStatusResolver.Derive(series, DSStatusManager.STATUS_ROOTED);
+                    if (AssetManager.status.get(rootedId) == null)
+                    {
+                        AssetManager.status.add(MakeRootedAsset(rootedId));
+                    }
                 }
 
                 EnsureCostStatus("ds_cost_flesh", "ui/ability_icons/ds_ability_body_boost",
@@ -113,11 +124,11 @@ namespace Code.Core
             AssetManager.status.add(a);
         }
 
-        private static StatusAsset MakeRooted()
+        private static StatusAsset MakeRootedAsset(string pId)
         {
             var a = new StatusAsset
             {
-                id = DSStatusManager.STATUS_ROOTED,
+                id = pId,
                 duration = 3f,
                 texture = null,
                 animated = false,

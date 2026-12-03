@@ -6,6 +6,9 @@ namespace Code.Core
     public interface IFxHandle
     {
         void Kill();
+
+        /// <summary>句柄代际快照：捕获句柄时记录，后续取用前比对是否同一代，避免误杀复用后的新特效。</summary>
+        int Generation { get; }
     }
 
     public struct RiftLook
