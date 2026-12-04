@@ -423,13 +423,13 @@ namespace Code.Combat.Fx
             _rings.Clear();
         }
 
-        /// <summary>世界重开清场：释放全部光环句柄并清空实例表（对齐 DomainAuraFx.Clear 口径）。</summary>
+        /// <summary>世界重开清场：释放全部光环句柄并清空实例表。</summary>
         public static void Clear()
         {
             ReleaseAll();
         }
 
-        /// <summary>备用周期清理：先释放不在存活集合内实例持有的池内句柄，再移除条目（对齐 DomainAuraFx.PruneDead 口径）。</summary>
+        /// <summary>备用周期清理：先释放不在存活集合内实例持有的池内句柄，再移除条目。</summary>
         internal static void PruneDead(HashSet<long> pAliveIds)
         {
             if (_rings.Count == 0) return;

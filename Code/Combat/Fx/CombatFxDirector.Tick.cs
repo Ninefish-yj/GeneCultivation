@@ -79,12 +79,6 @@ namespace Code.Combat.Fx
             try { CombatSpotlight.Tick(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxSpotlight, tSpot); }
             try { BreakthroughCameraFx.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] BreakthroughCameraFx: " + e.Message); }
             ScreenFxLayer.Tick();
-            long tAura = Code.Core.PerfMeter.Begin();
-            try { DomainAuraFx.Tick(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxDomainAura, tAura); }
-            long tField = Code.Core.PerfMeter.Begin();
-            try { DomainFieldFx.Tick(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxDomainAura, tField); }
-            long tDom = Code.Core.PerfMeter.Begin();
-            try { Code.Realm.DSDomainSystem.TickAuras(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxDomainPulse, tDom); }
             Code.Integration.WorldfallBridge.DeferredTick();
             long tRead = Code.Core.PerfMeter.Begin();
             try { Code.Combat.AI.CombatRead.Tick(Time.unscaledDeltaTime); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxCombatRead, tRead); }
@@ -147,8 +141,6 @@ namespace Code.Combat.Fx
             CombatFxCore.Clear();
             BreakthroughCameraFx.Cancel();
             CombatFxHitStop.Clear();
-            DomainAuraFx.Clear();
-            DomainFieldFx.Clear();
             RealmAuraFx.Clear();
             ParticleFieldDirector.Clear();
             ForceFieldDirector.Clear();

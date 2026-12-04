@@ -13,12 +13,14 @@ namespace Code.Realm.AbilityCodex
         private static readonly List<AbilityField> Fields = new List<AbilityField>(32);
         private static MapBox _boundWorld;
 
+        /// <summary>当前在场领域场域只读视图（#443 #446）：移动锁判定、视觉遍历共用。</summary>
+        internal static IReadOnlyList<AbilityField> FieldsView => Fields;
+
         private static void EnsureWorldBound()
         {
             MapBox current = World.world;
             if (ReferenceEquals(current, _boundWorld)) return;
             _boundWorld = current;
-            for (int i = 0; i < Fields.Count; i++) ReleaseFieldVisual(Fields[i]);
             Fields.Clear();
             AbilityRuntimeState.Reset();
             AbilityCastLifecycle.ClearAll();
@@ -30,21 +32,6 @@ namespace Code.Realm.AbilityCodex
         {
             if (pField == null) return;
             Fields.Add(pField);
-            TrackFieldVisual(pField);
-        }
-
-        private static void TrackFieldVisual(AbilityField pField)
-        {
-            if (pField == null || !pField.DomainVisual) return;
-            if (pField.Ctx == null) return;
-            DSDomainSystem.RegisterFieldVisual(pField.Ctx.Caster);
-        }
-
-        private static void ReleaseFieldVisual(AbilityField pField)
-        {
-            if (pField == null || !pField.DomainVisual) return;
-            if (pField.Ctx == null) return;
-            DSDomainSystem.ReleaseFieldVisual(pField.Ctx.Caster);
         }
 
         public static void Tick(float pDt)
@@ -57,7 +44,6 @@ namespace Code.Realm.AbilityCodex
                 if (field == null || field.Ctx == null || field.Ctx.System == null
                     || field.Ctx.Caster == null || !field.Ctx.Caster.isAlive())
                 {
-                    ReleaseFieldVisual(field);
                     Fields.RemoveAt(i);
                     continue;
                 }
@@ -67,6 +53,9 @@ namespace Code.Realm.AbilityCodex
                 {
                     float step = field.SinceTick;
                     field.SinceTick = 0f;
+                    // #443 #445：通用领域法则（界内敌方压场 / 自身增益 / 地形法则）先于条目专属 OnTick 执行。
+                    try { DomainFieldPulse.OnTick(field); }
+                    catch (System.Exception ex) { DSDebug.Verbose("[DomainPulse] " + field.Ctx.Entry.Id + " " + ex.Message); }
                     try { field.Ctx.System.OnTick(field.Ctx, step); }
                     catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] tick " + field.Ctx.Entry.Id + " " + ex.Message); }
                 }
@@ -74,7 +63,6 @@ namespace Code.Realm.AbilityCodex
                 {
                     try { field.Ctx.System.OnExpire(field.Ctx); }
                     catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] expire " + field.Ctx.Entry.Id + " " + ex.Message); }
-                    ReleaseFieldVisual(field);
                     Fields.RemoveAt(i);
                 }
             }
@@ -111,11 +99,8 @@ namespace Code.Realm.AbilityCodex
             // Utility 此前被无条件判为"以自身为中心"。但 55 条 Utility 里大量是标记、
             // 投掷、位移类，落点应该在目标身上；一律按自身算会让"贴到敌人身上"的
             // 特效铺在自己脚下。按 Pattern 拆：Buff/Field 才是自身铺场，其余打目标。
-            bool selfCentered = e.EffectKind == AbilityEffectKind.Heal
-                || e.EffectKind == AbilityEffectKind.Shield
-                || e.EffectKind == AbilityEffectKind.Buff
-                || (e.EffectKind == AbilityEffectKind.Utility
-                    && (e.Pattern == AbilityFxPattern.Buff || e.Pattern == AbilityFxPattern.Field));
+            // 判定口径集中在 AbilityAnchor，Field 锚点模式复用同一规则（#443）。
+            bool selfCentered = AbilityAnchor.IsSelfCentered(e);
 
             Vector2 center = selfCentered
                 ? FxAnchors.Of(pCaster, pCaster.current_position)

@@ -69,6 +69,7 @@
     <Compile Include="../Code/Combat/Fx/Dharma/DharmaFigure.cs" Link="Source/DharmaFigure.cs" />
     <Compile Include="../Code/Combat/Moves/UltimateMechanic.cs" Link="Source/UltimateMechanic.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Runtime/RootedStatusResolver.cs" Link="Source/RootedStatusResolver.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Runtime/AbilityAnchor.cs" Link="Source/AbilityAnchor.cs" />
   </ItemGroup>
 
 </Project>

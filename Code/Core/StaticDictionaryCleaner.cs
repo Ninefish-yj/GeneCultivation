@@ -88,7 +88,6 @@ namespace Code.Core
 
         private static void PruneRealmDictionaries(HashSet<long> aliveIds)
         {
-            PruneActorDict(Code.Realm.DSDomainSystem.s_active, aliveIds);
             PruneActorDict(Code.Realm.AbilityCodex.AbilityCostLedger._ledger, aliveIds);
         }
 
@@ -120,10 +119,6 @@ namespace Code.Core
             Code.Combat.Fx.RealmAuraFx.PruneDead(aliveIds);
 
             PruneActorDict(Code.Combat.Fx.ElementTraceFx._elemCache, aliveIds);
-
-            Code.Combat.Fx.DomainAuraFx.PruneDead(aliveIds);
-
-            Code.Combat.Fx.DomainFieldFx.PruneDead(aliveIds);
 
             PruneActorNestedDict(Code.Combat.Fx.CombatStatusFx._attachCd, aliveIds);
 
@@ -163,9 +158,6 @@ namespace Code.Core
 
             try
             {
-                if (Code.Realm.DSDomainSystem.s_active != null)
-                    Code.Realm.DSDomainSystem.s_active.Remove(deadActor);
-
                 if (Code.Combat.StatusResistPatch._lastAttacker != null)
                     Code.Combat.StatusResistPatch._lastAttacker.Remove(deadActor);
                 if (Code.Combat.Moves.CombatMoveDirector._cooldowns != null)
@@ -196,10 +188,6 @@ namespace Code.Core
                 Code.Combat.Fx.RealmAuraFx.Purge(id);
                 if (Code.Combat.Fx.ElementTraceFx._elemCache != null)
                     Code.Combat.Fx.ElementTraceFx._elemCache.Remove(deadActor);
-                if (Code.Combat.Fx.DomainAuraFx._tracked != null)
-                    Code.Combat.Fx.DomainAuraFx._tracked.Remove(id);
-                if (Code.Combat.Fx.DomainFieldFx._tracked != null)
-                    Code.Combat.Fx.DomainFieldFx._tracked.Remove(id);
                 if (Code.Combat.Fx.CombatStatusFx._attachCd != null)
                     Code.Combat.Fx.CombatStatusFx._attachCd.Remove(deadActor);
                 if (Code.Combat.Fx.CombatNarrative._cd != null)

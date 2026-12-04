@@ -31,14 +31,7 @@ namespace Code.Combat.Fx
                 // #406 受击只留火花：元素取色后交 FxComposition.HitImpact 出少量火花；元素爆发帧书、人形定格、冲击环、地形破坏、碎屑、顿帧等招式级反馈全部摘除。
                 FxComposition.HitImpact(pos, c, Code.Data.CultivationData.GetRealmTier(victim), damage);
 
-                try
-                {
-                    Code.Realm.DSDomainSystem.RegisterActive(victim);
-                    Code.Realm.DSDomainSystem.RegisterActive(hitBy);
-                    DomainAuraFx.Track(victim);
-                    DomainAuraFx.Track(hitBy);
-                }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                // #443 领域只由招式 SpawnField 主动展开：受击不再登记活跃单位、不再挂领域光环，攻防双方都不在此处进入领域链路。
             }
             catch (Exception e)
             {

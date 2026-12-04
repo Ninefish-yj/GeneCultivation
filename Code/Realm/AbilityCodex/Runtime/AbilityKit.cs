@@ -118,6 +118,19 @@ namespace Code.Realm.AbilityCodex
             }
         }
 
+        /// <summary>
+        /// 领域当前锚点（#443 #448）：跟随类（自身中心铺场）取施法者实时位置；定点类锁定释放快照 Center。
+        /// 供条目 OnTick 驻留节拍替换旧的固定 Center 快照。
+        /// </summary>
+        internal static Vector2 AnchorOf(AbilityCastContext pCtx)
+        {
+            if (pCtx == null) return Vector2.zero;
+            if (AbilityAnchor.IsSelfCentered(pCtx.Entry)
+                && pCtx.Caster != null && pCtx.Caster.isAlive())
+                return pCtx.Caster.current_position;
+            return pCtx.Center;
+        }
+
         internal static float DamageOf(Actor pCaster, AbilityCodexEntry pEntry)
         {
             float damage = (72f + pEntry.Tier * 34f) * Mathf.Max(0.2f, pEntry.Power);

@@ -215,16 +215,11 @@ namespace Code.UI
 
             GUILayout.Space(6f);
             GUILayout.Label("子系统存活（注册表计数）", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
-            DrawStatusRow("领域活跃单位", PerfMeterSafe(() => Code.Realm.DSDomainSystem.LiveActiveCount).ToString(), Color.white);
-            DrawStatusRow("领域场域视觉", PerfMeterSafe(() => Code.Realm.DSDomainSystem.LiveFieldVisualCount).ToString(), Color.white);
-            DrawStatusRow("领域压制缓存", PerfMeterSafe(() => Code.Realm.DSDomainSystem.LiveSuppressedCount).ToString(), Color.gray);
             DrawStatusRow("粒子场", PerfMeterSafe(() => Code.Combat.Fx.ParticleFieldDirector.LiveCount).ToString(), Color.white);
             DrawStatusRow("物理场", PerfMeterSafe(() => Code.Combat.Fx.ForceFieldDirector.LiveCount).ToString(), Color.white);
             DrawStatusRow("拖尾", PerfMeterSafe(() => Code.Combat.Fx.TrailSystem.LiveCount).ToString(), Color.white);
             DrawStatusRow("光龙", PerfMeterSafe(() => Code.Combat.Fx.DragonSerpentFx.LiveCount).ToString(), Color.white);
             DrawStatusRow("大招序列", PerfMeterSafe(() => Code.Combat.Fx.UltimateDirector.LiveCount).ToString(), Color.white);
-            DrawStatusRow("领域光环", PerfMeterSafe(() => Code.Combat.Fx.DomainAuraFx.LiveCount).ToString(), Color.white);
-            DrawStatusRow("领域场域", PerfMeterSafe(() => Code.Combat.Fx.DomainFieldFx.LiveCount).ToString(), Color.white);
             DrawStatusRow("代价账本在册", PerfMeterSafe(() => Code.Realm.AbilityCodex.AbilityCostLedger.LedgerCount).ToString(), Color.cyan);
             DrawStatusRow("瞬移冷却在册", PerfMeterSafe(() => Code.Realm.AbilityCodex.AbilityShift.LiveCount).ToString(), Color.gray);
             DrawStatusRow("环境氛围", Code.Combat.Fx.AmbientDirector.IsActive ? UILocalization.Get("debug_on") : UILocalization.Get("debug_off"),

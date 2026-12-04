@@ -158,14 +158,6 @@ namespace Code.UI
             }
             GUILayout.EndHorizontal();
 
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("清该单位领域光环", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
-            {
-                try { Code.Combat.Fx.DomainAuraFx.ClearForActor(actor); SetStatus("已清该单位领域光环"); }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 清单位光环异常: " + e.Message); }
-            }
-            GUILayout.EndHorizontal();
-
             GUILayout.Space(8f);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(UILocalization.Get("debug_actor_awaken"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
