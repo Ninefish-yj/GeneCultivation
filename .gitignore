@@ -63,3 +63,7 @@ __pycache__/
 
 # 文档合并临时脚本（本地留存，不入库不打包）
 /AbilitySystemDesign/_merge_docs.py
+
+# 预览器排查截图（本地留存，不入库）
+/AbilitySystemDesign/preview/shots/
+/AbilitySystemDesign/preview/*.png
