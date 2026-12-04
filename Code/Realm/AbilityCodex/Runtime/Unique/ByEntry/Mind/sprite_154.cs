@@ -30,10 +30,11 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
+            Vector2 anchor = AbilityKit.AnchorOf(pCtx);
             float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.4f, 7f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 0.8f);
+            AbilityKit.AreaStatus(pCtx.Caster, anchor, radius, "stunned", 0.8f);
             if (UnityEngine.Random.value < 0.5f)
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 1.2f);
+                AbilityKit.AreaStatus(pCtx.Caster, anchor, radius, "slowness", 1.2f);
         }
     }
 }

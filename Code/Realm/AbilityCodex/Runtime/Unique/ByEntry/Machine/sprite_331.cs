@@ -21,12 +21,13 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
+            Vector2 anchor = AbilityKit.AnchorOf(pCtx);
             float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.6f, 8f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+            AbilityKit.AreaDamage(pCtx.Caster, anchor, radius,
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.035f);
             // 强磁失控：每一跳有概率把圈内目标卷到新位置
             if (Random.value < 0.45f)
-                AbilityShift.ScrambleInRadius(pCtx.Caster, pCtx.Center, radius * 0.85f, 8);
+                AbilityShift.ScrambleInRadius(pCtx.Caster, anchor, radius * 0.85f, 8);
         }
     }
 }

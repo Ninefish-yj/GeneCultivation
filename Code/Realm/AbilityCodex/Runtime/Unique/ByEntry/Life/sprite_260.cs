@@ -26,12 +26,13 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
+            Vector2 anchor = AbilityKit.AnchorOf(pCtx);
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.3f, 2f, 9.5f);
-            AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center, radius,
+            AbilityKit.AreaHeal(pCtx.Caster, anchor, radius,
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.08f);
             if (pCtx.Stage >= 2)
                 // 根须从地下探出，缠住树荫下的敌人
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1f);
+                AbilityKit.AreaStatus(pCtx.Caster, anchor, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1f);
         }
     }
 }

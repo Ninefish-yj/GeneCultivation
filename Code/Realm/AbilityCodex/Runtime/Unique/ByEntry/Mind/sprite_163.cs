@@ -32,9 +32,10 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
+            Vector2 anchor = AbilityKit.AnchorOf(pCtx);
             float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.4f, 7f);
             // 两个自己轮流出手
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+            AbilityKit.AreaDamage(pCtx.Caster, anchor, radius,
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.04f);
             AbilityKit.SelfStatus(pCtx.Caster, "dodge", 1f);
         }

@@ -32,13 +32,14 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
+            Vector2 anchor = AbilityKit.AnchorOf(pCtx);
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.1f, 1.4f, 7f);
             AbilityKit.SelfStatus(pCtx.Caster, "rage", 1f);
             // 潜意识里的阴暗面偶尔污染他
             if (UnityEngine.Random.value < 0.3f)
                 AbilityKit.SelfStatus(pCtx.Caster, "stunned", 0.5f);
             if (pCtx.Stage >= 2)
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 0.9f);
+                AbilityKit.AreaStatus(pCtx.Caster, anchor, radius, "slowness", 0.9f);
         }
     }
 }

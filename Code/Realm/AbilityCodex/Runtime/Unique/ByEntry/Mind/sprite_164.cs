@@ -33,8 +33,9 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
+            Vector2 anchor = AbilityKit.AnchorOf(pCtx);
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.15f, 1.6f, 8f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 1f);
+            AbilityKit.AreaStatus(pCtx.Caster, anchor, radius, "slowness", 1f);
         }
     }
 }

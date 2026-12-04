@@ -32,9 +32,10 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
+            Vector2 anchor = AbilityKit.AnchorOf(pCtx);
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.05f, 1.4f, 7f);
             // 挑衅是不停的，敌人一直被他牵着走
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "rage", 0.9f);
+            AbilityKit.AreaStatus(pCtx.Caster, anchor, radius, "rage", 0.9f);
             AbilityKit.Mark(pCtx, pCtx.Target);
         }
     }

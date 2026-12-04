@@ -24,8 +24,9 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
+            Vector2 anchor = AbilityKit.AnchorOf(pCtx);
             AbilityKit.SelfStatus(pCtx.Caster, "shield", 1.5f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center,
+            AbilityKit.AreaStatus(pCtx.Caster, anchor,
                 Mathf.Clamp(pCtx.Entry.Radius * 0.9f, 1.2f, 6f), "slowness", 0.8f);
         }
 

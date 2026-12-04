@@ -22,13 +22,14 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
+            Vector2 anchor = AbilityKit.AnchorOf(pCtx);
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.55f, 1.2f, 5f);
             float damage = AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius * 0.9f, damage * 0.04f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius * 0.9f, "burning", 1.2f);
+            AbilityKit.AreaDamage(pCtx.Caster, anchor, radius * 0.9f, damage * 0.04f);
+            AbilityKit.AreaStatus(pCtx.Caster, anchor, radius * 0.9f, "burning", 1.2f);
             // 鬼火追到被标记的魂，爆发一次
             if (AbilityKit.ConsumeMark(pCtx, pCtx.Target))
-                AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, damage * 0.08f);
+                AbilityKit.AreaDamage(pCtx.Caster, anchor, radius, damage * 0.08f);
         }
     }
 }

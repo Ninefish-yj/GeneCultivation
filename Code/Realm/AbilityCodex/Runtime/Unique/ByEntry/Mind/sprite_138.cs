@@ -24,10 +24,11 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
+            Vector2 anchor = AbilityKit.AnchorOf(pCtx);
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.95f, 1.4f, 7f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 0.9f);
+            AbilityKit.AreaStatus(pCtx.Caster, anchor, radius, "weakened", 0.9f);
             if (UnityEngine.Random.value < 0.4f)
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 0.6f);
+                AbilityKit.AreaStatus(pCtx.Caster, anchor, radius, "stunned", 0.6f);
         }
     }
 }

@@ -32,9 +32,10 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
+            Vector2 anchor = AbilityKit.AnchorOf(pCtx);
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.9f, 1.3f, 6.5f);
             // 梦里惊叫挣扎，却怎么也醒不过来
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 0.9f);
+            AbilityKit.AreaStatus(pCtx.Caster, anchor, radius, "stunned", 0.9f);
         }
     }
 }

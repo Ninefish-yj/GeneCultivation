@@ -26,8 +26,9 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
+            Vector2 anchor = AbilityKit.AnchorOf(pCtx);
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.05f, 1.2f, 7.5f);
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
+            AbilityKit.AreaDamage(pCtx.Caster, anchor, radius,
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.05f);
             if (pCtx.Stage >= 2)
                 AbilityKit.SelfStatus(pCtx.Caster, "rage", 1f);

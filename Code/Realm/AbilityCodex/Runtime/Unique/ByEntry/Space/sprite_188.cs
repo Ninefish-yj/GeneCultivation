@@ -32,11 +32,12 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
-            AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center,
+            Vector2 anchor = AbilityKit.AnchorOf(pCtx);
+            AbilityKit.AreaDamage(pCtx.Caster, anchor,
                 Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f),
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.05f);
             if (pCtx.Stage >= 3)
-                AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), "stunned", 0.7f);
+                AbilityKit.AreaStatus(pCtx.Caster, anchor, Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f), "stunned", 0.7f);
         }
     }
 }

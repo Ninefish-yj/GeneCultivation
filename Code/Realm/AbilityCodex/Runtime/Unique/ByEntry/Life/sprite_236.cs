@@ -31,8 +31,9 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
+            Vector2 anchor = AbilityKit.AnchorOf(pCtx);
             if (pCtx.Stage < 2) return;
-            AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center,
+            AbilityKit.AreaHeal(pCtx.Caster, anchor,
                 Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f),
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.03f);
         }

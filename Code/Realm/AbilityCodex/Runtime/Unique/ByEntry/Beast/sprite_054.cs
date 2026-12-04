@@ -31,9 +31,10 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
+            Vector2 anchor = AbilityKit.AnchorOf(pCtx);
             // 茧内缓慢恢复
             AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * 0.01f);
-            AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center,
+            AbilityKit.AreaStatus(pCtx.Caster, anchor,
                 Mathf.Clamp(pCtx.Entry.Radius * 0.7f, 1.2f, 5f), "slowness", 1.2f);
         }
     }

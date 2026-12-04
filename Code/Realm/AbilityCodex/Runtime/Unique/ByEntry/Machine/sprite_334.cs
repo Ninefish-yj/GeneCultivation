@@ -18,6 +18,7 @@ namespace Code.Realm.AbilityCodex
 
         internal override void OnTick(AbilityCastContext pCtx, float pDt)
         {
+            Vector2 anchor = AbilityKit.AnchorOf(pCtx);
             float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
             // 念力锁定：被标记的目标在下一跳被隔空拆解
             if (pCtx.Target != null && AbilityKit.ConsumeMark(pCtx, pCtx.Target))
@@ -28,7 +29,7 @@ namespace Code.Realm.AbilityCodex
             }
             else
             {
-                AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius * 0.75f,
+                AbilityKit.AreaDamage(pCtx.Caster, anchor, radius * 0.75f,
                     AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.025f);
             }
         }
