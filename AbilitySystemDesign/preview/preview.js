@@ -722,7 +722,7 @@
     var seriesSeen = {};
     state.entries.forEach(function (e) { seriesSeen[e.seriesEn || e.series] = true; });
     var cur = els.seriesFilter.value;
-    els.seriesFilter.innerHTML = '<option value="">全部系别（样板仅 Element 落盘）</option>';
+    els.seriesFilter.innerHTML = '<option value="">全部系别</option>';
     Object.keys(seriesSeen).sort().forEach(function (s) {
       var opt = document.createElement('option');
       opt.value = s; opt.textContent = s;

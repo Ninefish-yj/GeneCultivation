@@ -70,9 +70,20 @@ ZH2EN = {'元素': 'Element', '兽化': 'Beast', '肉身': 'Body', '感知': 'Pe
          '心智': 'Mind', '空间': 'Space', '时间': 'Time', '生命': 'Life',
          '死亡': 'Death', '命运': 'Fate', '机械': 'Machine', '概念': 'Concept'}
 
-# 本轮导出目标：Element（元素）。后续切全 12 系时在此登记。
+# 全 12 系导出（#421）：每系 33 条目 × 3 段 = 1188 段；csv 全覆盖。
 SERIES_CONFIG = {
-    'Element': {'zh': '元素', 'expected_entries': 33},
+    'Element':    {'zh': '元素', 'expected_entries': 33},
+    'Beast':      {'zh': '兽化', 'expected_entries': 33},
+    'Body':       {'zh': '肉身', 'expected_entries': 33},
+    'Perception': {'zh': '感知', 'expected_entries': 33},
+    'Mind':       {'zh': '心智', 'expected_entries': 33},
+    'Space':      {'zh': '空间', 'expected_entries': 33},
+    'Time':       {'zh': '时间', 'expected_entries': 33},
+    'Life':       {'zh': '生命', 'expected_entries': 33},
+    'Death':      {'zh': '死亡', 'expected_entries': 33},
+    'Fate':       {'zh': '命运', 'expected_entries': 33},
+    'Machine':    {'zh': '机械', 'expected_entries': 33},
+    'Concept':    {'zh': '概念', 'expected_entries': 33},
 }
 
 # 合法遗留引用：AddArtSprite 特判的 legacy halo 环（AbilityCodexFx.cs:748）。
@@ -335,8 +346,8 @@ def main():
 
     data = {
         'meta': {
-            'tool': '#413 preview exporter',
-            'series': 'Element',
+            'tool': '#413/#421 preview exporter',
+            'series': sorted({e['seriesEn'] for e in entries}),
             'fltOrder': FLT_ORDER,
         },
         'entries': entries,

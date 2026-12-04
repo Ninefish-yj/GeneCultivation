@@ -1,4 +1,4 @@
-/* #413 离线程序化特效预览器 MVP · 无依赖样式 */
+/* #421 离线领域展开特效预览器 · 无依赖样式 */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
@@ -119,6 +119,7 @@ main.stage {
 }
 .compare-area canvas {
   flex: 1;
+  min-width: 0;
   border: 1px solid var(--line);
   border-radius: 8px;
 }
