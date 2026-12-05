@@ -190,10 +190,25 @@ function crystal(ctx,x,y,r,base,glowB,env,t,seed){
 /* ================= 巨灵虚影（程序化剪影占位，无五官） ================= */
 function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
   const grow=env.charge, main=env.main, peak=env.peak;
+  /* 先压暗虚影背后网格，拉开发光体对比（source-over 暗团） */
+  ctx.globalCompositeOperation="source-over";
+  const veilR=Math.max(24,20*grow*1.7);
+  const vg=ctx.createRadialGradient(x,y,veilR*0.2,x,y,veilR);
+  vg.addColorStop(0,rgba([4,3,10],0.30*main+0.10));
+  vg.addColorStop(1,rgba([4,3,10],0.55*main+0.15));
+  ctx.fillStyle=vg;
+  ctx.beginPath();ctx.arc(x,y,veilR,0,Math.PI*2);ctx.fill();
   ctx.globalCompositeOperation="lighter";
 
   /* 地面多层椭圆环阵（随蓄势生长） */
   const R=20*grow;
+  /* 立体环壁弧带：内侧亮、向外渐隐的半透明环带 */
+  const wall=ctx.createRadialGradient(x,y+14,R*0.30,x,y+14,R);
+  wall.addColorStop(0,rgba(base,0));
+  wall.addColorStop(0.55,rgba(bright(base,0.1),0.10*main));
+  wall.addColorStop(1,rgba(base,0));
+  ctx.fillStyle=wall;
+  ctx.beginPath();ctx.ellipse(x,y+14,R,R*0.34,0,0,Math.PI*2);ctx.fill();
   ellipseRing(ctx,x,y+14,R,R*0.34,base,0.5*main,1.3);
   ellipseRing(ctx,x,y+14,R*0.88,R*0.30,bright(base,0.1),0.28*main,0.7);
   ellipseRing(ctx,x,y+14,R*0.72,R*0.24,dark(base,0.8),0.4*main,1);
@@ -226,12 +241,14 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
       ctx.beginPath();ctx.arc(px,py,sr,0,Math.PI*2);ctx.fill();
     }
   } else {
-    /* 放射脉络（万灵归心） */
+    /* 放射脉络（万灵归心）：加密 + 末梢光点 */
     ctx.strokeStyle=rgba(base,0.35*main);ctx.lineWidth=0.8;
-    for(let i=0;i<10;i++){
-      const a=i/10*Math.PI*2+t*0.05;
-      ctx.beginPath();ctx.moveTo(x,y+10);
-      ctx.lineTo(x+Math.cos(a)*R*1.15,y+14+Math.sin(a)*R*0.4);ctx.stroke();
+    for(let i=0;i<14;i++){
+      const a=i/14*Math.PI*2+t*0.05;
+      const ex=x+Math.cos(a)*R*1.15, ey=y+14+Math.sin(a)*R*0.4;
+      ctx.beginPath();ctx.moveTo(x,y+10);ctx.lineTo(ex,ey);ctx.stroke();
+      ctx.fillStyle=rgba(bright(glowB,0.2),0.4*main);
+      ctx.beginPath();ctx.arc(ex,ey,0.7,0,Math.PI*2);ctx.fill();
     }
   }
 
@@ -304,11 +321,28 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
     const a1=t*0.5, a2=a1+Math.PI;
     const sx1=x+Math.cos(a1)*orbit, sy1=y+Math.sin(a1)*orbit*0.32;
     const sx2=x+Math.cos(a2)*orbit, sy2=y+Math.sin(a2)*orbit*0.32;
-    /* 日轮：冷白紫晕（纯金日轮归 13 超神）；黑裂隙深紫黑 */
-    ctx.fillStyle=rgba(bright(glowB,0.25),0.8*main);
-    ctx.beginPath();ctx.arc(sx1,sy1,2.2,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle=rgba(dark(base,0.25),0.8*main);
-    ctx.beginPath();ctx.arc(sx2,sy2,2.6,0,Math.PI*2);ctx.fill();
+    /* 日轮：暖金小点缀（对照视频 B；纯金大日轮归 13 超神）；黑裂隙深紫黑 + 紫粉星环 */
+    const sun=[240,200,106];
+    glow(ctx,sx1,sy1,3.4,sun,0.5*main);
+    ctx.fillStyle=rgba(sun,0.85*main);
+    ctx.beginPath();ctx.arc(sx1,sy1,1.8,0,Math.PI*2);ctx.fill();
+    /* 日轮放射短芒 */
+    ctx.strokeStyle=rgba(sun,0.5*main);ctx.lineWidth=0.7;
+    for(let m=0;m<6;m++){
+      const ma=m/6*Math.PI*2;
+      ctx.beginPath();
+      ctx.moveTo(sx1+Math.cos(ma)*2.3,sy1+Math.sin(ma)*2.3);
+      ctx.lineTo(sx1+Math.cos(ma)*3.1,sy1+Math.sin(ma)*3.1);
+      ctx.stroke();
+    }
+    ctx.fillStyle=rgba(dark(base,0.22),0.85*main);
+    ctx.beginPath();ctx.arc(sx2,sy2,2.4,0,Math.PI*2);ctx.fill();
+    /* 裂隙紫粉星环 */
+    for(let m=0;m<7;m++){
+      const ma=m/7*Math.PI*2+t*0.3;
+      ctx.fillStyle=rgba([201,168,255],0.6*main);
+      ctx.beginPath();ctx.arc(sx2+Math.cos(ma)*3.0,sy2+Math.sin(ma)*3.0,0.5,0,Math.PI*2);ctx.fill();
+    }
   }
 
   ctx.globalCompositeOperation="source-over";
