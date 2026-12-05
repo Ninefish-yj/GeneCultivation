@@ -63,7 +63,7 @@
   <div class="chips">
     <div class="chip">路线：<b>半程序化 + 帧动画</b>——本体剪影姿态走帧动画图集，环阵/星轨/光焰/衣袂/绕身元素走程序化</div>
     <div class="chip">尺度：<b>满幅捧护大虚影</b>，环绕/护持突破单位</div>
-    <div class="chip">合规：神影只做<b>剪影与光晕</b>，不画五官、不画具体形象；不复刻参考视频造型像素</div>
+    <div class="chip">合规：神影只做<b>剪影与光晕</b>，不画五官；并拢捧护手型入剪影；不复刻参考视频造型像素</div>
     <div class="chip">13 超神：按既有清单<b>做减法</b>，不上满幅巨灵</div>
   </div>
 
@@ -80,7 +80,7 @@
       <li><b>视频 A《归一境·万灵称量》金调</b> → 11 登神级·圣所之主：阵中蓄势 → 双律构形 → 万灵归心脉络 → 三波环阵丈量 → 长发光焰巨灵显相驻留。对齐世界观：本源圣化、御空而行、凝聚基因化身远程作战、创立宗教。</li>
       <li><b>视频 B《执道境·诸星绕身》银灰调</b> → 12 真神级·飞升者：点阵环阵抬升 → 切场深空星轨 → 灰袍无面巨灵双手捧护 → 日轮/黑裂隙诸星绕身。对齐世界观：永续能量闭环、不朽肉身、个人维度空间投影激活。</li>
       <li><b>分镜信封</b>：蓄势环阵生长 → 构形星轨/脉络展开 → 虚影显相峰值 → 捧护驻留绕身 → 透明化收束回流，对齐实机 Windup/Charge/Release/Impact/Settle。</li>
-      <li><b>帧动画层（图集）</b>：巨灵本体姿态走关键帧帧书——显相成形 → 双手捧护收拢 → 收束虚化，3 套姿态关键帧、其间补 1–2 帧过渡；无面头部/肩身/垂落衣袂褶皱的实体剪影，带半透明纱质叠层（多层灰度 alpha）与冷白勾边。不画五官、不画手指、不复刻参考视频造型。纯色（白/灰）剪影底图，运行时按阶位配色程序染色，11/12 共用同一灰度剪影。</li>
+      <li><b>帧动画层（图集）</b>：巨灵本体姿态走关键帧帧书——显相成形 → 双手捧护收拢 → 收束虚化，3 套姿态关键帧、其间补 1–2 帧过渡；无面头部/肩身/垂落衣袂褶皱的实体剪影，带半透明纱质叠层（多层灰度 alpha）与冷白勾边。不画五官；并拢捧护手型入剪影（指节简化、不逐指刻画）；不复刻参考视频造型。纯色（白/灰）剪影底图，运行时按阶位配色程序染色，11/12 共用同一灰度剪影。</li>
       <li><b>程序化层（代码图元）</b>：多层同心椭圆环阵、刻度节点、放射脉络、点阵星轨、螺旋星系点、光焰/羽幔衣袂样条飘动、剪影光晕、<b>水晶棱面线框多面体（半透明切面 + 棱边白高光 + 切面亮斑，构形段漂浮）</b>、轮廓棱边冷白描边、日轮/黑裂隙、绕身星点、上浮光柱、突破单位投影暗影；随信封与时间驱动，复用 <code>CombatFxArt</code>/<code>FxEase</code> 现有地基，不进图集。</li>
       <li><b>图集规格与打包</b>：归一同一画布、底边对齐、透明底单色剪影；目录 <code>GameResources/avatar/</code>，文件名 ASCII（<code>avatar_common_f0.png</code> 类，11/12 共用灰度底图、门面染色）；加载沿用 <code>SealGlyphCache</code> 双通道（<code>Resources.Load&lt;Sprite&gt;</code> 优先，失败回退磁盘 NCMS）。关键帧分镜 5 帧：<code>f0 显相成形 → f05 轮廓展开 → f1 捧护收拢（驻留定格）→ f15 抬升散光 → f2 收束虚化</code>；帧速跟随突破信封：显相段插值播放、驻留段定格捧护帧、收束段淡出，不做长循环帧书。图集剪影叠 <code>Behind</code> 层于单位身后，环阵/光环落 Ground/Behind，绕身星点落 Over。完整基线见 <code>docs/巨灵虚影图集规格.md</code>。</li>
       <li><b>现有 Fx 地基</b>：<code>CombatFxCore</code> 对象池、<code>FxEase.Ring/Shockwave</code>、<code>DomainCircle</code>、<code>CombatFxCinema</code>（慢镜/冻结/暗幕/白幕）、<code>CombatSpotlight</code>、<code>BreakthroughCameraFx</code>；虚影叠 <code>Behind</code> 层于单位身后。</li>
@@ -346,7 +346,7 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
       veil(ctx,x,y-figH*0.1,glowB,env,t,seed+2,6,16,5,0.3);
     }
 
-    /* 双手捧护弧：两侧光带向中央单位收拢（近似几何，不画手指） */
+    /* 双手捧护：占位用光带弧向中央收拢；图集阶段出并拢捧护手型（不画五官） */
     ctx.strokeStyle=rgba(bright(glowB,0.2),0.55*main);ctx.lineWidth=1.2;
     ctx.beginPath();ctx.arc(x,y-figH*0.1,10,Math.PI*0.15,Math.PI*0.85);ctx.stroke();
     ctx.beginPath();ctx.arc(x,y-figH*0.1,10,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
@@ -461,12 +461,31 @@ function drawStoryFrame(ctx,f){
     ctx.quadraticCurveTo(cx+sd*shoulderW*1.05,neckY+robeLen*0.5,cx+sd*shoulderW*0.7,base-robeLen*0.1);
     ctx.stroke();
   });
-  /* 捧护收拢：胸腹前合拢光带弧（不画手指） */
+  /* 捧护收拢：并拢双手托护（手型入剪影，指节简化不逐指；不画五官） */
   if(f.gather){
-    ctx.strokeStyle=rgba([255,255,255],0.85*a);ctx.lineWidth=1.6;
     const gy=neckY+h*0.20;
-    ctx.beginPath();ctx.arc(cx,gy,shoulderW*0.55,Math.PI*0.15,Math.PI*0.85);ctx.stroke();
-    ctx.beginPath();ctx.arc(cx,gy,shoulderW*0.55,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
+    [-1,1].forEach(sd=>{
+      /* 小臂斜伸到胸腹前 */
+      ctx.strokeStyle=rgba(GRAY,a*0.85);ctx.lineWidth=4.5;ctx.lineCap="round";
+      ctx.beginPath();
+      ctx.moveTo(cx+sd*shoulderW*0.85,neckY+h*0.02);
+      ctx.quadraticCurveTo(cx+sd*shoulderW*0.5,gy-h*0.02,cx+sd*shoulderW*0.22,gy);
+      ctx.stroke();
+      /* 并拢手掌圆角块 */
+      const hx=cx+sd*shoulderW*0.18, hy=gy;
+      ctx.fillStyle=rgba(GRAY,a*0.9);
+      ctx.beginPath();
+      ctx.ellipse(hx,hy,3.4,2.6,sd*0.3,0,Math.PI*2);
+      ctx.fill();
+      /* 指节并拢短弧（两道暗示，不逐指刻画） */
+      ctx.strokeStyle=rgba([255,255,255],0.5*a);ctx.lineWidth=0.7;
+      for(let k=0;k<2;k++){
+        ctx.beginPath();
+        ctx.moveTo(hx-sd*2.2,hy-1+k*1.6);
+        ctx.lineTo(hx+sd*2.2,hy-1+k*1.6);
+        ctx.stroke();
+      }
+    });
   }
   /* 收束散光：轮廓外圈碎点 */
   if(f.scatter>0){
