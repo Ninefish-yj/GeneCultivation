@@ -4,6 +4,7 @@ using UnityEngine;
 using Code.Combat.Fx;
 using Code.Data;
 using Code.Realm.Prototype;
+using Code.Realm.AbilityCodex;
 
 namespace Code.Combat.Moves
 {
@@ -86,7 +87,7 @@ namespace Code.Combat.Moves
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[MoveDirector] cast external fx: " + e.Message); }
         }
 
-        public static bool Execute(CombatMove move, Actor by, Actor target)
+        public static bool Execute(CombatMove move, Actor by, Actor target, AbilityCodexEntry pCodex = null)
         {
             try
             {
@@ -96,7 +97,7 @@ namespace Code.Combat.Moves
                 Vector2 targetPos = target != null && target.isAlive()
                     ? target.current_position
                     : pos + new Vector2(1f, 0f);
-                Execute(move, by, pos, targetPos, target);
+                Execute(move, by, pos, targetPos, target, pCodex);
                 return true;
             }
             catch (Exception e)
@@ -106,7 +107,7 @@ namespace Code.Combat.Moves
             }
         }
 
-        public static void Execute(CombatMove move, Actor by, Vector2 pos, Vector2 targetPos, Actor target = null)
+        public static void Execute(CombatMove move, Actor by, Vector2 pos, Vector2 targetPos, Actor target = null, AbilityCodexEntry pCodex = null)
         {
             bool wide = move != null && move.Weight != MoveWeight.Light;
             if (wide) CombatFxDirector.BeginWideGate();
@@ -124,7 +125,7 @@ namespace Code.Combat.Moves
                 catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 if (move.Id != null) _lastMove[by] = move;
                 Charge(move, by, pos, tier);
-                Strike(move, by, pos, targetPos, tier, target);
+                Strike(move, by, pos, targetPos, tier, target, pCodex);
                 if (move.Weight == MoveWeight.Ultimate)
                 {
                     CombatSpotlight.Focus(by, target, 1.8f);

@@ -4,6 +4,7 @@ using UnityEngine;
 using Code.Combat.Fx;
 using Code.Data;
 using Code.Realm.Prototype;
+using Code.Realm.AbilityCodex;
 
 namespace Code.Combat.Moves
 {
@@ -15,7 +16,7 @@ namespace Code.Combat.Moves
                 : pWeight == MoveWeight.Heavy ? 1.25f : 1.00f;
         }
 
-        private static void Strike(CombatMove move, Actor by, Vector2 pos, Vector2 targetPos, int tier, Actor target = null)
+        private static void Strike(CombatMove move, Actor by, Vector2 pos, Vector2 targetPos, int tier, Actor target = null, AbilityCodexEntry pCodex = null)
         {
             bool visible = CanFull(targetPos);
             float wScale = WeightScale(move.Weight);
@@ -171,8 +172,8 @@ namespace Code.Combat.Moves
                     if (visible)
                     {
                         CombatFxDirector.SpeedLines(targetPos, Vector2.up, tier >= 6 ? 6 : 3, 0.4f, fxColor);
-                        CombatFxDirector.DomainCircle(targetPos, r, fxColor, tier);
-                        RhythmExtra(move, () => CombatFxDirector.DomainCircle(targetPos, r, fxColor, tier), pos, targetPos, by, tier, wScale);
+                        CombatFxDirector.DomainCircle(targetPos, r, fxColor, tier, pCodex);
+                        RhythmExtra(move, () => CombatFxDirector.DomainCircle(targetPos, r, fxColor, tier, pCodex), pos, targetPos, by, tier, wScale);
                     }
                     break;
                 case MoveKind.Blast:
@@ -223,7 +224,7 @@ namespace Code.Combat.Moves
                     if (visible)
                     {
                         CombatFxDirector.Afterimage(by, pos, 0.5f, 0.4f, TierColor(tier));
-                        CombatFxDirector.DomainCircle(targetPos, 1.6f * wScale, TierColor(tier), tier);
+                        CombatFxDirector.DomainCircle(targetPos, 1.6f * wScale, TierColor(tier), tier, pCodex);
                         CombatClone.Surround(by, targetPos, dir, fxColor, tier,
                             CombatClone.CountFor(tier, move.Weight));
                     }

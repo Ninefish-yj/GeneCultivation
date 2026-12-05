@@ -224,7 +224,7 @@ namespace Code.Combat.AI
             }
             if (move.Kind == MoveKind.Beam && dist < 1.2f) return false;
 
-            CombatMoveDirector.Execute(move, self, enemy);
+            CombatMoveDirector.Execute(move, self, enemy, codex);
             return true;
         }
 

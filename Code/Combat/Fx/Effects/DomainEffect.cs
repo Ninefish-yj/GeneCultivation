@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Code.Realm.AbilityCodex;
 
 namespace Code.Combat.Fx
 {
     public static partial class CombatFxDirector
     {
-        public static void DomainCircle(Vector2 pos, float radius, Color c, int pTier = 0)
+        public static void DomainCircle(Vector2 pos, float radius, Color c, int pTier = 0, AbilityCodexEntry pCodex = null)
         {
             try
             {
@@ -37,6 +38,19 @@ namespace Code.Combat.Fx
                     ring.Rot = layer * 12f;
                     ring.Spin = (layer == 1 ? -18f : 22f);
                 }
+
+                // #453 双层铭文环：条目非空时按中文名/Id 尾段编号解析，挂独立 Root 字环；
+                // 无对应铭文或缺字位图则不产出。旧编排层由招式决策上下文下传条目。
+                if (pCodex != null)
+                {
+                    try
+                    {
+                        if (Code.Data.InscriptionRegistry.TryResolve(pCodex.Name, pCodex.Id, out var inscription))
+                            Code.Combat.Fx.Inscription.InscriptionRingFx.Spawn(pos, inscription, c, radius, 1.1f);
+                    }
+                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] 铭文环挂载: " + e.Message); }
+                }
+
                 if (!isHighTier) return;
             int ringMotes = circleStrength >= 1.5f ? 12 : 8;
             for (int i = 0; i < ringMotes; i++)
