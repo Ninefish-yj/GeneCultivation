@@ -6,7 +6,8 @@
 - 11 登神 / 12 真神共用同一份灰度剪影，阶位染色在门面层，本脚本只出灰度 alpha 蒙版。
 - 画布 242x360（竖 2:3），RGBA 直通 alpha，透明底，无背景 / 无黑底 / 无文字。
 - 合规：头部无面轮廓；仅 f1 出并拢捧护手型（手掌剪影块 + 两道简化指节弧），不逐指刻画。
-- 姿态参数对齐离线样板 AbilitySystemDesign/preview/giant-avatar-preview.html 的 FRAMES 分镜表。
+- 造型母题（对照参考视频，不复刻像素/配色）：宽幅焰羽袍摆 / 修长灰袍、多层垂落长发袍褶、
+  头后长发冠、f1 双手合拢托护。
 
 产物：GameResources/avatar/avatar_common_f{0,f05,f1,f15,f2}.png
 """
@@ -28,7 +29,7 @@ C_HAND = (242, 242, 246)
 C_KNUCK = (255, 255, 255)
 C_SCAT = (228, 228, 236)
 
-# id, 整体 alpha, 肩宽, 衣袂长, 头部大小, 捧护收拢, 散光程度
+# id, 整体 alpha, 肩宽, 袍长, 头部大小, 捧护收拢, 散光程度
 FRAMES = [
     dict(id="f0",  alpha=0.35, shoulder=0.55, robe=0.40, head=0.80, gather=False, scatter=0.0),
     dict(id="f05", alpha=0.60, shoulder=0.75, robe=0.70, head=0.90, gather=False, scatter=0.0),
@@ -44,7 +45,7 @@ def pr(seed, i):
     return x - math.floor(x)
 
 
-def bez(p0, p1, p2, n=24):
+def bez(p0, p1, p2, n=20):
     """二次贝塞尔采样点列。"""
     pts = []
     for k in range(n + 1):
@@ -53,6 +54,12 @@ def bez(p0, p1, p2, n=24):
         pts.append((mt * mt * p0[0] + 2 * mt * t * p1[0] + t * t * p2[0],
                     mt * mt * p0[1] + 2 * mt * t * p1[1] + t * t * p2[1]))
     return pts
+
+
+def ribbon(draw, p0, p1, p2, width, color, n=20):
+    """一条垂落袍褶/发束样条（粗贝塞尔线）。"""
+    pts = bez(p0, p1, p2, n)
+    draw.line(pts, fill=color, width=width, joint="curve")
 
 
 def draw_frame(f):
@@ -67,42 +74,64 @@ def draw_frame(f):
     head_r = aw * 0.10 * f["head"]
     neck_y = top + head_r * 1.5
     shoulder_w = aw * 0.30 * f["shoulder"]
+    hem_w = shoulder_w * 1.05
     robe_len = ah * 0.55 * f["robe"]
 
     def col(rgb, al):
         return (rgb[0], rgb[1], rgb[2], int(round(255 * max(0.0, min(1.0, al)))))
 
-    # 两侧垂落衣袂 / 发焰样条（后层）
-    robe_w = 2.2 * SS
-    d.line([(cx - shoulder_w * 0.5, neck_y + ah * 0.04),
-            (cx - shoulder_w * 1.05, neck_y + robe_len * 0.5),
-            (cx - shoulder_w * 0.7, base - robe_len * 0.1)],
-           fill=col(C_ROBE, a * 0.6), width=int(robe_w), joint="curve")
-    d.line([(cx + shoulder_w * 0.5, neck_y + ah * 0.04),
-            (cx + shoulder_w * 1.05, neck_y + robe_len * 0.5),
-            (cx + shoulder_w * 0.7, base - robe_len * 0.1)],
-           fill=col(C_ROBE, a * 0.6), width=int(robe_w), joint="curve")
+    # ---- 后层垂褶（最浅，先铺多层羽幔底） ----
+    for i in range(7):
+        u = i / 6 - 0.5  # -0.5..0.5
+        side = u * 2
+        bx = cx + side * shoulder_w * 0.9
+        by = neck_y + ah * 0.04
+        ex = cx + side * hem_w * (0.55 + 0.35 * abs(u))
+        ey = base - robe_len * (0.15 + 0.25 * abs(u))
+        ribbon(d, (bx, by),
+               (cx + side * shoulder_w * 1.0, by + robe_len * 0.5),
+               (ex, ey), int(1.6 * SS), col(C_ROBE, a * 0.45))
 
-    # 身肩剪影多边形（无五官；左上受光 / 右下背光由灰度蒙版在门面层再调）
+    # ---- 身肩剪影多边形（宽幅袍摆，无五官） ----
     body_poly = []
     body_poly += bez((cx - shoulder_w * 0.4, neck_y),
                      (cx - shoulder_w, neck_y + ah * 0.05),
-                     (cx - shoulder_w * 0.7, base - robe_len * 0.3))
-    body_poly += bez((cx - shoulder_w * 0.7, base - robe_len * 0.3),
+                     (cx - hem_w * 0.9, base - robe_len * 0.30))
+    body_poly += bez((cx - hem_w * 0.9, base - robe_len * 0.30),
                      (cx, base),
-                     (cx + shoulder_w * 0.7, base - robe_len * 0.3))
-    body_poly += bez((cx + shoulder_w * 0.7, base - robe_len * 0.3),
+                     (cx + hem_w * 0.9, base - robe_len * 0.30))
+    body_poly += bez((cx + hem_w * 0.9, base - robe_len * 0.30),
                      (cx + shoulder_w, neck_y + ah * 0.05),
                      (cx + shoulder_w * 0.4, neck_y))
     d.polygon(body_poly, fill=col(C_BODY, a * 0.85))
 
-    # 头部椭圆（无脸轮廓）
+    # ---- 前层垂褶（较深，压在身肩之上） ----
+    for i in range(5):
+        u = i / 4 - 0.5
+        side = u * 2
+        bx = cx + side * shoulder_w * 0.6
+        by = neck_y + ah * 0.08
+        ex = cx + side * hem_w * 0.7
+        ey = base - robe_len * 0.10
+        ribbon(d, (bx, by),
+               (cx + side * shoulder_w * 0.8, by + robe_len * 0.55),
+               (ex, ey), int(2.0 * SS), col(C_ROBE, a * 0.55))
+
+    # ---- 头部椭圆（无脸轮廓） ----
     hr = head_r
     d.ellipse((cx - hr, top + head_r * 0.6 - hr * 1.25,
                cx + hr, top + head_r * 0.6 + hr * 1.25),
               fill=col(C_HEAD, a))
 
-    # f1 捧护收拢：小臂斜伸到胸腹前 + 并拢手掌圆角块 + 两道简化指节弧
+    # ---- 头后长发冠：两侧向后上斜扬发束（无面，不刻五官） ----
+    for sd in (-1, 1):
+        ribbon(d,
+               (cx + sd * hr * 0.7, neck_y - hr * 0.2),
+               (cx + sd * shoulder_w * 0.7, neck_y - ah * 0.10),
+               (cx + sd * shoulder_w * 1.0, neck_y - ah * 0.02),
+               int(1.8 * SS), col(C_ROBE, a * 0.5))
+
+    # ---- f1 捧护收拢：小臂斜伸 + 并拢手掌圆角块 + 两道简化指节弧 ----
     if f["gather"]:
         gy = neck_y + ah * 0.20
         arm_w = 4.5 * SS
@@ -115,13 +144,12 @@ def draw_frame(f):
             hy = gy
             d.ellipse((hx - 3.4 * SS, hy - 2.6 * SS, hx + 3.4 * SS, hy + 2.6 * SS),
                       fill=col(C_HAND, a * 0.9))
-            # 指节并拢短弧（两道暗示，不逐指刻画）
             for k in range(2):
                 yy = hy - SS + k * 1.6 * SS
                 d.line([(hx - sd * 2.2 * SS, yy), (hx + sd * 2.2 * SS, yy)],
                        fill=col(C_KNUCK, 0.5 * a), width=int(0.7 * SS))
 
-    # 收束散光：轮廓外圈碎点
+    # ---- 收束散光：轮廓外圈碎点 ----
     if f["scatter"] > 0:
         for i in range(14):
             ang = i / 14 * math.pi * 2 + pr(7, i)
@@ -132,7 +160,6 @@ def draw_frame(f):
             r = 0.8 * SS
             d.ellipse((px - r, py - r, px + r, py + r), fill=col(C_SCAT, sa))
 
-    # 降采样回目标尺寸（抗锯齿）
     return img.resize((W, H), Image.LANCZOS)
 
 
@@ -142,7 +169,6 @@ def main():
         im = draw_frame(f)
         path = os.path.join(OUT_DIR, f"avatar_common_{f['id']}.png")
         im.save(path, "PNG")
-        # 自检：非透明像素占比与平均 alpha
         alpha = im.getchannel("A")
         hist = alpha.histogram()
         opaque = sum(hist[1:])
