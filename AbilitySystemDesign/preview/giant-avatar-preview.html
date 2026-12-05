@@ -164,10 +164,11 @@ function veil(ctx,x,y,base,env,t,seed,spread,down,count,alpha){
   }
 }
 
-/* 水晶棱面（线框多面体）：半透明切面 + 棱边高光 + 切面亮斑，构形段漂浮 */
-function crystal(ctx,x,y,r,base,glowB,env,t,seed){
-  const m=env.main; if(m<=0.01||r<=0.5) return;
-  const rot=t*0.5+seed*2.1;
+/* 水晶棱面（线框多面体）：半透明切面 + 棱边高光 + 切面亮斑，构形段漂浮；depth 控前后纵深透明/缩放 */
+function crystal(ctx,x,y,r,base,glowB,env,t,seed,depth){
+  const m=(env.main||0.6)*(depth==null?1:depth); if(m<=0.01||r<=0.5) return;
+  r=r*(0.8+0.2*(depth==null?1:depth));
+  const rot=t*0.8+seed*2.1;
   const cx=Math.cos(rot), sx=Math.sin(rot);
   /* 八面体 2D 投影顶点 */
   const top=[x,y-r], bot=[x,y+r];
@@ -187,11 +188,21 @@ function crystal(ctx,x,y,r,base,glowB,env,t,seed){
   ctx.beginPath();ctx.arc(x+r*0.2*cx,y-r*0.25,0.8,0,Math.PI*2);ctx.fill();
 }
 
-/* 晶体簇：主晶体 + 两个错落小碎晶堆叠（对照视频线框多面体簇） */
-function crystalCluster(ctx,x,y,r,base,glowB,env,t,seed){
-  crystal(ctx,x,y,r,base,glowB,env,t,seed);
-  crystal(ctx,x-r*0.9,y+r*0.55,r*0.5,base,glowB,env,t,seed+1.7);
-  crystal(ctx,x+r*0.8,y-r*0.5,r*0.42,base,glowB,env,t,seed+3.1);
+/* 晶体簇：绕单位椭圆轨道公转，主晶体 + 两碎晶绕主晶自转偏移；按前后相位做纵深透明 */
+function crystalCluster(ctx,cx,cy,orbitR,r,base,glowB,env,t,seed,speed){
+  if(env.main<=0.01) return;
+  /* 簇中心公转轨道（椭圆，贴合地面环阵透视） */
+  const a=seed*2.1+t*speed;
+  const ox=cx+Math.cos(a)*orbitR;
+  const oy=cy+Math.sin(a)*orbitR*0.3;
+  /* 纵深：后方亮实、前方淡退 */
+  const depth=0.5+0.5*(-Math.sin(a));
+  crystal(ctx,ox,oy,r,base,glowB,env,t,seed,depth);
+  /* 碎晶绕主晶小公转，各自反向/不同速 */
+  const a1=a*1.4;
+  crystal(ctx,ox-Math.cos(a1)*r*0.9,oy+Math.sin(a1)*r*0.55,r*0.5,base,glowB,env,t,seed+1.7,depth*0.9);
+  const a2=-a*1.1;
+  crystal(ctx,ox+Math.cos(a2)*r*0.8,oy-Math.sin(a2)*r*0.5,r*0.42,base,glowB,env,t,seed+3.1,depth*0.85);
 }
 
 /* 螺旋星系点轨：对数旋臂散布光点；后景亮度跟随蓄势段先浮现（深空过渡信封） */
@@ -287,9 +298,9 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
   if(figH>1){
     /* 头部光晕 */
     glow(ctx,x,y-figH*0.62,6+2*peak,glowB,0.55*main);
-    /* 构形段漂浮晶体簇（后景碎片，退后缩小不抢主体） */
-    crystalCluster(ctx,x-14,y-figH*0.34,4.2,base,glowB,env,t,seed+0.3);
-    crystalCluster(ctx,x+14,y-figH*0.14,3.8,base,glowB,env,t,seed+0.7);
+    /* 构形段漂浮晶体簇：绕虚影中心椭圆轨道公转，棱面自转（后景碎片退后缩小不抢主体） */
+    crystalCluster(ctx,x,y-figH*0.2,10.0,4.2,base,glowB,env,t,seed+0.3,0.35);
+    crystalCluster(ctx,x,y-figH*0.2,12.5,3.8,base,glowB,env,t,seed+0.7,0.27);
     /* 肩身剪影轮廓：方向明暗渐变（左上受光亮 / 右下背光暗） */
     const bodyGrad=ctx.createLinearGradient(x-9,y-figH*0.5,x+9,y+figH*0.4);
     bodyGrad.addColorStop(0,rgba(bright(base,0.22),0.30*main));
