@@ -241,6 +241,48 @@ function spiralGalaxy(ctx,x,y,R,base,glowB,env,t,seed,arms,alphaMul,tint){
   }
 }
 
+/* 立体冲击波环墙：立起的锯齿波弧面屏障（对照视频 A 次波震退帧）；俯视椭圆透视，远侧墙高、近侧墙矮，墙身竖向光幕褶 */
+function shockWall(ctx,x,y,R,base,glowB,env,t,seed,ring){
+  const m=Math.max(env.main,env.charge*0.5);
+  if(m<=0.02||R<=0.5) return;
+  const cy=y+14, N=44;
+  const Rw=R*(0.95+ring*0.20);
+  const ry=Rw*0.34;
+  const H=5.5*(1-ring*0.3);
+  const fade=ring===0?1:0.45;
+  const pts=[];
+  for(let i=0;i<=N;i++){
+    const th=i/N*Math.PI*2;
+    const px=x+Math.cos(th)*Rw, py=cy+Math.sin(th)*ry;
+    const far=0.5+0.5*(-Math.sin(th));                 // 远侧(上半圈)抬高
+    const jag=0.45+0.55*Math.abs(Math.sin(th*3+seed+ring*2));
+    pts.push({px,py,topY:py-H*far*jag});
+  }
+  /* 墙身半透明弧面 */
+  ctx.beginPath();
+  pts.forEach((p,i)=>{i===0?ctx.moveTo(p.px,p.py):ctx.lineTo(p.px,p.py);});
+  for(let i=N;i>=0;i--){const p=pts[i];ctx.lineTo(p.px,p.topY);}
+  ctx.closePath();
+  const wg=ctx.createLinearGradient(x,cy-H,x,cy);
+  wg.addColorStop(0,rgba(bright(base,0.15),0.20*m*fade));
+  wg.addColorStop(1,rgba(base,0.08*m*fade));
+  ctx.fillStyle=wg;ctx.fill();
+  /* 锯齿顶缘亮线 */
+  ctx.strokeStyle=rgba(bright(glowB,0.1),0.45*m*fade);ctx.lineWidth=0.8;
+  ctx.beginPath();
+  pts.forEach((p,i)=>{i===0?ctx.moveTo(p.px,p.topY):ctx.lineTo(p.px,p.topY);});
+  ctx.stroke();
+  /* 竖向光幕褶 */
+  ctx.strokeStyle=rgba(bright(base,0.1),0.12*m*fade);ctx.lineWidth=0.5;
+  for(let i=0;i<11;i++){
+    const th=i/11*Math.PI*2+pr(seed,i+ring)*0.2;
+    const px=x+Math.cos(th)*Rw, py=cy+Math.sin(th)*ry;
+    const far=0.5+0.5*(-Math.sin(th));
+    const h=H*far*(0.55+0.45*Math.abs(Math.sin(th*3+seed)));
+    ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px,py-h);ctx.stroke();
+  }
+}
+
 /* ================= 巨灵虚影（程序化剪影占位，无五官） ================= */
 function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
   const grow=env.charge, main=env.main, peak=env.peak;
@@ -285,6 +327,10 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
     ctx.fillStyle=rgba(bright(glowB,0.2),sa);
     ctx.beginPath();ctx.arc(px,py,sr,0,Math.PI*2);ctx.fill();
   }
+
+  /* 立体冲击波环墙：内圈亮实 + 外圈淡扩散（对照视频 A 次波震退立起弧面屏障） */
+  shockWall(ctx,x,y,R,base,glowB,env,t,seed,0);
+  shockWall(ctx,x,y,R,base,glowB,env,t,seed,1);
 
   /* A 金影环壁纵向褶皱褶线（对照视频 #6 隆起环壁） */
   if(spec.kind==="sanctuary"){
@@ -337,35 +383,38 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
     /* 构形段漂浮晶体簇：绕虚影中心椭圆轨道公转，棱面自转（后景碎片退后缩小不抢主体） */
     crystalCluster(ctx,x,y-figH*0.2,10.0,4.2,base,glowB,env,CLOCK,seed+0.3,1.96);
     crystalCluster(ctx,x,y-figH*0.2,12.5,3.8,base,glowB,env,CLOCK,seed+0.7,1.35);
-    /* 肩身剪影轮廓：方向明暗渐变（左上受光亮 / 右下背光暗）；金影宽幅近环阵，灰影修长收窄 */
-    const shW=(spec.kind==="sanctuary"?R*0.52:R*0.42);
+    /* 肩身剪影轮廓：方向明暗渐变（左上受光亮 / 右下背光暗）；金影宽幅焰羽袍摆，灰袍修长垂地 */
+    const shW=(spec.kind==="sanctuary"?R*0.56:R*0.46);
+    const hemW=shW*1.05;
     const bodyGrad=ctx.createLinearGradient(x-shW,y-figH*0.5,x+shW,y+figH*0.4);
     bodyGrad.addColorStop(0,rgba(bright(base,0.22),0.30*main));
     bodyGrad.addColorStop(1,rgba(dark(base,0.5),0.16*main));
     ctx.fillStyle=bodyGrad;
     ctx.beginPath();
     ctx.moveTo(x,y-figH*0.55);
-    ctx.quadraticCurveTo(x-shW,y-figH*0.3,x-shW*0.72,y+figH*0.25);
-    ctx.quadraticCurveTo(x,y+figH*0.42,x+shW*0.72,y+figH*0.25);
-    ctx.quadraticCurveTo(x+shW,y-figH*0.3,x,y-figH*0.55);
+    ctx.quadraticCurveTo(x-shW,y-figH*0.30,x-hemW*0.9,y+figH*0.30);
+    ctx.quadraticCurveTo(x,y+figH*0.44,x+hemW*0.9,y+figH*0.30);
+    ctx.quadraticCurveTo(x+shW,y-figH*0.30,x,y-figH*0.55);
     ctx.fill();
     /* 轮廓冷白高光：左上侧亮、右下侧弱 */
     ctx.strokeStyle=rgba(bright(glowB,0.2),0.30*main);ctx.lineWidth=0.8;ctx.stroke();
     ctx.strokeStyle=rgba(bright(glowB,0.35),0.45*main);ctx.lineWidth=0.9;
     ctx.beginPath();ctx.moveTo(x-shW,y-figH*0.3);ctx.quadraticCurveTo(x,y-figH*0.55,x,y-figH*0.55);ctx.stroke();
-    /* 头部剪影（椭圆，无脸） */
+    /* 头部椭圆（无脸轮廓）+ 竖向长发冠 */
     ctx.fillStyle=rgba(base,0.3*main);
-    ctx.beginPath();ctx.ellipse(x,y-figH*0.66,3.4,4.2,0,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(x,y-figH*0.68,3.6,4.6,0,0,Math.PI*2);ctx.fill();
 
-    /* 衣袂垂落样条 */
+    /* 多层垂落长发 / 袍褶样条（后层 → 前层） */
     if(spec.kind==="sanctuary"){
-      /* 金调长发光焰：头部向后两侧飘出 + 身侧垂落 */
-      veil(ctx,x,y-figH*0.6,base,env,t,seed,10,16,7,0.5);
-      veil(ctx,x,y-figH*0.2,base,env,t,seed+1,8,18,6,0.4);
+      /* 金调长发光焰：头后两侧扬发 + 身侧多层垂羽 */
+      veil(ctx,x,y-figH*0.62,base,env,t,seed,12,14,9,0.45);
+      veil(ctx,x,y-figH*0.20,base,env,t,seed+1,10,18,9,0.40);
+      veil(ctx,x,y-figH*0.05,glowB,env,t,seed+3,8,20,7,0.30);
     } else {
-      /* 灰袍垂落羽幔：两侧长垂 */
-      veil(ctx,x,y-figH*0.3,base,env,t,seed,9,20,8,0.42);
-      veil(ctx,x,y-figH*0.1,glowB,env,t,seed+2,6,16,5,0.3);
+      /* 灰袍垂落羽幔：多层长垂褶 */
+      veil(ctx,x,y-figH*0.30,base,env,t,seed,10,16,8,0.40);
+      veil(ctx,x,y-figH*0.12,base,env,t,seed+2,9,20,9,0.36);
+      veil(ctx,x,y-figH*0.02,glowB,env,t,seed+4,7,18,6,0.26);
     }
 
     /* 双手捧护：占位用光带弧向中央收拢；图集阶段出并拢捧护手型（不画五官） */
@@ -466,24 +515,43 @@ const GRAY=[235,235,242];
 function drawStoryFrame(ctx,f){
   const w=FRAME_W, h=FRAME_H, cx=w/2, base=h*0.94, top=h*0.16;
   const headR=w*0.10*f.head, neckY=top+headR*1.5;
-  const shoulderW=w*0.30*f.shoulder, robeLen=h*0.55*f.robe;
+  const shoulderW=w*0.30*f.shoulder, hemW=shoulderW*1.05, robeLen=h*0.55*f.robe;
   const a=f.alpha;
-  /* 身肩剪影（无五官） */
+  /* 后层垂褶（多层羽幔底） */
+  ctx.strokeStyle=rgba(GRAY,a*0.45);ctx.lineWidth=1.2;ctx.lineCap="round";
+  for(let i=0;i<5;i++){
+    const u=i/4-0.5, side=u*2;
+    const bx=cx+side*shoulderW*0.9, by=neckY+h*0.04;
+    const ex=cx+side*hemW*0.7, ey=base-robeLen*0.15;
+    ctx.beginPath();ctx.moveTo(bx,by);
+    ctx.quadraticCurveTo(cx+side*shoulderW, by+robeLen*0.5, ex,ey);ctx.stroke();
+  }
+  /* 身肩剪影多边形（宽幅袍摆，无五官） */
   ctx.fillStyle=rgba(GRAY,a*0.85);
   ctx.beginPath();
   ctx.moveTo(cx-shoulderW*0.4,neckY);
-  ctx.quadraticCurveTo(cx-shoulderW,neckY+h*0.05,cx-shoulderW*0.7,base-robeLen*0.3);
-  ctx.quadraticCurveTo(cx,base,cx+shoulderW*0.7,base-robeLen*0.3);
+  ctx.quadraticCurveTo(cx-shoulderW,neckY+h*0.05,cx-hemW*0.9,base-robeLen*0.30);
+  ctx.quadraticCurveTo(cx,base,cx+hemW*0.9,base-robeLen*0.30);
   ctx.quadraticCurveTo(cx+shoulderW,neckY+h*0.05,cx+shoulderW*0.4,neckY);
   ctx.closePath();ctx.fill();
+  /* 前层垂褶 */
+  ctx.strokeStyle=rgba(GRAY,a*0.55);ctx.lineWidth=1.4;
+  for(let i=0;i<3;i++){
+    const u=i/2-0.5, side=u*2;
+    const bx=cx+side*shoulderW*0.6, by=neckY+h*0.08;
+    const ex=cx+side*hemW*0.7, ey=base-robeLen*0.10;
+    ctx.beginPath();ctx.moveTo(bx,by);
+    ctx.quadraticCurveTo(cx+side*shoulderW*0.8, by+robeLen*0.55, ex,ey);ctx.stroke();
+  }
   /* 头部椭圆（无脸） */
+  ctx.fillStyle=rgba(GRAY,a);
   ctx.beginPath();ctx.ellipse(cx,top+headR*0.6,headR,headR*1.25,0,0,Math.PI*2);ctx.fill();
-  /* 两侧垂落衣袂/发焰样条 */
-  ctx.strokeStyle=rgba(GRAY,a*0.6);ctx.lineWidth=2.2;ctx.lineCap="round";
+  /* 头后长发冠：两侧后扬发束（无面） */
+  ctx.strokeStyle=rgba(GRAY,a*0.5);ctx.lineWidth=1.4;
   [-1,1].forEach(sd=>{
     ctx.beginPath();
-    ctx.moveTo(cx+sd*shoulderW*0.5,neckY+h*0.04);
-    ctx.quadraticCurveTo(cx+sd*shoulderW*1.05,neckY+robeLen*0.5,cx+sd*shoulderW*0.7,base-robeLen*0.1);
+    ctx.moveTo(cx+sd*headR*0.7,neckY-headR*0.2);
+    ctx.quadraticCurveTo(cx+sd*shoulderW*0.7,neckY-h*0.10,cx+sd*shoulderW*1.0,neckY-h*0.02);
     ctx.stroke();
   });
   /* 捧护收拢：并拢双手托护（手型入剪影，指节简化不逐指；不画五官） */
