@@ -1,0 +1,200 @@
+{
+  "001": {
+    "zh": "圣火自寒灰中重燃，荣光于死寂里不熄。",
+    "level": "phrase",
+    "keys": ["fire", "glory", "ash"],
+    "oeNote": "火·荣耀·灰烬，并列实词"
+  },
+  "002": {
+    "zh": "万流归掌，海潮听令，随盈亏而长存。",
+    "level": "phrase",
+    "keys": ["water", "sea_poet", "sea"],
+    "oeNote": "水·海潮·海"
+  },
+  "003": {
+    "zh": "奉天威为矢，挟神雷而落，胜者承天之谴。",
+    "level": "phrase",
+    "keys": ["thunder", "god", "spear"],
+    "oeNote": "雷·神·矛"
+  },
+  "004": {
+    "zh": "寒自心起，霜覆四野，触者皆凝。",
+    "level": "phrase",
+    "keys": ["frost", "cold"],
+    "oeNote": "霜·冷"
+  },
+  "005": {
+    "zh": "静水如鉴，照见往昔，亦照见来者。",
+    "level": "phrase",
+    "keys": ["water", "lake", "light"],
+    "oeNote": "水·湖·光"
+  },
+  "006": {
+    "zh": "借来岁月，终以自身归还，顽石亦有龄。",
+    "level": "phrase",
+    "keys": ["old", "stone", "hill"],
+    "oeNote": "老·石·山；风化意象为近似配词，存疑"
+  },
+  "007": {
+    "zh": "钢铁听我号令，刚柔相引，不可自脱。",
+    "level": "phrase",
+    "keys": ["iron"],
+    "oeNote": "磁无古英语对应，仅取铁；存疑"
+  },
+  "008": {
+    "zh": "炉中焚的是心事，火不熄，心成灰。",
+    "level": "phrase",
+    "keys": ["fire", "heart"],
+    "oeNote": "火·心"
+  },
+  "009": {
+    "zh": "借风为手，穿廊而过，呼吸成箱。",
+    "level": "phrase",
+    "keys": ["air", "wind"],
+    "oeNote": "空·风"
+  },
+  "010": {
+    "zh": "借大地之力，身渐化石，脉行于山。",
+    "level": "phrase",
+    "keys": ["earth", "stone", "hill"],
+    "oeNote": "地·石·山"
+  },
+  "011": {
+    "zh": "水化为刃，身如锅炉，反复开合。",
+    "level": "phrase",
+    "keys": ["water", "hot"],
+    "oeNote": "水·热"
+  },
+  "012": {
+    "zh": "柔化大地，己身失据，足不能立。",
+    "level": "phrase",
+    "keys": ["earth", "ground"],
+    "oeNote": "地·大地"
+  },
+  "013": {
+    "zh": "赤流随地势而走，焚过之处，余温灼体难消。",
+    "level": "phrase",
+    "keys": ["fire", "earth"],
+    "oeNote": "火·地"
+  },
+  "014": {
+    "zh": "寒锋破空而出，越利越寒，指尖渐失知觉。",
+    "level": "phrase",
+    "keys": ["ice"],
+    "oeNote": "冰"
+  },
+  "015": {
+    "zh": "青雾贴地而爬，毒先入敌肺腑，亦蚀自身脏腑。",
+    "level": "phrase",
+    "keys": ["venom"],
+    "oeNote": "毒"
+  },
+  "016": {
+    "zh": "白霜析刃成裂，身中盐衡亦为之乱。",
+    "level": "none",
+    "keys": [],
+    "oeNote": "盐、蚀无古英语原生词，古语留空"
+  },
+  "017": {
+    "zh": "冰花绽于敌足，寒意却沿经络回流手上。",
+    "level": "phrase",
+    "keys": ["frost", "plant"],
+    "oeNote": "霜·草花"
+  },
+  "018": {
+    "zh": "黄焰焚身，火熄而创口不敛，硫烟暗伤喉音。",
+    "level": "phrase",
+    "keys": ["fire", "venom"],
+    "oeNote": "火·毒（创口难愈）"
+  },
+  "019": {
+    "zh": "无形之势牵能相赴，只进不出，身如满囊。",
+    "level": "phrase",
+    "keys": ["water"],
+    "oeNote": "抽取如流，侧面配水；存疑"
+  },
+  "020": {
+    "zh": "无形之波掀翻十步，响声未至，耳中先已嗡鸣。",
+    "level": "none",
+    "keys": [],
+    "oeNote": "爆、无声冲击无古语对应，留空"
+  },
+  "021": {
+    "zh": "血沸皮骨之下换得暴起之力，沸尽唯余发抖空壳。",
+    "level": "phrase",
+    "keys": ["blood", "hot"],
+    "oeNote": "血·热"
+  },
+  "022": {
+    "zh": "薄雾随呼吸起伏，箭穿雾而过，息绝则形亦绝。",
+    "level": "phrase",
+    "keys": ["water"],
+    "oeNote": "雾归水"
+  },
+  "023": {
+    "zh": "以血饲寒，寒霜沿衣爬满全身，自身先失血色。",
+    "level": "phrase",
+    "keys": ["frost", "blood"],
+    "oeNote": "霜·血"
+  },
+  "024": {
+    "zh": "无形风刃贴地斩棘，刃口无痕，肺里却留伤痕。",
+    "level": "phrase",
+    "keys": ["wind", "sword"],
+    "oeNote": "风·剑"
+  },
+  "025": {
+    "zh": "清水翻作泥浆乱敌七窍，浊者先自呛咳难明。",
+    "level": "phrase",
+    "keys": ["water", "earth"],
+    "oeNote": "水·泥地"
+  },
+  "026": {
+    "zh": "只引余烬成炬，不造新火；燃的是他物，烧的是心瘾。",
+    "level": "phrase",
+    "keys": ["fire"],
+    "oeNote": "火"
+  },
+  "027": {
+    "zh": "雷织成笼罩于阵上，网眼收紧，每道电亦打在己身。",
+    "level": "phrase",
+    "keys": ["thunder", "hall"],
+    "oeNote": "雷·牢堡"
+  },
+  "028": {
+    "zh": "热风过处万物焦枯，身中津液亦被抽成干裂。",
+    "level": "phrase",
+    "keys": ["fire", "wind"],
+    "oeNote": "火·风"
+  },
+  "029": {
+    "zh": "薄冰透明难察，踏者猝滑；藏冰之人，关节亦冻凝。",
+    "level": "phrase",
+    "keys": ["ice", "dark"],
+    "oeNote": "冰·玄暗"
+  },
+  "030": {
+    "zh": "天火自层云坠落成雨，火海覆野，余温反噬其身。",
+    "level": "phrase",
+    "keys": ["heaven", "fire"],
+    "oeNote": "天·火"
+  },
+  "031": {
+    "zh": "寒极令万形近乎静止，己身生机亦凝冻，需长眠方苏。",
+    "level": "phrase",
+    "keys": ["cold", "ice"],
+    "oeNote": "冷·冰"
+  },
+  "032": {
+    "zh": "天劫借天威连轰击敌，每道雷痕亦烙在引雷者身上。",
+    "level": "phrase",
+    "keys": ["thunder", "god"],
+    "oeNote": "雷·天威"
+  },
+  "033": {
+    "zh": "繁复杂构数息风化归尘，自身亦闻尘土相召，咳血不止。",
+    "level": "none",
+    "keys": [],
+    "oeNote": "尘(dust)无古英语原生词，古语留空"
+  }
+}

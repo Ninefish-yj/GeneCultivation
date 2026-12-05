@@ -1,0 +1,24 @@
+{
+ "total_unique": 1336,
+ "level_counts": {
+  "direct": 886,
+  "s2t": 440,
+  "alt": 7,
+  "none": 3
+ },
+ "missing": [
+  "孢",
+  "憋",
+  "辘"
+ ],
+ "missing_freq": {
+  "孢": 2,
+  "憋": 1,
+  "辘": 4
+ },
+ "covered": 1333,
+ "glyph_px": 64,
+ "rendered": 1333,
+ "glyph_dir_bytes": 4611165,
+ "glyph_dir_kb": 4503.1
+}

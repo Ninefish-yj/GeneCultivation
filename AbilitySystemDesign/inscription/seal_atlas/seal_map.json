@@ -1,0 +1,8018 @@
+{
+ "一": {
+  "glyph": "一",
+  "fb": null,
+  "lv": "direct",
+  "freq": 133
+ },
+ "七": {
+  "glyph": "七",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "万": {
+  "glyph": "萬",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 16
+ },
+ "丈": {
+  "glyph": "丈",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "三": {
+  "glyph": "三",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "上": {
+  "glyph": "上",
+  "fb": null,
+  "lv": "direct",
+  "freq": 17
+ },
+ "下": {
+  "glyph": "下",
+  "fb": null,
+  "lv": "direct",
+  "freq": 20
+ },
+ "不": {
+  "glyph": "不",
+  "fb": null,
+  "lv": "direct",
+  "freq": 97
+ },
+ "与": {
+  "glyph": "与",
+  "fb": null,
+  "lv": "direct",
+  "freq": 33
+ },
+ "专": {
+  "glyph": "專",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "且": {
+  "glyph": "且",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "世": {
+  "glyph": "世",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "丛": {
+  "glyph": "叢",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "东": {
+  "glyph": "東",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "丝": {
+  "glyph": "絲",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "丢": {
+  "glyph": "丟",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "两": {
+  "glyph": "兩",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "严": {
+  "glyph": "嚴",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "丧": {
+  "glyph": "喪",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "个": {
+  "glyph": "個",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "中": {
+  "glyph": "中",
+  "fb": null,
+  "lv": "direct",
+  "freq": 30
+ },
+ "临": {
+  "glyph": "臨",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "为": {
+  "glyph": "為",
+  "fb": null,
+  "lv": "alt",
+  "freq": 26
+ },
+ "主": {
+  "glyph": "主",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "举": {
+  "glyph": "舉",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "乃": {
+  "glyph": "乃",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "久": {
+  "glyph": "久",
+  "fb": null,
+  "lv": "direct",
+  "freq": 59
+ },
+ "么": {
+  "glyph": "么",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "义": {
+  "glyph": "義",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "之": {
+  "glyph": "之",
+  "fb": null,
+  "lv": "direct",
+  "freq": 82
+ },
+ "乌": {
+  "glyph": "烏",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "乎": {
+  "glyph": "乎",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "乏": {
+  "glyph": "乏",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "也": {
+  "glyph": "也",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "乱": {
+  "glyph": "亂",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 28
+ },
+ "了": {
+  "glyph": "了",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "予": {
+  "glyph": "予",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "事": {
+  "glyph": "事",
+  "fb": null,
+  "lv": "direct",
+  "freq": 27
+ },
+ "于": {
+  "glyph": "于",
+  "fb": null,
+  "lv": "direct",
+  "freq": 28
+ },
+ "亏": {
+  "glyph": "虧",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "云": {
+  "glyph": "云",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "互": {
+  "glyph": "互",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "井": {
+  "glyph": "井",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "些": {
+  "glyph": "些",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "亡": {
+  "glyph": "亡",
+  "fb": null,
+  "lv": "direct",
+  "freq": 14
+ },
+ "亢": {
+  "glyph": "亢",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "交": {
+  "glyph": "交",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "亦": {
+  "glyph": "亦",
+  "fb": null,
+  "lv": "direct",
+  "freq": 77
+ },
+ "产": {
+  "glyph": "產",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "享": {
+  "glyph": "享",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "人": {
+  "glyph": "人",
+  "fb": null,
+  "lv": "direct",
+  "freq": 47
+ },
+ "什": {
+  "glyph": "什",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "今": {
+  "glyph": "今",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "从": {
+  "glyph": "从",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "他": {
+  "glyph": "他",
+  "fb": null,
+  "lv": "direct",
+  "freq": 12
+ },
+ "付": {
+  "glyph": "付",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "代": {
+  "glyph": "代",
+  "fb": null,
+  "lv": "direct",
+  "freq": 15
+ },
+ "令": {
+  "glyph": "令",
+  "fb": null,
+  "lv": "direct",
+  "freq": 80
+ },
+ "以": {
+  "glyph": "以",
+  "fb": null,
+  "lv": "direct",
+  "freq": 18
+ },
+ "仪": {
+  "glyph": "儀",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "件": {
+  "glyph": "件",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "价": {
+  "glyph": "价",
+  "fb": null,
+  "lv": "direct",
+  "freq": 13
+ },
+ "任": {
+  "glyph": "任",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "份": {
+  "glyph": "份",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "伏": {
+  "glyph": "伏",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "众": {
+  "glyph": "眾",
+  "fb": null,
+  "lv": "alt",
+  "freq": 9
+ },
+ "优": {
+  "glyph": "優",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "会": {
+  "glyph": "會",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "传": {
+  "glyph": "傳",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 7
+ },
+ "伤": {
+  "glyph": "傷",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 45
+ },
+ "伪": {
+  "glyph": "偽",
+  "fb": null,
+  "lv": "alt",
+  "freq": 1
+ },
+ "估": {
+  "glyph": "估",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "伴": {
+  "glyph": "伴",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "伸": {
+  "glyph": "伸",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "但": {
+  "glyph": "但",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "位": {
+  "glyph": "位",
+  "fb": null,
+  "lv": "direct",
+  "freq": 16
+ },
+ "低": {
+  "glyph": "低",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "住": {
+  "glyph": "住",
+  "fb": null,
+  "lv": "direct",
+  "freq": 16
+ },
+ "佑": {
+  "glyph": "佑",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "体": {
+  "glyph": "體",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 63
+ },
+ "何": {
+  "glyph": "何",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "余": {
+  "glyph": "余",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "作": {
+  "glyph": "作",
+  "fb": null,
+  "lv": "direct",
+  "freq": 28
+ },
+ "佝": {
+  "glyph": "佝",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "你": {
+  "glyph": "你",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "使": {
+  "glyph": "使",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "例": {
+  "glyph": "例",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "侧": {
+  "glyph": "側",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "侵": {
+  "glyph": "侵",
+  "fb": null,
+  "lv": "direct",
+  "freq": 10
+ },
+ "便": {
+  "glyph": "便",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "促": {
+  "glyph": "促",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "保": {
+  "glyph": "保",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "信": {
+  "glyph": "信",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "修": {
+  "glyph": "修",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "俯": {
+  "glyph": "俯",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "俱": {
+  "glyph": "俱",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "倍": {
+  "glyph": "倍",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "倒": {
+  "glyph": "倒",
+  "fb": null,
+  "lv": "direct",
+  "freq": 17
+ },
+ "候": {
+  "glyph": "候",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "借": {
+  "glyph": "借",
+  "fb": null,
+  "lv": "direct",
+  "freq": 11
+ },
+ "债": {
+  "glyph": "債",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "值": {
+  "glyph": "值",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "假": {
+  "glyph": "假",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "偏": {
+  "glyph": "偏",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "做": {
+  "glyph": "做",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "停": {
+  "glyph": "停",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "偶": {
+  "glyph": "偶",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "偻": {
+  "glyph": "僂",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "偿": {
+  "glyph": "償",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "储": {
+  "glyph": "儲",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "催": {
+  "glyph": "催",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "像": {
+  "glyph": "像",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "僵": {
+  "glyph": "僵",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "元": {
+  "glyph": "元",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "充": {
+  "glyph": "充",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "兆": {
+  "glyph": "兆",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "先": {
+  "glyph": "先",
+  "fb": null,
+  "lv": "direct",
+  "freq": 19
+ },
+ "光": {
+  "glyph": "光",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "免": {
+  "glyph": "免",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "兑": {
+  "glyph": "兌",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "入": {
+  "glyph": "入",
+  "fb": null,
+  "lv": "direct",
+  "freq": 38
+ },
+ "全": {
+  "glyph": "全",
+  "fb": null,
+  "lv": "direct",
+  "freq": 17
+ },
+ "公": {
+  "glyph": "公",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "共": {
+  "glyph": "共",
+  "fb": null,
+  "lv": "direct",
+  "freq": 11
+ },
+ "关": {
+  "glyph": "關",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 9
+ },
+ "兵": {
+  "glyph": "兵",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "其": {
+  "glyph": "其",
+  "fb": null,
+  "lv": "direct",
+  "freq": 61
+ },
+ "养": {
+  "glyph": "養",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "兼": {
+  "glyph": "兼",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "兽": {
+  "glyph": "獸",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 6
+ },
+ "内": {
+  "glyph": "內",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 27
+ },
+ "再": {
+  "glyph": "再",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "冒": {
+  "glyph": "冒",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "写": {
+  "glyph": "寫",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 7
+ },
+ "军": {
+  "glyph": "軍",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "冥": {
+  "glyph": "冥",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "冰": {
+  "glyph": "冰",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "冲": {
+  "glyph": "衝",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 19
+ },
+ "决": {
+  "glyph": "決",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "冷": {
+  "glyph": "冷",
+  "fb": null,
+  "lv": "direct",
+  "freq": 9
+ },
+ "冻": {
+  "glyph": "凍",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "净": {
+  "glyph": "淨",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "准": {
+  "glyph": "准",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "凋": {
+  "glyph": "凋",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "减": {
+  "glyph": "減",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "凝": {
+  "glyph": "凝",
+  "fb": null,
+  "lv": "direct",
+  "freq": 13
+ },
+ "几": {
+  "glyph": "几",
+  "fb": null,
+  "lv": "direct",
+  "freq": 32
+ },
+ "凭": {
+  "glyph": "凭",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "凶": {
+  "glyph": "凶",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "凹": {
+  "glyph": "凹",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "出": {
+  "glyph": "出",
+  "fb": null,
+  "lv": "direct",
+  "freq": 31
+ },
+ "击": {
+  "glyph": "擊",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 34
+ },
+ "刀": {
+  "glyph": "刀",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "刁": {
+  "glyph": "刁",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "刃": {
+  "glyph": "刃",
+  "fb": null,
+  "lv": "direct",
+  "freq": 14
+ },
+ "分": {
+  "glyph": "分",
+  "fb": null,
+  "lv": "direct",
+  "freq": 23
+ },
+ "切": {
+  "glyph": "切",
+  "fb": null,
+  "lv": "direct",
+  "freq": 10
+ },
+ "刑": {
+  "glyph": "刑",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "划": {
+  "glyph": "划",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "列": {
+  "glyph": "列",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "则": {
+  "glyph": "則",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 9
+ },
+ "刚": {
+  "glyph": "剛",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "创": {
+  "glyph": "創",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "判": {
+  "glyph": "判",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "利": {
+  "glyph": "利",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "别": {
+  "glyph": "別",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "到": {
+  "glyph": "到",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "制": {
+  "glyph": "制",
+  "fb": null,
+  "lv": "direct",
+  "freq": 13
+ },
+ "刺": {
+  "glyph": "刺",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "刻": {
+  "glyph": "刻",
+  "fb": null,
+  "lv": "direct",
+  "freq": 9
+ },
+ "削": {
+  "glyph": "削",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "前": {
+  "glyph": "前",
+  "fb": null,
+  "lv": "direct",
+  "freq": 16
+ },
+ "剥": {
+  "glyph": "剝",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "剧": {
+  "glyph": "劇",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 14
+ },
+ "割": {
+  "glyph": "割",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "力": {
+  "glyph": "力",
+  "fb": null,
+  "lv": "direct",
+  "freq": 73
+ },
+ "功": {
+  "glyph": "功",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "加": {
+  "glyph": "加",
+  "fb": null,
+  "lv": "direct",
+  "freq": 9
+ },
+ "动": {
+  "glyph": "動",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 48
+ },
+ "努": {
+  "glyph": "努",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "劫": {
+  "glyph": "劫",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "劲": {
+  "glyph": "勁",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "劳": {
+  "glyph": "勞",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "势": {
+  "glyph": "勢",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 13
+ },
+ "勇": {
+  "glyph": "勇",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "化": {
+  "glyph": "化",
+  "fb": null,
+  "lv": "direct",
+  "freq": 31
+ },
+ "区": {
+  "glyph": "區",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 21
+ },
+ "十": {
+  "glyph": "十",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "千": {
+  "glyph": "千",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "升": {
+  "glyph": "升",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "半": {
+  "glyph": "半",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "华": {
+  "glyph": "華",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "协": {
+  "glyph": "協",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "单": {
+  "glyph": "單",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "占": {
+  "glyph": "占",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "卡": {
+  "glyph": "卡",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "印": {
+  "glyph": "印",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "危": {
+  "glyph": "危",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "即": {
+  "glyph": "即",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "却": {
+  "glyph": "卻",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "卷": {
+  "glyph": "卷",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "厄": {
+  "glyph": "厄",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "历": {
+  "glyph": "歷",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "压": {
+  "glyph": "壓",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 22
+ },
+ "厚": {
+  "glyph": "厚",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "原": {
+  "glyph": "原",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "厥": {
+  "glyph": "厥",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "去": {
+  "glyph": "去",
+  "fb": null,
+  "lv": "direct",
+  "freq": 22
+ },
+ "参": {
+  "glyph": "參",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "及": {
+  "glyph": "及",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "友": {
+  "glyph": "友",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "双": {
+  "glyph": "雙",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 7
+ },
+ "反": {
+  "glyph": "反",
+  "fb": null,
+  "lv": "direct",
+  "freq": 59
+ },
+ "发": {
+  "glyph": "發",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 37
+ },
+ "取": {
+  "glyph": "取",
+  "fb": null,
+  "lv": "direct",
+  "freq": 14
+ },
+ "受": {
+  "glyph": "受",
+  "fb": null,
+  "lv": "direct",
+  "freq": 21
+ },
+ "变": {
+  "glyph": "變",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 18
+ },
+ "叠": {
+  "glyph": "疊",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "口": {
+  "glyph": "口",
+  "fb": null,
+  "lv": "direct",
+  "freq": 16
+ },
+ "句": {
+  "glyph": "句",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "另": {
+  "glyph": "另",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "只": {
+  "glyph": "只",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "召": {
+  "glyph": "召",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "可": {
+  "glyph": "可",
+  "fb": null,
+  "lv": "direct",
+  "freq": 23
+ },
+ "台": {
+  "glyph": "台",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "右": {
+  "glyph": "右",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "号": {
+  "glyph": "号",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "吁": {
+  "glyph": "吁",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "吃": {
+  "glyph": "吃",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "合": {
+  "glyph": "合",
+  "fb": null,
+  "lv": "direct",
+  "freq": 13
+ },
+ "吉": {
+  "glyph": "吉",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "吊": {
+  "glyph": "吊",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "同": {
+  "glyph": "同",
+  "fb": null,
+  "lv": "direct",
+  "freq": 18
+ },
+ "名": {
+  "glyph": "名",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "后": {
+  "glyph": "后",
+  "fb": null,
+  "lv": "direct",
+  "freq": 38
+ },
+ "吐": {
+  "glyph": "吐",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "向": {
+  "glyph": "向",
+  "fb": null,
+  "lv": "direct",
+  "freq": 17
+ },
+ "吞": {
+  "glyph": "吞",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "否": {
+  "glyph": "否",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "含": {
+  "glyph": "含",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "听": {
+  "glyph": "听",
+  "fb": null,
+  "lv": "direct",
+  "freq": 12
+ },
+ "吵": {
+  "glyph": "吵",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "吸": {
+  "glyph": "吸",
+  "fb": null,
+  "lv": "direct",
+  "freq": 10
+ },
+ "吹": {
+  "glyph": "吹",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "呕": {
+  "glyph": "嘔",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "呛": {
+  "glyph": "嗆",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "周": {
+  "glyph": "周",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "味": {
+  "glyph": "味",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "呼": {
+  "glyph": "呼",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "命": {
+  "glyph": "命",
+  "fb": null,
+  "lv": "direct",
+  "freq": 73
+ },
+ "和": {
+  "glyph": "和",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "咬": {
+  "glyph": "咬",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "咳": {
+  "glyph": "咳",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "响": {
+  "glyph": "響",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 9
+ },
+ "哑": {
+  "glyph": "啞",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "哭": {
+  "glyph": "哭",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "唤": {
+  "glyph": "喚",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "唯": {
+  "glyph": "唯",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "唱": {
+  "glyph": "唱",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "啃": {
+  "glyph": "啃",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "啸": {
+  "glyph": "嘯",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "善": {
+  "glyph": "善",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "喉": {
+  "glyph": "喉",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "喊": {
+  "glyph": "喊",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "喘": {
+  "glyph": "喘",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "喜": {
+  "glyph": "喜",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "喷": {
+  "glyph": "噴",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "嗅": {
+  "glyph": "嗅",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "嗜": {
+  "glyph": "嗜",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "嗡": {
+  "glyph": "嗡",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "嗽": {
+  "glyph": "嗽",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "器": {
+  "glyph": "器",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "噩": {
+  "glyph": "噩",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "噬": {
+  "glyph": "噬",
+  "fb": null,
+  "lv": "direct",
+  "freq": 27
+ },
+ "囊": {
+  "glyph": "囊",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "四": {
+  "glyph": "四",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "回": {
+  "glyph": "回",
+  "fb": null,
+  "lv": "direct",
+  "freq": 31
+ },
+ "因": {
+  "glyph": "因",
+  "fb": null,
+  "lv": "direct",
+  "freq": 17
+ },
+ "困": {
+  "glyph": "困",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "围": {
+  "glyph": "圍",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 16
+ },
+ "固": {
+  "glyph": "固",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "图": {
+  "glyph": "圖",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "圈": {
+  "glyph": "圈",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "土": {
+  "glyph": "土",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "圣": {
+  "glyph": "圣",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "在": {
+  "glyph": "在",
+  "fb": null,
+  "lv": "direct",
+  "freq": 27
+ },
+ "地": {
+  "glyph": "地",
+  "fb": null,
+  "lv": "direct",
+  "freq": 23
+ },
+ "场": {
+  "glyph": "場",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 10
+ },
+ "坎": {
+  "glyph": "坎",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "坏": {
+  "glyph": "坏",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "坐": {
+  "glyph": "坐",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "块": {
+  "glyph": "塊",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "坚": {
+  "glyph": "堅",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "坠": {
+  "glyph": "墜",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "坷": {
+  "glyph": "坷",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "型": {
+  "glyph": "型",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "垛": {
+  "glyph": "垛",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "垮": {
+  "glyph": "垮",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "域": {
+  "glyph": "域",
+  "fb": null,
+  "lv": "direct",
+  "freq": 26
+ },
+ "堪": {
+  "glyph": "堪",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "塌": {
+  "glyph": "塌",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "塑": {
+  "glyph": "塑",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "塞": {
+  "glyph": "塞",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "填": {
+  "glyph": "填",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "境": {
+  "glyph": "境",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "墙": {
+  "glyph": "牆",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "增": {
+  "glyph": "增",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "壁": {
+  "glyph": "壁",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "壮": {
+  "glyph": "壯",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "声": {
+  "glyph": "聲",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 26
+ },
+ "壳": {
+  "glyph": "殼",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "处": {
+  "glyph": "處",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 21
+ },
+ "备": {
+  "glyph": "備",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 6
+ },
+ "复": {
+  "glyph": "复",
+  "fb": null,
+  "lv": "direct",
+  "freq": 23
+ },
+ "外": {
+  "glyph": "外",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "多": {
+  "glyph": "多",
+  "fb": null,
+  "lv": "direct",
+  "freq": 13
+ },
+ "夜": {
+  "glyph": "夜",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "大": {
+  "glyph": "大",
+  "fb": null,
+  "lv": "direct",
+  "freq": 36
+ },
+ "天": {
+  "glyph": "天",
+  "fb": null,
+  "lv": "direct",
+  "freq": 13
+ },
+ "太": {
+  "glyph": "太",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "失": {
+  "glyph": "失",
+  "fb": null,
+  "lv": "direct",
+  "freq": 54
+ },
+ "头": {
+  "glyph": "頭",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 29
+ },
+ "夹": {
+  "glyph": "夾",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "夺": {
+  "glyph": "奪",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "奉": {
+  "glyph": "奉",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "奋": {
+  "glyph": "奮",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "奏": {
+  "glyph": "奏",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "契": {
+  "glyph": "契",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "好": {
+  "glyph": "好",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "如": {
+  "glyph": "如",
+  "fb": null,
+  "lv": "direct",
+  "freq": 37
+ },
+ "姿": {
+  "glyph": "姿",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "威": {
+  "glyph": "威",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "嫁": {
+  "glyph": "嫁",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "子": {
+  "glyph": "子",
+  "fb": null,
+  "lv": "direct",
+  "freq": 11
+ },
+ "字": {
+  "glyph": "字",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "存": {
+  "glyph": "存",
+  "fb": null,
+  "lv": "direct",
+  "freq": 17
+ },
+ "孢": {
+  "glyph": null,
+  "fb": "孢",
+  "lv": "none",
+  "freq": 2
+ },
+ "孤": {
+  "glyph": "孤",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "孰": {
+  "glyph": "孰",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "宁": {
+  "glyph": "宁",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "它": {
+  "glyph": "它",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "宇": {
+  "glyph": "宇",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "守": {
+  "glyph": "守",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "安": {
+  "glyph": "安",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "完": {
+  "glyph": "完",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "宕": {
+  "glyph": "宕",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "官": {
+  "glyph": "官",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "宙": {
+  "glyph": "宙",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "定": {
+  "glyph": "定",
+  "fb": null,
+  "lv": "direct",
+  "freq": 32
+ },
+ "实": {
+  "glyph": "實",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "审": {
+  "glyph": "審",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "室": {
+  "glyph": "室",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "宰": {
+  "glyph": "宰",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "害": {
+  "glyph": "害",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "容": {
+  "glyph": "容",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "宿": {
+  "glyph": "宿",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "寂": {
+  "glyph": "寂",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "寄": {
+  "glyph": "寄",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "密": {
+  "glyph": "密",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "寒": {
+  "glyph": "寒",
+  "fb": null,
+  "lv": "direct",
+  "freq": 13
+ },
+ "察": {
+  "glyph": "察",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "寸": {
+  "glyph": "寸",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "对": {
+  "glyph": "對",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 22
+ },
+ "寻": {
+  "glyph": "尋",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "导": {
+  "glyph": "導",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "寿": {
+  "glyph": "壽",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 7
+ },
+ "封": {
+  "glyph": "封",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "射": {
+  "glyph": "射",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "将": {
+  "glyph": "將",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 9
+ },
+ "小": {
+  "glyph": "小",
+  "fb": null,
+  "lv": "direct",
+  "freq": 11
+ },
+ "少": {
+  "glyph": "少",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "尖": {
+  "glyph": "尖",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "尘": {
+  "glyph": "塵",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "就": {
+  "glyph": "就",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "尸": {
+  "glyph": "尸",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "尽": {
+  "glyph": "盡",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 17
+ },
+ "局": {
+  "glyph": "局",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "层": {
+  "glyph": "層",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 6
+ },
+ "屈": {
+  "glyph": "屈",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "屏": {
+  "glyph": "屏",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "展": {
+  "glyph": "展",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "属": {
+  "glyph": "屬",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 10
+ },
+ "屡": {
+  "glyph": "屢",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "履": {
+  "glyph": "履",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "山": {
+  "glyph": "山",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "岁": {
+  "glyph": "歲",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 6
+ },
+ "岔": {
+  "glyph": "岔",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "峰": {
+  "glyph": "峰",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "崩": {
+  "glyph": "崩",
+  "fb": null,
+  "lv": "direct",
+  "freq": 13
+ },
+ "巅": {
+  "glyph": "巔",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "左": {
+  "glyph": "左",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "巧": {
+  "glyph": "巧",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "巨": {
+  "glyph": "巨",
+  "fb": null,
+  "lv": "direct",
+  "freq": 9
+ },
+ "差": {
+  "glyph": "差",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "己": {
+  "glyph": "己",
+  "fb": null,
+  "lv": "direct",
+  "freq": 151
+ },
+ "已": {
+  "glyph": "已",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "币": {
+  "glyph": "幣",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "布": {
+  "glyph": "布",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "带": {
+  "glyph": "帶",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 8
+ },
+ "席": {
+  "glyph": "席",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "常": {
+  "glyph": "常",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "幅": {
+  "glyph": "幅",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "干": {
+  "glyph": "干",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "平": {
+  "glyph": "平",
+  "fb": null,
+  "lv": "direct",
+  "freq": 15
+ },
+ "年": {
+  "glyph": "年",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "并": {
+  "glyph": "并",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "幻": {
+  "glyph": "幻",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "幽": {
+  "glyph": "幽",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "广": {
+  "glyph": "广",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "庄": {
+  "glyph": "莊",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "庇": {
+  "glyph": "庇",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "应": {
+  "glyph": "應",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 10
+ },
+ "底": {
+  "glyph": "底",
+  "fb": null,
+  "lv": "direct",
+  "freq": 12
+ },
+ "度": {
+  "glyph": "度",
+  "fb": null,
+  "lv": "direct",
+  "freq": 12
+ },
+ "座": {
+  "glyph": "座",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "廊": {
+  "glyph": "廊",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "延": {
+  "glyph": "延",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "开": {
+  "glyph": "開",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 23
+ },
+ "异": {
+  "glyph": "异",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "式": {
+  "glyph": "式",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "引": {
+  "glyph": "引",
+  "fb": null,
+  "lv": "direct",
+  "freq": 10
+ },
+ "张": {
+  "glyph": "張",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "弯": {
+  "glyph": "彎",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "弱": {
+  "glyph": "弱",
+  "fb": null,
+  "lv": "direct",
+  "freq": 33
+ },
+ "弹": {
+  "glyph": "彈",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "强": {
+  "glyph": "強",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 15
+ },
+ "归": {
+  "glyph": "歸",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 17
+ },
+ "当": {
+  "glyph": "當",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "形": {
+  "glyph": "形",
+  "fb": null,
+  "lv": "direct",
+  "freq": 19
+ },
+ "影": {
+  "glyph": "影",
+  "fb": null,
+  "lv": "direct",
+  "freq": 13
+ },
+ "彻": {
+  "glyph": "徹",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 9
+ },
+ "往": {
+  "glyph": "往",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "径": {
+  "glyph": "徑",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "待": {
+  "glyph": "待",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "很": {
+  "glyph": "很",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "律": {
+  "glyph": "律",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "徒": {
+  "glyph": "徒",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "得": {
+  "glyph": "得",
+  "fb": null,
+  "lv": "direct",
+  "freq": 15
+ },
+ "御": {
+  "glyph": "御",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "循": {
+  "glyph": "循",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "微": {
+  "glyph": "微",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "心": {
+  "glyph": "心",
+  "fb": null,
+  "lv": "direct",
+  "freq": 59
+ },
+ "必": {
+  "glyph": "必",
+  "fb": null,
+  "lv": "direct",
+  "freq": 10
+ },
+ "忆": {
+  "glyph": "憶",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 18
+ },
+ "志": {
+  "glyph": "志",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "忘": {
+  "glyph": "忘",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "快": {
+  "glyph": "快",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "念": {
+  "glyph": "念",
+  "fb": null,
+  "lv": "direct",
+  "freq": 51
+ },
+ "忽": {
+  "glyph": "忽",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "怀": {
+  "glyph": "懷",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "态": {
+  "glyph": "態",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 8
+ },
+ "怎": {
+  "glyph": "怎",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "怒": {
+  "glyph": "怒",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "怕": {
+  "glyph": "怕",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "怖": {
+  "glyph": "怖",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "思": {
+  "glyph": "思",
+  "fb": null,
+  "lv": "direct",
+  "freq": 13
+ },
+ "急": {
+  "glyph": "急",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "性": {
+  "glyph": "性",
+  "fb": null,
+  "lv": "direct",
+  "freq": 11
+ },
+ "怨": {
+  "glyph": "怨",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "怪": {
+  "glyph": "怪",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "总": {
+  "glyph": "總",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "恍": {
+  "glyph": "恍",
+  "fb": null,
+  "lv": "direct",
+  "freq": 12
+ },
+ "恐": {
+  "glyph": "恐",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "恒": {
+  "glyph": "恆",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "恢": {
+  "glyph": "恢",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "恨": {
+  "glyph": "恨",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "息": {
+  "glyph": "息",
+  "fb": null,
+  "lv": "direct",
+  "freq": 17
+ },
+ "恶": {
+  "glyph": "惡",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "悄": {
+  "glyph": "悄",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "悖": {
+  "glyph": "悖",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "悬": {
+  "glyph": "懸",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "悴": {
+  "glyph": "悴",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "悸": {
+  "glyph": "悸",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "情": {
+  "glyph": "情",
+  "fb": null,
+  "lv": "direct",
+  "freq": 9
+ },
+ "惊": {
+  "glyph": "驚",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "惑": {
+  "glyph": "惑",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "惚": {
+  "glyph": "惚",
+  "fb": null,
+  "lv": "direct",
+  "freq": 12
+ },
+ "惧": {
+  "glyph": "懼",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "惨": {
+  "glyph": "慘",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "惩": {
+  "glyph": "懲",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "惫": {
+  "glyph": "憊",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 13
+ },
+ "愈": {
+  "glyph": "愈",
+  "fb": null,
+  "lv": "direct",
+  "freq": 18
+ },
+ "意": {
+  "glyph": "意",
+  "fb": null,
+  "lv": "direct",
+  "freq": 31
+ },
+ "感": {
+  "glyph": "感",
+  "fb": null,
+  "lv": "direct",
+  "freq": 33
+ },
+ "愤": {
+  "glyph": "憤",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "慌": {
+  "glyph": "慌",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "慢": {
+  "glyph": "慢",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "憋": {
+  "glyph": null,
+  "fb": "憋",
+  "lv": "none",
+  "freq": 1
+ },
+ "憔": {
+  "glyph": "憔",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "成": {
+  "glyph": "成",
+  "fb": null,
+  "lv": "direct",
+  "freq": 36
+ },
+ "我": {
+  "glyph": "我",
+  "fb": null,
+  "lv": "direct",
+  "freq": 10
+ },
+ "或": {
+  "glyph": "或",
+  "fb": null,
+  "lv": "direct",
+  "freq": 10
+ },
+ "战": {
+  "glyph": "戰",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 8
+ },
+ "截": {
+  "glyph": "截",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "所": {
+  "glyph": "所",
+  "fb": null,
+  "lv": "direct",
+  "freq": 13
+ },
+ "手": {
+  "glyph": "手",
+  "fb": null,
+  "lv": "direct",
+  "freq": 27
+ },
+ "扎": {
+  "glyph": "扎",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "扑": {
+  "glyph": "撲",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "打": {
+  "glyph": "打",
+  "fb": null,
+  "lv": "direct",
+  "freq": 10
+ },
+ "扛": {
+  "glyph": "扛",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "扣": {
+  "glyph": "扣",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "扩": {
+  "glyph": "擴",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "扭": {
+  "glyph": "扭",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "扯": {
+  "glyph": "扯",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "扰": {
+  "glyph": "擾",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 8
+ },
+ "批": {
+  "glyph": "批",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "扼": {
+  "glyph": "扼",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "找": {
+  "glyph": "找",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "承": {
+  "glyph": "承",
+  "fb": null,
+  "lv": "direct",
+  "freq": 10
+ },
+ "技": {
+  "glyph": "技",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "把": {
+  "glyph": "把",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "抓": {
+  "glyph": "抓",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "投": {
+  "glyph": "投",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "抖": {
+  "glyph": "抖",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "折": {
+  "glyph": "折",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "抚": {
+  "glyph": "撫",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "护": {
+  "glyph": "護",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 13
+ },
+ "报": {
+  "glyph": "報",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "披": {
+  "glyph": "披",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "抬": {
+  "glyph": "抬",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "抵": {
+  "glyph": "抵",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "抹": {
+  "glyph": "抹",
+  "fb": null,
+  "lv": "direct",
+  "freq": 11
+ },
+ "押": {
+  "glyph": "押",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "抽": {
+  "glyph": "抽",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "担": {
+  "glyph": "擔",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "拆": {
+  "glyph": "拆",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "拉": {
+  "glyph": "拉",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "拍": {
+  "glyph": "拍",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "拐": {
+  "glyph": "拐",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "拒": {
+  "glyph": "拒",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "拔": {
+  "glyph": "拔",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "拖": {
+  "glyph": "拖",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "招": {
+  "glyph": "招",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "拢": {
+  "glyph": "攏",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "拨": {
+  "glyph": "撥",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "择": {
+  "glyph": "擇",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "拳": {
+  "glyph": "拳",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "拴": {
+  "glyph": "拴",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "拽": {
+  "glyph": "拽",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "拿": {
+  "glyph": "拿",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "持": {
+  "glyph": "持",
+  "fb": null,
+  "lv": "direct",
+  "freq": 12
+ },
+ "挂": {
+  "glyph": "挂",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "指": {
+  "glyph": "指",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "按": {
+  "glyph": "按",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "挟": {
+  "glyph": "挾",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "挡": {
+  "glyph": "擋",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "挣": {
+  "glyph": "掙",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "挤": {
+  "glyph": "擠",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "挪": {
+  "glyph": "挪",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "挫": {
+  "glyph": "挫",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "振": {
+  "glyph": "振",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "挽": {
+  "glyph": "挽",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "捏": {
+  "glyph": "捏",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "损": {
+  "glyph": "損",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 9
+ },
+ "换": {
+  "glyph": "換",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 18
+ },
+ "据": {
+  "glyph": "据",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "掀": {
+  "glyph": "掀",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "掉": {
+  "glyph": "掉",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "掌": {
+  "glyph": "掌",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "排": {
+  "glyph": "排",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "接": {
+  "glyph": "接",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "控": {
+  "glyph": "控",
+  "fb": null,
+  "lv": "direct",
+  "freq": 12
+ },
+ "推": {
+  "glyph": "推",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "掷": {
+  "glyph": "擲",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "提": {
+  "glyph": "提",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "插": {
+  "glyph": "插",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "握": {
+  "glyph": "握",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "揽": {
+  "glyph": "攬",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "搅": {
+  "glyph": "攪",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "搬": {
+  "glyph": "搬",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "摄": {
+  "glyph": "攝",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "摆": {
+  "glyph": "擺",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "摇": {
+  "glyph": "搖",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "摔": {
+  "glyph": "摔",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "撑": {
+  "glyph": "撐",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "撒": {
+  "glyph": "撒",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "撕": {
+  "glyph": "撕",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "撞": {
+  "glyph": "撞",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "撤": {
+  "glyph": "撤",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "播": {
+  "glyph": "播",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "操": {
+  "glyph": "操",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "擒": {
+  "glyph": "擒",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "擦": {
+  "glyph": "擦",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "攒": {
+  "glyph": "欑",
+  "fb": null,
+  "lv": "alt",
+  "freq": 1
+ },
+ "支": {
+  "glyph": "支",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "收": {
+  "glyph": "收",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "改": {
+  "glyph": "改",
+  "fb": null,
+  "lv": "direct",
+  "freq": 9
+ },
+ "攻": {
+  "glyph": "攻",
+  "fb": null,
+  "lv": "direct",
+  "freq": 11
+ },
+ "放": {
+  "glyph": "放",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "敌": {
+  "glyph": "敵",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 46
+ },
+ "敛": {
+  "glyph": "斂",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "敝": {
+  "glyph": "敝",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "敢": {
+  "glyph": "敢",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "散": {
+  "glyph": "散",
+  "fb": null,
+  "lv": "direct",
+  "freq": 11
+ },
+ "数": {
+  "glyph": "數",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 13
+ },
+ "敲": {
+  "glyph": "敲",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "整": {
+  "glyph": "整",
+  "fb": null,
+  "lv": "direct",
+  "freq": 9
+ },
+ "文": {
+  "glyph": "文",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "斗": {
+  "glyph": "斗",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "料": {
+  "glyph": "料",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "斤": {
+  "glyph": "斤",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "斥": {
+  "glyph": "斥",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "斩": {
+  "glyph": "斬",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 6
+ },
+ "断": {
+  "glyph": "斷",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 15
+ },
+ "新": {
+  "glyph": "新",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "方": {
+  "glyph": "方",
+  "fb": null,
+  "lv": "direct",
+  "freq": 19
+ },
+ "施": {
+  "glyph": "施",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "旁": {
+  "glyph": "旁",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "旋": {
+  "glyph": "旋",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "无": {
+  "glyph": "无",
+  "fb": null,
+  "lv": "direct",
+  "freq": 54
+ },
+ "日": {
+  "glyph": "日",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "旧": {
+  "glyph": "舊",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "时": {
+  "glyph": "時",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 49
+ },
+ "明": {
+  "glyph": "明",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "昏": {
+  "glyph": "昏",
+  "fb": null,
+  "lv": "direct",
+  "freq": 15
+ },
+ "易": {
+  "glyph": "易",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "昔": {
+  "glyph": "昔",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "星": {
+  "glyph": "星",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "映": {
+  "glyph": "映",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "昨": {
+  "glyph": "昨",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "是": {
+  "glyph": "是",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "显": {
+  "glyph": "顯",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "晃": {
+  "glyph": "晃",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "晌": {
+  "glyph": "晌",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "晕": {
+  "glyph": "暈",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 15
+ },
+ "景": {
+  "glyph": "景",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "智": {
+  "glyph": "智",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "暂": {
+  "glyph": "暫",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 33
+ },
+ "暑": {
+  "glyph": "暑",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "暖": {
+  "glyph": "暖",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "暗": {
+  "glyph": "暗",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "暴": {
+  "glyph": "暴",
+  "fb": null,
+  "lv": "direct",
+  "freq": 11
+ },
+ "曲": {
+  "glyph": "曲",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "更": {
+  "glyph": "更",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "替": {
+  "glyph": "替",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "最": {
+  "glyph": "最",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "月": {
+  "glyph": "月",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "有": {
+  "glyph": "有",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "服": {
+  "glyph": "服",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "望": {
+  "glyph": "望",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "期": {
+  "glyph": "期",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "木": {
+  "glyph": "木",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "未": {
+  "glyph": "未",
+  "fb": null,
+  "lv": "direct",
+  "freq": 9
+ },
+ "本": {
+  "glyph": "本",
+  "fb": null,
+  "lv": "direct",
+  "freq": 17
+ },
+ "机": {
+  "glyph": "机",
+  "fb": null,
+  "lv": "direct",
+  "freq": 24
+ },
+ "杀": {
+  "glyph": "殺",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "杂": {
+  "glyph": "雜",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 6
+ },
+ "权": {
+  "glyph": "權",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "材": {
+  "glyph": "材",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "束": {
+  "glyph": "束",
+  "fb": null,
+  "lv": "direct",
+  "freq": 10
+ },
+ "条": {
+  "glyph": "條",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 6
+ },
+ "来": {
+  "glyph": "來",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 21
+ },
+ "杯": {
+  "glyph": "杯",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "松": {
+  "glyph": "松",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "板": {
+  "glyph": "板",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "极": {
+  "glyph": "极",
+  "fb": null,
+  "lv": "direct",
+  "freq": 20
+ },
+ "构": {
+  "glyph": "構",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 6
+ },
+ "析": {
+  "glyph": "析",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "果": {
+  "glyph": "果",
+  "fb": null,
+  "lv": "direct",
+  "freq": 23
+ },
+ "枪": {
+  "glyph": "槍",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "枯": {
+  "glyph": "枯",
+  "fb": null,
+  "lv": "direct",
+  "freq": 9
+ },
+ "架": {
+  "glyph": "架",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "某": {
+  "glyph": "某",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "染": {
+  "glyph": "染",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "柔": {
+  "glyph": "柔",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "标": {
+  "glyph": "標",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 47
+ },
+ "树": {
+  "glyph": "樹",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "栓": {
+  "glyph": "栓",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "样": {
+  "glyph": "樣",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "核": {
+  "glyph": "核",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "根": {
+  "glyph": "根",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "格": {
+  "glyph": "格",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "桑": {
+  "glyph": "桑",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "档": {
+  "glyph": "檔",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "桩": {
+  "glyph": "樁",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "桶": {
+  "glyph": "桶",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "梁": {
+  "glyph": "梁",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "梦": {
+  "glyph": "夢",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 11
+ },
+ "械": {
+  "glyph": "械",
+  "fb": null,
+  "lv": "direct",
+  "freq": 12
+ },
+ "棘": {
+  "glyph": "棘",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "植": {
+  "glyph": "植",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "概": {
+  "glyph": "概",
+  "fb": null,
+  "lv": "direct",
+  "freq": 38
+ },
+ "模": {
+  "glyph": "模",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "欠": {
+  "glyph": "欠",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "次": {
+  "glyph": "次",
+  "fb": null,
+  "lv": "direct",
+  "freq": 10
+ },
+ "欲": {
+  "glyph": "欲",
+  "fb": null,
+  "lv": "direct",
+  "freq": 9
+ },
+ "止": {
+  "glyph": "止",
+  "fb": null,
+  "lv": "direct",
+  "freq": 9
+ },
+ "正": {
+  "glyph": "正",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "此": {
+  "glyph": "此",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "步": {
+  "glyph": "步",
+  "fb": null,
+  "lv": "direct",
+  "freq": 11
+ },
+ "死": {
+  "glyph": "死",
+  "fb": null,
+  "lv": "direct",
+  "freq": 40
+ },
+ "残": {
+  "glyph": "殘",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 9
+ },
+ "段": {
+  "glyph": "段",
+  "fb": null,
+  "lv": "direct",
+  "freq": 11
+ },
+ "每": {
+  "glyph": "每",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "毒": {
+  "glyph": "毒",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "比": {
+  "glyph": "比",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "毛": {
+  "glyph": "毛",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "毫": {
+  "glyph": "毫",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "气": {
+  "glyph": "气",
+  "fb": null,
+  "lv": "direct",
+  "freq": 22
+ },
+ "氧": {
+  "glyph": "氧",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "水": {
+  "glyph": "水",
+  "fb": null,
+  "lv": "direct",
+  "freq": 15
+ },
+ "永": {
+  "glyph": "永",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "汗": {
+  "glyph": "汗",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "污": {
+  "glyph": "汙",
+  "fb": null,
+  "lv": "alt",
+  "freq": 2
+ },
+ "汲": {
+  "glyph": "汲",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "汽": {
+  "glyph": "汽",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "沉": {
+  "glyph": "沉",
+  "fb": null,
+  "lv": "direct",
+  "freq": 9
+ },
+ "没": {
+  "glyph": "沒",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "沧": {
+  "glyph": "滄",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "沮": {
+  "glyph": "沮",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "河": {
+  "glyph": "河",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "沸": {
+  "glyph": "沸",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "治": {
+  "glyph": "治",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "沾": {
+  "glyph": "沾",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "沿": {
+  "glyph": "沿",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "泄": {
+  "glyph": "泄",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "泉": {
+  "glyph": "泉",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "法": {
+  "glyph": "法",
+  "fb": null,
+  "lv": "direct",
+  "freq": 9
+ },
+ "泡": {
+  "glyph": "泡",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "波": {
+  "glyph": "波",
+  "fb": null,
+  "lv": "direct",
+  "freq": 11
+ },
+ "泥": {
+  "glyph": "泥",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "注": {
+  "glyph": "注",
+  "fb": null,
+  "lv": "direct",
+  "freq": 10
+ },
+ "泪": {
+  "glyph": "淚",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "泻": {
+  "glyph": "瀉",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "洁": {
+  "glyph": "潔",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "洞": {
+  "glyph": "洞",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "津": {
+  "glyph": "津",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "洪": {
+  "glyph": "洪",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "活": {
+  "glyph": "活",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "流": {
+  "glyph": "流",
+  "fb": null,
+  "lv": "direct",
+  "freq": 20
+ },
+ "浃": {
+  "glyph": "浹",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "浅": {
+  "glyph": "淺",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "浆": {
+  "glyph": "漿",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "浊": {
+  "glyph": "濁",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "测": {
+  "glyph": "測",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "浑": {
+  "glyph": "渾",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "浓": {
+  "glyph": "濃",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "浮": {
+  "glyph": "浮",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "海": {
+  "glyph": "海",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "消": {
+  "glyph": "消",
+  "fb": null,
+  "lv": "direct",
+  "freq": 9
+ },
+ "涌": {
+  "glyph": "涌",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "涣": {
+  "glyph": "渙",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "涨": {
+  "glyph": "漲",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "涩": {
+  "glyph": "澀",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "液": {
+  "glyph": "液",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "涸": {
+  "glyph": "涸",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "淌": {
+  "glyph": "淌",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "淡": {
+  "glyph": "淡",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "深": {
+  "glyph": "深",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "混": {
+  "glyph": "混",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "淹": {
+  "glyph": "淹",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "清": {
+  "glyph": "清",
+  "fb": null,
+  "lv": "direct",
+  "freq": 10
+ },
+ "渊": {
+  "glyph": "淵",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "渐": {
+  "glyph": "漸",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 15
+ },
+ "温": {
+  "glyph": "溫",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 7
+ },
+ "渴": {
+  "glyph": "渴",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "游": {
+  "glyph": "游",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "溃": {
+  "glyph": "潰",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 7
+ },
+ "源": {
+  "glyph": "源",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "溯": {
+  "glyph": "溯",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "滑": {
+  "glyph": "滑",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "滞": {
+  "glyph": "滯",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "满": {
+  "glyph": "滿",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 7
+ },
+ "漫": {
+  "glyph": "漫",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "潜": {
+  "glyph": "潛",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "潮": {
+  "glyph": "潮",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "澜": {
+  "glyph": "瀾",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "濒": {
+  "glyph": "瀕",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "灌": {
+  "glyph": "灌",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "火": {
+  "glyph": "火",
+  "fb": null,
+  "lv": "direct",
+  "freq": 16
+ },
+ "灭": {
+  "glyph": "滅",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "灰": {
+  "glyph": "灰",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "灵": {
+  "glyph": "靈",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 14
+ },
+ "灼": {
+  "glyph": "灼",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "灾": {
+  "glyph": "灾",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "炉": {
+  "glyph": "爐",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "炎": {
+  "glyph": "炎",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "炬": {
+  "glyph": "炬",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "炭": {
+  "glyph": "炭",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "炸": {
+  "glyph": "炸",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "点": {
+  "glyph": "點",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 16
+ },
+ "炼": {
+  "glyph": "煉",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "烂": {
+  "glyph": "爛",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "烈": {
+  "glyph": "烈",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "烙": {
+  "glyph": "烙",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "烟": {
+  "glyph": "烟",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "烦": {
+  "glyph": "煩",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "烧": {
+  "glyph": "燒",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 6
+ },
+ "烫": {
+  "glyph": "燙",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "烬": {
+  "glyph": "㶳",
+  "fb": null,
+  "lv": "alt",
+  "freq": 1
+ },
+ "热": {
+  "glyph": "熱",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 8
+ },
+ "焚": {
+  "glyph": "焚",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "焦": {
+  "glyph": "焦",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "焰": {
+  "glyph": "焰",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "然": {
+  "glyph": "然",
+  "fb": null,
+  "lv": "direct",
+  "freq": 9
+ },
+ "照": {
+  "glyph": "照",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "熄": {
+  "glyph": "熄",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "熏": {
+  "glyph": "熏",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "熔": {
+  "glyph": "熔",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "燃": {
+  "glyph": "燃",
+  "fb": null,
+  "lv": "direct",
+  "freq": 9
+ },
+ "燥": {
+  "glyph": "燥",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "爆": {
+  "glyph": "爆",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "爬": {
+  "glyph": "爬",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "片": {
+  "glyph": "片",
+  "fb": null,
+  "lv": "direct",
+  "freq": 13
+ },
+ "牙": {
+  "glyph": "牙",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "牢": {
+  "glyph": "牢",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "物": {
+  "glyph": "物",
+  "fb": null,
+  "lv": "direct",
+  "freq": 47
+ },
+ "牵": {
+  "glyph": "牽",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "犯": {
+  "glyph": "犯",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "状": {
+  "glyph": "狀",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 7
+ },
+ "犹": {
+  "glyph": "猶",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "狂": {
+  "glyph": "狂",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "独": {
+  "glyph": "獨",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "狱": {
+  "glyph": "獄",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "狼": {
+  "glyph": "狼",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "猛": {
+  "glyph": "猛",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "猝": {
+  "glyph": "猝",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "率": {
+  "glyph": "率",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "王": {
+  "glyph": "王",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "环": {
+  "glyph": "環",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 11
+ },
+ "现": {
+  "glyph": "現",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 10
+ },
+ "球": {
+  "glyph": "球",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "甚": {
+  "glyph": "甚",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "生": {
+  "glyph": "生",
+  "fb": null,
+  "lv": "direct",
+  "freq": 70
+ },
+ "用": {
+  "glyph": "用",
+  "fb": null,
+  "lv": "direct",
+  "freq": 11
+ },
+ "甩": {
+  "glyph": "甩",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "由": {
+  "glyph": "由",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "甲": {
+  "glyph": "甲",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "电": {
+  "glyph": "電",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 11
+ },
+ "画": {
+  "glyph": "畫",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "界": {
+  "glyph": "界",
+  "fb": null,
+  "lv": "direct",
+  "freq": 17
+ },
+ "畏": {
+  "glyph": "畏",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "留": {
+  "glyph": "留",
+  "fb": null,
+  "lv": "direct",
+  "freq": 15
+ },
+ "略": {
+  "glyph": "略",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "疑": {
+  "glyph": "疑",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "疗": {
+  "glyph": "療",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "疫": {
+  "glyph": "疫",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "疯": {
+  "glyph": "瘋",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "疲": {
+  "glyph": "疲",
+  "fb": null,
+  "lv": "direct",
+  "freq": 16
+ },
+ "疼": {
+  "glyph": "疼",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "疾": {
+  "glyph": "疾",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "痂": {
+  "glyph": "痂",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "病": {
+  "glyph": "病",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "痒": {
+  "glyph": "痒",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "痕": {
+  "glyph": "痕",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "痛": {
+  "glyph": "痛",
+  "fb": null,
+  "lv": "direct",
+  "freq": 43
+ },
+ "痪": {
+  "glyph": "瘓",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "痹": {
+  "glyph": "痹",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "瘁": {
+  "glyph": "瘁",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "瘦": {
+  "glyph": "瘦",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "瘫": {
+  "glyph": "癱",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "瘸": {
+  "glyph": "瘸",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "瘾": {
+  "glyph": "癮",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "白": {
+  "glyph": "白",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "的": {
+  "glyph": "的",
+  "fb": null,
+  "lv": "direct",
+  "freq": 14
+ },
+ "皆": {
+  "glyph": "皆",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "皮": {
+  "glyph": "皮",
+  "fb": null,
+  "lv": "direct",
+  "freq": 10
+ },
+ "皱": {
+  "glyph": "皺",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "盈": {
+  "glyph": "盈",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "盐": {
+  "glyph": "鹽",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "盒": {
+  "glyph": "盒",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "盟": {
+  "glyph": "盟",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "目": {
+  "glyph": "目",
+  "fb": null,
+  "lv": "direct",
+  "freq": 45
+ },
+ "直": {
+  "glyph": "直",
+  "fb": null,
+  "lv": "direct",
+  "freq": 9
+ },
+ "相": {
+  "glyph": "相",
+  "fb": null,
+  "lv": "direct",
+  "freq": 9
+ },
+ "盾": {
+  "glyph": "盾",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "省": {
+  "glyph": "省",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "看": {
+  "glyph": "看",
+  "fb": null,
+  "lv": "direct",
+  "freq": 19
+ },
+ "真": {
+  "glyph": "真",
+  "fb": null,
+  "lv": "direct",
+  "freq": 21
+ },
+ "眠": {
+  "glyph": "眠",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "眩": {
+  "glyph": "眩",
+  "fb": null,
+  "lv": "direct",
+  "freq": 13
+ },
+ "眶": {
+  "glyph": "眶",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "眼": {
+  "glyph": "眼",
+  "fb": null,
+  "lv": "direct",
+  "freq": 17
+ },
+ "着": {
+  "glyph": "著",
+  "fb": null,
+  "lv": "alt",
+  "freq": 1
+ },
+ "睛": {
+  "glyph": "睛",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "睡": {
+  "glyph": "睡",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "瞬": {
+  "glyph": "瞬",
+  "fb": null,
+  "lv": "direct",
+  "freq": 19
+ },
+ "矛": {
+  "glyph": "矛",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "矢": {
+  "glyph": "矢",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "知": {
+  "glyph": "知",
+  "fb": null,
+  "lv": "direct",
+  "freq": 22
+ },
+ "短": {
+  "glyph": "短",
+  "fb": null,
+  "lv": "direct",
+  "freq": 32
+ },
+ "石": {
+  "glyph": "石",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "破": {
+  "glyph": "破",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "砸": {
+  "glyph": "砸",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "硫": {
+  "glyph": "硫",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "硬": {
+  "glyph": "硬",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "确": {
+  "glyph": "确",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "碎": {
+  "glyph": "碎",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "碰": {
+  "glyph": "碰",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "磁": {
+  "glyph": "磁",
+  "fb": null,
+  "lv": "direct",
+  "freq": 13
+ },
+ "磨": {
+  "glyph": "磨",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "示": {
+  "glyph": "示",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "神": {
+  "glyph": "神",
+  "fb": null,
+  "lv": "direct",
+  "freq": 51
+ },
+ "祸": {
+  "glyph": "禍",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "福": {
+  "glyph": "福",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "离": {
+  "glyph": "离",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "私": {
+  "glyph": "私",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "种": {
+  "glyph": "種",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 8
+ },
+ "秒": {
+  "glyph": "秒",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "积": {
+  "glyph": "積",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "称": {
+  "glyph": "稱",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "移": {
+  "glyph": "移",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "秽": {
+  "glyph": "穢",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "稀": {
+  "glyph": "稀",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "程": {
+  "glyph": "程",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "稍": {
+  "glyph": "稍",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "稠": {
+  "glyph": "稠",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "稳": {
+  "glyph": "穩",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 11
+ },
+ "稼": {
+  "glyph": "稼",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "空": {
+  "glyph": "空",
+  "fb": null,
+  "lv": "direct",
+  "freq": 37
+ },
+ "穿": {
+  "glyph": "穿",
+  "fb": null,
+  "lv": "direct",
+  "freq": 15
+ },
+ "突": {
+  "glyph": "突",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "窄": {
+  "glyph": "窄",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "窍": {
+  "glyph": "竅",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "窒": {
+  "glyph": "窒",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "窜": {
+  "glyph": "竄",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "立": {
+  "glyph": "立",
+  "fb": null,
+  "lv": "direct",
+  "freq": 12
+ },
+ "站": {
+  "glyph": "站",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "童": {
+  "glyph": "童",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "竭": {
+  "glyph": "竭",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "端": {
+  "glyph": "端",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "符": {
+  "glyph": "符",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "笨": {
+  "glyph": "笨",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "第": {
+  "glyph": "第",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "笼": {
+  "glyph": "籠",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "等": {
+  "glyph": "等",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "筋": {
+  "glyph": "筋",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "筑": {
+  "glyph": "筑",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "简": {
+  "glyph": "簡",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 6
+ },
+ "管": {
+  "glyph": "管",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "箭": {
+  "glyph": "箭",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "箱": {
+  "glyph": "箱",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "箸": {
+  "glyph": "箸",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "粗": {
+  "glyph": "粗",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "粹": {
+  "glyph": "粹",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "精": {
+  "glyph": "精",
+  "fb": null,
+  "lv": "direct",
+  "freq": 25
+ },
+ "糊": {
+  "glyph": "糊",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "系": {
+  "glyph": "系",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "紊": {
+  "glyph": "紊",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "素": {
+  "glyph": "素",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "紧": {
+  "glyph": "緊",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "累": {
+  "glyph": "累",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "繁": {
+  "glyph": "繁",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "纠": {
+  "glyph": "糾",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "纤": {
+  "glyph": "纖",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "约": {
+  "glyph": "約",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 12
+ },
+ "纯": {
+  "glyph": "純",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "纷": {
+  "glyph": "紛",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "纹": {
+  "glyph": "紋",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "线": {
+  "glyph": "線",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 9
+ },
+ "组": {
+  "glyph": "組",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 6
+ },
+ "细": {
+  "glyph": "細",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "织": {
+  "glyph": "織",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 8
+ },
+ "终": {
+  "glyph": "終",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "经": {
+  "glyph": "經",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 15
+ },
+ "绑": {
+  "glyph": "綁",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "结": {
+  "glyph": "結",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 15
+ },
+ "绘": {
+  "glyph": "繪",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "给": {
+  "glyph": "給",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "络": {
+  "glyph": "絡",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "绝": {
+  "glyph": "絕",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 8
+ },
+ "统": {
+  "glyph": "統",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "绪": {
+  "glyph": "緒",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 9
+ },
+ "续": {
+  "glyph": "續",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 7
+ },
+ "维": {
+  "glyph": "維",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 18
+ },
+ "绷": {
+  "glyph": "繃",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "绽": {
+  "glyph": "綻",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "缓": {
+  "glyph": "緩",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 9
+ },
+ "缔": {
+  "glyph": "締",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "编": {
+  "glyph": "編",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "缚": {
+  "glyph": "縛",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 7
+ },
+ "缝": {
+  "glyph": "縫",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "缠": {
+  "glyph": "纏",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 10
+ },
+ "缩": {
+  "glyph": "縮",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 8
+ },
+ "缺": {
+  "glyph": "缺",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "网": {
+  "glyph": "网",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "罚": {
+  "glyph": "罰",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "罩": {
+  "glyph": "罩",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "罪": {
+  "glyph": "罪",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "置": {
+  "glyph": "置",
+  "fb": null,
+  "lv": "direct",
+  "freq": 10
+ },
+ "群": {
+  "glyph": "群",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "羽": {
+  "glyph": "羽",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "翻": {
+  "glyph": "翻",
+  "fb": null,
+  "lv": "direct",
+  "freq": 10
+ },
+ "老": {
+  "glyph": "老",
+  "fb": null,
+  "lv": "direct",
+  "freq": 16
+ },
+ "考": {
+  "glyph": "考",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "者": {
+  "glyph": "者",
+  "fb": null,
+  "lv": "direct",
+  "freq": 39
+ },
+ "而": {
+  "glyph": "而",
+  "fb": null,
+  "lv": "direct",
+  "freq": 19
+ },
+ "耐": {
+  "glyph": "耐",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "耗": {
+  "glyph": "耗",
+  "fb": null,
+  "lv": "direct",
+  "freq": 49
+ },
+ "耳": {
+  "glyph": "耳",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "聋": {
+  "glyph": "聾",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "聚": {
+  "glyph": "聚",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "聪": {
+  "glyph": "聰",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "肉": {
+  "glyph": "肉",
+  "fb": null,
+  "lv": "direct",
+  "freq": 9
+ },
+ "肌": {
+  "glyph": "肌",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "肘": {
+  "glyph": "肘",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "肠": {
+  "glyph": "腸",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "肢": {
+  "glyph": "肢",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "肤": {
+  "glyph": "膚",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 6
+ },
+ "肩": {
+  "glyph": "肩",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "肺": {
+  "glyph": "肺",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "肿": {
+  "glyph": "腫",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "胀": {
+  "glyph": "脹",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "胃": {
+  "glyph": "胃",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "背": {
+  "glyph": "背",
+  "fb": null,
+  "lv": "direct",
+  "freq": 9
+ },
+ "胜": {
+  "glyph": "胜",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "胳": {
+  "glyph": "胳",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "胸": {
+  "glyph": "胸",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "能": {
+  "glyph": "能",
+  "fb": null,
+  "lv": "direct",
+  "freq": 25
+ },
+ "脆": {
+  "glyph": "脆",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "脉": {
+  "glyph": "脈",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 7
+ },
+ "脊": {
+  "glyph": "脊",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "脏": {
+  "glyph": "髒",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "脑": {
+  "glyph": "腦",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 23
+ },
+ "脓": {
+  "glyph": "膿",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "脚": {
+  "glyph": "腳",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 6
+ },
+ "脱": {
+  "glyph": "脫",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 19
+ },
+ "腐": {
+  "glyph": "腐",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "腑": {
+  "glyph": "腑",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "腔": {
+  "glyph": "腔",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "腕": {
+  "glyph": "腕",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "腰": {
+  "glyph": "腰",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "腹": {
+  "glyph": "腹",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "腾": {
+  "glyph": "騰",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "腿": {
+  "glyph": "腿",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "膊": {
+  "glyph": "膊",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "膜": {
+  "glyph": "膜",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "膝": {
+  "glyph": "膝",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "臂": {
+  "glyph": "臂",
+  "fb": null,
+  "lv": "direct",
+  "freq": 11
+ },
+ "自": {
+  "glyph": "自",
+  "fb": null,
+  "lv": "direct",
+  "freq": 96
+ },
+ "至": {
+  "glyph": "至",
+  "fb": null,
+  "lv": "direct",
+  "freq": 22
+ },
+ "致": {
+  "glyph": "致",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "舍": {
+  "glyph": "舍",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "般": {
+  "glyph": "般",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "艰": {
+  "glyph": "艱",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "色": {
+  "glyph": "色",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "节": {
+  "glyph": "節",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 13
+ },
+ "花": {
+  "glyph": "花",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "苍": {
+  "glyph": "蒼",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 6
+ },
+ "苏": {
+  "glyph": "蘇",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "苦": {
+  "glyph": "苦",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "茂": {
+  "glyph": "茂",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "范": {
+  "glyph": "范",
+  "fb": null,
+  "lv": "direct",
+  "freq": 12
+ },
+ "茧": {
+  "glyph": "繭",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "茫": {
+  "glyph": "茫",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "荆": {
+  "glyph": "荊",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "草": {
+  "glyph": "草",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "荒": {
+  "glyph": "荒",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "荡": {
+  "glyph": "蕩",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "荣": {
+  "glyph": "榮",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "莫": {
+  "glyph": "莫",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "获": {
+  "glyph": "獲",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "菌": {
+  "glyph": "菌",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "萎": {
+  "glyph": "萎",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "营": {
+  "glyph": "營",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "落": {
+  "glyph": "落",
+  "fb": null,
+  "lv": "direct",
+  "freq": 18
+ },
+ "蒙": {
+  "glyph": "蒙",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "蒸": {
+  "glyph": "蒸",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "蓄": {
+  "glyph": "蓄",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "蓝": {
+  "glyph": "藍",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "蔓": {
+  "glyph": "蔓",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "薄": {
+  "glyph": "薄",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "薪": {
+  "glyph": "薪",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "藏": {
+  "glyph": "藏",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "藤": {
+  "glyph": "藤",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "虑": {
+  "glyph": "慮",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "虚": {
+  "glyph": "虛",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 37
+ },
+ "蚀": {
+  "glyph": "蝕",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 7
+ },
+ "蛊": {
+  "glyph": "蠱",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "蛮": {
+  "glyph": "蠻",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "蜂": {
+  "glyph": "蜂",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "蜇": {
+  "glyph": "蜇",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "融": {
+  "glyph": "融",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "血": {
+  "glyph": "血",
+  "fb": null,
+  "lv": "direct",
+  "freq": 26
+ },
+ "行": {
+  "glyph": "行",
+  "fb": null,
+  "lv": "direct",
+  "freq": 24
+ },
+ "衍": {
+  "glyph": "衍",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "衔": {
+  "glyph": "銜",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "衡": {
+  "glyph": "衡",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "衣": {
+  "glyph": "衣",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "补": {
+  "glyph": "補",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "表": {
+  "glyph": "表",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "衰": {
+  "glyph": "衰",
+  "fb": null,
+  "lv": "direct",
+  "freq": 12
+ },
+ "袋": {
+  "glyph": "袋",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "被": {
+  "glyph": "被",
+  "fb": null,
+  "lv": "direct",
+  "freq": 36
+ },
+ "袭": {
+  "glyph": "襲",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "裂": {
+  "glyph": "裂",
+  "fb": null,
+  "lv": "direct",
+  "freq": 25
+ },
+ "装": {
+  "glyph": "裝",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 6
+ },
+ "裹": {
+  "glyph": "裹",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "褪": {
+  "glyph": "褪",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "西": {
+  "glyph": "西",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "要": {
+  "glyph": "要",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "覆": {
+  "glyph": "覆",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "见": {
+  "glyph": "見",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 25
+ },
+ "观": {
+  "glyph": "觀",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "规": {
+  "glyph": "規",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "觅": {
+  "glyph": "覓",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "视": {
+  "glyph": "視",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 23
+ },
+ "觉": {
+  "glyph": "覺",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 13
+ },
+ "角": {
+  "glyph": "角",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "解": {
+  "glyph": "解",
+  "fb": null,
+  "lv": "direct",
+  "freq": 11
+ },
+ "触": {
+  "glyph": "觸",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 12
+ },
+ "言": {
+  "glyph": "言",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "誓": {
+  "glyph": "誓",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "计": {
+  "glyph": "計",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "订": {
+  "glyph": "訂",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "认": {
+  "glyph": "認",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 7
+ },
+ "让": {
+  "glyph": "讓",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "记": {
+  "glyph": "記",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 24
+ },
+ "许": {
+  "glyph": "許",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "论": {
+  "glyph": "論",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 9
+ },
+ "设": {
+  "glyph": "設",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "识": {
+  "glyph": "識",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 13
+ },
+ "话": {
+  "glyph": "話",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "该": {
+  "glyph": "該",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "语": {
+  "glyph": "語",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "说": {
+  "glyph": "說",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "诸": {
+  "glyph": "諸",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "诺": {
+  "glyph": "諾",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "读": {
+  "glyph": "讀",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 6
+ },
+ "谁": {
+  "glyph": "誰",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "调": {
+  "glyph": "調",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "谎": {
+  "glyph": "謊",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "谬": {
+  "glyph": "謬",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "谴": {
+  "glyph": "譴",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "谷": {
+  "glyph": "谷",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "豁": {
+  "glyph": "豁",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "象": {
+  "glyph": "象",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "豫": {
+  "glyph": "豫",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "负": {
+  "glyph": "負",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "败": {
+  "glyph": "敗",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 6
+ },
+ "账": {
+  "glyph": "賬",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "质": {
+  "glyph": "質",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 7
+ },
+ "贫": {
+  "glyph": "貧",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "贯": {
+  "glyph": "貫",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "贴": {
+  "glyph": "貼",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "费": {
+  "glyph": "費",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "资": {
+  "glyph": "資",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "赋": {
+  "glyph": "賦",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "赌": {
+  "glyph": "賭",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "赤": {
+  "glyph": "赤",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "走": {
+  "glyph": "走",
+  "fb": null,
+  "lv": "direct",
+  "freq": 16
+ },
+ "赴": {
+  "glyph": "赴",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "起": {
+  "glyph": "起",
+  "fb": null,
+  "lv": "direct",
+  "freq": 17
+ },
+ "超": {
+  "glyph": "超",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "越": {
+  "glyph": "越",
+  "fb": null,
+  "lv": "direct",
+  "freq": 20
+ },
+ "足": {
+  "glyph": "足",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "跃": {
+  "glyph": "躍",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "跌": {
+  "glyph": "跌",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "距": {
+  "glyph": "距",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "跟": {
+  "glyph": "跟",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "跨": {
+  "glyph": "跨",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "路": {
+  "glyph": "路",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "跳": {
+  "glyph": "跳",
+  "fb": null,
+  "lv": "direct",
+  "freq": 9
+ },
+ "跺": {
+  "glyph": "跺",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "踊": {
+  "glyph": "踊",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "踏": {
+  "glyph": "踏",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "踪": {
+  "glyph": "蹤",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "躁": {
+  "glyph": "躁",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "身": {
+  "glyph": "身",
+  "fb": null,
+  "lv": "direct",
+  "freq": 226
+ },
+ "躯": {
+  "glyph": "軀",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "轨": {
+  "glyph": "軌",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "转": {
+  "glyph": "轉",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 27
+ },
+ "轮": {
+  "glyph": "輪",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 6
+ },
+ "软": {
+  "glyph": "軟",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 7
+ },
+ "轰": {
+  "glyph": "轟",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "轻": {
+  "glyph": "輕",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 6
+ },
+ "载": {
+  "glyph": "載",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 6
+ },
+ "辑": {
+  "glyph": "輯",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "输": {
+  "glyph": "輸",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "辘": {
+  "glyph": null,
+  "fb": "辘",
+  "lv": "none",
+  "freq": 4
+ },
+ "辨": {
+  "glyph": "辨",
+  "fb": null,
+  "lv": "direct",
+  "freq": 10
+ },
+ "边": {
+  "glyph": "邊",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 6
+ },
+ "达": {
+  "glyph": "达",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "迁": {
+  "glyph": "遷",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "迅": {
+  "glyph": "迅",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "过": {
+  "glyph": "過",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 29
+ },
+ "迎": {
+  "glyph": "迎",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "运": {
+  "glyph": "運",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 43
+ },
+ "近": {
+  "glyph": "近",
+  "fb": null,
+  "lv": "direct",
+  "freq": 35
+ },
+ "返": {
+  "glyph": "返",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "还": {
+  "glyph": "還",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 7
+ },
+ "这": {
+  "glyph": "這",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "进": {
+  "glyph": "進",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 7
+ },
+ "远": {
+  "glyph": "遠",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 11
+ },
+ "违": {
+  "glyph": "違",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "连": {
+  "glyph": "連",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 10
+ },
+ "迟": {
+  "glyph": "遲",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 14
+ },
+ "迷": {
+  "glyph": "迷",
+  "fb": null,
+  "lv": "direct",
+  "freq": 9
+ },
+ "迹": {
+  "glyph": "迹",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "追": {
+  "glyph": "追",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "退": {
+  "glyph": "退",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "送": {
+  "glyph": "送",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "逃": {
+  "glyph": "逃",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "逆": {
+  "glyph": "逆",
+  "fb": null,
+  "lv": "direct",
+  "freq": 9
+ },
+ "选": {
+  "glyph": "選",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "透": {
+  "glyph": "透",
+  "fb": null,
+  "lv": "direct",
+  "freq": 11
+ },
+ "逐": {
+  "glyph": "逐",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "途": {
+  "glyph": "途",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "通": {
+  "glyph": "通",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "逝": {
+  "glyph": "逝",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "速": {
+  "glyph": "速",
+  "fb": null,
+  "lv": "direct",
+  "freq": 23
+ },
+ "造": {
+  "glyph": "造",
+  "fb": null,
+  "lv": "direct",
+  "freq": 12
+ },
+ "逢": {
+  "glyph": "逢",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "逻": {
+  "glyph": "邏",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "遁": {
+  "glyph": "遁",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "遍": {
+  "glyph": "遍",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "道": {
+  "glyph": "道",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "遗": {
+  "glyph": "遺",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "遥": {
+  "glyph": "遙",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "遭": {
+  "glyph": "遭",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "避": {
+  "glyph": "避",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "那": {
+  "glyph": "那",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "部": {
+  "glyph": "部",
+  "fb": null,
+  "lv": "direct",
+  "freq": 10
+ },
+ "都": {
+  "glyph": "都",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "配": {
+  "glyph": "配",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "酝": {
+  "glyph": "醞",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "酥": {
+  "glyph": "酥",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "酸": {
+  "glyph": "酸",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "酿": {
+  "glyph": "釀",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "醒": {
+  "glyph": "醒",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "释": {
+  "glyph": "釋",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "里": {
+  "glyph": "里",
+  "fb": null,
+  "lv": "direct",
+  "freq": 11
+ },
+ "重": {
+  "glyph": "重",
+  "fb": null,
+  "lv": "direct",
+  "freq": 29
+ },
+ "野": {
+  "glyph": "野",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "量": {
+  "glyph": "量",
+  "fb": null,
+  "lv": "direct",
+  "freq": 30
+ },
+ "金": {
+  "glyph": "金",
+  "fb": null,
+  "lv": "direct",
+  "freq": 12
+ },
+ "鉴": {
+  "glyph": "鑑",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "针": {
+  "glyph": "針",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "钉": {
+  "glyph": "釘",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "钝": {
+  "glyph": "鈍",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 8
+ },
+ "钟": {
+  "glyph": "鍾",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "钢": {
+  "glyph": "鋼",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "钻": {
+  "glyph": "鑽",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "铁": {
+  "glyph": "鐵",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "银": {
+  "glyph": "銀",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "铸": {
+  "glyph": "鑄",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "铺": {
+  "glyph": "鋪",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "链": {
+  "glyph": "鏈",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "销": {
+  "glyph": "銷",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "锁": {
+  "glyph": "鎖",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 11
+ },
+ "锅": {
+  "glyph": "鍋",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "锈": {
+  "glyph": "鏽",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "锋": {
+  "glyph": "鋒",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "锐": {
+  "glyph": "銳",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "错": {
+  "glyph": "錯",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 19
+ },
+ "锚": {
+  "glyph": "錨",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "镜": {
+  "glyph": "鏡",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 8
+ },
+ "镰": {
+  "glyph": "鐮",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "长": {
+  "glyph": "長",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 36
+ },
+ "门": {
+  "glyph": "門",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 7
+ },
+ "闪": {
+  "glyph": "閃",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "闭": {
+  "glyph": "閉",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "间": {
+  "glyph": "間",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 58
+ },
+ "闷": {
+  "glyph": "悶",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "闻": {
+  "glyph": "聞",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "队": {
+  "glyph": "隊",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "防": {
+  "glyph": "防",
+  "fb": null,
+  "lv": "direct",
+  "freq": 7
+ },
+ "阴": {
+  "glyph": "陰",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 6
+ },
+ "阵": {
+  "glyph": "陣",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "阶": {
+  "glyph": "階",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "阻": {
+  "glyph": "阻",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "附": {
+  "glyph": "附",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "降": {
+  "glyph": "降",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "限": {
+  "glyph": "限",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "除": {
+  "glyph": "除",
+  "fb": null,
+  "lv": "direct",
+  "freq": 6
+ },
+ "险": {
+  "glyph": "險",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "陷": {
+  "glyph": "陷",
+  "fb": null,
+  "lv": "direct",
+  "freq": 13
+ },
+ "隆": {
+  "glyph": "隆",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "随": {
+  "glyph": "隨",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 15
+ },
+ "隐": {
+  "glyph": "隱",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 14
+ },
+ "隔": {
+  "glyph": "隔",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "隙": {
+  "glyph": "隙",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "障": {
+  "glyph": "障",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "难": {
+  "glyph": "難",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 51
+ },
+ "集": {
+  "glyph": "集",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "雨": {
+  "glyph": "雨",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "零": {
+  "glyph": "零",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "雷": {
+  "glyph": "雷",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "雾": {
+  "glyph": "霧",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "需": {
+  "glyph": "需",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "震": {
+  "glyph": "震",
+  "fb": null,
+  "lv": "direct",
+  "freq": 11
+ },
+ "霉": {
+  "glyph": "霉",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "霜": {
+  "glyph": "霜",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "露": {
+  "glyph": "露",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "青": {
+  "glyph": "青",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "静": {
+  "glyph": "靜",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 11
+ },
+ "非": {
+  "glyph": "非",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "靠": {
+  "glyph": "靠",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "面": {
+  "glyph": "面",
+  "fb": null,
+  "lv": "direct",
+  "freq": 19
+ },
+ "韧": {
+  "glyph": "韌",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "音": {
+  "glyph": "音",
+  "fb": null,
+  "lv": "direct",
+  "freq": 5
+ },
+ "项": {
+  "glyph": "項",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "顺": {
+  "glyph": "順",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "须": {
+  "glyph": "須",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 8
+ },
+ "顽": {
+  "glyph": "頑",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "顾": {
+  "glyph": "顧",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "预": {
+  "glyph": "預",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 8
+ },
+ "领": {
+  "glyph": "領",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "频": {
+  "glyph": "頻",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "颠": {
+  "glyph": "顛",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "风": {
+  "glyph": "風",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 8
+ },
+ "飘": {
+  "glyph": "飄",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "飞": {
+  "glyph": "飛",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 7
+ },
+ "食": {
+  "glyph": "食",
+  "fb": null,
+  "lv": "direct",
+  "freq": 3
+ },
+ "饥": {
+  "glyph": "飢",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 5
+ },
+ "饮": {
+  "glyph": "飲",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "饲": {
+  "glyph": "飼",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "饿": {
+  "glyph": "餓",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "香": {
+  "glyph": "香",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "驯": {
+  "glyph": "馴",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "驱": {
+  "glyph": "驅",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "驶": {
+  "glyph": "駛",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "驾": {
+  "glyph": "駕",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "验": {
+  "glyph": "驗",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "骨": {
+  "glyph": "骨",
+  "fb": null,
+  "lv": "direct",
+  "freq": 20
+ },
+ "骰": {
+  "glyph": "骰",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "骼": {
+  "glyph": "骼",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "高": {
+  "glyph": "高",
+  "fb": null,
+  "lv": "direct",
+  "freq": 13
+ },
+ "鬼": {
+  "glyph": "鬼",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "魂": {
+  "glyph": "魂",
+  "fb": null,
+  "lv": "direct",
+  "freq": 17
+ },
+ "魄": {
+  "glyph": "魄",
+  "fb": null,
+  "lv": "direct",
+  "freq": 4
+ },
+ "魅": {
+  "glyph": "魅",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "魇": {
+  "glyph": "魘",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "鲜": {
+  "glyph": "鮮",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "鳞": {
+  "glyph": "鱗",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "鸣": {
+  "glyph": "鳴",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "鸦": {
+  "glyph": "鴉",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "麻": {
+  "glyph": "麻",
+  "fb": null,
+  "lv": "direct",
+  "freq": 14
+ },
+ "黄": {
+  "glyph": "黃",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 3
+ },
+ "黏": {
+  "glyph": "黏",
+  "fb": null,
+  "lv": "direct",
+  "freq": 2
+ },
+ "黑": {
+  "glyph": "黑",
+  "fb": null,
+  "lv": "direct",
+  "freq": 8
+ },
+ "鼻": {
+  "glyph": "鼻",
+  "fb": null,
+  "lv": "direct",
+  "freq": 1
+ },
+ "齐": {
+  "glyph": "齊",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 4
+ },
+ "齿": {
+  "glyph": "齒",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 2
+ },
+ "龄": {
+  "glyph": "齡",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ },
+ "龈": {
+  "glyph": "齦",
+  "fb": null,
+  "lv": "s2t",
+  "freq": 1
+ }
+}
