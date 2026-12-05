@@ -117,15 +117,17 @@ function pr(seed,i){const x=Math.sin(seed*127.1+i*311.7)*43758.5453;return x-Mat
 /* 连续时钟（不取模）：驱动公转/自转，跨周期不跳变 */
 let CLOCK=0;
 
-/* 阶段信封：charge 蓄势 / main 显相驻留 / peak 峰值 / settle 收束 / rise 单位上浮 */
+/* 阶段信封：charge 蓄势 / deep 深空切场 / main 显相驻留 / peak 峰值 / settle 收束 / rise 单位上浮 */
 function envAt(p){
   const charge=clamp01(p/0.22);
   const main=p<0.22?0:clamp01((p-0.22)/0.23)*(p<0.72?1:clamp01(1-(p-0.72)/0.28));
   const peak=clamp01(1-Math.abs(p-0.52)/0.13);
   const settle=p>0.86?clamp01(1-(p-0.86)/0.14):0;
   const sm=t=>{t=clamp01(t);return t*t*(3-2*t);};
+  /* 深空切场：蓄势后先铺一段全屏星空星轨，再回地面显虚影（对照视频 B #5-#6） */
+  const deep=clamp01(sm((p-0.15)/0.15))*(p<0.45?1:clamp01(1-(p-0.45)/0.2));
   const rise=p<0.22?0 : p<0.5?sm((p-0.22)/0.28) : p<0.86?1 : 1-sm((p-0.86)/0.14);
-  return {charge,main,peak,settle,rise:clamp01(rise)};
+  return {charge,main,peak,settle,deep,rise:clamp01(rise)};
 }
 
 /* ================= 基础图元 ================= */
@@ -222,7 +224,7 @@ function crystalCluster(ctx,cx,cy,orbitR,r,base,glowB,env,t,seed,speed){
 
 /* 螺旋星系点轨：对数旋臂散布光点；后景亮度跟随蓄势段先浮现（深空过渡信封） */
 function spiralGalaxy(ctx,x,y,R,base,glowB,env,t,seed,arms,alphaMul,tint){
-  const m=Math.max(env.main,env.charge*0.6);
+  const m=Math.max(env.main,env.deep||0,env.charge*0.6);
   if(m<=0.01||R<=0.5) return;
   const N=26, col=tint||glowB;
   for(let a=0;a<arms;a++){
@@ -250,6 +252,14 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
   vg.addColorStop(1,rgba([4,3,10],0.55*main+0.15));
   ctx.fillStyle=vg;
   ctx.beginPath();ctx.arc(x,y,veilR,0,Math.PI*2);ctx.fill();
+  /* 深空切场暗幕：压掉地面网格，铺深蓝黑星空底 */
+  if(env.deep>0.01){
+    const dg=ctx.createRadialGradient(x,y,10,x,y,veilR*1.3);
+    dg.addColorStop(0,rgba([3,4,12],0.45*env.deep));
+    dg.addColorStop(1,rgba([3,4,12],0.72*env.deep));
+    ctx.fillStyle=dg;
+    ctx.beginPath();ctx.arc(x,y,veilR*1.3,0,Math.PI*2);ctx.fill();
+  }
   ctx.globalCompositeOperation="lighter";
 
   /* 地面多层椭圆环阵（随蓄势生长） */
@@ -276,9 +286,20 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
     ctx.beginPath();ctx.arc(px,py,sr,0,Math.PI*2);ctx.fill();
   }
 
+  /* A 金影环壁纵向褶皱褶线（对照视频 #6 隆起环壁） */
+  if(spec.kind==="sanctuary"){
+    ctx.strokeStyle=rgba(bright(base,0.12),0.18*main);ctx.lineWidth=0.6;
+    for(let i=0;i<18;i++){
+      const a=i/18*Math.PI*2+pr(seed,i+40)*0.12;
+      const x0=x+Math.cos(a)*R*0.72, y0=y+14+Math.sin(a)*R*0.72*0.34;
+      const x1=x+Math.cos(a)*R*0.95, y1=y+14+Math.sin(a)*R*0.95*0.34;
+      ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();
+    }
+  }
+
   if(spec.kind==="ascended"){
-    /* 深空轨道环 + 螺旋星系点轨（后景，蓄势段先浮现） */
-    const m2=Math.max(main,grow*0.6);
+    /* 深空轨道环 + 螺旋星系点轨（后景，深空切场段先铺满） */
+    const m2=Math.max(main,env.deep);
     for(let k=0;k<3;k++){
       const rr=R*(0.8+k*0.28);
       ctx.strokeStyle=rgba(bright(base,0.1+k*0.1),0.20*m2);
@@ -316,21 +337,22 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
     /* 构形段漂浮晶体簇：绕虚影中心椭圆轨道公转，棱面自转（后景碎片退后缩小不抢主体） */
     crystalCluster(ctx,x,y-figH*0.2,10.0,4.2,base,glowB,env,CLOCK,seed+0.3,1.96);
     crystalCluster(ctx,x,y-figH*0.2,12.5,3.8,base,glowB,env,CLOCK,seed+0.7,1.35);
-    /* 肩身剪影轮廓：方向明暗渐变（左上受光亮 / 右下背光暗） */
-    const bodyGrad=ctx.createLinearGradient(x-9,y-figH*0.5,x+9,y+figH*0.4);
+    /* 肩身剪影轮廓：方向明暗渐变（左上受光亮 / 右下背光暗）；金影宽幅近环阵，灰影修长收窄 */
+    const shW=(spec.kind==="sanctuary"?R*0.52:R*0.42);
+    const bodyGrad=ctx.createLinearGradient(x-shW,y-figH*0.5,x+shW,y+figH*0.4);
     bodyGrad.addColorStop(0,rgba(bright(base,0.22),0.30*main));
     bodyGrad.addColorStop(1,rgba(dark(base,0.5),0.16*main));
     ctx.fillStyle=bodyGrad;
     ctx.beginPath();
     ctx.moveTo(x,y-figH*0.55);
-    ctx.quadraticCurveTo(x-11,y-figH*0.3,x-8,y+figH*0.25);
-    ctx.quadraticCurveTo(x,y+figH*0.42,x+8,y+figH*0.25);
-    ctx.quadraticCurveTo(x+11,y-figH*0.3,x,y-figH*0.55);
+    ctx.quadraticCurveTo(x-shW,y-figH*0.3,x-shW*0.72,y+figH*0.25);
+    ctx.quadraticCurveTo(x,y+figH*0.42,x+shW*0.72,y+figH*0.25);
+    ctx.quadraticCurveTo(x+shW,y-figH*0.3,x,y-figH*0.55);
     ctx.fill();
     /* 轮廓冷白高光：左上侧亮、右下侧弱 */
     ctx.strokeStyle=rgba(bright(glowB,0.2),0.30*main);ctx.lineWidth=0.8;ctx.stroke();
     ctx.strokeStyle=rgba(bright(glowB,0.35),0.45*main);ctx.lineWidth=0.9;
-    ctx.beginPath();ctx.moveTo(x-11,y-figH*0.3);ctx.quadraticCurveTo(x,y-figH*0.55,x,y-figH*0.55);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-shW,y-figH*0.3);ctx.quadraticCurveTo(x,y-figH*0.55,x,y-figH*0.55);ctx.stroke();
     /* 头部剪影（椭圆，无脸） */
     ctx.fillStyle=rgba(base,0.3*main);
     ctx.beginPath();ctx.ellipse(x,y-figH*0.66,3.4,4.2,0,0,Math.PI*2);ctx.fill();
@@ -371,12 +393,13 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
   ctx.fillStyle=rgba(bright(glowB,0.3),0.9*main);
   ctx.fillRect(x-1.6,uy-1.6,3.2,3.2);
 
-  /* 12 阶：日轮 / 黑裂隙两侧绕身 */
+  /* 12 阶：日轮 / 黑裂隙固定不对称方位（对照视频 B 捧护帧；不做对径绕轨，仅轻微呼吸浮动） */
   if(spec.kind==="ascended"){
     const orbit=R*0.95;
-    const a1=t*0.5, a2=a1+Math.PI;
-    const sx1=x+Math.cos(a1)*orbit, sy1=y+Math.sin(a1)*orbit*0.32;
-    const sx2=x+Math.cos(a2)*orbit, sy2=y+Math.sin(a2)*orbit*0.32;
+    const breath=Math.sin(CLOCK*0.6)*0.5;
+    /* 日轮右上高位；裂隙左侧中低；右下缀小螺旋星系 */
+    const sx1=x+0.78*orbit, sy1=y-0.34*orbit+breath*0.4;
+    const sx2=x-0.82*orbit, sy2=y+0.16*orbit+breath*0.3;
     /* 日轮：暖金小点缀（对照视频 B；纯金大日轮归 13 超神）；黑裂隙深紫黑 + 紫粉星环 */
     const sun=[240,200,106];
     glow(ctx,sx1,sy1,3.4,sun,0.5*main);
@@ -399,6 +422,8 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
       ctx.fillStyle=rgba([201,168,255],0.6*main);
       ctx.beginPath();ctx.arc(sx2+Math.cos(ma)*3.0,sy2+Math.sin(ma)*3.0,0.5,0,Math.PI*2);ctx.fill();
     }
+    /* 右下小螺旋星系 */
+    spiralGalaxy(ctx,x+0.70*orbit,y+0.30*orbit,R*0.32,base,glowB,env,t,seed+31,1,0.7,[201,168,255]);
   }
 
   ctx.globalCompositeOperation="source-over";
