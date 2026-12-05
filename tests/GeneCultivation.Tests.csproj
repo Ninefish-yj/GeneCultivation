@@ -70,6 +70,8 @@
     <Compile Include="../Code/Combat/Moves/UltimateMechanic.cs" Link="Source/UltimateMechanic.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Runtime/RootedStatusResolver.cs" Link="Source/RootedStatusResolver.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Runtime/AbilityAnchor.cs" Link="Source/AbilityAnchor.cs" />
+    <Compile Include="../Code/Data/InscriptionRegistry.cs" Link="Source/InscriptionRegistry.cs" />
+    <Compile Include="../Code/Combat/Fx/Inscription/InscriptionRingLayout.cs" Link="Source/InscriptionRingLayout.cs" />
   </ItemGroup>
 
 </Project>

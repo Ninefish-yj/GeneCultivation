@@ -469,7 +469,7 @@ namespace Code.Combat.Fx
             return !string.IsNullOrEmpty(pElement) ? pElement : ("t" + t);
         }
 
-        public static void ShowDomain(Vector2 pPos, string pElement, Color pColor, int pTier, float pRadius, float pLife = 1.4f, string pCategory = null)
+        public static void ShowDomain(Vector2 pPos, string pElement, Color pColor, int pTier, float pRadius, float pLife = 1.4f, string pCategory = null, string pEntryName = null)
         {
             try
             {
@@ -500,6 +500,16 @@ namespace Code.Combat.Fx
                 var p = FxEase.SpawnFadeIn(sp, pPos, 1f / Size, pLife, FxLayer.Ground, 8,
                     new Color(pColor.r, pColor.g, pColor.b, 0.5f), diameter * 0.85f, diameter);
                 if (p != null) p.Spin = 3f + pTier * 0.8f;
+
+                // #453 双层字环：外环小篆铭文 + 内环卢恩，离线位图逐字摆环。
+                if (!string.IsNullOrEmpty(pEntryName))
+                {
+                    Code.Data.InscriptionEntry entry;
+                    if (Code.Data.InscriptionRegistry.TryGetByName(pEntryName, out entry))
+                    {
+                        Code.Combat.Fx.Inscription.InscriptionRingFx.Spawn(pPos, entry, pColor, pRadius, pLife);
+                    }
+                }
 
                 Code.Core.DSDebug.Verbose($"[法阵] 场景=领域 大类={pCategory ?? "无"} 元素={pElement ?? "无"} 阶={pTier} 半径={pRadius:F1} key={key}");
             }

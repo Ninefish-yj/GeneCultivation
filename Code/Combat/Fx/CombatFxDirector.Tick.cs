@@ -150,6 +150,7 @@ namespace Code.Combat.Fx
             CelestialAuraFx.Clear();
             CosmicDomainFx.Clear();
             DharmaFx.Clear();
+            Code.Combat.Fx.Inscription.InscriptionRingFx.Clear();
             ElementDoomFx.Clear();
             BeastAvatarFx.Clear();
             BloodOceanFx.Clear();
