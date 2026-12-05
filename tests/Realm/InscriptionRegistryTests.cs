@@ -54,6 +54,30 @@ namespace GeneCultivation.Tests.Realm
         {
             Assert.False(InscriptionRegistry.TryGetByNum("999", out _));
         }
+
+        [Fact]
+        public void Resolve_ByName_HitsEntry()
+        {
+            Assert.True(InscriptionRegistry.TryResolve("余烬复燃", "sprite_001", out var entry));
+            Assert.Equal("001", entry.Num);
+        }
+
+        [Fact]
+        public void Resolve_FallsBackToEntryIdNum_WhenNameMisses()
+        {
+            Assert.True(InscriptionRegistry.TryResolve(null, "sprite_016", out var entry));
+            Assert.Equal("盐蚀", entry.Name);
+            Assert.Equal("016", entry.Num);
+        }
+
+        [Theory]
+        [InlineData("不存在的条目", "sprite_999")]
+        [InlineData(null, null)]
+        [InlineData("", "")]
+        public void Resolve_Missing_ReturnsFalse(string pName, string pId)
+        {
+            Assert.False(InscriptionRegistry.TryResolve(pName, pId, out _));
+        }
     }
 }
 #endif

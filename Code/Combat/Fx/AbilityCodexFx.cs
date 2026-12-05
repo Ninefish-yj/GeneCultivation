@@ -128,6 +128,11 @@ namespace Code.Combat.Fx
                         break;
                 }
 
+                // 领域形态（#453）：铺场主形态之外挂双层铭文环（外环小篆 + 内环卢恩），
+                // 条目名由注册表按中文名/Id 尾段编号解析；无对应铭文则不产出。
+                if (pEntry.Pattern == AbilityFxPattern.Field)
+                    SpawnInscriptionRing(pEntry, pPos, tint, s1, life);
+
                 // 出手阶段订阅点：主形态 spawn 完成后广播 Enter。
                 FxTimelineBus.Publish(FxTimelinePhase.Enter, new FxTimelineEvent(
                     pCaster, pTarget, pPos, tint, scale, time, pEntry.Pattern, fx, pEntry.Tier, null));
@@ -147,6 +152,25 @@ namespace Code.Combat.Fx
             catch (System.Exception e)
             {
                 Code.Core.DSDebug.Verbose("[AbilityCodexFx] " + e.Message);
+            }
+        }
+
+        /// <summary>
+        /// 领域双层铭文环（#453）：按条目中文名/Id 尾段编号解析铭文，挂独立 Root 字环演出。
+        /// 解析失败或无可用字位图时不产出；异常隔离，不影响主形态演出。
+        /// </summary>
+        private static void SpawnInscriptionRing(AbilityCodexEntry pEntry, Vector2 pPos,
+            Color pTint, float pRadius, float pLife)
+        {
+            try
+            {
+                if (pEntry == null || pRadius <= 0f || pLife <= 0f) return;
+                if (!InscriptionRegistry.TryResolve(pEntry.Name, pEntry.Id, out var inscription)) return;
+                Code.Combat.Fx.Inscription.InscriptionRingFx.Spawn(pPos, inscription, pTint, pRadius, pLife);
+            }
+            catch (System.Exception e)
+            {
+                Code.Core.DSDebug.Verbose("[AbilityCodexFx] 铭文环挂载异常: " + e.Message);
             }
         }
 

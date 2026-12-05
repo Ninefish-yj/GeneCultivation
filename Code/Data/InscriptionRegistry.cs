@@ -447,6 +447,21 @@ namespace Code.Data
             return _byNum.TryGetValue(pNum, out pEntry);
         }
 
+        /// <summary>
+        /// 由条目运行时标识解析铭文条目（#453 实机接入）：先按中文名直查，
+        /// 未命中再从条目 Id（如 sprite_001）尾段编号（001）按编号兜底。
+        /// 两者都无对应铭文时返回 false，不造伪篆、不以纹饰凑位。
+        /// </summary>
+        public static bool TryResolve(string pName, string pEntryId, out InscriptionEntry pEntry)
+        {
+            pEntry = null;
+            if (!string.IsNullOrEmpty(pName) && _byName.TryGetValue(pName, out pEntry)) return true;
+            if (string.IsNullOrEmpty(pEntryId)) return false;
+            int us = pEntryId.LastIndexOf('_');
+            string num = us >= 0 ? pEntryId.Substring(us + 1) : pEntryId;
+            return _byNum.TryGetValue(num, out pEntry);
+        }
+
         public static int Count => _byName.Count;
     }
 }
