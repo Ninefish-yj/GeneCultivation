@@ -101,6 +101,8 @@ function rgba(base,a){return `rgba(${base[0]|0},${base[1]|0},${base[2]|0},${clam
 function bright(base,k){return base.map(c=>Math.min(255,c+(255-c)*k));}
 function dark(base,k){return base.map(c=>c*k);}
 function pr(seed,i){const x=Math.sin(seed*127.1+i*311.7)*43758.5453;return x-Math.floor(x);}
+/* 连续时钟（不取模）：驱动公转/自转，跨周期不跳变 */
+let CLOCK=0;
 
 /* 阶段信封：charge 蓄势 / main 显相驻留 / peak 峰值 / settle 收束 / rise 单位上浮 */
 function envAt(p){
@@ -168,7 +170,7 @@ function veil(ctx,x,y,base,env,t,seed,spread,down,count,alpha){
 function crystal(ctx,x,y,r,base,glowB,env,t,seed,depth){
   const m=(env.main||0.6)*(depth==null?1:depth); if(m<=0.01||r<=0.5) return;
   r=r*(0.8+0.2*(depth==null?1:depth));
-  const rot=t*0.8+seed*2.1;
+  const rot=CLOCK*2.2+seed*2.1;
   const cx=Math.cos(rot), sx=Math.sin(rot);
   /* 八面体 2D 投影顶点 */
   const top=[x,y-r], bot=[x,y+r];
@@ -192,7 +194,7 @@ function crystal(ctx,x,y,r,base,glowB,env,t,seed,depth){
 function crystalCluster(ctx,cx,cy,orbitR,r,base,glowB,env,t,seed,speed){
   if(env.main<=0.01) return;
   /* 簇中心公转轨道（椭圆，贴合地面环阵透视） */
-  const a=seed*2.1+t*speed;
+  const a=seed*2.1+CLOCK*speed;
   const ox=cx+Math.cos(a)*orbitR;
   const oy=cy+Math.sin(a)*orbitR*0.3;
   /* 纵深：后方亮实、前方淡退 */
@@ -299,8 +301,8 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
     /* 头部光晕 */
     glow(ctx,x,y-figH*0.62,6+2*peak,glowB,0.55*main);
     /* 构形段漂浮晶体簇：绕虚影中心椭圆轨道公转，棱面自转（后景碎片退后缩小不抢主体） */
-    crystalCluster(ctx,x,y-figH*0.2,10.0,4.2,base,glowB,env,t,seed+0.3,0.35);
-    crystalCluster(ctx,x,y-figH*0.2,12.5,3.8,base,glowB,env,t,seed+0.7,0.27);
+    crystalCluster(ctx,x,y-figH*0.2,10.0,4.2,base,glowB,env,CLOCK,seed+0.3,1.96);
+    crystalCluster(ctx,x,y-figH*0.2,12.5,3.8,base,glowB,env,CLOCK,seed+0.7,1.35);
     /* 肩身剪影轮廓：方向明暗渐变（左上受光亮 / 右下背光暗） */
     const bodyGrad=ctx.createLinearGradient(x-9,y-figH*0.5,x+9,y+figH*0.4);
     bodyGrad.addColorStop(0,rgba(bright(base,0.22),0.30*main));
@@ -416,6 +418,7 @@ const CYCLE=3.2;
 let last=performance.now();
 function frame(now){
   const dt=Math.min(0.1,(now-last)/1000);last=now;
+  CLOCK=now/1000;
   cards.forEach(c=>{
     const ctx=c.cv.getContext("2d");
     const w=c.cv.width/SCALE, h=c.cv.height/SCALE;
