@@ -171,18 +171,18 @@ function crystal(ctx,x,y,r,base,glowB,env,t,seed){
   const top=[x,y-r], bot=[x,y+r];
   const left=[x-r*cx,y], right=[x+r*cx,y];
   const back=[x-r*0.55*sx,y-r*0.35], back2=[x+r*0.55*sx,y+r*0.35];
-  /* 半透明切面填充 */
-  ctx.fillStyle=rgba(bright(base,0.18),0.10*m);
+  /* 半透明切面填充（后景，低透明） */
+  ctx.fillStyle=rgba(bright(base,0.18),0.07*m);
   ctx.beginPath();ctx.moveTo(...top);ctx.lineTo(...right);ctx.lineTo(...bot);ctx.lineTo(...left);ctx.closePath();ctx.fill();
-  ctx.fillStyle=rgba(bright(glowB,0.1),0.08*m);
+  ctx.fillStyle=rgba(bright(glowB,0.1),0.06*m);
   ctx.beginPath();ctx.moveTo(...top);ctx.lineTo(...back);ctx.lineTo(...back2);ctx.closePath();ctx.fill();
   /* 棱边白高光 */
-  ctx.strokeStyle=rgba(bright(glowB,0.25),0.55*m);ctx.lineWidth=0.9;
+  ctx.strokeStyle=rgba(bright(glowB,0.25),0.38*m);ctx.lineWidth=0.8;
   const edges=[[top,right],[right,bot],[bot,left],[left,top],[top,back],[back,back2],[back2,bot]];
   edges.forEach(e=>{ctx.beginPath();ctx.moveTo(e[0][0],e[0][1]);ctx.lineTo(e[1][0],e[1][1]);ctx.stroke();});
   /* 切面亮斑 */
-  ctx.fillStyle=rgba(bright(glowB,0.5),0.5*m);
-  ctx.beginPath();ctx.arc(x+r*0.2*cx,y-r*0.25,0.9,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=rgba(bright(glowB,0.5),0.35*m);
+  ctx.beginPath();ctx.arc(x+r*0.2*cx,y-r*0.25,0.8,0,Math.PI*2);ctx.fill();
 }
 
 /* ================= 巨灵虚影（程序化剪影占位，无五官） ================= */
@@ -198,10 +198,10 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
   ticks(ctx,x,y+14,R,R*0.34,14,2.6,bright(base,0.2),0.5*main,1);
 
   if(spec.kind==="ascended"){
-    /* 深空轨道环 + 螺旋星系点 */
+    /* 深空轨道环 + 螺旋星系点（后景，降透明退远） */
     for(let k=0;k<3;k++){
       const rr=R*(0.8+k*0.28);
-      ctx.strokeStyle=rgba(bright(base,0.1+k*0.1),0.35*main);
+      ctx.strokeStyle=rgba(bright(base,0.1+k*0.1),0.20*main);
       ctx.lineWidth=0.8;
       ctx.beginPath();ctx.ellipse(x,y,rr,rr*0.32,0,0,Math.PI*2);ctx.stroke();
     }
@@ -209,7 +209,7 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
       const a=i/22*Math.PI*2+t*0.15;
       const rr=R*(0.6+pr(seed,i)*0.7);
       const px=x+Math.cos(a)*rr, py=y+Math.sin(a)*rr*0.32;
-      ctx.fillStyle=rgba(bright(glowB,0.2),0.5*main);
+      ctx.fillStyle=rgba(bright(glowB,0.2),0.30*main);
       ctx.beginPath();ctx.arc(px,py,0.8,0,Math.PI*2);ctx.fill();
     }
   } else {
@@ -223,23 +223,28 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
   }
 
   /* 虚影剪影本体（半透明光晕轮廓，不画五官） */
-  const figH=30*main;
+  const figH=34*main;
   if(figH>1){
     /* 头部光晕 */
     glow(ctx,x,y-figH*0.62,6+2*peak,glowB,0.55*main);
-    /* 构形段漂浮水晶棱面（玻璃切面） */
-    crystal(ctx,x-11,y-figH*0.38,6,base,glowB,env,t,seed+0.3);
-    crystal(ctx,x+11,y-figH*0.18,5,base,glowB,env,t,seed+0.7);
-    /* 肩身剪影轮廓（水滴/倒梯形） */
-    ctx.fillStyle=rgba(dark(base,0.72),0.22*main);
+    /* 构形段漂浮水晶棱面（后景碎片，退后缩小不抢主体） */
+    crystal(ctx,x-14,y-figH*0.34,4.2,base,glowB,env,t,seed+0.3);
+    crystal(ctx,x+14,y-figH*0.14,3.8,base,glowB,env,t,seed+0.7);
+    /* 肩身剪影轮廓：方向明暗渐变（左上受光亮 / 右下背光暗） */
+    const bodyGrad=ctx.createLinearGradient(x-9,y-figH*0.5,x+9,y+figH*0.4);
+    bodyGrad.addColorStop(0,rgba(bright(base,0.22),0.30*main));
+    bodyGrad.addColorStop(1,rgba(dark(base,0.5),0.16*main));
+    ctx.fillStyle=bodyGrad;
     ctx.beginPath();
     ctx.moveTo(x,y-figH*0.55);
-    ctx.quadraticCurveTo(x-9,y-figH*0.3,x-7,y+figH*0.25);
-    ctx.quadraticCurveTo(x,y+figH*0.42,x+7,y+figH*0.25);
-    ctx.quadraticCurveTo(x+9,y-figH*0.3,x,y-figH*0.55);
+    ctx.quadraticCurveTo(x-11,y-figH*0.3,x-8,y+figH*0.25);
+    ctx.quadraticCurveTo(x,y+figH*0.42,x+8,y+figH*0.25);
+    ctx.quadraticCurveTo(x+11,y-figH*0.3,x,y-figH*0.55);
     ctx.fill();
-    /* 棱边冷白高光（玻璃切面硬边） */
-    ctx.strokeStyle=rgba(bright(glowB,0.2),0.35*main);ctx.lineWidth=0.8;ctx.stroke();
+    /* 轮廓冷白高光：左上侧亮、右下侧弱 */
+    ctx.strokeStyle=rgba(bright(glowB,0.2),0.30*main);ctx.lineWidth=0.8;ctx.stroke();
+    ctx.strokeStyle=rgba(bright(glowB,0.35),0.45*main);ctx.lineWidth=0.9;
+    ctx.beginPath();ctx.moveTo(x-11,y-figH*0.3);ctx.quadraticCurveTo(x,y-figH*0.55,x,y-figH*0.55);ctx.stroke();
     /* 头部剪影（椭圆，无脸） */
     ctx.fillStyle=rgba(base,0.3*main);
     ctx.beginPath();ctx.ellipse(x,y-figH*0.66,3.4,4.2,0,0,Math.PI*2);ctx.fill();
@@ -256,9 +261,9 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
     }
 
     /* 双手捧护弧：两侧光带向中央单位收拢（近似几何，不画手指） */
-    ctx.strokeStyle=rgba(bright(glowB,0.2),0.5*main);ctx.lineWidth=1.2;
-    ctx.beginPath();ctx.arc(x,y-figH*0.1,8,Math.PI*0.15,Math.PI*0.85);ctx.stroke();
-    ctx.beginPath();ctx.arc(x,y-figH*0.1,8,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
+    ctx.strokeStyle=rgba(bright(glowB,0.2),0.55*main);ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.arc(x,y-figH*0.1,10,Math.PI*0.15,Math.PI*0.85);ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y-figH*0.1,10,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
   }
 
   /* 中央突破单位：从地面暗影随上浮曲线抬升到虚影胸腹前，被捧护 */
@@ -286,9 +291,10 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
     const a1=t*0.5, a2=a1+Math.PI;
     const sx1=x+Math.cos(a1)*orbit, sy1=y+Math.sin(a1)*orbit*0.32;
     const sx2=x+Math.cos(a2)*orbit, sy2=y+Math.sin(a2)*orbit*0.32;
-    ctx.fillStyle=rgba([255,210,63],0.85*main);
+    /* 日轮：冷白紫晕（纯金日轮归 13 超神）；黑裂隙深紫黑 */
+    ctx.fillStyle=rgba(bright(glowB,0.25),0.8*main);
     ctx.beginPath();ctx.arc(sx1,sy1,2.2,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle=rgba(dark(base,0.3),0.8*main);
+    ctx.fillStyle=rgba(dark(base,0.25),0.8*main);
     ctx.beginPath();ctx.arc(sx2,sy2,2.6,0,Math.PI*2);ctx.fill();
   }
 
