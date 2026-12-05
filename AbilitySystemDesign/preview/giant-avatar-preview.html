@@ -187,6 +187,32 @@ function crystal(ctx,x,y,r,base,glowB,env,t,seed){
   ctx.beginPath();ctx.arc(x+r*0.2*cx,y-r*0.25,0.8,0,Math.PI*2);ctx.fill();
 }
 
+/* 晶体簇：主晶体 + 两个错落小碎晶堆叠（对照视频线框多面体簇） */
+function crystalCluster(ctx,x,y,r,base,glowB,env,t,seed){
+  crystal(ctx,x,y,r,base,glowB,env,t,seed);
+  crystal(ctx,x-r*0.9,y+r*0.55,r*0.5,base,glowB,env,t,seed+1.7);
+  crystal(ctx,x+r*0.8,y-r*0.5,r*0.42,base,glowB,env,t,seed+3.1);
+}
+
+/* 螺旋星系点轨：对数旋臂散布光点；后景亮度跟随蓄势段先浮现（深空过渡信封） */
+function spiralGalaxy(ctx,x,y,R,base,glowB,env,t,seed,arms,alphaMul,tint){
+  const m=Math.max(env.main,env.charge*0.6);
+  if(m<=0.01||R<=0.5) return;
+  const N=26, col=tint||glowB;
+  for(let a=0;a<arms;a++){
+    const off=a/arms*Math.PI*2;
+    for(let i=0;i<N;i++){
+      const f=i/N;
+      const rr=R*(0.18+0.82*f);
+      const ang=off+f*3.4+t*0.12;
+      const px=x+Math.cos(ang)*rr, py=y+Math.sin(ang)*rr*0.32;
+      const sr=0.4+pr(seed,i+a*7)*0.7, sa=(0.15+pr(seed,i+a*3)*0.3)*m*alphaMul;
+      ctx.fillStyle=rgba(bright(col,0.15),sa);
+      ctx.beginPath();ctx.arc(px,py,sr,0,Math.PI*2);ctx.fill();
+    }
+  }
+}
+
 /* ================= 巨灵虚影（程序化剪影占位，无五官） ================= */
 function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
   const grow=env.charge, main=env.main, peak=env.peak;
@@ -225,18 +251,20 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
   }
 
   if(spec.kind==="ascended"){
-    /* 深空轨道环 + 螺旋星系点（后景，降透明退远） */
+    /* 深空轨道环 + 螺旋星系点轨（后景，蓄势段先浮现） */
+    const m2=Math.max(main,grow*0.6);
     for(let k=0;k<3;k++){
       const rr=R*(0.8+k*0.28);
-      ctx.strokeStyle=rgba(bright(base,0.1+k*0.1),0.20*main);
+      ctx.strokeStyle=rgba(bright(base,0.1+k*0.1),0.20*m2);
       ctx.lineWidth=0.8;
       ctx.beginPath();ctx.ellipse(x,y,rr,rr*0.32,0,0,Math.PI*2);ctx.stroke();
     }
+    spiralGalaxy(ctx,x,y,R*1.0,base,glowB,env,t,seed+11,2,1.0);
     for(let i=0;i<22;i++){
       const a=i/22*Math.PI*2+t*0.15;
       const rr=R*(0.6+pr(seed,i)*0.7);
       const px=x+Math.cos(a)*rr, py=y+Math.sin(a)*rr*0.32;
-      const sr=0.5+pr(seed,i+4)*0.9, sa=(0.18+pr(seed,i+8)*0.3)*main;
+      const sr=0.5+pr(seed,i+4)*0.9, sa=(0.18+pr(seed,i+8)*0.3)*m2;
       ctx.fillStyle=rgba(bright(glowB,0.2),sa);
       ctx.beginPath();ctx.arc(px,py,sr,0,Math.PI*2);ctx.fill();
     }
@@ -250,6 +278,8 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
       ctx.fillStyle=rgba(bright(glowB,0.2),0.4*main);
       ctx.beginPath();ctx.arc(ex,ey,0.7,0,Math.PI*2);ctx.fill();
     }
+    /* 金影后景右侧红褐螺旋星系（对照视频 A 双律升华段） */
+    spiralGalaxy(ctx,x+R*0.55,y-R*0.12,R*0.55,base,glowB,env,t,seed+23,1,0.8,[150,90,60]);
   }
 
   /* 虚影剪影本体（半透明光晕轮廓，不画五官） */
@@ -257,9 +287,9 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
   if(figH>1){
     /* 头部光晕 */
     glow(ctx,x,y-figH*0.62,6+2*peak,glowB,0.55*main);
-    /* 构形段漂浮水晶棱面（后景碎片，退后缩小不抢主体） */
-    crystal(ctx,x-14,y-figH*0.34,4.2,base,glowB,env,t,seed+0.3);
-    crystal(ctx,x+14,y-figH*0.14,3.8,base,glowB,env,t,seed+0.7);
+    /* 构形段漂浮晶体簇（后景碎片，退后缩小不抢主体） */
+    crystalCluster(ctx,x-14,y-figH*0.34,4.2,base,glowB,env,t,seed+0.3);
+    crystalCluster(ctx,x+14,y-figH*0.14,3.8,base,glowB,env,t,seed+0.7);
     /* 肩身剪影轮廓：方向明暗渐变（左上受光亮 / 右下背光暗） */
     const bodyGrad=ctx.createLinearGradient(x-9,y-figH*0.5,x+9,y+figH*0.4);
     bodyGrad.addColorStop(0,rgba(bright(base,0.22),0.30*main));
