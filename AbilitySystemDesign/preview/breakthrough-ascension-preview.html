@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>突破演出 · 十三阶世界观精修预览 · #459</title>
+<style>
+  :root{
+    --bg:#12101c; --panel:#1c1828; --line:#2e2840; --txt:#e8e3f5;
+    --sub:#9a90b8; --accent:#b07cff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:"Noto Sans SC",system-ui,-apple-system,"Microsoft YaHei",sans-serif;
+    min-height:100vh; padding:18px 20px 40px;
+  }
+  header.topbar{margin-bottom:14px}
+  header h1{font-size:19px;font-weight:700;letter-spacing:.5px}
+  header .sub{color:var(--sub);font-size:13px;margin-top:4px;line-height:1.6}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:8px;
+    padding:7px 11px;font-size:12.5px;color:var(--sub)}
+  .chip b{color:var(--txt)}
+  .group-title{font-size:14px;font-weight:600;margin:20px 0 10px;display:flex;align-items:center;gap:8px}
+  .group-title .tag{font-size:11px;border-radius:6px;padding:2px 8px;color:#12101c;font-weight:700;background:var(--accent)}
+  .group-title .hint{font-size:11.5px;color:var(--sub);font-weight:400}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;
+    display:flex;flex-direction:column;gap:8px}
+  .canvas-wrap{position:relative;border:1px solid var(--line);border-radius:10px;
+    aspect-ratio:1/1;overflow:hidden;
+    background-image:linear-gradient(#221d33 1px,transparent 1px),linear-gradient(90deg,#221d33 1px,transparent 1px);
+    background-size:22px 22px;background-color:#0d0b15;}
+  canvas{width:100%;height:100%;display:block}
+  .meta .name{font-size:13.5px;font-weight:600}
+  .meta .kv{font-size:11.5px;color:var(--sub);margin-top:2px}
+  .kv .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+  .vibe{font-size:11.5px;color:var(--sub);line-height:1.55;border-top:1px dashed var(--line);padding-top:7px}
+  .params{font-size:11px;color:var(--sub);line-height:1.6}
+  .params .el{display:inline-block;background:#2a2340;border-radius:4px;padding:1px 6px;margin:1px 2px 1px 0}
+  details.about{margin-top:24px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  details.about summary{cursor:pointer;font-size:13px;color:var(--sub)}
+  details.about ul{margin:10px 0 0 18px;font-size:12px;color:var(--sub);line-height:1.75}
+  details.about li{margin-bottom:4px}
+  code{background:#2a2340;border-radius:4px;padding:1px 5px;font-size:11px}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>基因修炼 · 突破演出十三阶世界观精修预览（#459）</h1>
+    <span class="sub">按境界谱系（觉醒 → 13 阶登神/超神）逐档分化母题与配色阶梯。本页为<b>离线占位几何预览</b>：不启动游戏、不接实机代码；图元映射既有程序化原语，配色与母题为建议方案，观感验收后再回灌 <code>RealmBreakthroughFx</code> / <code>BreakthroughCeremony</code>。</span>
+  </header>
+
+  <div class="chips">
+    <div class="chip">谱系：<b>13 阶</b>（F/E/D/C/B/A/S/称号/天灾/使徒/登神/真神/超神）</div>
+    <div class="chip">编排：<b>蓄力生长 → 核心爆发 → 驻留收束</b> 三段，对齐实机 Windup/Charge/Release/Impact/Settle</div>
+    <div class="chip">母题：复用既有原语语义（环/震波/光柱/球核/链/碎片/领域环/龙蛇/法轮/白幕），<b>不新造图元</b></div>
+    <div class="chip">口径：颜色为派生示例，<b>待观感验收</b>；缺字/帧书/人形虚影不在本预览范围</div>
+  </div>
+
+  <div id="groups"></div>
+
+  <details class="about">
+    <summary>现役演出问题对照与精修口径（依据实机代码）</summary>
+    <ul>
+      <li><b>两套叠加、色系错位</b>：成功突破同时播放 <code>BreakthroughCeremony</code>（震环 + ≥11 龙蛇 + ≥13 天辉/法轮/白幕）与 <code>PlayBreakthroughAscension</code>（6 档 Burst+火花+域环+冲击波+慢镜）。两套配色表各自为政，7-9 天灾与 10-12 使徒/登神/真神混色。</li>
+      <li><b>档位过粗</b>：现役 Ascension 仅分 2-3 / 4-6 / 7-9 / 10-12 四档同色同构，世界观每阶的质变（突变→调控→场域→具象→干涉→解析→破界）没有视觉区分。</li>
+      <li><b>低阶母题单薄</b>：1-3 阶只有火花 + Burst 光球，缺"基因锁解开 / 序列共振 / 肉身强化"的递进母题。</li>
+      <li><b>神阶缺专属意象</b>：10 破界（挣脱维度界限）、11 登神（御空/化身/圣所）、12 真神（维度空间投影/永续闭环）、13 超神（永恒神国/执掌本源/孕育神眷）在现役演出中仅靠慢镜 + 金色冲击波表达。</li>
+      <li><b>本预览分组</b>：低阶蓄能（1-3）、中阶成域（4-6）、高阶显法（7-9）、神阶登圣（10-13）；每阶母题与配色独立成档，神阶叠加既有龙蛇/天辉/法轮/白幕链。</li>
+      <li><b>落地约束</b>：回灌时只在既有 Fx 门面内编排原语；不内嵌字体、不抽轮廓、不抄外部 MOD 符号；高阶人形虚影/帧书属美术资源线，待另行验收。</li>
+    </ul>
+  </details>
+
+<script>
+/* ================= 谱系数据（依据 CodeWiki/04-realm-cultivation.md 表 + feature_tier 文案） ================= */
+const TIERS=[
+  {t:1, name:"觉醒", role:"超能者", hue:"#ffd98a", motif:"glimmer",
+   vibe:"基因锁首解，超能因子开始表达，可微弱引导超能能量。",
+   elems:["微光上浮","无环","短寿命"]},
+  {t:2, name:"E级", role:"共振者", hue:"#ffce6b", motif:"resonance",
+   vibe:"能量与基因序列形成稳定循环，同染色体基因产生连锁共鸣。",
+   elems:["双环共振","双向脉冲","对称散点"]},
+  {t:3, name:"D级", role:"强化者", hue:"#ffe6a8", motif:"bolster",
+   vibe:"基因显现全面展开，肉身全面优化，能力消耗降低、身体抗性提升。",
+   elems:["光球成型","外环","向上散点"]},
+  {t:4, name:"C级", role:"突变者", hue:"#7cc4ff", motif:"mutation",
+   vibe:"基因层面定向突变，深度优化，免疫疾病与中毒，寿命大幅延长。",
+   elems:["分叉突变枝","青环","枝端光点"]},
+  {t:5, name:"B级", role:"调控者", hue:"#6fb6f2", motif:"channel",
+   vibe:"能量输出精准入微，失控增长减半，可形成稳定基因组合。",
+   elems:["双节点链","精准短束","无大环"]},
+  {t:6, name:"A级", role:"场域者", hue:"#55a8ff", motif:"domain",
+   vibe:"能量外放形成专属场域，界内基因组合效果增幅并压制敌人。",
+   elems:["铺场领域环","环内刻度","驻留场域"]},
+  {t:7, name:"S级", role:"具象者", hue:"#e8ecff", motif:"materialize",
+   vibe:"掌握基因构形规律，精神意志稳固，组合可凝聚成实体形态攻击。",
+   elems:["实体球核","环绕构形碎片","轨道旋转"]},
+  {t:8, name:"称号级", role:"干涉者", hue:"#dfe6ff", motif:"lawbearer",
+   vibe:"通晓物理规则，可局部影响物理常数，攻击附带本源伤害。",
+   elems:["法则刻线环","径向符线","折射弧"]},
+  {t:9, name:"天灾级", role:"解析者", hue:"#b9a6ff", motif:"originator",
+   vibe:"回归基因本源，解析万物基因本源与能量构成，可解锁终极态基因。",
+   elems:["本源放射","解析网格","中心爆点"]},
+  {t:10, name:"使徒级", role:"破界者", hue:"#5fe6cf", motif:"realmbreaker",
+   vibe:"脱离原种族成为独立种族，空间感知挣脱维度界限，跨空间感知。",
+   elems:["破界裂隙弧","错位双环","慢镜聚焦"]},
+  {t:11, name:"登神级", role:"圣所之主", hue:"#f2d07a", motif:"sanctuary",
+   vibe:"失控逐年消解，常御空而行，可凝聚基因化身远程作战，可创立宗教。",
+   elems:["御空光柱","龙蛇环绕弧","化身虚影点"]},
+  {t:12, name:"真神级", role:"飞升者", hue:"#c9a8ff", motif:"ascended",
+   vibe:"形成永续能量闭环，不朽肉身，个人维度空间投影激活。",
+   elems:["维度投影盘","闭环光环","悬浮碎点"]},
+  {t:13, name:"超神", role:"真神", hue:"#ffd23f", motif:"truegod",
+   vibe:"固化永恒维度空间，执掌完整基因本源，可孕育神眷，其名不随世逝。",
+   elems:["永恒多层环","天辉爆核","法轮齿","成道白幕"]}
+];
+
+const GROUPS=[
+  {title:"低阶 · 蓄能", hint:"1-3 阶：从觉醒微光到肉身强化，母题由散点向成球递进", tags:"蓄能"},
+  {title:"中阶 · 成域", hint:"4-6 阶：突变、调控到外放成场，母题由枝链向领域环递进", tags:"成域"},
+  {title:"高阶 · 显法", hint:"7-9 阶：具象、干涉法则到本源解析，母题由实体向纹网递进", tags:"显法"},
+  {title:"神阶 · 登圣", hint:"10-13 阶：破界、登神、真神到超神，叠加既有龙蛇/天辉/法轮/白幕链", tags:"登圣"}
+];
+
+/* ================= 工具 ================= */
+const OFF=96, SCALE=2;
+const clamp01=v=>Math.max(0,Math.min(1,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+function hexRgb(hex){const n=parseInt(hex.slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255];}
+function rgba(base,a){return `rgba(${base[0]|0},${base[1]|0},${base[2]|0},${clamp01(a)})`;}
+function bright(base,k){return base.map(c=>Math.min(255,c+(255-c)*k));}
+function dark(base,k){return base.map(c=>c*k);}
+/* 确定性伪随机（按 seed+i），避免每帧闪烁 */
+function pr(seed,i){const x=Math.sin(seed*127.1+i*311.7)*43758.5453;return x-Math.floor(x);}
+
+/* 阶段信封：charge 蓄力生长 / main 爆发驻留 / peak 锐度 / settle 收束余烬 */
+function envAt(p){
+  const charge=clamp01(p/0.26);
+  const main=p<0.26?0:clamp01((p-0.26)/0.12)*(p<0.72?1:clamp01(1-(p-0.72)/0.18));
+  const peak=clamp01(1-Math.abs(p-0.36)/0.10);
+  const settle=p>0.82?clamp01(1-(p-0.82)/0.18):0;
+  return {charge,main,peak,settle};
+}
+
+/* ================= 基础图元 ================= */
+function glow(ctx,x,y,r,base,a){
+  if(a<=0.01||r<=0.1)return;
+  const g=ctx.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,rgba(bright(base,0.4),a));
+  g.addColorStop(0.55,rgba(base,a*0.55));
+  g.addColorStop(1,rgba(base,0));
+  ctx.fillStyle=g;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
+function ring(ctx,x,y,r,base,a,lw){
+  if(a<=0.01||r<=0.1)return;
+  ctx.strokeStyle=rgba(base,a);ctx.lineWidth=lw||1.2;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
+}
+function dot(ctx,x,y,r,base,a){
+  if(a<=0.01)return;
+  ctx.fillStyle=rgba(bright(base,0.25),a);
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
+function radialTicks(ctx,x,y,r,count,len,base,a,lw){
+  ctx.strokeStyle=rgba(base,a);ctx.lineWidth=lw||1;
+  for(let i=0;i<count;i++){
+    const ang=i/count*Math.PI*2;
+    const x1=x+Math.cos(ang)*r, y1=y+Math.sin(ang)*r;
+    const x2=x+Math.cos(ang)*(r-len), y2=y+Math.sin(ang)*(r-len);
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  }
+}
+
+/* ================= 母题分派 ================= */
+function drawMotif(ctx,m,x,y,base,env,t,seed){
+  const grow=env.charge, main=env.main, peak=env.peak, settle=env.settle;
+  ctx.globalCompositeOperation="lighter";
+
+  switch(m){
+    case "glimmer":{
+      glow(ctx,x,y,3+1.6*grow,base,0.7*main);
+      dot(ctx,x,y,1.4*grow,bright(base,0.3),0.9*main);
+      for(let i=0;i<3;i++){
+        const dx=(pr(seed,i)-0.5)*10, rise=6+pr(seed,i+9)*6;
+        const yy=y-2-rise*settle, xx=x+dx*settle;
+        dot(ctx,xx,yy,1.1,base,0.6*(1-settle));
+      }
+      break;}
+    case "resonance":{
+      const pulse=1+0.07*Math.sin(t*6+seed);
+      ring(ctx,x,y,10*pulse,base,0.7*main,1.2);
+      ring(ctx,x,y,16*pulse,dark(base,0.8),0.5*main,1);
+      for(const s of[-1,1]){
+        const px=x+s*10*pulse, py=y;
+        dot(ctx,px,py,1.6,bright(base,0.3),0.8*main);
+      }
+      for(let i=0;i<4;i++){
+        const a=pr(seed,i)*Math.PI*2;
+        dot(ctx,x+Math.cos(a)*13,y+Math.sin(a)*13,0.9,base,0.4*main);
+      }
+      break;}
+    case "bolster":{
+      const r=4*grow;
+      glow(ctx,x,y,r+3,base,0.8*main);
+      dot(ctx,x,y,r*0.7,bright(base,0.35),0.95*main);
+      ring(ctx,x,y,15*grow+3,base,0.55*main,1.2);
+      for(let i=0;i<5;i++){
+        const dx=(pr(seed,i)-0.5)*14, rise=4+pr(seed,i+5)*8;
+        dot(ctx,x+dx,y-rise*settle,1,base,0.55*(1-settle));
+      }
+      break;}
+    case "mutation":{
+      glow(ctx,x,y,4*grow,base,0.6*main);
+      dot(ctx,x,y,2.4*grow,bright(base,0.3),0.9*main);
+      ctx.strokeStyle=rgba(base,0.75*main);ctx.lineWidth=1.3;
+      for(const s of[-1,1]){
+        ctx.beginPath();ctx.moveTo(x,y);
+        ctx.lineTo(x+s*4,y-5);
+        ctx.lineTo(x+s*8,y-9);
+        ctx.moveTo(x+s*4,y-5);
+        ctx.lineTo(x+s*2,y-10);
+        ctx.stroke();
+      }
+      ring(ctx,x,y,14,base,0.45*main,1);
+      for(const s of[-1,1])dot(ctx,x+s*8,y-9,1.2,bright(base,0.2),0.7*main);
+      break;}
+    case "channel":{
+      const lx=x-7, rx=x+7;
+      dot(ctx,lx,y,2.2,bright(base,0.2),0.85*main);
+      dot(ctx,rx,y,2.2,bright(base,0.2),0.85*main);
+      ctx.strokeStyle=rgba(base,0.7*main);ctx.lineWidth=1.2;
+      ctx.beginPath();ctx.moveTo(lx,y);ctx.lineTo(rx,y);ctx.stroke();
+      ctx.strokeStyle=rgba(bright(base,0.3),0.6*peak);ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.moveTo(x-2,y);ctx.lineTo(x+2,y);ctx.stroke();
+      for(let i=0;i<3;i++)dot(ctx,x+(pr(seed,i)-0.5)*16,y+(pr(seed,i+3)-0.5)*10,0.9,base,0.4*main);
+      break;}
+    case "domain":{
+      const R=17*grow+2;
+      ring(ctx,x,y,R,base,0.6*main,1.4);
+      ring(ctx,x,y,R-3,dark(base,0.85),0.4*main,1);
+      radialTicks(ctx,x,y,R-1,12,2.4,bright(base,0.2),0.6*main,1);
+      glow(ctx,x,y,5,base,0.5*main);
+      dot(ctx,x,y,2,bright(base,0.3),0.85*main);
+      break;}
+    case "materialize":{
+      glow(ctx,x,y,5*grow+2,base,0.7*main);
+      dot(ctx,x,y,3.4*grow,bright(base,0.4),0.95*main);
+      const n=6, orbit=12;
+      for(let i=0;i<n;i++){
+        const a=t*1.4+i/n*Math.PI*2;
+        const px=x+Math.cos(a)*orbit, py=y+Math.sin(a)*orbit*0.85;
+        ctx.fillStyle=rgba(base,0.7*main);
+        ctx.beginPath();
+        ctx.moveTo(px,py-1.6);ctx.lineTo(px+1.5,py+1.2);ctx.lineTo(px-1.5,py+1.2);
+        ctx.closePath();ctx.fill();
+      }
+      break;}
+    case "lawbearer":{
+      ring(ctx,x,y,15,base,0.6*main,1.2);
+      radialTicks(ctx,x,y,15,12,3,bright(base,0.2),0.65*main,1);
+      ctx.strokeStyle=rgba(bright(base,0.3),0.55*main);ctx.lineWidth=1;
+      ctx.beginPath();ctx.arc(x,y,10,-0.4,1.2);ctx.stroke();
+      ctx.beginPath();ctx.arc(x,y,7,2.0,3.6);ctx.stroke();
+      glow(ctx,x,y,3.5,base,0.5*main);
+      break;}
+    case "originator":{
+      const n=8;
+      ctx.strokeStyle=rgba(base,0.6*main);ctx.lineWidth=1;
+      for(let i=0;i<n;i++){
+        const a=i/n*Math.PI*2+t*0.2;
+        ctx.beginPath();ctx.moveTo(x+Math.cos(a)*4,y+Math.sin(a)*4);
+        ctx.lineTo(x+Math.cos(a)*17,y+Math.sin(a)*17);ctx.stroke();
+      }
+      /* 解析网格 */
+      ctx.strokeStyle=rgba(dark(base,0.7),0.35*main);ctx.lineWidth=0.6;
+      for(const gx of[-6,0,6]){ctx.beginPath();ctx.moveTo(x+gx,y-12);ctx.lineTo(x+gx,y+12);ctx.stroke();}
+      for(const gy of[-6,0,6]){ctx.beginPath();ctx.moveTo(x-12,y+gy);ctx.lineTo(x+12,y+gy);ctx.stroke();}
+      glow(ctx,x,y,5+2*peak,bright(base,0.2),0.8*main);
+      dot(ctx,x,y,2.2,bright(base,0.4),0.95*main);
+      break;}
+    case "realmbreaker":{
+      /* 错位双环 */
+      ring(ctx,x-2,y,13,base,0.55*main,1.2);
+      ring(ctx,x+2,y+1,9,dark(base,0.8),0.5*main,1);
+      /* 裂隙弧（缺口） */
+      ctx.strokeStyle=rgba(bright(base,0.3),0.7*main);ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.arc(x,y,16,0.5,2.2);ctx.stroke();
+      ctx.beginPath();ctx.arc(x,y,16,3.6,5.0);ctx.stroke();
+      /* 破界错位碎片 */
+      for(let i=0;i<3;i++){
+        const dx=(pr(seed,i)-0.5)*18, dy=(pr(seed,i+3)-0.5)*14;
+        dot(ctx,x+dx,y+dy,1.1,base,0.5*main);
+      }
+      glow(ctx,x,y,4,base,0.55*main);
+      break;}
+    case "sanctuary":{
+      /* 御空光柱 */
+      const grad=ctx.createLinearGradient(x,y,x,y-22);
+      grad.addColorStop(0,rgba(base,0.5*main));
+      grad.addColorStop(1,rgba(base,0));
+      ctx.fillStyle=grad;
+      ctx.fillRect(x-1.6,y-22,3.2,22);
+      /* 龙蛇环绕弧 */
+      ctx.strokeStyle=rgba(base,0.65*main);ctx.lineWidth=1.3;
+      ctx.beginPath();
+      for(let i=0;i<=20;i++){
+        const u=i/20, a=u*Math.PI*2;
+        const px=x+Math.cos(a)*13, py=y+Math.sin(a)*4+Math.sin(u*Math.PI*4+t*2)*1.5;
+        i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+      }
+      ctx.stroke();
+      /* 化身虚影点 */
+      dot(ctx,x-6,y-3,1.6,dark(base,0.8),0.6*main);
+      dot(ctx,x+6,y-3,1.6,dark(base,0.8),0.6*main);
+      glow(ctx,x,y,4.5,bright(base,0.2),0.6*main);
+      break;}
+    case "ascended":{
+      /* 维度投影盘（压扁椭圆） */
+      ctx.fillStyle=rgba(dark(base,0.7),0.35*main);
+      ctx.beginPath();ctx.ellipse(x,y+4,15,5,0,0,Math.PI*2);ctx.fill();
+      /* 闭环光环 */
+      ring(ctx,x,y,12,base,0.6*main,1.2);
+      ring(ctx,x,y,8,dark(base,0.85),0.4*main,1);
+      /* 悬浮碎点 */
+      for(let i=0;i<5;i++){
+        const dx=(pr(seed,i)-0.5)*20, dy=-4-pr(seed,i+5)*10;
+        dot(ctx,x+dx,y+dy,1,base,0.5*main);
+      }
+      glow(ctx,x,y,4,base,0.55*main);
+      break;}
+    case "truegod":{
+      /* 成道白幕（全屏淡白，峰值锐度） */
+      ctx.globalCompositeOperation="source-over";
+      ctx.fillStyle=`rgba(255,255,255,${0.18*peak})`;
+      ctx.fillRect(0,0,OFF,OFF);
+      ctx.globalCompositeOperation="lighter";
+      /* 永恒多层环 */
+      ring(ctx,x,y,17,base,0.55*main,1.2);
+      ring(ctx,x,y,13,dark(base,0.8),0.5*main,1);
+      ring(ctx,x,y,9,bright(base,0.2),0.45*main,1);
+      /* 法轮齿 */
+      radialTicks(ctx,x,y,18,12,3,bright(base,0.3),0.6*main,1.2);
+      /* 天辉爆核 */
+      glow(ctx,x,y,8+3*peak,bright(base,0.2),0.85*main);
+      dot(ctx,x,y,3,bright(base,0.45),0.95*main);
+      break;}
+  }
+  ctx.globalCompositeOperation="source-over";
+}
+
+/* ================= 建卡片 ================= */
+const cards=[];
+function buildCard(s,grid){
+  const card=document.createElement("div");card.className="card";
+  const wrap=document.createElement("div");wrap.className="canvas-wrap";
+  const cv=document.createElement("canvas");cv.width=OFF*SCALE;cv.height=OFF*SCALE;
+  wrap.appendChild(cv);
+  const meta=document.createElement("div");meta.className="meta";
+  const el=s.elems.map(e=>`<span class="el">${e}</span>`).join("");
+  meta.innerHTML=
+    `<div class="name">${s.t} · ${s.name} <span style="color:var(--sub);font-weight:400">${s.role}</span></div>
+     <div class="kv"><span class="dot" style="background:${s.hue}"></span>建议配色 ${s.hue}</div>
+     <div class="vibe">${s.vibe}</div>
+     <div class="params">${el}</div>`;
+  card.appendChild(wrap);card.appendChild(meta);
+  grid.appendChild(card);
+  cards.push({cv,s,phase:s.t*0.11});
+}
+
+const groupsEl=document.getElementById("groups");
+GROUPS.forEach((g,gi)=>{
+  const sec=document.createElement("div");
+  const title=document.createElement("div");title.className="group-title";
+  title.innerHTML=`<span class="tag">${g.tags}</span><span>${g.title}</span><span class="hint">${g.hint}</span>`;
+  sec.appendChild(title);
+  const grid=document.createElement("div");grid.className="grid";
+  const tiers=TIERS.slice(gi*3, gi===3?13:gi*3+3);
+  tiers.forEach(s=>buildCard(s,grid));
+  sec.appendChild(grid);
+  groupsEl.appendChild(sec);
+});
+
+/* ================= 演出循环 ================= */
+const CYCLE=2.4;
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(0.1,(now-last)/1000);last=now;
+  cards.forEach(c=>{
+    const ctx=c.cv.getContext("2d");
+    ctx.setTransform(SCALE,0,0,SCALE,0,0);
+    ctx.clearRect(0,0,OFF,OFF);
+    const base=hexRgb(c.s.hue);
+    const t=((now/1000)+c.phase)%CYCLE;
+    const p=t/CYCLE, env=envAt(p);
+    env.main=Math.max(env.main,0.28);   /* 常驻结构保底可见，避免定格收束段看空卡；爆发高光仍由 peak 体现 */
+    drawMotif(ctx,c.s.motif,OFF/2,OFF/2+2,base,env,t,c.s.t);
+  });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
