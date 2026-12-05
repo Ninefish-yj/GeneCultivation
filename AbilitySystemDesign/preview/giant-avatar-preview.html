@@ -71,6 +71,7 @@
       <li><b>程序化层（代码图元）</b>：多层同心椭圆环阵、刻度节点、放射脉络、点阵星轨、螺旋星系点、光焰/羽幔衣袂样条飘动、剪影光晕、<b>水晶棱面线框多面体（半透明切面 + 棱边白高光 + 切面亮斑，构形段漂浮）</b>、轮廓棱边冷白描边、日轮/黑裂隙、绕身星点、上浮光柱、突破单位投影暗影；随信封与时间驱动，复用 <code>CombatFxArt</code>/<code>FxEase</code> 现有地基，不进图集。</li>
       <li><b>图集规格与打包</b>：归一同一画布、底边对齐、透明底单色剪影；目录 <code>GameResources/avatar/</code>，文件名 ASCII（<code>avatar_11_f0.png</code> 类）；加载沿用 <code>SealGlyphCache</code> 双通道（<code>Resources.Load&lt;Sprite&gt;</code> 优先，失败回退磁盘 NCMS）。帧速跟随突破信封：显相段插值播放、驻留段定格捧护帧、收束段淡出，不做长循环帧书。图集剪影叠 <code>Behind</code> 层于单位身后，环阵/光环落 Ground/Behind，绕身星点落 Over。</li>
       <li><b>现有 Fx 地基</b>：<code>CombatFxCore</code> 对象池、<code>FxEase.Ring/Shockwave</code>、<code>DomainCircle</code>、<code>CombatFxCinema</code>（慢镜/冻结/暗幕/白幕）、<code>CombatSpotlight</code>、<code>BreakthroughCameraFx</code>；虚影叠 <code>Behind</code> 层于单位身后。</li>
+      <li><b>精度边界（三层）</b>：① 本离线样板是几何占位，只验构图/配色/母题/信封节奏，不代表实机最终像素；② 实机程序化氛围层回灌时接 <code>CombatFxArt.Detailed.*</code> 精细烘焙图元（SDF 多层臂瓣、Fbm 噪声颗粒、细环纹、切面明暗、白核过曝衰减），不只挂基础 Burst/Sparks；③ 本体衣褶/发丝/手型/纱质叠压实体感归帧动画图集，程序化不强行替代。</li>
       <li><b>挂接点预留</b>：11/12 突破成功后由 Ascension 铺场链按阶位调用虚影门面；门面独立于条目招式与领域展开，不新造手绘帧书人形。</li>
       <li><b>单位上浮实机口径</b>：仪式开始快照 <code>position_height / velocity / under_forces / flying / hitbox_bonus_height</code>；上升段按信封曲线插值抬升到虚影胸腹前，期间 <code>skipBehaviour</code> 冻结行为防跳跃挥空；驻留捧护后收束复位，11/12 突破后由 <code>HighTierFlight</code> 接管常驻御空高度，不做演出期常驻悬空。影子/选中盒/岩浆液体判定随高度一并复位。</li>
     </ul>
@@ -116,7 +117,8 @@ function envAt(p){
 function glow(ctx,x,y,r,base,a){
   if(a<=0.01||r<=0.1)return;
   const g=ctx.createRadialGradient(x,y,0,x,y,r);
-  g.addColorStop(0,rgba(bright(base,0.4),a));
+  g.addColorStop(0,rgba(bright(base,0.7),a));
+  g.addColorStop(0.18,rgba(bright(base,0.4),a*0.85));
   g.addColorStop(0.55,rgba(base,a*0.5));
   g.addColorStop(1,rgba(base,0));
   ctx.fillStyle=g;
@@ -193,9 +195,19 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
   /* 地面多层椭圆环阵（随蓄势生长） */
   const R=20*grow;
   ellipseRing(ctx,x,y+14,R,R*0.34,base,0.5*main,1.3);
+  ellipseRing(ctx,x,y+14,R*0.88,R*0.30,bright(base,0.1),0.28*main,0.7);
   ellipseRing(ctx,x,y+14,R*0.72,R*0.24,dark(base,0.8),0.4*main,1);
   ellipseRing(ctx,x,y+14,R*0.46,R*0.15,bright(base,0.15),0.35*main,1);
   ticks(ctx,x,y+14,R,R*0.34,14,2.6,bright(base,0.2),0.5*main,1);
+  /* 环上错落碎晶小点（大小/亮度按种子参差） */
+  for(let i=0;i<16;i++){
+    const a=i/16*Math.PI*2+pr(seed,i)*0.2;
+    const rr=R*(0.55+pr(seed,i+9)*0.4);
+    const px=x+Math.cos(a)*rr, py=y+14+Math.sin(a)*rr*0.34;
+    const sr=0.5+pr(seed,i+3)*0.8, sa=(0.25+pr(seed,i+5)*0.45)*main;
+    ctx.fillStyle=rgba(bright(glowB,0.2),sa);
+    ctx.beginPath();ctx.arc(px,py,sr,0,Math.PI*2);ctx.fill();
+  }
 
   if(spec.kind==="ascended"){
     /* 深空轨道环 + 螺旋星系点（后景，降透明退远） */
@@ -209,8 +221,9 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
       const a=i/22*Math.PI*2+t*0.15;
       const rr=R*(0.6+pr(seed,i)*0.7);
       const px=x+Math.cos(a)*rr, py=y+Math.sin(a)*rr*0.32;
-      ctx.fillStyle=rgba(bright(glowB,0.2),0.30*main);
-      ctx.beginPath();ctx.arc(px,py,0.8,0,Math.PI*2);ctx.fill();
+      const sr=0.5+pr(seed,i+4)*0.9, sa=(0.18+pr(seed,i+8)*0.3)*main;
+      ctx.fillStyle=rgba(bright(glowB,0.2),sa);
+      ctx.beginPath();ctx.arc(px,py,sr,0,Math.PI*2);ctx.fill();
     }
   } else {
     /* 放射脉络（万灵归心） */
