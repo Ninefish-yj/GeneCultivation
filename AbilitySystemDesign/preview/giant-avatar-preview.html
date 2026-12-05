@@ -67,8 +67,8 @@
       <li><b>视频 A《归一境·万灵称量》金调</b> → 11 登神级·圣所之主：阵中蓄势 → 双律构形 → 万灵归心脉络 → 三波环阵丈量 → 长发光焰巨灵显相驻留。对齐世界观：本源圣化、御空而行、凝聚基因化身远程作战、创立宗教。</li>
       <li><b>视频 B《执道境·诸星绕身》银灰调</b> → 12 真神级·飞升者：点阵环阵抬升 → 切场深空星轨 → 灰袍无面巨灵双手捧护 → 日轮/黑裂隙诸星绕身。对齐世界观：永续能量闭环、不朽肉身、个人维度空间投影激活。</li>
       <li><b>分镜信封</b>：蓄势环阵生长 → 构形星轨/脉络展开 → 虚影显相峰值 → 捧护驻留绕身 → 透明化收束回流，对齐实机 Windup/Charge/Release/Impact/Settle。</li>
-      <li><b>帧动画层（图集）</b>：巨灵本体姿态走关键帧帧书——显相成形 → 双手捧护收拢 → 收束虚化，3 套姿态关键帧、其间补 1–2 帧过渡；只出无面头部/肩身/垂落衣袂褶皱的实体剪影，不画五官、不画手指、不复刻参考视频造型。纯色（白/灰）剪影底图，运行时按阶位配色程序染色，11/12 共用同一灰度剪影。</li>
-      <li><b>程序化层（代码图元）</b>：多层同心椭圆环阵、刻度节点、放射脉络、点阵星轨、螺旋星系点、光焰/羽幔衣袂样条飘动、剪影光晕、日轮/黑裂隙、绕身星点、上浮光柱、突破单位投影暗影；随信封与时间驱动，复用 <code>CombatFxArt</code>/<code>FxEase</code> 现有地基，不进图集。</li>
+      <li><b>帧动画层（图集）</b>：巨灵本体姿态走关键帧帧书——显相成形 → 双手捧护收拢 → 收束虚化，3 套姿态关键帧、其间补 1–2 帧过渡；无面头部/肩身/垂落衣袂褶皱的实体剪影，带半透明纱质叠层（多层灰度 alpha）与冷白勾边。不画五官、不画手指、不复刻参考视频造型。纯色（白/灰）剪影底图，运行时按阶位配色程序染色，11/12 共用同一灰度剪影。</li>
+      <li><b>程序化层（代码图元）</b>：多层同心椭圆环阵、刻度节点、放射脉络、点阵星轨、螺旋星系点、光焰/羽幔衣袂样条飘动、剪影光晕、<b>水晶棱面线框多面体（半透明切面 + 棱边白高光 + 切面亮斑，构形段漂浮）</b>、轮廓棱边冷白描边、日轮/黑裂隙、绕身星点、上浮光柱、突破单位投影暗影；随信封与时间驱动，复用 <code>CombatFxArt</code>/<code>FxEase</code> 现有地基，不进图集。</li>
       <li><b>图集规格与打包</b>：归一同一画布、底边对齐、透明底单色剪影；目录 <code>GameResources/avatar/</code>，文件名 ASCII（<code>avatar_11_f0.png</code> 类）；加载沿用 <code>SealGlyphCache</code> 双通道（<code>Resources.Load&lt;Sprite&gt;</code> 优先，失败回退磁盘 NCMS）。帧速跟随突破信封：显相段插值播放、驻留段定格捧护帧、收束段淡出，不做长循环帧书。图集剪影叠 <code>Behind</code> 层于单位身后，环阵/光环落 Ground/Behind，绕身星点落 Over。</li>
       <li><b>现有 Fx 地基</b>：<code>CombatFxCore</code> 对象池、<code>FxEase.Ring/Shockwave</code>、<code>DomainCircle</code>、<code>CombatFxCinema</code>（慢镜/冻结/暗幕/白幕）、<code>CombatSpotlight</code>、<code>BreakthroughCameraFx</code>；虚影叠 <code>Behind</code> 层于单位身后。</li>
       <li><b>挂接点预留</b>：11/12 突破成功后由 Ascension 铺场链按阶位调用虚影门面；门面独立于条目招式与领域展开，不新造手绘帧书人形。</li>
@@ -162,6 +162,29 @@ function veil(ctx,x,y,base,env,t,seed,spread,down,count,alpha){
   }
 }
 
+/* 水晶棱面（线框多面体）：半透明切面 + 棱边高光 + 切面亮斑，构形段漂浮 */
+function crystal(ctx,x,y,r,base,glowB,env,t,seed){
+  const m=env.main; if(m<=0.01||r<=0.5) return;
+  const rot=t*0.5+seed*2.1;
+  const cx=Math.cos(rot), sx=Math.sin(rot);
+  /* 八面体 2D 投影顶点 */
+  const top=[x,y-r], bot=[x,y+r];
+  const left=[x-r*cx,y], right=[x+r*cx,y];
+  const back=[x-r*0.55*sx,y-r*0.35], back2=[x+r*0.55*sx,y+r*0.35];
+  /* 半透明切面填充 */
+  ctx.fillStyle=rgba(bright(base,0.18),0.10*m);
+  ctx.beginPath();ctx.moveTo(...top);ctx.lineTo(...right);ctx.lineTo(...bot);ctx.lineTo(...left);ctx.closePath();ctx.fill();
+  ctx.fillStyle=rgba(bright(glowB,0.1),0.08*m);
+  ctx.beginPath();ctx.moveTo(...top);ctx.lineTo(...back);ctx.lineTo(...back2);ctx.closePath();ctx.fill();
+  /* 棱边白高光 */
+  ctx.strokeStyle=rgba(bright(glowB,0.25),0.55*m);ctx.lineWidth=0.9;
+  const edges=[[top,right],[right,bot],[bot,left],[left,top],[top,back],[back,back2],[back2,bot]];
+  edges.forEach(e=>{ctx.beginPath();ctx.moveTo(e[0][0],e[0][1]);ctx.lineTo(e[1][0],e[1][1]);ctx.stroke();});
+  /* 切面亮斑 */
+  ctx.fillStyle=rgba(bright(glowB,0.5),0.5*m);
+  ctx.beginPath();ctx.arc(x+r*0.2*cx,y-r*0.25,0.9,0,Math.PI*2);ctx.fill();
+}
+
 /* ================= 巨灵虚影（程序化剪影占位，无五官） ================= */
 function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
   const grow=env.charge, main=env.main, peak=env.peak;
@@ -204,6 +227,9 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
   if(figH>1){
     /* 头部光晕 */
     glow(ctx,x,y-figH*0.62,6+2*peak,glowB,0.55*main);
+    /* 构形段漂浮水晶棱面（玻璃切面） */
+    crystal(ctx,x-11,y-figH*0.38,6,base,glowB,env,t,seed+0.3);
+    crystal(ctx,x+11,y-figH*0.18,5,base,glowB,env,t,seed+0.7);
     /* 肩身剪影轮廓（水滴/倒梯形） */
     ctx.fillStyle=rgba(dark(base,0.72),0.22*main);
     ctx.beginPath();
@@ -212,6 +238,8 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
     ctx.quadraticCurveTo(x,y+figH*0.42,x+7,y+figH*0.25);
     ctx.quadraticCurveTo(x+9,y-figH*0.3,x,y-figH*0.55);
     ctx.fill();
+    /* 棱边冷白高光（玻璃切面硬边） */
+    ctx.strokeStyle=rgba(bright(glowB,0.2),0.35*main);ctx.lineWidth=0.8;ctx.stroke();
     /* 头部剪影（椭圆，无脸） */
     ctx.fillStyle=rgba(base,0.3*main);
     ctx.beginPath();ctx.ellipse(x,y-figH*0.66,3.4,4.2,0,0,Math.PI*2);ctx.fill();
