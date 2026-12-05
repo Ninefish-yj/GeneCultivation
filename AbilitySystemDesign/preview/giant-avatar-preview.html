@@ -44,6 +44,14 @@
   details.about ul{margin:10px 0 0 18px;font-size:12px;color:var(--sub);line-height:1.75}
   details.about li{margin-bottom:4px}
   code{background:#2a2340;border-radius:4px;padding:1px 5px;font-size:11px}
+  .story{margin-top:22px}
+  .story h2{font-size:14px;color:var(--sub);margin-bottom:10px;font-weight:600}
+  .frames{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  .frame{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+  .frame .fw{aspect-ratio:2/3;border:1px solid var(--line);border-radius:10px;background:#0d0b15;overflow:hidden;position:relative}
+  .frame .fl{font-size:11px;color:var(--sub);margin-top:6px;line-height:1.5}
+  .frame .fl b{color:var(--txt)}
+  .frame .ft{display:inline-block;font-size:10px;background:#2a2340;border-radius:4px;padding:1px 6px;margin-top:3px}
 </style>
 </head>
 <body>
@@ -61,6 +69,11 @@
 
   <div id="cards"></div>
 
+  <div class="story">
+    <h2>剪影关键帧分镜（灰度占位 · 11/12 共用同一剪影，运行时程序染色）</h2>
+    <div class="frames" id="frames"></div>
+  </div>
+
   <details class="about">
     <summary>参考视频分镜对照与落地口径（依据实机代码 / 美术清单）</summary>
     <ul>
@@ -69,7 +82,7 @@
       <li><b>分镜信封</b>：蓄势环阵生长 → 构形星轨/脉络展开 → 虚影显相峰值 → 捧护驻留绕身 → 透明化收束回流，对齐实机 Windup/Charge/Release/Impact/Settle。</li>
       <li><b>帧动画层（图集）</b>：巨灵本体姿态走关键帧帧书——显相成形 → 双手捧护收拢 → 收束虚化，3 套姿态关键帧、其间补 1–2 帧过渡；无面头部/肩身/垂落衣袂褶皱的实体剪影，带半透明纱质叠层（多层灰度 alpha）与冷白勾边。不画五官、不画手指、不复刻参考视频造型。纯色（白/灰）剪影底图，运行时按阶位配色程序染色，11/12 共用同一灰度剪影。</li>
       <li><b>程序化层（代码图元）</b>：多层同心椭圆环阵、刻度节点、放射脉络、点阵星轨、螺旋星系点、光焰/羽幔衣袂样条飘动、剪影光晕、<b>水晶棱面线框多面体（半透明切面 + 棱边白高光 + 切面亮斑，构形段漂浮）</b>、轮廓棱边冷白描边、日轮/黑裂隙、绕身星点、上浮光柱、突破单位投影暗影；随信封与时间驱动，复用 <code>CombatFxArt</code>/<code>FxEase</code> 现有地基，不进图集。</li>
-      <li><b>图集规格与打包</b>：归一同一画布、底边对齐、透明底单色剪影；目录 <code>GameResources/avatar/</code>，文件名 ASCII（<code>avatar_11_f0.png</code> 类）；加载沿用 <code>SealGlyphCache</code> 双通道（<code>Resources.Load&lt;Sprite&gt;</code> 优先，失败回退磁盘 NCMS）。帧速跟随突破信封：显相段插值播放、驻留段定格捧护帧、收束段淡出，不做长循环帧书。图集剪影叠 <code>Behind</code> 层于单位身后，环阵/光环落 Ground/Behind，绕身星点落 Over。</li>
+      <li><b>图集规格与打包</b>：归一同一画布、底边对齐、透明底单色剪影；目录 <code>GameResources/avatar/</code>，文件名 ASCII（<code>avatar_common_f0.png</code> 类，11/12 共用灰度底图、门面染色）；加载沿用 <code>SealGlyphCache</code> 双通道（<code>Resources.Load&lt;Sprite&gt;</code> 优先，失败回退磁盘 NCMS）。关键帧分镜 5 帧：<code>f0 显相成形 → f05 轮廓展开 → f1 捧护收拢（驻留定格）→ f15 抬升散光 → f2 收束虚化</code>；帧速跟随突破信封：显相段插值播放、驻留段定格捧护帧、收束段淡出，不做长循环帧书。图集剪影叠 <code>Behind</code> 层于单位身后，环阵/光环落 Ground/Behind，绕身星点落 Over。完整基线见 <code>docs/巨灵虚影图集规格.md</code>。</li>
       <li><b>现有 Fx 地基</b>：<code>CombatFxCore</code> 对象池、<code>FxEase.Ring/Shockwave</code>、<code>DomainCircle</code>、<code>CombatFxCinema</code>（慢镜/冻结/暗幕/白幕）、<code>CombatSpotlight</code>、<code>BreakthroughCameraFx</code>；虚影叠 <code>Behind</code> 层于单位身后。</li>
       <li><b>精度边界（三层）</b>：① 本离线样板是几何占位，只验构图/配色/母题/信封节奏，不代表实机最终像素；② 实机程序化氛围层回灌时接 <code>CombatFxArt.Detailed.*</code> 精细烘焙图元（SDF 多层臂瓣、Fbm 噪声颗粒、细环纹、切面明暗、白核过曝衰减），不只挂基础 Burst/Sparks；③ 本体衣褶/发丝/手型/纱质叠压实体感归帧动画图集，程序化不强行替代。</li>
       <li><b>挂接点预留</b>：11/12 突破成功后由 Ascension 铺场链按阶位调用虚影门面；门面独立于条目招式与领域展开，不新造手绘帧书人形。</li>
@@ -411,6 +424,71 @@ AVATARS.forEach(s=>{
   card.appendChild(wrap);card.appendChild(meta);
   cardsEl.appendChild(card);
   cards.push({cv,s,phase:s.id*0.13});
+});
+
+/* ================= 剪影关键帧分镜（灰度占位，11/12 共用） ================= */
+const FRAMES=[
+  {id:"f0",  name:"显相成形", env:"main 显相起", alpha:0.35, shoulder:0.55, robe:0.40, head:0.80, gather:false, scatter:0.0},
+  {id:"f05", name:"轮廓展开", env:"main 插值",   alpha:0.60, shoulder:0.75, robe:0.70, head:0.90, gather:false, scatter:0.0},
+  {id:"f1",  name:"捧护收拢", env:"peak / 驻留定格", alpha:1.00, shoulder:1.00, robe:1.00, head:1.00, gather:true,  scatter:0.0},
+  {id:"f15", name:"抬升散光", env:"settle 收束", alpha:0.50, shoulder:0.90, robe:0.85, head:0.95, gather:false, scatter:0.4},
+  {id:"f2",  name:"收束虚化", env:"settle 收尾", alpha:0.12, shoulder:0.70, robe:0.60, head:0.80, gather:false, scatter:1.0}
+];
+const FRAME_W=120, FRAME_H=180;
+const framesEl=document.getElementById("frames");
+const GRAY=[235,235,242];
+
+function drawStoryFrame(ctx,f){
+  const w=FRAME_W, h=FRAME_H, cx=w/2, base=h*0.94, top=h*0.16;
+  const headR=w*0.10*f.head, neckY=top+headR*1.5;
+  const shoulderW=w*0.30*f.shoulder, robeLen=h*0.55*f.robe;
+  const a=f.alpha;
+  /* 身肩剪影（无五官） */
+  ctx.fillStyle=rgba(GRAY,a*0.85);
+  ctx.beginPath();
+  ctx.moveTo(cx-shoulderW*0.4,neckY);
+  ctx.quadraticCurveTo(cx-shoulderW,neckY+h*0.05,cx-shoulderW*0.7,base-robeLen*0.3);
+  ctx.quadraticCurveTo(cx,base,cx+shoulderW*0.7,base-robeLen*0.3);
+  ctx.quadraticCurveTo(cx+shoulderW,neckY+h*0.05,cx+shoulderW*0.4,neckY);
+  ctx.closePath();ctx.fill();
+  /* 头部椭圆（无脸） */
+  ctx.beginPath();ctx.ellipse(cx,top+headR*0.6,headR,headR*1.25,0,0,Math.PI*2);ctx.fill();
+  /* 两侧垂落衣袂/发焰样条 */
+  ctx.strokeStyle=rgba(GRAY,a*0.6);ctx.lineWidth=2.2;ctx.lineCap="round";
+  [-1,1].forEach(sd=>{
+    ctx.beginPath();
+    ctx.moveTo(cx+sd*shoulderW*0.5,neckY+h*0.04);
+    ctx.quadraticCurveTo(cx+sd*shoulderW*1.05,neckY+robeLen*0.5,cx+sd*shoulderW*0.7,base-robeLen*0.1);
+    ctx.stroke();
+  });
+  /* 捧护收拢：胸腹前合拢光带弧（不画手指） */
+  if(f.gather){
+    ctx.strokeStyle=rgba([255,255,255],0.85*a);ctx.lineWidth=1.6;
+    const gy=neckY+h*0.20;
+    ctx.beginPath();ctx.arc(cx,gy,shoulderW*0.55,Math.PI*0.15,Math.PI*0.85);ctx.stroke();
+    ctx.beginPath();ctx.arc(cx,gy,shoulderW*0.55,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
+  }
+  /* 收束散光：轮廓外圈碎点 */
+  if(f.scatter>0){
+    for(let i=0;i<14;i++){
+      const ang=i/14*Math.PI*2+pr(7,i);
+      const rr=shoulderW*(0.9+pr(7,i+3)*0.5);
+      const px=cx+Math.cos(ang)*rr, py=neckY+h*0.15+Math.sin(ang)*rr*1.2;
+      ctx.fillStyle=rgba(GRAY,a*f.scatter*(0.4+pr(7,i+5)*0.6));
+      ctx.beginPath();ctx.arc(px,py,0.8,0,Math.PI*2);ctx.fill();
+    }
+  }
+}
+
+FRAMES.forEach(f=>{
+  const fr=document.createElement("div");fr.className="frame";
+  const fw=document.createElement("div");fw.className="fw";
+  const cv=document.createElement("canvas");cv.width=FRAME_W;cv.height=FRAME_H;
+  fw.appendChild(cv);fr.appendChild(fw);
+  const fl=document.createElement("div");fl.className="fl";
+  fl.innerHTML=`<b>${f.id}</b> · ${f.name}<br><span class="ft">${f.env}</span>`;
+  fr.appendChild(fl);framesEl.appendChild(fr);
+  drawStoryFrame(cv.getContext("2d"),f);
 });
 
 /* ================= 演出循环 ================= */
