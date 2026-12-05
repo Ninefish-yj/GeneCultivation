@@ -53,7 +53,7 @@
   </header>
 
   <div class="chips">
-    <div class="chip">路线：<b>混合</b>——程序化轮廓/衣袂/环阵星轨 + 巨灵本体少量剪影关键帧图集</div>
+    <div class="chip">路线：<b>半程序化 + 帧动画</b>——本体剪影姿态走帧动画图集，环阵/星轨/光焰/衣袂/绕身元素走程序化</div>
     <div class="chip">尺度：<b>满幅捧护大虚影</b>，环绕/护持突破单位</div>
     <div class="chip">合规：神影只做<b>剪影与光晕</b>，不画五官、不画具体形象；不复刻参考视频造型像素</div>
     <div class="chip">13 超神：按既有清单<b>做减法</b>，不上满幅巨灵</div>
@@ -67,7 +67,9 @@
       <li><b>视频 A《归一境·万灵称量》金调</b> → 11 登神级·圣所之主：阵中蓄势 → 双律构形 → 万灵归心脉络 → 三波环阵丈量 → 长发光焰巨灵显相驻留。对齐世界观：本源圣化、御空而行、凝聚基因化身远程作战、创立宗教。</li>
       <li><b>视频 B《执道境·诸星绕身》银灰调</b> → 12 真神级·飞升者：点阵环阵抬升 → 切场深空星轨 → 灰袍无面巨灵双手捧护 → 日轮/黑裂隙诸星绕身。对齐世界观：永续能量闭环、不朽肉身、个人维度空间投影激活。</li>
       <li><b>分镜信封</b>：蓄势环阵生长 → 构形星轨/脉络展开 → 虚影显相峰值 → 捧护驻留绕身 → 透明化收束回流，对齐实机 Windup/Charge/Release/Impact/Settle。</li>
-      <li><b>程序化可承载</b>：多层同心椭圆环阵、刻度节点、放射脉络、点阵星轨、螺旋星系点、衣袂样条光粒、剪影光晕、日轮/黑裂隙。<b>需剪影图集</b>：巨灵本体轮廓与垂落衣袂的实体褶皱感（少量关键帧离线栅格化 PNG，不画五官）。</li>
+      <li><b>帧动画层（图集）</b>：巨灵本体姿态走关键帧帧书——显相成形 → 双手捧护收拢 → 收束虚化，3 套姿态关键帧、其间补 1–2 帧过渡；只出无面头部/肩身/垂落衣袂褶皱的实体剪影，不画五官、不画手指、不复刻参考视频造型。纯色（白/灰）剪影底图，运行时按阶位配色程序染色，11/12 共用同一灰度剪影。</li>
+      <li><b>程序化层（代码图元）</b>：多层同心椭圆环阵、刻度节点、放射脉络、点阵星轨、螺旋星系点、光焰/羽幔衣袂样条飘动、剪影光晕、日轮/黑裂隙、绕身星点、上浮光柱、突破单位投影暗影；随信封与时间驱动，复用 <code>CombatFxArt</code>/<code>FxEase</code> 现有地基，不进图集。</li>
+      <li><b>图集规格与打包</b>：归一同一画布、底边对齐、透明底单色剪影；目录 <code>GameResources/avatar/</code>，文件名 ASCII（<code>avatar_11_f0.png</code> 类）；加载沿用 <code>SealGlyphCache</code> 双通道（<code>Resources.Load&lt;Sprite&gt;</code> 优先，失败回退磁盘 NCMS）。帧速跟随突破信封：显相段插值播放、驻留段定格捧护帧、收束段淡出，不做长循环帧书。图集剪影叠 <code>Behind</code> 层于单位身后，环阵/光环落 Ground/Behind，绕身星点落 Over。</li>
       <li><b>现有 Fx 地基</b>：<code>CombatFxCore</code> 对象池、<code>FxEase.Ring/Shockwave</code>、<code>DomainCircle</code>、<code>CombatFxCinema</code>（慢镜/冻结/暗幕/白幕）、<code>CombatSpotlight</code>、<code>BreakthroughCameraFx</code>；虚影叠 <code>Behind</code> 层于单位身后。</li>
       <li><b>挂接点预留</b>：11/12 突破成功后由 Ascension 铺场链按阶位调用虚影门面；门面独立于条目招式与领域展开，不新造手绘帧书人形。</li>
       <li><b>单位上浮实机口径</b>：仪式开始快照 <code>position_height / velocity / under_forces / flying / hitbox_bonus_height</code>；上升段按信封曲线插值抬升到虚影胸腹前，期间 <code>skipBehaviour</code> 冻结行为防跳跃挥空；驻留捧护后收束复位，11/12 突破后由 <code>HighTierFlight</code> 接管常驻御空高度，不做演出期常驻悬空。影子/选中盒/岩浆液体判定随高度一并复位。</li>
