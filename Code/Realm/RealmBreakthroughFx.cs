@@ -1,7 +1,5 @@
 
-using System.Collections.Generic;
 using Code.Core;
-using Code.UI;
 using UnityEngine;
 
 namespace Code.Realm
@@ -14,14 +12,10 @@ namespace Code.Realm
                 if (actor == null || !actor.isAlive()) return;
                 if (World.world == null || !MapBox.isRenderGameplay()) return;
                 if (!force && Code.Core.AnnualTickManager.IsHighSpeed) return;
+                // 突破演出自 A 级（6 阶）起触发；1-5 阶不播突破演出。
+                if (tier < 6) return;
 
                 Vector2 pos = actor.current_position;
-
-                if (tier == 1)
-                {
-                    PlayAwakeningGlimmer(pos);
-                    return;
-                }
 
                 float scale;
                 Color pillar;
@@ -90,31 +84,5 @@ namespace Code.Realm
             }
         }
 
-        internal static void PlayAwakeningGlimmer(Vector2 pos)
-        {
-            try
-            {
-                var sparksArr = Code.Combat.Fx.CombatFxArt.Sparks;
-                if (sparksArr == null || sparksArr.Length == 0) return;
-
-                for (int i = 0; i < 3; i++)
-                {
-                    var sp = Code.Combat.Fx.CombatFxCore.Spawn(
-                        sparksArr[UnityEngine.Random.Range(0, sparksArr.Length)],
-                        pos + new Vector2((UnityEngine.Random.value - 0.5f) * 0.30f, 0.12f),
-                        0.03f, UnityEngine.Random.Range(0.5f, 0.8f), Code.Combat.Fx.FxLayer.Over, 12);
-                    if (sp != null)
-                    {
-                        sp.Sized(0.3f, 0.15f);
-                        sp.Moving(new Vector2((UnityEngine.Random.value - 0.5f) * 0.3f, UnityEngine.Random.Range(0.275f, 0.45f)), 0f, 0.6f, 0f);
-                        sp.Color(new Color(1f, 0.9f, 0.5f), new Color(1f, 0.85f, 0.4f, 0f));
-                    }
-                }
-            }
-            catch (System.Exception glEx)
-            {
-                Code.Core.DSDebug.Warning("[GeneCultivation] 觉醒初醒微光异常: " + glEx.Message);
-            }
-        }
     }
 }

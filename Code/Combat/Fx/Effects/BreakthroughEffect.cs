@@ -17,6 +17,8 @@ namespace Code.Combat.Fx
                 if (actor == null || newTier < 1) return;
                 if (!force && Code.Core.AnnualTickManager.IsHighSpeed) return;
                 int t = Mathf.Clamp(newTier, 1, 13);
+                // 突破演出自 A 级（6 阶）起触发；1-5 阶不播突破演出。
+                if (t < 6) return;
                 Vector2 pos = AnchorOf(actor, actor.current_position) + new Vector2(0f, FxAnchors.BodyCenterOffset);
                 Color c = TierColor(t);
 
