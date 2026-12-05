@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>突破巨灵虚影 · 11 登神 / 12 真神 样板预览 · #461</title>
+<style>
+  :root{
+    --bg:#12101c; --panel:#1c1828; --line:#2e2840; --txt:#e8e3f5;
+    --sub:#9a90b8; --accent:#b07cff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:"Noto Sans SC",system-ui,-apple-system,"Microsoft YaHei",sans-serif;
+    min-height:100vh; padding:18px 20px 40px;
+  }
+  header.topbar{margin-bottom:14px}
+  header h1{font-size:19px;font-weight:700;letter-spacing:.5px}
+  header .sub{color:var(--sub);font-size:13px;margin-top:4px;line-height:1.6}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:8px;
+    padding:7px 11px;font-size:12.5px;color:var(--sub)}
+  .chip b{color:var(--txt)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;
+    display:flex;flex-direction:column;gap:10px}
+  .canvas-wrap{position:relative;border:1px solid var(--line);border-radius:12px;
+    aspect-ratio:16/10;overflow:hidden;
+    background-image:linear-gradient(#221d33 1px,transparent 1px),linear-gradient(90deg,#221d33 1px,transparent 1px);
+    background-size:26px 26px;background-color:#0d0b15;}
+  canvas{width:100%;height:100%;display:block}
+  .meta .name{font-size:15px;font-weight:600}
+  .meta .role{color:var(--sub);font-weight:400;font-size:13px;margin-left:6px}
+  .meta .kv{font-size:12px;color:var(--sub);margin-top:3px}
+  .kv .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+  .vibe{font-size:12px;color:var(--sub);line-height:1.6;border-top:1px dashed var(--line);padding-top:8px}
+  .params{font-size:11.5px;color:var(--sub);line-height:1.6}
+  .params .el{display:inline-block;background:#2a2340;border-radius:4px;padding:1px 7px;margin:1px 3px 1px 0}
+  .stage{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+  .stage .s{font-size:10.5px;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+  details.about{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  details.about summary{cursor:pointer;font-size:13px;color:var(--sub)}
+  details.about ul{margin:10px 0 0 18px;font-size:12px;color:var(--sub);line-height:1.75}
+  details.about li{margin-bottom:4px}
+  code{background:#2a2340;border-radius:4px;padding:1px 5px;font-size:11px}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>突破巨灵虚影样板预览（#461）</h1>
+    <span class="sub">参照两段参考视频的分镜节奏与母题语义，按模组十三阶世界观重做：<b>11 登神级·圣所化身金影</b>、<b>12 真神级·维度投影灰影</b>，满幅捧护大虚影。离线占位几何，不启动游戏、不接实机代码；本体剪影图集待样板验收后离线栅格化。</span>
+  </header>
+
+  <div class="chips">
+    <div class="chip">路线：<b>混合</b>——程序化轮廓/衣袂/环阵星轨 + 巨灵本体少量剪影关键帧图集</div>
+    <div class="chip">尺度：<b>满幅捧护大虚影</b>，环绕/护持突破单位</div>
+    <div class="chip">合规：神影只做<b>剪影与光晕</b>，不画五官、不画具体形象；不复刻参考视频造型像素</div>
+    <div class="chip">13 超神：按既有清单<b>做减法</b>，不上满幅巨灵</div>
+  </div>
+
+  <div id="cards"></div>
+
+  <details class="about">
+    <summary>参考视频分镜对照与落地口径（依据实机代码 / 美术清单）</summary>
+    <ul>
+      <li><b>视频 A《归一境·万灵称量》金调</b> → 11 登神级·圣所之主：阵中蓄势 → 双律构形 → 万灵归心脉络 → 三波环阵丈量 → 长发光焰巨灵显相驻留。对齐世界观：本源圣化、御空而行、凝聚基因化身远程作战、创立宗教。</li>
+      <li><b>视频 B《执道境·诸星绕身》银灰调</b> → 12 真神级·飞升者：点阵环阵抬升 → 切场深空星轨 → 灰袍无面巨灵双手捧护 → 日轮/黑裂隙诸星绕身。对齐世界观：永续能量闭环、不朽肉身、个人维度空间投影激活。</li>
+      <li><b>分镜信封</b>：蓄势环阵生长 → 构形星轨/脉络展开 → 虚影显相峰值 → 捧护驻留绕身 → 透明化收束回流，对齐实机 Windup/Charge/Release/Impact/Settle。</li>
+      <li><b>程序化可承载</b>：多层同心椭圆环阵、刻度节点、放射脉络、点阵星轨、螺旋星系点、衣袂样条光粒、剪影光晕、日轮/黑裂隙。<b>需剪影图集</b>：巨灵本体轮廓与垂落衣袂的实体褶皱感（少量关键帧离线栅格化 PNG，不画五官）。</li>
+      <li><b>现有 Fx 地基</b>：<code>CombatFxCore</code> 对象池、<code>FxEase.Ring/Shockwave</code>、<code>DomainCircle</code>、<code>CombatFxCinema</code>（慢镜/冻结/暗幕/白幕）、<code>CombatSpotlight</code>、<code>BreakthroughCameraFx</code>；虚影叠 <code>Behind</code> 层于单位身后。</li>
+      <li><b>挂接点预留</b>：11/12 突破成功后由 Ascension 铺场链按阶位调用虚影门面；门面独立于条目招式与领域展开，不新造手绘帧书人形。</li>
+    </ul>
+  </details>
+
+<script>
+/* ================= 谱系数据（依据 CodeWiki/04 境界表 + Locales/cz.json） ================= */
+const AVATARS=[
+  {id:11, name:"登神级", role:"圣所之主 · 基因化身金影", hue:"#f2d07a", glow:"#FFF6D6",
+   bg:"#161208", kind:"sanctuary",
+   vibe:"本源圣化，御空而行；凝聚基因化身护持突破者，万法不侵，可立宗教。金调长发光焰，三波环阵围合。",
+   elems:["多层椭圆环阵","放射脉络","长发光焰衣袂","捧护光带","驻留光粒"],
+   stages:["蓄势环阵","双律构形","化身显相","捧护驻留","光粒回流"]},
+  {id:12, name:"真神级", role:"飞升者 · 维度投影灰影", hue:"#c9a8ff", glow:"#dfe6ff",
+   bg:"#0a0d18", kind:"ascended",
+   vibe:"永续能量闭环，不朽肉身；个人维度空间投影成形，灰袍虚影双手捧护，星轨日轮绕身。银灰紫调深空。",
+   elems:["深空轨道环","螺旋星系点","灰袍垂落衣袂","双手捧护弧","日轮/黑裂隙"],
+   stages:["点阵环阵","星轨展开","灰影显相","诸星绕身","透明收束"]}
+];
+
+/* ================= 工具 ================= */
+const OFF=96, SCALE=2;
+const clamp01=v=>Math.max(0,Math.min(1,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+function hexRgb(hex){const n=parseInt(hex.slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255];}
+function rgba(base,a){return `rgba(${base[0]|0},${base[1]|0},${base[2]|0},${clamp01(a)})`;}
+function bright(base,k){return base.map(c=>Math.min(255,c+(255-c)*k));}
+function dark(base,k){return base.map(c=>c*k);}
+function pr(seed,i){const x=Math.sin(seed*127.1+i*311.7)*43758.5453;return x-Math.floor(x);}
+
+/* 阶段信封：charge 蓄势 / main 显相驻留 / peak 峰值 / settle 收束 */
+function envAt(p){
+  const charge=clamp01(p/0.22);
+  const main=p<0.22?0:clamp01((p-0.22)/0.23)*(p<0.72?1:clamp01(1-(p-0.72)/0.28));
+  const peak=clamp01(1-Math.abs(p-0.52)/0.13);
+  const settle=p>0.86?clamp01(1-(p-0.86)/0.14):0;
+  return {charge,main,peak,settle};
+}
+
+/* ================= 基础图元 ================= */
+function glow(ctx,x,y,r,base,a){
+  if(a<=0.01||r<=0.1)return;
+  const g=ctx.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,rgba(bright(base,0.4),a));
+  g.addColorStop(0.55,rgba(base,a*0.5));
+  g.addColorStop(1,rgba(base,0));
+  ctx.fillStyle=g;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
+function ellipseRing(ctx,x,y,rx,ry,base,a,lw){
+  if(a<=0.01)return;
+  ctx.strokeStyle=rgba(base,a);ctx.lineWidth=lw||1.2;
+  ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.stroke();
+}
+function ticks(ctx,x,y,rx,ry,count,len,base,a,lw){
+  ctx.strokeStyle=rgba(base,a);ctx.lineWidth=lw||1;
+  for(let i=0;i<count;i++){
+    const ang=i/count*Math.PI*2;
+    const x1=x+Math.cos(ang)*rx, y1=y+Math.sin(ang)*ry;
+    const x2=x+Math.cos(ang)*(rx-len), y2=y+Math.sin(ang)*(ry-len);
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  }
+}
+/* 垂落/飘曳衣袂样条：多条光粒沿波浪样条分布 */
+function veil(ctx,x,y,base,env,t,seed,spread,down,count,alpha){
+  const main=env.main;
+  for(let i=0;i<count;i++){
+    const u=i/(count-1)-0.5;
+    const side=u*2;
+    const sway=Math.sin(t*1.6+i*0.7+seed)*2.2;
+    const bx=x+side*spread;
+    const by=y;
+    ctx.strokeStyle=rgba(base,alpha*main*(1-Math.abs(u)*0.6));
+    ctx.lineWidth=1;
+    ctx.beginPath();
+    for(let k=0;k<=8;k++){
+      const v=k/8;
+      const px=bx+side*sway*v+Math.sin(v*Math.PI)*side*2;
+      const py=by+down*v;
+      k===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+    /* 样条末端光粒 */
+    const ex=bx+side*sway+Math.sin(Math.PI)*side*2, ey=by+down;
+    ctx.fillStyle=rgba(bright(base,0.25),alpha*main*0.8);
+    ctx.beginPath();ctx.arc(ex,ey,0.9,0,Math.PI*2);ctx.fill();
+  }
+}
+
+/* ================= 巨灵虚影（程序化剪影占位，无五官） ================= */
+function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
+  const grow=env.charge, main=env.main, peak=env.peak;
+  ctx.globalCompositeOperation="lighter";
+
+  /* 地面多层椭圆环阵（随蓄势生长） */
+  const R=20*grow;
+  ellipseRing(ctx,x,y+14,R,R*0.34,base,0.5*main,1.3);
+  ellipseRing(ctx,x,y+14,R*0.72,R*0.24,dark(base,0.8),0.4*main,1);
+  ellipseRing(ctx,x,y+14,R*0.46,R*0.15,bright(base,0.15),0.35*main,1);
+  ticks(ctx,x,y+14,R,R*0.34,14,2.6,bright(base,0.2),0.5*main,1);
+
+  if(spec.kind==="ascended"){
+    /* 深空轨道环 + 螺旋星系点 */
+    for(let k=0;k<3;k++){
+      const rr=R*(0.8+k*0.28);
+      ctx.strokeStyle=rgba(bright(base,0.1+k*0.1),0.35*main);
+      ctx.lineWidth=0.8;
+      ctx.beginPath();ctx.ellipse(x,y,rr,rr*0.32,0,0,Math.PI*2);ctx.stroke();
+    }
+    for(let i=0;i<22;i++){
+      const a=i/22*Math.PI*2+t*0.15;
+      const rr=R*(0.6+pr(seed,i)*0.7);
+      const px=x+Math.cos(a)*rr, py=y+Math.sin(a)*rr*0.32;
+      ctx.fillStyle=rgba(bright(glowB,0.2),0.5*main);
+      ctx.beginPath();ctx.arc(px,py,0.8,0,Math.PI*2);ctx.fill();
+    }
+  } else {
+    /* 放射脉络（万灵归心） */
+    ctx.strokeStyle=rgba(base,0.35*main);ctx.lineWidth=0.8;
+    for(let i=0;i<10;i++){
+      const a=i/10*Math.PI*2+t*0.05;
+      ctx.beginPath();ctx.moveTo(x,y+10);
+      ctx.lineTo(x+Math.cos(a)*R*1.15,y+14+Math.sin(a)*R*0.4);ctx.stroke();
+    }
+  }
+
+  /* 虚影剪影本体（半透明光晕轮廓，不画五官） */
+  const figH=30*main;
+  if(figH>1){
+    /* 头部光晕 */
+    glow(ctx,x,y-figH*0.62,6+2*peak,glowB,0.55*main);
+    /* 肩身剪影轮廓（水滴/倒梯形） */
+    ctx.fillStyle=rgba(dark(base,0.72),0.22*main);
+    ctx.beginPath();
+    ctx.moveTo(x,y-figH*0.55);
+    ctx.quadraticCurveTo(x-9,y-figH*0.3,x-7,y+figH*0.25);
+    ctx.quadraticCurveTo(x,y+figH*0.42,x+7,y+figH*0.25);
+    ctx.quadraticCurveTo(x+9,y-figH*0.3,x,y-figH*0.55);
+    ctx.fill();
+    /* 头部剪影（椭圆，无脸） */
+    ctx.fillStyle=rgba(base,0.3*main);
+    ctx.beginPath();ctx.ellipse(x,y-figH*0.66,3.4,4.2,0,0,Math.PI*2);ctx.fill();
+
+    /* 衣袂垂落样条 */
+    if(spec.kind==="sanctuary"){
+      /* 金调长发光焰：头部向后两侧飘出 + 身侧垂落 */
+      veil(ctx,x,y-figH*0.6,base,env,t,seed,10,16,7,0.5);
+      veil(ctx,x,y-figH*0.2,base,env,t,seed+1,8,18,6,0.4);
+    } else {
+      /* 灰袍垂落羽幔：两侧长垂 */
+      veil(ctx,x,y-figH*0.3,base,env,t,seed,9,20,8,0.42);
+      veil(ctx,x,y-figH*0.1,glowB,env,t,seed+2,6,16,5,0.3);
+    }
+
+    /* 双手捧护弧：两侧光带向中央单位收拢（近似几何，不画手指） */
+    ctx.strokeStyle=rgba(bright(glowB,0.2),0.5*main);ctx.lineWidth=1.2;
+    ctx.beginPath();ctx.arc(x,y-figH*0.1,8,Math.PI*0.15,Math.PI*0.85);ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y-figH*0.1,8,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
+  }
+
+  /* 中央突破单位（被捧护的小方块 + 暖光） */
+  glow(ctx,x,y-figH*0.1,4,glowB,0.6*main);
+  ctx.fillStyle=rgba(bright(glowB,0.3),0.9*main);
+  ctx.fillRect(x-1.6,y-figH*0.1-1.6,3.2,3.2);
+
+  /* 12 阶：日轮 / 黑裂隙两侧绕身 */
+  if(spec.kind==="ascended"){
+    const orbit=R*0.95;
+    const a1=t*0.5, a2=a1+Math.PI;
+    const sx1=x+Math.cos(a1)*orbit, sy1=y+Math.sin(a1)*orbit*0.32;
+    const sx2=x+Math.cos(a2)*orbit, sy2=y+Math.sin(a2)*orbit*0.32;
+    ctx.fillStyle=rgba([255,210,63],0.85*main);
+    ctx.beginPath();ctx.arc(sx1,sy1,2.2,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=rgba(dark(base,0.3),0.8*main);
+    ctx.beginPath();ctx.arc(sx2,sy2,2.6,0,Math.PI*2);ctx.fill();
+  }
+
+  ctx.globalCompositeOperation="source-over";
+}
+
+/* ================= 建卡片 ================= */
+const cards=[];
+const cardsEl=document.getElementById("cards");
+AVATARS.forEach(s=>{
+  const card=document.createElement("div");card.className="card";
+  const wrap=document.createElement("div");wrap.className="canvas-wrap";
+  const cv=document.createElement("canvas");cv.width=OFF*SCALE;cv.height=Math.round(OFF*SCALE*10/16);
+  wrap.appendChild(cv);
+  const meta=document.createElement("div");meta.className="meta";
+  const el=s.elems.map(e=>`<span class="el">${e}</span>`).join("");
+  const st=s.stages.map(x=>`<span class="s">${x}</span>`).join("");
+  meta.innerHTML=
+    `<div class="name">${s.id} · ${s.name}<span class="role">${s.role}</span></div>
+     <div class="kv"><span class="dot" style="background:${s.hue}"></span>建议配色 ${s.hue}　光晕 ${s.glow}</div>
+     <div class="vibe">${s.vibe}</div>
+     <div class="params">${el}</div>
+     <div class="stage">${st}</div>`;
+  card.appendChild(wrap);card.appendChild(meta);
+  cardsEl.appendChild(card);
+  cards.push({cv,s,phase:s.id*0.13});
+});
+
+/* ================= 演出循环 ================= */
+const CYCLE=3.2;
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(0.1,(now-last)/1000);last=now;
+  cards.forEach(c=>{
+    const ctx=c.cv.getContext("2d");
+    const w=c.cv.width/SCALE, h=c.cv.height/SCALE;
+    ctx.setTransform(SCALE,0,0,SCALE,0,0);
+    ctx.clearRect(0,0,w,h);
+    const base=hexRgb(c.s.hue), glowB=hexRgb(c.s.glow);
+    const t=((now/1000)+c.phase)%CYCLE;
+    const p=t/CYCLE, env=envAt(p);
+    env.main=Math.max(env.main,0.22);
+    drawAvatar(ctx,c.s,w/2,h/2+2,base,glowB,env,t,c.s.id);
+  });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
