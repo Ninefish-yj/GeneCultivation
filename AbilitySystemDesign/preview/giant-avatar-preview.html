@@ -70,6 +70,7 @@
       <li><b>程序化可承载</b>：多层同心椭圆环阵、刻度节点、放射脉络、点阵星轨、螺旋星系点、衣袂样条光粒、剪影光晕、日轮/黑裂隙。<b>需剪影图集</b>：巨灵本体轮廓与垂落衣袂的实体褶皱感（少量关键帧离线栅格化 PNG，不画五官）。</li>
       <li><b>现有 Fx 地基</b>：<code>CombatFxCore</code> 对象池、<code>FxEase.Ring/Shockwave</code>、<code>DomainCircle</code>、<code>CombatFxCinema</code>（慢镜/冻结/暗幕/白幕）、<code>CombatSpotlight</code>、<code>BreakthroughCameraFx</code>；虚影叠 <code>Behind</code> 层于单位身后。</li>
       <li><b>挂接点预留</b>：11/12 突破成功后由 Ascension 铺场链按阶位调用虚影门面；门面独立于条目招式与领域展开，不新造手绘帧书人形。</li>
+      <li><b>单位上浮实机口径</b>：仪式开始快照 <code>position_height / velocity / under_forces / flying / hitbox_bonus_height</code>；上升段按信封曲线插值抬升到虚影胸腹前，期间 <code>skipBehaviour</code> 冻结行为防跳跃挥空；驻留捧护后收束复位，11/12 突破后由 <code>HighTierFlight</code> 接管常驻御空高度，不做演出期常驻悬空。影子/选中盒/岩浆液体判定随高度一并复位。</li>
     </ul>
   </details>
 
@@ -80,12 +81,12 @@ const AVATARS=[
    bg:"#161208", kind:"sanctuary",
    vibe:"本源圣化，御空而行；凝聚基因化身护持突破者，万法不侵，可立宗教。金调长发光焰，三波环阵围合。",
    elems:["多层椭圆环阵","放射脉络","长发光焰衣袂","捧护光带","驻留光粒"],
-   stages:["蓄势环阵","双律构形","化身显相","捧护驻留","光粒回流"]},
+   stages:["蓄势环阵","单位上浮","化身显相","捧护驻留","光粒回流"]},
   {id:12, name:"真神级", role:"飞升者 · 维度投影灰影", hue:"#c9a8ff", glow:"#dfe6ff",
    bg:"#0a0d18", kind:"ascended",
    vibe:"永续能量闭环，不朽肉身；个人维度空间投影成形，灰袍虚影双手捧护，星轨日轮绕身。银灰紫调深空。",
    elems:["深空轨道环","螺旋星系点","灰袍垂落衣袂","双手捧护弧","日轮/黑裂隙"],
-   stages:["点阵环阵","星轨展开","灰影显相","诸星绕身","透明收束"]}
+   stages:["点阵环阵","单位上浮","灰影显相","诸星绕身","透明收束"]}
 ];
 
 /* ================= 工具 ================= */
@@ -98,13 +99,15 @@ function bright(base,k){return base.map(c=>Math.min(255,c+(255-c)*k));}
 function dark(base,k){return base.map(c=>c*k);}
 function pr(seed,i){const x=Math.sin(seed*127.1+i*311.7)*43758.5453;return x-Math.floor(x);}
 
-/* 阶段信封：charge 蓄势 / main 显相驻留 / peak 峰值 / settle 收束 */
+/* 阶段信封：charge 蓄势 / main 显相驻留 / peak 峰值 / settle 收束 / rise 单位上浮 */
 function envAt(p){
   const charge=clamp01(p/0.22);
   const main=p<0.22?0:clamp01((p-0.22)/0.23)*(p<0.72?1:clamp01(1-(p-0.72)/0.28));
   const peak=clamp01(1-Math.abs(p-0.52)/0.13);
   const settle=p>0.86?clamp01(1-(p-0.86)/0.14):0;
-  return {charge,main,peak,settle};
+  const sm=t=>{t=clamp01(t);return t*t*(3-2*t);};
+  const rise=p<0.22?0 : p<0.5?sm((p-0.22)/0.28) : p<0.86?1 : 1-sm((p-0.86)/0.14);
+  return {charge,main,peak,settle,rise:clamp01(rise)};
 }
 
 /* ================= 基础图元 ================= */
@@ -228,10 +231,24 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed){
     ctx.beginPath();ctx.arc(x,y-figH*0.1,8,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
   }
 
-  /* 中央突破单位（被捧护的小方块 + 暖光） */
-  glow(ctx,x,y-figH*0.1,4,glowB,0.6*main);
+  /* 中央突破单位：从地面暗影随上浮曲线抬升到虚影胸腹前，被捧护 */
+  const gy=y+14;                                   // 地面锚点（环阵处）
+  const py=y-figH*0.1;                             // 虚影胸腹前峰值高度
+  const uy=lerp(gy,py,env.rise);
+  /* 地面投影暗影：随高度抬升缩小变淡 */
+  ctx.fillStyle=rgba([0,0,0],0.35*(1-env.rise)*main);
+  ctx.beginPath();ctx.ellipse(x,gy,4*(1-0.55*env.rise),1.3*(1-0.5*env.rise),0,0,Math.PI*2);ctx.fill();
+  /* 上浮光柱尾迹 */
+  if(env.rise>0.02){
+    const grad=ctx.createLinearGradient(x,gy,x,uy);
+    grad.addColorStop(0,rgba(base,0));
+    grad.addColorStop(1,rgba(bright(glowB,0.2),0.28*env.rise*main));
+    ctx.fillStyle=grad;
+    ctx.fillRect(x-1.0,uy,2.0,gy-uy);
+  }
+  glow(ctx,x,uy,4,glowB,0.6*main);
   ctx.fillStyle=rgba(bright(glowB,0.3),0.9*main);
-  ctx.fillRect(x-1.6,y-figH*0.1-1.6,3.2,3.2);
+  ctx.fillRect(x-1.6,uy-1.6,3.2,3.2);
 
   /* 12 阶：日轮 / 黑裂隙两侧绕身 */
   if(spec.kind==="ascended"){
