@@ -43,7 +43,6 @@ namespace Code.Patches
                 try { CultivationData.ForceRealmTier(pActor, pWantTier); } catch (Exception) { }
             }
 
-            try { Code.Combat.Fx.CombatFxDirector.BreakthroughCeremony(pActor, pWantTier); } catch (Exception) { }
             Code.Core.DSDebug.Verbose("[特质同步] " + pActor.getName() + " 特质 " + pTraitID + " → 阶位 " + pWantTier);
         }
     }

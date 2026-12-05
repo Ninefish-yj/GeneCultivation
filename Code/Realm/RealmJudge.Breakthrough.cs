@@ -200,7 +200,6 @@ namespace Code.Realm
             }
 
             CultivationData.SetRealmTier(actor, nextTier);
-                try { Code.Combat.Fx.CombatFxDirector.BreakthroughCeremony(actor, nextTier); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 try { Code.Compat.ZergEvolution.TryEvolve(actor, nextTier); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
             TraitManager.SetRealmTrait(actor, nextTier);
             RealmFeatures.ApplyAllRealmFeaturesUpTo(actor, nextTier);
@@ -294,7 +293,6 @@ namespace Code.Realm
             try
             {
                 CultivationData.SetRealmTier(actor, nextTier);
-                try { Code.Combat.Fx.CombatFxDirector.BreakthroughCeremony(actor, nextTier, true); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 try { Code.Compat.ZergEvolution.TryEvolve(actor, nextTier); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 TraitManager.SetRealmTrait(actor, nextTier);
                 RealmFeatures.ApplyAllRealmFeaturesUpTo(actor, nextTier);
