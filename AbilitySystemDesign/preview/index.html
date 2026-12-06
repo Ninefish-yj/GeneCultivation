@@ -80,97 +80,6 @@ background:#14181a;color:#cfcabb;border:1px solid #262c2e;border-radius:4px;padd
 .v-giant .note {
 margin-top:10px;font-size:12px;line-height:1.7;color:#7d7a6c;
 }
-.v-breakthrough {
-
-    --bg:#12101c; --panel:#1c1828; --line:#2e2840; --txt:#e8e3f5;
-    --sub:#9a90b8; --accent:#b07cff;
-  
-}
-.v-breakthrough * {
-box-sizing:border-box;margin:0;padding:0
-}
-.v-breakthrough {
-
-    background:var(--bg); color:var(--txt);
-    font-family:"Noto Sans SC",system-ui,-apple-system,"Microsoft YaHei",sans-serif;
-    min-height:100vh; padding:18px 20px 40px;
-  
-}
-.v-breakthrough header.topbar {
-margin-bottom:14px
-}
-.v-breakthrough header h1 {
-font-size:19px;font-weight:700;letter-spacing:.5px
-}
-.v-breakthrough header .sub {
-color:var(--sub);font-size:13px;margin-top:4px;line-height:1.6
-}
-.v-breakthrough .chips {
-display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px
-}
-.v-breakthrough .chip {
-background:var(--panel);border:1px solid var(--line);border-radius:8px;
-    padding:7px 11px;font-size:12.5px;color:var(--sub)
-}
-.v-breakthrough .chip b {
-color:var(--txt)
-}
-.v-breakthrough .group-title {
-font-size:14px;font-weight:600;margin:20px 0 10px;display:flex;align-items:center;gap:8px
-}
-.v-breakthrough .group-title .tag {
-font-size:11px;border-radius:6px;padding:2px 8px;color:#12101c;font-weight:700;background:var(--accent)
-}
-.v-breakthrough .group-title .hint {
-font-size:11.5px;color:var(--sub);font-weight:400
-}
-.v-breakthrough .grid {
-display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px
-}
-.v-breakthrough .card {
-background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;
-    display:flex;flex-direction:column;gap:8px
-}
-.v-breakthrough .canvas-wrap {
-position:relative;border:1px solid var(--line);border-radius:10px;
-    aspect-ratio:1/1;overflow:hidden;background-color:#0d0b15;
-}
-.v-breakthrough canvas {
-width:100%;height:100%;display:block;image-rendering:pixelated
-}
-.v-breakthrough .meta .name {
-font-size:13.5px;font-weight:600
-}
-.v-breakthrough .meta .kv {
-font-size:11.5px;color:var(--sub);margin-top:2px
-}
-.v-breakthrough .kv .dot {
-display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px
-}
-.v-breakthrough .vibe {
-font-size:11.5px;color:var(--sub);line-height:1.55;border-top:1px dashed var(--line);padding-top:7px
-}
-.v-breakthrough .params {
-font-size:11px;color:var(--sub);line-height:1.6
-}
-.v-breakthrough .params .el {
-display:inline-block;background:#2a2340;border-radius:4px;padding:1px 6px;margin:1px 2px 1px 0
-}
-.v-breakthrough details.about {
-margin-top:24px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px
-}
-.v-breakthrough details.about summary {
-cursor:pointer;font-size:13px;color:var(--sub)
-}
-.v-breakthrough details.about ul {
-margin:10px 0 0 18px;font-size:12px;color:var(--sub);line-height:1.75
-}
-.v-breakthrough details.about li {
-margin-bottom:4px
-}
-.v-breakthrough code {
-background:#2a2340;border-radius:4px;padding:1px 5px;font-size:11px
-}
 .v-reveal {
 
     --bg:#12101c; --panel:#1c1828; --line:#2e2840; --txt:#e8e3f5;
@@ -507,42 +416,6 @@ margin:10px 0 0 18px;font-size:12px;color:var(--sub);line-height:1.9
 }
 @font-face {
 font-family:'GeneRunic';src:url(data:font/ttf;base64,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ACAAdABlAGEAbQAuAGgAdAB0AHAAOgAvAC8AdwB3AHcALgBnAG8AbwBnAGwAZQAuAGMAbwBtAC8AZwBlAHQALwBuAG8AdABvAC8AaAB0AHQAcAA6AC8ALwB3AHcAdwAuAG0AbwBuAG8AdAB5AHAAZQAuAGMAbwBtAC8AcwB0AHUAZABpAG8AVABoAGkAcwAgAEYAbwBuAHQAIABTAG8AZgB0AHcAYQByAGUAIABpAHMAIABsAGkAYwBlAG4AcwBlAGQAIAB1AG4AZABlAHIAIAB0AGgAZQAgAFMASQBMACAATwBwAGUAbgAgAEYAbwBuAHQAIABMAGkAYwBlAG4AcwBlACwAIABWAGUAcgBzAGkAbwBuACAAMQAuADEALgAgAFQAaABpAHMAIABGAG8AbgB0ACAAUwBvAGYAdAB3AGEAcgBlACAAaQBzACAAZABpAHMAdAByAGkAYgB1AHQAZQBkACAAbwBuACAAYQBuACAAIgBBAFMAIABJAFMAIgAgAEIAQQBTAEkAUwAsACAAVwBJAFQASABPAFUAVAAgAFcAQQBSAFIAQQBOAFQASQBFAFMAIABPAFIAIABDAE8ATgBEAEkAVABJAE8ATgBTACAATwBGACAAQQBOAFkAIABLAEkATgBEACwAIABlAGkAdABoAGUAcgAgAGUAeABwAHIAZQBzAHMAIABvAHIAIABpAG0AcABsAGkAZQBkAC4AIABTAGUAZQAgAHQAaABlACAAUwBJAEwAIABPAHAAZQBuACAARgBvAG4AdAAgAEwAaQBjAGUAbgBzAGUAIABmAG8AcgAgAHQAaABlACAAcwBwAGUAYwBpAGYAaQBjACAAbABhAG4AZwB1AGEAZwBlACwAIABwAGUAcgBtAGkAcwBzAGkAbwBuAHMAIABhAG4AZAAgAGwAaQBtAGkAdABhAHQAaQBvAG4AcwAgAGcAbwB2AGUAcgBuAGkAbgBnACAAeQBvAHUAcgAgAHUAcwBlACAAbwBmACAAdABoAGkAcwAgAEYAbwBuAHQAIABTAG8AZgB0AHcAYQByAGUALgBoAHQAdABwADoALwAvAHMAYwByAGkAcAB0AHMALgBzAGkAbAAuAG8AcgBnAC8ATwBGAEwAAgAAAAAAAP+cADIAAAAAAAAAAAAAAAAAAAAAAAAAAABfAAABAgEDAAMBBAEFAQYBBwEIAQkBCgELAQwBDQEOAQ8BEAERARIBEwEUARUBFgEXARgBGQEaARsBHAEdAR4BHwEgASEBIgEjASQBJQEmAScBKAEpASoBKwEsAS0BLgEvATABMQEyATMBNAE1ATYBNwE4ATkBOgE7ATwBPQE+AT8BQAFBAUIBQwFEAUUBRgFHAUgBSQFKAUsBTAFNAU4BTwFQAVEBUgFTAVQBVQFWAVcBWAFZAVoBWwFcAV0BXgJDUgd1bmkwMDAwB3VuaTAwQTAHdW5pMTZBMAd1bmkxNkExB3VuaTE2QTIHdW5pMTZBMwd1bmkxNkE0B3VuaTE2QTUHdW5pMTZBNgd1bmkxNkE3B3VuaTE2QTgHdW5pMTZBOQd1bmkxNkFBB3VuaTE2QUIHdW5pMTZBQwd1bmkxNkFEB3VuaTE2QUUHdW5pMTZBRgd1bmkxNkIwB3VuaTE2QjEHdW5pMTZCMgd1bmkxNkIzB3VuaTE2QjQHdW5pMTZCNQd1bmkxNkI2B3VuaTE2QjcHdW5pMTZCOAd1bmkxNkI5B3VuaTE2QkEHdW5pMTZCQgd1bmkxNkJDB3VuaTE2QkQHdW5pMTZCRQd1bmkxNkJGB3VuaTE2QzAHdW5pMTZDMQd1bmkxNkMyB3VuaTE2QzMHdW5pMTZDNAd1bmkxNkM1B3VuaTE2QzYHdW5pMTZDNwd1bmkxNkM4B3VuaTE2QzkHdW5pMTZDQQd1bmkxNkNCB3VuaTE2Q0MHdW5pMTZDRAd1bmkxNkNFB3VuaTE2Q0YHdW5pMTZEMAd1bmkxNkQxB3VuaTE2RDIHdW5pMTZEMwd1bmkxNkQ0B3VuaTE2RDUHdW5pMTZENgd1bmkxNkQ3B3VuaTE2RDgHdW5pMTZEOQd1bmkxNkRBB3VuaTE2REIHdW5pMTZEQwd1bmkxNkREB3VuaTE2REUHdW5pMTZERgd1bmkxNkUwB3VuaTE2RTEHdW5pMTZFMgd1bmkxNkUzB3VuaTE2RTQHdW5pMTZFNQd1bmkxNkU2B3VuaTE2RTcHdW5pMTZFOAd1bmkxNkU5B3VuaTE2RUEHdW5pMTZFQgd1bmkxNkVDB3VuaTE2RUQHdW5pMTZFRQd1bmkxNkVGB3VuaTE2RjAHdW5pMTZGMQd1bmkxNkYyB3VuaTE2RjMHdW5pMTZGNAd1bmkxNkY1B3VuaTE2RjYHdW5pMTZGNwd1bmkxNkY4B3VuaTAzMjMAAAEAAAAMAAAAAAAAAAIAAwAFAE8AAQBTAF0AAQBeAF4AAwAAAAEAAAAKAB4ALAABREZMVAAIAAQAAAAA//8AAQAAAAFtYXJrAAgAAAABAAAAAQAEAAQAAAABAAgAAQAMABIAAQAiAC4AAQABAF4AAgACAAUATwAAAFMAXQBLAAEAAAAGAAEAAP+oAFYAugC6ALQArgC0ALoAwADAARQBFAEUARQAxgEUAW4BCAEIAMwA0gEUARQBFAEUATgBOAEUAVwBXAFEANgA5AEUAOQBFADYAOoA3gFuAW4A5ADqAVAA8AD2ARQA/AECAUQBCAEIAQ4BFAEaASABJgEmAXQBLAGAAYABMgE4AVwBPgFKAUQBSgFQAVYBXAF0AYABbgFiAWgBbgF0AXoBgAGMAYYBjAGSAZgBngGkAAEBXP+CAAEBW/+CAAEBff+CAAEBHv+CAAEA/f+CAAEBGf+CAAEApv+CAAEAov+CAAEA8/+CAAEA/v+CAAEBEP+CAAEAv/+CAAEBRv+CAAEAo/+CAAEBBf+CAAEBAv+CAAEBGP+CAAEAjv+CAAEBKP+CAAEBMP+CAAEBb/+CAAEAr/+CAAEBCf+CAAEBJf+CAAEBI/+CAAEBAP+CAAEBPP+CAAEBL/+CAAEBV/+CAAEBbf+CAAEBKf+CAAEBfv+CAAEBA/+CAAEBS/+CAAEBLf+CAAEAj/+CAAEA5P+CAAEBFP+CAAEAuv+CAAEA7f+CAAEBE/+CAAEBG/+C) format('truetype');font-weight:400;font-style:normal;font-display:block;
-}
-.v-glyph {
- margin: 0; background: #16161a; color: #e8e8ec; font-family: system-ui, sans-serif; 
-}
-.v-glyph .wrap {
- max-width: 980px; margin: 0 auto; padding: 24px 16px 40px; 
-}
-.v-glyph h1 {
- font-size: 18px; font-weight: 600; margin: 0 0 6px; 
-}
-.v-glyph .sub {
- font-size: 13px; color: #9a9aa2; margin-bottom: 22px; line-height: 1.6; 
-}
-.v-glyph h2 {
- font-size: 14px; font-weight: 600; margin: 26px 0 12px; color: #c9c9d1; 
-}
-.v-glyph .grid {
- display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; 
-}
-.v-glyph .cell {
- background: #222228; border: 1px solid #2e2e36; border-radius: 10px; padding: 10px 6px; text-align: center; 
-}
-.v-glyph .cell .glyph {
- font-size: 30px; line-height: 1.1; font-family: 'Noto Sans Phoenician', 'Noto Sans Runic', serif; 
-}
-.v-glyph .cell canvas.bm {
- display: block; margin: 0 auto; image-rendering: pixelated; 
-}
-.v-glyph .cell .name {
- font-size: 11px; color: #8a8a94; margin-top: 6px; 
-}
-.v-glyph .cell .tr {
- font-size: 10px; color: #6a6a74; 
-}
-.v-glyph .note {
- font-size: 12px; color: #8a8a94; line-height: 1.7; margin-top: 14px; 
 }
 .v-technique {
 
@@ -1125,33 +998,6 @@ color:var(--txt)
   <div class="note">重做版：480×270 原生像素（2× 最近邻），20 秒节拍链。地面/单位/投影提供尺度参照，巨灵为可读人形剪影（双手捧护），高光分级不烧白。</div>
 </div>
 </section>
-<section class="sample v-breakthrough" data-key="breakthrough" hidden>
-<header class="topbar">
-    <h1>基因修炼 · 突破演出精修预览（#459）</h1>
-    <span class="sub">突破演出<b>自 A 级（6 阶）起触发</b>；1-5 阶（觉醒/E/D/C/B）不播突破演出。本页仅呈现 6-13 阶母题与配色阶梯。离线占位几何预览：不启动游戏、不接实机代码；图元映射既有程序化原语，配色与母题为建议方案，观感验收后再回灌 <code>RealmBreakthroughFx</code> / <code>BreakthroughCeremony</code>。</span>
-  </header>
-
-  <div class="chips">
-    <div class="chip">演出起点：<b>A 级（6 阶）</b>；1-5 阶无突破演出</div>
-    <div class="chip">编排：<b>蓄力生长 → 核心爆发 → 驻留收束</b> 三段，对齐实机 Windup/Charge/Release/Impact/Settle</div>
-    <div class="chip">母题：复用既有原语语义（环/震波/光柱/球核/链/碎片/领域环/龙蛇/法轮/白幕），<b>不新造图元</b></div>
-    <div class="chip">口径：颜色为派生示例，<b>待观感验收</b>；缺字/帧书/人形虚影不在本预览范围</div>
-  </div>
-
-  <div id="groups"></div>
-
-  <details class="about">
-    <summary>现役演出问题对照与精修口径（依据实机代码）</summary>
-    <ul>
-      <li><b>两套叠加、色系错位</b>：成功突破同时播放 <code>BreakthroughCeremony</code>（震环 + ≥11 龙蛇 + ≥13 天辉/法轮/白幕）与 <code>PlayBreakthroughAscension</code>（6 档 Burst+火花+域环+冲击波+慢镜）。两套配色表各自为政，7-9 天灾与 10-12 使徒/登神/真神混色。</li>
-      <li><b>档位过粗</b>：现役 Ascension 仅分 2-3 / 4-6 / 7-9 / 10-12 四档同色同构，世界观每阶的质变（突变→调控→场域→具象→干涉→解析→破界）没有视觉区分。</li>
-      <li><b>低阶不设演出（精修口径）</b>：1-5 阶（觉醒/E/D/C/B）不触发突破演出；回灌实机时在突破入口加门禁 <code>tier &lt; 6</code> 直接跳过，不播微光/火花/光球等低阶分支。</li>
-      <li><b>神阶缺专属意象</b>：10 破界（挣脱维度界限）、11 登神（御空/化身/圣所）、12 真神（维度空间投影/永续闭环）、13 超神（永恒神国/执掌本源/孕育神眷）在现役演出中仅靠慢镜 + 金色冲击波表达。</li>
-      <li><b>本预览分组</b>：成域起手（6 A 级）、高阶显法（7-9）、神阶登圣（10-13）；每阶母题与配色独立成档，神阶叠加既有龙蛇/天辉/法轮/白幕链。</li>
-      <li><b>落地约束</b>：回灌时只在既有 Fx 门面内编排原语；不内嵌字体、不抽轮廓、不抄外部 MOD 符号；高阶人形虚影/帧书属美术资源线，待另行验收。</li>
-    </ul>
-  </details>
-</section>
 <section class="sample v-domain" data-key="domain" hidden>
 <header class="topbar">
     <h1>基因修炼 · 离线领域展开特效预览器</h1>
@@ -1392,20 +1238,6 @@ color:var(--txt)
       <li>参考图中的拉丁/阿拉伯/专属 MOD 字符与贴图像素均未复用。</li>
     </ul>
   </details>
-</section>
-<section class="sample v-glyph" data-key="glyph" hidden>
-<div class="wrap">
-  <h1>古文字对照 · 腓尼基 / 卢恩（点阵位图）</h1>
-  <div class="sub">腓尼基 22 字母、古弗萨克卢恩 24 字母均为公有领域古文字。卢恩字形为 28×28 像素点阵位图（无轮廓曲线），由点阵矩阵逐像素绘制。</div>
-
-  <h2>一、腓尼基标准字母（22）</h2>
-  <div class="grid" id="phoenician"></div>
-
-  <h2>二、卢恩字母 · Elder Futhark（24 · 点阵）</h2>
-  <div class="grid" id="runic"></div>
-
-  <div class="note">说明：腓尼基原文从右向左书写；卢恩多为竖直线加斜枝/横折。本页仅作标准字形对照，不复刻其现代编排或咒语文本。</div>
-</div>
 </section>
 <section class="sample v-technique" data-key="technique" hidden>
 <header class="topbar">
@@ -57190,66 +57022,165 @@ function ellipseRing(rx,ry,lw,style,dash,phase){
 
 function torus(t,rx,th,alpha){
   if(alpha<=0.004) return;
-  const ry=rx*0.34, iy=Math.max(1,(rx-th))*0.34;
-  const N=200;
-  // 外侧轮廓：近端（sin>0）向下加厚，制造"墙面朝向镜头"的厚度
-  const outerY=a=>GY+Math.sin(a)*ry+(Math.sin(a)>0?Math.sin(a)*ry*0.62:0);
-  ctx.save();
-  ctx.beginPath();
-  for(let i=0;i<=N;i++){
-    const a=i/N*6.283;
-    const spk=1+0.016*Math.sin(a*23+t*2.1)+0.009*Math.sin(a*7-t*1.3);
-    const x=CX+Math.cos(a)*rx*spk, y=outerY(a);
-    i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+  const K=0.34;                        // 地面压扁比（与法阵同口径）
+  const H=Math.min(13,2.2+th*0.55);    // 壁高：波峰立起来的高度，三波前回落
+  const FL=H*0.55;                     // 峰顶外倾量：壁体像外推的浪脊，不是直筒盆
+  const rIn=Math.max(6,rx-th);
+  const rOutTop=rx+FL;
+  const thTop=Math.max(2.6,th*0.40);   // 峰顶唇口厚度：比壁根薄，收成一道亮脊
+  const rInTop=Math.max(4,rOutTop-thTop);
+  const N=180;
+  const g=ctx;
+  const px=(a,R)=>CX+Math.cos(a)*R;
+  const py=(a,R,dy)=>GY+Math.sin(a)*K*R+(dy||0);
+  const yTop=-H;
+
+  // ① 接地暗影：壁根压在地面上的暗带（内外两侧各一圈）
+  g.save();
+  g.translate(CX,GY); g.scale(1,K); g.translate(-CX,-GY);
+  const sh=g.createRadialGradient(CX,GY,rIn*0.98,CX,GY,rOutTop*1.06);
+  sh.addColorStop(0,'rgba(2,3,2,0)');
+  sh.addColorStop(0.46,`rgba(2,3,2,${0.26*alpha})`);
+  sh.addColorStop(1,'rgba(2,3,2,0)');
+  g.fillStyle=sh; g.beginPath(); g.arc(CX,GY,rOutTop*1.06,0,6.283); g.fill();
+  g.restore();
+
+  // ② 壁根内侧的接触暗影：只压一圈，不铺满环内，避免"盛水的盆底"
+  g.save();
+  g.beginPath();
+  g.ellipse(CX,GY,rIn,rIn*K,0,0,6.283); g.clip();
+  const iv=g.createRadialGradient(CX,GY,rIn*0.55,CX,GY,rIn*1.02);
+  iv.addColorStop(0,'rgba(10,8,4,0)');
+  iv.addColorStop(0.75,`rgba(10,8,4,${0.10*alpha})`);
+  iv.addColorStop(1,`rgba(8,6,3,${0.34*alpha})`);
+  g.fillStyle=iv; g.fillRect(CX-rIn,GY-rIn*K,rIn*2,rIn*K*2);
+  g.restore();
+
+  // ③ 壁体：远半为内壁（被光池反光洗亮）、近半为外壁（上亮下暗、底部接地压暗）
+  const wall=function(near){
+    const Rb=near?rx:rIn;
+    const Rt=near?rOutTop:rInTop;
+    const a0=near?0:Math.PI, a1=near?Math.PI:Math.PI*2;
+    g.beginPath();
+    for(let i=0;i<=N;i++){const a=a0+(a1-a0)*i/N; i?g.lineTo(px(a,Rt),py(a,Rt,yTop)):g.moveTo(px(a,Rt),py(a,Rt,yTop));}
+    for(let i=N;i>=0;i--){const a=a0+(a1-a0)*i/N; g.lineTo(px(a,Rb),py(a,Rb));}
+    g.closePath();
+    g.save(); g.clip();
+    const x0=CX-rOutTop-2, y0=GY-rOutTop*K-H-2, w=(rOutTop+2)*2, h=rOutTop*K*2+H+4;
+    // 横向定向光（左背光、右受光）
+    const hl=g.createLinearGradient(CX-rOutTop,0,CX+rOutTop,0);
+    if(near){
+      hl.addColorStop(0,`rgba(96,66,24,${0.64*alpha})`);
+      hl.addColorStop(0.28,`rgba(198,150,70,${0.80*alpha})`);
+      hl.addColorStop(0.62,`rgba(255,244,206,${0.94*alpha})`);
+      hl.addColorStop(1,`rgba(150,104,42,${0.64*alpha})`);
+    }else{
+      hl.addColorStop(0,`rgba(64,42,14,${0.56*alpha})`);
+      hl.addColorStop(0.42,`rgba(150,110,46,${0.68*alpha})`);
+      hl.addColorStop(1,`rgba(86,58,20,${0.56*alpha})`);
+    }
+    g.fillStyle=hl; g.fillRect(x0,y0,w,h);
+    // 纵向体积：近壁顶亮底暗；内壁底亮顶暗（地板反光）
+    g.globalCompositeOperation='multiply';
+    const vl=g.createLinearGradient(0,GY-rOutTop*K-H,0,GY+rOutTop*K);
+    if(near){
+      vl.addColorStop(0,'rgba(255,255,255,1)');
+      vl.addColorStop(0.22,'rgba(212,204,184,1)');
+      vl.addColorStop(0.72,'rgba(126,116,98,1)');
+      vl.addColorStop(1,'rgba(40,34,24,1)');
+    }else{
+      vl.addColorStop(0,'rgba(128,118,98,1)');
+      vl.addColorStop(0.58,'rgba(212,202,182,1)');
+      vl.addColorStop(1,'rgba(236,226,204,1)');
+    }
+    g.fillStyle=vl; g.fillRect(x0,y0,w,h);
+    // 壁面竖向棱线：顺壁体倾斜方向，破除纯渐变的光板感
+    g.globalCompositeOperation='source-over';
+    for(let k=0;k<56;k++){
+      const a=a0+(a1-a0)*((k+0.5)/56)+(h1(k+21)-0.5)*0.035;
+      const lit=h1(k+33);
+      g.beginPath();
+      g.moveTo(px(a,Rb),py(a,Rb));
+      g.lineTo(px(a,Rt),py(a,Rt,yTop));
+      g.lineWidth=lit>0.74?1.2:0.9;
+      g.strokeStyle=lit>0.74?`rgba(255,246,212,${(0.05+0.10*lit)*alpha})`:`rgba(54,36,10,${(0.05+0.08*(1-lit))*alpha})`;
+      g.stroke();
+    }
+    g.restore();
+  };
+  wall(false);
+  wall(true);
+
+  // ③b 远半内壁与地面的交界：接触暗影 + 地面反光的一道亮弧，把"壁"与"地"分开
+  g.beginPath();
+  for(let i=0;i<=N;i++){const a=Math.PI+i/N*Math.PI; i?g.lineTo(px(a,rIn),py(a,rIn)):g.moveTo(px(a,rIn),py(a,rIn));}
+  g.lineWidth=3.6; g.strokeStyle=`rgba(16,11,4,${0.26*alpha})`; g.stroke();
+  g.beginPath();
+  for(let i=0;i<=N;i++){const a=Math.PI+i/N*Math.PI; i?g.lineTo(px(a,rIn),py(a,rIn)-2):g.moveTo(px(a,rIn),py(a,rIn)-2);}
+  g.lineWidth=1.2; g.strokeStyle=`rgba(255,228,166,${0.20*alpha})`; g.stroke();
+
+  // ④ 峰顶唇面：只有一道窄脊，左右定向高光 + 前后明暗
+  g.beginPath();
+  for(let i=0;i<=N;i++){const a=i/N*6.283; i?g.lineTo(px(a,rOutTop),py(a,rOutTop,yTop)):g.moveTo(px(a,rOutTop),py(a,rOutTop,yTop));}
+  for(let i=N;i>=0;i--){const a=i/N*6.283; g.lineTo(px(a,rInTop),py(a,rInTop,yTop));}
+  g.closePath();
+  g.save(); g.clip();
+  const c0=CX-rOutTop-2, d0=GY-rOutTop*K-H-2, cw=(rOutTop+2)*2, ch=rOutTop*K*2+H+4;
+  const cg=g.createLinearGradient(CX-rOutTop,0,CX+rOutTop,0);
+  cg.addColorStop(0,`rgba(150,106,42,${0.72*alpha})`);
+  cg.addColorStop(0.28,`rgba(244,204,126,${0.92*alpha})`);
+  cg.addColorStop(0.52,`rgba(255,252,232,${0.98*alpha})`);
+  cg.addColorStop(0.78,`rgba(232,186,104,${0.88*alpha})`);
+  cg.addColorStop(1,`rgba(136,94,36,${0.68*alpha})`);
+  g.fillStyle=cg; g.fillRect(c0,d0,cw,ch);
+  g.globalCompositeOperation='multiply';
+  const cv=g.createLinearGradient(0,GY-rOutTop*K-H,0,GY+rOutTop*K-H);
+  cv.addColorStop(0,'rgba(180,170,152,1)');
+  cv.addColorStop(0.44,'rgba(255,255,255,1)');
+  cv.addColorStop(1,'rgba(214,204,184,1)');
+  g.fillStyle=cv; g.fillRect(c0,d0,cw,ch);
+  g.restore();
+
+  // ⑤ 缘线：外缘宽辉 + 亮芯，内缘压暗；外壁底缘接地压暗
+  const rimOut=function(){for(let i=0;i<=N;i++){const a=i/N*6.283; i?g.lineTo(px(a,rOutTop),py(a,rOutTop,yTop)):g.moveTo(px(a,rOutTop),py(a,rOutTop,yTop));}};
+  g.beginPath(); rimOut(); g.lineWidth=3.4; g.strokeStyle=`rgba(255,228,152,${0.20*alpha})`; g.stroke();
+  g.beginPath(); rimOut(); g.lineWidth=1.1; g.strokeStyle=`rgba(255,252,238,${0.74*alpha})`; g.stroke();
+  g.beginPath();
+  for(let i=0;i<=N;i++){const a=i/N*6.283; i?g.lineTo(px(a,rInTop),py(a,rInTop,yTop)):g.moveTo(px(a,rInTop),py(a,rInTop,yTop));}
+  g.lineWidth=1.0; g.strokeStyle=`rgba(56,36,10,${0.46*alpha})`; g.stroke();
+  g.beginPath();
+  for(let i=0;i<=N;i++){const a=i/N*Math.PI; i?g.lineTo(px(a,rx),py(a,rx)):g.moveTo(px(a,rx),py(a,rx));}
+  g.lineWidth=2.0; g.strokeStyle=`rgba(22,15,5,${0.28*alpha})`; g.stroke();
+
+  // ⑥ 外推尘裙：壁根向外抛的碎尘，强调"震退"方向
+  g.save(); g.globalCompositeOperation='lighter';
+  for(let i=0;i<56;i++){
+    const a=h1(i)*6.283;
+    const near=Math.max(0,Math.sin(a));
+    const R=rx+2+h1(i+3)*rx*0.16;
+    const x=CX+Math.cos(a)*R, y=GY+Math.sin(a)*K*R+(h1(i+11)-0.5)*2;
+    const s=1+h1(i+8)*1.5;
+    g.fillStyle=`rgba(255,226,168,${(0.05+0.16*near)*alpha})`;
+    g.fillRect(x|0,y|0,s,s);
   }
-  for(let i=N;i>=0;i--){
-    const a=i/N*6.283;
-    ctx.lineTo(CX+Math.cos(a)*(rx-th), GY+Math.sin(a)*iy);
-  }
-  ctx.closePath();
-  const g=ctx.createLinearGradient(0,GY-ry-10,0,GY+ry*1.7);
-  g.addColorStop(0,`rgba(196,150,72,${0.55*alpha})`);
-  g.addColorStop(0.22,`rgba(255,246,214,${0.88*alpha})`);
-  g.addColorStop(0.42,`rgba(242,208,122,${0.80*alpha})`);
-  g.addColorStop(0.70,`rgba(160,116,48,${0.55*alpha})`);
-  g.addColorStop(1,`rgba(64,44,16,${0.30*alpha})`);
-  ctx.fillStyle=g; ctx.fill();
-  // 内壁暗面
-  ctx.beginPath();
-  for(let i=0;i<=N;i++){
-    const a=i/N*6.283;
-    ctx.lineTo(CX+Math.cos(a)*(rx-th), GY+Math.sin(a)*iy + (Math.sin(a)>0?Math.sin(a)*iy*0.35:0));
-  }
-  for(let i=N;i>=0;i--){
-    const a=i/N*6.283;
-    ctx.lineTo(CX+Math.cos(a)*(rx-th*1.85), GY+Math.sin(a)*Math.max(1,rx-th*1.85)*0.34);
-  }
-  ctx.closePath();
-  ctx.fillStyle=`rgba(58,38,12,${0.42*alpha})`; ctx.fill();
-  // 上缘高光
-  ctx.beginPath();
-  for(let i=0;i<=N;i++){
-    const a=i/N*6.283;
-    const x=CX+Math.cos(a)*rx, y=GY+Math.sin(a)*ry;
-    i?ctx.lineTo(x,y):ctx.moveTo(x,y);
-  }
-  ctx.lineWidth=1.1; ctx.strokeStyle=`rgba(255,252,240,${0.62*alpha})`; ctx.stroke();
-  // 熔融尖刺（近端更高）
+  g.restore();
+
+  // ⑦ 熔融尖刺：贴峰顶外缘，近端更高更亮
   for(let i=0;i<64;i++){
     const a=i/64*6.283+h1(i)*0.04;
     const near=Math.max(0,Math.sin(a));
-    const hgt=(3+h1(i+7)*10)*(0.45+0.55*near);
-    const x=CX+Math.cos(a)*rx, y=GY+Math.sin(a)*ry;
+    const flick=0.88+0.12*Math.sin(t*2.6+i*0.9);
+    const hgt=(1.6+h1(i+7)*6)*(0.40+0.60*near)*flick;
+    const x=px(a,rOutTop), y=py(a,rOutTop,yTop);
     const lean=(h1(i+9)-0.5)*3;
-    ctx.beginPath();
-    ctx.moveTo(x-1.4,y);
-    ctx.lineTo(x+lean,y-hgt);
-    ctx.lineTo(x+1.4,y);
-    ctx.closePath();
-    ctx.fillStyle=`rgba(255,240,196,${(0.18+0.30*near)*alpha})`;
-    ctx.fill();
+    g.beginPath();
+    g.moveTo(x-1.2,y);
+    g.lineTo(x+lean,y-hgt);
+    g.lineTo(x+1.2,y);
+    g.closePath();
+    g.fillStyle=`rgba(255,242,200,${(0.16+0.34*near)*alpha})`;
+    g.fill();
   }
-  ctx.restore();
 }
 
 /* ---------- 粒子 ---------- */
@@ -57486,272 +57417,6 @@ render(0);
 requestAnimationFrame(frame);
 window.__render=render; window.__dur=DUR;
 })();
-
-};
-
-Mounters['breakthrough'] = function(root) {
-'use strict';
-
-/* ================= 谱系数据（依据 CodeWiki/04-realm-cultivation.md 表 + feature_tier 文案） ================= */
-const TIERS=[
-  {t:6, name:"A级", role:"场域者", hue:"#55a8ff", motif:"domain",
-   vibe:"能量外放形成专属场域，界内基因组合效果增幅并压制敌人。",
-   elems:["铺场领域环","环内刻度","驻留场域"]},
-  {t:7, name:"S级", role:"具象者", hue:"#e8ecff", motif:"materialize",
-   vibe:"掌握基因构形规律，精神意志稳固，组合可凝聚成实体形态攻击。",
-   elems:["实体球核","环绕构形碎片","轨道旋转"]},
-  {t:8, name:"称号级", role:"干涉者", hue:"#dfe6ff", motif:"lawbearer",
-   vibe:"通晓物理规则，可局部影响物理常数，攻击附带本源伤害。",
-   elems:["法则刻线环","径向符线","折射弧"]},
-  {t:9, name:"天灾级", role:"解析者", hue:"#b9a6ff", motif:"originator",
-   vibe:"回归基因本源，解析万物基因本源与能量构成，可解锁终极态基因。",
-   elems:["本源放射","解析网格","中心爆点"]},
-  {t:10, name:"使徒级", role:"破界者", hue:"#5fe6cf", motif:"realmbreaker",
-   vibe:"脱离原种族成为独立种族，空间感知挣脱维度界限，跨空间感知。",
-   elems:["破界裂隙弧","错位双环","慢镜聚焦"]},
-  {t:11, name:"登神级", role:"圣所之主", hue:"#f2d07a", motif:"sanctuary",
-   vibe:"失控逐年消解，常御空而行，可凝聚基因化身远程作战，可创立宗教。",
-   elems:["御空光柱","龙蛇环绕弧","化身虚影点"]},
-  {t:12, name:"真神级", role:"飞升者", hue:"#c9a8ff", motif:"ascended",
-   vibe:"形成永续能量闭环，不朽肉身，个人维度空间投影激活。",
-   elems:["维度投影盘","闭环光环","悬浮碎点"]},
-  {t:13, name:"超神", role:"真神", hue:"#ffd23f", motif:"truegod",
-   vibe:"固化永恒维度空间，执掌完整基因本源，可孕育神眷，其名不随世逝。",
-   elems:["永恒多层环","天辉爆核","法轮齿","成道白幕"]}
-];
-
-const GROUPS=[
-  {title:"成域 · 起手", hint:"A 级（6 阶）为突破演出起点：能量外放成场", tags:"成域", tiers:[6]},
-  {title:"高阶 · 显法", hint:"7-9 阶：具象、干涉法则到本源解析，母题由实体向纹网递进", tags:"显法", tiers:[7,8,9]},
-  {title:"神阶 · 登圣", hint:"10-13 阶：破界、登神、真神到超神，叠加既有龙蛇/天辉/法轮/白幕链", tags:"登圣", tiers:[10,11,12,13]}
-];
-
-/* ================= 工具 ================= */
-const OFF=96, SCALE=2;
-const clamp01=v=>Math.max(0,Math.min(1,v));
-const lerp=(a,b,t)=>a+(b-a)*t;
-function hexRgb(hex){const n=parseInt(hex.slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255];}
-function rgba(base,a){return `rgba(${base[0]|0},${base[1]|0},${base[2]|0},${clamp01(a)})`;}
-function bright(base,k){return base.map(c=>Math.min(255,c+(255-c)*k));}
-function dark(base,k){return base.map(c=>c*k);}
-/* 确定性伪随机（按 seed+i），避免每帧闪烁 */
-function pr(seed,i){const x=Math.sin(seed*127.1+i*311.7)*43758.5453;return x-Math.floor(x);}
-
-/* 阶段信封：charge 蓄力生长 / main 爆发驻留 / peak 锐度 / settle 收束余烬 */
-function envAt(p){
-  const charge=clamp01(p/0.26);
-  const main=p<0.26?0:clamp01((p-0.26)/0.12)*(p<0.72?1:clamp01(1-(p-0.72)/0.18));
-  const peak=clamp01(1-Math.abs(p-0.36)/0.10);
-  const settle=p>0.82?clamp01(1-(p-0.82)/0.18):0;
-  return {charge,main,peak,settle};
-}
-
-/* ================= 基础图元 ================= */
-function glow(ctx,x,y,r,base,a){
-  if(a<=0.01||r<=0.1)return;
-  const g=ctx.createRadialGradient(x,y,0,x,y,r);
-  g.addColorStop(0,rgba(bright(base,0.4),a));
-  g.addColorStop(0.55,rgba(base,a*0.55));
-  g.addColorStop(1,rgba(base,0));
-  ctx.fillStyle=g;
-  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-}
-function ring(ctx,x,y,r,base,a,lw){
-  if(a<=0.01||r<=0.1)return;
-  ctx.strokeStyle=rgba(base,a);ctx.lineWidth=lw||1.2;
-  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
-}
-function dot(ctx,x,y,r,base,a){
-  if(a<=0.01)return;
-  ctx.fillStyle=rgba(bright(base,0.25),a);
-  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-}
-function radialTicks(ctx,x,y,r,count,len,base,a,lw){
-  ctx.strokeStyle=rgba(base,a);ctx.lineWidth=lw||1;
-  for(let i=0;i<count;i++){
-    const ang=i/count*Math.PI*2;
-    const x1=x+Math.cos(ang)*r, y1=y+Math.sin(ang)*r;
-    const x2=x+Math.cos(ang)*(r-len), y2=y+Math.sin(ang)*(r-len);
-    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
-  }
-}
-
-/* ================= 母题分派 ================= */
-function drawMotif(ctx,m,x,y,base,env,t,seed){
-  const grow=env.charge, main=env.main, peak=env.peak;
-  ctx.globalCompositeOperation="lighter";
-
-  switch(m){
-    case "domain":{
-      const R=17*grow+2;
-      ring(ctx,x,y,R,base,0.6*main,1.4);
-      ring(ctx,x,y,R-3,dark(base,0.85),0.4*main,1);
-      radialTicks(ctx,x,y,R-1,12,2.4,bright(base,0.2),0.6*main,1);
-      glow(ctx,x,y,5,base,0.5*main);
-      dot(ctx,x,y,2,bright(base,0.3),0.85*main);
-      break;}
-    case "materialize":{
-      glow(ctx,x,y,5*grow+2,base,0.7*main);
-      dot(ctx,x,y,3.4*grow,bright(base,0.4),0.95*main);
-      const n=6, orbit=12;
-      for(let i=0;i<n;i++){
-        const a=t*1.4+i/n*Math.PI*2;
-        const px=x+Math.cos(a)*orbit, py=y+Math.sin(a)*orbit*0.85;
-        ctx.fillStyle=rgba(base,0.7*main);
-        ctx.beginPath();
-        ctx.moveTo(px,py-1.6);ctx.lineTo(px+1.5,py+1.2);ctx.lineTo(px-1.5,py+1.2);
-        ctx.closePath();ctx.fill();
-      }
-      break;}
-    case "lawbearer":{
-      ring(ctx,x,y,15,base,0.6*main,1.2);
-      radialTicks(ctx,x,y,15,12,3,bright(base,0.2),0.65*main,1);
-      ctx.strokeStyle=rgba(bright(base,0.3),0.55*main);ctx.lineWidth=1;
-      ctx.beginPath();ctx.arc(x,y,10,-0.4,1.2);ctx.stroke();
-      ctx.beginPath();ctx.arc(x,y,7,2.0,3.6);ctx.stroke();
-      glow(ctx,x,y,3.5,base,0.5*main);
-      break;}
-    case "originator":{
-      const n=8;
-      ctx.strokeStyle=rgba(base,0.6*main);ctx.lineWidth=1;
-      for(let i=0;i<n;i++){
-        const a=i/n*Math.PI*2+t*0.2;
-        ctx.beginPath();ctx.moveTo(x+Math.cos(a)*4,y+Math.sin(a)*4);
-        ctx.lineTo(x+Math.cos(a)*17,y+Math.sin(a)*17);ctx.stroke();
-      }
-      /* 解析网格 */
-      ctx.strokeStyle=rgba(dark(base,0.7),0.35*main);ctx.lineWidth=0.6;
-      for(const gx of[-6,0,6]){ctx.beginPath();ctx.moveTo(x+gx,y-12);ctx.lineTo(x+gx,y+12);ctx.stroke();}
-      for(const gy of[-6,0,6]){ctx.beginPath();ctx.moveTo(x-12,y+gy);ctx.lineTo(x+12,y+gy);ctx.stroke();}
-      glow(ctx,x,y,5+2*peak,bright(base,0.2),0.8*main);
-      dot(ctx,x,y,2.2,bright(base,0.4),0.95*main);
-      break;}
-    case "realmbreaker":{
-      /* 错位双环 */
-      ring(ctx,x-2,y,13,base,0.55*main,1.2);
-      ring(ctx,x+2,y+1,9,dark(base,0.8),0.5*main,1);
-      /* 裂隙弧（缺口） */
-      ctx.strokeStyle=rgba(bright(base,0.3),0.7*main);ctx.lineWidth=1.6;
-      ctx.beginPath();ctx.arc(x,y,16,0.5,2.2);ctx.stroke();
-      ctx.beginPath();ctx.arc(x,y,16,3.6,5.0);ctx.stroke();
-      /* 破界错位碎片 */
-      for(let i=0;i<3;i++){
-        const dx=(pr(seed,i)-0.5)*18, dy=(pr(seed,i+3)-0.5)*14;
-        dot(ctx,x+dx,y+dy,1.1,base,0.5*main);
-      }
-      glow(ctx,x,y,4,base,0.55*main);
-      break;}
-    case "sanctuary":{
-      /* 御空光柱 */
-      const grad=ctx.createLinearGradient(x,y,x,y-22);
-      grad.addColorStop(0,rgba(base,0.5*main));
-      grad.addColorStop(1,rgba(base,0));
-      ctx.fillStyle=grad;
-      ctx.fillRect(x-1.6,y-22,3.2,22);
-      /* 龙蛇环绕弧 */
-      ctx.strokeStyle=rgba(base,0.65*main);ctx.lineWidth=1.3;
-      ctx.beginPath();
-      for(let i=0;i<=20;i++){
-        const u=i/20, a=u*Math.PI*2;
-        const px=x+Math.cos(a)*13, py=y+Math.sin(a)*4+Math.sin(u*Math.PI*4+t*2)*1.5;
-        i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
-      }
-      ctx.stroke();
-      /* 化身虚影点 */
-      dot(ctx,x-6,y-3,1.6,dark(base,0.8),0.6*main);
-      dot(ctx,x+6,y-3,1.6,dark(base,0.8),0.6*main);
-      glow(ctx,x,y,4.5,bright(base,0.2),0.6*main);
-      break;}
-    case "ascended":{
-      /* 维度投影盘（压扁椭圆） */
-      ctx.fillStyle=rgba(dark(base,0.7),0.35*main);
-      ctx.beginPath();ctx.ellipse(x,y+4,15,5,0,0,Math.PI*2);ctx.fill();
-      /* 闭环光环 */
-      ring(ctx,x,y,12,base,0.6*main,1.2);
-      ring(ctx,x,y,8,dark(base,0.85),0.4*main,1);
-      /* 悬浮碎点 */
-      for(let i=0;i<5;i++){
-        const dx=(pr(seed,i)-0.5)*20, dy=-4-pr(seed,i+5)*10;
-        dot(ctx,x+dx,y+dy,1,base,0.5*main);
-      }
-      glow(ctx,x,y,4,base,0.55*main);
-      break;}
-    case "truegod":{
-      /* 成道白幕（全屏淡白，峰值锐度） */
-      ctx.globalCompositeOperation="source-over";
-      ctx.fillStyle=`rgba(255,255,255,${0.18*peak})`;
-      ctx.fillRect(0,0,OFF,OFF);
-      ctx.globalCompositeOperation="lighter";
-      /* 永恒多层环 */
-      ring(ctx,x,y,17,base,0.55*main,1.2);
-      ring(ctx,x,y,13,dark(base,0.8),0.5*main,1);
-      ring(ctx,x,y,9,bright(base,0.2),0.45*main,1);
-      /* 法轮齿 */
-      radialTicks(ctx,x,y,18,12,3,bright(base,0.3),0.6*main,1.2);
-      /* 天辉爆核 */
-      glow(ctx,x,y,8+3*peak,bright(base,0.2),0.85*main);
-      dot(ctx,x,y,3,bright(base,0.45),0.95*main);
-      break;}
-  }
-  ctx.globalCompositeOperation="source-over";
-}
-
-/* ================= 建卡片 ================= */
-const cards=[];
-function buildCard(s,grid){
-  const card=document.createElement("div");card.className="card";
-  const wrap=document.createElement("div");wrap.className="canvas-wrap";
-  const cv=document.createElement("canvas");cv.width=OFF*SCALE;cv.height=OFF*SCALE;
-  wrap.appendChild(cv);
-  const meta=document.createElement("div");meta.className="meta";
-  const el=s.elems.map(e=>`<span class="el">${e}</span>`).join("");
-  meta.innerHTML=
-    `<div class="name">${s.t} · ${s.name} <span style="color:var(--sub);font-weight:400">${s.role}</span></div>
-     <div class="kv"><span class="dot" style="background:${s.hue}"></span>建议配色 ${s.hue}</div>
-     <div class="vibe">${s.vibe}</div>
-     <div class="params">${el}</div>`;
-  card.appendChild(wrap);card.appendChild(meta);
-  grid.appendChild(card);
-  cards.push({cv,s,phase:s.t*0.11,
-    ground:StageShell.makeGround(OFF,OFF),
-    vig:StageShell.makeVignette(OFF,OFF)});
-}
-
-const groupsEl=root.querySelector('#groups');
-GROUPS.forEach((g,gi)=>{
-  const sec=document.createElement("div");
-  const title=document.createElement("div");title.className="group-title";
-  title.innerHTML=`<span class="tag">${g.tags}</span><span>${g.title}</span><span class="hint">${g.hint}</span>`;
-  sec.appendChild(title);
-  const grid=document.createElement("div");grid.className="grid";
-  const byNum=Object.fromEntries(TIERS.map(s=>[s.t,s]));
-  const tiers=g.tiers.map(n=>byNum[n]);
-  tiers.forEach(s=>buildCard(s,grid));
-  sec.appendChild(grid);
-  groupsEl.appendChild(sec);
-});
-
-/* ================= 演出循环 ================= */
-const CYCLE=2.4;
-let last=performance.now();
-function frame(now){
-  const dt=Math.min(0.1,(now-last)/1000);last=now;
-  cards.forEach(c=>{
-    const ctx=c.cv.getContext("2d");
-    ctx.setTransform(SCALE,0,0,SCALE,0,0);
-    ctx.clearRect(0,0,OFF,OFF);
-    ctx.drawImage(c.ground,0,0);
-    const base=hexRgb(c.s.hue);
-    const t=((now/1000)+c.phase)%CYCLE;
-    const p=t/CYCLE, env=envAt(p);
-    env.main=Math.max(env.main,0.28);   /* 常驻结构保底可见，避免定格收束段看空卡；爆发高光仍由 peak 体现 */
-    StageShell.groundShadow(ctx,OFF/2,OFF/2+16,22,6,0.30*env.main);
-    drawMotif(ctx,c.s.motif,OFF/2,OFF/2+2,base,env,t,c.s.t);
-    ctx.drawImage(c.vig,0,0);
-  });
-  requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
 
 };
 
@@ -59756,62 +59421,6 @@ if(document.fonts&&document.fonts.ready){document.fonts.ready.then(()=>requestAn
 
 };
 
-Mounters['glyph'] = function(root) {
-'use strict';
-
-// 腓尼基 22 字母：字符 / 名称 / 转写
-var PHOENICIAN = [
-  ['𐤀','aleph','ʾ'], ['𐤁','beth','b'], ['𐤂','gimel','g'], ['𐤃','daleth','d'],
-  ['𐤄','he','h'], ['𐤅','waw','w'], ['𐤆','zayin','z'], ['𐤇','heth','ḥ'],
-  ['𐤈','teth','ṭ'], ['𐤉','yodh','y'], ['𐤊','kaph','k'], ['𐤋','lamedh','l'],
-  ['𐤌','mem','m'], ['𐤍','nun','n'], ['𐤎','samekh','s'], ['𐤏','ayin','ʿ'],
-  ['𐤐','peh','p'], ['𐤑','sade','ṣ'], ['𐤒','qoph','q'], ['𐤓','resh','r'],
-  ['𐤔','shin','š'], ['𐤕','taw','t']
-];
-
-// 卢恩 Elder Futhark 24：名称 / 转写（字形取自内联点阵矩阵）
-var RUNES = [
-  ['fehu','f'], ['uruz','u'], ['thurisaz','þ'], ['ansuz','a'],
-  ['raidho','r'], ['kaunan','k'], ['gebo','g'], ['wunjo','w'],
-  ['hagalaz','h'], ['naudiz','n'], ['isa','i'], ['jera','j'],
-  ['eihwaz','ei'], ['perthro','p'], ['algiz','z'], ['sowilo','s'],
-  ['tiwaz','t'], ['berkana','b'], ['ehwaz','e'], ['mannaz','m'],
-  ['laguz','l'], ['ingwaz','ŋ'], ['othala','o'], ['dagaz','d']
-];
-
-// 腓尼基网格（字符）
-var phEl = root.querySelector('#phoenician');
-PHOENICIAN.forEach(function (p) {
-  var cell = document.createElement('div'); cell.className = 'cell';
-  cell.innerHTML = '<div class="glyph">' + p[0] + '</div><div class="name">' + p[1] + '</div><div class="tr">' + p[2] + '</div>';
-  phEl.appendChild(cell);
-});
-
-var RUNE_BITMAP = [["0000010000000000000011111111", "0000010000000000111110000000", "0000010000011111000000000000", "0000010111110000000000000000", "0000011000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000011", "0000010000000000000001111110", "0000010000000000011111000000", "0000010000001111110000000000", "0000010011111000000000000000", "0000011110000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000"], ["0000000000000000000000000001", "0000000000000000000000000001", "0000000000000000000000000001", "0000000000000000000000000001", "0000000000000000000000000001", "0000000000000000000000000001", "0000000000000000000000000001", "0000000000000000000000000001", "0000000000000000000000000001", "0000000000000000000000000001", "0000000000000000000000000001", "0000000000000000000000000001", "0000000000000000000000000001", "0000011111111111111111111111", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000"], ["0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000111", "0000000100000000000000111100", "0000000100000000000111100000", "0000000100000001111000000000", "0000000100001111000000000000", "0000000101111000000000000000", "0000000111000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000"], ["0000010000000000000011111111", "0000010000000000111110000000", "0000010000011111000000000000", "0000010111110000000000000000", "0000011000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000001", "0000010000000000000000001111", "0000010000000000000111110000", "0000010000000011111100000000", "0000010000111110000000000000", "0000011111100000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000"], ["0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000011111111111111111111111", "0000010000000000000000001111", "0000010000000000000001111000", "0000010000000000001111000000", "0000010000000001111000000000", "0000010000001110000000000000", "0000010001110000000000000000", "0000011110000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000"], ["0000000000000000000000000000", "0000000000000000000000000000", "0000000000000000000000000000", "0000000000000000000000000000", "0000000000000000000000000011", "0000000000000000000000011100", "0000000000000000000001110000", "0000000000000000000111000000", "0000000000000000011100000000", "0000000000000001110000000000", "0000000000000110000000000000", "0000000000111000000000000000", "0000000011100000000000000000", "0000001110000000000000000000", "0000011000000000000000000000", "0000001110000000000000000000", "0000000011100000000000000000", "0000000000011100000000000000", "0000000000000111000000000000", "0000000000000001110000000000", "0000000000000000011100000000", "0000000000000000000011000000", "0000000000000000000000111000", "0000000000000000000000001110", "0000000000000000000000000011", "0000000000000000000000000000", "0000000000000000000000000000", "0000000000000000000000000000"], ["0000000000000000000000000000", "0000000000000000000000000000", "0110000000000000000000000001", "0001000000000000000000000001", "0000110000000000000000000001", "0000011000000000000000000011", "0000001100000000000000000110", "0000000110000000000000001000", "0000000001100000000000110000", "0000000000110000000001100000", "0000000000011000000011000000", "0000000000001100000110000000", "0000000000000010011000000000", "0000000000000001110000000000", "0000000000000001110000000000", "0000000000000010011000000000", "0000000000001100000110000000", "0000000000011000000011000000", "0000000000110000000001100000", "0000000001100000000000110000", "0000000110000000000000001000", "0000001100000000000000000110", "0000011000000000000000000011", "0000110000000000000000000001", "0001000000000000000000000001", "0110000000000000000000000001", "0000000000000000000000000000", "0000000000000000000000000000"], ["0000010000000000000000000111", "0000010000000000000001111000", "0000010000000000011110000000", "0000010000000111100000000000", "0000010001111000000000000000", "0000011110000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000"], ["0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000011111111111111111111111", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001"], ["0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000110000000000000000000", "0000000111000000000000000000", "0000000101100000000000000000", "0000000100011000000000000000", "0000000100001100000000000000", "0000000100000110000000000000", "0000000100000011000000000000", "0000000100000001100000000000", "0000000100000000011000000000", "0000000100000000001100000000", "0000000100000000000110000000", "0000000100000000000001100000", "0000000100000000000000110000", "0000000100000000000000011000", "0000000100000000000000000110", "0000000100000000000000000011", "0000000100000000000000000001", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000"], ["0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000"], ["0000000000000000000000000000", "0000000000000000000000000000", "0000111111111111111111111111", "0000000000000000000000000001", "0000000000000000000000000001", "0000000000000000000000000001", "0000000000000000000000000001", "0000000000000000000000000001", "0000000000000000000000000001", "0000000000000000000000000001", "0000000000000000000000000001", "0000000000000000000000000000", "0000000000000000000000000000", "0000000000000000000000000000", "0000000000000000000000000000", "0000000000000000000000000000", "0000000000000000000000000000", "0000000111111111111111111111", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000000000000000000000000", "0000000000000000000000000000"], ["0011111000000000010000000001", "0000000111100000010000000111", "0000000000111100010000111100", "0000000000000111111111000000", "0000000000000000111000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000011000000000", "0000000000000011111111000000", "0000000000111100010001111000", "0000000111100000010000001111", "0000111100000000010000000001", "0011100000000000010000000001", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000"], ["0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000011111", "0000000100000011111111110001", "0000000111111110000000000001", "0000000100000000000000000001", "0000000100000000000000000001", "0000000100000000000000000001", "0000000100000000000000000001", "0000000100000000000000000001", "0000000100000000000000000001", "0000000100000000000000000001", "0000000100000000000000000001", "0000000110000000000000000001", "0000000111111111111000000001", "0000000100000000001111111111", "0000000100000000000000000001", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000", "0000000100000000000000000000"], ["0011100000000000000000000001", "0000110000000000000000000001", "0000011000000000000000000001", "0000000100000000000000000001", "0000000011000000000000000011", "0000000001100000000000000100", "0000000000110000000000011000", "0000000000011000000000110000", "0000000000001110000001100000", "0000000000000011000011000000", "0000000000000001101110000000", "0000000000000000111000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000"], ["0000000000000000000000000001", "0000000000000000000000000111", "0000000000000000000000011100", "0000000000000000000001110000", "0000000000000000000111000000", "0000000000000000011100000000", "0000000000000001110000000000", "0000000000000111000000000000", "0000000000011100000000000000", "0000000001110000000000000000", "0000000111000000000000000000", "0000011100000000000000000000", "0000011111111111111111111111", "0000000000000000000000000001", "0000000000000000000000000110", "0000000000000000000000011100", "0000000000000000000000110000", "0000000000000000000011000000", "0000000000000000000110000000", "0000000000000000011000000000", "0000000000000001110000000000", "0000000000000011000000000000", "0000000000001110000000000000", "0000000000011000000000000000", "0000000001100000000000000000", "0000000111000000000000000000", "0000001100000000000000000000", "0000011000000000000000000000"], ["0011110000000000000000000001", "0000001110000000000000000001", "0000000011100000000000001110", "0000000000111100000000111000", "0000000000000111000111100000", "0000000000000001111100000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000", "0000000000000000010000000000"], ["0000011111111110000000000000", "0000010000000011111111000000", "0000010000000000000001111111", "0000010000000000000111111110", "0000010000001111111000000000", "0000011111110000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000011111111000000000000000", "0000010000001111111000000000", "0000010000000000000111111110", "0000010000000000000001111111", "0000010000000011111111000000", "0000010111111110000000000000", "0000011100000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000"], ["0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000011100000000000000000001", "0000010111000000000000000111", "0000010001110000000000011101", "0000010000011100000001110001", "0000010000000011000111000001", "0000010000000000111100000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001"], ["0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000011000000000000000000001", "0000011111100000000000000111", "0000010000111100000000111101", "0000010000000111100111000001", "0000010000000001111100000001", "0000010000001111000111100001", "0000010001111000000000111101", "0000011111000000000000000011", "0000011000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001", "0000010000000000000000000001"], ["0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000010000000000000000000000", "0000011000000000000000000000", "0000011111000000000000000000", "0000010001111000000000000000", "0000010000001111000000000000", "0000010000000001111000000000", "0000010000000000001111000000", "0000010000000000000000111100", "0000010000000000000000000111", "0000010000000000000000000001"], ["0000000000000000000000000000", "0000000000000000000000000000", "0000010000000000000000000001", "0000011000000000000000000001", "0000001100000000000000000001", "0000000110000000000000000011", "0000000001000000000000000110", "0000000000100000000000001100", "0000000000110000000000011000", "0000000000001000000000110000", "0000000000000110000001100000", "0000000000000010000011000000", "0000000000000001100110000000", "0000000000000000111000000000", "0000011111111111111111111111", "0000000000000000101100000000", "0000000000000011000110000000", "0000000000000010000011000000", "0000000000000100000001100000", "0000000000011000000000110000", "0000000000110000000000011000", "0000000001100000000000001100", "0000000011000000000000000110", "0000000110000000000000000011", "0000001100000000000000000001", "0000011000000000000000000001", "0000000000000000000000000000", "0000000000000000000000000000"], ["0000000000000000111000000000", "0000000000000001101100000000", "0000000000000001000110000000", "0000000000000010000011000000", "0000000000000110000001000000", "0000000000001100000000100000", "0000000000011000000000010000", "0000000000110000000000011000", "0000000000100000000000001100", "0000000001000000000000000110", "0000000010000000000000000011", "0000000110000000000000000001", "0000001100000000000000000001", "0000011000000000000000000001", "0000010000000000000000000001", "0000001000000000000000000001", "0000001100000000000000000001", "0000000110000000000000000001", "0000000011000000000000000010", "0000000001100000000000000100", "0000000001100000000000001100", "0000000011010000000000011010", "0000000110011000000000110011", "0000000100001100000001100001", "0000001000000110000001000001", "0000011000000011000011000001", "0000000000000001000110000000", "0000000000000001111100000000"], ["0000000000000000000000000000", "0000000000000000000000000000", "0110000000000000000000000001", "0001000000000000000000000001", "0000110000000000000000000001", "0000011000000000000000000011", "0000001100000000000000000110", "0000000110000000000000001000", "0000000001100000000000110000", "0000000000110000000001100000", "0000000000011000000011000000", "0000000000001100000110000000", "0000000000000010011000000000", "0000000000000001110000000000", "0000000000000001110000000000", "0000000000000010011000000000", "0000000000001100000110000000", "0000000000011000000011000000", "0000000000110000000001100000", "0000000001100000000000110000", "0000000110000000000000001000", "0000001100000000000000000110", "0000011000000000000000000011", "0000110000000000000000000001", "0001000000000000000000000001", "0110000000000000000000000001", "0000000000000000000000000000", "0000000000000000000000000000"]];
-function drawBitmap(c, rows, px) {
-  for (var y = 0; y < rows.length; y++)
-    for (var x = 0; x < rows[y].length; x++)
-      if (rows[y].charAt(x) === '1') c.fillRect(x * px, y * px, px, px);
-}
-(function () {
-  var el = root.querySelector('#runic');
-  var SIDE = 112, G = RUNE_BITMAP[0].length, px = SIDE / G;
-  RUNES.forEach(function (p, idx) {
-    var cell = document.createElement('div'); cell.className = 'cell';
-    var cv = document.createElement('canvas'); cv.className = 'bm'; cv.width = SIDE; cv.height = SIDE;
-    var c = cv.getContext('2d');
-    c.fillStyle = '#e8e8ec';
-    drawBitmap(c, RUNE_BITMAP[idx], px);
-    cell.appendChild(cv);
-    var nm = document.createElement('div'); nm.className = 'name'; nm.textContent = p[0];
-    var tr = document.createElement('div'); tr.className = 'tr'; tr.textContent = p[1];
-    cell.appendChild(nm); cell.appendChild(tr);
-    el.appendChild(cell);
-  });
-})();
-
-};
-
 Mounters['technique'] = function(root) {
 'use strict';
 
@@ -60797,10 +60406,6 @@ var NAV = [
       {
         "key": "giant",
         "title": "巨灵虚影 · 原型 v2"
-      },
-      {
-        "key": "breakthrough",
-        "title": "突破演出 · 十三阶"
       }
     ]
   },
@@ -60822,10 +60427,6 @@ var NAV = [
       {
         "key": "seal",
         "title": "小篆双层法阵 #455"
-      },
-      {
-        "key": "glyph",
-        "title": "古文字点阵对照"
       }
     ]
   },
