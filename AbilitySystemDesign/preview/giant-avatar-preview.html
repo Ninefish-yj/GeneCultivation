@@ -112,7 +112,7 @@
 const AVATARS=[
   {id:11, name:"登神级", role:"圣所之主 · 基因化身金影", hue:"#f2d07a", glow:"#FFF6D6",
    bg:"#161208", kind:"sanctuary",
-   vibe:"本源圣化，御空而行；凝聚基因化身护持突破者，万法不侵，可立宗教。金调长发光焰，三波环阵围合。",
+   vibe:"本源圣化，御空而行；凝聚基因化身护持突破者，万法不侵，可立宗教。金调长发光焰，三波环阵时序脉冲（丈量→震退→称量）。",
    elems:["多层椭圆环阵","放射脉络","长发光焰衣袂","捧护光带","驻留光粒"],
    stages:["蓄势环阵","单位上浮","化身显相","捧护驻留","光粒回流"]},
   {id:12, name:"真神级", role:"飞升者 · 维度投影灰影", hue:"#c9a8ff", glow:"#dfe6ff",
@@ -149,6 +149,8 @@ function pr(seed,i){const x=Math.sin(seed*127.1+i*311.7)*43758.5453;return x-Mat
 let CLOCK=0;
 
 /* 阶段信封：charge 蓄势 / deep 深空切场 / main 显相驻留 / peak 峰值 / settle 收束 / rise 单位上浮 */
+/* 单波时序包络：窗口 [a,b] 内钟形强度 w（峰值 1）+ 径向进度 u（0→1） */
+function waveEnv(p,a,b){const u=clamp01((p-a)/(b-a));const s=u*u*(3-2*u);return {u,w:4*s*(1-s)};}
 function envAt(p){
   const charge=clamp01(p/0.30);
   const sm=t=>{t=clamp01(t);return t*t*(3-2*t);};
@@ -158,7 +160,10 @@ function envAt(p){
   /* 深空切场：蓄势后先铺一段全屏星空星轨，再回地面显虚影（对照视频 B #5-#6） */
   const deep=clamp01(sm((p-0.18)/0.15))*(p<0.42?1:clamp01(1-(p-0.42)/0.2));
   const rise=p<0.30?0 : p<0.52?sm((p-0.30)/0.22) : p<0.82?1 : 1-sm((p-0.82)/0.18);
-  return {charge,main,peak,settle,deep,rise:clamp01(rise)};
+  /* 三波环阵脉冲（对照视频 A）：w1 首波丈量外扩 / w2 次波震退外推立墙 / w3 三波称量内收围合 */
+  const w1=waveEnv(p,0.06,0.30), w2=waveEnv(p,0.26,0.48), w3=waveEnv(p,0.44,0.68);
+  return {charge,main,peak,settle,deep,rise:clamp01(rise),
+    w1:w1.w,u1:w1.u,w2:w2.w,u2:w2.u,w3:w3.w,u3:w3.u};
 }
 
 /* ================= 基础图元 ================= */
@@ -287,9 +292,37 @@ function spiralGalaxy(ctx,x,y,R,base,glowB,env,t,seed,arms,alphaMul,tint){
   }
 }
 
+/* 三波环阵时序脉冲：波1 丈量外扩量场 / 波2 震退外推冲击波 / 波3 称量内收围合；椭圆俯视透视 */
+function pulseWaves(ctx,x,y,R,base,glowB,env,seed){
+  const cy=y+14;
+  /* 波1 首波丈量：环从中心向外扩张，淡描量场刻度 */
+  if(env.w1>0.02){
+    const r1=R*(0.35+0.75*env.u1);
+    ellipseRing(ctx,x,cy,r1,r1*0.34,base,0.30*env.w1,1.1);
+    ellipseRing(ctx,x,cy,r1*0.92,r1*0.30,bright(base,0.1),0.18*env.w1,0.7);
+    ticks(ctx,x,cy,r1,r1*0.34,10,1.8,bright(base,0.2),0.30*env.w1,0.8);
+  }
+  /* 波2 次波震退：冲击波光环由内向外推开，弧面淡辉 */
+  if(env.w2>0.02){
+    const r2=R*(0.55+0.80*env.u2);
+    const g=ctx.createRadialGradient(x,cy,r2*0.5,x,cy,r2);
+    g.addColorStop(0,rgba(base,0));
+    g.addColorStop(0.7,rgba(bright(base,0.1),0.16*env.w2));
+    g.addColorStop(1,rgba(base,0));
+    ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,cy,r2,r2*0.34,0,0,Math.PI*2);ctx.fill();
+    ellipseRing(ctx,x,cy,r2,r2*0.34,bright(glowB,0.1),0.5*env.w2,1.4);
+  }
+  /* 波3 三波称量：外环向内收束围合 */
+  if(env.w3>0.02){
+    const r3=R*(1.15-0.55*env.u3);
+    ellipseRing(ctx,x,cy,r3,r3*0.34,base,0.34*env.w3,1.2);
+    ellipseRing(ctx,x,cy,r3*0.94,r3*0.30,bright(base,0.15),0.20*env.w3,0.8);
+  }
+}
+
 /* 立体冲击波环墙：立起的锯齿波弧面屏障（对照视频 A 次波震退帧）；俯视椭圆透视，远侧墙高、近侧墙矮，墙身竖向光幕褶 */
 function shockWall(ctx,x,y,R,base,glowB,env,t,seed,ring){
-  const m=Math.max(env.main,env.charge*0.5);
+  const m=Math.max(env.main,env.charge*0.5,env.w2||0);
   if(m<=0.02||R<=0.5) return;
   const cy=y+14, N=44;
   const Rw=R*(0.95+ring*0.20);
@@ -353,6 +386,8 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed,p){
 
   /* 地面多层椭圆环阵（随蓄势生长） */
   const R=20*grow;
+  /* 三波时序脉冲：丈量外扩 → 震退外推 → 称量内收（对照视频 A 分镜） */
+  pulseWaves(ctx,x,y,R,base,glowB,env,seed);
   /* 立体环壁弧带：内侧亮、向外渐隐的半透明环带 */
   const wall=ctx.createRadialGradient(x,y+14,R*0.30,x,y+14,R);
   wall.addColorStop(0,rgba(base,0));
