@@ -1,43 +1,82 @@
+using System.Collections.Generic;
 using Code.Data;
+using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>
-    /// 领域判定（#498）：领域是「修炼出来的东西」，不是某个超能的固有属性。
+    /// 领域判定（#498 修正三）：境界是修炼主道路，超能是这条主道路上的分支。
+    /// 领域是主道路修出来的形态，不是某条超能自带的属性；也不按"把这条超能练到某段"来解锁。
     ///
     /// 口径：
-    /// 1. 领域归属单位，不归属条目——超能只是领域的载体/外形，不存在"这条超能本身就是领域"；
-    /// 2. 修炼门槛：施法者达到 <see cref="MinRealmTier"/> 阶（与 <see cref="CombatFx.DomainUnlockTier"/> 对齐）才拥有领域；
-    /// 3. 演化程度：该超能要演练到 <see cref="DomainStage"/> 段（大成），低段只是范围招式；
-    /// 4. 形态：以 Field 形态展开才成领域；其余形态仍是单体/投射招式，不铺字环、不参与移动锁。
-    /// 数值/门槛调整只改本类，不在各条目里散标。
+    /// 1. 资格只看境界：<see cref="MinRealmTier"/> 阶起拥有领域（与 CombatFx.DomainUnlockTier 对齐）。
+    ///    单位只持有一条分支（#408 身份绑定），不存在"挑哪条超能当领域"。
+    /// 2. 域是状态，不是招式附件：同一单位同时只有一个域；域一旦展开就按境界持续 <see cref="DomainDuration"/> 秒，
+    ///    期间再出招不会重新开域，招式效果都发生在自己的域内。
+    /// 3. 域的外形取自分支：地面图元 / 元素 / 名字来自该单位那一条超能——分支长什么样，域就长什么样。
+    /// 4. 境界越深域越大越久：<see cref="DomainRadiusScale"/> 与 <see cref="DomainDuration"/> 只读境界阶。
+    /// 门槛与数值只改本类，不在各条目里散标。
     /// </summary>
     internal static class AbilityDomainRules
     {
         /// <summary>拥有领域的最低境界阶数（与战斗特效的领域解锁阶一致）。</summary>
         internal const int MinRealmTier = 6;
 
-        /// <summary>超能演练到该段位（大成）才化得出领域，低段只算范围招式。</summary>
-        internal const int DomainStage = 3;
+        private const float BaseDuration = 6f;
+        private const float DurationPerTier = 1.2f;
+        private const float MaxDuration = 18f;
+        private const float RadiusPerTier = 0.1f;
+        private const float MaxRadiusScale = 1.8f;
 
-        /// <summary>该单位是否已修炼出领域（只看境界，与具体超能无关）。</summary>
-        internal static bool HasDomain(Actor pCaster)
+        /// <summary>施法者当前境界阶（异常/未入道按 0 计）。</summary>
+        internal static int TierOf(Actor pCaster)
         {
-            if (pCaster == null || !pCaster.isAlive()) return false;
-            try { return CultivationData.GetRealmTier(pCaster) >= MinRealmTier; }
-            catch (System.Exception) { return false; }
+            if (pCaster == null || !pCaster.isAlive()) return 0;
+            try { return CultivationData.GetRealmTier(pCaster); }
+            catch (System.Exception) { return 0; }
         }
 
-        /// <summary>本次施放是否以"领域展开"的形式发生：已修炼出领域 + 该超能演练到大成（三段）+ Field 形态。</summary>
+        /// <summary>该单位是否已修出领域（只看主道路的境界，与具体超能无关）。</summary>
+        internal static bool HasDomain(Actor pCaster)
+        {
+            return TierOf(pCaster) >= MinRealmTier;
+        }
+
+        /// <summary>域按境界持续多久：初成 6 秒，每高一阶 +1.2 秒，上限 18 秒。</summary>
+        internal static float DomainDuration(int pTier)
+        {
+            float extra = (pTier - MinRealmTier) * DurationPerTier;
+            return Mathf.Clamp(BaseDuration + Mathf.Max(0f, extra), BaseDuration, MaxDuration);
+        }
+
+        /// <summary>域按境界铺多大：初成 1.0 倍，每高一阶 +10%，上限 1.8 倍。</summary>
+        internal static float DomainRadiusScale(int pTier)
+        {
+            float extra = (pTier - MinRealmTier) * RadiusPerTier;
+            return Mathf.Clamp(1f + Mathf.Max(0f, extra), 1f, MaxRadiusScale);
+        }
+
+        /// <summary>本次场域是否开成"领域"：境界达标，且该单位此刻没有正在维持的域。</summary>
         internal static bool IsDomainCast(AbilityCastContext pCtx)
         {
-            if (pCtx == null || pCtx.Entry == null || !HasDomain(pCtx.Caster)) return false;
-            if (pCtx.Stage < DomainStage) return false;
+            if (pCtx == null || pCtx.Entry == null) return false;
+            Actor caster = pCtx.Caster;
+            if (!HasDomain(caster)) return false;
+            return !HasActiveDomain(caster);
+        }
 
-            AbilityFxPattern pattern = pCtx.TechniqueSkill != null
-                ? pCtx.TechniqueSkill.Pattern
-                : pCtx.Entry.Pattern;
-            return pattern == AbilityFxPattern.Field;
+        /// <summary>该单位是否已有一片属于自己的域在场（同时只维持一个）。</summary>
+        internal static bool HasActiveDomain(Actor pCaster)
+        {
+            if (pCaster == null) return false;
+            IReadOnlyList<AbilityField> fields = AbilitySystemManager.FieldsView;
+            for (int i = 0; i < fields.Count; i++)
+            {
+                AbilityField field = fields[i];
+                if (field == null || !field.DomainVisual || field.Ctx == null) continue;
+                if (ReferenceEquals(field.Ctx.Caster, pCaster)) return true;
+            }
+            return false;
         }
     }
 }
