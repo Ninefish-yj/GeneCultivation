@@ -141,12 +141,6 @@ namespace Code.Core
             try { DSDebug.Verbose("[GeneCultivation] 超神法相: " + (newValue ? "开" : "关")); } catch { }
         }
 
-        /// <summary>兼容旧配置：仅记录旧值，镜头推近已下线，回调不再产生任何视觉行为。</summary>
-        public static void EnableBreakthroughCameraCallBack(bool newValue)
-        {
-            EnableBreakthroughCamera = newValue;
-        }
-
         public static void EnableFocusCinemaCallBack(bool newValue)
         {
             EnableFocusCinema = newValue;

@@ -3031,8 +3031,6 @@
   "EnableCosmicDomain Description": "12 階の真神は戦闘中に 22~30 マスの深宇宙を展開する——星雲帯、恒星、流星。オフにすると足元の法陣と近接星軌のみ残る。",
   "EnableDharmaFigure": "超神の法相",
   "EnableDharmaFigure Description": "13 階の成道の瞬間、約 11 マス高の長衣の人影が地面から立ち上がる——裾が幾重にも広がり、胸に光核が灯り、約 5 秒で霧散する。突破時のみの一度きり。",
-  "EnableBreakthroughCamera": "突破時のカメラ寄り",
-  "EnableBreakthroughCamera Description": "10階以上の突破時、カメラは突破者へ一度だけ寄ってそのまま止まり、戻りません。オフにするとカメラは一切動きません。",
   "EnableFocusCinema": "ハイライト演出",
   "EnableFocusCinema Description": "高階突破と必殺技のフォーカス演出：主体のスポットライトリング、背景のビネット減光、スローモーション/静止、カメラ寄りを一括制御。オフでカメラ不動・減光なし・スローなし。",
   "DifficultyScale": "難易度スケール",
