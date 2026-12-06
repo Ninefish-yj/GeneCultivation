@@ -1,8 +1,6 @@
 
 using System;
-using System.Collections.Generic;
 using UnityEngine;
-using Code.Data;
 using Code.Core;
 
 namespace Code.Realm
@@ -25,55 +23,8 @@ namespace Code.Realm
             catch (Exception e) { DSDebug.Verbose("[异常] " + e.Message); }
         }
 
-        private static int _reshapeCursor;
-        private const int ReshapeSliceSize = 200;
-        private static float _lastReshapeTick;
-
-        public static void TickLandReshape()
-        {
-            try
-            {
-                if (World.world == null) return;
-                float now = Time.unscaledTime;
-                if (now - _lastReshapeTick < 1f) return;
-                _lastReshapeTick = now;
-
-                var ids = AnnualTickManager.GetActiveCultivatorIds();
-                if (ids == null || ids.Count == 0) return;
-                int total = ids.Count;
-                if (_reshapeCursor >= total) _reshapeCursor = 0;
-                int end = Mathf.Min(total, _reshapeCursor + ReshapeSliceSize);
-                for (int i = _reshapeCursor; i < end; i++)
-                {
-                    try
-                    {
-                        Actor a = SystemManagerExtensions.FindActorById(ids[i]);
-                        if (a == null || !a.isAlive()) continue;
-                        int tier = CultivationData.GetRealmTier(a);
-                        if (tier < 11) continue;
-                        var tile = World.world.GetTileSimple((int)a.current_position.x, (int)a.current_position.y);
-                        if (tile == null || tile.Type == null) continue;
-                        bool liquid = tile.Type.liquid;
-                        bool pit = tile.Type.id != null && tile.Type.id.Contains("pit");
-                        bool inDim = Code.Dimension.DimensionRealmManager.IsInDimension(a);
-                        if (!liquid && !pit && !inDim) continue;
-                        ReshapeLandAt(a.current_position, LandRadiusForTier(tier));
-                    }
-                    catch (Exception) { }
-                }
-                _reshapeCursor = end;
-            }
-            catch (Exception e) { DSDebug.Verbose("[造陆] 秒级处理失败: " + e.Message); }
-        }
-
-        public static int LandRadiusForTier(int pTier)
-        {
-            if (pTier >= 13) return 12;
-            if (pTier >= 12) return 9;
-            if (pTier >= 11) return 6;
-            return 4;
-        }
-
+        // 地形抬升只在显式落点显化（13 阶维度打击 MeteorFill、陨石事件落点）；
+        // 不再由年度结算被动扫描单位周边自动填海造陆，避免大能路过就把水域/深坑抽干。
         public static void ReshapeLandAt(Vector2 pos, int radius)
         {
             try

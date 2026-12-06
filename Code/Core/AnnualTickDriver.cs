@@ -209,8 +209,6 @@ namespace Code.Core
                     }
                 }
 
-                try { Realm.RealmWorldFx.TickLandReshape(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
-
             }
 
             if (Time.realtimeSinceStartup >= _nextLevelC)
