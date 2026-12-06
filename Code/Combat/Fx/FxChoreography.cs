@@ -132,7 +132,7 @@ namespace Code.Combat.Fx
         private static void Accents(Vector2 pos, Color c)
         {
             if (_p.Shatter) CombatFx.Shatter(pos, c, _tier, _el, S(1.8f));
-            if (_p.Flash) { FxComposition.Cast(pos, c, _tier, _el, true); }
+            if (_p.Flash) { FxComposition.Cast(pos, c, _tier, _el); }
             if (_p.Shards) CombatFxDirector.Schedule(0.1f, () => ShardStormFx.Play(pos, c, _tier));
             if (_tier >= 11) CombatFxDirector.Schedule(0.15f, () => CombatFx.VanillaDisasterByElement(pos, _tier, _el, null));
             // #496：招式编排不再落元素印记（读作脚下法阵）。印记/法阵只归领域展开层 DomainFieldVisual。
@@ -202,7 +202,7 @@ namespace Code.Combat.Fx
 
         private static void DoUltimate(Vector2 pos, Color c)
         {
-            if (_p.Flash) { FxComposition.Cast(pos, c, _tier, _el, true); }
+            if (_p.Flash) { FxComposition.Cast(pos, c, _tier, _el); }
             Rings(pos, c, 0.4f, 1.6f + _tier * 0.12f);
             Rubble(pos, c, 3 + _p.Count / 2);
             Sparks(pos, c, _p.Count, 6f + _tier * 0.3f);

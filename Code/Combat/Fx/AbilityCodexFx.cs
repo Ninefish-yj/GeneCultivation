@@ -37,12 +37,6 @@ namespace Code.Combat.Fx
             if (pEntry == null) return;
             try
             {
-                // 境界门禁（#418）：>= 高阶境界才激活高阶轨迹奇观。
-                int realmTier = 0;
-                try { realmTier = Code.Data.CultivationData.GetRealmTier(pCaster); }
-                catch (System.Exception) { realmTier = 0; }
-                bool highTier = realmTier >= HighTierRealm;
-
                 // #496：招式主形态改由技巧层信封推导（CodexSkill × 段位 × 境界），不再读旧 1188 条目规格。
                 // 旧 1188 规格只服务领域持续场域（DomainFieldVisual）与随身小粒子轨迹（CodexMoteTrail）。
                 CodexStageFx fx = TechniqueFxProfile.Of(pEntry.Id, pStage, pSkill, pEntry);
@@ -140,7 +134,6 @@ namespace Code.Combat.Fx
                 EntryTrail(pCaster, pPos, pEntry, pTarget, pStage, pPlan);
                 EntrySwoosh(pCaster, pPos, pEntry, pTarget, pStage, pPlan);
                 EntryWaveLine(pCaster, pPos, pEntry, pTarget, pStage, pPlan);
-                EntryLotusTrail(pCaster, pPos, pEntry, pTarget, pStage, pPlan, highTier);
 
                 // 收敛：一个技能只跑一套连贯特效 = 主形态(上方switch) + 命中反馈 + 细节层。
                 // 不再叠加 Ambient/Extras/Accent/Vanilla 四套独立系统，避免画面糊成一团。

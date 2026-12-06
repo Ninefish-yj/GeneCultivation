@@ -26,17 +26,12 @@ namespace Code.Combat.Fx
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
         }
 
-        public static void Cast(Vector2 pPos, Color pColor, int pTier, string pElement, bool withSeal)
+        // 招式落点不再铺地面法阵（#496 收尾：seal 域阵分支整体摘除，仅留星芒/瞬时冲击环/元素火花）。
+        public static void Cast(Vector2 pPos, Color pColor, int pTier, string pElement)
         {
             try
             {
                 float s = 0.8f + Mathf.Clamp(pTier, 1, 13) * 0.06f;
-
-                if (withSeal)
-                {
-                    try { CombatFx.SigilDomain(pPos, pElement, pColor, pTier, 1.2f + pTier * 0.16f, 0.9f); }
-                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                }
 
                 try
                 {
