@@ -83,6 +83,7 @@ namespace Code.Combat.Moves
                         try { CombatFxDirector.Smear(by, pos, targetPos, fxColor); } catch (Exception) { }
                         CombatFxDirector.SpeedLines(targetPos - dir * 0.4f, dir, tier >= 6 ? 8 : 4, 0.35f, fxColor);
                         CombatFxDirector.DashStrike(by, targetPos);
+                        if (move.Id == "mv_beast_avatar") BeastAvatarFx.Play(targetPos, fxColor, tier);
                         RhythmExtra(move, () => CombatFxDirector.DashStrike(by, targetPos), pos, targetPos, by, tier, wScale);
                     }
                     break;
@@ -108,6 +109,7 @@ namespace Code.Combat.Moves
                             GhostTrail(by, move.Weight == MoveWeight.Ultimate ? 3 : 2, 0.26f, 0.34f, fxColor);
                         if (move.Weight == MoveWeight.Ultimate && visible)
                             PhantomSlashes(by, targetPos, dir, fxColor, tier, wScale);
+                        if (move.Id == "mv_death_ferry") DeathFerryFx.Play(targetPos, fxColor, tier);
                     }
                     break;
                 case MoveKind.Strike:
@@ -159,6 +161,7 @@ namespace Code.Combat.Moves
                         };
                         chainFx();
                         RhythmExtra(move, chainFx, pos, targetPos, by, tier, wScale);
+                        if (move.Id == "mv_machine_flood") MachineFloodFx.Play(targetPos, fxColor, tier);
                         if (move.Weight != MoveWeight.Light)
                             CombatClone.Surround(by, targetPos, dir, fxColor, tier,
                                 Mathf.Max(1, CombatClone.CountFor(tier, move.Weight) - 1));
@@ -173,6 +176,10 @@ namespace Code.Combat.Moves
                     {
                         CombatFxDirector.SpeedLines(targetPos, Vector2.up, tier >= 6 ? 6 : 3, 0.4f, fxColor);
                         CombatFxDirector.DomainCircle(targetPos, r, fxColor, tier, pCodex);
+                        if (move.Id == "mv_spirit_sense") SpiritSenseFx.Play(targetPos, fxColor, tier);
+                        if (move.Id == "mv_mind_abyss") MindAbyssFx.Play(targetPos, fxColor, tier);
+                        if (move.Id == "mv_life_bloom") LifeBloomFx.Play(targetPos, fxColor, tier);
+                        if (move.Id == "mv_time_freeze") TimeFreezeFx.Play(targetPos, fxColor, tier);
                         RhythmExtra(move, () => CombatFxDirector.DomainCircle(targetPos, r, fxColor, tier, pCodex), pos, targetPos, by, tier, wScale);
                     }
                     break;
