@@ -7,8 +7,6 @@ namespace Code.Combat.Moves
     {
         private static readonly List<CombatMove> _all = new List<CombatMove>();
 
-        private static readonly Dictionary<string, string> _tagToMove = new Dictionary<string, string>();
-
         private static readonly Dictionary<AbilitySeries, string[]> _seriesKit =
             new Dictionary<AbilitySeries, string[]>
         {
@@ -377,43 +375,6 @@ namespace Code.Combat.Moves
                 MoveTerrain.None, 2, 3f,
                 "刃势裹着时缓拂出，斩落之际周遭慢上半拍（时间系轻击）。", "TimeSlow", "Gravity")
                 .WithChoreo(PoseVariation.Flow, FxRhythm.Double, HitFeel.Soft));
-
-            _tagToMove["Plasma"] = "mv_fire_blast";
-            _tagToMove["Burn"] = "mv_fire_blast";
-            _tagToMove["Frost"] = "mv_ice_nova";
-            _tagToMove["Frostbite"] = "mv_ice_nova";
-            _tagToMove["Thunder"] = "mv_thunder_judge";
-            _tagToMove["Earth"] = "mv_earth_rend";
-            _tagToMove["Gravity"] = "mv_earth_rend";
-            _tagToMove["Wind"] = "mv_wind_reap";
-            _tagToMove["Crit"] = "mv_wind_reap";
-            _tagToMove["Water"] = "mv_water_prison";
-            _tagToMove["Entangle"] = "mv_water_prison";
-            _tagToMove["Blood"] = "mv_blood_moon";
-            _tagToMove["Lifesteal"] = "mv_blood_moon";
-            _tagToMove["Metal"] = "mv_metal_storm";
-            _tagToMove["Magnetism"] = "mv_metal_storm";
-            _tagToMove["Teleport"] = "mv_space_tear";
-            _tagToMove["Space"] = "mv_space_tear";
-            _tagToMove["TimeSlow"] = "mv_time_freeze";
-            _tagToMove["Summon"] = "mv_call_legion";
-            _tagToMove["Light"] = "mv_holy_judgment";
-            _tagToMove["Shadow"] = "mv_shadow_veil";
-            _tagToMove["Telekinesis"] = "mv_mind_storm";
-            _tagToMove["Illusion"] = "mv_mind_storm";
-            _tagToMove["Curse"] = "mv_fate_verdict";
-            _tagToMove["Reflect"] = "mv_fate_verdict";
-            _tagToMove["Soul"] = "mv_soul_harvest";
-            _tagToMove["Aging"] = "mv_soul_harvest";
-            _tagToMove["Berserk"] = "mv_beast_frenzy";
-            _tagToMove["MultiShot"] = "mv_beast_frenzy";
-            _tagToMove["Buff"] = "mv_steel_guard";
-            _tagToMove["Shield"] = "mv_steel_guard";
-            _tagToMove["Drain"] = "mv_blood_sacrifice";
-            _tagToMove["Regeneration"] = "mv_regen_field";
-            _tagToMove["Heal"] = "mv_regen_field";
-            _tagToMove["HealAlly"] = "mv_regen_field";
-            _tagToMove["Thorns"] = "mv_thorn_bind";
         }
 
         private static void Register(CombatMove move)
