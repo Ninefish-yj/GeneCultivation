@@ -270,11 +270,9 @@ namespace Code.Combat
 
         // Detail 层统一 Px（与 CombatFxCore 门面内 Detail 粒子、AbilityCodexFx.Detail 同一口径）。
         private const float DetailPx = 1f / 128f;
-        // 落地冲击环原 Px=0.09；Px 统一到 DetailPx 后，尺寸系数按 0.09*128 回调，保持原世界尺寸不变。
-        private const float RingPxCallback = 0.09f * 128f;
 
         /// <summary>
-        /// 地形破坏落地演出（#439）：贴地冲击环 + 爆尘 + 碎石碎屑；FireLava 追加余烬火星。
+        /// 地形破坏落地演出（#439）：爆尘 + 碎石碎屑；FireLava 追加余烬火星。
         /// 几何口径与本文件 <see cref="InShape"/> 对齐：Line 沿 angleDeg 轴向铺长条轨迹，
         /// Arc 沿 angleDeg 扇区（±55°、径向 0.55r–r）铺扇环，Spokes 沿 8 条径向（内圈 0.18r 起）放射；
         /// Circle 为原地爆发。Ring 在 Code 内无真实调用方，仅预留分支，不主动生成美术。
@@ -323,12 +321,10 @@ namespace Code.Combat
             catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[GeneCultivation] SpawnLandingBurst: " + ex.Message); }
         }
 
-        /// <summary>原地爆发：冲击环 + 爆尘 + 碎屑（FireLava 追加余烬）。</summary>
+        /// <summary>原地爆发：爆尘 + 碎屑（FireLava 追加余烬）。</summary>
         private static void SpawnCircleBurst(Vector2 center, TerrainBurstPalette palette,
             bool fire, bool rich, float scale)
         {
-            SpawnGroundRing(center, palette, scale, 0f, 1f, 1f);
-
             int dustCount = rich ? 3 : 2;
             for (int i = 0; i < dustCount; i++)
             {
@@ -358,8 +354,6 @@ namespace Code.Combat
             Vector2 side = new Vector2(-axis.y, axis.x);
             float halfW = Mathf.Max(1.2f, radius * 0.16f);
 
-            SpawnGroundRing(center, palette, scale, angleDeg - 90f, 2.4f, 0.55f);
-
             int dustCount = rich ? 4 : 3;
             for (int i = 0; i < dustCount; i++)
             {
@@ -387,7 +381,6 @@ namespace Code.Combat
             TerrainBurstPalette palette, bool fire, bool rich, float scale)
         {
             const float ArcHalfDeg = 55f;
-            SpawnGroundRing(center, palette, scale, 0f, 1f, 1f);
 
             int dustCount = rich ? 5 : 3;
             for (int i = 0; i < dustCount; i++)
@@ -415,7 +408,6 @@ namespace Code.Combat
             TerrainBurstPalette palette, bool fire, bool rich, float scale)
         {
             const int SpokeCount = 8;
-            SpawnGroundRing(center, palette, scale, 0f, 1f, 1f);
 
             for (int s = 0; s < SpokeCount; s++)
             {
@@ -428,21 +420,6 @@ namespace Code.Combat
             }
 
             if (fire) SpawnEmbers(center, palette, scale, rich);
-        }
-
-        /// <summary>贴地冲击环（Shocks 既有数组，Ground 层）；rotDeg 为 Z 旋转，length/width 为拉伸系数。</summary>
-        private static void SpawnGroundRing(Vector2 pos, TerrainBurstPalette palette, float scale,
-            float rotDeg, float lengthScale, float widthScale)
-        {
-            if (CombatFxArt.Shocks == null || CombatFxArt.Shocks.Length == 0) return;
-            int shockIdx = Mathf.Min(1, CombatFxArt.Shocks.Length - 1);
-            var ring = CombatFxCore.Spawn(CombatFxArt.Shocks[shockIdx], pos, DetailPx, 0.55f,
-                FxLayer.Ground, 10);
-            if (ring == null) return;
-            ring.Color(palette.Ring, new Color(palette.Ring.r, palette.Ring.g, palette.Ring.b, 0f));
-            ring.Sized(0.14f * RingPxCallback * scale, 0.34f * RingPxCallback * scale);
-            ring.Rot = rotDeg;
-            ring.Stretch(lengthScale, widthScale);
         }
 
         /// <summary>爆尘柔点（Dust 既有数组，Ground 层），缓慢上浮铺散；drift 为轨迹方向漂移分量，缺省全向。</summary>
@@ -516,7 +493,6 @@ namespace Code.Combat
                 case TerrainDestructionType.FireLava:
                     return new TerrainBurstPalette
                     {
-                        Ring = new Color(1f, 0.55f, 0.16f, 0.55f),
                         Dust = new Color(0.95f, 0.45f, 0.12f, 0.30f),
                         Debris = new Color(0.85f, 0.35f, 0.08f, 0.80f),
                         Ember = new Color(1f, 0.72f, 0.22f, 0.85f)
@@ -526,7 +502,6 @@ namespace Code.Combat
                 case TerrainDestructionType.DivinePunishment:
                     return new TerrainBurstPalette
                     {
-                        Ring = new Color(0.78f, 0.72f, 0.58f, 0.50f),
                         Dust = new Color(0.72f, 0.66f, 0.52f, 0.26f),
                         Debris = new Color(0.62f, 0.56f, 0.44f, 0.80f),
                         Ember = new Color(0.78f, 0.72f, 0.58f, 0.70f)
@@ -535,7 +510,6 @@ namespace Code.Combat
                 default:
                     return new TerrainBurstPalette
                     {
-                        Ring = new Color(0.78f, 0.72f, 0.58f, 0.55f),
                         Dust = new Color(0.72f, 0.66f, 0.52f, 0.30f),
                         Debris = new Color(0.62f, 0.56f, 0.44f, 0.80f),
                         Ember = new Color(0.90f, 0.85f, 0.70f, 0.70f)
@@ -545,7 +519,6 @@ namespace Code.Combat
 
         private struct TerrainBurstPalette
         {
-            public Color Ring;
             public Color Dust;
             public Color Debris;
             public Color Ember;
