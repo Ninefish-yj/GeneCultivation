@@ -77,7 +77,6 @@ namespace Code.Combat.Fx
             try { TickDashes(Time.unscaledDeltaTime); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxDash, tDash); }
             long tSpot = Code.Core.PerfMeter.Begin();
             try { CombatSpotlight.Tick(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxSpotlight, tSpot); }
-            try { BreakthroughCameraFx.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] BreakthroughCameraFx: " + e.Message); }
             ScreenFxLayer.Tick();
             Code.Integration.WorldfallBridge.DeferredTick();
             long tRead = Code.Core.PerfMeter.Begin();
@@ -139,7 +138,6 @@ namespace Code.Combat.Fx
             _scheduledAt.Clear();
             _dueBuf.Clear();
             CombatFxCore.Clear();
-            BreakthroughCameraFx.Cancel();
             CombatFxHitStop.Clear();
             RealmAuraFx.Clear();
             ParticleFieldDirector.Clear();

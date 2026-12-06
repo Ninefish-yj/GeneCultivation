@@ -265,7 +265,5 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                 return BreakthroughResult.Fail_Enlightenment;
             }
         }
-
-        public static void PlayBreakthroughAscension(Actor actor, int tier, bool force = false) { RealmBreakthroughFx.PlayBreakthroughAscension(actor, tier, force); }
     }
 }

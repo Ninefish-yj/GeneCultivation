@@ -477,8 +477,9 @@ flowchart TD
 - 已落地（P1）：罩内柔辉盘 `DomainVeil` 低透明染色、边界碎光切向游走、压制态位置轻抖；新图元走程序化工厂自写 alpha，未引入外部 PNG。
 - 本轮默认取值（均可调）：独立服务（不并入光环）；视觉半径 `VisualRadius = 4f`（独立于逻辑 `GetRadiusTiles`）；**v0.59.36 起 11 阶+ 保留帧书底纹、环/脉冲交给 `DomainAuraFx`**（不再整层让位，也不再叠第二套盘）。
 - 未做（P1 剩余）：竖向罩面 `domain_dome`（半透明半圆/圆柱光幕），路线定为手绘帧书（AI 透明底 → 像素化 → 帧书接入），素材待生产。
+- **v1.2.x 起突破演出整链下线**：`Code/Realm/RealmBreakthroughFx.cs`、`Code/Combat/Fx/Effects/BreakthroughCameraFx.cs` 已删除，突破成功只保留机制结算、历史/通知与日志，不再播演出、不再推镜头。下面两条保留为历史记录。
 - 突破演出不请求相机震屏：10 阶+ 保留慢动作仪式感，13 阶保留压暗；高强度天地震屏（`BigSceneFxAt` 9f）只留给陨石落点、撕裂演出等场景，不再被突破复用。
-- **v1.0.4 镜头推近**：`Code/Combat/Fx/Effects/BreakthroughCameraFx.cs`，10 阶+ 突破时把镜头单程推向突破者并停住（10-12 阶视野收到 62%、0.55s 到位、停留 1.5s；13 阶 46%、0.8s、2.6s），**结束不回拉**，机位留在推近处由玩家自行操作。开关 `EnableBreakthroughCamera`。屏外单位直接跳过；推近期间经 `FxBridge.CameraFree` 屏蔽滚轮与拖拽。
+- **v1.0.4 镜头推近（已随上述下线删除）**：`Code/Combat/Fx/Effects/BreakthroughCameraFx.cs`，10 阶+ 突破时把镜头单程推向突破者并停住（10-12 阶视野收到 62%、0.55s 到位、停留 1.5s；13 阶 46%、0.8s、2.6s），**结束不回拉**，机位留在推近处由玩家自行操作。开关 `EnableBreakthroughCamera`。屏外单位直接跳过；推近期间经 `FxBridge.CameraFree` 屏蔽滚轮与拖拽。
 
 **待对齐项**
 

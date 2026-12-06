@@ -274,13 +274,12 @@ namespace Code.Realm
 
 
             DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 成功突破到{nextTier}阶 {UILocalization.GetTierName(nextTier)}！");
-            PlayBreakthroughAscension(actor, nextTier);
             return BreakthroughResult.Success;
         }
 
         /// <summary>
-        /// 调试/演出用：绕过突破条件与失败概率，直接升一阶并强制播放完整突破演出。
-        /// 供调试面板“强制突破”按钮使用，保证随时能触发演出观察效果。
+        /// 调试用：绕过突破条件与失败概率，直接升一阶。
+        /// 供调试面板“强制突破”按钮使用，便于快速把单位推到高阶观察机制表现。
         /// </summary>
         public static BreakthroughResult ForceBreakthrough(Actor actor)
         {
@@ -306,7 +305,6 @@ namespace Code.Realm
                 GrantAnimalIntelligence(actor, nextTier);
                 if (nextTier >= 12) HandleTrueGodCoronation(actor);
                 if (nextTier >= 13) HandleOvergodBirth(actor);
-                PlayBreakthroughAscension(actor, nextTier, true);
                 DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 强制突破到{nextTier}阶 {UILocalization.GetTierName(nextTier)}！");
                 return BreakthroughResult.Success;
             }

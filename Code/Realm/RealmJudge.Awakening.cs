@@ -137,8 +137,6 @@ namespace Code.Realm
                     DSDebug.Warning("首位超能者记录失败: " + e.Message);
                 }
 
-                PlayBreakthroughAscension(actor, 1);
-
                 return true;
             }
             catch (Exception e)

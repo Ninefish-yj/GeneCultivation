@@ -89,6 +89,8 @@ namespace Code.Core
 
         public static bool EnableDharmaFigure = true;
 
+        /// <summary>旧突破镜头开关：镜头推近实现（BreakthroughCameraFx）已随突破演出整链下线，
+        /// 本字段与回调仅为存档/配置兼容保留，读写不再影响任何行为。</summary>
         public static bool EnableBreakthroughCamera = true;
 
         /// <summary>高光聚焦演出总开关：主体聚光、背景压暗暗角、慢放/定格、镜头推近统一门控。
@@ -139,10 +141,10 @@ namespace Code.Core
             try { DSDebug.Verbose("[GeneCultivation] 超神法相: " + (newValue ? "开" : "关")); } catch { }
         }
 
+        /// <summary>兼容旧配置：仅记录旧值，镜头推近已下线，回调不再产生任何视觉行为。</summary>
         public static void EnableBreakthroughCameraCallBack(bool newValue)
         {
             EnableBreakthroughCamera = newValue;
-            try { DSDebug.Verbose("[GeneCultivation] 突破镜头推近: " + (newValue ? "开" : "关")); } catch { }
         }
 
         public static void EnableFocusCinemaCallBack(bool newValue)

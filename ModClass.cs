@@ -181,9 +181,6 @@ namespace Code
             try { Code.Combat.Fx.VoidRiftFx.Register(); }
             catch (System.Exception regEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 空间系演出装配失败: " + regEx.Message); }
 
-            try { Code.Core.FxBridge.InputLocked = () => Code.Combat.Fx.BreakthroughCameraFx.LocksInput; }
-            catch (System.Exception lockEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 镜头输入锁装配失败: " + lockEx.Message); }
-
 
             GameObject tickObj = new GameObject("[GeneCultivation] AnnualTickDriver");
             UnityEngine.Object.DontDestroyOnLoad(tickObj);
