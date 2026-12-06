@@ -21,13 +21,16 @@ namespace Code.Combat.Fx
                 CombatFxCore.Spawn(CombatFxArt.Burst, pos, 0.08f, 0.5f, FxLayer.Behind, 3)
                     .Color(new Color(c.r, c.g, c.b, 0.4f), new Color(c.r, c.g, c.b, 0f))
                     .Sized(0.38f, radius * 0.112f);
-                Sprite circleSprite = CombatFxArt.CustomCircle != null ? CombatFxArt.CustomCircle : CombatFxArt.DetailedRuneMandal;
+                // #496：移动招式（Domain/Summon）不再铺法阵图元与双层铭文字环——
+                // 法阵只归领域展开层（DomainFieldVisual，DomainVisual==true 的 AbilityField）。
+                // 这里只留一圈贴地冲击环，读作"落点压场"，不是"脚下开阵"。
+                Sprite circleSprite = CombatFxArt.Shocks != null && CombatFxArt.Shocks.Length > 0
+                    ? CombatFxArt.Shocks[0]
+                    : (CombatFxArt.AtomRing != null ? CombatFxArt.AtomRing : CombatFxArt.CustomCircle);
+                if (circleSprite == null) return;
                 float baseScale = radius * (circleStrength >= 1.5f ? 0.95f : 0.78f);
-                int layers = isHighTier ? 2 : 1;
-                if (pTier > 0)
-                {
-                    try { ElementSigilFx.Show(pos, null, c, pTier, 1.1f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                }
+                int layers = 1;
+                // #496：招式层不落元素印记（原 ElementSigilFx），只留一圈冲击环。
                 for (int layer = 0; layer < layers; layer++)
                 {
                     var ring = CombatFxCore.Spawn(circleSprite, pos, 1f / 256f, 0.95f, layer == 0 ? FxLayer.Over : FxLayer.Ground, 26 - layer);
@@ -39,18 +42,7 @@ namespace Code.Combat.Fx
                     ring.Spin = (layer == 1 ? -18f : 22f);
                 }
 
-                // #453 双层铭文环：条目非空时按中文名/Id 尾段编号解析，挂独立 Root 字环；
-                // 无对应铭文或缺字位图则不产出。旧编排层由招式决策上下文下传条目。
-                if (pCodex != null)
-                {
-                    try
-                    {
-                        if (Code.Data.InscriptionRegistry.TryResolve(pCodex.Name, pCodex.Id, out var inscription))
-                            Code.Combat.Fx.Inscription.InscriptionRingFx.Spawn(pos, inscription, c, radius, 1.1f);
-                    }
-                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] 铭文环挂载: " + e.Message); }
-                }
-
+                // #496：招式层不挂铭文环（原 #453 的双层小篆/卢恩字环）。铭文只随领域展开层出现。
                 if (!isHighTier) return;
             int ringMotes = circleStrength >= 1.5f ? 12 : 8;
             for (int i = 0; i < ringMotes; i++)

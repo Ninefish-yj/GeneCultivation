@@ -135,7 +135,7 @@ namespace Code.Combat.Fx
             if (_p.Flash) { FxComposition.Cast(pos, c, _tier, _el, true); }
             if (_p.Shards) CombatFxDirector.Schedule(0.1f, () => ShardStormFx.Play(pos, c, _tier));
             if (_tier >= 11) CombatFxDirector.Schedule(0.15f, () => CombatFx.VanillaDisasterByElement(pos, _tier, _el, null));
-            if (_p.Sigil && _tier >= CombatFx.DomainUnlockTier) ElementSigilFx.Show(pos, null, c, _tier, 0.8f);
+            // #496：招式编排不再落元素印记（读作脚下法阵）。印记/法阵只归领域展开层 DomainFieldVisual。
         }
 
         private static void DoLight(Vector2 pos, Color c)
