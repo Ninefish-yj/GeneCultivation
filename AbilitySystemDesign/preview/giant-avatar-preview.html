@@ -435,12 +435,12 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed,p){
     crystalCluster(ctx,x,y-figH*0.2,16.5,2.4,base,glowB,env,CLOCK,seed+0.7,1.35);
 
     if(frameOk){
-      /* 离线阶位成品帧：宽扁贴地冠冕，下摆接地；压低整体 alpha 防过曝 */
+      /* 离线阶位成品帧：保持帧图原始 242:360 竖幅比例，底边接地；压低 alpha 防过曝 */
       const im=frameImgs[spec.kind][fid];
       const growK=0.90+0.10*main;
-      const dh=figH*1.45*growK, dw=dh*1.15;
+      const dh=figH*1.32*growK, dw=dh*(242/360);
       ctx.globalCompositeOperation="source-over";
-      ctx.globalAlpha=clamp01(main*0.85);
+      ctx.globalAlpha=clamp01(main*0.80);
       ctx.drawImage(im, x-dw/2, gy-dh+1, dw, dh);
       ctx.globalAlpha=1;
       ctx.globalCompositeOperation="lighter";
