@@ -65,6 +65,23 @@ try {
         Where-Object { $_.FullName -ne $keepReadme } |
         ForEach-Object { Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue; $removed++ }
 
+    # ---------- 3.5) 剔除空目录 ----------
+    # 清理后可能有目录只剩空壳（例如 GameResources 下被过滤掉的占位目录、Locales 的历史子目录）。
+    # 自底向上多轮删除：每轮删掉所有零条目目录，父目录随之变空的会在下一轮被清掉，直到稳定。
+    $emptyRounds = 0
+    do {
+        $emptyDirs = @(
+            Get-ChildItem -LiteralPath $pkgDir -Recurse -Directory -Force -ErrorAction SilentlyContinue |
+                Where-Object { @(Get-ChildItem -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue).Count -eq 0 }
+        )
+        foreach ($d in $emptyDirs) {
+            Remove-Item -LiteralPath $d.FullName -Recurse -Force -ErrorAction SilentlyContinue
+            $removed++
+        }
+        if ($emptyDirs.Count -gt 0) { $emptyRounds++ }
+    } while ($emptyDirs.Count -gt 0)
+    if ($emptyRounds -gt 0) { Write-Host ('[pack] empty dirs pruned in ' + $emptyRounds + ' round(s)') }
+
     # ---------- 4) 完整性自检：缺东西就别产出坏包 ----------
     $problems = @()
     if (-not (Test-Path -LiteralPath (Join-Path $pkgDir 'mod.json'))) { $problems += '缺 mod.json' }
