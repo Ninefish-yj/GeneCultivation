@@ -72,8 +72,8 @@ io.open(r,'w',encoding='utf-8',newline='\n').write(s)
 m2='mod.json'; t=io.open(m2,encoding='utf-8').read()
 t=re.sub(r'"version":\s*"[\d.]+"','"version": "%s"'%ver,t,count=1)
 io.open(m2,'w',encoding='utf-8',newline='\n').write(t)
-# CodeWiki 与 mod.json 同步，避免文档版本再次漂移
-p3='CodeWiki/README.md'
+# 代码地图（docs/代码地图.md）与 mod.json 同步，避免文档版本再次漂移
+p3='docs/代码地图.md'
 if os.path.exists(p3):
     s3=io.open(p3,encoding='utf-8').read()
     s3=re.sub(r'对应版本 \*\*v[\d.]+\*\*','对应版本 **v%s**'%ver,s3,count=1)

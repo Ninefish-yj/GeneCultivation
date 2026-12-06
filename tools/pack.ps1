@@ -59,7 +59,7 @@ try {
             ForEach-Object { Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue; $removed++ }
     }
 
-    # 只保留根目录 README.md，其余 .md 属开发文档（Locales\README.md、CodeWiki 等）
+    # 只保留根目录 README.md，其余 .md 属开发文档（CodeWiki、AbilitySystemDesign、docs 等）
     $keepReadme = Join-Path $pkgDir 'README.md'
     Get-ChildItem -LiteralPath $pkgDir -Recurse -File -Filter '*.md' -Force -ErrorAction SilentlyContinue |
         Where-Object { $_.FullName -ne $keepReadme } |

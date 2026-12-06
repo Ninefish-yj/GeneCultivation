@@ -16,11 +16,11 @@
 
 ## 开发者文档
 
-- [文档地图](./docs/文档地图.md)：**先看这份**——全仓库 27 份文档的职责、状态与阅读路径；
-- [CodeWiki](./CodeWiki/README.md)：完整代码 Wiki（整体架构、模块职责、关键类与函数、依赖关系、构建运行方式）；
-- [AbilitySystemDesign](./AbilitySystemDesign/README.md)：超能系统的设计与数据（机制映射、技能体系、特效规划、参数规格）；
-- [DEVELOPMENT.md](./docs/DEVELOPMENT.md)：开发指南（项目结构、核心模块速查、代码风格、提问模板）；
-- [PERF.md](./docs/PERF.md)：性能设计说明（热路径规则、分层调度、缓存与测量）；
+- [文档地图](./docs/文档地图.md)：**先看这份**——全仓库文档的职责、状态与阅读路径；
+- [代码地图](./docs/代码地图.md)：完整代码 Wiki（整体架构、模块职责、关键类与函数、依赖关系、构建运行方式）；
+- [超能体系交付说明](docs/超能体系设计.md)：超能系统的设计与数据（机制映射、技能体系、特效规划、参数规格）；
+- [DEVELOPMENT.md](docs/开发运维.md)：开发指南（项目结构、核心模块速查、代码风格、提问模板）；
+- [PERF.md](docs/开发运维.md)：性能设计说明（热路径规则、分层调度、缓存与测量）；
 - 脚本：[tools/gc.ps1](./tools/gc.ps1)（构建/同步/打包菜单）、[tools/pack.ps1](./tools/pack.ps1)（唯一打包实现，桌面「快捷操作」与 release.sh 都调它）、[tools/push.ps1](./tools/push.ps1)（一键构建并推送）、[release.sh](./release.sh)（发布流程）、[tools/setup-dev.ps1](./tools/setup-dev.ps1)（换机后重建钩子与快捷方式）。
 
 ---
@@ -28,7 +28,7 @@
 ## 更新记录
 
 > 只保留 v0.41.0 起的记录。更早的 **426 个版本（v0.11.x ~ v0.39.6）** 已归档到
-> [docs/CHANGELOG-archive.md](./docs/CHANGELOG-archive.md)（从 git 历史原样摘出，未改写措辞）。
+> [docs/CHANGELOG-archive.md](docs/开发运维.md)（从 git 历史原样摘出，未改写措辞）。
 
 ### v1.1.0（2026-12-01）— 技巧流派分化、条目招式普及与特效规格精修
 
@@ -680,3 +680,80 @@
 - 之前不管什么元素打出去都是橙红色，现在火系红、冰系蓝、雷系紫——视觉上能区分元素了
 
 ---
+
+## 开发与维护约定
+
+> 原 `tests/README.md` 与 `Locales/README.md` 的硬规则，自 2026-12-06 起收口在本节维护；这两个目录不再单独放 README。
+
+### 测试目录约定（`tests/`）
+
+1. 所有测试文件必须整体包在 `#if UNIT_TESTS` / `#endif` 中：
+   - NML 在游戏内编译源码模组时不会定义 `UNIT_TESTS`，测试代码会被预处理剔除；
+   - 只有测试工程（`DefineConstants` 含 `UNIT_TESTS`）才会编译这些文件。
+2. `GeneCultivation.csproj` 已排除 `tests/**/*.cs`，避免 IDE/本地构建把测试并入模组。
+3. 测试只针对纯逻辑（`Domain`）：基因编解码、战力公式、境界表、布局算法等；
+   不引用 `UnityEngine`、`Actor`、`World`，需要时通过接口或桩替代。
+4. 发布包 `release.sh` 只打包白名单目录，`tests/` 不会进入 zip。
+5. 推荐命名：`tests/<Module>/<Class>Tests.cs`，例如 `tests/Genome/GenomeCodecTests.cs`。
+
+测试工程放在 `tests/GeneCultivation.Tests.csproj`（net8.0），只链接纯逻辑源文件，不引用 Unity/WorldBox；运行：
+
+```powershell
+dotnet test tests/GeneCultivation.Tests.csproj -c Release
+```
+
+当前覆盖：
+
+- 基因组编解码、元数据、位点与类型回退（`tests/Genome`）；
+- 存档 schema 迁移链（`tests/Persistence/SaveSchemaTests.cs`）；
+- 存档键冻结快照（`tests/Persistence/SaveKeysTests.cs`）；
+- 战力开方公式与境界半径表（`tests/Combat`）。
+
+黄金存档（真实历史档）待收集后放入 `tests/fixtures/saves/`，再补读档 → 重存 → 字段比对。
+
+### 本地化维护（`Locales/`）
+
+`Locales/` 下语言文件的维护策略，**所有推送者（包括 AI 协作者）必须遵守**：
+
+**文件职责**
+
+| 文件 | 语言 | 维护策略 |
+|---|---|---|
+| `cz.json` | 简体中文 | **主语言，所有新功能/新文案必须最先加在这里** |
+| `en.json` | English | **次主语言，新功能同步加英文翻译** |
+| `ch.json` | 繁體中文 | 从 cz.json OpenCC 机器转换生成，不手动维护 |
+| `ja.json` | 日本語 | 占位文件（当前=英文原文），不自动同步 |
+| `ko.json` | 한국어 | 占位文件（当前=英文原文），不自动同步 |
+| `es.json` | Español | 占位文件（当前=英文原文），不自动同步 |
+| `ru.json` | Русский | 占位文件（当前=英文原文），不自动同步 |
+| `de.json` | Deutsch | 占位文件（当前=英文原文），不自动同步 |
+| `fr.json` | Français | 占位文件（当前=英文原文），不自动同步 |
+
+**硬规则**
+
+1. **新功能加文案时，只改 `cz.json` 和 `en.json`。**
+2. **绝对不要手动改 `ch.json` / `ja.json` / `ko.json` / `es.json` / `ru.json` / `de.json` / `fr.json`。**
+3. `ch.json` 由 `cz.json` 通过 OpenCC `s2twp` 批量转换生成，需要更新时由维护者手动跑脚本。
+4. 其他语言（ja/ko/es/ru/de/fr）当前是英文占位，等以后有人工翻译再替换。
+5. 除非作者（用户）单独说"更新某语言"，否则这些语言一律不随功能更新自动同步。
+
+**为什么这么规定**
+
+- 繁中只有一份机器翻译，人工维护成本高且容易漏；
+- 作者精力优先放在简中（主用户群）和英文（Steam 国际版）；
+- 繁中玩家能看懂简中，机器转换版够用，不值得每条功能都手动同步。
+
+**重新生成 ch.json 的命令**
+
+```bash
+cd <mod root>
+python3 -c "
+import json
+from opencc import OpenCC
+cc = OpenCC('s2twp')
+with open('Locales/cz.json','r',encoding='utf-8') as f: d=json.load(f)
+ch={k:cc.convert(v) if isinstance(v,str) else v for k,v in d.items()}
+with open('Locales/ch.json','w',encoding='utf-8') as f: json.dump(ch,f,ensure_ascii=False,indent=2)
+print('ch.json regenerated:', len(ch), 'keys')
+"
+```
