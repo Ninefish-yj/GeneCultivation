@@ -133,12 +133,10 @@ background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:
 }
 .v-breakthrough .canvas-wrap {
 position:relative;border:1px solid var(--line);border-radius:10px;
-    aspect-ratio:1/1;overflow:hidden;
-    background-image:linear-gradient(#221d33 1px,transparent 1px),linear-gradient(90deg,#221d33 1px,transparent 1px);
-    background-size:22px 22px;background-color:#0d0b15;
+    aspect-ratio:1/1;overflow:hidden;background-color:#0d0b15;
 }
 .v-breakthrough canvas {
-width:100%;height:100%;display:block
+width:100%;height:100%;display:block;image-rendering:pixelated
 }
 .v-breakthrough .meta .name {
 font-size:13.5px;font-weight:600
@@ -230,9 +228,7 @@ display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px
 background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px
 }
 .v-reveal .canvas-wrap {
-position:relative;border:1px solid var(--line);border-radius:10px;aspect-ratio:1/1;overflow:hidden;
-    background-image:linear-gradient(#221d33 1px,transparent 1px),linear-gradient(90deg,#221d33 1px,transparent 1px);
-    background-size:20px 20px;background-color:#0d0b15
+position:relative;border:1px solid var(--line);border-radius:10px;aspect-ratio:1/1;overflow:hidden;background-color:#0d0b15
 }
 .v-reveal canvas {
 width:100%;height:100%;display:block;image-rendering:pixelated
@@ -251,12 +247,10 @@ font-size:11px;color:var(--sub);border-top:1px dashed var(--line);padding-top:7p
 }
 .v-reveal .wide-wrap {
 position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;
-    aspect-ratio:16/9;
-    background-image:linear-gradient(#221d33 1px,transparent 1px),linear-gradient(90deg,#221d33 1px,transparent 1px);
-    background-size:24px 24px;background-color:#0d0b15
+    aspect-ratio:16/9;background-color:#0d0b15
 }
 .v-reveal .wide-wrap canvas {
-width:100%;height:100%;display:block
+width:100%;height:100%;display:block;image-rendering:pixelated
 }
 .v-reveal .stage-bar {
 display:flex;gap:0;margin-top:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden
@@ -347,7 +341,7 @@ position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidde
     background:#050409;aspect-ratio:1/1
 }
 .v-rune canvas {
-width:100%;height:100%;display:block
+width:100%;height:100%;display:block;image-rendering:pixelated
 }
 .v-rune .info {
 background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px
@@ -455,7 +449,7 @@ grid-template-columns:1fr
 position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#050409;aspect-ratio:1/1
 }
 .v-seal canvas {
-width:100%;height:100%;display:block
+width:100%;height:100%;display:block;image-rendering:pixelated
 }
 .v-seal .info {
 background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px
@@ -600,12 +594,10 @@ background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:
 }
 .v-technique .canvas-wrap {
 position:relative;border:1px solid var(--line);border-radius:10px;
-    aspect-ratio:1/1;overflow:hidden;
-    background-image:linear-gradient(#221d33 1px,transparent 1px),linear-gradient(90deg,#221d33 1px,transparent 1px);
-    background-size:22px 22px;background-color:#0d0b15;
+    aspect-ratio:1/1;overflow:hidden;background-color:#0d0b15;
 }
 .v-technique canvas {
-width:100%;height:100%;display:block
+width:100%;height:100%;display:block;image-rendering:pixelated
 }
 .v-technique .meta .name {
 font-size:13.5px;font-weight:600
@@ -716,7 +708,7 @@ position:relative;background:#0d0b15;border:1px solid var(--line);border-radius:
     aspect-ratio:1/1;overflow:hidden
 }
 .v-normal canvas {
-width:100%;height:100%;display:block
+width:100%;height:100%;display:block;image-rendering:pixelated
 }
 .v-normal .meta .name {
 font-size:13.5px;font-weight:600
@@ -1007,6 +999,7 @@ color:var(--txt)
   border: 1px solid var(--line);
   border-radius: 8px;
   display: block;
+  image-rendering: pixelated;
 
 }
 .v-domain .compare-area {
@@ -1022,6 +1015,7 @@ color:var(--txt)
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: 8px;
+  image-rendering: pixelated;
 
 }
 .v-domain .controls {
@@ -56656,6 +56650,96 @@ window.PREVIEW_DATA = {
 };
 
 
+/* ===== 舞台壳公共 helper（复刻 giant 原型 v2 的舞台形式要素，供各预览视图复用） =====
+   纯无状态：不持有动画/闭包状态；地面/暗角由工厂预烘焙成 canvas，渲染帧只做贴图与参数化绘制。
+   统一要素：深底基调 + 预烘焙地面 + 径向暗角 + 分级径向光晕 + 接地投影。
+   单位参照帧属于 giant 巨灵语境，不在此公共层上提，避免其他视图误用。 */
+var StageShell = (function(){
+  function hash(x,y){const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n);}
+  function clamp(v,a,b){return v<a?a:v>b?b:v;}
+  function hexRgb(hex){const n=parseInt(hex.slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255];}
+
+  /* 预烘焙地面：深底 + 确定性格面噪声 + 草簇/暗斑。
+     opts: { tile, base:[r,g,b] }；base 为格面底色，草簇按基色提亮。 */
+  function makeGround(W,H,opts){
+    opts=opts||{};
+    const TILE=opts.tile||12;
+    const base=opts.base||[38,47,34];
+    const plain=!!opts.plain;   /* 俯视法阵：纯深底噪声，不铺草簇/暗斑/格缝 */
+    const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    const g=cv.getContext('2d');
+    g.fillStyle=`rgb(${base[0]},${base[1]},${base[2]})`; g.fillRect(0,0,W,H);
+    for(let ty=0;ty<Math.ceil(H/TILE);ty++){
+      for(let tx=0;tx<Math.ceil(W/TILE);tx++){
+        const n=hash(tx*3.1,ty*7.7), m=hash(tx*11.3,ty*2.9);
+        const v=0.86+n*0.30;
+        g.fillStyle=`rgb(${(base[0]*v)|0},${(base[1]*v)|0},${(base[2]*v)|0})`;
+        g.fillRect(tx*TILE,ty*TILE,TILE,TILE);
+        if(!plain && m>0.72){ /* 草簇 */
+          g.fillStyle=`rgba(${Math.min(255,(base[0]*1.7*v))|0},${Math.min(255,(base[1]*1.6*v))|0},${Math.min(255,(base[2]*1.5*v))|0},0.50)`;
+          const bx=tx*TILE+2+((n*7)|0), by=ty*TILE+3+((m*6)|0);
+          g.fillRect(bx,by,1,3); g.fillRect(bx+2,by+1,1,2);
+        }
+        if(!plain && m<0.03){ /* 暗斑 */
+          g.fillStyle='rgba(10,12,9,0.28)';
+          g.beginPath(); g.ellipse(tx*TILE+6,ty*TILE+7,5,3,0,0,6.283); g.fill();
+        }
+      }
+    }
+    /* 极轻棋盘缝，格面可读但不抢 */
+    if(!plain){
+      g.fillStyle='rgba(0,0,0,0.10)';
+      for(let tx=0;tx<W;tx+=TILE) g.fillRect(tx,0,1,H);
+      for(let ty=0;ty<H;ty+=TILE) g.fillRect(0,ty,W,1);
+    }
+    return cv;
+  }
+
+  /* 预烘焙径向暗角。opts: { cx, cy, r, strength }；strength 为边缘不透明度。 */
+  function makeVignette(W,H,opts){
+    opts=opts||{};
+    const cx=opts.cx!=null?opts.cx:W/2, cy=opts.cy!=null?opts.cy:H*0.56;
+    const r=opts.r||Math.max(W,H)*1.15;
+    const str=opts.strength!=null?opts.strength:0.72;
+    const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    const g=cv.getContext('2d');
+    const rg=g.createRadialGradient(cx,cy,40,cx,cy,r);
+    rg.addColorStop(0,'rgba(0,0,0,0)');
+    rg.addColorStop(0.55,`rgba(0,0,0,${str*0.14})`);
+    rg.addColorStop(1,`rgba(0,0,0,${str})`);
+    g.fillStyle=rg; g.fillRect(0,0,W,H);
+    return cv;
+  }
+
+  /* 分级径向光晕池（调用方按需用 lighter 叠加）。
+     color: [r,g,b] 或 hex；layers: [{r,a}] 自内向外半径/强度系数；alpha 总强度。 */
+  function halo(ctx,x,y,color,alpha,layers){
+    if(alpha<=0.01) return;
+    const base=Array.isArray(color)?color:hexRgb(color);
+    (layers||[{r:30,a:1},{r:60,a:0.45},{r:100,a:0}]).forEach(function(L){
+      if(L.r<=0.1) return;
+      const g=ctx.createRadialGradient(x,y,0,x,y,L.r);
+      g.addColorStop(0,`rgba(${base[0]|0},${base[1]|0},${base[2]|0},${alpha*(L.a||1)})`);
+      g.addColorStop(1,`rgba(${base[0]|0},${base[1]|0},${base[2]|0},0)`);
+      ctx.fillStyle=g;
+      ctx.beginPath();ctx.arc(x,y,L.r,0,Math.PI*2);ctx.fill();
+    });
+  }
+
+  /* 接地投影椭圆：贴地暗影。alpha 为最大不透明度。 */
+  function groundShadow(ctx,x,y,rx,ry,alpha){
+    if(alpha<=0.01||rx<=0.1) return;
+    ctx.save();
+    ctx.beginPath(); ctx.ellipse(x,y,rx,ry,0,0,6.283);
+    ctx.fillStyle=`rgba(6,8,5,${clamp(alpha,0,1)})`; ctx.fill();
+    ctx.restore();
+  }
+
+  return { hash:hash, clamp:clamp, hexRgb:hexRgb,
+           makeGround:makeGround, makeVignette:makeVignette,
+           halo:halo, groundShadow:groundShadow };
+})();
+
 /* ===== 各视图 mounter 注册表 ===== */
 var Mounters = {};
 Mounters['giant'] = function(root) {
@@ -57628,7 +57712,9 @@ function buildCard(s,grid){
      <div class="params">${el}</div>`;
   card.appendChild(wrap);card.appendChild(meta);
   grid.appendChild(card);
-  cards.push({cv,s,phase:s.t*0.11});
+  cards.push({cv,s,phase:s.t*0.11,
+    ground:StageShell.makeGround(OFF,OFF),
+    vig:StageShell.makeVignette(OFF,OFF)});
 }
 
 const groupsEl=root.querySelector('#groups');
@@ -57654,11 +57740,14 @@ function frame(now){
     const ctx=c.cv.getContext("2d");
     ctx.setTransform(SCALE,0,0,SCALE,0,0);
     ctx.clearRect(0,0,OFF,OFF);
+    ctx.drawImage(c.ground,0,0);
     const base=hexRgb(c.s.hue);
     const t=((now/1000)+c.phase)%CYCLE;
     const p=t/CYCLE, env=envAt(p);
     env.main=Math.max(env.main,0.28);   /* 常驻结构保底可见，避免定格收束段看空卡；爆发高光仍由 peak 体现 */
+    StageShell.groundShadow(ctx,OFF/2,OFF/2+16,22,6,0.30*env.main);
     drawMotif(ctx,c.s.motif,OFF/2,OFF/2+2,base,env,t,c.s.t);
+    ctx.drawImage(c.vig,0,0);
   });
   requestAnimationFrame(frame);
 }
@@ -58257,6 +58346,7 @@ Mounters['domain'] = function(root){
     this.d = null;
     this.comps = [];
     this.clip = 1;
+    this.ground = null; this.vig = null; this.gw = 0; this.gh = 0;
   }
 
   Renderer.prototype.setEntry = function (entry, stageIdx) {
@@ -58268,8 +58358,13 @@ Mounters['domain'] = function(root){
   Renderer.prototype.draw = function (now) {
     var ctx = this.ctx, canvas = this.canvas;
     var w = canvas.width, h = canvas.height;
-    Checkerboard(ctx, w, h);
-    if (!this.d) return;
+    if (!this.ground || this.gw !== w || this.gh !== h) {
+      this.ground = StageShell.makeGround(w, h);
+      this.vig = StageShell.makeVignette(w, h);
+      this.gw = w; this.gh = h;
+    }
+    ctx.drawImage(this.ground, 0, 0, w, h);
+    if (!this.d) { ctx.drawImage(this.vig, 0, 0, w, h); return; }
 
     var d = this.d;
     var ph = domainPhase(d, now);
@@ -58316,6 +58411,7 @@ Mounters['domain'] = function(root){
       drawShape(ctx, c.shape[0], c.shape[1], R, localT, col, rotDeg, c.seed || i + 1);
       ctx.restore();
     }
+    ctx.drawImage(this.vig, 0, 0, w, h);
   };
 
   /* =====================================================================
@@ -58831,6 +58927,10 @@ function drawDomain(ctx,w,h,t,color){
 function easeOut(x){return 1-Math.pow(1-x,3);}
 
 /* ================= 主循环 ================= */
+/* 地面/暗角按画布尺寸缓存：setup 每帧重置画布会清空内容，故每帧贴回预烘焙壳层 */
+const shellCache={ground:{},vig:{}};
+function shellGround(w,h){const k=w+'x'+h;if(!shellCache.ground[k])shellCache.ground[k]=StageShell.makeGround(w,h);return shellCache.ground[k];}
+function shellVig(w,h){const k=w+'x'+h;if(!shellCache.vig[k])shellCache.vig[k]=StageShell.makeVignette(w,h);return shellCache.vig[k];}
 const FIRE=hexRgb('#FF7A1F'), THUNDER=hexRgb('#B07CFF');
 const canvases={
   field:root.querySelector('#cField'),
@@ -58847,10 +58947,22 @@ function frame(now){
   if(playing) simT+=dt;
   const t=simT;
 
-  let s=setup(canvases.field); drawFieldFx(s.ctx,s.w,s.h,t,FIRE);
-  s=setup(canvases.aura);     drawAuraFx(s.ctx,s.w,s.h,t,THUNDER);
-  s=setup(canvases.stack);    drawStack(s.ctx,s.w,s.h,t,FIRE,THUNDER);
-  s=setup(canvases.domain,480,270);   drawDomain(s.ctx,s.w,s.h,t,THUNDER);
+  let s=setup(canvases.field);
+  s.ctx.drawImage(shellGround(s.w,s.h),0,0,s.w,s.h);
+  drawFieldFx(s.ctx,s.w,s.h,t,FIRE);
+  s.ctx.drawImage(shellVig(s.w,s.h),0,0,s.w,s.h);
+  s=setup(canvases.aura);
+  s.ctx.drawImage(shellGround(s.w,s.h),0,0,s.w,s.h);
+  drawAuraFx(s.ctx,s.w,s.h,t,THUNDER);
+  s.ctx.drawImage(shellVig(s.w,s.h),0,0,s.w,s.h);
+  s=setup(canvases.stack);
+  s.ctx.drawImage(shellGround(s.w,s.h),0,0,s.w,s.h);
+  drawStack(s.ctx,s.w,s.h,t,FIRE,THUNDER);
+  s.ctx.drawImage(shellVig(s.w,s.h),0,0,s.w,s.h);
+  s=setup(canvases.domain,480,270);
+  s.ctx.drawImage(shellGround(s.w,s.h),0,0,s.w,s.h);
+  drawDomain(s.ctx,s.w,s.h,t,THUNDER);
+  s.ctx.drawImage(shellVig(s.w,s.h),0,0,s.w,s.h);
 
   requestAnimationFrame(frame);
 }
@@ -59307,6 +59419,11 @@ function hexRgb(h){const n=parseInt(h.slice(1),16);return [(n>>16)&255,(n>>8)&25
 function rgba(c,a){return `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;}
 function clamp01(v){return Math.max(0,Math.min(1,v));}
 
+/* 深底/暗角按尺寸缓存（俯视法阵 plain 深底，不铺草簇） */
+const shellCache={ground:{},vig:{}};
+function shellGround(w,h){const k=w+'x'+h;if(!shellCache.ground[k])shellCache.ground[k]=StageShell.makeGround(w,h,{plain:true,base:[10,9,16]});return shellCache.ground[k];}
+function shellVig(w,h){const k=w+'x'+h;if(!shellCache.vig[k])shellCache.vig[k]=StageShell.makeVignette(w,h);return shellCache.vig[k];}
+
 function setup(canvas){
   const dpr=Math.min(2,window.devicePixelRatio||1);
   const r=canvas.getBoundingClientRect();
@@ -59371,6 +59488,7 @@ function drawCircle(cv, s, t, opts){
   const spin=opts.spin? t*0.18 : 0;
 
   ctx.clearRect(0,0,w,h);
+  ctx.drawImage(shellGround(w,h),0,0,w,h);
   // 幕
   let g=ctx.createRadialGradient(cx,cy,R*0.05,cx,cy,R);
   g.addColorStop(0,rgba(color,0.16)); g.addColorStop(0.75,rgba(color,0.07)); g.addColorStop(1,rgba(color,0.02));
@@ -59449,6 +59567,7 @@ function drawCircle(cv, s, t, opts){
     ctx.fillStyle=rgba(color,0.5*(0.5+0.5*Math.sin(t*2+i)));
     ctx.beginPath(); ctx.arc(cx+Math.cos(a)*rr, cy+Math.sin(a)*rr, Math.max(1.2,R*0.012),0,Math.PI*2); ctx.fill();
   }
+  ctx.drawImage(shellVig(w,h),0,0,w,h);
 }
 
 function renderInfo(s){
@@ -59513,6 +59632,10 @@ function glyphImg(ch){ if(imgCache[ch])return imgCache[ch]; const im=new Image()
 function hexRgb(h){const n=parseInt(h.slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255];}
 function rgba(c,a){return `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;}
 
+/* 深底/暗角按尺寸缓存（俯视法阵 plain 深底，不铺草簇） */
+const shellCache={ground:{},vig:{}};
+function shellGround(w,h){const k=w+'x'+h;if(!shellCache.ground[k])shellCache.ground[k]=StageShell.makeGround(w,h,{plain:true,base:[10,9,16]});return shellCache.ground[k];}
+function shellVig(w,h){const k=w+'x'+h;if(!shellCache.vig[k])shellCache.vig[k]=StageShell.makeVignette(w,h);return shellCache.vig[k];}
 function setup(cv){const dpr=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();const w=Math.max(2,r.width),h=Math.max(2,r.height);cv.width=w*dpr;cv.height=h*dpr;const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);return{ctx,w,h};}
 function poly(ctx,cx,cy,r,n,rot){ctx.beginPath();for(let i=0;i<=n;i++){const a=rot+i*Math.PI*2/n;const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}
 function star(ctx,cx,cy,rOut,rIn,pts,rot){ctx.beginPath();for(let i=0;i<=pts*2;i++){const a=rot+i*Math.PI/pts;const r=i%2?rIn:rOut;const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}
@@ -59529,6 +59652,7 @@ function drawCircle(cv,s,t,opts){
   const color=hexRgb(s.color);const geo=opts.geo==='auto'?s.geo:opts.geo;const orient=opts.orient;
   const spin=opts.spin?t*0.18:0;
   ctx.clearRect(0,0,w,h);
+  ctx.drawImage(shellGround(w,h),0,0,w,h);
   let g=ctx.createRadialGradient(cx,cy,R*0.05,cx,cy,R);
   g.addColorStop(0,rgba(color,0.16));g.addColorStop(0.75,rgba(color,0.07));g.addColorStop(1,rgba(color,0.02));
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.fill();
@@ -59601,6 +59725,7 @@ function drawCircle(cv,s,t,opts){
   // 氛围光点
   for(let i=0;i<10;i++){const a=i*Math.PI*2/10+t*0.25;const rr=R*(0.30+0.42*((i*37%10)/10));
     ctx.fillStyle=rgba(color,0.5*(0.5+0.5*Math.sin(t*2+i)));ctx.beginPath();ctx.arc(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,Math.max(1.2,R*0.012),0,Math.PI*2);ctx.fill();}
+  ctx.drawImage(shellVig(w,h),0,0,w,h);
 }
 
 function renderInfo(s){
@@ -59996,7 +60121,9 @@ function buildCard(sample,grid,idx){
   params.textContent=`Power ${sample.power} · Radius ${sample.radius} · Tier ${sample.tier} · TierScale ${tierScale(sample.tier).toFixed(2)}`;
   card.appendChild(wrap);card.appendChild(meta);card.appendChild(params);
   grid.appendChild(card);
-  cards.push({cv,part:makeParticles(idx+1),sample,phase:idx*0.13});
+  cards.push({cv,part:makeParticles(idx+1),sample,phase:idx*0.13,
+    ground:StageShell.makeGround(OFF,OFF),
+    vig:StageShell.makeVignette(OFF,OFF)});
 }
 const grid=root.querySelector('#grid');
 SAMPLES.forEach((s,i)=>buildCard(s,grid,i));
@@ -60012,6 +60139,7 @@ function frame(now){
     mctx.setTransform(SCALE,0,0,SCALE,0,0);
     mctx.globalCompositeOperation="source-over";
     mctx.clearRect(0,0,OFF,OFF);
+    mctx.drawImage(c.ground,0,0);
     const ctx=mctx;
     const s=c.sample, base=saturate(hexRgb(s.color),1.35);
     let t=((now/1000)+c.phase)%CYCLE;
@@ -60086,6 +60214,7 @@ function frame(now){
     ctx.fillStyle="rgba(154,144,184,0.9)";
     ctx.font="10px system-ui,sans-serif";
     ctx.fillText(stg.label,8,16);
+    mctx.drawImage(c.vig,0,0);
   });
   requestAnimationFrame(frame);
 }
@@ -60311,7 +60440,9 @@ function buildCard(sample, grid){
   params.textContent="低档：单图元 · 寿命约 0.4s · 小尺寸 · 无残留/连招/震屏";
   card.appendChild(wrap); card.appendChild(meta); card.appendChild(params);
   grid.appendChild(card);
-  cards.push({cv, body:bakeBody(sample.atom,sample.color), glow:bakeGlow(sample.color), phase:cards.length*0.12});
+  cards.push({cv, body:bakeBody(sample.atom,sample.color), glow:bakeGlow(sample.color), phase:cards.length*0.12,
+    ground:StageShell.makeGround(128,128),
+    vig:StageShell.makeVignette(128,128)});
 }
 const meleeGrid=root.querySelector('#meleeGrid');
 const rangedGrid=root.querySelector('#rangedGrid');
@@ -60335,6 +60466,7 @@ function frame(now){
   cards.forEach(c=>{
     const ctx=c.cv.getContext("2d");
     ctx.clearRect(0,0,128,128);
+    ctx.drawImage(c.ground,0,0,128,128);
     let env=1;
     if(playing){
       const t=((now/1000)*speed+c.phase)%CYCLE;
@@ -60350,6 +60482,7 @@ function frame(now){
     ctx.globalAlpha=env;
     ctx.drawImage(c.body,0,0,128,128);
     ctx.globalAlpha=1;
+    ctx.drawImage(c.vig,0,0,128,128);
   });
   requestAnimationFrame(frame);
 }
