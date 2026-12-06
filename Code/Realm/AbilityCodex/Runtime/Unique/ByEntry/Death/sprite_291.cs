@@ -11,7 +11,7 @@ namespace Code.Realm.AbilityCodex
         {
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.25f, 1.8f, 9f);
             // 万物凋敝：一片区域的生命全部加速衰亡，落地持续 tick
-            AbilityKit.SpawnField(pCtx, radius, 3.5f + pCtx.Stage, 1.1f, true);
+            AbilityKit.SpawnField(pCtx, radius, 3.5f + pCtx.Stage, 1.1f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 5f);
             // 本就衰败者被腐化侵蚀，强盛者则只是被拖慢
             if (pCtx.Target != null && pCtx.Target.getHealthRatio() < 0.5f)

@@ -12,7 +12,7 @@ namespace Code.Realm.AbilityCodex
             float radius = Mathf.Clamp(pCtx.Entry.Radius * (1.05f + pCtx.Stage * 0.1f), 1.4f, 8f);
             float missing = 1f - pCtx.Caster.getHealthRatio();
             // 生机重燃：倒下一片，站起来一片
-            AbilityKit.SpawnField(pCtx, radius, 6f + pCtx.Stage * 0.4f, 1f, true);
+            AbilityKit.SpawnField(pCtx, radius, 6f + pCtx.Stage * 0.4f, 1f);
             AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center, radius,
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.18f + missing * 0.12f));
             // 复苏者也虚弱，得先给他们撑一层

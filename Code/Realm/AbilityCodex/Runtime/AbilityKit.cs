@@ -172,14 +172,13 @@ namespace Code.Realm.AbilityCodex
         }
 
         /// <summary>
-        /// 铺一个持续场域。pDomainVisual 传 null 时按「领域状态」判定：
-        /// 条目显式声明为领域（或命中名字种子）、施法者达到领域门槛、且本次以 Field 形态施放，才记为领域；
-        /// 普通范围招式（Field 形态）仍按范围场域处理，不铺字环、不参与移动锁。
+        /// 铺一个持续场域。是否属于「领域展开」由 <see cref="AbilityDomainRules.IsDomainCast"/> 判定：
+        /// 领域是修炼产物（境界门槛 + 本命超能 + Field 形态），不在这里按招式声明，也没有 per-招式 开关。
         /// </summary>
-        internal static AbilityField SpawnField(AbilityCastContext pCtx, float pRadius, float pDuration, float pTickEvery, bool? pDomainVisual = null)
+        internal static AbilityField SpawnField(AbilityCastContext pCtx, float pRadius, float pDuration, float pTickEvery)
         {
             if (pCtx == null) return null;
-            bool domain = pDomainVisual ?? AbilityDomainRules.IsDomainCast(pCtx);
+            bool domain = AbilityDomainRules.IsDomainCast(pCtx);
             AbilityField field = new AbilityField(pCtx, pRadius, pDuration, pTickEvery, domain);
             AbilitySystemManager.AddField(field);
             return field;

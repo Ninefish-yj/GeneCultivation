@@ -13,7 +13,7 @@ namespace Code.Realm.AbilityCodex
             bool hasTarget = pCtx.Target != null && pCtx.Target.isAlive();
 
             // 造一个微型宇宙：泡里的坐标由他重排
-            AbilityKit.SpawnField(pCtx, radius, 5f + pCtx.Stage, 0.8f, true);
+            AbilityKit.SpawnField(pCtx, radius, 5f + pCtx.Stage, 0.8f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.2f + pCtx.Stage * 0.3f);
 
             int scattered = 0;

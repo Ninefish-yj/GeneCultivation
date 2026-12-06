@@ -11,7 +11,7 @@ namespace Code.Realm.AbilityCodex
         {
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.4f, 2f, 9f);
             // 展开死亡领域：生者置身其中生机被持续抽离
-            AbilityKit.SpawnField(pCtx, radius, 4f + pCtx.Stage, 1f, true);
+            AbilityKit.SpawnField(pCtx, radius, 4f + pCtx.Stage, 1f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 5f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 3f);
             // 已近衰亡者在领域里被钉在原地

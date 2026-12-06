@@ -10,7 +10,7 @@ namespace Code.Realm.AbilityCodex
         {
             float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.5f, 7f);
             // 张开双臂，绿光如水波一层层推开
-            AbilityKit.SpawnField(pCtx, radius, 4f + pCtx.Stage, 1f, true);
+            AbilityKit.SpawnField(pCtx, radius, 4f + pCtx.Stage, 1f);
             AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center, radius,
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.14f);
             AbilityKit.SelfStatus(pCtx.Caster, "shield", 3f + pCtx.Stage);

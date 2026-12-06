@@ -13,7 +13,7 @@ namespace Code.Realm.AbilityCodex
             bool hasTarget = pCtx.Target != null && pCtx.Target.isAlive();
 
             // 领域里的空间归他管：铺开的瞬间边界炸开一圈冲击
-            AbilityKit.SpawnField(pCtx, radius, 6f + pCtx.Stage * 0.5f, 1f, true);
+            AbilityKit.SpawnField(pCtx, radius, 6f + pCtx.Stage * 0.5f, 1f);
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.12f);
             AbilityKit.SelfStatus(pCtx.Caster, "rage", 4f + pCtx.Stage);
 

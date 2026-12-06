@@ -15,7 +15,7 @@ namespace Code.Realm.AbilityCodex
             Code.Realm.Prototype.SummonEngine.TrySummon(pCtx.Caster, pCtx.Target, pCtx.Entry,
                 pCtx.Stage, pCtx.Center);
             // 树荫铺成一片持续治愈的领域
-            AbilityKit.SpawnField(pCtx, radius, 7f, 1f, true);
+            AbilityKit.SpawnField(pCtx, radius, 7f, 1f);
             AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center, radius,
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.14f + missing * 0.08f));
             AbilityKit.SelfStatus(pCtx.Caster, "shield", 5f + pCtx.Stage);

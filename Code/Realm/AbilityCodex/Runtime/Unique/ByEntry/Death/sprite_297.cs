@@ -13,7 +13,7 @@ namespace Code.Realm.AbilityCodex
             float damage = AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry);
             // 万物终结：把这一片土地本身改写成死地
             AbilityKit.Terrain(pCtx.Caster, pCtx.Center, AbilityKit.ElementOf(pCtx.Entry.Series), 0.9f);
-            AbilityKit.SpawnField(pCtx, radius, 5f, 1.2f, true);
+            AbilityKit.SpawnField(pCtx, radius, 5f, 1.2f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 6f);
             // 生机旺盛者在终结之地上被压得动不了，衰败者则直接崩解
             if (pCtx.Target != null && pCtx.Target.getHealthRatio() > 0.6f)

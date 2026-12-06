@@ -12,7 +12,7 @@ namespace Code.Realm.AbilityCodex
             float radius = Mathf.Clamp(pCtx.Entry.Radius * (0.95f + pCtx.Stage * 0.05f), 1.2f, 7f);
             float missing = 1f - pCtx.Caster.getHealthRatio();
             // 点地涌泉：泉水是一口持续冒出来的活水
-            AbilityKit.SpawnField(pCtx, radius, 5.5f + pCtx.Stage * 0.4f, 0.7f, true);
+            AbilityKit.SpawnField(pCtx, radius, 5.5f + pCtx.Stage * 0.4f, 0.7f);
             AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center, radius,
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.14f + missing * 0.10f));
             AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * (0.03f + missing * 0.05f));

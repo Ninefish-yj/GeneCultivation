@@ -3,55 +3,41 @@ using Code.Data;
 namespace Code.Realm.AbilityCodex
 {
     /// <summary>
-    /// 领域判定（#497）：区分「领域展开」与「范围招式（Field 形态）」。
+    /// 领域判定（#498）：领域是「修炼出来的东西」，不是某个超能的固有属性。
     ///
-    /// 领域 = 持续场域 + 领属规则 + 字环 + 移动锁，是少数招牌技；范围招式只是打一片。
-    /// 判定来源按可信度排序：
-    /// 1. 条目数据显式声明 <see cref="AbilityCodexEntry.Domain"/>（作者口径，最高优先）；
-    /// 2. 条目名种子里程碑（领域 / 法界 / 结界 / 道场 / 道域 / 神域 / 法域）作为过渡种子，供未声明条目回填；
-    /// 3. 境界门槛：低于 6 阶的单位不进入领域态（只有范围效果，不铺字环、不锁步）。
-    /// 不按 <see cref="AbilityFxPattern"/> 猜：Field 形态的条目绝大多数是范围招式。
+    /// 口径：
+    /// 1. 领域归属单位，不归属条目——超能只是领域的载体/外形，不存在"这条超能本身就是领域"；
+    /// 2. 修炼门槛：施法者达到 <see cref="MinRealmTier"/> 阶（与 <see cref="CombatFx.DomainUnlockTier"/> 对齐）才拥有领域；
+    /// 3. 演化程度：该超能要演练到 <see cref="DomainStage"/> 段（大成），低段只是范围招式；
+    /// 4. 形态：以 Field 形态展开才成领域；其余形态仍是单体/投射招式，不铺字环、不参与移动锁。
+    /// 数值/门槛调整只改本类，不在各条目里散标。
     /// </summary>
     internal static class AbilityDomainRules
     {
-        /// <summary>未显式声明的条目：按名字里的领属类词根判定。</summary>
-        private static readonly string[] NameSeeds =
-        {
-            "领域", "法界", "结界", "道场", "道域", "神域", "法域"
-        };
-
-        /// <summary>领域展开的最低境界阶数。</summary>
+        /// <summary>拥有领域的最低境界阶数（与战斗特效的领域解锁阶一致）。</summary>
         internal const int MinRealmTier = 6;
 
-        internal static bool IsDomain(AbilityCodexEntry pEntry)
+        /// <summary>超能演练到该段位（大成）才化得出领域，低段只算范围招式。</summary>
+        internal const int DomainStage = 3;
+
+        /// <summary>该单位是否已修炼出领域（只看境界，与具体超能无关）。</summary>
+        internal static bool HasDomain(Actor pCaster)
         {
-            if (pEntry == null) return false;
-            if (pEntry.Domain) return true;
-            return NameHasSeed(pEntry.Name);
+            if (pCaster == null || !pCaster.isAlive()) return false;
+            try { return CultivationData.GetRealmTier(pCaster) >= MinRealmTier; }
+            catch (System.Exception) { return false; }
         }
 
-        /// <summary>本次施放是否处于领域状态：条目是领域 + 施法者够境界 + 施放形态确实是持续场域。</summary>
+        /// <summary>本次施放是否以"领域展开"的形式发生：已修炼出领域 + 该超能演练到大成（三段）+ Field 形态。</summary>
         internal static bool IsDomainCast(AbilityCastContext pCtx)
         {
-            if (pCtx == null || !IsDomain(pCtx.Entry)) return false;
+            if (pCtx == null || pCtx.Entry == null || !HasDomain(pCtx.Caster)) return false;
+            if (pCtx.Stage < DomainStage) return false;
 
             AbilityFxPattern pattern = pCtx.TechniqueSkill != null
                 ? pCtx.TechniqueSkill.Pattern
                 : pCtx.Entry.Pattern;
-            if (pattern != AbilityFxPattern.Field) return false;
-
-            try { return CultivationData.GetRealmTier(pCtx.Caster) >= MinRealmTier; }
-            catch (System.Exception) { return false; }
-        }
-
-        private static bool NameHasSeed(string pName)
-        {
-            if (string.IsNullOrEmpty(pName)) return false;
-            for (int i = 0; i < NameSeeds.Length; i++)
-            {
-                if (pName.IndexOf(NameSeeds[i], System.StringComparison.Ordinal) >= 0) return true;
-            }
-            return false;
+            return pattern == AbilityFxPattern.Field;
         }
     }
 }

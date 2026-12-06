@@ -10,7 +10,7 @@ namespace Code.Realm.AbilityCodex
         internal override void OnCast(AbilityCastContext pCtx)
         {
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.3f, 1.8f, 9f);
-            AbilityKit.SpawnField(pCtx, radius, 4f + pCtx.Stage, 1f, true);
+            AbilityKit.SpawnField(pCtx, radius, 4f + pCtx.Stage, 1f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 3f + pCtx.Stage * 0.4f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 2f);
             AbilityKit.Knockback(pCtx.Caster, pCtx.Center, radius, 1.2f);

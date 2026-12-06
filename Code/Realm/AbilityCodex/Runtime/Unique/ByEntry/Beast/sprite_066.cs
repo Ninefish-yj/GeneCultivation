@@ -15,7 +15,7 @@ namespace Code.Realm.AbilityCodex
             int count = desperate ? 3 : 1 + pCtx.Stage / 2;
 
             Code.Realm.Prototype.SummonEngine.TrySummon(pCtx.Caster, pCtx.Target, pCtx.Entry, count, pCtx.Center);
-            AbilityKit.SpawnField(pCtx, radius, 6f + pCtx.Stage, 1.4f, true);
+            AbilityKit.SpawnField(pCtx, radius, 6f + pCtx.Stage, 1.4f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.2f + pCtx.Stage * 0.4f);
             AbilityKit.SelfStatus(pCtx.Caster, "rage", 4f + pCtx.Stage);
 

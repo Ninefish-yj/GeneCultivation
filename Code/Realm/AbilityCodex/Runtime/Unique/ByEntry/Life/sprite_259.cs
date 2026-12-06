@@ -14,7 +14,7 @@ namespace Code.Realm.AbilityCodex
             // 生机如潮扩散，土地本身被改写
             AbilityKit.Terrain(pCtx.Caster, pCtx.Center,
                 AbilityKit.ElementOf(pCtx.Entry.Series), 1.3f);
-            AbilityKit.SpawnField(pCtx, radius, 6f + pCtx.Stage * 0.5f, 1f, true);
+            AbilityKit.SpawnField(pCtx, radius, 6f + pCtx.Stage * 0.5f, 1f);
             AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center, radius,
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.09f + missing * 0.05f));
             // 疯长的草木把脚下锁死

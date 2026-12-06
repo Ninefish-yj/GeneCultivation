@@ -11,7 +11,7 @@ namespace Code.Realm.AbilityCodex
         {
             float radius = Mathf.Clamp(pCtx.Entry.Radius * (1f + pCtx.Stage * 0.12f), 1.2f, 8f);
             // 孢子是持续场地，伤害与寄生都靠 OnTick 结算
-            AbilityKit.SpawnField(pCtx, radius, 5f + pCtx.Stage * 0.5f, 0.9f, true);
+            AbilityKit.SpawnField(pCtx, radius, 5f + pCtx.Stage * 0.5f, 0.9f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "poisoned", 3f + pCtx.Stage);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 1.8f + pCtx.Stage * 0.4f);
             if (pCtx.Stage >= 3)

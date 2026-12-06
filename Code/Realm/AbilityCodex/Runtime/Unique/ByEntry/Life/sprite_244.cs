@@ -14,7 +14,7 @@ namespace Code.Realm.AbilityCodex
             // 脚印所过之处青草鲜花疯长：这是真的改写地面
             AbilityKit.Terrain(pCtx.Caster, pCtx.Center,
                 AbilityKit.ElementOf(pCtx.Entry.Series), 1.1f);
-            AbilityKit.SpawnField(pCtx, radius, 5f + pCtx.Stage * 0.4f, 1f, true);
+            AbilityKit.SpawnField(pCtx, radius, 5f + pCtx.Stage * 0.4f, 1f);
             AbilityKit.AreaHeal(pCtx.Caster, pCtx.Center, radius,
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.09f + missing * 0.06f));
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, RootedStatusResolver.Derive(pCtx.Entry, "ds_rooted"), 1.2f + pCtx.Stage * 0.3f);

@@ -14,7 +14,7 @@ namespace Code.Realm.AbilityCodex
             if (pCtx.Target != null && pCtx.Target.getHealthRatio() < 0.4f)
                 count += 1;
             Code.Realm.Prototype.SummonEngine.TrySummon(pCtx.Caster, pCtx.Target, pCtx.Entry, count, pCtx.Center);
-            AbilityKit.SpawnField(pCtx, radius, 4f + pCtx.Stage, 1f, true);
+            AbilityKit.SpawnField(pCtx, radius, 4f + pCtx.Stage, 1f);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "weakened", 4f);
             AbilityKit.SelfStatus(pCtx.Caster, "rage", 3f + pCtx.Stage);
         }

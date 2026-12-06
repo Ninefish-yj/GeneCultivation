@@ -15,7 +15,7 @@ namespace Code.Realm.AbilityCodex
             Code.Realm.Prototype.SummonEngine.TrySummon(pCtx.Caster, pCtx.Target, pCtx.Entry,
                 pCtx.Stage, pCtx.Center);
             // 造物落地的地方，土里立刻泛起生气
-            AbilityKit.SpawnField(pCtx, radius, 5f + pCtx.Stage * 0.5f, 1f, true);
+            AbilityKit.SpawnField(pCtx, radius, 5f + pCtx.Stage * 0.5f, 1f);
             AbilityKit.SelfHeal(pCtx.Caster, pCtx.Caster.getMaxHealth() * (0.02f + missing * 0.04f));
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius,
                 AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * (0.08f + pCtx.Stage * 0.03f));
