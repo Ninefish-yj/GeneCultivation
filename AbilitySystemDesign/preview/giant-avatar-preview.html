@@ -352,27 +352,27 @@ function spiralGalaxy(ctx,x,y,R,base,glowB,env,t,seed,arms,alphaMul,tint){
 /* 三波环阵时序脉冲：波1 丈量外扩量场 / 波2 震退外推冲击波 / 波3 称量内收围合；椭圆俯视透视 */
 function pulseWaves(ctx,x,y,R,base,glowB,env,seed){
   const cy=y+14;
-  /* 波1 首波丈量：环从中心温和外扩，细弱量场刻度 */
+  /* 波1 首波丈量：环从中心外扩到一圈，细弱量场刻度 */
   if(env.w1>0.02){
-    const r1=R*(0.30+0.55*env.u1);
+    const r1=R*(0.30+0.70*env.u1);
     ellipseRing(ctx,x,cy,r1,r1*0.34,base,0.26*env.w1,1.0);
     ellipseRing(ctx,x,cy,r1*0.92,r1*0.30,bright(base,0.1),0.14*env.w1,0.7);
     ticks(ctx,x,cy,r1,r1*0.34,8,1.6,bright(base,0.2),0.22*env.w1,0.8);
   }
-  /* 波2 次波震退：冲击波由内猛推到最远，弧面饱满、顶缘最亮 */
+  /* 波2 次波震退：冲击波由内猛推到最远圈外，弧面饱满、顶缘最亮 */
   if(env.w2>0.02){
-    const r2=R*(0.50+0.90*env.u2);
+    const r2=R*(0.55+1.10*env.u2);
     const g=ctx.createRadialGradient(x,cy,r2*0.5,x,cy,r2);
     g.addColorStop(0,rgba(base,0));
     g.addColorStop(0.7,rgba(bright(base,0.1),0.24*env.w2));
     g.addColorStop(1,rgba(base,0));
     ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,cy,r2,r2*0.34,0,0,Math.PI*2);ctx.fill();
     ellipseRing(ctx,x,cy,r2,r2*0.34,bright(glowB,0.1),0.62*env.w2,1.6);
-    ellipseRing(ctx,x,cy,r2*1.08,r2*0.37,base,0.20*env.w2,0.8);
+    ellipseRing(ctx,x,cy,r2*1.10,r2*0.37,base,0.20*env.w2,0.8);
   }
-  /* 波3 三波称量：外环向内收束围合，内敛 */
+  /* 波3 三波称量：从更大外环向内收束围合，内敛 */
   if(env.w3>0.02){
-    const r3=R*(1.25-0.70*env.u3);
+    const r3=R*(1.45-0.85*env.u3);
     ellipseRing(ctx,x,cy,r3,r3*0.34,base,0.30*env.w3,1.2);
     ellipseRing(ctx,x,cy,r3*0.94,r3*0.30,bright(base,0.15),0.16*env.w3,0.8);
   }
