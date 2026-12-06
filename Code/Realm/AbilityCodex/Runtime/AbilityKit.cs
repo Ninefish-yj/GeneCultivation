@@ -172,30 +172,17 @@ namespace Code.Realm.AbilityCodex
         }
 
         /// <summary>
-        /// 铺一个持续场域。pDomainVisual 传 null 时按"本次施放是否处于领域状态"判定：
-        /// 技巧层/条目形态为 <see cref="AbilityFxPattern.Field"/> 即视为领域展开，挂领域视觉与移动锁；
-        /// 显式传 true/false 仍以调用方为准。
+        /// 铺一个持续场域。pDomainVisual 传 null 时按「领域状态」判定：
+        /// 条目显式声明为领域（或命中名字种子）、施法者达到领域门槛、且本次以 Field 形态施放，才记为领域；
+        /// 普通范围招式（Field 形态）仍按范围场域处理，不铺字环、不参与移动锁。
         /// </summary>
         internal static AbilityField SpawnField(AbilityCastContext pCtx, float pRadius, float pDuration, float pTickEvery, bool? pDomainVisual = null)
         {
             if (pCtx == null) return null;
-            bool domain = pDomainVisual ?? IsDomainCast(pCtx);
+            bool domain = pDomainVisual ?? AbilityDomainRules.IsDomainCast(pCtx);
             AbilityField field = new AbilityField(pCtx, pRadius, pDuration, pTickEvery, domain);
             AbilitySystemManager.AddField(field);
             return field;
-        }
-
-        private static bool IsDomainCast(AbilityCastContext pCtx)
-        {
-            try
-            {
-                CodexSkill skill = pCtx.TechniqueSkill;
-                AbilityFxPattern pattern = skill != null
-                    ? skill.Pattern
-                    : (pCtx.Entry != null ? pCtx.Entry.Pattern : AbilityFxPattern.Burst);
-                return pattern == AbilityFxPattern.Field;
-            }
-            catch (System.Exception) { return false; }
         }
 
         internal static void Mark(AbilityCastContext pCtx, Actor pVictim)

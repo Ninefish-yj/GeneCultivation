@@ -47,6 +47,12 @@ namespace Code.Realm.AbilityCodex
         public readonly float StatusDuration;
         public readonly bool Tuned;
 
+        /// <summary>
+        /// 领域声明（#497）：本条目是否为"领域展开"类超能（持续场域 + 领属规则 + 字环 + 移动锁）。
+        /// 与 <see cref="Pattern"/>==Field（范围招式）不是一回事；默认关闭，由条目数据显式打开。
+        /// </summary>
+        public readonly bool Domain;
+
         public readonly string Mechanism;
         public readonly string Scene;
         public readonly string CostText;
@@ -60,7 +66,8 @@ namespace Code.Realm.AbilityCodex
             string pArt, string pSecondaryArt, uint pRgb,
             float pPower, float pRadius, float pDuration,
             string pStatusId, float pStatusDuration, bool pTuned,
-            string pMechanism, string pScene, string pCostText, string pCounter, string pNote)
+            string pMechanism, string pScene, string pCostText, string pCounter, string pNote,
+            bool pDomain = false)
         {
             Id = pId; Name = pName; NameEn = pNameEn; Series = pSeries; Tier = pTier;
             CostKind = pCostKind; CostValue = pCostValue;
@@ -69,7 +76,7 @@ namespace Code.Realm.AbilityCodex
             Power = pPower; Radius = pRadius; Duration = pDuration;
             StatusId = pStatusId; StatusDuration = pStatusDuration; Tuned = pTuned;
             Mechanism = pMechanism; Scene = pScene; CostText = pCostText;
-            Counter = pCounter; Note = pNote;
+            Counter = pCounter; Note = pNote; Domain = pDomain;
         }
 
         public bool HasStatus { get { return !string.IsNullOrEmpty(StatusId); } }
