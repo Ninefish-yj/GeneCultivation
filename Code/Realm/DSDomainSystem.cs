@@ -75,8 +75,8 @@ namespace Code.Realm
         }
 
         /// <summary>
-        /// 移动锁判定（#443 #446）：遍历在场 Field 实例，按场域归属者 + <see cref="AbilityField.Radius"/>
-        /// 判定范围内敌对目标；metal/spirit/space 三系概率锁移动。
+        /// 移动锁判定（#443 #446，口径收敛于 #496）：只有真正展开的领域（<see cref="AbilityField.DomainVisual"/>）
+        /// 才参与移动锁与视觉；普通 Field 招式（范围持续场域）不再锁步、不再铺领域法阵。
         /// </summary>
         public static bool IsMoveLocked(Actor pActor)
         {
@@ -89,7 +89,7 @@ namespace Code.Realm
             for (int i = 0; i < fields.Count; i++)
             {
                 AbilityCodex.AbilityField field = fields[i];
-                if (field == null || field.Ctx == null) continue;
+                if (field == null || field.Ctx == null || !field.DomainVisual) continue;
 
                 Actor owner = field.Ctx.Caster;
                 if (owner == null || owner == pActor || !owner.isAlive()) continue;

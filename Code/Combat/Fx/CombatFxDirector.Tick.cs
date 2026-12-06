@@ -89,6 +89,8 @@ namespace Code.Combat.Fx
             try { UltimateDirector.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] UltimateDirector: " + e.Message); }
             try { Code.Combat.Moves.MoveScript.Tick(Time.unscaledDeltaTime); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] MoveScript: " + e.Message); }
             try { AmbientDirector.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] AmbientDirector: " + e.Message); }
+            try { DomainFieldVisual.Tick(Time.unscaledDeltaTime); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] DomainFieldVisual: " + e.Message); }
+            try { CodexMoteTrail.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] CodexMoteTrail: " + e.Message); }
 
             if (Time.unscaledTime - _lastHitCooldownPrune > 60f)
             {
@@ -164,6 +166,8 @@ namespace Code.Combat.Fx
             HolyJudgmentFx.Clear();
             UltimateDirector.Clear();
             AmbientDirector.Clear();
+            DomainFieldVisual.Clear();
+            CodexMoteTrail.Clear();
             Code.Realm.DSDomainSystem.ClearActive();
             Code.Realm.AbilityCodex.AbilityCostLedger.Clear();
             Code.Realm.AbilityCodex.AbilityShift.Clear();

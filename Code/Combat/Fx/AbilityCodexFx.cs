@@ -37,19 +37,16 @@ namespace Code.Combat.Fx
             if (pEntry == null) return;
             try
             {
-                // 境界门禁（#418）：>= 高阶境界才激活高阶轨迹奇观；信封来源切换随 #419 数据迁移逐系落地。
+                // 境界门禁（#418）：>= 高阶境界才激活高阶轨迹奇观。
                 int realmTier = 0;
                 try { realmTier = Code.Data.CultivationData.GetRealmTier(pCaster); }
                 catch (System.Exception) { realmTier = 0; }
                 bool highTier = realmTier >= HighTierRealm;
 
-                CodexStageFx fx = AbilityCodexFxSpecs.Of(pEntry.Id, pStage);
-                if (fx == null)
-                {
-                    if (Code.Core.GeneCultivationConfig.EnableVerboseLog)
-                        Code.Core.DSDebug.Verbose("[CodexFx] 无规格 entry=" + pEntry.Id + " stage=" + pStage);
-                    return;
-                }
+                // #496：招式主形态改由技巧层信封推导（CodexSkill × 段位 × 境界），不再读旧 1188 条目规格。
+                // 旧 1188 规格只服务领域持续场域（DomainFieldVisual）与随身小粒子轨迹（CodexMoteTrail）。
+                CodexStageFx fx = TechniqueFxProfile.Of(pEntry.Id, pStage, pSkill, pEntry);
+                AbilityFxPattern pattern = pSkill != null ? pSkill.Pattern : pEntry.Pattern;
 
                 SeriesStyleResolved style = SeriesStyleResolver.Resolve(pEntry.Series, pPlan);
 
@@ -68,9 +65,12 @@ namespace Code.Combat.Fx
                 else if (fx.Rgb != 0u) tint = fx.Tint;
                 else tint = AbilityCodexArt.Tint(pEntry);
 
-                // Power/Radius 仅作附加乘区，不替换 CodexStageFx 寿命/延迟/亮度/弹道等信封参数。
+                // Power/Radius 仅作附加乘区，不替换技巧层信封的寿命/延迟/亮度/弹道等参数。
+                // Radius 是「格」为单位的技能半径，先折算成直径倍率再参与尺寸乘算，避免半径 3~5 被当成 3~5 倍直径。
                 float skillPower = pSkill != null && pSkill.Power > 0f ? pSkill.Power : 1f;
-                float skillRadius = pSkill != null && pSkill.Radius > 0f ? pSkill.Radius : 1f;
+                float skillRadius = pSkill != null && pSkill.Radius > 0f
+                    ? Mathf.Clamp(pSkill.Radius / 2.4f, 0.55f, 1.8f)
+                    : 1f;
                 float scale = (fx.Scale > 0f ? fx.Scale : 1f) * TierScale(pEntry.Tier) * ScaleBoost * skillPower;
                 float time = fx.TimeMult > 0f ? fx.TimeMult : 1f;
                 float s0 = Mathf.Max(0.04f, fx.Size0 * scale * skillRadius);
@@ -90,7 +90,7 @@ namespace Code.Combat.Fx
                         + (style.HasVariantFamily ? " family=" + style.VariantFamily : "")
                         + " art=" + fx.Art + " frames=" + (frames != null ? frames.Length : 0));
 
-                switch (pEntry.Pattern)
+                switch (pattern)
                 {
                     case AbilityFxPattern.Projectile:
                         SpawnProjectile(pCaster, pPos, art, frames, flipFps, flipLoop, tint, s0, s1, life, lead, alpha0, alpha1, spin, fx, time, pTarget);
@@ -128,14 +128,12 @@ namespace Code.Combat.Fx
                         break;
                 }
 
-                // 领域形态（#453）：铺场主形态之外挂双层铭文环（外环小篆 + 内环卢恩），
-                // 条目名由注册表按中文名/Id 尾段编号解析；无对应铭文则不产出。
-                if (pEntry.Pattern == AbilityFxPattern.Field)
-                    SpawnInscriptionRing(pEntry, pPos, tint, s1, life);
+                // #496：招式不再挂领域铭文环——双层小篆/卢恩法阵归领域展开层（DomainFieldVisual），
+                // 招式落点（含受击点）不再出现法阵，受击反馈只走火花/贴地尘。
 
                 // 出手阶段订阅点：主形态 spawn 完成后广播 Enter。
                 FxTimelineBus.Publish(FxTimelinePhase.Enter, new FxTimelineEvent(
-                    pCaster, pTarget, pPos, tint, scale, time, pEntry.Pattern, fx, pEntry.Tier, null));
+                    pCaster, pTarget, pPos, tint, scale, time, pattern, fx, pEntry.Tier, null));
 
                 // 条目层普及原语：出手残像(#393) 与破空风线(#394)，选型与分级各自封闭在分部文件内。
                 // 二者与 SpawnDetail 本期保留条目选型直调（非副作用耦合），后续可迁入 Enter 相位订阅。
@@ -146,31 +144,12 @@ namespace Code.Combat.Fx
 
                 // 收敛：一个技能只跑一套连贯特效 = 主形态(上方switch) + 命中反馈 + 细节层。
                 // 不再叠加 Ambient/Extras/Accent/Vanilla 四套独立系统，避免画面糊成一团。
-                SpawnImpact(pCaster, pPos, tint, fx, scale, time, pEntry.Pattern);
-                SpawnDetail(pCaster, pPos, tint, fx, scale, time, pEntry.Pattern);
+                SpawnImpact(pCaster, pPos, tint, fx, scale, time, pattern);
+                SpawnDetail(pCaster, pPos, tint, fx, scale, time, pattern);
             }
             catch (System.Exception e)
             {
                 Code.Core.DSDebug.Verbose("[AbilityCodexFx] " + e.Message);
-            }
-        }
-
-        /// <summary>
-        /// 领域双层铭文环（#453）：按条目中文名/Id 尾段编号解析铭文，挂独立 Root 字环演出。
-        /// 解析失败或无可用字位图时不产出；异常隔离，不影响主形态演出。
-        /// </summary>
-        private static void SpawnInscriptionRing(AbilityCodexEntry pEntry, Vector2 pPos,
-            Color pTint, float pRadius, float pLife)
-        {
-            try
-            {
-                if (pEntry == null || pRadius <= 0f || pLife <= 0f) return;
-                if (!InscriptionRegistry.TryResolve(pEntry.Name, pEntry.Id, out var inscription)) return;
-                Code.Combat.Fx.Inscription.InscriptionRingFx.Spawn(pPos, inscription, pTint, pRadius, pLife);
-            }
-            catch (System.Exception e)
-            {
-                Code.Core.DSDebug.Verbose("[AbilityCodexFx] 铭文环挂载异常: " + e.Message);
             }
         }
 
@@ -371,30 +350,14 @@ namespace Code.Combat.Fx
         }
 
         /// <summary>
-        /// 召唤形态。此前是"Field 原样复制一遍 + 补一颗爆"，没有召唤物、没有生成过程，
-        /// 11 条条目之间的差别只剩尺寸。改成：双层逆向法阵 → 上升光柱 → 落地印记，
-        /// 三层叠出"从地里升起一个东西"的读法。
+        /// 召唤形态（#496 收敛）。此前是"Field 原样复制一遍 + 补一颗爆"，没有召唤物、没有生成过程，
+        /// 11 条条目之间的差别只剩尺寸；后来叠了双层逆向法阵，读成"站在法阵里"。
+        /// 现在只保留：上升光柱 + 召唤物本体爆开，法阵归领域展开层，招式一律不铺。
         /// </summary>
         private static void SpawnSummon(Actor pCaster, Vector2 pPos, Sprite pArt, Sprite[] pFrames,
             float pFps, bool pLoop, Sprite pSub, Color pTint, float pS0, float pS1,
             float pLife, float pDelay, float pA0, float pA1, float pSpin, CodexStageFx pFx, float pTime)
         {
-            Sprite ring = CombatFxArt.HandRuneRing ?? pArt;
-            if (ring != null)
-            {
-                for (int i = 0; i < 2; i++)
-                {
-                    CombatFxParticle r = CombatFxCore.Spawn(ring, pPos, Px,
-                        pLife * (0.92f - i * 0.12f), FxLayer.Ground, 20 + i);
-                    if (r == null) continue;
-                    r.Delay = pDelay + i * 0.05f;
-                    r.Sized(pS0 * (0.85f + i * 0.32f), pS1 * (0.95f + i * 0.28f));
-                    ApplyFade(r, pTint, pA0 * (0.90f - i * 0.20f), pA1);
-                    ApplySpecChannels(r, pFx);
-                    r.Spin = (i == 0 ? 1f : -1f) * (pSpin + 18f);
-                }
-            }
-
             Sprite pillar = CombatFxArt.AtomPillar ?? pSub;
             if (pillar != null)
             {
