@@ -60,33 +60,6 @@ namespace Code.Combat.Moves
             return _lastMove.TryGetValue(by, out m) ? m : null;
         }
 
-        public static void PlayUltimateExternalFrame(CombatMove move, Vector2 pos, int tier)
-        {
-            if (move == null || !CombatMoveRegistry.HasExternalFrame(move.Id)) return;
-            try
-            {
-                Color c = Color.white;
-                switch (move.Id)
-                {
-                    case "mv_fate_verdict": FateVerdictFx.Play(pos, c, tier); break;
-                    case "mv_concept_null": ConceptNullFx.Play(pos, c, tier); break;
-                    case "mv_blade_downfall": CombatFx.BladeDownfall(pos, c, tier); break;
-                    case "mv_blood_ocean": BloodOceanFx.Play(pos, c, tier); break;
-                    case "mv_space_tear": SpaceTearFx.Play(pos, c, tier); break;
-                    case "mv_holy_judgment": HolyJudgmentFx.Play(pos, c, tier); break;
-                    case "mv_element_doom": ElementDoomFx.Play(pos, c, tier); break;
-                    case "mv_beast_avatar": BeastAvatarFx.Play(pos, c, tier); break;
-                    case "mv_spirit_sense": SpiritSenseFx.Play(pos, c, tier); break;
-                    case "mv_mind_abyss": MindAbyssFx.Play(pos, c, tier); break;
-                    case "mv_time_freeze": TimeFreezeFx.Play(pos, c, tier); break;
-                    case "mv_life_bloom": LifeBloomFx.Play(pos, c, tier); break;
-                    case "mv_death_ferry": DeathFerryFx.Play(pos, c, tier); break;
-                    case "mv_machine_flood": MachineFloodFx.Play(pos, c, tier); break;
-                }
-            }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[MoveDirector] cast external fx: " + e.Message); }
-        }
-
         public static bool Execute(CombatMove move, Actor by, Actor target, AbilityCodexEntry pCodex = null)
         {
             try

@@ -9,14 +9,6 @@ namespace Code.Combat.Moves
 
         private static readonly Dictionary<string, string> _tagToMove = new Dictionary<string, string>();
 
-        private static readonly HashSet<string> _externalFrameMoves = new HashSet<string>
-        {
-            "mv_fate_verdict", "mv_concept_null", "mv_blade_downfall", "mv_blood_ocean",
-            "mv_space_tear", "mv_holy_judgment", "mv_element_doom",
-            "mv_beast_avatar", "mv_spirit_sense", "mv_mind_abyss", "mv_time_freeze",
-            "mv_life_bloom", "mv_death_ferry", "mv_machine_flood"
-        };
-
         private static readonly Dictionary<AbilitySeries, string[]> _seriesKit =
             new Dictionary<AbilitySeries, string[]>
         {
@@ -469,41 +461,6 @@ namespace Code.Combat.Moves
             if (entry == null || !_seriesKit.TryGetValue(entry.Series, out kit) || kit.Length < 3) return null;
             CombatMove m = Get(kit[2]);
             return m != null && realmTier >= m.MinTier ? m : null;
-        }
-
-        public static bool HasExternalFrame(string moveId) => moveId != null && _externalFrameMoves.Contains(moveId);
-
-        public static CombatMove ClimaxFxFor(AbilityCodexEntry entry, int realmTier)
-        {
-            if (entry == null) return null;
-            CombatMove ult = PickClimaxFor(entry, realmTier);
-            if (ult != null && HasExternalFrame(ult.Id)) return ult;
-            if (realmTier >= 10 && IsHolyArt(entry.Art) && IsOffensive(entry.EffectKind))
-            {
-                CombatMove holy = Get("mv_holy_judgment");
-                if (holy != null) return holy;
-            }
-            return null;
-        }
-
-        private static bool IsOffensive(AbilityEffectKind kind)
-        {
-            return kind == AbilityEffectKind.Damage || kind == AbilityEffectKind.Dot
-                || kind == AbilityEffectKind.Debuff || kind == AbilityEffectKind.Control;
-        }
-
-        private static bool IsHolyArt(string art)
-        {
-            switch (art)
-            {
-                case "DetailedHolyWheel":
-                case "DetailedHealingBloom":
-                case "DetailedRuneMandal":
-                case "DetailedSealArray":
-                case "HolyRay":
-                case "Prism": return true;
-                default: return false;
-            }
         }
 
         public static CombatMove FallbackFor(AbilityCodexEntry entry, int realmTier)

@@ -22,14 +22,6 @@ namespace Code.Realm.AbilityCodex
             return s_buf;
         }
 
-        /// <summary>收集当前界内敌对存活单位，结果写入调用方缓冲（清空后填充）。</summary>
-        internal static void EnumerateEnemies(AbilityField pField, List<Actor> pBuf)
-        {
-            if (pBuf == null) return;
-            pBuf.Clear();
-            FillEnemies(pField, pBuf);
-        }
-
         private static void FillEnemies(AbilityField pField, List<Actor> pBuf)
         {
             if (pField == null || pField.Ctx == null || pField.Ctx.Caster == null || World.world == null) return;
