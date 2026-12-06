@@ -2976,8 +2976,6 @@
   "AutoSanctuaryOnOvergod Description": "单位突破到超神级（13 阶）时自动记入圣所并离开当前世界；关闭则需手动点「移入圣所」",
   "sanctuary_auto_title": "超神入圣所",
   "sanctuary_auto_desc": "「{0}」成就超神，其名已记入圣所，可在任意存档中重新降临。",
-  "EnableUnitAura": "常驻浮光（超能单位外表光晕）",
-  "EnableUnitAura Description": "视野内 11 阶+ 超能单位走路时按超能派生色挂一圈半透明光晕（火系橙/冰系蓝/雷系紫…），一眼区分超能单位与普通单位；性能可控，不想要可关",
   "sanctuary_death_title": "超神陨落，魂归圣所",
   "sanctuary_death_desc": "「{0}」陨落，其名已记入圣所，可在任意存档中再次降临。",
   "pool_death_title": "真神陨落，魂归神系",

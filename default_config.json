@@ -7,12 +7,6 @@
       "Callback": "GeneCultivationConfig:EnableTitleSuffixCallBack"
     },
     {
-      "Id": "EnableUnitAura",
-      "Type": "SWITCH",
-      "BoolVal": true,
-      "Callback": "GeneCultivationConfig:EnableUnitAuraCallBack"
-    },
-    {
       "Id": "AutoFavoriteTier8",
       "Type": "SWITCH",
       "BoolVal": false,

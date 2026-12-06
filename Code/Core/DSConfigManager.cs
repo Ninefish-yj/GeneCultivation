@@ -6,7 +6,6 @@ namespace Code.Core
     public static class GeneCultivationConfig
     {
         public static bool EnableTitleSuffix = true;
-        public static bool EnableUnitAura = true;
         public static bool EnableStageFx = true;
 
         public static bool AutoFavoriteTier8 = false;
@@ -175,11 +174,6 @@ namespace Code.Core
         public static void EnableTitleSuffixCallBack(bool newValue)
         {
             EnableTitleSuffix = newValue;
-        }
-
-        public static void EnableUnitAuraCallBack(bool newValue)
-        {
-            EnableUnitAura = newValue;
         }
 
         public static void EnableSectSystemCallBack(bool newValue)

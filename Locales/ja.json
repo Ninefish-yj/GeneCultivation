@@ -1346,8 +1346,6 @@
   "gene_cultivation_config_enable_verbose_log Description": "詳細なデバッグログを出力（パフォーマンスに影響）",
   "EnableMonolithEffect": "モノリス効果",
   "EnableMonolithEffect Description": "高階突破時に原版のモノリス進化を呼び出し、遺伝子最適化と新亜種の創出",
-  "EnableUnitAura": "常時後光（覚醒ユニットの外側の光暈）",
-  "EnableUnitAura Description": "視界内の 11 階以上の超能ユニットが歩く時、超能派生色の半透明光暈を纏う（火=橙/氷=青/雷=紫…）、一見で超能者と凡人を区別；性能配慮済み、不要ならオフ",
   "EnableGlobalNotifications": "グローバル通知",
   "EnableGlobalNotifications Description": "オフにすると突破・災変・真神などの大事件は画面中央通知を出さず、履歴にのみ記録",
   "gene_cultivation_config_enable_global_notifications": "グローバル通知",

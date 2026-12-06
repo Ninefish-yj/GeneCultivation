@@ -1346,8 +1346,6 @@
   "gene_cultivation_config_enable_verbose_log Description": "상세 디버그 로그 출력(성능에 영향)",
   "EnableMonolithEffect": "모놀리스 효과",
   "EnableMonolithEffect Description": "상위 돌파 시 원판 흑비석 진화 기제를 호출, 유전자 최적화와 신규 아종 생성",
-  "EnableUnitAura": "상시 후광(각성 유닛의 발광 테두리)",
-  "EnableUnitAura Description": "시야 내 11계 이상 초능력 유닛이 걸을 때 초능력 파생색 반투명 후광을 두름(불=주황/얼음=파랑/번개=보라...), 한눈에 초능력자와 일반인 구분; 성능 배려됨, 필요 없으면 끄기",
   "EnableGlobalNotifications": "전역 알림",
   "EnableGlobalNotifications Description": "끄면 돌파/재변/진신 등 대형 이벤트가 화면 중앙 알림 없이 기록만 남음",
   "gene_cultivation_config_enable_global_notifications": "글로벌 알림",

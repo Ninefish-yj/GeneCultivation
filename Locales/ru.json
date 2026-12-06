@@ -1346,8 +1346,6 @@
   "gene_cultivation_config_enable_verbose_log Description": "Output detailed debug logs (impacts performance)",
   "EnableMonolithEffect": "Эффект монолита",
   "EnableMonolithEffect Description": "On high-tier breakthrough, invoke the vanilla monolith evolution: gene optimization plus a new subspecies",
-  "EnableUnitAura": "Persistent Aura (visible glow on awakened units)",
-  "EnableUnitAura Description": "Awakened units at tier 11+ carry a translucent aura tinted by their element (fire orange / ice blue / thunder violet...). Performance-friendly; can be disabled.",
   "EnableGlobalNotifications": "Глобальные уведомления",
   "EnableGlobalNotifications Description": "Toggle screen notifications for breakthroughs, disasters, and god events",
   "gene_cultivation_config_enable_global_notifications": "Глобальные уведомления",
