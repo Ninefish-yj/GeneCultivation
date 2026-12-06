@@ -9,6 +9,11 @@
 - 未复刻项（预览与实机有差异，以实机为准）：弹道曲线/追踪/弧高、扭曲 Twist、拖尾 TrailSystem、残像/风线/挤压拉伸、帧书动画、骨骼/虚影、震屏位移、命中反馈与残留订阅层、Brightness/Intensity/Pulse/Wave 材质增益。
 - 本工具只读规格数据，不改任何 .cs / override.json / StageSpec。
 
+### 1.1 giant 视图地面单位帧（离线预览参照）
+
+- `giant`（巨灵虚影）视图的地面人群与主角，使用内联的原版单位像素帧作地面比例参照：`male / female / warrior / main` 各 2 帧行走姿态，base64 内嵌于单文件；帧未解码就绪时回退原几何剪影占位。
+- 口径：这些帧为 WorldBox 版权素材，**仅用于本开发工具离线预览场景的地面参照**；本目录不进模组分发包，不在实机模组内作为单位贴图使用，也不复刻其造型/服饰/配色到自研图元。
+
 ## 2. 数据导出口径
 
 Python 脚本 `export_preview_data.py` 合并出 `preview_data.json`：
