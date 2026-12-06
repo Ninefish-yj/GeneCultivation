@@ -162,8 +162,14 @@ function envAt(p){
   const rise=p<0.38?0 : p<0.60?sm((p-0.38)/0.22) : p<0.82?1 : 1-sm((p-0.82)/0.18);
   /* 三波环阵脉冲（对照视频 A）：w1 首波丈量外扩 / w2 次波震退外推立墙 / w3 三波称量内收围合；波间留回落间歇，三波走完本体再显相 */
   const w1=waveEnv(p,0.05,0.20), w2=waveEnv(p,0.22,0.37), w3=waveEnv(p,0.39,0.52);
+  /* 人形编织顺序（对照视频 A 显相段）：weave 总进度 0→1；b1 铺地焰缕层 / b2 后景扇面光缕张开 / b3 躯干头肩随帧图由下向上揭开 / b4 护手收拢定型 */
+  const weave=p<0.38?0:sm(clamp01((p-0.38)/0.20));
+  const b1=clamp01(weave/0.25)*(1-clamp01((weave-0.35)/0.20));
+  const b2=clamp01((weave-0.12)/0.25)*(1-clamp01((weave-0.60)/0.20));
+  const b4=clamp01((weave-0.70)/0.30);
   return {charge,main,peak,settle,deep,rise:clamp01(rise),
-    w1:w1.w,u1:w1.u,w2:w2.w,u2:w2.u,w3:w3.w,u3:w3.u};
+    w1:w1.w,u1:w1.u,w2:w2.w,u2:w2.u,w3:w3.w,u3:w3.u,
+    weave,b1,b2,b4};
 }
 
 /* ================= 基础图元 ================= */
@@ -229,6 +235,57 @@ function veil(ctx,x,y,base,env,t,seed,spread,down,count,alpha){
     const ex=bx+side*sway+Math.sin(Math.PI)*side*2, ey=by+down;
     ctx.fillStyle=rgba(bright(base,0.25),alpha*main*0.8);
     ctx.beginPath();ctx.arc(ex,ey,0.9,0,Math.PI*2);ctx.fill();
+  }
+}
+
+/* 铺地焰缕层（编织节拍 b1）：贴地横向光粒扇面 + 短光缕由中心向外铺，本体显相前先攒光 */
+function groundVeil(ctx,x,y,R,base,glowB,env,t,seed,inten){
+  if(inten<=0.02) return;
+  const cy=y+14;
+  for(let i=0;i<14;i++){
+    const u=i/13-0.5, side=u*2;
+    const sway=Math.sin(t*1.4+i*0.6+seed)*1.5;
+    const rx=R*(0.35+0.55*Math.abs(u));
+    ctx.strokeStyle=rgba(base,0.22*inten*(1-Math.abs(u)*0.5));
+    ctx.lineWidth=1;
+    ctx.beginPath();
+    for(let k=0;k<=6;k++){
+      const v=k/6;
+      const px=x+side*rx*v+side*sway*v;
+      const py=cy-Math.sin(v*Math.PI)*2.5;
+      k===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+  }
+  for(let i=0;i<18;i++){
+    const a=i/18*Math.PI*2+pr(seed,i)*0.3;
+    const rr=R*(0.30+pr(seed,i+5)*0.60);
+    const px=x+Math.cos(a)*rr, py=cy+Math.sin(a)*rr*0.30;
+    ctx.fillStyle=rgba(bright(glowB,0.2),0.30*inten*pr(seed,i+9));
+    ctx.beginPath();ctx.arc(px,py,0.6+pr(seed,i+3)*0.7,0,Math.PI*2);ctx.fill();
+  }
+}
+
+/* 后景扇面光缕（编织节拍 b2）：左右两组上扬外张光缕，先于躯干张开成扇面 */
+function fanVeil(ctx,x,y,figH,base,glowB,env,t,seed,inten){
+  if(inten<=0.02) return;
+  for(let side=-1;side<=1;side+=2){
+    for(let i=0;i<7;i++){
+      const u=i/6;
+      const sway=Math.sin(t*1.5+i*0.8+seed+side)*1.8;
+      const spread=figH*(0.25+0.30*u);
+      const up=figH*(0.35+0.35*u);
+      ctx.strokeStyle=rgba(bright(base,side<0?0.0:0.1),0.20*inten*(1-u*0.3));
+      ctx.lineWidth=1;
+      ctx.beginPath();
+      for(let k=0;k<=8;k++){
+        const v=k/8;
+        const px=x+side*spread*v+side*sway*v;
+        const py=y-up*v+Math.sin(v*Math.PI)*side*1.5;
+        k===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+      }
+      ctx.stroke();
+    }
   }
 }
 
@@ -411,6 +468,9 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed,p){
     ctx.beginPath();ctx.arc(px,py,sr,0,Math.PI*2);ctx.fill();
   }
 
+  /* 编织节拍 b1：铺地焰缕层，本体显相前先在地面攒光铺层 */
+  groundVeil(ctx,x,y,R,base,glowB,env,CLOCK,seed,env.b1);
+
   /* 立体冲击波环墙：内圈亮实 + 外圈淡扩散（对照视频 A 次波震退立起弧面屏障） */
   shockWall(ctx,x,y,R,base,glowB,env,t,seed,0);
   shockWall(ctx,x,y,R,base,glowB,env,t,seed,1);
@@ -475,11 +535,27 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed,p){
       const im=frameImgs[spec.kind][fid];
       const growK=0.90+0.10*main;
       const dh=figH*1.32*growK, dw=dh*(242/360);
+      const dx=x-dw/2, dy=gy-dh+1;
+      /* 编织节拍 b2：后景扇面光缕先于躯干张开（后层） */
+      fanVeil(ctx,x,gy,figH,base,glowB,env,CLOCK,seed,env.b2);
+      /* 编织节拍 b3：帧图由下向上揭开，躯干→头肩随 weave 进度显相 */
+      const reveal=clamp01(env.weave);
+      const revealH=dh*reveal;
+      ctx.save();
+      if(revealH>0.5){ctx.beginPath();ctx.rect(dx,dy+dh-revealH,dw,revealH);ctx.clip();}
       ctx.globalCompositeOperation="source-over";
       ctx.globalAlpha=clamp01(main*0.80);
-      ctx.drawImage(im, x-dw/2, gy-dh+1, dw, dh);
+      ctx.drawImage(im,dx,dy,dw,dh);
+      ctx.restore();
       ctx.globalAlpha=1;
       ctx.globalCompositeOperation="lighter";
+      /* 编织节拍 b4：护手收拢定型，胸前拢光向心 */
+      if(env.b4>0.02){
+        ctx.strokeStyle=rgba(bright(glowB,0.2),0.55*env.b4);ctx.lineWidth=1.2;
+        ctx.beginPath();ctx.arc(x,gy-figH*0.10,10,Math.PI*0.15,Math.PI*0.85);ctx.stroke();
+        ctx.beginPath();ctx.arc(x,gy-figH*0.10,10,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
+        glow(ctx,x,gy-figH*0.10,3.2,glowB,0.30*env.b4);
+      }
       /* 接地焰座光幔：衔接帧图垂丝与地面环阵，避免躯干悬空 */
       const hg=ctx.createLinearGradient(x,gy-figH*0.62,x,gy+2);
       hg.addColorStop(0,rgba(base,0));
@@ -489,6 +565,8 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed,p){
       ctx.beginPath();ctx.ellipse(x,gy,dw*0.50,figH*0.40,0,0,Math.PI*2);ctx.fill();
     } else {
       /* 几何兜底：肩身剪影轮廓；金影宽幅焰羽袍摆，灰袍修长垂地 */
+      /* 编织节拍 b2：后景扇面光缕先张开 */
+      fanVeil(ctx,x,gy,figH,base,glowB,env,CLOCK,seed,env.b2);
       const shW=(spec.kind==="sanctuary"?R*0.56:R*0.46);
       const hemW=shW*1.05;
       const bodyGrad=ctx.createLinearGradient(x-shW,y-figH*0.5,x+shW,y+figH*0.4);
@@ -520,10 +598,12 @@ function drawAvatar(ctx,spec,x,y,base,glowB,env,t,seed,p){
         veil(ctx,x,y-figH*0.02,glowB,env,t,seed+4,7,18,6,0.26);
       }
 
-      /* 双手捧护：占位光带弧向中央收拢；图集阶段出并拢捧护手型（不画五官） */
-      ctx.strokeStyle=rgba(bright(glowB,0.2),0.55*main);ctx.lineWidth=1.2;
-      ctx.beginPath();ctx.arc(x,y-figH*0.1,10,Math.PI*0.15,Math.PI*0.85);ctx.stroke();
-      ctx.beginPath();ctx.arc(x,y-figH*0.1,10,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
+      /* 编织节拍 b4：双手捧护占位光带弧向中央收拢；图集阶段出并拢捧护手型（不画五官） */
+      if(env.b4>0.02){
+        ctx.strokeStyle=rgba(bright(glowB,0.2),0.55*env.b4);ctx.lineWidth=1.2;
+        ctx.beginPath();ctx.arc(x,y-figH*0.1,10,Math.PI*0.15,Math.PI*0.85);ctx.stroke();
+        ctx.beginPath();ctx.arc(x,y-figH*0.1,10,Math.PI*1.15,Math.PI*1.85);ctx.stroke();
+      }
     }
   }
 
