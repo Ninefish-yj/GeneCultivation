@@ -88,7 +88,7 @@ def draw_frame(f):
     top = ah * 0.21                         # 头冠下移，整体压缩为宽扁贴地轮廓
     head_r = aw * 0.080 * f["head"]         # 头偏小，被焰羽环绕
     neck_y = top + head_r * 1.45
-    shoulder_w = aw * 0.18 * f["shoulder"]  # 上半身收拢窄肩
+    shoulder_w = aw * 0.23 * f["shoulder"]  # 肩身放宽，连成焰座上缘
     waist_y = neck_y + ah * 0.15
     hem_w = aw * 0.46 * f["robe"]           # 焰裙宽幅扇形外铺
     robe_len = ah * 0.44 * f["robe"]
@@ -96,40 +96,40 @@ def draw_frame(f):
     def col(rgb, al):
         return (rgb[0], rgb[1], rgb[2], int(round(255 * max(0.0, min(1.0, al)))))
 
-    # ---- 后层焰缕（15 条放射扇面：中央垂落，左右先外展再下垂，外缘渐隐） ----
-    for i in range(15):
-        u = i / 7 - 0.5                     # -0.5..0.5
+    # ---- 后层焰缕（21 条放射扇面：中央垂落，左右先外展再下垂，外缘渐隐） ----
+    for i in range(21):
+        u = i / 10 - 0.5                    # -0.5..0.5
         side = u * 2
         bx = cx + side * shoulder_w * 0.36
         by = neck_y + ah * 0.02
         spread = 0.50 + 0.50 * abs(u)
         ex = cx + side * hem_w * spread
-        ey = base - robe_len * (0.04 + 0.24 * abs(u))
+        ey = base - robe_len * (0.02 + 0.22 * abs(u))
         ribbon(d, (bx, by),
                (cx + side * hem_w * (0.45 + 0.45 * abs(u)), by + robe_len * 0.40),
-               (ex, ey), int(1.2 * SS), col(C_BACK, a * 0.38 * (1 - 0.28 * abs(u))))
+               (ex, ey), int(1.7 * SS), col(C_BACK, a * 0.58 * (1 - 0.26 * abs(u))))
 
-    # ---- 中央躯干实体：只到腰下的窄短上半身，腰以下散成焰缕 ----
-    bottom_y = waist_y + ah * 0.09
+    # ---- 中央躯干实体：短梯形帽身，腰以下散成焰缕（避免方盒大块） ----
+    bottom_y = waist_y + ah * 0.10
     body = [
-        (cx - shoulder_w * 0.50, neck_y),
-        (cx - shoulder_w * 0.80, waist_y),
-        (cx - shoulder_w * 0.36, bottom_y),
-        (cx + shoulder_w * 0.36, bottom_y),
-        (cx + shoulder_w * 0.80, waist_y),
-        (cx + shoulder_w * 0.50, neck_y),
+        (cx - shoulder_w * 0.55, neck_y),
+        (cx - shoulder_w * 0.88, waist_y),
+        (cx - shoulder_w * 0.50, bottom_y),
+        (cx + shoulder_w * 0.50, bottom_y),
+        (cx + shoulder_w * 0.88, waist_y),
+        (cx + shoulder_w * 0.55, neck_y),
     ]
     d.polygon(body, fill=col(C_BODY, a * 0.80))
 
     # ---- 左右横展焰羽：腰侧斜向外下舒展成飘丝 ----
     for sd in (-1, 1):
-        for k in range(4):
-            yy = waist_y + ah * 0.018 * k
+        for k in range(5):
+            yy = waist_y + ah * 0.016 * k
             ribbon(d,
                    (cx + sd * shoulder_w * 0.7, yy),
-                   (cx + sd * hem_w * (0.58 - 0.08 * k), waist_y + ah * 0.07),
-                   (cx + sd * hem_w * (1.02 - 0.10 * k), base - robe_len * (0.08 + 0.16 * k)),
-                   int(1.1 * SS), col(C_ROBE, a * 0.32))
+                   (cx + sd * hem_w * (0.58 - 0.07 * k), waist_y + ah * 0.07),
+                   (cx + sd * hem_w * (1.02 - 0.09 * k), base - robe_len * (0.06 + 0.15 * k)),
+                   int(1.5 * SS), col(C_ROBE, a * 0.45))
 
     # ---- 前层焰褶（7 条，胸腰垂到下摆，微外弧，较深压在中轴之上） ----
     for i in range(7):
@@ -141,7 +141,7 @@ def draw_frame(f):
         ey = bottom_y
         ribbon(d, (bx, by),
                (cx + side * shoulder_w * 0.55, by + robe_len * 0.40),
-               (ex, ey), int(1.8 * SS), col(C_FOLD, a * 0.50))
+               (ex, ey), int(2.2 * SS), col(C_FOLD, a * 0.60))
 
     # ---- 兜帽头部（无面椭圆轮廓 + 两侧发焰垂幔融入肩身） ----
     d.ellipse((cx - head_r * 0.92, top + head_r * 0.7 - head_r * 1.15,
@@ -151,9 +151,9 @@ def draw_frame(f):
     for sd in (-1, 1):
         ribbon(d,
                (cx + sd * head_r * 0.8, neck_y - head_r * 0.15),
-               (cx + sd * shoulder_w * 0.60, neck_y + ah * 0.05),
-               (cx + sd * shoulder_w * 0.80, waist_y),
-               int(2.3 * SS), col(C_ROBE, a * 0.58))
+               (cx + sd * shoulder_w * 0.66, neck_y + ah * 0.05),
+               (cx + sd * shoulder_w * 0.92, waist_y),
+               int(2.8 * SS), col(C_ROBE, a * 0.68))
 
     # ---- f1 捧护收拢：小臂斜伸 + 并拢手掌块 + 两道简化指节弧 ----
     if f["gather"]:
@@ -198,7 +198,7 @@ def tint_gray(gray_img, base, glow):
     arr = np.asarray(gray_img).astype(np.float64).copy()
     a = arr[..., 3]
     g = (arr[..., 0] + arr[..., 1] + arr[..., 2]) / (3 * 255.0)
-    bd = np.array([c * 0.55 for c in base], dtype=np.float64)
+    bd = np.array([c * 0.68 for c in base], dtype=np.float64)
     base = np.array(base, dtype=np.float64)
     glow = np.array(glow, dtype=np.float64)
     hi = np.clip((g - 0.72) / 0.28, 0.0, 1.0)[..., None]
