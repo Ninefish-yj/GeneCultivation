@@ -26,17 +26,22 @@ namespace Code.Combat.Fx.Inscription
             public SpriteRenderer SR;
             public InscriptionRingLayout.RingChar Layout;
             public Color BaseColor;
-            public float GlyphSize;
+            /// <summary>目标世界边长（按环上字距推算，保证不叠字）。</summary>
+            public float TargetWorld;
+            /// <summary>位图原始世界边长（由 sprite bounds 决定，随贴图 ppu 变化）。</summary>
+            public float SpriteWorld;
         }
 
         private static readonly List<Show> _shows = new List<Show>(2);
         private static Transform _root;
         private static int _groundLayer = int.MinValue;
 
-        /// <summary>外环字边长比（相对法阵半径）。</summary>
-        private const float OuterGlyphRatio = 0.115f;
-        /// <summary>内环卢恩字边长比。</summary>
-        private const float InnerGlyphRatio = 0.095f;
+        /// <summary>外环字边长占环上字距的比例（0.74 ≈ 留 1/4 字距，避免叠字）。</summary>
+        private const float GlyphSpacingFill = 0.74f;
+        /// <summary>外环字边长上限：法阵半径的 14%。</summary>
+        private const float OuterGlyphMaxRatio = 0.14f;
+        /// <summary>内环卢恩边长上限：法阵半径的 11%。</summary>
+        private const float InnerGlyphMaxRatio = 0.11f;
         /// <summary>外环自转角速度（rad/s）。</summary>
         private const float OuterSpin = 0.18f;
         /// <summary>内环反向自转角速度倍率。</summary>
@@ -72,6 +77,7 @@ namespace Code.Combat.Fx.Inscription
             var nodes = new List<Node>();
 
             var outer = InscriptionRingLayout.Outer(pEntry.Zh);
+            float outerTarget = GlyphTarget(pShow.Radius, InscriptionRingLayout.OuterRadiusRatio, outer.Count, OuterGlyphMaxRatio);
             foreach (var gc in outer)
             {
                 Sprite sp = SealGlyphCache.Seal(gc.Char);
@@ -84,11 +90,13 @@ namespace Code.Combat.Fx.Inscription
                     SR = sr,
                     Layout = gc,
                     BaseColor = pColor,
-                    GlyphSize = pShow.Radius * OuterGlyphRatio
+                    TargetWorld = outerTarget,
+                    SpriteWorld = SpriteWorldSize(sp)
                 });
             }
 
             var inner = InscriptionRingLayout.Inner(pEntry.Runes);
+            float innerTarget = GlyphTarget(pShow.Radius, InscriptionRingLayout.InnerRadiusRatio, inner.Count, InnerGlyphMaxRatio);
             foreach (var gc in inner)
             {
                 Sprite sp = SealGlyphCache.Rune(gc.Char);
@@ -101,7 +109,8 @@ namespace Code.Combat.Fx.Inscription
                     SR = sr,
                     Layout = gc,
                     BaseColor = InnerColor,
-                    GlyphSize = pShow.Radius * InnerGlyphRatio
+                    TargetWorld = innerTarget,
+                    SpriteWorld = SpriteWorldSize(sp)
                 });
             }
 
@@ -154,18 +163,39 @@ namespace Code.Combat.Fx.Inscription
                 float a = n.Layout.Angle + spin;
                 Vector2 pos = anchor + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (r * n.Layout.RadiusRatio);
                 float rotDeg = (a + Mathf.PI / 2f) * Mathf.Rad2Deg;
-                float size = n.GlyphSize * n.Layout.Scale;
+                // 用目标世界边长 / 位图原始世界边长换算缩放；此前把"相对半径比"直接当缩放用，
+                // 位图 ppu 偏大时字会被放大到互相压叠。
+                float scale = n.TargetWorld / Mathf.Max(0.0001f, n.SpriteWorld);
+                scale *= n.Layout.Scale;
 
                 Transform tr = n.SR.transform;
                 tr.position = new Vector3(pos.x, pos.y, 0f);
                 tr.localRotation = Quaternion.Euler(0f, 0f, rotDeg);
-                tr.localScale = new Vector3(Mathf.Max(0.001f, size), Mathf.Max(0.001f, size), 1f);
+                tr.localScale = new Vector3(Mathf.Max(0.001f, scale), Mathf.Max(0.001f, scale), 1f);
 
                 Color c = n.BaseColor;
                 c.a = Mathf.Clamp01(n.Layout.Alpha * alpha);
                 n.SR.color = c;
                 if (!n.SR.enabled) n.SR.enabled = true;
             }
+        }
+
+        /// <summary>按环上字距推算单字目标世界边长；字少时也被半径上限卡住，避免大字压环。</summary>
+        private static float GlyphTarget(float pRadius, float pRadiusRatio, int pCount, float pMaxRatio)
+        {
+            float cap = Mathf.Max(0.03f, pRadius * pMaxRatio);
+            if (pCount <= 0) return cap * 0.5f;
+            float spacing = 2f * Mathf.PI * Mathf.Max(0.01f, pRadius * pRadiusRatio) / pCount;
+            return Mathf.Clamp(spacing * GlyphSpacingFill, 0.025f, cap);
+        }
+
+        /// <summary>位图原始世界边长（sprite bounds 已含 ppu 换算）。</summary>
+        private static float SpriteWorldSize(Sprite pSprite)
+        {
+            if (pSprite == null) return 1f;
+            Vector3 size = pSprite.bounds.size;
+            float s = Mathf.Max(size.x, size.y);
+            return s > 0.0001f ? s : 1f;
         }
 
         private static float Envelope(float pAge, float pLife)
