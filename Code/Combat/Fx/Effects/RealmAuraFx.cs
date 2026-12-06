@@ -54,60 +54,11 @@ namespace Code.Combat.Fx
 
         public static void Tick(float dt)
         {
-            _frame++;
+            // 旧常驻光环链路整体下线（去法阵化收口）：不再扫描单位挂残影/同心光环/修炼印记。
+            // 帧调用方已摘除；这里保留空 Tick，仅在世界对象缺失时清掉下线前遗留的句柄。
             if (World.world == null || World.world.units == null)
             {
                 ReleaseAll();
-                return;
-            }
-            Camera cam = Camera.main;
-            if (cam == null) return;
-            bool far = cam.orthographicSize > FarZoom;
-            if (far)
-            {
-                foreach (var kv in _rings) Release(kv.Value);
-                _rings.Clear();
-                return;
-            }
-
-            if (Time.realtimeSinceStartup >= _nextScan)
-            {
-                _nextScan = Time.realtimeSinceStartup + ScanEvery;
-                Scan();
-            }
-
-            float time = Time.unscaledTime;
-
-            ActorVisibleDataArray vis = World.world.units.visible_units;
-            ActorRenderData rd = World.world.units.render_data;
-            int count = vis != null ? Mathf.Min(vis.count, rd.positions.Length) : 0;
-
-            foreach (var kv in _rings) kv.Value.Seen = -1;
-            for (int i = 0; i < count; i++)
-            {
-                Actor a = vis.array[i];
-                if (a == null || !rd.has_normal_render[i]) continue;
-                if (!a.isAlive()) continue;
-                long id = a.data != null ? a.data.id : -1;
-                if (id < 0) continue;
-                Ring r;
-                if (!_rings.TryGetValue(id, out r)) continue;
-                r.Seen = _frame;
-                Sprite s = rd.main_sprite_colored[i] != null ? rd.main_sprite_colored[i] : rd.main_sprites[i];
-                Vector3 sc = rd.scales[i];
-                if (s == null || Mathf.Abs(sc.x) < 1e-4f) continue;
-                Place(r, s, rd.positions[i], sc, rd.rotations[i], a.isFighting(), time);
-            }
-
-            _drop.Clear();
-            foreach (var kv in _rings)
-            {
-                if (kv.Value.Seen != _frame) _drop.Add(kv.Key);
-            }
-            for (int i = 0; i < _drop.Count; i++)
-            {
-                Release(_rings[_drop[i]]);
-                _rings.Remove(_drop[i]);
             }
         }
 

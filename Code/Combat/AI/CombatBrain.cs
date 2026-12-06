@@ -46,7 +46,6 @@ namespace Code.Combat.AI
                 if (now - _lastDecision < CurrentInterval) return;
                 _lastDecision = now;
                 if (!_attackHookSeen) RunDecisions();
-                EnsureAmbientAuras();
                 Code.Combat.Fx.CombatAuraFx.Prune();
                 CombatStanceAI.Prune();
                 PruneMoveTimes(now);
@@ -118,35 +117,6 @@ namespace Code.Combat.AI
                 // #408 无身份单位全禁模组招式，视野决策循环同样不放行。
                 if (!AbilityCodexIdentity.Has(unit)) continue;
                 DecideFor(unit, null);
-            }
-        }
-
-        private static void EnsureAmbientAuras()
-        {
-            if (!Code.Core.GeneCultivationConfig.EnableUnitAura) return;
-            try
-            {
-                Camera cam = Camera.main;
-                if (cam == null) return;
-                WorldTile centerTile = World.world.GetTileSimple(
-                    (int)cam.transform.position.x, (int)cam.transform.position.y);
-                if (centerTile == null) return;
-                var units = Code.Core.WorldQuery.SnapshotNearby(centerTile, 24, 60f, false);
-                if (units == null) return;
-
-                int budget = 0;
-                foreach (Actor unit in units)
-                {
-                    if (++budget > 80) break;
-                    if (unit == null || !unit.isAlive()) continue;
-                    if (CultivationData.GetRealmTier(unit) < 11) continue;
-                    Code.Combat.Fx.CombatAuraFx.EnsureAura(unit);
-                }
-                Code.Combat.Fx.CombatAuraFx.Prune();
-            }
-            catch (Exception e)
-            {
-                Code.Core.DSDebug.Verbose("[EnsureAmbientAuras] " + e.Message);
             }
         }
 

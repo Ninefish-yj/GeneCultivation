@@ -125,12 +125,9 @@ namespace Code.Combat.Fx
                         long auraT0 = Code.Core.PerfMeter.Begin();
                         try
                         {
-                            if (EnableAmbientAuras)
-                            {
-                                try { Code.Combat.Fx.CombatAuraFx.EnsureForAllHighTier(UnityEngine.Time.realtimeSinceStartup); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                                try { Code.Combat.Fx.CombatAuraFx.Tick(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                                try { Code.Combat.Fx.RealmAuraFx.Tick(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                            }
+                            // 常驻地面光环链路整体下线：RealmAuraFx（旧同心环/残影/修炼印记）与
+                            // CombatAuraFx（高阶常驻环/拖尾）都不再由帧循环挂接；仅保留 Prune 清理遗留句柄。
+                            // 单位身份演出归领域展开层与技能瞬时特效，不在脚下常驻环阵。
                             try { Code.Combat.Fx.CombatAuraFx.Prune(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                             try { Code.Combat.VirtualWeaponSystem.SweepDroppedBlades(UnityEngine.Time.realtimeSinceStartup); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                         }
