@@ -178,6 +178,26 @@ color:var(--txt)
 .v-technique code {
 background:#2a2340;border-radius:4px;padding:1px 5px;font-size:11px
 }
+.v-technique .pace-bar {
+display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:-6px 0 16px;
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:12px;color:var(--sub)
+}
+.v-technique .pace-bar label {
+display:flex;align-items:center;gap:7px;cursor:pointer;color:var(--txt);font-weight:600
+}
+.v-technique .pace-bar input[type=checkbox] {
+width:14px;height:14px;accent-color:var(--accent);cursor:pointer
+}
+.v-technique .pace-bar .val {
+font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700;min-width:52px;display:inline-block
+}
+.v-technique .pace-bar .spacer {
+flex:1
+}
+.v-technique .pace-bar canvas#paceCurve {
+border:1px solid var(--line);border-radius:6px;background:#0d0b15;
+    width:132px;height:34px;flex:0 0 auto
+}
 .v-normal {
 
     --bg:#12101c; --panel:#1c1828; --line:#2e2840; --txt:#e8e3f5;
@@ -674,6 +694,14 @@ margin:10px 0 0 18px;font-size:12px;color:var(--sub);line-height:1.7
     <div class="chip">命中零副作用：<b>HitStop 0</b> · Residue / Terrain / Ambient <b>全 0</b>（不留符文贴花、不改地形）</div>
   </div>
 
+  <div class="pace-bar">
+    <label><input type="checkbox" id="techPacing"> 节奏包络（参考库借法）</label>
+    <span>起手轻压 0.82 → 释放过冲 1.18 → 命中回落 1.06 → 收尾 1.00</span>
+    <span class="spacer"></span>
+    <canvas id="paceCurve" width="132" height="34"></canvas>
+    <span>当前包络：<span class="val" id="paceVal">1.00</span></span>
+  </div>
+
   <div class="group-title"><span class="tag">样例</span>跨 Pattern 技巧槽演出（数据取自技巧槽记录）</div>
   <div class="grid" id="grid"></div>
 
@@ -701,6 +729,18 @@ margin:10px 0 0 18px;font-size:12px;color:var(--sub);line-height:1.7
       <tr><td>Field</td><td>不规则多边形场域</td><td>轮廓点亮 + 环</td><td>浮尘沉降</td></tr>
       <tr><td>Buff</td><td>两段不闭合弧光环</td><td>光环铺开 + 星芒</td><td>光团缓浮</td></tr>
     </table>
+  </details>
+
+  <details class="about">
+    <summary>参考库适配（anormal-vfx-pix / pixelfx，均 MIT）· 只借节奏，不借图案</summary>
+    <ul>
+      <li><b>不能直接用</b>：两库都是「JS 引擎 + 编辑器 + 作品集」，没有可直接消费的 C# 代码、Sprite 或数据；照搬产物即搬运对方像素图案。</li>
+      <li><b>不值得重复造</b>：SDF 带状（<code>DBand/DPolar</code>）、噪声（<code>ValueNoise/Fbm/Hash2</code>）、4 档 cel band 冷影暖亮、5 段色带、<code>SizeKeys/Punch</code> 过冲、加法混合、4 种弹道，本工程都已具备。</li>
+      <li><b>真实缺口</b>：① 时间节奏语义（三段包络 / 非均匀关键帧 / 阶梯保持）；② Voronoi 棱线场；③ 域扰动 FBM；④ trait 分层排序。</li>
+      <li><b>本页演示的就是①</b>：勾选上方「节奏包络」后，主图元尺寸从「线性放大 → 线性淡出」改成「起手轻压 0.82 → 释放过冲 1.18 → 命中回落 1.06 → 收尾 1.00」；五段时点仍来自 <code>TechniqueFxProfile</code>，不新增资源、不改热路径。</li>
+      <li><b>许可边界</b>：两库 MIT（pixelfx 的 <code>PatchPixel</code> 字体不在 MIT 内）。可商用可闭源，但复制代码须随附声明；本项目口径是<b>一行代码、一个色值、一个模板都不复制</b>，只借方法，故不触发署名义务。</li>
+      <li><b>明细与试点 diff</b>：见 <code>docs/技巧层-参考库适配评估.md</code>（可迁移 12 项分 P0/P1/P2、不可迁移 8 项、<code>AbilityCodexFx.cs</code> 试点补丁）。</li>
+    </ul>
   </details>
 </section>
 <section class="sample v-normal" data-key="normal" hidden>
@@ -57834,6 +57874,27 @@ function stageEnv(stg,f){
   }
 }
 
+/* ================= 节奏包络（外借：起手压 → 释放过冲 → 命中回落 → 收尾） ================= */
+/* 键位按归一化相位落在五段边界：windup .05 / charge .15 / release .43 / impact .59 / settle 1 */
+const PACE_KEYS=[
+  {p:0.00, v:0.92},   // 起手：略收
+  {p:0.15, v:0.82},   // 蓄力末：压到最紧
+  {p:0.43, v:1.18},   // 释放末：过冲
+  {p:0.59, v:1.06},   // 命中末：回落
+  {p:1.00, v:1.00}    // 沉降：收势
+];
+const smoothstep=u=>u*u*(3-2*u);
+function paceAt(p){
+  for(let i=1;i<PACE_KEYS.length;i++){
+    const a=PACE_KEYS[i-1], b=PACE_KEYS[i];
+    if(p<=b.p){
+      const u=smoothstep(clamp01((p-a.p)/(b.p-a.p||1)));
+      return lerp(a.v,b.v,u);
+    }
+  }
+  return 1;
+}
+
 /* ================= 确定性粒子预生成（种子 hash，无 Math.random） ================= */
 function makeParticles(seed){
   const r=(i,k)=>hash2(i,seed+k);
@@ -57945,10 +58006,11 @@ function polyField(ctx,cx,cy,rx,ry,n,base,a,w,seed){
 }
 
 /* ================= 主形态（拓扑分化，64 空间） ================= */
-function drawPattern(ctx,kind,cx,cy,base,main,impact,t,seed){
+function drawPattern(ctx,kind,cx,cy,base,main,impact,t,seed,gsz){
   const [r,g,b]=base;
+  if(!(gsz>0)) gsz=1;
   ctx.save();ctx.globalCompositeOperation="lighter";
-  ctx.translate(cx,cy);ctx.scale(1.55,1.55);ctx.translate(-cx,-cy);
+  ctx.translate(cx,cy);ctx.scale(1.55*gsz,1.55*gsz);ctx.translate(-cx,-cy);
   switch(kind){
     case "Wave":{
       for(let i=0;i<3;i++){
@@ -58089,7 +58151,38 @@ SAMPLES.forEach((s,i)=>buildCard(s,grid,i));
 /* ================= 演出循环 ================= */
 const CYCLE=2.0;
 const FREEZE=(()=>{const v=parseFloat(new URLSearchParams(location.search).get("freeze"));return isNaN(v)?-1:v;})();
+/* 节奏包络开关（默认关闭＝现有线性口径，勾选后才套 5 键尺寸包络） */
+const paceChk=root.querySelector('#techPacing');
+const paceOut=root.querySelector('#paceVal');
+let paceOn=(()=>{
+  const q=new URLSearchParams(location.search).get("pace");
+  return q==="1" || q==="on";
+})();
+if(paceChk){
+  paceChk.checked=paceOn;
+  paceChk.addEventListener('change',()=>{paceOn=paceChk.checked;});
+}
 let last=performance.now();
+/* 包络曲线缩略图（横轴＝归一化相位，纵轴＝尺寸比 0.70~1.30，灰线为 1.00 基准） */
+const paceCv=root.querySelector('#paceCurve');
+const paceCtx=paceCv?paceCv.getContext('2d'):null;
+function drawPaceCurve(p,on){
+  if(!paceCtx) return;
+  const W=paceCv.width, H=paceCv.height;
+  const y=v=>H-4-((v-0.70)/(1.30-0.70))*(H-8);
+  paceCtx.clearRect(0,0,W,H);
+  paceCtx.strokeStyle='rgba(122,110,150,0.55)';paceCtx.lineWidth=1;
+  paceCtx.beginPath();paceCtx.moveTo(0,y(1));paceCtx.lineTo(W,y(1));paceCtx.stroke();
+  paceCtx.strokeStyle=on?'#b07cff':'rgba(154,144,184,0.7)';paceCtx.lineWidth=1.6;
+  paceCtx.beginPath();
+  for(let i=0;i<=W;i++){const yy=y(paceAt(i/W));i?paceCtx.lineTo(i,yy):paceCtx.moveTo(0,yy);}
+  paceCtx.stroke();
+  if(on){
+    const mx=Math.max(0,Math.min(W-2,Math.round(p*W)));
+    paceCtx.fillStyle='#ffd76a';
+    paceCtx.fillRect(mx,(y(paceAt(p))|0)-1,2,2);
+  }
+}
 function frame(now){
   const dt=Math.min(0.1,(now-last)/1000);last=now;
   cards.forEach((c,idx)=>{
@@ -58106,6 +58199,7 @@ function frame(now){
     if(frozen) t=tn*CYCLE;
     const p=frozen?tn:t/CYCLE;   // 归一化相位（自然播放含各卡错开 phase；冻结时取定格值）
     const stg=stageAt(p), env=stageEnv(stg.key,stg.f);
+    const gsz=paceOn?paceAt(p):1;
     const ux=19, uy=42, tx=45, ty=29, cx=36, cy=32;
     const seed=idx+1;
     const scale=tierScale(s.tier);
@@ -58147,7 +58241,7 @@ function frame(now){
     }
 
     // 主形态（程序化拓扑分化）
-    drawPattern(ctx,s.kind,cx,cy,tintColor(base,0.95),env.main,env.impact,t,seed);
+    drawPattern(ctx,s.kind,cx,cy,tintColor(base,0.95),env.main,env.impact,t,seed,gsz);
 
     // 命中组合包
     if(env.impact>0) impactPack(ctx,c.part,cx,cy,base,stg.f,scale);
@@ -58173,6 +58267,10 @@ function frame(now){
     ctx.font="10px system-ui,sans-serif";
     ctx.fillText(stg.label,8,16);
     mctx.drawImage(c.vig,0,0);
+    if(paceOut && idx===0){
+      paceOut.textContent=(paceOn?gsz:1).toFixed(2);
+      drawPaceCurve(p,paceOn);
+    }
   });
   requestAnimationFrame(frame);
 }
