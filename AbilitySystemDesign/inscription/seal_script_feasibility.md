@@ -144,7 +144,7 @@ CC ND 通行定性（CC 法律文本）：
 
 ## 9. #455 双层法阵离线样板（2026-12-04）
 
-- 生成器：`preview/build_seal_circle_preview.py`；产物：`preview/seal-circle-preview.html`（自包含，约 2.0MB）。
+- 生成器：`preview/build_seal_circle_preview.py`；产物已并入聚合单文件 `preview/index.html#seal`（自包含，约 2.0MB 内联点阵）。
 - 双层并存：**外环**中文铭文小篆（崇羲在开发侧 PIL 离线栅格化为 64px 透明位图内联，OTF 本体不入库、不内联）；**内环**对照表 Futhorc 卢恩串（Noto Runic，OFL 内联）。
 - 样本：12 系各 2 短语 + 1 留空，共 36 条；去重汉字 438，映射命中 437，唯一缺字「孢」（频次 2）外环回退系统普通字体排原字，不造篆形、不以纹饰凑位。
 - 映射链：简体直连 → opencc s2t 繁体 → 人工异体/本字回退（§3.1）；每项带 `lv`（direct/s2t/alt/none）。缺字项保留原字标记 `fb`，HTML 外环以普通字体 fillText 排出；s2t/alt 转写字略小略淡降权（§6.3）。
