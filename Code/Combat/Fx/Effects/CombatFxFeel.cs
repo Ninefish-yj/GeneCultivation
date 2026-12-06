@@ -35,11 +35,8 @@ namespace Code.Combat.Fx
         }
 
         private static readonly Dictionary<Actor, State> _states = new Dictionary<Actor, State>(32);
-        private static readonly Dictionary<Actor, float> _lastFlash = new Dictionary<Actor, float>(32);
         private static readonly List<Actor> _dead = new List<Actor>(8);
         private static bool _lifecycleHooked;
-
-        private const float FlashCooldown = 0.09f;
 
         // 命中包络参数（既有数值保持不变，视觉零回归）
         private const float HitDurHeavy = 0.22f;
@@ -68,12 +65,6 @@ namespace Code.Combat.Fx
             HookLifecycle();
 
             float now = Time.unscaledTime;
-            if (!_lastFlash.TryGetValue(pVictim, out float last) || now - last >= FlashCooldown)
-            {
-                _lastFlash[pVictim] = now;
-                try { pVictim.startColorEffect(ActorColorEffect.White); }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[Feel] 白闪失败: " + e.Message); }
-            }
 
             Vector2 dir = pAttacker != null
                 ? pVictim.current_position - pAttacker.current_position
@@ -90,9 +81,6 @@ namespace Code.Combat.Fx
                 Heavy = heavy,
                 Amp = heavy ? 1f : 0.6f
             };
-
-            if (heavy)
-                CombatFxHitStop.Request(pVictim.current_position, 0.06f);
         }
 
         /// <summary>
@@ -184,7 +172,6 @@ namespace Code.Combat.Fx
             for (int i = 0; i < _dead.Count; i++)
             {
                 _states.Remove(_dead[i]);
-                _lastFlash.Remove(_dead[i]);
             }
             _dead.Clear();
         }
@@ -194,7 +181,6 @@ namespace Code.Combat.Fx
             foreach (var kv in _states)
                 if (kv.Key != null) Restore(kv.Key);
             _states.Clear();
-            _lastFlash.Clear();
             _dead.Clear();
         }
 
