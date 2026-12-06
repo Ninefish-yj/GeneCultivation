@@ -3,17 +3,21 @@
 """
 巨灵虚影剪影图集阶段 2 离线栅格化（#461 / #462，规格见 docs/巨灵虚影图集规格.md）。
 
-- 11 登神 / 12 真神共用同一份灰度剪影，阶位染色在门面层，本脚本只出灰度 alpha 蒙版。
+- 11 登神 / 12 真神共用同一份灰度剪影母版；阶位染色离线派生为两套成品帧
+  （线上 webview 会污染离屏 canvas、运行时 getImageData 不可用，故不做运行时染色）。
 - 画布 242x360（竖 2:3），RGBA 直通 alpha，透明底，无背景 / 无黑底 / 无文字。
 - 合规：头部无面兜帽轮廓；仅 f1 出并拢捧护手型（手掌剪影块 + 两道简化指节弧），不逐指刻画。
 - 造型母题（对照参考视频，不复刻像素/配色）：宽幅外摆袍幔、多层垂落长发袍褶、
   兜帽头冠、f1 双手合拢托护；11 金影宽翼 / 12 灰影垂褶的差异由实机程序化层补，本图集中性共用。
 
-产物：GameResources/avatar/avatar_common_f{0,f05,f1,f15,f2}.png
+产物：
+- 灰度母版 GameResources/avatar/avatar_common_f{0,f05,f1,f15,f2}.png（帧书/蒙版用）
+- 阶位成品 GameResources/avatar/avatar_{sanctuary,ascended}_f{...}.png（演出本体用）
 """
 
 import os
 import math
+import shutil
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -21,6 +25,14 @@ W, H = 242, 360
 SS = 2  # 超采样倍数（抗锯齿）
 OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
                        "GameResources", "avatar")
+PREVIEW_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "preview",
+                           "assets", "avatar")
+
+# 阶位配色：base 主体色 / glow 边缘光晕色（与预览 HTML spec 对齐，勿臆造）
+PALETTES = {
+    "sanctuary": dict(base=(242, 208, 122), glow=(255, 246, 214)),  # 11 登神·金影
+    "ascended":  dict(base=(201, 168, 255), glow=(223, 230, 255)),  # 12 真神·紫影
+}
 
 # 灰度阶（运行时程序染色，底图只做白灰阶 + alpha）
 C_BACK = (188, 188, 198)   # 后层垂幔最浅
@@ -178,19 +190,51 @@ def draw_frame(f):
     return Image.fromarray(arr, "RGBA")
 
 
+def tint_gray(gray_img, base, glow):
+    """灰度母版离线染色：暗部压 base*0.55、中段回 base，仅最亮边缘少量混入光晕色。
+
+    与预览旧 JS tintFrame 同口径；alpha 原样保留，透明区 RGB 清零。
+    """
+    arr = np.asarray(gray_img).astype(np.float64).copy()
+    a = arr[..., 3]
+    g = (arr[..., 0] + arr[..., 1] + arr[..., 2]) / (3 * 255.0)
+    bd = np.array([c * 0.55 for c in base], dtype=np.float64)
+    base = np.array(base, dtype=np.float64)
+    glow = np.array(glow, dtype=np.float64)
+    hi = np.clip((g - 0.72) / 0.28, 0.0, 1.0)[..., None]
+    mid = bd + (base - bd) * g[..., None]
+    col = mid + (glow - mid) * (hi * 0.5)
+    arr[..., :3] = col
+    arr[..., 3] = a
+    arr[a == 0, :3] = 0
+    return Image.fromarray(arr.astype(np.uint8), "RGBA")
+
+
+def _alpha_stats(im):
+    hist = im.getchannel("A").histogram()
+    total = W * H
+    opaque = sum(hist[1:]) / total * 100
+    mean_a = sum(i * v for i, v in enumerate(hist)) / total
+    return opaque, mean_a
+
+
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
+    os.makedirs(PREVIEW_DIR, exist_ok=True)
     for f in FRAMES:
-        im = draw_frame(f)
-        path = os.path.join(OUT_DIR, f"avatar_common_{f['id']}.png")
-        im.save(path, "PNG")
-        alpha = im.getchannel("A")
-        hist = alpha.histogram()
-        opaque = sum(hist[1:])
-        total = W * H
-        mean_a = sum(i * v for i, v in enumerate(hist)) / total
-        print(f"{os.path.basename(path)}  {im.size} {im.mode}  "
-              f"opaque={opaque / total * 100:.1f}%  meanAlpha={mean_a:.1f}")
+        gray = draw_frame(f)
+        # 灰度母版（帧书 / 蒙版用）
+        common = os.path.join(OUT_DIR, f"avatar_common_{f['id']}.png")
+        gray.save(common, "PNG")
+        op, ma = _alpha_stats(gray)
+        print(f"{os.path.basename(common)}  opaque={op:.1f}%  meanAlpha={ma:.1f}")
+        # 阶位成品帧（演出本体用），并同步到预览打包目录
+        for kind, pal in PALETTES.items():
+            tinted = tint_gray(gray, pal["base"], pal["glow"])
+            out = os.path.join(OUT_DIR, f"avatar_{kind}_{f['id']}.png")
+            tinted.save(out, "PNG")
+            shutil.copyfile(out, os.path.join(PREVIEW_DIR, os.path.basename(out)))
+        shutil.copyfile(common, os.path.join(PREVIEW_DIR, os.path.basename(common)))
 
 
 if __name__ == "__main__":
