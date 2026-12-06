@@ -19,7 +19,8 @@ namespace Code.Combat.Fx
         private sealed class Handle
         {
             internal float Cooldown;
-            internal bool Inscribed;
+            /// <summary>字环剩余驻留时间；归零后重写一次，兼顾"长时间领域"与"跟随施法者移动"。</summary>
+            internal float InscriptionLeft;
         }
 
         private static readonly Dictionary<AbilityField, Handle> _handles =
@@ -29,6 +30,7 @@ namespace Code.Combat.Fx
         private const int MaxFields = 12;
         private const float PulseEvery = 1.15f;
         private const float FadeTail = 0.7f;
+        private const float InscriptionEvery = 5.5f;
 
         internal static void Tick(float pDt)
         {
@@ -59,11 +61,13 @@ namespace Code.Combat.Fx
                     Handle h;
                     if (!_handles.TryGetValue(field, out h))
                     {
-                        h = new Handle { Cooldown = 0f, Inscribed = false };
+                        // 首个脉冲立刻起字环：领域展开的"落笔"要在开域瞬间看到。
+                        h = new Handle { Cooldown = 0f, InscriptionLeft = 0f };
                         _handles[field] = h;
                     }
 
                     h.Cooldown -= pDt;
+                    h.InscriptionLeft -= pDt;
                     // 收起段：不再发射新脉冲，让已有粒子自然淡出，避免关域瞬间整片消失。
                     if (field.Remaining <= FadeTail) continue;
                     if (h.Cooldown > 0f) continue;
@@ -184,14 +188,15 @@ namespace Code.Combat.Fx
                 }
             }
 
-            // 铭文环：领域专属（外环小篆 + 内环卢恩），每个场域只挂一次，寿命跟随场域。
-            if (!pHandle.Inscribed)
+            // 铭文环：领域专属（外环小篆 + 内环卢恩）。每 5.5s 重写一次——
+            // 长时间领域不会半途丢环，跟随型领域也能让字环跟上新锚点（InscriptionRingFx 自带 0.55s 淡入淡出）。
+            if (pHandle.InscriptionLeft <= 0f)
             {
-                pHandle.Inscribed = true;
+                pHandle.InscriptionLeft = Mathf.Min(InscriptionEvery, pField.Remaining);
                 if (InscriptionRegistry.TryResolve(entry.Name, entry.Id, out InscriptionEntry ins))
                 {
                     Code.Combat.Fx.Inscription.InscriptionRingFx.Spawn(
-                        pAnchor, ins, tint, radius * 0.85f, Mathf.Min(pField.Remaining, 6f));
+                        pAnchor, ins, tint, radius * 0.85f, pHandle.InscriptionLeft + 0.35f);
                 }
             }
         }
