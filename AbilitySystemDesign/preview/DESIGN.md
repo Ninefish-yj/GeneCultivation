@@ -16,7 +16,7 @@
 
 ## 2. 数据导出口径
 
-Python 脚本 `export_preview_data.py` 合并出 `preview_data.json`：
+Python 脚本 `export_preview_data.py` 导出条目数据（中间产物 `preview_data.js/.json`），并入单文件 `index.html` 内联 `window.PREVIEW_DATA`：
 - 骨架读 `AbilitySystemDesign/特效规格.json`（num/stage/name/series/pattern/tier/timeline/cast.art/cast.sub_art/cast.aux/evolve.rgb/evolve.scale/evolve.t_mult/env）。
 - `cs_override.json` 命中段覆盖 art/sub/extra/rgb/scale/tmul（未命中回落 json）。
 - 数字 Tier 从 `skill-fx-audit/all_entries.csv` 取（json 里是文字档 D级 等，不直接用于 TierScale）。
@@ -82,6 +82,6 @@ Python 脚本 `export_preview_data.py` 合并出 `preview_data.json`：
 
 ## 6. 落地顺序
 
-1. `export_preview_data.py` + `preview_data.json`（Element 33 条先通）。
-2. `preview.html` + `preview.js`（渲染/UI/导出），双击浏览器打开即可，无构建依赖。
+1. `export_preview_data.py` 导出条目数据（Element 33 条先通），并入单文件 `index.html` 的 `window.PREVIEW_DATA`。
+2. 渲染/UI/导出全部内联在 `index.html`，双击浏览器打开即可，无构建依赖。
 3. Element 样板跑通验收后，导出脚本切全 12 系。
