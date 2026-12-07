@@ -45,8 +45,11 @@
   section.sample{width:100%;height:100%;overflow:auto;background:var(--bg)}
   section.sample[hidden]{display:none}
   @media (max-width:820px){
-    .shell{flex-direction:column}
-    nav.side{width:100%;flex:none;max-height:38vh;border-right:0;border-bottom:1px solid var(--line)}
+    html,body{height:auto;overflow:auto}
+    .shell{flex-direction:column;min-height:0;height:auto}
+    nav.side{width:100%;flex:none;max-height:30vh;border-right:0;border-bottom:1px solid var(--line)}
+    main.stage{flex:1 1 auto;min-width:0;min-height:0;overflow:visible}
+    section.sample{width:100%;height:auto;min-height:0;overflow:visible}
   }
 
   /* ===== 各样板作用域样式 ===== */
@@ -512,8 +515,9 @@ margin:10px 0 0 18px;font-size:12px;color:var(--sub);line-height:1.7
  margin-top: 6px; color: var(--muted); font-style: italic; 
 }
 @media (max-width: 820px) {
+.v-domain{height:auto;min-height:0;overflow:visible}
 .v-domain .layout {
- flex-direction: column; min-height: 0; 
+ flex-direction: column; min-height: 0; height:auto; overflow:visible;
 }
 .v-domain aside.sidebar {
 
@@ -527,10 +531,10 @@ margin:10px 0 0 18px;font-size:12px;color:var(--sub);line-height:1.7
  max-height: 26vh; 
 }
 .v-domain main.stage {
- min-width: 0; 
+ min-width: 0; min-height: 0; overflow:visible; padding:10px;
 }
 .v-domain .canvas-wrap {
- min-height: 220px; 
+ flex:none; min-height:220px; overflow:visible;
 }
 .v-domain .compare-area {
  flex-direction: column; 
@@ -541,6 +545,13 @@ margin:10px 0 0 18px;font-size:12px;color:var(--sub);line-height:1.7
 .v-domain .controls {
  gap: 8px; 
 }
+}
+
+@media (max-width:820px){
+  .v-technique{min-height:0}
+  .v-normal{min-height:0}
+  .v-mote{height:auto;min-height:0}
+  .v-mote .wrap{flex:none;min-height:240px}
 }
 
   /* ===== 随身粒子层（CodexMoteTrail）===== */
@@ -715,6 +726,7 @@ margin:10px 0 0 18px;font-size:12px;color:var(--sub);line-height:1.7
       <li><b>三层笔触</b>：外辉光(大柔低透) → 本体(中实) → 硬芯(近白热核)；发光只给热核与命中边缘。</li>
       <li><b>粒子行为</b>：火花放射初速+轻重力+拖拽+沿速度翻面；碎屑重力自旋+方形块；余烬上升拖拽；摩特蓄力升腾。轨迹/参数走种子 hash，不用 <code>Math.random()</code>，可暂停可回放。</li>
       <li><b>体积明暗</b>：核心高光偏左上；单位脚下接触暗影椭圆接地。</li>
+      <li><b>参照单位</b>：施放者与目标挂内联原版离线人族帧作尺度参照；目标在 Impact 段做样板级闪白 + 后仰角。命中顿帧(HitStop)、震屏、硬直、倒地与状态结算留实机 Fx 链路，本预览不模拟。</li>
       <li><b>出手残像 #393</b>：仅 <code>Slash / Projectile / Wave</code> 挂；Burst/Field/Buff/Attach/Chain/Beam/Summon 不挂。</li>
       <li><b>破空风线 #394</b>：通用仅 <code>Slash / Projectile</code>；Wave 仅样板条目 <code>sprite_028 焚风</code> 经 EntryWaveLine 单独接通。</li>
       <li><b>残像分级</b>：Tier≥8 寿命 0.38 / 透明度 0.42；≥6 为 0.32 / 0.36；≥3 为 0.26 / 0.30；低档 0.20 / 0.22。Tier≥7 双条错位残像。</li>
@@ -785,6 +797,7 @@ margin:10px 0 0 18px;font-size:12px;color:var(--sub);line-height:1.7
       <li>预览额外叠了一层柔边外发光以贴近手绘特效观感；实机光晕由粒子/叠加层承担，本页不代表最终贴图密度。</li>
       <li>原子为通用轻量件：Arc 斩弧 / Blade 刃 / Arrow 箭 / Orb 弹丸 / Spark 火花 / Wave 波 / Current 气流；系别意象不贴时再按系补 1 个通用原子，不逐条目做专属贴图。</li>
       <li>未复刻池化、Governor 节流、命中停顿与震屏；本页颜色为示例条目派生，非最终规格；尺寸/寿命/数量以实机 Governor 与档位预算为准。</li>
+      <li>参照单位为施放者站位（内联原版离线人族帧），随出手包络挂轻光环；本页不画受击目标，受击闪白/后仰样板见技巧层视图。</li>
     </ul>
   </details>
 </section>
@@ -825,7 +838,7 @@ margin:10px 0 0 18px;font-size:12px;color:var(--sub);line-height:1.7
       <li><b>可见性</b>：<code>CombatFxCore.OnScreen(anchor, 2f)</code> —— 锚点离屏 2 格内不发，屏外单位不消耗配额。</li>
       <li><b>造型</b>：取 <code>AbilityCodexArt.TryResolve(spec.Art)</code> 的图元 + <code>spec.Tint</code> 染色；<code>Sized(size, size × 0.35)</code> 压成扁条，<code>Spin = Random(-40, 40)</code>。</li>
       <li><b>动势</b>：落点抖 <code>x ±0.28 / y −0.1~+0.2</code> 世界格；上浮 <code>0.28–0.5 格/s</code>、横向 <code>±0.12 格/s</code>；寿命 <code>0.55–0.9s</code>，透明度 <code>0 → 0.55 → 0</code>。</li>
-      <li><b>本预览</b>：单位与粒子为占位几何（方身 + 系别色带），六系示例色代 <code>Tint</code> 取色；不读 1188 的时序 / 环径 / 数量字段。移动为预览用正弦横移，只为看出「粒子跟人走」。</li>
+      <li><b>本预览</b>：参照单位为内联原版离线人族帧（公共参照模块），粒子为六系示例色代 <code>Tint</code> 取色；单位常态挂轻 aura、不做受击反馈；不读 1188 的时序 / 环径 / 数量字段。移动为预览用正弦横移，只为看出「粒子跟人走」。</li>
     </ul>
   </details>
 </section>
@@ -56031,9 +56044,154 @@ var StageShell = (function(){
     ctx.restore();
   }
 
+  /* ===== 单位参照帧（离线预览共用；内联原版人族模板帧，占位→成品色复刻，仅预览重绘不进实机） ===== */
+  const SPRITE_DATA = {
+    male0: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAYAAAD+Bd/7AAAAZUlEQVR4nF2Ouw2AMAxEXxDDUULHDAwEIyQdKUPJOjSMcMgBooCls/y589mxQupnAFmqwllqbNHF6b8sAiNkZh1dnAqp9YPP507QyEggoFvsNi1gPzyQUEbSLOtt7o794/nalfoCU0ImT3RqRm4AAAAASUVORK5CYII=",
+    male2: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAYAAAD+Bd/7AAAAZUlEQVR4nF1OsQ2AMAxzEDdwCFd0hDd6EJzA2I4wlnM68IJR0gIVjmRHsiNHEIB9WgCASg1EqVPDRf833wMNWLKFi/4L5QRsZUiQj7J6khM4XDU+l6aDq+l4evRthQRbiQipj+MGwDIo+bp3L+cAAAAASUVORK5CYII=",
+    female0: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAHCAYAAAA1WQxeAAAAnUlEQVR4nGPc8X8aAxT892DIYvDWl2bQlxMC8RlBBIv6rPkwBQwMaQwM/0NZGC6ufgdS9B+kiCX71SuGbTUPwfJeLfJgesulJww+DDJgNqNXszxIJUNsbQdDBEMERPA/I8MOBojVIAUMBif5wG4AEWqSfAwJs46C3ZJ7sZqBAaRgOQT+/8/w/z+M9taTBmGEFSCwtfYBmN75fzrc3QCbMDbRvCtvZgAAAABJRU5ErkJggg==",
+    female2: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAHCAYAAAA1WQxeAAAAp0lEQVR4nGPc8X8aAxT892DIYvDWl2bQlxMC8RntNmf+Z5nU0skwVUwMoiSNgeF/KAvDxdXvQIr+g4SYQDqzX736r5h2msGrRR6sbsulJwx2mzPBprCAiNjaDobYWob/EQwRYAWM/xnBVoHZVT66cDeACDVJPgaJWdEMk/VbwfIMXs3yDMsh8P9/hv//YbS3njQIMzB6NcuDdYLA1toHYHrn/+kwIQYAN+c42M6ZbBgAAAAASUVORK5CYII="
+  };
+  const SPRITE_SEQ = { male:["male0","male2"], female:["female0","female2"] };
+  /* 占位色→成品色映射，依据反编译：衣色基准 #888888 派生 k0..k4；肤色 skin_light #F5D6BA 分档；占位色常量表见 Toolbox.cs。
+     本批帧内未出现 teal 第二衣色与 #FFD800 高光黄，故 FIX 表留空，避免误伤固定成品色。 */
+  const SPRITE_SKIN  = { "#B8FF96":"#F5D6BA", "#00FF00":"#DCC1A7", "#00AF00":"#C4AB95", "#4A831F":"#AC9682" };
+  const SPRITE_CLOTH = { "#FF00FF":"#888888", "#DE00DE":"#7A7A7A", "#A700A7":"#636363", "#7F007F":"#525252", "#580058":"#424242" };
+  const SPRITE_CLOTH2= { "#00EFEF":"#888888", "#00DBDB":"#7A7A7A", "#00BCBC":"#636363", "#009E9E":"#525252", "#007777":"#424242" };
+  const SPRITE_FIX = {};
+  function spriteHexKey(r,g,b){ return "#"+[r,g,b].map(v=>v.toString(16).padStart(2,"0").toUpperCase()).join(""); }
+  function paintSpriteFrame(im){
+    const w=im.naturalWidth, h=im.naturalHeight;
+    const cv=document.createElement("canvas"); cv.width=w; cv.height=h;
+    const c=cv.getContext("2d",{willReadFrequently:true});
+    c.drawImage(im,0,0);
+    const d=c.getImageData(0,0,w,h), p=d.data;
+    for(let y=0;y<h;y++){
+      for(let x=0;x<w;x++){
+        const i=(y*w+x)*4;
+        if(p[i+3]===0) continue;
+        const k=spriteHexKey(p[i],p[i+1],p[i+2]);
+        let nk=null;
+        if(SPRITE_SKIN[k]) nk=SPRITE_SKIN[k];
+        else if(SPRITE_CLOTH[k]) nk=SPRITE_CLOTH[k];
+        else if(SPRITE_CLOTH2[k]) nk=SPRITE_CLOTH2[k];
+        else if(SPRITE_FIX[k]) nk=SPRITE_FIX[k];
+        if(nk){ p[i]=parseInt(nk.slice(1,3),16); p[i+1]=parseInt(nk.slice(3,5),16); p[i+2]=parseInt(nk.slice(5,7),16); }
+      }
+    }
+    c.putImageData(d,0,0);
+    return cv;
+  }
+  const spriteCache={};
+  Object.keys(SPRITE_DATA).forEach(id=>{
+    const im=new Image();
+    im.onload=()=>{ spriteCache[id]=paintSpriteFrame(im); };
+    im.src=SPRITE_DATA[id];
+  });
+
+  /* 画一个参照单位。o:
+     x,y 脚底中心；flip 朝左右；glow 本体辉光 0-1；scale 相对单位(1=标准)；
+     kind 'male'/'female'；seed 个体序号；t 时钟(呼吸/相位回放)；aura 加持光环 0-1；
+     star 头顶星标；hit 受击 0-1；lean 后仰角(rad，缺省由 hit 派生)；height 像素身高(默认 12.5)。 */
+  function drawUnitSprite(ctx,o){
+    o=o||{};
+    const s=o.scale||1, sd=o.seed||0;
+    const t=typeof o.t==="number"?o.t:0;
+    let aura=o.aura===undefined?o.glow:o.aura; aura=clamp(aura,0,1);
+    const hit=clamp(o.hit||0,0,1);
+    const kinds=["male","female"];
+    const kd=o.kind||kinds[sd%2];
+    const seq=SPRITE_SEQ[kd]||SPRITE_SEQ.male;
+    const cv=spriteCache[seq[sd%seq.length]];
+    const ready=!!cv;
+    const ph=hash(sd*13+7, sd*3.1)*6.283;
+    const breath=0.82+0.18*Math.sin(t*2.2+ph);
+    const lean=o.lean!=null?o.lean:hit*0.16;
+    ctx.save(); ctx.translate(o.x,o.y); ctx.rotate(-lean); ctx.scale(o.flip?-s:s,s);
+    // 接地投影
+    ctx.beginPath(); ctx.ellipse(0,1,5.4,2.1,0,0,6.283);
+    ctx.fillStyle='rgba(0,0,0,0.42)'; ctx.fill();
+
+    /* 受特效影响 aura 层（地上下层：贴地盘光 + 细环 + 环绕微粒），口径对齐实机现役单位 aura。 */
+    if(aura>0.01){
+      ctx.save(); ctx.globalCompositeOperation='lighter';
+      const rx=8.2*s, ry=2.9*s;
+      const dg=ctx.createRadialGradient(0,0,0,0,0,rx);
+      dg.addColorStop(0,`rgba(242,208,122,${0.42*aura*breath})`);
+      dg.addColorStop(0.6,`rgba(224,178,96,${0.18*aura*breath})`);
+      dg.addColorStop(1,'rgba(224,178,96,0)');
+      ctx.beginPath(); ctx.ellipse(0,0,rx,ry,0,0,6.283); ctx.fillStyle=dg; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0,0,rx*1.04,ry*1.04,0,0,6.283);
+      ctx.setLineDash([3,3]); ctx.lineDashOffset=-t*6;
+      ctx.lineWidth=0.9; ctx.strokeStyle=`rgba(255,238,196,${0.50*aura*breath})`; ctx.stroke();
+      ctx.setLineDash([]);
+      for(let d=0;d<2;d++){
+        const da=ph+d*Math.PI+t*(0.5+d*0.3);
+        const dr=(5.5+d*2.0)*s;
+        const dx=Math.cos(da)*dr, dy=Math.sin(da)*dr*0.34;
+        const tw=0.30+0.60*Math.abs(Math.sin(t*1.6+d*2.1+ph));
+        ctx.fillStyle=`rgba(255,246,214,${(0.42*tw)*aura})`;
+        ctx.fillRect(dx-0.8,dy-0.8,1.6,1.6);
+      }
+      ctx.restore();
+    }
+
+    let dh=12.5;
+    if(ready){
+      const height=o.height||12.5; dh=height;
+      const dw=height*cv.width/cv.height;
+      if(o.glow>0){
+        ctx.globalCompositeOperation='lighter';
+        ctx.beginPath(); ctx.ellipse(0,-dh*0.45,dw*0.72,dh*0.6,0,0,6.283);
+        ctx.fillStyle=`rgba(255,240,200,${0.5*o.glow})`; ctx.fill();
+        ctx.globalCompositeOperation='source-over';
+      }
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(cv,-dw/2,-dh,dw,dh);
+      // 受击闪白：白热包络叠加（样板级；顿帧/震屏/硬直留实机）
+      if(hit>0.01){
+        ctx.globalCompositeOperation='lighter';
+        ctx.beginPath(); ctx.ellipse(0,-dh*0.45,dw*0.8,dh*0.62,0,0,6.283);
+        ctx.fillStyle=`rgba(255,255,255,${0.55*hit})`; ctx.fill();
+        ctx.globalCompositeOperation='source-over';
+      }
+    }else{
+      // 几何剪影兜底（帧未就绪时）
+      ctx.beginPath();
+      ctx.moveTo(-5.0,0);
+      ctx.quadraticCurveTo(-4.3,-6.0,-3.1,-10.2);
+      ctx.quadraticCurveTo(-2.5,-11.7,-1.3,-11.9);
+      ctx.lineTo(1.3,-11.9);
+      ctx.quadraticCurveTo(2.5,-11.7,3.1,-10.2);
+      ctx.quadraticCurveTo(4.3,-6.0,5.0,0);
+      ctx.closePath();
+      ctx.fillStyle='#1d2128'; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0,-13.5,2.5,2.7,0,0,6.283);
+      ctx.fillStyle='#262b33'; ctx.fill();
+      if(o.glow>0){
+        ctx.globalCompositeOperation='lighter';
+        ctx.beginPath(); ctx.ellipse(0,-13.5,2.7,2.9,0,0,6.283);
+        ctx.fillStyle=`rgba(255,240,200,${0.85*o.glow})`; ctx.fill();
+        ctx.globalCompositeOperation='source-over';
+      }
+    }
+    // Star 头顶星标（单位上层；仅重点加持单位挂）
+    if(o.star && aura>0.01){
+      const pulse=0.9+0.3*Math.sin(t*3+ph);
+      ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.translate(0,-16*s);
+      const st=ctx.createRadialGradient(0,0,0,0,0,3.2*s);
+      st.addColorStop(0,`rgba(255,250,235,${0.90*aura*breath})`);
+      st.addColorStop(1,'rgba(255,250,235,0)');
+      ctx.fillStyle=st; ctx.fillRect(-3.2*s,-3.2*s,6.4*s,6.4*s);
+      ctx.fillStyle=`rgba(255,252,244,${0.95*aura*breath})`;
+      ctx.fillRect(-pulse*0.5,-pulse*0.5,pulse,pulse);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   return { hash:hash, clamp:clamp, hexRgb:hexRgb,
            makeGround:makeGround, makeVignette:makeVignette,
-           halo:halo, groundShadow:groundShadow };
+           halo:halo, groundShadow:groundShadow, drawUnitSprite:drawUnitSprite };
 })();
 
 /* ===== 各视图 mounter 注册表 ===== */
@@ -56367,158 +56525,9 @@ function drawGiant(t,env,reveal,lift,dissolve){
 }
 
 /* ---------- 单位 ---------- */
-/* ---------- 单位精灵（内联原版离线预览参照帧） ---------- */
-const UNIT_SPRITE_DATA = {
-  male0: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAYAAAD+Bd/7AAAAZUlEQVR4nF2Ouw2AMAxEXxDDUULHDAwEIyQdKUPJOjSMcMgBooCls/y589mxQupnAFmqwllqbNHF6b8sAiNkZh1dnAqp9YPP507QyEggoFvsNi1gPzyQUEbSLOtt7o794/nalfoCU0ImT3RqRm4AAAAASUVORK5CYII=",
-  male2: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAGCAYAAAD+Bd/7AAAAZUlEQVR4nF1OsQ2AMAxzEDdwCFd0hDd6EJzA2I4wlnM68IJR0gIVjmRHsiNHEIB9WgCASg1EqVPDRf833wMNWLKFi/4L5QRsZUiQj7J6khM4XDU+l6aDq+l4evRthQRbiQipj+MGwDIo+bp3L+cAAAAASUVORK5CYII=",
-  female0: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAHCAYAAAA1WQxeAAAAnUlEQVR4nGPc8X8aAxT892DIYvDWl2bQlxMC8RlBBIv6rPkwBQwMaQwM/0NZGC6ufgdS9B+kiCX71SuGbTUPwfJeLfJgesulJww+DDJgNqNXszxIJUNsbQdDBEMERPA/I8MOBojVIAUMBif5wG4AEWqSfAwJs46C3ZJ7sZqBAaRgOQT+/8/w/z+M9taTBmGEFSCwtfYBmN75fzrc3QCbMDbRvCtvZgAAAABJRU5ErkJggg==",
-  female2: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAHCAYAAAA1WQxeAAAAp0lEQVR4nGPc8X8aAxT892DIYvDWl2bQlxMC8RntNmf+Z5nU0skwVUwMoiSNgeF/KAvDxdXvQIr+g4SYQDqzX736r5h2msGrRR6sbsulJwx2mzPBprCAiNjaDobYWob/EQwRYAWM/xnBVoHZVT66cDeACDVJPgaJWdEMk/VbwfIMXs3yDMsh8P9/hv//YbS3njQIMzB6NcuDdYLA1toHYHrn/+kwIQYAN+c42M6ZbBgAAAAASUVORK5CYII="
-};
-const UNIT_SPRITES = {
-  male:["male0","male2"], female:["female0","female2"]
-};
-/* 预览侧染色映射：内联的是原版皮肤模板帧，品红/青绿/亮绿是运行时才替换的占位标记。
-   这里在离线预览器内按反编译实机规则复刻占位→成品色替换，使地面参照贴近实机人族村民；仅预览图元重绘，不进实机模组。
-   依据（反编译）：
-   - 衣色基准：正式 human 文明 clearKingdomColor() 置 null，post_init 回退共享默认 ColorAsset #888888；
-     initColor 派生 k0..k4 = Lerp(#888888,#1E1E1E, 0/.13/.35/.51/.66)，第二衣色 k2_color_* 同基准同档。
-   - 肤色：实机 DynamicColorPixelTool.loadPhenotype，基准 PhenotypeLibrary skin_light colors[0]=#F5D6BA，
-     shade 档按 Toolbox.makeDarkerColor 乘 1/.9/.8/.7；实机村民按亚种/群系在 pale/light/medium 间随机，预览取常见浅肤。
-   - 占位色常量表见 Toolbox.cs（magenta0..4 / teal0..4 / phenotype_green0..3）。
-   - 本批内联帧内未出现 teal 第二衣色与 #FFD800 高光黄，故 FIX 表留空，避免误伤固定成品色。 */
-const UNIT_SKIN = {
-  "#B8FF96":"#F5D6BA", "#00FF00":"#DCC1A7", "#00AF00":"#C4AB95", "#4A831F":"#AC9682"
-};
-const UNIT_CLOTH = {
-  "#FF00FF":"#888888", "#DE00DE":"#7A7A7A", "#A700A7":"#636363", "#7F007F":"#525252", "#580058":"#424242"
-};
-const UNIT_CLOTH2 = {
-  "#00EFEF":"#888888", "#00DBDB":"#7A7A7A", "#00BCBC":"#636363", "#009E9E":"#525252", "#007777":"#424242"
-};
-const UNIT_FIX = {};
-function unitHexKey(r,g,b){ return "#"+[r,g,b].map(function(v){return v.toString(16).padStart(2,"0").toUpperCase();}).join(""); }
-function paintUnitFrame(im){
-  const w=im.naturalWidth, h=im.naturalHeight;
-  const cv=document.createElement("canvas"); cv.width=w; cv.height=h;
-  const c=cv.getContext("2d",{willReadFrequently:true});
-  c.drawImage(im,0,0);
-  const d=c.getImageData(0,0,w,h), p=d.data;
-  for(let y=0;y<h;y++){
-    for(let x=0;x<w;x++){
-      const i=(y*w+x)*4;
-      if(p[i+3]===0) continue;
-      const k=unitHexKey(p[i],p[i+1],p[i+2]);
-      let nk=null;
-      if(UNIT_SKIN[k]) nk=UNIT_SKIN[k];
-      else if(UNIT_CLOTH[k]) nk=UNIT_CLOTH[k];
-      else if(UNIT_CLOTH2[k]) nk=UNIT_CLOTH2[k];
-      else if(UNIT_FIX[k]) nk=UNIT_FIX[k];
-      if(nk){
-        p[i]=parseInt(nk.slice(1,3),16); p[i+1]=parseInt(nk.slice(3,5),16); p[i+2]=parseInt(nk.slice(5,7),16);
-      }
-    }
-  }
-  c.putImageData(d,0,0);
-  return cv;
-}
-const unitImgs={};
-const unitCanvas={};
-Object.keys(UNIT_SPRITE_DATA).forEach(function(id){
-  const im=new Image();
-  im.onload=function(){ unitCanvas[id]=paintUnitFrame(im); };
-  im.src=UNIT_SPRITE_DATA[id]; unitImgs[id]=im;
-});
-
+/* ---------- 单位（参照帧 / 染色 / 绘制已抽到公共 StageShell.drawUnitSprite） ---------- */
 function drawUnit(x,y,flip,glow,scale,kind,seed,t,aura,star){
-  const g=ctx, s=scale||1;
-  const sd=seed||0;
-  if(typeof t!=='number') t=0;
-  if(aura===undefined) aura=glow;           // 未显式给 aura 时沿用本体辉光强度
-  aura=clamp(aura,0,1);
-  const kinds=["male","female"];
-  const kd=kind||kinds[sd%2];
-  const seq=UNIT_SPRITES[kd]||UNIT_SPRITES.male;
-  const cv=unitCanvas[seq[sd%seq.length]];
-  const ready=!!cv;
-  const ph=h1(sd*13+7)*6.283;               // 个体相位：呼吸/自旋/闪烁可回放，不用随机数
-  const breath=0.82+0.18*Math.sin(t*2.2+ph);
-  g.save(); g.translate(x,y); g.scale(flip?-s:s,s);
-  // 接地投影
-  g.beginPath(); g.ellipse(0,1,5.4,2.1,0,0,6.283);
-  g.fillStyle='rgba(0,0,0,0.42)'; g.fill();
-
-  /* ---- 受特效影响 aura 层（地上下层：贴地盘光 + 细环 + 环绕微粒） ----
-     图元口径对齐实机现役单位 aura（CosmicDomainFx：Disk 盘光 / Bands 环带 / Dust 环绕尘粒）；
-     仅离线样板重绘，不进实机。强度 aura 由波次点亮与显相节拍驱动。 */
-  if(aura>0.01){
-    g.save(); g.globalCompositeOperation='lighter';
-    const rx=8.2*s, ry=2.9*s;
-    // Disk 贴地盘光（呼吸柔辉）
-    const dg=g.createRadialGradient(0,0,0,0,0,rx);
-    dg.addColorStop(0,`rgba(242,208,122,${0.42*aura*breath})`);
-    dg.addColorStop(0.6,`rgba(224,178,96,${0.18*aura*breath})`);
-    dg.addColorStop(1,'rgba(224,178,96,0)');
-    g.beginPath(); g.ellipse(0,0,rx,ry,0,0,6.283); g.fillStyle=dg; g.fill();
-    // Band 贴地细环（虚线慢旋）
-    g.beginPath(); g.ellipse(0,0,rx*1.04,ry*1.04,0,0,6.283);
-    g.setLineDash([3,3]); g.lineDashOffset=-t*6;
-    g.lineWidth=0.9; g.strokeStyle=`rgba(255,238,196,${0.50*aura*breath})`; g.stroke();
-    g.setLineDash([]);
-    // Dust 身边环绕微粒（两颗，闪烁）
-    for(let d=0;d<2;d++){
-      const da=ph+d*Math.PI+t*(0.5+d*0.3);
-      const dr=(5.5+d*2.0)*s;
-      const dx=Math.cos(da)*dr, dy=Math.sin(da)*dr*0.34;
-      const tw=0.30+0.60*Math.abs(Math.sin(t*1.6+d*2.1+ph));
-      g.fillStyle=`rgba(255,246,214,${(0.42*tw)*aura})`;
-      g.fillRect(dx-0.8,dy-0.8,1.6,1.6);
-    }
-    g.restore();
-  }
-  if(ready){
-    const baseH=12.5;
-    const dw=baseH*cv.width/cv.height, dh=baseH;
-    if(glow>0){
-      g.globalCompositeOperation='lighter';
-      g.beginPath(); g.ellipse(0,-dh*0.45,dw*0.72,dh*0.6,0,0,6.283);
-      g.fillStyle=`rgba(255,240,200,${0.5*glow})`; g.fill();
-      g.globalCompositeOperation='source-over';
-    }
-    g.imageSmoothingEnabled=false;
-    g.drawImage(cv,-dw/2,-dh,dw,dh);
-  }else{
-    // 几何剪影兜底（帧未就绪时）
-    g.beginPath();
-    g.moveTo(-5.0,0);
-    g.quadraticCurveTo(-4.3,-6.0,-3.1,-10.2);
-    g.quadraticCurveTo(-2.5,-11.7,-1.3,-11.9);
-    g.lineTo(1.3,-11.9);
-    g.quadraticCurveTo(2.5,-11.7,3.1,-10.2);
-    g.quadraticCurveTo(4.3,-6.0,5.0,0);
-    g.closePath();
-    g.fillStyle='#1d2128'; g.fill();
-    g.beginPath(); g.ellipse(0,-13.5,2.5,2.7,0,0,6.283);
-    g.fillStyle='#262b33'; g.fill();
-    if(glow>0){
-      g.globalCompositeOperation='lighter';
-      g.beginPath(); g.ellipse(0,-13.5,2.7,2.9,0,0,6.283);
-      g.fillStyle=`rgba(255,240,200,${0.85*glow})`; g.fill();
-      g.globalCompositeOperation='source-over';
-    }
-  }
-  // Star 头顶星标（单位上层；仅重点加持单位挂，对齐实机 Star 星标脉动）
-  if(star && aura>0.01){
-    const pulse=0.9+0.3*Math.sin(t*3+ph);
-    g.save(); g.globalCompositeOperation='lighter'; g.translate(0,-16*s);
-    const st=g.createRadialGradient(0,0,0,0,0,3.2*s);
-    st.addColorStop(0,`rgba(255,250,235,${0.90*aura*breath})`);
-    st.addColorStop(1,'rgba(255,250,235,0)');
-    g.fillStyle=st; g.fillRect(-3.2*s,-3.2*s,6.4*s,6.4*s);
-    g.fillStyle=`rgba(255,252,244,${0.95*aura*breath})`;
-    g.fillRect(-pulse*0.5,-pulse*0.5,pulse,pulse);
-    g.restore();
-  }
-  g.restore();
+  StageShell.drawUnitSprite(ctx,{x,y,flip:!!flip,glow:glow,scale:scale,kind:kind,seed:seed,t:t,aura:aura,star:!!star});
 }
 
 /* ---------- 环 / 阵 ---------- */
@@ -57122,7 +57131,7 @@ Mounters['domain'] = function(root){
   var ABOUT_UNIMPLEMENTED = [
     '领域内弹道曲线 / 追踪 / 弧高（Ballistic / HomingTurn / ArcHeight / CurveBend）',
     '扭曲 Twist、帧书动画、骨骼 / 虚影',
-    '震屏位移、命中反馈与残留订阅层',
+    '震屏位移、命中反馈与残留订阅层；域内参照单位仅挂随入场/强度呼吸的 aura，不做单次受击闪白/硬直',
     '除小篆 / 卢恩字环（真实位图）外的图元为占位几何，与实机贴图仍有像素级差异',
     'Brightness / Intensity / Pulse / Wave 材质增益仅做幅度近似，未走真实材质通道',
     '地形改写与环境残留仍由实机 DomainTerrainLaw 独立链路负责，预览器不模拟'
@@ -57631,8 +57640,9 @@ Mounters['domain'] = function(root){
     }
   }
 
-  function Renderer(canvas) {
+  function Renderer(canvas, isMain) {
     this.canvas = canvas;
+    this.isMain = !!isMain;
     this.ctx = canvas.getContext('2d');
     this.d = null;
     this.comps = [];
@@ -57764,6 +57774,18 @@ Mounters['domain'] = function(root){
       ctx.translate(cx + ox, cy - oy);
       drawShape(ctx, c.shape[0], c.shape[1], R, localT, col, rotDeg, c.seed || i + 1);
       ctx.restore();
+    }
+    // 域内参照单位（仅主画布前景一排；受领域法则笼罩，aura 随入场/强度呼吸，不做单次受击）
+    if (this.isMain) {
+      var ua = 0.16 * d.intensity * ph.enterAlpha;
+      var uh = Math.min(w, h) * 0.18;
+      var uxs = [0.30, 0.50, 0.70];
+      for (var ui = 0; ui < uxs.length; ui++) {
+        StageShell.drawUnitSprite(ctx, {
+          x: w * uxs[ui], y: h * 0.88, flip: ui % 2 === 1, glow: 0.10, scale: 1,
+          kind: ui % 2 ? 'male' : 'female', seed: ui + 11, t: now, aura: ua, height: uh
+        });
+      }
     }
     // 字环是最上层叠加（实机 sortingOrder 30004+）：脉冲 / 扩散 / 核心 / 光点全部保留，字环只叠加
     if (state.ringOn) this.drawRing(ctx, cx, cy, unit, ph, absNow);
@@ -57983,8 +58005,8 @@ Mounters['domain'] = function(root){
     els.compareCanvases = [$('cmp1'), $('cmp2'), $('cmp3')];
     els.aboutList = $('aboutList');
 
-    mainRenderer = new Renderer(els.canvas);
-    compareRenderers = els.compareCanvases.map(function (cv) { return new Renderer(cv); });
+    mainRenderer = new Renderer(els.canvas, true);
+    compareRenderers = els.compareCanvases.map(function (cv) { return new Renderer(cv, false); });
 
     els.seriesFilter.addEventListener('change', refreshList);
     els.search.addEventListener('input', refreshList);
@@ -58486,9 +58508,10 @@ function frame(now){
     const seed=idx+1;
     const scale=tierScale(s.tier);
 
-    // 接触暗影（接地）
-    ctx.fillStyle="rgba(0,0,0,0.35)";
-    ctx.beginPath();ctx.ellipse(ux,uy+3,6,2,0,0,Math.PI*2);ctx.fill();
+    // 参照单位：左侧施放者（蓄力/出手挂轻 aura），右上目标受击（impact 段闪白后仰）
+    const hit=env.impact;
+    StageShell.drawUnitSprite(ctx,{x:tx,y:ty,flip:true,glow:0.10,scale:0.80,kind:(seed%2?'male':'female'),seed:seed+3,t:t,aura:0.10,hit:hit,lean:hit*0.16,height:11});
+    StageShell.drawUnitSprite(ctx,{x:ux,y:uy,flip:false,glow:0.12,scale:0.85,kind:(seed%2?'female':'male'),seed:seed,t:t,aura:0.18*env.charge,height:11.5});
 
     // 出手残像（#393）
     if(TRAIL_KIND.has(s.kind)){
@@ -58538,11 +58561,6 @@ function frame(now){
       }
       ctx.globalCompositeOperation="source-over";
     }
-
-    // 单位锚点（极淡小点，不抢特效）
-    const sq=1+0.08*Math.sin(t*10);
-    ctx.fillStyle="rgba(232,227,245,0.16)";
-    ctx.beginPath();ctx.ellipse(ux,uy,2/sq,2*sq,0,0,Math.PI*2);ctx.fill();
 
     // 阶段标签（逻辑空间矢量文字）
     ctx.fillStyle="rgba(154,144,184,0.9)";
@@ -58779,6 +58797,7 @@ function buildCard(sample, grid){
   card.appendChild(wrap); card.appendChild(meta); card.appendChild(params);
   grid.appendChild(card);
   cards.push({cv, body:bakeBody(sample.atom,sample.color), glow:bakeGlow(sample.color), phase:cards.length*0.12,
+    sample:sample,
     ground:StageShell.makeGround(128,128),
     vig:StageShell.makeVignette(128,128)});
 }
@@ -58801,16 +58820,23 @@ function envelope(local){
 let last=performance.now();
 function frame(now){
   const dt=Math.min(0.1,(now-last)/1000); last=now;
-  cards.forEach(c=>{
+  cards.forEach((c,ci)=>{
     const ctx=c.cv.getContext("2d");
     ctx.clearRect(0,0,128,128);
     ctx.drawImage(c.ground,0,0,128,128);
-    let env=1;
+    let env=1, t=0;
     if(playing){
-      const t=((now/1000)*speed+c.phase)%CYCLE;
+      t=((now/1000)*speed+c.phase)%CYCLE;
       env=envelope(t);
       if(!loop && t>CYCLE*0.7) env=0;
     }
+    // 参照单位（施放者）：近战居下贴弧，远程靠左向弹道；随出手包络挂轻 aura
+    const melee=c.sample.range==="melee";
+    StageShell.drawUnitSprite(ctx,{
+      x:melee?36:26, y:96, flip:false, glow:0.12, scale:1.0,
+      kind:(ci%2?'male':'female'), seed:ci+7, t:t,
+      aura:0.15*env, height:20
+    });
     // 柔边外发光（放大一层，低透明）
     ctx.globalAlpha=0.32*env;
     ctx.imageSmoothingEnabled=true;
@@ -58892,7 +58918,8 @@ function buildUnits(){
       phase: 6.283*hash(i,7.93),
       stage: 1 + (i % 3),                /* Mathf.Clamp(StageOf, 1, 3) */
       rgb: hexRgb(pal.hex),
-      series: pal.name
+      series: pal.name,
+      seed: i
     });
   }
 }
@@ -58944,19 +58971,14 @@ function sweep(){
 
 function drawUnit(u){
   const p = unitPos(u);
-  const r = u.rgb[0], g = u.rgb[1], b = u.rgb[2];
-  const s = TILE_PX;
-  const hw = Math.max(3, s*0.16);          /* 半宽 */
-  const hh = Math.max(6, s*0.40);          /* 身高 */
-  StageShell.groundShadow(ctx, p.x, p.y+1, hw*1.6, hh*0.28, 0.45);
-  ctx.fillStyle = 'rgba(20,24,22,0.96)';
-  ctx.fillRect(p.x-hw, p.y-hh, hw*2, hh);                     /* 身 */
-  ctx.fillStyle = `rgba(${r},${g},${b},0.86)`;
-  ctx.fillRect(p.x-hw, p.y-hh, hw*2, hh*0.26);                /* 系别色带 */
-  ctx.fillStyle = 'rgba(228,234,240,0.92)';
-  ctx.fillRect(p.x-hw*0.60, p.y-hh-hw*1.10, hw*1.20, hw*1.10); /* 头 */
-  ctx.fillStyle = `rgba(${r},${g},${b},0.42)`;
-  ctx.fillRect(p.x-1, p.y-hh*0.72, 2, hh*0.62);                /* 身前微光 */
+  const scale = 0.75 + 0.12*u.stage;
+  const flip = Math.sin(clock*u.freq + u.phase) > 0;
+  /* 参照单位：公共人族帧；随身粒子层为常态加持，挂轻 aura，不做受击反馈 */
+  StageShell.drawUnitSprite(ctx, {
+    x:p.x, y:p.y, flip:flip, glow:0.12, scale:scale,
+    kind:(u.seed%2 ? 'male' : 'female'), seed:u.seed, t:clock,
+    aura:0.16, height:13
+  });
 }
 
 function drawMote(m){
