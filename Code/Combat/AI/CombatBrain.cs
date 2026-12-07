@@ -200,28 +200,14 @@ namespace Code.Combat.AI
 
         private static CombatMove PickAoEFor(Actor self, AbilityCodexEntry codex, int realmTier)
         {
-            CombatMove tagged = CombatMoveRegistry.PickCompatible(codex, realmTier,
+            return CombatMoveRegistry.PickCompatible(codex, realmTier,
                 MoveKind.Domain, MoveKind.Blast, MoveKind.Chain);
-            if (tagged != null) return tagged;
-            if (codex != null) return null;
-            CombatMove thunder = CombatMoveRegistry.Get("mv_thunder_judge");
-            if (thunder != null && CombatMoveDirector.CanUse(self, thunder)) return thunder;
-            CombatMove mind = CombatMoveRegistry.Get("mv_mind_storm");
-            if (mind != null && CombatMoveDirector.CanUse(self, mind)) return mind;
-            return null;
         }
 
         private static CombatMove PickHealFor(Actor self, AbilityCodexEntry codex, int realmTier)
         {
-            CombatMove tagged = CombatMoveRegistry.PickCompatible(codex, realmTier,
+            return CombatMoveRegistry.PickCompatible(codex, realmTier,
                 MoveKind.Heal, MoveKind.Buff);
-            if (tagged != null) return tagged;
-            if (codex != null) return null;
-            CombatMove regen = CombatMoveRegistry.Get("mv_regen_field");
-            if (regen != null && CombatMoveDirector.CanUse(self, regen)) return regen;
-            CombatMove guard = CombatMoveRegistry.Get("mv_steel_guard");
-            if (guard != null && CombatMoveDirector.CanUse(self, guard)) return guard;
-            return null;
         }
 
         private static Actor FindBestEnemy(Actor self, out int enemyCount)
@@ -269,13 +255,7 @@ namespace Code.Combat.AI
 
         private static CombatMove PickUltimateFor(Actor self, AbilityCodexEntry codex, int realmTier)
         {
-            CombatMove ult = CombatMoveRegistry.PickClimaxFor(codex, realmTier);
-            if (ult != null) return ult;
-            if (codex != null) return null;
-            if (realmTier >= 11) return CombatMoveRegistry.Get("mv_fate_verdict");
-            if (realmTier >= 10) return CombatMoveRegistry.Get("mv_holy_judgment");
-            if (realmTier >= 9) return CombatMoveRegistry.Get("mv_space_tear");
-            return null;
+            return CombatMoveRegistry.PickClimaxFor(codex, realmTier);
         }
     }
 }

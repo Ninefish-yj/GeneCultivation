@@ -72,10 +72,6 @@ namespace Code.Combat.Moves
                 MoveTerrain.None, 4, 9f,
                 "开启万灵之门，召出助战军团（召唤系重击）。", "Summon")
                 .WithChoreo(PoseVariation.Aerial, FxRhythm.Pulse, HitFeel.Medium));
-            Register(new CombatMove("mv_holy_judgment", "圣光审判", MoveWeight.Ultimate, MoveKind.Beam,
-                MoveTerrain.Scorch, 10, 24f,
-                "圣光天罚贯穿，焦土百里（光明系终极）。", "Light", "Execute", "Cleanse")
-                .WithChoreo(PoseVariation.Aerial, FxRhythm.Triple, HitFeel.Hard));
             Register(new CombatMove("mv_shadow_veil", "暗影降临", MoveWeight.Heavy, MoveKind.Domain,
                 MoveTerrain.Crater, 6, 10f,
                 "夜幕笼罩，暗影侵蚀大地（黑暗系重击）。", "Shadow", "Domain", "Fear")

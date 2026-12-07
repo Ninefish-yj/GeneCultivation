@@ -163,7 +163,6 @@ namespace Code.Combat.Fx
             FateVerdictFx.Clear();
             MachineFloodFx.Clear();
             ConceptNullFx.Clear();
-            HolyJudgmentFx.Clear();
             UltimateDirector.Clear();
             AmbientDirector.Clear();
             DomainFieldVisual.Clear();

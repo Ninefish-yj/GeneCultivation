@@ -219,7 +219,6 @@ namespace Code.Combat.Moves
                     };
                     beamFx();
                     if (move.Id == "mv_space_tear") SpaceTearFx.Play(targetPos, fxColor, tier);
-                    if (move.Id == "mv_holy_judgment") HolyJudgmentFx.Play(targetPos, fxColor, tier);
                     if (move.Id == "mv_element_doom") ElementDoomFx.Play(targetPos, fxColor, tier);
                     RhythmExtra(move, beamFx, pos, targetPos, by, tier, wScale);
                     break;
