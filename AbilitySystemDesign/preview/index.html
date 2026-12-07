@@ -619,7 +619,7 @@ margin:10px 0 0 18px;font-size:12px;color:var(--sub);line-height:1.7
     <input id="sc" type="range" min="0" max="20" step="0.01" value="0">
     <span id="du">20.0s</span>
   </div>
-  <div class="note">重做版：480×270 原生像素（2× 最近邻），20 秒节拍链。地面/单位/投影提供尺度参照，巨灵为可读人形剪影（双手捧护），高光分级不烧白。</div>
+  <div class="note">重做版：480×270 原生像素（2× 最近邻），20 秒节拍链。地面/单位/投影提供尺度参照，巨灵为可读人形剪影（双手捧护），高光分级不烧白。受加持单位带贴地盘光、细环、环绕微粒与头顶脉动星标，强度随三波点亮与显相节拍起伏。</div>
 </div>
 </section>
 <section class="sample v-domain" data-key="domain" hidden>
@@ -56429,18 +56429,52 @@ Object.keys(UNIT_SPRITE_DATA).forEach(function(id){
   im.src=UNIT_SPRITE_DATA[id]; unitImgs[id]=im;
 });
 
-function drawUnit(x,y,flip,glow,scale,kind,seed){
+function drawUnit(x,y,flip,glow,scale,kind,seed,t,aura,star){
   const g=ctx, s=scale||1;
   const sd=seed||0;
+  if(typeof t!=='number') t=0;
+  if(aura===undefined) aura=glow;           // 未显式给 aura 时沿用本体辉光强度
+  aura=clamp(aura,0,1);
   const kinds=["male","female"];
   const kd=kind||kinds[sd%2];
   const seq=UNIT_SPRITES[kd]||UNIT_SPRITES.male;
   const cv=unitCanvas[seq[sd%seq.length]];
   const ready=!!cv;
+  const ph=h1(sd*13+7)*6.283;               // 个体相位：呼吸/自旋/闪烁可回放，不用随机数
+  const breath=0.82+0.18*Math.sin(t*2.2+ph);
   g.save(); g.translate(x,y); g.scale(flip?-s:s,s);
   // 接地投影
   g.beginPath(); g.ellipse(0,1,5.4,2.1,0,0,6.283);
   g.fillStyle='rgba(0,0,0,0.42)'; g.fill();
+
+  /* ---- 受特效影响 aura 层（地上下层：贴地盘光 + 细环 + 环绕微粒） ----
+     图元口径对齐实机现役单位 aura（CosmicDomainFx：Disk 盘光 / Bands 环带 / Dust 环绕尘粒）；
+     仅离线样板重绘，不进实机。强度 aura 由波次点亮与显相节拍驱动。 */
+  if(aura>0.01){
+    g.save(); g.globalCompositeOperation='lighter';
+    const rx=8.2*s, ry=2.9*s;
+    // Disk 贴地盘光（呼吸柔辉）
+    const dg=g.createRadialGradient(0,0,0,0,0,rx);
+    dg.addColorStop(0,`rgba(242,208,122,${0.42*aura*breath})`);
+    dg.addColorStop(0.6,`rgba(224,178,96,${0.18*aura*breath})`);
+    dg.addColorStop(1,'rgba(224,178,96,0)');
+    g.beginPath(); g.ellipse(0,0,rx,ry,0,0,6.283); g.fillStyle=dg; g.fill();
+    // Band 贴地细环（虚线慢旋）
+    g.beginPath(); g.ellipse(0,0,rx*1.04,ry*1.04,0,0,6.283);
+    g.setLineDash([3,3]); g.lineDashOffset=-t*6;
+    g.lineWidth=0.9; g.strokeStyle=`rgba(255,238,196,${0.50*aura*breath})`; g.stroke();
+    g.setLineDash([]);
+    // Dust 身边环绕微粒（两颗，闪烁）
+    for(let d=0;d<2;d++){
+      const da=ph+d*Math.PI+t*(0.5+d*0.3);
+      const dr=(5.5+d*2.0)*s;
+      const dx=Math.cos(da)*dr, dy=Math.sin(da)*dr*0.34;
+      const tw=0.30+0.60*Math.abs(Math.sin(t*1.6+d*2.1+ph));
+      g.fillStyle=`rgba(255,246,214,${(0.42*tw)*aura})`;
+      g.fillRect(dx-0.8,dy-0.8,1.6,1.6);
+    }
+    g.restore();
+  }
   if(ready){
     const baseH=12.5;
     const dw=baseH*cv.width/cv.height, dh=baseH;
@@ -56471,6 +56505,18 @@ function drawUnit(x,y,flip,glow,scale,kind,seed){
       g.fillStyle=`rgba(255,240,200,${0.85*glow})`; g.fill();
       g.globalCompositeOperation='source-over';
     }
+  }
+  // Star 头顶星标（单位上层；仅重点加持单位挂，对齐实机 Star 星标脉动）
+  if(star && aura>0.01){
+    const pulse=0.9+0.3*Math.sin(t*3+ph);
+    g.save(); g.globalCompositeOperation='lighter'; g.translate(0,-16*s);
+    const st=g.createRadialGradient(0,0,0,0,0,3.2*s);
+    st.addColorStop(0,`rgba(255,250,235,${0.90*aura*breath})`);
+    st.addColorStop(1,'rgba(255,250,235,0)');
+    g.fillStyle=st; g.fillRect(-3.2*s,-3.2*s,6.4*s,6.4*s);
+    g.fillStyle=`rgba(255,252,244,${0.95*aura*breath})`;
+    g.fillRect(-pulse*0.5,-pulse*0.5,pulse,pulse);
+    g.restore();
   }
   g.restore();
 }
@@ -56820,14 +56866,16 @@ function render(t){
       }
       return clamp(v,0,1);
     })();
-    drawUnit(CX+s[0],GY+s[1],s[0]>0,lit*crowdA*(0.9),1,['male','female'][i%2],i);
+    const auraA=clamp(lit*crowdA*0.9+giantEnv*0.7,0,1);
+    drawUnit(CX+s[0],GY+s[1],s[0]>0,lit*crowdA*0.9,1,['male','female'][i%2],i,t,auraA,false);
   });
 
   // ---- 主角（被托在手心） ----
   if(giantEnv>0.02){
     const handY=lerp(162,140,lift);
     const uy=lerp(lerp(GY, handY+2, smooth(reveal)), GY, ramp(t,18.0,19.5));
-    drawUnit(CX,uy,false,0.65+0.35*Math.sin(t*2),1.6,'male',0);
+    const auraM=clamp(0.65+0.35*Math.sin(t*2)+giantEnv*0.5,0,1);
+    drawUnit(CX,uy,false,0.65+0.35*Math.sin(t*2),1.6,'male',0,t,auraM,true);
     // 掌心光池
     g.save(); g.globalCompositeOperation='lighter';
     const ph=g.createRadialGradient(CX,uy+2,1,CX,uy+2,20);
@@ -56836,7 +56884,7 @@ function render(t){
     g.fillStyle=ph; g.fillRect(CX-22,uy-28,44,44);
     g.restore();
   }else{
-    drawUnit(CX,GY,false,0.2+0.3*Math.sin(t*2),1.15,'female',2);
+    drawUnit(CX,GY,false,0.2+0.3*Math.sin(t*2),1.15,'female',2,t);
   }
 
   // ---- 光柱余晖（本体之后，只留薄雾） ----
