@@ -56051,6 +56051,30 @@ var StageShell = (function(){
     female0: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAHCAYAAAA1WQxeAAAAnUlEQVR4nGPc8X8aAxT892DIYvDWl2bQlxMC8RlBBIv6rPkwBQwMaQwM/0NZGC6ufgdS9B+kiCX71SuGbTUPwfJeLfJgesulJww+DDJgNqNXszxIJUNsbQdDBEMERPA/I8MOBojVIAUMBif5wG4AEWqSfAwJs46C3ZJ7sZqBAaRgOQT+/8/w/z+M9taTBmGEFSCwtfYBmN75fzrc3QCbMDbRvCtvZgAAAABJRU5ErkJggg==",
     female2: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAHCAYAAAA1WQxeAAAAp0lEQVR4nGPc8X8aAxT892DIYvDWl2bQlxMC8RntNmf+Z5nU0skwVUwMoiSNgeF/KAvDxdXvQIr+g4SYQDqzX736r5h2msGrRR6sbsulJwx2mzPBprCAiNjaDobYWob/EQwRYAWM/xnBVoHZVT66cDeACDVJPgaJWdEMk/VbwfIMXs3yDMsh8P9/hv//YbS3njQIMzB6NcuDdYLA1toHYHrn/+kwIQYAN+c42M6ZbBgAAAAASUVORK5CYII="
   };
+  /* ===== 实机烘焙图元（通道乙：离线移植 CombatFxArt 纯数学管线 Pillow 烘焙；中性明度，HTML 按系别色乘染） ===== */
+  const FX_ART_DATA = { orb: "data:image/png;base64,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" };
+  const fxArtCache = {};
+  Object.keys(FX_ART_DATA).forEach(id=>{
+    const im=new Image();
+    im.onload=()=>{ fxArtCache[id]=im; };
+    im.src=FX_ART_DATA[id];
+  });
+  /* 中性贴图按系别色乘染：输出 RGB = base × 贴图明度，alpha 保留贴图轮廓（对齐实机 SpriteRenderer.color tint）。 */
+  function tintFxArt(id, hex){
+    const im=fxArtCache[id]; if(!im) return null;
+    const w=im.naturalWidth, h=im.naturalHeight;
+    const cv=document.createElement("canvas"); cv.width=w; cv.height=h;
+    const c=cv.getContext("2d",{willReadFrequently:true});
+    c.drawImage(im,0,0);
+    const d=c.getImageData(0,0,w,h), p=d.data, base=hexRgb(hex);
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+      const i=(y*w+x)*4; if(p[i+3]===0) continue;
+      p[i]  =base[0]*p[i]/255;
+      p[i+1]=base[1]*p[i+1]/255;
+      p[i+2]=base[2]*p[i+2]/255;
+    }
+    c.putImageData(d,0,0); return cv;
+  }
   const SPRITE_SEQ = { male:["male0","male2"], female:["female0","female2"] };
   /* 占位色→成品色映射，依据反编译：衣色基准 #888888 派生 k0..k4；肤色 skin_light #F5D6BA 分档；占位色常量表见 Toolbox.cs。
      本批帧内未出现 teal 第二衣色与 #FFD800 高光黄，故 FIX 表留空，避免误伤固定成品色。 */
@@ -56191,7 +56215,8 @@ var StageShell = (function(){
 
   return { hash:hash, clamp:clamp, hexRgb:hexRgb,
            makeGround:makeGround, makeVignette:makeVignette,
-           halo:halo, groundShadow:groundShadow, drawUnitSprite:drawUnitSprite };
+           halo:halo, groundShadow:groundShadow, drawUnitSprite:drawUnitSprite,
+           fxArtCache:fxArtCache, tintFxArt:tintFxArt };
 })();
 
 /* ===== 各视图 mounter 注册表 ===== */
@@ -57673,6 +57698,7 @@ Mounters['domain'] = function(root){
   // 字环：半径与盘片同源，透明度走 5.5s 重写包络（0.55s 淡入 / 0.55s 淡出），内外环反向自转
   Renderer.prototype.drawRing = function (ctx, cx, cy, unit, ph, absNow) {
     if (!this.ring) return;
+    var flat = 0.38;          // 字环随贴地盘片纵向压扁（同地面透视口径）
     if (!this.ringSprites) {
       if (!insAtlasImage()) return;
       this.buildRingSprites();
@@ -57705,7 +57731,7 @@ Mounters['domain'] = function(root){
         var gc = list[i];
         var a = gc.angle + spin;
         ctx.save();
-        ctx.translate(cx + Math.cos(a) * ringAt, cy - Math.sin(a) * ringAt);
+        ctx.translate(cx + Math.cos(a) * ringAt, cy - Math.sin(a) * ringAt * flat);
         // 画布 y 轴朝下：位置取 -sin 镜像，字头朝环心（与实机 Quaternion.Euler(0,0,angle+90°) 同向）
         ctx.rotate(-(a + Math.PI / 2));
         ctx.globalAlpha = clamp01(gc.alpha * env);
@@ -57732,7 +57758,9 @@ Mounters['domain'] = function(root){
 
     var d = this.d;
     var ph = domainPhase(d, now);
-    var cx = w / 2, cy = h / 2;
+    var cx = w / 2;
+    var GY = h * 0.72;            // 地面锚点：盘片中心落在单位脚后地面（实机 pAnchor 格点），前景一排单位压住盘缘
+    var FLAT = 0.38;             // 地面透视压扁（预览程序化环无贴图自带透视，参照 giant 地面盘片 K=0.34；实机外环 YRatio 0.62）；核心光核不压扁
     var unit = Math.min(w, h) * 0.40;
 
     // 样式转速（rad/s → deg/s），规格 Spin 作为微调叠加
@@ -57740,8 +57768,14 @@ Mounters['domain'] = function(root){
     var spinDeg = d.spin * 0.15;
     var pulseWave = d.pulseFreq > 0 ? 0.5 + 0.5 * Math.sin(now * d.pulseFreq * Math.PI * 2) : 1;
 
-    for (var i = 0; i < this.comps.length; i++) {
-      var c = this.comps[i];
+    // 接地投影：贴地椭圆暗影，把盘片压在地面上（对齐实机 ContactShadow Ground 层口径）
+    StageShell.groundShadow(ctx, cx, GY,
+      unit * d.ring1 * d.domainScale * ph.breath,
+      unit * d.ring1 * d.domainScale * ph.breath * FLAT,
+      0.38 * ph.enterAlpha);
+
+    // 层级对齐实机 FxLayer：Ground 批（盘片/幕布/主纹）先画 → 参照单位 → Over 批（核心光核/环绕光点/氛围件）叠在单位上层
+    function drawComp(c, idx) {
       // 组件半径（盘片随 breath 缩放；核心凝聚略滞后于盘片扩散）
       var compBreath = c.role === 'core' ? ph.breath * 0.92 : ph.breath;
       var base = unit * d.domainScale * compBreath;
@@ -57755,6 +57789,10 @@ Mounters['domain'] = function(root){
         ox = Math.cos(ang) * posR;
         oy = Math.sin(ang) * posR;
       }
+      // 贴地件（盘片/幕布/主纹/环绕光点）走 Ground 层纵向压扁；核心光核在 Over 层不压扁、微浮
+      var over = c.role === 'core';
+      var flat = over ? 1 : FLAT;
+      var lift = over ? unit * 0.08 : 0;
 
       // 透明度：入场淡入 → 驻留；脉动与亮度近似
       var pulse = 1 - (1 - d.intensity) * c.pulse * (1 - pulseWave);
@@ -57771,10 +57809,14 @@ Mounters['domain'] = function(root){
       var localT = clamp01(now / d.period);
 
       ctx.save();
-      ctx.translate(cx + ox, cy - oy);
-      drawShape(ctx, c.shape[0], c.shape[1], R, localT, col, rotDeg, c.seed || i + 1);
+      ctx.translate(cx + ox, GY - oy * FLAT - lift);
+      ctx.scale(1, flat);
+      drawShape(ctx, c.shape[0], c.shape[1], R, localT, col, rotDeg, c.seed || idx + 1);
       ctx.restore();
     }
+    var OVER_ROLES = { core: 1, orbit: 1, extra: 1 };
+    for (var i = 0; i < this.comps.length; i++)
+      if (!OVER_ROLES[this.comps[i].role]) drawComp(this.comps[i], i);
     // 域内参照单位（仅主画布前景一排；受领域法则笼罩，aura 随入场/强度呼吸，不做单次受击）
     if (this.isMain) {
       var ua = 0.16 * d.intensity * ph.enterAlpha;
@@ -57787,8 +57829,10 @@ Mounters['domain'] = function(root){
         });
       }
     }
+    for (var j = 0; j < this.comps.length; j++)
+      if (OVER_ROLES[this.comps[j].role]) drawComp(this.comps[j], j);
     // 字环是最上层叠加（实机 sortingOrder 30004+）：脉冲 / 扩散 / 核心 / 光点全部保留，字环只叠加
-    if (state.ringOn) this.drawRing(ctx, cx, cy, unit, ph, absNow);
+    if (state.ringOn) this.drawRing(ctx, cx, GY, unit, ph, absNow);
     ctx.drawImage(this.vig, 0, 0, w, h);
   };
 
@@ -58767,6 +58811,34 @@ function bakeGlow(hex){
 }
 
 /* ================= 示例条目（颜色为派生示例，非最终规格） ================= */
+/* ===== 离线演出层粒子（口径对齐实机 Projectile 命中反馈与弹道；确定性种子，不依赖实机运行时） ===== */
+function fxRnd(a,b){ return StageShell.hash(a,b); }
+function rgba(base,a){ return `rgba(${base[0]},${base[1]},${base[2]},${clamp01(a)})`; }
+// 实机对应：CoreFlash 白核 / HitStarBurst 星形 / DirectionalSparkBurst 火花 / DirectionalDebrisBurst 碎屑 / DustPuff 尘浪
+// 扇宽/种类/速度/重力按实机 Detail 编排分化：Slash 宽扇碎屑+火花；Chain 窄扇高速火花无碎屑；Wave 上抛火星+上浮浮尘；Projectile 全向。
+function makeFxParticles(seed, colorHex, pattern){
+  const base=hexRgb(colorHex);
+  const P=[];
+  const R=(a,b)=>fxRnd(seed,a,b);
+  const cfg = {
+    Slash:     {cone:1.75, star:2, spark:4, debris:4, dust:0, sparkSpeed:4.0, up:false},
+    Chain:     {cone:1.05, star:3, spark:6, debris:0, dust:0, sparkSpeed:5.5, up:false},
+    Wave:      {cone:1.22, star:0, spark:4, debris:0, dust:4, sparkSpeed:3.5, up:true},
+    Projectile:{cone:6.283, star:3, spark:6, debris:4, dust:2, sparkSpeed:2.2, up:false}
+  }[pattern] || {cone:6.283, star:3, spark:6, debris:4, dust:2, sparkSpeed:2.2, up:false};
+  P.push({kind:'flash', rel:0, speed:0, size0:14, size1:38, life:0.22, delay:0, spin:0});
+  for(let i=0;i<cfg.star;i++)
+    P.push({kind:'star', rel:(R(10+i)-0.5)*cfg.cone, speed:1.6, size0:9, size1:2, life:0.32, delay:R(10+i)*0.05, spin:(R(20+i)-0.5)*6});
+  for(let i=0;i<cfg.spark;i++)
+    P.push({kind:'spark', rel:(R(30+i)-0.5)*cfg.cone, speed:cfg.sparkSpeed+R(40+i)*1.6, size0:6, size1:1.5, life:0.40, delay:R(50+i)*0.03, grav:2.6, drag:6.5});
+  for(let i=0;i<cfg.debris;i++)
+    P.push({kind:'debris', rel:(R(60+i)-0.5)*cfg.cone, speed:1.4+R(70+i)*1.6, size0:7, size1:2, life:0.50, delay:R(80+i)*0.04, grav:1.8, drag:9, spin:(R(85+i)-0.5)*4});
+  for(let i=0;i<cfg.dust;i++)
+    P.push({kind:'dust', rel:(R(90+i)-0.5)*cfg.cone, speed:0.3, size0:6, size1:18, life:0.60, delay:R(100+i)*0.06, grav:-0.3});
+  P.forEach(p=>p.seed=seed);
+  return {base, P, cfg};
+}
+
 const SAMPLES = [
   {name:"余烬复燃", series:"Element",    pattern:"Slash",      atom:"Arc",     color:"#ff9a4d", range:"melee",  note:"近战斩弧 · 火焰系起手"},
   {name:"铁躯斩",   series:"Body",       pattern:"Slash",      atom:"Blade",   color:"#d06a58", range:"melee",  note:"近战重刃 · 体魄系"},
@@ -58796,10 +58868,26 @@ function buildCard(sample, grid){
   params.textContent="低档：单图元 · 寿命约 0.4s · 小尺寸 · 无残留/连招/震屏";
   card.appendChild(wrap); card.appendChild(meta); card.appendChild(params);
   grid.appendChild(card);
-  cards.push({cv, body:bakeBody(sample.atom,sample.color), glow:bakeGlow(sample.color), phase:cards.length*0.12,
+  const from={x:26,y:96}, to={x:86,y:60};
+  const fxCard={cv, body:bakeBody(sample.atom,sample.color), glow:bakeGlow(sample.color), phase:cards.length*0.12,
     sample:sample,
     ground:StageShell.makeGround(128,128),
-    vig:StageShell.makeVignette(128,128)});
+    vig:StageShell.makeVignette(128,128),
+    fx:makeFxParticles(cards.length, sample.color, sample.pattern),
+    from, to,
+    dir:Math.atan2(to.y-from.y, to.x-from.x)};
+  // 实机烘焙贴图样板：Orb 用离线 Pillow 烘焙的中性图元乘色染色；贴图未就绪前兜底 JS 复刻。
+  if(sample.atom==='Orb'){
+    const tinted=StageShell.tintFxArt('orb', sample.color);
+    if(tinted) fxCard.body=tinted;
+    else{
+      const poll=setInterval(()=>{
+        const t=StageShell.tintFxArt('orb', sample.color);
+        if(t){ fxCard.body=t; clearInterval(poll); }
+      },60);
+    }
+  }
+  cards.push(fxCard);
 }
 const meleeGrid=root.querySelector('#meleeGrid');
 const rangedGrid=root.querySelector('#rangedGrid');
@@ -58816,6 +58904,143 @@ function envelope(local){
   if(local>=CYCLE) return 0.5;
   const rise=clamp01(local/0.12), fall=1-clamp01((local-0.25)/0.35);
   return 0.5+0.5*rise*fall;
+}
+/* 弹道飞行段：主体沿施放者→落点匀速上弧，身后留半透明拖尾（对齐实机 SpawnProjectile） */
+function drawProjectile(ctx,c,t,env){
+  const from=c.from, to=c.to, flight=0.32;
+  if(t<flight){
+    const u=t/flight;
+    const x=lerp(from.x,to.x,u), y=lerp(from.y,to.y,u)-Math.sin(Math.PI*u)*8;
+    ctx.globalCompositeOperation='lighter';
+    ctx.strokeStyle=rgba(c.fx.base,0.22);
+    ctx.lineWidth=3; ctx.lineCap='round';
+    ctx.beginPath();
+    for(let k=4;k>=0;k--){
+      const uu=Math.max(0,u-0.09*k);
+      const px=lerp(from.x,to.x,uu), py=lerp(from.y,to.y,uu)-Math.sin(Math.PI*uu)*8;
+      k===4?ctx.moveTo(px,py):ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+    for(let k=0;k<4;k++){
+      const uu=Math.max(0,u-0.09*k);
+      const tx=lerp(from.x,to.x,uu), ty=lerp(from.y,to.y,uu)-Math.sin(Math.PI*uu)*8;
+      ctx.fillStyle=rgba(c.fx.base,0.16*(1-k/4));
+      ctx.beginPath(); ctx.arc(tx,ty,6-k,0,6.283); ctx.fill();
+    }
+    ctx.globalCompositeOperation='source-over';
+    const s=lerp(0.85,1.0,u);
+    ctx.save(); ctx.translate(x,y); ctx.rotate(Math.sin(t*6)*0.15);
+    ctx.globalAlpha=clamp01(u*1.4)*env;
+    ctx.imageSmoothingEnabled=true;
+    ctx.drawImage(c.body,-36,-36,72*s,72*s);
+    ctx.restore();
+  } else {
+    drawBurst(ctx,c,t-flight,env);
+  }
+}
+/* 命中爆发段：白核 Flash / 星形崩散 / 定向火花（Additive），碎屑 / 尘浪（正常混合） */
+function drawBurst(ctx,c,lt,env){
+  const to=c.to, base=c.fx.base;
+  for(const p of c.fx.P){
+    const age=lt-p.delay; if(age<0) continue;
+    const k=clamp01(age/p.life); if(k>=1) continue;
+    const mid=c.fx.cfg.up ? -Math.PI/2 : (c.dir||0);
+    const ang=mid+p.rel;
+    const vx=Math.cos(ang)*p.speed, vy=Math.sin(ang)*p.speed;
+    const x=to.x+vx*age, y=to.y+vy*age+0.5*(p.grav||0)*age*age;
+    const size=lerp(p.size0,p.size1,k), a=(1-k)*env;
+    if(p.kind==='flash'){
+      ctx.globalCompositeOperation='lighter';
+      const g=ctx.createRadialGradient(x,y,0,x,y,size);
+      g.addColorStop(0,`rgba(255,255,255,${0.9*a})`);
+      g.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,size,0,6.283); ctx.fill();
+    } else if(p.kind==='star'){
+      ctx.globalCompositeOperation='lighter';
+      ctx.save(); ctx.translate(x,y); ctx.rotate(p.spin*age);
+      ctx.fillStyle=rgba(base,a*0.9);
+      ctx.fillRect(-size/2,-size/2,size,size);
+      ctx.restore();
+    } else if(p.kind==='spark'){
+      ctx.globalCompositeOperation='lighter';
+      ctx.save(); ctx.translate(x,y); ctx.rotate(p.ang);
+      ctx.fillStyle=rgba(base,a*0.85);
+      ctx.fillRect(0,-1,size*1.6,2);
+      ctx.restore();
+    } else if(p.kind==='debris'){
+      ctx.globalCompositeOperation='source-over';
+      ctx.save(); ctx.translate(x,y); ctx.rotate((p.spin||0)*age);
+      ctx.fillStyle=rgba(base,a*0.8);
+      ctx.fillRect(-size/2,-size/2,size,size);
+      ctx.restore();
+    } else if(p.kind==='dust'){
+      ctx.globalCompositeOperation='source-over';
+      ctx.fillStyle=rgba(base,a*0.26);
+      ctx.beginPath(); ctx.arc(x,y,size,0,6.283); ctx.fill();
+    }
+  }
+  ctx.globalCompositeOperation='source-over';
+}
+/* 近战斩弧：三段弧错开 16°、逐段 0.05s 延迟扫过落点（对齐实机 SpawnSlash，Top 层 Additive） */
+function drawSlash(ctx,c,t,env){
+  const sweep=0.30;
+  if(t<sweep){
+    const n=3;
+    for(let i=0;i<n;i++){
+      const age=t-i*0.05; if(age<0) continue;
+      const k=clamp01(age/0.18);
+      const rot=c.dir+(i-1)*16*Math.PI/180;
+      const s=0.90+i*0.07;
+      const a=env*(1-k*0.5)*(1-i*0.15);
+      ctx.save();
+      ctx.translate(c.to.x,c.to.y); ctx.rotate(rot);
+      ctx.globalAlpha=clamp01(a);
+      ctx.globalCompositeOperation='lighter';
+      ctx.drawImage(c.body,-36*s,-36*s,72*s,72*s);
+      ctx.restore();
+    }
+  } else {
+    drawBurst(ctx,c,t-sweep,env);
+  }
+}
+/* 电流/丝流：count 段折线沿施放者→落点逐段 0.02s 点亮（对齐实机 SpawnChain，Top 层） */
+function drawChain(ctx,c,t,env){
+  const life=0.30, count=3;
+  if(t<life){
+    const {from,to}=c;
+    for(let i=0;i<count;i++){
+      const age=t-i*0.02; if(age<0) continue;
+      const u0=i/count, u1=(i+1)/count, um=(u0+u1)/2;
+      const jitter=(fxRnd(i,i+50)-0.5)*6;
+      const mx=lerp(from.x,to.x,um)+jitter, my=lerp(from.y,to.y,um)-jitter*0.5;
+      const segAng=Math.atan2(to.y-from.y,to.x-from.x);
+      const a=env*(1-clamp01(age/0.25));
+      ctx.save();
+      ctx.translate(mx,my); ctx.rotate(segAng);
+      ctx.globalAlpha=clamp01(a);
+      ctx.globalCompositeOperation='lighter';
+      ctx.drawImage(c.body,-18,-18,36,36);
+      ctx.restore();
+    }
+  } else {
+    drawBurst(ctx,c,t-life,env);
+  }
+}
+/* 贴地冲击波：三圈椭圆环错峰 0.085s 向外扩散（对齐实机 SpawnWave，Ground 层压扁） */
+function drawWave(ctx,c,t,env){
+  const n=3, base=c.fx.base;
+  for(let i=0;i<n;i++){
+    const age=t-i*0.085; if(age<0) continue;
+    const k=clamp01(age/0.5);
+    const r=lerp(6,30,k)*(0.55+i*0.24);
+    const a=env*(1-k)*(0.95-i*0.18);
+    if(a<=0.01) continue;
+    ctx.globalCompositeOperation='lighter';
+    ctx.strokeStyle=rgba(base,a*0.8);
+    ctx.lineWidth=2;
+    ctx.beginPath(); ctx.ellipse(c.to.x,c.to.y,r,r*0.45,0,0,6.283); ctx.stroke();
+  }
+  if(t>0.1) drawBurst(ctx,c,t-0.1,env);
 }
 let last=performance.now();
 function frame(now){
@@ -58842,9 +59067,16 @@ function frame(now){
     ctx.imageSmoothingEnabled=true;
     const gs=1.12, off=(128-128*gs)/2;
     ctx.drawImage(c.glow, off, off, 128*gs, 128*gs);
-    // 主体
-    ctx.globalAlpha=env;
-    ctx.drawImage(c.body,0,0,128,128);
+    // 主体：按实机 pattern 走对应演出层；兜底静态图元
+    const pat=c.sample.pattern;
+    if(pat==='Projectile') drawProjectile(ctx,c,t,env);
+    else if(pat==='Slash') drawSlash(ctx,c,t,env);
+    else if(pat==='Chain') drawChain(ctx,c,t,env);
+    else if(pat==='Wave') drawWave(ctx,c,t,env);
+    else {
+      ctx.globalAlpha=env;
+      ctx.drawImage(c.body,0,0,128,128);
+    }
     ctx.globalAlpha=1;
     ctx.drawImage(c.vig,0,0,128,128);
   });
