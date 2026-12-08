@@ -297,7 +297,7 @@ namespace Code.Combat.Fx
                 "ShiftRing1|ShiftRing2", 2, 0, 1, 5, ""),
             new CodexStageFx("sprite_131", 3, "DetailedTimeHourglass", "RuneRing", 1.55f, 1.74f, 0x9BB5EBu, true,
                 new float[] { 0.27f, 0.52f, 1.41f, 0.70f, 1.86f, 0.75f, 0.92f, 0.95f, 0.00f, 7.03f, 18.00f, 3.00f, 0.27f, 0.70f, 0.02f, 1.10f, 1.07f, 0.88f, 0.50f, 2.30f, 1.30f, 0.15f, 0.25f, 0.00f, 0.00f, 0.45f, 0.20f, 1.00f, 0.00f },
-                "ShiftRing1|ShiftRing2|AtomRing|AtomLink", 0, 0, 1, 5, "gc_omniscient_eye"),
+                "ShiftRing1|ShiftRing2|AtomRing|AtomLink", 0, 0, 1, 5),
             new CodexStageFx("sprite_132", 1, "DetailedWorldTree", "RuneRing", 1.00f, 1.00f, 0x7FC890u, false,
                 new float[] { 0.12f, 0.22f, 0.60f, 0.30f, 0.80f, 0.53f, 0.65f, 0.95f, 0.00f, 2.50f, 12.00f, 1.00f, 0.20f, 0.53f, 0.00f, 1.02f, 1.01f, 0.99f, 0.49f, 2.00f, 2.00f, 0.20f, 0.35f, 0.00f, 0.00f, 0.85f, 0.30f, 0.00f, 0.00f },
                 "", 1, 0, 1, 5, ""),
@@ -306,7 +306,7 @@ namespace Code.Combat.Fx
                 "AtomLink|Burst", 2, 3, 1, 5, ""),
             new CodexStageFx("sprite_132", 3, "DetailedStarChart", "RuneRing", 1.63f, 1.84f, 0x92D0A0u, true,
                 new float[] { 0.31f, 0.57f, 1.56f, 0.78f, 2.08f, 0.78f, 0.96f, 0.95f, 0.00f, 6.50f, 18.00f, 3.00f, 0.28f, 0.73f, 0.02f, 1.10f, 1.07f, 1.29f, 0.61f, 2.00f, 2.00f, 0.20f, 0.35f, 0.00f, 0.00f, 0.85f, 0.30f, 0.00f, 0.00f },
-                "AtomLink|Burst|AtomRune|AtomChain", 0, 3, 1, 5, "gc_eye_world"),
+                "AtomLink|Burst|AtomRune|AtomChain", 0, 3, 1, 5),
         };
     }
 }

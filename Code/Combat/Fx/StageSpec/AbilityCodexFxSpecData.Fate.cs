@@ -243,7 +243,7 @@ namespace Code.Combat.Fx
                 "AtomPillar", 2, 1, 2, 1, ""),
             new CodexStageFx("sprite_323", 3, "DivineVision", "DetailedSoulChain", 1.45f, 2.50f, 0xFFDD80u, true,
                 new float[] { 0.30f, 0.55f, 1.50f, 0.50f, 2.00f, 0.96f, 0.96f, 0.95f, 0.00f, 7.50f, 35.00f, 1.00f, 0.12f, 0.55f, 0.10f, 1.42f, 1.20f, 0.84f, 0.44f, 2.28f, 0.89f, 0.30f, 0.62f, 0.00f, 0.00f, 0.56f, -0.39f, 2.00f, 1.00f },
-                "DetailedHolyWheel|Burst", 3, 1, 2, 1, "gc_karmic_judgment"),
+                "DetailedHolyWheel|Burst", 3, 1, 2, 1),
             new CodexStageFx("sprite_324", 1, "AtomCrack", "DetailedVoidDistortion", 1.00f, 1.00f, 0x8AA8E8u, false,
                 new float[] { 0.12f, 0.22f, 0.60f, 0.20f, 0.80f, 0.66f, 0.66f, 0.95f, 0.00f, 3.00f, 25.00f, 1.00f, 0.12f, 0.55f, 0.08f, 1.12f, 1.02f, 0.51f, 0.41f, 2.00f, 0.97f, 0.40f, 0.75f, 0.00f, 0.00f, 0.80f, -0.10f, 0.00f, 1.00f },
                 "", 1, 0, 2, 1, ""),
@@ -288,7 +288,7 @@ namespace Code.Combat.Fx
                 "RuneRing", 2, 1, 2, 1, ""),
             new CodexStageFx("sprite_328", 3, "AtomGravityLens", "AtomGravityLens", 1.45f, 2.42f, 0xFFDD80u, true,
                 new float[] { 0.27f, 0.48f, 1.45f, 0.48f, 1.94f, 0.96f, 0.96f, 0.95f, 0.00f, 7.26f, 35.00f, 1.00f, 0.12f, 0.55f, 0.10f, 1.24f, 1.21f, 0.89f, 0.39f, 1.72f, 0.89f, -0.10f, 0.31f, 0.00f, 0.00f, 0.56f, -0.65f, 2.00f, 1.00f },
-                "DetailedHolyWheel|DivineCircle", 3, 1, 2, 1, "gc_scale_of_fate"),
+                "DetailedHolyWheel|DivineCircle", 3, 1, 2, 1),
             new CodexStageFx("sprite_329", 1, "AtomSoulFlame", "DetailedSoulLantern", 1.00f, 1.00f, 0x8FC8C0u, false,
                 new float[] { 0.09f, 0.17f, 0.60f, 0.20f, 0.70f, 0.66f, 0.66f, 0.95f, 0.00f, 2.00f, 25.00f, 1.00f, 0.12f, 0.55f, 0.08f, 1.30f, 1.03f, 0.56f, 0.36f, 1.56f, 0.97f, 0.00f, 0.50f, 0.00f, 0.00f, 0.80f, -0.30f, 2.00f, 1.00f },
                 "", 1, 0, 2, 1, ""),
@@ -306,7 +306,7 @@ namespace Code.Combat.Fx
                 "AtomConstellation", 2, 0, 2, 1, ""),
             new CodexStageFx("sprite_330", 3, "AtomPillar", "DetailedHolyWheel", 1.45f, 2.60f, 0x9BB5EBu, true,
                 new float[] { 0.31f, 0.57f, 1.56f, 0.78f, 2.08f, 0.77f, 0.94f, 0.95f, 0.00f, 7.80f, 16.80f, 1.00f, 0.28f, 0.77f, 0.10f, 1.24f, 1.21f, 0.51f, 0.41f, 2.28f, 1.40f, 0.30f, 0.94f, 0.00f, 0.00f, 1.68f, -0.13f, 0.00f, 0.00f },
-                "DivineCircle|Burst", 0, 0, 2, 1, "gc_fate_master"),
+                "DivineCircle|Burst", 0, 0, 2, 1),
         };
     }
 }

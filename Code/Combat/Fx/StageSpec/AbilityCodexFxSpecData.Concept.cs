@@ -306,7 +306,7 @@ namespace Code.Combat.Fx
                 "RuneRing|AtomRing", 2, 0, 2, 2, ""),
             new CodexStageFx("sprite_396", 3, "DetailedHolyWheel", "DetailedStarChart", 1.74f, 1.00f, 0xB48CD8u, true,
                 new float[] { 0.196f, 0.275f, 0.73f, 0.45f, 1.05f, 0.69f, 1.19f, 0.95f, 0.00f, 1.63f, 30.24f, 1, 0.42f, 1.14f, 0.08f, 1.16f, 1.03f, 0.70f, 0.20f, 1.36f, 1.61f, 0.00f, 0.26f, 0.00f, 0, 0.00f, 0.00f, 1.00f, 1.00f },
-                "RuneRing|AtomRing|Burst", 0, 0, 3, 3, "gc_equal_price"),
+                "RuneRing|AtomRing|Burst", 0, 0, 3, 3),
         };
     }
 }

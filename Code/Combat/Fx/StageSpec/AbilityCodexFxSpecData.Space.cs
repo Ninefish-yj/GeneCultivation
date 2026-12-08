@@ -306,7 +306,7 @@ namespace Code.Combat.Fx
                 "DetailedCompositeShockRings", 2, 2, 1, 1, ""),
             new CodexStageFx("sprite_198", 3, "DetailedTectonicRift", "DetailedCompositeShockRings", 1.630f, 2.580f, 0xA992DDu, true,
                 new float[] { 0.310f, 0.568f, 1.548f, 0.774f, 2.064f, 0.901f, 1.105f, 0.950f, 0.000f, 5.160f, 14.400f, 1.000f, 0.340f, 0.901f, 0.100f, 1.240f, 1.180f, 1.050f, 0.400f, 2.128f, 2.000f, 0.115f, 1.800f, 0.000f, 0.000f, 2.500f, 0.920f, 0.000f, 0.000f },
-                "Burst|RuneRing", 0, 2, 1, 1, "gc_sky_turn"),
+                "Burst|RuneRing", 0, 2, 1, 1),
         };
     }
 }

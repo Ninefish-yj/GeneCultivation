@@ -225,7 +225,7 @@ namespace Code.Combat.Fx
                 "ShiftRing0|AtomChain", 2, 2, 3, 1, ""),
             new CodexStageFx("sprite_156", 3, "DetailedVoidDistortion", "DetailedGlassShatter", 1.70f, 2.06f, 0xA68BE4u, false,
                 new float[] { 0.23f, 0.50f, 0.90f, 0.60f, 1.20f, 0.71f, 1.02f, 0.95f, 0.00f, 3.00f, 27.75f, 2.00f, 0.31f, 1.37f, 0.11f, 1.24f, 1.30f, 1.45f, 0.33f, 1.46f, 1.24f, -0.78f, 0.69f, 0.00f, 0.00f, 0.00f, -0.21f, 2.00f, 1.00f },
-                "RuneRing|DetailedRuneMandal|DivineCircle", 0, 2, 3, 1, "gc_hallucination"),
+                "RuneRing|DetailedRuneMandal|DivineCircle", 0, 2, 3, 1),
             new CodexStageFx("sprite_157", 1, "AtomPortal", "DetailedSoulLantern", 1.00f, 1.00f, 0x8FC8C0u, false,
                 new float[] { 0.09f, 0.15f, 0.40f, 0.27f, 0.66f, 0.23f, 0.35f, 0.95f, 0.00f, 1.30f, 79.85f, 2.00f, 0.20f, 0.66f, 0.06f, 1.20f, 1.28f, 0.51f, 0.56f, 2.03f, 1.00f, 0.09f, 1.11f, 2.00f, 2.20f, 0.93f, -0.25f, 0.00f, 0.00f },
                 "", 1, 0, 1, 0, ""),
@@ -288,7 +288,7 @@ namespace Code.Combat.Fx
                 "RuneRing|DetailedSealArray", 2, 0, 2, 1, ""),
             new CodexStageFx("sprite_163", 3, "AtomOrb", "DetailedBloodMoon", 1.85f, 1.85f, 0xA68BE4u, true,
                 new float[] { 0.20f, 0.50f, 0.90f, 0.60f, 1.20f, 0.80f, 1.25f, 0.95f, 0.00f, 3.00f, 15.88f, 3.00f, 0.36f, 1.24f, 0.15f, 1.24f, 1.13f, 2.54f, 0.59f, 2.35f, 1.72f, 0.68f, 0.90f, 0.00f, 0.00f, 0.21f, 0.35f, 1.00f, 1.00f },
-                "Burst|DetailedStarChart|AtomWave", 3, 0, 2, 1, "gc_split_self"),
+                "Burst|DetailedStarChart|AtomWave", 3, 0, 2, 1),
             new CodexStageFx("sprite_164", 1, "AtomRune", "DetailedTimeHourglass", 1.00f, 1.00f, 0x9A7FD8u, false,
                 new float[] { 0.09f, 0.23f, 0.70f, 0.37f, 0.93f, 0.50f, 0.91f, 0.95f, 0.00f, 2.98f, 8.77f, 1.00f, 0.20f, 0.71f, 0.08f, 1.11f, 1.00f, 0.84f, 0.53f, 0.82f, 0.72f, 0.25f, 1.11f, 0.00f, 0.00f, 0.12f, 0.06f, 0.00f, 1.00f },
                 "", 1, 2, 2, 1, ""),
@@ -306,7 +306,7 @@ namespace Code.Combat.Fx
                 "Burst|ShiftRing1", 2, 2, 3, 1, ""),
             new CodexStageFx("sprite_165", 3, "DetailedHolyWheel", "DetailedSoulChain", 1.45f, 1.91f, 0xB4A4D4u, true,
                 new float[] { 0.16f, 0.39f, 0.90f, 0.60f, 1.20f, 0.90f, 1.50f, 0.95f, 0.00f, 3.00f, 26.59f, 2.00f, 0.29f, 1.70f, 0.13f, 1.23f, 1.32f, 2.18f, 0.39f, 1.09f, 1.79f, 0.12f, 1.33f, 0.00f, 0.00f, 0.16f, -0.03f, 0.00f, 1.00f },
-                "AtomRing|AtomChain|DetailedStarChart", 0, 2, 3, 1, "gc_minds_unite"),
+                "AtomRing|AtomChain|DetailedStarChart", 0, 2, 3, 1),
         };
     }
 }
