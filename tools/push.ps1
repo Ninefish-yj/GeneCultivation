@@ -36,7 +36,7 @@ if ($dirty) {
     if (-not $Message) { $Message = "chore: auto commit (push.ps1)" }
     Info "commit local changes: $Message"
     git add -A | Out-Null
-    git -c user.name=Ninefish-yj -c user.email=ninefish@users.noreply.github.com commit -m $Message | Out-Null
+    git commit -m $Message | Out-Null
     Ok "committed"
 }
 
@@ -70,7 +70,7 @@ for ($i = 1; $i -le 3; $i++) {
     git fetch origin 2>&1 | Out-Null
     $aheadRemote = git rev-list --count main..origin/main
     if ($aheadRemote -and [int]$aheadRemote -gt 0) {
-        git -c user.name=Ninefish-yj -c user.email=ninefish@users.noreply.github.com rebase origin/main 2>&1 | Out-Null
+        git rebase origin/main 2>&1 | Out-Null
         if ($LASTEXITCODE -ne 0) {
             git rebase --abort 2>&1 | Out-Null
             Die "rebase conflict: resolve manually then rerun"

@@ -6,7 +6,7 @@ const path = require('path');
 const os = require('os');
 
 const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const PAGE = 'file:///E:/<steam>/STEAM/steamapps/common/GitHub/GeneCultivation-main/GeneCultivation/AbilitySystemDesign/preview/index.html#domain';
+const PAGE = 'file:///' + path.join(__dirname, 'index.html').replace(/\\/g, '/') + '#domain';
 const OUT = path.dirname(process.argv[1]);
 const PORT = 9333;
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'edge-shot-'));

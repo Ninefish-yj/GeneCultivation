@@ -14,6 +14,13 @@ $repo = Split-Path $modDir -Parent
 $csproj = Join-Path $modDir 'GeneCultivation.csproj'
 $modJson = Join-Path $modDir 'mod.json'
 
+# Steam 库根目录：优先环境变量 GC_STEAM，缺省探测常见安装位置，不写死个人盘符
+$SteamRoot = $env:GC_STEAM
+if ([string]::IsNullOrWhiteSpace($SteamRoot)) {
+    $SteamRoot = @('C:\Program Files (x86)\Steam', 'C:\Program Files\Steam') |
+        Where-Object { Test-Path $_ } | Select-Object -First 1
+}
+
 # 自适应定位 git：PATH 优先，回退常见安装路径；避免某些启动环境 PATH 缺失导致裸调 git 爆红闪退
 function Resolve-GitExe {
     $cmd = Get-Command git -ErrorAction SilentlyContinue
@@ -118,9 +125,11 @@ function Get-Version {
 
 function Get-Targets {
     $list = @(
-        @{ Name = 'LocalLow（实际编译）'; Path = (Join-Path $env:USERPROFILE 'AppData\LocalLow\mkarpenko\WorldBox\workshop_upload_mod\GENECULTIVATION') },
-        @{ Name = 'Steam 旧路径';         Path = 'E:/<steam>\STEAM\steamapps\common\worldbox\mods\基因修炼（Gene Cultivation）' }
+        @{ Name = 'LocalLow（实际编译）'; Path = (Join-Path $env:USERPROFILE 'AppData\LocalLow\mkarpenko\WorldBox\workshop_upload_mod\GENECULTIVATION') }
     )
+    if ($SteamRoot) {
+        $list += @{ Name = 'Steam mods'; Path = (Join-Path $SteamRoot 'steamapps\common\worldbox\mods\基因修炼（Gene Cultivation）') }
+    }
     # OWL 启动器的世界版本目录带随机后缀（worldbox-<hash>），不能写死
     foreach ($luncherName in @('OWL_worldboxGameLuncher', 'OWL_worldboxGameLauncher')) {
         $gv = Join-Path $env:USERPROFILE ('AppData\Local\' + $luncherName + '\gameversion')
@@ -212,7 +221,8 @@ function Invoke-Pack {
     if ($packRc -ne 0) { return $false }
 
     $ver = Get-Version
-    $dirs = @('E:/<steam>\STEAM\steamapps\common\世界盒子mod\基因修炼压缩包', (Join-Path $modDir 'dist'))
+    $packOut = if ($env:GC_PACK_OUT) { $env:GC_PACK_OUT } else { $null }
+    $dirs = @($packOut, (Join-Path $modDir 'dist')) | Where-Object { $_ }
     # 跨目录取"最新生成的包"，避免只认第一个目录里的旧包而报错版本
     $zips = @()
     foreach ($dir in $dirs) {
@@ -422,7 +432,8 @@ function Invoke-Push {
 
 function Invoke-Launch {
     Write-Section '启动游戏'
-    $candidates = @('E:/<steam>\STEAM\steamapps\common\WorldBox\worldbox.exe')
+    $candidates = @()
+    if ($SteamRoot) { $candidates += (Join-Path $SteamRoot 'steamapps\common\WorldBox\worldbox.exe') }
     # OWL 启动器的世界版本目录带随机后缀，按通配展开，别写死
     foreach ($luncherName in @('OWL_worldboxGameLuncher', 'OWL_worldboxGameLauncher')) {
         $gv = Join-Path $env:USERPROFILE ('AppData\Local\' + $luncherName + '\gameversion')

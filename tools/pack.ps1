@@ -19,7 +19,7 @@ $m = [regex]::Match((Get-Content -LiteralPath $modJson -Raw), '"version"\s*:\s*"
 if ($m.Success) { $ver = $m.Groups[1].Value }
 
 if ([string]::IsNullOrWhiteSpace($OutDir)) {
-    $OutDir = 'E:/<steam>\STEAM\steamapps\common\世界盒子mod\基因修炼压缩包'
+    $OutDir = Join-Path $modDir 'dist'
 }
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 

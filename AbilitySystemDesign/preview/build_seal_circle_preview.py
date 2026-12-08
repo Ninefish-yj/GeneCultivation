@@ -15,7 +15,7 @@ ROOT = os.path.dirname(HERE)
 TABLE = os.path.join(ROOT, "inscription", "inscription_table.json")
 RUNE_FONT = os.path.join(HERE, "fonts", "NotoSansRunic-Regular.ttf")
 # 崇羲仅用于开发侧栅格化，留在临时目录，不进仓库/不内联
-SEAL_FONT = "<seal-workdir>/chongxi.otf"
+SEAL_FONT = os.environ.get("CHONGXI_SEAL_FONT", "")  # 崇羲篆体 OTF 仅开发侧底本，路径经环境变量提供，不入库
 OUT = os.path.join(HERE, "seal-circle-preview.html")
 
 RANGES = [
@@ -77,6 +77,8 @@ def render_glyph(font, ch, size=64):
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
 def main():
+    if not SEAL_FONT or not os.path.exists(SEAL_FONT):
+        sys.exit("未配置 CHONGXI_SEAL_FONT 环境变量（崇羲 OTF 开发侧底本，不入库）")
     d = json.load(open(TABLE, encoding="utf-8"))
     E = d["entries"]
     cc = opencc.OpenCC("s2t")

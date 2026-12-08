@@ -7,6 +7,13 @@ $ErrorActionPreference = 'Stop'
 $modDir = Split-Path $PSScriptRoot -Parent   # tools/ 的父目录就是模组目录
 $src = $modDir
 
+# Steam 库根目录：优先环境变量 GC_STEAM，缺省探测常见安装位置，不写死个人盘符
+$SteamRoot = $env:GC_STEAM
+if ([string]::IsNullOrWhiteSpace($SteamRoot)) {
+    $SteamRoot = @('C:\Program Files (x86)\Steam', 'C:\Program Files\Steam') |
+        Where-Object { Test-Path $_ } | Select-Object -First 1
+}
+
 $excludeDirs = @('.git', 'bin', 'obj', 'dist', '.devcontainer', 'refs', 'tools')
 $excludeFiles = @(
     '*.py', '*.log', '*.pdb', '*.md',
@@ -18,9 +25,11 @@ $excludeFiles = @(
 
 # 目标表：统一用 $env:USERPROFILE，避免换用户名/换机后路径失配
 $targets = @(
-    (Join-Path $env:USERPROFILE 'AppData\LocalLow\mkarpenko\WorldBox\workshop_upload_mod\GENECULTIVATION'),
-    'E:/<steam>\STEAM\steamapps\common\worldbox\mods\基因修炼（Gene Cultivation）'
+    (Join-Path $env:USERPROFILE 'AppData\LocalLow\mkarpenko\WorldBox\workshop_upload_mod\GENECULTIVATION')
 )
+if ($SteamRoot) {
+    $targets += (Join-Path $SteamRoot 'steamapps\common\worldbox\mods\基因修炼（Gene Cultivation）')
+}
 
 # OWL 启动器的世界版本目录名带随机后缀（worldbox-<hash>），按通配展开
 foreach ($luncherName in @('OWL_worldboxGameLuncher', 'OWL_worldboxGameLauncher')) {

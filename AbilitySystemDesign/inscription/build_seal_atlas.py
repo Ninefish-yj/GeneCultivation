@@ -17,7 +17,7 @@ GLYPH_PX = 64  # 单字网格边长（开发侧规格，实机接入时可调）
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 TABLE = os.path.join(HERE, "inscription_table.json")
-SEAL_FONT = "<seal-workdir>/chongxi.otf"
+SEAL_FONT = os.environ.get("CHONGXI_SEAL_FONT", "")  # 崇羲篆体 OTF 仅开发侧底本，路径经环境变量提供，不入库
 OUT_DIR = os.path.join(HERE, "seal_atlas")
 MAP_OUT = os.path.join(OUT_DIR, "seal_map.json")
 STAT_OUT = os.path.join(OUT_DIR, "seal_stats.json")
@@ -67,8 +67,8 @@ def render_glyph(font, ch, size=GLYPH_PX):
 
 
 def main():
-    if not os.path.exists(SEAL_FONT):
-        sys.exit(f"崇羲字体不在临时目录：{SEAL_FONT}（开发侧底本，不入库）")
+    if not SEAL_FONT or not os.path.exists(SEAL_FONT):
+        sys.exit("未配置 CHONGXI_SEAL_FONT 环境变量（崇羲 OTF 开发侧底本，不入库）")
     d = json.load(open(TABLE, encoding="utf-8"))
     entries = d["entries"]
     cc = opencc.OpenCC("s2t")

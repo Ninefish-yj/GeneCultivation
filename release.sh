@@ -12,13 +12,9 @@ cd "$REPO"
 
 SSH_REMOTE="git@github.com:Ninefish-yj/GeneCultivation.git"
 
-# 解析 dotnet 可执行文件：优先 PATH，其次本地 dotnet8 / dotnet6
+# 解析 dotnet 可执行文件：优先 PATH，缺失则回退命令名由 shell 解析
 if command -v dotnet >/dev/null 2>&1; then
   DOTNET="$(command -v dotnet)"
-elif [ -x "$HOME/dotnet8/dotnet" ]; then
-  DOTNET="$HOME/dotnet8/dotnet"
-elif [ -x "$HOME/dotnet/dotnet" ]; then
-  DOTNET="$HOME/dotnet/dotnet"
 else
   DOTNET=dotnet
 fi
@@ -88,7 +84,7 @@ if [ "${SKIP_BUILD:-1}" = "0" ]; then
 fi
 
 git add -A
-git -c user.name=Ninefish-yj -c user.email=ninefish@users.noreply.github.com commit -q -m "v$VER" || true
+git commit -q -m "v$VER" || true
 
 PUSHED=0
 for i in 1 2 3; do
@@ -101,7 +97,7 @@ for i in 1 2 3; do
   AHEAD_REMOTE=$(git rev-list --count main..origin/main 2>/dev/null || echo 0)
   if [ "${AHEAD_REMOTE:-0}" -gt 0 ]; then
     echo "[ .. ] 远端前进，rebase"
-    if ! git -c user.name=Ninefish-yj -c user.email=ninefish@users.noreply.github.com rebase origin/main; then
+    if ! git rebase origin/main; then
       git rebase --abort >/dev/null 2>&1 || true
       echo "[FAIL] rebase 冲突，请手动解决后重跑"
       exit 1
