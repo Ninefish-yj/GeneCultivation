@@ -43,6 +43,7 @@ Copyright (c) 2026 阿鱼要吃书. All rights reserved.
 下列美术资源不属于上述 MIT 开源范围，版权归作者所有：
 
 - GameResources/ 目录下的全部图像、帧书、图标与图元（含 .png 与 sprites.json 元数据）
+- HandDrawn/effects/gc_space_tear/ 目录下的样例帧书（含 .png 与 sprites.json 元数据）
 - 仓库根目录的 icon.png
 
 未经作者书面许可，任何人不得对上述美术资源进行：
