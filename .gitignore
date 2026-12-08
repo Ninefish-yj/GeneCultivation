@@ -78,3 +78,6 @@ __pycache__/
 /AbilitySystemDesign/inscription/seal_atlas/glyphs/
 /AbilitySystemDesign/inscription/sample-elemental.png
 /AbilitySystemDesign/inscription/table-preview.png
+
+# CI 工作流：当前推送凭据缺 workflow scope，暂不纳入版本库（本地保留，补权限后恢复）
+/.github/workflows/
