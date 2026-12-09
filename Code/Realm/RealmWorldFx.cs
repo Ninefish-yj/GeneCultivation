@@ -55,7 +55,8 @@ namespace Code.Realm
                 }
                 if (changed > 0 && GeneCultivationConfig.EnableRichFx)
                 {
-                    try { Code.Combat.Fx.CombatFx.SigilDomain(pos, "earth", new Color(0.85f, 0.72f, 0.45f), 12, radius * 1.1f, 1.6f); } catch (Exception) { }
+                    // 造陆落点只出瞬时冲击环提示，不铺持续元素域阵/字环；领域字环仅由领域展开主动挂出。
+                    try { Code.Combat.Fx.CombatFxDirector.Shockwave(pos, radius * 1.1f); } catch (Exception) { }
                 }
             }
             catch (Exception e) { DSDebug.Verbose("[造陆] 失败: " + e.Message); }

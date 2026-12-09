@@ -14,7 +14,8 @@ namespace Code.Combat.Fx
                 if (attacker == null) return;
                 if (!CanFull(targetPos)) return;
                 Color c = new Color(0.96f, 0.84f, 0.58f);
-                CombatFxHitStop.Request(targetPos, 0.1f);
+                // 停帧只给重击/终极技砸地（pScale≥1.25）；轻招与擒拿落地不定格。
+                if (pScale >= 1.25f) CombatFxHitStop.Request(targetPos, 0.1f);
                 CombatFxCore.Spawn(CombatFxArt.Shocks[2], targetPos, 0.09f, 0.55f, FxLayer.Over, 30)
                     .Color(c, new Color(c.r, c.g, c.b, 0f)).Sized(0.12f * pScale, 0.26f * pScale);
                 for (int i = 0; i < 4; i++)

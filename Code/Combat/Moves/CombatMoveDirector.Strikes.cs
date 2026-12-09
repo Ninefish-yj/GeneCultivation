@@ -260,6 +260,8 @@ namespace Code.Combat.Moves
         private static void ApplyFeel(CombatMove move, Vector2 targetPos, Actor target, Actor by, bool visible)
         {
             if (!visible || move == null) return;
+            // 定格只保留给重击/终极技；轻招不请求世界停帧，避免普攻也顿帧。
+            if (move.Weight == MoveWeight.Light) return;
             try
             {
                 float stop = 0f;
@@ -515,10 +517,7 @@ namespace Code.Combat.Moves
             {
                 CombatFxHitStop.Request(targetPos, 0.04f);
             }
-            else
-            {
-                CombatFxHitStop.Request(targetPos, 0.02f);
-            }
+            // 普通招（Light / 低阶 Heavy）不再请求停帧，定格集中给高阶重击与终极技。
         }
 
         private static bool IsRangedStyle(Actor by)
