@@ -73,6 +73,8 @@ __pycache__/
 /AbilitySystemDesign/preview/*.png
 # 卢恩/小篆开发侧字体工具链与对比图（实机产物已离线位图化进 GameResources/seal/，字体本体不入库）
 /AbilitySystemDesign/preview/fonts/
+# 预览器本地备份与烘焙中间产物（本地留存，不入库）
+/AbilitySystemDesign/preview/bake/
 
 # 铭文点阵开发侧源位图（实机产物以 GameResources/seal/ 为准，源栅格不入库）
 /AbilitySystemDesign/inscription/seal_atlas/glyphs/

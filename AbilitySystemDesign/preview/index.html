@@ -60000,168 +60000,365 @@ Mounters["ultimate"] = (function(){
   function lerp(a,b,t){ return a+(b-a)*t; }
   function rgba(col,a){ return "rgba("+Math.round(col[0])+","+Math.round(col[1])+","+Math.round(col[2])+","+clamp01(a)+")"; }
   function h1(x){ return StageShell.hash(x, x*0.37+0.13); }
-  var LF=[107,227,138], GD=[255,233,168], DK=[31,77,46];
+  var LF=[0.420,0.890,0.541], GD=[1.000,0.914,0.659], DK=[0.122,0.302,0.180];
+  var ALPHA_BOOST=1.18;
+
+  // ===== 逐像素烘焙器（等价 UltimateCanvas；源 over 混合） =====
+  function Baker(w,h){ this.w=w<4?4:w; this.h=h<4?4:h; this.d=new Uint8ClampedArray(this.w*this.h*4); }
+  Baker.prototype.blend=function(x,y,r,g,b,a){
+    if(x<0||y<0||x>=this.w||y>=this.h) return;
+    var sa=a<0?0:(a>1?1:a); if(sa<=0.002) return;
+    var i=(y*this.w+x)*4, d=this.d, da=d[i+3]/255;
+    var oa=sa+da*(1-sa); if(oa<=0.0001) return;
+    var k=da*(1-sa);
+    d[i]  =Math.max(0,Math.min(255,Math.round((r*sa+(d[i]/255)*k)/oa*255)));
+    d[i+1]=Math.max(0,Math.min(255,Math.round((g*sa+(d[i+1]/255)*k)/oa*255)));
+    d[i+2]=Math.max(0,Math.min(255,Math.round((b*sa+(d[i+2]/255)*k)/oa*255)));
+    d[i+3]=Math.max(0,Math.min(255,Math.round(oa*255)));
+  };
+  Baker.prototype.disc=function(cx,cy,rx,ry,r,g,b,a){
+    if(rx<=0.01||ry<=0.01) return;
+    var x0=Math.floor(cx-rx-1), x1=Math.ceil(cx+rx+1), y0=Math.floor(cy-ry-1), y1=Math.ceil(cy+ry+1);
+    for(var y=y0;y<=y1;y++) for(var x=x0;x<=x1;x++){
+      var dx=(x+0.5-cx)/rx, dy=(y+0.5-cy)/ry, d=Math.sqrt(dx*dx+dy*dy);
+      if(d>=1) continue;
+      var edge=clamp01((1-d)*Math.min(rx,ry)*0.5);
+      this.blend(x,y,r,g,b,a*Math.min(1,edge));
+    }
+  };
+  Baker.prototype.ring=function(cx,cy,rad,thick,r,g,b,a){
+    var outer=rad+thick*0.5, inner=rad-thick*0.5;
+    var x0=Math.floor(cx-outer-1), x1=Math.ceil(cx+outer+1), y0=Math.floor(cy-outer-1), y1=Math.ceil(cy+outer+1);
+    for(var y=y0;y<=y1;y++) for(var x=x0;x<=x1;x++){
+      var dx=x+0.5-cx, dy=y+0.5-cy, d=Math.sqrt(dx*dx+dy*dy);
+      if(d>outer||d<inner) continue;
+      var t=thick<=0.01?0:(d-inner)/thick, aa=Math.sin(t*Math.PI);
+      this.blend(x,y,r,g,b,a*aa);
+    }
+  };
+  Baker.prototype.arc=function(cx,cy,rad,thick,startDeg,sweepDeg,r,g,b,a){
+    var start=startDeg*DEG, sweep=sweepDeg*DEG, outer=rad+thick*0.5, inner=rad-thick*0.5;
+    var x0=Math.floor(cx-outer-1), x1=Math.ceil(cx+outer+1), y0=Math.floor(cy-outer-1), y1=Math.ceil(cy+outer+1);
+    for(var y=y0;y<=y1;y++) for(var x=x0;x<=x1;x++){
+      var dx=x+0.5-cx, dy=y+0.5-cy, d=Math.sqrt(dx*dx+dy*dy);
+      if(d>outer||d<inner) continue;
+      var ang=Math.atan2(dy,dx)-start;
+      while(ang<0) ang+=Math.PI*2; while(ang>=Math.PI*2) ang-=Math.PI*2;
+      if(ang>sweep) continue;
+      var t=thick<=0.01?0:(d-inner)/thick, aa=Math.sin(t*Math.PI);
+      var ends=clamp01(Math.min(ang,sweep-ang)/Math.max(0.001,sweep*0.16));
+      this.blend(x,y,r,g,b,a*aa*ends);
+    }
+  };
+  Baker.prototype.line=function(x0,y0,x1,y1,width,r,g,b,a){
+    var dx=x1-x0, dy=y1-y0, len=Math.sqrt(dx*dx+dy*dy);
+    if(len<0.001) return;
+    var half=width*0.5;
+    var bx0=Math.floor(Math.min(x0,x1)-half-1), bx1=Math.ceil(Math.max(x0,x1)+half+1);
+    var by0=Math.floor(Math.min(y0,y1)-half-1), by1=Math.ceil(Math.max(y0,y1)+half+1);
+    var nx=-dy/len, ny=dx/len;
+    for(var y=by0;y<=by1;y++) for(var x=bx0;x<=bx1;x++){
+      var px=x+0.5-x0, py=y+0.5-y0;
+      var along=(px*dx+py*dy)/len;
+      if(along<-half||along>len+half) continue;
+      var side=px*nx+py*ny, dd=Math.abs(side);
+      if(dd>half) continue;
+      var aa=half<=0.01?1:1-dd/half;
+      this.blend(x,y,r,g,b,a*clamp01(aa*1.4));
+    }
+  };
+  Baker.prototype.glow=function(cx,cy,rad,r,g,b,a){
+    if(rad<=0.01) return;
+    var x0=Math.floor(cx-rad-1), x1=Math.ceil(cx+rad+1), y0=Math.floor(cy-rad-1), y1=Math.ceil(cy+rad+1);
+    for(var y=y0;y<=y1;y++) for(var x=x0;x<=x1;x++){
+      var dx=x+0.5-cx, dy=y+0.5-cy, d=Math.sqrt(dx*dx+dy*dy)/rad;
+      if(d>=1) continue;
+      var aa=1-d; this.blend(x,y,r,g,b,a*aa*aa*aa);
+    }
+  };
+  Baker.prototype.toSprite=function(pvx,pvy){
+    var cv=document.createElement("canvas"); cv.width=this.w; cv.height=this.h;
+    var c=cv.getContext("2d"); var im=c.createImageData(this.w,this.h);
+    im.data.set(this.d); c.putImageData(im,0,0);
+    return {cv:cv,w:this.w,h:this.h,px:pvx,py:pvy};
+  };
+
+  // 摆放助手：等价 Place；pW/pH 为世界单位宽高。C# 的 kx=sh/sw 校正已在 scale.x
+  // 内部消费以保持非拉伸，2D 预览直接把 Art 拉到 pW:pH 世界矩形即可，不再叠乘 kx。
+  function placeArt(ctx,art,x,y,pW,pH,rotDeg,alpha){
+    if(!art) return;
+    var dispW=pW*PX, dispH=pH*PX;
+    var a=clamp01(alpha*ALPHA_BOOST);
+    if(dispW<0.5||dispH<0.5||a<=0.004) return;
+    ctx.save(); ctx.translate(x,y);
+    if(rotDeg) ctx.rotate(rotDeg*DEG);
+    var ox=-art.px*dispW, oy=-(1-art.py)*dispH;
+    ctx.globalAlpha=a;
+    ctx.drawImage(art.cv,ox,oy,dispW,dispH);
+    ctx.restore();
+  }
+
+  // ===== LifeBloom Art 逐像素烘焙（缓存；公式照 LifeBloomFx.cs Art 内部类） =====
+  var bloomArt=null;
+  function taper(t){ return Math.pow(Math.sin(Math.PI*Math.pow(t,0.72)),0.9); }
+  function center(t){ return 48+Math.sin(t*2.6+0.4)*3.4; }
+  function hash01(v){ var x=(v*2654435761)>>>0; x^=x>>>15; x=(x*2246822519)>>>0; x^=x>>>13; x=(x*3266489917)>>>0; x^=x>>>16; return (x&0xFFFFFF)/16777215; }
+  function buildBloomArt(){
+    var A={};
+    // Petal 96x192 pivot(0.5,0.06)
+    (function(){
+      var c=new Baker(96,192);
+      for(var y=0;y<192;y++){
+        var t=y/191, tp=taper(t), half=1.6+41*tp, cx=center(t);
+        for(var x=0;x<96;x++){
+          var px=x+0.5, d=Math.abs(px-cx)/half;
+          if(d>=1) continue;
+          var inside=1-d*d, a=Math.pow(inside,0.55)*0.74;
+          a*=clamp01(0.30+tp*1.15);
+          var lit=Math.pow(1-d,1.5);
+          var r=lerp(0.085,LF[0],lit), g=lerp(0.275,LF[1],lit), b=lerp(0.155,LF[2],lit);
+          var warm=clamp01((t-0.42)*1.4)*lit*0.30;
+          r+=warm*0.55; g+=warm*0.16; b-=warm*0.06;
+          if(d>0.80){ var rim=clamp01((d-0.80)/0.20);
+            r=lerp(r,0.040,rim*0.85); g=lerp(g,0.185,rim*0.85); b=lerp(b,0.105,rim*0.85); a*=1-rim*0.12; }
+          c.blend(x,y,r,g,b,a);
+          var rib=1.35+1.85*(1-t), dx=Math.abs(px-cx);
+          if(dx<rib){ var ra=(1-dx/rib)*0.58*clamp01(tp*2.3); c.blend(x,y,0.985,0.935,0.680,ra); }
+        }
+      }
+      for(var i=1;i<=5;i++){
+        var t=i/6.4, tp=taper(t), half=1.6+41*tp, cx=center(t), y=t*191;
+        c.line(cx,y-5,cx+half*0.70,y+15,1,0.90,0.98,0.68,0.20);
+        c.line(cx,y-5,cx-half*0.70,y+15,1,0.90,0.98,0.68,0.20);
+      }
+      A.petal=c.toSprite(0.5,0.06);
+    })();
+    // Thorn 72x144 pivot(0.5,0.03)
+    (function(){
+      var c=new Baker(72,144);
+      for(var y=0;y<144;y++){
+        var t=y/143, half=1.1+30.5*Math.pow(1-t,1.65), cx=36+Math.sin(t*1.9)*4.5;
+        for(var x=0;x<72;x++){
+          var px=x+0.5, d=Math.abs(px-cx)/half;
+          if(d>=1) continue;
+          var shade=Math.pow(1-d,0.6);
+          var r=lerp(DK[0]*0.45,DK[0]*1.35,shade), g=lerp(DK[1]*0.50,DK[1]*1.20,shade), b=lerp(DK[2]*0.55,DK[2]*1.15,shade);
+          var litSide=clamp01((cx-px)/half)*shade;
+          r+=litSide*0.085; g+=litSide*0.225; b+=litSide*0.100;
+          var a=(0.86+0.14*shade)*(0.58+0.42*(1-t));
+          if(d>0.86){ var rim=(d-0.86)/0.14; a*=1-rim*0.55; }
+          c.blend(x,y,r,g,b,a);
+        }
+      }
+      c.line(35,8,31.5,112,1.7,0.40,0.76,0.45,0.55);
+      c.line(33.5,12,31,88,1.0,0.80,0.96,0.60,0.32);
+      c.disc(33,132,2.2,5.0,1,0.94,0.70,0.30);
+      A.thorn=c.toSprite(0.5,0.03);
+    })();
+    // Beam 96x384 pivot(0.5,0)
+    (function(){
+      var c=new Baker(96,384);
+      for(var y=0;y<384;y++){
+        var t=y/383;
+        var vert=Math.pow(1-t,0.85)*(0.55+0.45*Math.sin(Math.min(1,t*6)*Math.PI*0.5));
+        var half=7+4.5*Math.sin(Math.pow(t,0.8)*Math.PI);
+        for(var x=0;x<96;x++){
+          var dx=Math.abs(x+0.5-48);
+          var out2=clamp01(1-dx/34); if(out2<=0) continue;
+          var core=clamp01(1-dx/(half*0.55)), mid=clamp01(1-dx/(half*1.75));
+          c.blend(x,y,0.18,0.60,0.33,out2*out2*0.20*vert);
+          if(mid>0.002) c.blend(x,y,LF[0],LF[1],LF[2],mid*mid*0.34*vert);
+          if(core>0.002) c.blend(x,y,1,0.98,0.85,core*0.60*vert);
+        }
+      }
+      c.glow(48,14,38,0.50,0.94,0.62,0.50);
+      A.beam=c.toSprite(0.5,0);
+    })();
+    // Core 48x384 pivot(0.5,0)
+    (function(){
+      var c=new Baker(48,384);
+      for(var y=0;y<384;y++){
+        var t=y/383, vert=Math.pow(1-t,0.70), half=6.5+3.2*Math.sin(Math.pow(t,0.85)*Math.PI);
+        for(var x=0;x<48;x++){
+          var d=Math.abs(x+0.5-24)/half; if(d>=1) continue;
+          var a=Math.pow(1-d,2.0)*0.92*vert;
+          c.blend(x,y,0.88,1,0.90,a);
+        }
+      }
+      A.core=c.toSprite(0.5,0);
+    })();
+    // Tip 64x64 pivot(0.5,0.5)
+    (function(){
+      var c=new Baker(64,64);
+      c.glow(32,32,30,GD[0],GD[1],GD[2],0.55);
+      c.glow(32,32,16,1,0.96,0.78,0.85);
+      c.disc(32,32,4,4,1,1,0.94,0.95);
+      c.line(32,10,32,54,1.4,GD[0],GD[1],GD[2],0.45);
+      c.line(10,32,54,32,1.4,GD[0],GD[1],GD[2],0.45);
+      A.tip=c.toSprite(0.5,0.5);
+    })();
+    // Spot 256 pivot(0.5,0.5)
+    (function(){
+      var c=new Baker(256,256);
+      c.glow(128,128,126,0.22,0.66,0.36,0.55);
+      c.glow(128,128,84,LF[0],LF[1],LF[2],0.50);
+      c.ring(128,128,102,6,LF[0],LF[1],LF[2],0.85);
+      c.ring(128,128,92,2,GD[0],GD[1],GD[2],0.40);
+      c.disc(128,128,42,42,GD[0],GD[1],GD[2],0.55);
+      c.glow(128,128,46,1,0.96,0.74,0.55);
+      c.disc(128,128,12,12,1,1,0.92,0.90);
+      A.spot=c.toSprite(0.5,0.5);
+    })();
+    // RingOuter 256
+    (function(){
+      var c=new Baker(256,256);
+      c.ring(128,128,106,7,LF[0],LF[1],LF[2],0.90);
+      c.ring(128,128,95,2.2,0.62,1,0.76,0.55);
+      c.glow(128,128,120,0.26,0.70,0.40,0.22);
+      for(var i=0;i<12;i++){
+        var a=i*30*DEG, ca=Math.cos(a), sa=Math.sin(a), r0=78, r1=i%3===0?88:84;
+        c.line(128+ca*r0,128+sa*r0,128+ca*r1,128+sa*r1,3.2,0.74,1,0.80,0.85);
+      }
+      for(var q=0;q<4;q++) c.arc(128,128,112,3,q*90+8,26,GD[0],GD[1],GD[2],0.65);
+      A.ringOut=c.toSprite(0.5,0.5);
+    })();
+    // RingInner 256
+    (function(){
+      var c=new Baker(256,256);
+      c.ring(128,128,72,3.4,0.80,1,0.82,0.85);
+      c.ring(128,128,60,1.6,LF[0],LF[1],LF[2],0.55);
+      for(var i=0;i<12;i++){
+        var a=(i*30+15)*DEG, rr=i%2===0?72:64;
+        c.disc(128+Math.cos(a)*rr,128+Math.sin(a)*rr,i%2===0?4.2:2.8,i%2===0?4.2:2.8,0.92,1,0.86,0.80);
+      }
+      A.ringIn=c.toSprite(0.5,0.5);
+    })();
+    // Mote 32
+    (function(){
+      var c=new Baker(32,32);
+      c.glow(16,16,15,0.48,0.94,0.60,0.90);
+      c.glow(16,16,7,0.90,1,0.86,0.85);
+      c.disc(16,16,2.8,2.8,1,1,0.94,0.95);
+      c.line(9,16,23,16,1,GD[0],GD[1],GD[2],0.35);
+      A.mote=c.toSprite(0.5,0.5);
+    })();
+    // Shadow 128 pivot(0.5,0.06)
+    (function(){
+      var c=new Baker(128,128);
+      c.glow(64,64,62,0.035,0.085,0.050,0.90);
+      c.glow(64,64,40,0.030,0.070,0.042,0.85);
+      A.shadow=c.toSprite(0.5,0.06);
+    })();
+    return A;
+  }
 
   // ---- LifeBloom 舞台移植（依据 LifeBloomFx.cs，Scale=1 普通段位）----
   var BLOOM_DUR=1.50;
   function drawLifeBloom(ctx,it,age,cx,cy){
+    if(!bloomArt) bloomArt=buildBloomArt();
     var grow=smooth(invLerp(0.02,0.50,age));
     var surge=smooth(invLerp(0.36,0.76,age));
     var fade=1-smooth(invLerp(1.08,BLOOM_DUR,age));
     var tail=smooth(invLerp(0.96,BLOOM_DUR,age));
     if(fade<=0.004) return;
-    var k=PX;
+    var k=1;
 
     // Shadow 落影
-    var shW=3.1*k*(0.45+0.55*grow), shH=0.42*k;
-    ctx.globalCompositeOperation="source-over";
-    var sg=ctx.createRadialGradient(cx,cy,1,cx,cy,shW);
-    sg.addColorStop(0,rgba([0,0,0],fade*0.60*grow)); sg.addColorStop(1,rgba([0,0,0],0));
-    ctx.save(); ctx.translate(cx,cy); ctx.scale(1,shH/shW); ctx.fillStyle=sg;
-    ctx.beginPath(); ctx.arc(0,0,shW,0,Math.PI*2); ctx.fill(); ctx.restore();
+    var shW=3.1*k*(0.45+0.55*grow);
+    placeArt(ctx,bloomArt.shadow,cx,cy,shW,shW*0.42,0,fade*0.60*grow);
 
-    // RingOuter 外环（顺时针 age*14°/s）
-    var rOut=(1.45+2.35*grow+0.45*surge)*k;
+    // RingOuter / RingInner（反向自转）
     var ringA=fade*0.88*(0.35+0.65*grow);
-    ctx.save(); ctx.translate(cx,cy); ctx.rotate(age*14*DEG); ctx.scale(1,0.44);
-    ctx.globalCompositeOperation="lighter";
-    ctx.lineWidth=3.2; ctx.strokeStyle=rgba(LF,ringA*0.90);
-    ctx.beginPath(); ctx.arc(0,0,rOut,0,Math.PI*2); ctx.stroke();
-    ctx.lineWidth=1.4; ctx.strokeStyle=rgba([170,235,190],ringA*0.55);
-    ctx.beginPath(); ctx.arc(0,0,rOut-4,0,Math.PI*2); ctx.stroke();
-    ctx.restore();
-
-    // RingInner 内环（逆时针 age*24°/s）
+    var rOut=(1.45+2.35*grow+0.45*surge)*k;
+    placeArt(ctx,bloomArt.ringOut,cx,cy,rOut*2,rOut*2*0.44,age*14,ringA);
     var rIn=(1.05+1.55*grow+0.30*surge)*k;
-    ctx.save(); ctx.translate(cx,cy); ctx.rotate(-age*24*DEG); ctx.scale(1,0.44);
-    ctx.lineWidth=2.0; ctx.strokeStyle=rgba([220,245,228],ringA*0.78*0.85);
-    ctx.beginPath(); ctx.arc(0,0,rIn,0,Math.PI*2); ctx.stroke();
-    ctx.lineWidth=1.2; ctx.strokeStyle=rgba(LF,ringA*0.78*0.55);
-    ctx.beginPath(); ctx.arc(0,0,rIn-4,0,Math.PI*2); ctx.stroke();
-    ctx.restore();
-    ctx.globalCompositeOperation="source-over";
+    placeArt(ctx,bloomArt.ringIn,cx,cy,rIn*2,rIn*2*0.44,-age*24,ringA*0.78);
 
-    // Spot 地面光斑
+    // Spot 贴地光斑
     var spotR=(1.00+1.90*grow)*k;
     var spotA=fade*(0.28+0.58*surge)*(0.78+0.22*pulse(age,0.85));
-    ctx.save(); ctx.translate(cx,cy); ctx.scale(1,0.46); ctx.rotate(age*5*DEG);
-    var spg=ctx.createRadialGradient(0,0,2,0,0,spotR);
-    spg.addColorStop(0,rgba(GD,spotA*0.9)); spg.addColorStop(0.5,rgba(LF,spotA*0.35)); spg.addColorStop(1,rgba(LF,0));
-    ctx.fillStyle=spg; ctx.beginPath(); ctx.arc(0,0,spotR,0,Math.PI*2); ctx.fill();
-    ctx.restore();
+    placeArt(ctx,bloomArt.spot,cx,cy,spotR*2,spotR*2*0.46,age*5,spotA);
 
     // Thorn 荆棘 11
-    var THORN=11;
-    for(var i=0;i<THORN;i++){
-      var h=h1;
-      var u=h(i*7+1), v=h(i*13+2), w=h(i*29+3);
-      var base=i*360/THORN+9+(u-0.5)*10;
+    for(var i=0;i<11;i++){
+      var u=hash01(i*41+5), v=hash01(i*67+13), wz=hash01(i*97+31);
+      var angDeg=i*360/11+9+(u-0.5)*10;
       var d0=0.20+v*0.22;
       var o=smooth(invLerp(d0,d0+0.34,age));
-      var rad=(2.45+1.15*o)*k*(0.88+w*0.24);
-      var sa=Math.sin(base*DEG), ca=Math.cos(base*DEG);
-      var len=(0.55+0.50*o)*k*(0.85+u*0.45); len*=lerp(0.55,1,Math.abs(sa));
+      if(o<=0.002) continue;
+      var ang=(angDeg+age*3.2)*DEG, ca=Math.cos(ang), sa=Math.sin(ang);
+      var rad=(2.45+1.15*o)*k*(0.88+wz*0.24);
+      var len=(0.55+0.50*o)*k*(0.85+u*0.45);
       var wid=len*(0.40+v*0.10);
-      var rot=Math.atan2(sa*0.46,ca)/DEG-90+(v-0.5)*16;
-      var a=fade*0.72*o*(0.55+0.45*(1-o*0.4));
-      var tx=cx+ca*rad, ty=cy-sa*rad;
-      ctx.save(); ctx.translate(tx,ty); ctx.rotate(rot*DEG);
-      ctx.globalCompositeOperation="source-over";
-      var tg=ctx.createLinearGradient(0,-len/2,0,len/2);
-      tg.addColorStop(0,rgba(LF,a*0.9)); tg.addColorStop(1,rgba(DK,a*0.85));
-      ctx.fillStyle=tg;
-      ctx.beginPath(); ctx.ellipse(0,0,wid/2,len/2,0,0,Math.PI*2); ctx.fill();
-      ctx.restore();
+      len*=lerp(0.55,1,Math.abs(sa));
+      var dir=Math.atan2(sa*0.46,ca)/DEG-90+(v-0.5)*16;
+      var tpX=cx+ca*rad, tpY=cy-sa*rad*0.46;
+      var ta=fade*0.72*o*(0.55+0.45*(1-o*0.4));
+      placeArt(ctx,bloomArt.thorn,tpX,tpY,wid,len,dir,ta);
     }
 
-    // 外瓣 4（暗，逆时针 -age*17°/s）
+    // PetalOut 4（暗，逆时针）
     var OUTER=[22,112,202,292];
     OUTER.forEach(function(b,i){
-      var hashv=h1(i*17+5);
-      var delay=0.09+hashv*0.13;
+      var hu=hash01(i*29+3), hd=hash01(i*71+19);
+      var delay=0.09+hd*0.13;
       var o=smooth(invLerp(delay,delay+0.36,age));
-      var ang=b-age*17;
+      if(o<=0.002) return;
+      var ang=(b+(hu-0.5)*9-age*17)*DEG, ca=Math.cos(ang), sa=Math.sin(ang);
       var rad=(0.62+1.10*o)*k;
-      var sa=Math.sin(ang*DEG), ca=Math.cos(ang*DEG);
-      var len=(1.35+2.45*o)*k; len*=lerp(0.66,1,Math.abs(sa));
-      var wid=(0.62+0.88*o)*k;
-      var a=o*fade*(1-tail*0.8)*0.62;
-      var tx=cx+ca*rad, ty=cy-sa*rad;
-      ctx.save(); ctx.translate(tx,ty); ctx.rotate(ang*DEG+Math.PI/2);
-      var pg=ctx.createLinearGradient(0,0,0,-len);
-      pg.addColorStop(0,rgba(DK,a)); pg.addColorStop(1,rgba(LF,a*0.7));
-      ctx.fillStyle=pg;
-      ctx.beginPath(); ctx.ellipse(0,-len/2,wid/2,len/2,0,0,Math.PI*2); ctx.fill();
-      ctx.restore();
+      var len=(1.35+2.45*o)*k, wid=(0.62+0.88*o)*k;
+      len*=lerp(0.66,1,Math.abs(sa));
+      var dir=Math.atan2(sa*0.46,ca)/DEG-90;
+      var ppX=cx+ca*rad, ppY=cy-sa*rad*0.46;
+      var pa=o*fade*(1-tail*0.8)*0.62;
+      placeArt(ctx,bloomArt.petal,ppX,ppY,wid,len,dir,pa);
     });
 
-    // 内瓣 3（亮，顺时针 +age*25°/s）
+    // PetalIn 3（亮，顺时针）
     var INNER=[90,210,330];
     INNER.forEach(function(b,i){
-      var hashv=h1(i*31+9);
-      var delay=0.03+hashv*0.09;
+      var hu=hash01(i*23+7), hd=hash01(i*53+17);
+      var delay=0.03+hd*0.09;
       var o=smooth(invLerp(delay,delay+0.32,age));
-      var ang=b+age*25;
+      if(o<=0.002) return;
+      var ang=(b+(hu-0.5)*8+age*25)*DEG, ca=Math.cos(ang), sa=Math.sin(ang);
       var rad=(0.42+0.82*o)*k;
-      var sa=Math.sin(ang*DEG), ca=Math.cos(ang*DEG);
-      var len=(1.10+2.10*o)*k; len*=lerp(0.64,1,Math.abs(sa));
-      var wid=(0.52+0.78*o)*k;
-      var a=o*fade*(1-tail*0.8)*0.95;
-      var tx=cx+ca*rad, ty=cy-sa*rad;
-      ctx.save(); ctx.translate(tx,ty); ctx.rotate(ang*DEG+Math.PI/2);
-      var pg=ctx.createLinearGradient(0,0,0,-len);
-      pg.addColorStop(0,rgba(LF,a)); pg.addColorStop(1,rgba([235,255,240],a*0.85));
-      ctx.fillStyle=pg;
-      ctx.beginPath(); ctx.ellipse(0,-len/2,wid/2,len/2,0,0,Math.PI*2); ctx.fill();
-      // 中脉
-      ctx.strokeStyle=rgba([255,255,255],a*0.5); ctx.lineWidth=1.2;
-      ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-len*0.9); ctx.stroke();
-      ctx.restore();
+      var len=(1.10+2.10*o)*k, wid=(0.52+0.78*o)*k;
+      len*=lerp(0.64,1,Math.abs(sa));
+      var dir=Math.atan2(sa*0.46,ca)/DEG-90;
+      var ppX=cx+ca*rad, ppY=cy-sa*rad*0.46;
+      var pa=o*fade*(1-tail*0.8)*0.95;
+      placeArt(ctx,bloomArt.petal,ppX,ppY,wid,len,dir,pa);
     });
 
-    // 光柱
+    // Beam / Core / Tip
     var beamOn=smooth(invLerp(0.14,0.46,age));
     var bw=(0.40+0.26*surge)*k*(0.55+0.45*beamOn);
     var bh=(3.45+2.75*surge)*k;
     var ba=fade*beamOn*(0.84+0.16*pulse(age,0.7));
-    ctx.globalCompositeOperation="lighter";
-    var bg=ctx.createLinearGradient(0,cy,0,cy-bh);
-    bg.addColorStop(0,rgba(LF,ba*0.95*0.2)); bg.addColorStop(0.6,rgba(LF,ba*0.95*0.5)); bg.addColorStop(1,rgba(LF,ba*0.95*0.15));
-    ctx.fillStyle=bg; ctx.fillRect(cx-bw/2,cy-bh,bw,bh);
-    // Core 白核
-    var cw=bw*0.46, ch=bh*0.97;
-    var cg=ctx.createLinearGradient(0,cy,0,cy-ch);
-    cg.addColorStop(0,rgba([255,255,255],ba*0.92*0.25)); cg.addColorStop(0.7,rgba([255,255,255],ba*0.92*0.8)); cg.addColorStop(1,rgba([255,255,255],ba*0.92*0.2));
-    ctx.fillStyle=cg; ctx.fillRect(cx-cw/2,cy-ch,cw,ch);
-    // Tip 金芒
-    var tipY=cy-bh*0.98, tipR=1.05*k/2;
-    ctx.save(); ctx.translate(cx,tipY); ctx.rotate(age*46*DEG);
-    ctx.fillStyle=rgba(GD,ba*0.55);
-    ctx.beginPath(); ctx.arc(0,0,tipR,0,Math.PI*2); ctx.fill();
-    ctx.restore();
+    placeArt(ctx,bloomArt.beam,cx,cy,bw,bh,0,ba*0.95);
+    placeArt(ctx,bloomArt.core,cx,cy,bw*0.46,bh*0.97,0,ba*0.92);
+    placeArt(ctx,bloomArt.tip,cx,cy-bh*0.98,1.05*k,1.05*k,age*46,ba*0.55);
 
-    // 光尘 近9/远9
-    function moteLayer(count,near){
-      for(var m=0;m<count;m++){
-        var sx=h1(m*3+1+(near?0:40)), sy=h1(m*5+2+(near?0:40)), sz=h1(m*11+3+(near?0:40));
-        var delay=near?0.14+sx*0.72:0.24+sx*0.78;
-        var life=clamp01((age-delay)/(near?0.82:1.02));
-        if(life<=0||life>=1) continue;
-        var riseMax=near?(2.6+sz*3.4):(2.0+sz*2.4);
-        var size=near?(0.16+sz*0.11):(0.09+sz*0.06);
-        var rise=0.20+life*riseMax;
-        var ang=sy*2*Math.PI;
-        var rad=(0.45+sy*1.85)*(0.45+0.55*life);
-        var wob=Math.sin(age*5.2+m*1.4)*(near?0.16:0.10);
-        var mx=cx+Math.cos(ang)*rad*k+Math.sin(wob)*k;
-        var my=cy-rise*k;
-        var ma=(1-life)*fade*(near?0.90:0.55)*clamp01(life*6);
-        ctx.fillStyle=rgba(near?LF:GD,ma);
-        ctx.beginPath(); ctx.arc(mx,my,size*k/2,0,Math.PI*2); ctx.fill();
-      }
+    // Motes 近9/远9
+    function mote(seed,near,idx){
+      var delay=(near?0.14:0.24)+seed.x*0.72;
+      var life=clamp01((age-delay)/(near?0.82:1.02));
+      if(life<=0.002) return;
+      var riseMax=near?(2.6+seed.z*3.4):(2.0+seed.z*2.4);
+      var rise=0.20+life*riseMax;
+      var ang=seed.y*Math.PI*2;
+      var rad=(0.45+seed.y*1.85)*(0.45+0.55*life);
+      var wob=Math.sin(age*5.2+idx*1.4)*(near?0.16:0.10);
+      var mx=cx+(Math.cos(ang)*rad+wob)*k;
+      var my=cy-(rise+Math.sin(ang)*rad*0.4)*k;
+      var size=(near?(0.16+seed.z*0.11):(0.09+seed.z*0.06))*k;
+      var a=(1-life)*fade*(near?0.90:0.55)*clamp01(life*6);
+      var rot=age*(near?55:30)+idx*33;
+      placeArt(ctx,bloomArt.mote,mx,my,size,size,rot,a);
     }
-    moteLayer(9,false); moteLayer(9,true);
-    ctx.globalCompositeOperation="source-over";
+    for(var m=0;m<9;m++){ var s1={x:hash01(m*37+101),y:hash01((m*37+101)*7+3),z:hash01((m*37+101)*13+11)}; mote(s1,true,m); }
+    for(var n=0;n<9;n++){ var s2={x:hash01(n*59+211),y:hash01((n*59+211)*7+3),z:hash01((n*59+211)*13+11)}; mote(s2,false,n); }
   }
 
   // ---- SpaceTear 舞台移植：四阶段 gather/open/stretch/close 竖直黑缝 ----
