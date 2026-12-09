@@ -59428,7 +59428,7 @@ var FX_INDEX = [
       {id:"death_ferry", title:"渡亡", cls:"DeathFerryFx", trigger:"mv_death_ferry · Slash", color:"#9a94d8", shape:"arc", anim:"generic", status:"sample", note:"渡魂之舟 · 死亡系斩弧"},
       {id:"element_doom", title:"元素灾变", cls:"ElementDoomFx", trigger:"mv_element_doom · Beam", color:"#ff9a4d", shape:"beam", anim:"generic", status:"sample", note:"元素贯穿光束 · 灾变"},
       {id:"fate_verdict", title:"天命裁决", cls:"FateVerdictFx", trigger:"mv_fate_verdict · Strike", color:"#ff8aa8", shape:"blade", anim:"generic", status:"sample", note:"裁决落刃 · 命运系"},
-      {id:"life_bloom", title:"生灵绽放", cls:"LifeBloomFx", trigger:"mv_life_bloom · Domain", color:"#7ade9a", shape:"bloom", anim:"generic", status:"sample", note:"生机环绽 · 生命系"},
+      {id:"life_bloom", title:"生灵绽放", cls:"LifeBloomFx", trigger:"mv_life_bloom · Domain", color:"#6BDD8A", shape:"bloom", anim:"life_bloom", status:"sample", note:"落影+双反向法阵环+11荆棘+外4内3叶瓣+光柱白核金芒+近远光尘，1.50s 四段包络"},
       {id:"machine_flood", title:"机械洪流", cls:"MachineFloodFx", trigger:"mv_machine_flood · Chain", color:"#ffd866", shape:"storm", anim:"generic", status:"sample", note:"机核电弧洪流 · 机械系"},
       {id:"mind_abyss", title:"心智深渊", cls:"MindAbyssFx", trigger:"mv_mind_abyss · Domain", color:"#b98cff", shape:"abyss", anim:"generic", status:"sample", note:"心念漩涡 · 心识系"},
       {id:"space_tear", title:"空间撕裂", cls:"SpaceTearFx", trigger:"mv_space_tear · Beam", color:"#bfe6ff", shape:"tear", anim:"space_tear", status:"sample", note:"四阶段 gather/open/stretch/close 黑缝开合"},
@@ -59493,6 +59493,11 @@ var FX_INDEX = [
 ];
 var FX_BY_ID = {};
 FX_INDEX.forEach(function(g){ g.items.forEach(function(it){ it.group=g.key; FX_BY_ID[it.id]=it; }); });
+// 状态归一：仅已接入实码专属动画的标「样板」；done 为既有专门视图；其余通用几何标「占位」待复刻
+var _SPEC_ANIMS = {space_tear:1, life_bloom:1};
+FX_INDEX.forEach(function(g){ g.items.forEach(function(it){
+  if(it.status!=="done"){ it.status = _SPEC_ANIMS[it.anim] ? "sample" : "todo"; }
+}); });
 
 /* ===== 共享画廊工厂：数据驱动卡片网格 + 统一可循环 rAF ===== */
 var Gallery = (function(){
@@ -59716,6 +59721,152 @@ var Gallery = (function(){
     ctx.globalCompositeOperation="source-over";
   }
 
+  /* ===== 生灵绽放 LifeBloomFx（按实码 Place/Art/配色移植；2D 观感基准） =====
+     实机：Duration 1.50s；grow/surge/fade/tail 四段包络；落影+双反向法阵环+光斑
+     +11 荆棘+外4暗叶/内3亮叶+光柱白核+顶端金芒+近9远9光尘。
+     配色取自实机常量 Lf 绿 / Gd 金 / Dk 深绿。 */
+  function drawLifeBloom(ctx, card, t, env){
+    var cx=64, cy=82, k=10.5, age=t;
+    function sm(x){ x=clamp(x,0,1); return x*x*(3-2*x); }
+    var grow=sm((age-0.02)/0.48);
+    var surge=sm((age-0.36)/0.40);
+    var fade=1-sm((age-1.08)/0.42);
+    var tail=sm((age-0.96)/0.54);
+    if(fade<=0.004) return;
+    var Lf=[107,227,138], Gd=[255,233,168], Dk=[31,77,46];
+
+    // 落影（Ground 层，压扁椭圆）
+    var shW=3.1*k*(0.45+0.55*grow);
+    ctx.fillStyle=rgba([10,20,14],fade*0.60*grow);
+    ctx.beginPath(); ctx.ellipse(cx,cy+4,shW,shW*0.42,0,0,6.283); ctx.fill();
+
+    // 外环法阵（顺时针 age*14°）
+    var rOut=(1.45+2.35*grow+0.45*surge)*k;
+    ctx.globalCompositeOperation="lighter";
+    ctx.strokeStyle=rgba(Lf,fade*0.88*(0.35+0.65*grow)); ctx.lineWidth=2;
+    ctx.beginPath(); ctx.ellipse(cx,cy,rOut,rOut*0.44,0,0,6.283); ctx.stroke();
+    for(var i=0;i<12;i++){
+      var a=(i*30+age*14)*Math.PI/180;
+      ctx.fillStyle=rgba(Lf,fade*0.8);
+      ctx.fillRect(cx+Math.cos(a)*rOut-1,cy+Math.sin(a)*rOut*0.44-1,2,2);
+    }
+    // 内环法阵（逆时针 -age*24°）
+    var rIn=(1.05+1.55*grow+0.30*surge)*k;
+    ctx.strokeStyle=rgba([160,255,196],fade*0.78*0.78); ctx.lineWidth=1.4;
+    ctx.beginPath(); ctx.ellipse(cx,cy,rIn,rIn*0.44,0,0,6.283); ctx.stroke();
+    for(var j=0;j<12;j++){
+      var b=(j*30+15-age*24)*Math.PI/180;
+      ctx.fillStyle=rgba(Gd,fade*0.8);
+      ctx.beginPath(); ctx.arc(cx+Math.cos(b)*rIn,cy+Math.sin(b)*rIn*0.44,1.6,0,6.283); ctx.fill();
+    }
+    // 贴地光斑
+    var spotR=(1.00+1.90*grow)*k;
+    var sg=ctx.createRadialGradient(cx,cy,0,cx,cy,spotR);
+    sg.addColorStop(0,rgba(Gd,fade*(0.28+0.58*surge)*0.55));
+    sg.addColorStop(0.5,rgba(Lf,fade*0.30*surge));
+    sg.addColorStop(1,rgba(Lf,0));
+    ctx.save(); ctx.translate(cx,cy); ctx.scale(1,0.46); ctx.translate(-cx,-cy);
+    ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(cx,cy,spotR,0,6.283); ctx.fill();
+    ctx.restore();
+
+    // 荆棘 11（错峰、斜向外）
+    var thornAng=[], thornD=[];
+    for(var n=0;n<11;n++){
+      var u=hash(n,5), v=hash(n,9);
+      thornAng[n]=n*(360/11)+9+(u-0.5)*10;
+      thornD[n]=0.20+v*0.22;
+    }
+    for(var m=0;m<11;m++){
+      var o=sm((age-thornD[m])/0.34);
+      if(o<=0.002) continue;
+      var sd=hash(m,31);
+      var ang=(thornAng[m]+age*3.2)*Math.PI/180;
+      var ca=Math.cos(ang), sa=Math.sin(ang);
+      var rad=(2.45+1.15*o)*k*(0.88+sd*0.24);
+      var len=(0.55+0.50*o)*k*(0.85+hash(m,37)*0.45);
+      var wid=len*(0.40+hash(m,41)*0.10);
+      var tx=cx+ca*rad, ty=cy+sa*rad*0.46;
+      var dir=Math.atan2(sa*0.46,ca)-Math.PI/2;
+      ctx.save(); ctx.translate(tx,ty); ctx.rotate(dir);
+      ctx.fillStyle=rgba(Dk,fade*0.72*o*(0.55+0.45*(1-o*0.4)));
+      ctx.beginPath(); ctx.moveTo(0,-len); ctx.lineTo(wid/2,0); ctx.lineTo(-wid/2,0); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    // 外 4 叶瓣（暗，逆时针 -age*17°）
+    var outBase=[22,112,202,292];
+    for(var p=0;p<4;p++){
+      var dOut=0.09+hash(p,53)*0.13;
+      var oOut=sm((age-dOut)/0.36);
+      if(oOut<=0.002) continue;
+      var angOut=(outBase[p]-age*17)*Math.PI/180;
+      var ca2=Math.cos(angOut), sa2=Math.sin(angOut);
+      var rad=(0.62+1.10*oOut)*k, len=(1.35+2.45*oOut)*k, wid=(0.62+0.88*oOut)*k;
+      var px=cx+ca2*rad, py=cy+sa2*rad*0.46;
+      ctx.save(); ctx.translate(px,py); ctx.rotate(Math.atan2(sa2*0.46,ca2)-Math.PI/2);
+      ctx.fillStyle=rgba(Lf,fade*oOut*(1-tail*0.8)*0.62);
+      ctx.beginPath(); ctx.ellipse(0,-len/2,wid/2,len/2,0,0,6.283); ctx.fill();
+      ctx.restore();
+    }
+    // 内 3 叶瓣（亮，顺时针 +age*25°）
+    var inBase=[90,210,330];
+    for(var q=0;q<3;q++){
+      var dIn=0.03+hash(q,57)*0.09;
+      var oIn=sm((age-dIn)/0.32);
+      if(oIn<=0.002) continue;
+      var angIn=(inBase[q]+age*25)*Math.PI/180;
+      var ca3=Math.cos(angIn), sa3=Math.sin(angIn);
+      var rad2=(0.42+0.82*oIn)*k, len2=(1.10+2.10*oIn)*k, wid2=(0.52+0.78*oIn)*k;
+      var ix=cx+ca3*rad2, iy=cy+sa3*rad2*0.46;
+      ctx.save(); ctx.translate(ix,iy); ctx.rotate(Math.atan2(sa3*0.46,ca3)-Math.PI/2);
+      var pg=ctx.createLinearGradient(0,-len2,0,0);
+      pg.addColorStop(0,rgba([255,250,220],fade*oIn*0.95));
+      pg.addColorStop(1,rgba(Lf,fade*oIn*0.95));
+      ctx.fillStyle=pg;
+      ctx.beginPath(); ctx.ellipse(0,-len2/2,wid2/2,len2/2,0,0,6.283); ctx.fill();
+      ctx.restore();
+    }
+
+    // 中心光柱 + 白核
+    var beamOn=sm((age-0.14)/0.32);
+    var bw=(0.40+0.26*surge)*k*(0.55+0.45*beamOn);
+    var bh=(3.45+2.75*surge)*k;
+    var ba=fade*beamOn*(0.84+0.16*Math.sin(age*0.7*Math.PI*2));
+    if(ba>0.01){
+      var bg=ctx.createLinearGradient(cx-bw,0,cx+bw,0);
+      bg.addColorStop(0,rgba(Lf,0)); bg.addColorStop(0.5,rgba(Lf,ba*0.5)); bg.addColorStop(1,rgba(Lf,0));
+      ctx.fillStyle=bg; ctx.fillRect(cx-bw,cy-bh,bw*2,bh);
+      ctx.fillStyle=rgba([230,255,238],ba*0.92);
+      ctx.fillRect(cx-bw*0.23,cy-bh*0.97,bw*0.46,bh*0.97);
+      // 顶端金芒
+      var tipY=cy-bh*0.98;
+      ctx.fillStyle=rgba(Gd,ba*0.55);
+      ctx.beginPath(); ctx.arc(cx,tipY,3.4,0,6.283); ctx.fill();
+      ctx.strokeStyle=rgba(Gd,ba*0.45); ctx.lineWidth=1.2;
+      ctx.beginPath(); ctx.moveTo(cx-6,tipY); ctx.lineTo(cx+6,tipY); ctx.moveTo(cx,tipY-6); ctx.lineTo(cx,tipY+6); ctx.stroke();
+    }
+
+    // 近 9 / 远 9 光尘上浮
+    function mote(i, near){
+      var seed=hash(i, near?71:83);
+      var delay=(near?0.14:0.24)+seed*0.72;
+      var life=clamp((age-delay)/(near?0.82:1.02),0,1);
+      if(life<=0.002) return;
+      var rise=0.20+life*(near?2.6+hash(i,89)*3.4:2.0+hash(i,89)*2.4);
+      var ang=hash(i,97)*Math.PI*2;
+      var rad=(0.45+hash(i,101)*1.85)*(0.45+0.55*life);
+      var wob=Math.sin(age*5.2+i*1.4)*(near?0.16:0.10);
+      var mx=cx+Math.cos(ang)*rad*k+wob*k, my=cy-(rise+Math.sin(ang)*rad*0.4)*k;
+      var size=(near?0.16+hash(i,107)*0.11:0.09+hash(i,107)*0.06)*k;
+      var a=(1-life)*fade*(near?0.90:0.55)*clamp(life*6,0,1);
+      ctx.fillStyle=rgba(near?Gd:Lf,a);
+      ctx.beginPath(); ctx.arc(mx,my,size,0,6.283); ctx.fill();
+    }
+    for(var m1=0;m1<9;m1++) mote(m1,true);
+    for(var m2=0;m2<9;m2++) mote(m2,false);
+    ctx.globalCompositeOperation="source-over";
+  }
+
   function mount(root, groupKey){
     var grp = FX_INDEX.find(function(g){return g.key===groupKey;});
     if(!grp) return;
@@ -59786,6 +59937,8 @@ var Gallery = (function(){
         ctx.globalCompositeOperation="source-over";
         if(c.item.anim==="space_tear"){
           drawSpaceTear(ctx,c,t,env);
+        }else if(c.item.anim==="life_bloom"){
+          drawLifeBloom(ctx,c,t,env);
         }else{
           drawShape(ctx,c.item.shape,c.base,64,60,30,t,env);
         }
