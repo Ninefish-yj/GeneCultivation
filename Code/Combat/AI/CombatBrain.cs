@@ -46,7 +46,6 @@ namespace Code.Combat.AI
                 if (now - _lastDecision < CurrentInterval) return;
                 _lastDecision = now;
                 if (!_attackHookSeen) RunDecisions();
-                Code.Combat.Fx.CombatAuraFx.Prune();
                 CombatStanceAI.Prune();
                 PruneMoveTimes(now);
             }

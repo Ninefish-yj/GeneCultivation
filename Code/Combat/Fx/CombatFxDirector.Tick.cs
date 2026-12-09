@@ -141,7 +141,6 @@ namespace Code.Combat.Fx
             _dueBuf.Clear();
             CombatFxCore.Clear();
             CombatFxHitStop.Clear();
-            RealmAuraFx.Clear();
             ParticleFieldDirector.Clear();
             ForceFieldDirector.Clear();
             TrailSystem.Clear();

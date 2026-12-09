@@ -116,8 +116,6 @@ namespace Code.Core
 
         private static void PruneFxDictionaries(HashSet<long> aliveIds)
         {
-            Code.Combat.Fx.RealmAuraFx.PruneDead(aliveIds);
-
             PruneActorDict(Code.Combat.Fx.ElementTraceFx._elemCache, aliveIds);
 
             PruneActorNestedDict(Code.Combat.Fx.CombatStatusFx._attachCd, aliveIds);
@@ -126,10 +124,6 @@ namespace Code.Core
 
             PruneActorDict(Code.Combat.Fx.CombatFxDirector._hitCooldown, aliveIds);
             PruneActorDict(Code.Combat.Fx.CombatFxDirector._dashes, aliveIds);
-
-            PruneActorDict(Code.Combat.Fx.CombatAuraFx._attached, aliveIds);
-            PruneActorDict(Code.Combat.Fx.CombatAuraFx._auraKey, aliveIds);
-            PruneActorListDict(Code.Combat.Fx.CombatAuraFx._auraParts, aliveIds);
         }
 
         private static void PruneGenomeDictionaries(HashSet<long> aliveIds)
@@ -185,7 +179,6 @@ namespace Code.Core
                 if (Code.Combat.AI.CombatRead._counters != null)
                     Code.Combat.AI.CombatRead._counters.Remove(deadActor);
 
-                Code.Combat.Fx.RealmAuraFx.Purge(id);
                 if (Code.Combat.Fx.ElementTraceFx._elemCache != null)
                     Code.Combat.Fx.ElementTraceFx._elemCache.Remove(deadActor);
                 if (Code.Combat.Fx.CombatStatusFx._attachCd != null)
@@ -196,12 +189,6 @@ namespace Code.Core
                     Code.Combat.Fx.CombatFxDirector._hitCooldown.Remove(deadActor);
                 if (Code.Combat.Fx.CombatFxDirector._dashes != null)
                     Code.Combat.Fx.CombatFxDirector._dashes.Remove(deadActor);
-                if (Code.Combat.Fx.CombatAuraFx._attached != null)
-                    Code.Combat.Fx.CombatAuraFx._attached.Remove(deadActor);
-                if (Code.Combat.Fx.CombatAuraFx._auraKey != null)
-                    Code.Combat.Fx.CombatAuraFx._auraKey.Remove(deadActor);
-                if (Code.Combat.Fx.CombatAuraFx._auraParts != null)
-                    Code.Combat.Fx.CombatAuraFx._auraParts.Remove(deadActor);
 
                 if (Code.Realm.Genome.GeneStatBonus._applied != null)
                     Code.Realm.Genome.GeneStatBonus._applied.Remove(id);

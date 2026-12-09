@@ -39,7 +39,6 @@ namespace Code.Combat.Fx
         {
             if (victim == null) return;
             try { CombatFxCore.ReleaseActorFx(victim); } catch (Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] ReleaseActorFx core: " + e.Message); }
-            try { CombatAuraFx.ClearForActor(victim); } catch (Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] ReleaseActorFx aura: " + e.Message); }
             try { CombatStatusFx.ClearForActor(victim); } catch (Exception e) { Code.Core.DSDebug.Verbose("[CombatFx] ReleaseActorFx status: " + e.Message); }
         }
     }
