@@ -60252,6 +60252,173 @@ Mounters["ultimate"] = (function(){
     return A;
   }
 
+  // ===== SpaceTear Art 逐像素烘焙（缓存；公式照 SpaceTearFx.cs Art 内部类） =====
+  var tearArt=null;
+  var TBLK=[0.043,0.024,0.078], TPUR=[0.54,0.30,1], TLAV=[0.85,0.78,1], TWHT=[1,1,1];
+  function quadCross(ax,ay,bx,by){ return ax*by-ay*bx; }
+  function inQuad(q,x,y){
+    var s0=quadCross(q[1][0]-q[0][0],q[1][1]-q[0][1],x-q[0][0],y-q[0][1]);
+    var s1=quadCross(q[2][0]-q[1][0],q[2][1]-q[1][1],x-q[1][0],y-q[1][1]);
+    var s2=quadCross(q[3][0]-q[2][0],q[3][1]-q[2][1],x-q[2][0],y-q[2][1]);
+    var s3=quadCross(q[0][0]-q[3][0],q[0][1]-q[3][1],x-q[3][0],y-q[3][1]);
+    return (s0>=0&&s1>=0&&s2>=0&&s3>=0)||(s0<=0&&s1<=0&&s2<=0&&s3<=0);
+  }
+  function buildTearArt(){
+    var T={};
+    // Slit 128x384：纯黑缝芯，边缘抗锯齿
+    (function(){
+      var c=new Baker(128,384);
+      for(var y=0;y<384;y++){
+        var t=(y+0.5)/384, half=54*Math.pow(Math.sin(t*Math.PI),0.62);
+        if(half<0.6) continue;
+        for(var x=0;x<128;x++){
+          var d=Math.abs(x+0.5-64); if(d>half) continue;
+          c.blend(x,y,TBLK[0],TBLK[1],TBLK[2],clamp01((half-d)/1.1));
+        }
+      }
+      T.slit=c.toSprite(0.5,0.5);
+    })();
+    // Rim 128x384：外渗紫光 + 紫白描边 + 暗紫内壁
+    (function(){
+      var c=new Baker(128,384);
+      for(var y=0;y<384;y++){
+        var t=(y+0.5)/384, half=54*Math.pow(Math.sin(t*Math.PI),0.62);
+        if(half<1) continue;
+        for(var x=0;x<128;x++){
+          var d=Math.abs(x+0.5-64); if(d>half+16) continue;
+          if(d>=half){ var o=1-(d-half)/16; c.blend(x,y,TPUR[0],TPUR[1],TPUR[2],0.52*o*o); }
+          else{
+            var inner=half-d;
+            if(inner<2.8){ var e=clamp01(1-Math.abs(inner-0.9)/1.9);
+              c.blend(x,y,lerp(TLAV[0],1,e),lerp(TLAV[1],1,e),1,0.95*e); }
+            else if(inner<9.5){ var w=1-(inner-2.8)/6.7;
+              c.blend(x,y,0.24,0.11,0.42,0.30+0.55*w); }
+          }
+        }
+      }
+      T.rim=c.toSprite(0.5,0.5);
+    })();
+    // Crack 256：中心放射折线 + 外圈淡紫光
+    (function(){
+      var c=new Baker(256,256);
+      c.glow(128,128,96,TPUR[0],TPUR[1],TPUR[2],0.20);
+      for(var i=0;i<9;i++){
+        var ang=i*(Math.PI*2/9)+hash01(i*17+3)*0.55;
+        var len=46+hash01(i*41+7)*66;
+        var px=128,py=128,pr=8+hash01(i*29+5)*6;
+        for(var j=0;j<4;j++){
+          var f=(j+1)/4;
+          ang+=(hash01(i*97+j*13+11)-0.5)*0.55;
+          var rr=pr+(len-pr)*f;
+          var nx=128+Math.cos(ang)*rr, ny=128+Math.sin(ang)*rr;
+          var wd=lerp(2.2,0.7,f), al=lerp(0.9,0.15,f);
+          c.line(px,py,nx,ny,wd,0.85,0.78,1,al);
+          c.line(px,py,nx,ny,wd*2.6,TPUR[0],TPUR[1],TPUR[2],al*0.26);
+          px=nx; py=ny;
+        }
+        if(i%2===0){
+          var rr2=pr+(len-pr)*0.55, bx=128+Math.cos(ang)*rr2, by=128+Math.sin(ang)*rr2;
+          var ba=ang+(hash01(i*7+2)-0.5)*1.6;
+          c.line(bx,by,bx+Math.cos(ba)*22,by+Math.sin(ba)*22,0.9,0.85,0.78,1,0.35);
+        }
+      }
+      c.disc(128,128,9,9,TBLK[0],TBLK[1],TBLK[2],0.85);
+      T.crack=c.toSprite(0.5,0.5);
+    })();
+    // ShardA 64：近景玻璃四边形
+    (function(){
+      var c=new Baker(64,64);
+      var q=[[9,11],[55,7],[49,57],[15,49]];
+      for(var y=0;y<64;y++){ var g=invLerp(4,60,y+0.5);
+        for(var x=0;x<64;x++){ if(!inQuad(q,x+0.5,y+0.5)) continue;
+          c.blend(x,y,lerp(0.16,0.44,g),lerp(0.09,0.26,g),lerp(0.30,0.76,g),0.42+0.22*g); } }
+      for(var i=0;i<4;i++){ var j=(i+1)%4;
+        c.line(q[i][0],q[i][1],q[j][0],q[j][1],2.1,0.85,0.78,1,0.9); }
+      c.line(q[3][0],q[3][1],q[1][0],q[1][1],1.1,1,1,1,0.30);
+      c.glow(32,32,22,TPUR[0],TPUR[1],TPUR[2],0.16);
+      T.shardA=c.toSprite(0.5,0.5);
+    })();
+    // ShardB 64：远景窄碎片
+    (function(){
+      var c=new Baker(64,64);
+      var q=[[10,14],[54,20],[44,50],[16,54]];
+      for(var y=0;y<64;y++){ var g=invLerp(8,58,y+0.5);
+        for(var x=0;x<64;x++){ if(!inQuad(q,x+0.5,y+0.5)) continue;
+          c.blend(x,y,lerp(0.12,0.30,g),lerp(0.07,0.18,g),lerp(0.24,0.52,g),0.30+0.16*g); } }
+      for(var i=0;i<4;i++){ var j=(i+1)%4;
+        c.line(q[i][0],q[i][1],q[j][0],q[j][1],1.5,0.78,0.70,1,0.55); }
+      T.shardB=c.toSprite(0.5,0.5);
+    })();
+    // Nebula 96：多层柔光 + 两条旋臂
+    (function(){
+      var c=new Baker(96,96);
+      for(var i=0;i<12;i++){
+        var a=i*0.72+hash01(i*11+2)*0.8;
+        var rr=8+hash01(i*13+1)*24;
+        var px=48+Math.cos(a)*rr*0.9, py=48+Math.sin(a)*rr*0.75;
+        var rad=10+hash01(i*7+3)*14, h=hash01(i*5+2);
+        c.glow(px,py,rad,lerp(0.42,0.60,h),lerp(0.18,0.36,h),1,0.15+0.10*hash01(i*3+9));
+      }
+      c.arc(48,48,26,5,20,150,0.62,0.38,1,0.22);
+      c.arc(48,48,18,4,200,120,0.85,0.72,1,0.18);
+      c.glow(48,48,30,0.62,0.42,1,0.16);
+      T.nebula=c.toSprite(0.5,0.5);
+    })();
+    // Star 24
+    (function(){
+      var c=new Baker(24,24);
+      c.glow(12,12,11,0.85,0.78,1,0.80);
+      c.line(12,2,12,22,1.1,TPUR[0],TPUR[1],TPUR[2],0.35);
+      c.line(2,12,22,12,1.1,TPUR[0],TPUR[1],TPUR[2],0.35);
+      c.disc(12,12,1.7,1.7,1,1,1,1);
+      T.star=c.toSprite(0.5,0.5);
+    })();
+    // Mist 128x64
+    (function(){
+      var c=new Baker(128,64);
+      c.disc(64,30,54,12,TPUR[0],TPUR[1],TPUR[2],0.10);
+      for(var i=0;i<10;i++){
+        var x=14+hash01(i*19+5)*100, y=22+hash01(i*31+7)*22, r=8+hash01(i*43+3)*14;
+        c.glow(x,y,r,TPUR[0],TPUR[1],TPUR[2],0.16);
+      }
+      T.mist=c.toSprite(0.5,0.5);
+    })();
+    // Ground 256：贴地紫光椭圆 + 双环
+    (function(){
+      var c=new Baker(256,256);
+      c.glow(128,128,118,TPUR[0],TPUR[1],TPUR[2],0.26);
+      c.glow(128,128,72,0.62,0.42,1,0.18);
+      c.ring(128,128,98,8,0.85,0.78,1,0.50);
+      c.ring(128,128,110,3,TPUR[0],TPUR[1],TPUR[2],0.32);
+      T.ground=c.toSprite(0.5,0.5);
+    })();
+    // Tip 64：黑核 + 紫白描边 + 外侧紫光
+    (function(){
+      var c=new Baker(64,64);
+      c.glow(32,32,30,TPUR[0],TPUR[1],TPUR[2],0.55);
+      c.disc(32,32,12.5,12.5,TBLK[0],TBLK[1],TBLK[2],1);
+      c.ring(32,32,13.6,2.2,TLAV[0],TLAV[1],1,0.90);
+      c.arc(32,32,15.4,2,40,70,1,1,1,0.70);
+      c.arc(32,32,15.4,2,210,55,TLAV[0],TLAV[1],1,0.50);
+      T.tip=c.toSprite(0.5,0.5);
+    })();
+    // Flare 96：竖向白芯光条
+    (function(){
+      var c=new Baker(96,96);
+      for(var y=0;y<96;y++){
+        var t=(y+0.5)/96, body=Math.pow(Math.sin(t*Math.PI),0.75), half=4.5*body+1;
+        for(var x=0;x<96;x++){
+          var dx=Math.abs(x+0.5-48); if(dx>half) continue;
+          var a=1-dx/half;
+          c.blend(x,y,1-0.10*a,1-0.22*a,1,a*a*body*0.95);
+        }
+      }
+      c.glow(48,48,34,0.85,0.75,1,0.24);
+      T.flare=c.toSprite(0.5,0.5);
+    })();
+    return T;
+  }
+
   // ---- LifeBloom 舞台移植（依据 LifeBloomFx.cs，Scale=1 普通段位）----
   var BLOOM_DUR=1.50;
   function drawLifeBloom(ctx,it,age,cx,cy){
@@ -60362,44 +60529,106 @@ Mounters["ultimate"] = (function(){
   }
 
   // ---- SpaceTear 舞台移植：四阶段 gather/open/stretch/close 竖直黑缝 ----
+  var TEAR_DUR=1.34;
   function drawSpaceTearStage(ctx,it,age,cx,cy){
-    var base=StageShell.hexRgb(it.color||"#bfe6ff");
-    var CYCLE=1.60, k=age/CYCLE;
-    var stage=k<0.22?0:k<0.45?1:k<0.78?2:3;
-    var open=stage===1?0.6:stage===2?1:stage===3?Math.max(0,1-(k-0.78)/0.22):0.05;
-    var slit=lerp(3,34,open);
-    var sy=cy-30, hh=80;
-    // 背景星尘
-    ctx.globalCompositeOperation="lighter";
-    for(var i=0;i<18;i++){
-      var a=h1(i+21), px=CX-120+a*240, py=60+h1(i+41)*120;
-      var tw=0.3+0.7*Math.abs(Math.sin(age*3+i));
-      ctx.fillStyle=rgba(base,0.5*tw);
-      ctx.beginPath(); ctx.arc(px,py,1.4,0,Math.PI*2); ctx.fill();
+    if(!tearArt) tearArt=buildTearArt();
+    var k=1;
+    var end=1-smooth(invLerp(TEAR_DUR-0.10,TEAR_DUR,age));
+    if(end<=0.002) return;
+    var gather=smooth(invLerp(0.02,0.20,age));
+    var open=smooth(invLerp(0.18,0.52,age));
+    var stretch=smooth(invLerp(0.52,0.96,age));
+    var close=smooth(invLerp(0.98,1.18,age));
+    var pul=pulse(age,2.6);
+    var h01=open*(1-close);
+    var w01=lerp(0.45,1,stretch)*(1-close*0.55);
+    var slitW=1.55*k*w01;
+    var slitH=5.9*k*h01;
+
+    // 起手黑点 Tip
+    var tipA=gather*(1-open*0.92)*end*(0.75+0.25*pul);
+    var tipS=(0.72+0.42*gather)*k;
+    placeArt(ctx,tearArt.tip,cx,cy,tipS,tipS,age*40,tipA);
+
+    // 玻璃裂纹两层纵深
+    var crackA=gather*(1-open*0.9)*end;
+    var crackS=(1.1+2.7*gather)*k;
+    placeArt(ctx,tearArt.crack,cx,cy,crackS,crackS,age*9,crackA*0.9);
+    placeArt(ctx,tearArt.crack,cx,cy,crackS*1.55,crackS*1.55,24-age*6,crackA*0.45);
+
+    // 贴地紫光投影两层
+    var gT=clamp01(open*0.8+gather*0.2);
+    var gw=(4.4+2.8*stretch)*k*(0.55+0.45*gT);
+    var ga=end*(0.22+0.55*gT)*(1-close*0.7);
+    placeArt(ctx,tearArt.ground,cx,cy,gw,gw*0.40,age*12,ga);
+    var ringT=1-Math.pow(1-invLerp(0.30,1.06,age),2);
+    var gw2=(4.8+5.4*ringT)*k;
+    var ga2=end*(1-ringT)*0.42*(1-close);
+    placeArt(ctx,tearArt.ground,cx,cy,gw2,gw2*0.40,-age*18,ga2);
+
+    // 黑缝本体 + 缝口描边
+    var coreA=end*clamp01(h01*14);
+    placeArt(ctx,tearArt.slit,cx,cy,slitW,slitH*1.04,0,coreA);
+    var rimA=end*clamp01(h01*5)*(0.55+0.45*pul);
+    placeArt(ctx,tearArt.rim,cx,cy,slitW,slitH*1.04,0,rimA*0.95);
+
+    // 缝内星云两层
+    var neb=smooth(invLerp(0.44,0.64,age))*(1-close)*end;
+    placeArt(ctx,tearArt.nebula,cx,cy-Math.sin(age*1.9)*0.26*k*PX,slitW*0.86,slitH*0.62,age*16,neb*0.9*(0.8+0.2*pul));
+    placeArt(ctx,tearArt.nebula,cx+Math.sin(age*1.3)*0.18*k*PX,cy+0.16*k*PX,slitW*0.70,slitH*0.34,-age*30,neb*0.60);
+
+    // 缝内星点
+    var starGate=clamp01(h01*3)*neb;
+    for(var i=0;i<6;i++){
+      var sx0=hash01(i*53+3)*2-1, sy0=hash01(i*17+41)*2-1;
+      var tw=0.45+0.55*(0.5+0.5*Math.sin(age*4.2+i*2.1));
+      var sx=sx0*slitW*0.26, sy=sy0*slitH*0.30+Math.sin(age*0.9+i*1.3)*0.10*k;
+      var ss=(0.15+0.10*hash01(i*19+4))*k;
+      placeArt(ctx,tearArt.star,cx+sx*PX,cy-sy*PX,ss,ss,age*30+i*41,starGate*tw*0.95);
     }
-    // 黑缝
-    ctx.globalCompositeOperation="source-over";
-    ctx.fillStyle="rgba(5,4,12,0.92)";
-    ctx.beginPath();
-    ctx.moveTo(cx-slit/2, sy-hh);
-    ctx.quadraticCurveTo(cx-slit*0.4, sy, cx-slit/2, sy+hh);
-    ctx.quadraticCurveTo(cx+slit*0.4, sy, cx+slit/2, sy+hh);
-    ctx.quadraticCurveTo(cx+slit*0.4, sy, cx+slit/2, sy-hh);
-    ctx.closePath(); ctx.fill();
-    // 缝缘高光
-    ctx.globalCompositeOperation="lighter";
-    ctx.strokeStyle=rgba(base,0.9); ctx.lineWidth=1.8;
-    ctx.beginPath(); ctx.moveTo(cx-slit/2,sy-hh); ctx.quadraticCurveTo(cx-slit*0.4,sy,cx-slit/2,sy+hh); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx+slit/2,sy-hh); ctx.quadraticCurveTo(cx+slit*0.4,sy,cx+slit/2,sy+hh); ctx.stroke();
-    if(stage===2){
-      for(var j=0;j<8;j++){
-        var ang=h1(j+53)*Math.PI*2, rr=24+h1(j+67)*36;
-        ctx.fillStyle=rgba(base,0.7);
-        ctx.save(); ctx.translate(cx+Math.cos(ang)*slit*0.5, sy+Math.sin(ang)*rr*0.5); ctx.rotate(ang);
-        ctx.fillRect(-2,-2,4,4); ctx.restore();
-      }
+
+    // 释放竖向白光
+    var fl=smooth(invLerp(0.50,0.60,age))*(1-smooth(invLerp(0.68,0.84,age)))*end;
+    placeArt(ctx,tearArt.flare,cx,cy,slitW*2.4,slitH*1.06,0,fl*0.85);
+
+    // 玻璃碎片：近景 / 远景
+    var outT=smooth(invLerp(0.24,0.78,age));
+    var retract=smooth(invLerp(1.00,1.18,age));
+    var travel=outT*(1-retract*0.9);
+    for(var n=0;n<6;n++){
+      var nx=(n%2===0?-1:1), ny=hash01(n*43+19)*2-1, nz=hash01(n*61+7), nw=hash01(n*89+31)<0.5?-1:1;
+      var dist=(0.30+nz*1.85)*travel;
+      var ex=nx*(0.26+dist)*k, ey=ny*(0.55+1.30*travel)*k;
+      var sz=(0.52+0.34*nz)*k*(0.60+0.50*outT);
+      var rot=nw*(age*46+n*33);
+      var sa=outT*end*(1-retract*0.78)*0.95;
+      placeArt(ctx,tearArt.shardA,cx+ex*PX,cy-ey*PX,sz,sz,rot,sa);
     }
-    ctx.globalCompositeOperation="source-over";
+    for(var f=0;f<6;f++){
+      var fx=(f%2===0?1:-1), fy=hash01(f*71+5)*2-1, fz=hash01(f*37+13), fw=hash01(f*97+29)<0.5?-1:1;
+      var fdist=(0.45+fz*2.40)*travel*0.62;
+      var fex=fx*(0.30+fdist)*k, fey=fy*(0.70+1.70*travel)*k;
+      var fsz=(0.26+0.18*fz)*k*(0.60+0.40*outT);
+      var frot=fw*(age*30+f*27);
+      var fsa=outT*end*(1-retract*0.82)*0.48;
+      placeArt(ctx,tearArt.shardB,cx+fex*PX,cy-fey*PX,fsz,fsz,frot,fsa);
+    }
+
+    // 余韵紫雾两层
+    var mistT=smooth(invLerp(0.86,1.10,age));
+    var mistOut=1-smooth(invLerp(1.20,TEAR_DUR,age));
+    placeArt(ctx,tearArt.mist,cx+(-0.45+age*0.14)*k*PX,cy-0.30*k*PX,(1.9+1.1*mistT)*k,(1.4+0.9*mistT)*k,Math.sin(age*1.2)*9,mistT*mistOut*0.55);
+    placeArt(ctx,tearArt.mist,cx+(0.42-age*0.11)*k*PX,cy+0.18*k*PX,(2.2+1.3*mistT)*k,(1.1+0.6*mistT)*k,-Math.sin(age*0.9)*7,mistT*mistOut*0.38);
+
+    // 收尾星屑
+    var dustT=smooth(invLerp(1.02,1.20,age));
+    for(var d=0;d<6;d++){
+      var dx=hash01(d*29+11)*2-1, dy=hash01(d*67+23)*2-1;
+      var tw=0.55+0.45*Math.sin(age*6.5+d*2.3);
+      var rise=dustT*(0.35+0.95*hash01(d*31+6))*k;
+      var ds=(0.10+0.07*hash01(d*23+8))*k;
+      placeArt(ctx,tearArt.star,cx+dx*(1.1+2.6*dustT)*k*PX,cy-(dy*1.5*k+rise)*PX,ds,ds,age*50+d*30,dustT*tw*end*0.9);
+    }
   }
 
   // 兜底舞台占位：未逐条复刻的条目，中心放大环 + 光点
@@ -60424,7 +60653,7 @@ Mounters["ultimate"] = (function(){
     var items=group.items;
     var cur=0, playing=true, speed=1, loop=true, last=performance.now(), clock=0;
     var ground=StageShell.makeGround(W,H), vig=StageShell.makeVignette(W,H);
-    var DUR={life_bloom:BLOOM_DUR, space_tear:1.60};
+    var DUR={life_bloom:BLOOM_DUR, space_tear:TEAR_DUR};
 
     items.forEach(function(it,i){
       var b=document.createElement("button");
