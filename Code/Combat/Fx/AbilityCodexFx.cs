@@ -106,7 +106,7 @@ namespace Code.Combat.Fx
                         SpawnWave(pPos, art, frames, flipFps, flipLoop, tint, s0, s1, impactDelay, life, alpha0, alpha1, spin, fx);
                         break;
                     case AbilityFxPattern.Beam:
-                        SpawnBeam(pCaster, pPos, art, frames, flipFps, flipLoop, tint, s0, s1, life, lead, alpha0, alpha1, spin, fx, time);
+                        SpawnBeam(pCaster, pPos, art, frames, flipFps, flipLoop, tint, s0, s1, life, lead, alpha0, alpha1, spin, fx, time, pEntry.Tier);
                         break;
                     case AbilityFxPattern.Chain:
                         SpawnChain(pCaster, pPos, art, frames, flipFps, flipLoop, tint, s0, s1, life, lead, alpha0, alpha1, spin, fx, time);
@@ -498,7 +498,7 @@ namespace Code.Combat.Fx
 
         private static void SpawnBeam(Actor pCaster, Vector2 pPos, Sprite pArt, Sprite[] pFrames,
             float pFps, bool pLoop, Color pTint, float pS0, float pS1,
-            float pLife, float pDelay, float pA0, float pA1, float pSpin, CodexStageFx pFx, float pTime)
+            float pLife, float pDelay, float pA0, float pA1, float pSpin, CodexStageFx pFx, float pTime, int pTier)
         {
             Vector2 from = pCaster != null ? FxAnchors.Of(pCaster, pPos) + new Vector2(0f, 0.25f) : pPos;
             FxLinePath path = FxLinePath.Straight(from, pPos);
@@ -507,33 +507,9 @@ namespace Code.Combat.Fx
                 SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0, pS1, pLife, pDelay, pA0, pA1, pSpin, 1);
                 return;
             }
-            float dist = path.Length;
-            float ang = path.RectAngle;
             float beamLife = Mathf.Max(0.18f, (pFx.Release + pFx.Impact) * pTime);
-            Vector2 mid = path.Mid;
-
-            CombatFxParticle line = CombatFxCore.Spawn(CombatFxArt.White, mid, Px, beamLife, FxLayer.Top, 34);
-            if (line != null)
-            {
-                line.Delay = pDelay;
-                line.Sized(dist, dist);
-                line.YRatio = 0.14f;
-                line.Rot = ang;
-                ApplyFade(line, pTint, pA0, pA1);
-            }
-            Sprite core = CombatFxArt.AtomBeam ?? pArt;
-            if (core != null)
-            {
-                CombatFxParticle c = SpawnArt(mid, core, null, 15f, false, beamLife, FxLayer.Top, 35, Px);
-                if (c != null)
-                {
-                    c.Delay = pDelay;
-                    c.Rot = ang;
-                    c.Sized(dist * 0.8f, pS1 * 0.5f);
-                    ApplyFade(c, pTint, Mathf.Min(1f, pA0 + 0.1f), pA1);
-                    ApplySpecChannels(c, pFx);
-                }
-            }
+            // 贯穿光束本体（外辉光/主束/白核/源点/沿线光点）走独立原语；落点爆发仍由本段末尾 Burst 负责。
+            CombatFxDirector.BeamRay(pCaster, from, pPos, pTint, pTier, pS1, beamLife, pDelay);
             SpawnBurst(pPos, pArt, pFrames, pFps, pLoop, pTint, pS0, pS1, pLife, pDelay + beamLife * 0.6f, pA0, pA1, pSpin, 1);
         }
 

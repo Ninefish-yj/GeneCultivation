@@ -531,6 +531,8 @@ namespace Code.Combat.Moves
             Vector2 d = targetPos - pos;
             if (d.magnitude < 0.5f) return;
             Color c = TierColor(tier);
+            // 贯穿光束本体：出手点→目标的分层光束（辉光/主束/白核/源点/沿线光点），落点星芒与落雷仍由下方命中反馈负责。
+            CombatFxDirector.BeamRay(by, pos, targetPos, c, tier, 1f, 0.22f);
             for (int i = 0; i < 6; i++)
             {
                 float a = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
