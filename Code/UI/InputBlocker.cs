@@ -176,55 +176,31 @@ namespace Code.UI
         }
 
 
-        [HarmonyPrefix]
-        [HarmonyPatch(typeof(PlayerControl), "checkClickTouchInspectSelect")]
         private static bool checkClickTouchInspectSelect_Prefix()
         {
             return !IsMouseOverModWindow();
         }
 
-        [HarmonyPrefix]
-        [HarmonyPatch(typeof(MoveCamera), "zoomIn")]
         private static bool MoveCamera_zoomIn_Prefix() => !IsMouseOverModWindow() && FxBridge.CameraFree;
 
-        [HarmonyPrefix]
-        [HarmonyPatch(typeof(MoveCamera), "zoomOut")]
         private static bool MoveCamera_zoomOut_Prefix() => !IsMouseOverModWindow() && FxBridge.CameraFree;
 
-        [HarmonyPrefix]
-        [HarmonyPatch(typeof(MoveCamera), "zoomInWheel")]
         private static bool MoveCamera_zoomInWheel_Prefix() => !IsMouseOverModWindow() && FxBridge.CameraFree;
 
-        [HarmonyPrefix]
-        [HarmonyPatch(typeof(MoveCamera), "zoomOutWheel")]
         private static bool MoveCamera_zoomOutWheel_Prefix() => !IsMouseOverModWindow() && FxBridge.CameraFree;
 
-        [HarmonyPrefix]
-        [HarmonyPatch(typeof(MoveCamera), "updateMouseCameraDrag")]
         private static bool MoveCamera_updateMouseCameraDrag_Prefix() => !IsMouseOverModWindow() && FxBridge.CameraFree;
 
-        [HarmonyPrefix]
-        [HarmonyPatch(typeof(PlayerControl), "canInspectWithRightClick")]
         private static bool PlayerControl_canInspectWithRightClick_Prefix() => !IsMouseOverModWindow();
 
-        [HarmonyPrefix]
-        [HarmonyPatch(typeof(PlayerControl), "checkSquareMultiSelection")]
         private static bool checkSquareMultiSelection_Prefix() => !IsMouseOverModWindow();
 
-        [HarmonyPrefix]
-        [HarmonyPatch(typeof(PlayerControl), "tryToMoveSelectedUnits")]
         private static bool tryToMoveSelectedUnits_Prefix() => !IsMouseOverModWindow();
 
-        [HarmonyPrefix]
-        [HarmonyPatch(typeof(PlayerControl), "checkEmptyClick")]
         private static bool checkEmptyClick_Prefix() => !IsMouseOverModWindow();
 
-        [HarmonyPrefix]
-        [HarmonyPatch(typeof(PlayerControl), "clickedStart")]
         private static bool PlayerControl_clickedStart_Prefix() => !IsMouseOverModWindow();
 
-        [HarmonyPrefix]
-        [HarmonyPatch(typeof(PlayerControl), "updateTouch")]
         private static bool PlayerControl_updateTouch_Prefix() => !IsMouseOverModWindow();
     }
 }
