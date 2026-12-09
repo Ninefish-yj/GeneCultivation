@@ -609,6 +609,47 @@ margin:10px 0 0 18px;font-size:12px;color:var(--sub);line-height:1.7
   .v-mote details.about ul{
     margin:10px 0 0 18px;font-size:12px;color:var(--sub);line-height:1.7
   }
+
+  /* ===== 全量特效画廊（通用卡片网格） ===== */
+  .v-gallery .wrap{max-width:1080px;margin:0 auto;padding:18px 20px 30px}
+  .v-gallery .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+  .v-gallery .chip{font-size:11.5px;color:var(--sub);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+  .v-gallery .chip b{color:var(--txt)}
+  .v-gallery .group-title{font-size:14px;font-weight:600;margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+  .v-gallery .group-title .tag{font-size:11px;border-radius:6px;padding:2px 8px;background:var(--accent);color:#12101c;font-weight:700}
+  .v-gallery .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px}
+  .v-gallery .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .v-gallery .card.todo{opacity:.72}
+  .v-gallery .canvas-wrap{position:relative;background:#0d0b15;border:1px solid var(--line);border-radius:10px;aspect-ratio:1/1;overflow:hidden}
+  .v-gallery canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+  .v-gallery .meta .name{font-size:13.5px;font-weight:600}
+  .v-gallery .meta .kv{font-size:11.5px;color:var(--sub);margin-top:2px}
+  .v-gallery .kv .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+  .v-gallery .params{font-size:11px;color:var(--sub);border-top:1px dashed var(--line);padding-top:7px;line-height:1.6}
+  .v-gallery .status{display:inline-block;font-size:10px;border-radius:5px;padding:1px 7px;margin-left:6px;font-weight:700}
+  .v-gallery .status.done{background:rgba(122,220,150,.18);color:#7adc96}
+  .v-gallery .status.sample{background:var(--accent-soft);color:var(--accent)}
+  .v-gallery .status.todo{background:rgba(154,144,184,.16);color:var(--sub)}
+  .v-gallery .controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:6px 0 14px;font-size:12px;color:var(--sub)}
+  .v-gallery button{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer}
+  .v-gallery button:hover{background:var(--accent-soft)}
+  .v-gallery select{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px}
+
+  /* ===== 总览目录表 ===== */
+  .v-overview .wrap{max-width:1080px;margin:0 auto;padding:18px 20px 30px}
+  .v-overview .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+  .v-overview .chip{font-size:11.5px;color:var(--sub);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+  .v-overview table{width:100%;border-collapse:collapse;font-size:12px}
+  .v-overview th{font-size:11px;color:var(--sub);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);letter-spacing:.04em}
+  .v-overview td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  .v-overview td .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+  .v-overview td.cls{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--sub)}
+  .v-overview .grp td{background:rgba(176,124,255,.06);font-weight:700;color:var(--accent);letter-spacing:.04em}
+  .v-overview .jump{color:var(--accent);cursor:pointer;text-decoration:none}
+  .v-overview .status{display:inline-block;font-size:10px;border-radius:5px;padding:1px 7px;font-weight:700}
+  .v-overview .status.done{background:rgba(122,220,150,.18);color:#7adc96}
+  .v-overview .status.sample{background:var(--accent-soft);color:var(--accent)}
+  .v-overview .status.todo{background:rgba(154,144,184,.16);color:var(--sub)}
 </style>
 </head>
 <body>
@@ -841,6 +882,61 @@ margin:10px 0 0 18px;font-size:12px;color:var(--sub);line-height:1.7
       <li><b>本预览</b>：参照单位为内联原版离线人族帧（公共参照模块），粒子为六系示例色代 <code>Tint</code> 取色；单位常态挂轻 aura、不做受击反馈；不读 1188 的时序 / 环径 / 数量字段。移动为预览用正弦横移，只为看出「粒子跟人走」。</li>
     </ul>
   </details>
+</section>
+
+<section class="sample v-overview" data-key="overview" hidden>
+  <div class="wrap">
+    <header class="topbar">
+      <h1>全量活链路特效 · 总览目录</h1>
+      <span class="sub">沿 FramePatch → Director → 编排门面 / 招式导演 → 事件订阅逐层核验，仅收录当前代码真正在用的特效；死链路 / 空转系统不纳入</span>
+    </header>
+    <div class="chips" id="ov-chips"></div>
+    <table id="ov-table"></table>
+  </div>
+</section>
+
+<section class="sample v-gallery" data-key="ultimate" hidden>
+  <div class="wrap">
+    <header class="topbar">
+      <h1>终极演出 · 12 段大招</h1>
+      <span class="sub">招式导演按 MoveKind 编排的终局演出；配色走 TierColor 段位色，主题色取自各 Fx 内部实现。样板为 2D 编排观感基准，观感以实机为准</span>
+    </header>
+    <div class="controls" id="ultimate-controls"></div>
+    <div class="grid" id="ultimate-grid"></div>
+  </div>
+</section>
+
+<section class="sample v-gallery" data-key="primitive" hidden>
+  <div class="wrap">
+    <header class="topbar">
+      <h1>招式编排原语</h1>
+      <span class="sub">Director 门面 / 招式导演对外暴露的可复用图元与动作原语，供招式与技巧编排组合调用</span>
+    </header>
+    <div class="controls" id="primitive-controls"></div>
+    <div class="grid" id="primitive-grid"></div>
+  </div>
+</section>
+
+<section class="sample v-gallery" data-key="feedback" hidden>
+  <div class="wrap">
+    <header class="topbar">
+      <h1>状态 / 反馈 / 镜头叙事</h1>
+      <span class="sub">受击反应、状态附着、命中浮字、聚光、屏幕层、顿帧与慢放压暗等反馈与镜头层</span>
+    </header>
+    <div class="controls" id="feedback-controls"></div>
+    <div class="grid" id="feedback-grid"></div>
+  </div>
+</section>
+
+<section class="sample v-gallery" data-key="ambient" hidden>
+  <div class="wrap">
+    <header class="topbar">
+      <h1>常驻光环 / 拖尾 / 粒子</h1>
+      <span class="sub">自扫描场上单位的常驻光环、招式拖尾、随身光尘与粒子场；随单位持续洒落或环绕，不作爆发主素材</span>
+    </header>
+    <div class="controls" id="ambient-controls"></div>
+    <div class="grid" id="ambient-grid"></div>
+  </div>
 </section>
 
     </main>
@@ -59314,13 +59410,453 @@ requestAnimationFrame(frame);
 };
 
 
+/* =====================================================================
+   全量活链路特效索引
+   口径：沿 FramePatch → Director → 编排门面 / 招式导演 → 事件订阅逐层核验，
+   仅收录当前代码真正在用的特效；死链路 / 空转系统不纳入。
+   颜色为按系别派生的示例主题色，实机以 TierColor(tier) 与各 Fx 内部配色为准。
+   status: done=已有专门视图可跳转；sample=本画廊可循环样板；todo=通用占位待细化。
+   ===================================================================== */
+var FX_INDEX = [
+  {
+    key: "ultimate", label: "终极演出",
+    desc: "招式导演按 MoveKind 编排的 12 段终局大招演出，签名 Fx.Play(targetPos, fxColor, tier)。",
+    items: [
+      {id:"beast_avatar", title:"巨灵化身", cls:"BeastAvatarFx", trigger:"mv_beast_avatar · Lunge", color:"#d06a58", shape:"beast", anim:"generic", status:"done", jump:"giant", note:"已有「巨灵虚影」专门视图"},
+      {id:"blood_ocean", title:"血海", cls:"BloodOceanFx", trigger:"mv_blood_ocean · Blast", color:"#c84a5e", shape:"wave", anim:"generic", status:"sample", note:"血浪翻涌 · 死亡/血系"},
+      {id:"concept_null", title:"概念归零", cls:"ConceptNullFx", trigger:"mv_concept_null · Strike", color:"#b98cff", shape:"shatter", anim:"generic", status:"sample", note:"概念消解 · 碎块归零"},
+      {id:"death_ferry", title:"渡亡", cls:"DeathFerryFx", trigger:"mv_death_ferry · Slash", color:"#9a94d8", shape:"arc", anim:"generic", status:"sample", note:"渡魂之舟 · 死亡系斩弧"},
+      {id:"element_doom", title:"元素灾变", cls:"ElementDoomFx", trigger:"mv_element_doom · Beam", color:"#ff9a4d", shape:"beam", anim:"generic", status:"sample", note:"元素贯穿光束 · 灾变"},
+      {id:"fate_verdict", title:"天命裁决", cls:"FateVerdictFx", trigger:"mv_fate_verdict · Strike", color:"#ff8aa8", shape:"blade", anim:"generic", status:"sample", note:"裁决落刃 · 命运系"},
+      {id:"life_bloom", title:"生灵绽放", cls:"LifeBloomFx", trigger:"mv_life_bloom · Domain", color:"#7ade9a", shape:"bloom", anim:"generic", status:"sample", note:"生机环绽 · 生命系"},
+      {id:"machine_flood", title:"机械洪流", cls:"MachineFloodFx", trigger:"mv_machine_flood · Chain", color:"#ffd866", shape:"storm", anim:"generic", status:"sample", note:"机核电弧洪流 · 机械系"},
+      {id:"mind_abyss", title:"心智深渊", cls:"MindAbyssFx", trigger:"mv_mind_abyss · Domain", color:"#b98cff", shape:"abyss", anim:"generic", status:"sample", note:"心念漩涡 · 心识系"},
+      {id:"space_tear", title:"空间撕裂", cls:"SpaceTearFx", trigger:"mv_space_tear · Beam", color:"#bfe6ff", shape:"tear", anim:"space_tear", status:"sample", note:"四阶段 gather/open/stretch/close 黑缝开合"},
+      {id:"spirit_sense", title:"神识", cls:"SpiritSenseFx", trigger:"mv_spirit_sense · Domain", color:"#5fd8cf", shape:"ring", anim:"generic", status:"sample", note:"感知环扫 · 神识系"},
+      {id:"time_freeze", title:"时停", cls:"TimeFreezeFx", trigger:"mv_time_freeze · Domain", color:"#8ccfff", shape:"crystal", anim:"generic", status:"sample", note:"时间凝滞 · 冰晶定格"}
+    ]
+  },
+  {
+    key: "primitive", label: "招式编排原语",
+    desc: "Director 门面 / 招式导演对外暴露的可复用图元与动作原语，供招式与技巧编排组合调用。",
+    items: [
+      {id:"beam_ray", title:"贯穿光束", cls:"BeamRayFx", trigger:"BeamRay · 新五层光束", color:"#8ccfff", shape:"beam", anim:"generic", status:"sample", note:"施法者到目标的三层光束本体 + 源点光点"},
+      {id:"spell_burst", title:"法术爆发", cls:"CastEffect.SpellBurst", trigger:"CastEffect", color:"#ff9a4d", shape:"burst", anim:"generic", status:"sample", note:"起手法术爆开"},
+      {id:"shockwave", title:"冲击波", cls:"CastEffect.Shockwave", trigger:"CastEffect / ParticleEffect", color:"#7ccfff", shape:"ringwave", anim:"generic", status:"sample", note:"贴地扩散冲击环"},
+      {id:"charge_orb", title:"蓄力球", cls:"ChargeOrbFx", trigger:"ChargeOrb", color:"#b98cff", shape:"orb", anim:"generic", status:"sample", note:"蓄力段内吸聚光升腾"},
+      {id:"hit_impact", title:"命中冲击", cls:"ImpactEffect.HitImpact", trigger:"ImpactEffect", color:"#ffd866", shape:"flash", anim:"generic", status:"sample", note:"命中白核 + 冲击星"},
+      {id:"slash_arc", title:"斩弧", cls:"SlashEffect.SlashArc", trigger:"SlashEffect", color:"#d06a58", shape:"arc", anim:"generic", status:"sample", note:"三段弧错峰扫过"},
+      {id:"speed_lines", title:"速度线", cls:"SlashEffect.SpeedLines", trigger:"SlashEffect", color:"#9a94d8", shape:"lines", anim:"generic", status:"sample", note:"突进速度线"},
+      {id:"dash_strike", title:"突进命中", cls:"DashEffect.DashStrike", trigger:"DashEffect", color:"#5fd8cf", shape:"dash", anim:"generic", status:"sample", note:"突进贴地命中"},
+      {id:"smear", title:"涂抹", cls:"DashEffect.Smear", trigger:"DashEffect", color:"#7ccfff", shape:"trail", anim:"generic", status:"sample", note:"移动涂抹残影"},
+      {id:"afterimage", title:"残像", cls:"DashEffect.Afterimage", trigger:"DashEffect", color:"#b98cff", shape:"afterimage", anim:"generic", status:"sample", note:"出手残像分级淡出"},
+      {id:"weapon_arc", title:"武器弧", cls:"DashEffect.WeaponArc", trigger:"DashEffect", color:"#d06a58", shape:"blade", anim:"generic", status:"sample", note:"武器挥弧"},
+      {id:"ground_slam", title:"落地震地", cls:"GroundSlamEffect.GroundSlam", trigger:"GroundSlamEffect", color:"#ff9a4d", shape:"slam", anim:"generic", status:"sample", note:"落地震地尘浪"},
+      {id:"blade_downfall", title:"刀雨", cls:"BladeDownfallFx", trigger:"BladeDownfall", color:"#ff8aa8", shape:"rain", anim:"generic", status:"sample", note:"非终极编排原语 · 落刃雨"},
+      {id:"swoosh_line", title:"破空风线", cls:"SwooshLineFx", trigger:"SwooshLine", color:"#7ade9a", shape:"line", anim:"generic", status:"sample", note:"破空风线"},
+      {id:"shard_storm", title:"碎片风暴", cls:"ShardStormFx", trigger:"ShardStorm", color:"#9a94d8", shape:"storm", anim:"generic", status:"sample", note:"环绕碎片风暴"},
+      {id:"death_burst", title:"死亡爆发", cls:"DeathEffect.DeathBurst", trigger:"DeathEffect", color:"#9a94d8", shape:"burst", anim:"generic", status:"sample", note:"死亡释放爆发"},
+      {id:"domain_circle", title:"领域环", cls:"DomainEffect.DomainCircle", trigger:"DomainEffect", color:"#b98cff", shape:"ring", anim:"generic", status:"sample", note:"领域展开地面环"},
+      {id:"shatter", title:"碎裂", cls:"ParticleEffect.Shatter", trigger:"ParticleEffect", color:"#e8e3f5", shape:"shatter", anim:"generic", status:"sample", note:"碎裂碎屑"},
+      {id:"shift_ripple", title:"换位涟漪", cls:"ShiftRippleFx", trigger:"ShiftRipple", color:"#5fd8cf", shape:"ripple", anim:"generic", status:"sample", note:"位移换位涟漪"},
+      {id:"energy_blade", title:"武器刃帧", cls:"EnergyBladeArt", trigger:"EnergyBladeArt", color:"#d06a58", shape:"blade", anim:"generic", status:"sample", note:"武器能量刃帧"},
+      {id:"fx_reflect", title:"反射", cls:"FxInteractionHooks.Reflect", trigger:"FxInteractionHooks", color:"#5fd8cf", shape:"reflect", anim:"generic", status:"sample", note:"受击反射反馈"},
+      {id:"fx_absorb", title:"吸收", cls:"FxInteractionHooks.Absorb", trigger:"FxInteractionHooks", color:"#7ade9a", shape:"absorb", anim:"generic", status:"sample", note:"受击吸收反馈"}
+    ]
+  },
+  {
+    key: "feedback", label: "状态 / 反馈 / 镜头叙事",
+    desc: "受击反应、状态附着、命中浮字、聚光、屏幕层、顿帧与慢放压暗等反馈与镜头层。",
+    items: [
+      {id:"status_fx", title:"状态附着", cls:"CombatStatusFx", trigger:"← DSStatusManager", color:"#7ade9a", shape:"attach", anim:"generic", status:"sample", note:"状态图标环附着单位"},
+      {id:"hit_feedback", title:"受击反应", cls:"CombatHitFeedback", trigger:"← AbilityStatusPatch", color:"#ffd866", shape:"flash", anim:"generic", status:"sample", note:"受击后仰 + 闪白反应"},
+      {id:"narrative", title:"命中浮字", cls:"CombatNarrative", trigger:"← HitFeedback", color:"#e8e3f5", shape:"text", anim:"generic", status:"sample", note:"命中叙事浮字"},
+      {id:"spotlight", title:"聚光", cls:"CombatSpotlight", trigger:"帧驱动常驻", color:"#ffd940", shape:"spotlight", anim:"generic", status:"sample", note:"头顶定向聚光"},
+      {id:"screen_layer", title:"屏幕层", cls:"ScreenFxLayer", trigger:"帧驱动常驻", color:"#b98cff", shape:"field", anim:"generic", status:"sample", note:"全屏屏幕叠加层"},
+      {id:"feel", title:"手感", cls:"CombatFxFeel", trigger:"帧驱动常驻", color:"#8ccfff", shape:"burst", anim:"generic", status:"sample", note:"出手手感反馈"},
+      {id:"hit_stop", title:"顿帧", cls:"CombatFxHitStop", trigger:"帧驱动常驻", color:"#ffd940", shape:"crystal", anim:"generic", status:"sample", note:"命中顿帧档位"},
+      {id:"cinema", title:"慢放压暗", cls:"CombatFxCinema", trigger:"帧驱动常驻", color:"#5a5470", shape:"cinema", anim:"generic", status:"sample", note:"慢放 + 压暗镜头"}
+    ]
+  },
+  {
+    key: "ambient", label: "常驻光环 / 拖尾 / 粒子",
+    desc: "自扫描场上单位的常驻光环、招式拖尾、随身光尘与粒子场；随单位持续洒落或环绕，不作爆发主素材。",
+    items: [
+      {id:"celestial", title:"天体光环", cls:"CelestialAuraFx", trigger:"自扫描场上单位", color:"#bfe6ff", shape:"aura", anim:"generic", status:"sample", note:"单位身后常驻天体光环"},
+      {id:"cosmic", title:"宇宙域", cls:"CosmicDomainFx", trigger:"自扫描可见单位 · 受开关控制", color:"#b98cff", shape:"cosmos", anim:"generic", status:"sample", note:"宇宙域常驻光环"},
+      {id:"trail_system", title:"招式拖尾", cls:"TrailSystem + TrailRecorder", trigger:"招式拖尾", color:"#7ccfff", shape:"trail", anim:"generic", status:"sample", note:"招式运动拖尾记录回放"},
+      {id:"mote_trail", title:"随身光尘", cls:"CodexMoteTrail", trigger:"随身粒子", color:"#ffd866", shape:"field", anim:"generic", status:"done", jump:"mote", note:"已有「随身粒子层」专门视图"},
+      {id:"particle_field", title:"粒子场", cls:"ParticleFieldDirector", trigger:"常驻粒子场", color:"#9a94d8", shape:"field", anim:"generic", status:"sample", note:"编排层粒子场"},
+      {id:"dragon_serpent", title:"突破光龙", cls:"DragonSerpentFx", trigger:"← AscensionEffect.Start", color:"#ffd940", shape:"dragon", anim:"generic", status:"sample", note:"突破光龙演出"}
+    ]
+  }
+];
+var FX_BY_ID = {};
+FX_INDEX.forEach(function(g){ g.items.forEach(function(it){ it.group=g.key; FX_BY_ID[it.id]=it; }); });
+
+/* ===== 共享画廊工厂：数据驱动卡片网格 + 统一可循环 rAF ===== */
+var Gallery = (function(){
+  var S = 128;
+  var clamp = StageShell.clamp;
+  var hash = StageShell.hash;
+  function rgba(base, a){ return "rgba("+Math.round(base[0])+","+Math.round(base[1])+","+Math.round(base[2])+","+clamp(a,0,1)+")"; }
+  function lerp(a,b,t){ return a+(b-a)*t; }
+
+  /* 通用几何图元（程序化，无外部贴图） */
+  function drawShape(ctx, shape, base, cx, cy, r, t, env){
+    ctx.save();
+    ctx.translate(cx, cy);
+    var rot = t*0.6;
+    switch(shape){
+      case "orb": {
+        var g=ctx.createRadialGradient(-r*0.3,-r*0.3,0,0,0,r);
+        g.addColorStop(0,rgba([255,255,255],0.9*env));
+        g.addColorStop(0.4,rgba(base,0.7*env));
+        g.addColorStop(1,rgba(base,0));
+        ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,r,0,6.283); ctx.fill();
+        break;
+      }
+      case "ring": case "aura": case "cosmos": case "domain": {
+        ctx.strokeStyle=rgba(base,0.85*env); ctx.lineWidth=2;
+        ctx.beginPath(); ctx.arc(0,0,r,0,6.283); ctx.stroke();
+        ctx.strokeStyle=rgba(base,0.4*env); ctx.lineWidth=1;
+        ctx.beginPath(); ctx.arc(0,0,r*0.72,0,6.283); ctx.stroke();
+        for(var i=0;i<10;i++){
+          var a=rot+i*0.6283;
+          ctx.fillStyle=rgba(base,0.7*env);
+          ctx.fillRect(Math.cos(a)*r-1,Math.sin(a)*r-1,2,2);
+        }
+        break;
+      }
+      case "ringwave": case "ripple": {
+        for(var i=0;i<3;i++){
+          var k=(t/1.4+i/3)%1, rr=r*k;
+          ctx.strokeStyle=rgba(base,env*(1-k)*0.8); ctx.lineWidth=2;
+          ctx.beginPath(); ctx.ellipse(0,4,rr,rr*0.42,0,0,6.283); ctx.stroke();
+        }
+        break;
+      }
+      case "arc": case "blade": case "reflect": case "absorb": {
+        ctx.rotate(rot*0.5-0.6);
+        ctx.strokeStyle=rgba(base,0.9*env); ctx.lineWidth=3; ctx.lineCap="round";
+        ctx.beginPath(); ctx.arc(0,0,r,-0.9,0.9); ctx.stroke();
+        ctx.strokeStyle=rgba([255,255,255],0.5*env); ctx.lineWidth=1;
+        ctx.beginPath(); ctx.arc(0,0,r-4,-0.7,0.7); ctx.stroke();
+        break;
+      }
+      case "beam": case "line": case "trail": case "dash": {
+        ctx.rotate(-0.35);
+        var g=ctx.createLinearGradient(-r,0,r,0);
+        g.addColorStop(0,rgba(base,0)); g.addColorStop(0.5,rgba(base,0.9*env)); g.addColorStop(1,rgba(base,0));
+        ctx.strokeStyle=g; ctx.lineWidth=3; ctx.lineCap="round";
+        ctx.beginPath(); ctx.moveTo(-r,0); ctx.lineTo(r,0); ctx.stroke();
+        ctx.strokeStyle=rgba([255,255,255],0.55*env); ctx.lineWidth=1;
+        ctx.beginPath(); ctx.moveTo(-r*0.7,0); ctx.lineTo(r*0.7,0); ctx.stroke();
+        break;
+      }
+      case "burst": case "flash": case "star": {
+        var n=8;
+        for(var i=0;i<n;i++){
+          var a=i/n*6.283+rot;
+          ctx.strokeStyle=rgba(base,0.85*env); ctx.lineWidth=2;
+          ctx.beginPath(); ctx.moveTo(Math.cos(a)*r*0.25,Math.sin(a)*r*0.25);
+          ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r); ctx.stroke();
+        }
+        ctx.fillStyle=rgba([255,255,255],0.85*env);
+        ctx.beginPath(); ctx.arc(0,0,r*0.28,0,6.283); ctx.fill();
+        break;
+      }
+      case "shatter": case "storm": {
+        for(var i=0;i<12;i++){
+          var a=rot*(1+ (i%3)*0.2)+i*0.523;
+          var rr=r*(0.4+0.5*hash(i,7));
+          ctx.fillStyle=rgba(base,0.8*env);
+          ctx.save(); ctx.translate(Math.cos(a)*rr,Math.sin(a)*rr); ctx.rotate(a*2);
+          ctx.fillRect(-2.5,-2.5,5,5); ctx.restore();
+        }
+        break;
+      }
+      case "bloom": {
+        for(var i=0;i<6;i++){
+          var a=i/6*6.283+rot;
+          ctx.fillStyle=rgba(base,0.7*env);
+          ctx.beginPath();
+          ctx.ellipse(Math.cos(a)*r*0.5,Math.sin(a)*r*0.5,r*0.34,r*0.16,a,0,6.283);
+          ctx.fill();
+        }
+        ctx.fillStyle=rgba([255,255,255],0.8*env);
+        ctx.beginPath(); ctx.arc(0,0,r*0.2,0,6.283); ctx.fill();
+        break;
+      }
+      case "abyss": {
+        ctx.strokeStyle=rgba(base,0.8*env); ctx.lineWidth=2;
+        for(var i=0;i<3;i++){
+          ctx.beginPath();
+          var rr=r*(1-i*0.28);
+          ctx.arc(0,0,rr,rot+i,rot+i+3.4); ctx.stroke();
+        }
+        ctx.fillStyle=rgba([255,255,255],0.7*env);
+        ctx.beginPath(); ctx.arc(0,0,r*0.18,0,6.283); ctx.fill();
+        break;
+      }
+      case "crystal": case "cinema": {
+        ctx.strokeStyle=rgba(base,0.85*env); ctx.lineWidth=2;
+        for(var i=0;i<4;i++){
+          ctx.save(); ctx.rotate(i*Math.PI/2+rot*0.2);
+          ctx.beginPath(); ctx.moveTo(0,-r*0.8); ctx.lineTo(r*0.3,0); ctx.lineTo(0,r*0.8); ctx.lineTo(-r*0.3,0);
+          ctx.closePath(); ctx.stroke(); ctx.restore();
+        }
+        break;
+      }
+      case "rain": {
+        for(var i=0;i<9;i++){
+          var x=(hash(i,3)-0.5)*r*1.6;
+          var yy=((t*40+i*14)%(r*2))-r;
+          ctx.strokeStyle=rgba(base,0.7*env); ctx.lineWidth=1.5;
+          ctx.beginPath(); ctx.moveTo(x,yy); ctx.lineTo(x,yy+8); ctx.stroke();
+        }
+        break;
+      }
+      case "afterimage": {
+        for(var i=0;i<3;i++){
+          ctx.globalAlpha=env*(0.5-i*0.16);
+          ctx.strokeStyle=rgba(base,1); ctx.lineWidth=2;
+          ctx.beginPath(); ctx.arc(i*6-6,0,r*0.6,0,6.283); ctx.stroke();
+        }
+        break;
+      }
+      case "attach": {
+        for(var i=0;i<5;i++){
+          var a=i/5*6.283+rot;
+          ctx.fillStyle=rgba(base,0.85*env);
+          ctx.beginPath(); ctx.arc(Math.cos(a)*r*0.7,Math.sin(a)*r*0.7,3,0,6.283); ctx.fill();
+        }
+        break;
+      }
+      case "text": {
+        ctx.fillStyle=rgba(base,0.9*env);
+        ctx.font="bold 13px ui-sans-serif,system-ui"; ctx.textAlign="center";
+        ctx.fillText("命中",0,-2);
+        ctx.fillStyle=rgba(base,0.4*env);
+        ctx.fillRect(-20,8,40,2);
+        break;
+      }
+      case "spotlight": {
+        ctx.fillStyle=rgba(base,0.18*env);
+        ctx.beginPath(); ctx.moveTo(0,-r); ctx.lineTo(-r*0.5,r*0.6); ctx.lineTo(r*0.5,r*0.6); ctx.closePath(); ctx.fill();
+        break;
+      }
+      case "field": {
+        for(var i=0;i<16;i++){
+          var x=(hash(i,11)-0.5)*r*1.7, y=(hash(i,23)-0.5)*r*1.7;
+          var yy=y+Math.sin(t*2+i)*4;
+          ctx.fillStyle=rgba(base,0.7*env);
+          ctx.beginPath(); ctx.arc(x,yy,1.8,0,6.283); ctx.fill();
+        }
+        break;
+      }
+      case "dragon": {
+        ctx.strokeStyle=rgba(base,0.85*env); ctx.lineWidth=3; ctx.lineCap="round";
+        ctx.beginPath();
+        for(var i=0;i<=20;i++){
+          var u=i/20, xx=(u-0.5)*r*1.6, yy=Math.sin(u*6.283+t*2)*r*0.3;
+          i===0?ctx.moveTo(xx,yy):ctx.lineTo(xx,yy);
+        }
+        ctx.stroke();
+        break;
+      }
+      case "beast": case "slam": case "tear": default: {
+        var g2=ctx.createRadialGradient(0,0,0,0,0,r);
+        g2.addColorStop(0,rgba(base,0.8*env)); g2.addColorStop(1,rgba(base,0));
+        ctx.fillStyle=g2; ctx.beginPath(); ctx.arc(0,0,r,0,6.283); ctx.fill();
+        break;
+      }
+    }
+    ctx.restore();
+  }
+
+  /* 空间撕裂专属样板：gather → open → stretch → close 四阶段 */
+  function drawSpaceTear(ctx, card, t, env){
+    var cx=64, cy=64, base=card.base, CYCLE=1.6;
+    var k=t/CYCLE;                 // 0..1
+    var stage = k<0.22?0 : k<0.45?1 : k<0.78?2 : 3;
+    var open = stage===1?0.6 : stage===2?1 : stage===3?Math.max(0,1-(k-0.78)/0.22) : 0.05;
+    var slit = lerp(2,26,open);
+    // 背景星尘
+    ctx.globalCompositeOperation="lighter";
+    for(var i=0;i<18;i++){
+      var a=hash(i,5), px=20+a*88, py=20+hash(i,9)*88;
+      var tw=0.3+0.7*Math.abs(Math.sin(t*3+i));
+      ctx.fillStyle=rgba(base,0.5*tw*env);
+      ctx.beginPath(); ctx.arc(px,py,1.3,0,6.283); ctx.fill();
+    }
+    // 黑缝
+    ctx.globalCompositeOperation="source-over";
+    ctx.fillStyle="rgba(5,4,12,0.92)";
+    ctx.beginPath();
+    ctx.moveTo(cx-slit/2, cy-46);
+    ctx.quadraticCurveTo(cx-slit*0.4, cy, cx-slit/2, cy+46);
+    ctx.quadraticCurveTo(cx+slit*0.4, cy, cx+slit/2, cy+46);
+    ctx.quadraticCurveTo(cx+slit*0.4, cy, cx+slit/2, cy-46);
+    ctx.closePath(); ctx.fill();
+    // 缝缘高光
+    ctx.globalCompositeOperation="lighter";
+    ctx.strokeStyle=rgba(base,0.9*env); ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.moveTo(cx-slit/2,cy-46); ctx.quadraticCurveTo(cx-slit*0.4,cy,cx-slit/2,cy+46); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+slit/2,cy-46); ctx.quadraticCurveTo(cx+slit*0.4,cy,cx+slit/2,cy+46); ctx.stroke();
+    // 拉伸段碎片
+    if(stage===2){
+      for(var j=0;j<8;j++){
+        var ang=hash(j,13)*6.283, rr=20+hash(j,17)*30;
+        ctx.fillStyle=rgba(base,0.7*env);
+        ctx.save(); ctx.translate(cx+Math.cos(ang)*slit*0.5, cy+Math.sin(ang)*rr*0.5); ctx.rotate(ang);
+        ctx.fillRect(-2,-2,4,4); ctx.restore();
+      }
+    }
+    ctx.globalCompositeOperation="source-over";
+  }
+
+  function mount(root, groupKey){
+    var grp = FX_INDEX.find(function(g){return g.key===groupKey;});
+    if(!grp) return;
+    var items = grp.items;
+    var grid = root.querySelector("#"+groupKey+"-grid");
+    var controls = root.querySelector("#"+groupKey+"-controls");
+
+    // 状态计数 chips
+    var playBtn=document.createElement("button"); playBtn.textContent="暂停";
+    var speedSel=document.createElement("select");
+    [["1","1×"],["2","2×"],["0.5","0.5×"]].forEach(function(o){
+      var opt=document.createElement("option"); opt.value=o[0]; opt.textContent=o[1]; speedSel.appendChild(opt);
+    });
+    var loopChk=document.createElement("input"); loopChk.type="checkbox"; loopChk.checked=true;
+    var loopLab=document.createElement("label"); loopLab.style.cssText="font-size:12px;color:var(--sub)"; loopLab.textContent="循环";
+    loopLab.insertBefore(loopChk, loopLab.firstChild);
+    controls.appendChild(playBtn); controls.appendChild(speedSel); controls.appendChild(loopLab);
+
+    var playing=true, speed=1, loop=true;
+    playBtn.onclick=function(){ playing=!playing; playBtn.textContent=playing?"暂停":"继续"; };
+    speedSel.onchange=function(e){ speed=parseFloat(e.target.value); };
+    loopChk.onchange=function(e){ loop=e.target.checked; };
+
+    var cards=[];
+    items.forEach(function(it, idx){
+      var card=document.createElement("div");
+      card.className="card"+(it.status==="todo"?" todo":"");
+      var wrap=document.createElement("div"); wrap.className="canvas-wrap";
+      var cv=document.createElement("canvas"); cv.width=S; cv.height=S;
+      wrap.appendChild(cv);
+      var base=StageShell.hexRgb(it.color);
+      var meta=document.createElement("div"); meta.className="meta";
+      var statusTag='<span class="status '+it.status+'">'+({done:"已入库",sample:"样板",todo:"占位"})[it.status]+'</span>';
+      meta.innerHTML='<div class="name">'+it.title+statusTag+'</div>'+
+        '<div class="kv"><span class="dot" style="background:'+it.color+'"></span>'+it.cls+'</div>'+
+        '<div class="kv">'+it.trigger+'</div>';
+      var params=document.createElement("div"); params.className="params"; params.textContent=it.note;
+      card.appendChild(wrap); card.appendChild(meta); card.appendChild(params);
+      if(it.jump){
+        card.style.cursor="pointer";
+        card.addEventListener("click",function(){ select(it.jump,true); });
+      }
+      grid.appendChild(card);
+      cards.push({cv:cv, item:it, base:base, phase:idx*0.13,
+        ground:StageShell.makeGround(S,S), vig:StageShell.makeVignette(S,S)});
+    });
+
+    var CYCLE=1.6, last=performance.now();
+    function frame(now){
+      var dt=Math.min(0.1,(now-last)/1000); last=now;
+      cards.forEach(function(c, ci){
+        var ctx=c.cv.getContext("2d");
+        ctx.clearRect(0,0,S,S);
+        ctx.drawImage(c.ground,0,0,S,S);
+        var t=0, env=1;
+        if(playing){
+          t=((now/1000)*speed+c.phase)%CYCLE;
+          var rise=clamp(t/0.12,0,1), fall=1-clamp((t-0.3)/0.4,0,1);
+          env=0.5+0.5*rise*fall;
+          if(!loop && t>CYCLE*0.7) env=0;
+        }
+        StageShell.drawUnitSprite(ctx,{x:34,y:100,flip:false,glow:0.1,scale:1,kind:(ci%2?"male":"female"),seed:ci+7,t:t,aura:0.14*env,height:20});
+        // 外发光
+        ctx.globalCompositeOperation="lighter";
+        var g=ctx.createRadialGradient(64,60,4,64,60,52);
+        g.addColorStop(0,rgba(c.base,0.30*env)); g.addColorStop(1,rgba(c.base,0));
+        ctx.fillStyle=g; ctx.fillRect(0,0,S,S);
+        ctx.globalCompositeOperation="source-over";
+        if(c.item.anim==="space_tear"){
+          drawSpaceTear(ctx,c,t,env);
+        }else{
+          drawShape(ctx,c.item.shape,c.base,64,60,30,t,env);
+        }
+        ctx.globalAlpha=1;
+        ctx.drawImage(c.vig,0,0,S,S);
+      });
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  return {mount:mount};
+})();
+
+Mounters["overview"] = function(root){
+  var chips=root.querySelector("#ov-chips");
+  var table=root.querySelector("#ov-table");
+  var total=0, byStatus={done:0,sample:0,todo:0};
+  FX_INDEX.forEach(function(g){ g.items.forEach(function(it){ total++; byStatus[it.status]=(byStatus[it.status]||0)+1; }); });
+  function chip(label, val){ var d=document.createElement("div"); d.className="chip"; d.innerHTML=label+" <b>"+val+"</b>"; chips.appendChild(d); }
+  chip("活链路条目", total);
+  chip("已入库视图", byStatus.done);
+  chip("可循环样板", byStatus.sample);
+  chip("通用占位", byStatus.todo);
+
+  var html='<thead><tr><th>层级 / 特效</th><th>实现类 / 方法</th><th>触发方</th><th>状态</th><th>入口</th></tr></thead><tbody>';
+  FX_INDEX.forEach(function(g){
+    html+='<tr class="grp"><td colspan="5">'+g.label+'（'+g.items.length+'）· '+g.desc+'</td></tr>';
+    g.items.forEach(function(it){
+      var jump = it.jump ? '<a class="jump" data-jump="'+it.jump+'">进入视图</a>' : '—';
+      html+='<tr><td><span class="dot" style="background:'+it.color+'"></span>'+it.title+'</td>'+
+        '<td class="cls">'+it.cls+'</td><td>'+it.trigger+'</td>'+
+        '<td><span class="status '+it.status+'">'+({done:"已入库",sample:"样板",todo:"占位"})[it.status]+'</span></td>'+
+        '<td>'+jump+'</td></tr>';
+    });
+  });
+  html+='</tbody>';
+  table.innerHTML=html;
+  table.querySelectorAll(".jump").forEach(function(a){
+    a.addEventListener("click",function(){ select(a.dataset.jump,true); });
+  });
+};
+
+Mounters["ultimate"]  = function(root){ Gallery.mount(root,"ultimate"); };
+Mounters["primitive"] = function(root){ Gallery.mount(root,"primitive"); };
+Mounters["feedback"] = function(root){ Gallery.mount(root,"feedback"); };
+Mounters["ambient"]  = function(root){ Gallery.mount(root,"ambient"); };
+
+
 /* ===== 导航与路由（懒挂载） ===== */
 var NAV = [
+  {
+    "name": "总览",
+    "items": [
+      { "key": "overview", "title": "全量特效 · 目录索引" }
+    ]
+  },
   {
     "name": "舞台参照",
     "items": [
       { "key": "giant", "title": "巨灵虚影 · 原型 v2" },
       { "key": "normal", "title": "普攻轻量图元" }
+    ]
+  },
+  {
+    "name": "全量活链路特效",
+    "items": [
+      { "key": "ultimate", "title": "终极演出 · 12 段大招" },
+      { "key": "primitive", "title": "招式编排原语" },
+      { "key": "feedback", "title": "状态 / 反馈 / 镜头叙事" },
+      { "key": "ambient", "title": "常驻光环 / 拖尾 / 粒子" }
     ]
   },
   {
