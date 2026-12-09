@@ -652,7 +652,18 @@ margin:10px 0 0 18px;font-size:12px;color:var(--sub);line-height:1.7
   .v-ultimate .ult-controls button{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer}
   .v-ultimate .ult-controls select{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px}
   .v-ultimate .ult-controls #ult-note{margin-left:auto;max-width:55%;font-size:11px;line-height:1.5}
-  @media (max-width:760px){ .v-ultimate .ult-stage-row{flex-direction:column} .v-ultimate .ult-list{width:100%;flex-direction:row;flex-wrap:wrap;max-height:none} }
+  .v-ultimate .ult-info{width:250px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;align-self:stretch}
+  .v-ultimate .ult-info-name{font-size:17px;color:var(--accent);font-weight:600}
+  .v-ultimate .ult-info-en{color:var(--sub);font-size:12px;margin:3px 0 2px}
+  .v-ultimate .ult-info-sec{margin-top:14px}
+  .v-ultimate .ult-info-sec h3{font-size:11px;color:var(--sub);margin:0 0 6px;letter-spacing:.05em}
+  .v-ultimate .ult-mech{background:var(--accent-soft);border:1px solid var(--line);border-radius:6px;padding:9px 10px;font-size:12px;line-height:1.7;color:var(--txt)}
+  .v-ultimate .ult-info table{width:100%;border-collapse:collapse;font-size:12px}
+  .v-ultimate .ult-info td{padding:4px 0;border-bottom:1px solid var(--line)}
+  .v-ultimate .ult-info td:first-child{color:var(--sub)}
+  .v-ultimate .ult-info td:last-child{text-align:right;color:var(--txt)}
+  .v-ultimate .ult-info-note{font-size:11px;color:var(--sub);line-height:1.6;margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+  @media (max-width:760px){ .v-ultimate .ult-stage-row{flex-direction:column} .v-ultimate .ult-list{width:100%;flex-direction:row;flex-wrap:wrap;max-height:none} .v-ultimate .ult-info{width:100%} }
 
   /* ===== 总览目录表 ===== */
   .v-overview .wrap{max-width:1080px;margin:0 auto;padding:18px 20px 30px}
@@ -938,6 +949,13 @@ margin:10px 0 0 18px;font-size:12px;color:var(--sub);line-height:1.7
           <span id="ult-note"></span>
         </div>
       </main>
+      <aside class="ult-info" id="ult-info">
+        <div class="ult-info-name" id="ult-info-name">—</div>
+        <div class="ult-info-en" id="ult-info-en"></div>
+        <div class="ult-info-sec"><h3>招式机制</h3><div class="ult-mech" id="ult-mech"></div></div>
+        <div class="ult-info-sec"><h3>规格</h3><table id="ult-table"></table></div>
+        <div class="ult-info-note" id="ult-info-note"></div>
+      </aside>
     </div>
   </div>
 </section>
@@ -59458,18 +59476,18 @@ var FX_INDEX = [
     key: "ultimate", label: "终极演出",
     desc: "招式导演按 MoveKind 编排的 12 段终局大招演出，签名 Fx.Play(targetPos, fxColor, tier)。",
     items: [
-      {id:"beast_avatar", title:"巨灵化身", cls:"BeastAvatarFx", trigger:"mv_beast_avatar · Lunge", color:"#d06a58", shape:"beast", anim:"generic", status:"done", jump:"giant", note:"已有「巨灵虚影」专门视图"},
-      {id:"blood_ocean", title:"血海", cls:"BloodOceanFx", trigger:"mv_blood_ocean · Blast", color:"#c84a5e", shape:"wave", anim:"generic", status:"sample", note:"血浪翻涌 · 死亡/血系"},
-      {id:"concept_null", title:"概念归零", cls:"ConceptNullFx", trigger:"mv_concept_null · Strike", color:"#b98cff", shape:"shatter", anim:"generic", status:"sample", note:"概念消解 · 碎块归零"},
-      {id:"death_ferry", title:"渡亡", cls:"DeathFerryFx", trigger:"mv_death_ferry · Slash", color:"#9a94d8", shape:"arc", anim:"generic", status:"sample", note:"渡魂之舟 · 死亡系斩弧"},
-      {id:"element_doom", title:"元素灾变", cls:"ElementDoomFx", trigger:"mv_element_doom · Beam", color:"#ff9a4d", shape:"beam", anim:"generic", status:"sample", note:"元素贯穿光束 · 灾变"},
-      {id:"fate_verdict", title:"天命裁决", cls:"FateVerdictFx", trigger:"mv_fate_verdict · Strike", color:"#ff8aa8", shape:"blade", anim:"generic", status:"sample", note:"裁决落刃 · 命运系"},
-      {id:"life_bloom", title:"生灵绽放", cls:"LifeBloomFx", trigger:"mv_life_bloom · Domain", color:"#6BDD8A", shape:"bloom", anim:"life_bloom", status:"sample", note:"落影+双反向法阵环+11荆棘+外4内3叶瓣+光柱白核金芒+近远光尘，1.50s 四段包络"},
-      {id:"machine_flood", title:"机械洪流", cls:"MachineFloodFx", trigger:"mv_machine_flood · Chain", color:"#ffd866", shape:"storm", anim:"generic", status:"sample", note:"机核电弧洪流 · 机械系"},
-      {id:"mind_abyss", title:"心智深渊", cls:"MindAbyssFx", trigger:"mv_mind_abyss · Domain", color:"#b98cff", shape:"abyss", anim:"generic", status:"sample", note:"心念漩涡 · 心识系"},
-      {id:"space_tear", title:"空间撕裂", cls:"SpaceTearFx", trigger:"mv_space_tear · Beam", color:"#bfe6ff", shape:"tear", anim:"space_tear", status:"sample", note:"四阶段 gather/open/stretch/close 黑缝开合"},
-      {id:"spirit_sense", title:"神识", cls:"SpiritSenseFx", trigger:"mv_spirit_sense · Domain", color:"#5fd8cf", shape:"ring", anim:"generic", status:"sample", note:"感知环扫 · 神识系"},
-      {id:"time_freeze", title:"时停", cls:"TimeFreezeFx", trigger:"mv_time_freeze · Domain", color:"#8ccfff", shape:"crystal", anim:"generic", status:"sample", note:"时间凝滞 · 冰晶定格"}
+      {id:"beast_avatar", title:"巨灵化身", en:"BeastAvatar", cls:"BeastAvatarFx", trigger:"mv_beast_avatar · Lunge", color:"#d06a58", shape:"beast", anim:"generic", status:"done", jump:"giant", mech:"Area · 半径 3.2 · weakened 3.5s", note:"已有「巨灵虚影」专门视图"},
+      {id:"blood_ocean", title:"血海", en:"BloodOcean", cls:"BloodOceanFx", trigger:"mv_blood_ocean · Blast", color:"#c84a5e", shape:"wave", anim:"generic", status:"sample", mech:"Burst · 半径 4.6 · slow 3s · 自愈 8%", note:"血浪翻涌 · 死亡/血系"},
+      {id:"concept_null", title:"概念归零", en:"ConceptNull", cls:"ConceptNullFx", trigger:"mv_concept_null · Strike", color:"#b98cff", shape:"shatter", anim:"generic", status:"sample", mech:"Area · 半径 4.0 · ds_rooted 2.0s", note:"概念消解 · 碎块归零"},
+      {id:"death_ferry", title:"渡亡", en:"DeathFerry", cls:"DeathFerryFx", trigger:"mv_death_ferry · Slash", color:"#9a94d8", shape:"arc", anim:"generic", status:"sample", mech:"Area · 半径 3.0 · weakened 5s", note:"渡魂之舟 · 死亡系斩弧"},
+      {id:"element_doom", title:"元素灾变", en:"ElementDoom", cls:"ElementDoomFx", trigger:"mv_element_doom · Beam", color:"#ff9a4d", shape:"beam", anim:"generic", status:"sample", mech:"Path ×4 · 半径 2.1 · weakened 4.5s", note:"元素贯穿光束 · 灾变"},
+      {id:"fate_verdict", title:"天命裁决", en:"FateVerdict", cls:"FateVerdictFx", trigger:"mv_fate_verdict · Strike", color:"#ff8aa8", shape:"blade", anim:"generic", status:"sample", mech:"Area · 半径 3.4 · ds_rooted 1.6s", note:"裁决落刃 · 命运系"},
+      {id:"life_bloom", title:"生灵绽放", en:"LifeBloom", cls:"LifeBloomFx", trigger:"mv_life_bloom · Domain", color:"#6BDD8A", shape:"bloom", anim:"life_bloom", status:"sample", mech:"Rally · 半径 4.5 · 自愈 12% + shield 5s", note:"落影+双反向法阵环+11荆棘+外4内3叶瓣+光柱白核金芒+近远光尘，1.50s 四段包络"},
+      {id:"machine_flood", title:"机械洪流", en:"MachineFlood", cls:"MachineFloodFx", trigger:"mv_machine_flood · Chain", color:"#ffd866", shape:"storm", anim:"generic", status:"sample", mech:"Chain ×3 · 半径 2.6 · slow 3s", note:"机核电弧洪流 · 机械系"},
+      {id:"mind_abyss", title:"心智深渊", en:"MindAbyss", cls:"MindAbyssFx", trigger:"mv_mind_abyss · Domain", color:"#b98cff", shape:"abyss", anim:"generic", status:"sample", mech:"Area · 半径 4.8 · weakened 5s", note:"心念漩涡 · 心识系"},
+      {id:"space_tear", title:"空间撕裂", en:"SpaceTear", cls:"SpaceTearFx", trigger:"mv_space_tear · Beam", color:"#bfe6ff", shape:"tear", anim:"space_tear", status:"sample", mech:"Path ×5 · 半径 2.4 · slow 3s", note:"四阶段 gather/open/stretch/close 黑缝开合"},
+      {id:"spirit_sense", title:"神识", en:"SpiritSense", cls:"SpiritSenseFx", trigger:"mv_spirit_sense · Domain", color:"#5fd8cf", shape:"ring", anim:"generic", status:"sample", mech:"Area · 半径 5.0 · ds_rooted 2.5s", note:"感知环扫 · 神识系"},
+      {id:"time_freeze", title:"时停", en:"TimeFreeze", cls:"TimeFreezeFx", trigger:"mv_time_freeze · Domain", color:"#8ccfff", shape:"crystal", anim:"generic", status:"sample", mech:"Area · 半径 5.2 · slow 4.5s", note:"时间凝滞 · 冰晶定格"}
     ]
   },
   {
@@ -60648,6 +60666,9 @@ Mounters["ultimate"] = (function(){
     var list=root.querySelector("#ult-list");
     var cv=root.querySelector("#ult-canvas"); var ctx=cv.getContext("2d");
     var nameEl=root.querySelector("#ult-name"), clsEl=root.querySelector("#ult-cls"), noteEl=root.querySelector("#ult-note");
+    var infoName=root.querySelector("#ult-info-name"), infoEn=root.querySelector("#ult-info-en"),
+        infoMech=root.querySelector("#ult-mech"), infoTable=root.querySelector("#ult-table"),
+        infoNote=root.querySelector("#ult-info-note");
     var playBtn=root.querySelector("#ult-play"), speedSel=root.querySelector("#ult-speed"), loopChk=root.querySelector("#ult-loop");
     var group=FX_INDEX.filter(function(g){return g.key==="ultimate";})[0];
     var items=group.items;
@@ -60664,6 +60685,11 @@ Mounters["ultimate"] = (function(){
     function select(){
       var it=items[cur];
       nameEl.textContent=it.title; clsEl.textContent=it.cls+" · "+it.trigger; noteEl.textContent=it.note;
+      infoName.textContent=it.title; infoEn.textContent=it.en||it.cls;
+      infoMech.textContent=it.mech||"—";
+      var rows=[["贴图数",it.tex],["排序层",it.layer],["峰值部件",it.parts],["世界占位（格）",it.size],["序列帧","6"]];
+      infoTable.innerHTML=rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+(r[1]!=null?r[1]:"—")+'</td></tr>';}).join("");
+      infoNote.textContent=it.note||"";
       list.querySelectorAll("button").forEach(function(bb,i){ bb.classList.toggle("active",i===cur); });
     }
     playBtn.onclick=function(){ playing=!playing; playBtn.textContent=playing?"暂停":"继续"; };
