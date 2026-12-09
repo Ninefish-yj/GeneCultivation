@@ -59484,7 +59484,7 @@ var FX_INDEX = [
       {id:"fate_verdict", title:"天命裁决", en:"FateVerdict", cls:"FateVerdictFx", trigger:"mv_fate_verdict · Strike", color:"#ff8aa8", shape:"blade", anim:"generic", status:"sample", mech:"Area · 半径 3.4 · ds_rooted 1.6s", note:"裁决落刃 · 命运系"},
       {id:"life_bloom", title:"生灵绽放", en:"LifeBloom", cls:"LifeBloomFx", trigger:"mv_life_bloom · Domain", color:"#6BDD8A", shape:"bloom", anim:"life_bloom", status:"sample", mech:"Rally · 半径 4.5 · 自愈 12% + shield 5s", note:"落影+双反向法阵环+11荆棘+外4内3叶瓣+光柱白核金芒+近远光尘，1.50s 四段包络"},
       {id:"machine_flood", title:"机械洪流", en:"MachineFlood", cls:"MachineFloodFx", trigger:"mv_machine_flood · Chain", color:"#ffd866", shape:"storm", anim:"generic", status:"sample", mech:"Chain ×3 · 半径 2.6 · slow 3s", note:"机核电弧洪流 · 机械系"},
-      {id:"mind_abyss", title:"心智深渊", en:"MindAbyss", cls:"MindAbyssFx", trigger:"mv_mind_abyss · Domain", color:"#b98cff", shape:"abyss", anim:"generic", status:"sample", mech:"Area · 半径 4.8 · weakened 5s", note:"心念漩涡 · 心识系"},
+      {id:"mind_abyss", title:"心智深渊", en:"MindAbyss", cls:"MindAbyssFx", trigger:"mv_mind_abyss · Domain", color:"#b98cff", shape:"abyss", anim:"mind_abyss", status:"sample", mech:"Area · 半径 4.8 · weakened 5s", note:"心念漩涡 · 心识系"},
       {id:"space_tear", title:"空间撕裂", en:"SpaceTear", cls:"SpaceTearFx", trigger:"mv_space_tear · Beam", color:"#bfe6ff", shape:"tear", anim:"space_tear", status:"sample", mech:"Path ×5 · 半径 2.4 · slow 3s", note:"四阶段 gather/open/stretch/close 黑缝开合"},
       {id:"spirit_sense", title:"神识", en:"SpiritSense", cls:"SpiritSenseFx", trigger:"mv_spirit_sense · Domain", color:"#5fd8cf", shape:"ring", anim:"generic", status:"sample", mech:"Area · 半径 5.0 · ds_rooted 2.5s", note:"感知环扫 · 神识系"},
       {id:"time_freeze", title:"时停", en:"TimeFreeze", cls:"TimeFreezeFx", trigger:"mv_time_freeze · Domain", color:"#8ccfff", shape:"crystal", anim:"generic", status:"sample", mech:"Area · 半径 5.2 · slow 4.5s", note:"时间凝滞 · 冰晶定格"}
@@ -60094,6 +60094,20 @@ Mounters["ultimate"] = (function(){
       var aa=1-d; this.blend(x,y,r,g,b,a*aa*aa*aa);
     }
   };
+  // Shade：椭圆域内上亮下暗的灰度体积渐变（等价 UltimateCanvas.Shade）
+  Baker.prototype.shade=function(cx,cy,rx,ry,top,bottom,alpha){
+    if(rx<=0.01||ry<=0.01) return;
+    var y0=Math.floor(cy-ry), y1=Math.ceil(cy+ry), x0=Math.floor(cx-rx), x1=Math.ceil(cx+rx);
+    for(var y=y0;y<=y1;y++){
+      var t=clamp01((y+0.5-(cy-ry))/(ry*2));
+      var v=lerp(top,bottom,1-t);
+      for(var x=x0;x<=x1;x++){
+        var dx=(x+0.5-cx)/rx, dy=(y+0.5-cy)/ry;
+        if(dx*dx+dy*dy>=1) continue;
+        this.blend(x,y,v,v,v,alpha);
+      }
+    }
+  };
   Baker.prototype.toSprite=function(pvx,pvy){
     var cv=document.createElement("canvas"); cv.width=this.w; cv.height=this.h;
     var c=cv.getContext("2d"); var im=c.createImageData(this.w,this.h);
@@ -60437,6 +60451,98 @@ Mounters["ultimate"] = (function(){
     return T;
   }
 
+  // ===== MindAbyss Art 逐像素烘焙（缓存；公式照 MindAbyssFx.cs Art 内部类） =====
+  var abyssArt=null;
+  var APUR=[0.227,0.102,0.361], ABLU=[0.357,0.247,0.658];
+  function makeTentacle(wdt,scl,dark){
+    var c=new Baker(wdt,320), cx=wdt*0.5;
+    var xs=[0,1,7,-7,9,-2,4], ys=[4,58,110,162,214,264,314], wd=[19,16,13,10,7.5,5,2.4];
+    for(var seg=0;seg<6;seg++){
+      var ax=cx+xs[seg]*scl, ay=ys[seg], bx=cx+xs[seg+1]*scl, by=ys[seg+1];
+      for(var sub=0;sub<4;sub++){
+        var t0=sub*0.25, t1=(sub+1)*0.25;
+        var px0=lerp(ax,bx,t0), py0=lerp(ay,by,t0), px1=lerp(ax,bx,t1), py1=lerp(ay,by,t1);
+        var w=lerp(wd[seg],wd[seg+1],(t0+t1)*0.5)*scl;
+        c.line(px0,py0,px1,py1,w*2.0,0.16,0.07,0.26,0.28);
+        c.line(px0,py0,px1,py1,w,0.50*dark,0.30*dark,0.76*dark,0.96);
+        c.line(px0,py0,px1,py1,w*0.42,0.80*dark,0.62*dark,0.98*dark,0.85);
+      }
+    }
+    c.disc(cx,8,14*scl,9*scl,0.30,0.15,0.46,0.9);
+    c.glow(cx,312,10*scl,0.85*dark,0.68*dark,1,0.9);
+    return c.toSprite(0.5,0);
+  }
+  function buildAbyssArt(){
+    var A={};
+    // Shadow 256 (0.5,0.5)：Shade 体积 + 黑紫暗影场
+    (function(){
+      var c=new Baker(256,256);
+      c.shade(128,132,116,110,0.20,0,0.55);
+      for(var y=0;y<256;y++) for(var x=0;x<256;x++){
+        var dx=(x+0.5-128)/126, dy=(y+0.5-128)/126, d=Math.sqrt(dx*dx+dy*dy);
+        if(d>=1) continue;
+        c.blend(x,y,0.02,0.01,0.03,(1-d)*(1-d)*0.62);
+      }
+      A.shadow=c.toSprite(0.5,0.5);
+    })();
+    // Halo 512 (0.5,0.5)：白晕 + 白环，renderer 染幽蓝，预乘紫
+    (function(){
+      var c=new Baker(512,512);
+      c.glow(256,256,252,ABLU[0],ABLU[1],ABLU[2],0.55);
+      c.ring(256,256,236,9,ABLU[0],ABLU[1],ABLU[2],0.45);
+      A.halo=c.toSprite(0.5,0.5);
+    })();
+    // Pit 512 (0.5,0.5)：井壁多层椭圆渐变 + 刻痕环 + 冷边 + 6 弧刻痕
+    (function(){
+      var c=new Baker(512,512);
+      c.glow(256,256,256,APUR[0],APUR[1],APUR[2],0.7);
+      var disc=[[236,0.150,0.060,0.250,0.97],[214,0.120,0.048,0.205,0.98],[190,0.092,0.036,0.160,1],[164,0.062,0.023,0.110,1],[136,0.036,0.012,0.066,1],[106,0.014,0.004,0.026,1],[78,0,0,0,1]];
+      disc.forEach(function(d){ c.disc(256,256,d[0],d[0],d[1],d[2],d[3],d[4]); });
+      c.ring(256,256,202,6,0.30,0.14,0.46,0.55);
+      c.ring(256,256,150,5,0.24,0.10,0.38,0.42);
+      c.ring(256,256,228,9,0.42,0.20,0.62,0.9);
+      c.ring(256,256,234,3,ABLU[0],ABLU[1],ABLU[2],0.6);
+      for(var i=0;i<6;i++) c.arc(256,256,219,7,i*60+12,30,0.52,0.28,0.78,0.45);
+      A.pit=c.toSprite(0.5,0.5);
+    })();
+    // SwirlA 384：四弧正向
+    (function(){
+      var c=new Baker(384,384);
+      c.arc(192,192,158,11,10,112,0.46,0.27,0.72,0.82);
+      c.arc(192,192,120,9,150,100,0.42,0.24,0.66,0.72);
+      c.arc(192,192,84,7,250,84,0.38,0.21,0.60,0.62);
+      c.arc(192,192,52,5,322,120,0.34,0.18,0.54,0.55);
+      A.swirlA=c.toSprite(0.5,0.5);
+    })();
+    // SwirlB 384：三弧反向（renderer 染 0.82,0.82,0.94，预乘）
+    (function(){
+      var c=new Baker(384,384);
+      c.arc(192,192,170,9,72,92,0.36*0.82,0.20*0.82,0.58*0.94,0.62);
+      c.arc(192,192,138,8,200,108,0.33*0.82,0.17*0.82,0.52*0.94,0.55);
+      c.arc(192,192,100,6,284,88,0.30*0.82,0.15*0.82,0.47*0.94,0.5);
+      A.swirlB=c.toSprite(0.5,0.5);
+    })();
+    // Crest 512：冷光边环 + 12 短弧（renderer 染紫，预乘）
+    (function(){
+      var c=new Baker(512,512), cr=0.55,cg=0.42,cb=0.92;
+      c.ring(256,256,231,4,cr,cg,cb,0.85);
+      for(var i=0;i<12;i++) c.arc(256,256,231,7,i*30,12,cr,cg,cb,0.8);
+      A.crest=c.toSprite(0.5,0.5);
+    })();
+    A.tentacle=makeTentacle(96,1,1);
+    A.tentacleThin=makeTentacle(64,0.62,0.72);
+    // Mote 32×64
+    (function(){
+      var c=new Baker(32,64);
+      c.glow(16,32,15,0.62,0.40,0.92,0.85);
+      c.disc(16,32,5.5,8.5,0.74,0.54,1,0.98);
+      c.line(16,30,16,56,2.2,0.48,0.28,0.74,0.5);
+      c.disc(16,32,3,4,1,0.94,1,0.95);
+      A.mote=c.toSprite(0.5,0.5);
+    })();
+    return A;
+  }
+
   // ---- LifeBloom 舞台移植（依据 LifeBloomFx.cs，Scale=1 普通段位）----
   var BLOOM_DUR=1.50;
   function drawLifeBloom(ctx,it,age,cx,cy){
@@ -60649,6 +60755,61 @@ Mounters["ultimate"] = (function(){
     }
   }
 
+  // ---- MindAbyss 舞台移植：深渊黑紫圆口 + 双向旋涡 + 8 触须 + 16 坠落光尘 ----
+  var ABYSS_DUR=1.40;
+  function drawMindAbyss(ctx,it,age,cx,cy){
+    if(!abyssArt) abyssArt=buildAbyssArt();
+    var k=1;
+    var open=smooth(invLerp(0,0.34,age));
+    var fade=1-smooth(invLerp(ABYSS_DUR*0.84,ABYSS_DUR,age));
+    var sink=smooth(invLerp(ABYSS_DUR*0.84,ABYSS_DUR,age));
+    var opening=open*(1-sink*0.9);
+    if(opening<=0.01) return;
+    var pitW=6.1*k*lerp(0.34,1,open)*(1-sink*0.42);
+    var pitH=pitW*0.45;
+    var pul=pulse(age,0.7);
+
+    placeArt(ctx,abyssArt.shadow,cx,cy+pitH*0.05*PX,pitW*1.42,pitH*1.55,0,fade*0.9);
+    placeArt(ctx,abyssArt.halo,cx,cy,pitW*1.16,pitH*1.16,0,fade*opening*(0.34+0.26*pul));
+    placeArt(ctx,abyssArt.pit,cx,cy,pitW,pitH,0,fade);
+    placeArt(ctx,abyssArt.crest,cx,cy,pitW*(1.01+0.03*pul),pitH*(1.01+0.03*pul),0,fade*opening*(0.42+0.38*pul));
+    placeArt(ctx,abyssArt.swirlA,cx,cy,pitW*0.86,pitH*0.86,age*17,fade*opening*(0.50+0.18*pulse(age,0.9)));
+    placeArt(ctx,abyssArt.swirlB,cx,cy,pitW*0.70,pitH*0.70,-age*11.5,fade*opening*(0.42+0.16*pulse(age,1.3)));
+
+    for(var i=0;i<8;i++){
+      var near=i>=4;
+      var h1=hash01(i*91+7), h2=hash01(i*57+23), h3=hash01(i*33+5);
+      var baseAng=12+(i%4)*52+(near?10:0);
+      var angDeg=baseAng+(h1-0.5)*16, rad=angDeg*DEG;
+      var edgeX=Math.cos(rad)*pitW*0.30, edgeY=Math.sin(rad)*pitH*0.30;
+      var t0=0.14+0.32*h2, t1=t0+0.52+0.34*h3;
+      var et=clamp01((age-t0)/Math.max(0.001,t1-t0));
+      var env=Math.sin(et*Math.PI);
+      if(env<=0.02) continue;
+      var reach=env*(near?1:0.74)*(0.85+0.35*h1);
+      var sway=Math.sin(age*6.2+i*1.7)*11*env+Math.sin(age*2.3+i)*5;
+      var rot=angDeg-90-sway;
+      var lenW=(near?2.9:2.25)*k*reach;
+      var alpha=fade*opening*env*(near?1:0.82);
+      placeArt(ctx,near?abyssArt.tentacle:abyssArt.tentacleThin,cx+edgeX*PX,cy-edgeY*PX,lenW,lenW,rot,alpha);
+    }
+    for(var m=0;m<16;m++){
+      var mnear=m>=8;
+      var sx=hash01(m*41+7), sy=hash01(m*67+19), mh=hash01(m*29+13);
+      var delay=0.08+0.62*sx, fallDur=mnear?(0.5+0.18*mh):(0.78+0.24*mh);
+      var t=(age-delay)/Math.max(0.001,fallDur);
+      if(t<=0||t>=1) continue;
+      var appear=smooth(clamp01(t*6)), vanish=1-smooth(clamp01((t-0.66)/0.34));
+      var alpha=fade*appear*vanish*(mnear?1:0.7);
+      var startY=pitH*0.5+(mnear?3.6:2.9)+sy*1.6, endY=pitH*0.06;
+      var drop=t*t, y=lerp(startY,endY,drop);
+      var spread=(sy*2-1)*(mnear?2.5:1.8);
+      var x=spread*(1-drop)+Math.sin(age*7+m*1.3)*0.1*(1-t);
+      var size=(mnear?0.24:0.16)*k*(0.8+0.45*sx);
+      placeArt(ctx,abyssArt.mote,cx+x*PX,cy-y*PX,size,size*1.9,0,alpha);
+    }
+  }
+
   // 兜底舞台占位：未逐条复刻的条目，中心放大环 + 光点
   function fallback(ctx,it,age,cx,cy){
     var env=0.5+0.5*Math.sin(age/1.4*Math.PI);
@@ -60674,7 +60835,7 @@ Mounters["ultimate"] = (function(){
     var items=group.items;
     var cur=0, playing=true, speed=1, loop=true, last=performance.now(), clock=0;
     var ground=StageShell.makeGround(W,H), vig=StageShell.makeVignette(W,H);
-    var DUR={life_bloom:BLOOM_DUR, space_tear:TEAR_DUR};
+    var DUR={life_bloom:BLOOM_DUR, space_tear:TEAR_DUR, mind_abyss:ABYSS_DUR};
 
     items.forEach(function(it,i){
       var b=document.createElement("button");
@@ -60706,6 +60867,7 @@ Mounters["ultimate"] = (function(){
       StageShell.drawUnitSprite(ctx,{x:CX-46,y:GY,flip:false,glow:0.1,scale:1,kind:(cur%2?"male":"female"),seed:cur+7,t:age,aura:0.14,height:22});
       if(it.anim==="life_bloom") drawLifeBloom(ctx,it,age,CX,GY);
       else if(it.anim==="space_tear") drawSpaceTearStage(ctx,it,age,CX,GY);
+      else if(it.anim==="mind_abyss") drawMindAbyss(ctx,it,age,CX,GY);
       else fallback(ctx,it,age,CX,GY);
       ctx.globalAlpha=1;
       ctx.drawImage(vig,0,0,W,H);
