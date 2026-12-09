@@ -635,6 +635,25 @@ margin:10px 0 0 18px;font-size:12px;color:var(--sub);line-height:1.7
   .v-gallery button:hover{background:var(--accent-soft)}
   .v-gallery select{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px}
 
+  /* ===== 终极演出大舞台 ===== */
+  .v-ultimate .wrap{max-width:1080px;margin:0 auto;padding:18px 20px 30px}
+  .v-ultimate .ult-stage-row{display:flex;gap:14px;margin-top:14px;align-items:flex-start}
+  .v-ultimate .ult-list{width:168px;flex:none;display:flex;flex-direction:column;gap:6px;max-height:270px;overflow-y:auto}
+  .v-ultimate .ult-list button{background:var(--panel);color:var(--sub);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:2px}
+  .v-ultimate .ult-list button b{color:var(--txt);font-weight:600;font-size:12.5px}
+  .v-ultimate .ult-list button span{font-size:10.5px;color:var(--sub)}
+  .v-ultimate .ult-list button.active{border-color:var(--accent);background:var(--accent-soft)}
+  .v-ultimate .ult-main{flex:1;min-width:0}
+  .v-ultimate .ult-stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px #1b1f20}
+  .v-ultimate .ult-stage canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+  .v-ultimate .ult-hud{position:absolute;left:12px;top:10px;font-size:12px;color:#f0d79a;opacity:.9;text-shadow:0 1px 2px #000}
+  .v-ultimate .ult-hud b{color:#fff3d0;font-weight:500}
+  .v-ultimate .ult-controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:12px;font-size:12px;color:var(--sub)}
+  .v-ultimate .ult-controls button{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer}
+  .v-ultimate .ult-controls select{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px}
+  .v-ultimate .ult-controls #ult-note{margin-left:auto;max-width:55%;font-size:11px;line-height:1.5}
+  @media (max-width:760px){ .v-ultimate .ult-stage-row{flex-direction:column} .v-ultimate .ult-list{width:100%;flex-direction:row;flex-wrap:wrap;max-height:none} }
+
   /* ===== 总览目录表 ===== */
   .v-overview .wrap{max-width:1080px;margin:0 auto;padding:18px 20px 30px}
   .v-overview .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
@@ -895,14 +914,31 @@ margin:10px 0 0 18px;font-size:12px;color:var(--sub);line-height:1.7
   </div>
 </section>
 
-<section class="sample v-gallery" data-key="ultimate" hidden>
+<section class="sample v-ultimate" data-key="ultimate" hidden>
   <div class="wrap">
     <header class="topbar">
       <h1>终极演出 · 12 段大招</h1>
-      <span class="sub">招式导演按 MoveKind 编排的终局演出；配色走 TierColor 段位色，主题色取自各 Fx 内部实现。样板为 2D 编排观感基准，观感以实机为准</span>
+      <span class="sub">招式导演按 MoveKind 编排的终局演出；480×270 舞台，参照单位与特效同屏，比例按世界单位锚定。样板为 2D 编排观感基准，观感以实机为准</span>
     </header>
-    <div class="controls" id="ultimate-controls"></div>
-    <div class="grid" id="ultimate-grid"></div>
+    <div class="ult-stage-row">
+      <aside class="ult-list" id="ult-list"></aside>
+      <main class="ult-main">
+        <div class="ult-stage">
+          <canvas id="ult-canvas" width="480" height="270"></canvas>
+          <div class="ult-hud"><b id="ult-name">—</b>　<span id="ult-cls"></span></div>
+        </div>
+        <div class="ult-controls">
+          <button id="ult-play">暂停</button>
+          <select id="ult-speed">
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+          </select>
+          <label><input type="checkbox" id="ult-loop" checked> 循环</label>
+          <span id="ult-note"></span>
+        </div>
+      </main>
+    </div>
   </div>
 </section>
 
@@ -59953,6 +59989,282 @@ var Gallery = (function(){
   return {mount:mount};
 })();
 
+Mounters["ultimate"] = (function(){
+  'use strict';
+  var W=480,H=270,CX=W/2,GY=202,PX=12; // PX: 1 世界单位 → 画布像素，对齐 giant TILE=12
+  var DEG=Math.PI/180;
+  function clamp01(v){ return v<0?0:v>1?1:v; }
+  function smooth(t){ t=clamp01(t); return t*t*(3-2*t); }
+  function invLerp(a,b,x){ return clamp01((x-a)/(b-a)); }
+  function pulse(age,hz){ return 0.5+0.5*Math.sin(age*hz*2*Math.PI); }
+  function lerp(a,b,t){ return a+(b-a)*t; }
+  function rgba(col,a){ return "rgba("+Math.round(col[0])+","+Math.round(col[1])+","+Math.round(col[2])+","+clamp01(a)+")"; }
+  function h1(x){ return StageShell.hash(x, x*0.37+0.13); }
+  var LF=[107,227,138], GD=[255,233,168], DK=[31,77,46];
+
+  // ---- LifeBloom 舞台移植（依据 LifeBloomFx.cs，Scale=1 普通段位）----
+  var BLOOM_DUR=1.50;
+  function drawLifeBloom(ctx,it,age,cx,cy){
+    var grow=smooth(invLerp(0.02,0.50,age));
+    var surge=smooth(invLerp(0.36,0.76,age));
+    var fade=1-smooth(invLerp(1.08,BLOOM_DUR,age));
+    var tail=smooth(invLerp(0.96,BLOOM_DUR,age));
+    if(fade<=0.004) return;
+    var k=PX;
+
+    // Shadow 落影
+    var shW=3.1*k*(0.45+0.55*grow), shH=0.42*k;
+    ctx.globalCompositeOperation="source-over";
+    var sg=ctx.createRadialGradient(cx,cy,1,cx,cy,shW);
+    sg.addColorStop(0,rgba([0,0,0],fade*0.60*grow)); sg.addColorStop(1,rgba([0,0,0],0));
+    ctx.save(); ctx.translate(cx,cy); ctx.scale(1,shH/shW); ctx.fillStyle=sg;
+    ctx.beginPath(); ctx.arc(0,0,shW,0,Math.PI*2); ctx.fill(); ctx.restore();
+
+    // RingOuter 外环（顺时针 age*14°/s）
+    var rOut=(1.45+2.35*grow+0.45*surge)*k;
+    var ringA=fade*0.88*(0.35+0.65*grow);
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(age*14*DEG); ctx.scale(1,0.44);
+    ctx.globalCompositeOperation="lighter";
+    ctx.lineWidth=3.2; ctx.strokeStyle=rgba(LF,ringA*0.90);
+    ctx.beginPath(); ctx.arc(0,0,rOut,0,Math.PI*2); ctx.stroke();
+    ctx.lineWidth=1.4; ctx.strokeStyle=rgba([170,235,190],ringA*0.55);
+    ctx.beginPath(); ctx.arc(0,0,rOut-4,0,Math.PI*2); ctx.stroke();
+    ctx.restore();
+
+    // RingInner 内环（逆时针 age*24°/s）
+    var rIn=(1.05+1.55*grow+0.30*surge)*k;
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(-age*24*DEG); ctx.scale(1,0.44);
+    ctx.lineWidth=2.0; ctx.strokeStyle=rgba([220,245,228],ringA*0.78*0.85);
+    ctx.beginPath(); ctx.arc(0,0,rIn,0,Math.PI*2); ctx.stroke();
+    ctx.lineWidth=1.2; ctx.strokeStyle=rgba(LF,ringA*0.78*0.55);
+    ctx.beginPath(); ctx.arc(0,0,rIn-4,0,Math.PI*2); ctx.stroke();
+    ctx.restore();
+    ctx.globalCompositeOperation="source-over";
+
+    // Spot 地面光斑
+    var spotR=(1.00+1.90*grow)*k;
+    var spotA=fade*(0.28+0.58*surge)*(0.78+0.22*pulse(age,0.85));
+    ctx.save(); ctx.translate(cx,cy); ctx.scale(1,0.46); ctx.rotate(age*5*DEG);
+    var spg=ctx.createRadialGradient(0,0,2,0,0,spotR);
+    spg.addColorStop(0,rgba(GD,spotA*0.9)); spg.addColorStop(0.5,rgba(LF,spotA*0.35)); spg.addColorStop(1,rgba(LF,0));
+    ctx.fillStyle=spg; ctx.beginPath(); ctx.arc(0,0,spotR,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+
+    // Thorn 荆棘 11
+    var THORN=11;
+    for(var i=0;i<THORN;i++){
+      var h=h1;
+      var u=h(i*7+1), v=h(i*13+2), w=h(i*29+3);
+      var base=i*360/THORN+9+(u-0.5)*10;
+      var d0=0.20+v*0.22;
+      var o=smooth(invLerp(d0,d0+0.34,age));
+      var rad=(2.45+1.15*o)*k*(0.88+w*0.24);
+      var sa=Math.sin(base*DEG), ca=Math.cos(base*DEG);
+      var len=(0.55+0.50*o)*k*(0.85+u*0.45); len*=lerp(0.55,1,Math.abs(sa));
+      var wid=len*(0.40+v*0.10);
+      var rot=Math.atan2(sa*0.46,ca)/DEG-90+(v-0.5)*16;
+      var a=fade*0.72*o*(0.55+0.45*(1-o*0.4));
+      var tx=cx+ca*rad, ty=cy-sa*rad;
+      ctx.save(); ctx.translate(tx,ty); ctx.rotate(rot*DEG);
+      ctx.globalCompositeOperation="source-over";
+      var tg=ctx.createLinearGradient(0,-len/2,0,len/2);
+      tg.addColorStop(0,rgba(LF,a*0.9)); tg.addColorStop(1,rgba(DK,a*0.85));
+      ctx.fillStyle=tg;
+      ctx.beginPath(); ctx.ellipse(0,0,wid/2,len/2,0,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    }
+
+    // 外瓣 4（暗，逆时针 -age*17°/s）
+    var OUTER=[22,112,202,292];
+    OUTER.forEach(function(b,i){
+      var hashv=h1(i*17+5);
+      var delay=0.09+hashv*0.13;
+      var o=smooth(invLerp(delay,delay+0.36,age));
+      var ang=b-age*17;
+      var rad=(0.62+1.10*o)*k;
+      var sa=Math.sin(ang*DEG), ca=Math.cos(ang*DEG);
+      var len=(1.35+2.45*o)*k; len*=lerp(0.66,1,Math.abs(sa));
+      var wid=(0.62+0.88*o)*k;
+      var a=o*fade*(1-tail*0.8)*0.62;
+      var tx=cx+ca*rad, ty=cy-sa*rad;
+      ctx.save(); ctx.translate(tx,ty); ctx.rotate(ang*DEG+Math.PI/2);
+      var pg=ctx.createLinearGradient(0,0,0,-len);
+      pg.addColorStop(0,rgba(DK,a)); pg.addColorStop(1,rgba(LF,a*0.7));
+      ctx.fillStyle=pg;
+      ctx.beginPath(); ctx.ellipse(0,-len/2,wid/2,len/2,0,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+    });
+
+    // 内瓣 3（亮，顺时针 +age*25°/s）
+    var INNER=[90,210,330];
+    INNER.forEach(function(b,i){
+      var hashv=h1(i*31+9);
+      var delay=0.03+hashv*0.09;
+      var o=smooth(invLerp(delay,delay+0.32,age));
+      var ang=b+age*25;
+      var rad=(0.42+0.82*o)*k;
+      var sa=Math.sin(ang*DEG), ca=Math.cos(ang*DEG);
+      var len=(1.10+2.10*o)*k; len*=lerp(0.64,1,Math.abs(sa));
+      var wid=(0.52+0.78*o)*k;
+      var a=o*fade*(1-tail*0.8)*0.95;
+      var tx=cx+ca*rad, ty=cy-sa*rad;
+      ctx.save(); ctx.translate(tx,ty); ctx.rotate(ang*DEG+Math.PI/2);
+      var pg=ctx.createLinearGradient(0,0,0,-len);
+      pg.addColorStop(0,rgba(LF,a)); pg.addColorStop(1,rgba([235,255,240],a*0.85));
+      ctx.fillStyle=pg;
+      ctx.beginPath(); ctx.ellipse(0,-len/2,wid/2,len/2,0,0,Math.PI*2); ctx.fill();
+      // 中脉
+      ctx.strokeStyle=rgba([255,255,255],a*0.5); ctx.lineWidth=1.2;
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-len*0.9); ctx.stroke();
+      ctx.restore();
+    });
+
+    // 光柱
+    var beamOn=smooth(invLerp(0.14,0.46,age));
+    var bw=(0.40+0.26*surge)*k*(0.55+0.45*beamOn);
+    var bh=(3.45+2.75*surge)*k;
+    var ba=fade*beamOn*(0.84+0.16*pulse(age,0.7));
+    ctx.globalCompositeOperation="lighter";
+    var bg=ctx.createLinearGradient(0,cy,0,cy-bh);
+    bg.addColorStop(0,rgba(LF,ba*0.95*0.2)); bg.addColorStop(0.6,rgba(LF,ba*0.95*0.5)); bg.addColorStop(1,rgba(LF,ba*0.95*0.15));
+    ctx.fillStyle=bg; ctx.fillRect(cx-bw/2,cy-bh,bw,bh);
+    // Core 白核
+    var cw=bw*0.46, ch=bh*0.97;
+    var cg=ctx.createLinearGradient(0,cy,0,cy-ch);
+    cg.addColorStop(0,rgba([255,255,255],ba*0.92*0.25)); cg.addColorStop(0.7,rgba([255,255,255],ba*0.92*0.8)); cg.addColorStop(1,rgba([255,255,255],ba*0.92*0.2));
+    ctx.fillStyle=cg; ctx.fillRect(cx-cw/2,cy-ch,cw,ch);
+    // Tip 金芒
+    var tipY=cy-bh*0.98, tipR=1.05*k/2;
+    ctx.save(); ctx.translate(cx,tipY); ctx.rotate(age*46*DEG);
+    ctx.fillStyle=rgba(GD,ba*0.55);
+    ctx.beginPath(); ctx.arc(0,0,tipR,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+
+    // 光尘 近9/远9
+    function moteLayer(count,near){
+      for(var m=0;m<count;m++){
+        var sx=h1(m*3+1+(near?0:40)), sy=h1(m*5+2+(near?0:40)), sz=h1(m*11+3+(near?0:40));
+        var delay=near?0.14+sx*0.72:0.24+sx*0.78;
+        var life=clamp01((age-delay)/(near?0.82:1.02));
+        if(life<=0||life>=1) continue;
+        var riseMax=near?(2.6+sz*3.4):(2.0+sz*2.4);
+        var size=near?(0.16+sz*0.11):(0.09+sz*0.06);
+        var rise=0.20+life*riseMax;
+        var ang=sy*2*Math.PI;
+        var rad=(0.45+sy*1.85)*(0.45+0.55*life);
+        var wob=Math.sin(age*5.2+m*1.4)*(near?0.16:0.10);
+        var mx=cx+Math.cos(ang)*rad*k+Math.sin(wob)*k;
+        var my=cy-rise*k;
+        var ma=(1-life)*fade*(near?0.90:0.55)*clamp01(life*6);
+        ctx.fillStyle=rgba(near?LF:GD,ma);
+        ctx.beginPath(); ctx.arc(mx,my,size*k/2,0,Math.PI*2); ctx.fill();
+      }
+    }
+    moteLayer(9,false); moteLayer(9,true);
+    ctx.globalCompositeOperation="source-over";
+  }
+
+  // ---- SpaceTear 舞台移植：四阶段 gather/open/stretch/close 竖直黑缝 ----
+  function drawSpaceTearStage(ctx,it,age,cx,cy){
+    var base=StageShell.hexRgb(it.color||"#bfe6ff");
+    var CYCLE=1.60, k=age/CYCLE;
+    var stage=k<0.22?0:k<0.45?1:k<0.78?2:3;
+    var open=stage===1?0.6:stage===2?1:stage===3?Math.max(0,1-(k-0.78)/0.22):0.05;
+    var slit=lerp(3,34,open);
+    var sy=cy-30, hh=80;
+    // 背景星尘
+    ctx.globalCompositeOperation="lighter";
+    for(var i=0;i<18;i++){
+      var a=h1(i+21), px=CX-120+a*240, py=60+h1(i+41)*120;
+      var tw=0.3+0.7*Math.abs(Math.sin(age*3+i));
+      ctx.fillStyle=rgba(base,0.5*tw);
+      ctx.beginPath(); ctx.arc(px,py,1.4,0,Math.PI*2); ctx.fill();
+    }
+    // 黑缝
+    ctx.globalCompositeOperation="source-over";
+    ctx.fillStyle="rgba(5,4,12,0.92)";
+    ctx.beginPath();
+    ctx.moveTo(cx-slit/2, sy-hh);
+    ctx.quadraticCurveTo(cx-slit*0.4, sy, cx-slit/2, sy+hh);
+    ctx.quadraticCurveTo(cx+slit*0.4, sy, cx+slit/2, sy+hh);
+    ctx.quadraticCurveTo(cx+slit*0.4, sy, cx+slit/2, sy-hh);
+    ctx.closePath(); ctx.fill();
+    // 缝缘高光
+    ctx.globalCompositeOperation="lighter";
+    ctx.strokeStyle=rgba(base,0.9); ctx.lineWidth=1.8;
+    ctx.beginPath(); ctx.moveTo(cx-slit/2,sy-hh); ctx.quadraticCurveTo(cx-slit*0.4,sy,cx-slit/2,sy+hh); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+slit/2,sy-hh); ctx.quadraticCurveTo(cx+slit*0.4,sy,cx+slit/2,sy+hh); ctx.stroke();
+    if(stage===2){
+      for(var j=0;j<8;j++){
+        var ang=h1(j+53)*Math.PI*2, rr=24+h1(j+67)*36;
+        ctx.fillStyle=rgba(base,0.7);
+        ctx.save(); ctx.translate(cx+Math.cos(ang)*slit*0.5, sy+Math.sin(ang)*rr*0.5); ctx.rotate(ang);
+        ctx.fillRect(-2,-2,4,4); ctx.restore();
+      }
+    }
+    ctx.globalCompositeOperation="source-over";
+  }
+
+  // 兜底舞台占位：未逐条复刻的条目，中心放大环 + 光点
+  function fallback(ctx,it,age,cx,cy){
+    var env=0.5+0.5*Math.sin(age/1.4*Math.PI);
+    var base=StageShell.hexRgb(it.color||"#888888");
+    ctx.globalCompositeOperation="lighter";
+    var g=ctx.createRadialGradient(cx,cy-30,4,cx,cy-30,70);
+    g.addColorStop(0,rgba(base,0.30*env)); g.addColorStop(1,rgba(base,0));
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    ctx.lineWidth=3; ctx.strokeStyle=rgba(base,0.8*env);
+    ctx.beginPath(); ctx.ellipse(cx,cy,52,22,0,0,Math.PI*2); ctx.stroke();
+    ctx.globalCompositeOperation="source-over";
+  }
+
+  function mount(root){
+    var list=root.querySelector("#ult-list");
+    var cv=root.querySelector("#ult-canvas"); var ctx=cv.getContext("2d");
+    var nameEl=root.querySelector("#ult-name"), clsEl=root.querySelector("#ult-cls"), noteEl=root.querySelector("#ult-note");
+    var playBtn=root.querySelector("#ult-play"), speedSel=root.querySelector("#ult-speed"), loopChk=root.querySelector("#ult-loop");
+    var group=FX_INDEX.filter(function(g){return g.key==="ultimate";})[0];
+    var items=group.items;
+    var cur=0, playing=true, speed=1, loop=true, last=performance.now(), clock=0;
+    var ground=StageShell.makeGround(W,H), vig=StageShell.makeVignette(W,H);
+    var DUR={life_bloom:BLOOM_DUR, space_tear:1.60};
+
+    items.forEach(function(it,i){
+      var b=document.createElement("button");
+      b.innerHTML="<b>"+it.title+"</b><span>"+it.cls+"</span>";
+      b.onclick=function(){ cur=i; clock=0; select(); };
+      list.appendChild(b);
+    });
+    function select(){
+      var it=items[cur];
+      nameEl.textContent=it.title; clsEl.textContent=it.cls+" · "+it.trigger; noteEl.textContent=it.note;
+      list.querySelectorAll("button").forEach(function(bb,i){ bb.classList.toggle("active",i===cur); });
+    }
+    playBtn.onclick=function(){ playing=!playing; playBtn.textContent=playing?"暂停":"继续"; };
+    speedSel.onchange=function(e){ speed=parseFloat(e.target.value); };
+    loopChk.onchange=function(e){ loop=e.target.checked; };
+
+    function frame(now){
+      var dt=Math.min(0.1,(now-last)/1000); last=now;
+      var it=items[cur], dur=DUR[it.anim]||1.4;
+      if(playing) clock+=dt*speed;
+      var age=clock%dur; if(!loop&&clock>dur) age=dur;
+      ctx.clearRect(0,0,W,H);
+      ctx.drawImage(ground,0,0,W,H);
+      StageShell.drawUnitSprite(ctx,{x:CX-46,y:GY,flip:false,glow:0.1,scale:1,kind:(cur%2?"male":"female"),seed:cur+7,t:age,aura:0.14,height:22});
+      if(it.anim==="life_bloom") drawLifeBloom(ctx,it,age,CX,GY);
+      else if(it.anim==="space_tear") drawSpaceTearStage(ctx,it,age,CX,GY);
+      else fallback(ctx,it,age,CX,GY);
+      ctx.globalAlpha=1;
+      ctx.drawImage(vig,0,0,W,H);
+      requestAnimationFrame(frame);
+    }
+    select();
+    requestAnimationFrame(frame);
+  }
+  return mount;
+})();
+
 Mounters["overview"] = function(root){
   var chips=root.querySelector("#ov-chips");
   var table=root.querySelector("#ov-table");
@@ -59982,7 +60294,6 @@ Mounters["overview"] = function(root){
   });
 };
 
-Mounters["ultimate"]  = function(root){ Gallery.mount(root,"ultimate"); };
 Mounters["primitive"] = function(root){ Gallery.mount(root,"primitive"); };
 Mounters["feedback"] = function(root){ Gallery.mount(root,"feedback"); };
 Mounters["ambient"]  = function(root){ Gallery.mount(root,"ambient"); };
