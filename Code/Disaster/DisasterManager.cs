@@ -31,6 +31,8 @@ namespace Code.Disaster
         public float VisualScale = 1f;
         public int NextPulseTime;
         public List<RiftModifiedTile> ModifiedTiles = new List<RiftModifiedTile>();
+        /// <summary>常驻定格帧句柄：裂隙持续期挂最大张开帧，消散时先行 Kill 再播收拢段。</summary>
+        public Code.Core.IFxHandle AnchorVisual;
     }
 
     public static partial class DisasterManager
@@ -236,6 +238,9 @@ namespace Code.Disaster
             try { FillRiftTerrain(rift); }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 裂隙地形撕裂异常: " + dsEx.Message); }
 
+            try { PlayRiftOpening(rift); }
+            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 裂隙虚空涌动异常: " + dsEx.Message); }
+
             DSDebug.Verbose(string.Format("[GeneCultivation] 虚空裂隙生成! 位置=({0:F0},{1:F0}) 强度={2:F1} 尺寸={3:F2} 屏障={4:F1}%",
                 x, y, rift.Power, rift.VisualScale, _barrierIntegrity));
         }
@@ -247,6 +252,7 @@ namespace Code.Disaster
             {
                 if (currentYear - r.BirthYear >= r.Duration)
                 {
+                    try { PlayRiftClosing(r); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[裂隙收拢] " + dsEx.Message); }
                     int restoredTiles = RestoreRiftVisualEffect(r);
                     DSDebug.Verbose(string.Format("[GeneCultivation] 虚空裂隙#{0} 已消散，已恢复{1}个地块", r.Id, restoredTiles));
                     return true;

@@ -102,6 +102,25 @@ namespace Code.Disaster
             }
         }
 
+        /// <summary>生成瞬间：播破开段并把最大张开帧挂成常驻定格（持续期不再周期重放）。</summary>
+        private static void PlayRiftOpening(VoidRift rift)
+        {
+            if (rift == null || World.world == null) return;
+            RiftLook look = new RiftLook(rift.X, rift.Y, Mathf.Max(0.8f, rift.VisualScale));
+            rift.AnchorVisual = FxBridge.RiftOpening != null ? FxBridge.RiftOpening(look) : null;
+        }
+
+        /// <summary>消散：摘掉定格帧，播收拢段淡出（裂隙闭合、雾化消散）。</summary>
+        private static void PlayRiftClosing(VoidRift rift)
+        {
+            if (rift == null) return;
+            try { if (rift.AnchorVisual != null) { rift.AnchorVisual.Kill(); rift.AnchorVisual = null; } }
+            catch (System.Exception) { /* 句柄失效静默 */ }
+            if (World.world == null) return;
+            RiftLook look = new RiftLook(rift.X, rift.Y, Mathf.Max(0.8f, rift.VisualScale));
+            if (FxBridge.RiftClosing != null) FxBridge.RiftClosing(look);
+        }
+
 
         private static void ApplyBarrierBrokenEffect()
         {

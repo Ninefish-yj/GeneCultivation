@@ -193,6 +193,11 @@ namespace Code
             Code.Dimension.DimensionRealmManager.Init();
             Code.Realm.VanillaInteractionManager.Init();
 
+            // 装配虚空裂隙表现层：内容层（灾变）只描述"在哪、多大"，帧书演出挂到 FxBridge。
+            // 唯一接线点——漏了不会崩，但裂隙会只剩数据没有画面。
+            try { Code.Combat.Fx.VoidRiftFx.Register(); }
+            catch (System.Exception regEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 裂隙演出装配失败: " + regEx.Message); }
+
             Code.Realm.EraBridge.Init();
             Code.Realm.RealmJudge.RegisterTranscendentEra();
 
