@@ -63,14 +63,6 @@ namespace Code.Combat.Fx
 
         internal static void Tick()
         {
-            if (_ascendVeilTimer > 0f)
-            {
-                _ascendVeilTimer -= Mathf.Min(Time.unscaledDeltaTime, 0.05f);
-                if (_ascendVeilTimer <= 0f)
-                {
-                    CombatFxCinema.Undim(0.8f);
-                }
-            }
             long tSched = Code.Core.PerfMeter.Begin();
             try { TickScheduled(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxScheduled, tSched); }
             long tDash = Code.Core.PerfMeter.Begin();
@@ -84,7 +76,6 @@ namespace Code.Combat.Fx
 
             try { ParticleFieldDirector.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] ParticleFieldDirector: " + e.Message); }
             try { TrailSystem.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] TrailSystem: " + e.Message); }
-            try { DragonSerpentFx.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] DragonSerpentFx: " + e.Message); }
             try { UltimateDirector.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] UltimateDirector: " + e.Message); }
             try { Code.Combat.Moves.MoveScript.Tick(Time.unscaledDeltaTime); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] MoveScript: " + e.Message); }
             try { AmbientDirector.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] AmbientDirector: " + e.Message); }
@@ -143,7 +134,6 @@ namespace Code.Combat.Fx
             ParticleFieldDirector.Clear();
             TrailSystem.Clear();
             Code.Combat.DSTerrainDestruction.ClearRuntimeCaches();
-            DragonSerpentFx.Clear();
             Code.Combat.Fx.Inscription.InscriptionRingFx.Clear();
             ElementDoomFx.Clear();
             BeastAvatarFx.Clear();
@@ -175,7 +165,6 @@ namespace Code.Combat.Fx
             }
             _dashes.Clear();
             _hitCooldown.Clear();
-            _ascendVeilTimer = 0f;
         }
     }
 }

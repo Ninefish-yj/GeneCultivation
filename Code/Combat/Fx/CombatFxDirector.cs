@@ -6,7 +6,6 @@ namespace Code.Combat.Fx
 {
     public static partial class CombatFxDirector
     {
-        private static float _ascendVeilTimer;
         private const float MaxFullZoom = 85f;
         internal const float MaxCoreZoom = 260f;
 

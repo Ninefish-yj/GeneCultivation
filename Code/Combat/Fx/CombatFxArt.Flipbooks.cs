@@ -12,8 +12,7 @@ namespace Code.Combat.Fx
     // - Hand* 贴图：见 CombatFxArt.Handdrawn.cs，是加载期程序化烘焙单帧贴图，被多处在用，
     //   与 gc_* 死绑定帧书不是同一类，禁止误删/替换/改名。
     //
-    // #319：本轮不新增人形手绘帧书（美术资源线，外部目录已出包）；高阶突破复用既有
-    // DragonSerpent / Celestial / Dharma 链；如需强化程序化虚影，只复用既有原语，不新造图元/帧书。
+    // 不新增人形手绘帧书（美术资源线，外部目录已出包）；如需强化程序化虚影，只复用既有原语，不新造图元/帧书。
     internal enum FxFlipKind
     {
         Flame = 0,

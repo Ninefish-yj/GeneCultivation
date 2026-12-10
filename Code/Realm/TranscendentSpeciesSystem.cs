@@ -198,12 +198,6 @@ namespace Code.Realm
 
                 string geneticBoost = ScanAndApplyGeneticBoost(actor);
 
-                try
-                {
-                    Code.Combat.Fx.CombatFxDirector.AscensionCeremony(actor);
-                }
-                catch (System.Exception dsFxEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 登神升华演出失败: " + dsFxEx.Message); }
-
                 DSDebug.Verbose($"[GeneCultivation] {Code.Realm.TitleSuffixManager.GetBaseName(actor)} 突破登神级！脱离原种族成为独立种族（称号：{subspeciesTitle ?? "无"}），授予【完美生命】基因特质（突变分类、不可去除）。基因序列协调效应：{geneticBoost}");
             }
             catch (Exception e)
