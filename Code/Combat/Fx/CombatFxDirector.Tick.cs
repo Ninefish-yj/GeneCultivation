@@ -83,7 +83,6 @@ namespace Code.Combat.Fx
             try { Code.Combat.AI.CombatRead.Tick(Time.unscaledDeltaTime); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxCombatRead, tRead); }
 
             try { ParticleFieldDirector.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] ParticleFieldDirector: " + e.Message); }
-            try { ForceFieldDirector.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] ForceFieldDirector: " + e.Message); }
             try { TrailSystem.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] TrailSystem: " + e.Message); }
             try { DragonSerpentFx.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] DragonSerpentFx: " + e.Message); }
             try { UltimateDirector.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] UltimateDirector: " + e.Message); }
@@ -142,13 +141,9 @@ namespace Code.Combat.Fx
             CombatFxCore.Clear();
             CombatFxHitStop.Clear();
             ParticleFieldDirector.Clear();
-            ForceFieldDirector.Clear();
             TrailSystem.Clear();
             Code.Combat.DSTerrainDestruction.ClearRuntimeCaches();
             DragonSerpentFx.Clear();
-            CelestialAuraFx.Clear();
-            CosmicDomainFx.Clear();
-            DharmaFx.Clear();
             Code.Combat.Fx.Inscription.InscriptionRingFx.Clear();
             ElementDoomFx.Clear();
             BeastAvatarFx.Clear();

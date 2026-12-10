@@ -64,9 +64,6 @@
     <Compile Include="../Code/Combat/Fx/Ambience/ResidueKind.cs" Link="Source/ResidueKind.cs" />
     <Compile Include="../Code/Combat/Fx/Style/SeriesStyle.cs" Link="Source/SeriesStyle.cs" />
     <Compile Include="../Code/Combat/Fx/Style/SeriesStyleResolver.cs" Link="Source/SeriesStyleResolver.cs" />
-    <Compile Include="../Code/Combat/Fx/Celestial/CelestialOrbits.cs" Link="Source/CelestialOrbits.cs" />
-    <Compile Include="../Code/Combat/Fx/Cosmic/CosmicDomainLayout.cs" Link="Source/CosmicDomainLayout.cs" />
-    <Compile Include="../Code/Combat/Fx/Dharma/DharmaFigure.cs" Link="Source/DharmaFigure.cs" />
     <Compile Include="../Code/Combat/Moves/UltimateMechanic.cs" Link="Source/UltimateMechanic.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Runtime/RootedStatusResolver.cs" Link="Source/RootedStatusResolver.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Runtime/AbilityAnchor.cs" Link="Source/AbilityAnchor.cs" />

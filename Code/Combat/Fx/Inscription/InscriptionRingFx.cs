@@ -6,7 +6,7 @@ namespace Code.Combat.Fx.Inscription
 {
     /// <summary>
     /// 领域法阵双层字环演出（#453）：外环小篆铭文、内环卢恩，离线位图逐字摆环。
-    /// 独立 Root + 整棵销毁范式（同 DharmaFx），不走 CombatFxParticle 复用池，避免回池子节点残留。
+    /// 独立 Root + 整棵销毁范式，不走 CombatFxParticle 复用池，避免回池子节点残留。
     /// 几何/透明度口径对齐离线样板 seal-circle-preview；缺字位图跳过，不造伪篆、不以纹饰凑位。
     /// </summary>
     public static class InscriptionRingFx

@@ -216,7 +216,6 @@ namespace Code.UI
             GUILayout.Space(6f);
             GUILayout.Label("子系统存活（注册表计数）", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
             DrawStatusRow("粒子场", PerfMeterSafe(() => Code.Combat.Fx.ParticleFieldDirector.LiveCount).ToString(), Color.white);
-            DrawStatusRow("物理场", PerfMeterSafe(() => Code.Combat.Fx.ForceFieldDirector.LiveCount).ToString(), Color.white);
             DrawStatusRow("拖尾", PerfMeterSafe(() => Code.Combat.Fx.TrailSystem.LiveCount).ToString(), Color.white);
             DrawStatusRow("光龙", PerfMeterSafe(() => Code.Combat.Fx.DragonSerpentFx.LiveCount).ToString(), Color.white);
             DrawStatusRow("大招序列", PerfMeterSafe(() => Code.Combat.Fx.UltimateDirector.LiveCount).ToString(), Color.white);
