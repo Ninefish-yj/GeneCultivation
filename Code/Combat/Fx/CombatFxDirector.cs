@@ -74,29 +74,5 @@ namespace Code.Combat.Fx
         public static void EndSuppressSpellBurst() { if (_suppressSpellBurst > 0) _suppressSpellBurst--; }
 
 
-
-        internal static readonly Dictionary<Actor, float> _hitCooldown = new Dictionary<Actor, float>();
-        private static float _lastHitCooldownPrune = 0f;
-
-
-
-        private static float _lastHitShakeTime = -1f;
-
-        private static float _lastDeathBurstTime = -10f;
-
-
-        private static Sprite UnitSprite(Actor a)
-        {
-            try
-            {
-                if (a == null || a.asset == null) return null;
-                if (a.asset.ignore_generic_render || a.asset.has_avatar_prefab) return null;
-                Sprite s = a.hasColoredSprite() ? a.getLastColoredSprite() : null;
-                if (s == null) s = a.calculateMainSprite();
-                return s;
-            }
-            catch { return null; }
-        }
-
     }
 }

@@ -18,7 +18,6 @@ namespace Code
         private static DebugPanel _debugPanel;
         private static AbilityCodexPanel _divinePanel;
         private static Code.UI.PactCodexWindow _pactCodexPanel;
-        private static Code.UI.FxGalleryWindow _fxGallery;
         private static AnnualTickDriver _tickDriver;
         private static Harmony _harmony;
 
@@ -173,14 +172,6 @@ namespace Code
             GameObject pactObj = new GameObject("[GeneCultivation] PactCodex");
             UnityEngine.Object.DontDestroyOnLoad(pactObj);
             _pactCodexPanel = pactObj.AddComponent<Code.UI.PactCodexWindow>();
-
-            GameObject fxObj = new GameObject("[GeneCultivation] FxGallery");
-            UnityEngine.Object.DontDestroyOnLoad(fxObj);
-            _fxGallery = fxObj.AddComponent<Code.UI.FxGalleryWindow>();
-
-            try { Code.Combat.Fx.VoidRiftFx.Register(); }
-            catch (System.Exception regEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 空间系演出装配失败: " + regEx.Message); }
-
 
             GameObject tickObj = new GameObject("[GeneCultivation] AnnualTickDriver");
             UnityEngine.Object.DontDestroyOnLoad(tickObj);

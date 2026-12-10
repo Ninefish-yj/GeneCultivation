@@ -117,9 +117,6 @@ namespace Code.Core
         private static void PruneFxDictionaries(HashSet<long> aliveIds)
         {
             PruneActorDict(Code.Combat.Fx.ElementTraceFx._elemCache, aliveIds);
-
-            PruneActorDict(Code.Combat.Fx.CombatFxDirector._hitCooldown, aliveIds);
-            PruneActorDict(Code.Combat.Fx.CombatFxDirector._dashes, aliveIds);
         }
 
         private static void PruneGenomeDictionaries(HashSet<long> aliveIds)
@@ -177,10 +174,6 @@ namespace Code.Core
 
                 if (Code.Combat.Fx.ElementTraceFx._elemCache != null)
                     Code.Combat.Fx.ElementTraceFx._elemCache.Remove(deadActor);
-                if (Code.Combat.Fx.CombatFxDirector._hitCooldown != null)
-                    Code.Combat.Fx.CombatFxDirector._hitCooldown.Remove(deadActor);
-                if (Code.Combat.Fx.CombatFxDirector._dashes != null)
-                    Code.Combat.Fx.CombatFxDirector._dashes.Remove(deadActor);
 
                 if (Code.Realm.Genome.GeneStatBonus._applied != null)
                     Code.Realm.Genome.GeneStatBonus._applied.Remove(id);

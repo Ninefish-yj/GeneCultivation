@@ -8,68 +8,10 @@ namespace Code.Combat.Fx
     public static partial class CombatFxDirector
     {
 
-        internal sealed class DashState
-        {
-            public float OriginX;
-            public float Peak;
-            public float Timer;
-            public float Dur;
-        }
-
-        internal static readonly Dictionary<Actor, DashState> _dashes = new Dictionary<Actor, DashState>();
-        private static readonly List<Actor> _dashDeadBuf = new List<Actor>(8);
-
-        internal static void ActorDash(Actor a, Vector2 dir, float dist, float dur = 0.18f)
-        {
-            if (a == null || dir.sqrMagnitude < 0.0001f) return;
-            if (_dashes.TryGetValue(a, out var cur))
-            {
-                a.move_jump_offset = new Vector2(cur.OriginX, a.move_jump_offset.y);
-            }
-            Vector2 norm = dir.normalized;
-            _dashes[a] = new DashState
-            {
-                OriginX = a.move_jump_offset.x,
-                Peak = norm.x * dist,
-                Timer = dur,
-                Dur = dur
-            };
-            a.move_jump_offset = new Vector2(_dashes[a].OriginX + _dashes[a].Peak, a.move_jump_offset.y);
-        }
-
-        private static void TickDashes(float dt)
-        {
-            if (_dashes.Count == 0) return;
-            List<Actor> dead = _dashDeadBuf;
-            dead.Clear();
-            foreach (var kv in _dashes)
-            {
-                Actor a = kv.Key;
-                DashState s = kv.Value;
-                if (a == null || !a.isAlive())
-                {
-                    dead.Add(kv.Key);
-                    continue;
-                }
-                s.Timer -= dt;
-                float t = s.Dur > 0f ? Mathf.Clamp01(s.Timer / s.Dur) : 0f;
-                a.move_jump_offset = new Vector2(s.OriginX + s.Peak * t, a.move_jump_offset.y);
-                if (s.Timer <= 0f) dead.Add(kv.Key);
-            }
-            for (int i = 0; i < dead.Count; i++) _dashes.Remove(dead[i]);
-            dead.Clear();
-        }
-
-
         internal static void Tick()
         {
             long tSched = Code.Core.PerfMeter.Begin();
             try { TickScheduled(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxScheduled, tSched); }
-            long tDash = Code.Core.PerfMeter.Begin();
-            try { TickDashes(Time.unscaledDeltaTime); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxDash, tDash); }
-            long tSpot = Code.Core.PerfMeter.Begin();
-            try { CombatSpotlight.Tick(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxSpotlight, tSpot); }
-            ScreenFxLayer.Tick();
             Code.Integration.WorldfallBridge.DeferredTick();
             long tRead = Code.Core.PerfMeter.Begin();
             try { Code.Combat.AI.CombatRead.Tick(Time.unscaledDeltaTime); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxCombatRead, tRead); }
@@ -77,23 +19,6 @@ namespace Code.Combat.Fx
             try { UltimateDirector.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] UltimateDirector: " + e.Message); }
             try { Code.Combat.Moves.MoveScript.Tick(Time.unscaledDeltaTime); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] MoveScript: " + e.Message); }
             try { DomainFieldVisual.Tick(Time.unscaledDeltaTime); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] DomainFieldVisual: " + e.Message); }
-
-            if (Time.unscaledTime - _lastHitCooldownPrune > 60f)
-            {
-                _lastHitCooldownPrune = Time.unscaledTime;
-                if (_hitCooldown.Count > 0)
-                {
-                    var dead = new List<Actor>();
-                    foreach (var kv in _hitCooldown)
-                    {
-                        if (kv.Key == null || !kv.Key.isAlive()) dead.Add(kv.Key);
-                    }
-                    for (int i = 0; i < dead.Count; i++)
-                    {
-                        _hitCooldown.Remove(dead[i]);
-                    }
-                }
-            }
         }
 
         private static void TickScheduled()
@@ -126,7 +51,6 @@ namespace Code.Combat.Fx
             _scheduledAt.Clear();
             _dueBuf.Clear();
             CombatFxCore.Clear();
-            CombatFxHitStop.Clear();
             Code.Combat.DSTerrainDestruction.ClearRuntimeCaches();
             Code.Combat.Fx.Inscription.InscriptionRingFx.Clear();
             ElementDoomFx.Clear();
@@ -147,16 +71,6 @@ namespace Code.Combat.Fx
             Code.Realm.AbilityCodex.AbilityCostLedger.Clear();
             Code.Realm.AbilityCodex.AbilityShift.Clear();
             CombatFxCinema.Clear();
-            ScreenFxLayer.Clear();
-            CombatSpotlight.Clear();
-            CombatNarrative.Clear();
-            foreach (var kv in _dashes)
-            {
-                if (kv.Key != null)
-                    kv.Key.move_jump_offset = new Vector2(kv.Value.OriginX, kv.Key.move_jump_offset.y);
-            }
-            _dashes.Clear();
-            _hitCooldown.Clear();
         }
     }
 }

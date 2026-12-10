@@ -312,7 +312,6 @@ namespace Code.Combat.Fx
                 _handSoulWisp = MakeHandSoulWisp(64, 64);
                 _handCultivatorMark = MakeHandCultivatorMark(64, 64);
                 WarmFlipbooks();
-                ScreenFxLayer.Warmup();
                 try { _customCircle = Code.UI.GeneIconCache.GetUiIcon("ui/fx_circle"); }
                 catch (System.Exception dsEx) { _customCircle = null; Code.Core.DSDebug.Verbose("[CombatFxArt] 可选图 ui/fx_circle 加载失败: " + dsEx.Message); }
                 ApplyExternalOverrides();

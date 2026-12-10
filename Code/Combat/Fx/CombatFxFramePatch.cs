@@ -21,7 +21,7 @@ namespace Code.Combat.Fx
                     Skipped = false;
                     return true;
                 }
-                Skipped = CombatFxHitStop.Active || CombatFxCinema.SkipFrame();
+                Skipped = CombatFxCinema.SkipFrame();
                 return !Skipped;
             }
             catch
@@ -48,7 +48,6 @@ namespace Code.Combat.Fx
                 float elapsed = _lastTickReal < 0f ? 0f : Mathf.Max(0f, nowReal - _lastTickReal);
                 _lastTickReal = nowReal;
 
-                try { CombatFxHitStop.Tick(); } catch (System.Exception e) { Code.Core.Safe.Report("FxHitStop", e); }
                 try { CombatFxCinema.Tick(); } catch (System.Exception e) { Code.Core.Safe.Report("FxCinema", e); }
                 float dt = Skipped || World.world == null || World.world.isPaused()
                     ? 0f
