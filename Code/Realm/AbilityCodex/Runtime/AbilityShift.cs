@@ -1,5 +1,4 @@
 
-using Code.Combat.Fx;
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
@@ -157,7 +156,7 @@ namespace Code.Realm.AbilityCodex
             return true;
         }
 
-        internal static bool Swap(Actor pA, Actor pB, Color pTint)
+        internal static bool Swap(Actor pA, Actor pB)
         {
             if (pA == null || pB == null || !pA.isAlive() || !pB.isAlive()) return false;
             Vector2 a = pA.current_position;
@@ -268,78 +267,6 @@ namespace Code.Realm.AbilityCodex
                 moved++;
             }
             return moved;
-        }
-
-
-        internal static void PlayShiftFx(Vector2 pFrom, Vector2 pTo, Color pTint, bool pSpace)
-        {
-            try { ShiftRippleFx.Play(pFrom, pTo, pTint, pSpace); }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[Shift] fx " + e.Message); }
-        }
-
-        /// <summary>
-        /// 位移落点残像 + 路径涂抹（#393）：仅 Move 类或 Mobility 技巧条目在真实位移成功后挂；
-        /// 其余唯一机制主动调用的闪现/换位只保留既有涟漪，不叠残像。
-        /// 节流走 PerfGovernor.FxAllowed；图元走 CombatFxCore.Spawn 对象池（门面内部受 Live / 亮度预算
-        /// 约束，高倍速按概率回收）；落点残像寿命/透明度随条目 Tier 分级，高倍速缩短。
-        /// </summary>
-        private static void SpawnShiftTrail(Actor pCaster, Vector2 pFrom, Vector2 pLanding, AbilityCodexEntry pEntry)
-        {
-            try
-            {
-                if (pCaster == null || pEntry == null) return;
-                if (!Code.Core.PerfGovernor.FxAllowed) return;
-                if (!IsTrailedShift(pEntry)) return;
-
-                bool highSpeed = Code.Core.AnnualTickManager.IsHighSpeed;
-                // 高倍速降密度：仅按概率保留落点残像与涂抹。
-                if (highSpeed && UnityEngine.Random.value > 0.35f) return;
-
-                Color tint = TintOf(pEntry);
-                int tier = Mathf.Clamp(pEntry.Tier, 1, 9);
-
-                // 路径涂抹：from→landing 三段残影；门面内部按位移距离/点位判空。
-                CombatFxDirector.Smear(pCaster, pFrom, pLanding, tint);
-
-                // 落点残像：位移落地处留一抹短寿命单位残影。
-                float life = ShiftTrailLife(tier, highSpeed);
-                float alpha = ShiftTrailAlpha(tier);
-                CombatFxDirector.Afterimage(pCaster, pLanding, alpha, life, tint);
-            }
-            catch (System.Exception e)
-            {
-                Code.Core.DSDebug.Verbose("[Shift] trail " + e.Message);
-            }
-        }
-
-        private static bool IsTrailedShift(AbilityCodexEntry pEntry)
-        {
-            if (pEntry.EffectKind == AbilityEffectKind.Move) return true;
-            return AbilityCodexTechniques.SlotAt(pEntry.Id, TechniqueId.Mobility) != null;
-        }
-
-        private static float ShiftTrailLife(int pTier, bool pHighSpeed)
-        {
-            float life;
-            if (pTier >= 8) life = 0.40f;
-            else if (pTier >= 6) life = 0.34f;
-            else if (pTier >= 3) life = 0.28f;
-            else life = 0.22f;
-            return pHighSpeed ? life * 0.6f : life;
-        }
-
-        private static float ShiftTrailAlpha(int pTier)
-        {
-            if (pTier >= 8) return 0.44f;
-            if (pTier >= 6) return 0.38f;
-            if (pTier >= 3) return 0.32f;
-            return 0.24f;
-        }
-
-        internal static Color TintOf(AbilityCodexEntry pEntry)
-        {
-            uint rgb = pEntry != null ? pEntry.Rgb : 0xA88CD8u;
-            return new Color(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, 1f);
         }
     }
 }

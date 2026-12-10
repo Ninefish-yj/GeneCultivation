@@ -12,7 +12,7 @@ namespace Code.Realm.AbilityCodex
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 0.95f, 1.2f, 6f);
             float power = AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry);
             // 结果先于原因：先把位置换掉，冲击随后才到。
-            bool swapped = AbilityShift.Swap(pCtx.Caster, pCtx.Target, AbilityShift.TintOf(pCtx.Entry));
+            bool swapped = AbilityShift.Swap(pCtx.Caster, pCtx.Target);
             int shifted = swapped ? 1 : AbilityShift.ScrambleInRadius(pCtx.Caster, pCtx.Center, radius);
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 1.2f);
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, power * 0.16f);

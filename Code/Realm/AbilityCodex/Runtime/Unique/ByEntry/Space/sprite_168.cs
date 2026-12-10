@@ -31,7 +31,7 @@ namespace Code.Realm.AbilityCodex
             // 锁定完成：把远处的东西与自己对调，它落进掌心，中间那段空间被省掉
             Vector2 hand = pCtx.Caster.current_position;
             bool swapped = false;
-            try { swapped = AbilityShift.Swap(pCtx.Caster, pCtx.Target, AbilityShift.TintOf(pCtx.Entry)); }
+            try { swapped = AbilityShift.Swap(pCtx.Caster, pCtx.Target); }
             catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[S168] telekinesis " + ex.Message); }
 
             Vector2 at = swapped ? hand : pCtx.Center;

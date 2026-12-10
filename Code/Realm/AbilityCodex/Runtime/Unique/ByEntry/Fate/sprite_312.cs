@@ -12,7 +12,7 @@ namespace Code.Realm.AbilityCodex
             float radius = Mathf.Clamp(pCtx.Entry.Radius * 1.1f, 1.4f, 8f);
             float power = AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry);
             // 与命运做一次真正的"交换"：位置互换。
-            bool traded = AbilityShift.Swap(pCtx.Caster, pCtx.Target, AbilityShift.TintOf(pCtx.Entry));
+            bool traded = AbilityShift.Swap(pCtx.Caster, pCtx.Target);
             if (traded)
             {
                 // 换来了敌人的一次失手。

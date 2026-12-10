@@ -14,7 +14,7 @@ namespace Code.Realm.AbilityCodex
 
             if (pCtx.Target != null)
             {
-                AbilityShift.Swap(pCtx.Caster, pCtx.Target, AbilityShift.TintOf(pCtx.Entry));
+                AbilityShift.Swap(pCtx.Caster, pCtx.Target);
                 AbilityKit.SelfStatus(pCtx.Caster, "slowness", 1.5f);
             }
             else

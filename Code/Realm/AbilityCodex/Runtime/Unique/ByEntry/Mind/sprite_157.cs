@@ -21,7 +21,7 @@ namespace Code.Realm.AbilityCodex
             if (weakWilled && pCtx.Target != null)
             {
                 // 真的换了个身体：两个躯体在场上对调
-                AbilityShift.Swap(pCtx.Caster, pCtx.Target, AbilityShift.TintOf(pCtx.Entry));
+                AbilityShift.Swap(pCtx.Caster, pCtx.Target);
                 AbilityKit.SelfStatus(pCtx.Caster, "dodge", 2f + pCtx.Stage * 0.5f);
             }
             else

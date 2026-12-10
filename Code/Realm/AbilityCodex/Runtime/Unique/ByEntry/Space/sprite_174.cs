@@ -17,7 +17,7 @@ namespace Code.Realm.AbilityCodex
                 return;
             }
             float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 7f);
-            try { AbilityShift.Swap(pCtx.Caster, pCtx.Target, AbilityShift.TintOf(pCtx.Entry)); }
+            try { AbilityShift.Swap(pCtx.Caster, pCtx.Target); }
             catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[S174] swap " + ex.Message); }
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "slowness", 2.8f);
             AbilityKit.AreaDamage(pCtx.Caster, pCtx.Center, radius, AbilityKit.DamageOf(pCtx.Caster, pCtx.Entry) * 0.14f);

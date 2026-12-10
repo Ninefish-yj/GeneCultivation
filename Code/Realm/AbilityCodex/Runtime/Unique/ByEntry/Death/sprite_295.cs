@@ -14,7 +14,7 @@ namespace Code.Realm.AbilityCodex
             AbilityKit.AreaStatus(pCtx.Caster, pCtx.Center, radius, "stunned", 2f);
             // 轮回之门把目标拖过门去，位置交换；换不动则直接震开
             bool banished = false;
-            try { banished = AbilityShift.Swap(pCtx.Caster, pCtx.Target, AbilityShift.TintOf(pCtx.Entry)); }
+            try { banished = AbilityShift.Swap(pCtx.Caster, pCtx.Target); }
             catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[S295] swap " + ex.Message); }
             if (banished)
             {

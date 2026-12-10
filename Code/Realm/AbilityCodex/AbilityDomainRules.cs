@@ -9,7 +9,7 @@ namespace Code.Realm.AbilityCodex
     /// 领域是主道路修出来的形态，不是某条超能自带的属性；也不按"把这条超能练到某段"来解锁。
     ///
     /// 口径：
-    /// 1. 资格只看境界：<see cref="MinRealmTier"/> 阶起拥有领域（与 CombatFx.DomainUnlockTier 对齐）。
+    /// 1. 资格只看境界：<see cref="MinRealmTier"/> 阶起拥有领域。
     ///    单位只持有一条分支（#408 身份绑定），不存在"挑哪条超能当领域"。
     /// 2. 域是状态，不是招式附件：同一单位同时只有一个域；域一旦展开就按境界持续 <see cref="DomainDuration"/> 秒，
     ///    期间再出招不会重新开域，招式效果都发生在自己的域内。

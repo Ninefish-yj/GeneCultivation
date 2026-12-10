@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using Code.Combat.Fx;
 using Code.Combat.Moves;
 
 namespace Code.Combat.Moves
@@ -35,6 +34,12 @@ namespace Code.Combat.Moves
         private static readonly List<Actor> _deadBuffer = new List<Actor>();
         internal static readonly Dictionary<Actor, float> _lastHitAt = new Dictionary<Actor, float>();
         private const float HitDebounce = 0.07f;
+
+        private static float BodyScale(Actor a)
+        {
+            if (a == null || a.asset == null) return 1f;
+            return Mathf.Max(0.3f, (float)a.asset.actor_size / 13f);
+        }
 
 
         public static void OnHit(Actor victim, Actor attacker, float damage, float maxHp)
@@ -82,7 +87,7 @@ namespace Code.Combat.Moves
         {
             if (CombatMovePose.IsActive(a)) CombatMovePose.Release(a);
             if (_impacts.ContainsKey(a)) Restore(a);
-            float scale = AbilityFx.UnitScale(a);
+            float scale = BodyScale(a);
             ImpactState s = new ImpactState();
             s.OriginX = a.move_jump_offset.x;
             s.OriginY = a.move_jump_offset.y;
@@ -112,7 +117,7 @@ namespace Code.Combat.Moves
             if (CombatMovePose.IsActive(a)) CombatMovePose.Release(a);
 
             if (_impacts.ContainsKey(a)) Restore(a);
-            float scale = AbilityFx.UnitScale(a);
+            float scale = BodyScale(a);
             ImpactState s = new ImpactState();
             s.OriginX = a.move_jump_offset.x;
             s.OriginY = a.move_jump_offset.y;

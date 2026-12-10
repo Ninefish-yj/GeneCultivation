@@ -25,7 +25,7 @@ namespace Code.Realm.AbilityCodex
             }
 
             // 一把攥住衣领，把人从远处拽到面前
-            AbilityShift.Swap(pCtx.Caster, pCtx.Target, AbilityShift.TintOf(pCtx.Entry));
+            AbilityShift.Swap(pCtx.Caster, pCtx.Target);
             Vector2 grabbedAt = pCtx.Target != null && pCtx.Target.isAlive()
                 ? pCtx.Target.current_position
                 : pCtx.Center;

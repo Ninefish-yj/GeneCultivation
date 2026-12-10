@@ -14,7 +14,7 @@ namespace Code.Realm.AbilityCodex
 
             // 真实换位：与敌人对调身位，等于从他背后钻了出来
             bool moved = pCtx.Target != null
-                && AbilityShift.Swap(pCtx.Caster, pCtx.Target, AbilityShift.TintOf(pCtx.Entry));
+                && AbilityShift.Swap(pCtx.Caster, pCtx.Target);
             if (!moved)
                 moved = AbilityShift.ShiftForAbility(pCtx.Caster, pCtx.Target, pCtx.Center, pCtx.Entry);
 

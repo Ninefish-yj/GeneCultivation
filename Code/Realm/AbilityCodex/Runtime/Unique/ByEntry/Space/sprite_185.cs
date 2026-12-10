@@ -16,7 +16,7 @@ namespace Code.Realm.AbilityCodex
             bool flipped = false;
             if (hasTarget)
             {
-                try { flipped = AbilityShift.Swap(pCtx.Caster, pCtx.Target, AbilityShift.TintOf(pCtx.Entry)); }
+                try { flipped = AbilityShift.Swap(pCtx.Caster, pCtx.Target); }
                 catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[S185] mirror " + ex.Message); }
             }
 

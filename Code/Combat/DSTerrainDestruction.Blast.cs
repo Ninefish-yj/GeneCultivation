@@ -122,7 +122,6 @@ namespace Code.Combat
             if (count > 0)
             {
                 try { World.world.resetRedrawTimer(); } catch { }
-                Quake(force, at);
             }
             return count;
         }
@@ -161,44 +160,8 @@ namespace Code.Combat
             if (count > 0)
             {
                 try { World.world.resetRedrawTimer(); } catch { }
-                Quake(force, a);
             }
             return count;
-        }
-
-        private static float _lastQuakeReal;
-        private static float _lastQuakeIntensity;
-
-        public static void Quake(int force, Vector2 at)
-        {
-            if (World.world == null || force <= 0) return;
-            if (!Code.Combat.Fx.FxShakeGate.Enabled) return;
-            try
-            {
-                Camera cam = Camera.main;
-                if (cam == null) return;
-                Vector3 sp = cam.WorldToScreenPoint(new Vector3(at.x, at.y, 0f));
-                if (sp.z < 0f || sp.x < -200f || sp.x > Screen.width + 200f ||
-                    sp.y < -200f || sp.y > Screen.height + 200f) return;
-                float intensity = 0.1f + force * 0.14f;
-                float duration = 0.14f + force * 0.18f;
-                float now = UnityEngine.Time.realtimeSinceStartup;
-                if (now - _lastQuakeReal < 0.45f)
-                {
-                    if (intensity <= _lastQuakeIntensity) return;
-                    _lastQuakeIntensity = intensity;
-                    _lastQuakeReal = now;
-                    Code.Combat.Fx.FxShakeGate.Request(duration, 0.04f, intensity);
-                    return;
-                }
-                _lastQuakeReal = now;
-                _lastQuakeIntensity = intensity;
-                Code.Combat.Fx.FxShakeGate.Request(duration, 0.04f, intensity);
-            }
-            catch (Exception e)
-            {
-                Code.Core.DSDebug.Verbose("[地形破坏] Quake 异常: " + e.Message);
-            }
         }
 
         private static bool ApplyForceToTile(int x, int y, int force, bool magma)
