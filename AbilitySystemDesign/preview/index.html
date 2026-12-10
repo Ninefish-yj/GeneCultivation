@@ -59477,17 +59477,17 @@ var FX_INDEX = [
     desc: "招式导演按 MoveKind 编排的 12 段终局大招演出，签名 Fx.Play(targetPos, fxColor, tier)。",
     items: [
       {id:"beast_avatar", title:"巨灵化身", en:"BeastAvatar", cls:"BeastAvatarFx", trigger:"mv_beast_avatar · Lunge", color:"#d06a58", shape:"beast", anim:"generic", status:"done", jump:"giant", mech:"Area · 半径 3.2 · weakened 3.5s", note:"已有「巨灵虚影」专门视图"},
-      {id:"blood_ocean", title:"血海", en:"BloodOcean", cls:"BloodOceanFx", trigger:"mv_blood_ocean · Blast", color:"#c84a5e", shape:"wave", anim:"generic", status:"sample", mech:"Burst · 半径 4.6 · slow 3s · 自愈 8%", note:"血浪翻涌 · 死亡/血系"},
-      {id:"concept_null", title:"概念归零", en:"ConceptNull", cls:"ConceptNullFx", trigger:"mv_concept_null · Strike", color:"#b98cff", shape:"shatter", anim:"generic", status:"sample", mech:"Area · 半径 4.0 · ds_rooted 2.0s", note:"概念消解 · 碎块归零"},
-      {id:"death_ferry", title:"渡亡", en:"DeathFerry", cls:"DeathFerryFx", trigger:"mv_death_ferry · Slash", color:"#9a94d8", shape:"arc", anim:"generic", status:"sample", mech:"Area · 半径 3.0 · weakened 5s", note:"渡魂之舟 · 死亡系斩弧"},
-      {id:"element_doom", title:"元素灾变", en:"ElementDoom", cls:"ElementDoomFx", trigger:"mv_element_doom · Beam", color:"#ff9a4d", shape:"beam", anim:"generic", status:"sample", mech:"Path ×4 · 半径 2.1 · weakened 4.5s", note:"元素贯穿光束 · 灾变"},
-      {id:"fate_verdict", title:"天命裁决", en:"FateVerdict", cls:"FateVerdictFx", trigger:"mv_fate_verdict · Strike", color:"#ff8aa8", shape:"blade", anim:"generic", status:"sample", mech:"Area · 半径 3.4 · ds_rooted 1.6s", note:"裁决落刃 · 命运系"},
+      {id:"blood_ocean", title:"血海", en:"BloodOcean", cls:"BloodOceanFx", trigger:"mv_blood_ocean · Blast", color:"#c84a5e", shape:"wave", anim:"blood_ocean", tex:9, layer:"Top 30017", parts:28, size:"7.6 × 4.0", status:"sample", mech:"Burst · 半径 4.6 · slow 3s · 自愈 8%", note:"血浪翻涌 · 死亡/血系"},
+      {id:"concept_null", title:"概念归零", en:"ConceptNull", cls:"ConceptNullFx", trigger:"mv_concept_null · Strike", color:"#b98cff", shape:"shatter", anim:"concept_null", tex:14, layer:"Top+1 30018", parts:47, size:"7.6 × 6.6", status:"sample", mech:"Area · 半径 4.0 · ds_rooted 2.0s", note:"概念消解 · 碎块归零"},
+      {id:"death_ferry", title:"渡亡", en:"DeathFerry", cls:"DeathFerryFx", trigger:"mv_death_ferry · Slash", color:"#9a94d8", shape:"arc", anim:"death_ferry", tex:10, layer:"Top 30017", parts:42, size:"16.4 × 7.2", status:"sample", mech:"Area · 半径 3.0 · weakened 5s", note:"渡魂之舟 · 死亡系斩弧"},
+      {id:"element_doom", title:"元素灾变", en:"ElementDoom", cls:"ElementDoomFx", trigger:"mv_element_doom · Beam", color:"#ff9a4d", shape:"beam", anim:"element_doom", tex:15, layer:"Top 30017", parts:26, size:"9.0 × 16.0", status:"sample", mech:"Path ×4 · 半径 2.1 · weakened 4.5s", note:"元素贯穿光束 · 灾变"},
+      {id:"fate_verdict", title:"天命裁决", en:"FateVerdict", cls:"FateVerdictFx", trigger:"mv_fate_verdict · Strike", color:"#ff8aa8", shape:"blade", anim:"fate_verdict", tex:12, layer:"Top 30017", parts:35, size:"12.8 × 7.0", status:"sample", mech:"Area · 半径 3.4 · ds_rooted 1.6s", note:"裁决落刃 · 命运系"},
       {id:"life_bloom", title:"生灵绽放", en:"LifeBloom", cls:"LifeBloomFx", trigger:"mv_life_bloom · Domain", color:"#6BDD8A", shape:"bloom", anim:"life_bloom", status:"sample", mech:"Rally · 半径 4.5 · 自愈 12% + shield 5s", note:"落影+双反向法阵环+11荆棘+外4内3叶瓣+光柱白核金芒+近远光尘，1.50s 四段包络"},
-      {id:"machine_flood", title:"机械洪流", en:"MachineFlood", cls:"MachineFloodFx", trigger:"mv_machine_flood · Chain", color:"#ffd866", shape:"storm", anim:"generic", status:"sample", mech:"Chain ×3 · 半径 2.6 · slow 3s", note:"机核电弧洪流 · 机械系"},
+      {id:"machine_flood", title:"机械洪流", en:"MachineFlood", cls:"MachineFloodFx", trigger:"mv_machine_flood · Chain", color:"#ffd866", shape:"storm", anim:"machine_flood", tex:9, layer:"Top 30017", parts:70, size:"6.4 × 4.3", status:"sample", mech:"Chain ×3 · 半径 2.6 · slow 3s", note:"机核电弧洪流 · 机械系"},
       {id:"mind_abyss", title:"心智深渊", en:"MindAbyss", cls:"MindAbyssFx", trigger:"mv_mind_abyss · Domain", color:"#b98cff", shape:"abyss", anim:"mind_abyss", status:"sample", mech:"Area · 半径 4.8 · weakened 5s", note:"心念漩涡 · 心识系"},
       {id:"space_tear", title:"空间撕裂", en:"SpaceTear", cls:"SpaceTearFx", trigger:"mv_space_tear · Beam", color:"#bfe6ff", shape:"tear", anim:"space_tear", status:"sample", mech:"Path ×5 · 半径 2.4 · slow 3s", note:"四阶段 gather/open/stretch/close 黑缝开合"},
-      {id:"spirit_sense", title:"神识", en:"SpiritSense", cls:"SpiritSenseFx", trigger:"mv_spirit_sense · Domain", color:"#5fd8cf", shape:"ring", anim:"generic", status:"sample", mech:"Area · 半径 5.0 · ds_rooted 2.5s", note:"感知环扫 · 神识系"},
-      {id:"time_freeze", title:"时停", en:"TimeFreeze", cls:"TimeFreezeFx", trigger:"mv_time_freeze · Domain", color:"#8ccfff", shape:"crystal", anim:"generic", status:"sample", mech:"Area · 半径 5.2 · slow 4.5s", note:"时间凝滞 · 冰晶定格"}
+      {id:"spirit_sense", title:"神识", en:"SpiritSense", cls:"SpiritSenseFx", trigger:"mv_spirit_sense · Domain", color:"#5fd8cf", shape:"ring", anim:"spirit_sense", tex:7, layer:"Front 30015", parts:32, size:"25.6 × 12.8", status:"sample", mech:"Area · 半径 5.0 · ds_rooted 2.5s", note:"感知环扫 · 神识系"},
+      {id:"time_freeze", title:"时停", en:"TimeFreeze", cls:"TimeFreezeFx", trigger:"mv_time_freeze · Domain", color:"#8ccfff", shape:"crystal", anim:"time_freeze", tex:12, layer:"Top 30017", parts:41, size:"5.2 × 4.4", status:"sample", mech:"Area · 半径 5.2 · slow 4.5s", note:"时间凝滞 · 冰晶定格"}
     ]
   },
   {
@@ -59548,7 +59548,7 @@ var FX_INDEX = [
 var FX_BY_ID = {};
 FX_INDEX.forEach(function(g){ g.items.forEach(function(it){ it.group=g.key; FX_BY_ID[it.id]=it; }); });
 // 状态归一：仅已接入实码专属动画的标「样板」；done 为既有专门视图；其余通用几何标「占位」待复刻
-var _SPEC_ANIMS = {space_tear:1, life_bloom:1};
+var _SPEC_ANIMS = {space_tear:1, life_bloom:1, blood_ocean:1, concept_null:1, death_ferry:1, element_doom:1, fate_verdict:1, machine_flood:1, spirit_sense:1, time_freeze:1};
 FX_INDEX.forEach(function(g){ g.items.forEach(function(it){
   if(it.status!=="done"){ it.status = _SPEC_ANIMS[it.anim] ? "sample" : "todo"; }
 }); });
@@ -60106,6 +60106,19 @@ Mounters["ultimate"] = (function(){
         if(dx*dx+dy*dy>=1) continue;
         this.blend(x,y,v,v,v,alpha);
       }
+    }
+  };
+  // Star：spikes 芒角放射星（等价 UltimateCanvas.Star，173–190）
+  Baker.prototype.star=function(cx,cy,rad,spikes,inner,r,g,b,a){
+    if(spikes<3) spikes=3;
+    for(var i=0;i<spikes;i++){
+      var ang=(Math.PI*2/spikes)*i-Math.PI*0.5;
+      var ang2=ang+Math.PI/spikes;
+      this.line(cx+Math.cos(ang)*inner,cy+Math.sin(ang)*inner,
+        cx+Math.cos(ang)*rad,cy+Math.sin(ang)*rad,1.2,r,g,b,a);
+      var mid=i+0.5, a3=(Math.PI*2/spikes)*mid-Math.PI*0.5;
+      this.line(cx+Math.cos(a3)*inner*0.4,cy+Math.sin(a3)*inner*0.4,
+        cx+Math.cos(ang2)*inner,cy+Math.sin(ang2)*inner,0.7,r,g,b,a*0.5);
     }
   };
   Baker.prototype.toSprite=function(pvx,pvy){
@@ -60810,6 +60823,2981 @@ Mounters["ultimate"] = (function(){
     }
   }
 
+  // ===== 复刻条目 blood_ocean =====
+// ===== 血海 BloodOcean Art 逐像素烘焙（缓存；公式照 BloodOceanFx.cs Art 内部类） =====
+// 调色：暗血红 Dr / 血红 Mr / 亮红 Br / 淡粉高光 Pr（实码常量，RGB∈[0,1]）
+var BLOOD_OCEAN_DUR=1.25;
+var bloodOceanArt=null;
+function boEaseOut(t){ t=clamp01(t); return 1-(1-t)*(1-t); }
+function boEaseIn(t){ t=clamp01(t); return t*t; }
+function buildBloodOceanArt(){
+  var A={};
+  var Dr=0.227, Dg=0.020, Db=0.031;
+  var Mr=0.549, Mg=0.059, Mb=0.102;
+  var Br=1.000, Bg=0.180, Bb=0.263;
+  var Pr=1.000, Pg=0.827, Pb=0.839;
+
+  // Pool 256x104 pivot(0.5,0.5)：铺地血泊，椭圆域内上亮下暗 + 波纹明暗带 + 表面气泡
+  (function(){
+    var c=new Baker(256,104);
+    var cx=128, cy=52, rx=120, ry=44;
+    for(var y=0;y<104;y++){
+      for(var x=0;x<256;x++){
+        var dx=(x+0.5-cx)/rx, dy=(y+0.5-cy)/ry;
+        var dn=Math.sqrt(dx*dx+dy*dy);
+        if(dn>=1) continue;
+        var v=clamp01(0.5-dy*0.5);
+        var t=smooth(v);
+        var r=lerp(Dr,Mr,t), g=lerp(Dg,Mg,t), b=lerp(Db,Mb,t);
+        var band=0.5+0.5*Math.sin(dn*11);
+        var kk=0.84+0.16*band;
+        var edge=1-smooth(invLerp(0.55,1,dn));
+        c.blend(x,y,r*kk,g*kk,b*kk,edge*0.92);
+      }
+    }
+    // 暗红反光
+    c.glow(96,62,54,0.85,0.18,0.22,0.26);
+    c.glow(160,56,40,0.72,0.13,0.17,0.20);
+    // 表面气泡（静态）
+    for(var i=0;i<14;i++){
+      var u=hash01(i*31+3), w=hash01(i*57+9);
+      var bx=cx+(u-0.5)*rx*1.5, by=cy+(w-0.5)*ry*1.3;
+      var rr=2.2+hash01(i*17+5)*3.6;
+      c.ring(bx,by,rr,1.4,0.86,0.20,0.24,0.7);
+      c.disc(bx-rr*0.3,by+rr*0.3,rr*0.35,rr*0.35,1,0.88,0.88,0.55);
+    }
+    A.pool=c.toSprite(0.5,0.5);
+  })();
+
+  // Wave 256x224 pivot(0.5,0)：卷状水带（浪脊+浪腹），三段垂直渐变 + 浪脊白边 + 浪腹透光
+  (function(){
+    var c=new Baker(256,224);
+    var top=[], bot=[];
+    for(var x=0;x<256;x++){
+      var u=(x+0.5)/256;
+      var hump=Math.pow(Math.sin(u*Math.PI),0.55);
+      var und=Math.sin(u*Math.PI*3+0.9)*10;
+      var h=76+134*hump+und;
+      if(h>214) h=214;
+      if(h<60) h=60;
+      top[x]=h;
+      bot[x]=h-(32+74*hump);
+    }
+    for(var x2=0;x2<256;x2++){
+      var u2=(x2+0.5)/256;
+      var side=clamp01(Math.min(u2,1-u2)/0.055);
+      var th=top[x2]-bot[x2];
+      for(var y=Math.floor(bot[x2]);y<=Math.floor(top[x2]);y++){
+        var v=clamp01((y+0.5-bot[x2])/th); // 0 浪腹 → 1 浪脊
+        var r,g,b;
+        if(v<0.62){
+          var t1=smooth(v/0.62);
+          r=lerp(Dr*0.72,Mr,t1); g=lerp(Dg*0.72,Mg,t1); b=lerp(Db*0.72,Mb,t1);
+        }else{
+          var t2=smooth((v-0.62)/0.38);
+          r=lerp(Mr,Br,t2); g=lerp(Mg,Bg,t2); b=lerp(Mb,Bb,t2);
+        }
+        // 浪脊白边：卷起的水膜被光照透
+        var rim=smooth(invLerp(0.80,0.99,v));
+        r=lerp(r,Pr,rim*0.86); g=lerp(g,Pg,rim*0.74); b=lerp(b,Pb,rim*0.76);
+        // 浪腹底缘透光，避免下沿变黑边
+        var under=smooth(invLerp(0.18,0,v));
+        r=lerp(r,Br*0.52,under*0.38); g=lerp(g,Bg*0.52,under*0.32); b=lerp(b,Bb*0.52,under*0.32);
+        // 纵向流纹 + 左暗右亮体积光
+        var streak=0.5+0.5*Math.sin(u2*46+v*3.4);
+        var kk=0.90+0.16*streak;
+        var lx=0.72+0.54*u2;
+        var edgeV=clamp01(Math.min(v,1-v)*th*0.5);
+        var a=side*Math.min(1,edgeV)*0.96;
+        c.blend(x2,y,r*kk*lx,g*kk*lx,b*kk*lx,a);
+      }
+      // 浪脊飞沫
+      if(u2>0.16 && u2<0.84){
+        var sp=hash01(x2*13+7);
+        if(sp>0.87){
+          var rr=1.1+sp*2.4;
+          c.disc(x2,top[x2]+rr*0.9,rr,rr*0.85,Pr,Pg,Pb,0.55);
+        }
+      }
+    }
+    // 浪脊柔光，强化体积
+    for(var q=0;q<9;q++){
+      var u3=0.12+0.76*hash01(q*23+5);
+      var px=Math.floor(u3*255);
+      var rr2=15+16*hash01(q*41+3);
+      c.glow(px,top[px]-7,rr2,Br,Bg,Bb,0.20);
+    }
+    A.wave=c.toSprite(0.5,0);
+  })();
+
+  // Drop 30x46 pivot(0.5,0.5)：泪滴形血滴，纵向暗→红→亮渐变 + 高光
+  (function(){
+    var c=new Baker(30,46);
+    for(var y=0;y<46;y++){
+      var t=(y+0.5)/46;
+      var half=8.5*Math.pow(Math.sin(Math.PI*clamp01(t)),0.5);
+      if(half<0.6) continue;
+      for(var x=0;x<30;x++){
+        var ddx=x+0.5-15;
+        if(Math.abs(ddx)>half) continue;
+        var nx=ddx/half;
+        var shade=1-nx*nx*0.4;
+        var r,g,b;
+        if(t<0.5){
+          var m=smooth(t/0.5);
+          r=lerp(Dr,Mr,m); g=lerp(Dg,Mg,m); b=lerp(Db,Mb,m);
+        }else{
+          var m2=smooth((t-0.5)/0.5);
+          r=lerp(Mr,Br,m2); g=lerp(Mg,Bg,m2); b=lerp(Mb,Bb,m2);
+        }
+        var edge=clamp01((half-Math.abs(ddx))/1.4);
+        c.blend(x,y,r*shade,g*shade,b*shade,edge*0.97);
+      }
+    }
+    c.glow(11,30,5,1,0.9,0.9,0.8);
+    c.disc(11,31,1.7,3,1,0.95,0.95,0.9);
+    A.drop=c.toSprite(0.5,0.5);
+  })();
+
+  // Bone 64x64 pivot(0.5,0.5)：浪中白骨（颅形），眼窝/鼻腔/牙缝 + 轮廓暗边
+  (function(){
+    var c=new Baker(64,64);
+    c.glow(32,36,24,0.90,0.85,0.80,0.24);
+    c.disc(32,38,15,14,0.92,0.90,0.86,0.96);
+    c.disc(32,25,10,8,0.90,0.88,0.84,0.95);
+    c.disc(24,30,5,3.5,0.95,0.93,0.88,0.9);
+    c.disc(40,30,5,3.5,0.95,0.93,0.88,0.9);
+    // 眼窝与鼻腔
+    c.disc(25,40,4.6,5,0.10,0.03,0.04,0.96);
+    c.disc(39,40,4.6,5,0.10,0.03,0.04,0.96);
+    c.disc(32,31,2.4,3,0.12,0.04,0.05,0.9);
+    // 牙缝
+    for(var i=0;i<4;i++){
+      c.line(26+i*4,20,26+i*4,15,0.8,0.15,0.06,0.07,0.6);
+    }
+    // 轮廓暗边
+    c.ring(32,37,15,1.8,0.10,0.03,0.04,0.45);
+    A.bone=c.toSprite(0.5,0.5);
+  })();
+
+  // Ghost 88x120 pivot(0.5,0.5)：半透明人形残影（头+躯干椭圆域），边缘红光 + 双眼
+  (function(){
+    var c=new Baker(88,120);
+    for(var y=0;y<120;y++){
+      for(var x=0;x<88;x++){
+        var px=x+0.5, py=y+0.5;
+        var hx=(px-44)/17, hy=(py-90)/19;
+        var bdx=(px-44)/22, bdy=(py-46)/38;
+        var hd=hx*hx+hy*hy, bd=bdx*bdx+bdy*bdy;
+        var m=0;
+        if(hd<1) m=Math.max(m,1-hd);
+        if(bd<1) m=Math.max(m,1-bd);
+        if(m<=0) continue;
+        m=Math.sqrt(clamp01(m));
+        var vert=clamp01((py-6)/50);
+        var mask=m*(0.35+0.65*vert);
+        var headness=clamp01(1-Math.abs(py-90)/40);
+        var r=lerp(0.18,0.42,headness), g=lerp(0.02,0.06,headness), b=lerp(0.03,0.09,headness);
+        c.blend(x,y,r,g,b,mask*0.55);
+      }
+    }
+    // 边缘红光与双眼
+    c.glow(44,90,22,0.62,0.08,0.12,0.24);
+    c.glow(37,93,5,1,0.32,0.34,0.5);
+    c.glow(51,93,5,1,0.32,0.34,0.5);
+    A.ghost=c.toSprite(0.5,0.5);
+  })();
+
+  // Steam 128x128 pivot(0.5,0.5)：余韵蒸汽，五团灰白柔光叠加
+  (function(){
+    var c=new Baker(128,128);
+    c.glow(64,64,62,1,0.85,0.86,0.30);
+    c.glow(52,58,34,1,0.88,0.89,0.28);
+    c.glow(78,70,30,1,0.90,0.90,0.25);
+    c.glow(64,80,26,1,0.92,0.92,0.22);
+    c.glow(64,54,40,0.95,0.80,0.82,0.18);
+    A.steam=c.toSprite(0.5,0.5);
+  })();
+
+  // Stain 256x112 pivot(0.5,0.5)：回缩后暗红湿痕，主盘 + 12 摊散斑 + 两段残弧反光
+  (function(){
+    var c=new Baker(256,112);
+    var cx=128, cy=56;
+    c.disc(cx,cy,108,42,Dr,Dg,Db,0.30);
+    for(var i=0;i<12;i++){
+      var u=hash01(i*37+6), w=hash01(i*59+13), r=hash01(i*23+2);
+      var bx=cx+(u-0.5)*180, by=cy+(w-0.5)*68;
+      var rr=16+r*30;
+      c.disc(bx,by,rr,rr*0.45,Dr,Dg,Db,0.34);
+    }
+    // 湿痕边缘暗红反光
+    c.glow(96,64,60,0.42,0.08,0.11,0.20);
+    c.arc(cx,cy,92,3,20,140,Mr,Mg,Mb,0.22);
+    c.arc(cx,cy,70,2,200,120,0.36,0.06,0.09,0.18);
+    A.stain=c.toSprite(0.5,0.5);
+  })();
+
+  // Ripple 128x128 pivot(0.5,0.5)：冲击扩散环，三环叠 + 中心微光
+  (function(){
+    var c=new Baker(128,128);
+    c.ring(64,64,52,5,1,0.25,0.31,0.9);
+    c.ring(64,64,46,2.2,Pr,Pg,Pb,0.6);
+    c.ring(64,64,60,1.5,1,0.4,0.45,0.4);
+    c.glow(64,64,60,0.8,0.12,0.18,0.24);
+    A.ripple=c.toSprite(0.5,0.5);
+  })();
+
+  // Bubble 40x40 pivot(0.5,0.5)：血泊表面气泡，双环 + 高光点 + 暗斑
+  (function(){
+    var c=new Baker(40,40);
+    c.ring(20,20,12,2.6,0.95,0.30,0.34,0.9);
+    c.ring(20,20,12,1.0,1,0.6,0.62,0.45);
+    c.disc(16.5,24,4.5,3.5,1,0.90,0.90,0.75);
+    c.disc(23,15,2.5,2,0.6,0.08,0.12,0.5);
+    A.bubble=c.toSprite(0.5,0.5);
+  })();
+
+  return A;
+}
+
+// ---- 血海舞台移植（依据 BloodOceanFx.cs Place；Scale=1 普通段位） ----
+function drawBloodOceanStage(ctx,it,age,cx,cy){
+  if(!bloodOceanArt) bloodOceanArt=buildBloodOceanArt();
+  var k=1; // 实码 pTier>=11 时 Scale=1.16；预览无段位输入，固定 1
+  var fade=1-smooth(invLerp(1.16,BLOOD_OCEAN_DUR,age));
+  if(fade<=0.004) return;
+
+  // ---------- Ground 30004：血泊 Pool / 气泡 Bubble ----------
+  // Pool 铺地：铺开 → 回缩
+  var spread=boEaseOut(invLerp(0,0.20,age));
+  var retract=smooth(invLerp(0.94,1.12,age));
+  var pw=(0.5+5.2*spread)*k*(1-0.55*retract);
+  var pa=fade*smooth(invLerp(0,0.10,age))*(1-smooth(invLerp(0.98,1.16,age)));
+  placeArt(ctx,bloodOceanArt.pool,cx,cy,pw,pw*0.4,0,pa*0.92);
+
+  // 回缩后留下的暗红湿痕（晚于血泊出现）
+  var st=smooth(invLerp(0.96,1.12,age));
+  if(st>0.01){
+    var sw=(3.6+0.5*st)*k;
+    placeArt(ctx,bloodOceanArt.stain,cx,cy,sw,sw*0.44,0,st*fade*0.72);
+  }
+
+  // 血泊表面气泡（铺开前/后期淡出）
+  if(age<=0.9 && spread>=0.25){
+    for(var bi=0;bi<6;bi++){
+      var bh1=hash01(bi*23+11), bh2=hash01(bi*47+19), bh3=hash01(bi*13+5);
+      var period=0.28+bh3*0.22;
+      var ph=(age+bh1*period)/period;
+      var phase=ph-Math.floor(ph);
+      var bx=(bh1*2-1)*2.2*k*spread;
+      var by=(bh2*2-1)*0.7*k*spread+phase*0.25;
+      var bsz=(0.14+bh3*0.10)*k*(0.7+0.5*phase);
+      var ba=(1-phase)*(1-phase)*0.7*fade;
+      placeArt(ctx,bloodOceanArt.bubble,cx+bx*PX,cy-by*PX,bsz,bsz*0.62,0,ba);
+    }
+  }
+
+  // ---------- Shadow 30006：冲击涟漪 Ripple（0.66s 后扩散） ----------
+  if(age>=0.66){
+    var rt=boEaseOut(invLerp(0.66,1.06,age));
+    var rw=(0.8+6.5*rt)*k;
+    placeArt(ctx,bloodOceanArt.ripple,cx,cy,rw,rw*0.42,0,(1-rt)*fade*0.5);
+  }
+
+  // ---------- Mid 30009：远层 Wave[0] / 余韵蒸汽 Steam ----------
+  // 三层血浪：远/中/近，错峰立起 → 砸落
+  function placeWave(i){
+    var riseStart=0.24+i*0.075;
+    var rise=smooth(invLerp(riseStart,riseStart+0.22,age));
+    var crashStart=0.68+i*0.02;
+    var fall=boEaseIn(invLerp(crashStart,crashStart+0.17,age));
+    var life=rise*(1-fall);
+    if(life<=0.01) return;
+    var offX=-3.4+i*3.4;
+    var baseW=5.2+i*0.6;
+    var w=baseW*k*(0.55+0.45*rise)*(1+0.18*fall);
+    var h=w*0.62*life;
+    var alpha=fade*(0.74+i*0.12)*(0.6+0.4*rise);
+    var rot=-6+i*6;
+    var wx=offX*k;
+    var wy=-fall*0.12; // 浪头砸落下位小幅下压
+    placeArt(ctx,bloodOceanArt.wave,cx+wx*PX,cy-wy*PX,w,h,rot,alpha);
+  }
+  placeWave(0);
+
+  // 余韵蒸汽（1.0s 后升起，正弦包络）
+  for(var si=0;si<4;si++){
+    var sh1=hash01(si*61+9);
+    var sstart=1.0+sh1*0.08;
+    if(age<sstart) continue;
+    var su=clamp01((age-sstart)/Math.max(0.001,BLOOD_OCEAN_DUR-sstart));
+    var sx=(sh1*2-1)*2.2*k;
+    var sy=0.1+su*1.6;
+    var ssz=(0.8+su*1.6)*k;
+    var sa=Math.sin(su*Math.PI)*0.45*fade;
+    placeArt(ctx,bloodOceanArt.steam,cx+sx*PX,cy-sy*PX,ssz,ssz,sh1*20,sa);
+  }
+
+  // ---------- Near 30012：中层 Wave[1] / 远档血滴 DropsFar / 残影 Ghosts ----------
+  placeWave(1);
+
+  // 两档飞溅血滴：近大远小（远档）
+  function placeDrop(near,idx){
+    var count=near?7:6;
+    if(idx>=count) return;
+    var h1=hash01(idx*37+(near?101:211));
+    var h2=hash01(idx*53+(near?17:97));
+    var h3=hash01(idx*71+(near?5:311));
+    var launchBase=near?0.70:0.67;
+    var lifeSpan=near?0.42:0.50;
+    var baseY=near?0.5:0.9;
+    var dt=age-(launchBase+h1*0.07);
+    if(dt<0||dt>lifeSpan) return;
+    var ang=(h2-0.5)*1.7;
+    var spd=near?(3.2+h3*3.2):(2.0+h3*2.0);
+    var g=8.5;
+    var vx=Math.sin(ang)*spd, vy=Math.cos(ang)*spd;
+    var dx=(h3-0.5)*0.8*k+vx*dt;
+    var dy=baseY+vy*dt-0.5*g*dt*dt;
+    var u=dt/lifeSpan;
+    var alpha=fade*(1-u*u)*(near?1:0.78);
+    var size=(near?(0.30+h1*0.16):(0.13+h1*0.07))*k;
+    var vyNow=vy-g*dt;
+    var rot=-Math.atan2(vx,vyNow)/DEG;
+    placeArt(ctx,bloodOceanArt.drop,cx+dx*PX,cy-dy*PX,size*0.64,size,rot,alpha);
+  }
+  for(var fi=0;fi<6;fi++) placeDrop(false,fi);
+
+  // 残影（主体层）
+  for(var gi=0;gi<2;gi++){
+    var gh1=hash01(gi*41+3);
+    var gon=smooth(invLerp(0.60,0.74,age))*(1-smooth(invLerp(0.86,0.98,age)));
+    if(gon<=0.01) continue;
+    var gx=(gh1*2-1)*2.0*k;
+    var gy=1.2+gon*0.5+gi*0.3;
+    var gsz=(2.0+gh1*0.8)*k;
+    var grot=Math.sin(age*3+gi)*4;
+    placeArt(ctx,bloodOceanArt.ghost,cx+gx*PX,cy-gy*PX,gsz*0.72,gsz,grot,gon*fade*0.42);
+  }
+
+  // ---------- Front 30015：近层 Wave[2] / 近档血滴 DropsNear ----------
+  placeWave(2);
+  for(var ni=0;ni<7;ni++) placeDrop(true,ni);
+
+  // ---------- Top 30017：浪中白骨 Bones（顶层白闪） ----------
+  for(var bi2=0;bi2<3;bi2++){
+    var bh1=hash01(bi2*29+7);
+    var bstart=0.72+bi2*0.03;
+    var bon=smooth(invLerp(bstart,bstart+0.05,age))*(1-smooth(invLerp(bstart+0.09,bstart+0.20,age)));
+    if(bon<=0.01) continue;
+    var bx2=(bh1-0.5)*2.4*k;
+    var by2=1.1+bh1*1.2*k+(age-bstart)*0.6;
+    var bsize=(0.85+bh1*0.5)*k;
+    var brot=(bh1-0.5)*40+age*20;
+    placeArt(ctx,bloodOceanArt.bone,cx+bx2*PX,cy-by2*PX,bsize,bsize,brot,bon*fade*0.95);
+  }
+}
+  // ===== 复刻条目 concept_null =====
+// ===== ConceptNullFx「概念归零」离线预览片段（公式照 ConceptNullFx.cs） =====
+// 条目：id concept_null / 中文名「概念归零」/ 配色 #b98cff / mech "Area · 半径 4.0 · ds_rooted 2.0s"
+// 图元：Baker 由 IIFE 提供；Star 待 Organizer 按 UltimateFxKit.cs 173–190 补，这里直接调用 c.star(...)
+var CONCEPT_NULL_DUR = 1.36;
+var conceptNullArt = null;
+
+// 局部缓动：等价 UltimateFxHost.EaseOut / EaseIn（IIFE 已有 smooth/invLerp/pulse）
+function cnEaseOut(t){ t = clamp01(t); return 1 - (1 - t) * (1 - t); }
+function cnEaseIn(t){ t = clamp01(t); return t * t; }
+
+// 实码常量：Light #F2F2F2 / Mid #9A9A9A / Dark #4D4D4D
+var CN_LIGHT = 0.949;
+var CN_MID = 0.604;
+var CN_DARK = 0.302;
+
+// 线框染色：实码 Color.Lerp(Color.white, pColor, 0.07f)；条目色 #b98cff 预乘进 Art RGB
+// r=185 g=140 b=255 → tint = 0.93*white + 0.07*pColor
+var CN_TINT = [
+  0.93 + 0.07 * 185 / 255,
+  0.93 + 0.07 * 140 / 255,
+  0.93 + 0.07 * 255 / 255
+];
+
+function cnRect(c, x0, y0, x1, y1, r, g, b, a){
+  for(var y = y0; y <= y1; y++){
+    for(var x = x0; x <= x1; x++){
+      c.blend(x, y, r, g, b, a);
+    }
+  }
+}
+
+// 通用像素块：实体 + 顶部高光 + 底部/右侧暗边，边缘全硬无羽化（等价 Art.Block）
+function cnBakeBlock(size, body, top, bottom, side){
+  var c = new Baker(size, size);
+  var m = Math.max(1, Math.floor(size / 16));
+  var e = Math.max(1, Math.floor(size / 8));
+  var hi = size - 1 - m;
+  cnRect(c, m, m, hi, hi, body, body, body, 1);
+  cnRect(c, m, hi - e, hi, hi, top, top, top, 1);
+  cnRect(c, m, m, hi, m + e, bottom, bottom, bottom, 1);
+  cnRect(c, hi - e, m, hi, hi, side, side, side, 0.92);
+  return c.toSprite(0.5, 0.5);
+}
+
+function buildConceptNullArt(){
+  var A = {};
+
+  // ---- GroundSquare 256x256 pivot(0.5,0.5)：软阴影底 + 硬边方框 + 四角加重 ----
+  (function(){
+    var c = new Baker(256, 256);
+    for(var y = 0; y < 256; y++){
+      for(var x = 0; x < 256; x++){
+        var ax = Math.abs(x + 0.5 - 128);
+        var ay = Math.abs(y + 0.5 - 128);
+        var sq = Math.max(ax, ay);
+        if(sq > 118) continue;
+        var a = 0.34 * (1 - (sq / 118) * (sq / 118));
+        if(sq >= 106 && sq <= 110) a += 0.34;
+        else if(sq > 110) a *= 0.55;
+        if((Math.abs(ax - 108) < 13 && Math.abs(ay - 108) < 3.2)
+          || (Math.abs(ay - 108) < 13 && Math.abs(ax - 108) < 3.2)){
+          a += 0.28;
+        }
+        c.blend(x, y, 0.055, 0.055, 0.070, a);
+      }
+    }
+    A.groundSquare = c.toSprite(0.5, 0.5);
+  })();
+
+  // ---- FrameEdge 256x8 pivot(0.5,0.5)：2px 白核 + 两侧灰肩（染 tint） ----
+  (function(){
+    var c = new Baker(256, 8);
+    var tr = CN_TINT[0], tg = CN_TINT[1], tb = CN_TINT[2];
+    for(var x = 0; x < 256; x++){
+      var e = clamp01(Math.min(x, 255 - x) / 5);
+      c.blend(x, 3, tr, tg, tb, 0.95 * e);
+      c.blend(x, 4, tr, tg, tb, 0.95 * e);
+      c.blend(x, 2, CN_LIGHT * tr, CN_LIGHT * tg, CN_LIGHT * tb, 0.38 * e);
+      c.blend(x, 5, CN_LIGHT * tr, CN_LIGHT * tg, CN_LIGHT * tb, 0.38 * e);
+    }
+    A.frameEdge = c.toSprite(0.5, 0.5);
+  })();
+
+  // ---- FrameCorner 96x96 pivot(23/24,23/24)：粗 L 臂 + 高光芯 + 内侧点标（染 tint） ----
+  (function(){
+    var c = new Baker(96, 96);
+    var tr = CN_TINT[0], tg = CN_TINT[1], tb = CN_TINT[2];
+    var mr = CN_MID * tr, mg = CN_MID * tg, mb = CN_MID * tb;
+    cnRect(c, 46, 84, 92, 92, tr, tg, tb, 1);
+    cnRect(c, 84, 46, 92, 92, tr, tg, tb, 1);
+    cnRect(c, 46, 84, 92, 86, mr, mg, mb, 0.72);
+    cnRect(c, 84, 46, 86, 92, mr, mg, mb, 0.82);
+    cnRect(c, 50, 89, 87, 91, tr, tg, tb, 1);
+    cnRect(c, 89, 50, 91, 87, tr, tg, tb, 1);
+    cnRect(c, 39, 88, 45, 90, tr, tg, tb, 0.85);
+    cnRect(c, 88, 39, 90, 45, tr, tg, tb, 0.85);
+    cnRect(c, 54, 77, 59, 82, tr, tg, tb, 0.9);
+    A.frameCorner = c.toSprite(23 / 24, 23 / 24);
+  })();
+
+  // ---- Wash 256x256 pivot(0.5,0.5)：8px 棋盘抖动 + 上淡下浓 ----
+  (function(){
+    var c = new Baker(256, 256);
+    for(var y = 8; y < 248; y++){
+      for(var x = 8; x < 248; x++){
+        var edge = clamp01(Math.min(Math.min(x - 8, 247 - x), Math.min(y - 8, 247 - y)) / 9);
+        var cell = ((x >> 3) + (y >> 3) * 5) & 3;
+        var a = 0.17 + (cell === 1 ? 0.05 : 0) + (cell === 2 ? 0.03 : 0);
+        a *= edge * (0.78 + 0.42 * (1 - y / 255));
+        var g = 0.60 + (cell === 3 ? 0.03 : 0);
+        c.blend(x, y, g, g, g + 0.01, a);
+      }
+    }
+    A.wash = c.toSprite(0.5, 0.5);
+  })();
+
+  // ---- Scan 256x20 pivot(0.5,0.5)：硬白线带灰肩 ----
+  (function(){
+    var c = new Baker(256, 20);
+    for(var x = 0; x < 256; x++){
+      var e = clamp01(Math.min(x, 255 - x) / 12);
+      c.blend(x, 9, 1, 1, 1, 0.92 * e);
+      c.blend(x, 10, 1, 1, 1, 0.92 * e);
+      c.blend(x, 8, CN_LIGHT, CN_LIGHT, CN_LIGHT, 0.34 * e);
+      c.blend(x, 11, CN_LIGHT, CN_LIGHT, CN_LIGHT, 0.34 * e);
+      c.blend(x, 7, CN_MID, CN_MID, CN_MID, 0.16 * e);
+      c.blend(x, 12, CN_MID, CN_MID, CN_MID, 0.16 * e);
+    }
+    A.scan = c.toSprite(0.5, 0.5);
+  })();
+
+  // ---- 像素块四变体 ----
+  A.blockNearL = cnBakeBlock(40, CN_LIGHT, 1, 0.42, CN_MID);
+  A.blockNearS = cnBakeBlock(22, CN_LIGHT, 1, 0.40, CN_MID);
+  A.blockFarL = cnBakeBlock(26, CN_DARK, 0.44, 0.18, 0.23);
+  A.blockFarS = cnBakeBlock(12, CN_DARK, 0.43, 0.16, 0.20);
+
+  // ---- Core 96x96 pivot(0.5,0.5)：纯黑核 + 细亮边 + 外侧暗晕 ----
+  (function(){
+    var c = new Baker(96, 96);
+    for(var y = 0; y < 96; y++){
+      for(var x = 0; x < 96; x++){
+        var dx = x + 0.5 - 48;
+        var dy = y + 0.5 - 48;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if(d < 21) c.blend(x, y, 0, 0, 0, 1);
+        else if(d < 23.5) c.blend(x, y, 0.05, 0.05, 0.06, 1);
+        else if(d < 25.5) c.blend(x, y, 0.82, 0.82, 0.84, 0.72);
+        else if(d < 47){
+          var t = 1 - (d - 25.5) / 21.5;
+          c.blend(x, y, 0.02, 0.02, 0.03, 0.50 * t * t);
+        }
+      }
+    }
+    A.core = c.toSprite(0.5, 0.5);
+  })();
+
+  // ---- Halo 192x192 pivot(0.5,0.5)：细主环 + 内衬 + 四段加重弧 ----
+  // 实码 GroundRing 与 Halo 共用 Art.Halo，离线拆两个烘焙变体：
+  // halo 染 (0.88,0.88,0.90)；haloGround 染 (0.40,0.40,0.42)
+  (function(){
+    function bakeHalo(tr, tg, tb){
+      var c = new Baker(192, 192);
+      c.ring(96, 96, 84, 2.6, tr, tg, tb, 0.85);
+      c.ring(96, 96, 77, 1.3, 0.82 * tr, 0.82 * tg, 0.84 * tb, 0.45);
+      for(var i = 0; i < 4; i++){
+        c.arc(96, 96, 85, 5.2, i * 90 + 12, 24, tr, tg, tb, 0.9);
+      }
+      return c.toSprite(0.5, 0.5);
+    }
+    A.halo = bakeHalo(0.88, 0.88, 0.90);
+    A.haloGround = bakeHalo(0.40, 0.40, 0.42);
+  })();
+
+  // ---- Streak 128x128 pivot(0.5,0.5)：22 条径向吸力细线（染 0.55,0.55,0.57） ----
+  (function(){
+    var c = new Baker(128, 128);
+    var tr = 0.55, tg = 0.55, tb = 0.57;
+    for(var i = 0; i < 22; i++){
+      var ang = i * (Math.PI * 2 / 22) + hash01(i * 13 + 1) * 0.16;
+      var r0 = 22 + hash01(i * 7 + 3) * 8;
+      var r1 = 56 + hash01(i * 11 + 5) * 6;
+      var g = 0.42 + 0.40 * hash01(i * 17 + 9);
+      var ca = Math.cos(ang), sa = Math.sin(ang);
+      c.line(64 + ca * r0, 64 + sa * r0, 64 + ca * r1, 64 + sa * r1,
+        1.3, g * tr, g * tg, g * tb, 0.72);
+    }
+    A.streak = c.toSprite(0.5, 0.5);
+  })();
+
+  // ---- Flash 256x256 pivot(0.5,0.5)：柔光 + 过曝核 + 四芒（只此一份、只闪一次） ----
+  (function(){
+    var c = new Baker(256, 256);
+    c.glow(128, 128, 127, 1, 1, 1, 0.42);
+    c.disc(128, 128, 30, 30, 1, 1, 1, 0.95);
+    c.star(128, 128, 96, 4, 18, 1, 1, 1, 0.46);
+    A.flash = c.toSprite(0.5, 0.5);
+  })();
+
+  // ---- Noise 32x32 pivot(0.5,0.5)：16 个硬边 1~2px 小方块 ----
+  // 实码 NoiseF 同用 Art.Noise 但染 Mid；离线拆 noise（白）与 noiseFar（Mid 预乘）
+  (function(){
+    function bakeNoise(mult){
+      var c = new Baker(32, 32);
+      for(var i = 0; i < 16; i++){
+        var x = 2 + Math.floor(hash01(i * 29 + 3) * 27);
+        var y = 2 + Math.floor(hash01(i * 41 + 11) * 27);
+        var w = hash01(i * 53 + 7) < 0.5 ? 1 : 2;
+        var h = hash01(i * 67 + 13) < 0.5 ? 1 : 2;
+        var g = 0.55 + 0.45 * hash01(i * 79 + 17);
+        cnRect(c, x, y, x + w, y + h, g * mult, g * mult, g * mult, 0.95);
+      }
+      return c.toSprite(0.5, 0.5);
+    }
+    A.noise = bakeNoise(1);
+    A.noiseFar = bakeNoise(CN_MID);
+  })();
+
+  return A;
+}
+
+// 单次白闪包络：峰值 age=0.99，半宽 0.07，f*f
+function cnFlashAt(age){
+  var d = Math.abs(age - 0.99) / 0.07;
+  if(d >= 1) return 0;
+  var f = 1 - d;
+  return f * f;
+}
+
+// 余韵噪点种子：等价 MakeNoiseSeed(pIndex)
+function cnNoiseSeed(p){
+  return {
+    x: hash01(p * 37 + 5),
+    y: hash01(p * 59 + 13),
+    z: hash01(p * 83 + 23),
+    w: hash01(p * 101 + 41)
+  };
+}
+
+function drawConceptNullStage(ctx, it, age, cx, cy){
+  if(!conceptNullArt) conceptNullArt = buildConceptNullArt();
+  var A = conceptNullArt;
+
+  // 实码 pTier 缩放：>=11 →1.18；>=8 →1.09；否则 1。离线预览无 tier 入参，按 k=1
+  var k = 1;
+
+  var sel = smooth(invLerp(0.01, 0.19, age));
+  var drain = smooth(invLerp(0.20, 0.51, age));
+  var pull = cnEaseIn(invLerp(0.58, 0.97, age));
+  var gone = smooth(invLerp(1.09, 1.27, age));
+  var flash = cnFlashAt(age);
+  var settle = 1 - smooth(invLerp(1.02, 1.17, age));
+  var half = lerp(1.20, 3.35, cnEaseOut(sel)) * k * (1 - 0.86 * pull);
+
+  // 世界 y 向上，屏幕 y 向下：锚点 Pos 在 cy，中心上浮 0.86k
+  var cyC = cy - 0.86 * k * PX;
+
+  // ---- 地面层：方形暗影框（压扁 0.42）+ 贴地外扩灰环 ----
+  var gw = 5.6 * k * (1 - 0.52 * pull);
+  var ga = 0.82 * sel * (1 - gone);
+  placeArt(ctx, A.groundSquare, cx, cy, gw, gw * 0.42, 0, ga);
+
+  var rt = cnEaseOut(invLerp(0.50, 1.10, age));
+  var rw = lerp(1.7, 7.6, rt) * k;
+  placeArt(ctx, A.haloGround, cx, cy, rw, rw * 0.40, 0, (1 - rt) * 0.46 * sel);
+
+  // ---- 抽色灰罩 ----
+  var ww = half * 1.90;
+  placeArt(ctx, A.wash, cx, cyC, ww, ww, 0, 0.90 * drain * (1 - gone));
+
+  // ---- 抽色扫描条 ----
+  var st = invLerp(0.24, 0.615, age);
+  if(!(st <= 0 || st >= 1 || pull >= 0.92)){
+    var sy = cyC - (half * 1.92 * st - half * 0.96) * PX;
+    placeArt(ctx, A.scan, cx, sy, half * 1.9, 0.32 * k, 0,
+      Math.sin(st * Math.PI) * 0.82 * (1 - 0.6 * pull));
+  }
+
+  // ---- 前层像素块：浅灰、个头大、上升快 ----
+  var nearSeed = [];
+  for(var i = 0; i < 8; i++){
+    nearSeed.push({
+      x: hash01(i * 53 + 11) * 2 - 1,
+      y: hash01(i * 71 + 3),
+      z: hash01(i * 97 + 17),
+      w: hash01(i * 29 + 43)
+    });
+  }
+  for(var n = 0; n < 8; n++){
+    var sd = nearSeed[n];
+    var appear = smooth(invLerp(0.22 + sd.w * 0.10, 0.40 + sd.w * 0.10, age));
+    var rise = cnEaseOut(invLerp(0.24 + sd.w * 0.12, 0.74, age));
+    var a = appear * (0.96 - 0.34 * pull) * (1 - gone);
+    if(a <= 0.01) continue;
+    var wx = sd.x * half * 0.74 + Math.sin(age * 6.2 + n * 1.9) * 0.06;
+    var wy = (sd.y - 0.5) * half * 1.58 + rise * (0.55 + sd.w * 0.95) * k;
+    wx = lerp(wx, 0, pull);
+    wy = lerp(wy, 0, pull);
+    wx = Math.round(wx * 14) / 14;
+    wy = Math.round(wy * 14) / 14;
+    var size = (0.14 + sd.z * 0.16) * k * (1 - 0.88 * pull);
+    size = Math.round(size * 20) / 20;
+    var blockArt = (n % 3 === 0) ? A.blockNearL : A.blockNearS;
+    placeArt(ctx, blockArt, cx + wx * PX, cyC - wy * PX, size, size, 0, a);
+  }
+
+  // ---- 后层像素块：暗灰、个头小、上升慢 ----
+  var farSeed = [];
+  for(var f = 0; f < 10; f++){
+    farSeed.push({
+      x: hash01(f * 41 + 7) * 2 - 1,
+      y: hash01(f * 67 + 19),
+      z: hash01(f * 89 + 5),
+      w: hash01(f * 23 + 31)
+    });
+  }
+  for(var m = 0; m < 10; m++){
+    var fd = farSeed[m];
+    var appearF = smooth(invLerp(0.24 + fd.w * 0.12, 0.44 + fd.w * 0.12, age));
+    var riseF = cnEaseOut(invLerp(0.26 + fd.w * 0.14, 0.80, age));
+    var af = appearF * 0.70 * (1 - 0.58 * pull) * (1 - gone);
+    if(af <= 0.01) continue;
+    var fx = fd.x * half * 0.90 - Math.sin(age * 4.1 + m * 2.3) * 0.05;
+    var fy = (fd.y - 0.5) * half * 1.90 + riseF * (0.30 + fd.w * 0.55) * k;
+    fx = lerp(fx, 0, pull);
+    fy = lerp(fy, 0, pull);
+    fx = Math.round(fx * 12) / 12;
+    fy = Math.round(fy * 12) / 12;
+    var fsize = (0.09 + fd.z * 0.10) * k * (1 - 0.90 * pull);
+    fsize = Math.round(fsize * 20) / 20;
+    var farArt = (m % 2 === 0) ? A.blockFarL : A.blockFarS;
+    placeArt(ctx, farArt, cx + fx * PX, cyC - fy * PX, fsize, fsize, 0, af);
+  }
+
+  // ---- 塌缩层：内收光环 ----
+  var present = smooth(invLerp(0.50, 0.60, age)) * settle;
+  var ht = cnEaseIn(invLerp(0.54, 1.00, age));
+  var hr = lerp(3.10, 0.40, ht) * k;
+  var ha = (0.20 + 0.58 * ht) * present + flash * 0.90;
+  if(ha > 0.005){
+    placeArt(ctx, A.halo, cx, cyC, hr * 2, hr * 2, age * 34, ha);
+  }
+
+  // ---- 塌缩层：径向拉线（与光环反向自转） ----
+  var stk = invLerp(0.56, 1.02, age);
+  if(!(stk <= 0 || stk >= 1)){
+    var sr = lerp(3.30, 0.50, cnEaseIn(stk)) * k;
+    placeArt(ctx, A.streak, cx, cyC, sr * 2, sr * 2, age * -26,
+      Math.sin(stk * Math.PI) * 0.66);
+  }
+
+  // ---- 塌缩层：黑点 ----
+  var coreIn = smooth(invLerp(0.78, 0.97, age));
+  var coreOut = 1 - smooth(invLerp(1.01, 1.10, age));
+  var ca = coreIn * coreOut;
+  if(ca > 0.005){
+    var cs = lerp(0.16, 1.00, coreIn) * k;
+    placeArt(ctx, A.core, cx, cyC, cs, cs, 0, ca);
+  }
+
+  // ---- 塌缩层：唯一一次纯白闪 ----
+  if(flash > 0.002){
+    placeArt(ctx, A.flash, cx, cyC, 6.2 * k, 6.2 * k, 0, flash);
+  }
+
+  // ---- 选中框：四角标（粗）+ 四边线（细） ----
+  var frameA = sel * (0.92 - 0.44 * drain) * settle + flash * 1.15;
+  if(sel > 0.001){
+    var th = Math.min(0.34, half * 0.11) * k;
+    var ew = half * 2 + th * 2;
+    for(var e = 0; e < 4; e++){
+      var delay = 0.015 * e;
+      var on = smooth(invLerp(delay, delay + 0.10, age));
+      var ea = frameA * on * (e < 2 ? 0.92 : 0.80);
+      var ex = 0, ey = 0, er = 0;
+      if(e === 0) ey = half;
+      else if(e === 1) ey = -half;
+      else if(e === 2) ex = -half;
+      else ex = half;
+      if(e >= 2) er = 90;
+      placeArt(ctx, A.frameEdge, cx + ex * PX, cyC - ey * PX, ew, th, er, ea);
+    }
+
+    var csSize = Math.min(0.46, half * 0.55) * k * (1 + 0.18 * flash);
+    var ch = half + 0.01;
+    for(var q = 0; q < 4; q++){
+      var onC = smooth(invLerp(0.045 + q * 0.022, 0.15 + q * 0.022, age));
+      var cA = frameA * onC * (0.90 + 0.10 * pulse(age, 6 + q));
+      var sx = (q === 0 || q === 3) ? 1 : -1;
+      var sy = q < 2 ? 1 : -1;
+      placeArt(ctx, A.frameCorner,
+        cx + sx * ch * PX, cyC - sy * ch * PX,
+        csSize, csSize, q * 90, cA);
+    }
+  }
+
+  // ---- 余韵噪点：近层浅灰 Top / 远层中灰 Mid ----
+  var nt = invLerp(1.02, CONCEPT_NULL_DUR, age);
+  var spread = cnEaseOut(nt);
+  var alive = (1 - nt) * clamp01(nt * 12);
+
+  if(alive > 0.01){
+    for(var nn = 0; nn < 7; nn++){
+      var ns = cnNoiseSeed(nn * 3 + 1);
+      var ang = ns.x * Math.PI * 2;
+      var dirX = Math.cos(ang);
+      var dirY = Math.sin(ang) * 0.62;
+      var nr = (0.20 + spread * (1.20 + ns.y * 2.00)) * k;
+      var nx = dirX * nr;
+      var ny = dirY * nr;
+      nx += Math.sin(age * 8 + nn * 1.3) * 0.04;
+      var nsize = (0.05 + ns.z * 0.09) * k * (0.55 + 0.45 * alive);
+      nsize = Math.round(nsize * 24) / 24;
+      placeArt(ctx, A.noise, cx + nx * PX, cyC - ny * PX, nsize, nsize, 0, alive * 0.85);
+    }
+    for(var nf = 0; nf < 6; nf++){
+      var fs = cnNoiseSeed(nf * 3 + 200);
+      var fang = fs.x * Math.PI * 2 + 0.4;
+      var fdirX = Math.cos(fang);
+      var fdirY = Math.sin(fang) * 0.58;
+      var fr = (0.16 + spread * (0.75 + fs.y * 1.35)) * k;
+      var fxx = fdirX * fr;
+      var fyy = fdirY * fr;
+      var fnsize = (0.04 + fs.z * 0.06) * k * (0.6 + 0.4 * alive);
+      placeArt(ctx, A.noiseFar, cx + fxx * PX, cyC - fyy * PX, fnsize, fnsize, 0, alive * 0.46);
+    }
+  }
+}
+  // ===== 复刻条目 death_ferry =====
+// ===== 渡亡 DeathFerry Art 逐像素烘焙（缓存；公式照 DeathFerryFx.cs Art 内部类） =====
+// 条目：id death_ferry，中文名「渡亡」，配色 #9a94d8，mech "Area · 半径 3.0 · weakened 5s"（mech 固定未改）
+// 调色：刃口白 / 刃身钢灰 / 刃背暗青灰 / 裂隙墨黑与青灰边 / 灰雾 / 灰烬 / 碎片（实码 Art 硬编码，RGB∈[0,1]）
+var DEATH_FERRY_DUR=1.45;
+var deathFerryArt=null;
+var DF_RATIO=192/512; // 镰刃画布高宽比
+function dfEaseOut(t){ t=clamp01(t); return 1-(1-t)*(1-t); }
+// 镰刃弧线几何（画布 512x192，圆心基线 y=96；基线 y=84，垂弧 40）
+function dfArcCenterY(t){ return 84+40*Math.sin(t*Math.PI); }
+function dfArcHalf(t){ var s=Math.sin(t*Math.PI); return 5.5+17*Math.pow(Math.max(0,s),0.85); }
+
+function buildDeathFerryArt(){
+  var A={};
+
+  // 镰刃三层共用烘焙：pLayer 0=刃口白 1=刃身灰 2=刃背暗
+  function bakeBlade(layer){
+    var c=new Baker(512,192);
+    for(var x=0;x<512;x++){
+      var t=(x+0.5)/512, s=Math.sin(t*Math.PI);
+      if(s<=0.002) continue;
+      var yc=dfArcCenterY(t), half=dfArcHalf(t), bright=Math.pow(s,1.35);
+      var yA=Math.floor(yc-half*1.30), yB=Math.ceil(yc+half*1.15);
+      for(var y=yA;y<=yB;y++){
+        var dy=y+0.5-yc;
+        if(layer===0){
+          var d=Math.abs(dy-half*0.74), w=Math.max(1.2,half*0.21);
+          if(d>w) continue;
+          var a=(1-d/w)*bright*0.97;
+          c.blend(x,y,0.94,1,0.97,a);
+        }else if(layer===1){
+          var ad=Math.abs(dy);
+          if(ad>half) continue;
+          var q=1-ad/half;
+          var a=Math.pow(q,0.62)*bright*0.90;
+          var tint=0.10*clamp01(dy/half+0.5);
+          var spec=Math.exp(-Math.pow((dy/half-0.34)/0.26,2));
+          c.blend(x,y,0.86+tint+spec*0.14,0.90+tint+spec*0.10,0.90+tint-spec*0.02,a);
+        }else{
+          var lo=-half*1.22, hi=-half*0.10;
+          if(dy<lo||dy>hi) continue;
+          var u=(dy-lo)/Math.max(0.001,hi-lo);
+          var a2=Math.sin(u*Math.PI)*bright*0.92;
+          c.blend(x,y,0.06,0.10,0.09,a2);
+        }
+      }
+    }
+    return c.toSprite(0.5,0.5);
+  }
+  A.bladeEdge=bakeBlade(0);
+  A.bladeBody=bakeBlade(1);
+  A.bladeBack=bakeBlade(2);
+
+  // Fissure 512x112 pivot(0.5,0.5)：黄泉裂隙，墨黑缝芯 + 青灰边缘 + 外渗微光
+  (function(){
+    var c=new Baker(512,112);
+    for(var x=0;x<512;x++){
+      var t=(x+0.5)/512, s=Math.sin(t*Math.PI);
+      if(s<=0.002) continue;
+      var ends=clamp01(Math.min(t,1-t)/0.055);
+      var wob=Math.sin(x*0.23+1.7);
+      var jag=0.90+0.07*wob*wob+0.05*hash01(x*5+3);
+      var halfH=38*Math.pow(s,0.80)*jag*(0.30+0.70*ends);
+      if(halfH<0.8) continue;
+      var yA=Math.floor(56-halfH*1.30), yB=Math.ceil(56+halfH*1.30);
+      for(var y=yA;y<=yB;y++){
+        var ad=Math.abs(y+0.5-56), e=ad/halfH;
+        if(e<0.72){
+          var a=0.97*clamp01((0.72-e)/0.08+0.62);
+          c.blend(x,y,0.017,0.028,0.024,a);
+        }else if(e<1){
+          var q=(e-0.72)/0.28;
+          c.blend(x,y,lerp(0.02,0.50,q*q),lerp(0.05,0.85,q*q),lerp(0.04,0.69,q*q),0.90-0.34*q);
+        }
+        if(e>0.86&&e<1.01){
+          var a2=clamp01(1-Math.abs(e-0.93)/0.07)*0.72;
+          c.blend(x,y,0.62,0.96,0.82,a2);
+        }
+        if(e>=1&&e<1.22){
+          var q2=(e-1)/0.22;
+          c.blend(x,y,0.44,0.80,0.63,Math.pow(1-q2,2.2)*0.42);
+        }
+      }
+    }
+    A.fissure=c.toSprite(0.5,0.5);
+  })();
+
+  // FissureGlow 512x144 pivot(0.5,0.5)：裂隙外渗椭圆柔光
+  (function(){
+    var c=new Baker(512,144);
+    for(var y=0;y<144;y++){
+      var ey=(y+0.5-72)/72;
+      for(var x=0;x<512;x++){
+        var ex=(x+0.5-256)/256;
+        var d=Math.sqrt(ex*ex+ey*ey);
+        if(d>=1) continue;
+        var a=Math.pow(1-d,3)*0.55;
+        c.blend(x,y,0.40,0.78,0.62,a);
+      }
+    }
+    A.fissureGlow=c.toSprite(0.5,0.5);
+  })();
+
+  // Shadow 256x128 pivot(0.5,0.5)：贴地暗影，Shade 体积 + 暗青盘
+  (function(){
+    var c=new Baker(256,128);
+    c.shade(128,64,120,58,0.13,0.02,0.50);
+    c.disc(128,58,96,34,0.10,0.22,0.17,0.30);
+    A.shadow=c.toSprite(0.5,0.5);
+  })();
+
+  // Ring 256x256 pivot(0.5,0.5)：扩散冲击环，双环 + 底光
+  (function(){
+    var c=new Baker(256,256);
+    c.ring(128,128,104,6,0.50,0.85,0.69,0.92);
+    c.ring(128,128,94,2,0.80,0.99,0.89,0.70);
+    c.glow(128,128,120,0.24,0.58,0.44,0.20);
+    A.ring=c.toSprite(0.5,0.5);
+  })();
+
+  // Mist 256x160 pivot(0.5,0.5)：灰白雾气，主柔光 + 12 团随机散雾 + 中心薄盘
+  (function(){
+    var c=new Baker(256,160);
+    c.glow(128,80,86,0.80,0.86,0.83,0.16);
+    for(var i=0;i<12;i++){
+      var u=hash01(i*23+5), v=hash01(i*41+9);
+      var x=46+u*164, y=56+v*56;
+      var r=22+hash01(i*13+7)*36;
+      c.glow(x,y,r,0.76,0.83,0.80,0.16+0.12*hash01(i*7+3));
+    }
+    c.disc(128,80,72,40,0.88,0.92,0.90,0.05);
+    A.mist=c.toSprite(0.5,0.5);
+  })();
+
+  // Ash 48x48 pivot(0.5,0.5)：衰老灰烬碎屑，柔光 + 灰团 + 白芯 + 残线 + 暗点
+  (function(){
+    var c=new Baker(48,48);
+    c.glow(24,24,21,0.76,0.83,0.79,0.55);
+    c.disc(24,23,7,9.5,0.84,0.88,0.86,0.85);
+    c.disc(23,22,3.2,4.6,0.98,1,0.99,0.90);
+    c.line(15,33,23,26,1.5,0.50,0.58,0.54,0.65);
+    c.disc(30,16,2.4,2.4,0.30,0.38,0.34,0.70);
+    A.ash=c.toSprite(0.5,0.5);
+  })();
+
+  // Shard 24x24 pivot(0.5,0.5)：末段断裂弧光碎片，柔光 + 两道斜亮线
+  (function(){
+    var c=new Baker(24,24);
+    c.glow(12,12,10.5,0.82,0.94,0.88,0.75);
+    c.line(4,19,20,6,2,1,1,1,0.95);
+    c.line(8,21,17,11,0.9,0.58,0.86,0.72,0.65);
+    A.shard=c.toSprite(0.5,0.5);
+  })();
+
+  return A;
+}
+
+// ---- 渡亡舞台移植（依据 DeathFerryFx.cs Place；Scale=1 普通段位） ----
+function drawDeathFerryStage(ctx,it,age,cx,cy){
+  if(!deathFerryArt) deathFerryArt=buildDeathFerryArt();
+  var k=1; // 实码 pTier>=11 时 Scale=1.15；预览无段位输入，固定 1
+
+  var fade=1-smooth(invLerp(1.16,DEATH_FERRY_DUR,age));
+  var sweepT=smooth(invLerp(0.04,1.02,age));
+  var bright=smooth(invLerp(0.16,0.90,age));
+  var arcIn=smooth(invLerp(0,0.24,age));
+  var arcOut=1-smooth(invLerp(1.08,1.32,age));
+  var arcA=arcIn*arcOut*(0.28+0.72*bright);
+  var openT=smooth(invLerp(0.56,0.88,age));
+
+  // ---------- Ground 30004：贴地暗影 Shadow / 裂隙外渗光 FissureGlow ----------
+  var shadowW=6.2*k*(0.70+0.30*openT);
+  placeArt(ctx,deathFerryArt.shadow,cx,cy+0.06*k*PX,shadowW,shadowW*0.42,0,(0.20+0.38*openT)*fade);
+
+  // ---------- Shadow 30006：裂隙本体 Fissure / 双扩散环 RingA RingB ----------
+  var closeT=1-smooth(invLerp(1.14,1.42,age));
+  var fissA=openT*closeT;
+  var fissW=lerp(1.8,8.6,dfEaseOut(openT))*k;
+  if(fissA>0.004){
+    var fpu=0.86+0.14*pulse(age,3.4);
+    var fpx=0.15*k, fpy=-0.02*k;
+    placeArt(ctx,deathFerryArt.fissure,cx+fpx*PX,cy-fpy*PX,fissW,fissW*0.20,0,fissA*0.98*fpu);
+    var glowW=fissW*1.22;
+    placeArt(ctx,deathFerryArt.fissureGlow,cx+fpx*PX,cy-fpy*PX,glowW,glowW*0.281,0,fissA*0.74*fpu*fade);
+  }
+
+  var rT=dfEaseOut(invLerp(0.52,1.06,age)), rR=lerp(0.9,8.2,rT)*k;
+  placeArt(ctx,deathFerryArt.ring,cx,cy,rR*2,rR*0.88,0,(1-rT)*openT*0.82*fade);
+  var rT2=dfEaseOut(invLerp(0.64,1.16,age)), rR2=lerp(0.6,6.4,rT2)*k;
+  placeArt(ctx,deathFerryArt.ring,cx,cy,rR2*2,rR2*0.84,0,(1-rT2)*openT*0.58*fade);
+
+  // ---------- Mid 30009：远雾 MistFar / 远灰 AshFar ----------
+  var mistFade=1-smooth(invLerp(1.14,DEATH_FERRY_DUR,age));
+  for(var fi=0;fi<4;fi++){
+    var fsd={x:hash01(fi*23+9)*2-1,y:0.66+0.16*hash01(fi*37+13),z:hash01(fi*53+19)};
+    if(age<fsd.y) continue;
+    var fp=clamp01((age-fsd.y)/Math.max(0.15,DEATH_FERRY_DUR-fsd.y));
+    var frise=dfEaseOut(fp)*(1.0+0.9*fsd.z);
+    var fdrift=fsd.x*(0.25+fp*0.85);
+    var fw=(0.55+fp*0.60)*(0.75+0.45*fsd.z)*k;
+    var fa=mistFade*Math.sin(Math.min(1,fp*1.05)*Math.PI)*0.34;
+    placeArt(ctx,deathFerryArt.mist,cx+fdrift*k*PX,cy-(0.12+frise)*k*PX,fw,fw*0.58,-fsd.x*18-fp*10,fa*(0.6+0.4*fade));
+  }
+
+  var ashFade=1-smooth(invLerp(1.12,DEATH_FERRY_DUR,age));
+  for(var af=0;af<6;af++){
+    var asd={x:(hash01(af*19+5)*2-1)*2.4,y:0.55+2.4*hash01(af*43+11),z:0.70+0.40*hash01(af*11+3),w:hash01(af*61+8)*2-1};
+    var ap=age-asd.z;
+    if(ap<=0) continue;
+    var adir=(af&1)===0?-1:1;
+    var alift=dfEaseOut(clamp01(ap/0.32));
+    var afall=Math.max(0,ap-0.36);
+    var ax=asd.x+adir*(ap*0.36+0.16*afall);
+    var ay=asd.y+0.28*alift-afall*0.72;
+    var ash=hash01(af*83+7);
+    var asize=(0.15+0.09*ash)*k;
+    var aa=ashFade*clamp01(ap/0.16)*(1-clamp01((ap-0.55)/0.80))*(0.30+0.22*ash);
+    placeArt(ctx,deathFerryArt.ash,cx+ax*k*PX,cy-ay*k*PX,asize,asize*1.25,-ap*170*asd.w+af*57,aa*fade);
+  }
+
+  // ---------- Near 30012：刃背 BladeBack / 残影 Ghosts / 近雾 MistNear / 近灰 AshNear ----------
+  var arcPosX=lerp(-3.7,2.4,sweepT)*k;
+  var arcPosY=0.55*k;
+  var arcRot=lerp(-21,-8,sweepT);
+  var arcW=9.0*k*(0.90+0.10*bright);
+  var arcH=arcW*DF_RATIO;
+
+  if(arcA>0.004){
+    placeArt(ctx,deathFerryArt.bladeBack,cx+arcPosX*PX,cy-(arcPosY-0.035*k)*PX,arcW,arcH,arcRot,arcA*0.92);
+    for(var gi=0;gi<3;gi++){
+      var ga=arcA*(0.36-0.075*gi)*(0.35+0.65*bright);
+      if(ga<=0.004) continue;
+      var gx=arcPosX-(0.66+0.50*gi)*k;
+      var gy=arcPosY-0.08*(gi+1)*k;
+      var gw=arcW*(0.96-0.05*gi);
+      placeArt(ctx,deathFerryArt.bladeBody,cx+gx*PX,cy-gy*PX,gw,gw*DF_RATIO,arcRot-(gi+1)*2.4,ga);
+    }
+  }
+
+  for(var mi=0;mi<5;mi++){
+    var msd={x:hash01(mi*17+3)*2-1,y:0.58+0.12*hash01(mi*29+5),z:hash01(mi*41+7)};
+    if(age<msd.y) continue;
+    var mp=clamp01((age-msd.y)/Math.max(0.15,DEATH_FERRY_DUR-msd.y));
+    var mrise=dfEaseOut(mp)*(1.5+1.4*msd.z);
+    var mdrift=msd.x*(0.35+mp*1.25);
+    var mw=(0.85+mp*1.15)*(0.80+0.55*msd.z)*k;
+    var ma=mistFade*Math.sin(Math.min(1,mp*1.05)*Math.PI)*0.55;
+    placeArt(ctx,deathFerryArt.mist,cx+mdrift*k*PX,cy-(0.18+mrise)*k*PX,mw,mw*0.62,msd.x*26+mp*14,ma);
+  }
+
+  for(var an=0;an<7;an++){
+    var nsd={x:(hash01(an*13+2)*2-1)*1.8,y:0.65+2.1*hash01(an*31+9),z:0.62+0.34*hash01(an*7+1),w:hash01(an*71+6)*2-1};
+    var np=age-nsd.z;
+    if(np<=0) continue;
+    var ndir=(an&1)===0?1:-1;
+    var nlift=dfEaseOut(clamp01(np/0.28));
+    var nfall=Math.max(0,np-0.30);
+    var nx=nsd.x+ndir*(np*0.55+0.28*nfall);
+    var ny=nsd.y+0.40*nlift-nfall*(1.05+0.15*(an&3));
+    var nsh=hash01(an*97+13);
+    var nsize=(0.30+0.16*nsh)*k;
+    var na=ashFade*clamp01(np/0.12)*(1-clamp01((np-0.45)/0.85))*(0.55+0.40*nsh);
+    placeArt(ctx,deathFerryArt.ash,cx+nx*k*PX,cy-ny*k*PX,nsize,nsize*1.25,np*250*nsd.w+an*41,na);
+  }
+
+  // ---------- Front 30015：刃身 BladeBody ----------
+  if(arcA>0.004){
+    placeArt(ctx,deathFerryArt.bladeBody,cx+arcPosX*PX,cy-arcPosY*PX,arcW,arcH,arcRot,arcA*0.86);
+  }
+
+  // ---------- Top 30017：刃口 BladeEdge / 断裂碎片 Shards ----------
+  if(arcA>0.004){
+    placeArt(ctx,deathFerryArt.bladeEdge,cx+arcPosX*PX,cy-(arcPosY+0.045*k)*PX,arcW,arcH,arcRot,arcA*0.99);
+  }
+
+  var sdt=age-1.02;
+  if(sdt>0){
+    var sp=clamp01(sdt/0.40);
+    var sArcW=9.0*k;
+    var baseX=2.4*k, baseY=0.55*k;
+    var srot=-8*DEG, sc=Math.cos(srot), ss=Math.sin(srot);
+    for(var si=0;si<10;si++){
+      var st=0.05+0.90*hash01(si*23+6);
+      var ssd=0.35+0.65*hash01(si*47+12);
+      var lx=(st-0.5)*sArcW;
+      var ly=(dfArcCenterY(st)-96)*(sArcW/512);
+      var rx=lx*sc-ly*ss, ry=lx*ss+ly*sc;
+      var driftX=0.45+0.95*ssd, driftY=(ssd-0.5)*0.55;
+      var spX=baseX+rx+driftX*(sp*1.5*k);
+      var spY=baseY+ry+driftY*(sp*1.5*k)-0.9*sp*sp*k;
+      var sw=(0.16+0.14*ssd)*k*(1-0.45*sp);
+      var sa=(1-sp)*(0.45+0.50*ssd);
+      placeArt(ctx,deathFerryArt.shard,cx+spX*PX,cy-spY*PX,sw,sw*1.6,age*260*ssd+si*33,sa);
+    }
+  }
+}
+  // ===== 复刻条目 element_doom =====
+// ===== ElementDoom 终极演出离线预览片段（依据 ElementDoomFx.cs 逐像素复刻） =====
+// 条目：id element_doom · 元素灾变 · 配色 #ff9a4d · mech "Path ×4 · 半径 2.1 · weakened 4.5s"
+var ELEMENT_DOOM_DUR = 1.5;
+
+// 四元素配色（照 C# Elem 数组）：火 #FF7A2F / 冰 #7FE3FF / 雷 #B388FF / 土 #D8A45C
+var ED_FIRE    = [1.000, 0.478, 0.184];
+var ED_ICE     = [0.498, 0.890, 1.000];
+var ED_THUNDER = [0.702, 0.533, 1.000];
+var ED_EARTH   = [0.847, 0.643, 0.361];
+var ED_ELEM = [ED_FIRE, ED_ICE, ED_THUNDER, ED_EARTH];
+// 余韵上浮顺序：火 → 雷 → 冰 → 土
+var ED_RISE = [0, 2, 1, 3];
+
+function edEaseOut(t){ t = clamp01(t); return 1 - (1 - t) * (1 - t); }
+
+var elementDoomArt = null;
+
+function buildElementDoomArt(){
+  var A = {};
+
+  // ── Shadow 128×64 pivot(0.5,0.5)：黑投影晕 ──
+  (function(){
+    var c = new Baker(128, 64);
+    c.glow(64, 32, 62, 0, 0, 0, 0.5);
+    c.disc(64, 32, 54, 22, 0, 0, 0, 0.3);
+    A.shadow = c.toSprite(0.5, 0.5);
+  })();
+
+  // ── RingFour 256×256 pivot(0.5,0.5)：四元素双弧环 + 细白内环 ──
+  (function(){
+    var c = new Baker(256, 256);
+    for (var a = 0; a < 4; a++){
+      var col = ED_ELEM[a];
+      var start = a * 90 + 6;
+      c.arc(128, 128, 102, 9, start, 72, col[0], col[1], col[2], 0.95);
+      c.arc(128, 128, 111, 2.6, start + 4, 64, col[0], col[1], col[2], 0.55);
+    }
+    c.ring(128, 128, 88, 2, 1, 1, 1, 0.14);
+    A.ringFour = c.toSprite(0.5, 0.5);
+  })();
+
+  // ── RingSolo 256×256 pivot(0.5,0.5)：宽环 + 12 短弧；renderer 染 (0.76,0.92,1)，预乘 ──
+  (function(){
+    var c = new Baker(256, 256);
+    var tr = 0.76, tg = 0.92, tb = 1;
+    c.ring(128, 128, 104, 5, tr, tg, tb, 0.9);
+    for (var i = 0; i < 12; i++){
+      c.arc(128, 128, 96, 2, i * 30, 14, tr, tg, tb, 0.5);
+    }
+    A.ringSolo = c.toSprite(0.5, 0.5);
+  })();
+
+  // ── Spiral 256×256 pivot(0.5,0.5)：四元素螺旋臂 + 中心白晕 ──
+  (function(){
+    var c = new Baker(256, 256);
+    for (var a = 0; a < 4; a++){
+      var col = ED_ELEM[a];
+      var prevX = 0, prevY = 0;
+      for (var i = 0; i <= 22; i++){
+        var t = i / 22;
+        var ang = (a * 90 + 18 + t * 300) * DEG;
+        var r = 16 + 100 * t;
+        var x = 128 + Math.cos(ang) * r;
+        var y = 128 + Math.sin(ang) * r;
+        if (i > 0){
+          c.line(prevX, prevY, x, y, 3.4 * (1 - 0.45 * t), col[0], col[1], col[2], 0.85);
+        }
+        if (i === 22){
+          c.glow(x, y, 13 + 6 * t, col[0], col[1], col[2], 0.55);
+        }
+        prevX = x; prevY = y;
+      }
+    }
+    c.glow(128, 128, 30, 1, 1, 1, 0.65);
+    A.spiral = c.toSprite(0.5, 0.5);
+  })();
+
+  // ── Orb 96×96 pivot(0.5,0.5)：灰度体积 + 双层白晕 + 暗边环；按元素染色预乘 ──
+  function makeOrb(col){
+    var c = new Baker(96, 96);
+    c.shade(48, 48, 40, 40, 1, 0.16, 0.95);
+    c.glow(35, 63, 27, col[0], col[1], col[2], 0.9);
+    c.glow(57, 33, 16, col[0], col[1], col[2], 0.2);
+    c.ring(48, 48, 39, 3.2, 0.05, 0.04, 0.09, 0.6);
+    c.ring(48, 48, 35.5, 1.2, col[0], col[1], col[2], 0.14);
+    return c.toSprite(0.5, 0.5);
+  }
+
+  // ── Trail 128×24 pivot(0,0.5)：20 段渐细拖尾 + 端晕；按元素染色预乘 ──
+  function makeTrail(col){
+    var c = new Baker(128, 24);
+    for (var i = 0; i < 20; i++){
+      var t = i / 19;
+      var w = 7 * (1 - t) + 0.7;
+      var x0 = 5 + 116 * t;
+      var x1 = 5 + 116 * Math.min(1, t + 0.07);
+      c.line(x0, 12, x1, 12, w, col[0], col[1], col[2], (1 - t) * 0.85 + 0.1);
+    }
+    c.glow(16, 12, 11, col[0], col[1], col[2], 0.35);
+    return c.toSprite(0, 0.5);
+  }
+
+  // ── Needle 32×256 pivot(0.5,0.5)：白热坍缩细线（逐像素纺锤体） ──
+  (function(){
+    var c = new Baker(32, 256);
+    for (var y = 0; y < 256; y++){
+      var t = y / 255;
+      var body = Math.pow(Math.sin(t * Math.PI), 0.7);
+      var half = 3.2 + 2.6 * Math.sin(t * Math.PI);
+      for (var x = 0; x < 32; x++){
+        var dx = Math.abs(x + 0.5 - 16);
+        if (dx > half) continue;
+        var a = 1 - dx / half;
+        c.blend(x, y, 1, 1, 1, a * a * body);
+      }
+    }
+    A.needle = c.toSprite(0.5, 0.5);
+  })();
+
+  // ── Star 128×128 pivot(0.5,0.5)：白晕 + 四芒星 + 白核 ──
+  (function(){
+    var c = new Baker(128, 128);
+    c.glow(64, 64, 60, 1, 1, 1, 0.9);
+    c.star(64, 64, 54, 4, 8, 1, 1, 1, 0.85);
+    c.disc(64, 64, 7, 7, 1, 1, 1, 1);
+    A.star = c.toSprite(0.5, 0.5);
+  })();
+
+  // ── BeamGlow 128×512 pivot(0.5,0)：光柱逐像素体（地面起亮，横向衰减） ──
+  function makeBeamGlow(tr, tg, tb){
+    var c = new Baker(128, 512);
+    for (var y = 0; y < 512; y++){
+      var t = y / 511;
+      var fade = clamp01(t * 9);
+      var body = (0.42 + 0.58 * fade) * (1 - 0.32 * t);
+      var half = 36 + 18 * Math.sin(t * Math.PI);
+      for (var x = 0; x < 128; x++){
+        var dx = Math.abs(x + 0.5 - 64);
+        if (dx > half) continue;
+        var outer = 1 - dx / half;
+        var core = clamp01(1 - dx / (half * 0.55));
+        var a = (Math.pow(outer, 1.15) * 0.60 + core * 0.34) * body;
+        c.blend(x, y, tr, tg, tb, a);
+      }
+    }
+    return c.toSprite(0.5, 0);
+  }
+
+  // ── BeamCore 48×512 pivot(0.5,0)：白光芯逐像素体 ──
+  (function(){
+    var c = new Baker(48, 512);
+    for (var y = 0; y < 512; y++){
+      var tc = y / 511;
+      var body = (0.30 + 0.70 * clamp01(tc * 10)) * (1 - 0.38 * tc);
+      for (var x = 0; x < 48; x++){
+        var dx = Math.abs(x + 0.5 - 24) / 24;
+        var a = clamp01(1 - dx);
+        c.blend(x, y, 1, 1, 1, a * a * body * 0.95);
+      }
+    }
+    A.beamCore = c.toSprite(0.5, 0);
+  })();
+
+  // ── Mote 32×64 pivot(0.5,0.5)：白粒子 + 竖芯线；按元素染色预乘 ──
+  function makeMote(col){
+    var c = new Baker(32, 64);
+    c.glow(16, 32, 15, col[0], col[1], col[2], 0.9);
+    c.disc(16, 32, 4, 11, col[0], col[1], col[2], 0.85);
+    c.line(16, 16, 16, 48, 1.2, col[0], col[1], col[2], 0.4);
+    return c.toSprite(0.5, 0.5);
+  }
+
+  // ── FireShard 72×72 pivot(0.5,0.5)：火尖片折线 + 暗焰底 + 亮尖 ──
+  (function(){
+    var c = new Baker(72, 72);
+    for (var i = 0; i <= 14; i++){
+      var t = i / 14;
+      var x = 10 + 50 * t;
+      var y = 62 - 52 * t;
+      var w = 15 * (1 - t) + 0.6;
+      c.line(x, y, x + 7, y - 7, w, 1, 0.66 - 0.26 * t, 0.24 - 0.12 * t, 0.92);
+    }
+    c.line(12, 64, 64, 10, 1.6, 0.42, 0.10, 0.02, 0.45);
+    c.line(22, 54, 56, 18, 3, 1, 0.90, 0.62, 0.55);
+    c.glow(63, 9, 10, 1, 0.95, 0.75, 0.9);
+    A.fireShard = c.toSprite(0.5, 0.5);
+  })();
+
+  // ── IceShard 80×80 pivot(0.5,0.5)：冰菱形逐像素体 + 四边暗棱 + 亮芯 ──
+  (function(){
+    var c = new Baker(80, 80);
+    for (var y = 0; y < 80; y++){
+      var dy = (y + 0.5 - 40) / 34;
+      var lift = clamp01(dy * 0.5 + 0.5);
+      for (var x = 0; x < 80; x++){
+        var dx = (x + 0.5 - 40) / 27;
+        var d = Math.abs(dx) + Math.abs(dy);
+        if (d >= 1) continue;
+        c.blend(x, y, 0.35 + 0.45 * lift, 0.75 + 0.22 * lift, 1, (1 - d) * 0.8);
+      }
+    }
+    c.line(40, 7, 73, 40, 1.8, 0.05, 0.24, 0.4, 0.55);
+    c.line(73, 40, 40, 73, 1.8, 0.05, 0.24, 0.4, 0.55);
+    c.line(40, 73, 7, 40, 1.8, 0.05, 0.24, 0.4, 0.55);
+    c.line(7, 40, 40, 7, 1.8, 0.05, 0.24, 0.4, 0.55);
+    c.line(40, 14, 40, 40, 1.6, 1, 1, 1, 0.65);
+    c.line(40, 40, 62, 40, 1.1, 1, 1, 1, 0.42);
+    A.iceShard = c.toSprite(0.5, 0.5);
+  })();
+
+  // ── BoltShard 112×56 pivot(0.5,0.5)：三层折线雷弧 + 双端紫晕 ──
+  (function(){
+    var c = new Baker(112, 56);
+    function drawBolt(w, r, g, b, a){
+      c.line(8, 30, 26, 44, w, r, g, b, a);
+      c.line(26, 44, 46, 14, w, r, g, b, a);
+      c.line(46, 14, 64, 42, w, r, g, b, a);
+      c.line(64, 42, 86, 16, w, r, g, b, a);
+      c.line(86, 16, 104, 32, w, r, g, b, a);
+    }
+    drawBolt(6,   0.32, 0.14, 0.58, 0.5);
+    drawBolt(2.8, 0.78, 0.64, 1,    0.95);
+    drawBolt(1.2, 1,    0.96, 1,    0.9);
+    c.glow(46, 14, 11, 0.85, 0.74, 1, 0.6);
+    c.glow(8, 30, 8, 0.85, 0.74, 1, 0.5);
+    A.boltShard = c.toSprite(0.5, 0.5);
+  })();
+
+  // ── EarthShard 72×72 pivot(0.5,0.5)：土方块渐变体 + 暗边 + 裂隙线 + 底晕 ──
+  (function(){
+    var c = new Baker(72, 72);
+    for (var y = 12; y < 60; y++){
+      var v = (y - 12) / 47;
+      var shade = 0.45 + 0.55 * v;
+      for (var x = 12; x < 60; x++){
+        c.blend(x, y, 0.88 * shade, 0.66 * shade, 0.36 * shade, 0.95);
+      }
+    }
+    c.line(13, 58, 59, 58, 2.2, 1, 0.85, 0.55, 0.8);
+    c.line(12, 12, 60, 12, 2, 0.28, 0.16, 0.06, 0.7);
+    c.line(12, 12, 12, 60, 2, 0.28, 0.16, 0.06, 0.55);
+    c.line(60, 12, 60, 60, 2, 0.24, 0.13, 0.05, 0.55);
+    c.line(30, 52, 36, 38, 1.4, 0.36, 0.22, 0.08, 0.7);
+    c.line(36, 38, 30, 24, 1.4, 0.36, 0.22, 0.08, 0.7);
+    c.glow(22, 50, 12, 1, 0.78, 0.42, 0.25);
+    A.earthShard = c.toSprite(0.5, 0.5);
+  })();
+
+  // ── 实例染色派生变体（renderer color 预乘进 Art RGB） ──
+  var i;
+  for (i = 0; i < 4; i++){
+    A['orb' + i] = makeOrb(ED_ELEM[i]);
+    A['trail' + i] = makeTrail(ED_ELEM[i]);
+    A['mote' + i] = makeMote(ED_ELEM[i]);
+  }
+  // 光束暗边（renderer 染 0.05,0.04,0.09）+ 四色分段
+  A.beamEdge = makeBeamGlow(0.05, 0.04, 0.09);
+  for (i = 0; i < 4; i++){
+    var col = ED_ELEM[i];
+    A['beamSeg' + i] = makeBeamGlow(col[0], col[1], col[2]);
+  }
+
+  return A;
+}
+
+function drawElementDoomStage(ctx, it, age, cx, cy){
+  if (!elementDoomArt) elementDoomArt = buildElementDoomArt();
+  var k = 1; // 段位 Scale：实码 tier>=11 为 1.16，预览按普通段位 1
+
+  var appear = smooth(invLerp(0, 0.08, age));
+  var endFade = 1 - smooth(invLerp(1.32, ELEMENT_DOOM_DUR, age));
+  var collapseT = smooth(invLerp(0.225, 0.585, age));
+  var orbFade = 1 - smooth(invLerp(0.40, 0.60, age));
+  var beamGrow = edEaseOut(invLerp(0.60, 0.70, age));
+  var beamFade = 1 - smooth(invLerp(1.16, 1.30, age));
+  var headY = 16 * k * beamGrow;
+
+  function edPlace(art, dx, dy, pW, pH, rot, a){
+    if (!art) return;
+    placeArt(ctx, art, cx + dx * PX, cy - dy * PX, pW, pH, rot, a);
+  }
+
+  // ── 地面层：投影 + 四色环 + 反向内环 ──
+  var groundT = edEaseOut(invLerp(0, 0.5, age));
+  var groundA = (0.5 + 0.5 * groundT) * endFade;
+  var ringR = lerp(1.9, 4.5, smooth(invLerp(0, 1, age))) * k;
+  edPlace(elementDoomArt.shadow, 0, -0.04 * k, 3.7 * k, 1.3 * k, 0, 0.42 * groundA);
+  edPlace(elementDoomArt.ringFour, 0, 0, ringR * 2, ringR * 0.84, age * 66, groundA * 0.92);
+  var ringR2 = lerp(1.25, 3.15, smooth(invLerp(0.05, 1.05, age))) * k;
+  edPlace(elementDoomArt.ringSolo, 0, 0, ringR2 * 2, ringR2 * 0.8, -age * 112, groundA * 0.5);
+
+  // ── 起手段：四球公转 + 每球 4 段拖尾 ──
+  var orbR = lerp(1.6, 0.04, collapseT) * k;
+  var spin = 120 * age + 620 * collapseT * collapseT;
+  var pul = 0.86 + 0.14 * pulse(age, 4.5);
+  var orbA = appear * orbFade;
+  for (var i = 0; i < 4; i++){
+    var col = ED_ELEM[i];
+    var ang = (46 + i * 90 + spin) * DEG;
+    var ca = Math.cos(ang), sa = Math.sin(ang);
+    var front = 0.5 + 0.5 * sa;
+    var opx = ca * orbR, opy = sa * orbR * 0.72;
+    var osize = (0.58 + 0.24 * front) * (1 - 0.42 * collapseT) * k;
+    edPlace(elementDoomArt['orb' + i], opx, opy, osize, osize, 0, orbA * pul);
+
+    for (var j = 0; j < 4; j++){
+      var lag = (j + 1) * 21 + 4;
+      var ta2 = ang - lag * DEG;
+      var tpx = Math.cos(ta2) * orbR;
+      var tpy = Math.sin(ta2) * orbR * 0.72;
+      var len = Math.max(0.05, orbR * (0.52 - 0.085 * j));
+      edPlace(elementDoomArt['trail' + i], tpx, tpy, len,
+        (0.19 - 0.028 * j) * k, ta2 / DEG - 90, orbA * (0.55 - 0.11 * j) * pul);
+    }
+  }
+
+  // ── 坍缩段：白热细线 + 中心核 + 四色螺旋 ──
+  var colA = smooth(invLerp(0.30, 0.50, age)) * (1 - smooth(invLerp(0.58, 0.67, age)));
+  if (colA > 0.002){
+    var lineH = lerp(1.4, 3.6, collapseT) * k;
+    edPlace(elementDoomArt.needle, 0, 0, (0.16 + 0.12 * collapseT) * k, lineH, 0, colA);
+    var cs = (0.9 + 1.5 * collapseT) * k;
+    edPlace(elementDoomArt.star, 0, 0, cs, cs, age * 240, colA * 0.85);
+  }
+
+  var spT = invLerp(0.235, 0.60, age);
+  var spA = smooth(spT) * (1 - smooth(invLerp(0.55, 0.63, age)));
+  if (spA > 0.002){
+    var spSize = (1.6 + 3.4 * edEaseOut(spT)) * k;
+    edPlace(elementDoomArt.spiral, 0, 0, spSize, spSize, -age * 200, spA * 0.88);
+  }
+
+  // ── 释放段：暗边 + 四色外发光 + 白核三层光束 ──
+  if (beamFade > 0.002 && beamGrow > 0.002){
+    var beamW = (2.15 + 0.24 * pulse(age, 6)) * k;
+    edPlace(elementDoomArt.beamEdge, 0, 0, beamW + 0.85 * k, headY, 0, beamFade * 0.6);
+
+    var segH = headY * 0.30;
+    for (var s = 0; s < 4; s++){
+      edPlace(elementDoomArt['beamSeg' + s], 0, headY * s * 0.233, beamW, segH, 0, beamFade * 0.66);
+    }
+    edPlace(elementDoomArt.beamCore, 0, 0, (0.26 + 0.05 * pulse(age, 7)) * k, headY, 0, beamFade * 0.95);
+
+    var tipA = beamFade * (1 - smooth(invLerp(0.55, 1, beamGrow))) * 0.9;
+    var tipS = (0.9 + 0.6 * pulse(age, 9)) * k;
+    edPlace(elementDoomArt.star, 0, headY, tipS, tipS, age * 280, tipA);
+  }
+
+  // ── 释放瞬间的掌心白闪 ──
+  var flashT = invLerp(0.575, 0.75, age);
+  if (flashT > 0 && flashT < 1){
+    var fs = (1.2 + 2.8 * flashT) * k;
+    edPlace(elementDoomArt.star, 0, 0, fs, fs, flashT * 140, Math.sin(flashT * Math.PI) * 0.95);
+  }
+
+  // ── 沿途四种碎片：火尖片/冰菱形/雷折线/土方块 ──
+  var SHARD_N = 24;
+  var shardSeed = [];
+  for (var si = 0; si < SHARD_N; si++){
+    var sd = hash01(si * 29 + 7);
+    shardSeed[si] = { x: hash01(si * 47 + 13) * 2 - 1, y: sd, z: hash01(si * 61 + 19) * 360 };
+  }
+  var shardArt = ['fireShard', 'iceShard', 'boltShard', 'earthShard'];
+  for (var sh = 0; sh < SHARD_N; sh++){
+    var stype = Math.floor(sh / 6);
+    var sub = sh % 6;
+    var sd2 = shardSeed[sh];
+    var depth = sd2.y;
+    var spawn = 0.625 + stype * 0.10 + sub * 0.021 + hash01(sh * 17 + 3) * 0.025;
+    var life = (age - spawn) / 0.30;
+    if (life <= 0 || life >= 1) continue;
+    var outT = edEaseOut(life);
+    var vy, drop = 0;
+    if (stype === 0) vy = 1.9 + 1.4 * depth;
+    else if (stype === 1) vy = 0.5 * depth;
+    else if (stype === 2) vy = 1.2 + 0.6 * depth;
+    else { vy = -0.4; drop = -2.4 * life * life; }
+
+    var originY = headY * (0.14 + 0.62 * (stype / 3) + 0.045 * sub);
+    var pdx = sd2.x * (1.9 + 2.6 * depth) * outT;
+    var pdy = originY + vy * life + drop;
+    var size = (0.36 + 0.42 * depth) * k * (0.7 + 0.55 * outT) * (1 - 0.55 * life * life);
+    var sa = (1 - life) * (1 - life) * 0.98;
+    if (stype === 2) sa *= 0.55 + 0.45 * Math.abs(Math.sin(life * 24));
+    var rot = sd2.z + age * (110 + 260 * depth) * (stype === 3 ? 0.25 : 1);
+    edPlace(elementDoomArt[shardArt[stype]], pdx, pdy, size, size, rot, sa);
+  }
+
+  // ── 余韵段：断成四色粒子，火→雷→冰→土 依次上浮 ──
+  var MOTE_N = 16;
+  var moteSeed = [];
+  for (var mi = 0; mi < MOTE_N; mi++){
+    moteSeed[mi] = { x: hash01(mi * 53 + 17) * 2 - 1, y: hash01(mi * 41 + 23) };
+  }
+  for (var mo = 0; mo < MOTE_N; mo++){
+    var elem = Math.floor(mo / 4);
+    var msub = mo % 4;
+    var seq = ED_RISE[elem];
+    var md = moteSeed[mo];
+    var t0 = 1.10 + seq * 0.052 + msub * 0.011;
+    var life = (age - t0) / 0.30;
+    if (life <= 0 || life >= 1) continue;
+    var rise = 0.8 + life * (3.2 + 2.4 * md.y);
+    var mdx = md.x * (0.4 + 1.5 * life);
+    var size = (0.13 + 0.11 * md.y) * k * (1 - 0.35 * life);
+    var ma = (1 - smooth(life)) * 0.9 * endFade;
+    edPlace(elementDoomArt['mote' + elem], mdx, rise, size, size * 1.8, life * 120 + mo * 19, ma);
+  }
+}
+  // ===== 复刻条目 fate_verdict =====
+// ===== 天命裁决 FateVerdict Art 逐像素烘焙（缓存；公式照 FateVerdictFx.cs Art 内部类） =====
+// 配色：黑金线框（黑描边 + 暗金 0.79,0.62,0.14 主 + 细高光 1,0.96,0.74）；
+//       米金尘 #F5E6A8(0.96,0.90,0.66)；因果红 #FF3B3B(1,0.23,0.23)。
+var FATE_VERDICT_DUR=1.36;
+var fateVerdictArt=null;
+function fvEaseOut(t){ t=clamp01(t); return 1-(1-t)*(1-t); }
+function fvEaseIn(t){ t=clamp01(t); return t*t; }
+
+// 黑金线框：非 ghost 三层（黑描边/暗金正线/细高光）；ghost 两层（暗金虚影/亮线）
+function fvWire(c,x0,y0,x1,y1,w,a,ghost){
+  if(ghost){
+    c.line(x0,y0,x1,y1,w*3.2,0.95,0.76,0.36,a*0.20);
+    c.line(x0,y0,x1,y1,w,1,0.92,0.66,a*0.55);
+  }else{
+    c.line(x0,y0,x1,y1,w+2.6,0.02,0.02,0.02,a);
+    c.line(x0,y0,x1,y1,w,0.79,0.62,0.14,a);
+    c.line(x0,y0,x1,y1,w*0.34,1,0.96,0.74,a*0.70);
+  }
+}
+function fvWireArc(c,cx,cy,r,th,pStart,pSweep,a,ghost){
+  if(ghost){
+    c.arc(cx,cy,r,th*3,pStart,pSweep,0.95,0.76,0.36,a*0.22);
+    c.arc(cx,cy,r,th,pStart,pSweep,1,0.92,0.66,a*0.60);
+  }else{
+    c.arc(cx,cy,r,th+2.6,pStart,pSweep,0.02,0.02,0.02,a);
+    c.arc(cx,cy,r,th,pStart,pSweep,0.79,0.62,0.14,a);
+    c.arc(cx,cy,r,th*0.34,pStart,pSweep,1,0.96,0.74,a*0.70);
+  }
+}
+
+function buildFateVerdictArt(){
+  var A={};
+
+  // Balance 256x256 pivot(0.5,0.5)：悬空天平（立柱/底座/横梁/顶饰/指针/双吊链双盘）
+  (function(){
+    var c=new Baker(256,256);
+    var cx=128;
+    fvWire(c,cx,52,cx,196,7.5,1,false);          // 立柱
+    fvWire(c,94,52,162,52,9,1,false);           // 底座
+    fvWire(c,34,196,222,196,8,1,false);          // 横梁
+    fvWire(c,cx,196,cx,227,5,1,false);           // 顶饰
+    fvWire(c,cx,227,cx-10,212,3,0.9,false);
+    fvWire(c,cx,227,cx+10,212,3,0.9,false);
+    fvWire(c,cx,196,cx,169,3,0.65,false);        // 指针
+    var px0=44, px1=212;
+    [px0,px1].forEach(function(x){
+      fvWire(c,x,196,x-19,151,3,0.9,false);      // 吊链
+      fvWire(c,x,196,x+19,151,3,0.9,false);
+      fvWire(c,x-19,151,x+19,151,3.4,0.85,false);
+      fvWireArc(c,x,151,19,4.2,180,180,1,false);  // 盘底
+      fvWireArc(c,x,151,12,2.2,190,160,0.5,false);
+    });
+    A.balance=c.toSprite(0.5,0.5);
+  })();
+
+  // BalanceGhost 256x256 pivot(0.5,0.5)：天平暗金虚影 + 三团柔光
+  (function(){
+    var c=new Baker(256,256);
+    var cx=128;
+    fvWire(c,cx,52,cx,196,7.5,1,true);
+    fvWire(c,94,52,162,52,9,1,true);
+    fvWire(c,34,196,222,196,8,1,true);
+    fvWire(c,cx,196,cx,227,5,1,true);
+    fvWire(c,cx,227,cx-10,212,3,0.9,true);
+    fvWire(c,cx,227,cx+10,212,3,0.9,true);
+    fvWire(c,cx,196,cx,169,3,0.65,true);
+    var px0=44, px1=212;
+    [px0,px1].forEach(function(x){
+      fvWire(c,x,196,x-19,151,3,0.9,true);
+      fvWire(c,x,196,x+19,151,3,0.9,true);
+      fvWire(c,x-19,151,x+19,151,3.4,0.85,true);
+      fvWireArc(c,x,151,19,4.2,180,180,1,true);
+      fvWireArc(c,x,151,12,2.2,190,160,0.5,true);
+    });
+    c.glow(cx,196,104,1,0.86,0.50,0.20);
+    c.glow(px0,152,46,1,0.82,0.44,0.24);
+    c.glow(px1,152,46,1,0.82,0.44,0.24);
+    A.balanceGhost=c.toSprite(0.5,0.5);
+  })();
+
+  // Gear 256x256 pivot(0.5,0.5)：12 齿线框齿轮（齿腰/齿顶/齿腰 + 根圆弧 + 双环 + 6 辐条 + 轮毂 + 轴心）
+  (function(){
+    var c=new Baker(256,256);
+    var gx=128, gy=128;
+    var teeth=12, rootR=84, tipR=112, hw=4.6;
+    var seg=360/teeth;
+    for(var i=0;i<teeth;i++){
+      var a0=i*seg+16;
+      var xa=gx+Math.cos((a0-hw)*DEG)*rootR;
+      var ya=gy+Math.sin((a0-hw)*DEG)*rootR;
+      var xb=gx+Math.cos((a0-hw*0.55)*DEG)*tipR;
+      var yb=gy+Math.sin((a0-hw*0.55)*DEG)*tipR;
+      var xc=gx+Math.cos((a0+hw*0.55)*DEG)*tipR;
+      var yc=gy+Math.sin((a0+hw*0.55)*DEG)*tipR;
+      var xd=gx+Math.cos((a0+hw)*DEG)*rootR;
+      var yd=gy+Math.sin((a0+hw)*DEG)*rootR;
+      fvWire(c,xa,ya,xb,yb,5.2,1,false);   // 齿左腰
+      fvWire(c,xb,yb,xc,yc,5.2,1,false);   // 齿顶
+      fvWire(c,xc,yc,xd,yd,5.2,1,false);   // 齿右腰
+      fvWireArc(c,gx,gy,rootR,6,a0+hw+1.2,seg-2*hw-2.4,1,false);
+    }
+    fvWireArc(c,gx,gy,70,5,0,360,0.95,false);
+    fvWireArc(c,gx,gy,61,2.4,0,360,0.55,false);
+    for(var s=0;s<6;s++){
+      var a=(s*60+8)*DEG;
+      fvWire(c,gx+Math.cos(a)*24,gy+Math.sin(a)*24,gx+Math.cos(a)*56,gy+Math.sin(a)*56,4,0.85,false);
+    }
+    fvWireArc(c,gx,gy,26,6,0,360,1,false);  // 轮毂
+    fvWireArc(c,gx,gy,12,4,0,360,0.9,false);
+    c.disc(gx,gy,7,7,0.86,0.68,0.16,0.95);
+    A.gear=c.toSprite(0.5,0.5);
+  })();
+
+  // GearGhost 256x256 pivot(0.5,0.5)：齿轮暗金虚影 + 中心柔光
+  (function(){
+    var c=new Baker(256,256);
+    var gx=128, gy=128;
+    var teeth=12, rootR=84, tipR=112, hw=4.6;
+    var seg=360/teeth;
+    for(var i=0;i<teeth;i++){
+      var a0=i*seg+16;
+      var xa=gx+Math.cos((a0-hw)*DEG)*rootR;
+      var ya=gy+Math.sin((a0-hw)*DEG)*rootR;
+      var xb=gx+Math.cos((a0-hw*0.55)*DEG)*tipR;
+      var yb=gy+Math.sin((a0-hw*0.55)*DEG)*tipR;
+      var xc=gx+Math.cos((a0+hw*0.55)*DEG)*tipR;
+      var yc=gy+Math.sin((a0+hw*0.55)*DEG)*tipR;
+      var xd=gx+Math.cos((a0+hw)*DEG)*rootR;
+      var yd=gy+Math.sin((a0+hw)*DEG)*rootR;
+      fvWire(c,xa,ya,xb,yb,5.2,1,true);
+      fvWire(c,xb,yb,xc,yc,5.2,1,true);
+      fvWire(c,xc,yc,xd,yd,5.2,1,true);
+      fvWireArc(c,gx,gy,rootR,6,a0+hw+1.2,seg-2*hw-2.4,1,true);
+    }
+    fvWireArc(c,gx,gy,70,5,0,360,0.95,true);
+    fvWireArc(c,gx,gy,61,2.4,0,360,0.55,true);
+    for(var s=0;s<6;s++){
+      var a=(s*60+8)*DEG;
+      fvWire(c,gx+Math.cos(a)*24,gy+Math.sin(a)*24,gx+Math.cos(a)*56,gy+Math.sin(a)*56,4,0.85,true);
+    }
+    fvWireArc(c,gx,gy,26,6,0,360,1,true);
+    fvWireArc(c,gx,gy,12,4,0,360,0.9,true);
+    c.disc(gx,gy,7,7,1,0.86,0.42,0.95);
+    c.glow(gx,gy,122,1,0.82,0.42,0.20);
+    A.gearGhost=c.toSprite(0.5,0.5);
+  })();
+
+  // CausalLine 256x24 pivot(0,0.5)：因果细线，折线段锯齿（暗红硬边/主体/亮芯），两端微光
+  (function(){
+    var c=new Baker(256,24);
+    var px=2, py=12, step=0;
+    while(px<252){
+      var seg=9+hash01(step*13+3)*8;
+      var amp=(step%2===0?1:-1)*(3.4+hash01(step*29+7)*2.4);
+      var nx=Math.min(253,px+seg);
+      var ny=Math.max(3,Math.min(21,12+amp));
+      c.line(px,py,nx,ny,7.0,0.20,0.02,0.02,0.50);  // 暗红硬边
+      c.line(px,py,nx,ny,3.2,0.74,0.10,0.10,0.95);  // 主体
+      c.line(px,py,nx,ny,1.5,1,0.42,0.36,1);       // 亮芯
+      px=nx; py=ny; step++;
+    }
+    c.glow(8,12,9,1,0.36,0.36,0.60);
+    c.glow(248,12,8,1,0.52,0.52,0.50);
+    A.causalLine=c.toSprite(0,0.5);
+  })();
+
+  // Maw 256x160 pivot(0.5,0.5)：黑色因果口（纯黑内核 + 24 锯齿边 + 8 放射裂 + 32 暗红 rim 段）
+  (function(){
+    var c=new Baker(256,160);
+    var cx=128, cy=80, rx=90, ry=34;
+    c.shade(cx,cy,rx,ry,0,0,1);
+    for(var i=0;i<24;i++){
+      var a=i*(Math.PI*2/24);
+      var jag=1.02+hash01(i*41+9)*0.22;
+      var x1=cx+Math.cos(a)*rx*0.98;
+      var y1=cy+Math.sin(a)*ry*1.02;
+      var x2=cx+Math.cos(a+0.05)*rx*jag;
+      var y2=cy+Math.sin(a+0.05)*ry*jag*1.28;
+      c.line(x1,y1,x2,y2,6,0,0,0,1);
+    }
+    for(var j=0;j<8;j++){
+      var b=j*(Math.PI*2/8)+0.35;
+      var u1x=cx+Math.cos(b)*rx*0.9, u1y=cy+Math.sin(b)*ry*0.9;
+      var u2x=cx+Math.cos(b)*rx*1.55, u2y=cy+Math.sin(b)*ry*1.9;
+      c.line(u1x,u1y,u2x,u2y,4.4,0,0,0,1);
+      c.line(u1x,u1y,u2x,u2y,1.6,0.55,0.06,0.06,0.55);
+    }
+    for(var k=0;k<32;k++){
+      var a0=k*(Math.PI*2/32);
+      var a1=a0+Math.PI*2/32*1.05;
+      c.line(cx+Math.cos(a0)*rx*1.05,cy+Math.sin(a0)*ry*1.12,
+        cx+Math.cos(a1)*rx*1.05,cy+Math.sin(a1)*ry*1.12,1.8,1,0.23,0.23,0.45);
+    }
+    A.maw=c.toSprite(0.5,0.5);
+  })();
+
+  // Star 160x320 pivot(0.5,0)：裁决坠星（渐变体积拖尾 + 亮核 + 双辉 + 8 芒星）
+  (function(){
+    var c=new Baker(160,320);
+    var hx=80, hy=30;
+    c.glow(hx,hy+16,78,1,0.22,0.18,0.30);
+    for(var y=22;y<316;y++){
+      var t=(y-22)/292;
+      var half=26*Math.pow(1-t,1.6)+2.2;
+      for(var x=0;x<160;x++){
+        var dx=Math.abs(x+0.5-hx);
+        if(dx>half) continue;
+        var core=clamp01(1-dx/(half*0.45+0.6));
+        var aa=(1-t)*(1-t)*0.85;
+        c.blend(x,y,1,0.86-0.24*t,0.44-0.24*t,aa*(0.35+0.65*core));
+      }
+    }
+    c.shade(hx,hy+6,30,30,0.52,0.02,1);
+    c.glow(hx,hy+4,48,1,0.72,0.24,0.85);
+    c.glow(hx,hy,30,1,0.95,0.62,1);
+    c.disc(hx,hy+2,13,13,1,1,1,1);
+    c.disc(hx,hy+2,7,7,1,1,1,1);
+    c.star(hx,hy+2,66,8,14,1,0.95,0.72,0.75);
+    A.star=c.toSprite(0.5,0);
+  })();
+
+  // Ring 256x256 pivot(0.5,0.5)：金红冲击环（底辉 + 粗环/亮芯环/暗内环/细环 + 16 放射短刺）
+  (function(){
+    var c=new Baker(256,256);
+    c.glow(128,128,118,1,0.55,0.20,0.16);
+    c.ring(128,128,100,13,1,0.78,0.30,0.95);
+    c.ring(128,128,100,5,1,0.95,0.70,0.95);
+    c.ring(128,128,84,4.2,1,0.30,0.26,0.85);
+    c.ring(128,128,74,2.2,1,0.45,0.35,0.50);
+    for(var i=0;i<16;i++){
+      var a=(i*22.5+6)*DEG;
+      var r1=104+hash01(i*19+3)*6;
+      var r2=r1+6+hash01(i*33+11)*12;
+      c.line(128+Math.cos(a)*r1,128+Math.sin(a)*r1,
+        128+Math.cos(a)*r2,128+Math.sin(a)*r2,1.6,1,0.86,0.52,0.40);
+    }
+    A.ring=c.toSprite(0.5,0.5);
+  })();
+
+  // Impact 256x256 pivot(0.5,0.5)：落地爆闪（底辉 + 10 芒星 + 柔白辉 + 双白核）
+  (function(){
+    var c=new Baker(256,256);
+    c.glow(128,128,126,1,0.52,0.20,0.34);
+    c.star(128,128,124,10,22,1,0.92,0.62,0.85);
+    c.glow(128,128,78,1,0.90,0.60,0.92);
+    c.disc(128,128,30,30,1,0.98,0.86,1);
+    c.disc(128,128,15,15,1,1,1,1);
+    A.impact=c.toSprite(0.5,0.5);
+  })();
+
+  // MoteDust 32x32 pivot(0.5,0.5)：金尘（白贴图按 renderer 染色 0.96,0.90,0.66 预乘进 RGB）
+  (function(){
+    var c=new Baker(32,32);
+    c.glow(16,16,15,0.96,0.90,0.66,0.95);
+    c.disc(16,16,5.5,5.5,0.96,0.90,0.66,1);
+    c.disc(16,16,3,3,0.96,0.90,0.66,1);
+    A.moteDust=c.toSprite(0.5,0.5);
+  })();
+
+  // MoteEmber 32x32 pivot(0.5,0.5)：因果余烬（染色 1,0.23,0.23 预乘进 RGB）
+  (function(){
+    var c=new Baker(32,32);
+    c.glow(16,16,15,1,0.23,0.23,0.95);
+    c.disc(16,16,5.5,5.5,1,0.23,0.23,1);
+    c.disc(16,16,3,3,1,0.23,0.23,1);
+    A.moteEmber=c.toSprite(0.5,0.5);
+  })();
+
+  // Shard 96x12 pivot(0.5,0.5)：齿轮碎片（细长金线：黑底边/暗金主线/亮芯 + 端辉）
+  (function(){
+    var c=new Baker(96,12);
+    c.line(4,6,92,6,7,0.05,0.04,0.02,0.90);
+    c.line(4,6,92,6,3.4,0.85,0.68,0.18,1);
+    c.line(10,6,88,6,1.2,1,0.94,0.66,0.90);
+    c.glow(90,6,7,1,0.90,0.55,0.80);
+    A.shard=c.toSprite(0.5,0.5);
+  })();
+
+  // Shadow 192x80 pivot(0.5,0.5)：悬空天平贴地投影（十层递缩软黑椭圆）
+  (function(){
+    var c=new Baker(192,80);
+    for(var i=0;i<10;i++){
+      var t=i/9, f=1-t*0.72;
+      c.disc(96,40,88*f,32*f,0,0,0,0.12);
+    }
+    A.shadow=c.toSprite(0.5,0.5);
+  })();
+
+  return A;
+}
+
+// ---- 天命裁决舞台移植（依据 FateVerdictFx.cs Place；Scale=1 普通段位） ----
+function drawFateVerdictStage(ctx,it,age,cx,cy){
+  if(!fateVerdictArt) fateVerdictArt=buildFateVerdictArt();
+  var k=1; // 实码 pTier>=11 时 Scale=1.14；预览无段位输入，固定 1
+
+  var rise=smooth(invLerp(0,0.18,age));
+  var lockT=smooth(invLerp(0.05,0.58,age));
+  var shatter=smooth(invLerp(1.08,1.28,age));
+  var mawOpen=smooth(invLerp(0.50,0.64,age));
+  var mawClose=smooth(invLerp(1.02,1.24,age));
+
+  // ── 起手：天平与齿轮虚影，缓慢对位 ──
+  var sway=Math.sin(age*2.2)*lerp(4.6,1.1,lockT);
+  var balRot=lerp(-11,0,lockT)+sway;
+  var balScale=lerp(1.26,1,lockT)*k;
+  var balX=0.03*Math.sin(age*1.4);
+  var balY=2.58+0.09*Math.sin(age*1.9);
+  var balA=rise*(1-shatter);
+  placeArt(ctx,fateVerdictArt.balance,cx+balX*PX,cy-balY*PX,2.95*balScale,2.95*balScale,balRot,balA);
+  placeArt(ctx,fateVerdictArt.balanceGhost,cx+(balX+0.05)*PX,cy-(balY+0.06)*PX,3.40*balScale,3.40*balScale,balRot*0.86-3,balA*0.36);
+
+  var spin=age*46;
+  var gScale=lerp(1.20,1,lockT)*k;
+  var gY=2.66;
+  var gA=rise*(1-shatter);
+  placeArt(ctx,fateVerdictArt.gear,cx,cy-gY*PX,2.94*gScale,2.94*gScale,spin,gA*0.95);
+  placeArt(ctx,fateVerdictArt.gearGhost,cx,cy-gY*PX,3.38*gScale,3.38*gScale,-spin*0.6,gA*0.30);
+  placeArt(ctx,fateVerdictArt.gear,cx+1.24*PX,cy-1.58*PX,1.18*gScale,1.18*gScale,-spin*1.7+18,gA*0.85);
+  placeArt(ctx,fateVerdictArt.gearGhost,cx-1.20*PX,cy-1.74*PX,1.46*gScale,1.46*gScale,spin*1.2,gA*0.26);
+
+  // 悬空天平的贴地投影（锚点）
+  placeArt(ctx,fateVerdictArt.shadow,cx,cy-0.02*PX,2.62*k,1.02*k,0,0.58*rise*(1-shatter));
+
+  // ── 蓄力：因果线从四周绷紧汇聚 ──
+  var knot=smooth(invLerp(0.16,0.54,age));
+  var lineA=clamp01(invLerp(0.14,0.24,age))*(1-clamp01(invLerp(0.70,0.86,age)));
+  var hubX=0, hubY=0.96;
+  for(var i=0;i<8;i++){
+    var h1=hash01(i*31+7), h2=hash01(i*57+13);
+    var ang=(i*(360/8)+18+h1*15)*DEG;
+    var len=lerp(5.2+h2*2.3,0.44,knot)*k;
+    var vib=Math.sin(age*41+i*2.1)*0.05*(1-knot*0.35);
+    var px=-Math.sin(ang), py=Math.cos(ang);
+    var fx=hubX+Math.cos(ang)*len+px*vib;
+    var fy=hubY+Math.sin(ang)*len*0.62+py*vib;
+    var rot=Math.atan2(hubY-fy,hubX-fx)/DEG;
+    var w=Math.sqrt((fx-hubX)*(fx-hubX)+(fy-hubY)*(fy-hubY))+0.06;
+    var a=lineA*(0.60+0.40*pulse(age*5.5+h1,1.4));
+    placeArt(ctx,fateVerdictArt.causalLine,cx+fx*PX,cy-fy*PX,w,0.20*k,rot,a);
+  }
+
+  // ── 释放：黑色因果口 ──
+  var mawS=lerp(0.12,1,mawOpen)*(1-mawClose*0.96);
+  var mawA=mawOpen*(1-mawClose);
+  if(mawA>0.004){
+    placeArt(ctx,fateVerdictArt.maw,cx,cy-0.16*PX,3.52*k*mawS,1.52*k*mawS,0,mawA);
+  }
+
+  // ── 释放：坠落裁决星（拖尾 + 落地光环） ──
+  if(age>=0.42&&age<0.625){
+    var pre=invLerp(0.42,0.50,age);
+    var drop=fvEaseIn(clamp01(invLerp(0.50,0.62,age)));
+    var y=lerp(9.6,0.14,drop);
+    var w=0.90*lerp(0.45,1,pre)*k;
+    var h=lerp(3.0,4.5,pre)*k;
+    placeArt(ctx,fateVerdictArt.star,cx,cy-y*PX,w,h,0,1);
+    placeArt(ctx,fateVerdictArt.star,cx,cy-(y+0.5)*PX,w*1.6,h*1.55,0,0.20*pre);
+  }
+
+  // ── 释放：落地闪光 + 金红冲击波 ──
+  var flash=invLerp(0.62,0.82,age);
+  if(flash>0&&flash<1){
+    var fs=lerp(1.3,3.4,fvEaseOut(flash))*k;
+    placeArt(ctx,fateVerdictArt.impact,cx,cy-0.34*PX,fs,fs*0.52,0,(1-flash)*(1-flash)*0.96);
+  }
+
+  var halo=fvEaseOut(invLerp(0.62,0.96,age));
+  if(halo>0){
+    var hr=lerp(0.4,3.3,halo)*k;
+    placeArt(ctx,fateVerdictArt.ring,cx,cy-0.10*PX,hr*2,hr*0.84,0,(1-halo)*0.9);
+  }
+
+  var w1=fvEaseOut(invLerp(0.64,1.02,age));
+  placeArt(ctx,fateVerdictArt.ring,cx,cy-0.52*PX,lerp(0.7,6.4,w1)*2*k,lerp(0.7,6.4,w1)*0.92*k,0,(1-w1)*0.88);
+
+  var w2=fvEaseOut(invLerp(0.70,1.10,age));
+  placeArt(ctx,fateVerdictArt.ring,cx,cy-0.42*PX,lerp(0.5,4.4,w2)*2*k,lerp(0.5,4.4,w2)*0.86*k,0,(1-w2)*0.66);
+
+  // ── 余韵：金尘（近/亮/快） ──
+  for(var d=0;d<10;d++){
+    var d0=0.96+0.10*hash01(d*17+5);
+    var life=clamp01((age-d0)/Math.max(0.001,FATE_VERDICT_DUR-d0));
+    if(life<=0) continue;
+    var sdx=hash01(d*23+5)*2-1;
+    var sdy=0.3+hash01(d*47+11)*0.7;
+    var ly=0.12+life*(2.6+sdy*1.8);
+    var lx=sdx*(0.25+life*0.85)+Math.sin(age*5.1+d*1.9)*0.10;
+    var size=(0.20+0.10*sdy)*k;
+    placeArt(ctx,fateVerdictArt.moteDust,cx+lx*PX,cy-ly*PX,size,size,age*40+d*30,(1-life)*(1-life)*0.95);
+  }
+
+  // ── 余烬（远/暗/慢） ──
+  for(var e=0;e<7;e++){
+    var e0=0.82+0.12*hash01(e*29+9);
+    var elife=clamp01((age-e0)/Math.max(0.001,FATE_VERDICT_DUR-e0));
+    if(elife<=0) continue;
+    var sex=hash01(e*61+19)*2-1;
+    var sey=0.2+hash01(e*83+29)*0.8;
+    var ely=0.10+elife*(1.7+sey*1.1);
+    var elx=sex*(0.2+elife*0.55)+Math.sin(age*3.2+e*2.7)*0.08;
+    var esize=(0.11+0.05*sey)*k;
+    placeArt(ctx,fateVerdictArt.moteEmber,cx+elx*PX,cy-ely*PX,esize,esize,-age*26-e*17,(1-elife)*0.72);
+  }
+
+  // ── 收尾：齿轮虚影碎成线条淡出 ──
+  for(var sh=0;sh<10;sh++){
+    if(shatter<=0||shatter>=1) continue;
+    var sang=hash01(sh*71+3)*360;
+    var sdist0=0.5+hash01(sh*37+17)*0.9;
+    var angR=sang*DEG;
+    var dist=(0.2+shatter*(1.7+sdist0*1.9))*k;
+    var p0x=Math.cos(angR)*dist;
+    var p0y=2.66+Math.sin(angR)*dist;
+    var len=0.62*k*(1-0.3*shatter);
+    placeArt(ctx,fateVerdictArt.shard,cx+p0x*PX,cy-p0y*PX,len,0.11*k,sang+shatter*150,(1-shatter)*0.92);
+  }
+}
+  // ===== 复刻条目 machine_flood =====
+// ===== MachineFloodFx「机械洪流」离线预览片段（公式照 MachineFloodFx.cs） =====
+// 条目：id machine_flood / 中文名「机械洪流」/ 配色 #ffd866 / mech "Chain ×3 · 半径 2.6 · slow 3s"
+// 图元：Baker 由 IIFE 提供；Star 待 Organizer 按 UltimateFxKit.cs 173–190 补，这里直接调用 c.star(...)
+var MACHINE_FLOOD_DUR = 1.45;
+var machineFloodArt = null;
+
+// 局部缓动：等价 UltimateFxHost.EaseOut / EaseIn（IIFE 已有 smooth/invLerp/pulse/lerp）
+function mfEaseOut(t){ t = clamp01(t); return 1 - (1 - t) * (1 - t); }
+function mfEaseIn(t){ t = clamp01(t); return t * t; }
+
+// 三角形内判定（等价 Art.InTri，A/B/D 为 [x,y]）
+function mfInTri(px, py, A, B, D){
+  var d1 = (px - B[0]) * (A[1] - B[1]) - (A[0] - B[0]) * (py - B[1]);
+  var d2 = (px - D[0]) * (B[1] - D[1]) - (B[0] - D[0]) * (py - D[1]);
+  var d3 = (px - A[0]) * (D[1] - A[1]) - (D[0] - A[0]) * (py - A[1]);
+  var hasNeg = d1 < 0 || d2 < 0 || d3 < 0;
+  var hasPos = d1 > 0 || d2 > 0 || d3 > 0;
+  return !(hasNeg && hasPos);
+}
+
+// 三角形填充（等价 Art.FillTri）：4 子样本命中计数，纵向 y0→y1 颜色渐变
+function mfFillTri(c, A, B, D, r0, g0, b0, r1, g1, b1, y0, y1){
+  var x0 = Math.floor(Math.min(A[0], Math.min(B[0], D[0]))) - 1;
+  var x1 = Math.ceil(Math.max(A[0], Math.max(B[0], D[0]))) + 1;
+  var yy0 = Math.floor(Math.min(A[1], Math.min(B[1], D[1]))) - 1;
+  var yy1 = Math.ceil(Math.max(A[1], Math.max(B[1], D[1]))) + 1;
+  for(var y = yy0; y <= yy1; y++){
+    for(var x = x0; x <= x1; x++){
+      var hits = 0;
+      if(mfInTri(x + 0.25, y + 0.25, A, B, D)) hits++;
+      if(mfInTri(x + 0.75, y + 0.25, A, B, D)) hits++;
+      if(mfInTri(x + 0.25, y + 0.75, A, B, D)) hits++;
+      if(mfInTri(x + 0.75, y + 0.75, A, B, D)) hits++;
+      if(hits === 0) continue;
+      var t = clamp01(invLerp(y0, y1, y + 0.5));
+      c.blend(x, y, lerp(r0, r1, t), lerp(g0, g1, t), lerp(b0, b1, t), hits * 0.25);
+    }
+  }
+}
+
+// 齿轮烘焙（等价 Art.BuildGear）：齿廓像素掩膜 + 左暗右亮体积光照 + 轮毂/辐孔/刻痕
+function mfBuildGear(c, cx, cy, pIn, pOut, pHub, pTeeth){
+  var sector = Math.PI * 2 / pTeeth;
+  var halfTooth = sector * 0.30;
+  var x0 = Math.floor(cx - pOut - 1), x1 = Math.ceil(cx + pOut + 1);
+  var y0 = Math.floor(cy - pOut - 1), y1 = Math.ceil(cy + pOut + 1);
+  for(var y = y0; y <= y1; y++){
+    for(var x = x0; x <= x1; x++){
+      var dx = x + 0.5 - cx, dy = y + 0.5 - cy;
+      var r = Math.sqrt(dx * dx + dy * dy);
+      if(r > pOut) continue;
+      var cov;
+      if(r <= pIn){
+        cov = 1;
+      }else{
+        var ang = Math.atan2(dy, dx);
+        var m = ang - Math.floor(ang / sector) * sector;
+        var da = Math.min(m, sector - m);
+        cov = clamp01((halfTooth - da) * r * 0.75) * clamp01((pOut - r) * 1.6);
+      }
+      if(cov <= 0.01) continue;
+      var nx = dx / Math.max(1, r), ny = dy / Math.max(1, r);
+      var lit = clamp01(0.50 + 0.52 * (ny * 0.86 - nx * 0.52));
+      var cr, cg, cb;
+      if(lit < 0.5){
+        var t = lit * 2;
+        cr = lerp(0.10, 0.43, t); cg = lerp(0.11, 0.48, t); cb = lerp(0.14, 0.54, t);
+      }else{
+        var t2 = (lit - 0.5) * 2;
+        cr = lerp(0.43, 0.96, t2); cg = lerp(0.48, 0.97, t2); cb = lerp(0.54, 1, t2);
+      }
+      c.blend(x, y, cr, cg, cb, cov);
+    }
+  }
+  // 轮毂暗盘 + 亮环
+  c.disc(cx, cy, pHub, pHub, 0.05, 0.06, 0.08, 1);
+  c.ring(cx, cy, pHub + 2.8, 3.2, 0.90, 0.93, 0.97, 0.92);
+  // 4 枚辐孔（暗盘 + 半环高光）
+  for(var i = 0; i < 4; i++){
+    var a = i * 1.5708 + 0.62;
+    var hx = cx + Math.cos(a) * (pHub + (pIn - pHub) * 0.52);
+    var hy = cy + Math.sin(a) * (pHub + (pIn - pHub) * 0.52);
+    c.disc(hx, hy, 5.4, 5.4, 0.05, 0.06, 0.08, 1);
+    c.arc(hx, hy, 5.2, 2.2, 20, 150, 1, 1, 1, 0.55);
+  }
+  // 轮面两道刻痕弧（亮 / 暗）
+  c.arc(cx, cy, pIn - 1.5, 3.4, 116, 142, 1, 1, 1, 0.80);
+  c.arc(cx, cy, pIn - 1.5, 3.0, -64, 118, 0.07, 0.08, 0.10, 0.75);
+  // 齿根→齿尖径向亮线
+  for(var j = 0; j < pTeeth; j++){
+    var a2 = j * sector + sector * 0.5;
+    c.line(cx + Math.cos(a2) * (pIn + 2), cy + Math.sin(a2) * (pIn + 2),
+      cx + Math.cos(a2) * (pOut - 3), cy + Math.sin(a2) * (pOut - 3), 1.8, 1, 1, 1, 0.55);
+  }
+  // 左上柔光
+  c.glow(cx - pIn * 0.55, cy + pIn * 0.55, pIn * 0.52, 1, 1, 1, 0.26);
+}
+
+// renderer 染色预乘：把整张贴图 RGB 乘进 tint（alpha 不动，等价 Unity sr.color 染色）
+function mfPremul(c, tr, tg, tb){
+  var d = c.d;
+  for(var i = 0; i < d.length; i += 4){
+    d[i] *= tr; d[i + 1] *= tg; d[i + 2] *= tb;
+  }
+}
+
+function buildMachineFloodArt(){
+  var A = {};
+
+  // ---- Shard 96x96 pivot(0.5,0.5)：中/近层机械碎片（双三角折面 + 棱线 + 铆钉高光） ----
+  // 近层 renderer 染白；中层 renderer 染 (0.78,0.82,0.89)，离线拆 shardNear / shardMid 两变体
+  (function(){
+    var c = new Baker(96, 96);
+    var A2 = [8, 44], B = [40, 13], D = [88, 52], E = [52, 83];
+    mfFillTri(c, A2, B, D, 0.11, 0.13, 0.17, 0.28, 0.32, 0.39, 13, 52);
+    mfFillTri(c, A2, D, E, 0.50, 0.55, 0.62, 0.82, 0.85, 0.90, 44, 83);
+    c.line(A2[0], A2[1], D[0], D[1], 1.6, 0.90, 0.93, 0.97, 0.5);
+    c.line(A2[0], A2[1], E[0], E[1], 3.4, 0.86, 0.90, 0.95, 0.92);
+    c.line(E[0], E[1], D[0], D[1], 3.0, 1, 1, 1, 0.95);
+    c.line(A2[0], A2[1], E[0], E[1], 1.2, 1, 1, 1, 0.55);
+    c.line(A2[0], A2[1], B[0], B[1], 3.4, 0.07, 0.08, 0.10, 0.95);
+    c.line(B[0], B[1], D[0], D[1], 3.0, 0.07, 0.08, 0.10, 0.90);
+    c.glow(71, 61, 16, 1, 1, 1, 0.48);
+    c.disc(71, 61, 4.6, 4.6, 1, 1, 1, 0.98);
+    c.disc(58, 70, 2.4, 2.4, 1, 1, 1, 0.78);
+    A.shardNear = c.toSprite(0.5, 0.5);
+    mfPremul(c, 0.78, 0.82, 0.89);
+    A.shardMid = c.toSprite(0.5, 0.5);
+  })();
+
+  // ---- Chip 32x32 pivot(0.5,0.5)：远层小碎块；renderer 染 (0.52,0.57,0.66)，预乘 ----
+  (function(){
+    var c = new Baker(32, 32);
+    var A2 = [3, 15], B = [14, 6], D = [29, 18], E = [17, 27];
+    mfFillTri(c, A2, B, D, 0.10, 0.12, 0.16, 0.30, 0.34, 0.41, 6, 18);
+    mfFillTri(c, A2, D, E, 0.54, 0.59, 0.66, 0.84, 0.87, 0.92, 15, 27);
+    c.line(A2[0], A2[1], E[0], E[1], 1.8, 1, 1, 1, 0.85);
+    c.line(E[0], E[1], D[0], D[1], 1.6, 1, 1, 1, 0.9);
+    c.line(A2[0], A2[1], B[0], B[1], 1.8, 0.06, 0.07, 0.09, 0.9);
+    c.line(B[0], B[1], D[0], D[1], 1.6, 0.06, 0.07, 0.09, 0.85);
+    c.disc(23, 19, 1.9, 1.9, 1, 1, 1, 0.98);
+    mfPremul(c, 0.52, 0.57, 0.66);
+    A.chip = c.toSprite(0.5, 0.5);
+  })();
+
+  // ---- GearBig 128x128 pivot(0.5,0.5)：近层大齿轮；renderer 染白 ----
+  (function(){
+    var c = new Baker(128, 128);
+    mfBuildGear(c, 64, 64, 43, 58, 15, 12);
+    A.gearBig = c.toSprite(0.5, 0.5);
+  })();
+
+  // ---- GearSmall 112x112 pivot(0.5,0.5)：远层小齿轮；renderer 染 (0.46,0.51,0.60)，预乘 ----
+  (function(){
+    var c = new Baker(112, 112);
+    mfBuildGear(c, 56, 56, 37, 51, 12, 9);
+    mfPremul(c, 0.46, 0.51, 0.60);
+    A.gearSmall = c.toSprite(0.5, 0.5);
+  })();
+
+  // ---- Spark 48x24 pivot(0.5,0.5)：火星短线头；逐实例染色未离线复刻（见 spec 存疑 3） ----
+  (function(){
+    var c = new Baker(48, 24);
+    c.line(2, 12, 30, 12, 1.4, 1, 0.38, 0.14, 0.40);
+    c.line(6, 12, 32, 12, 2.4, 1, 0.52, 0.20, 0.55);
+    c.line(14, 12, 36, 12, 3.2, 1, 0.64, 0.30, 0.62);
+    c.glow(34, 12, 13, 1, 0.62, 0.26, 0.85);
+    c.disc(34, 12, 4.2, 4.2, 1, 0.88, 0.62, 0.95);
+    c.disc(34, 12, 2.0, 2.0, 1, 1, 1, 1);
+    A.spark = c.toSprite(0.5, 0.5);
+  })();
+
+  // ---- Streak 128x16 pivot(0.5,0.5)：流痕长条；Trail 染 (1,0.96,0.90) / Ribbon 染 (0.74,0.82,0.92) ----
+  function mfBakeStreak(){
+    var c = new Baker(128, 16);
+    for(var x = 0; x < 128; x++){
+      var t = x / 127, along = Math.pow(t, 2.2);
+      for(var y = 0; y < 16; y++){
+        var dy = Math.abs(y + 0.5 - 8) / 8;
+        if(dy >= 1) continue;
+        var cross = Math.pow(1 - dy, 1.5);
+        var hot = clamp01(1 - dy * 1.7);
+        c.blend(x, y, lerp(0.55, 1, hot), lerp(0.60, 1, hot), lerp(0.68, 1, hot), along * cross * 0.9);
+      }
+    }
+    c.line(58, 8, 126, 8, 2.2, 1, 1, 1, 0.55);
+    c.glow(122, 8, 7, 1, 1, 1, 0.75);
+    return c;
+  }
+  (function(){
+    var cT = mfBakeStreak();
+    mfPremul(cT, 1, 0.96, 0.90);
+    A.trail = cT.toSprite(0.5, 0.5);
+    var cR = mfBakeStreak();
+    mfPremul(cR, 0.74, 0.82, 0.92);
+    A.ribbon = cR.toSprite(0.5, 0.5);
+  })();
+
+  // ---- GroundSpot 128x64 pivot(0.5,0.5)：贴地椭圆光斑；Shadow 染 (0.02,0.02,0.03) / Spot 染 (0.72,0.80,0.90) ----
+  function mfBakeSpot(){
+    var c = new Baker(128, 64);
+    for(var y = 0; y < 64; y++){
+      for(var x = 0; x < 128; x++){
+        var dx = (x + 0.5 - 64) / 61, dy = (y + 0.5 - 32) / 30;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if(d >= 1) continue;
+        var a = Math.pow(1 - d, 2.4) * 0.80;
+        var band = clamp01(1 - Math.abs(dy) * 2.2);
+        c.blend(x, y, 0.62 + 0.38 * band, 0.70 + 0.30 * band, 0.80 + 0.20 * band, a * (0.55 + 0.45 * band));
+      }
+    }
+    c.line(12, 32, 116, 32, 5, 1, 1, 1, 0.30);
+    c.line(26, 32, 102, 32, 1.8, 1, 1, 1, 0.55);
+    return c;
+  }
+  (function(){
+    var cS = mfBakeSpot();
+    mfPremul(cS, 0.02, 0.02, 0.03);
+    A.spotShadow = cS.toSprite(0.5, 0.5);
+    var cP = mfBakeSpot();
+    mfPremul(cP, 0.72, 0.80, 0.90);
+    A.spot = cP.toSprite(0.5, 0.5);
+  })();
+
+  // ---- GroundRing 192x192 pivot(0.5,0.5)：贴地扩散环；RingGround 染 (0.74,0.82,0.92) / RingImpact 染 (1,0.86,0.70) ----
+  function mfBakeRing(){
+    var c = new Baker(192, 192);
+    c.glow(96, 96, 74, 0.58, 0.68, 0.84, 0.22);
+    c.ring(96, 96, 84, 8, 0.80, 0.86, 0.94, 0.88);
+    c.ring(96, 96, 71, 3, 1, 1, 1, 0.50);
+    for(var i = 0; i < 16; i++){
+      var a = i * Math.PI * 2 / 16, ca = Math.cos(a), sa = Math.sin(a);
+      c.line(96 + ca * 83, 96 + sa * 83, 96 + ca * 93, 96 + sa * 93, 5.5, 0.84, 0.90, 0.97, 0.80);
+    }
+    return c;
+  }
+  (function(){
+    var cG = mfBakeRing();
+    mfPremul(cG, 0.74, 0.82, 0.92);
+    A.ringGround = cG.toSprite(0.5, 0.5);
+    var cI = mfBakeRing();
+    mfPremul(cI, 1, 0.86, 0.70);
+    A.ringImpact = cI.toSprite(0.5, 0.5);
+  })();
+
+  // ---- Burst 160x160 pivot(0.5,0.5)：冲击星芒；Burst 染 (1,0.95,0.88) / Core 染白 ----
+  function mfBakeBurst(){
+    var c = new Baker(160, 160);
+    c.glow(80, 80, 78, 1, 0.84, 0.58, 0.50);
+    c.glow(80, 80, 42, 1, 1, 1, 0.72);
+    c.star(80, 80, 74, 8, 12, 1, 1, 1, 0.80);
+    c.ring(80, 80, 36, 5, 1, 0.62, 0.30, 0.80);
+    c.disc(80, 80, 11, 11, 1, 1, 1, 1);
+    return c;
+  }
+  (function(){
+    var cB = mfBakeBurst();
+    mfPremul(cB, 1, 0.95, 0.88);
+    A.burst = cB.toSprite(0.5, 0.5);
+    var cC = mfBakeBurst();
+    A.core = cC.toSprite(0.5, 0.5);
+  })();
+
+  return A;
+}
+
+// ---- 机械洪流舞台移植（依据 MachineFloodFx.cs Place；Scale=1 普通段位） ----
+function drawMachineFloodStage(ctx, it, age, cx, cy){
+  if(!machineFloodArt) machineFloodArt = buildMachineFloodArt();
+  var k = 1; // 实码 pTier>=11 时 Scale=1.16；预览无段位输入，固定 1
+  var fade = 1 - smooth(invLerp(MACHINE_FLOOD_DUR * 0.80, MACHINE_FLOOD_DUR, age));
+  if(fade <= 0.004) return;
+
+  // ---------- Ground 30004：贴地光斑 Spots / 地面扩散环 RingGround / 冲击环 RingImpact ----------
+  var flood = smooth(invLerp(0.10, 0.34, age));
+  var pul1 = pulse(age, 2.1);
+
+  // Shadow 30006：落影（GroundSpot 暗染变体）
+  placeArt(ctx, machineFloodArt.spotShadow, cx, cy - 0.04 * k * PX, 4.4 * k, 1.85 * k, 0, fade * 0.58);
+
+  // 三枚贴地光斑，沿 x 循环滚动
+  for(var i = 0; i < 3; i++){
+    var raw = i * 1.8 + age * 2.9;
+    var off = raw - Math.floor(raw / 5.4) * 5.4 - 0.5;
+    var sa = fade * flood * (0.20 + 0.28 * pul1 + 0.16 * hash01(i * 31 + 7));
+    placeArt(ctx, machineFloodArt.spot, cx + off * k * PX, cy - 0.01 * k * PX, 2.3 * k, 0.95 * k, 0, sa);
+  }
+
+  // 地面扩散环：0.24→0.98 扩开，alpha 随扩开衰减
+  var rg = mfEaseOut(invLerp(0.24, 0.98, age));
+  var rgW = lerp(1.1, 6.4, rg) * k;
+  placeArt(ctx, machineFloodArt.ringGround, cx, cy, rgW, rgW * 0.46, 0, fade * flood * (1 - rg) * 0.78);
+
+  // 冲击环：0.60→1.20 在 ImpactX 处扩开
+  var ri = mfEaseOut(invLerp(0.60, 1.20, age));
+  var riW = lerp(0.6, 5.0, ri) * k;
+  placeArt(ctx, machineFloodArt.ringImpact, cx + 3.95 * k * PX, cy, riW, riW * 0.44, 0, fade * (1 - ri) * 0.85);
+
+  // ---------- Mid 30009：三条流带 Ribbons ----------
+  var flowInR = smooth(invLerp(0.06, 0.28, age));
+  var settleR = smooth(invLerp(1.05, 1.34, age));
+  for(var ri2 = 0; ri2 < 3; ri2++){
+    var ph = ri2 * 1.9;
+    var rx = 0.10 + ri2 * 1.55;
+    var ry = 0.80 + Math.sin(age * 3.1 + ph) * 0.22 - settleR * 1.0;
+    var rrot = Math.cos(age * 2.4 + ph) * 9;
+    var ra = fade * flowInR * (0.24 + 0.10 * pulse(age, 2.6)) * (1 - settleR);
+    placeArt(ctx, machineFloodArt.ribbon, cx + rx * k * PX, cy - ry * k * PX, 2.6 * k, 0.34 * k, rrot, ra);
+  }
+
+  // ---------- Mid/Near 30009/30012：洪流碎片 Shards 27 + 近层尾迹 Trails 9 ----------
+  var spinUp = 1 - smooth(invLerp(0.12, 0.38, age));
+  var flowIn = smooth(invLerp(0.03, 0.24, age));
+  var settleF = smooth(invLerp(1.08, 1.42, age));
+  var dist = Math.max(0, Math.min(age, 1.08) - 0.24) * 7.6;
+  for(var si = 0; si < 27; si++){
+    var far = si < 9, near = si >= 18;
+    var sx = hash01(si * 73 + 13);
+    var sy = hash01(si * 29 + 5);
+    var sz = 0.86 + hash01(si * 57 + 31) * 0.42;
+    var p = sx + dist / 5.8 * sz;
+    p -= Math.floor(p);
+    var fx = -1.1 * k + p * 5.8 * k + settleF * (sx - 0.5) * 1.4 * k;
+    var radius = (far ? 0.30 : (near ? 0.72 : 0.52)) * k;
+    var ang = p * Math.PI * 5.2 + sy * 6.283 + age * 2.1;
+    var fy = 0.78 * k + Math.sin(ang) * radius;
+    var depth = Math.cos(ang);
+    fy = Math.max(fy - settleF * (1.0 + sy * 1.5) * k, (0.08 + sy * 0.30) * k);
+    var oAng = si * 2.13 + age * 3.2;
+    var oRad = (0.95 + sx * 0.85) * k;
+    var ox = Math.cos(oAng) * oRad;
+    var oy = 0.55 * k + Math.sin(oAng) * oRad * 0.62;
+    var ax = lerp(fx, ox, spinUp);
+    var ay = lerp(fy, oy, spinUp);
+    var edge = clamp01(Math.min(p, 1 - p) / 0.07);
+    edge = lerp(1, edge, 1 - spinUp);
+    var a = fade * flowIn * edge * (0.78 + 0.22 * depth);
+    var size = (far ? 0.32 : (near ? 0.78 : 0.54)) * (1 + 0.20 * depth) * k;
+    var rot = age * (150 + sy * 280) * (near ? 1.2 : 1) + si * 37 + p * 110;
+    var art = far ? machineFloodArt.chip : (near ? machineFloodArt.shardNear : machineFloodArt.shardMid);
+    placeArt(ctx, art, cx + ax * PX, cy - ay * PX, size * 1.42, size * 0.78, rot, a);
+    if(!near) continue;
+    var t = si - 18;
+    placeArt(ctx, machineFloodArt.trail, cx + (ax - 0.54 * k) * PX, cy - (ay + Math.cos(ang) * 0.05) * PX,
+      1.65 * k, 0.32 * k, 0, a * 0.5);
+  }
+
+  // ---------- Mid/Near 30009/30012：齿轮 Gears 6（先环绕 → 发射飞出 → 收尾砸落） ----------
+  var seen = smooth(invLerp(0.02, 0.22, age));
+  var launch = smooth(invLerp(0.40, 0.60, age));
+  var drop = mfEaseIn(invLerp(1.10, 1.40, age));
+  for(var gi = 0; gi < 6; gi++){
+    var gnear = gi >= 3;
+    var gx = hash01(gi * 61 + 17);
+    var gy = hash01(gi * 43 + 9);
+    var gang = gi * 1.13 + gy * 0.9 + age * (2.4 + gx * 1.8) * (gnear ? 1.15 : 0.82);
+    var grad = lerp(2.45, 1.55, smooth(invLerp(0, 0.46, age))) * (0.78 + gx * 0.50) * (gnear ? 1.05 : 0.82) * k;
+    var gox = Math.cos(gang) * grad;
+    var goy = 0.66 * k + Math.sin(gang) * grad * 0.60;
+    var prog = smooth(invLerp(0.44 + gx * 0.26, 1.02 + gy * 0.28, age));
+    var flyx = -0.6 * k + prog * (5.8 + 0.6) * k;
+    var flyy = (0.76 + (gy - 0.5) * 0.95) * k + Math.sin(age * 7.5 + gi * 1.7) * 0.30 * k;
+    var atx = lerp(gox, flyx, launch);
+    var aty = lerp(goy, flyy, launch);
+    aty = Math.max(aty - drop * (2.1 + gy * 1.7) * k, 0.12 * k);
+    var gsize = (gnear ? 1.02 : 0.70) * (0.86 + gx * 0.26) * k;
+    var grot = age * (195 + gy * 250) * (gnear ? 1.05 : 0.72) + gi * 53 + drop * 210;
+    var ga = fade * seen * (gnear ? 1 : 0.60) * (1 - drop * 0.85);
+    placeArt(ctx, gnear ? machineFloodArt.gearBig : machineFloodArt.gearSmall,
+      cx + atx * PX, cy - aty * PX, gsize, gsize, grot, ga);
+  }
+
+  // ---------- Near 30012：火星 Sparks 18（错峰抛体，抛物线衰减） ----------
+  for(var spi = 0; spi < 18; spi++){
+    var sx0 = 0.52 + hash01(spi * 23 + 5) * 0.46;
+    var sy0 = 0.28 + hash01(spi * 41 + 17) * 0.38;
+    var vz = 1.2 + hash01(spi * 67 + 1) * 3.8;
+    var vw = (hash01(spi * 91 + 29) - 0.28) * 4.0;
+    var u = (age - sx0) / sy0;
+    if(u <= 0 || u >= 1) continue;
+    var ox = (-0.5 + hash01(spi * 17 + 9) * 5.2) * k;
+    var oy = (0.52 + hash01(spi * 31 + 3) * 0.95) * k;
+    var spx = ox + vz * u * k;
+    var spy = oy + vw * u * k - 2.4 * u * u * k;
+    spy = Math.max(spy, 0.05 * k);
+    var srot = Math.atan2(vw - 4.8 * u, vz) / DEG;
+    var ssize = (0.24 + 0.16 * hash01(spi * 13 + 21)) * k;
+    var sa = fade * (1 - u) * (1 - u) * 1.15;
+    placeArt(ctx, machineFloodArt.spark, cx + spx * PX, cy - spy * PX,
+      ssize * 2.3 * (1 - u * 0.35), ssize * 0.95 * (1 - u * 0.35), srot, sa);
+  }
+
+  // ---------- Front 30015 / Top 30017：冲击 Burst + 核心 Core（ImpactX, 0.86） ----------
+  var tipX = 3.95 * k, tipY = 0.86 * k;
+  var hit = smooth(invLerp(0.56, 0.68, age));
+  var bt = clamp01(invLerp(0.58, 1.08, age));
+  var ia = fade * hit * (1 - bt) * (1 - bt);
+  var sz = lerp(1.1, 3.5, hit) * k * (1 + 0.22 * pulse(age, 3.4));
+  placeArt(ctx, machineFloodArt.burst, cx + tipX * PX, cy - tipY * PX, sz, sz, age * 34, ia * 0.95);
+  var ca = fade * hit * (1 - bt) * 1.05;
+  placeArt(ctx, machineFloodArt.core, cx + tipX * PX, cy - tipY * PX, 1.15 * k, 1.15 * k, -age * 52, ca);
+}
+  // ===== 复刻条目 spirit_sense =====
+// ===== 神识 SpiritSense Art 逐像素烘焙（缓存；公式照 SpiritSenseFx.cs Art 内部类） =====
+// 条目：id spirit_sense，中文名「神识」，配色 #5fd8cf，mech "Area · 半径 5.0 · ds_rooted 2.5s"（mech 固定未改）
+// 实码：Code/Combat/Fx/Ultimate/SpiritSenseFx.cs；图元公式对照 UltimateFxKit.cs（UltimateCanvas / UltimateFxHost）
+var SPIRIT_SENSE_DUR=1.45;
+var spiritSenseArt=null;
+
+// 实码常量：压扁 0.5；环带回填系数 1.16；敌影上限 5；灵尘 14
+var SS_SQUASH=0.5;
+var SS_RING_FILL=1.16;
+var SS_GHOST_MAX=5;
+var SS_MOTE_COUNT=14;
+
+function ssEaseOut(t){ t=clamp01(t); return 1-(1-t)*(1-t); }
+
+// 实例种子缓存（等价 Build 阶段一次性算出的 Ghost/Mote 种子与数量）
+var ssSeeds=null;
+function ssEnsureSeeds(){
+  if(ssSeeds) return;
+  // 实码 seed=(int)(Pos.x*97)^(int)(Pos.y*53)^0x5EED；预览锚点按世界原点，Pos=0
+  var seed=0x5EED;
+  var gcount=3+Math.floor(hash01(seed)*2.99);
+  if(gcount>SS_GHOST_MAX) gcount=SS_GHOST_MAX;
+  var ghosts=[];
+  for(var i=0;i<SS_GHOST_MAX;i++){
+    var u0=hash01(i*97+13+seed);
+    var u1=hash01(i*57+41);
+    var u2=hash01(i*31+7);
+    var u3=hash01(i*83+23);
+    ghosts.push({
+      ang:u0*6.283,
+      rad:0.30+0.55*u1,
+      delay:0.20+0.42*u2,
+      life:0.48+0.30*u3,
+      tall:1.15+0.55*hash01(i*19+61)
+    });
+  }
+  var motes=[];
+  for(var j=0;j<SS_MOTE_COUNT;j++){
+    var u=hash01(j*43+17);
+    var v=hash01(j*67+29);
+    motes.push({ang:u*6.283, rad:0.22+0.72*v});
+  }
+  ssSeeds={gcount:gcount, ghosts:ghosts, motes:motes};
+}
+
+function buildSpiritSenseArt(){
+  var A={};
+
+  // RuneRing 512x512 pivot(0.5,0.5)：12 段断续主带 + 36 枚外刻痕 + 24 枚内刻痕
+  // 实码 RingIn/RingMid/RingOut 共用 Art.RuneRing，renderer 分别染色 (0.96,1,1)/(0.80,0.97,1)/(0.62,0.86,1)；
+  // 离线拆三烘焙变体，染色 RGB 预乘进 Art RGB（alpha 不烘焙，由 Place 包络控制）。
+  function bakeRuneRing(tr,tg,tb){
+    var c=new Baker(512,512);
+    var cx=256, cy=256;
+    for(var seg=0;seg<12;seg++){
+      var start=seg*30+2;
+      c.arc(cx,cy,181,3.4,start,25,0.86*tr,0.99*tg,1*tb,0.80);
+      c.arc(cx,cy,194,18,start,25,0.498*tr,0.890*tg,1*tb,0.58);
+      c.arc(cx,cy,202,16,start,25,0.470*tr,0.870*tg,1*tb,0.30);
+      c.arc(cx,cy,210,14,start,25,0.440*tr,0.850*tg,1*tb,0.15);
+      c.arc(cx,cy,217,10,start,25,0.410*tr,0.830*tg,1*tb,0.07);
+    }
+    for(var i=0;i<36;i++){
+      var ang=i*10*DEG;
+      var major=(i%3)===0;
+      var r0=226;
+      var r1=major?246:236;
+      c.line(cx+Math.cos(ang)*r0, cy+Math.sin(ang)*r0,
+        cx+Math.cos(ang)*r1, cy+Math.sin(ang)*r1,
+        major?2.6:1.6, 0.70*tr, 0.95*tg, 1*tb, major?0.95:0.55);
+    }
+    for(var j=0;j<24;j++){
+      var ang2=(j*15+7.5)*DEG;
+      c.line(cx+Math.cos(ang2)*160, cy+Math.sin(ang2)*160,
+        cx+Math.cos(ang2)*172, cy+Math.sin(ang2)*172,
+        1.5, 0.52*tr, 0.84*tg, 1*tb, 0.42);
+    }
+    return c.toSprite(0.5,0.5);
+  }
+  A.ringIn=bakeRuneRing(0.96,1,1);
+  A.ringMid=bakeRuneRing(0.80,0.97,1);
+  A.ringOut=bakeRuneRing(0.62,0.86,1);
+
+  // Halo 512x512 pivot(0.5,0.5)：环外柔光，四重宽 Ring 叠出内亮外暗衰减；无 renderer 染色
+  (function(){
+    var c=new Baker(512,512);
+    c.ring(256,256,202,8,0.55,0.92,1,0.22);
+    c.ring(256,256,202,26,0.52,0.90,1,0.10);
+    c.ring(256,256,202,58,0.48,0.88,1,0.050);
+    c.ring(256,256,202,102,0.44,0.86,1,0.022);
+    A.halo=c.toSprite(0.5,0.5);
+  })();
+
+  // Pillar 64x512 pivot(0.5,0)：极淡竖直光柱，标记施法者站位；染 (0.84,0.98,1) 预乘
+  (function(){
+    var c=new Baker(64,512);
+    var tr=0.84, tg=0.98, tb=1;
+    for(var y=0;y<512;y++){
+      var t=y/511;
+      var body=Math.sin(t*Math.PI)*0.65+0.35*(1-t);
+      var half=4+10*Math.sin(t*Math.PI);
+      for(var x=0;x<64;x++){
+        var dx=Math.abs(x+0.5-32);
+        if(dx>half) continue;
+        var core=clamp01(1-dx/(half*0.42));
+        var outer=clamp01(1-dx/half);
+        c.blend(x,y,(0.60+0.40*core)*tr,0.93*tg,1*tb,(outer*0.30+core*0.42)*body);
+      }
+    }
+    c.glow(32,300,58,0.70*tr,0.96*tg,1*tb,0.18);
+    A.pillar=c.toSprite(0.5,0);
+  })();
+
+  // Ghost 96x256 pivot(0.5,0)：半透明敌影，竖直人形高宽比约 2.6；染 (0.72,0.96,1) 预乘
+  (function(){
+    var c=new Baker(96,256);
+    var tr=0.72, tg=0.96, tb=1;
+    c.glow(48,150,52,0.42*tr,0.86*tg,1*tb,0.16);
+    c.disc(48,212,15,18,0.04*tr,0.16*tg,0.22*tb,0.80);
+    c.line(48,196,48,186,12,0.04*tr,0.16*tg,0.22*tb,0.72);
+    c.disc(48,158,29,36,0.04*tr,0.15*tg,0.21*tb,0.78);
+    c.disc(48,120,22,22,0.04*tr,0.15*tg,0.21*tb,0.72);
+    c.line(40,112,34,32,14,0.03*tr,0.13*tg,0.19*tb,0.68);
+    c.line(56,112,62,32,14,0.03*tr,0.13*tg,0.19*tb,0.68);
+    c.line(23,176,14,108,11,0.03*tr,0.13*tg,0.19*tb,0.62);
+    c.line(73,176,82,108,11,0.03*tr,0.13*tg,0.19*tb,0.62);
+    c.line(33,178,27,128,1.6,0.62*tr,0.96*tg,1*tb,0.45);
+    c.line(63,178,69,128,1.6,0.62*tr,0.96*tg,1*tb,0.45);
+    c.glow(48,212,13,0.72*tr,0.98*tg,1*tb,0.38);
+    A.ghost=c.toSprite(0.5,0);
+  })();
+
+  // Blot 128x64 pivot(0.5,0.5)：敌影贴地投影，柔和椭圆；无 renderer 染色
+  (function(){
+    var c=new Baker(128,64);
+    c.disc(64,30,56,20,0.01,0.03,0.05,0.30);
+    c.disc(64,30,40,14,0.01,0.03,0.05,0.24);
+    c.disc(64,30,24,9,0.00,0.02,0.04,0.22);
+    A.blot=c.toSprite(0.5,0.5);
+  })();
+
+  // Spark 32x32 pivot(0.5,0.5)：界内灵尘，柔光 + 横竖十字线；染 (0.74,0.95,1) 预乘
+  (function(){
+    var c=new Baker(32,32);
+    var tr=0.74, tg=0.95, tb=1;
+    c.glow(16,16,15,0.58*tr,0.92*tg,1*tb,0.85);
+    c.line(16,7,16,25,1.2,0.86*tr,0.99*tg,1*tb,0.55);
+    c.line(7,16,25,16,1.2,0.86*tr,0.99*tg,1*tb,0.55);
+    A.spark=c.toSprite(0.5,0.5);
+  })();
+
+  // Core 128x128 pivot(0.5,0.5)：中心神识核，地面呼吸光斑；无 renderer 染色
+  (function(){
+    var c=new Baker(128,128);
+    c.glow(64,64,60,0.42,0.84,1,0.55);
+    c.disc(64,64,30,30,0.70,0.95,1,0.52);
+    c.disc(64,64,14,14,0.95,1,1,0.70);
+    c.ring(64,64,38,3,0.85,0.98,1,0.50);
+    A.core=c.toSprite(0.5,0.5);
+  })();
+
+  return A;
+}
+
+// ---- 神识舞台移植（依据 SpiritSenseFx.cs Place / PlaceGhosts / PlaceMotes；Scale=1 普通段位） ----
+function drawSpiritSenseStage(ctx,it,age,cx,cy){
+  if(!spiritSenseArt) spiritSenseArt=buildSpiritSenseArt();
+  var A=spiritSenseArt;
+  var k=1; // 实码 pTier>=11 时 Scale=1.12；预览无段位输入，固定 1
+
+  var end=1-smooth(invLerp(SPIRIT_SENSE_DUR*0.82, SPIRIT_SENSE_DUR, age));
+  if(end<=0.004) return;
+
+  var breathe=pulse(age,1.15);
+  var eIn=ssEaseOut(invLerp(0.04,0.58,age));
+  var eMid=ssEaseOut(invLerp(0.10,0.80,age));
+  var eOut=ssEaseOut(invLerp(0.16,1.02,age));
+
+  var rIn=lerp(1.0,3.5,eIn)*k*(1+0.030*breathe);
+  var rMid=lerp(1.4,6.6,eMid)*k*(1+0.035*breathe);
+  var rOut=lerp(1.8,10.0,eOut)*k*(1+0.040*breathe);
+
+  var aIn=end*clamp01(eIn*2.0)*(0.62+0.30*breathe);
+  var aMid=end*clamp01(eMid*1.9)*(0.48+0.36*breathe);
+  var aOut=end*clamp01(eOut*1.7)*(0.40+0.44*breathe);
+
+  // 压扁盘面摆放：pW=rad*RingFill*2，pH=pW*Squash；世界 y 向上，屏幕 y 向下
+  function placeFlat(art, rad, offY, rot, alpha){
+    if(alpha<=0.004) return;
+    var pw=rad*SS_RING_FILL*2;
+    placeArt(ctx,art,cx,cy-offY*PX,pw,pw*SS_SQUASH,rot,alpha);
+  }
+
+  // Ground 30004：内环 RingIn + 内柔光 HaloIn；抬升 0.02
+  placeFlat(A.ringIn,rIn,0.02,-age*118,aIn);
+  placeFlat(A.halo,rIn*1.10,0.02,-age*118,aIn*(0.22+0.30*breathe));
+
+  // Near 30012：中环 RingMid + 中柔光 HaloMid；抬升 0.10，与内环反向自转
+  placeFlat(A.ringMid,rMid,0.10,age*74,aMid);
+  placeFlat(A.halo,rMid*1.08,0.10,age*74,aMid*(0.20+0.30*breathe));
+
+  // Front 30015：外环 RingOut + 外柔光 HaloOut；抬升 0.18
+  placeFlat(A.ringOut,rOut,0.18,-age*41,aOut);
+  placeFlat(A.halo,rOut*1.06,0.18,-age*41,aOut*(0.18+0.42*breathe));
+
+  // Ground 30004：中心神识核 Core（压扁 0.5）
+  var pIn2=smooth(invLerp(0.03,0.30,age));
+  var coreA=end*pIn2*(0.52+0.26*breathe)*(0.55+0.45*eOut);
+  var coreW=2.9*k*(1+0.05*breathe);
+  placeArt(ctx,A.core,cx,cy,coreW,coreW*SS_SQUASH,0,coreA);
+
+  // Front 30015：竖直光柱 Pillar
+  var pillarA=end*pIn2*(0.10+0.07*breathe);
+  if(pillarA>0.004){
+    placeArt(ctx,A.pillar,cx,cy,0.80*k,8.6*k,0,pillarA);
+  }
+
+  ssEnsureSeeds();
+
+  // Shadow 30006：敌影贴地投影 Blot；Near 30012：半透明敌影 Body
+  for(var gi=0;gi<SS_GHOST_MAX;gi++){
+    if(gi>=ssSeeds.gcount) continue;
+    var g=ssSeeds.ghosts[gi];
+    var life=(age-g.delay)/Math.max(0.001,g.life);
+    if(life<=0||life>=1) continue;
+    var fade=Math.sin(life*Math.PI);
+    var ghostA=fade*0.74*end;
+    var h=g.tall*k;
+    var ang=g.ang+age*0.22;
+    var rad=g.rad*rOut*0.92;
+    var fx=Math.cos(ang)*rad;
+    var fy=Math.sin(ang)*rad*SS_SQUASH+0.02;
+    fx+=Math.sin(age*3.1+gi*1.9)*0.05;
+    var bw=h*0.55;
+    placeArt(ctx,A.blot,cx+fx*PX,cy-fy*PX,bw,bw*0.42,0,ghostA*0.62);
+    placeArt(ctx,A.ghost,cx+fx*PX,cy-fy*PX,h/2.6,h,0,ghostA);
+  }
+
+  // Mid 30009：界内灵尘 Mote（Gate 随 eOut 展开）
+  var gate=clamp01(eOut*1.6);
+  for(var mi=0;mi<SS_MOTE_COUNT;mi++){
+    var m=ssSeeds.motes[mi];
+    var ma=end*gate*0.55*(0.35+0.65*pulse(age+mi*0.37,0.9));
+    if(ma<=0.004) continue;
+    var mang=m.ang-age*(0.28+0.10*(mi%3));
+    var rr=rOut*m.rad;
+    var rise=0.12+0.40*m.rad+Math.sin(age*4.5+mi*1.3)*0.10;
+    var mx=Math.cos(mang)*rr;
+    var my=Math.sin(mang)*rr*SS_SQUASH+rise;
+    var ms=(0.11+0.09*hash01(mi*29+5))*k;
+    placeArt(ctx,A.spark,cx+mx*PX,cy-my*PX,ms,ms,age*40+mi*31,ma);
+  }
+}
+  // ===== 复刻条目 time_freeze =====
+// ===== 时停 TimeFreeze Art 逐像素烘焙（缓存；公式照 TimeFreezeFx.cs Art 内部类） =====
+// 配色：冰蓝冷雾 0.70,0.86,0.81 / 亮边 0.92,0.98,0.97 / 柔白高光 1,1,1；
+//       暗影 Soft 按 renderer 染色 0.10,0.27,0.31 预乘进烘焙层。
+var TIME_FREEZE_DUR=1.46;
+var timeFreezeArt=null;
+
+function tfEaseOut(t){ t=clamp01(t); return 1-(1-t)*(1-t); }
+
+// 梯形填充（等价 TimeFreezeFx.Trap：上下限半宽插值，edge*vert 双边衰减）
+function tfTrap(c,cx,yBot,yTop,halfBot,halfTop,r,g,b,a){
+  var y0=Math.floor(yBot), y1=Math.ceil(yTop);
+  for(var y=y0;y<=y1;y++){
+    var cy=y+0.5;
+    var vert=clamp01(cy-yBot+0.5)*clamp01(yTop-cy+0.5);
+    if(vert<=0) continue;
+    var t=clamp01((cy-yBot)/Math.max(0.001,yTop-yBot));
+    var half=lerp(halfBot,halfTop,t);
+    var x0=Math.floor(cx-half), x1=Math.ceil(cx+half);
+    for(var x=x0;x<=x1;x++){
+      var dx=Math.abs(x+0.5-cx);
+      var edge=clamp01(half-dx+0.5);
+      if(edge<=0) continue;
+      c.blend(x,y,r,g,b,a*edge*vert);
+    }
+  }
+}
+
+function buildTimeFreezeArt(){
+  var A={};
+
+  // Glass 192x288 pivot(0.5,0.5)：沙漏主体（碗内明暗体积 + 上下碗冰蓝填充 + 颈口辉光 + 玻璃厚边 + 上下横档）
+  (function(){
+    var c=new Baker(192,288);
+    var cx=96;
+
+    // 体积底：碗内明暗（上亮下暗），再压一层薄灰
+    c.shade(cx,202,50,50,0.95,0.28,0.07);
+    c.shade(cx,76,50,46,0.95,0.30,0.07);
+
+    // 半透明冰蓝填充：上碗宽口收颈、下碗细颈张开
+    tfTrap(c,cx,148,254,9,57,0.70,0.86,0.81,0.24);
+    tfTrap(c,cx,34,140,57,9,0.70,0.86,0.81,0.21);
+    tfTrap(c,cx,138,150,9,9,0.70,0.86,0.81,0.22);
+
+    // 冷雾与颈口辉光
+    c.glow(cx,146,30,0.80,0.94,0.90,0.22);
+    c.glow(cx,210,48,0.62,0.86,0.82,0.16);
+    c.glow(cx,70,48,0.62,0.86,0.82,0.13);
+
+    // 颈口两道细亮横线
+    c.line(cx-9,144,cx+9,144,2.2,0.92,0.98,0.97,0.78);
+    c.line(cx-9,141,cx+9,141,1.2,0.92,0.98,0.97,0.34);
+
+    // 左右玻璃厚度亮边（左受光更亮，右偏暗）
+    c.line(cx-57,252,cx-10,148,3.6,0.92,0.98,0.97,0.95);
+    c.line(cx+57,252,cx+10,148,3.6,0.92,0.98,0.97,0.56);
+    c.line(cx-57,36,cx-10,140,3.6,0.92,0.98,0.97,0.88);
+    c.line(cx+57,36,cx+10,140,3.6,0.92,0.98,0.97,0.50);
+
+    // 内侧第二道薄边，表现玻璃壁厚
+    c.line(cx-52,246,cx-15,152,1.2,0.86,0.95,0.94,0.30);
+    c.line(cx+52,246,cx+15,152,1.2,0.86,0.95,0.94,0.22);
+    c.line(cx-52,42,cx-15,136,1.2,0.86,0.95,0.94,0.28);
+    c.line(cx+52,42,cx+15,136,1.2,0.86,0.95,0.94,0.20);
+
+    // 上下横档
+    c.line(cx-60,260,cx+60,260,4.6,0.88,0.96,0.95,0.92);
+    c.line(cx-60,28,cx+60,28,4.6,0.88,0.96,0.95,0.86);
+    c.disc(cx-60,260,2.8,2.8,1,1,1,0.92);
+    c.disc(cx+60,260,2.8,2.8,1,1,1,0.92);
+    c.disc(cx-60,28,2.8,2.8,1,1,1,0.86);
+    c.disc(cx+60,28,2.8,2.8,1,1,1,0.86);
+
+    // 玻璃斜向反光
+    c.line(cx-40,232,cx-21,190,1.4,1,1,1,0.24);
+    c.line(cx+34,94,cx+19,130,1.1,1,1,1,0.15);
+
+    A.glass=c.toSprite(0.5,0.5);
+  })();
+
+  // Sand 112x120 pivot(0.5,0)：上层沙堆（上窄下宽梯形沙体 + 底沿亮线 + 柔光 + 26 沙粒点）
+  (function(){
+    var c=new Baker(112,120);
+    var cx=56;
+    for(var y=2;y<118;y++){
+      var t=clamp01((y-2)/112);
+      var half=lerp(6,37,t);
+      var lum=0.72+0.26*t;
+      var x0=Math.floor(cx-half-1), x1=Math.ceil(cx+half+1);
+      for(var x=x0;x<=x1;x++){
+        var dx=Math.abs(x+0.5-cx);
+        var edge=clamp01(half-dx+0.5);
+        if(edge<=0) continue;
+        c.blend(x,y,0.86*lum+0.12,0.95*lum+0.04,0.95*lum+0.04,0.92*edge);
+      }
+    }
+    c.line(cx-34,115,cx+34,115,2.2,1,1,1,0.9);
+    c.glow(cx,108,26,0.92,0.99,0.99,0.30);
+    for(var i=0;i<26;i++){
+      var u=hash01(i*31+7), v=hash01(i*17+3);
+      var px=cx+(u*2-1)*32*(0.35+v*0.65);
+      var py=12+v*96;
+      c.disc(px,py,0.9,0.9,1,1,1,0.40);
+    }
+    A.sand=c.toSprite(0.5,0);
+  })();
+
+  // Pile 128x64 pivot(0.5,0)：下层沙丘（半圆沙丘体 + 顶沿亮线 + 柔光 + 12 沙粒点）
+  (function(){
+    var c=new Baker(128,64);
+    var cx=64;
+    for(var y=1;y<54;y++){
+      var t=clamp01((y-1)/52);
+      var half=48*Math.sqrt(Math.max(0.0001,1-t*t));
+      var lum=0.70+0.28*t;
+      var x0=Math.floor(cx-half-1), x1=Math.ceil(cx+half+1);
+      for(var x=x0;x<=x1;x++){
+        var dx=Math.abs(x+0.5-cx);
+        var edge=clamp01(half-dx+0.5);
+        if(edge<=0) continue;
+        c.blend(x,y,0.84*lum+0.13,0.94*lum+0.04,0.94*lum+0.04,0.94*edge);
+      }
+    }
+    c.line(cx-20,47,cx+20,47,1.8,1,1,1,0.72);
+    c.glow(cx,42,26,0.92,0.99,0.99,0.26);
+    for(var i=0;i<12;i++){
+      var u=hash01(i*29+11), v=hash01(i*19+5);
+      c.disc(cx+(u*2-1)*34,4+v*38,0.8,0.8,1,1,1,0.34);
+    }
+    A.pile=c.toSprite(0.5,0);
+  })();
+
+  // Stream 16x160 pivot(0.5,1)：极细竖直沙线（两端衰减 + 半宽正弦起伏 + 7 节沙粒）
+  (function(){
+    var c=new Baker(16,160);
+    var cx=8;
+    for(var y=0;y<160;y++){
+      var t=y/159;
+      var ends=clamp01((160-y)/16)*clamp01(y/5+0.2);
+      var half=1.05+0.30*Math.sin(y*0.31);
+      var a=(0.74-0.22*t)*ends;
+      for(var x=0;x<16;x++){
+        var dx=Math.abs(x+0.5-cx);
+        var edge=clamp01(half-dx+0.5);
+        if(edge<=0) continue;
+        c.blend(x,y,0.97,1,0.99,a*edge);
+      }
+    }
+    for(var i=0;i<7;i++){
+      c.disc(cx,10+i*21,1.5,2.3,1,1,1,0.45);
+    }
+    A.stream=c.toSprite(0.5,1);
+  })();
+
+  // Grain 16x16 pivot(0.5,0.5)：下落沙粒（柔辉 + 竖椭圆核 + 亮芯）
+  (function(){
+    var c=new Baker(16,16);
+    c.glow(8,8,6.4,0.80,0.94,0.90,0.55);
+    c.disc(8,8,2.2,3.0,0.98,1,0.99,0.92);
+    c.disc(8,7,0.9,1.2,1,1,1,0.95);
+    A.grain=c.toSprite(0.5,0.5);
+  })();
+
+  // Tick 20x20 pivot(0.5,0.5)：外框刻度光点（柔辉 + 四芒星 + 环 + 白核）
+  (function(){
+    var c=new Baker(20,20);
+    c.glow(10,10,9,0.72,0.90,0.85,0.55);
+    c.star(10,10,8.4,4,2.2,1,1,1,0.45);
+    c.ring(10,10,5.2,1.2,0.95,1,0.99,0.40);
+    c.disc(10,10,2.2,2.2,1,1,1,0.95);
+    A.tick=c.toSprite(0.5,0.5);
+  })();
+
+  // Rim 280x340 pivot(0.5,0.5)：椭圆外框刻度环（椭圆带边描线 + 12 扇区 5 点附饰）
+  (function(){
+    var c=new Baker(280,340);
+    var cx=140, cy=170, rx=120, ry=148;
+    for(var y=0;y<340;y++){
+      for(var x=0;x<280;x++){
+        var dx=(x+0.5-cx)/rx;
+        var dy=(y+0.5-cy)/ry;
+        var dist=Math.sqrt(dx*dx+dy*dy);
+        var band=1-Math.abs(dist-1)/0.030;
+        if(band<=0) continue;
+        var lit=0.58+0.42*clamp01((1-dy)*0.5);
+        c.blend(x,y,0.74,0.92,0.88,band*band*0.68*lit);
+      }
+    }
+    for(var i=0;i<12;i++){
+      var a0=i*30*DEG;
+      for(var s=0;s<5;s++){
+        var a=a0+s*2.2*DEG;
+        c.disc(cx+Math.cos(a)*(rx-9),cy+Math.sin(a)*(ry-11),
+          1.2,1.2,0.90,0.98,0.96,0.26);
+      }
+    }
+    A.rim=c.toSprite(0.5,0.5);
+  })();
+
+  // Spot 256x128 pivot(0.5,0.5)：地面圆形光斑（底辉 + 双环 + 淡核 + 16 环向光点）
+  (function(){
+    var c=new Baker(256,128);
+    var cx=128, cy=64;
+    c.glow(cx,cy,118,0.70,0.88,0.84,0.30);
+    c.ring(cx,cy,96,7,0.78,0.94,0.90,0.85);
+    c.ring(cx,cy,78,2.6,0.95,1,1,0.55);
+    c.disc(cx,cy,34,34,0.85,0.97,0.96,0.10);
+    for(var i=0;i<16;i++){
+      var a=i*22.5*DEG;
+      c.disc(cx+Math.cos(a)*96,cy+Math.sin(a)*96,1.6,1.6,1,1,1,0.70);
+    }
+    A.spot=c.toSprite(0.5,0.5);
+  })();
+
+  // Ripple 256x256 pivot(0.5,0.5)：僵住波纹（双环 + 6 段弧 + 12 放射短线）
+  (function(){
+    var c=new Baker(256,256);
+    var cx=128, cy=128;
+    c.ring(cx,cy,104,5,0.72,0.90,0.88,0.55);
+    c.ring(cx,cy,98,1.8,0.95,1,1,0.30);
+    for(var i=0;i<6;i++){
+      c.arc(cx,cy,104,5.4,i*60+8,40,0.95,1,1,0.55);
+    }
+    for(var j=0;j<12;j++){
+      var a=j*30*DEG;
+      var cos=Math.cos(a), sin=Math.sin(a);
+      c.line(cx+cos*94,cy+sin*94,cx+cos*113,cy+sin*113,1.3,0.90,0.98,0.96,0.34);
+    }
+    A.ripple=c.toSprite(0.5,0.5);
+  })();
+
+  // Flash 96x96 pivot(0.5,0.5)：凝滞瞬间白核闪光（底辉 + 六芒星 + 环 + 白核）
+  (function(){
+    var c=new Baker(96,96);
+    c.glow(48,48,46,0.78,0.92,0.90,0.55);
+    c.star(48,48,40,6,7,1,1,1,0.75);
+    c.ring(48,48,22,2,0.95,1,1,0.50);
+    c.disc(48,48,7,7,1,1,1,0.95);
+    A.flash=c.toSprite(0.5,0.5);
+  })();
+
+  // Mote 20x20 pivot(0.5,0.5)：悬空尘埃（柔辉 + 白芯）
+  (function(){
+    var c=new Baker(20,20);
+    c.glow(10,10,9,0.78,0.93,0.90,0.50);
+    c.disc(10,10,1.6,1.6,1,1,1,0.85);
+    A.mote=c.toSprite(0.5,0.5);
+  })();
+
+  // Soft 128x64 pivot(0.5,0.5)：贴地暗影（椭圆 fall² 软投影；renderer 染色 0.10,0.27,0.31 预乘进 RGB）
+  (function(){
+    var c=new Baker(128,64);
+    for(var y=0;y<64;y++){
+      for(var x=0;x<128;x++){
+        var dx=(x+0.5-64)/60;
+        var dy=(y+0.5-32)/28;
+        var d2=dx*dx+dy*dy;
+        if(d2>=1) continue;
+        var fall=1-d2;
+        c.blend(x,y,0.10,0.27,0.31,fall*fall*0.90);
+      }
+    }
+    A.soft=c.toSprite(0.5,0.5);
+  })();
+
+  return A;
+}
+
+// ---- 时停舞台移植（依据 TimeFreezeFx.cs Place；Scale=1 普通段位） ----
+function drawTimeFreezeStage(ctx,it,age,cx,cy){
+  if(!timeFreezeArt) timeFreezeArt=buildTimeFreezeArt();
+  var k=1; // 实码 pTier>=11 时 Scale=1.14；预览无段位输入，固定 1
+  var d=TIME_FREEZE_DUR;
+  var NeckY=2.10;
+
+  var appear=smooth(invLerp(0,0.16*d,age));
+  var rise=smooth(invLerp(0.04*d,0.30*d,age));
+  var release=smooth(invLerp(0.38*d,0.70*d,age));
+  var fade=1-smooth(invLerp(0.80*d,d,age));
+  if(fade<=0.004) return;
+
+  var breathe=0.9+0.1*pulse(age,0.7);
+  var hang=0.42*(1-rise);
+  var centerY=(NeckY-hang)*k; // 世界 y 向上；屏幕 y 取负换算
+  var grow=0.88+0.12*rise;
+
+  // 地面：圆形光斑 + 暗影锚点
+  var spotA=fade*(0.45+0.55*appear)*0.85*breathe;
+  placeArt(ctx,timeFreezeArt.spot,cx,cy,5.0*k,1.9*k,0,spotA);
+  placeArt(ctx,timeFreezeArt.soft,cx,cy-0.01*k*PX,3.4*k,1.25*k,0,0.40*fade*appear);
+
+  // 僵住的波纹：三圈半径递增、透明度递减，扩散到一半锁死
+  for(var i=0;i<3;i++){
+    var start=(0.26+0.04*i)*d;
+    var lockAt=(0.58+0.04*i)*d;
+    if(age<start) continue;
+    var p=tfEaseOut(clamp01((age-start)/(lockAt-start)));
+    var w=lerp(0.55,3.2+1.0*i,p)*k;
+    var a=fade*(0.62-0.17*i)*clamp01((age-start)/(0.05*d));
+    if(a<=0.004) continue;
+    placeArt(ctx,timeFreezeArt.ripple,cx,cy,w,w*0.46,0,a);
+  }
+
+  // 外框刻度：椭圆环 + 前后两圈光点（前亮后暗）
+  var rimT=0.62+0.38*release;
+  placeArt(ctx,timeFreezeArt.rim,cx,cy-centerY*PX,3.55*k*rimT,4.42*k*rimT,0,
+    0.50*fade*appear*(0.82+0.18*breathe));
+
+  for(var j=0;j<12;j++){
+    var front=(j&1)===0;
+    var showAt=(0.09+0.008*j)*d;
+    var tIn=smooth(invLerp(showAt,showAt+0.10*d,age));
+    var flick=0.62+0.38*pulse(age+j*0.11,1.1);
+    var ang=(j*30+90)*DEG;
+    var rx=(front?1.56:1.40)*k*rimT;
+    var ry=(front?1.96:1.80)*k*rimT;
+    var tpx=Math.cos(ang)*rx;
+    var tpy=centerY+Math.sin(ang)*ry;
+    var ta=(front?0.95:0.40)*fade*tIn*flick;
+    var tsz=(front?0.21:0.155)*k*(0.9+0.1*release);
+    placeArt(ctx,timeFreezeArt.tick,cx+tpx*PX,cy-tpy*PX,tsz,tsz,0,ta);
+  }
+
+  // 沙漏主体：斜边亮边 + 半透明冷雾填充
+  placeArt(ctx,timeFreezeArt.glass,cx,cy-centerY*PX,2.0*k*grow,3.0*k*grow,0,
+    0.88*fade*appear*breathe);
+
+  // 上层沙堆随沙流下泄而沉降
+  var drain=smooth(invLerp(0.26*d,0.92*d,age));
+  var sandH=0.96*(1-0.70*drain)*k*grow;
+  placeArt(ctx,timeFreezeArt.sand,cx,cy-(centerY+0.01*k)*PX,1.14*k*grow,sandH,0,
+    0.95*fade*appear);
+
+  // 下层沙丘从薄到厚
+  var pileGrow=tfEaseOut(invLerp(0.28*d,0.92*d,age));
+  placeArt(ctx,timeFreezeArt.pile,cx,cy-(centerY-1.13*k)*PX,
+    (0.45+0.55*pileGrow)*k*grow,(0.10+0.42*pileGrow)*k*grow,0,
+    0.92*fade*appear);
+
+  // 极细竖直沙线：从颈口垂到沙丘
+  var streamT=tfEaseOut(invLerp(0.20*d,0.44*d,age));
+  if(streamT>0.01){
+    placeArt(ctx,timeFreezeArt.stream,cx,cy-(centerY+0.01*k)*PX,
+      0.10*k,1.08*k*streamT,0,
+      0.80*fade*streamT*(0.85+0.15*release));
+  }
+
+  // 少量下落颗粒：速度越来越慢，最后悬停
+  for(var gi=0;gi<7;gi++){
+    var seed=hash01(gi*37+5);
+    var gStart=(0.22+0.20*seed)*d;
+    var gp=clamp01((age-gStart)/(0.94*d-gStart));
+    if(gp<=0) continue;
+    var ge=tfEaseOut(tfEaseOut(gp));
+    var gy=centerY+lerp(-0.05*k,-1.06*k,ge);
+    var gx=(hash01(gi*53+9)-0.5)*0.11*k
+      +Math.sin(age*2.1+gi*1.3)*0.02*k*(1-ge);
+    var ga=fade*clamp01(gp*6)*(1-smooth(invLerp(0.9,1,gp)))*0.9;
+    var gs=(0.085+0.05*hash01(gi*17+3))*k;
+    if(ga<=0.004) continue;
+    placeArt(ctx,timeFreezeArt.grain,cx+gx*PX,cy-gy*PX,gs,gs*1.5,0,ga);
+  }
+
+  // 凝滞瞬间的白核闪光
+  var env=Math.sin(Math.PI*clamp01(invLerp(0.50*d,0.82*d,age)));
+  placeArt(ctx,timeFreezeArt.flash,cx,cy-centerY*PX,
+    (0.55+0.85*env)*k,(0.55+0.85*env)*k,
+    age*24,0.85*fade*env);
+
+  // 悬空尘埃：先向外漂，越走越慢直至僵住
+  for(var mi=0;mi<11;mi++){
+    var far=mi<5;
+    var u=hash01(mi*41+13);
+    var v=hash01(mi*67+29);
+    var w=hash01(mi*23+7);
+    var mStart=(0.10+0.06*w)*d;
+    var mp=clamp01((age-mStart)/(0.86*d-mStart));
+    if(mp<=0) continue;
+    var me=smooth(smooth(mp));
+    var mx=(u-0.5)*3.2*k*(far?0.9:1.1)
+      +(u>0.5?1:-1)*0.42*k*me;
+    var my=centerY+(v-0.55)*3.0*k*(far?0.86:1)+0.45*k*me;
+    var ms=(far?0.09+0.04*w:0.15+0.08*w)*k;
+    var ma=fade*clamp01(mp*5)*(far?0.34:0.66)*(0.85-0.25*me);
+    if(ma<=0.004) continue;
+    placeArt(ctx,timeFreezeArt.mote,cx+mx*PX,cy-my*PX,ms,ms,0,ma);
+  }
+}
+
   // 兜底舞台占位：未逐条复刻的条目，中心放大环 + 光点
   function fallback(ctx,it,age,cx,cy){
     var env=0.5+0.5*Math.sin(age/1.4*Math.PI);
@@ -60835,7 +63823,15 @@ Mounters["ultimate"] = (function(){
     var items=group.items;
     var cur=0, playing=true, speed=1, loop=true, last=performance.now(), clock=0;
     var ground=StageShell.makeGround(W,H), vig=StageShell.makeVignette(W,H);
-    var DUR={life_bloom:BLOOM_DUR, space_tear:TEAR_DUR, mind_abyss:ABYSS_DUR};
+    var DUR={life_bloom:BLOOM_DUR, space_tear:TEAR_DUR, mind_abyss:ABYSS_DUR,
+      blood_ocean:BLOOD_OCEAN_DUR,
+      concept_null:CONCEPT_NULL_DUR,
+      death_ferry:DEATH_FERRY_DUR,
+      element_doom:ELEMENT_DOOM_DUR,
+      fate_verdict:FATE_VERDICT_DUR,
+      machine_flood:MACHINE_FLOOD_DUR,
+      spirit_sense:SPIRIT_SENSE_DUR,
+      time_freeze:TIME_FREEZE_DUR};
 
     items.forEach(function(it,i){
       var b=document.createElement("button");
@@ -60868,6 +63864,14 @@ Mounters["ultimate"] = (function(){
       if(it.anim==="life_bloom") drawLifeBloom(ctx,it,age,CX,GY);
       else if(it.anim==="space_tear") drawSpaceTearStage(ctx,it,age,CX,GY);
       else if(it.anim==="mind_abyss") drawMindAbyss(ctx,it,age,CX,GY);
+      else if(it.anim==="blood_ocean") drawBloodOceanStage(ctx,it,age,CX,GY);
+      else if(it.anim==="concept_null") drawConceptNullStage(ctx,it,age,CX,GY);
+      else if(it.anim==="death_ferry") drawDeathFerryStage(ctx,it,age,CX,GY);
+      else if(it.anim==="element_doom") drawElementDoomStage(ctx,it,age,CX,GY);
+      else if(it.anim==="fate_verdict") drawFateVerdictStage(ctx,it,age,CX,GY);
+      else if(it.anim==="machine_flood") drawMachineFloodStage(ctx,it,age,CX,GY);
+      else if(it.anim==="spirit_sense") drawSpiritSenseStage(ctx,it,age,CX,GY);
+      else if(it.anim==="time_freeze") drawTimeFreezeStage(ctx,it,age,CX,GY);
       else fallback(ctx,it,age,CX,GY);
       ctx.globalAlpha=1;
       ctx.drawImage(vig,0,0,W,H);

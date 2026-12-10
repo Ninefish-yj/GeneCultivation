@@ -75,6 +75,8 @@ __pycache__/
 /AbilitySystemDesign/preview/fonts/
 # 预览器本地备份与烘焙中间产物（本地留存，不入库）
 /AbilitySystemDesign/preview/bake/
+# 终极演出复刻片段源与规格留档（产物 index.html 自包含，中间稿不入库）
+/AbilitySystemDesign/preview/_frag/
 
 # 铭文点阵开发侧源位图（实机产物以 GameResources/seal/ 为准，源栅格不入库）
 /AbilitySystemDesign/inscription/seal_atlas/glyphs/
