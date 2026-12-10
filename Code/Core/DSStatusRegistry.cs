@@ -147,7 +147,7 @@ namespace Code.Core
             a.base_stats.addTag("immovable");
             a.base_stats.addTag("frozen_ai");
             a.base_stats.addTag("stop_idle_animation");
-            // #407 不再复用原版结根（taking roots）帧书与图标；附着表现由 CombatStatusFx 贴自研魂链图元。
+            // #407 不再复用原版结根（taking roots）帧书与图标；面板小图复用自研魂链烘焙图元。
             a.sprite_list = null;
             // 面板小图复用自研魂链烘焙图元（无磁盘贴图路径），与身上附着精灵一致。
             a.cached_sprite = Code.Combat.Fx.CombatFxArt.DetailedSoulChain;

@@ -118,10 +118,6 @@ namespace Code.Core
         {
             PruneActorDict(Code.Combat.Fx.ElementTraceFx._elemCache, aliveIds);
 
-            PruneActorNestedDict(Code.Combat.Fx.CombatStatusFx._attachCd, aliveIds);
-
-            PruneActorDict(Code.Combat.Fx.CombatNarrative._cd, aliveIds);
-
             PruneActorDict(Code.Combat.Fx.CombatFxDirector._hitCooldown, aliveIds);
             PruneActorDict(Code.Combat.Fx.CombatFxDirector._dashes, aliveIds);
         }
@@ -181,10 +177,6 @@ namespace Code.Core
 
                 if (Code.Combat.Fx.ElementTraceFx._elemCache != null)
                     Code.Combat.Fx.ElementTraceFx._elemCache.Remove(deadActor);
-                if (Code.Combat.Fx.CombatStatusFx._attachCd != null)
-                    Code.Combat.Fx.CombatStatusFx._attachCd.Remove(deadActor);
-                if (Code.Combat.Fx.CombatNarrative._cd != null)
-                    Code.Combat.Fx.CombatNarrative._cd.Remove(deadActor);
                 if (Code.Combat.Fx.CombatFxDirector._hitCooldown != null)
                     Code.Combat.Fx.CombatFxDirector._hitCooldown.Remove(deadActor);
                 if (Code.Combat.Fx.CombatFxDirector._dashes != null)

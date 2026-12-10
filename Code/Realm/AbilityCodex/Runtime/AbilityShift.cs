@@ -154,8 +154,6 @@ namespace Code.Realm.AbilityCodex
             if (!TryPickLanding(pCaster, toward, dist, walls, out landing)) return false;
             if (!TryShiftTo(pCaster, landing, walls)) return false;
 
-            PlayShiftFx(from, landing, TintOf(pEntry), pEntry.Series == AbilitySeries.Space);
-            SpawnShiftTrail(pCaster, from, landing, pEntry);
             return true;
         }
 
@@ -170,7 +168,6 @@ namespace Code.Realm.AbilityCodex
                 TryShiftTo(pA, a, true);
                 return false;
             }
-            ShiftRippleFx.PlaySwap(a, b, pTint);
             return true;
         }
 
@@ -210,7 +207,6 @@ namespace Code.Realm.AbilityCodex
                 float push = Mathf.Clamp(pStrength * (0.40f + 0.60f * falloff), 0.8f, 4.5f);
                 Vector2 to = a.current_position + d * push;
                 if (!TryShiftTo(a, to, true)) continue;
-                if (moved < 6) ShiftRippleFx.PlayLight(to, new Color(0.95f, 0.86f, 0.62f, 1f));
                 moved++;
             }
             _scrambleBuf.Clear();
@@ -269,7 +265,6 @@ namespace Code.Realm.AbilityCodex
                 {
                     continue;
                 }
-                if (moved < 6) ShiftRippleFx.PlayLight(to, new Color(0.66f, 0.55f, 0.85f, 1f));
                 moved++;
             }
             return moved;

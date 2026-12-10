@@ -74,16 +74,6 @@ namespace Code.Combat
                 AssetManager.projectiles.add(asset);
 
                 var projFrames = SpriteTextureLoader.getSpriteList("effects/projectiles/" + asset.texture);
-                if (projFrames == null || projFrames.Length == 0)
-                {
-                    projFrames = Code.Combat.Fx.EnergyBladeArt.GetFrames();
-                    if (projFrames != null && projFrames.Length > 0)
-                    {
-                        asset.frames = projFrames;
-                        asset.animated = true;
-                        DSDebug.Verbose($"[虚拟武器] 能量刃贴图缺失，改用程序化帧 frames={projFrames.Length}");
-                    }
-                }
 
                 if (projFrames == null || projFrames.Length == 0)
                 {

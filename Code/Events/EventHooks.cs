@@ -112,9 +112,7 @@ namespace Code.Events
             LifecycleRegistry.RegisterActorDeath("faith.death_settlement",
                 actor => Code.Realm.VanillaIntegration.DeathSettlement(actor));
             LifecycleRegistry.RegisterActorDeath("fx.actor_detach",
-                actor => Code.Combat.Fx.CombatFxDirector.ReleaseActorFx(actor));
-            LifecycleRegistry.RegisterActorDeath("fx.death_burst",
-                actor => Code.Combat.Fx.CombatFxDirector.DeathBurst(actor));
+                actor => Code.Combat.Fx.CombatFxCore.ReleaseActorFx(actor));
         }
 
         private static void OnWorldLoaded()

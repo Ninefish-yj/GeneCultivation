@@ -66,8 +66,6 @@ namespace Code.Combat
 
                 if (from != null) StatusResistPatch.RecordAttacker(__instance, from);
 
-                CombatHitFeedback.Reaction(from, __instance, damage, cosmetic);
-
                 if (cosmetic && from != null && __instance != null &&
                     (CultivationData.IsAscended(from) || Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(from)) &&
                     (CultivationData.IsAscended(__instance) || Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(__instance)))
@@ -119,16 +117,6 @@ namespace Code.Combat
                                     try { from.getHit(reflectDmg, false, AttackType.Other,
                                         __instance, false, false, true); }
                                     catch (System.Exception dsExR) { Code.Core.DSDebug.Verbose("[Reflect] " + dsExR.Message); }
-                                }
-                                CombatFxDirector.SpellBurst(__instance, __instance.current_position,
-                                    CultivationData.GetRealmTier(__instance));
-                                if (cosmetic)
-                                {
-                                    int tierR = CultivationData.GetRealmTier(__instance);
-                                    float sizeR = 1f + Mathf.Min(0.8f, tierR * 0.05f);
-                                    FxInteractionHooks.Spawn(FxInteractionKind.Reflect,
-                                        __instance.current_position, from, __instance,
-                                        ElementTraceFx.ColorFor(__instance, Color.white), sizeR);
                                 }
                             }
                         }
@@ -260,7 +248,6 @@ namespace Code.Combat
                         }
                         damage *= (1f + VirtualWeaponSystem.GetVirtualWeaponArmorPenetration(from) * 0.5f);
                         damage += virtualDamage;
-                        if (cosmetic) VirtualWeaponSystem.PlayWeaponAttackEffect(from, __instance);
                     }
                 }
 
@@ -282,8 +269,6 @@ namespace Code.Combat
                         try { Code.Core.DSStatusManager.SafeAddStatusEffect(__instance, "stunned", 0.3f, false); } catch (System.Exception dsLockEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 抗击退锁定异常: " + dsLockEx.Message); }
                     }
                 }
-
-                CombatHitFeedback.Impact(from, __instance, damage, cosmetic);
 
                 // 受击方超能反应（格挡/护盾/反弹/免死）：始终生效（含高速模拟），返回伤害倍率 0~1。
                 // 与 NotifyHit 正交：OnHit 是“我打中了谁”，OnStruck 是“谁打中了我”。

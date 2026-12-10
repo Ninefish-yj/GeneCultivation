@@ -9,7 +9,6 @@ namespace Code.Realm.AbilityCodex
     {
         internal int CastCount;
         internal float LastCastAt;
-        internal float LastFxAt;     // 受击特效节流（每单位每能力独立）
         internal float LastNegateAt; // 免死冷却（每单位每能力独立）
 
         private readonly Dictionary<long, float> _marks = new Dictionary<long, float>();

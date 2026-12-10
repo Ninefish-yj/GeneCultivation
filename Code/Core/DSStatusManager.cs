@@ -38,9 +38,6 @@ namespace Code.Core
                     DSDebug.Verbose($"状态可能未生效(id无效或延迟生效): {statusId}@{Code.Realm.TitleSuffixManager.GetBaseName(actor)}");
                     return;
                 }
-                // 状态生效后接线附着精灵；图标解析、兜底 glyph、冷却表全部收口在 CombatStatusFx 内部
-                try { Code.Combat.Fx.CombatStatusFx.Attach(actor, statusId, duration); }
-                catch (System.Exception fxEx) { DSDebug.Verbose($"状态附着精灵触发失败: {fxEx.Message}"); }
             }
             catch (System.Exception e)
             {
