@@ -54,7 +54,7 @@ namespace Code.Combat.Moves
 
             // 机制在表现之前结算：先让伤害/状态真的落下去，再播招式动画。
             if (mech != null && by != null)
-                ApplyUltimateMechanic(mech, by, pos, targetPos, wScale, ultDamage);
+                ApplyUltimateMechanic(mech, by, pos, targetPos, wScale, ultDamage, tier);
 
             bool rangedStyle = IsRangedStyle(by);
             bool fireTemplate = Code.Combat.Fx.AttackTemplateManager.IsFire(by);
@@ -286,22 +286,31 @@ namespace Code.Combat.Moves
         /// 这里把交付方式、半径、状态真正接进结算。
         /// </summary>
         private static void ApplyUltimateMechanic(UltimateMechanic pMech, Actor by, Vector2 pos,
-            Vector2 targetPos, float pScale, float pDamage)
+            Vector2 targetPos, float pScale, float pDamage, int tier)
         {
             try
             {
                 if (pDamage <= 0f) return;
-                float r = Mathf.Clamp(pMech.Radius * Mathf.Max(0.85f, pScale), 1.2f, 7f);
+
+                // 范围随境界五档成长：登神档半径覆盖世界对角，倍率/时长/采样段数同步放大。
+                float worldDiag = UltimateMechanic.Diagonal(MapBox.width, MapBox.height);
+                float r = Mathf.Max(1.2f, pMech.ScaledRadius(tier, worldDiag) * Mathf.Max(0.85f, pScale));
+                float dmgMul = pMech.ScaledDamageMul(tier);
+                float dur = pMech.ScaledDuration(tier);
+                float selfDur = pMech.ScaledSelfDuration(tier);
+                float healPct = pMech.ScaledHealPct(tier);
+                int n = pMech.ScaledSamples(tier);
+
                 switch (pMech.Deliver)
                 {
                     case UltDeliver.Area:
-                        AreaHit(by, targetPos, r, pDamage * pMech.DamageMul, pMech, true);
+                        AreaHit(by, targetPos, r, pDamage * dmgMul, pMech, true, dur);
                         break;
 
                     case UltDeliver.Burst:
                         // 周身爆发：圆心在施法者脚下，向外推开
-                        AreaHit(by, pos, r, pDamage * pMech.DamageMul, pMech, true);
-                        SelfRally(by, pMech);
+                        AreaHit(by, pos, r, pDamage * dmgMul, pMech, true, dur);
+                        SelfRally(by, pMech, healPct, selfDur);
                         break;
 
                     case UltDeliver.Path:
@@ -309,21 +318,20 @@ namespace Code.Combat.Moves
                     {
                         // 沿施法者→目标采样。每段只打五折：若按段数均摊，末端目标
                         // 只能被最后两段够到，反而比原来的单体重击弱两成。
-                        int n = Mathf.Max(2, pMech.Samples);
-                        float seg = pDamage * pMech.DamageMul * 0.5f;
+                        float seg = pDamage * dmgMul * 0.5f;
                         float segR = pMech.Deliver == UltDeliver.Chain ? r * 0.85f : r;
                         for (int i = 0; i < n; i++)
                         {
                             float t = (i + 1f) / n;
                             Vector2 at = Vector2.Lerp(pos, targetPos, t);
-                            AreaHit(by, at, segR, seg, pMech, i == n - 1);
+                            AreaHit(by, at, segR, seg, pMech, i == n - 1, dur);
                         }
                         break;
                     }
 
                     case UltDeliver.Rally:
-                        SelfRally(by, pMech);
-                        AreaHit(by, pos, r, pDamage * pMech.DamageMul, pMech, true);
+                        SelfRally(by, pMech, healPct, selfDur);
+                        AreaHit(by, pos, r, pDamage * dmgMul, pMech, true, dur);
                         break;
                 }
             }
@@ -334,7 +342,7 @@ namespace Code.Combat.Moves
         }
 
         private static void AreaHit(Actor by, Vector2 center, float radius, float damage,
-            UltimateMechanic pMech, bool pStatus)
+            UltimateMechanic pMech, bool pStatus, float pDuration)
         {
             if (damage <= 0f || radius <= 0f) return;
             try
@@ -351,7 +359,7 @@ namespace Code.Combat.Moves
             try
             {
                 string statusId = Code.Realm.AbilityCodex.RootedStatusResolver.Derive(pMech.Series, pMech.Status);
-                DSAoEDamageManager.ApplyAreaStatus(by, center, radius, statusId, pMech.StatusDuration);
+                DSAoEDamageManager.ApplyAreaStatus(by, center, radius, statusId, pDuration);
             }
             catch (System.Exception e)
             {
@@ -359,14 +367,14 @@ namespace Code.Combat.Moves
             }
         }
 
-        private static void SelfRally(Actor by, UltimateMechanic pMech)
+        private static void SelfRally(Actor by, UltimateMechanic pMech, float pHealPct, float pSelfDuration)
         {
             if (by == null || !by.isAlive()) return;
-            if (pMech.SelfHealPct > 0f)
+            if (pHealPct > 0f)
             {
                 try
                 {
-                    int amount = Mathf.RoundToInt(by.getMaxHealth() * pMech.SelfHealPct);
+                    int amount = Mathf.RoundToInt(by.getMaxHealth() * pHealPct);
                     if (amount > 0) by.changeHealth(amount);
                 }
                 catch (System.Exception e)
@@ -378,7 +386,7 @@ namespace Code.Combat.Moves
             try
             {
                 Code.Core.DSStatusManager.SafeAddStatusEffect(by, pMech.SelfStatus,
-                    Mathf.Clamp(pMech.SelfDuration, 0.5f, 30f));
+                    Mathf.Clamp(pSelfDuration, 0.5f, 30f));
             }
             catch (System.Exception e)
             {

@@ -67,6 +67,55 @@ namespace Code.Combat.Moves
         /// <summary>主目标保留的单体伤害系数。与范围结算叠加后约等于原伤害。</summary>
         public const float SoloMul = 0.62f;
 
+        // ── 境界成长：五档阶梯跳变（档0 凡境 … 档4 登神）。档内不变，跨档才跳一档。
+        // 半径档4 不走基础倍率，直接覆盖世界对角（自适应整张地图）。
+        private static readonly float[] RadiusMul   = { 1.00f, 1.30f, 1.70f, 2.20f, 1f };
+        private static readonly float[] DamageMulX = { 1.00f, 1.15f, 1.35f, 1.60f, 2.00f };
+        private static readonly float[] DurationMul = { 1.00f, 1.20f, 1.45f, 1.75f, 2.10f };
+        private static readonly int[]   SampleAdd  = { 0, 1, 2, 3, 5 };
+
+        /// <summary>
+        /// 境界档位：0 凡境(0–5) / 1(6–8) / 2(9–10) / 3(11–12) / 4 登神(13)。
+        /// 与 CombatMoveDirector.TierColor 的分档保持一致。
+        /// </summary>
+        public static int BandOf(int tier)
+        {
+            if (tier >= 13) return 4;
+            if (tier >= 11) return 3;
+            if (tier >= 9)  return 2;
+            if (tier >= 6)  return 1;
+            return 0;
+        }
+
+        /// <summary>世界对角半径（格）：从任意落点都能罩住整张地图；取全对角而非半对角。宽高由调用方取自 MapBox。</summary>
+        public static float Diagonal(float worldW, float worldH)
+        {
+            if (worldW <= 0f || worldH <= 0f) return 60f;
+            return (float)System.Math.Sqrt(worldW * worldW + worldH * worldH);
+        }
+
+        /// <summary>随境界缩放后的结算半径；登神档覆盖世界对角。</summary>
+        public float ScaledRadius(int tier, float worldDiag)
+        {
+            int band = BandOf(tier);
+            return band >= 4 ? worldDiag : Radius * RadiusMul[band];
+        }
+
+        /// <summary>随境界缩放后的范围伤害倍率。</summary>
+        public float ScaledDamageMul(int tier) => DamageMul * DamageMulX[BandOf(tier)];
+
+        /// <summary>随境界缩放后的敌方减益时长。</summary>
+        public float ScaledDuration(int tier) => StatusDuration * DurationMul[BandOf(tier)];
+
+        /// <summary>随境界缩放后的自身增益时长。</summary>
+        public float ScaledSelfDuration(int tier) => SelfDuration * DurationMul[BandOf(tier)];
+
+        /// <summary>随境界缩放后的自愈百分比。</summary>
+        public float ScaledHealPct(int tier) => SelfHealPct * DamageMulX[BandOf(tier)];
+
+        /// <summary>随境界增加的路径 / 连锁采样段数。</summary>
+        public int ScaledSamples(int tier) => System.Math.Max(2, Samples + SampleAdd[BandOf(tier)]);
+
         /// <summary>按招式 id 取机制；没有专属机制的招式返回 null。</summary>
         public static UltimateMechanic Get(string pId)
         {

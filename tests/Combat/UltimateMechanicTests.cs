@@ -119,6 +119,54 @@ namespace GeneCultivation.Tests.Combat
             Assert.InRange(UltimateMechanic.EdgeDecay, 0.3f, 0.8f);
             Assert.InRange(UltimateMechanic.SoloMul, 0.4f, 0.8f);
         }
+
+        [Theory]
+        [InlineData(0, 0)] [InlineData(5, 0)] [InlineData(6, 1)] [InlineData(8, 1)]
+        [InlineData(9, 2)] [InlineData(10, 2)] [InlineData(11, 3)] [InlineData(12, 3)] [InlineData(13, 4)]
+        public void Band_MatchesTierColorStops(int tier, int band)
+        {
+            Assert.Equal(band, UltimateMechanic.BandOf(tier));
+        }
+
+        [Fact]
+        public void Growth_StepsUpAcrossBands()
+        {
+            UltimateMechanic m = UltimateMechanic.Get("mv_beast_avatar");
+            int[] tiers = { 0, 6, 9, 11, 13 };
+            float prevR = 0f, prevD = 0f, prevDur = 0f;
+            foreach (int t in tiers)
+            {
+                float r = m.ScaledRadius(t, 100f);
+                float d = m.ScaledDamageMul(t);
+                float dur = m.ScaledDuration(t);
+                Assert.True(r >= prevR && d >= prevD && dur >= prevDur, "档 " + t + " 未随境界递增");
+                prevR = r; prevD = d; prevDur = dur;
+            }
+        }
+
+        [Fact]
+        public void AscendedBand_RadiusUsesWorldDiagonal()
+        {
+            UltimateMechanic m = UltimateMechanic.Get("mv_beast_avatar");
+            Assert.Equal(100f, m.ScaledRadius(13, 100f), 3);
+            Assert.NotEqual(m.Radius, m.ScaledRadius(13, 100f));
+        }
+
+        [Fact]
+        public void Diagonal_IsFullDiagonal_WithFallback()
+        {
+            // 300×400 地图全对角 = 500；非法尺寸回退兜底半径。
+            Assert.Equal(500f, UltimateMechanic.Diagonal(300, 400), 3);
+            Assert.Equal(60f, UltimateMechanic.Diagonal(0, 400), 3);
+        }
+
+        [Fact]
+        public void PathChain_SamplesGrowWithBand()
+        {
+            UltimateMechanic m = UltimateMechanic.Get("mv_machine_flood");
+            Assert.True(m.ScaledSamples(13) > m.ScaledSamples(0));
+            Assert.True(m.ScaledSamples(0) >= 2);
+        }
     }
 }
 #endif
