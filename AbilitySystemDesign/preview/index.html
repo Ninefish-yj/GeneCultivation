@@ -945,6 +945,15 @@ margin:10px 0 0 18px;font-size:12px;color:var(--sub);line-height:1.7
             <option value="1" selected>1×</option>
             <option value="2">2×</option>
           </select>
+          <label>境界
+            <select id="ult-band">
+              <option value="0">凡境 0–5 阶</option>
+              <option value="1">6–8 阶</option>
+              <option value="2">9–10 阶</option>
+              <option value="3">11–12 阶</option>
+              <option value="4">登神 13 阶 · 全图</option>
+            </select>
+          </label>
           <label><input type="checkbox" id="ult-loop" checked> 循环</label>
           <span id="ult-note"></span>
         </div>
@@ -59553,6 +59562,46 @@ FX_INDEX.forEach(function(g){ g.items.forEach(function(it){
   if(it.status!=="done"){ it.status = _SPEC_ANIMS[it.anim] ? "sample" : "todo"; }
 }); });
 
+/* ===== 终极技境界成长五档阶梯（对齐实码 UltimateMechanic 与 UltimateFxHost.ScaleForTier） ===== */
+var ULT_BAND = {
+  label:["凡境 0–5","6–8 阶","9–10 阶","11–12 阶","登神 13"],
+  radiusMul:[1.00,1.30,1.70,2.20,0],   // 档4 取世界对角（0 为特殊标记）
+  mulX:[1.00,1.15,1.35,1.60,2.00],
+  durMul:[1.00,1.20,1.45,1.75,2.10],
+  sampleAdd:[0,1,2,3,5],
+  fxScale:[1.00,1.06,1.12,1.18,1.28]
+};
+// 基础机制值逐字对齐实码 UltimateMechanic 字典：radius 世界单位 / dur 秒 / mul 范围伤害系数
+var ULT_MECH = {
+  beast_avatar:{deliver:"Area",   radius:3.2, mul:0.60, dur:3.5, samples:0, status:"weakened"},
+  blood_ocean: {deliver:"Burst",  radius:4.6, mul:0.55, dur:3.0, samples:0, heal:0.08, status:"slow"},
+  concept_null:{deliver:"Area",   radius:4.0, mul:0.62, dur:2.0, samples:0, status:"ds_rooted"},
+  death_ferry: {deliver:"Area",   radius:3.0, mul:0.60, dur:5.0, samples:0, status:"weakened"},
+  element_doom:{deliver:"Path",   radius:2.1, mul:0.62, dur:4.5, samples:4, status:"weakened"},
+  fate_verdict:{deliver:"Area",   radius:3.4, mul:0.65, dur:1.6, samples:0, status:"ds_rooted"},
+  life_bloom:  {deliver:"Rally",  radius:4.5, mul:0.30, dur:0,   samples:0, heal:0.12, selfDur:5.0, status:"shield"},
+  machine_flood:{deliver:"Chain", radius:2.6, mul:0.58, dur:3.0, samples:3, status:"slow"},
+  mind_abyss:  {deliver:"Area",   radius:4.8, mul:0.50, dur:5.0, samples:0, status:"weakened"},
+  space_tear:  {deliver:"Path",   radius:2.4, mul:0.56, dur:3.0, samples:5, status:"slow"},
+  spirit_sense:{deliver:"Area",   radius:5.0, mul:0.45, dur:2.5, samples:0, status:"ds_rooted"},
+  time_freeze: {deliver:"Area",   radius:5.2, mul:0.42, dur:4.5, samples:0, status:"slow"}
+};
+function ultScaled(id, band){
+  var m = ULT_MECH[id];
+  if(!m) return null;
+  var diag = band >= 4;
+  return {
+    diag: diag,
+    radius: diag ? "世界对角 · 全图" : (m.radius * ULT_BAND.radiusMul[band]).toFixed(1),
+    mul: (m.mul * ULT_BAND.mulX[band]).toFixed(2),
+    dur: m.dur > 0 ? (m.dur * ULT_BAND.durMul[band]).toFixed(1) + "s" : "—",
+    selfDur: m.selfDur ? (m.selfDur * ULT_BAND.durMul[band]).toFixed(1) + "s" : "—",
+    heal: m.heal ? Math.round(m.heal * ULT_BAND.mulX[band] * 100) + "%" : "—",
+    samples: m.samples > 0 ? (m.samples + ULT_BAND.sampleAdd[band]) : 0,
+    fxScale: ULT_BAND.fxScale[band]
+  };
+}
+
 /* ===== 共享画廊工厂：数据驱动卡片网格 + 统一可循环 rAF ===== */
 var Gallery = (function(){
   var S = 128;
@@ -64160,10 +64209,11 @@ function drawBeastAvatarStage(ctx, it, age, cx, cy){
     var infoName=root.querySelector("#ult-info-name"), infoEn=root.querySelector("#ult-info-en"),
         infoMech=root.querySelector("#ult-mech"), infoTable=root.querySelector("#ult-table"),
         infoNote=root.querySelector("#ult-info-note");
-    var playBtn=root.querySelector("#ult-play"), speedSel=root.querySelector("#ult-speed"), loopChk=root.querySelector("#ult-loop");
+    var playBtn=root.querySelector("#ult-play"), speedSel=root.querySelector("#ult-speed"), loopChk=root.querySelector("#ult-loop"),
+        bandSel=root.querySelector("#ult-band");
     var group=FX_INDEX.filter(function(g){return g.key==="ultimate";})[0];
     var items=group.items;
-    var cur=0, playing=true, speed=1, loop=true, last=performance.now(), clock=0;
+    var cur=0, playing=true, speed=1, loop=true, curBand=0, last=performance.now(), clock=0;
     var ground=StageShell.makeGround(W,H), vig=StageShell.makeVignette(W,H);
     var DUR={life_bloom:BLOOM_DUR, space_tear:TEAR_DUR, mind_abyss:ABYSS_DUR,
       blood_ocean:BLOOD_OCEAN_DUR,
@@ -64184,10 +64234,28 @@ function drawBeastAvatarStage(ctx, it, age, cx, cy){
     });
     function select(){
       var it=items[cur];
+      var sc=ultScaled(it.id, curBand);
       nameEl.textContent=it.title; clsEl.textContent=it.cls+" · "+it.trigger; noteEl.textContent=it.note;
       infoName.textContent=it.title; infoEn.textContent=it.en||it.cls;
-      infoMech.textContent=it.mech||"—";
-      var rows=[["贴图数",it.tex],["排序层",it.layer],["峰值部件",it.parts],["世界占位（格）",it.size],["序列帧","6"]];
+      var mechLine=it.mech||"—";
+      if(sc){
+        mechLine=ULT_MECH[it.id].deliver+" · 半径 "+sc.radius+" · 倍率 "+sc.mul+
+          " · "+ULT_MECH[it.id].status+" "+sc.dur;
+        if(sc.heal!=="—") mechLine+=" · 自愈 "+sc.heal;
+        if(sc.selfDur!=="—") mechLine+=" · 自身 "+sc.selfDur;
+      }
+      infoMech.textContent=mechLine;
+      var rows=[["境界档位", ULT_BAND.label[curBand]]];
+      if(sc){
+        rows.push(["结算半径", sc.radius]);
+        rows.push(["范围倍率", sc.mul]);
+        rows.push(["减益时长", sc.dur]);
+        if(sc.samples>0) rows.push(["采样段数", sc.samples]);
+        if(sc.heal!=="—") rows.push(["自愈", sc.heal]);
+        if(sc.selfDur!=="—") rows.push(["自身增益", sc.selfDur]);
+        rows.push(["演出缩放", sc.fxScale.toFixed(2)+"×"]);
+      }
+      rows.push(["贴图数",it.tex],["排序层",it.layer],["峰值部件",it.parts],["世界占位（格）",it.size],["序列帧","6"]);
       infoTable.innerHTML=rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+(r[1]!=null?r[1]:"—")+'</td></tr>';}).join("");
       infoNote.textContent=it.note||"";
       list.querySelectorAll("button").forEach(function(bb,i){ bb.classList.toggle("active",i===cur); });
@@ -64195,15 +64263,33 @@ function drawBeastAvatarStage(ctx, it, age, cx, cy){
     playBtn.onclick=function(){ playing=!playing; playBtn.textContent=playing?"暂停":"继续"; };
     speedSel.onchange=function(e){ speed=parseFloat(e.target.value); };
     loopChk.onchange=function(e){ loop=e.target.checked; };
+    bandSel.onchange=function(e){ curBand=parseInt(e.target.value,10)||0; clock=0; select(); };
+
+    function drawRangeRing(rpx, diag){
+      if(rpx<=0) return;
+      var rx=diag? W*0.5:rpx, ry=diag? H*0.5:rpx*0.42;
+      ctx.save();
+      ctx.fillStyle="rgba(170,195,255,0.06)";
+      ctx.strokeStyle="rgba(170,195,255,0.28)";
+      ctx.lineWidth=1;
+      ctx.beginPath(); ctx.ellipse(CX,GY,rx,ry,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
 
     function frame(now){
       var dt=Math.min(0.1,(now-last)/1000); last=now;
       var it=items[cur], dur=DUR[it.anim]||1.4;
       if(playing) clock+=dt*speed;
       var age=clock%dur; if(!loop&&clock>dur) age=dur;
+      var sc=ultScaled(it.id, curBand), m=ULT_MECH[it.id];
+      var rpx = (sc && !sc.diag && m) ? m.radius*ULT_BAND.radiusMul[curBand]*PX : 0;
+      var k = sc ? sc.fxScale : 1;
       ctx.clearRect(0,0,W,H);
       ctx.drawImage(ground,0,0,W,H);
+      drawRangeRing(rpx, !!(sc && sc.diag));
       StageShell.drawUnitSprite(ctx,{x:CX-46,y:GY,flip:false,glow:0.1,scale:1,kind:(cur%2?"male":"female"),seed:cur+7,t:age,aura:0.14,height:22});
+      ctx.save();
+      ctx.translate(CX,GY); ctx.scale(k,k); ctx.translate(-CX,-GY);
       if(it.anim==="life_bloom") drawLifeBloom(ctx,it,age,CX,GY);
       else if(it.anim==="space_tear") drawSpaceTearStage(ctx,it,age,CX,GY);
       else if(it.anim==="mind_abyss") drawMindAbyss(ctx,it,age,CX,GY);
@@ -64217,6 +64303,7 @@ function drawBeastAvatarStage(ctx, it, age, cx, cy){
       else if(it.anim==="time_freeze") drawTimeFreezeStage(ctx,it,age,CX,GY);
       else if(it.anim==="beast_avatar") drawBeastAvatarStage(ctx,it,age,CX,GY);
       else fallback(ctx,it,age,CX,GY);
+      ctx.restore();
       ctx.globalAlpha=1;
       ctx.drawImage(vig,0,0,W,H);
       requestAnimationFrame(frame);
