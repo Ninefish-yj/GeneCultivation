@@ -8,7 +8,6 @@ using Code.Core;
 using Code.Data;
 using Code.Realm;
 using Code.Combat.Moves;
-using Code.Combat.Fx;
 
 namespace Code.Combat
 {

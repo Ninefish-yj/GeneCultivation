@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using Code.Combat.Fx;
 using Code.Combat.Moves;
 using Code.Data;
 using Code.Realm.AbilityCodex;

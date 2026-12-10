@@ -11,7 +11,6 @@ using UnityEngine;
 using HarmonyLib;
 using Code.Dimension;
 using Code.Sect;
-using Code.Combat.Fx;
 
 namespace Code.Core
 {
