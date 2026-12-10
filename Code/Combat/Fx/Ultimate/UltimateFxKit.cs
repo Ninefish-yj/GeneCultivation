@@ -237,6 +237,18 @@ namespace Code.Combat.Fx
         internal const float GlobalScale = 2.05f;
         internal const float AlphaBoost = 1.18f;
 
+        /// <summary>
+        /// 演出放大倍率：随境界五档阶梯递增（档位 0 凡境 … 4 登神，与机制档位对齐）。
+        /// 只控制视觉体量、不参与结算；登神档也仅温和放大，演出仍收在舞台内。
+        /// </summary>
+        private static readonly float[] ScaleByBand = { 1.00f, 1.06f, 1.12f, 1.18f, 1.28f };
+
+        internal static float ScaleForTier(int pTier)
+        {
+            int band = pTier >= 13 ? 4 : pTier >= 11 ? 3 : pTier >= 9 ? 2 : pTier >= 6 ? 1 : 0;
+            return ScaleByBand[band];
+        }
+
         private static Transform _root;
         private static int _layer = int.MinValue;
 

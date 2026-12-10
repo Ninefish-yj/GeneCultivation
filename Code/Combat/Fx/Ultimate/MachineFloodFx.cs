@@ -52,7 +52,7 @@ namespace Code.Combat.Fx
             {
                 Pos = pPos,
                 Age = 0f,
-                Scale = pTier >= 11 ? 1.16f : 1f,
+                Scale = UltimateFxHost.ScaleForTier(pTier),
                 Accent = Color.Lerp(new Color(1f, 0.541f, 0.239f), pColor, 0.22f)
             };
             if (!Build(show)) return;

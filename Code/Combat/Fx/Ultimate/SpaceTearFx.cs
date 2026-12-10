@@ -52,7 +52,7 @@ namespace Code.Combat.Fx
             {
                 Pos = pPos,
                 Age = 0f,
-                Scale = pTier >= 11 ? 1.18f : (pTier >= 8 ? 1.09f : 1f)
+                Scale = UltimateFxHost.ScaleForTier(pTier)
             };
             if (!Build(show)) return;
             _shows.Add(show);

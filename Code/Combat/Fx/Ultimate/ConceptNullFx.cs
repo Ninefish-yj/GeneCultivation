@@ -59,7 +59,7 @@ namespace Code.Combat.Fx
             {
                 Pos = pPos,
                 Age = 0f,
-                Scale = pTier >= 11 ? 1.18f : (pTier >= 8 ? 1.09f : 1f)
+                Scale = UltimateFxHost.ScaleForTier(pTier)
             };
             // 只取一丝色相：线框仍以白灰为主，避免高饱和破坏「概念」的冷感
             show.Tint = Color.Lerp(Color.white, pColor, 0.07f);
