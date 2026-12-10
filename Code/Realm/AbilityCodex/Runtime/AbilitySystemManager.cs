@@ -171,15 +171,6 @@ namespace Code.Realm.AbilityCodex
                 DSDebug.Verbose("[AbilitySystem] chargeStart " + e.Id + " " + ex.Message);
             }
 
-            try
-            {
-                CombatFxDirector.ChargeOrb(pCaster, center, tier, AbilityCastLifecycle.ChargeScale(e));
-            }
-            catch (System.Exception ex)
-            {
-                DSDebug.Verbose("[AbilitySystem] chargeOrb " + e.Id + " " + ex.Message);
-            }
-
             var pending = new AbilityCastLifecycle.PendingCast(ctx, variantPlan, selfCentered);
             AbilityCastLifecycle.Register(pending);
 
@@ -197,10 +188,6 @@ namespace Code.Realm.AbilityCodex
             int pStage, CodexSkill pTechniqueSkill, CodexVariantPlan pPlan, int pTier)
         {
             Actor caster = pCtx != null ? pCtx.Caster : null;
-
-            // 终极技特效不随普通超能施法白送：终极技演出只由 CombatBrain → CombatMoveDirector.Execute
-            // 独立触发，走 CanUse 冷却与境界门槛；普通施法只播条目/技巧层 Fx。
-            AbilityCodexFx.Play(caster, pCenter, pEntry, pTarget, pStage, pTechniqueSkill, pPlan);
 
             try
             {
@@ -222,10 +209,6 @@ namespace Code.Realm.AbilityCodex
                 pState.CastCount++;
                 pState.LastCastAt = Time.realtimeSinceStartup;
             }
-
-            // 条目层连招演出链（#397）：释放结算完成后追加 Fx-only 后续 cue；资格/段数/中断校验在链内自决。
-            try { CodexComboChain.OnReleased(pCtx, pTier); }
-            catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] combo " + (pEntry != null ? pEntry.Id : "?") + " " + ex.Message); }
         }
 
         /// <summary>蓄力 cue 回调桥接：登记册校验通过后交回释放结算。</summary>
