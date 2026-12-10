@@ -6,6 +6,7 @@ namespace Code.Core
     public static class GeneCultivationConfig
     {
         public static bool EnableTitleSuffix = true;
+        // 旧舞台演出门控：读取方已随演出清理下线，无面板条目/回调，字段仅存档兼容保留。
         public static bool EnableStageFx = true;
 
         public static bool AutoFavoriteTier8 = false;
@@ -41,6 +42,7 @@ namespace Code.Core
         public static bool EnableSectSystem = true;
 
         public static bool EnableDeathImmediateCleanup = true;
+        // 旧特效分级降级门控：读取方已下线，面板条目/文案与回调已移除，字段仅存档兼容保留。
         public static bool EnableFxTiering = true;
         public static bool EnablePerfProbe = false;
 
@@ -78,14 +80,12 @@ namespace Code.Core
 
         public static bool EnableRichFx = true;
 
+        // 以下为已下线普通/突破演出的旧门控：演出读取方已整链删除，全仓无读取方与回调；
+        // 面板条目与九语言文案已下线，字段仅为存档/配置兼容保留，读写不再影响任何行为。
         public static bool EnableScreenShake = true;
-
         public static bool EnableScreenFlash = false;
-
         public static bool EnableCelestialAura = true;
-
         public static bool EnableCosmicDomain = true;
-
         public static bool EnableDharmaFigure = true;
 
         /// <summary>旧突破镜头开关：镜头推近实现（BreakthroughCameraFx）已随突破演出整链下线，
@@ -109,36 +109,6 @@ namespace Code.Core
         public static bool EnableFriendlyFire = false;
 
         public static void EnableRichFxCallBack(bool newValue) { EnableRichFx = newValue; }
-
-        public static void EnableScreenShakeCallBack(bool newValue)
-        {
-            EnableScreenShake = newValue;
-            try { DSDebug.Verbose("[GeneCultivation] 屏幕震动: " + (newValue ? "开" : "关")); } catch { }
-        }
-
-        public static void EnableScreenFlashCallBack(bool newValue)
-        {
-            EnableScreenFlash = newValue;
-            try { DSDebug.Verbose("[GeneCultivation] 全屏闪烁: " + (newValue ? "开" : "关")); } catch { }
-        }
-
-        public static void EnableCelestialAuraCallBack(bool newValue)
-        {
-            EnableCelestialAura = newValue;
-            try { DSDebug.Verbose("[GeneCultivation] 星辰绕身: " + (newValue ? "开" : "关")); } catch { }
-        }
-
-        public static void EnableCosmicDomainCallBack(bool newValue)
-        {
-            EnableCosmicDomain = newValue;
-            try { DSDebug.Verbose("[GeneCultivation] 领域星云: " + (newValue ? "开" : "关")); } catch { }
-        }
-
-        public static void EnableDharmaFigureCallBack(bool newValue)
-        {
-            EnableDharmaFigure = newValue;
-            try { DSDebug.Verbose("[GeneCultivation] 超神法相: " + (newValue ? "开" : "关")); } catch { }
-        }
 
         public static void EnableFocusCinemaCallBack(bool newValue)
         {
@@ -197,12 +167,6 @@ namespace Code.Core
             EnableAbilityEnergyBar = newValue;
             try { OnAbilityEnergyBarSettingChanged?.Invoke(); } catch { }
             try { DSDebug.Verbose("[GeneCultivation] 超能能量条: " + (newValue ? "开" : "关")); } catch { }
-        }
-
-        public static void EnableFxTieringCallBack(bool newValue)
-        {
-            EnableFxTiering = newValue;
-            try { DSDebug.Verbose("[GeneCultivation] 特效分级降级: " + (newValue ? "开" : "关")); } catch { }
         }
 
         public static void EnablePerfProbeCallBack(bool newValue)
