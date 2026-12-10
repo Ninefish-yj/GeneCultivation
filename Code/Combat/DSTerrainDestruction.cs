@@ -119,7 +119,6 @@ namespace Code.Combat
                 if (destroyedCount > 0)
                 {
                     try { World.world.resetRedrawTimer(); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
-                    SpawnDestructionDecals(center, radius, hitTiles, destructionType, shape, angleDeg);
                 }
             }
             catch (Exception e)
@@ -213,10 +212,6 @@ namespace Code.Combat
                 }
             }
             // 遮罩路径同样接落地演出：本入口不带 shape/angleDeg，拿不到轨迹口径时用 Circle + 0° 安全默认。
-            if (count > 0)
-            {
-                SpawnLandingBurst(center, radius, destructionType, DestructionShape.Circle, 0f);
-            }
             return count;
         }
             catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[GeneCultivation] DestroyTerrainMasked: " + ex.Message); }

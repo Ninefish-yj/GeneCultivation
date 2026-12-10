@@ -32,7 +32,6 @@ namespace Code.UI
                 Sprite dimSpaceIcon = TryLoadSprite("ui/ds_dimension_space", "ui/iconBook");
                 Sprite rankIcon = TryLoadSprite("ui/ds_rank_icon", "ui/iconBook");
                 Sprite pactIcon = TryLoadSprite("ui/ds_codex_icon", "ui/iconBook");
-                Sprite fxGalleryIcon = TryLoadSprite("ui/ds_fx_gallery", "ui/ds_tab_icon", "ui/iconBook");
 
                 _tab = TabManager.CreateTab(
                     TAB_ID,
@@ -97,15 +96,6 @@ namespace Code.UI
                 SetPowerButtonTooltip(pactBtn, UILocalization.Get("ds_open_pact"), "Open Superpower Pact [Shift+P]");
                 _tab.AddPowerButton("tools", pactBtn);
                 DSDebug.Verbose("添加超能协定按钮成功");
-
-                PowerButton fxGalleryBtn = PowerButtonCreator.CreateSimpleButton(
-                    "ds_open_fx_gallery",
-                    () => ToggleFxGallery(),
-                    fxGalleryIcon
-                );
-                SetPowerButtonTooltip(fxGalleryBtn, UILocalization.Get("ds_open_fx_gallery"), "Open FX Gallery [Shift+G]");
-                _tab.AddPowerButton("tools", fxGalleryBtn);
-                DSDebug.Verbose("添加特效图库按钮成功");
 
 
 
@@ -184,18 +174,6 @@ namespace Code.UI
             catch (System.Exception e)
             {
                 DSDebug.Warning("[GeneCultivation] 切换超能协定窗口异常: " + e.Message);
-            }
-        }
-
-        private static void ToggleFxGallery()
-        {
-            try
-            {
-                Code.UI.FxGalleryWindow.Toggle();
-            }
-            catch (System.Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation] 切换特效图库窗口异常: " + e.Message);
             }
         }
 

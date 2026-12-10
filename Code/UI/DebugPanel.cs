@@ -215,13 +215,9 @@ namespace Code.UI
 
             GUILayout.Space(6f);
             GUILayout.Label("子系统存活（注册表计数）", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
-            DrawStatusRow("粒子场", PerfMeterSafe(() => Code.Combat.Fx.ParticleFieldDirector.LiveCount).ToString(), Color.white);
-            DrawStatusRow("拖尾", PerfMeterSafe(() => Code.Combat.Fx.TrailSystem.LiveCount).ToString(), Color.white);
             DrawStatusRow("大招序列", PerfMeterSafe(() => Code.Combat.Fx.UltimateDirector.LiveCount).ToString(), Color.white);
             DrawStatusRow("代价账本在册", PerfMeterSafe(() => Code.Realm.AbilityCodex.AbilityCostLedger.LedgerCount).ToString(), Color.cyan);
             DrawStatusRow("瞬移冷却在册", PerfMeterSafe(() => Code.Realm.AbilityCodex.AbilityShift.LiveCount).ToString(), Color.gray);
-            DrawStatusRow("环境氛围", Code.Combat.Fx.AmbientDirector.IsActive ? UILocalization.Get("debug_on") : UILocalization.Get("debug_off"),
-                Code.Combat.Fx.AmbientDirector.IsActive ? Color.yellow : Color.gray);
 
             for (int i = 0; i < (int)PerfMeter.Section.Count; i++)
             {

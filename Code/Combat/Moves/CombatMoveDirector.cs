@@ -99,32 +99,6 @@ namespace Code.Combat.Moves
                 if (move.Id != null) _lastMove[by] = move;
                 Charge(move, by, pos, tier);
                 Strike(move, by, pos, targetPos, tier, target, pCodex);
-                if (move.Weight == MoveWeight.Ultimate)
-                {
-                    CombatSpotlight.Focus(by, target, 1.8f);
-                    // 终极技全屏氛围：压暗全场 + 轻微慢动作，突出"大招降临"的沉浸感
-                    try
-                    {
-                        CombatFxCinema.Dim(0.52f, new Color(0.02f, 0.02f, 0.08f), 0.22f, vignette: true);
-                        CombatFxCinema.Undim(0.55f);
-                        CombatFxCinema.SlowMo(0.55f, 0.5f);
-                    }
-                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[MoveDirector] ultimate cinema: " + e.Message); }
-                }
-                else if (move.Weight == MoveWeight.Heavy) CombatSpotlight.Pulse(by, 1.1f);
-                if (move.Weight != MoveWeight.Light)
-                {
-                    float echo = move.Weight == MoveWeight.Ultimate ? 0.20f : 0.14f;
-                    MoveScript.Append(by, tier, new MoveCue(echo, MoveTempo.Follow, () =>
-                    {
-                        try
-                        {
-                            if (!CombatFxDirector.CanFull(targetPos)) return;
-                            CombatFxDirector.Shockwave(targetPos, 3f + tier * 0.55f);
-                        }
-                        catch (System.Exception e2) { Code.Core.DSDebug.Verbose("[MoveDirector] echo: " + e2.Message); }
-                    }));
-                }
                 PutOnCooldown(by, move.Id, move.Cooldown);
             }
             catch (Exception e)
@@ -141,9 +115,6 @@ namespace Code.Combat.Moves
         private static void Charge(CombatMove move, Actor by, Vector2 pos, int tier)
         {
             if (!CanFull(pos)) return;
-            float pScale = move.Weight == MoveWeight.Ultimate ? 1.5f
-                : move.Weight == MoveWeight.Heavy ? 1.25f : 1f;
-            CombatFxDirector.ChargeOrb(by, pos, tier, pScale);
             try { Code.Combat.AI.CombatRead.NotifyCharge(by, pos, tier); }
             catch (System.Exception dsExI) { Code.Core.DSDebug.Verbose("[Interrupt] " + dsExI.Message); }
         }

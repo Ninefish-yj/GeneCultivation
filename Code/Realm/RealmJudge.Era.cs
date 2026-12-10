@@ -6,7 +6,6 @@ using Code.Core;
 using Code.Data;
 using Code.Traits;
 using Code.UI;
-using Code.Combat.Fx;
 using UnityEngine;
 
 namespace Code.Realm
@@ -234,55 +233,13 @@ namespace Code.Realm
                 trueGodEra.bonus_biomes_growth = 1;
                 trueGodEra.special_effect_interval = 8f;
                 trueGodEra.clouds = Toolbox.splitStringIntoList("cloud_magic#1");
-                trueGodEra.special_effect_action = (WorldAgeAction)Delegate.Combine(
-                    trueGodEra.special_effect_action,
-                    new WorldAgeAction(TrySpawnDivineParticles));
                 AssetManager.era_library.add(trueGodEra);
                 _trueGodEraRegistered = true;
-                DSDebug.Verbose("[GeneCultivation] 超神纪元已注册到era_library（id=age_ds_transcendent，紫蓝冷色调，神圣粒子特效）");
+                DSDebug.Verbose("[GeneCultivation] 超神纪元已注册到era_library（id=age_ds_transcendent，紫蓝冷色调）");
             }
             catch (Exception e)
             {
                 DSDebug.Warning("[GeneCultivation] 超神纪元注册失败: " + e.Message);
-            }
-        }
-
-        private static void TrySpawnDivineParticles()
-        {
-            try
-            {
-                if (!MapBox.isRenderGameplay()) return;
-                if (UnityEngine.Random.value >= 0.3f) return;
-
-                int x = UnityEngine.Random.Range(0, Mathf.Max(1, MapBox.width - 1));
-                int y = UnityEngine.Random.Range(0, Mathf.Max(1, MapBox.height - 1));
-                Vector2 pos = new Vector2(x + 0.5f, y + 0.5f);
-
-                GlyphShape[] glyphs = { GlyphShape.Star, GlyphShape.HolyRay, GlyphShape.Sigil };
-                GlyphShape glyph = glyphs[UnityEngine.Random.Range(0, glyphs.Length)];
-                int seed = x * 131 + y * 17 + (int)glyph * 7;
-                var frames = Code.Combat.Fx.CombatFxArt.MakePrototypeFrames(seed, glyph, null, 3);
-                if (frames == null || frames.Length == 0) return;
-
-                float fw = frames[0].rect.width; if (fw <= 0f) fw = 64f;
-                float life = UnityEngine.Random.Range(0.8f, 1.8f);
-                var p = Code.Combat.Fx.CombatFxCore.Spawn(frames, pos, 1f / fw, life,
-                    Code.Combat.Fx.FxLayer.Over, 4);
-                if (p != null)
-                {
-                    float sz = UnityEngine.Random.Range(0.15f, 0.35f);
-                    p.Sized(sz, sz);
-                    p.Spin = UnityEngine.Random.Range(-60f, 60f);
-                    Color c = UnityEngine.Random.value < 0.5f
-                        ? new Color(1f, 0.9f, 0.5f, 0.85f)
-                        : new Color(0.6f, 0.8f, 1f, 0.8f);
-                    p.Color(c, new Color(c.r, c.g, c.b, 0f));
-                    p.Fps = 8f;
-                }
-            }
-            catch (Exception e)
-            {
-                DSDebug.Verbose("[GeneCultivation] 超神纪元粒子特效生成失败: " + e.Message);
             }
         }
 

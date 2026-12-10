@@ -308,8 +308,6 @@ namespace Code.Combat.Moves
                         DSTerrainDestruction.Blast(by, targetPos, 2.2f, scale, keep, fire: false);
                         break;
                     case MoveTerrain.None:
-                        if (move.Weight == MoveWeight.Ultimate)
-                            DSTerrainDestruction.Quake(Mathf.Max(1, DSTerrainDestruction.ForceForTier(tier) - 1), targetPos);
                         break;
                     case MoveTerrain.Furrow:
                         DSTerrainDestruction.Furrow(by, pos, targetPos, 0.9f, scale, keep);
@@ -321,8 +319,6 @@ namespace Code.Combat.Moves
                         DSTerrainDestruction.Blast(by, targetPos, 1.6f, scale, keep, fire: false);
                         break;
                 }
-                if (move.Weight == MoveWeight.Ultimate && move.Terrain != MoveTerrain.None)
-                    DSTerrainDestruction.Quake(Mathf.Max(1, DSTerrainDestruction.ForceForTier(tier) - 1), targetPos);
             }
             catch (Exception e)
             {
