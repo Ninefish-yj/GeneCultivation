@@ -59476,7 +59476,7 @@ var FX_INDEX = [
     key: "ultimate", label: "终极演出",
     desc: "招式导演按 MoveKind 编排的 12 段终局大招演出，签名 Fx.Play(targetPos, fxColor, tier)。",
     items: [
-      {id:"beast_avatar", title:"巨灵化身", en:"BeastAvatar", cls:"BeastAvatarFx", trigger:"mv_beast_avatar · Lunge", color:"#d06a58", shape:"beast", anim:"generic", status:"done", jump:"giant", mech:"Area · 半径 3.2 · weakened 3.5s", note:"已有「巨灵虚影」专门视图"},
+      {id:"beast_avatar", title:"兽形扑杀", en:"BeastAvatar", cls:"BeastAvatarFx", trigger:"mv_beast_avatar · Lunge", color:"#d06a58", shape:"beast", anim:"beast_avatar", tex:9, layer:"Top 30017", parts:24, size:"18.7 × 7.9", status:"sample", mech:"Area · 半径 3.2 · weakened 3.5s", note:"兽形扑杀 · 暗红兽身 · 砸坑冲击环"},
       {id:"blood_ocean", title:"血海", en:"BloodOcean", cls:"BloodOceanFx", trigger:"mv_blood_ocean · Blast", color:"#c84a5e", shape:"wave", anim:"blood_ocean", tex:9, layer:"Top 30017", parts:28, size:"7.6 × 4.0", status:"sample", mech:"Burst · 半径 4.6 · slow 3s · 自愈 8%", note:"血浪翻涌 · 死亡/血系"},
       {id:"concept_null", title:"概念归零", en:"ConceptNull", cls:"ConceptNullFx", trigger:"mv_concept_null · Strike", color:"#b98cff", shape:"shatter", anim:"concept_null", tex:14, layer:"Top+1 30018", parts:47, size:"7.6 × 6.6", status:"sample", mech:"Area · 半径 4.0 · ds_rooted 2.0s", note:"概念消解 · 碎块归零"},
       {id:"death_ferry", title:"渡亡", en:"DeathFerry", cls:"DeathFerryFx", trigger:"mv_death_ferry · Slash", color:"#9a94d8", shape:"arc", anim:"death_ferry", tex:10, layer:"Top 30017", parts:42, size:"16.4 × 7.2", status:"sample", mech:"Area · 半径 3.0 · weakened 5s", note:"渡魂之舟 · 死亡系斩弧"},
@@ -59548,7 +59548,7 @@ var FX_INDEX = [
 var FX_BY_ID = {};
 FX_INDEX.forEach(function(g){ g.items.forEach(function(it){ it.group=g.key; FX_BY_ID[it.id]=it; }); });
 // 状态归一：仅已接入实码专属动画的标「样板」；done 为既有专门视图；其余通用几何标「占位」待复刻
-var _SPEC_ANIMS = {space_tear:1, life_bloom:1, blood_ocean:1, concept_null:1, death_ferry:1, element_doom:1, fate_verdict:1, machine_flood:1, spirit_sense:1, time_freeze:1};
+var _SPEC_ANIMS = {space_tear:1, life_bloom:1, blood_ocean:1, concept_null:1, death_ferry:1, element_doom:1, fate_verdict:1, machine_flood:1, spirit_sense:1, time_freeze:1, beast_avatar:1};
 FX_INDEX.forEach(function(g){ g.items.forEach(function(it){
   if(it.status!=="done"){ it.status = _SPEC_ANIMS[it.anim] ? "sample" : "todo"; }
 }); });
@@ -60119,6 +60119,68 @@ Mounters["ultimate"] = (function(){
       var mid=i+0.5, a3=(Math.PI*2/spikes)*mid-Math.PI*0.5;
       this.line(cx+Math.cos(a3)*inner*0.4,cy+Math.sin(a3)*inner*0.4,
         cx+Math.cos(ang2)*inner,cy+Math.sin(ang2)*inner,0.7,r,g,b,a*0.5);
+    }
+  };
+  // FillPoly：扫描线多边形填充（等价 BeastAvatarFx.Art.FillPoly 309–361）
+  // 行内颜色由暗部 DarkV 向暗红 Red 按 y 高度幂 2.4 渐变；pTopFade>0 时顶部 16px 渐隐
+  Baker.prototype.fillPoly=function(pPts,pAlpha,pYOff,pTopFade){
+    var n=pPts.length/2, w=this.w, h=this.h;
+    var MAXC=72, Cross=new Array(MAXC);
+    var DR=0.039,DG=0.039,DB=0.039, RR=0.549,RG=0.059,RB=0.102;
+    for(var y=0;y<h;y++){
+      var yy=y+0.5, cnt=0;
+      for(var i=0;i<n;i++){
+        var j=i+1===n?0:i+1;
+        var y0=pPts[i*2+1], y1=pPts[j*2+1];
+        if((y0<=yy&&yy<y1)||(y1<=yy&&yy<y0)){
+          var x0=pPts[i*2], x1=pPts[j*2];
+          if(cnt>=MAXC) break;
+          Cross[cnt++]=x0+(x1-x0)*((yy-y0)/(y1-y0));
+        }
+      }
+      if(cnt<2) continue;
+      for(var a=1;a<cnt;a++){
+        var v=Cross[a], b=a-1;
+        while(b>=0&&Cross[b]>v){ Cross[b+1]=Cross[b]; b--; }
+        Cross[b+1]=v;
+      }
+      var t=clamp01(((y+pYOff)-4)/226); t=Math.pow(t,2.4);
+      var cr=lerp(DR,RR,t), cg=lerp(DG,RG,t), cb=lerp(DB,RB,t);
+      var rowA=pAlpha;
+      if(pTopFade>0) rowA*=clamp01((pTopFade-y)/16);
+      if(rowA<=0.004) continue;
+      for(var p=0;p+1<cnt;p+=2){
+        var xa=Math.ceil(Cross[p]-0.5), xb=Math.floor(Cross[p+1]-0.5);
+        if(xa<0) xa=0; if(xb>w-1) xb=w-1;
+        for(var x=xa;x<=xb;x++) this.blend(x,y,cr,cg,cb,rowA);
+      }
+    }
+  };
+  // RimPoly：三层折线多边形描边（等价 BeastAvatarFx.Art.RimPoly 363–401）
+  Baker.prototype.rimPoly=function(pPts,pWidth,pPhase,pClosed,pYFade){
+    var n=pPts.length/2, last=pClosed?n:n-1, acc=0;
+    for(var i=0;i<last;i++){
+      var j=(i+1)%n;
+      var x0=pPts[i*2], y0=pPts[i*2+1], x1=pPts[j*2], y1=pPts[j*2+1];
+      var len=Math.sqrt((x1-x0)*(x1-x0)+(y1-y0)*(y1-y0));
+      if(len<0.01) continue;
+      var seg=3;
+      for(var s=0;s<seg;s++){
+        var t0=s/seg, t1=(s+1)/seg;
+        var mx0=x0+(x1-x0)*t0, my0=y0+(y1-y0)*t0;
+        var mx1=x0+(x1-x0)*t1, my1=y0+(y1-y0)*t1;
+        var flow=0.5+0.5*Math.sin((acc+len*t0)*0.10+pPhase);
+        var a=0.40+0.55*flow;
+        if(pYFade>0){
+          var fadeT=clamp01((pYFade-Math.max(my0,my1))/26);
+          a*=fadeT;
+        }
+        if(a<=0.01) continue;
+        this.line(mx0,my0,mx1,my1,pWidth*4.2,0.68,0.05,0.08,a*0.20);
+        this.line(mx0,my0,mx1,my1,pWidth*2.0,0.95,0.22,0.24,a*0.42);
+        this.line(mx0,my0,mx1,my1,pWidth,1,0.66,0.58,a*0.88);
+      }
+      acc+=len;
     }
   };
   Baker.prototype.toSprite=function(pvx,pvy){
@@ -63798,6 +63860,286 @@ function drawTimeFreezeStage(ctx,it,age,cx,cy){
   }
 }
 
+  // ===== BeastAvatarFx 兽形扑杀 =====
+// ===== BeastAvatarFx「兽形扑杀」离线预览片段（公式照 BeastAvatarFx.cs） =====
+// 条目：id beast_avatar / 配色 #d06a58 / mech "Area · 半径 3.2 · weakened 3.5s"
+// 图元：Baker 由 IIFE 提供；新增 fillPoly / rimPoly 多边形图元（BeastAvatarFx.cs 309–401）
+var BEAST_DUR = 1.45;
+var beastAvatarArt = null;
+
+// 局部缓动：等价 UltimateFxHost.EaseOut（IIFE 已有 smooth/invLerp/pulse/lerp/clamp01）
+function beastEaseOut(t){ t = clamp01(t); return 1 - (1 - t) * (1 - t); }
+
+// Offset：等价 BeastAvatarFx.cs 117–125（纹理坐标 → 世界单位偏移，按 rot 旋转）
+function beastOffset(pPx, pPy, pSx, pSy, pRotDeg){
+  var dx = (pPx - 160) * pSx;
+  var dy = (pPy - 128) * pSy;
+  var r = pRotDeg * DEG, cs = Math.cos(r), sn = Math.sin(r);
+  return [dx * cs - dy * sn, dx * sn + dy * cs];
+}
+
+function buildBeastAvatarArt(){
+  var A = {};
+  var GR = 0.788, GG = 0.635, GB = 0.153;
+
+  // ---- Body 320x256 pivot(0.5,0.5)：暗红兽身多边形 ----
+  (function(){
+    var c = new Baker(320, 256);
+    var BodyPts = [
+      322,140, 316,152, 298,160, 290,170, 282,204, 268,172,
+      250,184, 226,196, 186,184, 146,172, 104,162, 66,152,
+      38,188, 14,216, 28,198, 50,170, 56,150,
+      50,132, 48,106, 38,74, 32,46, 36,10, 78,10, 84,34,
+      82,58, 96,86, 122,94, 158,96, 198,90, 230,96, 252,104,
+      268,112, 282,126, 310,130, 318,132
+    ];
+    c.fillPoly(BodyPts, 1, 0, 0);
+    c.shade(156,130,76, 26, 0.18, 0.02, 0.16);
+    c.line(72,168,208,184, 30, 0.78,0.11,0.15, 0.16);
+    c.line(116,92,206,96, 12, 0.012,0.012,0.012, 0.38);
+    c.line(240,132,266,150, 18, 0.72,0.10,0.13, 0.10);
+    c.glow(198,182, 42, 0.95, 0.16,0.18, 0.10);
+    c.glow(146,150, 30, 0.85, 0.12,0.14, 0.08);
+    c.disc(310,136, 13,6, 0.015,0.012,0.012, 0.94);
+    c.line(300,128,316,130, 2.2, 0.72,0.50,0.14, 0.45);
+    c.rimPoly(BodyPts, 2.2, 0, true, 0);
+    c.line(250,176,240,206, 3.4, GR,GG,GB, 0.85);
+    c.line(272,180,268,208, 2.8, GR,GG,GB, 0.68);
+    A.body = c.toSprite(0.5, 0.5);
+  })();
+
+  // ---- Paw 120x126 pivot(0.5,0.5)：兽爪多边形 ----
+  (function(){
+    var c = new Baker(120, 126);
+    var PawPts = [
+      26,118, 68,118, 70,94, 62,72, 74,46, 90,22,
+      104,10, 108,5, 56,5, 46,18, 38,46, 32,80, 28,102
+    ];
+    var PawRim = [
+      26,118, 28,102, 32,80, 38,46, 46,18, 56,5,
+      108,5, 104,10, 90,22, 74,46, 62,72, 70,94, 68,118
+    ];
+    c.fillPoly(PawPts, 1, 4, 96);
+    c.line(44,92,68,86, 20, 0.70,0.11,0.14, 0.14);
+    c.rimPoly(PawRim, 2.0, 0.6, false, 92);
+    c.line(96,11,108,6, 2.8, GR,GG,GB, 0.9);
+    c.line(84,9,96,4, 2.4, GR,GG,GB, 0.80);
+    c.line(72,8,82,4, 2.2, GR,GG,GB, 0.70);
+    A.paw = c.toSprite(0.5, 0.5);
+  })();
+
+  // ---- Eyes 96x48 pivot(0.5,0.5)：双眼 ----
+  (function(){
+    var c = new Baker(96, 48);
+    function eye(x, y, s){
+      c.glow(x, y, 8.5 * s, 1, 0.06,0.08, 0.95);
+      c.glow(x, y, 4.6 * s, 1, 0.30,0.16, 0.90);
+      c.line(x - 4.6*s, y - 1.7*s, x + 4.6*s, y + 1.7*s, 4.2*s, 1,0.40,0.28, 1);
+      c.line(x - 3.4*s, y - 1.2*s, x + 3.4*s, y + 1.2*s, 1.7*s, 1,0.98,0.92, 1);
+      c.star(x, y, 6.5*s, 4, 1.5*s, 1, 0.60,0.48, 0.50);
+    }
+    c.glow(36,22, 22, 0.85, 0.05,0.08, 0.45);
+    c.glow(52,20, 22, 0.85, 0.05,0.08, 0.45);
+    eye(36, 22, 1);
+    eye(52, 20, 0.92);
+    A.eyes = c.toSprite(0.5, 0.5);
+  })();
+
+  // ---- Fangs 64x56 pivot(0.5,0.5)：獠牙 ----
+  (function(){
+    var c = new Baker(64, 56);
+    function fang(x, pFrom, pTo, pW){
+      var steps = 8;
+      for(var i = 0; i < steps; i++){
+        var t0 = i / steps, t1 = (i + 1) / steps;
+        var w = lerp(pW, 0.7, t0);
+        c.line(x, lerp(pFrom, pTo, t0), x, lerp(pFrom, pTo, t1), w, 1,1,0.96, 0.95);
+      }
+      c.glow(x, (pFrom + pTo) * 0.5, pW * 3.4, 1, 0.94,0.86, 0.40);
+    }
+    c.glow(32,30, 26, 0.85, 0.08,0.10, 0.28);
+    fang(27, 34, 18, 3.4);
+    fang(37, 33, 19, 3.0);
+    fang(32, 20, 26, 2.2);
+    fang(42, 20, 25, 1.9);
+    A.fangs = c.toSprite(0.5, 0.5);
+  })();
+
+  // ---- Shadow 256x128 pivot(0.5,0.5)：落影 ----
+  (function(){
+    var c = new Baker(256, 128);
+    c.disc(128,64, 120,56, 0,0,0, 0.28);
+    c.disc(128,64, 98,45, 0,0,0, 0.34);
+    c.disc(128,64, 66,29, 0,0,0, 0.40);
+    c.disc(128,64, 34,15, 0.02,0,0.01, 0.34);
+    A.shadow = c.toSprite(0.5, 0.5);
+  })();
+
+  // ---- Crater 256x256 pivot(0.5,0.5)：砸坑 ----
+  (function(){
+    var c = new Baker(256, 256);
+    c.disc(128,128, 121,121, 0.17,0.13,0.11, 0.55);
+    c.disc(128,128, 101,101, 0.06,0.05,0.05, 0.82);
+    c.disc(128,128, 77,77, 0.012,0.012,0.012, 0.98);
+    c.ring(128,128, 96,13, 0.30,0.16,0.11, 0.85);
+    c.ring(128,128, 105,4, 0.62,0.08,0.12, 0.85);
+    c.ring(128,128, 71,3, 0.38,0.05,0.07, 0.60);
+    for(var i = 0; i < 12; i++){
+      var u = hash01(i * 29 + 3);
+      var ang = (i / 12) * Math.PI * 2 + u * 0.24;
+      var r0 = 96 + u * 8, r1 = 112 + u * 12;
+      c.line(128 + Math.cos(ang) * r0, 128 + Math.sin(ang) * r0,
+        128 + Math.cos(ang) * r1, 128 + Math.sin(ang) * r1,
+        1.8 + u * 1.6, 0.03,0.02,0.02, 0.85);
+    }
+    c.glow(128,128, 58, 0.55, 0.06,0.09, 0.35);
+    A.crater = c.toSprite(0.5, 0.5);
+  })();
+
+  // ---- Ring 256x256 pivot(0.5,0.5)：冲击环（Ring 与 RingInner 共用） ----
+  (function(){
+    var c = new Baker(256, 256);
+    c.glow(128,128, 124, 0.50, 0.05,0.06, 0.34);
+    c.ring(128,128, 108,15, 0.85,0.14,0.12, 0.95);
+    c.ring(128,128, 96,4, 1,0.55,0.35, 0.85);
+    c.ring(128,128, 117,3, 0.62,0.06,0.10, 0.70);
+    for(var i = 0; i < 10; i++){
+      var ang = (i / 10) * Math.PI * 2;
+      c.line(128 + Math.cos(ang) * 100, 128 + Math.sin(ang) * 100,
+        128 + Math.cos(ang) * 120, 128 + Math.sin(ang) * 120,
+        2.2, 1,0.40,0.30, 0.60);
+    }
+    A.ring = c.toSprite(0.5, 0.5);
+  })();
+
+  // ---- Flash 128x128 pivot(0.5,0.5)：星形闪光 ----
+  (function(){
+    var c = new Baker(128, 128);
+    c.glow(64,64, 63, 1, 0.32,0.24, 0.92);
+    c.glow(64,64, 35, 1, 0.86,0.62, 0.95);
+    c.disc(64,64, 16,16, 1,1,1, 1);
+    c.star(64,64, 60, 8, 10, 1, 0.70,0.46, 0.70);
+    A.flash = c.toSprite(0.5, 0.5);
+  })();
+
+  // ---- Mote 32x32 pivot(0.5,0.5)：光尘 ----
+  (function(){
+    var c = new Baker(32, 32);
+    c.glow(16,16, 14, 0.90, 0.10,0.12, 0.85);
+    c.disc(16,16, 4,5.5, 1,0.62,0.55, 0.95);
+    c.line(16,26,16,6, 2.2, 1,0.45,0.40, 0.50);
+    A.mote = c.toSprite(0.5, 0.5);
+  })();
+
+  return A;
+}
+
+// ---- 兽形扑杀舞台移植（依据 BeastAvatarFx.cs Place；Scale=1 普通段位） ----
+function drawBeastAvatarStage(ctx, it, age, cx, cy){
+  if(!beastAvatarArt) beastAvatarArt = buildBeastAvatarArt();
+  var k = 1; // 实码 pTier>=11 时 Scale=1.15；预览无段位输入，固定 1
+
+  var appear  = smooth(invLerp(0.02, 0.22, age));
+  var reveal  = smooth(invLerp(0.20, 0.55, age));
+  var lunge   = smooth(invLerp(0.55, 0.86, age));
+  var slam    = smooth(invLerp(0.78, 0.98, age));
+  var burst   = clamp01((age - 1.10) / 0.35);
+  var fade    = 1 - smooth(invLerp(1.28, BEAST_DUR, age));
+  var eyeIn   = smooth(invLerp(0.02, 0.10, age));
+  var fangIn  = smooth(invLerp(0.05, 0.16, age));
+
+  var bodyW = (4.35 + 0.55 * reveal + 0.30 * lunge) * k;
+  var bodyH = bodyW * 0.8;
+  var sx = bodyW / 320, sy = bodyH / 256;
+  var rot = 6 * reveal * (1 - lunge) - 13 * slam;
+
+  var bodyX = cx + lerp(-1.55, 1.05, lunge) * k * PX;
+  var bodyY = cy - ((lerp(1.62, 1.40, slam) + Math.sin(lunge * Math.PI) * 0.42) * k) * PX;
+
+  var landX = cx + 1.05 * k * PX;
+  var landY = cy - 0.02 * k * PX;
+
+  // ---------- Ground 30004：砸坑 Crater ----------
+  var craterA = smooth(invLerp(0.80, 0.92, age)) * fade;
+  if(craterA > 0.004){
+    placeArt(ctx, beastAvatarArt.crater, landX, landY, 4.7 * k, 1.95 * k, 0, craterA * 0.95);
+  }
+
+  // ---------- Shadow 30006：落影 Shadow ----------
+  var shadowW = (2.9 + 1.5 * reveal) * k;
+  var shadowA = fade * (0.30 + 0.34 * reveal) * (0.55 + 0.45 * slam);
+  placeArt(ctx, beastAvatarArt.shadow,
+    cx + lerp(-1.35, 0.95, lunge) * k * PX, cy - 0.02 * k * PX,
+    shadowW, shadowW * 0.42, rot * 0.4, shadowA);
+
+  // ---------- Shadow 30006 / Ground 30004：冲击环 Ring + RingInner（共用 Ring Art） ----------
+  var ringOn = invLerp(0.81, 0.86, age);
+  var ringT = beastEaseOut(invLerp(0.82, 1.22, age));
+  var ringA = fade * ringOn * (1 - ringT) * 0.95;
+  if(ringA > 0.004){
+    var ringR = lerp(1, 9.4, ringT) * k;
+    placeArt(ctx, beastAvatarArt.ring, landX, landY, ringR * 2, ringR * 0.84, 0, ringA);
+    var ringT2 = beastEaseOut(invLerp(0.86, 1.16, age));
+    var ringA2 = fade * ringOn * (1 - ringT2) * 0.7;
+    var ringR2 = lerp(0.6, 5.6, ringT2) * k;
+    placeArt(ctx, beastAvatarArt.ring, landX, landY, ringR2 * 2, ringR2 * 0.7, -ringT2 * 52, ringA2);
+  }
+
+  // ---------- Mid 30009 / Near 30012：兽身 Body + 兽爪 Paw ----------
+  var bodyA = fade * clamp01(0.15 * appear + 0.86 * reveal) * (1 - burst * 0.92);
+  if(bodyA > 0.004){
+    placeArt(ctx, beastAvatarArt.body, bodyX, bodyY, bodyW, bodyH, rot, bodyA);
+    var pawOff = beastOffset(266, 65, sx, sy, rot);
+    placeArt(ctx, beastAvatarArt.paw,
+      bodyX + pawOff[0] * PX, bodyY - pawOff[1] * PX,
+      120 * sx, 126 * sy, rot - 7 * slam, Math.min(1, bodyA * 1.08));
+  }
+
+  // ---------- Near 30012：16 颗远近分层光尘 ----------
+  var originX = lerp(landX, bodyX, 0.30);
+  var originY = lerp(landY, bodyY, 0.30);
+  for(var i = 0; i < 16; i++){
+    var delay = 0.07 * hash01(i * 61 + 5);
+    var life = clamp01((age - 1.10 - delay) / 0.36);
+    if(life <= 0) continue;
+    var depth = i < 8 ? 1 : 0;
+    var su = hash01(i * 43 + 17), sv = hash01(i * 79 + 31);
+    var ang = su * Math.PI * 2;
+    var rad = 0.12 + life * (1.7 + 1.3 * depth);
+    var rise = life * (1.6 + 0.9 * depth) - life * life * (2.1 + depth);
+    if(rise < 0.04) rise = 0.04;
+    var px = originX + (Math.cos(ang) * rad + sv * 0.3) * k * PX;
+    var py = originY - rise * (0.6 + sv * 0.7) * k * PX;
+    var size = (0.13 + 0.11 * depth) * (1 - life * 0.45) * k;
+    var moteA = (1 - life) * fade * (0.62 + 0.33 * depth);
+    var rotM = ang * 57.3 + life * 130;
+    placeArt(ctx, beastAvatarArt.mote, px, py, size, size, rotM, moteA);
+  }
+
+  // ---------- Front 30015：星形闪光 Flash（0.91 峰值） ----------
+  var flashA = clamp01(1 - Math.abs(age - 0.91) / 0.17) * fade;
+  if(flashA > 0.006){
+    placeArt(ctx, beastAvatarArt.flash, landX, landY - 0.62 * k * PX,
+      3.3 * k, 2.0 * k, age * 34, flashA * 0.85);
+  }
+
+  // ---------- Top 30017：双眼 Eyes + 獠牙 Fangs ----------
+  var eyeA = fade * eyeIn * (0.72 + 0.28 * pulse(age, 3.4)) * (1 - burst);
+  if(eyeA > 0.004){
+    var eyeOff = beastOffset(302, 150, sx, sy, rot);
+    placeArt(ctx, beastAvatarArt.eyes,
+      bodyX + eyeOff[0] * PX, bodyY - eyeOff[1] * PX,
+      96 * sx, 48 * sy, rot, eyeA);
+  }
+  var fangA = fade * fangIn * (0.88 + 0.12 * pulse(age, 2.2)) * (1 - burst);
+  if(fangA > 0.004){
+    var fangOff = beastOffset(306, 138, sx, sy, rot);
+    placeArt(ctx, beastAvatarArt.fangs,
+      bodyX + fangOff[0] * PX, bodyY - fangOff[1] * PX,
+      64 * sx, 56 * sy, rot, fangA);
+  }
+}
+
   // 兜底舞台占位：未逐条复刻的条目，中心放大环 + 光点
   function fallback(ctx,it,age,cx,cy){
     var env=0.5+0.5*Math.sin(age/1.4*Math.PI);
@@ -63831,7 +64173,8 @@ function drawTimeFreezeStage(ctx,it,age,cx,cy){
       fate_verdict:FATE_VERDICT_DUR,
       machine_flood:MACHINE_FLOOD_DUR,
       spirit_sense:SPIRIT_SENSE_DUR,
-      time_freeze:TIME_FREEZE_DUR};
+      time_freeze:TIME_FREEZE_DUR,
+      beast_avatar:BEAST_DUR};
 
     items.forEach(function(it,i){
       var b=document.createElement("button");
@@ -63872,6 +64215,7 @@ function drawTimeFreezeStage(ctx,it,age,cx,cy){
       else if(it.anim==="machine_flood") drawMachineFloodStage(ctx,it,age,CX,GY);
       else if(it.anim==="spirit_sense") drawSpiritSenseStage(ctx,it,age,CX,GY);
       else if(it.anim==="time_freeze") drawTimeFreezeStage(ctx,it,age,CX,GY);
+      else if(it.anim==="beast_avatar") drawBeastAvatarStage(ctx,it,age,CX,GY);
       else fallback(ctx,it,age,CX,GY);
       ctx.globalAlpha=1;
       ctx.drawImage(vig,0,0,W,H);
