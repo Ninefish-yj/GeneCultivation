@@ -400,15 +400,7 @@ namespace Code.Dimension
             }
             try
         {
-            foreach (var inh in _inhabitants)
-            {
-                Actor a0 = FindActorById(inh.ActorId);
-                if (a0 != null && a0.isAlive())
-                {
-                    if (Code.Core.FxBridge.SpaceTear != null) Code.Core.FxBridge.SpaceTear(a0.current_position, new Color(0.75f, 0.55f, 1f), 10);
-                    break;
-                }
-            }
+            // 空间撕裂演出已下线；居民湍流与能量流失机制保留。
         }
         catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
 

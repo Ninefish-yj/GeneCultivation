@@ -31,8 +31,6 @@ namespace Code.Disaster
         public float VisualScale = 1f;
         public int NextPulseTime;
         public List<RiftModifiedTile> ModifiedTiles = new List<RiftModifiedTile>();
-        public Code.Core.IFxHandle AnchorVisual;
-        public int AnchorGen;
     }
 
     public static partial class DisasterManager
@@ -110,34 +108,6 @@ namespace Code.Disaster
             UpdateRifts();
         }
 
-
-        private static void PlayRiftOpening(VoidRift rift)
-        {
-            if (rift == null || World.world == null) return;
-            RiftLook look = new RiftLook(rift.X, rift.Y, Mathf.Max(0.8f, rift.VisualScale));
-            rift.AnchorVisual = FxBridge.RiftOpening != null ? FxBridge.RiftOpening(look) : null;
-            // 记录开场句柄代际；句柄为空时代际置 0，收口时不触发 Kill。
-            rift.AnchorGen = rift.AnchorVisual != null ? rift.AnchorVisual.Generation : 0;
-        }
-
-        private static void PlayRiftClosing(VoidRift rift)
-        {
-            if (rift == null) return;
-            try
-            {
-                // 代际防串：仅当当前句柄代际与开场记录一致才收口；代际不符说明槽位已被复用为新特效，
-                // 不得误杀。代际只经 IFxHandle 接口成员读取，不强转 Fx 内部类型。
-                if (rift.AnchorVisual != null && rift.AnchorVisual.Generation == rift.AnchorGen)
-                {
-                    rift.AnchorVisual.Kill();
-                }
-                rift.AnchorVisual = null;
-            }
-            catch (System.Exception) {              }
-            if (World.world == null) return;
-            RiftLook look = new RiftLook(rift.X, rift.Y, Mathf.Max(0.8f, rift.VisualScale));
-            if (FxBridge.RiftClosing != null) FxBridge.RiftClosing(look);
-        }
 
         public static void TickRiftPulse()
         {
@@ -239,12 +209,6 @@ namespace Code.Disaster
             _barrierDecayRate = decay;
         }
 
-        private static void PlayVoidBurst(Vector2 position, float scale = 1f)
-        {
-            if (World.world == null) return;
-            if (FxBridge.VoidBurst != null) FxBridge.VoidBurst(position, scale);
-        }
-
         private static void SpawnRift()
         {
             if (World.world == null) return;
@@ -272,9 +236,6 @@ namespace Code.Disaster
             try { FillRiftTerrain(rift); }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 裂隙地形撕裂异常: " + dsEx.Message); }
 
-            try { PlayRiftOpening(rift); }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 裂隙虚空涌动异常: " + dsEx.Message); }
-
             DSDebug.Verbose(string.Format("[GeneCultivation] 虚空裂隙生成! 位置=({0:F0},{1:F0}) 强度={2:F1} 尺寸={3:F2} 屏障={4:F1}%",
                 x, y, rift.Power, rift.VisualScale, _barrierIntegrity));
         }
@@ -286,7 +247,6 @@ namespace Code.Disaster
             {
                 if (currentYear - r.BirthYear >= r.Duration)
                 {
-                    try { PlayRiftClosing(r); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[裂隙收拢] " + dsEx.Message); }
                     int restoredTiles = RestoreRiftVisualEffect(r);
                     DSDebug.Verbose(string.Format("[GeneCultivation] 虚空裂隙#{0} 已消散，已恢复{1}个地块", r.Id, restoredTiles));
                     return true;

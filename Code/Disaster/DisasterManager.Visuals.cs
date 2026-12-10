@@ -103,72 +103,6 @@ namespace Code.Disaster
         }
 
 
-        private static void ApplyBarrierBrokenVisualEffect()
-        {
-            try
-            {
-                if (Camera.main != null && Code.Core.FxBridge.ShakeOn)
-                {
-                    var shaker = Camera.main.gameObject.GetComponent<ScreenShaker>();
-                    if (shaker == null)
-                    {
-                        shaker = Camera.main.gameObject.AddComponent<ScreenShaker>();
-                    }
-                    shaker.Shake(1.0f, 0.5f);
-                }
-
-                if (World.world != null && MapBox.width > 0 && MapBox.height > 0)
-                {
-                    int eruptionCount = UnityEngine.Random.Range(10, 16);
-                    for (int i = 0; i < eruptionCount; i++)
-                    {
-                        Vector2 randomPos = new Vector2(
-                            UnityEngine.Random.Range(5f, MapBox.width - 5f),
-                            UnityEngine.Random.Range(5f, MapBox.height - 5f)
-                        );
-                        float scale = UnityEngine.Random.Range(0.6f, 1.5f);
-                        PlayVoidBurst(randomPos, scale);
-                    }
-                    DSDebug.Verbose($"[GeneCultivation] 天地屏障破碎：全图{eruptionCount}处虚空能量爆发！");
-                }
-
-
-                DSDebug.Verbose(" 天地屏障已破碎！虚空裂隙大量涌现，全局超能者失控指数暴涨！");
-            }
-            catch (Exception e)
-            {
-                DSDebug.Warning($"[GeneCultivation] ApplyBarrierBrokenVisualEffect异常: {e.Message}");
-            }
-        }
-
-        private class ScreenShaker : MonoBehaviour
-        {
-            private float _shakeDuration = 0f;
-            private float _shakeIntensity = 0f;
-            private Vector3 _originalPosition;
-
-            public void Shake(float duration, float intensity)
-            {
-                _shakeDuration = duration;
-                _shakeIntensity = intensity;
-                _originalPosition = transform.position;
-            }
-
-            private void Update()
-            {
-                if (_shakeDuration > 0)
-                {
-                    transform.position = _originalPosition + UnityEngine.Random.insideUnitSphere * _shakeIntensity;
-                    _shakeDuration -= Time.deltaTime;
-                    if (_shakeDuration <= 0)
-                    {
-                        transform.position = _originalPosition;
-                        Destroy(this);
-                    }
-                }
-            }
-        }
-
         private static void ApplyBarrierBrokenEffect()
         {
             if (World.world == null || World.world.units == null) return;
@@ -201,7 +135,6 @@ namespace Code.Disaster
                 return;
             }
 
-            ApplyBarrierBrokenVisualEffect();
             ApplyTurbulenceSurge();
         }
 
@@ -237,24 +170,11 @@ namespace Code.Disaster
                 foreach (var rift in _rifts)
                 {
                     if (!rift.IsActive) continue;
-                    Vector2 pos = new Vector2(rift.X, rift.Y);
-                    PlayVoidBurst(pos, 0.5f);
-                }
-
-                foreach (var rift in _rifts)
-                {
-                    if (!rift.IsActive) continue;
                     rift.VisualApplied = false;
                     float originalPower = rift.Power;
                     rift.Power *= 1.5f;
                     ApplyRiftVisualEffect(rift);
                     rift.Power = originalPower;
-                }
-
-                if (_rifts.Count == 0 && MapBox.width > 0 && MapBox.height > 0)
-                {
-                    Vector2 center = new Vector2(MapBox.width / 2f, MapBox.height / 2f);
-                    PlayVoidBurst(center, 0.8f);
                 }
 
                 DSDebug.Verbose($"[GeneCultivation] 天地屏障破碎：虚空裂隙爆发（{_rifts.Count}道裂隙喷涌）");
@@ -301,9 +221,6 @@ namespace Code.Disaster
             try { FillRiftTerrain(rift); }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 空间撕裂地形异常: " + dsEx.Message); }
 
-            try { PlayRiftOpening(rift); }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 空间撕裂虚空涌动异常: " + dsEx.Message); }
-
             DSDebug.Verbose($"[GeneCultivation] 虚空裂隙生成(技能触发)! 位置=({x:F0},{y:F0}) 强度={rift.Power:F1} 尺寸={rift.VisualScale:F2}");
         }
 
@@ -321,11 +238,6 @@ namespace Code.Disaster
                 ApplyBarrierBrokenEffect();
             }
             catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ForceBreakBarrier效果异常: " + dsEx.Message); }
-            try
-            {
-                ApplyBarrierBrokenVisualEffect();
-            }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ForceBreakBarrier视觉异常: " + dsEx.Message); }
         }
         public static bool IsBarrierBrokenApplied() { return _barrierBrokenApplied; }
         public static void SetBarrierBrokenApplied(bool value) { _barrierBrokenApplied = value; }
