@@ -7,10 +7,12 @@ namespace Code.Combat.Fx
     // TryFlipForKey / TryFlipAny 按 art 键匹配消费，是当前帧书演出的唯一实际来源。
     //
     // 与外部手绘素材的分界（#307 / #346）：
-    // - gc_* 外部帧书 id：源素材在 HandDrawn/effects/<id>/，目录已隔离出模组包，
-    //   运行时不接通；Spec.FrameBook 与 framebook_map.json 仅作蓝图留档，不会进入本类。
+    // - gc_space_tear 裂隙帧书：灾变裂隙专用，已进包 GameResources/effects/gc_space_tear/，
+    //   经 RiftTearBook 加载、VoidRiftFx 三段演出，是唯一接通的外部帧书。
+    // - 其余 gc_* 帧书 id：运行时不接通；Spec.FrameBook 与 framebook_map.json 仅作蓝图留档，
+    //   不会进入本类。
     // - Hand* 贴图：见 CombatFxArt.Handdrawn.cs，是加载期程序化烘焙单帧贴图，被多处在用，
-    //   与 gc_* 死绑定帧书不是同一类，禁止误删/替换/改名。
+    //   与死绑定帧书不是同一类，禁止误删/替换/改名。
     //
     // 不新增人形手绘帧书（美术资源线，外部目录已出包）；如需强化程序化虚影，只复用既有原语，不新造图元/帧书。
     internal enum FxFlipKind

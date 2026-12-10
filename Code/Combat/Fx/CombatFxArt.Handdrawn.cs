@@ -49,8 +49,8 @@ namespace Code.Combat.Fx
         private static Sprite _handCultivatorMark;
         internal static Sprite HandCultivatorMark { get { EnsureInit(); return _handCultivatorMark; } }
 
-        // 外部覆写尝试：按 fx/<key> 查包内 GameResources/fx/ 图标。HandDrawn/ 源目录不进包，
-        // 发行包内该查找恒 miss，返回程序化烘焙兜底；命中时才把键记入 _externalKeys（供帧书路径避让）。
+        // 外部覆写尝试：按 fx/<key> 查包内 GameResources/fx/ 图标；未收录则查找 miss，
+        // 返回程序化烘焙兜底；命中时才把键记入 _externalKeys（供帧书路径避让）。
         // 注意：这里覆写的仍是上面的 Hand* / Detailed* 单帧贴图，与 gc_* 帧书死字段无关。
         private static void ApplyExternalOverrides()
         {
