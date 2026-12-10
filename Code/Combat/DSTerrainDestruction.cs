@@ -263,7 +263,7 @@ namespace Code.Combat
             catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[GeneCultivation] SpawnDestructionDecals: " + ex.Message); }
         }
 
-        // Detail 层统一 Px（与 CombatFxCore 门面内 Detail 粒子、AbilityCodexFx.Detail 同一口径）。
+        // Detail 层统一 Px（与 CombatFxCore 门面内 Detail 粒子同一口径）。
         private const float DetailPx = 1f / 128f;
 
         /// <summary>

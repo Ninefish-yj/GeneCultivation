@@ -84,8 +84,6 @@ namespace Code.Combat.Fx
                     try { ConceptNullFx.Tick(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 }
 
-                try { FxGovernor.Tick(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-
                 if (!highSpeed)
                 {
                     try { Code.Combat.Moves.CombatMovePose.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("MovePose", e); }

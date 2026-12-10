@@ -2,7 +2,7 @@ namespace Code.Realm.AbilityCodex
 {
     /// <summary>
     /// 单个技能记录。机制复用现有 AbilityEffectKind（AbilityKit/AbilityShift/SummonEngine），
-    /// 特效复用现有 AbilityFxPattern（AbilityCodexFx），故只需承载"语义 + 特效选型"。
+    /// 特效选型复用现有 AbilityFxPattern，故只需承载"语义 + 特效选型"。
     /// 由技巧槽 <see cref="CodexTechniqueSlot"/> 直接持有，作为主动施法的字段覆盖来源。
     /// 领域展开信封归领域层独立载体（CodexDomainRecord），不挂技巧槽。
     /// </summary>

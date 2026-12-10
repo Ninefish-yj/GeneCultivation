@@ -61,9 +61,6 @@
     <Compile Include="../Code/Realm/AbilityCodex/Variants/CodexVariant.cs" Link="Source/CodexVariant.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Variants/CodexVariants.cs" Link="Source/CodexVariants.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Variants/VariantResolver.cs" Link="Source/VariantResolver.cs" />
-    <Compile Include="../Code/Combat/Fx/Ambience/ResidueKind.cs" Link="Source/ResidueKind.cs" />
-    <Compile Include="../Code/Combat/Fx/Style/SeriesStyle.cs" Link="Source/SeriesStyle.cs" />
-    <Compile Include="../Code/Combat/Fx/Style/SeriesStyleResolver.cs" Link="Source/SeriesStyleResolver.cs" />
     <Compile Include="../Code/Combat/Moves/UltimateMechanic.cs" Link="Source/UltimateMechanic.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Runtime/RootedStatusResolver.cs" Link="Source/RootedStatusResolver.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Runtime/AbilityAnchor.cs" Link="Source/AbilityAnchor.cs" />

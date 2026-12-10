@@ -74,13 +74,9 @@ namespace Code.Combat.Fx
             long tRead = Code.Core.PerfMeter.Begin();
             try { Code.Combat.AI.CombatRead.Tick(Time.unscaledDeltaTime); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxCombatRead, tRead); }
 
-            try { ParticleFieldDirector.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] ParticleFieldDirector: " + e.Message); }
-            try { TrailSystem.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] TrailSystem: " + e.Message); }
             try { UltimateDirector.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] UltimateDirector: " + e.Message); }
             try { Code.Combat.Moves.MoveScript.Tick(Time.unscaledDeltaTime); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] MoveScript: " + e.Message); }
-            try { AmbientDirector.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] AmbientDirector: " + e.Message); }
             try { DomainFieldVisual.Tick(Time.unscaledDeltaTime); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] DomainFieldVisual: " + e.Message); }
-            try { CodexMoteTrail.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] CodexMoteTrail: " + e.Message); }
 
             if (Time.unscaledTime - _lastHitCooldownPrune > 60f)
             {
@@ -131,8 +127,6 @@ namespace Code.Combat.Fx
             _dueBuf.Clear();
             CombatFxCore.Clear();
             CombatFxHitStop.Clear();
-            ParticleFieldDirector.Clear();
-            TrailSystem.Clear();
             Code.Combat.DSTerrainDestruction.ClearRuntimeCaches();
             Code.Combat.Fx.Inscription.InscriptionRingFx.Clear();
             ElementDoomFx.Clear();
@@ -148,9 +142,7 @@ namespace Code.Combat.Fx
             MachineFloodFx.Clear();
             ConceptNullFx.Clear();
             UltimateDirector.Clear();
-            AmbientDirector.Clear();
             DomainFieldVisual.Clear();
-            CodexMoteTrail.Clear();
             Code.Realm.DSDomainSystem.ClearActive();
             Code.Realm.AbilityCodex.AbilityCostLedger.Clear();
             Code.Realm.AbilityCodex.AbilityShift.Clear();
