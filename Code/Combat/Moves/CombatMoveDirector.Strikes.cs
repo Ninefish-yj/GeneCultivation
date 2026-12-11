@@ -157,7 +157,7 @@ namespace Code.Combat.Moves
             {
                 if (pDamage <= 0f) return;
 
-                // 范围随境界五档成长：登神档半径覆盖世界对角，倍率/时长/采样段数同步放大。
+                // 范围随境界五档成长：超神档半径覆盖世界对角，倍率/时长/采样段数同步放大。
                 float worldDiag = UltimateMechanic.Diagonal(MapBox.width, MapBox.height);
                 float r = Mathf.Max(1.2f, pMech.ScaledRadius(tier, worldDiag) * Mathf.Max(0.85f, pScale));
                 float dmgMul = pMech.ScaledDamageMul(tier);

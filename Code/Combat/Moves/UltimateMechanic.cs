@@ -67,7 +67,7 @@ namespace Code.Combat.Moves
         /// <summary>主目标保留的单体伤害系数。与范围结算叠加后约等于原伤害。</summary>
         public const float SoloMul = 0.62f;
 
-        // ── 境界成长：五档阶梯跳变（档0 凡境 … 档4 登神）。档内不变，跨档才跳一档。
+        // ── 境界成长：五档阶梯跳变（档0 凡境 … 档4 超神）。档内不变，跨档才跳一档。
         // 半径档4 不走基础倍率，直接覆盖世界对角（自适应整张地图）。
         private static readonly float[] RadiusMul   = { 1.00f, 1.30f, 1.70f, 2.20f, 1f };
         private static readonly float[] DamageMulX = { 1.00f, 1.15f, 1.35f, 1.60f, 2.00f };
@@ -75,7 +75,7 @@ namespace Code.Combat.Moves
         private static readonly int[]   SampleAdd  = { 0, 1, 2, 3, 5 };
 
         /// <summary>
-        /// 境界档位：0 凡境(0–5) / 1(6–8) / 2(9–10) / 3(11–12) / 4 登神(13)。
+        /// 境界档位：0 凡境(0–5) / 1(6–8) / 2(9–10) / 3 登神·真神(11–12) / 4 超神(13)。
         /// 与 CombatMoveDirector.TierColor 的分档保持一致。
         /// </summary>
         public static int BandOf(int tier)
@@ -94,7 +94,7 @@ namespace Code.Combat.Moves
             return (float)System.Math.Sqrt(worldW * worldW + worldH * worldH);
         }
 
-        /// <summary>随境界缩放后的结算半径；登神档覆盖世界对角。</summary>
+        /// <summary>随境界缩放后的结算半径；超神档覆盖世界对角。</summary>
         public float ScaledRadius(int tier, float worldDiag)
         {
             int band = BandOf(tier);
