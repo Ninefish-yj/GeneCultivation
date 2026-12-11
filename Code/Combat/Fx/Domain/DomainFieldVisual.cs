@@ -11,7 +11,8 @@ namespace Code.Combat.Fx
     ///
     /// 只服务 <see cref="AbilityField.DomainVisual"/> == true 的场域（真正的领域展开）；
     /// 普通 Field 招式（DomainVisual=false）不再铺场域、不出法阵。
-    /// 规格取旧 1188 的 (entryId, stage)：盘片 + 逐环扩散 + 核心 + 环绕光点，节奏按脉冲周期重复，
+    /// 规格按境界区间选段（<see cref="AbilityDomainRules.VisualSpecStage"/>，不再随技能进化段走）：
+    /// 盘片 + 逐环扩散 + 核心 + 环绕光点，节奏按脉冲周期重复，
     /// 锚点跟随 <see cref="AbilityField.CurrentAnchor"/>，半径取 <see cref="AbilityField.Radius"/>。
     /// </summary>
     internal static class DomainFieldVisual
@@ -114,14 +115,15 @@ namespace Code.Combat.Fx
             AbilityCodexEntry entry = pField.Ctx.Entry;
             if (entry == null) return;
 
-            int stage = Mathf.Clamp(pField.Ctx.Stage, 1, 3);
+            Actor caster = pField.Ctx.Caster;
+            // 规格按境界区间选段（初成/进阶/登神·真神/超神封顶），不再随技能进化段 Stage 走。
+            int stage = AbilityDomainRules.VisualSpecStage(AbilityDomainRules.TierOf(caster));
             CodexStageFx spec = AbilityCodexFxSpecs.Of(entry.Id, stage);
             Color tint = spec != null ? spec.Tint : RgbColor(entry.Rgb);
             float time = spec != null && spec.TimeMult > 0f ? spec.TimeMult : 1f;
             float radius = Mathf.Max(0.8f, pField.Radius);
             float spin = spec != null ? spec.Spin : 0f;
             int count = spec != null ? Mathf.Clamp(spec.Count, 2, 8) : 4;
-            Actor caster = pField.Ctx.Caster;
             bool follow = pField.AnchorMode == AbilityAnchorMode.FollowCaster;
 
             // 盘片：领域主图元，常驻感的底；每轮重发一次，靠寿命自然淡入淡出。

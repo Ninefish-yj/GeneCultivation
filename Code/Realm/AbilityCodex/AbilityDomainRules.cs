@@ -36,6 +36,12 @@ namespace Code.Realm.AbilityCodex
             catch (System.Exception) { return 0; }
         }
 
+        /// <summary>
+        /// 领域视觉规格按境界区间选段（1/2/3）。纯阈值映射见 <see cref="DomainBandStage"/>；
+        /// 分界与终极技档位、描边分档一致。未达领域境界兜底段1。
+        /// </summary>
+        internal static int VisualSpecStage(int pTier) => DomainBandStage.Of(pTier);
+
         /// <summary>该单位是否已修出领域（只看主道路的境界，与具体超能无关）。</summary>
         internal static bool HasDomain(Actor pCaster)
         {
