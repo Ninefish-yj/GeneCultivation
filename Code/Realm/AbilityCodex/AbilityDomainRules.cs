@@ -37,8 +37,8 @@ namespace Code.Realm.AbilityCodex
         }
 
         /// <summary>
-        /// 领域视觉规格按境界区间选段（1/2/3）。纯阈值映射见 <see cref="DomainBandStage"/>；
-        /// 分界与终极技档位、描边分档一致。未达领域境界兜底段1。
+        /// 领域视觉规格按境界区间选段（1/2/3，未达领域境界返回 0）。纯阈值映射见 <see cref="DomainBandStage"/>；
+        /// 分界与终极技档位、描边分档一致。
         /// </summary>
         internal static int VisualSpecStage(int pTier) => DomainBandStage.Of(pTier);
 

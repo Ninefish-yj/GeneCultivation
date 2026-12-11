@@ -6,18 +6,24 @@ namespace GeneCultivation.Tests.Realm
 {
     /// <summary>
     /// 领域视觉规格按境界区间选段（<see cref="DomainBandStage.Of"/>）：
-    /// 分界复用 UltimateMechanic.BandOf（6/9/11/13）。档1 6–8→段1，档2 9–10→段2，
-    /// 档3 11–12→段3，档4 13 超神→段3 封顶；未达境界兜底段1。
+    /// 分界复用 UltimateMechanic.BandOf（6/9/11/13）。六阶以下不构成领域，返回 0（无规格段）；
+    /// 档1 6–8→段1，档2 9–10→段2，档3 11–12→段3，档4 13 超神→段3 封顶。
     /// </summary>
     public class DomainBandStageTests
     {
         [Theory]
         [InlineData(0)]
         [InlineData(5)]
+        public void BelowDomainTier_NoDomain_ReturnsZero(int tier)
+        {
+            Assert.Equal(0, DomainBandStage.Of(tier));
+        }
+
+        [Theory]
         [InlineData(6)]
         [InlineData(7)]
         [InlineData(8)]
-        public void Band1_RealmBelowOrEarly_FallsToStage1(int tier)
+        public void Band1_EarlyDomain_FallsToStage1(int tier)
         {
             Assert.Equal(1, DomainBandStage.Of(tier));
         }
