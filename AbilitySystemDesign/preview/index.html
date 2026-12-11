@@ -64214,6 +64214,8 @@ function drawBeastAvatarStage(ctx, it, age, cx, cy){
     var group=FX_INDEX.filter(function(g){return g.key==="ultimate";})[0];
     var items=group.items;
     var cur=0, playing=true, speed=1, loop=true, curBand=0, last=performance.now(), clock=0;
+    // 与实码 CombatFxFramePatch.UltimateGrow 对齐：终极演出墙钟寿命 = DUR × ULT_GROW
+    var ULT_GROW=1.25;
     var ground=StageShell.makeGround(W,H), vig=StageShell.makeVignette(W,H);
     var DUR={life_bloom:BLOOM_DUR, space_tear:TEAR_DUR, mind_abyss:ABYSS_DUR,
       blood_ocean:BLOOD_OCEAN_DUR,
@@ -64279,7 +64281,7 @@ function drawBeastAvatarStage(ctx, it, age, cx, cy){
     function frame(now){
       var dt=Math.min(0.1,(now-last)/1000); last=now;
       var it=items[cur], dur=DUR[it.anim]||1.4;
-      if(playing) clock+=dt*speed;
+      if(playing) clock+=dt*speed/ULT_GROW;
       var age=clock%dur; if(!loop&&clock>dur) age=dur;
       var sc=ultScaled(it.id, curBand), m=ULT_MECH[it.id];
       var rpx = (sc && !sc.diag && m) ? m.radius*ULT_BAND.radiusMul[curBand]*PX : 0;
