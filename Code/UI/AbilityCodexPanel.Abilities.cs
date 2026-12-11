@@ -172,7 +172,8 @@ namespace Code.UI
             if (set == null) { GUILayout.EndVertical(); return; }
 
             DSGUIHelper.Separator();
-            for (int order = 1; order <= 3; order++) DrawSkillStage(set.StageAt(order));
+            string prevStageGate = null;
+            for (int order = 1; order <= 3; order++) DrawSkillStage(set.StageAt(order), ref prevStageGate);
 
             DSGUIHelper.Separator();
             Sprite passiveIcon = GeneIconCache.Get(AbilityCodexGenes.EssenceGeneOf(pEntry));
@@ -186,7 +187,7 @@ namespace Code.UI
             GUILayout.EndVertical();
         }
 
-        private void DrawSkillStage(CodexSkillStage pStage)
+        private void DrawSkillStage(CodexSkillStage pStage, ref string pPrevGate)
         {
             Color color = AbilityTierColors[Mathf.Clamp(pStage.TargetTier - 1, 0, AbilityTierColors.Length - 1)];
             string order = pStage.Order == 1 ? Bi("一段", "Stage 1")
@@ -199,7 +200,11 @@ namespace Code.UI
             if (!string.IsNullOrEmpty(pStage.YearsGate) && pStage.YearsGate != "—")
                 gate = string.IsNullOrEmpty(gate) ? pStage.YearsGate : gate + " / " + pStage.YearsGate;
             if (!string.IsNullOrEmpty(gate))
-                DSGUIHelper.ColoredLabel(gate, DSUITheme.SecondaryText, _currentFontSize - 3);
+            {
+                if (gate != pPrevGate)
+                    DSGUIHelper.ColoredLabel(gate, DSUITheme.SecondaryText, _currentFontSize - 3);
+                pPrevGate = gate;
+            }
             GUILayout.Space(4f);
         }
 

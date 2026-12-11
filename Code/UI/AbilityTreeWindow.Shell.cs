@@ -353,12 +353,16 @@ namespace Code.UI
             CodexSkillSet sk = AbilityCodexSkills.Of(e2);
             if (sk == null) return;
             GUILayout.Space(6f);
+            string prevStageGate = null;
             for (int k = 0; k < 3; k++)
             {
                 CodexSkillStage st = sk.StageAt(k + 1);
                 GUILayout.Label((k + 1) + Bi(" 段 ", " · ") + st.TierName + "　" + st.Name, _bodyStyle);
                 GUILayout.Label(st.Desc, _smallStyle);
-                GUILayout.Label(Bi("　境界 ", "  Realm ") + st.RealmGate + Bi(" ／ 年数 ", " / Years ") + st.YearsGate, _smallStyle);
+                string stageGateKey = st.RealmGate + "|" + st.YearsGate;
+                if (stageGateKey != prevStageGate)
+                    GUILayout.Label(Bi("　境界 ", "  Realm ") + st.RealmGate + Bi(" ／ 年数 ", " / Years ") + st.YearsGate, _smallStyle);
+                prevStageGate = stageGateKey;
             }
             GUILayout.Space(6f);
             if (!string.IsNullOrEmpty(sk.Passive)) GUILayout.Label(Bi("被动：", "Passive: ") + sk.Passive, _bodyStyle);
