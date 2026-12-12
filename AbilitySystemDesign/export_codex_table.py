@@ -224,27 +224,27 @@ CONCEPT = {
     "frost": ("冰霜凝造", "Frostcraft"),
     "earth": ("岩土操控", "Earth Manipulation"),
     "wood": ("草木催长", "Verdant Growth"),
-    "light": ("圣光引导", "Light Guidance"),
     "shadow": ("暗影潜行", "Shadow Weaving"),
     "metal": ("金属御使", "Metal Mastery"),
     "nature": ("自然亲和", "Nature Attunement"),
-    "psychic": ("精神感应", "Psychic Sense"),
-    "spacetime": ("时空干预", "Spacetime Intervention"),
+    "psychic": ("心灵操控", "Psychic Manipulation"),
+    "insight": ("感知洞察", "Perception Insight"),
+    "spacetime": ("时序干预", "Temporal Intervention"),
+    "warp": ("空间挪移", "Spatial Shift"),
+    "concept": ("概念操控", "Concept Weaving"),
     "blood": ("血源维系", "Blood Binding"),
     "death": ("死亡执掌", "Death Dominion"),
     "life": ("生命调控", "Life Regulation"),
     "fortify": ("体魄强化", "Physical Hardening"),
     "beast": ("兽化变身", "Bestial Transformation"),
     "fate": ("命运牵引", "Fate Weaving"),
-    "celestial": ("星象感知", "Astral Perception"),
-    "myth": ("神话威压", "Mythic Aura"),
     "summon": ("召唤眷属", "Summoning"),
 }
 # 与 AbilityCodexConcepts.SeriesFallback 一致。
 SERIES_FALLBACK = {
-    "Beast": "beast", "Body": "fortify", "Perception": "psychic", "Mind": "psychic",
-    "Space": "spacetime", "Time": "spacetime", "Life": "life", "Death": "death",
-    "Fate": "fate", "Machine": "metal", "Concept": "myth", "Element": "nature",
+    "Beast": "beast", "Body": "fortify", "Perception": "insight", "Mind": "psychic",
+    "Space": "warp", "Time": "spacetime", "Life": "life", "Death": "death",
+    "Fate": "fate", "Machine": "metal", "Concept": "concept", "Element": "nature",
 }
 
 

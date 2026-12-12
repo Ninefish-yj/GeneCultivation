@@ -59,7 +59,19 @@ namespace GeneCultivation.Tests.Realm
         {
             Assert.Equal("beast", AbilityCodexConcepts.Resolve(Entry(AbilitySeries.Beast, null)).Key);
             Assert.Equal("fortify", AbilityCodexConcepts.Resolve(Entry(AbilitySeries.Body, null)).Key);
+            Assert.Equal("insight", AbilityCodexConcepts.Resolve(Entry(AbilitySeries.Perception, null)).Key);
+            Assert.Equal("psychic", AbilityCodexConcepts.Resolve(Entry(AbilitySeries.Mind, null)).Key);
+            Assert.Equal("warp", AbilityCodexConcepts.Resolve(Entry(AbilitySeries.Space, null)).Key);
             Assert.Equal("spacetime", AbilityCodexConcepts.Resolve(Entry(AbilitySeries.Time, null)).Key);
+            Assert.Equal("concept", AbilityCodexConcepts.Resolve(Entry(AbilitySeries.Concept, null)).Key);
+        }
+
+        [Fact]
+        public void Concepts_RemovedKeys_NoLongerResolve()
+        {
+            Assert.Null(AbilityCodexConcepts.Get("light"));
+            Assert.Null(AbilityCodexConcepts.Get("celestial"));
+            Assert.Null(AbilityCodexConcepts.Get("myth"));
         }
 
         [Fact]
