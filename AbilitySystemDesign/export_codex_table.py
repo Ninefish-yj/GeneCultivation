@@ -150,6 +150,7 @@ def parse_entries():
                 "status": parse_str(a[15]), "statusDur": parse_num(a[16]), "tuned": a[17].strip(),
                 "mechanism": parse_str(a[18]), "scene": parse_str(a[19]),
                 "cost": parse_str(a[20]), "counter": parse_str(a[21]), "note": parse_str(a[22]),
+                "conceptKey": parse_str(a[23]) if len(a) > 23 else "",
             }
     return entries
 
@@ -214,6 +215,45 @@ ELEMENT_ZH = {
     "myth": "神", "death": "死",
 }
 
+# 22 超能概念（能力概念名），与 Code/Realm/AbilityCodex/AbilityCodexConcepts.cs 对齐。
+CONCEPT = {
+    "fire": ("火焰操控", "Fire Manipulation"),
+    "water": ("水流操控", "Water Manipulation"),
+    "wind": ("风息操控", "Wind Manipulation"),
+    "thunder": ("雷霆导引", "Lightning Guidance"),
+    "frost": ("冰霜凝造", "Frostcraft"),
+    "earth": ("岩土操控", "Earth Manipulation"),
+    "wood": ("草木催长", "Verdant Growth"),
+    "light": ("圣光引导", "Light Guidance"),
+    "shadow": ("暗影潜行", "Shadow Weaving"),
+    "metal": ("金属御使", "Metal Mastery"),
+    "nature": ("自然亲和", "Nature Attunement"),
+    "psychic": ("精神感应", "Psychic Sense"),
+    "spacetime": ("时空干预", "Spacetime Intervention"),
+    "blood": ("血源维系", "Blood Binding"),
+    "death": ("死亡执掌", "Death Dominion"),
+    "life": ("生命调控", "Life Regulation"),
+    "fortify": ("体魄强化", "Physical Hardening"),
+    "beast": ("兽化变身", "Bestial Transformation"),
+    "fate": ("命运牵引", "Fate Weaving"),
+    "celestial": ("星象感知", "Astral Perception"),
+    "myth": ("神话威压", "Mythic Aura"),
+    "summon": ("召唤眷属", "Summoning"),
+}
+# 与 AbilityCodexConcepts.SeriesFallback 一致。
+SERIES_FALLBACK = {
+    "Beast": "beast", "Body": "fortify", "Perception": "psychic", "Mind": "psychic",
+    "Space": "spacetime", "Time": "spacetime", "Life": "life", "Death": "death",
+    "Fate": "fate", "Machine": "metal", "Concept": "myth", "Element": "nature",
+}
+
+
+def resolve_concept(concept_key, series):
+    """优先显式 ConceptKey，空值按系列兜底；与 C# 侧 Resolve 口径一致。"""
+    if concept_key and concept_key in CONCEPT:
+        return concept_key
+    return SERIES_FALLBACK.get(series, "nature")
+
 
 def essence_symbol(gene):
     if not gene:
@@ -242,7 +282,12 @@ def main():
         s3 = stages[2] if len(stages) > 2 else {}
         num = int(eid.split("_")[1])
         gene = essence.get(num, "")
+        ck = resolve_concept(e.get("conceptKey", ""), e["series"])
+        c_zh, c_en = CONCEPT.get(ck, (ck, ck))
         rows.append({
+            "概念": c_zh,
+            "概念英文": c_en,
+            "概念Key": ck,
             "系列": SERIES_ZH.get(e["series"], e["series"]),
             "系列码": e["series"],
             "ID": eid,
