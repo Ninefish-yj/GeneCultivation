@@ -63,6 +63,14 @@ namespace Code.Realm
             }
         }
 
+        public static ProtoSkill ById(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            if (_byKey == null) Build();
+            ProtoSkill skill;
+            return _byKey.TryGetValue(id, out skill) ? skill : null;
+        }
+
         public static bool CastSpecific(Actor pActor, ProtoSkill pSkill, out string pReason)
         {
             return CastSpecific(pActor, pSkill, null, out pReason);

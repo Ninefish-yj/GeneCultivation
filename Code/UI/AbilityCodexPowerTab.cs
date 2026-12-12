@@ -110,6 +110,11 @@ namespace Code.UI
             }
         }
 
+        public static void OpenPanel()
+        {
+            SetVisible(true);
+        }
+
         private static void TogglePanel()
         {
             if (_panelRef == null) return;
@@ -120,12 +125,27 @@ namespace Code.UI
                 if (field != null)
                 {
                     bool current = (bool)field.GetValue(_panelRef);
-                    field.SetValue(_panelRef, !current);
+                    SetVisible(!current);
                 }
             }
             catch (System.Exception e)
             {
                 DSDebug.Warning("[GeneCultivation] 切换面板异常: " + e.Message);
+            }
+        }
+
+        private static void SetVisible(bool visible)
+        {
+            if (_panelRef == null) return;
+            try
+            {
+                var field = typeof(AbilityCodexPanel).GetField("_visible",
+                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                if (field != null) field.SetValue(_panelRef, visible);
+            }
+            catch (System.Exception e)
+            {
+                DSDebug.Warning("[GeneCultivation] 面板显隐异常: " + e.Message);
             }
         }
 
