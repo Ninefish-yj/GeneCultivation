@@ -53,6 +53,9 @@ namespace Code.Realm.AbilityCodex
         public readonly string Counter;
         public readonly string Note;
 
+        /// <summary>所属超能概念 Key（火焰操控等 22 概念之一）；空值按系列兜底。</summary>
+        public readonly string ConceptKey;
+
         public AbilityCodexEntry(
             string pId, string pName, string pNameEn, AbilitySeries pSeries, int pTier,
             AbilityCostKind pCostKind, float pCostValue,
@@ -60,7 +63,8 @@ namespace Code.Realm.AbilityCodex
             string pArt, string pSecondaryArt, uint pRgb,
             float pPower, float pRadius, float pDuration,
             string pStatusId, float pStatusDuration, bool pTuned,
-            string pMechanism, string pScene, string pCostText, string pCounter, string pNote)
+            string pMechanism, string pScene, string pCostText, string pCounter, string pNote,
+            string pConceptKey = null)
         {
             Id = pId; Name = pName; NameEn = pNameEn; Series = pSeries; Tier = pTier;
             CostKind = pCostKind; CostValue = pCostValue;
@@ -70,6 +74,7 @@ namespace Code.Realm.AbilityCodex
             StatusId = pStatusId; StatusDuration = pStatusDuration; Tuned = pTuned;
             Mechanism = pMechanism; Scene = pScene; CostText = pCostText;
             Counter = pCounter; Note = pNote;
+            ConceptKey = pConceptKey;
         }
 
         public bool HasStatus { get { return !string.IsNullOrEmpty(StatusId); } }

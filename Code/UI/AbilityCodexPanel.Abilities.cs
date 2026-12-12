@@ -133,7 +133,10 @@ namespace Code.UI
 
             GUIStyle nameStyle = DSGUIStylePool.Label(_currentFontSize, expanded ? FontStyle.Bold : FontStyle.Normal, false, TextAnchor.MiddleLeft);
             GUI.color = DSUITheme.TitleText;
-            GUI.Label(new Rect(rowRect.x + UIScale.Px(60f), rowRect.y, Mathf.Max(UIScale.Px(60f), rowRect.width - UIScale.Px(170f)), rowRect.height), DisplayNameOf(pEntry), nameStyle);
+            string rowName = DisplayNameOf(pEntry);
+            string conceptTag = ConceptNameOf(pEntry);
+            if (!string.IsNullOrEmpty(conceptTag)) rowName += "  · " + conceptTag;
+            GUI.Label(new Rect(rowRect.x + UIScale.Px(60f), rowRect.y, Mathf.Max(UIScale.Px(60f), rowRect.width - UIScale.Px(170f)), rowRect.height), rowName, nameStyle);
 
             GUIStyle tierStyle = DSGUIStylePool.Label(Mathf.Max(9, _currentFontSize - 3), FontStyle.Normal, false, TextAnchor.MiddleRight);
             GUI.color = DSUITheme.SecondaryText;
@@ -160,7 +163,7 @@ namespace Code.UI
             float __dh = Mathf.Max(20f, DSGUIStylePool.LineH(13));
             Rect __dr = GUILayoutUtility.GetRect(10f, __dh, GUILayout.ExpandWidth(true), GUILayout.Height(__dh));
             CosmicWidgets.BlockTitle(__dr, "#" + NumberOf(pEntry).ToString("000") + "  " + DisplayNameOf(pEntry)
-                + "  ·  " + SeriesNameOf(pEntry.Series) + "  ·  " + TierNameOf(pEntry), CosmicCanvas.Gold);
+                + "  ·  " + ConceptNameOf(pEntry) + "  ·  " + SeriesNameOf(pEntry.Series) + "  ·  " + TierNameOf(pEntry), CosmicCanvas.Gold);
 
             DrawAbilityField(Bi("机制", "Mechanism"), pEntry.Mechanism);
             DrawAbilityField(Bi("画面", "Scene"), pEntry.Scene);
@@ -270,6 +273,14 @@ namespace Code.UI
             int index = (int)pSeries;
             if (index < 0 || index >= SeriesZh.Length) return string.Empty;
             return IsEnglishUI ? SeriesEn[index] : SeriesZh[index];
+        }
+
+        /// <summary>条目所属超能概念名（#556）；显式 ConceptKey 优先，空值按系列兜底。</summary>
+        private static string ConceptNameOf(AbilityCodexEntry pEntry)
+        {
+            AbilityCodexConcept concept = AbilityCodexConcepts.Resolve(pEntry);
+            if (concept == null) return string.Empty;
+            return IsEnglishUI ? concept.NameEn : concept.NameZh;
         }
     }
 }
