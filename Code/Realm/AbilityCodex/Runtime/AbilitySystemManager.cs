@@ -185,6 +185,10 @@ namespace Code.Realm.AbilityCodex
         {
             Actor caster = pCtx != null ? pCtx.Caster : null;
 
+            // 演出先行：按条目 Pattern 铺程序化图元，结算紧跟其后（旧招式演出层已下线，此处是重建的第一层）。
+            try { AbilityCodexShow.Play(pCtx); }
+            catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] show " + (pEntry != null ? pEntry.Id : "?") + " " + ex.Message); }
+
             try
             {
                 if (pSystem != null) pSystem.OnRelease(pCtx);
