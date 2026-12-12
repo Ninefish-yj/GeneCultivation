@@ -66,28 +66,6 @@ namespace Code.Combat.Fx
         internal static Sprite DetailedVoidDistortion { get { EnsureInit(); return _detailedVoidDistortion; } }
         private static Sprite _detailedSoulLantern;
         internal static Sprite DetailedSoulLantern { get { EnsureInit(); return _detailedSoulLantern; } }
-        private static Sprite _detailedRuneMandal;
-        internal static Sprite DetailedRuneMandal { get { EnsureInit(); return _detailedRuneMandal; } }
-        private static Sprite _detailedSealArray;
-        internal static Sprite DetailedSealArray { get { EnsureInit(); return _detailedSealArray; } }
-        private static Sprite _detailedHealingBloom;
-        internal static Sprite DetailedHealingBloom { get { EnsureInit(); return _detailedHealingBloom; } }
-        private static Sprite _detailedPoisonBloom;
-        internal static Sprite DetailedPoisonBloom { get { EnsureInit(); return _detailedPoisonBloom; } }
-        private static Sprite _detailedTimeHourglass;
-        internal static Sprite DetailedTimeHourglass { get { EnsureInit(); return _detailedTimeHourglass; } }
-        private static Sprite _detailedSoulChain;
-        internal static Sprite DetailedSoulChain { get { EnsureInit(); return _detailedSoulChain; } }
-        private static Sprite _detailedBloodMoon;
-        internal static Sprite DetailedBloodMoon { get { EnsureInit(); return _detailedBloodMoon; } }
-        private static Sprite _detailedStarChart;
-        internal static Sprite DetailedStarChart { get { EnsureInit(); return _detailedStarChart; } }
-        private static Sprite _detailedGlassShatter;
-        internal static Sprite DetailedGlassShatter { get { EnsureInit(); return _detailedGlassShatter; } }
-        private static Sprite _detailedCompositeShockRings;
-        internal static Sprite DetailedCompositeShockRings { get { EnsureInit(); return _detailedCompositeShockRings; } }
-        private static Sprite _detailedDebrisCone;
-        internal static Sprite DetailedDebrisCone { get { EnsureInit(); return _detailedDebrisCone; } }
 
         private static Sprite _atomRing;
         internal static Sprite AtomRing { get { EnsureInit(); return _atomRing; } }
@@ -239,17 +217,6 @@ namespace Code.Combat.Fx
                 _detailedAbyssRift = MakeDetailedAbyssRift(160, 160);
                 _detailedVoidDistortion = MakeDetailedVoidDistortion(160, 160);
                 _detailedSoulLantern = MakeDetailedSoulLantern(160, 160);
-                _detailedRuneMandal = MakeDetailedRuneMandal(160, 160);
-                _detailedSealArray = MakeDetailedSealArray(160, 160);
-                _detailedHealingBloom = MakeDetailedHealingBloom(160, 160);
-                _detailedPoisonBloom = MakeDetailedPoisonBloom(160, 160);
-                _detailedTimeHourglass = MakeDetailedTimeHourglass(160, 160);
-                _detailedSoulChain = MakeDetailedSoulChain(160, 160);
-                _detailedBloodMoon = MakeDetailedBloodMoon(160, 160);
-                _detailedStarChart = MakeDetailedStarChart(160, 160);
-                _detailedGlassShatter = MakeDetailedGlassShatter(160, 160);
-                _detailedCompositeShockRings = MakeDetailedCompositeShockRings(160, 160);
-                _detailedDebrisCone = MakeDetailedDebrisCone(160, 160);
                 _detailedIceBladeArray = MakeDetailedIceBladeArray(160, 160);
                 _detailedMagnetField = MakeDetailedMagnetField(160, 160);
                 _detailedTectonicRift = MakeDetailedTectonicRift(160, 160);

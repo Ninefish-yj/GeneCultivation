@@ -150,7 +150,7 @@ namespace Code.Core
             // #407 不再复用原版结根（taking roots）帧书与图标；面板小图复用自研魂链烘焙图元。
             a.sprite_list = null;
             // 面板小图复用自研魂链烘焙图元（无磁盘贴图路径），与身上附着精灵一致。
-            a.cached_sprite = Code.Combat.Fx.CombatFxArt.DetailedSoulChain;
+            a.cached_sprite = Code.Combat.Fx.CombatFxArt.DetailedSoulLantern;
             return a;
         }
     }

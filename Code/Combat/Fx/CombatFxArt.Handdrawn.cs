@@ -65,18 +65,7 @@ namespace Code.Combat.Fx
             _detailedHolyWheel = Ext("DetailedHolyWheel", _detailedHolyWheel);
             _detailedAbyssRift = Ext("DetailedAbyssRift", _detailedAbyssRift);
             _detailedVoidDistortion = Ext("DetailedVoidDistortion", _detailedVoidDistortion);
-            _detailedTimeHourglass = Ext("DetailedTimeHourglass", _detailedTimeHourglass);
-            _detailedStarChart = Ext("DetailedStarChart", _detailedStarChart);
-            _detailedBloodMoon = Ext("DetailedBloodMoon", _detailedBloodMoon);
             _detailedSoulLantern = Ext("DetailedSoulLantern", _detailedSoulLantern);
-            _detailedSealArray = Ext("DetailedSealArray", _detailedSealArray);
-            _detailedRuneMandal = Ext("DetailedRuneMandal", _detailedRuneMandal);
-            _detailedHealingBloom = Ext("DetailedHealingBloom", _detailedHealingBloom);
-            _detailedPoisonBloom = Ext("DetailedPoisonBloom", _detailedPoisonBloom);
-            _detailedGlassShatter = Ext("DetailedGlassShatter", _detailedGlassShatter);
-            _detailedSoulChain = Ext("DetailedSoulChain", _detailedSoulChain);
-            _detailedDebrisCone = Ext("DetailedDebrisCone", _detailedDebrisCone);
-            _detailedCompositeShockRings = Ext("DetailedCompositeShockRings", _detailedCompositeShockRings);
 
             _handRuneRing = Ext("RuneRing", _handRuneRing);
             _handDivineCircle = Ext("DivineCircle", _handDivineCircle);

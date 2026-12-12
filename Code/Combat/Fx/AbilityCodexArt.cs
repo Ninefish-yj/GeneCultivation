@@ -8,7 +8,7 @@ namespace Code.Combat.Fx
     {
         internal static Sprite Resolve(string pKey)
         {
-            return TryResolve(pKey) ?? CombatFxArt.DetailedRuneMandal;
+            return TryResolve(pKey) ?? CombatFxArt.HandRuneRing;
         }
 
         internal static Sprite TryResolve(string pKey)
@@ -47,17 +47,6 @@ namespace Code.Combat.Fx
                 case "DetailedAbyssRift": return CombatFxArt.DetailedAbyssRift;
                 case "DetailedVoidDistortion": return CombatFxArt.DetailedVoidDistortion;
                 case "DetailedSoulLantern": return CombatFxArt.DetailedSoulLantern;
-                case "DetailedBloodMoon": return CombatFxArt.DetailedBloodMoon;
-                case "DetailedTimeHourglass": return CombatFxArt.DetailedTimeHourglass;
-                case "DetailedStarChart": return CombatFxArt.DetailedStarChart;
-                case "DetailedSoulChain": return CombatFxArt.DetailedSoulChain;
-                case "DetailedCompositeShockRings": return CombatFxArt.DetailedCompositeShockRings;
-                case "DetailedPoisonBloom": return CombatFxArt.DetailedPoisonBloom;
-                case "DetailedHealingBloom": return CombatFxArt.DetailedHealingBloom;
-                case "DetailedRuneMandal": return CombatFxArt.DetailedRuneMandal;
-                case "DetailedSealArray": return CombatFxArt.DetailedSealArray;
-                case "DetailedGlassShatter": return CombatFxArt.DetailedGlassShatter;
-                case "DetailedDebrisCone": return CombatFxArt.DetailedDebrisCone;
                 case "DetailedIceBladeArray": return CombatFxArt.DetailedIceBladeArray;
                 case "DetailedMagnetField": return CombatFxArt.DetailedMagnetField;
                 case "DetailedTectonicRift": return CombatFxArt.DetailedTectonicRift;
