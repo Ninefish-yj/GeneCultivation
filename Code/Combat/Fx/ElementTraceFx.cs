@@ -86,30 +86,21 @@ namespace Code.Combat.Fx
                 case "DetailedWindCyclone":
                 case "WindEdge": return "wind";
                 case "DetailedRockSpikes":
-                case "DetailedDebrisCone":
                 case "Rock": return "earth";
                 case "DetailedMetalLotus":
                 case "MetalEdge": return "metal";
                 case "DetailedWorldTree":
                 case "Vine": return "wood";
                 case "DetailedHolyWheel":
-                case "DetailedHealingBloom":
-                case "DetailedRuneMandal":
-                case "DetailedSealArray":
                 case "HolyRay":
                 case "Prism": return "light";
                 case "DetailedAbyssRift":
                 case "ShadowArc":
-                case "DetailedPoisonBloom": return "dark";
                 case "DetailedVoidDistortion":
-                case "DetailedTimeHourglass":
-                case "DetailedStarChart":
                 case "Hourglass":
                 case "Star": return "space";
                 case "DetailedSoulLantern":
-                case "DetailedSoulChain":
                 case "BoneScythe": return "spirit";
-                case "DetailedBloodMoon":
                 case "BloodDrop": return "blood";
             }
 

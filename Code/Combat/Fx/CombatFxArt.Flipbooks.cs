@@ -65,8 +65,6 @@ namespace Code.Combat.Fx
                 case "DetailedStormCloud": pBook = Flipbook(FxFlipKind.Bolt); return pBook.Ready;
                 case "DetailedWaterSpout": pBook = Flipbook(FxFlipKind.Water); return pBook.Ready;
                 case "DetailedWindCyclone": pBook = Flipbook(FxFlipKind.Wind); return pBook.Ready;
-                case "DetailedPoisonBloom": pBook = Flipbook(FxFlipKind.Smoke); return pBook.Ready;
-                case "DetailedCompositeShockRings": pBook = Flipbook(FxFlipKind.Blast); return pBook.Ready;
                 default: return false;
             }
         }

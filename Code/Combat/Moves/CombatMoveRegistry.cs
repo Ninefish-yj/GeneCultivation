@@ -448,28 +448,19 @@ namespace Code.Combat.Moves
                 case "DetailedWindCyclone":
                 case "WindEdge": tags.Add("Wind"); break;
                 case "DetailedRockSpikes":
-                case "DetailedDebrisCone":
                 case "Rock": tags.Add("Earth"); break;
                 case "DetailedMetalLotus":
                 case "MetalEdge": tags.Add("Metal"); break;
                 case "DetailedHolyWheel":
-                case "DetailedHealingBloom":
-                case "DetailedRuneMandal":
-                case "DetailedSealArray":
                 case "HolyRay":
                 case "Prism": tags.Add("Light"); break;
                 case "DetailedAbyssRift":
                 case "ShadowArc":
-                case "DetailedPoisonBloom": tags.Add("Shadow"); break;
                 case "DetailedVoidDistortion":
-                case "DetailedTimeHourglass":
-                case "DetailedStarChart":
                 case "Hourglass":
                 case "Star": tags.Add("Gravity"); break;
                 case "DetailedSoulLantern":
-                case "DetailedSoulChain":
                 case "BoneScythe": tags.Add("Soul"); break;
-                case "DetailedBloodMoon":
                 case "BloodDrop": tags.Add("Blood"); break;
             }
 
