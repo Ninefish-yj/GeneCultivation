@@ -27,20 +27,9 @@ namespace Code.Realm.AbilityCodex
 
         internal static bool ShouldShift(AbilityCodexEntry pEntry)
         {
-            if (pEntry == null) return false;
-            switch (pEntry.Id)
-            {
-                case "sprite_046":
-                case "sprite_051":
-                case "sprite_168":
-                case "sprite_002":
-                case "sprite_009":
-                case "sprite_174":
-                case "sprite_193":
-                    return false;
-                default:
-                    return true;
-            }
+            // 旧 7 条「禁位移」例外（sprite_002/009/046/051/168/174/193）随条目数据清空下线。
+            // 重建后若仍需个别条目禁位移，应做成条目字段，不再在此硬编码 id。
+            return pEntry != null;
         }
 
         internal static bool IgnoresWalls(AbilityCodexEntry pEntry)
