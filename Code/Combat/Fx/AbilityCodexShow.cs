@@ -282,13 +282,7 @@ namespace Code.Combat.Fx
             };
         }
 
-        private static float Px(Sprite sprite, float worldTiles)
-        {
-            if (sprite == null) return 0.1f;
-            float texW = Mathf.Max(1f, sprite.rect.width);
-            float ppu = Mathf.Max(1f, sprite.pixelsPerUnit);
-            return worldTiles * ppu / (texW * 100f);
-        }
+        private static float Px(Sprite sprite, float worldTiles) => FxScale.Px(sprite, worldTiles);
 
         private static Color TintOf(uint rgb)
         {
