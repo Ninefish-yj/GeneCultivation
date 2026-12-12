@@ -25,7 +25,6 @@ namespace Code.UI
         private const float HintGap = 0.5f;
         private const string PrefsPrefix = "ds_hotbar_bind_";
 
-        private readonly List<CombatMove> _moves = new List<CombatMove>(MaxSlots);
         private readonly List<SlotItem> _slots = new List<SlotItem>(MaxSlots);
         private static readonly string[] _bindings = new string[MaxSlots];
         private static bool _bindingsLoaded;
@@ -100,7 +99,6 @@ namespace Code.UI
         {
             LoadBindings();
             _unit = null; _entry = null; _skill = null; _tier = 0;
-            _moves.Clear();
             _slots.Clear();
 
             if (World.world == null) return;
@@ -115,29 +113,10 @@ namespace Code.UI
             _entry = AbilityCodexIdentity.Get(unit);
             if (_entry != null) _skill = PrototypeSkillTable.ForActor(unit);
 
-            // 招式按解锁阶位升序取前几槽：低阶在前，后来解锁的高阶接在后面，
-            // 槽位顺序不随刷新漂移，玩家的键位记忆才靠得住。
-            IReadOnlyList<CombatMove> all = CombatMoveRegistry.All;
-            for (int i = 0; i < all.Count; i++)
-            {
-                CombatMove m = all[i];
-                if (m == null || m.MinTier > tier) continue;
-                bool dup = false;
-                for (int j = 0; j < _moves.Count; j++)
-                {
-                    if (_moves[j].Id == m.Id) { dup = true; break; }
-                }
-                if (dup) continue;
-
-                int pos = _moves.Count;
-                while (pos > 0 && _moves[pos - 1].MinTier > m.MinTier) pos--;
-                _moves.Insert(pos, m);
-            }
-
-            // 自动序列：超能在前，招式按序排后；绑定槽位覆盖自动条目。
+            // 技能层尚未定型：快捷栏只列当前单位绑定的超能，其余槽位预留空框。
+            // 旧 mv_ 动作编排仍供 AI 战斗使用，不在手动栏暴露；新技能层落地后再挂回槽位。
             var auto = new List<SlotItem>();
             if (_skill != null) auto.Add(SlotItem.Ability(_skill));
-            for (int i = 0; i < _moves.Count; i++) auto.Add(SlotItem.Move(_moves[i]));
 
             for (int i = 0; i < MaxSlots; i++)
             {
@@ -261,7 +240,7 @@ namespace Code.UI
             {
                 glyph = "+";
                 name = "空槽位";
-                cost = "点按绑定招式";
+                cost = "技能待补";
                 usable = true;
             }
             else if (item.IsAbility)
@@ -386,9 +365,8 @@ namespace Code.UI
             float w = 420f * scale;
             float rowH = 30f * scale;
             float headH = 44f * scale;
-            List<CombatMove> list = BuildBindableMoves();
-            int rows = (_skill != null ? 1 : 0) + list.Count;
-            float h = headH + rows * rowH + 16f * scale;
+            bool hasAbility = _skill != null;
+            float h = headH + (hasAbility ? rowH : rowH) + 16f * scale;
             Rect r = new Rect(barX, barY - h - 14f * scale, w, h);
             r.x = Mathf.Clamp(r.x, 12f, Screen.width - w - 12f);
 
@@ -399,31 +377,16 @@ namespace Code.UI
                 "点技能行右侧槽号完成绑定；槽位右键清除", PanelHintStyle(scale));
 
             float rowY = r.y + headH;
-            if (_skill != null)
+            if (hasAbility)
             {
                 DrawBindRow(r, rowY, rowH, scale, _skill.NameZh, _entry != null ? _entry.CostText : "", _skill.Id, true);
                 rowY += rowH;
             }
-            for (int i = 0; i < list.Count; i++)
+            else
             {
-                CombatMove m = list[i];
-                string cost = m.Weight == MoveWeight.Ultimate ? "终极" : m.Weight == MoveWeight.Heavy ? "重" : "轻";
-                DrawBindRow(r, rowY, rowH, scale, m.Name, cost, m.Id, false);
-                rowY += rowH;
+                GUI.Label(new Rect(r.x + 12f * scale, rowY, w - 24f * scale, rowH),
+                    "技能位预留，待后续补充", PanelHintStyle(scale));
             }
-        }
-
-        private List<CombatMove> BuildBindableMoves()
-        {
-            var result = new List<CombatMove>();
-            IReadOnlyList<CombatMove> all = CombatMoveRegistry.All;
-            for (int i = 0; i < all.Count; i++)
-            {
-                CombatMove m = all[i];
-                if (m == null || m.MinTier > _tier) continue;
-                result.Add(m);
-            }
-            return result;
         }
 
         private void DrawBindRow(Rect panel, float rowY, float rowH, float scale, string name, string cost, string id, bool isAbility)
