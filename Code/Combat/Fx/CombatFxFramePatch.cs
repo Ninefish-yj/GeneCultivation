@@ -68,7 +68,6 @@ namespace Code.Combat.Fx
 
                 if (!highSpeed)
                 {
-                    try { Code.Combat.Moves.CombatMovePose.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("MovePose", e); }
                     try { Code.Combat.Moves.CombatImpactPose.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("ImpactPose", e); }
                 }
 
@@ -96,7 +95,6 @@ namespace Code.Combat.Fx
                         finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxAura, auraT0); }
 
                         try { Code.Realm.Prototype.SummonEngine.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("SummonEngine", e); }
-                        try { Code.Combat.Moves.CombatMoveDirector.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("MoveDirector", e); }
                         long brainT0 = Code.Core.PerfMeter.Begin();
                         try { Code.Combat.AI.CombatBrain.Tick(dt); }
                         catch (System.Exception e) { Code.Core.Safe.Report("CombatBrain", e); }
@@ -108,8 +106,6 @@ namespace Code.Combat.Fx
                 {
                     CombatFxDirector.ClearAll();
                     Code.Realm.Prototype.SummonEngine.ClearAll();
-                    Code.Combat.Moves.CombatMoveDirector.ClearAll();
-                    Code.Combat.Moves.CombatMovePose.ClearAll();
                     Code.Combat.Moves.CombatImpactPose.ClearAll();
                 }
             }

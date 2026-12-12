@@ -7,7 +7,6 @@ using System.Collections.Generic;
 using Code.Core;
 using Code.Data;
 using Code.Realm;
-using Code.Combat.Moves;
 
 namespace Code.Combat
 {
@@ -73,20 +72,6 @@ namespace Code.Combat
                     catch (System.Exception dsNx) { Code.Core.DSDebug.Verbose("[AbilitySystem] " + dsNx.Message); }
                 }
 
-                if (from != null && damage > 0f && pDamage > 0f)
-                {
-                    try
-                    {
-                        CombatMove lastMove = CombatMoveDirector.LastMoveOf(from);
-                        if (lastMove != null && lastMove.LinkIn != LinkState.None
-                            && CombatLink.Is(__instance, lastMove.LinkIn))
-                        {
-                            pDamage *= 1.5f;
-                        }
-                    }
-                    catch (System.Exception dsExL) { Code.Core.DSDebug.Verbose("[LinkBonus] " + dsExL.Message); }
-                }
-
                 if (from != null && damage > 0f)
                 {
                     try
@@ -96,31 +81,6 @@ namespace Code.Combat
                         if (mul < 1f) pDamage = damage * mul;
                     }
                     catch (System.Exception dsExR) { Code.Core.DSDebug.Verbose("[ReadBlock] " + dsExR.Message); }
-                }
-
-                if (from != null && from.isAlive())
-                {
-                    try
-                    {
-                        CombatMove guardMove = CombatMoveDirector.LastMoveOf(__instance);
-                        if (guardMove != null && guardMove.IsCounter)
-                        {
-                            float reflectChance = CultivationData.IsAscended(__instance) ? 0.4f : 0.25f;
-                            if (UnityEngine.Random.value < reflectChance)
-                            {
-                                Code.Combat.Moves.CombatMovePose.Recoil(from,
-                                    from.current_position - __instance.current_position, 0.5f, 0.2f);
-                                float reflectDmg = damage * 0.25f;
-                                if (reflectDmg > 1f)
-                                {
-                                    try { from.getHit(reflectDmg, false, AttackType.Other,
-                                        __instance, false, false, true); }
-                                    catch (System.Exception dsExR) { Code.Core.DSDebug.Verbose("[Reflect] " + dsExR.Message); }
-                                }
-                            }
-                        }
-                    }
-                    catch (System.Exception dsExG) { Code.Core.DSDebug.Verbose("[Guard] " + dsExG.Message); }
                 }
 
                 if (__instance != null && CultivationData.IsAscended(__instance))

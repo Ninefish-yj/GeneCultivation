@@ -66,7 +66,6 @@ namespace Code.Combat
         {
             Actor attacker = SimObjectAccess.GetActor(pData.initiator);
             Actor target = pData.target as Actor;
-            Code.Combat.AI.CombatBrain.OnNormalAttack(attacker, target);
             RageSystem.OnNormalAttack(attacker, target);
         }
     }
@@ -79,7 +78,6 @@ namespace Code.Combat
         {
             Actor attacker = SimObjectAccess.GetActor(pData.initiator);
             Actor target = pData.target as Actor;
-            Code.Combat.AI.CombatBrain.OnNormalAttack(attacker, target);
             RageSystem.OnNormalAttack(attacker, target);
         }
     }

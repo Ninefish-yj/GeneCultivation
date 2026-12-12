@@ -1,4 +1,3 @@
-using System;
 using Code.Realm.AbilityCodex;
 
 namespace Code.Combat.AI
@@ -44,18 +43,6 @@ namespace Code.Combat.AI
                     return entry.Radius >= 4f ? CombatStance.Ranged : CombatStance.Melee;
                 default:
                     return CombatStance.Melee;
-            }
-        }
-
-        public static bool IsRanged(Actor by)
-        {
-            try
-            {
-                return StanceOf(AbilityCodexIdentity.Get(by)) == CombatStance.Ranged;
-            }
-            catch (Exception)
-            {
-                return false;
             }
         }
 

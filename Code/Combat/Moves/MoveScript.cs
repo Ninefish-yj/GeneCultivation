@@ -147,15 +147,5 @@ namespace Code.Combat.Moves
                 default: return 1f;
             }
         }
-
-        public static float BeatGap(MoveWeight weight)
-        {
-            switch (weight)
-            {
-                case MoveWeight.Ultimate: return 0.16f;
-                case MoveWeight.Heavy: return 0.12f;
-                default: return 0.09f;
-            }
-        }
     }
 }

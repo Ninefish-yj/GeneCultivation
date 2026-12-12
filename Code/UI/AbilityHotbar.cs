@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Code.Combat.Fx;
-using Code.Combat.Moves;
 using Code.Core;
 using Code.Data;
 using Code.Realm;
@@ -12,9 +11,9 @@ namespace Code.UI
 {
     /// <summary>
     /// 超能快捷栏：选中一个已入修行的单位时，屏幕底部出现一排槽位。
-    /// 槽位默认自动排布（首槽超能，其余可用招式）；玩家可把超能或招式绑到任意槽位，
+    /// 槽位默认自动排布（首槽超能，其余预留）；玩家可把超能绑到任意槽位，
     /// 绑定关系本地持久化，右键槽位清除。B 键打开超能图鉴；栏旁按钮打开绑定面板。
-    /// 只做施放入口，结算、代价与演出全走既有链路。
+    /// 只做施放入口，结算、代价与演出全走既有链路；招式槽位预留，待后续技能层补充。
     /// </summary>
     public sealed class AbilityHotbar : MonoBehaviour
     {
@@ -32,35 +31,26 @@ namespace Code.UI
         private Actor _unit;
         private AbilityCodexEntry _entry;
         private ProtoSkill _skill;
-        private int _tier;
         private float _nextRefresh;
         private static float _lastHintAt;
         private bool _bindPanelOpen;
 
         private struct SlotItem
         {
-            public bool IsAbility;
             public string Id;
             public ProtoSkill Skill;
             public AbilityCodexEntry Entry;
-            public CombatMove MoveRef;
 
-            public bool IsEmpty { get { return Skill == null && MoveRef == null; } }
+            public bool IsEmpty { get { return Skill == null; } }
 
             public static SlotItem Ability(ProtoSkill skill)
             {
                 return new SlotItem
                 {
-                    IsAbility = true,
                     Id = skill != null ? skill.Id : null,
                     Skill = skill,
                     Entry = skill != null ? skill.Entry : null
                 };
-            }
-
-            public static SlotItem Move(CombatMove move)
-            {
-                return new SlotItem { IsAbility = false, Id = move != null ? move.Id : null, MoveRef = move };
             }
         }
 
@@ -98,7 +88,7 @@ namespace Code.UI
         private void Refresh()
         {
             LoadBindings();
-            _unit = null; _entry = null; _skill = null; _tier = 0;
+            _unit = null; _entry = null; _skill = null;
             _slots.Clear();
 
             if (World.world == null) return;
@@ -109,12 +99,11 @@ namespace Code.UI
             if (tier <= 0) return;              // 未入修行：不占屏幕
 
             _unit = unit;
-            _tier = tier;
             _entry = AbilityCodexIdentity.Get(unit);
             if (_entry != null) _skill = PrototypeSkillTable.ForActor(unit);
 
-            // 技能层尚未定型：快捷栏只列当前单位绑定的超能，其余槽位预留空框。
-            // 旧 mv_ 动作编排仍供 AI 战斗使用，不在手动栏暴露；新技能层落地后再挂回槽位。
+            // 技能层尚未定型：快捷栏只列当前单位绑定的超能，其余槽位预留空框；
+            // 旧通用动作编排已整层下线，新技能层落地后再挂回槽位。
             var auto = new List<SlotItem>();
             if (_skill != null) auto.Add(SlotItem.Ability(_skill));
 
@@ -129,24 +118,15 @@ namespace Code.UI
         private SlotItem ResolveBinding(string id)
         {
             if (string.IsNullOrEmpty(id)) return default;
-            if (id.StartsWith("cx_"))
-            {
-                ProtoSkill s = PrototypeSkillTable.ById(id);
-                if (s != null) return SlotItem.Ability(s);
-            }
-            else
-            {
-                CombatMove m = CombatMoveRegistry.Get(id);
-                if (m != null) return SlotItem.Move(m);
-            }
+            ProtoSkill s = PrototypeSkillTable.ById(id);
+            if (s != null) return SlotItem.Ability(s);
             return default;
         }
 
         private bool IsUsable(SlotItem item)
         {
             if (item.IsEmpty) return false;
-            if (item.IsAbility) return _skill != null && item.Skill.Id == _skill.Id;
-            return CombatMoveDirector.CanUse(_unit, item.MoveRef);
+            return _skill != null && item.Skill.Id == _skill.Id;
         }
 
         // ---------- 输入 ----------
@@ -243,33 +223,17 @@ namespace Code.UI
                 cost = "技能待补";
                 usable = true;
             }
-            else if (item.IsAbility)
+            else
             {
                 AbilityCodexEntry e = item.Entry;
                 name = e != null ? e.Name : "超能未绑定";
                 glyph = e != null ? FirstChar(e.Name) : "空";
                 cost = e != null ? e.CostText : "";
             }
-            else
-            {
-                CombatMove m = item.MoveRef;
-                name = m.Name;
-                glyph = MoveGlyph(m.Kind);
-                cost = m.Weight == MoveWeight.Ultimate ? "终极" : m.Weight == MoveWeight.Heavy ? "重" : "轻";
-            }
-
-            float cdRatio = 0f;
-            if (!item.IsEmpty && !item.IsAbility)
-            {
-                float cd = CombatMoveDirector.GetCooldown(_unit, item.MoveRef);
-                cdRatio = item.MoveRef.Cooldown > 0.01f ? Mathf.Clamp01(cd / item.MoveRef.Cooldown) : 0f;
-            }
 
             Color tint = item.IsEmpty
                 ? new Color(0.30f, 0.30f, 0.32f, 1f)
-                : item.IsAbility
-                    ? (usable ? new Color(1f, 0.52f, 0.24f, 1f) : new Color(0.35f, 0.32f, 0.30f, 1f))
-                    : (usable ? new Color(0.58f, 0.74f, 0.95f, 1f) : new Color(0.32f, 0.33f, 0.36f, 1f));
+                : (usable ? new Color(1f, 0.52f, 0.24f, 1f) : new Color(0.35f, 0.32f, 0.30f, 1f));
 
             Color bg = hover && usable
                 ? new Color(0.20f, 0.21f, 0.26f, 0.96f)
@@ -278,8 +242,8 @@ namespace Code.UI
             DSUIRoundArt.DrawRound(new Rect(r.x + 1f, r.y + 1f, r.width - 2f, r.height - 2f),
                 new Color(tint.r, tint.g, tint.b, usable ? 0.16f : 0.08f), 7f * scale);
 
-            // 图标：超能取程序化图元，招式画形态字。
-            if (!item.IsEmpty && item.IsAbility && item.Entry != null && TryDrawSprite(r, item.Entry, scale))
+            // 图标：超能取程序化图元，否则取首字。
+            if (!item.IsEmpty && item.Entry != null && TryDrawSprite(r, item.Entry, scale))
             {
                 // 图元已画
             }
@@ -293,15 +257,6 @@ namespace Code.UI
             int keyNum = index + 1;
             GUI.Label(new Rect(r.x + 4f * scale, r.y + 2f * scale, 24f * scale, 16f * scale),
                 keyNum.ToString(), KeyStyle(scale));
-
-            // 冷却遮罩：自下而上退去
-            if (cdRatio > 0.01f)
-            {
-                float h = r.height * cdRatio;
-                GUI.DrawTexture(new Rect(r.x, r.y + r.height - h, r.width, h),
-                    Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f,
-                    new Color(0f, 0f, 0f, 0.62f), 0f, 0f);
-            }
 
             // 右键清除绑定（在点按之前消费右键事件）。
             if (Event.current.type == EventType.MouseDown && Event.current.button == 1 && r.Contains(Event.current.mousePosition))
@@ -425,8 +380,7 @@ namespace Code.UI
             {
                 SlotItem item = _slots[index];
                 if (item.IsEmpty) return;
-                if (item.IsAbility) FireAbility(item);
-                else FireMove(item.MoveRef);
+                FireAbility(item);
             }
             catch (Exception ex)
             {
@@ -445,20 +399,6 @@ namespace Code.UI
             string reason;
             if (PrototypeSkillTable.CastSpecific(_unit, item.Skill, target, out reason)) Hint("已放出：" + item.Entry.Name);
             else Hint(reason);
-        }
-
-        private void FireMove(CombatMove move)
-        {
-            if (move == null) return;
-            if (!CombatMoveDirector.CanUse(_unit, move))
-            {
-                Hint(move.MinTier > _tier ? "境界不足：" + move.Name : move.Name + " 冷却中");
-                return;
-            }
-            Actor target = PickTarget(_unit);
-            if (CombatMoveDirector.Execute(move, _unit, target, _entry))
-                Hint("已出招：" + move.Name);
-            else Hint(move.Name + " 无法施放");
         }
 
         private static Actor PickTarget(Actor by)
@@ -481,24 +421,6 @@ namespace Code.UI
         private static string FirstChar(string s)
         {
             return string.IsNullOrEmpty(s) ? "·" : s.Substring(0, 1);
-        }
-
-        private static string MoveGlyph(MoveKind kind)
-        {
-            switch (kind)
-            {
-                case MoveKind.Slash: return "斩";
-                case MoveKind.Strike: return "击";
-                case MoveKind.Lunge: return "突";
-                case MoveKind.Blast: return "轰";
-                case MoveKind.Beam: return "射";
-                case MoveKind.Chain: return "连";
-                case MoveKind.Domain: return "域";
-                case MoveKind.Summon: return "召";
-                case MoveKind.Heal: return "愈";
-                case MoveKind.Buff: return "护";
-                default: return "起";
-            }
         }
 
         private static GUIStyle KeyStyle(float scale)

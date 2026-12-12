@@ -85,7 +85,6 @@ namespace Code.Combat.Moves
 
         private static void ApplyAirChain(Actor a, Vector2 hitDir, int chain)
         {
-            if (CombatMovePose.IsActive(a)) CombatMovePose.Release(a);
             if (_impacts.ContainsKey(a)) Restore(a);
             float scale = BodyScale(a);
             ImpactState s = new ImpactState();
@@ -114,8 +113,6 @@ namespace Code.Combat.Moves
 
         private static void Apply(Actor a, Vector2 away, ImpactLevel level)
         {
-            if (CombatMovePose.IsActive(a)) CombatMovePose.Release(a);
-
             if (_impacts.ContainsKey(a)) Restore(a);
             float scale = BodyScale(a);
             ImpactState s = new ImpactState();

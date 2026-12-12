@@ -94,15 +94,8 @@ namespace Code.Core
         private static void PruneCombatDictionaries(HashSet<long> aliveIds)
         {
 
-            PruneActorNestedDict(Code.Combat.Moves.CombatMoveDirector._cooldowns, aliveIds);
-            PruneActorDict(Code.Combat.Moves.CombatMoveDirector._lastMove, aliveIds);
-
-            PruneActorDict(Code.Combat.Moves.CombatLink._links, aliveIds);
-
             PruneActorDict(Code.Combat.Moves.CombatImpactPose._impacts, aliveIds);
             PruneActorDict(Code.Combat.Moves.CombatImpactPose._lastHitAt, aliveIds);
-
-            PruneActorDict(Code.Combat.Moves.CombatMovePose._poses, aliveIds);
 
             PruneActorDict(Code.Combat.CombatBalance._impulses, aliveIds);
             PruneActorDict(Code.Combat.CombatBalance._applied, aliveIds);
@@ -147,18 +140,10 @@ namespace Code.Core
             {
                 if (Code.Combat.StatusResistPatch._lastAttacker != null)
                     Code.Combat.StatusResistPatch._lastAttacker.Remove(deadActor);
-                if (Code.Combat.Moves.CombatMoveDirector._cooldowns != null)
-                    Code.Combat.Moves.CombatMoveDirector._cooldowns.Remove(deadActor);
-                if (Code.Combat.Moves.CombatMoveDirector._lastMove != null)
-                    Code.Combat.Moves.CombatMoveDirector._lastMove.Remove(deadActor);
-                if (Code.Combat.Moves.CombatLink._links != null)
-                    Code.Combat.Moves.CombatLink._links.Remove(deadActor);
                 if (Code.Combat.Moves.CombatImpactPose._impacts != null)
                     Code.Combat.Moves.CombatImpactPose._impacts.Remove(deadActor);
                 if (Code.Combat.Moves.CombatImpactPose._lastHitAt != null)
                     Code.Combat.Moves.CombatImpactPose._lastHitAt.Remove(deadActor);
-                if (Code.Combat.Moves.CombatMovePose._poses != null)
-                    Code.Combat.Moves.CombatMovePose._poses.Remove(deadActor);
                 if (Code.Combat.CombatBalance._impulses != null)
                     Code.Combat.CombatBalance._impulses.Remove(deadActor);
                 if (Code.Combat.CombatBalance._applied != null)

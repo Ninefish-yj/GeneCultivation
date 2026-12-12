@@ -14,8 +14,6 @@ namespace Code.Combat.AI
         private const float BlockChancePerTier = 0.07f;
         private const float BlockMitigate = 0.60f;
         private const float CounterDmgPct = 0.04f;
-        private const float InterruptDmgPct = 0.02f;
-        private const float InterruptRange = 2.2f;
         private const float ReadThreshold = 0.06f;
 
         internal class CounterState
@@ -109,35 +107,6 @@ namespace Code.Combat.AI
                 CombatImpactPose.Force(target, dir, ImpactLevel.Stagger);
             }
             catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-        }
-
-
-        public static void NotifyCharge(Actor caster, Vector2 pos, int tier)
-        {
-            if (caster == null || !caster.isAlive() || World.world == null) return;
-            WorldTile tile = World.world.GetTileSimple((int)pos.x, (int)pos.y);
-            if (tile == null) return;
-            var nearby = Code.Core.WorldQuery.SnapshotNearby(tile, 8, InterruptRange, false);
-            if (nearby == null) return;
-            float now = Time.unscaledTime;
-            foreach (Actor foe in nearby)
-            {
-                if (foe == null || !foe.isAlive() || foe == caster) continue;
-                if (!IsGeneBattle(caster, foe)) continue;
-                if (!CombatBrain.IsEnemy(caster, foe)) continue;
-                if (_readCooldown.TryGetValue(foe, out float cd) && now < cd) continue;
-                int ft = CultivationData.GetRealmTier(foe);
-                float chance = 0.10f + 0.05f * Mathf.Clamp(ft - tier, 0, 4);
-                if (UnityEngine.Random.value > chance) continue;
-                _readCooldown[foe] = now + ReadCooldown;
-                try { caster.getHit(foe.getMaxHealth() * InterruptDmgPct, false, AttackType.Other, foe, false, false, true); }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                Vector2 d = caster.current_position - foe.current_position;
-                if (d.sqrMagnitude < 0.0001f) d = new Vector2(1f, 0f);
-                try { CombatImpactPose.Force(caster, d, ImpactLevel.Fluster); }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                break;
-            }
         }
 
 
