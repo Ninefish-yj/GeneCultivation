@@ -8,6 +8,8 @@ namespace Code.Realm.AbilityCodex
         public static string EssenceGeneOf(AbilityCodexEntry pEntry)
         {
             if (pEntry == null) return "gene_ess_nature_2";
+            string sourceEss;
+            if (AbilityCodexGeneDesign.TrySourceEssence(pEntry.Id, out sourceEss)) return sourceEss;
             string designEss;
             if (TryDesignGenes(pEntry, out designEss)) return designEss;
             string art = pEntry.Art ?? string.Empty;

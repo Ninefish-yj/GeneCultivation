@@ -88,5 +88,27 @@ namespace Code.Realm.AbilityCodex
             "gene_ess_celestial_4",
         };
 
+        // 本源篇章显式亲和表：优先于上面按编号的旧表。
+        // 篇章条目按"一阶一律"排列，编号连续，不能沿用旧 396 条的编号→基因错位映射。
+        // 后续篇章（水、雷……）各自追加，不与本篇编号交叉。
+        internal static readonly System.Collections.Generic.Dictionary<string, string> SourceEssence =
+            new System.Collections.Generic.Dictionary<string, string>
+            {
+                { "sprite_001", "gene_ess_fire_1" }, // 引火
+                { "sprite_002", "gene_ess_fire_1" }, // 薪火
+                { "sprite_003", "gene_ess_fire_2" }, // 焚风
+                { "sprite_004", "gene_ess_fire_2" }, // 熔骨
+                { "sprite_005", "gene_ess_fire_3" }, // 燎原
+                { "sprite_006", "gene_ess_fire_3" }, // 心火
+                { "sprite_007", "gene_ess_fire_4" }, // 焚天
+                { "sprite_008", "gene_ess_fire_4" }, // 余烬不熄
+                { "sprite_009", "gene_ess_fire_4" }, // 涅槃
+            };
+
+        internal static bool TrySourceEssence(string pId, out string pEssence)
+        {
+            pEssence = null;
+            return !string.IsNullOrEmpty(pId) && SourceEssence.TryGetValue(pId, out pEssence);
+        }
     }
 }
