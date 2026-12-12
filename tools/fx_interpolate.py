@@ -26,7 +26,7 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                     "GameResources", "effects")
 
-# 清单约定的目标帧数（见 docs/特效美术清单.md）
+# 清单约定的目标帧数（美术清单已归档私有仓；此处为现役帧书规格）
 TARGET = {
     "gc_space_tear": 32,
     "gc_holy_judgment": 30,
