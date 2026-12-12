@@ -21,9 +21,6 @@ _temp_*/
 # 素材源（仅开发用，不入库不打包）
 VFXSource/
 
-# AI 立绘母版 raw 大图（不可复现，仅本地；派生帧由脚本生成入库）
-/AbilitySystemDesign/avatar_source/
-
 # AI 素材工作目录（raw 大图/网格预览，仅本地，不入库不打包）
 /fx_work/
 
@@ -58,30 +55,6 @@ push.log
 /Locales/_translation_gaps.txt
 __pycache__/
 /tools/dev_panel*.log
-
-# 技巧层审计过程稿：仅两个证据 csv 随方案稿入库追溯，其余脚本/转储本地留存
-/AbilitySystemDesign/skill-fx-audit/*
-!/AbilitySystemDesign/skill-fx-audit/technique_mapping.csv
-!/AbilitySystemDesign/skill-fx-audit/all_entries.csv
-
-# 文档合并临时脚本（本地留存，不入库不打包）
-/AbilitySystemDesign/_merge_docs.py
-
-# 预览器排查截图（本地留存，不入库）
-/AbilitySystemDesign/preview/shots/
-/AbilitySystemDesign/preview/_shots/
-/AbilitySystemDesign/preview/*.png
-# 卢恩/小篆开发侧字体工具链与对比图（实机产物已离线位图化进 GameResources/seal/，字体本体不入库）
-/AbilitySystemDesign/preview/fonts/
-# 预览器本地备份与烘焙中间产物（本地留存，不入库）
-/AbilitySystemDesign/preview/bake/
-# 终极演出复刻片段源与规格留档（产物 index.html 自包含，中间稿不入库）
-/AbilitySystemDesign/preview/_frag/
-
-# 铭文点阵开发侧源位图（实机产物以 GameResources/seal/ 为准，源栅格不入库）
-/AbilitySystemDesign/inscription/seal_atlas/glyphs/
-/AbilitySystemDesign/inscription/sample-elemental.png
-/AbilitySystemDesign/inscription/table-preview.png
 
 # CI 工作流：当前推送凭据缺 workflow scope，暂不纳入版本库（本地保留，补权限后恢复）
 /.github/workflows/
