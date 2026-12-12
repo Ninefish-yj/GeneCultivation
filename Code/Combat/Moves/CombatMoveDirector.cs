@@ -119,14 +119,7 @@ namespace Code.Combat.Moves
             catch (System.Exception dsExI) { Code.Core.DSDebug.Verbose("[Interrupt] " + dsExI.Message); }
         }
 
-        private static Color TierColor(int tier)
-        {
-            if (tier >= 13) return new Color(1f, 0.85f, 0.25f);
-            if (tier >= 11) return new Color(0.75f, 0.9f, 1f);
-            if (tier >= 9) return new Color(0.85f, 0.7f, 1f);
-            if (tier >= 6) return new Color(0.55f, 0.8f, 1f);
-            return new Color(1f, 1f, 1f);
-        }
+
 
 
         private static void PutOnCooldown(Actor by, string moveId, float seconds)

@@ -49,7 +49,7 @@ namespace Code.Combat.Moves
             dir.Normalize();
 
             bool rangedStyle = IsRangedStyle(by);
-            Color fxColor = TierColor(tier);
+            Color fxColor = TierTint.Of(tier);
             switch (move.Kind)
             {
                 case MoveKind.Lunge:
@@ -113,6 +113,9 @@ namespace Code.Combat.Moves
                     CombatMovePose.Lift(by, liftH2, 0.3f);
                     break;
             }
+
+            try { MoveShow.Play(move, by, pos, targetPos, tier, fxColor); }
+            catch (System.Exception dsExMv) { Code.Core.DSDebug.Verbose("[MoveShow] " + dsExMv.Message); }
 
             ApplyTerrain(move, by, pos, targetPos, tier);
 
