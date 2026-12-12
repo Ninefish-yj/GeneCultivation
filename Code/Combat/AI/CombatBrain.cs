@@ -125,8 +125,6 @@ namespace Code.Combat.AI
             if (enemy == null || !enemy.isAlive() || enemy == self) enemy = nearest;
             if (enemy == null) return false;
 
-            if (Code.Realm.DSDomainSystem.IsMoveLocked(self)) return false;
-
             // #408 纵深兜底：无身份单位不进入任何模组选招回退池。
             if (!AbilityCodexIdentity.Has(self)) return false;
 

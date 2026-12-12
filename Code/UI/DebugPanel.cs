@@ -215,7 +215,6 @@ namespace Code.UI
 
             GUILayout.Space(6f);
             GUILayout.Label("子系统存活（注册表计数）", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
-            DrawStatusRow("大招序列", PerfMeterSafe(() => Code.Combat.Fx.UltimateDirector.LiveCount).ToString(), Color.white);
             DrawStatusRow("代价账本在册", PerfMeterSafe(() => Code.Realm.AbilityCodex.AbilityCostLedger.LedgerCount).ToString(), Color.cyan);
             DrawStatusRow("瞬移冷却在册", PerfMeterSafe(() => Code.Realm.AbilityCodex.AbilityShift.LiveCount).ToString(), Color.gray);
 
@@ -364,11 +363,6 @@ namespace Code.UI
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("清空领域名单", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
-            {
-                try { Code.Realm.DSDomainSystem.ClearActive(); SetStatus("已清空领域活跃名单"); }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 清领域名单异常: " + e.Message); }
-            }
             if (GUILayout.Button("清空代价账本", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try { Code.Realm.AbilityCodex.AbilityCostLedger.Clear(); SetStatus("已清空代价账本"); }

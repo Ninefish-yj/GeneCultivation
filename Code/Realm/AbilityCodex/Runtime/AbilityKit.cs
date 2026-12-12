@@ -172,21 +172,13 @@ namespace Code.Realm.AbilityCodex
         }
 
         /// <summary>
-        /// 铺一个持续场域。是否属于「领域展开」由 <see cref="AbilityDomainRules.IsDomainCast"/> 判定：
-        /// 领域是境界主道路的产物（境界门槛 + 该单位此刻没有正在维持的域），不在这里按招式声明，也没有 per-招式 开关；
-        /// 开成领域时，半径与持续时长按境界阶放大，域的外形仍取自这条分支的图元/元素。
+        /// 铺一个持续场域（普通场域，不含领域展开判定；领域链已下线待新口径重建）。
+        /// 半径/时长完全按调用方传入值使用。
         /// </summary>
         internal static AbilityField SpawnField(AbilityCastContext pCtx, float pRadius, float pDuration, float pTickEvery)
         {
             if (pCtx == null) return null;
-            bool domain = AbilityDomainRules.IsDomainCast(pCtx);
-            if (domain)
-            {
-                int tier = AbilityDomainRules.TierOf(pCtx.Caster);
-                pRadius *= AbilityDomainRules.DomainRadiusScale(tier);
-                pDuration = Mathf.Max(pDuration, AbilityDomainRules.DomainDuration(tier));
-            }
-            AbilityField field = new AbilityField(pCtx, pRadius, pDuration, pTickEvery, domain);
+            AbilityField field = new AbilityField(pCtx, pRadius, pDuration, pTickEvery, false);
             AbilitySystemManager.AddField(field);
             return field;
         }

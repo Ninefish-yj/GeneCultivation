@@ -34,7 +34,6 @@ namespace Code.Realm.AbilityCodex
 
             AbilityCodexIdentity.Set(pActor, picked);
             AbilityCodexIdentity.RecordOrigin(pActor, false);
-            AbilityCodexTechniqueAffinity.BindForActor(pActor, picked);
             UnlockGenes(pActor, picked);
 
             Code.Core.DSDebug.Verbose("[GeneCultivation] " + pActor.getName() + " 觉醒超能=" + picked.Name

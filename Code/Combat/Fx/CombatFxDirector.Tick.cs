@@ -16,9 +16,7 @@ namespace Code.Combat.Fx
             long tRead = Code.Core.PerfMeter.Begin();
             try { Code.Combat.AI.CombatRead.Tick(Time.unscaledDeltaTime); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxCombatRead, tRead); }
 
-            try { UltimateDirector.Tick(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] UltimateDirector: " + e.Message); }
             try { Code.Combat.Moves.MoveScript.Tick(Time.unscaledDeltaTime); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] MoveScript: " + e.Message); }
-            try { DomainFieldVisual.Tick(Time.unscaledDeltaTime); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] DomainFieldVisual: " + e.Message); }
         }
 
         private static void TickScheduled()
@@ -52,22 +50,6 @@ namespace Code.Combat.Fx
             _dueBuf.Clear();
             CombatFxCore.Clear();
             Code.Combat.DSTerrainDestruction.ClearRuntimeCaches();
-            Code.Combat.Fx.Inscription.InscriptionRingFx.Clear();
-            ElementDoomFx.Clear();
-            BeastAvatarFx.Clear();
-            BloodOceanFx.Clear();
-            SpiritSenseFx.Clear();
-            MindAbyssFx.Clear();
-            SpaceTearFx.Clear();
-            TimeFreezeFx.Clear();
-            LifeBloomFx.Clear();
-            DeathFerryFx.Clear();
-            FateVerdictFx.Clear();
-            MachineFloodFx.Clear();
-            ConceptNullFx.Clear();
-            UltimateDirector.Clear();
-            DomainFieldVisual.Clear();
-            Code.Realm.DSDomainSystem.ClearActive();
             Code.Realm.AbilityCodex.AbilityCostLedger.Clear();
             Code.Realm.AbilityCodex.AbilityShift.Clear();
             CombatFxCinema.Clear();

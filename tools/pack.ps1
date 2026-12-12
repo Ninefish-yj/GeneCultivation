@@ -90,7 +90,7 @@ try {
     if ($csCount -le 0) { $problems += 'Code 下没有 .cs' }
     $locCount = @(Get-ChildItem -LiteralPath (Join-Path $pkgDir 'Locales') -File -Filter '*.json' -ErrorAction SilentlyContinue).Count
     if ($locCount -lt 9) { $problems += ('Locales 只有 ' + $locCount + ' 个 json（应为 9）') }
-    # GameResources/seal/ 铭文位图与 effects/gc_space_tear 裂隙帧书的 sprites.json 随包；其余历史手绘帧书已隔离出包
+    # effects/gc_space_tear 裂隙帧书随包；铭文位图（seal/）已随铭文环链下线删除，其余历史手绘帧书已隔离出包
     if ($problems.Count -gt 0) {
         foreach ($p in $problems) { Write-Host ('[pack] FAIL: ' + $p) -ForegroundColor Red }
         Write-Host '[pack] 已中止，未生成 zip'

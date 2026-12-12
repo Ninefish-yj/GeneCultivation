@@ -89,7 +89,7 @@ namespace Code.Realm.AbilityCodex
     public static class AbilityCodexSkills
     {
         private static readonly Dictionary<string, CodexSkillSet> _byId =
-            new Dictionary<string, CodexSkillSet>(396);
+            new Dictionary<string, CodexSkillSet>();
         private static readonly CodexSkillSet[] _all;
 
         static AbilityCodexSkills()

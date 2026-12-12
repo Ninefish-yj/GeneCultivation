@@ -28,23 +28,9 @@
     <Compile Include="../Code/Combat/CombatBalance.Tiers.cs" Link="Source/CombatBalance.Tiers.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTypes.cs" Link="Source/AbilityCodexTypes.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/CodexSkill.cs" Link="Source/CodexSkill.cs" />
-    <Compile Include="../Code/Realm/AbilityCodex/CodexDomainRecord.cs" Link="Source/CodexDomainRecord.cs" />
     <Compile Include="../Code/Combat/Fx/CodexFxEnvelope.cs" Link="Source/CodexFxEnvelope.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTechniqueTypes.cs" Link="Source/AbilityCodexTechniqueTypes.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/CodexTechnique.cs" Link="Source/CodexTechnique.cs" />
-    <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTechniques.cs" Link="Source/AbilityCodexTechniques.cs" />
-    <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTechniqueData.Element.cs" Link="Source/AbilityCodexTechniqueData.Element.cs" />
-    <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTechniqueData.Beast.cs" Link="Source/AbilityCodexTechniqueData.Beast.cs" />
-    <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTechniqueData.Body.cs" Link="Source/AbilityCodexTechniqueData.Body.cs" />
-    <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTechniqueData.Perception.cs" Link="Source/AbilityCodexTechniqueData.Perception.cs" />
-    <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTechniqueData.Mind.cs" Link="Source/AbilityCodexTechniqueData.Mind.cs" />
-    <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTechniqueData.Space.cs" Link="Source/AbilityCodexTechniqueData.Space.cs" />
-    <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTechniqueData.Time.cs" Link="Source/AbilityCodexTechniqueData.Time.cs" />
-    <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTechniqueData.Life.cs" Link="Source/AbilityCodexTechniqueData.Life.cs" />
-    <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTechniqueData.Death.cs" Link="Source/AbilityCodexTechniqueData.Death.cs" />
-    <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTechniqueData.Fate.cs" Link="Source/AbilityCodexTechniqueData.Fate.cs" />
-    <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTechniqueData.Machine.cs" Link="Source/AbilityCodexTechniqueData.Machine.cs" />
-    <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTechniqueData.Concept.cs" Link="Source/AbilityCodexTechniqueData.Concept.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Element.cs" Link="Source/AbilityCodexVariantData.Element.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Beast.cs" Link="Source/AbilityCodexVariantData.Beast.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Body.cs" Link="Source/AbilityCodexVariantData.Body.cs" />
@@ -61,12 +47,8 @@
     <Compile Include="../Code/Realm/AbilityCodex/Variants/CodexVariant.cs" Link="Source/CodexVariant.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Variants/CodexVariants.cs" Link="Source/CodexVariants.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Variants/VariantResolver.cs" Link="Source/VariantResolver.cs" />
-    <Compile Include="../Code/Combat/Moves/UltimateMechanic.cs" Link="Source/UltimateMechanic.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Runtime/RootedStatusResolver.cs" Link="Source/RootedStatusResolver.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Runtime/AbilityAnchor.cs" Link="Source/AbilityAnchor.cs" />
-    <Compile Include="../Code/Realm/AbilityCodex/DomainBandStage.cs" Link="Source/DomainBandStage.cs" />
-    <Compile Include="../Code/Data/InscriptionRegistry.cs" Link="Source/InscriptionRegistry.cs" />
-    <Compile Include="../Code/Combat/Fx/Inscription/InscriptionRingLayout.cs" Link="Source/InscriptionRingLayout.cs" />
   </ItemGroup>
 
 </Project>

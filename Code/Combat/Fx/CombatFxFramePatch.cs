@@ -12,13 +12,6 @@ namespace Code.Combat.Fx
         private static float _lastTickReal = -1f;
         private static int _frameCounter = 0;
 
-        /// <summary>
-        /// 终极演出时长倍率（>1 拉长）。给各终极 Fx 喂放慢后的 dt：Age 整体等比拉伸，
-        /// 墙钟寿命 = 原 Duration × Grow，内部相位锚点由 Age 驱动、自动跟随，无需逐个调整。
-        /// 仅作用于 12 个终极 Fx；铭文环与普通招式粒子不受影响。
-        /// </summary>
-        private const float UltimateGrow = 1.25f;
-
         private static bool Prefix()
         {
             try
@@ -71,25 +64,6 @@ namespace Code.Combat.Fx
                     try { Code.Realm.AbilityCodex.AbilitySystemManager.Tick(step); }
                     catch (System.Exception e) { Code.Core.Safe.Report("AbilitySystem", e); }
                     finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxCore, fxT0); }
-                }
-
-                if (!highSpeed)
-                {
-                    // 终极演出喂放慢后的 dt，整体等比拉长（墙钟寿命 = Duration × UltimateGrow）。
-                    float ultDt = dt / UltimateGrow;
-                    try { ElementDoomFx.Tick(ultDt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                    try { BeastAvatarFx.Tick(ultDt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                    try { BloodOceanFx.Tick(ultDt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                    try { SpiritSenseFx.Tick(ultDt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                    try { MindAbyssFx.Tick(ultDt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                    try { SpaceTearFx.Tick(ultDt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                    try { Code.Combat.Fx.Inscription.InscriptionRingFx.Tick(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                    try { TimeFreezeFx.Tick(ultDt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                    try { LifeBloomFx.Tick(ultDt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                    try { DeathFerryFx.Tick(ultDt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                    try { FateVerdictFx.Tick(ultDt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                    try { MachineFloodFx.Tick(ultDt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                    try { ConceptNullFx.Tick(ultDt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
                 }
 
                 if (!highSpeed)

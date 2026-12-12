@@ -53,9 +53,6 @@ namespace Code.Realm.AbilityCodex
                 {
                     float step = field.SinceTick;
                     field.SinceTick = 0f;
-                    // #443 #445：通用领域法则（界内敌方压场 / 自身增益 / 地形法则）先于条目专属 OnTick 执行。
-                    try { DomainFieldPulse.OnTick(field); }
-                    catch (System.Exception ex) { DSDebug.Verbose("[DomainPulse] " + field.Ctx.Entry.Id + " " + ex.Message); }
                     try { field.Ctx.System.OnTick(field.Ctx, step); }
                     catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] tick " + field.Ctx.Entry.Id + " " + ex.Message); }
                 }
@@ -118,9 +115,8 @@ namespace Code.Realm.AbilityCodex
             CodexSkill techniqueSkill = null;
             try
             {
-                technique = AbilityCodexIdentity.GetTechnique(pCaster);
-                if (technique != TechniqueId.None)
-                    techniqueSkill = AbilityCodexTechniques.SkillAt(e.Id, technique, stage - 1);
+                technique = TechniqueId.None;
+                techniqueSkill = null;
             }
             catch (System.Exception ex)
             {
