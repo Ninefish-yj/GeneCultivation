@@ -6,6 +6,9 @@ namespace Code.Realm.AbilityCodex
 {
     public static partial class AbilityCodexDb
     {
+        // 超能数据待按新口径重建，0 表示清空态；重建后改为目标条数。
+        private const int _expectedEntryCount = 0;
+
         private static readonly List<AbilityCodexEntry> _all = new List<AbilityCodexEntry>(396);
         private static readonly Dictionary<string, AbilityCodexEntry> _byId =
             new Dictionary<string, AbilityCodexEntry>(396);
@@ -41,7 +44,7 @@ namespace Code.Realm.AbilityCodex
 
         private static void Validate()
         {
-            if (_all.Count == 396 && _byId.Count == 396) return;
+            if (_all.Count == _expectedEntryCount && _byId.Count == _expectedEntryCount) return;
             DSDebug.Verbose("[AbilityCodex] 图鉴条目数量异常：all=" + _all.Count + " ids=" + _byId.Count);
         }
 
