@@ -99,7 +99,6 @@ namespace Code.Combat.Fx.PixelFx
             if (x < 0 || y < 0 || x >= _w || y >= _h) return;
             int i = y * _w + x;
             uint d = _l[i];
-                Console.WriteLine("ADD at(5,5) k=" + k + " c=" + PxColor.Red(c) + " before=" + PxColor.Red(d));
             int r = Math.Min(255, (int)(d & 255u) + (int)((c & 255u) * k));
             int g = Math.Min(255, (int)((d >> 8) & 255u) + (int)(((c >> 8) & 255u) * k));
             int b = Math.Min(255, (int)((d >> 16) & 255u) + (int)(((c >> 16) & 255u) * k));
@@ -380,7 +379,6 @@ namespace Code.Combat.Fx.PixelFx
                     float dx = (sx + 0.5f - cx) / r, d = dx * dx + dy * dy;
                     if (d >= 1f) continue;
                     float f = 1f - (float)Math.Sqrt(d);
-                        Console.WriteLine("glow center k=" + k + " f=" + f + " c=" + PxColor.Red(c));
                     Add(sx, sy, c, f * f * k);
                 }
             }
