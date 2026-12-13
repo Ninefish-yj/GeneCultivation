@@ -101,8 +101,31 @@ namespace Code.Combat.Fx.PixelFx
                 var meta = metaField == null ? null : metaField.GetValue(null) as PxEffectMeta;
                 if (meta == null || string.IsNullOrEmpty(meta.Id) || Metas.ContainsKey(meta.Id)) continue;
                 var type = t;
-                Add(meta, () => (IPxEffect)Activator.CreateInstance(type));
+                Add(meta, MakeFactory(type));
             }
+        }
+
+        /// <summary>
+        /// 造无参工厂：优先真无参构造；只带可选参数的构造（如 <c>(uint[] palette = null, int seed = 5)</c>）
+        /// 反射看不到"无参"，用参数默认值补齐，否则 Activator 会抛 MissingMethodException 让进程静默死亡。
+        /// </summary>
+        private static Func<IPxEffect> MakeFactory(Type type)
+        {
+            var plain = type.GetConstructor(Type.EmptyTypes);
+            if (plain != null) return () => (IPxEffect)plain.Invoke(null);
+
+            ConstructorInfo best = null;
+            foreach (var c in type.GetConstructors())
+                if (best == null || c.GetParameters().Length > best.GetParameters().Length) best = c;
+            if (best == null) return () => (IPxEffect)Activator.CreateInstance(type, true);
+
+            var ps = best.GetParameters();
+            var args = new object[ps.Length];
+            for (int i = 0; i < ps.Length; i++)
+                args[i] = ps[i].HasDefaultValue
+                    ? ps[i].DefaultValue
+                    : (ps[i].ParameterType.IsValueType ? Activator.CreateInstance(ps[i].ParameterType) : null);
+            return () => (IPxEffect)best.Invoke(args);
         }
 
         private static void Add(PxEffectMeta meta, Func<IPxEffect> factory)
