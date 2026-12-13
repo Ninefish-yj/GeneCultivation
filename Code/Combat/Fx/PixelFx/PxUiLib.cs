@@ -276,8 +276,11 @@ namespace Code.Combat.Fx.PixelFx
                 }
                 if (st.Shadow != 0)
                 {
-                    int s = at(x - ow, y - 1 - ow) | at(x + 1 - ow, y - 1 - ow) | at(x - ow, y - ow);
-                    if (s != 0) p.Dot(x, y, st.Shadow, (items[s - 1].A != 0 ? items[s - 1].A : 1f) * 0.9f);
+                    // 上游此处是逻辑或（取第一个非零 id），不是按位或：按位或会把相邻字母 id 合成越界下标
+                    int s = at(x - ow, y - 1 - ow);
+                    if (s == 0) s = at(x + 1 - ow, y - 1 - ow);
+                    if (s == 0) s = at(x - ow, y - ow);
+                    if (s > 0 && s <= items.Count) p.Dot(x, y, st.Shadow, (items[s - 1].A != 0 ? items[s - 1].A : 1f) * 0.9f);
                 }
             }
         }
