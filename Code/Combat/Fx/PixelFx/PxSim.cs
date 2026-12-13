@@ -204,13 +204,14 @@ namespace Code.Combat.Fx.PixelFx
             return k == PxKind.Vapour || k == PxKind.Dust || k == PxKind.Smoke;
         }
 
-        /// <summary>layer 传 "back"/"front" 只画对应层，null 全画；skipFire 跳过火团（由特效按自己的色阶重画）。</summary>
-        public void Draw(PxPainter p, string layer = null, bool skipFire = false)
+        /// <summary>layer 传 "back"/"front" 只画对应层，null 全画；skipFire 跳过火团（由特效按自己的色阶重画）；skipGrit 跳过砂砾（由特效当飞土重画）。</summary>
+        public void Draw(PxPainter p, string layer = null, bool skipFire = false, bool skipGrit = false)
         {
             foreach (var q in _list)
             {
                 if (q.Delay > 0f) continue;
                 if (skipFire && q.Kind == PxKind.Fire) continue;
+                if (skipGrit && q.Kind == PxKind.Grit) continue;
                 string own = IsSoft(q.Kind) || (q.Flag & PxFlag.Back) != 0 ? "back" : "front";
                 if (layer != null && own != layer) continue;
                 DrawOne(p, q, layer);
@@ -485,6 +486,8 @@ namespace Code.Combat.Fx.PixelFx
         public float Life = 1f, Max = 1f;
         /// <summary>上一帧的竖直速度，用来判断「刚砸到地」。</summary>
         public float PrevVy;
+        /// <summary>0..1 熔热：透出火色并照亮周围，用来画爆开的炽热碎石。</summary>
+        public float Heat;
     }
 
     /// <summary>会翻滚、落地弹跳、最终停住的碎片：碎石、泥块、血滴。</summary>

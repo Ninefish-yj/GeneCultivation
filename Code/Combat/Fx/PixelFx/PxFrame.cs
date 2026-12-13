@@ -105,5 +105,31 @@ namespace Code.Combat.Fx.PixelFx
                 outRgba[j + 3] = (byte)a;
             }
         }
+
+        /// <summary>
+        /// 画布边缘的辉光渐隐（上游 tools/lib/fxlib.mjs 的 edgeFade）：被画布裁断的辉光放到游戏里会显出一个方框，
+        /// 所以把最外圈 e 像素内的光照按 smoothstep 压暗，颜色不动。只在出帧/验收时调用，属于呈现层处理。
+        /// </summary>
+        public void EdgeFade(int e = 8)
+        {
+            for (int y = 0; y < H; y++)
+            {
+                int ey = Math.Min(y, H - 1 - y);
+                for (int x = 0; x < W; x++)
+                {
+                    int edge = Math.Min(ey, Math.Min(x, W - 1 - x));
+                    if (edge >= e) { x = W - 1 - e; continue; }
+                    int i = y * W + x;
+                    uint l = Light[i];
+                    if ((l & 0xFFFFFFu) == 0u) continue;
+                    float u = (edge + 0.5f) / e;
+                    float k = u * u * (3f - 2f * u);
+                    uint r = (uint)Math.Round((l & 0xFFu) * k);
+                    uint g = (uint)Math.Round(((l >> 8) & 0xFFu) * k);
+                    uint b = (uint)Math.Round(((l >> 16) & 0xFFu) * k);
+                    Light[i] = (l & 0xFF000000u) | r | (g << 8) | (b << 16);
+                }
+            }
+        }
     }
 }
