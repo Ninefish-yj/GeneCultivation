@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 
+// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>一个像素特效：每帧先 Update 推进，再按背层/前层画两遍。</summary>
@@ -73,20 +74,6 @@ namespace Code.Combat.Fx.PixelFx
             Add(PxFireworkRocket.Meta, () => new PxFireworkRocket());
             Add(PxFireworkBurst.Meta, () => new PxFireworkBurst());
             Add(PxNuke.Meta, () => new PxNuke());
-            Add(PxArrow.Meta, () => new PxArrow());
-
-            Add(PxChestOpen.Meta, () => new PxChestOpen());
-            Add(PxCoinSpin.Meta, () => new PxCoinSpin());
-            Add(PxCollectBurst.Meta, () => new PxCollectBurst());
-            Add(PxCrystalShard.Meta, () => new PxCrystalShard());
-            Add(PxGemSpin.Meta, () => new PxGemSpin());
-            Add(PxHeartPickup.Meta, () => new PxHeartPickup());
-            Add(PxBlackHole.Meta, () => new PxBlackHole());
-            Add(PxCurse.Meta, () => new PxCurse());
-            Add(PxDarkExplosion.Meta, () => new PxDarkExplosion());
-            Add(PxEclipse.Meta, () => new PxEclipse());
-            Add(PxGraspingHands.Meta, () => new PxGraspingHands());
-            Add(PxHexSigil.Meta, () => new PxHexSigil());
 
             RegisterDiscovered();
         }
@@ -121,7 +108,7 @@ namespace Code.Combat.Fx.PixelFx
 
         /// <summary>
         /// 造无参工厂：优先真无参构造；只带可选参数的构造（如 <c>(uint[] palette = null, int seed = 5)</c>）
-        /// 反射看不到"无参"，用参数默认值补齐，否则 Activator 会抛 MissingMethodException。
+        /// 反射看不到"无参"，用参数默认值补齐，否则 Activator 会抛 MissingMethodException 让进程静默死亡。
         /// </summary>
         private static Func<IPxEffect> MakeFactory(Type type)
         {

@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 0.55s 后白热地喷发成柱、怒吼甩火吐余烬，再塌落成一团滚烟。
     /// 184×256、原点 (92, 232)、时长 5s 一次性。
     /// 火团/烟/火星/碎石配方改编自 Sprite Fusion 的开源爆炸，柱体的层次/脉冲/火线改编自其圣光（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxFlamePillar : IPxEffect
     {

@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 铁火盆（上游 src/fx/fire/brazier.js 的移植）：三脚架上架着一口盛满炭火的铁盆，火苗冲天、火星四溅，
     /// 铁沿和地面都被照亮。112×148、原点 (56, 136)、时长 3s 循环。
     /// 火舌/火苗/火团/烟/余烬/火星配方改编自 Sprite Fusion 的开源火焰（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxBrazier : IPxEffect
     {

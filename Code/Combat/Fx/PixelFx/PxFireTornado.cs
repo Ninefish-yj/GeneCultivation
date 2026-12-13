@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 火焰旋风（上游 src/fx/fire/fire-tornado.js 的移植）：脚细顶阔的火焰漏斗，表面有螺旋亮带往上转，
     /// 边缘甩出火苗，脚下有一圈火舌旋着烧，余烬绕着柱子进出视线。120×152、原点 (60, 136)、时长 2s 循环。
     /// 火团/烟/余烬配方改编自 Sprite Fusion 的开源火焰（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxFireTornado : IPxEffect
     {

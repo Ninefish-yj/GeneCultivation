@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 土爆（上游 src/fx/explosions/dirt-explosion.js 的移植）：地下的炸药炸开——地下白闪、V 形抛出的土块与砂砾、
     /// 翻涌落定的褐色尘柱，最后留下一个弹坑。260×240、原点 (130, 206)、时长 3.6s。
     /// 土块/砂砾/尘柱/贴地扬尘/弹坑的配方改编自 Sprite Fusion 的开源爆炸（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxDirtExplosion : IPxEffect
     {

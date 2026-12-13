@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 飞行火球（上游 src/fx/fire/fireball.js 的移植）：翻滚的白热头部拖着一条由火团冷却成烟的长尾，
     /// 侧面撕出火焰冠、身后甩下余烬。136×56、原点 (112, 28)、时长 1.2s 循环。
     /// 火团/烟/火星配方改编自 Sprite Fusion 的开源火焰（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxFireball : IPxEffect
     {

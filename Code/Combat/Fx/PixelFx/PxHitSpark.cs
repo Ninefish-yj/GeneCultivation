@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// <summary>
     /// 命中火花（上游 impacts/hit-spark）：沿出拳方向的一长条十字闪光 + 白钻核心，
     /// 随后是一锥火星与烧红的碎屑，落地弹跳后熄灭。0.5s。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxHitSpark : IPxEffect
     {

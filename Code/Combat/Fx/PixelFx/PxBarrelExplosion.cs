@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 油桶爆炸（上游 src/fx/explosions/barrel-explosion.js 的移植）：一只炸药桶越抖越凶、盖子鼓起来喷火，
     /// 然后炸开——火球与火柱、桶板与桶盖飞出去、燃油泼在地上继续烧。300×240、原点 (150, 204)、时长 5.2s。
     /// 火团→烟、火星、余烬、落地续燃的烧块、砂砾、焦痕、环 改编自 Sprite Fusion 的开源爆炸（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxBarrelExplosion : IPxEffect
     {

@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 舔舐乱窜的火舌、爆响的火星、飘升的余烬、卷起的烟，还有地上一摊暖光。
     /// 128×128、原点 (64, 112)、时长 3s 循环。
     /// 火舌/火苗/火团/烟/余烬/火星配方改编自 Sprite Fusion 的开源火焰（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxCampfire : IPxEffect
     {

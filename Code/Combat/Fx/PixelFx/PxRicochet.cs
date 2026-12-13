@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 地上留一道发光划痕，火花贴着地面连蹦带跳。
     /// 232×84、原点 (64, 60)、时长 1.1s 一次性。
     /// 斜掠星芒、曳光、划痕与火花喷射改编自 Sprite Fusion 的开源撞击（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxRicochet : IPxEffect
     {

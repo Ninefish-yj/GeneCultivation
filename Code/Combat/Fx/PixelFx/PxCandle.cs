@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 蜡烛（上游 src/fx/fire/candle.js 的移植）：黄铜碟里一支蜡烛——安静的火焰带一圈蓝色焰根，
     /// 轻轻摇摆、偶尔窜高，光晕里浮着尘埃，一滴蜡沿烛身滑下、停在自己的蜡珠上。
     /// 56×76、原点 (28, 64)、时长 4s 循环。分层火舌改编自 Sprite Fusion 开源火焰（MIT，© 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxCandle : IPxEffect
     {

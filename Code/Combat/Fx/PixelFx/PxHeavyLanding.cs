@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// <summary>
     /// 重落地（上游 impacts/heavy-landing，逐函数移植）：脚下压出一个浅碟并裂开，
     /// 两圈沿地滚出的尘环一快一慢（远半圈在身后、近半圈和碎屑在身前），卵石与砂砾弹跳。1.6s。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxHeavyLanding : IPxEffect
     {

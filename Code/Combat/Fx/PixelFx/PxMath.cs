@@ -1,5 +1,6 @@
 using System;
 
+// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
@@ -9,6 +10,7 @@ namespace Code.Combat.Fx.PixelFx
     public static class PxMath
     {
         public const float TAU = (float)(Math.PI * 2.0);
+        public const float PI = (float)Math.PI;
 
         public static float Clamp(float x, float a = 0f, float b = 1f)
         {

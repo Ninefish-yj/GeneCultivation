@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 大爆炸（上游 src/fx/explosions/big-explosion.js 的移植）：三拍连环——地面白穹、翻滚的火球
     /// 升成蘑菇云烟柱、沉重碎石与落地续燃；360×300、原点 (180, 262)、时长 7.2s。
     /// 火团→烟、火星、余烬、烧块、砂砾、碎石、焦痕的配方改编自 Sprite Fusion 的开源爆炸（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxBigExplosion : IPxEffect
     {

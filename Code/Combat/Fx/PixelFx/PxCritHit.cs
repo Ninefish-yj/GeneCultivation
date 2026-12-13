@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 一圈环碎成飞散的弧、火花拉成线、碎片翻滚落地，底下压一大团镜面光晕。
     /// 216×136、原点 (84, 106)、时长 0.9s 一次性。
     /// 星芒与其关键帧、火花喷射改编自 Sprite Fusion 的开源撞击（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxCritHit : IPxEffect
     {

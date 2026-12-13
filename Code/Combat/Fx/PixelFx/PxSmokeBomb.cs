@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// <summary>
     /// 烟雾弹（上游 src/fx/explosions/smoke-bomb.js 的移植）：一颗圆罐叮当落地、引信嘶嘶，然后炸开——
     /// 灰紫浓烟从罐口涌出、贴地翻滚、鼓成一大团把一切遮住，最后稀成几缕。260×176、原点 (130, 156)、时长 5s。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxSmokeBomb : IPxEffect
     {

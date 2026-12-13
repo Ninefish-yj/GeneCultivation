@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 灵焰（上游 src/fx/fire/spirit-flame.js 的移植）：一团悬在空中的冷蓝青色鬼火——亮边围绕空心的暗心，
     /// 一道波顺着细尾往上爬，尖端卷下絮片，冷火星上升。80×124、原点 (40, 94)、时长 3s 循环。
     /// 分层火舌、被噪声撕开的边缘与甩出的火团改编自 Sprite Fusion 开源火焰（MIT，© 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxSpiritFlame : IPxEffect
     {

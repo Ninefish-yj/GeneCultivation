@@ -5,6 +5,7 @@ namespace Code.Combat.Fx.PixelFx
     /// <summary>
     /// 漫画冲击帧（上游 impacts/impact-frame）：两帧白底黑爆线冲向命中点、两帧反相，
     /// 之后黑线抽成白线往画面外拉走。整屏 8 帧全部预算好，播放时只查表。0.3s。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxImpactFrame : IPxEffect
     {
