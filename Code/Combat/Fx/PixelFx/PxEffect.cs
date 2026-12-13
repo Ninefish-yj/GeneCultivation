@@ -72,6 +72,7 @@ namespace Code.Combat.Fx.PixelFx
             Add(PxFireworkRocket.Meta, () => new PxFireworkRocket());
             Add(PxFireworkBurst.Meta, () => new PxFireworkBurst());
             Add(PxNuke.Meta, () => new PxNuke());
+            Add(PxArrow.Meta, () => new PxArrow());
         }
 
         private static void Add(PxEffectMeta meta, Func<IPxEffect> factory)

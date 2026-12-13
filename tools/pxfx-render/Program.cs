@@ -18,7 +18,8 @@ namespace PxfxRender
             { "black", PxColor.Rgb(0, 0, 0) },
             { "white", PxColor.White },
             { "none", PxColor.None },
-            { "dark", PxColor.Rgb(21, 19, 29) }
+            { "dark", PxColor.Rgb(21, 19, 29) },
+            { "light", PxColor.Hex("#ebe8f0") }
         };
 
         public static int Main(string[] args)
@@ -79,11 +80,12 @@ namespace PxfxRender
                 int nz = 0, nl = 0;
                 for (int q = 0; q < frame.Color.Length; q++) { if (frame.Color[q] != 0u) nz++; if (frame.Light[q] != 0u) nl++; }
                 if (i % 10 == 0) Console.WriteLine("f" + i + " color=" + nz + " light=" + nl);
-                if (bgKey == "sky")
+                if (bgKey == "sky" || bgKey == "ground")
                 {
                     var fxBuf = new byte[meta.W * meta.H * 4];
                     frame.Composite(fxBuf, PxColor.None);
-                    PxBackdrop.Sky(rgba, meta.W, meta.H);
+                    if (bgKey == "sky") PxBackdrop.Sky(rgba, meta.W, meta.H);
+                    else PxBackdrop.Ground(rgba, meta.W, meta.H, meta.Oy);
                     PxBackdrop.Blend(rgba, fxBuf, meta.W, meta.H);
                 }
                 else { frame.EdgeFade(); frame.Composite(rgba, bg); }
