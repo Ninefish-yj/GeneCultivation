@@ -114,7 +114,7 @@ namespace Code.Combat.Fx
 
         /// <summary>定向拖影：沿给定方向铺一串递减火花，用于位移留痕与刀光迟滞。</summary>
         internal static void Trail(Sprite sprite, Vector2 from, Vector2 to, int steps,
-            float tiles, float life, Color tint)
+            float tiles, float life, Color tint, float pFlight = 0f)
         {
             if (sprite == null) return;
             steps = Mathf.Clamp(steps, 2, 18);
@@ -124,6 +124,7 @@ namespace Code.Combat.Fx
                 var p = CombatFxCore.Spawn(sprite, Vector2.Lerp(from, to, k), Px(sprite, tiles),
                     life * (0.5f + k * 0.6f), FxLayer.Behind, OrderSpark);
                 if (p == null) continue;
+                p.Delay = pFlight * k;
                 p.Size0 = 0.85f * (1f - k * 0.45f);
                 p.Size1 = 0.15f;
                 p.Grad = Fade(tint, 0.85f * (0.4f + k * 0.6f));

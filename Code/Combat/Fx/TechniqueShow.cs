@@ -128,31 +128,60 @@ namespace Code.Combat.Fx
             Scorch(center, scale * 0.55f, 2.8f, tint);
         }
 
-        /// <summary>远程：手边聚成一点，甩出一条三层光矢，落点炸开，尾焰上浮。</summary>
+        /// <summary>
+        /// 远程：四拍——手边聚气、弦上一闪 → 三层光矢真的"飞"出去（拖尾按飞行进度延时）→
+        /// 命中炸开（白闪、冲击环、放射裂纹、双向扬尘、短火柱）→ 尾焰与焦痕。
+        /// </summary>
         private static void PlayRanged(AbilityCodexEntry e, Vector2 hand, Vector2 center, Color tint, float scale)
         {
             Sprite art = Art(e);
             Sprite sec = Sec(e, art);
 
-            Gather(art, hand, scale * 0.4f, 0.14f, tint, 0.9f, 0.1f);
+            // 一、蓄力：手边收光，弦口闪一下定方向。
+            Gather(art, hand, scale * 0.38f, 0.14f, tint, 0.85f, 0.12f);
+            Sprite glint = CombatFxArt.Glint;
+            if (glint != null)
+            {
+                var g = CombatFxCore.Spawn(glint, hand, Px(glint, scale * 0.5f), 0.22f, FxLayer.Behind, OrderSpark);
+                if (g != null)
+                {
+                    g.Size0 = 0.20f;
+                    g.Size1 = 1.00f;
+                    g.Grad = Fade(Color.white, 1f);
+                    g.BlendMode = FxBlend.Additive;
+                }
+            }
 
-            // 三层：外焰宽淡、主色中、白芯细，叠出"有厚度的一条"。
-            Trail(sec, hand, center, 12, scale * 0.62f, 0.30f, tint);
-            Trail(art, hand, center, 12, scale * 0.42f, 0.36f, tint);
-            Trail(art, Vector2.Lerp(hand, center, 0.35f), center, 8, scale * 0.22f, 0.30f,
-                Color.Lerp(Color.white, tint, 0.35f));
+            // 二、飞行：三层叠出"有厚度的一条"，按飞行进度逐步点亮，读作真的飞过去。
+            const float flight = 0.18f;
+            Trail(sec, hand, center, 14, scale * 0.58f, 0.34f, tint, flight);
+            Trail(art, hand, center, 14, scale * 0.38f, 0.40f, tint, flight);
+            Trail(art, Vector2.Lerp(hand, center, 0.30f), center, 9, scale * 0.20f, 0.34f,
+                Color.Lerp(Color.white, tint, 0.30f), flight);
 
-            Flash(art, center, scale * 0.72f, 0.52f, tint, 0.7f, 1.55f, OrderSpark);
-            Flash(sec, center, scale * 0.40f, 0.40f, Color.Lerp(Color.white, tint, 0.4f), 0.8f, 1.2f, OrderSpark);
+            // 三、命中：统一挂 flight 延时，弹到才炸。
+            Flash(art, center, scale * 0.72f, 0.50f, Color.Lerp(Color.white, tint, 0.35f), 0.55f, 1.60f, OrderSpark, flight);
+            Flash(sec, center, scale * 0.40f, 0.38f, tint, 0.80f, 1.20f, OrderSpark, flight);
+            Ring(center, scale * 0.92f, 0.58f, tint, 2.0f, flight);
+            Crack(center, scale * 0.85f, 7, 0.80f, tint, flight + 0.03f);
+            Dust(center, -1f, scale * 0.58f, 0.95f, tint, flight);
+            Dust(center, 1f, scale * 0.58f, 0.95f, tint, flight);
+            Pillar(art, center, scale * 0.42f, tint, 2.4f, flight);
 
-            for (int i = 0; i < 4; i++)
-                Spark(sec, center + Random.insideUnitCircle * scale * 0.5f, scale * 0.38f, 0.7f, tint);
-
+            // 四、余韵：命中点尾焰上浮，地面留小片焦痕。
+            for (int i = 0; i < 8; i++)
+            {
+                Vector2 at = center + Random.insideUnitCircle * scale * 0.42f;
+                Spark(sec, at, scale * 0.34f, 0.75f + i * 0.05f, tint);
+            }
             Impact(e, center, tint, scale);
+            Scorch(center, scale * 0.45f, 2.0f, tint);
         }
 
-        /// <summary>场域：脚下双层环撑开，四向低火柱压住范围，环上余烬上浮，地面留焦痕。
-        /// 六阶起环才活得住（场域雏形）；五阶以下只是落点，环推出去就散，不留场。</summary>
+        /// <summary>
+        /// 场域：四拍——脚下聚气、落点白闪 → 双层环撑开定范围 → 环面炸开（裂纹钉地、四向扬尘、
+        /// 边界火柱、上浮符文）→ 余韵（贴地燃烧与焦痕）。六阶起环才活得住，五阶以下推出去就散。
+        /// </summary>
         private static void PlayField(AbilityCodexEntry e, Vector2 center, Color tint, float scale, bool pLasting)
         {
             Sprite art = Art(e);
@@ -160,11 +189,25 @@ namespace Code.Combat.Fx
 
             // 环径对齐机制半径：视觉略小于判定，宁可看着没踩进去其实已经烧到。
             float r = Mathf.Max(scale, 1.4f);
-            Gather(art, center, r * 0.62f, 0.16f, tint, 1.15f, 0.25f);
-
             float life = pLasting ? Mathf.Clamp(e.Duration * 0.6f, 1.9f, 3.1f) : 0.85f;
-            Ring(center, r * 0.95f, life, tint, 2.15f);
-            Ring(center, r * 0.52f, 1.35f, tint, 1.55f);
+
+            // 一、蓄力：贴地收光。
+            Gather(art, center, r * 0.55f, 0.16f, tint, 1.15f, 0.25f);
+
+            // 二、定范围：白闪压一下，双层环撑开，外环走满机制半径。
+            Flash(sec, center, r * 0.30f, 0.42f, Color.Lerp(Color.white, tint, 0.35f), 0.60f, 1.30f, OrderSpark);
+            Ring(center, r * 0.95f, life, tint, 2.15f, 0.04f);
+            Ring(center, r * 0.52f, Mathf.Min(1.35f, life), tint, 1.55f, 0.02f);
+
+            // 三、钉地：放射裂纹把场域"焊"在地面上，四向扬尘把范围推到边界。
+            Crack(center, r, 8, 0.70f, tint, 0.06f);
+            for (int i = 0; i < 4; i++)
+            {
+                float ang = Mathf.PI * 0.25f + i * Mathf.PI * 0.5f;
+                Vector2 dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang) * 0.45f);
+                Dust(center + dir * r * 0.55f, Mathf.Sign(dir.x) == 0f ? 1f : Mathf.Sign(dir.x),
+                    r * 0.45f, 0.95f, tint, 0.08f + i * 0.02f);
+            }
 
             // 环上四点：贴着圆周生余烬，范围边界才"看得见"。
             for (int i = 0; i < 4; i++)
@@ -201,37 +244,55 @@ namespace Code.Combat.Fx
                 RuneFloat(runes[i % runes.Length], at, 0.24f, runeLife * 0.85f, Color.Lerp(Color.white, tint, 0.35f), Random.Range(-0.18f, 0.18f));
             }
 
-            for (int i = 0; i < 2; i++)
+            // 边界火柱：四向各起一柱，把"场"的范围立起来。
+            for (int i = 0; i < 4; i++)
             {
-                Vector2 at = center + new Vector2((i == 0 ? -1f : 1f) * r * 0.5f, 0f);
-                Pillar(art, at, r * 0.42f, tint, 2.6f);
+                float ang = Mathf.PI * 0.25f + i * Mathf.PI * 0.5f;
+                Vector2 at = center + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang) * 0.6f) * r * 0.82f;
+                Pillar(art, at, r * 0.34f, tint, 2.6f, 0.06f + i * 0.03f);
             }
 
-            Flash(sec, center, r * 0.26f, 0.85f, Color.Lerp(Color.white, tint, 0.4f), 0.75f, 1.1f, OrderSpark);
+            // 四、余韵：贴地燃烧与焦痕。
             Scorch(center, r * 0.85f, Mathf.Clamp(e.Duration, 2f, 6f), tint);
             Impact(e, center, tint, r * 0.7f);
         }
 
-        /// <summary>身法：脚边起灰，移位一段残影，落点扬尘并留燃痕。</summary>
+        /// <summary>
+        /// 身法：四拍——起脚（脚边环与扬尘、一点白闪）→ 贴地残影飞掠（拖尾按位移进度延时）→
+        /// 落点压地（白闪、小环、短裂纹、双向扬尘）→ 余韵（余烬与燃痕）。
+        /// </summary>
         private static void PlayMobility(AbilityCodexEntry e, Vector2 hand, Vector2 center, Color tint, float scale)
         {
             Sprite art = Art(e);
             Sprite sec = Sec(e, art);
 
-            Ring(hand, scale * 0.7f, 0.55f, tint, 0.9f);
-            Gather(art, hand, scale * 0.45f, 0.12f, tint, 0.8f, 0.2f);
+            // 一、起脚：脚边环压一下，向后踢起尘土。
+            Ring(hand, scale * 0.62f, 0.55f, tint, 0.9f);
+            Gather(art, hand, scale * 0.42f, 0.12f, tint, 0.80f, 0.20f);
+            Dust(hand, Mathf.Sign(hand.x - center.x) == 0f ? -1f : Mathf.Sign(hand.x - center.x),
+                scale * 0.45f, 0.85f, tint, 0.02f);
+            Dust(hand, Mathf.Sign(hand.x - center.x) == 0f ? 1f : -Mathf.Sign(hand.x - center.x),
+                scale * 0.35f, 0.75f, tint, 0.06f);
 
-            Trail(sec, hand, center, 10, scale * 0.5f, 0.40f, tint);
-            Trail(art, Vector2.Lerp(hand, center, 0.5f), center, 6, scale * 0.28f, 0.30f, Color.white);
+            // 二、飞掠：贴地残影，越近落点越亮。
+            const float flight = 0.16f;
+            Trail(sec, hand, center, 12, scale * 0.48f, 0.40f, tint, flight);
+            Trail(art, Vector2.Lerp(hand, center, 0.45f), center, 8, scale * 0.26f, 0.32f, Color.white, flight);
 
-            Ring(center, scale * 0.55f, 0.75f, tint, 1.4f);
-            for (int i = 0; i < 6; i++)
+            // 三、落地：统一挂 flight 延时。
+            Flash(art, center, scale * 0.40f, 0.38f, Color.Lerp(Color.white, tint, 0.40f), 0.55f, 1.10f, OrderSpark, flight);
+            Ring(center, scale * 0.62f, 0.70f, tint, 1.45f, flight);
+            Crack(center, scale * 0.70f, 5, 0.55f, tint, flight + 0.02f);
+            Dust(center, -1f, scale * 0.52f, 0.90f, tint, flight);
+            Dust(center, 1f, scale * 0.52f, 0.90f, tint, flight);
+
+            // 四、余韵：余烬上浮、地面燃痕。
+            for (int i = 0; i < 8; i++)
             {
-                Vector2 at = center + Random.insideUnitCircle * scale * 0.35f;
-                Spark(sec, at, scale * 0.32f, 0.6f + i * 0.05f, tint);
+                Vector2 at = center + Random.insideUnitCircle * scale * 0.32f;
+                Spark(sec, at, scale * 0.30f, 0.65f + i * 0.05f, tint);
             }
-            Scorch(center, scale * 0.4f, 1.8f, tint);
-            Flash(art, center, scale * 0.35f, 0.4f, Color.Lerp(Color.white, tint, 0.4f), 0.6f, 1.05f, OrderSpark);
+            Scorch(center, scale * 0.40f, 1.8f, tint);
         }
 
         /// <summary>加持：心口三层内燃、脚下随行双环、周身余烬上浮，撑到持续时间的大半。</summary>
