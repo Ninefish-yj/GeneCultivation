@@ -262,6 +262,43 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
+        /// <summary>
+        /// 可变寿命重载：life 由该粒子的固定随机流 g 现取（对应上游 cycle 的 life 为函数），
+        /// 其余与固定寿命版一致。
+        /// </summary>
+        public static void Cycle(float t, float period, int count, int seed, Func<PxMath.Rng, float> life,
+            Action<float, float, PxMath.Rng, int> fn)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                var g = PxArt.RngOf(seed, i, 911);
+                float born = g.Next() * period;
+                float L = life(g);
+                float age = PxMath.Wrap(t - born, period);
+                for (; age < L; age += period) fn(age, L, PxArt.RngOf(seed, i), i);
+            }
+        }
+
+        // ---- 抛体轨迹：fly / flyV（上游 core/particles.js 同名纯函数）----
+
+        /// <summary>
+        /// 从 (x, y) 以 (vx, vy) 抛出，重力 g（px/s²，向下为正）、线性阻力 drag(1/s)；返回 t 时刻位置 [x, y]。
+        /// </summary>
+        public static float[] Fly(float x, float y, float vx, float vy, float t, float g = 0f, float drag = 0f)
+        {
+            if (drag <= 0f) return new[] { x + vx * t, y + vy * t + 0.5f * g * t * t };
+            float f = (1f - (float)Math.Exp(-drag * t)) / drag, vt = g / drag;
+            return new[] { x + vx * f, y + vt * t + (vy - vt) * f };
+        }
+
+        /// <summary>t 时刻的速度 [vx, vy]，用于拖尾沿线朝向。</summary>
+        public static float[] FlyV(float vx, float vy, float t, float g = 0f, float drag = 0f)
+        {
+            if (drag <= 0f) return new[] { vx, vy + g * t };
+            float e = (float)Math.Exp(-drag * t), vt = g / drag;
+            return new[] { vx * e, vt + (vy - vt) * e };
+        }
+
         // ---- 无缝浮动 ----
 
         /// <summary>循环相位 ph(0..1) 里上下浮动的像素偏移，一个循环 n 次。</summary>
