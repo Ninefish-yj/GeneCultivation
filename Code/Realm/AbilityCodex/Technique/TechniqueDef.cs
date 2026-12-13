@@ -1,0 +1,101 @@
+﻿using UnityEngine;
+
+namespace Code.Realm.AbilityCodex
+{
+    /// <summary>
+    /// 单条招式（技巧）。与超能分离：超能是修炼途径，招式是以途径为前置、可主动施放的成型手段。
+    /// 结算与演出复用既有管线——<see cref="ToEntry"/> 生成一次性目录条目，交给
+    /// <see cref="AbilityKit"/> 与 <see cref="Code.Combat.Fx.AbilityCodexShow"/>，不复制第二套。
+    /// </summary>
+    public sealed class TechniqueDef
+    {
+        public readonly string Id;
+        public readonly string NameZh;
+        public readonly string NameEn;
+        public readonly string DescZh;
+        public readonly TechniqueId Kind;
+
+        /// <summary>前置途径条目 id（如 sprite_001）。没有这条途径就放不出。</summary>
+        public readonly string RequireEntryId;
+        /// <summary>境界门槛（1~13）。低于此阶只显示不可用。</summary>
+        public readonly int RequireRealmTier;
+
+        public readonly AbilityCostKind CostKind;
+        public readonly float CostValue;
+        public readonly AbilityEffectKind EffectKind;
+        public readonly AbilityFxPattern Pattern;
+
+        public readonly string Art;
+        public readonly string SecondaryArt;
+        public readonly uint Rgb;
+        public readonly float Power;
+        public readonly float Radius;
+        public readonly float Duration;
+        public readonly string StatusId;
+        public readonly float StatusDuration;
+        public readonly float Cooldown;
+        /// <summary>承载伤害曲线用的阶位（影响 DamageOf 的基数）。</summary>
+        public readonly int Tier;
+
+        public TechniqueDef(
+            string pId, string pNameZh, string pNameEn, string pDescZh,
+            TechniqueId pKind, string pRequireEntryId, int pRequireRealmTier,
+            AbilityCostKind pCostKind, float pCostValue,
+            AbilityEffectKind pEffectKind, AbilityFxPattern pPattern,
+            string pArt, string pSecondaryArt, uint pRgb,
+            float pPower, float pRadius, float pDuration,
+            string pStatusId, float pStatusDuration, float pCooldown, int pTier)
+        {
+            Id = pId;
+            NameZh = pNameZh;
+            NameEn = pNameEn;
+            DescZh = pDescZh;
+            Kind = pKind;
+            RequireEntryId = pRequireEntryId;
+            RequireRealmTier = pRequireRealmTier;
+            CostKind = pCostKind;
+            CostValue = pCostValue;
+            EffectKind = pEffectKind;
+            Pattern = pPattern;
+            Art = pArt;
+            SecondaryArt = pSecondaryArt;
+            Rgb = pRgb;
+            Power = pPower;
+            Radius = pRadius;
+            Duration = pDuration;
+            StatusId = pStatusId;
+            StatusDuration = pStatusDuration;
+            Cooldown = pCooldown;
+            Tier = pTier;
+        }
+
+        internal string CostText
+        {
+            get
+            {
+                switch (CostKind)
+                {
+                    case AbilityCostKind.None: return "无";
+                    case AbilityCostKind.Health:
+                    case AbilityCostKind.Blood: return "气血 " + Mathf.RoundToInt(CostValue * 100f) + "%";
+                    case AbilityCostKind.BodyHeat: return "体温";
+                    case AbilityCostKind.Lifespan: return "寿数";
+                    case AbilityCostKind.Environment: return "环境";
+                    case AbilityCostKind.Soul: return "魂";
+                    default: return CostKind.ToString();
+                }
+            }
+        }
+
+        /// <summary>生成一次性目录条目供既有结算与演出复用；不注册进 AbilityCodexDb。</summary>
+        internal AbilityCodexEntry ToEntry()
+        {
+            return new AbilityCodexEntry(
+                Id, NameZh, NameEn, AbilitySeries.Element, Tier,
+                CostKind, CostValue, EffectKind, Pattern,
+                Art, SecondaryArt, Rgb,
+                Power, Radius, Duration, StatusId, StatusDuration, false,
+                DescZh, string.Empty, CostText, string.Empty, string.Empty);
+        }
+    }
+}

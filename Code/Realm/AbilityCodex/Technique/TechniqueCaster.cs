@@ -1,0 +1,78 @@
+﻿using Code.Combat.Fx;
+using Code.Data;
+using UnityEngine;
+
+namespace Code.Realm.AbilityCodex
+{
+    /// <summary>
+    /// 招式施放：校验前置途径、境界与冷却，付代价，然后走既有演出与结算管线。
+    /// 不复制第二套结算——把招式折成一次性目录条目，交给 <see cref="AbilityCodexShow"/> 与 <see cref="AbilityKit"/>。
+    /// </summary>
+    public static class TechniqueCaster
+    {
+        public static bool Cast(Actor pCaster, TechniqueDef pDef, Actor pTarget, out string pReason)
+        {
+            pReason = null;
+            if (pCaster == null || !pCaster.isAlive()) { pReason = "单位无效"; return false; }
+            if (pDef == null) { pReason = "招式无效"; return false; }
+            if (World.world == null || World.world.isPaused()) { pReason = "世界暂停"; return false; }
+
+            if (!TechniqueDb.CanUse(pCaster, pDef))
+            {
+                pReason = CultivationData.GetRealmTier(pCaster) < pDef.RequireRealmTier
+                    ? "境界不足"
+                    : "未持有该招式的前置途径";
+                return false;
+            }
+
+            AbilityRuntimeState state = AbilityRuntimeState.Of(pCaster, pDef.Id);
+            float now = Time.realtimeSinceStartup;
+            if (state != null && pDef.Cooldown > 0f && state.LastCastAt > 0f
+                && now - state.LastCastAt < pDef.Cooldown)
+            {
+                pReason = "冷却中";
+                return false;
+            }
+
+            float hpRatio = AbilityKit.HealthCostRatio(pDef.ToEntry());
+            if (hpRatio > 0f && pCaster.getHealthRatio() <= hpRatio + 0.12f)
+            { pReason = "气血不足，无法支付代价"; return false; }
+
+            Actor target = pTarget;
+            if (target == null || target == pCaster || !target.isAlive())
+                target = pCaster.attack_target as Actor;
+            if (target == null || target == pCaster || !target.isAlive()) target = null;
+
+            AbilityCodexEntry entry = pDef.ToEntry();
+            // 场域类招式一律在自身脚下铺开（<see cref="AbilityAnchor"/> 的跟随口径之外再补一条）。
+            bool selfCentered = AbilityAnchor.IsSelfCentered(entry) || entry.Pattern == AbilityFxPattern.Field;
+            Vector2 center = selfCentered
+                ? FxAnchors.Of(pCaster, pCaster.current_position)
+                : target != null
+                    ? FxAnchors.Of(target, target.current_position) + new Vector2(0f, 0.35f)
+                    : FxAnchors.Of(pCaster, pCaster.current_position) + new Vector2(1f, 0.2f);
+
+            int stage = 1;
+            try { stage = AbilityCodexStages.StageOf(pCaster); }
+            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[Technique] stage " + ex.Message); }
+
+            var ctx = new AbilityCastContext(pCaster, target, center, entry, null, state, stage);
+
+            AbilityCostEngine.Pay(pCaster, entry);
+
+            // 演出先行，结算紧随：与途径释放保持同一顺序。
+            try { AbilityCodexShow.Play(ctx); }
+            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[Technique] show " + ex.Message); }
+
+            try { AbilityKit.ExecuteDefault(ctx); }
+            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[Technique] resolve " + ex.Message); }
+
+            if (state != null)
+            {
+                state.CastCount++;
+                state.LastCastAt = now;
+            }
+            return true;
+        }
+    }
+}

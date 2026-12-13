@@ -181,6 +181,10 @@ namespace Code
             UnityEngine.Object.DontDestroyOnLoad(protoObj);
             protoObj.AddComponent<Code.Realm.Genome.GenomeEditorToggler>();
 
+            GameObject techObj = new GameObject("[GeneCultivation] TechniqueBar");
+            UnityEngine.Object.DontDestroyOnLoad(techObj);
+            techObj.AddComponent<Code.UI.TechniqueBar>();
+
             Realm.RealmEvents.Init();
             Realm.RealmFeatures.Init();
 
