@@ -17,7 +17,8 @@ namespace PxfxRender
             { "ground", PxColor.Rgb(18, 16, 15) },
             { "black", PxColor.Rgb(0, 0, 0) },
             { "white", PxColor.White },
-            { "none", PxColor.None }
+            { "none", PxColor.None },
+            { "dark", PxColor.Rgb(21, 19, 29) }
         };
 
         public static int Main(string[] args)

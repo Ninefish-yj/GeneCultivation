@@ -99,6 +99,7 @@ namespace Code.Combat.Fx.PixelFx
             if (x < 0 || y < 0 || x >= _w || y >= _h) return;
             int i = y * _w + x;
             uint d = _l[i];
+                Console.WriteLine("ADD at(5,5) k=" + k + " c=" + PxColor.Red(c) + " before=" + PxColor.Red(d));
             int r = Math.Min(255, (int)(d & 255u) + (int)((c & 255u) * k));
             int g = Math.Min(255, (int)((d >> 8) & 255u) + (int)(((c >> 8) & 255u) * k));
             int b = Math.Min(255, (int)((d >> 16) & 255u) + (int)(((c >> 16) & 255u) * k));
@@ -136,6 +137,17 @@ namespace Code.Combat.Fx.PixelFx
         public void Dot(float x, float y, uint c, float a = 1f)
         {
             if (a > 0f) Put(CellX(x, y), CellY(x, y), c, a);
+        }
+
+        /// <summary>实心矩形（局部坐标：左上角 + 宽高；宽高为负时向后取整，与上游 rect 的取整一致）。</summary>
+        public void Rect(float x, float y, float w, float h, uint c, float a = 1f)
+        {
+            int x0 = (int)Math.Round(x), y0 = (int)Math.Round(y);
+            int x1 = (int)Math.Round(x + w), y1 = (int)Math.Round(y + h);
+            if (x1 < x0) { int t = x0; x0 = x1; x1 = t; }
+            if (y1 < y0) { int t = y0; y0 = y1; y1 = t; }
+            for (int yy = y0; yy < y1; yy++)
+                for (int xx = x0; xx < x1; xx++) Put(CellX(xx, yy), CellY(xx, yy), c, a);
         }
 
         public void Light(float x, float y, uint c, float k = 1f)
@@ -320,6 +332,18 @@ namespace Code.Combat.Fx.PixelFx
             });
         }
 
+        /// <summary>椭圆，颜色回调带角度（d：0 心到 1 边，ang：弧度）——用于只画远/近半边的环。</summary>
+        public void Ellipse(float cx, float cy, float rx, float ry, Func<float, float, uint> cFn, float a = 1f)
+        {
+            if (rx <= 0f || ry <= 0f) return;
+            Each(cx - rx, cy - ry, cx + rx, cy + ry, (x, y, sx, sy) =>
+            {
+                float dx = (x - cx) / rx, dy = (y - cy) / ry, d2 = dx * dx + dy * dy;
+                if (d2 > 1f) return;
+                Put(sx, sy, cFn((float)Math.Sqrt(d2), (float)Math.Atan2(dy, dx)), a);
+            });
+        }
+
         /// <summary>1 像素直线，颜色随沿线进度变化（u=0 起点、1 终点）。</summary>
         public void Line(float x0, float y0, float x1, float y1, Func<float, uint> cFn, float a = 1f)
         {
@@ -356,6 +380,7 @@ namespace Code.Combat.Fx.PixelFx
                     float dx = (sx + 0.5f - cx) / r, d = dx * dx + dy * dy;
                     if (d >= 1f) continue;
                     float f = 1f - (float)Math.Sqrt(d);
+                        Console.WriteLine("glow center k=" + k + " f=" + f + " c=" + PxColor.Red(c));
                     Add(sx, sy, c, f * f * k);
                 }
             }
