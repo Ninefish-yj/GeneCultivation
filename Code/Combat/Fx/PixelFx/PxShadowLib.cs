@@ -28,6 +28,22 @@ namespace Code.Combat.Fx.PixelFx
             return o;
         }
 
+        /// <summary>按周期重复的二维值噪声（上游 tileNoise）：px/py 为 0 表示该方向不重复，范围 [-1,1]。</summary>
+        public static float TileNoise(float x, float y, int px, int py, int seed = 0)
+        {
+            float fx0 = (float)Math.Floor(x), fy0 = (float)Math.Floor(y);
+            int ix = (int)fx0, iy = (int)fy0;
+            float fx = x - fx0, fy = y - fy0;
+            float ux = fx * fx * (3f - 2f * fx), uy = fy * fy * (3f - 2f * fy);
+            int x0 = px != 0 ? PxMath.WrapInt(ix, px) : ix;
+            int x1 = px != 0 ? PxMath.WrapInt(ix + 1, px) : ix + 1;
+            int y0 = py != 0 ? PxMath.WrapInt(iy, py) : iy;
+            int y1 = py != 0 ? PxMath.WrapInt(iy + 1, py) : iy + 1;
+            float a = PxMath.Rand(x0, y0, seed), b = PxMath.Rand(x1, y0, seed);
+            float c = PxMath.Rand(x0, y1, seed), d = PxMath.Rand(x1, y1, seed);
+            return PxMath.Lerp(PxMath.Lerp(a, b, ux), PxMath.Lerp(c, d, ux), uy) * 2f - 1f;
+        }
+
         // ---- cycle：粒子 i 恰好在 i*period/n 出生，循环无缝（上游 core/particles.js 的 cycle）
 
         public static void Cycle(float t, float period, int count, int seed, Func<PxMath.Rng, float> life,
