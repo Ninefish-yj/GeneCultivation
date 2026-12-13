@@ -43,6 +43,8 @@ namespace GeneCultivation.Tests
         [InlineData("candle", 56, 76, 28, 64, 4f)]
         [InlineData("spirit-flame", 80, 124, 40, 94, 3f)]
         [InlineData("flamethrower", 184, 104, 30, 60, 1.6f)]
+        [InlineData("flame-pillar", 184, 256, 92, 232, 5f)]
+        [InlineData("meteor", 272, 232, 150, 208, 5f)]
         public void Meta_MatchesUpstream(string id, int w, int h, int ox, int oy, float duration)
         {
             var m = PxEffects.MetaOf(id);
@@ -62,6 +64,8 @@ namespace GeneCultivation.Tests
         [InlineData("candle", 60)]
         [InlineData("spirit-flame", 45)]
         [InlineData("flamethrower", 24)]
+        [InlineData("flame-pillar", 75)]
+        [InlineData("meteor", 75)]
         public void RunsWholeDuration_WithLightAndColour(string id, int frames)
         {
             var f = Run(id, frames);
