@@ -23,9 +23,6 @@ namespace Code.Combat.Fx
                 (byte)(a * 255f));
         }
 
-        private static Color32 ShadePixel(int x, int y, int w, int h, float a)
-            => SmallShadePixel(x, y, w, h, a);
-
         private static Color32 CelLinePixel(int x, int y, int w, int h, float a)
         {
             if (a <= 0.004f) return new Color32(255, 255, 255, 0);

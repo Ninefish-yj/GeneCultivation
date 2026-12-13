@@ -7,22 +7,12 @@ namespace Code.Combat.Fx
 {
     internal static partial class CombatFxArt
     {
-        // Hand* 贴图（#346）：以下 16 张均为加载期程序化烘焙的单帧 Sprite（Make* 原语生成），
-        // 不是外部手绘帧书。经 AbilityCodexArt.TryResolve 按键路由，或属性直引；禁止误删、替换、改名。
-        // 与 gc_* 外部死绑定帧书 id 严格区分：gc_* 目录已出包、运行时不消费。
-
+        // Hand* 图元：加载期程序化烘焙的单帧 Sprite（Make* 原语生成），非外部手绘帧书。
+        // 经 AbilityCodexArt.TryResolve 按键路由或属性直引；gc_* 外部帧书已出包、运行时不消费。
         private static Sprite _handRuneRing;
         internal static Sprite HandRuneRing { get { EnsureInit(); return _handRuneRing; } }
         private static Sprite _handDivineCircle;
         internal static Sprite HandDivineCircle { get { EnsureInit(); return _handDivineCircle; } }
-        private static Sprite _handDivineVision;
-        internal static Sprite HandDivineVision { get { EnsureInit(); return _handDivineVision; } }
-        private static Sprite _handBurst;
-        internal static Sprite HandBurst { get { EnsureInit(); return _handBurst; } }
-
-
-        private static Sprite _handCrack;
-        internal static Sprite HandCrack { get { EnsureInit(); return _handCrack; } }
         private static Sprite _handRuneGlow;
         internal static Sprite HandRuneGlow { get { EnsureInit(); return _handRuneGlow; } }
         private static Sprite _handAsh;
@@ -31,57 +21,19 @@ namespace Code.Combat.Fx
         internal static Sprite HandEmber { get { EnsureInit(); return _handEmber; } }
         private static Sprite _handScorch;
         internal static Sprite HandScorch { get { EnsureInit(); return _handScorch; } }
-        private static Sprite _handWaterStain;
-        internal static Sprite HandWaterStain { get { EnsureInit(); return _handWaterStain; } }
-
-
-        private static Sprite _handVoidWarp;
-        internal static Sprite HandVoidWarp { get { EnsureInit(); return _handVoidWarp; } }
-        private static Sprite _handSparkAir;
-        internal static Sprite HandSparkAir { get { EnsureInit(); return _handSparkAir; } }
-        private static Sprite _handMist;
-        internal static Sprite HandMist { get { EnsureInit(); return _handMist; } }
         private static Sprite _handEmbersFloat;
         internal static Sprite HandEmbersFloat { get { EnsureInit(); return _handEmbersFloat; } }
-        private static Sprite _handSoulWisp;
-        internal static Sprite HandSoulWisp { get { EnsureInit(); return _handSoulWisp; } }
-        private static Sprite _handCultivatorMark;
-        internal static Sprite HandCultivatorMark { get { EnsureInit(); return _handCultivatorMark; } }
 
-        // 外部覆写尝试：按 fx/<key> 查包内 GameResources/fx/ 图标；未收录则查找 miss，
-        // 返回程序化烘焙兜底；命中时才把键记入 _externalKeys（供帧书路径避让）。
-        // 注意：这里覆写的仍是上面的 Hand* / Detailed* 单帧贴图，与 gc_* 帧书死字段无关。
+        // 外部覆写尝试：按 fx/<key> 查包内 GameResources/fx/ 图标；未收录则回退程序化烘焙。
         private static void ApplyExternalOverrides()
         {
-            _detailedFireVortex = Ext("DetailedFireVortex", _detailedFireVortex);
-            _detailedIceLotus = Ext("DetailedIceLotus", _detailedIceLotus);
-            _detailedStormCloud = Ext("DetailedStormCloud", _detailedStormCloud);
-            _detailedWaterSpout = Ext("DetailedWaterSpout", _detailedWaterSpout);
-            _detailedWindCyclone = Ext("DetailedWindCyclone", _detailedWindCyclone);
-            _detailedRockSpikes = Ext("DetailedRockSpikes", _detailedRockSpikes);
-            _detailedMetalLotus = Ext("DetailedMetalLotus", _detailedMetalLotus);
-            _detailedWorldTree = Ext("DetailedWorldTree", _detailedWorldTree);
-            _detailedHolyWheel = Ext("DetailedHolyWheel", _detailedHolyWheel);
-            _detailedAbyssRift = Ext("DetailedAbyssRift", _detailedAbyssRift);
-            _detailedVoidDistortion = Ext("DetailedVoidDistortion", _detailedVoidDistortion);
-            _detailedSoulLantern = Ext("DetailedSoulLantern", _detailedSoulLantern);
-
             _handRuneRing = Ext("RuneRing", _handRuneRing);
-            _handDivineCircle = Ext("DivineCircle", _handDivineCircle);
-            _handDivineVision = Ext("DivineVision", _handDivineVision);
-            _handBurst = Ext("Burst", _handBurst);
-            _handCrack = Ext("HandCrack", _handCrack);
+            _handDivineCircle = Ext("HandDivineCircle", _handDivineCircle);
             _handRuneGlow = Ext("HandRuneGlow", _handRuneGlow);
             _handAsh = Ext("HandAsh", _handAsh);
             _handEmber = Ext("HandEmber", _handEmber);
             _handScorch = Ext("HandScorch", _handScorch);
-            _handWaterStain = Ext("HandWaterStain", _handWaterStain);
-            _handVoidWarp = Ext("HandVoidWarp", _handVoidWarp);
-            _handSparkAir = Ext("HandSparkAir", _handSparkAir);
-            _handMist = Ext("HandMist", _handMist);
             _handEmbersFloat = Ext("HandEmbersFloat", _handEmbersFloat);
-            _handSoulWisp = Ext("HandSoulWisp", _handSoulWisp);
-            _handCultivatorMark = Ext("HandCultivatorMark", _handCultivatorMark);
         }
 
         private static readonly HashSet<string> _externalKeys = new HashSet<string>();
@@ -154,74 +106,6 @@ namespace Code.Combat.Fx
             });
         }
 
-        private static Sprite MakeHandDivineVision(int w, int h)
-        {
-            return Make(w, h, (x, y) =>
-            {
-                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
-                float eye = dx * dx + (dy / 0.40f) * (dy / 0.40f);
-                float a = 0f;
-                a = Mathf.Max(a, DBand(eye, 1f, 0.06f) * 0.9f);
-                float ir = Mathf.Sqrt(dx * dx + dy * dy);
-                a = Mathf.Max(a, Mathf.Clamp01(1f - ir / 0.20f) * 0.85f);
-                a = Mathf.Max(a, DBand(ir, 0.20f, 0.012f));
-                if (Mathf.Abs(dx) < 0.035f && Mathf.Abs(dy) < 0.17f) a = Mathf.Max(a, 0.95f);
-                for (int i = 0; i < 8; i++)
-                {
-                    float target = i < 4 ? Mathf.PI * 0.5f : -Mathf.PI * 0.5f;
-                    float spread = (i % 4) * 0.22f - 0.33f;
-                    float da = Mathf.Abs(AngDelta(ang, target + spread));
-                    if (da < 0.035f && r > 0.42f && r < 0.72f)
-                        a = Mathf.Max(a, (1f - (r - 0.42f) / 0.30f) * 0.65f);
-                }
-                return Mathf.Clamp01(a);
-            });
-        }
-
-        private static Sprite MakeHandBurst(int w, int h)
-        {
-            return Make(w, h, (x, y) =>
-            {
-                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
-                if (r > 1f) return 0f;
-                float a = Mathf.Clamp01(1f - r / 0.26f);
-                for (int i = 0; i < 8; i++)
-                {
-                    float da = Mathf.Abs(AngDelta(ang, i * Mathf.PI * 0.25f));
-                    float len = (i % 2 == 0) ? 0.95f : 0.66f;
-                    if (r > len) continue;
-                    float hw = 0.10f * (1f - r / len) + 0.006f;
-                    float spike = Mathf.Clamp01(1f - da / hw);
-                    if (spike > 0f) a = Mathf.Max(a, spike * (0.85f - 0.35f * r / len));
-                }
-                return Mathf.Clamp01(a);
-            });
-        }
-
-        private static Sprite MakeHandCrack(int w, int h)
-        {
-            return Make(w, h, (x, y) =>
-            {
-                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
-                float a = 0f;
-                float spine = 0.05f * Mathf.Sin(dy * 7f) + 0.02f * Mathf.Sin(dy * 19f);
-                float main = Mathf.Abs(dx - spine);
-                if (Mathf.Abs(dy) < 0.92f)
-                {
-                    float taper = 1f - Mathf.Abs(dy) * 0.7f;
-                    a = Mathf.Max(a, DBand(main, 0f, 0.020f + 0.018f * taper) * (0.55f + 0.35f * taper));
-                }
-                for (int i = 0; i < 3; i++)
-                {
-                    float y0 = -0.35f + i * 0.38f;
-                    float branch = Mathf.Abs(dx - (spine + (dy - y0) * (i % 2 == 0 ? 0.55f : -0.48f)));
-                    if (dy > y0 && dy < y0 + 0.34f)
-                        a = Mathf.Max(a, DBand(branch, 0f, 0.012f) * 0.55f * (1f - (dy - y0) / 0.34f));
-                }
-                return Mathf.Clamp01(a * (1f - Mathf.SmoothStep(0.85f, 1f, r)));
-            });
-        }
-
         private static Sprite MakeHandRuneGlow(int w, int h)
         {
             return Make(w, h, (x, y) =>
@@ -288,85 +172,6 @@ namespace Code.Combat.Fx
             });
         }
 
-        private static Sprite MakeHandWaterStain(int w, int h)
-        {
-            return Make(w, h, (x, y) =>
-            {
-                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
-                if (r > 1f) return 0f;
-                float wob = 0.06f * Mathf.Sin(ang * 5f + 1.2f) + 0.04f * Mathf.Sin(ang * 9f - 0.7f);
-                float rim = 0.72f + wob;
-                float a = Mathf.Clamp01(1f - Mathf.SmoothStep(rim - 0.10f, rim, r)) * 0.28f;
-                a = Mathf.Max(a, DBand(r, rim, 0.035f) * 0.45f);
-                float n = Fbm(dx * 8f + 4.4f, dy * 8f + 2.2f, 2);
-                a *= 0.70f + 0.30f * n;
-                return Mathf.Clamp01(a);
-            });
-        }
-
-        private static Sprite MakeHandVoidWarp(int w, int h)
-        {
-            return Make(w, h, (x, y) =>
-            {
-                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
-                if (r > 1f) return 0f;
-                float a = 0f;
-                for (int i = 0; i < 2; i++)
-                {
-                    float phase = ang * (i == 0 ? 1f : -1f) + r * 9f + i * Mathf.PI;
-                    float k = Mathf.Repeat(phase / (Mathf.PI * 2f), 1f);
-                    if (k < 0.16f && r > 0.28f && r < 0.94f)
-                        a = Mathf.Max(a, Mathf.Sin(k / 0.16f * Mathf.PI) * 0.55f * (1f - r * 0.5f));
-                }
-                a = Mathf.Max(a, Mathf.Clamp01(1f - r / 0.18f) * 0.35f);
-                return Mathf.Clamp01(a * (1f - Mathf.SmoothStep(0.9f, 1f, r)));
-            });
-        }
-
-        private static Sprite MakeHandSparkAir(int w, int h)
-        {
-            float[] px = { -0.34f, 0.18f, 0.44f, -0.10f, -0.52f };
-            float[] py = { 0.30f, 0.44f, -0.28f, -0.48f, -0.10f };
-            float[] sz = { 0.20f, 0.15f, 0.18f, 0.13f, 0.11f };
-            return Make(w, h, (x, y) =>
-            {
-                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
-                float a = 0f;
-                for (int i = 0; i < 5; i++)
-                {
-                    float lx = dx - px[i], ly = dy - py[i];
-                    float d = Mathf.Sqrt(lx * lx + ly * ly);
-                    if (d > sz[i]) continue;
-                    float t = 1f - d / sz[i];
-                    float cross = Mathf.Max(Mathf.Abs(lx), Mathf.Abs(ly));
-                    float star = Mathf.Clamp01(1f - Mathf.Min(Mathf.Abs(lx), Mathf.Abs(ly)) / (sz[i] * 0.35f));
-                    a = Mathf.Max(a, t * 0.35f + star * t * 0.55f + (cross < 0.012f ? 0.3f : 0f));
-                }
-                return Mathf.Clamp01(a);
-            });
-        }
-
-        private static Sprite MakeHandMist(int w, int h)
-        {
-            float[] ox = { -0.26f, 0.22f, 0.02f };
-            float[] oy = { 0.06f, -0.08f, 0.26f };
-            float[] rr = { 0.44f, 0.38f, 0.34f };
-            return Make(w, h, (x, y) =>
-            {
-                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
-                float a = 0f;
-                for (int i = 0; i < 3; i++)
-                {
-                    float lx = (dx - ox[i]) / rr[i];
-                    float ly = (dy - oy[i]) / rr[i];
-                    float d = Mathf.Sqrt(lx * lx + ly * ly);
-                    float n = Fbm(dx * 5f + i * 3.7f, dy * 5f - i * 2.1f, 3);
-                    if (d < 1f) a = Mathf.Max(a, (1f - d * d) * (0.20f + 0.25f * n));
-                }
-                return Mathf.Clamp01(a);
-            });
-        }
-
         private static Sprite MakeHandEmbersFloat(int w, int h)
         {
             float[] px = { -0.40f, -0.12f, 0.24f, 0.46f, -0.28f, 0.08f, 0.36f, -0.52f };
@@ -383,43 +188,6 @@ namespace Code.Combat.Fx
                     float tail = Mathf.Abs(lx) < 0.012f ? Mathf.Clamp01(1f - (ly - 0.02f) / 0.20f) : 0f;
                     if (ly > 0.02f && ly < 0.22f) a = Mathf.Max(a, tail * 0.45f);
                 }
-                return Mathf.Clamp01(a);
-            });
-        }
-
-        private static Sprite MakeHandSoulWisp(int w, int h)
-        {
-            return Make(w, h, (x, y) =>
-            {
-                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
-                if (r > 1f) return 0f;
-                float spine = 0.18f * Mathf.Sin(dy * 4.2f + 0.6f);
-                float wdt = 0.13f * Mathf.Clamp01(1f - Mathf.Abs(dy) * 0.9f) + 0.008f;
-                float a = DBand(dx, spine, wdt);
-                a *= 0.55f + 0.45f * Mathf.Clamp01(0.6f - dy);
-                a = Mathf.Max(a, Mathf.Clamp01(1f - (Mathf.Sqrt((dx - 0.10f) * (dx - 0.10f) + (dy - 0.72f) * (dy - 0.72f)) / 0.06f)) * 0.8f);
-                a = Mathf.Max(a, Mathf.Clamp01(1f - (Mathf.Sqrt((dx + 0.12f) * (dx + 0.12f) + (dy - 0.62f) * (dy - 0.62f)) / 0.045f)) * 0.6f);
-                return Mathf.Clamp01(a * (1f - r * 0.35f));
-            });
-        }
-        private static Sprite MakeHandCultivatorMark(int w, int h)
-        {
-            return Make(w, h, (x, y) =>
-            {
-                DPolar(x, y, w, h, out float dx, out float dy, out float r, out float ang);
-                if (r > 1f) return 0f;
-                float a = Mathf.Clamp01(1f - r) * 0.10f;
-                float spine = 0.05f * Mathf.Sin(dy * 5f);
-                a = Mathf.Max(a, DBand(dx, spine, 0.020f) * (0.55f - 0.20f * Mathf.Abs(dy)));
-                float[] ny = { 0.34f, 0f, -0.34f };
-                for (int i = 0; i < 3; i++)
-                {
-                    float d = Mathf.Sqrt((dx - spine) * (dx - spine) + (dy - ny[i]) * (dy - ny[i]));
-                    if (d < 0.055f) a = Mathf.Max(a, (1f - d / 0.055f) * 0.55f);
-                }
-                float arc = Mathf.Repeat(ang, Mathf.PI * 0.5f) / (Mathf.PI * 0.5f);
-                if (arc > 0.15f && arc < 0.55f && r > 0.80f && r < 0.90f)
-                    a = Mathf.Max(a, 0.20f * (1f - (r - 0.80f) / 0.10f));
                 return Mathf.Clamp01(a);
             });
         }
