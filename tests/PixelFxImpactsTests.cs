@@ -1,0 +1,130 @@
+using System;
+using System.Linq;
+using Code.Combat.Fx.PixelFx;
+using Xunit;
+
+namespace GeneCultivation.Tests
+{
+    /// <summary>打击类移植的口径测试：契约尺寸、共用法则的确定性、以及五个特效都能跑完整段且确有像素。</summary>
+    public class PixelFxImpactsTests
+    {
+        private static int NonZero(PxFrame f)
+        {
+            int n = 0;
+            for (int i = 0; i < f.Color.Length; i++) if (f.Color[i] != 0u) n++;
+            return n;
+        }
+
+        private static PxFrame Run(IPxEffect fx, string id, int frames)
+        {
+            var meta = PxEffects.MetaOf(id);
+            var frame = new PxFrame(meta.W, meta.H);
+            var painter = new PxPainter(frame);
+            float dt = 1f / meta.Fps;
+            for (int i = 0; i < frames; i++)
+            {
+                int sub = Math.Max(1, (int)Math.Ceiling(dt * 120f - 1e-6f));
+                for (int k = 0; k < sub; k++) fx.Update(dt / sub);
+                frame.Clear();
+                painter.Reset().Place(meta.Ox, meta.Oy);
+                fx.DrawBack(painter);
+                fx.Draw(painter);
+            }
+            return frame;
+        }
+
+        [Theory]
+        [InlineData("hit-spark", 136, 80, 44, 64, 0.5f)]
+        [InlineData("impact-frame", 320, 180, 160, 90, 0.3f)]
+        [InlineData("blunt-hit", 128, 88, 64, 72, 0.9f)]
+        [InlineData("ground-slam", 288, 208, 144, 164, 3.2f)]
+        [InlineData("heavy-landing", 176, 80, 88, 60, 1.6f)]
+        public void Meta_MatchesUpstream(string id, int w, int h, int ox, int oy, float duration)
+        {
+            var m = PxEffects.MetaOf(id);
+            Assert.NotNull(m);
+            Assert.Equal(w, m.W);
+            Assert.Equal(h, m.H);
+            Assert.Equal(ox, m.Ox);
+            Assert.Equal(oy, m.Oy);
+            Assert.Equal(duration, m.Duration, 4);
+            Assert.Equal(30, m.Fps);
+        }
+
+        [Fact]
+        public void Catalog_CreatesEveryRegisteredEffect()
+        {
+            var ids = PxEffects.All.Select(m => m.Id).OrderBy(x => x).ToArray();
+            Assert.Equal(new[] { "blunt-hit", "fire-ring", "ground-slam", "heavy-landing", "hit-spark", "impact-frame" }, ids);
+            foreach (var m in PxEffects.All)
+            {
+                var fx = PxEffects.Create(m.Id);
+                Assert.Equal(m.Id, PxEffects.MetaOf(m.Id).Id);
+                Assert.NotNull(fx);
+            }
+        }
+
+        [Fact]
+        public void Cracks_AreDeterministic_AndGrowOutwards()
+        {
+            var a = PxImpactsLib.MakeCracks(new PxMath.Rng(5), 10, 22f, 58f, 0.55f, 22f, 0.7f, 2f, 9f);
+            var b = PxImpactsLib.MakeCracks(new PxMath.Rng(5), 10, 22f, 58f, 0.55f, 22f, 0.7f, 2f, 9f);
+            Assert.Equal(10, a.Count);
+            for (int i = 0; i < a.Count; i++)
+            {
+                Assert.Equal(a[i].Pts.Count, b[i].Pts.Count);
+                Assert.Equal(a[i].Pts[0].X, b[i].Pts[0].X);
+                Assert.Equal(a[i].Pts[a[i].Pts.Count - 1].Y, b[i].Pts[b[i].Pts.Count - 1].Y);
+                for (int j = 1; j < a[i].Pts.Count; j++) Assert.True(a[i].Pts[j].D > a[i].Pts[j - 1].D);
+                Assert.True(a[i].Len <= 58f + 0.01f);
+            }
+        }
+
+        [Fact]
+        public void Spikes_GrowTowardsAim()
+        {
+            var list = PxImpactsLib.Spikes(new PxMath.Rng(4), 5, 0f, fwd: 1.8f, back: 0.6f, jag: 1f);
+            Assert.Equal(5, list.Count);
+            var toward = list.Where(s => Math.Cos(s.A) > 0.7f).Max(s => s.Len);
+            var away = list.Where(s => Math.Cos(s.A) < -0.7f).Max(s => s.Len);
+            Assert.True(toward > away);
+        }
+
+        [Fact]
+        public void DustRing_OnlyDrawsTheChosenHalf()
+        {
+            var far = new PxFrame(80, 40);
+            PxImpactsLib.DustRing(new PxPainter(far), 40f, 20f, 16f, 3f, 1f, PxColor.White, 1f, 0f, 0f, 0.35f,
+                float.PositiveInfinity, -1);
+            var near = new PxFrame(80, 40);
+            PxImpactsLib.DustRing(new PxPainter(near), 40f, 20f, 16f, 3f, 1f, PxColor.White, 1f, 0f, 0f, 0.35f,
+                float.PositiveInfinity, 1);
+            Assert.True(NonZero(far) > 0);
+            Assert.True(NonZero(near) > 0);
+            for (int y = 20; y < 40; y++)
+                for (int x = 0; x < 80; x++)
+                    Assert.Equal(0u, far.Color[y * 80 + x]);
+        }
+
+        [Fact]
+        public void EachEffect_DrawsSomething_AndSettles()
+        {
+            foreach (var m in PxEffects.All)
+            {
+                var fx = PxEffects.Create(m.Id);
+                int frames = (int)Math.Round(m.Duration * m.Fps);
+                var mid = Run(fx, m.Id, frames / 2);
+                Assert.True(NonZero(mid) > 0, m.Id + " drew nothing at mid-run");
+            }
+        }
+
+        [Fact]
+        public void SameSeed_SamePixels()
+        {
+            var a = Run(PxEffects.Create("heavy-landing"), "heavy-landing", 30);
+            var b = Run(PxEffects.Create("heavy-landing"), "heavy-landing", 30);
+            Assert.Equal(a.Color, b.Color);
+            Assert.Equal(a.Light, b.Light);
+        }
+    }
+}

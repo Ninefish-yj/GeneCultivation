@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using Code.Combat.Fx.PixelFx;
@@ -11,13 +12,21 @@ namespace PxfxRender
     /// </summary>
     public static class Program
     {
+        private static readonly Dictionary<string, uint> Backgrounds = new Dictionary<string, uint>
+        {
+            { "ground", PxColor.Rgb(18, 16, 15) },
+            { "black", PxColor.Rgb(0, 0, 0) },
+            { "white", PxColor.White },
+            { "none", PxColor.None }
+        };
+
         public static int Main(string[] args)
         {
             string effect = "fire-ring";
             string outDir = "out";
-            int fps = PxFireRing.Fps;
-            float duration = PxFireRing.Duration;
-            uint bg = PxColor.Rgb(18, 16, 15);
+            string bgName = null;
+            int fps = 0;
+            float duration = 0f;
 
             for (int i = 0; i < args.Length; i++)
             {
@@ -27,22 +36,33 @@ namespace PxfxRender
                     case "--out": outDir = args[++i]; break;
                     case "--fps": fps = int.Parse(args[++i], CultureInfo.InvariantCulture); break;
                     case "--duration": duration = float.Parse(args[++i], CultureInfo.InvariantCulture); break;
-                    case "--bg": bg = PxColor.Hex(args[++i]); break;
+                    case "--bg": bgName = args[++i]; break;
+                    case "--list":
+                        foreach (var m in PxEffects.All)
+                            Console.WriteLine(m.Id + "\t" + m.Name + "\t" + m.W + "x" + m.H + "\t" + m.Duration.ToString("0.00", CultureInfo.InvariantCulture) + "s\t" + m.Bg);
+                        return 0;
                 }
             }
 
-            if (effect != "fire-ring")
+            var meta = PxEffects.MetaOf(effect);
+            if (meta == null)
             {
                 Console.Error.WriteLine("unknown effect: " + effect);
                 return 2;
             }
 
+            if (fps <= 0) fps = meta.Fps;
+            if (duration <= 0f) duration = meta.Duration;
+            string bgKey = bgName ?? meta.Bg;
+            uint bg;
+            if (!Backgrounds.TryGetValue(bgKey, out bg)) bg = PxColor.Hex(bgKey);
+
             Directory.CreateDirectory(outDir);
             int frames = (int)Math.Round(duration * fps);
-            var frame = new PxFrame(PxFireRing.FrameW, PxFireRing.FrameH);
+            var frame = new PxFrame(meta.W, meta.H);
             var painter = new PxPainter(frame);
-            var fx = new PxFireRing();
-            var rgba = new byte[PxFireRing.FrameW * PxFireRing.FrameH * 4];
+            var fx = PxEffects.Create(effect);
+            var rgba = new byte[meta.W * meta.H * 4];
             float dt = 1f / fps;
 
             for (int i = 0; i < frames; i++)
@@ -52,18 +72,17 @@ namespace PxfxRender
                 for (int k = 0; k < sub; k++) fx.Update(dt / sub);
                 frame.Clear();
                 painter.Reset();
-                painter.Place(PxFireRing.FrameOx, PxFireRing.FrameOy);
+                painter.Place(meta.Ox, meta.Oy);
                 fx.DrawBack(painter);
                 fx.Draw(painter);
                 int nz = 0, nl = 0;
                 for (int q = 0; q < frame.Color.Length; q++) { if (frame.Color[q] != 0u) nz++; if (frame.Light[q] != 0u) nl++; }
-                if (i % 10 == 0) Console.WriteLine("f" + i + " color=" + nz + " light=" + nl + " t=" + fx.T.ToString("0.00"));
+                if (i % 10 == 0) Console.WriteLine("f" + i + " color=" + nz + " light=" + nl);
                 frame.Composite(rgba, bg);
-                WritePpm(Path.Combine(outDir, "f" + i.ToString("D4", CultureInfo.InvariantCulture) + ".ppm"),
-                    PxFireRing.FrameW, PxFireRing.FrameH, rgba);
+                WritePpm(Path.Combine(outDir, "f" + i.ToString("D4", CultureInfo.InvariantCulture) + ".ppm"), meta.W, meta.H, rgba);
             }
 
-            Console.WriteLine("rendered " + frames + " frames -> " + outDir);
+            Console.WriteLine("rendered " + effect + " " + frames + " frames -> " + outDir);
             return 0;
         }
 

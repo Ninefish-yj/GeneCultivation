@@ -9,12 +9,6 @@
         <RootNamespace>PxfxRender</RootNamespace>
     </PropertyGroup>
     <ItemGroup>
-        <Compile Include="../../Code/Combat/Fx/PixelFx/PxMath.cs" Link="PixelFx/PxMath.cs" />
-        <Compile Include="../../Code/Combat/Fx/PixelFx/PxColor.cs" Link="PixelFx/PxColor.cs" />
-        <Compile Include="../../Code/Combat/Fx/PixelFx/PxFrame.cs" Link="PixelFx/PxFrame.cs" />
-        <Compile Include="../../Code/Combat/Fx/PixelFx/PxPainter.cs" Link="PixelFx/PxPainter.cs" />
-        <Compile Include="../../Code/Combat/Fx/PixelFx/PxSim.cs" Link="PixelFx/PxSim.cs" />
-        <Compile Include="../../Code/Combat/Fx/PixelFx/PxFireLib.cs" Link="PixelFx/PxFireLib.cs" />
-        <Compile Include="../../Code/Combat/Fx/PixelFx/PxFireRing.cs" Link="PixelFx/PxFireRing.cs" />
+        <Compile Include="../../Code/Combat/Fx/PixelFx/*.cs" Link="PixelFx/%(Filename)%(Extension)" Exclude="../../Code/Combat/Fx/PixelFx/PxSprite.cs" />
     </ItemGroup>
 </Project>
