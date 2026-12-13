@@ -144,12 +144,13 @@ namespace Code.Combat.Fx
             }
 
             // 上浮符文：外层篆意竖符、内层卢恩角符，从环面升起后渐淡消散。
-            // 场域雏形（六阶起）整批符文驻留更久；落点只在开场飘一小撮即散。
+            // 开场这批只做亮相；场域雏形的后续符文由 OnTick 节拍续生（见 FieldRuneTick），
+            // 覆盖整个场域存续窗口；落点只在开场飘一小撮即散。
             Sprite[] seals = CombatFxArt.SealGlyphs;
             Sprite[] runes = CombatFxArt.RuneGlyphs;
             int sealN = pLasting ? 5 : 3;
             int runeN = pLasting ? 3 : 0;
-            float runeLife = pLasting ? life : 0.7f;
+            float runeLife = pLasting ? 1.6f : 0.7f;
             for (int i = 0; i < sealN; i++)
             {
                 float ang = Mathf.PI * 0.25f + i * Mathf.PI * 2f / sealN;
@@ -331,6 +332,39 @@ namespace Code.Combat.Fx
             CombatFxCinema.DimPulse(dim, new Color(0.02f, 0.01f, 0.01f, 1f), 0.10f, 0.10f, 0.30f);
 
             Ring(at, scale * 0.85f, 0.6f, Color.Lerp(Color.white, tint, 0.45f), 1.5f);
+        }
+
+        /// <summary>
+        /// 场域节拍续生符文：每跳补一枚篆意竖符，隔跳补一枚卢恩角符，短寿命浮起即散。
+        /// 由场域 OnTick 按节拍调用，保证符文覆盖整场存续、不在中段空掉。图元缺失静默降级。
+        /// </summary>
+        internal static void FieldRuneTick(AbilityCodexEntry e, Vector2 center, float radius)
+        {
+            if (e == null || World.world == null) return;
+            try
+            {
+                Color tint = TintOf(e.Rgb);
+                float r = Mathf.Max(radius, 1.4f);
+
+                int sealIdx = Random.Range(0, CombatFxArt.SealGlyphs.Length);
+                float ang = Random.Range(0f, Mathf.PI * 2f);
+                Vector2 at = center + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang) * 0.72f) * r * 0.72f;
+                RuneFloat(CombatFxArt.SealGlyphs[sealIdx], at, 0.30f, Random.Range(1.3f, 1.7f), tint,
+                    Random.Range(-0.22f, 0.22f));
+
+                if (Random.value > 0.5f)
+                {
+                    int runeIdx = Random.Range(0, CombatFxArt.RuneGlyphs.Length);
+                    float ang2 = Random.Range(0f, Mathf.PI * 2f);
+                    Vector2 at2 = center + new Vector2(Mathf.Cos(ang2), Mathf.Sin(ang2) * 0.72f) * r * 0.40f;
+                    RuneFloat(CombatFxArt.RuneGlyphs[runeIdx], at2, 0.24f, Random.Range(1.1f, 1.4f),
+                        Color.Lerp(Color.white, tint, 0.35f), Random.Range(-0.18f, 0.18f));
+                }
+            }
+            catch (System.Exception ex)
+            {
+                Code.Core.DSDebug.Verbose("[TechniqueShow] runeTick " + ex.Message);
+            }
         }
 
         /// <summary>一枚上浮符文：缓慢升起、轻旋、渐淡；图元缺失时静默降级。</summary>
