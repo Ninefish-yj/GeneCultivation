@@ -9,6 +9,7 @@ namespace Code.Combat.Fx.PixelFx
     public static class PxMath
     {
         public const float TAU = (float)(Math.PI * 2.0);
+        public const float PI = (float)Math.PI;
 
         public static float Clamp(float x, float a = 0f, float b = 1f)
         {

@@ -82,6 +82,9 @@ namespace Code.Combat.Fx.PixelFx
         public float Time { get { return _t; } }
         public PxMath.Rng Rng { get { return _r; } }
 
+        /// <summary>供确定性循环粒子（Ghosts 类）回填模拟时钟：上游 createFx 侧直接写 ps.t = t。</summary>
+        public void SetSimTime(float t) { _t = t; }
+
         public PxParticle Spawn(PxKind kind, float x, float y, float vx, float vy, float life,
             uint col = PxColor.White, float size = 1f, float delay = 0f, PxFlag flag = PxFlag.None)
         {

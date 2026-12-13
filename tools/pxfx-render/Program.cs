@@ -42,6 +42,17 @@ namespace PxfxRender
                         foreach (var m in PxEffects.All)
                             Console.WriteLine(m.Id + "\t" + m.Name + "\t" + m.W + "x" + m.H + "\t" + m.Duration.ToString("0.00", CultureInfo.InvariantCulture) + "s\t" + m.Bg);
                         return 0;
+                    case "--dump":
+                        // 给总装审计用：把目录里每条特效的完整契约打成一行的 JSON 数组
+                        {
+                            var all = new List<string>();
+                            foreach (var m in PxEffects.All)
+                                all.Add("{\"id\":\"" + m.Id + "\",\"name\":\"" + m.Name + "\",\"w\":" + m.W + ",\"h\":" + m.H
+                                        + ",\"ox\":" + m.Ox + ",\"oy\":" + m.Oy + ",\"dur\":" + m.Duration.ToString("0.###", CultureInfo.InvariantCulture)
+                                        + ",\"fps\":" + m.Fps + ",\"bg\":\"" + m.Bg + "\"}");
+                            Console.WriteLine("[" + string.Join(",", all) + "]");
+                        }
+                        return 0;
                 }
             }
 
