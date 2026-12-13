@@ -32,9 +32,9 @@ namespace Code.Combat.Fx.PixelFx
         {
             var pal = palette ?? new[]
             {
-                PxColor.Hex("#3A1008"), PxColor.Hex("#8F2B10"), PxColor.Hex("#C83E12"),
-                PxColor.Hex("#FF7A2A"), PxColor.Hex("#FFB05A"), PxColor.Hex("#FFE8C0"),
-                PxColor.Hex("#ffe26b"), PxColor.Hex("#FFFFFF")
+                PxColor.Hex("#2A0A04"), PxColor.Hex("#6B1E0A"), PxColor.Hex("#C83E12"),
+                PxColor.Hex("#FF7A2A"), PxColor.Hex("#FFB05A"), PxColor.Hex("#FF8A3A"),
+                PxColor.Hex("#FFC27A"), PxColor.Hex("#FFFFFF")
             };
             _c = PxColor.Fit(pal, 8);
             _r = radius;

@@ -5,7 +5,7 @@ namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
     /// 退火·Ash Retreat（px-tech-tuihuo）：烟团/速度线/星屑几何、粒子数与速度、帧结构、时长逐字复用
-    /// <see cref="PxPoof"/>，只把烟板换成暖灰、星屑留暖火色。无自绘图元逻辑。
+    /// <see cref="PxPoof"/>，只把烟板换成暖烬橙边、星屑留暖火色。无自绘图元逻辑。
     /// 一蓬灰烟聚拢爆开、身形从中解离，离场压灭一点暗红火芯，落点留薄烟与余温残红。
     /// 112×92、原点 (56,80)、时长 1.6s 单发。
     /// 烟团画法改编自 Sprite Fusion 开源 explosion（MIT，Copyright (c) 2026 Hugo Duprez）。
@@ -213,12 +213,12 @@ namespace Code.Combat.Fx.PixelFx
 
         private static readonly uint[] PoofPalette =
             {
-                PxColor.Hex("#2E211A"), PxColor.Hex("#5A4638"), PxColor.Hex("#8A7059"), PxColor.Hex("#B89B7E"),
-                PxColor.Hex("#DCC6AE"), PxColor.Hex("#ffffff"),
+                PxColor.Hex("#2A0E06"), PxColor.Hex("#5A1A08"), PxColor.Hex("#933512"), PxColor.Hex("#D9602A"),
+                PxColor.Hex("#FF9A4A"), PxColor.Hex("#FFF3D8"),
             };
         private static readonly uint[] StarPalette =
             {
-                PxColor.Hex("#ffd84a"), PxColor.Hex("#fff3a6"), PxColor.Hex("#ffffff"),
+                PxColor.Hex("#ffd84a"), PxColor.Hex("#fff3a6"), PxColor.Hex("#fff3d8"),
             };
     }
 }

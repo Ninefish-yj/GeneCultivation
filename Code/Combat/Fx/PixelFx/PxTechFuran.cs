@@ -50,8 +50,8 @@ namespace Code.Combat.Fx.PixelFx
             var pal = palette ?? new[]
             {
                 PxColor.Hex("#3A1008"), PxColor.Hex("#8F2B10"), PxColor.Hex("#C83E12"),
-                PxColor.Hex("#FF7A2A"), PxColor.Hex("#FFB05A"), PxColor.Hex("#FFE8C0"),
-                PxColor.Hex("#ffe26b"), PxColor.Hex("#FFFFFF")
+                PxColor.Hex("#FF7A2A"), PxColor.Hex("#FFB05A"), PxColor.Hex("#FF8A3A"),
+                PxColor.Hex("#FFB05A"), PxColor.Hex("#FFFFFF")
             };
             _C = PxColor.Fit(pal, 8);
             _r = new PxMath.Rng(7);
