@@ -74,7 +74,7 @@
 | # | 技巧 | id | TechniqueId | EffectKind / Pattern | 定位 | 门槛 | 代价 | CD |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 燎刃 | tq_liaoren | Melee | Damage / Burst | 近身单体 | 1 | None | 3s |
-| 2 | 流矢 | tq_liushi | Ranged | Damage / Beam | 远程单体 | 2（既有值，见注） | None | 5s |
+| 2 | 流矢 | tq_liushi | Ranged | Damage / Beam | 远程单体 | 1（已对齐） | None | 5s |
 | 3 | 引燃 | tq_yinran | Field | Damage / Wave | 范围点燃 | 1 | BodyHeat 0.03 | 10s |
 | 4 | 退火 | tq_tuihuo | Mobility | Move / Wave | 位移脱身 | 1 | None | 6s |
 | 5 | 余温护体 | tq_yuwen | Boon | Shield / Buff | 自保护盾 | 1 | None | 14s |
@@ -116,11 +116,11 @@
 
 - **定位**：远程单体。把一点余温顺着手甩出，批次内唯一远程槽。
 - **设计意图**：被动点燃的远程显化；**无飞行弹道**，Beam 同帧在目标点结算。
-- **触发条件**：自施，目标 `attack_target`；途径 sprite_001；境界 ≥2；无代价；冷却 5s。
+- **触发条件**：自施，目标 `attack_target`；途径 sprite_001；境界 ≥1；无代价；冷却 5s。
 - **行为流程**：起手选目标 → 判定 → Damage 管线 `DamageOf(Power 1.10)`，半径 1.2，`burning 3.0s` → 残留被动余温标记。
-- **数值表**：Power 1.10 / Radius 1.2 / Duration 0.5s / burning 3.0s / CD 5s / Tier 2。半径与时长为既有值，待校准。
+- **数值表**：Power 1.10 / Radius 1.2 / Duration 0.5s / burning 3.0s / CD 5s / Tier 1。半径与时长为既有值，待校准。
 - **成长路径**：本源现状；变式半径 1.5、burning 3.5s；奥义二次命中复燃时伤害外溢 0.4 格小 AoE。
-- **文案五件**：机制「火不必等贴脸，把一点余温顺着手甩出去，就是一支箭。」；场景「火线离手，落点先亮。」；代价「无」；计数「冷却 5s；无弹道，落点即命中」；注脚「既有门槛 2 阶，与 001 Tier=1 未严格对齐，是否降 1 阶待指示」。
+- **文案五件**：机制「火不必等贴脸，把一点余温顺着手甩出去，就是一支箭。」；场景「火线离手，落点先亮。」；代价「无」；计数「冷却 5s；无弹道，落点即命中」；注「门槛 1 阶，已与 001 Tier=1 对齐」。
 - **连招/互斥**：与燎刃互为远近位；命中后同样进 8s 余温窗口。
 - **缺口**：无飞行时刻/瞄准线/中途拦截（G2）。
 
@@ -209,8 +209,8 @@
 | G8 | 自定义召唤物形象 | Summon 走 `SummonEngine.TrySummon`（`AbilityKit.cs:75-84`） | 无自定义实体；本批 001 不用 Summon 位 | 留待召唤系批次 |
 | G9 | 位移路径火痕 / 持久地形贴纸 | 位移只改落点；地形改写走 Terrain 原语 | 路径段无逐格写入能力 | 奥义位暂记，不进本批结算 |
 
-## 4. 待指示项
+## 4. 已拍板决议
 
-1. 流矢门槛：既有 2 阶 vs 001 Tier=1，是否降为 1 阶对齐。
-2. 引燃低阶是否允许把 Pattern 写成 Field（演出标签）而结算仍按落点——当前设计选 Wave 避免被强制自心。
-3. 退火落点状态选 slowness（绊追兵）；既有灰步用 weakened，两条途径不同，是否统一口径。
+1. 流矢门槛：RequireRealmTier 与 Tier 降为 **1**，对齐 001 Tier=1。
+2. 引燃低阶 Pattern：**保持 Wave**，不写成 Field（避免被强制拉到自身脚下）。
+3. 退火落点状态：**保持 slowness**（绊追兵），不与灰步 weakened 统一口径。

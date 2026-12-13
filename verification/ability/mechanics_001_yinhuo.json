@@ -67,7 +67,7 @@
       "growth": {
         "base": {"stage": "本源", "power": 1.0, "radius": 1.6, "statusDuration": 2.5},
         "variant": {"stage": "变式", "power": 1.15, "radius": 1.9, "statusDuration": 3.5},
-        "ultimate": {"stage": "奥义", "note": "命中已带余温目标时伤害段按被动复燃口径放大；依赖读被动标记（缺口 G1）"}
+        "ultimate": {"stage": "奥义", "status": "pending-api", "gap": "G1", "note": "命中已带余温目标时伤害段按被动复燃口径放大；依赖读被动标记，待跨条目标记 API 实现，当前不写伪逻辑"}
       },
       "copy": {
         "mechanism": "把余温压进刃口，贴上去的一下不只是砍，还烧。",
@@ -98,34 +98,34 @@
       "role": "远程单体",
       "existing": true,
       "requireEntryId": "sprite_001",
-      "requireRealmTier": 2,
-      "tier": 2,
+      "requireRealmTier": 1,
+      "tier": 1,
       "cost": {"kind": "None", "value": 0.0, "costText": "无"},
       "cooldown": 5.0,
       "effect": {"effectKind": "Damage", "pattern": "Beam", "power": 1.1, "radius": 1.2, "duration": 0.5, "statusId": "burning", "statusDuration": 3.0},
       "intent": "被动点燃的远程显化；无飞行弹道，Beam 同帧在目标点结算。",
       "linkageToPassive": "命中后同样进入被动 8s 余温窗口。",
-      "trigger": {"target": "attack_target", "gates": ["途径 sprite_001", "境界 >= 2（既有值，对齐偏差见 openQuestions）", "冷却 5s", "无代价"]},
+      "trigger": {"target": "attack_target", "gates": ["途径 sprite_001", "境界 >= 1（已对齐 001 Tier1）", "冷却 5s", "无代价"]},
       "flow": [
         {"stage": "起手", "engine": "校验", "action": "选定远程目标"},
         {"stage": "结算", "engine": "Damage 分支", "action": "目标点 DamageOf(Power 1.10)，半径 1.2，burning 3.0s"},
         {"stage": "残留", "engine": "被动 OnHit", "action": "挂余温标记"}
       ],
       "numbers": {
-        "damageBasis": "DamageOf(Tier2, Power1.10)",
+        "damageBasis": "DamageOf(Tier1, Power1.10)",
         "estimated": ["Radius 1.2 既有值待校准", "无弹道时刻，落点即命中"]
       },
       "growth": {
         "base": {"stage": "本源", "power": 1.1, "radius": 1.2, "statusDuration": 3.0},
         "variant": {"stage": "变式", "radius": 1.5, "statusDuration": 3.5},
-        "ultimate": {"stage": "奥义", "note": "二次命中复燃时伤害外溢 0.4 格小 AoE"}
+        "ultimate": {"stage": "奥义", "status": "pending-api", "gap": "G1", "note": "二次命中复燃时伤害外溢 0.4 格小 AoE；依赖读被动标记，待 API 实现"}
       },
       "copy": {
         "mechanism": "火不必等贴脸，把一点余温顺着手甩出去，就是一支箭。",
         "scene": "火线离手，落点先亮。",
         "costText": "无",
         "counter": "冷却 5s；无弹道，落点即命中",
-        "note": "既有门槛 2 阶，与 001 Tier=1 未严格对齐，是否降 1 阶待指示"
+        "note": "门槛 1 阶，已与 001 Tier=1 对齐"
       },
       "combo": ["与燎刃互为远近位；命中后进 8s 余温窗口"],
       "mutex": [],
@@ -221,7 +221,7 @@
       "growth": {
         "base": {"stage": "本源", "radius": 1.8, "statusDuration": 2.0},
         "variant": {"stage": "变式", "radius": 2.4, "statusId": "slowness", "extraStatus": "burning 1.5s 落点"},
-        "ultimate": {"stage": "奥义", "note": "位移路径留短暂火痕（需地形/场域支持，G9）"}
+        "ultimate": {"stage": "奥义", "status": "pending-api", "gap": "G9", "note": "位移路径留短暂火痕；需路径逐格地形/场域支持，待 API 实现"}
       },
       "copy": {
         "mechanism": "沿已经烧过的地方后撤，落脚留一点温。",
@@ -270,8 +270,8 @@
       },
       "growth": {
         "base": {"stage": "本源", "duration": 6.0},
-        "variant": {"stage": "变式", "duration": 8.0, "note": "受击回一点血需技巧级 OnStruck 钩子（G5）"},
-        "ultimate": {"stage": "奥义", "note": "护盾破碎时外溢一圈 burning"}
+        "variant": {"stage": "变式", "duration": 8.0, "status": "pending-api", "gap": "G5", "note": "受击回一点血；需技巧级 OnStruck 钩子，待 API 实现"},
+        "ultimate": {"stage": "奥义", "status": "pending-api", "gap": "G5", "note": "护盾破碎时外溢一圈 burning；需护盾破碎/受击钩子，待 API 实现"}
       },
       "copy": {
         "mechanism": "把还没散尽的余温收回体表，短时间替你挡。",
@@ -358,9 +358,9 @@
     {"id": "G8", "want": "自定义召唤物形象", "have": "Summon 走 SummonEngine.TrySummon", "gap": "无自定义实体；本批 001 不用 Summon 位", "proposal": "留待召唤系批次"},
     {"id": "G9", "want": "位移路径火痕 / 持久地形贴纸", "have": "位移只改落点；地形改写走 Terrain 原语", "gap": "路径段无逐格写入能力", "proposal": "奥义位暂记，不进本批结算"}
   ],
-  "openQuestions": [
-    "流矢门槛：既有 2 阶 vs 001 Tier=1，是否降为 1 阶对齐",
-    "引燃低阶是否允许 Pattern 写成 Field（演出标签）而结算仍按落点；当前设计选 Wave 避免被强制自心",
-    "退火落点状态选 slowness（绊追兵）；既有灰步用 weakened，两条途径不同，是否统一口径"
+  "decisions": [
+    {"id": "D1", "topic": "流矢门槛", "decision": "RequireRealmTier 与 Tier 降为 1，对齐 001 Tier=1"},
+    {"id": "D2", "topic": "引燃低阶 Pattern", "decision": "保持 Wave；不写成 Field，避免被强制拉到自身脚下"},
+    {"id": "D3", "topic": "退火落点状态", "decision": "保持 slowness（绊追兵），不与灰步 weakened 统一口径"}
   ]
 }
