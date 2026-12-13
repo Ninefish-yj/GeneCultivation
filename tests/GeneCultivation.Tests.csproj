@@ -33,6 +33,13 @@
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexGenes.Design.cs" Link="Source/AbilityCodexGenes.Design.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/CodexSkill.cs" Link="Source/CodexSkill.cs" />
     <Compile Include="../Code/Combat/Fx/CodexFxEnvelope.cs" Link="Source/CodexFxEnvelope.cs" />
+    <Compile Include="../Code/Combat/Fx/PixelFx/PxMath.cs" Link="Source/PxMath.cs" />
+    <Compile Include="../Code/Combat/Fx/PixelFx/PxColor.cs" Link="Source/PxColor.cs" />
+    <Compile Include="../Code/Combat/Fx/PixelFx/PxFrame.cs" Link="Source/PxFrame.cs" />
+    <Compile Include="../Code/Combat/Fx/PixelFx/PxPainter.cs" Link="Source/PxPainter.cs" />
+    <Compile Include="../Code/Combat/Fx/PixelFx/PxSim.cs" Link="Source/PxSim.cs" />
+    <Compile Include="../Code/Combat/Fx/PixelFx/PxFireLib.cs" Link="Source/PxFireLib.cs" />
+    <Compile Include="../Code/Combat/Fx/PixelFx/PxFireRing.cs" Link="Source/PxFireRing.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTechniqueTypes.cs" Link="Source/AbilityCodexTechniqueTypes.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/CodexTechnique.cs" Link="Source/CodexTechnique.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Element.cs" Link="Source/AbilityCodexVariantData.Element.cs" />

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <TargetFramework>net48</TargetFramework>
@@ -17,6 +17,7 @@
         <Compile Remove="_backup_before_rollback/**/*.cs"/>
         <Compile Remove="基因修炼体系/**/*.cs"/>
         <Compile Remove="tests/**/*.cs"/>
+        <Compile Remove="tools/**/*.cs"/>
         <Content Include=".github\ISSUE_TEMPLATE\bug-report-en.yaml"/>
         <Content Include=".github\ISSUE_TEMPLATE\bug-report-zh.yaml"/>
         <Content Include="default_config.json"/>
