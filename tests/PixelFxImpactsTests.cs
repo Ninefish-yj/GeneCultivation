@@ -55,7 +55,7 @@ namespace GeneCultivation.Tests
         public void Catalog_CreatesEveryRegisteredEffect()
         {
             var ids = PxEffects.All.Select(m => m.Id).OrderBy(x => x).ToArray();
-            Assert.Equal(new[] { "blunt-hit", "fire-breath", "fire-ring", "fire-tornado", "fireball", "ground-slam", "heavy-landing", "hit-spark", "impact-frame" }, ids);
+            Assert.Equal(new[] { "blunt-hit", "brazier", "campfire", "fire-breath", "fire-ring", "fire-tornado", "fireball", "ground-slam", "heavy-landing", "hit-spark", "impact-frame", "torch" }, ids);
             foreach (var m in PxEffects.All)
             {
                 var fx = PxEffects.Create(m.Id);
