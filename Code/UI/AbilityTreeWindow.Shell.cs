@@ -1,4 +1,4 @@
-
+﻿
 using System;
 using Code.Combat.Fx;
 using Code.Realm.AbilityCodex;
@@ -92,6 +92,21 @@ namespace Code.UI
             GUILayout.BeginArea(new Rect(_navRect.x + 18f, 22f, innerW, Screen.height - 44f));
             GUILayout.BeginVertical();
 
+            // 承用状态：与 HUD 同一份取数，树里也能看到这个单位背着多少代价。
+            _statusView.Refresh(_actor, true);
+            if (_statusView.Visible)
+            {
+                GUILayout.Label(Bi("承 用", "COST"), _navTitleStyle);
+                GUILayout.Space(2f);
+                Rect costLine = GUILayoutUtility.GetRect(innerW, 3f);
+                DrawBrushLine(new Rect(costLine.x, costLine.y, 42f, 3f), Theme.LineGray);
+                GUILayout.Space(7f);
+                float stripH = CultivationStatusView.Height(1f);
+                Rect stripArea = GUILayoutUtility.GetRect(innerW, stripH);
+                _statusView.Draw(stripArea, 1f);
+                GUILayout.Space(18f);
+            }
+
             GUILayout.Label(Bi("菜 单", "MENU"), _navMenuStyle);
             GUILayout.Space(2f);
             Rect headLine = GUILayoutUtility.GetRect(innerW, 4f);
@@ -100,11 +115,10 @@ namespace Code.UI
 
             DrawNavButton(_pathMode, Bi("路径视图", "Path View"), SetPathMode);
             DrawNavButton(!_pathMode, Bi("全图视图", "Full Map"), SetFullMap);
-            DrawNavButton(false, Bi("聚焦当前", "Focus Current"), FocusCurrent);
             DrawNavButton(false, Bi("重置视图", "Reset View"), ResetView);
 
             GUILayout.Space(22f);
-            GUILayout.Label(Bi("十二系", "Series"), _navTitleStyle);
+            GUILayout.Label(Bi("在册系", "In Codex"), _navTitleStyle);
             GUILayout.Space(2f);
             Rect seriesLine = GUILayoutUtility.GetRect(innerW, 3f);
             DrawBrushLine(new Rect(seriesLine.x, seriesLine.y, 42f, 3f), Theme.LineGray);
@@ -119,6 +133,7 @@ namespace Code.UI
                 bool active = _selectedSeries == si;
                 bool current = cur != null && (int)cur.Series == si;
                 int count = AbilityCodexDb.BySeries((AbilitySeries)si).Count;
+                if (count <= 0) continue;   // 未成篇的系不占位，点进去只有空的
 
                 Rect row = GUILayoutUtility.GetRect(innerW, 30f);
                 if (active)
@@ -198,16 +213,6 @@ namespace Code.UI
             _pathMode = false;
             _zoom = 0.55f;
             _pan = Vector2.zero;
-        }
-
-        private void FocusCurrent()
-        {
-            AbilityCodexEntry cur = AbilityCodexIdentity.Get(_actor);
-            _pathMode = true;
-            _zoom = 1f;
-            _pan = Vector2.zero;
-            QueueSelect(cur != null ? "entry:" + cur.Id : "");
-            _selectedSeries = cur != null ? (int)cur.Series : -1;
         }
 
         private void ResetView()

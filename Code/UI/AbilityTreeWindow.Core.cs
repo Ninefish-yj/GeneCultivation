@@ -1,4 +1,4 @@
-
+﻿
 using System;
 using System.Collections.Generic;
 using Code.Core;
@@ -116,6 +116,9 @@ namespace Code.UI
         private GUIStyle _indexStyle;
         private GUIStyle _watermarkStyle;
         private GUIStyle _navMenuStyle;
+
+        /// <summary>右栏承用状态条；与 HUD 共用同一份取数与绘制。</summary>
+        private readonly CultivationStatusView _statusView = new CultivationStatusView();
         private GUIStyle _nodeLeadStyle;
         private GUIStyle _nodeStyleLeft;
         private GUIStyle _nodeStyleRight;
