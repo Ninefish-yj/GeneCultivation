@@ -1,0 +1,486 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+全量技巧名册生成：九条火律 sprite_001–009。
+- 001 六条直接并入 mechanics_001_yinhuo.json，不重复造。
+- 002–009 按 mechanics_001_yinhuo.md 0.1 节被动实码摘录推技巧位。
+- 引擎字段只取既有枚举/状态白名单；复用底子从 228 条库内选几何最接近者，缺几何标近似/自研。
+产出：tech_roster.json / tech_roster.csv / tech_roster.md（同目录）。
+"""
+import csv
+import json
+import os
+import math
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ABILITY = os.path.join(os.path.dirname(HERE), "ability")
+
+FPS = 30
+
+# 归属色板（刃背最深 -> 白芯最亮，7 档）；火星板沿 001 原样。
+SPARKS = ["#fff3a6", "#ffe26b", "#ff8a2a", "#f2561d"]
+
+ROSTER = [
+    # ---------------- 001 引火（已有六条，并入） ----------------
+    {
+        "law": "sprite_001", "lawName": "引火",
+        "id": "tq_liaoren", "name": "燎刃", "nameEn": "Blaze Edge",
+        "kind": "Melee", "role": "近身单体",
+        "requireRealmTier": 1, "tier": 1,
+        "cost": {"kind": "None", "value": 0.0, "text": "无"},
+        "cooldown": 3.0,
+        "effect": {"effectKind": "Damage", "pattern": "Burst", "power": 1.00,
+                   "radius": 1.6, "duration": 0.6, "statusId": "burning", "statusDuration": 2.5},
+        "passiveBasis": "EmberTouchSystem：命中挂 burning 3.0s + 余温标记，窗口内再命中爆开 0.35 倍 AoE。",
+        "motif": "把余温压进刃口，贴脸一刀既砍又烧。",
+        "palette": ["#3A1008", "#8F2B10", "#C83E12", "#FF7A2A", "#FFB05A", "#FFE8C0", "#FFFFFF"],
+        "fx": {"baseFx": "sword-slash", "matchLevel": "复刻",
+               "fallback": None,
+               "missingGeometry": "",
+               "diff": "几何/Swing/粒子数速度/帧结构/时长逐字复用剑斩，仅主色板蓝白换火色；火星板原样。已落地 PxTechLiaoren。"},
+        "fxDesign": {"durationSec": 0.75, "fps": FPS,
+                      "stages": [
+                          "起手：刃在手中成形（沿用剑斩起手帧）",
+                          "主体：月牙两帧甩出，白热转暗红随尾冷却",
+                          "收束：刃口闪光 + 甩出火星（10 Spark + 16 Mote）",
+                          "余韵：拖尾暗红随帧冷却散尽"]},
+        "gaps": []
+    },
+    {
+        "law": "sprite_001", "lawName": "引火",
+        "id": "tq_liushi", "name": "流矢", "nameEn": "Ember Bolt",
+        "kind": "Ranged", "role": "远程单体",
+        "requireRealmTier": 1, "tier": 1,
+        "cost": {"kind": "None", "value": 0.0, "text": "无"},
+        "cooldown": 5.0,
+        "effect": {"effectKind": "Damage", "pattern": "Beam", "power": 1.10,
+                   "radius": 1.2, "duration": 0.5, "statusId": "burning", "statusDuration": 3.0},
+        "passiveBasis": "点燃的远程显化；Beam 同帧在目标点结算，无飞行弹道（G2）。",
+        "motif": "一点余温顺手甩出，落点同帧先亮。",
+        "palette": ["#3A1008", "#8F2B10", "#C83E12", "#FF7A2A", "#FFB05A", "#FFE8C0", "#FFFFFF"],
+        "fx": {"baseFx": "fireball", "matchLevel": "近似",
+               "fallback": "laser-bolt",
+               "missingGeometry": "库内火球自带翻滚飞行段与冷却烟尾；本技巧无弹道时刻，复刻时保留白热头与尾帧形态，不做位移飞行。",
+               "diff": "火球几何/粒子/时长复用，色板换火；同帧落点读作命中，不补飞行体与拦截（G2）。"},
+        "fxDesign": {"durationSec": 1.2, "fps": FPS,
+                      "stages": [
+                          "起手：手心一点白热核聚拢",
+                          "主体：白热头甩出，尾段火团冷却成烟",
+                          "收束：落点白芯爆一下 + 命中火星",
+                          "余韵：落点舔出小火舌，薄烟散尽"]},
+        "gaps": ["G2 无飞行弹道/瞄准线/中途拦截"]
+    },
+    {
+        "law": "sprite_001", "lawName": "引火",
+        "id": "tq_yinran", "name": "引燃", "nameEn": "Kindle Field",
+        "kind": "Field", "role": "范围点燃",
+        "requireRealmTier": 1, "tier": 1,
+        "cost": {"kind": "BodyHeat", "value": 0.03, "text": "体温"},
+        "cooldown": 10.0,
+        "effect": {"effectKind": "Damage", "pattern": "Wave", "power": 1.00,
+                   "radius": 2.6, "duration": 6.0, "statusId": "burning", "statusDuration": 4.0},
+        "passiveBasis": "认下可燃物的范围版；1–5 阶不留场，六阶变式才走场域节拍（D2 保持 Wave）。",
+        "motif": "一圈引线在落点铺开，一片同时着火。",
+        "palette": ["#3A1008", "#8F2B10", "#C83E12", "#FF7A2A", "#FFB05A", "#FFE8C0", "#FFFFFF"],
+        "fx": {"baseFx": "fire-ring", "matchLevel": "近似",
+               "fallback": "fire-tornado",
+               "missingGeometry": "火环是单圈外扩；缺少场内盘旋火舌与贴地余火，变式六阶场域节拍另接。",
+               "diff": "火环几何/时序复用，色板换火；低阶只做落点 AoE，不画持久焦土（G6）。"},
+        "fxDesign": {"durationSec": 3.9, "fps": FPS,
+                      "stages": [
+                          "起手：落点一圈火线轮廓亮起",
+                          "主体：火环沿半径外扩，环上火舌舔出",
+                          "收束：环边收细，火星溅开",
+                          "余韵：贴地余火喘息两拍后散"]},
+        "gaps": ["G6 低阶无持久焦土贴片"]
+    },
+    {
+        "law": "sprite_001", "lawName": "引火",
+        "id": "tq_tuihuo", "name": "退火", "nameEn": "Ash Retreat",
+        "kind": "Mobility", "role": "位移脱身",
+        "requireRealmTier": 1, "tier": 1,
+        "cost": {"kind": "None", "value": 0.0, "text": "无"},
+        "cooldown": 6.0,
+        "effect": {"effectKind": "Move", "pattern": "Wave", "power": 0.60,
+                   "radius": 1.8, "duration": 0.4, "statusId": "slowness", "statusDuration": 2.0},
+        "passiveBasis": "体系身法位；后撤约 1.8 格，落点留温绊追兵（D3 保持 slowness）。",
+        "motif": "人化成灰退开，原地那片还冒着烟。",
+        "palette": ["#3A1008", "#8F2B10", "#C83E12", "#FF7A2A", "#FFB05A", "#FFE8C0", "#FFFFFF"],
+        "fx": {"baseFx": "poof", "matchLevel": "近似",
+               "fallback": "blink-out",
+               "missingGeometry": "噗烟是爆开一团软烟；缺少抽身残影擦除与落点余温痕迹，路径火痕待 API（G9）。",
+               "diff": "噗烟烟团几何复用，色板换暗火；落点 slowness 由状态层表现，fx 只留一点余温烟。"},
+        "fxDesign": {"durationSec": 1.6, "fps": FPS,
+                      "stages": [
+                          "起手：自身位置一蓬灰烟聚拢",
+                          "主体：烟团爆开，身形从中解离",
+                          "收束：离场一点暗红火芯压灭",
+                          "余韵：落点薄烟 + 一点余温残红"]},
+        "gaps": ["G9 位移路径火痕/持久地形贴纸"]
+    },
+    {
+        "law": "sprite_001", "lawName": "引火",
+        "id": "tq_yuwen", "name": "余温护体", "nameEn": "Lingering Warmth",
+        "kind": "Boon", "role": "自保护盾",
+        "requireRealmTier": 1, "tier": 1,
+        "cost": {"kind": "None", "value": 0.0, "text": "无"},
+        "cooldown": 14.0,
+        "effect": {"effectKind": "Shield", "pattern": "Buff", "power": 0.80,
+                   "radius": 1.6, "duration": 6.0, "statusId": "shield", "statusDuration": 6.0},
+        "passiveBasis": "008 折灰免死的下位替代；001 阶段无免死钩子，只给短时护盾（G7 厚度走原版口径）。",
+        "motif": "余温收回体表，浮起一层暖色的壳替人挡。",
+        "palette": ["#3A1008", "#8F2B10", "#C83E12", "#FF7A2A", "#FFB05A", "#FFE8C0", "#FFFFFF"],
+        "fx": {"baseFx": "divine-shield", "matchLevel": "近似",
+               "fallback": "force-field",
+               "missingGeometry": "神盾是金膜光泡；缺少壳面余火脉络与受击裂纹，护盾破碎外溢待钩子（G5）。",
+               "diff": "光泡薄膜几何复用，金色板换暖火色；只表现护体壳，不表现免死。"},
+        "fxDesign": {"durationSec": 2.4, "fps": FPS,
+                      "stages": [
+                          "起手：体表一圈暖光自胸口升起",
+                          "主体：光泡合拢成膜，经纬缓转",
+                          "收束：膜面亮边压稳，浮一层暖色",
+                          "余韵：膜上余火小点明灭到消散"]},
+        "gaps": ["G7 无独立护盾厚度字段", "G5 护盾破碎/受击钩子"]
+    },
+    {
+        "law": "sprite_001", "lawName": "引火",
+        "id": "tq_furan", "name": "复燃", "nameEn": "Rekindle",
+        "kind": "Hex", "role": "咒蚀标记/连招入口",
+        "requireRealmTier": 1, "tier": 1,
+        "cost": {"kind": "BodyHeat", "value": 0.02, "text": "体温"},
+        "cooldown": 8.0,
+        "effect": {"effectKind": "Debuff", "pattern": "Attach", "power": 1.10,
+                   "radius": 1.6, "duration": 5.0, "statusId": "burning", "statusDuration": 5.0},
+        "passiveBasis": "余温未散再点一次爆开的显式入口；技巧读不到被动标记（G1），爆开仍由被动后续命中完成。",
+        "motif": "在目标身上烙一个等下次火点上去的记号。",
+        "palette": ["#3A1008", "#8F2B10", "#C83E12", "#FF7A2A", "#FFB05A", "#FFE8C0", "#FFFFFF"],
+        "fx": {"baseFx": "hex-sigil", "matchLevel": "近似",
+               "fallback": "cursed",
+               "missingGeometry": "咒印是空中画符；缺少贴肤烙印层，持续烙印无对应状态 id（G3）。",
+               "diff": "符印弹出与余烬碎落几何复用，紫焰换火色；只补燃烧与小额伤害，不消费被动标记。"},
+        "fxDesign": {"durationSec": 4.2, "fps": FPS,
+                      "stages": [
+                          "起手：一支火笔在目标前虚画",
+                          "主体：刻痕逐个弹出，压成一个火记",
+                          "收束：记心白焰爆开，碎烬下坠",
+                          "余韵：记号贴目标明灭，等待下次命中"]},
+        "gaps": ["G1 跨条目标记不可读", "G3 烙印层数/贴肤状态白名单外"]
+    },
+    # ---------------- 002 薪火 ----------------
+    {
+        "law": "sprite_002", "lawName": "薪火",
+        "id": "tq_yanghuo", "name": "养火环", "nameEn": "Kindling Ward",
+        "kind": "Field", "role": "自身范围持续温养",
+        "requireRealmTier": 1, "tier": 1,
+        "cost": {"kind": "Health", "value": 0.02, "text": "气血 2%"},
+        "cooldown": 8.0,
+        "effect": {"effectKind": "Damage", "pattern": "Field", "power": 0.30,
+                   "radius": 2.0, "duration": 3.0, "statusId": "burning", "statusDuration": 1.6},
+        "passiveBasis": "SelfKindlingSystem：自身脚下 SpawnField 半径 1.5–3.0、3.0s、节拍 0.75s；首跳 0.08 倍 + burning 0.6×，节拍 0.06 倍 + burning 1.6s；触发自付 2% 气血。",
+        "motif": "脚下一圈温养环火，每节拍向外舔一圈小火舌。",
+        "palette": ["#2A140C", "#5C2A12", "#9A4A1E", "#D97A33", "#F2A95C", "#FBE0B8", "#FFF4E6"],
+        "fx": {"baseFx": "fire-ring", "matchLevel": "近似",
+               "fallback": "campfire",
+               "missingGeometry": "火环是一次性外扩爆发；缺少 3s 内 0.75s 一拍的周期性环火搏动，库内无站桩温养火盆类小环。",
+               "diff": "环带几何复用，锚点从落点改为自身脚下；色板取低饱和暗炭暖橙，节拍环火按周期重放。"},
+        "fxDesign": {"durationSec": 3.0, "fps": FPS,
+                      "stages": [
+                          "起手：脚下暗炭红点一圈亮起",
+                          "主体：环火按 0.75s 节拍外舔两轮，火舌短而稳",
+                          "收束：环带压暗，余火贴脚喘息",
+                          "余韵：几点暗红火烬随节拍灭掉"]},
+        "gaps": []
+    },
+    # ---------------- 003 焚风 ----------------
+    {
+        "law": "sprite_003", "lawName": "焚风",
+        "id": "tq_fenfeng", "name": "焚风卷", "nameEn": "Blazing Gust",
+        "kind": "Ranged", "role": "范围击退/削弱",
+        "requireRealmTier": 1, "tier": 1,
+        "cost": {"kind": "None", "value": 0.0, "text": "无"},
+        "cooldown": 6.0,
+        "effect": {"effectKind": "Damage", "pattern": "Wave", "power": 0.45,
+                   "radius": 1.8, "duration": 0.6, "statusId": "weakened", "statusDuration": 2.5},
+        "passiveBasis": "BurningWindSystem：命中半径 1.8，0.15 倍 + burning + weakened 2.5s + 击退 1.0 格；冷却 3.5s。",
+        "motif": "一道灼风卷过，目标被推后，周身火风撕扯。",
+        "palette": ["#241A12", "#6B3A18", "#B5652A", "#E89A3C", "#F5C06A", "#FBE7C4", "#FFFFFF"],
+        "fx": {"baseFx": "wave-crash", "matchLevel": "近似",
+               "fallback": "tornado",
+               "missingGeometry": "破浪是水浪桶形前抛；缺少风带碎屑与后退方向线，库内无独立火焰风卷。",
+               "diff": "浪体推进几何复用，水色换橙黄风带 + 灰烟；击退方向由结算层表现，fx 卷口朝目标。"},
+        "fxDesign": {"durationSec": 3.2, "fps": FPS,
+                      "stages": [
+                          "起手：身前风带压低卷起",
+                          "主体：灼风浪体前推，卷口碎火碎屑",
+                          "收束：浪唇翻卷散开，方向线压灭",
+                          "余韵：几缕灰烟拖散，残火点落地"]},
+        "gaps": []
+    },
+    # ---------------- 004 熔骨 ----------------
+    {
+        "law": "sprite_004", "lawName": "熔骨",
+        "id": "tq_ronggu", "name": "熔骨穿", "nameEn": "Molten Pierce",
+        "kind": "Melee", "role": "近单体穿甲破防",
+        "requireRealmTier": 1, "tier": 1,
+        "cost": {"kind": "Health", "value": 0.01, "text": "气血 1%"},
+        "cooldown": 5.0,
+        "effect": {"effectKind": "Damage", "pattern": "Slash", "power": 1.30,
+                   "radius": 1.4, "duration": 0.5, "statusId": "weakened", "statusDuration": 3.0},
+        "passiveBasis": "MeltBoneSystem：命中半径 1.4，0.30 倍 + weakened 3.0s（破防近似）+ burning 0.6×；自付 1% 气血；冷却 2.5s。",
+        "motif": "一记穿甲直刺，端点熔蚀亮环，目标甲片软化。",
+        "palette": ["#2B0E06", "#6E1F0C", "#B03A12", "#E85A1E", "#FF8A3C", "#FFC490", "#FFF0DC"],
+        "fx": {"baseFx": "thrust", "matchLevel": "复刻",
+               "fallback": "heavy-cleave",
+               "missingGeometry": "",
+               "diff": "突刺 streak 到一点 + 端点星芒穿刺环几何复用，色板换熔浆暗红 + 亮橙穿点；破防状态由结算层挂 weakened。"},
+        "fxDesign": {"durationSec": 0.75, "fps": FPS,
+                      "stages": [
+                          "起手：手边一束熔红 streak 聚起",
+                          "主体：直刺扎到一点，端点四星芒 + 穿刺环",
+                          "收束：穿点亮橙爆一下，火星逆溅",
+                          "余韵：穿刺环冷却成暗红残圈"]},
+        "gaps": ["G3 破甲无独立状态，用 weakened 近似"]
+    },
+    # ---------------- 005 燎原 ----------------
+    {
+        "law": "sprite_005", "lawName": "燎原",
+        "id": "tq_liaoyuan", "name": "燎原", "nameEn": "Prairie Wildfire",
+        "kind": "Field", "role": "大面积铺开",
+        "requireRealmTier": 2, "tier": 2,
+        "cost": {"kind": "None", "value": 0.0, "text": "无"},
+        "cooldown": 12.0,
+        "effect": {"effectKind": "Damage", "pattern": "Field", "power": 0.80,
+                   "radius": 3.5, "duration": 4.0, "statusId": "burning", "statusDuration": 2.0},
+        "passiveBasis": "PrairieFireSystem：OnHit/OnTick/OnExpire，冷却 9s、节拍 1.0s、场域 4s；Terrain 火 0.75，SpawnField 半径 2.5–4.5；首跳 0.12 倍，节拍 0.08 倍 + burning 2s，收尾 0.06 倍回卷。",
+        "motif": "贴地火线铺开成一片燎原，火舌沿地面蔓延。",
+        "palette": ["#331006", "#7A2410", "#C24A16", "#FF7A26", "#FFA846", "#FFD29A", "#FFF2D8"],
+        "fx": {"baseFx": "poison-cloud", "matchLevel": "近似",
+               "fallback": "fire-tornado",
+               "missingGeometry": "毒雾是贴地瘴气上卷羽带；缺少贴地火线逐格蔓延的火舌前锋与焦土贴片，库内无野火扩散类。",
+               "diff": "贴地铺开轮廓与漂浮亮点几何复用，毒绿紫板全换赤橙；场域节拍与地形火由结算层接 TechniqueFieldSystem/Terrain。"},
+        "fxDesign": {"durationSec": 4.0, "fps": FPS,
+                      "stages": [
+                          "起手：落点几点火线贴地亮起",
+                          "主体：火舌沿地面前卷铺开，亮点漂浮",
+                          "收束：外沿火舌放慢，场心余火高一些",
+                          "余韵：逐格回卷熄灭，留暗红余烬"]},
+        "gaps": ["G6 低阶持久焦土贴片", "Terrain 火 0.75 由结算层 ApplyTerrain"]
+    },
+    # ---------------- 006 心火 ----------------
+    {
+        "law": "sprite_006", "lawName": "心火",
+        "id": "tq_xinhuo", "name": "心火燃血", "nameEn": "Heartfire",
+        "kind": "Boon", "role": "自身增益/提气",
+        "requireRealmTier": 1, "tier": 1,
+        "cost": {"kind": "Health", "value": 0.015, "text": "气血 1.5%"},
+        "cooldown": 10.0,
+        "effect": {"effectKind": "Buff", "pattern": "Buff", "power": 0.0,
+                   "radius": 1.4, "duration": 2.5, "statusId": "rage", "statusDuration": 10.0},
+        "passiveBasis": "HeartFlameSystem：命中半径 1.4，burning 2.5s + 0.12 倍；条目自带 rage 10s；自付 1.5% 气血；冷却 2s。",
+        "motif": "胸口一颗光核随心跳搏动，燃血提气。",
+        "palette": ["#260A08", "#6E1610", "#B83218", "#E85526", "#FF8A4A", "#FFC8A0", "#FFF4EA"],
+        "fx": {"baseFx": "energy-core", "matchLevel": "近似",
+               "fallback": "rage",
+               "missingGeometry": "能量核心是钢笼双环等离子心；缺少胸口定位与心跳躯体一颤的应力表现，库内无纯心口光核。",
+               "diff": "搏动核心 + 冲击波环几何复用，品红板换血红核心暖白；rage 状态由结算层挂，fx 只做核心搏动。"},
+        "fxDesign": {"durationSec": 2.4, "fps": FPS,
+                      "stages": [
+                          "起手：胸口暗红光点聚拢成核",
+                          "主体：核心每拍搏动，甩出两圈缓转亮环",
+                          "收束：核心压稳，环带渐淡",
+                          "余韵：心口余红光点持续明灭"]},
+        "gaps": []
+    },
+    # ---------------- 007 焚天 ----------------
+    {
+        "law": "sprite_007", "lawName": "焚天",
+        "id": "tq_fentian", "name": "焚天落", "nameEn": "Skyburn Fall",
+        "kind": "Ranged", "role": "天幕灼落 AoE",
+        "requireRealmTier": 2, "tier": 2,
+        "cost": {"kind": "Health", "value": 0.02, "text": "气血 2%"},
+        "cooldown": 12.0,
+        "effect": {"effectKind": "Damage", "pattern": "Projectile", "power": 1.30,
+                   "radius": 2.5, "duration": 1.0, "statusId": "burning", "statusDuration": 2.5},
+        "passiveBasis": "SkyBurnSystem：命中半径 2.5，0.30 倍 + Terrain 火 0.85 + burning + 击退 1.5 格；自付 2% 气血；冷却 6s。",
+        "motif": "天幕裂开一线，一团灼火从天幕砸落，落点冲击环推开。",
+        "palette": ["#2A1208", "#7A2E10", "#D05A18", "#FF8A2A", "#FFB85C", "#FFE0AC", "#FFFFFF"],
+        "fx": {"baseFx": "meteor", "matchLevel": "近似",
+               "fallback": "star-fall",
+               "missingGeometry": "陨火是石块拖彗尾砸地；缺少天幕裂缝预示层与落点碎石，库内无高空灼落光柱。",
+               "diff": "彗尾 + 砸地白闪 + 冲击环几何复用，石炭板换亮橙白灼光；击退 1.5 格由结算层表现。"},
+        "fxDesign": {"durationSec": 5.0, "fps": FPS,
+                      "stages": [
+                          "起手：天幕一线灼光亮起，落点预选",
+                          "主体：灼火拖着彗尾斜坠砸下",
+                          "收束：落点白闪，冲击环沿地推开",
+                          "余韵：焦土火舌喘息，彗尾余烬散尽"]},
+        "gaps": ["Terrain 火 0.85 由结算层 ApplyTerrain"]
+    },
+    # ---------------- 008 余烬不熄 ----------------
+    {
+        "law": "sprite_008", "lawName": "余烬不熄",
+        "id": "tq_yujin", "name": "余烬折壳", "nameEn": "Ember Shell",
+        "kind": "Boon", "role": "自保折损",
+        "requireRealmTier": 1, "tier": 1,
+        "cost": {"kind": "None", "value": 0.0, "text": "无"},
+        "cooldown": 18.0,
+        "effect": {"effectKind": "Shield", "pattern": "Buff", "power": 0.0,
+                   "radius": 1.6, "duration": 4.0, "statusId": "shield", "statusDuration": 4.0},
+        "passiveBasis": "UndyingEmberSystem：OnStruck 致命时 NegateLethal 完全抵挡并回 25% 气血；折灰冷却 45s。免死原语不在 kit 边界内，技巧位只能用护盾近似。",
+        "motif": "濒死时一层灰壳折下替挡一击，壳面余烬明灭。",
+        "palette": ["#1C1714", "#4A3A30", "#7A5A48", "#A87A5C", "#C89A72", "#E8C8A0", "#F4E4CC"],
+        "fx": {"baseFx": "divine-shield", "matchLevel": "近似",
+               "fallback": "shield-block",
+               "missingGeometry": "光泡是完整金膜；缺少灰壳裂纹折损、壳面余烬挂点与免死回光，库内无破碎护盾类。",
+               "diff": "护体半球/光泡几何复用，金膜换炭灰暗壳 + 暗红余烬点；不表现免死与回血（G5/G7）。"},
+        "fxDesign": {"durationSec": 2.4, "fps": FPS,
+                      "stages": [
+                          "起手：体表灰气自脚下收拢成壳",
+                          "主体：半球暗壳合拢，边缘余烬一点一点挂住",
+                          "收束：壳面明灭两拍，压成半透灰壳",
+                          "余韵：余烬逐个熄灭，壳散成灰烟"]},
+        "gaps": ["NegateLethal 免死原语不存在于 kit", "G5 受击/破壳钩子", "G7 护盾厚度字段"]
+    },
+    # ---------------- 009 涅槃 ----------------
+    {
+        "law": "sprite_009", "lawName": "涅槃",
+        "id": "tq_niepan", "name": "涅槃归位", "nameEn": "Nirvana Rebirth",
+        "kind": "Boon", "role": "归位重生 + 反冲",
+        "requireRealmTier": 2, "tier": 2,
+        "cost": {"kind": "None", "value": 0.0, "text": "无"},
+        "cooldown": 30.0,
+        "effect": {"effectKind": "Heal", "pattern": "Buff", "power": 1.00,
+                   "radius": 5.0, "duration": 1.2, "statusId": "burning", "statusDuration": 2.0},
+        "passiveBasis": "NirvanaSystem：OnStruck NegateLethal 回 100%；抵挡成功且存活时半径 5 格 0.40 倍 + burning；冷却 120s。免死原语不在边界，技巧位用自疗 + 周身火环反冲近似。",
+        "motif": "光自天收束回本体，振翅一圈后火环外溢反冲。",
+        "palette": ["#2A180E", "#6E3A18", "#B86A28", "#E89A3C", "#FFC06A", "#FFE8B8", "#FFFFFF"],
+        "fx": {"baseFx": "resurrection", "matchLevel": "近似",
+               "fallback": "respawn-beam",
+               "missingGeometry": "复活是光翼羽毛展开；缺少归位扫描线回体与反冲火环，库内无重生反冲一体类。",
+               "diff": "天光倾洒 + 光环成形几何复用，圣白偏金橙；羽翼简化为两片火环，周身反冲 AoE 由结算层挂 burning。"},
+        "fxDesign": {"durationSec": 4.8, "fps": FPS,
+                      "stages": [
+                          "起手：天光自上收束，本体轮廓暗下",
+                          "主体：光翼/双环在身侧展开，回光把本体写回",
+                          "收束：一记振翅，光环外溢一圈反冲火环",
+                          "余韵：羽翼散作暖光余烬，落定"]},
+        "gaps": ["NegateLethal 免死原语不存在于 kit", "G5 技巧级 OnStruck 钩子"]
+    },
+]
+
+
+def frames_of(sec):
+    # 对齐渲染器 Math.Round 默认 ToEven（银行家舍入）。
+    return int(round(sec * FPS))
+
+
+def main():
+    # JSON
+    laws = {}
+    for t in ROSTER:
+        laws.setdefault(t["law"], {"entry": t["law"], "name": t["lawName"], "techniques": []})
+        laws[t["law"]]["techniques"].append({
+            "id": t["id"], "name": t["name"], "nameEn": t["nameEn"],
+            "kind": t["kind"], "role": t["role"],
+            "requireEntryId": t["law"], "requireRealmTier": t["requireRealmTier"], "tier": t["tier"],
+            "cost": t["cost"], "cooldown": t["cooldown"],
+            "effect": t["effect"], "passiveBasis": t["passiveBasis"],
+            "motif": t["motif"], "palette": t["palette"], "sparks": SPARKS,
+            "fx": t["fx"],
+            "fxDesign": {**t["fxDesign"], "frames": frames_of(t["fxDesign"]["durationSec"])},
+            "gaps": t["gaps"],
+        })
+    doc = {
+        "_schema": "technique-roster/1",
+        "_status": "draft-awaiting-approval",
+        "_note": "技巧层名册；引擎字段只取既有枚举与状态白名单。001 六条并入 mechanics_001_yinhuo.json；002–009 由 0.1 节被动摘录推技巧位。本批只做特效，不落库、不接运行时。",
+        "fps": FPS,
+        "boundary": {
+            "effectKind": ["Damage", "Dot", "Heal", "Shield", "Buff", "Debuff", "Control", "Summon", "Move", "Terrain", "Utility"],
+            "pattern": ["Burst", "Projectile", "Field", "Beam", "Chain", "Slash", "Wave", "Summon", "Attach", "Buff"],
+            "costKind": ["None", "Health", "Blood", "BodyHeat", "Lifespan", "Memory", "Emotion", "Sense", "Environment", "Fate", "Soul", "Sanity", "Time", "Freedom", "Identity"],
+            "techniqueId": ["Melee", "Ranged", "Field", "Summon", "Boon", "Hex", "Mobility", "Oracle"],
+            "statusWhitelist": ["burning", "poisoned", "frozen", "stunned", "slowness", "shield", "rage", "dodge", "weakened", "slow", "ds_rooted"]
+        },
+        "laws": list(laws.values())
+    }
+    json_path = os.path.join(ABILITY, "tech_roster.json")
+    with open(json_path, "w", encoding="utf-8") as f:
+        json.dump(doc, f, ensure_ascii=False, indent=2)
+
+    # CSV
+    csv_path = os.path.join(ABILITY, "tech_roster.csv")
+    cols = ["law", "lawName", "id", "name", "nameEn", "kind", "role", "requireRealmTier", "tier",
+            "costKind", "costValue", "cooldown", "effectKind", "pattern", "power", "radius",
+            "duration", "statusId", "statusDuration", "motif", "baseFx", "matchLevel",
+            "fallback", "missingGeometry", "durationSec", "frames", "gaps"]
+    with open(csv_path, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(cols)
+        for t in ROSTER:
+            e = t["effect"]
+            w.writerow([
+                t["law"], t["lawName"], t["id"], t["name"], t["nameEn"], t["kind"], t["role"],
+                t["requireRealmTier"], t["tier"], t["cost"]["kind"], t["cost"]["value"], t["cooldown"],
+                e["effectKind"], e["pattern"], e["power"], e["radius"], e["duration"],
+                e["statusId"], e["statusDuration"], t["motif"], t["fx"]["baseFx"], t["fx"]["matchLevel"],
+                t["fx"]["fallback"] or "", t["fx"]["missingGeometry"],
+                t["fxDesign"]["durationSec"], frames_of(t["fxDesign"]["durationSec"]),
+                "；".join(t["gaps"])
+            ])
+
+    # MD
+    md_path = os.path.join(ABILITY, "tech_roster.md")
+    lines = [
+        "# 全量技巧名册 · 九条火律",
+        "",
+        "> 状态：draft-awaiting-approval。本批只做特效设计与制作，不落库、不接运行时。",
+        "> 引擎字段只取既有枚举与状态白名单；复用底子取自 228 条库内 fx，几何不符处标近似并列缺什么。",
+        "",
+        "## 名册总览",
+        "",
+        "| 律 | 技巧 id | 名称 | 类 | 定位 | 结算 | 状态 | 代价 | CD | 底子 | 匹配 |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for t in ROSTER:
+        e = t["effect"]
+        lines.append(
+            f"| {t['lawName']} | {t['id']} | {t['name']} | {t['kind']} | {t['role']} | "
+            f"{e['effectKind']}/{e['pattern']} | {e['statusId']} {e['statusDuration']}s | "
+            f"{t['cost']['text']} | {t['cooldown']}s | {t['fx']['baseFx']} | {t['fx']['matchLevel']} |"
+        )
+    lines += ["", "## 逐条特效设计", ""]
+    for t in ROSTER:
+        e = t["effect"]
+        d = t["fxDesign"]
+        lines += [
+            f"### {t['name']} `{t['id']}`（{t['lawName']} · {t['role']}）",
+            "",
+            f"- **机制依据**：{t['passiveBasis']}",
+            f"- **母题**：{t['motif']}",
+            f"- **引擎落点**：{e['effectKind']}/{e['pattern']}，Power {e['power']}，半径 {e['radius']}，时长 {e['duration']}s，{e['statusId']} {e['statusDuration']}s；{t['cost']['text']}；CD {t['cooldown']}s；门槛 {t['requireRealmTier']} 阶。",
+            f"- **时长/帧数**：{d['durationSec']}s · {FPS}fps · {frames_of(d['durationSec'])} 帧。",
+            f"- **复用底子**：`{t['fx']['baseFx']}`（{t['fx']['matchLevel']}）" + (f"，备选 `{t['fx']['fallback']}`" if t['fx']['fallback'] else "") + "。",
+        ]
+        if t["fx"]["missingGeometry"]:
+            lines.append(f"- **缺几何**：{t['fx']['missingGeometry']}")
+        lines += [
+            f"- **与上游对照差异**：{t['fx']['diff']}",
+            "- **四阶段节奏**：",
+        ]
+        for i, s in enumerate(d["stages"], 1):
+            lines.append(f"  {i}. {s}")
+        lines.append(f"- **归属色板**：{' / '.join(t['palette'])}；火星板：{' / '.join(SPARKS)}。")
+        if t["gaps"]:
+            lines.append(f"- **缺口**：{'；'.join(t['gaps'])}")
+        lines.append("")
+    with open(md_path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+
+    print(f"techniques: {len(ROSTER)}")
+    for p in (json_path, csv_path, md_path):
+        print(os.path.relpath(p, ABILITY), os.path.getsize(p), "bytes")
+
+
+if __name__ == "__main__":
+    main()
