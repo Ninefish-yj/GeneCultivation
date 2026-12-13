@@ -68,27 +68,62 @@ namespace Code.Combat.Fx
 
         // ---------------- 各型 ----------------
 
-        /// <summary>近战：贴身上步的一记，刀弧从外向内扫，命中处炸开并定帧。</summary>
+        /// <summary>
+        /// 近战：四拍重击——蓄力（手边收光 + 头顶一闪）→ 过顶余烬巨弧挥落 →
+        /// 砸地（白闪、冲击环、放射裂纹、双向扬尘、短火柱）→ 余韵（焦痕与余烬）。
+        /// </summary>
         private static void PlayMelee(AbilityCodexEntry e, Vector2 hand, Vector2 center, Color tint, float scale)
         {
             Sprite art = Art(e);
             Sprite sec = Sec(e, art);
 
-            Gather(art, hand, scale * 0.55f, 0.13f, tint, 1.05f, 0.15f);
-
-            Vector2 sweepFrom = center + new Vector2(-scale * 0.9f, 0.55f);
-            Trail(art, sweepFrom, center, 8, scale * 0.5f, 0.34f, tint);
-            Flash(art, center, scale * 0.62f, 0.42f, Color.Lerp(Color.white, tint, 0.30f), 1.45f, 0.55f, OrderSpark);
-
-            for (int i = 0; i < 5; i++)
+            // 一、蓄力：手边收光，头顶闪一下"要来了"。
+            Gather(art, hand, scale * 0.55f, 0.16f, tint, 1.05f, 0.15f);
+            Sprite glint = CombatFxArt.Glint;
+            if (glint != null)
             {
-                Vector2 at = center + Random.insideUnitCircle * scale * 0.45f;
-                Spark(sec, at, scale * 0.4f, 0.55f + i * 0.06f, tint);
+                var g = CombatFxCore.Spawn(glint, center + new Vector2(-scale * 0.35f, scale * 1.55f),
+                    Px(glint, scale * 0.9f), 0.30f, FxLayer.Behind, OrderSpark);
+                if (g != null)
+                {
+                    g.Delay = 0.05f;
+                    g.Size0 = 0.22f;
+                    g.Size1 = 1.55f;
+                    g.Grad = Fade(Color.white, 1f);
+                    g.BlendMode = FxBlend.Additive;
+                }
             }
+
+            // 二、挥落：从身后上方过顶扫到落点。两层叠加——宽橙焰打底、白芯压中，
+            //     t 递增延时读作一口气挥落，头段白热、尾段余烬压暗。
+            Vector2 arcFrom = center + new Vector2(-scale * 1.15f, scale * 1.95f);
+            Vector2 arcCtrl = center + new Vector2(-scale * 0.10f, scale * 2.60f);
+            Arc(arcFrom, arcCtrl, center, 18, scale * 1.00f, 0.44f,
+                new Color(1f, 0.47f, 0.16f), new Color(1f, 0.98f, 0.94f), 0.13f, 0.58f);
+            Arc(arcFrom, arcCtrl, center, 16, scale * 0.66f, 0.36f,
+                Color.white, new Color(1f, 1f, 0.98f), 0.12f, 0.34f);
+
+            // 三、砸地：白闪压住，双层冲击环撑开，地面放射裂纹，两侧扬尘，短火柱补高度。
+            Flash(art, center, scale * 0.62f, 0.42f, Color.Lerp(Color.white, tint, 0.30f), 1.45f, 0.55f, OrderSpark);
+            Ring(center, scale * 1.05f, 0.62f, tint, 2.0f);
+            Ring(center, scale * 0.60f, 0.44f, Color.Lerp(Color.white, tint, 0.25f), 1.55f);
+            Crack(center, scale, 10, 0.95f, tint, 0.10f);
+            Dust(center, -1f, scale * 0.70f, 1.05f, tint, 0.10f);
+            Dust(center, -1f, scale * 0.55f, 0.95f, tint, 0.16f);
+            Dust(center, 1f, scale * 0.70f, 1.05f, tint, 0.10f);
+            Dust(center, 1f, scale * 0.55f, 0.95f, tint, 0.16f);
             Pillar(art, center, scale * 0.5f, tint, 2.4f);
 
+            // 四、余韵：热气托起余烟、余烬上浮、焦痕留地、定格收束。
+            Dust(center, 0f, scale * 1.05f, 1.70f, tint, 0.22f, 0.45f, 2.00f);
+            Dust(center, 0f, scale * 0.80f, 1.60f, tint, 0.36f, 0.35f, 1.80f);
+            for (int i = 0; i < 12; i++)
+            {
+                Vector2 at = center + Random.insideUnitCircle * scale * 0.45f;
+                Spark(sec, at, scale * 0.40f, 0.85f + i * 0.05f, tint);
+            }
             Impact(e, center, tint, scale);
-            Scorch(center, scale * 0.45f, 2.2f, tint);
+            Scorch(center, scale * 0.55f, 2.8f, tint);
         }
 
         /// <summary>远程：手边聚成一点，甩出一条三层光矢，落点炸开，尾焰上浮。</summary>

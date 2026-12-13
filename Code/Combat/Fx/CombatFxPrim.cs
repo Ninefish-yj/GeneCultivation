@@ -142,6 +142,91 @@ namespace Code.Combat.Fx
             p.BlendMode = FxBlend.Normal;
         }
 
+        /// <summary>
+        /// 过顶刀弧：沿二次贝塞尔逐段铺拉伸光条，按 t 递增延时，形成一口气从身后上方挥到落点的轨迹。
+        /// 头段近白、尾段压暗，宽度按正弦收放，读作一道有厚度的余烬巨弧。
+        /// </summary>
+        internal static void Arc(Vector2 p0, Vector2 pControl, Vector2 p1, int pSegments, float tiles,
+            float life, Color pHead, Color pTail, float sweep, float widthScale)
+        {
+            Sprite[] sparks = CombatFxArt.Sparks;
+            Sprite bar = sparks != null && sparks.Length > 4 ? sparks[4] : null;
+            if (bar == null) return;
+            pSegments = Mathf.Clamp(pSegments, 4, 24);
+            for (int i = 0; i < pSegments; i++)
+            {
+                float t = (i + 0.5f) / pSegments;
+                Vector2 pos = Bezier(p0, pControl, p1, t);
+                Vector2 tan = BezierTangent(p0, pControl, p1, t);
+                var p = CombatFxCore.Spawn(bar, pos, Px(bar, tiles), life, FxLayer.Behind, OrderSpark);
+                if (p == null) continue;
+                p.Delay = sweep * t;
+                p.Rot = Mathf.Atan2(tan.y, tan.x) * Mathf.Rad2Deg - 90f;
+                p.Size0 = 1f;
+                p.Size1 = 0.5f;
+                p.LengthScale = 3.4f;
+                p.WidthScale = widthScale * Mathf.Lerp(0.45f, 1f, Mathf.Sin(t * Mathf.PI));
+                p.Grad = Fade(Color.Lerp(pHead, pTail, t * t), Mathf.Lerp(1f, 0.5f, t));
+                p.BlendMode = FxBlend.Additive;
+            }
+        }
+
+        /// <summary>地面裂纹：以落点为中心放射的细长锐光，压扁后铺在地面层。</summary>
+        internal static void Crack(Vector2 at, float tiles, int pCount, float life, Color tint, float pDelay = 0f)
+        {
+            Sprite[] sparks = CombatFxArt.Sparks;
+            Sprite bar = sparks != null && sparks.Length > 3 ? sparks[3] : null;
+            if (bar == null) return;
+            pCount = Mathf.Clamp(pCount, 3, 16);
+            for (int i = 0; i < pCount; i++)
+            {
+                float ang = (i + Random.Range(-0.35f, 0.35f)) / pCount * Mathf.PI * 2f;
+                Vector2 dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang) * 0.42f);
+                var p = CombatFxCore.Spawn(bar, at + dir * tiles * 0.26f, Px(bar, tiles * 0.9f), life,
+                    FxLayer.Ground, OrderGround);
+                if (p == null) continue;
+                p.Delay = pDelay + Random.Range(0f, 0.05f);
+                p.Rot = ang * Mathf.Rad2Deg - 90f;
+                p.Size0 = 0.9f;
+                p.Size1 = 0.45f;
+                p.LengthScale = 4.2f;
+                p.WidthScale = 0.62f;
+                p.Grad = Fade(Color.Lerp(Color.white, tint, 0.35f), 0.9f);
+                p.BlendMode = FxBlend.Additive;
+            }
+        }
+
+        /// <summary>
+        /// 贴地扬尘：沿 pDir 方向低矮滚开的尘团，边滚边放大后沉降。
+        /// pRise &gt; 0 时改为被热气托着上浮的余烟，放大倍率由 pGrow 控制。
+        /// </summary>
+        internal static void Dust(Vector2 at, float pDir, float tiles, float life, Color tint, float pDelay = 0f,
+            float pRise = 0f, float pGrow = 1.25f)
+        {
+            Sprite disc = CombatFxArt.AtomGroundDisc;
+            if (disc == null) return;
+            var p = CombatFxCore.Spawn(disc, at, Px(disc, tiles), life, FxLayer.Ground, OrderGround);
+            if (p == null) return;
+            p.Delay = pDelay;
+            p.Vel = new Vector2(pDir * Random.Range(0.55f, 0.85f), Random.Range(0.02f, 0.07f) + pRise);
+            p.Drag = pRise > 0f ? 1.1f : 1.6f;
+            p.Size0 = 0.35f;
+            p.Size1 = pGrow;
+            p.Grad = FadeHold(new Color(tint.r * 0.5f + 0.16f, tint.g * 0.42f + 0.13f, tint.b * 0.36f + 0.10f, 1f), 0.42f);
+            p.BlendMode = FxBlend.Normal;
+        }
+
+        private static Vector2 Bezier(Vector2 p0, Vector2 p1, Vector2 p2, float t)
+        {
+            float u = 1f - t;
+            return u * u * p0 + 2f * u * t * p1 + t * t * p2;
+        }
+
+        private static Vector2 BezierTangent(Vector2 p0, Vector2 p1, Vector2 p2, float t)
+        {
+            return 2f * (1f - t) * (p1 - p0) + 2f * t * (p2 - p1);
+        }
+
         internal static Color[] FadeHold(Color c, float peak)
         {
             return new[]
