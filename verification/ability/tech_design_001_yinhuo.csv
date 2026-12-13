@@ -1,3 +1,4 @@
+# SUPERSEDED-APPENDIX：本 fx 时序草案已作废为附录，机制以 mechanics_001_yinhuo.md/.json 为准；本表仅保留演出选型参考。
 tech_id,name_zh,entry,kind,require_tier,existing,effect,pattern,cost,cooldown,duration,radius,power,status,main_fx,layers,total_s,seq,gaps,role
 tq_liaoren,燎刃,sprite_001 引火,Melee,1,Y,Damage,Burst,None 0.0,3.0,0.6,1.6,1.0,burning 2.5s,sword-slash,6,1.75,起手:spell-charge(法术充能)@0.0s×0.45 | 主体:sword-slash(剑斩)@0.1s×1.2 | 命中定帧:impact-frame(漫画冲击帧)@0.16s×1.0 | 命中定帧:hit-spark(命中火花)@0.16s×0.8 | 余韵:burning(燃烧)@0.35s×0.5 | 余韵:poof(噗烟)@0.4s×0.6,贴手火焰→burning 局部小尺寸 0.50×（中）,近身单体：把余温压进刃口，贴上去的一下不只是砍，还烧
 tq_liushi,流矢,sprite_001 引火,Ranged,2,Y,Damage,Beam,None 0.0,5.0,0.5,1.2,1.1,burning 3.0s,fireball,5,2.15,起手:spell-charge(法术充能)@0.0s×0.35 | 主体:fireball(火球)@0.1s×0.85 | 命中定帧:hit-spark(命中火花)@0.28s×0.75 | 余韵:burning(燃烧)@0.45s×0.45 | 余韵:poof(噗烟)@0.55s×0.4,无飞行弹道（结算 t=0 即命中）→fireball 直接铺落点读作命中（中）,远程单体：把一点余温顺着手甩出去，就是一支箭

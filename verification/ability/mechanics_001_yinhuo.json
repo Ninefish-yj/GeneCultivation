@@ -1,0 +1,366 @@
+{
+  "_schema": "technique-mechanics/1",
+  "_status": "draft-awaiting-approval",
+  "_note": "引火(sprite_001)第一批技巧机制设计案。未落库、未接运行时、未更新预览页。机制字段只取现有枚举与结算原语；fx 序列降级为 fxAppendix 附录，不做时序编排。",
+  "entry": {
+    "id": "sprite_001",
+    "name": "引火",
+    "en": "Ember Touch",
+    "tier": 1,
+    "series": "Element",
+    "mechanism": "一指点下，凡可燃者皆被认下，命中处留下余温；余温未散时再点一次，上一次没烧完的部分会直接爆开。",
+    "scene": "一指点出，火从接触处开始算账。",
+    "counter": "湿冷、无燃料处、水中",
+    "note": "余温标记由本条自身消费，不跨条目共享"
+  },
+  "bar": {
+    "slots": 9,
+    "keys": "1-9",
+    "collectRule": "只列 RequireEntryId == 当前持有途径 的技巧；未绑定槽按库数组顺序自动填充",
+    "overflow": false,
+    "note": "本批 6 条 ≤ 9 槽，不需要按阶级拆层"
+  },
+  "boundary": {
+    "effectKind": ["Damage", "Dot", "Heal", "Shield", "Buff", "Debuff", "Control", "Summon", "Move", "Terrain", "Utility"],
+    "pattern": ["Burst", "Projectile", "Field", "Beam", "Chain", "Slash", "Wave", "Summon", "Attach", "Buff"],
+    "costKind": ["None", "Health", "Blood", "BodyHeat", "Lifespan", "Memory", "Emotion", "Sense", "Environment", "Fate", "Soul", "Sanity", "Time", "Freedom", "Identity"],
+    "techniqueId": ["Melee", "Ranged", "Field", "Summon", "Boon", "Hex", "Mobility", "Oracle"],
+    "statusWhitelist": ["burning", "poisoned", "frozen", "stunned", "slowness", "shield", "rage", "dodge", "weakened", "slow", "ds_rooted"],
+    "rules": [
+      {"id": "radius-clamp", "desc": "ExecuteDefault 半径 clamp(1.2, 7)", "file": "Code/Realm/AbilityCodex/Runtime/AbilityKit.cs:33"},
+      {"id": "status-duration-clamp", "desc": "状态时长 clamp(0.5, 12)；自身状态 clamp(0.5, 30)", "file": "Code/Realm/AbilityCodex/Runtime/AbilityKit.cs:36,207"},
+      {"id": "field-realm-gate", "desc": "留场最低境界 6；以下 Pattern Field 只作落点", "file": "Code/Realm/AbilityCodex/Technique/TechniqueCaster.cs:14,66-67"},
+      {"id": "damage-formula", "desc": "DamageOf = (72 + Tier*34) * max(0.2, Power) + stats.damage*0.9*Power", "file": "Code/Realm/AbilityCodex/Runtime/AbilityKit.cs:134-144"},
+      {"id": "mark-isolation", "desc": "标记字典按 systemId 隔离；被动条目与技巧状态互不可见", "file": "Code/Realm/AbilityCodex/Runtime/AbilityRuntimeState.cs:15-39,49-60"},
+      {"id": "target-fallback", "desc": "目标空/死亡/自身 -> attack_target", "file": "Code/Realm/AbilityCodex/Technique/TechniqueCaster.cs:45-47"},
+      {"id": "self-centered", "desc": "Heal/Shield/Buff/Utility(Buff|Field) 或 Pattern Field 自动自身中心", "file": "Code/Realm/AbilityCodex/Runtime/AbilityAnchor.cs:78-86"},
+      {"id": "move-landing", "desc": "位移 1-7 格；不可落液体/岩浆/阻挡（Space/Time 系除外）；位移公共冷却 0.6s", "file": "Code/Realm/AbilityCodex/Runtime/AbilityShift.cs:8-10,42-52,69,12"}
+    ]
+  },
+  "techniques": [
+    {
+      "id": "tq_liaoren",
+      "name": "燎刃",
+      "nameEn": "Blaze Edge",
+      "kind": "Melee",
+      "role": "近身单体",
+      "existing": true,
+      "requireEntryId": "sprite_001",
+      "requireRealmTier": 1,
+      "tier": 1,
+      "cost": {"kind": "None", "value": 0.0, "costText": "无"},
+      "cooldown": 3.0,
+      "effect": {"effectKind": "Damage", "pattern": "Burst", "power": 1.0, "radius": 1.6, "duration": 0.6, "statusId": "burning", "statusDuration": 2.5},
+      "intent": "被动『命中即点燃 + 留余温标记』的近战显化；技巧伤害命中后由被动 OnHit 同次补燃烧与标记，技巧自身不另存标记。",
+      "linkageToPassive": "技巧 Damage 命中受害者 -> NotifyHit -> EmberTouchSystem.OnHit 挂余温标记；标记消费权在被动条目。",
+      "trigger": {"target": "attack_target", "gates": ["途径 sprite_001", "境界 >= 1", "冷却 3s", "无代价"]},
+      "flow": [
+        {"stage": "起手", "engine": "TechniqueCaster.CanUse / 冷却 / 代价校验", "action": "选中攻击目标，校验途径与境界"},
+        {"stage": "判定", "engine": "目标回退", "action": "目标为空回退 attack_target"},
+        {"stage": "结算", "engine": "AbilityKit.ExecuteDefault Damage 分支", "action": "目标点 DamageOf(Power 1.00) AoE，半径 1.6，挂 burning 2.5s"},
+        {"stage": "残留", "engine": "被动 OnHit", "action": "受害者进入 8s 余温窗口并被标记"}
+      ],
+      "numbers": {
+        "damageBasis": "DamageOf(Tier1, Power1.00)；基数公式见 boundary.damage-formula",
+        "estimated": ["Radius 1.6 待平衡校准", "Duration 0.6s 为结算占位，Damage 分支不取留场"]
+      },
+      "growth": {
+        "base": {"stage": "本源", "power": 1.0, "radius": 1.6, "statusDuration": 2.5},
+        "variant": {"stage": "变式", "power": 1.15, "radius": 1.9, "statusDuration": 3.5},
+        "ultimate": {"stage": "奥义", "note": "命中已带余温目标时伤害段按被动复燃口径放大；依赖读被动标记（缺口 G1）"}
+      },
+      "copy": {
+        "mechanism": "把余温压进刃口，贴上去的一下不只是砍，还烧。",
+        "scene": "一指点出，火从接触处开始算账。",
+        "costText": "无",
+        "counter": "冷却 3s；余温标记由本条被动自身消费，不跨技巧共享",
+        "note": "近身后手短，命中距离以半径 1.6 格为准"
+      },
+      "combo": ["命中挂余温后，8s 内接流矢/复燃的再命中，由被动触发复燃爆开"],
+      "mutex": ["与流矢分近/远场景，不叠伤害系数"],
+      "fxAppendix": {
+        "note": "仅选型理由，时序编排待机制案定稿后再做",
+        "layers": [
+          {"fx": "spell-charge", "role": "aux", "reason": "起手聚气贴手"},
+          {"fx": "sword-slash", "role": "main", "reason": "近身斩击主形态"},
+          {"fx": "impact-frame", "role": "aux", "reason": "命中定帧"},
+          {"fx": "hit-spark", "role": "aux", "reason": "命中火花"},
+          {"fx": "burning", "role": "aux", "reason": "余韵贴地燃烧"},
+          {"fx": "poof", "role": "aux", "reason": "余韵散烟"}
+        ]
+      }
+    },
+    {
+      "id": "tq_liushi",
+      "name": "流矢",
+      "nameEn": "Ember Bolt",
+      "kind": "Ranged",
+      "role": "远程单体",
+      "existing": true,
+      "requireEntryId": "sprite_001",
+      "requireRealmTier": 2,
+      "tier": 2,
+      "cost": {"kind": "None", "value": 0.0, "costText": "无"},
+      "cooldown": 5.0,
+      "effect": {"effectKind": "Damage", "pattern": "Beam", "power": 1.1, "radius": 1.2, "duration": 0.5, "statusId": "burning", "statusDuration": 3.0},
+      "intent": "被动点燃的远程显化；无飞行弹道，Beam 同帧在目标点结算。",
+      "linkageToPassive": "命中后同样进入被动 8s 余温窗口。",
+      "trigger": {"target": "attack_target", "gates": ["途径 sprite_001", "境界 >= 2（既有值，对齐偏差见 openQuestions）", "冷却 5s", "无代价"]},
+      "flow": [
+        {"stage": "起手", "engine": "校验", "action": "选定远程目标"},
+        {"stage": "结算", "engine": "Damage 分支", "action": "目标点 DamageOf(Power 1.10)，半径 1.2，burning 3.0s"},
+        {"stage": "残留", "engine": "被动 OnHit", "action": "挂余温标记"}
+      ],
+      "numbers": {
+        "damageBasis": "DamageOf(Tier2, Power1.10)",
+        "estimated": ["Radius 1.2 既有值待校准", "无弹道时刻，落点即命中"]
+      },
+      "growth": {
+        "base": {"stage": "本源", "power": 1.1, "radius": 1.2, "statusDuration": 3.0},
+        "variant": {"stage": "变式", "radius": 1.5, "statusDuration": 3.5},
+        "ultimate": {"stage": "奥义", "note": "二次命中复燃时伤害外溢 0.4 格小 AoE"}
+      },
+      "copy": {
+        "mechanism": "火不必等贴脸，把一点余温顺着手甩出去，就是一支箭。",
+        "scene": "火线离手，落点先亮。",
+        "costText": "无",
+        "counter": "冷却 5s；无弹道，落点即命中",
+        "note": "既有门槛 2 阶，与 001 Tier=1 未严格对齐，是否降 1 阶待指示"
+      },
+      "combo": ["与燎刃互为远近位；命中后进 8s 余温窗口"],
+      "mutex": [],
+      "fxAppendix": {
+        "note": "仅选型理由",
+        "layers": [
+          {"fx": "spell-charge", "role": "aux", "reason": "起手聚气贴手"},
+          {"fx": "fireball", "role": "main", "reason": "远程主形态"},
+          {"fx": "hit-spark", "role": "aux", "reason": "命中火花"},
+          {"fx": "burning", "role": "aux", "reason": "落点燃烧"},
+          {"fx": "poof", "role": "aux", "reason": "余韵散烟"}
+        ]
+      }
+    },
+    {
+      "id": "tq_yinran",
+      "name": "引燃",
+      "nameEn": "Kindle Field",
+      "kind": "Field",
+      "role": "范围点燃",
+      "existing": false,
+      "requireEntryId": "sprite_001",
+      "requireRealmTier": 1,
+      "tier": 1,
+      "cost": {"kind": "BodyHeat", "value": 0.03, "costText": "体温"},
+      "cooldown": 10.0,
+      "effect": {"effectKind": "Damage", "pattern": "Wave", "power": 1.0, "radius": 2.6, "duration": 6.0, "statusId": "burning", "statusDuration": 4.0},
+      "intent": "被动『认下可燃物』的范围版；低阶无留场，六阶变式才走场域节拍。",
+      "linkageToPassive": "场内被命中敌人各自进入被动余温窗口。",
+      "trigger": {"target": "target_point", "gates": ["途径 sprite_001", "境界 >= 1", "冷却 10s", "BodyHeat 0.03（自挂迟缓）"]},
+      "flow": [
+        {"stage": "起手", "engine": "校验", "action": "选定落点；Pattern 选 Wave 避免被强制拉到自身脚下"},
+        {"stage": "判定", "engine": "CostEngine.Pay", "action": "扣体温并自挂 slowness"},
+        {"stage": "结算", "engine": "Damage 分支", "action": "落点 AoE DamageOf(Power 1.00)，半径 2.6，burning 4.0s"},
+        {"stage": "残留", "engine": "被动 OnHit / 场域规则", "action": "1-5 阶不留场，烧过即散；命中者挂余温"}
+      ],
+      "numbers": {
+        "damageBasis": "DamageOf(Tier1, Power1.00)",
+        "estimated": ["Radius 2.6 待校准（上限 7）", "Duration 6.0s 仅六阶变式留场时生效，低阶占位"]
+      },
+      "growth": {
+        "base": {"stage": "本源", "pattern": "Wave", "radius": 2.6, "statusDuration": 4.0},
+        "variant": {"stage": "变式", "unlock": "境界 >= 6", "pattern": "Field", "duration": 6.0, "note": "接入 TechniqueFieldSystem：进场 25% / 留场 6% / 每跳点 2 格"},
+        "ultimate": {"stage": "奥义", "statusDuration": 4.5, "note": "场内燃烧时长续到 4.5s"}
+      },
+      "copy": {
+        "mechanism": "一圈引线一次认下，落点一片同时被烧。",
+        "scene": "火不追人，火换一片地方着起来。",
+        "costText": "体温",
+        "counter": "冷却 10s；六阶以下只有落点，不成领域",
+        "note": "焦土贴片暂缺（G6/G9）"
+      },
+      "combo": ["场内敌人挂标记后可接复燃"],
+      "mutex": ["范围位，不与单体技巧抢同一目标"],
+      "fxAppendix": {
+        "note": "仅选型理由",
+        "layers": [
+          {"fx": "rune-circle", "role": "aux", "reason": "起手法阵轮廓（冷色奥术纹，暖偏移近似火纹）"},
+          {"fx": "fire-ring", "role": "main", "reason": "范围火环主形态"},
+          {"fx": "hit-spark", "role": "aux", "reason": "命中定帧火花"},
+          {"fx": "fire-tornado", "role": "aux", "reason": "场内盘旋火舌"},
+          {"fx": "burning", "role": "aux", "reason": "贴地余韵"},
+          {"fx": "poof", "role": "aux", "reason": "散烟收尾"}
+        ]
+      }
+    },
+    {
+      "id": "tq_tuihuo",
+      "name": "退火",
+      "nameEn": "Ash Retreat",
+      "kind": "Mobility",
+      "role": "位移脱身",
+      "existing": false,
+      "requireEntryId": "sprite_001",
+      "requireRealmTier": 1,
+      "tier": 1,
+      "cost": {"kind": "None", "value": 0.0, "costText": "无"},
+      "cooldown": 6.0,
+      "effect": {"effectKind": "Move", "pattern": "Wave", "power": 0.6, "radius": 1.8, "duration": 0.4, "statusId": "slowness", "statusDuration": 2.0},
+      "intent": "001 体系身法位；借烧过的空气后撤，落点留温绊追兵。",
+      "linkageToPassive": "脱身不触发进攻判定；落点余温若要独立燃烧需额外状态调用（G3）。",
+      "trigger": {"target": "self_direction", "gates": ["途径 sprite_001", "境界 >= 1", "冷却 6s", "无代价", "落点不可液/浆/阻挡"]},
+      "flow": [
+        {"stage": "起手", "engine": "校验", "action": "面向脱身方向"},
+        {"stage": "判定", "engine": "AbilityShift.CanLand", "action": "落点地形校验"},
+        {"stage": "结算", "engine": "Move 分支", "action": "ShiftForAbility 位移约 1.8 格；落点 slowness 2.0s；DamageOf*0.20 小烧伤"},
+        {"stage": "残留", "engine": "落点状态", "action": "落点余温 1.5s（需额外状态调用，G3）"}
+      ],
+      "numbers": {
+        "damageBasis": "DamageOf*0.20（Move 分支小额）",
+        "estimated": ["位移距离 1.8 格待校准", "slowness 2.0s 待校准"]
+      },
+      "growth": {
+        "base": {"stage": "本源", "radius": 1.8, "statusDuration": 2.0},
+        "variant": {"stage": "变式", "radius": 2.4, "statusId": "slowness", "extraStatus": "burning 1.5s 落点"},
+        "ultimate": {"stage": "奥义", "note": "位移路径留短暂火痕（需地形/场域支持，G9）"}
+      },
+      "copy": {
+        "mechanism": "沿已经烧过的地方后撤，落脚留一点温。",
+        "scene": "人化成灰退开，原地那片还冒着烟。",
+        "costText": "无",
+        "counter": "冷却 6s；位移自身 0.6s 公共冷却",
+        "note": "非空间系，不能穿墙"
+      },
+      "combo": ["被围时脱身，不打爆发"],
+      "mutex": ["与灰步（sprite_003 途径）分属不同途径，槽位互不可见"],
+      "fxAppendix": {
+        "note": "仅选型理由",
+        "layers": [
+          {"fx": "spell-charge", "role": "aux", "reason": "起手蓄力"},
+          {"fx": "poof", "role": "main", "reason": "化灰位移主形态"},
+          {"fx": "burn-away", "role": "aux", "reason": "抽身擦除残影"},
+          {"fx": "blink-out", "role": "aux", "reason": "离场定帧"},
+          {"fx": "burning", "role": "aux", "reason": "落点余温"}
+        ]
+      }
+    },
+    {
+      "id": "tq_yuwen",
+      "name": "余温护体",
+      "nameEn": "Lingering Warmth",
+      "kind": "Boon",
+      "role": "自保护盾",
+      "existing": false,
+      "requireEntryId": "sprite_001",
+      "requireRealmTier": 1,
+      "tier": 1,
+      "cost": {"kind": "None", "value": 0.0, "costText": "无"},
+      "cooldown": 14.0,
+      "effect": {"effectKind": "Shield", "pattern": "Buff", "power": 0.8, "radius": 1.6, "duration": 6.0, "statusId": "shield", "statusDuration": 6.0},
+      "intent": "008 折灰免死的下位替代；001 阶段无免死钩子，只给短时护盾。",
+      "linkageToPassive": "护盾存续期间不挂攻击状态；不替代 008 折灰。",
+      "trigger": {"target": "self", "gates": ["途径 sprite_001", "境界 >= 1", "冷却 14s", "无代价"]},
+      "flow": [
+        {"stage": "起手", "engine": "校验", "action": "无需选目标"},
+        {"stage": "结算", "engine": "Shield 分支", "action": "SelfStatus shield，时长 max(2, Duration)=6.0s；无 AoE 伤害"},
+        {"stage": "残留", "engine": "原版 shield 状态", "action": "护盾存续，不挂攻击状态"}
+      ],
+      "numbers": {
+        "damageBasis": "Shield 分支不入伤害系数，Power 0.80 为占位",
+        "estimated": ["护盾厚度无独立字段，走原版 shield 状态口径（G7）"]
+      },
+      "growth": {
+        "base": {"stage": "本源", "duration": 6.0},
+        "variant": {"stage": "变式", "duration": 8.0, "note": "受击回一点血需技巧级 OnStruck 钩子（G5）"},
+        "ultimate": {"stage": "奥义", "note": "护盾破碎时外溢一圈 burning"}
+      },
+      "copy": {
+        "mechanism": "把还没散尽的余温收回体表，短时间替你挡。",
+        "scene": "他体表浮起一层暖色的壳。",
+        "costText": "无",
+        "counter": "冷却 14s；护盾时长 6s",
+        "note": "不是免死，挡不住致命一击"
+      },
+      "combo": ["自保位，与进攻技巧错开冷却节奏"],
+      "mutex": ["不替代 008 折灰"],
+      "fxAppendix": {
+        "note": "仅选型理由",
+        "layers": [
+          {"fx": "rage", "role": "aux", "reason": "起手自身提气"},
+          {"fx": "divine-shield", "role": "main", "reason": "护盾主形态，暖偏移"},
+          {"fx": "power-star", "role": "aux", "reason": "护体光屑"},
+          {"fx": "energy-core", "role": "aux", "reason": "心口局部光核（近似）"},
+          {"fx": "burning", "role": "aux", "reason": "体表余火"},
+          {"fx": "poof", "role": "aux", "reason": "散烟"}
+        ]
+      }
+    },
+    {
+      "id": "tq_furan",
+      "name": "复燃",
+      "nameEn": "Rekindle",
+      "kind": "Hex",
+      "role": "咒蚀标记/连招入口",
+      "existing": false,
+      "requireEntryId": "sprite_001",
+      "requireRealmTier": 1,
+      "tier": 1,
+      "cost": {"kind": "BodyHeat", "value": 0.02, "costText": "体温"},
+      "cooldown": 8.0,
+      "effect": {"effectKind": "Debuff", "pattern": "Attach", "power": 1.1, "radius": 1.6, "duration": 5.0, "statusId": "burning", "statusDuration": 5.0},
+      "intent": "被动『余温未散再点一次爆开』的显式主动入口；技巧读不到被动标记，爆开仍由被动后续命中完成。",
+      "linkageToPassive": "本条只补燃烧与小额伤害，不消费余温标记（G1）；等待被动下一次命中触发复燃。",
+      "trigger": {"target": "attack_target", "gates": ["途径 sprite_001", "境界 >= 1", "冷却 8s", "BodyHeat 0.02"]},
+      "flow": [
+        {"stage": "起手", "engine": "校验", "action": "选定目标"},
+        {"stage": "判定", "engine": "CostEngine.Pay", "action": "扣体温并自挂迟缓"},
+        {"stage": "结算", "engine": "Debuff 分支", "action": "目标点 burning 5.0s（单状态，weakened 本次不叠，G3）；DamageOf*0.25 小额伤害"},
+        {"stage": "残留", "engine": "被动 OnHit", "action": "目标维持燃烧，等待下一次命中触发复燃爆开"}
+      ],
+      "numbers": {
+        "damageBasis": "DamageOf*0.25（Debuff 分支小额）",
+        "estimated": ["Radius 1.6 待校准", "burning 5.0s 待校准"]
+      },
+      "growth": {
+        "base": {"stage": "本源", "power": 1.1, "statusDuration": 5.0},
+        "variant": {"stage": "变式", "note": "目标已带 burning 时伤害倍率提到 0.35；需技法层读目标 hasStatus（G5）"},
+        "ultimate": {"stage": "奥义", "note": "持续烙印；无对应状态 id（G3）"}
+      },
+      "copy": {
+        "mechanism": "在已认下的目标身上烙一个会自己爆的记号。",
+        "scene": "记号落下，等下一次火点上去。",
+        "costText": "体温",
+        "counter": "冷却 8s；不消费余温标记，只补燃烧",
+        "note": "与 001 被动的『再点一次』对应：爆开仍由被动完成"
+      },
+      "combo": ["燎刃/流矢/引燃先挂燃烧，8s 内复燃补层，再由任意命中触发被动复燃"],
+      "mutex": ["不与引燃重复范围职责"],
+      "fxAppendix": {
+        "note": "仅选型理由",
+        "layers": [
+          {"fx": "spell-charge", "role": "aux", "reason": "起手聚气"},
+          {"fx": "hex-sigil", "role": "main", "reason": "咒蚀印记主形态"},
+          {"fx": "hit-spark", "role": "aux", "reason": "落点火花（余温小点近似）"},
+          {"fx": "cursed", "role": "aux", "reason": "贴目标蚀痕（贴身烙痕近似）"},
+          {"fx": "burning", "role": "aux", "reason": "目标燃烧"},
+          {"fx": "poof", "role": "aux", "reason": "散烟收尾"}
+        ]
+      }
+    }
+  ],
+  "gaps": [
+    {"id": "G1", "want": "技巧主动读取/消费被动条目的余温标记，实现先挂标记、技巧引爆", "have": "标记字典按 systemId 隔离；同 id 内才有 ConsumeMarkWithin", "gap": "跨条目状态通道不存在，技巧 ctx.State 拿不到被动条目状态", "proposal": "开放条目级标记可读 API，或技巧复用条目 state；需主对话自决"},
+    {"id": "G2", "want": "飞行弹道：出手到落点有飞行段、可被拦截、有瞄准线", "have": "Beam/Projectile 同帧落点结算，Pattern 仅为标签", "gap": "无弹道时刻、无飞行体、无拦截判定", "proposal": "现版本放弃弹道，全部读作同帧落点"},
+    {"id": "G3", "want": "丰富状态：烙印/标记/破甲/流血/点燃层数积累；同次结算叠两个状态", "have": "白名单 11 种；每条技巧单 StatusId；Debuff 分支只挂一个状态", "gap": "白名单外状态被丢 null；无层数/DoT 叠加字段", "proposal": "破防暂用 weakened 近似；新状态需先入白名单并接原版状态机"},
+    {"id": "G4", "want": "Chain 连环：一次命中跳跃到邻近目标", "have": "Pattern Chain 枚举在册，ExecuteDefault 无 Chain 分支，落 default Utility 兜底", "gap": "无多目标跳跃逻辑", "proposal": "本批不用 Chain；需要时补分支"},
+    {"id": "G5", "want": "技巧级被动钩子：技巧上的 OnHit/OnStruck/OnTick，受击回血、读目标状态加成", "have": "技巧只在施放同帧结算；场域技巧例外走 TechniqueFieldSystem；被动钩子只挂途径系统", "gap": "技巧无受击/节拍入口；变式已燃增伤、受击回血无挂载点", "proposal": "若要做，需在施放器或状态机加技巧级钩子，属新机制"},
+    {"id": "G6", "want": "低阶持久焦土/留场地形", "have": "六阶起场域；Terrain 走 CombatFx.ApplyTerrain", "gap": "1-5 阶 Pattern Field 只落点；无持久焦土贴片", "proposal": "低阶放弃留场，六阶变式接场域链"},
+    {"id": "G7", "want": "独立护盾厚度字段", "have": "Shield 管线只挂原版 shield 状态", "gap": "无护盾值/吸收量字段，厚度由原版状态决定", "proposal": "厚度数值待原版状态口径确认后回填"},
+    {"id": "G8", "want": "自定义召唤物形象", "have": "Summon 走 SummonEngine.TrySummon", "gap": "无自定义实体；本批 001 不用 Summon 位", "proposal": "留待召唤系批次"},
+    {"id": "G9", "want": "位移路径火痕 / 持久地形贴纸", "have": "位移只改落点；地形改写走 Terrain 原语", "gap": "路径段无逐格写入能力", "proposal": "奥义位暂记，不进本批结算"}
+  ],
+  "openQuestions": [
+    "流矢门槛：既有 2 阶 vs 001 Tier=1，是否降为 1 阶对齐",
+    "引燃低阶是否允许 Pattern 写成 Field（演出标签）而结算仍按落点；当前设计选 Wave 避免被强制自心",
+    "退火落点状态选 slowness（绊追兵）；既有灰步用 weakened，两条途径不同，是否统一口径"
+  ]
+}

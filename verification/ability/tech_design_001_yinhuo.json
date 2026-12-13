@@ -1,7 +1,7 @@
 {
   "_schema": "technique-design/1",
-  "_status": "draft-awaiting-approval",
-  "_note": "第一批：超能 sprite_001「引火」的技巧设计表（草案，确认后才落库）。术语：超能=途径不出手，技巧=可施放。主键=技巧 id。顺序即 TechniqueDb 数组顺序，也就是快捷栏自动填充顺序。",
+  "_status": "superseded-appendix",
+  "_note": "【已作废为附录】第二拍口径纠正：主产物是机制设计案 mechanics_001_yinhuo.md/.json；本文件的 fx 序列仅作演出选型附录，不作机制依据。机制以 mechanics 案为准。",
   "entry": { "id": "sprite_001", "name": "引火", "en": "Ember Touch", "tier": 1, "series": "Element", "rgb": "FF6A2B", "mechanism": "一指点下，凡可燃者皆被认下；命中处留余温，余温未散时再点一次，上一次没烧完的部分直接爆开。", "scene": "一指点出，火从接触处开始算账。" },
   "bar": { "slots": 9, "keys": "1–9", "autofill": "未绑定槽按 TechniqueDb 数组顺序依次填入", "count": 6, "overflow": false, "note": "6 ≤ 9，本超能不需要按阶级拆层" },
   "techniques": [
