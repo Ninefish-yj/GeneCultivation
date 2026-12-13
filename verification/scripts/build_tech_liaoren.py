@@ -51,26 +51,26 @@ with open(UPSTREAM_GIF, "rb") as f:
 
 # ---- 阶段锚点（与类内 _t 分段一致，渲染帧 i 对应 _t≈(i+1)/30）----
 stages = [
-    {"key": "收束", "range": "0.00–0.10s · 帧 0–2",
-     "desc": "从握把起一条 2px 亮橙线，沿刃口向尖端爬，两侧各 1px 暗红外沿，带 8fps 阶梯热抖。"},
-    {"key": "划出", "range": "0.10–0.28s · 帧 3–8",
-     "desc": "线整体甩出成连续弧，弧半径随刃走；线宽 2px，尾端分出至多 3 处 1px 短划，留暗红焦痕弧。"},
-    {"key": "算账", "range": "0.28–0.42s · 帧 9–12",
-     "desc": "接触点就地拧成 2.5 圈等角螺线（线径 2px，无外沿）；中心白芯 4px 只亮 1 帧，不大范围爆闪。"},
-    {"key": "余温", "range": "0.42–1.20s · 帧 13–35",
+    {"key": "出刃", "range": "0.00–0.08s · 帧 0–1",
+     "desc": "刀在手里成形：一道 24px 直刃，锋口 2px 亮橙 + 刃脊 1px 亮橙夹住暗红刃身，刃身自护格 6px 收到刃尖 0；刃根 1px 短柄、2px 护格缺口、2×2 柄头。"},
+    {"key": "挥出", "range": "0.08–0.26s · 帧 2–6",
+     "desc": "刃扫成月牙形色块：外缘 2px 锋口，内缘暗红带由前端 0 渐增到弧中部约 12px 再收到尾端 1px；两端都是尖，领先端 2px 白芯亮 2 帧；外缘贴一条 1px 余温线（α0.7）滞后一帧；内缘留 3 处 1px 烧穿缺口。"},
+    {"key": "算账", "range": "0.26–0.40s · 帧 7–10",
+     "desc": "月牙整体向接触点收拢（连续形变，不断档），末帧收成 2.5 圈螺旋（线径 2px）+ 中心 4px 白芯亮 1 帧。"},
+    {"key": "余温", "range": "0.40–1.20s · 帧 11–35",
      "desc": "螺旋散成至多 4 个 2px 暗红点落地，亮/暗两档呼吸（每 4 帧一亮），末 2 帧同时消失；不拖尾、不留烟。"},
 ]
 
 colors = [
-    {"hex": "#FFFFFF", "name": "冷白", "use": "白芯（仅算账段中心 4px，1 帧）"},
-    {"hex": "#FF7A2A", "name": "亮橙", "use": "核心线 2px"},
-    {"hex": "#8F2B10", "name": "暗红", "use": "线两侧外沿（收束/划出）、焦痕、余温点"},
+    {"hex": "#FFFFFF", "name": "冷白", "use": "白芯（领先端 2px 亮 2 帧；螺旋中心 4px 亮 1 帧）"},
+    {"hex": "#FF7A2A", "name": "亮橙", "use": "锋口 2px、刃脊、余温线、螺旋"},
+    {"hex": "#8F2B10", "name": "暗红", "use": "刃身、月牙内缘带、余温点"},
     {"hex": "#1A1010", "name": "炭黑", "use": "画布底色 / 剪影压边"},
 ]
 
 DATA = {
     "id": "px-tech-liaoren",
-    "name": "燎刃 · 余温线",
+    "name": "燎刃 · 月牙刃",
     "frames": frames_full,
     "thumbs": frames_thumb,
     "fps": FPS,
@@ -89,7 +89,7 @@ HTML = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>引火·燎刃 · 专属特效「余温线」</title>
+<title>引火·燎刃 · 专属特效「月牙刃」</title>
 <style>
   :root{
     --bg:#14100F; --panel:#1E1715; --line:#33261F; --txt:#EDE3DC;
@@ -135,7 +135,7 @@ HTML = """<!DOCTYPE html>
 </head>
 <body>
 <header>
-  <h1>引火·燎刃 · 专属特效「一条余温线」</h1>
+  <h1>引火·燎刃 · 专属特效「月牙刃」</h1>
   <div class="meta">id <span id="fx-id"></span> · 160×160 · 1.2s · 30fps · 36 帧 · 单类程序化实现，不叠加任何现成 fx</div>
 </header>
 
@@ -153,19 +153,19 @@ HTML = """<!DOCTYPE html>
 
 <section class="compare">
   <div class="card">
-    <h3>本条 · 余温线</h3>
+    <h3>本条 · 月牙刃（余温线是它的锋口）</h3>
     <div class="vis"><img id="ours-vis" alt="本条"></div>
     <ul>
-      <li>视觉主体是一条连续的线：从刀柄爬到刃尖，随刃挥出成弧，接触点拧成螺旋收束。</li>
-      <li>核心线 2px 亮橙，收束/划出段两侧各 1px 暗红外沿；螺旋段无外沿。</li>
+      <li>视觉主体是月牙形色块：刃扫开后划出的那道口子，外缘 2px 锋口、内缘暗红带，两端收成尖。</li>
+      <li>锋口外贴着一条 1px 余温线（滞后一帧），收在接触点的 2.5 圈螺旋上；四阶段单类程序化，不叠任何现成 fx。</li>
     </ul>
   </div>
   <div class="card">
     <h3>上游 · sword-slash（pixelfx 移植库）</h3>
     <div class="vis"><img id="up-vis" alt="sword-slash 对照"></div>
     <ul>
-      <li>形态是刃形色块：一道劈落的刀刃切口，色块成组出现。</li>
-      <li>对照仅列形态差异：我们是连续线，它是刃形色块；不作优劣评价。</li>
+      <li>形态同为刃形色块：一道劈落的切口，色块在本条里对应「挥出」一帧，前后没有出刃与算账阶段。</li>
+      <li>对照仅列构成差异：本条多出刃成形、锋口余温线、接触点螺旋收束三段；不作优劣评价。</li>
     </ul>
   </div>
 </section>
@@ -193,9 +193,9 @@ const swatches = document.getElementById("swatches");
 // 阶段判定：与类内 _t 分段一致
 function stageOf(i){
   const t = (i+1)/D.fps;
-  if(t < 0.10) return 0;
-  if(t < 0.28) return 1;
-  if(t < 0.42) return 2;
+  if(t < 0.08) return 0;
+  if(t < 0.26) return 1;
+  if(t < 0.40) return 2;
   return 3;
 }
 
