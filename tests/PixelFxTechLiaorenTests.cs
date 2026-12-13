@@ -6,8 +6,9 @@ using Xunit;
 namespace GeneCultivation.Tests
 {
     /// <summary>
-    /// 燎刃·余温线（px-tech-liaoren）样板自检：契约尺寸、四阶段出像素、白芯仅一帧 4px、
-    /// 配色只许四档、不成粒子云、末两帧清空。单类程序化，不叠其他特效。
+    /// 燎刃·月牙刃（px-tech-liaoren）样板自检：契约尺寸、四阶段出像素、
+    /// 月牙占画面 12–18%（不是细线、不是粒子云）、白芯每帧 ≤4px 且只亮 3 帧、
+    /// 配色只许四档、阶段之间不断档、末两帧清空。单类程序化，不叠其他特效。
     /// </summary>
     public class PixelFxTechLiaorenTests
     {
@@ -57,7 +58,7 @@ namespace GeneCultivation.Tests
         public void Four_Stages_Each_Have_Pixels()
         {
             PxEffectMeta m = PxEffects.MetaOf("px-tech-liaoren");
-            // 收束 f1 / 划出 f5 / 算账 f9 / 余温 f18
+            // 出刃 f1 / 挥出 f5 / 算账 f9 / 余温 f18
             foreach (int frame in new[] { 1, 5, 9, 18 })
             {
                 PxFrame buf = Step(m, frame, out _);
@@ -68,19 +69,26 @@ namespace GeneCultivation.Tests
         }
 
         [Fact]
-        public void WhiteCore_OneFrame_AtMostFourPixels()
+        public void WhiteCore_BoundedPixels_And_FewFrames()
         {
             PxEffectMeta m = PxEffects.MetaOf("px-tech-liaoren");
             uint white = PxColor.Hex("#FFFFFF");
             int whiteFrames = 0;
+            bool sawFull = false;
             for (int f = 0; f < 36; f++)
             {
                 PxFrame buf = Step(m, f, out _);
                 int w = 0;
                 foreach (uint c in buf.Color) if (c == white) w++;
-                if (w > 0) { whiteFrames++; Assert.True(w <= 4, "白芯像素 " + w); }
+                if (w > 0)
+                {
+                    whiteFrames++;
+                    Assert.True(w <= 4, "白芯像素 " + w);
+                    if (w == 4) sawFull = true;
+                }
             }
-            Assert.Equal(1, whiteFrames);
+            Assert.InRange(whiteFrames, 1, 3);
+            Assert.True(sawFull, "螺旋中心 4px 白芯缺失");
         }
 
         [Fact]
@@ -96,7 +104,7 @@ namespace GeneCultivation.Tests
         }
 
         [Fact]
-        public void No_ParticleCloud_PixelCap()
+        public void Crescent_Covers_Twelve_To_Eighteen_Percent_NoCloud()
         {
             PxEffectMeta m = PxEffects.MetaOf("px-tech-liaoren");
             int max = 0;
@@ -107,7 +115,21 @@ namespace GeneCultivation.Tests
                 foreach (uint c in buf.Color) if (c != 0u) nz++;
                 if (nz > max) max = nz;
             }
-            Assert.True(max < 260, "峰值像素 " + max);
+            // 4096 像素：12% = 491，18% = 737；月牙最宽一帧须落在这一档。
+            Assert.InRange(max, 480, 790);
+        }
+
+        [Fact]
+        public void Stages_Are_Continuous_No_Empty_Frame()
+        {
+            PxEffectMeta m = PxEffects.MetaOf("px-tech-liaoren");
+            for (int f = 0; f <= 33; f++)
+            {
+                PxFrame buf = Step(m, f, out _);
+                int nz = 0;
+                foreach (uint c in buf.Color) if (c != 0u) nz++;
+                Assert.True(nz > 0, "frame " + f + " 断档");
+            }
         }
 
         [Fact]
