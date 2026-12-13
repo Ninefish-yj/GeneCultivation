@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 圣柱（上游 holy/holy-pillar）：自天顶裂开，顶部日轮张开，扇形光柱向落点汇聚、脉动，地面烙出法阵；随后扇面收拢、光抬升。
     /// 192×232、原点 (96,204)、时长 3.5s 一次性、地面背景。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxHolyPillar : IPxEffect
     {

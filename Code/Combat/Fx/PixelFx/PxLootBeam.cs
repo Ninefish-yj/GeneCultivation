@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 光柱配方（白芯外推色带、飘丝、抖动边缘、隔行加光）改编自 Sprite Fusion 的圣光
     /// （https://www.spritefusion.com/pixel-art-vfx/holy-light），MIT License，Copyright (c) 2026 Hugo Duprez。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxLootBeam : IPxEffect
     {

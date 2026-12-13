@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 羽爆（上游 holy/feather-burst）：一团白雾爆开，甩出的羽毛急刹后边晃边沉、渐淡，绒絮随之飘散。
     /// 160×160、原点 (80,60)、时长 3s 一次性、暗色背景。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxFeatherBurst : IPxEffect
     {

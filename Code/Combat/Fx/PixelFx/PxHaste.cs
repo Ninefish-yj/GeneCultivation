@@ -10,6 +10,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 条纹残影、点状速度线与扬尘改编自 Sprite Fusion 的开源冲刺（https://www.spritefusion.com/pixel-art-vfx/movement），
     /// MIT License，Copyright (c) 2026 Hugo Duprez。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxHaste : IPxEffect
     {

@@ -9,6 +9,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 聚灵魔素、星粒与爆发星芒的配方改编自 Sprite Fusion 的开源能量弹
     /// （https://www.spritefusion.com/pixel-art-vfx/energy），MIT License，Copyright (c) 2026 Hugo Duprez。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxMagicMissile : IPxEffect
     {

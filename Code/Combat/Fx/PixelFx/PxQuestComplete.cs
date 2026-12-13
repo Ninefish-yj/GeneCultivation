@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 任务完成（上游 src/fx/ui/quest-complete.js 的移植）：绿色勾选徽章弹入底板，白闪一圈，
     /// QUEST COMPLETE 标签扫光，环绕星光与纸片收尾。204×92、原点 (102,46)、时长 2.6s、暗底。
     /// 勾选参考 Sprite Fusion 开源对勾（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxQuestComplete : IPxEffect
     {

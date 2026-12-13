@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 连击计数（上游 src/fx/ui/combo-counter.js 的移植）：x5 COMBO 沿速度线冲入、拖影、砸停，
     /// 白闪一圈火花；停留时计时条排空，最后右扫离场。208×100、原点 (104,50)、时长 1.45s、暗底。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxComboCounter : IPxEffect
     {

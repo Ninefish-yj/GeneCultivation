@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 噬魂漏斗（上游 shadow/soul-drain）：苍白魂魄在右侧被撕脱，沿一束流线拖进黑晶器皿，
     /// 每落一枚器皿紫焰一旺。208×120、原点 (40,110)、时长 3.2s 循环、地面背景。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxSoulDrain : IPxEffect
     {

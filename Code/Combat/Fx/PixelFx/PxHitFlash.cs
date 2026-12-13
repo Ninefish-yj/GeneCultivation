@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 落点热爆发、四周扎入的漫画冲击线、随时间衰减的周身辉光；actor 剪影层按规范不做。
     /// 80×64、原点 (40,54)、时长 0.5s 一次性、地面背景。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxHitFlash : IPxEffect
     {

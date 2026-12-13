@@ -11,6 +11,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 描边怒气纹与余烬改编自 Sprite Fusion 的开源治愈与火（https://www.spritefusion.com/pixel-art-vfx/heal），
     /// MIT License，Copyright (c) 2026 Hugo Duprez。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxRage : IPxEffect
     {

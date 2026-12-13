@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 翅脉与斑点间抖落一串闪烁的发光磷粉。
     /// 128×88、原点 (64,44)、时长 3.2s 循环、天空背景。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxButterfly : IPxEffect
     {

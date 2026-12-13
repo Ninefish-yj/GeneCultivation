@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 伤害数字（上游 src/fx/ui/damage-number.js 的移植）：红色 -27 从命中火花里顶出，白一帧，
     /// 上抛、落地压扁再小跳一次，最后上浮淡出。76×68、原点 (30,52)、时长 1.05s、暗底。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxDamageNumber : IPxEffect
     {

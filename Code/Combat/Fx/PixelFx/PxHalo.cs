@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 56×80、原点 (28,70)、时长 2s 循环、地面背景。
     /// 上游此处含 actor 头部受光层；本移植仅画特效层（金环、高光、星芒、落尘），人物层未移植。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxHalo : IPxEffect
     {

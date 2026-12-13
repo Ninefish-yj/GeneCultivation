@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 抓握之手（上游 shadow/grasping-hands）：暗影手臂从黑水潭里破水而出，攥成爪、绷紧，再被拖回水下，
     /// 手指在空中抓挠。200×116、原点 (100,100)、时长 3.1s 一次性、地面背景。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxGraspingHands : IPxEffect
     {

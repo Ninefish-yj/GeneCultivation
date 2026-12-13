@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 火星、星芒与光效配方改编自 Sprite Fusion 的开源爆炸与闪光
     /// （https://www.spritefusion.com/pixel-art-vfx/explosion），MIT License，Copyright (c) 2026 Hugo Duprez。
     /// 上游整体：pixelfx，MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxFlare : IPxEffect
     {

@@ -10,6 +10,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 血珠、落滴、干涸血渍与血冠改编自 Sprite Fusion 的开源血效（https://www.spritefusion.com/pixel-art-vfx/blood），
     /// MIT License，Copyright (c) 2026 Hugo Duprez。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxBleeding : IPxEffect
     {

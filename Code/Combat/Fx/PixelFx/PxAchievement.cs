@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 成就解锁（上游 src/fx/ui/achievement.js 的移植）：金牌徽章带绶带砸入 Hint 底板，白闪一圈，
     /// 标题与 UNLOCKED 标签弹入，扫光后彩色纸屑收尾。220×72、原点 (110,36)、时长 2.4s、暗底。
     /// 徽章参考 Sprite Fusion 开源徽章（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxAchievement : IPxEffect
     {

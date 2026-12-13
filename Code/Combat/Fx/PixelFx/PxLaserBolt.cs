@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 环带束身、行进脉冲与螺旋火星改编自 Sprite Fusion 的开源能量光束
     /// （https://www.spritefusion.com/pixel-art-vfx/energy），MIT License，Copyright (c) 2026 Hugo Duprez。
     /// 上游整体：pixelfx，MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxLaserBolt : IPxEffect
     {

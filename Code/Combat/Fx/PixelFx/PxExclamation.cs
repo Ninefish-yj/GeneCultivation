@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 抖动后白闪爆开；两侧惊吓短线两次弹出。上游此处含 actor 骨骼层，本移植仅画特效层。
     /// 84×104、原点 (42,92)、时长 1.4s、地面背景。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxExclamation : IPxEffect
     {

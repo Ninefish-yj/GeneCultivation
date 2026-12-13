@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 五彩纸屑（上游 src/fx/ui/confetti.js 的移植）：两个礼炮先后炸开，纸片与卷曲礼花飞出、
     /// 减速后翻转飘落落地。200×140、原点 (100,126)、时长 3.4s、地面背景。
     /// 飘落摆动参考 Sprite Fusion 开源落叶（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxConfetti : IPxEffect
     {

@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 倒计时（上游 src/fx/ui/countdown.js 的移植）：3、2、1 砸入燃烧计时环、抛火花，
     /// GO! 爆出成冲击波与射线。152×136、原点 (76,68)、时长 3.1s、暗底。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxCountdown : IPxEffect
     {

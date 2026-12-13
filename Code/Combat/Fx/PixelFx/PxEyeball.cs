@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 眨一下眼，视神经在身后随着摆动。
     /// 96×108、原点 (48,100)、时长 3.2s 循环、地面背景。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxEyeball : IPxEffect
     {

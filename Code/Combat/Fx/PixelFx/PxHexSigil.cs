@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 咒印（上游 shadow/hex-sigil）：一支燃笔在空中画出诅咒符印，刻痕逐个弹出，随后白焰爆开、碎成下坠的余烬。
     /// 168×128、原点 (84,112)、时长 4.2s 一次性、地面背景。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxHexSigil : IPxEffect
     {

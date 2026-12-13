@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 金币拾取（上游 src/fx/ui/coin-collect.js 的移植）：金币爆出成旋转飞币喷泉，悬停后
     /// 逐个弧线飞入 HUD 计数器，弹出记数、闪光后收折。176×116、原点 (60,102)、时长 2.45s、地面背景。
     /// 飞币轨迹与弹跳参考 Sprite Fusion 开源拾取（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxCoinCollect : IPxEffect
     {

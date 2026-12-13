@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 失去红心（上游 src/fx/ui/heart-lost.js 的移植）：HUD 心形先白闪一震，裂纹从中槽劈到尖，
     /// 两半翻滚散出，留下渐隐的空槽。96×88、原点 (48,34)、时长 1.5s、暗底。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxHeartLost : IPxEffect
     {

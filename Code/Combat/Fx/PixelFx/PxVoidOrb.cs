@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 虚空之眼（上游 shadow/void-orb）：黑球悬在空中，一圈淡边沿缘游走；暗旋涡卷入，光尘与光痕被拉进去，
     /// 光在它边缘弯折。168×160、原点 (84,150)、时长 3.2s 循环、地面背景。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxVoidOrb : IPxEffect
     {

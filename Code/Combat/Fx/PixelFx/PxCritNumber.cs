@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 暴击数字（上游 src/fx/ui/crit-number.js 的移植）：CRIT 128! 巨大白闪砸入锯齿星芒，硬震 +
     /// 速度线，冷却成火色，停留扫光后爆成火花。152×120、原点 (76,60)、时长 1.5s、暗底。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxCritNumber : IPxEffect
     {

@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 日轮（上游 holy/sunburst）：白热核心裹在金冠里，长短光芒缓缓围转、呼吸起伏，高光沿长芒跑出、在芒尖眨灭。
     /// 128×128、原点 (64,64)、时长 4s 循环、暗色背景。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxSunburst : IPxEffect
     {

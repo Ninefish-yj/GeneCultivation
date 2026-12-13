@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 血条受击（上游 src/fx/ui/health-bar-hit.js 的移植）：分段血条一顿一沉，掉血段白闪并剥落碎块，
     /// 稳住后沿冒火的边回到底值，末尾收折。160×64、原点 (80,30)、时长 2.0s、暗底。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxHealthBarHit : IPxEffect
     {

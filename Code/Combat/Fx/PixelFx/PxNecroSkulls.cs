@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 死灵骷髅（上游 shadow/necro-skulls）： spectral 骷髅沿倾斜轨道绕一团冷绿火焰环行，穿到火后再绕到火前，
     /// 眼窝点亮，身后拖一缕鬼影烟。136×116、原点 (68,108)、时长 3s 循环、地面背景。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxNecroSkulls : IPxEffect
     {

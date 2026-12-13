@@ -9,6 +9,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 悬浮、地面阴影与星芒高光改编自 Sprite Fusion 的开源拾取物与闪光
     /// （https://www.spritefusion.com/pixel-art-vfx/pickup），MIT License，Copyright (c) 2026 Hugo Duprez。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxGemSpin : IPxEffect
     {

@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 抖动色阶与偏亮偏蓝的迎侧改编自 Sprite Fusion 的开源黑洞（https://www.spritefusion.com/pixel-art-vfx/black-hole），
     /// MIT License，Copyright (c) 2026 Hugo Duprez。
     /// 上游整体：pixelfx，MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxBlackHole : IPxEffect
     {

@@ -9,6 +9,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 上游此处含 actor 骨骼、身体去色/回色、轮廓受光与贴地碎光层；本移植仅画特效层（光柱、光池、光翼、光环、散羽、光粒），人物层未移植。
     /// 贴地亮线改编自 Sprite Fusion 开源治愈特效（MIT，Copyright (c) 2026 Hugo Duprez）。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxResurrection : IPxEffect
     {

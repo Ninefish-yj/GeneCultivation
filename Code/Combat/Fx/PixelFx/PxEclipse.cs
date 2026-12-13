@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 日蚀（上游 shadow/eclipse）：黑月遮住太阳——呼吸的珍珠色日冕拖出长日冕丝，一圈细白边缘，
     /// 边缘一颗钻石焰珠 blazing。160×144、原点 (80,72)、时长 4s 循环、夜空背景。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxEclipse : IPxEffect
     {

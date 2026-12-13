@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 80×104、原点 (40,92)、时长 1.9s 一次性、地面背景。
     /// 上游此处含 actor 骨骼、身体去色/回色与轮廓受光层；本移植仅画特效层（莲瓣、光环、螺旋微粒、爱心星芒），人物层未移植。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxHeal : IPxEffect
     {

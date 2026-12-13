@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 切向火星拖尾改编自 Sprite Fusion 的开源能量与冲击特效
     /// （https://www.spritefusion.com/pixel-art-vfx/energy），MIT License，Copyright (c) 2026 Hugo Duprez。
     /// 上游整体：pixelfx，MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxEnergyDisc : IPxEffect
     {

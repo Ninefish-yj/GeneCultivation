@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 注：上游 actor=2，身体覆一层时间冷膜、步后的轮廓残影都画在角色像素上；本工程无 actor 剪影，
     /// 本移植仅画特效层——身体冷膜与轮廓残影省略，表盘按头部固定位置放置，此为已知差异。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxSlowed : IPxEffect
     {

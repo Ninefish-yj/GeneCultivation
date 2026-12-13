@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 弹入底板，扫光后环绕星光停留，最后收折。176×138、原点 (88,114)、时长 3.2s、地面背景。
     /// 上游此处含 actor 骨骼光晕层，本移植仅画特效层。改编自 pixelfx（MIT，Copyright (c) 2026 Patch、
     /// Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxLevelUp : IPxEffect
     {

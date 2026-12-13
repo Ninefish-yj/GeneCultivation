@@ -9,6 +9,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 本工程无 actor 剪影，本移植仅画特效层——霜蕨/雪层省略，冰凌改为固定垂挂锚点，身体冰染层省略，
     /// 此为已知差异。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxFrozen : IPxEffect
     {
