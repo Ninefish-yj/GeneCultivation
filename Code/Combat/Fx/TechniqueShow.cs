@@ -143,7 +143,7 @@ namespace Code.Combat.Fx
                 p.BlendMode = FxBlend.Additive;
             }
 
-            // 上浮符文：外层篆意竖符、内层卢恩角符，从环面升起后渐淡消散。
+            // 上浮符文：外层小篆概念字、内层 Elder Futhark 卢恩字符，从环面升起后渐淡消散。
             // 开场这批只做亮相；场域雏形的后续符文由 OnTick 节拍续生（见 FieldRuneTick），
             // 覆盖整个场域存续窗口；落点只在开场飘一小撮即散。
             Sprite[] seals = CombatFxArt.SealGlyphs;
@@ -335,7 +335,7 @@ namespace Code.Combat.Fx
         }
 
         /// <summary>
-        /// 场域节拍续生符文：每跳补一枚篆意竖符，隔跳补一枚卢恩角符，短寿命浮起即散。
+        /// 场域节拍续生符文：每跳补一枚小篆概念字，隔跳补一枚 Elder Futhark 卢恩字符，短寿命浮起即散。
         /// 由场域 OnTick 按节拍调用，保证符文覆盖整场存续、不在中段空掉。图元缺失静默降级。
         /// </summary>
         internal static void FieldRuneTick(AbilityCodexEntry e, Vector2 center, float radius)
