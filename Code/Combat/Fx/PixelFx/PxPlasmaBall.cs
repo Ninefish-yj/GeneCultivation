@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace Code.Combat.Fx.PixelFx
 {
-    // 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）
     // 重打细丝、玻璃壳与高光弧、核心改编自 Sprite Fusion 开源能量球
     // (https://www.spritefusion.com/pixel-art-vfx/energy)，MIT License, Copyright (c) 2026 Hugo Duprez。
 
@@ -19,6 +18,7 @@ namespace Code.Combat.Fx.PixelFx
     /// <summary>
     /// 等离子球（上游 plasma-ball）：暗座上一颗玻璃球，游走的等离子丝从核心伸到玻璃、触到壳处扇出亮脚，
     /// 照亮底座与地面。3s 循环，112×104，原点 (56,96)。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxPlasmaBall : IPxEffect
     {

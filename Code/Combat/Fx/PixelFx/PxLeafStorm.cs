@@ -40,20 +40,9 @@ namespace Code.Combat.Fx.PixelFx
 
         private static float RingR(float y) => 15f + 9f * PxMath.Clamp(-y / TOP);
 
-        private void Cycle(int count, int seed, Func<PxMath.Rng, float> len, Action<float, float, PxMath.Rng> cb)
-        {
-            for (int i = 0; i < count; i++)
-            {
-                var R = new PxMath.Rng(seed + i * 131);
-                float L = len(R);
-                float ph = PxMath.Fract((_t / Meta.Duration) * count + i / (float)count);
-                cb(ph * L, L, R);
-            }
-        }
-
         private void Leaves(PxPainter p, int seed, bool back)
         {
-            Cycle(28, seed, g => g.Range(1.5f, 2.3f), (age, life, R) =>
+            PxScifiLib.Cycle(_t, Meta.Duration, 28, seed, g => g.Range(1.5f, 2.3f), (age, life, R, i) =>
             {
                 float k = age / life, turns = R.Range(1.4f, 2.2f), th = R.Range(0f, PxMath.TAU) + turns * PxMath.TAU * k;
                 float sn = (float)Math.Sin(th);
@@ -78,7 +67,7 @@ namespace Code.Combat.Fx.PixelFx
         {
             for (int j = 0; j < 16; j++)
             {
-                var R = new PxMath.Rng(seed + j * 17);
+                var R = PxScifiLib.RngOf(seed, j);
                 float y0 = -R.Range(4f, TOP - 4f), r = RingR(y0) * R.Range(1.0f, 1.25f), K = R.Int(2, 3), span = R.Range(1.1f, 2.4f);
                 float head = R.Range(0f, PxMath.TAU) + (PxMath.TAU * K * _t) / Meta.Duration, rise = R.Range(-0.18f, 0.18f);
                 for (float s = 0f; s <= span; s += 0.45f / r)
@@ -96,7 +85,7 @@ namespace Code.Combat.Fx.PixelFx
 
         private void Swirl(PxPainter p, int seed, bool back)
         {
-            Cycle(14, seed, g => g.Range(0.6f, 1.1f), (age, life, R) =>
+            PxScifiLib.Cycle(_t, Meta.Duration, 14, seed, g => g.Range(0.6f, 1.1f), (age, life, R, i) =>
             {
                 float k = age / life, th = R.Range(0f, PxMath.TAU) + R.Range(6f, 9f) * age, sn = (float)Math.Sin(th);
                 if ((sn > 0f) == back) return;
@@ -106,7 +95,7 @@ namespace Code.Combat.Fx.PixelFx
             });
             for (int j = 0; j < 6; j++)
             {
-                var R = new PxMath.Rng(seed + 9 + j * 23);
+                var R = PxScifiLib.RngOf(seed + 9, j);
                 float rr = R.Range(12f, 24f), th0 = R.Range(0f, PxMath.TAU) + (PxMath.TAU * 3f * _t) / Meta.Duration, span = R.Range(0.5f, 1f);
                 for (float s = 0f; s < span; s += 0.6f / rr)
                 {

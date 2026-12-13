@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 贴地光环一圈与一脚火花，余烬星芒溅起。
     /// 232×172、原点 (124,150)、时长 2.5s 单发。
     /// 斜坠拖尾与落地环/碎块改编自 Sprite Fusion 开源雨（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxStarFall : IPxEffect
     {

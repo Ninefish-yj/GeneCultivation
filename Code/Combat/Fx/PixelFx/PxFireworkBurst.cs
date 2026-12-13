@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 烟花绽放（上游 src/fx/explosions/firework-burst.js 的移植）：一枚弹丸升起、减速、炸成一个球形——
     /// 彩色拖尾星围着一颗金色的芯，它们垂下来、噼啪成白点、淡去，留下闪屑。240×248、原点 (120, 100)、时长 3.6s。
     /// 耀光、十字闪与闪屑改编自 Sprite Fusion 的开源闪光（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxFireworkBurst : IPxEffect
     {

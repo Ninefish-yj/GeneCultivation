@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 隔行抽掉、行搓边、色阶化、滚动条、杂块与死像素，随后回清。88×64、原点 (44,54)、时长 2.4s 循环、30fps、地面底。
     /// 角色掩膜按前序（PxFreeze）内联近似：沿用 stockActor(2) 的 HERO2 24×38 ASCII 位图与 DUMMY_PAL，
     /// 裸帧比对口径与无 actor 渲染一致。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxGlitch : IPxEffect
     {

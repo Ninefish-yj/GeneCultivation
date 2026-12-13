@@ -7,7 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 雨洼溅落（上游 water/rain-splash.js 的移植）：低视角贴近一只水洼，大雨滴砸成杯冠、甩出水珠
     /// 与回弹水柱，环纹相互干涉，灯光在水面晃荡。176×80、原点 (88,50)、时长 2.4s 循环。
     /// 纯特效版本：无角色锚定层。落入雨丝（暗体亮头）改编自 Sprite Fusion 开源雨景（MIT，© 2026 Hugo Duprez）。
-    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxRainSplash : IPxEffect
     {

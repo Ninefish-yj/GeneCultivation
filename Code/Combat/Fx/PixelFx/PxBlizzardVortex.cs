@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 暴风雪涡旋（上游 src/fx/ice/blizzard-vortex.js 的移植）：卷雪的风柱——风带绕漏斗爬升，
     /// 雪片与冰晶前后环绕，脚底翻雪，喉腔灌满冷光。128×116、原点 (64, 102)、时长 2s 循环。
     /// 前后分层配方改编自 Sprite Fusion 开源黑洞（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxBlizzardVortex : IPxEffect
     {

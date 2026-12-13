@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 激光栅（上游 src/fx/scifi/laser-grid.js 移植）：两根钢立柱之间红色光束滑动、交错，尘雾只在被光束扫过时亮起，
     /// 地面扫线灼出光点并溅出火花。128×84、原点 (64, 76)、时长 3s 循环、30fps、地面底。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxLaserGrid : IPxEffect
     {

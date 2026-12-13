@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 能量核心（上游 src/fx/scifi/energy-core.js 移植）：品红等离子核心在钢笼中搏动，每拍甩出冲击波环，
     /// 两条倾斜环环绕其外，电弧跳向笼条并在落点溅出火花。112×100、原点 (56, 88)、时长 2.4s 循环、30fps、地面底。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxEnergyCore : IPxEffect
     {

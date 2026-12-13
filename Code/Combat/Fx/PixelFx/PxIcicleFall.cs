@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 冰锥坠落（上游 src/fx/ice/icicle-fall.js 的移植）：冰锥滴水、颤动，断根坠地扎进地面，
     /// 爆开成滑走的碎片、碎刺与卷霜。152×120、原点 (76, 100)、时长 2.6s 一次性。
     /// 破块配方改编自 Sprite Fusion 开源冰（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxIcicleFall : IPxEffect
     {

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 
+// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>折线与分叉（上游 core/shapes.js 的 bolt / forks 移植），电弧、闪电、裂纹共用。</summary>

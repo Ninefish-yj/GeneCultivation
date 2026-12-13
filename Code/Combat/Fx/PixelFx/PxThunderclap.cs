@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace Code.Combat.Fx.PixelFx
 {
-    // 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）
     // 闪光与耀斑、闪电及其闪动、等离子喷散、落地焦痕与沿地面抛起的尘屑改编自 Sprite Fusion 开源闪电与爆炸
     // (https://www.spritefusion.com/pixel-art-vfx/lightning)，MIT License, Copyright (c) 2026 Hugo Duprez。
 
@@ -11,6 +10,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 雷暴震响（上游 lightning/thunderclap）：环绕施法者的一声雷暴——白闪、分叉闪电刺向地面与空中，
     /// 重震荡环掠过地面卷起尘土与碎石，火花四散。1.9s 单次，288×156，原点 (144,124)。
     /// 差异：上游 actor:2 会在爆发一帧把角色掩膜闪白，此为无 actor 版，不读取/绘制角色本体，只保留特效层。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxThunderclap : IPxEffect
     {

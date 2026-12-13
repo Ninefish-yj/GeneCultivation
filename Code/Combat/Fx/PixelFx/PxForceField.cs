@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 力场穹盾（上游 src/fx/scifi/force-field.js 的移植）：六边形板投影成玻璃穹顶，板片反光、
     /// 右侧来的轨迹撞击、波纹与裂纹分叉扫过，火花擦落。184×104、原点 (76,84)、时长 2.4s 循环、30fps、地面底。
     /// 壳层为几何投影，不读 actor 像素。撞击/波纹/裂纹/火花配方改编自 Sprite Fusion 开源护盾（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxForceField : IPxEffect
     {
@@ -37,7 +38,7 @@ namespace Code.Combat.Fx.PixelFx
 
         private sealed class Cell
         {
-            public int Q, R, Id;
+            public int Q, R, Id, Gx, Gy;
             public float Hx, Hy, E, Corner;
             public float X, Y, Z, Lon, Lat;
             public float Rim, Sil;
@@ -127,6 +128,7 @@ namespace Code.Combat.Fx.PixelFx
                         var c = HexCell(lon * G, lat * G * KY);
                         c.X = u; c.Y = Y; c.Z = Z; c.Lon = lon; c.Lat = lat;
                         c.Id = c.Q * 1000 + c.R;
+                        c.Gx = x; c.Gy = y;
                         c.Rim = 1f - vz;
                         c.Sil = (1f - (float)Math.Sqrt(q)) * Radius;
                         (sv > 0 ? near : far).Add(c);
@@ -139,7 +141,7 @@ namespace Code.Combat.Fx.PixelFx
                 int At(int x, int y) => ids[side].TryGetValue((y + N) * W + x + N, out int v) ? v : -1;
                 foreach (var q in list)
                 {
-                    int r = At((int)q.Hx + 1, (int)q.Hy), d = At((int)q.Hx, (int)q.Hy + 1), l = At((int)q.Hx - 1, (int)q.Hy), u = At((int)q.Hx, (int)q.Hy - 1);
+                    int r = At(q.Gx + 1, q.Gy), d = At(q.Gx, q.Gy + 1), l = At(q.Gx - 1, q.Gy), u = At(q.Gx, q.Gy - 1);
                     q.Seam = (r != -1 && r != q.Id) || (d != -1 && d != q.Id);
                     q.Bevel = !q.Seam && ((l != -1 && l != q.Id) || (u != -1 && u != q.Id));
                 }
@@ -231,7 +233,7 @@ namespace Code.Combat.Fx.PixelFx
         private void DrawShell(PxPainter p, float t, bool near)
         {
             float ph = t / D;
-            int sk = (int)PxMath.Clamp((ph - 0.72f) / 0.26f);
+            float sk = PxMath.Clamp((ph - 0.72f) / 0.26f);
             float scanLat = -0.2f + sk * 2f;
             float scanK = (float)Math.Sin(Math.PI * sk);
             var list = near ? _near : _far;
@@ -263,20 +265,20 @@ namespace Code.Combat.Fx.PixelFx
 
                 if (!near)
                 {
-                    if (q.Seam) p.Blend(q.X + 0.5f, q.Y + 0.5f, rp > 0.3f ? _C[5] : _C[3], PxMath.Clamp(0.18f + 0.25f * ff + 0.6f * rp + 0.3f * sc));
-                    else p.Blend(q.X + 0.5f, q.Y + 0.5f, _C[2], 0.04f + 0.06f * ff + 0.15f * rp);
+                    if (q.Seam) p.Blend(q.Gx + 0.5f, q.Gy + 0.5f, rp > 0.3f ? _C[5] : _C[3], PxMath.Clamp(0.18f + 0.25f * ff + 0.6f * rp + 0.3f * sc));
+                    else p.Blend(q.Gx + 0.5f, q.Gy + 0.5f, _C[2], 0.04f + 0.06f * ff + 0.15f * rp);
                     continue;
                 }
                 if (q.Sil < 1.15f)
                 {
                     float lit = -q.X * 0.55f + q.Y * 0.85f;
-                    p.Px(q.X, q.Y, rp > 0.4f || lit > 0.8f ? PxColor.White : lit > 0.3f ? _C[6] : _C[5]);
-                    p.Light(q.X, q.Y, _C[4], 0.3f);
+                    p.Px(q.Gx, q.Gy, rp > 0.4f || lit > 0.8f ? PxColor.White : lit > 0.3f ? _C[6] : _C[5]);
+                    p.Light(q.Gx, q.Gy, _C[4], 0.3f);
                     continue;
                 }
                 if (hot >= 2f)
                 {
-                    p.Px(q.X, q.Y, q.Seam ? _C[6] : PxColor.White);
+                    p.Px(q.Gx, q.Gy, q.Seam ? _C[6] : PxColor.White);
                     continue;
                 }
                 if (q.Seam)
@@ -284,17 +286,17 @@ namespace Code.Combat.Fx.PixelFx
                     float I = 0.12f + 0.5f * ff + 0.08f * (float)Math.Sin(q.Lon * 2.3f + q.Lat * 3f - ph * PxMath.TAU)
                         + (q.Corner < 0.32f ? 0.18f : 0f) + 0.9f * gl + 0.7f * sc + 1.3f * rp + hot;
                     uint c = gl > 0.6f || rp > 0.55f || hot > 0.5f ? PxColor.White : I > 0.8f ? _C[6] : I > 0.55f ? _C[5] : _C[4];
-                    if (I > 0.36f) p.Px(q.X, q.Y, c);
-                    else p.Blend(q.X + 0.5f, q.Y + 0.5f, c, 0.3f + I);
-                    p.Light(q.X, q.Y, _C[4], 0.04f + 0.08f * I);
+                    if (I > 0.36f) p.Px(q.Gx, q.Gy, c);
+                    else p.Blend(q.Gx + 0.5f, q.Gy + 0.5f, c, 0.3f + I);
+                    p.Light(q.Gx, q.Gy, _C[4], 0.04f + 0.08f * I);
                 }
                 else
                 {
                     float a = 0.05f + 0.34f * ff * q.Rim + 0.1f * (float)Math.Pow(q.E, 4) + (q.Bevel ? 0.12f + 0.2f * ff : 0f)
                         + 0.35f * gl + 0.1f * sc + 0.3f * rp + 0.6f * hot;
                     uint c = hot > 0.6f ? PxColor.White : hot > 0.3f || gl > 0.5f ? _C[6] : rp > 0.4f || q.Bevel ? _C[5] : ff > 0.5f ? _C[4] : _C[3];
-                    p.Blend(q.X + 0.5f, q.Y + 0.5f, c, PxMath.Clamp(a));
-                    if (rp > 0.1f || hot > 0f || gl > 0f) p.Light(q.X, q.Y, _C[4], 0.06f * (rp + hot + gl));
+                    p.Blend(q.Gx + 0.5f, q.Gy + 0.5f, c, PxMath.Clamp(a));
+                    if (rp > 0.1f || hot > 0f || gl > 0f) p.Light(q.Gx, q.Gy, _C[4], 0.06f * (rp + hot + gl));
                 }
             }
         }

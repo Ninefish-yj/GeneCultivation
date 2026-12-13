@@ -9,6 +9,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 272×232、原点 (150, 208)、时长 5s 一次性。
     /// 撞击配方（火团冷却成烟、火星、余烬、落地续燃的烧块、碎石、砂砾、尘、焦痕）改编自 Sprite Fusion 的开源爆炸
     /// （MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxMeteor : IPxEffect
     {

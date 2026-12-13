@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 
+// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>一个像素特效：每帧先 Update 推进，再按背层/前层画两遍。</summary>

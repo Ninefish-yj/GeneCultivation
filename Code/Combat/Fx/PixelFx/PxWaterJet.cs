@@ -6,7 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 水柱（上游 water/water-jet.js 的移植）：受压水流向右喷出，玻璃质感细杆上有流丝奔行，
     /// 中段变糙、远端断成碎块，甩出水珠与雾团。188×80、原点 (14,32)、时长 1s 循环。
     /// 纯特效版本：无角色锚定层。柱体（白芯分层、边缘变暗、沿长受光）改编自 Sprite Fusion 开源能量束
-    /// （MIT，© 2026 Hugo Duprez）。移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez）。
+    /// （MIT，© 2026 Hugo Duprez）。移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxWaterJet : IPxEffect
     {

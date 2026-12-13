@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 全息投影（上游 src/fx/scifi/hologram.js 移植）：地面投影筒射出光锥，托起一颗转动的线框水晶；
     /// 扫描线扫过，数据环环绕，闪烁、撕裂、抖动。112×104、原点 (56, 92)、时长 4s 循环、30fps、地面底。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxHologram : IPxEffect
     {

@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 冻结（上游 src/fx/ice/freeze.js 的移植）：霜线沿地面奔来、爬上角色凝成冰块，晶面一片片封合，
     /// 闪光、裂纹、爆开，最后化冻。176×128、原点 (88, 108)、时长 4s 一次性，actor:2。
     /// 角色掩膜/像素取自上游 stockActor(2)（HERO2 24×38，DUMMY_PAL），与裸帧比对口径一致。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxFreeze : IPxEffect
     {

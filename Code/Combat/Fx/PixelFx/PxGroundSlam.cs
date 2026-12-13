@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// <summary>
     /// 砸地（上游 impacts/ground-slam，逐函数移植）：地面先闪一下再裂开，两道月牙冲击沿地跑出去，
     /// 尘浪与一根高尘柱立起来，石头炸开、弹跳、落定，裂纹热得发亮再冷掉。3.2s。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxGroundSlam : IPxEffect
     {

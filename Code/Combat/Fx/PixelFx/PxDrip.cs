@@ -6,7 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 滴水（上游 water/drip.js 的移植）：水滴在湿石尖端肿胀、晃动吸光，缩颈脱落，被速度拉长
     /// 坠进水洼，啪地溅起白星、小三叶冠与回弹珠，留下双环。72×88、原点 (36,78)、时长 1.6s 循环。
     /// 纯特效版本：无角色锚定层。水滴精灵改编自 Sprite Fusion 开源血液（MIT，© 2026 Hugo Duprez）。
-    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxDrip : IPxEffect
     {

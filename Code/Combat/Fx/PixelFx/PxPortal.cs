@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 晃动亮缘，光粒与冲刺线被吸入，地面微光。
     /// 152×116、原点 (76,106)、时长 2.4s 循环。
     /// 抖动色阶与条纹打结盘面改编自 Sprite Fusion 开源黑洞（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxPortal : IPxEffect
     {

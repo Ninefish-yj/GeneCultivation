@@ -4,6 +4,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 踏地震刺（上游 src/fx/moves/earth-stomp.js 的移植）：跺脚一刻，目标点轰起一道石刺。
     /// 290×142、原点 (50,128)、时长 STOMP+3.4=3.46s、30fps、地面底、one-shot。
     /// 差异：上游 actor:2 的提膝/跺地姿势层按无 actor 口径省略，仅画石刺破土特效本体。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxEarthStomp : IPxEffect
     {

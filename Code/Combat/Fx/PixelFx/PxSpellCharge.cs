@@ -9,6 +9,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 120×86、原点 (44,80)、时长 1.6s 循环。
     /// 充能配方改编自 Sprite Fusion 开源能量充能（MIT，Copyright (c) 2026 Hugo Duprez）。
     /// 差异：上游依赖角色姿势（meta.actor=2），此为无 actor 版，不画角色掩膜。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxSpellCharge : IPxEffect
     {

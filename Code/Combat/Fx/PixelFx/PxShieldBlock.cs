@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 菱形格栅闪一下、一圈涟漪顺着罩面跑过去、火花擦着罩面迸开，然后整个罩一格一格地熄掉。
     /// 148×104、原点 (40, 88)、时长 1.1s 一次性（上游带的骨骼姿势层不在本移植范围）。
     /// 经纬映射罩面、罩面涟漪、边缘光与擦开的火花改编自 Sprite Fusion 的开源护盾（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxShieldBlock : IPxEffect
     {

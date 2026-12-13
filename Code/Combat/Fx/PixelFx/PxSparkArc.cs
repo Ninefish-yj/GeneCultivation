@@ -2,13 +2,13 @@ using System;
 
 namespace Code.Combat.Fx.PixelFx
 {
-    // 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）
     // 电弧的重张鞠躬造型、晕-体-芯着墨、闪动与落点跟随 Sprite Fusion 开源闪电
     // (https://www.spritefusion.com/pixel-art-vfx/lightning)，MIT License, Copyright (c) 2026 Hugo Duprez。
 
     /// <summary>
     /// 爬升电弧（上游 lightning/spark-arc）：两根电极间一道电弧在窄脚处白击，随热浪拉伸弓起爬升，
     /// 顶端噼啪迸散后断开，随即又击。2s 循环，124×120，原点 (62,108)。纯特效本体，无角色依赖。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxSparkArc : IPxEffect
     {

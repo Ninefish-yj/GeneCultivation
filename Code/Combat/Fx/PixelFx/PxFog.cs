@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 雾（上游 src/fx/weather/fog.js 的移植）：三层深度的雾 banks 缓慢交错漂移，带受光雾脊；
     /// 前缘几条更快的薄雾丝滑过。320×180、原点 (160,170)、时长 12s 循环。
     /// 雾带分层配方改编自 Sprite Fusion 开源雾（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxFog : IPxEffect
     {

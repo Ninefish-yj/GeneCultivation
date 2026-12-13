@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 百叶帘（上游 src/fx/transitions/blinds.js 移植）：帘片先侧对受光、自上而下转平闭合，
     /// 合拢缝隙里挤出暖光并带浮尘；再反向翻开淡出。320×180、原点 (0,0)、时长 2.0s、30fps、夜空底。
     /// 光缝里的浮尘与挤光改编自 Sprite Fusion 开源圣光（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxBlinds : IPxEffect
     {

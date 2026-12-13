@@ -6,7 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 漩涡（上游 water/whirlpool.js 的移植）：俯视暗水旋入涡心，泡沫臂螺旋内收，
     /// 渐暗坠入深眼，远沿受光，泡沫碎点绕臂追入。128×84、原点 (64,42)、时长 3s 循环。
     /// 纯特效版本：无角色锚定层。旋流纹理（沿差动卷绕流线布丝、最亮点受光）改编自
-    /// Sprite Fusion 开源黑洞特效（MIT，© 2026 Hugo Duprez）。移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez）。
+    /// Sprite Fusion 开源黑洞特效（MIT，© 2026 Hugo Duprez）。移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxWhirlpool : IPxEffect
     {

@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// <summary>
     /// 召唤裂隙（上游 src/fx/spawn/spawn-portal.js 移植）：地面撕开一道裂隙，漩涡卷入光粒与尘烟，
     /// 喷出一缕缕光丝，随后扭曲收拢、砰地闭合。208×150、原点 (104,122)、时长 3.8s、30fps、地面底。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxSpawnPortal : IPxEffect
     {

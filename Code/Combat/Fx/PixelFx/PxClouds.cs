@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 云与月（上游 src/fx/weather/clouds.js 的移植）：三层云堆飘向月夜，顶部银亮、腹部沉暗，
     /// 靠近月面的边缘泛银；圆盘带海斑与亮边，外圈三圈光晕。320×180、原点 (160,180)、时长 12s 循环。
     /// 云体分层配方改编自 Sprite Fusion 开源雾（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxClouds : IPxEffect
     {

@@ -4,6 +4,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 剑三连击（上游 src/fx/moves/sword-combo.js 的移植）：一记横斩、一记交叉双斩、一记双手重劈，
     /// 三个刀光随步法依次前移 10px。264×150、原点 (72,130)、时长 FINISH+1.6=2.975s、30fps、地面底、one-shot。
     /// 差异：上游 actor:2 的三段姿势/命中判定骨骼层按无 actor 口径省略，仅画刀光特效本体。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxSwordCombo : IPxEffect
     {

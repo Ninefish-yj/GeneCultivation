@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 雷暴（上游 src/fx/weather/storm.js 的移植）：搅动的云底、斜雨、贴地水膜与反光；
     /// 一道分叉闪电双次闪光劈落，光照亮云与雨，另有云内 sheet 闪电与远天闪烁。
     /// 320×180、原点 (160,170)、时长 10s 循环。闪电/雨落配方改编自 Sprite Fusion 开源闪电（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxStorm : IPxEffect
     {

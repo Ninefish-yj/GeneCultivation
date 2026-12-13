@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 冰刺地裂（上游 src/fx/ice/ice-spikes.js 的移植）：霜线沿地面冲出去，一簇簇冰刃在其后
     /// 拔地而起，闪光、白闪后碎成倾倒的碎片。264×112、原点 (24, 96)、时长 3s 一次性。
     /// 喷发配方改编自 Sprite Fusion 开源冰（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxIceSpikes : IPxEffect
     {

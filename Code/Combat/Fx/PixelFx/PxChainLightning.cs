@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace Code.Combat.Fx.PixelFx
 {
-    // 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）
     // 跳点时序、每两帧重打的链接形状、发光节点与爬弧改编自 Sprite Fusion 开源闪电
     // (https://www.spritefusion.com/pixel-art-vfx/lightning)，MIT License, Copyright (c) 2026 Hugo Duprez。
     // 差异：上游依赖 actor（caster 姿势取手位），此为实现无 actor 版，手位/目标点按 READY 姿态固定。
@@ -11,6 +10,7 @@ namespace Code.Combat.Fx.PixelFx
     /// <summary>
     /// 链式闪电（上游 chain-lightning）：一道闪电从施法者之手依次跃过三个目标，每个目标命中时闪光、
     /// 溅火花并向地面导引，链接维持期间电弧抖动，随后逐条闪断。1.8s 单次，248×104，原点 (40,82)。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxChainLightning : IPxEffect
     {

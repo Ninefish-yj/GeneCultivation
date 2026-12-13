@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 烟花升空（上游 src/fx/explosions/firework-rocket.js 的移植）：一枚火箭拖着金色火星窜上天，一滞，
     /// 炸成一棵棕榈——沉重的金色火叶抛出去、垂下来、拖着闪光的尾，尖端噼啪。300×300、原点 (150, 288)、时长 3.8s。
     /// 耀光、闪屑与噼啪改编自 Sprite Fusion 的开源闪光（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxFireworkRocket : IPxEffect
     {

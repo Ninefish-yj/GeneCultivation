@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 雪花爆裂（上游 src/fx/ice/snowflake-burst.js 的移植）：一口冷爆——霜聚起白闪成环，
     /// 六臂雪花旋出、缓转、闪烁，飘落落地化掉。140×120、原点 (70, 106)、时长 3.2s 一次性。
     /// 聚爆配方改编自 Sprite Fusion 开源闪光（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxSnowflakeBurst : IPxEffect
     {

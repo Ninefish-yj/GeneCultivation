@@ -4,6 +4,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 陨石召来（上游 src/fx/moves/meteor-call.js 的移植）：先在身前画一道施法法阵，落锤时刻一颗燃烧陨石砸向目标点。
     /// 380×240、原点 (92,212)、时长 HIT-0.62+5=6.43s、30fps、地面底、one-shot。
     /// 差异：上游 actor:2 的吟唱/抬手指向姿势层按无 actor 口径省略，仅画法阵与陨石特效本体。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxMeteorCall : IPxEffect
     {

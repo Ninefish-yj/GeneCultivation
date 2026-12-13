@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// <summary>
     /// 钝击（上游 impacts/blunt-hit，逐函数移植）：白热的瘤块在暖光池里冷成奶油色，
     /// 九根墨楔刺出又弹回，一圈被压扁的尘团鼓起来飘走，土块落地砸出小尘。0.9s。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxBluntHit : IPxEffect
     {

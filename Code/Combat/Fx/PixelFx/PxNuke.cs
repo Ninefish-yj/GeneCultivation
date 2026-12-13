@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 核爆（上游 src/fx/explosions/nuke.js 的移植）：先是一帧刺眼的白，然后火球沿细细的柱升起来，
     /// 胀成一张宽大翻滚的伞盖、内里透光；一圈白色的裙裾闪一下，尘浪扫过地面。400×320、原点 (200, 284)、时长 9s。
     /// 火团、火星与余烬改编自 Sprite Fusion 的开源爆炸（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxNuke : IPxEffect
     {

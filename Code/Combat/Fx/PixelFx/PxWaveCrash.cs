@@ -7,7 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 破浪拍岸（上游 water/wave-crash.js 的移植）：涌浪滚入变陡，浪唇前抛卷过暗桶，
     /// 拍碎成白色泡沫与喷雾，白沫涌向前方再散成蕾丝。224×104、原点 (112,86)、时长 3.2s 一次性。
     /// 纯特效版本：无角色锚定层。浪唇（厚弧、外缘泛白、向下渐深、沿弧受光）改编自 Sprite Fusion
-    /// 开源挥砍特效（MIT，© 2026 Hugo Duprez）。移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez）。
+    /// 开源挥砍特效（MIT，© 2026 Hugo Duprez）。移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxWaveCrash : IPxEffect
     {

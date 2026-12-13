@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 扫描锁定（上游 src/fx/scifi/scanner.js 的移植）：四角 L 形夹扣到身体，一道扫描线从头到脚扫过、
     /// 留下冷却轮廓，读数计数到 OK 后松开。112×78、原点 (42,58)、时长 3.2s 循环、30fps、地面底。
     /// 角色掩膜按前序（PxFreeze）内联近似：沿用 stockActor(2) 的 HERO2 24×38 ASCII 位图与 DUMMY_PAL。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxScanner : IPxEffect
     {

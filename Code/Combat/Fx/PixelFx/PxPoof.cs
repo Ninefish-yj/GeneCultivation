@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 小星屑旋出，云团抬升并变薄散去。
     /// 112×92、原点 (56,80)、时长 1.6s 单发。
     /// 烟团画法改编自 Sprite Fusion 开源 explosion（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxPoof : IPxEffect
     {

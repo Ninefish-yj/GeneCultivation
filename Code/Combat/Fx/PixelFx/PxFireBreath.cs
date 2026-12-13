@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 火焰吐息（上游 src/fx/fire/fire-breath.js 的移植）：从嘴边朝右喷出的锥形火流——
     /// 唇边白热，往外翻卷、变红、边缘烧成烟，前头甩出火星。160×116、原点 (12, 72)、时长 1.5s 循环。
     /// 火团/烟/火星配方改编自 Sprite Fusion 的开源爆炸（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxFireBreath : IPxEffect
     {

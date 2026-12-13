@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 手雷（上游 src/fx/explosions/grenade.js 的移植）：一颗手雷从左抛进来，弹跳、滚动、引信嘶嘶、抖两下，
     /// 然后炸开——白闪、破片飞线、火星、小火球与焦痕。300×200、原点 (160, 170)、时长 4.2s。
     /// 火团→烟、火星、砂砾、焦痕、环、光 改编自 Sprite Fusion 的开源爆炸（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxGrenade : IPxEffect
     {

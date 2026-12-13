@@ -3,13 +3,13 @@ using System.Collections.Generic;
 
 namespace Code.Combat.Fx.PixelFx
 {
-    // 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）
     // 电弧的晕-体-芯着墨、闪动与熄灭时的频闪灯光改编自 Sprite Fusion 开源闪电
     // (https://www.spritefusion.com/pixel-art-vfx/lightning)，MIT License, Copyright (c) 2026 Hugo Duprez。
 
     /// <summary>
     /// 电击命中（上游 lightning/zap-hit）：电弧自左方 snapped 而入，命中点过载成一团噼啪小折线，
     /// 电流留下向外放射的利希滕贝格灼伤，火花踉跄四散、臭氧烟飘起。0.9s 单次，144×112，原点 (76,56)。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxZapHit : IPxEffect
     {

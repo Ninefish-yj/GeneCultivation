@@ -7,7 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 水体片共享画法（上游 water/_lib.js 的移植）：水/湿石调色板、飞行水滴、低视角波纹环、
     /// 蕾丝泡沫、软边雾团、翻涌泡沫团与鹅卵石。
     /// 水滴精灵（像素 / 2x2 阴影 / 带高光圆珠，沿速度拖尾）改编自 Sprite Fusion 开源血液特效
-    /// （MIT，© 2026 Hugo Duprez）。移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez）。
+    /// （MIT，© 2026 Hugo Duprez）。移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public static class PxWaterLib
     {

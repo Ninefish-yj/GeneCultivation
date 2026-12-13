@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 旋臂绕心转动，光粒沿倾斜轨道环飞，背后光环与身前光环分层成画。
     /// 136×112、原点 (68, 104)、时长 2.4s 循环。
     /// 法球画法改编自 Sprite Fusion 开源能量法球（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxArcaneOrb : IPxEffect
     {

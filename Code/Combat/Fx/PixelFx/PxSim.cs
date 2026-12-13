@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 
+// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>粒子种类（对应上游 sim.js 的 P 表）。</summary>

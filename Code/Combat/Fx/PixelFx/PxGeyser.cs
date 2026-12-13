@@ -7,7 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 间歇泉（上游 water/geyser.js 的移植）：水洼翻涌冒泡渐急，爆起白色水柱与翻涌冠盖，
     /// 雨珠与蒸汽回落，水势塌落、嘶嘶散尽。184×168、原点 (92,146)、时长 5s 一次性。
     /// 纯特效版本：无角色锚定层。柱体（白芯分层、流丝、纵光）与落地环改编自 Sprite Fusion 开源圣光
-    /// （MIT，© 2026 Hugo Duprez）。移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez）。
+    /// （MIT，© 2026 Hugo Duprez）。移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxGeyser : IPxEffect
     {

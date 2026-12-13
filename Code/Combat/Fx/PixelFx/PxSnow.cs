@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 雪（上游 src/fx/weather/snow.js 的移植）：三层雪粒各以速度飘落并随风摆，远景小点、中景雪片、
     /// 近景六臂晶雪旋转发光；落定在闪光雪脊上片刻后消融。320×180、原点 (160,170)、时长 12s 循环。
     /// 飘雪配方改编自 Sprite Fusion 开源雪（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxSnow : IPxEffect
     {

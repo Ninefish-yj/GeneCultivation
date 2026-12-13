@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace Code.Combat.Fx.PixelFx
 {
-    // 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）
     // 聚能（旋入残粒、加速脉动的核心、吐出的小电弧）与释放（闪光、环、残粒与星芒喷散）改编自
     // Sprite Fusion 开源能量聚能 (https://www.spritefusion.com/pixel-art-vfx/energy)，MIT License, Copyright (c) 2026 Hugo Duprez。
     // 差异：上游依赖 actor（贴近角色边缘取光、释放时闪白角色掩膜），此为无 actor 版，
@@ -12,6 +11,7 @@ namespace Code.Combat.Fx.PixelFx
     /// <summary>
     /// 蓄能（上游 charge-up）：残粒与电弧不断卷向手中噼啪的核心，核心鼓胀、脉动加快；随后白闪炸开，
     /// 闪电四射、爆出光环并喷散火花。2.7s 单次，272×184，原点 (124,148)。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxChargeUp : IPxEffect
     {

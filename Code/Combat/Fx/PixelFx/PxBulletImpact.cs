@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 半颗热星、往回喷的火花锥、一蓬砂砾、掉落弹跳的碎屑、冷却成焦的弹孔。
     /// 152×100、原点 (116, 84)、时长 1.4s 一次性。
     /// 开边星、火花锥、碎屑、尘烟配方改编自 Sprite Fusion 的开源撞击（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxBulletImpact : IPxEffect
     {

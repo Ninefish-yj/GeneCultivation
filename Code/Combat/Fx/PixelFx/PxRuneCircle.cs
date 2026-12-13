@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 转动内方、刻度、阵带符文，光粒螺旋升起。
     /// 136×100、原点 (68,80)、时长 4s 循环。
     /// 地面辉光与升腾光粒改编自 Sprite Fusion 开源 mana heal（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxRuneCircle : IPxEffect
     {

@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 悬浮冰晶（上游 src/fx/ice/ice-crystal.js 的移植）：一颗六边形棱柱冰晶在自身冷光里缓转——
     /// facet 随转向明暗，高光一闪，霜尘绕前后打转。96×100、原点 (48, 92)、时长 3s 循环。
     /// 拾取宝石配方改编自 Sprite Fusion 开源素材（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxIceCrystal : IPxEffect
     {

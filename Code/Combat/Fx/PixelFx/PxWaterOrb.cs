@@ -6,7 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 水球（上游 water/water-orb.js 的移植）：一颗水球漂浮晃动，内部环流旋绕，
     /// 下缘透出倒置水底，受光发亮，脚下聚光，滴水坠落实成响泡与环。100×108、原点 (50,100)、时长 3s 循环。
     /// 纯特效版本：无角色锚定层。球体（透光皮肤、内环流、倾斜轨道浮尘、脉动光）改编自 Sprite Fusion
-    /// 开源能量球特效（MIT，© 2026 Hugo Duprez）。移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez）。
+    /// 开源能量球特效（MIT，© 2026 Hugo Duprez）。移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxWaterOrb : IPxEffect
     {

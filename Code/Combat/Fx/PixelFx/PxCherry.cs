@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 樱花（上游 src/fx/weather/cherry-blossoms.js 的移植）：暮紫天色里花瓣螺旋翻转飘落、受光闪白，
     /// 少量整朵五瓣花旋转下沉，地面一层散落花瓣。320×180、原点 (160,170)、时长 10s 循环。
     /// 飘落物配方改编自 Sprite Fusion 开源落叶（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxCherry : IPxEffect
     {

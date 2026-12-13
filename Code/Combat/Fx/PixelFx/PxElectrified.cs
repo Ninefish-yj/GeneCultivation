@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace Code.Combat.Fx.PixelFx
 {
-    // 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）
     // 轮廓边缘间跃跳的电弧、落地导地与周期性电击抛洒火花改编自 Sprite Fusion 开源闪电 crackle
     // (https://www.spritefusion.com/pixel-art-vfx/lightning)，MIT License, Copyright (c) 2026 Hugo Duprez。
     // 差异：上游依赖 actor（读角色轮廓/像素，沿边缘爬弧并把身体闪成电色剪影），此为无 actor 版，
@@ -12,6 +11,7 @@ namespace Code.Combat.Fx.PixelFx
     /// <summary>
     /// 触电（上游 electrified）：电弧在固定锚点间爬跃、间歇落地导地；每次电击核心一闪并抛洒火花。
     /// 2s 循环，108×92，原点 (54,76)。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxElectrified : IPxEffect
     {

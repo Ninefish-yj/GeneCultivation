@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 落叶（上游 src/fx/weather/falling-leaves.js 的移植）：秋叶按摆锤积分路径摆落，倾斜、翻转露出
     /// 叶背，乘风起伏，落地平铺成枯落叶堆并淡出。320×180、原点 (160,170)、时长 10s 循环。
     /// 飘落物配方改编自 Sprite Fusion 开源落叶（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxFallingLeaves : IPxEffect
     {

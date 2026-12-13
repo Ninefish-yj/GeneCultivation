@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 冰块碎裂（上游 src/fx/ice/ice-shatter.js 的移植）：一块冰左侧受击——震动、裂纹爬面、
     /// 白闪后爆成碎块翻滚弹跳滑走，卷出一轮冰尘。224×112、原点 (68, 90)、时长 2.8s 一次性。
     /// 裂纹与爆碎配方改编自 Sprite Fusion 开源冰（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxIceShatter : IPxEffect
     {

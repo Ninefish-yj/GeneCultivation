@@ -3,13 +3,13 @@ using System.Collections.Generic;
 
 namespace Code.Combat.Fx.PixelFx
 {
-    // 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）
     // 电弧（每帧重打的分叉闪电，晕-体-芯着墨）、闪动与落地溅火花改编自 Sprite Fusion 开源闪电与能量球
     // (https://www.spritefusion.com/pixel-art-vfx/lightning)，MIT License, Copyright (c) 2026 Hugo Duprez。
 
     /// <summary>
     /// 特斯拉线圈（上游 lightning/tesla-coil）：钢环下的铜线圈成组抛出分叉电弧，偶尔劈到地面溅起火花，
     /// 照亮金属与地面。2.4s 循环，224×136，原点 (112,120)。纯特效本体，无角色依赖。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxTeslaCoil : IPxEffect
     {

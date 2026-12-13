@@ -8,7 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 外散，脚下翻涌白沫、雾团横飘，水潭里焦散游动、倒影被碎波打碎。144×136、原点 (72,118)、时长 2s 循环。
     /// 纯特效版本：无角色锚定层。岩体（受光顶面、暗影面、暗缘、裂纹、湿面冷光）与水幕（缕道分岔、
     /// 前缘白线下滑）改编自 Sprite Fusion 开源挥砍/山体特效（MIT，© 2026 Hugo Duprez）。
-    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxWaterfall : IPxEffect
     {

@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 抽干颜色后开裂，最终碎成下坠的碎片与碎块、光屑与冷雾。
     /// 196×136、原点 (98,118)、时长 3.6s 单发。
     /// 裂纹行走与碎裂飞溅改编自 Sprite Fusion 开源冰碎（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxTimeStop : IPxEffect
     {

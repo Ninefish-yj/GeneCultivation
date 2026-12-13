@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 流星（上游 src/fx/weather/shooting-stars.js 的移植）：星野上多条流星划过，白头拖金玫瑰尾迹，
     /// 大流星爆闪碎裂，留下扭转渐隐的发光 train。320×180、原点 (160,180)、时长 10s 循环。
     /// 星芒配方改编自 Sprite Fusion 开源 sparkle（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxShootingStars : IPxEffect
     {

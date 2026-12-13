@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 喷火器（上游 src/fx/fire/flamethrower.js 的移植）：朝右喷出的加压火流——喷嘴一点蓝色引火，
     /// 火流里有一道道涌波、中途呛一下，甩下燃烧的油滴，末端卷起来化成烟。
     /// 184×104、原点 (30, 60)、时长 1.6s 循环。火团/烟/火星配方改编自 Sprite Fusion 开源爆炸（MIT，© 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxFlamethrower : IPxEffect
     {

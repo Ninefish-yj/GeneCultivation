@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 264×100、原点 (26, 84)、时长 1.2s 循环。
     /// 差异：上游依赖角色姿势（meta.actor=2），此为实现无 actor 版（束身/源火/末端均独立成画）。
     /// 光束与闪电画法改编自 Sprite Fusion 开源能量束（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxArcaneBeam : IPxEffect
     {

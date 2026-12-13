@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 神光（上游 src/fx/weather/god-rays.js 的移植）：左上方斜下的光束扇呼吸摆动，落到地面聚光，
     /// 尘埃微粒穿过光束时被点亮。320×180、原点 (160,170)、时长 10s 循环。
     /// 光束分层配方改编自 Sprite Fusion 开源圣光（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxGodRays : IPxEffect
     {

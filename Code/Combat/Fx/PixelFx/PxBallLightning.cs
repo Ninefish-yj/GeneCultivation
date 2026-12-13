@@ -2,13 +2,13 @@ using System;
 
 namespace Code.Combat.Fx.PixelFx
 {
-    // 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）
     // 分层球、渐细尾迹与落地电击改编自 Sprite Fusion 开源能量球与闪电
     // (https://www.spritefusion.com/pixel-art-vfx/energy)，MIT License, Copyright (c) 2026 Hugo Duprez。
 
     /// <summary>
     /// 球状闪电（上游 lightning/ball-lightning）：一团噼啪的等离子球沿游走环线漂移，表皮吐出电弧、
     /// 身后留下渐冷的尾迹微粒，贴低时劈一道落地闪电并溅起火花。4s 循环，136×104，原点 (68,92)。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxBallLightning : IPxEffect
     {

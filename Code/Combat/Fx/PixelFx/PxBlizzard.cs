@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 暴风雪（上游 src/fx/weather/blizzard.js 的移植）：三层雪条被风刮成近水平斜掠，阵风掀起半透明
     /// 风雪幕，地面雪脊带 crest 与碎雪流。320×180、原点 (160,170)、时长 8s 循环。
     /// 雪幕配方改编自 Sprite Fusion 开源雪（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxBlizzard : IPxEffect
     {

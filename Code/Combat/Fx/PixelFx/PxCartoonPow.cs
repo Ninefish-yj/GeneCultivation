@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// <summary>
     /// 漫画砰（上游 src/fx/explosions/cartoon-pow.js 的移植）：漫画式一击——双色锯齿爆星带着抖动弹进来、
     /// 边缘不断沸腾，POW! 逐字砸下，动势线飞出，然后整体收掉。184×144、原点 (92, 72)、时长 1.05s。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxCartoonPow : IPxEffect
     {

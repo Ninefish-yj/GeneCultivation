@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 霜息（上游 src/fx/ice/frost-breath.js 的移植）：朝右喷出的冰风锥——霜团翻涌膨胀下沉，
     /// 风 streak 穿流，冰晶翻落，嘴口白热。184×104、原点 (12, 50)、时长 1.2s 循环。
     /// 气团与 streak 配方改编自 Sprite Fusion 开源像素 VFX（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxFrostBreath : IPxEffect
     {

@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 墙上火把（上游 src/fx/fire/torch.js 的移植）：铁托架上浸了沥青的布头在烧——火舌、撕下的火苗与火团、
     /// 烟、余烬，墙上映着一团颤动的光。72×120、原点 (36, 94)、时长 2s 循环。
     /// 火舌/火苗/火团/烟/余烬配方改编自 Sprite Fusion 的开源火焰（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxTorch : IPxEffect
     {

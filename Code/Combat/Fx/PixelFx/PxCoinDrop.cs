@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 落定后闪烁，逐个淡出。
     /// 160×88、原点 (80,78)、时长 3s 单发。
     /// 烟团/闪光/金币画法改编自 Sprite Fusion 开源 pickup（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxCoinDrop : IPxEffect
     {

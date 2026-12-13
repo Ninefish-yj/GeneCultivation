@@ -6,6 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 冰矛（上游 src/fx/ice/ice-lance.js 的移植）：一支朝右飞的多面冰矛——芯里跑一道光脉冲，
     /// 刀尖削下冷气环，霜皮剥落成尾迹，晶刺一路脱落。176×64、原点 (146, 32)、时长 0.8s 循环。
     /// 弹道配方改编自 Sprite Fusion 开源能量弹（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxIceLance : IPxEffect
     {

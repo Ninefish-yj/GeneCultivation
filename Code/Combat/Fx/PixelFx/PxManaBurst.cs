@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 抛出的符文 flare 后逐一爆开成火花与星芒。
     /// 208×150、原点 (104,124)、时长 1.8s 单发。
     /// 能量充能/爆发画法改编自 Sprite Fusion 开源能量（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxManaBurst : IPxEffect
     {

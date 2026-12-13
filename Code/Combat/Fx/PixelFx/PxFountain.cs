@@ -7,7 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 喷泉（上游 water/fountain.js 的移植）：石质盆沿，水柱从盆口升起散成玻璃质弧流，碎裂成珠
     /// 落回水面，溅起环与小冠。120×104、原点 (60,96)、时长 2s 循环。
     /// 纯特效版本：无角色锚定层。盆内焦散光（双正弦网交于零点）改编自 Sprite Fusion 开源气泡（MIT，© 2026 Hugo Duprez）。
-    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxFountain : IPxEffect
     {

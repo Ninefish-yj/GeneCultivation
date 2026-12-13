@@ -3,13 +3,13 @@ using System.Collections.Generic;
 
 namespace Code.Combat.Fx.PixelFx
 {
-    // 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）
     // 闪电的分叉造型、晕-体-芯着墨与闪动改编自 Sprite Fusion 开源闪电
     // (https://www.spritefusion.com/pixel-art-vfx/lightning)，MIT License, Copyright (c) 2026 Hugo Duprez。
 
     /// <summary>
     /// 雷暴云（上游 lightning/storm-cloud）：头顶翻滚的乌云，内部放电把团块照亮，平切的暗底拖着碎云，
     /// 斜落的雨在闪光时发亮，每圈一次劈到地面的闪电。3s 循环，168×176，原点 (84,164)。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxStormCloud : IPxEffect
     {

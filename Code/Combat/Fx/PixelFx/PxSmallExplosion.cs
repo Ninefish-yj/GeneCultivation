@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 明火冷却成翻滚的烟柱、火星飞溅、落地续燃的烧块、翻滚的碎石，地上一圈发光的焦痕。
     /// 300×240、原点 (150, 196)、时长 5.4s 一次性；火团→烟、火星、余烬、烧块、砂砾、碎石、焦痕的配方
     /// 改编自 Sprite Fusion 的开源爆炸（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxSmallExplosion : IPxEffect
     {

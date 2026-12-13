@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 解离（上游 src/fx/spawn/disintegrate.js 移植）：角色聚光后白闪，自上而下整片剥脱——每个像素白热扬起，
     /// 随风化作冷却光粒。176×100、原点 (48,86)、时长 3.4s、30fps、地面底。
     /// 角色掩膜按前序（PxFreeze）内联近似：沿用 stockActor(2) 的 HERO2 24×38 位图与灰度阶梯。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxDisintegrate : IPxEffect
     {

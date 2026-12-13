@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace Code.Combat.Fx.PixelFx
 {
-    // 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）
     // 阶梯先导、主击闪动、冷却通道与焦痕改编自 Sprite Fusion 开源闪电
     // (https://www.spritefusion.com/pixel-art-vfx/lightning)，MIT License, Copyright (c) 2026 Hugo Duprez。
 
@@ -17,6 +16,7 @@ namespace Code.Combat.Fx.PixelFx
     /// <summary>
     /// 落雷（上游 lightning-strike）：地面符文蓄能、场景变暗，粗雷劈中符文，电弧沿裂开的地纹窜出，
     /// 通道随后崩解成焦痕。3s 单次，240×264，原点 (120,228)。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxLightningStrike : IPxEffect
     {

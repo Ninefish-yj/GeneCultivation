@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 牵引光束（上游 src/fx/scifi/tractor-beam.js 移植）：悬浮舱向地面投射光锥，岩石在尘雾中脱出、螺旋旋入透镜，
     /// 光环沿光束爬升。120×132、原点 (60, 114)、时长 3s 循环、30fps、地面底。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxTractorBeam : IPxEffect
     {

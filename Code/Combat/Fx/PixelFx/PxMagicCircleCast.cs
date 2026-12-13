@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 符文逐一亮起，光柱拔地而起后碎成飞屑；充能流光、锁环、星芒与出手闪光分层成画。
     /// 200×220、原点 (100, 192)、时长 3.9s 单发。
     /// 法阵与光柱画法改编自 Sprite Fusion 开源圣光（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxMagicCircleCast : IPxEffect
     {

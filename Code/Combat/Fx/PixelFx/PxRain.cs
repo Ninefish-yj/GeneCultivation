@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 雨（上游 src/fx/weather/rain.js 的移植）：四层斜雨，远景空中变淡、近景落地溅起 crown 与水洼涟漪，
     /// 贴地一层薄雾。320×180、原点 (160,170)、时长 8s 循环。
     /// 雨落配方改编自 Sprite Fusion 开源雨（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxRain : IPxEffect
     {

@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 萤火虫（上游 src/fx/weather/fireflies.js 的移植）：夜草地上 32 只萤火虫分三深度游走，
     /// 各自节律明灭、拖光、点亮草尖；近处虫体带暗身、振翅与灯笼。320×180、原点 (160,170)、时长 12s 循环。
     /// 萤火虫配方改编自 Sprite Fusion 开源成品（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxFireflies : IPxEffect
     {

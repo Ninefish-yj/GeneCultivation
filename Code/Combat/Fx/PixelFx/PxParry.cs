@@ -8,6 +8,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 四角硬星炸开、一圈环碎成弧、两扇金色火花冲上去再落下来在地上弹跳。
     /// 200×112、原点 (100, 96)、时长 1s 一次性。
     /// 星芒关键帧与火花喷射改编自 Sprite Fusion 的开源撞击（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxParry : IPxEffect
     {

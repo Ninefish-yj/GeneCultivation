@@ -9,6 +9,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 240×116、原点 (26, 88)、时长 1.75s 单发。
     /// 差异：上游依赖角色姿势（meta.actor=2），此为实现无 actor 版（飞弹/缎带/爆点/锁环独立成画）。
     /// 飞弹与爆开画法改编自 Sprite Fusion 开源能量弹（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxArcaneMissiles : IPxEffect
     {

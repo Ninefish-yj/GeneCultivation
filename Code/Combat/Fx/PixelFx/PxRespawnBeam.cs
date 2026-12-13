@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 重生光束（上游 src/fx/spawn/respawn-beam.js 移植）：引导线落下，光柱轰到落点，扫描条从脚向上把角色逐行写回，
     /// 白热线冷却成本体颜色。128×150、原点 (64,136)、时长 2.5s、30fps、地面底。
     /// 角色掩膜按前序（PxFreeze）内联近似：沿用 stockActor(2) 的 HERO2 24×38 位图与灰度阶梯。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxRespawnBeam : IPxEffect
     {

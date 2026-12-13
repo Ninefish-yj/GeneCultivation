@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 火舌冷却成烟团在下方翻滚，被火光照亮。96×116、原点 (48,30)、时长 2s 循环、30fps、暗底。
     /// 喷焰/烟尘配方改编自 Sprite Fusion 开源火焰（MIT，Copyright (c) 2026 Hugo Duprez）。
     /// 无 actor 口径：只画推进器与喷焰本体，角色本体不画。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxJetpack : IPxEffect
     {

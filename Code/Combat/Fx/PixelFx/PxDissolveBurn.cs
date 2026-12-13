@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 燃解（上游 src/fx/spawn/dissolve-burn.js 移植）：余烬缝隙从脚点燃并向上攀爬，缝上身体焦冒烟熏，
     /// 缝下只剩落灰、余烬与烟。96×112、原点 (48,100)、时长 3.6s、30fps、地面底。
     /// 角色掩膜按前序（PxFreeze）内联近似：沿用 stockActor(2) 的 HERO2 24×38 位图与灰度阶梯。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxDissolveBurn : IPxEffect
     {

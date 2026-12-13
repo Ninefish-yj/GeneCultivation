@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 冰霜新星（上游 src/fx/ice/frost-nova.js 的移植）：霜聚成旋转雪花，一波爆开三圈冰晶；
     /// 雪片飘散、霜面蔓延，冰化回地面。288×192、原点 (144, 150)、时长 3.4s 一次性。
     /// 注：上游 actor:2 的角色姿态/受击反馈不在裸帧比对口径内，本片只移植特效本体。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxFrostNova : IPxEffect
     {

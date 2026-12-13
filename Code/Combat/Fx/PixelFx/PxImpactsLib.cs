@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 
+// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>石材取色：一个体色推出亮面、体色、暗面、灰白浮尘与破口亮边。</summary>

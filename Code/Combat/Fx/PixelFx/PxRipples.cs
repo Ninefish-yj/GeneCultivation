@@ -7,7 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 涟漪（上游 water/ripples.js 的移植）：一滴落进静水，低视角波纹逐道扩散，波峰迎光泛白、
     /// 近侧高光闪烁，渐渐归入平静。136×52、原点 (68,30)、时长 2s 循环。
     /// 纯特效版本：无角色锚定层。
-    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxRipples : IPxEffect
     {

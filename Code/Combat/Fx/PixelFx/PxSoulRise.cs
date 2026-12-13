@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 魂灵升起（上游 src/fx/spawn/soul-rise.js 移植）：身体轮廓爆闪后黯淡，一抹苍白发光的本体脱壳升起，
     /// 腿部融成一缕波纹烟魂，沿途脱落光粒直至薄成光。96×140、原点 (48,126)、时长 3.2s、30fps、地面底。
     /// 角色掩膜按前序（PxFreeze）内联近似：沿用 stockActor(2) 的 HERO2 24×38 位图与灰度阶梯。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxSoulRise : IPxEffect
     {
@@ -83,7 +84,7 @@ namespace Code.Combat.Fx.PixelFx
             }
             if (_t > LEAVE && _t < GONE)
             {
-                float s = Stretch(), y0 = 0f * s - Lift(), th = Thin();
+                float s = Stretch(), y0 = -Hh * s - Lift(), th = Thin();
                 int n = th > 0f ? 3 : 1;
                 for (int i = 0; i < n; i++)
                 {
@@ -141,7 +142,7 @@ namespace Code.Combat.Fx.PixelFx
             }
 
             float s = Stretch(), L = Lift(), m = Melt(), th = Thin();
-            float top = 0f * s - L;
+            float top = -Hh * s - L;
             float sx = 1f - 0.12f * (s - 1f) * 4f;
             int tail = (int)Math.Round(10f * m);
             float y1 = top + (Hh + tail) * s;
@@ -159,7 +160,7 @@ namespace Code.Combat.Fx.PixelFx
                 float a = (my >= waist ? 1f - k * 0.45f : 1f) * fadeIn;
                 for (int x = (int)Math.Floor(cx - W / 2f - 4f); x <= (int)Math.Ceiling(cx + W / 2f + 4f); x++)
                 {
-                    int mx = (int)Math.Floor((x + 0.5f - cx) / (sx * narrow) - 0f);
+                    int mx = (int)Math.Floor((x + 0.5f - cx) / (sx * narrow) + W / 2);
                     if (th > 0f && my / (float)(Hh + tail) > 1f - th * 1.25f + 0.25f * PxMath.Rand(mx, my, 5) - 0.1f) continue;
                     int ti;
                     if (my < Hh)

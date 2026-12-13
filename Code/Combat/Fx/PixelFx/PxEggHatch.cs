@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 破壳（上游 src/fx/spawn/egg-hatch.js 移植）：斑点蛋左右摇三次，每次裂缝更深、暖光渗出，
     /// 随后爆开：光从开口涌出，带着光的两半蛋壳翻滚散去。120×96、原点 (60,84)、3.1s、30fps、地面底。
     /// 裂缝分壳片画法改编自 Sprite Fusion 开源 ice shatter（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxEggHatch : IPxEffect
     {

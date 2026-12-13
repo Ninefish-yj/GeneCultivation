@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 传送台（上游 src/fx/scifi/teleporter-pad.js 移植）：钢制台面浮起涟漪，柔光柱自台面升起，
     /// 光环逐级抬离，亮点穿柱而上。96×104、原点 (48, 92)、时长 2.4s 循环、30fps、地面底。
     /// 改编自 pixelfx（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxTeleporterPad : IPxEffect
     {

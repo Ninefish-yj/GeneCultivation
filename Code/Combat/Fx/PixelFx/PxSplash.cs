@@ -7,7 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 水花溅落（上游 water/splash.js 的移植）：石块坠入静水，白色命中点、皇冠 tearing 成水珠
     /// 弧形甩出，落地成环，回弹水柱，泡沫与飘雾。176×100、原点 (88,78)、时长 2.5s 一次性。
     /// 纯特效版本：无角色锚定层。水滴配方（带尾甩珠、落地甩冠）改编自 Sprite Fusion 开源血液特效
-    /// （MIT，© 2026 Hugo Duprez）。移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez）。
+    /// （MIT，© 2026 Hugo Duprez）。移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxSplash : IPxEffect
     {

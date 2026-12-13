@@ -9,6 +9,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 角色掩膜按前序（PxFreeze）内联近似：HERO2 24×38 ASCII 位图 + DUMMY_PAL。
     /// 光柱/地面池/粒子为可独立部分，身体碎光部分用内联掩膜兜底。
     /// 轮廓闪烁与碎光配方改编自 Sprite Fusion 开源 blink（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxWarpOut : IPxEffect
     {

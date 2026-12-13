@@ -9,6 +9,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 差异：上游依赖角色剪影（meta.actor=2），此为实现无 actor 版；身体点亮/轮廓噼啪/挤压剪影/紫影残留等
     /// 角色相位不画，仅保留光线收束、爆发、贴地环与粒子等独立特效。
     /// 闪现画法改编自 Sprite Fusion 开源闪现（MIT，Copyright (c) 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxBlinkOut : IPxEffect
     {

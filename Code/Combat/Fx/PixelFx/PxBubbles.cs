@@ -7,7 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 气泡（上游 water/bubbles.js 的移植）：气泡从卵石泉口三股上涌，越升越大、左右摆动，
     /// 穿光柱时发亮，拱到水面鼓泡爆开。104×112、原点 (52,104)、时长 4s 循环。
     /// 纯特效版本：无角色锚定层。气泡明暗与水面线改编自 Sprite Fusion 开源气泡（MIT，© 2026 Hugo Duprez）。
-    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxBubbles : IPxEffect
     {

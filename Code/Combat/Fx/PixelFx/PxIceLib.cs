@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 
+// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；裂纹与多面晶体着色改编自 Sprite Fusion 开源冰系，
     /// MIT License, Copyright (c) 2026 Hugo Duprez）。ice 片共用库：多边形几何、冰面玻璃片 Panes、冰锥/晶刺、
     /// 雪花、裂纹游走与绘制、循环粒子、抛体闭式解。
     /// </summary>

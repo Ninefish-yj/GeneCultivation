@@ -4,6 +4,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 突进斩（上游 src/fx/moves/dash-strike.js 的移植）：一个剑斩在身前挥出，命中点一记暴击火花。
     /// 372×156、原点 (66,136)、时长 2.3s、30fps、地面底、one-shot。
     /// 差异：上游 actor:2 的蹲伏/突进/收势骨骼层按无 actor 口径省略，仅画剑斩与暴击特效本体。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxDashStrike : IPxEffect
     {

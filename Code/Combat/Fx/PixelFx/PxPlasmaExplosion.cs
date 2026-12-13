@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 等离子爆炸（上游 src/fx/explosions/plasma-explosion.js 的移植）：没有烟的蓝紫能量爆——白闪、
     /// 等离子球胀成变薄的壳、进深一前一后的冲击环、壳上噼啪的电弧。224×200、原点 (112, 100)、时长 1.7s。
     /// 释放（闪、环、耀光、光）与电弧改编自 Sprite Fusion 的开源能量（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxPlasmaExplosion : IPxEffect
     {

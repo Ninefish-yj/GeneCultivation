@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 内爆（上游 src/fx/explosions/implosion.js 的移植）：一切被吸进去——光条与碎屑向心螺旋收拢、
     /// 环一圈圈缩进、暗球压成一点；静一拍，然后啪一下炸开。208×184、原点 (104, 92)、时长 1.65s。
     /// 收拢光条、脉冲环与释放（十字耀光、环、光）改编自 Sprite Fusion 的开源充能（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxImplosion : IPxEffect
     {

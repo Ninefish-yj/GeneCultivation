@@ -7,6 +7,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 极光（上游 src/fx/weather/aurora.js 的移植）：三道绿到紫的光幕在星野上起伏褶皱，沿列累积强度与
     /// 高度，半径 5 盒模糊后按高度与亮度海报化分层，最亮射流收成细光丝。320×180、原点 (160,180)、时长 12s 循环。
     /// 光带分层配方改编自 Sprite Fusion 开源圣光（MIT，Copyright 2026 Hugo Duprez）。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxAurora : IPxEffect
     {
