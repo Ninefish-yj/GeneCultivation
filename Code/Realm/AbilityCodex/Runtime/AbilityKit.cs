@@ -194,6 +194,13 @@ namespace Code.Realm.AbilityCodex
             return pCtx != null && pCtx.State != null && pVictim != null && pCtx.State.ConsumeMark(pVictim.getID());
         }
 
+        /// <summary>余温窗口内才成立；窗口外的旧标记作废。</summary>
+        internal static bool ConsumeMarkWithin(AbilityCastContext pCtx, Actor pVictim, float pWindow)
+        {
+            return pCtx != null && pCtx.State != null && pVictim != null
+                && pCtx.State.ConsumeMarkWithin(pVictim.getID(), pWindow);
+        }
+
         internal static void SelfStatus(Actor pCaster, string pStatus, float pDuration)
         {
             if (pCaster == null || string.IsNullOrEmpty(pStatus)) return;

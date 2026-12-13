@@ -10,6 +10,7 @@ namespace Code.Realm.AbilityCodex
         internal int CastCount;
         internal float LastCastAt;
         internal float LastNegateAt; // 免死冷却（每单位每能力独立）
+        internal float LastPassiveAt; // 途径被动触发冷却（每单位每能力独立）
 
         private readonly Dictionary<long, float> _marks = new Dictionary<long, float>();
 
@@ -26,6 +27,15 @@ namespace Code.Realm.AbilityCodex
         internal bool ConsumeMark(long pVictimId)
         {
             return _marks.Remove(pVictimId);
+        }
+
+        /// <summary>余温只在窗口内有效：超窗的旧标记直接作废，避免隔很久的一次命中触发复燃。</summary>
+        internal bool ConsumeMarkWithin(long pVictimId, float pWindow)
+        {
+            float at;
+            if (!_marks.TryGetValue(pVictimId, out at)) return false;
+            _marks.Remove(pVictimId);
+            return Time.realtimeSinceStartup - at <= pWindow;
         }
 
         private static ConditionalWeakTable<Actor, Dictionary<string, AbilityRuntimeState>> ByActor =

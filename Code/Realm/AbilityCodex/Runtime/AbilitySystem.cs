@@ -1,6 +1,11 @@
+﻿using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
+    /// <summary>
+    /// 途径结算基类。超能是修炼途径：不主动出手，只在承用者命中、受击与常驻节拍上显化。
+    /// 结算协议保留 OnRelease/OnCast 供将来的招式层复用，途径实现一律走被动钩子。
+    /// </summary>
     internal class AbilitySystem
     {
         internal readonly string Id;
@@ -44,5 +49,26 @@ namespace Code.Realm.AbilityCodex
 
         internal virtual void OnTick(AbilityCastContext pCtx, float pDt) { }
         internal virtual void OnExpire(AbilityCastContext pCtx) { }
+
+        /// <summary>被动触发冷却闸：未到点返回 false 且不推进计时；到点返回 true 并记下本次时刻。</summary>
+        internal static bool PassiveReady(AbilityRuntimeState pState, float pCooldown)
+        {
+            if (pState == null) return true;
+            float now = Time.realtimeSinceStartup;
+            if (pCooldown > 0f && now - pState.LastPassiveAt < pCooldown) return false;
+            pState.LastPassiveAt = now;
+            return true;
+        }
+
+        /// <summary>被动自付代价：按条目代价类型折成气血扣减，留 1 点不自杀。</summary>
+        internal static void PayPassiveCost(Actor pCaster, float pMaxHealthRatio)
+        {
+            if (pCaster == null || pCaster.getHealth() <= 1f || pMaxHealthRatio <= 0f) return;
+            float maxHp = Mathf.Max(1f, pCaster.getMaxHealth());
+            int cost = Mathf.RoundToInt(maxHp * Mathf.Clamp(pMaxHealthRatio, 0f, 0.5f));
+            int floor = Mathf.Max(1, Mathf.RoundToInt(pCaster.getHealth()) - 1);
+            cost = Mathf.Clamp(cost, 0, floor);
+            if (cost > 0) pCaster.changeHealth(-cost);
+        }
     }
 }

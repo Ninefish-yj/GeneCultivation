@@ -1,30 +1,34 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
 {
-    /// <summary>熔骨（第四律）：极窄一线、极高热，热足够时阻隔不算阻隔。</summary>
+    /// <summary>熔骨（第四律）：热足够时阻隔不算阻隔。承用者的攻击命中时，
+    /// 在贯入处留下一道熔痕，防具与护盾一并失效；这一下自付一份血。</summary>
     internal sealed class MeltBoneSystem : AbilitySystem
     {
-        private const float PierceMul = 1.8f;
         private const float BreakSeconds = 3f;
+        private const float TriggerCooldown = 2.5f;
+        private const float TriggerRadius = 1.4f;
+        private const float SelfCostRatio = 0.01f;
 
         internal MeltBoneSystem(AbilityCodexEntry pEntry) : base(pEntry) { }
 
-        internal override void OnCast(AbilityCastContext pCtx)
+        internal override void OnHit(AbilityCastContext pCtx, Actor pVictim)
         {
             if (pCtx == null || pCtx.Caster == null || !pCtx.Caster.isAlive()) return;
-            Actor caster = pCtx.Caster;
-            Actor victim = pCtx.Target;
-            Vector2 center = victim != null && victim.isAlive()
-                ? victim.current_position
-                : pCtx.Center;
-            float radius = Mathf.Clamp(pCtx.Entry.Radius, 1.2f, 2.2f);
-            float damage = AbilityKit.DamageOf(caster, pCtx.Entry) * PierceMul;
+            if (pVictim == null || !pVictim.isAlive()) return;
+            if (!PassiveReady(pCtx.State, TriggerCooldown)) return;
 
-            AbilityKit.AreaDamage(caster, center, radius, damage);
-            // 贯入处的防具与护盾失效，用破防（weakened）近似表达。
-            AbilityKit.AreaStatus(caster, center, radius, "weakened", BreakSeconds);
-            AbilityKit.AreaStatus(caster, center, radius, "burning", pCtx.Entry.StatusDuration);
+            Actor caster = pCtx.Caster;
+            PayPassiveCost(caster, SelfCostRatio);
+
+            Vector2 center = pVictim.current_position;
+            float damage = AbilityKit.DamageOf(caster, pCtx.Entry) * 0.3f;
+
+            AbilityKit.AreaDamage(caster, center, TriggerRadius, damage);
+            // 贯入处的防具与护盾失效，用破防近似表达。
+            AbilityKit.AreaStatus(caster, center, TriggerRadius, "weakened", BreakSeconds);
+            AbilityKit.AreaStatus(caster, center, TriggerRadius, "burning", pCtx.Entry.StatusDuration * 0.6f);
         }
     }
 }
