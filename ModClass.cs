@@ -181,10 +181,6 @@ namespace Code
             UnityEngine.Object.DontDestroyOnLoad(protoObj);
             protoObj.AddComponent<Code.Realm.Genome.GenomeEditorToggler>();
 
-            GameObject hotbarObj = new GameObject("[GeneCultivation] AbilityHotbar");
-            UnityEngine.Object.DontDestroyOnLoad(hotbarObj);
-            hotbarObj.AddComponent<Code.UI.AbilityHotbar>();
-
             Realm.RealmEvents.Init();
             Realm.RealmFeatures.Init();
 

@@ -12,7 +12,6 @@ namespace Code.Combat.Fx
         {
             long tSched = Code.Core.PerfMeter.Begin();
             try { TickScheduled(); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxScheduled, tSched); }
-            Code.Integration.WorldfallBridge.DeferredTick();
             long tRead = Code.Core.PerfMeter.Begin();
             try { Code.Combat.AI.CombatRead.Tick(Time.unscaledDeltaTime); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxCombatRead, tRead); }
 

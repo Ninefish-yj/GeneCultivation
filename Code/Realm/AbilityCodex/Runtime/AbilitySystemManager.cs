@@ -65,16 +65,17 @@ namespace Code.Realm.AbilityCodex
             }
         }
 
-        public static bool Cast(Actor pCaster, ProtoSkill pSkill, Actor pPreferredTarget, out string pReason)
+        /// <summary>
+        /// 主动施放出口（预留）：直接吃目录条目，不做招式壳包装。
+        /// 超能是修炼途径，不由此出口触发；本方法留给招式/技巧层接入后复用结算与演出顺序。
+        /// </summary>
+        public static bool Cast(Actor pCaster, AbilityCodexEntry e, Actor pPreferredTarget, out string pReason)
         {
             EnsureWorldBound();
             pReason = null;
             if (pCaster == null || !pCaster.isAlive()) { pReason = "单位无效"; return false; }
-            if (pSkill == null) { pReason = "招式无效"; return false; }
+            if (e == null) { pReason = "条目无效"; return false; }
             if (World.world == null || World.world.isPaused()) { pReason = "世界暂停"; return false; }
-
-            AbilityCodexEntry e = AbilityCodexEffect.EntryOf(pSkill);
-            if (e == null) { pReason = "图鉴条目缺失"; return false; }
 
             int tier = CultivationData.GetRealmTier(pCaster);
             if (tier <= 0) { pReason = "尚未踏入修行"; return false; }

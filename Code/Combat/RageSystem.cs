@@ -1,7 +1,6 @@
 
 using System;
 using Code.Data;
-using Code.Realm;
 using HarmonyLib;
 
 namespace Code.Combat
@@ -16,6 +15,8 @@ namespace Code.Combat
 
         private const float DecayPerSecond = 8f;
 
+        /// <summary>普通攻击累积怒气。超能是修炼途径，不主动施放：怒满只封顶，不再自动放超能；
+        /// 消费方留给后续招式/技巧层接入。</summary>
         public static void OnNormalAttack(Actor pAttacker, Actor pTarget)
         {
             try
@@ -24,20 +25,10 @@ namespace Code.Combat
                 if (pTarget == null || !pTarget.isAlive()) return;
                 if (CultivationData.GetRealmTier(pAttacker) <= 0) return;
 
-                ProtoSkill skill = PrototypeSkillTable.ForActor(pAttacker);
-                if (skill == null) return;
-
                 float now = UnityEngine.Time.realtimeSinceStartup;
                 float rage = Current(pAttacker, now) + GainPerAttack;
-                if (rage < MaxRage)
-                {
-                    CultivationData.SetRage(pAttacker, rage, now);
-                    return;
-                }
-
-                string reason;
-                bool ok = PrototypeSkillTable.CastSpecific(pAttacker, skill, pTarget, out reason);
-                CultivationData.SetRage(pAttacker, ok ? 0f : MaxRage, now);
+                if (rage > MaxRage) rage = MaxRage;
+                CultivationData.SetRage(pAttacker, rage, now);
             }
             catch (Exception e)
             {
