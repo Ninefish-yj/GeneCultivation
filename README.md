@@ -19,7 +19,7 @@
 场域上浮符文的离线二值点阵内嵌于 `Code/Combat/Fx/CombatFxArt.Runes.cs`，由开发侧离线栅格化而成（未抽取轮廓、未重绘、未补造字形；字体本体不随模组分发）。署名与许可如下，完整条款见 [LICENSE](./LICENSE) 第三部分。
 
 - **小篆点阵**（火、炎、焚、心、余、原 6 枚概念字）：字形底本 **崇羲篆體**，中央研究院（Academia Sinica）；王心怡、謝清俊、莊德明、季旭昇；许可 **CC-BY-ND-3.0-TW**，https://creativecommons.org/licenses/by-nd/3.0/tw/ 。可重制、散布与商用，须署名，不得修改本著作。
-- **卢恩点阵**（ᚲ ᛋ ᛞ ᚢ ᚨ ᛃ 6 枚）：Elder Futhark 如尼字母，属公有领域古文字；开发侧自绘笔画中心线栅格化为位图点阵，未内嵌任何第三方字体轮廓。
+- **卢恩点阵**（ᚲ ᛋ ᛞ ᚢ ᚨ ᛃ 6 枚）：Elder Futhark 如尼字母（公有领域古文字），字形底本 **Noto Sans Runic**，Copyright 2014 The Noto Project Authors，许可 **SIL OFL 1.1**，https://scripts.sil.org/OFL 。离线采样为二值点阵，不随模组附带字体本体、不内嵌轮廓曲线。
 
 ## 开发者文档
 

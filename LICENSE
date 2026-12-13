@@ -74,4 +74,10 @@ Copyright (c) 2026 阿鱼要吃书. All rights reserved.
 
 2. 卢恩点阵（ᚲ ᛋ ᛞ ᚢ ᚨ ᛃ，共 6 枚）
    字形类别：Elder Futhark 如尼字母（公有领域古文字）
-   来源：开发侧自绘笔画中心线栅格化为位图点阵，未内嵌任何第三方字体轮廓。
+   字形底本：Noto Sans Runic（Noto Sans Runic Regular）
+   著作权人：Copyright 2014 The Noto Project Authors
+   许可：SIL Open Font License 1.1（OFL 1.1）
+   许可链接：https://scripts.sil.org/OFL
+   来源：离线采样自该字体渲染的归档图集，栅格化为 28×28 二值位图点阵；
+   未抽取字体轮廓曲线、未重绘、未补造字形；字体本体 TTF 不随本模组分发、不入库。
+   本模组对这些点阵仅做旋转、着色、发光等排版与着色处理，未改动字形设计。
