@@ -398,18 +398,15 @@ namespace Code.UI
         }
 
         /// <summary>二次贝塞尔枝杈：两点之间走一段弧，而不是硬直连线；弯曲量随线长收。</summary>
-        private static void DrawCurve(Vector2 pA, Vector2 pB, Vector2 pRoot, Color pColor, float pWidth)
+        private static void DrawCurve(Vector2 pA, Vector2 pB, float pBend, Color pColor, float pWidth)
         {
             Vector2 dir = pB - pA;
             float len = dir.magnitude;
             if (len < 0.01f) return;
             Vector2 mid = (pA + pB) * 0.5f;
-            // 弧线朝树冠外侧鼓：控制点沿"中点相对根"的径向挪，左右对称，不像单边拧的弦。
-            Vector2 radial = mid - pRoot;
-            if (radial.sqrMagnitude < 0.01f) radial = new Vector2(0f, 1f);
-            radial.Normalize();
-            float bend = Mathf.Min(46f, len * 0.14f);
-            Vector2 ctrl = mid + radial * bend;
+            // 侧向鼓：控制点沿法线偏移，pBend 带符号，正负决定往哪边弯。
+            Vector2 normal = new Vector2(-dir.y, dir.x) / len;
+            Vector2 ctrl = mid + normal * pBend;
 
             const int steps = 10;
             Vector2 prev = pA;

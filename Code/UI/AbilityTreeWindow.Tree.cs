@@ -44,8 +44,7 @@ namespace Code.UI
             Add("root", Bi("超能体系", "Ability System"), new Vector2(0f, 0f), 170f, R_ROOT, 0, false);
             for (int i = 0; i < 12; i++)
             {
-                float deg = -90f + i * 30f;
-                Add("series:" + i, SeriesName(i), Polar(RING_SERIES, deg), 130f, R_SERIES, 1, false);
+                Add("series:" + i, SeriesName(i), Polar(SeriesRing(i), SeriesDeg(i)), 130f, R_SERIES, 1, false);
                 Edge(0, 1 + i);
             }
             for (int i = 0; i < 12; i++)
@@ -53,7 +52,7 @@ namespace Code.UI
                 if (!_open[i]) continue;
                 int seriesIndex = IndexOf("series:" + i);
                 IReadOnlyList<AbilityCodexEntry> list = AbilityCodexDb.BySeries((AbilitySeries)i);
-                float centerDeg = -90f + i * 30f;
+                float centerDeg = SeriesDeg(i);
 
                 // 条目按网格铺在系列节点外侧：扇形排布在条目多时必然互相压，
                 // 网格列距按标签宽给足，9 条正好 3×3。
@@ -61,7 +60,7 @@ namespace Code.UI
                 int cols = Mathf.Max(1, Mathf.CeilToInt(Mathf.Sqrt(count)));
                 int rows = Mathf.Max(1, Mathf.CeilToInt(count / (float)cols));
                 Vector2 dir = Polar(1f, centerDeg);
-                Vector2 anchor = Polar(RING_SERIES, centerDeg) + dir * GRID_PUSH;
+                Vector2 anchor = Polar(SeriesRing(i), centerDeg) + dir * GRID_PUSH;
                 Vector2 origin = anchor - new Vector2((cols - 1) * GRID_COL * 0.5f, (rows - 1) * GRID_ROW * 0.5f);
 
                 for (int k = 0; k < count; k++)
@@ -69,13 +68,29 @@ namespace Code.UI
                     AbilityCodexEntry e = list[k];
                     int col = k % cols;
                     int row = k / cols;
-                    Vector2 pos = origin + new Vector2(col * GRID_COL, row * GRID_ROW);
+                    // 不铺成表格：间隔行错半列，每格再给一点确定性抖动，读起来像枝上分叉。
+                    float stagger = (row % 2 == 1) ? GRID_COL * 0.5f : 0f;
+                    float jx = ((k * 37) % 13 - 6) * 1.6f;
+                    float jy = ((k * 53) % 11 - 5) * 1.8f;
+                    Vector2 pos = origin + new Vector2(col * GRID_COL + stagger + jx, row * GRID_ROW + jy);
                     bool gold = cur != null && cur.Id == e.Id;
                     Add("entry:" + e.Id, "#" + NumberOf(e) + " " + DisplayName(e), pos, 150f, R_ENTRY, 2, gold);
                     _nodes[_nodes.Count - 1].Stacked = true;
                     Edge(seriesIndex, _nodes.Count - 1);
                 }
             }
+        }
+
+        /// <summary>十二系角度给一点确定性偏移，圆周不再等分得像刻度盘。</summary>
+        private static float SeriesDeg(int pI)
+        {
+            return -90f + pI * 30f + ((pI * 7) % 5 - 2) * 2.2f;
+        }
+
+        /// <summary>枝长也不等长，长短交错才像枝，不像圆规画的圈。</summary>
+        private static float SeriesRing(int pI)
+        {
+            return RING_SERIES * (1f + ((pI * 11) % 7 - 3) * 0.045f);
         }
 
         private static Vector2 Polar(float pRadius, float pDeg)
@@ -159,7 +174,15 @@ namespace Code.UI
                 dir.Normalize();
                 Vector2 pa = ca + dir * (NodeRadius(a) + 2f);
                 Vector2 pb = cb - dir * (NodeRadius(b) + 2f);
-                DrawCurve(pa, pb, _nodes[0].Pos, line, Mathf.Max(1f, 1.2f * _zoom));
+                float len = (pb - pa).magnitude;
+                // 条目枝朝它所在的一侧外鼓，像枝头分叉；根与系之间的枝左右交替，长短不一。
+                float sign;
+                if (a.Kind == 2 || b.Kind == 2)
+                    sign = (b.Pos.x >= a.Pos.x) ? -1f : 1f;
+                else
+                    sign = (i % 2 == 0) ? 1f : -1f;
+                float bend = Mathf.Min(84f, len * 0.34f) * sign;
+                DrawCurve(pa, pb, bend, line, Mathf.Max(1f, 1.2f * _zoom));
             }
         }
 
