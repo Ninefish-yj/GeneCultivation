@@ -81,3 +81,26 @@ Copyright (c) 2026 阿鱼要吃书. All rights reserved.
    来源：离线采样自该字体渲染的归档图集，栅格化为 28×28 二值位图点阵；
    未抽取字体轮廓曲线、未重绘、未补造字形；字体本体 TTF 不随本模组分发、不入库。
    本模组对这些点阵仅做旋转、着色、发光等排版与着色处理，未改动字形设计。
+
+============================================================
+第四部分　移植的第三方代码：pixelfx（MIT）
+============================================================
+
+`Code/Combat/Fx/PixelFx/` 下的像素特效渲染层（帧缓冲、画笔、颜色与数学、粒子与光照、
+火焰画法、火焰环），由 pixelfx 项目的 JavaScript 源码逐函数移植为 C#，其源码与算法来自：
+
+  pixelfx（https://github.com/patch-gg/pixelfx）
+  MIT License
+  Copyright (c) 2026 Patch
+  Copyright (c) 2026 Hugo Duprez
+
+  其中 `src/core/sim.js` 及各特效文件所述的粒子/火焰配方改编自 Sprite Fusion 的开源像素特效：
+  https://www.spritefusion.com/pixel-art-vfx
+  Copyright (c) 2026 Hugo Duprez，MIT License
+
+依据 MIT 许可，本模组保留上述版权声明与许可声明；移植版本的 C# 代码同样以 MIT 许可提供，
+可自由使用、修改与再分发，但须保留本段署名。移植改动包括：改用 C# 结构与方法、
+接入 Unity Texture2D/Sprite 宿主、加入离线渲染工具，算法与视觉意图保持一致。
+
+============================================================
+

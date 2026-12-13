@@ -20,6 +20,7 @@
 
 - **小篆点阵**（火、炎、焚、心、余、原 6 枚概念字）：字形底本 **崇羲篆體**，中央研究院（Academia Sinica）；王心怡、謝清俊、莊德明、季旭昇；许可 **CC-BY-ND-3.0-TW**，https://creativecommons.org/licenses/by-nd/3.0/tw/ 。可重制、散布与商用，须署名，不得修改本著作。
 - **卢恩点阵**（ᚲ ᛋ ᛞ ᚢ ᚨ ᛃ 6 枚）：Elder Futhark 如尼字母（公有领域古文字），字形底本 **Noto Sans Runic**，Copyright 2014 The Noto Project Authors，许可 **SIL OFL 1.1**，https://scripts.sil.org/OFL 。离线采样为二值点阵，不随模组附带字体本体、不内嵌轮廓曲线。
+- **pixelfx 像素特效渲染层**（`Code/Combat/Fx/PixelFx/`）：由 **pixelfx**（https://github.com/patch-gg/pixelfx ）的 JavaScript 源码逐函数移植为 C#；**MIT License**，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez；其中粒子与火焰配方改编自 **Sprite Fusion**（https://www.spritefusion.com/pixel-art-vfx ），Copyright (c) 2026 Hugo Duprez，MIT License。完整条款见 [LICENSE](./LICENSE) 第四部分。
 
 ## 开发者文档
 
