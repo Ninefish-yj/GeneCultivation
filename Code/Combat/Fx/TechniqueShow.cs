@@ -115,7 +115,7 @@ namespace Code.Combat.Fx
         }
 
         /// <summary>场域：脚下双层环撑开，四向低火柱压住范围，环上余烬上浮，地面留焦痕。
-        /// 七阶起环才活得住（场域雏形）；六阶以下只是落点，环推出去就散，不留场。</summary>
+        /// 六阶起环才活得住（场域雏形）；五阶以下只是落点，环推出去就散，不留场。</summary>
         private static void PlayField(AbilityCodexEntry e, Vector2 center, Color tint, float scale, bool pLasting)
         {
             Sprite art = Art(e);

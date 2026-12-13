@@ -10,8 +10,8 @@ namespace Code.Realm.AbilityCodex
     /// </summary>
     public static class TechniqueCaster
     {
-        /// <summary>留场的最低境界：七阶起才有场域雏形，六阶以下只有落点。</summary>
-        internal const int FieldRealmGate = 7;
+        /// <summary>留场的最低境界：六阶起才有场域雏形，五阶以下只有落点。</summary>
+        internal const int FieldRealmGate = 6;
 
         public static bool Cast(Actor pCaster, TechniqueDef pDef, Actor pTarget, out string pReason)
         {
@@ -60,7 +60,7 @@ namespace Code.Realm.AbilityCodex
             catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[Technique] stage " + ex.Message); }
 
             // 场域类不是一次性炸开：环撑开的这几秒里要持续续伤续火，否则环还在、人走进来没事。
-            // 但"留场"是七阶起才有的事——《火本源论篇章》五：六阶以下只有落点，烧过就没了。
+            // 但"留场"是六阶起才有的事——《火本源论篇章》五：五阶以下只有落点，烧过就没了。
             // 门槛写死在这里，低阶哪怕填了 Duration 也只当落点打，不留持续域。
             float fieldRadius = Mathf.Max(pDef.Radius, 1.4f);
             bool isField = pDef.Kind == TechniqueId.Field && pDef.Duration > 0f
