@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using System.Linq;
 using Code.Combat.Fx.PixelFx;
 using Xunit;
@@ -59,14 +60,40 @@ namespace GeneCultivation.Tests
         [Fact]
         public void Catalog_CreatesEveryRegisteredEffect()
         {
-            var ids = PxEffects.All.Select(m => m.Id).OrderBy(x => x).ToArray();
-            Assert.Equal(new[] { "barrel-explosion", "big-explosion", "blunt-hit", "brazier", "bullet-impact", "campfire", "candle", "cartoon-pow", "crit-hit", "dirt-explosion", "fire-breath", "fire-ring", "fire-tornado", "fireball", "firework-burst", "firework-rocket", "flame-pillar", "flamethrower", "grenade", "ground-slam", "heavy-landing", "hit-spark", "impact-frame", "implosion", "meteor", "nuke", "parry", "plasma-explosion", "ricochet", "shield-block", "small-explosion", "smoke-bomb", "spirit-flame", "torch" }, ids);
+            var ids = PxEffects.All.Select(m => m.Id).ToArray();
+            Assert.Equal(ids.Length, ids.Distinct().Count());
+            Assert.True(ids.Length >= 34, "已移植特效数不应低于基线：" + ids.Length);
+            foreach (var required in new[]
+                     {
+                         "fire-ring", "fireball", "hit-spark", "impact-frame", "small-explosion", "big-explosion",
+                         "dirt-explosion", "cartoon-pow", "implosion", "plasma-explosion", "smoke-bomb", "grenade",
+                         "barrel-explosion", "firework-rocket", "firework-burst", "nuke"
+                     })
+                Assert.NotNull(PxEffects.MetaOf(required));
             foreach (var m in PxEffects.All)
             {
                 var fx = PxEffects.Create(m.Id);
                 Assert.Equal(m.Id, PxEffects.MetaOf(m.Id).Id);
                 Assert.NotNull(fx);
             }
+        }
+
+        [Fact]
+        public void Catalog_DiscoversEveryEffectClassWithMeta()
+        {
+            // 反射自注册的保障：带 Meta 的实现类一个都不能漏进目录。
+            var asm = typeof(PxEffects).Assembly;
+            var missing = asm.GetTypes()
+                .Where(t => t != null && !t.IsAbstract && !t.IsInterface)
+                .Where(t => typeof(IPxEffect).IsAssignableFrom(t))
+                .Select(t => new { Type = t, Meta = t.GetField("Meta", BindingFlags.Public | BindingFlags.Static) })
+                .Where(x => x.Meta != null)
+                .Select(x => (PxEffectMeta)x.Meta.GetValue(null))
+                .Where(m => m != null && !string.IsNullOrEmpty(m.Id))
+                .Where(m => PxEffects.MetaOf(m.Id) == null)
+                .Select(m => m.Id)
+                .ToArray();
+            Assert.Empty(missing);
         }
 
         [Fact]

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 
 namespace Code.Combat.Fx.PixelFx
 {
@@ -72,6 +73,36 @@ namespace Code.Combat.Fx.PixelFx
             Add(PxFireworkRocket.Meta, () => new PxFireworkRocket());
             Add(PxFireworkBurst.Meta, () => new PxFireworkBurst());
             Add(PxNuke.Meta, () => new PxNuke());
+
+            RegisterDiscovered();
+        }
+
+        /// <summary>
+        /// 反射自注册：凡是实现了 <see cref="IPxEffect"/> 且带 <c>public static PxEffectMeta Meta</c> 的类型，
+        /// 自动进目录，手写 Add 过的 id 优先。新增特效只写类文件即可，不必再改注册表，两条并行开发线也不会撞车。
+        /// </summary>
+        private static void RegisterDiscovered()
+        {
+            Type[] types;
+            try
+            {
+                types = typeof(PxEffects).Assembly.GetTypes();
+            }
+            catch (ReflectionTypeLoadException ex)
+            {
+                types = ex.Types;
+            }
+            if (types == null) return;
+            foreach (var t in types)
+            {
+                if (t == null || t.IsAbstract || t.IsInterface || t.IsGenericTypeDefinition) continue;
+                if (!typeof(IPxEffect).IsAssignableFrom(t)) continue;
+                var metaField = t.GetField("Meta", BindingFlags.Public | BindingFlags.Static);
+                var meta = metaField == null ? null : metaField.GetValue(null) as PxEffectMeta;
+                if (meta == null || string.IsNullOrEmpty(meta.Id) || Metas.ContainsKey(meta.Id)) continue;
+                var type = t;
+                Add(meta, () => (IPxEffect)Activator.CreateInstance(type));
+            }
         }
 
         private static void Add(PxEffectMeta meta, Func<IPxEffect> factory)
