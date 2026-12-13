@@ -64,6 +64,23 @@ namespace Code.Realm.AbilityCodex
 
         internal static int LedgerCount => _ledger.Count;
 
+        /// <summary>
+        /// 只读快照：按当前时刻推算衰减后的债务与档位，供界面显示。
+        /// 不写回账本，界面刷新不会影响机制层。
+        /// </summary>
+        internal static bool TrySnapshot(Actor pActor, CostBucket pBucket, out float pDebt, out int pTier)
+        {
+            pDebt = 0f;
+            pTier = 0;
+            CostLedgerEntry e;
+            if (pActor == null || !_ledger.TryGetValue(pActor, out e)) return false;
+            float elapsed = Mathf.Max(0f, Time.unscaledTime - e.LastTime);
+            float raw = AbilityCostLedgerCore.ApplyDecay(e.DebtOf(pBucket), pBucket, elapsed);
+            pDebt = raw;
+            pTier = AbilityCostLedgerCore.TierOf(raw);
+            return true;
+        }
+
         internal static bool TryGetLedger(Actor pActor, out CostLedgerEntry pEntry)
         {
             if (pActor == null) { pEntry = null; return false; }

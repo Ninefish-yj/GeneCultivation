@@ -17,9 +17,7 @@ namespace Code.UI
     /// </summary>
     public sealed class TechniqueBar : MonoBehaviour
     {
-        private const int MaxSlots = 9;
-        private const float BaseSlot = 52f;
-        private const float BaseGap = 6f;
+        private const int MaxSlots = TechniqueBarLayout.Slots;
         private const float RefreshInterval = 0.25f;
         private const float HintGap = 0.5f;
         private const string PrefsPrefix = "ds_techbar_bind_";
@@ -145,14 +143,14 @@ namespace Code.UI
             }
             if (_unit == null) return;
 
-            float s = Mathf.Clamp(Screen.height / 1080f, 0.8f, 1.9f);
-            float slot = BaseSlot * s;
-            float gap = BaseGap * s;
-            float pad = 8f * s;
-            float barW = MaxSlots * slot + (MaxSlots - 1) * gap + pad * 2f;
-            float barH = slot + pad * 2f;
-            float x0 = (Screen.width - barW) * 0.5f;
-            float y0 = Screen.height - barH - 20f * s;
+            float s = TechniqueBarLayout.Scale;
+            float slot = TechniqueBarLayout.Slot * s;
+            float gap = TechniqueBarLayout.Gap * s;
+            float pad = TechniqueBarLayout.Pad * s;
+            float barW = TechniqueBarLayout.Width(s);
+            float barH = TechniqueBarLayout.Height(s);
+            float x0 = TechniqueBarLayout.X0(s);
+            float y0 = TechniqueBarLayout.Y0(s);
 
             Rect plate = new Rect(x0, y0, barW, barH);
             DrawPlate(plate, s);

@@ -184,6 +184,7 @@ namespace Code
             GameObject techObj = new GameObject("[GeneCultivation] TechniqueBar");
             UnityEngine.Object.DontDestroyOnLoad(techObj);
             techObj.AddComponent<Code.UI.TechniqueBar>();
+            techObj.AddComponent<Code.UI.CultivationStatusBar>();
 
             Realm.RealmEvents.Init();
             Realm.RealmFeatures.Init();
