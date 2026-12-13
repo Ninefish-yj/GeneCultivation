@@ -1,10 +1,3 @@
-entry_id,name_zh,name_en,school,tier,effect_kind,pattern,duration_field_s,main_fx,main_t,main_scale,main_hue,aux1,aux1_t,aux1_scale,aux1_hue,aux2,aux2_t,aux2_scale,aux2_hue,aux3,aux3_t,aux3_scale,aux3_hue,total_len_s,beat_plan,gap_note
-sprite_001,引火,Ember Touch,火本源论篇章·火之九律,1,Damage,Burst,2.5,burning,0.20,1.00,-6,spell-charge,0.00,0.45,+10,hit-spark,0.25,0.80,-12,wisp,0.60,0.35,+18,2.30,起手=指尖蓄火(spell-charge)｜主体=接触点着火(burning)｜收束=余温游丝(wisp),无贴手火焰层；余温标记无专属小点层
-sprite_002,薪火,Self Kindling,火本源论篇章·火之九律,2,Dot,Field,6.0,fire-ring,0.25,1.35,-8,rune-circle,0.00,1.10,+6,fire-tornado,0.60,0.70,+4,burning,1.40,0.90,+2,4.15,起手=脚下法阵(rune-circle)｜主体=火环铺场(fire-ring)｜附=场内升焰(fire-tornado)+炉心(burning),法阵只有通用冷色纹，缺火纹专用法阵层
-sprite_003,焚风,Burning Wind,火本源论篇章·火之九律,3,Debuff,Wave,3.5,tornado,0.25,1.45,+14,spell-charge,0.00,0.40,+10,burn-away,0.40,1.00,-10,,,0,,0,3.40,起手=推手蓄势(spell-charge)｜主体=横向热浪(tornado)｜收束=空气被抽干全屏焦化(burn-away α0.55),缺热浪折射/空气扭曲层
-sprite_004,熔骨,Melt Bone,火本源论篇章·火之九律,4,Damage,Beam,1.5,arcane-beam,0.30,1.15,-14,spell-charge,0.00,0.40,+8,disintegrate,0.55,0.45,-6,,,0,,0,1.50,起手=指端压热(spell-charge)｜主体=一线贯穿(arcane-beam 去奥术色→FF3D00)｜收束=命中处解离(disintegrate α0.8),无"护盾被熔穿"的叠合表现层
-sprite_005,燎原,Prairie Fire,火本源论篇章·火之九律,5,Terrain,Field,8.0,fireball-throw,0.40,1.10,-4,rune-circle,0.00,1.30,+6,fire-ring,1.20,2.20,-8,burn-away,3.20,1.00,-12,7.20,起手=地脉法阵(rune-circle)｜主体=火起于一处(fireball-throw)｜附=外扩火环(fire-ring)｜收束=焦土全屏(burn-away α0.45),无焦土/余烬持久留地层
-sprite_006,心火,Heart Flame,火本源论篇章·火之九律,6,Buff,Buff,10.0,spirit-flame,0.20,0.85,+2,rage,0.00,0.70,+12,burning,1.60,0.55,+6,,,0,,0,3.00,起手=暴起(rage)｜主体=整身内燃(spirit-flame)｜附=出手带火(burning 于手部重放2次)｜状态10s,缺心口局部光核层（spirit-flame 是整身轮廓）
-sprite_007,焚天,Sky Burn,火本源论篇章·火之九律,7,Terrain,Burst,3.0,star-fall,0.35,1.25,-8,charge-up,0.00,0.75,+8,fire-ring,1.10,1.80,-6,burn-away,1.30,1.00,-10,3.85,起手=天光聚顶(charge-up)｜主体=自上而下灼落(star-fall)｜附=落地冲击环(fire-ring)｜收束=全域焦化(burn-away α0.5),缺"天幕压暗"的整屏环境层
-sprite_008,余烬不熄,Undying Ember,火本源论篇章·火之九律,8,Shield,Buff,12.0,divine-shield,0.45,1.25,+22,dissolve-burn,0.00,0.75,-4,poof,1.60,0.60,+8,,,0,,0,3.90,起手=折灰(dissolve-burn)｜主体=灰壳护体(divine-shield 加暖色偏移)｜收束=灰落(poof)｜状态12s,缺"灰里站人"的残形层（无 actor 灰化剪影）
-sprite_009,涅槃,Nirvana,火本源论篇章·火之九律,9,Heal,Burst,5.0,resurrection,1.10,1.15,-10,magic-circle-cast,0.00,1.20,+4,flame-pillar,0.30,1.10,+4,fire-ring,0.30,2.40,-6,5.90,起手=法阵施法(magic-circle-cast)｜主体=全场灼柱(flame-pillar)＋全域环灼(fire-ring)｜收束=从灰里重来(resurrection),无"寿数燃烧"的自我焚尽层（角色本体受损表现）
+# SUPERSEDED 2026-12-13 —— 口径错误，仅存档，禁止作为任何下游输入。
+# 超能是修炼途径，不主动出手，不存在"起手→主体→收束"施法序列；能出手的是技巧层（TechniqueDef / TechniqueId）。
+# 本表按超能 id 做演出编排，属错误口径；正确主键是技巧 id（tq_*），见 mapping_techniques_fire.csv/json。

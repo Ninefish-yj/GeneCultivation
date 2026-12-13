@@ -1,113 +1,372 @@
 {
+  "_superseded": true,
+  "_superseded_reason": "超能≠技能：超能是修炼途径、不主动出手，无三拍施法序列。本表以超能 id 编排演出，口径错误，仅存档；下游一律改用技巧 id（TechniqueDef.Id）。",
+  "_superseded_date": "2026-12-13",
   "_schema": "ability-fx-sequence/1",
   "_note": "超能演出序列单一事实源：预览页与接线都读它。t=相对施法判定的秒；scale=像素特效世界缩放（1.0=meta 原像素 1:1）；hue=合成期 HSL 色相旋转度数；alpha=合成后整体不透明度；attach=actor 时该层跟随施法者手部。",
   "school": "火本源论篇章·火之九律",
   "series": "Element",
-  "defaults": { "fps": 30, "blend": "additive-light" },
+  "defaults": {
+    "fps": 30,
+    "blend": "additive-light"
+  },
   "entries": [
     {
-      "id": "sprite_001", "name": "引火", "tier": 1, "pattern": "Burst",
-      "duration": 2.5, "rgb": "FF6A2B",
+      "id": "sprite_001",
+      "name": "引火",
+      "tier": 1,
+      "pattern": "Burst",
+      "duration": 2.5,
+      "rgb": "FF6A2B",
       "seq": [
-        { "fx": "spell-charge", "t": 0.0, "scale": 0.45, "hue": 10, "beat": "起手" },
-        { "fx": "burning", "t": 0.2, "scale": 1.0, "hue": -6, "beat": "主体" },
-        { "fx": "hit-spark", "t": 0.25, "scale": 0.8, "hue": -12, "beat": "主体" },
-        { "fx": "wisp", "t": 0.6, "scale": 0.35, "hue": 18, "beat": "收束" }
+        {
+          "fx": "spell-charge",
+          "t": 0.0,
+          "scale": 0.45,
+          "hue": 10,
+          "beat": "起手"
+        },
+        {
+          "fx": "burning",
+          "t": 0.2,
+          "scale": 1.0,
+          "hue": -6,
+          "beat": "主体"
+        },
+        {
+          "fx": "hit-spark",
+          "t": 0.25,
+          "scale": 0.8,
+          "hue": -12,
+          "beat": "主体"
+        },
+        {
+          "fx": "wisp",
+          "t": 0.6,
+          "scale": 0.35,
+          "hue": 18,
+          "beat": "收束"
+        }
       ],
       "total": 2.3,
-      "gap": ["无贴手火焰层", "无余温标记专属小点层"]
+      "gap": [
+        "无贴手火焰层",
+        "无余温标记专属小点层"
+      ]
     },
     {
-      "id": "sprite_002", "name": "薪火", "tier": 2, "pattern": "Field",
-      "duration": 6.0, "rgb": "FF8C42",
+      "id": "sprite_002",
+      "name": "薪火",
+      "tier": 2,
+      "pattern": "Field",
+      "duration": 6.0,
+      "rgb": "FF8C42",
       "seq": [
-        { "fx": "rune-circle", "t": 0.0, "scale": 1.1, "hue": 6, "beat": "起手" },
-        { "fx": "fire-ring", "t": 0.25, "scale": 1.35, "hue": -8, "beat": "主体" },
-        { "fx": "fire-tornado", "t": 0.6, "scale": 0.7, "hue": 4, "beat": "主体" },
-        { "fx": "burning", "t": 1.4, "scale": 0.9, "hue": 2, "beat": "收束" }
+        {
+          "fx": "rune-circle",
+          "t": 0.0,
+          "scale": 1.1,
+          "hue": 6,
+          "beat": "起手"
+        },
+        {
+          "fx": "fire-ring",
+          "t": 0.25,
+          "scale": 1.35,
+          "hue": -8,
+          "beat": "主体"
+        },
+        {
+          "fx": "fire-tornado",
+          "t": 0.6,
+          "scale": 0.7,
+          "hue": 4,
+          "beat": "主体"
+        },
+        {
+          "fx": "burning",
+          "t": 1.4,
+          "scale": 0.9,
+          "hue": 2,
+          "beat": "收束"
+        }
       ],
       "total": 4.15,
-      "gap": ["缺火纹专用法阵层（只有通用冷色纹）"]
+      "gap": [
+        "缺火纹专用法阵层（只有通用冷色纹）"
+      ]
     },
     {
-      "id": "sprite_003", "name": "焚风", "tier": 3, "pattern": "Wave",
-      "duration": 3.5, "rgb": "FF5E1A",
+      "id": "sprite_003",
+      "name": "焚风",
+      "tier": 3,
+      "pattern": "Wave",
+      "duration": 3.5,
+      "rgb": "FF5E1A",
       "seq": [
-        { "fx": "spell-charge", "t": 0.0, "scale": 0.4, "hue": 10, "beat": "起手" },
-        { "fx": "tornado", "t": 0.25, "scale": 1.45, "hue": 14, "beat": "主体" },
-        { "fx": "burn-away", "t": 0.4, "scale": 1.0, "hue": -10, "alpha": 0.55, "beat": "收束" }
+        {
+          "fx": "spell-charge",
+          "t": 0.0,
+          "scale": 0.4,
+          "hue": 10,
+          "beat": "起手"
+        },
+        {
+          "fx": "tornado",
+          "t": 0.25,
+          "scale": 1.45,
+          "hue": 14,
+          "beat": "主体"
+        },
+        {
+          "fx": "burn-away",
+          "t": 0.4,
+          "scale": 1.0,
+          "hue": -10,
+          "alpha": 0.55,
+          "beat": "收束"
+        }
       ],
       "total": 3.4,
-      "gap": ["缺热浪折射/空气扭曲层"]
+      "gap": [
+        "缺热浪折射/空气扭曲层"
+      ]
     },
     {
-      "id": "sprite_004", "name": "熔骨", "tier": 4, "pattern": "Beam",
-      "duration": 1.5, "rgb": "FF3D00",
+      "id": "sprite_004",
+      "name": "熔骨",
+      "tier": 4,
+      "pattern": "Beam",
+      "duration": 1.5,
+      "rgb": "FF3D00",
       "seq": [
-        { "fx": "spell-charge", "t": 0.0, "scale": 0.4, "hue": 8, "beat": "起手" },
-        { "fx": "arcane-beam", "t": 0.3, "scale": 1.15, "hue": -14, "beat": "主体" },
-        { "fx": "disintegrate", "t": 0.55, "scale": 0.45, "hue": -6, "alpha": 0.8, "beat": "收束" }
+        {
+          "fx": "spell-charge",
+          "t": 0.0,
+          "scale": 0.4,
+          "hue": 8,
+          "beat": "起手"
+        },
+        {
+          "fx": "arcane-beam",
+          "t": 0.3,
+          "scale": 1.15,
+          "hue": -14,
+          "beat": "主体"
+        },
+        {
+          "fx": "disintegrate",
+          "t": 0.55,
+          "scale": 0.45,
+          "hue": -6,
+          "alpha": 0.8,
+          "beat": "收束"
+        }
       ],
       "total": 1.5,
-      "gap": ["无护盾/防具被熔穿的叠合层"]
+      "gap": [
+        "无护盾/防具被熔穿的叠合层"
+      ]
     },
     {
-      "id": "sprite_005", "name": "燎原", "tier": 5, "pattern": "Field",
-      "duration": 8.0, "rgb": "FF7A18",
+      "id": "sprite_005",
+      "name": "燎原",
+      "tier": 5,
+      "pattern": "Field",
+      "duration": 8.0,
+      "rgb": "FF7A18",
       "seq": [
-        { "fx": "rune-circle", "t": 0.0, "scale": 1.3, "hue": 6, "beat": "起手" },
-        { "fx": "fireball-throw", "t": 0.4, "scale": 1.1, "hue": -4, "beat": "主体" },
-        { "fx": "fire-ring", "t": 1.2, "scale": 2.2, "hue": -8, "beat": "主体" },
-        { "fx": "burn-away", "t": 3.2, "scale": 1.0, "hue": -12, "alpha": 0.45, "beat": "收束" }
+        {
+          "fx": "rune-circle",
+          "t": 0.0,
+          "scale": 1.3,
+          "hue": 6,
+          "beat": "起手"
+        },
+        {
+          "fx": "fireball-throw",
+          "t": 0.4,
+          "scale": 1.1,
+          "hue": -4,
+          "beat": "主体"
+        },
+        {
+          "fx": "fire-ring",
+          "t": 1.2,
+          "scale": 2.2,
+          "hue": -8,
+          "beat": "主体"
+        },
+        {
+          "fx": "burn-away",
+          "t": 3.2,
+          "scale": 1.0,
+          "hue": -12,
+          "alpha": 0.45,
+          "beat": "收束"
+        }
       ],
       "total": 7.2,
-      "gap": ["缺焦土/余烬持久留地层"]
+      "gap": [
+        "缺焦土/余烬持久留地层"
+      ]
     },
     {
-      "id": "sprite_006", "name": "心火", "tier": 6, "pattern": "Buff",
-      "duration": 10.0, "rgb": "FF2E2E",
+      "id": "sprite_006",
+      "name": "心火",
+      "tier": 6,
+      "pattern": "Buff",
+      "duration": 10.0,
+      "rgb": "FF2E2E",
       "seq": [
-        { "fx": "rage", "t": 0.0, "scale": 0.7, "hue": 12, "beat": "起手" },
-        { "fx": "spirit-flame", "t": 0.2, "scale": 0.85, "hue": 2, "beat": "主体" },
-        { "fx": "burning", "t": 1.6, "scale": 0.55, "hue": 6, "attach": "hands", "repeat": 2, "beat": "收束" }
+        {
+          "fx": "rage",
+          "t": 0.0,
+          "scale": 0.7,
+          "hue": 12,
+          "beat": "起手"
+        },
+        {
+          "fx": "spirit-flame",
+          "t": 0.2,
+          "scale": 0.85,
+          "hue": 2,
+          "beat": "主体"
+        },
+        {
+          "fx": "burning",
+          "t": 1.6,
+          "scale": 0.55,
+          "hue": 6,
+          "attach": "hands",
+          "repeat": 2,
+          "beat": "收束"
+        }
       ],
       "total": 3.0,
-      "gap": ["缺心口局部光核层"]
+      "gap": [
+        "缺心口局部光核层"
+      ]
     },
     {
-      "id": "sprite_007", "name": "焚天", "tier": 7, "pattern": "Burst",
-      "duration": 3.0, "rgb": "FF9500",
+      "id": "sprite_007",
+      "name": "焚天",
+      "tier": 7,
+      "pattern": "Burst",
+      "duration": 3.0,
+      "rgb": "FF9500",
       "seq": [
-        { "fx": "charge-up", "t": 0.0, "scale": 0.75, "hue": 8, "beat": "起手" },
-        { "fx": "star-fall", "t": 0.35, "scale": 1.25, "hue": -8, "beat": "主体" },
-        { "fx": "fire-ring", "t": 1.1, "scale": 1.8, "hue": -6, "beat": "主体" },
-        { "fx": "burn-away", "t": 1.3, "scale": 1.0, "hue": -10, "alpha": 0.5, "beat": "收束" }
+        {
+          "fx": "charge-up",
+          "t": 0.0,
+          "scale": 0.75,
+          "hue": 8,
+          "beat": "起手"
+        },
+        {
+          "fx": "star-fall",
+          "t": 0.35,
+          "scale": 1.25,
+          "hue": -8,
+          "beat": "主体"
+        },
+        {
+          "fx": "fire-ring",
+          "t": 1.1,
+          "scale": 1.8,
+          "hue": -6,
+          "beat": "主体"
+        },
+        {
+          "fx": "burn-away",
+          "t": 1.3,
+          "scale": 1.0,
+          "hue": -10,
+          "alpha": 0.5,
+          "beat": "收束"
+        }
       ],
       "total": 3.85,
-      "gap": ["缺天幕压暗的整屏环境层"]
+      "gap": [
+        "缺天幕压暗的整屏环境层"
+      ]
     },
     {
-      "id": "sprite_008", "name": "余烬不熄", "tier": 8, "pattern": "Buff",
-      "duration": 12.0, "rgb": "FFB05A",
+      "id": "sprite_008",
+      "name": "余烬不熄",
+      "tier": 8,
+      "pattern": "Buff",
+      "duration": 12.0,
+      "rgb": "FFB05A",
       "seq": [
-        { "fx": "dissolve-burn", "t": 0.0, "scale": 0.75, "hue": -4, "beat": "起手" },
-        { "fx": "divine-shield", "t": 0.45, "scale": 1.25, "hue": 22, "beat": "主体" },
-        { "fx": "poof", "t": 1.6, "scale": 0.6, "hue": 8, "beat": "收束" }
+        {
+          "fx": "dissolve-burn",
+          "t": 0.0,
+          "scale": 0.75,
+          "hue": -4,
+          "beat": "起手"
+        },
+        {
+          "fx": "divine-shield",
+          "t": 0.45,
+          "scale": 1.25,
+          "hue": 22,
+          "beat": "主体"
+        },
+        {
+          "fx": "poof",
+          "t": 1.6,
+          "scale": 0.6,
+          "hue": 8,
+          "beat": "收束"
+        }
       ],
       "total": 3.9,
-      "gap": ["缺 actor 灰化残形层"]
+      "gap": [
+        "缺 actor 灰化残形层"
+      ]
     },
     {
-      "id": "sprite_009", "name": "涅槃", "tier": 9, "pattern": "Burst",
-      "duration": 5.0, "rgb": "FFD27A",
+      "id": "sprite_009",
+      "name": "涅槃",
+      "tier": 9,
+      "pattern": "Burst",
+      "duration": 5.0,
+      "rgb": "FFD27A",
       "seq": [
-        { "fx": "magic-circle-cast", "t": 0.0, "scale": 1.2, "hue": 4, "beat": "起手" },
-        { "fx": "flame-pillar", "t": 0.3, "scale": 1.1, "hue": 4, "beat": "主体" },
-        { "fx": "fire-ring", "t": 0.3, "scale": 2.4, "hue": -6, "beat": "主体" },
-        { "fx": "resurrection", "t": 1.1, "scale": 1.15, "hue": -10, "beat": "收束" }
+        {
+          "fx": "magic-circle-cast",
+          "t": 0.0,
+          "scale": 1.2,
+          "hue": 4,
+          "beat": "起手"
+        },
+        {
+          "fx": "flame-pillar",
+          "t": 0.3,
+          "scale": 1.1,
+          "hue": 4,
+          "beat": "主体"
+        },
+        {
+          "fx": "fire-ring",
+          "t": 0.3,
+          "scale": 2.4,
+          "hue": -6,
+          "beat": "主体"
+        },
+        {
+          "fx": "resurrection",
+          "t": 1.1,
+          "scale": 1.15,
+          "hue": -10,
+          "beat": "收束"
+        }
       ],
       "total": 5.9,
-      "gap": ["缺寿数燃烧的自我焚尽层"]
+      "gap": [
+        "缺寿数燃烧的自我焚尽层"
+      ]
     }
   ]
 }
