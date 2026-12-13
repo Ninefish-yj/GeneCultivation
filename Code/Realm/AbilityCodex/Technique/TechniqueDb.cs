@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Code.Data;
 
 namespace Code.Realm.AbilityCodex
@@ -41,8 +41,8 @@ namespace Code.Realm.AbilityCodex
                 AbilityCostKind.BodyHeat, 0.03f,
                 AbilityEffectKind.Damage, AbilityFxPattern.Field,
                 "HandRuneRing", "HandEmbersFloat", 0xFF7A18,
-                0.90f, 1.90f, 3.0f,
-                "burning", 3.0f, 8.0f, 3),
+                0.90f, 1.90f, 6.0f,
+                "burning", 3.0f, 10.0f, 3),
 
             // 灰步：焚风途径的身法，化灰移位，原地留下一道灼痕。
             new TechniqueDef(
