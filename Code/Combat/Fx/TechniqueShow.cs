@@ -1,4 +1,4 @@
-﻿using Code.Realm.AbilityCodex;
+using Code.Realm.AbilityCodex;
 using UnityEngine;
 using static Code.Combat.Fx.CombatFxPrim;
 
@@ -141,6 +141,26 @@ namespace Code.Combat.Fx
                 p.Size1 = 0.2f;
                 p.Grad = Fade(tint, 0.85f);
                 p.BlendMode = FxBlend.Additive;
+            }
+
+            // 上浮符文：外层篆意竖符、内层卢恩角符，从环面升起后渐淡消散。
+            // 场域雏形（六阶起）整批符文驻留更久；落点只在开场飘一小撮即散。
+            Sprite[] seals = CombatFxArt.SealGlyphs;
+            Sprite[] runes = CombatFxArt.RuneGlyphs;
+            int sealN = pLasting ? 5 : 3;
+            int runeN = pLasting ? 3 : 0;
+            float runeLife = pLasting ? life : 0.7f;
+            for (int i = 0; i < sealN; i++)
+            {
+                float ang = Mathf.PI * 0.25f + i * Mathf.PI * 2f / sealN;
+                Vector2 at = center + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang) * 0.72f) * r * 0.72f;
+                RuneFloat(seals[i % seals.Length], at, 0.30f, runeLife, tint, Random.Range(-0.22f, 0.22f));
+            }
+            for (int i = 0; i < runeN; i++)
+            {
+                float ang = Mathf.PI * 0.25f + i * Mathf.PI * 2f / runeN;
+                Vector2 at = center + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang) * 0.72f) * r * 0.40f;
+                RuneFloat(runes[i % runes.Length], at, 0.24f, runeLife * 0.85f, Color.Lerp(Color.white, tint, 0.35f), Random.Range(-0.18f, 0.18f));
             }
 
             for (int i = 0; i < 2; i++)
@@ -311,6 +331,21 @@ namespace Code.Combat.Fx
             CombatFxCinema.DimPulse(dim, new Color(0.02f, 0.01f, 0.01f, 1f), 0.10f, 0.10f, 0.30f);
 
             Ring(at, scale * 0.85f, 0.6f, Color.Lerp(Color.white, tint, 0.45f), 1.5f);
+        }
+
+        /// <summary>一枚上浮符文：缓慢升起、轻旋、渐淡；图元缺失时静默降级。</summary>
+        private static void RuneFloat(Sprite pGlyph, Vector2 at, float tiles, float life, Color tint, float spin)
+        {
+            if (pGlyph == null) return;
+            var p = CombatFxCore.Spawn(pGlyph, at, Px(pGlyph, tiles), life, FxLayer.Behind, OrderSpark);
+            if (p == null) return;
+            p.Vel = new Vector2(Random.Range(-0.03f, 0.03f), Random.Range(0.13f, 0.20f));
+            p.Size0 = 0.85f;
+            p.Size1 = 0.55f;
+            p.Rot = Random.Range(-0.25f, 0.25f);
+            p.Spin = spin;
+            p.Grad = Fade(tint, 0.55f);
+            p.BlendMode = FxBlend.Additive;
         }
 
         private static Sprite Art(AbilityCodexEntry e) { return AbilityCodexArt.TryResolve(e.Art); }
