@@ -159,7 +159,7 @@ namespace Code.UI
                 dir.Normalize();
                 Vector2 pa = ca + dir * (NodeRadius(a) + 2f);
                 Vector2 pb = cb - dir * (NodeRadius(b) + 2f);
-                DrawLine(pa, pb, line, Mathf.Max(1f, 1.2f * _zoom));
+                DrawCurve(pa, pb, _nodes[0].Pos, line, Mathf.Max(1f, 1.2f * _zoom));
             }
         }
 
