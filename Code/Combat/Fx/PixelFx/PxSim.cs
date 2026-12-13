@@ -422,3 +422,112 @@ namespace Code.Combat.Fx.PixelFx
         }
     }
 }
+
+namespace Code.Combat.Fx.PixelFx
+{
+    /// <summary>刚体碎片种类（对应上游 sim.js 的 B 表）。</summary>
+    public enum PxBitKind
+    {
+        Shard = 0,
+        Chunk = 1,
+        Drip = 2
+    }
+
+    public sealed class PxBit
+    {
+        public PxBitKind Kind = PxBitKind.Shard;
+        public float X, Y, VX, VY, A, VA;
+        public float S = 1f;
+        public uint Col = PxColor.White;
+        public uint[] Ramp;
+        /// <summary>碎石的顶点半径（rockShape 生成）。</summary>
+        public float[] Pts;
+        public float G = 1f, Drag, Bounce;
+        public bool Rest;
+        public float Life = 1f, Max = 1f;
+        /// <summary>上一帧的竖直速度，用来判断「刚砸到地」。</summary>
+        public float PrevVy;
+    }
+
+    /// <summary>会翻滚、落地弹跳、最终停住的碎片：碎石、泥块、血滴。</summary>
+    public sealed class PxBits
+    {
+        private readonly List<PxBit> _list = new List<PxBit>();
+        private readonly Func<float, float> _ground;
+
+        public PxBits(Func<float, float> ground = null)
+        {
+            _ground = ground ?? (x => float.PositiveInfinity);
+        }
+
+        public List<PxBit> List { get { return _list; } }
+        public int Count { get { return _list.Count; } }
+
+        public PxBit Add(PxBit b)
+        {
+            b.Max = b.Life;
+            _list.Add(b);
+            return b;
+        }
+
+        public void Update(float dt)
+        {
+            for (int i = _list.Count - 1; i >= 0; i--)
+            {
+                var b = _list[i];
+                b.Life -= dt;
+                if (b.Life <= 0f) { _list.RemoveAt(i); continue; }
+                if (b.Rest) continue;
+                b.VY += PxParticles.Gravity * b.G * dt;
+                b.VX -= b.VX * b.Drag * dt;
+                b.VY -= b.VY * b.Drag * dt;
+                b.X += b.VX * dt;
+                b.Y += b.VY * dt;
+                b.A += b.VA * dt;
+                float floor = _ground(b.X), sp = b.VY;
+                if (b.G <= 0f || b.Y < floor || sp <= 0f) continue;
+                b.Y = floor - 0.01f;
+                if (b.Kind == PxBitKind.Drip) b.Life = 0f;
+                else if (b.Bounce > 0f && sp > 70f) { b.VY = -sp * b.Bounce; b.VX *= 0.7f; b.VA *= 0.6f; }
+                else { b.Rest = true; b.VX = 0f; b.VY = 0f; }
+            }
+        }
+
+        public void Draw(PxPainter p)
+        {
+            foreach (var b in _list)
+            {
+                float a = Math.Min(1f, b.Life / 0.4f), ca = (float)Math.Cos(b.A), sa = (float)Math.Sin(b.A);
+                if (b.Kind == PxBitKind.Shard)
+                {
+                    for (float d = -b.S / 2f; d <= b.S / 2f; d += 0.5f)
+                        p.Dot(b.X + ca * d, b.Y + sa * d, d > b.S / 2f - 0.6f ? PxColor.White : b.Col, a);
+                }
+                else if (b.Kind == PxBitKind.Drip)
+                {
+                    p.Dot(b.X, b.Y, b.Col, a);
+                    p.Dot(b.X, b.Y - 1f, b.Col, a * 0.5f);
+                }
+                else
+                {
+                    var R = b.Ramp ?? new[]
+                    {
+                        PxColor.Hex("#1c2030"), PxColor.Hex("#3a4a66"), PxColor.Hex("#6e86a8"),
+                        PxColor.Hex("#a8c0dc"), PxColor.Hex("#e8f2ff")
+                    };
+                    int n = R.Length;
+                    int x = (int)Math.Round(b.X), y = (int)Math.Round(b.Y), r = (int)Math.Ceiling(b.S) + 1;
+                    for (int py = -r; py <= r; py++)
+                        for (int px = -r; px <= r; px++)
+                        {
+                            float u = (px + 0.5f) * ca + (py + 0.5f) * sa, v = -(px + 0.5f) * sa + (py + 0.5f) * ca;
+                            float d = Math.Abs(u) / b.S + Math.Abs(v) / (b.S * 0.62f);
+                            if (d > 1.3f) continue;
+                            uint c = d > 1f ? R[0] : v < 0f ? (u < 0f ? R[n - 1] : R[n - 2]) : u < 0f ? R[n - 3] : R[Math.Max(1, n - 4)];
+                            p.Dot(x + px, y + py, c, a);
+                        }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,70 @@
+using System;
+using System.Collections.Generic;
+
+namespace Code.Combat.Fx.PixelFx
+{
+    /// <summary>一个像素特效：每帧先 Update 推进，再按背层/前层画两遍。</summary>
+    public interface IPxEffect
+    {
+        void Update(float dt);
+        void DrawBack(PxPainter p);
+        void Draw(PxPainter p);
+    }
+
+    /// <summary>特效的画布契约：尺寸、原点、时长、帧率与底色，与上游 meta 一一对应。</summary>
+    public sealed class PxEffectMeta
+    {
+        public string Id;
+        public string Name;
+        public int W, H, Ox, Oy;
+        public float Duration;
+        public int Fps;
+        public string Bg;
+
+        public PxEffectMeta(string id, string name, int w, int h, int ox, int oy, float duration, int fps, string bg)
+        {
+            Id = id; Name = name; W = w; H = h; Ox = ox; Oy = oy; Duration = duration; Fps = fps; Bg = bg;
+        }
+    }
+
+    /// <summary>已移植特效的目录：渲染器与模组都从这里按 id 取。</summary>
+    public static class PxEffects
+    {
+        private static readonly Dictionary<string, PxEffectMeta> Metas = new Dictionary<string, PxEffectMeta>();
+        private static readonly Dictionary<string, Func<IPxEffect>> Factories = new Dictionary<string, Func<IPxEffect>>();
+
+        static PxEffects()
+        {
+            Add(new PxEffectMeta("fire-ring", "火焰环", PxFireRing.FrameW, PxFireRing.FrameH,
+                PxFireRing.FrameOx, PxFireRing.FrameOy, PxFireRing.Duration, PxFireRing.Fps, "ground"),
+                () => new PxFireRing());
+
+            Add(PxHitSpark.Meta, () => new PxHitSpark());
+            Add(PxImpactFrame.Meta, () => new PxImpactFrame());
+            Add(PxBluntHit.Meta, () => new PxBluntHit());
+            Add(PxGroundSlam.Meta, () => new PxGroundSlam());
+            Add(PxHeavyLanding.Meta, () => new PxHeavyLanding());
+        }
+
+        private static void Add(PxEffectMeta meta, Func<IPxEffect> factory)
+        {
+            Metas[meta.Id] = meta;
+            Factories[meta.Id] = factory;
+        }
+
+        public static IEnumerable<PxEffectMeta> All { get { return Metas.Values; } }
+
+        public static PxEffectMeta MetaOf(string id)
+        {
+            PxEffectMeta m;
+            return Metas.TryGetValue(id, out m) ? m : null;
+        }
+
+        public static IPxEffect Create(string id)
+        {
+            Func<IPxEffect> f;
+            if (!Factories.TryGetValue(id, out f)) throw new ArgumentException("unknown effect: " + id, "id");
+            return f();
+        }
+    }
+}

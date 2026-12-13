@@ -62,6 +62,8 @@ namespace Code.Combat.Fx.PixelFx
 
         // ---- 缓动：输入输出都在 0..1（back 会过冲）
 
+        public static float InQuad(float t) { return t * t; }
+
         public static float OutQuad(float t) { return 1f - (1f - t) * (1f - t); }
 
         public static float OutCubic(float t)
@@ -226,6 +228,18 @@ namespace Code.Combat.Fx.PixelFx
             public bool Chance(float p)
             {
                 return Next() < p;
+            }
+
+            /// <summary>按 50% 概率取 ±1。</summary>
+            public float Sign()
+            {
+                return Next() < 0.5f ? -1f : 1f;
+            }
+
+            /// <summary>从一组候选里等概率取一个。</summary>
+            public T Pick<T>(T[] items)
+            {
+                return items[Int(0, items.Length - 1)];
             }
 
             public float Gauss()

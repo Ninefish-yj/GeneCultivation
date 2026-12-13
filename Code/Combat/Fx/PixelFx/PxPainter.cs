@@ -207,6 +207,140 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
+        /// <summary>着色回调的出口：写实色 C（配 A），或加光 L（配 K）。</summary>
+        public sealed class PxShade
+        {
+            public uint C;
+            public float A;
+            public uint L;
+            public float K;
+        }
+
+        /// <summary>逐像素着色：在本地点范围内对每个像素中心调 fn，由 fn 决定写实色、加光或两样都不写。</summary>
+        public void Shade(float x0, float y0, float x1, float y1, Action<float, float, PxShade> fn)
+        {
+            // 逐像素复用同一个着色结果对象：PxShade 若为值类型，回调里写进去的色会被拷贝丢掉
+            var o = new PxShade();
+            Each(x0, y0, x1, y1, (x, y, sx, sy) =>
+            {
+                o.C = 0u; o.A = 1f; o.L = 0u; o.K = 0f;
+                fn(x, y, o);
+                if (o.C != 0u) Put(sx, sy, o.C, o.A);
+                if (o.K > 0f) Add(sx, sy, o.L != 0u ? o.L : o.C, o.K);
+            });
+        }
+
+        /// <summary>多边形填充（奇偶规则），颜色与透明度可为逐像素函数，也可为常量。</summary>
+        public void Poly(float[][] pts, uint c, float a = 1f)
+        {
+            int n = pts.Length;
+            if (n < 3) return;
+            float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
+            for (int i = 0; i < n; i++)
+            {
+                if (pts[i][0] < x0) x0 = pts[i][0];
+                if (pts[i][0] > x1) x1 = pts[i][0];
+                if (pts[i][1] < y0) y0 = pts[i][1];
+                if (pts[i][1] > y1) y1 = pts[i][1];
+            }
+            Each(x0, y0, x1, y1, (x, y, sx, sy) =>
+            {
+                bool inside = false;
+                for (int i = 0, j = n - 1; i < n; j = i++)
+                {
+                    float xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+                    if ((yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+                }
+                if (inside) Put(sx, sy, c, a);
+            });
+        }
+
+        /// <summary>沿线加光：光晕包着一条线段，两头圆收。</summary>
+        public void GlowLine(float x0, float y0, float x1, float y1, float r, uint c, float k = 0.5f)
+        {
+            if (r < 1f || k <= 0.004f) return;
+            float ax = ToX(x0, y0), ay = ToY(x0, y0), bx = ToX(x1, y1), by = ToY(x1, y1);
+            float dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+            if (l2 < 1e-9f) l2 = 1e-9f;
+            int sx0 = (int)Math.Floor(Math.Min(ax, bx) - r), sx1 = (int)Math.Ceiling(Math.Max(ax, bx) + r);
+            int sy0 = (int)Math.Floor(Math.Min(ay, by) - r), sy1 = (int)Math.Ceiling(Math.Max(ay, by) + r);
+            for (int sy = sy0; sy <= sy1; sy++)
+            {
+                for (int sx = sx0; sx <= sx1; sx++)
+                {
+                    float px = sx + 0.5f, py = sy + 0.5f;
+                    float u = PxMath.Clamp(((px - ax) * dx + (py - ay) * dy) / l2);
+                    float ex = ax + dx * u - px, ey = ay + dy * u - py;
+                    float d = (float)Math.Sqrt(ex * ex + ey * ey) / r;
+                    if (d >= 1f) continue;
+                    float f = 1f - d;
+                    Add(sx, sy, c, f * f * k);
+                }
+            }
+        }
+
+        /// <summary>光晕圆环：贴着半径 R 的一圈光，衰减宽度 r。</summary>
+        public void GlowRing(float x, float y, float radius, float r, uint c, float k = 0.5f)
+        {
+            if (r < 1f || k <= 0.004f) return;
+            float cx = ToX(x, y), cy = ToY(x, y), e = radius + r;
+            for (int sy = (int)Math.Floor(cy - e); sy <= (int)Math.Ceiling(cy + e); sy++)
+                for (int sx = (int)Math.Floor(cx - e); sx <= (int)Math.Ceiling(cx + e); sx++)
+                {
+                    float d = Math.Abs((float)Math.Sqrt((sx + 0.5f - cx) * (sx + 0.5f - cx) + (sy + 0.5f - cy) * (sy + 0.5f - cy)) - radius) / r;
+                    if (d >= 1f) continue;
+                    float f = 1f - d;
+                    Add(sx, sy, c, f * f * k);
+                }
+        }
+
+        /// <summary>半透明圆盘，透明度可随「到中心的比例」变化（0 中心、1 边）。</summary>
+        public void Disc(float cx, float cy, float r, uint c, Func<float, float> aFn)
+        {
+            if (r < 0.5f) { Blend(cx, cy, c, aFn(0f)); return; }
+            float r2 = r * r;
+            Each(cx - r, cy - r, cx + r, cy + r, (x, y, sx, sy) =>
+            {
+                float dx = x - cx, dy = y - cy, d2 = dx * dx + dy * dy;
+                if (d2 > r2) return;
+                float d = (float)Math.Sqrt(d2) / r;
+                BlendPx(sx, sy, c, aFn(d));
+            });
+        }
+
+        /// <summary>实心椭圆，颜色可随「到中心的比例」变化。</summary>
+        public void Ellipse(float cx, float cy, float rx, float ry, Func<float, uint> cFn, float a = 1f)
+        {
+            if (rx <= 0f || ry <= 0f) return;
+            Each(cx - rx, cy - ry, cx + rx, cy + ry, (x, y, sx, sy) =>
+            {
+                float dx = (x - cx) / rx, dy = (y - cy) / ry, d2 = dx * dx + dy * dy;
+                if (d2 > 1f) return;
+                Put(sx, sy, cFn((float)Math.Sqrt(d2)), a);
+            });
+        }
+
+        /// <summary>1 像素直线，颜色随沿线进度变化（u=0 起点、1 终点）。</summary>
+        public void Line(float x0, float y0, float x1, float y1, Func<float, uint> cFn, float a = 1f)
+        {
+            int sx = CellX(x0, y0), sy = CellY(x0, y0);
+            int ex = CellX(x1, y1), ey = CellY(x1, y1);
+            int dx = Math.Abs(ex - sx), dy = -Math.Abs(ey - sy);
+            int stepx = sx < ex ? 1 : -1, stepy = sy < ey ? 1 : -1;
+            int n = Math.Max(dx, -dy);
+            if (n < 1) n = 1;
+            int err = dx + dy, i = 0;
+            for (int guard = 0; guard < 4096; guard++)
+            {
+                float u = i++ / (float)n;
+                Put(sx, sy, cFn(u), a);
+                if (sx == ex && sy == ey) return;
+                int e2 = err * 2;
+                if (e2 >= dy) { err += dy; sx += stepx; }
+                if (e2 <= dx) { err += dx; sy += stepy; }
+            }
+        }
+
         /// <summary>光晕：中间最亮、边缘平方衰减，纯加色，不写实色。</summary>
         public void Glow(float x, float y, float r, uint c, float k = 0.5f)
         {
@@ -250,6 +384,27 @@ namespace Code.Combat.Fx.PixelFx
                 if (dx * dx + dy * dy > 1f) return;
                 Put(sx, sy, c, a);
             });
+        }
+
+        /// <summary>1 像素直线，颜色与透明度都可随沿线进度变化（用于裂纹的明暗与抖动）。</summary>
+        public void Line(float x0, float y0, float x1, float y1, Func<float, uint> cFn, Func<float, float> aFn)
+        {
+            int sx = CellX(x0, y0), sy = CellY(x0, y0);
+            int ex = CellX(x1, y1), ey = CellY(x1, y1);
+            int dx = Math.Abs(ex - sx), dy = -Math.Abs(ey - sy);
+            int stepx = sx < ex ? 1 : -1, stepy = sy < ey ? 1 : -1;
+            int n = Math.Max(dx, -dy);
+            if (n < 1) n = 1;
+            int err = dx + dy, i = 0;
+            for (int guard = 0; guard < 4096; guard++)
+            {
+                float u = i++ / (float)n;
+                Put(sx, sy, cFn(u), aFn(u));
+                if (sx == ex && sy == ey) return;
+                int e2 = err * 2;
+                if (e2 >= dy) { err += dy; sx += stepx; }
+                if (e2 <= dx) { err += dx; sy += stepy; }
+            }
         }
 
         /// <summary>1 像素直线（Bresenham）。</summary>
