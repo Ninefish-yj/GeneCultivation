@@ -33,10 +33,10 @@ namespace Code.Realm.AbilityCodex
                 1.10f, 1.2f, 0.5f,
                 "burning", 3.0f, 5.0f, 2),
 
-            // 灼环：薪火途径的铺场，脚下成环，靠近者被逼退并点燃。
+            // 灼环：薪火途径的落点，脚下推出成环的火，一片同时被烧（三阶只算落点，不留场）。
             new TechniqueDef(
                 "tq_zhuohuan", "灼环", "Scorch Ring",
-                "把自己烧出的那点地界收拢成环，进来的人自己走进火里。",
+                "一圈火从脚下推出去，扫过之处同时被烧，推完就散。",
                 TechniqueId.Field, "sprite_002", 3,
                 AbilityCostKind.BodyHeat, 0.03f,
                 AbilityEffectKind.Damage, AbilityFxPattern.Field,

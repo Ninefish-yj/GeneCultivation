@@ -37,7 +37,7 @@ namespace Code.Combat.Fx
                         PlayRanged(e, hand, center, tint, scale);
                         break;
                     case TechniqueId.Field:
-                        PlayField(e, center, tint, scale);
+                        PlayField(e, center, tint, scale, pDef.RequireRealmTier >= TechniqueCaster.FieldRealmGate);
                         break;
                     case TechniqueId.Mobility:
                         PlayMobility(e, hand, center, tint, scale);
@@ -114,8 +114,9 @@ namespace Code.Combat.Fx
             Impact(e, center, tint, scale);
         }
 
-        /// <summary>场域：脚下双层环撑开，四向低火柱压住范围，环上余烬上浮，地面留焦痕。</summary>
-        private static void PlayField(AbilityCodexEntry e, Vector2 center, Color tint, float scale)
+        /// <summary>场域：脚下双层环撑开，四向低火柱压住范围，环上余烬上浮，地面留焦痕。
+        /// 七阶起环才活得住（场域雏形）；六阶以下只是落点，环推出去就散，不留场。</summary>
+        private static void PlayField(AbilityCodexEntry e, Vector2 center, Color tint, float scale, bool pLasting)
         {
             Sprite art = Art(e);
             Sprite sec = Sec(e, art);
@@ -124,7 +125,7 @@ namespace Code.Combat.Fx
             float r = Mathf.Max(scale, 1.4f);
             Gather(art, center, r * 0.62f, 0.16f, tint, 1.15f, 0.25f);
 
-            float life = Mathf.Clamp(e.Duration * 0.6f, 1.9f, 3.1f);
+            float life = pLasting ? Mathf.Clamp(e.Duration * 0.6f, 1.9f, 3.1f) : 0.85f;
             Ring(center, r * 0.95f, life, tint, 2.15f);
             Ring(center, r * 0.52f, 1.35f, tint, 1.55f);
 
