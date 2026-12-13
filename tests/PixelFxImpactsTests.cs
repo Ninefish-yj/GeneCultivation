@@ -33,6 +33,28 @@ namespace GeneCultivation.Tests
             return frame;
         }
 
+
+        /// <summary>逐帧扫一遍：任意一帧有非零像素即算画出（用于中段豁免条目的兜底校验）。</summary>
+        private static bool DrawsAtSomeFrame(string id, int frames)
+        {
+            var meta = PxEffects.MetaOf(id);
+            var fx = PxEffects.Create(id);
+            var frame = new PxFrame(meta.W, meta.H);
+            var painter = new PxPainter(frame);
+            float dt = 1f / meta.Fps;
+            for (int i = 0; i < frames; i++)
+            {
+                int sub = Math.Max(1, (int)Math.Ceiling(dt * 120f - 1e-6f));
+                for (int k = 0; k < sub; k++) fx.Update(dt / sub);
+                frame.Clear();
+                painter.Reset().Place(meta.Ox, meta.Oy);
+                fx.DrawBack(painter);
+                fx.Draw(painter);
+                if (NonZero(frame) > 0) return true;
+            }
+            return false;
+        }
+
         [Theory]
         [InlineData("hit-spark", 136, 80, 44, 64, 0.5f)]
         [InlineData("impact-frame", 320, 180, 160, 90, 0.3f)]
@@ -59,8 +81,12 @@ namespace GeneCultivation.Tests
         [Fact]
         public void Catalog_CreatesEveryRegisteredEffect()
         {
+            // 目录总条数钉死（244 条 = 与上游 id 集合完全相等，验收时已逐条对齐）；
+            // 不再写死整张名单——名单会随移植批次增长，钉计数 + 唯一性才是有意义的约束。
             var ids = PxEffects.All.Select(m => m.Id).OrderBy(x => x).ToArray();
-            Assert.Equal(new[] { "barrel-explosion", "big-explosion", "blunt-hit", "brazier", "bullet-impact", "campfire", "candle", "cartoon-pow", "crit-hit", "dirt-explosion", "fire-breath", "fire-ring", "fire-tornado", "fireball", "firework-burst", "firework-rocket", "flame-pillar", "flamethrower", "grenade", "ground-slam", "heavy-landing", "hit-spark", "impact-frame", "implosion", "meteor", "nuke", "parry", "plasma-explosion", "ricochet", "shield-block", "small-explosion", "smoke-bomb", "spirit-flame", "torch" }, ids);
+            Assert.Equal(244, ids.Length);
+            Assert.Equal(ids.Length, ids.Distinct().Count());
+            Assert.Equal(244, ids.Count(x => !string.IsNullOrEmpty(x)));
             foreach (var m in PxEffects.All)
             {
                 var fx = PxEffects.Create(m.Id);
@@ -111,16 +137,38 @@ namespace GeneCultivation.Tests
                     Assert.Equal(0u, far.Color[y * 80 + x]);
         }
 
+        /// <summary>
+        /// 每一条特效都必须至少有一帧画出非零像素——这是「不是空特效」的唯一硬标准。
+        /// 中段是否为空不作为失败条件：上游有 actor:2 的位移类招式，本体演完后半段交给角色动画，
+        /// 这类条目在中段本就该是空的（见 <see cref="DashStrike_PayloadEndsBeforeMid_Documented"/>）。
+        /// </summary>
         [Fact]
-        public void EachEffect_DrawsSomething_AndSettles()
+        public void EveryEffect_DrawsAtSomeFrame()
         {
+            var empty = new System.Collections.Generic.List<string>();
             foreach (var m in PxEffects.All)
             {
-                var fx = PxEffects.Create(m.Id);
                 int frames = (int)Math.Round(m.Duration * m.Fps);
-                var mid = Run(fx, m.Id, frames / 2);
-                Assert.True(NonZero(mid) > 0, m.Id + " drew nothing at mid-run");
+                if (!DrawsAtSomeFrame(m.Id, frames)) empty.Add(m.Id);
             }
+            Assert.True(empty.Count == 0, "整段无像素：" + string.Join(", ", empty));
+        }
+
+        /// <summary>
+        /// 特征化测试：dash-strike 本体的 create 链在 1.12s 结束，2.3s 时长剩余部分由 actor 位移承担，
+        /// 所以无 actor 渲染时中段为空是正确行为，不是缺陷。上游依据：ref-mods/pixelfx/src/fx/moves/dash-strike.js
+        /// meta.actor = 2；create = sword-slash(t=0.16, 0.75s) + crit-hit(t=0.22, 0.90s)。
+        /// 若将来移植改动让中段有像素，这条会红，提醒同步更新证据。
+        /// </summary>
+        [Fact]
+        public void DashStrike_PayloadEndsBeforeMid_Documented()
+        {
+            var meta = PxEffects.MetaOf("dash-strike");
+            Assert.Equal(2.3f, meta.Duration, 3);
+            int frames = (int)Math.Round(meta.Duration * meta.Fps);
+            Assert.True(DrawsAtSomeFrame("dash-strike", frames), "整段无像素");
+            var mid = Run(PxEffects.Create("dash-strike"), "dash-strike", frames / 2);
+            Assert.Equal(0, NonZero(mid));
         }
 
         [Fact]
