@@ -13,6 +13,7 @@ namespace Code.UI
     /// 技能栏：选中已入修行的单位时，屏幕底部出现一排招式槽。
     /// 槽位只放招式，不放超能；招式以该单位当前持有的超能为前置。
     /// 1~9 键或点按释放，绑定本地保存，右键清除。释放全走 TechniqueCaster。
+    /// 画法与其余面板同一套：DSUITheme 配色 + DSUIRoundArt 圆角与描边。
     /// </summary>
     public sealed class TechniqueBar : MonoBehaviour
     {
@@ -29,8 +30,9 @@ namespace Code.UI
         private static bool _bindingsLoaded;
 
         private Actor _unit;
-        private string _unitEntryId;
         private float _nextRefresh;
+        private int _pressedSlot = -1;
+        private float _pressedUntil;
         private static float _lastHintAt;
 
         private void Update()
@@ -64,26 +66,19 @@ namespace Code.UI
         {
             LoadBindings();
             _unit = null;
-            _unitEntryId = null;
             _known.Clear();
             _slots.Clear();
 
             if (World.world == null) return;
             Actor unit = SelectedUnit.unit;
             if (unit == null || !unit.isAlive()) return;
-
-            int tier = CultivationData.GetRealmTier(unit);
-            if (tier <= 0) return;
-
-            string entryId = AbilityCodexIdentity.GetId(unit);
-            if (string.IsNullOrEmpty(entryId)) return;
+            if (CultivationData.GetRealmTier(unit) <= 0) return;
+            if (string.IsNullOrEmpty(AbilityCodexIdentity.GetId(unit))) return;
 
             TechniqueDb.CollectForActor(unit, _known);
             if (_known.Count == 0) return;          // 没有可列招式：不占屏幕
 
             _unit = unit;
-            _unitEntryId = entryId;
-
             for (int i = 0; i < MaxSlots; i++)
             {
                 string bound = ResolveBinding(_bindings[i]);
@@ -150,22 +145,42 @@ namespace Code.UI
             }
             if (_unit == null) return;
 
-            float scale = Mathf.Clamp(Screen.height / 1080f, 0.75f, 1.8f);
-            float slot = BaseSlot * scale;
-            float gap = BaseGap * scale;
-            float barW = MaxSlots * slot + (MaxSlots - 1) * gap;
-            float barH = slot;
+            float s = Mathf.Clamp(Screen.height / 1080f, 0.8f, 1.9f);
+            float slot = BaseSlot * s;
+            float gap = BaseGap * s;
+            float pad = 8f * s;
+            float barW = MaxSlots * slot + (MaxSlots - 1) * gap + pad * 2f;
+            float barH = slot + pad * 2f;
             float x0 = (Screen.width - barW) * 0.5f;
-            float y0 = Screen.height - barH - 22f * scale;
+            float y0 = Screen.height - barH - 20f * s;
 
-            Rect plate = new Rect(x0 - 10f * scale, y0 - 8f * scale, barW + 20f * scale, barH + 16f * scale);
-            DSUIRoundArt.DrawRound(plate, new Color(0.06f, 0.06f, 0.09f, 0.72f), 10f * scale);
+            Rect plate = new Rect(x0, y0, barW, barH);
+            DrawPlate(plate, s);
 
+            float sx = x0 + pad;
+            float sy = y0 + pad;
             for (int i = 0; i < MaxSlots; i++)
-            {
-                Rect r = new Rect(x0 + i * (slot + gap), y0, slot, slot);
-                DrawSlot(i, r, scale);
-            }
+                DrawSlot(i, new Rect(sx + i * (slot + gap), sy, slot, slot), s);
+        }
+
+        /// <summary>背板：投影 → 外发光 → 深底 → 内亮描边，四层叠出"浮在战场上的一块板"。</summary>
+        private static void DrawPlate(Rect pRect, float pScale)
+        {
+            DSUIRoundArt.DrawShadow(new Rect(pRect.x, pRect.y + 4f * pScale, pRect.width, pRect.height),
+                new Color(0f, 0f, 0f, 0.45f), 10f * pScale);
+
+            Color fireGlow = new Color(1f, 0.42f, 0.17f, 0.10f);
+            DSUIRoundArt.DrawGlow(new Rect(pRect.x - 3f * pScale, pRect.y - 3f * pScale,
+                pRect.width + 6f * pScale, pRect.height + 6f * pScale), fireGlow);
+
+            DSUIRoundArt.DrawRound(pRect, new Color(0.09f, 0.10f, 0.13f, 0.90f), 10f * pScale);
+            DSUIRoundArt.DrawRound(Inner(pRect, 1f * pScale), new Color(0.13f, 0.14f, 0.18f, 0.55f), 9f * pScale);
+
+            // 上下各一道极细高光，收边用。
+            GUI.color = new Color(1f, 1f, 1f, 0.06f);
+            GUI.DrawTexture(new Rect(pRect.x + 8f * pScale, pRect.y + 1f, pRect.width - 16f * pScale, 1f),
+                Texture2D.whiteTexture);
+            GUI.color = Color.white;
         }
 
         private void DrawSlot(int pIndex, Rect pRect, float pScale)
@@ -173,40 +188,63 @@ namespace Code.UI
             TechniqueDef def = SlotDef(pIndex);
             bool hover = pRect.Contains(Event.current.mousePosition);
             bool usable = IsUsable(def);
+            bool pressed = _pressedSlot == pIndex && Time.unscaledTime < _pressedUntil;
             float cd = RemainingCooldown(def);
 
-            Color tint = def == null
-                ? new Color(0.30f, 0.30f, 0.32f, 1f)
-                : (usable ? new Color(1f, 0.52f, 0.24f, 1f) : new Color(0.35f, 0.32f, 0.30f, 1f));
-            Color bg = hover && usable
-                ? new Color(0.20f, 0.21f, 0.26f, 0.96f)
-                : new Color(0.11f, 0.12f, 0.15f, 0.92f);
-
+            // 底与描边：外深内浅两层，等效 1px 描边。
+            Color bg = def == null
+                ? new Color(0.08f, 0.09f, 0.11f, 0.92f)
+                : pressed ? DSUITheme.CardBgActive
+                : hover && usable ? DSUITheme.HoverBg
+                : DSUITheme.InputBg;
             DSUIRoundArt.DrawRound(pRect, bg, 8f * pScale);
-            DSUIRoundArt.DrawRound(new Rect(pRect.x + 1f, pRect.y + 1f, pRect.width - 2f, pRect.height - 2f),
-                new Color(tint.r, tint.g, tint.b, usable ? 0.16f : 0.08f), 7f * pScale);
+            Color edge = def == null
+                ? new Color(0.18f, 0.19f, 0.23f, 0.9f)
+                : usable ? new Color(0.55f, 0.44f, 0.32f, 0.85f)
+                : new Color(0.26f, 0.27f, 0.31f, 0.85f);
+            DSUIRoundArt.DrawRound(Inner(pRect, 1f * pScale), new Color(edge.r, edge.g, edge.b, edge.a * 0.55f), 7f * pScale);
 
-            if (def != null && TryDrawSprite(pRect, def, pScale))
+            if (def != null)
             {
-                // 图元已画
+                Color tint = usable ? Tint(def) : new Color(0.42f, 0.41f, 0.40f, 1f);
+                if (usable && hover)
+                {
+                    DSUIRoundArt.DrawGlow(Inner(pRect, 2f * pScale),
+                        new Color(tint.r, tint.g, tint.b, 0.18f));
+                }
+                if (!TryDrawSprite(pRect, def, pScale, usable))
+                {
+                    GUI.Label(new Rect(pRect.x, pRect.y + pRect.height * 0.18f, pRect.width, pRect.height * 0.5f),
+                        FirstChar(def.NameZh), GlyphStyle(pScale, tint));
+                }
             }
             else
             {
-                string glyph = def != null ? FirstChar(def.NameZh) : "+";
-                GUI.Label(new Rect(pRect.x, pRect.y + pRect.height * 0.18f, pRect.width, pRect.height * 0.5f),
-                    glyph, GlyphStyle(pScale, tint));
+                GUI.Label(new Rect(pRect.x, pRect.y + pRect.height * 0.16f, pRect.width, pRect.height * 0.56f),
+                    "+", EmptyStyle(pScale));
             }
 
-            GUI.Label(new Rect(pRect.x + 4f * pScale, pRect.y + 2f * pScale, 24f * pScale, 16f * pScale),
+            // 键位角标：左上，极淡。
+            GUI.Label(new Rect(pRect.x + 5f * pScale, pRect.y + 2f * pScale, 22f * pScale, 15f * pScale),
                 (pIndex + 1).ToString(), KeyStyle(pScale));
 
-            if (cd > 0f)
+            // 冷却：自下而上退去，中心显示剩余整秒。
+            if (def != null && cd > 0f)
             {
                 float k = Mathf.Clamp01(cd / Mathf.Max(0.1f, def.Cooldown));
-                DSUIRoundArt.DrawRound(new Rect(pRect.x + 1f, pRect.y + 1f, pRect.width - 2f, (pRect.height - 2f) * k),
-                    new Color(0f, 0f, 0f, 0.55f), 7f * pScale);
-                GUI.Label(new Rect(pRect.x, pRect.y + pRect.height * 0.32f, pRect.width, pRect.height * 0.36f),
+                float h = (pRect.height - 2f) * k;
+                DSUIRoundArt.DrawRound(new Rect(pRect.x + 1f, pRect.y + 1f, pRect.width - 2f, h),
+                    new Color(0f, 0f, 0f, 0.58f), 7f * pScale);
+                GUI.Label(new Rect(pRect.x, pRect.y + pRect.height * 0.30f, pRect.width, pRect.height * 0.4f),
                     Mathf.CeilToInt(cd).ToString(), CdStyle(pScale));
+            }
+
+            // 境界不足：右下角标所需阶位。
+            if (def != null && !usable)
+            {
+                GUI.Label(new Rect(pRect.x + pRect.width - 22f * pScale, pRect.y + pRect.height - 17f * pScale,
+                        20f * pScale, 14f * pScale),
+                    def.RequireRealmTier + "阶", LockStyle(pScale));
             }
 
             if (Event.current.type == EventType.MouseDown && Event.current.button == 1
@@ -224,38 +262,47 @@ namespace Code.UI
 
             if (GUI.Button(pRect, GUIContent.none, GUIStyle.none)) Fire(pIndex);
 
-            if (hover && def != null) DrawTip(pRect, def, usable, pScale);
+            if (hover && def != null) DrawTip(pRect, def, usable, cd, pScale);
         }
 
-        private bool TryDrawSprite(Rect pRect, TechniqueDef pDef, float pScale)
+        /// <summary>槽内图元：按槽位可用性整体调灰，图元缺失时返回 false 由调用方画首字。</summary>
+        private bool TryDrawSprite(Rect pRect, TechniqueDef pDef, float pScale, bool pUsable)
         {
             Sprite sprite = AbilityCodexArt.TryResolve(pDef.Art);
             if (sprite == null || sprite.texture == null) return false;
-            Rect tr = sprite.textureRect;
             Texture tex = sprite.texture;
             if (tex.width <= 0 || tex.height <= 0) return false;
+            Rect tr = sprite.textureRect;
             Rect uv = new Rect(tr.x / tex.width, tr.y / tex.height, tr.width / tex.width, tr.height / tex.height);
-            float inset = 8f * pScale;
-            Rect inner = new Rect(pRect.x + inset, pRect.y + inset, pRect.width - inset * 2f, pRect.height - inset * 2f);
+
+            float inset = 7f * pScale;
+            Rect inner = new Rect(pRect.x + inset, pRect.y + inset,
+                pRect.width - inset * 2f, pRect.height - inset * 2f);
+            Color prev = GUI.color;
+            GUI.color = pUsable ? Color.white : new Color(0.55f, 0.55f, 0.58f, 0.75f);
             GUI.DrawTextureWithTexCoords(inner, tex, uv, true);
+            GUI.color = prev;
             return true;
         }
 
-        private void DrawTip(Rect pSlotRect, TechniqueDef pDef, bool pUsable, float pScale)
+        private void DrawTip(Rect pSlotRect, TechniqueDef pDef, bool pUsable, float pCd, float pScale)
         {
             string line = pDef.NameZh + "　" + pDef.CostText;
-            if (!pUsable)
-                line += "　（境界不足，需 " + pDef.RequireRealmTier + " 阶）";
+            if (!pUsable) line += "　（需 " + pDef.RequireRealmTier + " 阶）";
+            else if (pCd > 0f) line += "　冷却 " + Mathf.CeilToInt(pCd) + "s";
 
             GUIStyle style = TipStyle(pScale);
             Vector2 size = style.CalcSize(new GUIContent(line));
-            float w = Mathf.Min(size.x + 16f * pScale, Screen.width - 20f);
+            float w = Mathf.Min(size.x + 18f * pScale, Screen.width - 20f);
             float h = size.y + 10f * pScale;
             float x = Mathf.Clamp(pSlotRect.x + pSlotRect.width * 0.5f - w * 0.5f, 8f, Screen.width - w - 8f);
-            float y = pSlotRect.y - h - 8f * pScale;
-            DSUIRoundArt.DrawRound(new Rect(x, y, w, h), new Color(0.08f, 0.08f, 0.11f, 0.94f), 6f * pScale);
-            GUI.Label(new Rect(x + 8f * pScale, y + 5f * pScale, w - 16f * pScale, h - 10f * pScale),
-                line, style);
+            float y = pSlotRect.y - h - 9f * pScale;
+
+            Rect box = new Rect(x, y, w, h);
+            DSUIRoundArt.DrawShadow(new Rect(x, y + 2f * pScale, w, h), new Color(0f, 0f, 0f, 0.4f), 6f * pScale);
+            DSUIRoundArt.DrawRound(box, new Color(0.10f, 0.11f, 0.14f, 0.95f), 6f * pScale);
+            DSUIRoundArt.DrawRound(Inner(box, 1f * pScale), new Color(0.36f, 0.32f, 0.26f, 0.55f), 5f * pScale);
+            GUI.Label(new Rect(x + 9f * pScale, y + 5f * pScale, w - 18f * pScale, h - 10f * pScale), line, style);
         }
 
         private void Fire(int pIndex)
@@ -263,6 +310,9 @@ namespace Code.UI
             if (_unit == null || !_unit.isAlive()) return;
             TechniqueDef def = SlotDef(pIndex);
             if (def == null) { Hint("该槽位没有招式"); return; }
+
+            _pressedSlot = pIndex;
+            _pressedUntil = Time.unscaledTime + 0.12f;
 
             try
             {
@@ -286,6 +336,19 @@ namespace Code.UI
             catch (Exception ex) { DSDebug.Verbose("[TechBar] hint: " + ex.Message); }
         }
 
+        // ---------- 小工具与样式 ----------
+
+        private static Rect Inner(Rect pRect, float pInset)
+        {
+            return new Rect(pRect.x + pInset, pRect.y + pInset,
+                Mathf.Max(1f, pRect.width - pInset * 2f), Mathf.Max(1f, pRect.height - pInset * 2f));
+        }
+
+        private static Color Tint(TechniqueDef pDef)
+        {
+            return new Color32((byte)(pDef.Rgb >> 16), (byte)(pDef.Rgb >> 8), (byte)pDef.Rgb, 255);
+        }
+
         private static string FirstChar(string pText)
         {
             return string.IsNullOrEmpty(pText) ? "·" : pText.Substring(0, 1);
@@ -293,11 +356,11 @@ namespace Code.UI
 
         private static GUIStyle KeyStyle(float pScale)
         {
-            var style = new GUIStyle(DSGUIStylePool.Label(Mathf.RoundToInt(11f * pScale)))
+            var style = new GUIStyle(DSGUIStylePool.Label(Mathf.RoundToInt(10f * pScale)))
             {
                 alignment = TextAnchor.UpperLeft
             };
-            style.normal.textColor = new Color(0.78f, 0.78f, 0.74f, 0.9f);
+            style.normal.textColor = DSUITheme.DimText;
             return style;
         }
 
@@ -311,13 +374,33 @@ namespace Code.UI
             return style;
         }
 
+        private static GUIStyle EmptyStyle(float pScale)
+        {
+            var style = new GUIStyle(DSGUIStylePool.Label(Mathf.RoundToInt(20f * pScale)))
+            {
+                alignment = TextAnchor.MiddleCenter
+            };
+            style.normal.textColor = new Color(0.32f, 0.33f, 0.38f, 0.8f);
+            return style;
+        }
+
         private static GUIStyle CdStyle(float pScale)
         {
             var style = new GUIStyle(DSGUIStylePool.Label(Mathf.RoundToInt(16f * pScale), FontStyle.Bold))
             {
                 alignment = TextAnchor.MiddleCenter
             };
-            style.normal.textColor = new Color(1f, 0.92f, 0.8f, 0.95f);
+            style.normal.textColor = DSUITheme.TitleText;
+            return style;
+        }
+
+        private static GUIStyle LockStyle(float pScale)
+        {
+            var style = new GUIStyle(DSGUIStylePool.Label(Mathf.RoundToInt(9f * pScale)))
+            {
+                alignment = TextAnchor.MiddleRight
+            };
+            style.normal.textColor = new Color(0.78f, 0.52f, 0.34f, 0.9f);
             return style;
         }
 

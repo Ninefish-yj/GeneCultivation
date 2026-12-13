@@ -12,6 +12,7 @@ namespace Code.Combat.Fx
         private static SpriteRenderer _vig;
         private static Sprite _vigSprite;
         private static float _veilA, _veilTarget, _veilSpeed;
+        private static float _pulseLeft, _pulseFadeOut, _pulseTarget;
         private static Color _veilColor = Color.black;
         private static bool _vignette;
 
@@ -68,6 +69,20 @@ namespace Code.Combat.Fx
         {
             _veilTarget = 0f;
             _veilSpeed = fade <= 0f ? 1000f : Mathf.Max(0.01f, _veilA) / fade;
+            _pulseLeft = 0f;
+        }
+
+        /// <summary>
+        /// 一次性压暗脉冲：亮起后驻留 hold 秒再自动退回，供招式命中聚焦用。
+        /// 与 Dim / Undim 共享同一条 veil，重复调用以最后一次为准。
+        /// </summary>
+        public static void DimPulse(float alpha, Color color, float fadeIn, float hold, float fadeOut)
+        {
+            if (!FocusEnabled) return;
+            Dim(alpha, color, fadeIn, true);
+            _pulseLeft = Mathf.Max(0.01f, fadeIn) + Mathf.Max(0f, hold);
+            _pulseFadeOut = fadeOut;
+            _pulseTarget = Mathf.Clamp01(alpha);
         }
 
         public static void Tick()
@@ -79,6 +94,11 @@ namespace Code.Combat.Fx
             {
                 if (_freezeLeft > 0f) _freezeLeft -= real;
                 if (_rateLeft > 0f) _rateLeft -= real;
+                if (_pulseLeft > 0f)
+                {
+                    _pulseLeft -= real;
+                    if (_pulseLeft <= 0f) Undim(_pulseFadeOut);
+                }
             }
             _veilA = Mathf.MoveTowards(_veilA, _veilTarget, _veilSpeed * Mathf.Min(Time.unscaledDeltaTime, 0.05f));
             UpdateVeil();
@@ -169,6 +189,8 @@ namespace Code.Combat.Fx
             _nextSlow = 0f;
             _veilA = 0f;
             _veilTarget = 0f;
+            _pulseLeft = 0f;
+            _pulseFadeOut = 0f;
             if (_veil != null) _veil.enabled = false;
             if (_vig != null) _vig.enabled = false;
         }

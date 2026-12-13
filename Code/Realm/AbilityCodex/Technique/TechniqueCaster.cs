@@ -60,8 +60,11 @@ namespace Code.Realm.AbilityCodex
 
             AbilityCostEngine.Pay(pCaster, entry);
 
-            // 演出先行，结算紧随：与途径释放保持同一顺序。
-            try { AbilityCodexShow.Play(ctx); }
+            // 演出先行，结算紧随：与途径释放保持同一顺序。招式有专属编排时走专属，缺专属才回退通用五类。
+            try
+            {
+                if (!TechniqueShow.Play(ctx, pDef)) AbilityCodexShow.Play(ctx);
+            }
             catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[Technique] show " + ex.Message); }
 
             try { AbilityKit.ExecuteDefault(ctx); }

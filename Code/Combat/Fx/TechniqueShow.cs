@@ -1,0 +1,322 @@
+using Code.Realm.AbilityCodex;
+using UnityEngine;
+using static Code.Combat.Fx.CombatFxPrim;
+
+namespace Code.Combat.Fx
+{
+    /// <summary>
+    /// 招式演出：比途径被动更重的一段出手，按招式类型分派，固定四拍——
+    /// 起手聚气（Gather）→ 释放主形态 → 命中定帧（Freeze/SlowMo/暗角聚焦）→ 余韵残痕（Scorch/余烬）。
+    /// 只读条目与招式字段，不改结算；任何图元缺失都静默降级，绝不阻断施法。
+    /// </summary>
+    internal static class TechniqueShow
+    {
+        /// <summary>返回 true 表示已按招式类型演出；false 让调用方回退通用五类形态。</summary>
+        internal static bool Play(AbilityCastContext pCtx, TechniqueDef pDef)
+        {
+            if (pCtx == null || pCtx.Entry == null || pDef == null || World.world == null) return false;
+            try
+            {
+                AbilityCodexEntry e = pCtx.Entry;
+                Vector2 center = pCtx.Center;
+                if (!CombatFxCore.OnScreen(center, 0.8f)) return false;
+
+                Vector2 hand = pCtx.Caster != null && pCtx.Caster.isAlive()
+                    ? pCtx.Caster.current_position
+                    : center - new Vector2(1f, 0f);
+
+                Color tint = TintOf(e.Rgb);
+                float scale = Mathf.Clamp(e.Radius, 1f, 7f);
+
+                switch (pDef.Kind)
+                {
+                    case TechniqueId.Melee:
+                        PlayMelee(e, hand, center, tint, scale);
+                        break;
+                    case TechniqueId.Ranged:
+                        PlayRanged(e, hand, center, tint, scale);
+                        break;
+                    case TechniqueId.Field:
+                        PlayField(e, center, tint, scale);
+                        break;
+                    case TechniqueId.Mobility:
+                        PlayMobility(e, hand, center, tint, scale);
+                        break;
+                    case TechniqueId.Boon:
+                        PlayBoon(e, pCtx.Caster, hand, tint, scale);
+                        break;
+                    case TechniqueId.Summon:
+                        PlaySummon(e, center, tint, scale);
+                        break;
+                    case TechniqueId.Hex:
+                        PlayHex(e, center, tint, scale);
+                        break;
+                    case TechniqueId.Oracle:
+                        PlayOracle(e, hand, center, tint, scale);
+                        break;
+                    default:
+                        return false;
+                }
+                return true;
+            }
+            catch (System.Exception ex)
+            {
+                Code.Core.DSDebug.Verbose("[TechniqueShow] " + ex.Message);
+                return false;
+            }
+        }
+
+        // ---------------- 各型 ----------------
+
+        /// <summary>近战：贴身上步的一记，刀弧从外向内扫，命中处炸开并定帧。</summary>
+        private static void PlayMelee(AbilityCodexEntry e, Vector2 hand, Vector2 center, Color tint, float scale)
+        {
+            Sprite art = Art(e);
+            Sprite sec = Sec(e, art);
+
+            Gather(art, hand, scale * 0.55f, 0.13f, tint, 1.05f, 0.15f);
+
+            Vector2 sweepFrom = center + new Vector2(-scale * 0.9f, 0.55f);
+            Trail(art, sweepFrom, center, 8, scale * 0.5f, 0.34f, tint);
+            Flash(art, center, scale * 0.62f, 0.42f, Color.Lerp(Color.white, tint, 0.30f), 1.45f, 0.55f, OrderSpark);
+
+            for (int i = 0; i < 5; i++)
+            {
+                Vector2 at = center + Random.insideUnitCircle * scale * 0.45f;
+                Spark(sec, at, scale * 0.4f, 0.55f + i * 0.06f, tint);
+            }
+            Pillar(art, center, scale * 0.5f, tint, 2.4f);
+
+            Impact(e, center, tint, scale);
+            Scorch(center, scale * 0.45f, 2.2f, tint);
+        }
+
+        /// <summary>远程：手边聚成一点，甩出一条三层光矢，落点炸开，尾焰上浮。</summary>
+        private static void PlayRanged(AbilityCodexEntry e, Vector2 hand, Vector2 center, Color tint, float scale)
+        {
+            Sprite art = Art(e);
+            Sprite sec = Sec(e, art);
+
+            Gather(art, hand, scale * 0.4f, 0.14f, tint, 0.9f, 0.1f);
+
+            // 三层：外焰宽淡、主色中、白芯细，叠出"有厚度的一条"。
+            Trail(sec, hand, center, 12, scale * 0.62f, 0.30f, tint);
+            Trail(art, hand, center, 12, scale * 0.42f, 0.36f, tint);
+            Trail(art, Vector2.Lerp(hand, center, 0.35f), center, 8, scale * 0.22f, 0.30f,
+                Color.Lerp(Color.white, tint, 0.35f));
+
+            Flash(art, center, scale * 0.72f, 0.52f, tint, 0.7f, 1.55f, OrderSpark);
+            Flash(sec, center, scale * 0.40f, 0.40f, Color.Lerp(Color.white, tint, 0.4f), 0.8f, 1.2f, OrderSpark);
+
+            for (int i = 0; i < 4; i++)
+                Spark(sec, center + Random.insideUnitCircle * scale * 0.5f, scale * 0.38f, 0.7f, tint);
+
+            Impact(e, center, tint, scale);
+        }
+
+        /// <summary>场域：脚下双层环撑开，四向低火柱压住范围，环上余烬上浮，地面留焦痕。</summary>
+        private static void PlayField(AbilityCodexEntry e, Vector2 center, Color tint, float scale)
+        {
+            Sprite art = Art(e);
+            Sprite sec = Sec(e, art);
+
+            Gather(art, center, scale * 0.75f, 0.16f, tint, 1.15f, 0.25f);
+
+            float life = Mathf.Clamp(e.Duration * 0.6f, 1.9f, 3.1f);
+            Ring(center, scale * 1.30f, life, tint, 2.15f);
+            Ring(center, scale * 0.72f, 1.35f, tint, 1.55f);
+
+            // 环上四点：贴着圆周生余烬，范围边界才"看得见"。
+            for (int i = 0; i < 4; i++)
+            {
+                float ang = Mathf.PI * 0.25f + i * Mathf.PI * 0.5f;
+                Vector2 at = center + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang) * 0.45f) * scale * 1.05f;
+                var p = CombatFxCore.Spawn(sec, at, Px(sec, scale * 0.32f), life * 0.8f, FxLayer.Behind, OrderSpark);
+                if (p == null) continue;
+                p.Vel = new Vector2(0f, Random.Range(0.18f, 0.30f));
+                p.Size0 = 0.7f;
+                p.Size1 = 0.2f;
+                p.Grad = Fade(tint, 0.85f);
+                p.BlendMode = FxBlend.Additive;
+            }
+
+            for (int i = 0; i < 2; i++)
+            {
+                Vector2 at = center + new Vector2((i == 0 ? -1f : 1f) * scale * 0.7f, 0f);
+                Pillar(art, at, scale * 0.55f, tint, 2.6f);
+            }
+
+            Flash(sec, center, scale * 0.34f, 0.85f, Color.Lerp(Color.white, tint, 0.4f), 0.75f, 1.1f, OrderSpark);
+            Scorch(center, scale * 1.0f, Mathf.Clamp(e.Duration, 2f, 6f), tint);
+            Impact(e, center, tint, scale * 0.8f);
+        }
+
+        /// <summary>身法：脚边起灰，移位一段残影，落点扬尘并留燃痕。</summary>
+        private static void PlayMobility(AbilityCodexEntry e, Vector2 hand, Vector2 center, Color tint, float scale)
+        {
+            Sprite art = Art(e);
+            Sprite sec = Sec(e, art);
+
+            Ring(hand, scale * 0.7f, 0.55f, tint, 0.9f);
+            Gather(art, hand, scale * 0.45f, 0.12f, tint, 0.8f, 0.2f);
+
+            Trail(sec, hand, center, 10, scale * 0.5f, 0.40f, tint);
+            Trail(art, Vector2.Lerp(hand, center, 0.5f), center, 6, scale * 0.28f, 0.30f, Color.white);
+
+            Ring(center, scale * 0.55f, 0.75f, tint, 1.4f);
+            for (int i = 0; i < 6; i++)
+            {
+                Vector2 at = center + Random.insideUnitCircle * scale * 0.35f;
+                Spark(sec, at, scale * 0.32f, 0.6f + i * 0.05f, tint);
+            }
+            Scorch(center, scale * 0.4f, 1.8f, tint);
+            Flash(art, center, scale * 0.35f, 0.4f, Color.Lerp(Color.white, tint, 0.4f), 0.6f, 1.05f, OrderSpark);
+        }
+
+        /// <summary>加持：心口三层内燃、脚下随行双环、周身余烬上浮，撑到持续时间的大半。</summary>
+        private static void PlayBoon(AbilityCodexEntry e, Actor caster, Vector2 hand, Color tint, float scale)
+        {
+            if (caster == null || !caster.isAlive()) return;
+            Sprite art = Art(e);
+            Sprite sec = Sec(e, art);
+            float radial = Mathf.Clamp(scale, 2.2f, 3.6f) * 0.72f;
+            float life = Mathf.Clamp(e.Duration * 0.72f, 2.2f, 3.8f);
+
+            Gather(art, hand, mathclampScale(scale), 0.15f, tint, 1.1f, 0.2f);
+
+            Follow(art, caster, hand, radial, 0.70f, 1.12f, life, tint, 0.80f, 26f, FxLayer.Ground, OrderGround, 0.35f, 1.6f, 0.12f);
+            Follow(art, caster, hand, radial, 0.55f, 0.66f, life, tint, 0.42f, -38f, FxLayer.Ground, OrderGround, 0.35f);
+            Follow(sec, caster, hand, 2.0f, 0.90f, 2.10f, 2.6f, tint, 0.70f, 0f, FxLayer.Behind, OrderSpark, 0.5f, 2.2f, 0.16f);
+            Follow(sec, caster, hand, 1.2f, 0.60f, 1.30f, 1.9f, tint, 0.95f, 0f, FxLayer.Behind, OrderSpark, 0.5f, 2.6f, 0.10f);
+            Follow(sec, caster, hand, 0.7f, 0.40f, 0.95f, 1.2f,
+                Color.Lerp(Color.white, tint, 0.45f), 1f, 0f, FxLayer.Behind, OrderSpark, 0.5f, 3.0f, 0.08f);
+
+            for (int i = 0; i < 6; i++)
+            {
+                var p = CombatFxCore.Spawn(sec, hand + Random.insideUnitCircle * 0.7f,
+                    Px(sec, 0.55f), 2.6f, FxLayer.Behind, OrderSpark);
+                if (p == null) continue;
+                p.Vel = new Vector2(Random.Range(-0.04f, 0.04f), Random.Range(0.16f, 0.28f));
+                p.Size0 = 0.7f;
+                p.Size1 = 0.12f;
+                p.Grad = Fade(tint, 0.85f);
+                p.BlendMode = FxBlend.Additive;
+                p.FollowActor = caster;
+                p.FollowLag = 0.5f;
+            }
+
+            Impact(e, hand, tint, scale * 0.7f);
+        }
+
+        /// <summary>召唤：中心符环立起，四点向心汇聚，落点扬尘。</summary>
+        private static void PlaySummon(AbilityCodexEntry e, Vector2 center, Color tint, float scale)
+        {
+            Sprite art = Art(e);
+            Sprite sec = Sec(e, art);
+
+            Flash(art, center, scale * 0.85f, 0.75f, tint, 0.4f, 1.35f, OrderBody);
+            Ring(center, scale * 1.1f, 1.4f, tint, 1.7f);
+
+            for (int i = 0; i < 4; i++)
+            {
+                float ang = i * Mathf.PI * 0.5f + Mathf.PI * 0.25f;
+                Vector2 at = center + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * scale * 1.2f;
+                var p = CombatFxCore.Spawn(sec, at, Px(sec, scale * 0.35f), 0.6f, FxLayer.Behind, OrderSpark);
+                if (p == null) continue;
+                p.Vel = (center - at) * 1.6f;
+                p.Drag = 0.2f;
+                p.Size0 = 0.5f;
+                p.Size1 = 1.0f;
+                p.Grad = Fade(tint, 0.85f);
+                p.BlendMode = FxBlend.Additive;
+            }
+
+            Flash(sec, center, scale * 0.5f, 0.5f, Color.Lerp(Color.white, tint, 0.4f), 0.6f, 1.5f, OrderSpark);
+            Scorch(center, scale * 0.8f, 2.4f, tint);
+        }
+
+        /// <summary>咒缚：头顶暗环下沉压向目标，三点钉落。</summary>
+        private static void PlayHex(AbilityCodexEntry e, Vector2 center, Color tint, float scale)
+        {
+            Sprite art = Art(e);
+            Sprite sec = Sec(e, art);
+            Color dark = new Color(tint.r * 0.75f, tint.g * 0.55f, tint.b * 0.7f, 1f);
+
+            var p = CombatFxCore.Spawn(art, center + new Vector2(0f, 2.6f), Px(art, scale * 0.9f),
+                0.7f, FxLayer.Behind, OrderBody);
+            if (p != null)
+            {
+                p.Vel = new Vector2(0f, -1.5f);
+                p.LengthScale = 0.55f;
+                p.WidthScale = 1.35f;
+                p.Size0 = 0.95f;
+                p.Size1 = 0.55f;
+                p.Grad = FadeHold(dark, 0.85f);
+                p.BlendMode = FxBlend.Additive;
+            }
+
+            Ring(center, scale * 0.85f, 1.0f, dark, 1.2f);
+            for (int i = 0; i < 3; i++)
+            {
+                Vector2 at = center + new Vector2((i - 1) * scale * 0.35f, 1.6f);
+                var s = CombatFxCore.Spawn(sec, at, Px(sec, scale * 0.3f), 0.65f, FxLayer.Behind, OrderSpark);
+                if (s == null) continue;
+                s.Vel = new Vector2(0f, -1.1f);
+                s.Drag = 0.2f;
+                s.Size0 = 0.8f;
+                s.Size1 = 1.15f;
+                s.Grad = Fade(dark, 0.9f);
+                s.BlendMode = FxBlend.Additive;
+            }
+
+            Flash(art, center, scale * 0.6f, 0.55f, dark, 0.5f, 1.3f, OrderSpark);
+            Impact(e, center, dark, scale * 0.7f);
+        }
+
+        /// <summary>卜算：头顶一线光垂直打下，沿途光点汇聚，落点散开。</summary>
+        private static void PlayOracle(AbilityCodexEntry e, Vector2 hand, Vector2 center, Color tint, float scale)
+        {
+            Sprite art = Art(e);
+            Sprite sec = Sec(e, art);
+
+            Gather(art, hand, scale * 0.5f, 0.18f, tint, 1.0f, 0.2f);
+
+            Vector2 top = center + new Vector2(0f, 3.4f);
+            Trail(art, top, center, 11, scale * 0.34f, 0.32f, Color.Lerp(Color.white, tint, 0.5f));
+            Flash(art, center, scale * 0.7f, 0.68f, tint, 0.55f, 1.55f, OrderSpark);
+
+            for (int i = 0; i < 5; i++)
+            {
+                Vector2 at = center + Random.insideUnitCircle * scale * 0.6f;
+                Spark(sec, at, scale * 0.32f, 0.75f, tint);
+            }
+
+            Impact(e, center, tint, scale);
+        }
+
+        // ---------------- 命中分量 ----------------
+
+        /// <summary>命中定帧：按招式阶位决定定格、慢放与暗角强度；阶位越高压得越实，但都有上限。</summary>
+        private static void Impact(AbilityCodexEntry e, Vector2 at, Color tint, float scale)
+        {
+            int tier = Mathf.Clamp(e.Tier, 1, 13);
+            float freeze = Mathf.Min(0.095f, 0.028f + tier * 0.009f);
+            float dim = Mathf.Min(0.26f, 0.06f + tier * 0.022f);
+
+            CombatFxCinema.Freeze(freeze);
+            CombatFxCinema.SlowMo(0.42f, 0.22f + tier * 0.02f);
+            CombatFxCinema.DimPulse(dim, new Color(0.02f, 0.01f, 0.01f, 1f), 0.10f, 0.10f, 0.30f);
+
+            Ring(at, scale * 0.85f, 0.6f, Color.Lerp(Color.white, tint, 0.45f), 1.5f);
+        }
+
+        private static Sprite Art(AbilityCodexEntry e) { return AbilityCodexArt.TryResolve(e.Art); }
+
+        private static Sprite Sec(AbilityCodexEntry e, Sprite pFallback)
+        {
+            return AbilityCodexArt.TryResolve(e.SecondaryArt) ?? pFallback;
+        }
+
+        private static float mathclampScale(float s) { return Mathf.Clamp(s * 0.6f, 0.8f, 3f); }
+    }
+}

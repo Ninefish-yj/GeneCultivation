@@ -1,5 +1,6 @@
 using Code.Realm.AbilityCodex;
 using UnityEngine;
+using static Code.Combat.Fx.CombatFxPrim;
 
 namespace Code.Combat.Fx
 {
@@ -10,10 +11,6 @@ namespace Code.Combat.Fx
     /// </summary>
     internal static class AbilityCodexShow
     {
-        private const int OrderGround = 2;
-        private const int OrderBody = 6;
-        private const int OrderSpark = 7;
-
         internal static void Play(AbilityCastContext pCtx)
         {
             if (pCtx == null || pCtx.Entry == null || World.world == null) return;
@@ -205,88 +202,5 @@ namespace Code.Combat.Fx
             }
         }
 
-        // ---------- 基元 ----------
-
-        private static void Flash(Sprite sprite, Vector2 at, float tiles, float life,
-            Color tint, float size0, float size1, int order)
-        {
-            if (sprite == null) return;
-            var p = CombatFxCore.Spawn(sprite, at, Px(sprite, tiles), life, FxLayer.Behind, order);
-            if (p == null) return;
-            p.Snap = true;
-            p.Size0 = size0;
-            p.Size1 = size1;
-            p.Grad = FadeHold(tint, 0.95f);
-            p.BlendMode = FxBlend.Additive;
-        }
-
-        private static void Spark(Sprite sprite, Vector2 at, float tiles, float life, Color tint)
-        {
-            if (sprite == null) return;
-            var p = CombatFxCore.Spawn(sprite, at, Px(sprite, tiles), life, FxLayer.Behind, OrderSpark);
-            if (p == null) return;
-            p.Vel = new Vector2(Random.Range(-0.12f, 0.12f), Random.Range(0.05f, 0.22f));
-            p.Drag = 0.7f;
-            p.Size0 = 0.75f;
-            p.Size1 = 0.15f;
-            p.Grad = Fade(tint, 0.9f);
-            p.BlendMode = FxBlend.Additive;
-        }
-
-        private static void Ring(Vector2 at, float tiles, float life, Color tint, float grow = 1.9f)        {
-            Sprite disc = CombatFxArt.AtomGroundDisc;
-            var p = CombatFxCore.Spawn(disc, at, Px(disc, tiles), life, FxLayer.Ground, OrderGround);
-            if (p == null) return;
-            p.Size0 = 0.35f;
-            p.Size1 = Mathf.Max(0.6f, grow);
-            p.Grad = FadeHold(tint, 0.7f);
-            p.BlendMode = FxBlend.Additive;
-        }
-
-        // 火柱：纵向拉长的焰体，从上方砸向落点（"天亦可燃"的方向感）。
-        private static void Pillar(Sprite sprite, Vector2 at, float tiles, Color tint)
-        {
-            if (sprite == null) return;
-            var p = CombatFxCore.Spawn(sprite, at + new Vector2(0f, 3.2f), Px(sprite, tiles),
-                0.95f, FxLayer.Behind, OrderSpark);
-            if (p == null) return;
-            p.LengthScale = 2.4f;
-            p.WidthScale = 0.32f;
-            p.Vel = new Vector2(0f, -2.1f);
-            p.Drag = 0.35f;
-            p.Size0 = 0.9f;
-            p.Size1 = 0.55f;
-            p.Grad = Fade(tint, 0.9f);
-            p.BlendMode = FxBlend.Additive;
-        }
-
-        // 驻留式淡出：前四成保持峰值，再衰退，避免"一出现就在灭"。
-        private static Color[] FadeHold(Color c, float peak)
-        {
-            return new[]
-            {
-                new Color(c.r, c.g, c.b, peak),
-                new Color(c.r, c.g, c.b, peak),
-                new Color(c.r, c.g, c.b, peak * 0.45f),
-                new Color(c.r, c.g, c.b, 0f)
-            };
-        }
-
-        private static Color[] Fade(Color c, float peak)
-        {
-            return new[]
-            {
-                new Color(c.r, c.g, c.b, peak),
-                new Color(c.r, c.g, c.b, peak * 0.6f),
-                new Color(c.r, c.g, c.b, 0f)
-            };
-        }
-
-        private static float Px(Sprite sprite, float worldTiles) => FxScale.Px(sprite, worldTiles);
-
-        private static Color TintOf(uint rgb)
-        {
-            return new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
-        }
     }
 }
