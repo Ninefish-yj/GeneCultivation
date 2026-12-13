@@ -273,6 +273,19 @@ namespace Code.Combat.Fx.PixelFx
             return d <= 1f - (1f - r0) * (float)Math.Pow(k, 0.8f);
         }
 
+        /// <summary>上游 polyline：沿一串点连线，颜色随沿线进度 u 变化。</summary>
+        public static void Polyline(PxPainter p, float[][] pts, Func<float, uint> cFn, float a = 1f)
+        {
+            if (pts == null || pts.Length < 2) return;
+            int n = pts.Length - 1;
+            for (int i = 0; i < n; i++)
+            {
+                float u0 = i / (float)n, u1 = (i + 1f) / (float)n;
+                p.Line(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1],
+                    v => cFn(u0 + (u1 - u0) * v), a);
+            }
+        }
+
         /// <summary>
         /// 上游 icon：在 (x,y) 画一枚带描边的小图标。ext 为中心到外缘的格数；inside(dx,dy) 取形状字符；
         /// R=[描边, 暗部, 主体, 亮部]——上/左边取亮、下/右边取暗；paint 可把特定字符重着色（如 e→眼色）。
