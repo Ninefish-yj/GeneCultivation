@@ -26,6 +26,12 @@ namespace Code.Combat.Fx.PixelFx
         public float A, Len, W;
     }
 
+    /// <summary>断环的一段：起始角、断裂间隙、外扩半径、粗细。</summary>
+    public struct PxRingSeg
+    {
+        public float A, Gap, Dr, W;
+    }
+
     public struct PxCrackPt
     {
         public float X, Y, D;
@@ -96,6 +102,29 @@ namespace Code.Combat.Fx.PixelFx
             float r = heart * sc * (float)Math.Sqrt(th);
             p.Circle(x, y, r + 0.8f, inner, a);
             p.Circle(x, y, r, core, a);
+        }
+
+        /// <summary>命中环：整圈先鼓出去再碎成一段段飞散冷却的弧。</summary>
+        public static void BrokenRing(PxPainter p, float x, float y, float r, float th, PxRingSeg[] segs, float brk,
+            uint c, uint c2 = 0u, float k = 1f, float sy = 1f, float maxY = float.PositiveInfinity)
+        {
+            if (r <= 0f || k <= 0f) return;
+            if (c2 == 0u) c2 = c;
+            float full = PxMath.TAU / segs.Length;
+            foreach (var s in segs)
+            {
+                float span = full * (1f - s.Gap * brk) + 0.02f, rr = r * (1f + s.Dr * brk);
+                int m = Math.Max(4, (int)Math.Ceiling(rr * span * 1.8f));
+                for (int j = 0; j <= m; j++)
+                {
+                    float u = j / (float)m, ang = s.A + (u - 0.5f) * span;
+                    float w = Math.Max(0.5f, th * s.W * (1f - brk * (float)Math.Pow(Math.Abs(2f * u - 1f), 1.6)));
+                    float ca = (float)Math.Cos(ang), sa = (float)Math.Sin(ang);
+                    for (float o = -w / 2f; o <= w / 2f + 0.01f; o += 0.5f)
+                        if (y + sa * (rr + o) * sy < maxY)
+                            p.Dot(x + ca * (rr + o), y + sa * (rr + o) * sy, o > -0.26f ? c : c2, k);
+                }
+            }
         }
 
         private static List<PxCrackPt> Walk(PxMath.Rng r, float x, float y, float a, float len,
