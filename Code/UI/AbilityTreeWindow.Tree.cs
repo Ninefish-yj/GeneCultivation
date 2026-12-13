@@ -1,4 +1,4 @@
-
+﻿
 using System.Collections.Generic;
 using Code.Realm.AbilityCodex;
 using UnityEngine;
@@ -54,15 +54,25 @@ namespace Code.UI
                 int seriesIndex = IndexOf("series:" + i);
                 IReadOnlyList<AbilityCodexEntry> list = AbilityCodexDb.BySeries((AbilitySeries)i);
                 float centerDeg = -90f + i * 30f;
-                for (int k = 0; k < list.Count; k++)
+
+                // 条目按网格铺在系列节点外侧：扇形排布在条目多时必然互相压，
+                // 网格列距按标签宽给足，9 条正好 3×3。
+                int count = list.Count;
+                int cols = Mathf.Max(1, Mathf.CeilToInt(Mathf.Sqrt(count)));
+                int rows = Mathf.Max(1, Mathf.CeilToInt(count / (float)cols));
+                Vector2 dir = Polar(1f, centerDeg);
+                Vector2 anchor = Polar(RING_SERIES, centerDeg) + dir * GRID_PUSH;
+                Vector2 origin = anchor - new Vector2((cols - 1) * GRID_COL * 0.5f, (rows - 1) * GRID_ROW * 0.5f);
+
+                for (int k = 0; k < count; k++)
                 {
                     AbilityCodexEntry e = list[k];
-                    float t = list.Count > 1 ? k / (float)(list.Count - 1) : 0.5f;
-                    float deg = centerDeg + Mathf.Lerp(-SERIES_FAN, SERIES_FAN, t);
-                    float radius = k % 2 == 0 ? RING_ENTRY_A : RING_ENTRY_B;
+                    int col = k % cols;
+                    int row = k / cols;
+                    Vector2 pos = origin + new Vector2(col * GRID_COL, row * GRID_ROW);
                     bool gold = cur != null && cur.Id == e.Id;
-                    Add("entry:" + e.Id, "#" + NumberOf(e) + " " + DisplayName(e),
-                        Polar(radius, deg), 150f, R_ENTRY, 2, gold);
+                    Add("entry:" + e.Id, "#" + NumberOf(e) + " " + DisplayName(e), pos, 150f, R_ENTRY, 2, gold);
+                    _nodes[_nodes.Count - 1].Stacked = true;
                     Edge(seriesIndex, _nodes.Count - 1);
                 }
             }
@@ -83,6 +93,14 @@ namespace Code.UI
         {
             if (pFrom < 0 || pTo < 0 || pFrom >= _nodes.Count || pTo >= _nodes.Count) return;
             _edges.Add(new[] { pFrom, pTo });
+        }
+
+        /// <summary>只留一个系展开：两组网格同时铺开会互相覆盖。</summary>
+        private void OpenOnly(int pSi)
+        {
+            bool next = !_open[pSi];
+            for (int i = 0; i < _open.Length; i++) _open[i] = false;
+            _open[pSi] = next;
         }
 
         private int IndexOf(string pId)
@@ -108,8 +126,8 @@ namespace Code.UI
                 {
                     int si = int.Parse(n.Id.Substring(7));
                     _selectedSeries = si;
-                    if (_pathMode) { _pathMode = false; _zoom = 0.5f; _pan = Vector2.zero; }
-                    else _open[si] = !_open[si];
+                    if (_pathMode) { _pathMode = false; _zoom = 0.5f; _pan = Vector2.zero; _open[si] = true; }
+                    else OpenOnly(si);
                     QueueSelect(n.Id);
                     return;
                 }
@@ -217,10 +235,18 @@ namespace Code.UI
 
             if (_zoom < 0.6f && !hot) return;
 
-            Vector2 dir = n.Pos.sqrMagnitude > 0.001f ? n.Pos.normalized : Vector2.right;
-            bool left = dir.x < 0f;
             float lw = n.W * _zoom;
             float lh = LABEL_H * _zoom;
+            if (n.Stacked)
+            {
+                Rect stacked = new Rect(c.x - lw * 0.5f, c.y + r + 3f * _zoom, lw, lh);
+                LabelText(n, stacked, hot ? Theme.TitleText : Theme.BodyText, _nodeStyle,
+                    hot || _zoom >= 0.8f ? n.Text : ShortLabel(n), TextAnchor.MiddleCenter);
+                return;
+            }
+
+            Vector2 dir = n.Pos.sqrMagnitude > 0.001f ? n.Pos.normalized : Vector2.right;
+            bool left = dir.x < 0f;
             Rect label = left
                 ? new Rect(c.x - r - 8f * _zoom - lw, c.y - lh * 0.5f, lw, lh)
                 : new Rect(c.x + r + 8f * _zoom, c.y - lh * 0.5f, lw, lh);

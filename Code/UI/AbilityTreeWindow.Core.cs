@@ -21,7 +21,10 @@ namespace Code.UI
         private const float R_SERIES = 34f;
         private const float R_ENTRY = 11f;
         private const float R_STAGE = 16f;
-        private const float SERIES_FAN = 12f;
+        // 条目网格：标签放圆点下方居中，列距要盖住标签宽，行距要盖住标签高。
+        private const float GRID_COL = 176f;
+        private const float GRID_ROW = 52f;
+        private const float GRID_PUSH = 220f;
 
         private static readonly string[] SeriesCz =
         {
@@ -43,6 +46,9 @@ namespace Code.UI
             public float R;
             public int Kind;
             public bool Gold;
+
+            /// <summary>标签压在圆点下方居中（网格排布用），而不是左右挂。</summary>
+            public bool Stacked;
         }
 
         private bool _visible;

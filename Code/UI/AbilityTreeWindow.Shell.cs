@@ -228,13 +228,14 @@ namespace Code.UI
             if (_pathMode)
             {
                 _pathMode = false;
+                for (int i = 0; i < _open.Length; i++) _open[i] = false;
                 _open[pSi] = true;
                 _zoom = 0.55f;
                 _pan = Vector2.zero;
             }
             else
             {
-                _open[pSi] = !_open[pSi];
+                OpenOnly(pSi);
             }
         }
 
