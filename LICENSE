@@ -42,7 +42,7 @@ Copyright (c) 2026 阿鱼要吃书. All rights reserved.
 
 下列美术资源不属于上述 MIT 开源范围，版权归作者所有：
 
-- GameResources/ 目录下的全部图像、帧书、图标与图元（含 .png 与 sprites.json 元数据），但 GameResources/seal/ 除外（见第三部分）
+- GameResources/ 目录下的全部图像、帧书、图标与图元（含 .png 与 sprites.json 元数据）；内嵌于代码的第三方字体点阵例外（见第三部分）
 - 仓库根目录的 icon.png
 
 未经作者书面许可，任何人不得对上述美术资源进行：
@@ -59,20 +59,19 @@ Copyright (c) 2026 阿鱼要吃书. All rights reserved.
 第三部分　第三方字体栅格化位图：署名与许可条件
 ============================================================
 
-GameResources/seal/ 目录下的铭文位图，由第三方字体在开发侧离线栅格化而成
-（仅做格式转换为 64px 透明 PNG 位图；未抽取字体轮廓、未重绘、未补造字形；
-字体本体 OTF/TTF 不随本模组分发、不入库）。这些位图不适用第二部分的
-All Rights Reserved，而遵循下列第三方许可条件。
+场域上浮符文的离线二值点阵内嵌于 `Code/Combat/Fx/CombatFxArt.Runes.cs`，
+由开发侧离线栅格化而成（仅做格式转换为 0/1 位图点阵；未抽取字体轮廓、
+未重绘、未补造字形；字体本体 OTF/TTF 不随本模组分发、不入库）。这些点阵
+不适用第二部分的 All Rights Reserved，而遵循下列第三方许可条件。
 
-1. 小篆位图（文件名 u*.png，共 1333 张）
+1. 小篆点阵（火、炎、焚、心、余、原，共 6 枚概念字）
    字形底本：崇羲篆體
    著作权人：中央研究院（Academia Sinica）；王心怡、謝清俊、莊德明、季旭昇
    许可：CC-BY-ND-3.0-TW
    许可链接：https://creativecommons.org/licenses/by-nd/3.0/tw/
    依据该许可，可重制、散布与商业使用，但须表彰上述作者，且不得修改本著作。
-   本模组对这些位图仅做旋转、着色、发光等排版与着色处理，未改动字形轮廓与设计。
+   本模组对这些点阵仅做旋转、着色、发光等排版与着色处理，未改动字形轮廓与设计。
 
-2. 卢恩位图（文件名 r16*.png，共 27 张）
-   字形底本：Noto Runic（Google Noto Fonts）
-   许可：SIL Open Font License 1.1（OFL-1.1）
-   许可链接：https://openfontlicense.org/
+2. 卢恩点阵（ᚲ ᛋ ᛞ ᚢ ᚨ ᛃ，共 6 枚）
+   字形类别：Elder Futhark 如尼字母（公有领域古文字）
+   来源：开发侧自绘笔画中心线栅格化为位图点阵，未内嵌任何第三方字体轮廓。
