@@ -56,7 +56,14 @@ namespace Code.Realm.AbilityCodex
             try { stage = AbilityCodexStages.StageOf(pCaster); }
             catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[Technique] stage " + ex.Message); }
 
-            var ctx = new AbilityCastContext(pCaster, target, center, entry, null, state, stage);
+            // 场域类不是一次性炸开：环撑开的这几秒里要持续续伤续火，否则环还在、人走进来没事。
+            float fieldRadius = Mathf.Max(pDef.Radius, 1.4f);
+            bool isField = pDef.Kind == TechniqueId.Field && pDef.Duration > 0f;
+            AbilitySystem fieldSystem = isField
+                ? new TechniqueFieldSystem(entry, pDef, fieldRadius)
+                : null;
+
+            var ctx = new AbilityCastContext(pCaster, target, center, entry, fieldSystem, state, stage);
 
             AbilityCostEngine.Pay(pCaster, entry);
 
@@ -69,6 +76,13 @@ namespace Code.Realm.AbilityCodex
 
             try { AbilityKit.ExecuteDefault(ctx); }
             catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[Technique] resolve " + ex.Message); }
+
+            // 首跳已由上一步打全额，这里只登记驻留，后续跳由场域节拍补。
+            if (isField)
+            {
+                try { AbilityKit.SpawnField(ctx, fieldRadius, pDef.Duration, 0.5f); }
+                catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[Technique] field " + ex.Message); }
+            }
 
             if (state != null)
             {

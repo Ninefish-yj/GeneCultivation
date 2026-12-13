@@ -1,4 +1,4 @@
-using Code.Realm.AbilityCodex;
+﻿using Code.Realm.AbilityCodex;
 using UnityEngine;
 using static Code.Combat.Fx.CombatFxPrim;
 
@@ -120,17 +120,19 @@ namespace Code.Combat.Fx
             Sprite art = Art(e);
             Sprite sec = Sec(e, art);
 
-            Gather(art, center, scale * 0.75f, 0.16f, tint, 1.15f, 0.25f);
+            // 环径对齐机制半径：视觉略小于判定，宁可看着没踩进去其实已经烧到。
+            float r = Mathf.Max(scale, 1.4f);
+            Gather(art, center, r * 0.62f, 0.16f, tint, 1.15f, 0.25f);
 
             float life = Mathf.Clamp(e.Duration * 0.6f, 1.9f, 3.1f);
-            Ring(center, scale * 1.30f, life, tint, 2.15f);
-            Ring(center, scale * 0.72f, 1.35f, tint, 1.55f);
+            Ring(center, r * 0.95f, life, tint, 2.15f);
+            Ring(center, r * 0.52f, 1.35f, tint, 1.55f);
 
             // 环上四点：贴着圆周生余烬，范围边界才"看得见"。
             for (int i = 0; i < 4; i++)
             {
                 float ang = Mathf.PI * 0.25f + i * Mathf.PI * 0.5f;
-                Vector2 at = center + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang) * 0.45f) * scale * 1.05f;
+                Vector2 at = center + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang) * 0.45f) * r * 0.80f;
                 var p = CombatFxCore.Spawn(sec, at, Px(sec, scale * 0.32f), life * 0.8f, FxLayer.Behind, OrderSpark);
                 if (p == null) continue;
                 p.Vel = new Vector2(0f, Random.Range(0.18f, 0.30f));
@@ -142,13 +144,13 @@ namespace Code.Combat.Fx
 
             for (int i = 0; i < 2; i++)
             {
-                Vector2 at = center + new Vector2((i == 0 ? -1f : 1f) * scale * 0.7f, 0f);
-                Pillar(art, at, scale * 0.55f, tint, 2.6f);
+                Vector2 at = center + new Vector2((i == 0 ? -1f : 1f) * r * 0.5f, 0f);
+                Pillar(art, at, r * 0.42f, tint, 2.6f);
             }
 
-            Flash(sec, center, scale * 0.34f, 0.85f, Color.Lerp(Color.white, tint, 0.4f), 0.75f, 1.1f, OrderSpark);
-            Scorch(center, scale * 1.0f, Mathf.Clamp(e.Duration, 2f, 6f), tint);
-            Impact(e, center, tint, scale * 0.8f);
+            Flash(sec, center, r * 0.26f, 0.85f, Color.Lerp(Color.white, tint, 0.4f), 0.75f, 1.1f, OrderSpark);
+            Scorch(center, r * 0.85f, Mathf.Clamp(e.Duration, 2f, 6f), tint);
+            Impact(e, center, tint, r * 0.7f);
         }
 
         /// <summary>身法：脚边起灰，移位一段残影，落点扬尘并留燃痕。</summary>
