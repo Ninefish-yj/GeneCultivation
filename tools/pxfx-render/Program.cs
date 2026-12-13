@@ -24,6 +24,11 @@ namespace PxfxRender
 
         public static int Main(string[] args)
         {
+            AppDomain.CurrentDomain.UnhandledException += (s, e) =>
+            {
+                Console.Error.WriteLine("[crash] " + e.ExceptionObject);
+                Console.Error.Flush();
+            };
             string effect = "fire-ring";
             string outDir = "out";
             string bgName = null;
@@ -63,20 +68,39 @@ namespace PxfxRender
             int frames = (int)Math.Round(duration * fps);
             var frame = new PxFrame(meta.W, meta.H);
             var painter = new PxPainter(frame);
-            var fx = PxEffects.Create(effect);
+            IPxEffect fx;
+            try
+            {
+                fx = PxEffects.Create(effect);
+            }
+            catch (Exception ex)
+            {
+                File.WriteAllText(Path.Combine(outDir, "crash_create.txt"), ex.ToString());
+                Console.Error.WriteLine("[crash] create: " + ex.GetType().Name);
+                return 3;
+            }
             var rgba = new byte[meta.W * meta.H * 4];
             float dt = 1f / fps;
 
             for (int i = 0; i < frames; i++)
             {
-                // 模拟按 120Hz 细分步进，和上游 createFx 一致，换帧率不改手感
-                int sub = Math.Max(1, (int)Math.Ceiling(dt * 120f - 1e-6f));
-                for (int k = 0; k < sub; k++) fx.Update(dt / sub);
-                frame.Clear();
-                painter.Reset();
-                painter.Place(meta.Ox, meta.Oy);
-                fx.DrawBack(painter);
-                fx.Draw(painter);
+                try
+                {
+                    // 模拟按 120Hz 细分步进，和上游 createFx 一致，换帧率不改手感
+                    int sub = Math.Max(1, (int)Math.Ceiling(dt * 120f - 1e-6f));
+                    for (int k = 0; k < sub; k++) fx.Update(dt / sub);
+                    frame.Clear();
+                    painter.Reset();
+                    painter.Place(meta.Ox, meta.Oy);
+                    fx.DrawBack(painter);
+                    fx.Draw(painter);
+                }
+                catch (Exception ex)
+                {
+                    File.WriteAllText(Path.Combine(outDir, "crash.txt"), "frame " + i + "\n" + ex);
+                    Console.Error.WriteLine("[crash] frame " + i + ": " + ex);
+                    return 3;
+                }
                 int nz = 0, nl = 0;
                 for (int q = 0; q < frame.Color.Length; q++) { if (frame.Color[q] != 0u) nz++; if (frame.Light[q] != 0u) nl++; }
                 if (i % 10 == 0) Console.WriteLine("f" + i + " color=" + nz + " light=" + nl);
