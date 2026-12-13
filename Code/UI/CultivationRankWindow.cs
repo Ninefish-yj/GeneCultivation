@@ -132,7 +132,7 @@ namespace Code.UI
 
         private static string Bi(string zh, string en)
         {
-            return UILocalization.CurrentLanguage == "en" ? en : zh;
+            return UILocalization.IsEnglishUI ? en : zh;
         }
 
         private string DimName()

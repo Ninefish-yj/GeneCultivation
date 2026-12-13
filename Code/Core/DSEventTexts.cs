@@ -6,7 +6,12 @@ namespace Code.Core
 {
     public static class DSEventTexts
     {
-        public static string CurrentLanguage = "cz";
+        /// <summary>语言状态转发到 UILocalization，全局只保留一个数据源。</summary>
+        public static string CurrentLanguage
+        {
+            get => UILocalization.CurrentLanguage;
+            set => UILocalization.CurrentLanguage = value;
+        }
 
 
         public static string GetBreakthroughTitle(int tier)
@@ -77,7 +82,7 @@ namespace Code.Core
                 desc = UILocalization.Get("god_birth_concept_1");
             }
 
-            return CurrentLanguage == "en"
+            return UILocalization.IsEnglishUI
                 ? $"{godName}: {desc}"
                 : $"{godName}：{desc}";
         }

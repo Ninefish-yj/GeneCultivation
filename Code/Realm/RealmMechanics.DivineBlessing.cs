@@ -126,7 +126,7 @@ namespace Code.Realm
                 string east, west;
                 data.custom_data_string.TryGetValue("divine_name", out east);
                 data.custom_data_string.TryGetValue("divine_name_west", out west);
-                bool en = Code.UI.UILocalization.CurrentLanguage == "en";
+                bool en = Code.UI.UILocalization.IsEnglishUI;
                 string preferred = en ? west : east;
                 string fallback = en ? east : west;
                 if (!string.IsNullOrEmpty(preferred)) return preferred;

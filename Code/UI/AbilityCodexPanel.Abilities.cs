@@ -34,7 +34,7 @@ namespace Code.UI
             new Color(0.92f, 0.56f, 0.98f)
         };
 
-        private static bool IsEnglishUI => UILocalization.CurrentLanguage == "en";
+        private static bool IsEnglishUI => UILocalization.IsEnglishUI;
 
         private static string Bi(string pZh, string pEn) => IsEnglishUI ? pEn : pZh;
 

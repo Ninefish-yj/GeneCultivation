@@ -301,7 +301,7 @@ namespace Code.UI
 			GUI.color = BookGold;
 			string pageLabel;
 			if (isCover) pageLabel = "";
-			else if (_mode == ModeSupport) pageLabel = UILocalization.CurrentLanguage == "en" ? "Support" : "支持作者";
+			else if (_mode == ModeSupport) pageLabel = UILocalization.IsEnglishUI ? "Support" : "支持作者";
 			else pageLabel = (_pageIndex + 1) + " – " + Mathf.Min(_pageIndex + 2, _pages.Count) + " / " + _pages.Count;
 			GUI.Label(new Rect(barRect.x + DSGUIStylePool.BtnWidth(60f), barRect.y, barRect.width - DSGUIStylePool.BtnWidth(160f), barRect.height), pageLabel, pageNoStyle);
 			GUI.color = Color.white;

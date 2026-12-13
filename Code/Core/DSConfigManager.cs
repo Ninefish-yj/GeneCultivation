@@ -592,7 +592,12 @@ namespace Code.Core
         }
 
 
-        public static string CurrentLanguage = "cz";
+        /// <summary>语言状态转发到 UILocalization，全局只保留一个数据源。</summary>
+        public static string CurrentLanguage
+        {
+            get => Code.UI.UILocalization.CurrentLanguage;
+            set => Code.UI.UILocalization.CurrentLanguage = value;
+        }
 
 
         public static void LoadConfig()

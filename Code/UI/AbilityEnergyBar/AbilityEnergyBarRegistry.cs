@@ -371,7 +371,7 @@ namespace Code.UI
                 string body = UILocalization.Get("energy_bar_desc");
                 if (string.IsNullOrEmpty(body) || body == "energy_bar_desc")
                 {
-                    body = UILocalization.CurrentLanguage == "en"
+                    body = UILocalization.IsEnglishUI
                         ? "Ability energy accumulated through gene cultivation. It fills as the unit cultivates; reaching the threshold allows a realm breakthrough."
                         : "由基因修炼累积的超能能量。修炼会持续填充，达到门槛后即可突破境界。";
                 }

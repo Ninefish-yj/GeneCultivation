@@ -267,7 +267,7 @@ namespace Code.UI
                 if (tier <= 0) return UILocalization.Get("unit_not_awakened");
                 var nodes = Code.Realm.GeneGraphManager.GetNodesByTier(tier);
                 if (nodes == null || nodes.Count == 0) return "";
-                bool isEnglish = UILocalization.CurrentLanguage == "en";
+                bool isEnglish = UILocalization.IsEnglishUI;
                 List<string> nodeTexts = new List<string>();
                 int unlockedCount = 0;
                 string[] levelSymbols = { "", "+", "++", "+++", "\u2605", "\u25C6" };
@@ -423,7 +423,7 @@ namespace Code.UI
 
         private static string PietyTierName(VanillaIntegration.BelieverTier tier)
         {
-            bool isEnglish = UILocalization.CurrentLanguage == "en";
+            bool isEnglish = UILocalization.IsEnglishUI;
             switch (tier)
             {
                 case VanillaIntegration.BelieverTier.Saint:   return isEnglish ? "Saint"          : "圣徒";
@@ -514,7 +514,7 @@ namespace Code.UI
                     var tipButton = buttonObj.AddComponent<TipButton>();
                     if (tipButton != null)
                     {
-                        tipButton.textOnClick = UILocalization.CurrentLanguage == "en"
+                        tipButton.textOnClick = UILocalization.IsEnglishUI
                             ? "Ability Tree" : UILocalization.Get("unit_prototype");
                     }
                 }

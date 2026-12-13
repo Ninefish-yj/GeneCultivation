@@ -37,6 +37,9 @@ namespace Code
             Core.DSConfigManager.LoadConfig();
             Code.Core.BootTrace.Step("Step2 LoadConfig");
 
+            Code.UI.UILocalization.SyncLanguage();
+            Code.Core.BootTrace.Step("Step2.1 SyncLanguage " + Code.UI.UILocalization.CurrentLanguage);
+
             LoadCultivationConfig();
 
             TraitManager.RegisterAllTraits();

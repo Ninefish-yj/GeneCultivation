@@ -464,17 +464,17 @@ namespace Code.UI
 
         private static string Bi(string pCz, string pEn)
         {
-            return UILocalization.CurrentLanguage == "en" ? pEn : pCz;
+            return UILocalization.IsEnglishUI ? pEn : pCz;
         }
 
         private static string SeriesName(int pIndex)
         {
-            return UILocalization.CurrentLanguage == "en" ? SeriesEn[pIndex] : SeriesCz[pIndex];
+            return UILocalization.IsEnglishUI ? SeriesEn[pIndex] : SeriesCz[pIndex];
         }
 
         private static string DisplayName(AbilityCodexEntry pEntry)
         {
-            if (UILocalization.CurrentLanguage == "en" && !string.IsNullOrEmpty(pEntry.NameEn)) return pEntry.NameEn;
+            if (UILocalization.IsEnglishUI && !string.IsNullOrEmpty(pEntry.NameEn)) return pEntry.NameEn;
             return pEntry.Name;
         }
 

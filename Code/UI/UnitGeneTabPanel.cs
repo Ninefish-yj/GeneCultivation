@@ -180,7 +180,7 @@ namespace Code.UI
             Actor actor = _boundActor;
             if (actor == null) return;
 
-            bool en = UILocalization.CurrentLanguage == "en";
+            bool en = UILocalization.IsEnglishUI;
             bool hostMounted = _container != null && GenomeEditorHost.EnsureHost(actor, _container);
             if (hostMounted)
             {

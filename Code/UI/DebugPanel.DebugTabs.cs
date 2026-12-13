@@ -245,7 +245,7 @@ namespace Code.UI
             if (GUILayout.Button(UILocalization.Get("debug_actor_unlock_truth"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 CultivationData.UnlockElement(actor, "gene_super_source");
-                SetStatus(UILocalization.CurrentLanguage == "en" ? "Source gene unlocked" : "本源基因已解锁");
+                SetStatus(UILocalization.IsEnglishUI ? "Source gene unlocked" : "本源基因已解锁");
             }
             if (GUILayout.Button(UILocalization.Get("debug_actor_export"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
@@ -481,7 +481,7 @@ namespace Code.UI
         }
         private static string DebugPietyTierName(Code.Realm.VanillaIntegration.BelieverTier tier)
         {
-            bool isEnglish = UILocalization.CurrentLanguage == "en";
+            bool isEnglish = UILocalization.IsEnglishUI;
             switch (tier)
             {
                 case Code.Realm.VanillaIntegration.BelieverTier.Saint:   return isEnglish ? "Saint" : "圣徒";

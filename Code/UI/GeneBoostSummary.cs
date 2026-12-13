@@ -50,7 +50,7 @@ namespace Code.UI
         {
             var lines = new List<BoostLine>();
             if (actor == null) return lines;
-            bool en = UILocalization.CurrentLanguage == "en";
+            bool en = UILocalization.IsEnglishUI;
 
             AddPct(lines, en ? "Gene: ATK" : UILocalization.Get("boost_gene_atk"),
                 GeneExpressionSystem.GetIndividualEffectSum(actor, GeneEffectType.AttackBonus));
@@ -122,7 +122,7 @@ namespace Code.UI
         public static void Draw(Actor actor)
         {
             if (actor == null) return;
-            bool en = UILocalization.CurrentLanguage == "en";
+            bool en = UILocalization.IsEnglishUI;
 
             var lines = Summarize(actor);
             if (lines.Count == 0)

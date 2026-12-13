@@ -53,7 +53,7 @@ namespace Code.UI
 				GUILayout.ExpandWidth(true), GUILayout.Height(Mathf.Max(4f, UIScale.Px(5f))));
 			CosmicWidgets.ProgressTrack(progressBar, (float)unlockedRealmCount / 13f, CosmicCanvas.Gold);
 			GUILayout.Space(10f);
-			DSGUIHelper.ColoredLabel(UILocalization.CurrentLanguage == "en" ? "Select a realm card to view its details" : UILocalization.Get("codex_click_tier_card"), DSUITheme.SecondaryText, _currentFontSize - 2, (FontStyle)0);
+			DSGUIHelper.ColoredLabel(UILocalization.IsEnglishUI ? "Select a realm card to view its details" : UILocalization.Get("codex_click_tier_card"), DSUITheme.SecondaryText, _currentFontSize - 2, (FontStyle)0);
 			GUILayout.Space(12f);
 			if (_selectedRealmTier > 0)
 			{
@@ -66,9 +66,9 @@ namespace Code.UI
 					DSGUIHelper.ColoredLabel(realmFeatureDescription, new Color(0.85f, 0.85f, 0.85f, 1f), _currentFontSize - 2, (FontStyle)0);
 				}
 				GUILayout.Space(8f);
-				DrawInfoRow(UILocalization.CurrentLanguage == "en" ? "Combat" : UILocalization.Get("codex_combat"), "x" + RealmFeatures.GetRealmCombatMultiplier(selectedTier).ToString("F1"), "#FF6060");
-				DrawInfoRow(UILocalization.CurrentLanguage == "en" ? "Defense" : UILocalization.Get("codex_defense"), "x" + RealmFeatures.GetRealmDefenseMultiplier(selectedTier).ToString("F1"), "#6090FF");
-				DrawInfoRow(UILocalization.CurrentLanguage == "en" ? "Cultivation" : UILocalization.Get("codex_cultivation"), "x" + RealmFeatures.GetRealmCultivationEfficiency(selectedTier).ToString("F1"), "#60FF90");
+				DrawInfoRow(UILocalization.IsEnglishUI ? "Combat" : UILocalization.Get("codex_combat"), "x" + RealmFeatures.GetRealmCombatMultiplier(selectedTier).ToString("F1"), "#FF6060");
+				DrawInfoRow(UILocalization.IsEnglishUI ? "Defense" : UILocalization.Get("codex_defense"), "x" + RealmFeatures.GetRealmDefenseMultiplier(selectedTier).ToString("F1"), "#6090FF");
+				DrawInfoRow(UILocalization.IsEnglishUI ? "Cultivation" : UILocalization.Get("codex_cultivation"), "x" + RealmFeatures.GetRealmCultivationEfficiency(selectedTier).ToString("F1"), "#60FF90");
 				string realmStatsText = BuildRealmStatsText(selectedTier);
 				if (!string.IsNullOrEmpty(realmStatsText))
 				{
@@ -79,20 +79,20 @@ namespace Code.UI
 			break;
 		}
 		case Tab.Stats:
-			DSGUIHelper.ColoredLabel(UILocalization.CurrentLanguage == "en" ? "Global statistics of civilizations and cultivation" : UILocalization.Get("codex_global_stats"), DSUITheme.BodyText, _currentFontSize - 1, (FontStyle)0);
+			DSGUIHelper.ColoredLabel(UILocalization.IsEnglishUI ? "Global statistics of civilizations and cultivation" : UILocalization.Get("codex_global_stats"), DSUITheme.BodyText, _currentFontSize - 1, (FontStyle)0);
 			break;
 		case Tab.Abilities:
 			DrawAbilityFilterPanel();
 			break;
 		case Tab.Sect:
 			if (!IsTabVisible(Tab.Sect)) break;
-			DSGUIHelper.ColoredLabel(UILocalization.CurrentLanguage == "en" ? "Factions and camps across the map" : UILocalization.Get("codex_factions"), DSUITheme.BodyText, _currentFontSize - 1, (FontStyle)0);
+			DSGUIHelper.ColoredLabel(UILocalization.IsEnglishUI ? "Factions and camps across the map" : UILocalization.Get("codex_factions"), DSUITheme.BodyText, _currentFontSize - 1, (FontStyle)0);
 			break;
 		case Tab.Disaster:
-			DSGUIHelper.ColoredLabel(UILocalization.CurrentLanguage == "en" ? "Records of world-threatening disasters" : UILocalization.Get("codex_world_threat"), DSUITheme.BodyText, _currentFontSize - 1, (FontStyle)0);
+			DSGUIHelper.ColoredLabel(UILocalization.IsEnglishUI ? "Records of world-threatening disasters" : UILocalization.Get("codex_world_threat"), DSUITheme.BodyText, _currentFontSize - 1, (FontStyle)0);
 			break;
 		case Tab.Divine:
-			DSGUIHelper.ColoredLabel(UILocalization.CurrentLanguage == "en" ? "The final layers of the path to godhood" : UILocalization.Get("codex_singularity_final"), DSUITheme.BodyText, _currentFontSize - 1, (FontStyle)0);
+			DSGUIHelper.ColoredLabel(UILocalization.IsEnglishUI ? "The final layers of the path to godhood" : UILocalization.Get("codex_singularity_final"), DSUITheme.BodyText, _currentFontSize - 1, (FontStyle)0);
 			break;
 		}
 		GUILayout.EndVertical();
@@ -380,7 +380,7 @@ namespace Code.UI
 			if (string.IsNullOrEmpty(traitId)) return "";
 			ActorTrait trait = AssetManager.traits.get(traitId);
 			if (trait == null || trait.base_stats == null) return "";
-			bool en = UILocalization.CurrentLanguage == "en";
+			bool en = UILocalization.IsEnglishUI;
 			string[][] statDefs = new string[][]
 			{
 				new string[] { "damage", en ? "Atk" : "攻击" },

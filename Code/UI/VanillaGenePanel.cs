@@ -11,7 +11,7 @@ namespace Code.UI
         public static bool DrawSourceLine(Actor actor)
         {
             var contributions = GeneContributionCollector.Collect(actor);
-            bool en = UILocalization.CurrentLanguage == "en";
+            bool en = UILocalization.IsEnglishUI;
             if (contributions == null || contributions.Count == 0)
             {
                 GUI.color = new Color(0.5f, 0.5f, 0.5f);

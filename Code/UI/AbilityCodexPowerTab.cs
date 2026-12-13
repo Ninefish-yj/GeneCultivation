@@ -154,7 +154,7 @@ namespace Code.UI
             if (button == null || button.gameObject == null) return;
             try
             {
-                string tipText = UILocalization.CurrentLanguage == "en" ? enText : zhText;
+                string tipText = UILocalization.IsEnglishUI ? enText : zhText;
 
                 var tipButton = button.gameObject.GetComponent<TipButton>();
                 if (tipButton == null)

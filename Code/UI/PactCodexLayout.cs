@@ -168,7 +168,7 @@ namespace Code.UI
 		private static string Continuation(string pTitle)
 		{
 			if (string.IsNullOrEmpty(pTitle)) return "";
-			return pTitle + (UILocalization.CurrentLanguage == "en" ? " (cont.)" : "（续）");
+			return pTitle + (UILocalization.IsEnglishUI ? " (cont.)" : "（续）");
 		}
 	}
 }

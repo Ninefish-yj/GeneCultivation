@@ -76,7 +76,7 @@ namespace Code.Realm
 
         public static string GetRealmFeatureDescription(int tier)
         {
-            return UILocalization.CurrentLanguage == "en" ? GetRealmFeatureDescriptionEn(tier) : GetRealmFeatureDescriptionZh(tier);
+            return UILocalization.IsEnglishUI ? GetRealmFeatureDescriptionEn(tier) : GetRealmFeatureDescriptionZh(tier);
         }
 
 

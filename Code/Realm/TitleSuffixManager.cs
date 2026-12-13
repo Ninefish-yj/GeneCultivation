@@ -198,7 +198,7 @@ namespace Code.Realm
                 if (tier < 1 || tier > 11) return "";
 
                 string tierName = UILocalization.GetTierName(tier);
-                bool en = UILocalization.CurrentLanguage == "en";
+                bool en = UILocalization.IsEnglishUI;
                 return en ? $"{tierName} King" : $"{tierName}之王";
             }
             catch { return ""; }
@@ -225,7 +225,7 @@ namespace Code.Realm
                 string rankKing = GetRankKingTitle(actor);
                 if (!string.IsNullOrEmpty(rankKing))
                 {
-                    bool en = UILocalization.CurrentLanguage == "en";
+                    bool en = UILocalization.IsEnglishUI;
                     string sep = en ? " · " : "·";
                     return string.IsNullOrEmpty(baseTitle) ? rankKing : $"{rankKing}{sep}{baseTitle}";
                 }
@@ -373,7 +373,7 @@ namespace Code.Realm
             int stemIdx, sufIdx;
             if (!int.TryParse(parts[1], out stemIdx) || !int.TryParse(parts[2], out sufIdx)) return null;
 
-            bool en = UILocalization.CurrentLanguage == "en";
+            bool en = UILocalization.IsEnglishUI;
             var stemMap = en ? _elementStemMapEn : _elementStemMap;
             string[] stems;
             if (!stemMap.TryGetValue(geneId, out stems) || stems == null || stems.Length == 0)
@@ -432,7 +432,7 @@ namespace Code.Realm
 
                 string chosenId = pool[UnityEngine.Random.Range(0, pool.Count)];
 
-                bool en = UILocalization.CurrentLanguage == "en";
+                bool en = UILocalization.IsEnglishUI;
                 var stemMap = en ? _elementStemMapEn : _elementStemMap;
                 string[] stems;
                 string stemKey = NormalizeGeneIdForStem(chosenId);

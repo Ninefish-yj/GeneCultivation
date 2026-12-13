@@ -225,14 +225,14 @@ namespace Code.UI
             TipButton tip = newTab.GetComponent<TipButton>();
             if (tip != null)
             {
-                tip.textOnClick = UILocalization.CurrentLanguage == "en" ? "Gene" : UILocalization.Get("unit_gene_tab");
+                tip.textOnClick = UILocalization.IsEnglishUI ? "Gene" : UILocalization.Get("unit_gene_tab");
                 tip.textOnClickDescription = "gc_unit_gene_tab_desc";
                 try
                 {
                     if (!LocalizedTextManager.stringExists("gc_unit_gene_tab_desc"))
                     {
                         LocalizedTextManager.add("gc_unit_gene_tab_desc",
-                            UILocalization.CurrentLanguage == "en"
+                            UILocalization.IsEnglishUI
                                 ? "Gene cultivation overview"
                                 : UILocalization.Get("unit_gene_tab_desc"),
                             false, "", false);
@@ -367,7 +367,7 @@ namespace Code.UI
             if (WorldTipField == null || tab == null) return;
             try
             {
-                string tipText = UILocalization.CurrentLanguage == "en" ? "Gene" : UILocalization.Get("unit_gene_tab");
+                string tipText = UILocalization.IsEnglishUI ? "Gene" : UILocalization.Get("unit_gene_tab");
                 WorldTipField.SetValue(tab, tipText);
             }
             catch { }
@@ -460,7 +460,7 @@ namespace Code.UI
         {
             if (LocalizedTextManager.stringExists("gc_unit_gene_tab_desc")) return;
             string body;
-            try { body = UILocalization.CurrentLanguage == "en" ? "Gene cultivation overview" : UILocalization.Get("unit_gene_tab_desc"); }
+            try { body = UILocalization.IsEnglishUI ? "Gene cultivation overview" : UILocalization.Get("unit_gene_tab_desc"); }
             catch { body = "Gene cultivation overview"; }
             if (string.IsNullOrEmpty(body)) body = "Gene cultivation overview";
             LocalizedTextManager.add("gc_unit_gene_tab_desc", body, false, "", false);
