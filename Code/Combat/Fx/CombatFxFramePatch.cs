@@ -63,6 +63,10 @@ namespace Code.Combat.Fx
                     catch (System.Exception e) { Code.Core.Safe.Report("CombatFx.core", e); }
                     try { Code.Realm.AbilityCodex.AbilitySystemManager.Tick(step); }
                     catch (System.Exception e) { Code.Core.Safe.Report("AbilitySystem", e); }
+                    try { Code.Combat.Fx.PxStage.Tick(step); }
+                    catch (System.Exception e) { Code.Core.Safe.Report("PxStage", e); }
+                    try { Code.Combat.Fx.PxPassiveFx.Tick(step); }
+                    catch (System.Exception e) { Code.Core.Safe.Report("PxPassive", e); }
                     finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxCore, fxT0); }
                 }
 

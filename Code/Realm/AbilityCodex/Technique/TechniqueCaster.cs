@@ -1,4 +1,4 @@
-﻿using Code.Combat.Fx;
+using Code.Combat.Fx;
 using Code.Data;
 using UnityEngine;
 
@@ -73,12 +73,23 @@ namespace Code.Realm.AbilityCodex
 
             AbilityCostEngine.Pay(pCaster, entry);
 
-            // 演出先行，结算紧随：与途径释放保持同一顺序。招式有专属编排时走专属，缺专属才回退通用五类。
-            try
+            // 演出先行，结算紧随：与途径释放保持同一顺序。
+            // 像素层优先（当前只接线「燎刃」一条，见 PxTechniqueTable）；表里没有或未起层则回退既有四拍图元。
+            bool pxShown = false;
+            try { pxShown = Code.Combat.Fx.PxTechniqueFx.Show(ctx, pDef); }
+            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[Technique] pxfx " + ex.Message); }
+            if (!pxShown)
             {
-                if (!TechniqueShow.Play(ctx, pDef)) AbilityCodexShow.Play(ctx);
+                try
+                {
+                    if (!TechniqueShow.Play(ctx, pDef)) AbilityCodexShow.Play(ctx);
+                }
+                catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[Technique] show " + ex.Message); }
             }
-            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[Technique] show " + ex.Message); }
+
+            // 途径常驻显化的登记点：只在真正参与战斗的单位上登记，不做全单位轮询。
+            try { Code.Combat.Fx.PxPassiveFx.Track(pCaster); }
+            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[Technique] track " + ex.Message); }
 
             try { AbilityKit.ExecuteDefault(ctx); }
             catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[Technique] resolve " + ex.Message); }

@@ -1,4 +1,4 @@
-﻿
+
 using System.Collections.Generic;
 using Code.Combat.Fx;
 using Code.Combat.Moves;
@@ -293,6 +293,10 @@ namespace Code.Realm.AbilityCodex
 
                 try { system.OnHit(ctx, pVictim); }
                 catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] hit " + entry.Id + " " + ex.Message); }
+
+                // 像素层：命中瞬间的被动显化（001 出手余火 / 007 短促神光），常驻层不在事件里铺。
+                try { Code.Combat.Fx.PxPassiveFx.OnHit(pAttacker, pVictim, entry.Id); }
+                catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] pxhit " + entry.Id + " " + ex.Message); }
             }
             catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] notifyHit " + ex.Message); }
         }
@@ -324,6 +328,9 @@ namespace Code.Realm.AbilityCodex
                 try { mult = system.OnStruck(ctx, pAttacker, pIncomingDamage); }
                 catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] struck " + entry.Id + " " + ex.Message); }
                 finally { _struckDepth--; }
+
+                try { Code.Combat.Fx.PxPassiveFx.OnStruck(pVictim, entry.Id); }
+                catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] pxstruck " + entry.Id + " " + ex.Message); }
                 return mult;
             }
             catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] notifyStruck " + ex.Message); return 1f; }
