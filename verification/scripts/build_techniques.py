@@ -11,6 +11,8 @@ import glob
 import io
 import json
 import os
+import subprocess
+import tempfile
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -23,6 +25,10 @@ OUT_HTML = os.path.join(ROOT, "verification", "techniques.html")
 IMPLEMENTED = {
     "tq_liaoren": ("px-tech-liaoren", "out/liaoren", "sword-slash.gif"),
     "tq_liushi": ("px-tech-liushi", "out/liushi", "fireball.gif"),
+    "tq_yinran": ("px-tech-yinran", "out/yinran", "fire-ring.gif"),
+    "tq_tuihuo": ("px-tech-tuihuo", "out/tuihuo", "poof.gif"),
+    "tq_yuwen": ("px-tech-yuwen", "out/yuwen", "divine-shield.gif"),
+    "tq_furan": ("px-tech-furan", "out/furan", "hex-sigil.gif"),
 }
 
 
@@ -40,13 +46,60 @@ def png_b64(img, size=None):
 
 
 def load_frames(fx_dir):
+    """返回 (PPM 路径列表, RGB 帧列表, 缩略 PNG b64 列表)。帧为不透明 RGB，无底透明。"""
     files = sorted(glob.glob(os.path.join(ROOT, fx_dir, "f*.ppm")))
-    full, thumb = [], []
+    rgb, thumb = [], []
     for p in files:
-        im = quantize(Image.open(p).convert("RGB"))
-        full.append(png_b64(im))
-        thumb.append(png_b64(im, size=(48, 48)))
-    return full, thumb
+        im = Image.open(p).convert("RGB")
+        rgb.append(im)
+        thumb.append(png_b64(quantize(im), size=(48, 48)))
+    return files, rgb, thumb
+
+
+def encode_gif(src_files, fps, work_dir):
+    """ffmpeg 编码无限循环 GIF：保留全部重复持有帧（Pillow 会把相邻同帧合并丢帧）；
+    palettegen 自适应 256 色板 + 无抖动，保火焰暖色与暗部，不引入冷蓝。
+    返回 (gif bytes, 平均每帧 delay ms)。"""
+    pattern = os.path.join(os.path.dirname(src_files[0]), "f%04d.ppm")
+    out_path = os.path.join(work_dir, "anim.gif")
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(fps), "-i", pattern,
+         "-filter_complex",
+         "[0:v]palettegen=stats_mode=single:max_colors=256[pal];"
+         "[0:v][pal]paletteuse=dither=none:new=1",
+         "-loop", "0", out_path],
+        check=True, capture_output=True,
+    )
+    with open(out_path, "rb") as f:
+        return f.read(), round(1000 / fps)
+
+
+def verify_gif(raw, expect_frames, fps):
+    """回读 GIF：帧数一致、loop=0、平均 delay 符合 fps、非首帧死图。
+    允许末尾连续回到黑场的持空帧（与底子一致的淡出尾巴），但活动段内不允许夹空帧。"""
+    im = Image.open(io.BytesIO(raw))
+    assert im.n_frames == expect_frames, f"frames {im.n_frames} != {expect_frames}"
+    assert im.info.get("loop", 0) == 0, f"loop={im.info.get('loop')}"
+    durs = []
+    sigs = []
+    boxes = []
+    for i in range(im.n_frames):
+        im.seek(i)
+        frame = im.convert("RGB")
+        durs.append(im.info.get("duration"))
+        sigs.append(tuple(frame.getdata()))
+        boxes.append(frame.getbbox() is not None)
+    if not any(boxes):
+        raise AssertionError("整段全空")
+    first, last = boxes.index(True), len(boxes) - 1 - boxes[::-1].index(True)
+    for i in range(first + 1, last):
+        if not boxes[i]:
+            raise AssertionError(f"活动段内第 {i} 帧为空")
+    avg = sum(durs) / len(durs)
+    expect = 1000 / fps
+    assert abs(avg - expect) <= 5, f"avg delay {avg:.1f}ms != {expect:.1f}ms"
+    assert len(set(sigs)) > 1, "GIF 帧间无差异（首帧死图）"
+    return im.n_frames, avg
 
 
 HTML = """<!DOCTYPE html>
@@ -106,10 +159,10 @@ HTML = """<!DOCTYPE html>
 <div class="layout">
   <section class="strip" id="strip" aria-label="帧条"></section>
   <section class="player">
-    <img id="big" alt="特效大屏播放">
+    <img id="big" alt="特效大屏循环播放" src="">
     <div class="row">
-      <button class="ctl" id="play">暂停</button>
-      <span id="counter">帧 0</span>
+      <button class="ctl" id="replay">重播</button>
+      <span id="counter"></span>
       <span id="meta-line"></span>
     </div>
   </section>
@@ -141,7 +194,7 @@ const strip = document.getElementById("strip");
 const big = document.getElementById("big");
 const counter = document.getElementById("counter");
 const metaLine = document.getElementById("meta-line");
-const playBtn = document.getElementById("play");
+const replayBtn = document.getElementById("replay");
 const oursTitle = document.getElementById("ours-title");
 const upTitle = document.getElementById("up-title");
 const oursVis = document.getElementById("ours-vis");
@@ -149,8 +202,10 @@ const upVis = document.getElementById("up-vis");
 const oursNotes = document.getElementById("ours-notes");
 const swatches = document.getElementById("swatches");
 
-let cur = 0, frame = 0, playing = true, timer = null, dragging = false;
+let cur = 0, dragging = false;
 const buttons = [];
+
+function animSrc(){ return `data:image/gif;base64,${D.techs[cur].anim}`; }
 
 function buildStrip(){
   strip.innerHTML = "";
@@ -159,7 +214,7 @@ function buildStrip(){
   for(let i=0;i<t.thumbs.length;i++){
     const b=document.createElement("button");
     b.innerHTML=`<img src="data:image/png;base64,${t.thumbs[i]}" alt="帧 ${i}">`;
-    b.addEventListener("click",()=>{select(i,true);});
+    b.addEventListener("click",()=>{ buttons.forEach(x=>x.classList.remove("on")); b.classList.add("on"); });
     strip.appendChild(b);
     buttons.push(b);
   }
@@ -167,13 +222,14 @@ function buildStrip(){
 
 function render(){
   const t = D.techs[cur];
-  big.src=`data:image/png;base64,${t.frames[frame]}`;
-  oursVis.src=big.src;
-  upVis.src=`data:image/gif;base64,${t.upstream}`;
-  counter.textContent=`帧 ${frame} / ${t.frames.length}`;
-  metaLine.textContent=`${t.durationSec}s · ${t.fps}fps · 底子 ${t.baseFx}（${t.matchLevel}）`;
-  oursTitle.textContent=`本条 · ${t.name} ${t.nameEn}`;
-  upTitle.textContent=`上游 · ${t.baseFx} 原版`;
+  const src = animSrc();
+  big.src = src;
+  oursVis.src = src;
+  upVis.src = `data:image/gif;base64,${t.upstream}`;
+  counter.textContent = `共 ${t.frameCount} 帧 · 原生循环`;
+  metaLine.textContent = `${t.durationSec}s · ${t.fps}fps · 底子 ${t.baseFx}（${t.matchLevel}）`;
+  oursTitle.textContent = `本条 · ${t.name} ${t.nameEn}`;
+  upTitle.textContent = `上游 · ${t.baseFx} 原版`;
   oursNotes.innerHTML = "";
   const notes = [t.diff];
   if(t.missing) notes.push("缺几何：" + t.missing);
@@ -186,44 +242,32 @@ function render(){
     el.innerHTML=`<i style="background:${h}"></i><span><b>${h}</b></span>`;
     swatches.appendChild(el);
   });
-  buttons.forEach((b,idx)=>b.classList.toggle("on",idx===frame));
 }
 
-function select(i, pause){
-  const t=D.techs[cur];
-  frame=((i%t.frames.length)+t.frames.length)%t.frames.length;
-  if(pause) setPlaying(false);
-  render();
-}
-
-function setPlaying(p){
-  playing=p;
-  playBtn.textContent=playing?"暂停":"播放";
-  if(playing){
-    clearInterval(timer);
-    timer=setInterval(()=>{
-      const t=D.techs[cur];
-      frame=(frame+1)%t.frames.length; render();
-    },1000/t.fps);
-  }else{ clearInterval(timer); }
+function replay(){
+  const src = animSrc();
+  big.src = ""; oursVis.src = "";
+  requestAnimationFrame(()=>{ big.src = src; oursVis.src = src; });
 }
 
 D.techs.forEach((t,i)=>{
   const b=document.createElement("button");
   b.textContent=`${t.name} · ${t.id}`;
-  b.addEventListener("click",()=>{cur=i;frame=0;buildStrip();render();});
+  b.addEventListener("click",()=>{
+    cur=i; buildStrip(); render();
+    [...tabs.children].forEach((x,k)=>x.classList.toggle("on",k===i));
+  });
   tabs.appendChild(b);
   if(i===0) b.classList.add("on");
-  b.addEventListener("click",()=>{[...tabs.children].forEach((x,k)=>x.classList.toggle("on",k===i));});
 });
 
-strip.addEventListener("pointerdown",e=>{dragging=true;strip.setPointerCapture(e.pointerId);scrub(e);});
-strip.addEventListener("pointermove",e=>{if(dragging)scrub(e);});
+strip.addEventListener("pointerdown",e=>{dragging=true;strip.setPointerCapture(e.pointerId);tap(e);});
+strip.addEventListener("pointermove",e=>{if(dragging)tap(e);});
 strip.addEventListener("pointerup",()=>dragging=false);
-function scrub(e){const t=e.target.closest("button");if(t)select(buttons.indexOf(t),true);}
+function tap(e){const t=e.target.closest("button");if(t){buttons.forEach(x=>x.classList.remove("on"));t.classList.add("on");}}
 
-playBtn.addEventListener("click",()=>setPlaying(!playing));
-buildStrip(); render(); setPlaying(true);
+replayBtn.addEventListener("click",replay);
+buildStrip(); render();
 </script>
 </body>
 </html>
@@ -240,11 +284,15 @@ def main():
             if t["id"] not in IMPLEMENTED:
                 continue
             fx_id, fx_dir, gif = IMPLEMENTED[t["id"]]
-            frames, thumbs = load_frames(fx_dir)
+            src_files, rgb, thumbs = load_frames(fx_dir)
+            d = t["fxDesign"]
+            with tempfile.TemporaryDirectory() as work_dir:
+                raw, delay = encode_gif(src_files, d["fps"], work_dir)
+                n, avg_delay = verify_gif(raw, len(rgb), d["fps"])
             gif_path = os.path.join(GIF_DIR, gif)
             with open(gif_path, "rb") as gf:
                 gif_b64 = base64.b64encode(gf.read()).decode("ascii")
-            d = t["fxDesign"]
+            print(f"  {t['id']}: GIF {n} 帧 · 均 {avg_delay:.1f}ms/帧 · {len(raw)/1024:.0f} KiB")
             techs.append({
                 "fxId": fx_id,
                 "id": t["id"],
@@ -261,7 +309,9 @@ def main():
                 "sparks": t["sparks"],
                 "durationSec": d["durationSec"],
                 "fps": d["fps"],
-                "frames": frames,
+                "frameCount": n,
+                "avgDelayMs": round(avg_delay, 1),
+                "anim": base64.b64encode(raw).decode("ascii"),
                 "thumbs": thumbs,
                 "upstream": gif_b64,
             })
