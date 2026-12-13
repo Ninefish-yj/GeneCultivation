@@ -139,6 +139,25 @@ namespace Code.Combat.Fx.PixelFx
                         else p.Y = ny;
                         continue;
                     }
+                    case PxKind.Brand:
+                    {
+                        // 燃烧的碎块：抛弧、拖火，落地时点起一小摊火
+                        p.VY += Gravity * 0.8f * dt;
+                        p.VX -= p.VX * 0.9f * dt;
+                        if (r.Chance(0.9f * Math.Min(1f, dt * 60f)))
+                            Spawn(PxKind.Fire, p.X, p.Y, p.VX * 0.1f + r.Range(-7f, 7f), p.VY * 0.1f - 10f,
+                                r.Range(0.16f, 0.32f), 0u, r.Range(0.9f, 1.7f) * (0.5f + p.K * 0.6f), 0f,
+                                r.Chance(0.4f) ? PxFlag.Smokes : PxFlag.None);
+                        float g = _ground(p.X), ny = p.Y + p.VY * dt;
+                        p.X += p.VX * dt;
+                        if (p.VY > 0f && p.Y <= g && ny >= g)
+                        {
+                            if (_onLand != null) _onLand(p.X, g);
+                            _list.RemoveAt(i);
+                        }
+                        else p.Y = ny;
+                        continue;
+                    }
                     case PxKind.Streak:
                         p.VX += p.VX * 3f * dt;
                         p.VY += p.VY * 3f * dt;
@@ -401,6 +420,25 @@ namespace Code.Combat.Fx.PixelFx
                         : u < 0.7f ? ramp[n - 3]
                         : ramp[n - 4];
                     p.Dot(cx + ca * (r - o), cy + sa * (r - o) * sy, c, k * (u < 0.4f ? 1.2f : 1.15f - u));
+                }
+            }
+        }
+
+        /// <summary>英雄帧的星芒：八向光芒，内段白热、外段按 ramp 退色。</summary>
+        public static void Flare(PxPainter p, float x, float y, float len, float k, uint[] ramp)
+        {
+            if (len < 1f) return;
+            int n = ramp.Length;
+            for (int i = 0; i < 8; i++)
+            {
+                float an = i * (float)Math.PI / 4f;
+                float l = i % 4 == 0 ? len : i % 2 == 0 ? len * 0.6f : len * 0.3f;
+                float ca = (float)Math.Cos(an), sa = (float)Math.Sin(an);
+                for (float d = 0f; d <= l; d += 0.5f)
+                {
+                    float u = d / l;
+                    uint c = u < 0.35f ? PxColor.White : u < 0.7f ? ramp[n - 2] : ramp[n - 3];
+                    p.Dot(x + ca * d, y + sa * d, c, u < 0.6f ? 1f : k * 1.5f * (1f - u) + 0.2f);
                 }
             }
         }
