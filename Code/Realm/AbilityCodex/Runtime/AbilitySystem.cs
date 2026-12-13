@@ -48,6 +48,15 @@ namespace Code.Realm.AbilityCodex
         internal virtual float OnStruck(AbilityCastContext pCtx, Actor pAttacker, float pIncomingDamage) { return 1f; }
 
         internal virtual void OnTick(AbilityCastContext pCtx, float pDt) { }
+
+        /// <summary>场域：有单位踏进来。一次性的入场反应放这里，不要塞进每跳结算。</summary>
+        internal virtual void OnFieldEnter(AbilityCastContext pCtx, Actor pActor) { }
+
+        /// <summary>场域：单位仍留在场内，按节拍持续承用。dt 是本跳步长。</summary>
+        internal virtual void OnFieldStay(AbilityCastContext pCtx, Actor pActor, float pDt) { }
+
+        /// <summary>场域：单位离开（走出去、死掉、或被推开）。收尾放这里。</summary>
+        internal virtual void OnFieldExit(AbilityCastContext pCtx, Actor pActor) { }
         internal virtual void OnExpire(AbilityCastContext pCtx) { }
 
         /// <summary>被动触发冷却闸：未到点返回 false 且不推进计时；到点返回 true 并记下本次时刻。</summary>

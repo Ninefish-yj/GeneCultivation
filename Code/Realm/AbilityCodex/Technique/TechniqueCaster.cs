@@ -86,7 +86,11 @@ namespace Code.Realm.AbilityCodex
             // 首跳已由上一步打全额，这里只登记驻留，后续跳由场域节拍补。
             if (isField)
             {
-                try { AbilityKit.SpawnField(ctx, fieldRadius, pDef.Duration, 0.5f); }
+                try
+                {
+                    AbilityField field = AbilityKit.SpawnField(ctx, fieldRadius, pDef.Duration, 0.5f);
+                    if (field != null) field.Element = "fire";   // 场域主元素快照，供后续判定与演出读
+                }
                 catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[Technique] field " + ex.Message); }
             }
 

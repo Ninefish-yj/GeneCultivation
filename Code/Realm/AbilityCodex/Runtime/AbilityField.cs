@@ -1,4 +1,5 @@
 
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
@@ -25,6 +26,34 @@ namespace Code.Realm.AbilityCodex
         internal float Remaining;
         internal float SinceTick;
 
+        // 场内占用：进、留、离三件事的分界靠这份表，而不是靠每跳扫一遍全场。
+        private readonly Dictionary<long, Actor> _inside = new Dictionary<long, Actor>(16);
+        private readonly HashSet<long> _seen = new HashSet<long>();
+        private readonly List<Actor> _entered = new List<Actor>(8);
+        private readonly List<Actor> _left = new List<Actor>(8);
+
+        /// <summary>本跳新进入的单位（Sweep 后有效，下一个节拍前有效）。</summary>
+        internal IReadOnlyList<Actor> Entered { get { return _entered; } }
+
+        /// <summary>本跳离开的单位。</summary>
+        internal IReadOnlyList<Actor> Left { get { return _left; } }
+
+        /// <summary>在场单位数，供 UI 与判定读。</summary>
+        internal int Occupancy { get { return _inside.Count; } }
+
+        /// <summary>在场单位只读视图（id → 单位），节拍里做持续承用用。</summary>
+        internal IReadOnlyDictionary<long, Actor> Inside { get { return _inside; } }
+
+        /// <summary>场上是否还有活人；无人且已过最短存续，可提前收场。</summary>
+        internal bool HasLivingOccupant()
+        {
+            foreach (KeyValuePair<long, Actor> kv in _inside)
+            {
+                if (kv.Value != null && kv.Value.isAlive()) return true;
+            }
+            return false;
+        }
+
         internal AbilityField(AbilityCastContext pCtx, float pRadius, float pDuration, float pTickEvery, bool pDomainVisual = false)
         {
             Ctx = pCtx;
@@ -47,6 +76,46 @@ namespace Code.Realm.AbilityCodex
                 return Ctx.Caster.current_position;
             }
             return AnchorPos;
+        }
+
+        /// <summary>
+        /// 按本跳实测的周边单位刷新占用，产出进入/离开两份名单。
+        /// 判定用当前位置到锚点的直线距离，半径即 <see cref="Radius"/>，与演出环径同一口径。
+        /// </summary>
+        internal void Sweep(IList<Actor> pNearby)
+        {
+            _entered.Clear();
+            _left.Clear();
+            _seen.Clear();
+            if (pNearby == null) return;
+
+            Vector2 anchor = CurrentAnchor();
+            float r2 = Radius * Radius;
+            for (int i = 0; i < pNearby.Count; i++)
+            {
+                Actor a = pNearby[i];
+                if (a == null || !a.isAlive()) continue;
+                long id = a.getID();
+                Vector2 d = a.current_position - anchor;
+                if (d.sqrMagnitude > r2) continue;
+                _seen.Add(id);
+                if (!_inside.ContainsKey(id))
+                {
+                    _inside[id] = a;
+                    _entered.Add(a);
+                }
+            }
+
+            foreach (KeyValuePair<long, Actor> kv in _inside)
+            {
+                if (_seen.Contains(kv.Key)) continue;
+                _left.Add(kv.Value);
+            }
+            for (int i = 0; i < _left.Count; i++)
+            {
+                Actor a = _left[i];
+                if (a != null) _inside.Remove(a.getID());
+            }
         }
     }
 }

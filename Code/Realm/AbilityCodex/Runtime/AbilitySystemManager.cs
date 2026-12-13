@@ -1,4 +1,4 @@
-
+﻿
 using System.Collections.Generic;
 using Code.Combat.Fx;
 using Code.Combat.Moves;
@@ -53,8 +53,7 @@ namespace Code.Realm.AbilityCodex
                 {
                     float step = field.SinceTick;
                     field.SinceTick = 0f;
-                    try { field.Ctx.System.OnTick(field.Ctx, step); }
-                    catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] tick " + field.Ctx.Entry.Id + " " + ex.Message); }
+                    PulseyField(field, step);
                 }
                 if (field.Remaining <= 0f)
                 {
@@ -62,6 +61,50 @@ namespace Code.Realm.AbilityCodex
                     catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] expire " + field.Ctx.Entry.Id + " " + ex.Message); }
                     Fields.RemoveAt(i);
                 }
+            }
+        }
+
+        /// <summary>
+        /// 场域的一个节拍：先刷占用得出进出名单，再走进入/驻留/离开三件事，最后才是场内共用的节拍钩子。
+        /// 顺序固定——先知道谁进来了，才谈得上对进来的人做什么。
+        /// </summary>
+        private static void PulseyField(AbilityField pField, float pStep)
+        {
+            AbilitySystem system = pField.Ctx.System;
+            string id = pField.Ctx.Entry != null ? pField.Ctx.Entry.Id : "?";
+
+            try
+            {
+                WorldTile tile = World.world != null ? World.world.GetTileSimple(
+                    (int)pField.CurrentAnchor().x, (int)pField.CurrentAnchor().y) : null;
+                if (tile != null)
+                    pField.Sweep(Code.Core.WorldQuery.SnapshotNearby(tile, 16, pField.Radius + 2f, false));
+            }
+            catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] sweep " + id + " " + ex.Message); }
+
+            IReadOnlyList<Actor> entered = pField.Entered;
+            for (int i = 0; i < entered.Count; i++)
+            {
+                try { system.OnFieldEnter(pField.Ctx, entered[i]); }
+                catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] enter " + id + " " + ex.Message); }
+            }
+
+            try { system.OnTick(pField.Ctx, pStep); }
+            catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] tick " + id + " " + ex.Message); }
+
+            IReadOnlyList<Actor> left = pField.Left;
+            for (int i = 0; i < left.Count; i++)
+            {
+                try { system.OnFieldExit(pField.Ctx, left[i]); }
+                catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] exit " + id + " " + ex.Message); }
+            }
+
+            foreach (KeyValuePair<long, Actor> kv in pField.Inside)
+            {
+                Actor occupant = kv.Value;
+                if (occupant == null || !occupant.isAlive()) continue;
+                try { system.OnFieldStay(pField.Ctx, occupant, pStep); }
+                catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] stay " + id + " " + ex.Message); }
             }
         }
 
