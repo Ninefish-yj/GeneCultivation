@@ -6,24 +6,21 @@ using Xunit;
 namespace GeneCultivation.Tests
 {
     /// <summary>
-    /// 燎刃·月牙刃（px-tech-liaoren）样板自检：契约尺寸、四阶段出像素、
-    /// 月牙占画面 12–18%（不是细线、不是粒子云）、白芯每帧 ≤4px 且只亮 3 帧、
-    /// 配色只许四档、阶段之间不断档、末两帧清空。单类程序化，不叠其他特效。
+    /// 燎刃·火斩（px-tech-liaoren）样板自检：契约与 sword-slash 逐字一致（只换主色板），
+    /// 火色 + 火星色白名单内取色，不留任何冷蓝残留；同种子下像素分布与上游剑斩一致（形状复刻）。
     /// </summary>
     public class PixelFxTechLiaorenTests
     {
-        private static readonly HashSet<uint> Palette = new HashSet<uint>
+        private static readonly HashSet<uint> ForbiddenBlue = new HashSet<uint>
         {
-            0u,
-            PxColor.Hex("#FFFFFF"),
-            PxColor.Hex("#FF7A2A"),
-            PxColor.Hex("#8F2B10"),
-            PxColor.Hex("#1A1010")
+            PxColor.Hex("#212f6b"), PxColor.Hex("#2c58aa"), PxColor.Hex("#3a8bd8"),
+            PxColor.Hex("#62c8f4"), PxColor.Hex("#b8c9e8"), PxColor.Hex("#e8f1ff")
         };
 
-        private static PxFrame Step(PxEffectMeta meta, int frame, out IPxEffect fx)
+        private static PxFrame Step(string id, int frame)
         {
-            fx = PxEffects.Create(meta.Id);
+            PxEffectMeta meta = PxEffects.MetaOf(id);
+            var fx = PxEffects.Create(id);
             var buf = new PxFrame(meta.W, meta.H);
             var painter = new PxPainter(buf);
             float dt = 1f / meta.Fps;
@@ -40,107 +37,73 @@ namespace GeneCultivation.Tests
             return buf;
         }
 
+        private static int NonZero(PxFrame f)
+        {
+            int n = 0;
+            foreach (uint c in f.Color) if (c != 0u) n++;
+            return n;
+        }
+
         [Fact]
-        public void Meta_Contract_160_12s_36Frames()
+        public void Meta_MatchesSwordSlashVerbatim()
         {
             PxEffectMeta m = PxEffects.MetaOf("px-tech-liaoren");
+            PxEffectMeta s = PxEffects.MetaOf("sword-slash");
             Assert.NotNull(m);
-            Assert.Equal(160, m.W);
-            Assert.Equal(160, m.H);
-            Assert.Equal(80, m.Ox);
-            Assert.Equal(80, m.Oy);
-            Assert.Equal(1.2f, m.Duration, 3);
-            Assert.Equal(30, m.Fps);
-            Assert.Equal(36, (int)System.Math.Round(m.Duration * m.Fps));
+            Assert.Equal(s.W, m.W);
+            Assert.Equal(s.H, m.H);
+            Assert.Equal(s.Ox, m.Ox);
+            Assert.Equal(s.Oy, m.Oy);
+            Assert.Equal(s.Duration, m.Duration, 3);
+            Assert.Equal(s.Fps, m.Fps);
+            Assert.Equal((int)System.Math.Round(m.Duration * m.Fps),
+                (int)System.Math.Round(s.Duration * s.Fps));
         }
 
         [Fact]
-        public void Four_Stages_Each_Have_Pixels()
+        public void No_BlueResidue_AnyFrame()
         {
             PxEffectMeta m = PxEffects.MetaOf("px-tech-liaoren");
-            // 出刃 f1 / 挥出 f5 / 算账 f9 / 余温 f18
-            foreach (int frame in new[] { 1, 5, 9, 18 })
+            int frames = (int)System.Math.Round(m.Duration * m.Fps);
+            for (int f = 0; f < frames; f++)
             {
-                PxFrame buf = Step(m, frame, out _);
-                int nz = 0;
-                foreach (uint c in buf.Color) if (c != 0u) nz++;
-                Assert.True(nz > 0, "frame " + frame + " 无像素");
-            }
-        }
-
-        [Fact]
-        public void WhiteCore_BoundedPixels_And_FewFrames()
-        {
-            PxEffectMeta m = PxEffects.MetaOf("px-tech-liaoren");
-            uint white = PxColor.Hex("#FFFFFF");
-            int whiteFrames = 0;
-            bool sawFull = false;
-            for (int f = 0; f < 36; f++)
-            {
-                PxFrame buf = Step(m, f, out _);
-                int w = 0;
-                foreach (uint c in buf.Color) if (c == white) w++;
-                if (w > 0)
+                PxFrame buf = Step(m.Id, f);
+                foreach (uint c in buf.Color)
                 {
-                    whiteFrames++;
-                    Assert.True(w <= 4, "白芯像素 " + w);
-                    if (w == 4) sawFull = true;
+                    if (c == 0u) continue;
+                    Assert.False(ForbiddenBlue.Contains(c), "frame " + f + " 残留冷蓝 " + c);
+                    int r = (int)(c & 255u), g = (int)((c >> 8) & 255u), b = (int)((c >> 16) & 255u);
+                    // 火色系 R≥G≥B；蓝 dominant（B 明显高于 R）即残留冷色。
+                    Assert.True(b <= r + 8, "frame " + f + " 出现偏蓝像素 " + c);
                 }
             }
-            Assert.InRange(whiteFrames, 1, 3);
-            Assert.True(sawFull, "螺旋中心 4px 白芯缺失");
         }
 
         [Fact]
-        public void Colors_Stay_Inside_FourPalette()
+        public void Shape_Parity_WithSwordSlash_SameSeed()
         {
+            // 默认构造同为 seed 2：几何、粒子数与速度逐字复用，逐帧非零像素数应与上游剑斩一致。
             PxEffectMeta m = PxEffects.MetaOf("px-tech-liaoren");
-            for (int f = 0; f < 36; f++)
+            int frames = (int)System.Math.Round(m.Duration * m.Fps);
+            for (int f = 0; f < frames; f++)
             {
-                PxFrame buf = Step(m, f, out _);
-                foreach (uint c in buf.Color)
-                    Assert.True(Palette.Contains(c), "frame " + f + " 越界颜色 " + c);
+                int ours = NonZero(Step(m.Id, f));
+                int refSlash = NonZero(Step("sword-slash", f));
+                Assert.Equal(refSlash, ours);
             }
         }
 
         [Fact]
-        public void Crescent_Covers_Twelve_To_Eighteen_Percent_NoCloud()
+        public void Draws_AtSomeFrame()
         {
             PxEffectMeta m = PxEffects.MetaOf("px-tech-liaoren");
-            int max = 0;
-            for (int f = 0; f < 36; f++)
+            int frames = (int)System.Math.Round(m.Duration * m.Fps);
+            bool any = false;
+            for (int f = 0; f < frames; f++)
             {
-                PxFrame buf = Step(m, f, out _);
-                int nz = 0;
-                foreach (uint c in buf.Color) if (c != 0u) nz++;
-                if (nz > max) max = nz;
+                if (NonZero(Step(m.Id, f)) > 0) { any = true; break; }
             }
-            // 4096 像素：12% = 491，18% = 737；月牙最宽一帧须落在这一档。
-            Assert.InRange(max, 480, 790);
-        }
-
-        [Fact]
-        public void Stages_Are_Continuous_No_Empty_Frame()
-        {
-            PxEffectMeta m = PxEffects.MetaOf("px-tech-liaoren");
-            for (int f = 0; f <= 33; f++)
-            {
-                PxFrame buf = Step(m, f, out _);
-                int nz = 0;
-                foreach (uint c in buf.Color) if (c != 0u) nz++;
-                Assert.True(nz > 0, "frame " + f + " 断档");
-            }
-        }
-
-        [Fact]
-        public void LastTwoFrames_Empty()
-        {
-            PxEffectMeta m = PxEffects.MetaOf("px-tech-liaoren");
-            foreach (int f in new[] { 34, 35 })
-            {
-                PxFrame buf = Step(m, f, out _);
-                foreach (uint c in buf.Color) Assert.Equal(0u, c);
-            }
+            Assert.True(any, "整段无像素");
         }
     }
 }

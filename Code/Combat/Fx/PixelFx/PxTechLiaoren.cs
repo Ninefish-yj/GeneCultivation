@@ -1,269 +1,183 @@
 using System;
 using System.Collections.Generic;
 
-// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez）。
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 燎刃专属特效「月牙刃 · 余温线」：一根月牙刃是本条的视觉主体，余温线只是它的锋口。
-    /// 单类四阶段——出刃(0–0.08s) / 挥出(0.08–0.26s) / 算账(0.26–0.40s) / 余温(0.40–1.2s)。
-    /// 不叠任何现成特效、不出粒子云、不做大爆闪；配色四档：冷白 #FFFFFF / 亮橙 #FF7A2A / 暗红 #8F2B10 / 炭黑 #1A1010。
-    /// 160×160、1.2s、30fps 共 36 帧；全像素取整对齐，无半像素、无抗锯齿、无渐变；每帧只画当前阶段图元。
+    /// 燎刃·火斩（px-tech-liaoren）：几何、Swing 参数、粒子数与速度、帧结构、时长逐字复用
+    /// <see cref="PxSwordSlash"/>，只把主色板从蓝白冷色换成火色。无自绘图元逻辑。
+    /// 月牙两帧甩出，白热转暗红随尾冷却，刃口闪光并甩出火星。136×104、原点 (44, 92)、时长 0.75s 一次性。
+    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxTechLiaoren : IPxEffect
     {
-        public static readonly PxEffectMeta Meta = new PxEffectMeta(
-            "px-tech-liaoren", "燎刃·月牙刃", 160, 160, 80, 80, 1.2f, 30, "ground");
+        public static readonly PxEffectMeta Meta = new PxEffectMeta("px-tech-liaoren", "燎刃·火斩",
+            136, 104, 44, 92, 0.75f, 30, "ground");
 
-        private static readonly uint White = PxColor.Hex("#FFFFFF");
-        private static readonly uint Orange = PxColor.Hex("#FF7A2A");
-        private static readonly uint Ember = PxColor.Hex("#8F2B10");
-        private static readonly uint Coal = PxColor.Hex("#1A1010");
-
-        // 阶段时间锚（秒）。渲染第 i 帧的 _t ≈ (i+1)/fps。
-        private const float BladeEnd = 0.08f;   // 出刃
-        private const float SwingEnd = 0.26f;   // 挥出
-        private const float ScrewEnd = 0.40f;   // 算账
-        private const float SwingSpan = 0.176f; // 挥出实际扫完的跨度
-        private const float ScrewSpan = 0.107f; // 螺旋在阶段三末帧前拧满
-
-        // ---- 阶段一：刀身（局部坐标，原点画布中心）
-        private const float Gx = -36f, Gy = 38f;      // 握把
-        private const float BladeDx = 0.63f, BladeDy = -0.77f; // 刃指向（指向月牙起点）
-
-        // ---- 阶段二：月牙（以弧心 + 半径描述，前端为生长点）
-        private const float ArcX = 16f, ArcY = 34f, ArcR = 40f;
-        private const float Phi0 = -2.7925f;          // -160°
-        private const float SweepA = 2.6180f;         // 150°
-        private const float BodyW = 12.5f;            // 弧中部最宽（含 2px 锋口）
-
-        // ---- 阶段三：接触点（月牙向此收拢，螺旋在此拧成）
-        private const float Cx = 48f, Cy = 22f;
-        private const float SpiralTurns = 2.5f;
-        private const float SpiralB = 0.75f;
-
-        // 余温阶段落点（地面 4 个 2px 暗红点，确定性位置）。
-        private static readonly int[,] Embers =
+        private sealed class Streak
         {
-            { 48, 34 }, { 38, 42 }, { 58, 28 }, { 28, 40 }
-        };
+            public PxMeleeLib.Swing S;
+            public float A1;
+        }
 
+        private readonly uint[] _c;
+        private readonly int _n;
+        private readonly PxMath.Rng _rng;
+        private readonly PxParticles _ps;
+        private readonly Streak _a, _e;
+        private readonly float _tipX, _tipY, _tipDx, _tipDy;
         private float _t;
+        private bool _landed;
 
-        public PxTechLiaoren() { }
+        public PxTechLiaoren() : this(null, 2) { }
+
+        public PxTechLiaoren(uint[] palette, int seed)
+        {
+            var pal = palette ?? new[]
+            {
+                PxColor.Hex("#3A1008"), PxColor.Hex("#8F2B10"), PxColor.Hex("#C83E12"),
+                PxColor.Hex("#FF7A2A"), PxColor.Hex("#FFB05A"), PxColor.Hex("#FFE8C0"),
+                PxColor.Hex("#FFFFFF")
+            };
+            _c = PxColor.Fit(pal, 7);
+            _n = _c.Length;
+            _rng = new PxMath.Rng(seed);
+            _ps = new PxParticles(seed, x => 0f, new[]
+            {
+                PxColor.Hex("#fff3a6"), PxColor.Hex("#ffe26b"),
+                PxColor.Hex("#ff8a2a"), PxColor.Hex("#f2561d")
+            });
+
+            const float R0 = 42f, A0 = -2.55f, A1 = 0.95f;
+            _a = new Streak
+            {
+                S = new PxMeleeLib.Swing
+                {
+                    Cx = 6f, Cy = -26f, R = R0, Sy = 0.6f, Rot = -0.38f, A0 = A0, Dir = 1,
+                    Span = A1 - A0, W = 12f, T0 = 0f, Sweep = 0.06f, Hold = 0.06f, Trail = 0.24f, Ramp = _c
+                },
+                A1 = A1
+            };
+            var er = R0 * (33f / 42f);
+            var eRamp = new uint[6];
+            Array.Copy(_c, eRamp, 6);
+            _e = new Streak
+            {
+                S = new PxMeleeLib.Swing
+                {
+                    Cx = 6f, Cy = -26f, R = er, Sy = 0.6f, Rot = -0.38f,
+                    A0 = A0 + (A1 - A0) * 0.1f, Dir = 1,
+                    Span = A1 - A0, W = R0 * (4.5f / 42f), T0 = 0.017f, Sweep = 0.06f, Hold = 0.03f, Trail = 0.2f, Ramp = eRamp
+                },
+                A1 = A1 - (A1 - A0) * (0.15f / 3.5f)
+            };
+
+            var t0 = PxMeleeLib.OnSwing(_a.S, _a.S.R - _a.S.W * 0.3f, _a.A1);
+            var t1 = PxMeleeLib.OnSwing(_a.S, _a.S.R - _a.S.W * 0.3f, _a.A1 + 0.05f);
+            var dl = t1[0] - t0[0]; var dy = t1[1] - t0[1];
+            var l = (float)Math.Sqrt(dl * dl + dy * dy); if (l < 1e-6f) l = 1f;
+            _tipX = t0[0]; _tipY = t0[1]; _tipDx = dl / l; _tipDy = dy / l;
+        }
+
+        private void Crescent(PxPainter p, PxMeleeLib.Swing s, float ta, float L, float w, float age)
+        {
+            if (Math.Abs(L) < 0.02f || w < 0.3f) return;
+            var R = s.Ramp; int n = R.Length;
+            float dir = Math.Sign(L), span = Math.Abs(L);
+            float c = (float)Math.Cos(s.Rot), sn = (float)Math.Sin(s.Rot), B = s.R + 2f;
+            p.Shade(s.Cx - B, s.Cy - B, s.Cx + B, s.Cy + B, (x, y, o) =>
+            {
+                float dx = x - s.Cx, dy = y - s.Cy;
+                float lx = dx * c + dy * sn, ly = (-dx * sn + dy * c) / s.Sy;
+                float r = (float)Math.Sqrt(lx * lx + ly * ly);
+                if (r > s.R + 0.5f || r < s.R - w - 1f) return;
+                float u = (dir * (float)(Math.Atan2(ly, lx) - ta)) % PxMath.TAU;
+                if (u < 0f) u += PxMath.TAU;
+                if (u > span) return;
+                float v = u / span;
+                float ww = w * (float)Math.Pow(Math.Sin((float)Math.PI * (float)Math.Pow(v, 2.2f)), 0.6f);
+                if (ww < 0.35f) return;
+                float q = (s.R - r) / ww;
+                if (q < 0f || q > 1f) return;
+                int ci = q < 0.22f && age < 0.5f
+                    ? 0
+                    : (int)Math.Round(q * (n - 1) * 0.75f + age * 2.4f - v * 0.8f + 0.4f);
+                o.C = R[n - 1 - PxMath.ClampInt(ci, 0, n - 1)];
+                o.A = Math.Min(1f, v / 0.4f);
+            });
+            for (float u = 0f; u <= span; u += 0.3f)
+            {
+                var pt = PxMeleeLib.OnSwing(s, s.R - w * 0.4f, ta + dir * u);
+                p.Glow(pt[0], pt[1], 5f + w, R[n - 3], 0.22f * (1f - age) * (u / span));
+            }
+        }
+
+        private void DrawSlash(PxPainter p, PxMeleeLib.Swing s)
+        {
+            float u = _t - s.T0;
+            if (u < 0f) return;
+            float span = s.Span;
+            float head = PxMath.OutExpo(PxMath.Clamp(u / s.Sweep));
+            float tail = PxMath.Smooth(s.Sweep + s.Hold, s.Sweep + s.Hold + s.Trail, u);
+            float age = PxMath.Clamp(u / (s.Sweep + s.Hold + s.Trail));
+            if (tail < 1f)
+                Crescent(p, s, s.A0 + span * tail, span * (head - tail), s.W * (1f - tail * 0.55f), age);
+            float th = 0.7f * (1f - PxMath.Clamp((u - s.Sweep - s.Hold) / (s.Trail + 0.2f)));
+            if (tail > 0.02f && th > 0f)
+            {
+                for (float k = 0f; k <= tail; k += 0.6f / (Math.Abs(span) * s.R))
+                {
+                    var pt = PxMeleeLib.OnSwing(s, s.R - 0.5f, s.A0 + span * k);
+                    p.Dot(pt[0], pt[1], s.Ramp[1], th * (0.4f + 0.6f * k));
+                }
+            }
+        }
 
         public void Update(float dt)
         {
             _t += dt;
-            if (_t > Meta.Duration) _t = Meta.Duration;
+            if (!_landed && _t >= _a.S.Sweep)
+            {
+                _landed = true;
+                for (int i = 0; i < 10; i++)
+                {
+                    float a = (float)Math.Atan2(_tipDy, _tipDx) + _rng.Range(-0.5f, 0.5f);
+                    float sp = _rng.Range(150f, 400f);
+                    _ps.Spawn(PxKind.Spark, _tipX, _tipY, (float)Math.Cos(a) * sp, (float)Math.Sin(a) * sp,
+                        _rng.Range(0.12f, 0.35f));
+                }
+                for (int i = 0; i < 16; i++)
+                {
+                    float a = _a.S.A0 + (_a.A1 - _a.S.A0) * _rng.Range(0.3f, 1f);
+                    var pt = PxMeleeLib.OnSwing(_a.S, _a.S.R, a);
+                    float ox = pt[0] - _a.S.Cx, oy = pt[1] - _a.S.Cy;
+                    float l = (float)Math.Sqrt(ox * ox + oy * oy); if (l < 1e-6f) l = 1f;
+                    float sp = _rng.Range(30f, 100f);
+                    _ps.Spawn(PxKind.Mote, pt[0], pt[1], (ox / l) * sp, (oy / l) * sp - 10f,
+                        _rng.Range(0.25f, 0.55f), _c[4 + _rng.Int(0, 1)], 0.6f);
+                }
+            }
+            _ps.Update(dt);
         }
 
         public void DrawBack(PxPainter p) { }
 
         public void Draw(PxPainter p)
         {
-            if (_t < BladeEnd) DrawBlade(p);
-            else if (_t < SwingEnd) DrawSwing(p);
-            else if (_t < ScrewEnd) DrawScrew(p);
-            else DrawEmbers(p);
-        }
-
-        // ================= 阶段一：出刃 =================
-        // 一把刀：锋口 2px 亮橙 + 刃脊 1px 亮橙夹住暗红刃身，刃身从护格 6px 收到刃尖 0；
-        // 刃根 1px 短柄 + 2px 护格缺口 + 2×2 柄头。长度 9→24px。
-        private void DrawBlade(PxPainter p)
-        {
-            float u = PxMath.Clamp(_t / BladeEnd);
-            float len = PxMath.Lerp(9f, 24f, u);
-
-            float nx = -BladeDy, ny = BladeDx; // 刃身法向（指向刃背）
-
-            // 在刃坐标系里做实体填充：i 沿刃、k 跨刃，逐像素判定，保证整块实心不出洞。
-            for (int py = 6; py <= 52; py++)
+            DrawSlash(p, _e.S);
+            DrawSlash(p, _a.S);
+            float g = _t - _a.S.Sweep * 0.6f;
+            if (g > 0f && g < 0.22f)
+                PxSim.Sparkle(p, _tipX, _tipY,
+                    9f * PxMath.OutBack(Math.Min(1f, g / 0.05f)) * (1f - g / 0.22f),
+                    _c[5], _c[3], 0.6f);
+            if (_t < 0.3f)
             {
-                for (int px = -48; px <= 12; px++)
-                {
-                    float rx = px - Gx, ry = py - Gy;
-                    float i = rx * BladeDx + ry * BladeDy;
-                    float k = rx * nx + ry * ny;
-
-                    if (i < -9.5f || i > len + 0.4f) continue;
-
-                    if (i < -2f)
-                    {
-                        // 柄头 2px + 短柄 1px
-                        if (i < -8f) { if (Math.Abs(k) < 1.1f) p.Px(px, py, Ember); }
-                        else if (Math.Abs(k) < 0.6f) p.Px(px, py, Orange);
-                        continue;
-                    }
-                    if (i < 0f) continue; // 护格缺口 2px
-
-                    float t = i / len;
-                    float back = 6f * (1f - t * t); // 护格 6px → 刃尖 0
-                    if (k > 2.2f || k < -back - 0.5f) continue;
-
-                    bool rim = k >= 0.6f || k <= -back + 0.6f;
-                    p.Px(px, py, rim ? Orange : Ember);
-                }
+                var pt = PxMeleeLib.OnSwing(_a.S, _a.S.R - 4f,
+                    _a.S.A0 + (_a.A1 - _a.S.A0) * PxMath.OutExpo(PxMath.Clamp(_t / _a.S.Sweep)));
+                p.Glow(pt[0], pt[1], 40f, _c[3], 0.5f * (1f - _t / 0.3f));
             }
-        }
-
-        // ================= 阶段二：挥出 =================
-        // 刃扫成月牙带：外缘 2px 锋口、内缘暗红带（前端 0 宽 → 中部约 11px → 尾端 1px）；
-        // 领先端 2px 白芯亮 2 帧；外缘再贴一条 1px 余温线，滞后一帧。
-        private void DrawSwing(PxPainter p)
-        {
-            float progress = PxMath.Clamp((_t - BladeEnd) / SwingSpan);
-            DrawCrescent(p, progress, 0f, 0.7f);
-
-            // 领先端白芯：2px，只亮 2 帧
-            int frame = (int)Math.Round(_t * Meta.Fps);
-            if (frame == 3 || frame == 4)
-            {
-                float front = Phi0 + SweepA * progress;
-                int tx = (int)Math.Round(ArcX + ArcR * (float)Math.Cos(front));
-                int ty = (int)Math.Round(ArcY + ArcR * (float)Math.Sin(front));
-                Plot(p, tx, ty, White);
-                Plot(p, tx + 1, ty, White);
-            }
-        }
-
-        // ================= 阶段三：算账 =================
-        // 月牙整体向接触点收拢（连续形变，不断档），末帧收成 2.5 圈螺旋 + 2×2 白芯亮一帧。
-        private void DrawScrew(PxPainter p)
-        {
-            float k = PxMath.Clamp((_t - SwingEnd) / ScrewSpan);
-            float ease = PxMath.OutCubic(k);
-
-            // 月牙：先补完扫满，再随 k 收缩；收缩比例 1 → 0.15。
-            float progress = PxMath.Clamp((_t - BladeEnd) / SwingSpan);
-            DrawCrescent(p, Math.Max(progress, 0.93f), ease, 0.7f * (1f - ease));
-
-            // 螺旋：与收缩同步从中心长出，末帧 2.5 圈，线径 2px。
-            float thetaMax = SpiralTurns * PxMath.TAU * ease;
-            for (float th = 0f; th <= thetaMax; th += 0.12f)
-            {
-                float r = SpiralB * th;
-                float sx = Cx + r * (float)Math.Cos(th);
-                float sy = Cy + r * (float)Math.Sin(th);
-                Plot(p, sx, sy, Orange);
-                Plot(p, sx + 1, sy, Orange);
-            }
-
-            // 白芯：仅一帧，2×2 共 4px，只占螺旋中心。
-            if ((int)Math.Round(_t * Meta.Fps) == 10) Block(p, (int)Cx, (int)Cy, White);
-        }
-
-        // ================= 阶段四：余温 =================
-        private void DrawEmbers(PxPainter p)
-        {
-            int frame = (int)Math.Round(_t * Meta.Fps);
-            if (frame >= Meta.Fps * Meta.Duration - 1) return;
-
-            bool on = ((frame - 11) / 4) % 2 == 0;
-            uint c = on ? Ember : Coal;
-            for (int i = 0; i < Embers.GetLength(0); i++)
-                Block(p, Embers[i, 0], Embers[i, 1], c);
-        }
-
-        // ================= 月牙带 =================
-
-        /// <summary>画月牙带。progress 为扫出的弧长比例，shrink 为向接触点的收缩比例（0 = 不缩）。</summary>
-        private static void DrawCrescent(PxPainter p, float progress, float shrink, float trailA)
-        {
-            if (progress <= 0.001f) return;
-
-            float front = Phi0 + SweepA * progress;
-            float s = 1f - 0.85f * shrink;
-
-            var body = new HashSet<int>();
-            var edge = new HashSet<int>();
-
-            // 沿弧的法向（径向）逐条填充：内缘跟弧走，边缘干净，不会锯齿成串。
-            for (float a = Phi0; a <= front + 1e-4f; a += 0.006f)
-            {
-                float u = (front - a) / SweepA; // 0 = 生长前端，越大越靠尾
-                float w = Width(u);
-                float ca = (float)Math.Cos(a), sa = (float)Math.Sin(a);
-
-                for (float rn = ArcR; rn >= ArcR - w - 1e-3f; rn -= 0.5f)
-                {
-                    float xr = ArcX + ca * rn, yr = ArcY + sa * rn;
-                    int px = (int)Math.Round(Cx + (xr - Cx) * s);
-                    int py = (int)Math.Round(Cy + (yr - Cy) * s);
-                    int key = (px + 128) * 512 + (py + 128);
-
-                    if (rn > ArcR - 2f) { edge.Add(key); continue; }
-                    if (Notch(u, rn - (ArcR - w))) continue;
-                    body.Add(key);
-                }
-            }
-
-            foreach (int key in body) p.Px((key / 512) - 128, (key % 512) - 128, Ember);
-            foreach (int key in edge) p.Px((key / 512) - 128, (key % 512) - 128, Orange);
-
-            // 余温线：贴着锋口外 1px 走，只覆盖滞后一帧的旧段，1px 亮橙 α0.7。
-            if (trailA > 0.02f)
-            {
-                float trailFront = Math.Min(front, Phi0 + SweepA * (progress - 0.19f));
-                for (float a = Phi0; a <= trailFront; a += 0.02f)
-                {
-                    float tx = ArcX + (ArcR + 1f) * (float)Math.Cos(a);
-                    float ty = ArcY + (ArcR + 1f) * (float)Math.Sin(a);
-                    int px = (int)Math.Round(Cx + (tx - Cx) * s);
-                    int py = (int)Math.Round(Cy + (ty - Cy) * s);
-                    p.Dot(px, py, Orange, trailA);
-                }
-            }
-        }
-
-        /// <summary>带宽：前端 0.6px → 弧中部 BodyW → 尾端 1px。</summary>
-        private static float Width(float u)
-        {
-            if (u <= 0f) return 0.6f;
-            if (u >= 1f) return 1f;
-            if (u < 0.5f) return 0.6f + (BodyW - 0.6f) * Smooth(u / 0.5f);
-            float v = (u - 0.5f) / 0.5f;
-            return BodyW - (BodyW - 1f) * (float)Math.Pow(v, 1.5f);
-        }
-
-        /// <summary>内缘烧穿缺口：固定三处，宽约 1–2px，不做均匀分布。</summary>
-        private static bool Notch(float u, float dFromInner)
-        {
-            if (dFromInner > 1.7f) return false;
-            return Math.Abs(u - 0.42f) < 0.030f
-                || Math.Abs(u - 0.66f) < 0.026f
-                || Math.Abs(u - 0.84f) < 0.022f;
-        }
-
-        // ================= 笔触工具 =================
-
-        private static float Smooth(float x)
-        {
-            if (x < 0f) x = 0f;
-            if (x > 1f) x = 1f;
-            return x * x * (3f - 2f * x);
-        }
-
-        /// <summary>像素键（px/py 打包成整数，便于去重）。</summary>
-        private static int Key(float x, float y)
-        {
-            return ((int)Math.Round(x) + 128) * 512 + ((int)Math.Round(y) + 128);
-        }
-
-        /// <summary>落点取整后写单像素，杜绝半像素。</summary>
-        private static void Plot(PxPainter p, float x, float y, uint c)
-        {
-            p.Px((int)Math.Round(x), (int)Math.Round(y), c);
-        }
-
-        /// <summary>2×2 实心小块（余温点 / 白芯）。</summary>
-        private static void Block(PxPainter p, int x, int y, uint c)
-        {
-            p.Px(x, y, c);
-            p.Px(x + 1, y, c);
-            p.Px(x, y + 1, c);
-            p.Px(x + 1, y + 1, c);
+            _ps.Draw(p);
         }
     }
 }
