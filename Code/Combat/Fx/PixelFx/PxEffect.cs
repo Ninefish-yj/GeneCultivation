@@ -60,6 +60,18 @@ namespace Code.Combat.Fx.PixelFx
             Add(PxParry.Meta, () => new PxParry());
             Add(PxRicochet.Meta, () => new PxRicochet());
             Add(PxShieldBlock.Meta, () => new PxShieldBlock());
+            Add(PxSmallExplosion.Meta, () => new PxSmallExplosion());
+            Add(PxBigExplosion.Meta, () => new PxBigExplosion());
+            Add(PxDirtExplosion.Meta, () => new PxDirtExplosion());
+            Add(PxCartoonPow.Meta, () => new PxCartoonPow());
+            Add(PxImplosion.Meta, () => new PxImplosion());
+            Add(PxPlasmaExplosion.Meta, () => new PxPlasmaExplosion());
+            Add(PxSmokeBomb.Meta, () => new PxSmokeBomb());
+            Add(PxGrenade.Meta, () => new PxGrenade());
+            Add(PxBarrelExplosion.Meta, () => new PxBarrelExplosion());
+            Add(PxFireworkRocket.Meta, () => new PxFireworkRocket());
+            Add(PxFireworkBurst.Meta, () => new PxFireworkBurst());
+            Add(PxNuke.Meta, () => new PxNuke());
         }
 
         private static void Add(PxEffectMeta meta, Func<IPxEffect> factory)
