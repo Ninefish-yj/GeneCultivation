@@ -104,19 +104,21 @@ namespace Code.Combat.Fx
                 Color.white, new Color(1f, 1f, 0.98f), 0.12f, 0.34f);
 
             // 三、砸地：白闪压住，双层冲击环撑开，地面放射裂纹，两侧扬尘，短火柱补高度。
-            Flash(art, center, scale * 0.62f, 0.42f, Color.Lerp(Color.white, tint, 0.30f), 1.45f, 0.55f, OrderSpark);
-            Ring(center, scale * 1.05f, 0.62f, tint, 2.0f);
-            Ring(center, scale * 0.60f, 0.44f, Color.Lerp(Color.white, tint, 0.25f), 1.55f);
-            Crack(center, scale, 10, 0.95f, tint, 0.10f);
-            Dust(center, -1f, scale * 0.70f, 1.05f, tint, 0.10f);
-            Dust(center, -1f, scale * 0.55f, 0.95f, tint, 0.16f);
-            Dust(center, 1f, scale * 0.70f, 1.05f, tint, 0.10f);
-            Dust(center, 1f, scale * 0.55f, 0.95f, tint, 0.16f);
-            Pillar(art, center, scale * 0.5f, tint, 2.4f);
+            //     落点统一挂 arcSweep 的延时，等弧头真的扫到才炸，避免"光先到、刀后到"。
+            const float arcSweep = 0.13f;
+            Flash(art, center, scale * 0.62f, 0.42f, Color.Lerp(Color.white, tint, 0.30f), 1.45f, 0.55f, OrderSpark, arcSweep);
+            Ring(center, scale * 1.05f, 0.62f, tint, 2.0f, arcSweep);
+            Ring(center, scale * 0.60f, 0.44f, Color.Lerp(Color.white, tint, 0.25f), 1.55f, arcSweep);
+            Crack(center, scale, 10, 0.95f, tint, arcSweep);
+            Dust(center, -1f, scale * 0.70f, 1.05f, tint, arcSweep);
+            Dust(center, -1f, scale * 0.55f, 0.95f, tint, arcSweep + 0.06f);
+            Dust(center, 1f, scale * 0.70f, 1.05f, tint, arcSweep);
+            Dust(center, 1f, scale * 0.55f, 0.95f, tint, arcSweep + 0.06f);
+            Pillar(art, center, scale * 0.5f, tint, 2.4f, arcSweep);
 
             // 四、余韵：热气托起余烟、余烬上浮、焦痕留地、定格收束。
-            Dust(center, 0f, scale * 1.05f, 1.70f, tint, 0.22f, 0.45f, 2.00f);
-            Dust(center, 0f, scale * 0.80f, 1.60f, tint, 0.36f, 0.35f, 1.80f);
+            Dust(center, 0f, scale * 1.05f, 1.70f, tint, arcSweep + 0.22f, 0.45f, 2.00f);
+            Dust(center, 0f, scale * 0.80f, 1.60f, tint, arcSweep + 0.36f, 0.35f, 1.80f);
             for (int i = 0; i < 12; i++)
             {
                 Vector2 at = center + Random.insideUnitCircle * scale * 0.45f;

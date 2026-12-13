@@ -15,11 +15,12 @@ namespace Code.Combat.Fx
 
         /// <summary>定点闪现：主图元放大淡出，带驻留段（不在一出现就灭）。</summary>
         internal static void Flash(Sprite sprite, Vector2 at, float tiles, float life,
-            Color tint, float size0, float size1, int order)
+            Color tint, float size0, float size1, int order, float pDelay = 0f)
         {
             if (sprite == null) return;
             var p = CombatFxCore.Spawn(sprite, at, Px(sprite, tiles), life, FxLayer.Behind, order);
             if (p == null) return;
+            p.Delay = pDelay;
             p.Snap = true;
             p.Size0 = size0;
             p.Size1 = size1;
@@ -42,11 +43,12 @@ namespace Code.Combat.Fx
         }
 
         /// <summary>贴地扩散环：从极小扩到 grow 倍，作为范围的可读边界。</summary>
-        internal static void Ring(Vector2 at, float tiles, float life, Color tint, float grow = 1.9f)
+        internal static void Ring(Vector2 at, float tiles, float life, Color tint, float grow = 1.9f, float pDelay = 0f)
         {
             Sprite disc = CombatFxArt.AtomGroundDisc;
             var p = CombatFxCore.Spawn(disc, at, Px(disc, tiles), life, FxLayer.Ground, OrderGround);
             if (p == null) return;
+            p.Delay = pDelay;
             p.Size0 = 0.35f;
             p.Size1 = Mathf.Max(0.6f, grow);
             p.Grad = FadeHold(tint, 0.7f);
@@ -54,12 +56,13 @@ namespace Code.Combat.Fx
         }
 
         /// <summary>火柱：纵向拉长的焰体，从上方砸向落点。</summary>
-        internal static void Pillar(Sprite sprite, Vector2 at, float tiles, Color tint, float drop = 3.2f)
+        internal static void Pillar(Sprite sprite, Vector2 at, float tiles, Color tint, float drop = 3.2f, float pDelay = 0f)
         {
             if (sprite == null) return;
             var p = CombatFxCore.Spawn(sprite, at + new Vector2(0f, drop), Px(sprite, tiles),
                 0.95f, FxLayer.Behind, OrderSpark);
             if (p == null) return;
+            p.Delay = pDelay;
             p.LengthScale = 2.4f;
             p.WidthScale = 0.32f;
             p.Vel = new Vector2(0f, -2.1f);
