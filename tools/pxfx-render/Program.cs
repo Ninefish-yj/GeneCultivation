@@ -56,7 +56,7 @@ namespace PxfxRender
             if (duration <= 0f) duration = meta.Duration;
             string bgKey = bgName ?? meta.Bg;
             uint bg;
-            if (!Backgrounds.TryGetValue(bgKey, out bg)) bg = PxColor.Hex(bgKey);
+            if (!Backgrounds.TryGetValue(bgKey, out bg)) bg = bgKey == "sky" ? PxColor.None : PxColor.Hex(bgKey);
 
             Directory.CreateDirectory(outDir);
             int frames = (int)Math.Round(duration * fps);
@@ -79,7 +79,14 @@ namespace PxfxRender
                 int nz = 0, nl = 0;
                 for (int q = 0; q < frame.Color.Length; q++) { if (frame.Color[q] != 0u) nz++; if (frame.Light[q] != 0u) nl++; }
                 if (i % 10 == 0) Console.WriteLine("f" + i + " color=" + nz + " light=" + nl);
-                frame.Composite(rgba, bg);
+                if (bgKey == "sky")
+                {
+                    var fxBuf = new byte[meta.W * meta.H * 4];
+                    frame.Composite(fxBuf, PxColor.None);
+                    PxBackdrop.Sky(rgba, meta.W, meta.H);
+                    PxBackdrop.Blend(rgba, fxBuf, meta.W, meta.H);
+                }
+                else { frame.EdgeFade(); frame.Composite(rgba, bg); }
                 WritePpm(Path.Combine(outDir, "f" + i.ToString("D4", CultureInfo.InvariantCulture) + ".ppm"), meta.W, meta.H, rgba);
             }
 
