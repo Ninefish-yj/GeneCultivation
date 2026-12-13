@@ -37,6 +37,58 @@ namespace Code.Combat.Fx.PixelFx
             return (rate, seed, off) => PxMath.Noise(t * rate + off, (int)seed);
         }
 
+        /// <summary>
+        /// 循环特效的噪声（上游 noiseFor(D)）：整周期 D 秒首尾相接——把相位换成一个整数周期的重复噪声，
+        /// D ≤ 0 时退化成普通噪声（一次性特效）。
+        /// </summary>
+        public static NoiseFn LoopNoiseAt(float t, float d)
+        {
+            if (d <= 0f) return NoiseAt(t);
+            return (rate, seed, off) =>
+            {
+                int period = Math.Max(1, (int)Math.Round(rate * d));
+                return PxMath.Pnoise((t / d) * period + off, period, (int)seed);
+            };
+        }
+
+        /// <summary>
+        /// 带加速度与线性阻力的抛体在 t 秒后的位置与速度（上游 drift）：加速度 (ax, ay) px/s²，
+        /// 阻力 (kx, ky) 1/s。结果是 (x, y, vx, vy)。
+        /// </summary>
+        public static void Drift(float x, float y, float vx, float vy, float t, float ax, float ay, float kx, float ky,
+            out float ox, out float oy, out float ovx, out float ovy)
+        {
+            Along(x, vx, ax, kx, t, out ox, out ovx);
+            Along(y, vy, ay, ky, t, out oy, out ovy);
+        }
+
+        private static void Along(float x, float v, float a, float k, float t, out float px, out float pv)
+        {
+            if (k <= 0f)
+            {
+                px = x + v * t + 0.5f * a * t * t;
+                pv = v + a * t;
+                return;
+            }
+            float e = (float)Math.Exp(-k * t), vt = a / k;
+            px = x + vt * t + ((v - vt) * (1f - e)) / k;
+            pv = vt + (v - vt) * e;
+        }
+
+        /// <summary>地上一摊光（上游 floorLight）：以 (x, y) 为心的椭圆，中心 k 到边缘衰减到 0。</summary>
+        public static void FloorLight(PxPainter p, float x, float y, float rx, float ry, uint c, float k)
+        {
+            if (k <= 0.004f || rx < 1f || ry < 0.5f) return;
+            p.Shade(x - rx, y - ry, x + rx, y + ry, (px, py, o) =>
+            {
+                float dx = (px - x) / rx, dy = (py - y) / ry, d = dx * dx + dy * dy;
+                if (d >= 1f) return;
+                float f = 1f - (float)Math.Sqrt(d);
+                o.L = c;
+                o.K = f * f * k;
+            });
+        }
+
         /// <summary>火苗的呼吸：慢晃加快速爆闪，0.74~1。</summary>
         public static float Flicker(NoiseFn n, int s = 0)
         {
