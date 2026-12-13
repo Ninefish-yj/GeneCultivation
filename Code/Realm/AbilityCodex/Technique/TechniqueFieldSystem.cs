@@ -1,4 +1,5 @@
 using Code.Combat;
+using Code.Combat.Fx;
 using UnityEngine;
 
 namespace Code.Realm.AbilityCodex
@@ -38,6 +39,8 @@ namespace Code.Realm.AbilityCodex
             if (pCtx == null || pCtx.Caster == null || World.world == null) return;
             Vector2 center = AbilityKit.AnchorOf(pCtx);
             IgniteGround(center, _radius, IgnitePerTick);
+            // 符文按节拍续生：覆盖整场存续，不在中段空掉（纯演出钩子，不改结算）。
+            TechniqueShow.FieldRuneTick(pCtx.Entry, center, _radius);
         }
 
         /// <summary>踏进来：一次冲击，再点上火。之后靠"仍在场内"续着。</summary>
