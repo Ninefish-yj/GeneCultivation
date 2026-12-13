@@ -61,7 +61,8 @@ namespace Code.Combat.Fx
             Material mat = CombatFxCore.AdditiveMaterial;
             if (mat == null) mat = CombatFxCore.NormalMaterial;
             if (mat != null) _sr.sharedMaterial = mat;
-            _sr.sortingLayerID = CombatFxCore.ScreenLayerId;
+            int layerId = CombatFxCore.ScreenLayerId;
+            _sr.sortingLayerID = layerId >= 0 ? layerId : 0;
             _sr.sortingOrder = pOrder;
             _sr.enabled = false;
         }
