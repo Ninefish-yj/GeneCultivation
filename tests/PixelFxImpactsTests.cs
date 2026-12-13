@@ -81,12 +81,13 @@ namespace GeneCultivation.Tests
         [Fact]
         public void Catalog_CreatesEveryRegisteredEffect()
         {
-            // 目录总条数钉死（244 条 = 与上游 id 集合完全相等，验收时已逐条对齐）；
-            // 不再写死整张名单——名单会随移植批次增长，钉计数 + 唯一性才是有意义的约束。
+            // 上游移植集钉死 244 条（与上游 id 集合逐条对齐）；`px-tech-` 前缀是模组原生技巧专属特效，
+            // 不进上游集合，只参与唯一性与可创建校验。不写死整张名单。
             var ids = PxEffects.All.Select(m => m.Id).OrderBy(x => x).ToArray();
-            Assert.Equal(244, ids.Length);
+            var upstream = ids.Where(x => !x.StartsWith("px-tech-")).ToArray();
+            Assert.Equal(244, upstream.Length);
             Assert.Equal(ids.Length, ids.Distinct().Count());
-            Assert.Equal(244, ids.Count(x => !string.IsNullOrEmpty(x)));
+            Assert.Equal(ids.Length, ids.Count(x => !string.IsNullOrEmpty(x)));
             foreach (var m in PxEffects.All)
             {
                 var fx = PxEffects.Create(m.Id);
