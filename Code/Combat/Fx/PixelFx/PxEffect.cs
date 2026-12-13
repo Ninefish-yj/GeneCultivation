@@ -44,6 +44,7 @@ namespace Code.Combat.Fx.PixelFx
             Add(PxBluntHit.Meta, () => new PxBluntHit());
             Add(PxGroundSlam.Meta, () => new PxGroundSlam());
             Add(PxHeavyLanding.Meta, () => new PxHeavyLanding());
+            Add(PxFireball.Meta, () => new PxFireball());
         }
 
         private static void Add(PxEffectMeta meta, Func<IPxEffect> factory)
