@@ -39,6 +39,11 @@ namespace GeneCultivation.Tests
         [InlineData("blunt-hit", 128, 88, 64, 72, 0.9f)]
         [InlineData("ground-slam", 288, 208, 144, 164, 3.2f)]
         [InlineData("heavy-landing", 176, 80, 88, 60, 1.6f)]
+        [InlineData("bullet-impact", 152, 100, 116, 84, 1.4f)]
+        [InlineData("crit-hit", 216, 136, 84, 106, 0.9f)]
+        [InlineData("parry", 200, 112, 100, 96, 1f)]
+        [InlineData("ricochet", 232, 84, 64, 60, 1.1f)]
+        [InlineData("shield-block", 148, 104, 40, 88, 1.1f)]
         public void Meta_MatchesUpstream(string id, int w, int h, int ox, int oy, float duration)
         {
             var m = PxEffects.MetaOf(id);
@@ -55,7 +60,7 @@ namespace GeneCultivation.Tests
         public void Catalog_CreatesEveryRegisteredEffect()
         {
             var ids = PxEffects.All.Select(m => m.Id).OrderBy(x => x).ToArray();
-            Assert.Equal(new[] { "blunt-hit", "brazier", "campfire", "candle", "fire-breath", "fire-ring", "fire-tornado", "fireball", "flame-pillar", "flamethrower", "ground-slam", "heavy-landing", "hit-spark", "impact-frame", "meteor", "spirit-flame", "torch" }, ids);
+            Assert.Equal(new[] { "blunt-hit", "brazier", "bullet-impact", "campfire", "candle", "crit-hit", "fire-breath", "fire-ring", "fire-tornado", "fireball", "flame-pillar", "flamethrower", "ground-slam", "heavy-landing", "hit-spark", "impact-frame", "meteor", "parry", "ricochet", "shield-block", "spirit-flame", "torch" }, ids);
             foreach (var m in PxEffects.All)
             {
                 var fx = PxEffects.Create(m.Id);
