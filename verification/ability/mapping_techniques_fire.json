@@ -1,0 +1,153 @@
+{
+  "_schema": "technique-fx-sequence/1",
+  "_note": "技巧演出序列单一事实源。主键=技巧 id（TechniqueDef.Id / 运行时 ctx.Entry.Id）。四拍语义沿用 TechniqueShow：起手聚气 Gather → 释放主形态 Main → 命中定帧 Impact → 余韵残痕 Aftermath。t=相对施法帧(t=0)的秒，编排内显式延时表达定帧，不假造逐帧命中。scale=像素特效世界缩放；hue=合成期 HSL 色相旋转度数；alpha=合成后整体不透明度；anchor: hand=施法者手位 / target=落点 / self=自身 / ground=落点地面。",
+  "school": "火本源论篇章·火之九律",
+  "fps": 30,
+  "beats": ["起手", "主体", "命中定帧", "余韵"],
+  "defaults": { "composite": "additive-light", "loop_field_beat": 0.5 },
+  "techniques": [
+    {
+      "id": "tq_liaoren", "name": "燎刃", "name_en": "Blaze Edge", "kind": "Melee",
+      "require_entry": "sprite_001", "require_tier": 1, "existing": true,
+      "effect": "Damage", "pattern": "Burst", "rgb": "FF6A2B",
+      "power": 1.0, "radius": 1.6, "duration": 0.6, "cooldown": 3.0, "tier": 1,
+      "seq": [
+        { "fx": "spell-charge", "beat": "起手", "t": 0.0, "scale": 0.45, "hue": 8, "anchor": "hand", "role": "aux" },
+        { "fx": "sword-slash", "beat": "主体", "t": 0.10, "scale": 1.20, "hue": -6, "anchor": "target", "role": "main" },
+        { "fx": "impact-frame", "beat": "命中定帧", "t": 0.16, "scale": 1.00, "hue": -4, "alpha": 0.90, "anchor": "target", "role": "aux" },
+        { "fx": "hit-spark", "beat": "命中定帧", "t": 0.16, "scale": 0.80, "hue": -8, "anchor": "target", "role": "aux" },
+        { "fx": "burning", "beat": "余韵", "t": 0.35, "scale": 0.50, "hue": 0, "anchor": "ground", "role": "aux" },
+        { "fx": "poof", "beat": "余韵", "t": 0.40, "scale": 0.60, "hue": 10, "alpha": 0.6, "anchor": "ground", "role": "aux" }
+      ],
+      "total": 1.75,
+      "gaps": [
+        { "gap": "贴手火焰", "approx": "burning 局部小尺寸 0.5×", "fidelity": "中", "why": "burning 是地面小簇，不是贴手附着" }
+      ]
+    },
+    {
+      "id": "tq_liushi", "name": "流矢", "name_en": "Ember Bolt", "kind": "Ranged",
+      "require_entry": "sprite_001", "require_tier": 2, "existing": true,
+      "effect": "Damage", "pattern": "Beam", "rgb": "FF8C42",
+      "power": 1.1, "radius": 1.2, "duration": 0.5, "cooldown": 5.0, "tier": 2,
+      "seq": [
+        { "fx": "spell-charge", "beat": "起手", "t": 0.0, "scale": 0.35, "hue": 8, "anchor": "hand", "role": "aux" },
+        { "fx": "fireball", "beat": "主体", "t": 0.10, "scale": 0.85, "hue": 2, "anchor": "target", "role": "main" },
+        { "fx": "hit-spark", "beat": "命中定帧", "t": 0.28, "scale": 0.75, "hue": -10, "anchor": "target", "role": "aux" },
+        { "fx": "burning", "beat": "余韵", "t": 0.45, "scale": 0.45, "hue": 0, "anchor": "ground", "role": "aux" }
+      ],
+      "total": 1.65,
+      "gaps": [
+        { "gap": "无飞行弹道（结算无弹道，t=0 即命中）", "approx": "fireball 直接铺在落点读作命中", "fidelity": "中", "why": "接口无飞行时刻，只能以落点呈现" }
+      ]
+    },
+    {
+      "id": "tq_zhuohuan", "name": "灼环", "name_en": "Scorch Ring", "kind": "Field",
+      "require_entry": "sprite_002", "require_tier": 3, "existing": true,
+      "effect": "Damage", "pattern": "Field", "rgb": "FF7A18",
+      "power": 0.9, "radius": 1.9, "duration": 6.0, "cooldown": 10.0, "tier": 3,
+      "seq": [
+        { "fx": "rune-circle", "beat": "起手", "t": 0.0, "scale": 0.85, "hue": 14, "anchor": "self", "role": "aux" },
+        { "fx": "fire-ring", "beat": "主体", "t": 0.15, "scale": 1.40, "hue": -8, "anchor": "self", "role": "main" },
+        { "fx": "hit-spark", "beat": "命中定帧", "t": 0.22, "scale": 0.80, "hue": -10, "anchor": "target", "role": "aux" },
+        { "fx": "fire-tornado", "beat": "余韵", "t": 0.60, "scale": 0.60, "hue": 4, "anchor": "ground", "role": "aux" },
+        { "fx": "burning", "beat": "余韵", "t": 1.20, "scale": 0.80, "hue": 0, "anchor": "ground", "role": "aux" }
+      ],
+      "total": 3.20,
+      "gaps": [
+        { "gap": "火纹法阵", "approx": "rune-circle + hue+14 暖色偏移", "fidelity": "中", "why": "法阵本体是冷色奥术纹，靠色相旋转近似火纹" }
+      ]
+    },
+    {
+      "id": "tq_huibu", "name": "灰步", "name_en": "Ash Step", "kind": "Mobility",
+      "require_entry": "sprite_003", "require_tier": 4, "existing": true,
+      "effect": "Move", "pattern": "Wave", "rgb": "FF5E1A",
+      "power": 0.6, "radius": 1.8, "duration": 0.4, "cooldown": 6.0, "tier": 3,
+      "seq": [
+        { "fx": "spell-charge", "beat": "起手", "t": 0.0, "scale": 0.30, "hue": 10, "anchor": "self", "role": "aux" },
+        { "fx": "poof", "beat": "主体", "t": 0.05, "scale": 0.75, "hue": 6, "alpha": 0.85, "anchor": "self", "role": "main" },
+        { "fx": "burn-away", "beat": "主体", "t": 0.10, "scale": 0.55, "hue": -6, "alpha": 0.45, "anchor": "self", "role": "aux" },
+        { "fx": "blink-out", "beat": "命中定帧", "t": 0.12, "scale": 0.90, "hue": -4, "anchor": "self", "role": "aux" },
+        { "fx": "burning", "beat": "余韵", "t": 0.30, "scale": 0.40, "hue": 0, "anchor": "ground", "role": "aux" }
+      ],
+      "total": 1.90,
+      "gaps": [
+        { "gap": "热浪折射", "approx": "burn-away 短促 α0.45", "fidelity": "低", "why": "burn-away 是全屏擦除，非空气扭曲" }
+      ]
+    },
+    {
+      "id": "tq_zhaohuoling", "name": "召火灵", "name_en": "Blaze Spirit", "kind": "Summon",
+      "require_entry": "sprite_005", "require_tier": 5, "existing": false,
+      "effect": "Summon", "pattern": "Summon", "rgb": "FFB05A",
+      "power": 1.0, "radius": 2.2, "duration": 8.0, "cooldown": 12.0, "tier": 5,
+      "cost": { "kind": "Environment", "value": 0.04 },
+      "art": ["HandEmbersFloat", "HandEmber"], "status": ["burning", 3.0],
+      "seq": [
+        { "fx": "rune-circle", "beat": "起手", "t": 0.0, "scale": 0.90, "hue": 16, "anchor": "target", "role": "aux" },
+        { "fx": "spawn-portal", "beat": "主体", "t": 0.10, "scale": 0.85, "hue": 6, "anchor": "target", "role": "aux" },
+        { "fx": "summon-rise", "beat": "主体", "t": 0.20, "scale": 1.00, "hue": 2, "anchor": "target", "role": "main" },
+        { "fx": "impact-frame", "beat": "命中定帧", "t": 0.50, "scale": 0.90, "hue": -2, "alpha": 0.55, "anchor": "target", "role": "aux" },
+        { "fx": "fire-tornado", "beat": "余韵", "t": 0.90, "scale": 0.55, "hue": 4, "anchor": "target", "role": "aux" }
+      ],
+      "total": 2.90,
+      "gaps": [
+        { "gap": "无火灵本体剪影（244 条里无召唤物 standing idle）", "approx": "summon-rise 破土 + fire-tornado 盘旋代替本体", "fidelity": "低", "why": "缺召唤物常驻形象" }
+      ]
+    },
+    {
+      "id": "tq_fenshen", "name": "焚身加持", "name_en": "Kindled Boon", "kind": "Boon",
+      "require_entry": "sprite_006", "require_tier": 6, "existing": false,
+      "effect": "Buff", "pattern": "Buff", "rgb": "FF2E2E",
+      "power": 1.2, "radius": 2.0, "duration": 10.0, "cooldown": 20.0, "tier": 6,
+      "cost": { "kind": "Lifespan", "value": 0.02 },
+      "art": ["HandRuneGlow", "HandEmber"], "status": ["rage", 10.0],
+      "seq": [
+        { "fx": "rage", "beat": "起手", "t": 0.0, "scale": 0.60, "hue": 12, "anchor": "self", "role": "aux" },
+        { "fx": "spirit-flame", "beat": "主体", "t": 0.10, "scale": 0.90, "hue": 2, "anchor": "self", "role": "main" },
+        { "fx": "impact-frame", "beat": "命中定帧", "t": 0.45, "scale": 0.85, "hue": 0, "alpha": 0.50, "anchor": "self", "role": "aux" },
+        { "fx": "burning", "beat": "余韵", "t": 0.60, "scale": 0.50, "hue": 6, "anchor": "hand", "role": "aux" }
+      ],
+      "total": 3.60,
+      "gaps": [
+        { "gap": "心口局部光核", "approx": "spirit-flame 整身轮廓代", "fidelity": "中", "why": "缺胸核专用层，常驻侧另用 energy-core 补" }
+      ]
+    },
+    {
+      "id": "tq_laohen", "name": "烙痕咒缚", "name_en": "Brand Bind", "kind": "Hex",
+      "require_entry": "sprite_001", "require_tier": 2, "existing": false,
+      "effect": "Control", "pattern": "Attach", "rgb": "FF5E1A",
+      "power": 0.9, "radius": 1.8, "duration": 6.0, "cooldown": 8.0, "tier": 2,
+      "cost": { "kind": "BodyHeat", "value": 0.02 },
+      "art": ["HandScorch", "HandAsh"], "status": ["burning", 6.0],
+      "seq": [
+        { "fx": "spell-charge", "beat": "起手", "t": 0.0, "scale": 0.35, "hue": 8, "anchor": "hand", "role": "aux" },
+        { "fx": "hex-sigil", "beat": "主体", "t": 0.12, "scale": 0.90, "hue": 18, "anchor": "target", "role": "main" },
+        { "fx": "hit-spark", "beat": "命中定帧", "t": 0.25, "scale": 0.60, "hue": -12, "anchor": "target", "role": "aux" },
+        { "fx": "cursed", "beat": "余韵", "t": 0.35, "scale": 0.80, "hue": -6, "anchor": "target", "role": "aux" },
+        { "fx": "burning", "beat": "余韵", "t": 0.50, "scale": 0.40, "hue": 0, "anchor": "ground", "role": "aux" }
+      ],
+      "total": 2.75,
+      "gaps": [
+        { "gap": "余温小点标记", "approx": "hit-spark 缩到 0.6×", "fidelity": "中", "why": "hit-spark 是冲击火花，非持续烙痕点" },
+        { "gap": "烙印留在皮肤上的贴附层", "approx": "cursed 目标位 0.8×", "fidelity": "低", "why": "cursed 是状态图标式表现，不贴身" }
+      ]
+    },
+    {
+      "id": "tq_huozhao", "name": "火兆预警", "name_en": "Ember Omen", "kind": "Oracle",
+      "require_entry": "sprite_007", "require_tier": 7, "existing": false,
+      "effect": "Utility", "pattern": "Field", "rgb": "FF9500",
+      "power": 0.4, "radius": 4.0, "duration": 4.0, "cooldown": 15.0, "tier": 7,
+      "cost": { "kind": "None", "value": 0.0 },
+      "art": ["HandDivineCircle", "HandEmber"], "status": ["", 0.0],
+      "seq": [
+        { "fx": "spell-charge", "beat": "起手", "t": 0.0, "scale": 0.30, "hue": 8, "anchor": "hand", "role": "aux" },
+        { "fx": "scanner", "beat": "主体", "t": 0.10, "scale": 0.90, "hue": 6, "anchor": "target", "role": "main" },
+        { "fx": "iris", "beat": "命中定帧", "t": 0.40, "scale": 1.00, "hue": -4, "alpha": 0.70, "anchor": "target", "role": "aux" },
+        { "fx": "flare", "beat": "余韵", "t": 0.55, "scale": 0.70, "hue": 2, "alpha": 0.6, "anchor": "target", "role": "aux" }
+      ],
+      "total": 3.30,
+      "gaps": [
+        { "gap": "预警用的“灼落范围预示”层（预演将落下的火）", "approx": "iris 收拢光圈 + flare 信号光柱", "fidelity": "低", "why": "244 条无“预示未来打击点”的表现层" }
+      ]
+    }
+  ]
+}
