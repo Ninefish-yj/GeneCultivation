@@ -6,8 +6,8 @@ using Xunit;
 namespace GeneCultivation.Tests
 {
     /// <summary>
-    /// 燎刃·火斩（px-tech-liaoren）样板自检：契约与 sword-slash 逐字一致（只换主色板），
-    /// 火色 + 火星色白名单内取色，不留任何冷蓝残留；同种子下像素分布与上游剑斩一致（形状复刻）。
+    /// 燎刃·火斩（px-tech-liaoren）自检：一整刀自绘，不复刻上游剑斩——只守自绘契约
+    /// （Meta 存在、全程无偏蓝、整段有像素）。
     /// </summary>
     public class PixelFxTechLiaorenTests
     {
@@ -45,19 +45,12 @@ namespace GeneCultivation.Tests
         }
 
         [Fact]
-        public void Meta_MatchesSwordSlashVerbatim()
+        public void Meta_Exists_AndHasCanvas()
         {
             PxEffectMeta m = PxEffects.MetaOf("px-tech-liaoren");
-            PxEffectMeta s = PxEffects.MetaOf("sword-slash");
             Assert.NotNull(m);
-            Assert.Equal(s.W, m.W);
-            Assert.Equal(s.H, m.H);
-            Assert.Equal(s.Ox, m.Ox);
-            Assert.Equal(s.Oy, m.Oy);
-            Assert.Equal(s.Duration, m.Duration, 3);
-            Assert.Equal(s.Fps, m.Fps);
-            Assert.Equal((int)System.Math.Round(m.Duration * m.Fps),
-                (int)System.Math.Round(s.Duration * s.Fps));
+            Assert.True(m.W > 0 && m.H > 0);
+            Assert.True(m.Duration > 0f && m.Fps > 0);
         }
 
         [Fact]
@@ -76,20 +69,6 @@ namespace GeneCultivation.Tests
                     // 火色系 R≥G≥B；蓝 dominant（B 明显高于 R）即残留冷色。
                     Assert.True(b <= r + 8, "frame " + f + " 出现偏蓝像素 " + c);
                 }
-            }
-        }
-
-        [Fact]
-        public void Shape_Parity_WithSwordSlash_SameSeed()
-        {
-            // 默认构造同为 seed 2：几何、粒子数与速度逐字复用，逐帧非零像素数应与上游剑斩一致。
-            PxEffectMeta m = PxEffects.MetaOf("px-tech-liaoren");
-            int frames = (int)System.Math.Round(m.Duration * m.Fps);
-            for (int f = 0; f < frames; f++)
-            {
-                int ours = NonZero(Step(m.Id, f));
-                int refSlash = NonZero(Step("sword-slash", f));
-                Assert.Equal(refSlash, ours);
             }
         }
 
