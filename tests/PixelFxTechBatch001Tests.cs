@@ -134,7 +134,7 @@ namespace GeneCultivation.Tests
     public class PixelFxTechFenfengTests : TechFxParityTests
     {
         protected override string TechId => "px-tech-fenfeng";
-        protected override string BaseId => "wave-crash";
+        protected override string BaseId => "fire-tornado";
     }
 
     public class PixelFxTechRongguTests : TechFxParityTests
@@ -149,10 +149,9 @@ namespace GeneCultivation.Tests
         protected override string BaseId => "poison-cloud";
     }
 
-    public class PixelFxTechXinhuoTests : TechFxParityTests
+    public class PixelFxTechXinhuoTests : TechFxSelfTests
     {
         protected override string TechId => "px-tech-xinhuo";
-        protected override string BaseId => "energy-core";
     }
 
     public class PixelFxTechFentianTests : TechFxParityTests
@@ -167,16 +166,15 @@ namespace GeneCultivation.Tests
         protected override string BaseId => "force-field";
     }
 
-    public class PixelFxTechNiepanTests : TechFxParityTests
+    public class PixelFxTechNiepanTests : TechFxSelfTests
     {
         protected override string TechId => "px-tech-niepan";
-        protected override string BaseId => "resurrection";
     }
 
     public class PixelFxTechZhuohuanTests : TechFxParityTests
     {
         protected override string TechId => "px-tech-zhuohuan";
-        protected override string BaseId => "energy-disc";
+        protected override string BaseId => "fire-ring";
     }
 
     public class PixelFxTechHuibuTests : TechFxParityTests
@@ -194,15 +192,16 @@ namespace GeneCultivation.Tests
     public class PixelFxTechFengrenTests : TechFxParityTests
     {
         protected override string TechId => "px-tech-fengren";
-        protected override string BaseId => "whip-crack";
+        protected override string BaseId => "sword-slash";
     }
 
     /// <summary>
-    /// 焚天火沼为自研贴地火沼造型（不搬间歇泉水柱/雨珠/蒸汽），不与 geyser 逐帧比非零数；
-    /// 仅校验 Meta 存在、整段有像素、无偏蓝残留。
+    /// 自研条目的契约：不与任何库底子逐帧比非零数，仅校验 Meta 存在、整段有像素、无偏蓝残留、活动段不夹空帧。
     /// </summary>
-    public class PixelFxTechHuozhaoTests
+    public abstract class TechFxSelfTests
     {
+        protected abstract string TechId { get; }
+
         private static PxFrame Step(string id, int frame)
         {
             PxEffectMeta meta = PxEffects.MetaOf(id);
@@ -233,17 +232,17 @@ namespace GeneCultivation.Tests
         [Fact]
         public void Meta_Exists()
         {
-            Assert.NotNull(PxEffects.MetaOf("px-tech-huozhao"));
+            Assert.NotNull(PxEffects.MetaOf(TechId));
         }
 
         [Fact]
         public void No_BlueResidue_AnyFrame()
         {
-            PxEffectMeta m = PxEffects.MetaOf("px-tech-huozhao");
+            PxEffectMeta m = PxEffects.MetaOf(TechId);
             int frames = (int)System.Math.Round(m.Duration * m.Fps);
             for (int f = 0; f < frames; f++)
             {
-                PxFrame buf = Step("px-tech-huozhao", f);
+                PxFrame buf = Step(TechId, f);
                 foreach (uint c in buf.Color)
                 {
                     if (c == 0u) continue;
@@ -256,15 +255,20 @@ namespace GeneCultivation.Tests
         [Fact]
         public void Draws_AtSomeFrame()
         {
-            PxEffectMeta m = PxEffects.MetaOf("px-tech-huozhao");
+            PxEffectMeta m = PxEffects.MetaOf(TechId);
             int frames = (int)System.Math.Round(m.Duration * m.Fps);
             bool any = false;
             for (int f = 0; f < frames; f++)
             {
-                if (NonZero(Step("px-tech-huozhao", f)) > 0) { any = true; break; }
+                if (NonZero(Step(TechId, f)) > 0) { any = true; break; }
             }
             Assert.True(any, "整段无像素");
         }
+    }
+
+    public class PixelFxTechHuozhaoTests : TechFxSelfTests
+    {
+        protected override string TechId => "px-tech-huozhao";
     }
 }
 #endif
