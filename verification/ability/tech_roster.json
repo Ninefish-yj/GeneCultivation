@@ -553,7 +553,9 @@
             "#D97A33",
             "#F2A95C",
             "#FBE0B8",
-            "#FFF4E6"
+            "#FFE26B",
+            "#FFF4E6",
+            "#FFFFFF"
           ],
           "sparks": [
             "#fff3a6",
@@ -562,22 +564,22 @@
             "#f2561d"
           ],
           "fx": {
-            "baseFx": "energy-disc",
-            "matchLevel": "近似",
-            "fallback": "fire-ring",
-            "missingGeometry": "能量圆盘是空中平旋飞盘；缺少贴地环火外推扫过的地面环带与推完即散的落地时序，库内无站桩外推火环。",
-            "diff": "圆盘锯齿缘/螺旋臂/齿尖火星几何复用，锚点改为贴地落点；蓝紫能量板全换暗炭暖橙；层位按技巧落点取 ground，不照抄底子 sky。"
+            "baseFx": "fire-ring",
+            "matchLevel": "复刻",
+            "fallback": "sunburst",
+            "missingGeometry": "",
+            "diff": "脚下白闪→火沿地面前锋奔涌成环外扩→环锋过后留贴地灼痕→推完即散的地面环带时序逐字复用；能量飞盘的飞行拖线几何弃用；蓝紫板全换暗炭暖橙，烟垢走暖灰不带紫灰。"
           },
           "fxDesign": {
-            "durationSec": 0.5,
+            "durationSec": 3.9,
             "fps": 30,
             "stages": [
-              "起手：落点暗炭红点起一圈",
-              "主体：环火圆盘旋着向外推出，齿尖甩落火星",
-              "收束：环锋扫过散开，盘心压暗",
-              "余韵：几点暖烬贴地灭掉"
+              "起手：脚下一点白闪，炭火暗下",
+              "主体：火环沿地面前锋奔涌向外扩张成环",
+              "收束：环锋扫过留下贴地灼痕，环体压暗",
+              "余韵：环散成几点暖烬，贴地灭掉"
             ],
-            "frames": 15
+            "frames": 117
           },
           "gaps": [
             "G6 低阶持久焦土贴片",
@@ -623,6 +625,8 @@
             "#E89A3C",
             "#F5C06A",
             "#FBE7C4",
+            "#FFE26B",
+            "#FFF3A6",
             "#FFFFFF"
           ],
           "sparks": [
@@ -632,22 +636,22 @@
             "#f2561d"
           ],
           "fx": {
-            "baseFx": "wave-crash",
+            "baseFx": "fire-tornado",
             "matchLevel": "近似",
-            "fallback": "tornado",
-            "missingGeometry": "破浪是水浪桶形前抛；缺少风带碎屑与后退方向线，库内无独立火焰风卷。",
-            "diff": "浪体推进几何复用，水色换橙黄风带 + 灰烟；击退方向由结算层表现，fx 卷口朝目标。"
+            "fallback": "leaf-storm",
+            "missingGeometry": "库内卷动几何均为竖直漏斗/散落粒子，无横向卷过的风束；取螺旋亮带上卷与余烬绕柱进出视线提供卷动旋转流线，去水丘隆起。",
+            "diff": "螺旋亮带绕柱旋转 + 余烬进出视线的卷动几何复用；水丘隆起弃用，深红板换焚风暖橙，烟走暖灰不带紫灰；击退方向由结算层表现。"
           },
           "fxDesign": {
-            "durationSec": 3.2,
+            "durationSec": 2.0,
             "fps": 30,
             "stages": [
-              "起手：身前风带压低卷起",
-              "主体：灼风浪体前推，卷口碎火碎屑",
-              "收束：浪唇翻卷散开，方向线压灭",
-              "余韵：几缕灰烟拖散，残火点落地"
+              "起手：身前一道暖风压低卷起",
+              "主体：灼风螺旋亮带绕柱上卷，余烬绕进出视线",
+              "收束：卷带放慢，风束散开",
+              "余韵：几缕暖灰烟拖散，残烬落地"
             ],
-            "frames": 96
+            "frames": 60
           },
           "gaps": []
         },
@@ -755,22 +759,22 @@
             "#f2561d"
           ],
           "fx": {
-            "baseFx": "whip-crack",
+            "baseFx": "sword-slash",
             "matchLevel": "复刻",
-            "fallback": "arcane-beam",
+            "fallback": "claw-swipe",
             "missingGeometry": "",
-            "diff": "鞭梢下跑环→梢头翻折脆响→白爆气环火星的窄刃几何逐字复用；棕金板换焚风暖橙；单体弱化由结算层挂 weakened，不承诺击退（分支无 Knockback）。"
+            "diff": "倾斜月牙弧刃甩出、刃形扫过轨迹的几何逐字复用；直线光束与端点星爆弃用；棕金板换焚风暖橙；单体弱化由结算层挂 weakened，不承诺击退（分支无 Knockback）。"
           },
           "fxDesign": {
-            "durationSec": 0.85,
+            "durationSec": 0.75,
             "fps": 30,
             "stages": [
-              "起手：一道窄刃在身前滚出环",
-              "主体：环越转越快，梢头翻折脆响",
-              "收束：梢头白爆，气环一圈散开",
-              "余韵：火星溅落，一缕暖烟拖散"
+              "起手：一道窄热风刃在身前凝起",
+              "主体：月牙弧刃离手甩出，扫过窄弧轨迹",
+              "收束：刃痕压暗，火星沿弧溅落",
+              "余韵：一缕暖烟拖散"
             ],
-            "frames": 26
+            "frames": 22
           },
           "gaps": []
         }
@@ -1015,7 +1019,8 @@
             "#E85526",
             "#FF8A4A",
             "#FFC8A0",
-            "#FFF4EA"
+            "#FFF4EA",
+            "#FFFFFF"
           ],
           "sparks": [
             "#fff3a6",
@@ -1024,20 +1029,20 @@
             "#f2561d"
           ],
           "fx": {
-            "baseFx": "energy-core",
-            "matchLevel": "近似",
-            "fallback": "rage",
-            "missingGeometry": "能量核心是钢笼双环等离子心；缺少胸口定位与心跳躯体一颤的应力表现，库内无纯心口光核。",
-            "diff": "搏动核心 + 冲击波环几何复用，品红板换血红核心暖白；rage 状态由结算层挂，fx 只做核心搏动。"
+            "baseFx": "rage",
+            "matchLevel": "自研",
+            "fallback": "spell-charge",
+            "missingGeometry": "rage 是 actor 状态位（怒气纹/裂纹/蒸汽/应力线），spell-charge 是轨道碎笼，库内均无居中搏动的胸口心核。",
+            "diff": "自研单颗居中搏动心核：上两瓣下收尖的心形轮廓，红→亮红→白热心级配色，lub/dub 两拍鼓胀—收缩，重拍甩出一圈缓扩暖环；不搬怒气纹/裂纹/蒸汽，无立柱、无笼框、无电弧；rage 状态由结算层挂，fx 只做心核搏动。"
           },
           "fxDesign": {
             "durationSec": 2.4,
             "fps": 30,
             "stages": [
               "起手：胸口暗红光点聚拢成核",
-              "主体：核心每拍搏动，甩出两圈缓转亮环",
-              "收束：核心压稳，环带渐淡",
-              "余韵：心口余红光点持续明灭"
+              "主体：心核随两拍心跳鼓胀—收缩，重拍甩出缓扩暖环",
+              "收束：心核压稳，环带渐淡",
+              "余韵：心口余红光点明灭，几点余烬上浮"
             ],
             "frames": 72
           },
@@ -1279,7 +1284,7 @@
             "statusDuration": 2.0
           },
           "passiveBasis": "NirvanaSystem：OnStruck NegateLethal 回 100%；抵挡成功且存活时半径 5 格 0.40 倍 + burning；冷却 120s。免死原语不在边界，技巧位用自疗 + 周身火环反冲近似。",
-          "motif": "光自天收束回本体，振翅一圈后火环外溢反冲。",
+          "motif": "灰烬余烬向本体收拢重聚，火光自余烬回升，最后一圈火环沿地外溢反冲。",
           "palette": [
             "#2A180E",
             "#6E3A18",
@@ -1296,20 +1301,20 @@
             "#f2561d"
           ],
           "fx": {
-            "baseFx": "resurrection",
-            "matchLevel": "近似",
-            "fallback": "respawn-beam",
-            "missingGeometry": "复活是光翼羽毛展开；缺少归位扫描线回体与反冲火环，库内无重生反冲一体类。",
-            "diff": "天光倾洒 + 光环成形几何复用，圣白偏金橙；羽翼简化为两片火环，周身反冲 AoE 由结算层挂 burning。"
+            "baseFx": "egg-hatch",
+            "matchLevel": "自研",
+            "fallback": "burn-away",
+            "missingGeometry": "egg-hatch/burn-away/dissolve-burn/soul-rise/respawn-beam 均无余烬收拢→火光复燃→火环反冲一体三段；resurrection 的光翼羽毛与圣光垂束不沿用。",
+            "diff": "自研三段：余烬收拢重聚 → 火舌自余烬复燃回升 → 火环沿地外溢反冲甩出火星余烬；不画羽翼、不画圣光垂束；egg-hatch 爆环与 burn-away 余烬仅作节奏参考；周身反冲 AoE 由结算层挂 burning。"
           },
           "fxDesign": {
             "durationSec": 4.8,
             "fps": 30,
             "stages": [
-              "起手：天光自上收束，本体轮廓暗下",
-              "主体：光翼/双环在身侧展开，回光把本体写回",
-              "收束：一记振翅，光环外溢一圈反冲火环",
-              "余韵：羽翼散作暖光余烬，落定"
+              "收拢：四周余烬向本体收拢重聚",
+              "复燃：火光自余烬一点回升，火舌渐高",
+              "反冲：一圈火环沿地外溢，甩出火星余烬",
+              "余韵：余烬向外散作暖光，落定"
             ],
             "frames": 144
           },
