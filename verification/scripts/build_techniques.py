@@ -37,6 +37,11 @@ IMPLEMENTED = {
     "tq_fentian": ("px-tech-fentian", "out/fentian", "meteor.gif"),
     "tq_yujin": ("px-tech-yujin", "out/yujin", "force-field.gif"),
     "tq_niepan": ("px-tech-niepan", "out/niepan", "resurrection.gif"),
+    "tq_zhuohuan": ("px-tech-zhuohuan", "out/zhuohuan", "energy-disc.gif"),
+    "tq_huibu": ("px-tech-huibu", "out/huibu", "blink-out.gif"),
+    "tq_hengsao": ("px-tech-hengsao", "out/hengsao", "heavy-cleave.gif"),
+    "tq_fengren": ("px-tech-fengren", "out/fengren", "whip-crack.gif"),
+    "tq_huozhao": ("px-tech-huozhao", "out/huozhao", "geyser.gif"),
 }
 
 

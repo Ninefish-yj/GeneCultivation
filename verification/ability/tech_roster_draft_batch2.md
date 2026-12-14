@@ -1,6 +1,6 @@
-# 阶段二 技巧名册草案（第二批 / 第三批）· 待主对话裁定
+# 阶段二 技巧名册（第二批 / 第三批）· 已裁定落地
 
-> 状态：`draft-before-build`。本草案只列名册字段与底子来源，**未落库、未接运行时、未做特效**。
+> 状态：`approved`。主对话已按实码与名册基线自决，下列最终底子来源与裁定理由写死；**落库与运行时接线（TechniqueDb / TechniqueTable）本阶段仍不碰**，离线像素特效已按此制作。
 > 边界口径（实码核对，不新增枚举值、不造原版不存在 API）：
 > - EffectKind：Damage / Dot / Heal / Shield / Buff / Debuff / Control / Summon / Move / Terrain / Utility
 > - Pattern：Burst / Projectile / Field / Beam / Chain / Slash / Wave / Summon / Attach / Buff
@@ -25,7 +25,7 @@
   - TechniqueId `Field`；EffectKind `Damage`；Pattern `Field`；CostKind `BodyHeat` 0.03；Power 0.90；Radius 1.9；Duration 6.0；StatusId `burning` 3.0s；Cooldown 10.0s；Tier 3。
 - **母题**：一圈火从脚下推出去，扫过之处同时被烧，推完就散。
 - **色向**：薪火暖橙暗炭板（同养火环低饱和档），火星板 `#fff3a6 #ffe26b #ff8a2a #f2561d`；无冷蓝冷紫。
-- **底子来源**：待裁定。`fire-ring` 几何已被 yinran/yanghuo 复用；候选 `energy-disc`（圆盘环推，近似）/ 仍复刻 `fire-ring` 几何变体。缺「3s 内周期搏动」节拍库内无对应站桩火盆，与养火环同缺口。
+- **底子来源（定稿）**：`energy-disc` 近似（外推圆盘几何），类 `PxTechZhuohuan`。**不复用 fire-ring**——母题是「环火从脚下推出去扫过、推完就散」，fire-ring 是站桩环且已被引燃/养火环占用；energy-disc 的圆盘外推时序更贴。层位按技巧落点取 ground，不照抄底子 sky 层；色向薪火暖橙暗炭板 + 既定火星板。备选 fire-ring 弃用。
 
 ### B-2 `tq_huibu` 灰步 Ash Step（归属 sprite_003 焚风）
 - **定位**：位移脱身，化灰移位，落点留灰痕；区别于退火的沿温后撤。Tier4。
@@ -34,7 +34,7 @@
   - TechniqueId `Mobility`；EffectKind `Move`；Pattern `Wave`；CostKind `None`；Power 0.60；Radius 1.8；Duration 0.4；StatusId `weakened` 2.0s；Cooldown 6.0s；Tier 4。
 - **母题**：人化成灰退开，原地那片还冒着烟；落点留一道灼痕灰。
 - **色向**：焚风暖橙板 + 烟灰中性灰槽位（不带紫灰）；火星板同上。
-- **底子来源**：候选 `smoke-bomb`（烟团散出，近似灰痕）/ `blink-out`（闪现离场，复刻）。退火已用 `poof`，本条约灰烟/解离，造型错开。
+- **底子来源（定稿）**：`blink-out` 复刻（闪现离场解离几何），类 `PxTechHuibu`。**不用 smoke-bomb**——退火已用 poof 烟团，smoke-bomb 是留烟团会和退火造型撞；灰步是 Mobility 位移脱身，blink-out 的解离离场更贴，落点烟灰用暖灰槽位（不带紫灰）。备选 smoke-bomb 弃用。
 
 ## 第三批：衍生候选（机制在边界内可立，定位是否撞车交主对话裁定）
 
@@ -44,8 +44,8 @@
 - **effect 字段（拟）**：TechniqueId `Melee`；EffectKind `Damage`；Pattern `Slash`；CostKind `Health` 0.01；Power 0.30；Radius 1.8（clamp 内）；Duration 0.8；StatusId `weakened` 3.0s；Cooldown 4.0s；Tier 2。
 - **母题**：熔骨之力横扫一弧，弧上敌人骨节发脆、甲片崩裂。
 - **色向**：熔骨暖红褐板；火星板同上。
-- **底子来源**：`heavy-cleave` 复刻（宽弧劈几何）；备选 `spin-slash`。
-- **存疑理由**：与 `tq_ronggu` 同属 004 近身位，一个单体穿甲、一个范围破防，是否构成两个不重复槽位，需主对话按槽位/职责裁定。
+- **底子来源（定稿）**：`heavy-cleave` 复刻（宽弧劈几何），类 `PxTechHengsao`；备选 spin-slash。
+- **撞车裁定（立项）**：熔骨穿是单体穿刺（thrust，点），横扫是宽弧范围破防（heavy-cleave，面），交付几何与目标范围都不同；001 已有「近战单体 + 范围 AoE」同律双槽先例，不构成重复。石色取暖褐（底子默认紫石 `#4a3f69` 已换）。
 
 ### C-2 焚风刃（暂名 `tq_fengren`，归属 sprite_003 焚风）— 存疑：同律弱化位重复
 - **定位**：远程单点削弱，一道风刃点中目标挂 weakened；区别于焚风卷的 AoE 击退浪。
@@ -53,8 +53,8 @@
 - **effect 字段（拟）**：TechniqueId `Ranged`；EffectKind `Debuff`；Pattern `Beam`；CostKind `None`；Power 0.25；Radius 1.2；Duration 0.5；StatusId `weakened` 2.5s；Cooldown 5.0s；Tier 2。
 - **母题**：压缩的一道热风刃离手，落点目标气息一滞、动作发沉。
 - **色向**：焚风暖橙板；火星板同上。
-- **底子来源**：`whip-crack` 复刻（窄刃抽击）；备选 `arcane-beam` 近似。
-- **存疑理由**：003 已有焚风卷（范围弱化）+ 灰步（位移）；本候选是单体弱化，是否与卷浪职责重叠需裁定。击退不承诺（分支无 Knockback）。
+- **底子来源（定稿）**：`whip-crack` 复刻（窄刃抽击），类 `PxTechFengren`；备选 arcane-beam。
+- **撞车裁定（立项）**：焚风卷是 AoE 弱化浪（wave-crash，面），焚风刃是单体窄刃弱化（whip-crack，点）；同 001「流矢单体 beam + 引燃范围 wave」同状态不同交付的先例，职责不撞。击退不承诺（分支无 Knockback）。
 
 ### C-3 焚天火沼（暂名 `tq_huozhao`，归属 sprite_007 焚天）— 存疑：与燎原铺散撞角色
 - **定位**：落点贴地裂出一片火沼/焦土，持续灼烧；区别于焚天落的天幕单点砸落。
@@ -62,8 +62,8 @@
 - **effect 字段（拟）**：TechniqueId `Field`；EffectKind `Terrain`；Pattern `Field`；CostKind `Health` 0.02；Power 0.40；Radius 2.5；Duration 4.0（场域状态 clamp 1–4）；StatusId `burning` 2.5s；Cooldown 8.0s；Tier 3。
 - **母题**：落点地面灼裂，一道贴地火沼翻卷，踩入者持续灼烫。
 - **色向**：焚天深橙红板 + 石褐暗槽；火星板同上。
-- **底子来源**：`geyser` / `earth-spike` 近似（裂地翻涌）；无现成贴地持续火沼库底子，可能需自研单条贴地造型。
-- **存疑理由**：与 005 燎原（大面积铺开 Field/Field·burning）角色相邻；Terrain 分支当前只 ApplyTerrain + 小伤害 + 状态，无留场节拍（六阶门），能否立为独立位需裁定。
+- **底子来源（定稿）**：先 `geyser` 近似（裂地向上翻涌），落点水柱/雨珠/蒸汽几何撑不起贴地火沼，**按已放行口径自研单条贴地焦土造型**，类 `PxTechHuozhao`，matchLevel `自研`，不与 geyser 做逐帧 Shape_Parity；备选 earth-spike。
+- **撞车裁定（立项）**：燎原（005）是大面积铺散火盖（Damage/Field），火沼（007）是落点焦土翻涌（Terrain/Field），归属律与 EffectKind 都不同，角色不撞。**边界约束**：当前 Terrain 分支只 ApplyTerrain + 小伤害 + 状态，无留场节拍；本候选只做落点裂地火沼 + burning，不承诺持续灼烧滴答；六阶以下按落点表达，不立常驻场域。
 
 ## 穷尽初判（当前边界内暂提不出机制不重复新位的律）
 
@@ -76,14 +76,16 @@
 | 008 余烬不熄 | 余烬折壳（shield） | 免死回血只在 OnStruck 触发；技巧层无受击钩子（G5），主动回血立不住，列存疑不上硬造 |
 | 009 涅槃 | 涅槃归位（回血 + 反冲 burning） | 被动反冲已含在归位条内；无第二独立行为 |
 
-## 待主对话裁定 / 上交项
+## 裁定结果（主对话自决，已落名册）
 
-1. B-1 底子：fire-ring 复用 vs energy-disc 近似。
-2. B-2 底子：smoke-bomb 近似 vs blink-out 复刻。
-3. C-1 是否与熔骨穿撞车（同律近战两槽）。
-4. C-2 是否与焚风卷弱化职责重复。
-5. C-3 是否与燎原铺散撞角色；Terrain 留场节拍边界（六阶门）是否允许本候选在低阶表达。
-6. 008 主动回血：受击钩子缺失属 G5 边界缺口，不硬造；若要立需先补技巧级 OnStruck 钩子（新机制，硬例外）。
+1. B-1 灼环：`energy-disc` 近似，不复用 fire-ring（理由见上）。
+2. B-2 灰步：`blink-out` 复刻，不用 smoke-bomb（理由见上）。
+3. C-1 熔骨横扫：**立项**，`heavy-cleave` 复刻；点/面交付不同，同律双槽不重复。
+4. C-2 焚风刃：**立项**，`whip-crack` 复刻；单体窄刃与范围浪职责不撞。
+5. C-3 焚天火沼：**立项**，geyser 近似后转自研贴地焦土；Terrain 落点表达，不承诺持续滴答。
+6. 008 主动回血：**不立项**。技巧级 OnStruck 钩子缺失（G5），不硬造；要立得先补钩子，属新机制硬例外，挂起。
+
+穷尽初判认可：001/002/005/006/008/009 现有边界内穷尽；003 占卷+步+刃三槽，004 占穿+横扫两槽，007 占落+沼两槽。
 
 ## 硬例外核查（本批未触发）
 
