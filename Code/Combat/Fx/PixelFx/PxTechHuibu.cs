@@ -1,12 +1,12 @@
 using System;
+using System.Collections.Generic;
 
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 灰步·Ash Step（px-tech-huibu）：聚光、白闪，挤成光线再收成一点，爆开成暖烬/火星/星芒，脚下贴地环。
-    /// 136×96、原点 (68, 80)、时长 1.6s 单发。聚拢/收束/爆发/贴地环几何逐字复用 <see cref="PxBlinkOut"/>，
-    /// 奥术冷板换焚风暖橙，烟灰走暖灰槽位不带紫灰；不叠烟团造型。
-    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
+    /// 灰步·Ash Step（px-tech-huibu）：人塌成一蓬灰往一侧退开，原地留一摊冒烟的灰，
+    /// 落点再聚出形。与退火拉开：原地塌灰 → 灰痕拖向落点 → 落点重新聚回人形（有回聚段），
+    /// 灰痕在地面看得出来。136×96、原点 (68,80)、1.6s 单发、30fps、贴地。
     /// </summary>
     public sealed class PxTechHuibu : IPxEffect
     {
@@ -20,160 +20,218 @@ namespace Code.Combat.Fx.PixelFx
         public static readonly PxEffectMeta Meta = new PxEffectMeta("px-tech-huibu", "灰步·Ash Step",
             FrameW, FrameH, FrameOx, FrameOy, Duration, Fps, "ground");
 
-        private const float OUT = 0.32f;
-        private const float SQUEEZE = 0.12f;
-        private const float COLLAPSE = 0.08f;
-        private const float POP = OUT + SQUEEZE + COLLAPSE;
-        private const int Seed = 11;
+        private const float CollapseEnd = 0.25f;
+        private const float TravelEnd = 0.65f;
+        private const float ReformEnd = 1.10f;
+        private const float CY = -17f;
+        private const float LX = 34f;   // 落点水平距离
 
-        // 无 actor 版沿用上游占位角色的高度/中线几何，仅用于光线与光团定位，不画角色掩膜。
-        private const float StandH = 38f;
-        private const float MX = 0f;
-        private const float MY = -17.1f;
-
-        private readonly uint[] _c;
-        private readonly uint[] _cols;
-        private readonly PxMath.Rng _r;
-        private readonly PxParticles _ps;
-        private readonly PxLights _lights = new PxLights();
-        private float _t;
-        private bool _out, _popped;
-
-        public PxTechHuibu() : this(null, Seed) { }
-
-        public PxTechHuibu(uint[] palette = null, int seed = Seed)
+        // 躯干轮廓半宽表：脚底 0 → 头顶 -38
+        private static readonly float[][] Body =
         {
-            var pal = palette ?? new[]
+            new[] { 0f, 6.4f }, new[] { -2f, 6.8f }, new[] { -6f, 6.2f }, new[] { -10f, 5.6f },
+            new[] { -14f, 5.6f }, new[] { -19f, 6.6f }, new[] { -24f, 9.0f }, new[] { -28f, 10.6f },
+            new[] { -30f, 4.6f }, new[] { -32f, 4.4f }, new[] { -33.5f, 6.2f }, new[] { -38f, 3.4f }
+        };
+
+        private static float BodyHalf(float y)
+        {
+            if (y >= 0f) return Body[0][1];
+            if (y <= -38f) return Body[Body.Length - 1][1];
+            for (int i = 1; i < Body.Length; i++)
+                if (y >= Body[i][0])
+                    return PxMath.Lerp(Body[i][1], Body[i - 1][1],
+                        (y - Body[i][0]) / (Body[i - 1][0] - Body[i][0]));
+            return Body[Body.Length - 1][1];
+        }
+
+        private struct Mote
+        {
+            public float X, Y, Vx, Vy, B0, Life, Size, Seed;
+        }
+
+        private struct Fleck
+        {
+            public float X, Y, Shade;
+            public bool Warm;
+        }
+
+        private readonly uint[] _ash;
+        private readonly uint[] _cols;
+        private readonly Fleck[] _flecks;
+        private readonly PxMath.Rng _r;
+        private readonly List<Mote> _motes = new List<Mote>();
+        private float _t;
+
+        public PxTechHuibu() : this(null, 11) { }
+
+        public PxTechHuibu(uint[] palette = null, int seed = 11)
+        {
+            _ash = PxColor.Fit(palette ?? new[]
             {
-                PxColor.Hex("#241A12"), PxColor.Hex("#6B3A18"), PxColor.Hex("#B5652A"), PxColor.Hex("#E89A3C"),
-                PxColor.Hex("#F5C06A"), PxColor.Hex("#FBE7C4"), PxColor.Hex("#FFE26B"), PxColor.White
+                PxColor.Hex("#1A120E"), PxColor.Hex("#3E2E24"), PxColor.Hex("#6B5244"),
+                PxColor.Hex("#96725A"), PxColor.Hex("#C29872")
+            }, 5);
+            _cols = new[]
+            {
+                PxColor.Hex("#FF8A3A"), PxColor.Hex("#C83E12"),
+                PxColor.Hex("#6B5244"), PxColor.Hex("#3E2E24")
             };
-            _c = PxColor.Fit(pal, 8);
             _r = new PxMath.Rng(seed);
-            uint[] sparks = { PxColor.White, _c[6], _c[5], _c[4] };
-            _ps = new PxParticles(seed, x => 0f, sparks);
-            _cols = new[] { PxColor.White, _c[6], _c[6], _c[5], _c[4] };
+
+            // 轮廓边缘零散剥落的碎灰点：固定散布在体表外缘，不铺规则横纹
+            _flecks = new Fleck[16];
+            for (int i = 0; i < _flecks.Length; i++)
+            {
+                _flecks[i] = new Fleck
+                {
+                    X = _r.Range(-9f, 9f),
+                    Y = _r.Range(-36f, -1f),
+                    Shade = _r.Range(0f, 1f),
+                    Warm = _r.Chance(0.25f)
+                };
+            }
+
+            // 拖向落点的灰：从原地脱开，沿低弧退到 LX，路上留下灰痕
+            for (int i = 0; i < 30; i++)
+            {
+                float a = _r.Range(0f, PxMath.TAU);
+                _motes.Add(new Mote
+                {
+                    X = (float)Math.Cos(a) * 4f,
+                    Y = CY + (float)Math.Sin(a) * 6f,
+                    Vx = _r.Range(18f, 38f),
+                    Vy = _r.Range(-12f, 6f),
+                    B0 = 0.05f + (i / 29f) * 0.5f,
+                    Life = _r.Range(0.6f, 1.0f),
+                    Size = _r.Range(0.8f, 1.5f),
+                    Seed = _r.Int(0, 100000)
+                });
+            }
         }
 
         public void Update(float dt)
         {
             _t += dt;
-            var R = _r;
-            uint[] C = _c;
-            // 聚拢：光线汇入中线
-            if (_t < OUT - 0.04f && R.Chance(0.7f))
+            for (int i = 0; i < _motes.Count; i++)
             {
-                float a = R.Range(0f, PxMath.TAU);
-                float D = R.Range(22f, 44f);
-                float T = R.Range(0.12f, 0.18f);
-                float v = (D * 3f) / ((float)Math.Exp(3f * T) - 1f);
-                float x = MX + (float)Math.Cos(a) * D;
-                float y = Math.Min(-2f, MY + (float)Math.Sin(a) * D);
-                float l = (float)Math.Sqrt((x - MX) * (x - MX) + (y - MY) * (y - MY));
-                if (l <= 0.0001f) l = 1f;
-                _ps.Spawn(PxKind.Streak, x, y, ((MX - x) / l) * v, ((MY - y) / l) * v, T,
-                    R.Chance(0.5f) ? C[6] : C[5]);
+                var m = _motes[i];
+                if (m.B0 > _t) continue;
+                m.Vx -= m.Vx * 1.8f * dt;
+                m.Vy += 12f * dt;
+                m.Vy -= m.Vy * 1.8f * dt;
+                m.X += m.Vx * dt;
+                m.Y += m.Vy * dt;
+                _motes[i] = m;
             }
-            if (!_out && _t >= OUT)
+        }
+
+        /// <summary>暗暖剪影：平涂暗暖色 + 外缘零散碎灰点，不做规则横纹/逐像素噪色块。</summary>
+        private void DrawSilhouette(PxPainter p, float cx, float scale, float alpha, float warm)
+        {
+            for (int ny = -38; ny <= 0; ny++)
             {
-                _out = true;
-                _lights.Add(MX, MY - 6f, 54f, C[5], 0.9f, 0.3f);
-                _lights.Add(MX, MY, 26f, PxColor.White, 0.8f, 0.1f);
-            }
-            if (!_popped && _t >= POP)
-            {
-                _popped = true;
-                _lights.Add(MX, MY - 6f, 58f, C[5], 0.9f, 0.35f);
-                _lights.Add(MX, MY, 24f, PxColor.White, 0.9f, 0.08f);
-                // 光线爆开：碎屑沿竖带飞散，火星与星芒散射
-                for (int i = 0; i < 110; i++)
+                float y = ny * scale;
+                float hw = BodyHalf(ny) * scale;
+                if (hw < 0.8f) continue;
+                uint col = PxColor.Mix(_ash[2], _ash[3], warm);
+                for (int px = (int)-hw; px <= (int)hw; px++)
                 {
-                    float y = -StandH + R.Range(2f, StandH - 2);
-                    float s = R.Sign();
-                    _ps.Spawn(PxKind.Ember, MX + R.Range(-1f, 1f), y,
-                        s * R.Range(25f, 105f), R.Range(-70f, 10f), R.Range(0.5f, 0.95f),
-                        R.Pick(_cols), R.Chance(0.3f) ? 2f : 1f);
-                }
-                for (int i = 0; i < 18; i++)
-                {
-                    float a = R.Range(0f, PxMath.TAU);
-                    float sp = R.Range(80f, 240f);
-                    _ps.Spawn(PxKind.Spark, MX, MY, (float)Math.Cos(a) * sp, (float)Math.Sin(a) * sp - 40f,
-                        R.Range(0.2f, 0.5f));
-                }
-                for (int i = 0; i < 14; i++)
-                {
-                    float a = R.Range(0f, PxMath.TAU);
-                    float sp = R.Range(20f, 110f);
-                    _ps.Spawn(i % 2 != 0 ? PxKind.Star : PxKind.Mote, MX, MY,
-                        (float)Math.Cos(a) * sp, (float)Math.Sin(a) * sp * 0.8f - 20f,
-                        R.Range(0.4f, 0.9f), R.Pick(new[] { PxColor.White, C[6], C[5] }), R.Range(0.8f, 1.8f));
+                    if (Math.Abs(px) > hw) continue;
+                    if (ny > -13 && Math.Abs(px) < 1.5f) continue;
+                    p.Blend(px + cx, y, col, alpha * 0.85f);
                 }
             }
-            _ps.Update(dt);
-            _lights.Update(dt);
+            // 外缘剥落的碎灰点（含少量暗红暖点）
+            foreach (var f in _flecks)
+            {
+                float fy = f.Y * scale;
+                float fx = f.X * scale;
+                float hw = BodyHalf(f.Y) * scale;
+                if (Math.Abs(fx) > hw) continue;
+                uint fc = f.Warm ? _cols[1] : (f.Shade > 0.6f ? _ash[4] : _ash[3]);
+                p.Dot(cx + fx, fy, fc, alpha * 0.8f);
+            }
+        }
+
+        /// <summary>原地塌缩的人形：压扁内收成灰蓬，0.25s 后原地不再有人形。</summary>
+        private void DrawCollapse(PxPainter p)
+        {
+            float u = PxMath.Clamp(_t / CollapseEnd);
+            if (u >= 1f) return;
+            float vScale = 1f - 0.35f * u;
+            float wScale = 1f - 0.30f * u;
+            float alpha = 1f - 0.40f * u;
+            DrawSilhouette(p, 0f, vScale * wScale, alpha, u * 0.6f);
+        }
+
+        /// <summary>落点回聚的人形：灰烬从地面重新立起，轮廓由灰转淡暖，0.65–1.1s 聚成。</summary>
+        private void DrawReform(PxPainter p)
+        {
+            if (_t <= TravelEnd) return;
+            float u = PxMath.Clamp((_t - TravelEnd) / (ReformEnd - TravelEnd));
+            float scale = PxMath.OutCubic(u);
+            float alpha = 0.85f * scale;
+            DrawSilhouette(p, LX, scale, alpha, 0.35f);
+            // 聚起时落点一点淡暖光
+            if (u > 0.2f) p.Glow(LX, CY, 10f * scale, _cols[1], 0.18f * scale);
+        }
+
+        private void DrawMotes(PxPainter p)
+        {
+            foreach (var m in _motes)
+            {
+                float age = _t - m.B0;
+                if (age < 0f || age > m.Life) continue;
+                float k = 1f - age / m.Life;
+                PxEmberBrush.Ember(p, m.X, m.Y, k, m.Size, _cols, 2f);
+            }
         }
 
         public void DrawBack(PxPainter p)
         {
-            uint[] C = _c;
-            float k = (_t - POP) / 0.5f;
-            if (k >= 0f && k < 1f)
-                PxSim.Band(p, 0f, 0f, 4f + 30f * PxMath.OutCubic(k), 0.2f, Math.Max(1f, 3f * (1f - k)),
-                    1.15f - k, new[] { C[3], C[5], C[6], PxColor.White }, g => (float)Math.Sin(g) < 0f, k < 0.25f);
-            if (_t < POP + 0.3f)
-                p.Glow(0f, -1f, 26f, C[5], 0.3f * (_t < OUT ? _t / OUT : 1f - PxMath.Clamp((_t - POP) / 0.3f)));
+            // 地面灰痕：从原地拖向落点的一长条贴地灰印，近处深、远处淡
+            if (_t > CollapseEnd)
+            {
+                for (float x = 0f; x <= LX; x += 1.5f)
+                {
+                    float q = x / LX;
+                    float along = 1f - q;
+                    float wob = 1f + 0.3f * (PxMath.Noise(x * 0.3f, 12) - 0.5f) * 2f;
+                    p.Blend(x, 0.1f, _ash[3], 0.12f * along * wob);
+                    p.Blend(x, -0.6f, _ash[1], 0.34f * along * wob);
+                    p.Blend(x, -1.2f, _ash[2], 0.22f * along * wob);
+                }
+                // 灰痕上几颗暗火心，看得出是烧过的灰
+                for (int i = 1; i <= 4; i++)
+                {
+                    float ex = LX * (i / 5f);
+                    if (PxMath.Rand(i, 5, 3) > 0.35f)
+                        PxEmberBrush.Ember(p, ex, -0.6f, 0.4f, 0.8f, _cols, 0f);
+                }
+            }
         }
 
         public void Draw(PxPainter p)
         {
-            uint[] C = _c;
-            if (_t < OUT)
-            {
-                // 无 actor 版：身体点亮/轮廓相位不画，仅留中心渐亮的光团
-                float k = _t / OUT;
-                p.Glow(MX, MY, 30f, C[5], 0.5f * k);
-            }
-            else if (_t < OUT + 0.05f)
-            {
-                p.Glow(MX, MY, 40f, C[5], 0.8f);
-            }
-            else if (_t < OUT + SQUEEZE)
-            {
-                p.Glow(MX, MY, 34f, C[5], 0.8f);
-            }
-            else if (_t < POP)
-            {
-                // 光线收成一点
-                float q = (_t - OUT - SQUEEZE) / COLLAPSE;
-                float hh = (StandH / 2f + 2f) * (1f - PxMath.InQuad(q));
-                for (float y = -hh - 3f; y <= hh + 3f; y++)
-                    p.Dot(MX, MY + y, Math.Abs(y) < hh ? PxColor.White : C[6], Math.Abs(y) < hh ? 1f : 0.7f);
-                if (hh > 4f)
-                    for (float y = -hh * 0.7f; y <= hh * 0.7f; y++)
-                    {
-                        p.Dot(MX - 1f, MY + y, C[5], 0.6f);
-                        p.Dot(MX + 1f, MY + y, C[5], 0.6f);
-                    }
-                p.Glow(MX, MY, 30f, C[5], 0.9f);
-                p.Glow(MX, MY, 8f, PxColor.White, 0.5f);
-            }
+            DrawCollapse(p);
+            DrawMotes(p);
+            DrawReform(p);
 
-            if (_t >= POP && _t < POP + 0.22f)
+            // 原地一摊冒烟的灰：贴地焦面 + 烟点上浮
+            if (_t > CollapseEnd)
             {
-                float q = (_t - POP) / 0.22f;
-                PxSim.Flare(p, MX, MY, 22f * (float)Math.Pow(1f - q, 1.5f) + 2f, 1f - q, C);
-                if (q < 0.3f) p.Circle(MX, MY, 4f * (1f - q / 0.3f) + 1f, PxColor.White);
+                float settle = 1f - PxMath.Smooth(TravelEnd, Duration, _t);
+                PxCharBrush.Patch(p, 0f, -0.5f, 6f, 1.4f, 213, _ash[0], _ash[1], _cols[1],
+                    0.16f + 0.16f * settle);
+                for (int i = 0; i < 3; i++)
+                {
+                    float age = PxMath.Wrap(_t * 0.8f + i * 0.33f, 1f);
+                    float sx = (i - 1f) * 1.5f + (float)Math.Sin(age * 4f) * 1.1f;
+                    float sy = -1.5f - age * 7f;
+                    p.Blend(sx, sy, _ash[2], 0.26f * (1f - age) * settle);
+                }
             }
-            float k2 = (_t - POP) / 0.5f;
-            if (k2 >= 0f && k2 < 1f)
-                PxSim.Band(p, 0f, 0f, 4f + 30f * PxMath.OutCubic(k2), 0.2f, Math.Max(1f, 3f * (1f - k2)),
-                    1.15f - k2, new[] { C[3], C[5], C[6], PxColor.White }, g => (float)Math.Sin(g) >= 0f, k2 < 0.25f);
-            if (_t > POP && _t < POP + 0.3f)
-                PxSim.Sparkle(p, MX, MY - 1f, 3f, C[6], C[5], 0.3f * (1f - (_t - POP) / 0.3f));
-
-            _ps.Draw(p);
-            _lights.Draw(p);
         }
     }
 }

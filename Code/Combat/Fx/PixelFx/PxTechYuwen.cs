@@ -4,209 +4,224 @@ using System.Collections.Generic;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 余温护体·Lingering Warmth（px-tech-yuwen）：光泡薄膜/经纬/光边/光池/星芒浮尘几何、
-    /// 转速与帧结构、时长逐字复用 <see cref="PxDivineShield"/>，只把金膜板换成暖火色。无自绘图元逻辑。
-    /// 体表一圈暖光升起，光泡合拢成膜、经纬缓转，膜面亮边压稳，余火小点明灭到消散。
-    /// 88×84、原点 (44,68)、时长 2.4s 循环、地面背景。
-    /// 上游此处含 actor 骨骼与受光层；本移植仅画特效层（光膜、经纬、光边、光池、星芒与浮尘），人物层未移植。
-    /// 改编自 pixelfx（MIT，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez）。
-    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
+    /// 余温护体·Lingering Warmth（px-tech-yuwen）：本体是近黑暗红的剪影（几乎沉在黑底里），
+    /// 体表外偏 1–2px 浮起一层暖壳带——外侧亮边缘线（橙→暖白）、中间半透、与本体之间留一条 1px 暗缝；
+    /// 壳外缘带缺口剥蚀，边缘按两拍呼吸整体外扩再收回；受击处短促发亮、局部凹陷、掉 3–4 粒壳屑。
+    /// 不是平面色块、不是盾形、不是六边形、不是闭合圆壳、不是蓝膜。88×84、原点 (44,68)、2.4s、30fps、贴地。
     /// </summary>
     public sealed class PxTechYuwen : IPxEffect
     {
         public static readonly PxEffectMeta Meta = new PxEffectMeta("px-tech-yuwen", "余温护体·Lingering Warmth",
             88, 84, 44, 68, 2.4f, 30, "ground");
 
-        private const float Cy = -22f;
-        private const float Tilt = 0.34f;
-        private const int N = 4;
-        private const float FloorSy = 0.26f;
-        private const float T = 2.4f;
+        private const float RiseEnd = 0.30f;
+        private const float HitAt = 1.00f;
+        private const float Gone = 2.40f;
+        private const float Hx = 6f, Hy = -26f;   // 受击点：右肩
+        private const int Seed = 419;
 
-        private readonly uint[] _c;
-        private readonly float _r;
-        private readonly int _seed;
+        // 躯干轮廓半宽表：脚底 0 → 头顶 -34
+        private static readonly float[][] Body =
+        {
+            new[] { 0f, 6.4f }, new[] { -2f, 6.8f }, new[] { -6f, 6.2f }, new[] { -10f, 5.6f },
+            new[] { -14f, 5.6f }, new[] { -19f, 6.6f }, new[] { -24f, 9.0f }, new[] { -28f, 10.6f },
+            new[] { -30f, 4.6f }, new[] { -32f, 4.4f }, new[] { -34f, 3.4f }
+        };
+
+        private static float BodyHalf(float y)
+        {
+            if (y >= 0f) return Body[0][1];
+            if (y <= -34f) return Body[Body.Length - 1][1];
+            for (int i = 1; i < Body.Length; i++)
+                if (y >= Body[i][0])
+                    return PxMath.Lerp(Body[i][1], Body[i - 1][1],
+                        (y - Body[i][0]) / (Body[i - 1][0] - Body[i][0]));
+            return Body[Body.Length - 1][1];
+        }
+
+        private struct Chip
+        {
+            public float X, Y, Vx, Vy, B0, Life, Size;
+        }
+
+        private readonly uint[] _s;
+        private readonly uint[] _emb;
+        private readonly uint[] _body;
+        private readonly float[][] _veins;
+        private readonly List<Chip> _chips = new List<Chip>();
+        private readonly PxMath.Rng _r;
         private float _t;
 
-        public PxTechYuwen(uint[] palette = null, float radius = 29f, int seed = 8)
+        public PxTechYuwen(uint[] palette = null, int seed = 8)
         {
-            var pal = palette ?? new[]
+            _s = PxColor.Fit(palette ?? new[]
             {
-                PxColor.Hex("#2A0A04"), PxColor.Hex("#6B1E0A"), PxColor.Hex("#C83E12"),
-                PxColor.Hex("#FF7A2A"), PxColor.Hex("#FFB05A"), PxColor.Hex("#FF8A3A"),
-                PxColor.Hex("#FFC27A"), PxColor.Hex("#FFFFFF")
-            };
-            _c = PxColor.Fit(pal, 8);
-            _r = radius;
-            _seed = seed;
-        }
+                PxColor.Hex("#17100C"), PxColor.Hex("#4A382C"), PxColor.Hex("#7A5E48"),
+                PxColor.Hex("#A87E5C"), PxColor.Hex("#D2A87C"), PxColor.Hex("#EECFA4")
+            }, 6);
+            _emb = new[] { PxColor.Hex("#FF8A2A"), PxColor.Hex("#FFC06A"), PxColor.White };
+            _body = new[] { PxColor.Hex("#1E0D09"), PxColor.Hex("#33170E") };
+            _r = new PxMath.Rng(seed);
 
-        public void Update(float dt) { _t += dt; }
-
-        // 球面上一点（纬 lat、经 lon），从略高处俯视：屏幕 x/y 与面向我们的深度 z（>0）
-        private static void OnSphere(float r, float lat, float lon, out float x, out float y, out float z)
-        {
-            float X = r * (float)Math.Cos(lat) * (float)Math.Sin(lon);
-            float Y = r * (float)Math.Sin(lat);
-            float Z = r * (float)Math.Cos(lat) * (float)Math.Cos(lon);
-            x = X;
-            y = Cy - (Y * (float)Math.Cos(Tilt) - Z * (float)Math.Sin(Tilt));
-            z = Y * (float)Math.Sin(Tilt) + Z * (float)Math.Cos(Tilt);
-        }
-
-        // 光泽：对角光带每圈扫过一次，随后歇一会儿
-        private float Sheen(float t)
-        {
-            return -1.7f + 3.4f * PxMath.Clamp(PxMath.Fract(t / T) / 0.55f);
-        }
-
-        private void Lattice(PxPainter p, bool back)
-        {
-            float r = _r, phi = (_t / T) * ((float)Math.PI / N), sw = Sheen(_t);
-            var seen = new Dictionary<int, float[]>();
-            Action<float, float, float> dot = (x, y, z) =>
+            // 壳面火纹：5 条短裂线，固定在壳带上，按各自相位明灭；不铺经纬网格
+            _veins = new float[5][];
+            for (int i = 0; i < 5; i++)
             {
-                if ((z < 0f) != back) return;
-                int key = (int)Math.Floor(x) * 1000 + (int)Math.Floor(y);
-                float f = Math.Abs(z) / r;
-                float q = (x - (y - Cy)) / (r * 1.414f);
-                float hot = Math.Abs(q - sw) < 0.12f ? 1f : 0f;
-                float[] v;
-                if (!seen.TryGetValue(key, out v)) seen[key] = new[] { x, y, f, hot };
-                else if (f < v[2]) seen[key] = new[] { x, y, f, hot };
-                else v[3] = Math.Max(v[3], hot);
-            };
-
-            // 转动的经线
-            for (int k = 0; k < 2 * N; k++)
-            {
-                float lon = phi + (k * (float)Math.PI) / N;
-                for (float lat = -(float)Math.PI / 2f; lat <= (float)Math.PI / 2f; lat += 0.7f / r)
+                float a = _r.Range(-0.9f, 0.9f);
+                _veins[i] = new[]
                 {
-                    OnSphere(r, lat, lon, out float x, out float y, out float z);
-                    dot(x, y, z);
+                    _r.Range(-6f, 6f), _r.Range(-30f, -8f), a,
+                    _r.Range(3f, 5f), _r.Range(0f, PxMath.TAU)
+                };
+            }
+
+            // 受击剥落的碎屑：3–4 粒，在 HitAt 从受击点掉下
+            for (int i = 0; i < 4; i++)
+                _chips.Add(new Chip
+                {
+                    X = Hx, Y = Hy,
+                    Vx = _r.Range(-10f, 16f), Vy = _r.Range(-16f, 4f),
+                    B0 = HitAt, Life = _r.Range(0.5f, 0.8f), Size = _r.Range(0.7f, 1.1f)
+                });
+        }
+
+        public void Update(float dt)
+        {
+            _t += dt;
+            for (int i = 0; i < _chips.Count; i++)
+            {
+                var c = _chips[i];
+                if (c.B0 > _t) continue;
+                c.Vy += 160f * dt;
+                c.Vx -= c.Vx * 1.6f * dt;
+                c.X += c.Vx * dt;
+                c.Y += c.Vy * dt;
+                _chips[i] = c;
+            }
+        }
+
+        /// <summary>受击凹陷：受击点一带壳边往里收，收得越深越亮。</summary>
+        private float Dent()
+        {
+            if (_t <= HitAt) return 0f;
+            float u = (_t - HitAt) / 0.18f;
+            return Math.Min(1f, u) * (1f - PxMath.Smooth(0.5f, 1f, u));
+        }
+
+        /// <summary>本体近黑剪影：沉在黑底里，只留轮廓边，不抢壳。</summary>
+        private void DrawBody(PxPainter p, float fade)
+        {
+            for (int ny = -34; ny <= 0; ny++)
+            {
+                float hw = BodyHalf(ny);
+                for (int px = (int)-hw; px <= (int)hw; px++)
+                {
+                    if (Math.Abs(px) > hw) continue;
+                    if (ny > -12 && Math.Abs(px) < 1.5f) continue;
+                    float edge = Math.Abs(px) / hw;
+                    p.Blend(px, ny, edge > 0.85f ? _body[1] : _body[0],
+                        (0.50f + 0.15f * edge) * fade);
                 }
             }
-            // 赤道
-            for (float lon = 0f; lon < PxMath.TAU; lon += 0.7f / r)
+        }
+
+        private void DrawShell(PxPainter p)
+        {
+            float rise = PxMath.Smooth(0f, RiseEnd, _t);
+            float fade = 1f - PxMath.Smooth(Gone - 0.3f, Gone, _t);
+            if (rise <= 0f || fade <= 0f) return;
+            // 呼吸：两拍一胀一缩，壳整体外扩/收回 1px 左右
+            float br = 0.5f + 0.5f * (float)Math.Sin(_t * 2.2f);
+            float dent = Dent();
+
+            for (int ny = -34; ny <= 0; ny++)
             {
-                OnSphere(r, 0f, lon, out float x, out float y, out float z);
-                dot(x, y, z);
+                float hw = BodyHalf(ny);
+                // 受击点附近凹陷：该高度壳边向内收
+                float g = (float)Math.Exp(-((ny - Hy) * (ny - Hy)) / 36f);
+                float dentPull = 0.22f * dent * g;
+                float gap = 1.0f;
+                float off = hw + 1.6f + br * 1.0f - dentPull;
+                if (off < hw + 1.2f) continue;
+
+                for (int px = (int)Math.Ceiling(-off); px <= (int)Math.Floor(off); px++)
+                {
+                    float ax = Math.Abs(px);
+                    if (ny > -12 && Math.Abs(px) < 1.5f) continue;
+                    if (ax <= hw) continue; // 本体由 DrawBody 画，留 1px 暗缝
+                    // 外缘剥蚀：随机缺口，不做规整轮廓
+                    if (ax > off - 1.0f && PxMath.Noise(px * 0.7f + Seed, (int)(ny * 0.6f)) < 0.18f) continue;
+                    uint col;
+                    float a;
+                    if (ax > off - 0.8f)
+                    {
+                        col = _s[5]; // 外侧亮边缘线
+                        a = 0.95f;
+                    }
+                    else if (ax > off - 1.6f)
+                    {
+                        col = _s[4];
+                        a = 0.55f;
+                    }
+                    else
+                    {
+                        col = _s[3]; // 中间半透暖带
+                        a = 0.32f;
+                    }
+                    p.Blend(px, ny, col, a * rise * fade);
+                }
             }
 
-            foreach (var v in seen.Values)
+            // 壳面火纹：短裂线透暗红，重相位亮一点
+            foreach (var v in _veins)
             {
-                float x = v[0], y = v[1], f = v[2], hot = v[3];
-                if (back) p.Blend(x, y, _c[4], 0.32f);
-                else if (hot > 0.5f) p.Px(x, y, PxColor.White);
-                else if (f < 0.4f) p.Px(x, y, _c[6]);
-                else p.Blend(x, y, f < 0.7f ? _c[6] : _c[5], f < 0.7f ? 0.8f : 0.55f);
+                float blink = 0.5f + 0.5f * (float)Math.Sin(_t * 4.5f + v[4]);
+                float k = blink * rise * fade;
+                if (k <= 0.05f) continue;
+                float ex = v[0] + (float)Math.Cos(v[2]) * v[3];
+                float ey = v[1] + (float)Math.Sin(v[2]) * v[3];
+                p.Line(v[0], v[1], ex, ey, _emb[0], 0.7f * k);
+                if (blink > 0.75f) p.Glow(ex, ey, 2.5f, _emb[0], 0.22f * k);
+            }
+
+            // 受击处：短促发亮，凹陷一带透暖
+            if (_t > HitAt - 0.03f && _t < HitAt + 0.30f)
+            {
+                float k = 1f - PxMath.Smooth(HitAt, HitAt + 0.30f, _t);
+                p.Glow(Hx, Hy, 8f * k + 3f, _emb[1], 0.45f * k);
+                p.Px(Hx, Hy, _emb[2]);
             }
         }
 
-        private void Film(PxPainter p, bool back)
+        private void DrawChips(PxPainter p)
         {
-            float r = _r, sw = Sheen(_t);
-            p.Each(-r - 1f, Cy - r - 1f, r + 1f, Cy + r + 1f, (x, y, sx, sy) =>
+            foreach (var c in _chips)
             {
-                float d = (float)Math.Sqrt(x * x + (y - Cy) * (y - Cy)) / r;
-                if (d >= 1f) return;
-                float q = (x - (y - Cy)) / (r * 1.414f);
-                float hot = Math.Max(0f, 1f - Math.Abs(q - sw) / 0.22f);
-                float a = (back ? 0.07f : 0.03f) + 0.26f * (float)Math.Pow(d, 6f) + 0.2f * hot * (back ? 0.3f : 1f);
-                p.BlendPx(sx, sy, hot > 0.5f && !back ? _c[6] : _c[5], a);
-            });
+                float age = _t - c.B0;
+                if (age < 0f || age > c.Life) continue;
+                float k = 1f - age / c.Life;
+                float r = c.Size;
+                p.Shade(c.X - r - 1f, c.Y - r - 1f, c.X + r + 1f, c.Y + r + 1f, (x, y, o) =>
+                {
+                    float d = (float)Math.Sqrt((x - c.X) * (x - c.X) + (y - c.Y) * (y - c.Y));
+                    if (d > r) return;
+                    o.C = d > r - 0.4f ? _s[0] : _s[2];
+                    o.A = 0.9f * k;
+                });
+                if (k > 0.5f) PxEmberBrush.Ember(p, c.X, c.Y, k, 0.8f, _emb, 0f);
+            }
         }
 
         public void DrawBack(PxPainter p)
         {
-            float r = _r, rf = (float)Math.Sqrt(r * r - Cy * Cy);
-            Film(p, true);
-            Lattice(p, true);
-            // 贴地处：亮封的远半圈
-            PxHolyLib.Oval(p, 0f, 0f, rf, rf * FloorSy, _c[5], 0.8f, PxHolyLib.Far);
-            p.Glow(0f, Cy, r * 1.1f, _c[4], 0.14f);
+            float fade = 1f - PxMath.Smooth(Gone - 0.3f, Gone, _t);
+            DrawBody(p, fade);
         }
 
         public void Draw(PxPainter p)
         {
-            float r = _r, rf = (float)Math.Sqrt(r * r - Cy * Cy);
-            Film(p, false);
-            Lattice(p, false);
-
-            // 光边：受光处（左上）与光泽扫到处最亮
-            float sw = Sheen(_t);
-            int n = (int)Math.Ceiling(r * PxMath.TAU * 1.4f);
-            for (int j = 0; j < n; j++)
-            {
-                float g = (j / (float)n) * PxMath.TAU;
-                float x = (float)Math.Cos(g) * r, y = Cy + (float)Math.Sin(g) * r;
-                float q = (x - (y - Cy)) / (r * 1.414f);
-                float lit = (float)Math.Cos(g + 2.36f);
-                bool hot = Math.Abs(q - sw) < 0.15f;
-                p.Dot(x, y, hot || lit > 0.75f ? PxColor.White : lit > -0.2f ? _c[6] : _c[5], 1f);
-                p.Dot((float)Math.Cos(g) * (r - 1f), Cy + (float)Math.Sin(g) * (r - 1f), _c[4], 0.35f + 0.3f * lit);
-            }
-            p.GlowRing(0f, Cy, r, 6f, _c[4], 0.32f);
-
-            // 经线交赤道、在极点收拢处，经纬接住光
-            float phi = (_t / T) * ((float)Math.PI / N);
-            for (int k = 0; k < 2 * N; k++)
-            {
-                OnSphere(r, 0f, phi + (k * (float)Math.PI) / N, out float x, out float y, out float z);
-                if (z < r * 0.15f) continue;
-                p.Px(x, y, PxColor.White);
-                if (z > r * 0.45f)
-                {
-                    int[,] dirs = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
-                    for (int d = 0; d < 4; d++) p.Blend(x + dirs[d, 0], y + dirs[d, 1], _c[6], 0.7f);
-                }
-                p.Glow(x, y, 4f, _c[5], 0.3f);
-            }
-
-            OnSphere(r, (float)Math.PI / 2f, 0f, out float px0, out float py0, out float _);
-            PxSim.Sparkle(p, px0, py0, 2f + (float)Math.Round(1.5f + 1.5f * (float)Math.Sin((_t / T) * PxMath.TAU * 2f)),
-                PxColor.White, _c[6], 0.45f);
-
-            // 两道高光绕边追逐
-            for (int k = 0; k < 2; k++)
-            {
-                float off = k == 0 ? 0f : (float)Math.PI;
-                float g = (_t / T) * PxMath.TAU + off + 0.8f;
-                PxSim.Sparkle(p, (float)Math.Cos(g) * r, Cy + (float)Math.Sin(g) * r, 2f, PxColor.White, _c[6], 0.4f);
-            }
-
-            // 气泡高光：左上一道亮弧、下面一点，右下一点淡的
-            for (float g = 3.55f; g < 4.2f; g += 0.04f)
-                p.Px((float)Math.Cos(g) * r * 0.74f, Cy + (float)Math.Sin(g) * r * 0.74f,
-                    g > 3.7f && g < 4.05f ? PxColor.White : _c[6]);
-            p.Px((float)Math.Cos(3.4f) * r * 0.62f, Cy + (float)Math.Sin(3.4f) * r * 0.62f, PxColor.White);
-            for (float g = 0.45f; g < 0.8f; g += 0.05f)
-                p.Dot((float)Math.Cos(g) * r * 0.8f, Cy + (float)Math.Sin(g) * r * 0.8f, _c[5], 0.6f);
-
-            // 贴地近半圈与一摊光
-            PxHolyLib.Oval(p, 0f, 0f, rf, rf * FloorSy, g => Math.Sin(g) > 0.6f ? PxColor.White : _c[6], 1f, PxHolyLib.Near);
-            for (int i = -2; i <= 2; i++) p.Glow(i * rf * 0.5f, 0f, 12f, _c[4], 0.18f);
-
-            // 泡面星芒随转动眨眼
-            PxPickupLib.Cycle(_t, T, 9, _seed, g => g.Range(0.35f, 0.6f), (age, life, R, i) =>
-            {
-                OnSphere(r, R.Range(-1.2f, 1.3f), R.Range(0f, PxMath.TAU) + phi, out float x, out float y, out float z);
-                float k = (float)Math.Sin((age / life) * (float)Math.PI);
-                if (z < 0f) return;
-                PxSim.Sparkle(p, x, y, 1f + 2.5f * k * R.Range(0.6f, 1f), PxColor.White, _c[6], 0.45f * k);
-            });
-
-            // 泡内上浮的细尘
-            PxPickupLib.Cycle(_t, T, 12, _seed + 1, g => g.Range(1.2f, 2.2f), (age, life, R, i) =>
-            {
-                float x0 = R.Range(-0.7f, 0.7f) * r, u = age / life;
-                float x = x0 + (float)Math.Sin(u * 6f + R.Range(0f, 6f)) * 2f;
-                float y = Cy + r * 0.75f - u * r * 1.4f;
-                if ((float)Math.Sqrt(x * x + (y - Cy) * (y - Cy)) > r - 2f) return;
-                p.Dot(x, y, u < 0.5f ? _c[6] : _c[5], (float)Math.Sin(u * (float)Math.PI));
-                p.Light(x, y, _c[5], 0.4f * (float)Math.Sin(u * (float)Math.PI));
-            });
+            DrawShell(p);
+            DrawChips(p);
         }
     }
 }
