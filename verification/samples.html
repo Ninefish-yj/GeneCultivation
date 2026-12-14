@@ -49,12 +49,18 @@
 <div class="wrap">
   <h1>火系技巧 · <em>四条样板</em></h1>
   <p class="lede">全部造型由本模组自绘：pixelfx 只借画布尺寸、帧率时长区间、像素密度量级、色板组织与绘制手法（抖动／描边／粒子膨胀），不借几何、不借时序。</p>
-  <p class="lede">四条覆盖四类形态：范围铺开 / 场域常燃 / 单体飞行 / 自身搏动。样板验收通过后再铺剩余 15 条。</p>
+  <p class="lede">四条覆盖四类形态：范围铺开 / 脚下火域 / 单体飞行 / 自身燃烧。样板验收通过后再铺剩余 15 条。</p>
+  <p class="lede">第一硬原则：特效是现象，不是字谜——不画爱心、星阵、盾牌、蜂巢、闭合标志物，只画战场上真实发生的事。</p>
   <div class="rule"></div>
 
   <figure class="board">
-    <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/I9djbcPpmoPD9kxNaiFc00JPnze" alt="四条样板对照拼板">
+    <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/SM3abjFq3o0wzWxzOp1czmkPnqf" alt="四条样板对照拼板">
     <figcaption>四条对照拼板：每行一条，横向为时间轴等分 8 格（原生帧，最近邻放大）。</figcaption>
+  </figure>
+
+  <figure class="board" style="margin-top:18px">
+    <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/DfWBbmJNKo7RHtxGAnWcnIaLnwc" alt="心火燃血 新旧对照">
+    <figcaption>心火燃血 新旧对照：上排 v2（把名字直译成爱心图标，已废弃）／下排 v3（施法者本人被火裹住，现象式）。横向为时间轴等分 8 格。</figcaption>
   </figure>
 
   <div class="grid">
@@ -64,7 +70,7 @@
           <div class="chips"><span class="chip kind">Field · Wave</span><span class="chip">范围点燃</span></div>
         </header>
         <p class="hook">一条细火线从落点向前奔涌，线过之处烧成一片火面。</p>
-        <div class="stage"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/CithbyblJoaDlTx7L3pclOtZnHf" alt="引燃"></div>
+        <div class="stage"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UqPYbj9IVoq1a3xs5RPcwCCEn6b" alt="引燃"></div>
         <p class="meta">160×116 · 原点(12,72) · 1.6s / 30fps · 48 帧</p>
         <h3>造型设计说明</h3>
         <p class='d'>元素：前鋒 3–5 条分叉火舌（主干收敛 + 尖端拉丝）／沿途每 4px 铺一层不规则炭痕面／炭面上 24 处 1–2px 小火苗／16 颗受右侧风偏移的余烬。</p><p class='d'>时序：0.06s 起燃 → 1.10s 前鋒 OutQuad 推进到底、沿途每 7px 起一簇宽矮火 → 1.60s 火面衰减成暗红炭床，余烬被风带走渐暗。</p>
@@ -75,11 +81,11 @@
           <h2>养火环<span class="en">Kindling Ward</span></h2>
           <div class="chips"><span class="chip kind">Field · Field</span><span class="chip">自身温养</span></div>
         </header>
-        <p class="hook">脚下一张扁平炭烬床常燃不灭，中央矮火随呼吸明灭。</p>
-        <div class="stage"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BAA8bCEhmoCWtBx3XpQcV0Ndnlb" alt="养火环"></div>
+        <p class="hook">脚下一圈被烧红的余烬随呼吸明灭，火舌从脚边腾起又收——是身上的火在养着，不是生了一堆火。</p>
+        <div class="stage"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/LTaibEjo5oHE7xxS6qdcaiYJnib" alt="养火环"></div>
         <p class="meta">128×128 · 原点(64,112) · 3.0s 无缝循环 / 30fps · 90 帧</p>
         <h3>造型设计说明</h3>
-        <p class='d'>元素：4 层角度噪声抖边的炭痕叠成不规则床面／中央 4 簇矮火舌 + 底部一段宽矮火体把火连成一片／床沿一圈暗红 FloorLight 光晕／6 颗按拍崩出的火星。</p><p class='d'>时序：两拍呼吸包络（相位 0.10 / 0.56，周期 1.5s），涨—收两拍，3.0s 首尾闭合不跳帧；不外扩、不成环盘。</p>
+        <p class='d'>元素：脚下一圈 9 段长短不一、彼此断开的余烬弧（只贴地面一条线，不成圆环）／6 簇火舌长在余烬圈上而非中央／床沿一圈暗红 FloorLight 光晕／6 颗按拍崩出的火星。</p><p class='d'>时序：两拍呼吸包络（相位 0.10 / 0.56，周期 1.5s），dub 时火舌缩到 2px 几乎灭掉、余烬转暗，涨—收两拍数得出来；3.0s 首尾闭合不跳帧。</p>
         <p class="read">读感：常燃、温养、有节拍。</p>
       </article>
       <article class="card">
@@ -88,7 +94,7 @@
           <div class="chips"><span class="chip kind">Ranged · Beam</span><span class="chip">单体窄刃</span></div>
         </header>
         <p class="hook">一道细长压缩热风刃从手侧斜甩出去，命中只留下一簇横向风丝。</p>
-        <div class="stage"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/UtBBbOrsYo7sk3xaqU4cBv4Nnse" alt="焚风刃"></div>
+        <div class="stage"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/Th3IbWMBaoVtl5xVwyDcxhW3nbe" alt="焚风刃"></div>
         <p class="meta">128×96 · 原点(36,84) · 1.0s / 30fps · 30 帧</p>
         <h3>造型设计说明</h3>
         <p class='d'>元素：46 长 × 5.2 宽的双端收尖刃（1px 白热芯 → 暖白 → 橙 → 红 → 暗红收边）／刃根 3 条长短不一的尾流丝／命中处 1–6 道横向风丝扇 + 9 条被吹散的短风丝 + 几点火星。</p><p class='d'>时序：0.07s 手侧压成短热痕 → 0.09s 出手 → 0.43s 命中炸开 → 0.95s 余烬收束。飞行段逐帧横向抖动（风的不稳），不做星爆、不做剑斩月牙。</p>
@@ -99,12 +105,12 @@
           <h2>心火燃血<span class="en">Heartfire</span></h2>
           <div class="chips"><span class="chip kind">Boon · Buff</span><span class="chip">自身增益</span></div>
         </header>
-        <p class="hook">一颗像素心按心跳两拍搏动，随后心尖烧到白热。</p>
-        <div class="stage"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/YS5tbzJvHogHhlxTFxzc9LJrnlf" alt="心火燃血"></div>
+        <p class="hook">施法者本人从脚到头顶被一层火裹住，两拍心跳把火顶起来又收回。</p>
+        <div class="stage"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/EJH2bvm7rod0fYxcxmKcJUPOnzh" alt="心火燃血"></div>
         <p class="meta">112×100 · 原点(56,88) · 2.4s / 30fps · 72 帧</p>
         <h3>造型设计说明</h3>
-        <p class='d'>元素：心形隐式曲线 2×2 子采样成双弧瓣上圆、下收尖的剪影／按“离边界相对深度”分 5 档色阶（1px 暗红描边 → 深红 → 亮红 → 橙 → 白热核）／心尖白热点 + 外扩暖环 + 碎火星。无笼框、无立柱。</p><p class='d'>时序：0.10 / 0.30 两拍重搏（涨 1.18×，快涨 0.055s、慢落 0.26s），1.30 / 1.50 两拍轻搏，1.58s 后心尖转白热并向外扩一圈暖光。</p>
-        <p class="read">读感：心跳、血在烧。</p>
+        <p class='d'>元素：按体廓半宽表（脚、腿、腰、胸、肩、颈、头）铺出一层不规则暗红火雾，边界被噪声撕碎；肩、头、胸侧共 13 簇小火舌从体表舔起；胸肩再向外抽 9 条 4–8px 短热流丝；脚下一圈碎烬，头顶一缕极淡热浪在抖。</p><p class='d'>时序：lub 0.10s / 1.30s 整团外扩 1.18×、火舌拉长、体表浮出白热斑；dub 0.30s / 1.50s 收回暗红、火舌缩回——两拍数得出来；全程 5 颗烬屑上飘。</p>
+        <p class="read">读感：这人身上在烧，血在翻。v2 的爱心图标已废弃（见上方新旧对照）。</p>
       </article>
   </div>
 
@@ -112,21 +118,21 @@
   <table>
     <tr><th>条目</th><th>帧数</th><th>亮像素 min/med/max</th><th>中位密度</th><th>偏蓝像素</th><th>活动段夹空帧</th><th>尾部空帧</th></tr>
     <tr><td>引燃</td><td>48</td><td>88 / 618 / 861</td><td>0.0333</td><td>0</td><td>0</td><td>0</td></tr>
-    <tr><td>养火环</td><td>90</td><td>572 / 599 / 681</td><td>0.0366</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td>养火环</td><td>90</td><td>230 / 291 / 442</td><td>0.0178</td><td>0</td><td>0</td><td>0</td></tr>
     <tr><td>焚风刃</td><td>30</td><td>15 / 114 / 234</td><td>0.0093</td><td>0</td><td>0</td><td>2</td></tr>
-    <tr><td>心火燃血</td><td>72</td><td>816 / 835 / 1136</td><td>0.0746</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td>心火燃血</td><td>72</td><td>521 / 555 / 881</td><td>0.0496</td><td>0</td><td>0</td><td>0</td></tr>
   </table>
   <p class="note">偏蓝判定 b &gt; r+8 且 r+g+b &gt; 24；密度 = 活动帧亮像素 / 画布像素。焚风刃尾部 2 帧空帧是收束后正常留白（0.95s 后已无内容）。</p>
 
   <h3 class="sec">两两去重（灰度布局相似度）</h3>
   <table>
     <tr><th>组合</th><th>最大相关</th><th>对应平均灰度差</th></tr>
-    <tr><td>yinran × yanghuo</td><td>0.453</td><td>0.139</td></tr>
+    <tr><td>yinran × yanghuo</td><td>0.469</td><td>0.130</td></tr>
     <tr><td>yinran × fengren</td><td>0.381</td><td>0.228</td></tr>
-    <tr><td>yinran × xinhuo</td><td>0.685</td><td>0.322</td></tr>
-    <tr><td>yanghuo × fengren</td><td>0.264</td><td>0.247</td></tr>
-    <tr><td>yanghuo × xinhuo</td><td>0.688</td><td>0.121</td></tr>
-    <tr><td>fengren × xinhuo</td><td>0.520</td><td>0.239</td></tr>
+    <tr><td>yinran × xinhuo</td><td>0.505</td><td>0.254</td></tr>
+    <tr><td>yanghuo × fengren</td><td>0.243</td><td>0.230</td></tr>
+    <tr><td>yanghuo × xinhuo</td><td>0.275</td><td>0.169</td></tr>
+    <tr><td>fengren × xinhuo</td><td>0.255</td><td>0.261</td></tr>
   </table>
   <p class="note">口径：每帧取亮像素包围盒缩到 40×26 灰度归一，按活动帧时间分位逐对比较；相关 1.0 表示同形，0.80 以下判为不同造型。</p>
 </div>

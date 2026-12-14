@@ -49,12 +49,18 @@
 <div class="wrap">
   <h1>火系技巧 · <em>四条样板</em></h1>
   <p class="lede">全部造型由本模组自绘：pixelfx 只借画布尺寸、帧率时长区间、像素密度量级、色板组织与绘制手法（抖动／描边／粒子膨胀），不借几何、不借时序。</p>
-  <p class="lede">四条覆盖四类形态：范围铺开 / 场域常燃 / 单体飞行 / 自身搏动。样板验收通过后再铺剩余 15 条。</p>
+  <p class="lede">四条覆盖四类形态：范围铺开 / 脚下火域 / 单体飞行 / 自身燃烧。样板验收通过后再铺剩余 15 条。</p>
+  <p class="lede">第一硬原则：特效是现象，不是字谜——不画爱心、星阵、盾牌、蜂巢、闭合标志物，只画战场上真实发生的事。</p>
   <div class="rule"></div>
 
   <figure class="board">
     <img src="{{BOARD}}" alt="四条样板对照拼板">
     <figcaption>四条对照拼板：每行一条，横向为时间轴等分 8 格（原生帧，最近邻放大）。</figcaption>
+  </figure>
+
+  <figure class="board" style="margin-top:18px">
+    <img src="{{COMPARE}}" alt="心火燃血 新旧对照">
+    <figcaption>心火燃血 新旧对照：上排 v2（把名字直译成爱心图标，已废弃）／下排 v3（施法者本人被火裹住，现象式）。横向为时间轴等分 8 格。</figcaption>
   </figure>
 
   <div class="grid">

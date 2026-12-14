@@ -44,10 +44,10 @@ CARDS = [
         "kind": "Field · Field",
         "role": "自身温养",
         "meta": "128×128 · 原点(64,112) · 3.0s 无缝循环 / 30fps · 90 帧",
-        "hook": "脚下一张扁平炭烬床常燃不灭，中央矮火随呼吸明灭。",
+        "hook": "脚下一圈被烧红的余烬随呼吸明灭，火舌从脚边腾起又收——是身上的火在养着，不是生了一堆火。",
         "design": [
-            "元素：4 层角度噪声抖边的炭痕叠成不规则床面／中央 4 簇矮火舌 + 底部一段宽矮火体把火连成一片／床沿一圈暗红 FloorLight 光晕／6 颗按拍崩出的火星。",
-            "时序：两拍呼吸包络（相位 0.10 / 0.56，周期 1.5s），涨—收两拍，3.0s 首尾闭合不跳帧；不外扩、不成环盘。",
+            "元素：脚下一圈 9 段长短不一、彼此断开的余烬弧（只贴地面一条线，不成圆环）／6 簇火舌长在余烬圈上而非中央／床沿一圈暗红 FloorLight 光晕／6 颗按拍崩出的火星。",
+            "时序：两拍呼吸包络（相位 0.10 / 0.56，周期 1.5s），dub 时火舌缩到 2px 几乎灭掉、余烬转暗，涨—收两拍数得出来；3.0s 首尾闭合不跳帧。",
         ],
         "read": "读感：常燃、温养、有节拍。",
     },
@@ -72,12 +72,12 @@ CARDS = [
         "kind": "Boon · Buff",
         "role": "自身增益",
         "meta": "112×100 · 原点(56,88) · 2.4s / 30fps · 72 帧",
-        "hook": "一颗像素心按心跳两拍搏动，随后心尖烧到白热。",
+        "hook": "施法者本人从脚到头顶被一层火裹住，两拍心跳把火顶起来又收回。",
         "design": [
-            "元素：心形隐式曲线 2×2 子采样成双弧瓣上圆、下收尖的剪影／按“离边界相对深度”分 5 档色阶（1px 暗红描边 → 深红 → 亮红 → 橙 → 白热核）／心尖白热点 + 外扩暖环 + 碎火星。无笼框、无立柱。",
-            "时序：0.10 / 0.30 两拍重搏（涨 1.18×，快涨 0.055s、慢落 0.26s），1.30 / 1.50 两拍轻搏，1.58s 后心尖转白热并向外扩一圈暖光。",
+            "元素：按体廓半宽表（脚、腿、腰、胸、肩、颈、头）铺出一层不规则暗红火雾，边界被噪声撕碎；肩、头、胸侧共 13 簇小火舌从体表舔起；胸肩再向外抽 9 条 4–8px 短热流丝；脚下一圈碎烬，头顶一缕极淡热浪在抖。",
+            "时序：lub 0.10s / 1.30s 整团外扩 1.18×、火舌拉长、体表浮出白热斑；dub 0.30s / 1.50s 收回暗红、火舌缩回——两拍数得出来；全程 5 颗烬屑上飘。",
         ],
-        "read": "读感：心跳、血在烧。",
+        "read": "读感：这人身上在烧，血在翻。v2 的爱心图标已废弃（见上方新旧对照）。",
     },
 ]
 
@@ -113,8 +113,10 @@ def main():
     stats, dedup = chk["stats"], chk["dedup"]
     os.makedirs(ASSETS, exist_ok=True)
     board_name = "samples_board.png"
+    cmp_name = "xin_compare.png"
     import shutil
     shutil.copyfile(os.path.join(BASE, "sheet.png"), os.path.join(ASSETS, board_name))
+    shutil.copyfile(os.path.join(BASE, "_xin_compare.png"), os.path.join(ASSETS, cmp_name))
 
     rows, gifs = [], {}
     for c in CARDS:
@@ -161,6 +163,7 @@ def main():
     tpl = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples_template.tpl"),
                encoding="utf-8").read()
     html = (tpl.replace("{{BOARD}}", asset_url(board_name))
+               .replace("{{COMPARE}}", asset_url(cmp_name))
                .replace("{{CARDS}}", "\n".join(cards_html))
                .replace("{{STATS}}", "\n".join("    " + r for r in rows))
                .replace("{{PAIRS}}", "\n".join("    " + r for r in pair_rows)))
