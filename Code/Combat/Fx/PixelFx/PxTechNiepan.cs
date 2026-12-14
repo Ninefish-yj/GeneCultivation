@@ -4,11 +4,10 @@ using System.Collections.Generic;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 涅槃归位·Nirvana Rebirth（px-tech-niepan）：余烬先沿清晰轨迹向本体收拢重聚，火光自暗床渐亮回升，
-    /// 心核火舌渐起、亮度爬升，最后一圈火环沿地外溢反冲。192×160、原点 (96,140)、时长 4.8s、30fps；一次性。
-    /// 自研三段造型：收拢(0.0–1.4s) → 复燃(1.4–3.0s) → 火环反冲(3.0–4.8s)；不画羽翼、不画圣光垂束。
-    /// egg-hatch 爆环与 burn-away 余烬仅作节奏参考。
-    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
+    /// 涅槃归位·Nirvana Rebirth（px-tech-niepan）：散落的灰烬被吸回本体重新聚成人形——
+    /// 余烬先沿看得见的轨迹加速收拢，火从余烬里一点点由暗转亮烧起来，最后一圈火环沿地外溢反冲。
+    /// 三段分明：收拢(0.0–1.4s) → 复燃(1.4–3.0s) → 火环反冲(3.0–4.8s)；首帧就有微光，
+    /// 不画蛋壳、不画羽翼、不画光柱垂束。192×160、原点 (96,140)、4.8s、30fps、贴地单发。
     /// </summary>
     public sealed class PxTechNiepan : IPxEffect
     {
@@ -20,9 +19,9 @@ namespace Code.Combat.Fx.PixelFx
         private const float BurstAt = 3.0f;
         private const float Gone = 4.8f;
         private const float Sy = 0.22f;
-        private const float CY = -22f;
+        private const float CY = -16f;
 
-        private sealed class Ember
+        private struct Ember
         {
             public float A, R, Y, Seed;
         }
@@ -35,19 +34,20 @@ namespace Code.Combat.Fx.PixelFx
 
         public PxTechNiepan(uint[] palette = null, int seed = 5)
         {
-            _hot = PxFireLib.HotFirst(PxColor.Fit(palette ?? new[]
+            // hot-first：0 白热 → 末位炭
+            _hot = palette ?? new[]
             {
-                PxColor.Hex("#2A180E"), PxColor.Hex("#6E3A18"), PxColor.Hex("#B86A28"),
-                PxColor.Hex("#E89A3C"), PxColor.Hex("#FFC06A"), PxColor.Hex("#FFE8B8"),
-                PxColor.White
-            }, 7));
+                PxColor.Hex("#FFF3D8"), PxColor.Hex("#FFE8B8"), PxColor.Hex("#FFC06A"),
+                PxColor.Hex("#E89A3C"), PxColor.Hex("#B86A28"), PxColor.Hex("#6E3A18"),
+                PxColor.Hex("#2A180E")
+            };
             _r = new PxMath.Rng(seed);
             _ps = new PxParticles(seed, x => 0f, new[]
             {
                 PxColor.Hex("#fff3a6"), PxColor.Hex("#ffe26b"),
                 PxColor.Hex("#ff8a2a"), PxColor.Hex("#f2561d")
             });
-            for (int i = 0; i < 56; i++)
+            for (int i = 0; i < 46; i++)
             {
                 _embers.Add(new Ember
                 {
@@ -67,7 +67,7 @@ namespace Code.Combat.Fx.PixelFx
             float t = _t;
             var rng = _r;
 
-            // 收拢段：余烬从外向心汇聚，轨迹可见；暗火床同步渐亮，不出现长黑屏。
+            // 收拢段：补少量被卷进来的余烬，轨迹可见、向内加速
             if (t < GatherEnd)
             {
                 for (int i = 0; i < 2; i++)
@@ -130,7 +130,7 @@ namespace Code.Combat.Fx.PixelFx
                     float yPrev = CY + yP + (float)Math.Sin(e.A) * rrP * Sy;
                     float x = (float)Math.Cos(e.A) * rr;
                     float yy = CY + y + (float)Math.Sin(e.A) * rr * Sy;
-                    p.Line(xP, yPrev, x, yy, _hot[3], 0.35f * k);
+                    p.Line(xP, yPrev, x, yy, _hot[4], 0.35f * k);
                 }
                 else if (t < RekindleEnd)
                 {
@@ -149,7 +149,7 @@ namespace Code.Combat.Fx.PixelFx
                 if (k <= 0.02f) continue;
                 float x2 = (float)Math.Cos(e.A) * rr;
                 float yy2 = CY + y + (float)Math.Sin(e.A) * rr * Sy;
-                uint c = k > 0.75f ? _hot[5] : k > 0.5f ? _hot[4] : k > 0.3f ? _hot[3] : _hot[1];
+                uint c = k > 0.75f ? _hot[1] : k > 0.5f ? _hot[2] : k > 0.3f ? _hot[3] : _hot[5];
                 p.Dot(x2, yy2, c, k);
                 if (k > 0.6f) p.Glow(x2, yy2, 4f, _hot[3], 0.3f * k);
             }
@@ -170,22 +170,34 @@ namespace Code.Combat.Fx.PixelFx
                 float u = (_t - GatherEnd) / (RekindleEnd - GatherEnd);
                 bed = 0.30f + 0.30f * u;
             }
-            p.Glow(0f, CY, 12f + 8f * PxMath.Clamp(_t / GatherEnd), _hot[2], bed);
+            p.Glow(0f, CY, 12f + 8f * PxMath.Clamp(_t / GatherEnd), _hot[4], bed);
         }
 
+        /// <summary>复燃段：余烬聚成的一团暗红火床，火舌从床面一点点长高、由暗转亮。</summary>
         private void DrawCore(PxPainter p)
         {
             if (_t <= GatherEnd || _t >= RekindleEnd) return;
             float u = (_t - GatherEnd) / (RekindleEnd - GatherEnd);
             float fade = 1f - PxMath.Smooth(RekindleEnd - 0.3f, RekindleEnd, _t);
-            var nz = PxFireLib.NoiseAt(_t);
+
+            // 聚拢的灰烬团：暗红体质 + 中心亮核，读成重新聚起的人形躯干，不是蛋也不是柱
+            p.Shade(-9f, CY - 13f, 9f, CY + 1f, (x, y, o) =>
+            {
+                float dx = x / 8f, dy = (y - CY) / 11f;
+                float d = dx * dx + dy * dy;
+                if (d > 1f) return;
+                float heat = (1f - d) * 0.55f + u * 0.55f;
+                o.C = heat > 0.7f ? _hot[2] : heat > 0.45f ? _hot[3] : heat > 0.22f ? _hot[4] : _hot[5];
+                o.A = Math.Min(1f, 0.55f + 0.45f * (1f - d)) * fade;
+            });
+
             for (int i = 0; i < 7; i++)
             {
                 float a = -PxMath.TAU / 2f + (i - 3) * 0.30f;
                 float x = (float)Math.Cos(a) * 7f;
                 float h = (7f + 8f * PxMath.Noise(_t, 100 + i)) * u * fade;
-                PxFireLib.FlameTongue(p, x, 0f, h, 2.0f, (float)Math.Cos(a) * 3f,
-                    nz, 100 + i, _hot, PxFireLib.Layers);
+                PxFlameBrush.Tongue(p, x, CY - 1f, h, 2.0f, (float)Math.Cos(a) * 3f,
+                    100 + i, _t, _hot, 1f);
             }
             p.Glow(0f, CY, 24f * u * fade, _hot[3], 0.35f * u * fade);
             p.Glow(0f, CY, 8f, PxColor.White, 0.3f * u * fade);
@@ -197,7 +209,7 @@ namespace Code.Combat.Fx.PixelFx
             float q = BurstQ();
             float r = 10f + 66f * PxMath.OutCubic(q);
             float k = 1f - q;
-            var ramp = new[] { _hot[5], _hot[4], _hot[2], _hot[1] };
+            var ramp = new[] { _hot[1], _hot[2], _hot[4], _hot[5] };
             PxSim.Band(p, 0f, 0f, r, Sy, Math.Max(1.5f, 5f * (1f - q)), k, ramp, null, q < 0.2f);
         }
 
