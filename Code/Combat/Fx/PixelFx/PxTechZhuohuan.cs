@@ -1,14 +1,16 @@
 using System;
 using System.Collections.Generic;
 
-// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 灼环·Scorch Ring（px-tech-zhuohuan）：脚下白闪 → 火沿地面前锋奔涌成环向外扩张 →
-    /// 环锋过后留下贴地灼痕，推完就散。224×128、原点 (112, 92)（脚底）、时长 3.9s、30fps；贴地落点。
-    /// 扩环几何/时序逐字复用 <see cref="PxFireRing"/>，板换 002 薪火暖橙暗炭；第一眼读「向外扩的环」。
-    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
+    /// 灼环·Scorch Ring（px-tech-zhuohuan）：Field·落点环火推出。
+    /// 现象：一圈火浪从脚下贴地向外推出去，推过的地面被烧黑，推到边缘就散掉；
+    /// 环锋是一道正在推进的火墙——同圈有前后推进差、锋缘白热、锋后立刻转暗红，
+    /// 半径分瓣有鼓有瘪，留两段缓慢漂移的真缺口；环内留下分瓣啃缺的炭黑灼痕与余烬星点。
+    /// 造型全部自绘：火舌走 <see cref="PxFlameBrush"/>，炭痕走 <see cref="PxCharBrush"/>，
+    /// 烬屑走 <see cref="PxEmberBrush"/>；不借用任何上游特效的几何或时序。
+    /// 224×128、原点 (112,92)、时长 3.9s、30fps、贴地单发。
     /// </summary>
     public sealed class PxTechZhuohuan : IPxEffect
     {
@@ -22,251 +24,251 @@ namespace Code.Combat.Fx.PixelFx
         public static readonly PxEffectMeta Meta = new PxEffectMeta("px-tech-zhuohuan", "灼环·Scorch Ring",
             FrameW, FrameH, FrameOx, FrameOy, Duration, Fps, "ground");
 
-        private struct Site
+        private const float Sy = 0.30f;
+        private const float Charge = 0.28f;
+        private const float Spread = 0.95f;
+        private const float Reach = 92f;
+
+        private struct TongueSite
         {
-            public float X, Y, T0, Life, H, W, N;
-            public bool Back;
+            public float A, Off, H, W, Lean;
+            public int Seed;
         }
 
-        private const float Sy = 0.2f;
-        private const float Charge = 0.32f;
-        private const float Spread = 0.75f;
-        private const float ReachDefault = 92f;
-
-        private static readonly float[][] EmberLayers =
+        private struct Ember
         {
-            new[] { 1f, 1f, 7f }, new[] { 0.7f, 0.8f, 6f }, new[] { 0.4f, 0.55f, 5f }
-        };
+            public float X0, Y0, Vx, Vy, B0, Life;
+        }
 
         private readonly uint[] _hot;
-        private readonly uint _soot = PxColor.Hex("#140D0A");
-        private readonly uint _soot2 = PxColor.Hex("#1C120D");
-        private readonly uint _warm = PxColor.Rgb(255, 176, 96);
-        private readonly uint _glowCol;
-        private readonly float _reach;
-        private readonly int _seedK;
-        private readonly PxMath.Rng _r;
-        private readonly List<Site> _sites = new List<Site>();
-        private readonly PxParticles _ps;
-        private readonly PxLights _lights;
+        private readonly uint _soot, _charCol, _emberCol;
+        private readonly uint[] _spark;
+        private readonly List<TongueSite> _sites = new List<TongueSite>();
+        private readonly List<Ember> _embers = new List<Ember>();
         private float _t;
-        private bool _burst;
 
-        public PxTechZhuohuan(uint[] palette = null, float reach = ReachDefault, int seed = 6)
+        public PxTechZhuohuan(uint[] palette = null, int seed = 6)
         {
             var pal = palette ?? new[]
             {
-                PxColor.Hex("#2A140C"), PxColor.Hex("#5C2A12"), PxColor.Hex("#9A4A1E"), PxColor.Hex("#D97A33"),
-                PxColor.Hex("#F2A95C"), PxColor.Hex("#FBE0B8"), PxColor.Hex("#FFE26B"),
-                PxColor.Hex("#FFF4E6"), PxColor.Hex("#FFFFFF")
+                PxColor.White, PxColor.Hex("#FFE8C0"), PxColor.Hex("#FFB05A"),
+                PxColor.Hex("#FF7A2A"), PxColor.Hex("#C83E12"), PxColor.Hex("#8F2B10"),
+                PxColor.Hex("#3A1008")
             };
-            _hot = PxFireLib.HotFirst(PxColor.Fit(pal, 9));
-            _reach = reach;
-            _seedK = seed * 7;
-            _r = new PxMath.Rng(seed);
-            _glowCol = PxColor.Mix(PxColor.Mix(_hot[3], _hot[4], 0.5f), PxColor.White, 0.25f);
-            _ps = new PxParticles(seed, x => 0f, new[] { _hot[1], _hot[2], _hot[4], _hot[5] });
-            _lights = new PxLights();
-            BuildSites();
-        }
-
-        public float T { get { return _t; } }
-
-        public uint[] HotRamp { get { return _hot; } }
-
-        public float Front(float t)
-        {
-            return _reach * PxMath.OutCubic(PxMath.Clamp((t - Charge) / Spread));
-        }
-
-        public float ReachedAt(float d)
-        {
-            return Charge + Spread * (1f - (float)Math.Pow(1f - Math.Min(1f, d / _reach), 1.0 / 3.0));
-        }
-
-        /// <summary>火舌位点：一圈圈贴在贴地圆环上，每圈按周长切段，位置/高矮/寿命各带随机。</summary>
-        private void BuildSites()
-        {
-            for (float r = 10f; r <= _reach; r += 9f)
+            _hot = PxColor.Fit(pal, 7);
+            _soot = PxColor.Hex("#2A1A12");
+            _charCol = PxColor.Hex("#170B06");
+            _emberCol = PxColor.Hex("#B03A10");
+            _spark = new[]
             {
-                float per = PxMath.TAU * (float)Math.Sqrt((r * r + (r * Sy) * (r * Sy)) / 2f);
-                int n = Math.Max(5, (int)Math.Round(per / 8.5f));
-                for (int k = 0; k < n; k++)
+                PxColor.Hex("#FFF3A6"), PxColor.Hex("#FFE26B"),
+                PxColor.Hex("#FF8A2A"), PxColor.Hex("#F2561D")
+            };
+
+            var r = new PxMath.Rng(seed * 17 + 3);
+            const int N = 64;
+            for (int i = 0; i < N; i++)
+            {
+                float a = (i / (float)N) * PxMath.TAU + r.Range(-0.04f, 0.04f);
+                _sites.Add(new TongueSite
                 {
-                    float a = ((k + _r.Range(0.15f, 0.85f)) / n) * PxMath.TAU;
-                    float rr = r + _r.Range(-3f, 3f);
-                    float q = Math.Min(1f, rr / _reach);
-                    var s = new Site
-                    {
-                        X = (float)Math.Cos(a) * rr,
-                        Y = (float)Math.Sin(a) * rr * Sy,
-                        Back = Math.Sin(a) < 0,
-                        T0 = ReachedAt(rr) + _r.Range(0f, 0.04f),
-                        Life = (0.3f + 1.0f * q * q) * _r.Range(0.85f, 1.2f),
-                        H = _r.Range(9f, 15f) * (0.6f + 0.55f * q),
-                        W = _r.Range(1.8f, 2.7f) * (0.75f + 0.3f * q),
-                        N = _r.Int(0, 100000)
-                    };
-                    _sites.Add(s);
-                }
+                    A = a,
+                    Off = r.Range(-4f, 8f),          // 同圈前后推进差
+                    H = r.Range(3f, 14f),
+                    W = r.Range(1.8f, 2.8f),
+                    Lean = (float)Math.Cos(a) * 0.45f,
+                    Seed = r.Int(0, 90000)
+                });
             }
-            _sites.Sort((a, b) => a.Y.CompareTo(b.Y));
+
+            // 环锋推过之际陆续甩出的余烬，之后被风带偏、逐颗渐暗
+            for (int i = 0; i < 22; i++)
+            {
+                var rr = new PxMath.Rng(seed * 31 + i * 7);
+                _embers.Add(new Ember
+                {
+                    X0 = rr.Range(-6f, 6f),
+                    Y0 = -rr.Range(0f, 3f),
+                    Vx = rr.Range(-16f, 16f),
+                    Vy = -rr.Range(16f, 38f),
+                    B0 = Charge + 0.10f + 0.75f * (i / 21f),
+                    Life = rr.Range(0.5f, 0.95f)
+                });
+            }
+        }
+
+        /// <summary>角度分瓣：±10% 鼓瘪叠加细锯齿，轮廓不是正椭圆。</summary>
+        private static float Lobe(float a)
+        {
+            return 1f
+                + 0.10f * (PxMath.Noise(a * 2.3f, 11) - 0.5f) * 2f
+                + 0.05f * (PxMath.Noise(a * 5.1f, 29) - 0.5f) * 2f;
+        }
+
+        /// <summary>角度差（绝对值，0..π）。</summary>
+        private static float ADiff(float a, float b)
+        {
+            float d = Math.Abs(PxMath.Wrap(a - b, PxMath.TAU));
+            return Math.Min(d, PxMath.TAU - d);
+        }
+
+        /// <summary>当前整体环锋半径。</summary>
+        private static float FrontR(float t)
+        {
+            if (t <= Charge) return 6f;
+            float u = PxMath.Clamp((t - Charge) / Spread);
+            return 6f + (Reach - 6f) * PxMath.OutCubic(u);
+        }
+
+        /// <summary>某半径处被环锋烧到的时刻。</summary>
+        private static float ReachedAt(float r)
+        {
+            if (r <= 6f) return 0f;
+            float x = PxMath.Clamp((r - 6f) / (Reach - 6f));
+            float u = 1f - (float)Math.Pow(1f - x, 1.0 / 3.0);
+            return Charge + Spread * u;
         }
 
         public void Update(float dt)
         {
             _t += dt;
-            float t = _t;
-            var R = _r;
-
-            // 起势：火线从四周旋进脚下，脚底越来越热
-            if (t < Charge - 0.05f && R.Chance(0.9f * dt * 60f))
-            {
-                float a = R.Range(0f, PxMath.TAU), d = R.Range(26f, 54f), T = R.Range(0.18f, 0.26f);
-                float v = (d * 3f) / ((float)Math.Exp(3f * T) - 1f);
-                float x = (float)Math.Cos(a) * d;
-                float y = Math.Min(-2f, -6f + (float)Math.Sin(a) * d * 0.45f);
-                float l = (float)Math.Sqrt(x * x + (y + 4f) * (y + 4f));
-                if (l <= 0.0001f) l = 1f;
-                _ps.Spawn(PxKind.Streak, x, y, (-x / l) * v, ((-4f - y) / l) * v, T,
-                    R.Chance(0.5f) ? _hot[2] : _hot[3]);
-            }
-            if (t < Charge && R.Chance(0.5f * dt * 60f * (t / Charge)))
-                _ps.Spawn(PxKind.Fire, R.Range(-4f, 4f), -1f, R.Range(-8f, 8f), -R.Range(20f, 40f),
-                    R.Range(0.12f, 0.24f), 0u, R.Range(1f, 2.2f));
-
-            if (!_burst && t >= Charge)
-            {
-                _burst = true;
-                _lights.Add(0f, -18f, 64f, _warm, 0.85f, 0.5f);
-                _lights.Add(0f, -6f, 30f, PxColor.White, 0.8f, 0.08f);
-                for (int i = 0; i < 40; i++)
-                {
-                    float a = R.Range(0f, PxMath.TAU), sp = R.Range(80f, 220f);
-                    _ps.Spawn(PxKind.Spark, (float)Math.Cos(a) * 3f, -2f,
-                        (float)Math.Cos(a) * sp, (float)Math.Sin(a) * sp * 0.4f - R.Range(40f, 120f),
-                        R.Range(0.2f, 0.5f));
-                }
-            }
-
-            // 环上被甩出去的火团（部分冷却成烟）与余烬
-            if (t > Charge && t < Charge + Spread + 1.2f)
-            {
-                for (int i = 0; i < 3; i++)
-                {
-                    if (!R.Chance(0.75f * dt * 60f)) continue;
-                    var s = _sites[R.Int(0, _sites.Count - 1)];
-                    float age = t - s.T0;
-                    if (age < 0f || age > s.Life * 0.7f) continue;
-                    var flag = R.Chance(0.5f) ? PxFlag.Smokes : PxFlag.None;
-                    if (s.Back) flag |= PxFlag.Back;
-                    _ps.Spawn(PxKind.Fire, s.X + R.Range(-1f, 1f), s.Y - s.H * 0.6f,
-                        R.Range(-5f, 5f), -R.Range(20f, 40f), R.Range(0.2f, 0.4f), 0u, R.Range(1.2f, 2.4f), 0f, flag);
-                    if (R.Chance(0.12f))
-                        _ps.Spawn(PxKind.Ember, s.X, s.Y - s.H * 0.5f, R.Range(-15f, 15f), -R.Range(30f, 70f),
-                            R.Range(0.6f, 1.3f), _hot[3], 1f, 0f, s.Back ? PxFlag.Back : PxFlag.None);
-                }
-            }
-
-            _ps.Update(dt);
-            _lights.Update(dt);
         }
 
-        private void Flames(PxPainter p, bool back)
-        {
-            var nz = PxFireLib.NoiseAt(_t);
-            foreach (var s in _sites)
-            {
-                if (s.Back != back) continue;
-                float age = _t - s.T0;
-                if (age < 0f || age > s.Life) continue;
-                float u = age / s.Life;
-                float rise = PxMath.OutBack(PxMath.Clamp(age / 0.08f), 2f);
-                float fade = 1f - (float)Math.Pow(Math.Max(0f, (u - 0.1f) / 0.9f), 1.3);
-                float h = s.H * rise * fade
-                          * (0.85f + 0.15f * PxMath.Noise(_t * 3.3f, (int)s.N))
-                          * (1f + 0.5f * Math.Max(0f, PxMath.Noise(_t * 2.6f, (int)s.N + 70) - 0.55f));
-                if (h < 1f) continue;
-                var layers = u < 0.3f
-                    ? (back ? PxFireLib.BackLayers : PxFireLib.Layers)
-                    : u < 0.65f ? PxFireLib.BackLayers : EmberLayers;
-                PxFireLib.FlameTongue(p, s.X, s.Y, h, s.W * (0.6f + 0.4f * fade),
-                    nz(2.2f, s.N + 40, 0f) * 1.5f - s.X * 0.02f, nz, (int)s.N, _hot, layers);
-            }
-        }
-
-        /// <summary>焦痕：火走过的地方留下半透明烟垢，中间还有在冷的余烬。</summary>
-        private void Scorch(PxPainter p)
-        {
-            float fr = Front(_t);
-            float end = 1f - PxMath.Smooth(Duration - 1.2f, Duration - 0.15f, _t);
-            if (fr < 1f || end <= 0f) return;
-            for (int y = (int)Math.Floor(-fr * Sy); y <= (int)Math.Ceiling(fr * Sy); y++)
-            {
-                for (int x = (int)Math.Floor(-fr); x <= (int)Math.Ceiling(fr); x++)
-                {
-                    float d = (float)Math.Sqrt((x + 0.5f) * (x + 0.5f) + (y + 0.5f) / Sy * ((y + 0.5f) / Sy));
-                    if (d > fr) continue;
-                    float since = _t - ReachedAt(d), h = PxMath.Rand(x, y, _seedK);
-                    float hot = 1f - since / (1.2f + h * 0.9f);
-                    if (hot > 0f && h < 0.03f + 0.06f * hot)
-                    {
-                        p.Px(x, y, hot > 0.7f ? _hot[3] : hot > 0.45f ? _hot[4] : hot > 0.2f ? _hot[5] : _hot[6]);
-                        p.Light(x, y, _hot[4], 0.3f * hot);
-                        continue;
-                    }
-                    p.Blend(x, y, h < 0.5f ? _soot : _soot2,
-                        Math.Min(1f, since * 3f) * (0.55f - (d / _reach) * 0.25f) * end);
-                }
-            }
-        }
-
-        private void RingBand(PxPainter p, bool back)
-        {
-            float k = (_t - Charge) / (Spread + 0.1f);
-            if (k < 0f || k >= 1f) return;
-            var ramp = new[] { _hot[6], _hot[4], _hot[2], _hot[1] };
-            PxSim.Band(p, 0f, 0f, Front(_t) + 1.5f, Sy, Math.Max(1.5f, 6f * (1f - k)),
-                k < 0.75f ? 1f : (1f - k) / 0.25f, ramp, g => (Math.Sin(g) < 0) == back, k < 0.12f);
-        }
-
+        /// <summary>背层：烧过的炭痕底 + 后半环火墙。</summary>
         public void DrawBack(PxPainter p)
         {
             Scorch(p);
-            RingBand(p, true);
-            Flames(p, true);
-            PxFireLib.SimDraw(p, _ps, _hot, "back");
+            RingWall(p, true);
+        }
 
-            // 地面上跟着前锋跑的一圈光
-            float fr = Front(_t);
-            float k = _t < Charge ? 0f : 1f - PxMath.Smooth(Charge + Spread, Charge + Spread + 1.4f, _t);
-            if (k > 0f)
+        /// <summary>前层：前半环火墙、甩出的余烬、起势热光。</summary>
+        public void Draw(PxPainter p)
+        {
+            RingWall(p, false);
+            Embers(p);
+
+            // 起势：脚底越烧越亮，破势那一下白闪
+            if (_t < Charge)
             {
-                for (int i = 0; i < 16; i++)
+                float k = _t / Charge;
+                p.Glow(0f, -3f, 8f + 20f * k, _hot[3], 0.5f * k);
+            }
+            if (_t >= Charge && _t < Charge + 0.12f)
+            {
+                float k = 1f - (_t - Charge) / 0.12f;
+                p.Ellipse(0f, -1f, 14f * (0.6f + 0.4f * k), 4f, _hot[2]);
+                p.Ellipse(0f, -1f, 9f * (0.6f + 0.4f * k), 2.6f, k > 0.5f ? PxColor.White : _hot[1]);
+            }
+        }
+
+        /// <summary>
+        /// 推进的火墙：两段缓慢漂移的真缺口；同圈半径带分瓣与前后差；
+        /// 锋缘 1px 白热、锋后 2–3px 立刻转暗红，读成"推过去就熄"。
+        /// </summary>
+        private void RingWall(PxPainter p, bool back)
+        {
+            float fr = FrontR(_t);
+            float fade = 1f - PxMath.Smooth(Charge + Spread, Charge + Spread + 1.1f, _t);
+            if (fade <= 0f) return;
+
+            // 两段缺口中心随推进缓慢漂移
+            float g1 = 0.6f + _t * 0.16f;
+            float g2 = g1 + PxMath.PI;
+
+            var nz = PxFireLib.NoiseAt(_t);
+            foreach (var s in _sites)
+            {
+                bool half = Math.Sin(s.A) < 0;
+                if (half != back) continue;
+
+                if (ADiff(s.A, g1) < 0.22f || ADiff(s.A, g2) < 0.22f) continue;
+
+                float ra = fr * Lobe(s.A) + s.Off;
+                float age = _t - ReachedAt(ra);
+                if (age < 0f) continue;
+
+                float rx = (float)Math.Cos(s.A) * ra;
+                float ry = (float)Math.Sin(s.A) * ra * Sy;
+
+                // 墙身横截：锋缘白热 1px → 次锋橙 → 锋后暗红 → 近炭，后段迅速压暗
+                for (int k = 0; k < 4; k++)
                 {
-                    float a = (i / 16f) * PxMath.TAU;
-                    p.Glow((float)Math.Cos(a) * fr, (float)Math.Sin(a) * fr * Sy - 3f, 16f, _glowCol, 0.2f * k);
+                    float rr = ra - k * 1.2f;
+                    float x = (float)Math.Cos(s.A) * rr;
+                    float y = (float)Math.Sin(s.A) * rr * Sy;
+                    uint c = k == 0 ? _hot[0] : k == 1 ? _hot[2] : k == 2 ? _hot[5] : _hot[6];
+                    float a = k == 0 ? 0.9f : k == 1 ? 0.7f : 0.4f * (1f - k * 0.2f);
+                    p.Blend(x, y, c, a * fade);
+                }
+
+                // 墙顶火舌：3–14px，向外倾，随锋推进长高
+                float rise = PxMath.OutBack(PxMath.Clamp(age / 0.09f), 2f);
+                float h = s.H * rise * fade * (0.85f + 0.15f * nz(3.2f, s.Seed, 0f));
+                if (h < 1.6f) continue;
+                PxFlameBrush.Tongue(p, rx, ry, h, s.W, s.Lean, s.Seed, _t, _hot, 1f);
+            }
+        }
+
+        /// <summary>环内灼痕：沿分瓣边界啃缺的炭黑面，余热处冒暗红余烬点，尾段慢慢冷下去。</summary>
+        private void Scorch(PxPainter p)
+        {
+            float fr = FrontR(_t);
+            if (fr < 3f) return;
+            float settle = 1f - PxMath.Smooth(Charge + Spread + 0.4f, Duration - 0.1f, _t) * 0.5f;
+
+            int x0 = (int)Math.Floor(-fr * 1.1f), x1 = (int)Math.Ceiling(fr * 1.1f);
+            int y0 = (int)Math.Floor(-fr * Sy * 1.1f), y1 = (int)Math.Ceiling(fr * Sy * 1.1f);
+            for (int y = y0; y <= y1; y++)
+            {
+                for (int x = x0; x <= x1; x++)
+                {
+                    float ang = (float)Math.Atan2(y / Sy, x);
+                    float d = (float)Math.Sqrt(x * x + (y / Sy) * (y / Sy));
+                    float rlim = fr * Lobe(ang) - 2.5f * PxMath.Noise(x * 0.31f, y + 17);
+                    if (d > rlim) continue;
+                    float age = _t - ReachedAt(d);
+                    if (age < 0f) continue;
+
+                    float h = PxMath.Rand(x, y, 517);
+                    float heat = PxMath.Clamp(1f - age / 1.25f) * settle;
+                    if (heat > 0.35f && h < 0.02f + 0.03f * heat)
+                    {
+                        p.Px(x, y, heat > 0.6f ? _hot[3] : _hot[4]);
+                        continue;
+                    }
+                    p.Blend(x, y, h < 0.5f ? _charCol : _soot,
+                        Math.Min(1f, age * 3f) * (0.5f - (d / Reach) * 0.2f) * settle);
+                }
+            }
+
+            // 几摊贴地炭痕压在网格之上，沿分瓣边界摆，把烧痕揉成不规则的一摊摊
+            for (float rr = 14f; rr < fr - 6f; rr += 15f)
+            {
+                float age = _t - ReachedAt(rr);
+                if (age < 0f) continue;
+                for (int i = 0; i < 8; i++)
+                {
+                    float a = (i / 8f) * PxMath.TAU + rr * 0.13f;
+                    float px = (float)Math.Cos(a) * rr * Lobe(a);
+                    float py = (float)Math.Sin(a) * rr * Sy;
+                    PxCharBrush.Patch(p, px, py, 5.5f, 1.8f, 411 + i * 17 + (int)rr, _soot, _charCol, _emberCol,
+                        PxMath.Clamp(1f - age / 1.25f) * settle);
                 }
             }
         }
 
-        public void Draw(PxPainter p)
+        /// <summary>被环锋卷出的烬屑：向上抛起后受重力回落、被风横向带偏。</summary>
+        private void Embers(PxPainter p)
         {
-            RingBand(p, false);
-            Flames(p, false);
-            PxFireLib.SimDraw(p, _ps, _hot, "front");
-
-            // 起势时脚底越烧越亮，破势那一下白闪
-            if (_t < Charge) p.Glow(0f, -3f, 8f + 22f * (_t / Charge), _glowCol, 0.6f * (_t / Charge));
-            if (_t >= Charge && _t < Charge + 0.1f)
+            foreach (var e in _embers)
             {
-                float k = 1f - (_t - Charge) / 0.1f;
-                p.Ellipse(0f, -1f, 14f * (0.6f + 0.4f * k), 4f, _hot[2]);
-                p.Ellipse(0f, -1f, 9f * (0.6f + 0.4f * k), 2.6f, k > 0.5f ? PxColor.White : _hot[1]);
+                float age = _t - e.B0;
+                if (age < 0f || age > e.Life) continue;
+                float k = 1f - age / e.Life;
+                float x, y;
+                PxEmberBrush.Fly(e.X0, e.Y0, e.Vx, e.Vy, age, 8f, -12f, out x, out y);
+                PxEmberBrush.Ember(p, x, y, k, 1f + 0.6f * k, _spark, 3.5f);
             }
-            float g = PxMath.Smooth(Charge - 0.05f, Charge, _t) * (1f - PxMath.Smooth(Charge + Spread * 0.5f, Charge + Spread + 1.2f, _t));
-            if (g > 0f) p.Glow(0f, -6f, 92f, _glowCol, 0.3f * g);
-            _lights.Draw(p);
         }
     }
 }

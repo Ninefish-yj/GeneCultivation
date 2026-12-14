@@ -4,12 +4,13 @@ using System.Collections.Generic;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 焚风卷·Blazing Gust（px-tech-fenfeng）：一道灼风在地面横向卷成水平涡盘，旋臂流线绕眼撕扯，
-    /// 沿途甩出暖橙风丝与零星火星；不画竖直火柱、不画竖直漏斗。
-    /// 128×84、原点 (64,42)、时长 3.0s 循环、30fps、地面底。
-    /// 水平俯视螺旋涡盘几何复用 <see cref="PxWhirlpool"/>：旋臂按对数半径缠绕入眼；蓝涡板全换焚风暖橙，
-    /// 去掉竖直柱体，另加少量横向风丝碎屑。
-    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
+    /// 焚风卷·Blazing Gust（px-tech-fenfeng）：Ranged·范围击退削弱。
+    /// 现象：一道横向灼热气流横扫过去——最前缘是一条连续不断、向右上微倾的亮锋面；
+    /// 锋后跟着一片连成线的暖暗雾体，带内 2–3 道左下卷向右上的连续弧形卷臂，
+    /// 臂缘挂短风丝；烬屑先从地面卷起再向右抛、慢半拍。前缘最亮最密，后缘渐淡成薄雾。
+    /// 整片风体贴着锋面一起前进，不是原地闪烁；不画竖直火柱、漏斗锥或对称漩涡盘。
+    /// 造型全部自绘：雾带/卷臂/风丝由连续 1px 线 + 半透暖色块构成，烬屑走 <see cref="PxEmberBrush"/>。
+    /// 128×84、原点 (64,42)、时长 3.0s 循环、30fps、贴地。
     /// </summary>
     public sealed class PxTechFenfeng : IPxEffect
     {
@@ -23,167 +24,261 @@ namespace Code.Combat.Fx.PixelFx
         public static readonly PxEffectMeta Meta = new PxEffectMeta("px-tech-fenfeng", "焚风卷·Blazing Gust",
             FrameW, FrameH, FrameOx, FrameOy, Duration, Fps, "ground");
 
-        private const float D = Duration;
-        private const float R = 44f, SY = 0.42f, K = 2.4f, EYE = 0.16f;
-        private const float CY = -3f;
+        private const float Period = 1.0f;   // 每 1s 一道横扫，3s 循环内三道
+        private const float R = 52f;         // 横扫半宽
+        private const float CY = -2f;
+        private const float Band = 26f;      // 风团纵深
 
-        private sealed class Wisp
+        private struct Filament
         {
-            public float Born, Rho, A0, Life, Size;
+            public int Arm;
+            public float Behind, Len, Bend, Seed;
+        }
+
+        private struct Grit
+        {
+            public float X0, Y0, Vx, Vy, B0, Life;
         }
 
         private readonly uint[] _c;
-        private readonly uint[] _emb;
-        private readonly int _seed;
-        private readonly List<Wisp> _wisps = new List<Wisp>();
-        private readonly List<Wisp> _strands = new List<Wisp>();
+        private readonly uint _mistA, _mistB;
+        private readonly uint[] _spark;
+        private readonly List<Filament> _fil = new List<Filament>();
+        private readonly List<Grit> _grits = new List<Grit>();
         private float _t;
 
         public PxTechFenfeng(uint[] palette = null, int seed = 7)
         {
             _c = PxColor.Fit(palette ?? new[]
             {
-                PxColor.Hex("#241A12"), PxColor.Hex("#6B3A18"), PxColor.Hex("#B5652A"),
-                PxColor.Hex("#E89A3C"), PxColor.Hex("#F5C06A"), PxColor.Hex("#FBE7C4"),
-                PxColor.Hex("#FFE26B"), PxColor.Hex("#FFF3A6"), PxColor.White
-            }, 9);
-            _emb = new[] { _c[7], _c[6], _c[4], _c[3] };
-            _seed = seed;
-            var r = new PxMath.Rng(seed);
-            for (int i = 0; i < 24; i++)
+                PxColor.White, PxColor.Hex("#FFE4C4"), PxColor.Hex("#FFB05A"),
+                PxColor.Hex("#FF7A2A"), PxColor.Hex("#D0561F"), PxColor.Hex("#8F2B10"),
+                PxColor.Hex("#2A1208")
+            }, 7);
+            _mistA = PxColor.Hex("#6E2A12");
+            _mistB = PxColor.Hex("#3A1A10");
+            _spark = new[]
             {
-                _wisps.Add(new Wisp
-                {
-                    Born = r.Next() * D,
-                    Rho = r.Range(0.35f, 0.85f),
-                    A0 = r.Range(0f, PxMath.TAU),
-                    Life = r.Range(0.9f, 1.8f),
-                    Size = r.Range(1f, 2f)
-                });
-            }
-            for (int i = 0; i < 10; i++)
-            {
-                _strands.Add(new Wisp
-                {
-                    Born = r.Next() * D,
-                    Rho = r.Range(0.6f, 1f),
-                    A0 = r.Range(0f, PxMath.TAU),
-                    Life = r.Range(0.7f, 1.3f),
-                    Size = r.Range(0.8f, 1.4f)
-                });
-            }
-        }
+                PxColor.Hex("#FFF3A6"), PxColor.Hex("#FFE26B"),
+                PxColor.Hex("#FF8A2A"), PxColor.Hex("#F2561D")
+            };
 
-        /// <summary>旋臂缠绕强度：对数半径上多道谐波卷出风臂，越靠眼越密。</summary>
-        private float Foam(float rho, float th, float ph)
-        {
-            float s = (float)Math.Log(Math.Max(rho, 0.02f));
-            float a = th + K * s + ph * PxMath.TAU;
-            float b = th + K * 1.35f * s + ph * PxMath.TAU * 2f;
-            float one = (float)Math.Pow(0.5f + 0.5f * (float)Math.Cos(7f * a + 0.9f * (float)Math.Sin(3f * a + s * 4f)), 26);
-            float two = (float)Math.Pow(0.5f + 0.5f * (float)Math.Cos(11f * b + 1.3f), 34) * 0.7f;
-            float three = (float)Math.Pow(0.5f + 0.5f * (float)Math.Cos(17f * (th + K * 0.8f * s + ph * PxMath.TAU * 3f)), 30)
-                * 0.8f * Math.Max(0f, 1f - (rho - EYE) * 2.2f);
-            float dash = 0.55f + 0.45f * (float)Math.Sin(s * 22f - ph * PxMath.TAU * 4f + a * 2f);
-            return (one + two + three) * dash;
+            var r = new PxMath.Rng(seed * 13 + 3);
+            // 卷臂风丝：位置/长度/弯曲错开，不等距排布
+            for (int i = 0; i < 14; i++)
+            {
+                _fil.Add(new Filament
+                {
+                    Arm = i % 3,
+                    Behind = r.Range(0.15f, 0.9f),
+                    Len = r.Range(3f, 7f),
+                    Bend = r.Range(-1.5f, 1.5f),
+                    Seed = r.Int(0, 90000)
+                });
+            }
+            for (int i = 0; i < 12; i++)
+            {
+                var rr = new PxMath.Rng(seed * 31 + i * 7);
+                _grits.Add(new Grit
+                {
+                    X0 = rr.Range(-R, -10f),
+                    Y0 = rr.Range(2f, 6f),
+                    Vx = rr.Range(16f, 32f),
+                    Vy = -rr.Range(8f, 22f),
+                    B0 = rr.Next() * Period,
+                    Life = rr.Range(0.45f, 0.75f)
+                });
+            }
         }
 
         public void Update(float dt)
         {
             _t += dt;
-            if (_t > D) _t -= D;
         }
 
-        private void DrawWisps(PxPainter p, bool front)
+        /// <summary>本道风的锋面 x；u 为周期内相位。</summary>
+        private static float FrontX(float u)
         {
-            float ry = R * SY;
-            foreach (var w in _wisps)
-            {
-                float age = PxMath.Wrap(_t - w.Born, D);
-                if (age > w.Life) continue;
-                float u = age / w.Life;
-                float rho = w.Rho * (1f - 0.62f * u);
-                float ang = w.A0 - K * (float)Math.Log(Math.Max(rho, 0.05f)) - age * (1.6f + 2.2f / rho);
-                if ((float)Math.Sin(ang) >= 0f != front) continue;
-                float x = (float)Math.Cos(ang) * rho * R;
-                float y = CY + (float)Math.Sin(ang) * rho * ry;
-                float ang2 = ang + 0.12f / rho;
-                float x2 = (float)Math.Cos(ang2) * rho * R;
-                float y2 = CY + (float)Math.Sin(ang2) * rho * ry;
-                float k = 1f - u;
-                uint c = u < 0.2f ? _emb[0] : u < 0.55f ? _emb[1] : u < 0.8f ? _emb[2] : _emb[3];
-                p.Line(x2, y2, x, y, c, k);
-                if (front) p.Glow(x, y, 3f * w.Size, c, 0.3f * k);
-            }
+            return -R + 2f * R * PxMath.OutQuad(u);
         }
 
-        /// <summary>少量横向风丝：从盘的一侧掠到另一侧，贴着地面甩出去的撕扯碎屑。</summary>
-        private void DrawStrands(PxPainter p, bool front)
+        /// <summary>整道风的存活包络：前 0.55s 扫出，后段散掉。</summary>
+        private static float GustEnv(float u)
         {
-            foreach (var w in _strands)
-            {
-                float age = PxMath.Wrap(_t - w.Born, D);
-                if (age > w.Life) continue;
-                float u = age / w.Life;
-                float x = -R * w.Rho + 2f * R * w.Rho * u;
-                float y = CY + (float)Math.Sin(u * (float)Math.PI) * (2f + 2f * (float)Math.Sin(w.A0))
-                    + (float)Math.Sin(age * 3f + w.A0) * 2f;
-                if ((y < CY) != front) continue;
-                float k = (float)Math.Sin((float)Math.PI * u);
-                p.Line(x - 4f, y, x, y, _emb[2], 0.55f * k * w.Size);
-                p.Dot(x, y, _emb[1], 0.7f * k * w.Size);
-            }
+            if (u < 0f || u > 1f) return 0f;
+            return u < 0.55f ? PxMath.Smooth(0f, 0.08f, u) : 1f - PxMath.Smooth(0.55f, 1f, u);
         }
 
         public void DrawBack(PxPainter p)
         {
-            PxFireLib.FloorLight(p, 0f, 0.5f, R * 0.85f, R * SY, _c[3], 0.22f);
-            DrawWisps(p, false);
-            DrawStrands(p, false);
+            float ph = PxMath.Wrap(_t, Period);
+            float u = ph / Period;
+            float env = GustEnv(u);
+
+            // 常驻极薄残雾：两道风之间那一帧仍有东西，不拉长风体硬填
+            DrawAmbient(p);
+
+            if (env <= 0f) return;
+            float front = FrontX(u);
+
+            MistBody(p, front, env, false);
+            DrawArms(p, front, env, false);
+            DrawFilaments(p, front, env, false);
         }
 
         public void Draw(PxPainter p)
         {
-            float ph = _t / D, ry = R * SY;
-            p.Shade(-R - 2f, CY - ry - 2f, R + 2f, CY + ry + 2f, (x, y, o) =>
+            float ph = PxMath.Wrap(_t, Period);
+            float u = ph / Period;
+            float env = GustEnv(u);
+
+            // 常驻悬停余烬（后层）
+            DrawAmbient(p);
+
+            if (env <= 0f) return;
+            float front = FrontX(u);
+
+            DrawArms(p, front, env, true);
+            DrawFilaments(p, front, env, true);
+            MistBody(p, front, env, true);
+
+            DrawFront(p, front, env);
+
+            // 烬屑：先从地面卷起，再向右抛，速度慢于锋面，后段渐暗
+            foreach (var g in _grits)
             {
-                float dx = x / R, dy = (y - CY) / ry;
-                float rho = (float)Math.Sqrt(dx * dx + dy * dy);
-                if (rho > 1f) return;
-                float th = (float)Math.Atan2(dy, dx);
-                if (rho < EYE)
-                {
-                    // 涡眼：近半（y<0）灼橙，远半沉进褐底
-                    float near = -dy / Math.Max(rho, 0.001f);
-                    o.C = near > 0f ? (near > 0.6f ? _c[3] : _c[2]) : _c[0];
-                    return;
-                }
-                float k = (rho - EYE) / (1f - EYE);
-                float fade = 1f - PxMath.Smooth(0.62f, 1f, k);
-                p.Blend(x, y, k < 0.25f ? _c[0] : _c[1], (0.75f - 0.25f * k) * (1f - PxMath.Smooth(0.8f, 1f, k)));
-                if (k > 0.3f && k < 0.8f)
-                    p.Blend(x, y, _c[2], 0.18f * (float)Math.Sin((float)Math.PI * (k - 0.3f) / 0.5f));
-                if (k < 0.035f)
-                {
-                    float g = 0.5f + 0.5f * (float)Math.Cos(th * 9f - ph * PxMath.TAU * 6f);
-                    o.C = g > 0.7f ? _c[8] : g > 0.3f ? _c[6] : _c[4];
-                    return;
-                }
-                float I = Foam(rho, th, ph) * fade * Math.Min(1f, (k - 0.08f) * 4f)
-                    * (0.45f + 0.55f * (float)Math.Sin((float)Math.PI * Math.Min(1f, k * 1.25f)));
-                if (I > 0.12f)
-                {
-                    o.C = I > 0.75f ? _c[8] : I > 0.45f ? _c[7] : I > 0.25f ? _c[6] : _c[5];
-                    if (I > 0.25f) { o.L = _c[5]; o.K = 0.08f + 0.14f * Math.Min(1f, I); }
-                }
-            });
+                float age = PxMath.Wrap(_t - g.B0, Period);
+                if (age > g.Life) continue;
+                float k = 1f - age / g.Life;
+                float x, y;
+                PxEmberBrush.Fly(g.X0, g.Y0, g.Vx, g.Vy, age, 14f, -6f, out x, out y);
+                PxEmberBrush.Spark(p, x, y, g.Vx, g.Vy + 6f * age, k, _spark);
+            }
+        }
 
-            DrawWisps(p, true);
-            DrawStrands(p, true);
+        /// <summary>
+        /// 雾体：锋后连续的水平细带 + 半透暖色块，沿卷臂排布；
+        /// 同一行逐像素相邻连成线，后缘渐淡。整片随锋面前进。
+        /// </summary>
+        private void MistBody(PxPainter p, float front, float env, bool frontHalf)
+        {
+            // 五条水平连续雾带，越靠后（左）越淡
+            float[] rows = { -7f, -3.5f, 0f, 3.5f, 7f };
+            for (int i = 0; i < rows.Length; i++)
+            {
+                float y = CY + rows[i];
+                if ((y < CY) != frontHalf) continue;
+                float rear = front - Band;
+                // 后缘 alpha 低、前缘 alpha 高，沿整条线连续铺
+                float aRear = 0.14f * env;
+                float aFront = 0.26f * env;
+                // 分两段给前后不同亮度，避免整条一样闷
+                p.Line(rear, y, front - Band * 0.5f, y, _mistB, aRear);
+                p.Line(front - Band * 0.5f, y, front, y, _mistA, aFront * 0.85f);
+            }
+        }
 
-            p.Glow(0f, CY, R * 0.7f, _c[3], 0.18f);
-            p.Glow(0f, CY, R * EYE * 1.6f + 6f, _c[6], 0.3f);
-            p.Glow(0f, CY - ry * EYE * 0.8f, 12f, _c[6], 0.3f);
+        /// <summary>卷臂锚点 y：后段偏低、前段抬高，带轻微弧度抖动。</summary>
+        private float ArmY(int j, float behind, float x)
+        {
+            float baseY = CY + Off(j) + 4f - 9f * behind;
+            float curl = (float)Math.Sin(behind * 3.14f + j * 2.1f) * 1.5f;
+            float jit = (PxMath.Noise(x * 0.18f + j * 7f, 51) - 0.5f) * 1.2f;
+            return baseY + curl + jit;
+        }
+
+        private static float Off(int j)
+        {
+            return j == 0 ? -6f : j == 1 ? 1f : 8f;
+        }
+
+        /// <summary>
+        /// 卷臂：3 道左下卷向右上的连续弧线，线宽 1–2px；
+        /// 沿弧线逐像素相接，读成被风撕开的火条，不绕中心打转。
+        /// </summary>
+        private void DrawArms(PxPainter p, float front, float env, bool frontHalf)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                for (int xi = 0; xi <= Band; xi++)
+                {
+                    float x = front - Band + xi;
+                    float behind = xi / Band;
+                    float y = ArmY(j, behind, x);
+                    if ((y < CY) != frontHalf) continue;
+                    float a = env * (0.72f - 0.38f * behind);
+                    uint core = j == 1 ? _c[1] : _c[2];
+                    // 逐格直接落像素，臂身横向连续不断点；两侧压橙红
+                    p.Blend(x, y, core, a);
+                    p.Blend(x, y - 1f, _c[3], a * 0.7f);
+                    p.Blend(x, y + 1f, _c[3], a * 0.55f);
+                }
+            }
+        }
+
+        /// <summary>臂缘风丝：连续 1px 短线，长 3–7px，随风向后拖并微弯，不等距。</summary>
+        private void DrawFilaments(PxPainter p, float front, float env, bool frontHalf)
+        {
+            foreach (var f in _fil)
+            {
+                float x = front - Band * f.Behind;
+                float y = ArmY(f.Arm, f.Behind, x);
+                if ((y < CY) != frontHalf) continue;
+                float k = env * (0.6f - 0.3f * f.Behind);
+                if (k <= 0.05f) continue;
+                float x0 = x - f.Len;
+                float y0 = y + 1.2f + f.Bend * 0.4f;
+                // 连续折线：根端略高、向尾端回摆
+                p.Line(x0, y0, x, y, _c[2], 0.55f * k);
+                p.Line(x0, y0, x0 + f.Len * 0.5f, (y0 + y) * 0.5f, _c[3], 0.35f * k);
+            }
+        }
+
+        /// <summary>
+        /// 常驻残雾：地面高度 1–2px 的断续暗薄雾 + 2–3 颗悬停余烬；
+        /// 两道风之间不散成纯黑，也不抢风体的观感。
+        /// </summary>
+        private void DrawAmbient(PxPainter p)
+        {
+            // 断续暗薄雾两行，按噪声留缺口，连成贴地薄烟
+            for (int i = 0; i < 2; i++)
+            {
+                float y = CY + 2.5f + i * 2.2f;
+                for (int x = (int)-R; x <= (int)R; x++)
+                {
+                    if (PxMath.Rand(x, i, 917) < 0.28f) continue;
+                    p.Blend(x, y, _mistB, 0.16f);
+                }
+            }
+            // 三颗悬停余烬，缓慢明灭
+            float[] ex = { -22f, 0f, 20f };
+            float[] ey = { 3f, 4.5f, 2f };
+            for (int i = 0; i < 3; i++)
+            {
+                float k = 0.32f + 0.24f * PxMath.Noise(_t * 2.3f + i * 1.7f, 73 + i);
+                PxEmberBrush.Ember(p, ex[i], ey[i], k, 0.8f, _spark, 0f);
+            }
+        }
+
+        /// <summary>锋面：一条连续不断、向右上微倾 18° 的斜立亮带，中线暖白、两侧橙红。</summary>
+        private void DrawFront(PxPainter p, float front, float env)
+        {
+            const float Tilt = 0.325f; // tan(18°)
+            const float Half = 2.4f;    // 竖向半高，整带 5px
+            float xTop = front - (-Half) * Tilt;
+            float yTop = CY - Half;
+            float xBot = front - Half * Tilt;
+            float yBot = CY + Half;
+
+            // 两侧压橙红
+            p.Line(xTop - 1.2f, yTop, xBot - 1.2f, yBot, _c[3], 0.65f * env);
+            p.Line(xTop + 1.2f, yTop, xBot + 1.2f, yBot, _c[3], 0.55f * env);
+            // 中线暖白→亮橙，逐像素相接不断点
+            p.Line(xTop, yTop, xBot, yBot, _c[1], 0.95f * env);
+            p.Line(xTop - 0.6f, yTop, xBot - 0.6f, yBot, _c[2], 0.7f * env);
+
+            p.Glow(front, CY, 9f, _c[2], 0.28f * env);
+            PxFireLib.FloorLight(p, front - Band * 0.5f, 1f, Band * 0.7f, 5f, _c[3], 0.16f * env);
         }
     }
 }

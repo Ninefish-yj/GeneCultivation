@@ -4,180 +4,290 @@ using System.Collections.Generic;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 燎原·Prairie Wildfire（px-tech-liaoyuan）：贴地宽幅铺开轮廓、漂浮亮点/火舌几何、节拍与帧结构、
-    /// 4.0s 时长逐字复用 <see cref="PxPoisonCloud"/>，只把毒绿紫板换成赤橙板。无自绘图元逻辑。
-    /// 贴地野火漫卷，地舌前卷、羽带盘旋上升、亮点漂浮。
-    /// 256×100、原点 (128, 86)、时长 4s 循环、地面背景。
-    /// 上游此处含 actor 骨骼与受光层；本移植仅画特效层。
-    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
+    /// 燎原·Prairie Wildfire（px-tech-liaoyuan）：Field·大面积铺开。
+    /// 现象：一股火线贴地铺开，前端分出多股继续分头爬，几息之间整片地面烧成一片火面；
+    /// 底床是连片连通的暗红余烬面，火舌高低 4–18px，局部并成火墙、局部只剩低抖，
+    /// 最外缘是朝外推的亮火线。构图散、多中心、非直线条，不是一条向前推的单前锋。
+    /// 造型全部自绘：爬行火舌走 <see cref="PxFlameBrush"/>，炭痕走 <see cref="PxCharBrush"/>，
+    /// 烬屑走 <see cref="PxEmberBrush"/>；不借用任何上游特效几何。
+    /// 256×100、原点 (128,86)、时长 4.0s、30fps、贴地单发。
     /// </summary>
     public sealed class PxTechLiaoyuan : IPxEffect
     {
         public static readonly PxEffectMeta Meta = new PxEffectMeta("px-tech-liaoyuan", "燎原·Prairie Wildfire",
             256, 100, 128, 86, 4.0f, 30, "ground");
 
-        private sealed class Sheet
-        {
-            public float H, E, A, Dim, Flow;
-            public int N;
-            public bool Back;
-        }
-        private sealed class Tongue { public float S, Q, X, Ht; }
+        private const float Ignite = 0.08f;
+        private const float CrawlEnd = 1.70f;
+        private const float Full = 3.20f;
+        private const float Gone = 4.00f;
+        private const float Reach = 104f;
+        private const float Sy = 0.42f;
 
-        private readonly uint[] _c;
-        private readonly float _e;
-        private readonly List<Sheet> _sheets = new List<Sheet>();
+        private struct Runner
+        {
+            public float A, L, T0, RunDur;
+            public int Seed;
+        }
+
+        private struct Cluster
+        {
+            public int Runner;
+            public float U, Ox, Oy;
+            public int Seed;
+            public bool Tall;
+        }
+
+        private struct Ember
+        {
+            public float X0, Y0, Vx, Vy, B0, Life;
+        }
+
+        private readonly uint[] _hot;
+        private readonly uint _soot, _charCol, _emberCol, _bed;
+        private readonly uint[] _spark;
+        private readonly List<Runner> _runners = new List<Runner>();
+        private readonly List<Cluster> _clusters = new List<Cluster>();
+        private readonly List<Ember> _embers = new List<Ember>();
         private float _t;
 
-        public PxTechLiaoyuan() : this(null, 1f, 3) { }
-
-        public PxTechLiaoyuan(uint[] palette, float spread, int seed)
+        public PxTechLiaoyuan(uint[] palette = null, int seed = 7)
         {
-            _c = PxColor.Fit(palette ?? new[]
+            var pal = palette ?? new[]
             {
-                PxColor.Hex("#331006"), PxColor.Hex("#7A2410"), PxColor.Hex("#C24A16"), PxColor.Hex("#FF7A26"),
-                PxColor.Hex("#FFA846"), PxColor.Hex("#FFD29A"), PxColor.Hex("#FFF2D8"), PxColor.Hex("#FFFFFF")
-            }, 8);
-            _e = 96f * spread;
-            _sheets.Add(new Sheet { H = 36f, E = 0.84f, A = 0.46f, Dim = 2, Flow = 4f, N = 2, Back = true });
-            _sheets.Add(new Sheet { H = 26f, E = 0.96f, A = 0.5f, Dim = 1, Flow = 8f, N = 2, Back = true });
-            _sheets.Add(new Sheet { H = 16f, E = 1.04f, A = 0.56f, Dim = 0, Flow = 8f, N = 3, Back = false });
-            _ = seed;
-        }
+                PxColor.White, PxColor.Hex("#FFE8C0"), PxColor.Hex("#FFB05A"),
+                PxColor.Hex("#FF7A2A"), PxColor.Hex("#C83E12"), PxColor.Hex("#8F2B10"),
+                PxColor.Hex("#3A1008")
+            };
+            _hot = PxColor.Fit(pal, 7);
+            _soot = PxColor.Hex("#2A1A12");
+            _charCol = PxColor.Hex("#170B06");
+            _emberCol = PxColor.Hex("#B03A10");
+            _bed = PxColor.Hex("#4A1809");
+            _spark = new[]
+            {
+                PxColor.Hex("#FFF3A6"), PxColor.Hex("#FFE26B"),
+                PxColor.Hex("#FF8A2A"), PxColor.Hex("#F2561D")
+            };
 
-        private List<Tongue> Tongues(Sheet sh, float si, float ph)
-        {
-            var outp = new List<Tongue>();
-            foreach (var s in new[] { -1f, 1f })
-                for (int i = 0; i < sh.N; i++)
+            var r = new PxMath.Rng(seed * 23 + 5);
+
+            // 主火线：10 股从落点向四面八方分头爬，角度/速度/长短都错开
+            const int Main = 10;
+            for (int i = 0; i < Main; i++)
+            {
+                float a = (i / (float)Main) * PxMath.TAU + r.Range(-0.18f, 0.18f);
+                _runners.Add(new Runner
                 {
-                    float q = (ph + i / (float)sh.N + si * 0.17f + (s > 0 ? 0.5f / sh.N : 0f)) % 1f;
-                    outp.Add(new Tongue { S = s, Q = q, X = s * _e * (0.3f + 0.82f * q), Ht = sh.H * (0.75f - 0.45f * q) });
-                }
-            return outp;
-        }
-
-        private float Height(Sheet sh, float si, float x, float ph, List<Tongue> T, int seed)
-        {
-            float ax = Math.Abs(x), env = 1f - PxMath.Smooth(0.5f, 1f, ax / (_e * sh.E));
-            float r = PxNatureLib.TileNoise(ax * 0.07f - ph * sh.Flow, si * 3.7f, seed + (int)si);
-            float h = sh.H * env * (0.55f + 0.45f * r);
-            foreach (var g in T)
-            {
-                float behind = g.S * (g.X - x);
-                if (behind < -1.5f || behind > 30f) continue;
-                h = Math.Max(h, g.Ht * (float)Math.Sqrt(Math.Max(0f, 1f - behind / 30f)) * PxMath.Smooth(-1.5f, 1.5f, behind) * (1f - PxMath.Smooth(0.75f, 1f, g.Q)));
+                    A = a,
+                    L = r.Range(72f, Reach),
+                    T0 = Ignite + r.Range(0f, 0.16f),
+                    RunDur = r.Range(0.95f, 1.25f),
+                    Seed = r.Int(0, 90000)
+                });
             }
-            return h;
-        }
-
-        private void DrawSheet(PxPainter p, Sheet sh, float si, float t, int seed)
-        {
-            float ph = t / Meta.Duration;
-            var T = Tongues(sh, si, ph);
-            int d = (int)sh.Dim;
-            int X = (int)Math.Ceiling(_e * 1.25f);
-            for (int x = -X; x <= X; x++)
+            // 分叉：每条主火爬到五六成时再甩出一股偏支，延迟起步
+            for (int i = 0; i < Main; i++)
             {
-                float H = Height(sh, si, x + 0.5f, ph, T, seed);
-                if (H < 0.6f) continue;
-                int top = -(int)Math.Round(H);
-                for (int y = top; y <= 1; y++)
+                var m = _runners[i];
+                float side = i % 2 == 0 ? 1f : -1f;
+                _runners.Add(new Runner
                 {
-                    float v = PxMath.Clamp(-y / H);
-                    float streak = 0.7f + 0.3f * PxNatureLib.TileNoise(x * 0.05f - ph * sh.Flow * Math.Sign(x == 0 ? 1 : x), y * 0.55f, seed + 9 + (int)si);
-                    float lv = v - (streak - 0.7f) * 0.6f;
-                    uint c = y == top ? _c[Math.Max(1, 4 - d)] : lv < 0.16f ? _c[6 - d] : lv < 0.42f ? _c[5 - d] : lv < 0.68f ? _c[4 - d] : _c[Math.Max(1, 3 - d)];
-                    p.Blend(x, y, c, sh.A * (y == top ? 0.65f : (0.6f + 0.4f * (1f - v)) * streak));
-                }
+                    A = m.A + side * r.Range(0.32f, 0.60f),
+                    L = m.L * r.Range(0.5f, 0.7f),
+                    T0 = m.T0 + 0.30f + r.Range(0f, 0.14f),
+                    RunDur = r.Range(0.85f, 1.1f),
+                    Seed = r.Int(0, 90000)
+                });
             }
-            foreach (var g in T)
+
+            // 火簇锚点：每股线路沿途三簇，泊松散布；里段偏高舌并墙，外段偏低抖
+            for (int ri = 0; ri < _runners.Count; ri++)
             {
-                float k = (float)Math.Sin(PxMath.PI * g.Q);
-                if (k < 0.15f || g.Ht < 4f) continue;
-                float r = 1.8f + g.Ht * 0.22f, cx = g.X - g.S * r * 0.6f, cy = -g.Ht * 0.72f;
-                float spin = -g.S * g.Q * PxMath.TAU * 2.2f;
-                for (float a = 0f; a < 4.6f; a += 0.1f)
+                for (int k = 0; k < 3; k++)
                 {
-                    float rr = r * (1f - a * 0.12f), px = cx + g.S * (float)Math.Cos(spin + a) * rr, py = cy + (float)Math.Sin(spin + a) * rr, w = 1.6f * (1f - a / 6f);
-                    for (float o = -w; o <= w; o += 0.8f)
+                    float u = 0.30f + 0.28f * k;
+                    _clusters.Add(new Cluster
                     {
-                        float qx = px + g.S * (float)Math.Cos(spin + a) * o, qy = py + (float)Math.Sin(spin + a) * o;
-                        p.Blend(qx, qy, o > w * 0.4f ? _c[5 - d] : _c[4 - d], sh.A * 0.75f * k * (1f - a / 5.5f));
-                    }
+                        Runner = ri,
+                        U = u,
+                        Ox = r.Range(-2.5f, 2.5f),
+                        Oy = r.Range(-2f, 2f),
+                        Seed = r.Int(0, 90000),
+                        Tall = k == 0
+                    });
                 }
             }
-        }
 
-        private void Cycle(int count, int seed, Func<PxMath.Rng, float> len, Action<float, float, PxMath.Rng> cb)
-        {
-            for (int i = 0; i < count; i++)
+            // 爬行途中陆续被风卷出的烬屑
+            for (int i = 0; i < 26; i++)
             {
-                var R = new PxMath.Rng(seed + i * 131);
-                float L = len(R);
-                float ph = PxMath.Fract((_t / Meta.Duration) * count + i / (float)count);
-                float age = ph * L;
-                cb(age, L, R);
-            }
-        }
-
-        private void Plumes(PxPainter p, int seed)
-        {
-            Cycle(5, seed, R => R.Range(2.4f, 3.2f), (age, L, R) =>
-            {
-                float u = age / L;
-                float x0 = R.Range(-0.55f, 0.55f) * _e, rise = R.Range(13f, 19f), len = R.Range(34f, 48f), ph = R.Range(0f, PxMath.TAU), amp = R.Range(3f, 5f);
-                float head = 14f + rise * age, tail = Math.Max(10f, head - len), fade = PxMath.Smooth(0f, 0.15f, u) * (1f - PxMath.Smooth(0.5f, 1f, u));
-                for (float h = tail; h <= head; h += 0.7f)
+                var rr = new PxMath.Rng(seed * 41 + i * 11);
+                _embers.Add(new Ember
                 {
-                    float s = (h - tail) / Math.Max(1f, head - tail), tw = (float)Math.Cos(h * 0.22f + age * 2.4f + ph);
-                    float w = 0.6f + 2.2f * Math.Abs(tw) * (1f - s * 0.5f);
-                    float x = x0 + amp * (float)Math.Sin(h * 0.12f + age + ph) * (0.4f + s);
-                    float a = fade * (float)Math.Sin(PxMath.PI * Math.Min(1f, s * 1.2f)) * 0.32f;
-                    for (float o = -w; o <= w; o += 1f)
-                        p.Blend(x + o, -h, tw > 0 ? (Math.Abs(o) < w * 0.5f ? _c[6] : _c[5]) : Math.Abs(o) < w * 0.5f ? _c[3] : _c[2], a);
-                }
-            });
+                    X0 = rr.Range(-8f, 8f),
+                    Y0 = -rr.Range(0f, 3f),
+                    Vx = rr.Range(2f, 18f),
+                    Vy = -rr.Range(14f, 34f),
+                    B0 = Ignite + 0.2f + 1.5f * (i / 25f),
+                    Life = rr.Range(0.5f, 1.0f)
+                });
+            }
         }
 
-        private void Specks(PxPainter p, int seed)
+        public void Update(float dt)
         {
-            Cycle(30, seed, R => R.Range(1.5f, 2.6f), (age, L, R) =>
-            {
-                float u = age / L, s = R.Sign();
-                float x = s * (R.Range(0.05f, 0.7f) * _e + age * R.Range(6f, 14f));
-                float y = -R.Range(2f, 20f) - (float)Math.Sin(age * R.Range(1.5f, 3f) + R.Next() * PxMath.TAU) * 2f;
-                float a = Math.Min(1f, u * 5f) * Math.Min(1f, (1f - u) * 3f) * (0.6f + 0.4f * (float)Math.Sin(age * R.Range(6f, 10f) + R.Next() * PxMath.TAU));
-                if (a < 0.1f) return;
-                p.Dot(x, y, a > 0.7f ? _c[7] : _c[6], a * 1.3f);
-                p.Glow(x, y, 4f, _c[6], 0.3f * a);
-            });
+            _t += dt;
         }
 
-        public void Update(float dt) { _t += dt; }
+        /// <summary>某股火线当前端头位置。</summary>
+        private void Head(Runner r, out float x, out float y)
+        {
+            float d = r.L * PxMath.OutQuad(PxMath.Clamp((_t - r.T0) / r.RunDur));
+            x = (float)Math.Cos(r.A) * d;
+            y = (float)Math.Sin(r.A) * d * Sy;
+            float wob = (PxMath.Noise(_t * 1.7f, r.Seed) - 0.5f) * 3f;
+            x += -(float)Math.Sin(r.A) * wob;
+            y += (float)Math.Cos(r.A) * wob * Sy;
+        }
 
+        /// <summary>点到某股线路（原点→端头）的最近距离。</summary>
+        private float DistToPath(float px, float py, Runner r)
+        {
+            float hx, hy;
+            Head(r, out hx, out hy);
+            float vx = hx, vy = hy;
+            float len2 = vx * vx + vy * vy;
+            if (len2 < 0.01f) return (float)Math.Sqrt(px * px + py * py);
+            float along = Math.Max(0f, Math.Min(1f, (px * vx + py * vy) / len2));
+            float cx = along * vx, cy = along * vy;
+            float dx = px - cx, dy = py - cy;
+            return (float)Math.Sqrt(dx * dx + dy * dy);
+        }
+
+        /// <summary>该点是否已被火烧到；同时返回最近一股火线的距离。</summary>
+        private bool Ignited(float px, float py, out float near)
+        {
+            near = 999f;
+            foreach (var r in _runners)
+                near = Math.Min(near, DistToPath(px, py, r));
+            return near < 3.2f;
+        }
+
+        /// <summary>背层：连片暗红余烬底床 + 沿线路炭斑。</summary>
         public void DrawBack(PxPainter p)
         {
-            float pulse = 0.85f + 0.15f * (float)Math.Sin((PxMath.TAU * _t * 2f) / Meta.Duration);
-            for (float x = -_e; x <= _e; x += 22f) p.Glow(x, -3f, 30f, _c[5], 0.14f * pulse * (1f - Math.Abs(x) / (_e * 1.3f)));
-            for (int i = 0; i < 6; i++)
+            if (_t < Ignite) return;
+            float settle = 1f - PxMath.Smooth(Full, Gone, _t) * 0.5f;
+
+            // 连片余烬面：烧到的地面整片压暗红床色，相邻处互相连通，不是点阵
+            for (int y = -26; y <= 6; y += 2)
             {
-                var R = new PxMath.Rng(3 + i * 7);
-                float x = (float)Math.Sin((PxMath.TAU * _t) / Meta.Duration + R.Range(0f, PxMath.TAU)) * _e * R.Range(0.2f, 0.7f) + R.Range(-0.3f, 0.3f) * _e;
-                float k = 0.6f + 0.4f * (float)Math.Sin((PxMath.TAU * _t * 3f) / Meta.Duration + i);
-                p.Glow(x, -R.Range(4f, 10f), R.Range(14f, 22f), _c[6], 0.2f * k);
+                for (int x = -108; x <= 108; x += 2)
+                {
+                    float near;
+                    if (!Ignited(x, y, out near)) continue;
+                    float h = PxMath.Rand(x, y, 713);
+                    float heat = PxMath.Clamp(1f - near / 3.2f) * settle;
+                    p.Blend(x, y, h < 0.5f ? _bed : _soot, 0.5f * heat);
+                    if (h > 0.86f) p.Px(x, y, _emberCol);
+                }
             }
-            int si = 0;
-            foreach (var sh in _sheets) if (sh.Back) { DrawSheet(p, sh, si, _t, 3); si++; }
+
+            // 沿每股线路压不规则炭斑，越到末梢越宽
+            foreach (var r in _runners)
+            {
+                float hx, hy;
+                Head(r, out hx, out hy);
+                float d = (float)Math.Sqrt(hx * hx + hy * hy);
+                if (d < 4f) continue;
+                for (float u = 0.15f; u <= 1f; u += 0.18f)
+                {
+                    PxCharBrush.Patch(p, hx * u, hy * u, 5f + 2.5f * u, 1.7f,
+                        r.Seed + (int)(u * 97), _soot, _charCol, _emberCol, 0.55f * settle);
+                }
+            }
         }
 
+        /// <summary>前层：朝外推的火线头、连片火簇、零散高舌、被风带偏的烬屑。</summary>
         public void Draw(PxPainter p)
         {
-            Plumes(p, 3 * 7 + 2);
-            int si = 0;
-            foreach (var sh in _sheets) if (!sh.Back) { DrawSheet(p, sh, si, _t, 3); si++; }
-            Specks(p, 3 * 11 + 5);
-            p.Glow(0f, -6f, _e * 0.9f, _c[5], 0.1f);
+            // 起手：落点一点亮，随即被各路火线接管
+            if (_t < Ignite + 0.16f)
+            {
+                float k = PxMath.Clamp(1f - _t / (Ignite + 0.16f));
+                p.Glow(0f, -1f, 7f + 8f * (1f - k), _hot[3], 0.5f * k);
+                p.Dot(0f, -1f, _hot[0], 0.9f * k);
+            }
+
+            float live = 1f - PxMath.Smooth(Full, Gone, _t);
+
+            // 朝外推的火线头：亮边主舌 + 分叉，读成"火头还在往前爬"
+            if (_t > Ignite - 0.02f && _t < CrawlEnd + 0.3f)
+            {
+                foreach (var r in _runners)
+                {
+                    float hx, hy;
+                    Head(r, out hx, out hy);
+                    float d = (float)Math.Sqrt(hx * hx + hy * hy);
+                    if (d < 4f) continue;
+                    float lean = (float)Math.Cos(r.A) * 0.55f;
+                    float hh = 9f + 6f * (0.5f + 0.5f * PxMath.Noise(_t * 7.7f, r.Seed));
+                    PxFlameBrush.Tongue(p, hx, hy, hh, 2.4f, lean, r.Seed, _t, _hot, 1.5f);
+                    p.Glow(hx, hy - 2f, 9f, _hot[3], 0.22f);
+                }
+            }
+
+            // 连片火簇：每簇 2–3 根舌根并在一起，里段高舌并墙、外段低抖；位置泊松散布
+            float lift = PxMath.Smooth(1.1f, 1.8f, _t) * live;
+            foreach (var c in _clusters)
+            {
+                var r = _runners[c.Runner];
+                float hx, hy;
+                Head(r, out hx, out hy);
+                float ax = hx * c.U + c.Ox;
+                float ay = hy * c.U + c.Oy;
+                float near;
+                if (!Ignited(ax, ay, out near)) continue;
+
+                for (int k = 0; k < 3; k++)
+                {
+                    float ox = (k - 1) * 2.1f;
+                    float h = c.Tall
+                        ? 11f + 7f * PxMath.Rand(c.Seed, k, 3)
+                        : 4f + 4f * PxMath.Rand(c.Seed, k, 5);
+                    h *= lift * (0.85f + 0.15f * PxMath.Noise(_t * 5.1f + k, c.Seed));
+                    if (h < 1.6f) continue;
+                    PxFlameBrush.Tongue(p, ax + ox, ay, h, 2.3f, 0.2f, c.Seed + k * 13, _t, _hot, 0.5f);
+                }
+            }
+
+            // 整片火面零散蹿起的高舌，高低不齐
+            if (_t > 1.4f)
+            {
+                for (int i = 0; i < 14; i++)
+                {
+                    float bx = -96f + 192f * PxMath.Rand(31, i, 5);
+                    float by = -20f + 24f * PxMath.Rand(31, i, 9);
+                    float near;
+                    if (!Ignited(bx, by, out near)) continue;
+                    float flick = 0.7f + 0.3f * PxMath.Noise(_t * 5.4f + i * 2.1f, 51 + i);
+                    float h = (6f + 8f * PxMath.Rand(31, i, 3)) * flick * live;
+                    if (h < 2f) continue;
+                    PxFlameBrush.Tongue(p, bx, by, h, 2.6f, 0.3f, 211 + i * 13, _t, _hot, 1f);
+                }
+            }
+
+            // 烬屑：被风向右带偏，逐颗变暗
+            foreach (var e in _embers)
+            {
+                float age = _t - e.B0;
+                if (age < 0f || age > e.Life) continue;
+                float k = 1f - age / e.Life;
+                float x, y;
+                PxEmberBrush.Fly(e.X0, e.Y0, e.Vx, e.Vy, age, 9f, -8f, out x, out y);
+                PxEmberBrush.Ember(p, x, y, k, 1f + 0.6f * k, _spark, 3.5f);
+            }
         }
     }
 }
