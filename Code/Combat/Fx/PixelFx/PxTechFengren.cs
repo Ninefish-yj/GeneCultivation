@@ -4,145 +4,203 @@ using System.Collections.Generic;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 焚风刃·Gust Lash（px-tech-fengren）：一道压缩热风刃离手，走窄弧/窄刃斩击轨迹扫过——
-    /// 1–3 道平行窄弧刃痕快速划过，刃口亮橙暖边，沿途甩热碎屑与余烬。要的是窄刃扫过轨迹，
-    /// 不是剑斩大月牙，也不是直线光束 + 端点星爆。窄痕扫过几何参考 <see cref="PxClawSwipe"/>
-    /// （claw-swipe），去掉月牙宽弧与大星爆。128×96、原点 (36, 84)、时长 0.9s 一次性；地面层。
-    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
+    /// 焚风刃·Gust Lash（px-tech-fengren）：Beam·单体。一道细长压缩热风刃从手侧斜向甩出——
+    /// 前端尖、中段最厚、后端拖 2–3 条尾流丝；飞行中每帧轻微横向抖动（风的不稳）；
+    /// 命中处炸开一小簇横向风丝与几点火星，不做大星爆、不做剑斩月牙。
+    /// 造型全部自绘：只用 1px 描边 + 逐行宽度收敛 + 抖动，几何由本条自行定义。
+    /// 128×96、原点 (36,84)、1.0s 一次性、30fps、贴地。
     /// </summary>
     public sealed class PxTechFengren : IPxEffect
     {
         public static readonly PxEffectMeta Meta = new PxEffectMeta("px-tech-fengren", "焚风刃·Gust Lash",
-            128, 96, 36, 84, 0.9f, 30, "ground");
+            128, 96, 36, 84, 1f, 30, "ground");
 
-        private const float Rake = 0.05f;       // 每道痕撕开的时长
-        private const float Stagger = 0.04f;    // 三道之间的错开
-        private const float Close0 = 0.16f;      // 合拢开始
-        private const float Close = 0.3f;        // 合拢时长
+        private const float Form = 0.07f;      // 手侧凝刃
+        private const float Launch = 0.09f;    // 出手
+        private const float Hit = 0.43f;       // 命中
+        private const float Fade = 0.95f;
+        private const float Travel = 74f;      // 手到落点距离
+        private const float BladeLen = 46f;
+        private const float BladeW = 2.6f;
+        private const float TUx = 1f, TUy = -0.11f;   // 甩出方向：略斜向上
 
-        private sealed class Mark
+        private struct Streak
         {
-            public PxMeleeLib.Swing S;
-            public float T0;
-            public float W;
-            public bool Open;
-            public float Ex, Ey, Edx, Edy;
+            public float X, Y, Vx, Vy, T0, Life, Len;
         }
 
-        private readonly uint[] _c;
-        private readonly PxMath.Rng _rng;
-        private readonly PxParticles _ps;
-        private readonly PxLights _lights;
-        private readonly List<Mark> _marks = new List<Mark>();
+        private readonly uint[] _hot;
+        private readonly uint[] _spark;
+        private readonly List<Streak> _streaks = new List<Streak>();
         private float _t;
 
         public PxTechFengren(uint[] palette = null, int seed = 7)
         {
-            _c = PxColor.Fit(palette ?? new[]
+            var pal = palette ?? new[]
             {
-                PxColor.Hex("#241A12"), PxColor.Hex("#6B3A18"), PxColor.Hex("#B5652A"),
-                PxColor.Hex("#E89A3C"), PxColor.Hex("#F5C06A"), PxColor.Hex("#FBE7C4"),
-                PxColor.White
-            }, 7);
-            _rng = new PxMath.Rng(seed);
-            _ps = new PxParticles(seed, x => 0f, new[]
+                PxColor.White, PxColor.Hex("#FFE4C4"), PxColor.Hex("#FFA04A"),
+                PxColor.Hex("#E85526"), PxColor.Hex("#B83218"), PxColor.Hex("#6E1610"),
+                PxColor.Hex("#240A06")
+            };
+            _hot = PxColor.Fit(pal, 7);
+            _spark = new[]
             {
-                PxColor.Hex("#fff3a6"), PxColor.Hex("#ffe26b"),
-                PxColor.Hex("#ff8a2a"), PxColor.Hex("#f2561d")
-            });
-            _lights = new PxLights();
+                PxColor.Hex("#FFF3A6"), PxColor.Hex("#FFE26B"),
+                PxColor.Hex("#FF8A2A"), PxColor.Hex("#F2561D")
+            };
 
-            // 三道窄痕依次扫过，一道比一道偏外；刃宽压窄，只留细线弧轨迹
-            for (int i = 0; i < 3; i++)
+            // 命中处炸开的横向风丝：左右各散，短而快
+            var r = new PxMath.Rng(seed * 37 + 11);
+            float hx = 2f + Travel, hy = -44f + Travel * TUy;
+            for (int i = 0; i < 9; i++)
             {
-                var s = PxMeleeLib.Through(30f + i * 7f, -22f + i * 2f, 1.84f, 1, 36f,
-                    0.8f - i * 0.05f, 0.5f);
-                var end = PxMeleeLib.Travel(s, s.Span);
-                _marks.Add(new Mark
+                float sign = i % 2 == 0 ? 1f : -1f;
+                float ang = r.Range(-0.30f, 0.30f);
+                float sp = r.Range(120f, 260f);
+                _streaks.Add(new Streak
                 {
-                    S = s,
-                    T0 = i * Stagger,
-                    W = 3.2f - i * 0.3f,
-                    Ex = end.X, Ey = end.Y, Edx = end.Dx, Edy = end.Dy
+                    X = hx + sign * r.Range(0f, 2f),
+                    Y = hy + r.Range(-3f, 3f),
+                    Vx = (float)Math.Cos(ang) * sp * sign,
+                    Vy = (float)Math.Sin(ang) * sp * 0.55f,
+                    T0 = Hit + r.Range(0f, 0.04f),
+                    Life = r.Range(0.16f, 0.3f),
+                    Len = r.Range(5f, 11f)
                 });
             }
         }
 
-        private float HeatAt(Mark m)
+        /// <summary>手到落点的插值位置。</summary>
+        private static void BladeAt(float u, out float x, out float y)
         {
-            return PxMath.Clamp(1f - (_t - m.T0) / 0.42f);
+            x = 2f + Travel * u;
+            y = -44f - Travel * 0.04f * u;
         }
 
         public void Update(float dt)
         {
             _t += dt;
-            foreach (var m in _marks)
-            {
-                if (m.Open || _t < m.T0 + Rake * 0.7f) continue;
-                m.Open = true;
-                _lights.Add(m.Ex, m.Ey - 5f, 26f, _c[4], 0.4f, 0.25f);
-                // 沿刃痕甩出的热碎屑
-                for (int i = 0; i < 7; i++)
-                {
-                    float a = (float)Math.Atan2(m.Edy, m.Edx) + _rng.Range(-0.5f, 0.5f);
-                    float sp = _rng.Range(110f, 240f);
-                    _ps.Spawn(PxKind.Spark, m.Ex, m.Ey, (float)Math.Cos(a) * sp, (float)Math.Sin(a) * sp,
-                        _rng.Range(0.12f, 0.32f));
-                }
-                // 刃路上的余烬小粒
-                for (int i = 0; i < 5; i++)
-                {
-                    var pt = PxMeleeLib.OnSwing(m.S, m.S.R, m.S.Span * _rng.Range(0.15f, 0.9f));
-                    _ps.Spawn(PxKind.Mote, pt[0], pt[1], _rng.Range(-60f, -10f), _rng.Range(-30f, 30f),
-                        _rng.Range(0.2f, 0.4f), _rng.Chance(0.5f) ? _c[5] : _c[4], 0.5f);
-                }
-            }
-            _ps.Update(dt);
-            _lights.Update(dt);
         }
 
         public void DrawBack(PxPainter p) { }
 
         public void Draw(PxPainter p)
         {
-            int n = _c.Length;
-            foreach (var m in _marks)
+            if (_t > Fade) return;
+
+            // 手侧凝刃：短促的一道压紧热痕，随即被甩出
+            if (_t < Launch + 0.04f)
             {
-                float u = _t - m.T0;
-                if (u < 0f) continue;
-                float S = m.S.Span;
-                float head = S * PxMath.OutExpo(PxMath.Clamp(u / Rake));
-                float c = PxMath.Smooth(Close0, Close0 + Close, u);
-                float lo = (S / 2f) * c;
-                float hi = Math.Min(head, S - (S / 2f) * c);
-                float heat = HeatAt(m);
-                if (hi - lo > 0.02f)
+                float k = PxMath.Clamp(1f - _t / (Launch + 0.04f));
+                // 手侧先把热气压成一道短痕：1px 白热芯 + 两侧暖边，甩出前读得出"刃在成形"
+                for (int i = 0; i < 3; i++)
                 {
-                    // 中间厚、两头尖的窄透镜形；芯白热，向外、随时间冷却
-                    PxMeleeLib.Smear(p, m.S, lo, hi, m.W, (uu, r, o, a) =>
-                    {
-                        float v = uu / S;
-                        float w = m.W * (float)Math.Pow(Math.Sin(Math.PI * v), 1.15f) * (1f - 0.55f * c);
-                        float off = Math.Abs(r - (m.S.R - m.W / 2f)) / (w / 2f + 0.01f);
-                        if (w < 0.5f || off > 1f) return;
-                        int ci = (int)Math.Round((1f - heat) * 5.2f + off * 1.6f
-                            + (head < S ? (S - uu) / S : 0f) * 0.5f);
-                        o.C = _c[n - 1 - PxMath.ClampInt(ci, 0, n - 2)];
-                    }, 0, 2f);
-                    // 刃口亮橙暖边柔光，不叠大星爆
-                    PxMeleeLib.GlowAlong(p, m.S, m.S.R - m.W / 2f, lo, hi, 9f, _c[4],
-                        (uu) => 0.4f * heat * heat, 0, 0.2f);
+                    float yy = -41f - i * 1.6f;
+                    float ww = 2.4f - i * 0.5f;
+                    p.Line(-ww, yy, ww, yy - 0.9f, i == 0 ? _hot[0] : i == 1 ? _hot[1] : _hot[2], 0.55f + 0.45f * k);
                 }
-                // 合拢的位置留下一条点状暖疤，渐隐
-                float k = 0.8f * (1f - PxMath.Clamp((u - Close0 - Close * 0.5f) / 0.4f));
-                if (c > 0.05f && k > 0f)
+                p.Glow(0f, -43f, 7f, _hot[3], 0.45f * k);
+            }
+
+            float u = PxMath.Clamp((_t - Launch) / (Hit - Launch));
+            if (_t >= Launch && _t < Hit)
+            {
+                float bx, by;
+                BladeAt(u, out bx, out by);
+                // 风的不稳：横向逐帧抖动 + 慢频摆动
+                float jit = 0.9f * (float)Math.Sin(_t * 92f) + 1.2f * (PxMath.Noise(_t * 13f, 907) - 0.5f) * 2f;
+                DrawBlade(p, bx, by + jit, TUx, TUy, BladeLen, BladeW, 1f);
+                // 尾流丝：从刃根拖出 3 条，长短不一，风把它们吹得更散
+                for (int i = 0; i < 3; i++)
                 {
-                    PxMeleeLib.Trace(p, m.S, m.S.R - m.W / 2f, 0.04f * S, lo, _c[2], (uu) => k);
-                    PxMeleeLib.Trace(p, m.S, m.S.R - m.W / 2f, S - lo, 0.96f * S, _c[2], (uu) => k);
+                    float ph = _t * 26f + i * 2.1f;
+                    float tl = 9f + 7f * PxMath.Noise(_t * 9f + i * 3.3f, 311 + i);
+                    float oy = (i - 1) * 1.7f + 0.8f * (float)Math.Sin(ph);
+                    p.Line(bx - BladeLen * 0.6f, by + oy, bx - BladeLen * 0.6f - tl, by + oy + 1.2f * (float)Math.Sin(ph + 1f),
+                        _hot[3], 0.55f + 0.3f * PxMath.Noise(_t * 17f + i, 77));
+                    p.Line(bx - BladeLen * 0.6f, by + oy, bx - BladeLen * 0.6f - tl * 0.5f, by + oy + 0.8f * (float)Math.Sin(ph + 1f),
+                        _hot[1], 0.35f);
+                }
+                p.Glow(bx, by, 8f, _hot[2], 0.14f);
+            }
+
+            // 命中：一小簇横向风丝 + 几点火星，弹开后迅速收住
+            float ih = PxMath.Clamp(1f - (_t - Hit) / 0.34f);
+            if (_t >= Hit && ih > 0f)
+            {
+                float hx = 2f + Travel, hy = -44f + Travel * TUy;
+                p.Glow(hx, hy, 7f + 7f * (1f - ih), _hot[3], 0.20f * ih * ih);
+
+                // 刃尖炸开：一点白热 + 几道短风丝从落点向前扇开（不做竖切线、不做星爆）
+                p.Px(hx, hy, _hot[0]);
+                p.Px(hx - 1f, hy, _hot[1]);
+                int fan = (int)Math.Round(5f * ih) + 1;
+                for (int i = 0; i < fan; i++)
+                {
+                    float a2 = (i - (fan - 1) * 0.5f) * 0.17f;   // 只向两侧扇开，不做放射星爆
+                    float ln = 6f + 7f * ih;
+                    p.Line(hx, hy, hx + ln * (float)Math.Cos(a2), hy + ln * (float)Math.Sin(a2),
+                        i == fan / 2 ? _hot[0] : _hot[2]);
+                }
+
+                foreach (var s in _streaks)
+                {
+                    float age = _t - s.T0;
+                    if (age < 0f || age > s.Life) continue;
+                    float k = 1f - age / s.Life;
+                    float x = s.X + s.Vx * age, y = s.Y + s.Vy * age;
+                    float dx = s.Vx, dy = s.Vy;
+                    float sp = (float)Math.Sqrt(dx * dx + dy * dy);
+                    if (sp < 0.01f) continue;
+                    float lx = dx / sp * s.Len * (0.55f + 0.45f * k);
+                    float ly = dy / sp * s.Len * (0.55f + 0.45f * k);
+                    // 风丝带一点上扬的弧：中段抬 1px
+                    int ci = k > 0.55f ? 1 : k > 0.28f ? 2 : 4;
+                    p.Line(x, y, x - lx * 0.5f, y - ly * 0.5f + 0.9f, _hot[ci]);
+                    p.Line(x - lx * 0.5f, y - ly * 0.5f + 0.9f, x - lx, y - ly, _hot[Math.Min(_hot.Length - 1, ci + 1)]);
+                    if (k > 0.5f) p.Px(x, y, _hot[0]);
                 }
             }
-            _ps.Draw(p);
-            _lights.Draw(p);
+
+            // 余烬：刃路与落点各留几点，随风偏，渐暗
+            for (int i = 0; i < 6; i++)
+            {
+                float b0 = Launch + 0.30f + i * 0.05f;
+                float age = _t - b0;
+                if (age < 0f || age > 0.5f) continue;
+                float k = 1f - age / 0.5f;
+                float sx = 2f + Travel * PxMath.Clamp((b0 - Launch) / (Hit - Launch)) - 8f - i * 2.4f;
+                float sy = -44f + TUy * (sx - 2f) + (i % 2 == 0 ? -1f : 1f) * 1.5f;
+                float ex, ey;
+                PxEmberBrush.Fly(sx, sy, -6f, -4f, age, 7f, -10f, out ex, out ey);
+                PxEmberBrush.Ember(p, ex, ey, k, 1f, _spark, 3f);
+            }
+        }
+
+        /// <summary>一道压缩刃：前端收成尖、中段最薄的一条亮线、尾端收细；芯白热、外缘暖橙。</summary>
+        private void DrawBlade(PxPainter p, float cx, float cy, float ux, float uy, float len, float w, float heat)
+        {
+            float nx = -uy, ny = ux;
+            int n = _hot.Length;
+            // 尾(-len*0.28) → 尖(len*0.72)
+            float s0 = -len * 0.28f, s1 = len * 0.72f;
+            for (float s = s0; s <= s1; s += 0.4f)
+            {
+                float u = (s - s0) / (s1 - s0);              // 0 尾 → 1 尖
+                float half = w * (float)Math.Pow(Math.Sin(Math.PI * Math.Pow(u, 1.35f)), 0.85f);
+                half = Math.Max(half, 0.30f);
+                float bow = 1.8f * u * u;                     // 末端微微上扬，不成月牙
+                float px = cx + ux * s + nx * bow, py = cy + uy * s + ny * bow;
+
+                for (float q = -half; q <= half; q += 0.4f)
+                {
+                    float r = Math.Abs(q) / half;
+                    // 1px 白热芯 → 暖白 → 橙 → 红 → 最外 1px 暗红收边（贴着黑场给出刃的剪影）
+                    int idx = r < 0.28f ? 0 : r < 0.55f ? 1 : r < 0.78f ? 2 : r < 0.93f ? 3 : 4;
+                    idx = Math.Min(n - 1, idx + (int)Math.Round((1f - heat) * 2f));
+                    p.Px(px + nx * q, py + ny * q, _hot[idx]);
+                }
+            }
         }
     }
 }
