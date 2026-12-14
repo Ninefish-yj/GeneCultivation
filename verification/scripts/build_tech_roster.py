@@ -329,10 +329,10 @@ ROSTER = [
         "passiveBasis": "UndyingEmberSystem：OnStruck 致命时 NegateLethal 完全抵挡并回 25% 气血；折灰冷却 45s。免死原语不在 kit 边界内，技巧位只能用护盾近似。",
         "motif": "濒死时一层灰壳折下替挡一击，壳面余烬明灭。",
         "palette": ["#1C1714", "#4A3A30", "#7A5A48", "#A87A5C", "#C89A72", "#E8C8A0", "#F4E4CC"],
-        "fx": {"baseFx": "divine-shield", "matchLevel": "近似",
+        "fx": {"baseFx": "force-field", "matchLevel": "近似",
                "fallback": "shield-block",
-               "missingGeometry": "光泡是完整金膜；缺少灰壳裂纹折损、壳面余烬挂点与免死回光，库内无破碎护盾类。",
-               "diff": "护体半球/光泡几何复用，金膜换炭灰暗壳 + 暗红余烬点；不表现免死与回血（G5/G7）。"},
+               "missingGeometry": "六边形板壳是完整力场穹顶；缺少灰壳裂纹折损、壳面余烬挂点与免死回光，库内无破碎护盾类。",
+               "diff": "六边形板壳穹顶几何复用，蓝膜换炭灰暗壳 + 暖烬火星；不表现免死与回血（G5/G7）。"},
         "fxDesign": {"durationSec": 2.4, "fps": FPS,
                       "stages": [
                           "起手：体表灰气自脚下收拢成壳",

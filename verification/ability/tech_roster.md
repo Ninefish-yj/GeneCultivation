@@ -19,7 +19,7 @@
 | 燎原 | tq_liaoyuan | 燎原 | Field | 大面积铺开 | Damage/Field | burning 2.0s | 无 | 12.0s | poison-cloud | 近似 |
 | 心火 | tq_xinhuo | 心火燃血 | Boon | 自身增益/提气 | Buff/Buff | rage 10.0s | 气血 1.5% | 10.0s | energy-core | 近似 |
 | 焚天 | tq_fentian | 焚天落 | Ranged | 天幕灼落 AoE | Damage/Projectile | burning 2.5s | 气血 2% | 12.0s | meteor | 近似 |
-| 余烬不熄 | tq_yujin | 余烬折壳 | Boon | 自保折损 | Shield/Buff | shield 4.0s | 无 | 18.0s | divine-shield | 近似 |
+| 余烬不熄 | tq_yujin | 余烬折壳 | Boon | 自保折损 | Shield/Buff | shield 4.0s | 无 | 18.0s | force-field | 近似 |
 | 涅槃 | tq_niepan | 涅槃归位 | Boon | 归位重生 + 反冲 | Heal/Buff | burning 2.0s | 无 | 30.0s | resurrection | 近似 |
 
 ## 逐条特效设计
@@ -228,9 +228,9 @@
 - **母题**：濒死时一层灰壳折下替挡一击，壳面余烬明灭。
 - **引擎落点**：Shield/Buff，Power 0.0，半径 1.6，时长 4.0s，shield 4.0s；无；CD 18.0s；门槛 1 阶。
 - **时长/帧数**：2.4s · 30fps · 72 帧。
-- **复用底子**：`divine-shield`（近似），备选 `shield-block`。
-- **缺几何**：光泡是完整金膜；缺少灰壳裂纹折损、壳面余烬挂点与免死回光，库内无破碎护盾类。
-- **与上游对照差异**：护体半球/光泡几何复用，金膜换炭灰暗壳 + 暗红余烬点；不表现免死与回血（G5/G7）。
+- **复用底子**：`force-field`（近似），备选 `shield-block`。
+- **缺几何**：六边形板壳是完整力场穹顶；缺少灰壳裂纹折损、壳面余烬挂点与免死回光，库内无破碎护盾类。
+- **与上游对照差异**：六边形板壳穹顶几何复用，蓝膜换炭灰暗壳 + 暖烬火星；不表现免死与回血（G5/G7）。
 - **四阶段节奏**：
   1. 起手：体表灰气自脚下收拢成壳
   2. 主体：半球暗壳合拢，边缘余烬一点一点挂住

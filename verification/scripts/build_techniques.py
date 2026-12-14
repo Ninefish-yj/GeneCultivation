@@ -29,6 +29,14 @@ IMPLEMENTED = {
     "tq_tuihuo": ("px-tech-tuihuo", "out/tuihuo", "poof.gif"),
     "tq_yuwen": ("px-tech-yuwen", "out/yuwen", "divine-shield.gif"),
     "tq_furan": ("px-tech-furan", "out/furan", "hex-sigil.gif"),
+    "tq_yanghuo": ("px-tech-yanghuo", "out/yanghuo", "fire-ring.gif"),
+    "tq_fenfeng": ("px-tech-fenfeng", "out/fenfeng", "wave-crash.gif"),
+    "tq_ronggu": ("px-tech-ronggu", "out/ronggu", "thrust.gif"),
+    "tq_liaoyuan": ("px-tech-liaoyuan", "out/liaoyuan", "poison-cloud.gif"),
+    "tq_xinhuo": ("px-tech-xinhuo", "out/xinhuo", "energy-core.gif"),
+    "tq_fentian": ("px-tech-fentian", "out/fentian", "meteor.gif"),
+    "tq_yujin": ("px-tech-yujin", "out/yujin", "force-field.gif"),
+    "tq_niepan": ("px-tech-niepan", "out/niepan", "resurrection.gif"),
 }
 
 
@@ -72,6 +80,23 @@ def encode_gif(src_files, fps, work_dir):
     )
     with open(out_path, "rb") as f:
         return f.read(), round(1000 / fps)
+
+
+def encode_upstream(src_gif, work_dir):
+    """上游对照只看形状与时序：等比缩到宽 160、128 色自适应板，压低合集页内联体积；
+    不改动本批特效本身。返回重编码后的 GIF 字节。"""
+    out_path = os.path.join(work_dir, "up.gif")
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", "-i", src_gif,
+         "-filter_complex",
+         "[0:v]scale=160:-1:flags=neighbor[sc];[sc]split[a][b];"
+         "[a]palettegen=stats_mode=single:max_colors=128[pal];"
+         "[b][pal]paletteuse=dither=none:new=1",
+         "-loop", "0", out_path],
+        check=True, capture_output=True,
+    )
+    with open(out_path, "rb") as f:
+        return f.read()
 
 
 def verify_gif(raw, expect_frames, fps):
@@ -289,9 +314,9 @@ def main():
             with tempfile.TemporaryDirectory() as work_dir:
                 raw, delay = encode_gif(src_files, d["fps"], work_dir)
                 n, avg_delay = verify_gif(raw, len(rgb), d["fps"])
-            gif_path = os.path.join(GIF_DIR, gif)
-            with open(gif_path, "rb") as gf:
-                gif_b64 = base64.b64encode(gf.read()).decode("ascii")
+                gif_path = os.path.join(GIF_DIR, gif)
+                up_raw = encode_upstream(gif_path, work_dir)
+            gif_b64 = base64.b64encode(up_raw).decode("ascii")
             print(f"  {t['id']}: GIF {n} 帧 · 均 {avg_delay:.1f}ms/帧 · {len(raw)/1024:.0f} KiB")
             techs.append({
                 "fxId": fx_id,

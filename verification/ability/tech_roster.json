@@ -910,11 +910,11 @@
             "#f2561d"
           ],
           "fx": {
-            "baseFx": "divine-shield",
+            "baseFx": "force-field",
             "matchLevel": "近似",
             "fallback": "shield-block",
-            "missingGeometry": "光泡是完整金膜；缺少灰壳裂纹折损、壳面余烬挂点与免死回光，库内无破碎护盾类。",
-            "diff": "护体半球/光泡几何复用，金膜换炭灰暗壳 + 暗红余烬点；不表现免死与回血（G5/G7）。"
+            "missingGeometry": "六边形板壳是完整力场穹顶；缺少灰壳裂纹折损、壳面余烬挂点与免死回光，库内无破碎护盾类。",
+            "diff": "六边形板壳穹顶几何复用，蓝膜换炭灰暗壳 + 暖烬火星；不表现免死与回血（G5/G7）。"
           },
           "fxDesign": {
             "durationSec": 2.4,
