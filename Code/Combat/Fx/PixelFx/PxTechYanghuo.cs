@@ -19,7 +19,7 @@ namespace Code.Combat.Fx.PixelFx
 
         private struct Clump
         {
-            public float X, H, W, Lean;
+            public float X, Y, H, W, Lean;
             public int Seed;
         }
 
@@ -46,7 +46,7 @@ namespace Code.Combat.Fx.PixelFx
             _hot = PxColor.Fit(pal, 7);
             _soot = PxColor.Hex("#3A241C");
             _char = PxColor.Hex("#190C07");
-            _ember = PxColor.Hex("#A8421A");
+            _ember = PxColor.Hex("#C2531F");
             _spark = new[]
             {
                 PxColor.Hex("#FFF3A6"), PxColor.Hex("#FFE26B"),
@@ -54,17 +54,20 @@ namespace Code.Combat.Fx.PixelFx
             };
 
             var r = new PxMath.Rng(seed * 29 + 5);
-            // 中央 4 簇矮火舌：错开高度与倾角，别排成一根
-            float[] xs = { -11.5f, -4f, 4f, 11.5f };
-            float[] hs = { 11f, 18f, 15.5f, 10f };
-            for (int i = 0; i < xs.Length; i++)
+            // 6 簇火舌贴在脚下余烬圈上（不是堆在中央）：沿地面椭圆分布，前后错开
+            float[] angs = { 0.30f, 2.62f, 3.36f, 4.10f, 5.62f, 6.10f };
+            float[] hs = { 11.0f, 8.0f, 12.0f, 7.5f, 9.5f, 7.0f };
+            for (int i = 0; i < angs.Length; i++)
             {
+                float ang = angs[i] + r.Range(-0.10f, 0.10f);
+                float rx = 13.5f * r.Range(0.94f, 1.06f);
                 _clumps.Add(new Clump
                 {
-                    X = xs[i] + r.Range(-1.2f, 1.2f),
+                    X = (float)Math.Cos(ang) * rx,
+                    Y = (float)Math.Sin(ang) * 5.0f,
                     H = hs[i] * r.Range(0.92f, 1.08f),
-                    W = r.Range(3.6f, 4.8f),
-                    Lean = (xs[i] < 0f ? -0.30f : 0.30f) + r.Range(-0.2f, 0.2f),
+                    W = r.Range(3.4f, 4.6f),
+                    Lean = (float)Math.Cos(ang) * 0.30f + r.Range(-0.15f, 0.15f),
                     Seed = r.Int(0, 90000)
                 });
             }
@@ -109,17 +112,38 @@ namespace Code.Combat.Fx.PixelFx
             float u = PxMath.Wrap(_t, 1.5f) / 1.5f;
             float beat = Beat(u);
 
-            // 主炭床：一摊偏扁的烧痕，边缘按角度抖，不做标准圆
-            PxCharBrush.Patch(p, 0f, 0f, 25f, 7f, 611, _soot, _char, _ember, 0.85f);
-            // 三块小的把外形咬碎，读成被踩塌的火堆底
-            PxCharBrush.Patch(p, -15f, 1.5f, 9f, 4.2f, 733, _soot, _char, _ember, 0.6f);
-            PxCharBrush.Patch(p, 12f, -1.5f, 11f, 4.4f, 857, _soot, _char, _ember, 0.65f);
-            PxCharBrush.Patch(p, 22f, 2.5f, 6.5f, 3.2f, 941, _soot, _char, _ember, 0.45f);
-
-            PxCharBrush.Cracks(p, -2f, 0f, 16f, 4.2f, 77, _ember, 5, 0.5f + 0.35f * beat);
+            // 脚下一圈被烧红的余烬：断续的弧，不是圆环也不是炭堆
+            DrawEmberRing(p, beat);
 
             // 床沿暗红光晕：随呼吸微微起伏
-            PxFireLib.FloorLight(p, 0f, -1f, 30f + 2f * beat, 8.5f, _ember, 0.30f + 0.12f * beat);
+            PxFireLib.FloorLight(p, 0f, -1f, 27f + 2f * beat, 7.5f, _ember, 0.27f + 0.12f * beat);
+        }
+
+        /// <summary>
+        /// 脚下余烬圈：9 段长短不一、彼此断开的小弧，半径带噪声，只贴地面一条线。
+        /// 读成"脚下地面被烧红了一圈"，不是"这儿堆了一垛炭"。
+        /// </summary>
+        private void DrawEmberRing(PxPainter p, float beat)
+        {
+            const float rx = 14.5f, ry = 5.0f;
+            for (int a = 0; a < 9; a++)
+            {
+                float a0 = a * (PxMath.TAU / 9f) + 0.22f * (PxMath.Rand(451, a, 3) - 0.5f);
+                float span = 0.16f + 0.22f * PxMath.Rand(451, a, 7);
+                int steps = 5;
+                for (int i = 0; i <= steps; i++)
+                {
+                    float ang = a0 + span * i / steps;
+                    float wob = 0.9f * (PxMath.Noise(ang * 3.1f + _t * 0.7f, 61 + a) - 0.5f) * 2f;
+                    float rr = 1f + wob * 0.06f;
+                    float x = (float)Math.Cos(ang) * rx * rr;
+                    float y = (float)Math.Sin(ang) * ry * rr;
+                    float k = 0.35f + 0.45f * beat + 0.25f * PxMath.Noise(ang * 5.7f + _t * 3.3f, 97 + a);
+                    uint c = k > 0.72f ? _ember : k > 0.45f ? _char : _soot;
+                    p.Blend(x, y, c, 0.55f + 0.42f * k);
+                    if (i % 2 == 1) p.Blend(x, y + 0.6f, _soot, 0.30f);
+                }
+            }
         }
 
         /// <summary>前层：矮火舌两拍呼吸、偶发火星。</summary>
@@ -129,20 +153,19 @@ namespace Code.Combat.Fx.PixelFx
             float beat = Beat(u);
             var nz = PxFireLib.LoopNoiseAt(_t, D);
 
-            // 底部连成一片的火体：宽而矮，把四簇连成一堆火而不是四根火柱
-            float body = 0.82f + 0.30f * beat;
-            PxFlameBrush.Tongue(p, -1f, 0f, 7.2f * body, 12.5f * body, 0f, 4242, _t, _hot, 2f);
-
+            // 火舌只在脚边一圈腾起又收：dub 时缩到 2px 几乎灭掉，才不像一直烧着的火堆
+            int idx = 0;
             foreach (var c in _clumps)
             {
                 float flick = 0.80f + 0.20f * nz(6.8f, c.Seed * 0.01f, 0f);
-                float h = c.H * (0.78f + 0.34f * beat) * flick;
-                if (h < 2f) continue;
-                PxFlameBrush.Tongue(p, c.X, 0f, h, c.W * (0.9f + 0.2f * beat), c.Lean, c.Seed, _t, _hot, 1f);
+                float h = c.H * (0.34f + 0.76f * beat) * flick;
+                if (h < 1.8f) continue;
+                PxFlameBrush.Tongue(p, c.X, c.Y, h, c.W * (0.85f + 0.25f * beat), c.Lean, c.Seed, _t, _hot, 1f);
+                idx++;
             }
 
-            // 中央亮点：呼吸时更亮
-            p.Glow(-2f, -3f, 10f + 3f * beat, _hot[2], 0.24f + 0.14f * beat);
+            // 中央不点火：只留一层随呼吸亮一下的暗红热光，避免读成"火堆中心"
+            p.Glow(0f, -2f, 9f + 3f * beat, _hot[3], 0.12f + 0.10f * beat);
 
             foreach (var s in _pops)
             {
