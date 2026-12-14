@@ -4,9 +4,10 @@ using System.Collections.Generic;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 焚天火沼·Ember Mire（px-tech-huozhao）：落点地面灼裂，一道贴地火沼翻卷，池边火舌舔动，
-    /// 浮烬漂起后逐片塌落。184×104、原点 (92, 86)、时长 2.5s、30fps 单发；贴地落点。
-    /// 自研单条贴地焦土火沼造型：间歇泉竖直水柱/雨珠/蒸汽几何不搬，仅借「冒泡→爆开→塌落」三段节奏。
+    /// 焚天火沼·Ember Mire（px-tech-huozhao）：落点地面灼裂，一座贴地椭圆火沼翻卷——池内高火舌与
+    /// 外圈低舌上下层叠，池面亮斑随噪声涌动占满池心，浮烬漂起后逐片塌落。184×104、原点 (92,86)、
+    /// 时长 2.5s、30fps 单发；贴地落点。
+    /// 自研贴地焦土火沼造型：间歇泉竖直水柱/雨珠/蒸汽几何不搬，仅借「冒泡→爆开→塌落」三段节奏。
     /// Terrain 火由结算层 ApplyTerrain，本特效不做常驻场域节拍。
     /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
@@ -26,6 +27,7 @@ namespace Code.Combat.Fx.PixelFx
         private sealed class Tongue
         {
             public float A, X, Y, T0, Life, H, W, Seed;
+            public bool Inner;
         }
 
         private readonly uint[] _hot;
@@ -62,22 +64,41 @@ namespace Code.Combat.Fx.PixelFx
         private void BuildTongues(int seed)
         {
             var r = new PxMath.Rng(seed * 13 + 5);
-            for (int i = 0; i < 26; i++)
+            // 外圈低矮火舌（背层）：贴池沿一圈压边
+            for (int i = 0; i < 16; i++)
             {
-                float a = (i / 26f) * PxMath.TAU + r.Range(-0.12f, 0.12f);
-                float q = r.Range(0.55f, 1f);
-                var t = new Tongue
+                float a = (i / 16f) * PxMath.TAU + r.Range(-0.15f, 0.15f);
+                float q = r.Range(0.75f, 1f);
+                _tongues.Add(new Tongue
                 {
                     A = a,
                     X = (float)Math.Cos(a) * Rx * q,
                     Y = (float)Math.Sin(a) * Ry * Sy,
                     T0 = Charge + r.Range(0f, 0.35f),
                     Life = r.Range(0.9f, 1.5f),
-                    H = r.Range(8f, 17f) * (0.6f + 0.4f * q),
-                    W = r.Range(1.8f, 2.8f),
-                    Seed = r.Int(0, 100000)
-                };
-                _tongues.Add(t);
+                    H = r.Range(7f, 12f),
+                    W = r.Range(2.2f, 3.2f),
+                    Seed = r.Int(0, 100000),
+                    Inner = false
+                });
+            }
+            // 池内翻涌高火舌：散布椭圆池内部，形成上下层叠
+            for (int i = 0; i < 24; i++)
+            {
+                float a = r.Range(0f, PxMath.TAU);
+                float q = r.Range(0.25f, 0.85f);
+                _tongues.Add(new Tongue
+                {
+                    A = a,
+                    X = (float)Math.Cos(a) * Rx * q,
+                    Y = (float)Math.Sin(a) * Ry * Sy * r.Range(0.3f, 1f),
+                    T0 = Charge + r.Range(0f, 0.35f),
+                    Life = r.Range(0.9f, 1.5f),
+                    H = r.Range(11f, 20f) * (0.7f + 0.3f * q),
+                    W = r.Range(2.4f, 3.6f),
+                    Seed = r.Int(0, 100000),
+                    Inner = true
+                });
             }
         }
 
@@ -104,7 +125,7 @@ namespace Code.Combat.Fx.PixelFx
 
             if (t > Charge && t < Fall)
             {
-                for (int i = 0; i < 2; i++)
+                for (int i = 0; i < 3; i++)
                 {
                     if (!R.Chance(0.7f * dt * 60f)) continue;
                     float a = R.Range(0f, PxMath.TAU);
@@ -128,24 +149,24 @@ namespace Code.Combat.Fx.PixelFx
             float pr = PoolR(_t);
             if (pr < 1f) return;
             float active = 1f - PxMath.Smooth(Fall, Gone, _t);
-            // 焦土底：暗炭椭圆池心，边缘叠暖暗橙
+            // 焦土底：暗炭椭圆池心，由内向外叠暖橙、暗褐，池面被火填满
             p.Shade(-pr, -Ry * Sy - 2f, pr, 1f, (x, y, o) =>
             {
                 float dx = x / pr, dy = y / Math.Max(1f, Ry * Sy);
                 float d = dx * dx + dy * dy;
                 if (d > 1f) return;
                 float heat = (1f - d) * active;
-                o.C = heat > 0.45f ? _hot[2] : heat > 0.18f ? _soot2 : _soot;
-                o.A = Math.Min(1f, (0.35f + 0.65f * (1f - d))) * active;
+                o.C = heat > 0.5f ? _hot[3] : heat > 0.28f ? _hot[2] : heat > 0.12f ? _soot2 : _soot;
+                o.A = Math.Min(1f, (0.45f + 0.55f * (1f - d))) * active;
             });
-            // 池心翻涌的亮斑
+            // 池心翻涌的亮斑，布满椭圆池面
             var nz = PxFireLib.NoiseAt(_t);
-            for (int i = 0; i < 10; i++)
+            for (int i = 0; i < 18; i++)
             {
-                float a = (i / 10f) * PxMath.TAU + _t * 1.3f;
-                float rr = pr * (0.35f + 0.3f * PxMath.Rand(i, 9));
+                float a = (i / 18f) * PxMath.TAU + _t * 1.3f;
+                float rr = pr * (0.3f + 0.55f * PxMath.Rand(i, 9));
                 float x = (float)Math.Cos(a) * rr;
-                float y = (float)Math.Sin(a) * Ry * Sy * 0.7f;
+                float y = (float)Math.Sin(a) * Ry * Sy * 0.75f;
                 float h = 0.5f + 0.5f * nz(2f, i + 3, 0f);
                 p.Dot(x, y, h > 0.6f ? _hot[4] : _hot[3], 0.5f * active * h);
             }
@@ -175,21 +196,19 @@ namespace Code.Combat.Fx.PixelFx
             DrawPool(p);
             float k = (_t - Charge) / 0.5f;
             if (k > 0f && k < 1f)
-                PxSim.Band(p, 0f, 0f, 6f + pr2() * PxMath.OutCubic(k), Sy,
-                    Math.Max(1.5f, 3.5f * (1f - k)), 1.1f - k,
+                PxSim.Band(p, 0f, 0f, 6f + PoolR(_t) * PxMath.OutCubic(k), Sy,
+                    Math.Max(1.5f, 4.5f * (1f - k)), 1.1f - k,
                     new[] { _soot2, _hot[2], _hot[4], _hot[5] }, g => (float)Math.Sin(g) < 0f, k < 0.25f);
             PxFireLib.SimDraw(p, _ps, _hot, "back");
         }
-
-        private float pr2() => PoolR(_t);
 
         public void Draw(PxPainter p)
         {
             DrawTongues(p);
             float k = (_t - Charge) / 0.5f;
             if (k > 0f && k < 1f)
-                PxSim.Band(p, 0f, 0f, 6f + pr2() * PxMath.OutCubic(k), Sy,
-                    Math.Max(1.5f, 3.5f * (1f - k)), 1.1f - k,
+                PxSim.Band(p, 0f, 0f, 6f + PoolR(_t) * PxMath.OutCubic(k), Sy,
+                    Math.Max(1.5f, 4.5f * (1f - k)), 1.1f - k,
                     new[] { _soot2, _hot[2], _hot[4], _hot[5] }, g => (float)Math.Sin(g) >= 0f, k < 0.25f);
             PxFireLib.SimDraw(p, _ps, _hot, "front");
 

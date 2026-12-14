@@ -4,55 +4,88 @@ using System.Collections.Generic;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 焚风卷·Blazing Gust（px-tech-fenfeng）：脚细顶阔的灼风漏斗，表面螺旋亮带往上卷转，
-    /// 边缘甩出风丝火星，脚下一圈风舌旋着烧，余烬绕柱进出视线。120×152、原点 (60, 136)、时长 2s 循环。
-    /// 卷动旋转流线几何复用 <see cref="PxFireTornado"/>，去掉水丘隆起；深红板换焚风暖橙风色，烟走暖灰不带紫灰。
+    /// 焚风卷·Blazing Gust（px-tech-fenfeng）：一道灼风在地面横向卷成水平涡盘，旋臂流线绕眼撕扯，
+    /// 沿途甩出暖橙风丝与零星火星；不画竖直火柱、不画竖直漏斗。
+    /// 128×84、原点 (64,42)、时长 3.0s 循环、30fps、地面底。
+    /// 水平俯视螺旋涡盘几何复用 <see cref="PxWhirlpool"/>：旋臂按对数半径缠绕入眼；蓝涡板全换焚风暖橙，
+    /// 去掉竖直柱体，另加少量横向风丝碎屑。
     /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxTechFenfeng : IPxEffect
     {
-        public const int FrameW = 120;
-        public const int FrameH = 152;
-        public const int FrameOx = 60;
-        public const int FrameOy = 136;
-        public const float Duration = 2f;
+        public const int FrameW = 128;
+        public const int FrameH = 84;
+        public const int FrameOx = 64;
+        public const int FrameOy = 42;
+        public const float Duration = 3.0f;
         public const int Fps = 30;
 
         public static readonly PxEffectMeta Meta = new PxEffectMeta("px-tech-fenfeng", "焚风卷·Blazing Gust",
             FrameW, FrameH, FrameOx, FrameOy, Duration, Fps, "ground");
 
         private const float D = Duration;
-        private const float Tau = (float)(Math.PI * 2.0);
-        private const float Spin = 3f;   // 一个循环里表面转几圈
+        private const float R = 44f, SY = 0.42f, K = 2.4f, EYE = 0.16f;
+        private const float CY = -3f;
 
-        private struct Orbit
+        private sealed class Wisp
         {
-            public float X, Y, Z, K, Vx, Vy;
-            public bool Big;
+            public float Born, Rho, A0, Life, Size;
         }
 
-        private readonly uint[] _hot;
-        private readonly uint _glow;
-        private readonly uint _smoke;
+        private readonly uint[] _c;
         private readonly uint[] _emb;
-        private readonly int _s;
-        private readonly float _ht;
+        private readonly int _seed;
+        private readonly List<Wisp> _wisps = new List<Wisp>();
+        private readonly List<Wisp> _strands = new List<Wisp>();
         private float _t;
 
-        public PxTechFenfeng(uint[] palette = null, float height = 80f, int seed = 4)
+        public PxTechFenfeng(uint[] palette = null, int seed = 7)
         {
-            var pal = palette ?? new[]
+            _c = PxColor.Fit(palette ?? new[]
             {
                 PxColor.Hex("#241A12"), PxColor.Hex("#6B3A18"), PxColor.Hex("#B5652A"),
                 PxColor.Hex("#E89A3C"), PxColor.Hex("#F5C06A"), PxColor.Hex("#FBE7C4"),
                 PxColor.Hex("#FFE26B"), PxColor.Hex("#FFF3A6"), PxColor.White
-            };
-            _hot = PxFireLib.HotFirst(PxColor.Fit(pal, 9));
-            _glow = PxColor.Mix(PxColor.Mix(_hot[3], _hot[4], 0.5f), PxColor.White, 0.25f);
-            _smoke = PxColor.Mix(PxColor.Hex("#5A4636"), _hot[6], 0.25f);
-            _emb = new[] { _hot[1], _hot[2], _hot[4], _hot[6] };
-            _s = seed;
-            _ht = height;
+            }, 9);
+            _emb = new[] { _c[7], _c[6], _c[4], _c[3] };
+            _seed = seed;
+            var r = new PxMath.Rng(seed);
+            for (int i = 0; i < 24; i++)
+            {
+                _wisps.Add(new Wisp
+                {
+                    Born = r.Next() * D,
+                    Rho = r.Range(0.35f, 0.85f),
+                    A0 = r.Range(0f, PxMath.TAU),
+                    Life = r.Range(0.9f, 1.8f),
+                    Size = r.Range(1f, 2f)
+                });
+            }
+            for (int i = 0; i < 10; i++)
+            {
+                _strands.Add(new Wisp
+                {
+                    Born = r.Next() * D,
+                    Rho = r.Range(0.6f, 1f),
+                    A0 = r.Range(0f, PxMath.TAU),
+                    Life = r.Range(0.7f, 1.3f),
+                    Size = r.Range(0.8f, 1.4f)
+                });
+            }
+        }
+
+        /// <summary>旋臂缠绕强度：对数半径上多道谐波卷出风臂，越靠眼越密。</summary>
+        private float Foam(float rho, float th, float ph)
+        {
+            float s = (float)Math.Log(Math.Max(rho, 0.02f));
+            float a = th + K * s + ph * PxMath.TAU;
+            float b = th + K * 1.35f * s + ph * PxMath.TAU * 2f;
+            float one = (float)Math.Pow(0.5f + 0.5f * (float)Math.Cos(7f * a + 0.9f * (float)Math.Sin(3f * a + s * 4f)), 26);
+            float two = (float)Math.Pow(0.5f + 0.5f * (float)Math.Cos(11f * b + 1.3f), 34) * 0.7f;
+            float three = (float)Math.Pow(0.5f + 0.5f * (float)Math.Cos(17f * (th + K * 0.8f * s + ph * PxMath.TAU * 3f)), 30)
+                * 0.8f * Math.Max(0f, 1f - (rho - EYE) * 2.2f);
+            float dash = 0.55f + 0.45f * (float)Math.Sin(s * 22f - ph * PxMath.TAU * 4f + a * 2f);
+            return (one + two + three) * dash;
         }
 
         public void Update(float dt)
@@ -61,172 +94,96 @@ namespace Code.Combat.Fx.PixelFx
             if (_t > D) _t -= D;
         }
 
-        /// <summary>柱子中轴：脚细、越高摆得越开，随转动的相位扭。</summary>
-        private float Cx(float v, float tt)
+        private void DrawWisps(PxPainter p, bool front)
         {
-            float ph = tt / D * Tau;
-            return 3.2f * (float)Math.Sin(v * 4.2f - ph * 2f) * v + 2f * (float)Math.Sin(ph) * v;
-        }
-
-        /// <summary>柱子在高度 v（0 脚、1 顶）处的半宽。</summary>
-        private float Rad(float v)
-        {
-            return 3.5f + 15f * (float)Math.Pow(v, 1.35f);
-        }
-
-        /// <summary>表面绕柱转的相位，越往上越拧。</summary>
-        private float SpinAt(float v, float tt)
-        {
-            return tt / D * Tau * Spin + v * 5.5f;
-        }
-
-        private List<Orbit> Orbits(float t)
-        {
-            var list = new List<Orbit>();
-            float s = _s, ht = _ht;
-            for (int i = 0; i < 30; i++)
+            float ry = R * SY;
+            foreach (var w in _wisps)
             {
-                var r = new PxMath.Rng(unchecked((int)PxMath.Hash((int)s + 500, i)));
-                float born = r.Next() * D;
-                float v0 = r.Range(0.02f, 0.7f), rise = r.Range(0.12f, 0.3f), a0 = r.Range(0f, Tau);
-                float w = r.Range(4f, 7f), outR = r.Range(4f, 12f), life = r.Range(1.2f, 2.4f);
-                bool big = r.Chance(0.2f);
-                for (float age = PxMath.Wrap(t - born, D); age < life; age += D)
-                {
-                    float v = v0 + rise * age;
-                    float rr = Rad(Math.Min(1f, v)) + outR + age * 4f, a = a0 + w * age, k = 1f - age / life;
-                    float vv = Math.Min(1f, v);
-                    float x = Cx(vv, t) + (float)Math.Cos(a) * rr;
-                    float y = -v * ht + (float)Math.Sin(a) * rr * 0.28f;
-                    list.Add(new Orbit
-                    {
-                        X = x, Y = y, Z = (float)Math.Sin(a), K = k,
-                        Vx = -(float)Math.Sin(a) * rr * w,
-                        Vy = (float)Math.Cos(a) * rr * w * 0.28f,
-                        Big = big
-                    });
-                }
-            }
-            return list;
-        }
-
-        private void DrawEmbers(PxPainter p, List<Orbit> orbit, bool front)
-        {
-            for (int i = 0; i < orbit.Count; i++)
-            {
-                var e = orbit[i];
-                if ((e.Z >= 0f) != front || e.K <= 0f) continue;
-                float sp = (float)Math.Sqrt(e.Vx * e.Vx + e.Vy * e.Vy);
-                if (sp <= 0.0001f) sp = 1f;
-                float L = Math.Min(5f, 1f + sp * 0.025f);
-                uint c = e.K > 0.6f ? _emb[0] : e.K > 0.3f ? _emb[1] : _emb[2];
-                p.Line(e.X - (e.Vx / sp) * L, e.Y - (e.Vy / sp) * L, e.X, e.Y,
-                    u => u > 0.6f ? c : front ? _emb[3] : _hot[7]);
-                if (front) p.Glow(e.X, e.Y, 4f, c, 0.4f * e.K);
-                else p.Glow(e.X, e.Y, 3f, c, 0.15f * e.K);
+                float age = PxMath.Wrap(_t - w.Born, D);
+                if (age > w.Life) continue;
+                float u = age / w.Life;
+                float rho = w.Rho * (1f - 0.62f * u);
+                float ang = w.A0 - K * (float)Math.Log(Math.Max(rho, 0.05f)) - age * (1.6f + 2.2f / rho);
+                if ((float)Math.Sin(ang) >= 0f != front) continue;
+                float x = (float)Math.Cos(ang) * rho * R;
+                float y = CY + (float)Math.Sin(ang) * rho * ry;
+                float ang2 = ang + 0.12f / rho;
+                float x2 = (float)Math.Cos(ang2) * rho * R;
+                float y2 = CY + (float)Math.Sin(ang2) * rho * ry;
+                float k = 1f - u;
+                uint c = u < 0.2f ? _emb[0] : u < 0.55f ? _emb[1] : u < 0.8f ? _emb[2] : _emb[3];
+                p.Line(x2, y2, x, y, c, k);
+                if (front) p.Glow(x, y, 3f * w.Size, c, 0.3f * k);
             }
         }
 
-        /// <summary>脚下旋烧的一圈火舌：围着椭圆转，远半圈更暗。</summary>
-        private void DrawRing(PxPainter p, float t, bool front)
+        /// <summary>少量横向风丝：从盘的一侧掠到另一侧，贴着地面甩出去的撕扯碎屑。</summary>
+        private void DrawStrands(PxPainter p, bool front)
         {
-            PxFireLib.NoiseFn n = PxFireLib.LoopNoiseAt(t, D);
-            for (int i = 0; i < 12; i++)
+            foreach (var w in _strands)
             {
-                float a = (i / 12f) * Tau + (t / D) * Tau * 2f, z = (float)Math.Sin(a);
-                if ((z >= 0f) != front) continue;
-                int nb = (_s * 3 + i) * 19;
-                float r = 12f + 2f * n(2f, nb, 0f);
-                float x = (float)Math.Cos(a) * r, y = z * r * 0.25f;
-                float h = (5f + 5f * (0.5f + 0.5f * n(5f, nb + 1, 0f))) * (front ? 1f : 0.8f);
-                PxFireLib.FlameTongue(p, x, y, h, 1.6f, -(float)Math.Cos(a + Math.PI / 2.0) * 3f, n, nb, _hot,
-                    front ? PxFireLib.Layers : PxFireLib.BackLayers);
+                float age = PxMath.Wrap(_t - w.Born, D);
+                if (age > w.Life) continue;
+                float u = age / w.Life;
+                float x = -R * w.Rho + 2f * R * w.Rho * u;
+                float y = CY + (float)Math.Sin(u * (float)Math.PI) * (2f + 2f * (float)Math.Sin(w.A0))
+                    + (float)Math.Sin(age * 3f + w.A0) * 2f;
+                if ((y < CY) != front) continue;
+                float k = (float)Math.Sin((float)Math.PI * u);
+                p.Line(x - 4f, y, x, y, _emb[2], 0.55f * k * w.Size);
+                p.Dot(x, y, _emb[1], 0.7f * k * w.Size);
             }
         }
 
         public void DrawBack(PxPainter p)
         {
-            float t = _t;
-            PxFireLib.NoiseFn n = PxFireLib.LoopNoiseAt(t, D);
-            PxFireLib.FloorLight(p, 0f, 0.5f, 40f, 8f, _glow, 0.4f);
-            var orbit = Orbits(t);
-            DrawEmbers(p, orbit, false);
-            DrawRing(p, t, false);
+            PxFireLib.FloorLight(p, 0f, 0.5f, R * 0.85f, R * SY, _c[3], 0.22f);
+            DrawWisps(p, false);
+            DrawStrands(p, false);
         }
 
         public void Draw(PxPainter p)
         {
-            float t = _t, s = _s, ht = _ht, ph = t / D;
-            PxFireLib.NoiseFn n = PxFireLib.LoopNoiseAt(t, D);
-            float fl = 0.85f + 0.15f * n(7f, s + 1, 0f);
-
-            // 柱体：每个像素在漏斗上的方位决定热度；螺旋亮带往上转；边缘的火苗
-            for (int y = 0; y >= -ht * 1.2f; y--)
+            float ph = _t / D, ry = R * SY;
+            p.Shade(-R - 2f, CY - ry - 2f, R + 2f, CY + ry + 2f, (x, y, o) =>
             {
-                float v = -y / ht, vv = Math.Min(1f, v);
-                float c = Cx(vv, t), r = Rad(vv) * (1f + 0.08f * n(3f, s + 2, y * 0.1f)), sp = SpinAt(v, t);
-                // 靠顶部，漏斗散成往上爬过柱口的螺旋火丝
-                float cut = PxMath.Clamp((v - 0.72f) / 0.42f);
-                float lickL = 0.3f * Math.Max(0f, PxMath.Pnoise(-y * 0.22f + ph * 18f, 18, (int)s + 3));
-                float lickR = 0.3f * Math.Max(0f, PxMath.Pnoise(-y * 0.22f + ph * 18f + 9f, 18, (int)s + 4));
-                for (int x = (int)Math.Floor(c - r * 1.35f); x <= (int)Math.Ceiling(c + r * 1.35f); x++)
+                float dx = x / R, dy = (y - CY) / ry;
+                float rho = (float)Math.Sqrt(dx * dx + dy * dy);
+                if (rho > 1f) return;
+                float th = (float)Math.Atan2(dy, dx);
+                if (rho < EYE)
                 {
-                    float dx = (x + 0.5f - c) / r, edge = 1f + (dx < 0f ? lickL : lickR);
-                    if (Math.Abs(dx) > edge) continue;
-                    float th = (float)Math.Asin(PxMath.Clamp(dx, -1f, 1f)), depth = (float)Math.Cos(th);
-                    float tear = 0.18f * PxMath.Pnoise(y * 0.45f + dx * 2f - ph * 30f, 30, (int)s + 6);
-                    float band = 0.5f + 0.5f * (float)Math.Sin((th + sp + tear) * 3f);
-                    float streak = band * band * band;
-                    if (cut > 0f && band < 0.35f + cut * 0.6f + 0.1f * PxMath.Pnoise(x * 0.7f + ph * 20f, 20, (int)s + 5)) continue;
-                    // 暗色柱身 + 细亮带螺旋上爬，正对我们的地方最热，越往上越冷
-                    float heat = 0.22f + 0.36f * depth + 0.5f * streak - 0.22f * vv + 0.1f * (1f - vv) - 0.25f * cut;
-                    if (Math.Abs(dx) > 1f) heat = 0.3f - (Math.Abs(dx) - 1f) * 1.5f;
-                    heat *= fl;
-                    uint col = heat > 0.95f ? _hot[0] : heat > 0.82f ? _hot[1] : heat > 0.7f ? _hot[2]
-                        : heat > 0.58f ? _hot[3] : heat > 0.46f ? _hot[4] : heat > 0.34f ? _hot[5]
-                        : heat > 0.2f ? _hot[6] : _hot[7];
-                    p.Px(x, y, col);
+                    // 涡眼：近半（y<0）灼橙，远半沉进褐底
+                    float near = -dy / Math.Max(rho, 0.001f);
+                    o.C = near > 0f ? (near > 0.6f ? _c[3] : _c[2]) : _c[0];
+                    return;
                 }
-                if (y % 10 == 0 && v <= 1f) p.Glow(c, y, r * 2f + 8f, _glow, 0.22f * fl);
-            }
-
-            // 顶部旋出去的烟
-            for (int i = 0; i < 20; i++)
-            {
-                var r = new PxMath.Rng(unchecked((int)PxMath.Hash((int)s + 300, i)));
-                float born = r.Next() * D, a0 = r.Range(0f, Tau), life = r.Range(1.2f, 2f);
-                float size = r.Range(2.5f, 4f), vy = -r.Range(12f, 22f);
-                for (float age = PxMath.Wrap(t - born, D); age < life; age += D)
+                float k = (rho - EYE) / (1f - EYE);
+                float fade = 1f - PxMath.Smooth(0.62f, 1f, k);
+                p.Blend(x, y, k < 0.25f ? _c[0] : _c[1], (0.75f - 0.25f * k) * (1f - PxMath.Smooth(0.8f, 1f, k)));
+                if (k > 0.3f && k < 0.8f)
+                    p.Blend(x, y, _c[2], 0.18f * (float)Math.Sin((float)Math.PI * (k - 0.3f) / 0.5f));
+                if (k < 0.035f)
                 {
-                    float rr = Rad(1f) * (0.8f + age * 0.5f), a = a0 + age * 3f;
-                    float x = Cx(1f, t - age) + (float)Math.Cos(a) * rr;
-                    float y = -ht - 2f + vy * age + (float)Math.Sin(a) * rr * 0.25f;
-                    PxFireLib.SmokePuff(p, x, y, 1f - age / life, size, _smoke);
+                    float g = 0.5f + 0.5f * (float)Math.Cos(th * 9f - ph * PxMath.TAU * 6f);
+                    o.C = g > 0.7f ? _c[8] : g > 0.3f ? _c[6] : _c[4];
+                    return;
                 }
-            }
-
-            // 从旋转柱侧甩出去的火，边飞边冷，一部分成烟
-            for (int i = 0; i < 70; i++)
-            {
-                var r = new PxMath.Rng(unchecked((int)PxMath.Hash((int)s + 200, i)));
-                float born = r.Next() * D;
-                float v = r.Range(0.05f, 0.95f), side = r.Sign(), sp0 = r.Range(20f, 50f);
-                float life = r.Range(0.25f, 0.5f), size = r.Range(1.4f, 2.8f), frac = r.Next();
-                for (float age = PxMath.Wrap(t - born, D); age < life; age += D)
+                float I = Foam(rho, th, ph) * fade * Math.Min(1f, (k - 0.08f) * 4f)
+                    * (0.45f + 0.55f * (float)Math.Sin((float)Math.PI * Math.Min(1f, k * 1.25f)));
+                if (I > 0.12f)
                 {
-                    float tb = t - age, x0 = Cx(v, tb) + side * Rad(v), y0 = -v * ht;
-                    float x, y, vx, vy;
-                    PxFireLib.Drift(x0, y0, side * sp0, -sp0 * 0.6f, age, 0f, -60f, 3f, 3f, out x, out y, out vx, out vy);
-                    PxFireLib.FirePuff(p, x, y, 1f - age / life, size, frac, _hot, 0.1f, -side * 0.6f, -0.8f);
+                    o.C = I > 0.75f ? _c[8] : I > 0.45f ? _c[7] : I > 0.25f ? _c[6] : _c[5];
+                    if (I > 0.25f) { o.L = _c[5]; o.K = 0.08f + 0.14f * Math.Min(1f, I); }
                 }
-            }
+            });
 
-            var orbit = Orbits(t);
-            DrawRing(p, t, true);
-            DrawEmbers(p, orbit, true);
-            // 光：柱子自己的辉光与外圈的一片暖光
-            p.Glow(0f, -ht * 0.5f, 80f, _glow, 0.28f * fl);
-            p.Glow(0f, -6f, 18f, _hot[2], 0.3f * fl);
+            DrawWisps(p, true);
+            DrawStrands(p, true);
+
+            p.Glow(0f, CY, R * 0.7f, _c[3], 0.18f);
+            p.Glow(0f, CY, R * EYE * 1.6f + 6f, _c[6], 0.3f);
+            p.Glow(0f, CY - ry * EYE * 0.8f, 12f, _c[6], 0.3f);
         }
     }
 }

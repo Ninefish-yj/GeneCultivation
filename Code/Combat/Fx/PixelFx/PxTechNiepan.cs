@@ -4,9 +4,10 @@ using System.Collections.Generic;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 涅槃归位·Nirvana Rebirth（px-tech-niepan）：余烬先向本体收拢重聚，火光自余烬回升，
-    /// 最后一圈火环沿地外溢反冲。192×160、原点 (96,140)、时长 4.8s、30fps；一次性。
-    /// 自研三段造型：收拢 → 复燃 → 火环反冲；不画羽翼、不画圣光垂束。egg-hatch 爆环与 burn-away 余烬仅作节奏参考。
+    /// 涅槃归位·Nirvana Rebirth（px-tech-niepan）：余烬先沿清晰轨迹向本体收拢重聚，火光自暗床渐亮回升，
+    /// 心核火舌渐起、亮度爬升，最后一圈火环沿地外溢反冲。192×160、原点 (96,140)、时长 4.8s、30fps；一次性。
+    /// 自研三段造型：收拢(0.0–1.4s) → 复燃(1.4–3.0s) → 火环反冲(3.0–4.8s)；不画羽翼、不画圣光垂束。
+    /// egg-hatch 爆环与 burn-away 余烬仅作节奏参考。
     /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
     /// </summary>
     public sealed class PxTechNiepan : IPxEffect
@@ -14,9 +15,9 @@ namespace Code.Combat.Fx.PixelFx
         public static readonly PxEffectMeta Meta = new PxEffectMeta("px-tech-niepan", "涅槃归位·Nirvana Rebirth",
             192, 160, 96, 140, 4.8f, 30, "ground");
 
-        private const float GatherEnd = 1.6f;
-        private const float RekindleEnd = 3.2f;
-        private const float BurstAt = 3.2f;
+        private const float GatherEnd = 1.4f;
+        private const float RekindleEnd = 3.0f;
+        private const float BurstAt = 3.0f;
         private const float Gone = 4.8f;
         private const float Sy = 0.22f;
         private const float CY = -22f;
@@ -46,7 +47,7 @@ namespace Code.Combat.Fx.PixelFx
                 PxColor.Hex("#fff3a6"), PxColor.Hex("#ffe26b"),
                 PxColor.Hex("#ff8a2a"), PxColor.Hex("#f2561d")
             });
-            for (int i = 0; i < 42; i++)
+            for (int i = 0; i < 56; i++)
             {
                 _embers.Add(new Ember
                 {
@@ -66,8 +67,23 @@ namespace Code.Combat.Fx.PixelFx
             float t = _t;
             var rng = _r;
 
-            // 复燃段：中心几点余烬被点起
-            if (t > GatherEnd && t < RekindleEnd && rng.Chance(0.6f * dt * 60f))
+            // 收拢段：余烬从外向心汇聚，轨迹可见；暗火床同步渐亮，不出现长黑屏。
+            if (t < GatherEnd)
+            {
+                for (int i = 0; i < 2; i++)
+                {
+                    if (!rng.Chance(0.55f * dt * 60f)) continue;
+                    float a = rng.Range(0f, PxMath.TAU);
+                    float rr = rng.Range(16f, 32f);
+                    float sp = rng.Range(14f, 26f);
+                    _ps.Spawn(PxKind.Ember, (float)Math.Cos(a) * rr, CY + (float)Math.Sin(a) * rr * Sy,
+                        -(float)Math.Cos(a) * sp, -(float)Math.Sin(a) * sp * Sy - 4f,
+                        rng.Range(0.35f, 0.6f), _hot[3], 1f);
+                }
+            }
+
+            // 复燃段：中心几点余烬被点起，火舌随亮度爬升
+            if (t > GatherEnd && t < RekindleEnd && rng.Chance(0.7f * dt * 60f))
             {
                 float a = rng.Range(0f, PxMath.TAU), rr = rng.Range(2f, 8f);
                 _ps.Spawn(PxKind.Fire, (float)Math.Cos(a) * rr, CY + (float)Math.Sin(a) * rr * 0.6f,
@@ -105,7 +121,16 @@ namespace Code.Combat.Fx.PixelFx
                     float u = PxMath.OutCubic(t / GatherEnd);
                     rr = e.R * (1f - u) + 3f * u;
                     y = e.Y * (1f - u);
-                    k = 0.35f + 0.5f * u;
+                    k = 0.30f + 0.55f * u;
+                    // 收拢轨迹：从前一段位置拖一条暗尾到当前余烬
+                    float uP = PxMath.Clamp(u - 0.10f);
+                    float rrP = e.R * (1f - uP) + 3f * uP;
+                    float yP = e.Y * (1f - uP);
+                    float xP = (float)Math.Cos(e.A) * rrP;
+                    float yPrev = CY + yP + (float)Math.Sin(e.A) * rrP * Sy;
+                    float x = (float)Math.Cos(e.A) * rr;
+                    float yy = CY + y + (float)Math.Sin(e.A) * rr * Sy;
+                    p.Line(xP, yPrev, x, yy, _hot[3], 0.35f * k);
                 }
                 else if (t < RekindleEnd)
                 {
@@ -122,12 +147,30 @@ namespace Code.Combat.Fx.PixelFx
                     k = 1f - q;
                 }
                 if (k <= 0.02f) continue;
-                float x = (float)Math.Cos(e.A) * rr;
-                float yy = CY + y + (float)Math.Sin(e.A) * rr * Sy;
+                float x2 = (float)Math.Cos(e.A) * rr;
+                float yy2 = CY + y + (float)Math.Sin(e.A) * rr * Sy;
                 uint c = k > 0.75f ? _hot[5] : k > 0.5f ? _hot[4] : k > 0.3f ? _hot[3] : _hot[1];
-                p.Dot(x, yy, c, k);
-                if (k > 0.6f) p.Glow(x, yy, 4f, _hot[3], 0.3f * k);
+                p.Dot(x2, yy2, c, k);
+                if (k > 0.6f) p.Glow(x2, yy2, 4f, _hot[3], 0.3f * k);
             }
+        }
+
+        /// <summary>暗火床：从第一帧起就有可见微光，收拢段由暗渐亮，衔接复燃段心核。</summary>
+        private void DrawSmolder(PxPainter p)
+        {
+            if (_t >= RekindleEnd) return;
+            float bed;
+            if (_t < GatherEnd)
+            {
+                float g = PxMath.Clamp(_t / GatherEnd);
+                bed = 0.08f + 0.22f * g;
+            }
+            else
+            {
+                float u = (_t - GatherEnd) / (RekindleEnd - GatherEnd);
+                bed = 0.30f + 0.30f * u;
+            }
+            p.Glow(0f, CY, 12f + 8f * PxMath.Clamp(_t / GatherEnd), _hot[2], bed);
         }
 
         private void DrawCore(PxPainter p)
@@ -136,12 +179,12 @@ namespace Code.Combat.Fx.PixelFx
             float u = (_t - GatherEnd) / (RekindleEnd - GatherEnd);
             float fade = 1f - PxMath.Smooth(RekindleEnd - 0.3f, RekindleEnd, _t);
             var nz = PxFireLib.NoiseAt(_t);
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 7; i++)
             {
-                float a = -PxMath.TAU / 2f + (i - 2) * 0.35f;
-                float x = (float)Math.Cos(a) * 6f;
-                float h = (8f + 6f * PxMath.Noise(_t, 100 + i)) * u * fade;
-                PxFireLib.FlameTongue(p, x, 0f, h, 1.8f, (float)Math.Cos(a) * 3f,
+                float a = -PxMath.TAU / 2f + (i - 3) * 0.30f;
+                float x = (float)Math.Cos(a) * 7f;
+                float h = (7f + 8f * PxMath.Noise(_t, 100 + i)) * u * fade;
+                PxFireLib.FlameTongue(p, x, 0f, h, 2.0f, (float)Math.Cos(a) * 3f,
                     nz, 100 + i, _hot, PxFireLib.Layers);
             }
             p.Glow(0f, CY, 24f * u * fade, _hot[3], 0.35f * u * fade);
@@ -160,6 +203,7 @@ namespace Code.Combat.Fx.PixelFx
 
         public void DrawBack(PxPainter p)
         {
+            DrawSmolder(p);
             DrawRing(p);
             DrawEmbers(p);
             PxFireLib.SimDraw(p, _ps, _hot, "back");

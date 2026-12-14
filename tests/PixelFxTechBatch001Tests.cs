@@ -101,10 +101,9 @@ namespace GeneCultivation.Tests
         }
     }
 
-    public class PixelFxTechYinranTests : TechFxParityTests
+    public class PixelFxTechYinranTests : TechFxSelfTests
     {
         protected override string TechId => "px-tech-yinran";
-        protected override string BaseId => "fire-ring";
     }
 
     public class PixelFxTechTuihuoTests : TechFxParityTests
@@ -119,22 +118,19 @@ namespace GeneCultivation.Tests
         protected override string BaseId => "divine-shield";
     }
 
-    public class PixelFxTechFuranTests : TechFxParityTests
+    public class PixelFxTechFuranTests : TechFxSelfTests
     {
         protected override string TechId => "px-tech-furan";
-        protected override string BaseId => "hex-sigil";
     }
 
-    public class PixelFxTechYanghuoTests : TechFxParityTests
+    public class PixelFxTechYanghuoTests : TechFxSelfTests
     {
         protected override string TechId => "px-tech-yanghuo";
-        protected override string BaseId => "fire-ring";
     }
 
-    public class PixelFxTechFenfengTests : TechFxParityTests
+    public class PixelFxTechFenfengTests : TechFxSelfTests
     {
         protected override string TechId => "px-tech-fenfeng";
-        protected override string BaseId => "fire-tornado";
     }
 
     public class PixelFxTechRongguTests : TechFxParityTests
@@ -160,10 +156,9 @@ namespace GeneCultivation.Tests
         protected override string BaseId => "meteor";
     }
 
-    public class PixelFxTechYujinTests : TechFxParityTests
+    public class PixelFxTechYujinTests : TechFxSelfTests
     {
         protected override string TechId => "px-tech-yujin";
-        protected override string BaseId => "force-field";
     }
 
     public class PixelFxTechNiepanTests : TechFxSelfTests
@@ -183,16 +178,14 @@ namespace GeneCultivation.Tests
         protected override string BaseId => "blink-out";
     }
 
-    public class PixelFxTechHengsaoTests : TechFxParityTests
+    public class PixelFxTechHengsaoTests : TechFxSelfTests
     {
         protected override string TechId => "px-tech-hengsao";
-        protected override string BaseId => "heavy-cleave";
     }
 
-    public class PixelFxTechFengrenTests : TechFxParityTests
+    public class PixelFxTechFengrenTests : TechFxSelfTests
     {
         protected override string TechId => "px-tech-fengren";
-        protected override string BaseId => "sword-slash";
     }
 
     /// <summary>
