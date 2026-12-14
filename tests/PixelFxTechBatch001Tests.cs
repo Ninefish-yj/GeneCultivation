@@ -172,5 +172,99 @@ namespace GeneCultivation.Tests
         protected override string TechId => "px-tech-niepan";
         protected override string BaseId => "resurrection";
     }
+
+    public class PixelFxTechZhuohuanTests : TechFxParityTests
+    {
+        protected override string TechId => "px-tech-zhuohuan";
+        protected override string BaseId => "energy-disc";
+    }
+
+    public class PixelFxTechHuibuTests : TechFxParityTests
+    {
+        protected override string TechId => "px-tech-huibu";
+        protected override string BaseId => "blink-out";
+    }
+
+    public class PixelFxTechHengsaoTests : TechFxParityTests
+    {
+        protected override string TechId => "px-tech-hengsao";
+        protected override string BaseId => "heavy-cleave";
+    }
+
+    public class PixelFxTechFengrenTests : TechFxParityTests
+    {
+        protected override string TechId => "px-tech-fengren";
+        protected override string BaseId => "whip-crack";
+    }
+
+    /// <summary>
+    /// 焚天火沼为自研贴地火沼造型（不搬间歇泉水柱/雨珠/蒸汽），不与 geyser 逐帧比非零数；
+    /// 仅校验 Meta 存在、整段有像素、无偏蓝残留。
+    /// </summary>
+    public class PixelFxTechHuozhaoTests
+    {
+        private static PxFrame Step(string id, int frame)
+        {
+            PxEffectMeta meta = PxEffects.MetaOf(id);
+            var fx = PxEffects.Create(id);
+            var buf = new PxFrame(meta.W, meta.H);
+            var painter = new PxPainter(buf);
+            float dt = 1f / meta.Fps;
+            for (int i = 0; i <= frame; i++)
+            {
+                int sub = System.Math.Max(1, (int)System.Math.Ceiling(dt * 120f - 1e-6));
+                for (int k = 0; k < sub; k++) fx.Update(dt / sub);
+                buf.Clear();
+                painter.Reset();
+                painter.Place(meta.Ox, meta.Oy);
+                fx.DrawBack(painter);
+                fx.Draw(painter);
+            }
+            return buf;
+        }
+
+        private static int NonZero(PxFrame f)
+        {
+            int n = 0;
+            foreach (uint c in f.Color) if (c != 0u) n++;
+            return n;
+        }
+
+        [Fact]
+        public void Meta_Exists()
+        {
+            Assert.NotNull(PxEffects.MetaOf("px-tech-huozhao"));
+        }
+
+        [Fact]
+        public void No_BlueResidue_AnyFrame()
+        {
+            PxEffectMeta m = PxEffects.MetaOf("px-tech-huozhao");
+            int frames = (int)System.Math.Round(m.Duration * m.Fps);
+            for (int f = 0; f < frames; f++)
+            {
+                PxFrame buf = Step("px-tech-huozhao", f);
+                foreach (uint c in buf.Color)
+                {
+                    if (c == 0u) continue;
+                    int r = (int)(c & 255u), g = (int)((c >> 8) & 255u), b = (int)((c >> 16) & 255u);
+                    Assert.True(b <= r + 8, "frame " + f + " 出现偏蓝像素 " + c);
+                }
+            }
+        }
+
+        [Fact]
+        public void Draws_AtSomeFrame()
+        {
+            PxEffectMeta m = PxEffects.MetaOf("px-tech-huozhao");
+            int frames = (int)System.Math.Round(m.Duration * m.Fps);
+            bool any = false;
+            for (int f = 0; f < frames; f++)
+            {
+                if (NonZero(Step("px-tech-huozhao", f)) > 0) { any = true; break; }
+            }
+            Assert.True(any, "整段无像素");
+        }
+    }
 }
 #endif
