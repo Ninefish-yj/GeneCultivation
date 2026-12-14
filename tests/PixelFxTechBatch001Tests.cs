@@ -124,5 +124,53 @@ namespace GeneCultivation.Tests
         protected override string TechId => "px-tech-furan";
         protected override string BaseId => "hex-sigil";
     }
+
+    public class PixelFxTechYanghuoTests : TechFxParityTests
+    {
+        protected override string TechId => "px-tech-yanghuo";
+        protected override string BaseId => "fire-ring";
+    }
+
+    public class PixelFxTechFenfengTests : TechFxParityTests
+    {
+        protected override string TechId => "px-tech-fenfeng";
+        protected override string BaseId => "wave-crash";
+    }
+
+    public class PixelFxTechRongguTests : TechFxParityTests
+    {
+        protected override string TechId => "px-tech-ronggu";
+        protected override string BaseId => "thrust";
+    }
+
+    public class PixelFxTechLiaoyuanTests : TechFxParityTests
+    {
+        protected override string TechId => "px-tech-liaoyuan";
+        protected override string BaseId => "poison-cloud";
+    }
+
+    public class PixelFxTechXinhuoTests : TechFxParityTests
+    {
+        protected override string TechId => "px-tech-xinhuo";
+        protected override string BaseId => "energy-core";
+    }
+
+    public class PixelFxTechFentianTests : TechFxParityTests
+    {
+        protected override string TechId => "px-tech-fentian";
+        protected override string BaseId => "meteor";
+    }
+
+    public class PixelFxTechYujinTests : TechFxParityTests
+    {
+        protected override string TechId => "px-tech-yujin";
+        protected override string BaseId => "force-field";
+    }
+
+    public class PixelFxTechNiepanTests : TechFxParityTests
+    {
+        protected override string TechId => "px-tech-niepan";
+        protected override string BaseId => "resurrection";
+    }
 }
 #endif
