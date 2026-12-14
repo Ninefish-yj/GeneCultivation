@@ -4,222 +4,205 @@ using System.Collections.Generic;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 引燃·Kindle Field（px-tech-yinran）：贴地火线向前方推进、两侧铺开成一片火床——
-    /// 火团翻卷、火舌贴地舔起、火星余烬前甩、薄烟上浮。铺地火床的时序与火团/火舌几何参考
-    /// <see cref="PxFireBreath"/>（fire-breath），去掉从嘴边朝右喷射的窄锥束感；不是站桩圆环、
-    /// 不是竖直火柱，也不画外扩环锋。
-    /// 160×116、原点 (12, 72)（脚底）、时长 1.5s、30fps；地面层。
-    /// 移植自 pixelfx（MIT，© 2026 Patch、© 2026 Hugo Duprez；sim 与部分特效改编自 Sprite Fusion，© 2026 Hugo Duprez）。
+    /// 引燃·Kindle Field（px-tech-yinran）：范围点燃。一条细火线从落点向前奔涌，
+    /// 前锋撕裂成数条分叉火舌；线过之处留下连片炭红火面，面上舔 1–2px 小火苗；
+    /// 末段余烬被风带偏、逐颗渐暗。
+    /// 造型全部自绘：底子取自 PxCharBrush（炭痕）与 PxFlameBrush（火舌），
+    /// 不借用任何上游特效的几何或时序。160×116、原点 (12,72)、1.6s、30fps、贴地单发。
     /// </summary>
     public sealed class PxTechYinran : IPxEffect
     {
-        public const int FrameW = 160;
-        public const int FrameH = 116;
-        public const int FrameOx = 12;
-        public const int FrameOy = 72;
-        public const float Duration = 1.5f;
-        public const int Fps = 30;
-
         public static readonly PxEffectMeta Meta = new PxEffectMeta("px-tech-yinran", "引燃·Kindle Field",
-            FrameW, FrameH, FrameOx, FrameOy, Duration, Fps, "ground");
+            160, 116, 12, 72, 1.6f, 30, "ground");
 
-        private struct Site
+        private const float Ignite = 0.06f;
+        private const float RunEnd = 1.10f;
+        private const float Gone = 1.60f;
+        private const float R = 118f;
+
+        private struct Spot
         {
-            public float X, Y, T0, Life, H, W, N;
-            public bool Back;
+            public float X, W, Seed, H;
         }
 
-        /// <summary>将熄的火苗：红与深橙，没有白心。</summary>
-        private static readonly float[][] CoolLayers =
+        private struct Ember
         {
-            new[] { 1f, 1f, 6f }, new[] { 0.72f, 0.82f, 5f }, new[] { 0.44f, 0.58f, 4f }
-        };
-
-        /// <summary>远侧火焰：整体再冷一档（7 级色阶版，档位不越界）。</summary>
-        private static readonly float[][] BackLayers7 =
-        {
-            new[] { 1f, 1f, 6f }, new[] { 0.76f, 0.86f, 4f },
-            new[] { 0.54f, 0.68f, 3f }, new[] { 0.3f, 0.42f, 2f }
-        };
-
-        private const float Sy = 0.18f;
-        private const float Ignite = 0.26f;
-        private const float Spread = 0.72f;
-        private const float Reach = 88f;
+            public float X0, Y0, Vx, Vy, B0, Life;
+        }
 
         private readonly uint[] _hot;
-        private readonly uint _glow;
-        private readonly PxMath.Rng _r;
-        private readonly List<Site> _sites = new List<Site>();
-        private readonly PxParticles _ps;
+        private readonly uint _soot, _char, _ember;
+        private readonly uint[] _spark;
+        private readonly List<Spot> _spots = new List<Spot>();
+        private readonly List<Ember> _embers = new List<Ember>();
         private float _t;
-        private bool _flashed;
 
         public PxTechYinran(uint[] palette = null, int seed = 7)
         {
-            _hot = PxFireLib.HotFirst(PxColor.Fit(palette ?? new[]
+            var pal = palette ?? new[]
             {
-                PxColor.Hex("#3A1008"), PxColor.Hex("#8F2B10"), PxColor.Hex("#C83E12"),
-                PxColor.Hex("#FF7A2A"), PxColor.Hex("#FFB05A"), PxColor.Hex("#FFE8C0"),
-                PxColor.White
-            }, 7));
-            _glow = PxColor.Mix(PxColor.Mix(_hot[3], _hot[4], 0.5f), PxColor.White, 0.25f);
-            _r = new PxMath.Rng(seed);
-            _ps = new PxParticles(seed, x => 0f, new[]
+                PxColor.Hex("#FFFFFF"), PxColor.Hex("#FFE8C0"), PxColor.Hex("#FFB05A"),
+                PxColor.Hex("#FF7A2A"), PxColor.Hex("#C83E12"), PxColor.Hex("#8F2B10"),
+                PxColor.Hex("#3A1008")
+            };
+            _hot = PxColor.Fit(pal, 7);
+            _soot = PxColor.Hex("#3E2118");
+            _char = PxColor.Hex("#1E0D06");
+            _ember = PxColor.Hex("#B03A10");
+            _spark = new[]
             {
-                PxColor.Hex("#fff3a6"), PxColor.Hex("#ffe26b"),
-                PxColor.Hex("#ff8a2a"), PxColor.Hex("#f2561d")
-            });
-            BuildSites();
-        }
+                PxColor.Hex("#FFF3A6"), PxColor.Hex("#FFE26B"),
+                PxColor.Hex("#FF8A2A"), PxColor.Hex("#F2561D")
+            };
 
-        /// <summary>火床位点：沿前进方向（+x）逐排铺开，侧向宽度随距离放宽；位点记录被前沿点燃的时刻。</summary>
-        private void BuildSites()
-        {
-            for (float x = 6f; x <= Reach; x += 7.5f)
+            var r = new PxMath.Rng(seed * 17 + 3);
+            // 床面小火苗的落位：沿路径铺开，靠近前锋的更旺
+            for (int i = 0; i < 24; i++)
             {
-                float q = x / Reach;
-                float halfW = 5f + 0.28f * x;
-                int n = Math.Max(3, (int)Math.Round((halfW * 2f) / 7f));
-                for (int k = 0; k < n; k++)
+                float q = (i + 0.5f) / 24f;
+                _spots.Add(new Spot
                 {
-                    float e = n == 1 ? 0f : (k / (float)(n - 1)) * 2f - 1f;
-                    var s = new Site
-                    {
-                        X = x + _r.Range(-2f, 2f),
-                        Y = e * halfW * Sy + _r.Range(-0.5f, 0.5f) * Sy,
-                        T0 = Ignite + Spread * q + _r.Range(0f, 0.06f),
-                        Life = (0.5f + 0.55f * q) * _r.Range(0.85f, 1.2f),
-                        H = (6f + 6f * q) * _r.Range(0.85f, 1.15f),
-                        W = _r.Range(1.5f, 2.4f),
-                        N = _r.Int(0, 100000),
-                        Back = e < 0f
-                    };
-                    _sites.Add(s);
-                }
+                    X = 3f + q * (R - 6f) + r.Range(-2.2f, 2.2f),
+                    W = 1.9f + 1.3f * r.Next(),
+                    Seed = r.Int(0, 90000),
+                    H = 0.5f + 0.5f * q
+                });
             }
-            _sites.Sort((a, b) => a.Y.CompareTo(b.Y));
+
+            // 末端余烬：在前锋推进过程中陆续被甩出，之后被右侧来风带偏
+            for (int i = 0; i < 16; i++)
+            {
+                float b0 = Ignite + 0.18f + 0.92f * (i / 15f);
+                _embers.Add(new Ember
+                {
+                    X0 = FrontAt(b0) - r.Range(0f, 6f),
+                    Y0 = -r.Range(0.5f, 3f),
+                    Vx = r.Range(-4f, 10f),
+                    Vy = -r.Range(14f, 34f),
+                    B0 = b0,
+                    Life = r.Range(0.42f, 0.82f)
+                });
+            }
         }
 
-        /// <summary>火床前沿此刻推进到的 x 坐标。</summary>
-        private float FrontX(float t)
+        private static float FrontAt(float t)
         {
-            return Reach * PxMath.OutCubic(PxMath.Clamp((t - Ignite) / Spread));
+            if (t <= Ignite) return -6f;
+            float u = PxMath.Clamp((t - Ignite) / (RunEnd - Ignite));
+            return -6f + (R + 6f) * PxMath.OutQuad(u);
+        }
+
+        private static float IgniteAt(float x)
+        {
+            float v = PxMath.Clamp((x + 6f) / (R + 6f));
+            float u = 1f - (float)Math.Sqrt(Math.Max(0f, 1f - v));
+            return Ignite + u * (RunEnd - Ignite);
         }
 
         public void Update(float dt)
         {
             _t += dt;
-            float t = _t;
-            var R = _r;
-
-            // 起燃：脚底一簇火，越拱越热
-            if (t < Ignite)
-            {
-                if (R.Chance(0.5f * dt * 60f * (t / Ignite)))
-                    _ps.Spawn(PxKind.Fire, R.Range(-4f, 4f), -1f, R.Range(-8f, 8f), -R.Range(18f, 36f),
-                        R.Range(0.14f, 0.26f), 0u, R.Range(1f, 2.2f));
-                if (R.Chance(0.35f * dt * 60f))
-                    _ps.Spawn(PxKind.Spark, R.Range(-3f, 3f), -2f, R.Range(-40f, 40f), -R.Range(60f, 130f),
-                        R.Range(0.15f, 0.35f));
-            }
-
-            // 破势一瞬：白闪 + 径向小火星
-            if (!_flashed && t >= Ignite)
-            {
-                _flashed = true;
-                for (int i = 0; i < 14; i++)
-                {
-                    float a = R.Range(0f, PxMath.TAU), sp = R.Range(60f, 160f);
-                    _ps.Spawn(PxKind.Spark, (float)Math.Cos(a) * 3f, -2f,
-                        (float)Math.Cos(a) * sp, (float)Math.Sin(a) * sp * Sy - R.Range(20f, 60f),
-                        R.Range(0.18f, 0.4f));
-                }
-            }
-
-            // 火床推进：沿活跃位点甩火团 / 余烬 / 薄烟；前沿顺风甩火星
-            if (t > Ignite && t < Duration - 0.15f)
-            {
-                for (int i = 0; i < 3; i++)
-                {
-                    if (!R.Chance(0.7f * dt * 60f)) continue;
-                    var s = _sites[R.Int(0, _sites.Count - 1)];
-                    float age = t - s.T0;
-                    if (age < 0f || age > s.Life * 0.7f) continue;
-                    var flag = R.Chance(0.25f) ? PxFlag.Smokes : PxFlag.None;
-                    if (s.Back) flag |= PxFlag.Back;
-                    _ps.Spawn(PxKind.Fire, s.X + R.Range(-1f, 1f), s.Y - s.H * 0.6f,
-                        R.Range(-6f, 10f), -R.Range(18f, 36f), R.Range(0.2f, 0.4f), 0u, R.Range(1.1f, 2.2f), 0f, flag);
-                    if (R.Chance(0.1f))
-                        _ps.Spawn(PxKind.Ember, s.X, s.Y - s.H * 0.5f, R.Range(-12f, 12f), -R.Range(25f, 55f),
-                            R.Range(0.5f, 1.1f), _hot[3], 1f, 0f, s.Back ? PxFlag.Back : PxFlag.None);
-                }
-                if (R.Chance(0.5f * dt * 60f))
-                {
-                    float fx = FrontX(t);
-                    _ps.Spawn(PxKind.Spark, fx + R.Range(-3f, 3f), R.Range(-2f, 1f),
-                        R.Range(40f, 110f), -R.Range(30f, 70f), R.Range(0.15f, 0.35f));
-                }
-            }
-
-            _ps.Update(dt);
         }
 
-        private void Flames(PxPainter p, bool back)
-        {
-            var nz = PxFireLib.NoiseAt(_t);
-            foreach (var s in _sites)
-            {
-                if (s.Back != back) continue;
-                float age = _t - s.T0;
-                if (age < 0f || age > s.Life) continue;
-                float u = age / s.Life;
-                float rise = PxMath.OutBack(PxMath.Clamp(age / 0.08f), 2f);
-                float fade = 1f - (float)Math.Pow(Math.Max(0f, (u - 0.15f) / 0.85f), 1.3);
-                float h = s.H * rise * fade
-                          * (0.85f + 0.15f * PxMath.Noise(_t * 3.3f, (int)s.N))
-                          * (1f + 0.5f * Math.Max(0f, PxMath.Noise(_t * 2.6f, (int)s.N + 70) - 0.55f));
-                if (h < 1f) continue;
-                var layers = u < 0.3f
-                    ? (back ? BackLayers7 : PxFireLib.Layers)
-                    : u < 0.65f ? BackLayers7 : CoolLayers;
-                PxFireLib.FlameTongue(p, s.X, s.Y, h, s.W * (0.6f + 0.4f * fade),
-                    nz(2.2f, s.N + 40, 0f) * 1.5f - s.X * 0.02f, nz, (int)s.N, _hot, layers);
-            }
-        }
-
+        /// <summary>背层：连片炭痕与烧裂的缝。</summary>
         public void DrawBack(PxPainter p)
         {
-            Flames(p, true);
-            PxFireLib.SimDraw(p, _ps, _hot, "back");
+            float front = FrontAt(_t);
+            if (front < -4f) return;
+
+            float settle = 1f - PxMath.Smooth(RunEnd, Gone, _t) * 0.55f;
+
+            // 沿路铺炭：每 4px 一摊，宽随远离起点变宽，读成"烧开的一片"
+            for (float x = 1f; x <= front; x += 4f)
+            {
+                float q = PxMath.Clamp(x / R);
+                float w = 4.5f + 9.5f * q;
+                float age = _t - IgniteAt(x);
+                if (age < 0f) continue;
+                float heat = PxMath.Clamp(1f - age / 1.15f) * settle;
+                float ry = 1.5f + 1.2f * q;
+                PxCharBrush.Patch(p, x, 0f, w, ry, (int)(x * 13f), _soot, _char, _ember, heat);
+            }
+
+            // 几道放射裂纹，只在前半段还热着的时候
+            if (_t < RunEnd + 0.2f)
+            {
+                float k = PxMath.Clamp(1f - (_t - Ignite) / 1.2f);
+                PxCharBrush.Cracks(p, 14f, 0f, 12f, 3.2f, 91, _ember, 4, k * 0.9f);
+                PxCharBrush.Cracks(p, 46f, 0f, 15f, 3.8f, 137, _ember, 4, k * 0.8f);
+            }
         }
 
+        /// <summary>前层：火线、分叉前锋、床面小火苗、被风带偏的余烬。</summary>
         public void Draw(PxPainter p)
         {
-            float fx = FrontX(_t);
-            float bedK = PxMath.Smooth(Ignite - 0.05f, Ignite + 0.1f, _t)
-                       * (1f - PxMath.Smooth(Duration - 0.35f, Duration - 0.08f, _t));
+            float front = FrontAt(_t);
+            float live = 1f - PxMath.Smooth(RunEnd, Gone, _t);
 
-            // 地面一摊暖光，跟着火床铺开；前沿一道贴地火线
-            if (bedK > 0f)
+            // 起手：落点一点亮，随即被火线接管
+            if (_t < Ignite + 0.18f)
             {
-                PxFireLib.FloorLight(p, fx * 0.45f, 0.5f, Math.Max(6f, fx * 0.7f), 6f, _glow, 0.3f * bedK);
-                p.Glow(fx, -2f, 14f, _glow, 0.35f * bedK);
+                float k = PxMath.Clamp(1f - _t / (Ignite + 0.18f));
+                p.Glow(0f, -1f, 7f + 8f * (1f - k), _hot[2], 0.5f * k);
+                p.Dot(0f, -1f, _hot[0], 0.9f * k);
             }
 
-            Flames(p, false);
-            PxFireLib.SimDraw(p, _ps, _hot, "front");
+            // 床面小火苗：顺着已烧过的面往上舔 1–2px
+            float nz = PxMath.Noise(_t * 6.2f, 33);
 
-            // 起燃时脚底渐亮，破势那一下白闪
-            if (_t < Ignite)
-                p.Glow(0f, -3f, 8f + 18f * (_t / Ignite), _glow, 0.6f * (_t / Ignite));
-            if (_t >= Ignite && _t < Ignite + 0.1f)
+            // 连片的矮火层：沿床面每 7px 一簇宽矮火，把烧痕连成"一片火面"
+            for (float bx = 2f; bx <= front - 2f; bx += 7f)
             {
-                float k = 1f - (_t - Ignite) / 0.1f;
-                p.Ellipse(0f, -1f, 12f * (0.6f + 0.4f * k), 3.6f, _hot[3]);
-                p.Ellipse(0f, -1f, 8f * (0.6f + 0.4f * k), 2.4f, k > 0.5f ? PxColor.White : _hot[1]);
+                float age = _t - IgniteAt(bx);
+                if (age < 0f) continue;
+                float lift = PxMath.Clamp(age * 5f) * live;
+                float bh = (2.2f + 1.8f * PxMath.Noise(_t * 4.7f + bx * 0.13f, 611)) * lift;
+                if (bh < 1.4f) continue;
+                PxFlameBrush.Tongue(p, bx, 0f, bh, 3.6f + 1.4f * PxMath.Noise(bx * 0.31f, 77), 0.30f, 900 + (int)bx, _t, _hot, 0f);
             }
-            if (bedK > 0f) p.Glow(fx * 0.4f, -6f, 60f, _glow, 0.22f * bedK);
+
+            foreach (var s in _spots)
+            {
+                if (s.X > front - 1f) continue;
+                float age = _t - IgniteAt(s.X);
+                if (age < 0f) continue;
+                float flare = 0.55f + 0.45f * PxMath.Noise(_t * 5.4f + s.Seed * 0.01f, (int)s.Seed);
+                float h = (2.6f + 4.2f * s.H) * flare * PxMath.Clamp(age * 6f) * live;
+                if (h < 1.4f) continue;
+                PxFlameBrush.Tongue(p, s.X, 0f, h, s.W, 0.45f + 0.2f * nz, (int)s.Seed, _t, _hot, 1f);
+            }
+
+            // 前锋：一条细亮火线 + 撕裂出去的 3–5 条分叉火舌
+            if (_t > Ignite - 0.02f && _t < RunEnd + 0.26f)
+            {
+                float fire = PxMath.Clamp(1f - PxMath.Smooth(RunEnd, RunEnd + 0.26f, _t));
+                float hh = 7.5f + 4.5f * (0.5f + 0.5f * PxMath.Noise(_t * 9.1f, 71));
+
+                // 火线本体
+                p.Dot(front, -1f, _hot[0], 0.95f * fire);
+                p.Dot(front - 1f, -1f, _hot[1], 0.8f * fire);
+                p.Dot(front + 1f, -1.6f, _hot[2], 0.6f * fire);
+
+                int forks = 3 + (int)(2f * PxMath.Noise(_t * 3.3f, 17));
+                for (int i = 0; i < forks; i++)
+                {
+                    float off = (i - (forks - 1) * 0.5f) * 3.1f;
+                    float h = hh * (0.72f + 0.5f * PxMath.Noise(_t * 7.7f + i * 2.1f, 51 + i));
+                    PxFlameBrush.Tongue(p, front + off * 0.5f, -0.5f, h, 2.3f, 1.05f, 211 + i * 13, _t, _hot, 1f);
+                }
+                p.Glow(front, -3f, 13f + 4f * fire, _hot[3], 0.30f * fire);
+            }
+
+            // 末端余烬：右侧来风把烬屑横向带偏，逐颗变暗
+            foreach (var e in _embers)
+            {
+                float age = _t - e.B0;
+                if (age < 0f || age > e.Life) continue;
+                float k = 1f - age / e.Life;
+                float x, y;
+                PxEmberBrush.Fly(e.X0, e.Y0, e.Vx, e.Vy, age, 9f, -8f, out x, out y);
+                PxEmberBrush.Ember(p, x, y, k, 1f + 0.6f * k, _spark, 3.5f);
+            }
         }
     }
 }
