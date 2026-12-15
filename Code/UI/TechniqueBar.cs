@@ -23,6 +23,8 @@ namespace Code.UI
         private const string PrefsPrefix = "ds_techbar_bind_";
 
         private readonly List<TechniqueDef> _known = new List<TechniqueDef>(MaxSlots);
+        /// <summary>可上栏的那部分（剔除六阶域技），供槽位填默认值。</summary>
+        private readonly List<TechniqueDef> _slotted = new List<TechniqueDef>(MaxSlots);
         private readonly List<string> _slots = new List<string>(MaxSlots);
         private static readonly string[] _bindings = new string[MaxSlots];
         private static bool _bindingsLoaded;
@@ -65,6 +67,7 @@ namespace Code.UI
             LoadBindings();
             _unit = null;
             _known.Clear();
+            _slotted.Clear();
             _slots.Clear();
 
             if (World.world == null) return;
@@ -74,13 +77,20 @@ namespace Code.UI
             if (string.IsNullOrEmpty(AbilityCodexIdentity.GetId(unit))) return;
 
             TechniqueDb.CollectForActor(unit, _known);
-            if (_known.Count == 0) return;          // 没有可列招式：不占屏幕
+            // 六阶域技不占栏（到六阶自动开常驻场域），只在技能库里能查到。
+            for (int i = 0; i < _known.Count; i++)
+            {
+                TechniqueRow row = TechniqueRoster.Find(_known[i].Id);
+                if (row.Id != null && row.IsDomain) continue;
+                _slotted.Add(_known[i]);
+            }
+            if (_slotted.Count == 0) return;          // 没有可列招式：不占屏幕
 
             _unit = unit;
             for (int i = 0; i < MaxSlots; i++)
             {
                 string bound = ResolveBinding(_bindings[i]);
-                if (string.IsNullOrEmpty(bound) && i < _known.Count) bound = _known[i].Id;
+                if (string.IsNullOrEmpty(bound) && i < _slotted.Count) bound = _slotted[i].Id;
                 _slots.Add(bound);
             }
         }
@@ -126,6 +136,23 @@ namespace Code.UI
                 _nextRefresh = Time.unscaledTime + RefreshInterval;
                 Refresh();
             }
+
+            // 技能库打开时由它接管按键：1~9 是绑定而不是放招。
+            try
+            {
+                if (TechniqueLibraryPanel.IsOpen)
+                {
+                    TechniqueLibraryPanel.HandleKeys(_unit, _known);
+                    return;
+                }
+                if (_unit != null && Input.GetKeyDown(KeyCode.R))
+                {
+                    TechniqueLibraryPanel.Toggle(this, _unit, _known);
+                    return;
+                }
+            }
+            catch (Exception ex) { DSDebug.Verbose("[TechBar] lib: " + ex.Message); }
+
             if (_unit == null) return;
 
             for (int i = 0; i < MaxSlots; i++)
@@ -133,6 +160,18 @@ namespace Code.UI
                 if (PressedFor(i)) { Fire(i); return; }
             }
         }
+
+        /// <summary>技能库用：把某条招式绑到槽位（槽位与绑定都归本类管，库只调这一个口）。</summary>
+        internal void BindSlot(int pSlot, string pTechniqueId)
+        {
+            if (pSlot < 0 || pSlot >= MaxSlots) return;
+            LoadBindings();
+            SaveBinding(pSlot, pTechniqueId);
+            Refresh();
+        }
+
+        /// <summary>技能库用：当前已知招式（只读，供面板列行）。</summary>
+        internal List<TechniqueDef> Known { get { return _known; } }
 
         private void Draw()
         {

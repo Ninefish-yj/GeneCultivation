@@ -122,6 +122,9 @@ namespace Code.Core
 
             if (World.world == null) return;
 
+            try { TechniqueBarHost.Ensure(); }
+            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 技巧栏挂载已忽略异常: " + __dsEx.Message); }
+
             double worldTime = (double)World.world.getCurWorldTime();
             if (!_initialized)
             {

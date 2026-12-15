@@ -50,6 +50,9 @@ namespace Code.Core
 
         public static System.Action OnAbilityEnergyBarSettingChanged;
 
+        /// <summary>技巧栏：选中已入修行的单位时底部出现招式槽（1~9 释放，R 开技能库）。</summary>
+        public static bool EnableTechniqueBar = true;
+
 
         public static float CultivationRateMultiplier = 3.0f;
         public static float DifficultyScale = 1.0f;
@@ -167,6 +170,13 @@ namespace Code.Core
             EnableAbilityEnergyBar = newValue;
             try { OnAbilityEnergyBarSettingChanged?.Invoke(); } catch { }
             try { DSDebug.Verbose("[GeneCultivation] 超能能量条: " + (newValue ? "开" : "关")); } catch { }
+        }
+
+        public static void EnableTechniqueBarCallBack(bool newValue)
+        {
+            EnableTechniqueBar = newValue;
+            try { Code.UI.TechniqueBarHost.Apply(); } catch { }
+            try { DSDebug.Verbose("[GeneCultivation] 技巧栏: " + (newValue ? "开" : "关")); } catch { }
         }
 
         public static void EnablePerfProbeCallBack(bool newValue)
