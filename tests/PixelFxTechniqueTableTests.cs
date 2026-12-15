@@ -13,32 +13,29 @@ namespace GeneCultivation.Tests
             Assert.True(PxTechniqueTable.Validate(out reason), reason);
         }
 
+        /// <summary>
+        /// 四拍（起手/主体/命中定帧/余韵）已经画在每条技巧的自绘特效类内部，
+        /// 演出表只负责「一条技巧 → 一层自绘特效」，所以这里守的是：全量 56 条都在表里、每条恰好一层、且是主层。
+        /// </summary>
         [Fact]
-        public void Liaoren_Has_Four_Beats_And_One_Main()
+        public void Table_Covers_All_Techniques_One_Main_Layer_Each()
         {
-            PxLayerSpec[] layers;
-            Assert.True(PxTechniqueTable.TryGet("tq_liaoren", out layers));
-            Assert.Equal(6, layers.Length);
-
-            int main = 0, beats = 0;
-            for (int i = 0; i < layers.Length; i++) if (layers[i].Main) main++;
-            Assert.Equal(1, main);
-
-            // 起手(0) / 主体(0.10) / 命中定帧(0.16) / 余韵(0.35+) 四拍都得有层落在对应时间带上。
-            bool gather = false, body = false, impact = false, after = false;
-            for (int i = 0; i < layers.Length; i++)
+            Assert.Equal(56, PxTechniqueTable.Ids.Count);
+            foreach (string id in PxTechniqueTable.Ids)
             {
-                float t = layers[i].T;
-                if (t < 0.05f) gather = true;
-                else if (t < 0.15f) body = true;
-                else if (t < 0.30f) impact = true;
-                else after = true;
+                PxLayerSpec[] layers;
+                Assert.True(PxTechniqueTable.TryGet(id, out layers), id);
+                Assert.Single(layers);
+                Assert.True(layers[0].Main, id + " 不是主层");
+                Assert.Equal("px-tech-" + id.Substring(3), layers[0].Fx);
+                Assert.NotNull(PxEffects.MetaOf(layers[0].Fx));
             }
-            if (gather) beats++;
-            if (body) beats++;
-            if (impact) beats++;
-            if (after) beats++;
-            Assert.Equal(4, beats);
+
+            PxLayerSpec[] liaoren;
+            Assert.True(PxTechniqueTable.TryGet("tq_liaoren", out liaoren));
+            Assert.Single(liaoren);
+            Assert.Equal("px-tech-liaoren", liaoren[0].Fx);
+            Assert.Equal(PxAnchor.Target, liaoren[0].Anchor);
         }
 
         [Fact]
