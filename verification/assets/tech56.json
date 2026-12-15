@@ -1,0 +1,636 @@
+{
+ "items": {
+  "furan": {
+   "frames": 126,
+   "w": 112,
+   "h": 84,
+   "dens_med": 0.0525,
+   "dens_max": 0.0986,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "liaoren": {
+   "frames": 22,
+   "w": 136,
+   "h": 104,
+   "dens_med": 0.0125,
+   "dens_max": 0.0317,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "liushi": {
+   "frames": 36,
+   "w": 136,
+   "h": 56,
+   "dens_med": 0.0265,
+   "dens_max": 0.0658,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "tuihuo": {
+   "frames": 48,
+   "w": 112,
+   "h": 92,
+   "dens_med": 0.0402,
+   "dens_max": 0.0444,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "yinran": {
+   "frames": 48,
+   "w": 160,
+   "h": 116,
+   "dens_med": 0.0574,
+   "dens_max": 0.0754,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "yuwen": {
+   "frames": 72,
+   "w": 88,
+   "h": 84,
+   "dens_med": 0.0722,
+   "dens_max": 0.09,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "huozhong": {
+   "frames": 36,
+   "w": 176,
+   "h": 88,
+   "dens_med": 0.0183,
+   "dens_max": 0.0372,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "wenyang": {
+   "frames": 60,
+   "w": 112,
+   "h": 100,
+   "dens_med": 0.02,
+   "dens_max": 0.0213,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "liuwen": {
+   "frames": 114,
+   "w": 288,
+   "h": 190,
+   "dens_med": 0.0747,
+   "dens_max": 0.0859,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "yanghuo": {
+   "frames": 90,
+   "w": 128,
+   "h": 128,
+   "dens_med": 0.032,
+   "dens_max": 0.0432,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "tianxin": {
+   "frames": 66,
+   "w": 112,
+   "h": 100,
+   "dens_med": 0.0325,
+   "dens_max": 0.0435,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "shouxin": {
+   "frames": 66,
+   "w": 112,
+   "h": 100,
+   "dens_med": 0.0151,
+   "dens_max": 0.0264,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "yaxin": {
+   "frames": 27,
+   "w": 136,
+   "h": 104,
+   "dens_med": 0.0201,
+   "dens_max": 0.0325,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "zhuohuan": {
+   "frames": 117,
+   "w": 224,
+   "h": 128,
+   "dens_med": 0.2116,
+   "dens_max": 0.2364,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "chouxin": {
+   "frames": 48,
+   "w": 196,
+   "h": 100,
+   "dens_med": 0.0266,
+   "dens_max": 0.0319,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "xuxin": {
+   "frames": 120,
+   "w": 288,
+   "h": 190,
+   "dens_med": 0.099,
+   "dens_max": 0.1101,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "fenfeng": {
+   "frames": 90,
+   "w": 128,
+   "h": 84,
+   "dens_med": 0.0623,
+   "dens_max": 0.0705,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "fengren": {
+   "frames": 30,
+   "w": 128,
+   "h": 96,
+   "dens_med": 0.0231,
+   "dens_max": 0.0268,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "fengyin": {
+   "frames": 30,
+   "w": 220,
+   "h": 80,
+   "dens_med": 0.0197,
+   "dens_max": 0.0341,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "fengkou": {
+   "frames": 66,
+   "w": 220,
+   "h": 104,
+   "dens_med": 0.017,
+   "dens_max": 0.0272,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "huibu": {
+   "frames": 48,
+   "w": 136,
+   "h": 96,
+   "dens_med": 0.0466,
+   "dens_max": 0.0599,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "fenglie": {
+   "frames": 30,
+   "w": 176,
+   "h": 88,
+   "dens_med": 0.0165,
+   "dens_max": 0.0205,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "nifeng": {
+   "frames": 30,
+   "w": 150,
+   "h": 92,
+   "dens_med": 0.0256,
+   "dens_max": 0.0284,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "jiaofeng": {
+   "frames": 114,
+   "w": 288,
+   "h": 190,
+   "dens_med": 0.0775,
+   "dens_max": 0.0941,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "ronggu": {
+   "frames": 22,
+   "w": 196,
+   "h": 76,
+   "dens_med": 0.0144,
+   "dens_max": 0.0231,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "cuigu": {
+   "frames": 72,
+   "w": 104,
+   "h": 104,
+   "dens_med": 0.0399,
+   "dens_max": 0.0433,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "hengsao": {
+   "frames": 36,
+   "w": 216,
+   "h": 84,
+   "dens_med": 0.0127,
+   "dens_max": 0.0229,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "tieshui": {
+   "frames": 42,
+   "w": 180,
+   "h": 88,
+   "dens_med": 0.0201,
+   "dens_max": 0.0312,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "xiaogu": {
+   "frames": 48,
+   "w": 112,
+   "h": 96,
+   "dens_med": 0.0521,
+   "dens_max": 0.0594,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "rongku": {
+   "frames": 114,
+   "w": 288,
+   "h": 190,
+   "dens_med": 0.0595,
+   "dens_max": 0.0691,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "liaoyuan": {
+   "frames": 120,
+   "w": 256,
+   "h": 100,
+   "dens_med": 0.1128,
+   "dens_max": 0.1902,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "bohuo": {
+   "frames": 54,
+   "w": 188,
+   "h": 92,
+   "dens_med": 0.0202,
+   "dens_max": 0.0322,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "yanshao": {
+   "frames": 72,
+   "w": 240,
+   "h": 104,
+   "dens_med": 0.0345,
+   "dens_max": 0.0438,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "shaohuang": {
+   "frames": 90,
+   "w": 220,
+   "h": 110,
+   "dens_med": 0.0385,
+   "dens_max": 0.0495,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "yehuo": {
+   "frames": 78,
+   "w": 220,
+   "h": 104,
+   "dens_med": 0.0284,
+   "dens_max": 0.0379,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "yuanhuo": {
+   "frames": 120,
+   "w": 288,
+   "h": 190,
+   "dens_med": 0.116,
+   "dens_max": 0.1299,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "xinhuo": {
+   "frames": 72,
+   "w": 112,
+   "h": 100,
+   "dens_med": 0.0751,
+   "dens_max": 0.1261,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "xinyan": {
+   "frames": 27,
+   "w": 152,
+   "h": 80,
+   "dens_med": 0.0136,
+   "dens_max": 0.0195,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "xuefei": {
+   "frames": 60,
+   "w": 112,
+   "h": 100,
+   "dens_med": 0.0434,
+   "dens_max": 0.05,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "pingxin": {
+   "frames": 60,
+   "w": 104,
+   "h": 96,
+   "dens_med": 0.0228,
+   "dens_max": 0.0914,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "fennian": {
+   "frames": 54,
+   "w": 112,
+   "h": 96,
+   "dens_med": 0.0221,
+   "dens_max": 0.0249,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "xinlu": {
+   "frames": 120,
+   "w": 288,
+   "h": 190,
+   "dens_med": 0.0571,
+   "dens_max": 0.0679,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "fentian": {
+   "frames": 150,
+   "w": 272,
+   "h": 232,
+   "dens_med": 0.0691,
+   "dens_max": 0.12,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "huozhao": {
+   "frames": 75,
+   "w": 184,
+   "h": 104,
+   "dens_med": 0.1133,
+   "dens_max": 0.1176,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "rizhuo": {
+   "frames": 36,
+   "w": 120,
+   "h": 140,
+   "dens_med": 0.0193,
+   "dens_max": 0.0488,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "yunfen": {
+   "frames": 90,
+   "w": 200,
+   "h": 116,
+   "dens_med": 0.0204,
+   "dens_max": 0.0231,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "tianfen": {
+   "frames": 114,
+   "w": 288,
+   "h": 190,
+   "dens_med": 0.0821,
+   "dens_max": 0.0946,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "yujin": {
+   "frames": 33,
+   "w": 148,
+   "h": 104,
+   "dens_med": 0.0424,
+   "dens_max": 0.0495,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "maihui": {
+   "frames": 60,
+   "w": 112,
+   "h": 100,
+   "dens_med": 0.0192,
+   "dens_max": 0.0268,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "bohui": {
+   "frames": 30,
+   "w": 176,
+   "h": 88,
+   "dens_med": 0.0425,
+   "dens_max": 0.0466,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "shijin": {
+   "frames": 66,
+   "w": 112,
+   "h": 100,
+   "dens_med": 0.0181,
+   "dens_max": 0.0227,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "buxi": {
+   "frames": 120,
+   "w": 288,
+   "h": 190,
+   "dens_med": 0.0906,
+   "dens_max": 0.1023,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "niepan": {
+   "frames": 144,
+   "w": 192,
+   "h": 160,
+   "dens_med": 0.0332,
+   "dens_max": 0.0552,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "huisheng": {
+   "frames": 66,
+   "w": 104,
+   "h": 104,
+   "dens_med": 0.0372,
+   "dens_max": 0.0427,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "fenshen": {
+   "frames": 78,
+   "w": 128,
+   "h": 104,
+   "dens_med": 0.0584,
+   "dens_max": 0.0623,
+   "blue_px": 0,
+   "interior_gaps": []
+  },
+  "guiwei": {
+   "frames": 114,
+   "w": 288,
+   "h": 190,
+   "dens_med": 0.0977,
+   "dens_max": 0.0979,
+   "blue_px": 0,
+   "interior_gaps": []
+  }
+ },
+ "pairs": [
+  {
+   "sim": 0.813,
+   "a": "liuwen",
+   "b": "buxi"
+  },
+  {
+   "sim": 0.811,
+   "a": "rongku",
+   "b": "buxi"
+  },
+  {
+   "sim": 0.792,
+   "a": "liuwen",
+   "b": "rongku"
+  },
+  {
+   "sim": 0.785,
+   "a": "cuigu",
+   "b": "rongku"
+  },
+  {
+   "sim": 0.782,
+   "a": "xuxin",
+   "b": "tianfen"
+  },
+  {
+   "sim": 0.775,
+   "a": "liuwen",
+   "b": "tianfen"
+  },
+  {
+   "sim": 0.768,
+   "a": "jiaofeng",
+   "b": "tianfen"
+  },
+  {
+   "sim": 0.76,
+   "a": "rongku",
+   "b": "xinlu"
+  },
+  {
+   "sim": 0.754,
+   "a": "xuxin",
+   "b": "jiaofeng"
+  },
+  {
+   "sim": 0.745,
+   "a": "liuwen",
+   "b": "xuxin"
+  },
+  {
+   "sim": 0.736,
+   "a": "cuigu",
+   "b": "niepan"
+  },
+  {
+   "sim": 0.734,
+   "a": "xuxin",
+   "b": "buxi"
+  },
+  {
+   "sim": 0.731,
+   "a": "liuwen",
+   "b": "jiaofeng"
+  },
+  {
+   "sim": 0.729,
+   "a": "cuigu",
+   "b": "xinlu"
+  },
+  {
+   "sim": 0.713,
+   "a": "liuwen",
+   "b": "xinlu"
+  },
+  {
+   "sim": 0.712,
+   "a": "xinlu",
+   "b": "buxi"
+  },
+  {
+   "sim": 0.711,
+   "a": "rongku",
+   "b": "niepan"
+  },
+  {
+   "sim": 0.711,
+   "a": "tianfen",
+   "b": "buxi"
+  },
+  {
+   "sim": 0.71,
+   "a": "jiaofeng",
+   "b": "buxi"
+  },
+  {
+   "sim": 0.709,
+   "a": "xuxin",
+   "b": "yuanhuo"
+  },
+  {
+   "sim": 0.704,
+   "a": "xuxin",
+   "b": "rongku"
+  },
+  {
+   "sim": 0.703,
+   "a": "liuwen",
+   "b": "yuanhuo"
+  },
+  {
+   "sim": 0.7,
+   "a": "yuanhuo",
+   "b": "tianfen"
+  },
+  {
+   "sim": 0.698,
+   "a": "rongku",
+   "b": "tianfen"
+  },
+  {
+   "sim": 0.693,
+   "a": "jiaofeng",
+   "b": "yuanhuo"
+  }
+ ],
+ "pair_metric": "bbox-normalized layout corr 与整画布 layout corr 的时间平均取大（同 check_all19）"
+}
