@@ -1,0 +1,52 @@
+{
+  "palette": "wind",
+  "ground": {
+    "fire_scale": 0.78,
+    "cluster_count": 30,
+    "big_count": 1,
+    "mid_count": 6,
+    "rim_count": 26,
+    "rim_min": 6,
+    "rim_max": 14,
+    "coal_count": 18,
+    "coal_gain": 0.95,
+    "crack_count": 14,
+    "speck_count": 180,
+    "ember_count": 90,
+    "ember_rise": 86,
+    "ember_rise_gain": 80,
+    "soil": [
+      11,
+      9,
+      7
+    ],
+    "soil_warm": [
+      30,
+      16,
+      8
+    ],
+    "bed_gain": 0.9,
+    "ember_palette": "domain"
+  },
+  "boundary": {
+    "ring_gain": 1.0,
+    "tick_count": 16,
+    "tick_gain": 1.0
+  },
+  "shock": {
+    "gain": 1.0,
+    "radius": 0.85
+  },
+  "rune": {
+    "band_alpha": 0.52,
+    "band_scale": 0.3,
+    "inner_scale": 1.05,
+    "halo_gain": 1.2
+  },
+  "motion": {
+    "wind": 1.2,
+    "beat_freq": 0.0,
+    "beat_gain": 0.0,
+    "lean": 12.0
+  }
+}
