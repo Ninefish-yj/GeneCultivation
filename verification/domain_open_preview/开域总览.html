@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>火律九域 · 开域演出总览</title>
+<style>
+  :root{
+    --bg:#0a0605; --panel:#120a08; --line:#2a1611; --line2:#3a1d14;
+    --ember:#ff7a2a; --warm:#ffd296; --hi:#fff3e0; --dim:#8d6a58; --txt:#e8d8cb;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--txt);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;}
+  a{color:var(--ember)}
+  .wrap{max-width:1180px; margin:0 auto; padding:22px 16px 56px}
+  header{border-bottom:1px solid var(--line); padding-bottom:16px; margin-bottom:22px}
+  h1{font-family:"Noto Serif SC",serif; font-size:27px; font-weight:700;
+    margin:0 0 8px; color:var(--hi); letter-spacing:.06em;}
+  .sub{font-size:13px; color:var(--dim); line-height:1.85}
+  .sub b{color:var(--warm); font-weight:500}
+  h2{font-family:"Noto Serif SC",serif; font-size:16px; font-weight:600; color:var(--warm);
+    margin:34px 0 12px; letter-spacing:.08em}
+  h2::before{content:""; display:inline-block; width:3px; height:14px; background:var(--ember);
+    margin-right:8px; vertical-align:-1px}
+  .timeline{display:flex; gap:4px; margin:6px 0 10px; flex-wrap:wrap}
+  .seg{flex:1 1 130px; min-width:112px; background:var(--panel); border:1px solid var(--line);
+    border-radius:3px; padding:8px 9px}
+  .seg span.t{display:block; font-size:11px; color:var(--ember); letter-spacing:.04em}
+  .seg span.n{display:block; font-size:13px; color:var(--hi); margin:3px 0 2px}
+  .seg span.d{display:block; font-size:11px; color:var(--dim); line-height:1.6}
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+  @media (max-width:980px){ .cards{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:680px){ .cards{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:4px; overflow:hidden}
+  .card .shot{background:#060404; padding:6px}
+  .card img{width:100%; display:block; image-rendering:pixelated}
+  .card .meta{padding:11px 14px 13px}
+  .card .law{font-size:11px; color:var(--ember); letter-spacing:.08em}
+  .card .dom{font-family:"Noto Serif SC",serif; font-size:19px; color:var(--hi);
+    margin:4px 0 5px; letter-spacing:.1em}
+  .card .motto{font-family:"Noto Serif SC",serif; font-size:13px; color:var(--warm);
+    letter-spacing:.14em; margin-bottom:9px}
+  .card ul{margin:0; padding-left:15px}
+  .card li{font-size:12px; color:var(--dim); line-height:1.8}
+  .card li b{color:var(--txt); font-weight:500}
+  table{width:100%; border-collapse:collapse; font-size:12.5px}
+  th,td{border-bottom:1px solid var(--line); padding:7px 9px; text-align:left; vertical-align:top}
+  th{color:var(--ember); font-weight:500; font-size:11.5px; letter-spacing:.06em}
+  td b{color:var(--warm); font-weight:500}
+  .note{margin-top:26px; border:1px solid var(--line2); background:#0e0806;
+    border-radius:4px; padding:14px 16px}
+  .note p{margin:0 0 8px; font-size:12.5px; color:var(--dim); line-height:1.9}
+  .note p:last-child{margin-bottom:0}
+  .note b{color:var(--warm); font-weight:500}
+  footer{margin-top:30px; padding-top:14px; border-top:1px solid var(--line);
+    font-size:11.5px; color:#6a4c3e; line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>火律九域 · 开域演出总览</h1>
+<div class="sub">九域各一整段「开—驻—收」，不是循环火焰。<b>5.6 秒 / 24fps / 520×520 / 134 帧</b>，九条成片全部由同一套时序渲染，只换这一块地「怎么烧」。<br>演出是现象：一块地被烧成焦土盘、边界立起一圈篆字墙、箴言离地悬着慢慢浮，最后逐字升空熄灭。九域共 <b>59 个用字</b>，全部取自仓库既有小篆字模图集。</div>
+</header>
+<h2>总览</h2>
+<div class="shot" style="background:#060404;padding:8px;border:1px solid #2a1611;border-radius:4px">
+<img src="九域开域总览.png" alt="九域开域总览" style="width:100%;display:block">
+</div>
+<h2>时序分解</h2>
+<div class="timeline">
+<div class="seg"><span class="t">0.00 – 0.55s</span><span class="n">地盘展开</span><span class="d">焦土盘自圆心铺开，外沿一道冲击环荡出去</span></div>
+<div class="seg"><span class="t">0.35 – 1.05s</span><span class="n">边界立起</span><span class="d">外环顺时针描亮，内环跟描，16 处刻度依次点亮</span></div>
+<div class="seg"><span class="t">0.75 – 1.35s</span><span class="n">环带篆字</span><span class="d">18 位小篆沿边依次浮出，开始绕行</span></div>
+<div class="seg"><span class="t">0.90s 起循环</span><span class="n">箴言轮转</span><span class="d">竖排三列自右向左；每字在列内自下而上走 168px、约 2.4s 一轮，走到中途淡、到顶散掉再从列底起来</span></div>
+<div class="seg"><span class="t">2.20 – 4.40s</span><span class="n">常驻</span><span class="d">追逐亮弧、篆字悬空飘荡、火星上飘、火斑明灭；箴言持续轮转，升落不同步</span></div>
+<div class="seg"><span class="t">4.40 – 5.60s</span><span class="n">收场</span><span class="d">篆字逐字上浮淡出，边界与地盘收拢熄灭</span></div>
+</div>
+<h2>九域</h2>
+<div class="cards">
+<div class="card"><div class="shot"><img src="assets/open_1_引火.gif" alt="余温之域"></div><div class="meta">
+<div class="law">001 引火 · 六阶场域技「留温」</div>
+<div class="dom">余温之域</div>
+<div class="motto">一触生温 · 温在火先</div>
+<ul><li>盘面被烘得发暗红，火斑小而密，热气贴着地浮着不动。</li><li>火簇 <b>34</b> 处、边火 <b>40</b> 处、煤缝 <b>26</b> 条，火舌高度 <b>×1.00</b>；色板 <b>火系暖橙</b></li><li>自检：空帧 <b>2</b> 帧、蓝像素 <b>0</b>、过曝 <b>0</b>、字区墨量峰值 <b>0.035</b></li></ul>
+</div></div>
+<div class="card"><div class="shot"><img src="assets/open_2_薪火.gif" alt="续薪之域"></div><div class="meta">
+<div class="law">002 薪火 · 六阶场域技「续薪」</div>
+<div class="dom">续薪之域</div>
+<div class="motto">薪尽火传 · 不知其尽</div>
+<ul><li>火头矮而密、处处同烧，外圈一条匀速火线——火从来不灭，也不猛。</li><li>火簇 <b>40</b> 处、边火 <b>48</b> 处、煤缝 <b>34</b> 条，火舌高度 <b>×0.85</b>；色板 <b>火系暖橙</b></li><li>横摆倍率 <b>×0.8</b>（火舌被风抽的程度）</li><li>自检：空帧 <b>3</b> 帧、蓝像素 <b>0</b>、过曝 <b>0</b>、字区墨量峰值 <b>0.036</b></li></ul>
+</div></div>
+<div class="card"><div class="shot"><img src="assets/open_3_焚风.gif" alt="焦风之域"></div><div class="meta">
+<div class="law">003 焚风 · 六阶场域技「焦风」</div>
+<div class="dom">焦风之域</div>
+<div class="motto">风过无草 · 石亦生烟</div>
+<ul><li>火舌贴地矮伏、整片被风抽向一侧，地表焦褐干裂，边火稀疏断续。</li><li>火簇 <b>30</b> 处、边火 <b>26</b> 处、煤缝 <b>18</b> 条，火舌高度 <b>×0.78</b>；色板 <b>焦褐闷土</b></li><li>横摆倍率 <b>×1.2</b>（火舌被风抽的程度）</li><li>自检：空帧 <b>3</b> 帧、蓝像素 <b>0</b>、过曝 <b>0</b>、字区墨量峰值 <b>0.039</b></li></ul>
+</div></div>
+<div class="card"><div class="shot"><img src="assets/open_4_熔骨.gif" alt="销骨之域"></div><div class="meta">
+<div class="law">004 熔骨 · 六阶场域技「熔窟」</div>
+<div class="dom">销骨之域</div>
+<div class="motto">骨作薪炭 · 血作炬火</div>
+<ul><li>灰白骨屑铺地，裂缝里渗出白亮的熔线，火少而白热，烬屑飞得高。</li><li>火簇 <b>30</b> 处、边火 <b>28</b> 处、煤缝 <b>34</b> 条，火舌高度 <b>×1.15</b>；色板 <b>骨白熔金</b></li><li>自检：空帧 <b>3</b> 帧、蓝像素 <b>0</b>、过曝 <b>0</b>、字区墨量峰值 <b>0.035</b></li></ul>
+</div></div>
+<div class="card"><div class="shot"><img src="assets/open_5_燎原.gif" alt="原火之域"></div><div class="meta">
+<div class="law">005 燎原 · 六阶场域技「原火」</div>
+<div class="dom">原火之域</div>
+<div class="motto">一火不熄 · 终成千里</div>
+<ul><li>火头此起彼伏、找不到源头，边火最长，往外舔得最狠。</li><li>火簇 <b>34</b> 处、边火 <b>40</b> 处、煤缝 <b>26</b> 条，火舌高度 <b>×1.00</b>；色板 <b>火系暖橙</b></li><li>自检：空帧 <b>2</b> 帧、蓝像素 <b>0</b>、过曝 <b>0</b>、字区墨量峰值 <b>0.036</b></li></ul>
+</div></div>
+<div class="card"><div class="shot"><img src="assets/open_6_心火.gif" alt="心炉之域"></div><div class="meta">
+<div class="law">006 心火 · 六阶场域技「心炉」</div>
+<div class="dom">心炉之域</div>
+<div class="motto">火在胸中 · 不在掌上</div>
+<ul><li>火在胸中烧：中心一盏最亮，外圈几乎不烧，整盘按心跳两拍轻轻收放。</li><li>火簇 <b>12</b> 处、边火 <b>10</b> 处、煤缝 <b>30</b> 条，火舌高度 <b>×1.20</b>；色板 <b>心炉深红</b></li><li>整盘搏动 <b>0.72Hz / 幅度 0.35</b></li><li>横摆倍率 <b>×0.8</b>（火舌被风抽的程度）</li><li>自检：空帧 <b>2</b> 帧、蓝像素 <b>0</b>、过曝 <b>0</b>、字区墨量峰值 <b>0.035</b></li></ul>
+</div></div>
+<div class="card"><div class="shot"><img src="assets/open_7_焚天.gif" alt="焚天之域"></div><div class="meta">
+<div class="law">007 焚天 · 六阶场域技「天焚」</div>
+<div class="dom">焚天之域</div>
+<div class="motto">天亦可焚 · 何论草木</div>
+<ul><li>九域最猛：火最高最白，边火连成齐胸高墙，开场冲击环最大最亮。</li><li>火簇 <b>42</b> 处、边火 <b>60</b> 处、煤缝 <b>24</b> 条，火舌高度 <b>×1.55</b>；色板 <b>焚天炽白</b></li><li>自检：空帧 <b>2</b> 帧、蓝像素 <b>0</b>、过曝 <b>0</b>、字区墨量峰值 <b>0.045</b></li></ul>
+</div></div>
+<div class="card"><div class="shot"><img src="assets/open_8_余烬不熄.gif" alt="不熄之域"></div><div class="meta">
+<div class="law">008 余烬不熄 · 六阶场域技「不熄」</div>
+<div class="dom">不熄之域</div>
+<div class="motto">灰中有火 · 熄而复明</div>
+<ul><li>火已熄、灰还热：整片灰白余烬，只有缝里几点暗红，按慢呼吸起伏。</li><li>火簇 <b>15</b> 处、边火 <b>22</b> 处、煤缝 <b>20</b> 条，火舌高度 <b>×0.85</b>；色板 <b>灰烬冷褐</b></li><li>整盘搏动 <b>0.32Hz / 幅度 0.12</b></li><li>横摆倍率 <b>×0.8</b>（火舌被风抽的程度）</li><li>自检：空帧 <b>5</b> 帧、蓝像素 <b>0</b>、过曝 <b>0</b>、字区墨量峰值 <b>0.034</b></li></ul>
+</div></div>
+<div class="card"><div class="shot"><img src="assets/open_9_涅槃.gif" alt="归位之域"></div><div class="meta">
+<div class="law">009 涅槃 · 六阶场域技「归位」</div>
+<div class="dom">归位之域</div>
+<div class="motto">焚尽此身 · 方归其位</div>
+<ul><li>不走火红，整盘暖金白，盘面干净，像烧完之后留下的那一层。</li><li>火簇 <b>34</b> 处、边火 <b>40</b> 处、煤缝 <b>26</b> 条，火舌高度 <b>×1.00</b>；色板 <b>归位金白</b></li><li>自检：空帧 <b>2</b> 帧、蓝像素 <b>0</b>、过曝 <b>0</b>、字区墨量峰值 <b>0.040</b></li></ul>
+</div></div>
+</div>
+<h2>九域域技（开域触发点）</h2>
+<table>
+<tr><th>超能</th><th>域技</th><th>域</th><th>半径</th><th>存续</th><th>场内状态</th><th>冷却</th><th>代价</th></tr>
+<tr><td>001 引火</td><td><b>留温</b></td><td>余温之域</td><td>5.0</td><td>3.5s</td><td>burning 3.5s</td><td>30s</td><td>无</td></tr>
+<tr><td>002 薪火</td><td><b>续薪</b></td><td>续薪之域</td><td>5.2</td><td>4.0s</td><td>burning 3.0s</td><td>32s</td><td>无</td></tr>
+<tr><td>003 焚风</td><td><b>焦风</b></td><td>焦风之域</td><td>5.6</td><td>3.5s</td><td>slowness 3.0s</td><td>30s</td><td>无</td></tr>
+<tr><td>004 熔骨</td><td><b>熔窟</b></td><td>销骨之域</td><td>4.8</td><td>3.5s</td><td>burning 3.5s</td><td>30s</td><td>气血 10%</td></tr>
+<tr><td>005 燎原</td><td><b>原火</b></td><td>原火之域</td><td>6.0</td><td>4.0s</td><td>burning 4.0s</td><td>34s</td><td>无</td></tr>
+<tr><td>006 心火</td><td><b>心炉</b></td><td>心炉之域</td><td>4.6</td><td>4.0s</td><td>burning 3.5s</td><td>30s</td><td>气血 12%</td></tr>
+<tr><td>007 焚天</td><td><b>天焚</b></td><td>焚天之域</td><td>5.5</td><td>2.5s</td><td>burning 3.0s</td><td>24s</td><td>无</td></tr>
+<tr><td>008 余烬不熄</td><td><b>不熄</b></td><td>不熄之域</td><td>5.0</td><td>4.0s</td><td>burning 4.0s</td><td>28s</td><td>无</td></tr>
+<tr><td>009 涅槃</td><td><b>归位</b></td><td>归位之域</td><td>4.4</td><td>3.0s</td><td>shield 3.0s</td><td>36s</td><td>气血 15%</td></tr>
+</table>
+<h2>像素规格</h2>
+<table>
+<tr><th style="width:20%">部件</th><th>做法</th><th style="width:26%">数值</th></tr>
+<tr><td><span>地盘</span></td><td>椭圆焦土：由外向内提亮的 18 层同心填充，叠余烬星点、小火斑、外侧放射裂纹；分域换焦土底色与火簇密度</td><td><span>半径 224×80，盘心 (260,336)</span></td></tr>
+<tr><td><span>边界</span></td><td>双环 + 刻度 + 一道顺时针描亮弧；副环与内圈同步跟描</td><td><span>环径 230×85 / 220×77 / 130×46</span></td></tr>
+<tr><td><span>环带篆字</span></td><td>18 位小篆等分贴边，随环带缓慢绕行，边浮边转</td><td><span>字号 0.30 基准，明度 0.52</span></td></tr>
+<tr><td><span>盘内箴言</span></td><td>竖排三列自右向左；三列不在同一平面上：右列最近（大、亮、低），左列最远（小、暗、高），列内按字序再退一点</td><td><span>3 列 × 4 字，列距 72px</span></td></tr>
+<tr><td><span>立体感</span></td><td>按世界深度做透视：远的字小、扁、暗、微糊；字身往斜后错三层暗影做出厚度；前排火重绘一层压在箴言之上</td><td><span>纵深差 0–76px，厚度 3 层</span></td></tr>
+<tr><td><span>上升与淡出</span></td><td>每字一轮 2.4s 升 168px：起 0.16 周期淡入、0.48 周期后淡出、到顶散尽；12 字按读序错开 0.11s</td><td><span>2.4s / 轮，升 168px</span></td></tr>
+<tr><td><span>火焰</span></td><td>域内火簇三层配色：外缘暗红、体内橙、根部白热，梢头收尖甩尾；火堆/中火/小火三档尺度</td><td><span>火舌高 18–92px（乘分域倍率）</span></td></tr>
+<tr><td><span>边火</span></td><td>沿盘沿贴地火，随外环各自明灭，把边界烧成一圈火墙</td><td><span>高 10–26px，节奏 1.0–2.0 倍</span></td></tr>
+<tr><td><span>煤缝</span></td><td>盘面蜿蜒的发光裂口，火从地缝里透出来，明暗随呼吸</td><td><span>26 条，每 3–6 段</span></td></tr>
+<tr><td><span>火星</span></td><td>烬屑持续上飘，越往上越暗，过半带 2–3 点短尾</td><td><span>上升 70–130px</span></td></tr>
+</table>
+<div class="note">
+<p><b>这是离线渲染件，不是游戏内截图。</b>运行时按 <b>CombatFxArt.SealRows</b> 的 40×56 二值点阵烘字（崇羲篆体离线点阵，不含字体本体），不依赖任何字体渲染。</p>
+<p><b>缺字已绕开：</b>字模图集 1333 字里没有「燎」「涅」「槃」，所以第五域叫「原火之域」、第九域叫「归位之域」，九域 59 个用字全部命中。</p>
+<p><b>分域差异只在地，不在时序：</b>九域共用同一套开—驻—收节拍、同一套构图与字位；不一样的是这块地怎么烧——焦土底色、火簇疏密、火舌高度、边火强弱、煤缝亮度、横摆与搏动。</p>
+<p><b>待拍板：</b>域技占不占技巧栏（建议六阶自动开域、不占栏），以及 009 要不要补死亡钩子做真归位。</p>
+</div>
+<footer>火律九域 · 开域演出总览 · 九条成片对应名册第五批六阶场域技<br>渲染脚本 fx_rune_build/domain_open_demo.py ＋ 分域参数 fx_rune_build/domains/dom_&lt;n&gt;.json（PIL 离线，520×520 / 24fps / 134 帧）</footer>
+</div>
+</body>
+</html>

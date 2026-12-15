@@ -62,3 +62,11 @@ __pycache__/
 # 样板页素材（由 verification/scripts/build_samples.py 生成后上传平台托管）
 verification/assets/*.gif
 verification/assets/*.png
+# 开域总览页的 assets 是 verification/domain_motto/open_*.gif 的等比拷贝，不入库（避免 32M 重复）
+verification/domain_open_preview/assets/
+# 单文件内联页体量过大，按需本地生成
+verification/domain_open_preview/九域开域.html
+# 旧版开域成片（dom_/drift_/field_ 前缀）已被 open_* 取代
+verification/domain_motto/dom_*.gif
+verification/domain_motto/drift_*.gif
+verification/domain_motto/field_*.gif
