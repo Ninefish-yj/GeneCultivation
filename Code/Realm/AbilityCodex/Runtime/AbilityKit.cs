@@ -7,6 +7,9 @@ namespace Code.Realm.AbilityCodex
 {
     internal static class AbilityKit
     {
+        /// <summary>Utility 型（自身净化）要解掉的减益：只用既有状态白名单里的三个。</summary>
+        private static readonly string[] CleanseList = { "weakened", "slowness", "slow" };
+
         internal static float HealthCostRatio(AbilityCodexEntry pEntry)
         {
             switch (pEntry.CostKind)
@@ -104,6 +107,23 @@ namespace Code.Realm.AbilityCodex
                     catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] terrain " + ex.Message); }
                     AreaDamage(pCaster, pCenter, radius, damage * 0.4f);
                     AreaStatus(pCaster, pCenter, radius, status, statusDuration);
+                    break;
+
+                case AbilityEffectKind.Utility:
+                    // 自身净化（平心这类）：先解掉身上的削韧与减速，再补一点自愈。
+                    // 不取新状态 id，只用既有白名单里的减益。
+                    try
+                    {
+                        if (pCaster != null)
+                        {
+                            for (int i = 0; i < CleanseList.Length; i++)
+                                if (pCaster.hasStatus(CleanseList[i]))
+                                    Code.Core.DSStatusManager.RemoveStatus(pCaster, CleanseList[i]);
+                        }
+                    }
+                    catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] utility cleanse " + ex.Message); }
+                    try { DSAoEDamageManager.ApplyAreaHeal(pCaster, pCenter, radius, damage * 0.4f); }
+                    catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] utility heal " + ex.Message); }
                     break;
 
                 default:
