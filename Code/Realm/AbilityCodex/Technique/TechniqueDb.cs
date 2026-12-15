@@ -5,56 +5,31 @@ namespace Code.Realm.AbilityCodex
 {
     /// <summary>
     /// 招式表。当前只落火源一篇：每条招式以某条火律为前置途径，境界达标才可用。
-    /// 后续其它本源成篇时按同一结构追加，不改施放与界面。
+    /// 数据在 <see cref="TechniqueRoster"/>（纯行表，56 条），本类只负责映射成可施放的 <see cref="TechniqueDef"/>
+    /// 并提供按途径检索与资格判定；结算与演出复用既有管线，不复制第二套。
     /// </summary>
     public static class TechniqueDb
     {
-        private static readonly TechniqueDef[] _all =
+        private static readonly TechniqueDef[] _all = Map();
+
+        private static TechniqueDef[] Map()
         {
-            // 燎刃：引火途径的近身一击，刃上带火。
-            new TechniqueDef(
-                "tq_liaoren", "燎刃", "Blaze Edge",
-                "把余温压进刃口，贴上去的一下不只是砍，还烧。",
-                TechniqueId.Melee, "sprite_001", 1,
-                AbilityCostKind.None, 0f,
-                AbilityEffectKind.Damage, AbilityFxPattern.Burst,
-                "HandEmber", "HandScorch", 0xFF6A2B,
-                1.00f, 1.6f, 0.6f,
-                "burning", 2.5f, 3.0f, 1),
-
-            // 流矢：引火途径的远射，一道窄火线。
-            new TechniqueDef(
-                "tq_liushi", "流矢", "Ember Bolt",
-                "火不必等贴脸，把一点余温顺着手甩出去，就是一支箭。",
-                TechniqueId.Ranged, "sprite_001", 2,
-                AbilityCostKind.None, 0f,
-                AbilityEffectKind.Damage, AbilityFxPattern.Beam,
-                "HandScorch", "AtomBeam", 0xFF8C42,
-                1.10f, 1.2f, 0.5f,
-                "burning", 3.0f, 5.0f, 2),
-
-            // 灼环：薪火途径的落点，脚下推出成环的火，一片同时被烧（三阶只算落点，不留场）。
-            new TechniqueDef(
-                "tq_zhuohuan", "灼环", "Scorch Ring",
-                "一圈火从脚下推出去，扫过之处同时被烧，推完就散。",
-                TechniqueId.Field, "sprite_002", 3,
-                AbilityCostKind.BodyHeat, 0.03f,
-                AbilityEffectKind.Damage, AbilityFxPattern.Field,
-                "HandRuneRing", "HandEmbersFloat", 0xFF7A18,
-                0.90f, 1.90f, 6.0f,
-                "burning", 3.0f, 10.0f, 3),
-
-            // 灰步：焚风途径的身法，化灰移位，原地留下一道灼痕。
-            new TechniqueDef(
-                "tq_huibu", "灰步", "Ash Step",
-                "被焚风抽干的那一片空气还在，借它一步跨开，落脚处留灰。",
-                TechniqueId.Mobility, "sprite_003", 4,
-                AbilityCostKind.None, 0f,
-                AbilityEffectKind.Move, AbilityFxPattern.Wave,
-                "HandAsh", "HandEmber", 0xFF5E1A,
-                0.60f, 1.8f, 0.4f,
-                "weakened", 2.0f, 6.0f, 3),
-        };
+            TechniqueRow[] rows = TechniqueRoster.All;
+            TechniqueDef[] all = new TechniqueDef[rows.Length];
+            for (int i = 0; i < rows.Length; i++)
+            {
+                TechniqueRow r = rows[i];
+                all[i] = new TechniqueDef(
+                    r.Id, r.NameZh, r.NameEn, r.DescZh,
+                    r.Kind, r.RequireEntryId, r.RequireRealmTier,
+                    r.CostKind, r.CostValue,
+                    r.EffectKind, r.Pattern,
+                    r.Art, r.SecondaryArt, r.Rgb,
+                    r.Power, r.Radius, r.Duration,
+                    r.StatusId, r.StatusDuration, r.Cooldown, r.Tier);
+            }
+            return all;
+        }
 
         public static IReadOnlyList<TechniqueDef> All { get { return _all; } }
 

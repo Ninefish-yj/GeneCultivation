@@ -36,6 +36,9 @@
     <Compile Include="../Code/Combat/Fx/CodexFxEnvelope.cs" Link="Source/CodexFxEnvelope.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTechniqueTypes.cs" Link="Source/AbilityCodexTechniqueTypes.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/CodexTechnique.cs" Link="Source/CodexTechnique.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Technique/TechniqueRow.cs" Link="Source/TechniqueRow.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Technique/TechniqueRoster.cs" Link="Source/TechniqueRoster.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/Technique/Fire/TechniqueRows*.cs" Link="Source/TechniqueRows.%(Filename).cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Element.cs" Link="Source/AbilityCodexVariantData.Element.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Beast.cs" Link="Source/AbilityCodexVariantData.Beast.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/Variants/AbilityCodexVariantData.Body.cs" Link="Source/AbilityCodexVariantData.Body.cs" />

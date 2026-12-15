@@ -1,0 +1,82 @@
+namespace Code.Realm.AbilityCodex
+{
+    /// <summary>
+    /// 一条技巧的纯数据行：只放名册里的字段，不引用 Unity、不碰 Actor。
+    /// 好处是名册能在无引擎的单元测试里直接跑校验（条数、归属、clamp、状态白名单），
+    /// 由 <see cref="TechniqueDb"/> 在运行时映射成可施放的 <see cref="TechniqueDef"/>。
+    /// </summary>
+    public readonly struct TechniqueRow
+    {
+        public readonly string Id;
+        public readonly string NameZh;
+        public readonly string NameEn;
+        public readonly string DescZh;
+
+        public readonly TechniqueId Kind;
+        /// <summary>前置途径条目 id（如 sprite_001）。</summary>
+        public readonly string RequireEntryId;
+        /// <summary>境界门槛（1~13）。</summary>
+        public readonly int RequireRealmTier;
+        /// <summary>承载伤害曲线的阶位（1~6）。</summary>
+        public readonly int Tier;
+
+        public readonly AbilityCostKind CostKind;
+        public readonly float CostValue;
+
+        public readonly AbilityEffectKind EffectKind;
+        public readonly AbilityFxPattern Pattern;
+
+        public readonly string Art;
+        public readonly string SecondaryArt;
+        public readonly uint Rgb;
+
+        public readonly float Power;
+        public readonly float Radius;
+        public readonly float Duration;
+        /// <summary>施加的状态 id；无状态为 null。</summary>
+        public readonly string StatusId;
+        public readonly float StatusDuration;
+        public readonly float Cooldown;
+
+        public TechniqueRow(
+            string pId, string pNameZh, string pNameEn, string pDescZh,
+            TechniqueId pKind, string pRequireEntryId, int pRequireRealmTier, int pTier,
+            AbilityCostKind pCostKind, float pCostValue,
+            AbilityEffectKind pEffectKind, AbilityFxPattern pPattern,
+            string pArt, string pSecondaryArt, uint pRgb,
+            float pPower, float pRadius, float pDuration,
+            string pStatusId, float pStatusDuration, float pCooldown)
+        {
+            Id = pId;
+            NameZh = pNameZh;
+            NameEn = pNameEn;
+            DescZh = pDescZh;
+            Kind = pKind;
+            RequireEntryId = pRequireEntryId;
+            RequireRealmTier = pRequireRealmTier;
+            Tier = pTier;
+            CostKind = pCostKind;
+            CostValue = pCostValue;
+            EffectKind = pEffectKind;
+            Pattern = pPattern;
+            Art = pArt;
+            SecondaryArt = pSecondaryArt;
+            Rgb = pRgb;
+            Power = pPower;
+            Radius = pRadius;
+            Duration = pDuration;
+            StatusId = pStatusId;
+            StatusDuration = pStatusDuration;
+            Cooldown = pCooldown;
+        }
+
+        /// <summary>
+        /// 六阶场域技：不开域只算落点，开了就是域的入口。
+        /// 它不占技巧栏（每域自动开、常驻），只在技能库里带「域」标可查。
+        /// </summary>
+        public bool IsDomain
+        {
+            get { return RequireRealmTier >= 6 && Pattern == AbilityFxPattern.Field; }
+        }
+    }
+}

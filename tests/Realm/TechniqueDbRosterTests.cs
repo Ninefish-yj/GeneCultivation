@@ -1,0 +1,170 @@
+using System.Collections.Generic;
+using Code.Realm.AbilityCodex;
+using Xunit;
+
+namespace GeneCultivation.Tests
+{
+    /// <summary>
+    /// 火篇 56 条技巧名册的硬约束：条数与分布、id/名唯一、归属合法、数值落在引擎 clamp 内、状态全在白名单。
+    /// 走纯数据行表（TechniqueRow），不依赖 Unity，红一条就说明名册与代码走偏了。
+    /// </summary>
+    public class TechniqueRosterTests
+    {
+        private static readonly string[] Whitelist =
+        {
+            "burning", "poisoned", "frozen", "stunned", "slowness", "shield",
+            "rage", "dodge", "weakened", "slow", "ds_rooted",
+        };
+
+        private static readonly string[] Entries =
+        {
+            "sprite_001", "sprite_002", "sprite_003", "sprite_004", "sprite_005",
+            "sprite_006", "sprite_007", "sprite_008", "sprite_009",
+        };
+
+        // 九律分布：9/7/8/6/6/6/5/5/4
+        private static readonly int[] Expected = { 9, 7, 8, 6, 6, 6, 5, 5, 4 };
+
+        [Fact]
+        public void Total_Is_56()
+        {
+            Assert.Equal(56, TechniqueRoster.All.Length);
+        }
+
+        [Fact]
+        public void Law_Distribution_Matches_Roster()
+        {
+            var count = new Dictionary<string, int>();
+            for (int i = 0; i < TechniqueRoster.All.Length; i++)
+            {
+                string entry = TechniqueRoster.All[i].RequireEntryId;
+                int n;
+                count.TryGetValue(entry, out n);
+                count[entry] = n + 1;
+            }
+            for (int i = 0; i < Entries.Length; i++)
+            {
+                int got;
+                count.TryGetValue(Entries[i], out got);
+                Assert.Equal(Expected[i], got);
+            }
+            Assert.Equal(9, count.Count);
+        }
+
+        [Fact]
+        public void Ids_And_Names_Are_Unique()
+        {
+            var ids = new HashSet<string>();
+            var names = new HashSet<string>();
+            for (int i = 0; i < TechniqueRoster.All.Length; i++)
+            {
+                TechniqueRow r = TechniqueRoster.All[i];
+                Assert.False(string.IsNullOrEmpty(r.Id));
+                Assert.True(ids.Add(r.Id), "重复 id：" + r.Id);
+                Assert.True(names.Add(r.NameZh), "重名：" + r.NameZh);
+            }
+        }
+
+        [Fact]
+        public void Every_Row_Has_Text_And_Art()
+        {
+            for (int i = 0; i < TechniqueRoster.All.Length; i++)
+            {
+                TechniqueRow r = TechniqueRoster.All[i];
+                Assert.False(string.IsNullOrWhiteSpace(r.NameZh), r.Id);
+                Assert.False(string.IsNullOrWhiteSpace(r.NameEn), r.Id);
+                Assert.False(string.IsNullOrWhiteSpace(r.DescZh), r.Id);
+                Assert.False(string.IsNullOrWhiteSpace(r.Art), r.Id);
+                Assert.False(string.IsNullOrWhiteSpace(r.SecondaryArt), r.Id);
+                Assert.True(r.Rgb != 0, r.Id);
+                Assert.NotEqual(TechniqueId.None, r.Kind);
+            }
+        }
+
+        [Fact]
+        public void Values_Fit_Engine_Clamps()
+        {
+            for (int i = 0; i < TechniqueRoster.All.Length; i++)
+            {
+                TechniqueRow r = TechniqueRoster.All[i];
+                Assert.True(r.RequireRealmTier >= 1 && r.RequireRealmTier <= 13, r.Id + " 门槛越界");
+                Assert.True(r.Tier >= 1 && r.Tier <= 6, r.Id + " 阶位越界");
+                Assert.True(r.Radius >= 1.2f && r.Radius <= 7f, r.Id + " radius=" + r.Radius);
+                Assert.True(r.Cooldown >= 0f, r.Id);
+                Assert.True(r.Power >= 0f, r.Id);
+                if (string.IsNullOrEmpty(r.StatusId)) continue;
+                bool ok = false;
+                for (int k = 0; k < Whitelist.Length; k++) if (Whitelist[k] == r.StatusId) ok = true;
+                Assert.True(ok, r.Id + " 状态不在白名单：" + r.StatusId);
+            }
+        }
+
+        [Fact]
+        public void Status_Durations_Fit_Per_Scope_Clamp()
+        {
+            for (int i = 0; i < TechniqueRoster.All.Length; i++)
+            {
+                TechniqueRow r = TechniqueRoster.All[i];
+                if (string.IsNullOrEmpty(r.StatusId)) continue;
+                if (r.Pattern == AbilityFxPattern.Field)
+                    Assert.True(r.StatusDuration >= 1f && r.StatusDuration <= 4f, r.Id + " 场域状态=" + r.StatusDuration);
+                else
+                    Assert.True(r.StatusDuration >= 0.5f && r.StatusDuration <= 12f, r.Id + " 状态=" + r.StatusDuration);
+            }
+        }
+
+        [Fact]
+        public void Six_Tier_Field_Techniques_Cover_Eight_Domains()
+        {
+            var hit = new HashSet<string>();
+            int n = 0;
+            for (int i = 0; i < TechniqueRoster.All.Length; i++)
+            {
+                TechniqueRow r = TechniqueRoster.All[i];
+                if (r.RequireRealmTier < 6 || r.Pattern != AbilityFxPattern.Field) continue;
+                n++;
+                hit.Add(r.RequireEntryId);
+            }
+            Assert.Equal(9, n);
+            Assert.Equal(9, hit.Count);
+        }
+
+        [Fact]
+        public void Cost_Kinds_Are_Legal()
+        {
+            for (int i = 0; i < TechniqueRoster.All.Length; i++)
+            {
+                TechniqueRow r = TechniqueRoster.All[i];
+                if (r.CostKind == AbilityCostKind.None) Assert.Equal(0f, r.CostValue);
+                else Assert.True(r.CostValue > 0f && r.CostValue <= 0.5f, r.Id + " 耗值=" + r.CostValue);
+            }
+        }
+
+        [Fact]
+        public void Domain_Techniques_Are_Eight_To_Nine_And_Never_Fill_The_Bar()
+        {
+            // 六阶域技一律不进技巧栏（自动开域），所以每律「可上栏」条数必须落在 9 格内。
+            var slotted = new Dictionary<string, int>();
+            int domains = 0;
+            for (int i = 0; i < TechniqueRoster.All.Length; i++)
+            {
+                TechniqueRow r = TechniqueRoster.All[i];
+                if (r.IsDomain) { domains++; continue; }
+                int n;
+                slotted.TryGetValue(r.RequireEntryId, out n);
+                slotted[r.RequireEntryId] = n + 1;
+            }
+            Assert.Equal(9, domains);
+            foreach (KeyValuePair<string, int> kv in slotted)
+                Assert.True(kv.Value <= 9, kv.Key + " 可上栏 " + kv.Value + " 条，超过 9 格");
+        }
+
+        [Fact]
+        public void Find_Resolves_ById_And_Misses_Cleanly()
+        {
+            Assert.Equal("tq_liaoren", TechniqueRoster.Find("tq_liaoren").Id);
+            Assert.Null(TechniqueRoster.Find("tq_nope").Id);
+            Assert.Null(TechniqueRoster.Find(null).Id);
+        }
+    }
+}
