@@ -70,3 +70,9 @@ verification/domain_open_preview/九域开域.html
 verification/domain_motto/dom_*.gif
 verification/domain_motto/drift_*.gif
 verification/domain_motto/field_*.gif
+
+# 像素特效逐帧(ppm)与统一重渲工作目录：供本地复现，不入库（体量大，可用 render_all56.sh 重生成）
+/out/
+verification/tech37/**/frames/
+verification/tech37/**/_plain/
+verification/tech37/**/*.log
