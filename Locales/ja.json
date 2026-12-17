@@ -3016,6 +3016,8 @@
   "fire_proof": "火適応",
   "freeze_proof": "氷適応",
   "EnableGeneEditorDebug Description": "遺伝子エディタのデバッグ情報（染色体/座位/ボタン取付とレイアウトログ）を開く、排障時のみ使用",
+  "EnableTechniqueDemo": "演武ボタン",
+  "EnableTechniqueDemo Description": "左上の演武ボタンと F8：任意の生存単位で近接・身法の技モーションを順に再生します。オフにするとボタン非表示・F8 無効、通常の発動には影響しません。",
   "EnableRichFx": "豊富なエフェクト",
   "EnableRichFx Description": "オン：多層の図元を重ねる（命中星/閃光点/より大きいサイズ上限）；オフ：省性能",
   "EnableFocusCinema": "ハイライト演出",

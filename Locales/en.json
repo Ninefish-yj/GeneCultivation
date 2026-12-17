@@ -3006,6 +3006,8 @@
   "fire_proof": "Fire Adapted",
   "freeze_proof": "Frost Adapted",
   "EnableGeneEditorDebug Description": "Verbose gene-editor diagnostics (chromosome/locus/button mounting and layout logs). Use while troubleshooting; keep off for normal play.",
+  "EnableTechniqueDemo": "Demo moves button",
+  "EnableTechniqueDemo Description": "Top-left demo button and F8: plays melee and mobility move animations on any selected living unit. Off: button hidden, F8 ignored, normal casting unaffected.",
   "EnableRichFx": "Rich effects",
   "EnableRichFx Description": "On: layered extra sprites (hit star, sparkles, larger size cap). Off: better performance.",
   "EnableFocusCinema": "Focus cinema",

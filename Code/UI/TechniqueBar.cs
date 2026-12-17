@@ -155,7 +155,7 @@ namespace Code.UI
             catch (Exception ex) { DSDebug.Verbose("[TechBar] lib: " + ex.Message); }
 
             // F8 演武：选中任意单位（不必入修行）即可依次演示 9 条近战/身法招式动作。
-            if (Input.GetKeyDown(KeyCode.F8))
+            if (Code.Core.GeneCultivationConfig.EnableTechniqueDemo && Input.GetKeyDown(KeyCode.F8))
             {
                 try { Code.Combat.Moves.TechniqueDemo.Toggle(SelectedUnit.unit); }
                 catch (Exception ex) { DSDebug.Verbose("[TechBar] demo: " + ex.Message); }
@@ -194,6 +194,10 @@ namespace Code.UI
 
             float s = TechniqueBarLayout.Scale;
             float pad = TechniqueBarLayout.Pad * s;
+
+            // 演武按钮固定在左上角，两种状态都在同一处，不随栏出现/消失跳位置。
+            if (Code.Core.GeneCultivationConfig.EnableTechniqueDemo) DrawDemoCorner(s);
+
             if (_unit != null)
             {
                 float slot = TechniqueBarLayout.Slot * s;
@@ -211,7 +215,7 @@ namespace Code.UI
                 for (int i = 0; i < MaxSlots; i++)
                     DrawSlot(i, new Rect(sx + i * (slot + gap), sy, slot, slot), s);
 
-                // 栏右侧的附按钮：触屏设备没有键盘，开技巧库、开演武都在这里点。
+                // 栏右侧的附按钮：触屏设备没有键盘，开技巧库在这里点。
                 float bh = barH - pad * 2f;
                 float bx = x0 + barW + 8f * s;
                 Rect libR = new Rect(bx, y0 + pad, 48f * s, bh);
@@ -219,23 +223,17 @@ namespace Code.UI
                 {
                     try { TechniqueLibraryPanel.Toggle(this, _unit, _known); }
                     catch (Exception ex) { DSDebug.Verbose("[TechBar] lib: " + ex.Message); }
-                    return;
                 }
-                Rect demoR = new Rect(bx + libR.width + 6f * s, y0 + pad, 68f * s, bh);
-                if (DrawAuxButton(demoR, Code.Combat.Moves.TechniqueDemo.IsActive ? "停止" : "演武", s,
-                        Code.Combat.Moves.TechniqueDemo.IsActive))
-                {
-                    ToggleDemo();
-                }
-                return;
             }
+        }
 
-            // 未入修行 / 未选到可上栏的单位：只在底部中央留一个「演武」按钮，
-            // 选中任意存活单位都能点（演武不校验境界与途径）。
-            float aw = 88f * s;
-            float ah = 40f * s;
-            Rect soloR = new Rect((Screen.width - aw) * 0.5f, Screen.height - ah - 28f * s, aw, ah);
-            if (DrawAuxButton(soloR, Code.Combat.Moves.TechniqueDemo.IsActive ? "停止" : "演武", s,
+        /// <summary>左上角的演武按钮：贴在屏幕左上，不压战场中心；演武中显示「停止」。</summary>
+        private void DrawDemoCorner(float pScale)
+        {
+            float aw = 76f * pScale;
+            float ah = 34f * pScale;
+            Rect r = new Rect(10f * pScale, 10f * pScale, aw, ah);
+            if (DrawAuxButton(r, Code.Combat.Moves.TechniqueDemo.IsActive ? "停止" : "演武", pScale,
                     Code.Combat.Moves.TechniqueDemo.IsActive))
                 ToggleDemo();
         }

@@ -327,6 +327,12 @@
       "Type": "SWITCH",
       "BoolVal": false,
       "Callback": "GeneCultivationConfig:ShowPerfPanelCallBack"
+    },
+    {
+      "Id": "EnableTechniqueDemo",
+      "Type": "SWITCH",
+      "BoolVal": true,
+      "Callback": "GeneCultivationConfig:EnableTechniqueDemoCallBack"
     }
   ]
 }

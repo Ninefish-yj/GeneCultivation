@@ -3016,6 +3016,8 @@
   "fire_proof": "Adapté au feu",
   "freeze_proof": "Adapté au givre",
   "EnableGeneEditorDebug Description": "Verbose gene-editor diagnostics (chromosome/locus/button mounting and layout logs). Use while troubleshooting; keep off for normal play.",
+  "EnableTechniqueDemo": "Bouton démo",
+  "EnableTechniqueDemo Description": "Bouton de démonstration en haut à gauche et F8 : joue les techniques de mêlée et de déplacement sur une unité vivante sélectionnée. Désactivé : bouton masqué, F8 ignoré, lancement normal inchangé.",
   "EnableRichFx": "Effets riches",
   "EnableRichFx Description": "On: layered extra sprites (hit star, sparkles, larger size cap). Off: better performance.",
   "EnableFocusCinema": "Cinematique de focus",

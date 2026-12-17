@@ -3017,6 +3017,8 @@
   "fire_proof": "防火适应",
   "freeze_proof": "防冻适应",
   "EnableGeneEditorDebug Description": "打开基因编辑器的调试信息（染色体/位点/按钮挂载与布局日志），排错时用，正常游玩保持关闭",
+  "EnableTechniqueDemo": "演武按钮",
+  "EnableTechniqueDemo Description": "左上角演示按钮与 F8：选中任意存活单位依次演示近战与身法招式动作；关掉后按钮隐藏、F8 不响应，正常施放不受影响。",
   "EnableRichFx": "丰富特效模式",
   "EnableRichFx Description": "开：多层图元叠加（命中星/闪光点/更大尺寸上限）；关：更省性能",
   "EnableFocusCinema": "高光聚焦演出",

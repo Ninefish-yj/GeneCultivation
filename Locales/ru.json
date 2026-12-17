@@ -3016,6 +3016,8 @@
   "fire_proof": "Огнеупор",
   "freeze_proof": "Морозоустойчив",
   "EnableGeneEditorDebug Description": "Verbose gene-editor diagnostics (chromosome/locus/button mounting and layout logs). Use while troubleshooting; keep off for normal play.",
+  "EnableTechniqueDemo": "Кнопка показа",
+  "EnableTechniqueDemo Description": "Кнопка показа в левом верхнем углу и F8: поочерёдно проигрывает анимации ближних и подвижных техник на выбранном живом юните. Выкл.: кнопка скрыта, F8 не работает, обычное применение не меняется.",
   "EnableRichFx": "Богатые эффекты",
   "EnableRichFx Description": "On: layered extra sprites (hit star, sparkles, larger size cap). Off: better performance.",
   "EnableFocusCinema": "Кинематографичный фокус",

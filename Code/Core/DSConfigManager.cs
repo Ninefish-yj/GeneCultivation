@@ -53,6 +53,9 @@ namespace Code.Core
         /// <summary>技巧栏：选中已入修行的单位时底部出现招式槽（1~9 释放，R 开技能库）。</summary>
         public static bool EnableTechniqueBar = true;
 
+        /// <summary>演武：左上角的演示按钮与 F8；关掉后按钮不显示、F8 不响应，正常施放不受影响。</summary>
+        public static bool EnableTechniqueDemo = true;
+
 
         public static float CultivationRateMultiplier = 3.0f;
         public static float DifficultyScale = 1.0f;
@@ -177,6 +180,17 @@ namespace Code.Core
             EnableTechniqueBar = newValue;
             try { Code.UI.TechniqueBarHost.Apply(); } catch { }
             try { DSDebug.Verbose("[GeneCultivation] 技巧栏: " + (newValue ? "开" : "关")); } catch { }
+        }
+
+        public static void EnableTechniqueDemoCallBack(bool newValue)
+        {
+            EnableTechniqueDemo = newValue;
+            if (!newValue)
+            {
+                try { if (Code.Combat.Moves.TechniqueDemo.IsActive) Code.Combat.Moves.TechniqueDemo.Toggle(null); } catch { }
+            }
+            try { Code.UI.TechniqueBarHost.Apply(); } catch { }
+            try { DSDebug.Verbose("[GeneCultivation] 演武按钮: " + (newValue ? "开" : "关")); } catch { }
         }
 
         public static void EnablePerfProbeCallBack(bool newValue)

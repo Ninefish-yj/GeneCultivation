@@ -3016,6 +3016,8 @@
   "fire_proof": "화 적응",
   "freeze_proof": "빙 적응",
   "EnableGeneEditorDebug Description": "유전자 편집기 디버그 정보(염색체/좌위/버튼 부착과 레이아웃 로그) 열기, 문제 해결 시만 사용",
+  "EnableTechniqueDemo": "시연 버튼",
+  "EnableTechniqueDemo Description": "좌측 상단 시연 버튼과 F8: 선택한 생존 유닛에서 근접·신법 기술 동작을 차례로 재생합니다. 끄면 버튼이 숨겨지고 F8이 반응하지 않으며, 일반 시전은 영향받지 않습니다.",
   "EnableRichFx": "풍부한 효과",
   "EnableRichFx Description": "켜기: 다층 도형 겹침(명중별/반짝임/더 큰 크기 상한); 끄기: 성능 절약",
   "EnableFocusCinema": "하이라이트 포커스 연출",

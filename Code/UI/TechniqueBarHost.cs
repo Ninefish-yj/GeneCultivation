@@ -17,7 +17,7 @@ namespace Code.UI
         /// <summary>帧驱动调用：开关打开就确保挂着，关掉就摘。</summary>
         public static void Ensure()
         {
-            if (Code.Core.GeneCultivationConfig.EnableTechniqueBar)
+            if (Wanted())
             {
                 if (_bar != null) return;
                 Mount();
@@ -29,8 +29,15 @@ namespace Code.UI
         /// <summary>开关回调直接调用：立刻生效，不等下一帧。</summary>
         internal static void Apply()
         {
-            if (Code.Core.GeneCultivationConfig.EnableTechniqueBar) Mount();
+            if (Wanted()) Mount();
             else Dismount();
+        }
+
+        /// <summary>要不要挂这个宿主：技巧栏或演武按钮任一开着都得挂着（两个开关互相独立）。</summary>
+        private static bool Wanted()
+        {
+            return Code.Core.GeneCultivationConfig.EnableTechniqueBar
+                || Code.Core.GeneCultivationConfig.EnableTechniqueDemo;
         }
 
         private static void Mount()
