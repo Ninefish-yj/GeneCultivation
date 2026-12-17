@@ -226,10 +226,174 @@ def board(items, frames_root, out):
     return out
 
 
+# ── 实机口径对照（v1.5.6）：预览帧 + 32px=1格 网格 + 1格高单位剪影 + 地面基线 + 锚点十字 ──
+FXDIR = os.path.join(REPO, "Code", "Combat", "Fx", "PixelFx")
+GAUGE = os.path.join(REPO, "verification", "assets", "tech56_gauge")
+TILE = 32          # 世界贴片口径：32 个特效像素 = 1 格（PxStage.WorldTilesOf）
+GAUGE_SCALE = 2    # 对照图放大 2× 便于看网格与剪影
+
+
+def load_fx_meta():
+    """从 PxEffectMeta 注册行取出每条特效的 W/H/Ox/Oy/Bg（与渲染器/模组同源，避免另写一份数字）。
+    有的薄类直接写字面量，有的用 FrameW/FrameH/FrameOx/FrameOy 常量——两种都认（常量从同文件 const 解析）。"""
+    import re
+    arg = r"([\w.]+?)(?:f)?"
+    pat = re.compile(
+        r'new\s+PxEffectMeta\(\s*"([^"]+)"\s*,\s*"[^"]*"\s*,\s*' + r"\s*,\s*".join([arg] * 6) +
+        r'\s*,\s*"([\w-]+)"\s*\)', re.S)
+    cpat = re.compile(r'const\s+(?:int|float)\s+(\w+)\s*=\s*([\d.]+)f?\s*;')
+
+    def num(tok, consts):
+        tok = tok.strip()
+        if tok in consts:
+            return consts[tok]
+        return float(tok.rstrip("f"))
+
+    out = {}
+    for fn in glob.glob(os.path.join(FXDIR, "*.cs")):
+        with open(fn, encoding="utf-8") as fh:
+            txt = fh.read()
+        consts = {m.group(1): float(m.group(2)) for m in cpat.finditer(txt)}
+        for m in pat.finditer(txt):
+            try:
+                w, h, ox, oy = (int(round(num(m.group(i), consts))) for i in (2, 3, 4, 5))
+                dur = float(num(m.group(6), consts))
+                fps = int(round(num(m.group(7), consts)))
+            except (ValueError, TypeError):
+                continue
+            out[m.group(1)] = {"w": w, "h": h, "ox": ox, "oy": oy, "dur": dur, "fps": fps, "bg": m.group(8)}
+    return out
+
+
+def load_anchors():
+    """技巧 → 锚点/缩放：从 PxTechniqueTable.cs 逐行取值（tq_* → fx id / scale / PxAnchor）。"""
+    import re
+    pat = re.compile(r'\{\s*"(tq_\w+)"\s*,\s*new\[\]\s*\{\s*new PxLayerSpec\(\s*"([^"]+)"\s*,\s*([\d.]+)f\s*,\s*([\d.]+)f\s*,\s*([\d.]+)f\s*,\s*([\d.]+)f\s*,\s*PxAnchor\.(\w+)\s*,\s*(true|false)\s*\)')
+    with open(os.path.join(FXDIR, "PxTechniqueTable.cs"), encoding="utf-8") as fh:
+        txt = fh.read()
+    out = {}
+    for m in pat.finditer(txt):
+        out[m.group(1)] = {"fx": m.group(2), "scale": float(m.group(4)), "anchor": m.group(7),
+                           "main": m.group(8) == "true"}
+    return out
+
+
+def _peak_index(plain_dir, n):
+    """峰值帧下标：在 _plain 帧（无背景，只有特效点亮）里取点亮像素最多的一帧。ground 帧背景本身有亮度，不能直接量。"""
+    pf = sorted(glob.glob(os.path.join(plain_dir, "f*.ppm")))
+    if len(pf) != n or n == 0:
+        return n // 2 if n else 0
+    best, bi = -1, 0
+    for i, f in enumerate(pf):
+        im = Image.open(f).convert("RGB")
+        c = sum(1 for (r, g, b) in im.getdata() if r + g + b > 24)
+        if c > best:
+            best, bi = c, i
+    return bi
+
+
+def _dash_line(dr, x0, y0, x1, y1, fill, dash=8, gap=6, width=1):
+    if x0 == x1:
+        y = min(y0, y1)
+        ye = max(y0, y1)
+        while y < ye:
+            dr.line([(x0, y), (x0, min(ye, y + dash))], fill=fill, width=width)
+            y += dash + gap
+    else:
+        x = min(x0, x1)
+        xe = max(x0, x1)
+        while x < xe:
+            dr.line([(x, y0), (min(xe, x + dash), y0)], fill=fill, width=width)
+            x += dash + gap
+
+
+def gauge(suffix, meta, anchor, frame_dir, out, plain_dir=None, order=34, unit="自身脚下"):
+    """实机口径对照帧：取活动峰值帧按 2× 最近邻放大，叠 1 格(=32px) 网格、地面基线、锚点十字、
+    1 格高(32px)单位剪影；底部标注贴图格数/锚点/排序层。只加标注，不改特效像素。"""
+    files = sorted(glob.glob(os.path.join(frame_dir, "f*.ppm")))
+    if not files:
+        return None
+    src = files[_peak_index(plain_dir or os.path.join(os.path.dirname(frame_dir), "_plain"), len(files))]
+    S = GAUGE_SCALE
+    w, h, ox, oy = meta["w"], meta["h"], meta["ox"], meta["oy"]
+    im = Image.open(src).convert("RGB").resize((w * S, h * S), Image.NEAREST)
+    ov = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    dr = ImageDraw.Draw(ov)
+    # 1 格 = 32px 网格（以锚点为原点向四周铺）
+    gcol = (150, 170, 235, 70)
+    k = -6
+    while ox + k * TILE * S < w * S:
+        x = (ox + k * TILE) * S
+        if 0 <= x < w * S:
+            _dash_line(dr, x, 0, x, h * S, gcol, dash=8, gap=8)
+        k += 1
+    k = -6
+    while oy + k * TILE * S < h * S:
+        y = (oy + k * TILE) * S
+        if 0 <= y < h * S:
+            _dash_line(dr, 0, y, w * S, y, gcol, dash=8, gap=8)
+        k += 1
+    # 地面基线（贴地 pivot 把画布 y=Oy 这条线钉在锚点上）
+    dr.line([(0, oy * S), (w * S, oy * S)], fill=(120, 190, 255, 170), width=2)
+    # 单位剪影：1 格高（32px）的人形，脚踩基线、中轴对准锚点
+    sil = (120, 190, 255, 130)
+    dr.ellipse([(ox - 4) * S, (oy - 32) * S, (ox + 4) * S, (oy - 23) * S], fill=sil)
+    dr.rectangle([(ox - 5) * S, (oy - 23) * S, (ox + 5) * S - 1, (oy - 11) * S - 1], fill=sil)
+    dr.rectangle([(ox - 4) * S, (oy - 11) * S, (ox - 1) * S - 1, oy * S - 1], fill=sil)
+    dr.rectangle([(ox + 1) * S, (oy - 11) * S, (ox + 4) * S - 1, oy * S - 1], fill=sil)
+    # 锚点十字
+    ax, ay = ox * S, oy * S
+    dr.line([(ax - 10, ay), (ax + 10, ay)], fill=(255, 120, 90, 230), width=2)
+    dr.line([(ax, ay - 10), (ax, ay + 10)], fill=(255, 120, 90, 230), width=2)
+    # 左上角 1 格比例尺
+    dr.line([(10, 16), (10 + TILE * S, 16)], fill=(200, 210, 235, 220), width=2)
+    dr.line([(10, 11), (10, 21)], fill=(200, 210, 235, 220), width=2)
+    dr.line([(10 + TILE * S, 11), (10 + TILE * S, 21)], fill=(200, 210, 235, 220), width=2)
+    im = Image.alpha_composite(im.convert("RGBA"), ov).convert("RGB")
+    tiles_w, tiles_h = w / float(TILE), h / float(TILE)
+    band = 80
+    out_im = Image.new("RGB", (w * S, h * S + band), (14, 12, 11))
+    out_im.paste(im, (0, 0))
+    dd = ImageDraw.Draw(out_im)
+    f1, f2 = _font(12), _font(11)
+
+    def fit(txt, font, maxw):
+        while txt and dd.textlength(txt, font=font) > maxw:
+            txt = txt[:-1]
+        return txt
+
+    lines = [
+        (f1, (232, 222, 208), "实机口径 · 2× 放大图 · 虚线 1 格=32px（左上=1格）· 贴图 %d×%d px = %.1f×%.1f 格 · order %d"
+         % (w, h, tiles_w, tiles_h, order)),
+        (f2, (154, 145, 133), "蓝线=地面基线 y=Oy=%d（钉在锚点）· 蓝色人形=1格高 32px 单位剪影（脚踩基线）· 橙十字=锚点：%s" % (oy, unit)),
+        (f2, (154, 145, 133), "pivot=(0.5, %d/%d=%.3f) 贴地对齐 · 世界宽=W/32×1=%.1f 格 · 排序层 34 主 / 30 副 / 8 贴地"
+         % (oy, h, oy / float(h), tiles_w)),
+    ]
+    yy = h * S + 6
+    for font, col, txt in lines:
+        dd.text((8, yy), fit(txt, font, w * S - 16), font=font, fill=col)
+        yy += 23
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    out_im.save(out)
+    return out
+
+
 def b64(path):
     with open(path, "rb") as fh:
         return base64.b64encode(fh.read()).decode("ascii")
 
+
+CALIB = """
+<details class="calib" open><summary>实机口径（v1.5.6 预览对齐）· 点右上「实机口径」按钮，卡片换成带网格/剪影/基线的对照帧</summary>
+<ul>
+<li><b>尺寸</b>：1 个特效像素 = 1 个世界像素，<b>32 px = 1 格</b>；贴片世界宽度 = meta.W / 32 × 层缩放（56 条全部 scale=1，例：288×190 画布 = 9.0 × 5.94 格）。</li>
+<li><b>锚点</b>：Self = 施法者脚下；Target = 落点；Ground = 落点地面（ctx.Center 下扣 0.35 格落到脚下）；Hand = 施法者手位 self+(0.15, 0.35) 格。</li>
+<li><b>贴地 pivot</b>：地面类特效（meta.Bg=="ground"）pivot = (0.5, Oy/H)，画布地面线 y=Oy 钉在锚点上；Hand 层例外取中心 (0.5, 0.5)。</li>
+<li><b>排序层</b>：order 34 = 主层，30 = 副层，8 = 贴地层（同一 ScreenLayer 内值越大越靠前；贴地层压在角色脚下、主层之上）。</li>
+<li><b>zoom 观感</b>：默认 32px/格（zoom 1×）时与 GIF 原生像素 1:1；镜头放大 2× 时像素等比翻倍（最近邻，实机为点采样），观感一致、只是更粗；预览 GIF 是 0.8× 缩绘，<b>真实密度以原生 30fps 全尺寸 GIF 为准</b>。</li>
+<li><b>对照帧怎么读</b>：虚线网格 1 格 = 32px（左上比例尺 = 1 格）；蓝线 = 地面基线；蓝色人形 = 1 格高（32px）单位剪影，脚踩基线、中轴对准锚点；橙十字 = 锚点；底部一行写明贴图格数 / order / pivot。</li>
+</ul></details>
+"""
 
 CSS = """
 :root{--bg:#0d0b0a;--card:#171312;--line:#2a2320;--ink:#e9e0d2;--dim:#9a8d7e;--hot:#ff9b4a}
@@ -263,6 +427,14 @@ body.blind .card::after{content:"遮名字：只看发生了什么";position:abs
 #stage .p{color:#c9b9a5;margin:8px 0}
 #stage .d{color:var(--dim);font-size:12.5px}
 #stage .close{float:right}
+#stage .gcap{color:var(--dim);font-size:12px;margin:14px 0 6px}
+.card img.gaugeimg{display:none}
+body.gauge .card img.gifimg{display:none}
+body.gauge .card img.gaugeimg{display:block}
+details.calib{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 18px}
+details.calib summary{cursor:pointer;font-size:13px;font-weight:600;color:#e9c9a0}
+details.calib ul{margin:8px 0 0;padding-left:18px;color:#c9b9a5;font-size:12.5px;line-height:1.75}
+details.calib b{color:var(--ink)}
 """
 
 JS = """
@@ -270,6 +442,7 @@ const cards=[...document.querySelectorAll('.card')];
 const stage=document.getElementById('stage');
 cards.forEach(c=>c.addEventListener('click',()=>{
   document.getElementById('stageImg').src=c.dataset.gif;
+  document.getElementById('stageGauge').src=c.dataset.gauge||'';
   document.getElementById('stageT').textContent=c.dataset.name+'  '+c.dataset.id;
   document.getElementById('stageP').textContent=c.dataset.ph;
   document.getElementById('stageD').textContent=c.dataset.nums;
@@ -282,6 +455,12 @@ document.getElementById('btnBlind').addEventListener('click',e=>{
 });
 stage.addEventListener('click',e=>{if(e.target===stage||e.target.classList.contains('close'))stage.classList.remove('on')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')stage.classList.remove('on')});
+document.getElementById('btnGauge').addEventListener('click',e=>{
+  document.body.classList.toggle('gauge');
+  e.currentTarget.classList.toggle('on');
+  e.currentTarget.textContent=document.body.classList.contains('gauge')?'实机口径：开':'实机口径：关';
+});
+cards.forEach(c=>{if(c.dataset.gauge)document.getElementById('stageGauge').src=c.dataset.gauge});
 document.querySelectorAll('.lawBtn').forEach(b=>b.addEventListener('click',()=>{
   const on=b.classList.contains('on');
   document.querySelectorAll('.lawBtn').forEach(x=>x.classList.remove('on'));
@@ -294,6 +473,9 @@ document.querySelectorAll('.lawBtn').forEach(b=>b.addEventListener('click',()=>{
 def main():
     laws = load_roster()
     os.makedirs(ASSETS, exist_ok=True)
+    metas = load_fx_meta()
+    anchors = load_anchors()
+    os.makedirs(GAUGE, exist_ok=True)
     all_items, summary = [], {"items": {}, "pairs": []}
     vecs = {}
     for law in laws:
@@ -307,6 +489,18 @@ def main():
             if os.path.isdir(os.path.join(fd, "frames")):
                 encode_gif(os.path.join(fd, "frames"), gif, native=native)
             it["gif"] = gif if os.path.isfile(gif) else None
+            # 实机口径对照帧：锚点/排序层/格数全从 PxTechniqueTable + PxEffectMeta 现取，不另写一份数字
+            anc = anchors.get(it["id"])
+            m = metas.get(anc["fx"]) if anc else None
+            if m and os.path.isdir(os.path.join(fd, "frames")):
+                a = anc["anchor"]
+                order = 8 if a == "Ground" else (34 if anc["main"] else 30)
+                label = {"Self": "施法者脚下", "Target": "落点", "Ground": "落点地面",
+                         "Hand": "手位"}.get(a, a)
+                gout = os.path.join(GAUGE, it["suffix"] + ".png")
+                if gauge(it["suffix"], m, a, os.path.join(fd, "frames"), gout, plain_dir=plain,
+                         order=order, unit=label):
+                    it["gauge"] = gout
             vecs[it["suffix"]] = layout_vec(plain)
             if st:
                 summary["items"][it["suffix"]] = st
@@ -336,31 +530,37 @@ def main():
             st = it.get("stats") or {}
             nums = "%s · %s阶 · %s · dens %.3f" % (it["kind"], it["tier"], it["pattern"], st.get("dens_med", 0))
             g = b64(it["gif"]) if it["gif"] else ""
+            gz = b64(it["gauge"]) if it.get("gauge") and os.path.isfile(it["gauge"]) else ""
             tag = "19 已验收" if it["group"] == "19" else ("域技" if it.get("domain") else "本轮")
             cards.append(
-                '<div class="card" data-gif="data:image/gif;base64,%s" data-name="%s" data-id="%s" data-ph="%s" data-nums="%s">'
+                '<div class="card" data-gif="data:image/gif;base64,%s" data-gauge="data:image/png;base64,%s" data-name="%s" data-id="%s" data-ph="%s" data-nums="%s">'
                 '<span class="tag">%s</span>'
-                '<img src="data:image/gif;base64,%s" alt="%s" loading="lazy">'
+                '<img class="gifimg" src="data:image/gif;base64,%s" alt="%s" loading="lazy">'
+                '<img class="gaugeimg" src="data:image/png;base64,%s" alt="%s 实机口径" loading="lazy">'
                 '<div class="meta"><div class="name">%s<small>%s</small></div>'
                 '<div class="ph">%s</div><div class="nums">%s</div></div></div>'
-                % (g, it["name"], it["id"], it["phenomenon"], nums, tag, g, it["name"],
+                % (g, gz, it["name"], it["id"], it["phenomenon"], nums, tag, g, it["name"], gz, it["name"],
                    it["name"], it["nameEn"], it["phenomenon"], nums))
         parts.append('<section class="lawSec" data-law="%s"><h2>%s<span>%d 条</span></h2><div class="grid">%s</div></section>'
                      % (no, law["name"], len(law["items"]), "".join(cards)))
 
     law_btns = "".join('<button class="lawBtn" data-law="%s">%s</button>' % (l["items"][0]["lawNo"], l["name"])
                        for l in laws if l["items"])
+    calib = CALIB
     html = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>火律技巧特效 · 56 条</title><style>%s</style></head><body>
 <header><h1>火律技巧特效 · 56 条</h1>
 <div class="sub">19 条已验收 + 37 条本轮 · 判据：不看名字也能读出发生了什么</div>
-<button id="btnBlind">遮名字：关</button><div class="sub">|</div>%s</header>
-<main>%s</main>
+<button id="btnBlind">遮名字：关</button>
+<button id="btnGauge">实机口径：关</button><div class="sub">|</div>%s</header>
+<main>%s%s</main>
 <div id="stage"><div class="box"><button class="close">关闭 (Esc)</button>
 <div class="t" id="stageT"></div><img id="stageImg" alt="">
-<div class="p" id="stageP"></div><div class="d" id="stageD"></div></div></div>
-<script>%s</script></body></html>""" % (CSS, law_btns, "".join(parts), JS)
+<div class="p" id="stageP"></div><div class="d" id="stageD"></div>
+<div class="gcap">实机口径对照（静止帧）：虚线 32px=1格网格 · 蓝线地面基线 · 蓝色人形 = 1格高单位剪影 · 橙十字 = 锚点</div>
+<img id="stageGauge" alt="实机口径"></div></div>
+<script>%s</script></body></html>""" % (CSS, law_btns, "".join(parts), calib, JS)
     with open(HTML, "w", encoding="utf-8") as fh:
         fh.write(html)
     print(json.dumps({"html": HTML, "bytes": os.path.getsize(HTML),
