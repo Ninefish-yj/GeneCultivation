@@ -18,7 +18,7 @@
 
 场域上浮符文的离线二值点阵内嵌于 `Code/Combat/Fx/CombatFxArt.Runes.cs`，由开发侧离线栅格化而成（未抽取轮廓、未重绘、未补造字形；字体本体不随模组分发）。署名与许可如下，完整条款见 [LICENSE](./LICENSE) 第三部分。
 
-- **小篆点阵**（火、炎、焚、心、余、原 6 枚概念字）：字形底本 **崇羲篆體**，中央研究院（Academia Sinica）；王心怡、謝清俊、莊德明、季旭昇；许可 **CC-BY-ND-3.0-TW**，https://creativecommons.org/licenses/by-nd/3.0/tw/ 。可重制、散布与商用，须署名，不得修改本著作。
+- **小篆点阵**（符文 6 枚概念字：火、炎、焚、心、余、原，见 `Code/Combat/Fx/CombatFxArt.Runes.cs`；九域箴言 59 枚，见 `Code/Combat/Fx/PixelFx/PxSealGlyphs.Data.cs`）：字形底本 **崇羲篆體**，中央研究院（Academia Sinica）；王心怡、謝清俊、莊德明、季旭昇；许可 **CC-BY-ND-3.0-TW**，https://creativecommons.org/licenses/by-nd/3.0/tw/ 。可重制、散布与商用，须署名，不得修改本著作。九域 59 字取自开发侧归档字库（seal_atlas，64×64 单字）离线采样，公开仓仅存二值点阵，不含字体本体、不内嵌轮廓曲线。
 - **卢恩点阵**（ᚲ ᛋ ᛞ ᚢ ᚨ ᛃ 6 枚）：Elder Futhark 如尼字母（公有领域古文字），字形底本 **Noto Sans Runic**，Copyright 2014 The Noto Project Authors，许可 **SIL OFL 1.1**，https://scripts.sil.org/OFL 。离线采样为二值点阵，不随模组附带字体本体、不内嵌轮廓曲线。
 - **pixelfx 像素特效渲染层**（`Code/Combat/Fx/PixelFx/`）：由 **pixelfx**（https://github.com/patch-gg/pixelfx ）的 JavaScript 源码逐函数移植为 C#；**MIT License**，Copyright (c) 2026 Patch、Copyright (c) 2026 Hugo Duprez；其中粒子与火焰配方改编自 **Sprite Fusion**（https://www.spritefusion.com/pixel-art-vfx ），Copyright (c) 2026 Hugo Duprez，MIT License。完整条款见 [LICENSE](./LICENSE) 第四部分。
 
@@ -37,6 +37,17 @@
 
 > 只保留 v0.41.0 起的记录。更早的 **426 个版本（v0.11.x ~ v0.39.6）** 已归档到
 > [docs/CHANGELOG-archive.md](docs/开发运维.md)（从 git 历史原样摘出，未改写措辞）。
+
+### v1.5.6（2026-12-17）— 九域小篆真字形进像素层 + 预览实机口径对齐
+
+- 九域技环带 18 字位接小篆真字形点阵：按椭圆弧长等分为 18 字位，整段绕盘走一圈，近侧亮、远侧暗
+- 盘内两句 4 字箴言（共 8 字）悬空游移：起始角错开、轨道三档、升空错层，近大远小并带柔光
+- 小篆 59 字（九域域称 + 两句箴言去重）由归档字库离线烘焙为二值点阵；底本崇羲篆體（CC-BY-ND-3.0-TW），公开仓只放点阵、不含字体本体
+- 颜色只取本域色板，不加新色、不造字；原火盘面最密，小篆晚一档浮出（SealLag）守住密度上限
+- 新增单测：59 字字表完整、九域 12 字全可解、每字两档点阵非空、绘制只写调色板色
+- 预览合集页加「实机口径」开关：32px=1 格网格 + 1 格高单位剪影 + 地面基线 + 锚点十字 + 格数/order 标注，56 条各出一张对照帧
+- 预览口径写进页面与报告：32px=1 格、WorldTilesOf、贴地 pivot (0.5, Oy/H)、锚点口径、order 34/30/8、zoom 观感
+- 九域 GIF、对照板与合集页重渲；`verification/tech37/REPORT_ALL56.md` 增补第九节
 
 ### v1.5.5（2026-12-17）— 特效落地对齐 + 锚点收口
 
