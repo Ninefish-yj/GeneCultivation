@@ -19,6 +19,11 @@ namespace Code.UI
             get { return Mathf.Clamp(Screen.height / 1080f, 0.8f, 1.9f); }
         }
 
+        /// <summary>1 倍缩放下的整条宽高：用于按窗口宽度反算适配比例。</summary>
+        internal static float BaseWidth { get { return Slots * Slot + (Slots - 1) * Gap + Pad * 2f; } }
+
+        internal static float BaseHeight { get { return Slot + Pad * 2f; } }
+
         internal static float Width(float pScale)
         {
             return Slots * Slot * pScale + (Slots - 1) * Gap * pScale + Pad * 2f * pScale;

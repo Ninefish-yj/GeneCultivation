@@ -3018,7 +3018,9 @@
   "EnableGeneEditorDebug Description": "Verbose gene-editor diagnostics (chromosome/locus/button mounting and layout logs). Use while troubleshooting; keep off for normal play.",
   "EnableTechniqueDemo": "Bouton démo",
   "EnableTechniqueDemo Description": "Bouton de démonstration en haut à gauche et F8 : joue les techniques de mêlée et de déplacement sur une unité vivante sélectionnée. Désactivé : bouton masqué, F8 ignoré, lancement normal inchangé.",
-  "EnableRichFx": "Effets riches",
+
+  "TechniqueBarInUnitWindow": "Barre de techniques dans la fenêtre d'unité",
+  "TechniqueBarInUnitWindow Description": "Activé : la barre à 9 cases est dessinée dans la fenêtre de l'unité et la suit ; elle disparaît à sa fermeture. Désactivé : barre fixe en bas de l'écran.",  "EnableRichFx": "Effets riches",
   "EnableRichFx Description": "On: layered extra sprites (hit star, sparkles, larger size cap). Off: better performance.",
   "EnableFocusCinema": "Cinematique de focus",
   "EnableFocusCinema Description": "Focus cinematique pour les percees de haut palier et les ultimes : anneau de projecteur, vignette radiale, slow motion/gel et zoom camera, reunis dans un seul interrupteur. Off : camera immobile, sans obscurcissement ni slow motion.",

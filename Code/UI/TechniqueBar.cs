@@ -200,26 +200,53 @@ namespace Code.UI
 
             if (_unit != null)
             {
-                float slot = TechniqueBarLayout.Slot * s;
-                float gap = TechniqueBarLayout.Gap * s;
-                float barW = TechniqueBarLayout.Width(s);
-                float barH = TechniqueBarLayout.Height(s);
-                float x0 = TechniqueBarLayout.X0(s);
-                float y0 = TechniqueBarLayout.Y0(s);
+                // 优先画进单位窗口里（点单位弹出的那扇窗）：窗口动它跟着动，窗口关它就消失。
+                // 取不到窗口（旧窗口、窗口已关）再退回屏幕底部，保证不会突然没法放招。
+                float barS = s;
+                float x0, y0;
+                Rect winRect = default(Rect);
+                bool inWindow = Code.Core.GeneCultivationConfig.TechniqueBarInUnitWindow
+                    && UnitWindowAnchor.IsShowing(_unit)
+                    && UnitWindowAnchor.TryGetRect(out winRect);
+                if (inWindow)
+                {
+                    float fit = Mathf.Clamp((winRect.width - 16f * s) / TechniqueBarLayout.BaseWidth, 0.55f, 1f);
+                    barS = s * fit;
+                    float barW = TechniqueBarLayout.Width(barS);
+                    float barH = TechniqueBarLayout.Height(barS);
+                    x0 = winRect.x + (winRect.width - barW) * 0.5f;
+                    float insideY = winRect.y + winRect.height - barH - 8f * barS;
+                    // 窗口够高就贴在窗口内侧底边；窗口太矮则贴到窗口下沿外，别压住属性行。
+                    y0 = insideY > winRect.y + winRect.height * 0.35f
+                        ? insideY
+                        : winRect.y + winRect.height + 6f * barS;
+                }
+                else
+                {
+                    x0 = TechniqueBarLayout.X0(s);
+                    y0 = TechniqueBarLayout.Y0(s);
+                }
 
-                Rect plate = new Rect(x0, y0, barW, barH);
-                DrawPlate(plate, s);
+                float scale = barS;
+                float padI = TechniqueBarLayout.Pad * scale;
+                float slot = TechniqueBarLayout.Slot * scale;
+                float gap = TechniqueBarLayout.Gap * scale;
+                float barW2 = TechniqueBarLayout.Width(scale);
+                float barH2 = TechniqueBarLayout.Height(scale);
 
-                float sx = x0 + pad;
-                float sy = y0 + pad;
+                Rect plate = new Rect(x0, y0, barW2, barH2);
+                DrawPlate(plate, scale);
+
+                float sx = x0 + padI;
+                float sy = y0 + padI;
                 for (int i = 0; i < MaxSlots; i++)
-                    DrawSlot(i, new Rect(sx + i * (slot + gap), sy, slot, slot), s);
+                    DrawSlot(i, new Rect(sx + i * (slot + gap), sy, slot, slot), scale);
 
                 // 栏右侧的附按钮：触屏设备没有键盘，开技巧库在这里点。
-                float bh = barH - pad * 2f;
-                float bx = x0 + barW + 8f * s;
-                Rect libR = new Rect(bx, y0 + pad, 48f * s, bh);
-                if (DrawAuxButton(libR, "库", s, false))
+                float bh = barH2 - padI * 2f;
+                float bx = x0 + barW2 + 8f * scale;
+                Rect libR = new Rect(bx, y0 + padI, 44f * scale, bh);
+                if (DrawAuxButton(libR, "库", scale, false))
                 {
                     try { TechniqueLibraryPanel.Toggle(this, _unit, _known); }
                     catch (Exception ex) { DSDebug.Verbose("[TechBar] lib: " + ex.Message); }

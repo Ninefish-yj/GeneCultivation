@@ -3018,7 +3018,9 @@
   "EnableGeneEditorDebug Description": "유전자 편집기 디버그 정보(염색체/좌위/버튼 부착과 레이아웃 로그) 열기, 문제 해결 시만 사용",
   "EnableTechniqueDemo": "시연 버튼",
   "EnableTechniqueDemo Description": "좌측 상단 시연 버튼과 F8: 선택한 생존 유닛에서 근접·신법 기술 동작을 차례로 재생합니다. 끄면 버튼이 숨겨지고 F8이 반응하지 않으며, 일반 시전은 영향받지 않습니다.",
-  "EnableRichFx": "풍부한 효과",
+
+  "TechniqueBarInUnitWindow": "기술 바를 유닛 창 안에 표시",
+  "TechniqueBarInUnitWindow Description": "켜기: 유닛 창 안에 9칸 기술 바를 그리며 창을 따라다니고 창을 닫으면 사라집니다. 끄기: 화면 하단 고정 바로 돌아갑니다.",  "EnableRichFx": "풍부한 효과",
   "EnableRichFx Description": "켜기: 다층 도형 겹침(명중별/반짝임/더 큰 크기 상한); 끄기: 성능 절약",
   "EnableFocusCinema": "하이라이트 포커스 연출",
   "EnableFocusCinema Description": "고위 돌파와 궁극기의 포커스 연출: 주체 스포트라이트 링, 배경 비네트 어둡게, 슬로모/정지, 카메라 접근을 하나로 제어. 끄면 카메라 불동·어둡게 없음·슬로모 없음.",

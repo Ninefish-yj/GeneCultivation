@@ -333,6 +333,12 @@
       "Type": "SWITCH",
       "BoolVal": true,
       "Callback": "GeneCultivationConfig:EnableTechniqueDemoCallBack"
+    },
+    {
+      "Id": "TechniqueBarInUnitWindow",
+      "Type": "SWITCH",
+      "BoolVal": true,
+      "Callback": "GeneCultivationConfig:TechniqueBarInUnitWindowCallBack"
     }
   ]
 }

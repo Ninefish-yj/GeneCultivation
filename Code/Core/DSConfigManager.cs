@@ -56,6 +56,9 @@ namespace Code.Core
         /// <summary>演武：左上角的演示按钮与 F8；关掉后按钮不显示、F8 不响应，正常施放不受影响。</summary>
         public static bool EnableTechniqueDemo = true;
 
+        /// <summary>技巧栏位置：开＝画进点单位弹出的单位窗口里（跟随窗口），关＝回到屏幕底部常驻。</summary>
+        public static bool TechniqueBarInUnitWindow = true;
+
 
         public static float CultivationRateMultiplier = 3.0f;
         public static float DifficultyScale = 1.0f;
@@ -191,6 +194,12 @@ namespace Code.Core
             }
             try { Code.UI.TechniqueBarHost.Apply(); } catch { }
             try { DSDebug.Verbose("[GeneCultivation] 演武按钮: " + (newValue ? "开" : "关")); } catch { }
+        }
+
+        public static void TechniqueBarInUnitWindowCallBack(bool newValue)
+        {
+            TechniqueBarInUnitWindow = newValue;
+            try { DSDebug.Verbose("[GeneCultivation] 技巧栏位置: " + (newValue ? "单位窗口内" : "屏幕底部")); } catch { }
         }
 
         public static void EnablePerfProbeCallBack(bool newValue)

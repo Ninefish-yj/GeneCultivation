@@ -3019,7 +3019,9 @@
   "EnableGeneEditorDebug Description": "開啟基因編輯器的除錯資訊（染色體/位點/按鈕掛載與佈局日誌），排錯時用，正常遊玩保持關閉",
   "EnableTechniqueDemo": "演武按鈕",
   "EnableTechniqueDemo Description": "左上角演示按鈕與 F8：選取任意存活單位依次演示近戰與身法招式動作；關掉後按鈕隱藏、F8 不回應，正常施放不受影響。",
-  "EnableRichFx": "豐富特效模式",
+
+  "TechniqueBarInUnitWindow": "技巧欄跟在單位視窗內",
+  "TechniqueBarInUnitWindow Description": "開：點單位彈出屬性視窗時，9 格技巧欄畫在視窗裡，視窗移動它跟著走、視窗關閉它就消失；關：回到螢幕底部的常駐浮欄。",  "EnableRichFx": "豐富特效模式",
   "EnableRichFx Description": "開：多層圖元疊加（命中星/閃光點/更大尺寸上限）；關：更省效能",
   "EnableFocusCinema": "高光聚焦演出",
   "EnableFocusCinema Description": "高階突破與終極招式的聚焦演出：主體聚光光環、背景徑向暗角壓暗、慢放定格與鏡頭推近統一開關；關閉後機位不動、不壓暗、不慢放。",

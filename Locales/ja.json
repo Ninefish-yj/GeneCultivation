@@ -3018,7 +3018,9 @@
   "EnableGeneEditorDebug Description": "遺伝子エディタのデバッグ情報（染色体/座位/ボタン取付とレイアウトログ）を開く、排障時のみ使用",
   "EnableTechniqueDemo": "演武ボタン",
   "EnableTechniqueDemo Description": "左上の演武ボタンと F8：任意の生存単位で近接・身法の技モーションを順に再生します。オフにするとボタン非表示・F8 無効、通常の発動には影響しません。",
-  "EnableRichFx": "豊富なエフェクト",
+
+  "TechniqueBarInUnitWindow": "技スロットを単位ウィンドウ内に表示",
+  "TechniqueBarInUnitWindow Description": "オン：単位ウィンドウ内に 9 スロットの技バーを描画し、ウィンドウに追従します（閉じると消えます）。オフ：画面下部の固定バーに戻ります。",  "EnableRichFx": "豊富なエフェクト",
   "EnableRichFx Description": "オン：多層の図元を重ねる（命中星/閃光点/より大きいサイズ上限）；オフ：省性能",
   "EnableFocusCinema": "ハイライト演出",
   "EnableFocusCinema Description": "高階突破と必殺技のフォーカス演出：主体のスポットライトリング、背景のビネット減光、スローモーション/静止、カメラ寄りを一括制御。オフでカメラ不動・減光なし・スローなし。",

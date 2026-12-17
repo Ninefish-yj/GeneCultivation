@@ -3008,7 +3008,9 @@
   "EnableGeneEditorDebug Description": "Verbose gene-editor diagnostics (chromosome/locus/button mounting and layout logs). Use while troubleshooting; keep off for normal play.",
   "EnableTechniqueDemo": "Demo moves button",
   "EnableTechniqueDemo Description": "Top-left demo button and F8: plays melee and mobility move animations on any selected living unit. Off: button hidden, F8 ignored, normal casting unaffected.",
-  "EnableRichFx": "Rich effects",
+
+  "TechniqueBarInUnitWindow": "Technique bar inside unit window",
+  "TechniqueBarInUnitWindow Description": "On: the 9-slot technique bar is drawn inside the unit window and follows it; it disappears when the window closes. Off: back to the fixed bar at the bottom of the screen.",  "EnableRichFx": "Rich effects",
   "EnableRichFx Description": "On: layered extra sprites (hit star, sparkles, larger size cap). Off: better performance.",
   "EnableFocusCinema": "Focus cinema",
   "EnableFocusCinema Description": "Cinematic focus for high-tier breakthroughs and ultimate moves: subject spotlight ring, radial vignette dimming, slow motion/freeze and camera push-in, all in one switch. Off: no camera move, no dim, no slow motion.",
