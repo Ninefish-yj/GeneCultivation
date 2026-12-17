@@ -6,7 +6,7 @@ namespace Code.Combat.Fx.PixelFx
     /// 心炉·Heart Furnace（px-tech-xinlu）：六阶域技·Damage 域。
     /// 现象：深红的火收在盘心，一胀一缩像在跳，火簇都往中间聚，中间那团最亮，边上只剩零星。
     /// 共用开域骨架见 <see cref="PxTechDomain"/> 内的 DomainField；本类只持 Meta、色板与火态参数。
-    /// 画布 288×190、原点 (144,160)、4.0s、30fps；环带只用刻度/亮弧/缺口，不画任何字形。
+    /// 画布 288×190、原点 (144,160)、4.0s、30fps；环带 18 字位小篆绕盘走 + 盘内两句箴言悬空游移（点阵见 PxSealGlyphs，真字形非造字）。
     /// </summary>
     public sealed class PxTechXinlu : IPxEffect
     {
@@ -45,7 +45,8 @@ PxColor.Hex("#B02414")
                 FlameH = 11f, CoreHeat = 0.95f,
                 Wind = 0f, ChaseSpeed = 0.85f,
                 BreathRate = 0.5f, HeartRate = 1.1f,
-                Seed = seed + 67
+                Seed = seed + 67,
+                SealText = PxSealGlyphs.DomainTexts[5]
             });
         }
 

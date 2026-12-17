@@ -7,8 +7,9 @@ namespace Code.Combat.Fx.PixelFx
     /// 共用骨架（九条都有，保证"是个域"）：地被烧开的贴地盘（噪声抖动边缘、余烬星点、放射裂纹）
     /// ＋ 外圈一道追逐亮弧追上把一圈墙立起来（双环 + 16 处刻度 + 一处缺口）＋ 存续期一呼一吸。
     /// 盘内火态按各自现象句分化，见 <see cref="InnerMode"/>。
-    /// 禁画任何字形（59 字未烘焙，造假字=字谜）：环带只用刻度 / 亮弧 / 缺口表达"墙"。
-    /// 造型全自绘：只调 PxCharBrush / PxEmberBrush / PxFlameBrush 与 PxPainter 通用手法。
+    /// 小篆（环带 18 字位绕盘走 + 盘内两句箴言悬空游移）：点阵来自归档真字形，见 <see cref="PxSealGlyphs"/>；
+    /// 颜色只取本域 Spec 色板（Hot[0..2]），不造新色、不造字。
+    /// 造型全自绘：只调 PxCharBrush / PxEmberBrush / PxFlameBrush / PxSealGlyphs 与 PxPainter 通用手法。
     /// 画布 288×190、原点 (144,160)、3.8–4.0s、30fps、贴地俯视盘。
     /// </summary>
     internal static class DomainField
@@ -60,6 +61,10 @@ namespace Code.Combat.Fx.PixelFx
             public float BreathRate;       // 呼吸频率（次/秒）
             public float HeartRate;        // 心炉脉动频率（次/秒）
             public int Seed;
+            /// <summary>本域 12 字小篆：域称(4)+上句(4)+下句(4)，取自 <see cref="PxSealGlyphs.DomainTexts"/>；null=不画字。</summary>
+            public string SealText;
+            /// <summary>小篆显字整体后移（占时长比例，0=默认节奏）：原火盘面本已最密，字晚一点浮出以免糊成一片。</summary>
+            public float SealLag;
         }
 
         public static DomainFx Build(Spec s)
@@ -106,6 +111,24 @@ namespace Code.Combat.Fx.PixelFx
             private readonly Crack[] _cracks;
             private readonly float _growEnd, _wallStart, _wallEnd, _riseEnd;
             private float _t;
+
+            // 小篆：环带 18 字位 + 盘内悬空箴言（两句 4 字）
+            private const int BandSlots = 18;
+            private readonly int[] _sealIdx;      // 12 字点阵下标（-1=字表无此字，跳过）
+            private readonly Floater[] _floaters;
+            private readonly int[] _order = new int[BandSlots];
+            private readonly float[] _depthTmp = new float[BandSlots];
+            private readonly float[] _fxTmp = new float[BandSlots];
+            private readonly float[] _fyTmp = new float[BandSlots];
+            // 环带椭圆按弧长等分 18 字位：角度等分在扁椭圆两侧会挤成一堆，这里用累积弧长表换算
+            private const int ArcSteps = 512;
+            private readonly float[] _arcU = new float[ArcSteps + 1];
+
+            private struct Floater
+            {
+                public int Glyph;
+                public float A0, Turns, Orbit, OrbitAmp, OrbitPh, Rise, RiseAmp, RiseRate, Ph;
+            }
 
             public DomainFx(Spec s)
             {
@@ -177,6 +200,35 @@ namespace Code.Combat.Fx.PixelFx
                         Len = r.Range(0.55f, 0.95f),
                         Seed = s.Seed + i * 31
                     };
+                }
+
+                // 小篆字表：独立 Rng，避免动到上面 specks/tongues/risers 的既有随机序列
+                _sealIdx = string.IsNullOrEmpty(s.SealText) ? null : PxSealGlyphs.Indices(s.SealText);
+                if (_sealIdx != null && _sealIdx.Length >= 5)
+                {
+                    int fn = Math.Min(8, _sealIdx.Length - 4);   // 域称 4 字之外的两句箴言
+                    _floaters = new Floater[fn];
+                    var sr = new PxMath.Rng(s.Seed * 29 + 11);
+                    for (int i = 0; i < fn; i++)
+                    {
+                        // 8 字错层：起始角 45° 一档、轨道半径三档错开、升空高度逐字递增几像素，
+                        // 避免 8 字都飘到盘顶正上方叠成一坨（改前实测「余温之域」四字互相盖住）。
+                        float t01 = (i + 0.5f) / fn;
+                        _floaters[i] = new Floater
+                        {
+                            Glyph = _sealIdx[4 + i],
+                            A0 = PxMath.TAU * i / fn + sr.Range(-0.20f, 0.20f),
+                            Turns = (i % 2 == 0 ? 1f : -1f) * sr.Range(0.20f, 0.40f),
+                            Orbit = 0.30f + 0.46f * (((i * 3) % fn) / (fn - 1f)),
+                            OrbitAmp = sr.Range(0.04f, 0.09f),
+                            OrbitPh = sr.Range(0f, PxMath.TAU),
+                            Rise = 24f + 32f * t01 + sr.Range(-3.5f, 3.5f),
+                            RiseAmp = sr.Range(3f, 7f),
+                            RiseRate = sr.Range(0.45f, 0.85f),
+                            Ph = sr.Range(0f, PxMath.TAU)
+                        };
+                    }
+                    BuildArcTable();
                 }
 
                 // 四拍时间轴（按各条时长折算）
@@ -296,6 +348,10 @@ namespace Code.Combat.Fx.PixelFx
                     case InnerMode.AshFlicker: AshFlicker(p, wall, g); break;
                     case InnerMode.Shell: Shell(p, wall, g); break;
                 }
+
+                // 小篆：环带 18 字位绕盘走（压在火舌之上才读得清）＋ 盘内两句 4 字悬空游移
+                SealBand(p);
+                SealFloaters(p);
 
                 // —— 存续期呼吸：盘心暗红一明一暗（壳域是柔光脉动）——
                 if (g > 0f)
@@ -483,6 +539,131 @@ namespace Code.Combat.Fx.PixelFx
                 }
                 // 盘面柔光：亮而不烫，没有爆点
                 p.Glow(CX, CY, _s.Rx * 0.6f, _warm, 0.20f * g);
+            }
+
+            // ---- 小篆：环带 18 字位 + 盘内悬空箴言 ----
+
+            /// <summary>环带字位椭圆的弧长表：_arcU[j] = θ=j·TAU/ArcSteps 处的归一化累积弧长（0..1）。</summary>
+            private void BuildArcTable()
+            {
+                float rx = _s.RingRx - 12f;
+                float ry = _s.RingRy - 9f;
+                float acc = 0f, lx = rx, ly = 0f;
+                _arcU[0] = 0f;
+                for (int j = 1; j <= ArcSteps; j++)
+                {
+                    float th = PxMath.TAU * j / ArcSteps;
+                    float x = (float)Math.Cos(th) * rx;
+                    float y = (float)Math.Sin(th) * ry;
+                    float dx = x - lx, dy = y - ly;
+                    acc += (float)Math.Sqrt(dx * dx + dy * dy);
+                    _arcU[j] = acc;
+                    lx = x; ly = y;
+                }
+                if (acc > 0f) for (int j = 0; j <= ArcSteps; j++) _arcU[j] /= acc;
+            }
+
+            /// <summary>归一化弧长 u∈[0,1) → 椭圆参数角 θ（二分查表 + 段内线性）。</summary>
+            private float AngleAtArc(float pU)
+            {
+                float u = pU - (float)Math.Floor(pU);
+                int lo = 0, hi = ArcSteps;
+                while (hi - lo > 1)
+                {
+                    int mid = (lo + hi) >> 1;
+                    if (_arcU[mid] <= u) lo = mid; else hi = mid;
+                }
+                float span = _arcU[hi] - _arcU[lo];
+                float f = span > 1e-6f ? (u - _arcU[lo]) / span : 0f;
+                return PxMath.TAU * (lo + f) / ArcSteps;
+            }
+
+            /// <summary>
+            /// 环带 18 字位：小篆沿环带绕盘走（整段恰好一周），远侧暗一档、近侧亮一档，按深度远→近叠压。
+            /// 18 字位按椭圆弧长等分（不是角度等分，扁椭圆两侧不挤）；颜色取本域色板 Hot[1]/Hot[2]，不加新色。
+            /// </summary>
+            private void SealBand(PxPainter p)
+            {
+                if (_sealIdx == null || _sealIdx.Length == 0) return;
+                float appear = PxMath.Seg(_t, (0.56f + _s.SealLag) * _s.Duration, (0.74f + _s.SealLag) * _s.Duration);
+                float vanish = 1f - PxMath.Seg(_t, 0.92f * _s.Duration, _s.Duration);
+                float k = appear * vanish;
+                if (k <= 0f) return;
+
+                float rot = _t / _s.Duration;   // 整段走一圈（按弧长匀速）
+                float rx = _s.RingRx - 12f;
+                float ry = _s.RingRy - 9f;
+                for (int i = 0; i < BandSlots; i++)
+                {
+                    float ang = AngleAtArc(rot + i / (float)BandSlots);
+                    _order[i] = i;
+                    _depthTmp[i] = (float)Math.Sin(ang);
+                    _fxTmp[i] = CX + (float)Math.Cos(ang) * rx;
+                    _fyTmp[i] = CY + (float)Math.Sin(ang) * ry;
+                }
+                SortByDepth(BandSlots);
+                for (int j = 0; j < BandSlots; j++)
+                {
+                    int i = _order[j];
+                    bool near = _depthTmp[i] > 0f;
+                    uint col = near ? _s.Hot[1] : _s.Hot[2];
+                    int glyph = _sealIdx[i % _sealIdx.Length];
+                    PxSealGlyphs.Draw(p, glyph, false, _fxTmp[i], _fyTmp[i], col, k);
+                }
+            }
+
+            /// <summary>
+            /// 盘内箴言：两句 4 字（SealText 的后 8 字）各自在盘面上空环绕 + 上下飘荡；
+            /// 近侧用大档 15×18、取 Hot[0]，远侧用小档 12×14、取 Hot[1]；字后垫一层柔光（加色，不改字形）。
+            /// </summary>
+            private void SealFloaters(PxPainter p)
+            {
+                if (_floaters == null || _floaters.Length == 0) return;
+                float appear = PxMath.Seg(_t, (0.46f + _s.SealLag) * _s.Duration, (0.66f + _s.SealLag) * _s.Duration);
+                float vanish = 1f - PxMath.Seg(_t, 0.92f * _s.Duration, _s.Duration);
+                float k = appear * vanish;
+                if (k <= 0f) return;
+
+                int n = _floaters.Length;
+                float tt = _t / _s.Duration;
+                for (int i = 0; i < n; i++)
+                {
+                    Floater f = _floaters[i];
+                    float ang = f.A0 + PxMath.TAU * f.Turns * tt;
+                    float rr = f.Orbit + f.OrbitAmp * (float)Math.Sin(PxMath.TAU * tt + f.OrbitPh);
+                    float h = f.Rise + f.RiseAmp * (float)Math.Sin(PxMath.TAU * f.RiseRate * tt + f.Ph);
+                    _order[i] = i;
+                    _depthTmp[i] = (float)Math.Sin(ang);
+                    _fxTmp[i] = CX + (float)Math.Cos(ang) * _s.Rx * rr;
+                    _fyTmp[i] = CY + (float)Math.Sin(ang) * _s.Ry * rr - h;
+                }
+                SortByDepth(n);
+                for (int j = 0; j < n; j++)
+                {
+                    int i = _order[j];
+                    Floater f = _floaters[i];
+                    bool near = _depthTmp[i] > 0f;
+                    uint col = near ? _s.Hot[0] : _s.Hot[1];
+                    // 背后柔光：近侧暖、远侧偏烬色，升得越高越淡
+                    p.Glow(_fxTmp[i], _fyTmp[i], near ? 12f : 9f, near ? _warm : _ember, (near ? 0.20f : 0.12f) * k);
+                    PxSealGlyphs.Draw(p, f.Glyph, near, _fxTmp[i], _fyTmp[i], col, k);
+                }
+            }
+
+            /// <summary>按 _depthTmp 升序排 _order[0..n)：远的先画，近的后画压在上面。</summary>
+            private void SortByDepth(int pCount)
+            {
+                for (int a = 1; a < pCount; a++)
+                {
+                    int cur = _order[a];
+                    int b = a - 1;
+                    while (b >= 0 && _depthTmp[_order[b]] > _depthTmp[cur])
+                    {
+                        _order[b + 1] = _order[b];
+                        b--;
+                    }
+                    _order[b + 1] = cur;
+                }
             }
 
             // ---- 共用小构件 ----
