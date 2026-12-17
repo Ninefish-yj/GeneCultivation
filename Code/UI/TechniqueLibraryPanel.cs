@@ -116,9 +116,21 @@ namespace Code.UI
             DSUIRoundArt.DrawRound(box, new Color(0.08f, 0.09f, 0.12f, 0.97f), 10f * s);
             DSUIRoundArt.DrawRound(Inner(box, 1f * s), new Color(0.34f, 0.30f, 0.24f, 0.6f), 9f * s);
 
-            GUI.Label(new Rect(x + 16f * s, y + 12f * s, w - 32f * s, 22f * s), TitleText(), TitleStyle(s));
+            GUI.Label(new Rect(x + 16f * s, y + 12f * s, w - 52f * s, 22f * s), TitleText(), TitleStyle(s));
             GUI.Label(new Rect(x + 16f * s, y + 32f * s, w - 32f * s, 16f * s),
-                "点选一条，按 1~9 绑到槽位；R 或 Esc 关闭", SubStyle(s));
+                "点选一条，按 1~9 或点下方槽位绑定；R/Esc 或点 × 关闭", SubStyle(s));
+
+            // 关闭按钮：触屏没有 Esc，必须有个能点掉的。
+            Rect closeR = new Rect(x + w - 38f * s, y + 9f * s, 28f * s, 28f * s);
+            bool closeHover = closeR.Contains(Event.current.mousePosition);
+            DSUIRoundArt.DrawRound(closeR, closeHover ? DSUITheme.HoverBg : DSUITheme.InputBg, 6f * s);
+            GUI.Label(closeR, "×", CloseStyle(s));
+            if (GUI.Button(closeR, GUIContent.none, GUIStyle.none))
+            {
+                _open = false;
+                Event.current.Use();
+                return;
+            }
 
             for (int i = 0; i < _known.Count; i++)
             {
@@ -128,6 +140,41 @@ namespace Code.UI
 
             if (_known.Count == 0)
                 GUI.Label(new Rect(x + 16f * s, y + headH + 8f * s, w - 32f * s, 20f * s), "该单位当前没有可列出的技巧", SubStyle(s));
+
+            // 底部九个槽位按钮：手机/触屏点选行之后再点这里，等于按 1~9 绑定。
+            float rowY = y + headH + Mathf.Max(1, _known.Count) * rowH + 3f * s;
+            float rowH2 = 27f * s;
+            float gap = 4f * s;
+            float cellW = (w - 20f * s - gap * (TechniqueBarLayout.Slots - 1)) / TechniqueBarLayout.Slots;
+            for (int i = 0; i < TechniqueBarLayout.Slots; i++)
+            {
+                Rect cell = new Rect(x + 10f * s + i * (cellW + gap), rowY, cellW, rowH2);
+                bool hover = cell.Contains(Event.current.mousePosition);
+                DSUIRoundArt.DrawRound(cell, hover ? DSUITheme.HoverBg : DSUITheme.InputBg, 6f * s);
+                GUI.Label(cell, (i + 1).ToString(), SlotBtnStyle(s));
+                if (GUI.Button(cell, GUIContent.none, GUIStyle.none))
+                {
+                    BindCursorTo(i);
+                    Event.current.Use();
+                    return;
+                }
+            }
+        }
+
+        private static GUIStyle CloseStyle(float pScale)
+        {
+            var style = new GUIStyle(DSGUIStylePool.Label(Mathf.RoundToInt(18f * pScale), FontStyle.Bold));
+            style.alignment = TextAnchor.MiddleCenter;
+            style.normal.textColor = DSUITheme.BodyText;
+            return style;
+        }
+
+        private static GUIStyle SlotBtnStyle(float pScale)
+        {
+            var style = new GUIStyle(DSGUIStylePool.Label(Mathf.RoundToInt(13f * pScale), FontStyle.Bold));
+            style.alignment = TextAnchor.MiddleCenter;
+            style.normal.textColor = DSUITheme.BodyText;
+            return style;
         }
 
         private string TitleText()

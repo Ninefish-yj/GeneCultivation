@@ -189,24 +189,81 @@ namespace Code.UI
                 _nextRefresh = Time.unscaledTime + RefreshInterval;
                 Refresh();
             }
-            if (_unit == null) return;
+            // 技巧库面板打开时整个栏让位：面板里面点行、点槽位按钮，别让下层槽位还能被点穿。
+            if (TechniqueLibraryPanel.IsOpen) return;
 
             float s = TechniqueBarLayout.Scale;
-            float slot = TechniqueBarLayout.Slot * s;
-            float gap = TechniqueBarLayout.Gap * s;
             float pad = TechniqueBarLayout.Pad * s;
-            float barW = TechniqueBarLayout.Width(s);
-            float barH = TechniqueBarLayout.Height(s);
-            float x0 = TechniqueBarLayout.X0(s);
-            float y0 = TechniqueBarLayout.Y0(s);
+            if (_unit != null)
+            {
+                float slot = TechniqueBarLayout.Slot * s;
+                float gap = TechniqueBarLayout.Gap * s;
+                float barW = TechniqueBarLayout.Width(s);
+                float barH = TechniqueBarLayout.Height(s);
+                float x0 = TechniqueBarLayout.X0(s);
+                float y0 = TechniqueBarLayout.Y0(s);
 
-            Rect plate = new Rect(x0, y0, barW, barH);
-            DrawPlate(plate, s);
+                Rect plate = new Rect(x0, y0, barW, barH);
+                DrawPlate(plate, s);
 
-            float sx = x0 + pad;
-            float sy = y0 + pad;
-            for (int i = 0; i < MaxSlots; i++)
-                DrawSlot(i, new Rect(sx + i * (slot + gap), sy, slot, slot), s);
+                float sx = x0 + pad;
+                float sy = y0 + pad;
+                for (int i = 0; i < MaxSlots; i++)
+                    DrawSlot(i, new Rect(sx + i * (slot + gap), sy, slot, slot), s);
+
+                // 栏右侧的附按钮：触屏设备没有键盘，开技巧库、开演武都在这里点。
+                float bh = barH - pad * 2f;
+                float bx = x0 + barW + 8f * s;
+                Rect libR = new Rect(bx, y0 + pad, 48f * s, bh);
+                if (DrawAuxButton(libR, "库", s, false))
+                {
+                    try { TechniqueLibraryPanel.Toggle(this, _unit, _known); }
+                    catch (Exception ex) { DSDebug.Verbose("[TechBar] lib: " + ex.Message); }
+                    return;
+                }
+                Rect demoR = new Rect(bx + libR.width + 6f * s, y0 + pad, 68f * s, bh);
+                if (DrawAuxButton(demoR, Code.Combat.Moves.TechniqueDemo.IsActive ? "停止" : "演武", s,
+                        Code.Combat.Moves.TechniqueDemo.IsActive))
+                {
+                    ToggleDemo();
+                }
+                return;
+            }
+
+            // 未入修行 / 未选到可上栏的单位：只在底部中央留一个「演武」按钮，
+            // 选中任意存活单位都能点（演武不校验境界与途径）。
+            float aw = 88f * s;
+            float ah = 40f * s;
+            Rect soloR = new Rect((Screen.width - aw) * 0.5f, Screen.height - ah - 28f * s, aw, ah);
+            if (DrawAuxButton(soloR, Code.Combat.Moves.TechniqueDemo.IsActive ? "停止" : "演武", s,
+                    Code.Combat.Moves.TechniqueDemo.IsActive))
+                ToggleDemo();
+        }
+
+        private static void ToggleDemo()
+        {
+            try { Code.Combat.Moves.TechniqueDemo.Toggle(SelectedUnit.unit); }
+            catch (Exception ex) { DSDebug.Verbose("[TechBar] demo: " + ex.Message); }
+        }
+
+        /// <summary>附按钮：圆角底 + 居中字，整块可点（GUI.Button 对鼠标与触摸都生效）。返回是否被点。</summary>
+        private static bool DrawAuxButton(Rect pRect, string pLabel, float pScale, bool pActive)
+        {
+            bool hover = pRect.Contains(Event.current.mousePosition);
+            Color bg = pActive ? DSUITheme.CardBgActive : hover ? DSUITheme.HoverBg : DSUITheme.InputBg;
+            DSUIRoundArt.DrawRound(pRect, bg, 8f * pScale);
+            Color edge = pActive ? new Color(0.75f, 0.58f, 0.34f, 0.9f) : new Color(0.42f, 0.36f, 0.30f, 0.8f);
+            DSUIRoundArt.DrawRound(Inner(pRect, 1f * pScale), new Color(edge.r, edge.g, edge.b, edge.a * 0.6f), 7f * pScale);
+            GUI.Label(pRect, pLabel, AuxStyle(pScale, pActive));
+            return GUI.Button(pRect, GUIContent.none, GUIStyle.none);
+        }
+
+        private static GUIStyle AuxStyle(float pScale, bool pActive)
+        {
+            var style = new GUIStyle(DSGUIStylePool.Label(Mathf.RoundToInt(15f * pScale), FontStyle.Bold));
+            style.alignment = TextAnchor.MiddleCenter;
+            style.normal.textColor = pActive ? DSUITheme.AccentGold : DSUITheme.BodyText;
+            return style;
         }
 
         /// <summary>背板：投影 → 外发光 → 深底 → 内亮描边，四层叠出"浮在战场上的一块板"。</summary>
