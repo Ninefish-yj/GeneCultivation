@@ -30,12 +30,11 @@ namespace Code.Combat.Fx
             if (!PxTechniqueTable.TryGet(key, out layers) || layers == null) return false;
             if (!CombatFxCore.OnScreen(pCtx.Center, 1.8f)) return false;
 
-            Vector2 hand = pCtx.Caster != null && pCtx.Caster.isAlive()
-                ? pCtx.Caster.current_position + new Vector2(0.15f, 0.35f)
-                : pCtx.Center;
-            Vector2 self = pCtx.Caster != null ? pCtx.Caster.current_position : pCtx.Center;
-            Vector2 target = pCtx.Center;
-            Vector2 ground = pCtx.Center + new Vector2(0f, -0.22f);
+            // 锚点口径：一律给「脚下的地面点」。ctx.Center 是给结算用的落点中心（人物胸腹高度），
+            // 演出要落到地上，所以这里统一扣掉那 0.35 格，再交给贴地 pivot 去对齐基线。
+            Vector2 self = pCtx.Caster != null ? pCtx.Caster.current_position : pCtx.Center + new Vector2(0f, -0.35f);
+            Vector2 target = pCtx.Center + new Vector2(0f, -0.35f);
+            Vector2 ground = target;
 
             int started = 0;
             for (int i = 0; i < layers.Length; i++)
@@ -45,12 +44,13 @@ namespace Code.Combat.Fx
                 int order;
                 switch (s.Anchor)
                 {
-                    case PxAnchor.Hand: pos = hand; order = s.Main ? OrderMain : OrderAux; break;
+                    case PxAnchor.Hand: pos = self + new Vector2(0.15f, 0.35f); order = s.Main ? OrderMain : OrderAux; break;
                     case PxAnchor.Self: pos = self; order = s.Main ? OrderMain : OrderAux; break;
                     case PxAnchor.Ground: pos = ground; order = OrderGround; break;
                     default: pos = target; order = s.Main ? OrderMain : OrderAux; break;
                 }
-                if (PxStage.Play(s.Fx, pos, s.Scale, s.Hue, s.Alpha, s.T, 0f, order)) started++;
+                bool groundAlign = s.Anchor != PxAnchor.Hand;
+                if (PxStage.Play(s.Fx, pos, s.Scale, s.Hue, s.Alpha, s.T, 0f, order, groundAlign)) started++;
             }
             return started > 0;
         }

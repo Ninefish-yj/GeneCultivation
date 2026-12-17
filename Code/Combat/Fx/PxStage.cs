@@ -34,14 +34,18 @@ namespace Code.Combat.Fx
         private float _t;
 
         internal PxLayerView(string pEffectId, Vector2 pPos, float pWorldTiles,
-            float pHue, float pAlpha, float pDelay, float pLifeOverride, int pOrder)
+            float pHue, float pAlpha, float pDelay, float pLifeOverride, int pOrder, bool pGroundAlign)
         {
             _meta = PxEffects.MetaOf(pEffectId);
             if (_meta == null) throw new ArgumentException("unknown px effect: " + pEffectId);
             _fx = PxEffects.Create(pEffectId);
             _frame = new PxFrame(_meta.W, _meta.H);
             _painter = new PxPainter(_frame);
-            _sprite = new PxSprite(_frame, 1f);
+            // 贴地类：把画布地面线（meta.Oy）对齐到锚点，否则图元中心对齐会让整片特效浮到人头顶上。
+            float pivotY = pGroundAlign && _meta.H > 0
+                ? Mathf.Clamp01((float)_meta.Oy / _meta.H)
+                : 0.5f;
+            _sprite = new PxSprite(_frame, 1f, pivotY);
             _rgba = new byte[_meta.W * _meta.H * 4];
             _px = new Color32[_meta.W * _meta.H];
             _hue = pHue;
@@ -213,15 +217,17 @@ namespace Code.Combat.Fx
 
         /// <summary>起一层。特效 id 未注册直接返回 false（调用方负责回退，不抛）。</summary>
         public static bool Play(string pEffectId, Vector2 pPos, float pScale, float pHue, float pAlpha,
-            float pDelay, float pLifeOverride, int pOrder)
+            float pDelay, float pLifeOverride, int pOrder, bool? pGroundAlign = null)
         {
             PxEffectMeta meta = PxEffects.MetaOf(pEffectId);
             if (meta == null) return false;
             if (Live.Count >= MaxLive) return false;
+            // 不指定就按特效自带的背景口径：地面类贴地，天空类居中。
+            bool groundAlign = pGroundAlign ?? string.Equals(meta.Bg, "ground", StringComparison.Ordinal);
             try
             {
                 var view = new PxLayerView(pEffectId, pPos, WorldTilesOf(meta, pScale),
-                    pHue, pAlpha, pDelay, pLifeOverride, pOrder);
+                    pHue, pAlpha, pDelay, pLifeOverride, pOrder, groundAlign);
                 Live.Add(view);
                 return true;
             }
