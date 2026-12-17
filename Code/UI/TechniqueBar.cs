@@ -12,7 +12,8 @@ namespace Code.UI
     /// <summary>
     /// 技能栏：选中已入修行的单位时，屏幕底部出现一排招式槽。
     /// 槽位只放招式，不放超能；招式以该单位当前持有的超能为前置。
-    /// 1~9 键或点按释放，绑定本地保存，右键清除。释放全走 TechniqueCaster。
+    /// 1~9 键或点按释放，绑定本地保存（清槽在技能库面板里操作）。释放全走 TechniqueCaster。
+    /// 另：F8 键触发演武演示（选中任意存活单位即可，见 TechniqueDemo），不依赖本栏是否显示。
     /// 画法与其余面板同一套：DSUITheme 配色 + DSUIRoundArt 圆角与描边。
     /// </summary>
     public sealed class TechniqueBar : MonoBehaviour
@@ -152,6 +153,14 @@ namespace Code.UI
                 }
             }
             catch (Exception ex) { DSDebug.Verbose("[TechBar] lib: " + ex.Message); }
+
+            // F8 演武：选中任意单位（不必入修行）即可依次演示 9 条近战/身法招式动作。
+            if (Input.GetKeyDown(KeyCode.F8))
+            {
+                try { Code.Combat.Moves.TechniqueDemo.Toggle(SelectedUnit.unit); }
+                catch (Exception ex) { DSDebug.Verbose("[TechBar] demo: " + ex.Message); }
+                return;
+            }
 
             if (_unit == null) return;
 

@@ -96,6 +96,7 @@ namespace Code.Core
 
             PruneActorDict(Code.Combat.Moves.CombatImpactPose._impacts, aliveIds);
             PruneActorDict(Code.Combat.Moves.CombatImpactPose._lastHitAt, aliveIds);
+            PruneActorDict(Code.Combat.Moves.ActorMotion._motions, aliveIds);
 
             PruneActorDict(Code.Combat.CombatBalance._impulses, aliveIds);
             PruneActorDict(Code.Combat.CombatBalance._applied, aliveIds);
@@ -144,6 +145,7 @@ namespace Code.Core
                     Code.Combat.Moves.CombatImpactPose._impacts.Remove(deadActor);
                 if (Code.Combat.Moves.CombatImpactPose._lastHitAt != null)
                     Code.Combat.Moves.CombatImpactPose._lastHitAt.Remove(deadActor);
+                Code.Combat.Moves.ActorMotion.Cancel(deadActor);
                 if (Code.Combat.CombatBalance._impulses != null)
                     Code.Combat.CombatBalance._impulses.Remove(deadActor);
                 if (Code.Combat.CombatBalance._applied != null)

@@ -233,6 +233,21 @@ namespace Code.Combat
             {
                 DSDebug.Verbose($"[AOE伤害] ApplyDamageToTarget 异常: {e.Message}");
             }
+
+            // 技巧命中 → 受击姿态（轻颤/后仰/打飞）。只在技巧结算窗口内生效，不改其它范围伤害的手感。
+            try
+            {
+                if (Code.Realm.AbilityCodex.TechniqueCaster.ResolvingTechnique && target.isAlive())
+                {
+                    float maxHp = 0f;
+                    try { maxHp = target.getMaxHealth(); } catch { }
+                    Code.Combat.Moves.CombatImpactPose.OnHit(target, attacker, damage, maxHp);
+                }
+            }
+            catch (Exception e)
+            {
+                DSDebug.Verbose($"[AOE伤害] 受击姿态异常: {e.Message}");
+            }
         }
     }
 }

@@ -14,8 +14,9 @@ namespace Code.Combat.Moves
 
     internal sealed class ImpactState
     {
-        public float OriginX;
-        public float OriginY;
+        // 本状态已经写进 move_jump_offset 的增量（增量式写入：不覆盖别人的偏移，收尾时按这个值拿回来）。
+        public float AppliedX;
+        public float AppliedY;
         public float PeakX;
         public float PeakY;
         public float Timer;
@@ -66,40 +67,41 @@ namespace Code.Combat.Moves
             if (_lastHitAt.TryGetValue(victim, out float lastHit) && now - lastHit < HitDebounce) return;
             _lastHitAt[victim] = now;
 
-            Vector2 dir = attacker != null && victim != null
+            // 受击方向：从攻击者指向受害者，即往远离攻击者的一侧飞。
+            Vector2 away = attacker != null && victim != null
                 ? (victim.current_position - attacker.current_position)
                 : new Vector2(1f, 0f);
-            if (dir.sqrMagnitude < 0.0001f) dir = new Vector2(1f, 0f);
-            dir.Normalize();
+            if (away.sqrMagnitude < 0.0001f) away = new Vector2(1f, 0f);
+            away.Normalize();
 
             if (level >= ImpactLevel.Stagger && IsAirborne(victim) && _impacts.TryGetValue(victim, out var cur) && cur.Level == ImpactLevel.Launch)
             {
                 if (cur.AirChain < 2)
                 {
-                    ApplyAirChain(victim, dir, cur.AirChain + 1);
+                    ApplyAirChain(victim, away, cur.AirChain + 1);
                     return;
                 }
             }
-            Apply(victim, -dir, level);
+            Apply(victim, away, level);
         }
 
-        private static void ApplyAirChain(Actor a, Vector2 hitDir, int chain)
+        private static void ApplyAirChain(Actor a, Vector2 awayDir, int chain)
         {
             if (_impacts.ContainsKey(a)) Restore(a);
             float scale = BodyScale(a);
             ImpactState s = new ImpactState();
-            s.OriginX = a.move_jump_offset.x;
-            s.OriginY = a.move_jump_offset.y;
             s.Level = ImpactLevel.Launch;
-            s.PeakX = hitDir.x * (0.35f + 0.12f * chain) * scale;
+            s.PeakX = awayDir.x * (0.35f + 0.12f * chain) * scale;
             s.PeakY = 0.58f * scale;
             s.Dur = 0.5f + 0.08f * chain;
             s.HangFrac = 0.32f;
             s.Bounce = true;
             s.AirChain = chain;
             s.Timer = s.Dur;
+            s.AppliedX = s.PeakX;
+            s.AppliedY = s.PeakY;
             _impacts[a] = s;
-            a.move_jump_offset = new Vector2(s.OriginX + s.PeakX, s.OriginY + s.PeakY);
+            try { a.move_jump_offset = new Vector2(a.move_jump_offset.x + s.AppliedX, a.move_jump_offset.y + s.AppliedY); } catch { }
         }
 
         public static void Force(Actor victim, Vector2 awayDir, ImpactLevel level)
@@ -116,8 +118,6 @@ namespace Code.Combat.Moves
             if (_impacts.ContainsKey(a)) Restore(a);
             float scale = BodyScale(a);
             ImpactState s = new ImpactState();
-            s.OriginX = a.move_jump_offset.x;
-            s.OriginY = a.move_jump_offset.y;
             s.Level = level;
             switch (level)
             {
@@ -157,18 +157,17 @@ namespace Code.Combat.Moves
 
         private static void Restore(Actor a)
         {
-            if (_impacts.TryGetValue(a, out var old))
-                a.move_jump_offset = new Vector2(old.OriginX, old.OriginY);
+            if (_impacts.TryGetValue(a, out var old) && old != null)
+            {
+                try { a.move_jump_offset = new Vector2(a.move_jump_offset.x - old.AppliedX, a.move_jump_offset.y - old.AppliedY); } catch { }
+            }
             _impacts.Remove(a);
         }
 
         public static float AirOffsetY(Actor a)
         {
             if (a == null) return 0f;
-            if (_impacts.TryGetValue(a, out var s))
-            {
-                return a.move_jump_offset.y - s.OriginY;
-            }
+            if (_impacts.TryGetValue(a, out var s)) return s.AppliedY;
             return 0f;
         }
 
@@ -221,18 +220,26 @@ namespace Code.Combat.Moves
                     float u = (t - (1f - h)) / Mathf.Max(0.001f, h);
                     k = 1f - u * u;
                 }
-                float x = s.OriginX + s.PeakX * k;
-                float y = s.OriginY + s.PeakY * k;
+                float x = s.PeakX * k;
+                float y = s.PeakY * k;
                 if (s.Bounce && t >= 1f - 0.12f && h <= 0f)
                 {
                     float bounce = (t - (1f - 0.12f)) / 0.12f;
                     y -= 0.05f * (1f - bounce);
                     x += s.PeakX * 0.2f * (1f - bounce);
                 }
-                a.move_jump_offset = new Vector2(x, y);
+                // 增量写：只把「这次要写的量 - 上次写过的量」补进偏移，别的系统写的偏移原样保留。
+                float dx = x - s.AppliedX;
+                float dy = y - s.AppliedY;
+                if (dx != 0f || dy != 0f)
+                {
+                    try { a.move_jump_offset = new Vector2(a.move_jump_offset.x + dx, a.move_jump_offset.y + dy); } catch { }
+                    s.AppliedX = x;
+                    s.AppliedY = y;
+                }
                 if (s.Timer <= 0f)
                 {
-                    a.move_jump_offset = new Vector2(s.OriginX, s.OriginY);
+                    try { a.move_jump_offset = new Vector2(a.move_jump_offset.x - s.AppliedX, a.move_jump_offset.y - s.AppliedY); } catch { }
                     dead.Add(kv.Key);
                 }
             }
@@ -246,8 +253,14 @@ namespace Code.Combat.Moves
         public static void ClearAll()
         {
             foreach (var kv in _impacts)
-                if (kv.Key != null)
-                    kv.Key.move_jump_offset = new Vector2(kv.Value.OriginX, kv.Value.OriginY);
+            {
+                if (kv.Key == null || kv.Value == null) continue;
+                try
+                {
+                    kv.Key.move_jump_offset = new Vector2(kv.Key.move_jump_offset.x - kv.Value.AppliedX, kv.Key.move_jump_offset.y - kv.Value.AppliedY);
+                }
+                catch { }
+            }
             _impacts.Clear();
             _lastHitAt.Clear();
         }

@@ -72,7 +72,9 @@ namespace Code.Combat.Fx
 
                 if (!highSpeed)
                 {
+                    try { Code.Combat.Moves.ActorMotion.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("ActorMotion", e); }
                     try { Code.Combat.Moves.CombatImpactPose.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("ImpactPose", e); }
+                    try { Code.Combat.Moves.TechniqueDemo.Tick(dt); } catch (System.Exception e) { Code.Core.Safe.Report("TechniqueDemo", e); }
                 }
 
                 _frameCounter++;
@@ -111,6 +113,11 @@ namespace Code.Combat.Fx
                     CombatFxDirector.ClearAll();
                     Code.Realm.Prototype.SummonEngine.ClearAll();
                     Code.Combat.Moves.CombatImpactPose.ClearAll();
+                }
+                if (World.world == null)
+                {
+                    Code.Combat.Moves.ActorMotion.ClearAll();
+                    Code.Combat.Moves.TechniqueDemo.ClearAll();
                 }
             }
             catch (Exception e)
