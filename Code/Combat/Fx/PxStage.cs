@@ -61,8 +61,11 @@ namespace Code.Combat.Fx
 
             _sr = _go.AddComponent<SpriteRenderer>();
             _sr.sprite = _sprite.Sprite;
-            Material mat = CombatFxCore.AdditiveMaterial;
-            if (mat == null) mat = CombatFxCore.NormalMaterial;
+            // 像素层出的是直通 RGBA（Composite(bg=None) 已把辉光折进 alpha），要按 alpha 混合上屏，
+            // 与离线预览的 PxBackdrop.Blend 同口径；用加色材质会把炭黑焦土、轮廓等暗部整块吞掉，
+            // 只剩亮芯，看着就是"残缺"。
+            Material mat = CombatFxCore.NormalMaterial;
+            if (mat == null) mat = CombatFxCore.AdditiveMaterial;
             if (mat != null) _sr.sharedMaterial = mat;
             int layerId = CombatFxCore.ScreenLayerId;
             _sr.sortingLayerID = layerId >= 0 ? layerId : 0;
