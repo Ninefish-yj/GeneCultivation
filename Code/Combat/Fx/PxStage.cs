@@ -24,7 +24,6 @@ namespace Code.Combat.Fx
         private readonly PxSprite _sprite;
         private readonly IPxEffect _fx;
         private readonly byte[] _rgba;
-        private readonly Color32[] _px;
         private readonly GameObject _go;
         private readonly SpriteRenderer _sr;
         private readonly float _hue;
@@ -41,13 +40,13 @@ namespace Code.Combat.Fx
             _fx = PxEffects.Create(pEffectId);
             _frame = new PxFrame(_meta.W, _meta.H);
             _painter = new PxPainter(_frame);
-            // 贴地类：把画布地面线（meta.Oy）对齐到锚点，否则图元中心对齐会让整片特效浮到人头顶上。
+            // 贴地类：把画布地面线（meta.Oy，图片行号自顶往下数）对齐到锚点，否则图元中心对齐会让整片特效浮到人头顶上。
+            // Sprite pivot 的 y 自底往上量，所以是 1 - Oy/H；写成 Oy/H 会把图元整体沉到锚点下方约 2.5 格。
             float pivotY = pGroundAlign && _meta.H > 0
-                ? Mathf.Clamp01((float)_meta.Oy / _meta.H)
+                ? Mathf.Clamp01(1f - (float)_meta.Oy / _meta.H)
                 : 0.5f;
             _sprite = new PxSprite(_frame, 1f, pivotY);
             _rgba = new byte[_meta.W * _meta.H * 4];
-            _px = new Color32[_meta.W * _meta.H];
             _hue = pHue;
             _alpha = Mathf.Clamp01(pAlpha);
             _delay = Mathf.Max(0f, pDelay);
@@ -94,10 +93,7 @@ namespace Code.Combat.Fx
             _frame.Composite(_rgba, PxColor.None);
 
             if (_hue != 0f || _alpha < 1f) PxTint.Apply(_rgba, _hue, _alpha);
-            for (int i = 0, j = 0; i < _px.Length; i++, j += 4)
-                _px[i] = new Color32(_rgba[j], _rgba[j + 1], _rgba[j + 2], _rgba[j + 3]);
-            _sprite.Texture.SetPixels32(_px);
-            _sprite.Texture.Apply(false, false);
+            _sprite.UploadRgba(_rgba);
         }
 
         internal void Dispose()

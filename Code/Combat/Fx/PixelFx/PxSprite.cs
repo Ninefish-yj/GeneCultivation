@@ -39,9 +39,22 @@ namespace Code.Combat.Fx.PixelFx
         public void Upload(PxFrame frame, uint bg = PxColor.None, float lightK = 1f)
         {
             frame.Composite(_rgba, bg, lightK);
-            for (int i = 0, j = 0; i < _pixels.Length; i++, j += 4)
+            UploadRgba(_rgba);
+        }
+
+        /// <summary>
+        /// 把 RGBA 缓冲写进纹理。帧缓冲是自顶向下逐行的（第一行是画布顶边），
+        /// 而 Texture2D.SetPixels32 的索引 0 是左下角，所以必须按行上下翻一次，
+        /// 否则整层图元在游戏里是上下镜像的（看着就像"飘到头顶"）。
+        /// </summary>
+        public void UploadRgba(byte[] pRgba)
+        {
+            for (int y = 0; y < _h; y++)
             {
-                _pixels[i] = new Color32(_rgba[j], _rgba[j + 1], _rgba[j + 2], _rgba[j + 3]);
+                int src = y * _w * 4;
+                int dst = (_h - 1 - y) * _w;
+                for (int x = 0; x < _w; x++, src += 4, dst++)
+                    _pixels[dst] = new Color32(pRgba[src], pRgba[src + 1], pRgba[src + 2], pRgba[src + 3]);
             }
             _tex.SetPixels32(_pixels);
             _tex.Apply(false, false);
