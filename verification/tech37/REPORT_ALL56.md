@@ -248,3 +248,5 @@ python3 verification/scripts/build_tech56.py        # 出合集页 + 每律对�
 > 现修正为：上传按行翻正 + 地面类 pivot 取 `1 - Oy/H`，画布 `Oy` 行（地面线）钉在锚点；对照板见 `verification/assets/tech56_gauge/pivot_fix_proof.png`。
 
 > 更正（v1.5.8）：实机材质原用 Particles/Additive，而 Composite(bg=None) 出的是直通 RGBA（暗部 alpha=255 的真暗色），加色混合吞掉暗部导致残缺；已改用 Sprites/Default（alpha 混合），与预览 PxBackdrop.Blend 同口径。对照板 `verification/assets/tech56_gauge/blend_fix_proof.png`。
+
+> 更正（v1.5.9：「再检查几遍」静态复核）：① `PxLayerView.Tick` 里 `_t += pDt` 按全量走，动画更新却用 `Min(pDt, 0.05)` 封顶——高速档（fxStride=4，一拍 step 可达 0.2s）下 3.9s 域技寿命走完时动画只推到 1.0s（26%）就被拆层，正是"残缺"；已改为扣掉 delay 后按全量 dt 细分推进（上限 48 子步）。② 舞台预算 24 被被动常驻层（每 0.9×Duration 续一层）占满时，`PxTechniqueFx` 的多层编排只能起一部分甚至退回旧图元；已把预算提到 48 并给技巧层 HighPriority，满员时挤掉最早的被动层。③ 自身向/场域技巧的 `ctx.Center` 本就是脚下，`PxTechniqueFx` 统一再扣 0.35 会让整盘沉 11px；改为检测 `Center≈施法者脚下` 时不再扣。其余复核通过：材质 Sprites/Default（直通 alpha 对非预乘混合）、上传翻行、pivot `1-Oy/H`、比例 32px=1 格、离线与实机清屏/复位/绘制/合成序列一致、56 条 meta 的 bg/Oy 合法且内容都在锚点上方（仅 `fengren` 过顶弧/`rizhuo` 贴地焦斑等按原画意落下方位不变）、所有条目 spec 为默认值（Tint 不触发）。
