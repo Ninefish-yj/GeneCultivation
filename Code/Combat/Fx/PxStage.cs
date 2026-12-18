@@ -16,7 +16,7 @@ namespace Code.Combat.Fx
     internal sealed class PxLayerView
     {
         private const float SubStepHz = 120f;
-        private const float MaxStep = 0.05f;
+        private const int MaxSubSteps = 48;
 
         private readonly PxEffectMeta _meta;
         private readonly PxFrame _frame;
@@ -32,9 +32,14 @@ namespace Code.Combat.Fx
         private readonly float _delay;
         private float _t;
 
+        /// <summary>技巧主演出层：舞台满员时优先挤掉被动常驻层，自己不被挤。</summary>
+        internal readonly bool HighPriority;
+
         internal PxLayerView(string pEffectId, Vector2 pPos, float pWorldTiles,
-            float pHue, float pAlpha, float pDelay, float pLifeOverride, int pOrder, bool pGroundAlign)
+            float pHue, float pAlpha, float pDelay, float pLifeOverride, int pOrder, bool pGroundAlign,
+            bool pHighPriority)
         {
+            HighPriority = pHighPriority;
             _meta = PxEffects.MetaOf(pEffectId);
             if (_meta == null) throw new ArgumentException("unknown px effect: " + pEffectId);
             _fx = PxEffects.Create(pEffectId);
@@ -80,13 +85,19 @@ namespace Code.Combat.Fx
 
         internal void Tick(float pDt)
         {
-            _t += Mathf.Max(0f, pDt);
+            float dt = Mathf.Max(0f, pDt);
+            _t += dt;
             if (_t < _delay) return;
             if (!_sr.enabled) _sr.enabled = true;
 
-            float step = Mathf.Min(Mathf.Max(0f, pDt), MaxStep);
-            int sub = Mathf.Max(1, Mathf.CeilToInt(step * SubStepHz - 1e-6f));
-            for (int i = 0; i < sub; i++) _fx.Update(step / sub);
+            // 动画推进量与寿命共用同一个时钟：扣掉 delay 之前的部分后，按全量 dt 推进（120Hz 细分）。
+            // 不能把动画步长另行封顶：高速档 / 掉帧时一帧 dt 可到 0.2s，动画被封顶就会比寿命慢数倍，
+            // 寿命先到被拆掉 → 演到一半提前收场（看起来就是"残缺、和预览对不上"）。
+            float adv = Mathf.Min(dt, _t - _delay);
+            int sub = Mathf.Max(1, Mathf.CeilToInt(adv * SubStepHz - 1e-6f));
+            if (sub > MaxSubSteps) sub = MaxSubSteps;
+            float subDt = adv / sub;
+            for (int i = 0; i < sub; i++) _fx.Update(subDt);
 
             _frame.Clear();
             _painter.Reset();
@@ -184,8 +195,8 @@ namespace Code.Combat.Fx
     /// </summary>
     public static class PxStage
     {
-        /// <summary>同时最多在跑的像素层数（2 核 3G 的 VM 也要能扛住）。</summary>
-        public const int MaxLive = 24;
+        /// <summary>同时最多在跑的像素层数（2 核 3G 的 VM 也要能扛住）；技巧主演出可挤掉被动层。</summary>
+        public const int MaxLive = 48;
 
         private static readonly List<PxLayerView> Live = new List<PxLayerView>(MaxLive);
         private static Transform _root;
@@ -216,17 +227,30 @@ namespace Code.Combat.Fx
 
         /// <summary>起一层。特效 id 未注册直接返回 false（调用方负责回退，不抛）。</summary>
         public static bool Play(string pEffectId, Vector2 pPos, float pScale, float pHue, float pAlpha,
-            float pDelay, float pLifeOverride, int pOrder, bool? pGroundAlign = null)
+            float pDelay, float pLifeOverride, int pOrder, bool? pGroundAlign = null, bool pHighPriority = false)
         {
             PxEffectMeta meta = PxEffects.MetaOf(pEffectId);
             if (meta == null) return false;
-            if (Live.Count >= MaxLive) return false;
+            if (Live.Count >= MaxLive)
+            {
+                // 高优先级（技巧主演出）满员时挤掉最早的一层低优先级（被动常驻/命中反馈），
+                // 否则大混战里被动层占满预算，技巧只能起一部分层或整条退回旧图元 → 看着"残缺"。
+                if (!pHighPriority) return false;
+                int victim = -1;
+                for (int i = 0; i < Live.Count; i++)
+                {
+                    if (Live[i] != null && !Live[i].HighPriority) { victim = i; break; }
+                }
+                if (victim < 0) return false;
+                try { Live[victim].Dispose(); } catch (Exception) { }
+                Live.RemoveAt(victim);
+            }
             // 不指定就按特效自带的背景口径：地面类贴地，天空类居中。
             bool groundAlign = pGroundAlign ?? string.Equals(meta.Bg, "ground", StringComparison.Ordinal);
             try
             {
                 var view = new PxLayerView(pEffectId, pPos, WorldTilesOf(meta, pScale),
-                    pHue, pAlpha, pDelay, pLifeOverride, pOrder, groundAlign);
+                    pHue, pAlpha, pDelay, pLifeOverride, pOrder, groundAlign, pHighPriority);
                 Live.Add(view);
                 return true;
             }
