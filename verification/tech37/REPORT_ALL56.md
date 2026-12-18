@@ -246,3 +246,5 @@ python3 verification/scripts/build_tech56.py        # 出合集页 + 每律对�
 
 > 更正（v1.5.7）：上一轮登记的"地面类 pivot 取 Oy/H"方向写错了，另有一处更靠前的根因——`PxSprite` 把自顶向下的帧缓冲直接塞进 `Texture2D.SetPixels32`，而 Unity 的像素索引自下而上，整层图元在游戏里是上下镜像的（域技地面盘因此看着浮在头顶，与预览页对不上）。
 > 现修正为：上传按行翻正 + 地面类 pivot 取 `1 - Oy/H`，画布 `Oy` 行（地面线）钉在锚点；对照板见 `verification/assets/tech56_gauge/pivot_fix_proof.png`。
+
+> 更正（v1.5.8）：实机材质原用 Particles/Additive，而 Composite(bg=None) 出的是直通 RGBA（暗部 alpha=255 的真暗色），加色混合吞掉暗部导致残缺；已改用 Sprites/Default（alpha 混合），与预览 PxBackdrop.Blend 同口径。对照板 `verification/assets/tech56_gauge/blend_fix_proof.png`。
