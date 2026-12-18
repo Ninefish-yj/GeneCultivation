@@ -16,7 +16,7 @@ namespace Code.Combat.Fx
     internal sealed class PxLayerView
     {
         private const float SubStepHz = 120f;
-        private const int MaxSubSteps = 48;
+        private const int MaxSubSteps = 24;
 
         private readonly PxEffectMeta _meta;
         private readonly PxFrame _frame;
@@ -195,12 +195,21 @@ namespace Code.Combat.Fx
     /// </summary>
     public static class PxStage
     {
-        /// <summary>同时最多在跑的像素层数（2 核 3G 的 VM 也要能扛住）；技巧主演出可挤掉被动层。</summary>
-        public const int MaxLive = 48;
+        /// <summary>
+        /// 同时最多在跑的像素层数。手机端每层是一张独立 Texture2D 且每帧整张上传，
+        /// 24 层是原定上限；1.5.9 一度抬到 48，复核时按移动端显存/内存口径收回 24——
+        /// 预算不够时不再靠抬上限，改为让技巧主演出挤掉被动层。
+        /// </summary>
+        public const int MaxLive = 24;
 
         private static readonly List<PxLayerView> Live = new List<PxLayerView>(MaxLive);
         private static Transform _root;
         private static MapBox _boundWorld;
+
+        /// <summary>排障统计：历史峰值 / 挤掉被动层次数 / 满员丢弃次数（写进 breadcrumb 的 frame 行）。</summary>
+        public static int PeakCount;
+        public static int EvictCount;
+        public static int DropCount;
 
         internal static Transform Root
         {
@@ -231,6 +240,7 @@ namespace Code.Combat.Fx
         {
             PxEffectMeta meta = PxEffects.MetaOf(pEffectId);
             if (meta == null) return false;
+            if (!IsFinite(pPos) || float.IsNaN(pScale) || float.IsInfinity(pScale)) return false;
             if (Live.Count >= MaxLive)
             {
                 // 高优先级（技巧主演出）满员时挤掉最早的一层低优先级（被动常驻/命中反馈），
@@ -241,9 +251,10 @@ namespace Code.Combat.Fx
                 {
                     if (Live[i] != null && !Live[i].HighPriority) { victim = i; break; }
                 }
-                if (victim < 0) return false;
+                if (victim < 0) { DropCount++; return false; }
                 try { Live[victim].Dispose(); } catch (Exception) { }
                 Live.RemoveAt(victim);
+                EvictCount++;
             }
             // 不指定就按特效自带的背景口径：地面类贴地，天空类居中。
             bool groundAlign = pGroundAlign ?? string.Equals(meta.Bg, "ground", StringComparison.Ordinal);
@@ -252,6 +263,7 @@ namespace Code.Combat.Fx
                 var view = new PxLayerView(pEffectId, pPos, WorldTilesOf(meta, pScale),
                     pHue, pAlpha, pDelay, pLifeOverride, pOrder, groundAlign, pHighPriority);
                 Live.Add(view);
+                if (Live.Count > PeakCount) PeakCount = Live.Count;
                 return true;
             }
             catch (Exception ex)
@@ -269,7 +281,7 @@ namespace Code.Combat.Fx
                 _boundWorld = world;
                 Clear();
             }
-            if (pDt <= 0f || Live.Count == 0) return;
+            if (pDt <= 0f || float.IsNaN(pDt) || float.IsInfinity(pDt) || Live.Count == 0) return;
             for (int i = Live.Count - 1; i >= 0; i--)
             {
                 PxLayerView v = Live[i];
@@ -288,6 +300,11 @@ namespace Code.Combat.Fx
                     Live.RemoveAt(i);
                 }
             }
+        }
+
+        private static bool IsFinite(Vector2 p)
+        {
+            return !float.IsNaN(p.x) && !float.IsNaN(p.y) && !float.IsInfinity(p.x) && !float.IsInfinity(p.y);
         }
 
         public static void Clear()

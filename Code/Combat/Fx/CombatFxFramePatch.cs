@@ -41,6 +41,8 @@ namespace Code.Combat.Fx
                     string ws = "paused=" + (World.world != null && World.world.isPaused() ? 1 : 0);
                     if (World.world != null && World.world.units != null)
                         ws += " units=" + World.world.units.units_only_alive.Count;
+                    ws += " px=" + PxStage.LiveCount + " pk=" + PxStage.PeakCount
+                        + " ev=" + PxStage.EvictCount + " dr=" + PxStage.DropCount;
                     Code.Core.BootTrace.Beat("frame " + ws);
                 }
                 catch (System.Exception) { Code.Core.BootTrace.Beat("frame"); }

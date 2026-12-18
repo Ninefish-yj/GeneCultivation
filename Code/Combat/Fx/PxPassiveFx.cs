@@ -41,6 +41,9 @@ namespace Code.Combat.Fx
             { "sprite_008", new Spec("divine-shield", 0.50f, 0.45f, 0.30f, 5) }
         };
 
+        /// <summary>同时在播的被动常驻层上限（4 条常驻途径 × 少量承用者，给技巧主演出留足舞台）。</summary>
+        private const int MaxPassiveLive = 8;
+
         private static readonly List<Actor> Tracked = new List<Actor>(16);
         private static readonly Dictionary<Actor, float> NextAt = new Dictionary<Actor, float>(16);
         private static MapBox _boundWorld;
@@ -73,6 +76,13 @@ namespace Code.Combat.Fx
             if ((++_frame % 3) != 0) return;
 
             float now = Time.realtimeSinceStartup;
+            // 被动常驻层并发封顶：每层一张贴图每帧整张上传，混战里几十个单位同时挂常驻会把手机压垮。
+            int passiveLive = 0;
+            for (int i = 0; i < Tracked.Count; i++)
+            {
+                float dueT;
+                if (Tracked[i] != null && NextAt.TryGetValue(Tracked[i], out dueT) && dueT > now) passiveLive++;
+            }
             for (int i = Tracked.Count - 1; i >= 0; i--)
             {
                 Actor actor = Tracked[i];
@@ -88,6 +98,7 @@ namespace Code.Combat.Fx
 
                 float due;
                 if (NextAt.TryGetValue(actor, out due) && now < due) continue;
+                if (passiveLive >= MaxPassiveLive) { NextAt[actor] = now + 0.3f; continue; }
 
                 Vector2 pos = actor.current_position + new Vector2(0f, spec.OffsetY);
                 if (!CombatFxCore.OnScreen(pos, 0.6f)) { NextAt[actor] = now + 0.5f; continue; }
@@ -96,6 +107,7 @@ namespace Code.Combat.Fx
                 if (meta == null) continue;
                 if (PxStage.Play(spec.Fx, pos, spec.Scale, 0f, spec.Alpha, 0f, 0f, spec.Order))
                 {
+                    passiveLive++;
                     // 提前 10% 续上，避免首尾空档；同一单位同一时刻只有一层。
                     NextAt[actor] = now + Mathf.Max(0.4f, meta.Duration * 0.9f);
                 }
