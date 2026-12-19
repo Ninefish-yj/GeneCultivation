@@ -1,0 +1,149 @@
+using System.Collections.Generic;
+using Code.Realm.AbilityCodex;
+using Xunit;
+
+namespace GeneCultivation.Tests
+{
+    public class AbilityQualityTests
+    {
+        private static AbilityCodexEntry Make(string id, int tier, string potential = null)
+        {
+            return new AbilityCodexEntry(id, id, id, AbilitySeries.Element, tier,
+                AbilityCostKind.None, 0f, AbilityEffectKind.Damage, AbilityFxPattern.Burst,
+                "a", "b", 0xFF0000, 1f, 1f, 1f, "", 0f, false,
+                "", "", "", "", "", null, potential);
+        }
+
+        [Fact]
+        public void GradeOfTier_MapsOneToNine()
+        {
+            string[] expected = { "F", "E", "D", "C", "B", "A", "S", "SS", "SSS" };
+            for (int t = 1; t <= 9; t++) Assert.Equal(expected[t - 1], AbilityQuality.GradeOfTier(t));
+            Assert.Equal("—", AbilityQuality.GradeOfTier(0));
+            Assert.Equal("—", AbilityQuality.GradeOfTier(10));
+        }
+
+        [Fact]
+        public void CeilingTier_FullChainReachesNine()
+        {
+            var db = AbilityCodexDb.BySeries(AbilitySeries.Element);
+            Assert.Equal(9, db.Count);
+            for (int i = 0; i < db.Count; i++)
+            {
+                Assert.Equal(9, AbilityQuality.CeilingTier(db[i], db));
+                Assert.Equal("SSS", AbilityQuality.GradeOf(db[i], db));
+                Assert.Equal(9 - db[i].Tier, AbilityQuality.RemainingSteps(db[i], db));
+            }
+            Assert.False(AbilityQuality.IsPotentialRealized(db[0], db));
+            Assert.True(AbilityQuality.IsPotentialRealized(db[8], db));
+        }
+
+        [Fact]
+        public void CeilingTier_BrokenChainStopsAtLastReachable()
+        {
+            var a = Make("a1", 1); var b = Make("a2", 2); var d = Make("a4", 4);
+            var series = new List<AbilityCodexEntry> { a, b, d };
+            Assert.Equal(2, AbilityQuality.CeilingTier(a, series));
+            Assert.Equal("E", AbilityQuality.GradeOf(a, series));
+            Assert.Equal(4, AbilityQuality.CeilingTier(d, series));
+            Assert.Equal("C", AbilityQuality.GradeOf(d, series));
+            Assert.Equal(0, AbilityQuality.RemainingSteps(d, series));
+        }
+
+        [Fact]
+        public void CeilingTier_SingleEntryIsOwnTier()
+        {
+            var a = Make("solo", 3);
+            Assert.Equal(3, AbilityQuality.CeilingTier(a, new List<AbilityCodexEntry> { a }));
+            Assert.Equal("D", AbilityQuality.GradeOf(a, new List<AbilityCodexEntry> { a }));
+            Assert.Equal(0, AbilityQuality.RemainingSteps(a, new List<AbilityCodexEntry> { a }));
+            Assert.True(AbilityQuality.IsPotentialRealized(a, new List<AbilityCodexEntry> { a }));
+        }
+
+        [Fact]
+        public void CeilingTier_CycleIsGuarded()
+        {
+            // 构造同 Id 自环与非法回环：Tier 只能递增，且 visited 防重入。
+            var a = Make("loop", 1);
+            var dup = Make("loop", 2);
+            var series = new List<AbilityCodexEntry> { a, dup };
+            // 重复 Id 视为已访问节点被跳过：a 的链顶停在自身（防环生效），不无限循环。
+            Assert.Equal(1, AbilityQuality.CeilingTier(a, series));
+            Assert.Equal(2, AbilityQuality.CeilingTier(dup, series));
+            Assert.Equal("F", AbilityQuality.GradeOf(a, series));
+        }
+
+        [Fact]
+        public void PotentialOverride_BeatsDerivedCeiling()
+        {
+            var a = Make("o1", 1); var b = Make("o2", 2);
+            var series = new List<AbilityCodexEntry> { a, b };
+            var capped = Make("o3", 3, "A");
+            Assert.Equal("A", AbilityQuality.GradeOf(capped, series));
+            Assert.Equal(1.20f, AbilityQuality.GrowthFactor(capped, series), 3);
+        }
+
+        [Fact]
+        public void RarityWeight_IsReverseByPotential()
+        {
+            float prev = float.MaxValue;
+            string[] grades = { "F", "E", "D", "C", "B", "A", "S", "SS", "SSS" };
+            for (int i = 0; i < grades.Length; i++)
+            {
+                float w = AbilityQuality.RarityWeightForGrade(grades[i]);
+                Assert.True(w < prev, grades[i] + " weight should be lower than previous");
+                prev = w;
+            }
+            Assert.Equal(1f, AbilityQuality.RarityWeightForGrade("F"));
+            Assert.Equal(0.005f, AbilityQuality.RarityWeightForGrade("SSS"), 3);
+            // 低潜力死条目（1阶 solo）远比 SSS 链条目常见
+            var sss = AbilityCodexDb.BySeries(AbilitySeries.Element)[0];
+            var deadF = Make("dead", 1);
+            float wSss = AbilityQuality.RarityWeight(sss, AbilityCodexDb.BySeries(AbilitySeries.Element));
+            float wF = AbilityQuality.RarityWeight(deadF, new List<AbilityCodexEntry> { deadF });
+            Assert.True(wF > wSss * 10f);
+        }
+
+        [Fact]
+        public void GrowthAndEvolutionBonus_RiseWithGrade()
+        {
+            string[] grades = { "F", "E", "D", "C", "B", "A", "S", "SS", "SSS" };
+            float prevG = 0f, prevM = 0f;
+            for (int i = 0; i < grades.Length; i++)
+            {
+                float g = AbilityQuality.GrowthFactorForGrade(grades[i]);
+                float m = AbilityQuality.EvolutionChanceMul(Make("x", 1, grades[i]), new List<AbilityCodexEntry>());
+                Assert.True(g > prevG); Assert.True(m > prevM);
+                prevG = g; prevM = m;
+            }
+            Assert.True(AbilityQuality.GateDiscountFactor("SSS") < AbilityQuality.GateDiscountFactor("F"));
+            Assert.True(AbilityQuality.GateDiscountFactor("SSS") >= 0.5f);
+        }
+
+        [Fact]
+        public void QualityNamesAndKeys_MapToProtoTier()
+        {
+            Assert.Equal("F级", AbilityQuality.QualityName("F"));
+            Assert.Equal("SSS级", AbilityQuality.QualityName("SSS"));
+            Assert.Equal("proto_tier_1", AbilityQuality.LocalizationKey("F"));
+            Assert.Equal("proto_tier_9", AbilityQuality.LocalizationKey("SSS"));
+            Assert.Equal("—", AbilityQuality.QualityName("Z"));
+            Assert.Equal(9, AbilityQuality.GradeIndexOf("SSS级"));
+        }
+
+        [Fact]
+        public void FireNineLaws_AllHaveUniqueAppraisal()
+        {
+            var db = AbilityCodexDb.BySeries(AbilitySeries.Element);
+            Assert.Equal(9, db.Count);
+            var seen = new HashSet<string>();
+            for (int i = 0; i < db.Count; i++)
+            {
+                Assert.False(string.IsNullOrWhiteSpace(db[i].Appraisal), db[i].Name + " missing appraisal");
+                Assert.True(db[i].Appraisal.Length >= 15 && db[i].Appraisal.Length <= 45, db[i].Name + " appraisal length " + db[i].Appraisal.Length);
+                Assert.True(seen.Add(db[i].Appraisal), "duplicate appraisal " + db[i].Appraisal);
+                Assert.NotEqual(db[i].Mechanism, db[i].Appraisal);
+            }
+        }
+    }
+}

@@ -32,6 +32,7 @@
     <Compile Include="../Code/Combat/CombatBalance.Tiers.cs" Link="Source/CombatBalance.Tiers.cs" />
     <Compile Include="../Code/Combat/Moves/MotionCurve.cs" Link="Source/MotionCurve.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexTypes.cs" Link="Source/AbilityCodexTypes.cs" />
+    <Compile Include="../Code/Realm/AbilityCodex/AbilityQuality.cs" Link="Source/AbilityQuality.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexData.*.cs" Link="Source/AbilityCodexData.%(Filename).cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexDb.cs" Link="Source/AbilityCodexDb.cs" />
     <Compile Include="../Code/Realm/AbilityCodex/AbilityCodexGenes.cs" Link="Source/AbilityCodexGenes.cs" />
