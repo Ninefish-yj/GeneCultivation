@@ -27,11 +27,11 @@ namespace Code.Combat.Fx.PixelFx
         }
 
         // 姿态关键帧：u, 中心X, 中心Y, 旋转(rad, 正=顺时针), 缩放
-        private static readonly float[] KfU = { 0.000f, 0.040f, 0.090f, 0.140f, 0.200f, 0.240f, 0.290f, 0.350f, 0.410f, 0.450f, 0.490f, 0.540f, 0.600f, 0.650f, 0.720f, 0.800f, 0.860f, 0.940f, 1.000f };
-        private static readonly float[] KfX = { 205f, 204f, 178f, 176f, 162f, 140f, 170f, 240f, 222f, 178f, 182f, 172f, 166f, 168f, 168f, 168f, 170f, 180f, 196f };
-        private static readonly float[] KfY = { 402f, 388f, 326f, 280f, 262f, 286f, 262f, 220f, 208f, 204f, 198f, 206f, 206f, 208f, 208f, 208f, 204f, 192f, 178f };
-        private static readonly float[] KfR = { -0.75f, -0.70f, -0.52f, -0.36f, -0.22f, -0.04f, -0.52f, -0.92f, -1.04f, -0.34f, -0.02f, 0.14f, 0.04f, 0.0f, 0.0f, 0.0f, -0.06f, -0.16f, -0.26f };
-        private static readonly float[] KfS = { 0.58f, 0.60f, 0.64f, 0.68f, 0.72f, 0.68f, 0.72f, 0.78f, 0.82f, 0.88f, 0.94f, 0.98f, 1.01f, 1.0f, 1.0f, 1.0f, 0.97f, 0.90f, 0.86f };
+        private static readonly float[] KfU = { 0.000f, 0.095f, 0.125f, 0.163f, 0.195f, 0.222f, 0.258f, 0.286f, 0.325f, 0.375f, 0.425f, 0.458f, 0.500f, 0.540f, 0.600f, 0.650f, 0.672f, 0.720f, 0.800f, 0.845f, 0.880f, 1.000f };
+        private static readonly float[] KfX = { 116.200f, 111.300f, 156.800f, 68.700f, 55.600f, 335.100f, 335.100f, 320.300f, 84.800f, 92.400f, 83.800f, 164.500f, 165.600f, 123.500f, 238.600f, 238.900f, 243.300f, 233.300f, 235.000f, 286.500f, 183.300f, 190.200f };
+        private static readonly float[] KfY = { 373.100f, 372.600f, 472.200f, 189.600f, 184.900f, 298.600f, 298.600f, 259.700f, 231.800f, 239.100f, 201.500f, 126.800f, 122.600f, 98.700f, 199.900f, 201.400f, 217.800f, 208.900f, 209.900f, 166.200f, 181.600f, 175.000f };
+        private static readonly float[] KfR = { 0.00f, 0.00f, -0.06f, -0.10f, -0.08f, 0.05f, 0.05f, 0.08f, -0.42f, -0.62f, -0.52f, -0.12f, -0.08f, 0.00f, 0.00f, 0.00f, -0.04f, 0.00f, 0.00f, -0.04f, -0.14f, -0.22f };
+        private static readonly float[] KfS = { 0.680f, 0.680f, 0.647f, 0.681f, 0.724f, 0.600f, 0.600f, 0.675f, 0.510f, 0.514f, 0.528f, 0.663f, 0.675f, 0.579f, 0.500f, 0.500f, 0.500f, 0.500f, 0.500f, 0.721f, 0.760f, 0.720f };
 
         /// <summary>按时间比例 u(0..1) 求姿态：分段 smoothstep 插值 + 升龙顶点 squash/弹起 + 蓄力/喷息起口胀缩。</summary>
         private Pose EvalPose(float u)

@@ -242,48 +242,84 @@ namespace Code.Combat.Fx.PixelFx
 
         // ============================ ③ 残影 + 月牙焰刃拖尾 + 上挑斩弧 ============================
 
-        /// <summary>残影：起势/升龙冲刺/收势时，把稍早时刻的姿态用轮廓焰影（头橙尾红）叠加在主体之下。</summary>
+        /// <summary>火柴人式多段残影（smear）：把稍早 1~3 个骨架姿态整条龙身剪影用橙红半透明叠影铺在主体之下（打斗多手臂残影）。</summary>
         private void DrawAfterimages(PxPainter p, float ph, float uT)
         {
-            float dashW = Win(uT, 0.225f, 0.275f, 0.435f, 0.495f);
-            float riseW = Win(uT, 0.075f, 0.125f, 0.195f, 0.240f);
+            float dashW = Win(uT, 0.205f, 0.250f, 0.450f, 0.505f);
+            float riseW = Win(uT, 0.085f, 0.120f, 0.205f, 0.250f);
+            float burstW = Win(uT, 0.510f, 0.535f, 0.560f, 0.610f);
             float endW = Win(uT, 0.855f, 0.885f, 0.930f, 0.990f);
-            float w = Math.Max(dashW, Math.Max(riseW * 0.8f, endW * 0.6f));
+            float w = Math.Max(Math.Max(dashW, riseW * 0.85f), Math.Max(burstW * 0.8f, endW * 0.6f));
             if (w <= 0.01f) return;
-            int layers = dashW > 0.05f ? 3 : (riseW > 0.05f ? 2 : 1);
-            float[] lag = { 0.016f, 0.032f, 0.050f };
-            float[] alpha = { 0.34f, 0.22f, 0.12f };
+            int layers = dashW > 0.05f ? 3 : 1;
+            float[] lag = { 0.010f, 0.022f, 0.034f };
+            float[] alpha = { 0.46f, 0.30f, 0.18f };
             for (int L = 0; L < layers; L++)
             {
                 float uu = uT - lag[L];
                 if (uu <= 0.01f) continue;
                 Pose gp = EvalPose(uu);
+                FitPose(uu, ref gp);
                 float gIn = Smooth((uu - U_Emerge) / 0.135f);
                 float gHi = 1f - Smooth((uu - U_Dissolve) / 0.125f);
                 if (gIn <= 0.01f || gHi <= 0.01f) continue;
-                DrawGhost(p, gp, gIn, gHi, alpha[L] * w);
+                DrawGhost(p, gp, uu, gIn, gHi, alpha[L] * w, ph);
             }
         }
 
-        /// <summary>单层残影：逆变换采样立绘轮廓边缘 → 橙→红渐变单色焰影（Bayer 点阵半透明）。</summary>
-        private void DrawGhost(PxPainter p, Pose ps, float gIn, float gHi, float alpha)
+        /// <summary>单层骨架姿态残影：按该时刻骨链整条龙身前向散点成橙红单色半透明剪影（Bayer 点阵）。</summary>
+        private void DrawGhost(PxPainter p, Pose ps, float uu, float gIn, float gHi, float alpha, float ph)
         {
             if (alpha <= 0.01f) return;
-            GetBBox(ps, out int x0, out int y0, out int x1, out int y1);
-            int bx0 = Math.Max(0, x0), bx1 = Math.Min(FrameW - 1, x1);
-            int by0 = Math.Max(0, y0), by1 = Math.Min(FrameH - 1, y1);
-            for (int y = by0; y <= by1; y++)
+            EvalSkel(uu, _ghQX, _ghQY, _ghTh, out float _len);
+            for (int ay = 0; ay < AH; ay++)
             {
-                for (int x = bx0; x <= bx1; x++)
+                for (int ax = 0; ax < AW; ax++)
                 {
-                    if (!CanvasToArt(ps, x + 0.5f, y + 0.5f, out int ax, out int ay)) continue;
                     int i = ay * AW + ax;
                     if (_idx[i] < 0) continue;
-                    if (_edgeW[i] < 0.30f) continue;              // 只取样轮廓边缘 → 干净的火焰残影轮廓
                     float ord = _order[i];
                     if (ord >= gIn || ord >= gHi) continue;
+                    if (_edgeW[i] < 0.86f) continue;                   // 只取轮廓边缘 → 多段橙红轮廓残影（火柴人多手臂感）
+                    SkinPixel(i, ax + 0.5f, ay + 0.5f, _ghQX, _ghQY, _ghTh, out float lx, out float ly);
+                    LocalToCanvas(ps, lx, ly, out float wx, out float wy);
+                    int x = (int)Math.Floor(wx), y = (int)Math.Floor(wy);
+                    if (x < 0 || y < 0 || x >= FrameW || y >= FrameH) continue;
                     uint c = ord < 0.45f ? ORA : (ord < 0.80f ? RED : DKR);
-                    p.Dot(x, y, c, Math.Min(1f, alpha * 2.4f));
+                    p.Dot(x, y, c, Math.Min(1f, alpha * 2.2f));
+                }
+            }
+        }
+
+        /// <summary>速度线：升龙冲刺/炸开时沿冲刺方向（右上）的细长直线段群，交错流过。</summary>
+        private void DrawSpeedLines(PxPainter p, float ph, float uT, Pose pose)
+        {
+            float w = Math.Max(Win(uT, 0.295f, 0.322f, 0.432f, 0.470f), 0.75f * Win(uT, 0.520f, 0.538f, 0.575f, 0.612f));
+            if (w <= 0.02f) return;
+            float ang = -0.60f;
+            float dx = (float)Math.Cos(ang), dy = (float)Math.Sin(ang);
+            float nx = -dy, ny = dx;
+            for (int k = 0; k < 18; k++)
+            {
+                float h1 = Hash(k * 7 + 1), h2 = Hash(k * 13 + 5), h3 = Hash(k * 3 + 11);
+                float q = uT * 7.5f + h3 * 13f; q -= (float)Math.Floor(q);
+                float lat = -96f + 192f * h1;
+                float back = 30f + 150f * q + 40f * h2;
+                float len = 22f + 46f * h2;
+                float cx = pose.X + nx * lat - dx * back;
+                float cy = pose.Y + 20f + ny * lat - dy * back;
+                float al = w * (0.55f + 0.45f * (float)Math.Sin(q * 3.14159f));
+                if (al <= 0.03f) continue;
+                int steps = (int)len;
+                for (int i = 0; i < steps; i++)
+                {
+                    float f = i / (float)steps;
+                    float x = cx + dx * i, y = cy + dy * i;
+                    if (x < 1f || x > FrameW - 2f || y < 1f || y > FrameH - 2f) continue;
+                    uint c = f > 0.70f ? WHT : (f > 0.40f ? HOT : YEL);
+                    if (f < 0.25f && ((i + k) & 1) == 0) continue;
+                    if (al > 0.55f) p.Px(x, y, c); else p.Dot(x, y, c, al);
+                    if (k < 6 && f > 0.15f && f < 0.85f) { p.Dot(x + nx, y + ny, ORA, al * 0.7f); }
                 }
             }
         }
@@ -300,9 +336,10 @@ namespace Code.Combat.Fx.PixelFx
             {
                 float uu = uT - j * 0.0027f;
                 if (uu <= 0.020f) break;
-                Pose tp = EvalPose(uu);
+                Pose tp = EvalPose(uu); FitPose(uu, ref tp);
                 if (Smooth((uu - U_Emerge) / 0.135f) < 0.35f) continue;
-                PoseToCanvas(tp, TailLX, TailLY, out float cx, out float cy);
+                EvalSkel(uu, _ghQX, _ghQY, _ghTh, out float _l1);
+                ArtPointToCanvas(tp, _ghQX, _ghQY, _ghTh, _tailTipX, _tailTipY, out float cx, out float cy);
                 if (!has0) { px0 = cx; py0 = cy; has0 = true; continue; }
                 float dx = cx - px0, dy = cy - py0;
                 float dlen = (float)Math.Sqrt(dx * dx + dy * dy);
@@ -336,8 +373,9 @@ namespace Code.Combat.Fx.PixelFx
                 q -= (float)Math.Floor(q);
                 float uu = uT - q * 0.055f;
                 if (uu <= 0.02f) continue;
-                Pose tp = EvalPose(uu);
-                PoseToCanvas(tp, TailLX + 10f, TailLY - 6f, out float tx, out float ty);
+                Pose tp = EvalPose(uu); FitPose(uu, ref tp);
+                EvalSkel(uu, _ghQX, _ghQY, _ghTh, out float _l2);
+                ArtPointToCanvas(tp, _ghQX, _ghQY, _ghTh, _tailTipX - 14f, _tailTipY - 10f, out float tx, out float ty);
                 tx += (k % 5 - 2) * 3.0f + 5f * (float)Math.Sin(q * 6f + k);
                 ty -= q * 24f + 2f * (float)Math.Sin(k * 2.1f + ph * 3f);
                 if (tx < 1f || tx > FrameW - 2f || ty < 1f || ty > FrameH - 2f) continue;
@@ -669,7 +707,7 @@ namespace Code.Combat.Fx.PixelFx
                 if (q <= 0f || q >= 1f) continue;
                 float lx = 12f + _emX[i] * 0.58f;
                 float ly = 24f + _emY[i] * 0.78f;
-                PoseToCanvas(pose, lx, ly, out float x0, out float y0);
+                MainArtToCanvas(pose, lx + 0.5f, ly + 0.5f, out float x0, out float y0);
                 float x = x0 + 8f * (float)Math.Sin(q * 5f + i * 1.7f) + 7f * q * (sd - 0.5f) * 2f;
                 float y = y0 - q * (30f + _emS[i] * 24f);
                 if (x < 1 || x > FrameW - 2 || y < 1 || y > FrameH - 2) continue;

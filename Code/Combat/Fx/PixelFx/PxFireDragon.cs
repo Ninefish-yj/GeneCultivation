@@ -95,7 +95,7 @@ namespace Code.Combat.Fx.PixelFx
             }
             BuildRevealOrder();
             BuildEdgeWeight();
-            BuildBodyField();
+            BuildSkeleton();
             BuildBreathData();
             uint s = 20261219u;
             for (int i = 0; i < _emX.Length; i++)
@@ -108,11 +108,7 @@ namespace Code.Combat.Fx.PixelFx
             }
         }
 
-        public void Update(float dt)
-        {
-            _t = (_t + dt) % Duration;
-            _wavePhase += dt * WaveSpeed(_t / Duration);   // 游动行波相位（各阶段变速）
-        }
+        public void Update(float dt) { _t = (_t + dt) % Duration; }
 
         public void DrawBack(PxPainter p) { }
 
@@ -234,6 +230,7 @@ namespace Code.Combat.Fx.PixelFx
             float uT = _t / Duration;
             float ph = Tau * uT;
             Pose pose = EvalPose(uT);
+            FitPose(uT, ref pose);
 
             // 冲击帧（1–2 帧高对比白/亮黄闪）：顶点爆发、喷息起喷
             bool flashA = uT >= 0.4455f && uT < 0.4568f;
@@ -260,6 +257,7 @@ namespace Code.Combat.Fx.PixelFx
             DrawColumn(p, ph, uT, pose, shX, shY);
             // 3) 残影层 + 月牙焰刃拖尾（主体之下）
             DrawAfterimages(p, ph, uT);
+            DrawSpeedLines(p, ph, uT, pose);
             DrawTrail(p, ph, uT);
             // 4) 顶点爆燃云团（主体之下）
             DrawApexCloud(p, ph, uT, pose, shX, shY);
@@ -268,7 +266,7 @@ namespace Code.Combat.Fx.PixelFx
             // 6) 上挑月牙斩弧（主体之上，刀光式焰刃）
             DrawSlashArc(p, ph, uT);
             // 7) 喷息前端冲击环（火流之下）+ 龙口喷息（手绘火流素材 + 程序伸展/摆动/撕裂/火星）
-            PoseToCanvas(pose, MouthLX, MouthLY, out float mouthX, out float mouthY);
+            MainArtToCanvas(pose, MouthLX + 0.5f, MouthLY + 0.5f, out float mouthX, out float mouthY);
             DrawBreathBurstRing(p, ph, uT, mouthX + DirX * 130f, mouthY + DirY * 130f);
             DrawBreath(p, ph, uT, pose, mouthX, mouthY);
             // 8) 脉动暖光（光照缓冲）
@@ -291,68 +289,81 @@ namespace Code.Combat.Fx.PixelFx
             DrawDissolveEmbers(p, ph, uT, pose);
         }
 
-        /// <summary>主体立绘：画布逐像素逆变换到立绘坐标（最近邻）→ 旋转/缩放无空洞；含显现/溶解阈值、焰边摇曳与冲击帧白热化。</summary>
+        /// <summary>
+        /// 主体立绘：骨骼关键姿态前向散点。每颗立绘像素经骨段刚性变换+关节窄带混合落到画布（最近邻整数落点），
+        /// 保持像素颗粒；落点覆盖后再做 1px 空洞回填（左右/上下夹住才填，不破外轮廓）。
+        /// 含显现/溶解阈值、焰边摇曳与冲击帧白热化。
+        /// </summary>
         private void DrawSprite(PxPainter p, Pose pose, float ph, float uT, float rIn, float hiThr, bool flash)
         {
             if (rIn <= 0.002f || hiThr <= 0.002f) return;
-            bool appearing = rIn < 0.994f;
-            bool dissolving = hiThr < 0.994f;
-            float pDis = Smooth((uT - U_Dissolve) / 0.125f);
-            GetBBox(pose, out int x0, out int y0, out int x1, out int y1);
-            int bx0 = Math.Max(0, x0), bx1 = Math.Min(FrameW - 1, x1);
-            int by0 = Math.Max(0, y0), by1 = Math.Min(FrameH - 1, y1);
-            float c = (float)Math.Cos(pose.Rot), s = (float)Math.Sin(pose.Rot);
-            float invSx = 1f / pose.Sx, invSy = 1f / pose.Sy;
-            for (int y = by0; y <= by1; y++)
+            EvalSkel(uT, _skQX, _skQY, _skTh, out float _len);
+            _stamp++;
+            int minX = FrameW, minY = FrameH, maxX = -1, maxY = -1;
+            for (int ay = 0; ay < AH; ay++)
             {
-                for (int x = bx0; x <= bx1; x++)
+                for (int ax = 0; ax < AW; ax++)
                 {
-                    float dx = x + 0.5f - pose.X, dy = y + 0.5f - pose.Y;
-                    float rx = dx * c + dy * s, ry = -dx * s + dy * c;
-                    float fx = rx * invSx + PivotX, fy = ry * invSy + PivotY;
-                    if (fx < 0f || fy < 0f || fx >= AW || fy >= AH) continue;
-                    // 龙身骨骼式非刚性变形：沿身行波横向弯曲 + 沿身伸缩（头 s<0.10 位移为 0）
-                    WarpDisp(fx, fy, uT, pDis, out float wdx, out float wdy);
-                    int ax = (int)Math.Floor(fx - wdx);
-                    int ay = (int)Math.Floor(fy - wdy);
-                    if (ax < 0 || ay < 0 || ax >= AW || ay >= AH) continue;
-                    int i0 = ay * AW + ax;
-                    if (_idx[i0] < 0) continue;
-                    float w = _edgeW[i0];
-                    int sx = ax, sy = ay;
-                    if (w > 0.02f)
-                    {
-                        float dxw = w * (2.1f * (float)Math.Sin(ph * 2f + ay * 0.19f + ax * 0.06f) + 0.9f * (float)Math.Sin(ph * 3f + ay * 0.07f));
-                        float dyw = w * (1.5f * (float)Math.Sin(ph * 3f + ax * 0.16f + ay * 0.06f + 1.3f));
-                        sx = ax - (int)Math.Round(dxw);
-                        sy = ay - (int)Math.Round(dyw);
-                        if (sx < 0 || sx >= AW || sy < 0 || sy >= AH) continue;
-                    }
-                    int i = sy * AW + sx;
-                    sbyte ci = _idx[i];
-                    if (ci < 0) continue;
+                    int i = ay * AW + ax;
+                    if (_idx[i] < 0) continue;
                     float ord = _order[i];
                     if (ord >= rIn || ord >= hiThr) continue;
+                    float px = ax + 0.5f, py = ay + 0.5f;
+                    float w = _edgeW[i];
+                    if (w > 0.02f)
+                    {
+                        px += w * (1.6f * (float)Math.Sin(ph * 2f + ay * 0.19f + ax * 0.06f) + 0.7f * (float)Math.Sin(ph * 3f + ay * 0.07f));
+                        py += w * (1.1f * (float)Math.Sin(ph * 3f + ax * 0.16f + ay * 0.06f + 1.3f));
+                    }
+                    SkinPixel(i, px, py, _skQX, _skQY, _skTh, out float lx, out float ly);
+                    LocalToCanvas(pose, lx, ly, out float wx, out float wy);
+                    int x = (int)Math.Floor(wx), y = (int)Math.Floor(wy);
+                    if (x < 0 || y < 0 || x >= FrameW || y >= FrameH) continue;
                     uint col;
                     if (flash)
                     {
-                        // 冲击帧：龙身白热化（白→亮金→黄→橙）
                         float br = _bright[i];
                         col = br > 0.56f ? WHT : br > 0.34f ? HOT : br > 0.16f ? YEL : ORA;
                     }
                     else
                     {
-                        col = _pal[ci];
-                        if ((appearing && ord > rIn - 0.05f) || (dissolving && ord > hiThr - 0.05f))
+                        col = _pal[_idx[i]];
+                        if ((ord > rIn - 0.05f) || (ord > hiThr - 0.05f))
                         {
-                            col = ((x + y) & 1) == 0 ? WHT : HOT;      // 灼烧前沿亮白/金边
+                            col = ((x + y) & 1) == 0 ? WHT : HOT;
                         }
                         else if (w > 0.25f && _bright[i] > 0.86f && (float)Math.Sin(ay * 0.55f - ph * 4f + ax * 0.27f) > 0.94f)
                         {
-                            col = HOT;                                     // 亮芯热浪高光
+                            col = HOT;
                         }
                     }
+                    int ci = y * FrameW + x;
+                    _covStamp[ci] = _stamp; _covCol[ci] = col;
                     p.Px(x, y, col);
+                    if (x < minX) minX = x; if (x > maxX) maxX = x;
+                    if (y < minY) minY = y; if (y > maxY) maxY = y;
+                }
+            }
+            if (maxX < minX) return;
+            // 1px 空洞回填（两遍）：仅当左右或上下两侧均被覆盖才填，保持外轮廓完整
+            for (int pass = 0; pass < 2; pass++)
+            {
+                int x0 = Math.Max(1, minX - 1), x1 = Math.Min(FrameW - 2, maxX + 1);
+                int y0 = Math.Max(1, minY - 1), y1 = Math.Min(FrameH - 2, maxY + 1);
+                for (int y = y0; y <= y1; y++)
+                {
+                    for (int x = x0; x <= x1; x++)
+                    {
+                        int ci = y * FrameW + x;
+                        if (_covStamp[ci] == _stamp) continue;
+                        int l = ci - 1, r = ci + 1, u = ci - FrameW, d = ci + FrameW;
+                        bool lc = _covStamp[l] == _stamp, rc = _covStamp[r] == _stamp;
+                        bool uc = _covStamp[u] == _stamp, dc = _covStamp[d] == _stamp;
+                        if (!((lc && rc) || (uc && dc))) continue;
+                        uint col = uc ? _covCol[u] : (lc ? _covCol[l] : (dc ? _covCol[d] : _covCol[r]));
+                        _covStamp[ci] = _stamp; _covCol[ci] = col;
+                        p.Px(x, y, col);
+                    }
                 }
             }
         }
