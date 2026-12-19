@@ -38,6 +38,14 @@
 > 只保留 v0.41.0 起的记录。更早的 **426 个版本（v0.11.x ~ v0.39.6）** 已归档到
 > [docs/CHANGELOG-archive.md](docs/开发运维.md)（从 git 历史原样摘出，未改写措辞）。
 
+### v1.5.19（2026-12-19）— 新增火系四条传承链（残烬 / 燧火 / 熔流 / 炎狱）补齐低~中潜力档
+
+- **残烬 `fire_ash`**（Tier1 单条，潜力 F）：sprite_012 残烬（余温/灼痕）。
+- **燧火 `fire_flint`**（Tier1~3，潜力 D）：sprite_013 燧石、sprite_014 引薪、sprite_015 燎薪（引燃/火花）。
+- **熔流 `fire_molten`**（Tier1~4，潜力 C）：sprite_016 熔滴、sprite_017 流火、sprite_018 熔河、sprite_019 销骨熔流（灼烧/穿甲）。
+- **炎狱 `fire_hell`**（Tier1~5，潜力 B）：sprite_020 狱火、sprite_021 枷焰、sprite_022 炎牢、sprite_023 狱门、sprite_024 炎狱降临（爆发/压制）。
+- 全 13 条全字段填写、评语古雅且全火系 24 条唯一；`SourceEssence` 逐个登记到 `gene_ess_fire_1..6`；`ChainDisplayName` 新增四链名（不含「火」前缀）；`_expectedEntryCount` 24；图鉴/超能树按链条目正常显示。
+
 ### v1.5.18（2026-12-19）— 传承链展示名去前缀
 
 - `AbilityQuality.ChainDisplayName`：`fire_nine_laws` → 「九律」（原「火·九律」），`fire_lampwick` → 「灯芯」（原「火·灯芯」）；未知链回落逻辑不变（`legacy_<Series>` → 「系别·通用」，其余回落 ChainId 本身）。系别已由图鉴/超能树的 Series 单独展示，链名不再重复系别前缀。
