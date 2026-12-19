@@ -348,8 +348,16 @@ namespace Code.UI
             AbilityCodexEntry e2 = AbilityCodexDb.Get(id);
             if (e2 == null) return;
             GUILayout.Label("#" + NumberOf(e2) + " " + DisplayName(e2), _titleStyle);
-            GUILayout.Label(SeriesName((int)e2.Series) + " · " + e2.Tier + Bi(" 阶", " tier"), _smallStyle);
+            string __quality = Code.Realm.AbilityCodex.AbilityCodexEvolution.QualityNameOf(e2);
+            bool __realized = AbilityQuality.IsPotentialRealized(e2, AbilityCodexDb.BySeries(e2.Series));
+            GUILayout.Label(SeriesName((int)e2.Series) + " · " + e2.Tier + Bi(" 阶", " tier")
+                + " · " + Bi("潜力 ", "Potential ") + __quality + (__realized ? Bi("（已兑现）", " (realized)") : string.Empty), _smallStyle);
             GUILayout.Space(4f);
+            if (!string.IsNullOrEmpty(e2.Appraisal))
+            {
+                GUIStyle __aq = new GUIStyle(_smallStyle) { fontStyle = FontStyle.Italic };
+                GUILayout.Label(Bi("评语：", "Appraisal: ") + "—— 「" + e2.Appraisal + "」", __aq);
+            }
             if (!string.IsNullOrEmpty(e2.Mechanism)) GUILayout.Label(Bi("机制：", "Mechanism: ") + e2.Mechanism, _bodyStyle);
             if (!string.IsNullOrEmpty(e2.Scene)) GUILayout.Label(Bi("画面：", "Scene: ") + e2.Scene, _smallStyle);
             if (!string.IsNullOrEmpty(e2.CostText)) GUILayout.Label(Bi("代价：", "Cost: ") + e2.CostText, _smallStyle);

@@ -133,11 +133,11 @@ namespace Code.UI
 
             GUIStyle nameStyle = DSGUIStylePool.Label(_currentFontSize, expanded ? FontStyle.Bold : FontStyle.Normal, false, TextAnchor.MiddleLeft);
             GUI.color = DSUITheme.TitleText;
-            GUI.Label(new Rect(rowRect.x + UIScale.Px(60f), rowRect.y, Mathf.Max(UIScale.Px(60f), rowRect.width - UIScale.Px(170f)), rowRect.height), DisplayNameOf(pEntry), nameStyle);
+            GUI.Label(new Rect(rowRect.x + UIScale.Px(60f), rowRect.y, Mathf.Max(UIScale.Px(60f), rowRect.width - UIScale.Px(250f)), rowRect.height), DisplayNameOf(pEntry), nameStyle);
 
             GUIStyle tierStyle = DSGUIStylePool.Label(Mathf.Max(9, _currentFontSize - 3), FontStyle.Normal, false, TextAnchor.MiddleRight);
             GUI.color = DSUITheme.SecondaryText;
-            GUI.Label(new Rect(rowRect.xMax - UIScale.Px(104f), rowRect.y, UIScale.Px(84f), rowRect.height), "[" + tierName + "]", tierStyle);
+            GUI.Label(new Rect(rowRect.xMax - UIScale.Px(184f), rowRect.y, UIScale.Px(164f), rowRect.height), "[" + tierName + "]", tierStyle);
 
             GUIStyle triStyle = DSGUIStylePool.Label(_currentFontSize, FontStyle.Bold, false, TextAnchor.MiddleRight);
             GUI.color = DSUITheme.AccentLime;
@@ -161,6 +161,16 @@ namespace Code.UI
             Rect __dr = GUILayoutUtility.GetRect(10f, __dh, GUILayout.ExpandWidth(true), GUILayout.Height(__dh));
             CosmicWidgets.BlockTitle(__dr, "#" + NumberOf(pEntry).ToString("000") + "  " + DisplayNameOf(pEntry)
                 + "  ·  " + SeriesNameOf(pEntry.Series) + "  ·  " + TierNameOf(pEntry), CosmicCanvas.Gold);
+
+            if (!string.IsNullOrEmpty(pEntry.Appraisal))
+            {
+                GUIStyle __q = new GUIStyle(DSGUIStylePool.Label(_currentFontSize, FontStyle.Italic, true));
+                __q.richText = true;
+                __q.normal.textColor = CosmicCanvas.Gold;
+                GUILayout.Space(2f);
+                GUILayout.Label(Bi("评语", "Appraisal") + "：—— 「" + pEntry.Appraisal + "」", __q);
+                GUILayout.Space(4f);
+            }
 
             DrawAbilityField(Bi("机制", "Mechanism"), pEntry.Mechanism);
             DrawAbilityField(Bi("画面", "Scene"), pEntry.Scene);
@@ -260,9 +270,14 @@ namespace Code.UI
 
         private static string TierNameOf(AbilityCodexEntry pEntry)
         {
-            CodexSkillSet set = AbilityCodexSkills.Of(pEntry);
-            if (set != null && !string.IsNullOrEmpty(set.TierName)) return set.TierName;
-            return pEntry != null ? pEntry.Tier + Bi("阶", "T") : string.Empty;
+            if (pEntry == null) return string.Empty;
+            string tierText = pEntry.Tier + Bi("阶", "T");
+            var series = AbilityCodexDb.BySeries(pEntry.Series);
+            string quality = Code.Realm.AbilityCodex.AbilityCodexEvolution.QualityNameOf(pEntry);
+            string potential = Bi("潜力 ", "Potential ");
+            bool realized = AbilityQuality.IsPotentialRealized(pEntry, series);
+            string suffix = realized ? Bi("（潜力已兑现）", " (realized)") : string.Empty;
+            return tierText + " · " + potential + quality + suffix;
         }
 
         private static string SeriesNameOf(AbilitySeries pSeries)
