@@ -10,7 +10,8 @@ using UnityEngine;
 namespace Code.UI
 {
     /// <summary>
-    /// 技能栏：选中已入修行的单位时，屏幕底部出现一排招式槽。
+    /// 技能栏：只有「操控单位」（原版附身/操控模式 ControllableUnit）时才在屏幕底部出现一排招式槽；
+    /// 普通点选单位打开的单位窗口里不出栏（那只是查看信息，不是操控）。
     /// 槽位只放招式，不放超能；招式以该单位当前持有的超能为前置。
     /// 1~9 键或点按释放，绑定本地保存（清槽在技能库面板里操作）。释放全走 TechniqueCaster。
     /// 另：F8 键触发演武演示（选中任意存活单位即可，见 TechniqueDemo），不依赖本栏是否显示。
@@ -27,8 +28,11 @@ namespace Code.UI
         /// <summary>可上栏的那部分（剔除六阶域技），供槽位填默认值。</summary>
         private readonly List<TechniqueDef> _slotted = new List<TechniqueDef>(MaxSlots);
         private readonly List<string> _slots = new List<string>(MaxSlots);
+        /// <summary>槽位图元：在 Update 刷新时一次性取好，OnGUI 里不碰资源接口。</summary>
+        private readonly Sprite[] _slotSprites = new Sprite[MaxSlots];
         private static readonly string[] _bindings = new string[MaxSlots];
         private static bool _bindingsLoaded;
+        private static readonly Dictionary<string, GUIStyle> _styleCache = new Dictionary<string, GUIStyle>();
 
         private Actor _unit;
         private float _nextRefresh;
@@ -71,8 +75,16 @@ namespace Code.UI
             _slotted.Clear();
             _slots.Clear();
 
+            for (int i = 0; i < MaxSlots; i++) _slotSprites[i] = null;
+
             if (World.world == null) return;
-            Actor unit = SelectedUnit.unit;
+            // 只在「操控单位」时出栏：取原版附身/操控模式当前操控的主单位，普通选中不算。
+            Actor unit = null;
+            try
+            {
+                if (ControllableUnit.isControllingUnit()) unit = ControllableUnit.getControllableUnit();
+            }
+            catch (Exception) { unit = null; }
             if (unit == null || !unit.isAlive()) return;
             if (CultivationData.GetRealmTier(unit) <= 0) return;
             if (string.IsNullOrEmpty(AbilityCodexIdentity.GetId(unit))) return;
@@ -93,6 +105,12 @@ namespace Code.UI
                 string bound = ResolveBinding(_bindings[i]);
                 if (string.IsNullOrEmpty(bound) && i < _slotted.Count) bound = _slotted[i].Id;
                 _slots.Add(bound);
+                TechniqueDef def = string.IsNullOrEmpty(bound) ? null : TechniqueDb.Get(bound);
+                if (def != null)
+                {
+                    try { _slotSprites[i] = AbilityCodexArt.TryResolve(def.Art); }
+                    catch (Exception) { _slotSprites[i] = null; }
+                }
             }
         }
 
@@ -176,7 +194,8 @@ namespace Code.UI
             if (pSlot < 0 || pSlot >= MaxSlots) return;
             LoadBindings();
             SaveBinding(pSlot, pTechniqueId);
-            Refresh();
+            // 绑定可能从技能库面板的 OnGUI 回调里进来：这里只标记脏，下一帧 Update 再刷新（不在 OnGUI 里碰资源接口）。
+            _nextRefresh = 0f;
         }
 
         /// <summary>技能库用：当前已知招式（只读，供面板列行）。</summary>
@@ -184,50 +203,21 @@ namespace Code.UI
 
         private void Draw()
         {
-            if (Time.unscaledTime >= _nextRefresh)
-            {
-                _nextRefresh = Time.unscaledTime + RefreshInterval;
-                Refresh();
-            }
             // 技巧库面板打开时整个栏让位：面板里面点行、点槽位按钮，别让下层槽位还能被点穿。
             if (TechniqueLibraryPanel.IsOpen) return;
 
             float s = TechniqueBarLayout.Scale;
-            float pad = TechniqueBarLayout.Pad * s;
 
             // 演武按钮固定在左上角，两种状态都在同一处，不随栏出现/消失跳位置。
             if (Code.Core.GeneCultivationConfig.EnableTechniqueDemo) DrawDemoCorner(s);
 
             if (_unit != null)
             {
-                // 优先画进单位窗口里（点单位弹出的那扇窗）：窗口动它跟着动，窗口关它就消失。
-                // 取不到窗口（旧窗口、窗口已关）再退回屏幕底部，保证不会突然没法放招。
-                float barS = s;
-                float x0, y0;
-                Rect winRect = default(Rect);
-                bool inWindow = Code.Core.GeneCultivationConfig.TechniqueBarInUnitWindow
-                    && UnitWindowAnchor.IsShowing(_unit)
-                    && UnitWindowAnchor.TryGetRect(out winRect);
-                if (inWindow)
-                {
-                    float fit = Mathf.Clamp((winRect.width - 16f * s) / TechniqueBarLayout.BaseWidth, 0.55f, 1f);
-                    barS = s * fit;
-                    float barW = TechniqueBarLayout.Width(barS);
-                    float barH = TechniqueBarLayout.Height(barS);
-                    x0 = winRect.x + (winRect.width - barW) * 0.5f;
-                    float insideY = winRect.y + winRect.height - barH - 8f * barS;
-                    // 窗口够高就贴在窗口内侧底边；窗口太矮则贴到窗口下沿外，别压住属性行。
-                    y0 = insideY > winRect.y + winRect.height * 0.35f
-                        ? insideY
-                        : winRect.y + winRect.height + 6f * barS;
-                }
-                else
-                {
-                    x0 = TechniqueBarLayout.X0(s);
-                    y0 = TechniqueBarLayout.Y0(s);
-                }
+                // 屏幕底部居中常驻（只在操控单位期间出现；不跟随、不嵌入任何窗口）。
+                float scale = s;
+                float x0 = TechniqueBarLayout.X0(scale);
+                float y0 = TechniqueBarLayout.Y0(scale);
 
-                float scale = barS;
                 float padI = TechniqueBarLayout.Pad * scale;
                 float slot = TechniqueBarLayout.Slot * scale;
                 float gap = TechniqueBarLayout.Gap * scale;
@@ -279,16 +269,8 @@ namespace Code.UI
             DSUIRoundArt.DrawRound(pRect, bg, 8f * pScale);
             Color edge = pActive ? new Color(0.75f, 0.58f, 0.34f, 0.9f) : new Color(0.42f, 0.36f, 0.30f, 0.8f);
             DSUIRoundArt.DrawRound(Inner(pRect, 1f * pScale), new Color(edge.r, edge.g, edge.b, edge.a * 0.6f), 7f * pScale);
-            GUI.Label(pRect, pLabel, AuxStyle(pScale, pActive));
+            GUI.Label(pRect, pLabel, Style("aux", 15, FontStyle.Bold, TextAnchor.MiddleCenter, pActive ? DSUITheme.AccentGold : DSUITheme.BodyText, pScale));
             return GUI.Button(pRect, GUIContent.none, GUIStyle.none);
-        }
-
-        private static GUIStyle AuxStyle(float pScale, bool pActive)
-        {
-            var style = new GUIStyle(DSGUIStylePool.Label(Mathf.RoundToInt(15f * pScale), FontStyle.Bold));
-            style.alignment = TextAnchor.MiddleCenter;
-            style.normal.textColor = pActive ? DSUITheme.AccentGold : DSUITheme.BodyText;
-            return style;
         }
 
         /// <summary>背板：投影 → 外发光 → 深底 → 内亮描边，四层叠出"浮在战场上的一块板"。</summary>
@@ -340,21 +322,21 @@ namespace Code.UI
                     DSUIRoundArt.DrawGlow(Inner(pRect, 2f * pScale),
                         new Color(tint.r, tint.g, tint.b, 0.18f));
                 }
-                if (!TryDrawSprite(pRect, def, pScale, usable))
+                if (!TryDrawSprite(pIndex, pRect, pScale, usable))
                 {
                     GUI.Label(new Rect(pRect.x, pRect.y + pRect.height * 0.18f, pRect.width, pRect.height * 0.5f),
-                        FirstChar(def.NameZh), GlyphStyle(pScale, tint));
+                        FirstChar(def.NameZh), Style("glyph", 20, FontStyle.Bold, TextAnchor.MiddleCenter, tint, pScale));
                 }
             }
             else
             {
                 GUI.Label(new Rect(pRect.x, pRect.y + pRect.height * 0.16f, pRect.width, pRect.height * 0.56f),
-                    "+", EmptyStyle(pScale));
+                    "+", Style("empty", 20, FontStyle.Normal, TextAnchor.MiddleCenter, new Color(0.32f, 0.33f, 0.38f, 0.8f), pScale));
             }
 
             // 键位角标：左上，极淡。
             GUI.Label(new Rect(pRect.x + 5f * pScale, pRect.y + 2f * pScale, 22f * pScale, 15f * pScale),
-                (pIndex + 1).ToString(), KeyStyle(pScale));
+                (pIndex + 1).ToString(), Style("key", 10, FontStyle.Normal, TextAnchor.UpperLeft, DSUITheme.DimText, pScale));
 
             // 冷却：自下而上退去，中心显示剩余整秒。
             if (def != null && cd > 0f)
@@ -364,7 +346,7 @@ namespace Code.UI
                 DSUIRoundArt.DrawRound(new Rect(pRect.x + 1f, pRect.y + 1f, pRect.width - 2f, h),
                     new Color(0f, 0f, 0f, 0.58f), 7f * pScale);
                 GUI.Label(new Rect(pRect.x, pRect.y + pRect.height * 0.30f, pRect.width, pRect.height * 0.4f),
-                    Mathf.CeilToInt(cd).ToString(), CdStyle(pScale));
+                    Mathf.CeilToInt(cd).ToString(), Style("cd", 16, FontStyle.Bold, TextAnchor.MiddleCenter, DSUITheme.TitleText, pScale));
             }
 
             // 境界不足：右下角标所需阶位。
@@ -372,7 +354,7 @@ namespace Code.UI
             {
                 GUI.Label(new Rect(pRect.x + pRect.width - 22f * pScale, pRect.y + pRect.height - 17f * pScale,
                         20f * pScale, 14f * pScale),
-                    def.RequireRealmTier + "阶", LockStyle(pScale));
+                    def.RequireRealmTier + "阶", Style("lock", 9, FontStyle.Normal, TextAnchor.MiddleRight, new Color(0.78f, 0.52f, 0.34f, 0.9f), pScale));
             }
 
             if (Event.current.type == EventType.MouseDown && Event.current.button == 1
@@ -393,13 +375,13 @@ namespace Code.UI
             if (hover && def != null) DrawTip(pRect, def, usable, cd, pScale);
         }
 
-        /// <summary>槽内图元：按槽位可用性整体调灰，图元缺失时返回 false 由调用方画首字。</summary>
-        private bool TryDrawSprite(Rect pRect, TechniqueDef pDef, float pScale, bool pUsable)
+        /// <summary>槽内图元：按槽位可用性整体调灰，图元缺失时返回 false 由调用方画首字。图元已在 Refresh 中缓存。</summary>
+        private bool TryDrawSprite(int pIndex, Rect pRect, float pScale, bool pUsable)
         {
-            Sprite sprite = AbilityCodexArt.TryResolve(pDef.Art);
-            if (sprite == null || sprite.texture == null) return false;
+            Sprite sprite = pIndex >= 0 && pIndex < _slotSprites.Length ? _slotSprites[pIndex] : null;
+            if (sprite == null) return false;
             Texture tex = sprite.texture;
-            if (tex.width <= 0 || tex.height <= 0) return false;
+            if (tex == null || tex.width <= 0 || tex.height <= 0) return false;
             Rect tr = sprite.textureRect;
             Rect uv = new Rect(tr.x / tex.width, tr.y / tex.height, tr.width / tex.width, tr.height / tex.height);
 
@@ -419,7 +401,7 @@ namespace Code.UI
             if (!pUsable) line += "　（需 " + pDef.RequireRealmTier + " 阶）";
             else if (pCd > 0f) line += "　冷却 " + Mathf.CeilToInt(pCd) + "s";
 
-            GUIStyle style = TipStyle(pScale);
+            GUIStyle style = Style("tip", 12, FontStyle.Normal, TextAnchor.UpperLeft, DSUITheme.BodyText, pScale);
             Vector2 size = style.CalcSize(new GUIContent(line));
             float w = Mathf.Min(size.x + 18f * pScale, Screen.width - 20f);
             float h = size.y + 10f * pScale;
@@ -482,60 +464,22 @@ namespace Code.UI
             return string.IsNullOrEmpty(pText) ? "·" : pText.Substring(0, 1);
         }
 
-        private static GUIStyle KeyStyle(float pScale)
+        /// <summary>
+        /// 缓存的 GUIStyle：GUIStyle 持有原生资源，OnGUI 每帧 new 会在手机端持续制造原生垃圾，
+        /// 所以按（用途|字号|字形|对齐）缓存一份，只改文字颜色。
+        /// </summary>
+        private static GUIStyle Style(string pKind, int pBaseFont, FontStyle pFontStyle, TextAnchor pAnchor, Color pColor, float pScale)
         {
-            var style = new GUIStyle(DSGUIStylePool.Label(Mathf.RoundToInt(10f * pScale)))
+            int fs = Mathf.RoundToInt(pBaseFont * pScale);
+            string key = pKind + "|" + fs + "|" + (int)pFontStyle + "|" + (int)pAnchor;
+            GUIStyle style;
+            if (!_styleCache.TryGetValue(key, out style))
             {
-                alignment = TextAnchor.UpperLeft
-            };
-            style.normal.textColor = DSUITheme.DimText;
-            return style;
-        }
-
-        private static GUIStyle GlyphStyle(float pScale, Color pTint)
-        {
-            var style = new GUIStyle(DSGUIStylePool.Label(Mathf.RoundToInt(20f * pScale), FontStyle.Bold))
-            {
-                alignment = TextAnchor.MiddleCenter
-            };
-            style.normal.textColor = pTint;
-            return style;
-        }
-
-        private static GUIStyle EmptyStyle(float pScale)
-        {
-            var style = new GUIStyle(DSGUIStylePool.Label(Mathf.RoundToInt(20f * pScale)))
-            {
-                alignment = TextAnchor.MiddleCenter
-            };
-            style.normal.textColor = new Color(0.32f, 0.33f, 0.38f, 0.8f);
-            return style;
-        }
-
-        private static GUIStyle CdStyle(float pScale)
-        {
-            var style = new GUIStyle(DSGUIStylePool.Label(Mathf.RoundToInt(16f * pScale), FontStyle.Bold))
-            {
-                alignment = TextAnchor.MiddleCenter
-            };
-            style.normal.textColor = DSUITheme.TitleText;
-            return style;
-        }
-
-        private static GUIStyle LockStyle(float pScale)
-        {
-            var style = new GUIStyle(DSGUIStylePool.Label(Mathf.RoundToInt(9f * pScale)))
-            {
-                alignment = TextAnchor.MiddleRight
-            };
-            style.normal.textColor = new Color(0.78f, 0.52f, 0.34f, 0.9f);
-            return style;
-        }
-
-        private static GUIStyle TipStyle(float pScale)
-        {
-            var style = new GUIStyle(DSGUIStylePool.Label(Mathf.RoundToInt(12f * pScale)));
-            style.normal.textColor = DSUITheme.BodyText;
+                style = new GUIStyle(DSGUIStylePool.Label(fs, pFontStyle));
+                style.alignment = pAnchor;
+                _styleCache[key] = style;
+            }
+            style.normal.textColor = pColor;
             return style;
         }
     }
