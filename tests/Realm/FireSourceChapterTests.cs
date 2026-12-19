@@ -21,7 +21,9 @@ namespace GeneCultivation.Tests.Realm
         [Fact]
         public void Element_HasNineLaws()
         {
-            Assert.Equal(9, AbilityCodexDb.BySeries(AbilitySeries.Element).Count);
+            Assert.Equal(9, AbilityCodexDb.ByChain("fire_nine_laws").Count);
+            Assert.Equal(2, AbilityCodexDb.ByChain("fire_lampwick").Count);
+            Assert.Equal(11, AbilityCodexDb.BySeries(AbilitySeries.Element).Count);
         }
 
         [Fact]
@@ -36,12 +38,19 @@ namespace GeneCultivation.Tests.Realm
         public void Tiers_AreOneToNineUnique()
         {
             var seen = new HashSet<int>();
-            foreach (AbilityCodexEntry e in AbilityCodexDb.BySeries(AbilitySeries.Element))
+            foreach (AbilityCodexEntry e in AbilityCodexDb.ByChain("fire_nine_laws"))
             {
                 Assert.InRange(e.Tier, 1, 9);
                 Assert.True(seen.Add(e.Tier), "阶位重复：" + e.Id);
             }
             Assert.Equal(9, seen.Count);
+            var wickSeen = new HashSet<int>();
+            foreach (AbilityCodexEntry e in AbilityCodexDb.ByChain("fire_lampwick"))
+            {
+                Assert.InRange(e.Tier, 1, 2);
+                Assert.True(wickSeen.Add(e.Tier), "阶位重复：" + e.Id);
+            }
+            Assert.Equal(2, wickSeen.Count);
         }
 
         [Fact]
@@ -57,7 +66,7 @@ namespace GeneCultivation.Tests.Realm
         [Fact]
         public void EveryLaw_HasLegalStatusAndPositiveNumbers()
         {
-            foreach (AbilityCodexEntry e in AbilityCodexDb.BySeries(AbilitySeries.Element))
+            foreach (AbilityCodexEntry e in AbilityCodexDb.ByChain("fire_nine_laws"))
             {
                 Assert.True(LegalStatus.Contains(e.StatusId), "非法状态：" + e.Id + " " + e.StatusId);
                 Assert.True(e.Power > 0f);
@@ -81,9 +90,35 @@ namespace GeneCultivation.Tests.Realm
         [Fact]
         public void Db_TotalCountMatchesRegisteredLaws()
         {
-            Assert.Equal(9, AbilityCodexDb.Count);
+            Assert.Equal(11, AbilityCodexDb.Count);
             Assert.NotNull(AbilityCodexDb.Get("sprite_009"));
-            Assert.Null(AbilityCodexDb.Get("sprite_010"));
+            Assert.NotNull(AbilityCodexDb.Get("sprite_010"));
+            Assert.NotNull(AbilityCodexDb.Get("sprite_011"));
+            Assert.Null(AbilityCodexDb.Get("sprite_012"));
+        }
+
+        [Fact]
+        public void LampwickChain_HasCompleteFieldsAndDistinctAppraisal()
+        {
+            var wick = AbilityCodexDb.ByChain("fire_lampwick");
+            Assert.Equal(2, wick.Count);
+            foreach (AbilityCodexEntry e in wick)
+            {
+                Assert.StartsWith("gene_ess_fire_", AbilityCodexGenes.EssenceGeneOf(e));
+                Assert.True(LegalStatus.Contains(e.StatusId), "非法状态：" + e.Id + " " + e.StatusId);
+                Assert.True(e.Power > 0f);
+                Assert.InRange(e.Radius, 1.2f, 7f);
+                Assert.True(e.StatusDuration > 0f);
+                Assert.False(string.IsNullOrEmpty(e.Art));
+                Assert.False(string.IsNullOrEmpty(e.SecondaryArt));
+                Assert.False(string.IsNullOrEmpty(e.Mechanism));
+                Assert.False(string.IsNullOrEmpty(e.Scene));
+                Assert.False(string.IsNullOrEmpty(e.CostText));
+                Assert.False(string.IsNullOrEmpty(e.Counter));
+                Assert.False(string.IsNullOrEmpty(e.Note));
+                Assert.False(string.IsNullOrWhiteSpace(e.Appraisal));
+            }
+            Assert.NotEqual(wick[0].Appraisal, wick[1].Appraisal);
         }
     }
 }
