@@ -16,7 +16,7 @@ namespace Code.Realm.AbilityCodex
             return entry == null ? 0 : entry.Tier;
         }
 
-        /// <summary>旧名保留：按当前阶位给出其对应的潜力品级名（1→F级 .. 9→SSS级）。</summary>
+        /// <summary>旧名保留：按当前阶位给出其对应的品质名（1→F级 .. 9→SSS级）。</summary>
         public static string TierName(int pTier)
         {
             return AbilityQuality.QualityName(AbilityQuality.GradeOfTier(pTier));
@@ -51,7 +51,7 @@ namespace Code.Realm.AbilityCodex
             AbilityCodexEntry target = GetEvolveTarget(current);
             if (target == null) return false;
 
-            // 潜力品质联动：不能越过链顶（潜力上限），高品级门槛更优、成功率更高。
+            // 潜力品质联动：不能越过链顶（潜力上限），高品质门槛更优、成功率更高。
             IReadOnlyList<AbilityCodexEntry> series = AbilityCodexDb.ByChain(current.ChainKey);
             int ceiling = AbilityQuality.CeilingTier(current, series);
             if (targetTier > ceiling) return false;

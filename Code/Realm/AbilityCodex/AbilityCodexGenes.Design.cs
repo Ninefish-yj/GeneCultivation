@@ -118,6 +118,27 @@ namespace Code.Realm.AbilityCodex
                 { "sprite_022", "gene_ess_fire_5" }, // 炎牢
                 { "sprite_023", "gene_ess_fire_6" }, // 狱门
                 { "sprite_024", "gene_ess_fire_6" }, // 炎狱降临
+                { "sprite_025", "gene_ess_fire_2" }, // 新高品质链
+                { "sprite_026", "gene_ess_fire_3" }, // 新高品质链
+                { "sprite_027", "gene_ess_fire_4" }, // 新高品质链
+                { "sprite_028", "gene_ess_fire_5" }, // 新高品质链
+                { "sprite_029", "gene_ess_fire_5" }, // 新高品质链
+                { "sprite_030", "gene_ess_fire_6" }, // 新高品质链
+                { "sprite_031", "gene_ess_fire_2" }, // 新高品质链
+                { "sprite_032", "gene_ess_fire_3" }, // 新高品质链
+                { "sprite_033", "gene_ess_fire_4" }, // 新高品质链
+                { "sprite_034", "gene_ess_fire_4" }, // 新高品质链
+                { "sprite_035", "gene_ess_fire_5" }, // 新高品质链
+                { "sprite_036", "gene_ess_fire_6" }, // 新高品质链
+                { "sprite_037", "gene_ess_fire_6" }, // 新高品质链
+                { "sprite_038", "gene_ess_fire_3" }, // 新高品质链
+                { "sprite_039", "gene_ess_fire_3" }, // 新高品质链
+                { "sprite_040", "gene_ess_fire_4" }, // 新高品质链
+                { "sprite_041", "gene_ess_fire_4" }, // 新高品质链
+                { "sprite_042", "gene_ess_fire_5" }, // 新高品质链
+                { "sprite_043", "gene_ess_fire_5" }, // 新高品质链
+                { "sprite_044", "gene_ess_fire_6" }, // 新高品质链
+                { "sprite_045", "gene_ess_fire_6" }, // 新高品质链
             };
 
         internal static bool TrySourceEssence(string pId, out string pEssence)
