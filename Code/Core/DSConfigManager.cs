@@ -146,6 +146,159 @@ namespace Code.Core
         /// <summary>严格异常日志：开启后 Safe.Report 会把 tag+消息+首帧堆栈写入 GeneCultivation/breadcrumb.txt（即时落盘）。默认关。</summary>
         public static bool StrictExceptionLog = false;
 
+        // ===== v1.5.14 配置项精简：组合档位 / 阈值 / 调试总开关 =====
+
+        /// <summary>世界节奏/玩法档位：0=关闭 1=悠闲 2=标准 3=浩劫 4=自定义（沿用旧细项组合）。</summary>
+        public static int GameplayPreset = 2;
+
+        /// <summary>自动收藏最低境界阈值：0=关闭，8..13=达到该境界及以上自动收藏（替代原 AutoFavoriteTier8..13 六个开关）。</summary>
+        public static int AutoFavoriteMinTier = 10;
+
+        /// <summary>调试模式总开关：关闭时探针/性能面板/详细日志/严格异常日志/基因编辑器调试一律不生效；子项在调试面板页签内切换。</summary>
+        public static bool EnableDebugTools = false;
+
+        private static bool _dbgVerboseIntent;
+        private static bool _dbgPerfProbeIntent;
+        private static bool _dbgPerfPanelIntent;
+        private static bool _dbgStrictIntent;
+        private static bool _dbgGeneEditorIntent;
+
+        public static bool DebugVerboseIntent
+        {
+            get => _dbgVerboseIntent;
+            set { _dbgVerboseIntent = value; ApplyDebugToolsMaster(); }
+        }
+        public static bool DebugPerfProbeIntent
+        {
+            get => _dbgPerfProbeIntent;
+            set { _dbgPerfProbeIntent = value; ApplyDebugToolsMaster(); }
+        }
+        public static bool DebugPerfPanelIntent
+        {
+            get => _dbgPerfPanelIntent;
+            set { _dbgPerfPanelIntent = value; ApplyDebugToolsMaster(); }
+        }
+        public static bool DebugStrictIntent
+        {
+            get => _dbgStrictIntent;
+            set { _dbgStrictIntent = value; ApplyDebugToolsMaster(); }
+        }
+        public static bool DebugGeneEditorIntent
+        {
+            get => _dbgGeneEditorIntent;
+            set { _dbgGeneEditorIntent = value; ApplyDebugToolsMaster(); }
+        }
+
+        /// <summary>总开关关闭时把所有调试子项强制为不生效（保留用户的子项意向，重新打开总开关即恢复）。</summary>
+        public static void ApplyDebugToolsMaster()
+        {
+            EnableVerboseLog = EnableDebugTools && _dbgVerboseIntent;
+            DSDebug.EnableVerboseLog = EnableVerboseLog;
+            EnablePerfProbe = EnableDebugTools && _dbgPerfProbeIntent;
+            ShowPerfPanel = EnableDebugTools && _dbgPerfPanelIntent;
+            StrictExceptionLog = EnableDebugTools && _dbgStrictIntent;
+            EnableGeneEditorDebug = EnableDebugTools && _dbgGeneEditorIntent;
+        }
+
+        public static void EnableDebugToolsCallBack(bool newValue)
+        {
+            EnableDebugTools = newValue;
+            ApplyDebugToolsMaster();
+        }
+
+        // 各档位组合表（索引 0..3 = 关闭/悠闲/标准/浩劫；第 4 档自定义不查表）
+        private static readonly bool[,] PresetFlags =
+        {
+            // AutoCult, AutoAwaken, AutoBreak, AnimalAwaken, Disaster, VoidRifts, RealmEvents
+            { false, false, false, false, false, false, false }, // 0 关闭
+            { true,  true,  false, true,  false, false, true  }, // 1 悠闲
+            { true,  true,  true,  true,  true,  true,  true  }, // 2 标准
+            { true,  true,  true,  true,  true,  true,  true  }, // 3 浩劫
+        };
+        private static readonly float[] PresetDifficulty = { 0.5f, 0.75f, 1.0f, 1.5f };
+        private static readonly float[] PresetMaxAwakenedRatio = { 0.01f, 0.06f, 0.10f, 0.25f };
+
+        public static void ApplyGameplayPreset(int pPreset)
+        {
+            if (pPreset < 0) pPreset = 0;
+            if (pPreset > 4) pPreset = 4;
+            GameplayPreset = pPreset;
+            if (pPreset == 4) return; // 自定义：保持当前细项组合不变
+            EnableAutoCultivation = PresetFlags[pPreset, 0];
+            EnableAutoAwakening = PresetFlags[pPreset, 1];
+            EnableAutoBreakthrough = PresetFlags[pPreset, 2];
+            EnableAnimalAwakening = PresetFlags[pPreset, 3];
+            EnableDisasterSystem = PresetFlags[pPreset, 4];
+            EnableVoidRifts = PresetFlags[pPreset, 5];
+            EnableRealmEvents = PresetFlags[pPreset, 6];
+            DifficultyScale = PresetDifficulty[pPreset];
+            MaxAwakenedRatio = PresetMaxAwakenedRatio[pPreset];
+        }
+
+        public static void GameplayPresetCallBack(string newValue)
+        {
+            int preset;
+            if (!int.TryParse(newValue == null ? null : newValue.Trim(), out preset)) return;
+            ApplyGameplayPreset(preset);
+        }
+
+        public static void AutoFavoriteMinTierCallBack(string newValue)
+        {
+            int minTier;
+            AutoFavoriteMinTier = NormalizeAutoFavoriteMinTier(newValue, out minTier) ? minTier : 10;
+            SyncAutoFavoriteLegacyMirrors(AutoFavoriteMinTier);
+        }
+
+        /// <summary>把输入归一化为 0（关）或 8..13；1..7 向上取 8，非法返回 false。</summary>
+        public static bool NormalizeAutoFavoriteMinTier(string pText, out int pOut)
+        {
+            pOut = 0;
+            int v;
+            if (!int.TryParse(pText == null ? null : pText.Trim(), out v)) return false;
+            if (v <= 0) { pOut = 0; return true; }
+            if (v < 8) v = 8;
+            if (v > 13) v = 13;
+            pOut = v;
+            return true;
+        }
+
+        public static void SyncAutoFavoriteLegacyMirrors(int pMinTier)
+        {
+            AutoFavoriteTier8 = pMinTier > 0 && 8 >= pMinTier;
+            AutoFavoriteTier9 = pMinTier > 0 && 9 >= pMinTier;
+            AutoFavoriteTier10 = pMinTier > 0 && 10 >= pMinTier;
+            AutoFavoriteTier11 = pMinTier > 0 && 11 >= pMinTier;
+            AutoFavoriteTier12 = pMinTier > 0 && 12 >= pMinTier;
+            AutoFavoriteTier13 = pMinTier > 0 && 13 >= pMinTier;
+        }
+
+        /// <summary>按最接近的档位给旧细项组合打分（0..3），用于旧配置迁移。</summary>
+        public static int NearestGameplayPreset(bool pAutoCult, bool pAutoAwaken, bool pAutoBreak, bool pAnimal,
+            bool pDisaster, bool pRifts, bool pEvents, float pDifficulty, float pMaxRatio)
+        {
+            bool[] cur = { pAutoCult, pAutoAwaken, pAutoBreak, pAnimal, pDisaster, pRifts, pEvents };
+            int best = 2;
+            double bestScore = double.MaxValue;
+            for (int p = 0; p <= 3; p++)
+            {
+                int mismatches = 0;
+                for (int k = 0; k < 7; k++) if (PresetFlags[p, k] != cur[k]) mismatches++;
+                double score = mismatches * 10.0 + System.Math.Abs(pDifficulty - PresetDifficulty[p]) + System.Math.Abs(pMaxRatio - PresetMaxAwakenedRatio[p]) * 5.0;
+                if (score < bestScore) { bestScore = score; best = p; }
+            }
+            return best;
+        }
+
+        public static bool IsExactGameplayPreset(int pPreset, bool pAutoCult, bool pAutoAwaken, bool pAutoBreak, bool pAnimal,
+            bool pDisaster, bool pRifts, bool pEvents, float pDifficulty, float pMaxRatio)
+        {
+            if (pPreset < 0 || pPreset > 3) return false;
+            bool[] cur = { pAutoCult, pAutoAwaken, pAutoBreak, pAnimal, pDisaster, pRifts, pEvents };
+            for (int k = 0; k < 7; k++) if (PresetFlags[pPreset, k] != cur[k]) return false;
+            return System.Math.Abs(pDifficulty - PresetDifficulty[pPreset]) < 0.011f
+                && System.Math.Abs(pMaxRatio - PresetMaxAwakenedRatio[pPreset]) < 0.006f;
+        }
+
 
         public static void EnableTitleSuffixCallBack(bool newValue)
         {
@@ -185,12 +338,8 @@ namespace Code.Core
 
         public static void EnablePerfProbeCallBack(bool newValue)
         {
-            EnablePerfProbe = newValue;
-            Code.Core.Safe.Run("DSConfig", () => { DSDebug.Verbose("[GeneCultivation] 性能探针: " + (newValue ? "开" : "关")); });}
-
-        public static void UiFontScaleCallBack(float newValue)
-        {
-            UiFontScale = Mathf.Clamp(newValue, 1f, MaxFontScale);
+            DebugPerfProbeIntent = newValue;
+            Code.Core.Safe.Run("DSConfig", () => { DSDebug.Verbose("[GeneCultivation] 性能探针: " + (newValue ? "开" : "关")); });
         }
 
         public static int ScaleFont(int fontSize)
@@ -437,25 +586,24 @@ namespace Code.Core
 
         public static void EnableVerboseLogCallBack(bool newValue)
         {
-            EnableVerboseLog = newValue;
-            DSDebug.EnableVerboseLog = newValue;
+            DebugVerboseIntent = newValue;
         }
 
         public static void EnableGeneEditorDebugCallBack(bool newValue)
         {
-            EnableGeneEditorDebug = newValue;
+            DebugGeneEditorIntent = newValue;
         }
 
         public static void StrictExceptionLogCallBack(bool newValue)
         {
-            StrictExceptionLog = newValue;
+            DebugStrictIntent = newValue;
         }
 
         public static void ShowPerfPanelCallBack(bool newValue)
         {
-            ShowPerfPanel = newValue;
-            Code.Core.Safe.Run("DSConfig", () => { DSDebug.Verbose("[GeneCultivation] 性能诊断面板: " + (newValue ? "开" : "关")); });}
-
+            DebugPerfPanelIntent = newValue;
+            Code.Core.Safe.Run("DSConfig", () => { DSDebug.Verbose("[GeneCultivation] 性能诊断面板: " + (newValue ? "开" : "关")); });
+        }
     }
 
     public static class DSConfigManager
@@ -623,9 +771,258 @@ namespace Code.Core
         }
 
 
+        public static int GameplayPreset
+        {
+            get => GeneCultivationConfig.GameplayPreset;
+            set => GeneCultivationConfig.ApplyGameplayPreset(value);
+        }
+
+        public static int AutoFavoriteMinTier
+        {
+            get => GeneCultivationConfig.AutoFavoriteMinTier;
+            set { GeneCultivationConfig.AutoFavoriteMinTier = value; GeneCultivationConfig.SyncAutoFavoriteLegacyMirrors(value); }
+        }
+
+        public static bool EnableDebugTools
+        {
+            get => GeneCultivationConfig.EnableDebugTools;
+            set { GeneCultivationConfig.EnableDebugTools = value; GeneCultivationConfig.ApplyDebugToolsMaster(); }
+        }
+
         public static void LoadConfig()
         {
             DSDebug.Verbose("[GeneCultivation] 配置系统已初始化（NML原生配置）");
+            ApplyStartupConfig();
+        }
+
+        // ===== 旧配置兼容迁移（v1.5.14） =====
+        private const string ConfigGroupName = "ConfigGeneCultivation";
+
+        private static System.Collections.IDictionary LiveConfigSection(NeoModLoader.api.ModConfig pCfg)
+        {
+            if (pCfg == null) return null;
+            try
+            {
+                var f = pCfg.GetType().GetField("_config", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+                var groups = f != null ? f.GetValue(pCfg) as System.Collections.IDictionary : null;
+                if (groups == null || !groups.Contains(ConfigGroupName)) return null;
+                return groups[ConfigGroupName] as System.Collections.IDictionary;
+            }
+            catch (System.Exception e) { Safe.Report("DSConfig", e); return null; }
+        }
+
+        private static object LiveItem(System.Collections.IDictionary pItems, string pId)
+        {
+            if (pItems == null || !pItems.Contains(pId)) return null;
+            return pItems[pId];
+        }
+
+        private static bool LiveHas(System.Collections.IDictionary pItems, string pId)
+        {
+            return LiveItem(pItems, pId) != null;
+        }
+
+        private static string LiveText(System.Collections.IDictionary pItems, string pId)
+        {
+            var it = LiveItem(pItems, pId);
+            if (it == null) return null;
+            try
+            {
+                var m = it.GetType().GetMethod("GetValue", System.Type.EmptyTypes);
+                object v = m != null ? m.Invoke(it, null) : null;
+                return v == null ? null : v.ToString();
+            }
+            catch { return null; }
+        }
+
+        private static bool LiveBool(System.Collections.IDictionary pItems, string pId, bool pFallback)
+        {
+            var it = LiveItem(pItems, pId);
+            if (it == null) return pFallback;
+            try
+            {
+                var prop = it.GetType().GetProperty("BoolVal");
+                if (prop != null) return (bool)prop.GetValue(it, null);
+                var txt = LiveText(pItems, pId);
+                bool b;
+                if (bool.TryParse(txt, out b)) return b;
+            }
+            catch { }
+            return pFallback;
+        }
+
+        private static float LiveFloat(System.Collections.IDictionary pItems, string pId, float pFallback)
+        {
+            var txt = LiveText(pItems, pId);
+            float v;
+            if (!string.IsNullOrEmpty(txt) && float.TryParse(txt.Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v)) return v;
+            return pFallback;
+        }
+
+        private static void LiveWrite(System.Collections.IDictionary pItems, string pId, object pValue)
+        {
+            var it = LiveItem(pItems, pId);
+            if (it == null) return;
+            try
+            {
+                var m = it.GetType().GetMethod("SetValue", new[] { typeof(object), typeof(bool) });
+                if (m != null) m.Invoke(it, new[] { pValue, (object)false });
+            }
+            catch (System.Exception e) { Safe.Report("DSConfig", e); }
+        }
+
+        public static void ApplyStartupConfig()
+        {
+            try
+            {
+                var mod = ModClass.Instance;
+                var cfg = mod != null ? mod.GetConfig() : null;
+                if (cfg == null) return;
+                ApplyStartupConfig(cfg);
+            }
+            catch (System.Exception e) { Safe.Report("DSConfig", e); }
+        }
+
+        public static void ApplyStartupConfig(NeoModLoader.api.ModConfig pCfg)
+        {
+            if (pCfg == null) return;
+            try
+            {
+                var items = LiveConfigSection(pCfg);
+                if (items == null) return;
+                bool dirty = false;
+
+                // ---- A. 世界节奏/玩法档位 ----
+                bool hasPreset = LiveHas(items, "GameplayPreset");
+                int preset = -1;
+                if (hasPreset)
+                {
+                    int tmp;
+                    if (int.TryParse((LiveText(items, "GameplayPreset") ?? "").Trim(), out tmp)) preset = tmp < 0 ? 0 : (tmp > 4 ? 4 : tmp);
+                }
+                bool hasLegacyGameplay = LiveHas(items, "EnableAutoCultivation") || LiveHas(items, "EnableAutoAwakening")
+                    || LiveHas(items, "EnableAutoBreakthrough") || LiveHas(items, "EnableAnimalAwakening")
+                    || LiveHas(items, "EnableDisasterSystem") || LiveHas(items, "EnableVoidRifts")
+                    || LiveHas(items, "EnableRealmEvents") || LiveHas(items, "DifficultyScale") || LiveHas(items, "MaxAwakenedRatio");
+                if (preset < 0)
+                {
+                    if (hasLegacyGameplay)
+                    {
+                        bool ac = LiveBool(items, "EnableAutoCultivation", true);
+                        bool aa = LiveBool(items, "EnableAutoAwakening", true);
+                        bool ab = LiveBool(items, "EnableAutoBreakthrough", true);
+                        bool an = LiveBool(items, "EnableAnimalAwakening", true);
+                        bool di = LiveBool(items, "EnableDisasterSystem", true);
+                        bool vr = LiveBool(items, "EnableVoidRifts", true);
+                        bool re = LiveBool(items, "EnableRealmEvents", true);
+                        float df = LiveFloat(items, "DifficultyScale", 1.0f);
+                        float mr = LiveFloat(items, "MaxAwakenedRatio", 0.10f);
+                        int near = GeneCultivationConfig.NearestGameplayPreset(ac, aa, ab, an, di, vr, re, df, mr);
+                        bool exact = GeneCultivationConfig.IsExactGameplayPreset(near, ac, aa, ab, an, di, vr, re, df, mr);
+                        preset = exact ? near : 4; // 非标准组合 → 自定义，原样保留
+                        if (preset == 4)
+                        {
+                            GeneCultivationConfig.EnableAutoCultivation = ac;
+                            GeneCultivationConfig.EnableAutoAwakening = aa;
+                            GeneCultivationConfig.EnableAutoBreakthrough = ab;
+                            GeneCultivationConfig.EnableAnimalAwakening = an;
+                            GeneCultivationConfig.EnableDisasterSystem = di;
+                            GeneCultivationConfig.EnableVoidRifts = vr;
+                            GeneCultivationConfig.EnableRealmEvents = re;
+                            GeneCultivationConfig.DifficultyScale = Mathf.Clamp(df, 0.5f, 3.0f);
+                            GeneCultivationConfig.MaxAwakenedRatio = Mathf.Clamp(mr, 0f, 1f);
+                        }
+                    }
+                    else preset = 2;
+                    LiveWrite(items, "GameplayPreset", preset.ToString());
+                    dirty = true;
+                }
+                if (preset == 4)
+                {
+                    // 自定义：旧细项存在则沿用旧细项值；否则保持当前（标准默认）值不动
+                    if (hasLegacyGameplay)
+                    {
+                        GeneCultivationConfig.EnableAutoCultivation = LiveBool(items, "EnableAutoCultivation", true);
+                        GeneCultivationConfig.EnableAutoAwakening = LiveBool(items, "EnableAutoAwakening", true);
+                        GeneCultivationConfig.EnableAutoBreakthrough = LiveBool(items, "EnableAutoBreakthrough", true);
+                        GeneCultivationConfig.EnableAnimalAwakening = LiveBool(items, "EnableAnimalAwakening", true);
+                        GeneCultivationConfig.EnableDisasterSystem = LiveBool(items, "EnableDisasterSystem", true);
+                        GeneCultivationConfig.EnableVoidRifts = LiveBool(items, "EnableVoidRifts", true);
+                        GeneCultivationConfig.EnableRealmEvents = LiveBool(items, "EnableRealmEvents", true);
+                        GeneCultivationConfig.DifficultyScale = Mathf.Clamp(LiveFloat(items, "DifficultyScale", 1.0f), 0.5f, 3.0f);
+                        GeneCultivationConfig.MaxAwakenedRatio = Mathf.Clamp(LiveFloat(items, "MaxAwakenedRatio", 0.10f), 0f, 1f);
+                    }
+                    GeneCultivationConfig.GameplayPreset = 4;
+                }
+                else if (preset >= 0)
+                {
+                    GeneCultivationConfig.ApplyGameplayPreset(preset);
+                }
+
+                // ---- B. 自动收藏最低境界阈值 ----
+                int minTier = -1;
+                if (LiveHas(items, "AutoFavoriteMinTier"))
+                {
+                    int tmp;
+                    if (GeneCultivationConfig.NormalizeAutoFavoriteMinTier(LiveText(items, "AutoFavoriteMinTier"), out tmp)) minTier = tmp;
+                }
+                if (minTier < 0)
+                {
+                    minTier = 0;
+                    for (int t = 8; t <= 13; t++)
+                    {
+                        if (LiveBool(items, "AutoFavoriteTier" + t, t >= 10)) { minTier = t; break; }
+                    }
+                    LiveWrite(items, "AutoFavoriteMinTier", minTier.ToString());
+                    dirty = true;
+                }
+                GeneCultivationConfig.AutoFavoriteMinTier = minTier;
+                GeneCultivationConfig.SyncAutoFavoriteLegacyMirrors(minTier);
+
+                // ---- C. 调试模式总开关 + 子项 ----
+                bool hasDebugMaster = LiveHas(items, "EnableDebugTools");
+                bool oldVerbose = LiveBool(items, "EnableVerboseLog", false);
+                bool oldPerfProbe = LiveBool(items, "EnablePerfProbe", false);
+                bool oldPerfPanel = LiveBool(items, "ShowPerfPanel", false);
+                bool oldStrict = LiveBool(items, "StrictExceptionLog", false);
+                bool oldGeneEditor = LiveBool(items, "EnableGeneEditorDebug", false);
+                if (!hasDebugMaster)
+                {
+                    bool master = oldVerbose || oldPerfProbe || oldPerfPanel || oldStrict || oldGeneEditor;
+                    GeneCultivationConfig.DebugVerboseIntent = oldVerbose;
+                    GeneCultivationConfig.DebugPerfProbeIntent = oldPerfProbe;
+                    GeneCultivationConfig.DebugPerfPanelIntent = oldPerfPanel;
+                    GeneCultivationConfig.DebugStrictIntent = oldStrict;
+                    GeneCultivationConfig.DebugGeneEditorIntent = oldGeneEditor;
+                    GeneCultivationConfig.EnableDebugTools = master;
+                    LiveWrite(items, "EnableDebugTools", master);
+                    dirty = true;
+                }
+                else
+                {
+                    bool master = LiveBool(items, "EnableDebugTools", false);
+                    GeneCultivationConfig.DebugVerboseIntent = LiveBool(items, "EnableVerboseLog", oldVerbose);
+                    GeneCultivationConfig.DebugPerfProbeIntent = LiveBool(items, "EnablePerfProbe", oldPerfProbe);
+                    GeneCultivationConfig.DebugPerfPanelIntent = LiveBool(items, "ShowPerfPanel", oldPerfPanel);
+                    GeneCultivationConfig.DebugStrictIntent = LiveBool(items, "StrictExceptionLog", oldStrict);
+                    GeneCultivationConfig.DebugGeneEditorIntent = LiveBool(items, "EnableGeneEditorDebug", oldGeneEditor);
+                    GeneCultivationConfig.EnableDebugTools = master;
+                }
+                GeneCultivationConfig.ApplyDebugToolsMaster();
+
+                // ---- D. 已删除死项 MagicCircleStrength：旧文件里若有也不再生效（字段保留仅为反序列化兼容） ----
+
+                if (dirty)
+                {
+                    try
+                    {
+                        var save = pCfg.GetType().GetMethod("Save", System.Type.EmptyTypes);
+                        if (save != null) save.Invoke(pCfg, null);
+                    }
+                    catch (System.Exception e) { Safe.Report("DSConfig", e); }
+                }
+            }
+            catch (System.Exception e) { Safe.Report("DSConfig", e); }
         }
 
     }

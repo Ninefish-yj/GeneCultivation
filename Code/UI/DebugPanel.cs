@@ -279,7 +279,7 @@ namespace Code.UI
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(DSDebug.EnableVerboseLog ? UILocalization.Get("debug_verbose_off") : UILocalization.Get("debug_verbose_on"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
-                DSDebug.EnableVerboseLog = !DSDebug.EnableVerboseLog;
+                GeneCultivationConfig.DebugVerboseIntent = !GeneCultivationConfig.DebugVerboseIntent;
                 SetStatus(string.Format(UILocalization.Get("debug_status_verbose_toggle"), DSDebug.EnableVerboseLog ? UILocalization.Get("debug_on") : UILocalization.Get("debug_off")));
             }
             if (GUILayout.Button(UILocalization.Get("debug_clear_log"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
@@ -288,6 +288,38 @@ namespace Code.UI
                 SetStatus(UILocalization.Get("debug_status_log_cleared"));
             }
 
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("调试模式总开关: " + (GeneCultivationConfig.EnableDebugTools ? "开" : "关"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                GeneCultivationConfig.EnableDebugTools = !GeneCultivationConfig.EnableDebugTools;
+                GeneCultivationConfig.ApplyDebugToolsMaster();
+                SetStatus("调试模式 = " + (GeneCultivationConfig.EnableDebugTools ? "开" : "关"));
+            }
+            if (GUILayout.Button("性能探针: " + (GeneCultivationConfig.EnablePerfProbe ? "开" : "关"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                GeneCultivationConfig.DebugPerfProbeIntent = !GeneCultivationConfig.DebugPerfProbeIntent;
+                SetStatus("性能探针意向 = " + (GeneCultivationConfig.DebugPerfProbeIntent ? "开" : "关") + "（需调试模式总开关开启）");
+            }
+            if (GUILayout.Button("性能面板: " + (GeneCultivationConfig.ShowPerfPanel ? "开" : "关"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                GeneCultivationConfig.DebugPerfPanelIntent = !GeneCultivationConfig.DebugPerfPanelIntent;
+                SetStatus("性能面板意向 = " + (GeneCultivationConfig.DebugPerfPanelIntent ? "开" : "关") + "（需调试模式总开关开启）");
+            }
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("严格异常日志: " + (GeneCultivationConfig.StrictExceptionLog ? "开" : "关"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                GeneCultivationConfig.DebugStrictIntent = !GeneCultivationConfig.DebugStrictIntent;
+                SetStatus("严格异常日志意向 = " + (GeneCultivationConfig.DebugStrictIntent ? "开" : "关") + "（需调试模式总开关开启）");
+            }
+            if (GUILayout.Button("基因编辑器调试: " + (GeneCultivationConfig.EnableGeneEditorDebug ? "开" : "关"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
+            {
+                GeneCultivationConfig.DebugGeneEditorIntent = !GeneCultivationConfig.DebugGeneEditorIntent;
+                SetStatus("基因编辑器调试意向 = " + (GeneCultivationConfig.DebugGeneEditorIntent ? "开" : "关") + "（需调试模式总开关开启）");
+            }
             GUILayout.EndHorizontal();
 
             GUILayout.Space(12f);

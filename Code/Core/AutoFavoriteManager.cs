@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using Code.Data;
 
@@ -8,14 +7,13 @@ namespace Code.Core
 {
     public static class AutoFavoriteManager
     {
-
+        // 旧常量保留供外部引用；v1.5.14 起判定统一走 GeneCultivationConfig.AutoFavoriteMinTier（0=关，8..13=最低境界阈值）
         public const int TIER_8_THRESHOLD = 8;
         public const int TIER_9_THRESHOLD = 9;
         public const int TIER_10_THRESHOLD = 10;
         public const int TIER_11_THRESHOLD = 11;
         public const int TIER_12_THRESHOLD = 12;
         public const int TIER_13_THRESHOLD = 13;
-
 
         public static void CheckAndAutoFavorite(Actor actor)
         {
@@ -26,73 +24,17 @@ namespace Code.Core
                 int tier = CultivationData.GetRealmTier(actor);
                 if (tier <= 0) return;
 
-                bool shouldFavorite = false;
-                string reason = "";
+                int minTier = GeneCultivationConfig.AutoFavoriteMinTier;
+                if (minTier <= 0 || tier < minTier) return;
 
-                if (tier >= TIER_13_THRESHOLD)
-                {
-                    if (GeneCultivationConfig.AutoFavoriteTier13)
-                    {
-                        shouldFavorite = true;
-                        reason = UILocalization.GetTierName(13);
-                    }
-                }
-                else if (tier >= TIER_12_THRESHOLD)
-                {
-                    if (GeneCultivationConfig.AutoFavoriteTier12)
-                    {
-                        shouldFavorite = true;
-                        reason = UILocalization.GetTierName(12);
-                    }
-                }
-                else if (tier >= TIER_11_THRESHOLD)
-                {
-                    if (GeneCultivationConfig.AutoFavoriteTier11)
-                    {
-                        shouldFavorite = true;
-                        reason = UILocalization.GetTierName(11);
-                    }
-                }
-                else if (tier >= TIER_10_THRESHOLD)
-                {
-                    if (GeneCultivationConfig.AutoFavoriteTier10)
-                    {
-                        shouldFavorite = true;
-                        reason = UILocalization.GetTierName(10);
-                    }
-                }
-                else if (tier >= TIER_9_THRESHOLD)
-                {
-                    if (GeneCultivationConfig.AutoFavoriteTier9)
-                    {
-                        shouldFavorite = true;
-                        reason = UILocalization.GetTierName(9);
-                    }
-                }
-                else if (tier >= TIER_8_THRESHOLD)
-                {
-                    if (GeneCultivationConfig.AutoFavoriteTier8)
-                    {
-                        shouldFavorite = true;
-                        reason = UILocalization.GetTierName(8);
-                    }
-                }
-
-                if (shouldFavorite && !ActorDataAccessor.GetData(actor).favorite)
+                if (!ActorDataAccessor.GetData(actor).favorite)
                 {
                     ActorDataAccessor.GetData(actor).favorite = true;
-                    DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 已自动收藏（{reason}）");
+                    DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 已自动收藏（{UILocalization.GetTierName(tier)}，阈值 {minTier}）");
                 }
             }
             catch (System.Exception e)
             { Code.Core.Safe.Report("AutoFavorite", e); }
         }
-
     }
 }
-
-
-
-
-
-
