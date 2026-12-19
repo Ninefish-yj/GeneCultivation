@@ -29,7 +29,7 @@ namespace Code.UI
             Code.UI.DSUIScroll.CloseAll();
 		if (Code.UI.DimensionRealmWindow.IsVisible())
 		{
-			try { Code.UI.DimensionRealmWindow.Instance.OnGUI(); } catch { }
+			Code.Core.Safe.Run("AbilityCodexPanel", () => { Code.UI.DimensionRealmWindow.Instance.OnGUI(); });
 			return;
 		}
 
@@ -106,9 +106,9 @@ namespace Code.UI
 			catch (Exception ex)
 			{
 				Code.UI.DSUIScroll.CloseAll();
-				Code.Core.DSDebug.Warning("[GeneCultivation] 图鉴内容绘制异常: " + ex.Message);
+				Code.Core.Safe.Report("AbilityCodexPanel", ex);
 			}
-			try { GUILayout.EndArea(); } catch (Exception) { }
+			Code.Core.Safe.Run("AbilityCodexPanel", () => { GUILayout.EndArea(); });
 
 			string footerLeft = "SECTOR " + TabCodes[(int)_currentTab] + "  ·  " + UILocalization.Get(TabKeys[(int)_currentTab]);
 			if (_currentTab == Tab.RealmCodex) footerLeft += "  ·  " + GetUnlockedRealmCount() + " / 13";
@@ -167,7 +167,7 @@ namespace Code.UI
 			}
 		}
 
-		try { Code.UI.CultivationRankWindow.Instance.OnGUI(); } catch { }
+		Code.Core.Safe.Run("AbilityCodexPanel", () => { Code.UI.CultivationRankWindow.Instance.OnGUI(); });
 	}
 
 	private void DrawWindowContent()

@@ -67,7 +67,7 @@ namespace Code.Combat.Fx
                 AbilityCodexEntry entry = AbilityCodexIdentity.Get(pActor);
                 return entry != null ? CodexElement(entry) : null;
             }
-            catch (System.Exception) { return null; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("ElementTraceFx", __safeEx); return null; }
         }
 
         private static string CodexElement(AbilityCodexEntry e)

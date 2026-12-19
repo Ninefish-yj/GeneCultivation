@@ -51,7 +51,7 @@ namespace Code.Realm
 
                 if (!target.hasTrait("strong")) target.addTrait("strong", false);
                 if (!target.hasTrait("fast")) target.addTrait("fast", false);
-                if (!target.hasTrait("genius")) try { target.addTrait("genius", false); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] GrantDivineBlessing 异常: " + dsEx.Message); }
+                if (!target.hasTrait("genius")) Code.Core.Safe.Run("RealmMechanics", () => { target.addTrait("genius", false); });
                 if (!target.hasTrait("blessed")) target.addTrait("blessed", false);
                 if (!target.hasTrait("immortal")) target.addTrait("immortal", false);
 
@@ -64,7 +64,7 @@ namespace Code.Realm
                     CultivationData.EnsureCustomDataInitialized(target);
                     ActorDataAccessor.GetData(target).custom_data_string["divine_blessed_by"] = godName;
                 }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 神眷归属记录异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmMechanics", dsEx); }
 
                 var record = new DivineBlessingRecord
                 {
@@ -87,7 +87,7 @@ namespace Code.Realm
             }
             catch (Exception e)
             {
-                DSDebug.Warning($"[GeneCultivation] 神眷赐予异常: {e.Message}");
+                Code.Core.Safe.Report("RealmMechanics", e);
                 return false;
             }
         }
@@ -113,7 +113,7 @@ namespace Code.Realm
                 if (string.IsNullOrEmpty(west)) return east;
                 return east + " · " + west;
             }
-            catch { return ""; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmMechanics", __safeEx); return ""; }
         }
 
         public static string GetLocalizedDivineName(Actor actor)
@@ -132,7 +132,7 @@ namespace Code.Realm
                 if (!string.IsNullOrEmpty(preferred)) return preferred;
                 return fallback ?? "";
             }
-            catch { return ""; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmMechanics", __safeEx); return ""; }
         }
 
         public static void GetStoredDivineNamePair(Actor actor, out string east, out string west)
@@ -146,7 +146,7 @@ namespace Code.Realm
                 data.custom_data_string.TryGetValue("divine_name", out east);
                 data.custom_data_string.TryGetValue("divine_name_west", out west);
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmMechanics", __safeEx); }
         }
 
         public static string GetBlessedByGod(Actor actor)
@@ -160,7 +160,7 @@ namespace Code.Realm
                 if (data.custom_data_string.TryGetValue("divine_blessed_by", out god)) return god ?? "";
                 return "";
             }
-            catch { return ""; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmMechanics", __safeEx); return ""; }
         }
 
         public static void CleanupDivineBlessings()
@@ -176,9 +176,7 @@ namespace Code.Realm
                 });
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"[GeneCultivation] 神眷清理异常: {e.Message}");
-            }
+            { Code.Core.Safe.Report("RealmMechanics", e); }
         }
 
     }

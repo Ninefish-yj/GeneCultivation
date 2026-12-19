@@ -86,9 +86,7 @@ namespace Code.Realm.Prototype
                         }
                     }
                     catch (System.Exception ksEx)
-                    {
-                        Code.Core.DSDebug.Verbose("[Summon] 设置kingdom失败: " + ksEx.Message);
-                    }
+                    { Code.Core.Safe.Report("SummonEngine", ksEx); }
                 }
 
                 var sumData = Code.Data.ActorDataAccessor.GetData(summoned);
@@ -100,13 +98,13 @@ namespace Code.Realm.Prototype
 
                 if (target != null)
                 {
-                    try { summoned.addAggro(target); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[Summon] aggro: " + dsEx.Message); }
+                    Code.Core.Safe.Run("SummonEngine", () => { summoned.addAggro(target); });
                 }
                 return true;
             }
             catch (System.Exception dsEx)
             {
-                Code.Core.DSDebug.Verbose("[Summon] 召唤失败: " + dsEx.Message);
+                Code.Core.Safe.Report("SummonEngine", dsEx);
                 return false;
             }
         }
@@ -131,7 +129,7 @@ namespace Code.Realm.Prototype
                 s.Remaining -= dt;
                 if (s.Remaining <= 0f)
                 {
-                    try { s.Actor.removeByMetamorphosis(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[Summon] 消散: " + dsEx.Message); }
+                    Code.Core.Safe.Run("SummonEngine", () => { s.Actor.removeByMetamorphosis(); });
                     _active.RemoveAt(i);
                 }
             }
@@ -155,7 +153,7 @@ namespace Code.Realm.Prototype
                     if (t != null && !t.is_liquid) return t;
                 }
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("SummonEngine", e); }
             return null;
         }
     }

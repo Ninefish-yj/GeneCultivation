@@ -32,11 +32,11 @@ namespace Code.Realm
                             MapAction.terraformMain(tile, land, AssetManager.terraform.get("nothing"));
                             if (tile.top_type != null) MapAction.removeGreens(tile);
                         }
-                        catch (Exception) { }
+                        catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmWorldFx", __safeEx); }
                     }
                 }
             }
-            catch (Exception e) { DSDebug.Verbose("[造陆] 失败: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("RealmWorldFx", e); }
         }
     }
 }

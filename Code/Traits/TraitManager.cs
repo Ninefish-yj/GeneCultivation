@@ -165,9 +165,7 @@ namespace Code.Traits
 
             }
             catch (System.Exception e)
-            {
-                DSDebug.Error("[GeneCultivation] 特质分组创建失败: " + e.Message + "\n" + e.StackTrace);
-            }
+            { Code.Core.Safe.Report("Trait", e); }
         }
 
 
@@ -215,9 +213,7 @@ namespace Code.Traits
                 DSDebug.Verbose("境界特质注册成功: " + id + " tier=" + tier + " damage+" + stats["damage"]);
             }
             catch (System.Exception e)
-            {
-                DSDebug.Error("[GeneCultivation] 境界特质注册失败: " + id + " - " + e.Message + "\n" + e.StackTrace);
-            }
+            { Code.Core.Safe.Report("Trait", e); }
         }
 
         private static void RegisterAwakeningTrait(string id, BaseStats stats)
@@ -240,9 +236,7 @@ namespace Code.Traits
                 DSDebug.Verbose("觉醒联动特质注册成功: " + id);
             }
             catch (System.Exception e)
-            {
-                DSDebug.Error("[GeneCultivation] 觉醒联动特质注册失败: " + id + " - " + e.Message + "\n" + e.StackTrace);
-            }
+            { Code.Core.Safe.Report("Trait", e); }
         }
 
         private static void RegisterStatusTrait(string id, string name, string desc, bool canBeRemoved)
@@ -314,9 +308,7 @@ namespace Code.Traits
                 DSDebug.Verbose("状态特质注册成功: " + id + " (" + name + ") damage+" + stats["damage"]);
             }
             catch (System.Exception e)
-            {
-                DSDebug.Error("[GeneCultivation] 状态特质注册失败: " + id + " - " + e.Message + "\n" + e.StackTrace);
-            }
+            { Code.Core.Safe.Report("Trait", e); }
         }
 
         public static bool CanAscendToGod(Actor actor)
@@ -390,9 +382,7 @@ namespace Code.Traits
                 DSDebug.Verbose("组织特质注册成功: " + id + " (" + name + ")");
             }
             catch (System.Exception e)
-            {
-                DSDebug.Error("[GeneCultivation] 组织特质注册失败: " + id + " - " + e.Message + "\n" + e.StackTrace);
-            }
+            { Code.Core.Safe.Report("Trait", e); }
         }
 
 

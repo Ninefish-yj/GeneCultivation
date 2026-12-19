@@ -1,4 +1,4 @@
-﻿
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -56,19 +56,17 @@ namespace Code.Realm
                     DSReflectionHelper.SafeAddStatusEffect(actor, "ds_era_weakened", 1200f, true);
                     DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 挑战主宰失败，进入虚弱期（20年）");
                 }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ExileChallenger 异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
 
                 try
                 {
                     Code.Core.DSNotificationManager.NotifyMajor(UILocalization.Get("judge_challenge_failed_title"),
                         string.Format(UILocalization.Get("judge_challenge_failed_desc"), Code.Realm.TitleSuffixManager.GetBaseName(actor), _currentDominator.Name));
                 }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ExileChallenger 异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"虚弱期处理失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("RealmJudge", e); }
         }
 
         private static void SetDominator(Actor actor, float energy, int elements)
@@ -86,10 +84,10 @@ namespace Code.Realm
                         {
                             oldActor.removeTrait("ds_era_dominator_trait");
                         }
-                        catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SetDominator 异常: " + dsEx.Message); }
+                        catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
                     }
                 }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SetDominator 异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
             }
 
             int dominatorGroup = 0;
@@ -106,7 +104,7 @@ namespace Code.Realm
                         if (groupCount[i] > maxCount) { maxCount = groupCount[i]; dominatorGroup = i; }
                     }
                 }
-            } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SetDominator 异常: " + dsEx.Message); }
+            } catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
 
             _currentDominator = new EraDominator
             {
@@ -128,9 +126,7 @@ namespace Code.Realm
                 DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 获得纪元主宰专属特质");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"添加纪元主宰特质失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("RealmJudge", e); }
         }
 
         public static void HandleTrueGodCoronation(Actor actor)
@@ -141,9 +137,7 @@ namespace Code.Realm
                 RealmMechanics.OnTrueGodAscended(actor);
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"真神加冕处理失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("RealmJudge", e); }
         }
 
         public static void HandleOvergodBirth(Actor actor)
@@ -158,7 +152,7 @@ namespace Code.Realm
                     DSNotificationManager.NotifyMajor(UILocalization.Get("judge_true_god_ultimate"),
                         UILocalization.Format("judge_true_god_ultimate_desc", Code.Realm.TitleSuffixManager.GetBaseName(actor)));
                 }
-                catch (Exception noticeEx) { DSDebug.Warning("[超神诞生] 通知失败: " + noticeEx.Message); }
+                catch (Exception noticeEx) { Code.Core.Safe.Report("RealmJudge", noticeEx); }
 
                 try
                 {
@@ -169,12 +163,10 @@ namespace Code.Realm
                         Code.Realm.TitleSuffixManager.GetBaseName(actor),
                         ActorDataAccessor.GetData(actor).id, 13, actor);
                 }
-                catch (Exception recEx) { DSDebug.Warning("[超神诞生] 纪事记录失败: " + recEx.Message); }
+                catch (Exception recEx) { Code.Core.Safe.Report("RealmJudge", recEx); }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"超神诞生处理失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("RealmJudge", e); }
         }
 
         public static void OnDominatorDeath(string actorId)
@@ -188,7 +180,7 @@ namespace Code.Realm
                     Code.Core.DSStatusManager.RemoveEraDominatorBuff(deadActor);
                 }
             }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnDominatorDeath 异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
 
             if (_currentDominator == null || _currentDominator.ActorId != actorId) return;
 
@@ -238,9 +230,7 @@ namespace Code.Realm
                 DSDebug.Verbose("[GeneCultivation] 超神纪元已注册到era_library（id=age_ds_transcendent，紫蓝冷色调）");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation] 超神纪元注册失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("RealmJudge", e); }
         }
 
         public static void SwitchToTrueGodEra()
@@ -268,9 +258,7 @@ namespace Code.Realm
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose("[GeneCultivation] 切换超神纪元失败（不影响动态纪元显示）: " + e.Message);
-            }
+            { Code.Core.Safe.Report("RealmJudge", e); }
         }
 
 

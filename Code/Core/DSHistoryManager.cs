@@ -34,10 +34,8 @@ namespace Code.Core
                 _initialized = true;
                 DSDebug.Verbose("[GeneCultivation] History system log");
             }
-            catch (Exception)
-            {
-                DSDebug.Warning("[GeneCultivation] History system warning");
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("DSHistory", __safeEx); }
         }
 
         private static void RegisterHistoryGroup()
@@ -71,10 +69,8 @@ namespace Code.Core
                 DSDebug.Verbose("[GeneCultivation] History system log");
                 }
             }
-            catch (Exception)
-            {
-                DSDebug.Warning("[GeneCultivation] History system warning");
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("DSHistory", __safeEx); }
         }
 
         private static void RegisterAllLogAssets()
@@ -115,9 +111,9 @@ namespace Code.Core
 
                 return AssetManager.world_log_library.add(asset);
             }
-            catch (Exception)
+            catch (System.Exception __safeEx)
             {
-                DSDebug.Warning("[GeneCultivation] History system warning");
+                Code.Core.Safe.Report("DSHistory", __safeEx);
                 return null;
             }
         }
@@ -155,10 +151,8 @@ namespace Code.Core
 
                 DSDebug.Verbose("[GeneCultivation] History system verbose");
             }
-            catch (Exception)
-            {
-                DSDebug.Warning("[GeneCultivation] History system warning");
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("DSHistory", __safeEx); }
         }
 
         public static void LogEventWithActor(string category, string title, string description, Actor actor = null, string color = null)
@@ -192,10 +186,8 @@ namespace Code.Core
 
                 message.add();
             }
-            catch (Exception)
-            {
-                DSDebug.Warning("[GeneCultivation] History system warning");
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("DSHistory", __safeEx); }
         }
 
         private static WorldLogAsset CategoryToAsset(string category)
@@ -224,7 +216,7 @@ namespace Code.Core
                     return color;
                 }
             }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] ParseColor 异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("DSHistory", dsEx); }
             return Toolbox.color_log_neutral;
         }
     }

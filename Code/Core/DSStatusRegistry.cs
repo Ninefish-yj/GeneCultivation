@@ -79,9 +79,7 @@ namespace Code.Core
                 DSDebug.Verbose("[GeneCultivation] 状态资产注册入口完成");
             }
             catch (System.Exception dsEx)
-            {
-                DSDebug.Warning($"[GeneCultivation] 状态资产注册异常: {dsEx.Message}");
-            }
+            { Code.Core.Safe.Report("DSStatusRegistry", dsEx); }
         }
 
         private static StatusAsset Make(string id, string icon,

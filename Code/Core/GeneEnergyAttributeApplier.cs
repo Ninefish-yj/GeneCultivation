@@ -33,7 +33,7 @@ namespace Code.Core
             if (__instance == null) return;
             if (!__state) return;
             try { ApplyAttributes(__instance); }
-            catch (System.Exception dsEx) { DSDebug.Verbose("[基因能量属性加成器] updateStats 后应用失败: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("GeneEnergyAttributeA", dsEx); }
         }
 
         private static void EnsureStatsField()
@@ -48,7 +48,7 @@ namespace Code.Core
             }
             catch (System.Exception e)
             {
-                DSDebug.Warning("[基因能量属性加成器] stats 字段初始化失败: " + e.Message);
+                Code.Core.Safe.Report("GeneEnergyAttributeA", e);
                 _fieldsInitialized = true;
             }
         }
@@ -100,7 +100,7 @@ namespace Code.Core
                             }
                         }
                     }
-                    catch (System.Exception dsEx) { DSDebug.Verbose("[基因能量属性加成器] 协调效应应用失败: " + dsEx.Message); }
+                    catch (System.Exception dsEx) { Code.Core.Safe.Report("GeneEnergyAttributeA", dsEx); }
                 }
 
                 try
@@ -124,7 +124,7 @@ namespace Code.Core
                         }
                     }
                 }
-                catch (System.Exception dsEx) { DSDebug.Verbose("[基因能量属性加成器] 超能共鸣应用失败: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("GeneEnergyAttributeA", dsEx); }
 
                 try
                 {
@@ -139,7 +139,7 @@ namespace Code.Core
                     float geneEn = GeneExpressionSystem.GetIndividualEffectSum(actor, GeneEffectType.EnergyMaxBonus);
                     if (geneEn > 0f) stats["mana"] = stats["mana"] * (1f + geneEn);
                 }
-                catch (System.Exception dsEx) { DSDebug.Verbose("[基因能量属性加成器] 基因个体效果应用失败: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("GeneEnergyAttributeA", dsEx); }
 
                 try
                 {
@@ -165,12 +165,10 @@ namespace Code.Core
                     if (windRate > 0f)
                         stats["damage"] += baseArmor * windRate;
                 }
-                catch (System.Exception dsEx) { DSDebug.Verbose("[基因能量属性加成器] 基因联动互转失败: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("GeneEnergyAttributeA", dsEx); }
             }
             catch (System.Exception e)
-            {
-                DSDebug.Verbose("[基因能量属性加成器] 应用属性加成失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("GeneEnergyAttributeA", e); }
         }
 
         private static float GetHighestGeneLevelRate(Actor actor, string baseGeneId)

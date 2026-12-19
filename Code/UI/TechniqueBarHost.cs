@@ -53,7 +53,7 @@ namespace Code.UI
             catch (System.Exception ex)
             {
                 _tried = true;
-                Code.Core.DSDebug.Verbose("[TechBar] 挂载失败: " + ex.Message);
+                Code.Core.Safe.Report("TechniqueBarHost", ex);
             }
         }
 
@@ -64,7 +64,7 @@ namespace Code.UI
             {
                 Object.Destroy(_bar.gameObject);
             }
-            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[TechBar] 卸载失败: " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueBarHost", ex); }
             _bar = null;
         }
 

@@ -32,7 +32,7 @@ namespace Code.Core
                 DSStatusRegistry.EnsureRegistered();
                 actor.addStatusEffect(statusId, duration, colorEffect);
                 bool applied = false;
-                try { applied = actor.hasStatus(statusId); } catch { }
+                Code.Core.Safe.Run("DSStatus", () => { applied = actor.hasStatus(statusId); });
                 if (!applied)
                 {
                     DSDebug.Verbose($"状态可能未生效(id无效或延迟生效): {statusId}@{Code.Realm.TitleSuffixManager.GetBaseName(actor)}");
@@ -40,9 +40,7 @@ namespace Code.Core
                 }
             }
             catch (System.Exception e)
-            {
-                DSDebug.Verbose($"SafeAddStatusEffect失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("DSStatus", e); }
         }
 
         public static void AddDeepAwakening(Actor actor)
@@ -55,9 +53,7 @@ namespace Code.Core
                 DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 获得深度觉醒状态（3年）");
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning($"添加深度觉醒状态失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("DSStatus", e); }
         }
 
         public static void AddOutOfControl(Actor actor)
@@ -69,9 +65,7 @@ namespace Code.Core
                 DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 获得能力失控状态（3年）");
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning($"添加能力失控状态失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("DSStatus", e); }
         }
 
         public static void AddVoidCorruption(Actor actor)
@@ -83,9 +77,7 @@ namespace Code.Core
                 DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 获得虚空侵蚀状态（5年）");
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning($"添加虚空侵蚀状态失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("DSStatus", e); }
         }
 
         public static void AddFoundationDamaged(Actor actor)
@@ -97,9 +89,7 @@ namespace Code.Core
                 DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 获得能力根基受损状态（10年）");
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning($"添加能力根基受损状态失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("DSStatus", e); }
         }
 
         public static bool HasStatus(Actor actor, string statusId)
@@ -109,10 +99,7 @@ namespace Code.Core
             {
                 return actor.hasStatus(statusId);
             }
-            catch
-            {
-                return false;
-            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("DSStatus", __safeEx); return false; }
         }
 
         public static void RemoveStatus(Actor actor, string statusId)
@@ -124,9 +111,7 @@ namespace Code.Core
                 DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 移除状态 {statusId}");
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning($"移除状态失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("DSStatus", e); }
         }
 
         public static void AddEraDominatorBuff(Actor actor)
@@ -138,9 +123,7 @@ namespace Code.Core
                 DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 成为纪元主宰，获得主宰加成（攻击+20%，防御+20%，速度+10%）");
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning($"添加主宰加成失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("DSStatus", e); }
         }
 
         public static void RemoveEraDominatorBuff(Actor actor)
@@ -152,9 +135,7 @@ namespace Code.Core
                 DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 失去纪元主宰加成");
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning($"移除主宰加成失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("DSStatus", e); }
         }
 
         public static void OnAnnualTick(Actor actor)
@@ -175,9 +156,7 @@ namespace Code.Core
                 }
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning($"年度状态更新失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("DSStatus", e); }
         }
     }
 }

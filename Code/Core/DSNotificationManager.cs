@@ -18,7 +18,7 @@ namespace Code.Core
                 _recentTime.Add(UnityEngine.Time.unscaledTime);
                 while (_recent.Count > 8) { _recent.RemoveAt(0); _recentTime.RemoveAt(0); }
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("DSNotify", e); }
         }
 
         public static System.Collections.Generic.List<string> GetRecent(int pCount, float pMaxAge = 60f)
@@ -32,7 +32,7 @@ namespace Code.Core
                     list.Add(_recent[i]);
                 }
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("DSNotify", e); }
             return list;
         }
         private static float _lastMajorNotifyTime = -100f;
@@ -54,9 +54,7 @@ namespace Code.Core
                 DSDebug.Verbose("[通知系统] 初始化完成，WorldTip通知已就绪");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[通知系统] 初始化失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("DSNotify", e); }
         }
 
         public static void NotifyMajor(string title, string description, string color = null)
@@ -71,9 +69,7 @@ namespace Code.Core
                 WorldTip.showNow(title, false, "top", MAJOR_DURATION, color ?? "#F3961F");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[通知系统] 大事件通知失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("DSNotify", e); }
         }
 
         public static void NotifyInfo(string message, string color = null)
@@ -88,9 +84,7 @@ namespace Code.Core
                 WorldTip.showNow(message, false, "top", INFO_DURATION, color ?? "#F3961F");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[通知系统] 信息通知失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("DSNotify", e); }
         }
 
         public static void NotifyWarning(string message)
@@ -104,9 +98,7 @@ namespace Code.Core
                 WorldTip.showNow(message, false, "top", WARNING_DURATION);
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[通知系统] 警告通知失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("DSNotify", e); }
         }
 
 

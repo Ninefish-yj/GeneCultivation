@@ -31,7 +31,7 @@ namespace Code.UI
                     if (actor != null) return actor;
                 }
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitWindowIntegratio", __safeEx); }
             try
             {
                 var actorField = typeof(UnitWindow).GetField("actor",
@@ -44,7 +44,7 @@ namespace Code.UI
                     if (actor != null) return actor;
                 }
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitWindowIntegratio", __safeEx); }
             try
             {
                 var getActor = typeof(UnitWindow).GetMethod("GetActor",
@@ -53,7 +53,7 @@ namespace Code.UI
                     System.Reflection.BindingFlags.Instance);
                 if (getActor != null) return getActor.Invoke(window, null) as Actor;
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitWindowIntegratio", __safeEx); }
             return null;
         }
 
@@ -62,7 +62,7 @@ namespace Code.UI
         {
             try
             {
-                try { UnitOwnStatsRows.ClearOwnRows(); } catch { }
+                Code.Core.Safe.Run("UnitWindowIntegratio", () => { UnitOwnStatsRows.ClearOwnRows(); });
 
                 Actor actor = null;
                 try
@@ -76,7 +76,7 @@ namespace Code.UI
                         actor = actorField.GetValue(__instance) as Actor;
                     }
                 }
-                catch { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitWindowIntegratio", __safeEx); }
                 if (actor == null) actor = GetUnitActor(__instance);
                 if (actor == null || !actor.isAlive())
                 {
@@ -220,9 +220,7 @@ namespace Code.UI
                         }
                     }
                     catch (Exception moveEx)
-                    {
-                        DSDebug.Verbose("[单位窗口] 移入圣所按钮跳过: " + moveEx.Message);
-                    }
+                    { Code.Core.Safe.Report("UnitWindowIntegratio", moveEx); }
                 }
             }
             catch (Exception e)
@@ -245,7 +243,7 @@ namespace Code.UI
         private static string Safe(Func<string> pBuild)
         {
             try { return pBuild(); }
-            catch (Exception) { return null; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitWindowIntegratio", __safeEx); return null; }
         }
 
         private static void ShowStatRow(UnitWindow window, string label, object value, string value2, MetaType meta, long id, bool hasTooltip, string tipName, string tipDesc, TooltipDataGetter getter, bool showIfDefault)
@@ -256,9 +254,7 @@ namespace Code.UI
                 UnitOwnStatsRows.AddRow(window, label, value == null ? "" : value.ToString());
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation] 自建统计行失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("UnitWindowIntegratio", e); }
         }
         private static string BuildGeneGraphText(Actor actor, int tier)
         {
@@ -297,7 +293,7 @@ namespace Code.UI
             }
             catch (Exception e)
             {
-                DSDebug.Warning("[GeneCultivation] BuildGeneGraphText异常: " + e.Message);
+                Code.Core.Safe.Report("UnitWindowIntegratio", e);
                 return "";
             }
         }
@@ -322,10 +318,7 @@ namespace Code.UI
             }
             return string.Join(" ", statuses.ToArray());
             }
-            catch
-            {
-                return "";
-            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitWindowIntegratio", __safeEx); return ""; }
         }
         private static string BuildRealmText(Actor actor, int tier)
         {
@@ -349,7 +342,7 @@ namespace Code.UI
                 }
                 return "";
             }
-            catch { return ""; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitWindowIntegratio", __safeEx); return ""; }
         }
 
         public static string GetTierName(int tier)
@@ -384,10 +377,7 @@ namespace Code.UI
                 string baseText = string.Format(UILocalization.Get("sect_format"), sect.Name, rankName, UILocalization.Get("unit_contribution"), contribution);
                 return baseText;
             }
-            catch
-            {
-                return "";
-            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitWindowIntegratio", __safeEx); return ""; }
         }
 
         private static string BuildPietyText(Actor actor, int tier)
@@ -400,10 +390,7 @@ namespace Code.UI
                 var believerTier = VanillaIntegration.TierOfPiety(piety);
                 return string.Format("{0} {1:F0}", PietyTierName(believerTier), piety);
             }
-            catch
-            {
-                return "";
-            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitWindowIntegratio", __safeEx); return ""; }
         }
 
         private static string BuildDeityText(Actor actor, int tier)
@@ -415,10 +402,7 @@ namespace Code.UI
                 string deity = Code.Realm.ReligionDeityResolver.ResolveDeityName(actor.religion, out _);
                 return !string.IsNullOrEmpty(deity) ? deity : actor.religion.name;
             }
-            catch
-            {
-                return "";
-            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitWindowIntegratio", __safeEx); return ""; }
         }
 
         private static string PietyTierName(VanillaIntegration.BelieverTier tier)
@@ -442,10 +426,7 @@ namespace Code.UI
                 if (string.IsNullOrEmpty(suffix)) return "";
                 return suffix;
             }
-            catch
-            {
-                return "";
-            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitWindowIntegratio", __safeEx); return ""; }
         }
     }
 
@@ -464,9 +445,7 @@ namespace Code.UI
                 UpdateButtonVisibility(__instance);
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose("[GeneCultivation] 超能树按钮 Patch 异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("UnitWindowIntegratio", e); }
         }
 
         private static void CreateTreeButton(UnitWindow window)
@@ -481,10 +460,10 @@ namespace Code.UI
                 const float buttonSize = 32f;
 
                 Sprite iconSprite = null;
-                try { iconSprite = SpriteTextureLoader.getSprite("ui/Icons/skills/iconSkillDodge"); } catch { }
+                Code.Core.Safe.Run("UnitWindowIntegratio", () => { iconSprite = SpriteTextureLoader.getSprite("ui/Icons/skills/iconSkillDodge"); });
                 if (iconSprite == null)
                 {
-                    try { iconSprite = SpriteTextureLoader.getSprite("ui/iconBook"); } catch { }
+                    Code.Core.Safe.Run("UnitWindowIntegratio", () => { iconSprite = SpriteTextureLoader.getSprite("ui/iconBook"); });
                 }
 
                 var buttonObj = new GameObject("AbilityTreeButton",
@@ -518,7 +497,7 @@ namespace Code.UI
                             ? "Ability Tree" : UILocalization.Get("unit_prototype");
                     }
                 }
-                catch (Exception e) { DSDebug.Verbose("[GeneCultivation] 超能树按钮 TipButton 失败: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("UnitWindowIntegratio", e); }
 
                 try
                 {
@@ -529,15 +508,13 @@ namespace Code.UI
                         dragHandler.DefaultPosition = new Vector2(buttonX, -buttonY);
                     }
                 }
-                catch (Exception e) { DSDebug.Verbose("[GeneCultivation] 超能树按钮拖拽脚本失败: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("UnitWindowIntegratio", e); }
 
                 _treeButton = buttonObj;
                 DSDebug.Verbose("[GeneCultivation] 单位窗口超能树按钮已创建");
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose("[GeneCultivation] 创建超能树按钮失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("UnitWindowIntegratio", e); }
         }
 
         private static void UpdateButtonVisibility(UnitWindow window)
@@ -550,9 +527,7 @@ namespace Code.UI
                 if (_treeButton != null) _treeButton.SetActive(shouldShow);
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose("[GeneCultivation] 超能树按钮可见性失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("UnitWindowIntegratio", e); }
         }
     }
 }

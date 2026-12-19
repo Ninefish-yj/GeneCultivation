@@ -71,9 +71,7 @@ namespace Code.Core
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Error("自动创立组织异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("AnnualTick", e); }
         }
 
 
@@ -133,7 +131,7 @@ namespace Code.Core
                     if (HasBrainFlag(actor.asset)) return true;
                 }
             }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] IsHumanoidCivilized 异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("AnnualTick", dsEx); }
 
             if (actor.hasTrait("civilized"))
                 return true;

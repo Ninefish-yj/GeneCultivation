@@ -58,7 +58,7 @@ namespace Code.Realm.AbilityCodex
                 if (field.Remaining <= 0f)
                 {
                     try { field.Ctx.System.OnExpire(field.Ctx); }
-                    catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] expire " + field.Ctx.Entry.Id + " " + ex.Message); }
+                    catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); }
                     Fields.RemoveAt(i);
                 }
             }
@@ -80,23 +80,23 @@ namespace Code.Realm.AbilityCodex
                 if (tile != null)
                     pField.Sweep(Code.Core.WorldQuery.SnapshotNearby(tile, 16, pField.Radius + 2f, false));
             }
-            catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] sweep " + id + " " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); }
 
             IReadOnlyList<Actor> entered = pField.Entered;
             for (int i = 0; i < entered.Count; i++)
             {
                 try { system.OnFieldEnter(pField.Ctx, entered[i]); }
-                catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] enter " + id + " " + ex.Message); }
+                catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); }
             }
 
             try { system.OnTick(pField.Ctx, pStep); }
-            catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] tick " + id + " " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); }
 
             IReadOnlyList<Actor> left = pField.Left;
             for (int i = 0; i < left.Count; i++)
             {
                 try { system.OnFieldExit(pField.Ctx, left[i]); }
-                catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] exit " + id + " " + ex.Message); }
+                catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); }
             }
 
             foreach (KeyValuePair<long, Actor> kv in pField.Inside)
@@ -104,7 +104,7 @@ namespace Code.Realm.AbilityCodex
                 Actor occupant = kv.Value;
                 if (occupant == null || !occupant.isAlive()) continue;
                 try { system.OnFieldStay(pField.Ctx, occupant, pStep); }
-                catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] stay " + id + " " + ex.Message); }
+                catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); }
             }
         }
 
@@ -151,7 +151,7 @@ namespace Code.Realm.AbilityCodex
 
             int stage = 1;
             try { stage = AbilityCodexStages.StageOf(pCaster); }
-            catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] stage " + e.Id + " " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); }
             AbilitySystem system = AbilitySystemRegistry.Resolve(e.Id);
             AbilityRuntimeState state = AbilityRuntimeState.Of(pCaster, e.Id);
 
@@ -164,7 +164,7 @@ namespace Code.Realm.AbilityCodex
             }
             catch (System.Exception ex)
             {
-                DSDebug.Verbose("[AbilitySystem] technique " + e.Id + " " + ex.Message);
+                Code.Core.Safe.Report("AbilitySystem", ex);
                 technique = TechniqueId.None;
                 techniqueSkill = null;
             }
@@ -186,9 +186,7 @@ namespace Code.Realm.AbilityCodex
                     { pReason = "施法条件不足"; return false; }
                 }
                 catch (System.Exception ex)
-                {
-                    DSDebug.Verbose("[AbilitySystem] prepare " + e.Id + " " + ex.Message);
-                }
+                { Code.Core.Safe.Report("AbilitySystem", ex); }
             }
 
             AbilityCostEngine.Pay(pCaster, e);
@@ -207,9 +205,7 @@ namespace Code.Realm.AbilityCodex
                 if (system != null) system.OnChargeStart(ctx);
             }
             catch (System.Exception ex)
-            {
-                DSDebug.Verbose("[AbilitySystem] chargeStart " + e.Id + " " + ex.Message);
-            }
+            { Code.Core.Safe.Report("AbilitySystem", ex); }
 
             var pending = new AbilityCastLifecycle.PendingCast(ctx, variantPlan, selfCentered);
             AbilityCastLifecycle.Register(pending);
@@ -231,21 +227,19 @@ namespace Code.Realm.AbilityCodex
 
             // 演出先行：按条目 Pattern 铺程序化图元，结算紧跟其后（旧招式演出层已下线，此处是重建的第一层）。
             try { AbilityCodexShow.Play(pCtx); }
-            catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] show " + (pEntry != null ? pEntry.Id : "?") + " " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); }
 
             try
             {
                 if (pSystem != null) pSystem.OnRelease(pCtx);
             }
             catch (System.Exception ex)
-            {
-                DSDebug.Verbose("[AbilitySystem] cast " + (pEntry != null ? pEntry.Id : "?") + " " + ex.Message);
-            }
+            { Code.Core.Safe.Report("AbilitySystem", ex); }
 
             if (pEntry != null && pEntry.EffectKind == AbilityEffectKind.Move)
             {
                 try { AbilityShift.ShiftForAbility(caster, pTarget, pCenter, pEntry); }
-                catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] shift " + pEntry.Id + " " + ex.Message); }
+                catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); }
             }
 
             if (pState != null)
@@ -262,7 +256,7 @@ namespace Code.Realm.AbilityCodex
             AbilityCastContext ctx = pPending.Ctx;
             int relTier = 0;
             try { relTier = CultivationData.GetRealmTier(ctx.Caster); }
-            catch (System.Exception) { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("AbilitySystem", __safeEx); }
             ReleaseCast(ctx, pPending.System, pPending.State, pPending.Entry, pPending.Target,
                 ctx.Center, ctx.Stage, ctx.TechniqueSkill, pPending.VariantPlan, relTier);
         }
@@ -285,20 +279,20 @@ namespace Code.Realm.AbilityCodex
 
                 int stage = 1;
                 try { stage = AbilityCodexStages.StageOf(pAttacker); }
-                catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] hit stage " + entry.Id + " " + ex.Message); }
+                catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); }
 
                 Vector2 center = FxAnchors.Of(pVictim, pVictim.current_position);
                 AbilityRuntimeState state = AbilityRuntimeState.Of(pAttacker, entry.Id);
                 var ctx = new AbilityCastContext(pAttacker, pVictim, center, entry, system, state, stage);
 
                 try { system.OnHit(ctx, pVictim); }
-                catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] hit " + entry.Id + " " + ex.Message); }
+                catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); }
 
                 // 像素层：命中瞬间的被动显化（001 出手余火 / 007 短促神光），常驻层不在事件里铺。
                 try { Code.Combat.Fx.PxPassiveFx.OnHit(pAttacker, pVictim, entry.Id); }
-                catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] pxhit " + entry.Id + " " + ex.Message); }
+                catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); }
             }
-            catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] notifyHit " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); }
         }
 
         // 受击反应递归深度：反弹/反击会再次触发 getHit，深度>1 时不再连锁反应，避免乒乓死循环
@@ -317,7 +311,7 @@ namespace Code.Realm.AbilityCodex
 
                 int stage = 1;
                 try { stage = AbilityCodexStages.StageOf(pVictim); }
-                catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] struck stage " + entry.Id + " " + ex.Message); }
+                catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); }
 
                 Vector2 center = FxAnchors.Of(pVictim, pVictim.current_position);
                 AbilityRuntimeState state = AbilityRuntimeState.Of(pVictim, entry.Id);
@@ -326,14 +320,14 @@ namespace Code.Realm.AbilityCodex
                 float mult = 1f;
                 _struckDepth++;
                 try { mult = system.OnStruck(ctx, pAttacker, pIncomingDamage); }
-                catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] struck " + entry.Id + " " + ex.Message); }
+                catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); }
                 finally { _struckDepth--; }
 
                 try { Code.Combat.Fx.PxPassiveFx.OnStruck(pVictim, entry.Id); }
-                catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] pxstruck " + entry.Id + " " + ex.Message); }
+                catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); }
                 return mult;
             }
-            catch (System.Exception ex) { DSDebug.Verbose("[AbilitySystem] notifyStruck " + ex.Message); return 1f; }
+            catch (System.Exception ex) { Code.Core.Safe.Report("AbilitySystem", ex); return 1f; }
         }
     }
 }

@@ -55,7 +55,7 @@ namespace Code.Realm.Genome
             }
             catch (Exception e)
             {
-                Debug.LogWarning("[GeneCultivation][P3] 渲染数据构建失败: " + e.Message);
+                Code.Core.Safe.Report("GenomeEditorSession", e);
                 return false;
             }
         }

@@ -42,9 +42,7 @@ namespace Code.Patches
                 }
             }
             catch (Exception e)
-            {
-                Code.Core.DSDebug.Verbose("[ReligionDeity] 填充神明行失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("ReligionDeityRowPatc", e); }
         }
 
         private static void ResolveDeity(Religion religion, out string text, out string summonKey)
@@ -72,9 +70,7 @@ namespace Code.Patches
                 }
             }
             catch (Exception e)
-            {
-                Code.Core.DSDebug.Warning("[ReligionDeity] 召回仪式异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("ReligionDeityRowPatc", e); }
         }
 
         private static KeyValueField FindRow(Transform root)

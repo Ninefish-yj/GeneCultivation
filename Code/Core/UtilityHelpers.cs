@@ -13,10 +13,7 @@ namespace Code.Core
                 if (obj == null || string.IsNullOrEmpty(statusId)) return false;
                 return obj.hasStatus(statusId);
             }
-            catch
-            {
-                return false;
-            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UtilityHelpers", __safeEx); return false; }
         }
     }
 }
@@ -40,7 +37,7 @@ namespace Code.Data
                 _statsField = typeof(Actor).GetField("stats",
                     System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Warning("[ActorDataAccessor] 字段解析失败: " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("UtilityHelpers", e); }
         }
 
         public static void Init()
@@ -78,24 +75,20 @@ namespace Code.Data
                 {
                     if (_dataCache.TryGetValue(actor, out DataCacheEntry e) && now < e.Expire) return e.Data;
                 }
-                catch (System.Exception)
-                {
-                    try { _dataCache.Clear(); } catch { }
-                }
+                catch (System.Exception __safeEx)
+                { Code.Core.Safe.Report("UtilityHelpers", __safeEx); Code.Core.Safe.Run("UtilityHelpers", () => { _dataCache.Clear(); }); }
 
                 ActorData data = null;
                 try { data = _dataField.GetValue(actor) as ActorData; }
-                catch { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("UtilityHelpers", __safeEx); }
 
                 try
                 {
                     _dataCache[actor] = new DataCacheEntry { Data = data, Expire = now + DATA_CACHE_TTL };
                     if (_dataCache.Count > DATA_CACHE_PRUNE_AT) PruneDataCacheLocked(now);
                 }
-                catch (System.Exception)
-                {
-                    try { _dataCache.Clear(); } catch { }
-                }
+                catch (System.Exception __safeEx)
+                { Code.Core.Safe.Report("UtilityHelpers", __safeEx); Code.Core.Safe.Run("UtilityHelpers", () => { _dataCache.Clear(); }); }
                 return data;
             }
         }
@@ -120,7 +113,7 @@ namespace Code.Data
             EnsureResolved();
             if (_statsField == null) return null;
             try { return _statsField.GetValue(actor) as BaseStats; }
-            catch { return null; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UtilityHelpers", __safeEx); return null; }
         }
 
         public static void SetData(Actor actor, ActorData data)
@@ -133,7 +126,7 @@ namespace Code.Data
                 _dataField.SetValue(actor, data);
                 lock (_dataCacheLock) { _dataCache.Remove(actor); }
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UtilityHelpers", __safeEx); }
         }
     }
 }

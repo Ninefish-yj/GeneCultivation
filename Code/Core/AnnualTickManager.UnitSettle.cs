@@ -32,14 +32,12 @@ namespace Code.Core
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Error("[GeneCultivation] 单位年度结算异常: " + e.Message + "\n" + e.StackTrace);
-            }
+            { Code.Core.Safe.Report("AnnualTick", e); }
         }
 
         private static void SettleSingleCultivator(Actor actor)
         {
-            try { Code.Realm.HighTierFlight.ClearEnvironmentStatuses(actor); } catch (Exception) { }
+            Code.Core.Safe.Run("AnnualTick", () => { Code.Realm.HighTierFlight.ClearEnvironmentStatuses(actor); });
             try
             {
                 if (Code.Data.CultivationData.GetRealmTier(actor) >= 11)
@@ -50,13 +48,13 @@ namespace Code.Core
                         var tile = World.world != null ? World.world.GetTileSimple((int)actor.current_position.x, (int)actor.current_position.y) : null;
                         if (tile != null && tile.Type != null && tile.Type.liquid) needLand = true;
                     }
-                    catch (Exception) { }
+                    catch (System.Exception __safeEx) { Code.Core.Safe.Report("AnnualTick", __safeEx); }
                 }
             }
-            catch (Exception) { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("AnnualTick", __safeEx); }
 
-            try { CultivationData.AddCultivationYear(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleSingleCultivator 异常: " + dsEx.Message); }
-            try { CultivationData.UpdateMaxTurbulence(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleSingleCultivator 异常: " + dsEx.Message); }
+            Code.Core.Safe.Run("AnnualTick", () => { CultivationData.AddCultivationYear(actor); });
+            Code.Core.Safe.Run("AnnualTick", () => { CultivationData.UpdateMaxTurbulence(actor); });
 
             if (Code.Core.GeneCultivationConfig.EnableAutoCultivation)
             {
@@ -67,8 +65,8 @@ namespace Code.Core
                 long genesT0 = PerfMeter.Begin();
                 try
                 {
-                    try { GeneEnergyCalculator.CalculateAndCacheGeneEnergy(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleSingleCultivator 异常: " + dsEx.Message); }
-                    try { GeneLinkageSystem.RefreshLinkageCaches(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleSingleCultivator 异常: " + dsEx.Message); }
+                    Code.Core.Safe.Run("AnnualTick", () => { GeneEnergyCalculator.CalculateAndCacheGeneEnergy(actor); });
+                    Code.Core.Safe.Run("AnnualTick", () => { GeneLinkageSystem.RefreshLinkageCaches(actor); });
                 }
                 finally { PerfMeter.End(PerfMeter.Section.SettleGenes, genesT0); }
 
@@ -85,7 +83,7 @@ namespace Code.Core
                         }
                     }
                 }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleSingleCultivator 异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("AnnualTick", dsEx); }
 
                 try
                 {
@@ -127,7 +125,7 @@ namespace Code.Core
                                     MapAction.setOcean(tile);
                                 }
                             }
-                            catch { }
+                            catch (System.Exception __safeEx) { Code.Core.Safe.Report("AnnualTick", __safeEx); }
                         }
 
                         if (tier >= 13)
@@ -145,12 +143,12 @@ namespace Code.Core
                                 {
                                     World.world.units.spawnNewUnitByPlayer("human", tile, pSpawnSound: false);
                                 }
-                                catch { }
+                                catch (System.Exception __safeEx) { Code.Core.Safe.Report("AnnualTick", __safeEx); }
                             }
                         }
                     }
                 }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleSingleCultivator 创造世界能力异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("AnnualTick", dsEx); }
 
                 float externalGain = EnergyTurbulenceCalculator.ConsumeAnnualTurbulenceGain(actor);
                 EnergyTurbulenceCalculator.SettleAnnualTurbulence(actor, externalGain);
@@ -172,14 +170,12 @@ namespace Code.Core
                             var hpData = Code.Data.ActorDataAccessor.GetData(actor);
                             if (hpData != null) hpData.health = (int)(hpData.health * 0.9f);
                         }
-                        catch { }
+                        catch (System.Exception __safeEx) { Code.Core.Safe.Report("AnnualTick", __safeEx); }
                         DSDebug.Verbose($"[GeneCultivation] 非11阶单位 {actor.name} 被排斥出维度空间，扣10%血");
                     }
                 }
                 catch (Exception e)
-                {
-                    DSDebug.Verbose($"[GeneCultivation] 自动进入维度空间失败: {e.Message}");
-                }
+                { Code.Core.Safe.Report("AnnualTick", e); }
 
                 try
                 {
@@ -202,10 +198,10 @@ namespace Code.Core
                         CultivationData.SetDimensionSpaceEnergy(actor, spaceEnergy + 10f);
                     }
                 }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleSingleCultivator 异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("AnnualTick", dsEx); }
 
                 EnergyTurbulenceCalculator.SettleEnlightenment(actor);
-            try { Code.Realm.Genome.GeneStatBonus.ApplyAnnual(actor); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            Code.Core.Safe.Run("AnnualTick", () => { Code.Realm.Genome.GeneStatBonus.ApplyAnnual(actor); });
 
                 SettleAnnualMastery(actor);
 
@@ -234,7 +230,7 @@ namespace Code.Core
             try { Realm.RealmFeatures.ApplyAnnualRealmFeatures(actor); }
             finally { PerfMeter.End(PerfMeter.Section.SettleFeatures, featT0); }
 
-            try { Code.Realm.TitleSuffixManager.UpdateTitleSuffix(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleSingleCultivator 异常: " + dsEx.Message); }
+            Code.Core.Safe.Run("AnnualTick", () => { Code.Realm.TitleSuffixManager.UpdateTitleSuffix(actor); });
 
             try
             {
@@ -245,7 +241,7 @@ namespace Code.Core
                     if (contrib > 0f) CultivationData.AddSectContribution(actor, contrib);
                 }
             }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleSingleCultivator 组织贡献异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("AnnualTick", dsEx); }
         }
 
         private static void SettleAnnualMastery(Actor actor)
@@ -284,17 +280,15 @@ namespace Code.Core
                 CultivationData.AddMastery(actor, finalGain);
 
                 try { Code.Realm.Genome.GenomeCultivationProgress.AddProgress(actor, finalGain); }
-                catch (Exception ge) { DSDebug.Warning($"基因填点异常: {ge.Message}"); }
+                catch (Exception ge) { Code.Core.Safe.Report("AnnualTick", ge); }
 
                 try { Code.Realm.Genome.GeneRegulationSystem.AddProgress(actor, finalGain); }
-                catch (Exception ge) { DSDebug.Warning($"基因调控异常: {ge.Message}"); }
+                catch (Exception ge) { Code.Core.Safe.Report("AnnualTick", ge); }
 
                 DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 能力掌控度提升 {finalGain:F1}  {CultivationData.GetMastery(actor):F1}/100");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"SettleAnnualMastery异常: {actor.getName()}, {e.Message}");
-            }
+            { Code.Core.Safe.Report("AnnualTick", e); }
         }
 
         private static void SettleGeneGraph(Actor actor)
@@ -404,14 +398,12 @@ namespace Code.Core
                     DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 年度基因图谱解锁: {newlyUnlocked}个新节点");
                 }
 
-                try { GeneMutationSystem.AnnualMutationCheck(actor); } catch (Exception e) { DSDebug.Warning($"基因突变异常: {e.Message}"); }
-                try { Code.Realm.Genome.GenomeMutation.SyncAfterMutation(actor); } catch (Exception e) { DSDebug.Warning($"基因挂载异常: {e.Message}"); }
-                try { Code.Realm.GeneExpressionSystem.CultivationExpressionUpgrade(actor); } catch (Exception e) { DSDebug.Warning($"基因表达提升异常: {e.Message}"); }
+                try { GeneMutationSystem.AnnualMutationCheck(actor); } catch (Exception e) { Code.Core.Safe.Report("AnnualTick", e); }
+                try { Code.Realm.Genome.GenomeMutation.SyncAfterMutation(actor); } catch (Exception e) { Code.Core.Safe.Report("AnnualTick", e); }
+                try { Code.Realm.GeneExpressionSystem.CultivationExpressionUpgrade(actor); } catch (Exception e) { Code.Core.Safe.Report("AnnualTick", e); }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"SettleGeneGraph异常: {actor.getName()}, {e.Message}");
-            }
+            { Code.Core.Safe.Report("AnnualTick", e); }
         }
 
         private static bool CanUnlockRitualElement(Actor actor, string elementId)

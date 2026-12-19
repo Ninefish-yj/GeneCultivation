@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Code.Data;
@@ -134,10 +134,7 @@ namespace Code.Realm
 
 				return Mathf.Min(0.5f, totalBonus);
 			}
-			catch
-			{
-				return 0f;
-			}
+			catch (System.Exception __safeEx) { Code.Core.Safe.Report("GeneExpression", __safeEx); return 0f; }
 		}
 
 		public static float GetSkillHealBonus(Actor actor)
@@ -166,10 +163,7 @@ namespace Code.Realm
 
 				return Mathf.Min(0.5f, totalBonus);
 			}
-			catch
-			{
-				return 0f;
-			}
+			catch (System.Exception __safeEx) { Code.Core.Safe.Report("GeneExpression", __safeEx); return 0f; }
 		}
 
 		public static float GetIndividualEffectSum(Actor actor, GeneEffectType type, float cap = 0.5f)
@@ -193,7 +187,7 @@ namespace Code.Realm
 				}
 				return Mathf.Min(cap, total);
 			}
-			catch { return 0f; }
+			catch (System.Exception __safeEx) { Code.Core.Safe.Report("GeneExpression", __safeEx); return 0f; }
 		}
 
 		public static int CountGenesOfType(Actor actor, GeneEffectType type, int minExprLevel = 1)
@@ -213,7 +207,7 @@ namespace Code.Realm
 				}
 				return count;
 			}
-			catch { return 0; }
+			catch (System.Exception __safeEx) { Code.Core.Safe.Report("GeneExpression", __safeEx); return 0; }
 		}
 	}
 }

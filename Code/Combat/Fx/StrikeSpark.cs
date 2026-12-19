@@ -86,9 +86,7 @@ namespace Code.Combat.Fx
                 }
             }
             catch (Exception ex)
-            {
-                DSDebug.Verbose("[StrikeSpark] " + ex.Message);
-            }
+            { Code.Core.Safe.Report("StrikeSpark", ex); }
         }
 
         private static bool Gate(Actor by)

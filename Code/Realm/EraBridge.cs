@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Code.Core;
 
 namespace Code.Realm
@@ -21,9 +21,7 @@ namespace Code.Realm
                 DSDebug.Verbose("[EraBridge] 纪元桥接初始化完成");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"[EraBridge] 初始化失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("EraBridge", e); }
         }
 
         public static bool SwitchToTranscendentAge()
@@ -46,7 +44,7 @@ namespace Code.Realm
             }
             catch (Exception e)
             {
-                DSDebug.Warning($"[EraBridge] 切换到超神纪元失败: {e.Message}");
+                Code.Core.Safe.Report("EraBridge", e);
                 return false;
             }
         }
@@ -62,9 +60,7 @@ namespace Code.Realm
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose($"[EraBridge] 突破触发时代切换失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("EraBridge", e); }
         }
     }
 }

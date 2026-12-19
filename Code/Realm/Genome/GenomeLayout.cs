@@ -95,7 +95,7 @@ namespace Code.Realm.Genome
             }
             catch (System.Exception e)
             {
-                Code.Core.DSDebug.Verbose("[Genome] 读取亚种染色体结构失败: " + e.Message);
+                Code.Core.Safe.Report("GenomeLayout", e);
                 return null;
             }
         }
@@ -136,7 +136,7 @@ namespace Code.Realm.Genome
                     if (!pTarget.AmplifierIndices.Contains(idx)) pTarget.AmplifierIndices.Add(idx);
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeLayout", __safeEx); }
         }
 
         private static List<GenomeChromosome> BuildTemplate(Subspecies sub)
@@ -160,7 +160,7 @@ namespace Code.Realm.Genome
                 {
                     gc.Loci.Add(LocusSlot.Empty());
                     bool voidLocus = false;
-                    try { voidLocus = vc.isVoidLocus(i); } catch { }
+                    Code.Core.Safe.Run("GenomeLayout", () => { voidLocus = vc.isVoidLocus(i); });
                     if (voidLocus) gc.VoidIndices.Add(i);
                 }
                 CopyAmplifierIndices(vc, gc, loci);

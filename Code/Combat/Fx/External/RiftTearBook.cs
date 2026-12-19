@@ -99,7 +99,7 @@ namespace Code.Combat.Fx
             }
             catch (Exception e)
             {
-                Code.Core.DSDebug.Warning("[GeneCultivation] 扫描裂隙帧目录失败 " + pDir + ": " + e.Message);
+                Code.Core.Safe.Report("RiftTearBook", e);
                 return null;
             }
 
@@ -124,7 +124,7 @@ namespace Code.Combat.Fx
             }
             catch (Exception e)
             {
-                Code.Core.DSDebug.Warning("[GeneCultivation] Resources 加载裂隙帧失败 " + pId + ": " + e.Message);
+                Code.Core.Safe.Report("RiftTearBook", e);
                 return null;
             }
 
@@ -161,7 +161,7 @@ namespace Code.Combat.Fx
             }
             catch (Exception e)
             {
-                Code.Core.DSDebug.Warning("[GeneCultivation] 裂隙帧加载失败 " + pFile + ": " + e.Message);
+                Code.Core.Safe.Report("RiftTearBook", e);
                 return null;
             }
         }
@@ -219,9 +219,7 @@ namespace Code.Combat.Fx
                     if (dto.Fps.HasValue && dto.Fps.Value > 1f) meta.Fps = dto.Fps.Value;
                 }
                 catch (Exception e)
-                {
-                    Code.Core.DSDebug.Warning("[GeneCultivation] sprites.json 解析失败 " + pJsonPath + ": " + e.Message);
-                }
+                { Code.Core.Safe.Report("RiftTearBook", e); }
                 return meta;
             }
         }

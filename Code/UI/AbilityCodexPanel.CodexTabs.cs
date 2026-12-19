@@ -365,9 +365,7 @@ namespace Code.UI
 				}
 			}
 		}
-		catch
-		{
-		}
+		catch (System.Exception __safeEx) { Code.Core.Safe.Report("AbilityCodexPanel", __safeEx); }
 		_unlockedRealmCache = num;
 		return num;
 	}
@@ -410,7 +408,7 @@ namespace Code.UI
 		}
 		catch (System.Exception dsEx)
 		{
-			Code.Core.DSDebug.Warning("[GeneCultivation] BuildRealmStatsText 异常: " + dsEx.Message);
+			Code.Core.Safe.Report("AbilityCodexPanel", dsEx);
 			return "";
 		}
 	}
@@ -433,7 +431,7 @@ namespace Code.UI
 				if (val != null) return System.Convert.ToSingle(val);
 			}
 		}
-		catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] GetBaseStatValue 异常: " + dsEx.Message); }
+		catch (System.Exception dsEx) { Code.Core.Safe.Report("AbilityCodexPanel", dsEx); }
 		return 0f;
 	}
 

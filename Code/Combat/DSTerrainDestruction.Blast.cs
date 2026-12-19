@@ -57,7 +57,7 @@ namespace Code.Combat
                 _ourLava.Add(new LavaRecord { X = pTile.pos.x, Y = pTile.pos.y, Time = World.world.getCurWorldTime() });
                 if (_ourLava.Count > 4000) _ourLava.RemoveRange(0, 1000);
             }
-            catch (Exception) { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("DSTerrain", __safeEx); }
         }
 
         public static int CoolOldLava()
@@ -80,15 +80,15 @@ namespace Code.Combat
                         var tile = World.world.GetTileSimple(rec.X, rec.Y);
                         if (tile == null) continue;
                         if (tile.Type != null && !tile.Type.liquid) continue;
-                        try { LavaHelper.coolDownLava(tile); } catch (Exception) { }
-                        try { LavaHelper.removeLava(tile); } catch (Exception) { }
+                        Code.Core.Safe.Run("DSTerrain", () => { LavaHelper.coolDownLava(tile); });
+                        Code.Core.Safe.Run("DSTerrain", () => { LavaHelper.removeLava(tile); });
                         cooled++;
                     }
-                    catch (Exception) { }
+                    catch (System.Exception __safeEx) { Code.Core.Safe.Report("DSTerrain", __safeEx); }
                 }
                 if (cooled > 0) Code.Core.DSDebug.Verbose($"[地形冷却] 已冷却 {cooled} 块岩浆（年限 {years:F0} 年）");
             }
-            catch (Exception e) { Code.Core.DSDebug.Verbose("[地形冷却] 跳过: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("DSTerrain", e); }
             return cooled;
         }
 
@@ -121,7 +121,7 @@ namespace Code.Combat
             }
             if (count > 0)
             {
-                try { World.world.resetRedrawTimer(); } catch { }
+                Code.Core.Safe.Run("DSTerrain", () => { World.world.resetRedrawTimer(); });
             }
             return count;
         }
@@ -159,7 +159,7 @@ namespace Code.Combat
             }
             if (count > 0)
             {
-                try { World.world.resetRedrawTimer(); } catch { }
+                Code.Core.Safe.Run("DSTerrain", () => { World.world.resetRedrawTimer(); });
             }
             return count;
         }
@@ -168,7 +168,7 @@ namespace Code.Combat
         {
             WorldTile tile = World.world.GetTileSimple(x, y);
             if (tile == null || !IsTileRenderSafe(tile)) return false;
-            try { if (!MapAction.checkTileDamageGaiaCovenant(tile, true)) return false; } catch { return false; }
+            try { if (!MapAction.checkTileDamageGaiaCovenant(tile, true)) return false; } catch (System.Exception __safeEx) { Code.Core.Safe.Report("DSTerrain", __safeEx); return false; }
             if (tile.Type != null && tile.Type.liquid) return false;
             bool changed = false;
             if (force >= 1)
@@ -185,27 +185,27 @@ namespace Code.Combat
                     MapAction.explodeTile(tile, 0f, 1f, tile, opt);
                     changed = true;
                 }
-                catch { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("DSTerrain", __safeEx); }
             }
             if (force >= 1 && CanDecrease(tile) && UnityEngine.Random.value < 0.20f)
             {
-                try { MapAction.decreaseTile(tile, false, "flash"); tile = RefreshTileRef(tile); changed = true; } catch { }
+                Code.Core.Safe.Run("DSTerrain", () => { MapAction.decreaseTile(tile, false, "flash"); tile = RefreshTileRef(tile); changed = true; });
             }
             if (force >= 2 && CanDecrease(tile))
             {
-                try { MapAction.decreaseTile(tile, false, "flash"); tile = RefreshTileRef(tile); changed = true; } catch { }
+                Code.Core.Safe.Run("DSTerrain", () => { MapAction.decreaseTile(tile, false, "flash"); tile = RefreshTileRef(tile); changed = true; });
             }
             if (force >= 3 && tile != null && CanDecrease(tile))
             {
-                try { MapAction.decreaseTile(tile, false, "flash"); tile = RefreshTileRef(tile); changed = true; } catch { }
+                Code.Core.Safe.Run("DSTerrain", () => { MapAction.decreaseTile(tile, false, "flash"); tile = RefreshTileRef(tile); changed = true; });
             }
             if (magma && tile != null && IsTileRenderSafe(tile) && !tile.Type.liquid && UnityEngine.Random.value < 0.45f)
             {
-                try { LavaHelper.addLava(tile); RegisterOurLava(tile); changed = true; } catch { }
+                Code.Core.Safe.Run("DSTerrain", () => { LavaHelper.addLava(tile); RegisterOurLava(tile); changed = true; });
             }
             if (force >= 4 && tile != null && CanDecrease(tile))
             {
-                try { MapAction.decreaseTile(tile, false, "flash"); changed = true; } catch { }
+                Code.Core.Safe.Run("DSTerrain", () => { MapAction.decreaseTile(tile, false, "flash"); changed = true; });
             }
             return changed;
         }

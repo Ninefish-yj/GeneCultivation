@@ -47,9 +47,7 @@ namespace Code.UI
                 EnsureFallback(window.transform);
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation][Bg] 背景挂载异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("GeneEditorWindowBack", e); }
         }
 
         private static void EnsureFallback(Transform windowRoot)

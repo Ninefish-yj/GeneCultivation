@@ -123,9 +123,7 @@ namespace Code.Core
                 UpdateTierWithHysteresis();
             }
             catch (System.Exception e)
-            {
-                DSDebug.Verbose("[异常] PerfGovernor.Tick: " + e.Message);
-            }
+            { Code.Core.Safe.Report("PerfGovernor", e); }
         }
 
 

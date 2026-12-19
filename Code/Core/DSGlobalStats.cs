@@ -86,7 +86,7 @@ namespace Code.Core
         public static int GetTotalSects()
         {
             try { return Code.Core.GeneCultivationConfig.EnableSectSystem ? Sect.SectManager.GetAllSects().Count : 0; }
-            catch { return 0; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("DSGlobalStats", __safeEx); return 0; }
         }
 
         public static int GetTotalDisasters()
@@ -107,7 +107,7 @@ namespace Code.Core
         public static int GetTrueGodCount()
         {
             try { return TrueGodManager.GetTrueGodCount(); }
-            catch { return 0; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("DSGlobalStats", __safeEx); return 0; }
         }
 
         public static int GetTotalAbilityUses()
@@ -130,10 +130,10 @@ namespace Code.Core
                         int t = CultivationData.GetHighestTierReached(a);
                         if (t > highest) highest = t;
                     }
-                    catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] GetHighestTierReached 异常: " + dsEx.Message); }
+                    catch (System.Exception dsEx) { Code.Core.Safe.Report("DSGlobalStats", dsEx); }
                 }
             }
-            catch (Exception e) { DSDebug.Warning("GetHighestTierReached异常: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("DSGlobalStats", e); }
             return highest;
         }
 
@@ -194,14 +194,14 @@ namespace Code.Core
                                 }
                             }
                         }
-                        catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] GetStatsSnapshot 异常: " + dsEx.Message); }
+                        catch (System.Exception dsEx) { Code.Core.Safe.Report("DSGlobalStats", dsEx); }
                     }
 
                     if (turbCount > 0)
                         snap.AverageTurbulence = turbSum / turbCount;
                 }
             }
-            catch (Exception e) { DSDebug.Warning("GetStatsSnapshot遍历异常: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("DSGlobalStats", e); }
 
             snap.AwakenedRatio = snap.TotalPopulation > 0
                 ? (float)snap.TotalAwakened / snap.TotalPopulation
@@ -218,7 +218,7 @@ namespace Code.Core
                 snap.ActiveRifts = Disaster.DisasterManager.GetRiftCount();
                 snap.BarrierIntegrity = Disaster.DisasterManager.GetBarrierIntegrity();
             }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] GetStatsSnapshot 异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("DSGlobalStats", dsEx); }
 
             _cachedSnapshot = snap;
             _cacheValid = true;

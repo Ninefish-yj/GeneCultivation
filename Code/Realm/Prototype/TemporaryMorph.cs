@@ -46,7 +46,7 @@ namespace Code.Realm.Prototype
         {
             if (string.IsNullOrEmpty(pAssetId)) return null;
             try { return AssetManager.actor_library.get(pAssetId); }
-            catch (Exception e) { Code.Core.DSDebug.Verbose("[Morph] 解析单位失败 " + pAssetId + ": " + e.Message); return null; }
+            catch (Exception e) { Code.Core.Safe.Report("TemporaryMorph", e); return null; }
         }
 
         private static void ApplyAsset(Actor pActor, ActorAsset pAsset)
@@ -69,7 +69,7 @@ namespace Code.Realm.Prototype
         private static void Try(Action pAction)
         {
             try { pAction(); }
-            catch (Exception e) { Code.Core.DSDebug.Verbose("[Morph] 同步图形: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("TemporaryMorph", e); }
         }
 
         public static void ClearAll()

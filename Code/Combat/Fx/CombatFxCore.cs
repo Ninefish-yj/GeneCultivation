@@ -72,7 +72,7 @@ namespace Code.Combat.Fx
                     if (p != null && ReferenceEquals(p.FollowActor, actor)) p.Kill();
                 }
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[CombatFxCore] ReleaseActorFx: " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("CombatFxCore", e); }
         }
 
         internal static Material AdditiveMaterial { get { EnsureInit(); return _additive; } }
@@ -104,7 +104,7 @@ namespace Code.Combat.Fx
                 float ls = worldWidth * ppu / frameW;
                 fx.transform.localScale = new Vector3(ls, ls, 1f);
             }
-            catch (System.Exception) {                     }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("CombatFxCore", __safeEx); }
         }
 
         private static Camera _mainCam;
@@ -148,7 +148,7 @@ namespace Code.Combat.Fx
                     if (wr != null) worldLayer = wr.sortingLayerID;
                 }
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("CombatFxCore", e); }
             _layerUnits = Layer("Objects");
             if (_layerUnits < 0) _layerUnits = worldLayer;
             if (_layerUnits < 0) _layerUnits = 0;
@@ -180,7 +180,7 @@ namespace Code.Combat.Fx
                     return layers[layers.Length - 1].id;
                 }
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("CombatFxCore", e); }
             return -1;
         }
 
@@ -346,7 +346,7 @@ namespace Code.Combat.Fx
                 g.Rot = p.Rot;
                 if (p.R != null) g.R.sortingOrder = p.R.sortingOrder;
             }
-            catch (System.Exception) {                     }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("CombatFxCore", __safeEx); }
         }
 
         private static CombatFxParticle Create()

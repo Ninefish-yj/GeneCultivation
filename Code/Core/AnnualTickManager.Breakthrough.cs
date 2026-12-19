@@ -49,7 +49,7 @@ namespace Code.Core
                 if (actor == null || !actor.isAlive()) continue;
                 long t0 = PerfMeter.Begin();
                 try { TryBreakthrough(actor); }
-                catch (Exception e) { DSDebug.Verbose("[GeneCultivation] 突破队列处理异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("AnnualTick", e); }
                 finally { PerfMeter.End(PerfMeter.Section.SettleBreak, t0); }
             }
         }
@@ -168,7 +168,7 @@ namespace Code.Core
                             errorCount++;
                             if (errorCount <= 3)
                             {
-                                DSDebug.Error($"[GeneCultivation] AwakenMortals处理单位异常: {e.Message}\n{e.StackTrace}");
+                                Code.Core.Safe.Report("AnnualTick", e);
                             }
                         }
                     }
@@ -176,9 +176,7 @@ namespace Code.Core
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Error($"[GeneCultivation] AwakenMortals遍历异常: {e.Message}\n{e.StackTrace}");
-            }
+            { Code.Core.Safe.Report("AnnualTick", e); }
 
             DSDebug.Verbose($"凡人觉醒结算: 总单位={totalUnits}, 抽样检查={checkedCount}, 觉醒成功={awakenedCount}, 错误={errorCount}, 预算用尽={budgetHit}, 概率={CultivationConfig.MortalAwakenChance}");
         }
@@ -200,9 +198,7 @@ namespace Code.Core
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose("[GeneCultivation] 觉醒人口统计失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("AnnualTick", e); }
         }
 
         private static bool IsCultivableUnit(Actor actor)

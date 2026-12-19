@@ -22,9 +22,7 @@ namespace Code.Realm
                 CleanupDivineBlessings();
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"[GeneCultivation] 年度机制清理异常: {e.Message}");
-            }
+            { Code.Core.Safe.Report("RealmMechanics", e); }
         }
 
         private static readonly string[] DivineDomains = new string[]
@@ -217,7 +215,7 @@ namespace Code.Realm
                 var entry = Code.Realm.AbilityCodex.AbilityCodexIdentity.Get(god);
                 if (entry != null) return GroupOfSeries(entry.Series);
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmMechanics", __safeEx); }
             return GetDominantElementGroup(god);
         }
 
@@ -232,7 +230,7 @@ namespace Code.Realm
                     if (group >= 0 && group < ChromosomeDefaultDomain.Length) return ChromosomeDefaultDomain[group];
                 }
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmMechanics", __safeEx); }
             int fallback = GetDominantElementGroup(god);
             if (fallback < 0 || fallback > 7) fallback = UnityEngine.Random.Range(0, 8);
             return ChromosomeDefaultDomain[fallback];
@@ -299,10 +297,7 @@ namespace Code.Realm
                 for (int i = 0; i < seed.Length; i++) h = h * 31 + seed[i];
                 return ((h % 6) + 6) % 6;
             }
-            catch
-            {
-                return 0;
-            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmMechanics", __safeEx); return 0; }
         }
 
         private static string GetSuffixCn(int gen)
@@ -342,9 +337,7 @@ namespace Code.Realm
                 DSDebug.Warning("[GeneCultivation] 神名词库120神位已全部被占用，回退随机分配");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"[GeneCultivation] 唯一神名对分配异常: {e.Message}");
-            }
+            { Code.Core.Safe.Report("RealmMechanics", e); }
             int fallbackDomain = GetDivineDomainIndexByPrototype(god);
             int slot = StableSlotFor(god);
             east = DivineNamesByDomain[fallbackDomain][slot];
@@ -394,9 +387,7 @@ namespace Code.Realm
                         13, god);
                 }
                 catch (Exception e)
-                {
-                    DSDebug.Warning($"[GeneCultivation] 神名加冕记录异常: {e.Message}");
-                }
+                { Code.Core.Safe.Report("RealmMechanics", e); }
 
                 ClanData clan = CreateDivineClan(god, divineName);
                 if (clan == null)
@@ -433,9 +424,7 @@ namespace Code.Realm
                 DSDebug.Verbose($"[GeneCultivation] 真神 {god.getName()} 立教：神名={divineName}，神眷者={blessedCount}");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"[GeneCultivation] 真神立教异常: {e.Message}");
-            }
+            { Code.Core.Safe.Report("RealmMechanics", e); }
         }
 
         private static int GetDominantElementGroup(Actor actor)
@@ -457,7 +446,7 @@ namespace Code.Realm
                 }
                 return maxGroup;
             }
-            catch { return 3; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmMechanics", __safeEx); return 3; }
         }
 
 		public static void RestoreSpawnedGodDivineName(Actor god, string eastSnapshot, string westSnapshot)
@@ -490,9 +479,7 @@ namespace Code.Realm
 				}
 			}
 			catch (Exception dsEx)
-			{
-				DSDebug.Warning("[GeneCultivation] RestoreSpawnedGodDivineName 异常: " + dsEx.Message);
-			}
+			{ Code.Core.Safe.Report("RealmMechanics", dsEx); }
 		}
 
 		private static string GrantDivineName(Actor god)
@@ -528,14 +515,14 @@ namespace Code.Realm
                     {
                         DSDebug.Warning($"[GeneCultivation] 西方神名 {west} 登记失败（可能已被其他单位占用）");
                     }
-                } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] GrantDivineName 异常: " + dsEx.Message); }
+                } catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmMechanics", dsEx); }
                 CultivationData.SetCooldown(god, "divine_name", 1);
 
                 return east;
             }
             catch (Exception e)
             {
-                DSDebug.Warning($"[GeneCultivation] 神名获取异常: {e.Message}");
+                Code.Core.Safe.Report("RealmMechanics", e);
                 return null;
             }
         }
@@ -550,13 +537,13 @@ namespace Code.Realm
                 clanData.name = divineName + UILocalization.Get("sect_god_cult");
                 clanData.created_time = Code.Core.DSReflectionHelper.GetWorldTime();
                 World.world.clans.loadObject(clanData);
-                try { ActorDataAccessor.GetData(god).clan = clanData.id; } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] CreateDivineClan 异常: " + dsEx.Message); }
+                Code.Core.Safe.Run("RealmMechanics", () => { ActorDataAccessor.GetData(god).clan = clanData.id; });
                 DSDebug.Verbose($"[GeneCultivation] 真神 {god.getName()} 创建氏族：{divineName}神教");
                 return clanData;
             }
             catch (Exception e)
             {
-                DSDebug.Warning($"[GeneCultivation] 氏族创建异常: {e.Message}");
+                Code.Core.Safe.Report("RealmMechanics", e);
                 return null;
             }
         }
@@ -600,7 +587,7 @@ namespace Code.Realm
                     {
                         if (clan != null)
                         {
-                            try { ActorDataAccessor.GetData(follower).clan = clan.id; } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SelectAndBlessFollowers 异常: " + dsEx.Message); }
+                            Code.Core.Safe.Run("RealmMechanics", () => { ActorDataAccessor.GetData(follower).clan = clan.id; });
                         }
                         blessedCount++;
                     }
@@ -609,9 +596,7 @@ namespace Code.Realm
                 DSDebug.Verbose($"[GeneCultivation] 真神 {god.getName()} 点化 {blessedCount} 名神眷者");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"[GeneCultivation] 神眷选择异常: {e.Message}");
-            }
+            { Code.Core.Safe.Report("RealmMechanics", e); }
             return blessedCount;
         }
     }

@@ -101,7 +101,7 @@ namespace Code.Combat.Moves
             s.AppliedX = s.PeakX;
             s.AppliedY = s.PeakY;
             _impacts[a] = s;
-            try { a.move_jump_offset = new Vector2(a.move_jump_offset.x + s.AppliedX, a.move_jump_offset.y + s.AppliedY); } catch { }
+            Code.Core.Safe.Run("CombatImpactPose", () => { a.move_jump_offset = new Vector2(a.move_jump_offset.x + s.AppliedX, a.move_jump_offset.y + s.AppliedY); });
         }
 
         public static void Force(Actor victim, Vector2 awayDir, ImpactLevel level)
@@ -159,7 +159,7 @@ namespace Code.Combat.Moves
         {
             if (_impacts.TryGetValue(a, out var old) && old != null)
             {
-                try { a.move_jump_offset = new Vector2(a.move_jump_offset.x - old.AppliedX, a.move_jump_offset.y - old.AppliedY); } catch { }
+                Code.Core.Safe.Run("CombatImpactPose", () => { a.move_jump_offset = new Vector2(a.move_jump_offset.x - old.AppliedX, a.move_jump_offset.y - old.AppliedY); });
             }
             _impacts.Remove(a);
         }
@@ -233,13 +233,13 @@ namespace Code.Combat.Moves
                 float dy = y - s.AppliedY;
                 if (dx != 0f || dy != 0f)
                 {
-                    try { a.move_jump_offset = new Vector2(a.move_jump_offset.x + dx, a.move_jump_offset.y + dy); } catch { }
+                    Code.Core.Safe.Run("CombatImpactPose", () => { a.move_jump_offset = new Vector2(a.move_jump_offset.x + dx, a.move_jump_offset.y + dy); });
                     s.AppliedX = x;
                     s.AppliedY = y;
                 }
                 if (s.Timer <= 0f)
                 {
-                    try { a.move_jump_offset = new Vector2(a.move_jump_offset.x - s.AppliedX, a.move_jump_offset.y - s.AppliedY); } catch { }
+                    Code.Core.Safe.Run("CombatImpactPose", () => { a.move_jump_offset = new Vector2(a.move_jump_offset.x - s.AppliedX, a.move_jump_offset.y - s.AppliedY); });
                     dead.Add(kv.Key);
                 }
             }
@@ -259,7 +259,7 @@ namespace Code.Combat.Moves
                 {
                     kv.Key.move_jump_offset = new Vector2(kv.Key.move_jump_offset.x - kv.Value.AppliedX, kv.Key.move_jump_offset.y - kv.Value.AppliedY);
                 }
-                catch { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("CombatImpactPose", __safeEx); }
             }
             _impacts.Clear();
             _lastHitAt.Clear();

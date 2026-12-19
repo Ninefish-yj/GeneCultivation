@@ -77,9 +77,9 @@ namespace Code.Core
 
                     if (job.Backfill)
                     {
-                        try { Code.Sect.SectManager.EnsureSectMembership(actor); } catch (Exception) { }
-                        try { Code.Core.AutoFavoriteManager.CheckAndAutoFavorite(actor); } catch (Exception) { }
-                        try { CultivationData.UnlockGene(actor, ElementDef.SuperSourceGeneId); } catch (Exception) { }
+                        Code.Core.Safe.Run("UnitSettleQueue", () => { Code.Sect.SectManager.EnsureSectMembership(actor); });
+                        Code.Core.Safe.Run("UnitSettleQueue", () => { Code.Core.AutoFavoriteManager.CheckAndAutoFavorite(actor); });
+                        Code.Core.Safe.Run("UnitSettleQueue", () => { CultivationData.UnlockGene(actor, ElementDef.SuperSourceGeneId); });
                         try
                         {
                             if (!Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(actor))
@@ -88,15 +88,13 @@ namespace Code.Core
                                 if (rolled != null) _pendingBackfilled++;
                             }
                         }
-                        catch (Exception) { }
+                        catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitSettleQueue", __safeEx); }
                     }
 
                     AnnualTickManager.ExecuteUnitAnnualSettlement(actor);
                 }
                 catch (Exception e)
-                {
-                    DSDebug.Verbose("[年度结算] 分帧单位结算异常: " + e.Message);
-                }
+                { Code.Core.Safe.Report("UnitSettleQueue", e); }
                 finally { PerfMeter.End(PerfMeter.Section.UnitSettle, unitT0); }
 
                 double unitMs = PerfMeter.ElapsedMs(unitT0);

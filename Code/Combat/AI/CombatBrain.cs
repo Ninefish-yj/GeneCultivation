@@ -43,9 +43,7 @@ namespace Code.Combat.AI
                 CombatStanceAI.Prune();
             }
             catch (Exception e)
-            {
-                Code.Core.DSDebug.Verbose("[CombatBrain] Tick: " + e.Message);
-            }
+            { Code.Core.Safe.Report("CombatBrain", e); }
         }
 
         private static void AdjustStances()
@@ -101,10 +99,7 @@ namespace Code.Combat.AI
                 if (IsHighTier(a) && IsHighTier(b) && !ReferenceEquals(a.kingdom, b.kingdom)) return true;
                 return a.kingdom != b.kingdom;
             }
-            catch
-            {
-                return false;
-            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("CombatBrain", __safeEx); return false; }
         }
 
         private static bool IsHighTier(Actor x)

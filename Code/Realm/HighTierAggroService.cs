@@ -65,10 +65,8 @@ namespace Code.Realm
             {
                 return a.kingdom != null && ReferenceEquals(a.kingdom, b.kingdom);
             }
-            catch (Exception)
-            {
-                return false;
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("HighTierAggroService", __safeEx); return false; }
         }
     }
 }

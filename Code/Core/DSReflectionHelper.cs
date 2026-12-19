@@ -21,7 +21,7 @@ namespace Code.Core
                 _mapStatsField = typeof(MapBox).GetField("map_stats",
                     BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
             }
-            catch (System.Exception e) { DSDebug.Warning("[DSReflectionHelper] 字段解析失败: " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("DSReflectionHelper", e); }
         }
 
         public static MapStats GetMapStats()
@@ -33,7 +33,7 @@ namespace Code.Core
                 if (_mapStatsField == null) return null;
                 return _mapStatsField.GetValue(World.world) as MapStats;
             }
-            catch { return null; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("DSReflectionHelper", __safeEx); return null; }
         }
 
         public static WorldAgeManager GetEraManager()
@@ -45,7 +45,7 @@ namespace Code.Core
                 if (_eraManagerField == null) return null;
                 return _eraManagerField.GetValue(World.world) as WorldAgeManager;
             }
-            catch { return null; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("DSReflectionHelper", __safeEx); return null; }
         }
 
         public static float GetWorldTime()
@@ -56,7 +56,7 @@ namespace Code.Core
                 if (mapStats == null) return 0f;
                 return (float)mapStats.world_time;
             }
-            catch { return 0f; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("DSReflectionHelper", __safeEx); return 0f; }
         }
 
         public static long? GetNextId(string prefix)
@@ -67,7 +67,7 @@ namespace Code.Core
                 if (mapStats == null) return null;
                 return mapStats.getNextId(prefix);
             }
-            catch { return null; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("DSReflectionHelper", __safeEx); return null; }
         }
 
         public static void SafeAddStatusEffect(Actor actor, string statusId, float duration, bool addToUI = true)

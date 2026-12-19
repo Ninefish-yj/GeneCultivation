@@ -36,11 +36,11 @@ namespace Code.Patches
             if (now == pWantTier) return;
 
             try { CultivationData.SetRealmTier(pActor, pWantTier, allowBigJump: true); }
-            catch (Exception) { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("TraitSyncPatches", __safeEx); }
 
             if (CultivationData.GetRealmTier(pActor) != pWantTier)
             {
-                try { CultivationData.ForceRealmTier(pActor, pWantTier); } catch (Exception) { }
+                Code.Core.Safe.Run("TraitSyncPatches", () => { CultivationData.ForceRealmTier(pActor, pWantTier); });
             }
 
             Code.Core.DSDebug.Verbose("[特质同步] " + pActor.getName() + " 特质 " + pTraitID + " → 阶位 " + pWantTier);
@@ -53,7 +53,7 @@ namespace Code.Patches
         private static void Postfix(Actor __instance, string pTraitID)
         {
             if (TraitTierSync.TryParseTier(pTraitID, out int tier)) TraitTierSync.Apply(__instance, tier, pTraitID);
-            try { CultivationData.SyncFromTraits(__instance); } catch (Exception) { }
+            Code.Core.Safe.Run("TraitSyncPatches", () => { CultivationData.SyncFromTraits(__instance); });
         }
     }
 
@@ -64,9 +64,9 @@ namespace Code.Patches
         {
             if (pTrait == null) return;
             string id = null;
-            try { id = pTrait.id; } catch (Exception) { }
+            Code.Core.Safe.Run("TraitSyncPatches", () => { id = pTrait.id; });
             if (TraitTierSync.TryParseTier(id, out int tier)) TraitTierSync.Apply(__instance, tier, id);
-            try { CultivationData.SyncFromTraits(__instance); } catch (Exception) { }
+            Code.Core.Safe.Run("TraitSyncPatches", () => { CultivationData.SyncFromTraits(__instance); });
         }
     }
 
@@ -77,7 +77,7 @@ namespace Code.Patches
         {
             if (__instance == null) return;
             if (!TraitTierSync.TryParseTier(pTraitID, out _)) return;
-            try { CultivationData.SyncFromTraits(__instance); } catch (Exception) { }
+            Code.Core.Safe.Run("TraitSyncPatches", () => { CultivationData.SyncFromTraits(__instance); });
         }
     }
 
@@ -87,7 +87,7 @@ namespace Code.Patches
         private static void Postfix(Actor __instance, ActorTrait pTrait)
         {
             if (__instance == null || pTrait == null) return;
-            try { CultivationData.SyncFromTraits(__instance); } catch (Exception) { }
+            Code.Core.Safe.Run("TraitSyncPatches", () => { CultivationData.SyncFromTraits(__instance); });
         }
     }
 }

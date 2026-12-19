@@ -97,7 +97,7 @@ namespace Code
 				}
 				CultivationData.SetActiveCombos(actor, comboIds);
 			}
-			catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] CheckAllLinkages 写组合异常: " + dsEx.Message); }
+			catch (System.Exception dsEx) { Code.Core.Safe.Report("GeneLinkage", dsEx); }
 
 			return result;
 		}
@@ -126,7 +126,7 @@ namespace Code
 						data.custom_data_float["ds_link_" + statKey] = kv.Value;
 				}
 			}
-			catch (System.Exception dsEx) { DSDebug.Warning("[GeneCultivation] ApplyLinkageBonuses 异常: " + dsEx.Message); }
+			catch (System.Exception dsEx) { Code.Core.Safe.Report("GeneLinkage", dsEx); }
 		}
 
 		private static string LinkageEffectToStatKey(LinkageEffectType type)
@@ -337,7 +337,7 @@ namespace Code
 				if (_stamp.Count >= 4096) _stamp.Clear();
 				_stamp[actor] = new LinkageStamp { Raw = raw, Tier = tier };
 			}
-			catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] RefreshLinkageCaches 异常: " + dsEx.Message); }
+			catch (System.Exception dsEx) { Code.Core.Safe.Report("GeneLinkage", dsEx); }
 		}
 
 		private struct LinkageStamp
@@ -352,7 +352,7 @@ namespace Code
 		public static void ForgetActor(Actor actor)
 		{
 			if (actor == null) return;
-			try { _stamp.Remove(actor); } catch { }
+			Code.Core.Safe.Run("GeneLinkage", () => { _stamp.Remove(actor); });
 		}
 
 		private static float ApplyGeMultiplier(Actor actor, float total, int kind)
@@ -366,7 +366,7 @@ namespace Code
 				else geBonus = Code.Core.GeneEnergyCalculator.GetDamageBonus(actor);
 				return total * (1f + Mathf.Min(0.5f, geBonus / 100f));
 			}
-			catch { return total; }
+			catch (System.Exception __safeEx) { Code.Core.Safe.Report("GeneLinkage", __safeEx); return total; }
 		}
 
 		private static float ComputeTotalBonus(Actor actor, LinkageEffectType type)
@@ -390,7 +390,7 @@ namespace Code
 					else geBonus = Code.Core.GeneEnergyCalculator.GetHealthBonus(actor);
 					float geMultiplier = 1f + Mathf.Min(0.5f, geBonus / 100f);
 					total *= geMultiplier;
-				} catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ComputeTotalBonus 异常: " + dsEx.Message); }
+				} catch (System.Exception dsEx) { Code.Core.Safe.Report("GeneLinkage", dsEx); }
 			}
 			return total;
 		}

@@ -46,10 +46,8 @@ namespace Code.UI
                     + "  «" + Clip(text) + "»"
                     + "  → 该处尺寸应走 UIScale.Lh/RowH/Px");
             }
-            catch (System.Exception)
-            {
-                if (seenLines != null) seenLines.Add(line);
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("UiLayoutAudit", __safeEx); if (seenLines != null) seenLines.Add(line); }
         }
 
         public static void Reset()

@@ -53,7 +53,7 @@ namespace Code.Realm.AbilityCodex
 
                 case AbilityEffectKind.Heal:
                     try { DSAoEDamageManager.ApplyAreaHeal(pCaster, pCenter, radius, damage * 0.8f); }
-                    catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] heal " + ex.Message); }
+                    catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
                     if (status == "shield" || status == "rage" || status == "dodge") SelfStatus(pCaster, status, statusDuration);
                     break;
 
@@ -83,14 +83,14 @@ namespace Code.Realm.AbilityCodex
                         if (pTarget != null)
                             Code.Realm.Prototype.SummonEngine.TrySummon(pCaster, pTarget, pEntry);
                     }
-                    catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] summon " + ex.Message); }
+                    catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
                     break;
 
                 case AbilityEffectKind.Move:
                 {
                     bool shifted = false;
                     try { shifted = AbilityShift.ShiftForAbility(pCaster, pTarget, pCenter, pEntry); }
-                    catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] shift " + ex.Message); }
+                    catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
                     Vector2 moveCenter = shifted && pCaster != null ? pCaster.current_position : pCenter;
                     AreaStatus(pCaster, moveCenter, radius, status ?? "slowness", statusDuration);
                     AreaDamage(pCaster, moveCenter, radius, damage * 0.2f);
@@ -104,7 +104,7 @@ namespace Code.Realm.AbilityCodex
                         Code.Combat.Fx.CombatFx.ApplyTerrain(pCenter, realmTier > 0 ? realmTier : 1,
                             ElementOf(pEntry.Series), pCaster, 0.6f);
                     }
-                    catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] terrain " + ex.Message); }
+                    catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
                     AreaDamage(pCaster, pCenter, radius, damage * 0.4f);
                     AreaStatus(pCaster, pCenter, radius, status, statusDuration);
                     break;
@@ -121,9 +121,9 @@ namespace Code.Realm.AbilityCodex
                                     Code.Core.DSStatusManager.RemoveStatus(pCaster, CleanseList[i]);
                         }
                     }
-                    catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] utility cleanse " + ex.Message); }
+                    catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
                     try { DSAoEDamageManager.ApplyAreaHeal(pCaster, pCenter, radius, damage * 0.4f); }
-                    catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] utility heal " + ex.Message); }
+                    catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
                     break;
 
                 default:
@@ -133,7 +133,7 @@ namespace Code.Realm.AbilityCodex
                         else AreaStatus(pCaster, pCenter, radius, status, statusDuration);
                     }
                     try { DSAoEDamageManager.ApplyAreaHeal(pCaster, pCenter, radius, damage * 0.4f); }
-                    catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] utility " + ex.Message); }
+                    catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
                     break;
             }
         }
@@ -159,7 +159,7 @@ namespace Code.Realm.AbilityCodex
                 if (pCaster != null && pCaster.stats != null)
                     damage += pCaster.stats["damage"] * 0.9f * Mathf.Max(0.2f, pEntry.Power);
             }
-            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] damage " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
             return Mathf.Max(1f, damage);
         }
 
@@ -167,21 +167,21 @@ namespace Code.Realm.AbilityCodex
         {
             if (pDamage <= 0f) return;
             try { DSAoEDamageManager.ApplyAreaDamage(pCaster, pCenter, pRadius, pDamage, 0, true, false); }
-            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] aoe " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
         }
 
         internal static void AreaStatus(Actor pCaster, Vector2 pCenter, float pRadius, string pStatus, float pDuration)
         {
             if (string.IsNullOrEmpty(pStatus)) return;
             try { DSAoEDamageManager.ApplyAreaStatus(pCaster, pCenter, pRadius, pStatus, pDuration); }
-            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] status " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
         }
 
         internal static void AreaHeal(Actor pCaster, Vector2 pCenter, float pRadius, float pAmount)
         {
             if (pAmount <= 0f) return;
             try { DSAoEDamageManager.ApplyAreaHeal(pCaster, pCenter, pRadius, pAmount); }
-            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] heal " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
         }
 
         internal static void SelfHeal(Actor pActor, float pAmount)
@@ -225,7 +225,7 @@ namespace Code.Realm.AbilityCodex
         {
             if (pCaster == null || string.IsNullOrEmpty(pStatus)) return;
             try { Code.Core.DSStatusManager.SafeAddStatusEffect(pCaster, pStatus, Mathf.Clamp(pDuration, 0.5f, 30f)); }
-            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityCodex] self status " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
         }
 
         /// <summary>把半径内敌人沿径向推开；强度单位为世界格。</summary>
@@ -233,7 +233,7 @@ namespace Code.Realm.AbilityCodex
         {
             if (pCaster == null || pStrength <= 0f) return 0;
             try { return AbilityShift.Knockback(pCaster, pCenter, Mathf.Clamp(pRadius, 1f, 8f), pStrength); }
-            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityKit] knockback " + ex.Message); return 0; }
+            catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); return 0; }
         }
 
         /// <summary>
@@ -248,7 +248,7 @@ namespace Code.Realm.AbilityCodex
                 Code.Combat.Fx.CombatFx.ApplyTerrain(pCenter, Code.Data.CultivationData.GetRealmTier(pCaster),
                     pElement, pCaster, pScale);
             }
-            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityKit] terrain " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("AbilityKit", ex); }
         }
 
         internal static string SafeStatus(string pStatusId)

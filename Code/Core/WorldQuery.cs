@@ -16,7 +16,7 @@ namespace Code.Core
                     if (a != null) result.Add(a);
                 }
             }
-            catch (System.Exception) { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("WorldQuery", __safeEx); }
             return result;
         }
     }

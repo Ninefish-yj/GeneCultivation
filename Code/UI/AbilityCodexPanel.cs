@@ -191,7 +191,7 @@ public partial class AbilityCodexPanel : MonoBehaviour
 		{
 			_visible = !_visible;
 		}
-		try { Code.UI.DimensionRealmWindow.CheckHotkey(); } catch { }
+		Code.Core.Safe.Run("AbilityCodexPanel", () => { Code.UI.DimensionRealmWindow.CheckHotkey(); });
 
 		if (_statusTimer > 0f)
 		{

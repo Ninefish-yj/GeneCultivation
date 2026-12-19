@@ -79,7 +79,7 @@ namespace Code.Dimension
                 if (meta.Members != null) foreach (long id in meta.Members) _memberIds.Add(id);
                 DSDebug.Verbose($"[维度空间] 元数据已载入: Lv.{_realmLevel} 能量 {_realmEnergy:F0} 主人 {_ownerName}");
             }
-            catch (Exception e) { DSDebug.Verbose("[维度空间] 元数据载入跳过: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
         }
 
         public static void SaveMetaToDisk()
@@ -102,7 +102,7 @@ namespace Code.Dimension
                 };
                 File.WriteAllText(path, Newtonsoft.Json.JsonConvert.SerializeObject(meta, Newtonsoft.Json.Formatting.Indented));
             }
-            catch (Exception e) { DSDebug.Verbose("[维度空间] 元数据保存跳过: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
         }
         public static void Init()
         {
@@ -130,13 +130,11 @@ namespace Code.Dimension
                             AddInhabitant(actor);
                         }
                     }
-                    catch {                             }
+                    catch (System.Exception __safeEx) { Code.Core.Safe.Report("DimensionRealm", __safeEx); }
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[维度空间] 重建居民列表失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("DimensionRealm", e); }
         }
 
         public static bool IsMember(long pActorId) => _memberIds.Contains(pActorId);
@@ -161,7 +159,7 @@ namespace Code.Dimension
             }
             catch (Exception e)
             {
-                DSDebug.Warning("[GeneCultivation] 立即登记空间居民失败: " + e.Message);
+                Code.Core.Safe.Report("DimensionRealm", e);
                 return false;
             }
         }
@@ -181,9 +179,7 @@ namespace Code.Dimension
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose("[维度空间] 获取可进入单位失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("DimensionRealm", e); }
             return result;
         }
 
@@ -192,7 +188,7 @@ namespace Code.Dimension
             if (actor == null || !actor.isAlive()) return false;
             try
             {
-                try { CultivationData.SyncFromTraits(actor); } catch (Exception) { }
+                Code.Core.Safe.Run("DimensionRealm", () => { CultivationData.SyncFromTraits(actor); });
                 int tier = CultivationData.GetRealmTier(actor);
                 if (tier < 11) return false;
                 if (_bannedIds.Contains(actor.getID())) return false;
@@ -218,7 +214,7 @@ namespace Code.Dimension
             }
             catch (Exception e)
             {
-                DSDebug.Warning("[GeneCultivation] 登记空间居民失败: " + e.Message);
+                Code.Core.Safe.Report("DimensionRealm", e);
                 return false;
             }
         }
@@ -234,7 +230,7 @@ namespace Code.Dimension
             }
             catch (Exception e)
             {
-                DSDebug.Warning("[GeneCultivation] 取消空间居民登记失败: " + e.Message);
+                Code.Core.Safe.Report("DimensionRealm", e);
                 return false;
             }
         }
@@ -261,11 +257,8 @@ namespace Code.Dimension
                 x = Mathf.Clamp(actor.current_position.x / wx * _realmSize + jitter, 6f, _realmSize - 6f);
                 y = Mathf.Clamp(actor.current_position.y / wy * _realmSize + jitter, 6f, _realmSize - 6f);
             }
-            catch (Exception)
-            {
-                x = UnityEngine.Random.Range(10f, _realmSize - 10f);
-                y = UnityEngine.Random.Range(10f, _realmSize - 10f);
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("DimensionRealm", __safeEx); x = UnityEngine.Random.Range(10f, _realmSize - 10f); y = UnityEngine.Random.Range(10f, _realmSize - 10f); }
 
             var inhabitant = new DimensionInhabitant
             {
@@ -315,9 +308,7 @@ namespace Code.Dimension
                 ProcessDimensionEvent();
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[维度空间] 年度结算失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("DimensionRealm", e); }
         }
 
         private static void AutoEnterExitLogic()
@@ -345,7 +336,7 @@ namespace Code.Dimension
                 for (int i = 0; i < alive.Count; i++)
                 {
                     Actor actor = null;
-                    try { actor = alive[i]; } catch (Exception) { continue; }
+                    try { actor = alive[i]; } catch (System.Exception __safeEx) { Code.Core.Safe.Report("DimensionRealm", __safeEx); continue; }
                     if (actor == null) continue;
                     try
                     {
@@ -356,17 +347,15 @@ namespace Code.Dimension
                         if (tier < 11) continue;
 
                         bool shouldRegister = false;
-                        try { if (actor.hasTrait("ds_cultivating")) shouldRegister = true; } catch (Exception) { }
+                        Code.Core.Safe.Run("DimensionRealm", () => { if (actor.hasTrait("ds_cultivating")) shouldRegister = true; });
 
                         if (shouldRegister) RegisterAsInhabitant(actor);
                     }
-                    catch (Exception) { }
+                    catch (System.Exception __safeEx) { Code.Core.Safe.Report("DimensionRealm", __safeEx); }
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[维度空间] 自动登记/排斥逻辑失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("DimensionRealm", e); }
         }
 
         private static void ProcessDimensionEvent()
@@ -402,7 +391,7 @@ namespace Code.Dimension
         {
             // 空间撕裂演出已下线；居民湍流与能量流失机制保留。
         }
-        catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+        catch (System.Exception e) { Code.Core.Safe.Report("DimensionRealm", e); }
 
         DSNotificationManager.NotifyMajor("维度空间·空间裂缝",
                 "空间出现裂缝，能量流失20%，居民失控指数小幅上升。");
@@ -503,7 +492,7 @@ namespace Code.Dimension
             {
                 DSReflectionHelper.SafeAddStatusEffect(actor, Code.Core.DSStatusManager.STATUS_ENERGY_LIFEFORM, 60f, true);
             }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] CreateEnergyLifeform 异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("DimensionRealm", dsEx); }
 
             DSNotificationManager.NotifyMajor(UILocalization.Get("dim_life_born"),
                 string.Format(UILocalization.Get("dim_life_born_macro"), Code.Realm.TitleSuffixManager.GetBaseName(actor)));
@@ -540,7 +529,7 @@ namespace Code.Dimension
         public static bool IsOwner(Actor actor)
         {
             try { return actor != null && actor.getID() == _ownerId; }
-            catch { return false; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("DimensionRealm", __safeEx); return false; }
         }
 
         public static bool BanInhabitant(Actor owner, Actor target)
@@ -633,7 +622,7 @@ namespace Code.Dimension
         {
             if (actor == null) return false;
             try { return CultivationData.IsInDimensionSpace(actor); }
-            catch { return false; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("DimensionRealm", __safeEx); return false; }
         }
 
 

@@ -33,7 +33,7 @@ namespace Code.Compat
                 if (s == null) return 0f;
                 return s["health"];
             }
-            catch (Exception) { return 0f; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("ZergAssetPool", __safeEx); return 0f; }
         }
 
         public static List<ActorAsset> All()
@@ -62,8 +62,8 @@ namespace Code.Compat
                     list.Add(a);
                 }
             }
-            catch (Exception) { }
-            try { list.Sort((x, y) => HpOf(x).CompareTo(HpOf(y))); } catch (Exception) { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("ZergAssetPool", __safeEx); }
+            try { list.Sort((x, y) => HpOf(x).CompareTo(HpOf(y))); } catch (System.Exception __safeEx) { Code.Core.Safe.Report("ZergAssetPool", __safeEx); }
             _pool = list;
             return list;
         }

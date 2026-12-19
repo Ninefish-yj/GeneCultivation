@@ -74,7 +74,7 @@ namespace Code.Realm.AbilityCodex
             if (pCtx == null || pActor == null || !pActor.isAlive()) return false;
             if (pActor == pCtx.Caster) return false;
             try { return Code.Combat.AI.CombatBrain.IsEnemy(pCtx.Caster, pActor); }
-            catch { return false; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("TechniqueField", __safeEx); return false; }
         }
 
         /// <summary>在半径内挑可燃格点火；不可燃、已着火、液体一律跳过。</summary>
@@ -86,11 +86,11 @@ namespace Code.Realm.AbilityCodex
                 Vector2 at = pCenter + Random.insideUnitCircle * pRadius;
                 WorldTile tile = null;
                 try { tile = World.world.GetTileSimple((int)at.x, (int)at.y); }
-                catch { tile = null; }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("TechniqueField", __safeEx); tile = null; }
                 if (tile == null || tile.Type == null) continue;
                 if (!tile.Type.burnable || tile.isOnFire()) continue;
                 try { ActionLibrary.burnTile(null, null, tile); }
-                catch { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("TechniqueField", __safeEx); }
             }
         }
     }

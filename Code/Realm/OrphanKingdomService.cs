@@ -42,9 +42,7 @@ namespace Code.Realm
                     }
                 }
                 catch (Exception e)
-                {
-                    DSDebug.Verbose("[OrphanKingdom] 回退野生王国失败: " + e.Message);
-                }
+                { Code.Core.Safe.Report("OrphanKingdomService", e); }
             }
 
             if (fixedKingdom > 0 || orphanTile > 0)

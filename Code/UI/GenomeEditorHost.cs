@@ -23,7 +23,7 @@ namespace Code.UI
         {
             if (actor == null || container == null) return false;
             long actorId = 0L;
-            try { actorId = actor.getID(); } catch { }
+            Code.Core.Safe.Run("GenomeEditorHost", () => { actorId = actor.getID(); });
 
             if (_hostedEditor != null && _mountedActorId == actorId && _hostedEditor.gameObject.activeInHierarchy)
                 return true;
@@ -47,7 +47,7 @@ namespace Code.UI
             yield return null;
             bool ok = false;
             try { ok = MountSync(actor, container); }
-            catch (Exception e) { DSDebug.Warning("[GeneCultivation][P3] 挂载协程异常: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("GenomeEditorHost", e); }
             if (ok)
             {
                 _mountedActorId = actorId;
@@ -90,13 +90,13 @@ namespace Code.UI
                 var rt = t as RectTransform;
                 return rt != null ? (int)rt.rect.height : -1;
             }
-            catch { return -1; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorHost", __safeEx); return -1; }
         }
 
         private static void Step(int n, string what)
         {
             string s = "[P3] mount step " + n + " " + what + " t=" + (int)(UnityEngine.Time.realtimeSinceStartup * 1000f);
-            try { if (Code.Core.GeneCultivationConfig.EnableVerboseLog) Debug.Log("[GeneCultivation]" + s); } catch { }
+            Code.Core.Safe.Run("GenomeEditorHost", () => { if (Code.Core.GeneCultivationConfig.EnableVerboseLog) Debug.Log("[GeneCultivation]" + s); });
             Code.Realm.Genome.GenomeBridgeDiag.P3Diag = s;
         }
 
@@ -130,7 +130,7 @@ namespace Code.UI
                 AppendElKids(sb, elRt);
                 if (Code.Core.GeneCultivationConfig.EnableVerboseLog) Debug.Log("[GeneCultivation]" + sb.ToString());
             }
-            catch (Exception e) { Debug.LogWarning("[GeneCultivation][P3] LogLayout 失败: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("GenomeEditorHost", e); }
         }
 
         private static void AppendVlgFlags(System.Text.StringBuilder sb, RectTransform elRt)
@@ -145,7 +145,7 @@ namespace Code.UI
                   .Append(" sp=").Append(vlg.spacing.ToString("0.##"))
                   .Append(" pad=(").Append(pad.left).Append(",").Append(pad.right).Append(",").Append(pad.top).Append(",").Append(pad.bottom).Append(")");
             }
-            catch { sb.Append(" vlgFlags=err"); }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorHost", __safeEx); sb.Append(" vlgFlags=err"); }
         }
 
         private static void AppendElKids(System.Text.StringBuilder sb, RectTransform elRt)
@@ -167,7 +167,7 @@ namespace Code.UI
                     n++;
                 }
             }
-            catch { sb.Append("kidsH=err"); }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorHost", __safeEx); sb.Append("kidsH=err"); }
         }
 
         private static string ActiveFlag(RectTransform rt)
@@ -195,7 +195,7 @@ namespace Code.UI
                 var f = HarmonyLib.AccessTools.Field(typeof(GeneEditor), geneEditorField);
                 return ActiveKids(f != null ? f.GetValue(_hostedEditor) as RectTransform : null);
             }
-            catch { return "err"; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorHost", __safeEx); return "err"; }
         }
 
         private static void AppendGrid(System.Text.StringBuilder sb, string tag, string geneEditorField)
@@ -219,7 +219,7 @@ namespace Code.UI
                 sb.Append(tag).Append("cell=(").Append(cell.x).Append(",").Append(cell.y)
                   .Append(")sp=(").Append(sp.x).Append(",").Append(sp.y).Append(")");
             }
-            catch { sb.Append(tag).Append("=err"); }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorHost", __safeEx); sb.Append(tag).Append("=err"); }
         }
 
         private static bool MountSync(Actor actor, RectTransform container)
@@ -279,7 +279,7 @@ namespace Code.UI
                         DSDebug.Verbose("[GeneCultivation][P3] 克隆源=" + srcPath +
                             " 组件(" + cnames.Count + ")=" + string.Join("/", cnames.ToArray()));
                     }
-                    catch { }
+                    catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorHost", __safeEx); }
                     Transform hostAnchor = container.Find("GeneEditorHost");
                     if (hostAnchor == null) hostAnchor = container;
                     inst.transform.SetParent(hostAnchor, false);
@@ -318,7 +318,7 @@ namespace Code.UI
                             " sW=" + (sRt != null ? (int)sRt.position.y : -999) +
                             " cnv=" + (canvasOn ? 1 : 0) + " cgH=" + (cgHidden ? 1 : 0);
                     }
-                    catch { }
+                    catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorHost", __safeEx); }
                     Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] 挂载中";
                     Step(5, "Activate");
                     bool wasActive = _hostedEditor.gameObject.activeInHierarchy;
@@ -373,7 +373,7 @@ namespace Code.UI
                                         cg.blocksRaycasts = true;
                                     }
                                 }
-                                catch { }
+                                catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorHost", __safeEx); }
                                 if (cloneRoot != null && cur == cloneRoot) break;
                                 if (cur.parent == null) break;
                                 cur = cur.parent;
@@ -389,12 +389,12 @@ namespace Code.UI
                                     UnityEngine.UI.LayoutRebuilder.MarkLayoutForRebuild(parentRt);
                             }
                         }
-                        catch { }
+                        catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorHost", __safeEx); }
                     }
                 }
                 catch (Exception actEx)
                 {
-                    Code.Core.DSDebug.Warning("[GeneCultivation][P3] 宿主激活渲染异常: " + actEx.Message);
+                    Code.Core.Safe.Report("GenomeEditorHost", actEx);
                     Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] 激活异常: " + actEx.Message;
                     return false;
                 }
@@ -424,13 +424,13 @@ namespace Code.UI
                         " secL=" + SecH("_transform_loci") +
                         " secS=" + SecH("_transform_gene_selector");
                 }
-                catch { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorHost", __safeEx); }
                 Code.Realm.Genome.GenomeBridgeDiag.P3Diag = last;
                 return true;
             }
             catch (Exception e)
             {
-                DSDebug.Warning("[GeneCultivation][P3] GenomeEditorHost 挂载异常: " + e.Message);
+                Code.Core.Safe.Report("GenomeEditorHost", e);
                 return false;
             }
         }
@@ -439,7 +439,7 @@ namespace Code.UI
         {
             if (_hostedEditor != null)
             {
-                try { _hostedEditor.gameObject.SetActive(false); } catch (Exception) { }
+                Code.Core.Safe.Run("GenomeEditorHost", () => { _hostedEditor.gameObject.SetActive(false); });
             }
             GenomeEditorSession.EndSession();
         }
@@ -475,9 +475,7 @@ namespace Code.UI
                 DSDebug.Warning("[GeneCultivation][P3] 未找到 Genetics 页签 GeneEditor 克隆源");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation][P3] 克隆源准备失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("GenomeEditorHost", e); }
         }
 
 
@@ -504,7 +502,7 @@ namespace Code.UI
                         UnityEngine.Object.Destroy(t.gameObject);
                 }
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorHost", __safeEx); }
         }
 
         private static readonly System.Type[] ResidualWindowTypes = new System.Type[]
@@ -530,7 +528,7 @@ namespace Code.UI
                     for (int j = 0; j < comps.Length; j++)
                         if (comps[j] != null) UnityEngine.Object.Destroy(comps[j]);
                 }
-                catch { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorHost", __safeEx); }
             }
         }
 
@@ -551,7 +549,7 @@ namespace Code.UI
                         b.onClick.RemoveAllListeners();
                 }
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorHost", __safeEx); }
         }
 
         private static void StripForcedGeneInput(GameObject host)
@@ -569,7 +567,7 @@ namespace Code.UI
                     UnityEngine.Object.Destroy(t.gameObject);
                 }
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorHost", __safeEx); }
         }
 
         private static readonly System.Type[] KeepPageTypes = new System.Type[]

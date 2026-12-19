@@ -35,7 +35,7 @@ namespace Code.Combat.Fx
             catch (Exception e)
             {
                 _initState = 0;
-                Code.Core.DSDebug.Error("[CombatFxArt] 初始化异常: " + e.Message);
+                Code.Core.Safe.Report("CombatFxArt", e);
             }
         }
 
@@ -77,7 +77,7 @@ namespace Code.Combat.Fx
             }
             catch (Exception e)
             {
-                Code.Core.DSDebug.Error("[CombatFxArt] 精灵生成失败: " + e.Message);
+                Code.Core.Safe.Report("CombatFxArt", e);
                 return false;
             }
         }

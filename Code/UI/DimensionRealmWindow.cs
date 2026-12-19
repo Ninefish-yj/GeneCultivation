@@ -121,7 +121,7 @@ namespace Code.UI
                     }
                 }
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("DimensionRealmWindow", __safeEx); }
             return null;
         }
 
@@ -267,7 +267,7 @@ namespace Code.UI
                 if (Time.realtimeSinceStartup - _lastOnGuiErrorTime > 5f)
                 {
                     _lastOnGuiErrorTime = Time.realtimeSinceStartup;
-                    Code.Core.DSDebug.Warning("[维度空间] OnGUI异常: " + e.Message + "\n" + e.StackTrace);
+                    Code.Core.Safe.Report("DimensionRealmWindow", e);
                 }
             }
             finally

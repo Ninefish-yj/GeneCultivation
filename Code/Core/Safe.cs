@@ -77,6 +77,15 @@ namespace Code.Core
             }
             catch (Exception) { }
             DSDebug.Warning($"[安全边界] {pTag} 第{n + 1}次: {e?.GetType().Name}: {e?.Message}{where}");
+
+            if (GeneCultivationConfig.StrictExceptionLog)
+            {
+                try
+                {
+                    DSDebug.Breadcrumb("EXC", $"{pTag} 第{n + 1}次: {e?.GetType().Name}: {e?.Message}{where}");
+                }
+                catch (Exception) { }
+            }
         }
 
         public static int CountOf(string pTag)

@@ -43,7 +43,7 @@ namespace Code.Core
                 _ageQueueSet.Remove(actor);
                 done++;
                 try { OnActorAgeUpdated(actor); }
-                catch (Exception e) { DSDebug.Verbose("[GeneCultivation] 年龄事件处理异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("AgeQueue", e); }
             }
         }
 

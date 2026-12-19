@@ -1,4 +1,4 @@
-﻿
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -60,9 +60,7 @@ namespace Code.Realm
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"[GeneCultivation] 修剪溢出高阶单位失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("RealmJudge", e); }
         }
 
         private static void TrimTierToSoftCap(int tier, int softCap)
@@ -100,7 +98,7 @@ namespace Code.Realm
                             killMethod.Invoke(weakActor, new object[] { null, null });
                         }
                     }
-                    catch { }
+                    catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmJudge", __safeEx); }
                 }
             }
         }
@@ -129,7 +127,7 @@ namespace Code.Realm
                         }
                     }
                 }
-                catch {                  }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmJudge", __safeEx); }
 
                 int tier = CultivationData.GetRealmTier(actor);
                 float tierBonus = 1f + tier * 0.10f;
@@ -139,15 +137,12 @@ namespace Code.Realm
                 {
                     geBonus += Code.Core.GeneEnergyCalculator.GetDamageBonus(actor);
                 }
-                catch {                    }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmJudge", __safeEx); }
 
                 float power = maxHealth * (1f + attack / 100f) * (1f + defense / 200f) * tierBonus * geBonus;
                 return Mathf.Max(1f, power);
             }
-            catch
-            {
-                return 1f;
-            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmJudge", __safeEx); return 1f; }
         }
 
         public static bool EnsureTierSlot(int tier, Actor excludeActor)
@@ -224,7 +219,7 @@ namespace Code.Realm
             string victimName = victim.getName();
             string challengerName = excludeActor?.getName() ?? "未知";
 
-            try { excludeActor.addTrait(TraitManager.STATUS_BREAKTHROUGH_MOMENTUM); } catch { }
+            Code.Core.Safe.Run("RealmJudge", () => { excludeActor.addTrait(TraitManager.STATUS_BREAKTHROUGH_MOMENTUM); });
 
             StartChallengeDuelCoroutineReal(excludeActor, victim, tier);
             return true;
@@ -245,9 +240,7 @@ namespace Code.Realm
                 }
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning($"[GeneCultivation] 启动战斗协程失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("RealmJudge", e); }
         }
 
     }

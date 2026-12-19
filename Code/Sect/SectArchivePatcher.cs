@@ -59,9 +59,7 @@ namespace Code.Sect
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[SectArchive] 初始化失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("SectArchivePatcher", e); }
         }
 
         private static void LoadWorldPostfix(string pPath)
@@ -87,9 +85,7 @@ namespace Code.Sect
                 DSDebug.Verbose("[SectArchive] 从存档加载组织档案: " + loaded.Count + "条");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[SectArchive] 加载组织档案失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("SectArchivePatcher", e); }
         }
 
         private static void SaveMapDataPostfix(string pFolder)
@@ -111,9 +107,7 @@ namespace Code.Sect
                 DSDebug.Verbose("[SectArchive] 保存组织档案到存档: " + valid.Count + "条");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[SectArchive] 保存组织档案失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("SectArchivePatcher", e); }
         }
 
         private static string GetSaveFolderPath(string path)
@@ -130,13 +124,13 @@ namespace Code.Sect
                         if (!string.IsNullOrEmpty(folder)) return folder;
                     }
                 }
-                catch { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("SectArchivePatcher", __safeEx); }
                 if (Directory.Exists(path)) return path;
                 string dir = Path.GetDirectoryName(path);
                 if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir)) return dir;
                 return null;
             }
-            catch { return null; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("SectArchivePatcher", __safeEx); return null; }
         }
 
         [Serializable]

@@ -1,4 +1,4 @@
-﻿
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -45,7 +45,7 @@ namespace Code.Realm
                 DSDebug.Verbose($"[GeneCultivation] AwakenMortal: 开始觉醒 {actor.getName()}");
 
         int startTier = 1;
-        try { startTier = Code.Compat.ZergEvolution.InitialTierFor(actor); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+        Code.Core.Safe.Run("RealmJudge", () => { startTier = Code.Compat.ZergEvolution.InitialTierFor(actor); });
         CultivationData.SetRealmTier(actor, startTier);
                 DSDebug.Verbose($"[GeneCultivation] AwakenMortal: 设置境界=1成功");
 
@@ -68,20 +68,20 @@ namespace Code.Realm
                     if (codexEntry != null)
                         Code.Core.DSDebug.Verbose("[GeneCultivation] " + actor.getName() + " 觉醒超能=" + codexEntry.Name);
                 }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 觉醒定相异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
 
                 try
                 {
                     CultivationData.UnlockGene(actor, ElementDef.SuperSourceGeneId);
                 }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 超能基因觉醒解锁异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
 
                 try
                 {
                     if (!actor.hasTrait(TraitManager.TIER_AWAKENED_HEART))
                         actor.addTrait(TraitManager.TIER_AWAKENED_HEART, false);
                 }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] AwakenMortal 觉醒之心授予异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
 
                 if (UnityEngine.Random.value <= 0.05f)
                 {
@@ -93,7 +93,7 @@ namespace Code.Realm
                         {
                             bonusIndex = UnityEngine.Random.Range(0, bonusElements.Count);
                         }
-                        catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 天赋异禀随机异常: " + dsEx.Message); bonusIndex = UnityEngine.Random.Range(0, bonusElements.Count); }
+                        catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
                         var bonusElement = bonusElements[bonusIndex];
                         CultivationData.UnlockElement(actor, bonusElement.Id);
                         DSDebug.Verbose($"[GeneCultivation] AwakenMortal: 天赋异禀！额外获得基因={bonusElement.NameZh}({bonusElement.Id})");
@@ -112,7 +112,7 @@ namespace Code.Realm
                     CultivationData.SetAwakeningYear(actor, awakenYear);
                     DSGlobalStats.IncrementAwakeningCount();
                 }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] AwakenMortal 异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
 
                 try
                 {
@@ -133,15 +133,13 @@ namespace Code.Realm
                     }
                 }
                 catch (Exception e)
-                {
-                    DSDebug.Warning("首位超能者记录失败: " + e.Message);
-                }
+                { Code.Core.Safe.Report("RealmJudge", e); }
 
                 return true;
             }
             catch (Exception e)
             {
-                DSDebug.Error($"[GeneCultivation] AwakenMortal异常: {actor.getName()}, {e.Message}\n{e.StackTrace}");
+                Code.Core.Safe.Report("RealmJudge", e);
                 return false;
             }
         }

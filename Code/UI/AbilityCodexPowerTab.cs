@@ -27,7 +27,7 @@ namespace Code.UI
                 Sprite tabIcon = TryLoadSprite("ui/ds_tab_icon", "ui/iconBook");
             Sprite openIcon = TryLoadSprite("ui/iconGeneGraph", "ui/ds_open_library", "ui/iconBook");
             Sprite debugIcon = null;
-            try { debugIcon = SpriteTextureLoader.getSprite("ui/icons/iconOptions"); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            Code.Core.Safe.Run("AbilityCodexPowerTab", () => { debugIcon = SpriteTextureLoader.getSprite("ui/icons/iconOptions"); });
             if (debugIcon == null) debugIcon = TryLoadSprite("ui/iconBook");
                 Sprite dimSpaceIcon = TryLoadSprite("ui/ds_dimension_space", "ui/iconBook");
                 Sprite rankIcon = TryLoadSprite("ui/ds_rank_icon", "ui/iconBook");
@@ -105,9 +105,7 @@ namespace Code.UI
                 DSDebug.Verbose("神力栏tab注册成功（NML TabManager）: " + TAB_ID + "，按钮已添加，UpdateLayout已调用");
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation] 神力栏tab注册异常: " + e.Message + "\n" + e.StackTrace);
-            }
+            { Code.Core.Safe.Report("AbilityCodexPowerTab", e); }
         }
 
         public static void OpenPanel()
@@ -129,9 +127,7 @@ namespace Code.UI
                 }
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation] 切换面板异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("AbilityCodexPowerTab", e); }
         }
 
         private static void SetVisible(bool visible)
@@ -144,9 +140,7 @@ namespace Code.UI
                 if (field != null) field.SetValue(_panelRef, visible);
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation] 面板显隐异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("AbilityCodexPowerTab", e); }
         }
 
         private static void SetPowerButtonTooltip(PowerButton button, string zhText, string enText)
@@ -168,9 +162,7 @@ namespace Code.UI
                 }
             }
             catch (System.Exception e)
-            {
-                DSDebug.Verbose("设置PowerButton悬停提示失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("AbilityCodexPowerTab", e); }
         }
 
         private static void ToggleRankWindow()
@@ -180,9 +172,7 @@ namespace Code.UI
                 Code.UI.CultivationRankWindow.Toggle();
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation] 切换排行榜窗口异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("AbilityCodexPowerTab", e); }
         }
 
         private static void TogglePactWindow()
@@ -192,9 +182,7 @@ namespace Code.UI
                 Code.UI.PactCodexWindow.Toggle();
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation] 切换超能协定窗口异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("AbilityCodexPowerTab", e); }
         }
 
         private static void ToggleDebugPanel()
@@ -211,9 +199,7 @@ namespace Code.UI
                 }
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation] 切换调试面板异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("AbilityCodexPowerTab", e); }
         }
 
 
@@ -241,7 +227,7 @@ namespace Code.UI
                         }
                     }
                 }
-                catch { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("AbilityCodexPowerTab", __safeEx); }
 
                 if (selectedActor != null && selectedActor.isAlive())
                 {
@@ -253,9 +239,7 @@ namespace Code.UI
                 }
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation] 切换维度空间异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("AbilityCodexPowerTab", e); }
         }
 
 
@@ -270,7 +254,7 @@ namespace Code.UI
                     Sprite sprite = SpriteTextureLoader.getSprite(key);
                     if (sprite != null) return sprite;
                 }
-                catch { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("AbilityCodexPowerTab", __safeEx); }
             }
             return null;
         }

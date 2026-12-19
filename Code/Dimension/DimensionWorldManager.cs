@@ -16,14 +16,14 @@ namespace Code.Dimension
                 try
                 {
                     string cur = "";
-                    try { cur = SaveManager.currentSavePath ?? ""; } catch (Exception) { }
+                    Code.Core.Safe.Run("DimensionWorld", () => { cur = SaveManager.currentSavePath ?? ""; });
                     if (!string.IsNullOrEmpty(cur) && Directory.Exists(cur))
                     {
                         string dir = Path.Combine(cur, "GeneCultivationDim");
                         return Path.Combine(dir, "meta.json");
                     }
                 }
-                catch (Exception) { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("DimensionWorld", __safeEx); }
                 return Path.Combine(Application.persistentDataPath, "GeneCultivation", "dim_meta.json");
             }
         }
@@ -50,7 +50,7 @@ namespace Code.Dimension
                 if (fallback != null) return fallback;
                 return AssetManager.tiles.get("soil_low");
             }
-            catch (Exception) { return null; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("DimensionWorld", __safeEx); return null; }
         }
     }
 }

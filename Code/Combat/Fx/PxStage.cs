@@ -58,7 +58,7 @@ namespace Code.Combat.Fx
             _life = pLifeOverride > 0f ? pLifeOverride : _meta.Duration;
 
             _go = new GameObject("pxfx_" + pEffectId);
-            try { _go.transform.SetParent(PxStage.Root, false); } catch (Exception) { }
+            Code.Core.Safe.Run("PxStage", () => { _go.transform.SetParent(PxStage.Root, false); });
             _go.transform.position = new Vector3(pPos.x, pPos.y, 0f);
             float ppu = Mathf.Max(1f, _sprite.Sprite.pixelsPerUnit);
             float ls = Mathf.Max(0.0001f, pWorldTiles) * ppu / Mathf.Max(1f, _meta.W);
@@ -112,8 +112,8 @@ namespace Code.Combat.Fx
 
         internal void Dispose()
         {
-            try { _sprite.Dispose(); } catch (Exception) { }
-            try { if (_go != null) UnityEngine.Object.Destroy(_go); } catch (Exception) { }
+            Code.Core.Safe.Run("PxStage", () => { _sprite.Dispose(); });
+            Code.Core.Safe.Run("PxStage", () => { if (_go != null) UnityEngine.Object.Destroy(_go); });
         }
     }
 
@@ -252,7 +252,7 @@ namespace Code.Combat.Fx
                     if (Live[i] != null && !Live[i].HighPriority) { victim = i; break; }
                 }
                 if (victim < 0) { DropCount++; return false; }
-                try { Live[victim].Dispose(); } catch (Exception) { }
+                Code.Core.Safe.Run("PxStage", () => { Live[victim].Dispose(); });
                 Live.RemoveAt(victim);
                 EvictCount++;
             }
@@ -268,7 +268,7 @@ namespace Code.Combat.Fx
             }
             catch (Exception ex)
             {
-                Code.Core.DSDebug.Verbose("[PxStage] play " + pEffectId + " " + ex.Message);
+                Code.Core.Safe.Report("PxStage", ex);
                 return false;
             }
         }
@@ -289,7 +289,7 @@ namespace Code.Combat.Fx
                 try { v.Tick(pDt); }
                 catch (Exception ex)
                 {
-                    Code.Core.DSDebug.Verbose("[PxStage] tick " + ex.Message);
+                    Code.Core.Safe.Report("PxStage", ex);
                     v.Dispose();
                     Live.RemoveAt(i);
                     continue;
@@ -311,7 +311,7 @@ namespace Code.Combat.Fx
         {
             for (int i = 0; i < Live.Count; i++)
             {
-                try { if (Live[i] != null) Live[i].Dispose(); } catch (Exception) { }
+                Code.Core.Safe.Run("PxStage", () => { if (Live[i] != null) Live[i].Dispose(); });
             }
             Live.Clear();
         }

@@ -54,9 +54,7 @@ namespace Code.UI
                 Apply(entry.Bar, AbilityEnergyBarData.Of(pActor));
             }
             catch (System.Exception ex)
-            {
-                Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 挂载失败: " + ex.Message);
-            }
+            { Code.Core.Safe.Report("AbilityEnergyBarRegi", ex); }
             finally
             {
                 _busy = false;
@@ -89,9 +87,7 @@ namespace Code.UI
                 for (int i = 0; i < stale.Count; i++) _bars.Remove(stale[i]);
             }
             catch (System.Exception ex)
-            {
-                Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 摘除失败: " + ex.Message);
-            }
+            { Code.Core.Safe.Report("AbilityEnergyBarRegi", ex); }
         }
 
         public static void ClearAll()
@@ -105,9 +101,7 @@ namespace Code.UI
                 }
             }
             catch (System.Exception ex)
-            {
-                Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 清理异常: " + ex.Message);
-            }
+            { Code.Core.Safe.Report("AbilityEnergyBarRegi", ex); }
             _bars.Clear();
         }
 
@@ -117,10 +111,10 @@ namespace Code.UI
             if (_lifecycleHooked) return;
             _lifecycleHooked = true;
             try { Code.Core.LifecycleRegistry.RegisterWorldLoaded("ability_energy_bar.clear_all", ClearAll); }
-            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 生命周期注册失败: " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("AbilityEnergyBarRegi", ex); }
 
             try { Code.Core.GeneCultivationConfig.OnAbilityEnergyBarSettingChanged = HandleSettingChanged; }
-            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 配置订阅失败: " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("AbilityEnergyBarRegi", ex); }
         }
 
         private static void HandleSettingChanged()
@@ -232,7 +226,7 @@ namespace Code.UI
                     LayoutElement le = b.GetComponent<LayoutElement>();
                     if (le != null) { le.minHeight = h; le.preferredHeight = h; }
                 }
-                catch (System.Exception) { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("AbilityEnergyBarRegi", __safeEx); }
             }
             return h;
         }
@@ -255,9 +249,7 @@ namespace Code.UI
                 if (_refFontSize > 0) pBar.textField.fontSize = _refFontSize;
             }
             catch (System.Exception ex)
-            {
-                Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 统一字号失败: " + ex.Message);
-            }
+            { Code.Core.Safe.Report("AbilityEnergyBarRegi", ex); }
         }
 
         private static void Tint(StatBar pBar)
@@ -274,9 +266,7 @@ namespace Code.UI
                 if (pBar.textField != null) pBar.textField.color = color;
             }
             catch (System.Exception ex)
-            {
-                Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 上色失败: " + ex.Message);
-            }
+            { Code.Core.Safe.Report("AbilityEnergyBarRegi", ex); }
         }
 
         private static void HideManaIcon(StatBar pBar)
@@ -288,7 +278,7 @@ namespace Code.UI
                 if (icon == null) icon = pBar.transform.Find("Icon");
                 if (icon != null) icon.gameObject.SetActive(false);
             }
-            catch (System.Exception) { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("AbilityEnergyBarRegi", __safeEx); }
         }
 
         private static void CleanManaResidue(StatBar pBar)
@@ -317,9 +307,7 @@ namespace Code.UI
                 }
             }
             catch (System.Exception ex)
-            {
-                Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 清理残留失败: " + ex.Message);
-            }
+            { Code.Core.Safe.Report("AbilityEnergyBarRegi", ex); }
         }
 
         private const string TooltipDescKey = "gc_ability_energy_bar_desc";
@@ -343,9 +331,7 @@ namespace Code.UI
                 tip.text_description_2 = string.Empty;
             }
             catch (System.Exception ex)
-            {
-                Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 挂接悬浮提示失败: " + ex.Message);
-            }
+            { Code.Core.Safe.Report("AbilityEnergyBarRegi", ex); }
         }
 
         private static void AttachTextAnchor(StatBar pBar)
@@ -358,9 +344,7 @@ namespace Code.UI
                 if (anchor != null) anchor.Bind(pBar.textField);
             }
             catch (System.Exception ex)
-            {
-                Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 挂接文本锚点失败: " + ex.Message);
-            }
+            { Code.Core.Safe.Report("AbilityEnergyBarRegi", ex); }
         }
 
         private static void EnsureTooltipDescKey()
@@ -377,7 +361,7 @@ namespace Code.UI
                 }
                 LocalizedTextManager.add(TooltipDescKey, body, false, "", false);
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("AbilityEnergyBarRegi", __safeEx); }
         }
 
         private static void Apply(StatBar pBar, AbilityEnergyBarData pData)
@@ -400,9 +384,7 @@ namespace Code.UI
                     pBar.textField.text = label;
             }
             catch (System.Exception ex)
-            {
-                Code.Core.DSDebug.Verbose("[AbilityEnergyBar] 刷新失败: " + ex.Message);
-            }
+            { Code.Core.Safe.Report("AbilityEnergyBarRegi", ex); }
         }
 
         private static string FormatEnergy(float pValue)

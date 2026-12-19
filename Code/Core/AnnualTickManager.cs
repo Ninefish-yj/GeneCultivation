@@ -44,7 +44,7 @@ namespace Code.Core
         {
             if (actor == null) return;
             long id;
-            try { id = actor.getID(); } catch { return; }
+            try { id = actor.getID(); } catch (System.Exception __safeEx) { Code.Core.Safe.Report("AnnualTick", __safeEx); return; }
             RemoveActiveId(id);
         }
 
@@ -149,7 +149,7 @@ namespace Code.Core
         {
             if (World.world == null) return -1;
             try { return Mathf.FloorToInt((float)(World.world.getCurWorldTime() / 60.0)); }
-            catch { return -1; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("AnnualTick", __safeEx); return -1; }
         }
 
         public static void ForceAnnualSettlement()
@@ -182,7 +182,7 @@ namespace Code.Core
             get
             {
                 try { return Config.time_scale_asset != null ? Config.time_scale_asset.multiplier : 1f; }
-                catch { return 1f; }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("AnnualTick", __safeEx); return 1f; }
             }
         }
 
@@ -197,7 +197,7 @@ namespace Code.Core
                 if (frame == _highSpeedFrame) return _highSpeedCached;
                 _highSpeedFrame = frame;
                 try { _highSpeedCached = CurrentSpeedMultiplier > 50f; }
-                catch { _highSpeedCached = false; }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("AnnualTick", __safeEx); _highSpeedCached = false; }
                 return _highSpeedCached;
             }
         }

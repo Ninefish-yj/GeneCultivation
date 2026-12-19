@@ -1,4 +1,4 @@
-
+﻿
 using UnityEngine;
 using System.IO;
 using System.Linq;
@@ -305,6 +305,19 @@ namespace Code.Core
         }
 
         public static void FlushBreadNow() { FlushBread(true); }
+
+        /// <summary>外部（Safe.Report 等）写一条面包屑并立即落盘，复用现有 ring + FlushBread 封装。</summary>
+        public static void Breadcrumb(string level, string message)
+        {
+            try
+            {
+                PushBread(level, message);
+                FlushBread(true);
+            }
+            catch (System.Exception)
+            {
+            }
+        }
 
         public static string BreadcrumbPath
         {

@@ -291,7 +291,7 @@ namespace Code.UI
                     GUI.color = Color.white;
                 }
             }
-            catch (Exception) { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("DimensionRealmWindow", __safeEx); }
 
             if (hasSelection)
             {
@@ -365,15 +365,13 @@ namespace Code.UI
                 Notify(UILocalization.Get("dim_window_action_done") + "「" + name + "」");
             }
             catch (Exception e)
-            {
-                Code.Core.DSDebug.Warning("[维度空间] 快捷操作异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("DimensionRealmWindow", e); }
         }
 
         private static void Notify(string pText)
         {
             try { Code.Core.DSNotificationManager.NotifyInfo(pText); }
-            catch (Exception) { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("DimensionRealmWindow", __safeEx); }
         }
         #endregion
 
@@ -392,7 +390,7 @@ namespace Code.UI
                 if (Code.Data.ActorDataAccessor.GetData(pActor) == null) return false;
                 return pActor.isAlive();
             }
-            catch (Exception) { return false; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("DimensionRealmWindow", __safeEx); return false; }
         }
         #endregion
     }

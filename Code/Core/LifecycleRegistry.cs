@@ -58,7 +58,7 @@ namespace Code.Core
                 catch (Exception ex)
                 {
                     failed++;
-                    DSDebug.Warning("[Lifecycle] 世界加载回调失败 " + entry.Key + ": " + ex.Message);
+                    Code.Core.Safe.Report("LifecycleRegistry", ex);
                 }
             }
 
@@ -77,9 +77,7 @@ namespace Code.Core
                     entry.Callback(actor);
                 }
                 catch (Exception ex)
-                {
-                    DSDebug.Verbose("[Lifecycle] 死亡清理回调失败 " + entry.Key + ": " + ex.Message);
-                }
+                { Code.Core.Safe.Report("LifecycleRegistry", ex); }
             }
         }
     }

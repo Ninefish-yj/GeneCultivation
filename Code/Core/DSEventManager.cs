@@ -55,7 +55,7 @@ namespace Code.Core
                 {
                     if (Code.Compat.ZergCompat.IsZerg(actor)) eventColor = "#b388ff";
                 }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                catch (System.Exception e) { Code.Core.Safe.Report("DSEvent", e); }
             }
 
             int year = GetCurrentYear();
@@ -91,7 +91,7 @@ namespace Code.Core
                         break;
                 }
             }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] RecordEvent 异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("DSEvent", dsEx); }
 
             if (_logToConsole && ShouldLogToConsole(type, tier))
             {
@@ -123,9 +123,7 @@ namespace Code.Core
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[事件管理器] 写入历史失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("DSEvent", e); }
         }
 
         private static bool ShouldWriteToHistory(DSEventType type, int tier, string title = null)
@@ -211,9 +209,7 @@ namespace Code.Core
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[事件管理器] 触发通知失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("DSEvent", e); }
         }
 
         private static bool ShouldLogToConsole(DSEventType type, int tier = 0)

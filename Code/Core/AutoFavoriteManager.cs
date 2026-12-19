@@ -85,9 +85,7 @@ namespace Code.Core
                 }
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning($"自动收藏检查失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("AutoFavorite", e); }
         }
 
     }

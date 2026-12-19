@@ -54,7 +54,7 @@ namespace Code.Core
                 if (_patchExceptionCount < 20)
                 {
                     _patchExceptionCount++;
-                DSDebug.Warning("[GeneCultivation] updateAge Patch异常: " + e.Message);
+                Code.Core.Safe.Report("AnnualTick", e);
                 }
             }
         }

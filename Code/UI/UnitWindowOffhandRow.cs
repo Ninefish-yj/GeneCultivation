@@ -27,9 +27,7 @@ namespace Code.UI
                 UnitOwnStatsRows.AddRow(__instance, "副手武器", weaponName);
             }
             catch (Exception ex)
-            {
-                DSDebug.Verbose("[GeneCultivation] 副手武器行异常: " + ex.Message);
-            }
+            { Code.Core.Safe.Report("UnitWindowOffhandRow", ex); }
         }
 
         private static string GetWeaponDisplayName(string assetId)
@@ -40,7 +38,7 @@ namespace Code.UI
                 var asset = AssetManager.items.get(assetId);
                 if (asset != null && !string.IsNullOrEmpty(asset.id)) return asset.id;
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitWindowOffhandRow", __safeEx); }
             return assetId;
         }
     }

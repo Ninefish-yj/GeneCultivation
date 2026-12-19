@@ -46,9 +46,7 @@ namespace Code.Disaster
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[BarrierSave] 初始化失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("BarrierSavePatcher", e); }
         }
 
         private static void LoadWorldPostfix(string pPath)
@@ -76,9 +74,7 @@ namespace Code.Disaster
                 DSDebug.Verbose($"[BarrierSave] 从存档加载屏障完整度: {data.BarrierIntegrity:F1}%");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[BarrierSave] 加载屏障数据失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("BarrierSavePatcher", e); }
         }
 
         private static void SaveMapDataPostfix(string pFolder)
@@ -101,9 +97,7 @@ namespace Code.Disaster
                 DSDebug.Verbose($"[BarrierSave] 保存屏障数据: {data.BarrierIntegrity:F1}%");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[BarrierSave] 保存屏障数据失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("BarrierSavePatcher", e); }
         }
 
         private static string GetSaveFolderPath(string path)
@@ -120,16 +114,13 @@ namespace Code.Disaster
                         if (!string.IsNullOrEmpty(folder)) return folder;
                     }
                 }
-                catch { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("BarrierSavePatcher", __safeEx); }
                 if (Directory.Exists(path)) return path;
                 string dir = Path.GetDirectoryName(path);
                 if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir)) return dir;
                 return null;
             }
-            catch
-            {
-                return null;
-            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("BarrierSavePatcher", __safeEx); return null; }
         }
     }
 }

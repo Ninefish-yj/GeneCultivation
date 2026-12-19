@@ -40,7 +40,7 @@ namespace Code.Data
         {
             if (actor == null) return "null";
             try { return actor.getName(); }
-            catch (System.Exception) { return "Actor#" + actor.getID(); }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("CultivationData", __safeEx); return "Actor#" + actor.getID(); }
         }
 
         public static void EnsureCustomDataInitialized(Actor actor)
@@ -58,7 +58,7 @@ namespace Code.Data
                     data.custom_data_float = new CustomDataContainer<float>();
                 }
             }
-            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+            catch (System.Exception __dsEx) { Code.Core.Safe.Report("CultivationData", __dsEx); }
 
             try
             {
@@ -67,7 +67,7 @@ namespace Code.Data
                     data.custom_data_int = new CustomDataContainer<int>();
                 }
             }
-            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+            catch (System.Exception __dsEx) { Code.Core.Safe.Report("CultivationData", __dsEx); }
 
             try
             {
@@ -76,7 +76,7 @@ namespace Code.Data
                     data.custom_data_string = new CustomDataContainer<string>();
                 }
             }
-            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+            catch (System.Exception __dsEx) { Code.Core.Safe.Report("CultivationData", __dsEx); }
 
             try
             {
@@ -85,9 +85,9 @@ namespace Code.Data
                     data.custom_data_bool = new CustomDataContainer<bool>();
                 }
             }
-            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+            catch (System.Exception __dsEx) { Code.Core.Safe.Report("CultivationData", __dsEx); }
 
-            try { Code.Core.Persistence.SaveSchema.Migrate(data); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+            Code.Core.Safe.Run("CultivationData", () => { Code.Core.Persistence.SaveSchema.Migrate(data); });
         }
 
         private static ActorData GetDataOnce(Actor actor)

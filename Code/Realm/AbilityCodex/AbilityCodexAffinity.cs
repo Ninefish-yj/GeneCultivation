@@ -131,9 +131,9 @@ namespace Code.Realm.AbilityCodex
                 string essence = AbilityCodexGenes.EssenceGeneOf(pEntry);
                 if (!string.IsNullOrEmpty(essence)) CultivationData.UnlockElement(pActor, essence);
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Warning("[GeneCultivation] 超能基因解锁异常: " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("AbilityCodexAffinity", e); }
 
-            try { Code.Realm.Genome.GenomeMutation.SyncAfterMutation(pActor); } catch { }
+            Code.Core.Safe.Run("AbilityCodexAffinity", () => { Code.Realm.Genome.GenomeMutation.SyncAfterMutation(pActor); });
         }
     }
 }

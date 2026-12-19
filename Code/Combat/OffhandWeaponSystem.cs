@@ -66,7 +66,7 @@ namespace Code.Combat
             }
             catch (Exception e)
             {
-                DSDebug.Verbose("[副手武器] HasOffhand 异常: " + e.Message);
+                Code.Core.Safe.Report("OffhandWeapon", e);
                 return false;
             }
         }
@@ -83,7 +83,7 @@ namespace Code.Combat
             }
             catch (Exception e)
             {
-                DSDebug.Verbose("[副手武器] GetOffhandAssetId 异常: " + e.Message);
+                Code.Core.Safe.Report("OffhandWeapon", e);
                 return null;
             }
         }
@@ -93,7 +93,7 @@ namespace Code.Combat
             string id = GetOffhandAssetId(actor);
             if (string.IsNullOrEmpty(id)) return null;
             try { return AssetManager.items.get(id) as EquipmentAsset; }
-            catch { return null; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("OffhandWeapon", __safeEx); return null; }
         }
 
         public static void SetOffhand(Actor actor, string itemAssetId)
@@ -107,9 +107,7 @@ namespace Code.Combat
                 DSDebug.Verbose($"[副手武器] {actor.getName()} 副手装备 {itemAssetId}");
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose("[副手武器] SetOffhand 异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("OffhandWeapon", e); }
         }
 
         public static void ClearOffhand(Actor actor)
@@ -124,9 +122,7 @@ namespace Code.Combat
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose("[副手武器] ClearOffhand 异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("OffhandWeapon", e); }
         }
 
         public static void EnsureEnergyBladeOffhand(Actor actor)
@@ -145,9 +141,7 @@ namespace Code.Combat
                 SetOffhand(actor, OFFHAND_ENERGY_BLADE_ID);
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose("[副手武器] EnsureEnergyBladeOffhand 异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("OffhandWeapon", e); }
         }
 
         public static float GetOffhandBonusDamage(Actor actor)
@@ -161,7 +155,7 @@ namespace Code.Combat
             }
             catch (Exception e)
             {
-                DSDebug.Verbose("[副手武器] GetOffhandBonusDamage 异常: " + e.Message);
+                Code.Core.Safe.Report("OffhandWeapon", e);
                 return 0f;
             }
         }
@@ -195,9 +189,7 @@ namespace Code.Combat
                 DSDebug.Verbose($"[副手武器] {attacker.getName()} 副手能量刃独立开火");
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose("[副手武器] TryFireOffhand 异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("OffhandWeapon", e); }
         }
 
         public static void UpdateCleanup(float deltaTime)
@@ -238,9 +230,7 @@ namespace Code.Combat
                 if (changed) SaveAll();
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose("[副手武器] UpdateCleanup 异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("OffhandWeapon", e); }
         }
 
 
@@ -253,9 +243,7 @@ namespace Code.Combat
                 File.WriteAllText(SaveFile, json);
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose("[副手武器] 存档失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("OffhandWeapon", e); }
         }
 
         private static void LoadAll()
@@ -275,9 +263,7 @@ namespace Code.Combat
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose("[副手武器] 读档失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("OffhandWeapon", e); }
         }
     }
 }

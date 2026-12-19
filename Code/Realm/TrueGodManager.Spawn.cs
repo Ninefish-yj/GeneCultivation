@@ -71,7 +71,7 @@ namespace Code.Realm
 			}
 			catch (Exception e)
 			{
-				DSDebug.Warning($"[TrueGodManager] 生成真神失败: {e.Message}");
+				Code.Core.Safe.Report("TrueGod", e);
 				_autoSanctuaryInProgress = prevSuspended;
 				return null;
 			}
@@ -98,12 +98,12 @@ namespace Code.Realm
 					{
 						foreach (string elementId in godData.UnlockedElements)
 						{
-							try { CultivationData.UnlockElement(god, elementId); } catch (Exception) { }
+							Code.Core.Safe.Run("TrueGod", () => { CultivationData.UnlockElement(god, elementId); });
 						}
 						geneCount = CultivationData.GetUnlockedElements(god)?.Count ?? 0;
 					}
 				}
-				catch (Exception) { }
+				catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); }
 
 				bool hasGenome = false;
 				try
@@ -117,12 +117,12 @@ namespace Code.Realm
 						hasGenome = true;
 					}
 				}
-				catch (Exception) { }
+				catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); }
 
 				bool hasProto = false;
-				try { hasProto = Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(god); } catch (Exception) { }
+				Code.Core.Safe.Run("TrueGod", () => { hasProto = Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(god); });
 
-				try { if (!CultivationData.IsAwakened(god)) CultivationData.SetAwakened(god, true); } catch (Exception) { }
+				Code.Core.Safe.Run("TrueGod", () => { if (!CultivationData.IsAwakened(god)) CultivationData.SetAwakened(god, true); });
 
 				if (!string.IsNullOrEmpty(godData.ActorUid)) UnitIdentity.SetUid(god, godData.ActorUid);
 
@@ -134,9 +134,7 @@ namespace Code.Realm
 				}
 			}
 			catch (Exception ex)
-			{
-				DSDebug.Warning("[真神放置] 放置后校验异常: " + ex.Message);
-			}
+			{ Code.Core.Safe.Report("TrueGod", ex); }
 		}
 		private static void FinalizeSpawnedGod(Actor god, TrueGodData godData, string bornSource)
 		{
@@ -175,9 +173,9 @@ namespace Code.Realm
 					}
 					Code.Realm.AbilityCodex.AbilityCodexEntry godEntry = Code.Realm.AbilityCodex.AbilityCodexIdentity.Get(god);
 				}
-				catch (System.Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 放置超能恢复异常: " + ex.Message); }
+				catch (System.Exception ex) { Code.Core.Safe.Report("TrueGod", ex); }
 
-				try { if (!CultivationData.IsAwakened(god)) CultivationData.SetAwakened(god, true); } catch { }
+				Code.Core.Safe.Run("TrueGod", () => { if (!CultivationData.IsAwakened(god)) CultivationData.SetAwakened(god, true); });
 
 				try
 				{
@@ -192,12 +190,10 @@ namespace Code.Realm
 						}
 					}
 				}
-				catch { }
+				catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); }
 			}
 			catch (System.Exception ex)
-			{
-				Code.Core.DSDebug.Warning("[GeneCultivation] 放置收尾异常: " + ex.Message);
-			}
+			{ Code.Core.Safe.Report("TrueGod", ex); }
 		}
 
 		public static bool HasSanctuaryRecord(string name)
@@ -210,7 +206,7 @@ namespace Code.Realm
 				if (string.IsNullOrEmpty(baseName)) baseName = name;
 				return _globalData.TrueGods.Any(g => g.Name == name || g.Name == baseName);
 			}
-			catch (Exception) { return false; }
+			catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); return false; }
 		}
 
 		public static bool IsSanctuaryBorn(Actor actor)
@@ -223,7 +219,7 @@ namespace Code.Realm
 				string v = null;
 				return data.custom_data_string.TryGetValue("ds_sanctuary_born", out v) && v == "sanctuary";
 			}
-			catch { return false; }
+			catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); return false; }
 		}
 
 		private static Actor RestoreFullSnapshot(TrueGodData godData)
@@ -253,7 +249,7 @@ namespace Code.Realm
 							subspeciesData = null;
 						}
 					}
-					catch (Exception) { subspeciesData = null; }
+					catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); subspeciesData = null; }
 				}
 
 				var ms = Code.Core.DSReflectionHelper.GetMapStats();
@@ -311,7 +307,7 @@ namespace Code.Realm
 						if (!string.IsNullOrEmpty(godData.Race) && AssetManager.actor_library.get(godData.Race) != null)
 							data.asset_id = godData.Race;
 					}
-					catch { }
+					catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); }
 					DSDebug.Warning($"[真神恢复] {godData.Name} 缺少亚种快照，已清空外来亚种引用并回退种族 {data.asset_id}");
 				}
 				else if (!string.IsNullOrEmpty(data.asset_id))
@@ -325,7 +321,7 @@ namespace Code.Realm
 								data.asset_id = godData.Race;
 						}
 					}
-					catch { }
+					catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); }
 				}
 
 				Actor restored = World.world.units.loadObject(data);
@@ -333,14 +329,14 @@ namespace Code.Realm
 				if (restored == null) restored = GetActorById(data.id);
 				if (restored != null && !restored.isAlive())
 				{
-					try { restored.revive(); } catch (Exception) { }
-					try { World.world.units.somethingChanged(); } catch (Exception) { }
+					Code.Core.Safe.Run("TrueGod", () => { restored.revive(); });
+					Code.Core.Safe.Run("TrueGod", () => { World.world.units.somethingChanged(); });
 					DSDebug.Verbose($"[真神恢复] {godData.Name} 载入后处于死亡态，已强制复活（revive）");
 				}
 				if (restored == null || !restored.isAlive())
 				{
 					_lastRestoreError = "loadObject 返回 null 或对象无法恢复为存活状态";
-					try { if (restored != null) World.world.units.removeObject(restored); } catch (Exception) { }
+					Code.Core.Safe.Run("TrueGod", () => { if (restored != null) World.world.units.removeObject(restored); });
 					return null;
 				}
 				try
@@ -352,13 +348,13 @@ namespace Code.Realm
 						DSDebug.Verbose($"[真神恢复] {godData.Name} 快照种族={data.asset_id} 亚种快照={(subspeciesData != null ? (subspeciesData.species_id ?? "?") : "null")} → 实得种族={gotAsset} 亚种={gotSub} 皮肤={restored.subspecies?.data?.skin_id ?? -1}");
 					}
 				}
-				catch { }
+				catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); }
 				return restored;
 			}
 			catch (Exception e)
 			{
 				_lastRestoreError = e.GetType().Name + ": " + e.Message;
-				DSDebug.Warning($"[TrueGodManager] 整档恢复异常: {_lastRestoreError}");
+				Code.Core.Safe.Report("TrueGod", e);
 				return null;
 			}
 		}
@@ -376,7 +372,7 @@ namespace Code.Realm
 					if (a != null && a.getID() == id) return a;
 				}
 			}
-			catch (Exception) { }
+			catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); }
 			return null;
 		}
 
@@ -420,7 +416,7 @@ namespace Code.Realm
 				{
 					foreach (string elementId in godData.UnlockedElements)
 					{
-						try { CultivationData.UnlockElement(god, elementId); } catch (Exception) { }
+						Code.Core.Safe.Run("TrueGod", () => { CultivationData.UnlockElement(god, elementId); });
 					}
 				}
 
@@ -433,7 +429,7 @@ namespace Code.Realm
 			}
 			catch (Exception e)
 			{
-				DSDebug.Warning($"[TrueGodManager] 生成真神失败: {e.Message}");
+				Code.Core.Safe.Report("TrueGod", e);
 				return null;
 			}
 		}
@@ -457,7 +453,7 @@ namespace Code.Realm
 						Code.Data.SystemManagerExtensions.SetName(sp, string.Format(UI.UILocalization.Get("species_descendant"), subTitle));
 					}
 				}
-				catch (Exception) { }
+				catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); }
 
 				sp.nucleus.reset();
 				foreach (ChromosomeData cd in genome)
@@ -478,7 +474,7 @@ namespace Code.Realm
 							((List<int>)ampField.GetValue(chr)).AddRange(cd.super_loci);
 						}
 					}
-					catch (Exception) { }
+					catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); }
 					try
 					{
 						var emptyField = typeof(Chromosome).GetField("_loci_empty",
@@ -488,7 +484,7 @@ namespace Code.Realm
 							((List<int>)emptyField.GetValue(chr)).AddRange(cd.void_loci);
 						}
 					}
-					catch (Exception) { }
+					catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); }
 					sp.nucleus.addChromosome(chr);
 				}
 				sp.nucleus.setDirty();
@@ -497,9 +493,7 @@ namespace Code.Realm
 				DSDebug.Verbose($"[TrueGodManager] 真神 {god.getName()} 基因序列已复刻（{genome.Count} 条染色体）");
 			}
 			catch (Exception e)
-			{
-				DSDebug.Warning($"[TrueGodManager] 恢复基因序列失败: {e.Message}");
-			}
+			{ Code.Core.Safe.Report("TrueGod", e); }
 		}
 
 		private static void RestoreTraits(Actor god, List<string> traits)
@@ -509,7 +503,7 @@ namespace Code.Realm
 			{
 				if (string.IsNullOrEmpty(traitId)) continue;
 				try { god.addTrait(traitId, false); }
-				catch (Exception) { }
+				catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); }
 			}
 		}
 
@@ -521,7 +515,7 @@ namespace Code.Realm
 				if (data == null || data.saved_traits == null) return null;
 				return new List<string>(data.saved_traits);
 			}
-			catch (Exception) { return null; }
+			catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); return null; }
 		}
 
 		private static string ReadDivineName(Actor actor, string key)
@@ -532,7 +526,7 @@ namespace Code.Realm
 				if (data == null || data.custom_data_string == null) return null;
 				return data.custom_data_string.TryGetValue(key, out string v) ? v : null;
 			}
-			catch (Exception) { return null; }
+			catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); return null; }
 		}
 
 		private static string ReadAssetId(Actor actor)
@@ -544,7 +538,7 @@ namespace Code.Realm
 				if (data == null) return null;
 				return string.IsNullOrEmpty(data.asset_id) ? null : data.asset_id;
 			}
-			catch (Exception) { return null; }
+			catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); return null; }
 		}
 
 		private static string PickRandomRaceId()
@@ -563,7 +557,7 @@ namespace Code.Realm
 				}
 				return null;
 			}
-			catch (Exception) { return null; }
+			catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); return null; }
 		}
 
 		private static WorldTile FindSpawnTile()
@@ -587,7 +581,7 @@ namespace Code.Realm
 				}
 				return null;
 			}
-			catch (Exception) { return null; }
+			catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); return null; }
 		}
 	}
 }

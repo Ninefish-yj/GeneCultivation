@@ -12,26 +12,26 @@ namespace Code.UI
         public static void OnEnable_Postfix(UnitWindow __instance)
         {
             Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] OnEnable触发";
-            try { TryRefresh(__instance); } catch { }
+            Code.Core.Safe.Run("UnitGeneTabPatches", () => { TryRefresh(__instance); });
         }
 
         public static void ShowInfo_Postfix(UnitWindow __instance)
         {
             Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] showInfo触发";
-            try { TryRefresh(__instance); } catch { }
+            Code.Core.Safe.Run("UnitGeneTabPatches", () => { TryRefresh(__instance); });
         }
 
         public static void ShowStatsRows_Postfix(UnitWindow __instance)
         {
             Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] showStatsRows触发";
-            try { TryRefresh(__instance); } catch { }
+            Code.Core.Safe.Run("UnitGeneTabPatches", () => { TryRefresh(__instance); });
         }
 
         public static void OnDisable_Postfix(UnitWindow __instance)
         {
-            try { UnitGeneTab.ForceDefaultTab(__instance); } catch { }
-            try { UnitGeneTabPanel.Hide(); } catch { }
-            try { UnitOwnStatsRows.ClearOwnRows(); } catch { }
+            Code.Core.Safe.Run("UnitGeneTabPatches", () => { UnitGeneTab.ForceDefaultTab(__instance); });
+            Code.Core.Safe.Run("UnitGeneTabPatches", () => { UnitGeneTabPanel.Hide(); });
+            Code.Core.Safe.Run("UnitGeneTabPatches", () => { UnitOwnStatsRows.ClearOwnRows(); });
         }
 
         private static void TryRefresh(UnitWindow window)
@@ -52,7 +52,7 @@ namespace Code.UI
 
                 int frame = UnityEngine.Time.frameCount;
                 long id = 0L;
-                try { id = actor.getID(); } catch { }
+                Code.Core.Safe.Run("UnitGeneTabPatches", () => { id = actor.getID(); });
                 if (frame == _lastRefreshFrame && id != 0L && id == _lastRefreshActorId)
                 {
                     Code.Realm.Genome.GenomeBridgeDiag.P3Diag = "[P3] TryRefresh 帧去重";
@@ -64,9 +64,7 @@ namespace Code.UI
                 UnitGeneTab.Refresh(window);
             }
             catch (System.Exception ex)
-            {
-                Code.Core.DSDebug.Verbose("[GeneCultivation] UnitGeneTabPatches 异常: " + ex.Message);
-            }
+            { Code.Core.Safe.Report("UnitGeneTabPatches", ex); }
         }
     }
 }

@@ -90,7 +90,7 @@ namespace Code.UI
                     }
                 }
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("DebugPanel", __safeEx); }
 
             if (!_visible)
                 return;
@@ -235,7 +235,7 @@ namespace Code.UI
 
         private static int PerfMeterSafe(System.Func<int> getter)
         {
-            try { return getter(); } catch { return -1; }
+            try { return getter(); } catch (System.Exception __safeEx) { Code.Core.Safe.Report("DebugPanel", __safeEx); return -1; }
         }
 
 
@@ -358,7 +358,7 @@ namespace Code.UI
                     Code.Combat.Fx.CombatFxDirector.ClearAll();
                     SetStatus("已清空全部特效演出");
                 }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 清空特效异常: " + e.Message); SetStatus("清空特效失败"); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
@@ -366,7 +366,7 @@ namespace Code.UI
             if (GUILayout.Button("清空代价账本", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try { Code.Realm.AbilityCodex.AbilityCostLedger.Clear(); SetStatus("已清空代价账本"); }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 清账本异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
@@ -374,7 +374,7 @@ namespace Code.UI
             if (GUILayout.Button("清空瞬移冷却表", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try { Code.Realm.AbilityCodex.AbilityShift.Clear(); SetStatus("已清空瞬移冷却表"); }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 清冷却表异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
@@ -385,12 +385,12 @@ namespace Code.UI
             if (GUILayout.Button("复位年度管线", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try { AnnualTickManager.ResetYearTracker(); SetStatus("年度管线已复位"); }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 复位年度管线异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             if (GUILayout.Button("重置纪元", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try { RealmJudge.ResetEras(); SetStatus("纪元历史已重置"); }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 重置纪元异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
@@ -398,7 +398,7 @@ namespace Code.UI
             if (GUILayout.Button("切换超神纪元", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try { RealmJudge.SwitchToTrueGodEra(); SetStatus("已尝试切换超神纪元（无真神则锁定）"); }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 切换纪元异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             if (GUILayout.Button("召神下凡×1", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
@@ -407,7 +407,7 @@ namespace Code.UI
                     int n = Code.Realm.TrueGodManager.ReturnGodToWorld(1);
                     SetStatus(n > 0 ? $"已召回 {n} 位神下凡" : "召回失败（归档池为空）");
                 }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 召神下凡异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
@@ -419,7 +419,7 @@ namespace Code.UI
                     string name = Code.Realm.TrueGodManager.TrySummonRandomGod();
                     SetStatus(!string.IsNullOrEmpty(name) ? $"已召出: {name}" : "召神失败（归档池为空）");
                 }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 随机召神异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
@@ -427,12 +427,12 @@ namespace Code.UI
             if (GUILayout.Button("重建组织列表", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try { Code.Sect.SectManager.RebuildFromActors(); SetStatus("组织列表已按单位重建"); }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 重建组织异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             if (GUILayout.Button("清空运行时组织", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try { Code.Sect.SectManager.ClearRuntime(); SetStatus("运行时组织已清空"); }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 清空组织异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
@@ -440,12 +440,12 @@ namespace Code.UI
             if (GUILayout.Button("重置全局统计", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try { DSGlobalStats.Reset(); SetStatus("全局统计计数器已重置"); }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 重置统计异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             if (GUILayout.Button("复位先驱名录", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try { RealmJudge.ResetPioneers(); SetStatus("先驱名录已复位"); }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 复位先驱异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
@@ -453,12 +453,12 @@ namespace Code.UI
             if (GUILayout.Button("清空所有真神", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try { Code.Realm.TrueGodManager.ClearAllTrueGods(); SetStatus("所有真神已清空"); }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 清空真神异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             if (GUILayout.Button("重建维度居民", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try { Code.Dimension.DimensionRealmManager.RebuildInhabitants(); SetStatus("维度居民列表已重建"); }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 重建维度居民异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
@@ -466,7 +466,7 @@ namespace Code.UI
             if (GUILayout.Button("重建阶位名额缓存", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try { RealmJudge.RebuildTierCountCache(); SetStatus("阶位名额缓存已重建"); }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 重建名额缓存异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
         }
@@ -493,9 +493,7 @@ namespace Code.UI
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[DebugPanel] 强制战斗异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("DebugPanel", e); }
         }
 
         private void ForceAllUnitsFight()
@@ -526,9 +524,7 @@ namespace Code.UI
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[DebugPanel] 全场强制战斗异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("DebugPanel", e); }
         }
 
         private static void EnsureWildKingdom(Actor unit)
@@ -540,7 +536,7 @@ namespace Code.UI
                 var wild = World.world.kingdoms_wild.get(unit.asset.kingdom_id_wild);
                 if (wild != null) unit.setKingdom(wild);
             }
-            catch (Exception e) { DSDebug.Verbose("[DebugPanel] 回退野生王国: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
         }
 
         private static void ForceHostile(Actor a, Actor b)
@@ -548,8 +544,8 @@ namespace Code.UI
             if (a == null || b == null || a == b) return;
             EnsureWildKingdom(a);
             EnsureWildKingdom(b);
-            try { if (!a.isInAggroList(b)) a.addAggro(b); } catch (Exception) { }
-            try { if (!b.isInAggroList(a)) b.addAggro(a); } catch (Exception) { }
+            Code.Core.Safe.Run("DebugPanel", () => { if (!a.isInAggroList(b)) a.addAggro(b); });
+            Code.Core.Safe.Run("DebugPanel", () => { if (!b.isInAggroList(a)) b.addAggro(a); });
         }
 
     }

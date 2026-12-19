@@ -1,4 +1,4 @@
-﻿
+
 using System;
 using Code.Data;
 using UnityEngine;
@@ -49,7 +49,7 @@ namespace Code.Core
             }
             catch (Exception e)
             {
-                DSDebug.Warning("[基因能量获取] 失败: " + e.Message);
+                Code.Core.Safe.Report("GeneEnergyCalculator", e);
                 return 0f;
             }
         }
@@ -83,7 +83,7 @@ namespace Code.Core
             }
             catch (Exception e)
             {
-                DSDebug.Warning("[基因能量计算] 计算失败: " + e.Message);
+                Code.Core.Safe.Report("GeneEnergyCalculator", e);
                 return 0f;
             }
         }
@@ -114,10 +114,7 @@ namespace Code.Core
 
                 return Mathf.Min(1.5f, totalBonus);
             }
-            catch
-            {
-                return 0f;
-            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GeneEnergyCalculator", __safeEx); return 0f; }
         }
 
         private static float GetEraMultiplier()
@@ -130,10 +127,7 @@ namespace Code.Core
                 float avgBonus = (eraEffect.CultivationBonus + eraEffect.CombatBonus + eraEffect.LifeRegenBonus) / 3f;
                 return 1f + avgBonus;
             }
-            catch
-            {
-                return 1f;
-            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GeneEnergyCalculator", __safeEx); return 1f; }
         }
 
         public static float GetDamageBonus(Actor actor)
@@ -203,7 +197,7 @@ namespace Code.Core
                 var eraEffect = Realm.RealmJudge.GetCurrentEraEffect();
                 return eraEffect != null ? eraEffect.CultivationBonus : 0f;
             }
-            catch { return 0f; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GeneEnergyCalculator", __safeEx); return 0f; }
         }
 
         public static float GetEraBreakthroughBonus()
@@ -213,7 +207,7 @@ namespace Code.Core
                 var eraEffect = Realm.RealmJudge.GetCurrentEraEffect();
                 return eraEffect != null ? eraEffect.BreakthroughBonus : 0f;
             }
-            catch { return 0f; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GeneEnergyCalculator", __safeEx); return 0f; }
         }
 
         public static float GetEraCombatBonus()
@@ -223,7 +217,7 @@ namespace Code.Core
                 var eraEffect = Realm.RealmJudge.GetCurrentEraEffect();
                 return eraEffect != null ? eraEffect.CombatBonus : 0f;
             }
-            catch { return 0f; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GeneEnergyCalculator", __safeEx); return 0f; }
         }
 
         public static float GetEraLifeRegenBonus()
@@ -233,7 +227,7 @@ namespace Code.Core
                 var eraEffect = Realm.RealmJudge.GetCurrentEraEffect();
                 return eraEffect != null ? eraEffect.LifeRegenBonus : 0f;
             }
-            catch { return 0f; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GeneEnergyCalculator", __safeEx); return 0f; }
         }
 
         public static float GetEraElementUnlockBonus()
@@ -243,7 +237,7 @@ namespace Code.Core
                 var eraEffect = Realm.RealmJudge.GetCurrentEraEffect();
                 return eraEffect != null ? eraEffect.ElementUnlockBonus : 0f;
             }
-            catch { return 0f; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GeneEnergyCalculator", __safeEx); return 0f; }
         }
 
     }

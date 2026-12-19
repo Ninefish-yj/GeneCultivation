@@ -82,7 +82,7 @@ namespace Code.Combat.Fx
                 if (p.Step != null)
                 {
                     try { p.Step.Invoke(p, step); }
-                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[CombatFxCore] Step: " + e.Message); }
+                    catch (System.Exception e) { Code.Core.Safe.Report("CombatFxCore", e); }
                 }
                 Vector2 bendOffset = Vector2.zero;
                 if (p.Curve != 0f)

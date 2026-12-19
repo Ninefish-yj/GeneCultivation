@@ -93,16 +93,14 @@ namespace Code.UI
                         var mi = AccessTools.Method(typeof(WindowMetaTabButtonsContainer), "refillTabsWithContent");
                         mi?.Invoke(scroll.tabs, null);
                     }
-                    catch { }
+                    catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitGeneTabPanel", __safeEx); }
                 }
 
                 bool onTab = scroll.tabs != null && scroll.tabs.isActiveTab(tab);
                 if (_container != null) _container.gameObject.SetActive(onTab);
             }
             catch (System.Exception ex)
-            {
-                Code.Core.DSDebug.Verbose("[GeneCultivation] UnitGeneTabPanel.Ensure 异常: " + ex.Message);
-            }
+            { Code.Core.Safe.Report("UnitGeneTabPanel", ex); }
         }
 
         internal static void ShowForActor(Actor actor, bool render)
@@ -115,7 +113,7 @@ namespace Code.UI
                 return;
             }
             try { Render(); }
-            catch (System.Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] UnitGeneTabPanel.Render 异常: " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("UnitGeneTabPanel", ex); }
         }
 
         internal static void Hide()
@@ -191,7 +189,7 @@ namespace Code.UI
                     var sc = _scrollRef != null ? _scrollRef.transform_content as RectTransform : null;
                     if (sc != null) sc.anchoredPosition = Vector2.zero;
                 }
-                catch { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitGeneTabPanel", __safeEx); }
                 return;
             }
 
@@ -279,10 +277,7 @@ namespace Code.UI
                 row.gameObject.SetActive(true);
             }
             catch (System.Exception e)
-            {
-                Code.Core.DSDebug.Verbose("[GeneCultivation] MakeBoostRow 改用原版样式失败，回退: " + e.Message);
-                MakeBoostRowFallback(childName, label, value);
-            }
+            { Code.Core.Safe.Report("UnitGeneTabPanel", e); }
         }
 
         private static void MakeBoostRowFallback(string childName, string label, string value)

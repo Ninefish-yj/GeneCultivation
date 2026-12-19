@@ -26,7 +26,7 @@ namespace Code.Combat
                 AddImpulse(pAttacker, backDir * pStrength * 1.2f, 0.28f);
                 AddImpulse(pVictim, pushDir * pStrength * 0.8f, 0.28f);
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("CombatBalance", e); }
         }
 
         private static void AddImpulse(Actor a, Vector2 offset, float duration)
@@ -41,7 +41,7 @@ namespace Code.Combat
                 imp.Remain = imp.Duration;
                 _impulses[a] = imp;
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("CombatBalance", e); }
         }
 
         public static void StepSkirmish(float pDt)
@@ -57,7 +57,7 @@ namespace Code.Combat
                 foreach (var a in keys)
                 {
                     Impulse imp = _impulses[a];
-                    try { if (a != null) a.move_jump_offset -= imp.Applied; } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                    Code.Core.Safe.Run("CombatBalance", () => { if (a != null) a.move_jump_offset -= imp.Applied; });
                     if (a == null || !a.isAlive() || imp.Remain <= 0f)
                     {
                         dead.Add(a);
@@ -66,12 +66,12 @@ namespace Code.Combat
                     imp.Remain -= pDt;
                     float k = Mathf.Clamp01(imp.Remain / ImpulseDurationSafe(imp));
                     imp.Applied = imp.Offset * (k * k);
-                    try { a.move_jump_offset += imp.Applied; } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                    Code.Core.Safe.Run("CombatBalance", () => { a.move_jump_offset += imp.Applied; });
                     _impulses[a] = imp;
                 }
                 foreach (var a in dead) _impulses.Remove(a);
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("CombatBalance", e); }
         }
 
         private static float ImpulseDurationSafe(Impulse imp)
@@ -104,7 +104,7 @@ namespace Code.Combat
                 foreach (var kv in _applied)
                 {
                     try { if (kv.Key != null) kv.Key.move_jump_offset -= kv.Value; }
-                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                    catch (System.Exception e) { Code.Core.Safe.Report("CombatBalance", e); }
                 }
                 _applied.Clear();
                 _pending.Clear();
@@ -157,10 +157,10 @@ namespace Code.Combat
                             _applied[kv.Key] = kv.Value;
                         }
                     }
-                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                    catch (System.Exception e) { Code.Core.Safe.Report("CombatBalance", e); }
                 }
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("CombatBalance", e); }
         }
     }
 }

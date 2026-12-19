@@ -87,7 +87,7 @@ namespace Code.UI
 						Code.Core.DSNotificationManager.NotifyInfo(UILocalization.Get("unit_move_to_sanctuary_fail"));
 					}
 				}
-				catch (System.Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 移入圣所异常: " + ex.Message); }
+				catch (System.Exception ex) { Code.Core.Safe.Report("AbilityCodexPanel", ex); }
 			}
 			GUILayout.EndHorizontal();
 		}
@@ -107,7 +107,7 @@ namespace Code.UI
 					}
 				}
 			}
-			catch (System.Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 补录入池异常: " + ex.Message); }
+			catch (System.Exception ex) { Code.Core.Safe.Report("AbilityCodexPanel", ex); }
 			Code.Core.DSNotificationManager.NotifyInfo(string.Format(UILocalization.Get("codex_rebackfill_done"), backfilled));
 		}
 
@@ -156,9 +156,7 @@ namespace Code.UI
 						}
 					}
 					catch (System.Exception dsSpawnEx)
-					{
-						Code.Core.DSDebug.Warning("[GeneCultivation] 圣所放置真神异常: " + dsSpawnEx.Message);
-					}
+					{ Code.Core.Safe.Report("AbilityCodexPanel", dsSpawnEx); }
 				}
 				if (PillBtn(UILocalization.Get("codex_delete"), _currentFontSize - 2, false, 48f))
 				{
@@ -210,9 +208,7 @@ namespace Code.UI
 						}
 					}
 					catch (System.Exception reinEx)
-					{
-						Code.Core.DSDebug.Warning("[GeneCultivation] 回归池召回异常: " + reinEx.Message);
-					}
+					{ Code.Core.Safe.Report("AbilityCodexPanel", reinEx); }
 				}
 				if (PillBtn(UILocalization.Get("codex_delete"), _currentFontSize - 2, false, 48f))
 				{

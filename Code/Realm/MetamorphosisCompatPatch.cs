@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Reflection;
 using HarmonyLib;
 using UnityEngine;
@@ -77,9 +77,7 @@ namespace Code.Realm
                 CultivationData.SyncFromTraits(pCloneTarget);
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation] MetamorphosisCompatPatch 异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("MetamorphosisCompatP", e); }
         }
     }
 }

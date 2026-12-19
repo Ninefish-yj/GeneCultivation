@@ -100,11 +100,11 @@ namespace Code.Realm.AbilityCodex
                 pActor.current_position = pTo;
                 pActor.current_tile = tile;
                 pActor.dirty_current_tile = true;
-                try { pActor.velocity = Vector3.zero; } catch { }
+                Code.Core.Safe.Run("AbilityShift", () => { pActor.velocity = Vector3.zero; });
             }
             catch (System.Exception e)
             {
-                Code.Core.DSDebug.Verbose("[Shift] move fail " + e.Message);
+                Code.Core.Safe.Report("AbilityShift", e);
                 return false;
             }
 
@@ -130,7 +130,7 @@ namespace Code.Realm.AbilityCodex
             {
                 float size = 1.0f;
                 try { if (pTarget.stats != null) size = Mathf.Max(0.5f, pTarget.stats["size"]); }
-                catch { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("AbilityShift", __safeEx); }
                 dist = Vector2.Distance(from, toward) - size - 0.4f;
             }
             else

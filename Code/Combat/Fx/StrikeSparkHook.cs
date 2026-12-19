@@ -16,7 +16,7 @@ namespace Code.Combat.Fx
         public static void Postfix(AttackData pData)
         {
             try { StrikeSpark.OnAttack(pData); }
-            catch (Exception ex) { DSDebug.Verbose("[StrikeSpark] melee: " + ex.Message); }
+            catch (Exception ex) { Code.Core.Safe.Report("StrikeSparkHook", ex); }
         }
     }
 
@@ -27,7 +27,7 @@ namespace Code.Combat.Fx
         public static void Postfix(AttackData pData)
         {
             try { StrikeSpark.OnAttack(pData); }
-            catch (Exception ex) { DSDebug.Verbose("[StrikeSpark] range: " + ex.Message); }
+            catch (Exception ex) { Code.Core.Safe.Report("StrikeSparkHook", ex); }
         }
     }
 }

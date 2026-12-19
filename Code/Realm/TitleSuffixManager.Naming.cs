@@ -34,7 +34,7 @@ namespace Code.Realm
                 ActorDataAccessor.GetData(actor).custom_data_string[ELEMENT_TITLE_KEY] = title ?? "";
                 InvalidateDisplayName(actor);
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("TitleSuffix", __safeEx); }
         }
 
 
@@ -112,7 +112,7 @@ namespace Code.Realm
                     break;
                 }
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("TitleSuffix", __safeEx); }
             return result;
         }
         public static string ExtractBaseName(string fullName)
@@ -144,7 +144,7 @@ namespace Code.Realm
                             fixedCount++;
                         }
                     }
-                    catch (Exception) { }
+                    catch (System.Exception __safeEx) { Code.Core.Safe.Report("TitleSuffix", __safeEx); }
                 }
                 if (fixedCount > 0)
                 {
@@ -152,9 +152,7 @@ namespace Code.Realm
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose("[GeneCultivation] 名字清洗跳过: " + e.Message);
-            }
+            { Code.Core.Safe.Report("TitleSuffix", e); }
             return fixedCount;
         }
         public static int SanitizeSubspeciesNames()
@@ -183,7 +181,7 @@ namespace Code.Realm
                     string rebuilt = clean + suffix;
                     if (rebuilt != sub.data.name)
                     {
-                        try { Code.Data.SystemManagerExtensions.SetName(sub, rebuilt); fixedCount++; } catch (Exception) { }
+                        Code.Core.Safe.Run("TitleSuffix", () => { Code.Data.SystemManagerExtensions.SetName(sub, rebuilt); fixedCount++; });
                     }
                 }
                 if (fixedCount > 0)
@@ -191,7 +189,7 @@ namespace Code.Realm
                     DSDebug.Warning($"[GeneCultivation] 已清洗 {fixedCount} 个亚种名（去掉写入的称号/境界装饰）");
                 }
             }
-            catch (Exception e) { DSDebug.Verbose("[GeneCultivation] 亚种名清洗跳过: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("TitleSuffix", e); }
             return fixedCount;
         }
         public static string GetBaseName(Actor actor)
@@ -204,10 +202,7 @@ namespace Code.Realm
                 string baseName = StripOurDecorations(data.name);
                 return string.IsNullOrEmpty(baseName) ? data.name : baseName;
             }
-            catch
-            {
-                return actor != null ? actor.getName() : "";
-            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("TitleSuffix", __safeEx); return actor != null ? actor.getName() : ""; }
         }
     }
 }

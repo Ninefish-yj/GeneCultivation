@@ -97,7 +97,7 @@ namespace Code.Realm.AbilityCodex
                     TryEvolve(actor, out evolved);
                 }
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[GeneCultivation] 超能进化扫掠异常: " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("AbilityCodexEvolutio", e); }
         }
     }
 }

@@ -102,9 +102,7 @@ namespace Code.Core
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Error($"全局年度结算步骤 {step} 异常: {e.Message}\n{e.StackTrace}");
-            }
+            { Code.Core.Safe.Report("AnnualTick", e); }
 
             _annualStep = NextStep(step);
             if (_annualStep == AnnualStep.Done)
@@ -146,13 +144,13 @@ namespace Code.Core
                 CleanupInactiveCultivators();
                 Events.EventHooks.CheckAndHookNewActors();
 
-                try { CheckDominatorAlive(); } catch (Exception e) { DSDebug.Warning($"主宰存活检查异常: {e.Message}"); }
+                try { CheckDominatorAlive(); } catch (Exception e) { Code.Core.Safe.Report("AnnualTick", e); }
 
                 Events.EventHooks.OnAnnualTick();
 
-                try { Code.Realm.ReligionRecallRite.BackfillAll(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 仪式补齐异常: " + dsEx.Message); }
+                Code.Core.Safe.Run("AnnualTick", () => { Code.Realm.ReligionRecallRite.BackfillAll(); });
                         try { Code.Realm.PantheonSummon.AnnualSummonCheck(); }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 神名念诵异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("AnnualTick", dsEx); }
             }
             finally { PerfMeter.End(PerfMeter.Section.AnnualMisc, t0); }
         }
@@ -169,7 +167,7 @@ namespace Code.Core
             long t0 = PerfMeter.Begin();
             try
             {
-                try { Code.Combat.DSTerrainDestruction.CoolOldLava(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                Code.Core.Safe.Run("AnnualTick", () => { Code.Combat.DSTerrainDestruction.CoolOldLava(); });
             }
             finally { PerfMeter.End(PerfMeter.Section.AnnualLava, t0); }
         }
@@ -180,7 +178,7 @@ namespace Code.Core
             try
             {
                 try { Code.Realm.AbilityCodex.AbilityCodexEvolution.AnnualSweep(); }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 超能进阶年度扫描异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("AnnualTick", dsEx); }
             }
             finally { PerfMeter.End(PerfMeter.Section.AnnualProtoEvo, t0); }
         }
@@ -199,7 +197,7 @@ namespace Code.Core
                 }
                 snapshot = filtered;
             }
-            try { Code.Sect.SectManager.CleanupEmptySects(); } catch (Exception) { }
+            Code.Core.Safe.Run("AnnualTick", () => { Code.Sect.SectManager.CleanupEmptySects(); });
             bool runBackfill = snapshot.Count < 200 || (year % 3 == 0);
             EnqueueUnitSettlement(snapshot, runBackfill);
         }
@@ -229,13 +227,13 @@ namespace Code.Core
                 AutoFoundSects();
 
                 try { Realm.ConscriptionService.OnAnnualTick(new List<long>(_activeCultivatorIds)); }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 强制入伍年度扫描异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("AnnualTick", dsEx); }
 
                 try { Realm.HighTierAggroService.OnAnnualTick(new List<long>(_activeCultivatorIds)); }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 高阶强制仇恨年度扫描异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("AnnualTick", dsEx); }
 
                 try { Realm.OrphanKingdomService.OnAnnualTick(); }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 王国兜底年度扫描异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("AnnualTick", dsEx); }
             }
             finally { PerfMeter.End(PerfMeter.Section.AnnualTitle, t0); }
         }
@@ -272,9 +270,7 @@ namespace Code.Core
                     );
                 }
                 catch (Exception e)
-                {
-                    DSDebug.Warning($"纪元更迭通知失败: {e.Message}");
-                }
+                { Code.Core.Safe.Report("AnnualTick", e); }
             }
         }
 

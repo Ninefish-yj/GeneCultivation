@@ -81,7 +81,7 @@ namespace Code.Data
             string cur;
             d0.custom_data_string.TryGetValue(K_GENE_UNLOCKED, out cur);
             d0.custom_data_string[K_GENE_UNLOCKED] = string.IsNullOrEmpty(cur) ? geneId : cur + "," + geneId;
-            try { Code.Realm.Genome.GenomeEffects.InvalidateCache(actor); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+            Code.Core.Safe.Run("CultivationData", () => { Code.Realm.Genome.GenomeEffects.InvalidateCache(actor); });
         }
 
         public static int GetGeneCombatKills(Actor actor) { return GetCustomInt(actor, K_GENE_COMBAT_KILLS); }
@@ -95,7 +95,7 @@ namespace Code.Data
         public static void AddGeneAbilityUse(Actor actor)
         {
             SetCustomInt(actor, K_GENE_ABILITY_USES, GetGeneAbilityUses(actor) + 1);
-            try { DSGlobalStats.IncrementAbilityUseCount(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] AddGeneAbilityUse 异常: " + dsEx.Message); }
+            Code.Core.Safe.Run("CultivationData", () => { DSGlobalStats.IncrementAbilityUseCount(); });
         }
         public static int GetGeneContinuousYears(Actor actor) { return GetCustomInt(actor, K_GENE_CONTINUOUS_YEARS); }
         public static void AddGeneContinuousYear(Actor actor) { SetCustomInt(actor, K_GENE_CONTINUOUS_YEARS, GetGeneContinuousYears(actor) + 1); }
@@ -228,7 +228,7 @@ namespace Code.Data
             unlocked.Add(elementId);
             data.custom_data_string[K_ELEMENTS_UNLOCKED] = string.Join(",", unlocked);
 
-            try { Code.Realm.TitleSuffixManager.UpdateTitleSuffix(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] UnlockElement 异常: " + dsEx.Message); }
+            Code.Core.Safe.Run("CultivationData", () => { Code.Realm.TitleSuffixManager.UpdateTitleSuffix(actor); });
             return true;
         }
 
@@ -271,7 +271,7 @@ namespace Code.Data
             if (!changed) return false;
             data.custom_data_string[K_ELEMENTS_UNLOCKED] = string.Join(",", result);
             _unlockedCache.Remove(actor.getID());
-            try { Code.Realm.Genome.GenomeEffects.InvalidateCache(actor); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+            Code.Core.Safe.Run("CultivationData", () => { Code.Realm.Genome.GenomeEffects.InvalidateCache(actor); });
             return true;
         }
 
@@ -298,7 +298,7 @@ namespace Code.Data
             PurgeUnlockedKey(data, K_GENE_UNLOCKED);
 
             _unlockedCache.Remove(actor.getID());
-            try { Code.Realm.Genome.GenomeEffects.InvalidateCache(actor); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+            Code.Core.Safe.Run("CultivationData", () => { Code.Realm.Genome.GenomeEffects.InvalidateCache(actor); });
         }
 
         private static void PurgeUnlockedKey(ActorData data, string key)

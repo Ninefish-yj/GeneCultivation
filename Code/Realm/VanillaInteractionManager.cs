@@ -111,7 +111,7 @@ namespace Code.Realm
                     }
                 }
             }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] GetIntelligence 异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("VanillaInteraction", dsEx); }
             float intel = 1f;
             if (actor.hasTrait(V_SMART)) intel += 2f;
             if (actor.hasTrait(V_GENIUS)) intel += 5f;
@@ -173,7 +173,7 @@ namespace Code.Realm
                     mult += eraEffect.CultivationBonus;
                 }
             }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] GetCultivationSpeedMultiplier 异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("VanillaInteraction", dsEx); }
 
             var unlockedElements = CultivationData.GetUnlockedElements(actor);
             if (unlockedElements != null)
@@ -235,9 +235,7 @@ namespace Code.Realm
                 }
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation] 应用寿命加成失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("VanillaInteraction", e); }
         }
 
 

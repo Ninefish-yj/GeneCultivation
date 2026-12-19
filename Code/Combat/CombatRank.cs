@@ -1,4 +1,4 @@
-﻿
+
 using System;
 using Code.UI;
 using Code.Core;
@@ -22,13 +22,13 @@ namespace Code.Combat
                 _attackedByField = typeof(Actor).GetField("attackedBy",
                     System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("CombatRank", __safeEx); }
             try
             {
                 _getAttackedByMethod = typeof(Actor).GetMethod("GetAttackedBy",
                     System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("CombatRank", __safeEx); }
         }
 
         public static float GetDamageReduction(int defenderTier, int attackerTier)
@@ -70,14 +70,14 @@ namespace Code.Combat
             {
                 if (_attackedByField != null) attackerObj = _attackedByField.GetValue(actor) as BaseSimObject;
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("CombatRank", __safeEx); }
             if (attackerObj == null)
             {
                 try
                 {
                     if (_getAttackedByMethod != null) attackerObj = _getAttackedByMethod.Invoke(actor, null) as BaseSimObject;
                 }
-                catch { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("CombatRank", __safeEx); }
             }
             if (attackerObj == null)
             {
@@ -115,7 +115,7 @@ namespace Code.Combat
         {
             if (actor == null) return 0f;
             try { return actor.getHealth(); }
-            catch { return 0f; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("CombatRank", __safeEx); return 0f; }
         }
 
         private static void HealActor(Actor actor, float amount)
@@ -128,7 +128,7 @@ namespace Code.Combat
                 int newHp = Mathf.Min(current + (int)amount, maxHp);
                 actor.setHealth(newHp);
             }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] HealActor 异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("CombatRank", dsEx); }
         }
 
     }

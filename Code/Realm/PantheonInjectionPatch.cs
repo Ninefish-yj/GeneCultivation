@@ -21,9 +21,7 @@ namespace Code.Realm
                 }
             }
             catch (System.Exception ex)
-            {
-                Code.Core.DSDebug.Warning("[GeneCultivation] 神系回归注入异常: " + ex.Message);
-            }
+            { Code.Core.Safe.Report("PantheonInjectionPat", ex); }
         }
     }
 }

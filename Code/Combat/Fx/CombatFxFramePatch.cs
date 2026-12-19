@@ -24,11 +24,7 @@ namespace Code.Combat.Fx
                 Skipped = CombatFxCinema.SkipFrame();
                 return !Skipped;
             }
-            catch
-            {
-                Skipped = false;
-                return true;
-            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("CombatFx", __safeEx); Skipped = false; return true; }
         }
 
         private static void Postfix()
@@ -45,7 +41,7 @@ namespace Code.Combat.Fx
                         + " ev=" + PxStage.EvictCount + " dr=" + PxStage.DropCount;
                     Code.Core.BootTrace.Beat("frame " + ws);
                 }
-                catch (System.Exception) { Code.Core.BootTrace.Beat("frame"); }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("CombatFx", __safeEx); Code.Core.BootTrace.Beat("frame"); }
                 float nowReal = Time.unscaledTime;
                 float elapsed = _lastTickReal < 0f ? 0f : Mathf.Max(0f, nowReal - _lastTickReal);
                 _lastTickReal = nowReal;
@@ -90,15 +86,15 @@ namespace Code.Combat.Fx
                         long balT0 = Code.Core.PerfMeter.Begin();
                         try
                         {
-                            try { Code.Combat.CombatBalance.StepSkirmish(dt); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                            try { Code.Combat.CombatBalance.StepSeparation(UnityEngine.Time.realtimeSinceStartup); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                            Code.Core.Safe.Run("CombatFx", () => { Code.Combat.CombatBalance.StepSkirmish(dt); });
+                            Code.Core.Safe.Run("CombatFx", () => { Code.Combat.CombatBalance.StepSeparation(UnityEngine.Time.realtimeSinceStartup); });
                         }
                         finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.Balance, balT0); }
 
                         long auraT0 = Code.Core.PerfMeter.Begin();
                         try
                         {
-                            try { Code.Combat.VirtualWeaponSystem.SweepDroppedBlades(UnityEngine.Time.realtimeSinceStartup); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                            Code.Core.Safe.Run("CombatFx", () => { Code.Combat.VirtualWeaponSystem.SweepDroppedBlades(UnityEngine.Time.realtimeSinceStartup); });
                         }
                         finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxAura, auraT0); }
 

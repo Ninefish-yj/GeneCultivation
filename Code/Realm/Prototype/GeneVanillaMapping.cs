@@ -41,9 +41,7 @@ namespace Code.Realm.Prototype
                 }
             }
             catch (System.Exception dsEx)
-            {
-                DSDebug.Verbose("[GeneCultivation] GeneVanillaMapping 采集原版基因异常: " + dsEx.Message);
-            }
+            { Code.Core.Safe.Report("GeneVanillaMapping", dsEx); }
             return result;
         }
 
@@ -58,7 +56,7 @@ namespace Code.Realm.Prototype
                     if (int.TryParse(suffix, out int level)) return Mathf.Clamp(level, 1, 5);
                 }
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GeneVanillaMapping", __safeEx); }
             return 1;
         }
 

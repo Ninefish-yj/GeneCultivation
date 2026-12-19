@@ -26,9 +26,7 @@ namespace Code.UI
                 UnitOwnStatsRows.AddRow(__instance, "战力", value);
             }
             catch (Exception ex)
-            {
-                DSDebug.Verbose("[GeneCultivation] 战力行异常: " + ex.Message);
-            }
+            { Code.Core.Safe.Report("UnitWindowPowerRow", ex); }
         }
     }
 }

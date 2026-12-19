@@ -32,7 +32,7 @@ namespace Code.UI
                 {
                     float v;
                     try { v = actor.stats[CoreStatIds[i]]; }
-                    catch (Exception) { continue; }
+                    catch (System.Exception __safeEx) { Code.Core.Safe.Report("GeneBoostSummary", __safeEx); continue; }
                     if (float.IsNaN(v) || float.IsInfinity(v)) continue;
                     list.Add(new BoostLine
                     {
@@ -43,7 +43,7 @@ namespace Code.UI
                 }
                 return list.Count > 0 ? list : null;
             }
-            catch (Exception) { return null; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GeneBoostSummary", __safeEx); return null; }
         }
 
         public static List<BoostLine> Summarize(Actor actor)

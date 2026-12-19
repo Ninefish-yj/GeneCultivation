@@ -1,4 +1,4 @@
-﻿
+
 using UnityEngine;
 using NeoModLoader.api;
 
@@ -82,9 +82,7 @@ namespace Code.Core
                 DSDebug.Verbose("[GeneCultivation] 状态效果注册完成，共8个状态效果");
             }
             catch (System.Exception e)
-            {
-                DSDebug.Error("[GeneCultivation] 技能状态效果注册失败: " + e.Message + "\n" + e.StackTrace);
-            }
+            { Code.Core.Safe.Report("DSStatusAsset", e); }
         }
 
         private static void RegisterStatus(string id, string iconPath, string localeId, string localeDesc, float defaultDuration)
@@ -110,9 +108,7 @@ namespace Code.Core
                 DSDebug.Verbose("[GeneCultivation] 状态效果注册成功: " + id);
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation] 状态效果注册失败 " + id + ": " + e.Message);
-            }
+            { Code.Core.Safe.Report("DSStatusAsset", e); }
         }
 
     }

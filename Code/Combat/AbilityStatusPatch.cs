@@ -69,7 +69,7 @@ namespace Code.Combat
                     (CultivationData.IsAscended(__instance) || Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(__instance)))
                 {
                     try { Code.Realm.AbilityCodex.AbilitySystemManager.NotifyHit(from, __instance); }
-                    catch (System.Exception dsNx) { Code.Core.DSDebug.Verbose("[AbilitySystem] " + dsNx.Message); }
+                    catch (System.Exception dsNx) { Code.Core.Safe.Report("AbilityStatusPatch", dsNx); }
                 }
 
                 if (from != null && damage > 0f)
@@ -80,12 +80,12 @@ namespace Code.Combat
                             __instance.getMaxHealth());
                         if (mul < 1f) pDamage = damage * mul;
                     }
-                    catch (System.Exception dsExR) { Code.Core.DSDebug.Verbose("[ReadBlock] " + dsExR.Message); }
+                    catch (System.Exception dsExR) { Code.Core.Safe.Report("AbilityStatusPatch", dsExR); }
                 }
 
                 if (__instance != null && CultivationData.IsAscended(__instance))
                 {
-                    try { GeneMutationSystem.CombatMutationCheck(__instance); } catch { }
+                    Code.Core.Safe.Run("AbilityStatusPatch", () => { GeneMutationSystem.CombatMutationCheck(__instance); });
                 }
 
                 if (from != null && __instance != null && CultivationData.IsAscended(from) && CultivationData.IsAscended(__instance))
@@ -106,7 +106,7 @@ namespace Code.Combat
                         {
                             float maxHp = __instance.getMaxHealth();
                             if (maxHp > 0f && damage > maxHp * 0.005f) damage = maxHp * 0.005f;
-                        } catch { }
+                        } catch (System.Exception __safeEx) { Code.Core.Safe.Report("AbilityStatusPatch", __safeEx); }
                     }
                 }
 
@@ -131,7 +131,7 @@ namespace Code.Combat
                             damage *= 2f;
                         }
                     }
-                    catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 暴击应用失败: " + dsEx.Message); }
+                    catch (System.Exception dsEx) { Code.Core.Safe.Report("AbilityStatusPatch", dsEx); }
 
                     try
                     {
@@ -148,7 +148,7 @@ namespace Code.Combat
                             damage *= (1f + berserk);
                         }
                     }
-                    catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 潜能暴走应用失败: " + dsEx.Message); }
+                    catch (System.Exception dsEx) { Code.Core.Safe.Report("AbilityStatusPatch", dsEx); }
 
                 }
 
@@ -164,7 +164,7 @@ namespace Code.Combat
                         float geneDmgRed = Code.Realm.GeneExpressionSystem.GetIndividualEffectSum(__instance, Code.Realm.GeneEffectType.DamageReduction, 0.5f);
                         if (geneDmgRed > 0f) damage *= Mathf.Max(0.05f, 1f - geneDmgRed);
                     }
-                    catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 基因减伤应用失败: " + dsEx.Message); }
+                    catch (System.Exception dsEx) { Code.Core.Safe.Report("AbilityStatusPatch", dsEx); }
 
                 }
 
@@ -172,7 +172,7 @@ namespace Code.Combat
                 {
                     float geneLifesteal = 0f;
                     try { geneLifesteal = Code.Realm.GeneExpressionSystem.GetIndividualEffectSum(from, Code.Realm.GeneEffectType.Lifesteal, 0.5f); }
-                    catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 基因吸血聚合失败: " + dsEx.Message); }
+                    catch (System.Exception dsEx) { Code.Core.Safe.Report("AbilityStatusPatch", dsEx); }
                     if (geneLifesteal > 0f)
                     {
                         float healAmount = damage * geneLifesteal;
@@ -189,7 +189,7 @@ namespace Code.Combat
                                     fromData.health = (int)newHp;
                                 }
                             }
-                            catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 基因吸血异常: " + dsEx.Message); }
+                            catch (System.Exception dsEx) { Code.Core.Safe.Report("AbilityStatusPatch", dsEx); }
                         }
                     }
                 }
@@ -225,7 +225,7 @@ namespace Code.Combat
                         || CultivationData.IsAscended(from);
                     if (isLockAttacker && !__instance.hasStatus("stunned"))
                     {
-                        try { Code.Core.DSStatusManager.SafeAddStatusEffect(__instance, "stunned", 0.3f, false); } catch (System.Exception dsLockEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 抗击退锁定异常: " + dsLockEx.Message); }
+                        Code.Core.Safe.Run("AbilityStatusPatch", () => { Code.Core.DSStatusManager.SafeAddStatusEffect(__instance, "stunned", 0.3f, false); });
                     }
                 }
 
@@ -236,7 +236,7 @@ namespace Code.Combat
                 if (from != null && __instance != null && damage > 0f)
                 {
                     try { strkMul = Code.Realm.AbilityCodex.AbilitySystemManager.NotifyStruck(__instance, from, damage); }
-                    catch (System.Exception dsExS) { Code.Core.DSDebug.Verbose("[AbilitySystem] struck " + dsExS.Message); strkMul = 1f; }
+                    catch (System.Exception dsExS) { Code.Core.Safe.Report("AbilityStatusPatch", dsExS); strkMul = 1f; }
                     if (!float.IsNaN(strkMul) && !float.IsInfinity(strkMul))
                     {
                         strkMul = Mathf.Clamp(strkMul, 0f, 1f);
@@ -248,9 +248,7 @@ namespace Code.Combat
                 pDamage = damage;
             }
             catch (Exception dsEx)
-            {
-                DSDebug.Warning("[GeneCultivation] GetHit_Prefix 异常: " + dsEx.Message);
-            }
+            { Code.Core.Safe.Report("AbilityStatusPatch", dsEx); }
         }
 
         private static void DiagGetHit(Actor victim, BaseSimObject pAttacker, float damage, string reason)
@@ -272,9 +270,7 @@ namespace Code.Combat
                     $"[受伤诊断] {reason} | 目标={victimName}(maxHp={defMaxHp:0}) 攻击者={fromName}({attackerType},dmg={atkDmg:0},maxHp={atkMaxHp:0}) 原始伤害={damage:0.##}");
             }
             catch (System.Exception diagEx)
-            {
-                Code.Core.DSDebug.Verbose("[受伤诊断] 采集失败: " + diagEx.Message);
-            }
+            { Code.Core.Safe.Report("AbilityStatusPatch", diagEx); }
         }
     }
 }

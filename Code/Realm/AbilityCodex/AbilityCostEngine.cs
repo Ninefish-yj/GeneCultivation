@@ -47,12 +47,10 @@ namespace Code.Realm.AbilityCodex
                 }
             }
             catch (System.Exception e)
-            {
-                DSDebug.Verbose("[AbilityCost] " + e.Message);
-            }
+            { Code.Core.Safe.Report("AbilityCostEngine", e); }
 
             try { AbilityCostLedger.Charge(pSelf, pEntry); }
-            catch (System.Exception e) { DSDebug.Verbose("[AbilityCost] ledger " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("AbilityCostEngine", e); }
         }
 
         internal static void LoseHealth(Actor pSelf, float pRatio)
@@ -68,13 +66,13 @@ namespace Code.Realm.AbilityCodex
         private static void Slow(Actor pSelf, float pDuration)
         {
             try { DSStatusManager.SafeAddStatusEffect(pSelf, "slowness", Mathf.Clamp(pDuration, 0.4f, 6f)); }
-            catch (System.Exception e) { DSDebug.Verbose("[AbilityCost] slow " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("AbilityCostEngine", e); }
         }
 
         private static void Stun(Actor pSelf, float pDuration)
         {
             try { DSStatusManager.SafeAddStatusEffect(pSelf, "stunned", Mathf.Clamp(pDuration, 0.2f, 3f)); }
-            catch (System.Exception e) { DSDebug.Verbose("[AbilityCost] stun " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("AbilityCostEngine", e); }
         }
     }
 }

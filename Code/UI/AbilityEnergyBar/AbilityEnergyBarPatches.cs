@@ -29,9 +29,7 @@ namespace Code.UI
                 AbilityEnergyBarRegistry.RefreshAll(actor);
             }
             catch (Exception ex)
-            {
-                DSDebug.Verbose("[AbilityEnergyBar] 单位窗接入异常: " + ex.Message);
-            }
+            { Code.Core.Safe.Report("AbilityEnergyBarPatc", ex); }
         }
 
         private static Component FindBarsElement(UnitWindow pWindow)
@@ -45,7 +43,7 @@ namespace Code.UI
             }
             if (_barsType == null) return null;
             try { return pWindow.GetComponentInChildren(_barsType, true) as Component; }
-            catch (Exception) { return null; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("AbilityEnergyBarPatc", __safeEx); return null; }
         }
     }
 
@@ -87,9 +85,7 @@ namespace Code.UI
                 AbilityEnergyBarRegistry.RefreshAll(actor);
             }
             catch (Exception ex)
-            {
-                DSDebug.Verbose("[AbilityEnergyBar] 选中单位面板接入异常: " + ex.Message);
-            }
+            { Code.Core.Safe.Report("AbilityEnergyBarPatc", ex); }
         }
 
         private static StatBar ManaTemplate(Component pTab)
@@ -104,10 +100,8 @@ namespace Code.UI
                 }
                 return _manaField != null ? _manaField.GetValue(pTab) as StatBar : null;
             }
-            catch (Exception)
-            {
-                return null;
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("AbilityEnergyBarPatc", __safeEx); return null; }
         }
     }
 }

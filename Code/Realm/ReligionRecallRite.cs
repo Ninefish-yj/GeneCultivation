@@ -74,9 +74,7 @@ namespace Code.Realm
                 _registered = true;
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[ReligionRecallRite] 注册失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("ReligionRecallRite", e); }
         }
 
         public static void AttachTo(Religion religion)
@@ -91,9 +89,7 @@ namespace Code.Realm
                 religion.recalcBaseStats();
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose("[ReligionRecallRite] 挂载仪式失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("ReligionRecallRite", e); }
         }
 
         public static void BackfillAll()
@@ -116,9 +112,7 @@ namespace Code.Realm
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose("[ReligionRecallRite] 补齐失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("ReligionRecallRite", e); }
         }
         private static bool CanPerformRite(Actor actor)
         {
@@ -129,10 +123,8 @@ namespace Code.Realm
                 if (!actor.religion.hasTrait(TraitId)) return false;
                 return FindPoolGod(actor.religion) != null;
             }
-            catch (Exception)
-            {
-                return false;
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("ReligionRecallRite", __safeEx); return false; }
         }
 
         private static bool PerformRite(Actor actor)
@@ -155,7 +147,7 @@ namespace Code.Realm
             }
             catch (Exception e)
             {
-                DSDebug.Warning("[ReligionRecallRite] 仪式执行失败: " + e.Message);
+                Code.Core.Safe.Report("ReligionRecallRite", e);
                 return false;
             }
         }
@@ -187,7 +179,7 @@ namespace Code.Realm
                     if (!string.IsNullOrEmpty(p.path_icon)) return p.path_icon;
                 }
             }
-            catch (Exception) { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("ReligionRecallRite", __safeEx); }
             return null;
         }
         private static string PickTemplateIcon()
@@ -203,7 +195,7 @@ namespace Code.Realm
                     if (!string.IsNullOrEmpty(tr.path_icon)) return tr.path_icon;
                 }
             }
-            catch (Exception) { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("ReligionRecallRite", __safeEx); }
             return null;
         }
         private static string ResolveTraitGroup()
@@ -222,10 +214,8 @@ namespace Code.Realm
                 }
                 return first ?? string.Empty;
             }
-            catch (Exception)
-            {
-                return string.Empty;
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("ReligionRecallRite", __safeEx); return string.Empty; }
         }
         private static string ResolvePlotGroup()
         {
@@ -242,10 +232,8 @@ namespace Code.Realm
                 }
                 return first ?? string.Empty;
             }
-            catch (Exception)
-            {
-                return string.Empty;
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("ReligionRecallRite", __safeEx); return string.Empty; }
         }
     }
 }

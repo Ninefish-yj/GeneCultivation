@@ -39,7 +39,7 @@ namespace Code.UI
             catch (Exception e)
             {
                 DSUIScroll.CloseAll();
-                Code.Core.DSDebug.Verbose("[维度空间] 面板绘制异常: " + e.Message);
+                Code.Core.Safe.Report("DimensionRealmWindow", e);
             }
             finally
             {
@@ -179,7 +179,7 @@ namespace Code.UI
                     {
                         _selectedActor = actor;
                         _selectedInhabitantId = -1;
-                        try { DimensionRealmManager.ToggleDimension(actor); } catch (Exception) { }
+                        Code.Core.Safe.Run("DimensionRealmWindow", () => { DimensionRealmManager.ToggleDimension(actor); });
                         _lastActionStamp++;
                         _lastActionTime = Time.time;
                         _lastActionText = Code.Realm.TitleSuffixManager.GetBaseName(actor);
@@ -280,7 +280,7 @@ namespace Code.UI
                     else
                     {
                         try { pOnClick(); }
-                        catch (Exception ex) { Code.Core.DSDebug.Warning("[维度空间] 功能执行异常: " + ex.Message); }
+                        catch (Exception ex) { Code.Core.Safe.Report("DimensionRealmWindow", ex); }
                         _lastActionStamp++;
                         _lastActionTime = Time.time;
                         _lastActionText = pTitle;

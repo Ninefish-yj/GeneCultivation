@@ -70,9 +70,7 @@ namespace Code.Realm
                 DSDebug.Verbose($"[GeneCultivation] 境界计数缓存已重建：11阶={GetCount(11)}, 12阶={GetCount(12)}, 13阶={GetCount(13)}");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation] 重建境界计数缓存失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("RealmTierCounter", e); }
         }
 
 

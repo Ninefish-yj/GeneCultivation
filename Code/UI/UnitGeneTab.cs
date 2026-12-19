@@ -80,9 +80,7 @@ namespace Code.UI
                 UnitGeneTabPanel.ShowForActor(UnitWindowIntegration.GetUnitActor(window), onTab);
             }
             catch (Exception ex)
-            {
-                Code.Core.DSDebug.Warning("[GeneCultivation] UnitGeneTab.Refresh 异常: " + ex.Message);
-            }
+            { Code.Core.Safe.Report("UnitGeneTab", ex); }
         }
 
         public static void ForceDefaultTab(UnitWindow window)
@@ -98,9 +96,7 @@ namespace Code.UI
                 UnitGeneTabPanel.Hide();
             }
             catch (Exception ex)
-            {
-                Code.Core.DSDebug.Warning("[GeneCultivation] UnitGeneTab.ForceDefaultTab 异常: " + ex.Message);
-            }
+            { Code.Core.Safe.Report("UnitGeneTab", ex); }
         }
 
 
@@ -141,10 +137,7 @@ namespace Code.UI
                 Code.Core.DSDebug.Verbose("[GeneCultivation][UnitGeneTab] 基因按钮 → 基因页签: " + tab.name);
             }
             catch (Exception ex)
-            {
-                Code.Core.DSDebug.Warning("[GeneCultivation] UnitGeneTab.ShowTab 异常: " + ex.Message);
-                try { GeneEditorWindow.Show(UnitWindowIntegration.GetUnitActor(window)); } catch { }
-            }
+            { Code.Core.Safe.Report("UnitGeneTab", ex); }
         }
 
         private static void HideTab(ScrollWindow scroll)
@@ -210,7 +203,7 @@ namespace Code.UI
                 if (layout != null)
                     UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(btnParent as RectTransform);
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitGeneTab", __safeEx); }
 
             WindowMetaTab newTab = tabObj.GetComponent<WindowMetaTab>();
             if (newTab == null)
@@ -238,7 +231,7 @@ namespace Code.UI
                             false, "", false);
                     }
                 }
-                catch { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitGeneTab", __safeEx); }
                 tip.text_description_2 = string.Empty;
             }
 
@@ -263,7 +256,7 @@ namespace Code.UI
                     }
                 }
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitGeneTab", __safeEx); }
             try
             {
                 var prop = typeof(UnitWindow).GetProperty("scroll_window",
@@ -280,7 +273,7 @@ namespace Code.UI
                     }
                 }
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitGeneTab", __safeEx); }
             try
             {
                 Component host = (Component)(object)window;
@@ -291,7 +284,7 @@ namespace Code.UI
                     return scroll;
                 }
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitGeneTab", __safeEx); }
             Code.Core.DSDebug.Verbose("[GeneCultivation][UnitGeneTab] scroll_window 三种方式均未取得");
             return null;
         }
@@ -309,7 +302,7 @@ namespace Code.UI
         private static void SetTabVisible(WindowMetaTab tab, bool show)
         {
             if (tab == null) return;
-            try { tab.toggleActive(show); } catch { }
+            Code.Core.Safe.Run("UnitGeneTab", () => { tab.toggleActive(show); });
             CanvasGroup cg = tab.GetComponent<CanvasGroup>();
             if (cg == null) return;
             cg.alpha = show ? 1f : 0f;
@@ -356,9 +349,7 @@ namespace Code.UI
                         UnitGeneTabPanel.ShowForActor(actor, true);
                 }
                 catch (Exception ex)
-                {
-                    Code.Core.DSDebug.Warning("[GeneCultivation] UnitGeneTab 页签点击异常: " + ex.Message);
-                }
+                { Code.Core.Safe.Report("UnitGeneTab", ex); }
             });
         }
 
@@ -370,7 +361,7 @@ namespace Code.UI
                 string tipText = UILocalization.IsEnglishUI ? "Gene" : UILocalization.Get("unit_gene_tab");
                 WorldTipField.SetValue(tab, tipText);
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitGeneTab", __safeEx); }
         }
 
         private static void Reconfigure(WindowMetaTab tab, ScrollWindow scroll, UnitWindow window)
@@ -407,7 +398,7 @@ namespace Code.UI
                     return;
                 }
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitGeneTab", __safeEx); }
         }
 
         private static void ApplyGeneTabIcon(WindowMetaTab tab)
@@ -429,7 +420,7 @@ namespace Code.UI
                     return;
                 }
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitGeneTab", __safeEx); }
         }
 
         private static void RegisterTab(WindowMetaTabButtonsContainer container, WindowMetaTab tab)
@@ -444,14 +435,14 @@ namespace Code.UI
                 FieldInfo containerField = AccessTools.Field(typeof(WindowMetaTab), "container");
                 containerField?.SetValue(tab, container);
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitGeneTab", __safeEx); }
 
             try
             {
                 var mi = AccessTools.Method(typeof(WindowMetaTabButtonsContainer), "refillTabsWithContent");
                 mi?.Invoke(container, null);
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitGeneTab", __safeEx); }
         }
 
     public static void EnsureTooltipKey()
@@ -461,11 +452,11 @@ namespace Code.UI
             if (LocalizedTextManager.stringExists("gc_unit_gene_tab_desc")) return;
             string body;
             try { body = UILocalization.IsEnglishUI ? "Gene cultivation overview" : UILocalization.Get("unit_gene_tab_desc"); }
-            catch { body = "Gene cultivation overview"; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitGeneTab", __safeEx); body = "Gene cultivation overview"; }
             if (string.IsNullOrEmpty(body)) body = "Gene cultivation overview";
             LocalizedTextManager.add("gc_unit_gene_tab_desc", body, false, "", false);
         }
-        catch { }
+        catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitGeneTab", __safeEx); }
     }
     }
 }

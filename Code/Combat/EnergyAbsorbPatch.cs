@@ -68,9 +68,7 @@ namespace Code.Combat
                     actor.getName(), tier, cost, absorb));
             }
             catch (System.Exception dsEx)
-            {
-                Code.Core.DSDebug.Verbose("[GeneCultivation] EnergyAbsorbPatch 异常: " + dsEx.Message);
-            }
+            { Code.Core.Safe.Report("EnergyAbsorbPatch", dsEx); }
         }
     }
 }

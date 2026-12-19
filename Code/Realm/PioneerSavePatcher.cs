@@ -1,4 +1,4 @@
-﻿
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -48,9 +48,7 @@ namespace Code.Realm
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[PioneerSave] 初始化失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("PioneerSavePatcher", e); }
         }
 
         private static void LoadWorldPostfix(string pPath)
@@ -87,9 +85,7 @@ namespace Code.Realm
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[PioneerSave] 加载先驱者数据失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("PioneerSavePatcher", e); }
         }
 
         private static void SaveMapDataPostfix(string pFolder)
@@ -112,9 +108,7 @@ namespace Code.Realm
                 DSDebug.Verbose("[PioneerSave] 保存先驱者数据到存档: " + pioneers.Count + "条");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[PioneerSave] 保存先驱者数据失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("PioneerSavePatcher", e); }
         }
 
         private static string GetSaveFolderPath(string path)
@@ -132,7 +126,7 @@ namespace Code.Realm
                         if (!string.IsNullOrEmpty(folder)) return folder;
                     }
                 }
-                catch { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("PioneerSavePatcher", __safeEx); }
 
                 if (Directory.Exists(path)) return path;
 
@@ -141,7 +135,7 @@ namespace Code.Realm
 
                 return null;
             }
-            catch { return null; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("PioneerSavePatcher", __safeEx); return null; }
         }
 
         [Serializable]

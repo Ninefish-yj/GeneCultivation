@@ -90,7 +90,7 @@ namespace Code.UI
             TechniqueDef def = _known[_cursor];
             _bar.BindSlot(pSlot, def.Id);
             try { DSNotificationManager.NotifyInfo("技巧　" + def.NameZh + " 已绑到槽 " + (pSlot + 1)); }
-            catch (Exception ex) { DSDebug.Verbose("[TechLib] hint: " + ex.Message); }
+            catch (Exception ex) { Code.Core.Safe.Report("TechniqueLibraryPane", ex); }
             _open = false;
         }
 
@@ -98,7 +98,7 @@ namespace Code.UI
         {
             if (!_open) return;
             try { Draw(); }
-            catch (Exception ex) { DSDebug.Verbose("[TechLib] gui: " + ex.Message); }
+            catch (Exception ex) { Code.Core.Safe.Report("TechniqueLibraryPane", ex); }
         }
 
         private void Draw()

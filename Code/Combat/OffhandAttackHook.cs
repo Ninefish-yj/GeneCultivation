@@ -24,9 +24,7 @@ namespace Code.Combat
                 OffhandWeaponSystem.TryFireOffhand(attacker, pData.target);
             }
             catch (Exception ex)
-            {
-                DSDebug.Verbose("[GeneCultivation] 副手远程开火异常: " + ex.Message);
-            }
+            { Code.Core.Safe.Report("OffhandAttackHook", ex); }
         }
     }
 
@@ -44,9 +42,7 @@ namespace Code.Combat
                 OffhandWeaponSystem.TryFireOffhand(attacker, pData.target);
             }
             catch (Exception ex)
-            {
-                DSDebug.Verbose("[GeneCultivation] 副手近战开火异常: " + ex.Message);
-            }
+            { Code.Core.Safe.Report("OffhandAttackHook", ex); }
         }
     }
 }

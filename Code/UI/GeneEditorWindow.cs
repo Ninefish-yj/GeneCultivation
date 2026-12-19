@@ -47,7 +47,7 @@ namespace Code.UI
                     }
                     else
                     {
-                        try { tab.toggleActive(false); } catch { }
+                        Code.Core.Safe.Run("GeneEditorWindow", () => { tab.toggleActive(false); });
                     }
                 }
 
@@ -56,9 +56,7 @@ namespace Code.UI
                 DSDebug.Verbose("[GeneCultivation][P3] 基因系统窗口克隆就绪 (Genetics页签: " + (_geneticsTab != null) + ")");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation][P3] 基因系统窗口克隆失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("GeneEditorWindow", e); }
         }
 
         public static void Show(Actor actor)
@@ -77,9 +75,7 @@ namespace Code.UI
                 DSDebug.Verbose("[GeneCultivation][P3] 基因系统窗口打开: " + actor.getName());
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation][P3] 基因系统窗口打开异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("GeneEditorWindow", e); }
         }
 
         public static void Hide()

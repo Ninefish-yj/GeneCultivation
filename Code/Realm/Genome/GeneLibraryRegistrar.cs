@@ -39,7 +39,7 @@ namespace Code.Realm.Genome
                 if (!_errorLogged)
                 {
                     _errorLogged = true;
-                    Code.Core.DSDebug.Warning("[GeneCultivation] 原版基因库注册失败: " + e.Message);
+                    Code.Core.Safe.Report("GeneLibraryRegistrar", e);
                 }
             }
         }
@@ -98,7 +98,7 @@ namespace Code.Realm.Genome
             }
             catch (Exception e)
             {
-                Code.Core.DSDebug.Verbose("[GeneCultivation] 基因注册失败 " + info.Id + ": " + e.Message);
+                Code.Core.Safe.Report("GeneLibraryRegistrar", e);
                 return false;
             }
         }
@@ -112,9 +112,7 @@ namespace Code.Realm.Genome
                 if (field != null) field.SetValue(gene, sprite);
             }
             catch (Exception e)
-            {
-                Code.Core.DSDebug.Verbose("[GeneCultivation] 基因图标写入失败 " + gene.id + ": " + e.Message);
-            }
+            { Code.Core.Safe.Report("GeneLibraryRegistrar", e); }
         }
 
         private static long StableSeed(string text)
@@ -170,9 +168,7 @@ namespace Code.Realm.Genome
                 }
             }
             catch (Exception e)
-            {
-                Code.Core.DSDebug.Verbose("[GeneCultivation] ApplyBaseStats 失败 " + info.Id + ": " + e.Message);
-            }
+            { Code.Core.Safe.Report("GeneLibraryRegistrar", e); }
         }
 
         private static string EssenceElementOf(string id)

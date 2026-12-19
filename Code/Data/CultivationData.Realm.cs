@@ -28,10 +28,10 @@ namespace Code.Data
                 if (data.custom_data_int == null) return;
                 int clamped = Mathf.Clamp(value, 0, 13);
                 data.custom_data_int[K_TIER] = clamped;
-                try { Code.Realm.HighTierFlight.SyncActor(actor, clamped); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
-                try { Code.Realm.TitleSuffixManager.StoreRealmLabel(actor, clamped); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+                Code.Core.Safe.Run("CultivationData", () => { Code.Realm.HighTierFlight.SyncActor(actor, clamped); });
+                Code.Core.Safe.Run("CultivationData", () => { Code.Realm.TitleSuffixManager.StoreRealmLabel(actor, clamped); });
             }
-            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+            catch (System.Exception __dsEx) { Code.Core.Safe.Report("CultivationData", __dsEx); }
         }
         public static void SetRealmTier(Actor actor, int value, bool allowBigJump = false, bool suppressBirth = false)
         {
@@ -41,7 +41,7 @@ namespace Code.Data
             if (data.custom_data_int == null) return;
             int old = data.custom_data_int.TryGetValue(K_TIER, out int oldVal) ? oldVal : 0;
             int clamped = Mathf.Clamp(value, 0, 13);
-            try { Code.Realm.TitleSuffixManager.StoreRealmLabel(actor, clamped); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            Code.Core.Safe.Run("CultivationData", () => { Code.Realm.TitleSuffixManager.StoreRealmLabel(actor, clamped); });
 
             if (!allowBigJump && clamped > old)
             {
@@ -55,11 +55,11 @@ namespace Code.Data
 
             if (clamped >= 12 && clamped > old && !suppressBirth)
             {
-                try { Realm.RealmJudge.HandleTrueGodCoronation(actor); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+                Code.Core.Safe.Run("CultivationData", () => { Realm.RealmJudge.HandleTrueGodCoronation(actor); });
             }
             if (clamped >= 13 && clamped > old && !suppressBirth)
             {
-                try { Realm.RealmJudge.HandleOvergodBirth(actor); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+                Code.Core.Safe.Run("CultivationData", () => { Realm.RealmJudge.HandleOvergodBirth(actor); });
             }
 
             if (clamped >= 11 && clamped > old && !suppressBirth)
@@ -73,15 +73,15 @@ namespace Code.Data
                         return;
                     }
                 }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SetRealmTier 名额检查异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("CultivationData", dsEx); }
             }
 
             if (clamped > old)
             {
-                if (clamped >= 12) { try { Code.Realm.TrueGodManager.AutoEnshrineGod(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SetRealmTier 入池异常: " + dsEx.Message); } }
-                try { AddBreakthrough(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SetRealmTier 异常: " + dsEx.Message); }
-                try { UpdateHighestTierReached(actor, clamped); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SetRealmTier 异常: " + dsEx.Message); }
-                try { DSGlobalStats.IncrementBreakthroughCount(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SetRealmTier 异常: " + dsEx.Message); }
+                if (clamped >= 12) { Code.Core.Safe.Run("CultivationData", () => { Code.Realm.TrueGodManager.AutoEnshrineGod(actor); });}
+                Code.Core.Safe.Run("CultivationData", () => { AddBreakthrough(actor); });
+                Code.Core.Safe.Run("CultivationData", () => { UpdateHighestTierReached(actor, clamped); });
+                Code.Core.Safe.Run("CultivationData", () => { DSGlobalStats.IncrementBreakthroughCount(); });
                 if (clamped - old > 1)
                 {
                     try
@@ -95,28 +95,28 @@ namespace Code.Data
                             data.custom_data_string[K_SKIP_TIER_RECORD] = existing;
                         }
                         DSDebug.Verbose($"[GeneCultivation] 单位{actor.getName()}跳阶：{old}阶 -> {clamped}阶");
-                        try { Code.Realm.RealmJudge.OnSkipTierPioneer(actor, clamped, old); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SetRealmTier 异常: " + dsEx.Message); }
-                    } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SetRealmTier 异常: " + dsEx.Message); }
+                        Code.Core.Safe.Run("CultivationData", () => { Code.Realm.RealmJudge.OnSkipTierPioneer(actor, clamped, old); });
+                    } catch (System.Exception dsEx) { Code.Core.Safe.Report("CultivationData", dsEx); }
                 }
             }
-            try { Code.Realm.TitleSuffixManager.UpdateTitleSuffix(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SetRealmTier 异常: " + dsEx.Message); }
+            Code.Core.Safe.Run("CultivationData", () => { Code.Realm.TitleSuffixManager.UpdateTitleSuffix(actor); });
 
-            try { Code.Realm.RealmJudge.MarkTierCacheDirty(); } catch (System.Exception ex) { DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
-            try { Code.Core.AutoFavoriteManager.CheckAndAutoFavorite(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SetRealmTier 异常: " + dsEx.Message); }
-            try { Code.Sect.SectManager.EnsureSectMembership(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SetRealmTier 异常: " + dsEx.Message); }
+            Code.Core.Safe.Run("CultivationData", () => { Code.Realm.RealmJudge.MarkTierCacheDirty(); });
+            Code.Core.Safe.Run("CultivationData", () => { Code.Core.AutoFavoriteManager.CheckAndAutoFavorite(actor); });
+            Code.Core.Safe.Run("CultivationData", () => { Code.Sect.SectManager.EnsureSectMembership(actor); });
             if (clamped >= 4) {
                 Code.Core.DSDebug.Verbose("[GeneCultivation] 检查4阶方碑: tier=" + clamped + " monolithDone=" + GetMonolithDone(actor));
                 if (!GetMonolithDone(actor)) {
                     try { Code.Realm.TranscendentSpeciesSystem.ApplyMonolithEvolution(actor); }
-                    catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SetRealmTier 方碑异常: " + dsEx.Message); }
+                    catch (System.Exception dsEx) { Code.Core.Safe.Report("CultivationData", dsEx); }
                 }
             }
-            if (clamped >= 10) { try { Code.Realm.TranscendentSpeciesSystem.ApplyTranscendence(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SetRealmTier 异常: " + dsEx.Message); } }
+            if (clamped >= 10) { Code.Core.Safe.Run("CultivationData", () => { Code.Realm.TranscendentSpeciesSystem.ApplyTranscendence(actor); });}
 
             if (clamped > old)
             {
                 try { Code.Realm.RealmFeatures.ApplyRealmFeaturesForTier(actor, clamped); }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SetRealmTier 阶位特性异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("CultivationData", dsEx); }
             }
 
             try
@@ -124,7 +124,7 @@ namespace Code.Data
                 int finalTier = data.custom_data_int.TryGetValue(K_TIER, out int fin) ? fin : 0;
                 Code.Realm.HighTierFlight.SyncActor(actor, finalTier);
             }
-            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+            catch (System.Exception __dsEx) { Code.Core.Safe.Report("CultivationData", __dsEx); }
         }
         public static void RestoreRealmTierQuiet(Actor actor, int tier)
         {
@@ -137,15 +137,13 @@ namespace Code.Data
                 if (data.custom_data_int == null) return;
                 int clamped = Mathf.Clamp(tier, 0, 13);
                 data.custom_data_int[K_TIER] = clamped;
-                try { Code.Realm.HighTierFlight.SyncActor(actor, clamped); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+                Code.Core.Safe.Run("CultivationData", () => { Code.Realm.HighTierFlight.SyncActor(actor, clamped); });
                 if (clamped >= 1) SetAwakened(actor, true);
-                try { Code.Realm.TitleSuffixManager.UpdateTitleSuffix(actor); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
-                try { Code.Realm.RealmJudge.MarkTierCacheDirty(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+                Code.Core.Safe.Run("CultivationData", () => { Code.Realm.TitleSuffixManager.UpdateTitleSuffix(actor); });
+                Code.Core.Safe.Run("CultivationData", () => { Code.Realm.RealmJudge.MarkTierCacheDirty(); });
             }
             catch (Exception e)
-            {
-                Code.Core.DSDebug.Warning("[GeneCultivation] RestoreRealmTierQuiet 异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("CultivationData", e); }
         }
         public static float GetAnchorMind(Actor actor)
         {

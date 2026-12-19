@@ -46,7 +46,7 @@ namespace Code.Combat.AI
             if (dir.sqrMagnitude < 0.0001f) dir = new Vector2(1f, 0f);
             dir.Normalize();
             try { CombatImpactPose.Force(victim, dir, ImpactLevel.Stagger); }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("CombatRead", e); }
             _counters[victim] = new CounterState { Until = now + CounterWindow, Target = attacker };
             return BlockMitigate;
         }
@@ -106,7 +106,7 @@ namespace Code.Combat.AI
                 dir.Normalize();
                 CombatImpactPose.Force(target, dir, ImpactLevel.Stagger);
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("CombatRead", e); }
         }
 
 
@@ -118,7 +118,7 @@ namespace Code.Combat.AI
                 return (CultivationData.IsAscended(a) || Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(a))
                     && (CultivationData.IsAscended(b) || Code.Realm.AbilityCodex.AbilityCodexIdentity.Has(b));
             }
-            catch (System.Exception) { return false; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("CombatRead", __safeEx); return false; }
         }
     }
 }

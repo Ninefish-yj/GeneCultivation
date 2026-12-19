@@ -66,10 +66,8 @@ namespace Code.Realm.Genome
                 float affinityMul = GetPrototypeAffinityMul(attacker, baseGeneId);
                 return baseBonus * affinityMul;
             }
-            catch (System.Exception)
-            {
-                return 0f;
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("GeneElementSynergy", __safeEx); return 0f; }
         }
 
         private static float GetPrototypeAffinityMul(Actor attacker, string baseGeneId)
@@ -84,10 +82,8 @@ namespace Code.Realm.Genome
                     return 1.5f;
                 return 1f;
             }
-            catch (System.Exception)
-            {
-                return 1f;
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("GeneElementSynergy", __safeEx); return 1f; }
         }
 
         private static string ElementToBaseGene(string element)
@@ -132,10 +128,8 @@ namespace Code.Realm.Genome
                 }
                 return best;
             }
-            catch (System.Exception)
-            {
-                return 0;
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("GeneElementSynergy", __safeEx); return 0; }
         }
 
         private static void Prune(float now)

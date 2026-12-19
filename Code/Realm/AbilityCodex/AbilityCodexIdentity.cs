@@ -99,7 +99,7 @@ namespace Code.Realm.AbilityCodex
             if (!data.custom_data_string.TryGetValue(KeyAwakenYear, out string year) || string.IsNullOrEmpty(year))
             {
                 int now = 0;
-                try { now = World.world.map_stats.year; } catch { }
+                Code.Core.Safe.Run("AbilityCodexIdentity", () => { now = World.world.map_stats.year; });
                 data.custom_data_string[KeyAwakenYear] = now.ToString();
             }
         }

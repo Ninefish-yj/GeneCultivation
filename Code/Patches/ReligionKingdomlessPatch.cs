@@ -50,15 +50,15 @@ namespace Code.Patches
                 if (__instance.books != null) __instance.books.setMeta(null, null, __instance);
 
                 pActor.setReligion(__instance);
-                try { __instance.listUnit(pActor); } catch (Exception) { }
+                Code.Core.Safe.Run("ReligionKingdomlessP", () => { __instance.listUnit(pActor); });
 
-                try { Code.Realm.ReligionRecallRite.AttachTo(__instance); } catch (Exception) { }
+                Code.Core.Safe.Run("ReligionKingdomlessP", () => { Code.Realm.ReligionRecallRite.AttachTo(__instance); });
                 Code.Core.DSDebug.Verbose("[创教] 无王国创教成功：" + __instance.name + "（创建者 " + pActor.getName() + "）");
                 return false;
             }
             catch (Exception e)
             {
-                Code.Core.DSDebug.Warning("[创教] 无王国创教失败，回退原版: " + e.Message);
+                Code.Core.Safe.Report("ReligionKingdomlessP", e);
                 return true;
             }
         }

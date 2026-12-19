@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Code.Combat.Fx;
 using Code.Core;
@@ -43,13 +43,13 @@ namespace Code.UI
         private void Update()
         {
             try { HandleKeys(); }
-            catch (Exception ex) { DSDebug.Verbose("[TechBar] key: " + ex.Message); }
+            catch (Exception ex) { Code.Core.Safe.Report("TechniqueBar", ex); }
         }
 
         private void OnGUI()
         {
             try { Draw(); }
-            catch (Exception ex) { DSDebug.Verbose("[TechBar] gui: " + ex.Message); }
+            catch (Exception ex) { Code.Core.Safe.Report("TechniqueBar", ex); }
         }
 
         private static void LoadBindings()
@@ -84,7 +84,7 @@ namespace Code.UI
             {
                 if (ControllableUnit.isControllingUnit()) unit = ControllableUnit.getControllableUnit();
             }
-            catch (Exception) { unit = null; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("TechniqueBar", __safeEx); unit = null; }
             if (unit == null || !unit.isAlive()) return;
             if (CultivationData.GetRealmTier(unit) <= 0) return;
             if (string.IsNullOrEmpty(AbilityCodexIdentity.GetId(unit))) return;
@@ -109,7 +109,7 @@ namespace Code.UI
                 if (def != null)
                 {
                     try { _slotSprites[i] = AbilityCodexArt.TryResolve(def.Art); }
-                    catch (Exception) { _slotSprites[i] = null; }
+                    catch (System.Exception __safeEx) { Code.Core.Safe.Report("TechniqueBar", __safeEx); _slotSprites[i] = null; }
                 }
             }
         }
@@ -170,13 +170,13 @@ namespace Code.UI
                     return;
                 }
             }
-            catch (Exception ex) { DSDebug.Verbose("[TechBar] lib: " + ex.Message); }
+            catch (Exception ex) { Code.Core.Safe.Report("TechniqueBar", ex); }
 
             // F8 演武：选中任意单位（不必入修行）即可依次演示 9 条近战/身法招式动作。
             if (Code.Core.GeneCultivationConfig.EnableTechniqueDemo && Input.GetKeyDown(KeyCode.F8))
             {
                 try { Code.Combat.Moves.TechniqueDemo.Toggle(SelectedUnit.unit); }
-                catch (Exception ex) { DSDebug.Verbose("[TechBar] demo: " + ex.Message); }
+                catch (Exception ex) { Code.Core.Safe.Report("TechniqueBar", ex); }
                 return;
             }
 
@@ -239,7 +239,7 @@ namespace Code.UI
                 if (DrawAuxButton(libR, "库", scale, false))
                 {
                     try { TechniqueLibraryPanel.Toggle(this, _unit, _known); }
-                    catch (Exception ex) { DSDebug.Verbose("[TechBar] lib: " + ex.Message); }
+                    catch (Exception ex) { Code.Core.Safe.Report("TechniqueBar", ex); }
                 }
             }
         }
@@ -258,7 +258,7 @@ namespace Code.UI
         private static void ToggleDemo()
         {
             try { Code.Combat.Moves.TechniqueDemo.Toggle(SelectedUnit.unit); }
-            catch (Exception ex) { DSDebug.Verbose("[TechBar] demo: " + ex.Message); }
+            catch (Exception ex) { Code.Core.Safe.Report("TechniqueBar", ex); }
         }
 
         /// <summary>附按钮：圆角底 + 居中字，整块可点（GUI.Button 对鼠标与触摸都生效）。返回是否被点。</summary>
@@ -434,7 +434,7 @@ namespace Code.UI
             catch (Exception ex)
             {
                 Hint("施放异常：" + ex.Message);
-                DSDebug.Verbose("[TechBar] fire: " + ex.Message);
+                Code.Core.Safe.Report("TechniqueBar", ex);
             }
         }
 
@@ -443,7 +443,7 @@ namespace Code.UI
             if (Time.unscaledTime - _lastHintAt < HintGap) return;
             _lastHintAt = Time.unscaledTime;
             try { DSNotificationManager.NotifyInfo("招式　" + pMessage); }
-            catch (Exception ex) { DSDebug.Verbose("[TechBar] hint: " + ex.Message); }
+            catch (Exception ex) { Code.Core.Safe.Report("TechniqueBar", ex); }
         }
 
         // ---------- 小工具与样式 ----------

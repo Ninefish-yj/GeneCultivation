@@ -63,7 +63,7 @@ namespace Code.Combat
             }
             catch (Exception e)
             {
-                DSDebug.Warning($"[AOE伤害] ApplyAreaDamage 异常: {e.Message}");
+                Code.Core.Safe.Report("DSAoE", e);
                 return 0;
             }
         }
@@ -121,7 +121,7 @@ namespace Code.Combat
             }
             catch (Exception e)
             {
-                DSDebug.Warning($"[AOE治疗] ApplyAreaHeal 异常: {e.Message}");
+                Code.Core.Safe.Report("DSAoE", e);
                 return 0;
             }
         }
@@ -166,7 +166,7 @@ namespace Code.Combat
             }
             catch (Exception e)
             {
-                DSDebug.Warning($"[AOE状态] ApplyAreaStatus 异常: {e.Message}");
+                Code.Core.Safe.Report("DSAoE", e);
                 return 0;
             }
         }
@@ -186,7 +186,7 @@ namespace Code.Combat
                 lastByStatus[statusId] = now;
                 Code.Core.DSStatusManager.SafeAddStatusEffect(target, statusId, duration);
             }
-            catch (Exception e) { DSDebug.Verbose($"[AOE状态] 附加 {statusId} 失败: {e.Message}"); }
+            catch (Exception e) { Code.Core.Safe.Report("DSAoE", e); }
         }
 
 
@@ -230,9 +230,7 @@ namespace Code.Combat
                 target.getHit(damage, false, AttackType.Other, attacker, false, false, true);
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose($"[AOE伤害] ApplyDamageToTarget 异常: {e.Message}");
-            }
+            { Code.Core.Safe.Report("DSAoE", e); }
 
             // 技巧命中 → 受击姿态（轻颤/后仰/打飞）。只在技巧结算窗口内生效，不改其它范围伤害的手感。
             try
@@ -240,14 +238,12 @@ namespace Code.Combat
                 if (Code.Realm.AbilityCodex.TechniqueCaster.ResolvingTechnique && target.isAlive())
                 {
                     float maxHp = 0f;
-                    try { maxHp = target.getMaxHealth(); } catch { }
+                    Code.Core.Safe.Run("DSAoE", () => { maxHp = target.getMaxHealth(); });
                     Code.Combat.Moves.CombatImpactPose.OnHit(target, attacker, damage, maxHp);
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose($"[AOE伤害] 受击姿态异常: {e.Message}");
-            }
+            { Code.Core.Safe.Report("DSAoE", e); }
         }
     }
 }

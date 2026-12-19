@@ -26,7 +26,7 @@ namespace Code.Combat.Fx
                 }
                 return p;
             }
-            catch (System.Exception) { return pFallback; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("FxAnchors", __safeEx); return pFallback; }
         }
     }
 }

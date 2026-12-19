@@ -42,9 +42,7 @@ namespace Code.Realm.Prototype
                 }
             }
             catch (System.Exception dsEx)
-            {
-                DSDebug.Verbose("[GeneCultivation] GeneContributionCollector 采集异常: " + dsEx.Message);
-            }
+            { Code.Core.Safe.Report("GeneContribution", dsEx); }
             return result;
         }
 

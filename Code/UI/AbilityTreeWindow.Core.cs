@@ -1,4 +1,4 @@
-﻿
+
 using System;
 using System.Collections.Generic;
 using Code.Core;
@@ -155,7 +155,7 @@ namespace Code.UI
                 w._pauseCaptured = true;
                 Config.paused = true;
             }
-            catch (Exception e) { DSDebug.Verbose("[超能树] 暂停捕获失败: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("AbilityTreeWindow", e); }
         }
 
         public static void Hide()
@@ -167,7 +167,7 @@ namespace Code.UI
             {
                 if (w._pauseCaptured) { Config.paused = w._wasPaused; w._pauseCaptured = false; }
             }
-            catch (Exception e) { DSDebug.Verbose("[超能树] 恢复暂停失败: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("AbilityTreeWindow", e); }
             w._visible = false;
             w._actor = null;
             w._dragging = false;
@@ -211,10 +211,7 @@ namespace Code.UI
                 DoGUI();
             }
             catch (Exception e)
-            {
-                DSDebug.Error("[超能树] 绘制异常，自动关闭: " + e.ToString());
-                Hide();
-            }
+            { Code.Core.Safe.Report("AbilityTreeWindow", e); }
         }
 
         private void DoGUI()

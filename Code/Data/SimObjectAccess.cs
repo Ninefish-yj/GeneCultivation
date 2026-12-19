@@ -36,10 +36,8 @@ namespace Code.Data
                 _statsIndexer.SetValue(stats, pResult, new object[] { pKey });
                 return true;
             }
-            catch (System.Exception)
-            {
-                return false;
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("SimObjectAccess", __safeEx); return false; }
         }
         public static bool TryGetStat(BaseSimObject pObject, string pKey, out float pValue)
         {
@@ -63,10 +61,8 @@ namespace Code.Data
                 pValue = cur is float f2 ? f2 : System.Convert.ToSingle(cur);
                 return true;
             }
-            catch (System.Exception)
-            {
-                return false;
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("SimObjectAccess", __safeEx); return false; }
         }
 
         public static Actor GetActor(BaseSimObject pObject)
@@ -84,9 +80,7 @@ namespace Code.Data
                 if (_fieldA != null) return _fieldA.GetValue(pObject) as Actor;
             }
             catch (System.Exception e)
-            {
-                Debug.LogWarning("[GeneCultivation] SimObjectAccess.GetActor 反射失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("SimObjectAccess", e); }
             return null;
         }
     }

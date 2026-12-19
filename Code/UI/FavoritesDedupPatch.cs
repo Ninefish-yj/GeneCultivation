@@ -47,9 +47,7 @@ namespace Code.UI
                 }
             }
             catch (System.Exception e)
-            {
-                Code.Core.DSDebug.Verbose("[GeneCultivation] 收藏夹去重失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("FavoritesDedupPatch", e); }
         }
     }
 }

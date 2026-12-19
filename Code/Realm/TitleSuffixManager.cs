@@ -111,9 +111,7 @@ namespace Code.Realm
                 InvalidateDisplayName(actor);
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning($"更新称号失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("TitleSuffix", e); }
         }
 
         private static readonly int[] RANK_KING_TIERS = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 };
@@ -178,9 +176,7 @@ namespace Code.Realm
                 InvalidateAllDisplayNames();
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning($"[RankKing] 年度结算失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("TitleSuffix", e); }
         }
 
         public static string GetRankKingTitle(Actor actor)
@@ -201,7 +197,7 @@ namespace Code.Realm
                 bool en = UILocalization.IsEnglishUI;
                 return en ? $"{tierName} King" : $"{tierName}之王";
             }
-            catch { return ""; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("TitleSuffix", __safeEx); return ""; }
         }
 
         public static string GetDisplayTitle(Actor actor)
@@ -232,7 +228,7 @@ namespace Code.Realm
 
                 return baseTitle;
             }
-            catch { return GetElementTitle(actor); }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("TitleSuffix", __safeEx); return GetElementTitle(actor); }
         }
 
     public static string GetStoredRealmLabel(Actor actor)
@@ -258,7 +254,7 @@ namespace Code.Realm
                 data.custom_data_string[REALM_LABEL_KEY] = tier.ToString();
                 return UILocalization.GetTierName(tier) ?? "";
             }
-            catch { return ""; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("TitleSuffix", __safeEx); return ""; }
         }
 
 
@@ -270,7 +266,7 @@ namespace Code.Realm
             if (data == null) return;
             data.custom_data_string[REALM_LABEL_KEY] = tier <= 0 ? "" : tier.ToString();
         }
-        catch { }
+        catch (System.Exception __safeEx) { Code.Core.Safe.Report("TitleSuffix", __safeEx); }
     }
         private static readonly Dictionary<Actor, string> _displayNameCache = new Dictionary<Actor, string>();
         private const int DisplayNameCacheMax = 4096;
@@ -281,7 +277,7 @@ namespace Code.Realm
         public static void InvalidateDisplayName(Actor actor)
         {
             if (actor == null) return;
-            try { _displayNameCache.Remove(actor); } catch { }
+            Code.Core.Safe.Run("TitleSuffix", () => { _displayNameCache.Remove(actor); });
         }
 
         public static void InvalidateAllDisplayNames()
@@ -344,7 +340,7 @@ namespace Code.Realm
                 if (!string.IsNullOrEmpty(realmSuffix)) result = result + "-" + realmSuffix;
                 return result;
             }
-            catch { return data.name; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("TitleSuffix", __safeEx); return data.name; }
         }
 
         public static string GetRealmSuffix(int tier)
@@ -359,7 +355,7 @@ namespace Code.Realm
                 int tier = CultivationData.GetRealmTier(actor);
                 return tier >= TITLE_UNLOCK_TIER;
             }
-            catch { return false; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("TitleSuffix", __safeEx); return false; }
         }
 
     private static string RenderTitleFromSeed(string pSeed)
@@ -386,7 +382,7 @@ namespace Code.Realm
             if (stems.Length == 0 || suffixPool.Length == 0) return null;
             return stems[stemIdx % stems.Length] + suffixPool[sufIdx % suffixPool.Length];
         }
-        catch { return null; }
+        catch (System.Exception __safeEx) { Code.Core.Safe.Report("TitleSuffix", __safeEx); return null; }
     }
     public static string GetElementTitle(Actor actor)
         {
@@ -447,11 +443,11 @@ namespace Code.Realm
                 int stemIdx = UnityEngine.Random.Range(0, stems.Length);
                 int sufIdx = UnityEngine.Random.Range(0, suffixPool.Length);
                 string title = stems[stemIdx] + suffixPool[sufIdx];
-                try { ActorDataAccessor.GetData(actor).custom_data_string[ELEMENT_TITLE_SEED_KEY] = chosenId + "|" + stemIdx + "|" + sufIdx; } catch { }
+                Code.Core.Safe.Run("TitleSuffix", () => { ActorDataAccessor.GetData(actor).custom_data_string[ELEMENT_TITLE_SEED_KEY] = chosenId + "|" + stemIdx + "|" + sufIdx; });
                 SetElementTitle(actor, title);
                 return title;
             }
-            catch { return ""; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("TitleSuffix", __safeEx); return ""; }
         }
 
     }
@@ -474,7 +470,7 @@ namespace Code.Realm
             {
                 __result = TitleSuffixManager.GetDisplayName(__instance);
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("TitleSuffix", __safeEx); }
             finally { _updating = false; }
         }
 
@@ -492,7 +488,7 @@ namespace Code.Realm
                     : TitleSuffixManager.StripOurDecorations(pName);
                 if (__instance is Actor namedActor) TitleSuffixManager.InvalidateDisplayName(namedActor);
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("TitleSuffix", __safeEx); }
             finally { _updating = false; }
             return true;
         }

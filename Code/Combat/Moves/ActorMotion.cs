@@ -68,7 +68,7 @@ namespace Code.Combat.Moves
             if (_motions.TryGetValue(pActor, out old) && old != null)
             {
                 // 上一段还没收完：先把自己写过的量拿掉，再起新动作。
-                try { pActor.move_jump_offset -= old.Applied; } catch { }
+                Code.Core.Safe.Run("ActorMotion", () => { pActor.move_jump_offset -= old.Applied; });
             }
 
             Motion m = new Motion();
@@ -94,7 +94,7 @@ namespace Code.Combat.Moves
             Motion m;
             if (_motions.TryGetValue(pActor, out m))
             {
-                if (m != null) { try { pActor.move_jump_offset -= m.Applied; } catch { } }
+                if (m != null) { Code.Core.Safe.Run("ActorMotion", () => { pActor.move_jump_offset -= m.Applied; });}
                 _motions.Remove(pActor);
             }
         }
@@ -126,7 +126,7 @@ namespace Code.Combat.Moves
                 Vector2 delta = want - m.Applied;
                 if (delta.x != 0f || delta.y != 0f)
                 {
-                    try { a.move_jump_offset += delta; } catch { }
+                    Code.Core.Safe.Run("ActorMotion", () => { a.move_jump_offset += delta; });
                     m.Applied = want;
                 }
 
@@ -142,7 +142,7 @@ namespace Code.Combat.Moves
                 {
                     if (m != null && a.isAlive())
                     {
-                        try { a.move_jump_offset -= m.Applied; } catch { }
+                        Code.Core.Safe.Run("ActorMotion", () => { a.move_jump_offset -= m.Applied; });
                     }
                     _motions.Remove(a);
                 }
@@ -156,7 +156,7 @@ namespace Code.Combat.Moves
             {
                 if (kv.Key != null && kv.Value != null)
                 {
-                    try { kv.Key.move_jump_offset -= kv.Value.Applied; } catch { }
+                    Code.Core.Safe.Run("ActorMotion", () => { kv.Key.move_jump_offset -= kv.Value.Applied; });
                 }
             }
             _motions.Clear();

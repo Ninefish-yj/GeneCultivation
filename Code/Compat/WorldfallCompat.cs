@@ -29,7 +29,7 @@ namespace Code.Compat
                         }
                     }
                 }
-                catch (System.Exception) { ok = false; }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("WorldfallCompat", __safeEx); ok = false; }
                 _present = ok ? 1 : 0;
                 if (ok) Code.Core.DSDebug.Verbose("[兼容] 检测到 Worldfall（3D），已启用表现降级");
                 return ok;

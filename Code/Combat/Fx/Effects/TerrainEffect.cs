@@ -21,7 +21,7 @@ namespace Code.Combat.Fx
                 var destroyType = pElement == "fire" ? TerrainDestructionType.FireLava : TerrainDestructionType.Generic;
                 DSTerrainDestruction.DestroyTerrain(pPos, radius, chance, destroyType, pCaster);
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("TerrainEffect", e); }
         }
 
         public static void MeteorFill(Vector2 pPos, int pTier, Actor pCaster)
@@ -37,12 +37,12 @@ namespace Code.Combat.Fx
                     TerraformOptions opt = AssetManager.terraform.get("meteorite");
                     if (opt != null) MapAction.damageWorld(tile, 3 + pTier / 3, opt, pCaster);
                 }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                catch (System.Exception e) { Code.Core.Safe.Report("TerrainEffect", e); }
 
                 int radius = Mathf.Clamp(3 + pTier / 2, 4, 12);
                 Code.Realm.RealmWorldFx.ReshapeLandAt(pPos, radius);
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("TerrainEffect", e); }
         }
     }
 }

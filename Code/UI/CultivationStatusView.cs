@@ -64,7 +64,7 @@ namespace Code.UI
 
             float hp = 1f;
             try { hp = Mathf.Clamp01(pUnit.getHealthRatio()); }
-            catch (Exception ex) { DSDebug.Verbose("[StatusBar] hp " + ex.Message); }
+            catch (Exception ex) { Code.Core.Safe.Report("CultivationStatusVie", ex); }
             _value[0] = hp;
             _text[0] = Mathf.RoundToInt(hp * 100f) + "%";
             _tier[0] = hp < 0.3f ? 3 : hp < 0.6f ? 2 : hp < 1f ? 1 : 0;

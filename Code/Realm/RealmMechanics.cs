@@ -84,7 +84,7 @@ namespace Code.Realm
             }
             catch (Exception e)
             {
-                DSDebug.Warning($"[GeneCultivation] 基因化身召唤异常: {e.Message}");
+                Code.Core.Safe.Report("RealmMechanics", e);
                 return false;
             }
         }
@@ -109,7 +109,7 @@ namespace Code.Realm
             }
             catch (Exception e)
             {
-                DSDebug.Warning($"[GeneCultivation] 基因化身生成异常: {e.Message}");
+                Code.Core.Safe.Report("RealmMechanics", e);
                 return null;
             }
         }
@@ -125,15 +125,13 @@ namespace Code.Realm
 
                 if (ownerTier >= 12)
                 {
-                    if (!avatar.hasTrait("genius")) try { avatar.addTrait("genius", false); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ApplyAvatarTraits 异常: " + dsEx.Message); }
+                    if (!avatar.hasTrait("genius")) Code.Core.Safe.Run("RealmMechanics", () => { avatar.addTrait("genius", false); });
                 }
 
                 CultivationData.SetCooldown(avatar, "element_avatar", 1);
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"[GeneCultivation] 化身特质添加失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("RealmMechanics", e); }
         }
 
         private static string GetOwnerPrimaryElement(Actor owner)
@@ -148,7 +146,7 @@ namespace Code.Realm
                     if (elemDef != null) return elemDef.NameZh;
                 }
             }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] GetOwnerPrimaryElement 异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmMechanics", dsEx); }
             return UILocalization.Get("graph_attr_energy");
         }
 
@@ -173,7 +171,7 @@ namespace Code.Realm
                             {
                                 RemoveAvatarUnit(avatar);
                             }
-                            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] CleanupExpiredAvatars 异常: " + dsEx.Message); }
+                            catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmMechanics", dsEx); }
                         }
                         toRemove.Add(record);
                     }
@@ -190,9 +188,7 @@ namespace Code.Realm
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"[GeneCultivation] 基因化身回收异常: {e.Message}");
-            }
+            { Code.Core.Safe.Report("RealmMechanics", e); }
         }
 
         private static void RemoveAvatarUnit(Actor avatar)
@@ -211,9 +207,7 @@ namespace Code.Realm
                 avatar.getHit(99999f, false, AttackType.Other, null, false, false, true);
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"[GeneCultivation] 化身单位移除失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("RealmMechanics", e); }
         }
 
     }

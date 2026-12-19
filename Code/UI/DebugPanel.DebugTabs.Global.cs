@@ -120,7 +120,7 @@ namespace Code.UI
                                     sectTierCount++;
                                 }
                             }
-                            catch { }
+                            catch (System.Exception __safeEx) { Code.Core.Safe.Report("DebugPanel", __safeEx); }
                         }
                     }
                     float avgSectTier = sectTierCount > 0 ? totalSectTier / sectTierCount : 0f;
@@ -139,7 +139,7 @@ namespace Code.UI
                     GUILayout.Label("(none)", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
                 }
             }
-            catch (Exception e) { DSDebug.Warning("DrawGlobalData sects Error: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
 
             GUILayout.Space(4f);
             GUILayout.Label(UILocalization.Get("stats_disaster"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
@@ -185,7 +185,7 @@ namespace Code.UI
                     }
                 }
             }
-            catch (Exception e) { DSDebug.Warning("DrawGlobalData era Error: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
 
             GUILayout.Space(8f);
             GUILayout.Label(UILocalization.Get("debug_global_pantheon"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13, 6f)));
@@ -212,7 +212,7 @@ namespace Code.UI
                     SetStatus("Pantheon cleared");
                 }
             }
-            catch (Exception e) { DSDebug.Warning("DrawGlobalData pantheon Error: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
 
             GUILayout.Space(8f);
             if (GUILayout.Button(UILocalization.Get("stats_export"), GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
@@ -270,9 +270,7 @@ namespace Code.UI
                 DSDebug.Verbose(sb.ToString());
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("ExportGlobalStats Error: " + e.Message);
-            }
+            { Code.Core.Safe.Report("DebugPanel", e); }
         }
 
         private void ExportRawData(Actor actor)
@@ -302,9 +300,7 @@ namespace Code.UI
                 DSDebug.Verbose(sb.ToString());
             }
             catch (Exception e)
-            {
-                DSDebug.Error($"ExportRawData Error: {e.Message}");
-            }
+            { Code.Core.Safe.Report("DebugPanel", e); }
         }
     }
 }

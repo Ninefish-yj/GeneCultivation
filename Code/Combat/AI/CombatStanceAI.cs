@@ -53,9 +53,7 @@ namespace Code.Combat.AI
                     _nextMove[self] = now + MinStanceInterval;
             }
             catch (Exception dsEx)
-            {
-                Code.Core.DSDebug.Verbose("[CombatStanceAI] " + dsEx.Message);
-            }
+            { Code.Core.Safe.Report("CombatStanceAI", dsEx); }
         }
 
         private static float FlankOffset(CombatStance stance)
@@ -81,10 +79,8 @@ namespace Code.Combat.AI
                 _moveTo.Invoke(a, new object[] { pos });
                 return true;
             }
-            catch (Exception)
-            {
-                return false;
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("CombatStanceAI", __safeEx); return false; }
         }
 
         public static void Prune()

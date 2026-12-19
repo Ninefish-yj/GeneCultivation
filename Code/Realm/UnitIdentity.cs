@@ -16,7 +16,7 @@ namespace Code.Realm
                 if (data?.custom_data_string == null) return "";
                 return data.custom_data_string.TryGetValue(KEY_UID, out string uid) && !string.IsNullOrEmpty(uid) ? uid : "";
             }
-            catch (Exception) { return ""; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitIdentity", __safeEx); return ""; }
         }
 
         public static string EnsureUid(Actor actor)
@@ -35,7 +35,7 @@ namespace Code.Realm
                 data.custom_data_string[KEY_UID] = uid;
                 return uid;
             }
-            catch (Exception) { return ""; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitIdentity", __safeEx); return ""; }
         }
 
         public static void SetUid(Actor actor, string uid)
@@ -49,7 +49,7 @@ namespace Code.Realm
                 if (data?.custom_data_string == null) return;
                 data.custom_data_string[KEY_UID] = uid;
             }
-            catch (Exception) { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitIdentity", __safeEx); }
         }
     }
 }

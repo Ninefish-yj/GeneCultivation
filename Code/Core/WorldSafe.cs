@@ -19,11 +19,8 @@ namespace Code.Core
                 units = wu.units_only_alive;
                 return units != null;
             }
-            catch (System.Exception)
-            {
-                units = null;
-                return false;
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("WorldSafe", __safeEx); units = null; return false; }
         }
 
         public static MapBox GetWorld()
@@ -32,10 +29,8 @@ namespace Code.Core
             {
                 return World.world;
             }
-            catch (System.Exception)
-            {
-                return null;
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("WorldSafe", __safeEx); return null; }
         }
 
         public static bool IsWorldLoaded()
@@ -44,10 +39,8 @@ namespace Code.Core
             {
                 return World.world != null && World.world.units != null;
             }
-            catch (System.Exception)
-            {
-                return false;
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("WorldSafe", __safeEx); return false; }
         }
 
         public static int GetAliveCount()

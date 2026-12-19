@@ -100,7 +100,7 @@ namespace Code.UI
             DrawStatusRow("DivineFlaw", CultivationData.GetDivineFlaw(actor) > 0 ? CultivationData.GetDivineFlaw(actor) + "y" : "-",
                 CultivationData.GetDivineFlaw(actor) > 0 ? Color.red : Color.gray);
             string deity = "";
-            try { deity = Code.Realm.ReligionDeityResolver.ResolveDeityName(actor.religion, out _); } catch { }
+            try { deity = Code.Realm.ReligionDeityResolver.ResolveDeityName(actor.religion, out _); } catch (System.Exception __safeEx) { Code.Core.Safe.Report("DebugPanel", __safeEx); }
             if (!string.IsNullOrEmpty(deity)) DrawStatusRow("Deity", deity, Color.yellow);
 
             if (actor.religion != null)
@@ -320,7 +320,7 @@ namespace Code.UI
                     bool ok = Code.Dimension.DimensionRealmManager.ToggleDimension(actor);
                     SetStatus(ok ? "维度空间状态已切换" : "维度操作失败");
                 }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 维度切换异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             if (GUILayout.Button("维度升级", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
@@ -329,7 +329,7 @@ namespace Code.UI
                     bool ok = Code.Dimension.DimensionRealmManager.UpgradeRealm(actor);
                     SetStatus(ok ? "维度已升级" : "维度升级失败（能量不足）");
                 }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 维度升级异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
@@ -341,7 +341,7 @@ namespace Code.UI
                     var sect = Code.Sect.SectManager.FoundSect(actor, Code.Sect.SectManager.GenerateRandomSectName());
                     SetStatus(sect != null ? $"已创立组织: {sect.Name}" : "创教失败（需1阶以上且无教派）");
                 }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 创立组织异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             if (GUILayout.Button("移出修炼者表", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
@@ -357,12 +357,12 @@ namespace Code.UI
             if (GUILayout.Button("赐不朽", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try { Code.Traits.TraitManager.GrantImmortal(actor); SetStatus("已赐原生不朽特质"); }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 赐不朽异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             if (GUILayout.Button("卸下副手武器", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try { Code.Combat.OffhandWeaponSystem.ClearOffhand(actor); SetStatus("副手武器已卸下"); }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 卸副手异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
@@ -370,12 +370,12 @@ namespace Code.UI
             if (GUILayout.Button("清环境状态", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try { Code.Realm.HighTierFlight.ClearEnvironmentStatuses(actor); SetStatus("溺水/燃烧类环境状态已清"); }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 清环境状态异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             if (GUILayout.Button("挂深度觉醒", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try { DSStatusManager.AddDeepAwakening(actor); SetStatus("已挂深度觉醒状态"); }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 挂深度觉醒异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
@@ -383,12 +383,12 @@ namespace Code.UI
             if (GUILayout.Button("挂能力失控", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try { DSStatusManager.AddOutOfControl(actor); SetStatus("已挂能力失控状态"); }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 挂失控异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             if (GUILayout.Button("挂虚空侵蚀", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try { DSStatusManager.AddVoidCorruption(actor); SetStatus("已挂虚空侵蚀状态"); }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 挂虚空侵蚀异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
@@ -396,7 +396,7 @@ namespace Code.UI
             if (GUILayout.Button("挂根基受损", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try { DSStatusManager.AddFoundationDamaged(actor); SetStatus("已挂根基受损状态"); }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 挂根基受损异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
 
@@ -418,12 +418,12 @@ namespace Code.UI
                     bool ok = Code.Realm.Prototype.TemporaryMorph.Morph(actor, _morphAssetId);
                     SetStatus(ok ? $"已变形为 {_morphAssetId}" : "变形失败（单位ID不存在或已是该形态）");
                 }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 变身异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             if (GUILayout.Button("还原原形", GUILayout.MinHeight(DSGUIStylePool.BtnHeight(13))))
             {
                 try { Code.Realm.Prototype.TemporaryMorph.Revert(actor); SetStatus("已还原原形"); }
-                catch (Exception e) { DSDebug.Warning("[DebugPanel] 还原异常: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             }
             GUILayout.EndHorizontal();
         }
@@ -442,7 +442,7 @@ namespace Code.UI
                     }
                 }
             }
-            catch (Exception e) { DSDebug.Warning("FindActorNameById Error: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             return UILocalization.Get("debug_sect_fallen");
         }
 
@@ -461,7 +461,7 @@ namespace Code.UI
                     _actorListCache.Add(a);
                 }
             }
-            catch (Exception e) { DSDebug.Warning("RefreshActorList Error: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
         }
 
         private int UnlockAllGenes(Actor actor)
@@ -482,7 +482,7 @@ namespace Code.UI
                 }
                 GeneLinkageSystem.CheckAllLinkages(actor);
             }
-            catch (Exception e) { DSDebug.Warning("UnlockAllGenes Error: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
             return cnt;
         }
 
@@ -501,7 +501,7 @@ namespace Code.UI
                     AnnualTickManager.RegisterCultivator(actor);
                 }
             }
-            catch (Exception e) { DSDebug.Warning("ForceSetTier Error: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("DebugPanel", e); }
         }
         private static string DebugPietyTierName(Code.Realm.VanillaIntegration.BelieverTier tier)
         {
@@ -542,7 +542,7 @@ namespace Code.UI
                     }
                 }
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("DebugPanel", __safeEx); }
             return null;
         }
 
@@ -570,9 +570,7 @@ namespace Code.UI
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Error($"ForceAwaken Error: {e.Message}");
-            }
+            { Code.Core.Safe.Report("DebugPanel", e); }
             return awakened;
         }
 

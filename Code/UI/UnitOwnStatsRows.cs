@@ -12,7 +12,7 @@ namespace Code.UI
         {
             if (window == null) return null;
             try { return window.GetComponentInChildren<StatsRowsContainer>(true); }
-            catch { return null; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("UnitOwnStatsRows", __safeEx); return null; }
         }
 
         internal static KeyValueField AddRow(UnitWindow window, string label, string value)
@@ -34,7 +34,7 @@ namespace Code.UI
             }
             catch (System.Exception ex)
             {
-                Code.Core.DSDebug.Verbose("[GeneCultivation] 自建统计行失败: " + ex.Message);
+                Code.Core.Safe.Report("UnitOwnStatsRows", ex);
                 return null;
             }
         }
@@ -50,9 +50,7 @@ namespace Code.UI
                 }
             }
             catch (System.Exception ex)
-            {
-                Code.Core.DSDebug.Verbose("[GeneCultivation] 清理自建统计行异常: " + ex.Message);
-            }
+            { Code.Core.Safe.Report("UnitOwnStatsRows", ex); }
             _ownRows.Clear();
         }
     }

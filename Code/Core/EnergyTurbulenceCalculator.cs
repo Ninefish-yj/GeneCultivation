@@ -113,7 +113,7 @@ namespace Code.Core
                         gain *= (1f + eraEffect.CultivationBonus);
                     }
                 }
-            } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleAnnualQi 异常: " + dsEx.Message); }
+            } catch (System.Exception dsEx) { Code.Core.Safe.Report("EnergyTurbulenceCalc", dsEx); }
 
             try
             {
@@ -121,7 +121,7 @@ namespace Code.Core
                 if (geneCult > 0f) gain *= (1f + geneCult);
                 float geneEnRec = Code.Realm.GeneExpressionSystem.GetIndividualEffectSum(actor, Code.Realm.GeneEffectType.EnergyRegenBonus, 0.5f);
                 if (geneEnRec > 0f) gain *= (1f + geneEnRec);
-            } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleAnnualQi 基因效果异常: " + dsEx.Message); }
+            } catch (System.Exception dsEx) { Code.Core.Safe.Report("EnergyTurbulenceCalc", dsEx); }
 
             try
             {
@@ -131,7 +131,7 @@ namespace Code.Core
                 {
                     gain *= (1f + linkCult);
                 }
-            } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleAnnualQi 连锁修炼异常: " + dsEx.Message); }
+            } catch (System.Exception dsEx) { Code.Core.Safe.Report("EnergyTurbulenceCalc", dsEx); }
 
             try
             {
@@ -141,7 +141,7 @@ namespace Code.Core
                     float comboBonus = Mathf.Min(0.5f, comboCount * 0.02f);
                     if (comboBonus > 0f) gain *= (1f + comboBonus);
                 }
-            } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleAnnualQi 组合共鸣异常: " + dsEx.Message); }
+            } catch (System.Exception dsEx) { Code.Core.Safe.Report("EnergyTurbulenceCalc", dsEx); }
 
             float cost = 0f;
 
@@ -171,7 +171,7 @@ namespace Code.Core
 
             CultivationData.SetEnergy(actor, newQi);
 
-            try { CultivationData.AddTotalEnergyGained(actor, gain); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleAnnualQi 异常: " + dsEx.Message); }
+            Code.Core.Safe.Run("EnergyTurbulenceCalc", () => { CultivationData.AddTotalEnergyGained(actor, gain); });
         }
 
         public static float GetSectCultivationBoost(Actor actor)
@@ -192,7 +192,7 @@ namespace Code.Core
                 if (actor.hasTrait(Code.Traits.TraitManager.SECT_GUARDIAN)) boost += 0.03f;
                 if (actor.hasTrait(Code.Traits.TraitManager.SECT_GUEST)) boost += 0.03f;
             }
-            catch (System.Exception ex) { DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("EnergyTurbulenceCalc", ex); }
             return boost;
         }
 
@@ -223,7 +223,7 @@ namespace Code.Core
             {
                 float geneStab = Code.Realm.GeneExpressionSystem.GetIndividualEffectSum(actor, Code.Realm.GeneEffectType.CorruptionReduction, 30f);
                 if (geneStab > 0f) gain = Mathf.Max(0f, gain - geneStab);
-            } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SettleAnnualTurbulence 基因失控减少异常: " + dsEx.Message); }
+            } catch (System.Exception dsEx) { Code.Core.Safe.Report("EnergyTurbulenceCalc", dsEx); }
 
             float decay = CultivationConfig.TurbulenceDecayRate;
 
@@ -256,7 +256,7 @@ namespace Code.Core
                     {
                         Code.Core.DSStatusManager.SafeAddStatusEffect(actor, Code.Core.DSStatusManager.STATUS_WEAKENED, 365f, true);
                     }
-                    catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ApplyTurbulencePenalties 异常: " + dsEx.Message); }
+                    catch (System.Exception dsEx) { Code.Core.Safe.Report("EnergyTurbulenceCalc", dsEx); }
                 }
             }
 

@@ -270,7 +270,7 @@ namespace Code.UI
             {
                 _selectedActorId = id;
                 try { if (actor != null && actor.isAlive()) ActionLibrary.openUnitWindow(actor); }
-                catch (Exception e) { DSDebug.Warning("[排行榜] 打开单位面板失败: " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("CultivationRankWindo", e); }
             }
 
             GUILayout.Space(UIScale.Px(5f));
@@ -307,7 +307,7 @@ namespace Code.UI
                     _snapshot.Add(new RankEntry { Id = id, Metric = metric, Power = CalculatePower(check, tier) });
                 }
             }
-            catch (Exception e) { DSDebug.Verbose("[排行榜] 快照构建异常: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("CultivationRankWindo", e); }
 
             bool ascending = _sortMode == 2;
             _snapshot.Sort((a, b) =>

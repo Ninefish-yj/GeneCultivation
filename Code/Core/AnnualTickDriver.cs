@@ -110,20 +110,20 @@ namespace Code.Core
             _frameCounter++;
             bool highSpeed = AnnualTickManager.IsHighSpeed;
 
-            try { PerfGovernor.Tick(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
-            try { PerfMeter.Tick(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
+            Code.Core.Safe.Run("AnnualTickDriver", () => { PerfGovernor.Tick(); });
+            Code.Core.Safe.Run("AnnualTickDriver", () => { PerfMeter.Tick(); });
 
             try
             {
                 if (GeneCultivationConfig.EnablePerfProbe)
                     PerfProbe.Tick();
             }
-            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
+            catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
 
             if (World.world == null) return;
 
             try { TechniqueBarHost.Ensure(); }
-            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 技巧栏挂载已忽略异常: " + __dsEx.Message); }
+            catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
 
             double worldTime = (double)World.world.getCurWorldTime();
             if (!_initialized)
@@ -155,7 +155,7 @@ namespace Code.Core
                     AnnualTickManager.FlushUnitSettlement(settleBudgetMs);
                 }
             }
-            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
+            catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
 
             try
             {
@@ -169,16 +169,16 @@ namespace Code.Core
                     finally { PerfMeter.End(PerfMeter.Section.AgeDrain, ageT0); }
                 }
             }
-            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
+            catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
 
-            try { AnnualTickManager.DrainAnnualSteps(4f); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
+            Code.Core.Safe.Run("AnnualTickDriver", () => { AnnualTickManager.DrainAnnualSteps(4f); });
 
             try
             {
                 if (AnnualTickManager.PendingBreakthroughCount > 0)
                     AnnualTickManager.DrainBreakthroughQueue(4f, 2);
             }
-            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
+            catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
 
             if (Time.realtimeSinceStartup >= _nextLevelA)
             {
@@ -186,9 +186,9 @@ namespace Code.Core
 
                 PruneCombatStates();
 
-                try { StaticDictionaryCleaner.Update(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
+                Code.Core.Safe.Run("AnnualTickDriver", () => { StaticDictionaryCleaner.Update(); });
 
-                try { Code.Combat.OffhandWeaponSystem.UpdateCleanup(Time.deltaTime); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] Anonymous 异常: " + dsEx.Message); }
+                Code.Core.Safe.Run("AnnualTickDriver", () => { Code.Combat.OffhandWeaponSystem.UpdateCleanup(Time.deltaTime); });
             }
 
             if (Time.realtimeSinceStartup >= _nextLevelB)
@@ -205,7 +205,7 @@ namespace Code.Core
                         _lastRegenReal = Time.realtimeSinceStartup;
                         float _regenStart = Time.realtimeSinceStartup;
                         long regenT0 = PerfMeter.Begin();
-                        try { ApplyContinuousRegeneration(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] Anonymous 异常: " + dsEx.Message); }
+                        try { ApplyContinuousRegeneration(); } catch (System.Exception dsEx) { Code.Core.Safe.Report("AnnualTickDriver", dsEx); }
                         finally { PerfMeter.End(PerfMeter.Section.Regen, regenT0); }
                         _lastRegenCost = Mathf.Max(0.001f, Time.realtimeSinceStartup - _regenStart);
                         _nextRegenAllowed = Time.realtimeSinceStartup + Mathf.Clamp((float)REGEN_REAL_INTERVAL + _lastRegenCost * 20f, (float)REGEN_REAL_INTERVAL, 4f);
@@ -218,9 +218,9 @@ namespace Code.Core
             {
                 _nextLevelC = Time.realtimeSinceStartup + (highSpeed ? 4.0f : 1.0f);
 
-                try { Code.Disaster.DisasterManager.TickRiftPulse(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
+                Code.Core.Safe.Run("AnnualTickDriver", () => { Code.Disaster.DisasterManager.TickRiftPulse(); });
 
-                try { Code.Realm.TrueGodManager.FlushPendingGlobalData(); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
+                Code.Core.Safe.Run("AnnualTickDriver", () => { Code.Realm.TrueGodManager.FlushPendingGlobalData(); });
             }
 
             _debugFrameCounter++;
@@ -329,7 +329,7 @@ namespace Code.Core
 
                     healedCount++;
                 }
-                catch {                  }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("AnnualTickDriver", __safeEx); }
             }
             _regenCursor = regenTotal > 0 ? (regenStartIdx + regenProcessed) % regenTotal : 0;
 
@@ -366,9 +366,7 @@ namespace Code.Core
                 TeleportActor(challenger, duelPos);
             }
             catch (Exception e)
-            {
-                Code.Core.DSDebug.Warning($"[GeneCultivation] 传送挑战者失败: {e.Message}，保持原位置");
-            }
+            { Code.Core.Safe.Report("AnnualTickDriver", e); }
 
             yield return new WaitForSeconds(0.1f);
 
@@ -380,9 +378,7 @@ namespace Code.Core
                 SetAttackTarget(defender, challenger);
             }
             catch (Exception e)
-            {
-                Code.Core.DSDebug.Warning($"[GeneCultivation] 设置攻击目标失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("AnnualTickDriver", e); }
 
             float duelDeadline = Time.realtimeSinceStartup + 120f;
             bool duelTimedOut = false;
@@ -402,7 +398,7 @@ namespace Code.Core
                         if (challenger != null) challenger.clearAttackTarget();
                         if (defender != null) defender.clearAttackTarget();
                     }
-                    catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
+                    catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
                     break;
                 }
 
@@ -415,7 +411,7 @@ namespace Code.Core
                         {
                             isFleeing = challenger.isTask("flee");
                         }
-                        catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
+                        catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
 
                         if (isFleeing)
                         {
@@ -435,7 +431,7 @@ namespace Code.Core
                         }
                     }
                 }
-                catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
+                catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
             }
 
             bool challengerWins = challenger != null && challenger.isAlive() && (defender == null || !defender.isAlive());
@@ -447,7 +443,7 @@ namespace Code.Core
                 int dfTier = Code.Data.CultivationData.GetRealmTier(defender);
                 isSameTierChallenge = (chTier == dfTier);
             }
-            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
+            catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
 
             bool defenderFled = false;
             try
@@ -457,7 +453,7 @@ namespace Code.Core
                     defenderFled = defender.isTask("flee");
                 }
             }
-            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
+            catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
 
             bool challengerFled = false;
             try
@@ -467,7 +463,7 @@ namespace Code.Core
                     challengerFled = challenger.isTask("flee");
                 }
             }
-            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
+            catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
 
             try
             {
@@ -480,9 +476,7 @@ namespace Code.Core
                         Code.Realm.RealmJudge.DoBreakthrough(challenger);
                     }
                     catch (Exception e)
-                    {
-                        Code.Core.DSDebug.Warning($"[GeneCultivation] 挑战者突破失败: {e.Message}");
-                    }
+                    { Code.Core.Safe.Report("AnnualTickDriver", e); }
 
                     Code.Core.DSEventManager.RecordEvent(
                         Code.Core.DSEventType.Warning,
@@ -500,9 +494,7 @@ namespace Code.Core
                         Code.Realm.RealmJudge.DoBreakthrough(challenger);
                     }
                     catch (Exception e)
-                    {
-                        Code.Core.DSDebug.Warning($"[GeneCultivation] 挑战者突破失败: {e.Message}");
-                    }
+                    { Code.Core.Safe.Report("AnnualTickDriver", e); }
                 }
                 else if (defenderFled)
                 {
@@ -512,9 +504,7 @@ namespace Code.Core
                         Code.Realm.RealmJudge.DoBreakthrough(challenger);
                     }
                     catch (Exception e)
-                    {
-                        Code.Core.DSDebug.Warning($"[GeneCultivation] 挑战者突破失败: {e.Message}");
-                    }
+                    { Code.Core.Safe.Report("AnnualTickDriver", e); }
                 }
                 else if (challengerFled)
                 {
@@ -551,7 +541,7 @@ namespace Code.Core
                         challengerName, challenger.getID(), tier, challenger, true);
                 }
             }
-            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
+            catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
 
             try
             {
@@ -560,7 +550,7 @@ namespace Code.Core
                     challenger.removeTrait(Code.Traits.TraitManager.STATUS_BREAKTHROUGH_MOMENTUM);
                 }
             }
-            catch (System.Exception __dsExM) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 移除破境之势失败: " + __dsExM.Message); }
+            catch (System.Exception __dsExM) { Code.Core.Safe.Report("AnnualTickDriver", __dsExM); }
 
             try
             {
@@ -577,7 +567,7 @@ namespace Code.Core
                     PlayTeleportEffect(defender);
                 }
             }
-            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
+            catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
         }
         private void TeleportActor(Actor actor, Vector2 pos)
         {
@@ -608,7 +598,7 @@ namespace Code.Core
                     posProperty.SetValue(actor, pos);
                 }
             }
-            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
+            catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
         }
 
         private void PlayTeleportEffect(Actor actor)
@@ -623,7 +613,7 @@ namespace Code.Core
                     effectMethod.Invoke(actor, null);
                 }
             }
-            catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[AnnualTickDriver] 已忽略异常: " + __dsEx.Message); }
+            catch (System.Exception __dsEx) { Code.Core.Safe.Report("AnnualTickDriver", __dsEx); }
         }
 
         private void SetAttackTarget(Actor attacker, Actor target)
@@ -651,9 +641,7 @@ namespace Code.Core
                 DSDebug.Warning("[GeneCultivation] 找不到setAttackTarget/setTarget方法");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"[GeneCultivation] 设置攻击目标异常: {e.Message}");
-            }
+            { Code.Core.Safe.Report("AnnualTickDriver", e); }
         }
     }
 }

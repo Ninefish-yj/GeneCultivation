@@ -47,9 +47,7 @@ namespace Code.UI
                 }
             }
             catch (Exception e)
-            {
-                _lastError = e.Message;
-            }
+            { Code.Core.Safe.Report("UILocalization", e); _lastError = e.Message; }
             return CurrentLanguage;
         }
 
@@ -74,10 +72,7 @@ namespace Code.UI
                 return key;
             }
             catch (Exception e)
-            {
-                _lastError = e.Message;
-                return key;
-            }
+            { Code.Core.Safe.Report("UILocalization", e); _lastError = e.Message; return key; }
         }
 
         public static string Format(string key, params object[] args)
@@ -88,14 +83,9 @@ namespace Code.UI
             {
                 return string.Format(raw, args);
             }
-            catch (FormatException)
+            catch (System.Exception __safeEx)
             {
-                Code.Core.DSDebug.Warning($"[本地化] 占位符不匹配: {key}（原文: {raw}）");
-                return raw;
-            }
-            catch (Exception e)
-            {
-                Code.Core.DSDebug.Verbose($"[本地化] Format 异常 {key}: {e.Message}");
+                Code.Core.Safe.Report("UILocalization", __safeEx);
                 return raw;
             }
         }

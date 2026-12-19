@@ -21,18 +21,18 @@ namespace Code.Realm.Genome
         public static void InvalidateCache(Actor actor)
         {
             if (actor == null) return;
-            try { _effCache.Remove(actor); } catch { }
+            Code.Core.Safe.Run("GenomeEffects", () => { _effCache.Remove(actor); });
             try
             {
                 _exprCache.Clear();
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEffects", __safeEx); }
         }
 
         public static void ClearAllCaches()
         {
-            try { _effCache.Clear(); } catch { }
-            try { _exprCache.Clear(); } catch { }
+            Code.Core.Safe.Run("GenomeEffects", () => { _effCache.Clear(); });
+            Code.Core.Safe.Run("GenomeEffects", () => { _exprCache.Clear(); });
         }
 
         public static int EffectiveCacheCount => _effCache.Count;

@@ -119,20 +119,17 @@ namespace Code.Core
         public static void EnableFocusCinemaCallBack(bool newValue)
         {
             EnableFocusCinema = newValue;
-            try { DSDebug.Verbose("[GeneCultivation] 高光聚焦演出: " + (newValue ? "开" : "关")); } catch { }
-        }
+            Code.Core.Safe.Run("DSConfig", () => { DSDebug.Verbose("[GeneCultivation] 高光聚焦演出: " + (newValue ? "开" : "关")); });}
 
         public static void EnableConscriptionCallBack(bool newValue)
         {
             EnableConscription = newValue;
-            try { DSDebug.Verbose("[GeneCultivation] 强制入伍: " + (newValue ? "开" : "关")); } catch { }
-        }
+            Code.Core.Safe.Run("DSConfig", () => { DSDebug.Verbose("[GeneCultivation] 强制入伍: " + (newValue ? "开" : "关")); });}
 
         public static void EnableHighTierAggroCallBack(bool newValue)
         {
             EnableHighTierAggro = newValue;
-            try { DSDebug.Verbose("[GeneCultivation] 高阶强制仇恨: " + (newValue ? "开" : "关")); } catch { }
-        }
+            Code.Core.Safe.Run("DSConfig", () => { DSDebug.Verbose("[GeneCultivation] 高阶强制仇恨: " + (newValue ? "开" : "关")); });}
 
         public static bool EnableZergAwakening = true;
 
@@ -146,6 +143,9 @@ namespace Code.Core
 
         public static bool EnableGeneEditorDebug = false;
 
+        /// <summary>严格异常日志：开启后 Safe.Report 会把 tag+消息+首帧堆栈写入 GeneCultivation/breadcrumb.txt（即时落盘）。默认关。</summary>
+        public static bool StrictExceptionLog = false;
+
 
         public static void EnableTitleSuffixCallBack(bool newValue)
         {
@@ -157,47 +157,36 @@ namespace Code.Core
             EnableSectSystem = newValue;
             if (!newValue)
             {
-                try { Code.Sect.SectManager.ClearRuntime(); } catch { }
-            }
-            try { DSDebug.Verbose("[GeneCultivation] 异能组织系统: " + (newValue ? "开" : "关")); } catch { }
-        }
+                Code.Core.Safe.Run("DSConfig", () => { Code.Sect.SectManager.ClearRuntime(); });}
+            Code.Core.Safe.Run("DSConfig", () => { DSDebug.Verbose("[GeneCultivation] 异能组织系统: " + (newValue ? "开" : "关")); });}
 
         public static void EnableDeathImmediateCleanupCallBack(bool newValue)
         {
             EnableDeathImmediateCleanup = newValue;
-            try { DSDebug.Verbose("[GeneCultivation] 死亡即时清理: " + (newValue ? "开" : "关")); } catch { }
-        }
+            Code.Core.Safe.Run("DSConfig", () => { DSDebug.Verbose("[GeneCultivation] 死亡即时清理: " + (newValue ? "开" : "关")); });}
 
         public static void EnableAbilityEnergyBarCallBack(bool newValue)
         {
             EnableAbilityEnergyBar = newValue;
-            try { OnAbilityEnergyBarSettingChanged?.Invoke(); } catch { }
-            try { DSDebug.Verbose("[GeneCultivation] 超能能量条: " + (newValue ? "开" : "关")); } catch { }
-        }
+            Code.Core.Safe.Run("DSConfig", () => { OnAbilityEnergyBarSettingChanged?.Invoke(); });Code.Core.Safe.Run("DSConfig", () => { DSDebug.Verbose("[GeneCultivation] 超能能量条: " + (newValue ? "开" : "关")); });}
 
         public static void EnableTechniqueBarCallBack(bool newValue)
         {
             EnableTechniqueBar = newValue;
-            try { Code.UI.TechniqueBarHost.Apply(); } catch { }
-            try { DSDebug.Verbose("[GeneCultivation] 技巧栏: " + (newValue ? "开" : "关")); } catch { }
-        }
+            Code.Core.Safe.Run("DSConfig", () => { Code.UI.TechniqueBarHost.Apply(); });Code.Core.Safe.Run("DSConfig", () => { DSDebug.Verbose("[GeneCultivation] 技巧栏: " + (newValue ? "开" : "关")); });}
 
         public static void EnableTechniqueDemoCallBack(bool newValue)
         {
             EnableTechniqueDemo = newValue;
             if (!newValue)
             {
-                try { if (Code.Combat.Moves.TechniqueDemo.IsActive) Code.Combat.Moves.TechniqueDemo.Toggle(null); } catch { }
-            }
-            try { Code.UI.TechniqueBarHost.Apply(); } catch { }
-            try { DSDebug.Verbose("[GeneCultivation] 演武按钮: " + (newValue ? "开" : "关")); } catch { }
-        }
+                Code.Core.Safe.Run("DSConfig", () => { if (Code.Combat.Moves.TechniqueDemo.IsActive) Code.Combat.Moves.TechniqueDemo.Toggle(null); });}
+            Code.Core.Safe.Run("DSConfig", () => { Code.UI.TechniqueBarHost.Apply(); });Code.Core.Safe.Run("DSConfig", () => { DSDebug.Verbose("[GeneCultivation] 演武按钮: " + (newValue ? "开" : "关")); });}
 
         public static void EnablePerfProbeCallBack(bool newValue)
         {
             EnablePerfProbe = newValue;
-            try { DSDebug.Verbose("[GeneCultivation] 性能探针: " + (newValue ? "开" : "关")); } catch { }
-        }
+            Code.Core.Safe.Run("DSConfig", () => { DSDebug.Verbose("[GeneCultivation] 性能探针: " + (newValue ? "开" : "关")); });}
 
         public static void UiFontScaleCallBack(float newValue)
         {
@@ -457,11 +446,15 @@ namespace Code.Core
             EnableGeneEditorDebug = newValue;
         }
 
+        public static void StrictExceptionLogCallBack(bool newValue)
+        {
+            StrictExceptionLog = newValue;
+        }
+
         public static void ShowPerfPanelCallBack(bool newValue)
         {
             ShowPerfPanel = newValue;
-            try { DSDebug.Verbose("[GeneCultivation] 性能诊断面板: " + (newValue ? "开" : "关")); } catch { }
-        }
+            Code.Core.Safe.Run("DSConfig", () => { DSDebug.Verbose("[GeneCultivation] 性能诊断面板: " + (newValue ? "开" : "关")); });}
 
     }
 
@@ -595,6 +588,12 @@ namespace Code.Core
         {
             get => GeneCultivationConfig.EnableGeneEditorDebug;
             set => GeneCultivationConfig.EnableGeneEditorDebug = value;
+        }
+
+        public static bool StrictExceptionLog
+        {
+            get => GeneCultivationConfig.StrictExceptionLog;
+            set => GeneCultivationConfig.StrictExceptionLog = value;
         }
 
         public static float CultivationRateMultiplier

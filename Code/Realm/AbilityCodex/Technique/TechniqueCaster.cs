@@ -77,7 +77,7 @@ namespace Code.Realm.AbilityCodex
 
             int stage = 1;
             try { stage = AbilityCodexStages.StageOf(pCaster); }
-            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[Technique] stage " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
 
             // 场域类不是一次性炸开：环撑开的这几秒里要持续续伤续火，否则环还在、人走进来没事。
             // 但"留场"是六阶起才有的事——《火本源论篇章》五：五阶以下只有落点，烧过就没了。
@@ -103,26 +103,26 @@ namespace Code.Realm.AbilityCodex
             // 像素层优先（56 条技巧都在表里，见 PxTechniqueTable）；表里没有或未起层则回退既有四拍图元。
             bool pxShown = false;
             try { pxShown = Code.Combat.Fx.PxTechniqueFx.Show(ctx, pDef); }
-            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[Technique] pxfx " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
             if (!pxShown)
             {
                 try
                 {
                     if (!TechniqueShow.Play(ctx, pDef)) AbilityCodexShow.Play(ctx);
                 }
-                catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[Technique] show " + ex.Message); }
+                catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
             }
 
             if (!pDemo)
             {
                 // 途径常驻显化的登记点：只在真正参与战斗的单位上登记，不做全单位轮询。
                 try { Code.Combat.Fx.PxPassiveFx.Track(pCaster); }
-                catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[Technique] track " + ex.Message); }
+                catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
 
                 bool prevResolving = ResolvingTechnique;
                 ResolvingTechnique = true;
                 try { AbilityKit.ExecuteDefault(ctx); }
-                catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[Technique] resolve " + ex.Message); }
+                catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
                 finally { ResolvingTechnique = prevResolving; }
 
                 // 首跳已由上一步打全额，这里只登记驻留，后续跳由场域节拍补。
@@ -133,7 +133,7 @@ namespace Code.Realm.AbilityCodex
                         AbilityField field = AbilityKit.SpawnField(ctx, fieldRadius, pDef.Duration, 0.5f);
                         if (field != null) field.Element = "fire";   // 场域主元素快照，供后续判定与演出读
                     }
-                    catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[Technique] field " + ex.Message); }
+                    catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
                 }
             }
 
@@ -159,7 +159,7 @@ namespace Code.Realm.AbilityCodex
                 ActorMotion.Strike(pCaster, dir, dist);
                 pCaster.startShake(0.12f, 0.045f, true, true);
             }
-            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[Technique] melee motion " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
         }
 
         /// <summary>位移类：真的挪了位置就朝挪动方向补一次窜步，没挪动就朝目标反方向后撤半步。</summary>
@@ -177,7 +177,7 @@ namespace Code.Realm.AbilityCodex
                 ActorMotion.Juke(pCaster, dir, ActorMotion.JukeDist);
                 pCaster.startShake(0.10f, 0.035f, true, true);
             }
-            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[Technique] mobility motion " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("TechniqueCaster", ex); }
         }
     }
 }

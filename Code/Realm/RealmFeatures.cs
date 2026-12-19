@@ -90,7 +90,7 @@ namespace Code.Realm
             if (tier >= 11)
             {
                 try { VanillaIntegration.TryCreateReligion(actor); }
-                catch (System.Exception dsEx) { DSDebug.Verbose("[创教] 年度兜底异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmFeatures", dsEx); }
             }
 
             try
@@ -98,9 +98,7 @@ namespace Code.Realm
                 ApplyRealmFeaturesForTier(actor, tier);
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"ApplyAnnualRealmFeatures异常: {actor.getName()}, {e.Message}");
-            }
+            { Code.Core.Safe.Report("RealmFeatures", e); }
         }
 
         public static void ApplyAllRealmFeaturesUpTo(Actor actor, int targetTier)
@@ -117,15 +115,11 @@ namespace Code.Realm
                         ApplyRealmFeaturesForTier(actor, t);
                     }
                     catch (Exception inner)
-                    {
-                        DSDebug.Warning($"ApplyAllRealmFeaturesUpTo {t}阶异常: {actor.getName()}, {inner.Message}");
-                    }
+                    { Code.Core.Safe.Report("RealmFeatures", inner); }
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"ApplyAllRealmFeaturesUpTo异常: {actor.getName()}, {e.Message}");
-            }
+            { Code.Core.Safe.Report("RealmFeatures", e); }
         }
 
     }

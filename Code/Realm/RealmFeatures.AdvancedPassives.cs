@@ -28,7 +28,7 @@ namespace Code.Realm
                     DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 基因感知：附近{nearbyCount}个超能者，能量恢复+{bonus * 100:F0}%");
                 }
             }
-            catch {                }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmFeatures", __safeEx); }
         }
 
         private static void ApplyBodyStrengthening(Actor actor)
@@ -44,7 +44,7 @@ namespace Code.Realm
                     actor.addTrait("fast", false);
                 }
             }
-            catch {                }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmFeatures", __safeEx); }
         }
 
 
@@ -59,11 +59,11 @@ namespace Code.Realm
                 }
                 if (!actor.hasTrait("long_living"))
                 {
-                    try { actor.addTrait("long_living", false); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ApplyGeneStability 异常: " + dsEx.Message); }
+                    Code.Core.Safe.Run("RealmFeatures", () => { actor.addTrait("long_living", false); });
                 }
                 CultivationData.SetCooldown(actor, "gene_stable", 1);
             }
-            catch {                }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmFeatures", __safeEx); }
         }
 
         private static void ApplyFineControl(Actor actor)
@@ -73,7 +73,7 @@ namespace Code.Realm
                 CultivationData.SetCooldown(actor, "fine_control", 1);
                 GeneLinkageSystem.CheckAllLinkages(actor);
             }
-            catch {                }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmFeatures", __safeEx); }
         }
 
         private static void ApplyDomainPassive(Actor actor)
@@ -86,7 +86,7 @@ namespace Code.Realm
                     actor.addTrait("strong", false);
                 }
             }
-            catch {                }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmFeatures", __safeEx); }
         }
 
 
@@ -96,7 +96,7 @@ namespace Code.Realm
             {
                 CultivationData.SetCooldown(actor, "energy_blade_ready", 1);
             }
-            catch {                }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmFeatures", __safeEx); }
         }
 
         private static void ApplyRuleSuppressionPassive(Actor actor)
@@ -105,7 +105,7 @@ namespace Code.Realm
             {
                 CultivationData.SetCooldown(actor, "rule_suppression", 1);
             }
-            catch {                }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmFeatures", __safeEx); }
         }
 
         private static void ApplyOriginDrainPassive(Actor actor)
@@ -161,7 +161,7 @@ namespace Code.Realm
                     }
                 }
             }
-            catch {                }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmFeatures", __safeEx); }
         }
 
 
@@ -171,11 +171,11 @@ namespace Code.Realm
             {
                 if (!actor.hasTrait("evasive"))
                 {
-                    try { actor.addTrait("evasive", false); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ApplySpatialPerception 异常: " + dsEx.Message); }
+                    Code.Core.Safe.Run("RealmFeatures", () => { actor.addTrait("evasive", false); });
                 }
                 CultivationData.SetCooldown(actor, "spatial_awareness", 1);
             }
-            catch {                }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmFeatures", __safeEx); }
         }
 
         private static void ApplySuperBodyPassive(Actor actor)
@@ -192,7 +192,7 @@ namespace Code.Realm
                             actor.finishStatusEffect(status);
                         }
                     }
-                    catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ApplySuperBodyPassive 异常: " + dsEx.Message); }
+                    catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmFeatures", dsEx); }
                 }
                 string[] negativeTraits = { "weak", "slow", "coward", "stupid", "dumb", "ugly", "sickly", "lazy", "clumsy" };
                 foreach (string trait in negativeTraits)
@@ -204,14 +204,14 @@ namespace Code.Realm
                             actor.removeTrait(trait);
                         }
                     }
-                    catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ApplySuperBodyPassive 异常: " + dsEx.Message); }
+                    catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmFeatures", dsEx); }
                 }
                 if (!actor.hasTrait("strong")) actor.addTrait("strong", false);
                 if (!actor.hasTrait("fast")) actor.addTrait("fast", false);
-                if (!actor.hasTrait("genius")) try { actor.addTrait("genius", false); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ApplySuperBodyPassive 异常: " + dsEx.Message); }
+                if (!actor.hasTrait("genius")) Code.Core.Safe.Run("RealmFeatures", () => { actor.addTrait("genius", false); });
                 if (!actor.hasTrait("blessed")) actor.addTrait("blessed", false);
             }
-            catch {                }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmFeatures", __safeEx); }
         }
 
         private static void ApplySingularityGravity(Actor actor)
@@ -234,7 +234,7 @@ namespace Code.Realm
                         {
                             if (!unit.hasTrait("slow"))
                             {
-                                try { unit.addTrait("slow", false); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ApplySingularityGravity 异常: " + dsEx.Message); }
+                                Code.Core.Safe.Run("RealmFeatures", () => { unit.addTrait("slow", false); });
                             }
                             float gravityDamage = 50f * (1f - dist / 15f);
                             if (gravityDamage > 5f)
@@ -247,7 +247,7 @@ namespace Code.Realm
 
                 CultivationData.SetCooldown(actor, "personal_dimension", 1);
             }
-            catch {                }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmFeatures", __safeEx); }
         }
 
 
@@ -260,7 +260,7 @@ namespace Code.Realm
                 if (!actor.hasTrait("strong")) actor.addTrait("strong", false);
                 if (!actor.hasTrait("blessed")) actor.addTrait("blessed", false);
             }
-            catch {                  }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmFeatures", __safeEx); }
         }
 
 

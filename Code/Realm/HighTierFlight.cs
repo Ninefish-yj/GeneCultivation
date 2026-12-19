@@ -31,15 +31,15 @@ namespace Code.Realm
                 if (pTier >= FLIGHT_MIN_TIER) _highTier.Add(a);
                 else { _highTier.Remove(a); _flyUntil.Remove(a); }
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("HighTierFlight", __safeEx); }
         }
 
         public static void Unregister(Actor a)
         {
             if (a == null) return;
-            try { _highTier.Remove(a); } catch { }
-            try { _forceSince.Remove(a); } catch { }
-            try { _flyUntil.Remove(a); } catch { }
+            Code.Core.Safe.Run("HighTierFlight", () => { _highTier.Remove(a); });
+            Code.Core.Safe.Run("HighTierFlight", () => { _forceSince.Remove(a); });
+            Code.Core.Safe.Run("HighTierFlight", () => { _flyUntil.Remove(a); });
         }
 
         public static void RebuildRegistry()
@@ -59,7 +59,7 @@ namespace Code.Realm
                     if (CultivationData.GetRealmTier(a) >= FLIGHT_MIN_TIER) _highTier.Add(a);
                 }
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[高阶飞行] 登记表重建异常: " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("HighTierFlight", e); }
         }
 
         public static float GetFlyHeight(Actor a) => a != null ? a.position_height : 0f;
@@ -103,7 +103,7 @@ namespace Code.Realm
                 a.position_height = FLY_HEIGHT;
                 a.dirty_current_tile = true;
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("HighTierFlight", __safeEx); }
         }
 
         public static bool ShouldFly(Actor a)
@@ -116,7 +116,7 @@ namespace Code.Realm
         public static void MarkCombatFlight(Actor a)
         {
             if (a == null) return;
-            try { _flyUntil[a] = Time.unscaledTime + FLIGHT_MEMORY; } catch { }
+            Code.Core.Safe.Run("HighTierFlight", () => { _flyUntil[a] = Time.unscaledTime + FLIGHT_MEMORY; });
         }
 
         public static void PruneFlightMemory()
@@ -137,13 +137,13 @@ namespace Code.Realm
         public static void EnsureFlying(Actor a)
         {
             if (a == null || !a.isAlive()) return;
-            try { if (!a.isFlying()) a.setFlying(true); } catch { }
+            Code.Core.Safe.Run("HighTierFlight", () => { if (!a.isFlying()) a.setFlying(true); });
         }
 
         public static void EnsureGrounded(Actor a)
         {
             if (a == null || !a.isAlive()) return;
-            try { if (a.isFlying()) a.setFlying(false); } catch { }
+            Code.Core.Safe.Run("HighTierFlight", () => { if (a.isFlying()) a.setFlying(false); });
         }
 
         public static bool IsAirborne(Actor a)
@@ -163,10 +163,10 @@ namespace Code.Realm
                     {
                         if (pActor.hasStatus(statusId)) pActor.finishStatusEffect(statusId);
                     }
-                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                    catch (System.Exception e) { Code.Core.Safe.Report("HighTierFlight", e); }
                 }
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("HighTierFlight", e); }
         }
 
         public static bool ImmuneToEnvironment(Actor pDefender)
@@ -176,7 +176,7 @@ namespace Code.Realm
                 return pDefender != null && pDefender.isAlive()
                     && CultivationData.GetRealmTier(pDefender) >= FLIGHT_MIN_TIER;
             }
-            catch (System.Exception) { return false; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("HighTierFlight", __safeEx); return false; }
         }
     }
 
@@ -196,15 +196,15 @@ namespace Code.Realm
                 float dt = World.world != null ? (float)World.world.elapsed : 0f;
                 if (HighTierFlight.ShouldFly(__instance))
                 {
-                    try { HighTierFlight.ReleaseOverdueForce(__instance); } catch { }
-                    try { HighTierFlight.MaintainHeight(__instance, dt); } catch { }
-                    try { HighTierFlight.EnsureFlying(__instance); } catch { }
+                    Code.Core.Safe.Run("HighTierFlight", () => { HighTierFlight.ReleaseOverdueForce(__instance); });
+                    Code.Core.Safe.Run("HighTierFlight", () => { HighTierFlight.MaintainHeight(__instance, dt); });
+                    Code.Core.Safe.Run("HighTierFlight", () => { HighTierFlight.EnsureFlying(__instance); });
                     return false;
                 }
                 HighTierFlight.EnsureGrounded(__instance);
                 return true;
             }
-            catch { return true; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("HighTierFlight", __safeEx); return true; }
         }
     }
 
@@ -227,7 +227,7 @@ namespace Code.Realm
                 HighTierFlight.MaintainHeight(__instance, dt);
                 HighTierFlight.EnsureFlying(__instance);
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("HighTierFlight", __safeEx); }
         }
     }
 
@@ -250,7 +250,7 @@ namespace Code.Realm
                 __result = ExecuteEvent.True;
                 return false;
             }
-            catch { return true; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("HighTierFlight", __safeEx); return true; }
         }
     }
 
@@ -266,7 +266,7 @@ namespace Code.Realm
                 if (!HighTierFlight.ShouldFly(__instance)) return;
                 __result = false;
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("HighTierFlight", e); }
         }
     }
 
@@ -285,7 +285,7 @@ namespace Code.Realm
                 if (__instance.under_forces) __instance.skipBehaviour();
                 return false;
             }
-            catch { return true; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("HighTierFlight", __safeEx); return true; }
         }
     }
 
@@ -335,10 +335,7 @@ namespace Code.Realm
                 target.position_height = 0f;
                 target.hitbox_bonus_height = GroundHeightOf(target);
             }
-            catch
-            {
-                Restore();
-            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("HighTierFlight", __safeEx); Restore(); }
         }
 
         [HarmonyFinalizer]
@@ -364,7 +361,7 @@ namespace Code.Realm
                     _self.hitbox_bonus_height = _selfHitbox;
                 }
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("HighTierFlight", __safeEx); }
             try
             {
                 if (_target != null)
@@ -373,7 +370,7 @@ namespace Code.Realm
                     _target.hitbox_bonus_height = _targetHitbox;
                 }
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("HighTierFlight", __safeEx); }
             _self = null;
             _target = null;
             _depth = 0;

@@ -81,7 +81,7 @@ namespace Code.Realm
 				return JsonConvert.DeserializeObject<TData>(
 					JsonConvert.SerializeObject(data, Formatting.None, PrivateSettings), PrivateSettings);
 			}
-			catch (Exception) { return null; }
+			catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); return null; }
 		}
 
 		private static string _lastRestoreError;
@@ -105,7 +105,7 @@ namespace Code.Realm
 					}
 				}
 			}
-			catch (Exception) { }
+			catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); }
 		}
 
 		public static void RepairBrokenWorldObjects()
@@ -123,12 +123,12 @@ namespace Code.Realm
 						if (string.IsNullOrEmpty(sub.data.species_id) || AssetManager.actor_library.get(sub.data.species_id) == null)
 							broken.Add(sub);
 					}
-					catch (Exception) { }
+					catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); }
 				}
 				int removed = 0;
 				foreach (var b in broken)
 				{
-					try { if (b != null) { World.world.subspecies.removeObject(b); removed++; } } catch (Exception) { }
+					try { if (b != null) { World.world.subspecies.removeObject(b); removed++; } } catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); }
 				}
 				if (removed > 0)
 				{
@@ -136,9 +136,7 @@ namespace Code.Realm
 				}
 			}
 			catch (Exception e)
-			{
-				DSDebug.Verbose("[GeneCultivation] 亚种清理跳过: " + e.Message);
-			}
+			{ Code.Core.Safe.Report("TrueGod", e); }
 		}
 		private static string GlobalDataPath
 		{
@@ -157,7 +155,7 @@ namespace Code.Realm
 				string legacyFile = Path.Combine(legacyDir, "true_gods_global.json");
 				if (!File.Exists(newFile) && File.Exists(legacyFile))
 				{
-					try { File.Copy(legacyFile, newFile); } catch { }
+					Code.Core.Safe.Run("TrueGod", () => { File.Copy(legacyFile, newFile); });
 				}
 				return newFile;
 			}
@@ -199,34 +197,7 @@ namespace Code.Realm
 				}
 			}
 			catch (Exception e)
-			{
-				DSDebug.Error($"[GeneCultivation] 加载真神全局数据失败: {e.Message}");
-				try
-				{
-					if (File.Exists(GlobalDataPath))
-					{
-						string backup = GlobalDataPath + ".corrupt-" + DateTime.Now.ToString("yyyyMMdd_HHmmss");
-						File.Copy(GlobalDataPath, backup, true);
-						DSDebug.Error($"[GeneCultivation] 损坏数据已备份到 {backup}");
-						try
-						{
-							var lenient = new JsonSerializerSettings { Error = (s, args) => { args.ErrorContext.Handled = true; }, MissingMemberHandling = MissingMemberHandling.Ignore };
-							var salvaged = JsonConvert.DeserializeObject<TrueGodGlobalData>(File.ReadAllText(backup), lenient);
-							if (salvaged != null)
-							{
-								if (salvaged.TrueGods == null) salvaged.TrueGods = new List<TrueGodData>();
-								if (salvaged.Reincarnations == null) salvaged.Reincarnations = new List<TrueGodData>();
-								_globalData = salvaged;
-								DSDebug.Warning($"[GeneCultivation] 宽松解析抢救出 圣所 {_globalData.TrueGods.Count} 位 / 回归池 {_globalData.Reincarnations.Count} 条");
-								return;
-							}
-						}
-						catch (Exception leanEx) { DSDebug.Error("[GeneCultivation] 宽松解析失败: " + leanEx.Message); }
-					}
-				}
-				catch (Exception) { }
-				_globalData = new TrueGodGlobalData();
-			}
+			{ Code.Core.Safe.Report("TrueGod", e); }
 		}
 
 		private static bool _globalDataDirty;
@@ -266,9 +237,7 @@ namespace Code.Realm
 				DSDebug.Verbose($"[圣所] 存档写入：圣所 {_globalData.TrueGods.Count} 位 / 回归池 {_globalData.Reincarnations.Count} 条");
 			}
 			catch (Exception e)
-			{
-				DSDebug.Error($"[GeneCultivation] 保存真神全局数据失败: {e.Message}");
-			}
+			{ Code.Core.Safe.Report("TrueGod", e); }
 		}
 
 	}

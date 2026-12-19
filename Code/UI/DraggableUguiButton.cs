@@ -69,9 +69,7 @@ namespace Code.UI
                 PlayerPrefs.Save();
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation] 保存按钮位置失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("DraggableUguiButton", e); }
         }
 
         private void LoadPosition()
@@ -92,7 +90,7 @@ namespace Code.UI
             }
             catch (System.Exception e)
             {
-                DSDebug.Warning("[GeneCultivation] 加载按钮位置失败: " + e.Message);
+                Code.Core.Safe.Report("DraggableUguiButton", e);
                 _rectTransform.anchoredPosition = DefaultPosition;
             }
         }

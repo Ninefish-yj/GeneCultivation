@@ -120,7 +120,7 @@ namespace Code.Realm
             if (newTier >= 11 && newTier <= 13)
             {
                 try { Code.Realm.TrueGodManager.AutoEnshrineGod(actor); }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 自动入池异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmEvents", dsEx); }
             }
 
             if (!_eventsByTier.ContainsKey(newTier)) return;
@@ -149,9 +149,7 @@ namespace Code.Realm
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose("[境界事件] 反射调用getHit失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("RealmEvents", e); }
 
             try
             {
@@ -160,9 +158,7 @@ namespace Code.Realm
                 return;
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose("[境界事件] 直接修改生命值失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("RealmEvents", e); }
         }
 
         private static void TriggerEvent(Actor actor, RealmEvent evt)

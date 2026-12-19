@@ -307,14 +307,10 @@ namespace Code.UI
 					}
 				}
 			}
-			catch
-			{
-			}
+			catch (System.Exception __safeEx) { Code.Core.Safe.Report("AbilityCodexPanel", __safeEx); }
 		}
 		catch (Exception ex)
-		{
-			DSDebug.Warning("[GeneCultivation] JumpToActor Error: " + ex.Message);
-		}
+		{ Code.Core.Safe.Report("AbilityCodexPanel", ex); }
 	}
 
 	private void JumpToPosition(float x, float y)
@@ -342,9 +338,7 @@ namespace Code.UI
 			}
 		}
 		catch (Exception ex)
-		{
-			DSDebug.Warning("[GeneCultivation] JumpToPosition Error: " + ex.Message);
-		}
+		{ Code.Core.Safe.Report("AbilityCodexPanel", ex); }
 	}
 
 	private static Actor FindActor(long id)

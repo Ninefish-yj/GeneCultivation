@@ -1,4 +1,4 @@
-﻿
+
 using System;
 using Code.Combat.Fx;
 using Code.Realm.AbilityCodex;
@@ -14,7 +14,7 @@ namespace Code.UI
         {
             AbilityCodexEntry cur = AbilityCodexIdentity.Get(_actor);
             int tier = 0;
-            try { tier = Code.Data.CultivationData.GetRealmTier(_actor); } catch { }
+            Code.Core.Safe.Run("AbilityTreeWindow", () => { tier = Code.Data.CultivationData.GetRealmTier(_actor); });
             int stage = AbilityCodexStages.StageOf(_actor);
 
             string mark = cur != null && cur.Name.Length > 0 ? cur.Name.Substring(0, 1) : "道";
@@ -39,7 +39,7 @@ namespace Code.UI
             if (cur != null)
             {
                 string tierName = "";
-                try { tierName = UILocalization.GetTierName(tier); } catch { }
+                Code.Core.Safe.Run("AbilityTreeWindow", () => { tierName = UILocalization.GetTierName(tier); });
                 sub = SeriesName((int)cur.Series) + (string.IsNullOrEmpty(tierName) ? "" : "　·　" + tierName);
             }
             else

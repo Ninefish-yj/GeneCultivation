@@ -162,9 +162,7 @@ namespace Code.Realm.AbilityCodex
                 if (pPending.System != null) pPending.System.OnCancel(pPending.Ctx);
             }
             catch (System.Exception ex)
-            {
-                DSDebug.Verbose("[AbilitySystem] cancel " + (pPending.Entry != null ? pPending.Entry.Id : "?") + " " + ex.Message);
-            }
+            { Code.Core.Safe.Report("AbilityCastLifecycle", ex); }
         }
     }
 }

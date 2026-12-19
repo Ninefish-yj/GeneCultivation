@@ -31,9 +31,7 @@ namespace Code.Combat
                 CultivationData.SetRage(pAttacker, rage, now);
             }
             catch (Exception e)
-            {
-                Code.Core.DSDebug.Verbose("[怒气] " + e.Message);
-            }
+            { Code.Core.Safe.Report("Rage", e); }
         }
 
         public static float Current(Actor pActor, float pNow)

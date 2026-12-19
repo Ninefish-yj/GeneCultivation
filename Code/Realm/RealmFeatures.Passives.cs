@@ -104,9 +104,7 @@ namespace Code.Realm
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"ApplyAnnualRealmFeatures异常: {actor.getName()}, {e.Message}");
-            }
+            { Code.Core.Safe.Report("RealmFeatures", e); }
         }
 
 
@@ -124,12 +122,12 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
                         float healBonus = Code.Realm.GeneExpressionSystem.GetIndividualEffectSum(actor, Code.Realm.GeneEffectType.HealBonus, 0.5f);
                         if (healBonus > 0f) healAmount *= (1f + healBonus);
                     }
-                    catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] 基因治疗加成失败: " + dsEx.Message); }
+                    catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmFeatures", dsEx); }
                     float newHp = Mathf.Min(currentHp + healAmount, maxHp);
                     actor.setHealth((int)newHp);
                 }
             }
-            catch {              }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmFeatures", __safeEx); }
         }
 
         private static void ApplyQiRegeneration(Actor actor, float amount)
@@ -142,7 +140,7 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
                 float newQi = Mathf.Min(currentQi + amount, maxQi);
                 CultivationData.SetEnergy(actor, newQi);
             }
-            catch {                }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmFeatures", __safeEx); }
         }
 
         private static void ApplyDiseaseImmunity(Actor actor)
@@ -162,7 +160,7 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
                     actor.finishStatusEffect("plague");
                 }
             }
-            catch {              }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmFeatures", __safeEx); }
         }
 
         private static void ApplyMentalImmunity(Actor actor)
@@ -178,7 +176,7 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
                     actor.finishStatusEffect("confused");
                 }
             }
-            catch {                }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmFeatures", __safeEx); }
         }
 
         private static void ApplySanctuaryPurification(Actor actor)
@@ -193,7 +191,7 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
 
                 }
             }
-            catch {              }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmFeatures", __safeEx); }
         }
 
         private static void ApplyDivineImmortality(Actor actor)
@@ -205,7 +203,7 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
                     actor.addTrait("immortal", false);
                 }
             }
-            catch {              }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmFeatures", __safeEx); }
         }
 
         private static void ApplyTrueGodPower(Actor actor)
@@ -214,7 +212,7 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
             {
                 CultivationData.SetTurbulence(actor, 0f);
             }
-            catch {                }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmFeatures", __safeEx); }
         }
 
 
@@ -240,7 +238,7 @@ private static void ApplyBasicRegeneration(Actor actor, float ratio)
                     DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 触发基因共鸣！能量上限临时+20%（持续1年）");
                 }
             }
-            catch {                }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmFeatures", __safeEx); }
         }
 
     }

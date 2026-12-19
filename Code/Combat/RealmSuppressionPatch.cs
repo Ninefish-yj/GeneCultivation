@@ -75,9 +75,7 @@ namespace Code.Combat
                 }
             }
             catch (System.Exception dsEx)
-            {
-                Code.Core.DSDebug.Verbose("[GeneCultivation] RealmSuppressionPatch 异常: " + dsEx.Message);
-            }
+            { Code.Core.Safe.Report("RealmSuppressionPatc", dsEx); }
             return true;
         }
     }

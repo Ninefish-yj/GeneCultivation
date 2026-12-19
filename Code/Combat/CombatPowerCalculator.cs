@@ -33,7 +33,7 @@ namespace Code.Combat
             }
             catch (System.Exception ex)
             {
-                Code.Core.DSDebug.Verbose("[GeneCultivation] 战力计算异常: " + ex.Message);
+                Code.Core.Safe.Report("CombatPowerCalculato", ex);
                 return 0f;
             }
         }
@@ -45,7 +45,7 @@ namespace Code.Combat
                 var stats = Code.Data.ActorDataAccessor.GetStats(actor);
                 if (stats != null && stats.hasStat(id)) return stats[id];
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("CombatPowerCalculato", __safeEx); }
             return 0f;
         }
     }

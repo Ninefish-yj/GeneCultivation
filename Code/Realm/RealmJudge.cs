@@ -1,4 +1,4 @@
-﻿
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -39,7 +39,7 @@ namespace Code.Realm
                     if (actor != null && actor.getID() == id) return actor;
                 }
             }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] FindActorById 异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
             return null;
         }
         private static readonly float[] _qiThresholds =
@@ -64,7 +64,7 @@ namespace Code.Realm
         private static string ZergColor(Actor actor)
         {
             try { return Code.Compat.ZergCompat.IsZerg(actor) ? "#b388ff" : null; }
-            catch (System.Exception) { return null; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("RealmJudge", __safeEx); return null; }
         }
 
         private static bool CheckAndRecordPioneer(Actor actor, int tier) { return PioneerRegistry.TryRecord(actor, tier); }
@@ -132,9 +132,7 @@ namespace Code.Realm
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"跳阶突破通知失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("RealmJudge", e); }
         }
 
 

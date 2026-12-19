@@ -41,9 +41,7 @@ namespace Code.Combat
                 DSDebug.Verbose("[GeneCultivation] 虚拟武器系统初始化完成");
             }
             catch (Exception e)
-            {
-                DSDebug.Error($"[GeneCultivation] 虚拟武器系统初始化失败: {e.Message}\n{e.StackTrace}");
-            }
+            { Code.Core.Safe.Report("VirtualWeapon", e); }
         }
 
         private static void InitEnergyBladeProjectile()
@@ -99,9 +97,7 @@ namespace Code.Combat
                 DSDebug.Verbose($"[虚拟武器] 能量刃投射物注册成功 frames={(_projectileFramesReady ? projFrames.Length.ToString() : "缺失")}");
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose($"[虚拟武器] 能量刃投射物初始化失败: {e.Message}，使用延迟特效模拟远程攻击");
-            }
+            { Code.Core.Safe.Report("VirtualWeapon", e); }
         }
 
         private static void InitEnergyBladeWeapon()
@@ -131,9 +127,7 @@ namespace Code.Combat
                 DSDebug.Verbose("[虚拟武器] 能量刃真实武器注册成功 " + WEAPON_ITEM_ID);
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose($"[虚拟武器] 能量刃武器注册失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("VirtualWeapon", e); }
         }
 
         public static void EnsureEnergyWeapon(Actor actor)
@@ -156,9 +150,7 @@ namespace Code.Combat
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose($"[虚拟武器] EnsureEnergyWeapon 异常: {e.Message}");
-            }
+            { Code.Core.Safe.Report("VirtualWeapon", e); }
         }
 
         public static bool HasVirtualEnergyWeapon(Actor actor)
@@ -194,7 +186,7 @@ namespace Code.Combat
                 float geBonus = Code.Core.GeneEnergyCalculator.GetDamageBonus(attacker);
                 baseArmorPen += geBonus * 0.005f;
             }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] GetVirtualWeaponArmorPenetration 异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("VirtualWeapon", dsEx); }
 
             return Mathf.Min(0.5f, baseArmorPen);
         }
@@ -212,9 +204,7 @@ namespace Code.Combat
 
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose($"[GeneCultivation] 虚拟武器攻击特效播放失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("VirtualWeapon", e); }
         }
 
         private static float _nextBladeSweep;
@@ -234,7 +224,7 @@ namespace Code.Combat
                 slot.takeAwayItem();
                 item.setShouldBeRemoved();
             }
-            catch (Exception e) { DSDebug.Verbose("[虚拟武器] 收刃异常: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("VirtualWeapon", e); }
         }
 
         public static void SweepDroppedBlades(float pNow)
@@ -255,10 +245,10 @@ namespace Code.Combat
                 }
                 for (int i = 0; i < _bladeSweepBuf.Count; i++)
                 {
-                    try { _bladeSweepBuf[i].setShouldBeRemoved(); } catch { }
+                    Code.Core.Safe.Run("VirtualWeapon", () => { _bladeSweepBuf[i].setShouldBeRemoved(); });
                 }
             }
-            catch (Exception e) { DSDebug.Verbose("[虚拟武器] 残留清理异常: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("VirtualWeapon", e); }
         }
     }
 
@@ -269,7 +259,7 @@ namespace Code.Combat
         [HarmonyPriority(Priority.First)]
         private static void Prefix(Actor __instance)
         {
-            try { VirtualWeaponSystem.DissolveEnergyBlade(__instance); } catch { }
+            Code.Core.Safe.Run("VirtualWeapon", () => { VirtualWeaponSystem.DissolveEnergyBlade(__instance); });
         }
     }
 }

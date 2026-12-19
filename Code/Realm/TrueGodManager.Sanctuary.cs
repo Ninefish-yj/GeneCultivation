@@ -44,13 +44,13 @@ namespace Code.Realm
 						Code.UI.UILocalization.Get("sanctuary_auto_title"),
 						Code.UI.UILocalization.Format("sanctuary_auto_desc", baseName));
 				}
-				catch (Exception) { }
+				catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); }
 				DSDebug.Verbose($"[圣所] {baseName} 成就超神，已自动移入圣所（可在任意存档放置）");
 				return true;
 			}
 			catch (Exception e)
 			{
-				DSDebug.Warning("[圣所] 自动移入失败: " + e.Message);
+				Code.Core.Safe.Report("TrueGod", e);
 				return false;
 			}
 			finally
@@ -80,7 +80,7 @@ namespace Code.Realm
 					{
 						Code.Core.DSNotificationManager.NotifyInfo(baseName + " 陨落，魂归圣所——日后仍可再度降临");
 					}
-					catch (Exception) { }
+					catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); }
 					return;
 				}
 
@@ -117,14 +117,12 @@ namespace Code.Realm
 						Code.UI.UILocalization.Get(tier >= 13 ? "sanctuary_death_title" : "pool_death_title"),
 						Code.UI.UILocalization.Format(tier >= 13 ? "sanctuary_death_desc" : "pool_death_desc", baseName));
 				}
-				catch (Exception) { }
+				catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); }
 
 				DSDebug.Verbose($"[圣所] {baseName}（{tier} 阶）陨落，已自动记入{(tier >= 13 ? "圣所" : "回归池")}");
 			}
 			catch (Exception e)
-			{
-				DSDebug.Warning("[圣所] 死亡自动记录失败: " + e.Message);
-			}
+			{ Code.Core.Safe.Report("TrueGod", e); }
 		}
 
 		private static bool HasRecordByUid(string pUid)
@@ -138,7 +136,7 @@ namespace Code.Realm
 					return _globalData.TrueGods.Any(g => g != null && g.ActorUid == pUid);
 				}
 			}
-			catch (Exception) { return false; }
+			catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); return false; }
 		}
 		public static TrueGodData MoveGodToSanctuary(Actor actor)
 		{
@@ -179,7 +177,7 @@ namespace Code.Realm
 			}
 			catch (Exception e)
 			{
-				DSDebug.Error($"[GeneCultivation] 移入圣所失败: {e.Message}");
+				Code.Core.Safe.Report("TrueGod", e);
 				return null;
 			}
 		}
@@ -276,7 +274,7 @@ namespace Code.Realm
 					_globalData.Reincarnations.Remove(rein);
 				}
 				SaveGlobalData();
-				try { DivineNameRegistry.ReleaseByOwner(god?.ActorUid, name); } catch (Exception) { }
+				Code.Core.Safe.Run("TrueGod", () => { DivineNameRegistry.ReleaseByOwner(god?.ActorUid, name); });
 			}
 		}
 
@@ -304,12 +302,12 @@ namespace Code.Realm
 							|| (string.IsNullOrEmpty(uid) && g.Name == ownerName));
 						return inPool;
 					}
-					catch (Exception) { return true; }
+					catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); return true; }
 				});
 			}
 			catch (Exception e)
 			{
-				DSDebug.Verbose("[GeneCultivation] 孤儿神名清理跳过: " + e.Message);
+				Code.Core.Safe.Report("TrueGod", e);
 				return 0;
 			}
 		}

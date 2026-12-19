@@ -15,7 +15,7 @@ namespace Code.Combat.Fx
             long tRead = Code.Core.PerfMeter.Begin();
             try { Code.Combat.AI.CombatRead.Tick(Time.unscaledDeltaTime); } finally { Code.Core.PerfMeter.End(Code.Core.PerfMeter.Section.FxCombatRead, tRead); }
 
-            try { Code.Combat.Moves.MoveScript.Tick(Time.unscaledDeltaTime); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] MoveScript: " + e.Message); }
+            Code.Core.Safe.Run("CombatFxDirector", () => { Code.Combat.Moves.MoveScript.Tick(Time.unscaledDeltaTime); });
         }
 
         private static void TickScheduled()
@@ -36,7 +36,7 @@ namespace Code.Combat.Fx
             for (int i = 0; i < _dueBuf.Count; i++)
             {
                 try { _dueBuf[i](); }
-                catch (Exception e) { Code.Core.DSDebug.Verbose("[ScheduledFx] " + e.Message); }
+                catch (Exception e) { Code.Core.Safe.Report("CombatFxDirector", e); }
             }
             _dueBuf.Clear();
         }

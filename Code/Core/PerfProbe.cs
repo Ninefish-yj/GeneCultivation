@@ -170,10 +170,7 @@ namespace Code.Core
                 _prevGc0 = tGc0; _prevGc1 = tGc1; _prevGc2 = tGc2; _prevGcMem = tMem;
                 return tLine;
             }
-            catch
-            {
-                return string.Empty;
-            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("PerfProbe", __safeEx); return string.Empty; }
         }
 
         private static string BuildMeterLines()
@@ -206,7 +203,7 @@ namespace Code.Core
 
                 sb.Append("  最贵 · ").Append(BuildTopSections()).Append('\n');
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("PerfProbe", __safeEx); }
             return sb.ToString();
         }
 
@@ -234,7 +231,7 @@ namespace Code.Core
                 if (best3 >= 0) { sb.Append("  |  "); AppendTop(sb, best3); }
                 return sb.ToString();
             }
-            catch { return "无"; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("PerfProbe", __safeEx); return "无"; }
         }
 
         private static void AppendTop(StringBuilder sb, int index)
@@ -251,7 +248,7 @@ namespace Code.Core
                 return World.world != null && World.world.units != null && World.world.units.getSimpleList() != null
                     ? World.world.units.getSimpleList().Count : -1;
             }
-            catch { return -1; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("PerfProbe", __safeEx); return -1; }
         }
 
         private static string SafeWorldTime()
@@ -260,10 +257,7 @@ namespace Code.Core
             {
                 return World.world != null ? World.world.getCurWorldTime().ToString("F1", CultureInfo.InvariantCulture) : "0.0";
             }
-            catch
-            {
-                return "0.0";
-            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("PerfProbe", __safeEx); return "0.0"; }
         }
 
         private static string TableStatsSnapshot()
@@ -281,10 +275,7 @@ namespace Code.Core
                 sb.Append("  基因集缓存=").Append(Safe(() => Code.Realm.Genome.GenomeEffects.EffectiveCacheCount)).Append('+').Append(Safe(() => Code.Realm.Genome.GenomeEffects.ExpressionCacheCount));
                 sb.Append('\n');
             }
-            catch
-            {
-                sb.Append("  表体积  n/a\n");
-            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("PerfProbe", __safeEx); sb.Append(" 表体积 n/a\n"); }
             return sb.ToString();
         }
 
@@ -294,10 +285,7 @@ namespace Code.Core
             {
                 return getter().ToString(CultureInfo.InvariantCulture);
             }
-            catch
-            {
-                return "n/a";
-            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("PerfProbe", __safeEx); return "n/a"; }
         }
 
         private static void WriteReport()
@@ -367,7 +355,7 @@ namespace Code.Core
             }
             catch (Exception e)
             {
-                UnityEngine.Debug.LogWarning("[GeneCultivation] PerfProbe 写日志失败: " + e.Message);
+                Code.Core.Safe.Report("PerfProbe", e);
             }
         }
 
@@ -380,7 +368,7 @@ namespace Code.Core
             }
             catch (Exception e)
             {
-                UnityEngine.Debug.LogWarning("[GeneCultivation] PerfProbe.WriteLine 失败: " + e.Message);
+                Code.Core.Safe.Report("PerfProbe", e);
             }
         }
 
@@ -408,7 +396,7 @@ namespace Code.Core
                     _logBytes = 0;
                 }
             }
-            catch (Exception) { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("PerfProbe", __safeEx); }
 
             File.AppendAllText(_logPath, text);
             _logBytes += System.Text.Encoding.UTF8.GetByteCount(text);
@@ -436,7 +424,7 @@ namespace Code.Core
                 if (File.Exists(first)) File.Delete(first);
                 if (File.Exists(_logPath)) File.Move(_logPath, first);
             }
-            catch (Exception) { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("PerfProbe", __safeEx); }
         }
     }
 }

@@ -118,13 +118,11 @@ namespace Code.Combat
 
                 if (destroyedCount > 0)
                 {
-                    try { World.world.resetRedrawTimer(); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+                    Code.Core.Safe.Run("DSTerrain", () => { World.world.resetRedrawTimer(); });
                 }
             }
             catch (Exception e)
-            {
-                Code.Core.DSDebug.Verbose($"[地形破坏] DestroyTerrain 异常: {e.Message}");
-            }
+            { Code.Core.Safe.Report("DSTerrain", e); }
 
             return destroyedCount;
         }
@@ -141,7 +139,7 @@ namespace Code.Combat
                 Texture2D tex = mask.texture;
                 int w = tex.width, h = tex.height;
                 Color32[] px = null;
-                if (!MaskPixelCache.TryGetValue(tex, out px)) { try { px = tex.GetPixels32(); } catch (System.Exception) { px = null; } if (px != null) MaskPixelCache[tex] = px; }
+                if (!MaskPixelCache.TryGetValue(tex, out px)) { try { px = tex.GetPixels32(); } catch (System.Exception __safeEx) { Code.Core.Safe.Report("DSTerrain", __safeEx); px = null; } if (px != null) MaskPixelCache[tex] = px; }
                 if (px == null || px.Length < w * h)
                     return DestroyTerrain(center, radius, destructionChance, destructionType, caster);
 
@@ -214,7 +212,7 @@ namespace Code.Combat
             // 遮罩路径同样接落地演出：本入口不带 shape/angleDeg，拿不到轨迹口径时用 Circle + 0° 安全默认。
             return count;
         }
-            catch (System.Exception ex) { Code.Core.DSDebug.Verbose("[GeneCultivation] DestroyTerrainMasked: " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("DSTerrain", ex); }
             return count;
         }
 
@@ -229,10 +227,8 @@ namespace Code.Combat
                 if (tile.main_type != null && tile.main_type.sprites == null) return false;
                 return true;
             }
-            catch (Exception)
-            {
-                return false;
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("DSTerrain", __safeEx); return false; }
         }
 
         private static bool CanDecrease(WorldTile tile)
@@ -247,7 +243,7 @@ namespace Code.Combat
         {
             if (tile == null) return null;
             try { return World.world.GetTileSimple(tile.pos.x, tile.pos.y); }
-            catch (Exception) { return tile; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("DSTerrain", __safeEx); return tile; }
         }
 
         private static TerraformOptions BuildTerraformOptions(TerrainDestructionType type)
@@ -351,12 +347,12 @@ namespace Code.Combat
                                  || destructionType == TerrainDestructionType.DimensionalStrike;
                     if (canBreak && tile.building != null)
                     {
-                        try { tile.building.getHit(9999f); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                        Code.Core.Safe.Run("DSTerrain", () => { tile.building.getHit(9999f); });
                     }
                     return false;
                 }
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("DSTerrain", e); }
             try
             {
                 try
@@ -366,13 +362,13 @@ namespace Code.Combat
                         return false;
                     }
                 }
-                catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+                catch (Exception ex) { Code.Core.Safe.Report("DSTerrain", ex); }
 
                 if (tile.Type != null && tile.Type.liquid)
                 {
                     if (destructionType == TerrainDestructionType.DimensionalStrike)
                     {
-                        try { MapAction.removeLiquid(tile); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+                        Code.Core.Safe.Run("DSTerrain", () => { MapAction.removeLiquid(tile); });
                     }
                     else
                     {
@@ -393,28 +389,28 @@ namespace Code.Combat
                     int tier = Code.Data.CultivationData.GetRealmTier(caster);
                     if (tier >= 5 && UnityEngine.Random.value < 0.3f)
                     {
-                        try { LavaHelper.addLava(tile, "lava3"); RegisterOurLava(tile); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                        Code.Core.Safe.Run("DSTerrain", () => { LavaHelper.addLava(tile, "lava3"); RegisterOurLava(tile); });
                     }
                 }
 
                 if (options.damage_buildings && tile.hasBuilding() && tile.building.isAlive())
                 {
-                    try { tile.building.getHit(options.damage); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+                    Code.Core.Safe.Run("DSTerrain", () => { tile.building.getHit(options.damage); });
                 }
 
                 if (options.set_fire && tile.Type != null && !tile.Type.liquid)
                 {
-                    try { tile.data.fire_timestamp = World.world.getCurWorldTime(); tile.setFireData(true); } catch { }
+                    Code.Core.Safe.Run("DSTerrain", () => { tile.data.fire_timestamp = World.world.getCurWorldTime(); tile.setFireData(true); });
                 }
 
                 if (options.add_heat != 0)
                 {
-                    try { World.world.heat.addTile(tile, options.add_heat); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+                    Code.Core.Safe.Run("DSTerrain", () => { World.world.heat.addTile(tile, options.add_heat); });
                 }
 
                 if (options.remove_tornado)
                 {
-                    try { MapAction.tryRemoveTornadoFromTile(tile); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+                    Code.Core.Safe.Run("DSTerrain", () => { MapAction.tryRemoveTornadoFromTile(tile); });
                 }
 
                 switch (destructionType)
@@ -422,37 +418,37 @@ namespace Code.Combat
                     case TerrainDestructionType.DimensionalStrike:
                         if (CanDecrease(tile))
                         {
-                            try { MapAction.decreaseTile(tile, false, "flash"); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+                            Code.Core.Safe.Run("DSTerrain", () => { MapAction.decreaseTile(tile, false, "flash"); });
                             tile = RefreshTileRef(tile);
                         }
                         if (tile != null && CanDecrease(tile))
                         {
-                            try { MapAction.decreaseTile(tile, false, "flash"); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+                            Code.Core.Safe.Run("DSTerrain", () => { MapAction.decreaseTile(tile, false, "flash"); });
                             tile = RefreshTileRef(tile);
                         }
                         if (tile != null && IsTileRenderSafe(tile) && !tile.Type.liquid && UnityEngine.Random.value < 0.4f)
                         {
-                            try { LavaHelper.addLava(tile); RegisterOurLava(tile); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 岩浆化失败: " + ex.Message); }
+                            Code.Core.Safe.Run("DSTerrain", () => { LavaHelper.addLava(tile); RegisterOurLava(tile); });
                         }
                         break;
 
                     case TerrainDestructionType.DivinePunishment:
-                        try { World.world.heat.addTile(tile, 10); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+                        Code.Core.Safe.Run("DSTerrain", () => { World.world.heat.addTile(tile, 10); });
                         if (CanDecrease(tile))
                         {
-                            try { MapAction.decreaseTile(tile, false, "flash"); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+                            Code.Core.Safe.Run("DSTerrain", () => { MapAction.decreaseTile(tile, false, "flash"); });
                             tile = RefreshTileRef(tile);
                         }
                         if (tile != null && IsTileRenderSafe(tile) && !tile.Type.liquid && UnityEngine.Random.value < 0.55f)
                         {
-                            try { LavaHelper.addLava(tile); RegisterOurLava(tile); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 岩浆化失败: " + ex.Message); }
+                            Code.Core.Safe.Run("DSTerrain", () => { LavaHelper.addLava(tile); RegisterOurLava(tile); });
                         }
                         break;
 
                     case TerrainDestructionType.EnergyStorm:
                         if (IsTileRenderSafe(tile) && !tile.Type.liquid && UnityEngine.Random.value < 0.3f)
                         {
-                            try { LavaHelper.addLava(tile); RegisterOurLava(tile); } catch (Exception ex) { Code.Core.DSDebug.Warning("[GeneCultivation] 岩浆化失败: " + ex.Message); }
+                            Code.Core.Safe.Run("DSTerrain", () => { LavaHelper.addLava(tile); RegisterOurLava(tile); });
                         }
                         break;
                 }
@@ -461,7 +457,7 @@ namespace Code.Combat
             }
             catch (Exception e)
             {
-                Code.Core.DSDebug.Verbose($"[地形破坏] ApplyDestructionToTile 异常: {e.Message}");
+                Code.Core.Safe.Report("DSTerrain", e);
                 return false;
             }
         }

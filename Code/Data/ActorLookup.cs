@@ -11,10 +11,8 @@ namespace Code.Data
             {
                 return World.world.units.get(pId) as Actor;
             }
-            catch (System.Exception)
-            {
-                return null;
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("ActorLookup", __safeEx); return null; }
         }
     }
 }

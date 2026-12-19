@@ -37,7 +37,7 @@ namespace Code.UI
                     "KaiTi", "楷体", "LiSu", "隶书"
                 }, 40);
             }
-            catch { _artFont = null; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("AbilityTreeWindow", __safeEx); _artFont = null; }
             return _artFont;
         }
 

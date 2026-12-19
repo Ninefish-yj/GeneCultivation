@@ -51,7 +51,7 @@ namespace Code.Realm
 					var e = kv.Value;
 					if (e == null) continue;
 					bool alive = false;
-					try { alive = stillExists(e.OwnerUid, e.OwnerName); } catch (Exception) { alive = true; }
+					try { alive = stillExists(e.OwnerUid, e.OwnerName); } catch (System.Exception __safeEx) { Code.Core.Safe.Report("DivineNameRegistry", __safeEx); alive = true; }
 					if (!alive) toRemove.Add(kv.Key);
 				}
 				foreach (var k in toRemove) { _data.Names.Remove(k); released++; }
@@ -118,10 +118,7 @@ namespace Code.Realm
 					_data.TotalTaken = _data.Names.Count;
 				}
 				catch (Exception e)
-				{
-					DSDebug.Warning("[GeneCultivation] 神名注册表加载失败: " + e.Message);
-					_data = new RegistryData();
-				}
+				{ Code.Core.Safe.Report("DivineNameRegistry", e); }
 			}
 		}
 
@@ -135,9 +132,7 @@ namespace Code.Realm
 					File.WriteAllText(FilePath, JsonConvert.SerializeObject(_data, Formatting.Indented));
 				}
 				catch (Exception e)
-				{
-					DSDebug.Warning("[GeneCultivation] 神名注册表保存失败: " + e.Message);
-				}
+				{ Code.Core.Safe.Report("DivineNameRegistry", e); }
 			}
 		}
 
@@ -177,7 +172,7 @@ namespace Code.Realm
 					if (!string.IsNullOrEmpty(pEntry.OwnerName) && a.getName() == pEntry.OwnerName) return true;
 				}
 			}
-			catch (Exception) { }
+			catch (System.Exception __safeEx) { Code.Core.Safe.Report("DivineNameRegistry", __safeEx); }
 			return false;
 		}
 		public static bool Claim(string name, Actor god)
@@ -279,9 +274,7 @@ namespace Code.Realm
 					DSDebug.Verbose($"[GeneCultivation] 神名注册表扫描完成，本次登记 {added} 个，累计 {_data.Names.Count} 个");
 				}
 				catch (Exception e)
-				{
-					DSDebug.Warning("[GeneCultivation] 神名注册表扫描异常: " + e.Message);
-				}
+				{ Code.Core.Safe.Report("DivineNameRegistry", e); }
 			}
 		}
 
@@ -291,7 +284,7 @@ namespace Code.Realm
 			{
 				return (int)ActorDataAccessor.GetData(actor).id;
 			}
-			catch (Exception) { return 0; }
+			catch (System.Exception __safeEx) { Code.Core.Safe.Report("DivineNameRegistry", __safeEx); return 0; }
 		}
 	}
 }

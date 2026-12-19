@@ -44,9 +44,7 @@ namespace Code.Combat.Fx
                 }
             }
             catch (System.Exception ex)
-            {
-                Code.Core.DSDebug.Verbose("[CodexShow] " + ex.Message);
-            }
+            { Code.Core.Safe.Report("AbilityCodexShow", ex); }
         }
 
         // 爆发：主图元放大淡出 + 两三点错位火花 + 大范围补地环与自上而下的火柱。

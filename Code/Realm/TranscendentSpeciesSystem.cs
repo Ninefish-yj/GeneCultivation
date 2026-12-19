@@ -78,9 +78,7 @@ namespace Code.Realm
                 DSDebug.Verbose("[GeneCultivation] 登神种族特质注册完成（独立种族 + 完美生命）");
             }
             catch (Exception e)
-            {
-                DSDebug.Error("[GeneCultivation] 登神种族特质注册失败: " + e.Message + "\n" + e.StackTrace);
-            }
+            { Code.Core.Safe.Report("TranscendentSpecies", e); }
         }
 
         [HarmonyPatch(typeof(UnitWindow), "checkMainTabTitle")]
@@ -104,7 +102,7 @@ namespace Code.Realm
                     if (textComp == null) return;
                     textComp.text = title;
                 }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] RegisterTraits 异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("TranscendentSpecies", dsEx); }
             }
         }
 
@@ -157,9 +155,7 @@ namespace Code.Realm
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Error("[GeneCultivation]  添加基因突变者特质失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("TranscendentSpecies", e); }
         }
 
         public static void ApplyTranscendence(Actor actor)
@@ -180,7 +176,7 @@ namespace Code.Realm
                 string subspeciesTitle = null;
                 if (transTier >= 13)
                 {
-                    try { subspeciesTitle = Code.Realm.RealmMechanics.GetLocalizedDivineName(actor); } catch (Exception) { }
+                    Code.Core.Safe.Run("TranscendentSpecies", () => { subspeciesTitle = Code.Realm.RealmMechanics.GetLocalizedDivineName(actor); });
                 }
                 if (string.IsNullOrEmpty(subspeciesTitle))
                 {
@@ -201,9 +197,7 @@ namespace Code.Realm
                 DSDebug.Verbose($"[GeneCultivation] {Code.Realm.TitleSuffixManager.GetBaseName(actor)} 突破登神级！脱离原种族成为独立种族（称号：{subspeciesTitle ?? "无"}），授予【完美生命】基因特质（突变分类、不可去除）。基因序列协调效应：{geneticBoost}");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation] 登神升华失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("TranscendentSpecies", e); }
         }
 
         private static void DetachSubspecies(Actor actor, string subspeciesName)
@@ -240,7 +234,7 @@ namespace Code.Realm
                                 }
                             }
                         }
-                        catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                        catch (System.Exception e) { Code.Core.Safe.Report("TranscendentSpecies", e); }
                     }
                     if (isMutation) continue;
                     newSpecies.addTrait(trait);
@@ -254,9 +248,7 @@ namespace Code.Realm
                     }
                 }
                 catch (Exception copyEx)
-                {
-                    DSDebug.Warning($"[GeneCultivation] {actor.getName()} 复制原亚种基因/特质失败（继续切换到新亚种）: {copyEx.Message}");
-                }
+                { Code.Core.Safe.Report("TranscendentSpecies", copyEx); }
 
                 InheritCultivatedGenes(actor, newSpecies);
 
@@ -269,17 +261,13 @@ namespace Code.Realm
                         newSpecies.name = subspeciesName;
                 }
                 catch (Exception nameEx)
-                {
-                    DSDebug.Warning($"[GeneCultivation] {actor.getName()} 写入亚种名失败: {nameEx.Message}");
-                }
+                { Code.Core.Safe.Report("TranscendentSpecies", nameEx); }
 
                 actor.setSubspecies(newSpecies);
                 DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 亚种名已改为：{subspeciesName}");
             }
             catch (Exception ex)
-            {
-                DSDebug.Warning($"[GeneCultivation] 创建独立亚种失败: {ex.Message}");
-            }
+            { Code.Core.Safe.Report("TranscendentSpecies", ex); }
         }
 
         private static void InheritCultivatedGenes(Actor actor, Subspecies newSpecies)
@@ -341,9 +329,7 @@ namespace Code.Realm
                 DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 创族印刻：写入 {written} 个基因 / 跳过 {skipped} 个已占用位点 / 候选 {picks.Count}｜{detail}");
             }
             catch (Exception geneEx)
-            {
-                DSDebug.Warning($"[GeneCultivation] 创族基因印刻失败（不阻断登神）: {geneEx.Message}");
-            }
+            { Code.Core.Safe.Report("TranscendentSpecies", geneEx); }
         }
 
         private static string ScanAndApplyGeneticBoost(Actor actor)
@@ -361,7 +347,7 @@ namespace Code.Realm
                         BaseStats bs = stats as BaseStats;
                         if (bs != null) return bs.get(key);
                     }
-                    catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ScanAndApplyGeneticBoost 异常: " + dsEx.Message); }
+                    catch (System.Exception dsEx) { Code.Core.Safe.Report("TranscendentSpecies", dsEx); }
                     return 0f;
                 };
 
@@ -405,12 +391,12 @@ namespace Code.Realm
                                         addBaseStats(trait.base_stats);
                                     }
                                 }
-                                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ScanAndApplyGeneticBoost 异常: " + dsEx.Message); }
+                                catch (System.Exception dsEx) { Code.Core.Safe.Report("TranscendentSpecies", dsEx); }
                             }
                         }
                     }
                 }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ScanAndApplyGeneticBoost 异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("TranscendentSpecies", dsEx); }
 
                 try
                 {
@@ -433,7 +419,7 @@ namespace Code.Realm
                         }
                     }
                 }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ScanAndApplyGeneticBoost 异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("TranscendentSpecies", dsEx); }
 
                 var boostStats = new System.Collections.Generic.Dictionary<string, float>();
                 foreach (var kv in totalStats)
@@ -473,14 +459,12 @@ namespace Code.Realm
                         }
                     }
                 }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ScanAndApplyGeneticBoost 异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("TranscendentSpecies", dsEx); }
 
                 return sb.ToString();
             }
             catch (Exception e)
-            {
-                return $"基因属性扫描失败: {e.Message}";
-            }
+            { Code.Core.Safe.Report("TranscendentSpecies", e); return $"基因属性扫描失败: {e.Message}"; }
         }
     }
 
@@ -504,10 +488,8 @@ namespace Code.Realm
                 if (__instance.data == null) return true;
                 return !TranscendentSpeciesSystem.IsMutationImmune(__instance);
             }
-            catch (System.Exception)
-            {
-                return true;
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("TranscendentSpecies", __safeEx); return true; }
         }
     }
 

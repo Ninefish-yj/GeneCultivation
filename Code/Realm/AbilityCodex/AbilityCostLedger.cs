@@ -136,7 +136,7 @@ namespace Code.Realm.AbilityCodex
             string id = AbilityCostLedgerCore.StatusIdOf(pBucket, 2);
             if (id == null) return;
             try { DSStatusManager.SafeAddStatusEffect(pSelf, id, AbilityCostLedgerCore.DeepDuration); }
-            catch (System.Exception ex) { DSDebug.Verbose("[CostLedger] refresh " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("AbilityCostLedger", ex); }
         }
 
         private static void ApplyBacklash(Actor pSelf, CostBucket pBucket, int pTier)
@@ -146,7 +146,7 @@ namespace Code.Realm.AbilityCodex
             {
                 float dur = pTier <= 1 ? AbilityCostLedgerCore.LightDuration : AbilityCostLedgerCore.DeepDuration;
                 try { DSStatusManager.SafeAddStatusEffect(pSelf, id, dur); }
-                catch (System.Exception ex) { DSDebug.Verbose("[CostLedger] backlash " + ex.Message); }
+                catch (System.Exception ex) { Code.Core.Safe.Report("AbilityCostLedger", ex); }
             }
             if (pTier < 3) return;
 
@@ -156,11 +156,11 @@ namespace Code.Realm.AbilityCodex
                     AbilityCostEngine.LoseHealth(pSelf, 0.05f);
                     break;
                 case CostBucket.Mind:
-                    try { DSStatusManager.SafeAddStatusEffect(pSelf, "confused", 60f); } catch { }
-                    try { DSStatusManager.SafeAddStatusEffect(pSelf, "cursed", 120f); } catch { }
+                    Code.Core.Safe.Run("AbilityCostLedger", () => { DSStatusManager.SafeAddStatusEffect(pSelf, "confused", 60f); });
+                    Code.Core.Safe.Run("AbilityCostLedger", () => { DSStatusManager.SafeAddStatusEffect(pSelf, "cursed", 120f); });
                     break;
                 case CostBucket.Sense:
-                    try { DSStatusManager.SafeAddStatusEffect(pSelf, "cursed", 120f); } catch { }
+                    Code.Core.Safe.Run("AbilityCostLedger", () => { DSStatusManager.SafeAddStatusEffect(pSelf, "cursed", 120f); });
                     break;
             }
         }

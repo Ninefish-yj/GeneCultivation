@@ -1,4 +1,4 @@
-﻿
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -189,7 +189,7 @@ namespace Code.Realm
                     }
                     if (UnityEngine.Random.value <= 0.20f)
                     {
-                        try { actor.dieSimpleNone(); } catch { }
+                        Code.Core.Safe.Run("RealmJudge", () => { actor.dieSimpleNone(); });
                         DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 超神突破失败·天谴死亡！");
                         return BreakthroughResult.Fail_Risk;
                     }
@@ -200,16 +200,16 @@ namespace Code.Realm
             }
 
             CultivationData.SetRealmTier(actor, nextTier);
-                try { Code.Compat.ZergEvolution.TryEvolve(actor, nextTier); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                Code.Core.Safe.Run("RealmJudge", () => { Code.Compat.ZergEvolution.TryEvolve(actor, nextTier); });
             TraitManager.SetRealmTrait(actor, nextTier);
             RealmFeatures.ApplyAllRealmFeaturesUpTo(actor, nextTier);
 
-            try { if (CultivationData.GetSectRank(actor) > 0) CultivationData.AddSectContribution(actor, 100f); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] DoBreakthrough 组织贡献异常: " + dsEx.Message); }
+            Code.Core.Safe.Run("RealmJudge", () => { if (CultivationData.GetSectRank(actor) > 0) CultivationData.AddSectContribution(actor, 100f); });
 
             RealmEvents.OnBreakthrough(actor, nextTier);
 
-            try { Code.Core.GeneMutationSystem.MutateOnBreakthrough(actor, nextTier); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] DoBreakthrough 异常: " + dsEx.Message); }
-            try { Code.Realm.Genome.GeneRegulationSystem.OnBreakthrough(actor, nextTier); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] DoBreakthrough 基因调控异常: " + dsEx.Message); }
+            Code.Core.Safe.Run("RealmJudge", () => { Code.Core.GeneMutationSystem.MutateOnBreakthrough(actor, nextTier); });
+            Code.Core.Safe.Run("RealmJudge", () => { Code.Realm.Genome.GeneRegulationSystem.OnBreakthrough(actor, nextTier); });
 
             VanillaInteractionManager.GrantVanillaTraitsForRealm(actor, nextTier);
 
@@ -268,9 +268,7 @@ namespace Code.Realm
                 }
                 }
                 catch (Exception e)
-                {
-                    DSDebug.Warning($"先驱/突破通知失败: {e.Message}");
-                }
+                { Code.Core.Safe.Report("RealmJudge", e); }
             }
 
 
@@ -293,13 +291,13 @@ namespace Code.Realm
             try
             {
                 CultivationData.SetRealmTier(actor, nextTier);
-                try { Code.Compat.ZergEvolution.TryEvolve(actor, nextTier); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                Code.Core.Safe.Run("RealmJudge", () => { Code.Compat.ZergEvolution.TryEvolve(actor, nextTier); });
                 TraitManager.SetRealmTrait(actor, nextTier);
                 RealmFeatures.ApplyAllRealmFeaturesUpTo(actor, nextTier);
-                try { if (CultivationData.GetSectRank(actor) > 0) CultivationData.AddSectContribution(actor, 100f); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ForceBreakthrough 组织贡献异常: " + dsEx.Message); }
+                Code.Core.Safe.Run("RealmJudge", () => { if (CultivationData.GetSectRank(actor) > 0) CultivationData.AddSectContribution(actor, 100f); });
                 RealmEvents.OnBreakthrough(actor, nextTier);
-                try { Code.Core.GeneMutationSystem.MutateOnBreakthrough(actor, nextTier); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ForceBreakthrough 异常: " + dsEx.Message); }
-                try { Code.Realm.Genome.GeneRegulationSystem.OnBreakthrough(actor, nextTier); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ForceBreakthrough 基因调控异常: " + dsEx.Message); }
+                Code.Core.Safe.Run("RealmJudge", () => { Code.Core.GeneMutationSystem.MutateOnBreakthrough(actor, nextTier); });
+                Code.Core.Safe.Run("RealmJudge", () => { Code.Realm.Genome.GeneRegulationSystem.OnBreakthrough(actor, nextTier); });
                 VanillaInteractionManager.GrantVanillaTraitsForRealm(actor, nextTier);
                 VanillaInteractionManager.ApplyLifespanBonus(actor, nextTier);
                 CultivationData.ResetMasteryOnBreakthrough(actor);
@@ -312,7 +310,7 @@ namespace Code.Realm
             }
             catch (Exception e)
             {
-                DSDebug.Warning($"[GeneCultivation] ForceBreakthrough 失败: {e.Message}");
+                Code.Core.Safe.Report("RealmJudge", e);
                 return BreakthroughResult.Invalid;
             }
         }
@@ -331,7 +329,7 @@ namespace Code.Realm
                 CultivationData.SetRealmTier(actor, targetTier, allowBigJump: true);
                 TraitManager.SetRealmTrait(actor, targetTier);
 
-                try { TitleSuffixManager.UpdateTitleSuffix(actor); } catch { }
+                Code.Core.Safe.Run("RealmJudge", () => { TitleSuffixManager.UpdateTitleSuffix(actor); });
 
                 try
                 {
@@ -344,12 +342,10 @@ namespace Code.Realm
                         string.Format(UILocalization.Get("judge_demote_desc"), actorName, targetTier, tierName),
                         actorName, ActorDataAccessor.GetData(actor).id, targetTier, actor, true);
                 }
-                catch (Exception e) { DSDebug.Warning($"[GeneCultivation] DemoteActor 事件记录异常: {e.Message}"); }
+                catch (Exception e) { Code.Core.Safe.Report("RealmJudge", e); }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"[GeneCultivation] DemoteActor 异常: {e.Message}");
-            }
+            { Code.Core.Safe.Report("RealmJudge", e); }
         }
 
 
@@ -368,9 +364,7 @@ namespace Code.Realm
                 }
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning($"[GeneCultivation] 动物开启智慧失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("RealmJudge", e); }
         }
 
 
@@ -432,9 +426,7 @@ namespace Code.Realm
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"[GeneCultivation] 授予境界挂钩状态特质失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("RealmJudge", e); }
         }
 
 

@@ -35,7 +35,7 @@ namespace Code.Realm
                     }
                 }
             }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] HasTrueGodInWorld 异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmFeatures", dsEx); }
             return false;
         }
 
@@ -53,7 +53,7 @@ namespace Code.Realm
                     }
                 }
             }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] HasTranscendentInWorld 异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmFeatures", dsEx); }
             return false;
         }
 
@@ -71,7 +71,7 @@ namespace Code.Realm
                     if (dist <= radius) count++;
                 }
             }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] CountNearbyCultivators 异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmFeatures", dsEx); }
             return count;
         }
 
@@ -92,7 +92,7 @@ namespace Code.Realm
                     }
                 }
             }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] HasRuleSuppressorNearby 异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmFeatures", dsEx); }
             return false;
         }
 
@@ -157,7 +157,7 @@ namespace Code.Realm
         {
             if (actor == null) return 0f;
             try { return actor.getMaxHealth(); }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[GeneCultivation] GetMaxHealth 异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmFeatures", dsEx); }
             return 0f;
         }
 
@@ -196,9 +196,7 @@ namespace Code.Realm
                 DSDebug.Verbose($"[GeneCultivation] {actor.name} 所有基因效果翻倍");
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose($"[GeneCultivation] 基因效果翻倍失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("RealmFeatures", e); }
         }
 
         private static void TryCivilizeAnimal(Actor actor)
@@ -213,9 +211,7 @@ namespace Code.Realm
                 DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 达到3阶获得高级脑功能区·文明化（动物开智）");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"[GeneCultivation] TryCivilizeAnimal异常: {actor.getName()}, {e.Message}");
-            }
+            { Code.Core.Safe.Report("RealmFeatures", e); }
         }
     }
 }

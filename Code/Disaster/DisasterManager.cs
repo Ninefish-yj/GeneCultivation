@@ -178,9 +178,7 @@ namespace Code.Disaster
                     field.SetValue(attacker, target);
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning($"[GeneCultivation] 设置攻击目标失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("Disaster", e); }
         }
 
         private static void CalculateBarrierDecay()
@@ -231,15 +229,15 @@ namespace Code.Disaster
             };
             _rifts.Add(rift);
 
-            try { Code.Core.DSGlobalStats.IncrementDisasterCount(); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] SpawnRift 异常: " + dsEx.Message); }
+            Code.Core.Safe.Run("Disaster", () => { Code.Core.DSGlobalStats.IncrementDisasterCount(); });
 
             ApplyRiftVisualEffect(rift);
 
             try { FillRiftTerrain(rift); }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 裂隙地形撕裂异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("Disaster", dsEx); }
 
             try { PlayRiftOpening(rift); }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 裂隙虚空涌动异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("Disaster", dsEx); }
 
             DSDebug.Verbose(string.Format("[GeneCultivation] 虚空裂隙生成! 位置=({0:F0},{1:F0}) 强度={2:F1} 尺寸={3:F2} 屏障={4:F1}%",
                 x, y, rift.Power, rift.VisualScale, _barrierIntegrity));
@@ -252,7 +250,7 @@ namespace Code.Disaster
             {
                 if (currentYear - r.BirthYear >= r.Duration)
                 {
-                    try { PlayRiftClosing(r); } catch (System.Exception dsEx) { Code.Core.DSDebug.Verbose("[裂隙收拢] " + dsEx.Message); }
+                    Code.Core.Safe.Run("Disaster", () => { PlayRiftClosing(r); });
                     int restoredTiles = RestoreRiftVisualEffect(r);
                     DSDebug.Verbose(string.Format("[GeneCultivation] 虚空裂隙#{0} 已消散，已恢复{1}个地块", r.Id, restoredTiles));
                     return true;
@@ -268,7 +266,7 @@ namespace Code.Disaster
 
             int restored = 0;
             TerraformOptions opt = null;
-            try { opt = AssetManager.terraform.get("nothing"); } catch { }
+            Code.Core.Safe.Run("Disaster", () => { opt = AssetManager.terraform.get("nothing"); });
             if (opt == null) return 0;
 
             for (int i = 0; i < rift.ModifiedTiles.Count; i++)
@@ -285,7 +283,7 @@ namespace Code.Disaster
                     MapAction.terraformTile(tile, mt.OriginalType, mt.OriginalTop, opt);
                     restored++;
                 }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] RestoreRiftVisualEffect 异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("Disaster", dsEx); }
             }
 
             rift.ModifiedTiles.Clear();
@@ -351,7 +349,7 @@ namespace Code.Disaster
 
                         if (tier > 0)
                         {
-                            try { CultivationData.AddDisasterSurvived(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ApplyRiftDamage 异常: " + dsEx.Message); }
+                            Code.Core.Safe.Run("Disaster", () => { CultivationData.AddDisasterSurvived(actor); });
                         }
 
                         if (!actor.isAlive()) break;

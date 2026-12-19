@@ -26,7 +26,7 @@ namespace Code.Realm.Prototype
             }
             catch (System.Exception e)
             {
-                Code.Core.DSDebug.Verbose("[CustomUnit] 注册单位失败 " + pNewId + " <= " + pFromId + ": " + e.Message);
+                Code.Core.Safe.Report("CustomUnitRegistry", e);
                 return null;
             }
         }

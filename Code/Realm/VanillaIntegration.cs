@@ -34,13 +34,11 @@ namespace Code.Realm
                     }
 
                     try { actor.setReligion(null); }
-                    catch (Exception)
-                    {
-                        try { actor.forgetReligion(); } catch (Exception) { }
-                    }
+                    catch (System.Exception __safeEx)
+                    { Code.Core.Safe.Report("VanillaIntegration", __safeEx); Code.Core.Safe.Run("VanillaIntegration", () => { actor.forgetReligion(); }); }
                     if (actor.religion != null)
                     {
-                        try { actor.religion = null; } catch (Exception) { }
+                        Code.Core.Safe.Run("VanillaIntegration", () => { actor.religion = null; });
                     }
                     DSDebug.Verbose($"[创教] {actor.getName()} 退出原宗教（创建者不是自己），准备自立教");
                 }
@@ -60,9 +58,7 @@ namespace Code.Realm
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose($"[VanillaIntegration] 创教失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("VanillaIntegration", e); }
         }
 
 
@@ -98,9 +94,7 @@ namespace Code.Realm
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose($"[VanillaIntegration] 年度信仰结算失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("VanillaIntegration", e); }
         }
 
         public enum BelieverTier
@@ -168,9 +162,7 @@ namespace Code.Realm
                 CultivationData.SetPiety(pUnit, next);
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose($"[VanillaIntegration] 虔诚度更新失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("VanillaIntegration", e); }
         }
 
         public static BelieverCounts CountBelievers(Actor pGod, bool pUpdatePiety = true)
@@ -195,9 +187,7 @@ namespace Code.Realm
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose($"[VanillaIntegration] 信徒统计失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("VanillaIntegration", e); }
             return counts;
         }
 
@@ -278,9 +268,7 @@ namespace Code.Realm
                 DSDebug.Verbose($"[VanillaIntegration] 殉道：{pDead.getName()} 为「{religion.name}」殉道，{god.getName()} +{gain:F1} 信仰");
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose($"[VanillaIntegration] 圣徒死亡结算失败: {e.Message}");
-            }
+            { Code.Core.Safe.Report("VanillaIntegration", e); }
         }
 
         private static Actor TryGetKiller(Actor pDead)
@@ -293,9 +281,8 @@ namespace Code.Realm
                     null, Type.EmptyTypes, null);
                 if (m != null && m.ReturnType == typeof(Actor)) return m.Invoke(pDead, null) as Actor;
             }
-            catch (Exception)
-            {
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("VanillaIntegration", __safeEx); }
             return null;
         }
 
@@ -308,10 +295,7 @@ namespace Code.Realm
                 if (need <= 0f) return true;
                 return CultivationData.GetFaith(actor) >= need;
             }
-            catch
-            {
-                return false;
-            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("VanillaIntegration", __safeEx); return false; }
         }
     }
 }

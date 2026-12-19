@@ -49,9 +49,7 @@ namespace Code.Realm
                 }
             }
             catch (System.Exception ex)
-            {
-                DSDebug.Warning("[GeneCultivation] 神名念诵年度检查异常: " + ex.Message);
-            }
+            { Code.Core.Safe.Report("PantheonSummon", ex); }
         }
 
         private static List<TrueGodManager.TrueGodData> CollectInvocableGods()

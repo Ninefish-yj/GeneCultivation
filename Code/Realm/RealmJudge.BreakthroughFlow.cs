@@ -61,21 +61,21 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                 float geBreakthroughBonus = Code.Core.GeneEnergyCalculator.GetBreakthroughBonus(actor);
                 successRate += geBreakthroughBonus;
             }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] DoEnlightenmentBreakthrough 异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
 
             try
             {
                 int elemCount = CultivationData.GetUnlockedElements(actor)?.Count ?? 0;
                 if (elemCount <= 2) successRate += 0.05f;
             }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] DoEnlightenmentBreakthrough 异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
 
             try
             {
                 float turbulence = CultivationData.GetTurbulence(actor);
                 if (turbulence < 30f) successRate += 0.05f;
             }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] DoEnlightenmentBreakthrough 异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
 
             if (nextTier >= 8)
             {
@@ -85,7 +85,7 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                     float crowdingPenalty = sameTierCount * 0.02f;
                     successRate -= crowdingPenalty;
                 }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] DoEnlightenmentBreakthrough 拥挤惩罚异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
             }
 
             successRate = Mathf.Clamp(successRate, 0.01f, 0.90f);
@@ -93,13 +93,13 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
             if (UnityEngine.Random.value <= successRate)
             {
                 CultivationData.SetRealmTier(actor, nextTier);
-                try { Code.Compat.ZergEvolution.TryEvolve(actor, nextTier); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                Code.Core.Safe.Run("RealmJudge", () => { Code.Compat.ZergEvolution.TryEvolve(actor, nextTier); });
                 TraitManager.SetRealmTrait(actor, nextTier);
                 RealmFeatures.ApplyAllRealmFeaturesUpTo(actor, nextTier);
                 CultivationData.SetEnlightenmentExp(actor, 0f);
                 CultivationData.SetEnlightenmentDuration(actor, 10f);
-                try { Code.Realm.Genome.GeneRegulationSystem.OnBreakthrough(actor, nextTier); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] DoEnlightenmentBreakthrough 基因调控异常: " + dsEx.Message); }
-                try { if (CultivationData.GetSectRank(actor) > 0) CultivationData.AddSectContribution(actor, 100f); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] DoEnlightenmentBreakthrough 组织贡献异常: " + dsEx.Message); }
+                Code.Core.Safe.Run("RealmJudge", () => { Code.Realm.Genome.GeneRegulationSystem.OnBreakthrough(actor, nextTier); });
+                Code.Core.Safe.Run("RealmJudge", () => { if (CultivationData.GetSectRank(actor) > 0) CultivationData.AddSectContribution(actor, 100f); });
 
                 try
                 {
@@ -148,9 +148,7 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                     }
                 }
                 catch (Exception e)
-                {
-                    DSDebug.Warning($"深度觉醒突破通知失败: {e.Message}");
-                }
+                { Code.Core.Safe.Report("RealmJudge", e); }
 
                 return BreakthroughResult.Success;
             }
@@ -184,11 +182,11 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                                     lifespanField.SetValue(actorData, Mathf.Max(1f, currentLifespan - lifespanLoss));
                                 }
                             }
-                            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] DoEnlightenmentBreakthrough 异常: " + dsEx.Message); }
+                            catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
                         }
                     }
                 }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] DoEnlightenmentBreakthrough 异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
 
                 if (nextTier >= 5)
                 {
@@ -201,12 +199,12 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                     float energyLossRate = Mathf.Min(0.5f, 0.1f + nextTier * 0.03f);
                     CultivationData.SetEnergy(actor, currentEnergy * (1f - energyLossRate));
                 }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] DoEnlightenmentBreakthrough 异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
 
                 try
                 {
                 }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] DoEnlightenmentBreakthrough 异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
 
                 try
                 {
@@ -227,7 +225,7 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                                     Code.Data.ActorDataAccessor.GetData(actor) != null ? Code.Data.ActorDataAccessor.GetData(actor).id : 0L,
                                     nextTier, actor);
                             }
-                            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 基因崩溃记录异常: " + dsEx.Message); }
+                            catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
                         }
 
                         try
@@ -243,7 +241,7 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                                     {
                                         actor.setHealth(0);
                                     }
-                                    catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] DoEnlightenmentBreakthrough 异常: " + dsEx.Message); }
+                                    catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
                                 }
                             }
                             try
@@ -254,14 +252,14 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                                     dieMethod.Invoke(actor, null);
                                 }
                             }
-                            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] DoEnlightenmentBreakthrough 异常: " + dsEx.Message); }
+                            catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
                         }
-                        catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] DoEnlightenmentBreakthrough 异常: " + dsEx.Message); }
+                        catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
 
                         return BreakthroughResult.Fail_GeneCollapse;
                     }
                 }
-                catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] DoEnlightenmentBreakthrough 异常: " + dsEx.Message); }
+                catch (System.Exception dsEx) { Code.Core.Safe.Report("RealmJudge", dsEx); }
 
                 return BreakthroughResult.Fail_Enlightenment;
             }

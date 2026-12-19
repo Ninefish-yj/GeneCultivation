@@ -128,7 +128,7 @@ namespace Code.UI
             catch (System.Exception e)
             {
                 BootTrace.Write($"[InputBlocker] Patch 异常: {e.Message}");
-                DSDebug.Warning($"[GeneCultivation] InputBlocker Patch失败: {e.Message}");
+                Code.Core.Safe.Report("InputBlocker", e);
             }
         }
 
@@ -169,7 +169,7 @@ namespace Code.UI
             }
             catch (System.Exception ex)
             {
-                DSDebug.Warning($"[GeneCultivation] InputBlocker: {targetType.Name}.{originalMethodName} 注册失败 ({ex.GetType().Name}: {ex.Message})，跳过");
+                Code.Core.Safe.Report("InputBlocker", ex);
                 BootTrace.Write($"[InputBlocker] 注册异常 {targetType.Name}.{originalMethodName}: {ex.Message}");
                 return false;
             }

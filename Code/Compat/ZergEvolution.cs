@@ -69,7 +69,7 @@ namespace Code.Compat
                 if (k.Contains("muta") || k.Contains("corrupt") || k.Contains("viper") || k.Contains("overlord") || k.Contains("overseer") || k.Contains("leviathan") || k.Contains("locust") || k.Contains("spine") || k.Contains("wing") || k.Contains("flying")) return 2;
                 if (k.Contains("drone") || k.Contains("infestor") || k.Contains("swarmhost") || k.Contains("queen") || k.Contains("support") || k.Contains("healer") || k.Contains("creep")) return 3;
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("ZergEvolution", e); }
             return 0;
         }
 
@@ -97,20 +97,20 @@ namespace Code.Compat
                     ActorAsset a = AssetManager.actor_library.get(id);
                     if (a != null) return a;
                 }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                catch (System.Exception e) { Code.Core.Safe.Report("ZergEvolution", e); }
                 try
                 {
                     ActorAsset b = AssetManager.actor_library.get("zerg_" + id);
                     if (b != null) return b;
                 }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                catch (System.Exception e) { Code.Core.Safe.Report("ZergEvolution", e); }
             }
             try
             {
                 var generic = ZergAssetPool.Pick(pTier, actor != null ? actor.asset : null);
                 if (generic != null) return generic;
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("ZergEvolution", e); }
             return null;
         }
 
@@ -124,15 +124,15 @@ namespace Code.Compat
                 for (int i = 0; i < cands.Length; i++)
                 {
                     ActorAsset a = null;
-                    try { a = AssetManager.actor_library.get(cands[i]); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                    if (a == null) { try { a = AssetManager.actor_library.get("zerg_" + cands[i]); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); } }
+                    Code.Core.Safe.Run("ZergEvolution", () => { a = AssetManager.actor_library.get(cands[i]); });
+                    if (a == null) { Code.Core.Safe.Run("ZergEvolution", () => { a = AssetManager.actor_library.get("zerg_" + cands[i]); });}
                     if (a != null) found.Add(a);
                 }
                 if (found.Count == 0) return null;
                 if (found.Count == 1) return found[0];
                 return found[UnityEngine.Random.Range(0, found.Count)];
             }
-            catch (System.Exception) { return null; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("ZergEvolution", __safeEx); return null; }
         }
         public static bool TryEvolve(Actor pActor, int pTier)
         {
@@ -148,13 +148,13 @@ namespace Code.Compat
                 if (pActor.asset != null && pActor.asset.id == "Queen") return false;
 
                 string keepName = null;
-                try { keepName = pActor.getName(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                Code.Core.Safe.Run("ZergEvolution", () => { keepName = pActor.getName(); });
 
                 pActor.setAsset(target);
-                try { pActor.setStatsDirty(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                try { pActor.clearSprites(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                Code.Core.Safe.Run("ZergEvolution", () => { pActor.setStatsDirty(); });
+                Code.Core.Safe.Run("ZergEvolution", () => { pActor.clearSprites(); });
 
-                try { pActor.clearGraphicsFully(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                Code.Core.Safe.Run("ZergEvolution", () => { pActor.clearGraphicsFully(); });
                 try
                 {
                     float baseScale = target.base_stats["scale"];
@@ -164,22 +164,22 @@ namespace Code.Compat
                     {
                         if (pActor.actor_scale < baseScale * 0.5f) pActor.setActorScale(baseScale);
                     }
-                    catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                    catch (System.Exception e) { Code.Core.Safe.Report("ZergEvolution", e); }
                 }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                try { pActor.setFlying(target.flying); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
-                try { pActor.updatePos(); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                catch (System.Exception e) { Code.Core.Safe.Report("ZergEvolution", e); }
+                Code.Core.Safe.Run("ZergEvolution", () => { pActor.setFlying(target.flying); });
+                Code.Core.Safe.Run("ZergEvolution", () => { pActor.updatePos(); });
 
                 try
                 {
                     if (!string.IsNullOrEmpty(keepName)) pActor.data.name = keepName;
                 }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                catch (System.Exception e) { Code.Core.Safe.Report("ZergEvolution", e); }
                 try
                 {
                     Code.Data.CultivationData.SetRealmTier(pActor, pTier);
                 }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                catch (System.Exception e) { Code.Core.Safe.Report("ZergEvolution", e); }
                 try
                 {
                     string evoName = keepName ?? "虫族";
@@ -197,12 +197,12 @@ namespace Code.Compat
                     else
                         Code.Core.DSDebug.Verbose("[虫族适配] " + (keepName ?? "?") + " → " + target.id + "（" + pTier + " 阶，静默）");
                 }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                catch (System.Exception e) { Code.Core.Safe.Report("ZergEvolution", e); }
                 return true;
             }
             catch (System.Exception e)
             {
-                Code.Core.DSDebug.Verbose("[虫族适配] 进化失败: " + e.Message);
+                Code.Core.Safe.Report("ZergEvolution", e);
                 return false;
             }
         }
@@ -224,7 +224,7 @@ namespace Code.Compat
                     }
                 }
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("ZergEvolution", e); }
             return 1;
         }
     }

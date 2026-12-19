@@ -112,7 +112,7 @@ namespace Code.UI
 					current.Use();
 				}
 			}
-			catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+			catch (System.Exception e) { Code.Core.Safe.Report("PactCodexWindow", e); }
 			if (current != null && current.type == EventType.MouseDrag && _isDragging)
 			{
 				_windowRect.position = _dragStartWindowPos + (current.mousePosition - _dragStartMouse);
@@ -184,10 +184,8 @@ namespace Code.UI
 			}
 			}
 			catch (Exception ex)
-			{
-				Code.Core.DSDebug.Warning("[GeneCultivation] 协定图鉴绘制异常: " + ex.Message);
-			}
-			try { GUILayout.EndArea(); } catch (Exception) { }
+			{ Code.Core.Safe.Report("PactCodexWindow", ex); }
+			Code.Core.Safe.Run("PactCodexWindow", () => { GUILayout.EndArea(); });
 			if (current != null && current.type == EventType.MouseDown && current.button == 0
 			    && titleRect.Contains(current.mousePosition) && !closeRect.Contains(current.mousePosition))
 			{

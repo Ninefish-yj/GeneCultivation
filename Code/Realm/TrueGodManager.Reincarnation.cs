@@ -46,9 +46,7 @@ namespace Code.Realm
 				}
 			}
 			catch (Exception e)
-			{
-				DSDebug.Warning($"[GeneCultivation] 自动入池失败: {e.Message}");
-			}
+			{ Code.Core.Safe.Report("TrueGod", e); }
 		}
 
 
@@ -70,7 +68,7 @@ namespace Code.Realm
 					}
 				}
 			}
-			catch (Exception) { }
+			catch (System.Exception __safeEx) { Code.Core.Safe.Report("TrueGod", __safeEx); }
 			return IsNamePresentInWorld(god.Name);
 		}
 		public static bool IsNamePresentInWorld(string name)
@@ -90,9 +88,7 @@ namespace Code.Realm
 				}
 			}
 			catch (Exception e)
-			{
-				DSDebug.Verbose($"[GeneCultivation] 世界同名检查异常: {e.Message}");
-			}
+			{ Code.Core.Safe.Report("TrueGod", e); }
 			return false;
 		}
 
@@ -130,9 +126,7 @@ namespace Code.Realm
 				}
 			}
 			catch (Exception e)
-			{
-				DSDebug.Warning($"[GeneCultivation] 召回回归池异常: {e.Message}");
-			}
+			{ Code.Core.Safe.Report("TrueGod", e); }
 			return returned;
 		}
 
@@ -158,7 +152,7 @@ namespace Code.Realm
 					Actor spawned = SpawnTrueGod(god);
 					if (spawned != null && spawned.isAlive())
 					{
-						try { Code.Realm.VanillaIntegration.TryCreateReligion(spawned); } catch (System.Exception) { }
+						Code.Core.Safe.Run("TrueGod", () => { Code.Realm.VanillaIntegration.TryCreateReligion(spawned); });
 						RecordSummonedWorld(god);
 						pool.Remove(god);
 						SaveGlobalData();
@@ -168,9 +162,7 @@ namespace Code.Realm
 				}
 			}
 			catch (Exception e)
-			{
-				DSDebug.Warning($"[GeneCultivation] 神名念诵召唤异常: {e.Message}");
-			}
+			{ Code.Core.Safe.Report("TrueGod", e); }
 			return null;
 		}
 		public static TrueGodData TrySummonGodByName(string divineName)
@@ -202,7 +194,7 @@ namespace Code.Realm
 					Actor spawned = SpawnTrueGod(god);
 					if (spawned != null && spawned.isAlive())
 					{
-						try { Code.Realm.VanillaIntegration.TryCreateReligion(spawned); } catch (System.Exception) { }
+						Code.Core.Safe.Run("TrueGod", () => { Code.Realm.VanillaIntegration.TryCreateReligion(spawned); });
 						RecordSummonedWorld(god);
 						pool.Remove(god);
 						SaveGlobalData();
@@ -212,9 +204,7 @@ namespace Code.Realm
 				}
 			}
 			catch (Exception e)
-			{
-				DSDebug.Warning($"[GeneCultivation] 指定神名召唤异常: {e.Message}");
-			}
+			{ Code.Core.Safe.Report("TrueGod", e); }
 			return null;
 		}
 
@@ -252,7 +242,7 @@ namespace Code.Realm
 					}
 				}
 			}
-			catch (Exception e) { DSDebug.Verbose("[圣所] 超神记录迁移跳过: " + e.Message); }
+			catch (Exception e) { Code.Core.Safe.Report("TrueGod", e); }
 			return moved;
 		}
 		public static List<TrueGodData> GetReincarnations()
@@ -274,7 +264,7 @@ namespace Code.Realm
 				{
 					_globalData.Reincarnations.Remove(god);
 					SaveGlobalData();
-					try { DivineNameRegistry.ReleaseByOwner(god.ActorUid, name); } catch (Exception) { }
+					Code.Core.Safe.Run("TrueGod", () => { DivineNameRegistry.ReleaseByOwner(god.ActorUid, name); });
 				}
 			}
 		}

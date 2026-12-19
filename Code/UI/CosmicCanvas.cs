@@ -200,7 +200,7 @@ namespace Code.UI
                         "SimSun", "STSong", "宋体", "Microsoft YaHei"
                     }, 32);
                 }
-                catch { _serif = null; }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("CosmicCanvas", __safeEx); _serif = null; }
                 return _serif;
             }
         }

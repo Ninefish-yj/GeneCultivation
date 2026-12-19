@@ -43,10 +43,7 @@ namespace Code.Events
                 if (field == null) return null;
                 return field.GetValue(obj) as T;
             }
-            catch
-            {
-                return null;
-            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("EventHooks", __safeEx); return null; }
         }
 
         public static void Init()
@@ -73,9 +70,7 @@ namespace Code.Events
                 }
             }
             catch (System.Exception e)
-            {
-                DSDebug.Warning("事件钩子初始化失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("EventHooks", e); }
         }
 
         private static bool _lifecycleRegistered;
@@ -145,10 +140,8 @@ namespace Code.Events
             {
                 id = actor.getID();
             }
-            catch (System.Exception)
-            {
-                return false;
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("EventHooks", __safeEx); return false; }
 
             if (_hookedActors.Contains(id))
                 return false;
@@ -172,7 +165,7 @@ namespace Code.Events
             LifecycleRegistry.RunActorDeath(deadActor);
 
         try { Code.Realm.TrueGodManager.EnshrineOnDeath(deadActor); }
-        catch (System.Exception dsEx) { DSDebug.Verbose("[GeneCultivation] 死亡自动入圣所异常: " + dsEx.Message); }
+        catch (System.Exception dsEx) { Code.Core.Safe.Report("EventHooks", dsEx); }
 
             try
             {
@@ -185,19 +178,19 @@ namespace Code.Events
                     }
                 }
             }
-            catch (System.Exception ex) { DSDebug.Verbose("[GeneCultivation] 圣所派遣死亡回归提示失败: " + ex.Message); }
+            catch (System.Exception ex) { Code.Core.Safe.Report("EventHooks", ex); }
 
-            try { Code.Realm.RealmJudge.MarkTierCacheDirty(); } catch (System.Exception ex) { DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+            Code.Core.Safe.Run("EventHooks", () => { Code.Realm.RealmJudge.MarkTierCacheDirty(); });
 
             deadActor.callbacks_on_death -= OnActorDeath;
 
-            try { _hookedActors.Remove(deadActor.getID()); } catch (System.Exception ex) { DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+            Code.Core.Safe.Run("EventHooks", () => { _hookedActors.Remove(deadActor.getID()); });
 
             bool isPhoenixRebirth = false;
-            try { isPhoenixRebirth = deadActor.hasTrait("fenix_born"); } catch (System.Exception ex) { DSDebug.Warning("[GeneCultivation] 操作失败: " + ex.Message); }
+            Code.Core.Safe.Run("EventHooks", () => { isPhoenixRebirth = deadActor.hasTrait("fenix_born"); });
             if (!isPhoenixRebirth)
             {
-                try { Code.Sect.SectManager.OnLeaderDied(deadActor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnActorDeath 异常: " + dsEx.Message); }
+                Code.Core.Safe.Run("EventHooks", () => { Code.Sect.SectManager.OnLeaderDied(deadActor); });
             }
 
             BaseSimObject attackerObj = GetPrivateField<BaseSimObject>(deadActor, "attackedBy");
@@ -228,13 +221,13 @@ namespace Code.Events
 
             if (attackerTier > 0)
             {
-                try { CultivationData.AddGeneCombatKill(attacker); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnActorDeath 异常: " + dsEx.Message); }
+                Code.Core.Safe.Run("EventHooks", () => { CultivationData.AddGeneCombatKill(attacker); });
             }
 
-            try { CultivationData.AddKill(attacker); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnActorDeath 异常: " + dsEx.Message); }
+            Code.Core.Safe.Run("EventHooks", () => { CultivationData.AddKill(attacker); });
             if (attackerTier > 0)
             {
-                try { CultivationData.AddAbilityKill(attacker); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] OnActorDeath 异常: " + dsEx.Message); }
+                Code.Core.Safe.Run("EventHooks", () => { CultivationData.AddAbilityKill(attacker); });
             }
 
             EnergyTurbulenceCalculator.AddExternalTurbulence(attacker, turbGain);
@@ -307,7 +300,7 @@ namespace Code.Events
             catch (Exception e)
             {
                 if (AnnualTickManager.PerformanceDiagnosticsEnabled)
-                    DSDebug.Verbose("地形统计异常: " + e.Message);
+                    Code.Core.Safe.Report("EventHooks", e);
             }
 
             if (disasterCount >= 2)
@@ -343,9 +336,8 @@ namespace Code.Events
                     if (actor != null && HookActorDeath(actor))
                         newCount++;
                 }
-                catch (System.Exception)
-                {
-                }
+                catch (System.Exception __safeEx)
+                { Code.Core.Safe.Report("EventHooks", __safeEx); }
             }
 
             if (newCount > 0 && AnnualTickManager.PerformanceDiagnosticsEnabled)

@@ -69,7 +69,7 @@ namespace Code.Core
 			if (mutatedGenes.Count > 0)
 			{
 				DSDebug.Verbose($"[基因突变] {actor.getName()} 突破到{newTier}阶时发生基因突变，影响{mutatedGenes.Count}个基因，消耗能量{energyCost:F0}");
-				try { GeneLinkageSystem.CheckAllLinkages(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] MutateOnBreakthrough 异常: " + dsEx.Message); }
+				Code.Core.Safe.Run("GeneMutation", () => { GeneLinkageSystem.CheckAllLinkages(actor); });
 			}
 		}
 
@@ -112,7 +112,7 @@ namespace Code.Core
 					}
 				}
 			}
-			catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] AnnualMutationCheck 异常: " + dsEx.Message); }
+			catch (System.Exception dsEx) { Code.Core.Safe.Report("GeneMutation", dsEx); }
 
 			if (UnityEngine.Random.value < 0.5f)
 			{
@@ -124,7 +124,7 @@ namespace Code.Core
 						GeneExpressionSystem.SetExpressionLevel(actor, geneId, GeneExpressionSystem.ExpressionLevel.Low);
 						var gene = ElementDef.GetById(geneId);
 						DSDebug.Verbose($"[基因突变] {actor.getName()} 年度突变激活新基因: {gene?.NameZh}({geneId})，消耗寿命{lifespanCost:F1}年");
-						try { GeneLinkageSystem.CheckAllLinkages(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] AnnualMutationCheck 异常: " + dsEx.Message); }
+						Code.Core.Safe.Run("GeneMutation", () => { GeneLinkageSystem.CheckAllLinkages(actor); });
 					}
 				}
 			}
@@ -137,7 +137,7 @@ namespace Code.Core
 					{
 						var gene = ElementDef.GetById(geneId);
 						DSDebug.Verbose($"[基因突变] {actor.getName()} 年度突变提升基因表达: {gene?.NameZh}({geneId})，消耗寿命{lifespanCost:F1}年");
-						try { GeneLinkageSystem.CheckAllLinkages(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] AnnualMutationCheck 异常: " + dsEx.Message); }
+						Code.Core.Safe.Run("GeneMutation", () => { GeneLinkageSystem.CheckAllLinkages(actor); });
 					}
 				}
 			}
@@ -172,7 +172,7 @@ namespace Code.Core
 				{
 					var gene = ElementDef.GetById(geneId);
 					DSDebug.Verbose($"[基因突变] {actor.getName()} 战斗中突变提升基因表达: {gene?.NameZh}({geneId})");
-					try { GeneLinkageSystem.CheckAllLinkages(actor); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] CombatMutationCheck 异常: " + dsEx.Message); }
+					Code.Core.Safe.Run("GeneMutation", () => { GeneLinkageSystem.CheckAllLinkages(actor); });
 				}
 			}
 		}
@@ -245,7 +245,7 @@ namespace Code.Core
 			}
 			catch (System.Exception e)
 			{
-				DSDebug.Verbose("[基因突变] 原版基因挑选失败: " + e.Message);
+				Code.Core.Safe.Report("GeneMutation", e);
 				return null;
 			}
 		}

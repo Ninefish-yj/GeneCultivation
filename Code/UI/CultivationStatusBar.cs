@@ -15,7 +15,7 @@ namespace Code.UI
         private void OnGUI()
         {
             try { Draw(); }
-            catch (Exception ex) { DSDebug.Verbose("[StatusBar] gui: " + ex.Message); }
+            catch (Exception ex) { Code.Core.Safe.Report("CultivationStatusBar", ex); }
         }
 
         private void Draw()

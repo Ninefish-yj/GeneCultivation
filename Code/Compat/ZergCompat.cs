@@ -29,7 +29,7 @@ namespace Code.Compat
                       || AssetManager.actor_library.get("Larva") != null
                       || AssetManager.actor_library.get("zerg_armored_unit") != null;
                 }
-                catch (System.Exception) { ok = false; }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("ZergCompat", __safeEx); ok = false; }
                 _present = ok ? 1 : 0;
                 return ok;
             }
@@ -54,14 +54,14 @@ namespace Code.Compat
                 {
                     if (pActor.asset.kingdom_id_wild == "Zerg") return true;
                 }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                catch (System.Exception e) { Code.Core.Safe.Report("ZergCompat", e); }
                 try
                 {
                     if (pActor.asset.traits != null && pActor.asset.traits.Contains("异虫")) return true;
                 }
-                catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                catch (System.Exception e) { Code.Core.Safe.Report("ZergCompat", e); }
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("ZergCompat", e); }
             return false;
         }
 
@@ -75,7 +75,7 @@ namespace Code.Compat
                 object cur = World.world;
                 if (!ReferenceEquals(_worldRef, cur)) { _worldRef = cur; _firstAnnounced = false; }
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("ZergCompat", e); }
             if (_firstAnnounced) return false;
             _firstAnnounced = true;
             return true;
@@ -85,7 +85,7 @@ namespace Code.Compat
             if (!Present) return false;
             if (!IsZerg(pActor)) return false;
             bool allow = Code.Core.GeneCultivationConfig.EnableZergAwakening;
-            try { if (allow) Code.Core.DSDebug.Verbose("[虫族适配] 放行觉醒：" + (pActor.asset != null ? pActor.asset.id : "?")); } catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            Code.Core.Safe.Run("ZergCompat", () => { if (allow) Code.Core.DSDebug.Verbose("[虫族适配] 放行觉醒：" + (pActor.asset != null ? pActor.asset.id : "?")); });
             return allow;
         }
 
@@ -114,7 +114,7 @@ namespace Code.Compat
                 AddKey(exists, add, "Zerg_Mutation_id", "虫族变异");
                 AddKey(exists, add, "Zerg_Mutation_des", "虫族基因发生变异，获得新的形态与能力。");
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("ZergCompat", e); }
         }
 
         private static void AddKey(System.Reflection.MethodInfo exists, System.Reflection.MethodInfo add, string k, string v)
@@ -125,7 +125,7 @@ namespace Code.Compat
                 if (has) return;
                 add.Invoke(null, new object[] { k, v, false, "", false });
             }
-            catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+            catch (System.Exception e) { Code.Core.Safe.Report("ZergCompat", e); }
         }
     }
 

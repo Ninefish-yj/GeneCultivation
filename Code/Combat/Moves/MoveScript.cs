@@ -113,7 +113,7 @@ namespace Code.Combat.Moves
                     MoveCue cue = tr.Cues[tr.Next];
                     tr.Next++;
                     try { if (cue.Do != null) cue.Do(); }
-                    catch (Exception e) { Code.Core.DSDebug.Verbose("[MoveScript] cue: " + e.Message); }
+                    catch (Exception e) { Code.Core.Safe.Report("MoveScript", e); }
                     if (tr.Next >= tr.Cues.Length) break;
                     tr.Timer += tr.Cues[tr.Next].Delay * Scale(tr.Cues[tr.Next].Tempo, tr.Tier);
                 }

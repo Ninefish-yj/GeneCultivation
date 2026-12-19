@@ -5,8 +5,12 @@ namespace Code.Core
     public static class DSDebug
     {
         public static void Verbose(string message) { }
-        public static void Warning(string message) { }
+        public static void Warning(string message) { LastWarning = message; }
         public static void Error(string message) { }
+        public static string LastWarning;
+        public static string LastBreadcrumb;
+        public static void Breadcrumb(string level, string message) { LastBreadcrumb = level + ":" + message; }
+        public static void ClearStub() { LastWarning = null; LastBreadcrumb = null; }
     }
 }
 #endif

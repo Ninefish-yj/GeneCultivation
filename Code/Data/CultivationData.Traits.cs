@@ -57,7 +57,7 @@ namespace Code.Data
             bool synced = false;
             int currentTier = GetRealmTier(actor);
 
-            try { EnsureCustomDataInitialized(actor); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+            Code.Core.Safe.Run("CultivationData", () => { EnsureCustomDataInitialized(actor); });
 
             MigrateOldTraitIds(actor);
 

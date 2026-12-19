@@ -45,7 +45,7 @@ namespace Code.Disaster
                             rift.ModifiedTiles.Add(new RiftModifiedTile { X = tx, Y = ty, OriginalType = original, OriginalTop = originalTop });
                             changed++;
                         }
-                        catch (System.Exception e) { Code.Core.DSDebug.Verbose("[异常] " + e.Message); }
+                        catch (System.Exception e) { Code.Core.Safe.Report("Disaster", e); }
                     }
                 }
                 if (changed > 0)
@@ -54,9 +54,7 @@ namespace Code.Disaster
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"[GeneCultivation] FillRiftTerrain异常: {e.Message}");
-            }
+            { Code.Core.Safe.Report("Disaster", e); }
         }
 
         private static TileType ResolveRiftTile()
@@ -76,7 +74,7 @@ namespace Code.Disaster
                 if (canyon != null) return canyon;
                 return fallback;
             }
-            catch (Exception) { return null; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("Disaster", __safeEx); return null; }
         }
 
         private static void ApplyRiftVisualEffect(VoidRift rift)
@@ -97,9 +95,7 @@ namespace Code.Disaster
                 DSDebug.Verbose($"[GeneCultivation] 虚空裂隙 #{rift.Id} 生成特效已播放 (中心:{rift.X:F0},{rift.Y:F0}, 强度:{rift.Power:F1}, 缩放:{effectScale:F2})");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"[GeneCultivation] ApplyRiftVisualEffect异常: {e.Message}");
-            }
+            { Code.Core.Safe.Report("Disaster", e); }
         }
 
         /// <summary>生成瞬间：播破开段并把最大张开帧挂成常驻定格（持续期不再周期重放）。</summary>
@@ -115,7 +111,7 @@ namespace Code.Disaster
         {
             if (rift == null) return;
             try { if (rift.AnchorVisual != null) { rift.AnchorVisual.Kill(); rift.AnchorVisual = null; } }
-            catch (System.Exception) { /* 句柄失效静默 */ }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("Disaster", __safeEx); }
             if (World.world == null) return;
             RiftLook look = new RiftLook(rift.X, rift.Y, Mathf.Max(0.8f, rift.VisualScale));
             if (FxBridge.RiftClosing != null) FxBridge.RiftClosing(look);
@@ -199,9 +195,7 @@ namespace Code.Disaster
                 DSDebug.Verbose($"[GeneCultivation] 天地屏障破碎：虚空裂隙爆发（{_rifts.Count}道裂隙喷涌）");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning($"[GeneCultivation] TriggerRiftEruption异常: {e.Message}");
-            }
+            { Code.Core.Safe.Report("Disaster", e); }
         }
 
         public static void ForceRepairBarrier(float amount)
@@ -238,7 +232,7 @@ namespace Code.Disaster
             ApplyRiftVisualEffect(rift);
 
             try { FillRiftTerrain(rift); }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] 空间撕裂地形异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("Disaster", dsEx); }
 
             DSDebug.Verbose($"[GeneCultivation] 虚空裂隙生成(技能触发)! 位置=({x:F0},{y:F0}) 强度={rift.Power:F1} 尺寸={rift.VisualScale:F2}");
         }
@@ -256,7 +250,7 @@ namespace Code.Disaster
             {
                 ApplyBarrierBrokenEffect();
             }
-            catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ForceBreakBarrier效果异常: " + dsEx.Message); }
+            catch (System.Exception dsEx) { Code.Core.Safe.Report("Disaster", dsEx); }
         }
         public static bool IsBarrierBrokenApplied() { return _barrierBrokenApplied; }
         public static void SetBarrierBrokenApplied(bool value) { _barrierBrokenApplied = value; }
@@ -310,9 +304,7 @@ namespace Code.Disaster
                     actor.checkCallbacksOnDeath();
                 }
             }
-            catch
-            {
-            }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("Disaster", __safeEx); }
         }
 
         private static Actor FindActorById(long id) { return Code.Data.ActorLookup.ById(id); }

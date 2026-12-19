@@ -37,7 +37,7 @@ namespace Code.Realm.Genome
                 return;
             }
             try { f.SetValue(obj, value); }
-            catch (Exception e) { Code.Core.DSDebug.Warning("[Genome] 设置字段失败 " + fieldName + ": " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("GenomeModel", e); }
         }
     }
 
@@ -70,7 +70,7 @@ namespace Code.Realm.Genome
             }
             catch (Exception e)
             {
-                Code.Core.DSDebug.Verbose("[Genome] 代理基因解析失败 " + geneId + ": " + e.Message);
+                Code.Core.Safe.Report("GenomeModel", e);
                 return null;
             }
         }

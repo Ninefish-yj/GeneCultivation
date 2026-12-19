@@ -25,7 +25,7 @@ namespace Code.Realm.AbilityCodex
             if (reflect > 1f)
             {
                 try { pAttacker.getHit(reflect, false, AttackType.Other, pCtx.Caster, false, false, true); }
-                catch (System.Exception) { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("AbilityStruckKit", __safeEx); }
             }
             return mul;
         }

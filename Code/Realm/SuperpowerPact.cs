@@ -30,7 +30,7 @@ namespace Code.Realm
                 if (entry == null) return 1;
                 return Mathf.Clamp(entry.Tier, 1, 9);
             }
-            catch { return 1; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("SuperpowerPact", __safeEx); return 1; }
         }
 
         public static int GetLocusTotal(Actor actor)
@@ -53,7 +53,7 @@ namespace Code.Realm
                 }
                 return total;
             }
-            catch { return 0; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("SuperpowerPact", __safeEx); return 0; }
         }
 
         public static int GetPower(Actor actor)
@@ -79,12 +79,12 @@ namespace Code.Realm
 
         public static float GetControl(Actor actor)
         {
-            try { return CultivationData.GetPactControl(actor); } catch { return 0f; }
+            try { return CultivationData.GetPactControl(actor); } catch (System.Exception __safeEx) { Code.Core.Safe.Report("SuperpowerPact", __safeEx); return 0f; }
         }
 
         public static void AddControl(Actor actor, float amount)
         {
-            try { CultivationData.AddPactControl(actor, amount); } catch { }
+            Code.Core.Safe.Run("SuperpowerPact", () => { CultivationData.AddPactControl(actor, amount); });
         }
 
         public static bool CheckGate(Actor actor, int targetTier)
@@ -117,9 +117,7 @@ namespace Code.Realm
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[GeneCultivation] SuperpowerPact.SettleAnnual 异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("SuperpowerPact", e); }
         }
 
         public static string Describe(Actor actor)

@@ -73,7 +73,7 @@ namespace Code.UI
                 var sp = Resources.Load<Sprite>(pRel);
                 if (sp != null) return sp;
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GeneIconCache", __safeEx); }
             try
             {
                 string root = FindModRoot();
@@ -84,7 +84,7 @@ namespace Code.UI
             }
             catch (System.Exception e)
             {
-                Code.Core.DSDebug.Verbose("[GeneCultivation] UI图标加载失败 " + pRel + ": " + e.Message);
+                Code.Core.Safe.Report("GeneIconCache", e);
                 return null;
             }
         }
@@ -98,7 +98,7 @@ namespace Code.UI
                 var sp = Resources.Load<Sprite>(rel);
                 if (sp != null) return sp;
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GeneIconCache", __safeEx); }
 
             try
             {
@@ -110,7 +110,7 @@ namespace Code.UI
             }
             catch (System.Exception e)
             {
-                Code.Core.DSDebug.Verbose("[GeneCultivation] 基因图标加载失败 " + pGeneId + ": " + e.Message);
+                Code.Core.Safe.Report("GeneIconCache", e);
                 return null;
             }
         }
@@ -140,11 +140,11 @@ namespace Code.UI
                                 return _modRoot;
                             }
                         }
-                        catch { }
+                        catch (System.Exception __safeEx) { Code.Core.Safe.Report("GeneIconCache", __safeEx); }
                     }
                 }
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GeneIconCache", __safeEx); }
             Code.Core.DSDebug.Verbose("[GeneCultivation] 基因图标根目录未找到（退回符号显示）");
             return _modRoot;
         }
@@ -152,16 +152,16 @@ namespace Code.UI
         private static List<string> CandidateModDirs()
         {
             var list = new List<string>();
-            try { list.Add(NeoModLoader.constants.Paths.NativeModsPath); } catch { }
-            try { list.Add(NeoModLoader.constants.Paths.NMLModPath); } catch { }
+            Code.Core.Safe.Run("GeneIconCache", () => { list.Add(NeoModLoader.constants.Paths.NativeModsPath); });
+            Code.Core.Safe.Run("GeneIconCache", () => { list.Add(NeoModLoader.constants.Paths.NMLModPath); });
             try
             {
                 string data = Application.dataPath;
                 if (!string.IsNullOrEmpty(data))
                     list.Add(Path.Combine(Path.GetDirectoryName(data), "mods"));
             }
-            catch { }
-            try { list.Add(Path.Combine(Application.persistentDataPath, "mods")); } catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GeneIconCache", __safeEx); }
+            Code.Core.Safe.Run("GeneIconCache", () => { list.Add(Path.Combine(Application.persistentDataPath, "mods")); });
             return list;
         }
     }

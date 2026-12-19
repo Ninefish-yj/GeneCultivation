@@ -104,9 +104,7 @@ namespace Code.Sect
                 DSDebug.Verbose($"组织 {sect.Name} 灭亡，档案已留存（{SECT_ARCHIVE_WINDOW_YEARS}年内可死灰复燃）");
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("留存组织档案失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("Sect", e); }
         }
 
         private static SectArchive PickReviveArchive()
@@ -407,9 +405,7 @@ namespace Code.Sect
                     DSDebug.Verbose($"[GeneCultivation] {actor.getName()}（{tier}阶）自动创建组织（概率{foundChance:P0}）");
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose("组织自动归属失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("Sect", e); }
         }
 
         public static void OnLeaderDied(Actor deadLeader)
@@ -458,7 +454,7 @@ namespace Code.Sect
                 sect.HeritageGen = newGen;
                 DSDebug.Verbose($"[GeneCultivation] 首领 {deadLeader.getName()} 陨落，{heir.getName()} 继任组织 [{sect.Name}] 第{newGen}任首领");
             }
-            catch (Exception e) { DSDebug.Warning("组织换届失败: " + e.Message); }
+            catch (Exception e) { Code.Core.Safe.Report("Sect", e); }
         }
 
         public static List<SectData> GetAllSects()

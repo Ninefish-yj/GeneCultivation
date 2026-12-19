@@ -49,9 +49,8 @@ namespace Code.Combat.Fx
                     return s;
                 }
             }
-            catch (Exception)
-            {
-            }
+            catch (System.Exception __safeEx)
+            { Code.Core.Safe.Report("CombatFxArt", __safeEx); }
             return pFallback;
         }
 

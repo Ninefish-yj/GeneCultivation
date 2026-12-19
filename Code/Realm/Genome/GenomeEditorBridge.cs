@@ -61,11 +61,7 @@ namespace Code.Realm.Genome
                         LastCreated++;
                     }
                     catch (Exception one)
-                    {
-                        fail++;
-                        if (LastError.Length < 80)
-                            LastError += (LastError.Length > 0 ? "," : "") + item.id + ":" + one.GetType().Name;
-                    }
+                    { Code.Core.Safe.Report("GenomeEditorBridge", one); fail++; if (LastError.Length < 80) LastError += (LastError.Length > 0 ? "," : "") + item.id + ":" + one.GetType().Name; }
                 }
                 if (fail > 0)
                     Debug.LogWarning("[GeneCultivation][P3] loadGeneButtons 单条失败 " + fail +
@@ -74,7 +70,7 @@ namespace Code.Realm.Genome
             catch (Exception e)
             {
                 LastError = e.GetType().Name + ":" + (e.InnerException != null ? e.InnerException.Message : e.Message);
-                Debug.LogWarning("[GeneCultivation][P3] loadGeneButtons 接管失败: " + LastError);
+                Code.Core.Safe.Report("GenomeEditorBridge", e);
             }
             return false;
         }
@@ -105,24 +101,20 @@ namespace Code.Realm.Genome
                         ce.show(chrom, __instance.clickChromosome);
                     }
                     catch (Exception chromEx)
-                    {
-                        Code.Core.DSDebug.Verbose("[GeneCultivation][P3] 染色体渲染跳过: " + chromEx.Message);
-                    }
+                    { Code.Core.Safe.Report("GenomeEditorBridge", chromEx); }
                 }
                 GenomeBridgeDiag.P3Diag = "[P3] chrom渲染 C=" + chromosomes.Count;
                 if (chromosomes.Count > 0)
                 {
                     try { __instance.clickChromosome(chromosomes[0]); }
                     catch (Exception selEx)
-                    {
-                        Code.Core.DSDebug.Verbose("[GeneCultivation][P3] 首染色体选中失败: " + selEx.Message);
-                    }
+                    { Code.Core.Safe.Report("GenomeEditorBridge", selEx); }
                 }
                 return false;
             }
             catch (Exception e)
             {
-                Debug.LogWarning("[GeneCultivation][P3] loadChromosomes 接管失败: " + e.Message);
+                Code.Core.Safe.Report("GenomeEditorBridge", e);
                 return true;
             }
         }
@@ -149,7 +141,7 @@ namespace Code.Realm.Genome
             }
             catch (Exception e)
             {
-                Debug.LogWarning("[GeneCultivation][P3] chromosomeUpdatedEvent 接管失败: " + e.Message);
+                Code.Core.Safe.Report("GenomeEditorBridge", e);
                 return true;
             }
         }
@@ -180,14 +172,12 @@ namespace Code.Realm.Genome
                         var next = pool.getNext();
                         if (next == null) continue;
                         next.show(i, pChromosome, pGene, pChromosome.getLocusType(i), clickDelegate);
-                        try { next.addElementUnlockedAction(__instance.reloadButtons); } catch { }
-                        try { next.addChromosomeUpdatedEvent(__instance.chromosomeUpdatedEvent); } catch { }
+                        Code.Core.Safe.Run("GenomeEditorBridge", () => { next.addElementUnlockedAction(__instance.reloadButtons); });
+                        Code.Core.Safe.Run("GenomeEditorBridge", () => { next.addChromosomeUpdatedEvent(__instance.chromosomeUpdatedEvent); });
                         shown++;
                     }
                     catch (Exception locusEx)
-                    {
-                        Code.Core.DSDebug.Verbose("[GeneCultivation][P3] 位点渲染跳过 i=" + i + ": " + locusEx.Message);
-                    }
+                    { Code.Core.Safe.Report("GenomeEditorBridge", locusEx); }
                 }
                 GenomeBridgeDiag.P3Diag = "[P3] showGenes OK loci=" + pChromosome.genes.Count + " 画=" + shown;
                 try
@@ -214,7 +204,7 @@ namespace Code.Realm.Genome
                         " loci=" + Rd(AccessTools.Field(typeof(GeneEditor), "_transform_loci")?.GetValue(__instance) as Transform) +
                         " sel=" + Rd(AccessTools.Field(typeof(GeneEditor), "_transform_gene_selector")?.GetValue(__instance) as Transform);
                 }
-                catch { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorBridge", __safeEx); }
                 try
                 {
                     RectTransform cRt2 = null;
@@ -226,7 +216,7 @@ namespace Code.Realm.Genome
                     }
                     GenomeBridgeDiag.P3Diag += " lociH2=" + (int)(cRt2 != null ? cRt2.rect.height : -1);
                 }
-                catch { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorBridge", __safeEx); }
                 try
                 {
                     int bgOn = 0, btnOn = 0;
@@ -245,12 +235,12 @@ namespace Code.Realm.Genome
                     GenomeBridgeDiag.P3Diag += " bgOn=" + bgOn + " btnOn=" + btnOn +
                         " chrH2=" + (int)(chrRt2 != null ? chrRt2.rect.height : -1);
                 }
-                catch { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorBridge", __safeEx); }
                 return false;
             }
             catch (Exception e)
             {
-                Debug.LogWarning("[GeneCultivation][P3] showGenes 接管失败: " + e.Message);
+                Code.Core.Safe.Report("GenomeEditorBridge", e);
                 return true;
             }
         }
@@ -282,12 +272,12 @@ namespace Code.Realm.Genome
                     var ut = utF != null ? utF.GetValue(__instance) as UnityEngine.UI.Text : null;
                     if (ut != null) ut.text = activated + "/" + total;
                 }
-                catch { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorBridge", __safeEx); }
                 return false;
             }
             catch (Exception e)
             {
-                Debug.LogWarning("[GeneCultivation][P3] reloadButtons 接管失败: " + e.Message);
+                Code.Core.Safe.Report("GenomeEditorBridge", e);
                 return true;
             }
         }
@@ -317,7 +307,7 @@ namespace Code.Realm.Genome
                 chrom.setGene(pGeneAsset, locusIndex);
 
                 try { __instance.chromosomeUpdatedEvent(); }
-                catch (Exception rEx) { Debug.LogWarning("[GeneCultivation][P4] 会话刷新失败: " + rEx.Message); }
+                catch (Exception rEx) { Code.Core.Safe.Report("GenomeEditorBridge", rEx); }
 
                 try
                 {
@@ -327,13 +317,13 @@ namespace Code.Realm.Genome
                     if (actor != null && chromIndex >= 0)
                         PersistLocusEdit(actor, chromIndex, locusIndex, pGeneAsset.id);
                 }
-                catch (Exception pEx) { Debug.LogWarning("[GeneCultivation][P4] 写回落盘失败: " + pEx.Message); }
+                catch (Exception pEx) { Code.Core.Safe.Report("GenomeEditorBridge", pEx); }
 
                 return false;
             }
             catch (Exception e)
             {
-                Debug.LogWarning("[GeneCultivation][P4] clickGeneAsset 接管失败: " + e.Message);
+                Code.Core.Safe.Report("GenomeEditorBridge", e);
                 return false;
             }
         }
@@ -369,7 +359,7 @@ namespace Code.Realm.Genome
                 if (Code.UI.GeneEditorWindow.IsOwned(__instance))
                     GenomeEditorSession.EndSession();
             }
-            catch { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorBridge", __safeEx); }
         }
     }
 
@@ -405,14 +395,14 @@ namespace Code.Realm.Genome
             }
             catch (Exception e)
             {
-                Debug.LogWarning("[GeneCultivation][P3] Update 接管失败: " + e.Message);
+                Code.Core.Safe.Report("GenomeEditorBridge", e);
                 return true;
             }
         }
         private static void ClearSelection(GeneEditor ed)
         {
-            try { AccessTools.Field(typeof(GeneEditor), "_selected_locus")?.SetValue(ed, null); } catch (Exception) { }
-            try { AccessTools.Field(typeof(GeneEditor), "_selected_chromosome")?.SetValue(ed, null); } catch (Exception) { }
+            Code.Core.Safe.Run("GenomeEditorBridge", () => { AccessTools.Field(typeof(GeneEditor), "_selected_locus")?.SetValue(ed, null); });
+            Code.Core.Safe.Run("GenomeEditorBridge", () => { AccessTools.Field(typeof(GeneEditor), "_selected_chromosome")?.SetValue(ed, null); });
         }
         private static bool NonSessionGuard(GeneEditor ed)
         {
@@ -436,11 +426,11 @@ namespace Code.Realm.Genome
                         ed.selection_locus.transform.position = selLocus.transform.position;
                     }
                 }
-                catch (Exception) { }
-                try { if (ed.selection_gene_asset != null) ed.selection_gene_asset.gameObject.SetActive(false); } catch (Exception) { }
+                catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorBridge", __safeEx); }
+                Code.Core.Safe.Run("GenomeEditorBridge", () => { if (ed.selection_gene_asset != null) ed.selection_gene_asset.gameObject.SetActive(false); });
                 return false;
             }
-            catch (Exception) { return true; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorBridge", __safeEx); return true; }
         }
 
         private static GeneButton GetCurrentGeneAssetButton(GeneEditor __instance, LocusElement selLocus)
@@ -453,7 +443,7 @@ namespace Code.Realm.Genome
                            as System.Collections.Generic.Dictionary<GeneAsset, GeneButton>;
                 if (dict != null && dict.ContainsKey(gene)) return dict[gene];
             }
-            catch (Exception) { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GenomeEditorBridge", __safeEx); }
             return null;
         }
     }

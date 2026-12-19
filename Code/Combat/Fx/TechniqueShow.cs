@@ -61,7 +61,7 @@ namespace Code.Combat.Fx
             }
             catch (System.Exception ex)
             {
-                Code.Core.DSDebug.Verbose("[TechniqueShow] " + ex.Message);
+                Code.Core.Safe.Report("TechniqueShow", ex);
                 return false;
             }
         }
@@ -460,9 +460,7 @@ namespace Code.Combat.Fx
                 }
             }
             catch (System.Exception ex)
-            {
-                Code.Core.DSDebug.Verbose("[TechniqueShow] runeTick " + ex.Message);
-            }
+            { Code.Core.Safe.Report("TechniqueShow", ex); }
         }
 
         /// <summary>一枚上浮符文：缓慢升起、轻旋、渐淡；图元缺失时静默降级。</summary>

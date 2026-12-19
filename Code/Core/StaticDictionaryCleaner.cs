@@ -31,7 +31,7 @@ namespace Code.Core
             }
             catch (Exception e)
             {
-                DSDebug.Warning($"[StaticDictionaryCleaner] 清理异常: {e.Message}");
+                Code.Core.Safe.Report("StaticDictionaryClea", e);
                 _sweepRunning = false;
                 _stage = 6;
             }
@@ -134,7 +134,7 @@ namespace Code.Core
 
             long id;
             try { id = deadActor.getID(); }
-            catch { return; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("StaticDictionaryClea", __safeEx); return; }
             if (id == 0L) return;
 
             try
@@ -174,14 +174,12 @@ namespace Code.Core
                 if (Code.Core.AnnualTickDriver._lastDamagedTime != null)
                     Code.Core.AnnualTickDriver._lastDamagedTime.Remove(id);
 
-                try { Code.Realm.HighTierFlight.Unregister(deadActor); } catch { }
-                try { Code.GeneLinkageSystem.ForgetActor(deadActor); } catch { }
-                try { Code.Realm.Genome.GenomeEffects.InvalidateCache(deadActor); } catch { }
+                Code.Core.Safe.Run("StaticDictionaryClea", () => { Code.Realm.HighTierFlight.Unregister(deadActor); });
+                Code.Core.Safe.Run("StaticDictionaryClea", () => { Code.GeneLinkageSystem.ForgetActor(deadActor); });
+                Code.Core.Safe.Run("StaticDictionaryClea", () => { Code.Realm.Genome.GenomeEffects.InvalidateCache(deadActor); });
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose($"[StaticDictionaryCleaner] 死亡即时清理异常: {e.Message}");
-            }
+            { Code.Core.Safe.Report("StaticDictionaryClea", e); }
         }
 
         internal static void PruneActorDict<T>(Dictionary<Actor, T> dict, HashSet<long> aliveIds)
@@ -198,7 +196,7 @@ namespace Code.Core
                 for (int i = 0; i < dead.Count; i++)
                     dict.Remove(dead[i]);
             }
-            catch (Exception) { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("StaticDictionaryClea", __safeEx); }
         }
 
         internal static void PruneLongDict<T>(Dictionary<long, T> dict, HashSet<long> aliveIds)
@@ -215,7 +213,7 @@ namespace Code.Core
                 for (int i = 0; i < dead.Count; i++)
                     dict.Remove(dead[i]);
             }
-            catch (Exception) { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("StaticDictionaryClea", __safeEx); }
         }
 
         private static void PruneActorNestedDict(Dictionary<Actor, Dictionary<string, float>> dict, HashSet<long> aliveIds)
@@ -232,7 +230,7 @@ namespace Code.Core
                 for (int i = 0; i < dead.Count; i++)
                     dict.Remove(dead[i]);
             }
-            catch (Exception) { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("StaticDictionaryClea", __safeEx); }
         }
 
         private static void PruneLongNestedDict(Dictionary<long, Dictionary<string, float>> dict, HashSet<long> aliveIds)
@@ -249,7 +247,7 @@ namespace Code.Core
                 for (int i = 0; i < dead.Count; i++)
                     dict.Remove(dead[i]);
             }
-            catch (Exception) { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("StaticDictionaryClea", __safeEx); }
         }
 
         private static void PruneActorListDict<T>(Dictionary<Actor, List<T>> dict, HashSet<long> aliveIds)
@@ -266,7 +264,7 @@ namespace Code.Core
                 for (int i = 0; i < dead.Count; i++)
                     dict.Remove(dead[i]);
             }
-            catch (Exception) { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("StaticDictionaryClea", __safeEx); }
         }
 
         private static void PruneLongListDict(Dictionary<long, List<string>> dict, HashSet<long> aliveIds)
@@ -283,7 +281,7 @@ namespace Code.Core
                 for (int i = 0; i < dead.Count; i++)
                     dict.Remove(dead[i]);
             }
-            catch (Exception) { }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("StaticDictionaryClea", __safeEx); }
         }
     }
 }

@@ -174,7 +174,7 @@ namespace Code.UI
                     "KaiTi", "楷体", "LiSu", "隶书"
                 }, 40);
             }
-            catch { _cosArtFont = null; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("DimensionRealmWindow", __safeEx); _cosArtFont = null; }
             return _cosArtFont;
         }
 

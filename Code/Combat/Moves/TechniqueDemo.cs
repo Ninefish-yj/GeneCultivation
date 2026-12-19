@@ -88,8 +88,8 @@ namespace Code.Combat.Moves
         {
             if (_active)
             {
-                try { ActorMotion.Cancel(_caster); } catch { }
-                try { ActorMotion.Cancel(_dummy); } catch { }
+                Code.Core.Safe.Run("TechniqueDemo", () => { ActorMotion.Cancel(_caster); });
+                Code.Core.Safe.Run("TechniqueDemo", () => { ActorMotion.Cancel(_dummy); });
             }
             _active = false;
             _caster = null;
@@ -127,7 +127,7 @@ namespace Code.Combat.Moves
                     CombatImpactPose.Force(p.Victim, p.Dir, p.Level);
                     p.Victim.startShake(0.16f, 0.05f, true, true);
                 }
-                catch (Exception ex) { DSDebug.Verbose("[Demo] impact: " + ex.Message); }
+                catch (Exception ex) { Code.Core.Safe.Report("TechniqueDemo", ex); }
             }
 
             _wait -= dt;
@@ -155,7 +155,7 @@ namespace Code.Combat.Moves
             try { ok = TechniqueCaster.CastDemo(_caster, def, _dummy, out reason); }
             catch (Exception ex)
             {
-                DSDebug.Verbose("[Demo] cast: " + ex.Message);
+                Code.Core.Safe.Report("TechniqueDemo", ex);
                 ok = false;
                 reason = ex.Message;
             }
@@ -191,7 +191,7 @@ namespace Code.Combat.Moves
                     if (d < bestD) { bestD = d; best = a; }
                 }
             }
-            catch (Exception ex) { DSDebug.Verbose("[Demo] find dummy: " + ex.Message); }
+            catch (Exception ex) { Code.Core.Safe.Report("TechniqueDemo", ex); }
             return best;
         }
 
@@ -210,14 +210,14 @@ namespace Code.Combat.Moves
                     if (a != null && a.isAlive()) return a;
                 }
             }
-            catch (Exception ex) { DSDebug.Verbose("[Demo] spawn dummy: " + ex.Message); }
+            catch (Exception ex) { Code.Core.Safe.Report("TechniqueDemo", ex); }
             return null;
         }
 
         private static void Notify(string pMessage)
         {
             try { DSNotificationManager.NotifyInfo("演武　" + pMessage); }
-            catch (Exception ex) { DSDebug.Verbose("[Demo] notify: " + ex.Message); }
+            catch (Exception ex) { Code.Core.Safe.Report("TechniqueDemo", ex); }
         }
     }
 }

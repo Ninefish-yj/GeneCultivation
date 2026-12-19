@@ -78,9 +78,7 @@ namespace Code.Realm.Genome
                     return kind;
             }
             catch (Exception e)
-            {
-                DSDebug.Verbose("[基因调控] 读取本命基因失败: " + e.Message);
-            }
+            { Code.Core.Safe.Report("GeneReg", e); }
             return null;
         }
 
@@ -193,13 +191,11 @@ namespace Code.Realm.Genome
                         string msg = string.Format(Code.UI.UILocalization.Get("notify_gene_regulation"), TitleSuffixManager.GetBaseName(pActor));
                         DSNotificationManager.NotifyInfo(msg, "#7FD6FF");
                     }
-                    catch (Exception ex) { DSDebug.Verbose("[基因调控] 通知失败: " + ex.Message); }
+                    catch (Exception ex) { Code.Core.Safe.Report("GeneReg", ex); }
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[基因调控] OnBreakthrough 异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("GeneReg", e); }
         }
 
         /// <summary>立即推进一格（调试面板/测试用）。返回是否发生改写。</summary>
@@ -226,9 +222,7 @@ namespace Code.Realm.Genome
                 }
             }
             catch (Exception e)
-            {
-                DSDebug.Warning("[基因调控] ForceRegulateStep 异常: " + e.Message);
-            }
+            { Code.Core.Safe.Report("GeneReg", e); }
             return false;
         }
 
@@ -241,7 +235,7 @@ namespace Code.Realm.Genome
                 var chroms = GenomeData.GetChromosomes(pActor);
                 return GeneRegulationCore.CountPendingSteps(chroms, Resolver);
             }
-            catch { return 0; }
+            catch (System.Exception __safeEx) { Code.Core.Safe.Report("GeneReg", __safeEx); return 0; }
         }
 
         private static bool MountPending(Actor pActor, List<GenomeChromosome> pChroms)
@@ -285,7 +279,7 @@ namespace Code.Realm.Genome
             }
             catch (Exception e)
             {
-                DSDebug.Warning("[基因调控] PerformStep 异常: " + e.Message);
+                Code.Core.Safe.Report("GeneReg", e);
                 return false;
             }
         }
@@ -323,9 +317,9 @@ namespace Code.Realm.Genome
 
         private static void RefreshAfterRegulation(Actor pActor)
         {
-            try { GenomeEffects.InvalidateCache(pActor); } catch { }
-            try { GeneLinkageSystem.CheckAllLinkages(pActor); } catch (Exception e) { DSDebug.Verbose("[基因调控] 连锁重算异常: " + e.Message); }
-            try { GeneStatBonus.ApplyAnnual(pActor); } catch (Exception e) { DSDebug.Verbose("[基因调控] 属性重算异常: " + e.Message); }
+            Code.Core.Safe.Run("GeneReg", () => { GenomeEffects.InvalidateCache(pActor); });
+            Code.Core.Safe.Run("GeneReg", () => { GeneLinkageSystem.CheckAllLinkages(pActor); });
+            Code.Core.Safe.Run("GeneReg", () => { GeneStatBonus.ApplyAnnual(pActor); });
         }
     }
 }
