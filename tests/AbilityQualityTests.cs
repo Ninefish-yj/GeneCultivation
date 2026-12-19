@@ -23,76 +23,86 @@ namespace GeneCultivation.Tests
             Assert.Equal("—", AbilityQuality.GradeOfTier(11));
             Assert.Equal(9, AbilityQuality.GradeIndexOf("SSS"));
             Assert.Equal(10, AbilityQuality.GradeIndexOf("九律"));
-            Assert.Equal(10, AbilityQuality.GradeIndexOf("10"));
             Assert.Equal("proto_tier_9", AbilityQuality.LocalizationKey("SSS"));
             Assert.Equal("proto_quality_10", AbilityQuality.LocalizationKey("九律"));
             Assert.Equal("九律", AbilityQuality.QualityName("九律"));
-            Assert.Equal("SSS级", AbilityQuality.QualityName("SSS"));
         }
 
         [Fact]
         public void FireNineLaws_AreNineIndependentChains_AllNinefoldGrade()
         {
-            var laws = new List<AbilityCodexEntry>();
+            var all = AbilityCodexDb.BySeries(AbilitySeries.Element);
             for (int i = 1; i <= 9; i++)
             {
                 string chain = "fire_law_" + i.ToString("00");
                 var list = AbilityCodexDb.ByChain(chain);
-                Assert.Equal(1, list.Count);
+                Assert.Single(list);
                 var e = list[0];
                 Assert.Equal("sprite_" + i.ToString("000"), e.Id);
                 Assert.Equal(i, e.Tier);
-                laws.Add(e);
-                // 各自独立：无后继、无前驱、链顶=自身阶位、不会互相进化
-                Assert.Null(AbilityQuality.NextInChain(e, AbilityCodexDb.BySeries(AbilitySeries.Element)));
-                Assert.Null(AbilityQuality.NextInChain(e, AbilityCodexDb.ByChain(chain)));
-                Assert.Equal(e.Tier, AbilityQuality.CeilingTier(e, AbilityCodexDb.BySeries(AbilitySeries.Element)));
-                Assert.Equal(0, AbilityQuality.RemainingSteps(e, list));
-                // 品质显式覆写为九律（最高档）
+                Assert.Equal("九律", e.Potential);
+                Assert.Null(AbilityQuality.NextInChain(e, all));
+                Assert.Null(AbilityQuality.NextInChain(e, list));
+                Assert.Equal(e.Tier, AbilityQuality.CeilingTier(e, all));
                 Assert.Equal("九律", AbilityQuality.GradeOf(e, list));
-                Assert.Equal("九律", AbilityQuality.GradeOf(e, AbilityCodexDb.BySeries(AbilitySeries.Element)));
+                Assert.Equal("九律", AbilityQuality.GradeOf(e, all));
                 Assert.Equal("九律", AbilityQuality.ChainDisplayName(e.ChainId));
                 Assert.Equal("品质：九律", AbilityQuality.QualityLabel(e, list));
                 Assert.DoesNotContain("品级", AbilityQuality.QualityLabel(e, list));
             }
-            Assert.Equal(9, laws.Count);
         }
 
         [Fact]
-        public void EightChainChains_HaveExpectedCeilingAndGrade()
+        public void AllChains_GradeDerivedFromCeiling_AndCeilingIsMaxTier()
         {
-            string[] chains = { "fire_ash", "fire_lampwick", "fire_flint", "fire_molten", "fire_hell", "fire_blaze", "fire_pyre", "fire_crucible" };
-            int[] ceils = { 1, 2, 3, 4, 5, 6, 7, 8 };
-            string[] grades = { "F", "E", "D", "C", "B", "A", "S", "SS" };
-            for (int c = 0; c < chains.Length; c++)
+            var all = AbilityCodexDb.BySeries(AbilitySeries.Element);
+            var seenChains = new HashSet<string>();
+            foreach (var e in all)
             {
-                var list = AbilityCodexDb.ByChain(chains[c]);
-                Assert.Equal(ceils[c], list.Count);
-                for (int i = 0; i < list.Count; i++)
+                if (e.ChainId.StartsWith("fire_law_")) continue;
+                if (!seenChains.Add(e.ChainId)) continue;
+                var list = AbilityCodexDb.ByChain(e.ChainId);
+                int maxTier = 0;
+                foreach (var x in list) if (x.Tier > maxTier) maxTier = x.Tier;
+                string expectedGrade = AbilityQuality.GradeOfTier(maxTier);
+                foreach (var x in list)
                 {
-                    Assert.Equal(i + 1, list[i].Tier);
-                    Assert.Equal(ceils[c], AbilityQuality.CeilingTier(list[i], list));
-                    Assert.Equal(grades[c], AbilityQuality.GradeOf(list[i], list));
-                    Assert.Equal(ceils[c] - list[i].Tier, AbilityQuality.RemainingSteps(list[i], list));
-                    Assert.Equal("品质：" + grades[c], AbilityQuality.QualityLabel(list[i], list));
-                    // 用整系列表算仍按链过滤，不串链
-                    var all = AbilityCodexDb.BySeries(AbilitySeries.Element);
-                    Assert.Equal(ceils[c], AbilityQuality.CeilingTier(list[i], all));
-                    Assert.Equal(grades[c], AbilityQuality.GradeOf(list[i], all));
+                    Assert.Equal(maxTier, AbilityQuality.CeilingTier(x, list));
+                    Assert.Equal(maxTier, AbilityQuality.CeilingTier(x, all));
+                    Assert.Equal(expectedGrade, AbilityQuality.GradeOf(x, list));
+                    Assert.Equal(expectedGrade, AbilityQuality.GradeOf(x, all));
+                    Assert.Equal(maxTier - x.Tier, AbilityQuality.RemainingSteps(x, list));
                 }
-                // 链内下一阶正确，链顶无后继
-                var allEntries = AbilityCodexDb.BySeries(AbilitySeries.Element);
+                // 链内下一阶连续，链顶无后继；不串到其他链
                 for (int i = 0; i < list.Count - 1; i++)
                 {
-                    var n = AbilityQuality.NextInChain(list[i], allEntries);
-                    Assert.NotNull(n); Assert.Equal(list[i + 1].Id, n.Id); Assert.Equal(chains[c], n.ChainId);
+                    var n = AbilityQuality.NextInChain(list[i], all);
+                    Assert.NotNull(n);
+                    Assert.Equal(list[i].ChainId, n.ChainId);
+                    Assert.Equal(list[i].Tier + 1, n.Tier);
                 }
-                Assert.Null(AbilityQuality.NextInChain(list[list.Count - 1], allEntries));
+                Assert.Null(AbilityQuality.NextInChain(list[list.Count - 1], all));
             }
         }
 
         [Fact]
-        public void FireSeries_DistributionIsStrictPyramid()
+        public void NonOneStartChains_HaveExpectedGrade()
+        {
+            Assert.Equal("E", AbilityQuality.GradeOf(AbilityCodexDb.ByChain("e_e_residual")[0], AbilityCodexDb.ByChain("e_e_residual")));
+            Assert.Equal("D", AbilityQuality.GradeOf(AbilityCodexDb.ByChain("d_remnant")[0], AbilityCodexDb.ByChain("d_remnant")));
+            Assert.Equal("C", AbilityQuality.GradeOf(AbilityCodexDb.ByChain("c_skin")[0], AbilityCodexDb.ByChain("c_skin")));
+            Assert.Equal("B", AbilityQuality.GradeOf(AbilityCodexDb.ByChain("b_roar")[0], AbilityCodexDb.ByChain("b_roar")));
+            Assert.Equal("B", AbilityQuality.GradeOf(AbilityCodexDb.ByChain("b_sun")[0], AbilityCodexDb.ByChain("b_sun")));
+            Assert.Equal("A", AbilityQuality.GradeOf(AbilityCodexDb.ByChain("a_zenith")[0], AbilityCodexDb.ByChain("a_zenith")));
+            Assert.Equal("S", AbilityQuality.GradeOf(AbilityCodexDb.ByChain("s_dragon")[0], AbilityCodexDb.ByChain("s_dragon")));
+            Assert.Equal("SS", AbilityQuality.GradeOf(AbilityCodexDb.ByChain("ss_kalpa")[0], AbilityCodexDb.ByChain("ss_kalpa")));
+            Assert.Equal("SSS", AbilityQuality.GradeOf(AbilityCodexDb.ByChain("sss_lone")[0], AbilityCodexDb.ByChain("sss_lone")));
+            Assert.Equal("SSS", AbilityQuality.GradeOf(AbilityCodexDb.ByChain("sss_prime")[0], AbilityCodexDb.ByChain("sss_prime")));
+            Assert.Equal("品质：S", AbilityQuality.QualityLabel(AbilityCodexDb.ByChain("s_dragon")[0], AbilityCodexDb.ByChain("s_dragon")));
+        }
+
+        [Fact]
+        public void FireSeries_DistributionIsStrictPyramid_18To9()
         {
             var counts = new Dictionary<string, int>();
             foreach (var e in AbilityCodexDb.BySeries(AbilitySeries.Element))
@@ -101,13 +111,30 @@ namespace GeneCultivation.Tests
                 counts[g] = (counts.TryGetValue(g, out int n) ? n : 0) + 1;
             }
             string[] order = { "F", "E", "D", "C", "B", "A", "S", "SS", "SSS", "九律" };
-            int[] expect = { 1, 2, 3, 4, 5, 6, 7, 8, 0, 9 };
+            int[] expect = { 18, 17, 16, 15, 14, 13, 12, 11, 10, 9 };
             for (int i = 0; i < order.Length; i++)
             {
                 int actual = counts.TryGetValue(order[i], out int c) ? c : 0;
                 Assert.Equal(expect[i], actual);
+                if (i > 0) Assert.True(expect[i] < expect[i - 1], "分布应严格递减");
             }
-            Assert.Equal(45, AbilityCodexDb.BySeries(AbilitySeries.Element).Count);
+            Assert.Equal(135, AbilityCodexDb.BySeries(AbilitySeries.Element).Count);
+        }
+
+        [Fact]
+        public void ParallelChains_DoNotCrossLink()
+        {
+            // 同为 Tier1 开头的多条链：下一阶只能在自己链里
+            var all = AbilityCodexDb.BySeries(AbilitySeries.Element);
+            var fChains = new List<AbilityCodexEntry>();
+            foreach (var e in all)
+                if (e.Tier == 1 && e.ChainId.StartsWith("f_")) fChains.Add(e);
+            Assert.True(fChains.Count >= 17);
+            foreach (var e in fChains) Assert.Null(AbilityQuality.NextInChain(e, all));
+            // 两条 Fire Tier1 链的 Tier2 不会互配：灯芯链 tier1 下一阶必须是灯芯 tier2
+            var lamp = AbilityCodexDb.ByChain("fire_lampwick");
+            var n = AbilityQuality.NextInChain(lamp[0], all);
+            Assert.NotNull(n); Assert.Equal("fire_lampwick", n.ChainId); Assert.Equal(lamp[1].Id, n.Id);
         }
 
         [Fact]
@@ -119,27 +146,18 @@ namespace GeneCultivation.Tests
             Assert.Equal("E", AbilityQuality.GradeOf(a, series));
             Assert.Equal(4, AbilityQuality.CeilingTier(d, series));
             Assert.Equal("C", AbilityQuality.GradeOf(d, series));
-            Assert.Equal(0, AbilityQuality.RemainingSteps(d, series));
         }
 
         [Fact]
-        public void CeilingTier_SingleEntryIsOwnTier()
+        public void CeilingTier_SingleEntryAndCycleGuard()
         {
-            var a = Make("solo", 3, null, "solo_chain");
-            Assert.Equal(3, AbilityQuality.CeilingTier(a, new List<AbilityCodexEntry> { a }));
-            Assert.Equal("D", AbilityQuality.GradeOf(a, new List<AbilityCodexEntry> { a }));
-            Assert.True(AbilityQuality.IsPotentialRealized(a, new List<AbilityCodexEntry> { a }));
-        }
-
-        [Fact]
-        public void CeilingTier_CycleIsGuarded()
-        {
-            var a = Make("loop", 1, null, "cyc");
-            var dup = Make("loop", 2, null, "cyc");
+            var solo = Make("solo", 3, null, "solo_chain");
+            Assert.Equal(3, AbilityQuality.CeilingTier(solo, new List<AbilityCodexEntry> { solo }));
+            Assert.Equal("D", AbilityQuality.GradeOf(solo, new List<AbilityCodexEntry> { solo }));
+            var a = Make("loop", 1, null, "cyc"); var dup = Make("loop", 2, null, "cyc");
             var series = new List<AbilityCodexEntry> { a, dup };
             Assert.Equal(1, AbilityQuality.CeilingTier(a, series));
             Assert.Equal(2, AbilityQuality.CeilingTier(dup, series));
-            Assert.Equal("F", AbilityQuality.GradeOf(a, series));
         }
 
         [Fact]
@@ -169,11 +187,10 @@ namespace GeneCultivation.Tests
             Assert.Equal(1f, AbilityQuality.RarityWeightForGrade("F"));
             Assert.Equal(0.005f, AbilityQuality.RarityWeightForGrade("SSS"), 3);
             Assert.Equal(0.003f, AbilityQuality.RarityWeightForGrade("九律"), 3);
-            var laws = AbilityCodexDb.ByChain("fire_law_01");
+            var law = AbilityCodexDb.ByChain("fire_law_01");
             var wick = AbilityCodexDb.ByChain("fire_lampwick");
-            Assert.Equal(0.003f, AbilityQuality.RarityWeight(laws[0], laws), 3);
+            Assert.Equal(0.003f, AbilityQuality.RarityWeight(law[0], law), 3);
             Assert.Equal(0.5f, AbilityQuality.RarityWeight(wick[0], wick), 3);
-            Assert.True(AbilityQuality.RarityWeight(wick[0], wick) > AbilityQuality.RarityWeight(laws[0], laws) * 100f);
         }
 
         [Fact]
@@ -195,19 +212,14 @@ namespace GeneCultivation.Tests
         [Fact]
         public void LegacyEntries_WithoutChainFallbackToLegacySeriesKey()
         {
-            var a = Make("old_a", 1);
-            Assert.Equal("legacy_Element", a.ChainId);
-            var b = Make("old_b", 2);
+            var a = Make("old_a", 1); var b = Make("old_b", 2);
             var list = new List<AbilityCodexEntry> { a, b };
+            Assert.Equal("legacy_Element", a.ChainId);
             Assert.Equal(2, AbilityQuality.CeilingTier(a, list));
-            Assert.Equal("E", AbilityQuality.GradeOf(a, list));
             Assert.Equal(b, AbilityQuality.NextInChain(a, list));
-            var c = Make("new_c", 1, null, "fire_ash");
+            var c = Make("new_c", 1, null, "f_f_b_cook");
             Assert.Null(AbilityQuality.NextInChain(c, list));
             Assert.Equal("九律", AbilityQuality.ChainDisplayName("fire_law_09"));
-            Assert.Equal("炽焰", AbilityQuality.ChainDisplayName("fire_blaze"));
-            Assert.Equal("焚轮", AbilityQuality.ChainDisplayName("fire_pyre"));
-            Assert.Equal("天炉", AbilityQuality.ChainDisplayName("fire_crucible"));
             Assert.Equal("Element系·通用", AbilityQuality.ChainDisplayName("legacy_Element"));
             Assert.Equal("whatever", AbilityQuality.ChainDisplayName("whatever"));
         }

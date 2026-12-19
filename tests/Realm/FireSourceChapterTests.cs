@@ -6,19 +6,15 @@ using Xunit;
 namespace GeneCultivation.Tests.Realm
 {
     /// <summary>
-    /// 《火本源论篇章》数据自检：九律独立单链、八条链式传承结构、编号连续性、本源基因归属、
-    /// 阶位连续、状态 id 合法性、全字段与评语唯一。
+    /// 《火本源论篇章》数据自检（v1.5.21）：135 条 = 九律 9（独立单链皆九律）+ 50 条传承链 126 条（F~SSS 金字塔）。
     /// </summary>
     public class FireSourceChapterTests
     {
-        // 镜像 AbilityKit.SafeStatus 白名单（该方法依赖 Unity，测不了，只能镜像）。
         private static readonly HashSet<string> LegalStatus = new HashSet<string>
         {
             "burning", "poisoned", "frozen", "stunned", "slowness",
             "shield", "rage", "dodge", "weakened", "slow", "ds_rooted"
         };
-
-        // 镜像 AbilityCodexArt 已登记图元名（含安全回退 RuneRing）。
         private static readonly HashSet<string> LegalArt = new HashSet<string>
         {
             "RuneRing", "HandDivineCircle", "HandRuneGlow", "HandAsh", "HandEmber",
@@ -26,47 +22,44 @@ namespace GeneCultivation.Tests.Realm
         };
 
         [Fact]
-        public void Element_HasFortyFiveEntries_LawsIndependent_EightChains()
+        public void Element_Has135Entries_59Chains()
         {
-            Assert.Equal(45, AbilityCodexDb.BySeries(AbilitySeries.Element).Count);
-            for (int i = 1; i <= 9; i++)
-                Assert.Equal(1, AbilityCodexDb.ByChain("fire_law_" + i.ToString("00")).Count);
-            string[] chains = { "fire_ash", "fire_lampwick", "fire_flint", "fire_molten", "fire_hell", "fire_blaze", "fire_pyre", "fire_crucible" };
-            int[] lens = { 1, 2, 3, 4, 5, 6, 7, 8 };
-            for (int c = 0; c < chains.Length; c++) Assert.Equal(lens[c], AbilityCodexDb.ByChain(chains[c]).Count);
+            Assert.Equal(135, AbilityCodexDb.BySeries(AbilitySeries.Element).Count);
+            var chains = new HashSet<string>();
+            foreach (var e in AbilityCodexDb.BySeries(AbilitySeries.Element)) chains.Add(e.ChainId);
+            Assert.Equal(59, chains.Count);
+            for (int i = 1; i <= 9; i++) Assert.Single(AbilityCodexDb.ByChain("fire_law_" + i.ToString("00")));
         }
 
         [Fact]
-        public void Ids_AreSequentialFromSprite001()
+        public void Ids_AreSequentialFromSprite001To135()
         {
-            IReadOnlyList<AbilityCodexEntry> list = AbilityCodexDb.BySeries(AbilitySeries.Element);
+            var list = AbilityCodexDb.BySeries(AbilitySeries.Element);
             for (int i = 0; i < list.Count; i++)
                 Assert.Equal("sprite_" + (i + 1).ToString("000"), list[i].Id);
         }
 
         [Fact]
-        public void Chains_HaveContinuousTiersFromOne()
+        public void Chains_HaveContinuousTiers_FromTierOneOrAllowedStart()
         {
-            string[] chains = { "fire_ash", "fire_lampwick", "fire_flint", "fire_molten", "fire_hell", "fire_blaze", "fire_pyre", "fire_crucible" };
-            foreach (string chain in chains)
+            var seen = new HashSet<string>();
+            foreach (var e in AbilityCodexDb.BySeries(AbilitySeries.Element))
             {
-                var list = AbilityCodexDb.ByChain(chain);
+                if (!seen.Add(e.ChainId)) continue;
+                var list = AbilityCodexDb.ByChain(e.ChainId);
+                int start = list[0].Tier;
                 for (int i = 0; i < list.Count; i++)
                 {
-                    Assert.Equal(i + 1, list[i].Tier);
-                    Assert.Equal(chain, list[i].ChainId);
+                    Assert.Equal(start + i, list[i].Tier);
+                    Assert.Equal(e.ChainId, list[i].ChainId);
                 }
-            }
-            for (int i = 1; i <= 9; i++)
-            {
-                var e = AbilityCodexDb.ByChain("fire_law_" + i.ToString("00"))[0];
-                Assert.Equal(i, e.Tier);
-                Assert.Equal("九律", e.Potential);
+                if (e.ChainId.StartsWith("fire_law_")) { Assert.Single(list); Assert.Equal("九律", list[0].Potential); }
+                else Assert.Equal(string.Empty, list[0].Potential); // 非九律按链顶派生，不显式覆写
             }
         }
 
         [Fact]
-        public void EveryLaw_MapsToFireEssenceGene()
+        public void EveryEntry_MapsToFireEssenceGene1To6()
         {
             foreach (AbilityCodexEntry e in AbilityCodexDb.BySeries(AbilitySeries.Element))
             {
@@ -109,18 +102,18 @@ namespace GeneCultivation.Tests.Realm
                 Assert.InRange(e.Appraisal.Length, 15, 45);
                 Assert.True(seen.Add(e.Appraisal), "评语重复：" + e.Appraisal);
             }
-            Assert.Equal(45, seen.Count);
+            Assert.Equal(135, seen.Count);
         }
 
         [Fact]
         public void Db_TotalCountMatchesRegisteredEntries()
         {
-            Assert.Equal(45, AbilityCodexDb.Count);
-            Assert.NotNull(AbilityCodexDb.Get("sprite_009"));
-            Assert.NotNull(AbilityCodexDb.Get("sprite_010"));
-            Assert.NotNull(AbilityCodexDb.Get("sprite_024"));
+            Assert.Equal(135, AbilityCodexDb.Count);
+            Assert.NotNull(AbilityCodexDb.Get("sprite_001"));
             Assert.NotNull(AbilityCodexDb.Get("sprite_045"));
-            Assert.Null(AbilityCodexDb.Get("sprite_046"));
+            Assert.NotNull(AbilityCodexDb.Get("sprite_046"));
+            Assert.NotNull(AbilityCodexDb.Get("sprite_135"));
+            Assert.Null(AbilityCodexDb.Get("sprite_136"));
         }
     }
 }
