@@ -40,7 +40,7 @@ namespace Code.UI
 
         private void DrawAbilityFilterPanel()
         {
-            DSGUIHelper.ColoredLabel(Bi("十二系 × 33 条，共 396 条", "12 series × 33 = 396 entries"),
+            DSGUIHelper.ColoredLabel(Bi("已登记传承条目 " + AbilityCodexDb.Count + " 条", AbilityCodexDb.Count + " entries"),
                 DSUITheme.BodyText, _currentFontSize - 1);
             GUILayout.Space(6f);
             DrawAbilityFilterButton(0, Bi("全部", "All"), AbilityCodexDb.Count);
@@ -160,7 +160,7 @@ namespace Code.UI
             float __dh = Mathf.Max(20f, DSGUIStylePool.LineH(13));
             Rect __dr = GUILayoutUtility.GetRect(10f, __dh, GUILayout.ExpandWidth(true), GUILayout.Height(__dh));
             CosmicWidgets.BlockTitle(__dr, "#" + NumberOf(pEntry).ToString("000") + "  " + DisplayNameOf(pEntry)
-                + "  ·  " + SeriesNameOf(pEntry.Series) + "  ·  " + TierNameOf(pEntry), CosmicCanvas.Gold);
+                + "  ·  " + SeriesNameOf(pEntry.Series) + "  ·  " + ChainNameOf(pEntry) + "  ·  " + TierNameOf(pEntry), CosmicCanvas.Gold);
 
             if (!string.IsNullOrEmpty(pEntry.Appraisal))
             {
@@ -272,12 +272,17 @@ namespace Code.UI
         {
             if (pEntry == null) return string.Empty;
             string tierText = pEntry.Tier + Bi("阶", "T");
-            var series = AbilityCodexDb.BySeries(pEntry.Series);
+            var series = AbilityCodexDb.ByChain(pEntry.ChainKey);
             string quality = Code.Realm.AbilityCodex.AbilityCodexEvolution.QualityNameOf(pEntry);
             string potential = Bi("潜力 ", "Potential ");
             bool realized = AbilityQuality.IsPotentialRealized(pEntry, series);
             string suffix = realized ? Bi("（潜力已兑现）", " (realized)") : string.Empty;
             return tierText + " · " + potential + quality + suffix;
+        }
+
+        private static string ChainNameOf(AbilityCodexEntry pEntry)
+        {
+            return pEntry != null ? AbilityQuality.ChainDisplayName(pEntry.ChainKey) : string.Empty;
         }
 
         private static string SeriesNameOf(AbilitySeries pSeries)

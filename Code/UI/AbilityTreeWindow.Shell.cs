@@ -349,8 +349,8 @@ namespace Code.UI
             if (e2 == null) return;
             GUILayout.Label("#" + NumberOf(e2) + " " + DisplayName(e2), _titleStyle);
             string __quality = Code.Realm.AbilityCodex.AbilityCodexEvolution.QualityNameOf(e2);
-            bool __realized = AbilityQuality.IsPotentialRealized(e2, AbilityCodexDb.BySeries(e2.Series));
-            GUILayout.Label(SeriesName((int)e2.Series) + " · " + e2.Tier + Bi(" 阶", " tier")
+            bool __realized = AbilityQuality.IsPotentialRealized(e2, AbilityCodexDb.ByChain(e2.ChainKey));
+            GUILayout.Label(SeriesName((int)e2.Series) + " · " + AbilityQuality.ChainDisplayName(e2.ChainKey) + " · " + e2.Tier + Bi(" 阶", " tier")
                 + " · " + Bi("潜力 ", "Potential ") + __quality + (__realized ? Bi("（已兑现）", " (realized)") : string.Empty), _smallStyle);
             GUILayout.Space(4f);
             if (!string.IsNullOrEmpty(e2.Appraisal))
