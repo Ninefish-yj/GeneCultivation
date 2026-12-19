@@ -232,6 +232,49 @@ namespace Code.Data
             return true;
         }
 
+        /// <summary>
+        /// 基因等阶升阶：把已解锁列表中的 oldId 原位替换为 newId（若 newId 已存在则去掉 oldId 去重）。
+        /// 旧键 gene_expr_{oldId} 保留不删，新键由调用方另行写入。
+        /// </summary>
+        public static bool ReplaceUnlockedElement(Actor actor, string oldId, string newId)
+        {
+            if (actor == null || string.IsNullOrEmpty(newId)) return false;
+            var data = GetDataOnce(actor);
+            if (data == null) return false;
+            EnsureCustomDataInitialized(actor);
+            var unlocked = GetUnlockedElements(actor);
+            bool hasNew = unlocked.Contains(newId);
+            var result = new List<string>(unlocked.Count + 1);
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            bool changed = false;
+            for (int i = 0; i < unlocked.Count; i++)
+            {
+                string id = unlocked[i];
+                if (string.IsNullOrEmpty(id)) continue;
+                if (id == oldId)
+                {
+                    changed = true;
+                    if (hasNew) continue;
+                    if (!seen.Add(newId)) continue;
+                    result.Add(newId);
+                    hasNew = true;
+                    continue;
+                }
+                if (!seen.Add(id)) { changed = true; continue; }
+                result.Add(id);
+            }
+            if (!hasNew)
+            {
+                result.Add(newId);
+                changed = true;
+            }
+            if (!changed) return false;
+            data.custom_data_string[K_ELEMENTS_UNLOCKED] = string.Join(",", result);
+            _unlockedCache.Remove(actor.getID());
+            try { Code.Realm.Genome.GenomeEffects.InvalidateCache(actor); } catch (System.Exception __dsEx) { Code.Core.DSDebug.Verbose("[CultivationData] 已忽略异常: " + __dsEx.Message); }
+            return true;
+        }
+
         public static void ClearElements(Actor actor)
         {
             var data = GetDataOnce(actor);

@@ -286,6 +286,9 @@ namespace Code.Core
                 try { Code.Realm.Genome.GenomeCultivationProgress.AddProgress(actor, finalGain); }
                 catch (Exception ge) { DSDebug.Warning($"基因填点异常: {ge.Message}"); }
 
+                try { Code.Realm.Genome.GeneRegulationSystem.AddProgress(actor, finalGain); }
+                catch (Exception ge) { DSDebug.Warning($"基因调控异常: {ge.Message}"); }
+
                 DSDebug.Verbose($"[GeneCultivation] {actor.getName()} 能力掌控度提升 {finalGain:F1}  {CultivationData.GetMastery(actor):F1}/100");
             }
             catch (Exception e)

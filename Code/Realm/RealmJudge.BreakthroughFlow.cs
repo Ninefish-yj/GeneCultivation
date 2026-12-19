@@ -98,6 +98,7 @@ float successRate = (nextTier >= 0 && nextTier < successRates.Length) ? successR
                 RealmFeatures.ApplyAllRealmFeaturesUpTo(actor, nextTier);
                 CultivationData.SetEnlightenmentExp(actor, 0f);
                 CultivationData.SetEnlightenmentDuration(actor, 10f);
+                try { Code.Realm.Genome.GeneRegulationSystem.OnBreakthrough(actor, nextTier); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] DoEnlightenmentBreakthrough 基因调控异常: " + dsEx.Message); }
                 try { if (CultivationData.GetSectRank(actor) > 0) CultivationData.AddSectContribution(actor, 100f); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] DoEnlightenmentBreakthrough 组织贡献异常: " + dsEx.Message); }
 
                 try

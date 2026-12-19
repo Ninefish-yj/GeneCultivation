@@ -209,6 +209,7 @@ namespace Code.Realm
             RealmEvents.OnBreakthrough(actor, nextTier);
 
             try { Code.Core.GeneMutationSystem.MutateOnBreakthrough(actor, nextTier); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] DoBreakthrough 异常: " + dsEx.Message); }
+            try { Code.Realm.Genome.GeneRegulationSystem.OnBreakthrough(actor, nextTier); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] DoBreakthrough 基因调控异常: " + dsEx.Message); }
 
             VanillaInteractionManager.GrantVanillaTraitsForRealm(actor, nextTier);
 
@@ -298,6 +299,7 @@ namespace Code.Realm
                 try { if (CultivationData.GetSectRank(actor) > 0) CultivationData.AddSectContribution(actor, 100f); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ForceBreakthrough 组织贡献异常: " + dsEx.Message); }
                 RealmEvents.OnBreakthrough(actor, nextTier);
                 try { Code.Core.GeneMutationSystem.MutateOnBreakthrough(actor, nextTier); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ForceBreakthrough 异常: " + dsEx.Message); }
+                try { Code.Realm.Genome.GeneRegulationSystem.OnBreakthrough(actor, nextTier); } catch (System.Exception dsEx) { Code.Core.DSDebug.Warning("[GeneCultivation] ForceBreakthrough 基因调控异常: " + dsEx.Message); }
                 VanillaInteractionManager.GrantVanillaTraitsForRealm(actor, nextTier);
                 VanillaInteractionManager.ApplyLifespanBonus(actor, nextTier);
                 CultivationData.ResetMasteryOnBreakthrough(actor);
