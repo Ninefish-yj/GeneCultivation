@@ -3,36 +3,43 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 火龙（2026-12 东方火龙样板特效，v5 实绘像素立绘 + 程序动画/火焰叠加）：
-    /// 主素材是 PxFireDragonArt 中的原创手绘像素风炎龙立绘（201×240、27 色量化 + 1px 深红黑描边）：
-    /// 右上龙首朝右下俯冲（火焰鹿角鬃毛、楔形长吻开口獠牙、狭长金目、两条长焰须），
-    /// 连续 S 形火焰缎带躯干（颈粗→胸腹宽→尾细），外弧一排向后倒的焰舌，左下分叉焰尾。
-    /// 程序层：①按“龙首→龙尾”沿体表弧长测地序做像素灼烧显现/溶解（带亮黄白灼边）；
-    /// ②整体缓慢浮动 ±3px；③仅对轮廓外缘焰舌/角鬃/焰须/尾缕做微位移摇曳（主体稳定）；④亮芯热浪高光跳动；
-    /// ⑤脉动暖光；⑥口部对齐的五股独立锥形卷尖火舌喷息（亮芯窄、撕裂尖端碎成火星）；⑦四周飘散程序火星焰屑。
-    /// 画布 320×260（原点 0,0 局部=画布），3.2s 循环、30fps、dark 底；纯 PxPainter 逐像素，无 UnityEngine 依赖。
+    /// 火龙·升龙（2026-12 东方火龙样板，v5 实绘像素立绘 + 程序动画/火焰 + 升龙动作编排）：
+    /// 主素材是 PxFireDragonArt 的原创手绘像素风炎龙立绘（201×240、27 色量化 + 1px 深红黑描边），
+    /// 喷息是 PxFireDragonBreathArt 的手绘火焰喷流（与龙同色板）。
+    /// 编排（PxFireDragon.Pose.cs，400×400 画布，6.0s / 30fps / 180 帧循环，dark 底）：
+    /// 0%–16% 预备蓄势（法阵纹/焰环亮起、火星内聚）→ 16%–32% 盘龙起势（灼烧显现+螺旋火卷碎石上升）
+    /// → 32%–46% 升龙冲刺（旋转倾斜急冲、月牙焰刃拖尾+残影+上挑斩弧）
+    /// → 46%–65% 顶点爆发/盘踞龙吟（squash→弹起、爆燃云团+火焰宝珠环+冲击波+碎石+震屏）
+    /// → 65%–86% 喷息（口前聚能起口、手绘火流伸展摆动、前端扇形火墙+云团爆燃）
+    /// → 86%–100% 余波消散（尾→头灼烧溶解、余烬飘散、法阵余光渐熄）。
+    /// 顶点爆发与喷息起喷各含 1–2 帧高对比白/亮黄闪冲击帧（放射光+白热化龙身+震屏 2–3px）。
+    /// 程序层：旋转/缩放贴图反变换采样（无空洞）、法阵纹、焰环、螺旋火卷、碎石、月牙焰刃、残影、
+    /// 冲击波环、爆燃云团、宝珠环、扇形火墙、火星/余烬。纯 PxPainter 逐像素，无 UnityEngine 依赖。
     /// </summary>
-    public sealed class PxFireDragon : IPxEffect
+    public sealed partial class PxFireDragon : IPxEffect
     {
-        public const int FrameW = 320;
-        public const int FrameH = 260;
+        public const int FrameW = 400;
+        public const int FrameH = 400;
         public const int FrameOx = 0;
         public const int FrameOy = 0;
-        public const float Duration = 3.2f;
+        public const float Duration = 6.0f;
         public const int Fps = 30;
 
-        public static readonly PxEffectMeta Meta = new PxEffectMeta("fire-dragon", "火龙",
+        public static readonly PxEffectMeta Meta = new PxEffectMeta("fire-dragon", "火龙·升龙",
             FrameW, FrameH, FrameOx, FrameOy, Duration, Fps, "dark");
 
         private const float Tau = (float)(Math.PI * 2.0);
         private const int AW = PxFireDragonArt.W;
         private const int AH = PxFireDragonArt.H;
-        private const int ArtX = 24;       // 立绘左上角在画布上的位置
-        private const int ArtY = 8;
         private const int MouthLX = 160;   // 龙口（张开的口腔中心）在立绘内坐标
         private const int MouthLY = 92;
         private const int HeadSeedX = 140; // 测地显现起点（龙首颅心）
         private const int HeadSeedY = 60;
+
+        // 关键时间点（uT 0..1）
+        private const float U_Emerge = 0.045f;   // 开始灼烧显现
+        private const float U_Breath = 0.655f;   // 喷息起喷 / 冲击帧 B
+        private const float U_Dissolve = 0.860f; // 收势溶解
 
         private static readonly uint OUT = PxColor.Hex("#2a0808");
         private static readonly uint DKR = PxColor.Hex("#a01a14");
@@ -42,17 +49,23 @@ namespace Code.Combat.Fx.PixelFx
         private static readonly uint HOT = PxColor.Hex("#fff6b8");
         private static readonly uint WHT = PxColor.Hex("#ffffff");
 
-        // 龙息五股锥形火舌：{偏转角, 长度, 基半宽, 卷曲}
-        private static readonly float[] BreathAng = { -0.245f, -0.115f, 0.015f, 0.135f, 0.250f };
-        private static readonly float[] BreathLen = { 54f, 70f, 86f, 68f, 50f };
-        private static readonly float[] BreathWid = { 5.2f, 6.8f, 8.0f, 6.6f, 4.8f };
-        private static readonly float[] BreathCurl = { 0.34f, 0.18f, -0.05f, -0.20f, -0.36f };
+        // 喷流实绘素材：根部（RootX,RootY）对齐龙口，朝右下 45° 喷出
+        private const int BW = PxFireDragonBreathArt.W;
+        private const int BH = PxFireDragonBreathArt.H;
+        private const float DiagNX = -0.70711f;   // 喷流横向法向
+        private const float DiagNY = 0.70711f;
+        private const float DirX = 0.70711f;      // 喷流主方向（右下 45°）
+        private const float DirY = 0.70711f;
 
         private readonly sbyte[] _idx = new sbyte[AW * AH];
         private readonly float[] _order = new float[AW * AH];
         private readonly float[] _edgeW = new float[AW * AH];
         private readonly float[] _bright = new float[AW * AH];
         private readonly uint[] _pal = PxFireDragonArt.Pal;
+        private readonly sbyte[] _bidx = new sbyte[BW * BH];
+        private readonly float[] _bA = new float[BW * BH];
+        private readonly float[] _bW = new float[BW * BH];
+        private float _bLen = 1f;
 
         private readonly float[] _emX = new float[38];
         private readonly float[] _emY = new float[38];
@@ -82,11 +95,12 @@ namespace Code.Combat.Fx.PixelFx
             }
             BuildRevealOrder();
             BuildEdgeWeight();
+            BuildBreathData();
             uint s = 20261219u;
             for (int i = 0; i < _emX.Length; i++)
             {
-                s = s * 1664525u + 1013904223u; _emX[i] = 12f + (s >> 8) % 296;
-                s = s * 1664525u + 1013904223u; _emY[i] = 24f + (s >> 8) % 206;
+                s = s * 1664525u + 1013904223u; _emX[i] = 16f + (s >> 8) % 368;
+                s = s * 1664525u + 1013904223u; _emY[i] = 30f + (s >> 8) % 336;
                 s = s * 1664525u + 1013904223u; _emP[i] = ((s >> 8) & 1023) / 1024f;
                 s = s * 1664525u + 1013904223u; _emS[i] = 0.6f + ((s >> 8) & 255) / 255f * 0.9f;
                 s = s * 1664525u + 1013904223u; _emZ[i] = ((s >> 8) & 1) == 0 ? 1f : 2f;
@@ -201,225 +215,278 @@ namespace Code.Combat.Fx.PixelFx
             return Smooth((d - u) / (d - c));
         }
 
+        /// <summary>确定性伪随机 0..1（碎片/火星用，避免每帧分配）。</summary>
+        private static float Hash(int k)
+        {
+            float v = (float)Math.Sin(k * 127.1f + 311.7f) * 43758.5453f;
+            return v - (float)Math.Floor(v);
+        }
+
         // ============================ 主绘制 ============================
 
         public void Draw(PxPainter p)
         {
             float uT = _t / Duration;
             float ph = Tau * uT;
-            float rIn = Smooth(uT / 0.085f);
-            float rOut = Smooth((1f - uT) / 0.09f);
-            float thr = Math.Min(rIn, rOut);
-            if (thr <= 0.002f) return;
-            bool burning = thr < 0.994f;
+            Pose pose = EvalPose(uT);
 
-            float bobX = 1.4f * (float)Math.Sin(ph + 0.5f);
-            float bobY = 3.0f * (float)Math.Sin(ph);
+            // 冲击帧（1–2 帧高对比白/亮黄闪）：顶点爆发、喷息起喷
+            bool flashA = uT >= 0.4455f && uT < 0.4568f;
+            bool flashB = uT >= 0.6530f && uT < 0.6642f;
+            bool flash = flashA || flashB;
+            float flashK = flash ? 1f : 0f;
+
+            // 震屏：顶点急停、冲击帧、盘踞爆发、喷息起口；最大约 3px
+            float shakeK = 0.9f * Win(uT, 0.405f, 0.435f, 0.450f, 0.485f)
+                         + 1.0f * Win(uT, 0.452f, 0.478f, 0.520f, 0.565f)
+                         + 1.0f * Win(uT, 0.650f, 0.672f, 0.700f, 0.745f)
+                         + 1.0f * flashK;
+            float shX = shakeK * 1.55f * (float)Math.Sin(ph * 17f + 1.1f);
+            float shY = shakeK * 1.45f * (float)Math.Sin(ph * 23f + 0.3f);
+            pose.X += shX; pose.Y += shY;
+
+            float rIn = Smooth((uT - U_Emerge) / 0.135f);          // 起势：龙首→龙尾灼烧显现
+            float pDis = Smooth((uT - U_Dissolve) / 0.125f);       // 收势：尾→头灼烧溶解
+            float hiThr = 1f - pDis * 1.02f;
+
+            // 1) 地面法阵纹 / 焰环 / 蓄力内聚火星 / 灼痕（最底层）
+            DrawGround(p, ph, uT, shX, shY);
+            // 2) 螺旋火卷 + 碎石（主体之下）
+            DrawColumn(p, ph, uT, pose, shX, shY);
+            // 3) 残影层 + 月牙焰刃拖尾（主体之下）
+            DrawAfterimages(p, ph, uT);
+            DrawTrail(p, ph, uT);
+            // 4) 顶点爆燃云团（主体之下）
+            DrawApexCloud(p, ph, uT, pose, shX, shY);
+            // 5) 主体：实绘立绘按姿态反变换采样（旋转/缩放无空洞）+ 显现/溶解/焰边摇曳（冲击帧白热化）
+            DrawSprite(p, pose, ph, uT, rIn, hiThr, flash);
+            // 6) 上挑月牙斩弧（主体之上，刀光式焰刃）
+            DrawSlashArc(p, ph, uT);
+            // 7) 喷息前端冲击环（火流之下）+ 龙口喷息（手绘火流素材 + 程序伸展/摆动/撕裂/火星）
+            PoseToCanvas(pose, MouthLX, MouthLY, out float mouthX, out float mouthY);
+            DrawBreathBurstRing(p, ph, uT, mouthX + DirX * 130f, mouthY + DirY * 130f);
+            DrawBreath(p, ph, uT, pose, mouthX, mouthY);
+            // 8) 脉动暖光（光照缓冲）
+            uint glow = PxColor.Rgb(255, 122, 42);
+            float vis = Math.Min(rIn, Clamp01(hiThr));
             float pulse = 0.5f + 0.5f * (float)Math.Sin(ph * 2f);
-
-            // 1) 实绘立绘逐像素还原 + 灼烧显现/溶解 + 焰边摇曳 + 热浪高光
-            for (int y = 0; y < AH; y++)
+            if (vis > 0.01f)
             {
-                for (int x = 0; x < AW; x++)
+                PoseToCanvas(pose, HeadSeedX, HeadSeedY, out float gx, out float gy);
+                p.Add((int)gx, (int)gy, glow, (0.055f + 0.02f * pulse) * vis);
+                PoseToCanvas(pose, PivotX, PivotY, out float cx2, out float cy2);
+                p.Add((int)cx2, (int)cy2, glow, (0.02f + 0.012f * pulse) * vis);
+            }
+            // 9) 顶点/喷息冲击环、宝珠环、放射光、碎石、扇形火墙与前端火团
+            DrawBurstOver(p, ph, uT, pose, mouthX, mouthY, shX, shY);
+            if (flashA) DrawImpactFlash(p, uT, pose.X, pose.Y, 170f);
+            if (flashB) DrawImpactFlash(p, uT, mouthX + DirX * 96f, mouthY + DirY * 96f, 120f);
+            // 10) 四周火星 + 收尾余烬
+            DrawEmbers(p, ph, uT, shX, shY);
+            DrawDissolveEmbers(p, ph, uT, pose);
+        }
+
+        /// <summary>主体立绘：画布逐像素逆变换到立绘坐标（最近邻）→ 旋转/缩放无空洞；含显现/溶解阈值、焰边摇曳与冲击帧白热化。</summary>
+        private void DrawSprite(PxPainter p, Pose pose, float ph, float uT, float rIn, float hiThr, bool flash)
+        {
+            if (rIn <= 0.002f || hiThr <= 0.002f) return;
+            bool appearing = rIn < 0.994f;
+            bool dissolving = hiThr < 0.994f;
+            GetBBox(pose, out int x0, out int y0, out int x1, out int y1);
+            int bx0 = Math.Max(0, x0), bx1 = Math.Min(FrameW - 1, x1);
+            int by0 = Math.Max(0, y0), by1 = Math.Min(FrameH - 1, y1);
+            float c = (float)Math.Cos(pose.Rot), s = (float)Math.Sin(pose.Rot);
+            float invSx = 1f / pose.Sx, invSy = 1f / pose.Sy;
+            for (int y = by0; y <= by1; y++)
+            {
+                for (int x = bx0; x <= bx1; x++)
                 {
-                    int i = y * AW + x;
-                    if (_idx[i] < 0) continue;
-                    float w = _edgeW[i];
-                    int sx = x, sy = y;
+                    float dx = x + 0.5f - pose.X, dy = y + 0.5f - pose.Y;
+                    float rx = dx * c + dy * s, ry = -dx * s + dy * c;
+                    int ax = (int)Math.Floor(rx * invSx + PivotX);
+                    int ay = (int)Math.Floor(ry * invSy + PivotY);
+                    if (ax < 0 || ay < 0 || ax >= AW || ay >= AH) continue;
+                    int i0 = ay * AW + ax;
+                    if (_idx[i0] < 0) continue;
+                    float w = _edgeW[i0];
+                    int sx = ax, sy = ay;
                     if (w > 0.02f)
                     {
-                        float dxw = w * (2.1f * (float)Math.Sin(ph * 2f + y * 0.19f + x * 0.06f) + 0.9f * (float)Math.Sin(ph * 3f + y * 0.07f));
-                        float dyw = w * (1.5f * (float)Math.Sin(ph * 3f + x * 0.16f + y * 0.06f + 1.3f));
-                        sx = x - (int)Math.Round(dxw);
-                        sy = y - (int)Math.Round(dyw);
+                        float dxw = w * (2.1f * (float)Math.Sin(ph * 2f + ay * 0.19f + ax * 0.06f) + 0.9f * (float)Math.Sin(ph * 3f + ay * 0.07f));
+                        float dyw = w * (1.5f * (float)Math.Sin(ph * 3f + ax * 0.16f + ay * 0.06f + 1.3f));
+                        sx = ax - (int)Math.Round(dxw);
+                        sy = ay - (int)Math.Round(dyw);
                         if (sx < 0 || sx >= AW || sy < 0 || sy >= AH) continue;
                     }
-                    int si2 = sy * AW + sx;
-                    sbyte ci = _idx[si2];
+                    int i = sy * AW + sx;
+                    sbyte ci = _idx[i];
                     if (ci < 0) continue;
-                    float ord = _order[si2];
-                    if (ord >= thr) continue;
-                    uint c = _pal[ci];
-                    if (burning && ord > thr - 0.05f)
+                    float ord = _order[i];
+                    if (ord >= rIn || ord >= hiThr) continue;
+                    uint col;
+                    if (flash)
                     {
-                        // 灼烧前沿：亮白/金黄火星边
-                        c = ((x + y) & 1) == 0 ? WHT : HOT;
-                    }
-                    else if (w > 0.25f && _bright[si2] > 0.86f && (float)Math.Sin(y * 0.55f - ph * 4f + x * 0.27f) > 0.94f)
-                    {
-                        // 亮芯热浪高光：只在贴近焰缘的高亮处偶发跳动，不在主体上拉白线
-                        c = HOT;
-                    }
-                    p.Px(ArtX + x + bobX, ArtY + y + bobY, c);
-                }
-            }
-
-            // 2) 脉动暖光（写入光照缓冲）
-            uint glow = PxColor.Rgb(255, 122, 42);
-            float gk = (0.014f + 0.010f * pulse) * thr;
-            for (int y = 0; y < AH; y += 3)
-            {
-                for (int x = 0; x < AW; x += 3)
-                {
-                    int i = y * AW + x;
-                    if (_idx[i] < 0 || _order[i] >= thr || _bright[i] < 0.78f) continue;
-                    p.Add((int)(ArtX + x + bobX), (int)(ArtY + y + bobY), glow, gk);
-                }
-            }
-            p.Add((int)(ArtX + 140 + bobX), (int)(ArtY + 60 + bobY), glow, 0.055f * thr);
-
-            // 3) 龙口喷息（程序火舌，与立绘口部对齐）
-            DrawBreath(p, ph, uT, bobX, bobY);
-
-            // 4) 四周程序火星/焰屑
-            DrawEmbers(p, ph, uT);
-        }
-
-        // ============================ 龙息：五股独立锥形卷尖火舌 ============================
-
-        private void DrawBreath(PxPainter p, float ph, float uT, float bobX, float bobY)
-        {
-            float bk = Win(uT, 0.32f, 0.40f, 0.74f, 0.86f);
-            if (bk <= 0.01f) return;
-            float baseA = 0.88f + 0.04f * (float)Math.Sin(ph * 2f);
-            float bx = (float)Math.Cos(baseA), by = (float)Math.Sin(baseA);
-            float mx = ArtX + MouthLX + bobX + bx * 3f;
-            float my = ArtY + MouthLY + bobY + by * 3f;
-            float grow = 0.30f + 0.70f * bk;
-
-            p.Add((int)(mx + bx * 24f), (int)(my + by * 24f), PxColor.Rgb(255, 140, 46), 0.10f * bk);
-
-            const int N = 18;
-            float[] xs = new float[N], ys = new float[N];
-            int[] order = { 0, 4, 1, 3, 2 };
-            for (int oi = 0; oi < order.Length; oi++)
-            {
-                int k = order[oi];
-                float off = (k - 2) * 0.9f;
-                float pxn = -by, pyn = bx;
-                float sx = mx + pxn * off, sy = my + pyn * off;
-                float ang0 = baseA + BreathAng[k];
-                float len = BreathLen[k] * grow * (0.84f + 0.16f * (float)Math.Sin(ph * 2f + k * 1.1f));
-                float cx = sx, cy = sy;
-                for (int j = 0; j < N; j++)
-                {
-                    float a = j / (float)(N - 1);
-                    float ang = ang0 + BreathCurl[k] * a * a * 1.5f + 0.11f * a * (float)Math.Sin(ph * 2f + k * 1.7f + a * 4.5f);
-                    if (j > 0)
-                    {
-                        cx += (float)Math.Cos(ang) * len / (N - 1);
-                        cy += (float)Math.Sin(ang) * len / (N - 1);
-                    }
-                    xs[j] = cx; ys[j] = cy;
-                }
-                float maxw = BreathWid[k] * (0.72f + 0.28f * bk) * (0.85f + 0.15f * (float)Math.Sin(ph * 2f + k * 2.3f));
-                DrawBreathTongue(p, xs, ys, N, maxw, k * 2.13f + 0.7f, ph);
-                // 分叉卷尖：主股 58% 处裂出两条小卷叉
-                if (k == 2 || k == 1 || k == 3)
-                {
-                    for (int f = -1; f <= 1; f += 2)
-                    {
-                        float[] fx = new float[8]; float[] fy = new float[8];
-                        int st = (int)(N * 0.58f);
-                        float fa = ang0 + BreathCurl[k] * 0.34f + f * (0.30f + 0.06f * (float)Math.Sin(ph * 2f + k + f));
-                        float fx0 = xs[st], fy0 = ys[st];
-                        float flen = len * (0.40f + 0.06f * (float)Math.Sin(ph * 2f + k * 3f + f * 2f));
-                        for (int j = 0; j < 8; j++)
-                        {
-                            float a = j / 7f;
-                            float ang = fa + f * 0.18f * a + 0.12f * a * (float)Math.Sin(ph * 2f + j + k);
-                            if (j > 0)
-                            {
-                                fx0 += (float)Math.Cos(ang) * flen / 7f;
-                                fy0 += (float)Math.Sin(ang) * flen / 7f;
-                            }
-                            fx[j] = fx0; fy[j] = fy0;
-                        }
-                        DrawBreathTongue(p, fx, fy, 8, maxw * 0.56f, k * 2.13f + f * 1.9f + 3.1f, ph);
-                    }
-                }
-            }
-            // 细碎火粒（沿喷息方向抛散，逐渐升腾熄灭）
-            for (int i = 0; i < 16; i++)
-            {
-                float fp = uT * 3.3f + i * 0.137f;
-                fp -= (float)Math.Floor(fp);
-                float da = baseA + ((i % 5) - 2) * 0.075f;
-                float dist = (5f + fp * 84f) * grow;
-                float side = (float)Math.Sin(i * 2.7f + ph * 2f) * (1.5f + fp * 9f);
-                float fx = mx + (float)Math.Cos(da) * dist - (float)Math.Sin(da) * side;
-                float fy = my + (float)Math.Sin(da) * dist + (float)Math.Cos(da) * side - fp * fp * 9f;
-                uint c = i % 4 == 0 ? HOT : i % 4 == 1 ? YEL : i % 4 == 2 ? ORA : RED;
-                p.Dot(fx, fy, c, bk * (1f - fp * 0.75f));
-                if ((i & 3) == 0) p.Dot(fx + 1f, fy, c, bk * (1f - fp * 0.75f) * 0.7f);
-            }
-        }
-
-        private void DrawBreathTongue(PxPainter p, float[] xs, float[] ys, int n, float maxw, float seed, float ph)
-        {
-            float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f;
-            for (int i = 0; i < n; i++)
-            {
-                float m = maxw + 3f;
-                if (xs[i] - m < x0) x0 = xs[i] - m;
-                if (ys[i] - m < y0) y0 = ys[i] - m;
-                if (xs[i] + m > x1) x1 = xs[i] + m;
-                if (ys[i] + m > y1) y1 = ys[i] + m;
-            }
-            int ix0 = Math.Max(0, (int)x0), iy0 = Math.Max(0, (int)y0);
-            int ix1 = Math.Min(FrameW - 1, (int)x1), iy1 = Math.Min(FrameH - 1, (int)y1);
-            for (int py = iy0; py <= iy1; py++)
-            {
-                for (int px = ix0; px <= ix1; px++)
-                {
-                    float bestD = float.MaxValue, bestA = 0f;
-                    for (int i = 0; i < n - 1; i++)
-                    {
-                        float ax = xs[i], ay = ys[i], bx = xs[i + 1], by = ys[i + 1];
-                        float dx = bx - ax, dy = by - ay;
-                        float l2 = dx * dx + dy * dy + 1e-5f;
-                        float t = ((px - ax) * dx + (py - ay) * dy) / l2;
-                        t = t < 0f ? 0f : t > 1f ? 1f : t;
-                        float qx = ax + dx * t - px, qy = ay + dy * t - py;
-                        float d2 = qx * qx + qy * qy;
-                        if (d2 < bestD) { bestD = d2; bestA = (i + t) / (n - 1); }
-                    }
-                    float a = bestA;
-                    float expand = 0.26f + 0.74f * Smooth(a / 0.30f);
-                    float taper = a > 0.48f ? (float)Math.Pow(1f - (a - 0.48f) / 0.52f, 0.72f) : 1f;
-                    float h = maxw * expand * taper * (1f + 0.16f * (float)Math.Sin(a * 21f - ph * 4f + seed));
-                    if (h < 0.35f) continue;
-                    float dist = (float)Math.Sqrt(bestD);
-                    if (dist > h) continue;
-                    if (a > 0.66f)
-                    {
-                        float tear = (float)Math.Sin(a * 39f - ph * 6f + seed * 2.7f);
-                        if (tear > 0.30f && dist > h * 0.42f) continue;
-                    }
-                    float r = dist / h;
-                    uint c;
-                    if (a < 0.64f)
-                    {
-                        if (r < 0.13f) c = HOT;
-                        else if (r < 0.24f) c = YEL;
-                        else if (r < 0.50f) c = ORA;
-                        else if (r < 0.76f) c = RED;
-                        else c = DKR;
+                        // 冲击帧：龙身白热化（白→亮金→黄→橙）
+                        float br = _bright[i];
+                        col = br > 0.56f ? WHT : br > 0.34f ? HOT : br > 0.16f ? YEL : ORA;
                     }
                     else
                     {
-                        if (r < 0.32f) c = ORA;
-                        else if (r < 0.64f) c = RED;
-                        else c = DKR;
+                        col = _pal[ci];
+                        if ((appearing && ord > rIn - 0.05f) || (dissolving && ord > hiThr - 0.05f))
+                        {
+                            col = ((x + y) & 1) == 0 ? WHT : HOT;      // 灼烧前沿亮白/金边
+                        }
+                        else if (w > 0.25f && _bright[i] > 0.86f && (float)Math.Sin(ay * 0.55f - ph * 4f + ax * 0.27f) > 0.94f)
+                        {
+                            col = HOT;                                     // 亮芯热浪高光
+                        }
                     }
-                    p.Px(px, py, c);
+                    p.Px(x, y, col);
                 }
+            }
+        }
+
+        // ============================ 龙息：实绘火焰喷流 + 程序驱动 ============================
+
+        /// <summary>解码喷流点阵 → 沿对角轴的进度 a(0 根→1 尖)、外缘权重、流长。</summary>
+        private void BuildBreathData()
+        {
+            int rootSum = PxFireDragonBreathArt.RootX + PxFireDragonBreathArt.RootY;
+            int maxSum = rootSum + 1;
+            for (int y = 0; y < BH; y++)
+            {
+                string row = PxFireDragonBreathArt.Rows[y];
+                for (int x = 0; x < BW; x++)
+                {
+                    sbyte si = PxFireDragonArt.IndexOf(row[x]);
+                    _bidx[y * BW + x] = si;
+                    if (si >= 0 && x + y > maxSum) maxSum = x + y;
+                }
+            }
+            _bLen = (maxSum - rootSum) * 0.70711f;
+            for (int y = 0; y < BH; y++)
+                for (int x = 0; x < BW; x++)
+                    _bA[y * BW + x] = Clamp01((x + y - rootSum) / (float)Math.Max(1, maxSum - rootSum));
+            int n = BW * BH;
+            int[] d = new int[n];
+            for (int i = 0; i < n; i++) d[i] = -1;
+            int[] q = new int[n];
+            int qh = 0, qt = 0;
+            for (int y = 0; y < BH; y++)
+            {
+                for (int x = 0; x < BW; x++)
+                {
+                    int i = y * BW + x;
+                    if (_bidx[i] < 0) continue;
+                    bool edge = x == 0 || x == BW - 1 || y == 0 || y == BH - 1
+                                || _bidx[i - 1] < 0 || _bidx[i + 1] < 0 || _bidx[i - BW] < 0 || _bidx[i + BW] < 0;
+                    if (edge) { d[i] = 1; q[qt++] = i; }
+                }
+            }
+            while (qh < qt)
+            {
+                int cur = q[qh++]; int cx = cur % BW, cy = cur / BW;
+                int cd = d[cur];
+                if (cd >= 7) continue;
+                if (cx > 0) { int k = cur - 1; if (_bidx[k] >= 0 && d[k] < 0) { d[k] = cd + 1; q[qt++] = k; } }
+                if (cx < BW - 1) { int k = cur + 1; if (_bidx[k] >= 0 && d[k] < 0) { d[k] = cd + 1; q[qt++] = k; } }
+                if (cy > 0) { int k = cur - BW; if (_bidx[k] >= 0 && d[k] < 0) { d[k] = cd + 1; q[qt++] = k; } }
+                if (cy < BH - 1) { int k = cur + BW; if (_bidx[k] >= 0 && d[k] < 0) { d[k] = cd + 1; q[qt++] = k; } }
+            }
+            for (int i = 0; i < n; i++)
+                _bW[i] = d[i] < 0 ? 0f : Clamp01(1f - (d[i] - 1) / 5f);
+        }
+
+        /// <summary>
+        /// 喷息（u 0.655–0.878）：手绘火焰喷流沿口→右下 45° 伸展。
+        /// 起喷 0.655→0.730 沿轴裁切拉长（前沿不规则锯齿+白热边+火星）；0.730→0.800 持续喷吐、整体轻摆、焰边撕裂；
+        /// 0.800→0.878 前端断流散尽。根部锚定当前姿态的立绘口腔，贴近口腔 26px 内的龙首前景像素遮住根部。
+        /// </summary>
+        private void DrawBreath(PxPainter p, float ph, float uT, Pose pose, float mx, float my)
+        {
+            float pExt = Smooth((uT - U_Breath) / 0.075f);
+            float pEnd = 1f - Smooth((uT - 0.800f) / 0.078f);
+            float front = Math.Min(pExt, pEnd);
+            if (front <= 0.01f) return;
+            float alphaK = Smooth((uT - U_Breath) / 0.030f) * (uT <= 0.825f ? 1f : Smooth((0.878f - uT) / 0.053f));
+            if (alphaK <= 0.01f) return;
+
+            float rX = mx - 2f, rY = my - 2f;          // rX+RootX = mx-1：根部略缩进嘴内
+            float bk = Math.Min(1f, pExt * 1.1f) * pEnd;
+
+            // 暖光跟随喷流中段
+            p.Add((int)(rX + DirX * 42f), (int)(rY + DirY * 42f), PxColor.Rgb(255, 140, 46), 0.11f * bk * alphaK);
+            p.Add((int)(rX + DirX * 86f), (int)(rY + DirY * 86f), PxColor.Rgb(255, 120, 40), 0.08f * bk * alphaK * front);
+
+            bool burning = pExt < 0.995f || pEnd < 0.995f;
+            for (int y = 0; y < BH; y++)
+            {
+                for (int x = 0; x < BW; x++)
+                {
+                    int i = y * BW + x;
+                    if (_bidx[i] < 0) continue;
+                    float a = _bA[i];
+                    float frontJ = front + 0.060f * (float)Math.Sin(x * 0.33f + y * 0.41f + ph * 5f)
+                                          + 0.030f * (float)Math.Sin(x * 0.71f - y * 0.23f - ph * 7f);
+                    if (a > frontJ) continue;
+                    float w = _bW[i];
+                    int sx = x, sy = y;
+                    if (w > 0.02f)
+                    {
+                        sx = x - (int)Math.Round(w * 1.8f * (float)Math.Sin(ph * 3f + y * 0.31f + x * 0.14f));
+                        sy = y - (int)Math.Round(w * 1.4f * (float)Math.Sin(ph * 2f + x * 0.27f + y * 0.11f + 1.1f));
+                        if (sx < 0 || sx >= BW || sy < 0 || sy >= BH) continue;
+                        if (_bidx[sy * BW + sx] < 0 || _bA[sy * BW + sx] > frontJ) continue;
+                    }
+                    if (a > 0.52f && w > 0.42f)
+                    {
+                        // 撕裂缺口：相位含垂直轴坐标 (x-y)，只在外缘咬出局部缺口，不横切火流成直线
+                        float tear = (float)Math.Sin(a * 22f - ph * 5f + (x - y) * 0.58f + x * 0.13f);
+                        if (tear > 0.72f && (a > frontJ - 0.10f || a > 0.82f)) continue;
+                    }
+                    uint c = _pal[_bidx[sy * BW + sx]];
+                    if (burning && a > frontJ - 0.035f && ((x * 3 + y * 5) & 3) == 0) c = ((x + y) & 1) == 0 ? WHT : HOT;
+
+                    // 整体轻摆：按行水平抖动（同一行内 x 连续平移 1:1，永不跳采样），杜绝对角/纵向直线缝
+                    float rowAmp = 1.2f + 2.4f * (y / 132f);
+                    int rowShift = (int)Math.Round(rowAmp * (float)Math.Sin(ph * 2.4f + y * 0.058f - 0.5f));
+                    int cx = (int)rX + x + rowShift;
+                    int cy = (int)rY + y;
+                    if (cx < 0 || cy < 0 || cx >= FrameW || cy >= FrameH) continue;
+                    // 口部让位：贴近口腔 26px 内的龙首前景像素遮住喷流根部
+                    float ddx = cx - mx, ddy = cy - my;
+                    if (ddx * ddx + ddy * ddy < 676f)
+                    {
+                        if (CanvasToArt(pose, cx + 0.5f, cy + 0.5f, out int ax, out int ay) && _idx[ay * AW + ax] >= 0) continue;
+                    }
+                    p.Dot(cx, cy, c, alphaK);
+                }
+            }
+
+            // 前端散裂的程序火星/碎焰颗粒
+            for (int i = 0; i < 24; i++)
+            {
+                float fp = uT * 3.4f + i * 0.137f;
+                fp -= (float)Math.Floor(fp);
+                float spd = 0.65f + 0.5f * ((i * 37 % 11) / 10f);
+                float reach = _bLen * front * (0.42f + 0.60f * spd * fp);
+                if (reach > 148f) reach = 148f;
+                float lat = (float)Math.Sin(i * 2.7f + ph * 2f) * (4f + fp * 18f);
+                float px = rX + DirX * reach + DiagNX * lat;
+                float py = rY + DirY * reach + DiagNY * lat - fp * fp * 13f;
+                if (px < 2f || px > FrameW - 3f || py < 2f || py > FrameH - 3f) continue;
+                uint c = i % 4 == 0 ? HOT : i % 4 == 1 ? YEL : i % 4 == 2 ? ORA : RED;
+                float al = alphaK * (1f - fp * 0.8f) * front;
+                if (al <= 0.02f) continue;
+                p.Dot(px, py, c, al);
+                if ((i & 3) == 0) p.Dot(px + 1f, py, c, al * 0.7f);
             }
         }
 
         // ============================ 程序火星 / 焰屑 ============================
 
-        private void DrawEmbers(PxPainter p, float ph, float uT)
+        private void DrawEmbers(PxPainter p, float ph, float uT, float shX, float shY)
         {
             float life = Smooth(uT / 0.06f) * Smooth((1f - uT) / 0.09f);
             if (life <= 0.01f) return;
@@ -427,8 +494,8 @@ namespace Code.Combat.Fx.PixelFx
             {
                 float uu = uT * _emS[i] + _emP[i];
                 uu -= (float)Math.Floor(uu);
-                float x = _emX[i] + 7f * (float)Math.Sin(ph + _emP[i] * Tau) + 10f * (_emP[i] - 0.5f) * uu;
-                float y = _emY[i] - uu * 18f;
+                float x = _emX[i] + shX + 8f * (float)Math.Sin(ph + _emP[i] * Tau) + 12f * (_emP[i] - 0.5f) * uu;
+                float y = _emY[i] + shY - uu * 20f;
                 uint c = (i % 4) == 0 ? YEL : (i % 4) == 1 ? ORA : (i % 4) == 2 ? RED : DKR;
                 float al = (0.55f + 0.35f * (float)Math.Sin(ph * 2f + i)) * life;
                 p.Dot(x, y, c, al);
