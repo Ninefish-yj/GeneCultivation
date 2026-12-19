@@ -80,7 +80,8 @@ namespace Code.UI
                 _windowRect.width = wantW;
                 _windowRect.height = wantH;
                 float pageW = (_windowRect.width - 20f) * 0.5f - 41f;
-                _fontSize = Mathf.Clamp(Mathf.FloorToInt(pageW / 17f), 12, 24);
+                float uiScale = Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, Code.Core.GeneCultivationConfig.MaxFontScale);
+                _fontSize = Mathf.Clamp(Mathf.FloorToInt(pageW / 17f * uiScale), 12, 32);
             }
 			if (!_visible)
 			{

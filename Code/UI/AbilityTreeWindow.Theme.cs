@@ -41,18 +41,23 @@ namespace Code.UI
             return _artFont;
         }
 
+        private float _styleScale = -1f;
+
         private void InitStyles()
         {
-            _nodeStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 12, wordWrap = false };
+            float sc = Code.Core.GeneCultivationConfig.UiFontScale;
+            if (_nodeStyle != null && Mathf.Abs(_styleScale - sc) < 0.001f) return;
+            _styleScale = sc;
+            _nodeStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = Code.Core.GeneCultivationConfig.ScaleFont(12), wordWrap = false };
             _nodeStyle.normal.textColor = Theme.BodyText;
 
-            _titleStyle = new GUIStyle(GUI.skin.label) { fontSize = 20, fontStyle = FontStyle.Bold };
+            _titleStyle = new GUIStyle(GUI.skin.label) { fontSize = Code.Core.GeneCultivationConfig.ScaleFont(20), fontStyle = FontStyle.Bold };
             _titleStyle.normal.textColor = Theme.TitleText;
 
-            _bodyStyle = new GUIStyle(GUI.skin.label) { fontSize = 13, wordWrap = true };
+            _bodyStyle = new GUIStyle(GUI.skin.label) { fontSize = Code.Core.GeneCultivationConfig.ScaleFont(13), wordWrap = true };
             _bodyStyle.normal.textColor = Theme.BodyText;
 
-            _smallStyle = new GUIStyle(GUI.skin.label) { fontSize = 12, wordWrap = true };
+            _smallStyle = new GUIStyle(GUI.skin.label) { fontSize = Code.Core.GeneCultivationConfig.ScaleFont(12), wordWrap = true };
             _smallStyle.normal.textColor = Theme.DimText;
 
             _navTitleStyle = new GUIStyle(_smallStyle) { fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft };
@@ -64,31 +69,31 @@ namespace Code.UI
             _navItemNormal = new GUIStyle(_bodyStyle) { alignment = TextAnchor.MiddleLeft };
             _navItemNormal.normal.textColor = Theme.BodyText;
 
-            _displayStyle = new GUIStyle(GUI.skin.label) { fontSize = 30, fontStyle = FontStyle.Bold, wordWrap = false };
+            _displayStyle = new GUIStyle(GUI.skin.label) { fontSize = Code.Core.GeneCultivationConfig.ScaleFont(30), fontStyle = FontStyle.Bold, wordWrap = false };
             _displayStyle.normal.textColor = Theme.TitleText;
 
-            _kickerStyle = new GUIStyle(GUI.skin.label) { fontSize = 10, fontStyle = FontStyle.Bold, wordWrap = false };
+            _kickerStyle = new GUIStyle(GUI.skin.label) { fontSize = Code.Core.GeneCultivationConfig.ScaleFont(10), fontStyle = FontStyle.Bold, wordWrap = false };
             _kickerStyle.normal.textColor = Theme.AccentRed;
 
-            _indexStyle = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperRight };
+            _indexStyle = new GUIStyle(GUI.skin.label) { fontSize = Code.Core.GeneCultivationConfig.ScaleFont(22), fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperRight };
             _indexStyle.normal.textColor = Theme.FaintText;
 
-            _watermarkStyle = new GUIStyle(GUI.skin.label) { fontSize = 200, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            _watermarkStyle = new GUIStyle(GUI.skin.label) { fontSize = Code.Core.GeneCultivationConfig.ScaleFont(200), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
             _watermarkStyle.normal.textColor = Color.white;
 
-            _navMenuStyle = new GUIStyle(GUI.skin.label) { fontSize = 24, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft };
+            _navMenuStyle = new GUIStyle(GUI.skin.label) { fontSize = Code.Core.GeneCultivationConfig.ScaleFont(24), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft };
             _navMenuStyle.normal.textColor = Theme.TitleText;
 
-            _nodeLeadStyle = new GUIStyle(_nodeStyle) { fontSize = 14, fontStyle = FontStyle.Bold };
+            _nodeLeadStyle = new GUIStyle(_nodeStyle) { fontSize = Code.Core.GeneCultivationConfig.ScaleFont(14), fontStyle = FontStyle.Bold };
             _nodeLeadStyle.normal.textColor = Theme.TitleText;
 
             _nodeStyleLeft = new GUIStyle(_nodeStyle) { alignment = TextAnchor.MiddleLeft };
             _nodeStyleRight = new GUIStyle(_nodeStyle) { alignment = TextAnchor.MiddleRight };
 
-            _cardHintStyle = new GUIStyle(_bodyStyle) { alignment = TextAnchor.MiddleLeft, fontSize = 12, wordWrap = false };
+            _cardHintStyle = new GUIStyle(_bodyStyle) { alignment = TextAnchor.MiddleLeft, fontSize = Code.Core.GeneCultivationConfig.ScaleFont(12), wordWrap = false };
             _cardHintStyle.normal.textColor = Theme.DimText;
 
-            _chevronStyle = new GUIStyle(_bodyStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 14, wordWrap = false };
+            _chevronStyle = new GUIStyle(_bodyStyle) { alignment = TextAnchor.MiddleCenter, fontSize = Code.Core.GeneCultivationConfig.ScaleFont(14), wordWrap = false };
             _chevronStyle.normal.textColor = Theme.AccentRed;
 
             Font art = ArtFont();

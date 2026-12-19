@@ -178,9 +178,13 @@ namespace Code.UI
             return _cosArtFont;
         }
 
+        private float _cosStylesScale = -1f;
+
         private void EnsureCosmosStyles()
         {
-            if (_cosStylesReady) return;
+            float sc = Code.Core.GeneCultivationConfig.UiFontScale;
+            if (_cosStylesReady && Mathf.Abs(_cosStylesScale - sc) < 0.001f) return;
+            _cosStylesScale = sc;
             if (_btnNormalTex == null) InitCosmosTextures();
             _cosStylesReady = true;
 
@@ -188,7 +192,7 @@ namespace Code.UI
 
             _cosArtTitleStyle = new GUIStyle(GUI.skin.label)
             {
-                fontSize = 34,
+                fontSize = Code.Core.GeneCultivationConfig.ScaleFont(34),
                 fontStyle = FontStyle.Bold,
                 wordWrap = false,
                 alignment = TextAnchor.MiddleLeft
@@ -197,7 +201,7 @@ namespace Code.UI
 
             _cosPanelTitleStyle = new GUIStyle(GUI.skin.label)
             {
-                fontSize = 21,
+                fontSize = Code.Core.GeneCultivationConfig.ScaleFont(21),
                 fontStyle = FontStyle.Bold,
                 wordWrap = true,
                 alignment = TextAnchor.MiddleLeft
@@ -206,35 +210,35 @@ namespace Code.UI
 
             _cosBodyStyle = new GUIStyle(GUI.skin.label)
             {
-                fontSize = 13,
+                fontSize = Code.Core.GeneCultivationConfig.ScaleFont(13),
                 wordWrap = true,
                 alignment = TextAnchor.UpperLeft
             };
 
             _cosSmallStyle = new GUIStyle(GUI.skin.label)
             {
-                fontSize = 12,
+                fontSize = Code.Core.GeneCultivationConfig.ScaleFont(12),
                 wordWrap = true,
                 alignment = TextAnchor.UpperLeft
             };
 
             _cosGlyphStyle = new GUIStyle(GUI.skin.label)
             {
-                fontSize = 13,
+                fontSize = Code.Core.GeneCultivationConfig.ScaleFont(13),
                 wordWrap = false,
                 alignment = TextAnchor.MiddleCenter
             };
 
             _cosNavStyle = new GUIStyle(GUI.skin.label)
             {
-                fontSize = 15,
+                fontSize = Code.Core.GeneCultivationConfig.ScaleFont(15),
                 wordWrap = false,
                 alignment = TextAnchor.MiddleLeft
             };
 
             _cosCardTitleStyle = new GUIStyle(GUI.skin.label)
             {
-                fontSize = 17,
+                fontSize = Code.Core.GeneCultivationConfig.ScaleFont(17),
                 fontStyle = FontStyle.Bold,
                 wordWrap = false,
                 alignment = TextAnchor.MiddleLeft
@@ -243,7 +247,7 @@ namespace Code.UI
 
             _cosButtonStyle = new GUIStyle(GUI.skin.button)
             {
-                fontSize = 12,
+                fontSize = Code.Core.GeneCultivationConfig.ScaleFont(12),
                 fontStyle = FontStyle.Bold,
                 wordWrap = true,
                 alignment = TextAnchor.MiddleCenter,
@@ -260,7 +264,7 @@ namespace Code.UI
 
             _cosRowStyle = new GUIStyle(_cosButtonStyle)
             {
-                fontSize = 13,
+                fontSize = Code.Core.GeneCultivationConfig.ScaleFont(13),
                 wordWrap = false,
                 alignment = TextAnchor.MiddleLeft,
                 padding = new RectOffset(10, 6, 2, 2)

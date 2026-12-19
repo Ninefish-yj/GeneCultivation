@@ -342,12 +342,31 @@ namespace Code.Core
             Code.Core.Safe.Run("DSConfig", () => { DSDebug.Verbose("[GeneCultivation] 性能探针: " + (newValue ? "开" : "关")); });
         }
 
+        public const string UI_FONT_MANUAL_KEY = "gc_ui_font_manual";
+
+        public static void UiFontScaleCallBack(float newValue)
+        {
+            UiFontScale = Mathf.Clamp(newValue, 1f, MaxFontScale);
+            try { PlayerPrefs.SetInt(UI_FONT_MANUAL_KEY, 1); PlayerPrefs.Save(); } catch { }
+        }
+
+        /// <summary>按设备推导字号默认值（PC=1.0；高 DPI 手机 1.25~1.35），用户手动调过则不覆盖。</summary>
+        public static void ApplyAutoFontScaleDefaults()
+        {
+            try
+            {
+                bool manual = PlayerPrefs.GetInt(UI_FONT_MANUAL_KEY, 0) == 1;
+                bool mobile = Application.isMobilePlatform || (Input.touchSupported && Screen.dpi > 100f);
+                UiFontScale = Code.UI.UiFontAutoScale.ResolveStartup(Screen.width, Screen.height, Screen.dpi, mobile, UiFontScale, manual);
+            }
+            catch (System.Exception e) { Safe.Report("DSConfig", e); }
+        }
+
+        /// <summary>唯一字号真源：基准字号先抬到至少 12，再乘 UiFontScale（Clamp 1..2）取整。</summary>
         public static int ScaleFont(int fontSize)
         {
             if (fontSize <= 0) return fontSize;
-            float scale = Mathf.Clamp(UiFontScale, 1f, MaxFontScale);
-            if (scale <= 1.001f) return fontSize;
-            return Mathf.Max(6, Mathf.RoundToInt(fontSize * scale));
+            return Code.UI.UiFontAutoScale.ScaleFont(fontSize, Mathf.Clamp(UiFontScale, 1f, MaxFontScale));
         }
 
         public static void AutoFavoriteTier8CallBack(bool newValue)
@@ -871,6 +890,20 @@ namespace Code.Core
             catch (System.Exception e) { Safe.Report("DSConfig", e); }
         }
 
+        private static void LiveWriteFloat(System.Collections.IDictionary pItems, string pId, float pValue)
+        {
+            var it = LiveItem(pItems, pId);
+            if (it == null) return;
+            try
+            {
+                var prop = it.GetType().GetProperty("FloatVal");
+                if (prop != null && prop.CanWrite) { prop.SetValue(it, pValue, null); return; }
+                var m = it.GetType().GetMethod("SetValue", new[] { typeof(object), typeof(bool) });
+                if (m != null) m.Invoke(it, new[] { (object)pValue, (object)false });
+            }
+            catch (System.Exception e) { Safe.Report("DSConfig", e); }
+        }
+
         public static void ApplyStartupConfig()
         {
             try
@@ -1011,6 +1044,22 @@ namespace Code.Core
                 GeneCultivationConfig.ApplyDebugToolsMaster();
 
                 // ---- D. 已删除死项 MagicCircleStrength：旧文件里若有也不再生效（字段保留仅为反序列化兼容） ----
+
+                // ---- E. 字号默认值：PC 1.0 / 手机按短边与 DPI 自动 1.15~1.35；用户手动调过则不覆盖 ----
+                try
+                {
+                    bool manual = PlayerPrefs.GetInt(GeneCultivationConfig.UI_FONT_MANUAL_KEY, 0) == 1;
+                    bool mobile = Application.isMobilePlatform || (Input.touchSupported && Screen.dpi > 100f);
+                    float saved = Mathf.Clamp(LiveFloat(items, "UiFontScale", GeneCultivationConfig.UiFontScale), 1f, GeneCultivationConfig.MaxFontScale);
+                    float target = Code.UI.UiFontAutoScale.ResolveStartup(Screen.width, Screen.height, Screen.dpi, mobile, saved, manual);
+                    GeneCultivationConfig.UiFontScale = Mathf.Clamp(target, 1f, GeneCultivationConfig.MaxFontScale);
+                    if (!manual && System.Math.Abs(saved - target) > 0.001f)
+                    {
+                        LiveWriteFloat(items, "UiFontScale", target);
+                        dirty = true;
+                    }
+                }
+                catch (System.Exception e) { Safe.Report("DSConfig", e); }
 
                 if (dirty)
                 {

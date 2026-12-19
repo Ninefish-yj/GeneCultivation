@@ -57,7 +57,7 @@ namespace Code.UI
                 + Bi("图鉴", "Codex") + " " + total + "　　"
                 + Bi("本系", "Series") + " " + seriesCount;
             GUI.color = Theme.BodyText;
-            GUI.Label(new Rect(_headerRect.x, sr.yMax + 4f, textW, 18f), stats, _smallStyle);
+            GUI.Label(new Rect(_headerRect.x, sr.yMax + 4f, textW, Mathf.Max(18f, DSGUIStylePool.LineH(12))), stats, _smallStyle);
             GUI.color = Color.white;
 
             float emblem = 56f;
@@ -74,7 +74,7 @@ namespace Code.UI
             else
             {
                 string glyph = cur != null && cur.Name.Length > 0 ? cur.Name.Substring(0, 1) : "✦";
-                var glyphStyle = new GUIStyle(_titleStyle) { fontSize = 24, alignment = TextAnchor.MiddleCenter };
+                var glyphStyle = new GUIStyle(_titleStyle) { fontSize = Code.Core.GeneCultivationConfig.ScaleFont(24), alignment = TextAnchor.MiddleCenter };
                 GUI.Label(er, glyph, glyphStyle);
             }
         }

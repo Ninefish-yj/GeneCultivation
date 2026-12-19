@@ -470,12 +470,14 @@ namespace Code.UI
         /// </summary>
         private static GUIStyle Style(string pKind, int pBaseFont, FontStyle pFontStyle, TextAnchor pAnchor, Color pColor, float pScale)
         {
-            int fs = Mathf.RoundToInt(pBaseFont * pScale);
+            // 字号真源：屏幕比例 pScale × 全局字号系数 UiFontScale；用 LabelExact 避免被再缩放一次。
+            float uiScale = Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, Code.Core.GeneCultivationConfig.MaxFontScale);
+            int fs = Code.UI.UiFontAutoScale.ScaleFont(Mathf.RoundToInt(pBaseFont * pScale), uiScale);
             string key = pKind + "|" + fs + "|" + (int)pFontStyle + "|" + (int)pAnchor;
             GUIStyle style;
             if (!_styleCache.TryGetValue(key, out style))
             {
-                style = new GUIStyle(DSGUIStylePool.Label(fs, pFontStyle));
+                style = new GUIStyle(DSGUIStylePool.LabelExact(fs, pFontStyle));
                 style.alignment = pAnchor;
                 _styleCache[key] = style;
             }

@@ -22,6 +22,8 @@ namespace Code.UI
 
         private static float _refHeight;
         private static int _refFontSize;
+        private static int _baseRefFontSize;
+        private static float _refScale = -1f;
 
         public static int Count => _bars.Count;
 
@@ -236,14 +238,16 @@ namespace Code.UI
             if (pBar == null || pBar.textField == null) return;
             try
             {
-                int fs = pBar.textField.fontSize;
-                if (fs > _refFontSize)
+                float uiScale = Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, Code.Core.GeneCultivationConfig.MaxFontScale);
+                if (_refFontSize <= 0 || Mathf.Abs(_refScale - uiScale) > 0.001f)
                 {
-                    _refFontSize = fs;
+                    if (_refFontSize <= 0) _baseRefFontSize = pBar.textField.fontSize;
+                    _refScale = uiScale;
+                    _refFontSize = Code.Core.GeneCultivationConfig.ScaleFont(_baseRefFontSize);
                     foreach (var kv in _bars)
                     {
                         StatBar b = kv.Value.Bar;
-                        if (b != null && b.textField != null) b.textField.fontSize = fs;
+                        if (b != null && b.textField != null) b.textField.fontSize = _refFontSize;
                     }
                 }
                 if (_refFontSize > 0) pBar.textField.fontSize = _refFontSize;

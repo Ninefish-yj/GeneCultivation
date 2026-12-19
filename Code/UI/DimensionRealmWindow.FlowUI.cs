@@ -152,6 +152,7 @@ namespace Code.UI
             float textX = emblem.xMax + 12f;
             float textW = Mathf.Max(160f, r.width - (textX - r.x) - 80f);
             int titleSize = textW >= 330f ? 34 : (textW >= 240f ? 27 : 21);
+            titleSize = Code.Core.GeneCultivationConfig.ScaleFont(titleSize);
             if (_cosArtTitleStyle.fontSize != titleSize) _cosArtTitleStyle.fontSize = titleSize;
             GUI.color = Cosmic.Text;
             GUI.Label(new Rect(textX, r.y - UIScale.Px(2f), textW, Mathf.Max(UIScale.Px(44f), _cosArtTitleStyle.fontSize * 1.5f)), UILocalization.Get("dim_ui_title"), _cosArtTitleStyle);

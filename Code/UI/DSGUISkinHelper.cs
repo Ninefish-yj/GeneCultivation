@@ -12,10 +12,56 @@ namespace Code.UI
         public static bool SuppressFontScale;
         private static GUIStyle _box;
         private static bool _boxCached;
+        private static float _cachedScale = -999f;
+
+        /// <summary>字号系数变化时让缓存的 GUIStyle 失效重建（只在变化那一帧清空，不会每帧刷新）。</summary>
+        public static void Invalidate()
+        {
+            _cachedScale = -999f;
+        }
+
+        private static void EnsureScale()
+        {
+            float s = SuppressFontScale ? -1f : Mathf.Clamp(Code.Core.GeneCultivationConfig.UiFontScale, 1f, Code.Core.GeneCultivationConfig.MaxFontScale);
+            if (Mathf.Abs(_cachedScale - s) > 0.0005f)
+            {
+                _cachedScale = s;
+                _labelPool.Clear();
+                _buttonPool.Clear();
+                _boxCached = false;
+                _box = null;
+            }
+        }
+
+        /// <summary>直接按像素字号取缓存样式（不再套用一个字号系数）；供已自行乘过缩放的调用方使用。</summary>
+        public static GUIStyle LabelExact(int pixelSize, FontStyle fontStyle = FontStyle.Normal,
+            bool wordWrap = true, TextAnchor alignment = TextAnchor.UpperLeft)
+        {
+            EnsureScale();
+            if (pixelSize < 1) pixelSize = 1;
+            string key = "x" + pixelSize + "|" + (int)fontStyle + "|" + (wordWrap ? 1 : 0) + "|" + (int)alignment;
+            GUIStyle style;
+            if (!_labelPool.TryGetValue(key, out style))
+            {
+                style = new GUIStyle(GUI.skin.label)
+                {
+                    fontSize = pixelSize,
+                    fontStyle = fontStyle,
+                    wordWrap = wordWrap,
+                    alignment = alignment,
+                    clipping = TextClipping.Overflow
+                };
+                style.padding = new RectOffset(0, 0, 0, 0);
+                style.margin = new RectOffset(0, 0, 0, 0);
+                _labelPool[key] = style;
+            }
+            return style;
+        }
 
         public static GUIStyle Label(int fontSize, FontStyle fontStyle = FontStyle.Normal,
             bool wordWrap = true, TextAnchor alignment = TextAnchor.UpperLeft)
         {
+            EnsureScale();
             if (!SuppressFontScale) fontSize = Code.Core.GeneCultivationConfig.ScaleFont(fontSize);
             string key = fontSize + "|" + (int)fontStyle + "|" + (wordWrap ? 1 : 0) + "|" + (int)alignment;
             GUIStyle style;
@@ -38,6 +84,7 @@ namespace Code.UI
 
         public static GUIStyle Button(int fontSize, FontStyle fontStyle = FontStyle.Normal)
         {
+            EnsureScale();
             if (!SuppressFontScale) fontSize = Code.Core.GeneCultivationConfig.ScaleFont(fontSize);
             string key = fontSize + "|" + (int)fontStyle;
             GUIStyle style;
@@ -83,6 +130,7 @@ namespace Code.UI
 
         public static GUIStyle Box()
         {
+            EnsureScale();
             GUIStyle style;
             if (!_boxCached)
             {
@@ -165,7 +213,7 @@ namespace Code.UI
         public static bool SuppressFontScale
         {
             get { return DSGUIStylePool.SuppressFontScale; }
-            set { DSGUIStylePool.SuppressFontScale = value; }
+            set { DSGUIStylePool.SuppressFontScale = value; DSGUIStylePool.Invalidate(); }
         }
 
         public static void AllowOverflow(params GUIStyle[] styles)
