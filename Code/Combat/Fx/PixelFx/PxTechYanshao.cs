@@ -3,14 +3,14 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 延烧·Creeping Burn（px-tech-yanshao）：Field·Damage/Wave，燎原律·三阶。
-    /// 现象：一道火线贴地往前爬，爬过的地方留下烧焦的地皮，前锋还在分叉。
-    /// 四拍：起手 0–0.14s 一处小燃点 → 主体 0.14–1.70s 火锋沿地皮一节节逐格推进，
-    ///      7 个推进节点先后被点着：每节先是刚燃起的亮头短舌，后面接上一段暗红余烬带，
-    ///      整条带明暗不均（有的节是暗红余烬、有的节还冒着新亮头）→ 定帧 1.70s 到头 →
-    ///      余韵 1.70–2.40s 火锋塌尽，焦面余温与细烟渐冷。
-    /// 造型全自绘：PxFlameBrush / PxCharBrush / PxEmberBrush / PxBrushWildfire 与
-    /// PxPainter 通用手法；不借任何上游特效几何与时序。240×104、原点 (18,82)、2.4s、30fps。
+    /// 延烧·Creeping Burn（px-tech-yanshao）：火柴人逐帧动作重做。
+    /// 动作母题：火线蛇形匍匐——火柴人深蹲伏身蓄势（预备，squash）→ 贴地低姿扑出向前爬进
+    /// （发力：2~3 帧大姿态变化，stretch，2~3 层错位残影）→ 头一道火线沿地皮蛇形蜿蜒匍匐，
+    /// 明暗不均的余烬带在身后铺开；扑出瞬间白闪定格（Impact 冲击帧 + 震屏 + 贴地环扫 + 火星）
+    /// → 前锋继续一节节推进，蛇形起伏不断 → 到头定格，火锋塌尽，焦面余温与细烟渐冷，收尾淡出。
+    /// 现象保留：一道火线贴地往前爬，爬过的地方留下烧焦的地皮，前锋还在分叉；
+    /// 整条带明暗不均（有的节是暗红余烬、有的节还冒着新亮头）。
+    /// 240×104、原点 (18,82)、2.4s、30fps、贴地单发。
     /// </summary>
     public sealed class PxTechYanshao : IPxEffect
     {
@@ -21,6 +21,7 @@ namespace Code.Combat.Fx.PixelFx
         private const float RunEnd = 1.70f;
         private const float Gone = 2.40f;
         private const float Reach = 180f;
+        private const float LungeAt = 0.28f;
         private const int Nodes = 7;
 
         private struct Node
@@ -39,7 +40,33 @@ namespace Code.Combat.Fx.PixelFx
         private readonly uint _soot, _charCol, _emberCol, _bed, _smoke;
         private readonly Node[] _nodes;
         private readonly Ember[] _embers;
+        private readonly int _seed;
         private float _t;
+
+        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        private static readonly float[] PoseKeys =
+        {
+            0.000f,  0f,  -8f, 20f, -60f, -25f, 60f,  25f, -40f, 40f, 42f, -38f, 0.86f, // 深蹲伏身
+            0.058f,  0f,  -7f, 26f, -70f, -15f, 70f,  15f, -44f, 44f, 46f, -42f, 0.84f, // 蓄势蜷压（squash）
+            0.117f, 10f, -10f, 34f, -85f,   5f, 85f,  -5f, -58f, 30f, 56f, -26f, 1.10f, // 贴地扑出（stretch）
+            0.188f, 20f, -11f, 28f, -70f,  10f, 70f, -10f, -50f, 24f, 48f, -22f, 1.06f, // 大步爬进
+            0.258f, 24f, -12f, 14f, -50f,  20f, 50f, -20f, -34f, 20f, 36f, -18f, 0.96f, // 低姿定帧
+            0.354f, 22f, -15f,  6f, -35f,  12f, 35f, -12f, -18f, 10f, 18f, -10f, 1.00f, // 起身回稳
+            1.000f, 22f, -15f,  2f, -22f,   6f, 22f,   6f, -14f,  8f, 14f,  -8f, 1.00f,
+        };
+
+        // 体温（0 灰 → 1 白热）：蓄势渐热 → 扑出爆发到顶 → 冷却回灰
+        private static readonly float[] HeatKeys =
+        {
+            0.000f, 0.08f, 0.058f, 0.12f, 0.117f, 0.55f, 0.188f, 0.85f, 0.258f, 0.95f,
+            0.354f, 0.40f, 1.000f, 0.05f
+        };
+
+        private static readonly float[] AlphaKeys =
+        {
+            0.000f, 0.30f, 0.058f, 0.55f, 0.117f, 0.95f, 0.258f, 1.00f,
+            0.354f, 0.80f, 0.470f, 0.40f, 1.000f, 0.00f
+        };
 
         public PxTechYanshao(uint[] palette = null, int seed = 7)
         {
@@ -60,6 +87,7 @@ namespace Code.Combat.Fx.PixelFx
             _emberCol = PxColor.Hex("#B03A10");
             _bed = PxColor.Hex("#4A1809");
             _smoke = PxColor.Hex("#6B5A50");
+            _seed = seed * 17 + 5;
 
             var r = new PxMath.Rng(seed * 17 + 5);
 
@@ -108,29 +136,41 @@ namespace Code.Combat.Fx.PixelFx
             return Ignite + u * (RunEnd - Ignite);
         }
 
+        /// <summary>蛇形匍匐的横向起伏：x 处火线偏离地皮中线的纵向位移。</summary>
+        private static float WeaveY(float x, float t)
+        {
+            return 4.0f * (float)Math.Sin(PxMath.TAU * x / 34f + 0.6f * t);
+        }
+
         public void Update(float dt) { _t += dt; }
 
-        /// <summary>背层：连续的焦黑余烬带（5px 高），节与节明暗斑驳；不在带上铺活火。</summary>
+        private static uint HeatColor(uint[] hot, float heat)
+        {
+            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
+            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
+            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
+            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
+        }
+
+        // ======================= 背层：蛇形焦黑余烬带、细烟 =======================
+
         public void DrawBack(PxPainter p)
         {
             float front = FrontAt(_t);
             if (front < 0f) return;
             float settle = 1f - PxMath.Smooth(RunEnd, Gone, _t) * 0.55f;
 
-            for (float x = 2f; x <= front; x += 1.5f)
+            // 蛇形余烬带：沿线逐格铺炭斑，节与节明暗斑驳；不在带上铺活火
+            for (float x = 2f; x <= front; x += 4f)
             {
                 float age = _t - IgniteAt(x);
                 if (age < 0f) continue;
                 float heat = PxMath.Clamp(1f - age / 1.40f) * settle;
-                for (int row = 0; row <= 4; row++)
-                {
-                    float y = -row;
-                    float h = PxMath.Noise(x * 0.31f + row * 1.7f, 713 + row);
-                    uint c = h < 0.42f ? _bed : h < 0.75f ? _soot : _charCol;
-                    p.Blend(x, y, c, 0.72f);
-                    if (h > 0.86f) p.Dot(x, y, _emberCol, 0.55f * heat);
-                    else if (row == 0 && heat > 0.4f) p.Dot(x, y, _bed, 0.4f * heat);
-                }
+                float wy = WeaveY(x, _t);
+                PxCharBrush.Patch(p, x, wy, 4.5f, 1.7f, (int)(x * 13f),
+                    _soot, _charCol, _emberCol, heat);
+                if (PxMath.Noise(x * 0.31f, 713) > 0.86f)
+                    p.Dot(x, wy, _emberCol, 0.55f * heat);
             }
 
             // 节点塌落后各自的余烬点：亮度按节点 Ember 错开
@@ -140,11 +180,11 @@ namespace Code.Combat.Fx.PixelFx
                 if (age < 0.35f) continue;
                 float k = PxMath.Clamp(1f - (age - 0.35f) / 1.10f) * n.Ember * settle;
                 if (k <= 0.05f) continue;
-                p.Dot(n.X, -0.5f, _emberCol, 0.6f * k);
-                if (n.Ember > 0.7f) p.Dot(n.X + 1.5f, -1f, _soot, 0.5f * k);
+                p.Dot(n.X, WeaveY(n.X, _t), _emberCol, 0.6f * k);
+                if (n.Ember > 0.7f) p.Dot(n.X + 1.5f, WeaveY(n.X, _t) + 1f, _soot, 0.5f * k);
             }
 
-            // 烧过 0.3s 后冒细烟
+            // 烧过 0.3s 后冒细烟（暖灰，不许发青）
             if (_t > Ignite + 0.30f)
             {
                 for (float x = 8f; x <= front - 6f; x += 18f)
@@ -152,63 +192,102 @@ namespace Code.Combat.Fx.PixelFx
                     float age = _t - IgniteAt(x);
                     if (age < 0.30f || age > 1.5f) continue;
                     float k = PxMath.Clamp(1f - (age - 0.30f) / 1.2f) * settle;
-                    PxBrushWildfire.SmokeWisp(p, x, -1f, (age - 0.30f) / 1.2f, k, 311 + (int)x, _smoke);
+                    PxBrushWildfire.SmokeWisp(p, x, WeaveY(x, _t), (age - 0.30f) / 1.2f, k,
+                        311 + (int)x, _smoke);
                 }
             }
         }
 
-        /// <summary>前层：起手燃点、节点亮头短舌、当前火锋亮头与分叉、烬屑。</summary>
+        // ======================= 前层：骨架、蛇形火线、前锋、余烬 =======================
+
         public void Draw(PxPainter p)
         {
-            float front = FrontAt(_t);
-            float live = 1f - PxMath.Smooth(RunEnd, Gone, _t);
+            float t = _t, u = t / Meta.Duration;
+            float front = FrontAt(t);
+            float live = 1f - PxMath.Smooth(RunEnd, Gone, t);
+            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
+            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+
+            PxStick.Shake(t, LungeAt, 0.28f, 2.2f, _seed + 21, out float shx, out float shy);
 
             // 起手：一处小燃点
-            if (_t < Ignite + 0.16f)
+            if (t < Ignite + 0.16f)
             {
-                float k = PxMath.Clamp(1f - _t / (Ignite + 0.16f));
+                float k = PxMath.Clamp(1f - t / (Ignite + 0.16f));
                 p.Glow(0f, -1f, 7f + 8f * (1f - k), _hot[3], 0.5f * k);
                 p.Dot(0f, -1f, _hot[0], 0.9f * k);
-                p.Dot(0f - 1f, -1f, _hot[1], 0.7f * k);
+                p.Dot(-1f, -1f, _hot[1], 0.7f * k);
+            }
+
+            // 蛇形火线亮带：沿起伏曲线逐段连线，已烧片区连成一道蜿蜒亮线
+            if (front > 0f)
+            {
+                for (float x = 2f; x < front; x += 4f)
+                {
+                    float age = t - IgniteAt(x);
+                    if (age < 0f) continue;
+                    float k = PxMath.Clamp(1f - age / 1.10f) * live;
+                    float y0 = WeaveY(x, t), y1 = WeaveY(x + 4f, t);
+                    p.Line(x, y0, x + 4f, y1, _hot[3], 0.55f * k);
+                    p.Line(x, y0 - 1.2f, x + 4f, y1 - 1.2f, _hot[4], 0.32f * k);
+                }
             }
 
             // 节点亮头：被点着后 0.4s 内顶起短火舌，随后交还给余烬带
             foreach (var n in _nodes)
             {
-                float age = _t - n.T0;
+                float age = t - n.T0;
                 if (age < 0f || age > 0.42f) continue;
                 float k = PxMath.Bump(age, 0f, 0.42f);
-                float h = n.H * k;
-                if (h < 1.8f) continue;
-                PxFlameBrush.Tongue(p, n.X, -0.5f, h, 2.2f, 0.35f, n.Seed, _t, _hot, 0.8f);
-                p.Glow(n.X, -2f, 7f, _hot[3], 0.22f * k);
+                float hh = n.H * k;
+                if (hh < 1.8f) continue;
+                float wy = WeaveY(n.X, t);
+                PxFlameBrush.Tongue(p, n.X, wy, hh, 2.2f, 0.35f, n.Seed, t, _hot, 0.8f);
+                p.Glow(n.X, wy - 2f, 7f, _hot[3], 0.22f * k);
             }
 
             // 当前火锋：3–5px 宽的亮头 + 朝前短舌与一束分叉
-            if (_t > Ignite - 0.02f && _t < RunEnd + 0.30f)
+            if (t > Ignite - 0.02f && t < RunEnd + 0.30f)
             {
-                float fire = PxMath.Clamp(1f - PxMath.Smooth(RunEnd, RunEnd + 0.30f, _t));
-                float hh = 8f + 4f * (0.5f + 0.5f * PxMath.Noise(_t * 8.4f, 71));
+                float fire = PxMath.Clamp(1f - PxMath.Smooth(RunEnd, RunEnd + 0.30f, t));
+                float hh = 8f + 4f * (0.5f + 0.5f * PxMath.Noise(t * 8.4f, 71));
+                float fy = WeaveY(front, t);
 
-                p.Dot(front, -1f, _hot[0], 0.95f * fire);
-                p.Dot(front - 1.4f, -1f, _hot[1], 0.75f * fire);
-                p.Dot(front + 1.2f, -1.5f, _hot[2], 0.55f * fire);
-                p.Glow(front, -3f, 11f, _hot[3], 0.26f * fire);
+                p.Dot(front, fy, _hot[0], 0.95f * fire);
+                p.Dot(front - 1.4f, fy, _hot[1], 0.75f * fire);
+                p.Dot(front + 1.2f, fy - 1.5f, _hot[2], 0.55f * fire);
+                p.Glow(front, fy - 3f, 11f, _hot[3], 0.26f * fire);
 
-                PxFlameBrush.Tongue(p, front, -0.5f, hh, 2.3f, 1.0f, 211, _t, _hot, 1f);
+                PxFlameBrush.Tongue(p, front, fy, hh, 2.3f, 1.0f, 211, t, _hot, 1f);
                 for (int i = 0; i < 2; i++)
                 {
                     float off = (i == 0 ? -1f : 1f) * 3.0f;
-                    float h = hh * (0.55f + 0.4f * PxMath.Noise(_t * 7.1f + i * 2.3f, 51 + i));
-                    PxFlameBrush.Tongue(p, front + off * 0.5f, -0.5f, h, 1.9f,
-                        1.25f * (i == 0 ? -1f : 1f), 233 + i * 17, _t, _hot, 0.5f);
+                    float h = hh * (0.55f + 0.4f * PxMath.Noise(t * 7.1f + i * 2.3f, 51 + i));
+                    PxFlameBrush.Tongue(p, front + off * 0.5f, fy, h, 1.9f,
+                        1.25f * (i == 0 ? -1f : 1f), 233 + i * 17, t, _hot, 0.5f);
                 }
             }
 
-            // 前锋甩出的烬屑
+            // 扑出段姿态残影（smear）：扑出前后 2~3 个错位骨架淡影
+            float sm = PxMath.Seg(u, 0.055f, 0.090f) * (1f - PxMath.Seg(u, 0.190f, 0.270f));
+            if (sm > 0.01f)
+                PxStick.Smear(p, u, 0.075f, 3, 0.50f, uu => DrawFigureLayer(p, uu, 0.9f * sm, heat * 0.85f + 0.12f, shx, shy));
+
+            // 主体骨架
+            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
+
+            // 扑出瞬间冲击定格（白闪锯齿 + 放射，爆点跟前段火锋）
+            PxStick.Impact(p, front * 0.30f + shx, -10f + shy, t, LungeAt, 22f, 0.70f,
+                PxColor.White, _hot[2], _hot[1], _seed + 31, 9, 0.22f);
+
+            // 前锋甩出的火星
+            PxStick.Sparks(p, front, -2f, t, LungeAt, 0.70f, 22, -0.30f, 1.30f, 40f, 150f, 260f,
+                _seed + 41, _spark, 1f, 1.4f, -1f);
+
+            // 前锋烬屑：被右侧来风带偏，逐颗变暗
             foreach (var e in _embers)
             {
-                float age = _t - e.B0;
+                float age = t - e.B0;
                 if (age < 0f || age > e.Life) continue;
                 float k = 1f - age / e.Life;
                 float x, y;
@@ -217,12 +296,25 @@ namespace Code.Combat.Fx.PixelFx
             }
 
             // 收尾：余烬带几点暗红
-            if (_t > RunEnd + 0.20f)
+            if (t > RunEnd + 0.20f)
             {
-                float k = PxMath.Clamp(1f - (_t - RunEnd - 0.20f) / 0.40f);
+                float k = PxMath.Clamp(1f - (t - RunEnd - 0.20f) / 0.40f);
                 foreach (var n in _nodes)
-                    p.Dot(n.X, -0.5f, _emberCol, 0.5f * k * n.Ember);
+                    p.Dot(n.X, WeaveY(n.X, t), _emberCol, 0.5f * k * n.Ember);
             }
+        }
+
+        /// <summary>画一层骨架（heat 定色：灰 → 暗红 → 橙 → 白热）。</summary>
+        private void DrawFigureLayer(PxPainter p, float uu, float alpha, float h, float shx, float shy)
+        {
+            PxStick.Figure pose = PxStick.SamplePose(uu, PoseKeys);
+            pose.Hx += shx;
+            pose.Hy += shy;
+            uint body = HeatColor(_hot, h);
+            uint core = h > 0.45f ? (h > 0.82f ? _hot[0] : _hot[1]) : 0u;
+            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
+            if (h > 0.50f)
+                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 12f * pose.Scale, _hot[2], 0.20f * alpha);
         }
     }
 }

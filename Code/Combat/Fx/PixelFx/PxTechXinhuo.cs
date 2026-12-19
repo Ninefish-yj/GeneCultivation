@@ -3,10 +3,11 @@ using System;
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 心火燃血·Heartfire（px-tech-xinhuo）：Boon·自身增益。
-    /// 现象：施法者躯干被一层不规则暗红雾包住，血一样的热流丝从躯干中段向外放射，
-    /// lub 一拍整团外扩、流丝拉长、体表浮出亮红白热斑，dub 一拍收回暗红；顶上一缕极淡热浪在抖。
-    /// 只画"人身上在烧"这一件事：不画心形、不画任何闭合轮廓、不做笼框与立柱。
+    /// 心火燃血·Heartfire（px-tech-xinhuo）：Boon·自身增益 · 火柴人逐帧动作重做。
+    /// 动作母题：双拍心跳血丝——两拍心跳，一缩一胀，血丝般的火络从胸口放射。
+    /// 关键姿态链：立身虚按胸前（预备）→ 第一拍胸口一胀、双肩张开挺身（lub 发力，stretch）
+    /// → dub 回缩 squash → 回稳 → 第二拍再次胀起、白热放射火络（lub 冲击定格 + 轻震屏）
+    /// → dub 回缩回弹 → 余烬旋升、淡出消散。
     /// 112×100、原点 (56,88)、2.4s、30fps、贴地。
     /// </summary>
     public sealed class PxTechXinhuo : IPxEffect
@@ -15,51 +16,45 @@ namespace Code.Combat.Fx.PixelFx
             112, 100, 56, 88, 2.4f, 30, "ground");
 
         private const float Duration = 2.4f;
+        private const float GoneAt = 2.28f;
 
-        // 躯干：脚底原点往上 36px，中腰在 -18
-        private const float TorsoTop = -40f;
-        private const float TorsoMid = -18f;
-        private const float TorsoW = 14f;     // 名义半宽（含外扩留白）
-
-        // 体廓半宽表：脚底 0 → 头顶 -40，逐段给半宽，读出"一个人"而不是一团
-        private static readonly float[][] Body =
-        {
-            new[] { 0f, 6.4f }, new[] { -2f, 6.8f }, new[] { -6f, 6.2f }, new[] { -10f, 5.6f },
-            new[] { -14f, 5.6f }, new[] { -19f, 6.6f }, new[] { -24f, 9.0f }, new[] { -28f, 10.6f },
-            new[] { -30f, 4.6f }, new[] { -32f, 4.4f }, new[] { -33.5f, 6.2f }, new[] { -38f, 6.2f },
-            new[] { -40f, 3.4f }
-        };
-
-        /// <summary>给定高度取体廓半宽（线性插值）。</summary>
-        private static float BodyHalf(float y)
-        {
-            if (y >= 0f) return Body[0][1];
-            if (y <= TorsoTop) return Body[Body.Length - 1][1];
-            for (int i = 1; i < Body.Length; i++)
-            {
-                if (y >= Body[i][0])
-                {
-                    float t = (y - Body[i][0]) / (Body[i - 1][0] - Body[i][0]);
-                    return PxMath.Lerp(Body[i][1], Body[i - 1][1], t);
-                }
-            }
-            return Body[Body.Length - 1][1];
-        }
-
-        // [拍点, 强度, 是否重拍(lub)]：lub 0.10/1.30，dub 0.30/1.50
-        private static readonly float[][] Beats =
-        {
-            new[] { 0.10f, 1f, 1f }, new[] { 0.30f, 0.55f, 0f },
-            new[] { 1.30f, 1f, 1f }, new[] { 1.50f, 0.55f, 0f }
-        };
+        // 两拍心跳：lub 重拍（胀），dub 轻拍（缩），时刻沿用原母题
+        private const float Lub1 = 0.10f, Dub1 = 0.30f;
+        private const float Lub2 = 1.30f, Dub2 = 1.50f;
 
         private readonly uint[] _hot;
         private readonly uint[] _spark;
-        private readonly float[][] _fil;
-        private readonly float[][] _embers;
-        private readonly float[][] _spots;
+        private readonly int _seed;
         private const int seedGround = 907;
         private float _t;
+
+        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        private static readonly float[] PoseKeys =
+        {
+            0.000f, 0f, -15f,  2f, -38f, -26f,  38f, 26f, -12f, 10f, 12f, -10f, 0.96f, // 预备立身
+            0.042f, 0f, -15f,  6f, -66f, -12f,  66f, 12f, -10f,  8f, 10f,  -8f, 1.09f, // lub1 胀起
+            0.075f, 0f, -15f,  8f, -76f,  -6f,  76f, -6f, -10f,  8f, 10f,  -8f, 1.12f, // lub1 顶
+            0.125f, 0f, -14f, -4f, -44f, -26f,  44f, 26f, -16f, 16f, 16f, -16f, 0.92f, // dub1 回缩
+            0.250f, 0f, -15f,  2f, -24f,  -8f,  24f,  8f, -10f, 10f, 10f, -10f, 1.00f, // 回稳
+            0.542f, 0f, -15f,  6f, -66f, -12f,  66f, 12f, -10f,  8f, 10f,  -8f, 1.09f, // lub2 胀起
+            0.575f, 0f, -15f,  8f, -76f,  -6f,  76f, -6f, -10f,  8f, 10f,  -8f, 1.12f, // lub2 顶（白热）
+            0.625f, 0f, -14f, -4f, -44f, -26f,  44f, 26f, -16f, 16f, 16f, -16f, 0.92f, // dub2 回缩
+            0.750f, 0f, -15f,  2f, -24f,  -8f,  24f,  8f, -10f, 10f, 10f, -10f, 1.00f, // 回稳
+            1.000f, 0f, -15f,  3f, -22f,  -6f,  22f,  6f, -10f, 10f, 10f, -10f, 0.98f, // 余韵垂手
+        };
+
+        // 体温（0 灰 → 1 白热）
+        private static readonly float[] HeatKeys =
+        {
+            0.000f, 0.12f, 0.042f, 0.55f, 0.075f, 0.82f, 0.125f, 0.35f, 0.250f, 0.18f,
+            0.542f, 0.70f, 0.575f, 1.00f, 0.625f, 0.40f, 0.750f, 0.16f, 1.000f, 0.03f
+        };
+
+        private static readonly float[] AlphaKeys =
+        {
+            0.000f, 0.30f, 0.042f, 0.95f, 0.250f, 0.85f, 0.542f, 1.00f,
+            0.750f, 0.55f, 0.950f, 0.20f, 1.000f, 0.00f
+        };
 
         public PxTechXinhuo() : this(null, 35) { }
 
@@ -78,246 +73,195 @@ namespace Code.Combat.Fx.PixelFx
                 PxColor.Hex("#FFF3A6"), PxColor.Hex("#FFE26B"),
                 PxColor.Hex("#FF8A2A"), PxColor.Hex("#F2561D")
             };
-
-            var r = new PxMath.Rng(seed * 41 + 13);
-
-            // 9 条热流丝：少数几条从体表贴着往外抽，先向上挑再往回收，像血被烧得翻出来
-            _fil = new float[9][];
-            float[] sides = { 1f, -1f, 1f, 1f, -1f, -1f, 1f, -1f, 1f };
-            for (int i = 0; i < 9; i++)
-            {
-                float side = sides[i];
-                float x0 = side * r.Range(4f, 9.5f);
-                float y0 = TorsoMid + r.Range(-8f, 3f);
-                float tilt = (30f + 26f * r.Next()) * (float)Math.PI / 180f;
-                float ang = side > 0f ? tilt : (float)Math.PI - tilt;
-                _fil[i] = new[]
-                {
-                    x0, y0, ang,
-                    r.Range(4f, 8.5f),     // 基础长
-                    r.Range(0.3f, 1f),     // 相位
-                    r.Range(0.8f, 1.3f),   // 中段抬起的弧度
-                    r.Range(0.5f, 1f)      // 这条丝自己的亮度权重
-                };
-            }
-
-            // 5 颗烬屑：全程上飘，被风带偏
-            _embers = new float[5][];
-            for (int i = 0; i < 5; i++)
-                _embers[i] = new[]
-                {
-                    r.Range(-9f, 9f), r.Range(0f, Duration),
-                    r.Range(9f, 20f), r.Range(-4.5f, 4.5f)
-                };
-
-            // 4 处白热斑：重拍时在躯干表面浮出来
-            _spots = new float[4][];
-            for (int i = 0; i < 4; i++)
-                _spots[i] = new[]
-                {
-                    r.Range(-8f, 8f), r.Range(-30f, -8f), r.Range(0.8f, 1.2f)
-                };
+            _seed = seed * 13 + 7;
         }
 
-        public void Update(float dt)
+        public void Update(float dt) { _t += dt; }
+
+        /// <summary>单拍包络：快涨 0.055s、慢落 0.24s。</summary>
+        private static float BeatEnv(float t, float t0)
         {
-            _t += dt;
+            float a = t - t0;
+            if (a <= 0f) return 0f;
+            if (a < 0.055f) return PxMath.Smooth(0f, 0.055f, a);
+            return Math.Max(0f, 1f - PxMath.Smooth(0.055f, 0.24f, a));
         }
 
-        /// <summary>两拍搏动包络：up 重拍、light 轻拍、h 为当前最强重拍（快涨 0.055s 慢落 0.24s）。</summary>
-        private void Beat(out float up, out float light, out float h)
+        /// <summary>两拍心跳：lub 重拍强度、dub 轻拍强度、当前峰值（取最强重拍）。</summary>
+        private void Beat(out float lub, out float dub, out float peak)
         {
-            up = 0f;
-            light = 0f;
-            h = 0f;
-            foreach (var b in Beats)
-            {
-                float age = _t - b[0];
-                if (age < 0f) continue;
-                float env = age < 0.055f ? PxMath.Smooth(0f, 0.055f, age) : 1f - PxMath.Smooth(0.055f, 0.24f, age);
-                env = Math.Max(0f, env) * b[1];
-                if (b[2] > 0.5f) { up += env; h = Math.Max(h, env); }
-                else light += env;
-            }
-            up = PxMath.Clamp(up);
-            light = PxMath.Clamp(light);
-            h = PxMath.Clamp(h);
+            lub = Math.Min(1f, BeatEnv(_t, Lub1) + BeatEnv(_t, Lub2));
+            dub = Math.Min(1f, BeatEnv(_t, Dub1) + BeatEnv(_t, Dub2));
+            peak = Math.Max(BeatEnv(_t, Lub1), BeatEnv(_t, Lub2));
         }
+
+        private static uint HeatColor(uint[] hot, float heat)
+        {
+            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
+            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
+            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
+            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
+        }
+
+        // ======================= 背层：胸口暖光、脚下余烬 =======================
 
         public void DrawBack(PxPainter p)
         {
-            float up, light, h;
-            Beat(out up, out light, out h);
+            Beat(out float lub, out float dub, out _);
+            float g = 0.055f + 0.075f * lub + 0.03f * dub;
+            p.Glow(0f, -19f, 19f + 5f * lub, _hot[3], g);
+            p.Glow(0f, -15f, 12f + 3f * lub, _hot[4], g * 0.9f);
 
-            // 体表外扩的暗红光：整团随拍鼓一下，不做环、不做轮廓
-            float g = 0.055f + 0.075f * h + 0.03f * light;
-            p.Glow(0f, TorsoMid, 19f + 5f * h, _hot[3], g);
-            p.Glow(0f, TorsoMid + 4f, 12f + 3f * h, _hot[4], g * 0.9f);
+            // 脚下一小摊贴地余烬，把"烧"钉在脚下（不铺大炭床）
+            PxCharBrush.Patch(p, 0f, -1f, 7.5f, 1.6f, seedGround, _hot[7], _hot[7], _hot[5],
+                0.10f + 0.16f * lub);
         }
+
+        // ======================= 前层：骨架 + 血丝火络 + 心跳冲击 =======================
 
         public void Draw(PxPainter p)
         {
-            float up, light, h;
-            Beat(out up, out light, out h);
+            float t = _t, u = t / Duration;
+            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
+            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
 
-            // 脚底：一小摊贴地余烬，把"烧"钉在脚下（不铺大炭床）
-            PxCharBrush.Patch(p, 0f, -1f, 7.5f, 1.6f, 313, _hot[7], _hot[7], _hot[5],
-                0.10f + 0.16f * h);
-            for (int i = 0; i < 7; i++)
+            Beat(out float lub, out float dub, out float peak);
+
+            // 双拍轻震屏：重拍瞬间 1~2px
+            PxStick.Shake(t, Lub1, 0.16f, 1.4f, _seed + 21, out float shx, out float shy);
+            PxStick.Shake(t, Lub2, 0.22f, 2.0f, _seed + 22, out float sh2, out float sh2y);
+            shx += sh2; shy += sh2y;
+
+            // 血丝火络：随拍从胸口放射拉长（背在骨架后）
+            DrawVeins(p, t, shx, shy, lub, dub);
+
+            // 姿态残影（smear）：两次发力拍各留 2~3 个错位骨架淡影
+            float sm = PxMath.Seg(u, 0.028f, 0.042f) * (1f - PxMath.Seg(u, 0.075f, 0.130f))
+                     + PxMath.Seg(u, 0.528f, 0.542f) * (1f - PxMath.Seg(u, 0.575f, 0.630f));
+            sm = Math.Min(1f, sm);
+            if (sm > 0.01f)
+                PxStick.Smear(p, u, 0.070f, 3, 0.50f,
+                    uu => DrawFigureLayer(p, uu, 0.85f * sm, heat * 0.85f + 0.12f, shx, shy));
+
+            // 主体骨架
+            if (alpha > 0.01f) DrawFigureLayer(p, u, alpha, heat, shx, shy);
+
+            // 胸口热核：重拍时一团亮核，白热到顶
+            if (peak > 0.02f)
             {
-                float bx = -7f + 15f * PxMath.Rand(seedGround, i, 3);
-                float by = -0.4f + 1.5f * PxMath.Rand(seedGround, i, 5);
-                float k = (0.22f + 0.55f * PxMath.Noise(_t * 3.1f + i * 1.7f, 71 + i)) * (0.5f + 0.5f * h);
-                PxEmberBrush.Ember(p, bx, by, k, 0.8f, _spark, 0f);
+                p.Glow(shx, -19f + shy, 8f + 5f * peak, _hot[2], 0.42f * peak);
+                p.Dot(shx, -19f + shy, _hot[0], Math.Min(1f, 0.85f * peak));
             }
 
-            DrawMist(p, up, light, h);
-            DrawLicks(p, up, light, h);
-            DrawFilaments(p, up, light, h);
-            DrawSpots(p, up, h);
-            DrawCrest(p, h);
-            DrawEmbers(p);
+            // 第二拍冲击定格白闪（lub2 起 0.20s）
+            PxStick.Impact(p, shx, -19f + shy, t, Lub2, 17f, 0.90f,
+                PxColor.White, _hot[2], _hot[1], _seed + 31, 8, 0.20f);
+
+            // 心跳冲击波环：重拍起贴胸小环外扩
+            DrawHeartRing(p, t, shx, shy, lub);
+
+            // 余韵：旋升余烬 + 头顶一缕淡热浪
+            DrawEmbers(p, t);
+            DrawCrest(p, peak);
         }
 
-        /// <summary>
-        /// 躯干暗红雾：按到中轴的归一距离取密度，边界半径被角度噪声撕碎，
-        /// 内部再乘一层随时间向上翻卷的噪声，所以永远是不规则的一团，不是圆也不是柱。
-        /// </summary>
-        private void DrawMist(PxPainter p, float up, float light, float h)
+        /// <summary>画一层骨架（heat 定色：灰 → 暗红 → 橙 → 白热）。</summary>
+        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
         {
-            float swarm = 1f + 0.18f * up + 0.08f * light;   // lub 外扩 1.18×
-            float heat = PxMath.Clamp(0.08f + 0.55f * up + 0.30f * h + 0.18f * light);
-
-            int y0 = (int)Math.Floor(TorsoTop - 3f), y1 = 1;
-            int x0 = -18, x1 = 18;
-
-            for (int py = y0; py <= y1; py++)
-            {
-                float hw = BodyHalf(py) * swarm;
-                if (hw < 1f) continue;
-                for (int px = x0; px <= x1; px++)
-                {
-                    // 腿间 2px 缝：下摆读成两条腿，不是一根柱子
-                    if (py > -13 && Math.Abs(px) < 1.5f) continue;
-                    float u = px / hw;
-                    if (Math.Abs(u) > 1.35f) continue;
-                    // 体廓外面一层忽宽忽窄的毛边
-                    float edge = 1f + 0.32f * (PxMath.Noise(py * 0.42f + _t * 1.1f, 907) - 0.5f) * 2f
-                                    + 0.14f * (PxMath.Noise(px * 0.55f - _t * 1.9f, 331) - 0.5f) * 2f;
-                    float rr = Math.Abs(u) / Math.Max(0.5f, edge);
-                    if (rr > 1.02f) continue;
-
-                    // 内部翻卷：噪声只做轻扰，主体要连成一片，读的是"人形的一团火"
-                    float n1 = PxMath.Fbm(px * 0.26f, py * 0.26f - _t * 2.6f, 17, 3);
-                    float n2 = PxMath.Noise2(px * 0.55f + _t * 1.4f, py * 0.42f - _t * 4.1f, 53);
-                    float body = 1f - rr * rr;
-                    // 两头压淡，最亮处留在胸腔
-                    float capLo = PxMath.Clamp((py + 5f) / 6f);
-                    float capHi = PxMath.Clamp((py - TorsoTop) / 6f);
-                    float dens = body * (0.80f + 0.26f * n1) * (0.84f + 0.20f * n2)
-                                 * (0.70f + 0.30f * Math.Min(capLo, capHi));
-                    if (dens < 0.10f) continue;
-
-                    // 中心偏橙、体侧偏红、最外一圈暗红；整体随拍再提亮
-                    float bv = (1f - rr * 0.78f) * (0.58f + 0.42f * dens) + 0.22f * heat;
-                    int idx = bv > 0.88f ? 1 : bv > 0.72f ? 2 : bv > 0.54f ? 3 : 4;
-                    if (rr > 0.70f) idx += 1;
-                    if (rr > 0.90f) idx += 1;
-                    idx = Math.Max(0, Math.Min(_hot.Length - 1, idx));
-                    float alpha = Math.Min(0.97f, 0.55f + 0.55f * dens);
-                    p.Blend(px, py, _hot[idx], alpha);
-                }
-            }
+            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
+            pose.Hx += shx;
+            pose.Hy += shy;
+            uint body = HeatColor(_hot, heat);
+            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
+            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
+            if (heat > 0.50f)
+                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 13f * pose.Scale, _hot[2], 0.20f * alpha);
         }
 
-        /// <summary>体廓外缘舔上来的 7 簇小火：头顶、双肩、胸侧、腰侧、脚踝，随拍长高。</summary>
-        private void DrawLicks(PxPainter p, float up, float light, float h)
+        /// <summary>11 条血丝火络：自胸口向四周放射，中段上挑、末梢收敛，随拍拉长变亮。</summary>
+        private void DrawVeins(PxPainter p, float t, float shx, float shy, float lub, float dub)
         {
-            float grow = 0.75f + 0.55f * up + 0.20f * light;
-            float[][] at =
+            float grow = 1f + 0.55f * lub + 0.20f * dub;
+            float heat = PxMath.Clamp(0.20f + 0.65f * lub + 0.35f * dub);
+            const int N = 11;
+            float cx = shx, cy = -19f + shy;
+            for (int i = 0; i < N; i++)
             {
-                new[] { 0f, TorsoTop - 0.5f, -0.28f, 12.0f },    // 头顶主焰
-                new[] { 2.8f, TorsoTop + 1.0f, 0.60f, 8.0f },
-                new[] { -2.6f, TorsoTop + 1.2f, -0.60f, 7.4f },
-                new[] { 5.4f, -33f, 0.45f, 9.0f },               // 头肩之间
-                new[] { -5.2f, -33f, -0.45f, 8.6f },
-                new[] { 8.8f, -27.5f, 0.60f, 13.0f },            // 双肩主焰
-                new[] { -8.6f, -27.5f, -0.60f, 12.4f },
-                new[] { 10.2f, -24f, 0.80f, 9.0f },              // 臂外
-                new[] { -10.0f, -24f, -0.80f, 8.6f },
-                new[] { 7.6f, -19f, 0.45f, 7.0f },               // 胸侧
-                new[] { -7.4f, -19f, -0.45f, 6.6f },
-                new[] { 4.9f, -7f, 0.26f, 5.2f },                // 腿侧
-                new[] { -4.7f, -6f, -0.26f, 4.8f }
-            };
-            float growL = 0.80f + 0.45f * up + 0.16f * light;
-            for (int i = 0; i < at.Length; i++)
-            {
-                var a = at[i];
-                float flick = 0.85f + 0.30f * PxMath.Noise(_t * 6.7f + i * 2.3f, 611 + i);
-                float hh = a[3] * growL * flick * (0.85f + 0.25f * h);
-                float ww = 2.0f + 0.7f * PxMath.Rand(733, i, 5);
-                PxFlameBrush.Tongue(p, a[0], a[1], hh, ww, a[2], 500 + i, _t, _hot,
-                    0.6f + 0.6f * PxMath.Rand(733, i, 9));
+                float ang = PxStick.Tau * i / N + 0.26f + PxStick.HS(_seed, i, 1) * 0.18f;
+                float len = (9.5f + 6.5f * PxStick.H(_seed, i, 2)) * grow;
+                float bow = PxStick.HS(_seed, i, 3) * 0.18f;
+                float ph = 0.34f + 0.30f * PxStick.H(_seed, i, 4);
+
+                float xa = cx + (float)Math.Cos(ang) * len * 0.34f;
+                float ya = cy + (float)Math.Sin(ang) * len * 0.34f;
+                float xb = xa + (float)Math.Cos(ang + bow) * len * 0.34f;
+                float yb = ya + (float)Math.Sin(ang + bow) * len * 0.34f;
+                float xc = xb + (float)Math.Cos(ang - bow * 0.6f) * len * 0.32f;
+                float yc = yb + (float)Math.Sin(ang - bow * 0.6f) * len * 0.32f;
+
+                uint ca = heat > 0.70f ? _hot[1] : _hot[2];
+                uint cb = _hot[3];
+                uint cc = _hot[5];
+                float ka = (0.60f + 0.30f * ph) * (0.60f + 0.40f * heat);
+                float kb = (0.55f + 0.35f * ph) * (0.60f + 0.40f * heat);
+                float kc = (0.35f + 0.30f * ph) * (0.55f + 0.45f * heat);
+                p.Line(cx, cy, xa, ya, ca, ka);
+                p.Line(xa, ya, xb, yb, cb, kb);
+                p.Line(xb, yb, xc, yc, cc, kc);
+                if (heat > 0.45f) p.Glow(xb, yb, 2.1f, cb, 0.18f * heat * ph);
+                // 末梢小分叉点
+                if (i % 2 == 0)
+                    p.Dot(xc + PxStick.HS(_seed, i, 5) * 1.2f, yc + PxStick.HS(_seed, i, 6) * 1.2f,
+                        cc, kc * 0.8f);
             }
         }
 
-        /// <summary>9 条短热流丝：从体表往外抽出、向上挑、末端收敛，随拍拉长变亮。</summary>
-        private void DrawFilaments(PxPainter p, float up, float light, float h)
+        /// <summary>重拍起贴胸小环外扩一圈，随拍衰减。</summary>
+        private void DrawHeartRing(PxPainter p, float t, float shx, float shy, float lub)
         {
-            float grow = 1f + 0.55f * up + 0.20f * light;
-            float heat = PxMath.Clamp(0.20f + 0.65f * up + 0.35f * light);
-
-            for (int i = 0; i < _fil.Length; i++)
+            for (int b = 0; b < 2; b++)
             {
-                var f = _fil[i];
-                float x0 = f[0], y0 = f[1];
-                float w0 = f[6];
-                float ang = f[2] + 0.14f * (float)Math.Sin(_t * 6.3f + f[4] * 6f);
-                float len = f[3] * grow * (0.72f + 0.28f * w0);
-                float bow = f[5];
-
-                // 三段：贴体暗 → 中段向上挑（最亮）→ 末梢往下收，读的是"翻出来又凉下去"
-                float xa = x0 + (float)Math.Cos(ang) * len * 0.34f;
-                float ya = y0 - (float)Math.Sin(ang) * len * 0.34f * bow;
-                float xb = xa + (float)Math.Cos(ang - 0.22f) * len * 0.34f;
-                float yb = ya - (float)Math.Sin(ang - 0.22f) * len * 0.34f * bow;
-                float xc = xb + (float)Math.Cos(ang + 0.24f) * len * 0.32f;
-                float yc = yb + (float)Math.Sin(ang + 0.24f) * len * 0.20f;
-
-                uint ca = _hot[2], cb = _hot[3], cc = _hot[4];
-                if (heat > 0.70f) { ca = _hot[1]; cb = _hot[2]; }
-                p.Line(x0, y0, xa, ya, ca, (0.60f + 0.30f * w0) * (0.60f + 0.40f * heat));
-                p.Line(xa, ya, xb, yb, cb, (0.55f + 0.35f * w0) * (0.60f + 0.40f * heat));
-                p.Line(xb, yb, xc, yc, cc, (0.35f + 0.30f * w0) * (0.55f + 0.45f * heat));
-                if (heat > 0.45f) p.Glow(xb, yb, 2.1f, cb, 0.18f * heat * w0);
-                if (i % 3 == 0)
-                    PxFlameBrush.Tongue(p, xc, yc, 2.4f + 3.4f * heat, 1.1f + 0.5f * w0,
-                        0.35f * (x0 > 0f ? 1f : -1f), 900 + i, _t, _hot, 0f);
+                float t0 = b == 0 ? Lub1 : Lub2;
+                float age = t - t0;
+                if (age < 0f || age > 0.40f) continue;
+                float q = PxMath.Seg(age, 0f, 0.40f);
+                float e = PxMath.OutCubic(q);
+                float rx = 8f + 24f * e;
+                float a = (float)Math.Pow(1f - q, 1.2f) * (0.55f + 0.45f * lub);
+                PxStick.Ring(p, shx, -19f + shy, rx, rx * 0.72f, 1.6f,
+                    q < 0.35f ? _hot[1] : _hot[3], a, 0f, 0f, 0);
             }
         }
 
-        /// <summary>重拍时体表浮出的亮红/白热斑，只活一小会儿。</summary>
-        private void DrawSpots(PxPainter p, float up, float h)
+        /// <summary>余韵：从胸口旋升的余烬，收尾淡出。</summary>
+        private void DrawEmbers(PxPainter p, float t)
         {
-            if (h <= 0.05f) return;
-            for (int i = 0; i < _spots.Length; i++)
+            if (t < Lub2) return;
+            float fadeEnd = 1f - PxMath.Seg(t, GoneAt, Duration);
+            if (fadeEnd <= 0.01f) return;
+            const int N = 6;
+            for (int i = 0; i < N; i++)
             {
-                var s = _spots[i];
-                float k = PxMath.Clamp((h - 0.05f) / 0.75f) * Math.Min(1f, s[2]);
-                if (k <= 0.02f) continue;
-                float x = s[0], y = s[1];
-                p.Glow(x, y, 3.0f + 1.6f * k, _hot[3], 0.26f * k);
-                p.Px(x, y, _hot[k > 0.62f ? 0 : 1]);
-                if (k > 0.75f) p.Px(x + 1f, y, _hot[2]);
+                float life = 0.85f + 0.75f * PxStick.H(_seed, i, 21);
+                float delay = 0.92f * PxStick.H(_seed, i, 22);
+                float a = t - Lub2 - delay;
+                if (a <= 0f) continue;
+                float cyc = (a % life) / life;
+                float k = (1f - cyc) * fadeEnd;
+                if (k <= 0.03f) continue;
+                float ang = PxStick.H(_seed, i, 23) * PxStick.Tau;
+                float r0 = 6f + 20f * PxStick.H(_seed, i, 24);
+                float x = (float)Math.Cos(ang) * r0 * (0.55f + 0.45f * cyc) + 5f * (float)Math.Sin(cyc * 7f + i);
+                float y = -17f - (18f + 34f * PxStick.H(_seed, i, 25)) * cyc;
+                PxEmberBrush.Ember(p, x, y, k, 1.0f + 0.6f * PxStick.H(_seed, i, 26), _spark, 0.5f);
             }
         }
 
-        /// <summary>顶端一缕极淡热浪：只有 1–2px 的抖动点，左右摆，不做蒸汽柱。</summary>
-        private void DrawCrest(PxPainter p, float h)
+        /// <summary>头顶一缕极淡热浪：1–2px 抖动点左右摆，不做蒸汽柱。</summary>
+        private void DrawCrest(PxPainter p, float peak)
         {
-            float y = TorsoTop - 2f;
-            float a = 0.26f + 0.22f * h;
+            float y = -32f;
+            float a = 0.22f + 0.20f * peak;
             for (int i = -3; i <= 3; i++)
             {
                 float wob = (float)Math.Sin(_t * 7.4f + i * 1.7f) * 0.9f;
@@ -325,21 +269,6 @@ namespace Code.Combat.Fx.PixelFx
                 float aa = a * (1f - Math.Abs(i) / 4.2f);
                 if (aa <= 0.02f) continue;
                 p.Blend(i * 1.5f + wob * 0.8f, yy, _hot[5], aa);
-            }
-        }
-
-        private void DrawEmbers(PxPainter p)
-        {
-            for (int i = 0; i < _embers.Length; i++)
-            {
-                var e = _embers[i];
-                float age = PxMath.Wrap(_t + e[1], Duration);
-                float life = 1.5f;
-                if (age > life) continue;
-                float k = 1f - age / life;
-                float x = e[0] + e[3] * age * 0.7f;
-                float y = TorsoMid + 2f - e[2] * age;
-                PxEmberBrush.Ember(p, x, y, k, 1f, _spark, e[3] * 0.5f);
             }
         }
     }

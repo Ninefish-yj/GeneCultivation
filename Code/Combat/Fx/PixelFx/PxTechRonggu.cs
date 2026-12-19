@@ -1,15 +1,13 @@
 using System;
-using System.Collections.Generic;
 
 namespace Code.Combat.Fx.PixelFx
 {
     /// <summary>
-    /// 熔骨穿·Molten Pierce（px-tech-ronggu）：近单体穿甲破防。一点白热顺着直线捅进去，
-    /// 命中端炸出熔蚀亮圈，目标甲片在接触处软化下塌；熔边不规则、带熔滴下淌。
-    /// 时序：手侧凝热一点 → 白热尖沿直线捅到接触处（轴迹橙红收边）→
-    /// 接触端熔蚀团化开：炭核 + 熔亮裂边 + 下坠熔滴，周围甲片棱角内塌 → 冷却成一摊焦痕。
-    /// 不画圆形光斑、不画靶心、不画规则圆环、不画放射星芒。
-    /// 造型全部自绘：炭痕走 PxCharBrush，烬屑火星走 PxEmberBrush，崩落碎块走粒子 Grit。
+    /// 熔骨穿·Molten Pierce（px-tech-ronggu）：火柴人逐帧动作重做。
+    /// 动作母题：收拳直刺贯穿——火柴人侧身收拳蓄力（压身、拳拉回腰侧），随即拧腰一拳直刺贯穿目标，
+    /// 拳路一道灼白贯穿线；命中端白闪冲击定格 + 火星碎甲外崩，拳路余温收拢回弹，熔边熔滴余韵散尽。
+    /// 关键姿态链：中立预备 → 收拳蓄力（squash）→ 拧腰直刺（stretch + 错位残影 + 贯穿线）
+    /// → 贯穿定格（冲击帧 hold）→ 收拳回弹 → 余温淡出。
     /// 196×76、原点 (34,62)、0.75s 一次性、30fps、贴地。
     /// </summary>
     public sealed class PxTechRonggu : IPxEffect
@@ -17,25 +15,46 @@ namespace Code.Combat.Fx.PixelFx
         public static readonly PxEffectMeta Meta = new PxEffectMeta("px-tech-ronggu", "熔骨穿·Molten Pierce",
             196, 76, 34, 62, 0.75f, 30, "ground");
 
-        private const float Windup = 0.06f;   // 手侧凝热
-        private const float Thrust = 0.10f;    // 直线捅出
-        private const float Hit = Windup + Thrust;
-        private const float MeltEnd = 0.55f;
+        private const float Dur = 0.75f;
+        private const float ChargeEnd = 0.18f;  // 收拳蓄力结束
+        private const float HitAt = 0.27f;      // 拳到目标、冲击定格
+        private const float HoldEnd = 0.42f;    // 贯穿定格结束
+        private const float RecoverEnd = 0.60f; // 回弹结束
+        private const float Gone = 0.75f;
 
-        private sealed class Drip
-        {
-            public float Off, Len, Max, B0;
-        }
+        // 目标点（局部坐标，地面 y=0）
+        private const float Tx = 50f;
+        private const float Ty = -22f;
 
         private readonly uint[] _hot;
-        private readonly uint _char, _soot, _ember;
         private readonly uint[] _spark;
-        private readonly PxMath.Rng _rng;
-        private readonly PxParticles _ps;
-        private readonly List<Drip> _drips = new List<Drip>();
-        private readonly float _hx, _hy, _tx, _ty;
+        private readonly uint _char, _soot, _ember;
+        private readonly int _seed;
         private float _t;
-        private bool _struck;
+
+        // 火柴人骨架关键姿态：u, hx, hy, lean, aL1, aL2, aR1, aR2, lL1, lL2, lR1, lR2, scale
+        private static readonly float[] PoseKeys =
+        {
+            0.000f,  0f, -16f,  0f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f, // 中立预备
+            0.200f, -2f, -13f,-10f, -34f,-18f, -14f, 74f, -24f, 10f, 24f,-10f, 0.90f, // 收拳蓄力（squash）
+            0.360f, 12f, -15f, 12f, -50f, -6f,  86f,  2f, -30f,  6f, 28f,-16f, 1.12f, // 拧腰直刺（stretch）
+            0.460f, 13f, -15f, 13f, -46f, -8f,  86f,  2f, -28f,  8f, 26f,-14f, 1.06f, // 贯穿定格
+            0.700f,  2f, -16f,  2f, -26f, -6f,  40f, 40f, -16f,  6f, 16f, -6f, 0.96f, // 收拳回弹
+            1.000f,  0f, -16f,  0f, -20f,  0f,  20f,  0f, -14f,  4f, 14f, -4f, 1.00f,
+        };
+
+        // 体温（0 灰 → 1 白热）
+        private static readonly float[] HeatKeys =
+        {
+            0.000f, 0.10f, 0.200f, 0.30f, 0.360f, 1.00f, 0.460f, 0.85f,
+            0.700f, 0.30f, 1.000f, 0.08f
+        };
+
+        private static readonly float[] AlphaKeys =
+        {
+            0.000f, 0.55f, 0.100f, 0.85f, 0.360f, 1.00f, 0.620f, 0.80f,
+            0.850f, 0.35f, 1.000f, 0.00f
+        };
 
         public PxTechRonggu() : this(null, 4) { }
 
@@ -48,204 +67,222 @@ namespace Code.Combat.Fx.PixelFx
                 PxColor.Hex("#3A1008")
             };
             _hot = PxColor.Fit(pal, 7);
-            _char = PxColor.Hex("#1E0D06");
-            _soot = PxColor.Hex("#3E2118");
-            _ember = PxColor.Hex("#B03A10");
             _spark = new[]
             {
                 PxColor.Hex("#FFF3A6"), PxColor.Hex("#FFE26B"),
                 PxColor.Hex("#FF8A2A"), PxColor.Hex("#F2561D")
             };
-            _rng = new PxMath.Rng(seed);
-            _ps = new PxParticles(seed, x => 0f, _spark);
-
-            _hx = 8f; _hy = -22f; _tx = 70f; _ty = -22f;
-
-            // 接触端下坠的熔滴：位置错开，长短不一
-            for (int i = 0; i < 4; i++)
-            {
-                _drips.Add(new Drip
-                {
-                    Off = -5.1f + i * 3.4f + _rng.Range(-0.8f, 0.8f),
-                    Max = _rng.Range(4.0f, 6.0f),
-                    Len = 0f,
-                    B0 = Hit + 0.03f + i * 0.025f
-                });
-            }
+            _char = PxColor.Hex("#1E0D06");
+            _soot = PxColor.Hex("#3E2118");
+            _ember = PxColor.Hex("#B03A10");
+            _seed = seed * 13 + 7;
         }
 
-        public void Update(float dt)
+        public void Update(float dt) { _t += dt; }
+
+        private static uint HeatColor(uint[] hot, float heat)
         {
-            _t += dt;
-            if (!_struck && _t >= Hit)
-            {
-                _struck = true;
-                // 命中一击：向前扇出火星，几点余烬贴着接触端飘，碎块向外下塌
-                for (int i = 0; i < 6; i++)
-                {
-                    float a = _rng.Range(-0.65f, 0.65f) + (_rng.Chance(0.25f) ? (float)Math.PI : 0f);
-                    float sp = _rng.Range(140f, 300f);
-                    _ps.Spawn(PxKind.Spark, _tx + _rng.Range(-3f, 3f), _ty + _rng.Range(-2f, 2f),
-                        (float)Math.Cos(a) * sp, (float)Math.Sin(a) * sp - 26f,
-                        _rng.Range(0.10f, 0.22f));
-                }
-                for (int i = 0; i < 6; i++)
-                {
-                    _ps.Spawn(PxKind.Mote, _tx + _rng.Range(-5f, 4f), _ty + _rng.Range(-3f, 3f),
-                        _rng.Range(-16f, 20f), -_rng.Range(8f, 26f),
-                        _rng.Range(0.25f, 0.5f), _rng.Chance(0.5f) ? _hot[4] : _hot[3], 0.6f);
-                }
-                for (int i = 0; i < 5; i++)
-                {
-                    float a = _rng.Range(0.3f, (float)Math.PI - 0.3f);
-                    float sp = _rng.Range(50f, 130f);
-                    _ps.Spawn(PxKind.Grit, _tx + _rng.Range(-4f, 4f), _ty + _rng.Range(-2f, 2f),
-                        (float)Math.Cos(a) * sp, (float)Math.Sin(a) * sp - 40f,
-                        _rng.Range(0.4f, 0.6f), _rng.Pick(new[] { _hot[2], _hot[3], _hot[4] }),
-                        _rng.Chance(0.4f) ? 2f : 1.5f);
-                }
-            }
-
-            // 熔滴长到极限后脱离坠落
-            foreach (var d in _drips)
-            {
-                float age = _t - d.B0;
-                if (age < 0f) continue;
-                if (age < 0.28f) d.Len = d.Max * PxMath.OutCubic(age / 0.28f);
-                else if (d.Len > 0.1f)
-                {
-                    d.Len = Math.Max(0f, d.Len - dt * 14f);
-                    if (d.Len <= 0.1f)
-                        _ps.Spawn(PxKind.Grit, _tx + d.Off, _ty + 4f,
-                            _rng.Range(-12f, 12f), _rng.Range(20f, 50f),
-                            _rng.Range(0.25f, 0.4f), _hot[4], 1.2f);
-                }
-            }
-            _ps.Update(dt);
+            if (heat < 0.30f) return PxColor.Mix(hot[6], hot[5], heat / 0.30f);
+            if (heat < 0.60f) return PxColor.Mix(hot[5], hot[4], (heat - 0.30f) / 0.30f);
+            if (heat < 0.86f) return PxColor.Mix(hot[4], hot[2], (heat - 0.60f) / 0.26f);
+            return PxColor.Mix(hot[2], hot[0], (heat - 0.86f) / 0.14f);
         }
 
-        public void DrawBack(PxPainter p) { }
+        // ======================= 背层：脚边焦痕 =======================
+
+        public void DrawBack(PxPainter p)
+        {
+            float heat = PxMath.Clamp(1f - (_t - HitAt) / 0.45f);
+            PxCharBrush.Patch(p, 0f, 0.6f, 10f, 1.6f, _seed + 3, _soot, _char, _ember, 0.10f + 0.30f * heat);
+            if (_t >= HitAt)
+                PxCharBrush.Patch(p, Tx, 0.6f, 9f, 1.8f, _seed + 9, _soot, _char, _ember, 0.30f * heat);
+        }
+
+        // ======================= 前层：直刺贯穿 =======================
 
         public void Draw(PxPainter p)
         {
-            // 手侧凝热：一点白热压在出手位置，随即被捅出
-            if (_t < Windup + 0.04f)
-            {
-                float k = PxMath.Clamp(1f - _t / (Windup + 0.04f));
-                p.Px(_hx, _hy, _hot[0]);
-                p.Glow(_hx, _hy, 7f, _hot[3], 0.45f * k);
-            }
+            float t = _t, u = t / Dur;
+            float heat = PxStick.Key(u, PxStick.Ease.InOut, HeatKeys);
+            float alpha = PxStick.Key(u, PxStick.Ease.InOut, AlphaKeys);
+            if (alpha <= 0.01f) return;
 
-            // 直线突刺：白热尖沿直线推进，轴迹橙红，命中后轴迹收回
-            if (_t >= Windup && _t < Hit + 0.14f)
-            {
-                float u = PxMath.OutExpo(PxMath.Clamp((_t - Windup) / Thrust));
-                float pull = PxMath.Smooth(Hit, Hit + 0.12f, _t);
-                float tipX = _hx + (_tx - _hx) * u;
-                float endX = _hx + (tipX - _hx) * (1f - pull);
-                for (float x = _hx; x <= endX; x += 0.5f)
-                {
-                    float q = (x - _hx) / Math.Max(1f, endX - _hx);
-                    float wob = 0.7f * (PxMath.Noise(x * 0.5f, 13) - 0.5f);
-                    float y = _hy + wob;
-                    uint col = q > 0.85f ? _hot[0] : q > 0.55f ? _hot[2] : q > 0.25f ? _hot[3] : _hot[4];
-                    p.Dot(x, y, col, q < 0.12f ? q / 0.12f : 1f);
-                    if (q > 0.55f) p.Dot(x, y + 1f, _hot[3], 0.6f);
-                }
-                if (u >= 1f) p.Px(_tx, _ty, _hot[0]);
-            }
+            PxStick.Shake(t, HitAt, 0.22f, 2.2f, _seed + 21, out float shx, out float shy);
 
-            // 接触端熔蚀团：不规则炭核 + 熔亮裂边，边缘随角度抖动
-            float meltK = 1f - PxMath.Smooth(MeltEnd - 0.10f, MeltEnd, _t);
-            if (_struck && meltK > 0f)
-            {
-                float bloom = PxMath.OutBack(PxMath.Clamp((_t - Hit) / 0.05f), 2.2f);
-                float rx = 8.5f * bloom, ry = 6.0f * bloom;
-                if (rx > 1f)
-                {
-                    p.Shade(_tx - rx - 2f, _ty - ry - 2f, _tx + rx + 2f, _ty + ry + 2f, (x, y, o) =>
-                    {
-                        float dx = (x - _tx) / rx, dy = (y - _ty) / ry;
-                        float ang = (float)Math.Atan2(dy, dx);
-                        float edge = 1f + 0.22f * (PxMath.Noise(ang * 2.3f + 3.1f, 61) - 0.5f) * 2f;
-                        float d = (float)Math.Sqrt(dx * dx + dy * dy);
-                        if (d > edge) return;
-                        float inner = 1f - d / edge;
-                        float n = PxMath.Noise(x * 0.30f + 7, (int)(y * 0.34f + 19));
-                        // 熔亮裂斑：上缘与前侧更亮，读成被烧软外翻的甲边
-                        bool rim = inner < 0.38f && dy < 0.30f;
-                        uint c;
-                        if (rim) c = n > 0.45f ? _hot[2] : _hot[3];
-                        else if (inner < 0.14f) c = _soot;
-                        else if (n > 0.52f) c = inner > 0.45f ? _hot[1] : _hot[2];
-                        else if (n > 0.32f) c = _hot[4];
-                        else c = PxColor.Mix(_char, _hot[5], 0.5f);
-                        o.C = c;
-                        o.A = meltK;
-                    });
+            // 1) 贯穿灼白线：蓄力后拳路从身体贯到目标，命中后余温稍退
+            DrawPierceLine(p, t, shx, shy, alpha);
 
-                    // 熔团内的灼裂细缝：几道熔红裂纹从接触点向外撕开
-                    PxCharBrush.Cracks(p, _tx, _ty, rx * 0.8f, ry * 0.8f, 317, _hot[3], 3, meltK * 0.8f);
+            // 2) 目标块：命中前暗甲片，命中后熔蚀外翻
+            DrawTarget(p, t, alpha);
 
-                    // 周围甲片棱角内塌：三块暗甲片贴着熔团边缘，朝熔团一边下塌、留一条熔亮缝
-                    DrawChunk(p, new[]
-                    {
-                        new[] { _tx - 10f, _ty - 1.5f }, new[] { _tx - 4.5f, _ty - 3.5f },
-                        new[] { _tx - 3.5f, _ty + 3.0f }, new[] { _tx - 7.5f, _ty + 3.5f }
-                    }, _hot[3]);
-                    DrawChunk(p, new[]
-                    {
-                        new[] { _tx + 5f, _ty - 2.5f }, new[] { _tx + 10.5f, _ty - 1f },
-                        new[] { _tx + 8.5f, _ty + 3.5f }, new[] { _tx + 4f, _ty + 2.5f }
-                    }, _hot[4]);
-                    DrawChunk(p, new[]
-                    {
-                        new[] { _tx - 3f, _ty - 5f }, new[] { _tx + 3.5f, _ty - 5f },
-                        new[] { _tx + 2.5f, _ty - 1.5f }, new[] { _tx - 2.5f, _ty - 1.5f }
-                    }, _hot[4]);
+            // 3) 直刺残影：发力前后 2 个错位淡骨架
+            float sm = PxMath.Seg(u, 0.300f, 0.340f) * (1f - PxMath.Seg(u, 0.400f, 0.500f));
+            if (sm > 0.01f)
+                PxStick.Smear(p, u, 0.070f, 2, 0.50f, uu => DrawFigureLayer(p, uu, 0.85f * sm * alpha, heat * 0.85f + 0.12f, shx, shy));
 
-                    // 下坠熔滴：竖条熔浆，头亮尾暗，滴头一颗亮红火珠、旁侧带小液珠
-                    foreach (var d in _drips)
-                    {
-                        if (d.Len < 0.4f) continue;
-                        float dx0 = _tx + d.Off;
-                        for (float dd = 0f; dd <= d.Len; dd += 0.5f)
-                        {
-                            float q = dd / d.Len;
-                            p.Dot(dx0, _ty + 3f + dd, q < 0.3f ? _hot[2] : q < 0.65f ? _hot[4] : _hot[5], meltK * (1f - q * 0.25f));
-                        }
-                        p.Dot(dx0, _ty + 3f + d.Len, _hot[3], meltK);
-                        p.Dot(dx0, _ty + 3f + d.Len - 0.5f, _hot[1], meltK * 0.8f);
-                        if (PxMath.Noise(d.Off * 7f, 53) > 0.5f)
-                            p.Dot(dx0 + 0.6f, _ty + 3f + d.Len * 0.6f, _hot[4], meltK * 0.7f);
-                    }
+            // 4) 主体骨架
+            DrawFigureLayer(p, u, alpha, heat, shx, shy);
 
-                    p.Glow(_tx, _ty, 8f, _hot[3], 0.22f * meltK);
-                }
-            }
+            // 5) 命中白闪冲击定格
+            PxStick.Impact(p, Tx + shx, Ty + shy, t, HitAt, 16f, 0.92f, PxColor.White, _hot[2], _hot[1],
+                _seed + 31, 9, 0.20f);
 
-            // 收尾：接触端留一摊焦痕，余热暗红慢慢退掉
-            if (_struck)
-            {
-                float heat = PxMath.Clamp(1f - (_t - Hit) / 0.5f);
-                PxCharBrush.Patch(p, _tx, _ty, 9f, 3.2f, 211, _soot, _char, _ember, heat);
-            }
+            // 6) 火星外崩 + 碎甲棱角块
+            PxStick.Sparks(p, Tx + shx, Ty + shy, t, HitAt, 0.40f, 22, -0.95f, 0.95f, 60f, 210f, 300f,
+                _seed + 41, _spark, 1f, 1.3f, -1f);
+            PxStick.Shards(p, Tx, Ty, t - HitAt, 8, -0.20f, 2.60f, 42f, 105f, 330f, _seed + 51, 2.1f,
+                _hot[4], _hot[6], 1f, 1f, -1f, 0.55f);
 
-            _ps.Draw(p);
+            // 7) 命中端下坠熔滴
+            DrawMeltDrips(p, t, alpha);
         }
 
-        /// <summary>一块内塌的暗甲片：棱角多边形填暗褐色，内侧一条熔亮缝。</summary>
-        private void DrawChunk(PxPainter p, float[][] pts, uint seam)
+        private void DrawFigureLayer(PxPainter p, float u, float alpha, float heat, float shx, float shy)
         {
-            p.Poly(pts, _char, 0.95f);
+            PxStick.Figure pose = PxStick.SamplePose(u, PoseKeys);
+            pose.Hx += shx;
+            pose.Hy += shy;
+            uint body = HeatColor(_hot, heat);
+            uint core = heat > 0.45f ? (heat > 0.82f ? _hot[0] : _hot[1]) : 0u;
+            PxStick.DrawFigure(p, pose, body, core, alpha, 2);
+            if (heat > 0.50f)
+                p.Glow(pose.Hx, pose.Hy - 6f * pose.Scale, 12f * pose.Scale, _hot[2], 0.20f * alpha);
+        }
+
+        /// <summary>贯穿灼白线：蓄力后沿拳路推进到目标，白热芯 + 橙红衬边，命中后稍收。</summary>
+        private void DrawPierceLine(PxPainter p, float t, float shx, float shy, float alpha)
+        {
+            if (t < ChargeEnd || t > RecoverEnd) return;
+            // 尖部推进：ChargeEnd→HitAt 贯到目标；HitAt 后保持，回弹段收回
+            float tip;
+            if (t <= HitAt)
+            {
+                float q = PxStick.EaseT(PxStick.Ease.Snap, PxMath.Seg(t, ChargeEnd, HitAt));
+                tip = q;
+            }
+            else if (t <= HoldEnd)
+            {
+                tip = 1f;
+            }
+            else
+            {
+                tip = 1f - PxMath.Seg(t, HoldEnd, RecoverEnd);
+            }
+            if (tip <= 0.02f) return;
+
+            float sx = 24f + shx, sy = -24f + shy;
+            float ex = sx + (Tx - sx) * tip;
+            float ey = sy + (Ty - sy) * tip;
+            float a = alpha * (0.75f + 0.25f * PxMath.Seg(t, ChargeEnd, HitAt));
+
+            // 衬边（橙红）
+            p.Line(sx, sy + 1.2f, ex, ey + 1.2f, _hot[4], 0.55f * a);
+            p.Line(sx, sy - 1.2f, ex, ey - 1.2f, _hot[4], 0.55f * a);
+            // 芯线（橙→白热，越靠近目标越白）
+            for (float q = 0f; q <= 1f; q += 0.06f)
+            {
+                float x = sx + (ex - sx) * q;
+                float y = sy + (ey - sy) * q;
+                uint c = q > 0.80f ? _hot[0] : q > 0.50f ? _hot[2] : _hot[3];
+                p.Dot(x, y, c, a);
+                if (q > 0.55f) p.Dot(x, y + 1f, _hot[3], 0.55f * a);
+            }
+            // 拳端亮核
+            p.Dot(ex, ey, _hot[0], a);
+            p.Glow(ex, ey, 5f, _hot[2], 0.30f * a);
+        }
+
+        /// <summary>目标甲块：命中前完整暗块；命中后熔蚀外翻，留熔亮缝。</summary>
+        private void DrawTarget(PxPainter p, float t, float alpha)
+        {
+            float hitK = PxMath.Seg(t, HitAt - 0.02f, HitAt + 0.05f);
+            if (hitK <= 0.01f)
+            {
+                // 未命中：暗甲块轮廓
+                var intact = new[]
+                {
+                    new[] { Tx - 6f, -30f }, new[] { Tx + 6f, -30f },
+                    new[] { Tx + 6f, 0f },   new[] { Tx - 6f, 0f }
+                };
+                p.Poly(intact, _soot, 0.85f * alpha);
+                p.Line(Tx - 6f, -30f, Tx - 6f, 0f, _char, 0.8f * alpha);
+                p.Line(Tx + 6f, -30f, Tx + 6f, 0f, _char, 0.8f * alpha);
+                return;
+            }
+
+            float cool = 1f - PxMath.Seg(t, HoldEnd, Gone);
+            float a = alpha * hitK * cool;
+            // 熔蚀团：不规则暖芯 + 炭核
+            p.Shade(Tx - 9f, Ty - 7f, Tx + 9f, Ty + 7f, (x, y, o) =>
+            {
+                float dx = (x - Tx) / 9f, dy = (y - Ty) / 7f;
+                float ang = (float)Math.Atan2(dy, dx);
+                float edge = 1f + 0.22f * (PxMath.Noise(ang * 2.3f + 3.1f, 61) - 0.5f) * 2f;
+                float d = (float)Math.Sqrt(dx * dx + dy * dy);
+                if (d > edge) return;
+                float inner = 1f - d / edge;
+                float n = PxMath.Noise(x * 0.30f + 7, (int)(y * 0.34f + 19));
+                bool rim = inner < 0.38f && dy < 0.30f;
+                if (rim) o.C = n > 0.45f ? _hot[2] : _hot[3];
+                else if (inner < 0.14f) o.C = _char;
+                else if (n > 0.52f) o.C = inner > 0.45f ? _hot[1] : _hot[2];
+                else if (n > 0.32f) o.C = _hot[4];
+                else o.C = PxColor.Mix(_char, _hot[5], 0.5f);
+                o.A = a;
+            });
+
+            // 外翻甲片（左右各一块，朝熔团一边塌）
+            DrawChunk(p, new[]
+            {
+                new[] { Tx - 11f, Ty - 1.5f }, new[] { Tx - 5f, Ty - 3.5f },
+                new[] { Tx - 4f, Ty + 3.0f }, new[] { Tx - 8.5f, Ty + 3.5f }
+            }, _hot[3], a);
+            DrawChunk(p, new[]
+            {
+                new[] { Tx + 5f, Ty - 2.5f }, new[] { Tx + 11f, Ty - 1f },
+                new[] { Tx + 9f, Ty + 3.5f }, new[] { Tx + 4f, Ty + 2.5f }
+            }, _hot[4], a);
+        }
+
+        /// <summary>命中端下坠熔滴：竖条熔浆，头亮尾暗，滴头一颗亮红火珠。</summary>
+        private void DrawMeltDrips(PxPainter p, float t, float alpha)
+        {
+            if (t < HitAt) return;
+            float cool = 1f - PxMath.Seg(t, HoldEnd, Gone);
+            if (cool <= 0.01f) return;
+            const int N = 4;
+            for (int i = 0; i < N; i++)
+            {
+                float off = -5.1f + i * 3.4f + PxStick.HS(_seed, i, 5) * 0.8f;
+                float max = 4f + 2f * PxStick.H(_seed, i, 6);
+                float b0 = HitAt + 0.03f + i * 0.025f;
+                float age = t - b0;
+                if (age < 0f) continue;
+                float len = age < 0.28f ? max * PxMath.OutCubic(PxMath.Clamp(age / 0.28f)) : max;
+                if (len < 0.4f) continue;
+                float dx0 = Tx + off;
+                for (float dd = 0f; dd <= len; dd += 0.5f)
+                {
+                    float q = dd / len;
+                    uint c = q < 0.3f ? _hot[2] : q < 0.65f ? _hot[4] : _hot[5];
+                    p.Dot(dx0, Ty + 3f + dd, c, alpha * cool * (1f - q * 0.25f));
+                }
+                p.Dot(dx0, Ty + 3f + len, _hot[3], alpha * cool);
+                p.Dot(dx0, Ty + 3f + len - 0.5f, _hot[1], alpha * cool * 0.8f);
+            }
+        }
+
+        /// <summary>一块内塌暗甲片：棱角多边形填暗褐色，内侧一条熔亮缝。</summary>
+        private void DrawChunk(PxPainter p, float[][] pts, uint seam, float a)
+        {
+            p.Poly(pts, _char, 0.95f * a);
             for (int i = 0; i < pts.Length; i++)
             {
-                var a = pts[i]; var b = pts[(i + 1) % pts.Length];
-                p.Line(a[0], a[1], b[0], b[1], PxColor.Mix(_soot, _char, 0.5f), 0.8f);
+                var q = pts[i]; var b = pts[(i + 1) % pts.Length];
+                p.Line(q[0], q[1], b[0], b[1], PxColor.Mix(_soot, _char, 0.5f), 0.8f * a);
             }
-            // 朝熔团的缝：内侧两条边各留一条暖线，读出甲片被烧软外翻
-            p.Line(pts[1][0], pts[1][1], pts[2][0], pts[2][1], seam, 0.7f);
-            p.Line(pts[0][0], pts[0][1], pts[1][0], pts[1][1], seam, 0.45f);
+            p.Line(pts[1][0], pts[1][1], pts[2][0], pts[2][1], seam, 0.7f * a);
+            p.Line(pts[0][0], pts[0][1], pts[1][0], pts[1][1], seam, 0.45f * a);
         }
     }
 }
