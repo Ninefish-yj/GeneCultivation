@@ -38,6 +38,16 @@
 > 只保留 v0.41.0 起的记录。更早的 **426 个版本（v0.11.x ~ v0.39.6）** 已归档到
 > [docs/CHANGELOG-archive.md](docs/开发运维.md)（从 git 历史原样摘出，未改写措辞）。
 
+### v1.5.17（2026-12-19）— 超能传承链 ChainId 多链支持 + 新增火系第二链「火·灯芯」
+
+- **数据模型**：`AbilityCodexEntry` 新增 `ChainId`（构造参数可选，留空回退 `legacy_<Series>` 兼容老数据）；火之九律 9 条显式标 `fire_nine_laws`；`AbilityCodexDb` 新增 `ByChain(chainId)` 索引。
+- **逻辑改按链维度**：`AbilityCodexEvolution.GetEvolveTarget` / `TryEvolve`、`AbilityQuality.CeilingTier` / `GradeOf` / `RemainingSteps` / `IsPotentialRealized`、`AbilityCodexAffinity` 稀有度全部改按 `ChainId`（Series 只作系别展示/觉醒分类）；新增纯逻辑 `AbilityQuality.NextInChain(entry, chain)` 让进化查找可单测。防环、断链、单条目回落保持。
+- **新增火系第二传承链 `fire_lampwick`（火·灯芯）**：低上限短链 2 条——`sprite_010 灯芯`（Tier1，E 级）与 `sprite_011 长明`（Tier2，E 级、潜力已兑现），全字段填写（Art 用已登记 `HandRuneGlow/HandEmber/HandEmbersFloat`），评语古雅判词且与九律 9 条不重复；本源基因映射 `gene_ess_fire_1/fire_2`。整链潜力 E 级与九律 SSS 形成潜力分化，验证多链并行不串链、不串潜力。
+- **展示**：图鉴/超能树详情显示「系别 · 传承链名（如 火·九律）· 阶位 · 潜力品质」，列表标题按当前链名标注；编号兼容 `sprite_010+`（`NumberOf` 取 `sprite_` 后三位）；图鉴顶部计数改为按实际登记条目数显示。
+- **结算不变**：`AbilityKit.DamageOf` 与 `SuperpowerPact.GetQualityMultiplier` 仍按当前 `Tier`。
+- **测试**：`AbilityQualityTests` 新增两链不串链、链顶 9 vs 2 与 SSS vs E、旧链回退与显式链不互通、链名等 3 条；`FireSourceChapterTests` 适配 11 条并新增灯芯链全字段自检；tests 389 全绿。
+- **文档**：docs/代码地图「超能口径」新增传承链说明与扩展指南（新增超能先定链、同链 Tier 连续、链顶决定潜力品质）。
+
 ### v1.5.16（2026-12-19）— 超能品质系统重构：当前阶位与潜力品质两轴分离 + 每律评语
 
 - **潜力品质纯逻辑 `Code/Realm/AbilityCodex/AbilityQuality.cs`**（无 UnityEngine，可单测）：`GradeOfTier` 1→F、2→E、3→D、4→C、5→B、6→A、7→S、8→SS、9→SSS；`CeilingTier` 沿同 Series 的 Tier+1 链找最高可达阶位（visited 防环，无后继则=自身 Tier）；`GradeOf` 优先显式 `Potential` 覆写否则按链顶派生；`RemainingSteps`、`GrowthFactor`（F=.85→SSS=1.45）、`EvolutionChanceBonus`（每级 +6%）、`GateDiscountFactor`（每级 -4%，下限 50%）。
