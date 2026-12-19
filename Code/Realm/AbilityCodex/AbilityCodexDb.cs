@@ -8,7 +8,7 @@ namespace Code.Realm.AbilityCodex
     {
         // 《火本源论篇章》火之九律 9 条为当前全部在册超能；其余系待成篇，0 表示清空态。
         // 数量不符只打 Verbose 日志，不阻碍运行。
-        private const int _expectedEntryCount = 11;
+        private const int _expectedEntryCount = 24;
 
         private static readonly List<AbilityCodexEntry> _all = new List<AbilityCodexEntry>(396);
         private static readonly Dictionary<string, AbilityCodexEntry> _byId =

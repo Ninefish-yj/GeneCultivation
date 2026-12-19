@@ -105,6 +105,19 @@ namespace Code.Realm.AbilityCodex
                 { "sprite_009", "gene_ess_fire_4" }, // 涅槃
                 { "sprite_010", "gene_ess_fire_1" }, // 灯芯（火·灯芯链）
                 { "sprite_011", "gene_ess_fire_2" }, // 长明（火·灯芯链）
+                { "sprite_012", "gene_ess_fire_1" }, // 残烬（残烬链）
+                { "sprite_013", "gene_ess_fire_1" }, // 燧石（燧火链）
+                { "sprite_014", "gene_ess_fire_2" }, // 引薪
+                { "sprite_015", "gene_ess_fire_3" }, // 燎薪
+                { "sprite_016", "gene_ess_fire_2" }, // 熔滴（熔流链）
+                { "sprite_017", "gene_ess_fire_3" }, // 流火
+                { "sprite_018", "gene_ess_fire_4" }, // 熔河
+                { "sprite_019", "gene_ess_fire_5" }, // 销骨熔流
+                { "sprite_020", "gene_ess_fire_3" }, // 狱火（炎狱链）
+                { "sprite_021", "gene_ess_fire_4" }, // 枷焰
+                { "sprite_022", "gene_ess_fire_5" }, // 炎牢
+                { "sprite_023", "gene_ess_fire_6" }, // 狱门
+                { "sprite_024", "gene_ess_fire_6" }, // 炎狱降临
             };
 
         internal static bool TrySourceEssence(string pId, out string pEssence)

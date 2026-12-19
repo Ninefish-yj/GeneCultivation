@@ -35,6 +35,8 @@ namespace Code.Realm.AbilityCodex
         {
             if (string.IsNullOrEmpty(pGrade)) return 0;
             string g = pGrade.Trim().ToUpperInvariant();
+            int numeric;
+            if (int.TryParse(g, out numeric) && numeric >= 1 && numeric <= 9) return numeric;
             if (g.Length > 1 && g[g.Length - 1] == '级') g = g.Substring(0, g.Length - 1);
             for (int i = 0; i < GradeCodes.Length; i++)
                 if (GradeCodes[i] == g) return i + 1;
@@ -170,6 +172,13 @@ namespace Code.Realm.AbilityCodex
             return f < 0.5f ? 0.5f : f;
         }
 
+        /// <summary>两层展示：「品质」= 传承链名（九律/灯芯/残烬…），「品级」= F~SSS。</summary>
+        public static string QualityLabel(AbilityCodexEntry pEntry, IReadOnlyList<AbilityCodexEntry> pChain)
+        {
+            if (pEntry == null) return string.Empty;
+            return "品质：" + ChainDisplayName(pEntry.ChainKey);
+        }
+
         /// <summary>传承链展示名（纯逻辑，不带系别前缀；未知 legacy_ 链回落「系别·通用」，其余回落 ChainId 本身）。</summary>
         public static string ChainDisplayName(string pChainId)
         {
@@ -177,6 +186,10 @@ namespace Code.Realm.AbilityCodex
             {
                 case "fire_nine_laws": return "九律";
                 case "fire_lampwick": return "灯芯";
+                case "fire_ash": return "残烬";
+                case "fire_flint": return "燧火";
+                case "fire_molten": return "熔流";
+                case "fire_hell": return "炎狱";
                 default:
                     if (!string.IsNullOrEmpty(pChainId) && pChainId.StartsWith("legacy_")) return pChainId.Substring(7) + "系·通用";
                     return pChainId ?? string.Empty;
