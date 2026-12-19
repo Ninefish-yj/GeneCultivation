@@ -38,6 +38,11 @@
 > 只保留 v0.41.0 起的记录。更早的 **426 个版本（v0.11.x ~ v0.39.6）** 已归档到
 > [docs/CHANGELOG-archive.md](docs/开发运维.md)（从 git 历史原样摘出，未改写措辞）。
 
+### v1.5.18（2026-12-19）— 传承链展示名去前缀
+
+- `AbilityQuality.ChainDisplayName`：`fire_nine_laws` → 「九律」（原「火·九律」），`fire_lampwick` → 「灯芯」（原「火·灯芯」）；未知链回落逻辑不变（`legacy_<Series>` → 「系别·通用」，其余回落 ChainId 本身）。系别已由图鉴/超能树的 Series 单独展示，链名不再重复系别前缀。
+- 图鉴详情、超能树详情随该函数自动生效；单测断言链名等于「九律」「灯芯」且不含「火」，并保留未知链回落断言。
+
 ### v1.5.17（2026-12-19）— 超能传承链 ChainId 多链支持 + 新增火系第二链「火·灯芯」
 
 - **数据模型**：`AbilityCodexEntry` 新增 `ChainId`（构造参数可选，留空回退 `legacy_<Series>` 兼容老数据）；火之九律 9 条显式标 `fire_nine_laws`；`AbilityCodexDb` 新增 `ByChain(chainId)` 索引。
