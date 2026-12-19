@@ -23,7 +23,11 @@ namespace GeneCultivation.Tests.Realm
         {
             Assert.Equal(9, AbilityCodexDb.ByChain("fire_nine_laws").Count);
             Assert.Equal(2, AbilityCodexDb.ByChain("fire_lampwick").Count);
-            Assert.Equal(11, AbilityCodexDb.BySeries(AbilitySeries.Element).Count);
+            Assert.Equal(1, AbilityCodexDb.ByChain("fire_ash").Count);
+            Assert.Equal(3, AbilityCodexDb.ByChain("fire_flint").Count);
+            Assert.Equal(4, AbilityCodexDb.ByChain("fire_molten").Count);
+            Assert.Equal(5, AbilityCodexDb.ByChain("fire_hell").Count);
+            Assert.Equal(24, AbilityCodexDb.BySeries(AbilitySeries.Element).Count);
         }
 
         [Fact]
@@ -90,18 +94,20 @@ namespace GeneCultivation.Tests.Realm
         [Fact]
         public void Db_TotalCountMatchesRegisteredLaws()
         {
-            Assert.Equal(11, AbilityCodexDb.Count);
+            Assert.Equal(24, AbilityCodexDb.Count);
             Assert.NotNull(AbilityCodexDb.Get("sprite_009"));
             Assert.NotNull(AbilityCodexDb.Get("sprite_010"));
             Assert.NotNull(AbilityCodexDb.Get("sprite_011"));
-            Assert.Null(AbilityCodexDb.Get("sprite_012"));
+            Assert.NotNull(AbilityCodexDb.Get("sprite_012"));
+            Assert.NotNull(AbilityCodexDb.Get("sprite_024"));
+            Assert.Null(AbilityCodexDb.Get("sprite_025"));
         }
 
         [Fact]
         public void LampwickChain_HasCompleteFieldsAndDistinctAppraisal()
         {
-            var wick = AbilityCodexDb.ByChain("fire_lampwick");
-            Assert.Equal(2, wick.Count);
+            var wick = AbilityCodexDb.BySeries(AbilitySeries.Element);
+            Assert.Equal(24, wick.Count);
             foreach (AbilityCodexEntry e in wick)
             {
                 Assert.StartsWith("gene_ess_fire_", AbilityCodexGenes.EssenceGeneOf(e));
@@ -119,6 +125,30 @@ namespace GeneCultivation.Tests.Realm
                 Assert.False(string.IsNullOrWhiteSpace(e.Appraisal));
             }
             Assert.NotEqual(wick[0].Appraisal, wick[1].Appraisal);
+        }
+
+        [Fact]
+        public void NewFireChains_AreContinuousAndDistinctFromOldOnes()
+        {
+            string[] chains = { "fire_ash", "fire_flint", "fire_molten", "fire_hell" };
+            int[] lens = { 1, 3, 4, 5 };
+            var seenIds = new HashSet<string>();
+            for (int c = 0; c < chains.Length; c++)
+            {
+                var list = AbilityCodexDb.ByChain(chains[c]);
+                Assert.Equal(lens[c], list.Count);
+                for (int i = 0; i < list.Count; i++)
+                {
+                    Assert.Equal(i + 1, list[i].Tier);
+                    Assert.Equal(chains[c], list[i].ChainId);
+                    Assert.True(seenIds.Add(list[i].Id), "Id 重复：" + list[i].Id);
+                    Assert.StartsWith("gene_ess_fire_", AbilityCodexGenes.EssenceGeneOf(list[i]));
+                }
+            }
+            Assert.Equal("残烬", AbilityQuality.ChainDisplayName("fire_ash"));
+            Assert.Equal("燧火", AbilityQuality.ChainDisplayName("fire_flint"));
+            Assert.Equal("熔流", AbilityQuality.ChainDisplayName("fire_molten"));
+            Assert.Equal("炎狱", AbilityQuality.ChainDisplayName("fire_hell"));
         }
     }
 }

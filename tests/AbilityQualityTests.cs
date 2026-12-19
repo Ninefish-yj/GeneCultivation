@@ -135,7 +135,7 @@ namespace GeneCultivation.Tests
         public void FireNineLaws_AllHaveUniqueAppraisal()
         {
             var db = AbilityCodexDb.All;
-            Assert.Equal(11, db.Count);
+            Assert.Equal(24, db.Count);
             var seen = new HashSet<string>();
             for (int i = 0; i < db.Count; i++)
             {
@@ -153,7 +153,7 @@ namespace GeneCultivation.Tests
             var wick = AbilityCodexDb.ByChain("fire_lampwick");
             Assert.Equal(9, laws.Count);
             Assert.Equal(2, wick.Count);
-            Assert.Equal(11, AbilityCodexDb.BySeries(AbilitySeries.Element).Count);
+            Assert.Equal(24, AbilityCodexDb.BySeries(AbilitySeries.Element).Count);
             // 新链 Tier1 的下一阶必须是自己链的 Tier2，不能串到九律的薪火
             var nextOfLamp = AbilityQuality.NextInChain(wick[0], AbilityCodexDb.BySeries(AbilitySeries.Element));
             Assert.NotNull(nextOfLamp);
@@ -211,6 +211,44 @@ namespace GeneCultivation.Tests
             // 未知链回落逻辑保持
             Assert.Equal("Element系·通用", AbilityQuality.ChainDisplayName("legacy_Element"));
             Assert.Equal("whatever", AbilityQuality.ChainDisplayName("whatever"));
+        }
+
+        [Fact]
+        public void FourNewFireChains_HaveExpectedCeilingAndGrade()
+        {
+            string[] chains = { "fire_ash", "fire_flint", "fire_molten", "fire_hell" };
+            int[] ceils = { 1, 3, 4, 5 };
+            string[] grades = { "F", "D", "C", "B" };
+            for (int c = 0; c < chains.Length; c++)
+            {
+                var list = AbilityCodexDb.ByChain(chains[c]);
+                for (int i = 0; i < list.Count; i++)
+                {
+                    Assert.Equal(ceils[c], AbilityQuality.CeilingTier(list[i], list));
+                    Assert.Equal(grades[c], AbilityQuality.GradeOf(list[i], list));
+                    Assert.Equal(ceils[c] - list[i].Tier, AbilityQuality.RemainingSteps(list[i], list));
+                }
+                // 用整系列表算仍按链过滤，不与其他链串链
+                var all = AbilityCodexDb.BySeries(AbilitySeries.Element);
+                Assert.Equal(ceils[c], AbilityQuality.CeilingTier(list[0], all));
+                if (list.Count > 1) Assert.Null(AbilityQuality.NextInChain(list[list.Count - 1], all));
+            }
+            // 各链首条互相不可跨链连接（同 Tier1 多条并存）
+            var ash = AbilityCodexDb.ByChain("fire_ash")[0];
+            Assert.Null(AbilityQuality.NextInChain(ash, AbilityCodexDb.BySeries(AbilitySeries.Element)));
+            var flint = AbilityCodexDb.ByChain("fire_flint")[0];
+            var next = AbilityQuality.NextInChain(flint, AbilityCodexDb.BySeries(AbilitySeries.Element));
+            Assert.NotNull(next); Assert.Equal("fire_flint", next.ChainId);
+        }
+
+        [Fact]
+        public void QualityLabel_TwoLayer_ChainThenGrade()
+        {
+            var laws = AbilityCodexDb.ByChain("fire_nine_laws");
+            var s = AbilityQuality.QualityLabel(laws[0], laws);
+            Assert.Equal("品质：九律", s);
+            var wick = AbilityCodexDb.ByChain("fire_lampwick");
+            Assert.Equal("品质：灯芯", AbilityQuality.QualityLabel(wick[0], wick));
         }
     }
 }
