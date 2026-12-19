@@ -553,6 +553,7 @@
   "debug_actor_refresh": "Refresh",
   "major_breakthrough_desc": "{0} broke through to tier {1} {2}, {3}",
   "notify_breakthrough": "{0} broke through to tier {1} {2}",
+  "notify_gene_regulation": "{0} became a Gene Regulator and began true gene regulation: genome rewritten",
   "unit_elements": "Primary/Secondary Genes",
   "graph_attr_damage_reduction": "Damage Reduction +{0}%",
   "codex_family_life": "Life",

@@ -552,6 +552,7 @@
   "debug_actor_refresh": "更新",
   "major_breakthrough_desc": "{0}が {2} に突破、{3}",
   "notify_breakthrough": "{0}が {2} に突破",
+  "notify_gene_regulation": "{0}は調節者に至り、真の遺伝子調節を開始した：ゲノムが書き換えられた",
   "unit_elements": "主/副遺伝子",
   "graph_attr_damage_reduction": "ダメージ軽減 +{0}%",
   "codex_family_life": "生命",

@@ -552,6 +552,7 @@
   "debug_actor_refresh": "Actualizar",
   "major_breakthrough_desc": "{0} broke through to tier {1} {2}, {3}",
   "notify_breakthrough": "{0} broke through to tier {1} {2}",
+  "notify_gene_regulation": "{0} se convirtió en Regulador Génico e inició la regulación génica real: genoma reescrito",
   "unit_elements": "Genes primarios/secundarios",
   "graph_attr_damage_reduction": "Reducción de daño +{0}%",
   "codex_family_life": "Vida",

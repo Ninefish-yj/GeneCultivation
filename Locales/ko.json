@@ -552,6 +552,7 @@
   "debug_actor_refresh": "새로고침",
   "major_breakthrough_desc": "{0}이(가) {2}에 돌파, {3}",
   "notify_breakthrough": "{0}이(가) {2}에 돌파",
+  "notify_gene_regulation": "{0}이(가) 조절자에 도달하여 진정한 유전자 조절을 시작했습니다: 게놈이 재작성됨",
   "unit_elements": "주/부 유전자",
   "graph_attr_damage_reduction": "피해 감소 +{0}%",
   "codex_family_life": "생명",

@@ -576,6 +576,7 @@
   "debug_actor_refresh": "刷新列表",
   "major_breakthrough_desc": "{0}突破至 {2}，{3}",
   "notify_breakthrough": "{0}突破至 {1} 阶·{2}",
+  "notify_gene_regulation": "{0}晋入调控者，开始基因调控：基因组已被真实改写",
   "stats_disaster": "灾变统计",
   "unit_elements": "主副基因",
   "graph_attr_damage_reduction": "伤害减免+{0}%",
