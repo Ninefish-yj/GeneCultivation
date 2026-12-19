@@ -92,6 +92,7 @@ namespace Code.Combat.Fx.PixelFx
             _soot = PxColor.Hex("#3A1E12");
             _char = PxColor.Hex("#320C05");
             _ember = PxColor.Hex("#A83A0C");
+            _seed = seed;
 
             var r = new PxMath.Rng(seed * 17 + 3);
 
